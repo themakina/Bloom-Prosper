@@ -1,0 +1,128 @@
+using Godot;
+namespace Tal;
+
+public static partial class Architecture
+{
+    static ArrayMesh? slider,indicator;
+
+    static void SlidingDoor(Node3D model)
+    {
+        if(slider==null){
+            var b=new Builder();
+            b.GlassLeaf();
+            slider=b.Finish();
+        }
+        model.AddChild(new MeshInstance3D{Name="Schiebetür",Mesh=slider,Position=new(0,0,1.942f)});
+    }
+
+    static void SightGauge(Node3D model)
+    {
+        if(indicator==null){
+            var b=new Builder();
+            b.FloatLevel();
+            indicator=b.Finish();
+        }
+        model.AddChild(new MeshInstance3D{Name="Pegel",Mesh=indicator,Position=new(-.605f,.484f,.451f)});
+    }
+
+    sealed partial class Builder
+    {
+        public void FloatLevel(){
+            Turn(Vector3.Zero,Y*.88f,.015f,.015f,new("4193a0"),Coat.Stoneware,12);
+        }
+
+        public void GlassLeaf(){
+            var colour=new Color("49685f");
+            for(int side=-1;side<=1;side+=2){
+                Box(.499f*side,1.207f,0,.061f,1.789f,.047f,colour,Coat.Iron);
+                Box(0,1.207f+.863f*side,0,.962f,.063f,.045f,colour,Coat.Iron);
+                Box(.391f*side,2.097f,0,.055f,.075f,.024f,zinc,Coat.Iron);
+                Turn(new(.391f*side,2.126f,0),new(.391f*side,2.126f,.018f),.028f,.028f,iron,Coat.Iron,12);
+                Turn(new(.391f*side,2.126f,.018f),new(.391f*side,2.126f,.024f),.01f,.01f,brass,Coat.Iron,8);
+                Turn(new(.494f,1.143f+side*.119f,.018f),new(.494f,1.143f+side*.119f,.046f),.012f,.012f,brass);
+            }
+            Turn(new(.494f,1.018f,.046f),new(.494f,1.268f,.046f),.01f,.01f,brass);
+            for(int r=0;r<8;r++)Box(0,.395f+r*.043f,.003f,.959f,.04f,.022f,Vary(colour),Coat.Iron);
+            Box(0,.735f,0,.961f,.043f,.045f,colour,Coat.Iron);
+            Panel(Coat.Glass,new("9fcacc"),Z,new(-.48f,.751f,0),new(.48f,.751f,0),new(.48f,2.05f,0),new(-.48f,2.05f,0));
+        }
+
+        // A wound flexible hose, stand, couplings and a marked bypass tube.
+        public void HoseReel()
+        {
+            var enamel=new Color("38615b");
+            var rubber=new Color("384943");
+            var hub=new Vector3(.482f,.435f,.51f);
+            foreach(float side in new[]{-1f,1f}){
+                var bearing=hub+Z*(side*.146f);
+                foreach(float s in new[]{-1f,1f}){
+                    var foot=bearing-Y*.292f+X*(s*.165f);
+                    Turn(foot,bearing,.016f,.017f,iron);
+                    Turn(foot-Z*.047f,foot+Z*.047f,.022f,.022f,rubber);
+                }
+                var disk=hub+Z*(side*.104f);
+                Turn(disk-Z*.012f,disk+Z*.012f,.247f,.247f,enamel,Coat.Iron,28);
+                Turn(disk+Z*(side*.012f),disk+Z*(side*.019f),.181f,.167f,iron,Coat.Iron,22);
+                for(int j=0;j<7;j++){
+                    float a=j*Mathf.Tau/7;
+                    var ray=new Vector3(Mathf.Cos(a),Mathf.Sin(a),0);
+                    var p=disk+Z*(side*.019f);
+                    Turn(p+ray*.039f,p+ray*.205f,.016f,.007f,brass,Coat.Iron,7,false);
+                }
+            }
+            Turn(hub-Z*.182f,hub+Z*.181f,.038f,.038f,iron);
+            Turn(hub+Z*.18f,hub+Z*.18f+Y*.117f,.015f,.013f,brass);
+            Turn(hub+Z*.18f+Y*.117f,hub+Z*.294f+Y*.117f,.022f,.022f,rubber);
+            var hose=new Color("b8903e");
+            Vector3 Coil(float t)=>hub+new Vector3(-Mathf.Sin(t),Mathf.Cos(t),0)*.208f+Z*(.081f-.027f*t/Mathf.Tau);
+            var last=Coil(0);
+            for(int i=1;i<=144;i++){
+                var next=Coil(i*Mathf.Tau/24);
+                Turn(last,next,.013f,.013f,hose,Coat.Stoneware,7,false);
+                last=next;
+            }
+            foreach(var p in new Vector3[]{new(.294f,.622f,.395f),new(.178f,.553f,.449f),new(.12f,.411f,.57f),
+                new(.094f,.248f,.633f),new(-.024f,.165f,.682f),new(-.177f,.151f,.68f),new(-.298f,.212f,.68f),new(-.33f,.333f,.68f)}){
+                Turn(last,p,.014f,.014f,hose,Coat.Stoneware,9);
+                last=p;
+            }
+            Turn(last,new(-.33f,.403f,.68f),.026f,.028f,brass,Coat.Iron,12);
+            Box(-.605f,.922f,.415f,.109f,.964f,.023f,chalk,Coat.Iron);
+            for(int i=0;i<=12;i++)
+                Box(-.572f,.484f+.88f*i/12,.43f,i%2==0?.041f:.024f,.005f,.003f,iron,Coat.Iron);
+            foreach(float y in new[]{.462f,1.39f}){
+                Turn(new(-.605f,y,.18f),new(-.605f,y,.453f),.022f,.022f,brass);
+                Turn(new(-.605f,y-.024f,.451f),new(-.605f,y+.024f,.451f),.026f,.026f,brass);
+            }
+            Turn(new(-.605f,.484f,.451f),new(-.605f,1.366f,.451f),.021f,.021f,reflect,Coat.Glass,12,false);
+        }
+    }
+}
+
+public partial class WorldView
+{
+    readonly Dictionary<int,MeshInstance3D> panes=[];
+    MeshInstance3D? gauge;
+    internal float WaterHeight=>gauge is {Visible:true}?gauge.Scale.Y:0;
+    internal float Slide(int id)=>-panes[id].Position.X;
+
+    void GardenHardware(Valley v,float dt,bool paused)
+    {
+        if(gauge!=null){
+            float fraction=(float)(v.S.Water.Reserve/v.S.Water.TankCapacity);
+            gauge.Visible=fraction>.0001f;
+            if(gauge.Visible)gauge.Scale=new(1,fraction,1);
+        }
+        if(paused)return;
+        foreach(var (id,door) in panes){
+            bool attend=false;
+            foreach(var person in v.S.People){
+                if(person.Jobs.Count==0||person.Jobs[0].Id!=id)continue;
+                var threshold=Grid(v.By(id)!.Door);
+                if(Locate(person).DistanceSquaredTo(threshold)<1.72f){attend=true;break;}
+            }
+            float x=Mathf.MoveToward(door.Position.X,attend?-1.039f:0,dt*1.51f);
+            if(x!=door.Position.X)door.Position=new(x,0,door.Position.Z);
+        }
+    }
+}

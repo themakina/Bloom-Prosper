@@ -148,14 +148,22 @@ public partial class Person
                 float angle=i*2.399963f,r=MathF.Sqrt((i+.5f)/jets);
                 var fan=new Vector3(MathF.Cos(angle),0,MathF.Sin(angle))*r;
                 var source=outlet+can.Basis*(Vector3.Right*fan.X+new Vector3(0,.85f,-.52f)*fan.Z)*.043f;
-                var target=source+Front*.32f+fan*.158f;
+                // Ballistic arcs start at holes of the moving rose. Use the
+                // terrain height at impact to solve flight time twice on slopes.
+                var velocity=Front*(.91f+MathF.Min(.28f,(float)Dose*.02f))+fan*.531f-Up*.47f;
+                float TimeTo(float y)=>(velocity.Y+MathF.Sqrt(velocity.Y*velocity.Y+
+                    19.62f*MathF.Max(.002f,source.Y-y)))/9.81f;
+                float duration=TimeTo(LocalFloor(source)+.009f);
+                var target=source+velocity*duration;
+                duration=TimeTo(LocalFloor(target)+.009f);
+                target=source+velocity*duration;
                 target.Y=LocalFloor(target)+.009f;
-                float age=(p*4.85f+.618f*i)%1;
+                float age=(p*5.62f+.618f*i)%1;
                 for(int j=0;j<7;j++){
                     float u=(j+age)/7;
-                    var point=source.Lerp(target,u);
-                    point.Y=Mathf.Lerp(source.Y,target.Y,.32f*u+.68f*u*u);
-                    var dir=target-source;dir.Y*=.32f+1.36f*u;
+                    float seconds=u*duration;
+                    var point=source+velocity*seconds-Up*(4.905f*seconds*seconds);
+                    var dir=velocity-Up*(9.81f*seconds);
                     Bead(point,dir,.44f+.18f*r,1.92f-.74f*u,(i+j)%3==0?Sparkle:Stream);
                 }
                 Bead(target+fan*(age*.084f)+Up*(.059f*MathF.Sin(age*MathF.PI)),Up,.69f*(1-age),.77f*(1-age),Splash);

@@ -59,8 +59,12 @@ public partial class WorldView : Node3D
         // door and the working area, independently of the town's orientation.
         if(v.F.Day==1&&v.F.Tiles.Count==0){
             Yaw=angle=-.555f;
-            Distance=radius=26.5f;Pitch=elevation=.543f;
+            Distance=radius=21.5f;Pitch=elevation=.502f;
             Look=Target=Locate(v.Home)+new Vector3(2.4f,0,5.15f);
+        }else if(v.S.Sites.FirstOrDefault(s=>s.Kind=="terrace") is {} terrace&&Locate(terrace).DistanceTo(Locate(v.Home))<9){
+            Yaw=angle=.374f;
+            Distance=radius=16.6f;Pitch=elevation=.426f;
+            Look=Target=Locate(v.Home).Lerp(Locate(terrace),.56f)+new Vector3(1.48f,.47f,2.25f);
         }else{
             var dir=Locate(v.Market).Normalized();
             Yaw=angle=Mathf.Atan2(dir.X,dir.Z)-2.36f;
@@ -158,7 +162,7 @@ public partial class WorldView : Node3D
             if(HitVolume(box,origin,dir,ref closest))hit=at;
         }
         foreach(var b in v.S.Sites.Where(q=>q.Solid)){
-            float height=b.Kind switch{"pond" or "lake"=>.36f,"hut"=>4.5f,"inn"=>7.8f,"house"=>6.2f,"well"=>2.5f,"stand" or "market"=>2.8f,"shed"=>3.1f,
+            float height=b.Kind switch{"pond" or "lake"=>.36f,"terrace"=>2.53f,"hut"=>4.5f,"inn"=>7.8f,"house"=>6.2f,"well"=>2.5f,"stand" or "market"=>2.8f,"shed"=>3.1f,
                 "coop"=>2.7f,"kitchen"=>3.95f,"wood"=>5,"apple"=>1+(v.Fruit(b.Id)?.Stage??0),"fence"=>1.1f,"lamp"=>3.2f,_=>2.8f};
             if(view.TryGetValue(b.Id,out var shown)&&shown.model is MeshInstance3D shell)
                 height=shell.GetAabb().End.Y;
@@ -209,7 +213,8 @@ public partial class WorldView : Node3D
     int intakeId;
 
     void Refresh(Valley v){
-        intakeHandle=null;
+        intakeHandle=null;gauge=null;
+        foreach(int id in panes.Keys.Where(id=>v.By(id)?.Kind!="glass").ToArray())panes.Remove(id);
         running.Clear();
         foreach(var q in v.CoolingPlan())if(q.Enabled)running.Add(q.Site);
         foreach(int id in rotors.Keys.Where(x=>v.Cold(x)==null).ToArray())rotors.Remove(id);
@@ -232,7 +237,7 @@ public partial class WorldView : Node3D
             int moisture=bed==null?0:(v.Game.Moisture(bed)+5)/10;
             int stage=PhaseOf(bed);
             bool home=b.Kind is "hut" or "house" or "inn";
-            int stock=home?v.AddressOf(b).ModelKey:b.Kind=="border"?v.F.Season*3+b.Id%3:b.Id==sale?.Id?sale.Units:0;
+            int stock=home?v.AddressOf(b).ModelKey:b.Kind is "border" or "terrace"?v.F.Season*3+b.Id%3:b.Id==sale?.Id?sale.Units:0;
             if(b.Kind=="shed")stock=b.Bays+3*b.ExtraRows+(v.Cold(b.Id) is {} room?room.Solar?18:9:0);
             var orchard=b.Kind=="apple"?v.Fruit(b.Id):null;
             int rings=orchard==null?0:Math.Clamp((orchard.Days-9)*2/(v.F.Options.Length*3),0,14);
@@ -276,6 +281,7 @@ public partial class WorldView : Node3D
             if(b.Kind=="shed"&&stock>9)rotors[b.Id]=Architecture.Fan(model,b);
             if(b.Kind=="hut"&&v.Bin is {} bin)Architecture.AddComposter(model,bin);
             if(home)Frontage((MeshInstance3D)model,b,v.AddressOf(b));
+            if(b.Kind=="glass")panes[b.Id]=model.GetNode<MeshInstance3D>("Schiebetür");
             if(b.Kind=="pump")Architecture.AddIntake(model,v.Connected(b.Id));
             if(b.Kind=="market"){
                 Architecture.Sign(model,"FACHMARKT   ·   "+v.S.Village.ToUpperInvariant(),new(0,2.361f,1.412f),.202f,Colors.White);
@@ -300,6 +306,7 @@ public partial class WorldView : Node3D
         }
         if(v.Pump is {} station){
             intakeId=station.Id;
+            gauge=view[station.Id].model.GetNode<MeshInstance3D>("Pegel");
             intakeHandle=view[station.Id].model.GetNode<MeshInstance3D>("Regenventil");
         }
         streetLights.Clear();
@@ -314,7 +321,7 @@ public partial class WorldView : Node3D
     public void Display(Valley v,float dt,bool paused){
         if(seen!=v.Revision)Refresh(v);
         if(!paused){clock+=dt;GrowShoots();}
-        MoveHatch(v);
+        MoveHatch(v);GardenHardware(v,dt,paused);
         if(intakeHandle is {} valve){
             float angle=v.Connected(intakeId)?0:Mathf.Pi*.5f;
             valve.Rotation=new(0,0,dt==0?angle:Mathf.MoveToward(valve.Rotation.Z,angle,dt*6));

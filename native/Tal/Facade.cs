@@ -10,20 +10,7 @@ public static partial class Architecture
         void Blossom(Vector3 centre,float size,Color tint,float turn)
         {
             var n=(Z+Y*(.39f+.31f*MathF.Cos(turn))+X*.43f*MathF.Sin(turn)).Normalized();
-            var u=n.Cross(Y).Normalized();var v=n.Cross(u);
-            int count=6+(int)Math.Abs(turn*7)%4;
-            var core=centre+n*(size*.13f);
-            for(int j=0;j<count;j++){
-                float a=turn+j*Mathf.Tau/count;
-                var ray=u*MathF.Cos(a)+v*MathF.Sin(a);
-                var w=ray.Cross(n)*(size*2.23f/count);
-                var b=centre+ray*(size*.29f);
-                var p=centre+ray*(size*.86f)+n*size*(.21f+.2f*MathF.Sin(3*a));
-                var c=Tone(tint,.89f+.103f*MathF.Sin(a+turn));
-                Panel(Coat.Lime,c,n,b-w*.36f,p-w,p+w,b+w*.36f,.79f);
-                Panel(Coat.Lime,c.Lerp(chalk,.18f),n,p-w,p+ray*size*.2f,p+w);
-                Panel(Coat.Lime,new Color("c97820"),n,core,b-w*.55f,b+w*.55f);
-            }
+            Coneflower(centre,n,size,tint,6+(int)Math.Abs(turn*7)%4,turn);
         }
 
         void Mouldings(float span,float roof,Color wood,bool shutters)

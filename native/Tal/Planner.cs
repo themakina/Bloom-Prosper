@@ -256,7 +256,7 @@ public partial class Hud
         },size:16,control:"Saatgut nachkaufen",advice:"Freie Saat, vorgemerkte Beete und Lieferungen prüfen. Vergleiche Einzelportionen mit Sechserpacks.");
     }
     void BuildPanel(){
-        string Label(string k)=>k switch{"apple"=>"apple","pump"=>"sprinkler","glass"=>"sprout","stand"=>"shop","shed"=>"build","path"=>"stone",_=>k};
+        string Label(string k)=>k switch{"apple"=>"apple","pump"=>"sprinkler","glass"=>"sprout","stand"=>"shop","terrace"=>"build","shed"=>"build","path"=>"stone",_=>k};
         Side("Hof   /   Bauplanung",App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",578);
         Button(Left+186,161,152,38,"Gelände   "+App.Shortcut("terrain"),()=>App.Open("terrain"),size:17,control:"Gelände");
         int i=0;
@@ -273,7 +273,7 @@ public partial class Hud
             hits.Add((rect,()=>{App.ResetDrawing();App.Plan=k;App.Bays=App.DepthRows=1;App.Moving=0;App.PlanTurn=App.Fine=0;App.NoteTime=0;App.RefreshSite();},spec.Name));
         }
         if(App.Moving==0&&S.Sites.Find(x=>x.Kind=="lake") is {} lake)
-            Button(Left+177,398,170,34,"Zum Dorfsee   ↗",()=>App.Inspect(lake.Id,true),size:16,control:"Dorfsee");
+            Button(Left,161,166,38,"Zum Dorfsee   ↗",()=>App.Inspect(lake.Id,true),size:16,control:"Dorfsee");
         if(App.LaneTool){LaneControls();return;}
         bool placed=App.Anchor.HasValue;
         decimal cost=V.BuildCost(b,App.Moving);

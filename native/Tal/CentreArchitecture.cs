@@ -18,11 +18,9 @@ public static partial class Architecture
             float rim=Math.Min(radius*1.41f,height*.41f);
             string form=p?.Form??"Baum";
             Color paint=form switch{"Baum" or "Nadel"=>graphite,"Fächer"=>silver,"Strauch"=>fir,_=>new("b56746")};
-            Turn(Vector3.Zero,Y*rim,radius*.76f,radius,paint,Coat.Lime,12);
-            Turn(Y*(rim-.026f),Y*rim,radius+.008f,radius+.01f,Tone(paint,1.14f),Coat.Lime,12);
-            Turn(Y*rim,Y*(rim+.004f),radius*.94f,radius*.94f,new("483629"),Coat.Lime,12);
+            Crock(Vector3.Zero,radius,rim,paint,18);
             float span=height-rim;
-            var root=Y*rim;
+            var root=Y*(rim*.91f);
             bool tree=form is "Baum" or "Nadel";
             bool conifer=form=="Nadel",leafy=form=="Fächer";
             Color green=conifer?new("356150"):season switch{2 when tree=>new("ae6c32"),3=>new("72826a"),0=>new("8aad53"),_=>new("52824a")};
@@ -46,11 +44,7 @@ public static partial class Architecture
                     Leaf(bud,end,conifer?.019f:leafy?.048f:.031f,Vary(green,.19f));
                 }
                 if(season!=3&&p!=null&&p.Blossom!="89a754"&&i%2==0){
-                    for(int j=0;j<6;j++){
-                        float b=j*Mathf.Tau/6;
-                        Leaf(tip,tip+new Vector3(Mathf.Cos(b)*.042f,.019f,Mathf.Sin(b)*.043f),.017f,flower);
-                    }
-                    Turn(tip,tip+Y*.02f,.012f,.014f,saffron,Coat.Linen,6);
+                    Coneflower(tip,(Y+dir*.82f).Normalized(),.048f,flower,6,angle);
                 }
             }
         }

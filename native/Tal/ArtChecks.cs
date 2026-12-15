@@ -25,6 +25,7 @@ public partial class Main
             for(int i=0;i<4;i++){World.Display(V,.27f,false);yield return 0;}
         }
         Must(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)>0,"Leerer Grafiklauf");
+        foreach(var step in GardenViews())yield return step;
         GD.Print($"OK DETAILANSICHT · {RenderingServer.GetCurrentRenderingMethod()} · {RenderingServer.GetVideoAdapterName()} · Sonne, Regen, Schnee, Früchte und Laub");
     }
 

@@ -77,6 +77,7 @@ public partial class Main
         Must(!GardenPreview&&ValleyStore.Encode(V).SequenceEqual(before),"Szenario abbrechen");
         Open("");yield return 0;
         var copy=Example();
+        GardenChecks(copy);
         Must(copy.F.Tiles.Count>=6&&copy.S.Sites.Any(x=>x.Kind=="pond")&&copy.S.Sites.Any(x=>x.Kind=="glass")&&
             copy.S.Sites.Any(x=>x.Kind=="shed")&&copy.S.Sites.Any(x=>x.Kind=="apple"),"Echter Garten");
         if(OS.GetCmdlineUserArgs().Contains("--tal-grafik")){
@@ -87,6 +88,7 @@ public partial class Main
             int free=Enumerable.Range(1,3).First(i=>!UsedSlots[i]);
             Hit("Schaugarten "+free);yield return 0;
             Must(Slot==free&&V.F.Day==copy.F.Day&&Store.Load(original).F.Tiles.Count==0,"Unabhängiger Platz");
+            FixtureMotion();
             Must(V.Finish().Ok&&Save(false)&&Store.Load(Slot).F.Day==copy.F.Day+1,"Schaugarten weiterspielen");
             Open("");yield return 0;
             Hit("Vegetation");yield return 0;

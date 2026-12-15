@@ -10,10 +10,12 @@ public static partial class Architecture
         [Coat.Lime]=("grey_plaster",new(.549f,.527f,.457f),.53f,.37f),
         [Coat.Mineral]=("grey_plaster",new(.549f,.527f,.457f),.97f,.96f),
         [Coat.Timber]=("rough_wood",new(.417f,.383f,.341f),.57f,.56f),
+        [Coat.Joinery]=("fine_grained_wood",new(.258f,.189f,.129f),.61f,.4f),
+        [Coat.Flagstone]=("mixed_stone_tiles",new(.53f,.46f,.363f),.92f,.81f),
         [Coat.Tile]=("clay_roof_tiles_02",new(.57f,.313f,.168f),.37f,.31f)
     };
     static readonly Dictionary<Coat,Material> materials=[];
-    static Shader? plaster,glazing;
+    static Shader? plaster,glazing,paving;
 
     const string CladdingCode="""
         shader_type spatial;
@@ -24,6 +26,10 @@ public static partial class Architecture
         uniform sampler2D layer_rough : repeat_enable, filter_linear_mipmap;
         uniform vec3 mean;
         uniform float strength;
+        #ifdef STONE
+        uniform sampler2D layer_occlusion : repeat_enable, filter_linear_mipmap;
+        uniform sampler2D layer_relief : repeat_enable, filter_linear_mipmap;
+        #endif
         uniform float relief;
         varying float footing;
         void vertex(){
@@ -33,12 +39,26 @@ public static partial class Architecture
             float above=max(0.,dot(NORMAL,VIEW_MATRIX[1].xyz));
             float wet=bp_weather.x*(.26+.74*above);
             float film=bp_weather.z*smoothstep(.51,.85,above);
-            vec3 texel=texture(layer_colour,UV).rgb;
+            vec2 uv=UV;
+            #ifdef STONE
+            // At grazing angles cap the displacement to a few millimetres.
+            vec2 view_t=vec2(dot(VIEW,TANGENT),dot(VIEW,BINORMAL));
+            float height=texture(layer_relief,uv).r;
+            uv+=view_t*(height-.49)*.0065*(1.-smoothstep(6.,15.,length(VERTEX)));
+            float joint=1.-smoothstep(.14,.49,height);
+            float shade=texture(layer_occlusion,uv).r;
+            wet=clamp(wet+bp_weather.x*joint*.4,0.,1.);
+            AO=shade;
+            #endif
+            vec3 texel=texture(layer_colour,uv).rgb;
             vec3 grain=clamp(texel/mean,vec3(.33),vec3(1.68));
-            float rough=texture(layer_rough,UV).r;
-            vec2 xy=texture(layer_normal,UV).rg;
+            float rough=texture(layer_rough,uv).r;
+            vec2 xy=texture(layer_normal,uv).rg;
             vec3 body=COLOR.rgb*mix(vec3(1.),grain,strength);
             body*=1.-.25*footing*clamp(grain.r,.4,1.)-.19*wet;
+            #ifdef STONE
+            body*=mix(.66,1.,shade)*mix(vec3(1.),vec3(.67,.78,.53),joint*.61);
+            #endif
             body=mix(body,vec3(.705,.76,.809)*(.81+.19*grain.r),film*.86);
             ALBEDO=OUTPUT_IS_SRGB?body:pow(max(vec3(0.),body),vec3(2.2));
             ROUGHNESS=mix(.41+.55*rough-.215*wet,.87,film);
@@ -108,7 +128,10 @@ public static partial class Architecture
     {
         if(materials.TryGetValue(type,out var saved))return saved;
         if(coatings.TryGetValue(type,out var finish)){
-            var paint=new ShaderMaterial{Shader=plaster??=new Shader{Code=CladdingCode}};
+            var shared=type==Coat.Flagstone
+                ?(paving??=new Shader{Code="#define STONE\n"+CladdingCode})
+                :(plaster??=new Shader{Code=CladdingCode});
+            var paint=new ShaderMaterial{Shader=shared,ResourceName=finish.Scan};
             SurfaceSet.Load(finish.Scan).Bind(paint,"layer");
             paint.SetShaderParameter("mean",finish.Mean);
             paint.SetShaderParameter("strength",finish.Amount);
@@ -120,6 +143,14 @@ public static partial class Architecture
                 new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=.132+.28*f+.135*drop;")};
             return materials[type]=new ShaderMaterial{Shader=shader,ResourceName=type==Coat.Glass?"Klarglas":"Fenster"};
         }
+        if(type is Coat.Herb or Coat.Canvas){
+            var sheet=new ShaderMaterial{Shader=new Shader{Code=type==Coat.Herb?BorderCode:WovenCode}};
+            if(type==Coat.Herb)WindField.Bind(sheet);
+            return materials[type]=sheet;
+        }
+        if(type==Coat.Stoneware)return materials[type]=new StandardMaterial3D{
+            VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,Roughness=.367f,
+            ClearcoatEnabled=true,Clearcoat=.21f,ClearcoatRoughness=.27f};
         var mat=new StandardMaterial3D{
             VertexColorUseAsAlbedo=true, VertexColorIsSrgb=true,
             Roughness=type==Coat.Iron?.358f:.75f,

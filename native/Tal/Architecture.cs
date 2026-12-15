@@ -17,6 +17,7 @@ public static partial class Architecture
             "house"=> (stock & int.MaxValue)%15,
             "hut"=>15+(stock & int.MaxValue)%5,
             "inn"=>20+(stock & int.MaxValue)%5,
+            "terrace"=>(stock & int.MaxValue)%12,
             "border"=>(stock & int.MaxValue)%12,
             "shed"=>Math.Clamp(stock,1,27),
             _=>0
@@ -40,6 +41,7 @@ public static partial class Architecture
                 case "well": b.Well();break;
                 case "lamp" or "lantern": b.Lamp();break;
                 case "border": b.Border(variation);break;
+                case "terrace": b.Terrace(variation);break;
                 case "glass": b.Glasshouse();break;
                 default: throw new ArgumentOutOfRangeException(nameof(kind),kind,"Unbekannter Gebäudetyp");
             }
@@ -47,6 +49,8 @@ public static partial class Architecture
             cache[(kind,variation)]=mesh;
         }
         var model=new MeshInstance3D{ Name=kind, Mesh=mesh };
+        if(kind=="glass")SlidingDoor(model);
+        if(kind=="pump")SightGauge(model);
         if(kind is "lamp" or "lantern"){
             var lamp=new OmniLight3D{
                 Name="Light", Position=new(.28f,2.52f,0), OmniRange=7.8f,
@@ -66,13 +70,13 @@ public static partial class Architecture
         return model;
     }
 
-    enum Coat { Lime, Timber, Iron, Glass, Mineral, Pane, Linen, Brick, Tile }
+    enum Coat { Lime, Timber, Iron, Glass, Mineral, Pane, Linen, Brick, Tile, Joinery, Flagstone, Canvas, Stoneware, Herb }
     sealed class Batch
     {
         public readonly List<Vector3> position=[],normal=[];
         public readonly List<Vector2> uv=[];
         public readonly List<Color> color=[];
-        public readonly List<int> indices=[];
+        public readonly List<int> indices=[],far=[];
         public void Add(Vector3 p,Vector3 n,Vector2 u,Color c){
             position.Add(p);normal.Add(n);uv.Add(u);color.Add(c);
         }
@@ -86,7 +90,9 @@ public static partial class Architecture
             a[(int)Mesh.ArrayType.Index]=indices.ToArray();
             if(coatings.ContainsKey(coat))
                 a[(int)Mesh.ArrayType.Tangent]=SurfaceSet.Frames(position,normal,uv,indices);
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,a);
+            using var lods=new Godot.Collections.Dictionary();
+            if(far.Count>0&&far.Count<indices.Count)lods[.011f]=far.ToArray();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,a,null,lods);
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount()-1,Material(coat));
         }
     }
@@ -124,9 +130,10 @@ public static partial class Architecture
             float w=a.DistanceTo(b),h=a.DistanceTo(d);
             var u=new Vector2(w*.59f,0);
             var v=new Vector2(0,h*.59f);
-            if(coat==Coat.Timber&&h>w){u=new(0,w*.95f);v=new(h*.54f,0);}
+            if((coat is Coat.Timber or Coat.Joinery)&&h>w){u=new(0,w*.95f);v=new(h*.54f,0);}
             var p=new Vector2((s.position.Count%571)*.027f,(s.position.Count%349)*.043f);
             if(coat==Coat.Tile){p*=.34f;u*=.169f;v*=.211f;}
+            if(coat==Coat.Flagstone){u*=.53f;v*=.53f;}
             if(coat==Coat.Pane){p=Vector2.Zero;u=Vector2.Right;v=Vector2.Down;}
             int i=s.position.Count;
             // Mortar courses keep the same height over the triangular gable.
@@ -388,9 +395,7 @@ public static partial class Architecture
         void GardenPot(float x,float z,Color petals)
         {
             var clay=new Color("ab6241");
-            Turn(new(x,.006f,z),new(x,.293f,z),.126f,.187f,clay,Coat.Lime,12);
-            Turn(new(x,.266f,z),new(x,.343f,z),.193f,.199f,Tone(clay,1.115f),Coat.Lime,12);
-            Turn(new(x,.338f,z),new(x,.346f,z),.164f,.162f,shadow,Coat.Lime,12);
+            Crock(new(x,0,z),.193f,.343f,clay);
             for(int i=0;i<16;i++){
                 float angle=i*2.39f;
                 var p=new Vector3(x,.334f,z);
@@ -929,7 +934,11 @@ public static partial class Architecture
                     Box(x,top/2,u,.057f,top,.046f,frame,Coat.Iron);
                 }
                 Box(0,(h+ridge)/2,z*.5f,w,.054f,.062f,frame,Coat.Iron);
-                Panel(Coat.Glass,glazing,Z*side,new(-a,.336f,z),new(a,.336f,z),new(a,h,z),new(-a,h,z));
+                if(side<0)Panel(Coat.Glass,glazing,-Z,new(-a,.336f,z),new(a,.336f,z),new(a,h,z),new(-a,h,z));
+                else foreach(int k in new[]{-1,1}){
+                    float l=k*.47f,r=k*a;
+                    Panel(Coat.Glass,glazing,Z,new(l,.336f,z),new(r,.336f,z),new(r,h,z),new(l,h,z));
+                }
                 Panel(Coat.Glass,glazing,X*side,new(x,.336f,-b),new(x,.336f,b),new(x,h,b),new(x,h,-b));
                 Panel(Coat.Glass,glazing,X*side,new(x,h,-b),new(x,h,b),new(x,ridge,0));
                 Panel(Coat.Glass,glazing,Y,new(-a,h,z),new(a,h,z),new(a,ridge,0),new(-a,ridge,0));
@@ -938,14 +947,9 @@ public static partial class Architecture
                 Turn(new(x,h,z),new(x,.096f,z),.046f,.046f,frame,Coat.Iron,8);
             }
             Box(0,ridge,0,w,.105f,.131f,frame,Coat.Iron);
-            foreach(int k in new[]{-1,1}){
-                Box(.496f*k,1.203f,b+.043f,.069f,1.816f,.072f,frame,Coat.Iron);
-                Box(0,1.203f+k*.88f,b+.043f,1,.056f,.072f,frame,Coat.Iron);
-            }
-            Box(0,.527f,b+.043f,.961f,.349f,.069f,frame,Coat.Iron);
-            Box(0,2.128f,b+.079f,2.08f,.045f,.083f,aluminium,Coat.Iron);
-            Box(0,1.495f,b+.092f,.042f,.97f,.021f,frame,Coat.Iron);
-            Box(.376f,.944f,b+.08f,.123f,.046f,.068f,brass,Coat.Iron);
+            foreach(int k in new[]{-1,1})Box(.476f*k,1.203f,b,.042f,1.816f,.068f,frame,Coat.Iron);
+            Box(-.524f,2.128f,b+.033f,2.176f,.045f,.055f,aluminium,Coat.Iron);
+            Box(-.524f,.304f,b+.042f,2.176f,.021f,.067f,graphite,Coat.Iron);
         }
         public void Lamp()
         {
@@ -1033,8 +1037,9 @@ public static partial class Architecture
                 Box(-.33f,.336f,-.04f+.32f*side,.966f,.097f,.185f,oak);
             }
             Vector3 Tank(float y)=>new(-.33f,y,-.04f);
-            Turn(Tank(.386f),Tank(1.47f),.426f,.481f,green,Coat.Iron,24);
-            Turn(Tank(1.47f),Tank(1.533f),.481f,.373f,green,Coat.Iron,24);
+            Wheel(Tank(0),green,Coat.Iron,32,(0,.386f),(.422f,.386f),(.434f,.402f),(.431f,.433f),
+                (.45f,.763f),(.473f,1.17f),(.481f,1.457f),(.469f,1.491f),(.371f,1.532f),(.088f,1.54f));
+            HoseReel();
             foreach(float y in new[]{.411f,.714f,1.28f,1.431f}){
                 float r=.449f+.051f*(y-.386f);
                 Turn(Tank(y),Tank(y+.049f),r,r,zinc,Coat.Iron,24);
@@ -1063,17 +1068,8 @@ public static partial class Architecture
             }
         }
         void Leaf(Vector3 origin,Vector3 tip,float width,Color c){
-            var t=tip-origin;
-            var across=t.Cross(MathF.Abs(t.Normalized().Z)>.97f?Y:Z).Normalized()*width;
-            var n=across.Cross(t).Normalized();
-            var mid=origin.Lerp(tip,.577f);
-            foreach(int side in new[]{-1,1}){
-                var edge=mid+across*side;
-                var spine=mid+Z*width*.4f;
-                var tint=Vary(c);
-                Panel(Coat.Lime,tint,n,origin,edge,tip,spine,.55f);
-                Panel(Coat.Lime,tint,-n,origin,edge,tip,spine,.55f);
-            }
+            var direction=(tip-origin).Normalized();
+            Lamina(origin,tip,Mathf.Abs(direction.Y)>.89f?Z:Y,width,c,false);
         }
         // A single apple with a recessed stem on the blossom axis. The stall repeats
         // this mesh once per displayed unit, independent of the number of crates.

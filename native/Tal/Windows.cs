@@ -221,7 +221,7 @@ public partial class Hud
         }
         if(App.GardenPreview){
             T("Den Schaugarten ausprobieren",508,270,580,27,Ink,false,true);
-            Hint("In diesem freiwilligen Szenario hast du bereits einen Gartenteich, ein Gewächshaus und mehrere Kulturen. Spiele den Hof frei weiter. Der normale Spielbeginn bleibt unverändert.",510,324,566,Ink,21,31);
+            Hint("Ein Sommermorgen am Landhaus. Von der Terrasse führt der Weg zu Gemüse, Regenstation, Gewächshaus und Obstbäumen. Versorge das Huhn oder pflege die Kulturen auf deinem eigenen Spielstand.",510,324,566,Ink,21,31);
             int free=0;
             for(int i=1;i<=3;i++)if(!App.UsedSlots[i]){
                 int target=i;
