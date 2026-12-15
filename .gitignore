@@ -1,3 +1,4 @@
+# Lokale Builds und Zwischendateien
 **/bin/
 **/obj/
 **/.godot/
@@ -7,3 +8,14 @@ dist/
 *.user
 *.tmp
 __pycache__/
+
+# Lokale Einstellungen, Zugangsdaten und externe Modellgewichte
+.env
+.env.*
+!.env.example
+!.env.sample
+*.gguf
+*.suo
+.vs/
+.DS_Store
+Thumbs.db

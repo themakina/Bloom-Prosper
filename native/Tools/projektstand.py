@@ -1,0 +1,92 @@
+"""Lesender Vergleich nach git fetch origin --tags. Kein Checkout oder Netzaufruf."""
+import argparse
+import re
+import subprocess
+import sys
+
+from bestand import ROOT, git, rev
+
+
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8-sig")
+
+
+def inspect():
+    from arbeitsplan import RUNTIME, STAND, changed
+
+    head = rev("HEAD")
+    remote = rev("refs/remotes/origin/main")
+    branch = git("branch", "--show-current").decode().strip() or "HEAD ohne Zweig"
+    ahead, behind = git("rev-list", "--left-right", "--count", head + "..." + remote).split()
+    dirty = bool(git("status", "--porcelain", "--untracked-files=normal"))
+    print(f"{branch} {head[:12]} · origin/main {remote[:12]}")
+    print(f"{int(ahead)} voraus · {int(behind)} zurück · Arbeitsbaum",
+          "geändert" if dirty else "sauber")
+    issues = []
+    if branch != "main" or head != remote or dirty:
+        issues.append("Arbeitsstand weicht von einem sauberen main ab")
+
+    version = STAND["version"]
+    if not re.fullmatch(r"\d+(?:\.\d+){3}", version):
+        raise ValueError("Versionsnummer im Prüfstand ungültig")
+    print("Dokumentierter Prüfstand", version)
+    for path, pattern in (
+        ("native/Tal/project.godot", r'^config/version="([^"]+)"'),
+        ("native/TalTests/Build-Weitental.ps1", r"^\$release='Bloom-Prosper-([\d.]+)-Windows-x64'"),
+        ("FEATURE_REGISTRY.md", r"^# .*Anforderungsregister ([\d.]+)"),
+        ("docs/Weitental2/TESTING.md", r"^# ([\d.]+) "),
+        ("CHANGELOG.md", r"^## ([\d.]+) "),
+    ):
+        match = re.search(pattern, read(path), re.MULTILINE)
+        if not match or match[1] != version:
+            issues.append(path + " · " + (match[1] if match else "Version fehlt"))
+
+    base, code, results = (STAND[key] for key in ("base", "code", "results"))
+    for ref in (base, code, results):
+        if not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", ref) or rev(ref) != ref:
+            raise ValueError("Ungültiger Commit im Prüfstand")
+    for start, end in ((base, code), (code, results), (results, head)):
+        if git("merge-base", start, end).decode().strip() != start:
+            issues.append(f"{start[:12]} ist kein Vorfahr von {end[:12]}")
+    tag = "refs/tags/release-" + version
+    if git("tag", "--list", "release-" + version):
+        release = rev(tag)
+        print("Quell-Tag", tag, release[:12])
+        if git("merge-base", results, release).decode().strip() != results:
+            issues.append("Quell-Tag enthält den Ergebnisstand nicht")
+        if git("merge-base", release, head).decode().strip() != release:
+            issues.append("Quell-Tag liegt außerhalb der aktuellen Entwicklungslinie")
+    else:
+        issues.append("Quell-Tag fehlt lokal · " + tag)
+
+    delta = sorted(p for p in changed(code) if p.startswith(RUNTIME) or p.endswith(".cs"))
+    if delta:
+        issues.append(f"{len(delta)} Spiel- oder Testdateien seit {code[:12]} geändert")
+        for path in delta[:8]:
+            print("  ", path)
+    report = STAND["report"].rstrip("/") + "/"
+    if not (ROOT / report / "Windows-Archiv.txt").is_file():
+        issues.append("Paketnachweis fehlt · " + report)
+    if any(p.startswith(report) for p in changed(results)):
+        issues.append("Nachweise seit dem Ergebnis-Commit geändert · " + report)
+    for issue in issues:
+        print("Prüfen ·", issue)
+    if not issues:
+        print("Standvergleich ohne Abweichung. Spieltests und Paketprüfung separat ausführen.")
+    return issues
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--streng", action="store_true", help="Bei Abweichungen mit Status 1 enden")
+    args = parser.parse_args()
+    try:
+        issues = inspect()
+    except (OSError, KeyError, ValueError, TypeError, subprocess.CalledProcessError) as error:
+        print("Standvergleich unvollständig ·", error, file=sys.stderr)
+        return 2
+    return int(args.streng and bool(issues))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
