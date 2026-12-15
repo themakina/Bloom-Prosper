@@ -1,7 +1,7 @@
 using Tal;
 static class CounselTests
 {
-    static void Check(bool ok,string detail){if(!ok)throw new Exception("Hofrat · "+detail);}
+    static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Hofrat · "+detail);}
     public static void Run(){
         var v=Valley.Create(263);
         var bytes=ValleyStore.Encode(v);

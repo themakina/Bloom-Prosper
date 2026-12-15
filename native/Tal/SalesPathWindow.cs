@@ -10,8 +10,8 @@ public partial class Hud
     PathPriority priority;
     SalePath? sameGoods;
     WindowHelp? fitting;
-    void CompareToday(){
-        FreightTab(7);
+    void CompareToday()=>FreightTab(7);
+    void PrepareSales(){
         dayOffers=V.CompareSales(draft);sameGoods=null;
         priority=PathPriority.Revenue;
         longest=Math.Clamp(dayOffers.Options.Select(row=>row.Required).DefaultIfEmpty(1).Max(),1,1440);

@@ -22,16 +22,17 @@ public partial class Hud
             repeatDays=V.FindRoute(draft)?.Interval??0;
             confirmRoute=0;
         }
+        if(panel==7)PrepareSales();
         if(panel==8)StartReview();
         routePage=panel;partPage=detail=detailPage=runPage=0;removeCell=false;
     }
     void FreightWindow(){
         Modal(139,65,1322,745,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}     /     {V.Stock} Stück im Bestand","Frische & Wege");
         if(routePage==2)ReturnButton(1081,74);
-        string[] tabs=["Tour planen","Kühltechnik","Chargen","Belege","Haushalte","Kompost","Pläne","Prüfen"];
+        string[] tabs=["Tour planen","Kühltechnik","Chargen","Belege","Haushalte","Kompost","Pläne","Absatz","Prüfen"];
         for(int i=0;i<tabs.Length;i++){
             int t=i;
-            Button(434+i*106,111,101,42,tabs[t],()=>FreightTab(t),t==routePage,size:16);
+            Button(434+i*94,111,89,42,tabs[t],()=>FreightTab(t),t==routePage,size:16);
         }
         Button(1283,111,96,42,"Handel",()=>App.Open("shop"),size:16,control:"Zum Handel");
         switch(routePage){

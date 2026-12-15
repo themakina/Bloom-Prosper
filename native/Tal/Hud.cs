@@ -95,7 +95,9 @@ public partial class Hud:Control
         Rect2 r=new(x,y,w,h);bool hover=Hot(r)&&enabled;
         Color back=!enabled?(dark?Deep:new("e4e6df")):primary?(hover?new("ffd68c"):Ochre):dark?(hover?Green:Slate):(hover?new("c4e8d7"):new("e2ece5"));
         Box(x,y,w,h,back,Math.Min(9,(int)h/3));
-        T(title,x+6,y+h/2,w-12,size,!enabled?(dark?Sub:Fade):!primary&&dark?Milk:Ink,true);
+        bool explainable=!enabled&&w>112&&Body.GetStringSize(title,fontSize:size).X<w-43;
+        if(explainable)T("?",x+w-30,y+h/2,24,16,dark?Ochre:Ink,true,true);
+        T(title,x+6,y+h/2,w-(explainable?35:12),size,!enabled?(dark?Sub:Fade):!primary&&dark?Milk:Ink,true);
         if(enabled)hits.Add((r,handler,control??title));
         hints.Add((side?Project(r):r,control??title,enabled,advice));
     }

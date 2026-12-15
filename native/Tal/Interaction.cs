@@ -58,8 +58,8 @@ public partial class Hud
         "Beete"=>"garden","Saatgut"=>"sow","Düngen"=>"feed","Jäten"=>"weed","Ernten"=>"harvest",
         "Bauen" or "Eigenbau"=>"construction","Ausruhen"=>"rest","Handel"=>"sale","Spielstände"=>"saving",
         "Schubkarre kaufen"=>"basket",
-        _ when label.StartsWith("Großer Korb")=>"basket",_ when label.StartsWith("Mira buchen")=>"staff",
-        _ when label.StartsWith("Einkauf ")=>"supplies",
+        _ when label.StartsWith("Großer Korb",StringComparison.Ordinal)=>"basket",_ when label.StartsWith("Mira buchen",StringComparison.Ordinal)=>"staff",
+        _ when label.StartsWith("Einkauf ",StringComparison.Ordinal)=>"supplies",
         "Pflanzenbuch"=>"book","Hofatlas"=>"atlas","Ausrüstung"=>"basket","Hofkasse"=>"bank",
         _=>ContextTopic()
     };
@@ -67,15 +67,15 @@ public partial class Hud
         if(label is "Kontexthilfe" or "Hier mehr erfahren" or "Objekthilfe")return "Öffnet die Anleitung mit Voraussetzungen, Kosten und nächsten Schritten. Esc kehrt zur Auswahl zurück.";
         if(label is "Rat im Menü" or "Hofrat im Wegweiser")return "Prüfe offene Probleme und mögliche Lösungen. Die Entscheidung bleibt bei dir.";
         if(label is "Wissen suchen")return "Suche in Anleitungen, Pflanzen, Marktartikeln, Fachbegriffen, Einstellungen und Hofobjekten.";
-        if(label.EndsWith(".plus"))return "Erhöht die Menge um einen Schritt. Im Zahlenfeld kannst du den Wert direkt eingeben.";
-        if(label.EndsWith(".minus"))return "Verringert die Menge um einen Schritt. Im Zahlenfeld kannst du den Wert direkt eingeben.";
+        if(label.EndsWith(".plus",StringComparison.Ordinal))return "Erhöht die Menge um einen Schritt. Im Zahlenfeld kannst du den Wert direkt eingeben.";
+        if(label.EndsWith(".minus",StringComparison.Ordinal))return "Verringert die Menge um einen Schritt. Im Zahlenfeld kannst du den Wert direkt eingeben.";
         if(label is "×" or "Schließen")return "Ansicht schließen und zum Hof zurückkehren.";
         if(label is "Weiter" or "›")return "Blättert zur nächsten Seite.";
         if(label is "Zurück" or "‹")return "Zur vorherigen Ansicht zurückkehren.";
         if(label.Contains("Favorit"))return "Eintrag merken oder aus den Favoriten entfernen.";
         if(label.Contains("Speichern"))return "Speichert die aktuelle Auswahl. Prüfe vorher den Zielplatz.";
         if(label.Contains("Lernweg"))return "Lerne am eigenen Hof. Du kannst pausieren, Schritte überspringen und später fortsetzen.";
-        if(label.StartsWith("Weiterlesen "))return "Lies die verknüpfte Anleitung. Über „Voriges Thema“ kommst du zurück.";
+        if(label.StartsWith("Weiterlesen ",StringComparison.Ordinal))return "Lies die verknüpfte Anleitung. Über „Voriges Thema“ kommst du zurück.";
         var spec=Spec.All.Values.FirstOrDefault(b=>b.Name==label);
         if(spec!=null)return spec.Benefit;
         string key=TopicFor(label);
@@ -83,7 +83,7 @@ public partial class Hud
     }
     string ValueTip(string value){
         string extra=value switch{
-            _ when value.Contains("€")=>"Betrag in Euro. Die Kasse enthält auch Finanzierungen. Im Zeitvergleich stehen Einnahmen und Ausgaben.",
+            _ when value.Contains('€')=>"Betrag in Euro. Die Kasse enthält auch Finanzierungen. Im Zeitvergleich stehen Einnahmen und Ausgaben.",
             _ when value.Contains("kWh")=>"Kilowattstunden geben die Energiemenge an. Eigenstrom reduziert den Zukauf.",
             _ when value.Contains("mS/cm")||value.Contains("EC")=>"Leitfähigkeit als Hinweis auf gelöste Salze. Vergleiche den Messwert mit dem Grenzwert der Kultur.",
             _ when value.Contains("Feuchte")=>"Bodenwasser in Prozent. Vergleiche die Mindestfeuchte der Kultur. Regen wirkt im Freien.",

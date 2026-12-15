@@ -4,6 +4,7 @@ namespace Tal;
 
 public partial class Hud
 {
+    static readonly string[] urgencyNames=["VOR DEM NÄCHSTEN SCHRITT","HEUTE","BEI GELEGENHEIT","ZUM ENTDECKEN"];
     Recommendation[]? counsel;
     int advicePage;
     bool customize;
@@ -78,7 +79,7 @@ public partial class Hud
         }
         return Explanation.All[key].Risk;
     }
-    string NextFor(string text,string key){
+    static string NextFor(string text,string key){
         string s=DiscoverySearch.Normalize(text);
         if(s.Contains("lagerplatz")||s.Contains("platz im lager"))return "inventory";
         if(s.Contains("hofkasse")||s.Contains("geld")||s.Contains("guthaben")||s.Contains("kasse fehlt"))return "bank";
@@ -153,7 +154,7 @@ public partial class Hud
         }
         var a=counsel[advicePage];
         Box(184,313,720,399,Pine,16);
-        T(new[]{"VOR DEM NÄCHSTEN SCHRITT","HEUTE","BEI GELEGENHEIT","ZUM ENTDECKEN"}[a.Urgency]+"     /     "+a.Group,210,351,662,16,Ochre);
+        T(urgencyNames[a.Urgency]+"     /     "+a.Group,210,351,662,16,Ochre);
         T(a.Title,210,400,666,26,Milk,false,true);
         Paragraph(a.Cause,210,453,661,Milk,4,18,23);
         T("MÖGLICHE FOLGE",210,555,663,15,Mint);

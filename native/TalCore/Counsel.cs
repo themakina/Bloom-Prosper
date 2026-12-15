@@ -24,12 +24,12 @@ public sealed partial class Valley
 {
     public void Remember(string id,bool toggle=false,bool launch=false){
         var h=HelpState;
-        if(id.StartsWith("topic/")&&toggle){StudyTopic(id[6..],true);return;}
+        if(id.StartsWith("topic/",StringComparison.Ordinal)&&toggle){StudyTopic(id[6..],true);return;}
         var copy=h.Shelf.Copy();
         var list=toggle?copy.Bookmarks:copy.Recent;
         if(!list.Remove(id)||!toggle)list.Insert(0,id);
         if(!toggle&&list.Count>32)list.RemoveAt(32);
-        if(launch&&id.StartsWith("topic/")&&!copy.Opened.Contains(id[6..]))copy.Opened.Add(id[6..]);
+        if(launch&&id.StartsWith("topic/",StringComparison.Ordinal)&&!copy.Opened.Contains(id[6..]))copy.Opened.Add(id[6..]);
         var next=h with{Library=copy};
         if(toggle)ConfigureGuide(next);
         else if(next.Valid())readingDraft=next;

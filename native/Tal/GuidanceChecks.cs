@@ -43,6 +43,13 @@ public partial class Main
         }
         Must(ValleyStore.Encode(V).SequenceEqual(before),"Lesen änderte den Hof");
         GD.Print("OK ANLEITUNGEN 3D · ",Explanation.All.Count," Themen mit Voraussetzungen, Kosten, Wirkung und Alternative · unveränderter Hof");
+        Ui.Explain("dispatch");yield return 0;Hit("Werkzeug öffnen");yield return 0;
+        Must(Panel=="freight"&&Ui.HasAction("Tour anpassen"),"Absatz ohne Ware");
+        Hit("Prüfen");yield return 0;
+        Must(Ui.Widget<OptionButton>("qc.grade").Visible,"Prüfplan fehlt");
+        Hit("Absatz");yield return 0;
+        Must(Ui.HasAction("Tour anpassen")&&ValleyStore.Encode(V).SequenceEqual(before),"Absatz und Prüfplan getrennt öffnen");
+        Open("");yield return 0;
         KeyPress(Key.K,true);yield return 0;Ui.AuditSheet();
         int count=Ui.KnowledgeCount;Must(count>700,"Index unvollständig");
         for(int kind=1;kind<=10;kind++){Choose("knowledge.kind",kind);yield return 0;Ui.AuditSheet();}

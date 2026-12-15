@@ -52,12 +52,12 @@ public partial class Hud
             coursePage=Math.Max(0,Array.IndexOf(Valley.Courses.Keys.ToArray(),V.HelpState.Course))/8;
         }
         if(key=="")key=ContextTopic();
-        if(!articles.ContainsKey(key))throw new InvalidOperationException("Hilfethema fehlt · "+key);
+        if(!articles.TryGetValue(key,out var article))throw new InvalidOperationException("Hilfethema fehlt · "+key);
         if(Explaining&&key!=guideTopic&&guideTrail.Count<24)guideTrail.Push(guideTopic);
         guideTab=tab;guideTopic=key;ClearCursor();
         if(tab==6){
             decision=CurrentCosts(key);outcome=Projection(key);
-            remedy=NextFor(guideTrail.Count==0&&guideNote!=""?guideNote:articles[key].Block,key);
+            remedy=NextFor(guideTrail.Count==0&&guideNote!=""?guideNote:article.Block,key);
             if(remedy==key)remedy=Explanation.All[key].First;
         }DismissEdit();QueueRedraw();
     }
