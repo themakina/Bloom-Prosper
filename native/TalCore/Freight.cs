@@ -97,22 +97,23 @@ public sealed partial class Valley
     }
     public Manifest PlanFreight(Shipment options)=>QuoteFreight(options,null);
     Manifest QuoteFreight(Shipment options,QuoteRoutes? shared){
-        Manifest Fail(string why,FreightBlock block=FreightBlock.Selection)=>new(options,[],[],why){Block=block};
+        Manifest Fail(string why)=>Blocked(why,FreightBlock.Selection);
+        Manifest Blocked(string why,FreightBlock block)=>new(options,[],[],why){Block=block};
         var (source,target,limit,staff,focus,mask,high,fast)=options;
         var worker=staff?Helper:Player;
-        if(Trip!=null)return Fail("Es ist bereits eine Lieferung unterwegs.",FreightBlock.Work);
-        if(Selling||Resting||S.Earth!=null||Player.Dispatch!=null||Helper.Dispatch!=null)return Fail("Warte, bis Verkauf oder Arbeit beendet ist.",FreightBlock.Work);
-        if(worker.Next!=null||worker.Jobs.Count!=0)return Fail($"{worker.Name} ist noch beschäftigt.",FreightBlock.Work);
-        if(staff&&(!Shift||S.Trips>=4))return Fail("Mira braucht eine freie Fahrt in ihrer Schicht.",FreightBlock.Work);
+        if(Trip!=null)return Blocked("Es ist bereits eine Lieferung unterwegs.",FreightBlock.Work);
+        if(Selling||Resting||S.Earth!=null||Player.Dispatch!=null||Helper.Dispatch!=null)return Blocked("Warte, bis Verkauf oder Arbeit beendet ist.",FreightBlock.Work);
+        if(worker.Next!=null||worker.Jobs.Count!=0)return Blocked($"{worker.Name} ist noch beschäftigt.",FreightBlock.Work);
+        if(staff&&(!Shift||S.Trips>=4))return Blocked("Mira braucht eine freie Fahrt in ihrer Schicht.",FreightBlock.Work);
         if(limit<1||limit>TransportLimit(staff)||mask is <0 or >15||focus<0)return Fail("Menge oder Auswahl prüfen.");
         if(Depot(source) is not {} start||source==target||target!=Village&&Depot(target)==null)
             return Fail("Wähle zwei verschiedene Lager oder die Dorfrunde.");
         bool sale=target==Village;
-        if(sale&&mask==0)return Fail("Wähle einen oder mehrere Haushalte.",FreightBlock.Households);
+        if(sale&&mask==0)return Blocked("Wähle einen oder mehrere Haushalte.",FreightBlock.Households);
         if(!sale&&target!=0){
             if(Cold(target)==null)return Fail("Eine Kühlzelle im Schuppen wird benötigt.");
             limit=Math.Min(limit,RackCapacity(target)-Stored(target));
-            if(limit<=0)return Fail("Kein Platz mehr in dieser Kühlzelle.",FreightBlock.Full);
+            if(limit<=0)return Blocked("Kein Platz mehr in dieser Kühlzelle.",FreightBlock.Full);
         }
         var available=S.Lots.Where(l=>l.Store==source&&(focus==0||focus==l.Id)&&Uncommitted(l)>0&&
             !IngredientHeld(l.K,l.Q)&&(sale||target==0||Chillable(l)));
@@ -143,7 +144,7 @@ public sealed partial class Valley
         }
         if(selected.Count==0){
             var issue=LoadingIssue(options,left.Values.Sum());
-            return Fail(issue.Message,issue.Block);
+            return Blocked(issue.Message,issue.Block);
         }
         var pickup=shared?.Pickup??Drive(worker.At,start.Door,start.Id,0,Duration("packrun"));
         if(shared!=null)shared.Pickup=pickup;
@@ -172,7 +173,7 @@ public sealed partial class Valley
             var plan=new Manifest(options,cargo,legs,"");
             if(best==null||fast&&plan.Minutes<best.Minutes-1e-8||!fast&&plan.Value>best.Value)best=plan;
         }
-        if(best==null)return Fail("Das Budget reicht für diese Zusammenstellung nicht.",FreightBlock.Budget);
+        if(best==null)return Blocked("Das Budget reicht für diese Zusammenstellung nicht.",FreightBlock.Budget);
         if(F.Minutes+best.Budget>=1440-1e-8)return best with{Block=FreightBlock.Late,Reason="Die Zusagen gelten bis Mitternacht. Versuche eine kürzere Runde."};
         return best;
     }
