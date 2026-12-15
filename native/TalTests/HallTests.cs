@@ -20,6 +20,7 @@ static class HallTests
         throw new Exception("ungültiger Einkauf akzeptiert");
     }
     public static void Run(){
+        MaterialChecks();
         Lessons();
         SeedPlans();
         MarketTours();
@@ -345,9 +346,55 @@ static class HallTests
         var all=v.PlanShopping(site.Id);Check(all.Receipt.Cost==66&&all.Block=="","Materialbedarf "+all.Block);
         Accept(v.StartShopping(all));Wait(v,()=>v.Player.Work>0);v=Reload(v);Drain(v);
         Check(v.Cart!.Yard==site.Id&&v.Player.At==v.Hall.Checkout,"Bauziel");
+        var inCart=v.PlanMaterials(site.Id,false,0);
+        Check(inCart.Order.Length==0&&inCart.Cost==66&&inCart.Lines.All(r=>r.Cart==r.Buy),"Marktwagen noch unbezahlt");
         Accept(v.PayAtTill(v.TillQuote(site.Id)));Accept(v.CollectGoods());Drain(v);Accept(v.Assemble(site.Id));Drain(v);v=Reload(v);
         Check(v.F.Money==134&&v.By(site.Id)?.Kind=="shed"&&v.S.Retail!.List.Single()==new BasketLine("pea",1),"Bau und eigene Liste");
         Console.WriteLine("OK RUNDGANG · Vorschau, Regalfolge, Manipulation, Abbruch, Restmenge, Teilladung, Wagenlimit, Rabatt, Kasse und Schuppen für 66 €");
+    }
+    static void MaterialChecks(){
+        var v=Valley.Create(884);
+        Accept(v.SaveBasket([new("pea",1)]));
+        Accept(v.Stake(new(0,"shed",new(0,3),0,0)));
+        int id=v.S.Sites.Single(b=>b.Kind=="yard").Id;
+        var before=ValleyStore.Encode(v);
+        var first=v.PlanMaterials(id,true,0);
+        decimal unit=v.ShelfPrice("stoff.stein",1);
+        Check(first is {Covered:1,Steps:1}&&first.Cost==unit*2&&first.Draft==first.Cost,"Fundament");
+        Check(v.PlanMaterials(id,false,32.01m).Lines.Length==0&&v.PlanMaterials(id,false,.001m).Lines.Length==0&&
+            v.PlanMaterials(-1,false,0).Order.Length==0,"ungültige Rücklagen und Bauziel");
+        for(int cents=0;cents<=3200;cents++){
+            decimal budget=cents/100m;
+            var p=v.PlanMaterials(id,false,32-budget);
+            Check(p.Cost==66&&p.Draft<=budget&&p.Draft==p.Lines.Sum(r=>r.Proposed*r.UnitPrice)&&
+                p.Lines.All(r=>r.Proposed<=r.Buy&&r.Proposed<=r.Shelf)&&
+                p.Lines.Single(r=>r.Key=="stoff.stein").Proposed==Math.Min(2,(int)(budget/unit)),"Rücklage "+budget);
+        }
+        Check(before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau verändert Welt");
+        var half=v.PlanMaterials(id,false,32-2*unit+.01m);
+        Check(half.Covered==0&&half.Order.Single()==new BasketLine("stoff.stein",1),"ein Cent zu wenig");
+        var guarded=v.QuoteForSite(id,half.Order,32-unit);
+        Check(guarded.Block==""&&v.QuoteForSite(id,half.Order,-1).Block!="","Rücklage am Schalter");
+        v.F.Money=31.99m;
+        Check(!v.Checkout(guarded).Ok&&v.PendingPurchase==null&&v.F.Money==31.99m,"Rücklage erneut prüfen");
+        v.F.Money=32;
+        var draft=v.QuoteForSite(id,half.Order);
+        v.F.Money=unit-.01m;Check(!v.Checkout(draft).Ok&&v.PendingPurchase==null,"veraltete Bestätigung");
+        v.F.Money=32;Accept(v.Checkout(draft));
+        var pending=v.PlanMaterials(id,true,0);
+        Check(pending.Order.Length==0&&pending.Lines.Single() is {Delivery:1,Buy:1},"Zulauf");
+        Accept(v.CollectGoods());Wait(v,()=>v.PendingPurchase?.OnBoard==1);
+        v=Reload(v);Check(v.PlanMaterials(id,true,0).Lines.Single().Delivery==1,"unterwegs");
+        Drain(v);v=Reload(v);
+        var rest=v.PlanMaterials(id,true,0);
+        Check(rest.Lines.Single() is {Local:1,Buy:1,Proposed:1}&&rest.Draft==unit,"Teilmenge");
+        Accept(v.Checkout(v.QuoteBasket(rest.Order)));Accept(v.CollectGoods());Drain(v);
+        var home=v.PlanMaterials(id,true,0);
+        Check(home.Lines.Single() is {Home:1,Local:1,Buy:0}&&home.Draft==0,"Hofbestand");
+        Accept(v.MoveParts(v.QuoteTransfer(id,nextOnly:true),nextOnly:true));Drain(v);
+        Accept(v.Assemble(id,false));Drain(v);v=Reload(v);
+        Check(v.ConstructionPlan(v.By(id)!).Step==1&&v.F.Money==32-unit*2&&v.S.Retail!.List.Single()==new BasketLine("pea",1),"Montage und persönliche Liste");
+        Console.WriteLine("OK MATERIALPLAN · 3.201 Budgets, Centgrenze, Teilkauf, Hauslager, offene Fahrt, Laden und Montage");
     }
     static void Make(string kind){
         var v=Valley.Create(884);int capacity=v.Capacity;
@@ -358,6 +405,8 @@ static class HallTests
         Check(c.Saving>0&&v.F.Money==32&&v.Capacity==capacity&&!v.Assemble(id).Ok,"Planung "+kind);
         v.F.Money=500;
         var rows=v.ShoppingFor(id);var quote=v.QuoteForSite(id,rows);
+        var budget=v.PlanMaterials(id,false,0);
+        Check(budget.Covered==3&&budget.Draft==quote.Cost&&budget.Order.SequenceEqual(rows),"Gesamtbedarf "+kind);
         Check(quote.Cost==c.Materials&&rows.Length==c.Parts.Length,"Stückliste");
         if(kind=="stand"){
             Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));

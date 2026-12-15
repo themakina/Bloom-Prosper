@@ -92,9 +92,11 @@ public partial class Hud
             T(V.Diary.Stars.Contains(e.Id)?"Gemerkt":e.Id,505,y+23,87,14,selected?Ochre:Green,false,false,true);
             hits.Add((rect,()=>activeEntry=e.Id,"Eintrag "+e.Id));
         }
-        Button(169,741,130,42,"Zurück",()=>floraPage--,false,floraPage>0);
+        Button(169,741,130,42,"Zurück",()=>floraPage--,
+            blocked:(floraPage>0)?null:"Du bist am Anfang der Liste.");
         T($"{floraPage+1} / {Math.Max(1,(floraRows.Count+perPage-1)/perPage)}",308,761,151,17,Ink,true);
-        Button(477,741,130,42,"Weiter",()=>floraPage++,false,(floraPage+1)*perPage<floraRows.Count);
+        Button(477,741,130,42,"Weiter",()=>floraPage++,
+            blocked:((floraPage+1)*perPage<floraRows.Count)?null:"Es gibt keine weiteren Einträge.");
         if(page.Length==0){
             T("Keine passenden Einträge",666,308,703,26,Ink,true,true);
             Button(861,361,322,46,"Filter und Suche zurücksetzen",()=>ResetFilters(0));return;

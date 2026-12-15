@@ -127,8 +127,10 @@ public partial class Hud
             !run.Changed?"Arbeitstempo und Wege eingerechnet":Math.Abs(gain)<.5?"Änderung unter einer Minute":
             $"{Math.Round(Math.Abs(gain))} min "+(gain>0?"weniger":"mehr")+" als bisher";
         T(impact,Left+14,297,Span-28,16,run.Missing>0||F.Minutes+time>=1440||estimate is {Standing:>0}?Coral:Ochre);
-        Button(Left,329,46,34,"‹",()=>{stop--;singleTour=false;},false,stop>0,size:23,control:"Voriger Stopp");
-        Button(Left+301,329,46,34,"›",()=>{stop++;singleTour=false;},false,stop<n-1,size:23,control:"Nächster Stopp");
+        Button(Left,329,46,34,"‹",()=>{stop--;singleTour=false;},
+            blocked:(stop>0)?null:"Du bist am Anfang der Liste.",size:23,control:"Voriger Stopp");
+        Button(Left+301,329,46,34,"›",()=>{stop++;singleTour=false;},
+            blocked:(stop<n-1)?null:"Es gibt keine weiteren Einträge.",size:23,control:"Nächster Stopp");
         T(n>0?$"Auftrag  {stop+1}  /  {n}":"Keine offenen Aufträge",Left+50,346,247,17,Ink,true);
         if(n>0){
             var leg=rows[stop];var j=leg.Job;
@@ -149,9 +151,12 @@ public partial class Hud
             if(readOnly){
                 Button(Left,458,Span,39,"Meine Ausrüstung zeigen",()=>PickEstimate(0),true,size:16);
             }else{
-                Button(Left,458,101,39,"Früher",()=>MoveStop(stop-1),false,run.CanSwap(stop,stop-1),size:16);
-                Button(Left+109,458,101,39,"Später",()=>MoveStop(stop+1),false,run.CanSwap(stop,stop+1),size:16);
-                Button(Left+218,458,129,39,"Auslassen",()=>{run.Omit(stop);PickEstimate(0);},false,run.CanChange(stop),size:16);
+                Button(Left,458,101,39,"Früher",()=>MoveStop(stop-1),
+                    blocked:(run.CanSwap(stop,stop-1))?null:"Nur freie Stopps lassen sich umordnen oder auslassen. Der laufende Abschnitt bleibt fest.",size:16);
+                Button(Left+109,458,101,39,"Später",()=>MoveStop(stop+1),
+                    blocked:(run.CanSwap(stop,stop+1))?null:"Nur freie Stopps lassen sich umordnen oder auslassen. Der laufende Abschnitt bleibt fest.",size:16);
+                Button(Left+218,458,129,39,"Auslassen",()=>{run.Omit(stop);PickEstimate(0);},
+                    blocked:(run.CanChange(stop))?null:"Nur freie Stopps lassen sich umordnen oder auslassen. Der laufende Abschnitt bleibt fest.",size:16);
             }
         }else Hint("Erst die Übernahme storniert die offenen Aufträge und gibt Reservierungen frei.",Left,403,Span,Ink,17);
         T(readOnly?"Ausrüstung ist im Handel erhältlich.":advice!=""?advice:run.CanTrim?"Bei Platzmangel bleibt die Ernte stehen.":"Verschiebbar innerhalb gleicher Arbeiten.",Left,518,Span,15,Green);
@@ -161,14 +166,17 @@ public partial class Hud
         else Button(Left,539,211,42,"Kürzere Route suchen",()=>{
             if(run.Suggest()){stop=0;PickEstimate(0);advice="Vorschlag   ·   erst prüfen, dann übernehmen";}
             else advice="Kein schnellerer Vorschlag gefunden.";
-        },false,!readOnly&&run.CanSuggest,size:16);
+        },
+            blocked:(!readOnly&&run.CanSuggest)?null:readOnly?"Verlasse den Ausrüstungsvergleich.":"Zu wenige freie Stopps für einen anderen Weg.",size:16);
         Button(Left+219,539,128,42,"Überblick",()=>FrameGarden(run),size:16);
         bool water=!readOnly&&run.HasWatering;
         if(water)Button(Left+175,591,172,39,"Gießmenge",()=>OpenDosing(run),true,size:16);
-        Button(Left,591,water?166:Span,39,"Zurücksetzen",()=>{garden=GardenRun.Begin(V);stop=0;PickEstimate(0);},false,run.Changed||readOnly,size:16);
+        Button(Left,591,water?166:Span,39,"Zurücksetzen",()=>{garden=GardenRun.Begin(V);stop=0;PickEstimate(0);},
+            blocked:(run.Changed||readOnly)?null:"Keine Änderung zum Zurücksetzen.",size:16);
         Button(Left,641,133,44,run.Changed?"Verwerfen":"Zurück",()=>App.Open("jobs"),size:16);
         Button(Left+143,641,204,44,"Übernehmen",()=>{
             if(App.Act(run.Apply(V)))App.Open("jobs");
-        },true,!readOnly&&run.Changed);
+        },
+            blocked:(!readOnly&&run.Changed)?null:readOnly?"Im Ausrüstungsvergleich sind Änderungen gesperrt.":"Ändere zuerst den Entwurf.",primary:true);
     }
 }

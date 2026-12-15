@@ -41,8 +41,10 @@ public partial class Hud
         });
         changes[id]=v=>App.WakeMinute=Math.Clamp(v,0,1435);
         s.SetValueNoSignal(App.WakeMinute);
-        Button(309,370,44,40,"−",()=>App.WakeMinute-=5,false,App.WakeMinute>0,control:"Früher");
-        Button(798,370,44,40,"+",()=>App.WakeMinute+=5,false,App.WakeMinute<1435,control:"Später");
+        Button(309,370,44,40,"−",()=>App.WakeMinute-=5,
+            blocked:(App.WakeMinute>0)?null:"Früheste Weckzeit erreicht.",control:"Früher");
+        Button(798,370,44,40,"+",()=>App.WakeMinute+=5,
+            blocked:(App.WakeMinute<1435)?null:"Späteste Weckzeit erreicht.",control:"Später");
         T("00:00",366,429,86,15,Fade);
         T("12:00",525,429,98,15,Fade,true);
         T("23:55",688,429,96,15,Fade,false,false,true);
@@ -86,16 +88,19 @@ public partial class Hud
             "Die Welt läuft weiter. Um Mitternacht wachsen versorgte Pflanzen. Wetter, Stall und Markt wechseln zum neuen Tag.";
         Hint(info,309,606,524,busy||plan==null||App.Tomorrow&&(due>0||MissingCare>0)?Rust:Fade,18,24);
         Button(309,704,213,54,MissingCare>0?"Ställe prüfen":"Zurück zum Hof",()=>App.Open(MissingCare>0?"farm":""));
-        Button(544,704,298,54,"Bis "+Clock(App.WakeMinute)+" ausruhen",App.EndDay,true,plan!=null,control:"Ruhe beginnen");
+        Button(544,704,298,54,"Bis "+Clock(App.WakeMinute)+" ausruhen",App.EndDay,
+            blocked:(plan!=null)?null:info,primary:true,control:"Ruhe beginnen");
         DrawLine(new(879,213),new(879,763),Line,1.4f);
         T(plan==null?"Deine Bedürfnisse":"Jetzt und beim Aufstehen",917,231,383,22,Ink,false,true);
         Needs(S.Body,plan?.AtWake??S.Body,plan!=null);
         Hint("Über 75 % sinkt das Tempo bei der Gartenarbeit um bis zu 20 %. Schlaf lindert Müdigkeit.",917,486,377,Fade,16,21);
         var food=V.Snack();
         Button(917,560,372,44,food==null?"Keine frische Ernte":$"1 × {Valley.Content.Goods[food.K].Name} essen",()=>App.Provision("snack"),
-            false,!busy&&food!=null&&S.Body.Hunger>=1,control:"Ernte essen");
-        Button(917,613,372,44,$"Mahlzeit am Haus   ·   {Euro.Show(Valley.MealPrice)}",()=>App.Provision("meal"),false,!busy&&F.Money>=Valley.MealPrice&&S.Body.Hunger>=1,control:"Mahlzeit");
-        Button(917,666,372,44,$"Trinken   ·   1 l von {Litres(S.Water.Well)} im Brunnen",()=>App.Provision("drink"),false,!busy&&S.Water.Well>=1&&S.Body.Thirst>=1,control:"Trinken");
+            blocked:(!busy&&food!=null&&S.Body.Hunger>=1)?null:busy?"Warte bis zum Arbeitsende.":food==null?"Keine freie essbare Ernte am Haus.":"Du hast keinen Hunger.",control:"Ernte essen");
+        Button(917,613,372,44,$"Mahlzeit am Haus   ·   {Euro.Show(Valley.MealPrice)}",()=>App.Provision("meal"),
+            blocked:(!busy&&F.Money>=Valley.MealPrice&&S.Body.Hunger>=1)?null:busy?"Warte bis zum Arbeitsende.":S.Body.Hunger<1?"Du hast keinen Hunger.":$"Es fehlen {Bloom.Euro.Show(Valley.MealPrice-F.Money)}. Prüfe die Hofkasse.",control:"Mahlzeit");
+        Button(917,666,372,44,$"Trinken   ·   1 l von {Litres(S.Water.Well)} im Brunnen",()=>App.Provision("drink"),
+            blocked:(!busy&&S.Water.Well>=1&&S.Body.Thirst>=1)?null:busy?"Warte bis zum Arbeitsende.":S.Body.Thirst<1?"Du hast keinen Durst.":"Im Brunnen fehlt ein Liter Wasser.",control:"Trinken");
         if(forecast.Items.Length>0||forecast.Demand>0||forecast.Denied>0)
             Button(917,719,372,44,"Nachtvorschau im Hofbuch",()=>OpenReview(2,true),due>0,control:"Nachtvorschau");
         else T("Essen und Trinken sind eigene Aufträge.",917,743,375,16,Fade);

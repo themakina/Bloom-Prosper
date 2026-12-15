@@ -11,11 +11,16 @@ foreach (var file in Directory.EnumerateFiles("native/TalTests/Fixtures", "*.blo
     .Append("native/Tal/Schaugarten.bloomtal"))
     samples.Add(Path.GetFileName(file), () => ValleyStore.Decode(File.ReadAllBytes(file)));
 
-var reference = File.ReadLines("native/Tools/Wegprobe/Referenz.tsv").Skip(1)
-    .Select(row => row.Split('\t')).ToDictionary(row => row[0], StringComparer.Ordinal);
-if (!samples.Keys.ToHashSet().SetEquals(reference.Keys))
-    throw new InvalidDataException("Geänderte Testauswahl. Den Bezug zur Ausgangsversion prüfen.");
-
+Dictionary<string,string[]> ReadReference(string filename)
+{
+    var reference = File.ReadLines("native/Tools/Wegprobe/"+filename).Skip(1)
+        .Select(row => row.Split('\t')).ToDictionary(row => row[0], StringComparer.Ordinal);
+    if (!samples.Keys.ToHashSet().SetEquals(reference.Keys))
+        throw new InvalidDataException("Geänderte Testauswahl. Den Bezug zur Ausgangsversion prüfen.");
+    return reference;
+}
+var morning = ReadReference("Referenz.tsv");
+var previous = ReadReference("Referenz26.tsv");
 int count = 0;
 foreach (var (name, create) in samples)
 {
@@ -28,9 +33,17 @@ foreach (var (name, create) in samples)
         throw new InvalidDataException($"Unvollständige Spielhilfe bei {name}.");
     if (!ValleyStore.Encode(valley).SequenceEqual(before))
         throw new InvalidDataException($"Der Abruf hat den Hofzustand bei {name} verändert.");
-    string digest = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(actions)));
-    if (reference[name][1] != actions.Length.ToString() || reference[name][2] != digest)
-        throw new InvalidDataException($"Abweichende Ausgabe bei {name}. Reihenfolge, Texte und Ziele gegen die Referenz prüfen.");
+    void Verify(string[] baseline, IEnumerable<Opportunity> current, string branch)
+    {
+        var rows=current.ToArray();
+        string digest=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(rows)));
+        if (baseline[1]!=rows.Length.ToString() || baseline[2]!=digest)
+            throw new InvalidDataException($"Abweichende Ausgabe bei {name} ({branch}). Reihenfolge, Texte und Ziele gegen die Referenz prüfen.");
+    }
+    // Only the historic Morgenrunde build used 43 as the numeric ID of Morning.
+    // These projections are confined to the comparison. They never touch a save.
+    Verify(morning[name], actions.Take(47).Select(x=>x.Go==Destination.Morning?x with{Go=(Destination)43}:x), "73aa4f0");
+    Verify(previous[name], actions.Where(x=>x.Key!="morning"), "0.2.0.26");
     count += actions.Length;
 }
-Console.WriteLine($"OK Wegprobe · {samples.Count} Fälle · {count} Einträge · identische Ausgabe und unveränderter Hof");
+Console.WriteLine($"OK Wegprobe · {samples.Count} Fälle · {count} Einträge · beide Ausgangsstände und unveränderter Hof");

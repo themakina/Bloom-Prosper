@@ -1,5 +1,23 @@
 # Bedienstandard und Mechanikprüfung für Bloom & Prosper
 
+## 0.2.0.26 · Abnahme neuer Tätigkeiten
+
+Prüfe für jede Funktion Auffindbarkeit, Zugang, Nutzen, Bedienung, Voraussetzungen, Sperrgrund, Folgen und Querverweise. Pflege den Einstieg in Opportunities.cs, die Anleitung in Wegweiser.psv und das Ziel in Journey.cs. Kosten und Zeiten kommen aus derselben Vorschau wie der Auftrag. Geplante Inhalte bleiben erkennbar.
+
+Die Freigabe prüft mit Methoden.dll --hilfe native die Menüfälle, Sperrgründe und Ziele. Der Client prüft Anleitungen und Rückwege mit --tal-check --tal-ux sowie alle Einstiege mit --tal-check --tal-hilfeziele. Eine menschliche Abnahme erfordert einen tatsächlichen Spieltest.
+
+## 0.2.0.25 · Entwürfe und Rückwege
+
+Die Tabelle „Stufen vergleichen“ trennt Netzbedarf und Kosten je Anlage von den tatsächlich erwarteten Ausgaben aller Anlagen. Grenzen werden in Cent eingegeben. Die gewählte Stufe und das Limit wirken in dieser Ansicht erst nach Bestätigung. Das Verlassen des Vergleichs ohne Übernahme behält die bisherigen Einstellungen bei.
+
+Bei einem gesperrten Transport muss die Ansicht den Grund nennen. Eine angebotene Alternative zeigt Start, Ziel, Umfang und Zeit. Der Spieler kann zur alten Auswahl zurückkehren. Die Übernahme als Entwurf darf keinen Auftrag auslösen. Über den Rückweg einer direkt geöffneten Detailansicht bleiben Ort und Auswahl erhalten. Nach Schließen und Laden eines anderen Hofes darf keine alte Rückkehraktion wirksam sein.
+
+## 0.2.0.24 · Bezugsquellen und Reserven
+
+Materialbedarf, gebundener Zulauf und unverbindlicher Kaufentwurf stehen getrennt. Der erste unvollständige Schritt begrenzt den Vorschlag. Bei ungültiger Rücklage muss die Bestätigung gesperrt bleiben. Bei einer Mengenänderung gilt dieselbe Rücklage. Das Wagenlimit ist separat.
+
+Eine gesperrte Kochaktion öffnet die Prüfung für genau diese Güte. Erst ein eigener, gültiger Kochauftrag startet die Arbeit. Die Chargenauswahl zeigt bei ausgelagerter Ware zuerst den relevanten Lagerort. Ersatzwege müssen ohne Kredit, Kauf oder Verbrauch erreichbar sein.
+
 ## 0.2.0.21 · Von der Frage zur Handlung
 
 Über **Möglichkeiten** und die Suche sind Einstieg, Sperrgrund und Anschlussaktion gemeinsam erreichbar. Eine gesperrte Handlung darf zu einer Voraussetzung führen. Geplante Inhalte bleiben als solche kenntlich. Die Hofpost fasst ähnliche Hinweise zusammen. Ungültige Eingaben erzeugen keinen dauerhaften Spielzustand. Ein direkter Sprung aus der Hilfe führt zur Auswahl oder Planung. Kosten und Aufträge brauchen eine ausdrückliche Aktion.

@@ -1,4 +1,30 @@
-# Technische Qualitätsprüfung 0.2.0.23
+# Technische Qualitätsprüfung 0.2.0.26
+
+[177 Prüfentscheidungen](docs/Hofgarten/Methoden-0.2.0.26.tsv) · [Messung](docs/Weitental2/Tests26/Messung/Abdeckung.json) · [Analysator](docs/Weitental2/Tests26/Analyse/Diagnosen.tsv)
+
+108 geänderte und 69 neue Symbole gegenüber 0.2.0.25. Die Kernprüfungen erreichten 964 von 970 messbaren Routinen in TalCore und 146 von 146 in Core. Kein zuvor geprüfter Aufruf ging verloren. Der erweiterte SDK-Analysator meldete 637 Befunde. Ergebnisse zu Windows und manueller Bedienung stehen aus.
+
+## Technische Qualitätsprüfung 0.2.0.25
+
+[Prüfergebnisse](docs/Weitental2/TESTING.md) · [45 Prüfentscheidungen](docs/Hofgarten/Methoden-0.2.0.25.tsv) · [SDK-Diagnosen](docs/Weitental2/Tests25/Analyse/Diagnosen.tsv)
+
+2.958 Symbole unverändert, 20 geändert und 25 neu gegenüber release-0.2.0.24. Die bisherige Fehlerfunktion der Tourplanung bleibt aufrufbar. Die neue Zuordnung unterscheidet fachliche Sperrgründe. Die [Aufrufmessung](docs/Weitental2/Tests25/Messung/Abdeckung.json) erfasste 953 von 959 instrumentierten TalCore-Methoden. Die [Gegenprobe](docs/Weitental2/Tests25/Gegenprobe.txt) betrifft den tatsächlichen Sperrgrund, den rechnerisch verfügbaren Kassenbestand, die Auswahl einer Charge und die Wirkungslosigkeit der Vorschau.
+
+Der normale Build läuft ohne Warnungen. Der zusätzliche SDK-Lauf meldet 637 Hinweise, zuvor 636. CA1859 schlägt für die interne Kühlprognose den konkreten Listentyp vor. Die Schnittstelle beschränkt den Zugriff derzeit auf Leseoperationen. Ob ein Wechsel an dieser Stelle einen messbaren Vorteil bringt, ist offen.
+
+Die [Zeitmessung](docs/Weitental2/Tests25/Vergleichszeit.txt) in einer separaten Linux-Kopie mit zwei Schuppen und 24 Einzelchargen ergab im Median über sieben Serien 0,0148 ms für drei Kühlstufen und 0,7043 ms für drei alternative Touren je Anfrage. Die Laufzeitumgebung weist dem Tourvergleich auf dem ausführenden Thread pro Anfrage im Mittel rund 164 kB Speicher zu. Der Wert sagt nichts über die dauerhaft belegte Speichermenge aus. Im Spiel startet der Tourvergleich nur auf Anforderung. Die Kühlvorschau wird bei unveränderten Eingaben wiederverwendet.
+
+Bei der [Skalierungsprobe](docs/Weitental2/Tests25/Skala.jsonl) unter Linux liegt der Median aus fünf Proben für 100.000 Positionsprüfungen bei 30,65 ms und für das Wachstum von 10.000 Beeten bei 2,09 ms. Bei den Positionsprüfungen reichten die Einzelwerte von 23,31 bis 46,77 ms. Last und Geräteumgebung erlauben keine Aussage zur Bildrate oder zur Eingabe auf dem Windows-Notebook.
+
+## Technische Qualitätsprüfung 0.2.0.24
+
+[Prüfergebnisse](docs/Weitental2/TESTING-0.2.0.24.md) · [39 Prüfentscheidungen](docs/Hofgarten/Methoden-0.2.0.24.tsv) · [SDK-Diagnosen](docs/Weitental2/Tests24/Analyse/Diagnosen.tsv)
+
+Verglichen mit release-0.2.0.23 sind 2.939 Symbole unverändert, 21 geändert und 18 neu. Die bisherige Bestellfunktion bleibt erhalten und ruft die neue Variante mit null Rücklage auf. Ein Test ändert die Menge nach dem Entwurf, ein weiterer senkt die Kasse vor der Bestätigung um einen Cent. Die Rücklage betrifft nur die gewählte Materialbestellung. Der Vergleich der Spielstände prüft auch den Fortgang während der Lieferung.
+
+Das empfohlene SDK-Regelwerk meldet 636 Hinweise wie in 0.2.0.23. Eine zusätzliche Formatwarnung aus dem Zwischenstand wurde behoben. Die normale Kompilierung läuft ohne Warnungen. Laufzeitprüfungen und statische Analyse sind getrennt. Die Linux-Sichtprüfung nutzt einen Software-Renderer und liefert keine belastbare Bildrate für Windows.
+
+## Technische Qualitätsprüfung 0.2.0.23
 
 [Ergebnisse](docs/Weitental2/TESTING.md) · [Prüfstellen](docs/Hofgarten/Methoden-0.2.0.23.tsv) · [Diagnosen](docs/Weitental2/Tests23/Analyse/Diagnosen.tsv) · [Instrumentierung](docs/Weitental2/Tests23/Messung/Abdeckung.json)
 

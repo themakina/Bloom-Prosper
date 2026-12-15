@@ -18,6 +18,7 @@ public partial class Hud
     readonly Stack<string> atlasTrail=[];
     const int PageSize=7;
     internal void ResetCatalog(){
+        materialSite=0;checkedRecipe="";justPhase=false;showPart="";
         atlasQuery=productId=lastLookup="";groupIndex=pageIndex=linkPage=fromStove=recipePage=0;
         availableOnly=false;applePage=-1;packs=1;atlasTrail.Clear();
     }
@@ -62,9 +63,11 @@ public partial class Hud
         T($"{results.Length} Treffer",172,340,224,17,Green,false,true);
         int pages=Math.Max(1,(results.Length+PageSize-1)/PageSize);
         void Page(int delta){pageIndex+=delta;MarkProduct(results[pageIndex*PageSize].Id);}
-        Button(402,324,52,32,"‹",()=>Page(-1),false,pageIndex>0,control:"Atlas zurück");
+        Button(402,324,52,32,"‹",()=>Page(-1),
+            blocked:(pageIndex>0)?null:"Du bist am Anfang der Liste.",control:"Atlas zurück");
         T($"{pageIndex+1} / {pages}",455,340,96,16,Ink,true);
-        Button(554,324,53,32,"›",()=>Page(1),false,pageIndex+1<pages,control:"Atlas weiter");
+        Button(554,324,53,32,"›",()=>Page(1),
+            blocked:(pageIndex+1<pages)?null:"Es gibt keine weiteren Einträge.",control:"Atlas weiter");
         for(int row=0;row<PageSize&&row+pageIndex*PageSize<results.Length;row++){
             var entry=results[row+pageIndex*PageSize];
             int y=367+59*row;var rect=new Rect2(170,y,438,54);bool sel=entry.Id==productId;
@@ -81,7 +84,8 @@ public partial class Hud
         var card=Db.Cards[productId];
         Box(636,184,793,594,new("edf1e8"),17);
         T(Db.Groups[card.Category].Name+"   /   "+card.Id,663,213,570,16,Green);
-        Button(1251,199,151,35,"‹   Verlauf",()=>FocusProduct(atlasTrail.Pop()),false,atlasTrail.Count>0,size:16);
+        Button(1251,199,151,35,"‹   Verlauf",()=>FocusProduct(atlasTrail.Pop()),
+            blocked:(atlasTrail.Count>0)?null:"Noch kein vorheriger Eintrag im Hofatlas.",size:16);
         if(card.Orchard!=null)Icon("apple",697,268,67);
         else if(card.Container!=null||card.Cooking!=null)JarIcon(card.Cooking!=null?card.Key:card.Id,697,268,61);
         else if(card.Category=="ware"&&Valley.Content.Goods.ContainsKey(card.Key))Icon(card.Key,697,268,61);
@@ -94,9 +98,11 @@ public partial class Hud
         int n=(links.Length+3)/4;
         T("Verknüpfungen   ·   "+links.Length,663,637,377,18,Green,false,true);
         if(n>1){
-            Button(1174,620,58,33,"‹",()=>linkPage--,false,linkPage>0,control:"Vorige Verweise");
+            Button(1174,620,58,33,"‹",()=>linkPage--,
+                blocked:(linkPage>0)?null:"Du bist am Anfang der Liste.",control:"Vorige Verweise");
             T($"{linkPage+1} / {n}",1234,637,109,16,Ink,true);
-            Button(1345,620,57,33,"›",()=>linkPage++,false,linkPage+1<n,control:"Weitere Verweise");
+            Button(1345,620,57,33,"›",()=>linkPage++,
+                blocked:(linkPage+1<n)?null:"Es gibt keine weiteren Einträge.",control:"Weitere Verweise");
         }
         for(int i=0;i<4&&i+4*linkPage<links.Length;i++){
             string to=links[i+4*linkPage];var target=Db.Cards[to];
@@ -118,7 +124,8 @@ public partial class Hud
             RangeField("pack.count","Stück",663,466,402,packs,1,Valley.Rack,n=>packs=n,hint:"Ab 6 Stück desselben Typs gilt 10 % Mengenrabatt.");
             decimal total=Valley.PackQuote(card.Id,packs);
             string warning=S.Workshops.Count==0?"Das Regal ist mit einer Küche nutzbar. Beim Rückbau bleibt der Vorrat.":packs+V.Packs.Stored>Valley.Rack?"Zu wenig Platz im Regal. Menge reduzieren.":total>F.Money?"Zu wenig Guthaben.":"Im Fachmarkt abholen. Ab 6 Stück gibt es 10 % Rabatt.";
-            Button(1083,460,315,49,"Kaufen   ·   "+Euro.Show(total),()=>OpenStore(card.Id,packs),true,S.Workshops.Count>0&&packs+V.Packs.Stored<=Valley.Rack&&F.Money>=total,control:"Gebinde kaufen");
+            Button(1083,460,315,49,"Kaufen   ·   "+Euro.Show(total),()=>OpenStore(card.Id,packs),
+                blocked:(S.Workshops.Count>0&&packs+V.Packs.Stored<=Valley.Rack&&F.Money>=total)?null:S.Workshops.Count==0?"Baue zuerst eine Einkochküche.":$"Es sind nur noch {Valley.Rack-V.Packs.Stored} Plätze für leere Gebinde frei.",primary:true,control:"Gebinde kaufen");
             T(warning,663,545,732,17,Ink);
             T($"{V.Packs.Used.GetValueOrDefault(card.Id)} verbraucht   ·   Alle Gebindekäufe bisher {Euro.Show(V.Packs.Paid)}",663,580,732,17,Fade);
         }else if(card.Cooking is {} c){

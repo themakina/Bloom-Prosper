@@ -1,19 +1,28 @@
-# Bloom & Prosper 0.2.0.23 · Vom Saatgutregal ins Beet
+# Bloom & Prosper 0.2.0.26 · Hilfe direkt am Hof
 
-15. Dezember 2026 · Spielcode cea98400b · Langzeitlauf cffbe1b6c · [Vorversion](TESTING-0.2.0.22.md)
+15. Dezember 2026 · Windows x64 · Spielcode e96047f
 
-**Einstieg** · Öffne Saatgut → Bedarf & Einkauf. Bei einer fehlenden Portion kannst du den Packungsvorschlag prüfen und die Route im Fachmarkt aufrufen. Unter Hilfe → Lernwege findest du „Mehrere Regale in einem Gang“. Bezahlt wird erst an der Kasse. Nach dem Entladen führt der Beleg zur Verwendung.
+## So probierst du die Änderungen aus
 
-| Bereich | Ergebnis |
-|---|---|
-| Spielerführung | 46 Anleitungen, 32 Begriffe und 16 freiwillige Lernwege. Auch „Proent“ und „Käuer“ führen nach einem Tippfehler zum richtigen Begriff. Der Wagen berücksichtigt Preisgrenzen, freie Plätze und die Reihenfolge der Liste. „Rest prüfen“ zeigt Gründe und passende nächste Schritte. |
-| [Linux-Client](Tests23/Spielablauf-Linux.txt) | 70 OK-Meldungen in Godot ohne Bildausgabe. Warenpriorität, Küche planen, Abbruch, Neuladen und Aussaat vom Beleg. |
-| [Simulation](Tests23/Build-und-Spieltests.txt) | 133 OK-Meldungen. 864 Saatvergleiche und alle 158 Artikel in zwei Rundgängen mit 85 Handtransporten unter Testbedingungen. |
-| [Teilkäufe](Tests23/OhneKueche.jsonl) | 160 Listen jeweils mit und ohne gesperrte Gläser. Je 98 bezahlte Käufe und 62 Ablehnungen. Ware, Geld und Restmengen geprüft. |
-| [Spielstände](Tests23/Ladevergleich.tsv) | 30 Referenzdateien, darunter sieben Marktphasen aus 0.2.0.22. Beide Versionen nach wiederholtem Speichern und Fortsetzen bytegleich. Je 60 beschädigte Varianten erkannt. |
-| [Langzeit](Tests23/Freigabe.txt) | Fünf Gartenbetriebe und elf Anbaureihen über je 100 Spieljahre, Obst über 25, Teiche über zehn Jahre. Getrennte Szenarien. |
-| [Leistung](Tests23/Marktprobe.jsonl) | Linux ohne Grafik und ohne parallele Builds. Neue Routenplanung für 158 Artikel, davon 72 Stopps in der ersten Runde. Median 5,82 ms und 95. Perzentil 7,73 ms über 31 Aufrufe. |
-| [Code](Tests23/Analyse/Diagnosen.tsv) | Regulärer Build ohne Warnungen. Zusätzliches SDK-Regelwerk mit 636 Hinweisen, davor 636. TalCore erreichte 943 von 949 instrumentierten Methoden. |
-| [Windows x64](Tests23/Windows-Archiv.txt) | ZIP, Programmformat, Laufzeit und Paketinhalt geprüft. Eine Editormeldung eines früheren Testexports trat bei den Wiederholungen nicht mehr auf. |
+1. **F1** erklärt die aktuelle Tätigkeit. Über **Kosten und Folgen** prüfst du Voraussetzungen und Auswirkungen. Esc bringt dich zur Auswahl zurück.
+2. **F8** springt zu gesperrten Aktionen. Eingabe erklärt die Sperre. **Umschalt + F1** hält eine Kurzinfo fest.
+3. **Strg + K** durchsucht acht Bereiche. Suche etwa nach „Leitfaehigket“, vergleiche zwei Treffer oder merke einen Favoriten.
+4. **Hilfe → Lernwege** bietet 20 freiwillige Kurse. Probiere „Vom Beet zur Ernte“ oder „Waren umlagern“. Im **Hofrat** kannst du Hinweise nach Dringlichkeit prüfen und Kategorien ausblenden.
 
-**Offen** · Windows-Start, Darstellung, Ton, RTX-Leistung und persönliche Spielabnahme. Die Route wählt jeweils das nächste erreichbare Regal. Weitere Sperrgründe außerhalb des Markts brauchen direkte Verweise.
+## Geprüft
+
+- 64 Themen in zwei Höfen ergaben 128 geprüfte Einstiege. Beide Schrift- und Fenstergrenzen wurden automatisiert geprüft. Die Suche erfasste beim Neustart 1.244 Ziele, im Schaugarten 1.265.
+- Die Quellprüfung erfasste 34 Menüfälle, 58 Navigationsziele und 205 bedingte Schaltflächenaufrufe mit Hinweisen. Der Markt hat getrennte Aktionen für Besuch und Abholung. Absatzvergleich und Chargenprüfung haben eigene Reiter.
+- 141 OK-Meldungen aus der Simulation und 82 aus dem Linux-Spielclient. Geprüft wurden unter anderem Aussaat, Wasserqualität, Ernte, Umlagerung mit Kühlzelle, Verkauf, automatische Bewässerung und die nächste Kreditrate.
+- 30 vorhandene Spielstands- und Sicherungsdateien ergaben dieselbe Fortsetzung wie in 0.2.0.25. Vier Hilfeprofile ergaben 120 unveränderte Simulationsverläufe. 600 Kurswiederaufnahmen und 60 beschädigte Dateikopien wurden geprüft.
+- Alle 45 Systemabschnitte und 2.226 ursprünglichen Registereinträge bleiben erhalten. Der Quellstand vor der Änderung ist als **release-0.2.0.25** im Git-Archiv wiederherstellbar.
+
+## Offen
+
+Der Windows-Export wurde unter Linux erstellt und auf Dateistruktur, Version und Integrität geprüft. Ein Lauf auf Windows, Sicht- und Tonprüfung sowie menschliche Spielbarkeitsprüfung stehen aus. Einzelne Kurzinfos erklären den Menüzusammenhang. Eine eigene Erklärung jeder Kennzahl und eine vollständige Folgekostenprognose für jede Sonderaktion bleiben offen. Es wurden keine Screenshots, Videos oder Spielaufzeichnungen erstellt.
+
+SHA-256 von BloomSpiel0226.zip
+
+`083c24771589c33a4cb5550656223a1fb9f4cc6eb8bb26071a9876aeabf418df`
+
+[Prüfergebnisse](Tests26/Freigabe.txt) · [Bedienung](Tests26/Bedienung.txt) · [Spielabläufe](Tests26/Spielablauf-Linux.txt) · [Simulation](Tests26/Build-und-Spieltests.txt) · [Vorversion](TESTING-0.2.0.25.md)

@@ -158,4 +158,15 @@
 070|Kerntest|native/TalTests|WorkshopTests
 033|Kerntest|native/TalTests|ZoneTests
 117|Labor|native/Tools|Anbauprobe/Program.cs Langzeit/Program.cs Lieferprobe/Program.cs Teichlabor/Program.cs
-115|Prüfwerkzeug|native/Tools|Methoden/Program.cs Methoden/Structure.cs
+115|Prüfwerkzeug|native/Tools|Methoden/Program.cs Methoden/Structure.cs Methoden/GuideAudit.cs
+137 117|Wegprobe|native/Tools|Wegprobe/Program.cs
+068|Client|native/Tal|CoolingComparison
+136 138|Client|native/Tal|DecisionGuide Knowledge DetailReturn
+136 137|Clienttest|native/Tal|GuidanceChecks
+064|Client|native/Tal|LoadComparison
+065 021|Client|native/Tal|MaterialWindow
+070|Client|native/Tal|RecipeWindow
+137 136|Kern|native/TalCore|Counsel Readiness
+064|Kern|native/TalCore|DispatchAdvice
+068|Kerntest|native/TalTests|CoolingTrials
+137|Kerntest|native/TalTests|CounselTests

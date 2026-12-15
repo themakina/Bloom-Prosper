@@ -1,4 +1,12 @@
-# Bloom & Prosper – Architektur und Datenmodell 0.2.0.23
+# Bloom & Prosper – Architektur und Datenmodell 0.2.0.25
+
+## 0.2.0.25 · Vorschauen und erneute Prüfung
+
+[ProjectCooling](../../native/TalCore/ColdChain.cs) rechnet den Tagesabschluss für alle Standorte in derselben Reihenfolge wie die Abrechnung. CompareCooling variiert nur Betriebsstufe und Grenze des gewählten Schuppens. Unterwegs befindliche Ware bleibt vom Zeitgewinn am Startort ausgenommen. Der Vergleich zählt fällige Ware unter den Portionen, die tatsächlich die nächste Dreiergrenze erreichen. Eine unterbrochene Anlage benötigt rechnerisch Netzstrom, belastet das Guthaben jedoch nicht.
+
+[OtherLoads](../../native/TalCore/DispatchAdvice.cs) prüft Varianten eines gesperrten Entwurfs mit [PlanFreight](../../native/TalCore/Freight.cs). Ein anderer Zielschuppen behält die gewählte Charge. Bei einer Leerfahrt zurück zum Hof wäre nichts zu transportieren, deshalb kommt diese Variante nur mit tatsächlich frei verfügbarer Ware zustande. Das Übernehmen einer Alternative setzt den Entwurf und verwirft das zwischengespeicherte Angebot. Send vergleicht vor dem Start erneut Waren, Preis und Weg.
+
+[DetailReturn](../../native/Tal/DetailReturn.cs) bindet das Rücksprungziel an den aktuellen Hof. Beim regulären Menüwechsel wird es gelöscht. Gespeichert werden für den Rückweg nur Eingaben und Auswahl. Aktuelle Bestände, Kosten und Aufträge stammen weiter aus dem Hof. Neue Anzeigezustände gelangen nicht in die Spielstände.
 
 ## 0.2.0.23 · Einkauf über mehrere Regale
 

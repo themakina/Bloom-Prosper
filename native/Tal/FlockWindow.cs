@@ -78,7 +78,8 @@ public partial class Hud
                 brooding?"Brütet":bird.Male?"Ausgewachsen":bird.Resting?"Legepause":"Legehenne";
             T(state,514,y+25,158,17,brooding||!bird.Adult?Green:Fade);
             if(f.CanGive(bird.Id))
-                Button(685,y+5,127,39,"Abgeben",()=>rehomeId=bird.Id,enabled:free,size:16,control:"Abgeben "+bird.Id);
+                Button(685,y+5,127,39,"Abgeben",()=>rehomeId=bird.Id,
+                    blocked:(free)?null:"Die Figur ist beschäftigt. Prüfe den Arbeitsplan.",size:16,control:"Abgeben "+bird.Id);
             else T(!bird.Adult?"Wächst":brooding?"Bei der Brut":"Bei den Küken",684,y+25,129,15,Fade,true);
         }
         // Shared inventory means the next coop competes for the same grain.
@@ -111,10 +112,10 @@ public partial class Hud
             "Nach drei Eiern macht eine Henne eine Nacht Pause. Gute Pflege erhöht die Qualität.";
         Box(168,632,657,66,new("e4eee6"),11);
         Hint(tip,185,653,620,Ink,17,23);
-        Button(168,712,322,54,$"Henne kaufen   ·   {Euro.Show(Flock.HenPrice)}",()=>Work("hen"),n==0,
-            free&&hasRoom&&F.Money>=Flock.HenPrice,control:"Henne kaufen");
-        Button(503,712,322,54,rooster?"Hahn vorhanden":$"Hahn kaufen   ·   {Euro.Show(Flock.RoosterPrice)}",()=>Work("rooster"),false,
-            free&&hasRoom&&!rooster&&F.Money>=Flock.RoosterPrice,control:"Hahn kaufen");
+        Button(168,712,322,54,$"Henne kaufen   ·   {Euro.Show(Flock.HenPrice)}",()=>Work("hen"),
+            blocked:(free&&hasRoom&&F.Money>=Flock.HenPrice)?null:!free?"Die Figur ist beschäftigt.":!hasRoom?"Im Stall ist kein Platz frei.":$"Es fehlen {Bloom.Euro.Show(Flock.HenPrice-F.Money)}. Prüfe die Hofkasse.",primary:n==0,control:"Henne kaufen");
+        Button(503,712,322,54,rooster?"Hahn vorhanden":$"Hahn kaufen   ·   {Euro.Show(Flock.RoosterPrice)}",()=>Work("rooster"),
+            blocked:(free&&hasRoom&&!rooster&&F.Money>=Flock.RoosterPrice)?null:!free?"Die Figur ist beschäftigt.":!hasRoom?"Im Stall ist kein Platz frei.":rooster?"In diesem Stall lebt bereits ein Hahn.":$"Es fehlen {Bloom.Euro.Show(Flock.RoosterPrice-F.Money)}. Prüfe die Hofkasse.",control:"Hahn kaufen");
 
         // Care is decided once per night. Both actions draw from the farm's actual supplies.
         Box(851,188,581,578,Pine,18);
@@ -129,22 +130,24 @@ public partial class Hud
         }
         Supply(876,"wheat","Futter",$"{f.Feed} / {f.Need} "+(f.Need==1?"Portion":"Portionen"),feedDue==0);
         Supply(1150,"water","Wasser",$"{f.Water} / {f.Need} l in der Tränke",waterDue==0);
-        Button(876,322,257,45,n>0&&feedDue==0?"Gefüttert":"Füttern",()=>Work("feed"),feedDue>0,
-            free&&feedDue>0&&wheat>=feedDue,true,control:"Füttern");
-        Button(1150,322,257,45,n>0&&waterDue==0?"Versorgt":"Tränke füllen",()=>Work("water"),waterDue>0,
-            free&&waterDue>0&&!thirsty,true,control:"Tränke füllen");
-        Button(876,377,124,39,$"+1   ·   {Euro.Show(price)}",()=>BuyFeed(1),feedDue>wheat,
-            F.Money>=price&&wheat<100_000_000,true,17,"Futter kaufen");
-        Button(1009,377,124,39,$"+5   ·   {Euro.Show(price*5)}",()=>BuyFeed(5),false,
-            F.Money>=price*5&&wheat<=99_999_995,true,17,"Vorrat kaufen");
+        Button(876,322,257,45,n>0&&feedDue==0?"Gefüttert":"Füttern",()=>Work("feed"),
+            blocked:(free&&feedDue>0&&wheat>=feedDue)?null:!free?"Warte bis zum Arbeitsende.":feedDue==0?"Der Futtervorrat reicht aus.":$"Es fehlen {feedDue-wheat} Portionen Futter. Kaufe sie im Fachmarkt.",primary:feedDue>0,dark:true,control:"Füttern");
+        Button(1150,322,257,45,n>0&&waterDue==0?"Versorgt":"Tränke füllen",()=>Work("water"),
+            blocked:(free&&waterDue>0&&!thirsty)?null:!free?"Warte bis zum Arbeitsende.":waterDue==0?"Die Tränke ist ausreichend gefüllt.":"Es fehlt Wasser. Prüfe Kanne und Brunnen.",primary:waterDue>0,dark:true,control:"Tränke füllen");
+        Button(876,377,124,39,$"+1   ·   {Euro.Show(price)}",()=>BuyFeed(1),
+            blocked:(F.Money>=price&&wheat<100_000_000)?null:wheat>=100_000_000?"Der Vorrat ist voll.":$"Es fehlen {Bloom.Euro.Show(price-F.Money)}. Prüfe die Hofkasse.",primary:feedDue>wheat,dark:true,size:17,control:"Futter kaufen");
+        Button(1009,377,124,39,$"+5   ·   {Euro.Show(price*5)}",()=>BuyFeed(5),
+            blocked:(F.Money>=price*5&&wheat<=99_999_995)?null:wheat>99_999_995?"Für fünf Portionen fehlt Platz.":$"Es fehlen {Bloom.Euro.Show(price*5-F.Money)}. Prüfe die Hofkasse.",dark:true,size:17,control:"Vorrat kaufen");
         Button(1150,377,257,39,"Kanne füllen",()=>{
             if(App.Act(V.Order("fill",V.Well.At)))App.Open("");
-        },false,free&&water.Can<water.LitresPerCan&&water.Well>0,true,17);
+        },
+            blocked:(free&&water.Can<water.LitresPerCan&&water.Well>0)?null:!free?"Warte bis zum Arbeitsende.":water.Well<=0?"Der Brunnen füllt sich über Nacht.":"Die Kanne ist voll.",dark:true,size:17);
         DrawLine(new(876,435),new(1407,435),Slate,2);
         Icon("hand",900,475,42);
         T("Zuwendung",937,463,251,19,Milk);
         T(f.Cared?"Heute schon gepflegt":"Bis zu 8 Punkte pro Tag",937,488,258,16,Sub);
-        Button(1211,453,196,45,f.Cared?"Gepflegt":"Pflegen",()=>Work("care"),false,free&&n>0&&!f.Cared,true,control:"Pflegen");
+        Button(1211,453,196,45,f.Cared?"Gepflegt":"Pflegen",()=>Work("care"),
+            blocked:(free&&n>0&&!f.Cared)?null:!free?"Warte bis zum Arbeitsende.":n==0?"Es sind keine Hühner im Stall.":"Heute bereits gepflegt.",dark:true,control:"Pflegen");
         DrawLine(new(876,517),new(1407,517),Slate,2);
 
         Icon("egg",903,570,51);
@@ -161,10 +164,10 @@ public partial class Hud
             !rooster?"Ein Hahn ermöglicht befruchtete Eier.":
             "Um zu brüten, brauchen die Elterntiere ein gemeinsames Ei im Nest.";
         Hint(nest,877,629,528,Milk,18,24);
-        Button(876,692,257,49,"Eier sammeln",()=>Work("collect"),eggs>0&&space,
-            free&&eggs>0&&space,true);
-        Button(1150,692,257,49,f.Brood>0?"Brut läuft":"Ei ausbrüten",()=>Work("breed"),false,
-            free&&f.CanBreed,true,control:"Ei ausbrüten");
+        Button(876,692,257,49,"Eier sammeln",()=>Work("collect"),
+            blocked:(free&&eggs>0&&space)?null:!free?"Warte bis zum Arbeitsende.":eggs==0?"Im Nest liegt noch kein Ei.":"Schaffe Platz im Lager.",primary:eggs>0&&space,dark:true);
+        Button(1150,692,257,49,f.Brood>0?"Brut läuft":"Ei ausbrüten",()=>Work("breed"),
+            blocked:(free&&f.CanBreed)?null:!free?"Warte bis zum Arbeitsende.":nest,dark:true,control:"Ei ausbrüten");
 
         if(rehomeId==0)return;
         var leaving=f.Birds.Find(b=>b.Id==rehomeId);

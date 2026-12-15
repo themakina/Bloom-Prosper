@@ -152,9 +152,12 @@ public partial class Hud
             Card(436,562,729,49,Pine,13);
             string measure=App.ShapeError==""?PlotContour.Measure(App.Draft!,area).ToString("0.#",CultureInfo.GetCultureInfo("de-DE"))+(area?" m² Umriss":" m Linie"):"in Planung";
             T($"{n} "+(n==1?"Punkt":"Punkte")+"   ·   "+measure,451,588,285,16,Milk,true);
-            Button(741,569,143,35,"Punkt löschen",App.RemovePoint,false,App.SelectedPoint>=0,true,15);
-            Button(892,569,125,35,"Rückgängig",()=>App.StepPoint(false),false,App.HasUndo,true,15);
-            Button(1025,569,129,35,"Wiederholen",()=>App.StepPoint(true),false,App.HasRedo,true,15);
+            Button(741,569,143,35,"Punkt löschen",App.RemovePoint,
+                blocked:(App.SelectedPoint>=0)?null:"Wähle zuerst einen gesetzten Punkt.",dark:true,size:15);
+            Button(892,569,125,35,"Rückgängig",()=>App.StepPoint(false),
+                blocked:(App.HasUndo)?null:"Es gibt keinen Schritt zum Zurücknehmen.",dark:true,size:15);
+            Button(1025,569,129,35,"Wiederholen",()=>App.StepPoint(true),
+                blocked:(App.HasRedo)?null:"Du hast noch keinen Schritt zurückgenommen.",dark:true,size:15);
         }
         if(App.ShapeError!=""){
             detail=App.ShapeError;issue=n>=(area?3:2);

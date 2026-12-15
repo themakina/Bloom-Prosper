@@ -44,10 +44,13 @@ public sealed record GuidanceOptions
     public LessonRecord Progress(string key)=>Records?.GetValueOrDefault(key)??new();
     public List<string> Read {get;init;}=[];
     public List<string> Stars {get;init;}=[];
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ReadingList? Library {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore] public ReadingList Shelf=>Library??new();
     public bool Valid(){
         static bool Known(string key)=>key!=null&&Explanation.All.ContainsKey(key);
         static bool Topics(List<string> keys)=>keys is {Count:<=128}&&keys.All(Known)&&keys.Distinct().Count()==keys.Count;
-        return Enum.IsDefined(Level)&&Topics(Read)&&Topics(Stars)&&(Pinned==""||Known(Pinned))&&
+        return (Library==null||Library.Valid())&&Enum.IsDefined(Level)&&Topics(Read)&&Topics(Stars)&&(Pinned==""||Known(Pinned))&&
             Steps!=null&&Steps.Count<=Valley.Courses.Count&&Steps.All(k=>Valley.Courses.TryGetValue(k.Key,out var c)&&k.Value>=0&&k.Value<=c.Steps.Length)&&
             (Course==""||Course!=null&&Steps.ContainsKey(Course))&&
             (Records==null||Records.Count<=Steps.Count&&Records.All(pair=>Steps.TryGetValue(pair.Key,out int stage)&&
@@ -62,6 +65,8 @@ public sealed partial class Valley
     static LessonStep AfterAction(string topic,string task,string signal)=>
         new(topic,task,v=>v.HelpState.Progress(v.HelpState.Course).Recorded){Signal=signal};
     decimal InitialValue(string key)=>key switch{
+        "pump_auto"=>S.Water.Pumped,
+        "move"=>S.Flow?.Transfers??0,
         "first" or "morning"=>F.Stats.GetValueOrDefault("harvests"),
         "sale"=>F.Stats.GetValueOrDefault("revenue"),
         "tree"=>S.Retail?.Planted?.Values.Sum(i=>(decimal)i)??0,
@@ -79,7 +84,7 @@ public sealed partial class Valley
     }
     // A view lesson is satisfied only by the matching panel. It cannot certify simulation work.
     public bool VisitGuideView(string page){
-        if(page is not ("rules" or "instalments" or "night" or "seed_demand" or "camera")||Lesson?.Signal!="view_"+page)return false;
+        if(page is not ("rules" or "instalments" or "night" or "seed_demand" or "camera" or "turn" or "soil" or "cold" or "plans" or "history")||Lesson?.Signal!="view_"+page)return false;
         RecordStep("view_"+page);
         return CheckLesson();
     }
@@ -159,14 +164,32 @@ public sealed partial class Valley
             AfterAction("morning","Prüfe die Morgenrunde und starte sie bei Pflegebedarf oder Reife.","morning"),
             new("rest","Warte auf die Reife. Gieße vor dem Ausruhen nach Bedarf.",v=>v.F.Tiles.Any(t=>t.Ready)||v.Increased("morning")),
             new("morning","Ernte und warte, bis die Ware ins Haus gelangt.",v=>v.Increased("morning")&&v.InHand==0),
-            AfterAction("sale","Vergleiche die Absatzwege und übergib eine Ladung.","sell"))
+            AfterAction("sale","Vergleiche die Absatzwege und übergib eine Ladung.","sell")),
+        ["orientation"]=new("Blick über den Hof",
+            AfterAction("camera","Ändere den Abstand mit Mausrad oder Zoomtasten.","view_camera"),
+            AfterAction("camera","Drehe die Ansicht mit den Kameratasten.","view_turn")),
+        ["pump_auto"]=new("Bewässerung automatisieren",
+            new("pump","Errichte eine eigene Regenstation.",v=>v.Pump!=null),
+            new("pump","Prüfe Radius und Limit. Aktiviere die Automatik.",v=>v.CurrentStation() is {Auto:true}),
+            new("pump","Warte auf Wasserbedarf und die erste Abgabe.",v=>v.CurrentStation() is {Auto:true}&&v.Increased("pump_auto"))),
+        ["move"]=new("Waren umlagern",
+            new("shed","Baue einen eigenen Schuppen als Lagerort.",v=>v.S.Sites.Any(b=>b.Owner==0&&b.Kind=="shed")),
+            new("cool","Baue im Schuppen eine Kühlzelle ein.",v=>v.S.Sites.Any(b=>b.Owner==0&&b.Kind=="shed"&&v.Cold(b.Id)!=null)),
+            new("routes","Liefere freie Kühlware vom Haus in die Kühlzelle.",v=>v.Increased("move")),
+            AfterAction("plans","Sieh dir die Vorlagen unter „Pläne“ an.","view_plans")),
+        ["dusk"]=new("Frische und Kosten",
+            AfterAction("cool","Öffne die Kühltechnik und prüfe die Lagerorte.","view_cold"),
+            AfterAction("night","Vergleiche Verlust und Kosten für heute Nacht.","view_night"),
+            AfterAction("history","Öffne den Zeitvergleich im Hofbuch.","view_history"))
     };
     bool OwnsPack(bool glass)=>(glass?Library.Packaging:Library.Varieties).Keys.Any(k=>InStore(k)>0);
-    public GuidanceOptions HelpState=>S.Guide?.Help??DefaultHelp;
+    GuidanceOptions? readingDraft;
+    public GuidanceOptions HelpState=>readingDraft??S.Guide?.Help??DefaultHelp;
     static readonly GuidanceOptions DefaultHelp=new();
     public void ConfigureGuide(GuidanceOptions settings){
         if(!settings.Valid())throw new ArgumentException("Unbekannte Lektion oder Einstellung.");
-        (S.Guide??=new()).Help=settings with{Read=[..settings.Read],Stars=[..settings.Stars],Steps=new(settings.Steps),Records=settings.Records==null?null:new(settings.Records)};
+        readingDraft=null;
+        (S.Guide??=new()).Help=settings with{Library=settings.Library?.Copy(),Read=[..settings.Read],Stars=[..settings.Stars],Steps=new(settings.Steps),Records=settings.Records==null?null:new(settings.Records)};
     }
     public void StudyTopic(string key,bool favourite=false){
         if(!Explanation.All.ContainsKey(key))return;

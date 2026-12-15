@@ -1,3 +1,4 @@
+using Bloom;
 using Godot;
 namespace Tal;
 
@@ -153,7 +154,35 @@ public partial class Main
         var cell=new Cell(0,3);Use(cell,cell);yield return 0;Hit("Eigenbau");yield return 0;
         int id=Selected;int cap=V.Capacity;
         Must(Target is {Kind:"yard"}&&V.F.Money==200,"Kostenfreie Planung");
-        Hit("Baubestellung");yield return 0;Hit("Fachmarkt bezahlen");yield return 0;
+        var saved=ValleyStore.Encode(V);
+        Hit("Material prüfen");yield return 0;yield return 0;
+        Must(Frozen&&Panel=="shop"&&Ui.HasAction("Materialentwurf"),"Bedarfsansicht");
+        Hit("Schritt prüfen");yield return 0;
+        var cash=Ui.Widget<LineEdit>("build.reserve.number");
+        void Reserve(string text){cash.GrabFocus();cash.Text=text;cash.EmitSignal(LineEdit.SignalName.TextChanged,text);}
+        Reserve("1,005");yield return 0;Must(!Ui.HasAction("Materialentwurf"),"Dritte Nachkommastelle");
+        Hit("Hofkasse prüfen");yield return 0;Hit("Zurück zum Material");yield return 0;
+        Must(!Ui.HasAction("Materialentwurf")&&cash.Text=="1,005","Ungültige Eingabe bleibt gesperrt");
+        Reserve("200");yield return 0;Must(!Ui.HasAction("Materialentwurf"),"volle Rücklage");
+        Reserve(Measures.Entry(200-V.ShelfPrice("stoff.stein",1),Unit.Euro));yield return 0;
+        var entry=cash.Text;Hit("Hofkasse prüfen");yield return 0;Hit("Zurück zum Material");yield return 0;
+        Must(cash.Text==entry&&Ui.HasAction("Materialentwurf")&&saved.SequenceEqual(ValleyStore.Encode(V)),"Rücklage und Baustelle");
+        GD.Print("OK BAURÜCKWEG 3D · ungültige Eingabe, Baustelle, Rücklage und Kaufentwurf nach Hofkasse");
+        Hit("Materialentwurf");yield return 0;yield return 0;
+        Ui.Widget<HSlider>("retail.count").Value=2;yield return 0;Hit("Auf die Liste");yield return 0;
+        Must(!Ui.HasAction("Fachmarkt bezahlen")&&saved.SequenceEqual(ValleyStore.Encode(V)),"Mengenänderung verletzt Rücklage");
+        Hit("Zum Bauplan");yield return 0;Hit("Material prüfen");yield return 0;
+        cash=Ui.Widget<LineEdit>("build.reserve.number");
+        Reserve("134,00");yield return 0;Hit("Gesamtbau");yield return 0;
+        Hit("Materialentwurf");yield return 0;yield return 0;
+        Must(Ui.HasAction("Fachmarkt bezahlen")&&saved.SequenceEqual(ValleyStore.Encode(V)),"nur Entwurf");
+        Hit("Zum Bauplan");yield return 0;
+        Hit("Material prüfen");yield return 0;Hit("Hofkasse prüfen");yield return 0;
+        Must(Panel=="ledger"&&V.F.Money==200&&V.PendingPurchase==null,"keine Zahlung");
+        Inspect(id,true);yield return 0;Hit("Material prüfen");yield return 0;
+        Hit("Materialentwurf");yield return 0;Hit("Fachmarkt bezahlen");yield return 0;
+        Must(V.F.Money==134&&V.PendingPurchase?.Yard==id,"Bauziel");
+        GD.Print("OK MATERIAL 3D · Rücklage, Komma, Mengenänderung, Grenze, Umfang, Abbruch, Hofkasse und Bestätigung");
         Hit("Abholung starten");Drain();yield return 0;
         Inspect(id,true);yield return 0;Hit("Montieren");Drain();yield return 0;
         Must(V.By(id)?.Kind=="shed"&&V.Capacity==cap+40&&V.F.Money==134m,"Montage ohne Doppelkosten");

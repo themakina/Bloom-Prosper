@@ -38,9 +38,25 @@ public partial class Hud
         // Re-evaluate the target after potentially stale notifications or purchases.
         if(V.Possibilities().FirstOrDefault(e=>e.Key==key) is not {} choice){OpenJourney();return;}
         ReadDiscovery(key);
+        if(choice.Ready)App.UpdateGuidance(()=>V.Remember("topic/"+key,launch:true));
         Site? site=V.By(choice.Site);
         if(site!=null)App.Focus(site);
         switch(choice.Go){
+            case Destination.ShowNight:OpenReview(2);break;
+            case Destination.ShowHistory:OpenReview(1);break;
+            case Destination.ShowInventory:App.Open("supply");break;
+            case Destination.ShowPlans:OpenFreight(6);break;
+            case Destination.ShowBuyers:OpenFreight(4);break;
+            case Destination.ShowDispatch:OpenFreight(7);break;
+            case Destination.ShowSlips:OpenFreight(3);break;
+            case Destination.ShowZones:App.Open("zones");break;
+            case Destination.ShowProbe:OpenWater(1);break;
+            case Destination.ShowSoil:OpenWater(2);break;
+            case Destination.ShowBalance:OpenWater(3);break;
+            case Destination.ShowSearch:App.Open("find");break;
+            case Destination.ShowPaper:App.Open("paper");break;
+            case Destination.ShowGraphics:App.Open("graphics");break;
+            case Destination.ShowPots:OpenStore();break;
             case Destination.Till:case Destination.Dock:
                 BeginVisit();App.Open("hall");SelectHall(choice.Go==Destination.Till?2:3);break;
             case Destination.BuildList:App.SwitchTool("build");break;
@@ -121,14 +137,14 @@ public partial class Hud
         }
         SearchField("journey.find",178,192,456,journeyQuery,s=>{journeyQuery=s;journeyPage=0;},"Funktion, Gebäude, Voraussetzung");
         Choice("journey.area",651,193,338,groupNames,journeyGroup,n=>{journeyGroup=n;journeyPage=0;},"Nach Tätigkeit eingrenzen.");
-        Choice("journey.filter",1005,193,411,["Alle Möglichkeiten","Jetzt verfügbar","Voraussetzung fehlt","Neu entdeckt","Geplant","Noch nicht nachgelesen","Gemerkt","Zuletzt gelesen"],journeyFilter,
+        Choice("journey.filter",1005,193,411,["Alle Möglichkeiten","Jetzt verfügbar","Voraussetzung fehlt","Neu entdeckt","Geplant","Noch nicht nachgelesen","Gemerkt","Zuletzt gelesen","Unbekannt","Entdeckt","Schon geöffnet","Verfügbar und neu"],journeyFilter,
             n=>{journeyFilter=n;journeyPage=0;},"Bekannte Möglichkeiten können zeitweise gesperrt sein.");
         var tokens=DiscoverySearch.Prepare(journeyQuery);
         bool Included(Opportunity e){
             if(journeyGroup!=0&&journeyGroup!=(int)e.Area+1)return false;
             if(tokens.Length>0&&DiscoverySearch.Rank(DiscoverySearch.Normalize(e.Title),
                 DiscoverySearch.Normalize(e.Title+" "+e.Reason+" "+e.Detail+" "+e.Block+" "+Explanation.All[e.Key].Index+" "+Glossary.Keywords(e.Key)),tokens)<0)return false;
-            return journeyFilter switch{1=>e.Ready,2=>!e.Ready&&!e.Planned,3=>Unread(e.Key),4=>e.Planned,5=>!V.HelpState.Read.Contains(e.Key),6=>V.HelpState.Stars.Contains(e.Key),7=>V.HelpState.Read.Contains(e.Key),_=>true};
+            return journeyFilter switch{1=>e.Ready,2=>!e.Ready&&!e.Planned,3=>Unread(e.Key),4=>e.Planned,5=>!V.HelpState.Read.Contains(e.Key),6=>V.HelpState.Stars.Contains(e.Key),7=>V.HelpState.Read.Contains(e.Key),8=>V.Discovery(e)=="Unbekannt",9=>S.Guide?.Learned.Contains(e.Key)==true,10=>V.HelpState.Library?.Opened.Contains(e.Key)==true,11=>V.Discovery(e)=="Neu für dich",_=>true};
         }
         var rows=choices.Where(Included).ToArray();
         if(journeyFilter==7)Array.Sort(rows,(x,y)=>V.HelpState.Read.IndexOf(x.Key).CompareTo(V.HelpState.Read.IndexOf(y.Key)));
@@ -148,15 +164,17 @@ public partial class Hud
             Box(178,y,518,67,active?Pine:Hot(bounds)?Mint:new("e5eee7"),12);
             T(e.Title,195,y+22,377,19,active?Milk:Ink,false,true);
             string state=e.Planned?"Geplant":e.Ready?"Verfügbar":"Voraussetzung fehlt";
-            T(groupNames[1+(int)e.Area]+"    /    "+state,195,y+47,376,15,active?Sub:Green);
+            T(groupNames[1+(int)e.Area]+"  /  "+state+(e.Planned?"":"  ·  "+V.Discovery(e)),195,y+47,376,15,active?Sub:Green);
             if(Unread(e.Key))T("NEU",571,y+32,77,16,active?Ochre:Green,true);
             T("›",645,y+32,39,23,active?Milk:Green,true);
             hits.Add((bounds,()=>journeyKey=e.Key,"Möglichkeit "+e.Key));
             y+=74;
         }
-        Button(178,718,141,45,"Zurück",()=>journeyPage--,enabled:journeyPage>0,control:"Hof zurück");
+        Button(178,718,141,45,"Zurück",()=>journeyPage--,
+            blocked:(journeyPage>0)?null:"Du bist am Anfang der Liste.",control:"Hof zurück");
         T($"{journeyPage+1} / {(rows.Length+JourneyRows-1)/JourneyRows}    ·    {rows.Length} Treffer",321,740,228,17,Ink,true);
-        Button(554,718,142,45,"Weiter",()=>journeyPage++,enabled:(journeyPage+1)*JourneyRows<rows.Length,control:"Hof weiter");
+        Button(554,718,142,45,"Weiter",()=>journeyPage++,
+            blocked:((journeyPage+1)*JourneyRows<rows.Length)?null:"Es gibt keine weiteren Einträge.",control:"Hof weiter");
         Box(724,256,692,507,Pine,18);
         string status=chosen.Planned?"Geplant":chosen.Ready?"Jetzt verfügbar":S.Guide?.Learned.Contains(chosen.Key)==true?"Bekannt · derzeit gesperrt":"Noch nicht verfügbar";
         T(status.ToUpperInvariant(),756,291,612,16,chosen.Ready?Mint:Ochre);

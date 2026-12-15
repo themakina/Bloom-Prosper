@@ -13,6 +13,7 @@ public sealed record SupplyOffer(ReceiptLine[] Lines,decimal Cost,int Grams,int 
     public CargoLeg Leg {get;init;}
     public int Yard {get;init;}
     public bool InHall {get;init;}
+    public decimal Reserve {get;init;}
 }
 public sealed record HaulEstimate(SupplyLoad[] Loads,int Capacity,int Kg,int Litres,double Metres,double Minutes,string Block);
 public sealed class RetailStock
@@ -162,7 +163,7 @@ public sealed partial class Valley
         if(Player.Jobs.Any(j=>ShelfJob(j.Tool)))return No("Erst die Ware einpacken oder den Regalweg beenden.");
         if(quote?.Lines==null||quote.InHall||quote.Lines.Any(l=>l==null))return No("Bitte an der Kasse bestätigen.");
         var rows=quote.Lines.Select(l=>new BasketLine(l.Key,l.Units));
-        var q=quote.Leg==CargoLeg.Direct?QuoteForSite(quote.Yard,rows):QuoteBasket(rows);
+        var q=quote.Leg==CargoLeg.Direct?QuoteForSite(quote.Yard,rows,quote.Reserve):QuoteBasket(rows);
         return BookPurchase(q,quote);
     }
     Result BookPurchase(SupplyOffer q,SupplyOffer quote){

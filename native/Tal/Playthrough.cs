@@ -104,6 +104,8 @@ public partial class Main
         Must(V.S.Land.Count(p=>p.Owner==0)==1&&V.F.Money==32&&V.F.Tiles.Count==0&&V.S.Sites.Count(x=>x.Owner==0)==2,"Start");
         Shot("start");
         if(OS.GetCmdlineUserArgs().Contains("--tal-morgen")){foreach(var frame in MorningChecks())yield return frame;yield break;}
+        if(OS.GetCmdlineUserArgs().Contains("--tal-hilfeziele")){foreach(var frame in FullHelp())yield return frame;yield break;}
+        if(OS.GetCmdlineUserArgs().Contains("--tal-ux")){foreach(var frame in GuidanceChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-halle")){foreach(var frame in HallChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-kauf")){foreach(var frame in ShopChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-qualitaet")){foreach(var frame in QualityChecks())yield return frame;yield break;}
@@ -238,6 +240,7 @@ public partial class Main
         foreach(var frame in ContentChecks())yield return frame;
         foreach(var frame in FreightChecks())yield return frame;
         foreach(var frame in MorningChecks())yield return frame;
+        foreach(var frame in GuidanceChecks())yield return frame;
         foreach(var frame in WorkChecks())yield return frame;
         CameraChecks();
         foreach(int frame in GraphicsChecks())yield return frame;

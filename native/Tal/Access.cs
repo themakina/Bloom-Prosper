@@ -47,7 +47,7 @@ public partial class Main
     internal Vector2 Popup;
     internal void Context(Site b,Vector2 at){
         Open("context");Selected=b.Id;
-        Popup=new(Math.Clamp(at.X+6,24,1240),Math.Clamp(at.Y,105,513));
+        Popup=new(Math.Clamp(at.X+6,24,1240),Math.Clamp(at.Y,105,400));
     }
 }
 
@@ -70,7 +70,10 @@ public partial class Hud
         Card(220,294,199,49,Pine,11);
         Button(227,301,185,35,fresh?"Möglichkeiten · Neu":"Möglichkeiten",()=>OpenJourney(),fresh,true,true,16,"Möglichkeiten");
         var fav=Main.Actions.FirstOrDefault(x=>x.Id==App.Desk.Favourite);
-        if(fav.Id!=null){
+        if(fav.Id==null){
+            Card(24,294,190,49,Pine,11);
+            Button(31,301,176,35,"Wissen   Strg + K",()=>Explain("",4),false,true,true,16,"Wissen suchen");
+        }else{
             Card(24,294,190,49,Pine,11);
             Button(31,301,176,35,"+   "+fav.Title+"   "+App.Shortcut(fav.Id),()=>App.StartMenu(fav.Id),App.Panel==fav.Id,true,true,16,"Favorit");
         }
@@ -114,7 +117,9 @@ public partial class Hud
     void ContextMenu(){
         if(App.Target is not {} b)return;
         float x=App.Popup.X,y=App.Popup.Y;
-        Card(x,y,333,241,Milk);
+        Card(x,y,333,369,Milk);
+        Paragraph(ObjectState(b),x+14,y+250,306,Ink,3,15,18);
+        Button(x+12,y+312,308,42,"Objekthilfe   ·   Folgen   F1",()=>Explain("",6),size:16,control:"Objekthilfe");
         T(b.Pavers?"Pflasterweg":b.Spec.Name,x+14,y+26,251,22,Ink,false,true);
         Button(x+279,y+10,40,36,"×",()=>App.Open(""));
         T($"{V.Owner(b.Owner)}   ·   {b.Width} × {b.Depth} m   ·   Nr. {b.Id}",x+14,y+56,305,15,Fade);
@@ -153,7 +158,7 @@ public partial class Hud
     string query="";
     int category,findPage;
     (Valley? v,int revision,int day,string name,int sites,bool hired,int lots) stamp;
-    internal void InvalidateSearch(){ResetFilters(1);activeEntry="FL-157";compareKey="";shopSeedPage=seedPage=0;stamp=default;newsPage=stockPage=lotPage=findPage=0;stockFilter=query=chosen="";category=0;}
+    internal void InvalidateSearch(){pinText=pinKey="";lessonDistance=lessonYaw=null;ResetFilters(1);activeEntry="FL-157";compareKey="";shopSeedPage=seedPage=0;stamp=default;newsPage=stockPage=lotPage=findPage=0;stockFilter=query=chosen="";category=0;}
     void FilterIndex(){
         var terms=DiscoverySearch.Prepare(query);
         matches=index.Where(e=>category==0||e.Category==category)
@@ -201,7 +206,7 @@ public partial class Hud
             foreach(var entry in Valley.Library.Varieties.Values)
                 index.Add(new(entry.Name,"Apfelsorte","Apfel Obstbaum Baumschule",2,()=>OpenCatalog(entry.Id)));
             index.Add(new("Der Talbote","Marktbericht und Wetter","Zeitung Dorfpreis Tagespreis",1,()=>App.Open("paper")));
-            index.Add(new("Hofrat","Handgriffe für heute","Berater Wasser Pflege",1,()=>App.Open("paper")));
+            index.Add(new("Hofrat","Handgriffe für heute","Berater Wasser Pflege",1,()=>Explain("",5)));
             index.Add(new("Fotomodus","Ohne Bedienleiste · F10","Kamera Ansicht",1,()=>App.SwitchPhoto()));
             index.Add(new("Spielhilfe","Bedienung   ·   F1","Anleitung Tutorial",1,()=>App.Open("help")));
             foreach(var (id,g) in Valley.Content.Goods){

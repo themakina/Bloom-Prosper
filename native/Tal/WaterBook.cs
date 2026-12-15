@@ -31,6 +31,7 @@ public partial class Hud
     void WaterWindow(){
         var w=S.Water;
         Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Wasserbuch");
+        ReturnButton(1081,58);
         if(w.Quality is not {} q){
             Box(166,198,522,535,Pine,18);
             Icon("water",226,270,66);
@@ -81,8 +82,10 @@ public partial class Hud
         void Apply(WaterRecipe recipe){
             DismissEdit();invalidMeasures.Remove("blend.well");invalidMeasures.Remove("blend.tank");formula=recipe;
         }
-        Button(1117,339,139,38,"Merken",()=>App.Act(V.SaveRecipe(formula)),enabled:valid&&formula.Valid,size:16);
-        Button(1267,339,145,38,"Mein Profil",()=>Apply(q.Favourite!),enabled:q.Favourite!=null,size:16);
+        Button(1117,339,139,38,"Merken",()=>App.Act(V.SaveRecipe(formula)),
+            blocked:(valid&&formula.Valid)?null:"Gib eine gültige Mischung in Litern ein. Nutze höchstens eine Nachkommastelle.",size:16);
+        Button(1267,339,145,38,"Mein Profil",()=>Apply(q.Favourite!),
+            blocked:(q.Favourite!=null)?null:"Speichere zuerst eine gültige Mischung mit Merken.",size:16);
         if(waterQuote==null||waterQuote.Recipe!=formula||waterQuote.Revision!=V.Revision||waterQuote.Money!=F.Money)waterQuote=V.PlanBlend(formula);
         var p=waterQuote;
         Box(544,403,868,218,new("e4eee8"),15);
@@ -104,11 +107,13 @@ public partial class Hud
         Button(544,695,249,51,confirmDrain?"Wirklich ablassen?":"Kanne leeren",()=>{
             if(!confirmDrain){confirmDrain=true;App.Tell($"{Litres(S.Water.Can)} gehen verloren. Nochmals bestätigen.");return;}
             if(App.Act(V.EmptyCan()))App.Open("jobs");
-        },confirmDrain,S.Water.Can>0&&!V.Busy,size:17);
+        },
+            blocked:(S.Water.Can>0&&!V.Busy)?null:V.Busy?"Warte bis zum Arbeitsende.":"Die Kanne ist leer.",primary:confirmDrain,size:17);
         Button(804,695,229,51,"Zurücksetzen",()=>Apply(new(0,0,false)),size:17);
         Button(1052,695,359,51,"Mischung beauftragen",()=>{
             if(App.Act(V.CommissionBlend(p)))App.Open("jobs");
-        },true,valid&&p.Ok);
+        },
+            blocked:(valid&&p.Ok)?null:valid?p.Error:"Gib beide Mengen in Litern mit höchstens einer Nachkommastelle an.",primary:true);
     }
     void SamplePage(WaterLedger q){
         T("Wasserprobe",544,208,464,27,Ink,false,true);
@@ -135,9 +140,11 @@ public partial class Hud
         DataArrows(q.Samples.Count,3,readingPage,n=>readingPage=n);
     }
     void DataArrows(int total,int step,int current,Action<int> change){
-        Button(544,718,162,43,"Zurück",()=>change(current-1),enabled:current>0);
+        Button(544,718,162,43,"Zurück",()=>change(current-1),
+            blocked:(current>0)?null:"Du bist am Anfang der Liste.");
         T($"{current+1} / {Math.Max(1,(total+step-1)/step)}",719,739,177,17,Ink,true);
-        Button(910,718,162,43,"Weiter",()=>change(current+1),enabled:(current+1)*step<total);
+        Button(910,718,162,43,"Weiter",()=>change(current+1),
+            blocked:((current+1)*step<total)?null:"Es gibt keine weiteren Einträge.");
     }
     void SoilPage(){
         T("Salze im Wurzelraum",544,202,581,27,Ink,false,true);

@@ -20,14 +20,21 @@ public partial class Hud
             Array.IndexOf(sites,b),n=>{fridge=sites[n].Id;removeCell=false;},"Standort auswählen. Die Tageslimits gelten für jeden Schuppen einzeln.");
         var cold=V.Cold(b.Id);
         Button(170,304,426,47,cold?.Racks>=b.Modules?"Alle Felder belegt":$"+ {spec.Slots} Kühlplätze   ·   {Euro.Show(spec.Price)}",
-            ()=>App.Act(V.Install(b.Id)),true,(cold==null||cold.Racks<b.Modules)&&F.Money>=spec.Price&&!V.Busy,control:"Zelle einbauen");
+            ()=>App.Act(V.Install(b.Id)),true,(cold==null||cold.Racks<b.Modules)&&F.Money>=spec.Price&&!V.Busy,control:"Zelle einbauen",
+            advice:V.Busy?"Zuerst die Arbeit abschließen.":cold?.Racks>=b.Modules?"Alle Felder belegt.":F.Money<spec.Price?$"Es fehlen {Euro.Show(spec.Price-F.Money)}.":"Weitere Kühlplätze in diesem Schuppen einbauen.");
         Button(170,362,426,47,cold?.Solar==true?"Solardach montiert":"Solardach   ·   "+Euro.Show(spec.Solar),
-            ()=>App.Act(V.Install(b.Id,true)),cold?.Solar==false,cold?.Solar==false&&F.Money>=spec.Solar&&!V.Busy,control:"Dach montieren");
-        string help=V.Busy?"Vor dem Einbau laufende Arbeiten abschließen.":cold==null?"Zuerst die Kühlzelle bezahlen. Solar senkt später den Netzbezug.":cold.Racks==b.Modules&&b.Modules<9?
-            "Für weitere Kühlplätze zuerst den Schuppen erweitern.":"Gültig für diesen Schuppen. Es gibt keine Vergütung für Stromüberschüsse.";
-        Hint(help,170,441,419,Fade,17,22);
+            ()=>App.Act(V.Install(b.Id,true)),cold?.Solar==false,cold?.Solar==false&&F.Money>=spec.Solar&&!V.Busy,control:"Dach montieren",
+            advice:cold==null?"Zuerst eine Zelle einbauen.":cold.Solar?"Bereits montiert.":V.Busy?"Zuerst die Arbeit abschließen.":F.Money<spec.Solar?$"Es fehlen {Euro.Show(spec.Solar-F.Money)}.":"Senkt den Netzbedarf bei Sonnenschein.");
+        bool full=cold?.Racks>=b.Modules;
+        decimal gap=(!full?spec.Price:cold?.Solar==false?spec.Solar:0)-F.Money;
+        string help=V.Busy?"Vor dem Einbau laufende Arbeiten abschließen.":gap>0?
+            $"Für {(full?"Solar":"die Zelle")} fehlen {Euro.Show(gap)}.":cold==null?"Zuerst die Kühlzelle bezahlen. Solar senkt später den Netzbezug.":full?
+            (b.Modules<9?"Für mehr Plätze den Schuppen erweitern.":"Alle Kühlplätze sind ausgebaut."):"Es gibt keine Vergütung für Stromüberschüsse.";
+        Hint(help,170,439,gap>0&&!V.Busy?241:419,Fade,17,22);
+        if(gap>0&&!V.Busy)Button(416,426,180,43,"Hofkasse prüfen",()=>FromFreight(OpenFinance),size:16);
         if(cold!=null){
-            T("Betrieb",170,511,394,22,Ink,false,true);
+            T("Betrieb",170,508,172,22,Ink,false,true);
+            Button(346,485,250,39,"Stufen vergleichen",()=>StartComparison(cold),size:17);
             Choice("cold.mode",170,536,426,["Aus   ·   normale Alterung","Sparsam   ·   1 Punkt je Tag","Intensiv   ·   2 Punkte je Tag"],
                 cold.Mode,n=>App.Act(V.ConfigureCold(b.Id,n,cold.Ceiling)),"3 Punkte verlängern die Haltbarkeit um einen Tag. Intensiv erhöht den Stromverbrauch.");
             RangeField("cold.cap","Tageslimit",170,587,426,cold.Ceiling,0,2000,n=>App.Act(V.ConfigureCold(b.Id,cold.Mode,n)),"ct",
@@ -37,7 +44,8 @@ public partial class Hud
                 T("Mit Solardach entfernen, ohne Erstattung?",170,722,415,16,Rust);
                 Button(170,741,203,39,"Abbrechen",()=>removeCell=false);
                 Button(384,741,212,39,"Jetzt entfernen",()=>{App.Act(V.StripCold(b.Id));removeCell=false;},true);
-            }else Button(170,732,426,45,V.Stored(b.Id)==0?"Kühltechnik entfernen":"Vor Rückbau erst leeren",()=>removeCell=true,enabled:!V.Busy&&V.Stored(b.Id)==0);
+            }else Button(170,732,426,45,V.Stored(b.Id)==0?"Kühltechnik entfernen":"Vor Rückbau erst leeren",()=>removeCell=true,
+                blocked:(!V.Busy&&V.Stored(b.Id)==0)?null:V.Busy?"Warte bis zum Arbeitsende.":"Leere die Kühlzelle über Platz schaffen.");
         }else Button(170,523,426,44,"Zum Schuppen",()=>App.Inspect(b.Id,true));
         if(cold==null){ColdGuide();return;}
         var q=V.CoolingPlan().Single(x=>x.Site==b.Id);
@@ -55,10 +63,15 @@ public partial class Hud
         T($"{q.Eligible} Stück mit Kühlbedarf   ·   {q.Extra} davon gewinnen heute einen Tag",655,443,733,18,Milk);
         PowerGraph();
         void Transfer(bool incoming){
-            draft=new(incoming?0:b.Id,incoming?b.Id:Valley.Village,V.TransportLimit(false));FreightTab(0);
+            originalLoad=null;draft=new(incoming?0:b.Id,incoming?b.Id:Valley.Village,V.TransportLimit(false));FreightTab(0);
         }
-        Button(636,729,242,48,"Ware einlagern",()=>Transfer(true),true,V.Stored(b.Id)<V.RackCapacity(b.Id));
-        Button(889,729,256,48,"Ausliefern",()=>Transfer(false),true,V.Stored(b.Id)>0);
+        if(V.Stored(b.Id)<V.RackCapacity(b.Id))
+            Button(636,729,242,48,"Ware einlagern",()=>Transfer(true),true);
+        else Button(636,729,242,48,"Platz schaffen",()=>{
+            draft=new(b.Id,0,V.TransportLimit(false));originalLoad=null;FreightTab(0);
+        },advice:"Bereitet den Rücktransport zum Hof vor. Erst über „Umlagern“ startest du den Weg.");
+        if(V.Stored(b.Id)>0)Button(889,729,256,48,"Ausliefern",()=>Transfer(false),true);
+        else Button(889,729,256,48,"Bestände prüfen",()=>FreightTab(2));
         Button(1156,729,268,48,"Zum Schuppen",()=>App.Inspect(b.Id,true));
     }
     void ColdGuide(){

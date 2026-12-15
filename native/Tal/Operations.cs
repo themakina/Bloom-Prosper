@@ -47,9 +47,11 @@ public partial class Hud
     string stockFilter="";
     void Pager(int count,int page,int size,Action<int> change,int y=637){
         int pages=Math.Max(1,(count+size-1)/size);
-        Button(Left,y,95,38,"Zurück",()=>change(page-1),false,page>0,size:16);
+        Button(Left,y,95,38,"Zurück",()=>change(page-1),
+            blocked:(page>0)?null:"Du bist am Anfang der Liste.",size:16);
         T($"{page+1} / {pages}",Left+99,y+19,148,17,Ink,true);
-        Button(Left+252,y,95,38,"Weiter",()=>change(page+1),false,page+1<pages,size:16);
+        Button(Left+252,y,95,38,"Weiter",()=>change(page+1),
+            blocked:(page+1<pages)?null:"Es gibt keine weiteren Einträge.",size:16);
     }
     void StationPanel(){
         Side("Technik   /   Wasser","Regenstation",582);
@@ -77,14 +79,18 @@ public partial class Hud
         T($"Heute   ·   {estimate.Covered} Beete im Kreis   ·   {Measures.Show(estimate.Litres,Unit.Litre)}",Left+14,516,Span-28,18,Milk);
         T(estimate.Message,Left+14,542,Span-28,16,Sub);
         bool changed=V.CurrentStation()!=plan;
-        Button(Left,570,224,46,changed?"Plan übernehmen":"Programm aktiv",()=>App.Act(V.ProgramStation(plan),true),true,estimate.Ok&&changed,control:"Programm übernehmen");
-        Button(Left+232,570,115,46,"Zurücksetzen",()=>App.Station=V.CurrentStation(),enabled:changed,size:15);
+        Button(Left,570,224,46,changed?"Plan übernehmen":"Programm aktiv",()=>App.Act(V.ProgramStation(plan),true),
+            blocked:(estimate.Ok&&changed)?null:changed?estimate.Message:"Das Programm ist bereits aktiv.",primary:true,control:"Programm übernehmen");
+        Button(Left+232,570,115,46,"Zurücksetzen",()=>App.Station=V.CurrentStation(),
+            blocked:(changed)?null:"Das Programm wurde noch nicht geändert.",size:15);
         bool drain=w.Reserve>0&&!V.Busy;
         Button(Left+185,625,162,42,App.EmptyPrompt?"Ja, ablassen":"Tonne leeren",()=>{
             if(!App.EmptyPrompt){App.EmptyPrompt=true;App.Tell(Measures.Show(w.Reserve,Unit.Litre)+" gehen verloren. Zum Bestätigen erneut klicken.");return;}
             App.EmptyPrompt=false;App.Act(V.EmptyStation(pump.Id),true);
-        },false,drain,size:15,control:"Tonne leeren");
-        if(due)Button(Left,625,177,42,$"Filter wechseln   ·   {Euro.Show(Valley.ServiceFee)}",()=>App.Act(V.ServiceStation(pump.Id),true),enabled:F.Money>=Valley.ServiceFee);
+        },
+            blocked:(drain)?null:V.Busy?"Schließe zuerst die Arbeit ab.":"Die Tonne ist bereits leer.",size:15,control:"Tonne leeren");
+        if(due)Button(Left,625,177,42,$"Filter wechseln   ·   {Euro.Show(Valley.ServiceFee)}",()=>App.Act(V.ServiceStation(pump.Id),true),
+            blocked:(F.Money>=Valley.ServiceFee)?null:$"Es fehlen {Bloom.Euro.Show(Valley.ServiceFee-F.Money)}. Prüfe die Hofkasse.");
         else Button(Left,625,177,42,"Zum Gerät",()=>App.Inspect(pump.Id,true));
     }
     void WorkPlan(){
@@ -109,7 +115,8 @@ public partial class Hud
             if(j!=null)Button(Left+12,y+108,154,40,"Nahansicht",()=>{App.Open("");View.CloseUp(a);},View.Tracking(a),true,true,16,control:"Nahansicht "+a.Id);
             else Button(Left+12,y+108,154,40,"Verfolgen",()=>View.Track(a),View.Tracking(a),true,true,16);
             bool can=j!=null&&(a.Jobs.Count>1||j.Tool is not ("deliver" or "return"));
-            Button(Left+176,y+108,157,40,"Abbrechen",()=>V.Cancel(staff),false,can,true,16);
+            Button(Left+176,y+108,157,40,"Abbrechen",()=>V.Cancel(staff),
+                blocked:(can)?null:"Hier gibt es keine abbrechbare Arbeit mehr. Prüfe laufende Rückwege.",dark:true,size:16);
             y+=177;
         }
         if(GardenRun.Suitable(V)){
@@ -144,7 +151,8 @@ public partial class Hud
             Button(Left+255,y+10,84,43,free==0?"Gebunden":"Handel",()=>{
                 chosen=item.K;grade=item.Q;App.Open("shop");App.Amount=Math.Min(free,V.TransportLimit(App.Staff));
                 lotPage=S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g.Min(x=>x.Until)).ThenBy(g=>g.Key.K).ToList().FindIndex(g=>g.Key==(chosen,grade))/5;
-            },true,free>0,size:15,control:"Anbieten "+item.K);
+            },
+                blocked:(free>0)?null:"Die Ware ist unterwegs, gesperrt oder bereits einer Arbeit zugeordnet.",primary:true,size:15,control:"Anbieten "+item.K);
             y+=70;
         }
         Pager(entries.Length,stockPage,4,n=>stockPage=n,620);
@@ -190,6 +198,7 @@ public partial class Hud
         }
         Pager(feed.Count,newsPage,3,n=>newsPage=n,608);
         Button(Left,655,190,37,"Hinweise anpassen",()=>OpenJourney(settings:true),size:16);
-        Button(Left+197,655,150,37,"Alle gelesen",()=>App.UpdateGuidance(()=>{foreach(var n in feed)V.Acknowledge(n);}),enabled:feed.Any(n=>!n.Read),size:16);
+        Button(Left+197,655,150,37,"Alle gelesen",()=>App.UpdateGuidance(()=>{foreach(var n in feed)V.Acknowledge(n);}),
+            blocked:(feed.Any(n=>!n.Read))?null:"Alle angezeigten Meldungen sind bereits gelesen.",size:16);
     }
 }

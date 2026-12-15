@@ -26,6 +26,7 @@ public partial class Hud
     }
     void FinanceWindow(){
         Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     Pause","Hofkasse");
+        ReturnButton(1081,58);
         void Tab(int x,string name,FinanceView section)=>
             Button(x,96,189,42,name,()=>FinanceSection(section),section==financeView,size:17);
         Tab(530,"Ratenplan",FinanceView.Plan);
@@ -84,7 +85,8 @@ public partial class Hud
             }
             Button(546,702,310,47,"Regeln speichern",()=>{
                 if(App.Act(V.SetMoneyRules(terms),true))FinanceSection(FinanceView.Plan);
-            },true,terms!=bank.Rules);
+            },
+                blocked:(terms!=bank.Rules)?null:"Die angezeigten Regeln sind bereits gespeichert.",primary:true);
             Button(870,702,300,47,"Zum Ratenplan",()=>FinanceSection(FinanceView.Plan));
         }
         if(terms.Risk!=CreditRisk.Off){

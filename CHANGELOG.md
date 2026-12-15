@@ -1,5 +1,25 @@
 # Änderungen
 
+## 0.2.0.26 · Hilfe direkt am Hof
+
+- Anleitungen, Kostenansichten, Wissenssuche, Vergleiche, Favoriten und Hofrat verknüpft.
+- Sperrgründe, Tastaturzugang, Objektmenüs und zusätzliche Lernwege eingeführt. Überlappende Marktziele und einen fehlenden Einstieg in den Absatzvergleich behoben.
+- Entdeckungen, Hinweise und Kurse je Hof gesichert. Frühere Spielstände, alle 45 Systemabschnitte und bisherige Tests erhalten.
+
+## 0.2.0.25 · Kühlung und Auslieferung
+
+- Drei Kühlstufen und das Tageslimit lassen sich vor der Übernahme mit denselben Regeln wie bei der Nachtabrechnung vergleichen. Die Anzeige trennt benötigten Netzstrom, wirklich anfallende Hofkosten, Zeitgewinn und heute fällige Ware.
+- Die Tourplanung unterscheidet leere Lager, gebundene Ware, Prüfsperren, fehlenden Kühlgewinn, Platzmangel, Bedarf und Kaufkraft. Vorschläge verwenden die vorhandene Routenberechnung. „Platz schaffen“ öffnet eine Rückfahrt zum Hof als Entwurf.
+- Rückwege aus Hofkasse und Wasserbuch erhalten unter anderem die gewählte Rezeptgüte, den Schuppen und die Rücklage am Bau. Ungültige Rücklagen bleiben gesperrt.
+- Die [Prüfung](docs/Weitental2/TESTING.md) vergleicht den Speicherstand mit 0.2.0.24. Die neuen Ansichten benötigen keine Änderung des Speicherformats.
+
+## 0.2.0.24 · Material und Küche
+
+- Die Baustelle zeigt unter „Material prüfen“ Bedarf, Hofbestand, Zulauf, Zukauf und einen bezahlbaren Entwurf. Rücklage und Preise werden an der Kasse erneut geprüft.
+- Die Einkochküche vergleicht freie Mengen je Güte mit gebundener und ausgelagerter Ware. Die Rezeptprüfung zeigt Zeit, Kosten, Herdplätze, Gebinde, Bezugsquellen und Abholfrist.
+- Der Komposter verweist bei Engpässen auf Hofkasse, Arbeitsplan, Chargen und Wasserbuch. Die Hilfe enthält drei neue Begriffe.
+- Keine Änderung am Speicherformat. [Prüfbericht](docs/Weitental2/TESTING.md)
+
 ## 0.2.0.23 · 15. Dezember 2026
 
 - Saatgut für ein oder mehrere Beete planen. Der Vorschlag verrechnet freie, bestellte und eingepackte Portionen und vergleicht Packungspreise einschließlich Mengenrabatt.

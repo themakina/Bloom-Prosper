@@ -12,7 +12,7 @@ public partial class Hud
     internal bool Explaining=>guideTopic!="";
     internal string GuideTopic=>guideTopic;
     readonly List<(Rect2 bounds,string label,bool allowed,string? tip)> hints=[];
-    static readonly string[] guideTabs=["Anleitung","Lernwege","Begriffe","Unterstützung"];
+    static readonly string[] guideTabs=["Anleitung","Lernwege","Begriffe","Unterstützung","Wissen","Hofrat"];
     string ContextTopic(){
         string? named=App.Target?.Kind;
         if(App.Panel is "info" or "context"&&F.Tiles.Find(t=>t.Id==App.Selected) is {} plot)
@@ -20,28 +20,29 @@ public partial class Hud
         return App.Panel switch{
             "hall"=>hallTab switch{2=>"checkout",3 when V.PendingPurchase==null&&S.Retail?.LastSlip!=null=>"receipt",3=>"pickup",4=>"shopping_route",_=>"shopping_walk"},
             "seeds" when planningSeed=>"seed_plan",
+            "shop" when materialSite>0=>"construction",
             "shop" when shopping=>V.PendingPurchase==null?"supplies":"pickup",
-            "shop"=>"sale","help" when waterBook=>"mixture",
+            "shop"=>"sale","help" when waterBook=>waterPage switch{1=>"probe",2=>"soil",3=>"balance",_=>"mixture"},
             "help" when journey&&Explanation.All.ContainsKey(journeyKey)=>journeyKey,
-            "camera"=>"camera","graphics" or "options" or "desk"=>"settings",
-            "build"=>App.Plan switch{"apple" or "pot"=>"supplies",_=>"construction"},
-            "morning"=>"morning","jobs" or "route" or "zones"=>"work","supply"=>"stock","garden"=>"garden","seeds"=>"sow",
+            "camera"=>"camera","find"=>"search","graphics"=>"graphics","options" or "desk"=>"settings",
+            "build"=>App.Plan switch{"pot"=>"pots","path" or "fence"=>"paths","lamp"=>"lighting",_ when Explanation.All.ContainsKey(App.Plan)=>App.Plan,_=>"construction"},
+            "morning"=>"morning","jobs" or "route"=>"work","zones"=>"zones","supply"=>"inventory","garden"=>"garden","seeds"=>"sow",
             "station"=>"pump","waterplan"=>"water","farm"=>"work","day"=>"rest","profiles"=>"saving",
             "village"=>"village","land"=>"land","terrain"=>"earth","flock"=>"coop",
             "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book",
-            "preserves"=>"kitchen","ledger"=>reviewTab==3?"bank":"sale",
-            "freight"=>routePage switch{1=>"cool",2 or 8=>"stock",5=>"recycle",_=>"routes"},
-            "inbox" or "paper"=>"post",
-            "context" or "info"=>named switch{
-                "yard"=>"construction","pot"=>"supplies","well"=>"water","market"=>"shopping_walk",
-                "house"=>"stock","shed"=>"cool","bed"=>"sow",
+            "preserves"=>"kitchen","ledger"=>reviewTab switch{1=>"history",2=>"night",3=>"bank",4=>"trial",_=>"history"},
+            "freight"=>routePage switch{1 or 9=>"cool",2 or 8=>"stock",3=>"slips",4=>"buyers",5=>"recycle",6=>"plans",7=>"dispatch",_=>"routes"},
+            "inbox"=>"post","paper"=>"paper",
+            "help"=>"basics","context" or "info"=>named switch{
+                "yard"=>"construction","pot"=>"pots","well"=>"water","market"=>"shopping_walk",
+                "hut"=>"inventory","house" or "inn"=>"buyers","shed"=>"shed","lamp" or "lantern"=>"lighting","path" or "fence"=>"paths","wood" or "border"=>"book","bed"=>"sow",
                 _ when named!=null&&Explanation.All.ContainsKey(named)=>named,_=>"basics"},
             _=>App.Tool switch{"hoe"=>"garden","feed" or "sow" or "weed" or "harvest" or "water"=>App.Tool,_=>"basics"}
         };
     }
     internal void ResetGuide(){
         guideTopic=guideNote="";
-        guideTab=0;glossQuery="";termKey="";termPage=0;articles.Clear();guideTrail.Clear();ClearCursor();hoverAge=0;
+        ClearReadings();counsel=null;advicePage=0;customize=false;guideTab=0;glossQuery="";termKey="";termPage=0;articles.Clear();guideTrail.Clear();ClearCursor();hoverAge=0;
     }
     internal void Explain(string key="",int tab=0,string note=""){
         if(App.MustChoose||App.Field.Visible||App.Listening)return;
@@ -51,9 +52,14 @@ public partial class Hud
             coursePage=Math.Max(0,Array.IndexOf(Valley.Courses.Keys.ToArray(),V.HelpState.Course))/8;
         }
         if(key=="")key=ContextTopic();
-        if(!articles.ContainsKey(key))key="basics";
+        if(!articles.TryGetValue(key,out var article))throw new InvalidOperationException("Hilfethema fehlt · "+key);
         if(Explaining&&key!=guideTopic&&guideTrail.Count<24)guideTrail.Push(guideTopic);
-        guideTab=tab;guideTopic=key;ClearCursor();DismissEdit();QueueRedraw();
+        guideTab=tab;guideTopic=key;ClearCursor();
+        if(tab==6){
+            decision=CurrentCosts(key);outcome=Projection(key);
+            remedy=NextFor(guideTrail.Count==0&&guideNote!=""?guideNote:article.Block,key);
+            if(remedy==key)remedy=Explanation.All[key].First;
+        }DismissEdit();QueueRedraw();
     }
     void CloseGuide(){
         hits.Clear();DismissEdit();ResetGuide();QueueRedraw();
@@ -65,12 +71,21 @@ public partial class Hud
     }
     internal bool GuideInput(InputEvent e){
         if(!Explaining){
-            if(e is InputEventKey{Pressed:true,Echo:false,Keycode:Key.F1}&&!App.Listening&&!App.Field.Visible&&!App.MustChoose&&!App.Drawing){
-                Explain(note:FocusedHint());GetViewport().SetInputAsHandled();return true;
+            if(e is InputEventKey{Pressed:true,Echo:false} k0&&!App.Listening&&!App.Field.Visible&&!App.MustChoose&&!App.Drawing&&!V.Resting){
+                if(k0.Keycode==Key.F8){FocusReason(k0.ShiftPressed);}
+                else if(k0.Keycode==Key.F1){
+                    string tip=FocusedHint();
+                    if(k0.ShiftPressed&&tip!=""){pinKey=HintTopic();pinText=tip;QueueRedraw();}
+                    else Explain(HintTopic(),tip==""?0:6,tip);
+                }else if(k0.CtrlPressed&&k0.Keycode==Key.K)Explain("",4);
+                else if(reasonIndex>=0&&k0.Keycode is Key.Enter or Key.Space)Explain(HintTopic(),6,FocusedHint());
+                else if(reasonIndex>=0&&k0.Keycode==Key.Escape)ClearCursor();
+                else return false;
+                GetViewport().SetInputAsHandled();return true;
             }
             return false;
         }
-        if(guideTab==2){
+        if(guideTab is 2 or 4){
             // Let the focused Godot editor handle text. The main world has already yielded
             // input to this sheet, including pointer events over its clear/search buttons.
             if(e is InputEventMouse mouse&&FieldAt(mouse.Position))return true;
@@ -79,6 +94,8 @@ public partial class Hud
         }
         if(e is InputEventKey k&&k.Pressed&&!k.Echo){
             if(k.Keycode is Key.Escape or Key.F1)CloseGuide();
+            else if(k.CtrlPressed&&k.Keycode==Key.K){DismissEdit();guideTab=4;}
+            else if(k.Keycode==Key.Backspace&&!Editing){if(guideTab!=0)guideTab=0;else if(guideTrail.Count>0)guideTopic=guideTrail.Pop();else CloseGuide();}
             else KeyboardAction(k);
         }
         if(e is InputEventMouseButton{Pressed:true} m){
@@ -88,8 +105,17 @@ public partial class Hud
         GetViewport().SetInputAsHandled();return true;
     }
     internal void LessonTick(){
+        if(V.HelpState.Course!="orientation"){lessonDistance=lessonYaw=null;}
         if(Explaining||App.MustChoose||V.HelpState.Course=="")return;
+        if(V.HelpState.Course=="orientation"){
+            lessonDistance??=View.Distance;lessonYaw??=View.Yaw;
+            if(V.HelpState.Course=="orientation"&&V.HelpState.Steps["orientation"]==0)lessonYaw=View.Yaw;
+        }
         string view=App.Panel switch{
+            "" when V.HelpState.Course=="orientation"&&V.HelpState.Steps["orientation"]==0&&Math.Abs(View.Distance-lessonDistance.GetValueOrDefault())>.1f=>"camera",
+            "" when V.HelpState.Course=="orientation"&&V.HelpState.Steps["orientation"]==1&&Math.Abs(View.Yaw-lessonYaw.GetValueOrDefault())>.04f=>"turn",
+            "freight" when routePage==1=>"cold","freight" when routePage==6=>"plans",
+            "ledger" when reviewTab==1=>"history",
             "seeds" when planningSeed=>"seed_demand",
             "ledger" when reviewTab==3&&financeView==FinanceView.Rules=>"rules",
             "ledger" when reviewTab==3&&financeView==FinanceView.Plan=>"instalments",
@@ -110,11 +136,11 @@ public partial class Hud
         if(ShoppingNow)return ("shopping_route","Die Regale werden besucht · Bezahlung erst an der Kasse");
         if(V.Cart?.Lines.Count>0)return ("checkout","Ware reserviert · Summe und Heimweg prüfen");
         if(V.CreditWarning() is {} bill)return ("bank",bill);
-        if(DueToday>0)return ("stock",$"{DueToday} Stück heute fällig · Verkauf oder Küche prüfen");
-        if(V.Capacity-V.Stock<=3)return ("stock",$"Nur {V.Capacity-V.Stock} Plätze frei · Vorräte prüfen");
+        if(DueToday>0)return ("night",$"{DueToday} Stück heute fällig · Verkauf oder Küche prüfen");
+        if(V.Capacity-V.Stock<=3)return ("inventory",$"Nur {V.Capacity-V.Stock} Plätze frei · Vorräte prüfen");
         if(MissingCare>0)return ("coop","Versorgung prüfen · im Stall fehlt Futter oder Wasser");
-        var saline=F.Tiles.FirstOrDefault(b=>b.Crop!=""&&b.Exposure>0);
-        if(saline!=null)return ("mixture",Valley.Content.Goods[saline.Crop].Name+" · Salzbelastung prüfen");
+        var saline=V.SaltyBed();
+        if(saline!=null)return ("soil",Valley.Content.Goods[saline.Crop].Name+" · Salzbelastung prüfen");
         if(F.Tiles.Any(t=>t.Ready))return ("harvest","Erntereif · Lagerplatz und Wege prüfen");
         if(F.Tiles.Count==0)return ("garden","Erstes Beet anlegen · auf eigener Wiese beginnen");
         if(F.Tiles.Any(t=>t.Crop==""))return ("sow","Freie Beete · Kultur und Saatbedarf vergleichen");
@@ -122,16 +148,34 @@ public partial class Hud
         if(V.Stock>0)return ("sale","Ernte eingelagert · Preis und Käufer vergleichen");
         return ("work","Arbeit und Wege prüfen");
     }
+    string ShortContext(string key){
+        if(App.Panel is "shop" or "hall" or "build"&&Investment() is >0 and {} amount){
+            string warning=F.Money<amount?"Guthaben reicht nicht":F.Money-amount<V.RequiredCash?"Nächste Rate gefährdet":"Danach "+Euro.Show(F.Money-amount);
+            return $"{Euro.Show(amount)}   ·   {warning}   ›";
+        }
+        return Explanation.All[key].Steps.Split(". ")[0];
+    }
     void GuideRibbon(){
         if(App.MustChoose||App.Field.Visible||App.Photo)return;
         var h=V.HelpState;
         if(App.Panel is "graphics" or "profiles" or "shop" or "desk" or "flock" or "fishery" or "preserves" or "catalog" or "freight" or "flora" or "farm" or "day" or "village" or "ledger" or "help" or "options"){
             var k=ContextTopic();
+            if(App.NoteTime<=0){
+                string captionText=pinText!=""?pinText:ShortContext(k);
+                if(V.Lesson==null&&(h.Prompt||pinText!=""))Button(227,853,874,38,captionText,()=>Explain(pinText!=""?pinKey:k,6,pinText),false,true,true,15,"Hier mehr erfahren");
+                Button(1113,853,213,38,"Wissen   Strg + K",()=>Explain(k,4),false,true,true,16,"Wissen suchen");
+                Button(1338,853,236,38,pinText!=""?"Kurzinfo lösen":"Hofrat",()=>{if(pinText!="")pinText="";else Explain(k,5);},false,true,true,16,"Rat im Menü");
+            }
             Button(24,853,190,38,"?   Hier helfen   F1",()=>Explain(k),false,true,true,16,"Kontexthilfe");
-            if(V.Lesson is {} step)Button(227,853,635,38,"Lernweg   ·   "+step.Task,()=>Explain(step.Topic),false,true,true,15,"Lernschritt");
+            if(App.NoteTime<=0&&V.Lesson is {} step)Button(227,853,635,38,"Lernweg   ·   "+step.Task,()=>Explain(step.Topic),false,true,true,15,"Lernschritt");
             return;
         }
         if(App.NoteTime>0&&View.InCloseUp||InPanel&&panelRect.Intersects(new Rect2(576,116,553,51)))return;
+        if(App.Panel=="context")return;
+        if(pinText!=""){
+            Button(577,118,499,45,pinText,()=>Explain(pinKey,6,pinText),false,true,true,16,"Fixierte Kurzinfo");
+            Button(1083,118,48,45,"×",()=>pinText="",false,true,true,19,"Kurzinfo lösen");return;
+        }
         string caption,key;
         if(h.Course!=""){
             var c=Valley.Courses[h.Course];int n=h.Steps[h.Course];
@@ -142,42 +186,59 @@ public partial class Hud
             }
             caption=$"{n+1}/{c.Steps.Length}   ·   "+l.Task;key=l.Topic;
         }else if(h.Pinned!=""){key=h.Pinned;caption="Angeheftet    ·    "+Explanation.All[key].Tags.Split(' ')[0]+"    ›";}
-        else if(h.Prompt&&h.Level==HelpLevel.Einsteiger&&ContextTopic()!="basics"){
+        else if(InPanel&&!App.Drawing&&h.Prompt&&h.Level!=HelpLevel.Experte){
+            key=ContextTopic();
+            string title=App.Panel=="inbox"?"Hofrat   ·   Dringlichkeit und Lösungen":App.Panel=="info"?"Objekthilfe   ·   Zustand und nächste Schritte":ShortContext(key);
+            Button(577,118,553,45,"?   "+title+"    F1",()=>Explain(key,App.Panel=="inbox"?5:App.Panel is "info" or "build"||App.Panel=="hall"&&hallTab==2?6:0),false,true,true,16,"Kontexthilfe");return;
+        }else if(h.Prompt&&h.Level==HelpLevel.Einsteiger&&ContextTopic()!="basics"){
             key=ContextTopic();caption=Explanation.All[key].Steps.Split(". ")[0]+" ›";
-        }else if(h.Advice&&(h.Level==HelpLevel.Einsteiger||V.PendingPurchase!=null||V.Stock>=V.Capacity-3||DueToday>0)){
+        }else if(h.Advice&&(h.Level==HelpLevel.Einsteiger||V.CreditWarning()!=null||V.PendingPurchase!=null||V.Stock>=V.Capacity-3||DueToday>0)){
             (key,caption)=Advice();
         }else if(h.Prompt&&F.Tiles.Count==0&&F.Day==1&&h.Read.Count==0&&h.Steps.Count==0&&App.Panel==""&&!App.Drawing&&App.Tool=="look"){
             Button(577,118,317,45,"Erste Schritte   ·   Lernweg wählen",()=>Explain("basics",1),false,true,true,17,"Lernwege");return;
         }else return;
-        Button(577,118,511,45,caption,()=>Explain(key),false,true,true,16,"Lernschritt");
+        if(h.Course==""&&h.Pinned==""&&!AllowAdvice(key))return;
+        Button(577,118,511,45,caption,()=>Explain(key,h.Course==""&&h.Pinned==""&&h.Advice?5:0),false,true,true,16,"Lernschritt");
         Button(1094,118,41,45,"×",()=>{
             if(h.Course!="")App.UpdateGuidance(()=>V.StudyCourse(""));
             else if(h.Pinned!="")Prefs(h with{Pinned=""});
             else Explain(key,3);
         },false,true,true,19,"Hinweis bearbeiten");
     }
+    bool AllowAdvice(string key){
+        var shelf=V.HelpState.Library;
+        return shelf==null||!shelf.Understood.Contains(key)&&!shelf.Silent.Contains(key switch{
+            "bank" or "history"=>AdviceGroup.Geld,"stock" or "sale" or "inventory" or "night"=>AdviceGroup.Vorrat,
+            "pickup" or "shopping_route" or "checkout"=>AdviceGroup.Transport,"mixture" or "soil"=>AdviceGroup.Wasser,
+            "water" or "coop" or "harvest"=>AdviceGroup.Pflege,_=>AdviceGroup.Entdecken
+        });
+    }
     void Prefs(GuidanceOptions h)=>App.UpdateGuidance(()=>V.ConfigureGuide(h));
     void GuideSheet(){
         dead.Add(new(0,0,1600,900));hitStart=0;
         DrawRect(new Rect2(0,0,1600,900),new Color(.015f,.074f,.064f,.61f));
         Card(144,66,1312,768,Milk,23);
-        T("WEGWEISER     /     "+S.Name,184,106,470,16,Green);
-        T("Hilfe am Hof",184,147,458,33,Ink,false,true);
+        T("WEGWEISER     /     "+S.Name,184,106,213,16,Green);
+        T("Hilfe am Hof",184,147,211,29,Ink,false,true);
         for(int i=0;i<guideTabs.Length;i++){
             int tab=i;
-            Button(506+170*i,102,161,45,guideTabs[i],()=>{guideTab=tab;ClearCursor();DismissEdit();},guideTab==tab,size:17);
+            Button(406+136*i,102,129,45,guideTabs[i],()=>{guideTab=tab;ClearCursor();DismissEdit();},guideTab==tab,size:16);
         }
-        Button(1191,102,225,45,"Zurück ins Spiel   Esc",CloseGuide,false,true,true,16,"Hilfe schließen");
+        Button(1231,102,185,45,"Zurück ins Spiel   Esc",CloseGuide,false,true,true,16,"Hilfe schließen");
         DrawLine(new(184,184),new(1416,184),Line,2);
         var h=V.HelpState;
         if(guideTab==0)GuideArticle(articles[guideTopic],h);
         if(guideTab==1)GuideCourses(h);
         if(guideTab==2)GuideGlossary();
         if(guideTab==3)GuideSettings(h);
+        if(guideTab==4)Knowledge(h);
+        if(guideTab==5)AdviceBoard(h);
+        if(guideTab==6)DecisionCard(articles[guideTopic]);
     }
     void GuideArticle(Opportunity e,GuidanceOptions h){
         var info=Explanation.All[e.Key];
-        T(e.Title,184,227,704,30,Ink,false,true);
+        T(e.Title,184,227,426,28,Ink,false,true);
+        Button(627,205,263,45,"Kosten und Folgen   ›",()=>Explain(e.Key,6),size:17,control:"Folgen prüfen");
         T(e.Planned?"GEPLANT":e.Ready?"JETZT VERFÜGBAR":"VORAUSSETZUNG FEHLT",185,271,731,16,e.Ready?Green:Rust);
         Hint(e.Detail,185,313,699,Ink,18,24);
         T("SO GEHT’S",185,410,699,16,Green);
@@ -201,7 +262,7 @@ public partial class Hud
         T("DAZU PASSEND",954,545,430,15,Mint);
         foreach(var (id,y) in new[]{(info.First,568),(info.Second,617)})
             Button(953,y,438,40,articles[id].Title+"    ›",()=>Explain(id),false,true,true,16,"Weiterlesen "+id);
-        if(h.Advice)Button(184,684,705,42,"Hofrat   ·   "+a.title+"    ›",()=>Explain(a.key),size:16,control:"Hofrat im Wegweiser");
+        if(h.Advice)Button(184,684,705,42,"Hofrat   ·   "+(AllowAdvice(a.key)?a.title:"Hinweise prüfen")+"    ›",()=>Explain(a.key,5),size:16,control:"Hofrat im Wegweiser");
         else T("Hofrat ausgeblendet · unter Unterstützung wieder aktivierbar",184,706,705,16,Fade);
         if(guideTrail.Count>0)Button(930,684,223,42,"‹   Voriges Thema",()=>{guideTopic=guideTrail.Pop();ClearCursor();},size:16,control:"Voriges Thema");
         Button(1165,684,251,42,"Alle Themen durchsuchen",()=>{CloseGuide();OpenJourney(e.Key);},size:16,control:"Themen durchsuchen");
@@ -216,9 +277,9 @@ public partial class Hud
         T("Lerne im eigenen Spielstand",184,226,802,27,Ink,false,true);
         T("Vorhandene Ausstattung zählt mit. Du führst Aktionen selbst aus. Übersprungene Schritte bleiben markiert.",184,265,1210,17,Fade);
         int pages=(Valley.Courses.Count+7)/8;
-        Button(987,202,120,40,"Zurück",()=>coursePage--,false,coursePage>0,size:16,control:"Kurse zurück",advice:"Zur ersten Seite der Lernwege.");
+        Button(987,202,120,40,"Zurück",()=>coursePage--,false,coursePage>0,size:16,control:"Kurse zurück",advice:coursePage==0?"Das ist die erste Seite.":"Vorige Lernwege anzeigen.");
         T($"{coursePage+1} / {pages}",1117,223,155,17,Ink,true);
-        Button(1287,202,129,40,"Weiter",()=>coursePage++,false,coursePage+1<pages,size:16,control:"Kurse weiter",advice:"Weitere Lernwege anzeigen.");
+        Button(1287,202,129,40,"Weiter",()=>coursePage++,false,coursePage+1<pages,size:16,control:"Kurse weiter",advice:coursePage+1==pages?"Das ist die letzte Seite.":"Weitere Lernwege anzeigen.");
         int i=0;
         foreach(var (key,c) in Valley.Courses.Skip(coursePage*8).Take(8)){
             int n=h.Steps.GetValueOrDefault(key);
@@ -230,7 +291,7 @@ public partial class Hud
             int omitted=System.Numerics.BitOperations.PopCount((uint)h.Progress(key).Skipped);
             T(done?omitted==0?"Alle Schritte erreicht":$"{omitted} übersprungen · zum Üben wiederholen":c.Steps[n].Task,x+16,y+68,576,16,playing?Mint:Ink);
             Button(x+421,y+10,171,38,done?"Wiederholen":playing?"Pausieren":n==0?"Starten":"Fortsetzen",()=>{
-                App.UpdateGuidance(()=>V.StudyCourse(playing&&!done?"":key,done));CloseGuide();
+                lessonDistance=lessonYaw=null;App.UpdateGuidance(()=>V.StudyCourse(playing&&!done?"":key,done));CloseGuide();
             },!playing,true,playing,16,"Lernweg "+key);
         }
         if(V.Lesson is {} active){
@@ -256,9 +317,9 @@ public partial class Hud
         Option(0,"Kurzinfos","Hinweise für Maus und Tastaturfokus. Sperrgründe bleiben sichtbar.",h.Tips,h with{Tips=!h.Tips});
         Option(1,"Hofrat","Handlungsvorschläge zu Vorräten, Versorgung und Zahlungen.",h.Advice,h with{Advice=!h.Advice});
         Option(2,"Einstieg","Angebot eines freiwilligen Lernwegs und Schritte für Einsteiger.",h.Prompt,h with{Prompt=!h.Prompt});
-        Button(184,699,362,49,"Hilfestufe zurücksetzen",()=>Prefs(h with{Level=HelpLevel.Standard,Tips=true,Advice=true,Prompt=true}));
+        Button(184,699,362,49,"Hilfestufe zurücksetzen",()=>{counsel=null;advicePage=0;Prefs(h with{Level=HelpLevel.Standard,Tips=true,Advice=true,Prompt=true,Library=h.Library is {} l?l with{Silent=[],Understood=[]}:null});});
         Button(563,699,402,49,"Kategorien der Hofpost",()=>{CloseGuide();OpenJourney("",true);});
         Button(983,699,424,49,"Schrift, Kontrast und Tasten",()=>GoToTopic("settings"));
-        T("F6 setzt den Fokus. Tab wechselt das Ziel. Eingabe bestätigt. Esc bringt dich zur unveränderten Ansicht zurück.",184,791,1222,16,Fade);
+        T("F6 Fokus   ·   Tab wechseln   ·   F8 Sperrgründe   ·   Umschalt + F1 fixieren   ·   Strg + K Wissen   ·   Rücktaste zurück   ·   Esc schließen",184,791,1222,16,Fade);
     }
 }

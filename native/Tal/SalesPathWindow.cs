@@ -10,8 +10,8 @@ public partial class Hud
     PathPriority priority;
     SalePath? sameGoods;
     WindowHelp? fitting;
-    void CompareToday(){
-        FreightTab(7);
+    void CompareToday()=>FreightTab(7);
+    void PrepareSales(){
         dayOffers=V.CompareSales(draft);sameGoods=null;
         priority=PathPriority.Revenue;
         longest=Math.Clamp(dayOffers.Options.Select(row=>row.Required).DefaultIfEmpty(1).Max(),1,1440);
@@ -126,9 +126,11 @@ public partial class Hud
         }
         int nPages=(contents.Length+take-1)/take;
         if(nPages>1){
-            Button(991,589,42,30,"‹",()=>boxPage--,false,boxPage>0,true,control:"Ladung zurück");
+            Button(991,589,42,30,"‹",()=>boxPage--,
+                blocked:(boxPage>0)?null:"Du bist am Anfang der Liste.",dark:true,control:"Ladung zurück");
             T($"Ladung   {boxPage+1} / {nPages}",1045,604,295,16,Milk,true);
-            Button(1362,589,42,30,"›",()=>boxPage++,false,boxPage+1<nPages,true,control:"Ladung weiter");
+            Button(1362,589,42,30,"›",()=>boxPage++,
+                blocked:(boxPage+1<nPages)?null:"Es gibt keine weiteren Einträge.",dark:true,control:"Ladung weiter");
         }
         int end=Math.Min(1439,(int)Math.Ceiling(row.Start+row.Budget));
         T($"Letzte Übergabe ca. {end/60:00}:{end%60:00} Uhr",989,643,420,18,Milk,false,true);

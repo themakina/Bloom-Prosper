@@ -13,22 +13,26 @@ public partial class Hud
     static string Kwh(decimal n)=>Measures.Show(n,Unit.KilowattHour);
     void OpenFreight(int panel=0,int focus=0){
         repeatDays=routeListPage=confirmRoute=0;fridge=focus;draft=new(0,Valley.Village,V.TransportLimit(false));
-        cachedTour=null;quoted=null;FreightTab(panel);App.Open("freight");
+        cachedTour=null;quoted=null;originalLoad=null;FreightTab(panel);App.Open("freight");
     }
     void FreightTab(int panel){
+        detailReturn=null;
+        if(panel is 3 or 4 or 6 or 7 or 8)originalLoad=null;
         if(panel==6){
             repeatDays=V.FindRoute(draft)?.Interval??0;
             confirmRoute=0;
         }
+        if(panel==7)PrepareSales();
         if(panel==8)StartReview();
         routePage=panel;partPage=detail=detailPage=runPage=0;removeCell=false;
     }
     void FreightWindow(){
         Modal(139,65,1322,745,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}     /     {V.Stock} Stück im Bestand","Frische & Wege");
-        string[] tabs=["Tour planen","Kühltechnik","Chargen","Belege","Haushalte","Kompost","Pläne","Prüfen"];
+        if(routePage==2)ReturnButton(1081,74);
+        string[] tabs=["Tour planen","Kühltechnik","Chargen","Belege","Haushalte","Kompost","Pläne","Absatz","Prüfen"];
         for(int i=0;i<tabs.Length;i++){
             int t=i;
-            Button(434+i*106,111,101,42,tabs[t],()=>FreightTab(t),t==routePage,size:16);
+            Button(434+i*94,111,89,42,tabs[t],()=>FreightTab(t),t==routePage,size:16);
         }
         Button(1283,111,96,42,"Handel",()=>App.Open("shop"),size:16,control:"Zum Handel");
         switch(routePage){
@@ -40,15 +44,19 @@ public partial class Hud
             case 6:PlanBook();break;
             case 7:SalesPathWindow();break;
             case 8:InspectionWindow();break;
+            case 9:CoolingComparison();break;
+            case 10:LoadComparison();break;
         }
     }
     void PageBar(string title,int x,int y,int width,int total,int selected,int count,Action<int> change){
         int pages=Math.Max(1,(total+count-1)/count);
         T(title,x,y+16,width-164,18,Green,false,true);
         if(pages==1)return;
-        Button(x+width-159,y,44,32,"‹",()=>change(selected-1),enabled:selected>0,control:title+" zurück");
+        Button(x+width-159,y,44,32,"‹",()=>change(selected-1),
+            blocked:(selected>0)?null:"Du bist am Anfang der Liste.",control:title+" zurück");
         T($"{selected+1} / {pages}",x+width-114,y+16,68,16,Ink,true);
-        Button(x+width-44,y,44,32,"›",()=>change(selected+1),enabled:selected+1<pages,control:title+" weiter");
+        Button(x+width-44,y,44,32,"›",()=>change(selected+1),
+            blocked:(selected+1<pages)?null:"Es gibt keine weiteren Einträge.",control:title+" weiter");
     }
     string StoreText(int id)=>id==Valley.Village?"Dorfrunde   ·   Haushalte":
         V.DepotName(id)+"   ·   "+V.Stored(id)+(id==0?" Stück":$" / {V.RackCapacity(id)}");
@@ -89,7 +97,9 @@ public partial class Hud
         }else{
             T("02    Umlagerung",170,548,410,23,Ink,false,true);
             Hint("Nur frische Rohwaren mit möglichem Zeitgewinn kommen in die Kühlzelle. Für die Küche oder den Stand zuerst zurück ins Hoflager bringen.",170,584,406,Fade,18,25);
-            Button(170,727,424,43,"Kühlung einstellen",()=>{fridge=draft.Target>0?draft.Target:draft.Source;FreightTab(1);});
+            if(draft.Target>0&&V.Stored(draft.Target)>=V.RackCapacity(draft.Target))
+                T("Kein freier Platz am Ziel",170,748,424,18,Rust,false,true);
+            else Button(170,727,424,43,"Kühlung einstellen",()=>{fridge=draft.Target>0?draft.Target:draft.Source;FreightTab(1);});
         }
         var key=(V,V.Revision,draft);
         if(quoted!=key){cachedTour=V.PlanFreight(draft);quoted=key;runPage=0;}
@@ -103,14 +113,10 @@ public partial class Hud
             if(!busy.Returning)Button(952,382,295,48,"Resttour abbrechen",()=>{V.Cancel(busy.Actor==1);App.Open("");},false,true,true);
             Hint("Erfolgte Übergaben bleiben bezahlt. Nach dem Laden geht die restliche Ware bei einem Abbruch zurück ins Ausgangslager.",654,528,720,Fade,21,29);return;
         }
-        if(p.Count==0){
-            T("Noch keine Ladung",655,245,702,28,Milk,false,true);
-            Hint(p.Reason,655,293,640,Sub,21,30);
-            Button(655,391,272,46,"Bestände prüfen",()=>FreightTab(2),true,true,true);
-            Hint("Ernte im Hoflager ablegen und hier ausliefern. Für haltbare Vorräte lohnt sich die direkte Fahrt. Fisch oder Beeren kannst du vorher im Schuppen kühlen.",652,534,698,Ink,21,28);
-            Button(652,704,338,48,"Kühltechnik ansehen",()=>FreightTab(1));
-            Button(1002,704,390,48,"Nachfrage im Dorf",()=>FreightTab(4));return;
+        if(originalLoad is {} initial){
+            Button(1098,74,275,32,"Vorigen Entwurf laden",()=>{draft=initial;originalLoad=null;quoted=null;},size:16);
         }
+        if(p.Count==0){LoadingHelp(p);return;}
         RouteMap(p);
         PageBar($"Ladeschein   ·   {p.Count} von {draft.Limit} Stück",635,494,786,p.Lines.Count,runPage,4,n=>runPage=n);
         int row=0;
@@ -124,12 +130,16 @@ public partial class Hud
             T(sale?S.People[line.Person].Name:V.DepotName(draft.Target),1081,y+18,190,17,Ink);
             T(sale?Euro.Show(line.Value):"Umlagern",1277,y+18,126,17,Green,false,false,true);
         }
-        if(!p.CanStart)Hint(p.Reason,636,725,463,Rust,17,21);
-        else T("Abrechnung erst bei der Übergabe",636,749,420,17,Fade);
+        if(!p.CanStart){
+            Hint(p.Reason,636,725,448,Rust,17,21);
+            Button(1104,720,318,54,"Alternativen prüfen",CompareLoads);return;
+        }
+        T(sale?"Abrechnung erst bei der Übergabe":"Lagerwechsel erst nach Ankunft",636,749,420,17,Fade);
         Button(1104,720,318,54,sale?"Dorfrunde starten":"Umlagern",()=>{
             if(App.Act(repeat==null?V.Send(p):V.SendPlan(repeat.Id,p))){App.Open("");View.Track(p.Options.Staff?V.Helper:V.Player);}
             else quoted=null;
-        },true,p.CanStart);
+        },
+            blocked:(p.CanStart)?null:p.Reason,primary:true);
     }
     void RouteMap(Manifest p){
         var a=draft.Staff?V.Helper:V.Player;

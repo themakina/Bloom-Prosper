@@ -70,8 +70,10 @@ public partial class Hud
             Meter(Left,356,Span,after*.01,Green);
             T($"Bedarf {Planting.For(tile).Water} %   ·   {Litres(leg.Applied)} geplant   ·   mind. {Litres(run.MinimumLitres(stop))}",Left,380,Span,16,Green);
         }else T("Wähle ein Beet auf der Route.",Left,352,Span,17,Ink);
-        Button(Left,400,166,35,"Offene Beete",()=>individual=false,!one,count>1,size:16);
-        Button(Left+175,400,172,35,"Nur dieses Beet",()=>individual=true,one,edit&&count>1,size:16);
+        Button(Left,400,166,35,"Offene Beete",()=>individual=false,
+            blocked:(count>1)?null:"Keine weiteren offenen Beete in diesem Auftrag.",primary:!one,size:16);
+        Button(Left+175,400,172,35,"Nur dieses Beet",()=>individual=true,
+            blocked:(edit&&count>1)?null:"Wähle ein einzelnes Beet in einem Auftrag mit mehreren Beeten.",primary:one,size:16);
         void Set(int n){
             if(!run.SetWaterTarget(n,one?stop:null))return;
             advice="";
@@ -104,6 +106,7 @@ public partial class Hud
         Button(Left,641,133,44,"Zur Route",()=>dosing=false,size:16);
         Button(Left+143,641,204,44,"Übernehmen",()=>{
             if(App.Act(run.Apply(V)))App.Open("jobs");
-        },true,run.Changed&&valid);
+        },
+            blocked:(run.Changed&&valid)?null:!valid?"Prüfe die Wassermenge.":"Die Menge entspricht schon dem Auftrag.",primary:true);
     }
 }

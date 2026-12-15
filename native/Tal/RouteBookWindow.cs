@@ -23,7 +23,8 @@ public partial class Hud
         Hint(reason!=""?reason:"Der Plan merkt sich die Einstellungen. Waren, Preise und Wege werden vor jeder Fahrt neu berechnet. Bestätige die Tour selbst, auch wenn Mira hilft.",170,572,440,reason==""?Fade:Rust,17,23);
         Button(170,678,452,47,current==null?"Entwurf speichern":current.Interval==repeatDays?"Schon gespeichert":"Erinnerung ändern",()=>{
             if(App.Act(V.SaveRoute(draft,repeatDays)))confirmRoute=routeListPage=0;
-        },true,reason==""&&current?.Interval!=repeatDays,control:"Lieferplan speichern");
+        },
+            blocked:(reason==""&&current?.Interval!=repeatDays)?null:reason!=""?reason:"Dieser Plan ist bereits gespeichert.",primary:true,control:"Lieferplan speichern");
         Button(170,735,452,42,"Zur Planung",()=>FreightTab(0));
         var plans=V.RouteBook.OrderBy(x=>x.Next==0?int.MaxValue:x.Next).ThenBy(x=>x.Id).ToArray();
         routeListPage=Math.Clamp(routeListPage,0,Math.Max(0,(plans.Length-1)/3));
@@ -50,11 +51,13 @@ public partial class Hud
             Button(680,y+115,352,39,remove?"Abbrechen":"Laden und prüfen",()=>{
                 if(remove){confirmRoute=0;return;}
                 draft=r;repeatDays=plan.Interval;FreightTab(0);
-            },!remove,remove||issue==""&&!locked,control:"Vorlage "+plan.Id);
+            },
+                blocked:(remove||issue==""&&!locked)?null:locked?"Beende zuerst die aktive Lieferung.":issue,primary:!remove,control:"Vorlage "+plan.Id);
             Button(1047,y+115,360,39,remove?"Löschen bestätigen":"Plan löschen",()=>{
                 if(remove){App.Act(V.ForgetRoute(plan.Id));confirmRoute=0;}
                 else confirmRoute=plan.Id;
-            },remove,!locked,control:"Plan löschen "+plan.Id);
+            },
+                blocked:(!locked)?null:"Beende zuerst die aktive Lieferung.",primary:remove,control:"Plan löschen "+plan.Id);
         }
     }
 }

@@ -1,0 +1,6 @@
+58fef7265 a6525685d {'unverändert': 2958, 'geändert': 20, 'neu': 25} 0 Prüfhinweise
+OK Einzelfreigabe · 45 Änderungen an Symbole und Teststellen gebunden
+OK Archiv · Abstammung, unveränderte Referenzen, 3124 Wortlaute, 364 Definitionen, 935 C#-Symbole und Skripte
+OK Roslyn release-0.2.0.24 226 Dateien 2578 Routinen mit Rumpf 310 Typen 0 Duplikatgruppen 11 Projekte ohne Kreis
+OK Roslyn HEAD 231 Dateien 2595 Routinen mit Rumpf 313 Typen 0 Duplikatgruppen 11 Projekte ohne Kreis
+Analysator 637 eindeutige Befunde [('CA1051', 494), ('CA1305', 33), ('CA2201', 29), ('CA1861', 19), ('CA1050', 13)]

@@ -9,7 +9,7 @@ $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $engine=(Resolve-Path -LiteralPath $Godot).Path
 if (-not $Output) { $Output=Join-Path $root 'dist' }
 $Output=[IO.Path]::GetFullPath($Output)
-$release='Bloom-Prosper-0.2.0.24-Windows-x64'
+$release='Bloom-Prosper-0.2.0.27-Windows-x64'
 $stage=Join-Path $Output ($release+'-'+[guid]::NewGuid().ToString('N').Substring(0,8))
 $folder=Join-Path $stage $release
 $zip=Join-Path $stage ($release+'.zip')
@@ -33,6 +33,8 @@ try {
         $env:BLOOM_TAL_QA=Join-Path $stage 'Probe'
         Invoke-Verified $engine $launch
         Invoke-Verified $engine ($launch + @('--resume'))
+        $env:BLOOM_TAL_QA=Join-Path $stage 'Hilfeziele'
+        Invoke-Verified $engine ($launch + @('--tal-hilfeziele'))
     } finally { $env:BLOOM_TAL_QA=$old }
     $exe=Join-Path $folder 'BloomAndProsper.exe'
     Invoke-Verified $engine @('--headless','--path',$client,'--export-release','Windows Desktop',$exe)

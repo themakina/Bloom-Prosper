@@ -34,7 +34,11 @@ public sealed record EnergyDay(int Day,decimal Usage,decimal Solar,decimal Cost,
 public sealed record NightQuote(int Site,int Eligible,decimal Load,decimal Sun,decimal Cost,int Extra,bool Enabled,string Reason)
 {
     public decimal Grid=>Load-Sun;
+    public int Saved {get;init;}
+    public decimal Available {get;init;}
 }
+
+public sealed record CoolingChoice(NightQuote Room,decimal Total,int OtherStops);
 
 public sealed partial class Valley
 {
@@ -79,29 +83,48 @@ public sealed partial class Valley
 
     // One settlement per simulated day. Solar represents self-consumption
     // over the period. There is no battery, feed-in credit or implicit loan.
-    public IReadOnlyList<NightQuote> CoolingPlan(){
+    public IReadOnlyList<NightQuote> CoolingPlan()=>ProjectCooling(0,0,0);
+    public CoolingChoice[] CompareCooling(int site,int ceiling){
+        if(Cold(site)==null||ceiling is <0 or >2000)return [];
+        var choices=new CoolingChoice[3];
+        for(int mode=0;mode<choices.Length;mode++){
+            var night=ProjectCooling(site,mode,ceiling);
+            choices[mode]=new(night.Single(x=>x.Site==site),night.Where(x=>x.Enabled).Sum(x=>x.Cost),
+                night.Count(x=>x.Site!=site&&!x.Enabled&&x.Eligible>0&&Cold(x.Site)!.Mode!=0));
+        }
+        return choices;
+    }
+    // Only the chosen site's settings differ. Earlier rooms still draw from the
+    // same cash and later rooms see the remaining balance, just as at midnight.
+    IReadOnlyList<NightQuote> ProjectCooling(int site,int proposal,int ceiling){
         if(S.Flow==null||S.Flow.Rooms.Count==0)return [];
         var result=new List<NightQuote>();
         decimal cash=F.Money,spent=F.Log.Cost;
         foreach(var (id,c) in S.Flow.Rooms.OrderBy(x=>x.Key)){
-            int n=0,extra=0;
+            int n=0,extra=0,saved=0;
+            int mode=id==site?proposal:c.Mode;
+            int limit=id==site?ceiling:c.Ceiling;
+            decimal available=cash;
             foreach(var l in S.Lots){
                 if(l.Store!=id||!Chillable(l))continue;
                 int units=InRoom(l);
                 n+=units;
-                if(AdvanceCredit(l,c.Mode)/3>DayGain(l))extra+=units;
+                if(AdvanceCredit(l,mode)/3>DayGain(l)){
+                    extra+=units;
+                    if(l.Until==F.Day)saved+=units;
+                }
             }
             decimal weather=F.Weather switch{"sun"=>1,"cloud"=>.62m,"rain"=>.28m,"snow"=>.12m,_=>.45m};
             decimal demand=Euro.Round((Cooler.Idle*((n+Cooler.Slots-1)/Cooler.Slots)+Cooler.Load*n)*
-                (c.Mode==2?1.65m:1)*(F.Season==1?1.3m:F.Season==3?.7m:1));
+                (mode==2?1.65m:1)*(F.Season==1?1.3m:F.Season==3?.7m:1));
             decimal own=c.Solar?Math.Min(demand,Euro.Round(Cooler.Peak*weather*(F.Season==3?.45m:1m))):0;
             decimal cost=Euro.Round((demand-own)*Cooler.Tariff);
-            string reason=c.Mode==0?"Aus":n==0?"Kein Kühlbedarf":cost>c.Ceiling/100m?"Limit überschritten":
-                cost>cash||!Euro.Valid(spent+cost)?"Kasse reicht nicht":"Aktiv";
+            string reason=mode==0?"Aus":n==0?"Kein Kühlbedarf":cost>limit/100m?"Limit überschritten":
+                cost>cash?"Kasse reicht nicht":!Euro.Valid(spent+cost)?"Buchungsgrenze":"Aktiv";
             bool run=reason=="Aktiv";
             if(run){cash-=cost;spent+=cost;}
-            if(n==0||c.Mode==0)demand=own=cost=0;
-            result.Add(new(id,n,demand,own,cost,run?extra:0,run,reason));
+            if(n==0||mode==0)demand=own=cost=0;
+            result.Add(new(id,n,demand,own,cost,run?extra:0,run,reason){Saved=run?saved:0,Available=available});
         }
         return result;
     }

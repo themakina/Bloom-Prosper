@@ -1,0 +1,54 @@
+using Tal;
+using Bloom;
+using System.Globalization;
+CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+int n=0,cases=0,steps=0;
+void Require(bool ok,string detail){if(!ok)throw new Exception(detail);}
+void Accept(Result response)=>Require(response.Ok,response.Message);
+void Finish(Valley v){
+    for(int i=0;i<20000&&(v.Busy||v.Player.Next!=null);i++)v.Advance(.1);
+    Require(!v.Busy&&v.Player.Next==null,"Arbeitsende");
+}
+foreach(var kind in new[]{"stand","shed","glass","coop","kitchen","pump"})
+for(int x=0;x<(kind=="shed"?3:1);x++)
+for(int y=0;y<(kind=="shed"?3:1);y++){
+    var v=Valley.Create(884);
+    v.F.Money=2000;
+    var plan=(from j in Enumerable.Range(-11,21) from i in Enumerable.Range(-11,21)
+        let site=new Site(0,kind,new(i,j),0,0){Extension=x,ExtraRows=y}
+        where v.CheckSite(site).Ok select site).First();
+    Accept(v.Stake(plan));
+    int id=v.S.Sites.Single(b=>b.Kind=="yard").Id;
+    var init=v.ConstructionPlan(v.By(id)!);
+    var total=init.Materials;
+    var before=ValleyStore.Encode(v);
+    var caps=new SortedSet<decimal>{0,.01m,total-.01m,total,total+.01m};
+    for(int i=0;i<=100;i++)caps.Add(Math.Round(total*i/100,2));
+    int prev=0;
+    foreach(decimal cap in caps){
+        var m=v.PlanMaterials(id,false,2000-cap);
+        Require(m.Covered>=prev&&m.Cost==total&&m.Draft<=cap&&m.Draft==m.Order.Sum(l=>v.ShelfPrice(l.Key,l.Units)), "Budget");
+        Require(m.Lines.All(l=>l.Required==l.Buy&&l.Proposed<=l.Buy&&l.Proposed<=l.Shelf),"Bestand");
+        if(m.Draft>0)Require(v.QuoteForSite(id,m.Order,m.Reserve).Block=="","Kasse");
+        if(cap>=total)Require(m.Order.SequenceEqual(v.ShoppingFor(id))&&m.Covered==init.Total,"Gesamtpreis");
+        prev=m.Covered;cases++;
+    }
+    Require(before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau verändert Welt");
+    for(int i=0;i<init.Total;i++){
+        var detail=v.PlanMaterials(id,true,0);
+        Require(detail.Covered==1&&detail.Order.SequenceEqual(v.ShoppingFor(id,true)),"Schritt");
+        var reserve=v.F.Money-detail.Draft;
+        var offer=v.QuoteForSite(id,detail.Order,reserve);
+        Accept(v.Checkout(offer));
+        Require(v.F.Money==reserve&&!v.Checkout(offer).Ok,"Rücklage");
+        Accept(v.CollectGoods());Finish(v);
+        v=ValleyStore.Decode(ValleyStore.Encode(v));
+        Require(v.PlanMaterials(id,true,0).Draft==0,"Lieferung");
+        Accept(v.Assemble(id,false));Finish(v);steps++;
+    }
+    Require(v.By(id)?.Kind==kind&&v.F.Money==2000-total,"Übergabe");
+    var end=ValleyStore.Decode(ValleyStore.Encode(v));
+    Require(end.F.Money==v.F.Money&&end.By(id)?.Kind==kind,"Fortsetzung");
+    Console.WriteLine($"OK {kind} {x+1}×{y+1} · {init.Total} Schritte · {total:F2} EUR · {caps.Count} Budgets");n++;
+}
+Console.WriteLine($"OK {n} Bauformen · {steps} Montagen · {cases} Budgets");

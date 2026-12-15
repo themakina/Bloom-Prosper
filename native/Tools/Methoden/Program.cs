@@ -24,6 +24,7 @@ static string Name(SyntaxNode n)=>n switch{
     IndexerDeclarationSyntax x=>"this"+Args(x.ParameterList),
     _=>""
 };
+if(args is ["--hilfe",var nativeRoot]){GuideAudit.Check(nativeRoot);return;}
 var output=new List<object>();
 foreach (var (file,src) in JsonSerializer.Deserialize<Dictionary<string,string>>(Console.OpenStandardInput())!){
     var tree=CSharpSyntaxTree.ParseText(src,new CSharpParseOptions(LanguageVersion.Preview),file);

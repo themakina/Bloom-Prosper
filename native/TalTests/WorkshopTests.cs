@@ -30,7 +30,45 @@ public static class WorkshopTests
         Do(v.Build("kitchen",new(4,1)));return v;
     }
 
+    static void RecipeChecks(){
+        int cases=0;
+        var v=Kitchen();int id=v.S.Workshops.Single().Id;
+        foreach(var (key,g) in Valley.Content.Goods.Where(x=>Valley.Content.Recipe(x.Key))){
+            for(int q=0;q<3;q++){
+                var world=Reload(v);
+                var before=ValleyStore.Encode(world);
+                var empty=world.CheckCooking(id,key,q);
+                Check(empty.Block!=""&&empty.Free==0&&!world.Prepare(id,key,q).Ok&&before.SequenceEqual(ValleyStore.Encode(world)),"leer "+key);
+                Stock(world,g.Input,g.Count,q);
+                if(g.RequiresContainer){
+                    Check(world.CheckCooking(id,key,q).Empty==0,"fehlendes Gebinde");
+                    Do(world.BuyPacks(Valley.Library.Recipes[key].Pack,1));
+                }
+                world.F.Money=g.Cost-.01m;
+                Check(world.CheckCooking(id,key,q).Shortfall==.01m&&!world.Prepare(id,key,q).Ok,"Kochkosten");
+                world.F.Money=g.Cost;
+                var water=world.S.Water;water.Can=.5m;water.Well=1.49m;
+                Check(world.CheckCooking(id,key,q).Water==1.99m&&!world.Prepare(id,key,q).Ok,"Wasseranteil");
+                water.Well=1.5m;
+                var ready=world.CheckCooking(id,key,q);
+                Check(ready.Block==""&&ready.Free==g.Count&&ready.Slots==3,"Start "+key);
+                Do(world.Prepare(id,key,q));
+                Check(world.CheckCooking(id,key,q).Block!=""&&!world.Prepare(id,key,q).Ok,"Doppelstart");
+                world.Cancel();Wait(world);
+                Check(world.F.Money==g.Cost&&world.Stock==g.Count&&world.CheckCooking(id,key,q)==ready,"Abbruch");
+                cases++;
+            }
+        }
+        Stock(v,"berry",4);
+        v.S.Lots[0]=v.S.Lots[0] with{Store=999};
+        v.S.Lots[1]=v.S.Lots[1] with{HeldSince=1};
+        var mix=v.CheckCooking(id,"jam",1);
+        Check(mix is {Away:1,Bound:1,Free:2}&&mix.Free==v.FreeIngredient("berry",1),"nicht am Haus frei");
+        Check(v.CheckCooking(-1,"jam",1).Block!=""&&v.CheckCooking(id,"jam",3).Block!="","Ziel und Güte");
+        Console.WriteLine($"OK REZEPTPRÜFUNG · {cases} Rezept-Güte-Paare, 1 Cent, 0,01 l, Gebinde, Bindung und Abbruch");
+    }
     public static void Run(){
+        RecipeChecks();
         var v=Kitchen();
         var a=v.S.Workshops[0].Id;
         Check(!v.Prepare(a,"jam",1).Ok&&!v.Prepare(a,"radish",0).Ok,"Rohstoff oder Rezept");

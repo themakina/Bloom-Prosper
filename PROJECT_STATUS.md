@@ -1,5 +1,21 @@
 # Projektstand
 
+## 0.2.0.26 · 15. Dezember 2026
+
+64 Hilfethemen, Hofrat und 20 Lernwege im Windows-Export. [Ergebnis und offene Prüfungen](docs/Weitental2/TESTING.md) · [Funktionsregister](Anforderungsregister.html). Die menschliche Spielprüfung bleibt offen.
+
+## 0.2.0.25 · 15. Dezember 2026
+
+[Spielwege](WEITENTAL.md) · [Register](FEATURE_REGISTRY.md) · [Prüfungen](docs/Weitental2/TESTING.md)
+
+Der Kühlvergleich berücksichtigt das verfügbare Guthaben je Schuppen. Bei blockierten Lieferungen lassen sich Alternativen planen und zurücknehmen. Direkte Rückwege erhalten die Auswahl in Küche, Bau, Kühlung und Kompost. Die Vorschau geht vom aktuellen Bestand aus. Sie reserviert weder Stromgeld noch Waren. Für spätere Tage gelten dann Wetter, Guthaben und tatsächlicher Bestand. Weitere Detailwege, gemeinsame Materialreservierungen, Nachschubzeiten und die persönliche Windows-Abnahme bleiben offen.
+
+## 0.2.0.24 · 15. Dezember 2026
+
+[Spielwege](WEITENTAL.md) · [Register](FEATURE_REGISTRY.md) · [Prüfungen](docs/Weitental2/TESTING.md)
+
+Der Eigenbau bietet einen Bestellentwurf mit Rücklage. Die Küche zeigt Engpässe pro Rezept und Güte. Weitere Hilfen führen vom Komposter zur Voraussetzung. Der Entwurf gilt für die Direktbestellung. Ein dauerhafter Budgetplan über mehrere Bauplätze, Terminlieferungen und eine automatische Produktionskette bleiben offen. Die persönliche Windows-Abnahme steht aus.
+
 ## 0.2.0.23 · 15. Dezember 2026
 
 [Spielstart](WEITENTAL.md) · [Änderungen](CHANGELOG.md) · [Tests und Grenzen](docs/Weitental2/TESTING.md). Der Fachmarkt hat weiterhin 158 Angebote. Alle sind in Sammelrouten nutzbar, soweit Lager, Geld und Ausrüstung reichen. Die erste Runde richtet sich nach Listenreihenfolge und Wagenkapazität. Die persönliche Abnahme am Laptop steht aus.
