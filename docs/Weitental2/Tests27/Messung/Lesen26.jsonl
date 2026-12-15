@@ -1,0 +1,10 @@
+{"days":0,"series":1,"loads":80,"size":2805,"ms":1002.1234,"bytes":54788032,"managedAfterGc":5170176,"heap":5170176,"rss":84422656}
+{"days":0,"series":2,"loads":80,"size":2805,"ms":745.4268,"bytes":54788032,"managedAfterGc":4920824,"heap":5170176,"rss":85176320}
+{"days":0,"series":3,"loads":80,"size":2805,"ms":868.596,"bytes":54788032,"managedAfterGc":4919216,"heap":5170176,"rss":85999616}
+{"days":0,"series":4,"loads":80,"size":2805,"ms":1038.7164,"bytes":54788032,"managedAfterGc":4910992,"heap":5170176,"rss":85999616}
+{"days":0,"series":5,"loads":80,"size":2805,"ms":687.4207,"bytes":54788032,"managedAfterGc":4910992,"heap":5170176,"rss":86401024}
+{"days":112,"series":1,"loads":80,"size":14314,"ms":1547.5237,"bytes":127549896,"managedAfterGc":5403032,"heap":5403032,"rss":88436736}
+{"days":112,"series":2,"loads":80,"size":14314,"ms":1406.2143,"bytes":127548808,"managedAfterGc":5403032,"heap":5403032,"rss":91758592}
+{"days":112,"series":3,"loads":80,"size":14314,"ms":1351.1854,"bytes":127553488,"managedAfterGc":5394808,"heap":5403032,"rss":91529216}
+{"days":112,"series":4,"loads":80,"size":14314,"ms":1468.8498,"bytes":127555704,"managedAfterGc":5403032,"heap":5403032,"rss":91987968}
+{"days":112,"series":5,"loads":80,"size":14314,"ms":1313.7182,"bytes":127557144,"managedAfterGc":5403032,"heap":5403032,"rss":92090368}
