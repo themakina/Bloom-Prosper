@@ -1,5 +1,11 @@
 # Bedienstandard und Mechanikprüfung für Bloom & Prosper
 
+## 0.2.0.24 · Bezugsquellen und Reserven
+
+Materialbedarf, gebundener Zulauf und unverbindlicher Kaufentwurf stehen getrennt. Der erste unvollständige Schritt begrenzt den Vorschlag. Bei ungültiger Rücklage muss die Bestätigung gesperrt bleiben. Bei einer Mengenänderung gilt dieselbe Rücklage. Das Wagenlimit ist separat.
+
+Eine gesperrte Kochaktion öffnet die Prüfung für genau diese Güte. Erst ein eigener, gültiger Kochauftrag startet die Arbeit. Die Chargenauswahl zeigt bei ausgelagerter Ware zuerst den relevanten Lagerort. Ersatzwege müssen ohne Kredit, Kauf oder Verbrauch erreichbar sein.
+
 ## 0.2.0.21 · Von der Frage zur Handlung
 
 Über **Möglichkeiten** und die Suche sind Einstieg, Sperrgrund und Anschlussaktion gemeinsam erreichbar. Eine gesperrte Handlung darf zu einer Voraussetzung führen. Geplante Inhalte bleiben als solche kenntlich. Die Hofpost fasst ähnliche Hinweise zusammen. Ungültige Eingaben erzeugen keinen dauerhaften Spielzustand. Ein direkter Sprung aus der Hilfe führt zur Auswahl oder Planung. Kosten und Aufträge brauchen eine ausdrückliche Aktion.

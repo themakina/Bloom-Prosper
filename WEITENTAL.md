@@ -1,5 +1,15 @@
 # Bloom & Prosper – Deine Welt, dein Hof
 
+## 0.2.0.24 · Was fehlt noch?
+
+**Bauen** · Wähle im Baumenü einen Schuppen und stecke ihn im Eigenbau ab. Öffne an der Baustelle „Material prüfen“. Wechsle zwischen „Nächster Schritt“ und „Gesamtbau“. Gib unter „Rücklage“ ein, wie viel Geld nach der Bestellung bleiben soll. Bei 32 € Guthaben und 12 € Rücklage werden höchstens 20 € verplant. Der Vorschlag folgt der Montagefolge bis zum ersten unvollständigen Schritt. Ein Teilkauf ist möglich.
+
+Mit „Bestellung prüfen“ öffnest du den Fachmarkt. Dort lassen sich die Mengen ändern. Erst „Direkt bestellen“ bucht Geld. Die Rücklage gilt für diese Bestellung. Transport, weitere Käufe und der eigene Marktwagen haben getrennte Kosten und Grenzen. Deine persönliche Liste bleibt erhalten. Hole die Ware ab, bringe vorhandene Teile vom Hof und montiere am Bauplatz.
+
+**Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
+
+**Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht. [Testumfang](docs/Weitental2/TESTING.md)
+
 **0.2.0.23 · Vom Saatgutregal ins Beet · 15. Dezember 2026 · Windows x64**
 
 Öffne **Saatgut → Bedarf & Einkauf**. Wenn Saat fehlt, prüfe den Packungsvorschlag und wähle **Einkaufsliste prüfen → Liste speichern & Route ansehen**. An der Wagenstation kannst du einen Korb nehmen und die Route starten. Erst nach deiner Bestätigung an der Kasse zahlst du. Nach dem Entladen führt die Saatzeile im Beleg zur Aussaat.

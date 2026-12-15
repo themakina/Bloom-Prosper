@@ -265,7 +265,7 @@ def enrich(root,main):
             r['logic']+=' · TalTests/'+logic+'.cs · '+scope
             r['integration']+=' · Tal/QualityChecks.cs · '+client+' unter Linux ohne Bildausgabe'
             r['ux']+=' · '+scope+'. Menschliche Abnahme offen.'
-            r['quality']='Neue Ansichten und visuelle Änderungen in 0.2.0.23 offen. Frühere Bildprüfungen gelten nur für den damaligen Stand.'
+            r['quality']='Neue Ansichten und visuelle Änderungen in 0.2.0.24 offen. Frühere Bildprüfungen gelten nur für den damaligen Stand.'
         if k=='039':
             r['balance']='Zwei Radieschenbeete. Tagespreis und Festpreis, Wassergebühr, Saat zum Nachkaufwert. Keine Vollkosten.'
             r['improve']='Wiederholungen, Messunsicherheit und Abgrenzung von Arbeits- und Transportkosten.'
@@ -278,7 +278,7 @@ def enrich(root,main):
             r['logic']+=' · TalTests/HallTests.cs · '+station
             if k in ('017','021','022','062','065','139'):
                 r['integration']+=' · Tal/HallChecks.cs · '+('BAUPLATZ 3D' if k in ('017','021') else 'MARKTHALLE 3D')+' unter Linux ohne Bildausgabe'
-            r['quality']='0.2.0.23 · Bild, Ton, Windows und persönliche Abnahme offen.'
+            r['quality']='0.2.0.24 · Bild, Ton, Windows und persönliche Abnahme offen.'
         if k in ('132','133','134','136','137','138','142'):
             r['logic']+=' · TalCore/Wegweiser.psv und Walkthrough.cs · Themen, Ziele und Lernschritte'
             r['integration']+=' · Tal/HallChecks.cs · HILFE 3D unter Linux. Nachweis für Rückkehr, Verweise und Einstieg am Markt, kein Volltest aller Hinweise.'
@@ -297,6 +297,16 @@ def enrich(root,main):
             r['integration']+=' · ORIENTIERUNG 3D · Tippfehler, Verweise, Ratenplan, Nachtkosten und Lernpause. Manuelle Beurteilung offen.'
         if k=='111':
             r['logic']+=' · TalCore/SnapshotRules.cs · Reihenfolge, Entnahme, Wagenlimit und ungültiger Lernfortschritt.'
+        if k in ('017','021','062','131','134','136','142'):
+            r['logic']+=' · TalCore/Readiness.cs und TalTests/HallTests.cs · MATERIALPLAN prüft Rücklage, Teilkauf, Zulauf, Laden und Montage.'
+            r['integration']+=' · Tal/MaterialWindow.cs und Tal/HallChecks.cs · MATERIAL 3D unter Linux.'
+        if k in ('070','131','134','136','142'):
+            r['logic']+=' · TalCore/Readiness.cs und TalTests/WorkshopTests.cs · REZEPTPRÜFUNG vergleicht 36 Kombinationen einschließlich Abbruch.'
+            r['integration']+=' · Tal/RecipeWindow.cs und Tal/ContentChecks.cs · REZEPT 3D unter Linux, Apfelmus bis Abholung.'
+        if k in ('040','134','136','142'):
+            r['integration']+=' · Tal/FreightChecks.cs · KOMPOSTHILFE 3D prüft Kasse und Chargen.'
+        if k in ('017','021','040','062','070','131','134','136','142'):
+            r['quality']='0.2.0.24 · Sichtprüfung, Ton, Windows und persönliche Abnahme offen.'
         if commitments[k]:
             r['accept']+=' '+' '.join(commitments[k])
         r['audit']=' · '.join(n+' – '+r[t] for n,t in [('Logik','logic'),('Integration','integration'),('Balance','balance'),('Bedienung','ux'),('Bild','quality'),('Performance','performance'),('Windows','windows'),('Mensch','human')])

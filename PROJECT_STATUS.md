@@ -1,5 +1,11 @@
 # Projektstand
 
+## 0.2.0.24 · 15. Dezember 2026
+
+[Spielwege](WEITENTAL.md) · [Register](FEATURE_REGISTRY.md) · [Prüfungen](docs/Weitental2/TESTING.md)
+
+Der Eigenbau bietet einen Bestellentwurf mit Rücklage. Die Küche zeigt Engpässe pro Rezept und Güte. Weitere Hilfen führen vom Komposter zur Voraussetzung. Der Entwurf gilt für die Direktbestellung. Ein dauerhafter Budgetplan über mehrere Bauplätze, Terminlieferungen und eine automatische Produktionskette bleiben offen. Die persönliche Windows-Abnahme steht aus.
+
 ## 0.2.0.23 · 15. Dezember 2026
 
 [Spielstart](WEITENTAL.md) · [Änderungen](CHANGELOG.md) · [Tests und Grenzen](docs/Weitental2/TESTING.md). Der Fachmarkt hat weiterhin 158 Angebote. Alle sind in Sammelrouten nutzbar, soweit Lager, Geld und Ausrüstung reichen. Die erste Runde richtet sich nach Listenreihenfolge und Wagenkapazität. Die persönliche Abnahme am Laptop steht aus.

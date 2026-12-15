@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.2.0.24 · Material und Küche
+
+- Die Baustelle zeigt unter „Material prüfen“ Bedarf, Hofbestand, Zulauf, Zukauf und einen bezahlbaren Entwurf. Rücklage und Preise werden an der Kasse erneut geprüft.
+- Die Einkochküche vergleicht freie Mengen je Güte mit gebundener und ausgelagerter Ware. Die Rezeptprüfung zeigt Zeit, Kosten, Herdplätze, Gebinde, Bezugsquellen und Abholfrist.
+- Der Komposter verweist bei Engpässen auf Hofkasse, Arbeitsplan, Chargen und Wasserbuch. Die Hilfe enthält drei neue Begriffe.
+- Keine Änderung am Speicherformat. [Prüfbericht](docs/Weitental2/TESTING.md)
+
 ## 0.2.0.23 · 15. Dezember 2026
 
 - Saatgut für ein oder mehrere Beete planen. Der Vorschlag verrechnet freie, bestellte und eingepackte Portionen und vergleicht Packungspreise einschließlich Mengenrabatt.

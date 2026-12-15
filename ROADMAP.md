@@ -1,5 +1,7 @@
 # Roadmap für Windows x64
 
+[Stand 0.2.0.24](PROJECT_STATUS.md) · Als Nächstes Rückwege aus Detailansichten und weitere Sperrgründe in Kühlung und Auslieferung prüfen. Nachschub mit Lieferzeit und vereinbarte Baustellentermine bleiben offen. Materialentwürfe mehrerer Baustellen dürfen denselben Hofbestand nicht gleichzeitig reservieren.
+
 [Priorität 0.2.0.23](PROJECT_STATUS.md) · Weitere Sperrgründe in Bau und Produktion direkt mit den fehlenden Voraussetzungen verbinden.
 
 ## 0.2.0.21 · Nächste vollständige Spielabläufe

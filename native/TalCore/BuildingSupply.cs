@@ -63,7 +63,8 @@ public sealed partial class Valley
             return new BasketLine(p.Key,Math.Min(units,OnShelf(p.Key)));
         }).Where(x=>x.Units>0).ToArray();
     }
-    public SupplyOffer QuoteForSite(int id,IEnumerable<BasketLine> lines,decimal reserve=0){
+    public SupplyOffer QuoteForSite(int id,IEnumerable<BasketLine> lines)=>QuoteForSite(id,lines,0);
+    public SupplyOffer QuoteForSite(int id,IEnumerable<BasketLine> lines,decimal reserve){
         var offer=QuoteBasket(lines) with{Yard=id,Leg=CargoLeg.Direct,Reserve=reserve};
         if(offer.Block!="")return offer;
         if(!Euro.Valid(reserve))return offer with{Block="Rücklage prüfen."};
