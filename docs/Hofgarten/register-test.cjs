@@ -11,10 +11,10 @@ class Element {
     setAttribute(k,v){this[k]=v}
     add(option){this.append(option)}
     scrollIntoView(){}
-    querySelector(tag){
+    querySelector(tag,caption){
         for(const c of this.children){
-            if(c.tag===tag)return c;
-            const x=c.querySelector(tag);
+            if(c.tag===tag&&(caption===undefined||c.textContent===caption))return c;
+            const x=c.querySelector(tag,caption);
             if(x)return x;
         }
     }
@@ -29,7 +29,7 @@ function set(k,v){fields[k].value=v;fields[k].oninput()}
 function search(q){set('search',q)}
 assert.equal(count(),30);fields.more.onclick();assert.equal(count(),60);
 search('G11-0335');assert.equal(count(),1);assert.match(fields.list.text,/BP-013/);
-fields.list.querySelector('button').onclick();
+fields.list.querySelector('button','G11-0335').onclick();
 assert.match(fields.list.text,/Geländeänderungen/);assert.equal(count(),1);
 assert.ok(fields.list.querySelector('details').open);
 fields.list.querySelector('button').onclick();assert.match(fields.list.text,/BP-013/);
@@ -79,12 +79,12 @@ assert.ok(source.href.startsWith(data.stand.repo+"/blob/"+data.stand.code+"/nati
 fields.list.querySelector("button").onclick();
 assert.match(fields.list.text,/Nachbarfläche erwerben/);
 fields.main.onclick();set("version","Status geändert");assert.ok(count()>0);
-fields.change.onclick();search("DrawStops");assert.ok(count()>0);
+fields.change.onclick();search("WindField");assert.ok(count()>0);
 fields.groups.onclick();assert.match(fields.counter.text,/187 von 187/);
 fields.tasks.onclick();assert.equal(count(),10);
 assert.equal(data.main.flatMap(r=>r.children).length,data.parts);
 assert.ok(data.main.every(r=>Object.keys(r.axes).length===13));
-assert.equal(data.main.find(r=>r.id==="BP-065").children.length,15);
+assert.equal(data.main.find(r=>r.id==="BP-065").children.length,19);
 assert.ok(data.main.flatMap(r=>r.children).every(c=>c.tests.every(k=>data.evidence[k]?.line)));
 assert.ok(data.groups.filter(r=>r.conflict).length===47);
 console.log("OK Unterfunktionen · Rang, Historie, Abhängigkeit, Status, Teilprüfungen, Vergleich, Registerwechsel und GitHub-Ziele");

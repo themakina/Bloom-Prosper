@@ -1,10 +1,10 @@
 {
-  "version": "0.2.0.24",
+  "version": "0.2.0.27",
   "day": "2026-12-15",
-  "previous": "0.2.0.23",
-  "base": "63d034c97dc7542375ad74e5dbfc1b88504dda0fd6c3f959ee61aa37be4f4046",
-  "code": "73aa4f0e2fc1736e648ea27645fe1b706f7828f7fbed009579cc8c02fcdde838",
-  "results": "e8650dbe6200a074cdf0b4b9c7aa36d222a9d3d6c5761879c916d9dfeb45f5d4",
+  "previous": "0.2.0.26",
+  "base": "bfc1df17db70a5e5b279aa43e97679aa1ed20dbad26fab5c4167413508382daf",
+  "code": "2a85e7a46d5850e3bcee012366b04000a4067a7ceedac767f89bf3e32411ba94",
+  "results": "9d431b9a1eab66bb9883677c4705beb49df617b51ad7fb64c0dd060847364ad0",
   "repo": "https://github.com/themakina/Bloom-Prosper",
-  "report": "docs/Weitental2/Tests24/"
+  "report": "docs/Weitental2/Tests27/"
 }

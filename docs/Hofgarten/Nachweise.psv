@@ -87,7 +87,7 @@ lotplay|TalCore/Valley.cs|Tal/FarmPlaythrough.cs|Spiel|OK HOF ·|NewFarmChecks
 coopplay|TalCore/Flock.cs||Verweis|staff|
 homeplay|TalCore/Hauling.cs|Tal/HarvestChecks.cs|Spiel|OK ERNTEKORB ·|HarvestChecks
 hallplay|TalCore/ShopFloor.cs|Tal/HallChecks.cs|Spiel|OK MARKTHALLE 3D ·|HallChecks
-credit|TalCore/Financing.cs|TalTests/FinanceTests.cs|Kern|OK Hofkasse ·|Run
+credit|TalCore/Financing.cs|TalTests/FinanceTests.cs|Kern|OK Hofkasse · Regelbindung|Run
 repay|TalCore/Financing.cs|TalTests/FinanceTests.cs|Kern|OK Raten ·|Terms
 rescue|TalCore/Buyback.cs|TalTests/FinanceTests.cs|Kern|OK Sanierung ·|Risk
 morning|TalCore/MorningRound.cs|Tal/MorningChecks.cs|Spiel|OK MORGENRUNDE 3D ·|MorningChecks
@@ -118,3 +118,36 @@ saleplan|TalCore/SalesRoutes.cs|Tal/FreightChecks.cs|Spiel|OK ABSATZWEGE ·|Frei
 seedplan|TalCore/SeedDemand.cs|TalTests/HallTests.cs|Kern|OK SAATBEDARF ·|SeedPlans
 cartlist|TalCore/ShoppingRoute.cs|TalTests/HallTests.cs|Kern|OK MARKTLISTE ·|FullAssortment
 history|TalCore/Walkthrough.cs|TalTests/HallTests.cs|Kern|OK LERNFORTSCHRITT ·|Lessons
+plant27|TalCore/PlantResponse.cs|TalTests/HabitatTests.cs|Kern|OK PFLANZENKLIMA ·|Run
+single27|TalCore/Individuals.cs|TalTests/HabitatTests.cs|Kern|OK EINZELPFLANZEN ·|Individuals
+land27|TalCore/Succession.cs|TalTests/HabitatTests.cs|Kern|OK LANDSCHAFT ·|Run
+years27|TalCore/Succession.cs|TalTests/HabitatTests.cs|Kern|OK DAUERBEWUCHS ·|Years
+plus27|TalCore/MarketHall.cs|TalTests/HallTests.cs|Kern|OK ANBAU ·|Extend
+sun27|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Spiel|OK SONNENBOGEN ·|SolarChecks
+pbr27|Tal/SurfaceSet.cs|Tal/ArtChecks.cs|Spiel|OK OBERFLÄCHEN ·|SurfaceChecks
+leaf27|Tal/LeafGeometry.cs|Tal/ArtChecks.cs|Spiel|OK BLATTPROBE ·|SpecimenChecks
+tree27|Tal/OrchardTree.cs|Tal/ArtChecks.cs|Spiel|OK AUSTRIEB ·|SpecimenChecks
+fruit27|Tal/FruitFinish.cs|Tal/ArtChecks.cs|Spiel|OK FRUCHTANSÄTZE ·|SpecimenChecks
+signal27|Tal/PlantSignals.cs|Tal/VisualChecks.cs|Spiel|OK GEWEBE ·|GraphicsChecks
+nature27|Tal/NatureInspector.cs|Tal/VisualChecks.cs|Spiel|OK VEGETATION ·|GraphicsChecks
+care27|TalCore/PlantGuidance.cs|Tal/WeatherChecks.cs|Spiel|OK PFLANZENRAT ·|WeatherChecks
+rim27|Tal/ValleyScenery.cs|Tal/WeatherChecks.cs|Spiel|OK TALRAND ·|SceneryChecks
+coop27|Tal/Roost.cs|Tal/WeatherChecks.cs|Spiel|OK AUSLAUF ·|ForageChecks
+hand27|Tal/HandContact.cs|Tal/WeatherChecks.cs|Spiel|OK GRIFFE ·|WeatherChecks
+air27|Tal/LivingAir.cs|Tal/WeatherChecks.cs|Spiel|OK NACHWUCHS ·|WeatherChecks
+jug27|Tal/WaterMotion.cs|Tal/WeatherChecks.cs|Spiel|OK FÜLLSTAND ·|WeatherChecks
+fridge25|TalCore/ColdChain.cs|TalTests/CoolingTrials.cs|Kern|OK KÜHLVERGLEICH ·|CoolingChoices
+tour25|TalCore/DispatchAdvice.cs|TalTests/CoolingTrials.cs|Kern|OK TOURALTERNATIVEN ·|DispatchChoices
+route25|TalCore/DispatchAdvice.cs|Tal/FreightChecks.cs|Spiel|OK TOURENTWURF 3D ·|FreightChecks
+energy25|Tal/ColdWindow.cs|Tal/FreightChecks.cs|Spiel|OK STROMPLAN 3D ·|FreightChecks
+compost25|Tal/CompostWindow.cs|Tal/FreightChecks.cs|Spiel|OK KOMPOSTHILFE 3D ·|FreightChecks
+materials24|Tal/MaterialWindow.cs|Tal/HallChecks.cs|Spiel|OK MATERIAL 3D ·|HallChecks
+advisor26|TalCore/Counsel.cs|TalTests/CounselTests.cs|Kern|OK HOFRAT ·|Run
+automation26|TalCore/Walkthrough.cs|TalTests/CounselTests.cs|Kern|OK Automatik ·|Courses
+courier26|TalCore/Walkthrough.cs|TalTests/CounselTests.cs|Kern|OK KÜHLTRANSPORT ·|Courses
+terms26|TalCore/Glossary.cs|TalTests/HallTests.cs|Kern|OK BEGRIFFE ·|Run
+menu26|Tal/DecisionGuide.cs|Tal/GuidanceChecks.cs|Spiel|OK ANLEITUNGEN 3D ·|GuidanceChecks
+knowledge26|Tal/Knowledge.cs|Tal/GuidanceChecks.cs|Spiel|OK WISSEN 3D ·|GuidanceChecks
+blocked26|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Spiel|OK SPERRGRÜNDE 3D ·|GuidanceChecks
+lesson26|TalCore/Walkthrough.cs|Tal/GuidanceChecks.cs|Spiel|OK EINSTIEG 3D ·|GuidanceChecks
+nav26|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Spiel|OK HILFEZIELE ·|FullHelp
