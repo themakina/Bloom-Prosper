@@ -36,6 +36,7 @@ public sealed partial class Valley
     List<Bulletin>? pendingNotes;
     public IReadOnlyList<Bulletin> Notices=>pendingNotes??S.Guide?.Notes??(IReadOnlyList<Bulletin>)Array.Empty<Bulletin>();
     public void FlushNotes(){
+        if(readingDraft!=null)ConfigureGuide(readingDraft);
         if(pendingNotes==null)return;
         (S.Guide??=new()).Notes=pendingNotes;
         pendingNotes=null;

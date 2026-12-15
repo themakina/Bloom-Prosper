@@ -38,7 +38,7 @@ public partial class Hud
         // Re-evaluate the target after potentially stale notifications or purchases.
         if(V.Possibilities().FirstOrDefault(e=>e.Key==key) is not {} choice){OpenJourney();return;}
         ReadDiscovery(key);
-        App.UpdateGuidance(()=>V.Remember("topic/"+key,launch:true));
+        if(choice.Ready)App.UpdateGuidance(()=>V.Remember("topic/"+key,launch:true));
         Site? site=V.By(choice.Site);
         if(site!=null)App.Focus(site);
         switch(choice.Go){

@@ -30,7 +30,9 @@ public sealed partial class Valley
         if(!list.Remove(id)||!toggle)list.Insert(0,id);
         if(!toggle&&list.Count>32)list.RemoveAt(32);
         if(launch&&id.StartsWith("topic/")&&!copy.Opened.Contains(id[6..]))copy.Opened.Add(id[6..]);
-        ConfigureGuide(h with{Library=copy});
+        var next=h with{Library=copy};
+        if(toggle)ConfigureGuide(next);
+        else if(next.Valid())readingDraft=next;
     }
     public string Discovery(Opportunity entry){
         if(entry.Planned)return "Geplant";

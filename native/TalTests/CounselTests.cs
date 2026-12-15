@@ -9,6 +9,8 @@ static class CounselTests
         Check(first.Single().Topic=="garden"&&v.Counsel(v.F.Money+.01m).First() is {Group:AdviceGroup.Geld,Urgency:0},"Budget oder Einstieg");
         Check(ValleyStore.Encode(v).SequenceEqual(bytes),"Vorschau verändert Geld oder Spielstand");
         v.Remember("topic/garden",launch:true);v.Remember("topic/garden",launch:true);
+        Check(ValleyStore.Encode(v).SequenceEqual(bytes),"Reines Navigieren verändert den Spielstand");
+        v.FlushNotes();Check(ValleyStore.Decode(ValleyStore.Encode(v)).HelpState.Shelf.Opened.Single()=="garden","Verlauf bei der Sicherung");
         v.Remember("term/Leitfähigkeit EC",true);
         var options=v.HelpState;
         v.ConfigureGuide(options with{Library=options.Shelf with{Silent=[AdviceGroup.Geld],Understood=["pickup"]}});

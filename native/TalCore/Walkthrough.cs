@@ -176,10 +176,12 @@ public sealed partial class Valley
             AfterAction("history","Öffne den Zeitvergleich im Hofbuch.","view_history"))
     };
     bool OwnsPack(bool glass)=>(glass?Library.Packaging:Library.Varieties).Keys.Any(k=>InStore(k)>0);
-    public GuidanceOptions HelpState=>S.Guide?.Help??DefaultHelp;
+    GuidanceOptions? readingDraft;
+    public GuidanceOptions HelpState=>readingDraft??S.Guide?.Help??DefaultHelp;
     static readonly GuidanceOptions DefaultHelp=new();
     public void ConfigureGuide(GuidanceOptions settings){
         if(!settings.Valid())throw new ArgumentException("Unbekannte Lektion oder Einstellung.");
+        readingDraft=null;
         (S.Guide??=new()).Help=settings with{Library=settings.Library?.Copy(),Read=[..settings.Read],Stars=[..settings.Stars],Steps=new(settings.Steps),Records=settings.Records==null?null:new(settings.Records)};
     }
     public void StudyTopic(string key,bool favourite=false){
