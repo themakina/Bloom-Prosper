@@ -92,7 +92,8 @@ public partial class Hud
             T($"Nachwuchs {pool.Carp.Born+pool.Tench.Born}    /    Fang {pool.Carp.Caught+pool.Tench.Caught}",199,730,331,17,Fade);
             Button(545,710,293,43,releaseFish?"Abgabe abbrechen":"Besatz abgeben",()=>{
                 Reset(releaseFish?"fish_catch":"fish_give");
-            },false,pool.Total>0,control:"Abgabe");
+            },
+                blocked:(pool.Total>0)?null:"Im Teich sind keine Fische zum Abgeben.",control:"Abgabe");
         }
 
         Box(866,202,538,561,Pine,19);
@@ -127,7 +128,8 @@ public partial class Hud
                 Hint("Deine Angel bleibt im Inventar. Am Dorfsee kostet der erste Fang pro Tag 2,50 € für die Karte. Pro Fisch brauchst du Köder für 0,65 €.",right+4,372,458,Sub,19,28);
                 T($"Markt heute   ·   {Euro.Show(V.Game.Price(species,pool.Grade))} je Fisch",right+4,524,480,19,Ochre);
                 T(F.Money<Fishery.RodPrice?$"Es fehlen {Euro.Show(Fishery.RodPrice-F.Money)} für die Angel.":"Der Kauf startet noch keinen Angelauftrag.",right+4,616,480,17,Sub);
-                Button(right,684,493,55,"Angel kaufen   ·   "+Euro.Show(Fishery.RodPrice),()=>App.Act(V.BuyRod(),true),true,F.Money>=Fishery.RodPrice,true,19,"Angel kaufen");
+                Button(right,684,493,55,"Angel kaufen   ·   "+Euro.Show(Fishery.RodPrice),()=>App.Act(V.BuyRod(),true),
+                    blocked:(F.Money>=Fishery.RodPrice)?null:$"Es fehlen {Bloom.Euro.Show(Fishery.RodPrice-F.Money)}. Prüfe die Hofkasse.",primary:true,dark:true,size:19,control:"Angel kaufen");
                 return;
             }
             int max=stock?capacity-pool.Total:Math.Min(pool.Catchable(species,lake),Math.Min(V.LoadLimit,V.Capacity-V.Stock));
@@ -157,6 +159,7 @@ public partial class Hud
                 if(App.Act(V.Fish(quote))){
                     App.Open("");View.Track(V.Player);
                 }
-            },true,quote.Ok&&onTime,true,18,"Uferauftrag");
+            },
+            blocked:(quote.Ok&&onTime)?null:why,primary:true,dark:true,size:18,control:"Uferauftrag");
     }
 }

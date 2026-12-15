@@ -63,8 +63,10 @@ public partial class Hud
             PlotStyle.Stroke=>"Die Maus über die gewünschte Beetreihe ziehen.",
             _=>"Eine Fläche aufziehen. Jedes Beet misst 2 × 2 m."
         },Left,589,Span,Fade,16,20);
-        Button(Left,635,101,43,"Lösen",App.ResetDrawing,false,App.Draft!=null,size:16);
-        Button(Left+111,635,236,43,"Beete anlegen",App.ConfirmStroke,true,App.Draft!=null&&nBeds>0);
+        Button(Left,635,101,43,"Lösen",App.ResetDrawing,
+            blocked:(App.Draft!=null)?null:"Zeichne zuerst den Verlauf.",size:16);
+        Button(Left+111,635,236,43,"Beete anlegen",App.ConfirmStroke,
+            blocked:(App.Draft!=null&&nBeds>0)?null:"Ziehe einen Rahmen über freie eigene Wiese.",primary:true);
     }
 
     void LaneControls()
@@ -86,9 +88,10 @@ public partial class Hud
         }
         T(App.RoadHint!=""?App.RoadHint:"Strecke auf der Wiese ziehen",Left,602,Span,16,App.RoadOK||App.RoadHint==""?Ink:Rust,true);
         bool pending=App.Chord!=null||App.Draft!=null;
-        Button(Left,632,132,42,pending?"Verwerfen":"Rücknahme",()=>{if(App.Nodes&&App.Draft!=null)App.ResetDrawing();else App.UndoDrawing();},false,pending||V.CanUndoLine,size:16,
-            control:pending?"Kurve abbrechen":"Bau zurücknehmen");
-        Button(Left+142,632,205,42,"Strecke bauen",App.ConfirmStroke,true,App.Draft!=null&&App.RoadOK,size:17);
+        Button(Left,632,132,42,pending?"Verwerfen":"Rücknahme",()=>{if(App.Nodes&&App.Draft!=null)App.ResetDrawing();else App.UndoDrawing();},
+            blocked:(pending||V.CanUndoLine)?null:"Es gibt keine Kurve oder neue Strecke zum Zurücknehmen.",size:16,control:pending?"Kurve abbrechen":"Bau zurücknehmen");
+        Button(Left+142,632,205,42,"Strecke bauen",App.ConfirmStroke,
+            blocked:(App.Draft!=null&&App.RoadOK)?null:App.Draft==null?"Setze die Punkte der Strecke.":App.ShapeError!=""?App.ShapeError:"Prüfe Zugang, Guthaben und Verlauf.",primary:true,size:17);
     }
     void SketchStatus()
     {
@@ -127,14 +130,19 @@ public partial class Hud
         int index=Math.Clamp(App.PhaseIndex,0,Math.Max(0,V.PhaseCount-1));
         var b=S.Plans?.ElementAtOrDefault(index);
         Card(436,619,729,59,Pine,13);
-        Button(446,629,110,39,"Vormerken",App.Remember,false,active,true,16);
+        Button(446,629,110,39,"Vormerken",App.Remember,
+            blocked:(active)?null:"Zeichne einen gültigen Grundriss oder wähle einen freien Standort.",dark:true,size:16);
         Button(563,629,90,39,App.ShiftPhase?"Ziel wählen":"Versetzen",()=>{App.ShiftPhase=!App.ShiftPhase;App.ErasePhase=false;
-            if(App.ShiftPhase)App.Tell("Klicke auf den neuen Ausgangspunkt. Esc bricht ab.");},App.ShiftPhase,active,true,15,"Vorlage versetzen");
-        Button(660,629,67,39,"+90°",()=>{if(App.ActivePhase() is {} d)App.ShiftPlan(d.Points[0],1);},false,active,true,15);
+            if(App.ShiftPhase)App.Tell("Klicke auf den neuen Ausgangspunkt. Esc bricht ab.");},
+            blocked:(active)?null:"Zeichne einen gültigen Grundriss oder wähle einen freien Standort.",primary:App.ShiftPhase,dark:true,size:15,control:"Vorlage versetzen");
+        Button(660,629,67,39,"+90°",()=>{if(App.ActivePhase() is {} d)App.ShiftPlan(d.Points[0],1);},
+            blocked:(active)?null:"Zeichne einen gültigen Grundriss oder wähle einen freien Standort.",dark:true,size:15);
         if(b==null){T("Entwurf für später speichern   ·   kostenlos",745,649,399,16,Sub,true);return;}
-        Button(738,629,47,39,"‹",()=>{App.PhaseIndex=(index+V.PhaseCount-1)%V.PhaseCount;App.ErasePhase=false;},false,V.PhaseCount>1,true,22,"Phase zurück");
+        Button(738,629,47,39,"‹",()=>{App.PhaseIndex=(index+V.PhaseCount-1)%V.PhaseCount;App.ErasePhase=false;},
+            blocked:(V.PhaseCount>1)?null:"Erst bei mehreren gespeicherten Bauphasen kannst du wechseln.",dark:true,size:22,control:"Phase zurück");
         Button(791,629,202,39,$"{index+1}/{V.PhaseCount}   {Spec.All[b.Kind].Name} öffnen",()=>App.Recall(b),false,true,true,15,"Phase öffnen");
-        Button(999,629,47,39,"›",()=>{App.PhaseIndex=(index+1)%V.PhaseCount;App.ErasePhase=false;},false,V.PhaseCount>1,true,22,"Phase weiter");
+        Button(999,629,47,39,"›",()=>{App.PhaseIndex=(index+1)%V.PhaseCount;App.ErasePhase=false;},
+            blocked:(V.PhaseCount>1)?null:"Erst bei mehreren gespeicherten Bauphasen kannst du wechseln.",dark:true,size:22,control:"Phase weiter");
         Button(1052,629,103,39,App.ErasePhase?"Ja, löschen":"Löschen",()=>{
             if(!App.ErasePhase){App.ErasePhase=true;return;}
             App.Act(V.RemovePhase(index),true);App.ErasePhase=false;App.PhaseIndex=Math.Max(0,index-1);

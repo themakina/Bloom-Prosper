@@ -58,6 +58,7 @@ def main():
     py=sys.executable
     run(py,'-B','native/Tools/bestand.py','--base',base,'--out',out)
     review(out,rev(base),VERSION)
+    run('dotnet','native/Tools/Methoden/bin/Release/net8.0/Methoden.dll','--hilfe','native')
     import archivschutz
     archivschutz.gate(out/"Methoden.tsv")
     run(py,'-B','native/Tools/check_bestand.py',log=out/'Archivtest.log')

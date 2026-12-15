@@ -28,7 +28,8 @@ public partial class Hud
         T(q.Block!=""?q.Block:"Material vor Ort. Montieren verbraucht Bauzeit.",Left,451,Span,16,q.Block!=""?Rust:Ink);
         if(V.PendingPurchase is {} o){
             Button(Left,469,220,36,"Transport ansehen",()=>{EnterHall();SelectHall(3);},true,size:16);
-            Button(Left+228,469,119,36,"Beenden",()=>App.Act(V.EndTransfer()),false,!o.FromShop&&o.Carrier<0,size:15);
+            Button(Left+228,469,119,36,"Beenden",()=>App.Act(V.EndTransfer()),
+                blocked:(!o.FromShop&&o.Carrier<0)?null:o.FromShop?"Der Einkauf ist bereits bezahlt. Entlade ihn am Ziel.":"Der Transport ist bereits zugeteilt.",size:15);
             T(V.JourneyName(o.Leg,o.Yard),Left,530,Span,16,Fade);
         }else{
             var buy=V.ShoppingFor(id,justPhase);
@@ -52,6 +53,7 @@ public partial class Hud
         Button(Left+177,641,170,38,App.RemovePrompt?"Ja, auflösen":"Plan auflösen",()=>{
             if(!App.RemovePrompt){App.RemovePrompt=true;return;}
             if(App.Act(V.Dismantle(id),true))App.Open("");
-        },App.RemovePrompt,V.CanRemoveSite(id).Ok,size:15);
+        },
+            blocked:(V.CanRemoveSite(id).Ok)?null:V.CanRemoveSite(id).Message,primary:App.RemovePrompt,size:15);
     }
 }

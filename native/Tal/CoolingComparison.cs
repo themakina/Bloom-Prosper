@@ -37,7 +37,7 @@ public partial class Hud
         RangeField("trial.limit","Höchstens",190,588,556,trialLimit,0,2000,n=>trialLimit=n,"ct",hint:"Nur der Vergleich ändert sich. 100 Cent entsprechen einem Euro.");
         int need=(int)(q.Cost*100);
         Button(190,643,309,39,"Bedarf einsetzen   ·   "+Euro.Show(q.Cost),()=>trialLimit=need,
-            enabled:trialMode!=0&&q.Eligible>0&&need<=2000&&need!=trialLimit,size:16,control:"Strombedarf einsetzen");
+            blocked:(trialMode!=0&&q.Eligible>0&&need<=2000&&need!=trialLimit)?null:trialMode==0?"Wähle zuerst eine Kühlstufe.":q.Eligible==0?"Keine passende Ware für die Kühlung.":need>2000?"Der Bedarf übersteigt das Stromlimit.":"Dieser Bedarf ist bereits eingestellt.",size:16,control:"Strombedarf einsetzen");
         Button(509,643,237,39,"Zurücksetzen",()=>StartComparison(current),size:16);
         Box(785,533,645,166,Pine,16);
         T($"Verfügbar vor diesem Schuppen   ·   {Euro.Show(q.Available)}",805,565,602,20,Milk,false,true);
@@ -54,6 +54,6 @@ public partial class Hud
         Button(802,722,243,50,"Hofkasse prüfen",()=>FromFreight(OpenFinance),size:17);
         Button(1057,722,373,50,"Einstellungen übernehmen",()=>{
             if(App.Act(V.ConfigureCold(fridge,trialMode,trialLimit)))FreightTab(1);
-        },true,current.Mode!=trialMode||current.Ceiling!=trialLimit,advice:"Speichert Stufe und Limit für diese und folgende Nächte. Die Vorschau reserviert kein Geld.");
+        },true,current.Mode!=trialMode||current.Ceiling!=trialLimit,advice:current.Mode==trialMode&&current.Ceiling==trialLimit?"Stufe und Limit sind bereits eingestellt.":"Speichert Stufe und Limit für diese und folgende Nächte. Die Vorschau reserviert kein Geld.");
     }
 }

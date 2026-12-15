@@ -22,6 +22,7 @@ if(args.Contains("--content")){ContentTests.Run();return;}
 if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}
 if(args.Contains("--flora")){BotanyTests.Run();return;}
 if(args.Contains("--pond")){FishingTests.Run();return;}
+CounselTests.Run();
 PrecisionTests.Run();
 FinanceTests.Run();
 GuideTests.Run();

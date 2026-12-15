@@ -4,7 +4,7 @@ namespace Tal;
 // Each entry describes an entrance into a live workflow. Navigation never grants or reserves anything.
 public enum GuideArea { Garten, Handel, Ausbau, Betrieb }
 public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Jobs, Market, Quality, WaterBook, Study,
-    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt }
+    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight }
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)
 {
@@ -144,5 +144,42 @@ public sealed partial class Valley
             slip==null?"Markt öffnen":PendingPurchase!=null?"Ausgabe ansehen":"Zum Beleg",slip==null?Destination.Store:Destination.Receipt);
         yield return new("post",business,"Hofpost","Entdeckungen und Warnungen",$"{Notices.Count(n=>!n.Read)} ungelesene Hinweise.","","Zur Hofpost",Destination.Mail);
         yield return new("saving",business,"Spielstände","Fortsetzen und sichern","Prüfe den aktiven Platz vor einem Wechsel.","","Spielstände öffnen",Destination.Save);
+        yield return new("night",business,"Heute Nacht","Vor dem Ausruhen",
+            "Prüfe, welche Ware ausläuft und wie viel Strom die Kühlung kostet.","","Nacht prüfen",Destination.ShowNight);
+        yield return new("history",business,"Einnahmen und Ausgaben","Abgerechnete Tage",
+            "Beurteile die Entwicklung deines Betriebs über mehrere Tage.","","Zeitraum wählen",Destination.ShowHistory);
+        yield return new("inventory",trade,"Vorräte finden","Lagerorte und Reservierungen",
+            "Suche eine Ware und prüfe, welche Menge noch frei ist.","","Vorräte öffnen",Destination.ShowInventory);
+        yield return new("plans",trade,"Touren wiederholen","Liefervorlagen",
+            "Bewahre eine geeignete Zusammenstellung auf und prüfe sie vor einer neuen Fahrt.","","Pläne öffnen",Destination.ShowPlans);
+        yield return new("buyers",trade,"Haushalte beliefern","Kunden im Dorf",
+            "Vergleiche den Bedarf der Abnehmer vor der Auswahl der Ware.","","Haushalte öffnen",Destination.ShowBuyers);
+        yield return new("dispatch",trade,"Verkaufswege prüfen","Chargen und Absatz",
+            "Ermittle, wie du vorhandene Produkte absetzen kannst.",gap,"Wege prüfen",Destination.ShowDispatch,Discover:true);
+        yield return new("slips",trade,"Lieferbelege","Abgeschlossene Transporte",
+            "Verfolge, was verkauft oder umgelagert wurde.","","Belege öffnen",Destination.ShowSlips);
+        yield return new("zones",garden,"Beete gruppieren","Beete auf dem Hof",
+            "Speichere zusammengehörige Beete, um mehrere auf einmal zu bearbeiten.",F.Tiles.Count==0?"Lege zuerst ein Beet an.":"","Zone auswählen",Destination.ShowZones,Discover:true);
+        string waterLock=S.Water.Quality==null?"Beginne zuerst die Wasserbilanz.":"";
+        yield return new("probe",business,"Wasser messen","Wasserbilanz und Quelle",
+            "Vergleiche einfache Proben mit der Labormessung und prüfe die Salzlast.",waterLock,"Proben öffnen",Destination.ShowProbe,Discover:true);
+        yield return new("soil",garden,"Salz am Beet","Bodenwerte aus dem Wasserbuch",
+            "Vergleiche die Leitfähigkeit mit dem Grenzwert der jeweiligen Kultur.",waterLock,"Boden prüfen",Destination.ShowSoil,Discover:true);
+        yield return new("balance",business,"Wasserbilanz","Herkunft und Kosten",
+            "Untersuche, wie viel Wasser eingesetzt wurde und was darin steckt.",waterLock,"Bilanz ansehen",Destination.ShowBalance);
+        yield return new("search",business,"Direkt zum Ziel","Hofsuche und Wissenssuche",
+            "Finde Orte, Personen, Tätigkeiten und Begriffe über ihren Namen.","","Hofsuche öffnen",Destination.ShowSearch);
+        yield return new("paper",business,"Talbote lesen","Wetter und Marktbericht",
+            "Beziehe Wetter und Handel in die Tagesplanung ein.","","Talboten lesen",Destination.ShowPaper);
+        yield return new("graphics",business,"Bild und Leistung","Persönliche Darstellung",
+            "Stimme die Darstellung auf dein Gerät ab.","","Darstellung öffnen",Destination.ShowGraphics);
+        yield return new("shed",projects,"Lager erweitern","Eigener Bauplatz",
+            "Ein Schuppen schafft mehr Plätze und kann für die Kühlung ausgebaut werden.","","Schuppen planen",Destination.Build,Plan:"shed");
+        yield return new("paths",projects,"Wege und Zäune","Freie Strecke",
+            "Verbinde wichtige Orte und lasse Zugänge für deine Leute frei.","","Weg planen",Destination.Build,Plan:"path");
+        yield return new("lighting",projects,"Hof beleuchten","Freier Standort",
+            "Hofleuchten helfen bei der Orientierung in der Dämmerung.","","Leuchte planen",Destination.Build,Plan:"lamp");
+        yield return new("pots",projects,"Pflanzkübel aufstellen","Kübel aus dem Fachmarkt",
+            "Gestalte deinen Hof mit beweglichen Pflanzen.","","Fachmarkt öffnen",Destination.ShowPots);
     }
 }

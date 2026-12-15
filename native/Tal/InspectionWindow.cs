@@ -31,15 +31,18 @@ public partial class Hud
         bool preview=policy!=V.Standard;
         Button(171,377,214,41,"Plan speichern",()=>{
             if(App.Act(V.SaveStandard(policy),true))RevisePolicy(V.Standard);
-        },preview,preview,size:17);
-        Button(394,377,153,41,"Verwerfen",()=>RevisePolicy(V.Standard),enabled:preview,size:17);
+        },
+            blocked:(preview)?null:"Die Prüfregeln sind bereits gespeichert.",primary:preview,size:17);
+        Button(394,377,153,41,"Verwerfen",()=>RevisePolicy(V.Standard),
+            blocked:(preview)?null:"Keine ungespeicherten Änderungen.",size:17);
         var all=inspected??=S.Lots.Select(l=>V.InspectLot(l,policy)).OrderBy(a=>a.Lot.Until).ThenBy(a=>a.Lot.Id).ToArray();
         int holds=all.Where(r=>r.Hold).Sum(r=>r.Lot.N);
         int alerts=all.Count(r=>!r.Hold&&!r.Meets&&r.CanChange);
         T($"{holds} Stück gesperrt   ·   {alerts} freie Abweichungen",171,455,380,17,Green);
         Hint(preview?"Vorschau. Speichere den Prüfplan oder verwirf deine Änderungen.":
             "Der Plan empfiehlt. Du entscheidest. Eine Sperre verhindert die Nutzung. Kühlung und Alterung laufen weiter.",171,493,369,Fade,17,23);
-        if(holdAll==null)Button(171,604,376,47,"Abweichungen auswählen",()=>holdAll=V.ReviewExceptions(),enabled:!preview&&alerts>0,size:17);
+        if(holdAll==null)Button(171,604,376,47,"Abweichungen auswählen",()=>holdAll=V.ReviewExceptions(),
+            blocked:(!preview&&alerts>0)?null:preview?"Speichere zuerst den Prüfplan.":"Keine freien Abweichungen gefunden.",size:17);
         else{
             var plans=holdAll;
             Button(171,604,239,47,$"{plans.Sum(p=>p.Units)} Stück sperren",()=>{
@@ -101,10 +104,12 @@ public partial class Hud
                     lotOffset=Array.FindIndex(S.Lots.OrderBy(l=>l.Until).ThenBy(l=>l.Id).ToArray(),l=>l.Id==reviewLot)/5;
                 }
             }
-        },true,!preview&&pick.CanChange&&holdAll==null,size:17,control:"Menge "+title);
+        },
+            blocked:(!preview&&pick.CanChange&&holdAll==null)?null:preview?"Speichere zuerst den Prüfplan.":holdAll!=null?"Schließe zuerst die Sammelprüfung ab.":pick.Blocked,primary:true,size:17,control:"Menge "+title);
         Button(1199,682,220,45,"Absatz vergleichen",()=>{
             draft=new(lot.Store,Valley.Village,Math.Min(reviewCount,V.TransportLimit(false)),Lot:lot.Id);CompareToday();
-        },enabled:pick.CanChange&&!pick.Hold&&!preview,size:16);
+        },
+            blocked:(pick.CanChange&&!pick.Hold&&!preview)?null:preview?"Speichere zuerst den Prüfplan.":pick.Hold?"Gib die Charge nach der Prüfung frei.":pick.Blocked,size:16);
         T(pick.Hold?"Eine Freigabe verlängert keine Frist. Prüfe vor dem Verkauf die Resttage.":"Lagerplätze bleiben belegt. Gesperrte Ware ist auch für die Küche gesperrt.",586,758,824,16,Fade);
     }
     void InspectionHistory(){

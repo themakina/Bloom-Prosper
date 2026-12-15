@@ -65,9 +65,11 @@ public partial class Hud
             Button(474,222,204,37,"Am Dorfsee angeln",()=>{App.Open("fishery");App.Selected=lake.Id;},size:17,control:"Fischen am See");
         else Button(474,222,204,37,"Dorfsee ergänzen …",()=>lakePrompt=true,size:17,control:"See planen");
         if(last>0){
-            Button(711,222,70,37,"‹",()=>farmPage--,false,farmPage>0);
+            Button(711,222,70,37,"‹",()=>farmPage--,
+                blocked:(farmPage>0)?null:"Du bist am Anfang der Liste.");
             T($"{farmPage+1} / {last+1}",791,241,88,17,Green,true);
-            Button(889,222,70,37,"›",()=>farmPage++,false,farmPage<last);
+            Button(889,222,70,37,"›",()=>farmPage++,
+                blocked:(farmPage<last)?null:"Es gibt keine weiteren Einträge.");
         }
         void Plan(string k){App.SwitchTool("build");App.Plan=k;App.Bays=App.DepthRows=1;}
         if(sites.Count==0){

@@ -79,9 +79,11 @@ public partial class Hud
             y+=64;
         }
         if(matches.Length==0)Hint("Keine passenden Artikel. Entferne einen Filter oder wähle eine andere Abteilung.",132,301,411,Fade,19);
-        Button(125,731,87,41,"Zurück",()=>storePage--,false,storePage>0,size:16);
+        Button(125,731,87,41,"Zurück",()=>storePage--,
+            blocked:(storePage>0)?null:"Du bist am Anfang der Liste.",size:16);
         T($"{storePage+1} / {pages}    ·    {matches.Length} Artikel",217,752,284,17,Ink,true);
-        Button(510,731,95,41,"Weiter",()=>storePage++,false,storePage+1<pages,size:16);
+        Button(510,731,95,41,"Weiter",()=>storePage++,
+            blocked:(storePage+1<pages)?null:"Es gibt keine weiteren Einträge.",size:16);
         var item=Valley.RangeGoods[product];
         Box(630,232,396,466,Pine,19);
         Icon(ProductIcon(item),686,287,68);
@@ -94,14 +96,17 @@ public partial class Hud
         decimal saved=V.ShelfPrice(product,1)*storeQty-price;
         T($"{Euro.Show(price)}   ·   "+(saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),654,520,352,17,Milk);
         bool replace=shoppingList.Any(l=>l.Key==product);
-        Button(654,550,346,45,replace?"Menge übernehmen":"Auf die Einkaufsliste",()=>SetLine(product,storeQty),true,!paid,true,17,"Auf die Liste");
+        Button(654,550,346,45,replace?"Menge übernehmen":"Auf die Einkaufsliste",()=>SetLine(product,storeQty),
+            blocked:(!paid)?null:"Hole zuerst die bezahlte Bestellung ab.",primary:true,dark:true,size:17,control:"Auf die Liste");
         Button(654,609,182,41,Star(product)?"Favorit lösen":"Favorit merken",()=>App.Act(V.StarProduct(product)),false,true,true,16,"Artikel merken");
-        Button(846,609,154,41,"Entfernen",()=>SetLine(product,0),false,replace&&!paid,true,16,"Artikel entfernen");
+        Button(846,609,154,41,"Entfernen",()=>SetLine(product,0),
+            blocked:(replace&&!paid)?null:paid?"Der Einkauf ist bereits bezahlt.":"Der Artikel steht nicht auf der Liste.",dark:true,size:16,control:"Artikel entfernen");
         T(paid?"Beleg bleibt bis zur letzten Entladung erhalten.":"Die Liste reserviert keine Ware.",649,677,356,15,Sub);
         SupplyLink(product,650,693,354,true);
         if(deliverySite==0)Button(630,731,204,41,"Liste speichern",()=>App.Act(V.SaveBasket(shoppingList)),false,!paid,size:16,advice:paid?"Schließe die Lieferung zuerst ab.":"Merkt die Liste im Hof. Kein Kauf und keine Reservierung.");
         else Button(630,731,204,41,"Zum Bauplan",()=>App.Inspect(deliverySite,true),size:16,advice:"Die persönliche Liste bleibt unverändert.");
-        Button(847,731,179,41,"Liste leeren",()=>{shoppingList.Clear();basketPage=0;RefreshCart();},false,!paid&&shoppingList.Count>0,size:16);
+        Button(847,731,179,41,"Liste leeren",()=>{shoppingList.Clear();basketPage=0;RefreshCart();},
+            blocked:(!paid&&shoppingList.Count>0)?null:paid?"Der Einkauf ist bereits bezahlt.":"Deine Einkaufsliste ist leer.",size:16);
         StoreReceipt(order,active,Select);
     }
     void PlantFromShelf(string key){
@@ -119,8 +124,10 @@ public partial class Hud
         int pages=Math.Max(1,(receipt.Length+3)/4);
         basketPage=Math.Min(basketPage,pages-1);
         T(paid?"BEZAHLT   /   ABHOLUNG":"WARENKORB",1062,188,234,16,Green);
-        Button(1301,170,69,36,"‹",()=>basketPage--,false,basketPage>0);
-        Button(1381,170,69,36,"›",()=>basketPage++,false,basketPage+1<pages);
+        Button(1301,170,69,36,"‹",()=>basketPage--,
+            blocked:(basketPage>0)?null:"Du bist am Anfang der Liste.");
+        Button(1381,170,69,36,"›",()=>basketPage++,
+            blocked:(basketPage+1<pages)?null:"Es gibt keine weiteren Einträge.");
         int y=225;
         foreach(var l in receipt.Skip(4*basketPage).Take(4)){
             Button(1060,y,390,37,"",()=>select(l.Key),control:"Position "+l.Key);
@@ -168,7 +175,8 @@ public partial class Hud
         }else if(staffPickup&&!V.Shift){
             Button(1061,688,388,48,"Mira buchen   ·   "+Euro.Show(Valley.ShiftCost),()=>{
                 if(App.Act(V.Hire(),true))RefreshCart();
-            },true,F.Money>=Valley.ShiftCost,control:"Schicht buchen");
+            },
+                blocked:(F.Money>=Valley.ShiftCost)?null:$"Es fehlen {Bloom.Euro.Show(Valley.ShiftCost-F.Money)}. Prüfe die Hofkasse.",primary:true,control:"Schicht buchen");
         }else{
             if(route.Loads.Length>1)Button(1061,665,388,38,oneLoad?"Nur eine Fahrt":"Alle möglichen Wege",()=>oneLoad=!oneLoad,false,true,size:16,control:"Teilabholung");
             Button(1061,718,388,48,"Abholung starten",()=>{

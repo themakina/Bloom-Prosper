@@ -21,8 +21,7 @@ public sealed partial class Valley
             string next=Player.Jobs.Any(j=>j.Tool=="water"&&j.Id==dry.Id)?"Gießen läuft bereits.":S.Water.Can+S.Water.Well==0?"Das Handwasser ist aufgebraucht.":"Du kannst von Hand gießen.";
             return ($"{Valley.Content.Goods[dry.Crop].Name} braucht Wasser. {S.Water.Need(dry)} l füllen den Boden auf. {next}",dry.Id,"info");
         }
-        if(Diary.SiteEffects&&S.Water.Quality is {} q&&
-            F.Tiles.FirstOrDefault(t=>!t.Ready&&WaterValues.CropLimit(t.Crop) is {} limit&&q.SoilEc(t.Id)>limit) is {} saline)
+        if(Diary.SiteEffects&&SaltyBed() is {} saline)
             return ($"{Content.Goods[saline.Crop].Name} · erhöhte Salzfracht. Gieße mit Regenwasser oder prüfe die Aufbereitung im Wasserbuch.",saline.Id,"info");
         if(F.Tiles.FirstOrDefault(SeedReady) is {} pod)return ($"{Content.Goods[pod.Crop].Name} ist samenreif. Wähle zwischen Frischware und eigener Saat.",pod.Id,"info");
         if(F.Tiles.FirstOrDefault(t=>t.Ready) is {} ripe)return ("Erntereif. Prüfe die Lagerplätze und den Weg zurück zum Haus.",ripe.Id,"info");

@@ -117,6 +117,7 @@ static class WaterBookTests
             var v=ValleyStore.Decode(snapshot);
             Accept(v.CommissionBlend(v.PlanBlend(new(10,0,filtered))));Complete(v);
             Accept(v.Irrigate(c,c,10));Complete(v);
+            Check(v.Counsel().Any(a=>a.Topic=="soil"&&a.Site==v.F.Tiles.Single().Id)!=filtered,"Salzberatung weicht von realer Mischung ab");
             Morning(v,"sun");Morning(v,"cloud");
             var t=v.F.Tiles.Single();
             Check(t.Ready&&t.Exposure==(filtered?0:2),"Standortbelastung");

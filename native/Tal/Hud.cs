@@ -33,6 +33,9 @@ public partial class Hud:Control
     }
     internal bool Click(Vector2 p){
         for(int i=hits.Count-1;i>=0;i--)if(!(InPanel&&panelRect.HasPoint(p)&&i<hitStart)&&hits[i].rect.HasPoint(p)){var run=hits[i].handler;hits.Clear();run();QueueRedraw();return true;}
+        if(!Explaining&&hints.LastOrDefault(t=>t.bounds.HasPoint(p)) is {allowed:false,label:not null} stop){
+            Explain(TopicFor(stop.label),6,stop.tip??FallbackTip(stop.label));return true;
+        }
         return false;
     }
     internal bool HasAction(string name)=>hits.Any(x=>x.label==name);
@@ -67,6 +70,10 @@ public partial class Hud:Control
         DrawTextureRect(t,new(new Vector2(x,y)-rect*.5f,rect),false);
     }
     void T(string text,float x,float y,float w,int size,Color c,bool center=false,bool serif=false,bool right=false){
+        if(!Explaining&&hoverAge>=.45f&&w>=18&&text.Length>0){
+            var area=new Rect2(x,y-size*.65f,w,size*1.3f);
+            if((side?Project(area):area).HasPoint(hoverPoint)&&text.Any(char.IsDigit))valueAtPointer=text;
+        }
         var font=serif?display:Body;
         if(StylePrefs.Contrast)c=c==Fade||c==Green?new Color("071d14"):c==Sub?Milk:c;
         size=Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f));
@@ -81,13 +88,16 @@ public partial class Hud:Control
         }T(s,x,y,width,size,c);
     }
     bool Hot(Rect2 r)=>(side?Project(r):r).HasPoint(GetLocalMousePosition());
+    // A single condition controls availability and the explanation, including keyboard navigation.
+    void Button(float x,float y,float w,float h,string title,Action handler,string? blocked,bool primary=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
+        Button(x,y,w,h,title,handler,primary,blocked==null,dark,size,control,blocked??advice);
     void Button(float x,float y,float w,float h,string title,Action handler,bool primary=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null){
         Rect2 r=new(x,y,w,h);bool hover=Hot(r)&&enabled;
         Color back=!enabled?(dark?Deep:new("e4e6df")):primary?(hover?new("ffd68c"):Ochre):dark?(hover?Green:Slate):(hover?new("c4e8d7"):new("e2ece5"));
         Box(x,y,w,h,back,Math.Min(9,(int)h/3));
         T(title,x+6,y+h/2,w-12,size,!enabled?(dark?Sub:Fade):!primary&&dark?Milk:Ink,true);
         if(enabled)hits.Add((r,handler,control??title));
-        if(!enabled||advice!=null)hints.Add((side?Project(r):r,control??title,enabled,advice));
+        hints.Add((side?Project(r):r,control??title,enabled,advice));
     }
     void Header(){
         Card(24,22,386,76,Pine);
@@ -114,7 +124,8 @@ public partial class Hud:Control
         int[] speeds=[0,1,2,4];
         for(int i=0;i<4;i++){
             int n=speeds[i];
-            Button(1173+i*53,38,47,44,n==0?"II":n+"×",()=>App.SpeedMode(n),n==0?App.Frozen:n==App.Speed&&!App.Frozen,App.Panel!="route",true,18);
+            Button(1173+i*53,38,47,44,n==0?"II":n+"×",()=>App.SpeedMode(n),
+                blocked:(App.Panel!="route")?null:"Schließe die Routenplanung, um die Zeit fortzusetzen.",primary:n==0?App.Frozen:n==App.Speed&&!App.Frozen,dark:true,size:18);
         }
         Button(1397,38,160,44,"Ausruhen",()=>App.Open("day"),false,true,true,18);
     }
@@ -259,8 +270,8 @@ public partial class Hud:Control
     }
     public override void _Draw(){
         if(App==null||App.V==null||Body==null)return;
-        hits.Clear();dead.Clear();live.Clear();hints.Clear();
-        if(Explaining){GuideSheet();HideUnused();DrawCursor();return;}
+        hits.Clear();dead.Clear();live.Clear();hints.Clear();valueAtPointer="";
+        if(Explaining){GuideSheet();HideUnused();GuideTip();DrawCursor();return;}
         if(V.Resting){Night();HideUnused();return;}
         Marks();DrawGardenRun();DrawShopPath();Header();Dock();Navigation();Mini();Compass();Status();QuickBar();PhaseTray();
         if(App.WakeTime>0&&App.Panel==""&&App.Tool=="look"&&!V.Busy)GoodMorning();
@@ -286,7 +297,7 @@ public partial class Hud:Control
             case "garden":GardenPanel();break;
             case "land":PlotPanel();break;
             case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":
-                hits.Clear();dead.Clear();live.Clear();hints.Clear();dead.Add(new(0,0,1600,900));DrawRect(new(0,0,1600,900),new Color(.01f,.06f,.06f,.56f));
+                hits.Clear();dead.Clear();live.Clear();hints.Clear();valueAtPointer="";dead.Add(new(0,0,1600,900));DrawRect(new(0,0,1600,900),new Color(.01f,.06f,.06f,.56f));
                 if(App.Panel=="graphics")VisualWindow();
                 else if(App.Panel=="fishery"&&App.Target is {Kind:"pond" or "lake"} pool)FishingWindow(pool);
                 else if(App.Panel=="flock"&&App.Target is {Kind:"coop"} flock)PoultryWindow(flock);

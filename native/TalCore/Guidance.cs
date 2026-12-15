@@ -100,6 +100,8 @@ public sealed partial class Valley
             foreach(var key in before.Access.Order())if(!known.Contains(key))known.Add(key);
             foreach(var x in Possibilities().Where(x=>now.Access.Contains(x.Key)&&!known.Contains(x.Key))){
                 known.Add(x.Key);
+                // Shared prerequisites unlock a family together. Announce its entry point just once.
+                if(x.Key is "zones" or "probe" or "soil" or "dispatch"||HelpState.Read.Contains(x.Key))continue;
                 Note($"Neu · {x.Title} · {x.Reason}",BulletinKind.Discovery,x.Key,x.Site);
             }
         }

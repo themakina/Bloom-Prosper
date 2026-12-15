@@ -80,16 +80,20 @@ public partial class Hud
         Button(1035,337,154,40,l.HeldSince>0?"Sperre prüfen":"Prüfplan",()=>OpenInspection(l.Id),l.HeldSince>0,true,true,16,"Charge prüfen");
         Button(1200,337,206,40,"Vergleichen",()=>{
             draft=new(l.Store,Valley.Village,Math.Clamp(V.Uncommitted(l),1,V.TransportLimit(false)),Lot:l.Id);CompareToday();
-        },false,V.Uncommitted(l)>0,true,control:"Charge vergleichen");
+        },
+            blocked:(V.Uncommitted(l)>0)?null:l.HeldSince>0?"Die Charge ist gesperrt. Prüfe Güte und Herkunft vor der Freigabe.":"Die Ware ist bereits gebunden oder unterwegs. Prüfe den Arbeitsplan.",dark:true,control:"Charge vergleichen");
         Parts([new(l.Origin,l.Source,l.K,l.Q,l.N,l.Day,l.Cultivar)],l.Inputs?.ToArray()??[],409,4);
         void Forward(int to){
             draft=new(l.Store,to,Math.Clamp(l.N,1,V.TransportLimit(false)),Lot:l.Id);FreightTab(0);
         }
-        Button(659,728,232,48,"Ausliefern",()=>Forward(Valley.Village),true,V.Uncommitted(l)>0,control:"Charge ausliefern");
-        if(l.Store!=0)Button(902,728,252,48,"Ins Hoflager",()=>Forward(0),enabled:V.Uncommitted(l)>0);
+        Button(659,728,232,48,"Ausliefern",()=>Forward(Valley.Village),
+            blocked:(V.Uncommitted(l)>0)?null:l.HeldSince>0?"Die Charge ist gesperrt. Prüfe Güte und Herkunft vor der Freigabe.":"Die Ware ist bereits gebunden oder unterwegs. Prüfe den Arbeitsplan.",primary:true,control:"Charge ausliefern");
+        if(l.Store!=0)Button(902,728,252,48,"Ins Hoflager",()=>Forward(0),
+            blocked:(V.Uncommitted(l)>0)?null:l.HeldSince>0?"Die Charge ist gesperrt. Prüfe Güte und Herkunft vor der Freigabe.":"Die Ware ist bereits gebunden oder unterwegs. Prüfe den Arbeitsplan.");
         else if(Valley.Chillable(l)){
             int id=S.Flow?.Rooms.Keys.Order().FirstOrDefault(x=>V.Stored(x)<V.RackCapacity(x))??0;
-            Button(902,728,252,48,id>0?"Einlagern":"Kühltechnik planen",()=>{if(id>0)Forward(id);else FreightTab(1);},enabled:l.HeldSince==0);
+            Button(902,728,252,48,id>0?"Einlagern":"Kühltechnik planen",()=>{if(id>0)Forward(id);else FreightTab(1);},
+                blocked:(l.HeldSince==0)?null:"Diese Charge ist für die Prüfung gesperrt.");
         }
         if(l.Source>0&&V.By(l.Source)!=null)
             Button(1165,728,256,48,"Zum Ursprung",()=>App.Inspect(l.Source,true));
@@ -108,7 +112,8 @@ public partial class Hud
             T($"Vorrat   {units} / {Valley.CupboardSize}      ·      Verbrauch bis {V.Consumption(a.Id)} Stück am Tag",x+22,y+70,570,17,Ink);
             T(list,x+22,y+100,564,16,Green);
             int mask=1<<(a.Id-2);
-            Button(x+22,y+133,277,43,$"Planen   ·   {V.Demand(a.Id)} Bedarf",()=>{draft=draft with{Mask=mask,Target=Valley.Village};FreightTab(0);},true,V.Demand(a.Id)>0,control:"Liefern "+a.Id);
+            Button(x+22,y+133,277,43,$"Planen   ·   {V.Demand(a.Id)} Bedarf",()=>{draft=draft with{Mask=mask,Target=Valley.Village};FreightTab(0);},
+                blocked:(V.Demand(a.Id)>0)?null:"Dieser Haushalt hat heute keinen weiteren Bedarf.",primary:true,control:"Liefern "+a.Id);
             Button(x+311,y+133,282,43,"Wohnort zeigen",()=>App.Inspect(V.AddressOf(a.Id).Id,true),control:"Wohnort "+a.Id);
         }
         var p=S.Flow;

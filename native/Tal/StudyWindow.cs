@@ -96,7 +96,8 @@ public partial class Hud
         T($"Unterschied B zu A   ·   {gap} nach Teilkosten",171,588,1223,24,Ink,false,true);
         string basis=a.Untraced+b.Untraced>0?"Alte Wasseranteile ohne bekannte Kosten. ":"";
         Hint(basis+"Die Gebühr wandert anteilig mit dem Wasser. Saat ist ein Vergleichswert, bei Folgeernten entfällt sie. Arbeit, Ausstattung, Analysen und Transport fehlen. Der Verkaufspreis steht erst beim Handel fest.",172,636,1210,Fade,17,25);
-        Button(166,721,292,46,"Wasserbilanz",()=>OpenWater(3),enabled:S.Water.Quality!=null);
+        Button(166,721,292,46,"Wasserbilanz",()=>OpenWater(3),
+            blocked:(S.Water.Quality!=null)?null:"Aktiviere zuerst die optionale Bilanz im Wasserbuch.");
         Button(473,721,287,46,"Chargenlager",()=>OpenFreight(2));
         Button(1098,721,324,46,"Tagesbuch",()=>OpenReview(0),true);
     }
@@ -137,8 +138,8 @@ public partial class Hud
         Button(166,720,253,47,"Wasserbuch",()=>OpenWater());
         Button(433,720,267,47,"Chargenlager",()=>OpenFreight(2));
         if(trial.Completed)Button(977,720,446,47,"Kosten vergleichen",()=>showInputs=true,true);
-        if(trial.Running)Button(716,720,240,47,"Beide auf Karte",()=>CompareOnMap(trial),true,
-            V.By(trial.A.Id)!=null&&V.By(trial.B.Id)!=null,size:17);
+        if(trial.Running)Button(716,720,240,47,"Beide auf Karte",()=>CompareOnMap(trial),
+            blocked:(V.By(trial.A.Id)!=null&&V.By(trial.B.Id)!=null)?null:"Mindestens eines der beiden Beete existiert nicht mehr.",primary:true,size:17);
         if(trial.Running)Button(977,720,446,47,endStudy?"Ja, Vergleich beenden":"Beobachtung beenden",()=>{
             if(!endStudy){endStudy=true;return;}
             if(App.Act(V.EndTrial(trial.Number)))OpenStudies();

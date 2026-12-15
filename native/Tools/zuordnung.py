@@ -265,7 +265,7 @@ def enrich(root,main):
             r['logic']+=' · TalTests/'+logic+'.cs · '+scope
             r['integration']+=' · Tal/QualityChecks.cs · '+client+' unter Linux ohne Bildausgabe'
             r['ux']+=' · '+scope+'. Menschliche Abnahme offen.'
-            r['quality']='Neue Ansichten und visuelle Änderungen in 0.2.0.25 offen. Frühere Bildprüfungen gelten nur für den damaligen Stand.'
+            r['quality']='Neue Ansichten und visuelle Änderungen in 0.2.0.26 offen. Frühere Bildprüfungen gelten nur für den damaligen Stand.'
         if k=='039':
             r['balance']='Zwei Radieschenbeete. Tagespreis und Festpreis, Wassergebühr, Saat zum Nachkaufwert. Keine Vollkosten.'
             r['improve']='Wiederholungen, Messunsicherheit und Abgrenzung von Arbeits- und Transportkosten.'
@@ -278,7 +278,7 @@ def enrich(root,main):
             r['logic']+=' · TalTests/HallTests.cs · '+station
             if k in ('017','021','022','062','065','139'):
                 r['integration']+=' · Tal/HallChecks.cs · '+('BAUPLATZ 3D' if k in ('017','021') else 'MARKTHALLE 3D')+' unter Linux ohne Bildausgabe'
-            r['quality']='0.2.0.25 · Bild, Ton, Windows und persönliche Abnahme offen.'
+            r['quality']='0.2.0.26 · Bild, Ton, Windows und persönliche Abnahme offen.'
         if k in ('132','133','134','136','137','138','142'):
             r['logic']+=' · TalCore/Wegweiser.psv und Walkthrough.cs · Themen, Ziele und Lernschritte'
             r['integration']+=' · Tal/HallChecks.cs · HILFE 3D unter Linux. Nachweis für Rückkehr, Verweise und Einstieg am Markt, kein Volltest aller Hinweise.'
@@ -306,7 +306,7 @@ def enrich(root,main):
         if k in ('040','134','136','142'):
             r['integration']+=' · Tal/FreightChecks.cs · KOMPOSTHILFE 3D prüft Kasse und Chargen.'
         if k in ('017','021','040','062','070','131','134','136','142'):
-            r['quality']='0.2.0.25 · Sichtprüfung, Ton, Windows und persönliche Abnahme offen.'
+            r['quality']='0.2.0.26 · Sichtprüfung, Ton, Windows und persönliche Abnahme offen.'
         if k in ('044','068','131','134','136','142'):
             r['logic']+=' · TalTests/CoolingTrials.cs · KÜHLVERGLEICH prüft Betrieb, Stromlimit und Guthaben mit zwei Schuppen bis zur Nachtabrechnung.'
             r['integration']+=' · Tal/FreightChecks.cs · STROMPLAN 3D unter Linux mit F1, Rückweg und Übernahme.'
@@ -316,7 +316,20 @@ def enrich(root,main):
         if k in ('017','040','070','131','134','136','142'):
             r['integration']+=' · Tal/DetailReturn.cs · Rückwege unter Linux. '+{'017':'BAURÜCKWEG 3D','040':'KOMPOSTHILFE 3D','070':'REZEPTRÜCKWEG 3D'}.get(k,'BAURÜCKWEG 3D und REZEPTRÜCKWEG 3D')+'.'
         if k in ('017','040','044','064','065','068','070','131','134','136','139','142'):
-            r['quality']='0.2.0.25 · Teilprüfung unter Linux. Vollständige Sichtprüfung, Ton, Windows und persönliche Abnahme offen.'
+            r['quality']='0.2.0.26 · Teilprüfung unter Linux. Vollständige Sichtprüfung, Ton, Windows und persönliche Abnahme offen.'
+        if k in ('130','131','132','133','134','136','137','138','139','141','142'):
+            r['quality']='0.2.0.26 · Automatisierte Teilprüfung. Windows, Sichtprüfung, Ton und menschliche Spielbarkeit offen.'
+            if k in ('131','136','137','142'):
+                r['logic']+=' · TalCore/Counsel.cs und TalTests/CounselTests.cs · HOFRAT prüft Budget, Transport, Frist, Speichergrenzen und Kategorien.'
+            r['integration']+=' · Tal/GuidanceChecks.cs · '+{
+                '138':'WISSEN 3D mit Favoriten, Verlauf und zehn Filtern',
+                '139':'WISSEN 3D mit Vergleich und Fachmarkt',
+                '141':'WISSEN 3D prüft Index und Filter, Laufzeitmessung offen',
+                '136':'ANLEITUNGEN 3D und EINSTIEG 3D mit Zoom und Drehung',
+                '131':'ANLEITUNGEN 3D mit Kostenseite bei unverändertem Spielstand',
+                '132':'ANLEITUNGEN 3D mit geometrischer Prüfung der Bedienziele',
+                '142':'ANLEITUNGEN 3D und Tools/Methoden/GuideAudit.cs für Menüs und Navigationsziele'
+            }.get(k,'SPERRGRÜNDE 3D mit F8, Fixieren, Objekt und Rückkehr')+' unter Linux.'
         if commitments[k]:
             r['accept']+=' '+' '.join(commitments[k])
         r['audit']=' · '.join(n+' – '+r[t] for n,t in [('Logik','logic'),('Integration','integration'),('Balance','balance'),('Bedienung','ux'),('Bild','quality'),('Performance','performance'),('Windows','windows'),('Mensch','human')])

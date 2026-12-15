@@ -75,8 +75,10 @@ public partial class Hud
             "F3 startet die Messung im Spiel. Ab 100 Bildern erscheint der 1 %-Tiefwert.",282,637,774,18,Ink);
         T("VRAM und GPU-Last unbekannt",1007,637,310,16,Fade,false,false,true);
         Button(281,666,234,44,m.Visible?"Monitor aus   F3":"Monitor an   F3",App.ShowMeter,m.Visible,control:"Leistungsmonitor");
-        Button(524,666,270,44,"Messung speichern   F7",App.ExportMeasurement,false,m.Count>0,control:"Messung");
-        Button(803,666,239,44,"Messordner öffnen",()=>{if(OS.ShellOpen(App.MeasurementPath)!=Error.Ok)App.Tell("Ordner nicht erreichbar.");},false,Directory.Exists(App.MeasurementPath));
+        Button(524,666,270,44,"Messung speichern   F7",App.ExportMeasurement,
+            blocked:(m.Count>0)?null:"Beginne zuerst eine Messung.",control:"Messung");
+        Button(803,666,239,44,"Messordner öffnen",()=>{if(OS.ShellOpen(App.MeasurementPath)!=Error.Ok)App.Tell("Ordner nicht erreichbar.");},
+            blocked:(Directory.Exists(App.MeasurementPath))?null:"Der Ordner entsteht beim ersten gespeicherten Messlauf.");
         Button(1051,666,264,44,"Profil zurücksetzen",()=>{cfg.Preset(cfg.Profile);App.ApplyGraphics();});
         T("Die Änderungen gelten sofort und bleiben nach dem Neustart erhalten.",282,761,746,17,Fade);
         Button(1064,736,251,49,"Zurück zum Spiel",()=>App.Open(""),true);

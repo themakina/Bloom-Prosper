@@ -44,7 +44,8 @@ public partial class Hud
                 T("Mit Solardach entfernen, ohne Erstattung?",170,722,415,16,Rust);
                 Button(170,741,203,39,"Abbrechen",()=>removeCell=false);
                 Button(384,741,212,39,"Jetzt entfernen",()=>{App.Act(V.StripCold(b.Id));removeCell=false;},true);
-            }else Button(170,732,426,45,V.Stored(b.Id)==0?"Kühltechnik entfernen":"Vor Rückbau erst leeren",()=>removeCell=true,enabled:!V.Busy&&V.Stored(b.Id)==0);
+            }else Button(170,732,426,45,V.Stored(b.Id)==0?"Kühltechnik entfernen":"Vor Rückbau erst leeren",()=>removeCell=true,
+                blocked:(!V.Busy&&V.Stored(b.Id)==0)?null:V.Busy?"Warte bis zum Arbeitsende.":"Leere die Kühlzelle über Platz schaffen.");
         }else Button(170,523,426,44,"Zum Schuppen",()=>App.Inspect(b.Id,true));
         if(cold==null){ColdGuide();return;}
         var q=V.CoolingPlan().Single(x=>x.Site==b.Id);

@@ -37,8 +37,10 @@ public partial class Hud
             Button(x,187,123,40,value+" Tage",()=>ChangeWindow(value,0),reviewSpan==value,control:"Zeitraum "+value);
             x+=132;
         }
-        Button(1124,187,141,40,"‹  Früher",()=>ChangeWindow(reviewSpan,reviewOffset+reviewSpan),enabled:reviewOffset+reviewSpan<F.Reports.Count);
-        Button(1277,187,151,40,"Später  ›",()=>ChangeWindow(reviewSpan,reviewOffset-reviewSpan),enabled:reviewOffset>0);
+        Button(1124,187,141,40,"‹  Früher",()=>ChangeWindow(reviewSpan,reviewOffset+reviewSpan),
+            blocked:(reviewOffset+reviewSpan<F.Reports.Count)?null:"Keine älteren abgeschlossenen Tage vorhanden.");
+        Button(1277,187,151,40,"Später  ›",()=>ChangeWindow(reviewSpan,reviewOffset-reviewSpan),
+            blocked:(reviewOffset>0)?null:"Das ist bereits der jüngste Zeitraum.");
         if(count==0){
             T("Noch kein abgeschlossener Tag",170,304,970,28,Ink,false,true);
             Hint("Ab Mitternacht siehst du hier die Einnahmen und Ausgaben jedes abgeschlossenen Tages. Im Tagesbuch stehen bereits deine heutigen Buchungen.",170,363,730,Fade,21,30);

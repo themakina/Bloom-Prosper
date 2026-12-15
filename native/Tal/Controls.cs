@@ -76,7 +76,7 @@ public partial class Hud
     void RangeField(string id,string label,float x,float y,float width,int value,int low,int high,
         Action<int> set,string unit="",int step=1,bool dark=false,string? hint=null)
     {
-        string tip=hint??$"{label} · {low} bis {high} {unit}. Ziehen oder rechts eine Zahl eingeben.";
+        string tip=$"{label} · {low} bis {high} {unit}, Schritt {step} {unit}. "+(hint??"Ziehen oder rechts eine Zahl eingeben.");
         int gap=label==""?0:Math.Min(119,(int)width/3);
         if(label!="")T(label,x,y+18,gap-5,16,dark?Milk:Ink);
         bool hasUnit=unit!="";
@@ -162,8 +162,10 @@ public partial class Hud
         slider.SetValueNoSignal((double)(value/step));
         if(!editor.HasFocus()&&!InvalidAmount(id))editor.Text=Measures.Entry(value,unit);
         setting=false;
-        Button(x+width-202,y,36,36,"−",()=>Choose(value-step),enabled:value>low||InvalidAmount(id),control:id+".minus");
-        Button(x+width-59,y,36,36,"+",()=>Choose(value+step),enabled:value<high||InvalidAmount(id),control:id+".plus");
+        Button(x+width-202,y,36,36,"−",()=>Choose(value-step),
+            blocked:(value>low||InvalidAmount(id))?null:"Untergrenze erreicht · "+Measures.Show(low,unit),control:id+".minus");
+        Button(x+width-59,y,36,36,"+",()=>Choose(value+step),
+            blocked:(value<high||InvalidAmount(id))?null:"Obergrenze erreicht · "+Measures.Show(high,unit),control:id+".plus");
         T(Measures.Symbol(unit),x+width-20,y+18,20,17,Ink,true);
         return !InvalidAmount(id);
     }

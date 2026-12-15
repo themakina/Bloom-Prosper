@@ -109,7 +109,8 @@ public partial class Hud
                 if(V.Stock>=V.Capacity)Button(1225,y+29,147,44,"Lager prüfen",()=>OpenFreight(2),false,true,true,17,advice:"Für die Abholung muss ein Lagerplatz frei werden.");
                 else Button(1225,y+29,147,44,"Abholen",()=>{
                     if(App.Act(V.FetchJar(kitchen.Id,id)))App.Open("");
-                },true,free&&V.Stock<V.Capacity,true,17,"Abholen "+id);
+                },
+                    blocked:(free&&V.Stock<V.Capacity)?null:!free?"Warte bis zum Arbeitsende.":"Schaffe Platz im Lager.",primary:true,dark:true,size:17,control:"Abholen "+id);
             }else{
                 bool current=eta==0;eta+=b.Left;
                 T(current?"In Arbeit":"Wartet",1211,y+34,165,18,current?Ochre:Sub,false,false,true);

@@ -85,7 +85,8 @@ public partial class Hud
             }
             Button(546,702,310,47,"Regeln speichern",()=>{
                 if(App.Act(V.SetMoneyRules(terms),true))FinanceSection(FinanceView.Plan);
-            },true,terms!=bank.Rules);
+            },
+                blocked:(terms!=bank.Rules)?null:"Die angezeigten Regeln sind bereits gespeichert.",primary:true);
             Button(870,702,300,47,"Zum Ratenplan",()=>FinanceSection(FinanceView.Plan));
         }
         if(terms.Risk!=CreditRisk.Off){

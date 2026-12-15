@@ -44,7 +44,8 @@ public partial class Hud
         else RangeField("bids.amount","Menge",190,311,374,App.Amount,1,free,n=>App.Amount=n,dark:true);
         T("Dein Preis je Stück",191,384,170,17,Milk);
         SearchField("bids.price",361,362,201,asking,s=>asking=s,"Haushaltsgebot");
-        Button(191,425,370,43,"Einzelgebote verwenden",()=>asking="",enabled:!auto,dark:true);
+        Button(191,425,370,43,"Einzelgebote verwenden",()=>asking="",
+            blocked:(!auto)?null:"Die Einzelgebote werden bereits automatisch verwendet.",dark:true);
         T("Verkaufsvergleich",171,539,399,23,Ink,false,true);
         T("Dorfmarkt",171,588,212,18,Fade);
         T(marketQuote==null?"Kein Angebot":Euro.Show(marketQuote.Price),372,588,205,21,Green,false,true,true);
@@ -75,7 +76,8 @@ public partial class Hud
             Button(1180,y+18,228,50,label,()=>{
                 if(offer!=null&&App.Act(V.Ship(offer))){App.Open("");View.Track(offer.Staff?V.Helper:V.Player);}
                 else stallSignature=null;
-            },true,offer!=null,size:17,control:"Zusage "+bid.Person);
+            },
+                blocked:(offer!=null)?null:"Derzeit kein gültiges Gebot. Prüfe Menge, Preis und Käuferbudget.",primary:true,size:17,control:"Zusage "+bid.Person);
             if(offer!=null)T($"ca. {Math.Ceiling(offer.Minutes)} Min.",1184,y+90,218,16,Fade,true);
             else T("Keine Buchung",1184,y+90,218,16,Fade,true);
         }

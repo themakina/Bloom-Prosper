@@ -122,7 +122,8 @@ public partial class Hud
         if(!atHall||V.Cart==null){
             Button(Left,461,Span,40,V.Cart==null?"Wagen am Eingang holen":"Zum Markt gehen",()=>{
                 SelectHall(0);if(!Walking&&V.Player.At!=V.Hall.Service)WalkShop(V.Hall.Service);
-            },true,!Walking);
+            },
+                blocked:(!Walking)?null:"Die Figur ist beschäftigt. Prüfe den Arbeitsplan.",primary:true);
         }else{
             Button(Left,461,168,40,"Einpacken",()=>Fetch(false),true,why=="",control:"Einpacken",advice:why!=""?why:"Reserviert die Menge erst am Regal. Bezahlt wird an der Kasse.");
             Button(Left+177,461,170,40,"Zurückstellen",()=>Fetch(true),false,V.ShelfBlock(rackKey,rackCount,true)=="",size:16,control:"Rückgabe",advice:V.ShelfBlock(rackKey,rackCount,true) is {Length:>0} block?block:"Gibt die Menge am Regal wieder zum Verkauf frei.");
@@ -179,9 +180,11 @@ public partial class Hud
             y+=40;
         }
         if(pages>1){
-            Button(Left+296,325,51,35,"‹",()=>cartPage--,false,cartPage>0);
+            Button(Left+296,325,51,35,"‹",()=>cartPage--,
+                blocked:(cartPage>0)?null:"Du bist am Anfang der Liste.");
             T($"{cartPage+1}/{pages}",Left+296,383,51,15,Ink,true);
-            Button(Left+296,405,51,35,"›",()=>cartPage++,false,cartPage+1<pages);
+            Button(Left+296,405,51,35,"›",()=>cartPage++,
+                blocked:(cartPage+1<pages)?null:"Es gibt keine weiteren Einträge.");
         }
     }
     void DockPanel(){
@@ -208,7 +211,8 @@ public partial class Hud
         T($"{o.Total()-o.Delivered-o.OnBoard} bereit   ·   {o.OnBoard} unterwegs   ·   {o.Delivered} entladen",Left,469,Span,16,Ink);
         if(o.Carrier>=0){
             Hint(o.Courier?"Mira liefert die bezahlte Handladung. Die Fahrt endet am Ziel.":o.Repeat?"Weitere Fahrten folgen automatisch.":"Nur diese Fahrt. Restliche Ware bleibt sicher am Abholort.",Left,501,Span,Fade,16,19);
-            Button(Left,553,Span,39,"Weitere Fahrten stoppen",()=>V.Cancel(o.Carrier==1),false,o.Repeat,size:16,control:"Fahrten pausieren");
+            Button(Left,553,Span,39,"Weitere Fahrten stoppen",()=>V.Cancel(o.Carrier==1),
+                blocked:(o.Repeat)?null:"Diese Fahrt wird nicht automatisch wiederholt.",size:16,control:"Fahrten pausieren");
             Button(Left,598,Span,35,"Zum Transport",()=>View.Track(S.People[o.Carrier]),true,size:16);
             return;
         }
@@ -219,7 +223,8 @@ public partial class Hud
             T($"{route.Loads.Length} Fahrten · {Metric(route.Metres)} m · ca. {Math.Ceiling(route.Minutes)} Min.",Left,497,Span,16,Green);
             T($"Zuerst {load.Units} Stk.   {Metric(load.Grams/1000d)} / {route.Kg} kg   {Metric(load.Millilitres/1000d)} / {route.Litres} l",Left,520,Span,16,Fade);
         }
-        Button(Left,543,168,37,singleJourney?"Nur eine Fahrt":"Alle Fahrten",()=>singleJourney=!singleJourney,singleJourney,route.Loads.Length>1,size:16);
+        Button(Left,543,168,37,singleJourney?"Nur eine Fahrt":"Alle Fahrten",()=>singleJourney=!singleJourney,
+            blocked:(route.Loads.Length>1)?null:"Alles passt in eine einzige Fahrt.",primary:singleJourney,size:16);
         Button(Left+177,543,170,37,"Transport planen",()=>OpenStore(),size:16);
         int delivered=o.Delivered;
         int n=V.CourierUnits;

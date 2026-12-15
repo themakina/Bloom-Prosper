@@ -77,7 +77,8 @@ public partial class Hud
         T($"Freier Markt heute   {Euro.Show(spot)}      /      Unterschied   {Cash(o.Reward-spot)}",258,460,487,17,Sub);
         if(V.Shift){
             Button(235,505,246,41,"Selbst liefern",()=>App.Staff=false,!App.Staff);
-            Button(493,505,275,41,$"Mira   ·   {4-S.Trips} Wege frei",()=>App.Staff=true,App.Staff,S.Trips<4,control:"Auftrag an Mira");
+            Button(493,505,275,41,$"Mira   ·   {4-S.Trips} Wege frei",()=>App.Staff=true,
+                blocked:(S.Trips<4)?null:"Mira hat ihre vier Fahrten verbraucht. Übernimm selbst oder warte auf die nächste Schicht.",primary:App.Staff,control:"Auftrag an Mira");
         }else T("Selbst liefern oder Mira im Handel buchen (18 € je Schicht).",237,527,530,17,Fade);
         string info=deal!=null?$"{V.Courier(o).Name} holt am Dorfmarkt ab   ·   {Measures.Show((decimal)deal.Metres,Unit.Metre)}   ·   ca. {deal.Minutes:0} min":
             V.Selling?"Ein Verkauf ist bereits unterwegs.":V.IngredientHeld(o.K,o.Grade)?"Die Küche benötigt diese Charge.":
@@ -86,7 +87,8 @@ public partial class Hud
         T(info,237,575,530,18,deal!=null?Ink:Rust);
         Button(235,603,533,51,deal!=null?$"Lieferung starten   ·   {Euro.Show(o.Reward)}":"Lieferung nicht verfügbar",()=>{
             if(deal!=null&&App.Act(V.Ship(deal))){App.Open("");View.Track(seller);}
-        },true,deal!=null,control:"Lieferung starten");
+        },
+            blocked:(deal!=null)?null:"Prüfe verfügbare Menge, Güte, Frist und freie Fahrt für diesen Auftrag.",primary:true,control:"Lieferung starten");
         var first=S.Lots.Where(l=>l.K==o.K&&l.Q==o.Grade&&!V.Carried(l.Id)).Min(l=>(int?)l.Until);
         bool rush=deal!=null&&first<=o.Until;
         T(rush?$"Älteste Charge nur bis Tag {first} haltbar. Zahlung bei Übergabe.":

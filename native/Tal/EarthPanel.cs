@@ -114,8 +114,9 @@ public partial class Hud
         string time=q?.Ok==true?$"{q.Affected!.Length} m² mit Böschung   ·   {q.Seconds*Valley.ClockRate:0} min Arbeit":"Zukauf bei Bedarf   ·   2 € pro 0,5 m³";
         T(time,Left,575,Span,16,Ink,true);
         T(V.Busy?"Laufende Arbeiten zuerst abschließen.":!funds?"Geld fehlt. Zuerst Boden abtragen.":App.EarthRadius==0?"Rechteck ziehen   ·   Radius 0 m":"Rundpinsel ziehen   ·   mit Böschung",Left,603,Span,16,Fade,true);
-        Button(Left,632,96,44,"Leeren",()=>{App.Selection=null;App.UpdateEarth(null);},false,App.Selection!=null,size:16);
-        Button(Left+105,632,242,44,"Auftrag   ·   "+Euro.Show(q?.Price??0),App.StartEarth,true,
-            !V.Busy&&funds&&App.Selection!=null&&q?.Ok==true,size:18,control:"Erdarbeiten beginnen");
+        Button(Left,632,96,44,"Leeren",()=>{App.Selection=null;App.UpdateEarth(null);},
+            blocked:(App.Selection!=null)?null:"Markiere zuerst eine Fläche auf der Karte.",size:16);
+        Button(Left+105,632,242,44,"Auftrag   ·   "+Euro.Show(q?.Price??0),App.StartEarth,
+            blocked:(!V.Busy&&funds&&App.Selection!=null&&q?.Ok==true)?null:V.Busy?"Warte auf das Ende der Arbeit.":!funds?"Der Zukauf übersteigt dein Guthaben. Verkleinere die Fläche.":q?.Message??"Markiere eine Fläche.",primary:true,size:18,control:"Erdarbeiten beginnen");
     }
 }

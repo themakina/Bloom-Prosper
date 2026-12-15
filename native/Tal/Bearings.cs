@@ -90,7 +90,8 @@ public partial class Hud
         T(count<0?"Zu wenig Module":count==0?"Bestand umgestellt":$"+{count*40}  für  {Bloom.Euro.Show(count*existing.Spec.Price)}",Left+138,311,202,16,count<0?Coral:Ochre);
         Button(Left,349,170,37,"Tor ausrichten",()=>{
             App.Anchor=draft.AnchorForDoor(existing.Door);App.RefreshSite();
-        },false,App.Anchor==null||draft.Door!=existing.Door,size:16);
+        },
+            blocked:(App.Anchor==null||draft.Door!=existing.Door)?null:"Das Tor ist bereits so ausgerichtet. Versetze den Zugang am Rand.",size:16);
         Button(Left+177,349,170,37,"Zurücksetzen",()=>App.BeginMove(existing),size:16);
         T("„Tor ausrichten“ setzt den Zugang an die alte Stelle.",Left,410,Span,15,Fade);
     }

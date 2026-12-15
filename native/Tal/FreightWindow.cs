@@ -51,9 +51,11 @@ public partial class Hud
         int pages=Math.Max(1,(total+count-1)/count);
         T(title,x,y+16,width-164,18,Green,false,true);
         if(pages==1)return;
-        Button(x+width-159,y,44,32,"‹",()=>change(selected-1),enabled:selected>0,control:title+" zurück");
+        Button(x+width-159,y,44,32,"‹",()=>change(selected-1),
+            blocked:(selected>0)?null:"Du bist am Anfang der Liste.",control:title+" zurück");
         T($"{selected+1} / {pages}",x+width-114,y+16,68,16,Ink,true);
-        Button(x+width-44,y,44,32,"›",()=>change(selected+1),enabled:selected+1<pages,control:title+" weiter");
+        Button(x+width-44,y,44,32,"›",()=>change(selected+1),
+            blocked:(selected+1<pages)?null:"Es gibt keine weiteren Einträge.",control:title+" weiter");
     }
     string StoreText(int id)=>id==Valley.Village?"Dorfrunde   ·   Haushalte":
         V.DepotName(id)+"   ·   "+V.Stored(id)+(id==0?" Stück":$" / {V.RackCapacity(id)}");
@@ -135,7 +137,8 @@ public partial class Hud
         Button(1104,720,318,54,sale?"Dorfrunde starten":"Umlagern",()=>{
             if(App.Act(repeat==null?V.Send(p):V.SendPlan(repeat.Id,p))){App.Open("");View.Track(p.Options.Staff?V.Helper:V.Player);}
             else quoted=null;
-        },true,p.CanStart);
+        },
+            blocked:(p.CanStart)?null:p.Reason,primary:true);
     }
     void RouteMap(Manifest p){
         var a=draft.Staff?V.Helper:V.Player;

@@ -54,9 +54,9 @@ public partial class Hud
         var gap=route.Gaps[gapPage];
         var product=Valley.RangeGoods[gap.Key];
         int pages=route.Gaps.Length;
-        Button(Left,270,49,35,"‹",()=>gapPage--,false,gapPage>0,advice:"Voriger offener Artikel.");
+        Button(Left,270,49,35,"‹",()=>gapPage--,false,gapPage>0,advice:gapPage==0?"Das ist der erste offene Artikel.":"Voriger offener Artikel.");
         T($"Offene Posten   {gapPage+1} / {pages}",Left+54,288,239,17,Green,true);
-        Button(Left+298,270,49,35,"›",()=>gapPage++,false,gapPage+1<pages,advice:"Nächster offener Artikel.");
+        Button(Left+298,270,49,35,"›",()=>gapPage++,false,gapPage+1<pages,advice:gapPage+1==pages?"Das ist der letzte offene Artikel.":"Nächster offener Artikel.");
         T(product.Name,Left,332,Span,20,Ink,false,true);
         T($"Ziel {gap.Wanted}   ·   im Wagen {gap.Held}   ·   dazu {gap.Selected}",Left,366,Span,16,Ink);
         Hint($"{gap.Open} offen. {gap.Message}",Left,396,Span,Rust,16,19);
@@ -139,9 +139,11 @@ public partial class Hud
             y+=38;
         }
         if(pages>1){
-            Button(Left+295,330,52,33,"‹",()=>cartPage--,false,cartPage>0);
+            Button(Left+295,330,52,33,"‹",()=>cartPage--,
+                blocked:(cartPage>0)?null:"Du bist am Anfang der Liste.");
             T($"{cartPage+1}/{pages}",Left+295,385,52,15,Ink,true);
-            Button(Left+295,406,52,33,"›",()=>cartPage++,false,cartPage<pages-1);
+            Button(Left+295,406,52,33,"›",()=>cartPage++,
+                blocked:(cartPage<pages-1)?null:"Es gibt keine weiteren Einträge.");
         }
         if(route.Picks.Length==0)Hint(route.Left==0?"Alles eingepackt. Weiter zur Kasse.":"Prüfe Vorrat, Kapazität und Wagenlimit.",Left,358,Span,Ink,17,22);
         T($"Gesamt   {Euro.Show(bill.Cost)}   ·   {Metric(bill.Grams/1000d)} kg   ·   {Metric(bill.Millilitres/1000d)} l",Left,458,Span,17,Ink);

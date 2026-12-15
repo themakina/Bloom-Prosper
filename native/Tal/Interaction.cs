@@ -41,7 +41,72 @@ public partial class Hud
         }
     }
     string? visibleTip;
+    string valueAtPointer="",tipKey="";
+    int reasonIndex=-1;
+    void FocusReason(bool reverse){
+        DismissEdit();cursor=-1;
+        var list=hints.Where(t=>!t.allowed).ToList();
+        if(list.Count==0){reasonIndex=-1;App.Tell("Hier sind alle angezeigten Aktionen verfügbar.");return;}
+        reasonIndex=reasonIndex<0?(reverse?list.Count-1:0):(reasonIndex+list.Count+(reverse?-1:1))%list.Count;
+        QueueRedraw();
+    }
+    string HintTopic()=>tipKey!=""&&visibleTip!=null?tipKey:ContextTopic();
+    string TopicFor(string label)=>label switch{
+        "Info 0"=>"history","Info 1" or "Schnell supply"=>"inventory","Info 2" or "Info 3" or "Gießen"=>"water",
+        "Markthalle" or "Gang 0" or "Gang 1"=>"shopping_walk","Gang 2"=>"checkout","Gang 3"=>"pickup",
+        "Schnell jobs"=>"work","Schnell inbox"=>"post","Schnell find" or "Wissen suchen"=>"search",
+        "Beete"=>"garden","Saatgut"=>"sow","Düngen"=>"feed","Jäten"=>"weed","Ernten"=>"harvest",
+        "Bauen" or "Eigenbau"=>"construction","Ausruhen"=>"rest","Handel"=>"sale","Spielstände"=>"saving",
+        "Schubkarre kaufen"=>"basket",
+        _ when label.StartsWith("Großer Korb")=>"basket",_ when label.StartsWith("Mira buchen")=>"staff",
+        _ when label.StartsWith("Einkauf ")=>"supplies",
+        "Pflanzenbuch"=>"book","Hofatlas"=>"atlas","Ausrüstung"=>"basket","Hofkasse"=>"bank",
+        _=>ContextTopic()
+    };
+    string FallbackTip(string label){
+        if(label is "Kontexthilfe" or "Hier mehr erfahren" or "Objekthilfe")return "Öffnet die Anleitung mit Voraussetzungen, Kosten und nächsten Schritten. Esc kehrt zur Auswahl zurück.";
+        if(label is "Rat im Menü" or "Hofrat im Wegweiser")return "Prüfe offene Probleme und mögliche Lösungen. Die Entscheidung bleibt bei dir.";
+        if(label is "Wissen suchen")return "Suche in Anleitungen, Pflanzen, Marktartikeln, Fachbegriffen, Einstellungen und Hofobjekten.";
+        if(label.EndsWith(".plus"))return "Erhöht die Menge um einen Schritt. Im Zahlenfeld kannst du den Wert direkt eingeben.";
+        if(label.EndsWith(".minus"))return "Verringert die Menge um einen Schritt. Im Zahlenfeld kannst du den Wert direkt eingeben.";
+        if(label is "×" or "Schließen")return "Ansicht schließen und zum Hof zurückkehren.";
+        if(label is "Weiter" or "›")return "Blättert zur nächsten Seite.";
+        if(label is "Zurück" or "‹")return "Zur vorherigen Ansicht zurückkehren.";
+        if(label.Contains("Favorit"))return "Eintrag merken oder aus den Favoriten entfernen.";
+        if(label.Contains("Speichern"))return "Speichert die aktuelle Auswahl. Prüfe vorher den Zielplatz.";
+        if(label.Contains("Lernweg"))return "Lerne am eigenen Hof. Du kannst pausieren, Schritte überspringen und später fortsetzen.";
+        if(label.StartsWith("Weiterlesen "))return "Lies die verknüpfte Anleitung. Über „Voriges Thema“ kommst du zurück.";
+        var spec=Spec.All.Values.FirstOrDefault(b=>b.Name==label);
+        if(spec!=null)return spec.Benefit;
+        string key=TopicFor(label);
+        return Explanation.All[key].Steps.Split(". ")[0]+".";
+    }
+    string ValueTip(string value){
+        string extra=value switch{
+            _ when value.Contains("€")=>"Betrag in Euro. Die Kasse enthält auch Finanzierungen. Im Zeitvergleich stehen Einnahmen und Ausgaben.",
+            _ when value.Contains("kWh")=>"Kilowattstunden geben die Energiemenge an. Eigenstrom reduziert den Zukauf.",
+            _ when value.Contains("mS/cm")||value.Contains("EC")=>"Leitfähigkeit als Hinweis auf gelöste Salze. Vergleiche den Messwert mit dem Grenzwert der Kultur.",
+            _ when value.Contains("Feuchte")=>"Bodenwasser in Prozent. Vergleiche die Mindestfeuchte der Kultur. Regen wirkt im Freien.",
+            _ when value.Contains("Güte")=>"Pflege, Nährstoffe, Fruchtfolge und Belastungen beeinflussen die Qualität.",
+            _ when value.Contains(" min")=>"Geschätzte Spielminuten. Laufwege und Arbeitsschritte beeinflussen die Gesamtdauer.",
+            _ when value.Contains("Stück")=>"Menge in Einheiten. Reservierte und bereits transportierte Ware ist nicht frei verfügbar.",
+            _=>FallbackTip(value)
+        };
+        return value+" · "+extra;
+    }
+    string FieldHint(){
+        var focus=GetViewport().GuiGetFocusOwner();
+        return fields.Values.FirstOrDefault(f=>f.Visible&&(f==focus||focus!=null&&f.IsAncestorOf(focus)))?.TooltipText??"";
+    }
+    void GuideTip(){
+        if(!V.HelpState.Tips||!HasCursor&&hoverAge<.45f)return;
+        var point=HasCursor&&cursor<hits.Count?hits[cursor].rect.GetCenter():hoverPoint;
+        var note=hints.LastOrDefault(x=>x.bounds.HasPoint(point));
+        if(note.label==null||note.allowed&&string.IsNullOrEmpty(note.tip))return;
+        Box(144,840,1312,49,Pine,10);T(note.tip??FallbackTip(note.label),160,864,1277,16,Milk,true);
+    }
     string FocusedHint(){
+        if(FieldHint() is {Length:>0} field)return field;
         if(HasCursor&&cursor<hits.Count){
             var h=hits[cursor];
             var note=hints.LastOrDefault(t=>t.label==h.label&&t.bounds.HasPoint(h.rect.GetCenter()));
@@ -50,17 +115,22 @@ public partial class Hud
         return visibleTip??"";
     }
     void HoverTip(){
-        visibleTip=null;
+        visibleTip=null;tipKey="";
         if(App.ResumeDraft!=null&&App.Panel is "" or "station" or "find" or "jobs" or "supply" or "inbox" or "info"&&(!InPanel||panelRect.Position.X>370)){
             Card(24,436,296,54,Pine,12);
             Button(32,444,280,38,"Entwurf fortsetzen    Strg + Y",App.ResumeDraft,false,true,true,16,"Fortsetzen");
         }
         bool focus=HasCursor&&cursor<hits.Count;
-        if(!focus&&(hoverAge<.45f||FieldAt(hoverPoint)))return;
+        var blocked=reasonIndex>=0?hints.Where(t=>!t.allowed).ElementAtOrDefault(reasonIndex):default;
+        if(blocked.label==null)reasonIndex=-1;
+        if(!focus&&reasonIndex<0&&(hoverAge<.45f||FieldAt(hoverPoint)))return;
         var h=focus?hits[cursor]:hits.LastOrDefault(x=>x.rect.HasPoint(hoverPoint));
-        Vector2 point=focus?h.rect.GetCenter():hoverPoint;
+        Vector2 point=reasonIndex>=0?blocked.bounds.GetCenter():focus?h.rect.GetCenter():hoverPoint;
+        if(reasonIndex>=0)DrawRect(blocked.bounds.Grow(3),Ochre,false,3);
         var extra=hints.LastOrDefault(t=>t.bounds.HasPoint(point)&&(!focus||t.label==h.label));
+        if(reasonIndex>=0)extra=blocked;
         bool locked=extra.label!=null&&!extra.allowed;
+        tipKey=TopicFor(extra.label??h.label??"");
         if(!locked&&!V.HelpState.Tips)return;
         string? text=h.label switch{
             "Hilfe"=>"Kontext öffnen, ohne den Entwurf zu verlassen. F1",
@@ -124,12 +194,17 @@ public partial class Hud
                 text=entry.Block!=""?entry.Block:entry.Reason+" · F1 für die nächsten Schritte";
             }
         }
+        if(text==null&&h.label!=null)text=FallbackTip(h.label);
+        if(text==null&&valueAtPointer!="")text=ValueTip(valueAtPointer);
         if(text==null)return;
         visibleTip=text;
-        float x=Math.Clamp(point.X-245,16,1060),y=point.Y>675?point.Y-101:point.Y+27;
-        Box(x,y,520,77,Pine,9,true);
-        T(locked?"VORAUSSETZUNG    /    F1":"KURZINFO    /    F1 für Details",x+14,y+16,489,13,locked?Ochre:Mint);
-        Hint(text,x+14,y+38,490,Milk,15,18);
+        float x=Math.Clamp(point.X-245,16,1060),y=point.Y>675?point.Y-146:point.Y+27;
+        if(fields.Values.Any(f=>f.Visible&&f.GetGlobalRect().Intersects(new Rect2(x,y,520,114)))){
+            x=point.X>800?18:1062;y=point.Y>465?113:650;
+        }
+        Box(x,y,520,114,Pine,9,true);
+        T(locked?"GESPERRT    /    F1 Hilfe    ·    F8 nächste Sperre":"F1 Details    /    Umschalt + F1 fixieren",x+14,y+16,489,13,locked?Ochre:Mint);
+        Paragraph(text,x+14,y+39,490,Milk,4,15,18);
     }
 }
 
@@ -138,9 +213,10 @@ public partial class Hud
     int cursor=-1;
     string keyboardMenu="";
     internal bool HasCursor=>cursor>=0&&App.Panel==keyboardMenu;
-    internal void ClearCursor(){cursor=-1;}
+    internal void ClearCursor(){cursor=reasonIndex=-1;visibleTip=null;}
     internal bool KeyboardAction(InputEventKey key){
         if(!HasCursor&&key.Keycode!=Key.F6)return false;
+        reasonIndex=-1;
         int n=hits.Count;
         if(n==0){ClearCursor();return false;}
         if(key.Keycode==Key.Escape){ClearCursor();return true;}
@@ -158,7 +234,7 @@ public partial class Hud
         keyboardMenu=App.Panel;return true;
     }
     void DrawCursor(){
-        if(!HasCursor||cursor>=hits.Count){ClearCursor();return;}
+        if(!HasCursor||cursor>=hits.Count){cursor=-1;return;}
         var r=hits[cursor].rect;
         DrawRect(r.Grow(3),Ink,false,5);DrawRect(r.Grow(3),new("fff2a1"),false,2.4f);
     }
