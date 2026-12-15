@@ -3,10 +3,33 @@ namespace Tal;
 
 public partial class Main
 {
+    void SceneryChecks(Valley trial)
+    {
+        var one=new Landscape();var two=new Landscape();var other=new Landscape();
+        try{
+            var original=ValleyStore.Encode(trial);
+            one.Build(263);two.Build(263);other.Build(264);
+            Must(one.Horizon!=null&&one.Horizon==two.Horizon&&two.Horizon!=other.Horizon,
+                "Umgebungsdaten mit anderem Seed geteilt");
+            Must(one.Field!=two.Field&&two.Field!=other.Field,"Bodenmaske über Weltwechsel geteilt");
+            one.Sync(trial);two.Sync(trial);
+            one.Density(0);two.Density(3);
+            Must(one.DrawnGrass>0&&one.DrawnGrass<two.DrawnGrass,"Instanzdaten geteilt");
+            one.CullMeadow(new(0,3,0));
+            int active=one.SectorCount;
+            one.CullMeadow(new(0,79,0));
+            Must(active>0&&one.SectorCount==0,"Entfernte Wiesen noch aktiv");
+            one.CullMeadow(new(0,3,0));
+            Must(one.SectorCount==active&&ValleyStore.Encode(trial).SequenceEqual(original),"Rückkehr aus der Vogelperspektive");
+            GD.Print($"OK TALRAND · Welt 263 zweimal, 264 getrennt, Wiesenabschnitte {active} → 0 → {one.SectorCount}");
+        }finally{one.Free();two.Free();other.Free();}
+    }
+
     IEnumerable<int> WeatherChecks()
     {
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");
         var wild=Valley.Create(263);
+        SceneryChecks(wild);
         wild.SetNature(HabitatSettings.Active);
         for(int i=0;i<12*wild.F.Options.Length;i++)Must(wild.Finish().Ok,"Brachfläche");
         wild.F.Weather="sun";wild.F.Minutes=720;

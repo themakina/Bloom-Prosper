@@ -75,6 +75,7 @@ public partial class Main
             var save=ValleyStore.Encode(V);
             double buildMs=watch.Elapsed.TotalMilliseconds;
             for(int i=0;i<6;i++)yield return 0;
+            if(args.Contains("--tal-geometrie"))World.GeometryBudget(name);
             var durations=new double[frames];
             var draws=new long[frames];var primitives=new long[frames];var objects=new long[frames];
             var cpu=proc.TotalProcessorTime;

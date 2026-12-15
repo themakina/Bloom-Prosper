@@ -13,7 +13,7 @@ public partial class Landscape
         float Next(float a,float b)=>a+(b-a)*random.NextSingle();
         const float turn=2.399963f;
         var leaf=new Color("789944");
-        void Blade(Vector3 start,Vector3 run,float h,float width,Color ink,bool far)
+        void Blade(Vector3 start,Vector3 run,float h,float width,Color ink,bool far,bool outline=false)
         {
             var w=run.Cross(Up).Normalized()*width;
             var tip=start+Up*h+run;
@@ -27,6 +27,7 @@ public partial class Landscape
             m.Quad(b,b+1,b+2,b+3);
             m.Face(b+3,b+2,b+4);
             if(far)m.Far(b,b+1,b+4);
+            if(outline)m.Horizon(b,b+1,b+4);
         }
         if(flowers){
             for(int i=0;i<4;i++){
@@ -40,6 +41,7 @@ public partial class Landscape
                 m.Add(stalk-w,Up,leaf);
                 m.Quad(stem,stem+1,stem+2,stem+3);
                 m.Far(stem,stem+1,stem+2);
+                if(i<2)m.Horizon(stem,stem+1,stem+2);
                 for(int j=0;j<3;j++)
                     Blade(foot.Lerp(stalk,.18f*j),Radial(a+j*turn)*Next(.043f,.082f),Next(.03f,.08f),.012f,leaf,false);
                 var n=(Up+Radial(a)*Next(.1f,.68f)).Normalized();
@@ -62,6 +64,7 @@ public partial class Landscape
                     m.Face(b,b+1,b+2);m.Face(b,b+2,b+3);
                     m.Face(disc,b,disc+1+((j+1)%count)*4);
                     if(i!=3)m.Far(disc,b+1,b+3);
+                    if(i<2&&j%2==0)m.Horizon(disc,b+1,b+3);
                 }
             }
         }else{
@@ -73,7 +76,7 @@ public partial class Landscape
                 for(int j=0;j<4;j++){
                     var dir=Radial(j*turn+a*.67f);
                     var p=foot+dir*.012f;
-                    Blade(p,dir*Next(.04f,.114f),h*Next(.45f,1.14f),Next(.005f,.012f),hue,j<2);
+                    Blade(p,dir*Next(.04f,.114f),h*Next(.45f,1.14f),Next(.005f,.012f),hue,j<2,j==0);
                 }
                 if(i==1){
                     var end=foot+Up*(h*1.23f)+Radial(a)*.042f;

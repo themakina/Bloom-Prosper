@@ -97,7 +97,10 @@ public partial class WeatherView : Node3D
         return mesh;
     }
 
-    static MeshInstance3D Precipitation(string label,int count,bool flakes)
+    static readonly Dictionary<(int,bool),ArrayMesh> sheets=[];
+    static Shader? rainfall,cloudField;
+    static Texture2D? densityMap;
+    static ArrayMesh Drops(int count,bool flakes)
     {
         var random=new Random(flakes?3277:1657);
         var points=new Vector3[count*4];
@@ -116,10 +119,16 @@ public partial class WeatherView : Node3D
             indices[t]=b;indices[t+1]=b+1;indices[t+2]=b+2;
             indices[t+3]=b+2;indices[t+4]=b+1;indices[t+5]=b+3;
         }
-        var mat=new ShaderMaterial {Shader=new Shader{Code=Fall}};
+        return Assemble(points,uv,indices,colors);
+    }
+
+    static MeshInstance3D Precipitation(string label,int count,bool flakes)
+    {
+        if(!sheets.TryGetValue((count,flakes),out var mesh))sheets[(count,flakes)]=mesh=Drops(count,flakes);
+        var mat=new ShaderMaterial {Shader=rainfall??=new Shader{Code=Fall}};
         mat.SetShaderParameter("flakes",flakes);
         return new(){
-            Name=label,Visible=false,Mesh=Assemble(points,uv,indices,colors),MaterialOverride=mat,
+            Name=label,Visible=false,Mesh=mesh,MaterialOverride=mat,
             // Shader displacement can reach the camera anywhere within the playable region.
             CustomAabb=new Aabb(new(-212,-52,-212),new(424,260,424)),
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off
@@ -234,8 +243,8 @@ public partial class WeatherView : Node3D
             indices[j]=k;indices[j+1]=k+1;indices[j+2]=k+2;
             indices[j+3]=k+2;indices[j+4]=k+1;indices[j+5]=k+3;
         }
-        var mat=new ShaderMaterial { Shader=new Shader{Code=Clouds},RenderPriority=-115 };
-        mat.SetShaderParameter("field",Density());
+        var mat=new ShaderMaterial { Shader=cloudField??=new Shader{Code=Clouds},RenderPriority=-115 };
+        mat.SetShaderParameter("field",densityMap??=Density());
         return new(){
             Name="Wolken",Mesh=Assemble(points,uv,indices),MaterialOverride=mat,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off

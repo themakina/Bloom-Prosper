@@ -170,6 +170,7 @@ public partial class WorldView
         clearance=instant?lift:Math.Max(lift,clearance*MathF.Exp(-8*dt));
         eye.Y+=clearance;
         Eye.Position=eye;
+        land.CullMeadow(eye);
         Eye.LookAt(aim);
         RevealPlayer(v,eye,dt,instant);
     }
