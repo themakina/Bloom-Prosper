@@ -11,7 +11,7 @@ public enum InferenceProfile { Cpu, Hybrid, Gpu }
 // The player owns the server and model. Only the loopback port and a restricted model name
 // are configurable. Connection details are device preferences, never read from a save.
 public sealed record ModelEndpoint(bool Enabled=false,int Port=8080,string Name="qwen4-35b-a3b",
-    InferenceProfile Profile=InferenceProfile.Cpu,int Seconds=30,int ReserveMb=512,int VideoLimitMb=4096)
+    InferenceProfile Profile=InferenceProfile.Cpu,int Seconds=60,int ReserveMb=512,int VideoLimitMb=4096)
 {
     public bool Valid()=>Port is >=1024 and <=65535&&Name is {Length:>0 and <=96}&&
         Name.All(c=>char.IsAsciiLetterOrDigit(c)||c is '-' or '.' or '_' or '/' or ':')&&!Name.Contains("..")&&

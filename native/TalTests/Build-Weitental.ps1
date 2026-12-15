@@ -50,6 +50,7 @@ try {
         }
     }
     Copy-Item -LiteralPath 'native/Licenses' -Destination $folder -Recurse
+    Copy-Item -LiteralPath 'native/TalTests/Start-Modell.ps1' -Destination $folder
     Copy-Item -LiteralPath 'native/TalTests/SPIELSTART.txt' -Destination $folder
     Copy-Item -LiteralPath 'native/TalTests/Test-Weitental.ps1' -Destination (Join-Path $folder 'Spieltest.ps1')
     Copy-Item -LiteralPath 'native/TalTests/Bildvergleich.ps1' -Destination $folder
