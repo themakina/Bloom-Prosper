@@ -1,0 +1,43 @@
+using Tal;
+using System.Globalization;
+CultureInfo.CurrentCulture=CultureInfo.GetCultureInfo("de-DE");
+int states=0,cards=0,tips=0,steps=0;
+long index=0,checks=0;
+foreach(var name in args){
+ var original=ValleyStore.Decode(File.ReadAllBytes(name));
+ var bytes=ValleyStore.Encode(original);
+ var clock=System.Diagnostics.Stopwatch.StartNew();
+ var offers=original.Possibilities().ToDictionary(x=>x.Key);
+ var advice=original.Counsel().ToArray();
+ if(offers.Count!=Explanation.All.Count||!advice.SequenceEqual(original.Counsel()))throw new Exception("Wiederholung "+name);
+ foreach(var a in advice)if(!offers.ContainsKey(a.Topic)||!offers.ContainsKey(a.Alternative)||a.Site>0&&original.By(a.Site)==null)throw new Exception("Ziel "+name);
+ foreach(var c in offers.Values){
+   var info=Explanation.All[c.Key];
+   if(!offers.ContainsKey(info.First)||!offers.ContainsKey(info.Second)||c.Site>0&&original.By(c.Site)==null||c.Planned&&c.Ready)throw new Exception(c.Key);
+   if(string.IsNullOrWhiteSpace(original.Discovery(c)))throw new Exception("Status");
+ }
+ clock.Stop();index+=clock.ElapsedTicks;
+ if(!bytes.SequenceEqual(ValleyStore.Encode(original)))throw new Exception("Sicht verändert Hof "+name);
+ foreach(var level in Enum.GetValues<HelpLevel>()){
+  var v=ValleyStore.Decode(bytes);
+  v.ConfigureGuide(v.HelpState with{Level=level});
+  v.Remember("topic/harvest",launch:true);
+  v.FlushNotes();
+  v=ValleyStore.Decode(ValleyStore.Encode(v));
+  if(!v.HelpState.Shelf.Opened.Contains("harvest")||v.HelpState.Level!=level)throw new Exception("Profil");
+  var control=ValleyStore.Decode(bytes);
+  for(int i=0;i<80;i++){control.Advance(.25);v.Advance(.25);}
+  v.S.Guide=control.S.Guide;
+  if(!ValleyStore.Encode(control).SequenceEqual(ValleyStore.Encode(v)))throw new Exception("Veränderte Regeln "+level+" "+name);
+  checks++;
+ }
+ foreach(var k in Valley.Courses.Keys){
+  var v=ValleyStore.Decode(bytes);v.StudyCourse(k,true);
+  v=ValleyStore.Decode(ValleyStore.Encode(v));
+  v.SkipLesson();v.StudyCourse("");v=ValleyStore.Decode(ValleyStore.Encode(v));v.StudyCourse(k);
+  if(v.HelpState.Steps[k]!=1||v.HelpState.Progress(k).Skipped!=1)throw new Exception("Fortsetzung "+k+" "+name);
+  steps++;
+ }
+ states++;tips+=advice.Length;cards+=offers.Count;
+}
+Console.WriteLine($"OK Altstände · {states} Dateien · {cards} Einträge und {tips} Hinweise ohne Änderung des Hofes · {steps} Kurswiederaufnahmen · {checks} identische Fortsetzungen über vier Profile");

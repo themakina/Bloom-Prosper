@@ -1,6 +1,9 @@
 Build succeeded.
     0 Warning(s)
     0 Error(s)
+OK Automatik · Regenstation und Gewächshaus, Prognose, Neuladen, 5 l echte Abgabe, Wiederholung wartet auf neue Abgabe
+OK KÜHLTRANSPORT · Schuppen, Kühlzelle, Beet, Saat, Gießen, Ernte, Fracht, Fortsetzung während der Fahrt, Entladung und Lieferplan
+OK Hofkasse · 25 Euro Kredit, Warnschwelle für nächste Rate bis auf einen Cent geprüft
 OK HOFRAT · Budget, Kapazität, Nachtverlust, sechs Ladungen, Priorität, Ziele, Profil, Verlauf und beschädigte Daten
 OK Feindosierung · 1,7 + 2,8 l, 45 × 0,1 l, Teilfüllung, Sparrunde, Mischziele, Zahlenformate und Speicherschutz
 OK Raten · 25074 Tilgungspläne gegen unabhängige Centrechnung · drei Laufzeiten × drei Zinssätze
@@ -36,7 +39,7 @@ OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saa
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
 OK Gartenroute · vier Beete · 62.04 m / 96.10 min → 29.66 m / 52.90 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.05 ms
+OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.29 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK Chargenprüfung · 5 Äpfel, 2 gesperrt, 3 verkauft, 1 teilfreigegeben, 2 fällige Stück verloren · Beleg und Gegenprüfung
 OK Prüflos · Sammelsperre mit Nachprüfung, Kühlung, Lagerkapazität, Fristen, Transport und Teilfreigabe

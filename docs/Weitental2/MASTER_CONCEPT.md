@@ -1,4 +1,8 @@
-# Bloom & Prosper – Master-Konzept und Roadmap 0.2.0.25
+# Bloom & Prosper – Master-Konzept und Roadmap 0.2.0.26
+
+## 0.2.0.26 · Spielerführung
+
+Anleitungen, Suche und Möglichkeiten teilen dieselben Tätigkeiten und Ziele. Hilfe folgt den tatsächlichen Regeln. Der Spieler entscheidet und erteilt den Auftrag selbst. Die Unterstützung ist pro Hof unabhängig von der Schwierigkeit wählbar.
 
 ## 0.2.0.25 · Entscheidungen vor der Nacht
 

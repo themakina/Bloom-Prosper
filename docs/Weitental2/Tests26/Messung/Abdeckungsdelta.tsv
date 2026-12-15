@@ -1,0 +1,12 @@
+Pfad	Symbol	Checks alt	TalTests alt	Vereinigung alt	Checks neu	TalTests neu	Vereinigung neu
+native/TalCore/Counsel.cs	Tal.ReadingList.Copy()	–	–	–	0	1	1
+native/TalCore/Counsel.cs	Tal.ReadingList.Valid()	–	–	–	0	1	1
+native/TalCore/Counsel.cs	Tal.ReadingList.Valid().Unique(List < string >,int,bool)	–	–	–	0	1	1
+native/TalCore/Counsel.cs	Tal.Valley.Counsel(decimal ?)	–	–	–	0	1	1
+native/TalCore/Counsel.cs	Tal.Valley.Discovery(Opportunity)	–	–	–	0	1	1
+native/TalCore/Counsel.cs	Tal.Valley.Remember(string,bool,bool)	–	–	–	0	1	1
+native/TalCore/Counsel.cs	Tal.Valley.RequiredCash	–	–	–	0	1	1
+native/TalCore/Counsel.cs	Tal.Valley.SaltyBed()	–	–	–	0	1	1
+native/TalCore/Counsel.cs	Tal.Valley.Spending(decimal)	–	–	–	0	1	1
+native/TalCore/Counsel.cs	Tal.Valley.Suggestions(decimal ?)	–	–	–	0	1	1
+native/TalCore/Walkthrough.cs	Tal.GuidanceOptions.Shelf	–	–	–	0	1	1

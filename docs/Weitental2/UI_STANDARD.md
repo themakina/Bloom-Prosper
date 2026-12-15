@@ -1,5 +1,11 @@
 # Bedienstandard und Mechanikprüfung für Bloom & Prosper
 
+## 0.2.0.26 · Abnahme neuer Tätigkeiten
+
+Prüfe für jede Funktion Auffindbarkeit, Zugang, Nutzen, Bedienung, Voraussetzungen, Sperrgrund, Folgen und Querverweise. Pflege den Einstieg in Opportunities.cs, die Anleitung in Wegweiser.psv und das Ziel in Journey.cs. Kosten und Zeiten kommen aus derselben Vorschau wie der Auftrag. Geplante Inhalte bleiben erkennbar.
+
+Die Freigabe prüft mit Methoden.dll --hilfe native die Menüfälle, Sperrgründe und Ziele. Der Client prüft Anleitungen und Rückwege mit --tal-check --tal-ux sowie alle Einstiege mit --tal-check --tal-hilfeziele. Eine menschliche Abnahme erfordert einen tatsächlichen Spieltest.
+
 ## 0.2.0.25 · Entwürfe und Rückwege
 
 Die Tabelle „Stufen vergleichen“ trennt Netzbedarf und Kosten je Anlage von den tatsächlich erwarteten Ausgaben aller Anlagen. Grenzen werden in Cent eingegeben. Die gewählte Stufe und das Limit wirken in dieser Ansicht erst nach Bestätigung. Das Verlassen des Vergleichs ohne Übernahme behält die bisherigen Einstellungen bei.

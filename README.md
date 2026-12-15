@@ -1,8 +1,10 @@
 # Bloom & Prosper – Deine Welt, dein Hof
 
-**0.2.0.25 · Kühlung und Auslieferung · 15. Dezember 2026 · Windows x64**
+**0.2.0.26 · Hilfe direkt am Hof · 15. Dezember 2026 · Windows x64**
 
 [Einstieg in die neuen Spielwege](WEITENTAL.md) · [Anforderungsregister](Anforderungsregister.html) · [Prüfbericht](docs/Weitental2/TESTING.md)
+
+Mit **F1** öffnest du die Anleitung zum aktuellen Menü. **Strg + K** findet auch Spielobjekte, Produkte und Tasten. **F8** zeigt Sperrgründe. Unter **Hilfe → Lernwege** übst du am eigenen Hof. Der **Hofrat** erklärt aktuelle Probleme und führt zu möglichen Lösungen.
 
 Unter **Handel → Lieferungen → Kühltechnik** vergleichst du die Stromkosten, den Zeitgewinn für deine Ware und die Folgen für andere Schuppen. **Alternativen prüfen** zeigt bei einer blockierten Tour bis zu drei mögliche Fahrten. Aus Hofkasse und Wasserbuch führt ein direkter Rückweg zur vorherigen Auswahl. [Kühlung und Touren im Detail](docs/Weitental2/FRISCHE.md)
 

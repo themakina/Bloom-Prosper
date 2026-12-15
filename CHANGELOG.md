@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.2.0.26 · Hilfe direkt am Hof
+
+- Anleitungen, Kostenansichten, Wissenssuche, Vergleiche, Favoriten und Hofrat verknüpft.
+- Sperrgründe, Tastaturzugang, Objektmenüs und zusätzliche Lernwege eingeführt. Überlappende Marktziele und einen fehlenden Einstieg in den Absatzvergleich behoben.
+- Entdeckungen, Hinweise und Kurse je Hof gesichert. Frühere Spielstände, alle 45 Systemabschnitte und bisherige Tests erhalten.
+
 ## 0.2.0.25 · Kühlung und Auslieferung
 
 - Drei Kühlstufen und das Tageslimit lassen sich vor der Übernahme mit denselben Regeln wie bei der Nachtabrechnung vergleichen. Die Anzeige trennt benötigten Netzstrom, wirklich anfallende Hofkosten, Zeitgewinn und heute fällige Ware.

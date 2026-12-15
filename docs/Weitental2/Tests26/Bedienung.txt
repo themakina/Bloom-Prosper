@@ -1,1 +1,8 @@
+OK Fehler erkannt · ohne Sperrgrund
+OK Fehler erkannt · Sprungziel fehlt · ShowDispatch
+OK Fehler erkannt · Menü ohne Hilfe · future
 OK BEDIENPRÜFUNG · 34 Menüfälle · 58 Navigationsziele · 749 Schaltflächenaufrufe, 205 mit Sperrgrund · 118 Feldaufrufe
+OK Altstände · 30 Dateien · 1920 Einträge und 37 Hinweise ohne Änderung des Hofes · 600 Kurswiederaufnahmen · 120 identische Fortsetzungen über vier Profile
+Hof Neustart · 1244 Ziele · 90% Schrift · 80% Fenster
+Hof Schaugarten · 1265 Ziele · 120% Schrift · 113% Fenster
+OK HILFEZIELE · 128 Einstiege · 238 gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen

@@ -1,4 +1,10 @@
-# Technische Qualitätsprüfung 0.2.0.25
+# Technische Qualitätsprüfung 0.2.0.26
+
+[177 Prüfentscheidungen](docs/Hofgarten/Methoden-0.2.0.26.tsv) · [Messung](docs/Weitental2/Tests26/Messung/Abdeckung.json) · [Analysator](docs/Weitental2/Tests26/Analyse/Diagnosen.tsv)
+
+108 geänderte und 69 neue Symbole gegenüber 0.2.0.25. Die Kernprüfungen erreichten 964 von 970 messbaren Routinen in TalCore und 146 von 146 in Core. Kein zuvor geprüfter Aufruf ging verloren. Der erweiterte SDK-Analysator meldete 637 Befunde. Ergebnisse zu Windows und manueller Bedienung stehen aus.
+
+## Technische Qualitätsprüfung 0.2.0.25
 
 [Prüfergebnisse](docs/Weitental2/TESTING.md) · [45 Prüfentscheidungen](docs/Hofgarten/Methoden-0.2.0.25.tsv) · [SDK-Diagnosen](docs/Weitental2/Tests25/Analyse/Diagnosen.tsv)
 

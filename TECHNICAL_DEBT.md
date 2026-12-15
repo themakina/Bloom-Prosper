@@ -1,4 +1,8 @@
-# Technische Altlasten · 0.2.0.25
+# Technische Altlasten · 0.2.0.26
+
+Bedienung 0.2.0.26 · Die Quellprüfung erkennt fehlende Sperrgrund-Argumente, Menüfälle und Navigationsziele. Für einzelne Kennzahlen und Sonderfälle greifen allgemeine Menütexte. Verständlichkeit, Lesbarkeit und die fachliche Passung jeder Alternative bleiben einzeln zu prüfen.
+
+## Technische Altlasten · 0.2.0.25
 
 Die [Messwerte 0.2.0.25](CODE_QUALITY.md) betreffen Linux. Die Kühlvorschau berechnet alle Schuppen in Nummernfolge. Der Client hält das Ergebnis nur bis zum nächsten Wechsel von Hof, Revision, Schuppen oder Limit vor. Bei vielen Chargen die Bedienzeit vor allem beim Ziehen des Reglers auf Windows messen. Die Tourplanung prüft bis zu drei verfügbare Alternativen auf Anforderung. Die Kombination mehrerer gleichzeitig geänderter Vorgaben und ein vollständiger Vergleich aller Lagerziele bleiben offen.
 

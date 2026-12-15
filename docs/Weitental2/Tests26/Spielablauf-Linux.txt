@@ -81,3 +81,4 @@ OK HOFKOPIE · Vorschau, Sicherung, freier Platz, Original und Rückkehr
 OK BEENDEN · Ton · Speichern · Beenden
 OK ZONEN UND PROFILE · Zone · Baum · Name · Neustart · Löschen
 OK WEITENTAL NEUSTART · Übergabe einmal · 43.26 €
+OK HILFEZIELE · 128 Einstiege · 238 gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen

@@ -1,5 +1,9 @@
 # Projektstand
 
+## 0.2.0.26 · 15. Dezember 2026
+
+64 Hilfethemen, Hofrat und 20 Lernwege im Windows-Export. [Ergebnis und offene Prüfungen](docs/Weitental2/TESTING.md) · [Funktionsregister](Anforderungsregister.html). Die menschliche Spielprüfung bleibt offen.
+
 ## 0.2.0.25 · 15. Dezember 2026
 
 [Spielwege](WEITENTAL.md) · [Register](FEATURE_REGISTRY.md) · [Prüfungen](docs/Weitental2/TESTING.md)

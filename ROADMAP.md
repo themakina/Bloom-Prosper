@@ -1,5 +1,7 @@
 # Roadmap für Windows x64
 
+[Stand 0.2.0.26](PROJECT_STATUS.md) · **Nächste Prüfung**. Unbegleiteter Erstverkauf unter Windows und ein fortgeschrittener Hof mit knapper Liquidität, Wasseraufbereitung und Lieferplan. Unklare Zahlen, Rückwege und fehlende Kostenfolgen in BP-130 bis BP-142 nachführen.
+
 [Stand 0.2.0.25](PROJECT_STATUS.md) · **Nächster Schwerpunkt nach den Rückwegen und der Kühlplanung.** Mehrere Baustellen sollen dieselben Teile am Hof zuverlässig untereinander aufteilen können. Zwei Entwürfe dürfen denselben Vorrat ansehen. Eine verbindliche Reservierung muss die noch verfügbare Menge für die andere Baustelle mindern und nach Abbruch wieder freigeben. Vor dem Ausbau auf feste Termine und Nachschub mit Lieferzeit die Fälle Teilmenge, Rücktransport, Laden und erneute Bestellung prüfen. BP-017, BP-021, BP-062, BP-131.
 
 Bei der Logistik bleiben komplexe Umwege und die zeitliche Entwicklung von Beständen offen. Die drei Vorschläge prüfen einzelne Änderungen am aktuellen Entwurf. Künftige Warenzugänge und verändertes Wetter über mehrere Tage sind darin nicht enthalten.
