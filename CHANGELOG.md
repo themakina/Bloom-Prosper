@@ -1,0 +1,180 @@
+# Änderungen
+
+## 0.2.0.23 · 15. Dezember 2026
+
+- Saatgut für ein oder mehrere Beete planen. Der Vorschlag verrechnet freie, bestellte und eingepackte Portionen und vergleicht Packungspreise einschließlich Mengenrabatt.
+- Einkaufslisten und Baumaterialien im Markt gemeinsam ablaufen. Auf der Karte sind Gangfolge und Weg sichtbar. Ein Wagenlimit und freiwillige Teilkäufe erleichtern knappe Einkäufe. Bezahlung und Transport bleiben eigene Entscheidungen.
+- Über den Beleg zur Verwendung springen. Acht weitere Lernwege, Fachwörter mit Beispielen und aktuelle Hofdaten ergänzen die Hilfe. Die Lernansicht zeigt ausgelassene Schritte.
+- „Rest prüfen“ zeigt fehlende Stücke und Ursachen. Artikel lassen sich vorziehen. Wer Gläser und Saatgut auf der Liste hat, kann ohne Küche bereits die Saat kaufen oder aus der Restliste die Küche planen.
+- Suche in Fachmarkt, Begriffen und Möglichkeiten berücksichtigt beim Tippfehler auch versehentlich entstandene Buchstabenpaare wie „oe“ in „Proent“.
+
+## 0.2.0.22 · 15. Dezember 2026
+
+- **Hilfe im Spiel** führt vom aktuellen Menü über Ursache, Voraussetzungen und Folgen zu einem passenden Werkzeug. 43 Themen mit Querverweisen, Lesemarken und Favoriten. Acht Lernwege werten echte Hofzustände aus.
+- **Markt besuchen** führt zur Wagenstation. 158 Angebote, davon 96 Kübelpflanzen für Gestaltung, vier produktive Apfelsorten, 36 Saatartikel, acht Werkzeuge, acht zusätzliche Bauteile sowie sechs weitere Waren. Gemeinsames Angebot für Bestellung und Abholung.
+- **Eigenbau** mit Lieferziel, Materialliste und drei Montagephasen je Modul. Einzelzustellung für 3,50 € zusätzlich zu Handtransport und Schichthilfe.
+- [Prüfungen und Grenzen](docs/Weitental2/TESTING.md)
+
+## 0.2.0.21 · 15. Dezember 2026
+
+Fachmarkt mit mehrteiliger Abholung, Hofleuchte aus Bausatz und einzeln bedienbare Anschlüsse. Dosierung bis 0,1 l, Wasserbuch mit Proben, Beetvergleich, Prüfsperren für Ernten, Hofpost und freiwillige Finanzierung mit Sanierung. [Einstieg](README.md) · [Nachweise](docs/Weitental2/TESTING.md).
+
+> 3D · 0.2.0.20 · Gießziele pro Beet und Fläche, Sparrunde, gespeicherte Dosierung und automatisierte technische Messungen. [Prüfstand und Grenzen](docs/Weitental2/TESTING-0.2.0.20.md). Windows-Spielabnahme offen.
+
+> 3D · 0.2.0.19 · Vier Profile, zwölf Einzelwerte, Bildzeitmonitor, Export und spielbarer Schaugarten. Tageslicht, Wiesendichte, Ufer, Regen und Feuchte sichtbarer. Sicherungsvorschau und Prüfung konkurrierender Schreibvorgänge. [Ablauf](docs/Weitental2/GRAFIK.md) · [Prüfungen](docs/Weitental2/TESTING.md).
+
+## 0.2.0.18 · Frischelogistik und Dorfrunden · 14. Dezember 2026
+
+- Lieferungen an bis zu vier Haustüren, auf Wunsch mit bezahlter Hilfe. Gleiche Chargen am Markt, am Stand und auf der Tour nach Zeit, Weg und Erlös vergleichen. Abbruch und Laden erhalten Teilzahlungen.
+- Haushalte kaufen nach Etat, Frische, Vorrat und Vorlieben. Eigene Preiswahl am Stand. Die frühere künstliche Obergrenze entfällt. Automatische Regionalabnahme bleibt möglich.
+- Eigene Kühlzellen und Solardächer am Geräteschuppen, Tageslimits, Komposter am Haus, tatsächliche Umlagerungen und Herkunftsbelege bis zu gemischten Eingangsprodukten.
+- Nachtvorschau, freiwillige Lieferpläne, zeitlicher Kassenvergleich und direkter Zugriff auf gefährdete Ware. Preis- und Wegeabfragen nutzen gemeinsam berechnete Wege.
+- [Spielanleitung](docs/Weitental2/FRISCHE.md) · [Versuche](docs/Weitental2/TESTING-0.2.0.18.md) · [Aktuelle Entscheidungen](REGISTRY_AUDIT.md)
+
+## 0.2.0.17 · Hofatlas und Obstwiese · 14. Dezember 2026
+
+- Vier wählbare Apfelsorten mit Partnerwirkung, Erntefenster, sichtbarer Form und eigener Lagerdauer. Der bisherige Baum und der manuelle Start bleiben erhalten.
+- Gebinde einkaufen, Vorrat und Kosten prüfen, Apfelmus, Apfelsaft, Apfelgelee oder Apfelkraut herstellen und verkaufen. Drei passende Verpackungen mit Mengenrabatt, Grenzen und Speicherschutz.
+- 32 [Masterkataloge](docs/BloomContent/README.md), Hofatlas mit Suche, Verweisen und Maschinenvergleich, [Studio](BLOOM_STUDIO.md) mit isolierter Prüfung. Maschinenkauf bleibt ein späteres Paket.
+- [Prüfbericht](docs/Weitental2/TESTING-0.2.0.18.md) mit acht Obstszenarien, älteren Spielständen, Register- und Regressionskontrollen. Keine Abnahme auf Windows-Hardware.
+
+## 0.2.0.16 · Das Pflanzenbuch · 14. Dezember 2026
+
+- Zehn neue Beetkulturen, vier Küchenrezepte, veränderlicher Wasserbedarf, erste Standortkonkurrenz und Saatgewinn bei Erbsen und Buschbohnen.
+- Nachschlagewerk mit 231 Ausgangsnamen, Familien, Suche, Warnungen, Vergleich, Preisverlauf, Favoriten, Notiz und Erntechronik pro Hof.
+- Vier Pflanzmuster, neue 3D-Wuchsformen und Symbole, Küchengläser, Korb und Auslage. Alte Höfe erhalten keine zusätzlichen Waren oder Anfangserträge.
+- Elf Anbaupläne über je 100 Jahre, isolierte Datenentwürfe und [Prüfprotokolle](docs/Weitental2/TESTING-0.2.0.16.md).
+
+## 0.2.0.15 · Vom Teich zum Markt · 14. Dezember 2026
+
+- Öffentlicher Angelplatz mit Tageskarte, zwei Fischarten und Schutzbestand. In alten Orten ist der Einbau freiwillig.
+- Eigene Teiche mit frei wählbarem Winkel, drei Breiten, Jungfischen, Nachwuchs, Futter, Pflege und Schilf. Zugang am Steg auch bei breiten Becken.
+- Angelpose, Leine, schwimmender Bestand, Fang im Korb, sichtbare Marktware, Verderb, zwei Küchenrezepte und Verkauf am Hofstand.
+- Weniger Zeichenaufrufe für Gemeindewege und Beete am Dorfplatz. Die tatsächliche Bildzeit bleibt abhängig von Blick und Gerät.
+- Der Versionsvergleich prüft die Erweiterung des Ortsgenerators. Das Teichlabor sichert zwölf Betriebsverläufe zusätzlich zu den bisherigen Gartentests.
+
+## 0.2.0.14 · Erntewege · 14. Dezember 2026
+
+- Die Gartenroute bezieht Erträge, Teilwege, Müdigkeit, freie Lagerplätze und den Weg zur Haustür ein. Touren lassen sich einzeln betrachten.
+- Der Vergleich zeigt, wie viele Ladungen mit der eigenen Ausrüstung, dem großen Korb oder der Schubkarre nötig wären. Er bucht weder Geld noch Ware.
+- Bei wenig Platz kann man das passende Erntevolumen vorab auswählen. Die Figur prüft den Platz vor der Anfahrt. Das Auslassen eines Beets setzt eine laufende Lieferung nicht außer Kraft.
+- Am Beet stellt die Figur den Korb ab. Verschiedene Waren sind darin auch auf dem Rückweg sichtbar. Die Nahansicht bevorzugt bei der Handernte die Korbseite.
+- [Geprüfte Abläufe](docs/Weitental2/TESTING-0.2.0.18.md) · [92 Einzelvermerke](docs/Hofgarten/Methoden-0.2.0.14.tsv) · [Leistungsmessung im Ort](native/Tal/MarketProfile.cs)
+
+## 0.2.0.13 · Gartenroute und Nahansicht · 14. Dezember 2026
+
+- Ausstehende Gartenarbeiten auf der Karte prüfen, benachbarte gleichartige Aufträge tauschen oder auslassen. Brunnenstopps, Restweglänge, Menge und Zeit vor der Übernahme vergleichen.
+- Die Nahansicht folgt der arbeitenden Figur. Wasser, Saat und gelöste Erde reagieren auf den Auftrag. Eine dichte Aussaat behält Bewegung und Ton bis zur zweiten Handbewegung.
+- Die Füße folgen dem Untergrund und die Schubkarre berücksichtigt die Geländeform. Laufende Schritte und Reservierungen bleiben bei der Umplanung erhalten.
+- [Geprüfte Abläufe](docs/Weitental2/TESTING-0.2.0.18.md) · [90 Einzelvermerke](docs/Hofgarten/Methoden-0.2.0.13.tsv)
+
+## 0.2.0.12 · Bauen nach Maß · 14. Dezember 2026
+
+- Schuppen, Hofstand, Gewächshaus, Hühnerstall, Einkochküche und Regenstation lassen sich gradgenau drehen. Griff, Regler, Zahl und R arbeiten am selben Entwurf. Die Vorschau zeigt den Zugang vom Haus.
+- Der Geräteschuppen wächst in Breite und Tiefe. Jede der neun Größen hat ein gemeinsames Dach. Der Bauauftrag übernimmt vorhandene Module und die alte Objekt-ID. Der Zugang kann auf die alte Türzelle gelegt werden.
+- **Zuweg planen** schlägt einen veränderbaren Weg auf dem eigenen Grundstück vor. Bei der Bestätigung zählen nur neue Flächen. Das gilt auch beim Anschluss an bestehende Wege.
+- [Spielablauf und Archivprüfung](docs/Weitental2/TESTING-0.2.0.18.md) · [Codevergleich](docs/Hofgarten/Methoden-0.2.0.12.tsv).
+
+## 0.2.0.11 · Beete nach Maß · 14. Dezember 2026
+
+- Unter **Beete** sowie beim Bau von Wegen und Zäunen kannst du Punkte einzeln setzen, greifen, verschieben, einfügen und entfernen. Eine Bewegung lässt sich abbrechen oder wiederholen.
+- Umriss und bepflanzbare Fläche sind getrennt messbar. Ein Entwurf mit sich kreuzenden Beeträndern bleibt bis zur Korrektur gesperrt. Strecken zeigen Länge und tatsächliche Baukosten.
+- Vormerkungen enthalten die Punkte. Ältere Zeichenmodi bleiben unverändert. Vorlagen aus dem neuen Modus brauchen die aktuelle Spielversion.
+- [Linux-Spielablauf und Windows-Archiv](docs/Weitental2/TESTING-0.2.0.18.md) · [Vergleich der Symbole](docs/Hofgarten/Methoden-0.2.0.11.tsv).
+
+## 0.2.0.10 · Leben am Dorfplatz · 14. Dezember 2026
+
+- Historischer Gasthof, älteres Landhaus, Klinkergiebel, Sanierung und Neubau mit Adressen, sichtbarer Anwesenheit und gemeinsamer Platzgestaltung.
+- Bewohner treffen sich, erledigen Einkäufe und tragen Ware heim. Der Ortsname öffnet die Häuser und die Personenverfolgung.
+- Alte Ortsgeometrie bleibt beim Laden bestehen. Der Marktweg aus 0.2.0.9 wurde mit einer einzigen Zahlung abgeschlossen.
+- Die Alpha 3 liegt als Archivzweig vor. Einzelentscheidungen im Register, Übernahmesperre und Prüfungen zu Liquidität, Eigentum und Zeitreihen sind ergänzt.
+- Die [Softwaremessung](docs/Weitental2/TESTING-0.2.0.18.md) zeigt längere Bildzeiten. Zielhardware und Windows-Lauf bleiben offen.
+
+## 0.2.0.9 · Bauphasen, Bodenpflege und Hofpreise · 14. Dezember 2026
+
+- 24 speicherbare Entwürfe mit Kosten, Drehung, Versetzen und erneuter Prüfung. Vormerken funktioniert ohne Kaufkraft.
+- Ein enger Bestand bringt auf ausgelaugtem Boden weniger ein. Weitere Abstände sparen Wasser und begünstigen Unkraut. Die gekaufte Regenstation kann in Zehntellitern dosieren.
+- Centbeträge, eigener Hofpreis, Saatgutstaffeln und begrenzte Haushaltseinkommen. Ein alter Verkaufsweg aus 0.2.0.8 wurde erfolgreich fortgesetzt.
+- Heutige Wohnhäuser und Markt, Handpumpe, Geräte, Kleidung und Mauersegler. Kompass, Kamerafenster, Gesten, individuelle Achsen und Belegungen.
+- [Messwerte und Grenzen](docs/Weitental2/TESTING-0.2.0.18.md) einschließlich fünf aktiv bewirtschafteter Gärten über je 100 Jahre.
+
+## 0.2.0.8 · Ausruhen und Dorfhandel · 14. Dezember 2026
+
+- Die Uhr läuft über 23:59 Uhr weiter. Der Wecker ersetzt den früheren Tagesknopf. Pause und vorzeitiges Aufstehen bleiben möglich. Der Morgenhinweis führt zum Hofgeschehen.
+- Schlaf erholt die Figur. Hunger, Durst, Essen und Brunnenwasser sind an Zeit und Vorräte gekoppelt. Eine Ruhezeit lässt sich speichern und fortsetzen.
+- Dorfkundschaft bietet für passende Ware zeitlich begrenzte Preise. Bei Ankunft zahlen die Geschäfte aus ihrem Budget. Das Hofbuch zeigt den Preisverlauf. Mira kann die Übergabe übernehmen.
+- Der Archivtest prüft Git-Zweige und Dateiinhalt vor der Wiederaufnahme. [Tests und Grenzen](docs/Weitental2/TESTING-0.2.0.18.md)
+
+## 0.2.0.7 · Bewirtschaftung und Quellbestand · 14. Dezember 2026
+
+- Die acht Gartenkulturen haben drei Saatdichten. Vorschau, Aufträge, Reservierung, Wasser, Boden, Ernte, Darstellung und Speichern verwenden dasselbe Muster.
+- Die alte Tagesausgabe des Kerns ist im 3D-Hofbuch wieder erreichbar. Der Hofrat empfiehlt ein konkretes Ziel. F10 ermöglicht eine pausierte Kameraansicht.
+- Alle 2.226 lokal belegten Originale sind verknüpft. 898 Originaltexte und 364 HF-Definitionen aus Alpha 3 stehen noch aus. [Registerprüfung](REGISTRY_AUDIT.md)
+- [Bestandsschutz](BESTANDSSCHUTZ.md) vergleicht die Git-Stände, Symbole, Daten und Testaufrufe. Das Prüfen und Archivieren zusätzlicher Bundles löst keine Zusammenführung aus.
+
+## 0.2.0.6 · Regen und Bodenreserve · 14. Dezember 2026
+
+- Regen füllt freie Erde, offene Beete und Baumwurzeln. Später angelegte Beete übernehmen verbleibende Feuchte. Unter Glas fällt der direkte Regeneintrag weg.
+- Die Wasseransicht und der Beetinspektor zeigen die tatsächlichen Reserven. Die gekaufte Regenstation versorgt im Regen bei Bedarf nur trockene Kulturen unter Glas.
+- Wasserbedarf aller acht Kulturen, Regentage in Folge, Tankgrenze, Handarbeit, Folgetag, Speichern und Laden geprüft. [Prüfergebnisse](docs/Weitental2/TESTING-0.2.0.18.md)
+
+## 0.2.0.5 · Planung und Bedienung · 14. Dezember 2026
+
+- Einstellbare Geländepinsel, Pflaster und Kies, Abstände und Orientierung der Beetgruppen sowie modulare Schuppen mit verbindlicher Bestätigung.
+- Verschiebbare Seitenfenster, zwei UI-Profile, Suchfunktion, Rechtsklickaktionen, aufrufbare Entwürfe und Fokussteuerung. Rechteck, Pinsel und Freihand für die Auswahl vorhandener Beete.
+- Bestandsfilter, variable Verkaufsmenge bei mehreren freien Einheiten, Auftragsverfolgung, Meldungen und Saldobalken im Hofbuch.
+- Kaufbare Regenstation mit Reichweite, Schwelle, Literlimit, Verbrauchsvorschau, Filter und Wartung. Ersterwerb weiterhin aus eigenem Kapital.
+- [Abnahmestand und Grenzen](docs/Weitental2/UI_STANDARD.md) sowie [Testprotokolle](docs/Weitental2/TESTING-0.2.0.18.md). Ältere Stände bleiben in der Git-Historie.
+
+## 0.2.0.4 · Geländearbeiten · 14. Dezember 2026
+
+- Boden mit T anheben, abtragen, glätten, einebnen oder auf die Nullhöhe setzen. Vorschau mit Böschung, Vorrat und Kosten. Abbruch vor Abschluss bleibt kostenlos.
+- Terrassen für Beete und Gebäude, begehbare Hänge und geneigte Kieswege. Kosten, Laufzeit, Auswahl und Darstellung lesen dieselbe Höhe.
+- Beim Laden werden Werkzeugbreite, Kurvenart, Beetmodus und Geländeentwurf zurückgesetzt. Verbindliche Erdarbeiten laufen weiter.
+- Neuer [Statusabgleich](REGISTRY_AUDIT.md) und durchsuchbare [Arbeitsansicht](Anforderungsregister.html) mit Quell- und Testverweisen. Zusammenfassung der [Abnahmegrenzen](docs/Weitental2/TESTING-0.2.0.18.md).
+
+## 0.2.0.3 · Hofplanung und Transport · 14. Dezember 2026
+
+- Umriss und Pinsel für Gärten, Startpunkte im Meterraster und manuelle Auftragsvorschau.
+- Kurven, Freihandlinien und Breiten für Kies, verbundene Holzzäune, geprüfte Kosten und Rücknahme einer Strecke.
+- Ernterückweg, Lagerabholung, feste Lieferchargen, Rückgabe nach Abbruch und eine erwerbbare Schubkarre. Auftragskarten fokussieren die arbeitende Person.
+- Haus, Brunnen, Wiesen, Weganschlüsse, Figur, Transportanimation und Kamera überarbeitet.
+- Widersprüchliche Folgeaufträge bei Baumpflanzungen und ungültige Ladungslisten abgefangen. [Prüfbericht](docs/Weitental2/TESTING-0.2.0.18.md).
+
+## 0.2.0.2 · Zusammenhängender Hof · 14. Dezember 2026
+
+Der 3D-Zweig umfasst den manuellen Start, angrenzende Grundstückskäufe, Gartenarbeit, Dorfmarkt, Apfelbäume, Hühner, Nachzucht, Verarbeitung und die Betriebsübersicht. [Bisheriger Prüfbericht](docs/Weitental2/TESTING-0.2.0.2.md).
+
+## 0.2.0 · Sonnenhof für Windows · 13. Dezember 2026
+
+- Die neue verbindliche Auftragsfassung führt die ursprünglichen 45 und die ergänzenden 53 Abschnitte zusammen. Windows x64 ist die Hauptplattform. Browserstand 0.1.1 als Referenz gesichert.
+- Godot 4.5.1 .NET, unabhängigen C#-Kern und separate Tests eingerichtet. Vorhandene Hofgrafiken, Wachstumsbilder, Schriftarten und Katalogdaten übernommen.
+- Bewegung, priorisierbare Arbeitsfolge, Flächenbau, Boden, Fruchtfolge, acht Arten, Hennen, Handel, Küche, Lieferungen, Ziele, Tageswechsel und Berichte portiert.
+- Talbote mit vier Käuferprofilen, begrenzten Budgets, regionalen Anfragen und Entscheidungshistorie ergänzt.
+- Drei lokale Profile, komprimierte Sicherungen, Integritätsprüfung, Reservegenerationen und Einwegimport der bisherigen Spielstände eingeführt.
+- Erste Windows-Ausgabe mit Laufzeit und technischem Prüfskript erzeugt. Unter Linux ausgeführte Szene und separater Neustart erfolgreich. Windows-Abnahme offen.
+- Gleichzeitigen Ressourcenimport im Editor nach zwei Abbrüchen deaktiviert. Windows-Paket neu erzeugt und die grafische Prüfung unter Linux wiederholt.
+- [Register](FEATURE_REGISTRY.md), [Migrationsstand](MIGRATION.md), [Testprotokoll](TESTING.md) und die acht Phasen der [Roadmap](ROADMAP.md) aktualisiert.
+
+## 0.1.1 · Vom Beet ins Glas · 13. Dezember 2026
+
+- Rechteckige Flächen für Hacke und Bau ergänzt. Die Vorschau berücksichtigt Kosten und wartende Arbeiten. Ganze Gruppen lassen sich frei oder im Raster versetzen und gemeinsam zurücksetzen.
+- Wasserreserve, Nährstoffbedarf, Erholung freier Beete, Bodenkarte und eine Vormerkung pro Beet eingeführt. Die neue Pflege ist für übernommene Höfe zunächst ausgeschaltet.
+- Einkochküche für 90 Münzen mit drei Plätzen, Tomatensoße und Erdbeerkonfitüre ergänzt. Gläser sind in Lager, Markt, Lieferungen, Beratung und Tagesbilanz eingebunden.
+- 19 sortenspezifische Zwischenbilder, eigene Küchensymbole, zusätzliche Tastenkürzel und anpassbare Auswahlleisten ergänzt.
+- Die Bäuerin blieb bei Tastaturbewegung an nahen Hindernissen nicht zuverlässig stehen. Der Abstand zum Mittelpunkt blendete manche Hindernisse zu früh aus. Die Prüfung nutzt nun den tatsächlichen Umriss. Der Hinweis über freilaufenden Hennen erhält korrekte Zeigerkoordinaten.
+- Die Wegsuche vermeidet unnötige Vektoren und überspringt veraltete Einträge. Die dichte Testkarte enthält 58 Zäune.
+- Schema 3 mit Migration von Schema 1 und 2, zwei echten Referenzspielständen, 19 zusätzlichen automatisierten Tests und einer lokalen WebKitGTK-Prüfung eingeführt. Die Playwright-Prüfung wurde auf drei Browserkerne erweitert.
+
+## 0.1.0 · Erste Aussaat
+- Eigenständige Hoflandschaft und Bildsätze, lokale Schriftarten, modulare Projektstruktur.
+- Freie und gerasterte Beete, echte diagonale Reihen, 45-Grad-Vorschau, Rückgängig und Schutz belegter Flächen implementiert.
+- Bäuerin mit Wegfindung, Arbeitsfolge, Blickrichtungen, manueller Bewegung und Kamera verbunden.
+- Acht Kulturen, mehrfache Ernten, Pflege, Regen, Kompost, Fruchtfolge und drei Qualitätsstufen umgesetzt.
+- Rucksack, Lager, direkte Dorfmarktverkäufe, Nachfrage, Mengenwirkung, Ausbauten und Preiskurven ergänzt.
+- Hühnergruppe mit Fütterung, Streicheln, Wohlbefinden und Eiern, sieben Gartenobjekte sowie automatische Bewässerung ergänzt.
+- Freiwilliger Tag mit Bilanz, Marktänderungen, Berichtsarchiv und Kalender. Automatik startet nur auf Wunsch.
+- Hofbuch, Pflanzenübersicht mit Suche, Lieferungen, Meilensteine, Fotomodus mit PNG-Export, Klänge und Einstellungen ergänzt.
+- Drei Spielstände, lokale Sicherung, Export, Import und Migration des internen Vorläufers ergänzt.
+- Fehler in der Kollisionsprüfung benachbarter Felder korrigiert. Beim Bündeln wurden mehrere Geometriekonstanten aus einer gemeinsamen Deklaration übergangen. Einzelne Exporte, Prüfung beim Bau und Interaktionstests sichern die Korrektur.
+- Auswahlleisten lassen sich einklappen. Ein bestätigter Tageswechsel wartet auf die laufende Arbeitsfolge.

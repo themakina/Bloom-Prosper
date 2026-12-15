@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "id": "ware",
+  "name": "Waren und Produkte",
+  "minimum": 5000,
+  "maximum": 10000,
+  "topic": "BP-063",
+  "entries": [
+    {
+      "id": "ware.wolle",
+      "name": "Schurwolle",
+      "section": "Faser",
+      "links": [
+        "tier.schaf"
+      ],
+      "source": "spiel",
+      "description": "Vlies nach Sauberkeit trennen. Ausbeute nach Sortierung wiegen."
+    },
+    {
+      "id": "ware.garn",
+      "name": "Wollgarn",
+      "section": "Textil",
+      "links": [
+        "rezept.garn"
+      ],
+      "source": "spiel",
+      "description": "Garn in Strängen für regionale Handarbeit und Direktverkauf."
+    },
+    {
+      "id": "ware.honig",
+      "name": "Blütenhonig",
+      "section": "Lebensmittel",
+      "links": [
+        "pack.klein"
+      ],
+      "source": "spiel",
+      "description": "Ernte als Los mit Trachtgebiet. Abfüllung und Etikett dem Los zuordnen."
+    },
+    {
+      "id": "ware.wachs",
+      "name": "Bienenwachs",
+      "section": "Naturmaterial",
+      "links": [
+        "tier.biene"
+      ],
+      "source": "spiel",
+      "description": "Separates Nebenprodukt für Kerzen. Keine doppelte Honigbuchung."
+    },
+    {
+      "id": "ware.kerze",
+      "name": "Stabkerze",
+      "section": "Handwerk",
+      "links": [
+        "rezept.kerze"
+      ],
+      "source": "spiel",
+      "description": "Hofgeschenk aus Wachs. Materialverluste von verkaufsfähiger Ware trennen."
+    },
+    {
+      "id": "ware.milch",
+      "name": "Ziegenmilch",
+      "section": "Kühlware",
+      "links": [
+        "tier.ziege",
+        "innen.kuehlung"
+      ],
+      "source": "spiel",
+      "description": "Zeitpunkt und Kühlkette am Lieferlos mitführen."
+    },
+    {
+      "id": "ware.kaese",
+      "name": "Ziegenfrischkäse",
+      "section": "Milchprodukt",
+      "links": [
+        "rezept.kaese"
+      ],
+      "source": "spiel",
+      "description": "Kleine gekühlte Chargen für die Ladentheke."
+    },
+    {
+      "id": "ware.bund",
+      "name": "Wiesenstrauß",
+      "section": "Floristik",
+      "links": [
+        "stil.wiese"
+      ],
+      "source": "spiel",
+      "description": "Nur aus eigener Schnittfläche binden. Entnahme mit der Trachtfläche abgleichen."
+    },
+    {
+      "id": "ware.korb",
+      "name": "Weidenkorb",
+      "section": "Flechtwerk",
+      "links": [
+        "rezept.korb"
+      ],
+      "source": "spiel",
+      "description": "Lokal hergestellter Einkaufskorb mit wiederverwendbarem Griff."
+    },
+    {
+      "id": "ware.rute",
+      "name": "Weidenruten",
+      "section": "Gehölz",
+      "links": [
+        "stil.teich"
+      ],
+      "source": "spiel",
+      "description": "Sortierte Ruten nach Länge für Flechtarbeit bündeln."
+    }
+  ]
+}

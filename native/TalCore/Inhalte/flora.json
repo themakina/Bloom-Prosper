@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "flora",
+  "name": "Pflanzenarten",
+  "minimum": 500,
+  "maximum": 1000,
+  "topic": "BP-036",
+  "entries": []
+}

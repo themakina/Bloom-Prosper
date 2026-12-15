@@ -1,0 +1,12 @@
+{
+  "Core": {
+    "betreten": 140,
+    "messbar": 140
+  },
+  "TalCore": {
+    "betreten": 626,
+    "messbar": 626
+  },
+  "ohne_Messpunkt": 204,
+  "verlorene_Aufrufe": []
+}

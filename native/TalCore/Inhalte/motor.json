@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "motor",
+  "name": "Maschinen und Fahrzeuge",
+  "minimum": 300,
+  "maximum": 600,
+  "topic": "BP-075",
+  "entries": [
+    {
+      "id": "motor.a24",
+      "name": "Wiesental A24",
+      "section": "Zugmaschine",
+      "links": [
+        "mittel.diesel"
+      ],
+      "source": "ktbl",
+      "description": "Schmale Reihen und kleiner Gerätepark. Fiktives Modell. Die Leistungs- und Kostenwerte sind Spielentwürfe.",
+      "machine": {
+        "year": 2014,
+        "kw": 24,
+        "drive": "Diesel",
+        "capacity": 34,
+        "rate": 3.1,
+        "interval": 150,
+        "price": 9200,
+        "hitch": "Kat1",
+        "width": 1.28
+      }
+    },
+    {
+      "id": "motor.a42",
+      "name": "Wiesental A42",
+      "section": "Zugmaschine",
+      "links": [
+        "mittel.diesel"
+      ],
+      "source": "ktbl",
+      "description": "Bewirtschaftung von Obstwiesen. Fiktives Modell. Die Leistungs- und Kostenwerte sind Spielentwürfe.",
+      "machine": {
+        "year": 2021,
+        "kw": 42,
+        "drive": "Diesel",
+        "capacity": 64,
+        "rate": 5.4,
+        "interval": 250,
+        "price": 28400,
+        "hitch": "Kat1",
+        "width": 1.65
+      }
+    },
+    {
+      "id": "motor.e32",
+      "name": "Wiesental E32",
+      "section": "Zugmaschine",
+      "links": [
+        "netz.ladung"
+      ],
+      "source": "ktbl",
+      "description": "Kurze Hofwege mit Ladepause. Fiktives Modell. Die Leistungs- und Kostenwerte sind Spielentwürfe.",
+      "machine": {
+        "year": 2026,
+        "kw": 32,
+        "drive": "Strom",
+        "capacity": 54,
+        "rate": 12,
+        "interval": 300,
+        "price": 42800,
+        "hitch": "Kat1",
+        "width": 1.39
+      }
+    },
+    {
+      "id": "motor.b88",
+      "name": "Riedwerk B88",
+      "section": "Zugmaschine",
+      "links": [
+        "mittel.diesel"
+      ],
+      "source": "ktbl",
+      "description": "Gebrauchter Ackerschlepper für schwerere Geräte. Fiktives Modell. Die Leistungs- und Kostenwerte sind Spielentwürfe.",
+      "machine": {
+        "year": 2009,
+        "kw": 88,
+        "drive": "Diesel",
+        "capacity": 135,
+        "rate": 10,
+        "interval": 170,
+        "price": 22850,
+        "hitch": "Kat2",
+        "width": 2.3
+      }
+    },
+    {
+      "id": "motor.b115",
+      "name": "Riedwerk B115",
+      "section": "Zugmaschine",
+      "links": [
+        "mittel.diesel"
+      ],
+      "source": "ktbl",
+      "description": "Breite Feldbearbeitung mit langen Schichten. Fiktives Modell. Die Leistungs- und Kostenwerte sind Spielentwürfe.",
+      "machine": {
+        "year": 2024,
+        "kw": 115,
+        "drive": "Diesel",
+        "capacity": 195,
+        "rate": 12.8,
+        "interval": 350,
+        "price": 91000,
+        "hitch": "Kat2",
+        "width": 2.49
+      }
+    },
+    {
+      "id": "motor.t50",
+      "name": "Moorlauf T50",
+      "section": "Transport",
+      "links": [
+        "netz.ladung"
+      ],
+      "source": "ktbl",
+      "description": "Kühltransporte zwischen Hof und Laden. Fiktives Modell. Die Leistungs- und Kostenwerte sind Spielentwürfe.",
+      "machine": {
+        "year": 2025,
+        "kw": 50,
+        "drive": "Strom",
+        "capacity": 78,
+        "rate": 16,
+        "interval": 350,
+        "price": 51500,
+        "hitch": "Pritsche",
+        "width": 1.78
+      }
+    }
+  ]
+}

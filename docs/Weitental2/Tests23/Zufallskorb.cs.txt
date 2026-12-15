@@ -1,0 +1,84 @@
+using Tal;
+using Bloom;
+using System.Text.Json;
+
+static void Accept(Result r){ if(!r.Ok)throw new Exception(r.Message); }
+static void Drain(Valley v){
+    for(int n=0;n<20000&&(v.Busy||v.Player.Next!=null);n++)v.Advance(.1);
+    if(v.Busy||v.Player.Next!=null)throw new Exception("Weg blockiert");
+}
+var random=new Random(23260);
+HashSet<int> turns=[];
+bool withGlass=args.Contains("glaeser");
+var available=Valley.RangeGoods.Values.Where(p=>p.Kind!=SupplyKind.Küche).OrderBy(p=>p.Key,StringComparer.Ordinal).ToArray();
+for(uint seed=1;seed<201&&turns.Count<4;seed++){
+    var start=Valley.Create(seed);
+    if(!turns.Add(start.Hall.Turn))continue;
+    Accept(start.Order("walk",start.Hall.Service));Drain(start);
+    var initial=ValleyStore.Encode(start);
+    foreach(var cart in Enum.GetValues<CartSize>()){
+        int paid=0,stopped=0,partial=0,sold=0,blockedGlass=0;
+        decimal balance=0;
+        foreach(decimal limit in new decimal[]{0,.05m,.99m,3.50m,12.75m,15m,31.99m,32m,50m,300m}){
+            void Check(bool ok,string context){
+                if(!ok)throw new Exception($"{seed} · {cart} · {limit} · {context}");
+            }
+            var v=ValleyStore.Decode(initial);
+            Accept(v.TakeCart(cart));
+            var rows=available.OrderBy(p=>random.Next()).Take(random.Next(2,17))
+                .Select(p=>new BasketLine(p.Key,random.Next(1,Math.Min(12,p.Shelf)+1))).ToArray();
+            if(withGlass){
+                var jar=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Küche);
+                rows=[new(jar.Key,1),..rows];
+            }
+            Accept(v.SaveBasket(rows));Accept(v.SetCartLimit(limit));
+            byte[] pristine=ValleyStore.Encode(v);
+            var all=v.PlanShopping();
+            var proposal=v.PlanShopping(split:true);
+            Check(pristine.SequenceEqual(ValleyStore.Encode(v)),"Vorschau");
+            Check(all.Left==0||all.Block!="","unvollständiger Gesamtkauf");
+            Check(proposal.Gaps.Sum(g=>g.Open)==proposal.Left,"übersprungene Positionen");
+            if(withGlass){
+                Check(proposal.Gaps.Any(g=>g.Reason==ShoppingBarrier.Kitchen&&g.Open==1),"Küchenhinweis");
+                Check(!proposal.Picks.Any(p=>Valley.RangeGoods[p.Key].Kind==SupplyKind.Küche),"unbrauchbare Gläser");
+                blockedGlass++;
+            }
+            int want=rows.Sum(r=>r.Units);
+            int taken=proposal.Picks.Sum(r=>r.Units);
+            Check(want==taken+proposal.Left,"Fehlmenge");
+            if(proposal.Block!=""){
+                Check(!v.StartShopping(proposal).Ok&&pristine.SequenceEqual(ValleyStore.Encode(v)),"Abweisung");
+                Check(taken==0,"unerwartete Sperre "+proposal.Block);
+                stopped++;continue;
+            }
+            decimal prev=v.F.Money,merchant=v.S.Retail.Capital;
+            Check(taken>0&&proposal.Receipt.Cost<=Math.Min(prev,limit),"Limit");
+            Accept(v.StartShopping(proposal));v.Advance(.25);
+            v=ValleyStore.Decode(ValleyStore.Encode(v));Drain(v);
+            Check(v.Player.At==v.Hall.Checkout&&v.F.Money==prev&&merchant==v.S.Retail.Capital,"Einkaufsweg");
+            var q=v.TillQuote();
+            var (kg,litres)=cart switch {
+                CartSize.Handkorb=>(8,15),CartSize.Einkaufswagen=>(45,90),
+                CartSize.Transportwagen=>(90,130),CartSize.Plattformwagen=>(180,300),_=>throw new Exception()
+            };
+            Check(q.Lines.SequenceEqual(proposal.Receipt.Lines)&&q.Block==""&&q.Cost==proposal.Receipt.Cost&&q.Cost>0,"Angebot");
+            Check(q.Grams<=1000*kg&&q.Millilitres<=1000*litres,"Überladung");
+            Accept(v.SetCartLimit(q.Cost-.01m));Check(!v.PayAtTill(q).Ok&&v.F.Money==prev,"ein Cent fehlt");
+            Accept(v.SetCartLimit(q.Cost));Accept(v.PayAtTill(q));
+            v=ValleyStore.Decode(ValleyStore.Encode(v));
+            Check(!v.PayAtTill(q).Ok&&v.F.Money==prev-q.Cost&&v.S.Retail.Capital==merchant+q.Cost,"Doppelzahlung");
+            Check(v.PendingPurchase.Total()==taken&&v.S.Retail.List.Sum(r=>r.Units)==want-taken,"Abholmenge");
+            foreach(var r in rows){
+                int bought=q.Lines.Where(l=>l.Key==r.Key).Sum(l=>l.Units);
+                var shelf=v.S.Retail.Shelves.GetValueOrDefault(r.Key);
+                Check((shelf?.Sold??0)==bought&&(shelf?.Received??0)==0&&
+                    bought+v.S.Retail.List.Where(l=>l.Key==r.Key).Sum(l=>l.Units)==r.Units,"Bilanz "+r.Key);
+            }
+            Accept(v.CollectGoods());Drain(v);v=ValleyStore.Decode(ValleyStore.Encode(v));
+            Check(v.PendingPurchase==null&&v.S.Retail.Shelves.Values.All(s=>s.Sold==s.Received),"Wareneingang");
+            balance+=q.Cost;paid++;sold+=taken;if(taken<want)partial++;
+        }
+        Console.WriteLine(JsonSerializer.Serialize(new{seed,turn=start.Hall.Turn,cart=cart.ToString(),paid,stopped,partial,sold,blockedGlass,balance}));
+    }
+}
+if(turns.Count!=4)throw new Exception("Dorflage fehlt");

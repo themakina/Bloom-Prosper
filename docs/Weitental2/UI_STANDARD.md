@@ -1,0 +1,156 @@
+# Bedienstandard und Mechanikprüfung für Bloom & Prosper
+
+## 0.2.0.21 · Von der Frage zur Handlung
+
+Über **Möglichkeiten** und die Suche sind Einstieg, Sperrgrund und Anschlussaktion gemeinsam erreichbar. Eine gesperrte Handlung darf zu einer Voraussetzung führen. Geplante Inhalte bleiben als solche kenntlich. Die Hofpost fasst ähnliche Hinweise zusammen. Ungültige Eingaben erzeugen keinen dauerhaften Spielzustand. Ein direkter Sprung aus der Hilfe führt zur Auswahl oder Planung. Kosten und Aufträge brauchen eine ausdrückliche Aktion.
+
+Bei Gegenständen müssen Zustand und Wirkung sichtbar zusammenpassen. „Bezahlt“, „unterwegs“ und „nutzbar“ sind verschiedene Zustände. Schalter zeigen die Stellung am Objekt. Einschalten eines Anschlusses bedeutet noch keinen Verbrauch. Eingabe und Regler verwenden denselben Einheitenbereich. Bei einer Teilmenge werden Komma und Punkt unterstützt. Geschlossene Packungen bleiben ganz.
+
+Zur Prüfung gehören ein neuer manueller Hof, eine fehlende Voraussetzung, die erste Sammelaktion, ein Abbruch, erneutes Laden während der Arbeit und die tatsächliche Weiterverwendung. Die [konkreten Prüfungen](TESTING.md) trennen automatisierte Abläufe von der persönlichen Abnahme.
+
+## 0.2.0.19 · Grafik und Sicherungsvorschau
+
+Grafikprofile beschreiben die effektiven Einstellungen. Abweichungen markieren, einzeln zurücksetzen und lokale Speicherfehler anzeigen. Beim Profilwechsel veraltete Messwerte verwerfen. F3 und F7 dürfen keinen Spielauftrag auslösen. Erst ab hundert Bildern einen Tiefwert anzeigen. Ohne verlässliche Gerätedaten bleibt der betreffende Wert unbekannt.
+
+Bei Sicherungen Vorschau und Aktion trennen. Name, Ort, Tag, Kasse und Aufträge prüfen, bevor die Kopie auf einem freien Platz entsteht. Die Quelle bleibt bestehen. Das Angebot für den Schaugarten vom normalen Neustart absetzen. Fehlermeldungen müssen den nächsten sicheren Schritt nennen. [Bedienung und Nachweise](GRAFIK.md)
+
+Grundregeln aus 0.2.0.18 · 14. Dezember 2026 · [Master und Roadmap](MASTER_CONCEPT.md) · [Architektur](ARCHITECTURE.md) · [Register](../../FEATURE_REGISTRY.md) · [Prüfprotokolle](TESTING.md)
+
+## Absatzwege und Rückmeldung bei Grenzen
+
+Die [Bedienfolge](FRISCHE.md) funktioniert ohne bezahlten Ausbau. Über Nachtvorschau, Charge und Tourplanung kann dieselbe Ware gewählt werden. Die Angebote erscheinen mit Käufer, Ort, Menge, davon heute fällig, Strecke, Zeitbedarf und Erlös. Ein Signal für die Auswahl ergänzt die Farbe. Die Detailkarte zeigt die ursprüngliche Losnummer und Frist. Das Zeitfenster endet an der letzten Übergabe. Ohne passende Auswahl darf die Schaltfläche zur Ausführung nicht anklickbar sein.
+
+Die Regel „Nur diese Ladung“ vergleicht identische Warenpositionen. Zeit und Mindestmenge erlauben Regler und Zahlenangabe. Fehlt ein Ergebnis, eine konkrete passende Grenze anbieten, sofern die andere Bedingung erfüllbar bleibt. Erst eine Aktion des Spielers verändert die Grenze. Filtern, Blättern und Ansehen lösen keine Anfahrt aus. Ein bereits erfolgter Teilverkauf bleibt auch nach Abbruch im Verlauf. Ein roter Betrag allein ist keine ausreichende Verlustmeldung.
+
+Prüfe in der [Clientfolge](../../native/Tal/FreightChecks.cs) den Erststart, die physische Übergabe, eine unpassende Minute, die verkürzte Auswahl, vollständiges Zurücksetzen und Laden nach Auftrag. In der Gebotsansicht 3,555 ablehnen, 205,90 als zulässigen Preis ohne Käufer behandeln und 3,50 bei passender Nachfrage genau einmal buchen. Jede weitere Eingabe muss zu den angezeigten Kosten und Empfängern passen. Der Betrieb des Kühlraums hängt vom Schuppen ab. Leistung und Kostenlimit sind je Standort einstellbar. Prüfen, ob Besetzung und physische Darstellung zusammenpassen.
+
+## Hofatlas und Verarbeitung
+
+Der Hofatlas öffnet sich aus dem Handel. Suche, Fachbereich, Spielbezug, Verweise und Rückverweise trennen Planung und spielbare Aktionen. Die Detailkarte darf einen Auftrag nur bei vorhandener Funktion anbieten. Beim Maschinenvergleich Energiepreis und passenden Anschluss ändern und auf die Abhängigkeit von Leistung, Stunden und Verbrauch achten. Ein Vergleich erzeugt weder Eigentum noch Kosten.
+
+Bei der Gemüse- und Obstverarbeitung fehlende Ware, Hülle und Wasser getrennt erklären. Beim Einkauf den tatsächlichen Gesamtpreis und Regalplatz prüfen. Nach dem Wechsel zur Beschaffung den Rückweg zur Küche erhalten. Eine Herkunftsangabe für eine Sorte setzt ein sortenreines Los voraus. Vor der Abnahme hohe Skalierung, lange Namen, Fokus, Touchpad und Lesbarkeit in heller Umgebung mit Spielern prüfen.
+
+Der Standard gilt für neue und überarbeitete Funktionen des 3D-Spiels. Die BP-Kennungen verweisen direkt auf das gemeinsame Register. **Geprüft** bedeutet hier, dass der genannte Ablauf unter Linux reproduziert wurde. Eine spielerische Abnahme durch Menschen, ein Windows-Spieltest sowie Zeit- und Lastmessungen auf den Referenzgeräten stehen aus.
+
+## Pflanzenbuch und Anbauvergleich
+
+Über Saatgut, Handel, Beetinspektor und Hofsuche gelangt man zum Buch. Im Buch pausiert die Welt. Filter grenzen die Liste ein, „Alle anzeigen“ entfernt auch den Suchtext. Nur auswählbare Kulturen dürfen zur Saat oder zum Baum führen. Die drei Saatseiten verwenden dieselben Schlüssel und dieselbe Dichte wie das Buch.
+
+Ein Vergleich muss zur gewählten Dichte passen. Preisverlauf und Ersternte verwenden vorhandene Marktdaten. Fehlende Vortage bleiben leer. Eigene Notizen und Favoriten gehören zum Hof. Beim Wechsel des Hofes werden Ansicht und Vergleich zurückgesetzt. Der [Bedienversuch](../../native/Tal/BotanyChecks.cs) deckt Suche, Warnung, Einzelexemplar, Kauf, Ernteverzicht und Küchenrezept ab. Tastaturnavigation, lange Texte bei maximaler Schrift und Touchpad auf dem Referenzgerät sind separat abzunehmen.
+
+## Aktuelle Prüfstellen
+
+Die [30 Auftragsabschnitte](../Hofgarten/UI-Auftraege.psv) und das [Prüfregister](../../MECHANIKEN.tsv) gehören zur selben Datenbasis. Das Testprogramm protokolliert mehrere Teilabläufe zusammen. Der konkrete Prüfpunkt in InteractionChecks ist maßgeblich. Eine bestandene Sammelmeldung erteilt keine pauschale Abnahme für alle acht Menüs. Für den Fuhrpark fehlt der fahrzeugspezifische Ablauf. Die historischen Bildnamen bleiben erhalten. Aktuelle Laufproben sind im [Grafikprotokoll](Tests9/Grafik-Linux.txt) einzeln aufgeführt.
+
+Die Saatpalette bindet Auswahl, Vorschau, Bodenbedarf und echten Verbrauch an dasselbe Modell. Bei Saatmangel muss der Auftrag ohne Buchung abgewiesen werden. J führt zum Hofbuch und zur Tagesausgabe. Im Fotomodus muss die Kamera bedienbar bleiben, während Weltklicks, Arbeitsaufträge und Zeitsteuerung gesperrt sind. Ein Klick auf eine Empfehlung darf nur navigieren. Freie Abstandsmaße, drehbare Gebäudegrundrisse und kombinierbare Netzebenen sind noch nicht abgenommen.
+
+## Arbeitsplan, Karte und Nahansicht
+
+U öffnet den laufenden Arbeitsplan. Bei einer reinen Folge aus Bodenlockern, Aussaat, Jäten, Kompost, Handbewässerung, Wasserholen, Ernten, Pflücken und Einlagern öffnet „Gartenroute“ eine pausierte Bearbeitung. Kartennummern und Vor- und Zurückschalten wählen denselben Eintrag. Klicks neben den Nummern erzeugen keinen Gehen-Auftrag. Wartepositionen lassen sich innerhalb gleicher Arbeiten tauschen. Gelb markiert die Auswahl, die Nummer und die Detailzeile bleiben unabhängig von der Farbe lesbar. Das Fenster zeigt auch fehlende Liter, die Anzahl der Brunnenstopps und bei Tageswechsel einen Zeitvorbehalt. Zeitersparnis und entfallene Arbeit sind beim Auslassen gemeinsam zu beurteilen.
+
+Esc, Schließen und „Verwerfen“ lassen die bestätigte Liste bestehen. Das Verlassen der Vorschau verwirft den temporären Entwurf. „Übernehmen“ ersetzt nur die offene Folge. „Zurücksetzen“ stellt die Vorschau aus dem aktuellen Bestand wieder her. Bei knappen Wasservorräten oder über Mitternacht wird kein automatischer Vorschlag berechnet.
+
+Der Klick auf den Namen im Arbeitsstatus oder „Nahansicht“ im geöffneten Arbeitsplan bindet die Kamera an die aktive Person. Die belegbare Folgetaste stellt den vorherigen Blick wieder her. Manuelle Ortsbewegung übernimmt die Kamera. Freie Drehung und Zoom bleiben möglich. Der Fortschrittsbalken zeigt die Tätigkeit am Ziel, die Wegzeit steht getrennt in der Karte.
+
+## Angeln, Besatz und Pflege
+
+K öffnet den Betrieb. Erst in einer Welt ohne See erscheint „Dorfsee ergänzen …“. Zurück und Schließen bewahren den alten Ort. Die Bestätigung beschreibt Fläche, Besitz und Dauer. Der reguläre Einstieg bleibt frei von Käufen.
+
+Im Gewässerfenster stehen Bestände und Nachwuchs neben der Handlung. Die Bezahlung der Angel ist ein eigener Kauf. Der spätere Auftrag zeigt Mengenwahl, Kosten, verfügbare Plätze, Weg und ungefähre Arbeit. Ein Marktwert ist eine Orientierung. Eine Sperre erklärt den Grund. Die Entnahme zeigt die reale Ladung bis zum Heimweg. Besatzabgabe vor dem Rückbau verlangt eine eigene Entscheidung. Bei sehr großen Schriftgraden, kleinem Touchpad und mehreren Betrieben bleibt eine Bedienprobe offen.
+
+## Touren und Transportmittel
+
+Bei Ernteaufträgen erscheint gegenüber dem Arbeitsplan der Vergleich der Transportmittel. Die hervorgehobene Zeile zeigt die betrachtete Variante. „Dein Hof“ bezeichnet die tatsächliche Ausrüstung. Die Karte kennzeichnet den Rückweg durch Striche und Richtungspfeile. Eine Tour lässt sich herausgreifen, ohne andere Aufträge abzubrechen. Ein Ausrufezeichen und eine Textmeldung kennzeichnen Engpässe.
+
+Der Kaufpreis dient der Entscheidung. „Nur Vergleich“ deaktiviert Auftragsänderungen und Übernahme. „Meine Ausrüstung zeigen“ kehrt zur eigenen Folge zurück. „Nur passende Ernten“ lässt unpassende Aufträge bis zur Bestätigung nur im Entwurf aus. Die Reihenfolge darf entscheiden, welche Ware noch hineinpasst. Ein früherer Termin soll keine Empfehlung suggerieren, wenn die Alternative weniger Ertrag umfasst.
+
+Bei der Abnahme eine Mischkultur mit Handkorb, großem Korb und Karre ansehen, die Kasse vor und nach dem Vergleich abgleichen und die nachfolgende Lieferung auf dem Weg speichern. Nahansicht am Beet und am Hauseingang prüfen. Weitere Abnahme bei angedocktem Fenster links, großem Text, kontrastreicher Darstellung und dichtem Bewuchs vorsehen.
+
+## Baukörper ausrichten
+
+Standort mit Linksklick setzen. Den Winkel auf volle Grad ziehen oder eingeben. Die Zahl ist auch ohne Maus erreichbar. R addiert 90° zum aktuellen Winkel. Der goldene Griff verändert die Ausrichtung um die Ankerzelle. Esc oder Rechtsklick während der Drehung verwirft nur diese Bewegung. Beim Loslassen über der Oberfläche gilt wieder der Winkel vor dem Ziehen. Der Zugang ist ein markiertes Quadrat. Bei ungültigem Grundriss gibt es eine Textbegründung und keine Abbuchung.
+
+Im Umbau ersetzt die Übersicht von Bestand und Zubau die Auswahl anderer Gebäude. Das Plus im Modulbild kennzeichnet die zusätzlich zu bezahlenden Felder. Eine Änderung der Breite kann das erste Tor versetzen. **Tor ausrichten** verschiebt den Entwurf zur bisherigen Türzelle und lässt erneut Platz und Zugang prüfen. **Zurücksetzen** lädt den aktuellen Bestand in die Vorschau. Die Türzelle wird in der Detailansicht des fertigen Gebäudes hervorgehoben.
+
+**Zuweg planen** öffnet den gewohnten Punktmodus. Ändert man Breite, Belag oder Verlauf, wird der Entwurf erneut geprüft. Bei bereits befestigter Verbindung oder unerreichbarem Ziel erklärt ein Hinweis, warum kein neuer Entwurf entsteht.
+
+## Gemeinsame Punktbearbeitung
+
+Die Palette behält die bisherigen drei Zeichenarten. In **Punkte** löst das Setzen eines Ankers keine Arbeit aus. Der markierte Punkt hat einen Innenkreis und einen größeren Rand. Das Plus teilt eine Kante an einer freien Gitterposition ohne Geometriesprung. Bei einer sehr kurzen Kante oder fehlendem Zwischenpunkt entfällt es. Bei großer Entfernung näher heranzoomen. Das Fenster darf keinen Mausklick an die Welt weitergeben.
+
+- **Entf** entfernt die Auswahl. **Strg + Z** und **Strg + Y** ändern innerhalb der Bearbeitung einen Schritt. Der Verlauf hält die letzten 64 Änderungen. Bei einer neuen Änderung endet der Vorwärtsverlauf.
+- **Esc** während eines Zugs, Rechtsklick während eines Zugs oder Loslassen über der Oberfläche nehmen nur den Zug zurück. Esc außerhalb des Zugs verwirft den Entwurf. Die bestehende Sitzungsfunktion zum Wiederholen bleibt verfügbar.
+- **Vormerken** speichert die Geometrie, auch wenn das Geld fehlt. Ungültige Beetkonturen zeigen einen schriftlichen Hinweis. Das Werkzeug bleibt offen, sodass sich eine Ecke korrigieren lässt. Bei Grundstückskonflikten zählt die Vorschau die ausgelassenen Beete. Wege und Zäune werden als ganze Strecke geprüft.
+
+Die [Bedienprobe](../../native/Tal/SketchChecks.cs) deckt ein Trapez, eine ungültige Form, einen veränderten Kiesweg und einen Holzzaun ab. Zu prüfen bleiben das verdeckungsfreie Ziehen bei sehr kleinen Fenstergrößen, eine reine Tastaturbedienung der Geometrie und die Präzision auf dem Laptop.
+
+## Kamera, Preise und Planung
+
+- **Ortsname** öffnet den Dorfplatz. Ein Haus zeigt Adresse, Bauart, Jahr und Haushalt. Die Personenverfolgung bewegt ausschließlich die Kamera. Ortsbesuch, Treffen und Blickwechsel dürfen keine Zahlung auslösen. Auch ein leerer Weg oder eine Person zu Hause muss verständlich bleiben.
+- **C oder Kompass** öffnet die Kamera. Drei Ansichten stellen 18°, 40° oder 86° ein. Der Regler reicht von 11° bis 87°. Die Anzeige zeigt den aktuellen Blick nach der Geländekorrektur. Alt und linke Taste ziehen, Mitteltaste ziehen, Alt mit Rad neigen oder Umschalt mit Rad drehen. Zwei-Finger-Scrollen, horizontale Impulse und Spreizen werden verarbeitet, soweit sie der Treiber übermittelt.
+- **F4** führt zu den 27 Tastenbelegungen. Bewegung, Blickrichtung, Zoom und Fokus sind auch per Tastatur erreichbar. Achsenumkehr, Zoomtempo und Nachgleiten am Laptop prüfen. Eingaben in Preisfeld, Scrollfläche, Regler oder Fenster dürfen weder die Welt bearbeiten noch die Kamera versetzen. F10 bleibt ein eigener Modus.
+- **Hofstand** zeigt den maximalen Stückpreis. Komma oder Punkt, Auto zum Zurücksetzen. Bei unzulässigen Werten keinen Verkauf starten. Beim Saatkauf Preis und Menge gemeinsam vor der Bestätigung aktualisieren.
+- **Vormerken** trennt entworfene, beauftragte und ausgeführte Handlungen. Die Planung bleibt bei fehlendem Geld verfügbar. Ein Entwurf nimmt keinen Platz in der Welt ein. Löschen erfordert Bestätigung. Für die spätere Ausführung aktuelle Kosten, Ausrichtung, Zugänge und Platz erneut zeigen.
+- **Visuelle Prüfung** umfasst Weltfläche neben dem Fenster, erkennbare Fokuszustände, Ablesbarkeit in Sonne und Regen und die ungestörte Rückkehr in den vorherigen Modus. Das klare Petrol der Werkzeugleisten, helle Leseflächen und goldene Auswahl bleiben erhalten. Kontrast und reduzierte Bewegung am Gerät abnehmen.
+
+## Entscheidung, Entwurf und Ausführung
+
+1. **Orientieren.** Ein neuer Hof zeigt Handwerkzeuge und den nächsten sinnvollen Schritt. Arbeit, Vorrat und Geld lassen sich von der Welt aus prüfen. Aufträge sollen direkt zum richtigen Ort führen.
+2. **Auswählen.** Jede Geste erhält einen Empfänger. Ein Klick in eine Zahleneingabe, das Verschieben eines Fensters oder das Schließen eines Menüs darf weder die Figur bewegen noch ein Objekt kaufen. Auswahl und Verarbeitung nutzen Objekt-IDs. Eigentum, Zustand und Erreichbarkeit bestimmen die angebotenen Aktionen.
+3. **Planen.** Nur veränderbare Parameter erhalten ein Eingabefeld. Mengen tragen Einheit, Grenzen, Standardwert und einen präzisen Eingabeweg. Ein Preis ist eine Vorschau. Ein Wegentwurf oder ein Stationsprogramm bindet noch keine Mittel. Bei einfachen direkten Handgriffen ersetzt der klar benannte Arbeitsbefehl eine zusätzliche Bestätigung.
+4. **Prüfen.** Vor dem Ausführen prüft der Kern den aktuellen Zustand erneut. Ressourcen, Kosten, Aufträge, Flächen, Zugänge und technische Voraussetzungen gehören in diese Prüfung. Ablehnungen müssen die Ursache und eine mögliche Abhilfe nennen. Konten, Zeit und Waren dürfen sich durch einen ungültigen Versuch nicht verändern.
+5. **Begleiten.** Ein geplanter Auftrag, sein tatsächlicher Beginn und das Ergebnis sind getrennt darzustellen. Nachrichten haben Kategorie, Zeitpunkt, Priorität und möglichst einen noch gültigen Objektbezug. Wiederholungen werden gebündelt. Eine Rücknahme muss fachlich zulässig sein. Bereits verkaufte Ware darf durch eine alte Vorschau nicht zurückkehren.
+6. **Abschließen.** Gespeichert werden die angenommenen Spielzustände und laufenden Arbeiten. Ausdrücklich vorgemerkte Vorlagen bleiben im Spielstand. Die übrigen Skizzen sind innerhalb der Sitzung wiederaufnehmbar. Vor dem Laden und Löschen muss deutlich sein, was verloren geht. Eine laufende lokale Modellanfrage darf den Fokus nicht stehlen. Spätere Antwortübernahme erfordert eine frische Kernprüfung.
+
+## Referenzmenüs im Spiel
+
+Die Interaktionszahlen sind konkrete Bedienwege ab freier Welt bei Standardprofil. Eine zusammenhängende Ziehgeste zählt einmal. Kamerafahrten, Wartezeiten und Texteingaben sind getrennt zu bewerten. Die Angaben sind keine mittleren Zeiten aus Nutzertests.
+
+| Menü und BP-Bezug | Spielerentscheidung und Mindestweg | Kosten, Ergebnis und Fehlerprobe | Beleg und Restarbeit |
+| --- | --- | --- | --- |
+| Gelände BP-013, 130, 131 | T, Startfläche ziehen, Pinsel einstellen, Stärke eingeben, Auftrag prüfen. Fünf Schritte bis zur Bestätigung einschließlich Auftrag | Im Beispiel mit 2 m Radius und 30 cm Stärke erfordert der Auftrag 44 € bei nur 32 €. Bau bleibt gesperrt. Lager aufrufen und Plan fortsetzen | brush, earthquote, terrace. Geprüft sind auch Abbruch, laufende Arbeit beim Neustart und Neigung. Böschungsprofile und Feinanpassung offen |
+| Wege BP-015, 016, 022, 140 | B, Weg, Linie ziehen, Breite, Belag und Bau. Die Kurve hat einen zusätzlichen Kontrollpunkt | 20 neue Zellen mit Pflaster kosten 60 €. Eine vorherige Kreuzung wird nicht doppelt gebucht. Tempo 2,85 m/s auf Pflaster und 2,45 auf Kies | plan-road, bend, punktweg. Rücknahme und Material nach Neustart geprüft. Freie Radien, numerische Neigung, magnetische Anschlüsse und Leitungsnetze ausbauen |
+| Beet und Saat BP-030 bis 033, 135 | Beete, Fläche, Reihenlücke, Beetlücke, anlegen. Unter Saatgut Dichte und Art wählen. Die Vorschau zeigt Anzahl und Bedarf. Im Zonenwerkzeug auf vorhandenen Beeten zeichnen | Acht geplante Beete bei 1 m Lücken betreffen 32 m². Ein Entwurf nimmt weder Saat noch Arbeitszeit. Im Auswahltest bleiben nach Pinsel und Kontur 1 von 3 Beeten markiert | plan-beds, selection, finder, punktbeet, punktfehler. Abstand zwischen 2 × 2 m großen Beeten. Konkurrenz pro Pflanze, Sorten und exakte Einzelpositionen offen |
+| Bau BP-014, 021 | Standort, Griff oder Zahl, Breite, Tiefe, Tor und Bestätigung | 1 × 1 auf 2 × 2 erweitert für 255 € um 120 Plätze. Tor bleibt auf Wunsch an der alten Wegzelle | winkel, ausbau, halle, zuweg. Physisches Touchpad und weitere Größen offen |
+| Objekt BP-134 | Rechtsklick und Details oder eine passende Aktion. Doppelklick für Fokus | Reifes Beet zeigt Feuchte, Nährstoffe, Fortschritt und Ernte. Auf einem fremden Grundstück entfällt der Umbau | context, inspector. Eigentümerangabe für Gebäude vorhanden. Aktionen und Sperrgründe aller künftigen Tiere, Fahrzeuge, Firmen, Personen und Netze einzeln prüfen |
+| Waren BP-063 bis 065, 068, 139 | I, Ware wählen, Menge ändern, Verkaufsort bestätigen | Bei drei Radieschen nur zwei ausliefern. Vor Übergabe kein Geldeingang. Ein Stück bleibt. Bei nur einer verfügbaren Einheit entfällt der Regler | inventory, dispatch, sale. Vorrat ist nach Güte gruppiert. Gebundene Bestände sichtbar. Einzelchargenvergleich und Kühllager fehlen |
+| Gekaufte Technik BP-043, 130 | V, Radius, Schwelle und Tagesmenge einstellen, Programm übernehmen | Der Start erlaubt nur Standortplanung. Der gekaufte Tank fasst 60 l. 5 m, 65 % und 19 l erreichen im Beispiel zwei Beete. Regen lässt den Lauf ausfallen. Wechsel nach 240 l für 8 € | pumpdesk. Invalides Programm, Filter und Neustart separat geprüft. Mehrere Pumpen, Durchflussnetze, Fahrzeugtechnik und autonome Wartung offen |
+| Wirtschaft und Arbeit BP-057, 064, 069, 137 | U, Person verfolgen oder Gruppe planen. J zeigt den Saldo. Im Handel kann eine gebuchte Aushilfe übernehmen | Arbeitsweg und Übergabe bestimmen die bezahlte Lieferung. Geld, Lohn und Reservierung bleiben im Kern. Beim Abbruch bleibt die Rückgabe verpflichtend | jobs, ledger, notices. Fortgeschrittener Hof mit Personal, Stand, Stall und Küche separat geprüft. Schichtkalender, Budgets, Preise, Verträge und Prioritäten ausbauen |
+
+Die Namen in der letzten Spalte beziehen sich auf frühere Bildproben. [Interaktionstest](../../native/Tal/InteractionChecks.cs), [Ausbau](../../native/Tal/FarmPlaythrough.cs), [Weg- und Beetprobe](../../native/Tal/SketchChecks.cs) und [Grenzwerte](../../native/TalTests/PaletteTests.cs) behandeln unterschiedliche Risiken. Für isolierte Grenzwerte werden teils gezielte Testzustände eingerichtet. Die beiden Höfe der Bedienaufnahme erarbeiten ihr Geld im Spiel.
+
+## Wasseransicht und Beetprüfung
+
+Am natürlich eingetretenen Regentag 37 zeigt die Anzeige „Wasser“ sowohl auf der freien Wiese als auch an sechs leeren Gartenbeeten 100 %. Der Inspektor erklärt die Ursache und zeigt den Füllstand. Am darauffolgenden Morgen nennt dieselbe Ansicht 75 %. Der Test prüft die Werte des Simulationskerns, während die Aufnahmen rain und after-rain ihre Darstellung belegen. Bei engem Bildausschnitt kann eine Auswahlkante ein Prozentetikett berühren. Dessen Abstand und die Lesbarkeit im Dunkeln sind bei der nächsten visuellen Prüfung zu berücksichtigen. Der Wasserbedarf aller acht Kulturen steht in der [Bedarfstabelle](MASTER_CONCEPT.md#bodenfeuchte-und-wasserbedarf). Ein vollständiger Vergleich der Arten im Saatgutmenü steht aus.
+
+## Prüfung der übrigen Oberflächen
+
+| Bereich | Aktueller Zusammenhang | Offene Abnahme |
+| --- | --- | --- |
+| Kopfzeile, Kamera, Minikarte und Informationsansichten | Kasse, Bestand, Handwasser und Brunnen zeigen den Hofzustand. Wasser und Reife mit Legende, Einzelwerten und Deckkraft. Karte und Verfolgung teilen die Kamera | Darstellung bei Dunkelheit, Objektüberdeckung und größerer Schrift testen. Ebenen kombinieren, Filter und Muster ergänzen |
+| Menü, Hilfe und UI-Profile | F4 oder Menü öffnet Einstellungen. Zwei getrennte Profile, Fenstergröße 80–113 %, Schrift 90–120 %, Deckkraft 75–100 %, Kontrast, reduzierte Bewegung, Hinweislaut, eine bevorzugte Funktion und 13 neu belegbare Funktionskürzel | Alle Dialoge skalieren, überlange deutsche Texte, ultrabreite Anzeige, mehrere unabhängige Fenster, Fokusreihenfolge und vollständige Tastatursteuerung mit Menschen prüfen |
+| Figuren und Spielstände | Name und Erscheinung im Profil. Eigene Rückfragen für Neuladen und dauerhafte Löschung. Drei Plätze sind unabhängige Spiele mit je einem Hof | Fortschritt und Fehler beim Laden großer Daten sichtbar machen. Wiederherstellung und defekte Datensätze getrennt testen |
+| Kataster, Betrieb und Ausruhen | Eigentum und Kosten prüfen. Erst Arbeitsende, dann Heute oder Morgen und Wecker wählen. Heimweg, Ruhe und Körperwerte vorab anzeigen. |
+| Stall und Küche | Tierzustand, Versorgung, Nachzucht, Verarbeitung, Gläser und Haltbarkeit hängen an echten Beständen | Liquiditätswarnung für erste Nacht, Auftragsvorschau und spätere Verbrauchsprognosen erweitern. Tastenwege und Druckzustände nachprüfen |
+| Hofsuche und Nachrichten | Suche nach Werkzeugen, einzelnen Synonymen, Wissenschaftsnamen, Personen und vorhandenen Anlagen. Ergebnisse führen zu Inspektor oder Werkzeug. Meldungen nach Art, Zeitpunkt und Objekt | Volltexte, Mehrfachfavoriten, zuletzt benutzt, Kategorien für Grundstücke und zukünftige Inhalte, übergreifende Wissenssuche, Langzeitverlauf und mehrstufige Priorität fehlen |
+
+## Verbindliche Erweiterungsregeln
+
+Der erste Bedienauftrag wird mit D01–D13, die Ergänzung mit A01–A17 bezeichnet. Diese Kürzel sind Quellabschnitte. Der Status steht ausschließlich bei den BP-Kennungen im [Register](../../FEATURE_REGISTRY.md).
+
+| Quellabschnitte | Entscheidung und Abnahmepflicht | Zuständige Gruppen |
+| --- | --- | --- |
+| D01–03, D09, D11 und A04, A13 | Fortschritt bestimmt Sichtbarkeit. Wiederverwendbare Felder, aufklappbare Gruppen, Schalter, Segmente, Tabs, Auswahlfelder, Profile und Zurücksetzen je Einstellung. Drehregler, Doppelschieber, Farben und Materialmuster nur für sinnvolle Parameter. | BP-105, 130, 132, 139 |
+| D04–07 und A02–06 | Vorschau für Bau, Kauf, Platzierung, Arbeit und Produktion. Größenänderung am Objekt, Polygonpunkte, Kopieren, Drag-and-drop, Raster, Einrasten und Wiederholen mit denselben Regeln wie bei Tasteneingabe. | BP-013–016, 030–031, 043, 131–135, 140 |
+| D08 und A01, A07–12 | Eigene Icons und Schrift, gemeinsame Abstände und Rückmeldungen. Normal-, Fokus-, Hover-, gedrückter, gewählter und gesperrter Zustand. Text oder Form zusätzlich zur Farbe. Suchbare Hilfe, optionale Einführung und optionaler Hofberater. Suche, Karten, Kataloge, Tabellen, Vergleich, Sortierung, Diagramme, Fortschrittsanzeigen und Zeitachsen mit echten Daten. | BP-037, 104–106, 132–139 |
+| D10, D12–13 und A14–17 | Vor Freigabe alle Pfade mit Fehlern und Abbruch prüfen. Zeitverlauf, Benachrichtigung, Tastaturfokus, Auffindbarkeit, Anzahl der Schritte, Fensterreihenfolge und Weltfläche erfassen. Listen nur für sichtbare Einträge zeichnen. Last mit CPU, GPU, Speicher und Latenz getrennt vom Simulationsdurchsatz messen. | BP-115, 119–122, 141–142 |
+
+### Nächste Qualitätsprüfung
+
+Priorität P0 haben die vollständige Tastaturbedienung, die visuellen Alternativen für ausgelassene Flächen, verlässliche Rückfragen und Kontrast bei großen Schriften. Einen kleinen Garten, einen ausgebauten Hof mit vielen Aufträgen und einen Lastbestand getrennt prüfen. Für jeden Lauf Auflösung, Seitenverhältnis, Schrift, Bediengerät, Bildrate, Verzögerung bis zum Ergebnis, Fehler und Zahl der Eingaben protokollieren. Die virtuelle Aufnahme mit festem Zeitschritt eignet sich zur Reproduktion. Die Leistung ist mit freier Bildrate und realem Eingabegerät zu messen.
+
+Als Nächstes sollen lange Vorrats- und Ergebnislisten, dauerhafte Meldungen, Arbeits- und Rezeptparameter sowie Materialvergleich zur Abnahme kommen. Zusätzliche Maschinen-, Unternehmens- und Personalmenüs folgen ihren simulierten Gegenstücken. Die Qualität der Modelle, Animationen und Bedienung bleibt vor weiterer Vergrößerung der Welt ein Freigabekriterium.
+
+## Kalender und Dorfhandel
+
+Die Anzeige trennt Weckzeit, Heimweg und verbleibende Ruhe. Ohne erreichbares Haus oder bei zu kurzer Ruhe darf keine Zeit abgebucht werden. Schlafen erlaubt Pause, Aufstehen und Speichern, der Morgenhinweis kann ohne Zeitverlust ignoriert werden. Die Klingel ergänzt den lesbaren Hinweis. Der Dorfhandel zeigt die Frist, den Preisvergleich und die gewählte Verkaufsperson. Eine unverbindliche Vorschau darf weder Bestand noch Kasse verändern. Die Linux-Probe deckt Schieber, Aufwachen, Navigation, Preisansicht und Übergabe ab. Die Prüfung per Tastatur, mit Screenreader und auf Referenzhardware bleibt offen.

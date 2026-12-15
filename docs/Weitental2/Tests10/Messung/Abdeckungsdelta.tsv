@@ -1,0 +1,21 @@
+Pfad	Symbol	Checks alt	TalTests alt	Vereinigung alt	Checks neu	TalTests neu	Vereinigung neu
+native/TalCore/Neighbourhood.cs	Tal.Address.Detail	–	–	–	0	0	0
+native/TalCore/Neighbourhood.cs	Tal.Address.InnName	–	–	–	0	0	0
+native/TalCore/Neighbourhood.cs	Tal.Address.ModelKey	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Address.Name	–	–	–	0	0	0
+native/TalCore/Neighbourhood.cs	Tal.Address.Street	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.AddressOf(Site)	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Centre	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Companion(Agent)	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Indoors(Agent)	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.MarketFrontX()	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Mix(uint,int)	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Outside(Site,int,int)	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.PlanVisit(Agent)	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Residence(int)	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Routine(Agent)	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Square(State,Func < Cell , Cell >,int)	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Square(State,Func < Cell , Cell >,int).Add(string,int,int,int)	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Whereabouts(Agent)	–	–	–	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.WindowsLit(Agent)	–	–	–	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Populate(uint,string,bool,int)	–	–	–	0	1	1

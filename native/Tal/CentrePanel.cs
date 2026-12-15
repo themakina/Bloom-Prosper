@@ -1,0 +1,240 @@
+using Godot;
+using Bloom;
+namespace Tal;
+
+public partial class Hud
+{
+    int hallTab,rackCount=1,cartPage,cartTarget;
+    string useItem="";
+    string rackKey="pea",compareRack="";
+    bool singleJourney;
+    Valley? walkSession;
+    static readonly string[] hallSteps=["Wagen","Regal","Kasse","Ausgabe","Route"];
+    bool Walking=>V.Player.Next!=null||V.Player.Jobs.Count>0;
+    void BeginVisit(){
+        if(walkSession==V)return;
+        walkSession=V;cartPage=cartTarget=0;rackCount=1;rackKey="pea";compareRack="";
+        editLimit=null;singleJourney=false;splitTour=false;tourPhase=V.Cart?.NextOnly??false;
+        cartTarget=V.Cart?.Yard??0;routeCache=null;markStop=null;
+        guideTour=false;useItem="";
+    }
+    void EnterHall(string key="",int yard=0){
+        BeginVisit();
+        App.Open("hall");
+        if(yard!=0)cartTarget=yard;
+        if(key!=""){ShowBay(key);return;}
+        if(V.PendingPurchase!=null){SelectHall(3);return;}
+        if(ShoppingNow||V.Cart!=null&&V.ShoppingTarget(cartTarget,tourPhase).Count!=0){ShowTour();return;}
+        if(V.Cart!=null){SelectHall(V.Player.At==V.Hall.Checkout?2:1);return;}
+        SelectHall(0);
+        if(!Walking&&V.Player.At!=V.Hall.Service)WalkShop(V.Hall.Service);
+    }
+    void WalkShop(Cell goal){
+        if(!App.Act(V.Order("walk",goal)))return;
+        View.Track(V.Player);View.Distance=10;View.Pitch=1.03f;View.Yaw=-V.Hall.Turn*Mathf.Pi*.5f;
+    }
+    void SelectHall(int tab){
+        editLimit=null;hallTab=tab;cartPage=0;markStop=null;
+        if(tab==4){ShowTour();return;}
+        var point=tab switch{0=>V.Hall.Service,1=>V.Hall.Bay(rackKey).Access,2=>V.Hall.Checkout,_=>V.Hall.Dock};
+        View.ShelfView(point);
+        View.Centre.Mark(V.Hall,point,tab==1?Valley.RangeGoods[rackKey].Name:hallSteps[tab]);
+    }
+    void ShowBay(string key){
+        rackKey=key;
+        var needed=V.ShoppingTarget(cartTarget,tourPhase).FirstOrDefault(l=>l.Key==key)?.Units;
+        rackCount=Math.Clamp((needed??1)-V.InCart(key),1,Valley.RangeGoods[key].Shelf);
+        SelectHall(1);
+    }
+    internal void MarketObject(Cell c,bool inspect=false){
+        BeginVisit();
+        var h=V.Hall;var q=h.Local(c);
+        if(App.Panel!="hall"){App.Open("hall");hallTab=0;}
+        if(h.Bay(c) is {} bay)ShowBay(bay.Product);
+        else if(c==h.Carts||c==h.Service)SelectHall(0);
+        else if(c==h.Counter||c==h.Checkout||c==h.World(45,5))SelectHall(2);
+        else if(q is {X:>=42 and <=44,Z:>=8 and <=10})SelectHall(3);
+        else if(q.X==43&&q.Z is 1 or 2){
+            SelectHall(0);
+            if(!inspect&&!Walking)WalkShop(h.Indoors(V.Player.At)?h.World(41,1):h.Service);
+        }else if(!V.Map.Free(c)){
+            App.Tell("Hier stehen Wände oder Lagerregale. Den Gang vor dem Regal auswählen.");return;
+        }else if(inspect)View.ShelfView(c);
+        else if(!Walking)WalkShop(c);
+        else App.Tell("Noch unterwegs. Bei Bedarf den Weg im Arbeitsplan stoppen.");
+    }
+    void HallPanel(){
+        BeginVisit();
+        if(cartTarget!=0&&V.By(cartTarget)?.Kind!="yard"){cartTarget=0;tourPhase=false;}
+        var cart=V.Cart;
+        bool atHall=V.Hall.Indoors(V.Player.At);
+        Side("Fachmarkt   /   "+S.Village,hallTab switch{0=>"Willkommen",1=>"Am Regal",2=>"Einkauf",4=>"Einkaufsroute",_=>"Warenausgabe"},577);
+        int x=Left;
+        for(int i=0;i<hallSteps.Length;i++){
+            int tab=i,width=i==3?77:i==0?66:62;
+            Button(x,220,width,35,hallSteps[i],()=>SelectHall(tab),tab==hallTab,size:15,control:"Gang "+tab,
+                advice:i==4?"Liste, Weg und Gewicht prüfen. Auf Wunsch mehrere Regale in einem Gang besuchen.":null);
+            x+=width+4;
+        }
+        if(editLimit!=null&&cart!=null&&!Walking){CartLimitPanel();return;}
+        if(hallTab==0){
+            bool withList=V.ShoppingTarget(cartTarget,tourPhase).Count>0;
+            var best=withList?V.SuggestedCart(cartTarget,tourPhase):null;
+            T(withList?best==null?"Liste auf mehrere Wagen aufteilen":"Für die Liste reicht ein "+best:"Kostenlos ausleihen   ·   nur im Markt",Left,279,Span,17,Green);
+            int y=305;
+            foreach(var size in Enum.GetValues<CartSize>()){
+                var q=Valley.LoadOf(size,cart?.Lines??[]);
+                Button(Left,y,Span,41,$"{size}    ·    {q.MaxKg} kg   /   {q.MaxLitres} l",()=>{
+                    if(!App.Act(V.TakeCart(size)))return;
+                    if(withList&&guideTour)ShowTour();else ShowBay(rackKey);
+                },cart?.Size==size,V.Player.At==V.Hall.Service&&!Walking&&q.Fits,size:17,control:"Wagen "+size,
+                    advice:Walking?"Warte, bis die Person am Ziel ist.":V.Player.At!=V.Hall.Service?"Gehe zuerst zur Wagenstation.":!q.Fits?"Gewicht oder Volumen zu groß. Stelle Ware zurück oder wähle einen größeren Wagen.":"Kostenlose Leihe im Markt. Keine Änderung der Tragkraft am Hof.");
+                y+=49;
+            }
+            if(V.Player.At!=V.Hall.Service||Walking)
+                Button(Left,508,Span,42,Walking?"Zur laufenden Arbeit":"Zur Wagenstation gehen",()=>{
+                    if(Walking)View.Track(V.Player);else WalkShop(V.Hall.Service);
+                },true,control:"Zur Wagenstation");
+            else if(cart!=null)
+                Button(Left,508,Span,42,"Leeren Wagen zurückgeben",()=>App.Act(V.TakeCart(null)),false,cart.Lines.Count==0,advice:"Stelle alle Waren zurück oder bezahle an der Kasse.");
+            else T("Wähle jetzt einen Korb oder Wagen.",Left,527,Span,17,Ink);
+            Hint(Walking?(App.Paused?"Pausiert. Oben mit 1× weitergehen.":"Die Türen öffnen auf dem Weg automatisch. Erst an der Station einen Wagen nehmen."):
+                "Regal anklicken, einpacken und an der Kasse bezahlen. Dein Wagen bleibt beim Verlassen im Markt.",Left,574,Span,Fade,16,19);
+        }else if(hallTab==1)RackPanel(atHall);
+        else if(hallTab==2)TillPanel();
+        else if(hallTab==4)TourPanel();
+        else DockPanel();
+        Button(Left,644,169,35,"Katalog & Suche",()=>{OpenStore();product=rackKey;storeQty=shoppingList.Find(l=>l.Key==product)?.Units??1;},size:15,control:"Regalsuche");
+        Button(Left+177,644,170,35,Walking?"Person folgen":"Haus ansehen",()=>{
+            if(Walking)View.Track(V.Player);else{App.Open("");App.GoHome();}
+        },size:16);
+    }
+    void RackPanel(bool atHall){
+        var product=Valley.RangeGoods[rackKey];var slot=V.Hall.Bay(rackKey);
+        int stock=V.OnShelf(rackKey),inside=V.InCart(rackKey);
+        Icon(ProductIcon(product),Left+24,296,44);
+        T(product.Name,Left+57,282,Span-58,21,Ink,false,true);
+        T($"Gang {slot.Run+1:00}   ·   {product.Kind}   ·   {stock} vorrätig",Left+57,310,Span-58,16,Green);
+        Hint(product.Use,Left,338,Span,Fade,15,17);
+        RangeField("hall.count","Stück",Left,378,Span,rackCount,1,product.Shelf,n=>rackCount=n);
+        T($"{Metric(product.Grams*rackCount/1000d)} kg   ·   {Metric(product.Millilitres*rackCount/1000d)} l   ·   {Euro.Show(V.ShelfPrice(rackKey,rackCount))}",Left,437,Span,19,Green);
+        string why=V.ShelfBlock(rackKey,rackCount);
+        if(!atHall||V.Cart==null){
+            Button(Left,461,Span,40,V.Cart==null?"Wagen am Eingang holen":"Zum Markt gehen",()=>{
+                SelectHall(0);if(!Walking&&V.Player.At!=V.Hall.Service)WalkShop(V.Hall.Service);
+            },true,!Walking);
+        }else{
+            Button(Left,461,168,40,"Einpacken",()=>Fetch(false),true,why=="",control:"Einpacken",advice:why!=""?why:"Reserviert die Menge erst am Regal. Bezahlt wird an der Kasse.");
+            Button(Left+177,461,170,40,"Zurückstellen",()=>Fetch(true),false,V.ShelfBlock(rackKey,rackCount,true)=="",size:16,control:"Rückgabe",advice:V.ShelfBlock(rackKey,rackCount,true) is {Length:>0} block?block:"Gibt die Menge am Regal wieder zum Verkauf frei.");
+        }
+        string status=why==""?$"Im Wagen {inside} · am Hof {V.InStore(rackKey)} · Zahlung erst an der Kasse.":why;
+        Hint(status,Left,522,Span,why!=""?Rust:Fade,15,17);
+        if(compareRack!=""&&compareRack!=rackKey){
+            var other=Valley.RangeGoods[compareRack];
+            T($"Vergleich   {other.Name}   ·   {Euro.Show(V.ShelfPrice(compareRack,1))} / Stk.",Left,569,Span,16,Ink);
+        }else T($"Einzelpreis   {Euro.Show(V.ShelfPrice(rackKey,1))}    ·    {inside} im Wagen",Left,569,Span,16,Ink);
+        string? need=V.ShoppingTarget(cartTarget,tourPhase).FirstOrDefault(l=>V.InCart(l.Key)<l.Units)?.Key;
+        Button(Left,590,129,39,compareRack==rackKey?"Lösen":"Vergleichen",()=>compareRack=compareRack==rackKey?"":rackKey,compareRack==rackKey,size:15);
+        Button(Left+136,590,211,39,need==null?"Wagen & Kasse":"Liste   ›   "+Valley.RangeGoods[need].Name,()=>{
+            if(need==null)SelectHall(2);else ShowBay(need);
+        },size:16,control:"Liste weiter");
+        void Fetch(bool back){
+            if(App.Act(V.FetchItem(rackKey,rackCount,back)))View.Track(V.Player);
+        }
+    }
+    void TillPanel(){
+        var cart=V.Cart;
+        var q=V.TillQuote(cartTarget);
+        T(cart!=null?$"{cart.Size}   ·   {q.Lines.Sum(l=>l.Units)} Stück":"Dein Wagen ist leer",Left,279,Span,20,Ink,false,true);
+        if(V.Cart is {} c){
+            var load=Valley.LoadOf(c.Size,c.Lines);
+            T($"{Metric(q.Grams/1000d)} / {load.MaxKg} kg    ·    {Metric(q.Millilitres/1000d)} / {load.MaxLitres} l",Left,306,Span,16,Green);
+        }
+        LinesPanel(q.Lines,325);
+        var sites=S.Sites.Where(b=>b.Kind=="yard").ToList();
+        if(sites.Count>0)Choice("hall.target",Left,455,Span,["Zum Hauslager",..sites.Select(b=>b.Spec.Name+" "+b.Id)],
+            1+sites.FindIndex(b=>b.Id==cartTarget),i=>{cartTarget=i==0?0:sites[i-1].Id;tourPhase=false;},"Nur passende Materialien direkt zur Baustelle liefern.");
+        else T("Ziel    ·    Hauslager",Left,472,Span,16,Fade);
+        T($"{Euro.Show(q.Cost)}    ·    Rest {Euro.Show(F.Money-q.Cost)}",Left,517,cart==null?Span:232,16,Ink);
+        if(cart!=null)Button(Left+237,499,110,33,cart.Limit is {} cap?Euro.Show(cap):"Limit",ChooseLimit,cart.Limit!=null,!Walking,size:14,control:"Kassenlimit",advice:Walking?"Beende den Weg zuerst.":"Betrag für den Wagen festlegen oder lösen.");
+        bool here=V.Player.At==V.Hall.Checkout&&!Walking;
+        Hint(Walking?"Noch unterwegs. Bezahlen erst an der Kasse.":q.Block!=""?q.Block:"Die bezahlte Ware wartet an der Ausgabe. Transport ist ein eigener Schritt.",Left,544,Span,q.Block!=""?Rust:Fade,15,18);
+        if(q.Lines.Length==0)Button(Left,590,Span,41,"Zu den Regalen",()=>SelectHall(1),true);
+        else if(!here)Button(Left,590,Span,41,"Zur Kasse gehen",()=>WalkShop(V.Hall.Checkout),true,!Walking,control:"Kassenweg",advice:Walking?"Die Person ist noch unterwegs.":"Zur Kasse gehen. Du bezahlst erst nach deiner Bestätigung.");
+        else Button(Left,590,Span,41,"Bezahlen   ·   "+Euro.Show(q.Cost),()=>{
+            if(!App.Act(V.PayAtTill(q),true))return;
+            if(App.Sound)App.Audio.Delivery();
+            SelectHall(3);
+        },true,q.Block=="",control:"An der Kasse bezahlen",advice:q.Block!=""?q.Block:"Bucht den angezeigten Betrag und legt die Ware an der Ausgabe bereit.");
+    }
+    void LinesPanel(IReadOnlyList<ReceiptLine> lines,int y){
+        int pages=Math.Max(1,(lines.Count+2)/3);
+        cartPage=Math.Clamp(cartPage,0,pages-1);
+        foreach(var l in lines.Skip(cartPage*3).Take(3)){
+            int width=pages>1?289:Span;
+            bool delivered=hallTab==3&&V.PendingPurchase==null;
+            Button(Left,y,width,35,$"{l.Units} × {Valley.RangeGoods[l.Key].Name}     {Euro.Show(l.Price)}",()=>{
+                if(delivered)useItem=l.Key;else ShowBay(l.Key);
+            },delivered&&l.Key==useItem,size:15,control:"Wagenposten "+l.Key,advice:delivered?"Zeigt die Verwendung der Ware am Hof.":"Zeigt das Regal im Markt.");
+            y+=40;
+        }
+        if(pages>1){
+            Button(Left+296,325,51,35,"‹",()=>cartPage--,false,cartPage>0);
+            T($"{cartPage+1}/{pages}",Left+296,383,51,15,Ink,true);
+            Button(Left+296,405,51,35,"›",()=>cartPage++,false,cartPage+1<pages);
+        }
+    }
+    void DockPanel(){
+        var o=V.PendingPurchase;
+        if(o==null){
+            if(S.Retail?.LastSlip is {} r){
+                T($"Letzter Beleg   ·   Tag {r.Day}    ·    {Euro.Show(r.Lines.Sum(l=>l.Price))}",Left,286,Span,19,Ink);
+                if(!r.Lines.Any(l=>l.Key==useItem))useItem=r.Lines[0].Key;
+                LinesPanel(r.Lines,325);
+                var use=Valley.RangeGoods[useItem];
+                Hint("Entladen · "+use.Name+" · "+use.Use,Left,460,Span,Green,15,17);
+                Button(Left,534,Span,43,"Beleg als neue Liste öffnen",()=>{
+                    OpenStore();shoppingList=r.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList();RefreshCart();
+                },control:"Nachbestellen");
+                if(V.By(r.Yard) is {Kind:"yard"} yard)
+                    Button(Left,585,Span,42,"Zur Baustelle",()=>App.Inspect(yard.Id,true),true);
+                else SupplyLink(useItem,Left,585,Span);
+            }else Hint("Hier werden bezahlte Einkäufe verladen. Nimm dir zuerst einen Wagen am Eingang.",Left,303,Span,Fade);
+            return;
+        }
+        T(V.JourneyName(o.Leg,o.Yard),Left,281,Span,19,Ink,false,true);
+        T($"Beleg   ·   Tag {o.Day}   ·   {Euro.Show(o.Lines.Sum(l=>l.Price))}",Left,310,Span,16,Green);
+        LinesPanel(o.Lines,325);
+        T($"{o.Total()-o.Delivered-o.OnBoard} bereit   ·   {o.OnBoard} unterwegs   ·   {o.Delivered} entladen",Left,469,Span,16,Ink);
+        if(o.Carrier>=0){
+            Hint(o.Courier?"Mira liefert die bezahlte Handladung. Die Fahrt endet am Ziel.":o.Repeat?"Weitere Fahrten folgen automatisch.":"Nur diese Fahrt. Restliche Ware bleibt sicher am Abholort.",Left,501,Span,Fade,16,19);
+            Button(Left,553,Span,39,"Weitere Fahrten stoppen",()=>V.Cancel(o.Carrier==1),false,o.Repeat,size:16,control:"Fahrten pausieren");
+            Button(Left,598,Span,35,"Zum Transport",()=>View.Track(S.People[o.Carrier]),true,size:16);
+            return;
+        }
+        var route=CachedRoute(o);
+        if(route.Block!="")Hint(route.Block,Left,498,Span,Rust,15,18);
+        else{
+            var load=route.Loads[0];
+            T($"{route.Loads.Length} Fahrten · {Metric(route.Metres)} m · ca. {Math.Ceiling(route.Minutes)} Min.",Left,497,Span,16,Green);
+            T($"Zuerst {load.Units} Stk.   {Metric(load.Grams/1000d)} / {route.Kg} kg   {Metric(load.Millilitres/1000d)} / {route.Litres} l",Left,520,Span,16,Fade);
+        }
+        Button(Left,543,168,37,singleJourney?"Nur eine Fahrt":"Alle Fahrten",()=>singleJourney=!singleJourney,singleJourney,route.Loads.Length>1,size:16);
+        Button(Left+177,543,170,37,"Transport planen",()=>OpenStore(),size:16);
+        int delivered=o.Delivered;
+        int n=V.CourierUnits;
+        if(n>0)Button(Left+172,590,175,42,$"Mira · {n} Stk. · 3,50 €",()=>{
+            if(App.Act(V.BookCourier(o,delivered),true))View.Track(V.Helper);
+        },false,F.Money>=Valley.CourierFee,size:15,control:"Einzellieferung",advice:F.Money<Valley.CourierFee?"Das Geld für die Einzelfahrt fehlt. Selbst abholen kostet nichts.":"Mira liefert eine Handladung. Restmengen bleiben abholbereit.");
+        Button(Left,590,n>0?165:Span,42,"Selbst verladen",()=>{
+            if(App.Act(V.CollectGoods(false,!singleJourney),true))View.Track(V.Player);
+        },true,route.Block=="",size:17,control:"Ab Rampe",advice:route.Block!=""?route.Block:"Arbeitszeit für Hinweg, Verladung, Heimweg und Entladung einplanen.");
+    }
+    (CollectOrder Order,int Rev,Cell At,Cell? Next,bool Busy,HaulEstimate Path)? dockRoute;
+    HaulEstimate CachedRoute(CollectOrder o){
+        if(dockRoute is {} r&&r.Order==o&&r.Rev==V.Revision&&r.At==V.Player.At&&r.Next==V.Player.Next&&r.Busy==Walking)return r.Path;
+        var path=V.EstimateHaul(null,false);
+        dockRoute=(o,V.Revision,V.Player.At,V.Player.Next,Walking,path);
+        return path;
+    }
+}

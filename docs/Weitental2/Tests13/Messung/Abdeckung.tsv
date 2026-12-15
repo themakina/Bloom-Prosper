@@ -1,0 +1,499 @@
+Pfad	Symbol	Zeile	Checks	TalTests	Mindestens einmal
+native/Core/Geometry.cs	Bloom.GardenMap.Lawn(Point,bool)	6	1	1	1
+native/Core/Geometry.cs	Bloom.GardenMap.Covers(Tile,Point,double)	18	1	1	1
+native/Core/Geometry.cs	Bloom.GardenMap.Overlap(Tile,Tile)	22	1	1	1
+native/Core/Geometry.cs	Bloom.GardenMap.Solid(Tile)	26	1	0	1
+native/Core/Geometry.cs	Bloom.GardenMap.Walk(Point,List < Tile >)	27	1	0	1
+native/Core/Geometry.cs	Bloom.GardenMap.Cells(Point,bool)	37	1	1	1
+native/Core/Geometry.cs	Bloom.GardenMap.Offset(Point,bool)	41	1	1	1
+native/Core/Geometry.cs	Bloom.GardenMap.Snap(Point,bool,Point ?)	45	0	1	1
+native/Core/Geometry.cs	Bloom.GardenMap.Row(Point,Point,bool,bool)	50	1	0	1
+native/Core/Geometry.cs	Bloom.GardenMap.Route(Point,Point,List < Tile >)	67	1	0	1
+native/Core/Geometry.cs	Bloom.GardenMap.Route(Point,Point,List < Tile >).Edge(Point,Point)	69	1	0	1
+native/Core/Geometry.cs	Bloom.GardenMap.Route(Point,Point,List < Tile >).At(( int i , int j ))	80	1	0	1
+native/Core/Geometry.cs	Bloom.Game.Remember(Change)	102	1	0	1
+native/Core/Geometry.cs	Bloom.Game.CanPlace(Tile)	106	1	0	1
+native/Core/Geometry.cs	Bloom.Game.Move(int [  ],Point,bool,bool)	108	1	0	1
+native/Core/Geometry.cs	Bloom.Game.Undo()	126	1	0	1
+native/Core/Work.cs	Bloom.Work.Acting	10	0	1	1
+native/Core/Work.cs	Bloom.Work.Player	15	1	0	1
+native/Core/Work.cs	Bloom.Work.Clear()	16	1	0	1
+native/Core/Work.cs	Bloom.Work.Reset()	17	1	0	1
+native/Core/Work.cs	Bloom.Work.Enqueue(Job)	18	1	0	1
+native/Core/Work.cs	Bloom.Work.Change(int,bool)	24	1	0	1
+native/Core/Work.cs	Bloom.Work.Blocks()	29	1	0	1
+native/Core/Work.cs	Bloom.Work.Face(Point)	30	1	0	1
+native/Core/Work.cs	Bloom.Work.Done(Result)	35	1	0	1
+native/Core/Work.cs	Bloom.Work.Step(double,Point)	36	1	0	1
+native/Core/Euro.cs	Bloom.Euro.Round(decimal)	7	1	1	1
+native/Core/Euro.cs	Bloom.Euro.Valid(decimal)	8	1	1	1
+native/Core/Euro.cs	Bloom.Euro.Show(decimal,bool)	9	1	1	1
+native/Core/Euro.cs	Bloom.Euro.TryUnit(string,outdecimal)	13	0	1	1
+native/Core/Trading.cs	Bloom.Game.Book	8	1	1	1
+native/Core/Trading.cs	Bloom.Game.Game(Farm ?,uint)	10	1	1	1
+native/Core/Trading.cs	Bloom.Game.Game(Farm ?,uint,Catalog)	11	1	1	1
+native/Core/Trading.cs	Bloom.Game.Rand()	22	1	1	1
+native/Core/Trading.cs	Bloom.Game.Add(Dictionary < string , int >,string,int)	26	1	1	1
+native/Core/Trading.cs	Bloom.Game.Add(Dictionary < string , decimal >,string,decimal)	27	1	1	1
+native/Core/Trading.cs	Bloom.Game.BookMoney(string,decimal)	28	1	1	1
+native/Core/Trading.cs	Bloom.Game.Put(string,int,int)	34	1	1	1
+native/Core/Trading.cs	Bloom.Game.Take(string,int,int)	41	1	1	1
+native/Core/Trading.cs	Bloom.Game.Eat(string,int)	46	0	1	1
+native/Core/Trading.cs	Bloom.Game.Transfer(string,int,int,bool)	51	1	0	1
+native/Core/Trading.cs	Bloom.Game.Cost(string)	59	1	1	1
+native/Core/Trading.cs	Bloom.Game.PurchasePrice(string,int)	63	1	1	1
+native/Core/Trading.cs	Bloom.Game.Buy(string,int)	69	1	1	1
+native/Core/Trading.cs	Bloom.Game.Price(string,int,int)	80	1	1	1
+native/Core/Trading.cs	Bloom.Game.Unit(string,int,int,bool)	81	1	1	1
+native/Core/Trading.cs	Bloom.Game.LegacyValue(string,int,int)	92	0	1	1
+native/Core/Trading.cs	Bloom.Game.Value(string,int,int)	93	1	1	1
+native/Core/Trading.cs	Bloom.Game.Sell(string,int,int)	94	1	0	1
+native/Core/Trading.cs	Bloom.Game.BookSale(string,int,int,decimal)	99	1	1	1
+native/Core/Trading.cs	Bloom.Game.Cook(string,int)	107	1	1	1
+native/Core/Trading.cs	Bloom.Game.Collect(int)	117	1	1	1
+native/Core/Trading.cs	Bloom.Game.Hens(string)	124	1	0	1
+native/Core/Trading.cs	Bloom.Game.Gift()	140	1	0	1
+native/Core/Trading.cs	Bloom.Game.Claim(string)	144	1	0	1
+native/Core/Trading.cs	Bloom.Game.Deliver(int)	150	1	0	1
+native/Core/Trading.cs	Bloom.Game.Fulfil(string,int,decimal)	156	1	0	1
+native/Core/Trading.cs	Bloom.Game.CreditOrder(string,int,decimal)	163	1	1	1
+native/Core/Trading.cs	Bloom.Game.TopUpOrders()	166	1	1	1
+native/Core/Profiles.cs	Bloom.Saves.Encode(Farm)	13	1	1	1
+native/Core/Profiles.cs	Bloom.Saves.Decode(byte [  ])	23	1	1	1
+native/Core/Profiles.cs	Bloom.Saves.Legacy(byte [  ])	43	1	0	1
+native/Core/Profiles.cs	Bloom.Saves.Validate(Farm)	68	1	1	1
+native/Core/Profiles.cs	Bloom.Saves.Validate(Farm).Check(bool)	70	1	1	1
+native/Core/Profiles.cs	Bloom.Saves.Validate(Farm).Id(int)	92	1	1	1
+native/Core/Profiles.cs	Bloom.Saves.Validate(Farm).ValidTile(Tile)	93	1	1	1
+native/Core/Profiles.cs	Bloom.Saves.Validate(Farm).Log(Daybook)	124	1	1	1
+native/Core/Profiles.cs	Bloom.Profiles.Profiles(string ?)	146	1	1	1
+native/Core/Profiles.cs	Bloom.Profiles.PathFor(int)	150	1	1	1
+native/Core/Profiles.cs	Bloom.Profiles.Active	151	0	1	1
+native/Core/Profiles.cs	Bloom.Profiles.Read(string)	152	1	1	1
+native/Core/Profiles.cs	Bloom.Profiles.Load(int)	156	1	0	1
+native/Core/Profiles.cs	Bloom.Profiles.Atomic(string,byte [  ])	168	1	1	1
+native/Core/Profiles.cs	Bloom.Profiles.Write(int,Farm)	176	1	1	1
+native/Core/Profiles.cs	Bloom.Profiles.Export(Farm)	192	0	1	1
+native/Core/Cultivation.cs	Bloom.Game.Moisture(Tile)	10	1	1	1
+native/Core/Cultivation.cs	Bloom.Game.Wet(Tile)	12	1	1	1
+native/Core/Cultivation.cs	Bloom.Game.Rotation(Tile,string)	13	1	1	1
+native/Core/Cultivation.cs	Bloom.Game.HarvestUnits(Tile)	16	1	1	1
+native/Core/Cultivation.cs	Bloom.Game.WeedChance(Tile)	25	1	1	1
+native/Core/Cultivation.cs	Bloom.Game.Grade(Tile)	32	1	1	1
+native/Core/Cultivation.cs	Bloom.Game.Advice(Tile,string)	34	0	1	1
+native/Core/Cultivation.cs	Bloom.Game.Advice(Tile,string,int)	35	0	1	1
+native/Core/Cultivation.cs	Bloom.Game.Work(int)	50	1	1	1
+native/Core/Cultivation.cs	Bloom.Game.Apply(Job)	51	1	1	1
+native/Core/Cultivation.cs	Bloom.Game.SetLength(int)	117	0	1	1
+native/Core/Cultivation.cs	Bloom.Game.Grow()	123	1	1	1
+native/Core/Cultivation.cs	Bloom.Game.Grow().Rest(int)	134	1	1	1
+native/Core/Cultivation.cs	Bloom.Game.Finish()	153	1	1	1
+native/Core/Cultivation.cs	Bloom.Game.Finish(bool,IReadOnlySet < int > ?)	157	1	1	1
+native/Core/Cultivation.cs	Bloom.Game.AdvanceStarterHens(Daybook)	170	1	1	1
+native/Core/Cultivation.cs	Bloom.Game.CloseDay(Daybook)	178	1	1	1
+native/Core/Measures.cs	Bloom.Measures.Scale(Unit)	9	0	1	1
+native/Core/Measures.cs	Bloom.Measures.Number(decimal,Unit)	13	0	1	1
+native/Core/Measures.cs	Bloom.Measures.Show(decimal,Unit)	18	0	1	1
+native/Core/Measures.cs	Bloom.Measures.TryRead(string,Unit,outdecimal)	19	0	1	1
+native/Core/Models.cs	Bloom.Data.Read()	13	1	1	1
+native/Core/Models.cs	Bloom.Data.Copy<T>(T)	18	1	1	1
+native/Core/Models.cs	Bloom.Catalog.Crop(string)	33	1	1	1
+native/Core/Models.cs	Bloom.Catalog.Recipe(string)	34	1	1	1
+native/Core/Models.cs	Bloom.Point.operator+(Point,Point)	67	1	1	1
+native/Core/Models.cs	Bloom.Point.operator-(Point,Point)	68	1	1	1
+native/Core/Models.cs	Bloom.Point.operator*(Point,double)	69	1	0	1
+native/Core/Models.cs	Bloom.Point.Size	70	1	0	1
+native/Core/Models.cs	Bloom.Point.Cells	71	1	0	1
+native/Core/Models.cs	Bloom.Position.Pos.get	76	1	1	1
+native/Core/Models.cs	Bloom.Position.Pos.set	76	1	1	1
+native/Core/Models.cs	Bloom.Tile.Bed	87	1	1	1
+native/Core/Models.cs	Bloom.Tile.Ready	88	1	1	1
+native/Core/Models.cs	Bloom.Tile.At(Point)	89	1	0	1
+native/Core/Models.cs	Bloom.Daybook.Gain	103	1	1	1
+native/Core/Models.cs	Bloom.Daybook.Cost	104	1	1	1
+native/Core/Models.cs	Bloom.Farm.Season	158	1	1	1
+native/Core/Models.cs	Bloom.Farm.Year	159	1	1	1
+native/Core/Models.cs	Bloom.Farm.Date	160	1	1	1
+native/Core/Models.cs	Bloom.Farm.Stamp	161	0	1	1
+native/Core/Models.cs	Bloom.Farm.Used(bool)	162	1	1	1
+native/Core/Models.cs	Bloom.Farm.Capacity(bool)	163	1	1	1
+native/Core/Models.cs	Bloom.Farm.Free(bool)	164	1	1	1
+native/Core/Models.cs	Bloom.Farm.Amount(string)	165	1	1	1
+native/Core/Models.cs	Bloom.Farm.Stock(string,int)	166	1	1	1
+native/Core/Models.cs	Bloom.Farm.Find(int)	167	1	1	1
+native/Core/Models.cs	Bloom.Result.No(string)	171	1	1	1
+native/Core/Models.cs	Bloom.Result.Yes(string)	172	1	1	1
+native/Core/Director.cs	Bloom.ValleyDirector.Note(Region,string)	16	1	1	1
+native/Core/Director.cs	Bloom.ValleyDirector.Draw(Region)	21	1	1	1
+native/Core/Director.cs	Bloom.ValleyDirector.RewardFor(int,int,int,Buyer,int)	26	1	0	1
+native/Core/Director.cs	Bloom.ValleyDirector.RewardFor(decimal,int,int,Buyer,int)	32	0	1	1
+native/Core/Director.cs	Bloom.ValleyDirector.Step(Game,Report)	36	1	1	1
+native/Core/Director.cs	Bloom.Game.Accept(int)	95	1	1	1
+native/Core/Planting.cs	Bloom.Planting.Plants	6	0	1	1
+native/Core/Planting.cs	Bloom.Planting.PitchCm	7	0	1	1
+native/Core/Planting.cs	Bloom.Planting.RowCm	8	0	1	1
+native/Core/Planting.cs	Bloom.Planting.Valid(int)	9	1	1	1
+native/Core/Planting.cs	Bloom.Planting.For(Good,int)	10	1	1	1
+native/Core/Planting.cs	Bloom.Planting.For(Good,int).Demand(int)	15	1	1	1
+native/Core/Planting.cs	Bloom.Planting.For(Tile)	19	1	1	1
+native/TalCore/Shapes.cs	Tal.Shapes.Segment(Cell,Cell)	7	0	1	1
+native/TalCore/Shapes.cs	Tal.Shapes.Bend(Cell,Cell,Cell)	17	0	1	1
+native/TalCore/Shapes.cs	Tal.Shapes.Bend(Cell,Cell,Cell).Span(Cell,Cell)	20	0	1	1
+native/TalCore/Shapes.cs	Tal.Shapes.Bend(Cell,Cell,Cell).Axis(int,int,int)	25	0	1	1
+native/TalCore/Shapes.cs	Tal.Shapes.Trail(IReadOnlyList < Cell >,int)	34	0	1	1
+native/TalCore/Shapes.cs	Tal.Shapes.Coverage(IReadOnlyList < Cell >,PlotStyle)	48	0	1	1
+native/TalCore/Shapes.cs	Tal.Shapes.Beds(IReadOnlyList < Cell >,PlotStyle,bool,int,int,bool)	79	0	1	1
+native/TalCore/Shapes.cs	Tal.BedDraft.Area	104	0	1	1
+native/TalCore/Shapes.cs	Tal.Valley.InspectBeds(IEnumerable < Cell >)	110	0	1	1
+native/TalCore/Shapes.cs	Tal.Valley.PrepareBeds(IReadOnlyList < Cell >,PlotStyle,bool,int,int,bool)	137	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Magic	16	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.LegacyMagic	17	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.ValleyStore(string)	24	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.LegacyOptions()	32	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.ReadLegacy(string)	45	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.ImportFirstRun(string,string)	60	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.FileName(int)	113	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Exists(int)	117	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Lock(string)	123	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Read(string)	126	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Write(string,byte [  ],bool)	135	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Save(int,Valley)	150	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Load(int)	175	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Delete(int)	194	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Encode(Valley)	203	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Decode(byte [  ])	224	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Malformed(Exception)	263	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Require(bool,string)	267	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Validate(State,bool)	272	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.ValidateFarm(Farm,State,Dictionary < int , Site >)	338	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.ValidateFarm(Farm,State,Dictionary < int , Site >).ValidLog(Daybook)	364	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.ValidatePeople(Valley,Valley,Dictionary < int , Site >)	412	0	1	1
+native/TalCore/Zone.cs	Tal.Valley.Group(IEnumerable < int >,int,string)	13	0	1	1
+native/TalCore/Zone.cs	Tal.Valley.GroupOrder(int,string)	28	0	1	1
+native/TalCore/Zone.cs	Tal.Valley.GroupOrder(int,string,int)	29	0	1	1
+native/TalCore/Terrain.cs	Tal.Relief.Stock()	13	0	1	1
+native/TalCore/Terrain.cs	Tal.Relief.Index(int,int)	14	0	1	1
+native/TalCore/Terrain.cs	Tal.Relief.At(int,int)	15	0	1	1
+native/TalCore/Terrain.cs	Tal.Relief.Set(int,int,int)	16	0	1	1
+native/TalCore/Terrain.cs	Tal.Relief.Sample(double,double)	18	0	1	1
+native/TalCore/Terrain.cs	Tal.Relief.Flat(Site)	27	0	1	1
+native/TalCore/Terrain.cs	Tal.Relief.Valid(Valley,int)	42	0	1	1
+native/TalCore/Terrain.cs	Tal.EarthDraft.Ok	70	0	1	1
+native/TalCore/Terrain.cs	Tal.EarthDraft.Price	71	0	1	1
+native/TalCore/Terrain.cs	Tal.EarthDraft.Seconds	72	0	1	1
+native/TalCore/Terrain.cs	Tal.Valley.Elevation(double,double)	77	0	1	1
+native/TalCore/Terrain.cs	Tal.Valley.Level(Site)	78	0	1	1
+native/TalCore/Terrain.cs	Tal.Valley.Length(TaskOrder)	79	0	1	1
+native/TalCore/Terrain.cs	Tal.Valley.Survey(EarthPlan)	80	0	1	1
+native/TalCore/Terrain.cs	Tal.Valley.OrderEarth(EarthPlan)	157	0	1	1
+native/TalCore/Terrain.cs	Tal.Valley.FinishEarth(TaskOrder)	168	0	1	1
+native/TalCore/Terrain.cs	Tal.Valley.ValidEarth(int)	181	0	1	1
+native/TalCore/Valley.cs	Tal.Site.Bays	35	0	1	1
+native/TalCore/Valley.cs	Tal.Site.ValidBays	36	0	1	1
+native/TalCore/Valley.cs	Tal.Site.Price	37	0	1	1
+native/TalCore/Valley.cs	Tal.Site.Spec	38	0	1	1
+native/TalCore/Valley.cs	Tal.Site.W	39	0	1	1
+native/TalCore/Valley.cs	Tal.Site.D	40	0	1	1
+native/TalCore/Valley.cs	Tal.Site.X	41	0	1	1
+native/TalCore/Valley.cs	Tal.Site.Z	42	0	1	1
+native/TalCore/Valley.cs	Tal.Site.Solid	43	0	1	1
+native/TalCore/Valley.cs	Tal.Site.Grows	44	0	1	1
+native/TalCore/Valley.cs	Tal.Site.Entrance	45	0	1	1
+native/TalCore/Valley.cs	Tal.Site.Door	46	0	1	1
+native/TalCore/Valley.cs	Tal.Site.Cells()	49	0	1	1
+native/TalCore/Valley.cs	Tal.Site.Has(Cell)	53	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.F	88	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Player	92	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Helper	93	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Buyers	94	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Market	95	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Home	96	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Well	97	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Pump	98	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Stock	99	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Capacity	100	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Busy	101	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Say(string,bool)	104	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Plot(Cell)	111	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Land(Cell)	112	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.At(Cell)	113	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.By(int)	114	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Owner(int)	115	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Range(Site,Site)	116	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Create(uint,string,bool)	117	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Populate(uint,string,bool,int)	118	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Populate(uint,string,bool,int).Draw(int)	120	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Populate(uint,string,bool,int).Rotate(Cell)	130	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Populate(uint,string,bool,int).Add(string,int,int,int,int)	136	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Clean(string)	164	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Valley(State)	165	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.MapFor(IEnumerable < Site >)	166	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Accessible(WayMap,IEnumerable < Site >)	167	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Rebuild(WayMap ?)	174	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Adjacent(Parcel)	179	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.BuyLand(Cell)	180	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Pay(string,decimal)	191	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.CheckSite(Site,int,bool)	196	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Survey(Site,int,bool,bool,outList < Cell > ?)	198	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Build(string,Cell,int,int,int)	226	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.BuildCost(Site,int)	236	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.BuildSite(Site,int)	238	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Dismantle(int)	269	0	1	1
+native/TalCore/Midnight.cs	Tal.Valley.PrepareMidnight()	7	0	1	1
+native/TalCore/Midnight.cs	Tal.Valley.RecheckJobs()	40	0	1	1
+native/TalCore/Midnight.cs	Tal.Valley.RecheckJobs().Obsolete(TaskOrder)	43	0	1	1
+native/TalCore/Households.cs	Tal.PaySlip.Paid	8	0	1	1
+native/TalCore/Households.cs	Tal.PaySlip.Valid(int,decimal)	9	0	1	1
+native/TalCore/Households.cs	Tal.Valley.Occupation(int)	14	0	0	0
+native/TalCore/Households.cs	Tal.Valley.Income(int,int,decimal,decimal)	17	0	1	1
+native/TalCore/Households.cs	Tal.Valley.FundHouseholds(Report)	26	0	1	1
+native/TalCore/Rest.cs	Tal.Condition.Valid	7	0	1	1
+native/TalCore/Rest.cs	Tal.Condition.WorkRate	8	0	1	1
+native/TalCore/Rest.cs	Tal.Condition.After(double,bool)	9	0	1	1
+native/TalCore/Rest.cs	Tal.Valley.Resting	19	0	1	1
+native/TalCore/Rest.cs	Tal.Valley.Sleeping	20	0	1	1
+native/TalCore/Rest.cs	Tal.Valley.Remaining	21	0	1	1
+native/TalCore/Rest.cs	Tal.Valley.HelperPresent	22	0	1	1
+native/TalCore/Rest.cs	Tal.Valley.PlanRest(int,int)	25	0	1	1
+native/TalCore/Rest.cs	Tal.Valley.StartRest(int,int)	38	0	1	1
+native/TalCore/Rest.cs	Tal.Valley.Wake()	44	0	1	1
+native/TalCore/Rest.cs	Tal.Valley.Snack()	52	0	1	1
+native/TalCore/Rest.cs	Tal.Valley.Refresh(string)	54	0	1	1
+native/TalCore/Rest.cs	Tal.Valley.ValidBreak(TaskOrder)	70	0	1	1
+native/TalCore/Rest.cs	Tal.Valley.CompleteBreak(TaskOrder)	80	0	1	1
+native/TalCore/LinearBuild.cs	Tal.Valley.LineSize(string,int)	14	0	1	1
+native/TalCore/LinearBuild.cs	Tal.Valley.CheckLine(string,IEnumerable < Cell >,int,bool)	17	0	1	1
+native/TalCore/LinearBuild.cs	Tal.Valley.BuildLine(string,IEnumerable < Cell >,int,bool)	20	0	1	1
+native/TalCore/LinearBuild.cs	Tal.Valley.PlanLine(string,IEnumerable < Cell >,int,bool,outSite [  ],outdecimal,outWayMap ?)	35	0	1	1
+native/TalCore/LinearBuild.cs	Tal.Valley.JoinedStroke(List < Cell >,bool)	89	0	1	1
+native/TalCore/LinearBuild.cs	Tal.Valley.CanUndoLine.get	110	0	1	1
+native/TalCore/LinearBuild.cs	Tal.Valley.UndoLine()	125	0	1	1
+native/TalCore/Edition.cs	Tal.Valley.Edition()	7	0	1	1
+native/TalCore/Edition.cs	Tal.Valley.FarmAdvice()	13	0	1	1
+native/TalCore/Orchard.cs	Tal.FruitTree.Stage	8	0	1	1
+native/TalCore/Orchard.cs	Tal.Valley.Valley()	14	0	1	1
+native/TalCore/Orchard.cs	Tal.Valley.Produce(string)	22	0	1	1
+native/TalCore/Orchard.cs	Tal.Valley.Fruit(int)	23	0	1	1
+native/TalCore/Orchard.cs	Tal.Valley.Pair(Site)	24	0	1	1
+native/TalCore/Orchard.cs	Tal.Valley.Grove(State,Func < int , int >)	27	0	1	1
+native/TalCore/Orchard.cs	Tal.Valley.PrepareSapling(Site)	43	0	1	1
+native/TalCore/Orchard.cs	Tal.Valley.Plant(Cell)	50	0	1	1
+native/TalCore/Orchard.cs	Tal.Valley.GiveWater(int)	58	0	1	1
+native/TalCore/Orchard.cs	Tal.Valley.Pick(int)	66	0	1	1
+native/TalCore/Orchard.cs	Tal.Valley.FruitNight()	78	0	1	1
+native/TalCore/Activity.cs	Tal.TaskOrder.SeedCost	13	0	1	1
+native/TalCore/Activity.cs	Tal.Agent.X	31	0	1	1
+native/TalCore/Activity.cs	Tal.Agent.Z	32	0	1	1
+native/TalCore/Activity.cs	Tal.Agent.Action	33	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Duration(string)	42	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Label(string)	46	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.ShelfLife(string)	53	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Shift	54	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Selling	55	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Reserved	56	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Hire()	58	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Upgrade()	69	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Buy(string,int)	74	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.FreeSeed(string)	78	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Order(string,Cell,string)	79	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Order(string,Cell,string,int)	80	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Area(string,Cell,Cell,string)	134	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Area(string,Cell,Cell,string,int)	135	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Cancel(bool)	157	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Offer(int,string,int,int,bool)	182	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Quote(int,string,int,int,bool,Offer ?)	184	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.StandOffer(int,string,int,int,bool,decimal)	186	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Premium(decimal)	188	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.BasePrice(TaskOrder)	189	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Bonus(TaskOrder,decimal)	191	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.PriceTrade(int,string,int,int,bool,Offer ?,decimal)	192	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Counter(Site)	225	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Ship(Trade)	232	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Close(Agent,TaskOrder)	248	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.UseLots(string,int,int)	282	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Complete(Agent,TaskOrder)	287	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Advance(double)	340	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Rate(Agent,TaskOrder)	364	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.WaterRequired(TaskOrder)	366	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Step(Agent,double)	371	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Finish()	420	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.CloseDate(bool)	424	0	1	1
+native/TalCore/Doorway.cs	Tal.Site.AnchorForDoor(Cell)	8	0	1	1
+native/TalCore/Doorway.cs	Tal.Valley.ApproachPlan(int,outBlueprint ?)	18	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Metres	18	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Minutes	19	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Missing	21	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Changed	22	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.CrossesNight	23	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.CanChange(int)	24	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.CanSwap(int,int)	25	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.CanSuggest	26	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Stamp(Valley)	27	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Current(Valley)	29	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Suitable(Valley)	30	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Begin(Valley)	32	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.GardenRun(Valley)	37	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Trace(List < TaskOrder >,bool)	45	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Trace(List < TaskOrder >,bool).Append(Cell,double)	52	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Trace(List < TaskOrder >,bool).Visit(Cell)	57	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Replace(List < TaskOrder >,bool)	106	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Suggest()	111	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Swap(int,int)	112	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Omit(int)	118	0	1	1
+native/TalCore/GardenRun.cs	Tal.GardenRun.Apply(Valley)	123	0	1	1
+native/TalCore/GardenRun.cs	Tal.Valley.SetGardenRoute(List < TaskOrder >)	134	0	1	1
+native/TalCore/Blueprints.cs	Tal.Blueprint.Beds	13	0	1	1
+native/TalCore/Blueprints.cs	Tal.Blueprint.Lane	14	0	1	1
+native/TalCore/Blueprints.cs	Tal.Blueprint.Valid	15	0	1	1
+native/TalCore/Blueprints.cs	Tal.Blueprint.MoveTo(Cell,int)	21	0	1	1
+native/TalCore/Blueprints.cs	Tal.Blueprint.MoveTo(Cell,int).Convert(Cell)	24	0	1	1
+native/TalCore/Blueprints.cs	Tal.Valley.PhaseCount	35	0	1	1
+native/TalCore/Blueprints.cs	Tal.Valley.Phase(int)	36	0	1	1
+native/TalCore/Blueprints.cs	Tal.Valley.SavePhase(Blueprint)	37	0	1	1
+native/TalCore/Blueprints.cs	Tal.Valley.RemovePhase(int)	43	0	0	0
+native/TalCore/Footprint.cs	Tal.Site.Degrees	10	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Rows	11	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Modules	12	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Width	13	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Depth	14	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Angled	15	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Rotatable(string)	16	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.FitsStyle(string,int,int)	17	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Anchor	20	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Centred(Cell)	21	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Shape	22	0	1	1
+native/TalCore/Footprint.cs	Tal.Footprint.Footprint(Site)	33	0	1	1
+native/TalCore/Footprint.cs	Tal.Footprint.World(double,double)	40	0	1	1
+native/TalCore/Footprint.cs	Tal.Footprint.Local(double,double)	41	0	1	1
+native/TalCore/Footprint.cs	Tal.Footprint.Overlaps(Cell)	42	0	1	1
+native/TalCore/Footprint.cs	Tal.Footprint.Touched()	48	0	1	1
+native/TalCore/Footprint.cs	Tal.Footprint.Approach(double)	56	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.HasBarrow	8	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.TransportLimit(bool)	9	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.LoadLimit	10	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.Carried(int)	11	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.Free(Lot)	13	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.AvailableStock(string,int)	15	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.Allocate(string,int,int)	16	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.Consume(List < int >)	26	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.ValidDispatch()	37	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.InHand	58	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.InBasket	59	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.BuyBarrow()	60	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.ReturnToStore()	72	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.AfterHarvest(TaskOrder,int,bool)	73	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.ContinueRow()	85	0	1	1
+native/TalCore/Hauling.cs	Tal.Valley.ValidPayload()	91	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Address.ModelKey	8	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Address.InnName	9	0	0	0
+native/TalCore/Neighbourhood.cs	Tal.Address.Name	10	0	0	0
+native/TalCore/Neighbourhood.cs	Tal.Address.Detail	13	0	0	0
+native/TalCore/Neighbourhood.cs	Tal.Address.Street	19	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Mix(uint,int)	25	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.AddressOf(Site)	33	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Residence(int)	51	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Centre	52	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Outside(Site,int,int)	53	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Indoors(Agent)	57	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.WindowsLit(Agent)	58	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Routine(Agent)	65	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.MarketFrontX()	95	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Companion(Agent)	102	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Whereabouts(Agent)	109	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.PlanVisit(Agent)	118	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Square(State,Func < Cell , Cell >,int)	130	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Valley.Square(State,Func < Cell , Cell >,int).Add(string,int,int,int)	136	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.LitresPerCan	12	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.WellCapacity	13	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.TankCapacity	14	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.RainCollection	15	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.Settings()	25	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.RemoveStation()	26	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.Dawn(bool)	31	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.Fill()	42	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.Store()	51	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.Litres(int)	60	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.Deficit(Tile)	63	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.Need(Tile)	73	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.Water(Tile)	75	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.Sprinkle(IEnumerable < Tile >)	85	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.Dispense(IEnumerable < Tile >,bool,int,StationProgram,bool)	91	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.Apply(Tile,decimal)	116	0	1	1
+native/TalCore/Irrigation.cs	Tal.Irrigation.Validate()	124	0	1	1
+native/TalCore/Irrigation.cs	Tal.StationProgram.Valid(decimal)	143	0	1	1
+native/TalCore/Irrigation.cs	Tal.StationProgram.Due(decimal)	144	0	1	1
+native/TalCore/Irrigation.cs	Tal.StationProgram.Flow(decimal)	145	0	1	1
+native/TalCore/Irrigation.cs	Tal.Valley.RainOnSoil()	155	0	1	1
+native/TalCore/Irrigation.cs	Tal.Valley.NewMorning()	162	0	1	1
+native/TalCore/Irrigation.cs	Tal.Valley.CurrentStation()	169	0	1	1
+native/TalCore/Irrigation.cs	Tal.Valley.Irrigated(Site,int)	175	0	1	1
+native/TalCore/Irrigation.cs	Tal.Valley.WaterAtDusk(Site)	176	0	1	1
+native/TalCore/Irrigation.cs	Tal.Valley.Estimate(StationDraft)	177	0	1	1
+native/TalCore/Irrigation.cs	Tal.Valley.ProgramStation(StationDraft)	188	0	1	1
+native/TalCore/Irrigation.cs	Tal.Valley.EmptyStation(int)	197	0	1	1
+native/TalCore/Irrigation.cs	Tal.Valley.ServiceStation(int)	204	0	1	1
+native/TalCore/PlotContour.cs	Tal.PlotContour.Cross(Cell,Cell,Cell)	7	0	1	1
+native/TalCore/PlotContour.cs	Tal.PlotContour.Touch(Cell,Cell,Cell,Cell)	8	0	1	1
+native/TalCore/PlotContour.cs	Tal.PlotContour.Problem(IReadOnlyList < Cell >,bool)	13	0	1	1
+native/TalCore/PlotContour.cs	Tal.PlotContour.Fits(IReadOnlyList < Cell >,Cell)	33	0	1	1
+native/TalCore/PlotContour.cs	Tal.PlotContour.Fill(IReadOnlyList < Cell >,int,int,int,int)	45	0	1	1
+native/TalCore/PlotContour.cs	Tal.PlotContour.Measure(IReadOnlyList < Cell >,bool)	61	0	1	1
+native/TalCore/WayMap.cs	Tal.Cell.Inside	10	0	1	1
+native/TalCore/WayMap.cs	Tal.Cell.Offset(int,int)	11	0	1	1
+native/TalCore/WayMap.cs	Tal.Cell.Index	12	0	1	1
+native/TalCore/WayMap.cs	Tal.Cell.At(int)	13	0	1	1
+native/TalCore/WayMap.cs	Tal.WayMap.WayMap(IEnumerable < Cell >,IEnumerable < Cell >,Relief ?,IEnumerable < Cell > ?)	28	0	1	1
+native/TalCore/WayMap.cs	Tal.WayMap.Free(Cell)	36	0	1	1
+native/TalCore/WayMap.cs	Tal.WayMap.Speed(Cell)	38	0	1	1
+native/TalCore/WayMap.cs	Tal.WayMap.Edge(Cell,Cell)	46	0	1	1
+native/TalCore/WayMap.cs	Tal.WayMap.Traverse(Cell,Cell,bool)	57	0	1	1
+native/TalCore/WayMap.cs	Tal.WayMap.Traverse(Cell,Cell,bool).Leg(double)	63	0	1	1
+native/TalCore/WayMap.cs	Tal.WayMap.Distance(Cell,Cell)	67	0	1	1
+native/TalCore/WayMap.cs	Tal.WayMap.Cost(Cell,Cell)	69	0	1	1
+native/TalCore/WayMap.cs	Tal.WayMap.Estimate(Cell,Cell)	76	0	1	1
+native/TalCore/WayMap.cs	Tal.WayMap.Find(Cell,Cell)	82	0	1	1
+native/TalCore/WayMap.cs	Tal.WayMap.Nearest(Cell,HashSet < Cell >)	85	0	1	1
+native/TalCore/WayMap.cs	Tal.WayMap.Search(Cell,Cell,HashSet < Cell > ?)	91	0	1	1
+native/TalCore/WayMap.cs	Tal.WayMap.Connected(Cell,IEnumerable < Cell >)	141	0	1	1
+native/TalCore/WayMap.cs	Tal.WayMap.FloodFrom(Cell)	151	0	1	1
+native/TalCore/Workshop.cs	Tal.Valley.Stove(int)	18	0	1	1
+native/TalCore/Workshop.cs	Tal.Valley.Pot(int)	19	0	1	1
+native/TalCore/Workshop.cs	Tal.Valley.FreeIngredient(string,int)	21	0	1	1
+native/TalCore/Workshop.cs	Tal.Valley.IngredientHeld(string,int)	24	0	1	1
+native/TalCore/Workshop.cs	Tal.Valley.Prepare(int,string,int)	27	0	1	1
+native/TalCore/Workshop.cs	Tal.Valley.FetchJar(int,int)	43	0	1	1
+native/TalCore/Workshop.cs	Tal.Valley.ValidKitchen(TaskOrder)	54	0	1	1
+native/TalCore/Workshop.cs	Tal.Valley.DoKitchen(TaskOrder)	63	0	1	1
+native/TalCore/Workshop.cs	Tal.Valley.ActiveBatches()	88	0	1	1
+native/TalCore/Workshop.cs	Tal.Valley.FinishKitchen(Report)	97	0	1	1
+native/TalCore/Workshop.cs	Tal.Valley.ValidateWorkshops(State,HashSet < int >)	117	0	1	1
+native/TalCore/Workshop.cs	Tal.Valley.ValidateWorkshops(State,HashSet < int >).Check(bool)	119	0	1	1
+native/TalCore/Requests.cs	Tal.Valley.SelectBatch(string,int)	8	0	1	1
+native/TalCore/Requests.cs	Tal.Valley.Courier(Offer)	16	0	1	1
+native/TalCore/Requests.cs	Tal.Valley.ToggleRequests()	19	0	1	1
+native/TalCore/Requests.cs	Tal.Valley.RequestQuote(bool)	25	0	1	1
+native/TalCore/Requests.cs	Tal.Valley.MatchesRequest(TaskOrder)	28	0	1	1
+native/TalCore/Requests.cs	Tal.Valley.AtCounter(Offer)	32	0	1	1
+native/TalCore/Requests.cs	Tal.Valley.RegionSeed(uint,int)	43	0	1	1
+native/TalCore/Requests.cs	Tal.Valley.ValidRequests(Farm,uint)	53	0	1	1
+native/TalCore/Flock.cs	Tal.Bird.Adult	13	0	1	1
+native/TalCore/Flock.cs	Tal.Bird.Resting	14	0	1	1
+native/TalCore/Flock.cs	Tal.Bird.Name	17	0	1	1
+native/TalCore/Flock.cs	Tal.NestEgg.Fertile	22	0	1	1
+native/TalCore/Flock.cs	Tal.Flock.Need	35	0	1	1
+native/TalCore/Flock.cs	Tal.Flock.HasSpace	36	0	1	1
+native/TalCore/Flock.cs	Tal.Flock.CanRemove	37	0	1	1
+native/TalCore/Flock.cs	Tal.Flock.BreedingEgg	38	0	1	1
+native/TalCore/Flock.cs	Tal.Flock.CanBreed	41	0	1	1
+native/TalCore/Flock.cs	Tal.Flock.CanGive(int)	43	0	1	1
+native/TalCore/Flock.cs	Tal.Valley.Poultry(int,string,int)	53	0	1	1
+native/TalCore/Flock.cs	Tal.Valley.MatchesCoop(TaskOrder,Flock)	72	0	1	1
+native/TalCore/Flock.cs	Tal.Valley.ValidPoultry(TaskOrder)	83	0	1	1
+native/TalCore/Flock.cs	Tal.Valley.CheckPoultry(TaskOrder,Flock,bool,bool)	95	0	1	1
+native/TalCore/Flock.cs	Tal.Valley.DoPoultry(TaskOrder)	140	0	1	1
+native/TalCore/Flock.cs	Tal.Valley.MaleChick(uint,Flock)	208	0	1	1
+native/TalCore/Flock.cs	Tal.Valley.FlockNight(Report)	217	0	1	1
+native/TalCore/Flock.cs	Tal.Valley.ValidateFlocks(State,HashSet < int >)	266	0	1	1
+native/TalCore/Flock.cs	Tal.Valley.ValidateFlocks(State,HashSet < int >).Check(bool)	268	0	1	1
+native/TalCore/Flock.cs	Tal.Valley.ValidateFlocks(State,HashSet < int >).Identify(Flock,int,bool)	278	0	1	1
+native/TalCore/Flock.cs	Tal.Valley.ValidateFlocks(State,HashSet < int >).Parent(Flock,int,bool,int)	287	0	1	1

@@ -1,0 +1,2 @@
+Pfad alt	Symbol alt	Token alt	Pfad neu	Symbol neu	Token neu
+native/Tal/Hud.cs	Tal.Hud.Button(float,float,float,float,string,Action,bool,bool,bool,int,string ?)	34A5243BD1B54CEAB8B3D140C55A740EA6A5A27F982566BAA756E2333A91E258	native/Tal/Hud.cs	Tal.Hud.Button(float,float,float,float,string,Action,bool,bool,bool,int,string ?,string ?)	3B407C7E53BED327887FC1666AA99FFC633D5A4E7BEBC49C8DBEAE6485E004CD

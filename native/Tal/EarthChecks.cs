@@ -1,0 +1,57 @@
+using Godot;
+namespace Tal;
+
+public partial class Main
+{
+    IEnumerable<int> EarthChecks()
+    {
+        LoadWorld(Valley.Create(263));
+        World.Focus(new(.5f,0,.5f),18);World.Pitch=.93f;World.Yaw=.26f;
+        yield return 0;yield return 0;
+        Hit("Bauen");yield return 0;Hit("Gelände");yield return 0;Ui.Widget<SpinBox>("step.number").Value=40;yield return 0;
+        Plot(0,0,1,1);yield return 0;
+        Must(EarthQuote is {Ok:true,Price:20,Fill:48}&&V.F.Money==32&&V.S.Terrain==null,"erst Vorschau");
+        Shot("earthquote");
+        Hit("Erdarbeiten beginnen");yield return 0;
+        for(int i=0;i<500&&V.Player.Work<1;i++)V.Advance(.05);
+        Must(V.S.Earth!=null&&V.Player.Work>=1,"Erdarbeit unterwegs");
+        double progress=V.Player.Work,minutes=V.F.Minutes;
+        Hit("II");Simulate(.125f);yield return 0;
+        Must(Frozen&&V.Player.Work==progress&&V.F.Minutes==minutes,"Pause während Erdarbeiten");
+        foreach(int n in new[]{1,2,4}){
+            Hit(n+"×");Simulate(.125f);yield return 0;
+            progress+=n*.125;minutes+=n*.125*Valley.ClockRate;
+            Must(!Frozen&&Math.Abs(progress-V.Player.Work)<1e-6&&Math.Abs(minutes-V.F.Minutes)<1e-6,"Zeitstufe "+n);
+        }
+        Open("shop");Simulate(.125f);Must(Math.Abs(progress-V.Player.Work)<1e-6,"Pause im Handel");Open("");
+        Must(!V.Finish().Ok&&V.F.Day==1,"Kein Tageswechsel während der Erdarbeit");
+        GD.Print("OK Zeitsteuerung · Pause, 1×, 2× und 4×, Handelsmenü, Tagesabschluss bei laufender Arbeit");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));
+        Drain();yield return 0;
+        Must(V.S.Terrain?.Stock()==2&&V.F.Money==12,"Auftrag nach Laden genau einmal bezahlt");
+        World.Focus(new(0,0,0),17);World.Pitch=1.04f;World.Yaw=0;
+        yield return 0;yield return 0;
+        foreach(float pitch in new[]{.62f,1.08f,1.5f}){
+            World.Pitch=pitch;World.Camera(V,0,true);
+            for(int z=-2;z<=3;z++)for(int x=-2;x<=3;x++){
+                var spot=World.OnGround(new(x+.37f,0,z+.62f));
+                var pixel=World.Eye.UnprojectPosition(spot);
+                Must(World.Ground(pixel) is {} p&&p.DistanceTo(spot)<.008,"Höhentreffer "+spot);
+            }
+        }
+        World.Pitch=1.1f;yield return 0;
+        Hit("Bauen");yield return 0;Hit("Kiesweg");yield return 0;Hit("Gerade");yield return 0;
+        Plot(-4,1,3,0);yield return 0;Hit("Strecke bauen");yield return 0;
+        Must(V.At(new(-1,1))?.Kind=="path"&&V.F.Money==8,"Hangweg");
+        Hit("Beete");yield return 0;
+        Plot(0,0);yield return 0;Hit("Beete anlegen");Drain();yield return 0;Must(V.F.Tiles.Count==1,"Terrassenbeet");
+        Hit("Saatgut");yield return 0;Hit("Radieschen");yield return 0;
+        Plot(0,0);Drain();yield return 0;
+        Hit("Gießen");yield return 0;
+        Plot(0,0);Drain();yield return 0;
+        Must(V.F.Tiles.Single().Crop=="radish"&&V.Game.Wet(V.F.Tiles.Single()),"Garten auf Terrasse");
+        Open("");World.Focus(new(.3f,0,1),8);World.Pitch=.39f;World.Yaw=-.48f;NoteTime=0;
+        yield return 0;yield return 0;Shot("terrace");
+        GD.Print("OK Erdarbeiten · Vorschau, 108 Höhentreffer, Neustart im Auftrag, Kiesweg am Hang, Terrassenbeet, Aussaat und Gießen");
+    }
+}

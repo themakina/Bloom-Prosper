@@ -1,0 +1,4 @@
+OK Windows x64 · PE32+ · PCK · drei Spielassemblies · .NET · Lizenzen
+OK ZIP · 199 Einträge · CRC · 74128088 Bytes
+OK Inhalt bytegleich mit Exportverzeichnis
+SHA256 968b7b6349bbcb197ea0ea3c45b05e554eaea3b67d61055ba79d8f61765e1ead Bloom-Prosper-0.2.0.23-Windows-x64.zip

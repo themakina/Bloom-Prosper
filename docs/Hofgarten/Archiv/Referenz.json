@@ -1,0 +1,44 @@
+{
+  "sha256": "45558925ca2aff6735a76349696cf4f1853c166cc5fe70de218c85e77819f353",
+  "tip": "b72e3c6cce16474a82f60ddadabaef19f1da8de7",
+  "commits": 47,
+  "archiviert": true,
+  "refs": {
+    "refs/archiv/alpha3/refs/heads/main": "b72e3c6cce16474a82f60ddadabaef19f1da8de7",
+    "refs/archiv/alpha3/refs/tags/browser-0.1.1": "3a0f625870294370038e602be2c599ff2055d855",
+    "refs/archiv/alpha3/refs/tags/desktop-0.2.0": "a8004bf23a90d82eb9408a00cd2d5c4585b566bb",
+    "refs/archiv/alpha3/refs/tags/windows-0.2.0": "34f4351c4a3ae553ccc0dbe45a62c33429d0c3b8",
+    "refs/archiv/alpha3/refs/tags/windows-0.2.1": "5a7d52536da7f2ea081c0e8e1f883acdd26cab81",
+    "refs/archiv/alpha3/refs/tags/windows-0.2.2": "9453d49ddf6c40d3897c408b1d15afe16c507410",
+    "refs/archiv/alpha3/refs/tags/windows-0.3.0": "21b613f7e57d1da46fd8c93caa3faa5d0f7f72a0",
+    "refs/archiv/alpha3/refs/tags/windows-0.4.0-alpha.1": "9ab243d0cdfd20b8f057e67346e5689c5038be8b",
+    "refs/archiv/alpha3/refs/tags/windows-0.4.0-alpha.2": "f6a395948e51b47ee4c0f39f3021c799bf6eed79",
+    "refs/archiv/alpha3/refs/tags/windows-0.4.0-alpha.3": "b72e3c6cce16474a82f60ddadabaef19f1da8de7",
+    "refs/archiv/alpha3/refs/tags/windows-1.0.0-beta.1": "636745656a3fcf1fe002e3025e994b6c9af32b25",
+    "refs/archiv/alpha3/HEAD": "b72e3c6cce16474a82f60ddadabaef19f1da8de7",
+    "refs/heads/archiv/alpha-3": "b72e3c6cce16474a82f60ddadabaef19f1da8de7"
+  },
+  "anzahl": {
+    "G": 992,
+    "E": 1234,
+    "Z": 508,
+    "M": 275,
+    "BE": 62,
+    "N": 53,
+    "HF": 364
+  },
+  "fehlend": {
+    "G": 0,
+    "E": 0,
+    "Z": 0,
+    "M": 0,
+    "BE": 0,
+    "N": 0,
+    "HF": 0
+  },
+  "zipSHA256": "b01c66d9ebfd564017a141a104db8687ab0575624e1acb6f07af0f44d63ab962",
+  "gitBlobsImZipGeprüft": 617,
+  "basis": "34f4351c4a3ae553ccc0dbe45a62c33429d0c3b8",
+  "vergleich": "cc13d13370a610590fd226b50c8390ba07a75c1f",
+  "entscheidungsstand": "0.2.0.10"
+}

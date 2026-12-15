@@ -1,0 +1,5 @@
+{"mode":"Markt","years":10,"supplied":560,"trips":240,"metres":14742.9,"Sales":400,"Lost":160,"Turnover":2655.77,"Energy":0,"SelfUsed":0,"Paid":0,"opening":455,"closing":3110.77,"stock":0,"bytes":17429,"elapsed":2750}
+{"mode":"Haust\u00FCr","years":10,"supplied":560,"trips":80,"metres":4511.9,"Sales":400,"Lost":160,"Turnover":3133.81,"Energy":0,"SelfUsed":0,"Paid":0,"opening":455,"closing":3588.81,"stock":0,"bytes":17323,"elapsed":2304}
+{"mode":"K\u00FChlzelle","years":10,"supplied":560,"trips":80,"metres":1975.2,"Sales":560,"Lost":0,"Turnover":5091.80,"Energy":238.00,"SelfUsed":0,"Paid":81.20,"opening":317.5,"closing":5328.10,"stock":0,"bytes":18445,"elapsed":2352}
+{"mode":"Solardach","years":10,"supplied":560,"trips":80,"metres":1975.2,"Sales":560,"Lost":0,"Turnover":5091.80,"Energy":238.00,"SelfUsed":147.96,"Paid":30.72,"opening":248.0,"closing":5309.08,"stock":0,"bytes":18617,"elapsed":2098}
+{"mode":"Mira","years":10,"supplied":560,"trips":80,"metres":3374,"Sales":560,"Lost":0,"Turnover":5091.80,"Energy":238.00,"SelfUsed":147.96,"Paid":30.72,"opening":248.0,"closing":3869.08,"stock":0,"bytes":18659,"elapsed":2093}

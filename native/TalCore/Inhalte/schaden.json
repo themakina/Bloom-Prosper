@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "schaden",
+  "name": "Krankheiten und Schädlinge",
+  "minimum": 200,
+  "maximum": 500,
+  "topic": "BP-040",
+  "entries": [
+    {
+      "id": "schaden.schorf",
+      "name": "Apfelschorf",
+      "section": "Obstkrankheit",
+      "links": [
+        "ware.apple",
+        "labor.schorf"
+      ],
+      "source": "schorf",
+      "description": "Flecken auf Blättern und Früchten. Blattnässe als Risikoindikator und Sortenwahl als Alternative."
+    },
+    {
+      "id": "schaden.laus",
+      "name": "Blattlausbefall",
+      "section": "Sauger",
+      "links": [
+        "wild.mauer",
+        "stil.wiese"
+      ],
+      "source": "obst",
+      "description": "Blattverformung und Fruchtschäden getrennt von der Bestäubungsleistung bewerten."
+    },
+    {
+      "id": "schaden.wickler",
+      "name": "Apfelwickler",
+      "section": "Fruchtschädling",
+      "links": [
+        "ware.apple",
+        "beruf.obst"
+      ],
+      "source": "obst",
+      "description": "Befallene Früchte bei der Erntesortierung ausscheiden und Verlust protokollieren."
+    },
+    {
+      "id": "schaden.druck",
+      "name": "Druckstellen",
+      "section": "Lagerschaden",
+      "links": [
+        "pack.kiste",
+        "sort.grieve"
+      ],
+      "source": "kuehl",
+      "description": "Schäden beim Transport erkennen. Empfindliche Ware vor der Einlagerung sortieren."
+    },
+    {
+      "id": "schaden.frost",
+      "name": "Blütenfrost",
+      "section": "Witterung",
+      "links": [
+        "netz.fuehler",
+        "ereignis.frost"
+      ],
+      "source": "spiel",
+      "description": "Gefahr nur im empfindlichen Stadium. Regionales Wetter und Blühfenster auswerten."
+    }
+  ]
+}

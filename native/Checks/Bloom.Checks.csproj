@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+ <ItemGroup>
+  <ProjectReference Include="../Core/Bloom.Core.csproj"/>
+  <None Include="../../tests/fixtures/*" CopyToOutputDirectory="PreserveNewest" Link="fixtures/%(Filename)%(Extension)" />
+ </ItemGroup>
+</Project>

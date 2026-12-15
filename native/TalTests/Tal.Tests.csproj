@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TalCore/Tal.Core.csproj"/>
+    <None Update="Fixtures/*.bloomtal" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+</Project>

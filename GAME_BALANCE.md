@@ -1,0 +1,113 @@
+# Spielregeln und Balance
+
+> 3D · 0.2.0.19 · Der Handstart bleibt bei 32,00 € und sechs Samen. Das separate Beispiel verwendet erspielte Anlagen. Die verglichenen Grafikprofile haben dieselben Anfangs- und Endstände je Szene. Sie ändern keine Nachfrage, Erträge oder Wasserbilanz.
+
+## 0.2.0.18 · Ab wann tragen sich Anschaffungen?
+
+[32 Vergleichswelten mit jeweils sechs Verkaufswegen](docs/Weitental2/TESTING.md) · Für die folgende Betrachtung bewirtschaftet die Figur ein Beet und liefert nach Erreichen von 270 € nur noch wöchentlich. Der Preis dieser Ruhe lässt sich in verdorbenen Portionen oder Kosten für zusätzliche Arbeit und Lagerung ausdrücken. Die 270 € dienen ausschließlich dem Versuch.
+
+| Entscheidung | Erster Jahresabschluss im Plus gegenüber der Alternative | Was man dafür tut |
+|---|---|---|
+| Schuppen und Kühlzelle gegenüber der einfachen Wochentour | In neun Welten nach einem Jahr, in allen übrigen nach zwei | Ware rechtzeitig umlagern, Schuppen bezahlen und Strombudget einplanen |
+| Komposter gegenüber der einfachen Wochentour | In 26 Welten nach drei Jahren, in den übrigen sechs nach vier | Je Ansatz vier Restportionen und zwei Liter Wasser einsetzen, warten und sieben |
+| Solardach gegenüber derselben Kühlung am Netz | In 18 Welten nach sieben Jahren, in den übrigen 14 nach acht | Geld länger binden, dafür sinkt der Netzbezug je nach Jahreszeit und Wetter |
+
+Wer direkt an der Haustür verkauft, darf ohne eine dieser Investitionen auskommen. In Welt 263 waren bei täglichen Touren nach fünf Jahren alle 142 Portionen verkauft. Der Überschuss berücksichtigt weder eine Vergütung der eigenen Figur noch eine spätere Wertermittlung der Bauten. Das Ergebnis betrifft diesen Ernte- und Lieferrhythmus. Bei größeren Höfen oder anderen Kulturen kann sich die Reihenfolge ändern. Eine allgemeine optimale Kaufreihenfolge wäre daraus nicht ableitbar.
+
+> 3D · 0.2.0.18 · [Eigenfinanzierte Gartenstrategien](docs/Weitental2/TESTING.md) mit einer Mischfolge ab 32,00 € gegen getrennte Lieferproben prüfen. Handarbeit bleibt tragfähig. Kühlung mindert den Verderb bei seltenen Touren. Anschaffungen, zusätzliche Wege und Strom können den Vorteil im kleinen Betrieb aufzehren.
+
+> Der historische Fachtext bleibt als Referenz erhalten. Für die laufende 3D-Fassung gelten [Master und Prioritäten](docs/Weitental2/MASTER_CONCEPT.md), [Architektur](docs/Weitental2/ARCHITECTURE.md) und [Migrationsbefunde](MIGRATION_MATRIX.md).
+
+> Historischer Stand 0.2.0. Für die laufende 3D-Entwicklung gelten die [aktuellen Unterlagen](docs/Weitental2/ARCHITECTURE.md) und das [Prüfregister](FEATURE_REGISTRY.md).
+
+Abrechnungsperiode ist ein vom Spieler beendeter Tag. Zeit am Bildschirm begründet keinen zusätzlichen Ertrag. Startkapital und Preise werden in ganzen Münzen geführt.
+
+## Anbau
+
+| Sorte | Saatpreis | Nächte bis zur ersten Ernte | Stück pro Ernte | Ernten | Nächte bis zur Folgeernte | Grundpreis pro Stück | Preisbonus |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Radieschen | 4 | 2 | 1 | 1 | – | 11 | Frühling, Herbst |
+| Möhre | 7 | 3 | 1 | 1 | – | 18 | Frühling, Herbst |
+| Kopfsalat | 6 | 2 | 1 | 1 | – | 14 | Frühling, Winter |
+| Tomate | 19 | 4 | 2 | 3 | 2 | 13 | Sommer |
+| Erdbeere | 15 | 3 | 1 | 3 | 2 | 16 | Frühling, Sommer |
+| Kürbis | 21 | 5 | 1 | 1 | – | 54 | Herbst |
+| Lavendel | 17 | 4 | 1 | 2 | 2 | 24 | Sommer, Winter |
+| Sonnenblume | 12 | 4 | 1 | 1 | – | 32 | Sommer, Herbst |
+| Hühnerei | – | 1 | 1–2 | – | – | 12 | Frühling, Winter |
+
+### Feuchtigkeit und Nährstoffe
+
+Neue und übernommene Beete starten mit je 70 Punkten Stickstoff (N), Phosphor (P) und Kalium (K) sowie 0 Punkten gespeicherter Feuchte. Bereits gegossene Beete bleiben gegossen. Alle Skalen reichen von 0 bis 100. Prozentwerte sind Spielwerte. Eine aktive Wasserquelle setzt die am Abend nutzbare Feuchte auf 100.
+
+| Sorte | Wasser | N | P | K |
+| --- | ---: | ---: | ---: | ---: |
+| Radieschen | 45 | 7 | 6 | 9 |
+| Möhre | 45 | 6 | 6 | 11 |
+| Kopfsalat | 55 | 13 | 5 | 7 |
+| Tomate | 60 | 10 | 6 | 13 |
+| Erdbeere | 50 | 7 | 6 | 10 |
+| Kürbis | 65 | 12 | 7 | 14 |
+| Lavendel | 35 | 5 | 4 | 5 |
+| Sonnenblume | 50 | 9 | 7 | 10 |
+
+Die Tabelle gilt je Wachstumsnacht, auch beim Nachwachsen. Reicht das Wasser aus, sinkt es um den angegebenen Bedarf. Bei einer Trockenpause oder bei reifen Pflanzen gehen 15 Punkte verloren, bei freien Beeten 25. Die Restfeuchte ist mindestens 0. Ist die Option aus, wird die Reserve gelöscht und es zählt nur die tägliche Wasserquelle.
+
+Nährstoffabzug erfolgt nur bei Wachstum, jeweils bis mindestens 0. Fehlt bei der Abbuchung auch nur ein Punkt eines Elements, wird für den aktuellen Erntezyklus ein Mangel vermerkt. Er kostet insgesamt einen Qualitätspunkt. Kompost bringt 40 N, 30 P und 40 K bis höchstens 100 und hebt einen bestehenden Mangel auf. Er ist einmal je Ernte möglich. Auf einem freien Beet steigt jedes Element unter 70 pro Nacht um 6 bis höchstens 70. Bei ausgeschalteter Simulation bleiben die Werte erhalten und der Abzug entfällt.
+
+Die Karte zeigt den kleinsten der drei Werte. Unter 15 ist er rot, von 15 bis 39 ocker und ab 40 grün. Im Planer hat ausreichende Versorgung Vorrang vor dem Familienwechsel. Vom Vorrat geht zunächst der Restbedarf bis einschließlich letzter Nachernte ab. Der Planer vergleicht den Rest pro Element mit dem Bedarf aller Ernten der nächsten Sorte. Spätere Pflege und Brache können die Prognose verändern.
+
+Ein versorgtes unreifes Beet erhält eine Wachstumsstufe am Tagesende. Regen, manuelle Bewässerung oder ein Regner im Radius 1,55 reichen aus. Die ausgebaute Brause gießt Zellen im Radius 1,05. Abstände werden in Beetbreiten und Beettiefen gemessen. Bewässerung addiert sich nicht. Bei einer Folgeernte wird das Alter auf die erste Wachstumsdauer abzüglich der Nachwuchsdauer gesetzt.
+
+B, A und Premium entsprechen den Werten 0, 1 und 2. Der Wert beträgt 1 plus 1 für Kompost und 1 für eine andere Pflanzenfamilie gegenüber der letzten Ernte auf derselben Zelle. Bei Nährstoffmangel geht ein Punkt verloren. Pro ungejäteter Wachstumsnacht wird ein weiterer Punkt abgezogen, für Unkraut insgesamt höchstens zwei. Das Ergebnis wird auf 0 bis 2 begrenzt. Nach jeder versorgten Nacht kann auf einer noch nicht reifen, sauberen Pflanze mit 11,5 % Wahrscheinlichkeit Unkraut aufgehen. Es zählt frühestens in der folgenden Wachstumsnacht. Kompost und Pflegeabzug werden nach der Ernte zurückgesetzt.
+
+## Einkochküche
+
+Der dauerhafte Ausbau kostet 90 Münzen. Jeder Ansatz belegt einen von drei Plätzen und ergibt ein Glas derselben Qualität wie die Zutaten.
+
+| Produkt | Zutaten | Kosten | Nächte | A-Grundpreis | Preisbonus |
+| --- | --- | ---: | ---: | ---: | --- |
+| Tomatensoße | 3 Tomaten | 4 | 1 | 56 | Herbst, Winter |
+| Erdbeerkonfitüre | 2 Erdbeeren | 5 | 2 | 58 | Frühling, Winter |
+
+Die Kosten und Zutaten werden vor dem Einstellen vollständig geprüft und dann einmal abgebucht. Ein Tageswechsel reduziert nur die Restzeit des ersten unfertigen Auftrags um eins. Auch bei einer Fertigstellung beginnt der folgende Auftrag frühestens mit dem nächsten Tageswechsel. Ein Glas braucht nach der Abholung einen Lagerplatz.
+
+Bei festen Preisen bringen drei A-Tomaten zusammen 39 Münzen. Ein A-Glas Soße bringt 56, nach Abzug der vier Münzen für das Einkochen bleiben 52. Das sind 13 Münzen mehr als beim direkten Verkauf. Die einmalige Einrichtung hat sich unter diesen Annahmen nach sieben Gläsern bezahlt gemacht. Bei dynamischen Preisen ändern Angebot und Saison den Vergleich.
+
+## Markt
+
+Jede Ware hat einen eigenen Angebotswert S und eine Nachfrage N. Zu Beginn gelten S = 0 und N = 1. Im dynamischen Modus wird der Stückpreis kaufmännisch gerundet, mindestens eine Münze.
+
+```text
+Preis = Grundpreis × Qualität × Saison × Wetter × N × max(0,55 | 1 − 0,032 × S)
+```
+
+Der senkrechte Strich trennt die beiden Argumente der Maximumfunktion. Qualität liefert die Faktoren 0,80 / 1,00 / 1,35. Die Saison bringt in den genannten Jahreszeiten 1,12. Bei Regen bringen Salat und Erdbeeren zusätzlich 1,12. Sonst gelten Faktoren von 1. Feste Marktpreise verwenden nur Grundpreis und Qualität.
+
+Jeder verkaufte Artikel erhöht S um eins. Eine Sammelzahlung addiert die nacheinander sinkenden Stückpreise. Am Tagesende sinkt S auf den größeren Wert aus 0 und dem abgerundeten Wert von 0,65 × S minus 1. Die Nachfrage ergibt sich aus 65 % altem Wert und 35 % eines gezogenen Werts von 0,73 bis unter 1,27. Sie bleibt zwischen 0,82 und 1,18. Gläser übernehmen nach jeder Nacht den Nachfragewert der jeweiligen Rohware. Angebotsdruck, Saison und Preisverlauf sind produktspezifisch. Der Regenbonus gilt nur für die genannten frischen Produkte. Das ist ein vereinfachter lokaler Markt. Konkurrenzhöfe und regionale Warenflüsse folgen später.
+
+Beispiel für A-Radieschen am ersten Morgen. Die ersten drei Verkäufe bringen 12, 12 und 12 Münzen. Der Startauftrag für drei Radieschen zahlt 51 Münzen. Aufträge verbrauchen Ware, haben keine Frist und beeinflussen den Marktpreis nicht. Die Belohnung ist das aufgerundete Produkt aus Grundpreis, Stückzahl und 1,52. Offene Anfragen bleiben bestehen. Freie Plätze werden bis auf drei aufgefüllt. Gläser können ab dem Küchenausbau angefragt werden.
+
+## Ausgaben und Kapazitäten
+
+- Rucksack mit 24 Plätzen. Drei Ausbauten für 55, 110 und 180 Münzen bringen je 12 weitere Plätze.
+- Lager mit 60 Plätzen. Drei Ausbauten für 95, 175 und 280 Münzen bringen je 40 weitere Plätze.
+- Kompost kostet 3 Münzen, Futter 4, die breite Brause 145 und ein Regner 125. Blumen kosten 12, eine Bank 36, ein Busch 14, eine Laterne 28, ein Zaun 9 und Trittsteine 5.
+- Ein Stück Ware belegt einen Platz. Saatgut und Hofbedarf werden gesondert geführt. Der Verkauf greift zuerst auf den Rucksack zu. Geforderte Lieferungen verbrauchen zuerst B-, dann A- und zuletzt Premiumware.
+- Für zwei Hennen reicht eine Portion Futter. Füttern erhöht das Wohlbefinden über Nacht um 6, fehlendes Futter senkt es um 10. Einmal Streicheln pro Tag bringt 8 Punkte. Bei mindestens 50 von 100 nach der Nacht entstehen zwei Eier, sonst eines. Ohne Futter entstehen keine. Das Nest fasst sechs.
+- Gesundheit sinkt bei Feldarbeit oder Bau um einen Punkt, mindestens auf 15. Unter 35 sinkt die Laufgeschwindigkeit auf 82 %. Ein Tag bringt 60 Punkte zurück. Ausruhen füllt auf 100 auf.
+- Jede Ernte bringt 3 Wissenspunkte. Säen, Gießen, Düngen und Jäten bringen je einen. Ein erfüllter Auftrag oder Meilenstein bringt 2 Beliebtheitspunkte.
+
+## Bau und Bodenwechsel
+
+Das Versetzen kostet weder Münzen noch Gesundheit. Bodenwerte, letzte Ernte und Vormerkung gehören zum Beet. Wird es mit dem Spaten ganz entfernt, entfallen diese Werte. Ein neu angelegtes Beet beginnt mit den Startwerten. Die Bauhistorie hält höchstens 32 Schritte des laufenden Tages. Ein Rechteck zählt pro ausgeführter Zelle, eine Verschiebung pro Gruppe. Der Desktopclient zählt die laufende Arbeit zur Grenze von 80 Handgriffen. Die Browserfassung lässt zusätzlich eine laufende Arbeit zu.
+
+## Zeit und Buchführung
+
+Bei einfachem Tempo vergehen 1,35 Spielminuten pro aktiver Simulationssekunde. Die Uhr stoppt in Dialogen und bei Fokusverlust. Die Jahreszeiten dauern 7, 14 oder 28 Tage, voreingestellt sind 14. Bei Längenänderungen bleiben Jahr und Saison erhalten. Die Tagesnummer innerhalb der Saison wird bei Bedarf begrenzt.
+
+Der Tagesgewinn ist der Saldo aller Zahlungen. Berichte enthalten getrennte Einnahmen, Ausgaben, Warenmengen, Qualitäten, Bestand, Gesundheit und Preisänderungen. Die Kontosumme ist Startkapital plus kumulierter Saldo einschließlich des laufenden Tages. Geplante Kostenarten wie Löhne oder Steuern werden in diesem Stand noch nicht erhoben.
+
+## Regionale Anfragen ab 0.2.0
+
+Die normale Preisberechnung bleibt erhalten. Der Talbote kann eine zusätzliche Anfrage aus vorhandenem Vorrat, Tagesernte, Beziehung und verfügbarem Käuferbudget ableiten. Die Lieferung zieht Waren in der Reihenfolge B, A und Premium ab und bucht Erlös, Gegenkonto und Ansehen genau einmal. Eine abgelaufene Anfrage hat keine Strafe. Die Zahlen und Regeln stehen in [AI_BALANCING.md](AI_BALANCING.md). Für übernommene Höfe ist diese Funktion zunächst aus.

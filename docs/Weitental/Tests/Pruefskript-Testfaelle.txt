@@ -1,0 +1,15 @@
+OK ok · stages 2 · expected return 0 · 0.68 s · terminated
+OK flood · stages 2 · expected return 0 · 0.76 s · terminated
+OK nonzero · stages 1 · expected return 1 · 0.70 s · terminated
+OK no_marker · stages 1 · expected return 1 · 0.69 s · terminated
+OK nosave · stages 1 · expected return 1 · 0.74 s · terminated
+OK wrongcase · stages 1 · expected return 1 · 0.67 s · terminated
+OK extra_space · stages 1 · expected return 1 · 0.70 s · terminated
+OK double · stages 1 · expected return 1 · 0.71 s · terminated
+OK no_file · stages 1 · expected return 1 · 0.70 s · terminated
+OK bad_amount · stages 2 · expected return 1 · 0.71 s · terminated
+OK script_error · stages 1 · expected return 1 · 0.75 s · terminated
+OK stdout_error · stages 1 · expected return 1 · 0.68 s · terminated
+OK stderr_error · stages 1 · expected return 1 · 0.71 s · terminated
+OK timeout · stages 1 · expected return 1 · 1.74 s · terminated
+OK restart_timeout · stages 2 · expected return 1 · 1.83 s · terminated

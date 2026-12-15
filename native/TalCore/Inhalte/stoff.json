@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "id": "stoff",
+  "name": "Materialien und Oberflächen",
+  "minimum": 300,
+  "maximum": 600,
+  "topic": "BP-021",
+  "entries": [
+    {
+      "id": "stoff.glas",
+      "name": "Behälterglas",
+      "section": "Verpackung",
+      "links": [
+        "pack.klein"
+      ],
+      "source": "pfand",
+      "description": "Transparente Sichtkontrolle. Erst eine organisierte Rücknahme ermöglicht einen Mehrwegkreislauf."
+    },
+    {
+      "id": "stoff.holz",
+      "name": "Lärchenholz",
+      "section": "Fassade",
+      "links": [
+        "modul.fassade"
+      ],
+      "source": "fas",
+      "description": "Sichtbare Maserung. Verschalung abschnittsweise erneuern und nach Fläche kalkulieren.",
+      "component": {
+        "label": "Lärchenleisten",
+        "grams": 3200,
+        "millilitres": 8000,
+        "price": 8.5,
+        "shelf": 36,
+        "refill": 9,
+        "use": "Vorgebohrter Satz für Holzrahmen und Aussteifung."
+      }
+    },
+    {
+      "id": "stoff.stahl",
+      "name": "Verzinktes Stahlblech",
+      "section": "Metall",
+      "links": [
+        "modul.tor"
+      ],
+      "source": "spiel",
+      "description": "Helle Reflexe und profilierte Oberflächen. Austausch nach Bahnen statt Gesamtwand.",
+      "component": {
+        "label": "Stahlprofile",
+        "grams": 3000,
+        "millilitres": 5000,
+        "price": 9.5,
+        "shelf": 36,
+        "refill": 9,
+        "use": "Kantprofile mit Verbindern für Rahmen und Anlagen."
+      }
+    },
+    {
+      "id": "stoff.stein",
+      "name": "Granit",
+      "section": "Naturstein",
+      "links": [
+        "dekor.stein"
+      ],
+      "source": "spiel",
+      "description": "Raue Bruchflächen. Gewicht und unregelmäßige Kanten beim Versetzen berücksichtigen.",
+      "component": {
+        "label": "Sockelstein",
+        "grams": 4500,
+        "millilitres": 2100,
+        "price": 6,
+        "shelf": 40,
+        "refill": 12,
+        "use": "Tragpunkt für Fundamente und Podeste."
+      }
+    },
+    {
+      "id": "stoff.beton",
+      "name": "Ortbeton",
+      "section": "Massivbau",
+      "links": [
+        "modul.sockel"
+      ],
+      "source": "spiel",
+      "description": "Volumenabhängige Kosten. Rückbau liefert mineralisches Material."
+    },
+    {
+      "id": "stoff.klinker",
+      "name": "Klinker",
+      "section": "Keramik",
+      "links": [
+        "bau.hut"
+      ],
+      "source": "spiel",
+      "description": "Fugenverband und einzelne Austauschsteine für ältere wie neue Häuser."
+    },
+    {
+      "id": "stoff.karton",
+      "name": "Wellpappe",
+      "section": "Faser",
+      "links": [
+        "pack.karton"
+      ],
+      "source": "spiel",
+      "description": "Leicht und faltbar. Trockenes Lager für leere Versandkartons nötig."
+    },
+    {
+      "id": "stoff.gewebe",
+      "name": "Sackleinen",
+      "section": "Textil",
+      "links": [
+        "pack.sack"
+      ],
+      "source": "spiel",
+      "description": "Luftdurchlässige, flexible Hülle. Begrenzter Druckschutz für empfindliche Ware."
+    }
+  ]
+}

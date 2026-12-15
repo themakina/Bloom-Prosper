@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "id": "labor",
+  "name": "Forschung",
+  "minimum": 500,
+  "maximum": 1000,
+  "topic": "BP-039",
+  "entries": [
+    {
+      "id": "labor.pollen",
+      "name": "Blühkalender",
+      "section": "Botanik",
+      "links": [
+        "sort.bramley",
+        "sort.grieve"
+      ],
+      "source": "bluete",
+      "description": "Unterschiedliche Sortenpaare beobachten und Fruchtansatz pro Blühfenster vergleichen."
+    },
+    {
+      "id": "labor.zucht",
+      "name": "Sortenvergleich",
+      "section": "Genetik",
+      "links": [
+        "saat.reis"
+      ],
+      "source": "spiel",
+      "description": "Herkunftslinien am gleichen Standort prüfen und Ertragsstreuung dokumentieren."
+    },
+    {
+      "id": "labor.boden",
+      "name": "Wasserspeicher im Beet",
+      "section": "Bodenkunde",
+      "links": [
+        "werk.messer"
+      ],
+      "source": "spiel",
+      "description": "Zwei vergleichbare Böden nach gleichem Niederschlag messen und den Gießbedarf ableiten."
+    },
+    {
+      "id": "labor.schorf",
+      "name": "Blattnässeprotokoll",
+      "section": "Ökologie",
+      "links": [
+        "schaden.schorf"
+      ],
+      "source": "schorf",
+      "description": "Befallsbeobachtung und feuchte Perioden zusammen auswerten. Kein deterministischer Krankheitsauslöser."
+    },
+    {
+      "id": "labor.huhn",
+      "name": "Auslaufnutzung",
+      "section": "Tierhaltung",
+      "links": [
+        "bau.coop"
+      ],
+      "source": "spiel",
+      "description": "Verteilte Deckung mit offenem Auslauf vergleichen und Nutzung pro Tier erfassen."
+    },
+    {
+      "id": "labor.last",
+      "name": "Lastprofil",
+      "section": "Maschinenbau",
+      "links": [
+        "motor.a42"
+      ],
+      "source": "ktbl",
+      "description": "Messfahrten mit und ohne Anbaugerät. Energie je bearbeiteter Fläche ermitteln."
+    },
+    {
+      "id": "labor.safta",
+      "name": "Saftausbeute",
+      "section": "Lebensmitteltechnik",
+      "links": [
+        "rezept.apfelsaft"
+      ],
+      "source": "spiel",
+      "description": "Einsatz, Saft und Trester getrennt wiegen und die Spanne je Sorte kalkulieren."
+    },
+    {
+      "id": "labor.strom",
+      "name": "Eigenverbrauch",
+      "section": "Energie",
+      "links": [
+        "netz.pv",
+        "netz.akku"
+      ],
+      "source": "spiel",
+      "description": "Erzeugungsprofil mit Ladebedarf abgleichen und den Nutzen des Speichers bewerten."
+    },
+    {
+      "id": "labor.wasser",
+      "name": "Verteilgleichmäßigkeit",
+      "section": "Wassertechnik",
+      "links": [
+        "netz.tropf"
+      ],
+      "source": "spiel",
+      "description": "Anfang und Ende eines Strangs vergleichen und unversorgte Reihen erkennen."
+    },
+    {
+      "id": "labor.auto",
+      "name": "Reihenerkennung",
+      "section": "Robotik",
+      "links": [
+        "geraet.hack"
+      ],
+      "source": "spiel",
+      "description": "Messfahrten bei unterschiedlichen Abständen. Manuelle Übernahme bei unsicherer Erkennung."
+    },
+    {
+      "id": "labor.regel",
+      "name": "Feuchtegeführte Bewässerung",
+      "section": "Automatisierung",
+      "links": [
+        "netz.ventil",
+        "netz.fuehler"
+      ],
+      "source": "spiel",
+      "description": "Bedarf und tatsächlichen Durchfluss vergleichen. Fehlende Messwerte neutral behandeln."
+    },
+    {
+      "id": "labor.marge",
+      "name": "Deckungsbeitrag je Herdnacht",
+      "section": "Betriebswirtschaft",
+      "links": [
+        "rezept.apfelgelee"
+      ],
+      "source": "spiel",
+      "description": "Frischverkauf gegen Einkochen vergleichen. Gebinde, Zutaten und Belegungsdauer berücksichtigen."
+    }
+  ]
+}

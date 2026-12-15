@@ -1,0 +1,239 @@
+# Gebäudetypen
+
+[Gesamtbestand](README.md) · BP-014 · Schema 1 · Langfristiges Ziel 200–400
+
+**Ausbauziel** Wohnhaus, Gewächshaus, Folientunnel, Stall, Maschinenhalle, Scheune, Lager, Kühlhaus, Silo, Werkstatt, Mühle, Käserei, Bäckerei, Mosterei, Hofladen, Forschung, Tourismus, Gewerbe und öffentliche Einrichtungen.
+
+**Abnahme** Grundriss und Bauzustand trennen. Eigentum, Flächenkosten, Lieferung, Zugänge, Anschlüsse und Personal haben reale Folgen. Gemeindebauwerke bleiben fremd. Bei Neubau und Modernisierung auf heutige deutsche Ortsbilder achten.
+
+<a id="bau.weidestall"></a>
+## Offenstall
+
+bau.weidestall · Tierhaltung · Katalogisiert
+
+Auslauf und Ruhebereich verbinden. Tränkekapazität und Zugänge begrenzen den Besatz.
+
+**Siehe auch** [Traufrinne](modul.md#modul.trauf) · [Weidetränke](netz.md#netz.trog) · [Wiesenheu](mittel.md#mittel.heu) · [Hausziege](tier.md#tier.ziege) · [Hausrind](tier.md#tier.rind)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="bau.halle"></a>
+## Maschinenhalle
+
+bau.halle · Wirtschaftsbau · Katalogisiert
+
+Tordurchlass und Wendefläche gegen Fahrzeugabmessungen prüfen.
+
+**Siehe auch** [Sektionaltor](modul.md#modul.tor) · [Pultdach](modul.md#modul.dach)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="bau.kuehl"></a>
+## Kühlhaus
+
+bau.kuehl · Lager · Katalogisiert
+
+Kühlzonen für einzelne Chargen mit Materialfluss vom Sortiertisch zur Rampe.
+
+**Siehe auch** [Batteriespeicher](netz.md#netz.akku) · [Kühltheke](innen.md#innen.kuehlung)
+
+**Belege** [kuehl](Quellen.md#kuehl)
+
+<a id="bau.presse"></a>
+## Mosterei
+
+bau.presse · Verarbeitung · Katalogisiert
+
+Anlieferung, Pressraum und Flaschenlager getrennt bemessen.
+
+**Siehe auch** [Sortiertisch](innen.md#innen.tisch) · [Verbrauchszähler](netz.md#netz.zaehler)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="bau.rathaus"></a>
+## Rathaus
+
+bau.rathaus · Gemeinde · Katalogisiert
+
+Anlaufstelle für Marktkalender und kommunale Grundstücke. Kein Spielerbesitz.
+
+**Siehe auch** [Standplatzmiete](dienst.md#dienst.markt)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="bau.back"></a>
+## Dorfbackstube
+
+bau.back · Gewerbe · Katalogisiert
+
+Lager, Backraum und Verkauf mit eigener Anlieferungszeit verbinden.
+
+**Siehe auch** [Bäckerei](firma.md#firma.back) · [Verkaufstheke](innen.md#innen.theke)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="bau.werk"></a>
+## Landwerkstatt
+
+bau.werk · Dienstleistung · Katalogisiert
+
+Eine Einfahrt, Stellplätze und Teilelager begrenzen die Annahme.
+
+**Siehe auch** [Regionaler Maschinendienst](firma.md#firma.service) · [Werkbank](innen.md#innen.bank) · [Landmaschinenmechatroniker](beruf.md#beruf.mechanik)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="bau.folie"></a>
+## Folientunnel
+
+bau.folie · Anbau · Katalogisiert
+
+Leichtbau für geschützten Anbau. Lüftung und Bewässerung gesondert planen.
+
+**Siehe auch** [Tropfschlauch](netz.md#netz.tropf) · [Lüftungsflügel](modul.md#modul.luft)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="bau.pot"></a>
+## Pflanzkübel
+
+bau.pot · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Freie Gartengestaltung. Der Kübel lässt sich umstellen oder ins Lager zurückholen.
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · pot
+
+<a id="bau.apple"></a>
+## Apfelbaum
+
+bau.apple · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Benötigt Wasser und 4 m Abstand. Zweiter Baum in 8 m Nähe erhöht den Ertrag. Grundpreis 24,00 €
+
+**Siehe auch** [Apfel](flora.md#fl-004)
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · apple
+
+<a id="bau.hut"></a>
+## Landhaus
+
+bau.hut · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Dein Zuhause. Mit G kannst du deinen Hof um Nachbarflächen erweitern.
+
+**Siehe auch** [Dorfrunde](dienst.md#dienst.runde) · [Reifkompost](mittel.md#mittel.kompost) · [Klinker](stoff.md#stoff.klinker)
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · hut
+
+<a id="bau.house"></a>
+## Wohnhaus
+
+bau.house · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Die Bewohner kaufen frische Waren auf dem Markt.
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · house
+
+<a id="bau.inn"></a>
+## Gasthaus
+
+bau.inn · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Treffpunkt der Einheimischen am Dorfplatz.
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · inn
+
+<a id="bau.market"></a>
+## Dorfmarkt
+
+bau.market · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Verkauf zum Tagespreis mit persönlicher Übergabe.
+
+**Siehe auch** [Standplatzmiete](dienst.md#dienst.markt)
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · market
+
+<a id="bau.bed"></a>
+## Gartenbeet
+
+bau.bed · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Eine Saatportion für 4 m².
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · bed
+
+<a id="bau.stand"></a>
+## Hofstand
+
+bau.stand · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Dorfbewohner holen Ware bei dir ab. 10 % Preisaufschlag. Grundpreis 68,00 €
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · stand
+
+<a id="bau.shed"></a>
+## Geräteschuppen
+
+bau.shed · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Erweitert dein Lager um 40 Plätze. Grundpreis 85,00 €
+
+**Siehe auch** [Dorfrunde](dienst.md#dienst.runde) · [Kühlzelle](modul.md#modul.kalt)
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · shed
+
+<a id="bau.lake"></a>
+## Dorfsee
+
+bau.lake · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Am Steg darfst du mit einer Angel bis zu zwei Fische pro Tag entnehmen.
+
+**Siehe auch** [Angel](werk.md#werk.angel)
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · lake
+
+<a id="bau.pond"></a>
+## Fischteich
+
+bau.pond · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Freie Ausrichtung. Leerer Folienteich mit Erstfüllung vom Teichbauer. Besatz separat. Grundpreis 82,50 €
+
+**Siehe auch** [Karpfen](tier.md#tier.carp) · [Schleie](tier.md#tier.tench) · [Europäischer Laubfrosch](wild.md#wild.frosch)
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · pond
+
+<a id="bau.coop"></a>
+## Hühnerstall
+
+bau.coop · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Ein Stall mit Auslauf für sechs Tiere. Hühner kaufst du separat. Grundpreis 96,00 €
+
+**Siehe auch** [Auslaufnutzung](labor.md#labor.huhn) · [Haushuhn](tier.md#tier.huhn)
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · coop
+
+<a id="bau.kitchen"></a>
+## Einkochküche
+
+bau.kitchen · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Früchte, Gemüse und Fisch haltbar machen. Ein Herd mit drei Plätzen. Grundpreis 124,00 €
+
+**Siehe auch** [Waschschürze](arbeit.md#arbeit.schuerze) · [Apfelmus](rezept.md#rezept.apfelmus) · [Apfelsaft](rezept.md#rezept.apfelsaft) · [Apfelgelee](rezept.md#rezept.apfelgelee) · [Apfelkraut](rezept.md#rezept.apfelkraut) · [Tomatensoße](rezept.md#rezept.sauce) · [Erdbeerkonfitüre](rezept.md#rezept.jam) · [Karpfenfond](rezept.md#rezept.broth) · [Schleie in Aspik](rezept.md#rezept.aspic) · [Bete im Glas](rezept.md#rezept.beetjar) · [Erbsensuppe](rezept.md#rezept.peasoup) · [Bohnen im Glas](rezept.md#rezept.beanjar) · [Zucchinirelish](rezept.md#rezept.zucjar)
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · kitchen
+
+<a id="bau.glass"></a>
+## Gewächshaus
+
+bau.glass · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Ein Tag Vorsprung. Unter Glas ist auch bei Regen Bewässerung nötig. Grundpreis 138,00 €
+
+**Siehe auch** [Anzuchtsubstrat](mittel.md#mittel.substrat)
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · glass

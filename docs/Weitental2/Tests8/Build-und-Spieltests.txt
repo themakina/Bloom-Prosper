@@ -1,0 +1,59 @@
+36fa7e2e4ab6e65ff5a3c7ca05d3e78cc631455c
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+OK Ruhezeit · Tagesgrenze, 06:35, Mittagsschlaf, Körperwerte, Essen, Trinken, Abbruch und Neustart
+OK Mitternacht · Wachstum, Wetter, laufende Gartenarbeit, Selbstverkauf, Mira, Preisbindung und Verderb
+OK Bestand 0207 · Erste Ernte, bisherige Einstellung, freiwillige Aktivierung und Marktangebot
+OK Geschäftskasse · 160 Tage mit Prüfvorrat · 19 Übergaben · 300 € aus 300 € · Pause, Gedächtnis und Saatkäufe
+OK Dorfauftrag · selbst · 14 € · Laden, Storno, Rückweg und genau eine Übergabe
+OK Dorfauftrag · Mira · 14 € · Laden, Storno, Rückweg und genau eine Übergabe
+OK Dorfanfragen · vier Betriebe, Preisbindung, Güte, Frist, Verderb, Schutz gegen falsche Zusagen
+Gartenvergleich · radish · Dichte -1 · 12 Tage · 6 Stück · 31 l · 564.7 min · 73 € − 24 € = 49 €
+Gartenvergleich · radish · Dichte 0 · 12 Tage · 6 Stück · 37 l · 567.7 min · 68 € − 24 € = 44 €
+Gartenvergleich · radish · Dichte 1 · 12 Tage · 12 Stück · 52 l · 600.9 min · 120 € − 48 € = 72 €
+Gartenvergleich · carrot · Dichte -1 · 18 Tage · 6 Stück · 52 l · 631.1 min · 107 € − 42 € = 65 €
+Gartenvergleich · carrot · Dichte 0 · 18 Tage · 6 Stück · 64 l · 634.1 min · 107 € − 42 € = 65 €
+Gartenvergleich · carrot · Dichte 1 · 18 Tage · 12 Stück · 94 l · 679.7 min · 192 € − 84 € = 108 €
+OK Gartenvergleich · 6 Anbaufolgen je Variante, reguläre Kasse, Saat zum Wiederbeschaffungswert
+OK Ruhender Hof · 5600 Tage · 100 Spieljahre ohne Handel, unverändert 32 €, keine Scheinnachfrage, begrenzte Historie
+OK Desktop-Bestand · Getrennte Kataloge, Profile, Export, Koordinaten, Leerlauf, Nährstoffrat und Kalender
+OK Rückbau · Testkapital, gefüllte Tonne geschützt, leere Anlage entfernt, Programm gelöscht
+OK Bestand · 0.2.0.6 laufende Aussaat laden, genau einmal buchen, Normabstand
+OK Saat -1 · 12 Plätze · 1 Saat · 34 Wasser · Ernte 1 · Güte 1
+OK Saat 0 · 16 Plätze · 1 Saat · 45 Wasser · Ernte 1 · Güte 1
+OK Saat 1 · 20 Plätze · 2 Saat · 56 Wasser · Ernte 2 · Güte 0
+OK Platzbedarf · acht Kulturen, Gruppenauftrag, Pflanzenressourcen, Storno und ungültiger Auftrag
+OK Tagesausgabe · Nachrichten aus dem Kern, Preiswährung, Laden und unveränderte Bilanz
+OK Wege, Kollisionen und schnellere Strecken
+OK Boden, Vorrat und Automatik
+OK Speicherung und Sicherung
+OK Reihenbeete · 6 Höfe × 42 Tage · Stand bis Tag 5 · Station bis Tag 11 · Zukauf bis Tag 19 · 790 Stück · 0 bezahlte Marktwege · 3144 l automatisch
+OK Eckgarten · 6 Höfe × 42 Tage · Stand bis Tag 6 · Station bis Tag 8 · Zukauf bis Tag 13 · 644 Stück · 6 bezahlte Marktwege · 3210 l automatisch
+OK Ein Hof · 4 Seeds · je 7 Zukäufe ohne Neubestand · gemeinsames Lager, Kasse, Person und 8-Beete-Zone nach Neustart
+OK Streckenbau · 276 Zellen, Kreuzungen, Budget, Flächenrecht, Zugänge, Schrittprüfung und einmalige Rücknahme
+OK Beetplanung · Umriss, Pinsel, Meterpositionen, freie Lücke, Kollision, 12 Aufträge, Neustart und Abbruch
+OK Gewächshaus · Terrassenbau, Saatmenge und Wachstumsvorsprung · acht Gartenkulturen mit Namen und Familie
+OK Erdbilanz · 180 Varianten · 122 ausgeführt und neu geladen · 58 abgelehnt · 18 € abgerechnet
+OK Gelände · 12 Startwelten, Böschungen, 4,8 m³ Auftrag, 20 € Zukauf, Abbruch, Neustart, Steigung, Wege und Terrassenbau
+OK Werkzeuglogik · Radius, Zielhöhe, Abstände, vier Modulrichtungen, Kollision, Tankprognose, Programm und Filter
+OK Regen · Freiland 100 %, Folgetag 75 %, Verbrauch 45 Punkte, unbedeckte Neuanlage, trockenes Dach, 5 l unter Glas, Tankgrenze, Laden und Verdunstung
+OK vom ersten Radieschen zur nächsten Parzelle
+OK Apfelbaum · Abbruch, Jahreszeit, Wasser, Bestäubung, Verkauf, Rodung und Verderb
+OK Beetgruppen · Auswahl über Eck, Reservierung, Wasserwege, Ernte, Entfernen und Laden
+OK Weitental 1 → 2 · echte Spielstände, Verkauf, Sicherungen und Löschschutz
+OK Hühner · Seed 263 · Erster Stall an Tag 5 aus Gartenbau · Erstes Ei 8 €
+OK Legehennen · 120 Nächte · 270 Eier verkauft · 240 l Wasser · 1763 € Endbestand
+OK Hühner · Stallkauf, Versorgung, Abbruch, Brut, Jungtiere, Eierverkauf, Verderb und Neustart
+OK Küche · parallele Herde, Güte, Verbrauch, Kosten, Verzögerung, Abbruch, Altdatum, Verderb und Verkauf
+OK Warentransport · Einlagerung, Abholung, Marktweg, Mira, Abbruch, Neustart und 6/14/24 Stück
+OK Marktlieferung · Chargenbindung, Verderb, Rücktransport und Freigabe am Haus
+Erntewege · Rechteck auf Wiese · Kapazität 6 · 18 Radieschen · 3 Einlagerungen · 108.4 m · 205.3 min
+Erntewege · Rechteck auf Wiese · Kapazität 14 · 18 Radieschen · 2 Einlagerungen · 85.0 m · 171.1 min
+Erntewege · Rechteck auf Wiese · Kapazität 24 · 18 Radieschen · 1 Einlagerung · 60.1 m · 135.5 min
+Erntewege · L-Umriss mit Kurvenweg · Kapazität 6 · 18 Radieschen · 3 Einlagerungen · 105.8 m · 169.7 min
+Erntewege · L-Umriss mit Kurvenweg · Kapazität 14 · 18 Radieschen · 2 Einlagerungen · 77.4 m · 137.1 min
+Erntewege · L-Umriss mit Kurvenweg · Kapazität 24 · 18 Radieschen · 1 Einlagerung · 54.1 m · 111.0 min
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)

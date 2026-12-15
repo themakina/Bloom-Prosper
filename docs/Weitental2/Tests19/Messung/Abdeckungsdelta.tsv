@@ -1,0 +1,14 @@
+Pfad	Symbol	Checks alt	TalTests alt	Vereinigung alt	Checks neu	TalTests neu	Vereinigung neu
+native/Core/Trading.cs	Bloom.Game.CanCreditSale(decimal,int)	–	–	–	1	1	1
+native/Core/Trading.cs	Bloom.Game.Sell(string,int,int)	1	0	1	1	1	1
+native/TalCore/SnapshotRules.cs	Tal.SnapshotRules.ValidateBooks(Farm,State)	–	–	–	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Personalise(string,bool)	–	–	–	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.ToggleLights()	–	–	–	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Valley(State,bool)	–	–	–	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.CopyBackup(Overview,int)	–	–	–	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Create(int,Valley)	–	–	–	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.CreateLocked(int,string,byte [  ])	–	–	–	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.HasBackup(int)	–	–	–	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Identify(byte [  ],bool)	–	–	–	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.Inspect(int,bool)	–	–	–	0	1	1
+native/TalCore/ValleyStore.cs	Tal.ValleyStore.ReadLatest(string)	–	–	–	0	1	1

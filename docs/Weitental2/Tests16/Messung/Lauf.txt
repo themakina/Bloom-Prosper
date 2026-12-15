@@ -1,0 +1,23 @@
+Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+WARNING: Can't obtain the XDG decoration manager. Libdecor will be used for drawing CSDs, if available.
+     at: init (platform/linuxbsd/wayland/wayland_thread.cpp:4348)
+WARNING: Can't obtain the XDG activation global. Attention requesting won't work!
+     at: init (platform/linuxbsd/wayland/wayland_thread.cpp:4355)
+WARNING: FIFO protocol not found! Frame pacing will be degraded.
+     at: init (platform/linuxbsd/wayland/wayland_thread.cpp:4365)
+Couldn't open plugin directory: No such file or directory
+No plugins found, falling back on no decorations
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+OK Profil 0 · 3.71 FPS · 269.30 ms · 0 Beete · 719155200 B
+OK Profil 1 · 3.77 FPS · 265.31 ms · 6 Beete · 870322176 B
+Exception in thread Thread-1 (serve):
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "./tests/webkitgtk/display.py", line 96, in serve
+    part = c.recv(65536)
+           ^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer

@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "id": "bau",
+  "name": "Gebäudetypen",
+  "minimum": 200,
+  "maximum": 400,
+  "topic": "BP-014",
+  "entries": [
+    {
+      "id": "bau.weidestall",
+      "name": "Offenstall",
+      "section": "Tierhaltung",
+      "links": [
+        "modul.trauf",
+        "netz.trog"
+      ],
+      "source": "spiel",
+      "description": "Auslauf und Ruhebereich verbinden. Tränkekapazität und Zugänge begrenzen den Besatz."
+    },
+    {
+      "id": "bau.halle",
+      "name": "Maschinenhalle",
+      "section": "Wirtschaftsbau",
+      "links": [
+        "modul.tor",
+        "modul.dach"
+      ],
+      "source": "spiel",
+      "description": "Tordurchlass und Wendefläche gegen Fahrzeugabmessungen prüfen."
+    },
+    {
+      "id": "bau.kuehl",
+      "name": "Kühlhaus",
+      "section": "Lager",
+      "links": [
+        "netz.akku",
+        "innen.kuehlung"
+      ],
+      "source": "kuehl",
+      "description": "Kühlzonen für einzelne Chargen mit Materialfluss vom Sortiertisch zur Rampe."
+    },
+    {
+      "id": "bau.presse",
+      "name": "Mosterei",
+      "section": "Verarbeitung",
+      "links": [
+        "innen.tisch",
+        "netz.zaehler"
+      ],
+      "source": "spiel",
+      "description": "Anlieferung, Pressraum und Flaschenlager getrennt bemessen."
+    },
+    {
+      "id": "bau.rathaus",
+      "name": "Rathaus",
+      "section": "Gemeinde",
+      "links": [
+        "dienst.markt"
+      ],
+      "source": "spiel",
+      "description": "Anlaufstelle für Marktkalender und kommunale Grundstücke. Kein Spielerbesitz."
+    },
+    {
+      "id": "bau.back",
+      "name": "Dorfbackstube",
+      "section": "Gewerbe",
+      "links": [
+        "firma.back",
+        "innen.theke"
+      ],
+      "source": "spiel",
+      "description": "Lager, Backraum und Verkauf mit eigener Anlieferungszeit verbinden."
+    },
+    {
+      "id": "bau.werk",
+      "name": "Landwerkstatt",
+      "section": "Dienstleistung",
+      "links": [
+        "firma.service",
+        "innen.bank"
+      ],
+      "source": "spiel",
+      "description": "Eine Einfahrt, Stellplätze und Teilelager begrenzen die Annahme."
+    },
+    {
+      "id": "bau.folie",
+      "name": "Folientunnel",
+      "section": "Anbau",
+      "links": [
+        "netz.tropf",
+        "modul.luft"
+      ],
+      "source": "spiel",
+      "description": "Leichtbau für geschützten Anbau. Lüftung und Bewässerung gesondert planen."
+    }
+  ]
+}

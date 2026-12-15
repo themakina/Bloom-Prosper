@@ -1,0 +1,60 @@
+{
+  "basis": "e7fbc0092f3c8df8e7db72d29e0430022e714ec0",
+  "stand": "a01383fcdfe1c61e1cb66bf4fec644d734f3920f",
+  "gemeinsam": "e7fbc0092f3c8df8e7db72d29e0430022e714ec0",
+  "exklusiv": [
+    0,
+    1
+  ],
+  "alt": {
+    "cs": 135,
+    "zeilen": 24524,
+    "methoden": 1807,
+    "testmethoden": 275,
+    "pruefstellen": 1184,
+    "inventar": {
+      "Quelle": 2226,
+      "Thema": 124,
+      "Zuordnung": 2226,
+      "Inhalt": 414
+    }
+  },
+  "neu": {
+    "cs": 140,
+    "zeilen": 25321,
+    "methoden": 1900,
+    "testmethoden": 289,
+    "pruefstellen": 1236,
+    "inventar": {
+      "Quelle": 2226,
+      "Thema": 124,
+      "Zuordnung": 2226,
+      "Inhalt": 414,
+      "Beleg": 23,
+      "Katalog": 32,
+      "Stammdaten": 195
+    }
+  },
+  "dateien": {
+    "M": 31,
+    "A": 41
+  },
+  "bereiche": {
+    "Sonstiges": 6,
+    "C#": 20,
+    "Tests": 8,
+    "Inhalt": 36,
+    "Grafik": 1,
+    "Spielstand": 1
+  },
+  "methoden": {
+    "unverändert": 1760,
+    "geändert": 44,
+    "neu": 93,
+    "verschoben": 1,
+    "Signatur geändert": 2
+  },
+  "blocker": [],
+  "modus": "Freigabeprüfung",
+  "grenzen": "Symbolvergleich inklusive lokaler Funktionen, expliziter Zugriffsmethoden und Primärkonstruktoren. Testinventar misst keine Laufzeitabdeckung. Fachliche Tests, Saves und Grafik separat prüfen."
+}

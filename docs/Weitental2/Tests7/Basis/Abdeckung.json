@@ -1,0 +1,11 @@
+{
+  "Core": {
+    "betreten": 102,
+    "messbar": 109
+  },
+  "TalCore": {
+    "betreten": 230,
+    "messbar": 233
+  },
+  "ohne_Messpunkt": 51
+}

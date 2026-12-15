@@ -1,0 +1,5 @@
+{"task":"Regalweg","size":2,"answer":2,"loops":31,"batch":1,"medianMs":16.0535,"p95Ms":24.0513,"managedBytes":41864}
+{"task":"Regalweg","size":16,"answer":16,"loops":31,"batch":1,"medianMs":20.7221,"p95Ms":51.8867,"managedBytes":97312}
+{"task":"Regalweg","size":158,"answer":72,"loops":31,"batch":1,"medianMs":30.1853,"p95Ms":40.3292,"managedBytes":282280}
+{"task":"Bedarf in Portionen","size":50,"answer":50,"loops":51,"batch":50,"medianMs":0.010096,"p95Ms":0.11267200000000001,"managedBytes":1424}
+{"task":"Leitfaehigket","size":32,"answer":1,"loops":51,"batch":5,"medianMs":0.08864,"p95Ms":1.1412,"managedBytes":1480}

@@ -1,0 +1,232 @@
+Id|Name|Taxon|Einordnung|Suchnamen|Hinweis|Sperre|Beleg
+FL-001|Ackerbohne|vicia-faba|Art|Puffbohne,Dicke Bohne|||vegDE
+FL-002|Alant|inula-helenium|Art||||auftrag
+FL-003|Amaranth|amaranthus|Gattung / Gruppe||||auftrag
+FL-004|Apfel|malus-domestica|Art|Kulturapfel|||apple
+FL-005|Aprikose|prunus-armeniaca|Art|Marille|||vegDE
+FL-006|Aronia|aronia|Gattung / Gruppe|Apfelbeere|||auftrag
+FL-007|Artischocke|cynara-cardunculus|Art||||vegDE
+FL-008|Aubergine|solanum-melongena|Art|Melanzani|||vegDE
+FL-009|Avocado|persea-americana|Art||||auftrag
+FL-010|Azalee|rhododendron|Gattung / Gruppe||Sammelbezeichnung innerhalb der Rhododendren.|Giftig|gifts
+FL-011|Baldrian|valeriana|Gattung / Gruppe||||auftrag
+FL-012|Bärlauch|allium-ursinum|Art||||auftrag
+FL-013|Basilikum|ocimum-basilicum|Art|Königskraut|||bas2
+FL-014|Baumspinat|offen-14|Sammelbegriff||Mehrdeutige Bezeichnung. Artzuordnung bleibt offen.||auftrag
+FL-015|Beifuß|artemisia-vulgaris|Art||||auftrag
+FL-016|Beinwell|symphytum|Gattung / Gruppe|||Vorsicht|auftrag
+FL-017|Birne|pyrus|Gattung / Gruppe||||auftrag
+FL-018|Bohne|offen-18|Sammelbegriff||Überbegriff. Im Garten ist die Buschbohne als eigene Kultur wählbar.||auftrag
+FL-019|Borretsch|borago-officinalis|Art|Gurkenkraut||Vorsicht|auftrag
+FL-020|Breitwegerich|plantago-major|Art||||auftrag
+FL-021|Brennnessel|urtica|Gattung / Gruppe||||auftrag
+FL-022|Brokkoli|brassica-oleracea|Kulturform|Spargelkohl|Eine weitere Kulturform derselben Art wie Grünkohl und Kohlrabi.||kol2,vegDE
+FL-023|Brombeere|rubus|Gattung / Gruppe||||auftrag
+FL-024|Buchweizen|fagopyrum|Gattung / Gruppe||||auftrag
+FL-025|Buschbohne|phaseolus-vulgaris|Kulturform|Gartenbohne,Buschbohnen|Im Spiel als Hülsenfrucht für die Küche, kein roher Imbiss.|Roh giftig|beans,haz2,vegDE
+FL-026|Butterkohl|brassica-oleracea|Kulturform||||auftrag
+FL-027|Chayote|sechium-edule|Art||||auftrag
+FL-028|Chicorée|cichorium-intybus|Kulturform|Brüsseler Salat|||vegDE
+FL-029|Chili|capsicum|Gattung / Gruppe||||auftrag
+FL-030|Chinakohl|brassica-rapa|Kulturform||||vegDE
+FL-031|Chinarinde|cinchona|Gattung / Gruppe|||Gesperrt|auftrag
+FL-032|Currykraut|helichrysum-italicum|Art||||auftrag
+FL-033|Dattelpalme|phoenix-dactylifera|Art||||auftrag
+FL-034|Dill|anethum-graveolens|Art|Gurkenkraut|||auftrag
+FL-035|Dinkel|triticum-aestivum|Kulturform|Spelz|Spelzweizen. In der Saatgutliste als Unterart spelta geführt.||vegDE
+FL-036|Diptam|dictamnus-albus|Art|||Vorsicht|gifts
+FL-037|Distel|offen-37|Sammelbegriff||||auftrag
+FL-038|Eberesche|sorbus-aucuparia|Art|Vogelbeere|||auftrag
+FL-039|Eberraute|artemisia-abrotanum|Art||||auftrag
+FL-040|Echtes Eisenkraut|verbena-officinalis|Art||||auftrag
+FL-041|Efeu|hedera-helix|Art|||Giftig|ivy
+FL-042|Eibisch|althaea|Gattung / Gruppe||||auftrag
+FL-043|Eiche|quercus|Gattung / Gruppe||||auftrag
+FL-044|Eisbergsalat|lactuca-sativa|Kulturform|Eissalat|||auftrag
+FL-045|Endivie|cichorium-endivia|Art||||vegDE
+FL-046|Enzian|gentiana|Gattung / Gruppe||||auftrag
+FL-047|Erbse|pisum-sativum|Art|Gartenerbse,Erbsen|||leg,peaN,vegDE
+FL-048|Erdbeere|fragaria-x-ananassa|Hybride|Gartenerdbeere|||frag
+FL-049|Erdnuss|arachis-hypogaea|Art||||auftrag
+FL-050|Estragon|artemisia-dracunculus|Art||||auftrag
+FL-051|Farn|offen-51|Sammelbegriff||Sammelgruppe. Die genaue Art ist noch offen.||auftrag
+FL-052|Feige|ficus-carica|Art||||vegDE
+FL-053|Feldsalat|valerianella-locusta|Art|Vogerlsalat,Rapunzel|||vegDE
+FL-054|Felsenbirne|amelanchier|Gattung / Gruppe||||auftrag
+FL-055|Fenchel|foeniculum-vulgare|Art||||vegDE
+FL-056|Fichte|picea|Gattung / Gruppe||||auftrag
+FL-057|Fingerhut|digitalis|Gattung / Gruppe|||Giftig|gifts
+FL-058|Fingerkraut|potentilla|Gattung / Gruppe||||auftrag
+FL-059|Flieder|syringa|Gattung / Gruppe||||auftrag
+FL-060|Forsythie|forsythia|Gattung / Gruppe||||auftrag
+FL-061|Frauenmantel|alchemilla|Gattung / Gruppe||||auftrag
+FL-062|Fuchsie|fuchsia|Gattung / Gruppe||||auftrag
+FL-063|Gänseblümchen|bellis-perennis|Art||||auftrag
+FL-064|Gänsefingerkraut|argentina-anserina|Art|Potentilla anserina|||auftrag
+FL-065|Giersch|aegopodium-podagraria|Art||||auftrag
+FL-066|Giftlattich|lactuca-virosa|Art|||Giftig|mtox
+FL-067|Ginseng|panax|Gattung / Gruppe||||auftrag
+FL-068|Goldrute|solidago|Gattung / Gruppe||||auftrag
+FL-069|Grünkohl|brassica-oleracea|Kulturform|Braunkohl,Krauskohl|||kale,vegDE
+FL-070|Gundermann|glechoma-hederacea|Art|Gundelrebe|||auftrag
+FL-071|Gurke|cucumis-sativus|Art||||vegDE
+FL-072|Hafer|avena|Gattung / Gruppe||||auftrag
+FL-073|Haferwurzel|tragopogon-porrifolius|Art||||auftrag
+FL-074|Hagebutte|rosa|Frucht|Rosenfrucht|Frucht verschiedener Rosen. Kein eigenständiger Artname.||auftrag
+FL-075|Hainbuche|carpinus-betulus|Art|Weißbuche|||auftrag
+FL-076|Hanf|cannabis|Gattung / Gruppe|||Gesperrt|auftrag
+FL-077|Haselnuss|corylus|Gattung / Gruppe||||auftrag
+FL-078|Heidelbeere|vaccinium|Gattung / Gruppe|Blaubeere|||auftrag
+FL-079|Heiligenkraut|santolina|Gattung / Gruppe||||auftrag
+FL-080|Herbstzeitlose|colchicum-autumnale|Art|||Giftig|gifts
+FL-081|Himbeere|rubus-idaeus|Art||||auftrag
+FL-082|Holunder|sambucus|Gattung / Gruppe||Gattung. Der Warnhinweis bezieht sich auf Schwarzen Holunder.|Vorsicht|gifts
+FL-083|Hopfen|humulus-lupulus|Art||||auftrag
+FL-084|Huflattich|tussilago-farfara|Art|||Vorsicht|auftrag
+FL-085|Hundspetersilie|aethusa-cynapium|Art|||Giftig|aeth
+FL-086|Indianernessel|monarda|Gattung / Gruppe||||auftrag
+FL-087|Ingwer|zingiber-officinale|Art||||auftrag
+FL-088|Rote Johannisbeere|ribes-rubrum|Art|Rote Ribisel|||auftrag
+FL-089|Schwarze Johannisbeere|ribes-nigrum|Art|Schwarze Ribisel,Cassis|||auftrag
+FL-090|Johanniskraut|hypericum|Gattung / Gruppe||||auftrag
+FL-091|Jostabeere|ribes|Hybride|Josta|||auftrag
+FL-092|Kaiserkrone|fritillaria-imperialis|Art|||Giftig|gifts
+FL-093|Kamille|matricaria-chamomilla|Art|Echte Kamille|||auftrag
+FL-094|Kapuzinerkresse|tropaeolum|Gattung / Gruppe||||auftrag
+FL-095|Karotte|daucus-carota|Kulturform|Möhre,Mohrrübe,Gelbe Rübe,Rüebli|||car,vegDE
+FL-096|Kartoffel|solanum-tuberosum|Art|Erdapfel||Vorsicht|vegDE
+FL-097|Kichererbse|cicer-arietinum|Art||||auftrag
+FL-098|Kiefer|pinus|Gattung / Gruppe||||auftrag
+FL-099|Kirsche|prunus|Gattung / Gruppe||||auftrag
+FL-100|Klee|trifolium|Gattung / Gruppe||||auftrag
+FL-101|Klettenlabkraut|galium-aparine|Art||||auftrag
+FL-102|Knoblauch|allium-sativum|Art||||vegDE
+FL-103|Kohlrabi|brassica-oleracea|Kulturform|Rübkohl|||kol2,vegDE
+FL-104|Koriander|coriandrum-sativum|Art||||auftrag
+FL-105|Kornblume|centaurea-cyanus|Art||||auftrag
+FL-106|Kresse|offen-106|Sammelbegriff|Gartenkresse|||auftrag
+FL-107|Kreuzblättrige Wolfsmilch|euphorbia-lathyris|Art|||Giftig|gifts
+FL-108|Kreuzkümmel|cuminum-cyminum|Art|Cumin|||auftrag
+FL-109|Kümmel|carum-carvi|Art||||auftrag
+FL-110|Kürbis|cucurbita-pepo|Auswahl im Spiel|Gartenkürbis|||zuc2
+FL-111|Kurkuma|curcuma-longa|Art|Gelbwurz|||auftrag
+FL-112|Echtes Labkraut|galium-verum|Art||||auftrag
+FL-113|Lauch|allium-ampeloprasum|Art|Porree|||auftrag
+FL-114|Lavendel|lavandula-angustifolia|Art|Echter Lavendel|||lav
+FL-115|Lein|linum-usitatissimum|Art|Flachs|||vegDE
+FL-116|Liebstöckel|levisticum-officinale|Art|Maggikraut|||auftrag
+FL-117|Linde|tilia|Gattung / Gruppe||||auftrag
+FL-118|Linse|lens-culinaris|Art||||auftrag
+FL-119|Lorbeer|laurus-nobilis|Art||||auftrag
+FL-120|Löwenzahn|taraxacum|Gattung / Gruppe||||auftrag
+FL-121|Luzerne|medicago-sativa|Art|Alfalfa|||vegDE
+FL-122|Mädesüß|filipendula|Gattung / Gruppe||||auftrag
+FL-123|Maiglöckchen|convallaria-majalis|Art|||Giftig|haz,gifts
+FL-124|Mais|zea-mays|Kulturform||||vegDE
+FL-125|Malve|malva|Gattung / Gruppe||||auftrag
+FL-126|Mangold|beta-vulgaris|Kulturform|Schnittmangold,Blattmangold|Blattkultur derselben Art wie Rote Bete und Zuckerrübe.||w1,vegDE
+FL-127|Maulbeere|morus|Gattung / Gruppe||||auftrag
+FL-128|Meerrettich|armoracia-rusticana|Art|Kren|||auftrag
+FL-129|Melisse|melissa-officinalis|Art|Zitronenmelisse|||auftrag
+FL-130|Melone|offen-130|Sammelbegriff|Zuckermelone|||auftrag
+FL-131|Minze|mentha|Gattung / Gruppe|Minzen|Gattung mit verschiedenen Arten und Hybriden. Siehe auch Wasserminze und Pfefferminze.||mint
+FL-132|Mispel|mespilus-germanica|Art||||auftrag
+FL-133|Mistel|viscum|Gattung / Gruppe||Sammelbegriff. Die Referenz behandelt die Weißbeerige Mistel.|Giftig|mtox2
+FL-134|Mizuna|brassica-rapa|Kulturform|Japanischer Senfkohl|||auftrag
+FL-135|Mohn|papaver|Gattung / Gruppe||Oberbegriff. Keine Freigabe für Anbau oder Handel.|Gesperrt|auftrag
+FL-136|Nelkenwurz|geum|Gattung / Gruppe||||auftrag
+FL-137|Nussbaum|juglans|Gattung / Gruppe|Walnussbaum|Sammelbezeichnung. Siehe Walnuss für die Echte Walnuss.||nut
+FL-138|Odermennig|agrimonia|Gattung / Gruppe||||auftrag
+FL-139|Olive|olea-europaea|Art|Ölbaum|||vegDE
+FL-140|Orange|citrus|Gattung / Gruppe|Apfelsine|||auftrag
+FL-141|Oregano|origanum-vulgare|Art|Dost|||auftrag
+FL-142|Pak Choi|brassica-rapa|Kulturform|Pakchoi,Bok Choy|||auftrag
+FL-143|Paprika|capsicum|Gattung / Gruppe||||auftrag
+FL-144|Pastinake|pastinaca-sativa|Art||||auftrag
+FL-145|Petersilie|petroselinum-crispum|Kulturform|Blattpetersilie|||vegDE
+FL-146|Pfefferminze|mentha-x-piperita|Hybride|Pfefferminz|Hybride aus Wasserminze und Grüner Minze. Die Gattung umfasst weitere Arten.||mint
+FL-147|Pfirsich|prunus-persica|Art||||vegDE
+FL-148|Pflaume|prunus-domestica|Art||||vegDE
+FL-149|Phacelia|phacelia|Gattung / Gruppe|Bienenfreund|||auftrag
+FL-150|Physalis|physalis|Gattung / Gruppe||||auftrag
+FL-151|Portulak|portulaca-oleracea|Art||||auftrag
+FL-152|Preiselbeere|vaccinium-vitis-idaea|Art||||auftrag
+FL-153|Quendel|thymus|Gattung / Gruppe|Wilder Thymian|||auftrag
+FL-154|Queller|salicornia|Gattung / Gruppe||||auftrag
+FL-155|Quinoa|chenopodium-quinoa|Art||||auftrag
+FL-156|Quitte|cydonia-oblonga|Art||||vegDE
+FL-157|Radieschen|raphanus-sativus|Kulturform|Radies,Rettich|||rad,vegDE
+FL-158|Rettich|raphanus-sativus|Kulturform|Radi|||vegDE
+FL-159|Rhabarber|rheum|Gattung / Gruppe||||auftrag
+FL-160|Rhododendron|rhododendron|Gattung / Gruppe|Alpenrose||Giftig|gifts
+FL-161|Ringelblume|calendula-officinalis|Art||||auftrag
+FL-162|Rose|rosa|Gattung / Gruppe||||auftrag
+FL-163|Rosenkohl|brassica-oleracea|Kulturform|Kohlsprossen|||kol2,vegDE
+FL-164|Rosmarin|salvia-rosmarinus|Art|Rosmarinus officinalis|||auftrag
+FL-165|Rote Bete|beta-vulgaris|Kulturform|Rote Rübe,Rande,Rote Beete|||w1,vegDE
+FL-166|Rotkohl|brassica-oleracea|Kulturform|Blaukraut,Rotkraut|||kol2,vegDE
+FL-167|Rucola|offen-167|Sammelbegriff|Rauke|||auftrag
+FL-168|Salat|lactuca-sativa|Auswahl im Spiel|Kopfsalat,Gartensalat|||let,vegDE
+FL-169|Salbei|salvia|Gattung / Gruppe||||auftrag
+FL-170|Sanddorn|hippophae-rhamnoides|Art||||auftrag
+FL-171|Sauerampfer|rumex-acetosa|Art||||auftrag
+FL-172|Schafgarbe|achillea|Gattung / Gruppe||||auftrag
+FL-173|Scharbockskraut|ficaria-verna|Art|||Vorsicht|auftrag
+FL-174|Schierling|offen-174|Sammelbegriff||Mehrere Giftpflanzen tragen den Namen. Die Zuordnung zu einer Art bleibt offen.|Giftig|gifts
+FL-175|Schlehe|prunus-spinosa|Art|Schwarzdorn|||auftrag
+FL-176|Schnittlauch|allium-schoenoprasum|Art|Graslauch|||chive,vegDE
+FL-177|Schneeglöckchen|galanthus|Gattung / Gruppe||Gattung. Die Referenz beschreibt das Kleine Schneeglöckchen.|Giftig|snow
+FL-178|Schwarzwurzel|scorzonera-hispanica|Art||||vegDE
+FL-179|Seifenrinde|quillaja-saponaria|Art|||Gesperrt|auftrag
+FL-180|Sellerie|apium-graveolens|Art||||vegDE
+FL-181|Senf|offen-181|Sammelbegriff||||auftrag
+FL-182|Soja|glycine-max|Art|Sojabohne|||vegDE
+FL-183|Sonnenblume|helianthus-annuus|Art||||sun,vegDE
+FL-184|Spinat|spinacia-oleracea|Art|Blattspinat|||lami,vegDE
+FL-185|Spitzwegerich|plantago-lanceolata|Art||||auftrag
+FL-186|Stachelbeere|ribes-uva-crispa|Art||||auftrag
+FL-187|Steckrübe|brassica-napus|Art|Kohlrübe,Wruke|||vegDE
+FL-188|Stoppelrübe|brassica-rapa|Kulturform|Herbstrübe|||vegDE
+FL-189|Süßholz|glycyrrhiza|Gattung / Gruppe||||auftrag
+FL-190|Süßkartoffel|ipomoea-batatas|Art|Batate|||auftrag
+FL-191|Tabak|nicotiana|Gattung / Gruppe||Gattung. Die Referenz betrifft den Virginischen Tabak.|Giftig|toba
+FL-192|Tagetes|tagetes|Gattung / Gruppe|Studentenblume|||auftrag
+FL-193|Tanne|abies|Gattung / Gruppe||||auftrag
+FL-194|Thymian|thymus|Gattung / Gruppe||||auftrag
+FL-195|Tomate|solanum-lycopersicum|Art|Paradeiser|||shade,vegDE
+FL-196|Topinambur|helianthus-tuberosus|Art||||auftrag
+FL-197|Veilchen|viola|Gattung / Gruppe||||auftrag
+FL-198|Vogelmiere|stellaria-media|Art||||auftrag
+FL-199|Waldmeister|galium-odoratum|Art|||Vorsicht|auftrag
+FL-200|Walnuss|juglans-regia|Art|Echte Walnuss,Nussbaum|||nut,vegDE
+FL-201|Wassermelone|citrullus-lanatus|Art||||vegDE
+FL-202|Wasserminze|mentha-aquatica|Art|Bachminze|||mint
+FL-203|Weide|salix|Gattung / Gruppe||||auftrag
+FL-204|Weinrebe|vitis-vinifera|Art|Wein|||auftrag
+FL-205|Weißdorn|crataegus|Gattung / Gruppe||||auftrag
+FL-206|Weißkohl|brassica-oleracea|Kulturform|Weißkraut|||kol2,vegDE
+FL-207|Weizen|triticum|Gattung / Gruppe||||auftrag
+FL-208|Wermut|artemisia-absinthium|Art||||auftrag
+FL-209|Wilde Karde|dipsacus-fullonum|Art||||auftrag
+FL-210|Wilde Malve|malva-sylvestris|Art||||auftrag
+FL-211|Wilde Möhre|daucus-carota|Wildform||Wildform. Für den Anbau siehe Karotte.||auftrag
+FL-212|Wiesensalbei|salvia-pratensis|Art||||auftrag
+FL-213|Winterheckenzwiebel|allium-fistulosum|Art||||vegDE
+FL-214|Wurzelpetersilie|petroselinum-crispum|Kulturform|Petersilienwurzel|||vegDE
+FL-215|Ysop|hyssopus-officinalis|Art||||auftrag
+FL-216|Zichorie|cichorium-intybus|Kulturform|Wegwarte|||vegDE
+FL-217|Zitrone|citrus-x-limon|Hybride||||auftrag
+FL-218|Zitronengras|cymbopogon|Gattung / Gruppe||||auftrag
+FL-219|Zucchini|cucurbita-pepo|Kulturform|Courgette,Sommerkürbis|||zuc2,zuc,vegDE
+FL-220|Zuckermais|zea-mays|Kulturform|Gemüsemais|||vegDE
+FL-221|Zuckerrübe|beta-vulgaris|Kulturform||Zuckerform derselben Art wie Mangold und Rote Bete.||vegDE
+FL-222|Zwiebel|allium-cepa|Art|Küchenzwiebel|||vegDE
+FL-223|Austernseitling|pleurotus-ostreatus|Art|Austernpilz|||auftrag
+FL-224|Shiitake|lentinula-edodes|Art||||auftrag
+FL-225|Steinpilz|boletus-edulis|Art|Herrenpilz|||auftrag
+FL-226|Maronenröhrling|imleria-badia|Art|Marone,Xerocomus badius|||auftrag
+FL-227|Morchel|morchella|Gattung / Gruppe||||auftrag
+FL-228|Frühjahrslorchel|gyromitra-esculenta|Art|Frühjahrs-Giftlorchel||Giftig|mush
+FL-229|Mairitterling|calocybe-gambosa|Art|Maipilz|||auftrag
+FL-230|Fliegenpilz|amanita-muscaria|Art|||Giftig|mush
+FL-231|Isländisch Moos|cetraria-islandica|Art|Islandmoos,Isländische Flechte|Eine Flechte. Der deutsche Name bezeichnet hier kein Laubmoos.||moss

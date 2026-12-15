@@ -1,0 +1,4 @@
+OK Marktplatz · 3 Distanzen, 2 Blickrichtungen, 240 Bildzeiten und derselbe Spielstand
+OK Profil · Handstart, sechs Beete, 200 Bildzeiten, 10 Fensteröffnungen und beide 1%-Werte rekonstruiert
+OK Profil · Handstart, sechs Beete, 200 Bildzeiten, 10 Fensteröffnungen und beide 1%-Werte rekonstruiert
+OK Gegenprobe · gleiche Bildgröße, Hof- und Szenengröße bei gleichzeitiger Laborlast

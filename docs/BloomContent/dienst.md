@@ -1,0 +1,73 @@
+# Dienstleistungen und Verträge
+
+[Gesamtbestand](README.md) · BP-074 · Schema 1 · Langfristiges Ziel offen
+
+**Ausbauziel** Auftragnehmer, Bodenlabor, Tierbetreuung, Transport, Märkte, Handelsverträge, Zertifikate, Produktmarken, Freizeit und Veranstaltungen.
+
+**Abnahme** Auftrag, Annahme, Termin, Kosten, Stornierung und Nachweis. Dienstleistung bindet eine verfügbare Person oder Kapazität. Der Hof darf klein bleiben und Arbeiten bei Bedarf beauftragen.
+
+<a id="dienst.liefer"></a>
+## Abnahme nach Lieferfenster
+
+dienst.liefer · Vertrag · Katalogisiert
+
+Menge, Güte, Frist und gebundenes Budget vor Annahme prüfen.
+
+**Siehe auch** [Kühlspedition](firma.md#firma.kurier) · [Einkäuferin](beruf.md#beruf.handel)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="dienst.markt"></a>
+## Standplatzmiete
+
+dienst.markt · Veranstaltung · Katalogisiert
+
+Platz zeitlich buchen und Gebühr vom späteren Verkauf trennen.
+
+**Siehe auch** [Dorfmarkt](bau.md#bau.market) · [Rathaus](bau.md#bau.rathaus) · [Apfeltag](ereignis.md#ereignis.fest)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="dienst.rueck"></a>
+## Leergutrücknahme
+
+dienst.rueck · Kreislauf · Katalogisiert
+
+Zählung und Zustandsprüfung vor Erstattung. Beschädigtes Glas aussortieren.
+
+**Siehe auch** [Mehrwegflasche im Pool](pack.md#pack.pool)
+
+**Belege** [pfand](Quellen.md#pfand)
+
+<a id="dienst.pruef"></a>
+## Herkunftsprüfung
+
+dienst.pruef · Zertifizierung · Katalogisiert
+
+Erntelos und Verarbeitung bis zur Abgabe nachverfolgen. Lücken verhindern das Siegel.
+
+**Siehe auch** [Agrarlabor](firma.md#firma.labor)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="dienst.boden"></a>
+## Bodenanalyse
+
+dienst.boden · Labor · Katalogisiert
+
+Probe mit Feldposition und Datum. Auskunft über die Messung nach Bearbeitungszeit.
+
+**Siehe auch** [Agrarlabor](firma.md#firma.labor)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="dienst.runde"></a>
+## Dorfrunde
+
+dienst.runde · Lieferverkauf · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Gemischte Ladung bis zur Haustür. Nachfrage, Kaufkraft, Entfernung und Traglast vor dem Start vergleichen. Auch mit gebuchter Hilfe.
+
+**Siehe auch** [Landhaus](bau.md#bau.hut) · [Geräteschuppen](bau.md#bau.shed) · [Emil](firma.md#firma.inn) · [Johann](firma.md#firma.mill) · [Mila](firma.md#firma.cafe) · [Lotte](firma.md#firma.market) · [Kühlzelle](modul.md#modul.kalt)
+
+**Belege** [spiel](Quellen.md#spiel) · Route · Transport · native/TalTests/LogisticsTests.cs · Dorfrunde

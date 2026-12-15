@@ -1,0 +1,384 @@
+using Tal;
+using Bloom;
+static class HallTests
+{
+    static void Check(bool ok,string detail){if(!ok)throw new Exception("Markthalle · "+detail);}
+    static void Accept(Result r)=>Check(r.Ok,r.Message);
+    static void Wait(Valley v,Func<bool> until){
+        for(int i=0;i<20000&&!until();i++)v.Advance(.1);
+        Check(until(),"Auftrag hängt · "+v.Message);
+    }
+    static void Drain(Valley v)=>Wait(v,()=>!v.Busy&&v.Player.Next==null);
+    static void Walk(Valley v,Cell goal){
+        Accept(v.Order("walk",goal));Drain(v);
+        Check(v.Player.At==goal,"Ziel verfehlt");
+    }
+    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));
+    static void Invalid(Valley v,Action<Valley> corrupt){
+        var copy=Reload(v);corrupt(copy);
+        try{ValleyStore.Encode(copy);}catch(InvalidDataException){return;}
+        throw new Exception("ungültiger Einkauf akzeptiert");
+    }
+    public static void Run(){
+        Lessons();
+        SeedPlans();
+        MarketTours();
+        MixedBasket();
+        FullAssortment();
+        var reference=Valley.Create(83);
+        var original=ValleyStore.Encode(reference);
+        var topics=reference.Possibilities().ToDictionary(o=>o.Key);
+        Check(Explanation.All.Keys.ToHashSet().SetEquals(topics.Keys)&&
+            Valley.Courses.Values.SelectMany(c=>c.Steps).All(x=>topics.ContainsKey(x.Topic)),"Anleitungen und Ziele");
+        foreach(var term in Glossary.Terms)
+            Check(topics.ContainsKey(term.Topic)&&topics.ContainsKey(term.Related)&&Glossary.Search(term.Name,term.Topic).First()==term,"Wortverweis "+term.Name);
+        Check(Glossary.Search("Leitfaehigket","basics").First().Name=="Leitfähigkeit EC"&&
+            Glossary.Search("Kassenzettel","sow").Any(t=>t.Topic=="receipt")&&Glossary.Search("zzzzzzzz","sale").Length==0,"Synonyme und Tippfehler");
+        foreach(var term in Glossary.Terms){
+            var keywords=DiscoverySearch.Normalize(Glossary.Keywords(term.Topic));
+            foreach(string text in term.Aliases.Split(' ',StringSplitOptions.RemoveEmptyEntries).Append(term.Name)){
+                Check(Glossary.Search(text,term.Topic).Contains(term)&&
+                    DiscoverySearch.Rank("",keywords,DiscoverySearch.Prepare(text))>=0,"Suchbegriff "+text);
+                if(text.Length<6||!text.All(char.IsLetter))continue;
+                string typo=text.Remove(text.Length/2,1);
+                Check(Glossary.Search(typo,term.Topic).Contains(term)&&
+                    DiscoverySearch.Rank("",keywords,DiscoverySearch.Prepare(typo))>=0,"Auslassung "+text+" / "+typo);
+            }
+        }
+        Check(DiscoverySearch.Rank("prozent","prozent",DiscoverySearch.Prepare("pront"))<0&&
+            DiscoverySearch.Rank("gemuse prozent","gemuse prozent",DiscoverySearch.Prepare("Gemuese Proent"))>=0,"Echte und zufällige Umlaute trennen");
+        Check(ValleyStore.Encode(reference).SequenceEqual(original),"Nachlesen verändert die Welt");
+        Console.WriteLine($"OK BEGRIFFE · {Glossary.Terms.Count} Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste");
+        reference.ConfigureGuide(reference.HelpState with{Level=HelpLevel.Experte,Prompt=false,Tips=false,Pinned="stock"});
+        reference.StudyTopic("garden");reference.StudyTopic("stock",true);
+        reference.StudyCourse("first");Check(!reference.CheckLesson(),"Beet vorgetäuscht");
+        Accept(reference.Order("hoe",new(0,0)));Drain(reference);Check(reference.CheckLesson(),"Beetfortschritt");
+        reference.StudyCourse("");reference=Reload(reference);
+        Check(reference.HelpState is {Level:HelpLevel.Experte,Prompt:false,Tips:false,Pinned:"stock",Course:""}&&
+            reference.HelpState.Read.SequenceEqual(["garden"])&&reference.HelpState.Stars.SequenceEqual(["stock"]),"Profil");
+        reference.StudyCourse("first");
+        Check(reference.Lesson?.Topic=="sow"&&!reference.CheckLesson(),"Wiederaufnahme");
+        reference.StudyCourse("first",true);Check(reference.Lesson?.Topic=="garden","Lektion neu starten");
+        Invalid(reference,w=>w.S.Guide!.Help!.Steps["first"]=99);
+        Invalid(reference,w=>w.S.Guide!.Help!.Read.Add("unbekannt"));
+        Console.WriteLine($"OK WEGWEISER · {topics.Count} Anleitungen und Ziele · {Valley.Courses.Count} Kurse · Profil, Pause, Neustart und ungültiger Fortschritt");
+        HashSet<int> rotations=[];
+        for(uint seed=1;seed<=200&&rotations.Count<4;seed++){
+            var v=Valley.Create(seed);var h=v.Hall;
+            if(!rotations.Add(h.Turn))continue;
+            Check(v.Map.Find(v.Home.Door,h.Dock)!=null&&v.Map.Find(v.Home.Door,h.Checkout)!=null&&
+                  !v.Map.Free(h.Counter)&&!v.Map.Free(h.World(43,0))&&!v.Map.Free(h.World(52,7))&&
+                  !v.Map.Edge(h.World(42,0),h.World(43,1)),"Wände oder Diagonale");
+            foreach(var p in Valley.RangeGoods.Keys){
+                var bay=h.Bay(p);var route=v.Map.Find(v.Home.Door,bay.Access);
+                Check(!v.Map.Free(bay.Shelf)&&route!=null&&route.Any(c=>h.Local(c) is {X:43,Z:1 or 2})&&
+                    route.All(v.Map.Free)&&route.Zip(route.Skip(1),v.Map.Edge).All(e=>e),"Weg zum Regal "+p);
+            }
+            v.StudyCourse("shop");
+            void Step(int n)=>Check(v.CheckLesson()&&v.HelpState.Steps["shop"]==n,"Lernschritt "+n);
+            Check(!v.TakeCart(CartSize.Handkorb).Ok&&!v.FetchItem("pea",1).Ok,"Fernzugriff");
+            Accept(v.Order("walk",h.Service));Wait(v,()=>v.Player.At==h.Door||h.Indoors(v.Player.At));v=Reload(v);Drain(v);
+            Step(1);Accept(v.TakeCart(CartSize.Handkorb));Step(2);Check(!v.FetchItem("compost",3).Ok,"Handkorb überladen");
+            Accept(v.FetchItem("pea",2));v.Advance(.2);v.Cancel();Drain(v);
+            Check(!v.CheckLesson()&&v.InCart("pea")==0&&v.OnShelf("pea")==24,"abgebrochener Zugriff");
+            Accept(v.FetchItem("pea",2));Wait(v,()=>v.Player.Work>0);v=Reload(v);Drain(v);
+            Check(v.Player.At==h.Bay("pea").Access&&v.InCart("pea")==2&&v.OnShelf("pea")==22&&
+                  v.InStore("pea")==0&&v.F.Money==32&&v.QuoteBasket([new("pea",23)]).Block!="","Reservierung");
+            Accept(v.FetchItem("pea",1,true));Drain(v);Accept(v.FetchItem("compost",1));Drain(v);
+            Step(3);v=Reload(v);var q=v.TillQuote();
+            Check(q.Cost==13.50m&&q.Grams==3235&&q.Millilitres==5105&&!v.PayAtTill(q).Ok&&!v.Checkout(q).Ok,"Kassenort");
+            Invalid(v,w=>w.Cart!.Lines.Add(new("pea",1)));
+            Invalid(v,w=>w.Cart!.Lines[1]=new("compost",4));
+            Walk(v,h.Checkout);Check(!v.PayAtTill(q with{Cost=.01m}).Ok,"Preisschutz");
+            Accept(v.PayAtTill(q));Check(!v.PayAtTill(q).Ok&&v.Cart==null&&v.F.Money==18.50m&&
+                v.InStore("compost")==0&&v.OnShelf("pea")==23&&v.S.Retail!.LastSlip!.Lines.Length==2,"Kassenbeleg");
+            Step(4);v=Reload(v);Accept(v.CollectGoods());
+            Wait(v,()=>v.Player.Work>0);v=Reload(v);
+            Check(v.Player.At==h.Dock&&v.InStore("pea")==0,"Verladezone");v.Cancel();Drain(v);v=Reload(v);
+            Accept(v.CollectGoods());Wait(v,()=>v.PendingPurchase?.OnBoard>0);v=Reload(v);
+            Step(5);Check(v.InStore("pea")==0&&v.InStore("compost")==0&&v.PendingPurchase!.OnBoard==2,"Transport");
+            Wait(v,()=>v.Player.At==v.Home.Door&&v.Player.Work>0);v=Reload(v);Drain(v);
+            Step(6);Check(v.Lesson==null&&v.F.Money==18.50m&&v.InStore("pea")==1&&v.InStore("compost")==1&&v.PendingPurchase==null,"Einlagerung");
+            Accept(v.Order("hoe",new(0,0)));Drain(v);Accept(v.Order("sow",new(0,0),"pea",-2));Drain(v);
+            Accept(v.Order("feed",new(0,0)));Drain(v);v=Reload(v);
+            Check(v.F.Tiles.Single() is {Crop:"pea",Feed:true}&&v.InStore("pea")==0&&v.InStore("compost")==0,"Verwendung");
+        }
+        Check(rotations.Count==4,"Dorfvarianten");
+        Console.WriteLine($"OK MARKTHALLE · 4 Ausrichtungen × {Valley.RangeGoods.Count} Regale · Hof, Schiebetür, Korb, Rückgabe, 13,50 €, Rampe, Entladung, Saat und Kompost");
+        var paid=Valley.Create(37);var work=new TaskOrder("hoe",new(0,0));double rate=paid.Rate(paid.Player,work);
+        Accept(paid.Checkout(paid.QuoteBasket([new("werk.spaten",1)])));var order=paid.PendingPurchase!;
+        Accept(paid.BookCourier(order,0));paid.Cancel(true);paid=Reload(paid);
+        Check(!paid.BookCourier(order,0).Ok&&paid.F.Money==7m&&paid.WorkTool(work)==null,"Expressweg");
+        Wait(paid,()=>paid.PendingPurchase?.OnBoard>0);paid=Reload(paid);Drain(paid);paid=Reload(paid);
+        Check(paid.WorkTool(work)?.Id=="werk.spaten"&&paid.InStore("werk.spaten")==1&&paid.F.Money==7m&&
+            paid.Rate(paid.Player,work)>rate&&paid.Rate(paid.Helper,work)==1,"Werkzeugfreigabe");
+        Accept(paid.Finish());Check(!paid.Checkout(paid.QuoteBasket([new("werk.spaten",1)])).Ok,"Keine unnötige Zweitausstattung");
+        Console.WriteLine("OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung");
+        GardenCentre();
+        foreach(var kind in new[]{"stand","shed","glass","coop","kitchen","pump"})Make(kind);
+        Console.WriteLine("OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme");
+    }
+    static void GardenCentre(){
+        var v=Valley.Create(263);v.F.Money=5000;
+        var pots=Valley.Pots.Keys.Order().ToArray();
+        int start=v.F.Seeds["pea"];
+        int capacity=v.Capacity;
+        var list=pots.Select(key=>new BasketLine(key,1)).Append(new("bulk.pea",1)).Append(new("sort.discovery",1)).ToArray();
+        var ticket=v.QuoteBasket(list);
+        var estimate=v.EstimateHaul(ticket,false);
+        Check(estimate.Block==""&&estimate.Loads.Sum(l=>l.Units)==list.Length&&estimate.Loads.All(l=>l.Grams<=7000&&l.Millilitres<=10000),"Großbestellung");
+        Accept(v.Checkout(ticket));
+        var tree=new Site(0,"apple",new(2,3),0,0){Cultivar="sort.discovery"};
+        Check(!v.BuildSite(tree).Ok,"Baum noch im Markt");
+        Accept(v.CollectGoods());
+        for(int i=0;i<5000&&v.Busy;i++){v.Advance(1);if(i%173==0)v=Reload(v);}
+        Check(!v.Busy&&v.PendingPurchase==null&&v.Capacity==capacity&&v.F.Seeds["pea"]==start+6&&pots.All(k=>v.InStore(k)==1),"Verfügbarkeit");
+        decimal money=v.F.Money;
+        Accept(v.BuildSite(tree));Drain(v);v=Reload(v);
+        Check(v.F.Money==money&&v.InStore("sort.discovery")==0&&v.S.Trees.Count==1,"Jungbaum nicht doppelt bezahlen");
+        foreach(var key in pots){
+            var kit=new Site(0,"pot",new(0,0),0,0){Display=key};
+            Accept(v.BuildSite(kit));int id=v.At(kit.At)!.Id;
+            Check(v.InStore(key)==0&&!v.BuildSite(kit with{At=new(1,0)}).Ok,"Kübel doppelt");
+            if(key=="FL-114"){
+                v=Reload(v);Invalid(v,w=>w.S.Sites[w.S.Sites.FindIndex(b=>b.Id==id)]=kit with{Id=id,Display="FL-001"});
+                Accept(v.BuildSite(kit with{At=new(1,0)},id));v=Reload(v);
+            }
+            Accept(v.Dismantle(id));Check(v.InStore(key)==1&&v.F.Money==money,"Kübel rücklagern");
+        }
+        v=Reload(v);Check(v.InStore("sort.discovery")==0&&v.F.Money==money,"Saldo");
+        Console.WriteLine($"OK GARTENCENTER · {v.Hall.Bays.Count} Artikel, {pots.Length} Topfpflanzen aufgestellt und eingelagert, Saatpack, Discovery · {estimate.Loads.Length} Handtransporte");
+    }
+    static void Lessons(){
+        var v=Valley.Create(263);
+        foreach(string key in Valley.Courses.Keys){
+            v.StudyCourse(key,true);
+            Check(v.Lesson==Valley.Courses[key].Steps[0],"falscher Einstieg "+key);
+            Check(v.SkipLesson(),"Schritt überspringen");
+            v.StudyCourse("");v=Reload(v);v.StudyCourse(key);
+            Check(v.HelpState.Progress(key).Skipped==1&&v.HelpState.Steps[key]==1,"übersprungen als Erfolg");
+            v.StudyCourse(key,true);
+            Check(v.HelpState.Progress(key).Skipped==0&&v.HelpState.Steps[key]==0,"kein Neustart");
+        }
+        Invalid(v,w=>w.S.Guide!.Help!.Records!["first"]=new(Skipped:7));
+        Invalid(v,w=>w.S.Guide!.Help!.Records!["first"]=new(Recorded:true));
+        Invalid(v,w=>w.S.Guide!.Help!.Records!["unknown"]=new());
+        v.StudyCourse("finance");decimal initial=v.F.Money;
+        Check(!v.VisitGuideView("night")&&!v.VisitGuideView("water_sample")&&v.VisitGuideView("rules")&&
+            v.VisitGuideView("instalments")&&v.VisitGuideView("night")&&v.Lesson==null&&v.Bank.Loan==null&&v.F.Money==initial,"Hofkasse im Lernweg");
+        v.StudyCourse("water");
+        Accept(v.StartWaterBook());Check(v.CheckLesson()&&!v.CheckLesson(),"Probe vorgetäuscht");
+        Accept(v.ProbeWater(WaterOrigin.Well,false));v.Cancel();Drain(v);
+        Check(!v.CheckLesson(),"Abbruch zählt als Probe");
+        Accept(v.ProbeWater(WaterOrigin.Well,false));Drain(v);v=Reload(v);
+        Check(v.CheckLesson()&&v.Lesson==null&&v.F.Money==initial-.35m,"Probenergebnis verloren");
+        v.StudyCourse("water",true);Check(v.CheckLesson()&&!v.CheckLesson(),"alte Probe zählt erneut");
+        v.F.Stats["revenue"]=10;v.StudyCourse("sale",true);Check(v.SkipLesson()&&!v.CheckLesson(),"alter Umsatz zählt erneut");
+        v.F.Stats["revenue"]+=.01m;Check(v.CheckLesson()&&v.Lesson==null,"neuer Umsatz ignoriert");
+        Console.WriteLine("OK LERNFORTSCHRITT · alle Kurse, markierte Lücken, Wiederaufnahme, ungültige Daten, alter Umsatz und Wasserprobe mit Abbruch");
+    }
+    static void SeedPlans(){
+        var v=Valley.Create(263);
+        var original=ValleyStore.Encode(v);
+        var crops=Valley.RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Saatgut).ToList();
+        int n=0;
+        foreach(var crop in crops){
+            string key=crop.Key;
+            string pack="bulk."+key;
+            decimal unit=v.ShelfPrice(key,1);
+            // Reference enumerates every possible combination independently of the planner.
+            var options=(from a in Enumerable.Range(0,v.OnShelf(key)+1)
+                         from b in Enumerable.Range(0,v.OnShelf(pack)+1)
+                         let price=decimal.Round(unit*a*(a>=10?.90m:a>=5?.95m:1m),2,MidpointRounding.AwayFromZero)
+                                  +b*decimal.Round(unit*6*.95m,2,MidpointRounding.AwayFromZero)
+                         select (units:a+6*b,bags:a+b,price)).ToArray();
+            foreach(int density in new[]{-2,-1,0,1})
+                foreach(int plots in new[]{1,3,5,6,9,10,12,17,24,29,60,74}){
+                    var d=v.PlanSeed(key,density,plots);
+                    int need=Math.Max(0,plots*(density==1?2:1)-v.FreeSeed(key));
+                    var best=options.Where(o=>o.units<=need).OrderByDescending(o=>o.units).ThenBy(o=>o.price).ThenBy(o=>o.bags).First();
+                    Check(d.Missing==need&&d.Uncovered==need-best.units&&d.Price==best.price&&d.Target.Sum(l=>l.Units)==best.bags&&
+                        d.Target.Sum(l=>l.Units*(l.Key==key?1:6))==best.units,"Preisstufen und Gebinde "+key+" "+plots);
+                    n++;
+                }
+        }
+        Check(ValleyStore.Encode(v).SequenceEqual(original),"Berechnung veränderte Welt");
+        v.F.Money=500;
+        var list=new BasketLine[]{new("bulk.pea",2),new("pea",1)};
+        Accept(v.Checkout(v.QuoteBasket(list)));
+        Check(v.PlanSeed("pea",1,7) is {Ordered:13,Missing:1,Free:0},"bezahlte Packungen");
+        Accept(v.CollectGoods());Wait(v,()=>v.PendingPurchase is {OnBoard:>0});v=Reload(v);
+        Check(v.PlanSeed("pea",0,15) is {Ordered:13,Missing:2,Free:0},"Saat auf Tour");
+        Drain(v);Accept(v.Order("hoe",new(0,0)));Drain(v);
+        Check(v.PlanSeed("pea",0,15) is {Ordered:0,Missing:2,Free:13,OpenBeds:1},"Saat nach Entladung");
+        Accept(v.Order("sow",new(0,0),"pea",1));
+        Check(v.PlanSeed("pea",0,15) is {Free:11,OpenBeds:0,Missing:4},"doppelt verplante Saat");
+        Drain(v);Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));Accept(v.FetchItem("pea",2));Drain(v);
+        Check(v.PlanSeed("pea",0,15) is {Free:11,Basket:2,Missing:2} d2&&d2.Target.Single()==new BasketLine("pea",4),"Wageninhalt");
+        Console.WriteLine($"OK SAATBEDARF · {n} Vergleiche · {crops.Count} Kulturen, 4 Pflanzmuster, Rabatte, Packungen, Fracht, Reservierung");
+    }
+    static void MixedBasket(){
+        var v=Valley.Create(263);
+        string[] jars=Valley.RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Küche).Select(p=>p.Key).Take(2).ToArray();
+        var list=new BasketLine[]{new(jars[0],1),new("pea",1)};
+        Accept(v.SaveBasket(list));Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));
+        var before=ValleyStore.Encode(v);
+        var all=v.PlanShopping();var part=v.PlanShopping(split:true);
+        Check(all.Block!=""&&all.Gaps.Single() is {Reason:ShoppingBarrier.Kitchen,Open:1}&&
+              v.QuoteBasket(list).Block==all.Gaps[0].Message&&part.Block==""&&part.Picks.Single()==list[1],"Küche und Saat trennen");
+        Check(!v.StartShopping(part with{Gaps=[]}).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Restliste verändert");
+        Accept(v.StartShopping(part));Drain(v);
+        Accept(v.PayAtTill(v.TillQuote()));v=Reload(v);
+        Check(v.S.Retail!.List.Single()==list[0]&&v.PendingPurchase!.Total()==1,"Teilkauf erhält Gläser");
+        v=Valley.Create(263);v.F.Money=500;
+        Accept(v.Build("kitchen",new(0,4)));
+        Accept(v.SaveBasket([new(jars[0],17),new(jars[1],15)]));
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));
+        Accept(v.FetchItem(jars[1],3));Drain(v);
+        var rest=v.PlanShopping(split:true);
+        Check(rest.Block==""&&rest.Receipt.Lines.Sum(l=>l.Units)==24&&rest.Gaps.Single() is
+            {Reason:ShoppingBarrier.Rack,Held:3,Selected:4,Open:8},"gemeinsame Plätze mit vorbereiteten Gläsern");
+        Accept(v.StartShopping(rest));Drain(v);Accept(v.PayAtTill(v.TillQuote()));
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);
+        Check(v.Packs.Stored==24&&v.S.Retail!.List.Single()==new BasketLine(jars[1],8),"Regal nach Ankunft");
+        Console.WriteLine("OK RESTLISTE · gesperrte Küche, nutzbare Saat, Teilzahlung, 24 Plätze für zwei Glasgrößen und acht offene Gläser");
+    }
+    static void FullAssortment(){
+        var v=Valley.Create(263);v.F.Money=25000;
+        Accept(v.Build("kitchen",new(0,4)));
+        var all=Valley.RangeGoods.Keys.Order(StringComparer.Ordinal).Select(k=>new BasketLine(k,1)).ToArray();
+        Accept(v.SaveBasket(all));
+        int tours=0,trips=0;
+        decimal total=0;
+        HashSet<string> paid=[];
+        while(v.S.Retail!.List.Count>0){
+            Check(tours++<all.Length,"Markttour macht keinen Fortschritt");
+            Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));
+            var tour=v.PlanShopping(split:true);
+            int open=v.S.Retail.List.Count;
+            Check(tour.Block==""&&tour.Picks.Length>0&&tour.Left+tour.Picks.Length==open&&
+                tour.Receipt.Grams<=180000&&tour.Receipt.Millilitres<=300000,"großer Rundgang "+tour.Block);
+            Accept(v.StartShopping(tour));v.Advance(.4);v=Reload(v);Drain(v);
+            var receipt=v.TillQuote();
+            Check(receipt.Lines.SequenceEqual(tour.Receipt.Lines)&&receipt.Lines.All(l=>paid.Add(l.Key)),"Kasse oder doppelte Ware");
+            decimal cash=v.F.Money;Accept(v.PayAtTill(receipt));
+            Check(v.F.Money==cash-receipt.Cost&&v.S.Retail!.List.Count==tour.Left,"Rest oder Geldfluss");
+            total+=receipt.Cost;
+            var freight=v.EstimateHaul(null,false);
+            Check(freight.Block==""&&freight.Loads.Sum(l=>l.Units)==tour.Picks.Length,"Heimwege "+freight.Block);
+            trips+=freight.Loads.Length;Accept(v.CollectGoods());
+            for(int i=0;i<12000&&v.Busy;i++){v.Advance(1);if(i%471==0)v=Reload(v);}
+            Check(!v.Busy&&v.PendingPurchase==null,"Großbestellung unterwegs");
+            v=Reload(v);
+        }
+        Check(paid.SetEquals(Valley.RangeGoods.Keys)&&v.S.Retail!.Shelves.Count==all.Length&&
+            v.S.Retail.Shelves.Values.All(l=>l.Sold==1&&l.Received==1)&&v.S.Retail.Shelves.Values.Sum(l=>l.Income)==total,"Saldo der gesamten Liste");
+        Console.WriteLine($"OK MARKTLISTE · {paid.Count} unterschiedliche Artikel, {tours} Rundgänge, {trips} Handtransporte, je ein Verkauf und Wareneingang");
+    }
+    static void MarketTours(){
+        var v=Valley.Create(263);
+        Accept(v.SaveBasket([new("compost",1),new("pea",1)]));
+        Check(!v.StartShopping(v.PlanShopping()).Ok&&v.Cart==null,"Fernentnahme");
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));
+        Check(!v.SetCartLimit(13.499m).Ok&&!v.SetCartLimit(-1).Ok,"ungültiges Budget");
+        Accept(v.SetCartLimit(13.49m));v=Reload(v);
+        var below=v.PlanShopping(split:true);
+        Check(v.Cart?.Limit==13.49m&&v.PlanShopping().Block!=""&&below.Left==1&&below.Picks.Single().Key=="compost"&&
+            below.Receipt.Cost<13.50m&&below.Block=="","Budget einen Cent zu knapp");
+        Invalid(v,w=>w.S.Retail!.Cart=w.Cart! with{Limit=-1m});
+        Accept(v.SetCartLimit(13.50m));
+        var before=ValleyStore.Encode(v);var run=v.PlanShopping();
+        Check(run.Block==""&&run.Picks.Length==2&&run.Left==0&&run.Path[^1]==v.Hall.Checkout&&
+            run.Receipt.Cost==13.50m&&run.Minutes>0&&ValleyStore.Encode(v).SequenceEqual(before),"Vorschau verändert Welt");
+        Cell at=v.Player.At;double metres=0;
+        foreach(var cell in run.Path){
+            Check(v.Map.Edge(at,cell),"Weg durch Regal");metres+=Math.Sqrt(Math.Pow(cell.X-at.X,2)+Math.Pow(cell.Z-at.Z,2));at=cell;
+        }
+        Check(Math.Abs(metres-run.Metres)<.01,"Weglänge");
+        Check(!v.StartShopping(run with{Picks=[new("pea",24)]}).Ok,"geänderte Wunschmenge");
+        Accept(v.StartShopping(run));
+        Check(!v.StartShopping(run).Ok&&!v.Order("walk",v.Home.Door).Ok&&
+            !v.Checkout(v.QuoteBasket([new("pea",1)])).Ok,"zweiter Auftrag springt dazwischen");
+        Invalid(v,w=>w.Player.Jobs[1]=w.Player.Jobs[0]);
+        Invalid(v,w=>w.Player.Jobs[^1]=new("walk",w.Home.Door));
+        Invalid(v,w=>w.Player.Jobs[0]=w.Player.Jobs[0] with{Goal=w.Hall.Checkout});
+        Invalid(v,w=>{int i=w.Player.Jobs.FindIndex(j=>j.K=="compost");w.Player.Jobs[i]=w.Player.Jobs[i] with{Units=3};});
+        Wait(v,()=>v.Player.Work>0);v=Reload(v);
+        Wait(v,()=>v.Cart!.Lines.Count==1);v.Cancel();Drain(v);v=Reload(v);
+        Check(v.Cart!.Lines.Count==1&&v.F.Money==32&&v.S.Retail!.List.Count==2&&!v.StartShopping(run).Ok,"Teilergebnis verloren");
+        var rest=v.PlanShopping();
+        Check(rest.Picks.Length==1&&rest.Picks[0].Key!=v.Cart.Lines[0].Key,"doppelt entnommen");
+        Accept(v.StartShopping(rest));Wait(v,()=>v.Player.Next!=null);v=Reload(v);Drain(v);
+        Check(v.Player.At==v.Hall.Checkout&&v.PendingPurchase==null&&v.F.Money==32&&v.TillQuote().Cost==13.50m,"Kassenpflicht");
+        var ok=v.TillQuote();Accept(v.SetCartLimit(13.49m));
+        Check(!v.PayAtTill(ok).Ok&&v.F.Money==32&&v.S.Retail!.List.Count==2,"veraltete Bestätigung über Limit");
+        Accept(v.SetCartLimit(null));
+        Accept(v.PayAtTill(v.TillQuote()));Check(v.S.Retail!.List.Count==0&&v.F.Money==18.50m,"offene Posten");
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);
+        Check(v.InStore("compost")==1&&v.FreeSeed("pea")==1,"Entladung nach Stopp");
+        v=Valley.Create(263);v.F.Money=500;
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));Accept(v.FetchItem("pea",4));Drain(v);
+        Accept(v.SaveBasket([new("pea",6)]));Accept(v.SetCartLimit(v.ShelfPrice("pea",5)));
+        var fifth=v.PlanShopping(split:true);
+        Check(fifth.Left==1&&fifth.Picks.Single()==new BasketLine("pea",1)&&fifth.Receipt.Cost==v.ShelfPrice("pea",5),"Rabatt und Teilbudget");
+        v=Valley.Create(263);v.F.Money=500;
+        Accept(v.SaveBasket([new("compost",3)]));
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));
+        Check(v.SuggestedCart(0)==CartSize.Einkaufswagen&&v.PlanShopping().Block!="","Überladung");
+        var split=v.PlanShopping(split:true);
+        Check(split.Left==1&&split.Picks.Single()==new BasketLine("compost",2)&&split.Receipt.Grams==6400&&split.Block=="","Teilmenge");
+        Accept(v.StartShopping(split));Drain(v);
+        Accept(v.PayAtTill(v.TillQuote()));Accept(v.CollectGoods());Drain(v);v=Reload(v);
+        Check(v.S.Retail!.List.Single()==new BasketLine("compost",1)&&v.InStore("compost")==2,"falscher Rest");
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));
+        Accept(v.SaveBasket([new("compost",16)]));
+        Accept(v.TakeCart(CartSize.Plattformwagen));
+        Check(v.PlanShopping().Left==2,"fehlender Nachschub");
+        Accept(v.SaveBasket([new("lamp",1)]));v.F.Money=1;
+        Check(!v.StartShopping(v.PlanShopping()).Ok&&v.Cart!.Lines.Count==0,"fehlendes Geld");
+        v=Valley.Create(884);v.F.Money=200;
+        Accept(v.SaveBasket([new("pea",1)]));Accept(v.Stake(new(0,"shed",new(0,3),0,0)));
+        var site=v.S.Sites.Single(b=>b.Kind=="yard");
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));
+        var phase=v.PlanShopping(site.Id,nextOnly:true);
+        Check(phase.Picks.ToHashSet().SetEquals(v.ShoppingFor(site.Id,true))&&phase.Receipt.Cost<66,"Phasenbedarf");
+        var all=v.PlanShopping(site.Id);Check(all.Receipt.Cost==66&&all.Block=="","Materialbedarf "+all.Block);
+        Accept(v.StartShopping(all));Wait(v,()=>v.Player.Work>0);v=Reload(v);Drain(v);
+        Check(v.Cart!.Yard==site.Id&&v.Player.At==v.Hall.Checkout,"Bauziel");
+        Accept(v.PayAtTill(v.TillQuote(site.Id)));Accept(v.CollectGoods());Drain(v);Accept(v.Assemble(site.Id));Drain(v);v=Reload(v);
+        Check(v.F.Money==134&&v.By(site.Id)?.Kind=="shed"&&v.S.Retail!.List.Single()==new BasketLine("pea",1),"Bau und eigene Liste");
+        Console.WriteLine("OK RUNDGANG · Vorschau, Regalfolge, Manipulation, Abbruch, Restmenge, Teilladung, Wagenlimit, Rabatt, Kasse und Schuppen für 66 €");
+    }
+    static void Make(string kind){
+        var v=Valley.Create(884);int capacity=v.Capacity;
+        var plan=new Site(0,kind,new(0,3),0,0);
+        Accept(v.Stake(plan));v=Reload(v);
+        var yard=v.S.Sites.Single(b=>b.Kind=="yard");int id=yard.Id;
+        var c=v.ConstructionPlan(yard);
+        Check(c.Saving>0&&v.F.Money==32&&v.Capacity==capacity&&!v.Assemble(id).Ok,"Planung "+kind);
+        v.F.Money=500;
+        var rows=v.ShoppingFor(id);var quote=v.QuoteForSite(id,rows);
+        Check(quote.Cost==c.Materials&&rows.Length==c.Parts.Length,"Stückliste");
+        if(kind=="stand"){
+            Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));
+            foreach(var l in rows){Accept(v.FetchItem(l.Key,l.Units));Drain(v);}
+            Walk(v,v.Hall.Checkout);Accept(v.PayAtTill(v.TillQuote(id)));
+        }else Accept(v.Checkout(quote));
+        Check(!v.Assemble(id).Ok&&!v.CanRemoveSite(id).Ok&&!v.Checkout(quote).Ok,"Ware im Markt");
+        Accept(v.CollectGoods(repeat:false));Drain(v);v=Reload(v);
+        if(v.PendingPurchase!=null){Accept(v.CollectGoods());Drain(v);v=Reload(v);}
+        Check(v.ConstructionPlan(yard).Parts.All(p=>p.Staged==p.Need&&p.Home==0),"Lieferziel");
+        Invalid(v,w=>w.S.Retail!.Works![id].Delivered[rows[0].Key]++);
+        Accept(v.Assemble(id,false));Wait(v,()=>v.Player.Work>0);v=Reload(v);Drain(v);v=Reload(v);
+        Check(v.ConstructionPlan(yard).Step==1,"Teilbau");
+        Accept(v.Assemble(id,false,true));Drain(v);
+        var back=v.QuoteTransfer(id,true);Accept(v.MoveParts(back));Wait(v,()=>v.PendingPurchase?.OnBoard>0);
+        v=Reload(v);v.Cancel();Drain(v);v=Reload(v);
+        if(v.PendingPurchase!=null){Accept(v.EndTransfer());Accept(v.MoveParts(v.QuoteTransfer(id,true)));Drain(v);}
+        Check(v.ConstructionPlan(yard).Parts.All(p=>p.Home==p.Need&&p.Staged==0),"Rückweg");
+        Accept(v.MoveParts(v.QuoteTransfer(id)));Wait(v,()=>v.PendingPurchase?.OnBoard>0);v=Reload(v);Drain(v);
+        Accept(v.Assemble(id));Drain(v);v=Reload(v);
+        Check(v.By(id)==plan with{Id=id}&&v.F.Money==500-c.Materials&&rows.All(r=>v.InStore(r.Key)==0)&&
+            (kind!="shed"||v.Capacity==capacity+40),"Fertigstellung "+kind);
+    }
+}

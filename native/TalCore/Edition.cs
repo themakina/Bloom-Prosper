@@ -1,0 +1,35 @@
+using Bloom;
+namespace Tal;
+
+public sealed partial class Valley
+{
+    // Use the Core's existing bulletin. Opening or filtering it cannot draw a new price.
+    public IEnumerable<string> Edition(){
+        if(F.World.News.Count==0){
+            yield return "Die erste Marktausgabe erscheint nach deinem ersten Tagesabschluss.";
+            yield return $"Heute · {Valley.Content.Weather[F.Weather]}   /   Morgen · {Valley.Content.Weather[F.Forecast]}";
+        }else foreach(string s in F.World.News.Take(4)) yield return s.Replace("Münzen","€");
+    }
+    public (string Text,int Site,string Menu) FarmAdvice(){
+        if(CreditWarning(true) is {} warning)return (warning+" Öffne die Hofkasse für deinen Ratenplan und Alternativen.",0,"finance");
+        if(PendingPurchase is {Carrier:-1} order)return ($"{order.Total()-order.Delivered} bezahlte Artikel warten im Fachmarkt. Du kannst sie selbst holen oder Mira beauftragen.",Market.Id,"info");
+        int due=S.Lots.Where(l=>l.Until==F.Day).Sum(l=>l.N);
+        if(due>0)return ($"{due} Stück sind heute zum letzten Mal haltbar. Prüfe deinen Vorrat vor Mitternacht.",0,"supply");
+        if(Stock>=Capacity)return ("Das Lager ist voll. Schaffe Platz, bevor du erntest.",0,"supply");
+        var dry=F.Tiles.Where(t=>S.Water.Need(t)>0).OrderBy(t=>t.Soil.Moisture).ThenBy(t=>t.Id).FirstOrDefault();
+        if(dry!=null){
+            string next=Player.Jobs.Any(j=>j.Tool=="water"&&j.Id==dry.Id)?"Gießen läuft bereits.":S.Water.Can+S.Water.Well==0?"Das Handwasser ist aufgebraucht.":"Du kannst von Hand gießen.";
+            return ($"{Valley.Content.Goods[dry.Crop].Name} braucht Wasser. {S.Water.Need(dry)} l füllen den Boden auf. {next}",dry.Id,"info");
+        }
+        if(Diary.SiteEffects&&S.Water.Quality is {} q&&
+            F.Tiles.FirstOrDefault(t=>!t.Ready&&WaterValues.CropLimit(t.Crop) is {} limit&&q.SoilEc(t.Id)>limit) is {} saline)
+            return ($"{Content.Goods[saline.Crop].Name} · erhöhte Salzfracht. Gieße mit Regenwasser oder prüfe die Aufbereitung im Wasserbuch.",saline.Id,"info");
+        if(F.Tiles.FirstOrDefault(SeedReady) is {} pod)return ($"{Content.Goods[pod.Crop].Name} ist samenreif. Wähle zwischen Frischware und eigener Saat.",pod.Id,"info");
+        if(F.Tiles.FirstOrDefault(t=>t.Ready) is {} ripe)return ("Erntereif. Prüfe die Lagerplätze und den Weg zurück zum Haus.",ripe.Id,"info");
+        foreach(var (risk,location) in Locations())if(location.Stress)
+            return (Content.Goods[risk.Crop].Name+" · "+location.Message,risk.Id,"info");
+        if(F.Tiles.FirstOrDefault(t=>t.Crop=="") is {} empty)return ("Freies Beet. Ein Wechsel der Pflanzenfamilie kann die Güte erhöhen.",empty.Id,"info");
+        if(F.Tiles.Count>0)return ("Die Beete sind versorgt. Prüfe vor dem Tagesabschluss noch die Haltbarkeit deiner Vorräte.",0,"supply");
+        return ("Lege ein Beet in Brunnen- oder Hausnähe an. Kurze Wege sparen Zeit beim Gießen und Ernten.",0,"garden");
+    }
+}

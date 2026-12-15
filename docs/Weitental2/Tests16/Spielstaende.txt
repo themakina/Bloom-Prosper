@@ -1,0 +1,7 @@
+OK isolated/Tal-2.bloomtal · Tag 3, 185 Objekte, 19.26 EUR · nach Ergänzung stabil · EDCE4E6ACE4FC319
+OK isolated/Tal-3.bloomtal.bak · Tag 3, 184 Objekte, 43.26 EUR · nach Ergänzung stabil · 4C3DEDEAF1820A2E
+OK tool-playthrough/Tal-2.bloomtal · Tag 2, 183 Objekte, 32.00 EUR · nach Ergänzung stabil · C89AFB011FD4216B
+OK tool-playthrough/Tal-2.bloomtal.bak · Tag 2, 183 Objekte, 32.00 EUR · nach Ergänzung stabil · EC5506AC2FBABADC
+OK tool-playthrough/Tal-3.bloomtal · Tag 2, 186 Objekte, 32.00 EUR · nach Ergänzung stabil · EE9E4B53836A3626
+OK tool-playthrough/Tal-3.bloomtal.bak · Tag 1, 186 Objekte, 32.00 EUR · nach Ergänzung stabil · 19EA3E82C591398B
+OK 6 unterschiedliche Teststände aus 0.2.0.15 · Laden und stabiler zweiter Durchlauf mit 0.2.0.16

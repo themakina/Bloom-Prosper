@@ -1,0 +1,7 @@
+OK Symbole · Überladungen, Verschieben, Änderung, Zugang, Verlust, Top-Level und Dubletten
+OK Ortswechsel · drei gleiche lokale Funktionen, fehlende, abweichende und doppelte Ziele abgelehnt
+OK Erntewege · beide unveränderten lokalen Funktionen zugeordnet, Verlust und falsche Ziele gesperrt
+OK Dezimalwechsel · nur geprüfte Signaturpaare, Inhalte und Dateien, kein fehlendes oder doppeltes Ziel
+OK Archiv · lokales Testbundle, falscher Abstand, Vorprüfung, Tags, Zweige, Wiederholung, Kollision, HEAD und Arbeitsbaum. Isolierte Probe.
+OK Wiederaufnahme · falsche Version, abweichender Zweig, Fremddatei und veränderter Inhalt abgelehnt
+OK Archiv · Abstammung, unveränderte Referenzen, 3124 Wortlaute, 364 Definitionen, 935 C#-Symbole und Skripte

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "region",
+  "name": "Regionen und Klimaprofile",
+  "minimum": 10,
+  "maximum": 20,
+  "topic": "BP-011",
+  "entries": [
+    {
+      "id": "region.huegel",
+      "name": "Mitteleuropäisches Hügelland",
+      "section": "Gemäßigt",
+      "links": [
+        "stil.wiese",
+        "stoff.klinker"
+      ],
+      "source": "klima",
+      "description": "Entwurf mit Lösshängen, Streuobst, Dorfkern und gemischten Betrieben. Kaltluftsenken separat bewerten."
+    },
+    {
+      "id": "region.alp",
+      "name": "Alpental",
+      "section": "Gebirge",
+      "links": [
+        "tier.rind",
+        "stoff.holz"
+      ],
+      "source": "klima",
+      "description": "Höhenlagen mit kurzem Anbaufenster, Grünland, Holzbauten und regionaler Milchverarbeitung."
+    },
+    {
+      "id": "region.sued",
+      "name": "Mediterrane Terrassen",
+      "section": "Sommertrocken",
+      "links": [
+        "stil.terrasse",
+        "netz.tropf"
+      ],
+      "source": "spiel",
+      "description": "Steinige Böden, Trockenmauern, Obst und saisonale Wasserknappheit als regionale Entwurfsparameter."
+    },
+    {
+      "id": "region.nord",
+      "name": "Nordische Seenplatte",
+      "section": "Kühl",
+      "links": [
+        "stil.teich",
+        "stoff.holz"
+      ],
+      "source": "spiel",
+      "description": "Kühler Start, Seen, Wald und Holzhandel. Lichtfenster und Frost getrennt planen."
+    },
+    {
+      "id": "region.kueste",
+      "name": "Atlantische Marsch",
+      "section": "Maritim",
+      "links": [
+        "stoff.klinker",
+        "dekor.hecke"
+      ],
+      "source": "spiel",
+      "description": "Windschutz, schwere Böden, Weidewirtschaft und Entwässerungswege gemeinsam entwerfen."
+    },
+    {
+      "id": "region.insel",
+      "name": "Subtropische Insel",
+      "section": "Subtropisch",
+      "links": [
+        "netz.speicher",
+        "stil.terrasse"
+      ],
+      "source": "spiel",
+      "description": "Höhenstufen, Windseiten und Inseltransport prägen Fruchtanbau und Gewerbe."
+    }
+  ]
+}

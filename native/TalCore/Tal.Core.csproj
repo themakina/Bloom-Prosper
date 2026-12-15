@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>Tal</RootNamespace></PropertyGroup>
+  <ItemGroup><EmbeddedResource Include="Begriffe.psv" LogicalName="Begriffe.psv" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Wegweiser.psv" LogicalName="Wegweiser.psv" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Gartencenter.json" LogicalName="Gartencenter.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Bauphasen.json" LogicalName="Bauphasen.json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Ausschluss.regex" LogicalName="Policy.Blocked" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Inhalte/*.json" LogicalName="Content.%(Filename)%(Extension)" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Flora/*" LogicalName="Flora.%(Filename)%(Extension)" /></ItemGroup>
+  <ItemGroup><InternalsVisibleTo Include="Tal.Tests"/><ProjectReference Include="../Core/Bloom.Core.csproj"/></ItemGroup>
+</Project>

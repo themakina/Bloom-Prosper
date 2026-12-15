@@ -1,0 +1,6 @@
+{
+ "cafe":{"name":"Mila","story":"Das Wiesencafé sucht Zutaten für den nächsten Kuchen.","wants":["berry","jam","egg"],"budget":380,"limit":3,"cooldown":5,"premium":28,"weight":4},
+ "mill":{"name":"Johann","story":"Die Mühle packt Gemüsekörbe für die Gäste.","wants":["radish","lettuce","carrot","pumpkin"],"budget":300,"limit":4,"cooldown":4,"premium":23,"weight":5},
+ "inn":{"name":"Emil","story":"Die Küche im Gasthaus plant ein Abendessen.","wants":["tomato","sauce","pumpkin"],"budget":360,"limit":3,"cooldown":4,"premium":32,"weight":3},
+ "market":{"name":"Lotte","story":"Am Markt fehlen noch Blumen für einen Strauß.","wants":["lavender","sunflower"],"budget":260,"limit":3,"cooldown":6,"premium":35,"weight":3}
+}

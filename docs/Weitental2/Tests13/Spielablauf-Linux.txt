@@ -1,0 +1,37 @@
+004055347374f5e1ab33b31972ebba55b7aa65a8
+OK Perspektiven · drei Ansichten, Richtungsregler, Norden und Rückkehr
+OK GARTEN · Tag 37 · 576.93 € aus dem manuellen Spielbeginn
+OK HOF · 576 → 1152 m² · gleiche Unterkunft, gleicher Brunnen, gemeinsames Guthaben
+OK Mengenwahl · sechs Portionen · 85,50 € nach 5 % Rabatt
+OK SCHUBKARRE · Kauf im Handel · Beeren zum Markt · Übergabe
+OK Hofpreis · 3,50 € über die Eingabe am eigenen Stand
+OK BETRIEB · Stall, Nachzucht, Verarbeitung, Hofverkauf und Lieferweg durch Mira · Tag 44
+OK Blaupausen · zu teuer, vorgemerkt, geladen, angepasst, verschoben, gebaut, zurückgenommen und gelöscht
+OK PLANUNG · 3 Zeichenmodi · Vorschau entspricht Kauf · Rücknahme · Zaun · 14 Beete über Eck
+OK Eckpunkte · Einfügen, Ziehen, UI-Abbruch, Löschen, Strg+Z/Y, Selbstschnitt, Vorlage, vier Handaufträge sowie Weg und Zaun mit Erstattung
+OK Lagerhülle · neun 3D-Modelle, Dach und Fassade im gebuchten Grundriss
+OK Hausweg · Tür am alten Ort, Rücksetzen, automatischer Vorschlag um sechs Beete, Pflaster, Preis und Rücknahme
+OK Baulage · Drehgriff, Esc, Tastatur, Regler, Zahl, Vorlage ohne Geld, echter Verkauf, Anbau, Hofgrenze, Treffer und Rücklesen
+OK Zeitsteuerung · Pause, 1×, 2× und 4×, Handelsmenü, Tagesabschluss bei laufender Arbeit
+OK Erdarbeiten · Vorschau, 108 Höhentreffer, Neustart im Auftrag, Kiesweg am Hang, Terrassenbeet, Aussaat und Gießen
+OK Regenkarte · sechs offene Beete bei 100 % am Regentag und 75 % Restfeuchte am ersten trockenen Morgen
+OK Talbote · Hofbuch, Ausgabe und Hofrat verweisen auf das vorhandene Beet
+OK Fotomodus · F10, Pause, HUD, Eingabesperre, Escape und Zustand
+OK Saatpalette · Eng wählen, unverbindliche Vorschau, Aussaat im 3D-Client
+OK Dorfhandel · Schalter, Talbote, Preisvergleich, Handernte, Zusage, Speichern, Übergabe und Hofbuch
+OK Ausruhen · Schieberegler, Pause, Schlaf sichern, 06:30, Trinken, Wecken und 23:59 auf 00:00
+OK Bedienung · acht Referenzmenüs · Maus, Felder, Kontext, Suche, Meldungen, Fenster, Profile, Eingabeschutz und Kaufprüfung
+OK Einkauf · Übergabe, sichtbarer Korb, Heimweg, Ankunft und genau ein Besuch
+OK Dorfklang · 3D-Schrittimpulse im Wegtest, Pause und Stummschaltung
+OK Dorfleben · Hausgrenzen, Marktplatz, Adressen, Personenfokus, Treffen, Verkaufseinstieg, Straßenlicht und Nachtruhe
+OK GARTENROUTE · Pause, Kartenziel, Umstellen, Auslassen, Zurücksetzen, Verwerfen, Übernehmen
+OK HANDARBEIT · Nahansicht, Rückkehr, Hacke, dichte Saat, Gießstrahl, Pause, Laden und 100 Wegproben
+OK Landhaus · Grundrisse, Flugbewegung, Pause, Regen, Nacht und Winter
+OK Touchpad · invertierte Achsen, Zoomtempo, Tastenwechsel und Profil
+OK Orbit · Teilimpuls, Alt, Umschalt, Radziehen, Gesten, Eingabeschutz und Fotomodus
+OK KAMERA · Zoomanker · Ziehen · 30/60/144 Hz · Dach · 144 Geländeproben · Durchsicht
+OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg
+OK LADEN · F9 · Tastenschutz · Abbruch · bestätigtes Neuladen
+OK BEENDEN · Ton · Speichern · Beenden
+OK ZONEN UND PROFILE · Zone · Baum · Name · Neustart · Löschen
+OK WEITENTAL NEUSTART · Übergabe einmal · 43.26 €

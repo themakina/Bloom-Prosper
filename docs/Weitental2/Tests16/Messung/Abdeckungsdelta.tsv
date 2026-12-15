@@ -1,0 +1,33 @@
+Pfad	Symbol	Checks alt	TalTests alt	Vereinigung alt	Checks neu	TalTests neu	Vereinigung neu
+native/Core/Models.cs	Bloom.Point.Cells	1	0	1	1	1	1
+native/Core/Models.cs	Bloom.Tile.Definition	–	–	–	1	1	1
+native/TalCore/GardenDiary.cs	Tal.CropBudget.AfterSeed	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.GardenSite.Message	–	–	–	0	0	0
+native/TalCore/GardenDiary.cs	Tal.GardenSite.Stress	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.CheckDiary(State)	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.Diary	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.Evaluate(Tile,PlantProfile,bool,Func < int , int , Tile ? >)	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.Locations()	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.Observe(string,string)	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.Outlook(Tile,string,int)	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.PlanHarvest(string,int)	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.RecordHarvest(string,int,int)	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.SafeNote(string)	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.SeedCrop(string)	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.SeedReady(Tile)	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.SetSiteEffects(bool)	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.Star(string)	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.StartGarden(State,bool)	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.TakeSeed(Tile)	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.Valley.UpdateGarden()	–	–	–	0	1	1
+native/TalCore/PlantAtlas.cs	Tal.PlantAtlas.Check(bool,string)	–	–	–	0	1	1
+native/TalCore/PlantAtlas.cs	Tal.PlantAtlas.Install(Catalog)	–	–	–	0	1	1
+native/TalCore/PlantAtlas.cs	Tal.PlantAtlas.PlantAtlas(Catalog,string)	–	–	–	0	1	1
+native/TalCore/PlantAtlas.cs	Tal.PlantAtlas.PlantAtlas(Catalog,string).Add(string,Good,string,int)	–	–	–	0	1	1
+native/TalCore/PlantAtlas.cs	Tal.PlantAtlas.Read(string)	–	–	–	0	1	1
+native/TalCore/PlantAtlas.cs	Tal.PlantAtlas.Rows(string,int)	–	–	–	0	1	1
+native/TalCore/PlantAtlas.cs	Tal.PlantProfile.Added	–	–	–	0	1	1
+native/TalCore/PlantAtlas.cs	Tal.PlantProfile.Best(int)	–	–	–	0	0	0
+native/TalCore/PlantAtlas.cs	Tal.PlantProfile.Stage(Tile)	–	–	–	0	0	0
+native/TalCore/PlantAtlas.cs	Tal.Taxon.Genus	–	–	–	0	1	1
+native/TalCore/PlantAtlas.cs	Tal.Taxon.Species	–	–	–	0	1	1

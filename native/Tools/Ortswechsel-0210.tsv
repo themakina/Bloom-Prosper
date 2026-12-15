@@ -1,0 +1,4 @@
+Pfad	Symbol alt	Tokenhash alt	Symbol neu	Tokenhash neu
+native/TalCore/Valley.cs	Tal.Valley.Create(uint,string,bool).Draw(int)	5694A1AAB17F39A68E399BE2A40FF07F51D520D8A55298994F2CF73415411981	Tal.Valley.Populate(uint,string,bool,int).Draw(int)	5694A1AAB17F39A68E399BE2A40FF07F51D520D8A55298994F2CF73415411981
+native/TalCore/Valley.cs	Tal.Valley.Create(uint,string,bool).Rotate(Cell)	E722E16C976B7DD0119DA84777ACE75FF858BE75F41A4AE2BF4A76B504A20565	Tal.Valley.Populate(uint,string,bool,int).Rotate(Cell)	E722E16C976B7DD0119DA84777ACE75FF858BE75F41A4AE2BF4A76B504A20565
+native/TalCore/Valley.cs	Tal.Valley.Create(uint,string,bool).Add(string,int,int,int,int)	B7A38F0A45154865DEA0A80FB06E9C093EBC5EACDBB5EB7402DB8C4E357C4C95	Tal.Valley.Populate(uint,string,bool,int).Add(string,int,int,int,int)	B7A38F0A45154865DEA0A80FB06E9C093EBC5EACDBB5EB7402DB8C4E357C4C95

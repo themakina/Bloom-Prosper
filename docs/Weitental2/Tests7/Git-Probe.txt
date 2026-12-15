@@ -1,0 +1,2 @@
+OK Symbole · Überladungen, Verschieben, Änderung, Zugang, Verlust, Top-Level und Dubletten
+OK Archiv · lokales Testbundle, falscher Abstand, Vorprüfung, Tags, Zweige, Wiederholung, Kollision, HEAD und Arbeitsbaum. Kein Alpha-Import.

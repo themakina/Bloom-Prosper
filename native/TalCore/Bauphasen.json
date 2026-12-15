@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "plans": {
+    "stand": [
+      {
+        "name": "Standfüße",
+        "seconds": 2.4,
+        "parts": {
+          "stoff.stein": 2
+        }
+      },
+      {
+        "name": "Verkaufstresen",
+        "seconds": 4,
+        "parts": {
+          "stoff.holz": 2,
+          "stoff.stahl": 1
+        }
+      },
+      {
+        "name": "Überdachung",
+        "seconds": 3,
+        "parts": {
+          "modul.dach": 1
+        }
+      }
+    ],
+    "shed": [
+      {
+        "name": "Fundament",
+        "seconds": 3,
+        "parts": {
+          "stoff.stein": 2
+        }
+      },
+      {
+        "name": "Rahmen",
+        "seconds": 4.8,
+        "parts": {
+          "stoff.holz": 2,
+          "stoff.stahl": 1
+        }
+      },
+      {
+        "name": "Dach und Tor",
+        "seconds": 5.5,
+        "parts": {
+          "modul.dach": 1,
+          "modul.tor": 1
+        }
+      }
+    ],
+    "glass": [
+      {
+        "name": "Verankerung",
+        "seconds": 3.1,
+        "parts": {
+          "stoff.stein": 2
+        }
+      },
+      {
+        "name": "Stahlgerüst",
+        "seconds": 5,
+        "parts": {
+          "stoff.stahl": 3
+        }
+      },
+      {
+        "name": "Verglasung",
+        "seconds": 6.5,
+        "parts": {
+          "modul.luft": 4
+        }
+      }
+    ],
+    "coop": [
+      {
+        "name": "Sockel",
+        "seconds": 2.5,
+        "parts": {
+          "stoff.stein": 2
+        }
+      },
+      {
+        "name": "Stall und Auslauf",
+        "seconds": 5,
+        "parts": {
+          "stoff.holz": 3,
+          "stoff.stahl": 1
+        }
+      },
+      {
+        "name": "Dach und Lüftung",
+        "seconds": 4.5,
+        "parts": {
+          "modul.dach": 1,
+          "modul.luft": 1
+        }
+      }
+    ],
+    "kitchen": [
+      {
+        "name": "Bodenplatte",
+        "seconds": 3.5,
+        "parts": {
+          "stoff.stein": 3
+        }
+      },
+      {
+        "name": "Tragwerk",
+        "seconds": 6,
+        "parts": {
+          "stoff.holz": 2,
+          "stoff.stahl": 2
+        }
+      },
+      {
+        "name": "Dach und Anschlüsse",
+        "seconds": 6.2,
+        "parts": {
+          "modul.dach": 1,
+          "modul.luft": 1,
+          "netz.ventil": 1
+        }
+      }
+    ],
+    "pump": [
+      {
+        "name": "Podest",
+        "seconds": 2.3,
+        "parts": {
+          "stoff.stein": 2
+        }
+      },
+      {
+        "name": "Traggestell",
+        "seconds": 3.1,
+        "parts": {
+          "stoff.stahl": 2
+        }
+      },
+      {
+        "name": "Speicher und Zulauf",
+        "seconds": 4.4,
+        "parts": {
+          "netz.speicher": 1,
+          "netz.ventil": 2
+        }
+      }
+    ]
+  }
+}

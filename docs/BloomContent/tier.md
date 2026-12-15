@@ -1,0 +1,95 @@
+# Nutz- und Haustiere
+
+[Gesamtbestand](README.md) · BP-052 · Schema 1 · Langfristiges Ziel 20–30
+
+**Ausbauziel** Nutztiere, Begleiter, Zier- und Nutzfische sowie Bienen. Besatz im Teich bleibt vom Fang am See getrennt.
+
+**Abnahme** Zuordnung zu Art, Lebensphase, Klima, Futter, Tränke, Schlaf, Sozialverband, Fortpflanzung und Pflege. Nachzucht nur bei passenden Tieren und Platz. Futterentnahme und Gesundheit für jedes Tier prüfen.
+
+<a id="tier.huhn"></a>
+## Haushuhn
+
+tier.huhn · Geflügel · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Im Stall leben einzelne Tiere. Futter, Tränke, Eier und Auslauf im Stall prüfen.
+
+**Siehe auch** [Hühnerstall](bau.md#bau.coop) · [Hühnerei](ware.md#ware.egg) · [Tierwirtin](beruf.md#beruf.halter) · [Vorwerkhuhn](rasse.md#rasse.vorwerk) · [Sundheimer](rasse.md#rasse.sundheim)
+
+**Belege** [spiel](Quellen.md#spiel) · Flock · coop
+
+<a id="tier.ziege"></a>
+## Hausziege
+
+tier.ziege · Weide · Katalogisiert
+
+Kletter- und Bewegungsflächen sowie stabile Einfriedung einplanen. Milch als eigener Verwertungsweg.
+
+**Siehe auch** [Wiesenheu](mittel.md#mittel.heu) · [Offenstall](bau.md#bau.weidestall) · [Thüringer Waldziege](rasse.md#rasse.wald) · [Ziegenmilch](ware.md#ware.milch)
+
+**Belege** [ziege](Quellen.md#ziege)
+
+<a id="tier.rind"></a>
+## Hausrind
+
+tier.rind · Weide · Katalogisiert
+
+Weidefläche, Winterfutter, Tränke und Betreuung bestimmen die mögliche Herdengröße.
+
+**Siehe auch** [Wiesenheu](mittel.md#mittel.heu) · [Offenstall](bau.md#bau.weidestall) · [Rotes Höhenvieh](rasse.md#rasse.hoehe) · [Alpental](region.md#region.alp)
+
+**Belege** [rind](Quellen.md#rind)
+
+<a id="tier.schaf"></a>
+## Hausschaf
+
+tier.schaf · Weide · Katalogisiert
+
+Beweidung und Wolle kombinieren. Die Schur benötigt einen Dienst oder geschultes Personal.
+
+**Siehe auch** [Wiesenheu](mittel.md#mittel.heu) · [Schurwolle](ware.md#ware.wolle) · [Malte Becker](person.md#person.hirte)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="tier.hund"></a>
+## Hofhund
+
+tier.hund · Begleiter · Katalogisiert
+
+Zeit für Bindung und Bewegung. Ein Hüteauftrag setzt Training voraus.
+
+**Siehe auch** [Malte Becker](person.md#person.hirte)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="tier.biene"></a>
+## Honigbiene
+
+tier.biene · Bestäuber · Katalogisiert
+
+Völker am Blütenangebot ausrichten. Tracht und Vorräte gemeinsam betrachten.
+
+**Siehe auch** [Streuobstwiese](stil.md#stil.wiese) · [Blütenhonig](ware.md#ware.honig) · [Bienenwachs](ware.md#ware.wachs)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="tier.carp"></a>
+## Karpfen
+
+tier.carp · Fisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Cyprinus carpio · Besatz 3,20 €
+
+**Siehe auch** [Fischteich](bau.md#bau.pond) · [Karpfen](ware.md#ware.carp) · [Angel](werk.md#werk.angel)
+
+**Belege** [spiel](Quellen.md#spiel) · Fishery · carp
+
+<a id="tier.tench"></a>
+## Schleie
+
+tier.tench · Fisch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Tinca tinca · Besatz 4,45 €
+
+**Siehe auch** [Fischteich](bau.md#bau.pond) · [Schleie](ware.md#ware.tench) · [Angel](werk.md#werk.angel)
+
+**Belege** [spiel](Quellen.md#spiel) · Fishery · tench

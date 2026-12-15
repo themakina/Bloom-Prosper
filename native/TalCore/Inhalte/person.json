@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "person",
+  "name": "Personen und Rollen",
+  "minimum": 100,
+  "maximum": 300,
+  "topic": "BP-058",
+  "entries": [
+    {
+      "id": "person.hirte",
+      "name": "Malte Becker",
+      "section": "Weidepflege",
+      "links": [
+        "tier.schaf"
+      ],
+      "source": "spiel",
+      "description": "Hält eine kleine Herde, sucht zusammenhängende Flächen und bevorzugt kurze Wege."
+    },
+    {
+      "id": "person.gaertner",
+      "name": "Aylin Roth",
+      "section": "Obstbau",
+      "links": [
+        "beruf.obst"
+      ],
+      "source": "spiel",
+      "description": "Übernimmt eine Streuobstwiese. Legt Wert auf alte Sorten und verlässliche Erntehilfe."
+    },
+    {
+      "id": "person.mechaniker",
+      "name": "Jule Weber",
+      "section": "Werkstatt",
+      "links": [
+        "beruf.mechanik"
+      ],
+      "source": "spiel",
+      "description": "Kennt alte Maschinen aus dem Familienbetrieb. Möchte Lehrlinge ausbilden, sobald freie Zeit bleibt."
+    },
+    {
+      "id": "person.handel",
+      "name": "Falk Jansen",
+      "section": "Handel",
+      "links": [
+        "beruf.handel"
+      ],
+      "source": "spiel",
+      "description": "Hat einen Dorfladen aufgebaut und zieht verlässliche kleine Lieferungen seltenen Großposten vor."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+3D-Projekt · Standardlauf hof-view-timeout auf der virtuellen Wayland-Anzeige unter Linux
+WARNING: Can't obtain the XDG decoration manager. Libdecor will be used for drawing CSDs, if available.
+WARNING: Can't obtain the XDG activation global. Attention requesting won't work!
+WARNING: FIFO protocol not found! Frame pacing will be degraded.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+OK VIEW start
+OK VIEW ready
+OK VIEW market
+OK VIEW village
+OK VIEW garden
+OK VIEW sale
+OK GARTEN · Tag 37 · 579 € aus dem manuellen Spielbeginn
+OK VIEW expand
+OK VIEW joined
+OK HOF · 576 → 1152 m² · gleiche Unterkunft, gleicher Brunnen, gemeinsames Guthaben
+OK VIEW cottage
+OK VIEW barrow
+OK SCHUBKARRE · Kauf im Handel · Beeren zum Markt · Übergabe
+OK VIEW kitchen
+OK VIEW birds
+OK VIEW farm
+OK VIEW coop
+OK VIEW goods
+OK VIEW progress
+OK BETRIEB · Stall, Nachzucht, Verarbeitung, Hofverkauf und Lieferweg durch Mira · Tag 44
+OK VIEW bend
+OK VIEW angle
+OK PLANUNG · 3 Zeichenmodi · Vorschau entspricht Kauf · Rücknahme · Zaun · 14 Beete über Eck
+OK VIEW earthquote
+OK Zeitsteuerung · Pause, 1×, 2× und 4×, Handelsmenü, Tagesabschluss bei laufender Arbeit
+OK VIEW terrace
+OK Erdarbeiten · Vorschau, 108 Höhentreffer, Neustart im Auftrag, Kiesweg am Hang, Terrassenbeet, Aussaat und Gießen
+OK KAMERA · Zoomanker · Ziehen · 30/60/144 Hz · Dach · 144 Geländeproben · Durchsicht
+OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg
+Unloading: Disposing tracked instances...
+Unloading: Finished disposing tracked instances.
+Destroyed window 0
+Zeitlimit von 220 Sekunden überschritten. Der Testprozess wurde vom Prüfprogramm beendet.

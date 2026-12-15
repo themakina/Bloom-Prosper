@@ -1,0 +1,27 @@
+config_version=5
+[application]
+config/name="Bloom & Prosper – Deine Welt, dein Hof"
+config/version="0.2.0"
+run/main_scene="res://Garden.tscn"
+config/features=PackedStringArray("4.5", "C#", "GL Compatibility")
+config/icon="res://Art/face.webp"
+
+[display]
+window/size/viewport_width=1600
+window/size/viewport_height=1000
+window/size/window_width_override=1280
+window/size/window_height_override=800
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[dotnet]
+project/assembly_name="BloomAndProsper"
+
+[editor]
+import/use_multiple_threads=false
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false

@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "sort",
+  "name": "Pflanzensorten",
+  "minimum": 3000,
+  "maximum": 10000,
+  "topic": "BP-034",
+  "entries": [
+    {
+      "id": "sort.discovery",
+      "name": "Discovery",
+      "section": "Apfel",
+      "links": [
+        "FL-004",
+        "saat.jungapfel"
+      ],
+      "source": "discovery",
+      "description": "Früher Sommerapfel. Kurze Lagerfrist, daher früh verkaufen oder am Herd verarbeiten.",
+      "orchard": {
+        "price": 19.95,
+        "first": 7,
+        "interval": 5,
+        "season": 1,
+        "alone": 3,
+        "bonus": 2,
+        "keep": 3,
+        "donor": true,
+        "group": 3,
+        "color": "dc3734",
+        "crown": 0.85
+      }
+    },
+    {
+      "id": "sort.grieve",
+      "name": "James Grieve",
+      "section": "Apfel",
+      "links": [
+        "FL-004",
+        "saat.jungapfel"
+      ],
+      "source": "grieve",
+      "description": "Frühe, druckempfindliche Sorte. Im Spiel breites Erntefenster mit mittlerer Lagerdauer.",
+      "orchard": {
+        "price": 25.5,
+        "first": 9,
+        "interval": 7,
+        "season": 0,
+        "alone": 2,
+        "bonus": 2,
+        "keep": 7,
+        "donor": true,
+        "group": 3,
+        "color": "f2af49",
+        "crown": 0.96
+      }
+    },
+    {
+      "id": "sort.cox",
+      "name": "Cox’s Orange Pippin",
+      "section": "Apfel",
+      "links": [
+        "FL-004",
+        "saat.jungapfel"
+      ],
+      "source": "cox",
+      "description": "Später Tafelapfel. Im Spiel längere Vorratshaltung für zeitversetzten Absatz.",
+      "orchard": {
+        "price": 28.75,
+        "first": 11,
+        "interval": 7,
+        "season": 2,
+        "alone": 3,
+        "bonus": 2,
+        "keep": 16,
+        "donor": true,
+        "group": 3,
+        "color": "ca662c",
+        "crown": 0.91
+      }
+    },
+    {
+      "id": "sort.bramley",
+      "name": "Bramley’s Seedling",
+      "section": "Apfel",
+      "links": [
+        "FL-004",
+        "saat.jungapfel"
+      ],
+      "source": "bramley",
+      "description": "Kochapfel mit großem Ertrag. Empfängt Pollen, spendet selbst keinen geeigneten Pollen.",
+      "orchard": {
+        "price": 30.5,
+        "first": 12,
+        "interval": 8,
+        "season": 2,
+        "alone": 3,
+        "bonus": 3,
+        "keep": 19,
+        "donor": false,
+        "group": 3,
+        "color": "9ebf40",
+        "crown": 1.14
+      }
+    }
+  ]
+}

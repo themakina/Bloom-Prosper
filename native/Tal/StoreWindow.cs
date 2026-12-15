@@ -1,0 +1,182 @@
+using Bloom;
+namespace Tal;
+
+public partial class Hud
+{
+    bool shopping,staffPickup,oneLoad,starsOnly,listedOnly;
+    string product="",storeSearch="";
+    int storeQty=1,storePage,storeGroup,basketPage;
+    List<BasketLine> shoppingList=[];
+    static readonly string[] aisles=["Alle Abteilungen",..Enum.GetNames<SupplyKind>()];
+    SupplyOffer? checkout;
+    HaulEstimate? haul;
+    bool storedOnly;
+    int deliverySite;
+    void OpenStore(string key="",int quantity=1){
+        deliverySite=0;storedOnly=false;
+        App.Open("shop");shopping=true;staffPickup=oneLoad=listedOnly=starsOnly=false;
+        storeSearch="";storePage=storeGroup=basketPage=0;
+        shoppingList=[..S.Retail?.List??[]];
+        product=key!=""?key:shoppingList.FirstOrDefault()?.Key??"radish";
+        storeQty=key==""?shoppingList.Find(r=>r.Key==product)?.Units??1:Math.Clamp(quantity,1,Valley.RangeGoods[product].Shelf);
+        if(key!=""&&V.PendingPurchase==null)SetLine(key,storeQty);
+        else RefreshCart();
+    }
+    void RefreshCart(){
+        checkout=V.PendingPurchase!=null?null:deliverySite>0?V.QuoteForSite(deliverySite,shoppingList):V.QuoteBasket(shoppingList);
+        haul=V.EstimateHaul(checkout,staffPickup);
+    }
+    void SetLine(string key,int count){
+        int index=shoppingList.FindIndex(l=>l.Key==key);
+        if(count==0){if(index>=0)shoppingList.RemoveAt(index);}
+        else if(index>=0)shoppingList[index]=new(key,count);
+        else {basketPage=shoppingList.Count/4;shoppingList.Add(new(key,count));}
+        RefreshCart();
+    }
+    static string ProductIcon(SupplyItem p)=>p.Kind switch{
+        SupplyKind.Küche=>"jam",SupplyKind.Bauteile=>p.Key=="lamp"?"lamp":"build",
+        SupplyKind.Großpackungen=>Valley.SeedOf(p.Key),SupplyKind.Werkzeuge=>"hoe",>=SupplyKind.Obstbäume=>"sprout",_=>p.Key
+    };
+    void StoreWindow(){
+        var order=V.PendingPurchase;
+        var active=order?.Carrier>=0;
+        var paid=order!=null;
+        Modal(90,50,1420,800,$"{S.Village}     /     Dorfplatz     /     {Euro.Show(F.Money)}",paid?"Transport & Ausgabe":deliverySite>0?"Material für Baustelle "+deliverySite:"Garten & Hof   ·   Fachmarkt");
+        Button(799,85,166,42,"Am Hof",()=>{storedOnly=!storedOnly;storePage=0;},storedOnly,size:16,control:"Auf Lager");
+        Button(982,85,191,42,"Zum Regal   ↗",()=>{
+            if(!paid&&deliverySite==0&&!App.Act(V.SaveBasket(shoppingList)))return;
+            shopping=false;BeginVisit();cartTarget=deliverySite;tourPhase=false;guideTour=false;EnterHall(product,deliverySite);
+        },size:16,advice:deliverySite==0?"Merkt deine Liste und zeigt das Regal in der Welt. Nimmt nichts aus dem Regal.":"Sieh dir das Regal zu deinem Bauprojekt an.");
+        Button(1189,85,191,42,"Handel & Vorräte",()=>shopping=false,size:16);
+        SearchField("retail.search",125,171,354,storeSearch,s=>{storeSearch=s;storePage=0;},"Artikel oder Verwendung");
+        Choice("retail.section",494,171,248,aisles,storeGroup,n=>{storeGroup=n;storePage=0;},"Artikel nach Einsatzbereich auswählen.");
+        Button(754,171,131,38,"Favoriten",()=>{starsOnly=!starsOnly;storePage=0;},starsOnly,size:16);
+        Button(896,171,131,38,"Auf Liste",()=>{listedOnly=!listedOnly;storePage=0;},listedOnly,size:16);
+        var terms=DiscoverySearch.Prepare(storeSearch);
+        bool Star(string key)=>S.Retail?.Stars.Contains(key)==true;
+        var matches=Valley.RangeGoods.Values.Where(p=>
+            (!storedOnly||V.InStore(p.Key)>0)&&(storeGroup==0||(int)p.Kind+1==storeGroup)&&(!starsOnly||Star(p.Key))&&
+            (!listedOnly||shoppingList.Any(l=>l.Key==p.Key))&&
+            (terms.Length==0||DiscoverySearch.Rank(DiscoverySearch.Normalize(p.Name),DiscoverySearch.Normalize(p.Name+" "+p.Kind+" "+p.Use+" "+V.ShopTerms(p)),terms)>=0))
+            .OrderBy(p=>p.Name,StringComparer.CurrentCulture).ToArray();
+        const int rows=7;
+        int pages=Math.Max(1,(matches.Length+rows-1)/rows);
+        storePage=Math.Min(storePage,pages-1);
+        void Select(string key){product=key;storeQty=shoppingList.Find(l=>l.Key==key)?.Units??1;}
+        T("ARTIKEL",127,245,237,14,Fade);
+        T("REGAL   /   HOF",361,245,149,14,Fade);
+        T("STÜCK",503,245,92,14,Fade,false,false,true);
+        int y=267;
+        foreach(var p in matches.Skip(storePage*rows).Take(rows)){
+            bool selected=p.Key==product;
+            Button(125,y,480,56,"",()=>Select(p.Key),selected,control:"Artikel "+p.Key);
+            var col=selected?Milk:Ink;
+            Icon(ProductIcon(p),152,y+27,36);
+            T((Star(p.Key)?"●  ":"")+p.Name,182,y+18,172,16,col,false,true);
+            T(p.Kind.ToString(),182,y+39,172,14,selected?Sub:Fade);
+            T($"{V.OnShelf(p.Key)}    /    {V.InStore(p.Key)}",365,y+28,127,17,col);
+            T(Euro.Show(V.ShelfPrice(p.Key,1)),488,y+28,105,17,col,false,false,true);
+            y+=64;
+        }
+        if(matches.Length==0)Hint("Keine passenden Artikel. Entferne einen Filter oder wähle eine andere Abteilung.",132,301,411,Fade,19);
+        Button(125,731,87,41,"Zurück",()=>storePage--,false,storePage>0,size:16);
+        T($"{storePage+1} / {pages}    ·    {matches.Length} Artikel",217,752,284,17,Ink,true);
+        Button(510,731,95,41,"Weiter",()=>storePage++,false,storePage+1<pages,size:16);
+        var item=Valley.RangeGoods[product];
+        Box(630,232,396,466,Pine,19);
+        Icon(ProductIcon(item),686,287,68);
+        T(item.Name,743,277,267,21,Milk,false,true);
+        T($"{V.OnShelf(product)} im Regal   ·   {V.InStore(product)} am Hof",743,306,267,16,Sub);
+        Hint(item.Use,654,350,346,Milk,17,23);
+        T($"{Metric(item.Grams/1000d)} kg   ·   {Metric(item.Millilitres/1000d)} l je Packung",654,425,355,17,Sub);
+        RangeField("retail.count","Stück",654,451,347,storeQty,1,item.Shelf,n=>storeQty=n,dark:true);
+        decimal price=V.ShelfPrice(product,storeQty);
+        decimal saved=V.ShelfPrice(product,1)*storeQty-price;
+        T($"{Euro.Show(price)}   ·   "+(saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),654,520,352,17,Milk);
+        bool replace=shoppingList.Any(l=>l.Key==product);
+        Button(654,550,346,45,replace?"Menge übernehmen":"Auf die Einkaufsliste",()=>SetLine(product,storeQty),true,!paid,true,17,"Auf die Liste");
+        Button(654,609,182,41,Star(product)?"Favorit lösen":"Favorit merken",()=>App.Act(V.StarProduct(product)),false,true,true,16,"Artikel merken");
+        Button(846,609,154,41,"Entfernen",()=>SetLine(product,0),false,replace&&!paid,true,16,"Artikel entfernen");
+        T(paid?"Beleg bleibt bis zur letzten Entladung erhalten.":"Die Liste reserviert keine Ware.",649,677,356,15,Sub);
+        SupplyLink(product,650,693,354,true);
+        if(deliverySite==0)Button(630,731,204,41,"Liste speichern",()=>App.Act(V.SaveBasket(shoppingList)),false,!paid,size:16,advice:paid?"Schließe die Lieferung zuerst ab.":"Merkt die Liste im Hof. Kein Kauf und keine Reservierung.");
+        else Button(630,731,204,41,"Zum Bauplan",()=>App.Inspect(deliverySite,true),size:16,advice:"Die persönliche Liste bleibt unverändert.");
+        Button(847,731,179,41,"Liste leeren",()=>{shoppingList.Clear();basketPage=0;RefreshCart();},false,!paid&&shoppingList.Count>0,size:16);
+        StoreReceipt(order,active,Select);
+    }
+    void PlantFromShelf(string key){
+        if(V.InStore(key)<1){App.Tell("Erst die Ware am Haus abladen.");return;}
+        App.SwitchTool("build");
+        App.Bays=App.DepthRows=1;App.Fine=App.PlanTurn=0;
+        if(Valley.Potted(key)){App.Plan="pot";App.PotKey=key;}
+        else{App.Plan="apple";App.Sapling=key;}
+        App.GoHome();App.RefreshSite();
+    }
+    void StoreReceipt(CollectOrder? order,bool active,Action<string> select){
+        var route=haul!;
+        bool paid=order!=null;
+        var receipt=order?.Lines.ToArray()??checkout!.Lines;
+        int pages=Math.Max(1,(receipt.Length+3)/4);
+        basketPage=Math.Min(basketPage,pages-1);
+        T(paid?"BEZAHLT   /   ABHOLUNG":"WARENKORB",1062,188,234,16,Green);
+        Button(1301,170,69,36,"‹",()=>basketPage--,false,basketPage>0);
+        Button(1381,170,69,36,"›",()=>basketPage++,false,basketPage+1<pages);
+        int y=225;
+        foreach(var l in receipt.Skip(4*basketPage).Take(4)){
+            Button(1060,y,390,37,"",()=>select(l.Key),control:"Position "+l.Key);
+            T($"{l.Units} × {Valley.RangeGoods[l.Key].Name}",1070,y+19,250,16,Ink);
+            T(Euro.Show(l.Price),1311,y+19,128,16,Ink,false,true,true);
+            y+=42;
+        }
+        if(receipt.Length==0)Hint("Wähle links einen Artikel aus und setze ihn mit der gewünschten Stückzahl auf deine Liste.",1062,258,379,Fade,18,24);
+        if(paid){
+            T($"{order!.Total()-order.Delivered-order.OnBoard} bereit   ·   {order.OnBoard} unterwegs   ·   {order.Delivered} am Hof",1061,417,388,17,Green,false,true);
+        }else{
+            T($"{Metric(checkout!.Grams/1000d)} kg   ·   {Metric(checkout.Millilitres/1000d)} l   ·   {Euro.Show(checkout.Cost)}",1061,417,389,20,Green,false,true);
+        }
+        if(active){
+            var person=S.People[order!.Carrier];
+            T(person.Name+"   /   "+Valley.Label(person.Jobs[0].Tool),1061,472,389,18,Ink);
+            Hint(order.OnBoard>0?"Beim Stoppen wird die aktuelle Ladung noch bis ans Haus gebracht.":"Ein Stopp lässt die Ware bezahlt am Markt.",1061,523,385,Fade,17,23);
+            Button(1061,613,388,45,"Tour verfolgen",()=>{App.Open("");View.Track(person);},true);
+            Button(1061,676,388,45,"Weitere Wege stoppen",()=>{V.Cancel(person==V.Helper);App.Act(Bloom.Result.Yes(V.Message));RefreshCart();},control:"Einkauf stoppen");
+            return;
+        }
+        Button(1061,447,182,41,"Selbst abholen",()=>{staffPickup=false;RefreshCart();},!staffPickup,size:16);
+        Button(1254,447,195,41,"Mira beauftragen",()=>{staffPickup=true;RefreshCart();},staffPickup,size:16);
+        string capacity=route.Capacity switch{Valley.HandLimit=>"Hand",Valley.BasketLimit=>"Korb",_=>"Schubkarre"};
+        T($"{capacity}    ·    {route.Capacity} Stück   /   {route.Kg} kg   /   {route.Litres} l",1061,516,391,16,Ink);
+        if(route.Loads.Length>0){
+            T($"{route.Loads.Length} Wege   ·   {Metric(route.Metres)} m   ·   ca. {Math.Ceiling(route.Minutes)} Min.",1061,545,390,17,Green);
+            var load=route.Loads[0];
+            T($"Erste Ladung   {load.Units} Stück   ·   {Metric(load.Grams/1000d)} kg",1061,574,390,16,Ink);
+        }
+        string message=!paid&&checkout!.Block!=""?checkout.Block:route.Block!=""?route.Block:
+            !paid?$"Danach {Euro.Show(F.Money-checkout!.Cost)}. Die Ware wartet bezahlt im Markt.":
+            staffPickup?$"Noch {4-S.Trips} Wege in Miras Schicht. Rest bleibt im Markt.":"Erst nach Entladung am Ziel ist die Ware nutzbar.";
+        Hint(message,1061,612,386,Ink,17,22);
+        if(!paid){
+            if(deliverySite==0)Button(1061,665,388,40,"Liste speichern & Route ansehen",()=>{
+                if(!App.Act(V.SaveBasket(shoppingList)))return;
+                ProjectTour(0,false);
+            },true,shoppingList.Count>0,size:17,control:"Einkaufsroute",
+                advice:shoppingList.Count==0?"Lege zuerst Artikel auf die Liste.":"Liste sichern, im Markt selbst abholen und erst an der Kasse zahlen.");
+            else T("Für den Regalweg im Bauplan „Marktroute“ wählen.",1061,684,388,15,Fade);
+            Button(1061,714,388,46,"Direkt bestellen   ·   "+Euro.Show(checkout!.Cost),()=>{
+                if(App.Act(V.Checkout(checkout),true)){if(App.Sound)App.Audio.Delivery();RefreshCart();}
+            },true,checkout.Block=="",size:18,control:"Fachmarkt bezahlen",advice:checkout.Block!=""?checkout.Block:"Du bezahlst jetzt. Abholung und Transport folgen separat.");
+        }else if(staffPickup&&!V.Shift){
+            Button(1061,688,388,48,"Mira buchen   ·   "+Euro.Show(Valley.ShiftCost),()=>{
+                if(App.Act(V.Hire(),true))RefreshCart();
+            },true,F.Money>=Valley.ShiftCost,control:"Schicht buchen");
+        }else{
+            if(route.Loads.Length>1)Button(1061,665,388,38,oneLoad?"Nur eine Fahrt":"Alle möglichen Wege",()=>oneLoad=!oneLoad,false,true,size:16,control:"Teilabholung");
+            Button(1061,718,388,48,"Abholung starten",()=>{
+                if(App.Act(V.CollectGoods(staffPickup,!oneLoad),true)){
+                    App.Open("");View.Track(staffPickup?V.Helper:V.Player);
+                }
+            },true,route.Block=="",control:"Abholung starten",advice:route.Block!=""?route.Block:"Ware wird erst am Ziel nutzbar.");
+        }
+        T(V.JourneyName(order?.Leg??checkout!.Leg,order?.Yard??checkout!.Yard),1061,796,385,15,Fade);
+    }
+}

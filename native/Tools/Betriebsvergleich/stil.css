@@ -1,0 +1,26 @@
+.comparison{scroll-margin-top:1rem;margin-bottom:2.25rem}
+.edition .farmgrid{grid-template-columns:1.5fr 1.5fr .55fr .91fr;margin:1.3rem 0 1rem}
+.comparison select{font-size:.97rem}
+#farm-notes{line-height:1.5;font-size:.95rem;display:grid;gap:.32rem}
+.comp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem;margin-top:1.15rem}
+.comp-cards>div{display:grid;gap:.3rem;background:#fff;border:1px solid #cedacf;border-radius:.92rem;padding:1rem 1.23rem;min-width:0}
+.comp-cards>div:first-child{background:#123d2e;color:white;border-color:#123d2e}
+.comp-cards>div span{font-size:.85rem}
+.comp-cards>div strong{font:700 clamp(1.28rem,2.3vw,1.83rem) Fraunces,Georgia,serif;margin:.2rem 0 .3rem}
+.comp-cards>div:first-child strong{color:#ffdfa0}
+.comp-cards small{font:500 .91rem/1.37 system-ui;font-variant-numeric:tabular-nums}
+#farm-rank{font-weight:700}
+#farm-series{background:white;padding:1.2rem 1.4rem 1.35rem;border-radius:1rem;border:1px solid #cedacf;margin:1.2rem 0}
+#farm-series h3{margin:.1rem 0 .4rem;font:700 1.27rem Fraunces,Georgia,serif}
+.series-caption{display:block;font-size:.92rem;margin:0 0 .9rem;line-height:1.5}
+.series-line{display:grid;grid-template-columns:4.4rem minmax(0,1fr) 7.8rem;align-items:center;gap:.7rem;padding:.36rem 0;font:500 .89rem/1.25 system-ui;font-variant-numeric:tabular-nums}
+.series-line strong{text-align:right}
+.series-track{background:#f4f4ed;position:relative;height:.82rem;border-radius:.2rem}
+.series-track:before{content:"";height:1.24rem;position:absolute;left:50%;width:1px;top:-.21rem;background:#849b8c}
+.series-track i{display:block;position:absolute;top:0;height:100%}
+.series-track .plus{background:#277450;left:50%;border-radius:0 .2rem .2rem 0}
+.series-track .minus{background:#ab5b26;right:50%;border-radius:.2rem 0 0 .2rem}
+.edition #farm-rows tbody th{background:white}
+.trial-note{color:var(--soft);font-size:.93rem}
+@media(max-width:850px){.edition .farmgrid{grid-template-columns:1fr 1fr}.comp-cards>div{padding:.9rem}.comp-cards{gap:.55rem}}
+@media(max-width:720px){.comp-cards{grid-template-columns:1fr}.comp-cards>div{grid-template-columns:repeat(2,1fr)}.comp-cards>div :is(strong,span){grid-column:span 2}.series-line{grid-template-columns:3.9rem minmax(0,1fr) 6.7rem;font-size:.79rem;gap:.33rem}#farm-series{padding:.93rem .83rem}}

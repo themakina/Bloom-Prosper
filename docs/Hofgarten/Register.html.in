@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloom &amp; Prosper · Anforderungsregister</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ed;color:#15372f;font:16px/1.5 system-ui,sans-serif}
+header{background:#123a30;color:#f5f5ec;padding:2em 0;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:43vw;height:43vw;right:-11vw;top:-16vw;border-radius:49%;transform:rotate(-30deg) scaleX(.8);background:repeating-radial-gradient(closest-side,transparent,transparent 11px,#a2d0ad22 12px,#a2d0ad22 13px);pointer-events:none}
+main,.wrap{width:min(1120px,93%);margin:auto}h1{font:normal clamp(1.62em,5vw,3.2em)/1.13 Georgia,serif;margin:12px 0}
+h2{font-size:1.04em;margin:0}header p{max-width:740px;margin:.7em 0;color:#e3eee2}
+small,.k{font-size:.77rem;letter-spacing:.065em;font-weight:650}header small{color:#f7ce82;text-transform:uppercase}
+nav,.controls,.tags,.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav{padding:1.3em 0 1em}input,select,button{font:inherit;border:1px solid #c2cec2;color:inherit;background:white;padding:.57em .82em;border-radius:9px;min-width:0;max-width:100%}
+button,summary,select{cursor:pointer}button{font-weight:550}button[aria-pressed=true]{color:white;background:#195c49;border-color:#195c49}
+button:hover,summary:hover{background:#e8f0e4;color:#123a30}input{flex:1;min-width:min(270px,100%)}:focus-visible{outline:3px solid #ae6410;outline-offset:2px}
+#counts{margin-top:1.6em;display:flex;flex-wrap:wrap;gap:1em 2em}#counts span{color:#cee1d2;font-size:.86em}b.number{font-size:1.4rem;margin-right:6px;color:white}
+.note{font-size:.86em;color:#465f56;margin:1em 0}article{background:white;border:1px solid #d6e0d4;border-radius:12px;overflow:hidden;margin-bottom:10px}
+summary{display:grid;grid-template-columns:98px 1fr auto;align-items:center;padding:1em;gap:.45em;list-style:none}summary::-webkit-details-marker{display:none}
+summary .id{color:#356551;font:600 .94em ui-monospace,monospace}summary b{font-size:1.05rem}
+summary .subtitle{color:#53675d;display:block;font-size:.84em}summary .tag:after{content:" ＋";margin-left:4px}details[open] summary .tag:after{content:" −"}
+.tag{font-size:.83em;background:#eef0e9;border-radius:6px;font-weight:600;display:inline-block;padding:.32em .6em;color:#445c55}
+.t{background:#fff0d4;color:#79510f}.s{background:#d6eddd;color:#23553d}.r{background:#dbe8f0;color:#234661}
+.body{padding:.2em 1.1em 1em 7.5em;max-width:1010px;overflow-wrap:anywhere}.body p{margin:.5em 0 1em}.body .k{color:#3f725f;text-transform:uppercase;font-size:.71em}
+.body .code{font: .85em/1.6 ui-monospace,monospace;background:#f6f7f3;border-radius:6px;padding:.7em;white-space:pre-wrap}
+.tags button{font-size:.8em;padding:.35em .6em}#counter{margin:1em 0 .63em}#list:empty:after{content:"Keine Treffer. Prüfe Suchbegriff und Filter."}
+[hidden]{display:none!important}.foot{justify-content:space-between;margin:1em 0 2.5em}footer{border-top:1px solid #c8d6cb;padding:1em 0 3em;font-size:.86em;color:#415950}
+@media(max-width:720px){.body{padding:0 1em 1em}summary{grid-template-columns:1fr auto}summary .name{grid-column:span 2;grid-row:2}.controls select{flex-grow:1}nav button{font-size:.9em}#counts{gap:.7em}#counts span{font-size:.8em}b.number{font-size:1.15em}header{padding:1.35em 0}input{flex-basis:100%}}
+</style>
+<header><div class="wrap"><small id="brand">Bloom &amp; Prosper</small>
+<h1>Anforderungsregister</h1>
+<p>Ein Hof in einer gemeinsamen Welt. Vergleiche den aktuellen Spielumfang mit den Entscheidungen zu Alpha 3. Die Archivauswahl verändert keine Spielinhalte.</p>
+<div id="counts"></div></div></header>
+<main>
+<noscript>Diese lokale Filteransicht benötigt JavaScript. Die Textfassung steht in FEATURE_REGISTRY.md im Quellprojekt.</noscript>
+<nav aria-label="Ansicht"><button id="main">Themen</button><button id="old">Originaltexte</button><button id="archive">Entscheidungen</button><button id="symbols">Quellvergleich</button><button id="conflicts">Statusabweichungen</button></nav>
+<div class="controls"><input type="search" id="search" placeholder="Suche nach Titel, Begriff oder ID" aria-label="Suche nach Titel, Begriff oder ID">
+<select id="chapter" aria-label="Bereich"></select><select id="state" aria-label="Status"></select><select id="kind" aria-label="Art"></select><select id="valid" aria-label="Geltung"></select><select id="priority" aria-label="Priorität"></select><button id="clear">Zurücksetzen</button></div>
+<p class="note" id="hint"></p><h2 id="counter" aria-live="polite"></h2>
+<section id="list"></section><div class="foot"><button id="more" hidden>Weitere anzeigen</button><button id="top">Nach oben ↑</button></div>
+<footer>Die 898 zusätzlichen historischen Texte und 364 Hauptdefinitionen liegen im Archiv. Alte Aufwandspunkte und neue Restpunkte bleiben getrennt. Zu jedem Prüfbezug führt die BP-Schaltfläche zum aktuellen Thema.</footer>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id),D=JSON.parse(el("data").textContent),byId=new Map([...D.main,...D.old].map(r=>[r.id,r]));
+const fmt=n=>n.toLocaleString("de-DE"),make=(tag,txt="",cls="")=>{let e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
+const norm=x=>x.toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss");
+const field=id=>el(id).value;
+const tabs=["main","old","archive","symbols","conflicts"];
+let mode="main",pool=[],page=30;
+el("brand").textContent="Bloom & Prosper   /   "+D.version+"   /   14. Dezember 2026";
+for(const [n,t] of [[D.main.length,"Themen"],[D.main.filter(r=>r.state==="Spielbarer Umfang").length,"spielbare Umfänge"],[D.main.filter(r=>r.state==="Teilumfang").length,"Teilumfänge"],[D.old.length,"G/E-Bezüge"],[D.archive.length-364,"Archivtexte"],[364,"HF-Definitionen"]]){
+ const e=make("span",t);e.prepend(make("b",fmt(n),"number"));el("counts").append(e)
+}
+function select(id,label,values){
+ const s=el(id);s.replaceChildren(new Option(label,""));
+ for(const v of [...new Set(values)].sort((a,b)=>a.localeCompare(b,"de")))s.add(new Option(v,v))
+}
+const archived=()=>mode==="archive"||mode==="symbols";
+function change(name,q=""){
+ mode=name;
+ for(const id of tabs)el(id).setAttribute("aria-pressed",String(name===id));
+ pool=mode==="main"?D.main:archived()?D[mode]:D.old.filter(r=>mode==="old"||!!r.note);
+ const live=mode==="main";
+ el("search").value=q;el("priority").hidden=!live;
+ select("chapter",live?"Alle Bereiche":archived()?"Alle Gruppen":"Alle Altmodule",pool.map(r=>r.chapter||r.part));
+ select("state",live?"Alle Status":archived()?"Alle Entscheidungen":"Alle Altstatus",pool.map(r=>r.state||r.old));
+ for(const [k,label] of [["kind","Alle Arten"],["valid","Alle Geltungen"]]){
+  el(k).hidden=live||(archived()&&k==="valid");select(k,label,pool.map(r=>r[k]).filter(Boolean))
+ }
+ select("priority","Priorität",["P0","P1","P2"]);
+ el("hint").textContent=archived()?"Gesondertes Archiv · 0.4.0-alpha.3 → 0.2.0.10. BP ist ein Prüfbezug. Die Entscheidung aktiviert weder Code noch Aufträge. Unklare Fälle bleiben deaktiviert.":live?"P0 sichert die Spielgrundlage. P1 bereitet den nächsten Ausbau vor. P2 umfasst langfristige Ziele. Aufwandspunkte schätzen die verbleibende Arbeit.":"Der angezeigte Status stammt aus 0.2.0. Die Verknüpfung mit einem heutigen Thema ist keine Funktionsfreigabe. "+(mode==="conflicts"?"Hier stehen die Einzeltexte aus 47 Gruppen mit unterschiedlichen Altstatus.":"");
+ show();
+}
+function card(r){
+ const a=make("article"),d=make("details"),s=make("summary"),title=make("div","","name"),body=make("div","","body");
+ title.append(make("b",r.title),make("span",r.chapter?r.chapter+"   ·   "+r.priority+(r.points?"   ·   "+r.points+" Pkt.":"")+"   ·   "+r.proof:r.part+"   ·   "+(r.ref||"Zuordnung offen"),"subtitle"));
+ s.append(make("span",r.id,"id"),title,make("span",r.state||r.old,"tag "+({"Spielbarer Umfang":"s",Teilumfang:"t",Vorgabe:"r"}[r.state]||"")));
+ function block(label,txt,cls=""){if(txt)body.append(make("div",label,"k"),make("p",txt,cls))}
+ if(archived()){
+  block("Prüfentscheidung",r.old+" · "+r.reason);
+  block("Herkunft",r.hf?r.hf+" · "+r.kind+(r.weight!=="–"?" · "+r.weight+" frühere Punkte":""):r.part+" · Zeile "+r.line+" · "+r.kind);
+  block("Abgleich im Quellbaum",r.target,"code");
+  block("Aktueller Maßstab",r.ref+" · "+byId.get(r.ref).title);
+  block("Geltung","Archivbezug ohne automatische Übernahme. Der aktuelle Umfang steht beim verlinkten Thema.");
+ }else if(r.chapter){
+  block("Umfang und Ziel",r.scope);block("Abnahme und offene Arbeit",r.accept);
+  block("Migration",r.migration+" · "+r.issue);block("Frühere Grundlage",r.earlier+" · "+r.prior);
+  block("Heutige Quellstelle",r.current);block("Themenprüfung",r.case);
+  block("Getrennte Prüfdimensionen",r.audit);block("Systemauftrag",r.system,"code");block("UI-Aufträge",r.ui,"code");
+  block("Nächster Schritt",r.improve!==r.issue?r.improve:"");
+  block("Teilnachweis",[r.src,r.check,r.log,r.line].filter(Boolean).join("\n"),"code");
+  block("Ursprung",(r.origin.startsWith("M")&&/^M\d+$/.test(r.origin)?"Master-Auftrag, Abschnitt "+Number(r.origin.slice(1)):"Auftrag · "+r.origin));
+ }else{
+  if(r.kind){
+   block("Art und Geltung",r.kind+" · "+r.valid);
+   block("Beziehung", "0.2.0.6 · "+(r.prev==="–"?"ohne Bezug":r.prev)+"   →   "+r.ref+" · "+byId.get(r.ref).title);
+   block("Entscheidung",r.reason==="–"?"":r.reason);
+   block("Abnahme","Einzelprüfung offen. Der Themennachweis gilt nur für die dort genannte Probe. Historischer Bezug · "+r.hf);
+  }
+  block("Kontext im Archiv",r.dependency);block("Früherer Prüfbezug",r.test);block("Bewertung der Statusabweichung",r.note);
+ }
+ const refs=r.refs||(r.ref?[r.ref]:[]);
+ if(refs.length){
+  const tags=make("div","","tags");
+  for(const key of refs){const b=make("button",key);b.title=byId.get(key).title;
+   b.onclick=()=>{change(r.chapter?"old":"main",key);const target=el("list").querySelector("details");if(target)target.open=true;el("main").scrollIntoView()};tags.append(b)}
+  body.append(make("p",r.chapter?"Historische Quellverweise":"Aktuelles Thema","k"),tags)
+ }
+ d.append(s,body);a.append(d);return a;
+}
+function show(more=false){
+ if(!more)page=30;
+ const words=norm(field("search")).trim().split(/\s+/).filter(Boolean);
+ const exact=field("search").trim().toUpperCase(),matched=pool.some(r=>r.id===exact);
+ const result=pool.filter(r=>(!matched||r.id===exact)&&(!field("kind")||field("kind")===r.kind)&&(!field("valid")||field("valid")===r.valid)&&(!field("chapter")||field("chapter")===(r.chapter||r.part))&&(!field("state")||field("state")===(r.state||r.old))&&(!field("priority")||r.priority===field("priority"))&&words.every(w=>r.index.includes(w)));
+ el("counter").textContent=fmt(result.length)+" von "+fmt(pool.length)+" Einträgen";
+ if(!more)el("list").replaceChildren();
+ for(const r of result.slice(more?page-30:0,page))el("list").append(card(r));
+ el("more").hidden=result.length<=page;
+}
+for(const r of [...byId.values(),...D.archive,...D.symbols])r.index=norm(Object.values(r).join(" ")+" "+(r.refs||[]).map(k=>byId.get(k).title).join(" "));
+for(const id of tabs)el(id).onclick=()=>change(id);
+for(const id of ["search","chapter","state","priority","kind","valid"])el(id).oninput=()=>show();
+el("more").onclick=()=>{page+=30;show(true)};el("clear").onclick=()=>change(mode);
+el("top").onclick=()=>window.scrollTo(0,0);
+change("main");
+</script></html>

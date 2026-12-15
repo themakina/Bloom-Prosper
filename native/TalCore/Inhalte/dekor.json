@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "dekor",
+  "name": "Dekoration und Landschaft",
+  "minimum": 3000,
+  "maximum": 6000,
+  "topic": "BP-018",
+  "entries": [
+    {
+      "id": "dekor.hecke",
+      "name": "Feldhecke",
+      "section": "Gehölz",
+      "links": [
+        "wild.igel"
+      ],
+      "source": "spiel",
+      "description": "Lücken für Kleintiere und Pflegeabstand zu Wegen vorsehen."
+    },
+    {
+      "id": "dekor.stein",
+      "name": "Trockenmauer",
+      "section": "Einfassung",
+      "links": [
+        "stoff.stein",
+        "wild.echse"
+      ],
+      "source": "echse",
+      "description": "Fugen und offene Sonnenplätze an der Böschung erhalten."
+    },
+    {
+      "id": "dekor.nist",
+      "name": "Nisthilfe für Wildbienen",
+      "section": "Habitat",
+      "links": [
+        "stoff.holz"
+      ],
+      "source": "nisthilfe",
+      "description": "Wettergeschützte Nistgänge nahe geeigneter Blütenflächen."
+    },
+    {
+      "id": "dekor.kasten",
+      "name": "Starenkasten",
+      "section": "Habitat",
+      "links": [
+        "stoff.holz"
+      ],
+      "source": "spiel",
+      "description": "Besatz erst durch Ansiedlung. Wartungszugang bei der Platzierung freihalten."
+    },
+    {
+      "id": "dekor.pergola",
+      "name": "Pergola",
+      "section": "Sitzplatz",
+      "links": [
+        "stoff.holz",
+        "innen.sitz"
+      ],
+      "source": "spiel",
+      "description": "Schattenspender und Rankgerüst mit freiem Durchgang."
+    },
+    {
+      "id": "dekor.schild",
+      "name": "Sortenschild",
+      "section": "Orientierung",
+      "links": [
+        "saat.jungapfel"
+      ],
+      "source": "spiel",
+      "description": "Auf die Pflanzeninstanz verweisen, damit Umpflanzung und Beschriftung konsistent bleiben."
+    },
+    {
+      "id": "dekor.topf",
+      "name": "Pflanzkübel",
+      "section": "Terrasse",
+      "links": [
+        "mittel.substrat"
+      ],
+      "source": "spiel",
+      "description": "Begrenzte Wurzelzone und Wasservorrat für kompakte Pflanzen."
+    }
+  ]
+}

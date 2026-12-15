@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "firma",
+  "name": "Unternehmenstypen",
+  "minimum": 50,
+  "maximum": 100,
+  "topic": "BP-086",
+  "entries": [
+    {
+      "id": "firma.service",
+      "name": "Regionaler Maschinendienst",
+      "section": "Werkstatt",
+      "links": [
+        "beruf.mechanik"
+      ],
+      "source": "ktbl",
+      "description": "Vermittelt Geräteeinsatz nach Verfügbarkeit, Anfahrt und verrechenbarer Einsatzzeit."
+    },
+    {
+      "id": "firma.back",
+      "name": "Bäckerei",
+      "section": "Verarbeitung",
+      "links": [
+        "rezept.apfelmus"
+      ],
+      "source": "spiel",
+      "description": "Plant saisonale Nachfrage nach Obstfüllungen und beobachtet den Verderb."
+    },
+    {
+      "id": "firma.labor",
+      "name": "Agrarlabor",
+      "section": "Dienstleistung",
+      "links": [
+        "beruf.labor"
+      ],
+      "source": "spiel",
+      "description": "Messungen pro Probe abrechnen und nur bei freier Laborkapazität annehmen."
+    },
+    {
+      "id": "firma.kurier",
+      "name": "Kühlspedition",
+      "section": "Logistik",
+      "links": [
+        "beruf.fahrt"
+      ],
+      "source": "spiel",
+      "description": "Bündelt Fahrten anhand von Region, Restlaufzeit und Fahrzeugkapazität."
+    },
+    {
+      "id": "firma.schule",
+      "name": "Baumschule",
+      "section": "Gartenbau",
+      "links": [
+        "saat.jungapfel"
+      ],
+      "source": "spiel",
+      "description": "Sortenreine Chargen und passende Pollenspender als gemeinsames Angebot."
+    }
+  ]
+}

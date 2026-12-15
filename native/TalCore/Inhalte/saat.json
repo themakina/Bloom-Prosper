@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "saat",
+  "name": "Saatgut und Pflanzmaterial",
+  "minimum": 0,
+  "maximum": 0,
+  "topic": "BP-032",
+  "entries": [
+    {
+      "id": "saat.jungapfel",
+      "name": "Veredelter Jungbaum",
+      "section": "Baumschule",
+      "links": [
+        "ware.apple",
+        "labor.pollen"
+      ],
+      "source": "bluete",
+      "description": "Sortenecht aus der Baumschule. Die Pflanzung benötigt einen erreichbaren Standort und freien Kronenraum."
+    },
+    {
+      "id": "saat.reis",
+      "name": "Edelreis",
+      "section": "Veredelung",
+      "links": [
+        "saat.unterlage",
+        "labor.zucht"
+      ],
+      "source": "spiel",
+      "description": "Trägt die Sortenidentität für spätere Veredelung. Herkunft am Mutterbaum vermerken."
+    },
+    {
+      "id": "saat.unterlage",
+      "name": "Apfelunterlage",
+      "section": "Veredelung",
+      "links": [
+        "saat.jungapfel"
+      ],
+      "source": "spiel",
+      "description": "Grundlage für die spätere Wahl zwischen kleinem Kronenvolumen und Standfestigkeit."
+    },
+    {
+      "id": "saat.band",
+      "name": "Saatband",
+      "section": "Reihensaat",
+      "links": [
+        "werk.schnur"
+      ],
+      "source": "spiel",
+      "description": "Definierte Abstände für lange Reihen gegen einen Aufpreis je Meter."
+    },
+    {
+      "id": "saat.topf",
+      "name": "Jungpflanze im Erdballen",
+      "section": "Anzucht",
+      "links": [
+        "mittel.substrat"
+      ],
+      "source": "spiel",
+      "description": "Vorsprung bei der Kultur gegen zusätzliche Kosten und höheren Platzbedarf im Transport."
+    },
+    {
+      "id": "saat.knolle",
+      "name": "Pflanzkartoffel",
+      "section": "Knollen",
+      "links": [
+        "mittel.kompost"
+      ],
+      "source": "spiel",
+      "description": "Pflanzgut separat von Speiseware lagern und an der Knollenzahl abrechnen."
+    },
+    {
+      "id": "saat.misch",
+      "name": "Blühsaum-Mischung",
+      "section": "Mischung",
+      "links": [
+        "stil.wiese"
+      ],
+      "source": "streifen",
+      "description": "Standortpassende Mischung für die Randfläche. Fläche für Pflegezugang freihalten."
+    },
+    {
+      "id": "saat.steck",
+      "name": "Beerensteckling",
+      "section": "Vermehrung",
+      "links": [
+        "mittel.substrat"
+      ],
+      "source": "spiel",
+      "description": "Die neue Pflanze verweist auf den Mutterstrauch und benötigt Anzuchtfläche."
+    },
+    {
+      "id": "saat.zwiebel",
+      "name": "Blumenzwiebel",
+      "section": "Ziergarten",
+      "links": [
+        "stil.hof"
+      ],
+      "source": "spiel",
+      "description": "Saisonale Farbinsel vor der Obstblüte. Zum Setzen die belegte Fläche berücksichtigen."
+    },
+    {
+      "id": "saat.brut",
+      "name": "Pilzbrut",
+      "section": "Pilzgarten",
+      "links": [
+        "mittel.substrat"
+      ],
+      "source": "spiel",
+      "description": "Vom Lieferbetrieb bezogener Ansatz mit eigener Chargen-ID und Verfallsdatum."
+    }
+  ]
+}

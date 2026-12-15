@@ -1,0 +1,169 @@
+using Godot;
+namespace Tal;
+
+public partial class WorldView
+{
+    readonly Dictionary<Cell,Site> bedSurface=[];
+    // The topsoil ridges are the same function as in the actual mesh. Sample the skirts
+    // of adjacent path tiles continuously, including the corner of a diagonal crossing.
+    internal float Contact(float x,float z){
+        int i=Mathf.FloorToInt(x),j=Mathf.FloorToInt(z);
+        float terrain=Rise(x,z),dx=x-i-.5f,dz=z-j-.5f;
+        if(bedSurface.TryGetValue(new(i,j),out var bed))
+            return Math.Max(terrain,Rise((float)bed.X,(float)bed.Z)+Crops.Topsoil(x-(float)bed.X,z-(float)bed.Z,bed.Id%3));
+        float P(int a,int b)=>valley.Map.Speed(new(a,b))>1.5?.075f:0;
+        float here=P(i,j);
+        float u=Mathf.SmoothStep(.32f,.68f,Math.Abs(dx));
+        float v=Mathf.SmoothStep(.32f,.68f,Math.Abs(dz));
+        if(u==0&&v==0)return terrain+here;
+        int ix=i+Math.Sign(dx),jz=j+Math.Sign(dz);
+        return terrain+Mathf.Lerp(Mathf.Lerp(here,P(ix,j),u),Mathf.Lerp(P(i,jz),P(ix,jz),u),v);
+    }
+    internal Person Actor(Agent a)=>people[a.Id];
+    (Vector3 point,float distance,float pitch,float yaw)? beforeWork;
+    internal bool InCloseUp=>beforeWork!=null&&Follow;
+    internal void CloseUp(Agent a){
+        var previous=beforeWork??(Target,Distance,Pitch,Yaw);
+        Track(a);beforeWork=previous;
+        // A single deliberate cut-in. Keep the chosen side through subsequent turns.
+        Distance=4.15f;Pitch=.36f;
+        float facing=people[a.Id].Rotation.Y;
+        var job=a.Jobs.FirstOrDefault();
+        if(job!=null&&a.Next==null){
+            var look=job.Tool=="hoe"?new Vector3(1,0,1):
+                valley.By(job.Id) is {} target?Locate(target)-Locate(a):Vector3.Zero;
+            if(look.LengthSquared()>.01f)facing=Mathf.Atan2(look.X,look.Z);
+        }
+        bool handHarvest=job?.Tool=="harvest"&&!valley.HasBarrow;
+        if(handHarvest)Pitch=.5f;
+        float score=float.PositiveInfinity;
+        foreach(float turn in new[]{-1.11f,1.11f,-1.73f,1.73f,-.58f,.58f,2.7f}){
+            float yaw=facing+(handHarvest?-turn:turn);
+            float cost=Math.Abs(Math.Abs(turn)-1.11f);
+            var axis=new Vector3(MathF.Sin(yaw),0,MathF.Cos(yaw));
+            for(int i=1;i<=9;i++){
+                var p=Locate(a)+axis*(.5f*i);
+                if(!valley.Map.Free(new(Mathf.FloorToInt(p.X),Mathf.FloorToInt(p.Z))))cost+=2;
+            }
+            if(cost<score){score=cost;Yaw=yaw;}
+        }
+    }
+    internal void ToggleFollow(){
+        if(InCloseUp)StopCloseUp();
+        else Follow=!Follow;
+    }
+    internal void StopCloseUp(){
+        if(beforeWork is not {} saved)return;
+        Focus(saved.point,saved.distance);Pitch=saved.pitch;Yaw=saved.yaw;
+    }
+}
+
+public partial class Person
+{
+    WorldView? floor;
+    bool details;
+    internal void Place(WorldView world,Vector3 position){
+        floor=world;
+        position.Y=world.Contact(position.X,position.Z);
+        Position=position;
+        details=world.Eye.Position.DistanceSquaredTo(position)<22*22;
+    }
+    float LocalFloor(Vector3 point){
+        var p=Position+Basis*point;
+        return floor==null?0:floor.Contact(p.X,p.Z)-Position.Y;
+    }
+    Basis FootSupport(ref Vector3 ankle,float yaw,float toe){
+        Basis facing=Twist(yaw);
+        if(floor==null)return facing*Pitch(toe);
+        var heel=ankle-facing.Z*.076f;
+        var tip=ankle+facing.Z*.198f;
+        float behind=LocalFloor(heel),ahead=LocalFloor(tip);
+        float incline=Math.Clamp(MathF.Atan2(behind-ahead,.274f),-.45f,.45f);
+        float bank=details?Math.Clamp(MathF.Atan2(LocalFloor(ankle+facing.X*.07f)-LocalFloor(ankle-facing.X*.07f),.14f),-.29f,.29f):0;
+        var pose=facing*Roll(bank)*Pitch(incline+toe);
+        float support=Math.Max(behind-(pose*new Vector3(0,-.091f,-.076f)).Y,
+                               ahead-(pose*new Vector3(0,-.091f,.198f)).Y);
+        ankle.Y+=Math.Clamp(support-.091f-RollContact(toe).Y,-.15f,.17f);
+        return pose;
+    }
+}
+
+public partial class Person
+{
+    static readonly Color Sparkle=new("e1faff"),Stream=new("86c7d9"),Splash=new("c3e6ee"),
+        Kernel=new("e8bd6d"),Clay=new("895738"),Earth=new("5e3b27");
+    internal decimal Dose;
+    internal float Phase {get;private set;}
+    internal int Specks=>spray?.VisibleInstanceCount??0;
+    internal Vector3 FirstDrop {get;private set;}
+    MultiMesh? spray;
+    // At most one extra draw per active worker. No simulated time, random state,
+    // free-running emitters or stock changes live in this visual layer.
+    void PrepareSpray(){
+        var grain=new Skin();grain.Dot("ffffff",0,0,0,10,10,10,5);
+        spray=new MultiMesh{
+            TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseColors=true,
+            Mesh=grain.Bake(new StandardMaterial3D{VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,Roughness=.46f}),
+            InstanceCount=144,VisibleInstanceCount=0
+        };
+        AddChild(new MultiMeshInstance3D{Name="Handarbeit",Multimesh=spray,
+            CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,CustomAabb=new Aabb(-1,-.45f,-.5f,2,2.4f,2.6f)});
+    }
+
+    void SurfaceAction(string action,float p,float envelope){
+        Phase=p;
+        bool pour=(action is "water" or "hen_water")&&Dose>0;
+        bool earth=action=="hoe",seed=action=="sow",compost=action=="feed";
+        if(!details||(!earth&&!pour&&!seed&&!compost)||envelope<.34f){
+            if(spray!=null&&Specks>0)spray.VisibleInstanceCount=0;
+            return;
+        }
+        if(spray==null)PrepareSpray();
+        int count=0;
+        void Bead(Vector3 at,Vector3 velocity,float size,float stretch,Color tint){
+            if(count>=spray!.InstanceCount)return;
+            Basis axes=Upright(velocity.Normalized());
+            if(count==0)FirstDrop=at;
+            spray.SetInstanceTransform(count,new Transform3D(new Basis(axes.X*size,axes.Y*stretch,axes.Z*size),at));
+            spray.SetInstanceColor(count++,tint);
+        }
+        if(pour&&envelope>.80f){
+            var outlet=can.Transform*new Vector3(0,.131f,.486f);
+            int jets=Math.Min(17,7+(int)decimal.Ceiling(Dose));
+            for(int i=0;i<jets;i++){
+                float angle=i*2.399963f,r=MathF.Sqrt((i+.5f)/jets);
+                var fan=new Vector3(MathF.Cos(angle),0,MathF.Sin(angle))*r;
+                var source=outlet+can.Basis*(Vector3.Right*fan.X+new Vector3(0,.85f,-.52f)*fan.Z)*.043f;
+                var target=source+Front*.32f+fan*.158f;
+                target.Y=LocalFloor(target)+.009f;
+                float age=(p*4.85f+.618f*i)%1;
+                for(int j=0;j<7;j++){
+                    float u=(j+age)/7;
+                    var point=source.Lerp(target,u);
+                    point.Y=Mathf.Lerp(source.Y,target.Y,.32f*u+.68f*u*u);
+                    var dir=target-source;dir.Y*=.32f+1.36f*u;
+                    Bead(point,dir,.44f+.18f*r,1.92f-.74f*u,(i+j)%3==0?Sparkle:Stream);
+                }
+                Bead(target+fan*(age*.084f)+Up*(.059f*MathF.Sin(age*MathF.PI)),Up,.69f*(1-age),.77f*(1-age),Splash);
+            }
+        }else if(!pour){
+            // Two contacts a stroke cycle. In sowing, wait for the fingers to leave the packet.
+            float cycle=(2*p)%1;
+            var point=earth?hoe.Position:sides[0].Grip-Up*.021f;
+            for(int i=0;i<24;i++){
+                float t=(cycle-(earth?.40f:seed?.692f:.32f)-i*.0041f)/(earth?.34f:.24f);
+                if(t<0||t>=1)continue;
+                float a=i*2.399963f;
+                var scatter=new Vector3(MathF.Cos(a),0,MathF.Sin(a))*(.105f+.008f*i);
+                var target=point+scatter+(earth?-Front:Front)*.095f;
+                target.Y=LocalFloor(target)+.014f;
+                if(earth){point.Y=target.Y+.025f;point.Z=.859f;}
+                var at=point.Lerp(target,t);
+                at.Y+=(earth?.101f:seed?.038f:.061f)*MathF.Sin(MathF.PI*t);
+                float sz=(seed?.63f:1.55f)*(.72f+.08f*(i%7))*Smooth((1-t)*5);
+                Bead(at,scatter,sz,sz*1.6f,seed?Kernel:i%2==0?Clay:Earth);
+            }
+        }
+        spray!.VisibleInstanceCount=count;
+    }
+}

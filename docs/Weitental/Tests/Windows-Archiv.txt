@@ -1,0 +1,4 @@
+OK Windows x64 · PE32+ · PCK · drei Spielassemblies · .NET · Lizenzen
+OK ZIP · 198 Einträge · CRC · 70733386 Bytes
+OK Inhalt bytegleich mit Exportverzeichnis
+SHA256 f657ca46f27f18e180f270a7e400029db0419387f8de44a41ac469fd1fb56c23 Bloom-Prosper-Weitental-1-Windows-x64.zip

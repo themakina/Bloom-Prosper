@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "id": "werk",
+  "name": "Handwerkzeuge und Geräte",
+  "minimum": 150,
+  "maximum": 300,
+  "topic": "BP-023",
+  "entries": [
+    {
+      "id": "werk.schnur",
+      "name": "Gartenschnur",
+      "section": "Vermessung",
+      "links": [
+        "saat.band"
+      ],
+      "source": "spiel",
+      "description": "Reihen ausrichten und Abstände vor der Aussaat kontrollieren.",
+      "implement": {
+        "action": "sow",
+        "percent": 12,
+        "price": 4.35,
+        "grams": 125,
+        "millilitres": 170
+      }
+    },
+    {
+      "id": "werk.pflueck",
+      "name": "Obstpflücker",
+      "section": "Handernte",
+      "links": [
+        "pack.kiste"
+      ],
+      "source": "spiel",
+      "description": "Obere Kronenbereiche erreichen. Empfindliche Früchte vorsichtig absetzen.",
+      "implement": {
+        "action": "pick",
+        "percent": 26,
+        "price": 16.75,
+        "grams": 1180,
+        "millilitres": 3800
+      }
+    },
+    {
+      "id": "werk.schere",
+      "name": "Bypass-Schere",
+      "section": "Schnitt",
+      "links": [
+        "saat.reis"
+      ],
+      "source": "spiel",
+      "description": "Gezielte Pflege junger Triebe. Aufwand nach der Zahl der Schnitte vergleichen."
+    },
+    {
+      "id": "werk.leiter",
+      "name": "Obstbaumleiter",
+      "section": "Handernte",
+      "links": [
+        "arbeit.schuh"
+      ],
+      "source": "spiel",
+      "description": "Arbeit an höheren Kronen mit zusätzlicher Aufstellfläche."
+    },
+    {
+      "id": "werk.waage",
+      "name": "Plattformwaage",
+      "section": "Verkauf",
+      "links": [
+        "innen.theke"
+      ],
+      "source": "spiel",
+      "description": "Behältergewicht abziehen und Nettoerlös der Warenmenge gegenüberstellen."
+    },
+    {
+      "id": "werk.messer",
+      "name": "Bodenfeuchtemesser",
+      "section": "Messgerät",
+      "links": [
+        "labor.boden"
+      ],
+      "source": "spiel",
+      "description": "Einzelmessung am Wurzelraum als preiswerte Alternative zu einem Messnetz."
+    },
+    {
+      "id": "werk.angel",
+      "name": "Angel",
+      "section": "Fischfang",
+      "links": [
+        "bau.lake",
+        "tier.carp",
+        "tier.tench"
+      ],
+      "source": "spiel",
+      "description": "Fang an der zugänglichen Uferstelle. Am Dorfsee gelten Tageskontingent und Erlaubnis."
+    },
+    {
+      "id": "werk.spaten",
+      "name": "Grabespaten",
+      "section": "Bodenbearbeitung",
+      "links": [
+        "FL-047"
+      ],
+      "source": "spiel",
+      "description": "Spatenblatt für das Umgraben neuer Beete.",
+      "implement": {
+        "action": "hoe",
+        "percent": 25,
+        "price": 21.5,
+        "grams": 1720,
+        "millilitres": 4100
+      }
+    },
+    {
+      "id": "werk.pendel",
+      "name": "Pendeljäther",
+      "section": "Bodenbearbeitung",
+      "links": [
+        "FL-047"
+      ],
+      "source": "spiel",
+      "description": "Bewegliche Klinge für die Beetpflege.",
+      "implement": {
+        "action": "weed",
+        "percent": 32,
+        "price": 13.9,
+        "grams": 780,
+        "millilitres": 2400
+      }
+    },
+    {
+      "id": "werk.pflanz",
+      "name": "Pflanzschaufel",
+      "section": "Pflanzung",
+      "links": [
+        "FL-004"
+      ],
+      "source": "spiel",
+      "description": "Handschaufel für Jungbäume.",
+      "implement": {
+        "action": "plant",
+        "percent": 17,
+        "price": 6.45,
+        "grams": 340,
+        "millilitres": 540
+      }
+    },
+    {
+      "id": "werk.ernte",
+      "name": "Ernteschere",
+      "section": "Handernte",
+      "links": [
+        "FL-047"
+      ],
+      "source": "spiel",
+      "description": "Schere für die Ernte im Beet.",
+      "implement": {
+        "action": "harvest",
+        "percent": 19,
+        "price": 12.95,
+        "grams": 220,
+        "millilitres": 400
+      }
+    },
+    {
+      "id": "werk.schippe",
+      "name": "Kompostschaufel",
+      "section": "Bodenbearbeitung",
+      "links": [
+        "mittel.kompost"
+      ],
+      "source": "spiel",
+      "description": "Breites Blatt für Kompostgaben.",
+      "implement": {
+        "action": "feed",
+        "percent": 21,
+        "price": 15.75,
+        "grams": 1330,
+        "millilitres": 3950
+      }
+    },
+    {
+      "id": "werk.ratsche",
+      "name": "Montageratsche",
+      "section": "Montage",
+      "links": [
+        "stoff.stahl"
+      ],
+      "source": "spiel",
+      "description": "Steckschlüsselsatz für den Eigenbau.",
+      "implement": {
+        "action": "mount",
+        "percent": 28,
+        "price": 19.95,
+        "grams": 860,
+        "millilitres": 950
+      }
+    }
+  ]
+}

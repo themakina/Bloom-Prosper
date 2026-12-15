@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "id": "rezept",
+  "name": "Rezepte",
+  "minimum": 1500,
+  "maximum": 3000,
+  "topic": "BP-070",
+  "entries": [
+    {
+      "id": "rezept.apfelmus",
+      "name": "Apfelmus",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.apple",
+        "bau.kitchen",
+        "pack.weit",
+        "firma.inn",
+        "sort.discovery"
+      ],
+      "source": "spiel",
+      "description": "Kleine Erntemengen verwerten, ein Weithalsglas je Ansatz.",
+      "cooking": {
+        "count": 2,
+        "nights": 1,
+        "cost": 2.25,
+        "price": 18.75,
+        "keep": 26,
+        "color": "e3bb6e",
+        "preferred": "sort.discovery"
+      }
+    },
+    {
+      "id": "rezept.apfelsaft",
+      "name": "Apfelsaft",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.apple",
+        "bau.kitchen",
+        "pack.saft",
+        "firma.market",
+        "sort.grieve"
+      ],
+      "source": "spiel",
+      "description": "Eine volle Ernte zügig in eine Flasche für den Markt umwandeln.",
+      "cooking": {
+        "count": 4,
+        "nights": 1,
+        "cost": 3.55,
+        "price": 33.5,
+        "keep": 16,
+        "color": "ec9e37",
+        "preferred": "sort.grieve"
+      }
+    },
+    {
+      "id": "rezept.apfelgelee",
+      "name": "Apfelgelee",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.apple",
+        "bau.kitchen",
+        "pack.klein",
+        "firma.cafe",
+        "sort.cox"
+      ],
+      "source": "spiel",
+      "description": "Zwei Nächte am Herd gegen längere Lagerung und höheren Stückpreis abwägen.",
+      "cooking": {
+        "count": 3,
+        "nights": 2,
+        "cost": 3.2,
+        "price": 26.95,
+        "keep": 40,
+        "color": "b66126",
+        "preferred": "sort.cox"
+      }
+    },
+    {
+      "id": "rezept.apfelkraut",
+      "name": "Apfelkraut",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.apple",
+        "bau.kitchen",
+        "pack.klein",
+        "firma.mill",
+        "sort.bramley"
+      ],
+      "source": "spiel",
+      "description": "Lange Belegung des Herdes. Kompakte Verwertung einer großen Ernte.",
+      "cooking": {
+        "count": 5,
+        "nights": 3,
+        "cost": 5.75,
+        "price": 44.5,
+        "keep": 54,
+        "color": "75351e",
+        "preferred": "sort.bramley"
+      }
+    },
+    {
+      "id": "rezept.garn",
+      "name": "Wolle verspinnen",
+      "section": "Textil",
+      "links": [
+        "ware.wolle",
+        "innen.bank"
+      ],
+      "source": "spiel",
+      "description": "Vlies sortieren, kardieren und verspinnen. Garn nach Abzug der Ausschussmenge erfassen."
+    },
+    {
+      "id": "rezept.kerze",
+      "name": "Kerze ziehen",
+      "section": "Handwerk",
+      "links": [
+        "ware.wachs",
+        "innen.bank"
+      ],
+      "source": "spiel",
+      "description": "Wachs und Docht pro Stück bereitstellen. Rückstände im Materialbestand behalten."
+    },
+    {
+      "id": "rezept.kaese",
+      "name": "Frischkäse herstellen",
+      "section": "Kühlware",
+      "links": [
+        "ware.milch",
+        "innen.kuehlung"
+      ],
+      "source": "spiel",
+      "description": "Milchcharge zu Käse und separat zu erfassender Molke verarbeiten. Kühlplatz vorab reservieren."
+    },
+    {
+      "id": "rezept.korb",
+      "name": "Korb flechten",
+      "section": "Handwerk",
+      "links": [
+        "ware.rute",
+        "innen.bank"
+      ],
+      "source": "spiel",
+      "description": "Ruten sortieren und zu Boden, Wand und Henkel verarbeiten. Arbeitszeit statt Maschinenkapazität."
+    }
+  ]
+}

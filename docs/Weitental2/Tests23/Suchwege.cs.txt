@@ -1,0 +1,28 @@
+using Tal;
+using System.Globalization;
+foreach(string locale in new[]{"de-DE","en-US","tr-TR"}){
+    CultureInfo.CurrentCulture=CultureInfo.GetCultureInfo(locale);
+    var world=Valley.Create(263);
+    var before=ValleyStore.Encode(world);
+    int exact=0,near=0;
+    var paths=world.Possibilities().ToDictionary(p=>p.Key);
+    foreach(var term in Glossary.Terms){
+        var title=paths[term.Topic].Title;
+        string keywords=DiscoverySearch.Normalize(Glossary.Keywords(term.Topic));
+        foreach(string text in term.Aliases.Split(' ',StringSplitOptions.RemoveEmptyEntries).Append(term.Name)){
+            var word=DiscoverySearch.Normalize(text);
+            if(word.Length==0)continue;
+            if(DiscoverySearch.Rank(DiscoverySearch.Normalize(title),keywords,DiscoverySearch.Prepare(text))<0||
+               !Glossary.Search(text,term.Topic).Contains(term))
+                throw new InvalidDataException("Suchziel fehlt "+text+" / "+term.Name);
+            exact++;
+            if(text.Length<6||!text.All(char.IsLetter))continue;
+            var typo=text.Remove(text.Length/2,1);
+            if(DiscoverySearch.Rank("",keywords,DiscoverySearch.Prepare(typo))<0||!Glossary.Search(typo,term.Topic).Contains(term))
+                throw new InvalidDataException("Buchstabe fehlt "+word+" / "+typo);
+            near++;
+        }
+    }
+    if(!before.SequenceEqual(ValleyStore.Encode(world)))throw new InvalidOperationException("Vorschau verändert Welt");
+    Console.WriteLine($"OK {locale} · {exact} Suchanfragen, zusätzlich {near} fehlende Buchstaben · Zielmenge und Begriff getroffen · Hof unverändert");
+}

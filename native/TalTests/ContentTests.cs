@@ -1,0 +1,191 @@
+using System.Diagnostics;
+using System.Text.Json;
+using Bloom;
+using Tal;
+
+static class ContentTests
+{
+    static void Check(bool yes,string msg){if(!yes)throw new InvalidOperationException("Bloom Content · "+msg);}
+    static void Ok(Result r)=>Check(r.Ok,r.Message);
+    static void Work(Valley v,Result r){Ok(r);v.Advance(100);Check(!v.Busy,"Auftrag hängt");}
+    static Valley Reload(Valley v){
+        var bytes=ValleyStore.Encode(v);
+        var after=ValleyStore.Decode(bytes);
+        Check(bytes.SequenceEqual(ValleyStore.Encode(after)),"Rundlauf");
+        return after;
+    }
+    static void Corrupt(Valley v,Action<Valley> edit){
+        var copy=Reload(v);edit(copy);
+        try{ValleyStore.Encode(copy);}catch(InvalidDataException){return;}
+        throw new Exception("Beschädigung angenommen");
+    }
+    static Site Design(Cell site,string? id)=>new(0,"apple",site,0,0){Cultivar=id};
+    static void Plant(Valley v,Cell site,string id)=>Work(v,v.BuildSite(Design(site,id)));
+    static void Next(Valley v){
+        foreach(var b in v.S.Sites.Where(b=>b.Kind=="apple"))
+            if(v.F.Weather!="rain"&&v.Fruit(b.Id)!.Moisture<4)Work(v,v.Order("water",b.At));
+        Ok(v.Finish());
+    }
+    static Valley Kitchen(){
+        var v=Valley.Create(263);v.F.Money=500;
+        Ok(v.Build("kitchen",new(4,3)));return v;
+    }
+    internal static void Trial(){
+        var db=Valley.Library;
+        foreach(var item in db.Varieties.Values){
+            var v=Valley.Create(263);v.F.Money=500;
+            Plant(v,new(-4,1),item.Id);
+            Check(Reload(v).F.Money==500-item.Orchard!.Price,item.Id);
+        }
+        foreach(var e in db.Recipes.Values){
+            var v=Kitchen();int stove=v.S.Workshops.Single().Id;
+            var c=e.Cooking!;
+            v.F.Bag["apple"][1]=c.Count;
+            v.S.Lots.Add(new(v.F.Next++,"apple",1,c.Count,v.F.Day,v.F.Day+Valley.ShelfLife("apple")-1));
+            Ok(v.BuyPacks(e.Pack,1));Work(v,v.Prepare(stove,e.Key,1));
+            for(int i=0;i<c.Nights;i++)Ok(v.Finish());
+            Work(v,v.FetchJar(stove,v.F.Kitchen.Single().Id));
+            Check(Reload(v).F.Amount(e.Key)==1,e.Id);
+        }
+        Console.WriteLine($"OK Studio · {db.Varieties.Count} Pflanzungen und {db.Recipes.Count} Rezepte im isolierten Kern");
+    }
+    public static void Run(){
+        var db=Valley.Library;
+        Check(db.Groups.Count==32&&db.Cards.Count==db.Groups.Values.Sum(g=>g.Entries.Count)&&db.Cards.Values.All(e=>e.Status.Contains("Katalogisiert")&&!e.Status.Contains("Freigegeben")),"Register");
+        Check(db.Search("MALUS domestica","flora",true).Any(e=>e.Id=="FL-004")&&
+            db.Search("kuehl",playable:false).Any(e=>e.Id=="innen.kuehlung")&&!db.Search("Rotes Höhenvieh",playable:true).Any(),"Filter");
+        foreach(var e in db.Cards.Values){
+            foreach(string k in e.Links)Check(db.Related(k).Contains(e.Id),"Gegenverweis "+e.Id);
+            Check(e.Licence!=""&&e.Source.Split(',').All(db.Sources.ContainsKey),"Quellen");
+        }
+        Check(!db.Estimate("motor.a24",1.75m).Implements.Contains("geraet.mulch")&&db.Estimate("motor.a42",1.75m).Implements.Contains("geraet.mulch")&&
+            db.Estimate("motor.e32",.35m).Hourly==4.20m&&db.Estimate("motor.b115",1.80m).Implements.Contains("geraet.grubber")&&
+            db.Estimate("motor.t50",.25m).Implements.SequenceEqual(new[]{"geraet.kuehl"}),"Gerät");
+        Console.WriteLine($"OK Katalog · {db.Groups.Count} Gruppen · {db.Cards.Count} Karten · {db.Cards.Values.Count(c=>c.Playable)} mit Spielbezug · Quellen, Rückverweise, Suche, 3 Anschlüsse, Leistung und Stromkosten");
+        var v=Valley.Create(263);
+        var loc=new Cell(-4,1);var second=new Cell(1,1);
+        Check(!v.BuyPacks("pack.klein",1).Ok&&v.Packs.Stored==0&&v.S.Trees.Count==0&&v.F.Money==32&&v.S.Workshops.Count==0,"Handstart");
+        Check(!v.BuildSite(Design(loc,"sort.fehlt")).Ok&&!(new Blueprint("coop",[loc]){Cultivar="sort.cox"}).Valid,"Sortenschutz");
+        Ok(v.SavePhase(new Blueprint("apple",[loc]){Cultivar="sort.cox"}));
+        Ok(v.BuildSite(Design(loc,"sort.discovery")));v.Advance(.4);
+        v=Reload(v);Check(v.Phase(0)!.MoveTo(second,1)!.Cultivar=="sort.cox","Bauplan");
+        v.Cancel();v.Advance(100);Check(v.F.Money==32&&v.S.Trees.Count==0,"Abbruch Baum");
+        Ok(v.BuildSite(Design(loc,"sort.discovery")));v.Advance(.2);v=Reload(v);v.Advance(100);
+        Check(v.F.Money==12.05m&&v.At(loc)?.Cultivar=="sort.discovery","Pflanzpreis");
+        Check(!v.BuildSite(Design(second,"sort.cox")).Ok&&v.S.Trees.Count==1,"Guthaben");
+        for(int i=0;i<16&&v.S.Trees[0].Fruit==0;i++)Next(v);
+        Check(v.S.Trees[0].Fruit==3,"Einzelbaum");
+        Work(v,v.Order("pick",loc));v=Reload(v);
+        Check(v.S.Lots.Single().Until==v.F.Day+2&&v.S.Lots[0].Cultivar=="sort.discovery","Sommerlos");
+        Corrupt(v,w=>w.S.Lots[0]=w.S.Lots[0] with{Cultivar="sort.cox"});
+        var expired=Reload(v);for(int i=0;i<3;i++)Ok(expired.Finish());Check(expired.Stock==0,"Los abgelaufen");
+        var sale=v.Offer(v.Market.Id,"apple",1,3)!;Work(v,v.Ship(sale));Check(v.F.Money==12.05m+sale.Price&&v.Stock==0,"Einlösen");
+        Console.WriteLine($"OK Handstart · 32,00 EUR · Discovery · 3 Früchte · {Euro.Show(sale.Price)} direkt · {Euro.Show(v.F.Money)} Kasse · alternativ nach 3 Tagen verdorben");
+        foreach(var (a,b,ab,ba) in new[]{("cox","bramley",false,true),("grieve","discovery",true,true),("cox","cox",false,false)}){
+            v=Kitchen();Plant(v,loc,"sort."+a);Plant(v,second,"sort."+b);
+            for(int i=0;i<7;i++)Next(v);
+            Check(v.Pair(v.At(loc)!)==ab&&v.Pair(v.At(second)!)==ba,"Pollen "+a+b);
+            Check(!v.Pair(Design(new(11,10),"sort.grieve")),"Grenze");
+        }
+        foreach(var (key,r) in db.Recipes){
+            var sample=Kitchen();
+            var c=r.Cooking!;string id=c.Preferred;
+            sample.F.Bag["apple"][1]=c.Count;
+            sample.S.Lots.Add(new(sample.F.Next++,"apple",1,c.Count,sample.F.Day,sample.F.Day+db.Varieties[id].Orchard!.Keep-1){Cultivar=id});
+            Ok(sample.BuyPacks(r.Pack,1));
+            var plan=sample.ForecastBatch(key,1);
+            Check(plan.OutputGrade==2&&plan.Origin==id,"passende Ernte");
+            Work(sample,sample.Prepare(sample.S.Workshops.Single().Id,key,1));
+            sample=Reload(sample);
+            Check(sample.F.Kitchen.Single().Q==2&&sample.Packs.Origins.Single().Value==id,"Sortenbonus");
+            for(int i=0;i<c.Nights+c.Keep;i++)Ok(sample.Finish());
+            Check(Reload(sample).Packs.Origins.Count==0&&sample.F.Kitchen.Count==0,"Verderb am Herd");
+        }
+        Console.WriteLine("OK Sortenrein · alle vier Paarungen bis Güte 2, Herkunft, Lagerfrist und Verderb am Herd");
+        Console.WriteLine("OK Obstwiese · gleiche Sorte, Fremdsorte, einseitiger Pollen, Reichweite, Entwurf, Abbruch, verdorbenes und falsches Los");
+        foreach(var (key,e) in db.Recipes){
+            v=Kitchen();var g=e.Cooking!;int stove=v.S.Workshops.Single().Id;
+            Plant(v,loc,"sort.grieve");Plant(v,second,"sort.discovery");
+            for(int i=0;i<18&&v.S.Trees[0].Fruit==0;i++)Next(v);
+            Work(v,v.Order("pick",loc));Work(v,v.Order("pick",second));
+            Check(v.Allocate("apple",1,1).Single()==v.S.Lots[1].Id,"früheste Fälligkeit");
+            decimal start=v.F.Money;int stock=v.Stock;
+            var quote=v.ForecastBatch(key,1);
+            Check(!v.Prepare(stove,key,1).Ok&&!v.Game.Cook(key,1).Ok&&v.Stock==stock&&v.F.Money==start&&quote.NeedPurchase,"fehlende Hülle");
+            Check(!v.BuyPacks("pack.kiste",1).Ok&&!v.BuyPacks(e.Pack,-1).Ok&&!v.BuyPacks(e.Pack,25).Ok,"Mengen");
+            Ok(v.BuyPacks(e.Pack,6));
+            decimal due=Euro.Round(db.Packaging[e.Pack].Container!.Price*5.4m);
+            Check(v.Packs.Stored==6&&v.F.Money==start-due&&!v.BuyPacks(e.Pack,19).Ok&&v.Packs.Paid==due,"Gebindekosten");
+            Corrupt(v,w=>w.Packs.Used[e.Pack]=7);
+            Ok(v.Prepare(stove,key,1));v.Cancel();v.Advance(100);Check(v.Stock==stock&&v.Packs.Stored==6&&v.F.Money==start-due,"Abbruch");
+            decimal water=v.S.Water.Total;Ok(v.Prepare(stove,key,1));v.Advance(.2);v=Reload(v);v.Advance(100);
+            Check(v.S.Water.Total==water+2&&v.F.Money==start-due-g.Cost&&v.Stock==stock-g.Count&&v.Packs.Stored==5,"Ansatz");
+            Corrupt(v,w=>w.Packs.Used.Clear());
+            v=Reload(v);
+            for(int i=0;i<g.Nights;i++)Ok(v.Finish());
+            int batch=v.F.Kitchen.Single().Id;Work(v,v.FetchJar(stove,batch));
+            Check(!v.FetchJar(stove,batch).Ok&&v.S.Lots.Single(l=>l.K==key).Until==v.F.Day+g.Keep-1,"Doppelabholung");
+            var finished=v.S.Lots.Single(l=>l.K==key);
+            Check(finished.Q==quote.OutputGrade&&finished.Cultivar==quote.Origin&&(key!="apfelmus"||finished.Q==2),"Güte und Herkunft");
+            sale=v.Offer(v.Market.Id,key,finished.Q,1)!;
+            Ok(v.Ship(sale));v.Advance(.2);v=Reload(v);v.Advance(100);v=Reload(v);
+            Check(v.F.Money==start-due-g.Cost+sale.Price&&v.F.Amount(key)==0&&!v.Ship(sale).Ok,"Verkauf");
+            Ok(v.Dismantle(stove));v=Reload(v);
+            Check(v.Packs.Stored==5&&!v.BuyPacks(e.Pack,1).Ok,"Rückbau");
+            Ok(v.Build("kitchen",new(4,3)));Ok(v.BuyPacks(e.Pack,1));
+            Check(Reload(v).Packs.Stored==6,"Wiederaufbau");
+            Console.WriteLine($"OK {e.Name} · {g.Count} Früchte + 2 l + 1 × {e.Pack} · {g.Nights} Nacht/Nächte · {g.Keep} Tage · Handel {Euro.Show(sale.Price)} · Prüfung mit Abbruch und vier Ladepunkten");
+        }
+    }
+    public static void Years(int years){
+        if(years is <1 or >100)throw new ArgumentOutOfRangeException(nameof(years));
+        foreach(string variant in new[]{"discovery","cox","grieve","bramley"}){
+            var v=Kitchen();int stove=v.S.Workshops.Single().Id;
+            Cell a=new(-4,1),b=new(1,1);
+            string partner="grieve";
+            Plant(v,a,"sort."+variant);Plant(v,b,"sort."+partner);
+            var baseline=ValleyStore.Encode(v);
+            foreach(string market in new[]{"frisch","küche"}){
+                v=ValleyStore.Decode(baseline);
+                decimal balance=v.F.Money,revenue=0,cost=0;int fruit=0,jars=0,raw=0,used=0;
+                var clock=Stopwatch.StartNew();
+                void Sell(string k){
+                    while(v.F.Amount(k)>0){
+                        var t=v.Offer(v.Market.Id,k,v.S.Lots.First(l=>l.K==k).Q,6);
+                        if(t==null)break;
+                        Work(v,v.Ship(t));revenue+=t.Price;
+                    }
+                }
+                for(int d=0;d<56*years;d++){
+                    foreach(var id in v.Stove(stove)!.Ready.Keys.ToList()){
+                        string k=v.Pot(id)!.K;Work(v,v.FetchJar(stove,id));Sell(k);
+                    }
+                    foreach(var at in new[]{a,b}){
+                        var tree=v.Fruit(v.At(at)!.Id)!;if(tree.Fruit==0)continue;
+                        fruit+=tree.Fruit;Work(v,v.Order("pick",at));
+                    }
+                    if(market!="frisch"&&v.F.Amount("apple")>1&&v.Stove(stove)!.Batches.Count<3){
+                        var batch=Valley.Library.Recipes.Keys.Select(k=>v.ForecastBatch(k,1)).Where(p=>p.Available>=p.Recipe.Cooking!.Count&&p.Margin>0)
+                            .OrderByDescending(p=>p.PerNight).FirstOrDefault();
+                        if(batch!=null){
+                            if(batch.NeedPurchase)Ok(v.BuyPacks(batch.Vessel.Id,6));
+                            var g=batch.Recipe.Cooking!;
+                            Work(v,v.Prepare(stove,batch.Recipe.Key,1));cost+=g.Cost;used+=g.Count;jars++;
+                        }
+                    }
+                    raw+=v.F.Amount("apple");Sell("apple");
+                    Next(v);
+                    Check(v.F.Money==balance+revenue-cost-v.Packs.Paid&&v.Packs.Used.Values.Sum()==jars&&fruit==raw+used,"Bilanz "+d);
+                    if(d%56==55)v=Reload(v);
+                }
+                int bytes=ValleyStore.Encode(v).Length;
+                Console.WriteLine(JsonSerializer.Serialize(new{variant,partner,market,years,fruit,raw,used,jars,revenue,cost,packaging=v.Packs.Paid,opening=balance,closing=v.F.Money,bytes,elapsedMs=clock.ElapsedMilliseconds}));
+            }
+        }
+        var db=Valley.Library;
+        var watch=Stopwatch.StartNew();int hits=0;
+        long allocated=GC.GetAllocatedBytesForCurrentThread();
+        for(int i=0;i<10000;i++)hits+=db.Search(i%2==0?"Apfel":"Beet",playable:i%3==0).Count();
+        Console.WriteLine(JsonSerializer.Serialize(new{queries=10000,entries=db.Cards.Count,hits,elapsedMs=watch.ElapsedMilliseconds,allocatedBytes=GC.GetAllocatedBytesForCurrentThread()-allocated}));
+    }
+}

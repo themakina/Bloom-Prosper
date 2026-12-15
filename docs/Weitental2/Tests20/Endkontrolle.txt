@@ -1,0 +1,66 @@
+0.2.0.20 · Linux · Quelle der Spielauslieferung d89ae41d838ecc9006c12d5909529b578a71950e
+Interne Wiederholung am Stand 1f7821883671b635d6e528197431361131fa334f. Beide Exporte getrennt, gleicher Spielcode.
+Das zweite Archiv dient der Gegenprüfung. Für den Download gilt die folgende Prüfsumme.
+SHA256 6e8a042d72ebabccc8cae603b1839d22893e68998e8b19901aa8288b14a00cc0 Bloom-Prosper-0.2.0.20-Windows-x64.zip
+
+Wiederanlauf ab Gartenlauf nach Wechsel der Ausführungsumgebung bei gleichem Git-Stand 1f7821883671b635d6e528197431361131fa334f
+OK Einzelfreigabe · 41 Änderungen an Symbole und Teststellen gebunden
+OK Archiv · Abstammung, unveränderte Referenzen, 3124 Wortlaute, 364 Definitionen, 935 C#-Symbole und Skripte
+OK Register · 2226 Original-IDs · 124 Themen · 47 Statusabweichungen · 12 Fehlerfälle erkannt
+OK Beziehungen · 342 Vorbezüge, 14 Wechsel, 1884 neue Zuordnungen, 30 UI-Abschnitte, 7 Fehlerfälle erkannt
+OK Archivschutz · 25 Negativproben für Inhalte, Zeit, Standorte, Darstellung, Referenz, Datenänderung und Codeübernahme
+OK Qualität · 30 technische und 41 grafische Abschnitte · 3 Fehlerfälle
+OK Roslyn release-0.2.0.19 174 Dateien 1957 Routinen mit Rumpf 223 Typen 0 Duplikatgruppen 11 Projekte ohne Kreis
+OK Roslyn HEAD 175 Dateien 1973 Routinen mit Rumpf 223 Typen 0 Duplikatgruppen 11 Projekte ohne Kreis
+OK Messvergleich · 6 Orte · 24 Läufe · 288 Bildzeiten · gleiche Kameras und Spielzustände je Ort
+OK Rückkehr · 24 Wechsel · gleiche Zustände und Node-Anzahlen je Ort · Prozessbytes am Start 920137728 1571278848 1573588992 1611206656
+OK Messdaten · vier Profile, 24 Szenenwechsel, Zeitwerte, Rückkehr, Eingangsdatei und Mediensperre
+OK PowerShell · Syntax und synthetische Bildzeiten einschließlich Tiefwert und ungültiger Daten
+OK vier kontrollierte Fehlereinbauten
+OK Botanik · alle 231 Originalnamen, Quellbezüge, Freigaben und Taxonverweise
+OK Filterlogik · Node mit simulierten DOM-Elementen · Suche, Alt-ID, Rückverweis, Priorität, Status, Archiv, HF-IDs und Quellvergleich, Art, Geltung, Dichte, Konflikt, Umlaute, Seitenwechsel und alle 17 Abschnitte des Systemauftrags
+OK Bloom Content · 32 Kataloge, 515 Einträge
+OK Katalogabgleich · 32 Kataloge · 515 122 15 0
+OK Bloom Content · Studio, Kataloge und acht Obstversuche über je 25 Jahre
+OK Simulation Lab · Fortsetzen und Manipulationsproben
+OK Betriebsvergleich · 728 Auswahlen · 2688 Kassen und Warenbilanzen · Vorzeichen, Welt, Zeitraum und Mengen geprüft
+OK Marktplatz · 3 Distanzen, 2 Blickrichtungen, 240 Bildzeiten und derselbe Spielstand
+OK Profil · Handstart, sechs Beete, 200 Bildzeiten, 10 Fensteröffnungen und beide 1%-Werte rekonstruiert
+OK Gegenprobe · gleiche Bildgröße, Hof- und Szenengröße bei gleichzeitiger Laborlast
+OK Messungen · 4 × 28 Kernproben mit je 250 Aufrufen und 4 × 448 Zielvergleichen reproduziert
+OK Langvergleich · 4 × 5.600 Entscheidungen · 244434 Angebote · 14527 Aufträge · keine Überschreitung
+OK Zeitfenster · 21504 Tagesentscheidungen · 234329 Angebote · 14236 Aufträge · 12 Überschreitungen vor der Korrektur, danach keine
+OK Betriebsvergleich · 14 Zeitpunkte × 32 Welten × 6 Strategien · Anschaffungen, Energierechnung und Nährstoffrücklauf
+OK Handstart · 32 Welten mit je sechs Strategien aus 32,00 € und jährlichem Laden. 192 Reihen im Exportkern wiederholt.
+OK Waren · 64 × 5 Jahre · 96902 Zugänge = 83896 Verkäufe + 12492 Verluste + 514 Bestand · 53690 Speicherproben · Prüfsummen reproduziert
+OK Waren · 24 × 100 Jahre · 724152 Zugänge = 631027 Verkäufe + 92877 Verluste + 248 Bestand · 402150 Speicherproben · Prüfsummen reproduziert
+OK Exportkern · 64 Umläufe über fünf Jahre und zwei unterschiedliche Jahrhundertproben mit gleichem Endstand
+OK Gegenprobe · 48 Jahrhundertläufe mit den neu gebauten Testassemblies, alle Abschlüsse und Prüfsummen reproduziert
+OK Vorlagen · gleiche Waren, Erlöse, Wegezahl und Energiebilanz mit und ohne Vorlagen · 126502 Nachtprognosen · 19200 Zeitvergleiche
+OK Negativproben · Bestandsfehler, Cent-Abweichung, falscher Verbrauch und falscher Seed abgewiesen
+OK Kontrolllauf · 5 Transportarten, 6 Gartenstrategien und gespeicherte Pläne einschließlich Hash
+OK Gießvergleich · 15 Fünfjahresläufe, 75 Wiederaufnahmen, Geld und Absatz je Gartentyp gleich
+OK Gartenbetriebe · fünf Zeitreihen über je 100 Jahre mit laufendem Verkauf
+OK Pflanzenbuch · zehn Kulturen und Fruchtwechsel über je 100 Jahre, 1.100 Neustarts
+OK Wachstum · fünf Bestandsgrößen bis 10000 Beete, jeweils fünf Messungen ohne Rendering
+OK Teichbetriebe · zwölf Zehnjahresläufe mit Fang, Pflege, Marktverkauf und 240 Neustarts der Simulation
+OK Spieltests · 91 Kennungen, darunter der Bestand der Vorversion
+OK PowerShell · Linux-Client mit Neuladen, Centbeträge, Fehlersperren und Zeitgrenze
+OK Spieleexport 1f7821883671b635d6e528197431361131fa334f 64847ab6951eee40875ec5e9d53f567d329d40a24cdb5a8b9071e3b220d77fc0 Windows-Ausführung bleibt offen.
+BloomAndProsper.dll · 2595 identische IL-Methoden · Git-Kennungen enthalten True
+Tal.Core.dll · 3146 identische IL-Methoden · Git-Kennungen enthalten True
+Bloom.Core.dll · 319 identische IL-Methoden · Git-Kennungen enthalten True
+196/199 Dateien bytegleich.
+
+{
+  "Core": {
+    "betreten": 140,
+    "messbar": 140
+  },
+  "TalCore": {
+    "betreten": 626,
+    "messbar": 626
+  },
+  "ohne_Messpunkt": 204,
+  "verlorene_Aufrufe": []
+}

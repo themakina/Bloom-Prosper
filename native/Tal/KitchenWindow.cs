@@ -1,0 +1,121 @@
+using Godot;
+using Bloom;
+namespace Tal;
+
+public partial class Hud
+{
+    // One scalable vector drawing for toolbar, market and workshop.
+    void JarIcon(string key,float x,float y,float size)
+    {
+        float s=size/100;
+        Color red=new(key switch{"broth"=>"b57223","aspic"=>"557977","sauce"=>"c44623","peasoup"=>"779a35","beanjar"=>"487d3c","zucjar"=>"b9a03b",_=>"932046"});
+        void Part(float a,float b,float w,float h,string html,int corners=8)=>
+            Box(x+a*s,y+b*s,w*s,h*s,new Color(html),Math.Max(1,(int)(s*corners)));
+        if(Valley.Library.Recipes.TryGetValue(key,out var product))red=new(product.Cooking!.Color);
+        if(Valley.Library.Packaging.GetValueOrDefault(product?.Pack??key)?.Container is {} jar){
+            if(product==null)red=new("c1d9cf");
+            if(jar.Bottle){
+                Part(-12,-44,24,36,"466758");Part(-9,-42,18,40,"dceae4");
+                Part(-24,-21,48,69,"446352",12);Part(-21,-18,42,63,"ecf4ec");
+                Box(x-18*s,y-15*s,36*s,57*s,red,4);
+                Part(-13,-49,26,10,"d99932",2);Part(-21,-3,42,30,"ffedc1",3);
+                DrawCircle(new(x,y+12*s),s*9,red);Part(-16,-12,4,50,"ffffff90",1);return;
+            }
+            if(jar.Ml<300)s*=.83f;
+        }
+        Part(-34,-35,68,80,"446352",14);
+        Part(-31,-32,62,74,"dae8da",12);
+        Box(x-28*s,y-26*s,56*s,65*s,red,Math.Max(1,(int)(s*10)));
+        Part(-31,-44,62,16,"855124",5);
+        Part(-31,-46,62,12,"efab40",4);
+        Part(-25,-43,46,3,"ffda77",1);
+        Part(-27,-13,54,38,"ffedc1",5);
+        DrawCircle(new(x,y+7*s),s*13,red);
+        DrawLine(new(x,y),new(x+6*s,y-7*s),Green,Math.Max(1,6*s),true);
+        Part(-24,-24,5,51,"fffeea91",2);
+    }
+
+    int recipePage,applePage=-1;
+    void KitchenWindow(Site kitchen)
+    {
+        var w=V.Stove(kitchen.Id)!;
+        bool free=V.Player.Jobs.Count==0&&V.Player.Next==null;
+        Modal(148,78,1304,725,$"Verarbeitung   /   Tag {F.Day}    /    {Euro.Show(F.Money)}","Einkochküche");
+        T($"Vorrat   {V.Stock} / {V.Capacity}     ·     Wasser   {Litres(S.Water.Can)} in der Kanne",672,139,513,19,Green,false,false,true);
+        Button(1206,109,141,46,"Betrieb",()=>App.Open("farm"));
+
+        Button(181,199,145,40,"Klassiker",()=>{recipePage=0;applePage=-1;},applePage<0&&recipePage==0,control:"Obst und Gemüse");
+        Button(335,199,97,40,"Fisch",()=>{recipePage=1;applePage=-1;},applePage<0&&recipePage==1);
+        var fresh=Flora.Profiles.Values.Where(p=>p.Process!=null).Select(p=>p.Process!.Key).ToArray();
+        int pages=(fresh.Length+1)/2;
+        Button(441,199,177,40,recipePage<2?"Gartenernte  ›":$"Garten  {recipePage-1} / {pages}   ›",()=>{applePage=-1;recipePage=recipePage<2?2:2+(recipePage-1)%pages;},applePage<0&&recipePage>=2,control:"Gartenrezepte");
+        int ap=(Valley.Library.Recipes.Count+1)/2;
+        Button(627,199,228,40,applePage<0?"Apfelernte   ›":$"Apfelernte   {applePage+1} / {ap}   ›",()=>applePage=(applePage+1)%ap,applePage>=0,control:"Apfelrezepte");
+        int offset=0;
+        foreach(string key in applePage>=0?Valley.Library.Recipes.Keys.Skip(applePage*2).Take(2):recipePage==0?new[]{"jam","sauce"}:recipePage==1?new[]{"broth","aspic"}:fresh.Skip((recipePage-2)*2).Take(2)){
+            var good=Valley.Content.Goods[key];
+            int y=250+221*offset++;
+            Box(181,y,674,208,new("edf0e7"),16);
+            Icon(key,232,y+54,72);Icon(good.Input,259,y+76,43);
+            T(good.Name,299,y+32,302,23,Ink,false,true);
+            T($"{Nights(good.Nights)}   ·   {Valley.ShelfLife(key)} Tage haltbar",591,y+34,243,16,Green,false,false,true);
+            var quote=applePage>=0?V.ForecastBatch(key,1):null;
+            if(quote!=null){
+                T($"{good.Count} × Apfel   +   2 l   +   {Euro.Show(good.Cost)}",299,y+70,253,17,Fade);
+                Button(553,y+51,283,38,$"{quote.Vessel.Name}   ·   {quote.Empty}   ›",()=>OpenCatalog(quote.Vessel.Id,kitchen.Id),quote.NeedPurchase,size:16,control:"Gebinde "+key);
+            }else T($"{good.Count} × {good.Ingredient}   +   {Valley.PotWater} l Wasser   +   {Euro.Show(good.Cost)} je Glas",299,y+70,519,18,Fade);
+            for(int q=0;q<3;q++){
+                int quality=q,stock=V.FreeIngredient(good.Input,q);
+                bool enough=stock>=good.Count;
+                bool can=quote?.NeedPurchase!=true&&free&&enough&&w.Batches.Count<Workshop.Slots&&F.Money>=good.Cost&&S.Water.Can+S.Water.Well>=Valley.PotWater;
+                int x=200+214*q;
+                T(Valley.Content.Quality[q]+"   ·   "+stock+" / "+good.Count,x,y+113,198,17,enough?Green:Fade,true);
+                var plan=quote==null?null:V.ForecastBatch(key,q);
+                decimal price=plan?.ProductValue??V.Game.Price(key,q);
+                decimal raw=V.Game.Value(good.Input,q,good.Count);
+                string delta=Cash(plan?.Margin??price-raw-good.Cost);
+                T($"{(quote==null?"Glas":plan!.OutputGrade>q?"★":"Ware")} {Euro.Show(price)}   ·   {delta}",x,y+140,198,16,Ink,true);
+                Button(x,y+156,198,39,quote?.NeedPurchase==true?"Gebinde fehlt":enough?"Ansetzen":"Zutaten fehlen",()=>{
+                    if(App.Act(V.Prepare(kitchen.Id,key,quality)))App.Open("");
+                },true,can,false,17,"Kochen "+key+" "+q);
+            }
+        }
+        Hint(applePage>=0?"Gebinde anklicken zum Einkauf. ★ Bessere Güte bei passender Sorte. Vergleich zum Frischverkauf inkl. Herd und Gebinde zum Einzelpreis.":"Der Vergleich nutzt die heutigen Dorfpreise für ein Glas und die Rohware abzüglich der Kosten. Der Preis kann sich bis zum Verkauf ändern.",187,711,653,Fade,17,23);
+        Box(881,201,535,565,Pine,18);
+        T("Am Herd",908,245,268,26,Milk,false,true);
+        T($"{w.Batches.Count} / 3 Plätze",1191,245,195,18,Sub,false,false,true);
+        int eta=0;
+        for(int i=0;i<Workshop.Slots;i++){
+            int y=278+i*111;
+            Box(903,y,489,101,Slate,12);
+            if(i>=w.Batches.Count){
+                T("Freier Platz",925,y+50,431,18,Sub,true);continue;
+            }
+            int id=w.Batches[i];
+            var b=V.Pot(id)!;var g=Valley.Content.Goods[b.K];
+            Icon(b.K,943,y+49,57);
+            T(g.Name,989,y+26,239,19,Milk,false,true);
+            T(Valley.Content.Quality[b.Q]+(V.Packs.Origins.TryGetValue(id,out var origin)?" · "+Valley.FruitName(origin):""),989,y+50,221,16,Sub);
+            if(b.Left==0){
+                int left=w.Ready[id]+Valley.ShelfLife(b.K)-1-F.Day;
+                T(left==0?"Heute abholen und verkaufen":$"Haltbar bis Tag {F.Day+left}",989,y+76,226,16,left==0?Coral:Ochre);
+                Button(1225,y+29,147,44,V.Stock<V.Capacity?"Abholen":"Lager voll",()=>{
+                    if(App.Act(V.FetchJar(kitchen.Id,id)))App.Open("");
+                },true,free&&V.Stock<V.Capacity,true,17,"Abholen "+id);
+            }else{
+                bool current=eta==0;eta+=b.Left;
+                T(current?"In Arbeit":"Wartet",1211,y+34,165,18,current?Ochre:Sub,false,false,true);
+                T("Fertig an Tag "+(F.Day+eta),1211,y+64,165,16,Milk,false,false,true);
+                Box(988,y+75,193,7,Deep,3);
+                if(g.Nights>b.Left)Box(988,y+75,193*(g.Nights-b.Left)/g.Nights,7,Ochre,3);
+            }
+        }
+        string message=!free?"Deine Figur ist beschäftigt. Warte, bis sie frei ist.":
+            w.Batches.Count==3?"Alle Plätze sind belegt. Hole fertige Gläser ab, um Platz zu schaffen.":
+            S.Water.Well+S.Water.Can<Valley.PotWater?"Wasser fehlt. Der Brunnen füllt sich über Nacht.":
+            "Pro Küche arbeitet ein Herd. Die Figur holt bei Bedarf Wasser und verarbeitet die älteste passende Ware.";
+        Hint(message,910,639,469,Milk,18,24);
+        Button(904,704,235,43,"Küche ansehen",()=>Visit(kitchen),false,true,true);
+        Button(1151,704,239,43,"Zum Handel",()=>App.Open("shop"),false,true,true);
+    }
+}

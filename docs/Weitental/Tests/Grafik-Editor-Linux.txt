@@ -1,0 +1,12 @@
+WARNING: Can't obtain the XDG decoration manager. Libdecor will be used for drawing CSDs, if available.
+WARNING: Can't obtain the XDG activation global. Attention requesting won't work!
+WARNING: FIFO protocol not found! Frame pacing will be degraded.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+OK VIEW start
+OK VIEW ready
+OK VIEW market
+OK VIEW village
+OK VIEW garden
+OK VIEW sale
+OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg
+Destroyed window 0

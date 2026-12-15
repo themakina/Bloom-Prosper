@@ -1,0 +1,8 @@
+OK isolated/Tal-1.bloomtal · Tag 2, 184 Objekte, 32.00 EUR · bytegleich · E3109A83D5133B09
+OK isolated/Tal-1.bloomtal.bak · Tag 1, 184 Objekte, 32.00 EUR · bytegleich · B7D7E2578C985420
+OK isolated/Tal-3.bloomtal · Tag 3, 184 Objekte, 32.00 EUR · bytegleich · 999284BB6B78F7B6
+OK tool-playthrough/Tal-2.bloomtal · Tag 2, 183 Objekte, 32.00 EUR · bytegleich · 1BB59F4DACD98E38
+OK tool-playthrough/Tal-2.bloomtal.bak · Tag 2, 183 Objekte, 32.00 EUR · bytegleich · 6E92ABAE6F704AF2
+OK tool-playthrough/Tal-3.bloomtal · Tag 2, 186 Objekte, 32.00 EUR · bytegleich · 24A59A2DC1084388
+OK tool-playthrough/Tal-3.bloomtal.bak · Tag 1, 186 Objekte, 32.00 EUR · bytegleich · 5E3F53CB8360A52C
+OK 7 unterschiedliche Teststände aus 0.2.0.12 · Laden und unverändertes Schreiben mit 0.2.0.13

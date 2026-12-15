@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#406b43">
+<title>Bloom &amp; Prosper – Deine Welt, dein Hof</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<div id="back"></div>
+<canvas id="farm" aria-label="Spielbarer Hof. Mit WASD oder den Pfeiltasten laufen. Mit 1 bis 8 ein Werkzeug wählen. H öffnet die Hilfe." tabindex="0"></canvas>
+<div id="hud">
+ <div id="top"></div>
+ <nav id="nav" aria-label="Hofmenüs"></nav>
+ <div id="quick"></div>
+ <div id="tools" role="toolbar" aria-label="Werkzeuge"></div>
+ <div id="tray"></div>
+ <div id="camera"></div>
+</div>
+<div id="return" hidden><button data-do="capture">Foto speichern</button><button data-do="photo">Zurück zum Spiel</button></div>
+<aside id="tip" hidden></aside>
+<div id="notice" role="status" hidden></div>
+<div id="shade" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="modalName"></section></div>
+<input type="file" id="import" accept=".json,application/json" hidden>
+<div id="loading"><h1>Bloom &amp; Prosper</h1><p>Die Sonne geht auf …</p></div>
+<noscript>Bitte aktiviere JavaScript in deinem Browser.</noscript>
+<script>/* PROGRAM */</script>
+</body></html>

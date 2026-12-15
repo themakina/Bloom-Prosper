@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "innen",
+  "name": "Möbel und Innenausstattung",
+  "minimum": 1000,
+  "maximum": 2000,
+  "topic": "BP-021",
+  "entries": [
+    {
+      "id": "innen.theke",
+      "name": "Verkaufstheke",
+      "section": "Handel",
+      "links": [
+        "werk.waage"
+      ],
+      "source": "spiel",
+      "description": "Kundenfront von Nachfüllseite trennen und Auslage nach Gebinden planen."
+    },
+    {
+      "id": "innen.kuehlung",
+      "name": "Kühltheke",
+      "section": "Kältetechnik",
+      "links": [
+        "netz.zaehler"
+      ],
+      "source": "spiel",
+      "description": "Zeitlich begrenzte Präsentation empfindlicher Chargen. Verbrauch je Öffnungsdauer verfolgen."
+    },
+    {
+      "id": "innen.bank",
+      "name": "Werkbank",
+      "section": "Werkstatt",
+      "links": [
+        "stoff.holz"
+      ],
+      "source": "spiel",
+      "description": "Arbeitsfläche und Werkzeugaufnahme bestimmen parallel mögliche Tätigkeiten."
+    },
+    {
+      "id": "innen.tisch",
+      "name": "Sortiertisch",
+      "section": "Verarbeitung",
+      "links": [
+        "stoff.stahl"
+      ],
+      "source": "spiel",
+      "description": "Früchte nach Qualität sortieren. Ausschuss getrennt wiegen."
+    },
+    {
+      "id": "innen.sitz",
+      "name": "Sitzbank",
+      "section": "Aufenthalt",
+      "links": [
+        "stoff.holz"
+      ],
+      "source": "spiel",
+      "description": "Pausenplatz und Besucherstation mit barrierefreiem Vorbereich."
+    },
+    {
+      "id": "innen.regal",
+      "name": "Kistenregal",
+      "section": "Lager",
+      "links": [
+        "pack.kiste"
+      ],
+      "source": "spiel",
+      "description": "Traglast und lichte Fachbreite bestimmen nutzbare Lagerplätze."
+    },
+    {
+      "id": "innen.pc",
+      "name": "Büroarbeitsplatz",
+      "section": "Verwaltung",
+      "links": [
+        "beruf.handel"
+      ],
+      "source": "spiel",
+      "description": "Ort für Lieferverträge und Auswertungen. Normale Preisabfrage bleibt frei."
+    },
+    {
+      "id": "innen.labor",
+      "name": "Probentisch",
+      "section": "Labor",
+      "links": [
+        "werk.messer"
+      ],
+      "source": "spiel",
+      "description": "Beschriftete Bodenproben nach Standort sortieren und Messungen dokumentieren."
+    }
+  ]
+}

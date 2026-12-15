@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "ereignis",
+  "name": "Ereignisbausteine",
+  "minimum": 1500,
+  "maximum": 3000,
+  "topic": "BP-088",
+  "entries": [
+    {
+      "id": "ereignis.frost",
+      "name": "Spätfrostwarnung",
+      "section": "Wetter",
+      "links": [
+        "region.huegel"
+      ],
+      "source": "spiel",
+      "description": "Nur bei lokaler Frostprognose und empfindlicher Blüte melden. Schäden erst nach gemessener Kälte."
+    },
+    {
+      "id": "ereignis.fest",
+      "name": "Apfeltag",
+      "section": "Veranstaltung",
+      "links": [
+        "dienst.markt"
+      ],
+      "source": "spiel",
+      "description": "Bei ausreichender regionaler Ernte anmelden. Standplätze und Besucherbudgets begrenzen Absatz."
+    },
+    {
+      "id": "ereignis.leer",
+      "name": "Engpass bei Leergut",
+      "section": "Handel",
+      "links": [
+        "pack.klein"
+      ],
+      "source": "spiel",
+      "description": "Offener Bedarf übersteigt den verfügbaren Bestand. Einkauf oder Verkauf frischer Ware anbieten."
+    },
+    {
+      "id": "ereignis.ausfall",
+      "name": "Verspätete Abholung",
+      "section": "Logistik",
+      "links": [
+        "firma.kurier"
+      ],
+      "source": "spiel",
+      "description": "Verpasst eine Tour das Lieferfenster, verbleibt die Charge beim Besitzer und altert weiter."
+    },
+    {
+      "id": "ereignis.lehre",
+      "name": "Ausbildung im Dorf",
+      "section": "Lebenslauf",
+      "links": [
+        "person.mechaniker"
+      ],
+      "source": "spiel",
+      "description": "Nur bei freier Betreuung und passendem Berufswunsch. Ausbildungszeit bindet Werkstattkapazität."
+    },
+    {
+      "id": "ereignis.nachbar",
+      "name": "Gemeinsame Ernte",
+      "section": "Nachbarschaft",
+      "links": [
+        "person.gaertner"
+      ],
+      "source": "spiel",
+      "description": "Gute Beziehung und freie Zeit ermöglichen ein Angebot. Keine Ernte vor tatsächlicher Arbeit."
+    },
+    {
+      "id": "ereignis.versuch",
+      "name": "Auswertung im Labor",
+      "section": "Forschung",
+      "links": [
+        "firma.labor"
+      ],
+      "source": "spiel",
+      "description": "Eine Meldung setzt eine abgeschlossene Messreihe voraus und verweist auf deren Ergebnis."
+    }
+  ]
+}

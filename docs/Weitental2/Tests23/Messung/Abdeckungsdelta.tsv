@@ -1,0 +1,33 @@
+Pfad	Symbol	Checks alt	TalTests alt	Vereinigung alt	Checks neu	TalTests neu	Vereinigung neu
+native/TalCore/BuildingSupply.cs	Tal.Valley.NeededPacks(PartCount,bool)	–	–	–	0	1	1
+native/TalCore/DiscoverySearch.cs	Tal.DiscoverySearch.Letters(string)	–	–	–	0	1	1
+native/TalCore/DiscoverySearch.cs	Tal.DiscoverySearch.Prepare(string)	–	–	–	0	1	1
+native/TalCore/DiscoverySearch.cs	Tal.DiscoverySearch.Query.Length	–	–	–	0	1	1
+native/TalCore/DiscoverySearch.cs	Tal.DiscoverySearch.Query.Query(string [  ],string [  ] ?)	–	–	–	0	1	1
+native/TalCore/DiscoverySearch.cs	Tal.DiscoverySearch.Rank(string,string,Query)	–	–	–	0	1	1
+native/TalCore/DiscoverySearch.cs	Tal.DiscoverySearch.Umlauts(string)	–	–	–	0	1	1
+native/TalCore/Glossary.cs	Tal.Glossary.Keywords(string)	–	–	–	0	1	1
+native/TalCore/Glossary.cs	Tal.Glossary.Read()	–	–	–	0	1	1
+native/TalCore/Glossary.cs	Tal.Glossary.Search(string,string)	–	–	–	0	1	1
+native/TalCore/Provision.cs	Tal.Valley.ReceivingSpace(SupplyItem,int)	–	–	–	0	1	1
+native/TalCore/SeedDemand.cs	Tal.Valley.PlanSeed(string,int,int)	–	–	–	0	1	1
+native/TalCore/SeedDemand.cs	Tal.Valley.PlanSeed(string,int,int).Price(int,int)	–	–	–	0	1	1
+native/TalCore/ShopFloor.cs	Tal.Valley.AtCounter(List < BasketLine >,int)	–	–	–	0	1	1
+native/TalCore/ShopFloor.cs	Tal.Valley.SetCartLimit(decimal ?)	–	–	–	0	1	1
+native/TalCore/ShoppingRoute.cs	Tal.ShoppingGap.Open	–	–	–	0	1	1
+native/TalCore/ShoppingRoute.cs	Tal.Valley.PackAt(BasketLine)	–	–	–	0	1	1
+native/TalCore/ShoppingRoute.cs	Tal.Valley.PlanShopping(int,bool,bool)	–	–	–	0	1	1
+native/TalCore/ShoppingRoute.cs	Tal.Valley.PlanShopping(int,bool,bool).FinishRoute(string)	–	–	–	0	1	1
+native/TalCore/ShoppingRoute.cs	Tal.Valley.PlanShopping(int,bool,bool).Leg(TaskOrder)	–	–	–	0	1	1
+native/TalCore/ShoppingRoute.cs	Tal.Valley.ShoppingTarget(int,bool)	–	–	–	0	1	1
+native/TalCore/ShoppingRoute.cs	Tal.Valley.StartShopping(ShoppingRoute)	–	–	–	0	1	1
+native/TalCore/ShoppingRoute.cs	Tal.Valley.SuggestedCart(int,bool)	–	–	–	0	1	1
+native/TalCore/ShoppingRoute.cs	Tal.Valley.ValidShelfQueue(List < TaskOrder >)	–	–	–	0	1	1
+native/TalCore/Walkthrough.cs	Tal.GuidanceOptions.Progress(string)	–	–	–	0	1	1
+native/TalCore/Walkthrough.cs	Tal.Valley.AdvanceLesson(bool)	–	–	–	0	1	1
+native/TalCore/Walkthrough.cs	Tal.Valley.AfterAction(string,string,string)	–	–	–	0	1	1
+native/TalCore/Walkthrough.cs	Tal.Valley.Increased(string)	–	–	–	0	1	1
+native/TalCore/Walkthrough.cs	Tal.Valley.InitialValue(string)	–	–	–	0	1	1
+native/TalCore/Walkthrough.cs	Tal.Valley.RecordStep(string)	–	–	–	0	1	1
+native/TalCore/Walkthrough.cs	Tal.Valley.SkipLesson()	–	–	–	0	1	1
+native/TalCore/Walkthrough.cs	Tal.Valley.VisitGuideView(string)	–	–	–	0	1	1

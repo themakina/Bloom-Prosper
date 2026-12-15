@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "stil",
+  "name": "Gartenstile",
+  "minimum": 20,
+  "maximum": 40,
+  "topic": "BP-018",
+  "entries": [
+    {
+      "id": "stil.wiese",
+      "name": "Streuobstwiese",
+      "section": "Extensiv",
+      "links": [
+        "saat.jungapfel",
+        "wild.mauer"
+      ],
+      "source": "streifen",
+      "description": "Lockere Baumgruppen mit blühenden Zwischenräumen. Arbeitsgassen mitplanen."
+    },
+    {
+      "id": "stil.hof",
+      "name": "Küchengarten",
+      "section": "Hausgarten",
+      "links": [
+        "mittel.kompost",
+        "werk.schnur"
+      ],
+      "source": "spiel",
+      "description": "Kurze Wege vom Brunnen zur Küche. Reihen und freie Kräuterinseln kombinieren."
+    },
+    {
+      "id": "stil.terrasse",
+      "name": "Terrassengarten",
+      "section": "Hang",
+      "links": [
+        "dekor.stein",
+        "netz.tropf"
+      ],
+      "source": "spiel",
+      "description": "Mauern folgen dem Hang. Wasserzonen und sichere Verbindungen zwischen den Ebenen vorsehen."
+    },
+    {
+      "id": "stil.teich",
+      "name": "Naturteichgarten",
+      "section": "Wasser",
+      "links": [
+        "wild.frosch"
+      ],
+      "source": "frosch",
+      "description": "Flache vegetationsreiche Ufer mit besonnten Bereichen. Fischteich räumlich trennen."
+    },
+    {
+      "id": "stil.stauden",
+      "name": "Staudenhof",
+      "section": "Ziergarten",
+      "links": [
+        "dekor.pergola"
+      ],
+      "source": "stauden",
+      "description": "Gestaffelte Blühphasen rund um Sitzflächen und freie Blickachsen anlegen."
+    }
+  ]
+}

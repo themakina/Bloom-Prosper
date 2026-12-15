@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "id": "netz",
+  "name": "Infrastruktur",
+  "minimum": 300,
+  "maximum": 600,
+  "topic": "BP-044",
+  "entries": [
+    {
+      "id": "netz.ladung",
+      "name": "Ladepunkt",
+      "section": "Strom",
+      "links": [
+        "netz.akku"
+      ],
+      "source": "spiel",
+      "description": "Anschlussleistung und verfügbare Zeit begrenzen den Ladefortschritt."
+    },
+    {
+      "id": "netz.speicher",
+      "name": "Regenzisterne",
+      "section": "Wasser",
+      "links": [
+        "netz.filter"
+      ],
+      "source": "spiel",
+      "description": "Zulauf, Entnahme und Überlauf in Litern bilanzieren.",
+      "component": {
+        "label": "Faltspeicher",
+        "grams": 6000,
+        "millilitres": 9800,
+        "price": 29,
+        "shelf": 8,
+        "refill": 2,
+        "use": "Dichte Innenhülle und Anschlüsse des Regenbehälters."
+      }
+    },
+    {
+      "id": "netz.filter",
+      "name": "Siebfilter",
+      "section": "Wasser",
+      "links": [
+        "netz.tropf"
+      ],
+      "source": "spiel",
+      "description": "Durchfluss bei Verschmutzung reduzieren. Wartung benötigt Arbeitszeit."
+    },
+    {
+      "id": "netz.tropf",
+      "name": "Tropfschlauch",
+      "section": "Bewässerung",
+      "links": [
+        "netz.ventil"
+      ],
+      "source": "spiel",
+      "description": "Abstand der Auslässe und Länge bestimmen Bedarf und benetzte Reihen."
+    },
+    {
+      "id": "netz.ventil",
+      "name": "Zonenventil",
+      "section": "Steuerung",
+      "links": [
+        "netz.fuehler"
+      ],
+      "source": "spiel",
+      "description": "Nur aus verfügbarer Versorgung zuteilen. Auch manuell schaltbar.",
+      "component": {
+        "label": "Ventilsatz",
+        "grams": 1300,
+        "millilitres": 1500,
+        "price": 12,
+        "shelf": 16,
+        "refill": 5,
+        "use": "Absperrung mit Anschlüssen für Küche oder Regenstation."
+      }
+    },
+    {
+      "id": "netz.fuehler",
+      "name": "Bodenfühler",
+      "section": "Messung",
+      "links": [
+        "netz.zaehler"
+      ],
+      "source": "spiel",
+      "description": "Messwert mit Standort und Zeitpunkt. Kein Ersatz für Wasserzufuhr."
+    },
+    {
+      "id": "netz.zaehler",
+      "name": "Verbrauchszähler",
+      "section": "Messung",
+      "links": [
+        "netz.ventil"
+      ],
+      "source": "spiel",
+      "description": "Durchfluss über die Zeit integrieren und Verbrauch einer Zone zuordnen."
+    },
+    {
+      "id": "netz.trog",
+      "name": "Weidetränke",
+      "section": "Tierhaltung",
+      "links": [
+        "netz.ventil"
+      ],
+      "source": "spiel",
+      "description": "Verfügbares Wasser und Nachfüllrate begrenzen die Versorgung."
+    },
+    {
+      "id": "netz.pv",
+      "name": "Solarmodul",
+      "section": "Strom",
+      "links": [
+        "netz.richter"
+      ],
+      "source": "spiel",
+      "description": "Solardach mit Wechselrichter zur Eigenversorgung der Kühlzelle. Erzeugung nach Wetter und Jahreszeit. Kein Verkauf von Überschüssen."
+    },
+    {
+      "id": "netz.richter",
+      "name": "Wechselrichter",
+      "section": "Strom",
+      "links": [
+        "netz.akku"
+      ],
+      "source": "spiel",
+      "description": "Eingangsleistung und Umwandlungsverluste vom nutzbaren Wechselstrom trennen."
+    },
+    {
+      "id": "netz.akku",
+      "name": "Batteriespeicher",
+      "section": "Strom",
+      "links": [
+        "netz.ladung"
+      ],
+      "source": "spiel",
+      "description": "Speicherinhalt in kWh getrennt von Ladeleistung in kW verwalten."
+    }
+  ]
+}

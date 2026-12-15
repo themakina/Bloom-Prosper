@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "tier",
+  "name": "Nutz- und Haustiere",
+  "minimum": 20,
+  "maximum": 30,
+  "topic": "BP-052",
+  "entries": [
+    {
+      "id": "tier.huhn",
+      "name": "Haushuhn",
+      "section": "Geflügel",
+      "links": [
+        "bau.coop",
+        "ware.egg"
+      ],
+      "source": "spiel",
+      "description": "Im Stall leben einzelne Tiere. Futter, Tränke, Eier und Auslauf im Stall prüfen."
+    },
+    {
+      "id": "tier.ziege",
+      "name": "Hausziege",
+      "section": "Weide",
+      "links": [
+        "mittel.heu",
+        "bau.weidestall"
+      ],
+      "source": "ziege",
+      "description": "Kletter- und Bewegungsflächen sowie stabile Einfriedung einplanen. Milch als eigener Verwertungsweg."
+    },
+    {
+      "id": "tier.rind",
+      "name": "Hausrind",
+      "section": "Weide",
+      "links": [
+        "mittel.heu",
+        "bau.weidestall"
+      ],
+      "source": "rind",
+      "description": "Weidefläche, Winterfutter, Tränke und Betreuung bestimmen die mögliche Herdengröße."
+    },
+    {
+      "id": "tier.schaf",
+      "name": "Hausschaf",
+      "section": "Weide",
+      "links": [
+        "mittel.heu",
+        "ware.wolle"
+      ],
+      "source": "spiel",
+      "description": "Beweidung und Wolle kombinieren. Die Schur benötigt einen Dienst oder geschultes Personal."
+    },
+    {
+      "id": "tier.hund",
+      "name": "Hofhund",
+      "section": "Begleiter",
+      "links": [
+        "person.hirte"
+      ],
+      "source": "spiel",
+      "description": "Zeit für Bindung und Bewegung. Ein Hüteauftrag setzt Training voraus."
+    },
+    {
+      "id": "tier.biene",
+      "name": "Honigbiene",
+      "section": "Bestäuber",
+      "links": [
+        "stil.wiese",
+        "ware.honig"
+      ],
+      "source": "spiel",
+      "description": "Völker am Blütenangebot ausrichten. Tracht und Vorräte gemeinsam betrachten."
+    }
+  ]
+}

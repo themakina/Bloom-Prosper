@@ -1,0 +1,65 @@
+using Tal;
+if(args is ["--save-bench"]){SaveTrial.Run();return;}
+if(args is ["--integrity"]){IntegrityTests.Run();return;}
+if(args.Length==4&&args[0]=="--sales-paths"){LogisticsTests.PathWindow(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}
+if(args.Length==4&&args[0]=="--farm-years"){FarmSeasons.Run(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}
+if(args.Length==4&&args[0]=="--plan-years"){LogisticsTests.Matrix(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]),true);return;}
+if(args.Length==4&&args[0]=="--network-years"){LogisticsTests.Matrix(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}
+if(args.Contains("--centre")){HallTests.Run();return;}
+if(args.Contains("--market-run")){ProvisionTests.Run();return;}
+if(args.Contains("--quality")){PrecisionTests.Run();FinanceTests.Run();LogisticsTests.LotChecks();GuideTests.Run();WaterBookTests.Run();TrialTests.Run();ProvisionTests.Run();HallTests.Run();return;}
+if(args.Contains("--logistics")){LogisticsTests.Run();return;}
+if(args.Length==2&&args[0]=="--freight-years"){LogisticsTests.Years(int.Parse(args[1]));return;}
+if(args.Length>=2&&args[0]=="--catalog"){
+    if(args.Length==3)BloomContent.Candidate=Path.GetFullPath(args[2]);
+    var db=Valley.Library;
+    if(args.Length==3)ContentTests.Trial();
+    File.WriteAllText(args[1],System.Text.Json.JsonSerializer.Serialize(new{db.Groups,db.Sources,BloomContent.Stages},new System.Text.Json.JsonSerializerOptions(Bloom.Data.Json){IgnoreReadOnlyProperties=false,DefaultIgnoreCondition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,WriteIndented=true }));
+    Console.WriteLine($"OK Bloom Content · {db.Groups.Count} Kataloge, {db.Cards.Count} Einträge");return;
+}
+if(args.Length==2&&args[0]=="--orchard-years"){ContentTests.Years(int.Parse(args[1]));return;}
+if(args.Contains("--content")){ContentTests.Run();return;}
+if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}
+if(args.Contains("--flora")){BotanyTests.Run();return;}
+if(args.Contains("--pond")){FishingTests.Run();return;}
+PrecisionTests.Run();
+FinanceTests.Run();
+GuideTests.Run();
+WaterBookTests.Run();
+TrialTests.Run();ProvisionTests.Run();HallTests.Run();
+GardenRunTests.Run();
+LogisticsTests.Run();
+ContentTests.Run();
+BotanyTests.Run();
+ClockTests.Run();
+VillageTests.Run();
+PriceTests.Run();
+RequestTests.Run();
+GardenTrials.Run();
+ContinuityTests.Run();
+WayTests.Run();
+Console.WriteLine("OK Wege, Kollisionen und schnellere Strecken");
+WaterTests.Run();
+Console.WriteLine("OK Boden, Vorrat und Automatik");
+StoreTests.Run();
+IntegrityTests.Run();
+Console.WriteLine("OK Speicherung und Sicherung");
+PlayTests.Run();
+ExpansionTests.Run();
+LinearBuildTests.Run();
+ShapeTests.Run();
+ContourTests.Run();
+BearingTests.Run();
+TerrainTests.Run();
+PaletteTests.Run();
+RainTests.Run();
+Console.WriteLine("OK vom ersten Radieschen zur nächsten Parzelle");
+OrchardTests.Run();
+ZoneTests.Run();
+MigrationTests.Run();
+FlockTests.Run();
+WorkshopTests.Run();
+HaulTests.Run();
+DispatchTests.Run();
+RouteTrials.Run();
+FishingTests.Run();

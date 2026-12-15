@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bloom.Checks", "Checks\Bloom.Checks.csproj", "{662E15D4-0AA4-460B-8A01-9523D13AEF41}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BloomAndProsper", "Client\BloomAndProsper.csproj", "{879EF222-701B-4ECB-8697-EF451651CDC8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bloom.Core", "Core\Bloom.Core.csproj", "{528D6961-BD0A-4415-A188-B8AB391ABF77}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{662E15D4-0AA4-460B-8A01-9523D13AEF41}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{662E15D4-0AA4-460B-8A01-9523D13AEF41}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{662E15D4-0AA4-460B-8A01-9523D13AEF41}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{662E15D4-0AA4-460B-8A01-9523D13AEF41}.Release|Any CPU.Build.0 = Release|Any CPU
+		{879EF222-701B-4ECB-8697-EF451651CDC8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{879EF222-701B-4ECB-8697-EF451651CDC8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{879EF222-701B-4ECB-8697-EF451651CDC8}.Release|Any CPU.ActiveCfg = Debug|Any CPU
+		{879EF222-701B-4ECB-8697-EF451651CDC8}.Release|Any CPU.Build.0 = Debug|Any CPU
+		{528D6961-BD0A-4415-A188-B8AB391ABF77}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{528D6961-BD0A-4415-A188-B8AB391ABF77}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{528D6961-BD0A-4415-A188-B8AB391ABF77}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{528D6961-BD0A-4415-A188-B8AB391ABF77}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

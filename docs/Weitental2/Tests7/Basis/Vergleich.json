@@ -1,0 +1,53 @@
+{
+  "basis": "34f4351c4a3ae553ccc0dbe45a62c33429d0c3b8",
+  "stand": "73b2842385d741abae61684a5fca20325c1e3fe7",
+  "gemeinsam": "34f4351c4a3ae553ccc0dbe45a62c33429d0c3b8",
+  "exklusiv": [
+    0,
+    26
+  ],
+  "alt": {
+    "cs": 16,
+    "zeilen": 2369,
+    "methoden": 219,
+    "testmethoden": 15,
+    "pruefstellen": 54,
+    "inventar": {
+      "Quelle": 2226,
+      "Inhalt": 398
+    }
+  },
+  "neu": {
+    "cs": 81,
+    "zeilen": 16741,
+    "methoden": 1166,
+    "testmethoden": 173,
+    "pruefstellen": 599,
+    "inventar": {
+      "Quelle": 2226,
+      "Thema": 116,
+      "Inhalt": 398
+    }
+  },
+  "dateien": {
+    "M": 27,
+    "A": 281
+  },
+  "bereiche": {
+    "Sonstiges": 117,
+    "Register": 9,
+    "Spielstand": 2,
+    "Tests": 58,
+    "C#": 37,
+    "Grafik": 83,
+    "Animation": 2
+  },
+  "methoden": {
+    "unverändert": 216,
+    "geändert": 3,
+    "neu": 947
+  },
+  "blocker": [],
+  "modus": "Archivvergleich",
+  "grenzen": "Symbolvergleich inklusive lokaler Funktionen, expliziter Zugriffsmethoden und Primärkonstruktoren. Testinventar misst keine Laufzeitabdeckung. Fachliche Tests, Saves und Grafik separat prüfen."
+}

@@ -1,0 +1,2 @@
+Heimweg.bloomtal.after .world.journal.0 "Tag 1  ·  1 Stück eingelagert · noch 2 am Fachmarkt." → "Tag 1  ·  1 Stück entladen · 2 warten am Abholort."
+Teilentladung.bloomtal.after .world.journal.0 "Tag 1  ·  2 Stück verladen · unterwegs zum Haus." → "Tag 1  ·  2 Stück verladen · Fachmarkt → Hauslager."

@@ -1,0 +1,72 @@
+# Auftrag und Abschnitt | federführendes BP-Thema | Abnahmeauftrag | Reichweite der Prüfung bis 0.2.0.21
+TQ-01|113|Bestand, Verantwortungen, Abhängigkeiten und Risiken je Schicht erfassen.|Automatische C#-Inventur, manuelle Prüfung mit Schwerpunkt Speicherung und Grafik.
+TQ-02|113|Kleine Verantwortungsbereiche, Komposition, gekapselte Änderungen und verständliche Schnittstellen nachweisen.|SnapshotRules von der Dateiablage getrennt. Offene veränderbare Datenstrukturen.
+TQ-03|113|Große Klassen, verschachtelte Methoden, Kopplung und Sonderpfade fachlich prüfen.|Teilklassen zusammengezählt. Eingabe, Pose und Personenvalidierung priorisiert.
+TQ-04|115|Technische Schulden mit Auswirkung, Dringlichkeit, Status und Lösungsweg führen.|TECHNICAL_DEBT.md angelegt.
+TQ-05|113|Bestehende Systeme schrittweise verbessern und Altverhalten mit dem Hauptzweig vergleichen.|Kontrollierter Symbolvergleich und geprüfte Verschiebungen.
+TQ-06|113|Gleiche Regeln für Identität, Eigentum, Reservierung, Auftrag, Zeit, KI und Ressourcen verwenden.|Verkaufsgrenzen gemeinsam geprüft. Keine Generalfreigabe aller Akteure.
+TQ-07|064|Veraltete, konkurrierende, abgebrochene und fortgesetzte Vorgänge ohne Teilbuchung behandeln.|Generationsprüfung und konkurrierende Sitzungen im Speicherpfad geprüft.
+TQ-08|122|Cent, Mengen, Flächen, Kapazitäten, physikalische Einheiten und Toleranzen je Vorgang verifizieren.|128 deterministische Kaufentscheidungen sowie Kassen- und Umsatzgrenze. 25.074 Ratenpläne mit unabhängiger Ganzzahlrechnung und Mischbilanzen mit Teilentnahmen verglichen.
+TQ-09|115|SDK-Analyse, Nullable, Stil und begründete Warnungen reproduzierbar prüfen.|Empfohlene .NET-Analyse getrennt vom Standardbuild. Sicherheitsprüfung offen.
+TQ-10|115|Komplexität, Verschachtelung, Typen, Kopplung, Duplikate und Abdeckung zwischen Versionen vergleichen.|Roslyn-Näherung und Projektgraph. Keine Zertifizierung.
+TQ-11|117|Kern-, Integrations-, Grenz-, System-, Spiel-, Langzeit-, Speicher- und Bildtests nach Risiko kombinieren.|Eintrittsmessung für Kernmethoden. Zweigabdeckung offen.
+TQ-12|117|Aussagekraft der Tests durch eigene Sollwerte, Invarianten und kontrollierte Fehler belegen.|Vier gezielte Mutationen mit jeweils erwarteter Fehlermeldung erkannt.
+TQ-13|064|Konflikte um Maschinen, Chargen, Arbeit, Lieferungen, Kapazitäten, Umbau, KI und Speicherstände prüfen.|Sitzungskonflikte geprüft. Nicht verfügbare Maschinenkonflikte offen. Zusätzlich Verkauf, Verarbeitung, Essen, Transport und gesperrte Chargen gegeneinander geprüft.
+TQ-14|120|Teure Vollsuchen, doppelte Berechnungen, Navigation, Zustandskopien und UI-Arbeit messen.|Doppelten Weltaufbau beim Dekodieren entfernt. Beetindex und Lichtliste bei Revision.
+TQ-15|120|Speicher, Ereignisse, Zwischenspeicher, Langzeitsitzungen und Hintergrundaufgaben begrenzen und messen.|Messpuffer begrenzt. Ladeversuche mit RAM und Allokationen. Langzeit-GPU-Test offen.
+TQ-16|113|Godot-Lebenszyklen, Signale, Sichtbarkeit, Animation, Threads, Ressourcen und Szenen trennen.|MultiMesh und Shader geprüft. Szenenwechsel und native Freigabe weiter messen.
+TQ-17|101|Modelle, Maßstab, Materialien, Rig, Varianten und Detailstufen langfristig wiederverwenden.|Gemeinsame Feuchtematerialien und sektorielle Wiesen. Neue Figuren offen.
+TQ-18|110|Schema, Sicherung, Prüfsummen, Referenzen, laufende Aufträge, Konflikte und ältere Muster sichern.|Generationen, Sicherungskopie und gefälschter Bericht mit gültigem Hash geprüft. 17 Testdateien mit dem ausgelieferten Kern aus 0.2.0.20 verglichen, einschließlich kurzer Fortsetzung und beschädigter Kopien.
+TQ-19|082|Eingaben, Mods, Dateigrenzen und Modellvorschläge validieren. Fehler mit sicherem Rückfall erklären.|Spielstände geprüft. Lokale Modelle und beliebige Mods nicht abgenommen.
+TQ-20|118|Abhängigkeiten, Lizenzen, Versionsbindung, Verfügbarkeit, Risiken und Lieferumfang nachvollziehen.|Paket und eingebetteter Hof geprüft. Online-Sicherheitsabgleich offen.
+TQ-21|111|Dateien, Daten, Symbole, Regeln, Bilder, Tests und Verhalten gegen den vorherigen Stand sichern.|Fünf Verschiebungen über Paare aus Pfad, Symbol und Tokenhash verfolgt. Vier Signaturwechsel über beide Tokenprüfsummen zugeordnet.
+TQ-22|117|Bestand, Build, Analyse, Inhalte, Regressionen, Simulation, Prüfstände und Windows-Paket als Prozess wiederholen.|Prüfkette mit Rohzeiten, Zustandsprüfung, Roslyn und gezielten Fehlereinbauten. Vergleich der Messpunkte unabhängig von der Dateireihenfolge, bei fehlenden oder doppelten Einträgen Abbruch.
+TQ-23|121|Zweck, Nutzen, Entscheidungsfreiheit, Komfort und Darstellung kleiner und großer Betriebe prüfen.|Schaugarten und leerer Handstart getrennt. Menschliche Spielbewertung offen.
+TQ-24|121|Nach Änderungen eine interne Gegenprüfung auf Annahmen, Grenzfälle, Risiken und Folgekosten durchführen.|Interne Kontrolle dokumentiert. Externe Abnahme offen.
+TQ-25|115|Bericht mit Version, Git, Fehlern, Messwerten, Auslassungen, Risiken und nächsten Schritten erstellen.|CODE_QUALITY.md und Rohdaten.
+TQ-26|115|Qualitätsanforderungen, Entscheidungen, Schuld, Messungen und Tests dauerhaft verknüpfen.|Verbindliche Prüfkriterien im selben Register.
+TQ-27|121|Freigabe von Fachlogik, Speicherung, Integration, Bedienung, Darstellung, Messung und Abnahme abhängig machen.|Qualitätsachsen einzeln ausweisen, fehlende Abnahmen offenlassen.
+TQ-28|113|Technische Verbesserungen mit sichtbarer Weiterentwicklung koppeln.|Spielbarer Schaugarten verbindet Anzeige, Speicherung und Spielablauf.
+TQ-29|115|Geprüfte Funktionsgruppen als gemeinsame Entwicklungsstände ausliefern.|Spielbare Pakete bündeln. Gezielte Nachweise, knapper Bericht und risikogerechte Regression. Keine Medienpakete.
+TQ-30|121|Qualität, Spielbarkeit und Erweiterbarkeit über mehrere Jahrzehnte priorisieren.|Langzeitbeispiele sind Teilnachweise. Große Vollwelt offen.
+GQ-01|101|Realistische zeitgenössische 3D-Grafik mit Spielmechaniken weiterentwickeln.|Erster Verbund aus Landschaft, Profilen und Spielstand.
+GQ-02|101|Eigenständige Gegenwart mit gewachsenem und neuem deutschem Ortsbild bewahren.|Eigene vorhandene Architektur erhalten. Keine fremden Spielressourcen.
+GQ-03|120|Szenen, Renderer, Bildqualität, Schatten, CPU, Speicher und sichtbare Schwächen vergleichen.|Sechs echte Perspektiven. GPU und VRAM unbekannt.
+GQ-04|120|Compatibility, Forward+ und Mobile am gleichen Hof untersuchen. Rückfälle erkennen.|OpenGL gemessen. Vulkanstart scheiterte vor einer gültigen Messung.
+GQ-05|006|Eine weiter spielbare Referenz mit Garten, Brunnen, Stall- oder Wirtschaftsgebäude, Teich und Dorf bereitstellen.|F2-Schaugarten mit Schuppen und Gewächshaus. Weitere Gestaltungsarbeit offen.
+GQ-06|013|Organische Geländeübergänge, Bewirtschaftung, Ufer, Feuchte und Höhen nachvollziehbar machen.|Wiese, Ufer und Beetboden überarbeitet. Erosion offen.
+GQ-07|040|Materialfamilien für Erde, Gras, Holz, Stein, Wege, Bau und Wasser auf Nutzung und Regen abstimmen.|Elf geteilte Feuchtestufen mit Farbe und Rauheit. Vollständige PBR-Bibliothek offen.
+GQ-08|101|Dichte, Höhe, Farbe, Wind und saisonale Vielfalt der Wiesen ohne Eingriff in Nutzpflanzen skalieren.|Sektoren, MultiMesh und vier Dichten. Mahd und Trampelpfade offen.
+GQ-09|035|Wuchsformen, Blätter, Organe, Sorten und Familien botanisch unterscheidbar darstellen.|Bestand geprüft. Kein vollständiger neuer Artensatz.
+GQ-10|032|Saat, Keimung, Wachstum, Blüte, Reife, Ernte, Nachwuchs, Ruhe sowie Stress sicht- und prüfbar machen.|Bestandsstadien erhalten. Vollständige Folge je Art offen.
+GQ-11|034|Stamm, Krone, Fruchtbeladung, Schnitt und Alter an Apfelsorten und Jahreszeit koppeln.|Bestehender Apfelbaum im Referenzhof. Schnitt und artbezogene Abnahme offen.
+GQ-12|101|Moderne Nutz- und Wohngebäude mit glaubwürdigen Öffnungen, Haustechnik und Materialien ausarbeiten.|Bestandsmodelle im Vergleich. Noch kein vollständiger Austausch.
+GQ-13|021|Flexible Abmessungen, Anbauten, Fassaden, Nutzflächen, Zugang und Kollision konsistent abbilden.|Vorhandene Bauprobe. Größere Modulpalette offen.
+GQ-14|021|Nutzbare Innenräume mit variablen Wänden, Dachausblendung, Ausstattung und Arbeitsbereichen schaffen.|Ausbau offen.
+GQ-15|055|Zeitgemäße individuelle Figuren mit natürlicher Anatomie, Alters- und Kleidervarianten, Skelett und Rig schaffen.|Professioneller Ersatz bestehender Figuren offen.
+GQ-16|102|Bewegung, Arbeit, Tierpflege, Handel, Maschinen und Ruhe mit Blending, Boden- und Werkzeugkontakt verbinden.|Bestehende Abläufe erhalten. IK und bewegte Abnahme offen.
+GQ-17|060|Tätigkeiten und Warenbewegungen an Auftrag, tatsächlich verfügbares Material und Übergabe binden.|Transport- und Lieferablauf geprüft. Detailanimation offen.
+GQ-18|075|Modelle und Bewegung der Geräte einschließlich Antrieb, Hydraulik und Licht aus realen Parametern ableiten.|Zurückgestellte Fuhrparklogik bleibt inaktiv.
+GQ-19|050|Art, Rasse, Alter, Sozialverhalten und Versorgung ohne ausgeschlossene Arten plausibel darstellen.|Bestehende Hühner erhalten. Erweiterte Tieranimation offen.
+GQ-20|047|Licht, Wellen, Ufer, Tiefe, Klarheit, Vegetation, Fische und Wetter mit realen Gewässern verbinden.|Tiefenfarbe, Regenringe, Steine und Wasserqualität. Physikalische Brechung offen.
+GQ-21|103|Licht und Schattenrichtung vom Sonnenaufgang über Tag und Dämmerung bis zur Nacht abstimmen.|Tagesbogen mit Bewölkung, Nebel und vorhandenen Lichtquellen.
+GQ-22|103|Schattenauflösung, Reichweite und Übergänge skalieren. Biologische Beschattung erhalten.|Vier Entfernungen und Atlasgrößen. Flimmerprüfung auf GPU offen.
+GQ-23|103|Wettereffekte, Feuchtigkeit, Schnee, Nebel, Wind und Übergänge an Wetterdaten koppeln.|Wolkendecke, Regen, Schnee und Nebel teilweise. Gewitter und Pfützen offen.
+GQ-24|103|Austrieb, Blüte, Fruchtreife, Herbstlaub, Winterruhe und Frost artspezifisch darstellen.|Saisonaler Bestand. Weitere regionale Varianten offen.
+GQ-25|046|Atmosphäre durch passende Tiere, Partikel, Bewohner und Betrieb beleben, Dekoration kenntlich halten.|Vorhandene Vögel und neue Wiesen. Ausbaubedarf bei Insekten und Verkehr.
+GQ-26|114|Assets über Godot, Blender, glTF, Metadaten, LOD, Kollisionskörper und Lizenznachweise prüfen.|Keine neuen externen Modelle. Importvalidierung ausbauen.
+GQ-27|120|Vier wirksame, unterscheidbare Grafikprofile mit realen Messdaten anbieten.|Alle vier auf identischem Hof durchlaufen. Geräteabstimmung offen.
+GQ-28|132|Einzeloptionen, Rücknahme, Neustart und gültige Werte für Bildschirm, Material, Licht und Effekte unterstützen.|Zwölf Einzelwerte und Profilladen geprüft. Weitere Optionen offen.
+GQ-29|120|Instancing, Culling, Distanzen, Ressourcenfreigabe, Streaming und LOD mit gleichem Simulationsergebnis nutzen.|Sektoren, Distanz und Revisionen. HLOD und Streaming offen.
+GQ-30|119|Legion 5 und RTX 5080 samt gemeinsamem KI-Speicherbudget berücksichtigen.|Hardwaremessungen offen.
+GQ-31|117|Reproduzierbare Vorher-Nachher-Messungen mit Kamera, Zustand, Wetter, Einzelzeiten, Ressourcen und Grenzen erfassen.|Vier Profile in je sechs Ansichten. 24 weitere Szenenwechsel. Eingabelatenz, große Betriebe und GPU-Zähler offen.
+GQ-32|117|Zuschaltbare Bildzeitmessung und lokale Berichte mit verfügbaren Prozess- und Szenenzählern bereitstellen.|F3 und F7, maximal 600 Bilder. GPU, VRAM und aktive Animationszahl offen.
+GQ-33|100|Entfernung, Rotation, Neigung, Fokus, Verfolgung, Touchpad, Fotomodus und freie Betrachtung bewahren.|Steuerungsprobe unter Linux. Touchpad-Hardware offen.
+GQ-34|105|Lesbarkeit, Typografie, Vorschauen, interaktive Inspektoren und barrierearme Fenster verbessern.|Einstellungsfenster geprüft. Breitere Abnahme offen.
+GQ-35|101|Provisorische Modelle, Materialien und Übergänge mit höchstem sichtbaren Gewinn zuerst ersetzen.|Ufer und Gras weiterentwickelt. Figur und Nahtextur bleiben Schwachpunkte.
+GQ-36|114|Grafikvarianten, Animationen, Lizenz, Maßstab, Geräusch, Vorschau und Qualitätsstatus pro Inhalt verwalten.|Bestehender Studio-Abgleich. Grafische Vorschau und Rig-Prüfung offen.
+GQ-37|113|Wirksame Spielzustände sichtbar machen und visuelle Täuschungen ausschließen.|Bodenfeuchte, Klarheit, Wetter, Eigentum und Pflanzen am echten Hof.
+GQ-38|115|Grafische Arbeit nach Wirkung in spielbaren Paketen bündeln.|Grundlagen, Landschaft, Messsystem und Bedienung kombiniert.
+GQ-39|121|Gleiche Spielszenen aus mehreren Perspektiven vergleichen. Qualität, Animation und Leistung getrennt abnehmen.|Kamera, Zeitreihen und Weltprüfsummen automatisch prüfen. Keine Medienlieferung. Die visuelle Abnahme im Windows-Spiel bleibt offen.
+GQ-40|121|Aktuelle Ausrichtung, Inhalte, Ausschlüsse, manuelle Progression, UI und Historie erhalten.|Register, Git, Altentscheidungen und Startbedingungen mitprüfen.
+GQ-41|101|Nahansicht und Übersicht so gestalten, dass Beobachtung und Gestaltung dauerhaft Freude machen.|Spielerische Qualitätsabnahme offen.

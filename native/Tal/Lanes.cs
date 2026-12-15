@@ -1,0 +1,328 @@
+using Godot;
+using static System.MathF;
+namespace Tal;
+
+/// <summary>One cached, single-surface mesh per distinct neighbourhood. All connections
+/// use world axes. The caller places the model at the centre of its site.</summary>
+public static class Lanes
+{
+    static readonly ArrayMesh?[] gravel = new ArrayMesh?[256], timber = new ArrayMesh?[258];
+    static ShaderMaterial? stone,paving;
+    static StandardMaterial3D? oak;
+    static readonly Vector3 X=Vector3.Right, Y=Vector3.Up, Z=Vector3.Back;
+    const int N=1,E=2,S=4,W=8,NE=16,SE=32,SW=64,NW=128;
+    const float HalfRoot=.707106781187f;
+
+    public static Node3D Model(Site b,int mask,Relief? terrain=null)
+    {
+        mask &= 255;
+        if(b.Kind=="path"){var lane=new MeshInstance3D{
+            Mesh=OnSlope(gravel[mask]??=Road(mask),terrain,b),CastShadow=GeometryInstance3D.ShadowCastingSetting.Off
+        };
+        if(b.Pavers){
+            if(paving==null){
+                paving=(ShaderMaterial)stone!.Duplicate();
+                paving.SetShaderParameter("paving",true);
+            }
+            lane.MaterialOverride=paving;
+        }
+        return lane;}
+        // At a right-angle bend the two outer posts already connect through the corner.
+        // Never add a diagonal chord across that gap, nor cross-braces on a 2×2 block.
+        if((mask&(N|E))!=0)mask&=~NE;
+        if((mask&(S|E))!=0)mask&=~SE;
+        if((mask&(S|W))!=0)mask&=~SW;
+        if((mask&(N|W))!=0)mask&=~NW;
+        int k=mask==0?256+(b.Dir&1):mask;
+        return new MeshInstance3D{Mesh=timber[k]??=Rail(mask,b.Dir)};
+    }
+
+    static ArrayMesh OnSlope(ArrayMesh flat,Relief? terrain,Site b)
+    {
+        if(terrain==null)return flat;
+        float At(float dx,float dz)=>(float)terrain.Sample(b.X+dx,b.Z+dz);
+        float h=At(0,0);
+        using var a=flat.SurfaceGetArrays(0);
+        var vertices=a[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var normals=a[(int)Mesh.ArrayType.Normal].AsVector3Array();
+        bool changed=false;
+        for(int i=0;i<vertices.Length;i++){
+            float x=vertices[i].X,z=vertices[i].Z;
+            float y=At(x,z)-h;
+            vertices[i].Y+=y;
+            var slope=new Vector3(At(x-.04f,z)-At(x+.04f,z),0,At(x,z-.04f)-At(x,z+.04f))/.08f;
+            normals[i]=(normals[i]+slope*normals[i].Y).Normalized();
+            changed|=Abs(y)>.00001f;
+        }
+        if(!changed)return flat;
+        a[(int)Mesh.ArrayType.Vertex]=vertices;
+        a[(int)Mesh.ArrayType.Normal]=normals;
+        var road=new ArrayMesh();
+        road.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,a);
+        road.SurfaceSetMaterial(0,flat.SurfaceGetMaterial(0));
+        return road;
+    }
+
+    sealed class Geometry
+    {
+        readonly List<Vector3> pos=[],normal=[];
+        readonly List<Vector2> uv=[];
+        readonly List<Color> colors=[];
+        readonly List<int> indices=[];
+        public int Add(Vector3 p,Vector3 n,Vector2 u,Color color)
+        {
+            pos.Add(p);normal.Add(n);uv.Add(u);colors.Add(color);
+            return pos.Count-1;
+        }
+        public void Face(int a,int b,int c,Vector3 outside)
+        {
+            var n=(pos[b]-pos[a]).Cross(pos[c]-pos[a]);
+            if(n.LengthSquared()<1e-14f)return;
+            if(n.Dot(outside)>0)(b,c)=(c,b);
+            indices.Add(a);indices.Add(b);indices.Add(c);
+        }
+        public ArrayMesh Bake(Material material)
+        {
+            using var a=new Godot.Collections.Array();
+            a.Resize((int)Mesh.ArrayType.Max);
+            a[(int)Mesh.ArrayType.Vertex]=pos.ToArray();
+            a[(int)Mesh.ArrayType.Normal]=normal.ToArray();
+            a[(int)Mesh.ArrayType.TexUV]=uv.ToArray();
+            a[(int)Mesh.ArrayType.Color]=colors.ToArray();
+            a[(int)Mesh.ArrayType.Index]=indices.ToArray();
+            var mesh=new ArrayMesh();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,a);
+            mesh.SurfaceSetMaterial(0,material);
+            return mesh;
+        }
+    }
+
+    // Work in the square between four neighbouring cell centres. Split it among
+    // occupied centres on the perpendicular bisectors. This also covers a pure
+    // diagonal without leaving a corner-sized hole or overlapping another tile.
+    static ArrayMesh Road(int mask)
+    {
+        var g=new Geometry();
+        bool Has(int bit)=>(mask&bit)!=0;
+        int P(Vector3 p)=>g.Add(p+Y*.075f,Y,new(1,0),Colors.White);
+        int middle=P(Vector3.Zero);
+        void Fill(int a,int b)=>g.Face(middle,a,b,Y);
+        // Flat walking surface, a lightly rounded shoulder and a soft earth bank.
+        void Edge(int steps,Func<float,float,Vector3> curve,Vector3? seam=null)
+        {
+            int prev=0;
+            for(int i=0;i<=steps;i++){
+                float t=(float)i/steps;
+                var top=curve(t,.324f);
+                var edge=curve(t,.478f);
+                var outwards=(edge-top).Normalized();
+                int a=P(top);
+                g.Add(curve(t,.406f)+Y*.057f,(Y+outwards*.41f).Normalized(),new(.79f,0),Colors.White);
+                g.Add(edge-Y*.005f,(Y+outwards*.88f).Normalized(),new(0,0),Colors.White);
+                if(i!=0){
+                    Fill(prev,a);
+                    for(int j=0;j<2;j++){
+                        g.Face(prev+j,a+j,a+j+1,Y);
+                        g.Face(prev+j,a+j+1,prev+j+1,Y);
+                    }
+                }
+                prev=a;
+            }
+            if(seam.HasValue)Fill(prev,P(seam.Value));
+        }
+        // Both quadrants touching one open side must pick the same end radius.
+        // Widen the mouth for a diagonal continuation, tapering back into the run.
+        float Width(int side)=>side switch{
+            N=>Has(NE)&&!Has(E)||Has(NW)&&!Has(W)?1.26f:1,
+            E=>Has(NE)&&!Has(N)||Has(SE)&&!Has(S)?1.26f:1,
+            S=>Has(SE)&&!Has(E)||Has(SW)&&!Has(W)?1.26f:1,
+            _=>Has(NW)&&!Has(N)||Has(SW)&&!Has(S)?1.26f:1
+        };
+        void Quarter(Vector3 u,Vector3 v,int along,int across,int corner)
+        {
+            var cross=(u+v)*.5f;
+            if(Has(along)&&Has(across)){
+                int c=P(cross);Fill(P(.5f*u),c);Fill(c,P(.5f*v));return;
+            }
+            if(Has(across)){(u,v)=(v,u);(along,across)=(across,along);}
+            float w=Width(across);
+            if(Has(along)){
+                if(!Has(corner)){
+                    Edge(4,(t,r)=>u*(t*.5f)+v*(r*Mathf.Lerp(w,1,t*t*(3-2*t))),u*.5f);
+                }else{
+                    // Three occupied corners. Turn round the fourth in two mirrored arcs.
+                    Edge(4,(t,r)=>{
+                        float radius=1-r*Mathf.Lerp(w,1,t*t*(3-2*t));
+                        float a=t*PI*.25f;
+                        return v+(u*Sin(a)-v*Cos(a))*radius;
+                    },cross);
+                    Fill(P(cross),P(.5f*u));
+                }
+            }else if(Has(corner)){
+                // Across the diagonal bisector, both halves meet at identical elevations.
+                void Bridge(Vector3 a,Vector3 b)=>Edge(4,(t,r)=>{
+                    float d=r*HalfRoot;
+                    return a*((.5f-d)*t)+b*Mathf.Lerp(r*1.26f,.5f+d,t);
+                },cross);
+                Bridge(u,v);Bridge(v,u);
+            }else{
+                float h=Width(along);
+                if(w>1&&h>1)
+                    Edge(5,(t,r)=>u*(h*r*(1-t))+v*(w*r*t));
+                else
+                    Edge(6,(t,r)=>u*(h*r*Cos(t*PI*.5f))+v*(w*r*Sin(t*PI*.5f)));
+            }
+        }
+        Quarter(X,-Z,E,N,NE);Quarter(X,Z,E,S,SE);
+        Quarter(-X,Z,W,S,SW);Quarter(-X,-Z,W,N,NW);
+        return g.Bake(stone??=GravelMaterial());
+    }
+
+    // The texture and the small lateral deviations depend on world metres,
+    // including at seams. Avoid a random texture reset on each metre of road.
+    const string RoadShader = """
+        shader_type spatial;
+        render_mode diffuse_burley;
+        uniform sampler2D pebbles : repeat_enable, filter_linear_mipmap_anisotropic;
+        uniform bool paving = false;
+        varying vec2 ground;
+        void vertex() {
+            vec2 p=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;
+            vec2 drift=.014*sin(p.yx*6.8+p*3.1)+.009*sin(p*16.1-p.yx*8.6);
+            VERTEX.xz+=drift*(1.-UV.x);
+            ground=p+drift*(1.-UV.x);
+        }
+        void fragment() {
+            vec3 gravel=texture(pebbles,ground*.275).rgb;
+            vec3 dust=texture(pebbles,mat2(vec2(.061,.047),vec2(-.047,.061))*ground).rgb;
+            float fleck=.31*(dust.r-.5)+.39*(gravel.g-gravel.b);
+            float light=.98+.049*sin(ground.x*2.7+sin(ground.y*2.4))+.034*sin(ground.y*4.6);
+            vec3 c=mix(vec3(.39,.306,.209),vec3(.61,.529,.421),
+                       smoothstep(.01,.95,UV.x+fleck));
+            c *= light*(1.+.65*(gravel.r-.5)+.18*(dust.r-.5));
+            if(paving){
+                vec2 row=ground*vec2(2.6,4.6);
+                row.x+=.5*mod(floor(row.y),2.);
+                vec2 edge=abs(fract(row)-.5);
+                float border=max(edge.x,edge.y);
+                float mortar=1.-smoothstep(.425,.49,border);
+                float shade=.86+.2*fract(sin(dot(floor(row),vec2(17.,31.)))*1934.);
+                vec3 block=vec3(.49,.448,.41)*shade*(.89+.19*gravel.r);
+                c=mix(c,mix(vec3(.24,.23,.21),block,mortar),smoothstep(.08,.72,UV.x));
+            }
+            ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
+            SPECULAR=.13;
+            ROUGHNESS=.93;
+            NORMAL=normalize(NORMAL + (VIEW_MATRIX*vec4(gravel.g-.5,0.,gravel.b-.5,0.)).xyz*.4);
+        }
+        """;
+    static Texture2D Repeat(byte[] pixels,int size)
+    {
+        using var img=Image.CreateFromData(size,size,false,Image.Format.Rgb8,pixels);
+        img.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(img);
+    }
+    static ShaderMaterial GravelMaterial()
+    {
+        const int n=512;
+        var rng=new Random(5119);
+        byte[] data=new byte[n*n*3];
+        for(int p=0;p<data.Length;p++)data[p]=(byte)rng.Next(101,155);
+        // Rounded pebbles with gently tilted normals and darker, partially buried rims.
+        for(int k=0;k<11000;k++){
+            int x=rng.Next(n),y=rng.Next(n);
+            float radius=1.1f+3.1f*rng.NextSingle(),tilt=rng.NextSingle()-.5f;
+            int value=rng.Next(78,195);
+            for(int j=-5;j<=5;j++)for(int i=-5;i<=5;i++){
+                float a=(i+j*tilt)/radius,b=1.33f*j/radius,r=a*a+b*b;
+                if(r>1)continue;
+                int p=(((y+j)&(n-1))*n+((x+i)&(n-1)))*3;
+                data[p]=(byte)(value-22*b-26*r);
+                data[p+1]=(byte)(128+85*a);
+                data[p+2]=(byte)(128+85*b);
+            }
+        }
+        var mat=new ShaderMaterial{Shader=new Shader{Code=RoadShader}};
+        mat.SetShaderParameter("pebbles",Repeat(data,n));
+        return mat;
+    }
+
+    static StandardMaterial3D Oak()
+    {
+        const int n=128;
+        var data=new byte[n*n*3];var rng=new Random(316);
+        for(int z=0;z<n;z++){
+            float phase=Tau*z/n;
+            for(int x=0;x<n;x++){
+                float t=Tau*x/n;
+                float ring=phase+.04f*Sin(t*2+phase*3)+.027f*Sin(t+phase);
+                byte tone=(byte)(223+14*Sin(ring*23)+8*Sin(ring*39)+rng.Next(-9,9));
+                int p=(z*n+x)*3;
+                data[p]=data[p+1]=data[p+2]=tone;
+            }
+        }
+        return new StandardMaterial3D{
+            VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,
+            AlbedoTexture=Repeat(data,n),Roughness=.8f,
+            TextureFilter=BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic
+        };
+    }
+
+    static ArrayMesh Rail(int mask,int dir)
+    {
+        var g=new Geometry();
+        Color wood=new("ae8157"),rail=new("996441"),cap=new("775038"),steel=new("444445");
+        void Panel(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color tint,Vector3 facing)
+        {
+            var normal=(b-a).Cross(d-a).Normalized();
+            if(normal.Dot(facing)<0)normal=-normal;
+            float length=a.DistanceTo(b),height=a.DistanceTo(d);
+            int i=g.Add(a,normal,Vector2.Zero,tint.Darkened(.08f));
+            g.Add(b,normal,new(length,0),tint.Darkened(.08f));
+            g.Add(c,normal,new(length,height),tint);
+            g.Add(d,normal,new(0,height),tint);
+            g.Face(i,i+1,i+2,normal);g.Face(i,i+2,i+3,normal);
+        }
+        void Post(Vector3 p)
+        {
+            float h=1.045f;
+            foreach(var axis in new[]{X,Z,-X,-Z}){
+                var edge=axis.Cross(Y);
+                Vector3 A(float w,float y,float side)=>p+axis*w+edge*(side*w)+y*Y;
+                Panel(A(.067f,0,-1),A(.067f,h,-1),A(.067f,h,1),A(.067f,0,1),wood,axis);
+                Panel(A(.074f,h,-1),A(.074f,h,1),A(.074f,h+.034f,1),A(.074f,h+.034f,-1),cap,axis);
+                Panel(A(.074f,h+.034f,-1),A(.074f,h+.034f,1),A(.012f,h+.083f,1),
+                    A(.012f,h+.083f,-1),rail,Y);
+                foreach(float y in new[]{.389f,.85f}){
+                    var q=p+axis*.068f+Y*y;
+                    Panel(q-edge*.013f,q+Y*.013f,q+edge*.013f,q-Y*.013f,steel,axis);
+                }
+            }
+            var top=p+Y*(h+.083f);
+            Panel(top-(X+Z)*.012f,top+(X-Z)*.012f,top+(X+Z)*.012f,top+(Z-X)*.012f,cap,Y);
+        }
+        // The beam remains open at each end. It either enters a solid post or
+        // matches the facing half of the neighbour without a z-fighting end cap.
+        void Span(Vector3 a,Vector3 b)
+        {
+            var side=(b-a).Normalized().Cross(Y)*.033f;
+            var up=Y*.054f;
+            foreach(float y in new[]{.389f,.85f}){
+                var l=a+Y*y;var r=b+Y*y;
+                Panel(l-side-up,r-side-up,r-side+up,l-side+up,rail,-side);
+                Panel(l+side-up,r+side-up,r+side+up,l+side+up,rail,side);
+                Panel(l-side+up,r-side+up,r+side+up,l+side+up,wood,Y);
+                Panel(l-side-up,r-side-up,r+side-up,l+side-up,cap,-Y);
+            }
+        }
+        if(mask==0){
+            var end=((dir&1)==0?X:Z)*.421f;
+            Post(-end);Post(end);Span(-end,end);
+        }else{
+            Post(Vector3.Zero);
+            Vector3[] offsets=[-Z,X,Z,-X,X-Z,X+Z,Z-X,-X-Z];
+            for(int i=0;i<8;i++)if((mask&(1<<i))!=0)Span(Vector3.Zero,offsets[i]*.5f);
+        }
+        return g.Bake(oak??=Oak());
+    }
+}

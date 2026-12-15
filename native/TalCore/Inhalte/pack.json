@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "pack",
+  "name": "Verpackungen",
+  "minimum": 200,
+  "maximum": 500,
+  "topic": "BP-073",
+  "entries": [
+    {
+      "id": "pack.klein",
+      "name": "Sturzglas",
+      "section": "Glas mit Verschluss",
+      "links": [
+        "stoff.glas"
+      ],
+      "source": "spiel",
+      "description": "Gebinde mit passendem Deckel. Pro Ansatz geht genau ein Stück mit der Ware aus dem Vorrat.",
+      "container": {
+        "ml": 212,
+        "price": 0.65,
+        "bottle": false
+      }
+    },
+    {
+      "id": "pack.weit",
+      "name": "Weithalsglas",
+      "section": "Glas mit Verschluss",
+      "links": [
+        "stoff.glas"
+      ],
+      "source": "spiel",
+      "description": "Gebinde mit passendem Deckel. Pro Ansatz geht genau ein Stück mit der Ware aus dem Vorrat.",
+      "container": {
+        "ml": 435,
+        "price": 0.95,
+        "bottle": false
+      }
+    },
+    {
+      "id": "pack.saft",
+      "name": "Saftflasche",
+      "section": "Glas mit Verschluss",
+      "links": [
+        "stoff.glas"
+      ],
+      "source": "spiel",
+      "description": "Gebinde mit passendem Deckel. Pro Ansatz geht genau ein Stück mit der Ware aus dem Vorrat.",
+      "container": {
+        "ml": 700,
+        "price": 1.15,
+        "bottle": true
+      }
+    },
+    {
+      "id": "pack.kiste",
+      "name": "Belüftete Erntekiste",
+      "section": "Transport",
+      "links": [
+        "ware.apple"
+      ],
+      "source": "kuehl",
+      "description": "Stapelbare Rücklaufkiste. Empfindliche Früchte flach einlegen."
+    },
+    {
+      "id": "pack.karton",
+      "name": "Versandkarton mit Gefachen",
+      "section": "Versand",
+      "links": [
+        "stoff.karton"
+      ],
+      "source": "spiel",
+      "description": "Gefache gegen Glasbruch. Versandvolumen je gefülltem Karton berechnen."
+    },
+    {
+      "id": "pack.sack",
+      "name": "Kartoffelsack",
+      "section": "Transport",
+      "links": [
+        "stoff.gewebe"
+      ],
+      "source": "spiel",
+      "description": "Kennzeichnung von Los und Nettogewicht außen anbringen."
+    },
+    {
+      "id": "pack.geschenk",
+      "name": "Geschenkbanderole",
+      "section": "Geschenk",
+      "links": [
+        "ware.kerze",
+        "ware.honig"
+      ],
+      "source": "spiel",
+      "description": "Kombiniert zwei Waren zu einem Angebot. Einzellos und kürzeste Frist bewahren."
+    },
+    {
+      "id": "pack.pool",
+      "name": "Mehrwegflasche im Pool",
+      "section": "Rücklauf",
+      "links": [
+        "stoff.glas",
+        "dienst.rueck"
+      ],
+      "source": "pfand",
+      "description": "Pfand als Verbindlichkeit buchen und erst nach Kontrolle neu befüllen."
+    }
+  ]
+}

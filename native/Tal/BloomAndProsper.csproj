@@ -1,0 +1,9 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+ <PropertyGroup>
+  <TargetFramework>net8.0</TargetFramework>
+  <EnableDynamicLoading>true</EnableDynamicLoading>
+  <RootNamespace>Tal</RootNamespace>
+ </PropertyGroup>
+ <ItemGroup><ProjectReference Include="../TalCore/Tal.Core.csproj"/></ItemGroup>
+ <ItemGroup><EmbeddedResource Include="Schaugarten.bloomtal" LogicalName="Tal.Schaugarten" /></ItemGroup>
+</Project>

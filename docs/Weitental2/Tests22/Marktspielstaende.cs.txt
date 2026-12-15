@@ -1,0 +1,37 @@
+using Tal;
+using Bloom;
+using System.Security.Cryptography;
+var v=Valley.Create(263);
+string target=args.Single();
+Directory.CreateDirectory(target);
+void Check(bool ok,string why){if(!ok)throw new Exception(why);}
+void Accept(Result r)=>Check(r.Ok,r.Message);
+void Save(string stem){
+    byte[] data=ValleyStore.Encode(v);
+    var file=Path.Combine(target,stem+".bloomtal");
+    using var f=File.Open(file,FileMode.CreateNew);
+    f.Write(data);
+    v=ValleyStore.Decode(data);
+    Console.WriteLine(stem+" "+Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant());
+}
+void Walk(Func<bool> done){
+    for(int i=0;i<20000&&!done();i++)v.Advance(.05);
+    Check(done(),"Unerreichbar");
+}
+Accept(v.SaveBasket([new("lamp",1),new("compost",1),new("pea",1)]));
+Save("Liste");
+Accept(v.Checkout(v.QuoteBasket(v.S.Retail!.List)));
+Save("Bezahlt");
+Accept(v.CollectGoods());
+Walk(()=>v.PendingPurchase is {OnBoard:>0}&&v.Player.Next!=null);
+Save("Heimweg");
+Walk(()=>v.PendingPurchase is {Delivered:>0,OnBoard:0});
+Save("Teilentladung");
+Walk(()=>!v.Busy);
+Accept(v.Build("lamp",new(0,0)));
+Accept(v.SetFixture(v.At(new(0,0))!.Id,false));
+Walk(()=>v.Player.Work>0);
+Save("Schaltauftrag");
+Walk(()=>!v.Busy);
+Save("Getrennt");
+Check(v.F.Money==7.30m,"Handstart");

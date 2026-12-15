@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "id": "modul",
+  "name": "Gebäudemodule",
+  "minimum": 500,
+  "maximum": 1500,
+  "topic": "BP-021",
+  "entries": [
+    {
+      "id": "modul.trauf",
+      "name": "Traufrinne",
+      "section": "Wasser",
+      "links": [
+        "netz.speicher"
+      ],
+      "source": "spiel",
+      "description": "Nutzbare Dachfläche und Gefälle bestimmen den Zufluss zum Speicher."
+    },
+    {
+      "id": "modul.tor",
+      "name": "Sektionaltor",
+      "section": "Erschließung",
+      "links": [
+        "stoff.stahl"
+      ],
+      "source": "spiel",
+      "description": "Breite und lichte Höhe statt Außenmaß für die Durchfahrt prüfen.",
+      "component": {
+        "label": "Torbausatz",
+        "grams": 5400,
+        "millilitres": 9300,
+        "price": 14.5,
+        "shelf": 16,
+        "refill": 4,
+        "use": "Lamellen und Laufschienen für ein Schuppentor."
+      }
+    },
+    {
+      "id": "modul.dach",
+      "name": "Pultdach",
+      "section": "Dach",
+      "links": [
+        "stoff.stahl",
+        "netz.pv"
+      ],
+      "source": "spiel",
+      "description": "Neigung und Ausrichtung fließen in Entwässerung und nutzbare Modulfläche ein.",
+      "component": {
+        "label": "Dachpaket",
+        "grams": 3100,
+        "millilitres": 9000,
+        "price": 13,
+        "shelf": 16,
+        "refill": 5,
+        "use": "Gefaltete Bahnen und Befestigung für ein Dachfeld."
+      }
+    },
+    {
+      "id": "modul.luft",
+      "name": "Lüftungsflügel",
+      "section": "Fenster",
+      "links": [
+        "netz.fuehler"
+      ],
+      "source": "spiel",
+      "description": "Manuelle Öffnung oder sensorgeführte Lüftung gegen Überwärmung.",
+      "component": {
+        "label": "Fensterfeld",
+        "grams": 5200,
+        "millilitres": 9600,
+        "price": 16.5,
+        "shelf": 20,
+        "refill": 5,
+        "use": "Öffenbare Lichtplatte mit Profil und Scharnieren."
+      }
+    },
+    {
+      "id": "modul.fassade",
+      "name": "Hinterlüftete Holzfassade",
+      "section": "Fassade",
+      "links": [
+        "stoff.holz"
+      ],
+      "source": "fas",
+      "description": "Unterkonstruktion, Luftschicht und austauschbare Bekleidung je Wandfläche."
+    },
+    {
+      "id": "modul.sockel",
+      "name": "Streifenfundament",
+      "section": "Gründung",
+      "links": [
+        "stoff.beton"
+      ],
+      "source": "spiel",
+      "description": "Kosten nach Umfang und Querschnitt. Toröffnungen getrennt beurteilen."
+    },
+    {
+      "id": "modul.rampe",
+      "name": "Laderampe",
+      "section": "Logistik",
+      "links": [
+        "stoff.beton"
+      ],
+      "source": "spiel",
+      "description": "Lieferzone mit freier Zufahrt und passender Ladehöhe."
+    },
+    {
+      "id": "modul.kalt",
+      "name": "Kühlzelle",
+      "section": "Schuppenausbau",
+      "links": [
+        "bau.shed",
+        "netz.pv",
+        "netz.zaehler",
+        "dienst.runde"
+      ],
+      "source": "spiel",
+      "description": "Isoliertes Regal für frische Ernte, Eier und Fisch. Drei Betriebsarten, Abrechnung pro Nacht und eigener Transportweg.",
+      "cooling": {
+        "price": 52.5,
+        "slots": 12,
+        "solar": 69.5,
+        "tariff": 0.34,
+        "idle": 0.48,
+        "load": 0.06,
+        "peak": 1.8
+      }
+    }
+  ]
+}

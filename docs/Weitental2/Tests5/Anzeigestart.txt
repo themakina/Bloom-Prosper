@@ -1,0 +1,5 @@
+Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+ERROR: Can't obtain the Wayland shared memory global.
+ERROR: Could not initialize the Wayland thread.
+ERROR: Can't create the Wayland display server.
+WARNING: Display driver wayland failed, falling back to x11.

@@ -1,0 +1,57 @@
+{
+  "basis": "4b4b6ff734cdbd1bf82a2cd9dee661e27908b2ae",
+  "stand": "a13da5ada7ac929f1a54d588f51a97cd0b41d145",
+  "gemeinsam": "4b4b6ff734cdbd1bf82a2cd9dee661e27908b2ae",
+  "exklusiv": [
+    0,
+    6
+  ],
+  "alt": {
+    "cs": 127,
+    "zeilen": 23345,
+    "methoden": 1719,
+    "testmethoden": 254,
+    "pruefstellen": 1116,
+    "inventar": {
+      "Quelle": 2226,
+      "Thema": 124,
+      "Zuordnung": 2226,
+      "Inhalt": 414
+    }
+  },
+  "neu": {
+    "cs": 135,
+    "zeilen": 24524,
+    "methoden": 1807,
+    "testmethoden": 275,
+    "pruefstellen": 1184,
+    "inventar": {
+      "Quelle": 2226,
+      "Thema": 124,
+      "Zuordnung": 2226,
+      "Inhalt": 414
+    }
+  },
+  "dateien": {
+    "M": 65,
+    "A": 55
+  },
+  "bereiche": {
+    "Sonstiges": 74,
+    "Register": 7,
+    "Spielstand": 2,
+    "Inhalt": 1,
+    "C#": 23,
+    "Tests": 10,
+    "Grafik": 2,
+    "Animation": 1
+  },
+  "methoden": {
+    "unverändert": 1668,
+    "geändert": 51,
+    "neu": 88
+  },
+  "blocker": [],
+  "modus": "Freigabeprüfung",
+  "grenzen": "Symbolvergleich inklusive lokaler Funktionen, expliziter Zugriffsmethoden und Primärkonstruktoren. Testinventar misst keine Laufzeitabdeckung. Fachliche Tests, Saves und Grafik separat prüfen."
+}

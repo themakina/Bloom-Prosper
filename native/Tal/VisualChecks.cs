@@ -1,0 +1,92 @@
+using Godot;
+using System.Text.Json;
+namespace Tal;
+
+public partial class Main
+{
+    IEnumerable<int> GraphicsChecks()
+    {
+        Open("");yield return 0;
+        byte[] before=ValleyStore.Encode(V);
+        Hit("Menü");yield return 0;
+        Hit("Grafik");yield return 0;
+        Must(Panel=="graphics","Grafikfenster");
+        Shot("grafikmenu");
+        var previous=Crops.Topcoat(0);
+        for(int n=1;n<=10;n++){
+            var wetter=Crops.Topcoat(n);
+            Must(wetter.AlbedoColor.R<previous.AlbedoColor.R&&wetter.Roughness<previous.Roughness&&
+                wetter==Crops.Topcoat(n)&&wetter.AlbedoTexture==previous.AlbedoTexture,"Bodenfeuchte");
+            previous=wetter;
+        }
+        int grass=0;
+        for(int level=0;level<4;level++)
+        {
+            Hit("Grafik "+level);yield return 0;
+            var loadedSettings=new VisualSettings();
+            loadedSettings.Load(GraphicsPath);
+            Must(loadedSettings.Profile==level && loadedSettings.Copy().SequenceEqual(Graphics.Copy()),"Profil nach Neustart");
+            Must(World.DrawnGrass>grass,"Wiesendichte");
+            grass=World.DrawnGrass;
+            Must(GetViewport().Msaa3D==(Viewport.Msaa)Graphics[VisualSettings.Key.Samples],"Kantenglättung");
+            Must(ValleyStore.Encode(V).SequenceEqual(before),"Grafik änderte den Hof");
+        }
+        Hit("Grafik 1");yield return 0;
+        var defaults=Graphics.Copy();
+        for(int i=0;i<defaults.Length;i++)
+        {
+            int next=(defaults[i]+1)%VisualSettings.Choices[i].Labels.Length;
+            Ui.Widget<OptionButton>("bild."+i).EmitSignal(OptionButton.SignalName.ItemSelected,next);
+            yield return 0;
+            var reload=new VisualSettings();
+            reload.Load(GraphicsPath);
+            Must(reload.Copy()[i]==next&&reload.Title.EndsWith("angepasst",StringComparison.Ordinal),"Einzelwert "+i);
+            Hit("Standard "+i);yield return 0;
+            Must(Graphics.Copy().SequenceEqual(defaults),"Einzelrücknahme "+i);
+        }
+        string broken=Path.Combine(QaDir,"Grenzen.cfg");
+        File.WriteAllText(broken,"[Anzeige]\nProfil=-5\nGrass=10000\nScale=\"nein\"\n");
+        var fallback=new VisualSettings();fallback.Load(broken);
+        Must(fallback.Copy().SequenceEqual(defaults),"Ungültige Grafikoption");
+        Hit("Leistungsmonitor");yield return 0;
+        Must(Meter.Visible&&Meter.Count==0,"Neues Messfenster");
+        Meter.Sample(-1); Meter.Sample(double.NaN);
+        for(int i=0;i<99;i++)Meter.Sample(10);
+        Meter.Sample(50);Meter.Measure();
+        Must(Math.Abs(Meter.Average-10.4)<1e-6&&Meter.Low==20,"Bildzeit / langsamstes Prozent");
+        for(int i=0;i<601;i++) Meter.Sample(8+i);
+        yield return 0;
+        Hit("Messung");yield return 0;
+        string latest=Directory.EnumerateFiles(MeasurementPath,"Hof-*.json").MaxBy(File.GetLastWriteTimeUtc)!;
+        using(var json=JsonDocument.Parse(File.ReadAllBytes(latest)))
+        {
+            var history=json.RootElement.GetProperty("frameTimesMs");
+            Must(history.GetArrayLength()==600&&history[0].GetInt32()==9&&history[599].GetInt32()==608,"Reihenfolge der Bildzeiten");
+            Must(json.RootElement.GetProperty("vramBytes").ValueKind==JsonValueKind.Null,"Unbekannter VRAM");
+        }
+        File.Delete(latest);
+        Hit("Leistungsmonitor");yield return 0;
+        Open("");yield return 0;
+        Must(!Meter.Visible && ValleyStore.Encode(V).SequenceEqual(before),"Unabhängige Anzeige");
+        Open("profiles");yield return 0;
+        Hit("Schaugarten");yield return 0;
+        Hit("Szenario abbrechen");yield return 0;
+        Must(!GardenPreview&&ValleyStore.Encode(V).SequenceEqual(before),"Szenario abbrechen");
+        Open("");yield return 0;
+        var copy=Example();
+        Must(copy.F.Tiles.Count>=6&&copy.S.Sites.Any(x=>x.Kind=="pond")&&copy.S.Sites.Any(x=>x.Kind=="glass")&&
+            copy.S.Sites.Any(x=>x.Kind=="shed")&&copy.S.Sites.Any(x=>x.Kind=="apple"),"Echter Garten");
+        if(OS.GetCmdlineUserArgs().Contains("--tal-grafik")){
+            Must(Save(false),"Ausgangsplatz vor Szenario");
+            int original=Slot;
+            Open("profiles");yield return 0;
+            Hit("Schaugarten");yield return 0;
+            int free=Enumerable.Range(1,3).First(i=>!UsedSlots[i]);
+            Hit("Schaugarten "+free);yield return 0;
+            Must(Slot==free&&V.F.Day==copy.F.Day&&Store.Load(original).F.Tiles.Count==0,"Unabhängiger Platz");
+            Must(V.Finish().Ok&&Save(false)&&Store.Load(Slot).F.Day==copy.F.Day+1,"Schaugarten weiterspielen");
+            GD.Print("OK SCHAUGARTEN · über Menü gestartet, erster Tageswechsel, gespeichert, ursprünglicher Hof intakt");
+        }
+        GD.Print("OK GRAFIK · 4 Profile · 12 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON");
+    }
+}

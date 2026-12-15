@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "geraet",
+  "name": "Anbaugeräte und Zubehör",
+  "minimum": 200,
+  "maximum": 500,
+  "topic": "BP-077",
+  "entries": [
+    {
+      "id": "geraet.maeh",
+      "name": "Sichelmäher",
+      "section": "Anbaugerät",
+      "links": [
+        "firma.service"
+      ],
+      "source": "ktbl",
+      "description": "Gras zwischen Baumreihen kurz halten.",
+      "attachment": {
+        "hitch": "Kat1",
+        "width": 1.2,
+        "kw": 18,
+        "price": 980
+      }
+    },
+    {
+      "id": "geraet.mulch",
+      "name": "Schlegelmulcher",
+      "section": "Anbaugerät",
+      "links": [
+        "firma.service"
+      ],
+      "source": "ktbl",
+      "description": "Schwerer Bewuchs am Obsthang.",
+      "attachment": {
+        "hitch": "Kat1",
+        "width": 1.6,
+        "kw": 33,
+        "price": 2780
+      }
+    },
+    {
+      "id": "geraet.hack",
+      "name": "Reihenhacke",
+      "section": "Anbaugerät",
+      "links": [
+        "firma.service"
+      ],
+      "source": "ktbl",
+      "description": "Zwischenräume pflegen. Nicht über die Kultur fahren.",
+      "attachment": {
+        "hitch": "Kat1",
+        "width": 1.1,
+        "kw": 22,
+        "price": 1710
+      }
+    },
+    {
+      "id": "geraet.saat",
+      "name": "Drillmaschine",
+      "section": "Anbaugerät",
+      "links": [
+        "firma.service"
+      ],
+      "source": "ktbl",
+      "description": "Getreide in gleichmäßigen Reihen ausbringen.",
+      "attachment": {
+        "hitch": "Kat2",
+        "width": 3,
+        "kw": 75,
+        "price": 13600
+      }
+    },
+    {
+      "id": "geraet.grubber",
+      "name": "Tiefengrubber",
+      "section": "Anbaugerät",
+      "links": [
+        "firma.service"
+      ],
+      "source": "ktbl",
+      "description": "Verdichteten Boden bearbeiten. Zugkraft und Bodenzustand prüfen.",
+      "attachment": {
+        "hitch": "Kat2",
+        "width": 3,
+        "kw": 105,
+        "price": 15400
+      }
+    },
+    {
+      "id": "geraet.kuehl",
+      "name": "Kühlaufsatz",
+      "section": "Anbaugerät",
+      "links": [
+        "firma.service"
+      ],
+      "source": "ktbl",
+      "description": "Kühltransport auf kompatibler Ladefläche.",
+      "attachment": {
+        "hitch": "Pritsche",
+        "width": 1.8,
+        "kw": 40,
+        "price": 7800
+      }
+    }
+  ]
+}

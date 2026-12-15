@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "beruf",
+  "name": "Berufsprofile",
+  "minimum": 100,
+  "maximum": 200,
+  "topic": "BP-025",
+  "entries": [
+    {
+      "id": "beruf.halter",
+      "name": "Tierwirtin",
+      "section": "Tierpflege",
+      "links": [
+        "tier.huhn"
+      ],
+      "source": "spiel",
+      "description": "Bestandskontrolle, Rationsplanung und tägliche Betreuung. Vertretung für Abwesenheiten vorsehen."
+    },
+    {
+      "id": "beruf.obst",
+      "name": "Obstgärtner",
+      "section": "Gartenbau",
+      "links": [
+        "werk.schere"
+      ],
+      "source": "spiel",
+      "description": "Sortenkenntnis und Schnittpraxis. Blüte und Erntefenster in die Wochenplanung übernehmen."
+    },
+    {
+      "id": "beruf.handel",
+      "name": "Einkäuferin",
+      "section": "Handel",
+      "links": [
+        "dienst.liefer"
+      ],
+      "source": "spiel",
+      "description": "Budget, Marge und Verderb vor einer verbindlichen Bestellung prüfen."
+    },
+    {
+      "id": "beruf.mechanik",
+      "name": "Landmaschinenmechatroniker",
+      "section": "Technik",
+      "links": [
+        "bau.werk"
+      ],
+      "source": "spiel",
+      "description": "Diagnose vor Teilebestellung. Werkstattzeit und verfügbare Qualifikation abgleichen."
+    },
+    {
+      "id": "beruf.labor",
+      "name": "Laborantin",
+      "section": "Analyse",
+      "links": [
+        "innen.labor"
+      ],
+      "source": "spiel",
+      "description": "Proben eindeutig kennzeichnen und Messreihen mit Kontrollwerten vergleichen."
+    },
+    {
+      "id": "beruf.fahrt",
+      "name": "Auslieferungsfahrer",
+      "section": "Logistik",
+      "links": [
+        "motor.t50"
+      ],
+      "source": "spiel",
+      "description": "Ladung, Reichweite und Lieferfenster vor Abfahrt prüfen."
+    }
+  ]
+}

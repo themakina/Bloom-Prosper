@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "rasse",
+  "name": "Tierrassen",
+  "minimum": 150,
+  "maximum": 300,
+  "topic": "BP-051",
+  "entries": [
+    {
+      "id": "rasse.vorwerk",
+      "name": "Vorwerkhuhn",
+      "section": "Hühner",
+      "links": [
+        "tier.huhn",
+        "beruf.halter"
+      ],
+      "source": "vorwerk",
+      "description": "Deutsche Zweinutzungsrasse mit guter Futtersuche. Für Auslaufbetriebe einplanen."
+    },
+    {
+      "id": "rasse.sundheim",
+      "name": "Sundheimer",
+      "section": "Hühner",
+      "links": [
+        "tier.huhn",
+        "beruf.halter"
+      ],
+      "source": "sundheim",
+      "description": "Aus Baden. Zweinutzung mit ruhigem Verhalten. Trockene Auslaufflächen für befiederte Läufe berücksichtigen."
+    },
+    {
+      "id": "rasse.hoehe",
+      "name": "Rotes Höhenvieh",
+      "section": "Rinder",
+      "links": [
+        "tier.rind",
+        "region.huegel"
+      ],
+      "source": "rind",
+      "description": "Einheimische Mittelgebirgsrasse als Vorbild für extensive Hänge und Grünlandpflege."
+    },
+    {
+      "id": "rasse.wald",
+      "name": "Thüringer Waldziege",
+      "section": "Ziegen",
+      "links": [
+        "tier.ziege",
+        "region.huegel"
+      ],
+      "source": "ziege",
+      "description": "Regionale Milchziege als Verbindung zwischen Weidepflege, Milchertrag und Herkunft."
+    }
+  ]
+}

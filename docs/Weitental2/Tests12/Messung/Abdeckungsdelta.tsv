@@ -1,0 +1,23 @@
+Pfad	Symbol	Checks alt	TalTests alt	Vereinigung alt	Checks neu	TalTests neu	Vereinigung neu
+native/TalCore/Doorway.cs	Tal.Site.AnchorForDoor(Cell)	–	–	–	0	1	1
+native/TalCore/Doorway.cs	Tal.Valley.ApproachPlan(int,outBlueprint ?)	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Footprint.Approach(double)	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Footprint.Footprint(Site)	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Footprint.Local(double,double)	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Footprint.Overlaps(Cell)	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Footprint.Touched()	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Footprint.World(double,double)	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Anchor	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Angled	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Centred(Cell)	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Degrees	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Depth	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.FitsStyle(string,int,int)	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Modules	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Rotatable(string)	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Rows	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Shape	–	–	–	0	1	1
+native/TalCore/Footprint.cs	Tal.Site.Width	–	–	–	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.BuildCost(Site,int)	–	–	–	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.BuildSite(Site,int)	–	–	–	0	1	1
+native/TalCore/Valley.cs	Tal.Valley.Survey(Site,int,bool,bool,outList < Cell > ?)	–	–	–	0	1	1

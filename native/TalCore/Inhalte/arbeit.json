@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "arbeit",
+  "name": "Arbeitskleidung und Ersatzteile",
+  "minimum": 0,
+  "maximum": 0,
+  "topic": "BP-076",
+  "entries": [
+    {
+      "id": "arbeit.schuh",
+      "name": "Arbeitsstiefel",
+      "section": "Kleidung",
+      "links": [
+        "beruf.obst"
+      ],
+      "source": "spiel",
+      "description": "Nässe und Bodenhaftung mit Gehkomfort abwägen."
+    },
+    {
+      "id": "arbeit.schuerze",
+      "name": "Waschschürze",
+      "section": "Kleidung",
+      "links": [
+        "bau.kitchen"
+      ],
+      "source": "spiel",
+      "description": "Getrennte Kleidung für Verarbeitung und Stall. Wechsel nach Tätigkeit."
+    },
+    {
+      "id": "arbeit.gehoer",
+      "name": "Gehörschutz",
+      "section": "Schutz",
+      "links": [
+        "firma.service"
+      ],
+      "source": "spiel",
+      "description": "Bei lauten Arbeiten zusammen mit der passenden Schutzausstattung einplanen."
+    },
+    {
+      "id": "arbeit.riemen",
+      "name": "Ersatzriemen",
+      "section": "Verschleißteil",
+      "links": [
+        "geraet.maeh"
+      ],
+      "source": "spiel",
+      "description": "Kompatibilität mit Gerätemodell prüfen und beim Austausch genau ein Teil abbuchen."
+    },
+    {
+      "id": "arbeit.sieb",
+      "name": "Filtereinsatz",
+      "section": "Verschleißteil",
+      "links": [
+        "netz.filter"
+      ],
+      "source": "spiel",
+      "description": "Einbaugröße und Wartungstermin für Ersatzteilbedarf nutzen."
+    }
+  ]
+}

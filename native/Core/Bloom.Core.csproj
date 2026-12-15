@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><RootNamespace>Bloom</RootNamespace></PropertyGroup>
+ <ItemGroup><EmbeddedResource Include="catalog.json" LogicalName="Catalog" /></ItemGroup>
+ <ItemGroup><InternalsVisibleTo Include="Tal.Core"/></ItemGroup>
+</Project>

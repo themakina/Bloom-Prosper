@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "szene",
+  "name": "Ton und Animation",
+  "minimum": 0,
+  "maximum": 0,
+  "topic": "BP-104",
+  "entries": [
+    {
+      "id": "szene.baum",
+      "name": "Baum pflanzen",
+      "section": "Arbeitsanimation",
+      "links": [
+        "saat.jungapfel"
+      ],
+      "source": "spiel",
+      "description": "Aushub erst am Ziel der Pflanzarbeit. Krone nach der erfolgreichen Buchung anzeigen."
+    },
+    {
+      "id": "szene.obst",
+      "name": "Apfelernte",
+      "section": "Arbeitsanimation",
+      "links": [
+        "ware.apple"
+      ],
+      "source": "spiel",
+      "description": "Greifen und Ablegen am Baum. Bestandswechsel erst bei Abschluss der Ernte."
+    },
+    {
+      "id": "szene.glas",
+      "name": "Gebinde abstellen",
+      "section": "Geräusch",
+      "links": [
+        "pack.klein"
+      ],
+      "source": "spiel",
+      "description": "Dezenter Anschlag nur bei erfolgreicher Anlieferung. Lautstärke an Effekte koppeln."
+    },
+    {
+      "id": "szene.hof",
+      "name": "Morgendämmerung",
+      "section": "Umgebung",
+      "links": [
+        "wild.star"
+      ],
+      "source": "spiel",
+      "description": "Räumliche Vogelstimmen nach Tageszeit und Habitat zurücknehmen."
+    }
+  ]
+}

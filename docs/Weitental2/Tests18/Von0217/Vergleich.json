@@ -1,0 +1,62 @@
+{
+  "basis": "a4a661d1c1b845334bc1a1dd00ce74e34f2f774f",
+  "stand": "ba6355a037dd909ab3f345bd3eecb9d3c0cabb40",
+  "gemeinsam": "a4a661d1c1b845334bc1a1dd00ce74e34f2f774f",
+  "exklusiv": [
+    0,
+    17
+  ],
+  "alt": {
+    "cs": 140,
+    "zeilen": 25321,
+    "methoden": 1900,
+    "testmethoden": 289,
+    "pruefstellen": 1236,
+    "inventar": {
+      "Quelle": 2226,
+      "Thema": 124,
+      "Zuordnung": 2226,
+      "Inhalt": 414,
+      "Beleg": 23,
+      "Katalog": 32,
+      "Stammdaten": 195
+    }
+  },
+  "neu": {
+    "cs": 163,
+    "zeilen": 28528,
+    "methoden": 2155,
+    "testmethoden": 320,
+    "pruefstellen": 1428,
+    "inventar": {
+      "Quelle": 2226,
+      "Thema": 124,
+      "Zuordnung": 2226,
+      "Inhalt": 414,
+      "Beleg": 23,
+      "Katalog": 32,
+      "Stammdaten": 197
+    }
+  },
+  "dateien": {
+    "M": 40,
+    "A": 36
+  },
+  "bereiche": {
+    "C#": 37,
+    "Sonstiges": 17,
+    "Inhalt": 6,
+    "Tests": 14,
+    "Grafik": 1,
+    "Spielstand": 1
+  },
+  "methoden": {
+    "unverändert": 1846,
+    "geändert": 52,
+    "neu": 255,
+    "Signatur geändert": 2
+  },
+  "blocker": [],
+  "modus": "Freigabeprüfung",
+  "grenzen": "Symbolvergleich inklusive lokaler Funktionen, expliziter Zugriffsmethoden und Primärkonstruktoren. Testinventar misst keine Laufzeitabdeckung. Fachliche Tests, Saves und Grafik separat prüfen."
+}

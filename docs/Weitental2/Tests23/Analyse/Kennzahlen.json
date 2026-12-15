@@ -1,0 +1,107 @@
+{
+  "basis": "cea98400bd86a4335c79f71aa139eab148ecc1f8",
+  "graph": {
+    "native/Checks/Bloom.Checks.csproj": [
+      "native/Core/Bloom.Core.csproj"
+    ],
+    "native/Client/BloomAndProsper.csproj": [
+      "native/Core/Bloom.Core.csproj"
+    ],
+    "native/Core/Bloom.Core.csproj": [],
+    "native/Tal/BloomAndProsper.csproj": [
+      "native/TalCore/Tal.Core.csproj"
+    ],
+    "native/TalCore/Tal.Core.csproj": [
+      "native/Core/Bloom.Core.csproj"
+    ],
+    "native/TalTests/Tal.Tests.csproj": [
+      "native/TalCore/Tal.Core.csproj"
+    ],
+    "native/Tools/Anbauprobe/Anbauprobe.csproj": [
+      "native/TalCore/Tal.Core.csproj"
+    ],
+    "native/Tools/Langzeit/Langzeit.csproj": [
+      "native/TalCore/Tal.Core.csproj"
+    ],
+    "native/Tools/Lieferprobe/Lieferprobe.csproj": [
+      "native/TalCore/Tal.Core.csproj"
+    ],
+    "native/Tools/Methoden/Methoden.csproj": [],
+    "native/Tools/Teichlabor/Teichlabor.csproj": [
+      "native/TalCore/Tal.Core.csproj"
+    ]
+  },
+  "duplicateGroups": [],
+  "parts": {
+    "Tal": {
+      "files": 95,
+      "types": 43,
+      "bodies": 1022,
+      "median": 3.0,
+      "p95": 30,
+      "maximum": 157,
+      "maxDepth": 19,
+      "heaviest": "Tal.Person.Pose(float,float,string,float,string)"
+    },
+    "Core": {
+      "files": 10,
+      "types": 39,
+      "bodies": 146,
+      "median": 2.0,
+      "p95": 16,
+      "maximum": 76,
+      "maxDepth": 5,
+      "heaviest": "Bloom.Saves.Validate(Farm)"
+    },
+    "TalCore": {
+      "files": 57,
+      "types": 178,
+      "bodies": 949,
+      "median": 3,
+      "p95": 24,
+      "maximum": 183,
+      "maxDepth": 7,
+      "heaviest": "Tal.SnapshotRules.ValidatePeople(Valley,Valley,Dictionary < int , Site >)"
+    },
+    "TalTests": {
+      "files": 46,
+      "types": 43,
+      "bodies": 330,
+      "median": 2.0,
+      "p95": 38,
+      "maximum": 68,
+      "maxDepth": 8,
+      "heaviest": "Tal.PlayTests.Play(uint,bool)"
+    },
+    "Checks": {
+      "files": 3,
+      "types": 2,
+      "bodies": 8,
+      "median": 2.0,
+      "p95": 17,
+      "maximum": 17,
+      "maxDepth": 4,
+      "heaviest": "Parity.Run(string)"
+    },
+    "Tools": {
+      "files": 6,
+      "types": 1,
+      "bodies": 18,
+      "median": 2.0,
+      "p95": 15,
+      "maximum": 15,
+      "maxDepth": 3,
+      "heaviest": "Probe(int)"
+    },
+    "alle": {
+      "files": 223,
+      "types": 307,
+      "bodies": 2565,
+      "median": 3,
+      "p95": 29,
+      "maximum": 183,
+      "maxDepth": 19,
+      "heaviest": "Tal.SnapshotRules.ValidatePeople(Valley,Valley,Dictionary < int , Site >)"
+    }
+  }
+}

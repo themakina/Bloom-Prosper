@@ -1,0 +1,27 @@
+OK Messungen · 4 × 28 Kernproben mit je 250 Aufrufen und 4 × 448 Zielvergleichen reproduziert
+OK Langvergleich · 4 × 5.600 Entscheidungen · 244434 Angebote · 14527 Aufträge · keine Überschreitung
+OK Zeitfenster · 21504 Tagesentscheidungen · 234329 Angebote · 14236 Aufträge · 12 Überschreitungen vor der Korrektur, danach keine
+Kassenvergleich für 32 Welten · Mehrbestand in Euro · niedrigster und höchster Wert, Anzahl positiver Paare
+Jahr | Komposter vs. Wochentour | Kühlzelle vs. Wochentour | Solardach vs. Kühlzelle
+1 | -16,90 bis -16,90 (0/32) | -29,97 bis 12,36 (9/32) | -65,91 bis -64,12 (0/32)
+2 | -7,90 bis -7,90 (0/32) | 155,09 bis 218,09 (32/32) | -54,98 bis -52,61 (0/32)
+3 | -1,90 bis 1,10 (26/32) | 338,24 bis 406,49 (32/32) | -45,18 bis -41,99 (0/32)
+4 | 7,10 bis 7,10 (32/32) | 488,63 bis 563,57 (32/32) | -34,91 bis -30,23 (0/32)
+5 | 16,10 bis 16,10 (32/32) | 715,93 bis 802,86 (32/32) | -23,44 bis -19,79 (0/32)
+6 | 25,10 bis 25,10 (32/32) | 886,05 bis 977,60 (32/32) | -12,44 bis -7,86 (0/32)
+7 | 31,10 bis 31,10 (32/32) | 1082,51 bis 1198,78 (32/32) | -3,18 bis 2,69 (18/32)
+8 | 40,10 bis 43,10 (32/32) | 1256,76 bis 1372,80 (32/32) | 7,66 bis 13,96 (32/32)
+9 | 49,10 bis 49,10 (32/32) | 1437,59 bis 1558,05 (32/32) | 18,53 bis 24,85 (32/32)
+10 | 58,10 bis 58,10 (32/32) | 1630,65 bis 1750,96 (32/32) | 29,96 bis 37,04 (32/32)
+15 | 97,10 bis 100,10 (32/32) | 2576,90 bis 2713,62 (32/32) | 83,76 bis 92,40 (32/32)
+25 | 181,10 bis 184,10 (32/32) | 4445,99 bis 4609,08 (32/32) | 191,81 bis 203,94 (32/32)
+50 | 391,10 bis 391,10 (32/32) | 9193,24 bis 9391,22 (32/32) | 459,52 bis 481,21 (32/32)
+100 | 811,10 bis 811,10 (32/32) | 18620,12 bis 18936,49 (32/32) | 1006,54 bis 1033,01 (32/32)
+OK Betriebsvergleich · 14 Zeitpunkte × 32 Welten × 6 Strategien · Anschaffungen, Energierechnung und Nährstoffrücklauf
+OK Handstart · 32 Welten mit je sechs Strategien aus 32,00 € und jährlichem Laden. 192 Reihen im Exportkern wiederholt.
+OK Waren · 64 × 5 Jahre · 96902 Zugänge = 83896 Verkäufe + 12492 Verluste + 514 Bestand · 53690 Speicherproben · Prüfsummen reproduziert
+OK Waren · 24 × 100 Jahre · 724152 Zugänge = 631027 Verkäufe + 92877 Verluste + 248 Bestand · 402150 Speicherproben · Prüfsummen reproduziert
+OK Exportkern · 64 Umläufe über fünf Jahre und zwei unterschiedliche Jahrhundertproben mit gleichem Endstand
+OK Gegenprobe · 48 Jahrhundertläufe mit den neu gebauten Testassemblies, alle Abschlüsse und Prüfsummen reproduziert
+OK Vorlagen · gleiche Waren, Erlöse, Wegezahl und Energiebilanz mit und ohne Vorlagen · 126502 Nachtprognosen · 19200 Zeitvergleiche
+OK Negativproben · Bestandsfehler, Cent-Abweichung, falscher Verbrauch und falscher Seed abgewiesen

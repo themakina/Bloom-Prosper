@@ -1,0 +1,506 @@
+# Bloom & Prosper – Universelle Simulationsarchitektur, übergreifende Spielmechaniken und dynamische Weltlogik
+
+Erweitere und vertiefe das bestehende Gesamtkonzept von Bloom & Prosper um eine umfassende, modulare und miteinander verknüpfte Simulationsarchitektur.
+
+Mit Bloom Content wurde bereits die Grundlage für eine langfristig sehr umfangreiche Inhaltsbibliothek geschaffen. Nun sollen insbesondere die zugrunde liegenden Logiken so weiterentwickelt werden, dass Tausende unterschiedliche Inhalte auf gemeinsamen, wiederverwendbaren und miteinander kompatiblen Spielmechaniken aufbauen können.
+
+Das Ziel ist keine Sammlung isolierter Funktionen, sondern eine zusammenhängende, glaubwürdige, langfristig dynamische Spielwelt.
+
+## 1. Abgleich mit dem bestehenden Projekt
+
+Prüfe zunächst sämtliche nachfolgenden Anforderungen gegen:
+
+- Den aktuellen Quellcode.
+- Das aktuelle Anforderungsregister.
+- Das Master-Konzept.
+- Die Architektur- und Simulationsdokumentation.
+- Die gesamte zugängliche Projekt-Library.
+- Den Botanikauftrag.
+- Den Bloom-Content-Auftrag.
+- Die historischen Entscheidungen und Ausschlüsse.
+
+Übernimm keine Anforderungen doppelt.
+
+Bereits vorhandene Anforderungen werden bei Bedarf präzisiert, miteinander verbunden oder erweitert. Bereits funktionierende Implementierungen werden erhalten und schrittweise integriert.
+
+Lege neue Anforderungen ausschließlich für tatsächlich fehlende oder bisher unzureichend definierte Mechaniken an.
+
+Unterscheide zwischen vorhandener Anforderung, vorhandener Architektur, tatsächlicher Implementierung, Integration, Spielbarkeit, Testnachweis und endgültiger Qualitätsabnahme.
+
+Eine geplante oder dokumentierte Funktion ist nicht automatisch implementiert.
+
+Die nachfolgenden Systemnamen sind vorgeschlagene fachliche Verantwortungsbereiche. Es ist nicht erforderlich, für jeden Bereich ein neues unabhängiges Modul, Projekt oder Programm zu erstellen.
+
+## 2. Übergreifende Architekturprinzipien
+
+Entwickle die vorhandene Bloom Engine weiter.
+
+Berücksichtige insbesondere:
+
+- Einen gemeinsamen verbindlichen Weltzustand.
+- Wiederverwendbare fachliche Komponenten.
+- Datengetriebene Regeln.
+- Stabile und dauerhafte Identitäten.
+- Typisierte und validierte Simulationsbefehle.
+- Einheitliche Ressourcen-, Mengen- und Zeitberechnungen.
+- Kontrollierte Zufallsmechanismen.
+- Nachvollziehbare Ursachen und Auswirkungen.
+- Gemeinsame Ereignisse und Zustandsänderungen.
+- Reproduzierbare Simulationen.
+- Unabhängigkeit von Grafik und Bildrate.
+- Erweiterbarkeit ohne unnötige Änderungen am zentralen Programmcode.
+- Sichere Speicherung und Migration.
+- Begrenzte Abhängigkeiten zwischen den Fachbereichen.
+
+Vermeide unnötige Architekturwechsel, übermäßige Abstraktion, parallele Simulationskerne und die vollständige Neuprogrammierung bereits funktionierender Systeme.
+
+Erweitere die Architektur anhand tatsächlicher spielbarer Anwendungsfälle.
+
+## 3. Bloom Objects – universelle Objektlogik
+
+Entwickle ein gemeinsames Objektmodell für relevante Spielobjekte.
+
+Hierzu gehören Pflanzen, Tiere, Personen, Gebäude, Grundstücke, Fahrzeuge, Maschinen, Geräte, Werkzeuge, Waren, technische Anlagen, Möbel, Dekorationen und Infrastruktur.
+
+Unterscheide ausdrücklich:
+
+1. Stammdatendefinition.
+2. Modell, Sorte oder Variante.
+3. Konkrete Objektinstanz.
+4. Aktueller Zustand.
+5. Historische Veränderungen.
+6. Verfügbare Interaktionen.
+
+Je nach Objekttyp können folgende Eigenschaften und Komponenten verwendet werden:
+
+- Eindeutige Identität.
+- Eigentümer und Nutzungsrechte.
+- Standort und räumliche Ausrichtung.
+- Abmessungen, Gewicht und Volumen.
+- Anschaffungswert und aktueller Wert.
+- Alter, Zustand und Lebensdauer.
+- Kapazität und Auslastung.
+- Verbrauch und Ressourcenbedarf.
+- Lager- und Transportfähigkeit.
+- Technische Anschlüsse.
+- Kompatibilität.
+- Wartung und Reparatur.
+- Erweiterbarkeit.
+- Zugänglichkeit.
+- Reservierungen.
+- Laufende Arbeitsaufträge.
+- Herkunft und Historie.
+
+Nicht jedes Objekt benötigt sämtliche Eigenschaften. Verwende kombinierbare fachliche Komponenten statt eines überladenen universellen Objekttyps.
+
+Ein Gebäude muss beispielsweise nicht dieselben biologischen Eigenschaften besitzen wie eine Pflanze.
+
+## 4. Universelle Interaktionslogik
+
+Leite sämtliche verfügbaren Interaktionen aus den tatsächlichen Eigenschaften und Zuständen des ausgewählten Objekts ab.
+
+Mögliche Aktionen sind unter anderem:
+
+- Kaufen und verkaufen.
+- Benennen.
+- Platzieren und verschieben.
+- Drehen und konfigurieren.
+- Nutzen und bedienen.
+- Pflegen und versorgen.
+- Beladen und entladen.
+- Reservieren und freigeben.
+- Verbinden und trennen.
+- Reparieren und warten.
+- Erweitern und umbauen.
+- Untersuchen und vergleichen.
+- Demontieren und recyceln.
+
+Für jede Aktion müssen Voraussetzungen, Kosten, Dauer, benötigte Ressourcen, Eigentumsrechte, räumliche Erreichbarkeit, mögliche Auswirkungen und Abbruchbedingungen definiert sein.
+
+Nicht verfügbare Aktionen sollen verständlich erklärt werden.
+
+Spieler, Mitarbeiter, autonome NPCs und Automatisierungssysteme müssen dieselben verbindlichen Aktionsregeln verwenden.
+
+Die Oberfläche darf keine eigenen abweichenden Berechnungen oder Buchungen durchführen.
+
+## 5. Bloom Lifecycle – universelle Lebenszyklen
+
+Entwickle eine wiederverwendbare Architektur für zeitliche Objektentwicklungen und Zustandsübergänge.
+
+Berücksichtige insbesondere:
+
+- Pflanzen: Keimung, Wachstum, Blüte, Ernte, Ruhe und Alterung.
+- Tiere: Geburt, Wachstum, Geschlechtsreife, Fortpflanzung und Alterung.
+- Menschen: Ausbildung, Erfahrung, Berufsleben und Ruhestand.
+- Gebäude: Planung, Bau, Nutzung, Wartung, Sanierung und Rückbau.
+- Maschinen: Anschaffung, Nutzung, Verschleiß, Reparatur und Ausmusterung.
+- Waren: Herstellung, Lagerung, Verarbeitung, Verbrauch und Verderb.
+- Unternehmen: Gründung, Betrieb, Wachstum, Spezialisierung und Nachfolge.
+- Technologien: Entwicklung, Markteinführung, Verbreitung und Ablösung.
+
+Zustandsübergänge dürfen nicht ausschließlich von starren Zeitpunkten abhängen. Berücksichtige Bedingungen, Nutzung, Versorgung, Pflege, Umwelt und individuelle Eigenschaften.
+
+Lebenszyklen sind fachlich unterschiedlich auszugestalten, können aber gemeinsame Zeit-, Ereignis- und Zustandsgrundlagen nutzen.
+
+Optionale Verluste und Risiken müssen gemäß den Simulationseinstellungen konfigurierbar bleiben.
+
+## 6. Bloom Botany – biologische Wachstumslogik
+
+Vertiefe die bereits vorhandenen Pflanzenmechaniken und den umfangreichen Botanikauftrag.
+
+Entwickle artspezifische Wachstums- und Reaktionsmodelle für:
+
+- Temperatur und Wärmesumme.
+- Sonneneinstrahlung und Beschattung.
+- Wasseraufnahme und Verdunstung.
+- Nährstoffbedarf und Nährstoffaufnahme.
+- Bodenbeschaffenheit und pH-Wert.
+- Keimung und Anwachsen.
+- Wurzelentwicklung.
+- Konkurrenz benachbarter Pflanzen.
+- Entwicklungsstadien.
+- Reservestoffe.
+- Blütenbildung.
+- Bestäubung.
+- Fruchtbildung.
+- Reifung.
+- Wiederholte Ernten.
+- Regeneration.
+- Winterruhe.
+- Alterung.
+- Krankheiten und physiologische Schäden.
+
+Unterschiedliche Pflanzenarten und Sorten sollen auf identische Bedingungen unterschiedlich reagieren können.
+
+Verwende geeignete artspezifische Reaktionskurven, Wertebereiche, Schwellen und Toleranzen statt ausschließlich pauschaler Wachstumsboni.
+
+Die tatsächliche Simulationstiefe muss skalierbar bleiben.
+
+Die bestehenden 18 Beetkulturen, Obstsorten, Saatgewinnung und Pflanzenprofile dürfen bei der Erweiterung nicht verloren gehen.
+
+## 7. Bloom Genetics – Vererbung und Züchtung
+
+Entwickle gemeinsame technische Grundlagen für Pflanzen- und Tiergenetik mit jeweils fachlich unterschiedlichen biologischen Regeln.
+
+Berücksichtige:
+
+- Genetische Merkmale.
+- Genotyp und Phänotyp.
+- Dominante und rezessive Merkmale, soweit sinnvoll.
+- Quantitative Merkmale.
+- Kontrollierte Kreuzung.
+- Biologische Kompatibilität.
+- Vererbung.
+- Rekombination.
+- Mutation.
+- Selektion.
+- Genetische Vielfalt.
+- Inzuchtrisiken.
+- Abstammung.
+- Stammbäume.
+- Generationen.
+- Stabilisierung von Zuchtlinien.
+- Erhaltungszucht.
+
+Unterscheide erblich bedingte Eigenschaften von umweltbedingten Veränderungen.
+
+Züchtung darf nicht automatisch ausschließlich positive Eigenschaften erzeugen.
+
+Berücksichtige mögliche Zielkonflikte zwischen Ertrag, Robustheit, Geschmack, Lebensdauer, Wasserbedarf, Futterverwertung und anderen Eigenschaften.
+
+Ermögliche eigene Sorten und Zuchtlinien mit nachvollziehbarer Herkunft und langfristiger Entwicklung.
+
+Die wissenschaftlichen Grundlagen dürfen spielerisch abstrahiert werden, müssen jedoch plausibel und eindeutig dokumentiert sein.
+
+## 8. Bloom Space – räumliche und physikalische Simulation
+
+Entwickle eine gemeinsame räumliche Grundlage für Grundstücke, Gebäude, Pflanzen, Wege, Fahrzeuge, technische Anlagen und Arbeitsbereiche.
+
+Berücksichtige:
+
+- Frei definierbare Koordinaten.
+- Dezimale Abmessungen.
+- Individuelle Grundrisse.
+- Polygone und Kurven.
+- Flächen und Volumen.
+- Freie Rotation.
+- Geländeprofil und Höhenunterschiede.
+- Kollisionen.
+- Sicherheits- und Arbeitsabstände.
+- Zugangsbereiche.
+- Türen und Tore.
+- Wendekreise.
+- Arbeitsbreiten.
+- Tragfähigkeit.
+- Durchfahrtsbreiten.
+- Beschattung.
+- Räumliche Ressourcennetze.
+
+Ergänze beziehungsweise überwinde insbesondere die bisherigen Beschränkungen auf vollständige Meterzellen und feste 2 × 2-Meter-Beete.
+
+Ermögliche individuelle Beetformen, frei platzierbare Einzelpflanzen, unterschiedliche Reihenabstände und beliebige Ausrichtungen.
+
+Raster, Einrasten und automatische Abstände bleiben als freiwillige Komfortfunktionen erhalten.
+
+Verwende geeignete räumliche Indizes und lokale Aktualisierungen, damit nicht bei jeder Veränderung sämtliche Weltobjekte neu geprüft werden müssen.
+
+## 9. Bloom Resources – Ressourcen- und Stoffstromlogik
+
+Entwickle eine durchgängige Ressourcenbilanz für Geld, Waren, Wasser, Energie, Baustoffe, Saatgut, Futtermittel, Nährstoffe, Kraftstoffe, Verpackungen, Ersatzteile und geeignete Reststoffe.
+
+Jeder relevante Ressourcenvorgang soll folgende Fragen beantworten können:
+
+- Woher stammt die Ressource?
+- Wem gehört sie?
+- Wo befindet sie sich?
+- Welche Menge ist vorhanden?
+- Welche Menge ist reserviert?
+- Welche Menge wird tatsächlich verbraucht?
+- Welche Ausgangsprodukte entstehen?
+- Welche Verluste und Reststoffe entstehen?
+- Wohin gelangen die Produkte?
+
+Unterscheide Bestände, Zuflüsse, Verbrauch, Umwandlung, Verluste und Abflüsse.
+
+Berücksichtige externe Zuflüsse ausdrücklich, beispielsweise Niederschlag, Sonnenenergie, Importe oder Einkommen außerhalb der Region.
+
+Verlange keine künstlich geschlossenen Kreisläufe, sofern diese fachlich nicht sinnvoll sind.
+
+Verhindere jedoch unbegründete Erzeugung, negative Bestände, doppelte Abbuchungen und unbegrenzte Ressourcenschleifen.
+
+## 10. Gemeinsame Einheiten- und Mengenlogik
+
+Erweitere die bestehende Einheitenarchitektur konsequent auf sämtliche neuen Mechaniken.
+
+Unterstütze insbesondere:
+
+- Stückzahlen.
+- Gramm, Kilogramm und Tonnen.
+- Milliliter, Liter und Kubikmeter.
+- Millimeter, Zentimeter, Meter und Kilometer.
+- Quadratmeter und Hektar.
+- Sekunden, Minuten, Stunden, Tage und Jahre.
+- Watt, Kilowatt und Kilowattstunden.
+- Temperaturen und Temperaturdifferenzen.
+- Geschwindigkeiten.
+- Durchflussmengen.
+- Konzentrationen.
+- Prozentwerte und dimensionslose Faktoren.
+- Centgenaue Eurobeträge.
+
+Verhindere unzulässige Umrechnungen zwischen verschiedenen physikalischen Größen.
+
+Eine Pflanzenmenge in Stück darf beispielsweise nur dann in Kilogramm umgerechnet werden, wenn ein entsprechendes Gewicht vorhanden ist.
+
+Geldberechnungen bleiben zentral und centgenau. Physikalische Größen dürfen geeignete Nachkommastellen besitzen.
+
+## 11. Bloom Production – universelle Produktionslogik
+
+Entwickle die vorhandene Küchen- und Rezeptarchitektur zu einem universellen Produktionssystem weiter.
+
+Jedes Produktionsverfahren kann datengetrieben definieren:
+
+- Eingangsprodukte und alternative Zutaten.
+- Eingangsqualität.
+- Mengen und Einheiten.
+- Ausgangsprodukte.
+- Nebenprodukte.
+- Ausschuss und Verluste.
+- Benötigte Anlagen.
+- Werkzeuge.
+- Personal und Qualifikation.
+- Arbeitszeit.
+- Automatische Prozessdauer.
+- Energie.
+- Wasser.
+- Verpackungen.
+- Lagerbedarf.
+- Hygieneanforderungen.
+- Wartungsbedarf.
+- Kapazität.
+- Produktionskosten.
+- Qualitätsmerkmale.
+
+Unterscheide aktive Arbeitszeit von selbstständig ablaufenden Prozessen wie Trocknung, Reifung, Abkühlung und Fermentation.
+
+Ermögliche mehrstufige Produktionsketten, Teilmengen, parallele Chargen, Produktionsplanung und geeignete Zwischenlager.
+
+Bei Unterbrechungen muss nachvollziehbar sein, welche Materialien bereits verbraucht wurden, welche Zwischenprodukte existieren und welche Ressourcen zurückgegeben werden können.
+
+Die bestehende Verarbeitung einschließlich der neu eingeführten Glasgebinde ist schrittweise auf gemeinsame Regeln zu stellen.
+
+Ältere Rezepte dürfen dabei nicht unbemerkt doppelt mit Verpackungskosten belastet werden.
+
+## 12. Bloom Quality – mehrdimensionale Qualitätslogik
+
+Ergänze die bisherigen Qualitätsstufen durch fachlich geeignete Einzelmerkmale.
+
+Mögliche Eigenschaften sind:
+
+- Geschmack.
+- Aroma.
+- Größe.
+- Gewicht.
+- Aussehen.
+- Frische.
+- Reifegrad.
+- Haltbarkeit.
+- Beschädigung.
+- Reinheit.
+- Verarbeitungsqualität.
+- Herkunft.
+- Gleichmäßigkeit.
+- Nachhaltigkeit.
+- Lagerzustand.
+
+Nicht jedes Produkt benötigt dieselben Qualitätsmerkmale.
+
+Ein Kunde kann beispielsweise ein bestimmtes Aroma bevorzugen, während ein anderer Wert auf Haltbarkeit oder einen günstigen Preis legt.
+
+Entwickle die bisherigen Qualitätsstufen als verständliche Zusammenfassung geeigneter Einzelwerte weiter.
+
+Ermögliche unterschiedliche Verwendungszwecke und Absatzmärkte für verschiedene Qualitäten.
+
+Die beste optische Qualität soll nicht automatisch für jede Verarbeitung die wirtschaftlich sinnvollste Wahl sein.
+
+## 13. Chargen-, Herkunfts- und Rückverfolgungslogik
+
+Erweitere die bereits vorhandene Chargenverwaltung.
+
+Jede relevante Charge kann folgende Informationen besitzen:
+
+- Ursprungsbetrieb.
+- Produktionsort.
+- Ursprungspflanze, Tier oder Sortenprofil.
+- Ernte- oder Produktionsdatum.
+- Ursprüngliche und verbleibende Menge.
+- Verarbeitungsschritte.
+- Verwendete Eingangsprodukte.
+- Verpackung.
+- Qualitätsentwicklung.
+- Lager- und Transportbedingungen.
+- Reservierungen.
+- Eigentümerwechsel.
+- Produktionskosten.
+
+Ermögliche das Teilen und Zusammenführen von Chargen, ohne Mengen, Herkunft oder Kosten zu verfälschen.
+
+Gemischte Produkte müssen entsprechend ihrer tatsächlichen Herkunft behandelt werden.
+
+Erhalte die Nachvollziehbarkeit auch bei mehrstufigen Produktionsketten.
+
+Verwende ressourcenschonende Historienmodelle, damit jahrzehntelange Warenbewegungen nicht zu unbegrenztem Speicherwachstum führen.
+
+## 14. Bloom Market – dynamische Wirtschaft und Preisbildung
+
+Entwickle das bestehende Wirtschaftssystem zu einem nachvollziehbaren Angebot-Nachfrage-Modell weiter.
+
+Berücksichtige:
+
+- Verfügbare Mengen.
+- Tatsächliche Nachfrage.
+- Kaufkraft.
+- Kundengruppen.
+- Kundenpräferenzen.
+- Produktqualität.
+- Frische.
+- Seltenheit.
+- Saison.
+- Region.
+- Konkurrenz.
+- Ersatzprodukte.
+- Markenbekanntheit.
+- Transportkosten.
+- Verträge.
+- Lieferzuverlässigkeit.
+- Marktübersättigung.
+- Erwartungen.
+- Preiselastizität.
+
+Ermögliche freie, centgenaue Preisgestaltung innerhalb nachvollziehbarer Spielregeln.
+
+Ersetze langfristig die bisherige künstliche Begrenzung des Hofstandpreises durch tatsächliche Kaufentscheidungen der Kunden.
+
+Ein hoher Preis ist zulässig, führt aber möglicherweise zu geringerem Absatz.
+
+Kunden sollen Preise, Qualität, Erreichbarkeit, Alternativen und ihre verfügbaren Budgets berücksichtigen.
+
+Ermögliche Preisverhandlungen, unterschiedliche Absatzkanäle, Mengenrabatte, Sonderangebote, Auktionen und langfristige Lieferverträge.
+
+Preise und Nachfrage müssen aus nachvollziehbaren Ursachen entstehen.
+
+## 15. Verbrauchs- und Haushaltslogik
+
+Entwickle Haushalte und Unternehmen zu tatsächlichen Verbrauchern weiter.
+
+Jeder relevante Haushalt oder Betrieb kann besitzen:
+
+- Einkommen.
+- Ausgaben.
+- Guthaben.
+- Warenbestände.
+- Bedürfnisse.
+- Verbrauchsgewohnheiten.
+- Kaufpräferenzen.
+- Wiederbeschaffungsbedarf.
+- Lagerkapazität.
+- Sparziele.
+- Wirtschaftliche Verpflichtungen.
+
+Gekaufte Lebensmittel und Betriebsmittel sollen durch tatsächliche Verwendung verbraucht werden.
+
+Wiederkehrende Nachfrage entsteht aus realem Verbrauch und nicht ausschließlich aus künstlich generierten Bestellungen.
+
+Berücksichtige beispielsweise Haushalte, Restaurants, Bäckereien, Gärtnereien, Werkstätten, Hotels, Einzelhandel und landwirtschaftliche Betriebe.
+
+Externe Einkommen und Importe sind transparent abzubilden, solange die regionale Wirtschaft noch nicht alle erforderlichen Leistungen selbst erbringt.
+
+## 16. Bloom Enterprise – universelle Unternehmenslogik
+
+Entwickle eine gemeinsame Betriebsarchitektur für den eigenen Hof und autonome Unternehmen.
+
+Jeder Betrieb kann über folgende Komponenten verfügen:
+
+- Geschäftsmodell.
+- Eigentümer.
+- Geschäftsleitung.
+- Standort.
+- Kapital.
+- Vermögen.
+- Verbindlichkeiten.
+- Grundstücke.
+- Gebäude.
+- Maschinen.
+- Mitarbeiter.
+- Lagerbestände.
+- Produktionskapazitäten.
+- Lieferanten.
+- Kunden.
+- Verträge.
+- Strategien.
+- Ziele.
+- Risiken.
+
+Ermögliche unterschiedliche Betriebsformen und Spezialisierungen.
+
+Unternehmen sollen ihre Entscheidungen aus verfügbaren Informationen, wirtschaftlichen Möglichkeiten, Persönlichkeiten und tatsächlichen Ressourcen ableiten.
+
+Autonome Betriebe dürfen keine ungerechtfertigten Vorteile gegenüber dem Spieler besitzen.
+
+Sie müssen Anschaffungen, Löhne, Rohstoffe, Energie, Transport und andere Kosten nachvollziehbar bezahlen.
+
+Ermögliche Kooperationen, Genossenschaften, Investitionen, Spezialisierung, Expansion, Unternehmensnachfolge und gegebenenfalls wirtschaftliche Schwierigkeiten.
+
+Die aktuelle Entscheidung über einen zusammenhängenden Spielerhof bleibt verbindlich. Mehrere unabhängige Spielerstandorte dürfen nicht ohne ausdrückliche Freigabe reaktiviert werden.
+
+## 17. Bloom Finance und Bloom Analytics
+
+Erweitere die bisherige Geld- und Tagesbilanz zu einer nachvollziehbaren Betriebswirtschaft.
+
+Berücksichtige:
+
+- Einnahmen und Ausgaben.
+- Forderungen und Verbindlichkeiten.
+- Eigenkapital.
+- Anlagenvermögen.
+- Umlauf

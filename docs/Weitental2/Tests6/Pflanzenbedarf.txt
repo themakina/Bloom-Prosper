@@ -1,0 +1,9 @@
+Lavendel        35 Punkte verbraucht · 65 übrig · weiterer Wachstumsschritt ohne Wasser ja
+Radieschen      45 Punkte verbraucht · 55 übrig · weiterer Wachstumsschritt ohne Wasser ja
+Möhre           45 Punkte verbraucht · 55 übrig · weiterer Wachstumsschritt ohne Wasser ja
+Erdbeere        50 Punkte verbraucht · 50 übrig · weiterer Wachstumsschritt ohne Wasser ja
+Sonnenblume     50 Punkte verbraucht · 50 übrig · weiterer Wachstumsschritt ohne Wasser ja
+Kopfsalat       55 Punkte verbraucht · 45 übrig · weiterer Wachstumsschritt ohne Wasser nein
+Tomate          60 Punkte verbraucht · 40 übrig · weiterer Wachstumsschritt ohne Wasser nein
+Kürbis          65 Punkte verbraucht · 35 übrig · weiterer Wachstumsschritt ohne Wasser nein
+OK 8 Kulturen · Regen vor der Saat · Gießsperre · Folgetag ohne weiteres Wasser · Seed 263

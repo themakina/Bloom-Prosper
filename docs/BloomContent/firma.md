@@ -1,0 +1,106 @@
+# Unternehmenstypen
+
+[Gesamtbestand](README.md) · BP-086 · Schema 1 · Langfristiges Ziel 50–100
+
+**Ausbauziel** Haushaltsnahe Dienste, Handel, Lohnunternehmen, Werkstätten, Fuhrpark, Logistik, Bau, Labor, Tourismus und Kooperationen.
+
+**Abnahme** Bedarf, Standort, Kapital, Angebot, Kosten, Personal und Nachfolge aus realen Konten ableiten. Vier Kaufprofile sind Vorarbeiten. Freie Preisverhandlung setzt Budgetprüfung, Warenreservierung und ein eindeutiges Geschäft voraus.
+
+<a id="firma.service"></a>
+## Regionaler Maschinendienst
+
+firma.service · Werkstatt · Katalogisiert
+
+Vermittelt Geräteeinsatz nach Verfügbarkeit, Anfahrt und verrechenbarer Einsatzzeit.
+
+**Siehe auch** [Landmaschinenmechatroniker](beruf.md#beruf.mechanik) · [Gehörschutz](arbeit.md#arbeit.gehoer) · [Landwerkstatt](bau.md#bau.werk) · [Sichelmäher](geraet.md#geraet.maeh) · [Schlegelmulcher](geraet.md#geraet.mulch) · [Reihenhacke](geraet.md#geraet.hack) · [Drillmaschine](geraet.md#geraet.saat) · [Tiefengrubber](geraet.md#geraet.grubber) · [Kühlaufsatz](geraet.md#geraet.kuehl) · [Diesel](mittel.md#mittel.diesel)
+
+**Belege** [ktbl](Quellen.md#ktbl)
+
+<a id="firma.back"></a>
+## Bäckerei
+
+firma.back · Verarbeitung · Katalogisiert
+
+Plant saisonale Nachfrage nach Obstfüllungen und beobachtet den Verderb.
+
+**Siehe auch** [Apfelmus](rezept.md#rezept.apfelmus) · [Dorfbackstube](bau.md#bau.back)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="firma.labor"></a>
+## Agrarlabor
+
+firma.labor · Dienstleistung · Katalogisiert
+
+Messungen pro Probe abrechnen und nur bei freier Laborkapazität annehmen.
+
+**Siehe auch** [Laborantin](beruf.md#beruf.labor) · [Herkunftsprüfung](dienst.md#dienst.pruef) · [Bodenanalyse](dienst.md#dienst.boden) · [Auswertung im Labor](ereignis.md#ereignis.versuch)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="firma.kurier"></a>
+## Kühlspedition
+
+firma.kurier · Logistik · Katalogisiert
+
+Bündelt Fahrten anhand von Region, Restlaufzeit und Fahrzeugkapazität.
+
+**Siehe auch** [Auslieferungsfahrer](beruf.md#beruf.fahrt) · [Abnahme nach Lieferfenster](dienst.md#dienst.liefer) · [Verspätete Abholung](ereignis.md#ereignis.ausfall)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="firma.schule"></a>
+## Baumschule
+
+firma.schule · Gartenbau · Katalogisiert
+
+Sortenreine Chargen und passende Pollenspender als gemeinsames Angebot.
+
+**Siehe auch** [Veredelter Jungbaum](saat.md#saat.jungapfel)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="firma.cafe"></a>
+## Mila
+
+firma.cafe · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Spielerisch nutzbar
+
+Das Wiesencafé sucht Zutaten für den nächsten Kuchen.
+
+**Siehe auch** [Erdbeere](ware.md#ware.berry) · [Erdbeerkonfitüre](ware.md#ware.jam) · [Hühnerei](ware.md#ware.egg) · [Basilikum](ware.md#ware.basil) · [Schnittlauch](ware.md#ware.chive) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelgelee](rezept.md#rezept.apfelgelee)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="firma.mill"></a>
+## Johann
+
+firma.mill · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Spielerisch nutzbar
+
+Die Mühle packt Gemüsekörbe für die Gäste.
+
+**Siehe auch** [Radieschen](ware.md#ware.radish) · [Kopfsalat](ware.md#ware.lettuce) · [Möhre](ware.md#ware.carrot) · [Kürbis](ware.md#ware.pumpkin) · [Mangold](ware.md#ware.chard) · [Rote Bete](ware.md#ware.beet) · [Kohlrabi](ware.md#ware.kohlrabi) · [Buschbohne](ware.md#ware.bean) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelkraut](rezept.md#rezept.apfelkraut)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="firma.inn"></a>
+## Emil
+
+firma.inn · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Spielerisch nutzbar
+
+Die Küche im Gasthaus plant ein Abendessen.
+
+**Siehe auch** [Tomate](ware.md#ware.tomato) · [Tomatensoße](ware.md#ware.sauce) · [Kürbis](ware.md#ware.pumpkin) · [Karpfen](ware.md#ware.carp) · [Schleie](ware.md#ware.tench) · [Bete im Glas](ware.md#ware.beetjar) · [Spinat](ware.md#ware.spinach) · [Grünkohl](ware.md#ware.kale) · [Erbse](ware.md#ware.pea) · [Bohnen im Glas](ware.md#ware.beanjar) · [Zucchini](ware.md#ware.zucchini) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelmus](rezept.md#rezept.apfelmus)
+
+**Belege** [spiel](Quellen.md#spiel)
+
+<a id="firma.market"></a>
+## Lotte
+
+firma.market · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Spielerisch nutzbar
+
+Am Markt fehlen noch Blumen für einen Strauß.
+
+**Siehe auch** [Lavendel](ware.md#ware.lavender) · [Sonnenblume](ware.md#ware.sunflower) · [Karpfenfond](ware.md#ware.broth) · [Schleie in Aspik](ware.md#ware.aspic) · [Erbsensuppe](ware.md#ware.peasoup) · [Zucchinirelish](ware.md#ware.zucjar) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelsaft](rezept.md#rezept.apfelsaft)
+
+**Belege** [spiel](Quellen.md#spiel)

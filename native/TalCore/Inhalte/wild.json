@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "wild",
+  "name": "Wildtiere und Bodenleben",
+  "minimum": 100,
+  "maximum": 250,
+  "topic": "BP-046",
+  "entries": [
+    {
+      "id": "wild.frosch",
+      "name": "Europäischer Laubfrosch",
+      "section": "Amphibien",
+      "links": [
+        "bau.pond",
+        "stil.teich"
+      ],
+      "source": "frosch",
+      "description": "Besonnte Laichgewässer mit Ufervegetation und angrenzenden Gehölzen. Fischbesatz ist ein Zielkonflikt."
+    },
+    {
+      "id": "wild.echse",
+      "name": "Zauneidechse",
+      "section": "Reptilien",
+      "links": [
+        "dekor.stein"
+      ],
+      "source": "echse",
+      "description": "Sonnige und geschützte Bereiche mit offenem Boden und Verstecken verbinden."
+    },
+    {
+      "id": "wild.mauer",
+      "name": "Mauerbienen",
+      "section": "Insekten",
+      "links": [
+        "dekor.nist",
+        "labor.pollen"
+      ],
+      "source": "nisthilfe",
+      "description": "Hohlräume und Nahrung im Umfeld gemeinsam anbieten. Ein Nistplatz allein erzeugt keine Bestäubung."
+    },
+    {
+      "id": "wild.wurm",
+      "name": "Regenwürmer",
+      "section": "Bodenleben",
+      "links": [
+        "mittel.mulch",
+        "labor.boden"
+      ],
+      "source": "spiel",
+      "description": "Bodendeckung und Störung als Einfluss auf Bodenleben und Bodenstruktur untersuchen."
+    },
+    {
+      "id": "wild.star",
+      "name": "Star",
+      "section": "Vögel",
+      "links": [
+        "ware.apple",
+        "dekor.kasten"
+      ],
+      "source": "spiel",
+      "description": "Höhlenbrüter in der Obstwiese. Fruchtschäden und Insektennahrung als gegensätzliche Wirkungen."
+    },
+    {
+      "id": "wild.igel",
+      "name": "Braunbrustigel",
+      "section": "Säuger",
+      "links": [
+        "dekor.hecke"
+      ],
+      "source": "spiel",
+      "description": "Durchlässige Grundstücksgrenzen und Rückzugsräume bei der Pflege erhalten."
+    }
+  ]
+}

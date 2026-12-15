@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "pilz",
+  "name": "Pilze",
+  "minimum": 50,
+  "maximum": 100,
+  "topic": "BP-035",
+  "entries": []
+}

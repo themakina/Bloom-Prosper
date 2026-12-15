@@ -1,0 +1,296 @@
+using Godot;
+using Bloom;
+namespace Tal;
+
+public partial class Hud
+{
+    int lotPage,purchaseCount=1;
+    string chosen="";
+    int grade;
+    static string Cash(decimal x)=>Euro.Show(x,true);
+    string asking="";
+    (Valley valley,int id,string item,int q)? askFor;
+    void Modal(float x,float y,float w,float h,string section,string title,bool close=true){
+        Card(x,y,w,h,Milk,22);
+        T(section.ToUpperInvariant(),x+30,y+32,w-110,15,Green);
+        T(title,x+30,y+72,w-115,33,Ink,false,true);
+        if(close)Button(x+w-76,y+26,48,46,"×",()=>App.Open(""),size:25);
+        DrawLine(new(x+30,y+102),new(x+w-30,y+102),Line,1.5f);
+    }
+    void Shop(){
+        if(shopping){StoreWindow();return;}
+        if(compareAt!=0&&V.By(compareAt) is {Kind:"stand",Owner:0} focus&&V.AvailableStock(chosen,grade)>0){
+            CompareOffers(focus);return;
+        }
+        void SelectSeller(bool staff){
+            App.Staff=staff;
+            App.Amount=V.TransportLimit(staff);
+        }
+        Modal(176,100,1248,697,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Handel & Vorräte");
+        Button(1021,141,289,41,F.World.Open==null?"Dorfhandel   ·   Preise":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
+        Button(211,214,78,36,"‹",()=>shopSeedPage--,false,shopSeedPage>0,size:21,control:"Sortiment zurück");
+        T($"Saatgut   {shopSeedPage+1} / {(Main.CropsList.Length+SeedRows-1)/SeedRows}",294,232,140,19,Ink,true,true);
+        Button(440,214,76,36,"›",()=>shopSeedPage++,false,(shopSeedPage+1)*SeedRows<Main.CropsList.Length,size:21,control:"Sortiment weiter");
+        Button(547,141,185,41,V.PendingPurchase==null?"Fachmarkt":"Abholung",()=>OpenStore(),true,control:"Fachmarkt");
+        Button(746,141,142,41,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref));
+        Button(896,141,109,41,"Hofatlas",()=>OpenCatalog("sort.discovery"),true);
+        int i=0;
+        foreach(var key in Main.CropsList.Skip(shopSeedPage*SeedRows).Take(SeedRows).Append("compost")){
+            int y=256+i++*39;
+            var price=V.Game.PurchasePrice(key,purchaseCount);
+            var name=key=="compost"?"Kompost":Valley.Content.Goods[key].Name;
+            Icon(key,230,y+22,36);T(name,256,y+22,105,17,Ink);
+            T("× "+(key=="compost"?F.Items[key]:F.Seeds[key]),368,y+22,48,18,Fade,true);
+            Button(419,y+3,96,34,Euro.Show(price),()=>OpenStore(key,purchaseCount),false,true,size:16,control:"Einkauf "+key);
+        }
+        RangeField("pack-size","Anzahl",212,622,294,purchaseCount,1,20,n=>purchaseCount=n,
+            hint:"Die Preisfelder öffnen den Warenkorb. Saatgut ab 5 Portionen mit 5 %, ab 10 mit 10 % Rabatt. Kompost bleibt zum Stückpreis.");
+        T(purchaseCount>=10?"10 % Rabatt auf Saatgut":purchaseCount>=5?"5 % Rabatt auf Saatgut":"Saatgut ab 5 Stück günstiger",214,692,292,16,Green,true);
+        Button(214,724,292,43,F.DailySeed?"Saatgeschenk abgeholt":"+ 2 Radieschensamen   ·   täglich",()=>App.Act(V.Game.Gift()),false,!F.DailySeed,false,16);
+        DrawLine(new(530,228),new(530,765),Line,2);
+        T($"Vorrat   {V.Stock} / {V.Capacity}",558,234,185,20,Ink,false,true);
+        Button(747,214,158,37,V.DueRoutes>0?$"Lieferungen · {V.DueRoutes}":"Lieferungen",()=>OpenFreight(),true,control:"Lieferungen");
+        var groups=S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g.Min(x=>x.Until)).ThenBy(g=>g.Key.K).ToList();
+        if(groups.All(g=>g.Key!=(chosen,grade))&&groups.Count>0){chosen=groups[0].Key.K;grade=groups[0].Key.Q;}
+        lotPage=Math.Clamp(lotPage,0,Math.Max(0,(groups.Count-1)/5));
+        i=0;
+        foreach(var group in groups.Skip(lotPage*5).Take(5)){
+            var (key,q)=group.Key;int y=262+i++*66;bool selected=chosen==key&&grade==q;
+            var rect=new Rect2(552,y,354,60);
+            Box(552,y,354,60,selected?Pine:Hot(rect)?Mint:new("ecefe6"),12);
+            Icon(key,586,y+30,45);
+            T(Valley.Content.Goods[key].Name+"  ·  "+Valley.Content.Quality[q],619,y+18,212,18,selected?Milk:Ink);
+            int days=group.Min(x=>x.Until)-F.Day,total=group.Sum(x=>x.N),atHome=V.AvailableStock(key,q);
+            string due=days==0?"Heute fällig":days==1?"Morgen fällig":$"In {days} Tagen fällig";
+            if(group.MinBy(x=>x.Until)?.Cultivar is {} cultivar)due+="   ·   "+Valley.FruitName(cultivar);
+            int blocked=group.Where(l=>l.HeldSince>0).Sum(l=>l.N);
+            if(blocked>0)due=$"{atHome} frei   ·   {blocked} gesperrt";
+            else if(atHome<total)due+=$"   ·   {total-atHome} gebunden";
+            T(due,619,y+42,265,15,days==0?selected?Coral:Rust:selected?Sub:Fade);
+            T("× "+total,836,y+18,59,18,selected?Ochre:Ink,false,false,true);
+            hits.Add((rect,()=>{chosen=key;grade=q;App.Amount=V.TransportLimit(App.Staff);},"Charge "+key+" "+q));
+        }
+        if(groups.Count>5){
+            Button(554,595,92,34,"Zurück",()=>lotPage--,false,lotPage>0);
+            T($"{lotPage+1} / {(groups.Count+4)/5}",652,612,145,16,Ink,true);
+            Button(810,595,92,34,"Weiter",()=>lotPage++,false,(lotPage+1)*5<groups.Count);
+        }
+        if(groups.Count==0){
+            Icon("basket",724,395,102);
+            T("Dein erster Verkauf",562,488,333,23,Ink,true,true);
+            Hint("Säe und gieße Radieschen. Ernte nach zwei Wachstumstagen. Sobald die Ware am Haus ist, kannst du sie verkaufen.",570,524,320,Fade);
+        }
+        bool free=!V.Busy&&V.Player.Next==null;
+        bool largeBasket=F.Up["bag"]>0;
+        T(!free&&!V.HasBarrow?"Karrenkauf nach Abschluss der Aufträge":"Transport   ·   Mira nutzt immer den Korb",554,651,352,16,Fade,true);
+        Button(554,674,352,43,largeBasket?"Großer Korb   ·   14 Stück   ·   vorhanden":"Großer Korb   ·   14 Stück   ·   45,00 €",
+            ()=>{if(App.Act(V.Upgrade(),true))SelectSeller(App.Staff);},false,!largeBasket&&F.Money>=Valley.BasketCost,false,17);
+        Button(554,724,352,43,V.HasBarrow?"Schubkarre   ·   24 Stück   ·   vorhanden":$"Schubkarre   ·   24 Stück   ·   {Euro.Show(Valley.BarrowPrice)}",
+            ()=>{if(App.Act(V.BuyBarrow(),true))SelectSeller(App.Staff);},false,!V.HasBarrow&&free&&F.Money>=Valley.BarrowPrice,false,17,control:"Schubkarre kaufen");
+        Box(929,220,463,548,Pine,18);
+        T("Verkaufsweg",953,257,300,26,Milk,false,true);
+        T($"{(!App.Staff&&V.HasBarrow?"Schubkarre":"Korb")}   ·   {V.TransportLimit(App.Staff)} Stück",1135,257,233,17,Sub,false,false,true);
+        if(V.Shift){
+            Button(953,291,190,43,S.Name,()=>SelectSeller(false),!App.Staff,true,true);
+            Button(1151,291,217,43,$"Mira   ·   {4-S.Trips} Wege",()=>SelectSeller(true),App.Staff,S.Trips<4,true);
+        }else Button(953,291,415,43,"Mira buchen   ·   4 Wege heute   ·   18,00 €",()=>{if(App.Act(V.Hire(),true))SelectSeller(true);},false,F.Money>=Valley.ShiftCost,true,17);
+        var stalls=S.Sites.Where(b=>b.Kind=="stand"&&b.Owner==0).OrderBy(b=>b.Id).ToList();
+        var stall=stalls.Find(x=>x.Id==App.OfferId)??stalls.FirstOrDefault();
+        if(groups.Count==0){
+            Hint("Der Markt zahlt den Tagespreis. Am eigenen Stand kannst du Gebote vergleichen oder die regionale Abnahme mit 10 % Aufschlag wählen.",954,397,385,Sub,20,30);
+            Hint("Von Haus und Kühlraum aus sind auch Dorfrunden möglich. Bezahlt wird bei der Übergabe.",954,572,385,Milk,19,27);
+            Button(953,692,415,48,"Dorfmarkt ansehen",()=>{App.Open("");App.Focus(V.Market);},true);return;
+        }
+        int available=V.AvailableStock(chosen,grade),limit=Math.Min(available,V.TransportLimit(App.Staff));
+        if(limit<=0){
+            App.Amount=0;
+            Icon(chosen,1160,425,78);
+            var held=S.Lots.FirstOrDefault(l=>l.K==chosen&&l.Q==grade&&l.HeldSince>0);
+            if(held!=null){
+                T("Qualitätssperre",954,504,413,25,Milk,true,true);
+                Hint($"Charge #{held.Id} ist seit Tag {held.HeldSince} gesperrt. Die Haltbarkeit läuft weiter. Prüfe den Bestand vor einem Verkauf.",976,552,368,Sub,18,26);
+                Button(953,692,415,48,"Sperre prüfen",()=>OpenInspection(held.Id),true);return;
+            }
+            T("Ware gebunden",954,504,413,25,Milk,true,true);
+            Hint("Die Ware ist unterwegs, gekühlt oder reserviert. Unter Lieferungen kannst du den Lagerort prüfen und direkt aus der Kühlzelle verkaufen.",976,552,368,Sub,18,26);
+            Button(953,692,415,48,"Zum Chargenlager",()=>OpenFreight(2),true);
+            return;
+        }
+        App.Amount=Math.Clamp(App.Amount,1,limit);
+        if(limit==1)T("Menge    ·    1 Stück verfügbar",953,377,400,18,Milk);
+        else RangeField("quantity","Menge",953,356,284,App.Amount,1,limit,n=>App.Amount=n,dark:true,hint:"Nur freie Ware bis zur Traglast. Die Übergabe erfolgt erst am Ziel.");
+        if(limit>1)Button(1251,353,117,43,"Maximum",()=>App.Amount=limit,enabled:App.Amount<limit,dark:true,size:16);
+        var current=(V,stall?.Id??0,chosen,grade);
+        if(askFor!=current){askFor=current;asking="";}
+        decimal unit=0;
+        bool custom=stall!=null&&asking.Trim()!="";
+        bool valid=!custom||Euro.TryUnit(asking,out unit);
+        QuoteMarket(stall,valid,unit);
+        var bid=standBids.FirstOrDefault();
+        if(stall!=null)Button(533,141,198,41,"Kundengebote",()=>compareAt=stall.Id);
+        void Row(Site? b,int y){
+            bool village=b==V.Market;
+            T(village?"Dorfmarkt":stalls.Count>1?"Hofstand "+(stalls.IndexOf(b!)+1):"Hofstand",954,y+15,165,21,Milk,false,true);
+            if(!village&&stalls.Count>1)Button(1105,y,86,30,"Wechsel",()=>App.OfferId=stalls[(stalls.IndexOf(b!)+1)%stalls.Count].Id,false,true,true,15);
+            var offer=village?marketQuote:localQuote;
+            if(offer!=null){
+                T($"{Euro.Show(offer.Price)}",1204,y+14,161,23,Ochre,false,true,true);
+                T($"{S.People[offer.Buyer].Name}   ·   {Measures.Show((decimal)offer.Metres,Unit.Metre)}   ·   ca. {Math.Ceiling(offer.Minutes)} Min.",954,y+48,410,17,Sub);
+                Button(953,y+68,415,42,village?"Zum Markt bringen":"Vor Ort verkaufen",()=>{
+                    if(App.Act(V.Ship(offer))){App.Open("");View.Track(offer.Staff?V.Helper:V.Player);}
+                },true,true,true);
+            }else{
+                var seller=App.Staff?V.Helper:V.Player;
+                string reason=!village&&custom&&!valid?"Bitte einen Preis wie 3,50 eingeben.":
+                    !village&&custom&&bid is { Accepts:false }?bid.Reason+"   ·   Preis oder Menge anpassen.":b==null?"Zuerst einen eigenen Stand bauen.":V.Selling?"Ein Verkauf läuft.":V.IngredientHeld(chosen,grade)?"Für die Einkochküche reserviert.":seller.Jobs.Count!=0||seller.Next!=null?"Erst laufende Aufträge abschließen.":"Menge reduzieren oder Wege prüfen.";
+                T(reason,954,y+51,401,17,Sub);
+            }
+        }
+        Row(V.Market,421);Row(stall,555);
+        if(stall!=null){
+            T("€/Stück am Hof",954,707,142,17,Milk);
+            SearchField("stand-price",1098,687,146,asking,t=>asking=t,"Automatisch");
+            Button(1251,687,116,39,"Auto",()=>asking="",false,custom,true,16);
+            T(!custom?"Auto   ·   Regionalabnahme mit 10 % Aufschlag":bid==null?"Persönliches Angebot an einen Haushalt":$"{S.People[bid.Person].Name}   ·   {bid.Units} Bedarf   ·   {bid.Fresh} % Frische   ·   {Euro.Show(bid.Limit)}/St.",954,745,413,16,Sub);
+        }else{
+            T(App.Staff?"Miras Zeit umfasst auch den Weg vom Dorf zum Haus.":"Zeiten bis zur Zahlung inkl. Abholung am Haus.",954,715,409,16,Sub);
+            T("Die älteste passende Charge geht zuerst.",954,740,409,16,Sub);
+        }
+    }
+    void Day()=>RestWindow();
+    void Ledger(){
+        if(reviewTab==4){StudyWindow();return;}
+        if(reviewTab==3){FinanceWindow();return;}
+        if(reviewTab!=0){FarmReviewWindow();return;}
+        Modal(340,120,920,636,$"Jahr {F.Year}   /   {S.Village}","Hofbuch");
+        Button(569,163,183,43,"Zeitvergleich",()=>reviewTab=1,size:17);
+        Button(763,163,180,43,"Heute Nacht",()=>reviewTab=2,true,size:17);
+        Button(954,163,211,43,"Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null);
+        int days=Math.Min(6,F.Reports.Count+1);
+        decimal limit=Math.Max(1,Enumerable.Range(0,days).Max(i=>{
+            var day=i==0?F.Log:F.Reports[^i].Log;
+            return Math.Abs(day.Gain-day.Cost);
+        }));
+        string[] labels=["Tag","Einnahmen","Ausgaben","Ergebnis","Kasse"];
+        for(int k=0;k<5;k++)T(labels[k],375+k*170,251,155,17,Fade,k>0);
+        for(int i=0;i<days;i++){
+            int y=290+i*38;var log=i==0?F.Log:F.Reports[^i].Log;
+            float span=69f*(float)((log.Gain-log.Cost)/limit);
+            if(span!=0)Box(962+Math.Min(0,span),y+13,Math.Abs(span),5,span>0?Green:Rust,2);
+            DrawLine(new(962,y+10),new(962,y+20),Fade,1.5f);
+            string[] values=[i==0?"Heute":(F.Day-i).ToString(),Euro.Show(log.Gain),Euro.Show(log.Cost),Cash(log.Gain-log.Cost),Euro.Show(i==0?F.Money:F.Reports[^i].Money)];
+            for(int k=0;k<5;k++)T(values[k],375+k*170,y,155,19,i==0?Green:Ink,k>0);
+        }
+        if(V.Bank.Drawn>0)T($"Heute   ·   Kredit {Euro.Show(F.Log.Borrowed)}   ·   Tilgung {Euro.Show(F.Log.Repaid)}   ·   nur Zinsen zählen im Ergebnis",376,498,843,16,Green);
+        T($"Seit Beginn    ·    {F.Stats["sold"]} verkauft    ·    {S.Spoiled} verdorben    ·    {Measures.Show(S.Water.Total,Unit.Litre)} verbraucht    ·    {S.Distance:0} m zu Fuß",376,526,843,18,Green);
+        DrawLine(new(375,556),new(1224,556),Line,2);
+        Button(376,566,315,44,"Beetvergleich",()=>OpenStudies(),V.Diary.Trials?.Runs.Any(t=>t.Running)==true);
+        T("Letzte Ereignisse",376,627,216,16,Green);
+        Button(705,566,257,44,F.World.Open==null?"Dorfhandel":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
+        Button(976,566,246,44,"Der Talbote",()=>App.Open("paper"),true);
+        if(S.Journal.Count==0)T("Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.",375,666,833,18,Fade);
+        int n=0;foreach(string text in S.Journal.Take(4))T(text,375,650+23*n++,843,16,Fade);
+    }
+    void Profiles(){
+        Modal(468,122,664,636,"Bloom & Prosper   /   Speicherplätze",App.Field.Visible?(App.Creating?"Neues Spiel":"Figur anpassen"):"Deine Spielstände",!App.MustChoose);
+        if(App.Field.Visible){
+            Button(628,257,165,46,"Bäuerin",()=>App.Male=false,!App.Male);
+            Button(806,257,165,46,"Bauer",()=>App.Male=true,App.Male);
+            T("Name",628,330,341,17,Fade);
+            if(App.Creating){
+                T("Welt-Seed",628,431,341,17,Fade);
+                Button(627,514,345,40,"Neue Zufallswelt",()=>App.Seed.Text=Main.RandomSeed().ToString());
+            }
+            Hint(App.Creating?"Du startest mit 32,00 €, Brunnen, Handwerkzeug, vier Radieschen- und zwei Möhrensamen.":"Der Name und das Erscheinungsbild ändern sich auch im aktuellen Spiel.",516,593,562,Fade,18,25);
+            Button(508,667,243,52,"Zurück",()=>App.Open("profiles"));
+            Button(771,667,321,52,App.Creating?"Spiel starten":"Übernehmen",App.ConfirmPerson,true);
+            return;
+        }
+        if(App.GardenPreview){
+            T("Den Schaugarten ausprobieren",508,270,580,27,Ink,false,true);
+            Hint("In diesem freiwilligen Szenario hast du bereits einen Gartenteich, ein Gewächshaus und mehrere Kulturen. Spiele den Hof frei weiter. Der normale Spielbeginn bleibt unverändert.",510,324,566,Ink,21,31);
+            int free=0;
+            for(int i=1;i<=3;i++)if(!App.UsedSlots[i]){
+                int target=i;
+                Button(509+free++*195,537,186,51,$"Auf Platz {i}",()=>App.StartExample(target),true,control:"Schaugarten "+i);
+            }
+            if(free==0)T("Alle Plätze sind belegt. Der Schaugarten braucht einen freien Platz.",510,551,576,17,Rust);
+            Button(509,653,582,48,"Zurück",()=>App.Open("profiles"),control:"Szenario abbrechen");
+            return;
+        }
+        if(App.BackupPreview is {} old){
+            T($"Sicherung von Platz {old.Slot}",510,272,577,26,Ink,false,true);
+            Box(506,311,584,120,new("e5ece5"),11);
+            T($"{old.Name}   ·   {old.Village}",527,340,538,22,Green,false,true);
+            T($"Tag {old.Day}   ·   {old.Minute/60:00}:{old.Minute%60:00} Uhr   ·   {Euro.Show(old.Cash)}",527,375,538,19,Ink);
+            T($"{old.Goods} Stück im Bestand   ·   {old.Jobs} Arbeitsschritte offen",527,406,538,17,Ink);
+            Hint("Eine Kopie auf einem freien Platz lässt den aktuellen Hof und die Sicherung unverändert. Mit Laden kannst du dort weiterspielen.",512,466,572,Fade,18,26);
+            int count=0;
+            for(int i=1;i<=3;i++)if(i!=old.Slot&&!App.UsedSlots[i]){
+                int target=i;
+                Button(510+count++*294,569,280,52,$"Auf Platz {i} kopieren",()=>App.CopyTo(target),true);
+            }
+            if(count==0)T("Alle Plätze belegt. Es wird nichts überschrieben.",510,594,572,19,Rust);
+            Button(510,662,576,48,"Zurück",()=>App.Open("profiles"));
+            return;
+        }
+        if(App.ReloadPrompt){
+            T($"Spielstand {App.Slot} neu laden?",519,309,554,28,Ink,false,true);
+            Hint("Du kehrst zum letzten Speicherstand zurück. Alle Änderungen seit dem Speichern gehen verloren.",519,382,554,Ink,22,32);
+            Button(509,610,268,54,"Weiterspielen",()=>App.Open(""),true);
+            Button(791,610,298,54,"Stand neu laden",()=>App.Load(App.Slot));
+            return;
+        }
+        if(App.RemovePrompt){
+            Hint($"Spielstand {App.PendingSlot} samt Sicherung dauerhaft löschen? Alle Fortschritte dieses Spielstands gehen verloren.",519,328,554,Ink,23,34);
+            Button(509,610,268,54,"Abbrechen",()=>App.Open("profiles"));
+            Button(791,610,298,54,"Dauerhaft löschen",App.DeleteSlot,true);
+            return;
+        }
+        for(int k=1;k<=3;k++){
+            int i=k,y=245+(i-1)*95;
+            bool exists=App.UsedSlots[i];
+            Box(500,y,600,82,i==App.Slot&&!App.MustChoose?Deep:new("e5ece5"),12);
+            var ink=i==App.Slot&&!App.MustChoose?Milk:Ink;
+            T(i==App.Slot&&!App.MustChoose?"Aktives Spiel":$"Speicherplatz {i}",520,y+26,223,21,ink,false,true);
+            T(i==App.Slot&&!App.MustChoose?$"{S.Name}   ·   Tag {F.Day}   ·   {Euro.Show(F.Money)}":App.SlotNames[i],520,y+55,251,16,ink);
+            if(exists){
+                Button(776,y+17,85,48,"Laden",()=>App.RequestLoad(i),true,control:"Laden "+i);
+                Button(869,y+17,110,48,"Sicherung",()=>App.PreviewBackup(i),false,App.Copies[i],size:16,control:"Sicherung "+i);
+                Button(987,y+17,98,48,"Löschen",()=>{App.PendingSlot=i;App.RemovePrompt=true;},control:"Löschen "+i);
+            }else{
+                Button(776,y+17,142,48,"Neues Spiel",()=>App.Personal(true,i),true);
+                Button(926,y+17,159,48,"Hier weiterspielen",()=>App.CopyTo(i),false,!App.MustChoose,size:16,control:"Kopie "+i);
+            }
+        }
+        T($"Dein Hof   ·   {AreaText(FarmArea)}     /     Welt-Seed   {S.Seed}",508,557,560,18,Fade);
+        Button(505,600,283,50,"Figur anpassen",()=>App.Personal(false,App.Slot),false,!App.MustChoose);
+        Button(804,600,286,50,"Jetzt speichern",()=>App.Save(),true,!App.MustChoose);
+        Button(505,664,283,48,"Schaugarten testen",()=>App.GardenPreview=true,control:"Schaugarten");
+        T("Freiwillig auf einem freien Platz",804,693,289,17,Fade);
+    }
+    void Help(){
+        if(App.Panel=="help"&&waterBook){WaterWindow();return;}
+        if(App.Panel=="help"&&journey){JourneyWindow();return;}
+        Modal(405,104,790,684,"Bloom & Prosper    /    Dein Hof",App.Panel=="help"?"Spielhilfe":"Spielmenü");
+        if(App.Panel=="help"){
+            string[] rows=["Beete wählen, eine Reihe ziehen und „Beete anlegen“ bestätigen.","Unter Saatgut eine Sorte wählen. Über die Beete ziehen.","Gießen holt bei Bedarf Wasser. Um Mitternacht wachsen versorgte Pflanzen.","Ernten wählen. Im Handel eine Charge und den Verkaufsort wählen.",$"Mit {App.Shortcut("build")} baust du auf eigenem Land. R dreht. {App.Shortcut("land")} öffnet den Landkauf.","Rechtsklick für Aktionen. Doppelklick zentriert die Ansicht.", $"WASD verschiebt, Rad zoomt. {App.Shortcut("camera")} öffnet Winkel und Touchpad-Hilfe.","Q / E drehen, Pfeile neigen. H zum Hof, F folgen. Auftrag anklicken für Fokus.","Tab zeigt die Region. Leertaste pausiert. 1 / 2 / 3 wählen das Tempo.",$"{App.Shortcut("farm")} zeigt den Betrieb. {App.Shortcut("ledger")} öffnet das Hofbuch. Strg + F durchsucht den Hof.","F2 Spielstände, F5 Speichern, F6 Fokus, F9 Laden, F10 Fotomodus."];
+            for(int i=0;i<rows.Length;i++)T(rows[i],441,242+i*42,719,19,Ink);
+            Button(441,711,348,48,"Möglichkeiten am Hof",()=>OpenJourney(),true);
+            Button(799,711,354,48,"Weiterspielen",()=>App.Open(""));return;
+        }
+        Button(443,245,714,56,"Weiterspielen",()=>App.Open(""),true);
+        Button(443,317,348,54,"Spielfigur und Spielstände",()=>App.Open("profiles"));
+        Button(808,317,349,54,"Speichern    F5",()=>App.Save());
+        Button(443,387,348,54,"Spielhilfe    F1",()=>App.Open("help"));
+        Button(808,387,349,54,"Vollbild    F11",()=>DisplayServer.WindowSetMode(DisplayServer.WindowGetMode()==DisplayServer.WindowMode.Fullscreen?DisplayServer.WindowMode.Windowed:DisplayServer.WindowMode.Fullscreen));
+        Button(443,458,348,54,App.QuickCamera?"Kamera direkt":"Kamera weich",()=>{App.QuickCamera=!App.QuickCamera;App.Preferences();});
+        Button(808,458,349,54,S.Lights?"Lichtautomatik an":"Lichtautomatik aus",App.V.ToggleLights);
+        Button(443,535,348,53,"Bedienung und Tastenkürzel",()=>App.Open("desk"),control:"Bedienung");
+        Button(808,535,349,53,"Grafik und Leistung",()=>App.Open("graphics"),true,control:"Grafik");
+        Button(443,600,348,44,"Hof durchsuchen",()=>App.Open("find"));
+        Button(808,600,349,44,"Regenstation",()=>App.Open("station"));
+        Button(443,670,224,58,App.Sound?"Ton an":"Ton aus",()=>{App.Sound=!App.Sound;App.Preferences();});
+        Button(682,670,475,58,"Speichern und beenden",App.Exit);
+    }
+}

@@ -1,0 +1,38 @@
+OK Bloom Content · 32 Kataloge, 513 Einträge
+OK Katalogabgleich · 32 Kataloge · 513 118 11 0
+OK abgelehnt · sort.cox orchard.price
+OK abgelehnt · sort.cox links
+OK abgelehnt · motor.e32 machine.capacity
+OK abgelehnt · pack.klein container.ml
+OK abgelehnt · rezept.apfelmus cooking.preferred
+OK abgelehnt · wild.wurm source
+OK abgelehnt · mittel.stab name
+OK abgelehnt · motor.a24 machine.hitch
+OK Studio · 5 Pflanzungen und 4 Rezepte im isolierten Kern
+OK Bloom Content · 32 Kataloge, 514 Einträge
+OK isolierte Kopie · 12,75 EUR · Quelle unverändert
+OK Studio · 4 Pflanzungen und 4 Rezepte im isolierten Kern
+OK Bloom Content · 32 Kataloge, 513 Einträge
+OK geprüfter Entwurf · QA/original
+OK Studio · 5 Pflanzungen und 4 Rezepte im isolierten Kern
+OK Bloom Content · 32 Kataloge, 514 Einträge
+OK geprüfter Entwurf · QA/kopie
+OK Studio · 5 Pflanzungen und 4 Rezepte im isolierten Kern
+OK Bloom Content · 32 Kataloge, 514 Einträge
+OK geprüfter Entwurf · QA/edit
+OK Studio · 5 Pflanzungen und 4 Rezepte im isolierten Kern
+OK Bloom Content · 32 Kataloge, 514 Einträge
+OK geprüfter Entwurf · QA/imported
+OK Studio · 5 Pflanzungen und 4 Rezepte im isolierten Kern
+OK Bloom Content · 32 Kataloge, 514 Einträge
+--- sort.json
++++ sort.json
+@@ -113,7 +113,7 @@
+       "source": "grieve",
+       "description": "Frühe, druckempfindliche Sorte. Im Spiel breites Erntefenster mit mittlerer Lagerdauer.",
+       "orchard": {
+-        "price": 25.5,
++        "price": 11.95,
+         "first": 9,
+         "interval": 7,
+         "season": 0,

@@ -1,0 +1,48 @@
+# Erste Referenz | gemeinsames Thema oder - für getrennte Kontexte | Befund
+G41|002|Spielprinzip. Der alte Status sagt nichts über Langzeitmotivation aus.
+G98|110|Getrennte Speicherplätze sind im 3D-Client geprüft. Unbegrenzte Profile sind damit nicht zugesagt.
+G99|110|Automatische Sicherung und manuelles Speichern getrennt im Ablauf prüfen.
+G167|032|Pflege ist ein Sammelbegriff. Saat, Gießen, Düngen, Jäten und Ernten einzeln betrachten.
+G187|031|Gezeichnete Konturen belegen keine diagonale Ausrichtung einzelner Pflanzen.
+G207|037|Die frühere Ansicht ersetzt keine durchsuchbare 3D-Enzyklopädie.
+G238|-|Vererbbares Merkmal einer Sorte und wetterabhängiger Tagesbedarf sind zwei Größen.
+G240|-|Genetischer Marktwert und Bewertung eines konkreten Handelsguts getrennt lassen.
+G250|040|Daten der Bodenkarte und wirksame Bodenentwicklung im gleichen Themenbereich prüfen.
+G263|040|Phasenplan und Anbauregel gemeinsam referenzieren. Für die Abnahme zählt die Folge verschiedener Kulturen.
+G295|018|Hecken verbinden Ökologie und Gestaltung. Die Wirkungen einzeln abnehmen.
+G347|-|Tierhaltung und Geräuschkulisse haben getrennte Nachweise.
+G363|-|Das Namensfeld eines Tiers ist unabhängig vom Personalstamm.
+G367|-|Tierzustand, Wetterwirkung, Statistik und Pflanzenzustand benötigen getrennte Daten.
+G418|043|Ein Sensor und ein Wasservorrat decken nur einen Teil der Automatisierung ab.
+G434|-|Chargenqualität, Preisbildung und Vertragsanforderung beschreiben getrennte Prüfungen.
+G438|-|Herstellungsart als Warenmerkmal und als Preisfaktor sind getrennt zu testen.
+G440|071|Stückkosten zentral berechnen. Herstellung, Bewertung und Auswertung müssen sich auf dieselbe Rechnung beziehen.
+G469|-|Ein vorhandener Warenbestand belegt keine Abfrage durch die Welt-KI.
+G494|-|Saison als Preisfaktor und Saison als Entwicklungsziel unterscheiden.
+G495|-|Preiswirkung, Wettermodell, KI-Kontext und Ereignisbedingung getrennt prüfen.
+G498|-|Seltenheit eines Produkts und Gewichtung eines Ereignisses haben unterschiedliche Bedeutungen.
+G502|-|Preisursache, Ereignis, Zeitungsinhalt und KI-Eingabe brauchen je einen Nachweis.
+G539|-|Eigener Vertrieb und fremde Restaurants im Dorf bleiben eigenständige Fälle.
+G627|-|Breiter Oberbegriff für Beruf, System, KI, Phasenplanung und Spielablauf.
+G632|-|Spezialisierung, Modul und KI-Entscheidung getrennt betrachten.
+G906|-|Wetterwirkung, KI-Kontext und Entwicklungsziel liegen auf verschiedenen Ebenen.
+G952|-|Forschungsziel, Grundfunktion und Lieferphase sind keine austauschbaren Tests.
+G1066|-|Almanach und Datenkatalog für Aufträge haben verschiedene Nutzer.
+G1234|-|Fortschritt, Bedienung und Datendefinition sind getrennte Abnahmepunkte.
+G1268|071|Kennzahlen im Ausbauplan benötigen denselben Zeitraum und dieselbe Datenbasis.
+G1317|101|Grafikqualität bleibt offen bis zur visuellen Abnahme.
+G1318|104|Die Tonwiedergabe erfordert einen Hörtest. Stummer Testbetrieb genügt dafür nicht.
+G1319|121|Dauerhafte Qualitätsaufgabe. Mehrere Betriebsstrategien über längere Zeit vergleichen.
+G1347|121|Fehlerbehebung ist eine laufende Vorgabe ohne einmaligen Fertigstatus.
+G1363|121|Als Qualitätsanforderung führen. Pro Mechanik einen zusammenhängenden Ablauf nachweisen.
+G1369|002|Freiheit der Spezialisierung im kleinen und großen Betrieb prüfen.
+E82|118|Das Exportpaket lässt sich statisch prüfen. Ein Windows-Start braucht eine eigene Abnahme.
+E140|080|Native NPC-Logik von den geplanten Strategien und Modellvorschlägen trennen.
+E141|088|Ereignislogik im älteren Kern separat von der Integration in den 3D-Client führen.
+E142|103|Darstellung und Klimaeinflüsse unter einem Thema mit getrennten Teilprüfungen führen.
+E512|-|Präferenzen einer Kundengruppe und Annahmekriterium eines Einzelauftrags trennen.
+E564|087|Nachricht im bisherigen Kern vorhanden. Ein nutzbarer 3D-Marktbericht bleibt offen.
+E895|-|KI-Wissen über Produktionsstätten belegt weder Bau noch Betrieb.
+E898|-|Wissen, Unternehmensbeziehungen und Vertragsfolgen haben getrennte Zustände.
+E1337|082|Die Modellintegration muss bei ungültigen Ergebnissen und Ausfall nativ weiterarbeiten.
+E1501|-|Datenformat für Rezepte und spielbare Verarbeitungskette gesondert bewerten.

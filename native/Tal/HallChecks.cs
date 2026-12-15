@@ -1,0 +1,162 @@
+using Godot;
+namespace Tal;
+
+public partial class Main
+{
+    void PressObject(Cell cell,float height){
+        World.ShelfView(cell);World.Camera(V,0,true);World.Display(V,0,true);
+        Vector2 cursor=World.Eye.UnprojectPosition(WorldView.Grid(cell) with{Y=height});
+        Must(!Ui.Covered(cursor)&&ToCell(cursor)==cell,"3D-Ziel "+cell+" statt "+ToCell(cursor));
+        QaInput=true;
+        foreach(bool down in new[]{true,false})
+            _Input(new InputEventMouseButton{Position=cursor,ButtonIndex=MouseButton.Left,Pressed=down});
+        QaInput=false;
+    }
+    IEnumerable<int> HallChecks(){
+        phase="Wegweiser";
+        LoadWorld(Valley.Create(263));Open("");yield return 0;
+        var before=ValleyStore.Encode(V);
+        Hit("Hilfe");yield return 0;
+        Must(Ui.Explaining&&Frozen&&Ui.GuideTopic=="basics","Erklärung und Pause");
+        Hit("Begriffe");yield return 0;
+        var filter=Ui.Widget<LineEdit>("guide.search");
+        filter.GrabFocus();filter.Text="Leitfaehigket";filter.EmitSignal(LineEdit.SignalName.TextChanged,filter.Text);yield return 0;
+        Must(Ui.Editing&&Ui.HasAction("Begriff Leitfähigkeit EC")&&Frozen,"Fachwort mit Tippfehler");
+        Hit("Begriff Leitfähigkeit EC");yield return 0;Hit("Begriff erklärt");yield return 0;
+        Must(Ui.GuideTopic=="mixture"&&!Ui.Editing,"Wasserbuch verknüpft");
+        Hit("Voriges Thema");yield return 0;
+        Hit("Weiterlesen garden");yield return 0;
+        Hit("Weiterlesen sow");yield return 0;
+        Must(Ui.GuideTopic=="sow","Querverweise");
+        Hit("Voriges Thema");yield return 0;
+        KeyPress(Key.Escape);yield return 0;
+        Must(!Ui.Explaining&&!Frozen&&ValleyStore.Encode(V).SequenceEqual(before),"Schließen verändert den Hof");
+        Hit("Möglichkeiten");yield return 0;
+        Hit("Möglichkeit sow");yield return 0;
+        Hit("Anleitung öffnen");yield return 0;
+        Hit("Werkzeug öffnen");yield return 0;
+        Must(Tool=="hoe","Fehlendes Beet führt zur Planung");
+        Open("");yield return 0;
+        Hit("Lernwege");yield return 0;Hit("Lernweg shop");yield return 0;
+        Must(V.Lesson!=null&&!V.Busy,"Freiwilliger Einstieg ohne Auftrag");
+        Hit("Markthalle");yield return 0;
+        Drain();Ui.LessonTick();yield return 0;Hit("Wagen Handkorb");Ui.LessonTick();yield return 0;
+        Must(V.HelpState.Steps["shop"]==2,"echter Lernfortschritt");
+        KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="shopping_walk","F1 am Regal");
+        Hit("Thema merken");yield return 0;Hit("Unterstützung");yield return 0;
+        Hit("Experte");yield return 0;Hit("Hilfe schließen");yield return 0;
+        Must(Panel=="hall"&&V.Cart!=null&&Ui.HasAction("Einpacken")&&!V.HelpState.Tips&&V.HelpState.Stars.Contains("shopping_walk"),"Rückkehr");
+        Hit("Einpacken");Drain();Ui.LessonTick();yield return 0;
+        Must(V.Lesson?.Topic=="checkout"&&V.F.Money==32m,"Wagen bis zur Kasse");
+        GD.Print("OK HILFE 3D · Kurseinstieg, F1, Zurück, Verweise, Sperrgrund, Handkorb, Hilfeprofil und Rückkehr");
+        LoadWorld(Valley.Create(263));Open("");yield return 0;
+        Hit("Lernwege");yield return 0;Hit("Kurse weiter");yield return 0;Hit("Lernweg finance");yield return 0;
+        Hit("Lernschritt");yield return 0;Hit("Werkzeug öffnen");yield return 0;Ui.LessonTick();
+        Must(Panel=="ledger"&&V.HelpState.Steps["finance"]==1,"Kreditregeln ansehen");
+        Hit("Ratenplan");yield return 0;Ui.LessonTick();Hit("Zum Hofbuch");yield return 0;
+        Hit("Heute Nacht");yield return 0;Ui.LessonTick();
+        Must(V.Lesson==null&&V.Bank.Loan==null&&V.F.Money==32&&V.Bank.Rules.Risk==CreditRisk.Off,"kostenfreie Orientierung");
+        Open("");yield return 0;Hit("Lernschritt");yield return 0;Hit("Lernweg finance");yield return 0;
+        KeyPress(Key.F1);yield return 0;Hit("Lernwege");yield return 0;Hit("Schritt überspringen");yield return 0;
+        Hit("Lernweg pausieren");yield return 0;Hit("Hilfe schließen");yield return 0;
+        Must(V.HelpState.Course==""&&V.HelpState.Progress("finance").Skipped==1&&V.F.Money==32,"Schritt überspringen");
+        GD.Print("OK ORIENTIERUNG 3D · Begriffssuche mit Tippfehler, Querverweis, Ratenplan, Nachtkosten, Wiederholung, Überspringen und Pause");
+        phase="Einkaufsroute und Aussaat";
+        LoadWorld(Valley.Create(263));Open("");yield return 0;
+        Act(V.Order("hoe",new(0,0)));Drain();
+        Act(V.SaveBasket([new("compost",1)]));
+        Crop="pea";Density=0;SwitchTool("sow");yield return 0;
+        Hit("Saatgut nachkaufen");yield return 0;Hit("Alle freien Beete");yield return 0;Hit("Saatliste prüfen");yield return 0;
+        Must(Ui.HasAction("Position pea")&&Ui.HasAction("Position compost")&&V.S.Retail!.List.Count==1,"unverbindlicher Saatentwurf");
+        Hit("Einkaufsroute");yield return 0;
+        Must(Panel=="hall"&&!V.Busy&&V.S.Retail!.List.Count==2,"gesicherte Liste, kein Fernkauf");
+        Hit("Zur Wagenstation");Drain();yield return 0;Hit("Wagen Handkorb");yield return 0;
+        Must(Ui.HasAction("Routenstopp pea")&&Ui.HasAction("Routenstopp compost"),"Weg und Bestandsprüfung");
+        Hit("Routenbudget");yield return 0;
+        var budget=Ui.Widget<LineEdit>("hall.limit.number");
+        void SetLimit(string amount){budget.GrabFocus();budget.Text=amount;budget.EmitSignal(LineEdit.SignalName.TextChanged,amount);}
+        SetLimit("13,499");yield return 0;Must(!Ui.HasAction("Wagenlimit setzen"),"unzulässige Centbruchteile");
+        SetLimit("13.49");yield return 0;Hit("Wagenlimit setzen");yield return 0;
+        Must(!Ui.HasAction("Rundgang starten")&&Ui.HasAction("Teileinkauf"),"Teilkauf ausdrücklich prüfen");
+        Hit("Rest prüfen");yield return 0;
+        Must(Ui.HasAction("Artikel vorziehen")&&Ui.HasAction("Restlösung"),"Mengen, Grenze und Reihenfolge");
+        Hit("Artikel vorziehen");yield return 0;
+        Must(V.S.Retail!.List[0].Key=="pea"&&V.Cart!.Lines.Count==0&&V.F.Money==32,"Priorität ohne Kauf");
+        Hit("Rest prüfen");yield return 0;Hit("Rest schließen");yield return 0;
+        Hit("Routenbudget");yield return 0;SetLimit("13,50");yield return 0;Hit("Wagenlimit setzen");yield return 0;
+        Must(V.Cart!.Limit==13.50m&&V.F.Money==32,"keine Abbuchung beim Limit");
+        Hit("Rundgang starten");yield return 0;
+        for(int i=0;i<2000&&V.Cart!.Lines.Count==0;i++)V.Advance(.05);
+        yield return 0;
+        Must(V.Cart!.Lines.Count==1&&World.Centre.InTrolley==1,"erster Regalstopp sichtbar");
+        Hit("Rundgang stoppen");Drain();yield return 0;
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;Hit("Markthalle");yield return 0;
+        Hit("Rundgang starten");Drain();yield return 0;
+        Must(V.Cart?.Lines.Count==2&&V.Cart.Limit==13.50m&&V.F.Money==32&&V.Player.At==V.Hall.Checkout,"keine automatische Zahlung");
+        Hit("Zur Kassenprüfung");yield return 0;Hit("An der Kasse bezahlen");yield return 0;
+        Must(V.S.Retail!.List.Count==0&&V.FreeSeed("pea")==0&&V.F.Money==18.50m,"bezahlt und noch nicht verfügbar");
+        Hit("Ab Rampe");Drain();yield return 0;Hit("Wagenposten pea");yield return 0;
+        Hit("Nutzung pea");yield return 0;Must(Panel=="seeds"&&Crop=="pea"&&V.FreeSeed("pea")==1,"Beleg zur Aussaat");
+        Use(new(0,0),new(0,0));Drain();yield return 0;
+        Must(V.F.Tiles.Single().Crop=="pea"&&V.FreeSeed("pea")==0,"geplante Saat verwenden");
+        GD.Print("OK LISTE 3D · Beetbedarf, Vorschau, Handkorb, Restliste, Vorrang, zwei Regale, Stopp, Neuladen, Kasse, Abholung und Aussaat vom Beleg");
+        phase="Fehlende Küche";
+        LoadWorld(Valley.Create(263));Open("");yield return 0;
+        var jar=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Küche);
+        Act(V.SaveBasket([new(jar.Key,1),new("pea",1)]));
+        Act(V.Order("walk",V.Hall.Service));Drain();Act(V.TakeCart(CartSize.Handkorb));
+        yield return 0;Hit("Markthalle");yield return 0;
+        Hit("Rest prüfen");yield return 0;Hit("Restlösung");yield return 0;
+        Must(Plan=="kitchen"&&V.Cart!.Lines.Count==0&&V.F.Money==32&&V.S.Retail!.List.Count==2,"Zur Küchenplanung ohne Kauf");
+        GD.Print("OK REST 3D · fehlende Küche aus der Restliste planen, Einkauf und Guthaben unverändert");
+        phase="Begehbarer Fachmarkt";
+        LoadWorld(Valley.Create(263));Open("");yield return 0;
+        var h=V.Hall;
+        Hit("Markthalle");yield return 0;
+        Must(!Frozen&&V.Player.Jobs.Single().Goal==h.Service,"Station als Ziel");
+        for(int i=0;i<1000&&V.Player.At!=h.Door&&!h.Indoors(V.Player.At);i++)V.Advance(.1);
+        World.Display(V,0,true);
+        Must(World.Centre.Aperture>.95f&&World.Centre.Cutaway,"Schiebetür und Dach");
+        Drain();yield return 0;
+        Hit("Wagen Handkorb");yield return 0;
+        Must(V.Cart!=null&&V.Player.At==h.Service,"Korb am Eingang");
+        foreach(var bay in h.Bays){
+            World.ShelfView(bay.Shelf);World.Camera(V,0,true);World.Display(V,0,true);
+            var pixel=World.Eye.UnprojectPosition(WorldView.Grid(bay.Shelf) with{Y=.93f});
+            Must(ToCell(pixel)==bay.Shelf,"Regalprojektion "+bay.Product);
+        }
+        foreach(string key in new[]{"pea","compost"}){
+            var bay=h.Bay(key);PressObject(bay.Shelf,1.08f);yield return 0;
+            Hit("Einpacken");Drain();yield return 0;
+            Must(V.InCart(key)==1&&World.Centre.Facing(key)==V.OnShelf(key)&&V.Player.At==bay.Access,"Regalbestand "+key);
+        }
+        Hit("Rückgabe");Drain();yield return 0;
+        Must(World.Centre.InTrolley==1&&V.OnShelf("compost")==16,"Rückgabe");
+        Hit("Einpacken");Drain();yield return 0;
+        Must(World.Centre.InTrolley==2&&V.F.Money==32&&V.InStore("pea")==0,"Warenkorb");
+        PressObject(h.Counter,.86f);yield return 0;
+        Hit("Kassenweg");Drain();yield return 0;
+        Hit("An der Kasse bezahlen");yield return 0;
+        Must(V.F.Money==18.50m&&World.Centre.Packages==2&&!World.ParcelAt(V.Market.Id)&&
+            V.InStore("pea")==0&&V.Player.At==h.Checkout,"Ausgabe nur an der Rampe");
+        Hit("Ab Rampe");yield return 0;
+        for(int i=0;i<1000&&V.PendingPurchase is {OnBoard:0};i++)V.Advance(.05);
+        World.Display(V,0,true);
+        Must(V.Player.At==h.Dock&&V.PendingPurchase is {OnBoard:2}&&World.Centre.Packages==0,"Verladung");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;
+        Must(V.Player.At==V.Home.Door&&V.InStore("compost")==1&&V.InStore("pea")==1,"Heimweg");
+        Act(V.Order("hoe",new(0,0)));Drain();Act(V.Order("sow",new(0,0),"pea",-2));Drain();Act(V.Order("feed",new(0,0)));Drain();
+        Must(V.F.Tiles.Single() is {Crop:"pea",Feed:true}&&V.InStore("compost")==0&&V.InStore("pea")==0,"Verwendung am Beet");
+        GD.Print("OK MARKTHALLE 3D · Weg, Schiebetür, Dachschnitt, Regalprojektion, Korb, Rückgabe, Kasse, Rampe, Transport, Laden, Saat und Kompost");
+        LoadWorld(Valley.Create(884));Open("");yield return 0;
+        V.F.Money=200;Hit("Bauen");yield return 0;Hit(Spec.All["shed"].Name);yield return 0;
+        var cell=new Cell(0,3);Use(cell,cell);yield return 0;Hit("Eigenbau");yield return 0;
+        int id=Selected;int cap=V.Capacity;
+        Must(Target is {Kind:"yard"}&&V.F.Money==200,"Kostenfreie Planung");
+        Hit("Baubestellung");yield return 0;Hit("Fachmarkt bezahlen");yield return 0;
+        Hit("Abholung starten");Drain();yield return 0;
+        Inspect(id,true);yield return 0;Hit("Montieren");Drain();yield return 0;
+        Must(V.By(id)?.Kind=="shed"&&V.Capacity==cap+40&&V.F.Money==134m,"Montage ohne Doppelkosten");
+        GD.Print("OK BAUPLATZ 3D · Schuppen, Materialliste, Transport zum Eingang, Montage, 66 € und 40 Plätze");
+    }
+}

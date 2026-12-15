@@ -1,0 +1,143 @@
+Pfad	Symbol	Checks alt	TalTests alt	Vereinigung alt	Checks neu	TalTests neu	Vereinigung neu
+native/TalCore/Activity.cs	Tal.Valley.CanSell(Agent,bool)	–	–	–	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.CustomerPath(Agent,Site)	–	–	–	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.PersonalOffer(int,string,int,int,bool,decimal,int)	–	–	–	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.SellerPath(Agent,Site)	–	–	–	0	1	1
+native/TalCore/Activity.cs	Tal.Valley.Turnaround(int)	–	–	–	0	1	1
+native/TalCore/Blueprints.cs	Tal.Valley.RemovePhase(int)	0	0	0	0	1	1
+native/TalCore/BuyerChoice.cs	Tal.StandBid.Accepts	–	–	–	0	1	1
+native/TalCore/BuyerChoice.cs	Tal.Valley.AgreedAtStand(TaskOrder,Site,decimal)	–	–	–	0	1	1
+native/TalCore/BuyerChoice.cs	Tal.Valley.Bids(int,string,int,int,decimal)	–	–	–	0	1	1
+native/TalCore/BuyerChoice.cs	Tal.Valley.CompareStand(int,string,int,int,bool,decimal)	–	–	–	0	1	1
+native/TalCore/BuyerChoice.cs	Tal.Valley.Consumption(int)	–	–	–	0	1	1
+native/TalCore/BuyerChoice.cs	Tal.Valley.Meals()	–	–	–	0	1	1
+native/TalCore/BuyerChoice.cs	Tal.Valley.Pantry(int)	–	–	–	0	1	1
+native/TalCore/BuyerChoice.cs	Tal.Valley.ReceiveFood(int,IEnumerable < ( Lot lot , int n ) >,bool)	–	–	–	0	1	1
+native/TalCore/BuyerChoice.cs	Tal.Valley.ValidMeals(State,Logistics)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.NightQuote.Grid	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.AdvanceCredit(Lot,int)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.Chillable(Lot)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.Cold(int)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.ConfigureCold(int,int,int)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.CoolAtDusk()	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.Cooler	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.CoolingPlan()	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.DayGain(Lot)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.Depot(int)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.DepotName(int)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.ExtraLimit(Lot)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.FreshDays(Lot)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.InRoom(Lot)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.Ingredients(string,int,int)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.Install(int,bool)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.Ledger	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.OriginOf(Lot,int)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.RackCapacity(int)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.Receipt(string,int,int,int,decimal,IEnumerable < ( Lot lot , int n ) >)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.SaleReceipt(Agent,TaskOrder,decimal)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.Stored(int)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.StripCold(int)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.ValidIngredient(Farm,Ingredient)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.ValidInputs(Farm,string,int,List < Ingredient >)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.ValidLedger(State)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.ValidLot(State,Lot)	–	–	–	0	1	1
+native/TalCore/ColdChain.cs	Tal.Valley.ValidTrip()	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.CashDay.Change	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.CashLine.Change	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.CashLine.Delta	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.CashReview.Change	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.CashReview.Closing	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.CashReview.Cost	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.CashReview.Delta	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.CashReview.Gain	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.CashReview.Opening	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.ClosingItem.Loss	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.NightReview.Loss	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.NightReview.Saved	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.Valley.ForecastNight()	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.Valley.Review(int,int)	–	–	–	0	1	1
+native/TalCore/FarmReview.cs	Tal.Valley.Review(int,int).Add(Dictionary < string , decimal >,int)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Freight.NextBuyer	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Freight.Units	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Manifest.Budget	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Manifest.CanStart	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Manifest.Count	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Manifest.Metres	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Manifest.Minutes	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Manifest.Value	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.AddressOf(int)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.Demand(int)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.DoorPremium(int,string)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.Drive(Cell,Cell,int,int,double)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.Favorite(int,string)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.FindLot(int)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.FreightJob(Freight)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.FreightMidnight()	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.FreightStep(Agent,TaskOrder)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.MeetingTime(int)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.Permute(int [  ])	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.PlanFreight(Shipment)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.PriceAtDoor(Lot,int,int,int)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.QuoteFreight(Shipment,QuoteRoutes ?)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.QuoteFreight(Shipment,QuoteRoutes ?).Fail(string)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.ReleaseVisit(int)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.Reprice(List < ParcelLine >,IEnumerable < int >)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.Send(Manifest)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.Shipping(string)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.StopFreight(Freight)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.TransferCargo(Freight)	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.Trip	–	–	–	0	1	1
+native/TalCore/Freight.cs	Tal.Valley.Uncommitted(Lot)	–	–	–	0	1	1
+native/TalCore/GardenDiary.cs	Tal.GardenSite.Message	0	0	0	0	1	1
+native/TalCore/Households.cs	Tal.Valley.Occupation(int)	0	0	0	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Address.Detail	0	0	0	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Address.InnName	0	0	0	0	1	1
+native/TalCore/Neighbourhood.cs	Tal.Address.Name	0	0	0	0	1	1
+native/TalCore/Packaging.cs	Tal.BatchPlan.Margin	0	0	0	0	1	1
+native/TalCore/Packaging.cs	Tal.BatchPlan.PerNight	0	0	0	0	1	1
+native/TalCore/PlantAtlas.cs	Tal.PlantProfile.Best(int)	0	0	0	0	1	1
+native/TalCore/PlantAtlas.cs	Tal.PlantProfile.Stage(Tile)	0	0	0	0	1	1
+native/TalCore/Recycling.cs	Tal.CompostBin.Progress	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.CompostBin.Ready	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.CompostBin.Running	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.CompostBin.Waiting	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.Valley.Bin	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.Valley.BinGoal()	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.Valley.BinWork()	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.Valley.CompostRate(int)	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.Valley.Composting	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.Valley.GatherWaste()	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.Valley.InstallBin()	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.Valley.RemoveBin()	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.Valley.Ripen(List < GreenWaste > ?,int)	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.Valley.ValidBin(State,HashSet < int >)	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.Valley.ValidBinWork(TaskOrder)	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.Valley.Vegetable(string)	–	–	–	0	1	1
+native/TalCore/Recycling.cs	Tal.Valley.WorkBin(TaskOrder)	–	–	–	0	1	1
+native/TalCore/RepeatedRoutes.cs	Tal.RouteSheet.Next	–	–	–	0	1	1
+native/TalCore/RepeatedRoutes.cs	Tal.Valley.DueRoutes	–	–	–	0	1	1
+native/TalCore/RepeatedRoutes.cs	Tal.Valley.FindRoute(Shipment)	–	–	–	0	1	1
+native/TalCore/RepeatedRoutes.cs	Tal.Valley.ForgetRoute(int)	–	–	–	0	1	1
+native/TalCore/RepeatedRoutes.cs	Tal.Valley.Normalize(Shipment)	–	–	–	0	1	1
+native/TalCore/RepeatedRoutes.cs	Tal.Valley.PlanObstacle(Shipment)	–	–	–	0	1	1
+native/TalCore/RepeatedRoutes.cs	Tal.Valley.PostRoute(Freight,int,decimal,bool)	–	–	–	0	1	1
+native/TalCore/RepeatedRoutes.cs	Tal.Valley.RouteBook	–	–	–	0	1	1
+native/TalCore/RepeatedRoutes.cs	Tal.Valley.SaveRoute(Shipment,int)	–	–	–	0	1	1
+native/TalCore/RepeatedRoutes.cs	Tal.Valley.SendPlan(int,Manifest)	–	–	–	0	1	1
+native/TalCore/RepeatedRoutes.cs	Tal.Valley.TemplateOK(Shipment)	–	–	–	0	1	1
+native/TalCore/RepeatedRoutes.cs	Tal.Valley.ValidRoutes(State,HashSet < int >)	–	–	–	0	1	1
+native/TalCore/SalesRoutes.cs	Tal.SalePath.Budget	–	–	–	0	1	1
+native/TalCore/SalesRoutes.cs	Tal.SalePath.Buyers	–	–	–	0	1	1
+native/TalCore/SalesRoutes.cs	Tal.SalePath.Count	–	–	–	0	1	1
+native/TalCore/SalesRoutes.cs	Tal.SalePath.Metres	–	–	–	0	1	1
+native/TalCore/SalesRoutes.cs	Tal.SalePath.Minutes	–	–	–	0	1	1
+native/TalCore/SalesRoutes.cs	Tal.SalePath.Required	–	–	–	0	1	1
+native/TalCore/SalesRoutes.cs	Tal.SalePath.Staff	–	–	–	0	1	1
+native/TalCore/SalesRoutes.cs	Tal.SalePath.Value	–	–	–	0	1	1
+native/TalCore/SalesRoutes.cs	Tal.SalesStudy.Adapt(int,int,SalePath ?)	–	–	–	0	1	1
+native/TalCore/SalesRoutes.cs	Tal.SalesStudy.Select(PathPriority,int,int,SalePath ?)	–	–	–	0	1	1
+native/TalCore/SalesRoutes.cs	Tal.Valley.CompareSales(Shipment)	–	–	–	0	1	1
+native/TalCore/SalesRoutes.cs	Tal.Valley.CompareSales(Shipment).Done(string)	–	–	–	0	1	1
+native/TalCore/SalesRoutes.cs	Tal.Valley.CompareSales(Shipment).Due(int [  ])	–	–	–	0	1	1
+native/TalCore/SalesRoutes.cs	Tal.Valley.TakeSale(SalePath)	–	–	–	0	1	1
+native/TalCore/Valley.cs	Tal.Lot.Origin	–	–	–	0	1	1

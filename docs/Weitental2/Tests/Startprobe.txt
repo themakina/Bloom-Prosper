@@ -1,0 +1,10 @@
+Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+
+Slot=3
+OK Weitental 2 erster Start übernimmt 2 Höfe samt Auswahl
+Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+
+OK Kein Neuimport beim zweiten Start. Beide Originale unverändert.
+Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+
+OK Ohne Vorgänger wird ein neuer Hof auf Platz 1 erzeugt.

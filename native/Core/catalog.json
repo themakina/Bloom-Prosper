@@ -1,0 +1,1404 @@
+{
+  "goods": {
+    "radish": {
+      "across": 4, "rows": 4,
+      "name": "Radieschen",
+      "latin": "Raphanus sativus",
+      "family": "Kreuzblütler",
+      "seed": 4,
+      "base": 11,
+      "days": 2,
+      "yield": 1,
+      "season": [
+        0,
+        2
+      ],
+      "note": "Schnell erntereif. Ideal, um eine Lücke im Beet zu füllen.",
+      "water": 45,
+      "n": 7,
+      "p": 6,
+      "k": 9
+    },
+    "carrot": {
+      "across": 4, "rows": 4,
+      "name": "Möhre",
+      "latin": "Daucus carota",
+      "family": "Doldenblütler",
+      "seed": 7,
+      "base": 18,
+      "days": 3,
+      "yield": 1,
+      "season": [
+        0,
+        2
+      ],
+      "note": "Wechsle nach der Ernte die Pflanzenfamilie für eine bessere Qualität.",
+      "water": 45,
+      "n": 6,
+      "p": 6,
+      "k": 11
+    },
+    "lettuce": {
+      "across": 4, "rows": 4,
+      "name": "Kopfsalat",
+      "latin": "Lactuca sativa",
+      "family": "Korbblütler",
+      "seed": 6,
+      "base": 14,
+      "days": 2,
+      "yield": 1,
+      "season": [
+        0,
+        3
+      ],
+      "note": "Bringt schon nach zwei versorgten Nächten frische Köpfe.",
+      "water": 55,
+      "n": 13,
+      "p": 5,
+      "k": 7
+    },
+    "tomato": {
+      "across": 2, "rows": 2,
+      "name": "Tomate",
+      "latin": "Solanum lycopersicum",
+      "family": "Nachtschattengewächse",
+      "seed": 19,
+      "base": 13,
+      "days": 4,
+      "yield": 2,
+      "regrow": 2,
+      "cycles": 3,
+      "season": [
+        1
+      ],
+      "note": "Drei Ernten von derselben Pflanze. Zwischen den Ernten weitergießen.",
+      "water": 60,
+      "n": 10,
+      "p": 6,
+      "k": 13
+    },
+    "berry": {
+      "across": 3, "rows": 3,
+      "name": "Erdbeere",
+      "latin": "Fragaria × ananassa",
+      "family": "Rosengewächse",
+      "seed": 15,
+      "base": 16,
+      "days": 3,
+      "yield": 1,
+      "regrow": 2,
+      "cycles": 3,
+      "season": [
+        0,
+        1
+      ],
+      "note": "Die Staude trägt nach der ersten Ernte zweimal neue Früchte.",
+      "water": 50,
+      "n": 7,
+      "p": 6,
+      "k": 10
+    },
+    "pumpkin": {
+      "across": 2, "rows": 2,
+      "name": "Kürbis",
+      "latin": "Cucurbita pepo",
+      "family": "Kürbisgewächse",
+      "seed": 21,
+      "base": 54,
+      "days": 5,
+      "yield": 1,
+      "season": [
+        2
+      ],
+      "note": "Braucht Geduld. Kompost lohnt sich bei großen Früchten besonders.",
+      "water": 65,
+      "n": 12,
+      "p": 7,
+      "k": 14
+    },
+    "lavender": {
+      "across": 3, "rows": 3,
+      "name": "Lavendel",
+      "latin": "Lavandula angustifolia",
+      "family": "Lippenblütler",
+      "seed": 17,
+      "base": 24,
+      "days": 4,
+      "yield": 1,
+      "regrow": 2,
+      "cycles": 2,
+      "season": [
+        1,
+        3
+      ],
+      "note": "Ein zweiter Schnitt ist nach zwei weiteren Wachstumsnächten möglich.",
+      "water": 35,
+      "n": 5,
+      "p": 4,
+      "k": 5
+    },
+    "sunflower": {
+      "across": 3, "rows": 2,
+      "name": "Sonnenblume",
+      "latin": "Helianthus annuus",
+      "family": "Korbblütler",
+      "seed": 12,
+      "base": 32,
+      "days": 4,
+      "yield": 1,
+      "season": [
+        1,
+        2
+      ],
+      "note": "Die großen Blüten locken Schmetterlinge an und schmücken den Hof.",
+      "water": 50,
+      "n": 9,
+      "p": 7,
+      "k": 10
+    },
+    "egg": {
+      "name": "Hühnerei",
+      "base": 12,
+      "season": [
+        0,
+        3
+      ]
+    },
+    "sauce": {
+      "name": "Tomatensoße",
+      "input": "tomato",
+      "ingredient": "Tomaten",
+      "count": 3,
+      "cost": 4,
+      "nights": 1,
+      "base": 56,
+      "season": [
+        2,
+        3
+      ]
+    },
+    "jam": {
+      "name": "Erdbeerkonfitüre",
+      "input": "berry",
+      "ingredient": "Erdbeeren",
+      "count": 2,
+      "cost": 5,
+      "nights": 2,
+      "base": 58,
+      "season": [
+        0,
+        3
+      ]
+    }
+  },
+  "decor": {
+    "flowers": {
+      "name": "Blumeninsel",
+      "cost": 12,
+      "w": 82,
+      "h": 65
+    },
+    "bench": {
+      "name": "Sitzbank",
+      "cost": 36,
+      "w": 93,
+      "h": 72,
+      "solid": true
+    },
+    "bush": {
+      "name": "Buchsbaum",
+      "cost": 14,
+      "w": 77,
+      "h": 77,
+      "solid": true
+    },
+    "lamp": {
+      "name": "Hoflaterne",
+      "cost": 28,
+      "w": 52,
+      "h": 100
+    },
+    "fence": {
+      "name": "Gartenzaun",
+      "cost": 9,
+      "w": 84,
+      "h": 62,
+      "solid": true
+    },
+    "stone": {
+      "name": "Trittsteine",
+      "cost": 5,
+      "w": 81,
+      "h": 53
+    },
+    "sprinkler": {
+      "name": "Regner",
+      "cost": 125,
+      "w": 58,
+      "h": 69,
+      "info": "Bewässert Beete in einem Radius von 1,55 Feldern."
+    }
+  },
+  "supplies": {
+    "compost": {
+      "name": "Kompost",
+      "cost": 3,
+      "info": "Verbessert die Qualität einer Pflanze bis zur nächsten Ernte."
+    },
+    "wheat": {
+      "name": "Hühnerfutter",
+      "cost": 4,
+      "info": "Eine Portion versorgt beide Hennen für einen Tag."
+    }
+  },
+  "upgrades": {
+    "bag": {
+      "name": "Größerer Rucksack",
+      "levels": [
+        55,
+        110,
+        180
+      ],
+      "info": "Platz für 12 weitere Waren."
+    },
+    "house": {
+      "name": "Lagerausbau",
+      "levels": [
+        95,
+        175,
+        280
+      ],
+      "info": "40 zusätzliche Plätze im Schuppen."
+    },
+    "water": {
+      "name": "Breite Brause",
+      "levels": [
+        145
+      ],
+      "info": "Gießt auch die direkten Nachbarn."
+    },
+    "kitchen": {
+      "name": "Einkochküche",
+      "levels": [
+        90
+      ],
+      "info": "Verarbeite Tomaten und Erdbeeren. Du erreichst die Küche über den Rucksack oder das Bauernhaus."
+    }
+  },
+  "goals": [
+    {
+      "id": "grow",
+      "name": "Die erste Ernte",
+      "goal": "Ernte eine reife Pflanze.",
+      "icon": "basket",
+      "stat": "harvests",
+      "need": 1,
+      "reward": 10,
+      "goalText": "Ernte eine reife Pflanze."
+    },
+    {
+      "id": "cultivate",
+      "name": "Frische Erde",
+      "goal": "Lege drei neue Beete an.",
+      "icon": "hoe",
+      "stat": "dug",
+      "need": 3,
+      "reward": 14,
+      "goalText": "Lege drei neue Beete an."
+    },
+    {
+      "id": "sow",
+      "name": "Ein grüner Anfang",
+      "goal": "Säe fünf Pflanzen aus.",
+      "icon": "seed",
+      "stat": "sown",
+      "need": 5,
+      "reward": 20,
+      "goalText": "Säe fünf Pflanzen aus."
+    },
+    {
+      "id": "sell",
+      "name": "Markttag",
+      "goal": "Verkaufe acht Waren am Markt.",
+      "icon": "shop",
+      "stat": "sold",
+      "need": 8,
+      "reward": 25,
+      "goalText": "Verkaufe acht Waren am Markt."
+    },
+    {
+      "id": "chickens",
+      "name": "Frühstück im Grünen",
+      "goal": "Sammle vier Eier am Hühnerstall.",
+      "icon": "egg",
+      "stat": "eggs",
+      "need": 4,
+      "reward": 18,
+      "goalText": "Sammle vier Eier am Hühnerstall."
+    },
+    {
+      "id": "craft",
+      "name": "Ein Platz zum Bleiben",
+      "goal": "Stelle vier Gartenobjekte auf.",
+      "icon": "bench",
+      "stat": "built",
+      "need": 4,
+      "reward": 16,
+      "goalText": "Stelle vier Gartenobjekte auf."
+    },
+    {
+      "id": "rich",
+      "name": "Über das Gartentor hinaus",
+      "goal": "Verdiene 1.000 Münzen am Markt.",
+      "icon": "coin",
+      "stat": "revenue",
+      "need": 1000,
+      "reward": 80,
+      "goalText": "Verdiene 1.000 Münzen am Markt."
+    }
+  ],
+  "buyers": {
+    "cafe": {
+      "name": "Mila",
+      "story": "Das Wiesencafé sucht Zutaten für den nächsten Kuchen.",
+      "wants": [
+        "berry",
+        "jam",
+        "egg"
+      ],
+      "budget": 380,
+      "limit": 3,
+      "cooldown": 5,
+      "premium": 28,
+      "weight": 4
+    },
+    "mill": {
+      "name": "Johann",
+      "story": "Die Mühle packt Gemüsekörbe für die Gäste.",
+      "wants": [
+        "radish",
+        "lettuce",
+        "carrot",
+        "pumpkin"
+      ],
+      "budget": 300,
+      "limit": 4,
+      "cooldown": 4,
+      "premium": 23,
+      "weight": 5
+    },
+    "inn": {
+      "name": "Emil",
+      "story": "Die Küche im Gasthaus plant ein Abendessen.",
+      "wants": [
+        "tomato",
+        "sauce",
+        "pumpkin"
+      ],
+      "budget": 360,
+      "limit": 3,
+      "cooldown": 4,
+      "premium": 32,
+      "weight": 3
+    },
+    "market": {
+      "name": "Lotte",
+      "story": "Am Markt fehlen noch Blumen für einen Strauß.",
+      "wants": [
+        "lavender",
+        "sunflower"
+      ],
+      "budget": 260,
+      "limit": 3,
+      "cooldown": 6,
+      "premium": 35,
+      "weight": 3
+    }
+  },
+  "customers": [
+    [
+      "Mila",
+      "Das Wiesencafé braucht Nachschub für die Wochenkarte."
+    ],
+    [
+      "Johann",
+      "Für den Frühstückskorb der Mühle fehlt mir noch etwas."
+    ],
+    [
+      "Lotte",
+      "Ich bestücke die Marktstände für unser Dorffest."
+    ],
+    [
+      "Emil",
+      "Ein Gast im Gasthaus hat eine besondere Bitte."
+    ]
+  ],
+  "seasons": [
+    "Frühling",
+    "Sommer",
+    "Herbst",
+    "Winter"
+  ],
+  "weather": {
+    "sun": "Sonnig",
+    "cloud": "Bewölkt",
+    "rain": "Regen",
+    "mist": "Morgennebel",
+    "snow": "Schnee"
+  },
+  "quality": [
+    "B",
+    "A",
+    "Premium"
+  ],
+  "buildings": {
+    "home": {
+      "name": "Bauernhaus",
+      "tab": "farm",
+      "rect": [
+        195,
+        89,
+        618,
+        326
+      ],
+      "door": [
+        460,
+        364
+      ]
+    },
+    "shop": {
+      "name": "Dorfmarkt",
+      "tab": "buy",
+      "rect": [
+        1038,
+        117,
+        1297,
+        315
+      ],
+      "door": [
+        1172,
+        346
+      ]
+    },
+    "house": {
+      "name": "Lagerschuppen",
+      "tab": "storage",
+      "rect": [
+        1306,
+        111,
+        1518,
+        303
+      ],
+      "door": [
+        1342,
+        334
+      ]
+    },
+    "coop": {
+      "name": "Hühnerstall",
+      "tab": "coop",
+      "rect": [
+        1157,
+        555,
+        1325,
+        699
+      ],
+      "door": [
+        1140,
+        704
+      ]
+    }
+  },
+  "start": {
+    "schema": 3,
+    "name": "Sonnenhof",
+    "day": 1,
+    "calendar": 0,
+    "minutes": 480,
+    "weather": "sun",
+    "forecast": "sun",
+    "rng": 2582788823,
+    "next": 37,
+    "money": 250,
+    "health": 100,
+    "xp": 0,
+    "fame": 0,
+    "player": {
+      "x": 755,
+      "y": 551,
+      "face": 0,
+      "left": false
+    },
+    "tiles": [
+      {
+        "id": 1,
+        "kind": "bed",
+        "x": 270,
+        "y": 468,
+        "diag": false,
+        "crop": "tomato",
+        "age": 4,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 2,
+        "kind": "bed",
+        "x": 348,
+        "y": 468,
+        "diag": false,
+        "crop": "tomato",
+        "age": 4,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 3,
+        "kind": "bed",
+        "x": 426,
+        "y": 468,
+        "diag": false,
+        "crop": "tomato",
+        "age": 4,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 4,
+        "kind": "bed",
+        "x": 504,
+        "y": 468,
+        "diag": false,
+        "crop": "carrot",
+        "age": 2,
+        "round": 0,
+        "water": true,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 5,
+        "kind": "bed",
+        "x": 582,
+        "y": 468,
+        "diag": false,
+        "crop": "carrot",
+        "age": 2,
+        "round": 0,
+        "water": true,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 6,
+        "kind": "bed",
+        "x": 270,
+        "y": 526,
+        "diag": false,
+        "crop": "lettuce",
+        "age": 2,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 7,
+        "kind": "bed",
+        "x": 348,
+        "y": 526,
+        "diag": false,
+        "crop": "lettuce",
+        "age": 2,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 8,
+        "kind": "bed",
+        "x": 426,
+        "y": 526,
+        "diag": false,
+        "crop": "lettuce",
+        "age": 2,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 9,
+        "kind": "bed",
+        "x": 504,
+        "y": 526,
+        "diag": false,
+        "crop": "carrot",
+        "age": 1,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 10,
+        "kind": "bed",
+        "x": 582,
+        "y": 526,
+        "diag": false,
+        "crop": "carrot",
+        "age": 1,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 11,
+        "kind": "bed",
+        "x": 270,
+        "y": 584,
+        "diag": false,
+        "crop": "radish",
+        "age": 2,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 12,
+        "kind": "bed",
+        "x": 348,
+        "y": 584,
+        "diag": false,
+        "crop": "radish",
+        "age": 2,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 13,
+        "kind": "bed",
+        "x": 426,
+        "y": 584,
+        "diag": false,
+        "crop": "radish",
+        "age": 2,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 14,
+        "kind": "bed",
+        "x": 504,
+        "y": 584,
+        "diag": false,
+        "crop": "",
+        "age": 0,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 15,
+        "kind": "bed",
+        "x": 582,
+        "y": 584,
+        "diag": false,
+        "crop": "",
+        "age": 0,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 16,
+        "kind": "bed",
+        "x": 972,
+        "y": 468,
+        "diag": false,
+        "crop": "sunflower",
+        "age": 4,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 17,
+        "kind": "bed",
+        "x": 1050,
+        "y": 468,
+        "diag": false,
+        "crop": "sunflower",
+        "age": 4,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 18,
+        "kind": "bed",
+        "x": 1128,
+        "y": 468,
+        "diag": false,
+        "crop": "lavender",
+        "age": 4,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 19,
+        "kind": "bed",
+        "x": 1206,
+        "y": 468,
+        "diag": false,
+        "crop": "lavender",
+        "age": 4,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 20,
+        "kind": "bed",
+        "x": 972,
+        "y": 526,
+        "diag": false,
+        "crop": "berry",
+        "age": 3,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 21,
+        "kind": "bed",
+        "x": 1050,
+        "y": 526,
+        "diag": false,
+        "crop": "berry",
+        "age": 3,
+        "round": 0,
+        "water": false,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 22,
+        "kind": "bed",
+        "x": 1128,
+        "y": 526,
+        "diag": false,
+        "crop": "berry",
+        "age": 1,
+        "round": 0,
+        "water": true,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 23,
+        "kind": "bed",
+        "x": 1206,
+        "y": 526,
+        "diag": false,
+        "crop": "berry",
+        "age": 1,
+        "round": 0,
+        "water": true,
+        "feed": false,
+        "weed": false,
+        "last": "",
+        "care": 0,
+        "soil": {
+          "n": 70,
+          "p": 70,
+          "k": 70,
+          "moisture": 0,
+          "deficit": false
+        },
+        "plan": ""
+      },
+      {
+        "id": 24,
+        "kind": "flowers",
+        "x": 192,
+        "y": 468,
+        "diag": false
+      },
+      {
+        "id": 25,
+        "kind": "flowers",
+        "x": 192,
+        "y": 526,
+        "diag": false
+      },
+      {
+        "id": 26,
+        "kind": "lamp",
+        "x": 192,
+        "y": 584,
+        "diag": false
+      },
+      {
+        "id": 27,
+        "kind": "bench",
+        "x": 348,
+        "y": 758,
+        "diag": false
+      },
+      {
+        "id": 28,
+        "kind": "flowers",
+        "x": 270,
+        "y": 758,
+        "diag": false
+      },
+      {
+        "id": 29,
+        "kind": "flowers",
+        "x": 426,
+        "y": 758,
+        "diag": false
+      },
+      {
+        "id": 30,
+        "kind": "flowers",
+        "x": 1284,
+        "y": 526,
+        "diag": false
+      },
+      {
+        "id": 31,
+        "kind": "lamp",
+        "x": 1284,
+        "y": 468,
+        "diag": false
+      },
+      {
+        "id": 32,
+        "kind": "fence",
+        "x": 1050,
+        "y": 758,
+        "diag": false
+      },
+      {
+        "id": 33,
+        "kind": "fence",
+        "x": 1128,
+        "y": 758,
+        "diag": false
+      },
+      {
+        "id": 34,
+        "kind": "flowers",
+        "x": 1206,
+        "y": 758,
+        "diag": false
+      }
+    ],
+    "seeds": {
+      "radish": 6,
+      "carrot": 4,
+      "lettuce": 3,
+      "tomato": 2,
+      "berry": 2,
+      "pumpkin": 1,
+      "lavender": 2,
+      "sunflower": 2
+    },
+    "items": {
+      "compost": 5,
+      "wheat": 4
+    },
+    "bag": {
+      "radish": [
+        0,
+        0,
+        0
+      ],
+      "carrot": [
+        0,
+        0,
+        0
+      ],
+      "lettuce": [
+        0,
+        0,
+        0
+      ],
+      "tomato": [
+        0,
+        0,
+        0
+      ],
+      "berry": [
+        0,
+        0,
+        0
+      ],
+      "pumpkin": [
+        0,
+        0,
+        0
+      ],
+      "lavender": [
+        0,
+        0,
+        0
+      ],
+      "sunflower": [
+        0,
+        0,
+        0
+      ],
+      "egg": [
+        0,
+        0,
+        0
+      ],
+      "sauce": [
+        0,
+        0,
+        0
+      ],
+      "jam": [
+        0,
+        0,
+        0
+      ]
+    },
+    "house": {
+      "radish": [
+        0,
+        0,
+        0
+      ],
+      "carrot": [
+        0,
+        0,
+        0
+      ],
+      "lettuce": [
+        0,
+        0,
+        0
+      ],
+      "tomato": [
+        0,
+        0,
+        0
+      ],
+      "berry": [
+        0,
+        0,
+        0
+      ],
+      "pumpkin": [
+        0,
+        0,
+        0
+      ],
+      "lavender": [
+        0,
+        0,
+        0
+      ],
+      "sunflower": [
+        0,
+        0,
+        0
+      ],
+      "egg": [
+        0,
+        0,
+        0
+      ],
+      "sauce": [
+        0,
+        0,
+        0
+      ],
+      "jam": [
+        0,
+        0,
+        0
+      ]
+    },
+    "up": {
+      "bag": 0,
+      "house": 0,
+      "water": 0,
+      "kitchen": 0
+    },
+    "kitchen": [],
+    "chickens": {
+      "fed": false,
+      "pet": false,
+      "eggs": 2,
+      "joy": 72
+    },
+    "stats": {
+      "dug": 0,
+      "built": 0,
+      "sown": 0,
+      "harvests": 0,
+      "sold": 0,
+      "revenue": 0,
+      "orders": 0,
+      "eggs": 0
+    },
+    "collection": {},
+    "market": {
+      "radish": {
+        "supply": 0,
+        "interest": 1,
+        "history": []
+      },
+      "carrot": {
+        "supply": 0,
+        "interest": 1,
+        "history": []
+      },
+      "lettuce": {
+        "supply": 0,
+        "interest": 1,
+        "history": []
+      },
+      "tomato": {
+        "supply": 0,
+        "interest": 1,
+        "history": []
+      },
+      "berry": {
+        "supply": 0,
+        "interest": 1,
+        "history": []
+      },
+      "pumpkin": {
+        "supply": 0,
+        "interest": 1,
+        "history": []
+      },
+      "lavender": {
+        "supply": 0,
+        "interest": 1,
+        "history": []
+      },
+      "sunflower": {
+        "supply": 0,
+        "interest": 1,
+        "history": []
+      },
+      "egg": {
+        "supply": 0,
+        "interest": 1,
+        "history": []
+      },
+      "sauce": {
+        "supply": 0,
+        "interest": 1,
+        "history": []
+      },
+      "jam": {
+        "supply": 0,
+        "interest": 1,
+        "history": []
+      }
+    },
+    "log": {
+      "income": {},
+      "expense": {},
+      "harvest": {},
+      "sales": {},
+      "made": {},
+      "grades": [
+        0,
+        0,
+        0
+      ],
+      "grown": 0,
+      "eggs": 0,
+      "events": []
+    },
+    "reports": [],
+    "claimed": [],
+    "orders": [
+      {
+        "id": 35,
+        "k": "radish",
+        "n": 3,
+        "customer": 2,
+        "reward": 51
+      },
+      {
+        "id": 36,
+        "k": "egg",
+        "n": 4,
+        "customer": 2,
+        "reward": 73
+      }
+    ],
+    "undo": [],
+    "options": {
+      "length": 14,
+      "pace": 1,
+      "auto": false,
+      "health": true,
+      "market": true,
+      "weeds": true,
+      "advisor": true,
+      "sfx": true,
+      "music": false,
+      "motion": true,
+      "nutrients": true,
+      "reserve": true
+    },
+    "record": {
+      "profit": 0,
+      "gain": 0,
+      "cost": 0
+    },
+    "dailySeed": false
+  }
+}

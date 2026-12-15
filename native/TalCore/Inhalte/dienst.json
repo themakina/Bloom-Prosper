@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "dienst",
+  "name": "Dienstleistungen und Verträge",
+  "minimum": 0,
+  "maximum": 0,
+  "topic": "BP-074",
+  "entries": [
+    {
+      "id": "dienst.liefer",
+      "name": "Abnahme nach Lieferfenster",
+      "section": "Vertrag",
+      "links": [
+        "firma.kurier"
+      ],
+      "source": "spiel",
+      "description": "Menge, Güte, Frist und gebundenes Budget vor Annahme prüfen."
+    },
+    {
+      "id": "dienst.markt",
+      "name": "Standplatzmiete",
+      "section": "Veranstaltung",
+      "links": [
+        "bau.market"
+      ],
+      "source": "spiel",
+      "description": "Platz zeitlich buchen und Gebühr vom späteren Verkauf trennen."
+    },
+    {
+      "id": "dienst.rueck",
+      "name": "Leergutrücknahme",
+      "section": "Kreislauf",
+      "links": [
+        "pack.pool"
+      ],
+      "source": "pfand",
+      "description": "Zählung und Zustandsprüfung vor Erstattung. Beschädigtes Glas aussortieren."
+    },
+    {
+      "id": "dienst.pruef",
+      "name": "Herkunftsprüfung",
+      "section": "Zertifizierung",
+      "links": [
+        "firma.labor"
+      ],
+      "source": "spiel",
+      "description": "Erntelos und Verarbeitung bis zur Abgabe nachverfolgen. Lücken verhindern das Siegel."
+    },
+    {
+      "id": "dienst.boden",
+      "name": "Bodenanalyse",
+      "section": "Labor",
+      "links": [
+        "firma.labor"
+      ],
+      "source": "spiel",
+      "description": "Probe mit Feldposition und Datum. Auskunft über die Messung nach Bearbeitungszeit."
+    },
+    {
+      "id": "dienst.runde",
+      "name": "Dorfrunde",
+      "section": "Lieferverkauf",
+      "links": [
+        "bau.hut",
+        "bau.shed",
+        "firma.inn",
+        "firma.mill",
+        "firma.cafe",
+        "firma.market"
+      ],
+      "source": "spiel",
+      "description": "Gemischte Ladung bis zur Haustür. Nachfrage, Kaufkraft, Entfernung und Traglast vor dem Start vergleichen. Auch mit gebuchter Hilfe."
+    }
+  ]
+}

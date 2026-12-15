@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "mittel",
+  "name": "Betriebsmittel",
+  "minimum": 0,
+  "maximum": 0,
+  "topic": "BP-048",
+  "entries": [
+    {
+      "id": "mittel.heu",
+      "name": "Wiesenheu",
+      "section": "Futter",
+      "links": [
+        "bau.weidestall"
+      ],
+      "source": "spiel",
+      "description": "Wintervorrat. Lagerbedarf und Verbrauch je Tier gemeinsam kalkulieren."
+    },
+    {
+      "id": "mittel.diesel",
+      "name": "Diesel",
+      "section": "Betriebsstoff",
+      "links": [
+        "firma.service"
+      ],
+      "source": "ktbl",
+      "description": "Literbestand und Einstandspreis getrennt verbuchen. Last und Betriebsdauer bestimmen die Reichweite."
+    },
+    {
+      "id": "mittel.kompost",
+      "name": "Reifkompost",
+      "section": "Bodenverbesserer",
+      "links": [
+        "labor.boden",
+        "bau.hut",
+        "netz.well"
+      ],
+      "source": "spiel",
+      "description": "Am Haus abgelaufene Pflanzenreste sammeln, mit Wasser ansetzen, reifen lassen und als Kompost für Beete sieben.",
+      "recycling": {
+        "price": 19.9,
+        "portions": 4,
+        "capacity": 16,
+        "water": 2,
+        "maturity": 6
+      }
+    },
+    {
+      "id": "mittel.substrat",
+      "name": "Anzuchtsubstrat",
+      "section": "Kultursubstrat",
+      "links": [
+        "bau.glass"
+      ],
+      "source": "spiel",
+      "description": "Topfvolumen und Zahl der Jungpflanzen bestimmen den Bedarf in Litern."
+    },
+    {
+      "id": "mittel.mulch",
+      "name": "Holzhäcksel",
+      "section": "Bodendecke",
+      "links": [
+        "stil.hof"
+      ],
+      "source": "spiel",
+      "description": "Abdeckung für Baumscheiben. Ausgebrachte Schicht verursacht Material- und Transportbedarf."
+    },
+    {
+      "id": "mittel.mineral",
+      "name": "Mineralischer Mehrnährstoffdünger",
+      "section": "Dünger",
+      "links": [
+        "labor.boden"
+      ],
+      "source": "spiel",
+      "description": "Gezielt nach Bodenwerten dosieren. Überversorgung als Kosten ohne Mehrertrag ausweisen."
+    },
+    {
+      "id": "mittel.stab",
+      "name": "Pflanzpfahl",
+      "section": "Pflanzhilfe",
+      "links": [
+        "saat.jungapfel"
+      ],
+      "source": "spiel",
+      "description": "Stütze für junge Bäume mit eigenem Standort und späterer Wiederverwendung."
+    }
+  ]
+}

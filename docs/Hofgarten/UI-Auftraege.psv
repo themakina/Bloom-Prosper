@@ -1,0 +1,31 @@
+# Abschnitt|BP-Themen|Prüfgegenstand
+D01|130 142|Kontextbedienung im Spiel statt Verwaltungsmaske
+D02|130 131 140|Zweckgebundene Paletten, nur verfügbare Parameter
+D03|130 132 139|Zahlenpaare, Regler, Kataloge, Tabellen, Zeitachsen und weitere wiederverwendbare Komponenten
+D04|024 031 037 047 061 131|Live-Vorschau ohne Buchung, Kosten und Kapazitätsgrenzen
+D05|024 135 140|Direkte Auswahl, Kurven, Polygonpunkte, Raster, Einrasten und Wiederholen
+D06|134|Dynamischer Inspektor mit schreibbaren und gesperrten Zuständen
+D07|131 133|Validierte Befehle mit Kosten, Eigentum und Reservierungen
+D08|105 130 133|Icons, Typografie, Übergänge, Ton, Zustände und alternative Kennzeichnung
+D09|130 136|Gestufte Menüs für Handstart und Betriebsausbau
+D10|142|Alle Menüs entlang eines realen Arbeitsablaufs prüfen
+D11|113 130 141|Godot-Control, gemeinsame Komponenten, Signale, Trennung von Kern und Rendering
+D12|131 134 139 142|Acht Referenzmenüs im laufenden Spiel. Pumpenbedienung ist keine Fuhrparkabnahme.
+D13|115 121 142|Interaktionsstandard in Entwicklungsprozess und Bestandsschutz
+A01|132|Layouts, Andocken, Anheften, Deckkraft, Profile, Schnellzugriff und Wiederherstellung
+A02|133 135|Eingabe, Mausgesten, Tastaturfokus und Durchklickschutz
+A03|134|Rechtsklick, Besitzprüfung und Begründung gesperrter Aktionen
+A04|130 140|Exakte Werte, Standardwerte, Werkzeugprofile und Zurücksetzen
+A05|022 024 042 047 061 131|Aktuelle Auswirkungen vor Bestätigung in der Welt
+A06|135|Gruppen, Rechteck, Pinsel und Freihand mit Ressourcenprüfung
+A07|036 037 091 136|Hilfen, Lernbeispiele, Enzyklopädie und optionaler Berater
+A08|137|Meldungen, Prioritäten, Verlauf, Filter, Ton und Navigation
+A09|037 138|Universelle Suche, Synonyme, Favoriten und zuletzt verwendete Inhalte
+A10|035 037 139|Skalierbare Kataloge, Sortierung, Vergleich, Preis und Kompatibilität
+A11|106 134|Überlagerungen, Legenden, Filter, Grenzen und Zustandswerte
+A12|105 133|Schrift, Skalierung, Kontrast, Kürzel, reduzierte Animation und deutsche Texte
+A13|130 136|Erweiterte Bedienung mit fortschreitendem Betrieb
+A14|141|Ereignisbasierte Anzeige, Virtualisierung und Messung großer Datenmengen
+A15|131 133 137|Escape, Fensterreihenfolge, Entwürfe, Abbruch, Speicher- und KI-Aufträge
+A16|142|Bedienprobe vom Kleingarten bis zum Großbetrieb
+A17|115 121 142|Übernahme in Audit, Dokumentation und laufende Qualitätssicherung

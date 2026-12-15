@@ -1,0 +1,3 @@
+OK Register · 2226 Original-IDs · 124 Themen · 47 Statusabweichungen · 12 Fehlerfälle erkannt
+OK Beziehungen · 342 Vorbezüge, 14 Wechsel, 1884 neue Zuordnungen, 30 UI-Abschnitte, 7 Fehlerfälle erkannt
+OK Archivschutz · 25 Negativproben für Inhalte, Zeit, Standorte, Darstellung, Referenz, Datenänderung und Codeübernahme

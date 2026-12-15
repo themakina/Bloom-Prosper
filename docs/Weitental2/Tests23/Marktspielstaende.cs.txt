@@ -1,0 +1,32 @@
+using Tal;
+using Bloom;
+using System.Security.Cryptography;
+var v=Valley.Create(263);
+string target=args.Single();
+Directory.CreateDirectory(target);
+void Check(bool ok,string why){if(!ok)throw new Exception(why);}
+void Accept(Result r)=>Check(r.Ok,r.Message);
+void Save(string stem){
+    byte[] data=ValleyStore.Encode(v);
+    var file=Path.Combine(target,stem+".bloomtal");
+    using var f=File.Open(file,FileMode.CreateNew);
+    f.Write(data);
+    v=ValleyStore.Decode(data);
+    Console.WriteLine(stem+" "+Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant());
+}
+void Walk(Func<bool> done){
+    for(int i=0;i<20000&&!done();i++)v.Advance(.05);
+    Check(done(),"Unerreichbar");
+}
+Save("Start22");
+v.StudyCourse("shop");v.StudyTopic("garden");v.StudyTopic("checkout",true);
+Accept(v.SaveBasket([new("compost",1),new("pea",1)]));
+Accept(v.Order("walk",v.Hall.Service));Walk(()=>v.Hall.Indoors(v.Player.At));Save("Eintritt22");
+Walk(()=>!v.Busy); Check(v.CheckLesson(),"Eingang");
+Accept(v.TakeCart(CartSize.Handkorb)); Check(v.CheckLesson(),"Leihe");
+Accept(v.FetchItem("pea",1));Walk(()=>v.Player.Work>0);Save("Entnahme22");
+Walk(()=>!v.Busy);Check(v.CheckLesson(),"Regal");Accept(v.FetchItem("compost",1));Walk(()=>!v.Busy);Save("Wagen22");
+Accept(v.Order("walk",v.Hall.Checkout));Walk(()=>!v.Busy);
+Accept(v.PayAtTill(v.TillQuote()));Check(v.CheckLesson(),"Kasse");Save("Kasse22");
+Accept(v.CollectGoods());Walk(()=>v.PendingPurchase is {OnBoard:>0}&&v.Player.Next!=null);Check(v.CheckLesson(),"Rampe");Save("Fahrt22");
+Walk(()=>!v.Busy);Check(v.CheckLesson(),"Ziel");Save("Entladen22");
