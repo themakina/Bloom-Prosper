@@ -261,7 +261,7 @@ public static partial class Crops
                     var n=(direction*(rad*height)+axis*((h-taper*rad*rad)*radius)
                             -(v*Cos(a)-u*Sin(a))*(8*Cos(8*a)*lobes*rad*height)).Normalized();
                     var pos=p+axis*(height*h)+direction*(radius*rad*(1+g));
-                    Add(pos,n,Tint(c,(.88f+.14f*h)*(1+g)),new(i/(float)slices,j/(float)rings),2);
+                    Add(pos,n,Tint(c,(.88f+.14f*h)*(1+g)),new(pos.X-p.X,pos.Z-p.Z),2);
                 }
             }
             for(int j=1;j<=rings;j++)for(int i=0;i<slices;i++){
@@ -302,17 +302,19 @@ public static partial class Crops
                 var w=(u*-Sin(a)+v*Cos(a))*size*Min(.33f,width/count);
                 var tip=center+d*size*Rand(.88f,1.07f)+axis*size*Rand(-.22f,.14f);
                 var mid=center+d*size*.69f+axis*size*Rand(.012f,.114f);
-                int k=Add(center+d*disk*.74f,axis,count>=16 ? new Color("c76410") : Tint(color,.77f));
+                int Petal(V point,V normal,Color hue) =>
+                    Add(point,normal,hue,new(point.X-center.X,point.Z-center.Z),4);
+                int k=Petal(center+d*disk*.74f,axis,count>=16 ? new Color("c76410") : Tint(color,.77f));
                 if(count>=16){
                     // Asymmetrical ligules around the floret disk, two rows per ray.
                     var ridge=axis*size*Rand(.035f,.066f);
                     var skew=d*size*Rand(.075f,.161f);
-                    Add(mid-w,(axis-d*.21f).Normalized(),Tint(color,.89f));
-                    Add(tip-w*.48f-skew,axis,Tint(color,.96f));
-                    Add(tip+ridge*.43f,axis,color);
-                    Add(tip+w*.53f-skew*.72f,axis,Tint(color,.96f));
-                    Add(mid+w,(axis+d*.26f).Normalized(),Tint(color,.86f));
-                    Add(mid+ridge,axis,Tint(color,1.05f));
+                    Petal(mid-w,(axis-d*.21f).Normalized(),Tint(color,.89f));
+                    Petal(tip-w*.48f-skew,axis,Tint(color,.96f));
+                    Petal(tip+ridge*.43f,axis,color);
+                    Petal(tip+w*.53f-skew*.72f,axis,Tint(color,.96f));
+                    Petal(mid+w,(axis+d*.26f).Normalized(),Tint(color,.86f));
+                    Petal(mid+ridge,axis,Tint(color,1.05f));
                     for(int j=0;j<6;j++)Face(k+j,k+(j+1)%6,k+6,true,false);
                     Quad(k,k+1,k+3,k+5,false,true);
                     continue;
@@ -320,20 +322,20 @@ public static partial class Crops
                 if(count==5){
                     // Rounded, overlapping strawberry blossom petals.
                     var lap=w*1.13f;
-                    Add(mid-lap,axis,Tint(color,.93f));
-                    Add(tip-lap*.64f-d*(size*.073f),axis,color);
-                    Add(tip,axis,color);
-                    Add(tip+lap*.64f-d*(size*.073f),axis,color);
-                    Add(mid+lap,axis,Tint(color,.96f));
-                    Add(mid+axis*size*.067f,axis,color);
+                    Petal(mid-lap,axis,Tint(color,.93f));
+                    Petal(tip-lap*.64f-d*(size*.073f),axis,color);
+                    Petal(tip,axis,color);
+                    Petal(tip+lap*.64f-d*(size*.073f),axis,color);
+                    Petal(mid+lap,axis,Tint(color,.96f));
+                    Petal(mid+axis*size*.067f,axis,color);
                     for(int j=0;j<6;j++)Face(k+j,k+(j+1)%6,k+6,true,false);
                     Quad(k,k+1,k+3,k+5,false,true);
                     continue;
                 }
-                Add(mid-w,(axis-d*.32f).Normalized(),Tint(color,.96f));
-                Add(tip,axis,color);
-                Add(mid+w,(axis+d*.15f).Normalized(),Tint(color,1.04f));
-                Add(mid+axis*size*.075f,axis,Tint(color,count>=16?.99f:1.04f));
+                Petal(mid-w,(axis-d*.32f).Normalized(),Tint(color,.96f));
+                Petal(tip,axis,color);
+                Petal(mid+w,(axis+d*.15f).Normalized(),Tint(color,1.04f));
+                Petal(mid+axis*size*.075f,axis,Tint(color,count>=16?.99f:1.04f));
                 for(int j=0;j<4;j++)Face(k+j,k+(j+1)%4,k+4,true,false);
                 Quad(k,k+1,k+2,k+3,false,true);
             }
@@ -358,8 +360,13 @@ public static partial class Crops
                 var p=SoilPoint(x,z)-Up*.033f;
                 float s=(stage switch{1=>.26f,2=>.655f,3=>.875f,_=>1})*Rand(.89f,1.083f);
                 float a=Rand(0,Tau);
-                if(stage==1){Seedling(p,a,key);continue;}
-                switch(key){
+                float width=Rand(.84f,1.13f),height=Rand(.91f,1.12f);
+                var lean=Dir(a+1.83f)*Rand(.014f,.093f);
+                int first=positions.Count;
+                float baseFlex=flexibility;
+                flexibility*=Rand(.79f,1.18f);
+                if(stage==1)Seedling(p,a,key);
+                else switch(key){
                     case "radish": Roots(p,s,a,false,stage);break;
                     case "carrot": Roots(p,s,a,true,stage);break;
                     case "lettuce": Lettuce(p,s,a);break;
@@ -369,6 +376,16 @@ public static partial class Crops
                     case "lavender": Lavender(p,s,a,stage);break;
                     case "sunflower": Sunflower(p,s,a,stage);break;
                     default: GardenForm(Valley.Atlas.Profiles[key].Model,p,s,a,stage);break;
+                }
+                flexibility=baseFlex;
+                // The same affine growth habit is repeated at each phenophase.
+                var shape=new V(width,height,width);
+                for(int n=first;n<positions.Count;n++){
+                    var q=positions[n]-p;
+                    positions[n]=p+q*shape+lean*q.Y;
+                    var norm=normals[n];
+                    normals[n]=new V(norm.X/width,(norm.Y-lean.Dot(norm)/width)/height,norm.Z/width).Normalized();
+                    if(surfaceType[n].X is 2 or 4)bladeCoordinates[n]*=width;
                 }
             }
             return Bake(Leaves());

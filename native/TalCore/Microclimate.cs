@@ -74,6 +74,13 @@ public sealed class ClimateGrid
             var p=Cell.At(i);
             baseHeight[i]=top[i]=(float)v.Elevation(p.X+.5,p.Z+.5);
         }
+        if(v.Diary.Nature?.Land is {} cover){
+            for(int i=0;i<top.Length;i++){
+                if(cover.Wood[i]<10)continue;
+                top[i]+=Vegetation.BrushHeight(cover.Wood[i]);
+                owner[i]=-1;
+            }
+        }
         var crops=v.F.Tiles.ToDictionary(t=>t.Id);
         foreach(var site in v.S.Sites){
             float h=site.Kind switch{
@@ -90,7 +97,7 @@ public sealed class ClimateGrid
             foreach(var c in site.Cells()){
                 if(!c.Inside)continue;
                 int i=c.Index;
-                if(h>0){top[i]+=h;owner[i]=site.Id;}
+                top[i]=baseHeight[i]+h;owner[i]=site.Id;
                 if(site.Kind is "lake" or "pond")water[i]=1;
                 if(site.Pavers||site.Kind is "house" or "hut" or "inn" or "shed" or "kitchen" or "market")
                     sealedGround[i]=1;

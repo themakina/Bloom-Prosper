@@ -212,6 +212,7 @@ public partial class WorldView : Node3D
         foreach(var q in v.CoolingPlan())if(q.Enabled)running.Add(q.Site);
         foreach(int id in rotors.Keys.Where(x=>v.Cold(x)==null).ToArray())rotors.Remove(id);
         land.Sync(v);
+        signals.Start();
         var sites=v.S.Sites;
         bedSurface.Clear();
         foreach(var site in sites)if(site.Kind=="bed")foreach(var c in site.Cells())bedSurface[c]=site;
@@ -225,6 +226,7 @@ public partial class WorldView : Node3D
         foreach(var b in sites){
             if(!IndividualSquare&&b.Owner==1&&b.Kind is "path" or "border")continue;
             var bed=b.Grows?crops.GetValueOrDefault(b.Id):null;
+            if(bed is {Crop.Length:>0})signals.Sample(v,bed,b);
             int moisture=bed==null?0:(v.Game.Moisture(bed)+5)/10;
             int stage=PhaseOf(bed);
             bool home=b.Kind is "hut" or "house" or "inn";
@@ -299,6 +301,7 @@ public partial class WorldView : Node3D
             if(lamp.Kind is "lamp" or "lantern" && view[lamp.Id].model.GetNodeOrNull<OmniLight3D>("Light") is {} light)
                 streetLights.Add((light,lamp.Owner==1,lamp.Id));
         lightsDirty=true;
+        signals.Finish();
         seen=v.Revision;
     }
     public void Display(Valley v,float dt,bool paused){
@@ -310,6 +313,7 @@ public partial class WorldView : Node3D
             valve.Rotation=new(0,0,dt==0?angle:Mathf.MoveToward(valve.Rotation.Z,angle,dt*6));
         }
         windMap.Begin(v,clock);
+        signals.Animate(clock);
         float day=(float)v.F.Minutes/60;weather.UpdateWeather(dt,v.F.Weather,day,paused);
         float colour=Illuminate(v,day,paused?0:dt);
         weather.Fly(paused?0:dt,v.F.Weather,v.F.Season,colour);

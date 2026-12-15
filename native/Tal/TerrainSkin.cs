@@ -11,6 +11,7 @@ public partial class Landscape
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
         uniform sampler2D fibres : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D living_soil : filter_linear,repeat_disable;
         uniform sampler2D cover : repeat_disable,filter_linear;
         uniform sampler2D sod_colour : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D sod_normal : repeat_enable,filter_linear_mipmap_anisotropic;
@@ -45,9 +46,16 @@ public partial class Landscape
             turf=mix(turf,vec3(.423,.39,.288),COLOR.b);
             vec4 zone=surroundings(p);
             float track=(1.-zone.b)*.65+zone.g*.24;
-            turf=mix(turf,vec3(.34,.268,.152),min(1.,track));
+            turf=mix(turf,vec3(.34,.268,.152),clamp(track,0.,1.));
             vec3 earth=mix(vec3(.238,.169,.107),vec3(.449,.351,.258),edge.r);
             turf=mix(turf,earth,wear*.91);
+            if(max(abs(p.x),abs(p.y))<36.){
+                vec4 layer=texture(living_soil,p/72.+.5);
+                turf=mix(turf,vec3(.17,.266,.11)*(.57+.94*tuft.g),layer.r*(1.-wear));
+                turf=mix(turf,vec3(.434,.271,.103),layer.g*smoothstep(.21,.8,tuft.b));
+                turf=mix(turf,vec3(.234,.194,.128),layer.a*.63);
+                turf*=1.-layer.b*.13;
+            }
             float light=.946-.058*sin(.073*p.x+.128*p.y+drift.g*2.3+TIME*.08);
             float frost=smoothstep(.15,.55,climate.z*(.33+.46*drift.r+.22*tuft.r-.25*COLOR.b));
             float blend=smoothstep(.35,.75,density+.32*(tuft.r-.5)+.17*(grain.b-.36));

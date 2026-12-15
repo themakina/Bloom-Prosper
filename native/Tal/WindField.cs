@@ -8,9 +8,17 @@ internal sealed class WindField
 {
     const int Span=72;
     readonly byte[] cells=new byte[Span*Span*4];
-    static ImageTexture? field;
+    readonly byte[] livingSoil=new byte[Span*Span*4];
+    static ImageTexture? field,below;
+    public static ImageTexture Soil()
+    {
+        if(below!=null)return below;
+        using var image=Image.CreateEmpty(Span,Span,false,Image.Format.Rgba8);
+        image.Fill(new(0,0,0,0));
+        return below=ImageTexture.CreateFromImage(image);
+    }
     ClimateGrid? last;
-    int direction=-1;
+    int direction=-1,cover=-1;
     float next;
     bool changed,sampling;
     readonly HashSet<int> pressed=[];
@@ -19,7 +27,7 @@ internal sealed class WindField
     {
         if(field!=null)return field;
         using var image=Image.CreateEmpty(Span,Span,false,Image.Format.Rgba8);
-        image.Fill(new(0,0,1,1));
+        image.Fill(new(0,0,.7f,.7f));
         return field=ImageTexture.CreateFromImage(image);
     }
 
@@ -46,9 +54,24 @@ internal sealed class WindField
             for(int i=0;i<Span*Span;i++){
                 var p=new Cell(i%Span-36,i/Span-36);
                 cells[4*i]=(byte)(255*climate.Shelter(p,flow));
-                cells[4*i+2]=cells[4*i+3]=255;
+
             }
             last=climate;
+            changed=true;
+        }
+        if(cover!=v.GroundRevision||rebuild){
+            for(int i=0;i<Span*Span;i++){
+                var layer=v.FloraAt(new(i%Span-36,i/Span-36));
+                cells[4*i+2]=(byte)(178.5f*layer.Cover);
+                cells[4*i+3]=(byte)(178.5f*layer.Bloom);
+                livingSoil[4*i]=(byte)layer.Moss;
+                livingSoil[4*i+1]=(byte)layer.Litter;
+                livingSoil[4*i+2]=(byte)layer.Humus;
+                livingSoil[4*i+3]=(byte)layer.Tracks;
+            }
+            using var ground=Image.CreateFromData(Span,Span,false,Image.Format.Rgba8,livingSoil);
+            Soil().Update(ground);
+            cover=v.GroundRevision;
             changed=true;
         }
         if(pressed.Count>0){
@@ -95,7 +118,7 @@ internal sealed class WindField
         uniform sampler2D habitat : filter_linear,repeat_disable;
         vec4 surroundings(vec2 p){
             if(max(abs(p.x),abs(p.y))>35.98)return vec4(0.,0.,1.,1.);
-            return textureLod(habitat,p/72.+.5,0.);
+            return textureLod(habitat,p/72.+.5,0.)*vec4(1.,1.,1.4285714,1.4285714);
         }
         // A travelling pressure front with crosswind eddies and slower return
         // on taller stems. Spatial phase is shared across every mesh and LOD.

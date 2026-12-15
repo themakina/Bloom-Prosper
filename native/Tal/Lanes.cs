@@ -184,6 +184,7 @@ public static class Lanes
         shader_type spatial;
         render_mode diffuse_burley;
         uniform sampler2D pebbles : repeat_enable, filter_linear_mipmap_anisotropic;
+        uniform sampler2D living_soil : filter_linear,repeat_disable;
         uniform bool paving = false;
         uniform float moisture = 0.;
         uniform sampler2D road_colour : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -220,6 +221,13 @@ public static class Lanes
                 c=mix(c,mix(vec3(.21,.18,.15),block,mortar),smoothstep(.08,.72,UV.x));
                 vec2 rim=smoothstep(vec2(.39),vec2(.45),edge)*(vec2(1.)-smoothstep(vec2(.45),vec2(.49),edge));
                 slope=slope*.25+rim*sign(fract(row)-.5)*vec2(.48,-.55);
+            }
+            if(!paving&&max(abs(ground.x),abs(ground.y))<36.){
+                vec4 age=texture(living_soil,ground/72.+.5);
+                float shoulder=1.-smoothstep(.32,.96,UV.x);
+                float green=age.r*(.36+.64*shoulder)*(1.-age.a);
+                c=mix(c,vec3(.161,.262,.09)*(.57+.83*gravel.g),smoothstep(.08,.79,green+gravel.r*.12));
+                c*=1.-age.a*.16;
             }
             float pool=smoothstep(.65,1.,moisture)*smoothstep(.44,.62,dust.r+sin(ground.y*4.6+sin(ground.x*5.8))*.082);
             c*=1.-moisture*(paving?.17:.29);
@@ -268,6 +276,7 @@ public static class Lanes
         var mat=new ShaderMaterial{Shader=new Shader{Code=RoadShader}};
         SurfaceSet.Load("gravel_road").Bind(mat,"road");
         mat.SetShaderParameter("moisture",wet);
+        mat.SetShaderParameter("living_soil",WindField.Soil());
         mat.SetShaderParameter("pebbles",Repeat(data,n));
         return mat;
     }

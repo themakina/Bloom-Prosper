@@ -728,7 +728,9 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
             garden.Mesh=Garden(valley).Bake(groundFinish);
             shown=valley.S.Terrain;
         }
-        if(!terrainChanged&&mask.AsSpan().SequenceEqual(nextMask))return;
+        bool unchanged=!terrainChanged&&mask.AsSpan().SequenceEqual(nextMask);
+        if(!unchanged||coverDay!=valley.CoverRevision)RefreshBrush(valley);
+        if(unchanged)return;
         foreach(var sector in sectors){
             if(terrainChanged){sector.Update(nextMask,shown);continue;}
             foreach(var plant in sector.Plants){
@@ -820,6 +822,8 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         using var empty=Image.CreateFromData(MaskWidth,MaskWidth,false,Image.Format.Rgb8,mask);
         cover=ImageTexture.CreateFromImage(empty);
         soil.SetShaderParameter("cover",cover);
+        soil.SetShaderParameter("living_soil",WindField.Soil());
+        GrowWild(seed,leafWind,wind);
         climates.AddRange([wind,leafWind,pineWind,soil]);
         var shade=new List<(Vector3 centre,float radius)>();
         List<Transform3D>[] trees=[[],[],[],[],[]];

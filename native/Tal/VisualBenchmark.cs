@@ -60,6 +60,8 @@ public partial class Main
         {
             watch.Restart();
             var farm=ValleyStore.Decode(name=="Start"?initial:grown);
+            if(System.Environment.GetEnvironmentVariable("BLOOM_TAL_REFERENCE") is {Length:>0} source)
+                farm=ValleyStore.Decode(System.IO.File.ReadAllBytes(System.IO.Path.Combine(source,name+".bloomtal")));
             // Controlled weather/time inputs are restricted to this separate QA replay.
             farm.F.Minutes=time*60;
             farm.F.Weather=weather;

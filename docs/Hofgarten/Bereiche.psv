@@ -24,7 +24,7 @@
 139 114|Client|native/Tal|ContentWindow
 130 105|Client|native/Tal|Controls
 032 031|Client|native/Tal|Crops PlantForms
-103|Client|native/Tal|Daylight WeatherView WindField
+103|Client|native/Tal|Daylight WeatherView WindField PlantSignals
 013|Client|native/Tal|EarthPanel
 104|Client|native/Tal|FarmAudio
 071|Client|native/Tal|FarmReviewWindow
@@ -42,7 +42,7 @@
 063|Client|native/Tal|InspectionWindow LotWindow
 137 136|Client|native/Tal|Journey
 070|Client|native/Tal|KitchenWindow
-101 011|Client|native/Tal|Landscape MeadowForms TerrainSkin SurfaceSet VillageArchitecture WorldView
+101 011|Client|native/Tal|Landscape WildGrowth MeadowForms TerrainSkin SurfaceSet VillageArchitecture WorldView
 015|Client|native/Tal|Lanes
 003 105|Client|native/Tal|Main Main.tscn
 117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor VisualBenchmark

@@ -4,19 +4,20 @@ using static System.Math;
 
 namespace Tal;
 
-// Seven bounded raster layers, independently serialised as compact byte arrays.
+// Eight bounded raster layers, independently serialised as compact byte arrays.
 // There are no scene nodes or references to renderer time in the save file.
 public sealed class GroundCover
 {
     public byte[] Grass=Enumerable.Repeat((byte)168,Cell.Count).ToArray();
     public byte[] Flowers=Enumerable.Repeat((byte)128,Cell.Count).ToArray();
     public byte[] Wood=new byte[Cell.Count],Litter=new byte[Cell.Count],
-        Humus=new byte[Cell.Count],Compaction=new byte[Cell.Count],Tracks=new byte[Cell.Count];
-    [JsonIgnore] internal bool Valid=>new[]{Grass,Flowers,Wood,Litter,Humus,Compaction,Tracks}.All(a=>a is {Length:Cell.Count});
+        Humus=new byte[Cell.Count],Compaction=new byte[Cell.Count],Tracks=new byte[Cell.Count],Moss=new byte[Cell.Count];
+    [JsonIgnore] internal bool Valid=>new[]{Grass,Flowers,Wood,Litter,Humus,Compaction,Tracks,Moss}.All(a=>a is {Length:Cell.Count});
 }
 
-public readonly record struct Vegetation(int Height,int Flowers,int Shrubs,int Litter,int Humus,int Compaction,int Tracks)
+public readonly record struct Vegetation(int Height,int Flowers,int Shrubs,int Litter,int Humus,int Compaction,int Tracks,int Moss=0)
 {
+    public static float BrushHeight(int age)=>age<10?0:MathF.Min(3.24f,.148f+.015f*age);
     public bool Cuttable=>Height>=40||Flowers>46||Shrubs>3;
     public float Cover=>Math.Clamp(Height/168f*(1-Tracks*.0026f),.085f,1.4f);
     public float Bloom=>Math.Clamp(Flowers/128f*(1-Tracks*.003f),0,1.4f);
@@ -26,13 +27,14 @@ public readonly record struct Vegetation(int Height,int Flowers,int Shrubs,int L
 public sealed partial class Valley
 {
     public int GroundRevision {get;private set;}
+    public int CoverRevision {get;private set;}
     GroundCover LandMemory()=>EnvironmentBook().Land??=new();
 
     public Vegetation FloraAt(Cell p)
     {
         if(!p.Inside||Diary.Nature?.Land is not {} m)return Vegetation.Initial;
         int i=p.Index;
-        return new(m.Grass[i],m.Flowers[i],m.Wood[i],m.Litter[i],m.Humus[i],m.Compaction[i],m.Tracks[i]);
+        return new(m.Grass[i],m.Flowers[i],m.Wood[i],m.Litter[i],m.Humus[i],m.Compaction[i],m.Tracks[i],m.Moss[i]);
     }
     static byte ByteRange(int n)=>(byte)Clamp(n,0,255);
 
@@ -79,7 +81,7 @@ public sealed partial class Valley
             m.Grass[i]=23;m.Flowers[i]=9;m.Wood[i]=0;count++;
         }
         if(count==0)return Result.No("Hier ist die Wiese bereits kurz.");
-        GroundRevision++;Revision++;
+        GroundRevision++;CoverRevision++;climate=null;Revision++;
         return Result.Yes($"{count} m² gemäht · Schnittgut bleibt als Mulch liegen.");
     }
 
@@ -117,7 +119,7 @@ public sealed partial class Valley
                 m.Tracks[i]=ByteRange(load-(cold?2:wet?12:7));
                 if(m.Compaction[i]>0&&load<30&&F.Day%3==0)m.Compaction[i]--;
                 if((mask[i]&(occupied|gate))!=0){
-                    m.Wood[i]=0;
+                    m.Wood[i]=m.Moss[i]=0;
                     if((mask[i]&gate)!=0)m.Grass[i]=Min(m.Grass[i],(byte)126);
                     continue;
                 }
@@ -134,6 +136,11 @@ public sealed partial class Valley
                     trees|=(mask[b]&seedTree)!=0||prevWood[b]>115;
                     pond|=(mask[b]&water)!=0;animals|=(mask[b]&animal)!=0;
                     if(j<2||pond||animals)petals=Max(petals,prevFlowers[b]);
+                }
+                if(!cold){
+                    int colonise=(trees||pond?3:wet?1:0)*rules.Spread;
+                    int loss=load/16+(F.Weather=="sun"&&!pond&&!trees?3:0);
+                    m.Moss[i]=ByteRange(m.Moss[i]+(wet||pond||trees?colonise:0)-loss);
                 }
                 if(F.Season==2&&trees)litter+=7;
                 if(cold&&trees&&roll<.03f)litter+=18;
@@ -165,6 +172,6 @@ public sealed partial class Valley
             }
         }
         if(F.Date==F.Options.Length)EnvironmentBook().Seasons++;
-        GroundRevision++;
+        GroundRevision++;CoverRevision++;climate=null;
     }
 }
