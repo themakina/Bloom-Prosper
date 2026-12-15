@@ -93,7 +93,7 @@
 044 134|Kern|native/TalCore|Fixtures
 050 051|Kern|native/TalCore|Flock
 064|Kern|native/TalCore|Freight
-032|Kern|native/TalCore|GardenDiary Microclimate
+032|Kern|native/TalCore|GardenDiary Microclimate Habitat Succession PlantResponse GroundCare
 024 042|Kern|native/TalCore|GardenRun MorningRound RepeatedRoutes
 136 138|Kern|native/TalCore|Glossary Walkthrough Begriffe.psv Wegweiser.psv
 137|Kern|native/TalCore|Guidance Opportunities
@@ -143,7 +143,7 @@
 015|Kerntest|native/TalTests|LinearBuildTests
 068 064|Kerntest|native/TalTests|LogisticsTests
 063|Kerntest|native/TalTests|LotChecks
-034|Kerntest|native/TalTests|OrchardTests
+034|Kerntest|native/TalTests|OrchardTests HabitatTests
 130|Kerntest|native/TalTests|PaletteTests PrecisionTests
 032|Kerntest|native/TalTests|PlayTests
 069|Kerntest|native/TalTests|PriceTests

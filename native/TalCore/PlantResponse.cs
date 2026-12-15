@@ -1,0 +1,166 @@
+using Bloom;
+using static System.Math;
+
+namespace Tal;
+
+// One update after irrigation but before the common growth and bookkeeping
+// step. The profile is taken from the plant atlas, including old cultivars.
+public readonly record struct PlantRange(int Low,int High,int Hours,int Root,int Stem,bool Flowers)
+{
+    public static PlantRange For(PlantProfile p)
+    {
+        var (low,high)=p.Climate switch{"kühl"=>(-4,23),"warm"=>(8,34),_=>(0,30)};
+        return new(low,high,p.Shade?3:p.Climate=="warm"?7:5,p.Root,p.Height,
+            p.Use is "Frucht" or "Hülse"||p.Key is "sunflower" or "pumpkin" or "tomato" or "zucchini" or "pea" or "bean");
+    }
+}
+
+public readonly record struct BedSample(LocalClimate Site,Vegetation Soil,PlantRange Range,Injury Causes,
+    int Water,int Loss,int Burden,int Pollination,int Neighbours,WaterValues? Irrigation);
+
+public sealed partial class Valley
+{
+    // Never increase a contracted quantity above the variety/density forecast.
+    // Successful pollination can retain a portion at risk and improve the grade.
+    GrowthImpact Response(Tile tile)
+    {
+        if(History(tile) is not {} r)return default;
+        var settings=Nature;
+        bool yield=settings.Damage>0;
+        return new(yield?r.Missing:0,yield?r.GradeChange:0,
+            settings.Climate>0?r.Consumption:0,settings.Climate>0&&r.Delayed&&r.Last==F.Day);
+    }
+
+    public static Cell CentreOf(Site b)=>new((int)Floor(b.X),(int)Floor(b.Z));
+
+    public BedSample InspectPlant(Tile t)
+    {
+        if(t.Crop==""||By(t.Id) is not {} site)throw new ArgumentException("Kein bepflanztes Beet",nameof(t));
+        var sky=ClimateAt(site);
+        var centre=CentreOf(site);
+        var soil=FloraAt(centre);
+        var botany=Atlas.Profiles[t.Crop];
+        var traits=PlantRange.For(botany);
+        var history=History(t);
+        var pattern=Planting.For(t);
+        var rules=Nature;
+        var q=S.Water.Quality;
+        WaterValues? source=q?.LastDose?.GetValueOrDefault(t.Id) is {Litres:>0} dose?
+            WaterValues.Mix(dose,S.Seed):null;
+        int water=Game.Moisture(t),nearby=0,diversity=0;
+        int required=pattern.Water;
+        int demand=Clamp((int)Round(sky.Evaporation*(traits.Root>1?.73:1.07)*(t.Density>0?1.12:1)
+            *(1+soil.Compaction*.0018-soil.Humus*.001)),0,24);
+        int burden=0;
+        var flags=Injury.None;
+        void Risk(Injury cause,int amount){flags|=cause;burden+=amount;}
+        foreach(var other in F.Tiles){
+            if(other==t||other.Crop==""||other.Age==0)continue;
+            double dx=other.X-t.X,dz=other.Y-t.Y,d=dx*dx+dz*dz;
+            if(d>36)continue;
+            var p=Atlas.Profiles[other.Crop];
+            if(d<=6&&p.Root==traits.Root&&other.Density>=0&&t.Density>=0)nearby++;
+            if(other.Crop!=t.Crop&&other.Age*2>=other.Definition.Days)diversity+=5;
+        }
+        int flowers=0,count=0;
+        if(Diary.Nature?.Land is {} meadow){
+            for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++){
+                var p=centre.Offset(dx,dz);
+                if(!p.Inside||Plot(p)!=Plot(centre))continue;
+                flowers+=meadow.Flowers[p.Index];count++;
+            }
+        }
+        int pollination=F.Season==3?0:Clamp(41+Min(18,diversity)+(count==0?17:flowers/count/7)
+            +(F.Weather=="sun"?21:F.Weather is "rain" or "snow"?-18:4)-(sky.Glass?16:0)
+            -(int)Max(0,sky.Breeze-4)*3,0,100);
+        if(water<required&&!t.Ready)Risk(Injury.Drought,19+Min(13,(required-water)/3));
+        if(sky.Temperature<traits.Low||sky.GroundTemperature<traits.Low-1)Risk(Injury.Frost,sky.Temperature<0?23:11);
+        if(sky.Temperature>traits.High||sky.GroundTemperature>traits.High+2)Risk(Injury.Heat,15);
+        if(water>=93&&(history?.HeavyRain??0)>0&&(sky.Ground==SoilKind.Ton||soil.Compaction>74))Risk(Injury.WetRoots,16);
+        if(sky.SunHours<traits.Hours&&sky.Shade>.21f)Risk(Injury.Shade,10);
+        if(Diary.SiteEffects&&q!=null&&WaterValues.CropLimit(t.Crop) is {} limit&&q.SoilEc(t.Id)>limit)
+            Risk(Injury.Salt,15);
+        if(source is {} mix&&(mix.Ph is <5.55 or >7.62||mix.Hardness>19)&&traits.Root<=2)Risk(Injury.Mineral,6);
+        if(F.Options.Nutrients&&(t.Soil.Deficit||t.Soil.N<pattern.N||t.Soil.P<pattern.P||t.Soil.K<pattern.K))
+            Risk(Injury.Nutrition,13);
+        if((nearby>=2&&t.Density>0)||(!sky.Glass&&t.Weed&&F.Options.Weeds))Risk(Injury.Crowding,8);
+        if(sky.Breeze>6&&traits.Stem>=65)Risk(Injury.Wind,7);
+        float stable=11.9f+traits.Root*.71f-Min(3,traits.Stem*.019f)+(t.Age>1?1:-1);
+        if(rules.Storm>0&&sky.Gust>stable)Risk(Injury.Storm,8*rules.Storm);
+        if(rules.Traffic>1&&history?.Wheel>0)Risk(Injury.Wheel,Min(30,history.Wheel));
+        if(rules.Infestation>0&&history?.Infection>=26)Risk(Injury.Mildew,14);
+        if(rules.Infestation>0&&history?.Insects>=26)Risk(Injury.Insects,12);
+        if(t.Ready&&history?.MatureDays>t.Definition.Days+1)Risk(Injury.Old,9);
+        return new(sky,soil,traits,flags,water,demand,Clamp(burden,0,64),pollination,nearby,source);
+    }
+
+    internal void VegetationNight()
+    {
+        var rules=Nature;
+        int delayed=0,injured=0,health=0;
+        foreach(var t in F.Tiles){
+            if(t.Crop=="")continue;
+            var r=PlantState(t);
+            if(r.Last==F.Day)continue;
+            var a=InspectPlant(t);
+            var micro=a.Site;
+            bool dry=a.Causes.HasFlag(Injury.Drought);
+            r.Last=F.Day;r.Causes=a.Causes;
+            r.HeavyRain=a.Water>=93?r.HeavyRain+1:0;
+            r.WaterDeficit=dry?r.WaterDeficit+1:0;
+            r.StormDays=(r.Causes&Injury.Storm)!=0?r.StormDays+1:0;
+            r.MatureDays=t.Ready?r.MatureDays+1:0;
+            r.LeanX=Clamp(r.LeanX*.71f+.29f*micro.ToLightX,-1,1);
+            r.LeanZ=Clamp(r.LeanZ*.71f+.29f*micro.ToLightZ,-1,1);
+            int disease=rules.Infestation;
+            bool spores=micro.Humidity>70&&micro.Temperature>8&&(t.Density>0||t.Weed||micro.Glass);
+            bool pests=micro.Temperature>16&&(t.Weed||a.Neighbours>=2||micro.Humidity<43);
+            r.Infection=Clamp(r.Infection+(spores&&disease>0?9*disease:-12),0,100);
+            r.Insects=Clamp(r.Insects+(pests&&disease>0?8*disease:-11),0,100);
+            if(r.Infection>=26||r.Insects>=26)health++;
+            if(a.Range.Flowers&&t.Age*2>=t.Definition.Days&&!t.Ready){
+                r.Pollination+=a.Pollination;r.SetDays++;
+            }
+            int recovery=a.Burden==0?18+(t.Feed?5:0)+a.Soil.Humus/55:6;
+            r.Stress=Clamp(r.Stress+a.Burden-recovery,0,100);
+            // A healed plant keeps its older scars. Only new tissue regains
+            // vigour. Damage never deletes a bed or the last harvestable unit.
+            bool chronic=r.Stress>=48&&a.Burden>0;
+            int damage=0;
+            if(rules.Damage>0&&(chronic||r.Wheel>0||r.StormDays>0||r.MatureDays>t.Definition.Days+3)){
+                int shock=r.Wheel/4+r.StormDays*rules.Storm+(chronic?5:0)+(r.MatureDays>t.Definition.Days+3?4:0);
+                damage=Clamp(shock*rules.Damage,0,35);
+                if(damage>0){
+                    r.Scar=Min(100,r.Scar+damage);
+                    r.Scars|=r.Causes;
+                    injured++;
+                }
+            }
+            r.Wheel=0;
+            r.Vigor=Clamp(100+(r.SeedGrade-1)*4-r.Stress/2-r.Scar/3,16,110);
+            int load=rules.Climate;
+            r.Consumption=Min(36,(a.Loss*load+1)/2);
+            r.Delayed=false;
+            if(!t.Ready&&!dry&&load>0&&r.Stress>44){
+                r.Deferred+=load*(r.Stress-32);
+                if(r.Deferred>=135){r.Deferred-=135;r.Delayed=true;delayed++;}
+            }
+            if(!t.Ready){
+                int poll=r.SetDays==0?60:(int)(r.Pollination/r.SetDays);
+                int factor=r.Stress+r.Scar+(a.Range.Flowers&&poll<33?20:0);
+                int baseYield=Planting.For(t).Yield;
+                int deficit=factor*rules.Damage/2;
+                r.Missing=Min(baseYield-1,Min(100,(baseYield*deficit+122)/245));
+                r.Bonus=poll>=78&&r.Stress<22&&r.Scar==0&&a.Range.Flowers?1:0;
+                r.Missing=Max(0,r.Missing-r.Bonus);
+                r.GradeChange=deficit>=41?-1:r.Bonus>0&&r.SeedGrade>=1?1:0;
+            }
+            if(r.Days.Count>=12)r.Days.RemoveAt(0);
+            r.Days.Add(new(F.Day,a.Water,r.Vigor,r.Stress,r.Scar,(int)Round(micro.SunHours*10),
+                (int)Round(micro.Temperature),r.Causes));
+        }
+        if(delayed>0)F.Log.Events.Add($"Mikroklima · {delayed} Wachstumspausen. Im Pflanzeninspektor Belastung und Pflege prüfen.");
+        if(injured>0)F.Log.Events.Add($"Dauerschäden an {injured} Kulturen. Ursachen und Ernteprognose im Pflanzeninspektor.");
+        if(health>0)F.Log.Events.Add($"Blattbefall auf {health} Beeten. Unter Vegetation die Pflege prüfen.");
+    }
+}

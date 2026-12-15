@@ -5,6 +5,8 @@ namespace Tal;
 public sealed class GardenDiary
 {
     public int Since;
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Habitat? Nature;
     public bool SiteEffects=true;
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public TrialBook? Trials;
@@ -42,6 +44,7 @@ public sealed partial class Valley
     }
     internal static void CheckDiary(State s){
         var d=s.Diary!;
+        if(d.Nature!=null&&!d.Nature.Valid(s))throw new InvalidDataException("Vegetationsdaten beschädigt.");
         if(d.Morning is {Valid:false})throw new InvalidDataException("Ungültiges Profil für die Morgenrunde.");
         if(d.Trials!=null&&!d.Trials.Valid(s))throw new InvalidDataException("Versuchsarchiv ungültig.");
         if(d.Since<1||d.Since>s.Farm.Day||d.Stars.Count!=d.Stars.Distinct().Count()||
@@ -141,6 +144,7 @@ public sealed partial class Valley
             EndTrial(trial.Number);
             AddNotice("Saatgut statt Ernte · Vergleich ohne Frischergebnis archiviert.",BulletinKind.Harvest,t.Id,"trial");
         }
+        RememberSeed(t);
         F.Seeds[key]++;
         Diary.OwnSeeds[key]=Diary.OwnSeeds.GetValueOrDefault(key)+1;
         t.Last=key;t.Crop="";t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;

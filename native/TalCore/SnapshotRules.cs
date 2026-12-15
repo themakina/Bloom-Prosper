@@ -31,6 +31,8 @@ internal static class SnapshotRules
         s.Water.Validate();
         if(s.Water.Quality is {} q){
             var beds=f.Tiles.Select(t=>t.Id).ToHashSet();
+            Require(q.LastDose==null||q.LastDose.All(p=>beds.Contains(p.Key)&&p.Value.Valid&&p.Value.Litres is >0 and <=60),
+                "Letzte Wassergabe");
             Require(q.Valid(s.Water,f.Day,s.Seed)&&q.Root.Keys.All(beds.Contains),"Wasserherkunft, Salzfracht oder Messwerte");
             decimal charged=f.Reports.Sum(row=>row.Log.Expense.GetValueOrDefault("Wasseraufbereitung"))
                 +f.Log.Expense.GetValueOrDefault("Wasseraufbereitung");
@@ -246,6 +248,10 @@ internal static class SnapshotRules
                 continue;
             }
 
+            if(a.Jobs.Any(j=>Valley.GardenWork(j.Tool))){
+                Require(i==0&&a.Jobs.Count==1&&v.ValidGardenWork(a.Jobs[0]),"Ungültige Vegetationspflege");
+                continue;
+            }
             if(a.Jobs.Any(j=>Valley.AssemblyJob(j.Tool))){
                 Require(i==0&&v.ValidAssembly(a.Jobs),"Baufortschritt oder reserviertes Material");continue;
             }

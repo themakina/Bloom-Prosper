@@ -1,4 +1,6 @@
 using Tal;
+if(args.Contains("--habitat")){HabitatTests.Run();return;}
+if(args is ["--habitat-years",var horizon]){HabitatTests.Years(int.Parse(horizon));return;}
 if(args is ["--save-bench"]){SaveTrial.Run();return;}
 if(args is ["--integrity"]){IntegrityTests.Run();return;}
 if(args.Length==4&&args[0]=="--sales-paths"){LogisticsTests.PathWindow(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}
@@ -31,6 +33,7 @@ WaterBookTests.Run();
 TrialTests.Run();ProvisionTests.Run();HallTests.Run();
 GardenRunTests.Run();
 MorningTests.Run();
+HabitatTests.Run();
 LogisticsTests.Run();
 ContentTests.Run();
 BotanyTests.Run();

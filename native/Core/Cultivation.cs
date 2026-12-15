@@ -2,11 +2,16 @@ using static Bloom.Result;
 namespace Bloom;
 
 public readonly record struct Job(string Tool,Point Point,int Id=0,string Choice="",bool Diag=false){public int Density {get;init;}}
+// Optional site model for spatial clients. All crop accounting stays in Game.
+public readonly record struct GrowthImpact(int Missing,int Grade,int Evaporation,bool Paused);
+
 public sealed partial class Game
 {
     // Spatial farms apply rainfall to exposed soil at dawn. The original flat farm
     // retains its weather shortcut and sprinkler rules.
     public bool RainStoredInSoil {get;init;}
+    public Func<Tile,GrowthImpact>? Conditions {get;init;}
+    GrowthImpact Impact(Tile t)=>Conditions?.Invoke(t)??default;
     public int Moisture(Tile t)=>t.Water||!RainStoredInSoil&&(S.Weather=="rain"||S.Tiles.Any(o=>o.Kind=="sprinkler"&&(o.Pos-t.Pos).Cells<=1.55))
         ?100:S.Options.Reserve?t.Soil.Moisture:0;
     public bool Wet(Tile t)=>Moisture(t)>=(t.Crop==""?100:Planting.For(t).Water);
@@ -16,11 +21,12 @@ public sealed partial class Game
     public int HarvestUnits(Tile t){
         if(t.Crop=="")return 0;
         var pattern=Planting.For(Book.Goods[t.Crop],t.Density);
-        if(t.Density<=0||!S.Options.Nutrients)return pattern.Yield;
+        int local=Impact(t).Missing;
+        if(t.Density<=0||!S.Options.Nutrients)return Math.Max(1,pattern.Yield-local);
         var s=t.Soil;
         int left=Math.Max(0,Book.Goods[t.Crop].Days-t.Age);
         bool shortfall=s.Deficit||s.N<pattern.N*left||s.P<pattern.P*left||s.K<pattern.K*left;
-        return shortfall?Math.Max(1,pattern.Yield-1):pattern.Yield;
+        return Math.Max(1,pattern.Yield-local-(shortfall?1:0));
     }
     public double WeedChance(Tile t){
         if(!S.Options.Weeds||t.Crop==""||t.Weed||t.Ready)return 0;
@@ -31,7 +37,7 @@ public sealed partial class Game
         return .115*((double)g.Across/(g.Across+t.Density));
     }
     public int Grade(Tile t)=>Math.Clamp(1-(t.Crop==""?0:Planting.For(t).GradePenalty)+(t.Feed?1:0)+(Rotation(t,t.Crop)?1:0)-Math.Min(t.Care,2)
-        -(S.Options.Nutrients&&t.Soil.Deficit?1:0)-(t.Exposure>=2?1:0),0,2);
+        -(S.Options.Nutrients&&t.Soil.Deficit?1:0)-(t.Exposure>=2?1:0)+Impact(t).Grade,0,2);
     public string Advice(Tile t,string crop)=>Advice(t,crop,0);
     public string Advice(Tile t,string crop,int density){
         var a=Book.Goods[crop];var soil=t.Soil;
@@ -128,8 +134,9 @@ public sealed partial class Game
             var d=t.Soil;int water=Moisture(t);
             var g=Book.Goods.GetValueOrDefault(t.Crop);
             var use=g==null?default:Planting.For(t);
-            bool grows=g!=null&&!t.Ready&&water>=use.Water;
-            d.Moisture=S.Options.Reserve?Math.Max(0,water-(grows?use.Water:g==null?25:15)):0;
+            var site=g!=null&&!t.Ready?Impact(t):default;
+            bool grows=g!=null&&!t.Ready&&water>=use.Water&&!site.Paused;
+            d.Moisture=S.Options.Reserve?Math.Max(0,water-(grows?use.Water:g==null?25:15)-site.Evaporation):0;
             t.Water=false;
             if(g==null){
                 int Rest(int n)=>n<70?Math.Min(n+6,70):n;
@@ -137,7 +144,7 @@ public sealed partial class Game
                 continue;
             }
             if(t.Ready)continue;
-            if(!grows){thirsty++;continue;}
+            if(!grows){if(!site.Paused)thirsty++;continue;}
             if(S.Options.Nutrients){
                 d.Deficit|=d.N<use.N||d.P<use.P||d.K<use.K;
                 d.N=Math.Max(0,d.N-use.N);d.P=Math.Max(0,d.P-use.P);d.K=Math.Max(0,d.K-use.K);

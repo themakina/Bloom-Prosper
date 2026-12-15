@@ -1,0 +1,132 @@
+using Bloom;
+using Tal;
+using System.Diagnostics;
+
+internal static class HabitatTests
+{
+    static void Check(bool ok,string why){if(!ok)throw new InvalidOperationException("Vegetation · "+why);}
+    static void Accept(Result task)=>Check(task.Ok,task.Message);
+    static void Work(Valley v,Result task)
+    {
+        Accept(task);
+        for(int i=0;i<1000&&v.Busy;i++)v.Advance(.2);
+        Check(!v.Busy,"Auftrag hängt");
+    }
+    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));
+    static Valley Seed(string crop="tomato")
+    {
+        var v=Valley.Create(263);
+        Work(v,v.Order("hoe",new(0,0)));
+        if(v.F.Seeds[crop]==0)Accept(v.Buy(crop));
+        Work(v,v.Order("sow",new(0,0),crop));
+        v.F.Options.Weeds=false;
+        return v;
+    }
+    internal static void Run()
+    {
+        var original=Valley.Create(263);
+        Check(original.Diary.Nature==null,"Der ältere Stand muss ohne Vegetationsblock funktionieren");
+        Check(Reload(original).Diary.Nature==null,"Unerwartete Migration");
+        var a=Seed();
+        a.SetNature(HabitatSettings.Active with{Damage=3,Storm=0,Infestation=0});
+        var b=Reload(a);
+        var dry=b.F.Tiles.Single();var wet=a.F.Tiles.Single();
+        for(int i=0;i<4;i++){
+            a.F.Weather=b.F.Weather="sun";
+            wet.Soil.Moisture=83;dry.Soil.Moisture=0;
+            Accept(a.Finish());Accept(b.Finish());
+        }
+        var first=a.History(wet)!;var second=b.History(dry)!;
+        Check(wet.Age>dry.Age&&first.Stress<second.Stress&&first.Vigor>second.Vigor&&second.Scar>0,"Trockenheitswirkung");
+        int harm=second.Scar,pressure=second.Stress;
+        var recovery=Reload(b);
+        var plant=recovery.F.Tiles.Single();plant.Soil.Moisture=82;recovery.F.Weather="sun";
+        Accept(recovery.Finish());
+        Check(recovery.History(plant) is {} care&&care.Stress<pressure&&care.Scar==harm,"Erholung löscht Narben");
+        for(int i=0;i<23&&(!dry.Ready||!wet.Ready);i++){
+            a.F.Weather=b.F.Weather="sun";
+            dry.Soil.Moisture=wet.Soil.Moisture=82;
+            Accept(a.Finish());Accept(b.Finish());
+        }
+        Check(dry.Ready&&wet.Ready,"Dauerhaft blockiert");
+        int u=a.Game.HarvestUnits(wet),d=b.Game.HarvestUnits(dry);
+        Check(u>d&&d>=1,$"Ertrag {u}/{d} Stress {first.Stress}/{second.Stress} Narben {first.Scar}/{second.Scar}");
+        int qa=a.Game.Grade(wet),qb=b.Game.Grade(dry);
+        decimal ga=a.Game.Value(wet.Crop,qa,u),gb=b.Game.Value(dry.Crop,qb,d);
+        Check(ga>gb,"Wert der Ernte");
+        Work(b,b.Order("harvest",new(0,0)));
+        Check(b.S.Lots.Single(l=>l.K=="tomato").N==d&&(dry.Crop==""?b.History(dry)==null:dry.Round>0&&b.History(dry)?.LastCut==b.F.Day),"Ernte weicht von Vorschau ab");
+        Reload(b);
+        Console.WriteLine($"OK PFLANZENKLIMA · Tomate gleiche Saat · Normal {u} Stück / {ga} € · vier trockene Tage {d} Stück / {gb} € · Preisprognose, reale Erntemenge und Regeneration geprüft");
+        var soil=a.Climate;
+        var wall=a.Home;
+        var near=wall.Door;
+        var sheltered=soil.Shelter(near,new Wind(0,1,7,11));
+        Check(sheltered>.25f&&soil.At(near,0,true).Shelter>=.9f,"Windschutz");
+        Check(soil.At(new(0,0)).SunHours>=0&&soil.At(near,0,true).Rain==0,"Strahlung und Glas");
+        var sun=SunPosition.At(1,1,14,12);
+        Check(sun.Hours>SunPosition.At(3,1,14,12).Hours,"Tageslänge");
+        var g=Valley.Create(263);
+        var c=new Cell(3,3);
+        Accept(g.Order("mow",c));
+        g.Advance(.14);g=Reload(g);g.Cancel();g.Advance(2);
+        Check(g.FloraAt(c).Height==168,"Abbruch hat gemäht");
+        Work(g,g.Order("mow",c));
+        Check(g.FloraAt(c).Height==23&&!g.Order("mow",g.Home.Door).Ok,"Schnitt oder geschützter Eingang");
+        var twin=Reload(g);
+        for(int i=0;i<12;i++){Accept(g.Finish());Accept(twin.Finish());}
+        Check(g.FloraAt(c).Height>23&&g.FloraAt(c).Humus>0,"Nachwuchs und Zersetzung");
+        Check(ValleyStore.Encode(g).SequenceEqual(ValleyStore.Encode(twin)),"Neuladen oder Samenflug abweichend");
+        Check(!g.Order("mow",g.Market.At).Ok,"Fremdes Grundstück gemäht");
+        for(int i=0;i<14;i++)g.Traffic(g.Player,c);
+        Check(g.FloraAt(c).Tracks>155&&g.FloraAt(c).Compaction==0,"Rein optische Trittspur");
+        g.SetNature(HabitatSettings.Active);
+        for(int i=0;i<14;i++)g.Traffic(g.Player,c);
+        Check(Reload(g).FloraAt(c).Compaction>0,"Dauerhafte Belastung fehlt");
+        var orchard=Valley.Create(151);
+        Work(orchard,orchard.Build("apple",new(-4,1)));
+        for(int i=0;i<6;i++){
+            orchard.F.Weather="sun";
+            orchard.S.Trees.Single().Moisture=3;
+            Accept(orchard.Finish());
+        }
+        var id=orchard.S.Trees.Single().Id;
+        Work(orchard,orchard.Order("prune",orchard.By(id)!.At));
+        Check(!orchard.Order("prune",orchard.By(id)!.At).Ok&&Reload(orchard).SincePruning(id)==0,"Schnitt und Wartezeit");
+        Console.WriteLine("OK LANDSCHAFT · Windschutz, Glas, Tageslänge, Mähen, Abbruch, fremde Flächen, Humus, Spuren, Verdichtung, Baumschnitt und deterministischer Neustart");
+    }
+
+    internal static void Years(int years)
+    {
+        Check(years is >=1 and <=120,"Jahre");
+        var v=Valley.Create(263);v.SetNature(HabitatSettings.Active);
+        int n=0;
+        for(int y=-11;y<=9;y+=2)for(int x=-11;x<=9;x+=2){
+            var p=new Cell(x,y);
+            var r=v.Order("hoe",p);
+            if(!r.Ok)continue;
+            Work(v,r);n++;
+        }
+        Check(n>=85,"Zu wenige Beete");
+        foreach(var t in v.F.Tiles){
+            t.Crop="tomato";t.Age=1;
+        }
+        long start=GC.GetTotalMemory(true);
+        var timer=Stopwatch.StartNew();
+        int days=4*v.F.Options.Length*years;
+        for(int i=0;i<days;i++){
+            foreach(var t in v.F.Tiles)t.Soil.Moisture=i%2==0?0:76;
+            Accept(v.Finish());
+            if(i%56==0)v=Reload(v);
+        }
+        var snapshot=ValleyStore.Encode(v);
+        Check(v.Diary.Nature!.Beds.Values.All(b=>b.Days.Count<=12),"Wachsende Chronik");
+        var grass=Valley.Create(263);
+        grass.SetNature(HabitatSettings.Active);
+        for(int i=0;i<days;i++)Accept(grass.Finish());
+        int shrubs=grass.Diary.Nature!.Land!.Wood.Count(x=>x>18);
+        Check(shrubs>0,"Keine Ansiedlung");
+        Check(Reload(grass).Diary.Nature!.Land!.Wood.SequenceEqual(grass.Diary.Nature.Land.Wood),"Gehölze verloren");
+        Console.WriteLine($"OK DAUERBEWUCHS · {days} Tage · {n} Beete und Vergleichswiese · {shrubs} Gehölzzellen · {snapshot.Length} B gespeichert · {timer.Elapsed.TotalSeconds:F2} s · verwalteter Speicher {start} → {GC.GetTotalMemory(true)} B");
+    }
+}

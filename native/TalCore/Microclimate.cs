@@ -83,6 +83,8 @@ public sealed class ClimateGrid
                 "pump"=>1.63f,"market"=>3.05f,"stand"=>2.26f,"border"=>.85f,
                 "yard"=>1.04f,"pot"=>.68f,"well"=>.94f,_=>0
             };
+            if(site.Kind=="apple"&&v.SincePruning(site.Id) is >=0 and <6 and var after)
+                h*=.78f+after*.036f;
             if(site.Kind=="bed"&&crops.GetValueOrDefault(site.Id) is {Crop.Length:>0} t)
                 h=Valley.Atlas.Profiles[t.Crop].Height*.01f*t.Age/Max(1,t.Definition.Days);
             foreach(var c in site.Cells()){

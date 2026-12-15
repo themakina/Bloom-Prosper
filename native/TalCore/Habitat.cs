@@ -1,0 +1,137 @@
+using System.Text.Json.Serialization;
+using Bloom;
+
+namespace Tal;
+
+// Level 0 keeps the original economy. Existing saves need no eager rewrite.
+// Grass and traffic can evolve visually without imposing a production penalty.
+public enum NatureRule { Fallow, Spread, Traffic, Climate, Damage, Storm, Infestation }
+public sealed record HabitatSettings(int Fallow=1,int Spread=1,int Traffic=1,int Climate=0,
+    int Damage=0,int Storm=0,int Infestation=0)
+{
+    public int this[NatureRule rule]=>rule switch{
+        NatureRule.Fallow=>Fallow,NatureRule.Spread=>Spread,NatureRule.Traffic=>Traffic,
+        NatureRule.Climate=>Climate,NatureRule.Damage=>Damage,NatureRule.Storm=>Storm,
+        NatureRule.Infestation=>Infestation,_=>throw new ArgumentOutOfRangeException(nameof(rule))
+    };
+    public bool Valid=>Enum.GetValues<NatureRule>().All(k=>this[k] is >=0 and <=3);
+    public static readonly HabitatSettings Relaxed=new(0,0,0,0,0,0,0);
+    public static readonly HabitatSettings Natural=new();
+    public static readonly HabitatSettings Active=new(2,2,2,2,2,2,2);
+}
+
+[Flags]
+public enum Injury
+{
+    None=0, Drought=1, Frost=2, Heat=4, WetRoots=8, Shade=16, Salt=32, Mineral=64, Nutrition=128,
+    Crowding=256, Wind=512, Storm=1024, Wheel=2048, Mildew=4096, Insects=8192, Old=16384
+}
+
+public sealed record Observation(int Day,int Water,int Vigor,int Stress,int Damage,int Light,int Warmth,Injury Causes);
+
+public sealed class PlantHistory
+{
+    public string Crop="";
+    public int Started,Last,Stress,Scar,Infection,Insects,StormDays,HeavyRain,Wheel,WaterDeficit;
+    public long Pollination;
+    public int SetDays,SeedGrade=1,Vigor=100,MatureDays,LastCut,Deferred;
+    public int Consumption,Bonus,Missing,GradeChange;
+    public float LeanX,LeanZ;
+    public Injury Causes,Scars;
+    public bool Delayed;
+    public List<Observation> Days=[];
+
+    internal bool Valid(int day)=>Started>=1&&Started<=day&&Last>=0&&Last<=day&&
+        Stress is >=0 and <=100&&Scar is >=0 and <=100&&Infection is >=0 and <=100&&Insects is >=0 and <=100&&
+        StormDays>=0&&HeavyRain>=0&&Wheel is >=0 and <=100&&WaterDeficit>=0&&
+        Pollination>=0&&SetDays>=0&&Pollination<=100L*SetDays&&SeedGrade is >=0 and <=2&&
+        Vigor is >=0 and <=115&&MatureDays>=0&&LastCut>=0&&LastCut<=day&&Deferred>=0&&
+        Consumption is >=0 and <=36&&Bonus is >=0 and <=1&&Missing is >=0 and <=100&&GradeChange is >=-1 and <=1&&
+        Math.Abs(LeanX)<=1&&Math.Abs(LeanZ)<=1&&(int)Causes is >=0 and <=32767&&(int)Scars is >=0 and <=32767&&
+        Days is {Count:<=12}&&Days.Select(o=>o.Day).SequenceEqual(Days.Select(o=>o.Day).Distinct().Order())&&
+        Days.All(o=>o.Day>=Started&&o.Day<=Last&&o.Water is >=0 and <=100&&o.Vigor is >=0 and <=115&&
+            o.Stress is >=0 and <=100&&o.Damage is >=0 and <=100&&o.Light is >=0 and <=240&&
+            o.Warmth is >=-100 and <=100&&(int)o.Causes is >=0 and <=32767);
+}
+
+public sealed record SeedBatch(int Count,int TotalGrade);
+public sealed class Habitat
+{
+    public HabitatSettings Settings=new();
+    public Dictionary<int,PlantHistory> Beds=[];
+    public Dictionary<string,SeedBatch> Seeds=[];
+    public Dictionary<int,int> Pruned=[];
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public GroundCover? Land;
+    public int Seasons;
+    internal bool Valid(State state)
+    {
+        if(Settings is not {Valid:true}||Seasons<0||Seasons>state.Farm.Day||Land is {Valid:false}||
+           Beds==null||Seeds==null||Pruned==null||Beds.Count>state.Farm.Tiles.Count)return false;
+        foreach(var (id,r) in Beds)
+            if(r==null||r.Crop.Length==0||state.Farm.Find(id)?.Crop!=r.Crop||!r.Valid(state.Farm.Day))return false;
+        return Seeds.All(x=>Valley.Content.Crop(x.Key)&&x.Value.Count>0&&x.Value.Count<=100_000_000&&
+            x.Value.TotalGrade>=0&&x.Value.TotalGrade<=2*x.Value.Count)&&
+            Pruned.All(x=>x.Value>=1&&x.Value<=state.Farm.Day&&state.Trees.Any(t=>t.Id==x.Key));
+    }
+}
+
+public sealed partial class Valley
+{
+    Habitat EnvironmentBook()=>Diary.Nature??=new();
+    public HabitatSettings Nature=>Diary.Nature?.Settings??HabitatSettings.Natural;
+    public void SetNature(HabitatSettings settings)
+    {
+        if(!settings.Valid)throw new ArgumentOutOfRangeException(nameof(settings));
+        if(Nature==settings)return;
+        EnvironmentBook().Settings=settings;
+        Revision++;
+    }
+
+    public PlantHistory? History(Tile t)=>Diary.Nature?.Beds.GetValueOrDefault(t.Id) is {} state&&state.Crop==t.Crop?state:null;
+    PlantHistory PlantState(Tile tile)
+    {
+        if(History(tile) is {} record)return record;
+        return EnvironmentBook().Beds[tile.Id]=new(){Crop=tile.Crop,Started=F.Day};
+    }
+    internal void RemoveNature(int id)
+    {
+        Diary.Nature?.Beds.Remove(id);
+        Diary.Nature?.Pruned.Remove(id);
+        S.Water.Quality?.LastDose?.Remove(id);
+    }
+
+    public int SeedGrade(string key)=>Diary.Nature?.Seeds.GetValueOrDefault(key) is {} lot?
+        Math.Clamp((lot.TotalGrade+lot.Count/2)/lot.Count,0,2):1;
+
+    void RememberSeed(Tile t)
+    {
+        if(History(t) is not {} state)return;
+        var grades=EnvironmentBook().Seeds;
+        var lot=grades.GetValueOrDefault(t.Crop)??new(0,0);
+        int grade=state.Vigor<65||state.Scar>=35?0:state.Vigor>=93&&state.Stress<15?2:1;
+        grades[t.Crop]=new(lot.Count+1,lot.TotalGrade+grade);
+        Diary.Nature!.Beds.Remove(t.Id);
+    }
+
+    void StartCrop(Tile t)
+    {
+        var record=PlantState(t);
+        if(Diary.Nature!.Seeds.TryGetValue(t.Crop,out var lot)){
+            record.SeedGrade=SeedGrade(t.Crop);
+            int used=Math.Min(Planting.For(t).Portions,lot.Count);
+            int left=lot.Count-used;
+            if(left==0)Diary.Nature.Seeds.Remove(t.Crop);
+            else Diary.Nature.Seeds[t.Crop]=new(left,Math.Clamp(lot.TotalGrade-used*record.SeedGrade,0,2*left));
+        }
+    }
+
+    void Stubble(Tile t)
+    {
+        if(Diary.Nature is not {} book)return;
+        if(t.Crop==""){book.Beds.Remove(t.Id);return;}
+        if(History(t) is not {} r)return;
+        r.LastCut=F.Day;r.MatureDays=r.SetDays=r.Missing=r.Bonus=r.GradeChange=0;r.Pollination=0;
+        r.Stress/=2;r.Infection/=2;r.Insects/=2;
+        r.Delayed=false;
+    }
+}

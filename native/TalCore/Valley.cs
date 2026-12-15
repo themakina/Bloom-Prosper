@@ -202,7 +202,7 @@ public sealed partial class Valley
     internal Valley(State s, bool applyWeather)
     {
         S = s;
-        Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, Deliveries = this };
+        Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, Deliveries = this, Conditions = Response };
         Hall=new(Market.Dir);
         Map = MapFor(S.Sites);
         if (applyWeather) RainOnSoil();
@@ -370,6 +370,7 @@ public sealed partial class Valley
         if(b.Kind=="yard")S.Retail!.Works!.Remove(id);
         S.Disconnected?.Remove(id);
         S.Water.Quality?.Leach(id,1);
+        RemoveNature(id);
         F.Tiles.RemoveAll(t=>t.Id==id);S.Sites.Remove(b);Rebuild();
         return Yes(b.Spec.Name+(b.Kind=="pot"?" zurück im Lager.":" entfernt."));
     }

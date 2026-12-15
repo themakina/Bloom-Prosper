@@ -84,6 +84,9 @@ public sealed class WaterLedger
     public decimal InitialTotal,InitialLegacy,Withdrawn,Caught,Rejected;
     public Blend Can,Tank,Used;
     public Dictionary<int,decimal> Root=[];
+    // Source of the last actual application, kept apart from the salt mass.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<int,Blend>? LastDose;
+    [JsonIgnore] internal Dictionary<int,Blend> Applied=>LastDose??=[];
     public decimal Out;
     // Cash is paid once, on collection. Unrounded cost shares follow mixed water
     // through the two vessels. A final withdrawal takes the entire residual.
@@ -153,6 +156,7 @@ public sealed class WaterLedger
         var salt=WaterValues.SaltGrams(part,Seed);
         if(bed==0)Out+=salt;
         else {
+            if(litres>0)Applied[bed]=part;
             if(salt>0)Root[bed]=Root.GetValueOrDefault(bed)+salt;
             if(runoff>0)Leach(bed,runoff/(10+runoff));
         }
