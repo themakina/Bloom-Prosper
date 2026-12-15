@@ -40,6 +40,7 @@ public partial class Person
         weatherproof=false;
         packet=Attach("Saattüte");seedling=Attach("Jungbaum");pickedFruit=Attach("Pflückapfel");
         hoe=Attach("Hacke");mallet=Attach("Holzhammer");can=Attach("Gießkanne");
+        level=Attach("Wasserstand",parent:can);
         waterMesh=sharedTools["Wasser"];grainMesh=sharedTools["Korn"];
         for(int n=0;n<drops.Length;n++)drops[n]=Attach("Streugut"+n,waterMesh);
         equipment.Clear();
@@ -232,14 +233,20 @@ public partial class Person
         Add("Holzhammer",hammer.Bake(material));
 
         var jug=new Skin();
-        jug.Form("118678",new(-145,116,143),new(-122,131,152),new(112,130,148),new(134,117,131));
-        foreach(int y in new[]{-131,81,129})jug.Form("95aaa1",new(y,134,154),new(y+7,134,154));
+        jug.Hollow("118678",new(-145,116,143),new(-122,131,152),new(112,130,148),new(134,117,131),
+            new(134,111,125),new(111,124,142),new(-113,124,146),new(-134,111,133));
+        jug.Form("153e39",new(-146,116,141),new(-129,113,132));
+        foreach(int y in new[]{-131,81,129})jug.Hollow("95aaa1",new(y,134,154),new(y+7,134,154),new(y+7,113,129));
         jug.Rod("28766b",new(0,-89,110),new(0,109,451),44,17);
         jug.Rod(Copper,new(0,102,437),new(0,131,484),19,59);
         jug.Curve("3c5653",13,new(-113,90,7),new(-110,186,7),new(-66,230,7),new(66,230,7),
             new(110,186,7),new(113,90,7));
         jug.Curve("3c5653",12,new(0,-32,-132),new(0,28,-236),new(0,147,-209),new(0,163,-110));
         Add("Gießkanne",jug.Bake(material));
+        var level=new Skin();
+        level.Form("548ca0",new(-6,109,123),new(0,108,124));
+        level.Curve("c6efee",2.7f,new(-66,1,57),new(-44,1,73),new(21,1,79),new(34,1,69));
+        Add("Wasserstand",level.Bake(material));
         var water=new Skin();
         for(int i=-2;i<=2;i++)water.Dot("a7dbdf",i*14,i%2*28,(i*i%3)*15,7,19,7,6);
         Add("Wasser",water.Bake(material));

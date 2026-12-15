@@ -107,6 +107,7 @@ public partial class Main
             Must(Panel=="","Karte schließen");
             GD.Print("OK VEGETATION · F1, fünf Karten, Beetverlauf, Regeln pro Hof, zurück");
             GD.Print("OK SCHAUGARTEN · über Menü gestartet, erster Tageswechsel, gespeichert, ursprünglicher Hof intakt");
+            foreach(var step in WeatherChecks())yield return step;
         }
         GD.Print("OK GRAFIK · 4 Profile · 24 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON");
     }

@@ -50,7 +50,7 @@ public partial class WorldView : Node3D
     public void Build(Valley v){
         valley=v;
         AddChild(sun);AddChild(new WorldEnvironment{Environment=env});AddChild(Eye);Eye.Current=true;
-        AddChild(land);land.Build(v.S.Seed);AddChild(centre);centre.Build(v);AddChild(weather);weather.Build(Eye);weather.MakeSwifts();
+        AddChild(land);land.Build(v.S.Seed);AddChild(centre);centre.Build(v);AddChild(weather);weather.Build(Eye);weather.MakeSwifts();life.Build(this);
         foreach(var a in v.S.People){
             var person=new Person();AddChild(person);person.Build(a.Id==0?v.S.Male:a.Id is 3 or 5,a.Id);
             people.Add(person);
@@ -196,6 +196,8 @@ public partial class WorldView : Node3D
         }
         return mask;
     }
+    readonly LivingAir life=new();
+    internal int AirDetails=>life.Visible;
     readonly Dictionary<int,MeshInstance3D> rotors=[];
     readonly HashSet<int> running=[];
     internal bool HasRotor(int id)=>rotors.ContainsKey(id);
@@ -305,6 +307,7 @@ public partial class WorldView : Node3D
             if(lamp.Kind is "lamp" or "lantern" && view[lamp.Id].model.GetNodeOrNull<OmniLight3D>("Light") is {} light)
                 streetLights.Add((light,lamp.Owner==1,lamp.Id));
         lightsDirty=true;
+        life.Place(v);
         signals.Finish();
         seen=v.Revision;
     }
@@ -318,8 +321,9 @@ public partial class WorldView : Node3D
         }
         windMap.Begin(v,clock);
         signals.Animate(clock);
-        float day=(float)v.F.Minutes/60;weather.UpdateWeather(dt,v.F.Weather,day,paused);
+        float day=(float)v.F.Minutes/60;weather.UpdateWeather(dt,v.F.Weather,day,paused,v.Airflow);
         float colour=Illuminate(v,day,paused?0:dt);
+        life.Show(v.F.Season,v.F.Weather,colour);
         weather.Fly(paused?0:dt,v.F.Weather,v.F.Season,colour);
         Architecture.CottageDaylight(colour);
         centre.ShowHall(v,Eye.Position,Look,colour,dt,people[0]);
@@ -334,7 +338,7 @@ public partial class WorldView : Node3D
         if(!paused)foreach(int id in running)rotors[id].RotateObjectLocal(Vector3.Back,dt*(v.Cold(id)!.Mode==2?9:5));
         foreach(var f in v.S.Flocks){
             var birds=view[f.Id].model.GetNode<BirdView>("Flock");
-            birds.Display(f,paused?0:dt);birds.Brush(windMap);
+            birds.Display(f,paused?0:dt*(colour<.23f?.18f:v.F.Weather is "rain" or "snow"?.68f:1));birds.Brush(windMap);
         }
         bool lit=colour<.5f;
         if (lit!=lastLit || lastSwitch!=v.S.Lights || lightsDirty){
@@ -405,6 +409,7 @@ public partial class WorldView : Node3D
             if(digging)pose="hoe";
             double d=job==null?0:digging?Valley.Duration(pose):Valley.Length(job);
             person.Dose=job==null?0:job.Tool=="empty_can"?v.S.Water.Can:job.Tool=="hen_water"&&v.S.Flocks.Find(f=>f.Id==job.Id) is {} pen?Math.Min(v.S.Water.Can,pen.Need-pen.Water):Math.Min(v.S.Water.Can,v.WaterRequired(job));
+            person.WaterMotion(v,job);
             person.Pose(clock,(float)a.Metres,pose,d>0?(float)(digging?a.Work/d%1:a.Work/d):0,gathering?v.F.Find(job!.Id)?.Crop??"":job?.K??"");
         }
         windMap.End();

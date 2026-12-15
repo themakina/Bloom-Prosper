@@ -15,8 +15,13 @@ public partial class WeatherView : Node3D
     float elapsed,shower,flurry,cover;
     bool started, cloudsEnabled=true;
     internal float Rain=>shower;
+    int level;
+    float wetFilm;
+    internal float Flash {get;private set;}
+    internal float Wet(float soil)=>Math.Max(wetFilm,soil);
     internal void Configure(int level,bool clouds)
     {
+        this.level=level;
         cloudsEnabled=clouds;
         float density=level switch {0=>.22f,1=>.57f,2=>.82f,_=>1};
         foreach(var layer in new[]{rain,snow})
@@ -35,12 +40,20 @@ public partial class WeatherView : Node3D
         AddChild(snow);
     }
 
-    public void UpdateWeather(float dt,string weather,float hour,bool paused)
+    public void UpdateWeather(float dt,string weather,float hour,bool paused,Wind wind)
     {
         float step=paused?0:Math.Max(0,dt);
         elapsed=(elapsed+step)%Period;
         float fade=started?step*.84f:1;
-        shower=Mathf.MoveToward(shower,weather=="rain"?1:0,fade);
+        float strength=Math.Clamp(.32f+wind.Speed*.059f+.09f*Sin(.63f*elapsed)+.054f*Sin(1.07f*elapsed),.33f,1);
+        shower=Mathf.MoveToward(shower,weather=="rain"?strength:0,fade);
+        float dew=Math.Max(0,.23f-.09f*MathF.Abs(hour-6.45f));
+        wetFilm=Mathf.MoveToward(wetFilm,Math.Max(dew,shower),started?step*(shower>=wetFilm?.82f:.035f):1);
+        // One broad distant glow per storm pulse, with no strobing.
+        float storm=weather=="rain"&&level>=2?Mathf.SmoothStep(11,17,wind.Gust):0;
+        float period=elapsed%40;
+        float pulse=period<17?7.6f:31.38f;
+        Flash=storm*(1-Mathf.SmoothStep(.013f,.339f,MathF.Abs(period-pulse)));
         flurry=Mathf.MoveToward(flurry,weather=="snow"?1:0,fade);
         float sky=weather switch { "rain"=>.98f,"snow"=>.91f,"cloud"=>.79f,"mist"=>.59f,_=>.26f };
         cover=Mathf.MoveToward(cover,sky,started?step*.58f:1);
@@ -118,6 +131,7 @@ public partial class WeatherView : Node3D
     const string Fall="""
         shader_type spatial;
         render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
+        global uniform vec4 bp_wind;
         uniform bool flakes;
         uniform float clock;
         uniform float amount;
@@ -131,6 +145,8 @@ public partial class WeatherView : Node3D
             vec3 cycles = flakes ? vec3(4.,-floor(6.+COLOR.r*5.),2.)
                                  : vec3(12.,-floor(48.+COLOR.r*29.),5.);
             vec3 raw = VERTEX * 40.0 + cycles * (40.0*t);
+            vec2 air=bp_wind.xy*min(9.,bp_wind.z);
+            raw.xz+=air*(.19*sin(6.283*t*18.+COLOR.g*3.)+.157*sin(6.283*t*7.));
             if (flakes) {
                 float phase = 6.283185*(t*floor(26.+COLOR.g*25.)+COLOR.b);
                 raw.xz += vec2(sin(phase), cos(phase*2.0)) * vec2(.43, .23);
@@ -148,7 +164,7 @@ public partial class WeatherView : Node3D
                 point += (INV_VIEW_MATRIX[0].xyz * off.x + INV_VIEW_MATRIX[1].xyz * off.y) * diameter;
                 opacity = (.36 + .53*COLOR.b) * (1.-.52*smoothstep(8.,30.,range_m));
             } else {
-                vec3 tangent = normalize(cycles);
+                vec3 tangent=normalize(vec3(air.x*.38,-9.,air.y*.38));
                 vec3 side = cross(tangent,point-eye);
                 side *= inversesqrt(max(.00001,dot(side,side)));
                 float width = .003 + range_m * .0013;

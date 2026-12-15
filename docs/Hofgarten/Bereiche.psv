@@ -24,7 +24,7 @@
 139 114|Client|native/Tal|ContentWindow
 130 105|Client|native/Tal|Controls
 032 031|Client|native/Tal|Crops PlantForms
-103|Client|native/Tal|Daylight WeatherView WindField PlantSignals
+103|Client|native/Tal|Daylight WeatherView WindField PlantSignals LivingAir
 013|Client|native/Tal|EarthPanel
 104|Client|native/Tal|FarmAudio
 071|Client|native/Tal|FarmReviewWindow
@@ -48,7 +48,7 @@
 117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor VisualBenchmark
 091 087|Client|native/Tal|Operations
 034|Client|native/Tal|OrchardTree TreeFinish
-102|Client|native/Tal|Person Wardrobe FieldMotion WorkView
+102|Client|native/Tal|Person Wardrobe FieldMotion WorkView WaterMotion
 031 024|Client|native/Tal|Planner
 037|Client|native/Tal|PlantBook
 006|Szenario|native/Tal|ReferenceFarm Schaugarten.bloomtal
@@ -171,5 +171,5 @@
 068|Kerntest|native/TalTests|CoolingTrials
 137|Kerntest|native/TalTests|CounselTests
 103 101|Client|native/Tal|SolarCycle SkyLight LensPass
-101 103 120|Clienttest|native/Tal|ArtChecks
+101 103 120|Clienttest|native/Tal|ArtChecks WeatherChecks
 035 032 101|Client|native/Tal|LeafSurface LeafGeometry PlantDisplay

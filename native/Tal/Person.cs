@@ -831,6 +831,7 @@ public partial class Person : Node3D
             if(implement.Visible)implement.Position+=gripShift;
             if(accessory.Visible)accessory.Position+=gripShift;
         }
+        ShowLevel(p);
         SurfaceAction(action,p,envelope);
     }
 }

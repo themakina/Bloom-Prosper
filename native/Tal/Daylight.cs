@@ -15,6 +15,7 @@ public partial class WorldView
     internal void ApplyVisuals(VisualSettings settings)
     {
         waterDetail=settings[Choice.Water];
+        life.Configure(settings[Choice.Particles]);
         RenderingServer.GlobalShaderParameterSet("bp_reflections",(float)settings[Choice.Reflections]);
         lightQuality=settings[Choice.Lighting];
         sun.DirectionalShadowMaxDistance=settings[Choice.Distance] switch{0=>38,1=>72,2=>105,_=>145};
@@ -62,7 +63,7 @@ public partial class WorldView
         sun.ShadowEnabled=sun.LightEnergy>.022f&&(lightQuality!=0||sky.Moon<.2f);
         sun.ShadowOpacity=.84f-.28f*overcast;
         // A cool hemispherical fill preserves the difference between lit and shaded walls.
-        env.AmbientLightEnergy=.235f+.345f*day+.105f*gold+.142f*overcast*day+.048f*sky.BlueHour;
+        env.AmbientLightEnergy=.235f+.345f*day+.105f*gold+.142f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
         env.AmbientLightColor=new Color("819fcd").Lerp(new Color("c7dcf3"),day)
             .Lerp(new Color("b0b3d3"),sky.BlueHour*.6f).Lerp(new Color("dfd0c3"),.34f*gold);
         env.BackgroundColor=new Color("0d1c39").Lerp(new Color("72b6da"),day)
@@ -74,11 +75,12 @@ public partial class WorldView
         weather.SkyLight(sky,overcast,Eye.Far);
         var d=sky.Direction;
         RenderingServer.GlobalShaderParameterSet("bp_light",new Vector4(d.X,d.Y,d.Z,day));
-        RenderingServer.GlobalShaderParameterSet("bp_weather",new Vector4(v.S.Water.OpenGround*.01f,
+        RenderingServer.GlobalShaderParameterSet("bp_weather",new Vector4(weather.Wet(v.S.Water.OpenGround*.01f),
             weather.Rain,v.F.Weather=="snow"?1:0,overcast));
         // Keep cultivar, grass and tree responses aligned with the same weather.
         float wind=v.F.Weather switch{"rain"=>1.19f,"snow"=>.76f,"cloud"=>.66f,"mist"=>.19f,_=>.44f};
         Crops.Breeze(new(wind,Mathf.Round(weather.Rain*10)*.1f,v.F.Season==3?1:0,v.F.Weather=="snow"?1:0));
+        Lanes.Wetness(MathF.Round(weather.Wet(v.S.Water.OpenGround*.01f)*50)*.02f);
         lens.Frame(Eye,radius,Photograph,dt);
         return day;
     }

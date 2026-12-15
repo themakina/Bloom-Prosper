@@ -84,16 +84,16 @@ public partial class Landscape
                 }
                 slope*=nearby*(.62-.33*frost);
             }
-            float level=clamp(climate.w*1.9-1.,0.,1.);
+            float level=clamp(max(climate.w,bp_weather.x)*1.9-1.,0.,1.);
             float evenness=smoothstep(.94,.997,dot(NORMAL,VIEW_MATRIX[1].xyz));
             float film=evenness*smoothstep(.55,.87,level)*smoothstep(.46,.61,tuft.r*.74+grain.r*.26+.09*wear);
             vec3 c=turf*COLOR.a*light*(1.-.33*edge.g-.14*edge.b);
-            c*=1.-climate.w*(.105+.155*wear);
+            c*=1.-max(climate.w,bp_weather.x)*(.105+.155*wear);
             float glint=pow(1.-max(dot(NORMAL,VIEW),0.),3.);
             c=mix(c,vec3(.285,.391,.453),film*(.18+.56*glint));
             ALBEDO=OUTPUT_IS_SRGB?c:pow(max(c,vec3(0.)),vec3(2.2));
-            SPECULAR=.092+.084*climate.w+.26*film;
-            ROUGHNESS=mix(.59+.39*rough-.14*climate.w,.146,film);
+            SPECULAR=.092+.084*max(climate.w,bp_weather.x)+.26*film;
+            ROUGHNESS=mix(.59+.39*rough-.14*max(climate.w,bp_weather.x),.146,film);
             NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(slope.x,0.,-slope.y,0.)).xyz*(1.-film));
         }
         """;

@@ -113,9 +113,10 @@ public partial class Person
 
     void SurfaceAction(string action,float p,float envelope){
         Phase=p;
-        bool pour=(action is "water" or "hen_water")&&Dose>0;
+        bool pour=(action is "water" or "hen_water" or "store")&&change<0;
+        bool fill=action=="fill"&&change>0;
         bool earth=action=="hoe",seed=action=="sow",compost=action=="feed";
-        if(!details||(!earth&&!pour&&!seed&&!compost)||envelope<.34f){
+        if(!details||(!earth&&!pour&&!seed&&!compost&&!fill)||envelope<.34f){
             if(spray!=null&&Specks>0)spray.VisibleInstanceCount=0;
             return;
         }
@@ -128,7 +129,19 @@ public partial class Person
             spray.SetInstanceTransform(count,new Transform3D(new Basis(axes.X*size,axes.Y*stretch,axes.Z*size),at));
             spray.SetInstanceColor(count++,tint);
         }
-        if(pour&&envelope>.80f){
+        if(fill&&envelope>.52f){
+            var end=can.Transform*new Vector3(0,.091f,.03f);
+            // Interpolate a stream from the actual outlet to the moving can.
+            if(!fromWell||source.Y<end.Y+.016f||source.DistanceTo(end)>1.51f)
+                source=end+Up*.146f+Front*.052f;
+            for(int n=0;n<29;n++){
+                float u=(n+(p*18%1))/29;
+                var flow=source.Lerp(end,u);
+                flow.Y=Mathf.Lerp(source.Y,end.Y,u*(.29f+.71f*u));
+                float r=1.39f-u*.31f;
+                Bead(flow,(end-source).Normalized(),r,1.47f,n%7==0?Sparkle:Stream);
+            }
+        }else if(pour&&envelope>.80f){
             var outlet=can.Transform*new Vector3(0,.131f,.486f);
             int jets=Math.Min(17,7+(int)decimal.Ceiling(Dose));
             for(int i=0;i<jets;i++){
@@ -147,7 +160,7 @@ public partial class Person
                 }
                 Bead(target+fan*(age*.084f)+Up*(.059f*MathF.Sin(age*MathF.PI)),Up,.69f*(1-age),.77f*(1-age),Splash);
             }
-        }else if(!pour){
+        }else if(!pour&&!fill){
             // Two contacts a stroke cycle. In sowing, wait for the fingers to leave the packet.
             float cycle=(2*p)%1;
             var point=earth?hoe.Position:sides[0].Grip-Up*.021f;
