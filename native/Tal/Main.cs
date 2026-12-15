@@ -307,6 +307,8 @@ public partial class Main:Node3D
             return;
         }
         if(V==null)return;
+        if(V.S.Intelligence!=null&&V.Brain.Queued!=0)V.Brain.ProcessNotices();
+        Ui.PollTalk();
         if(Testing){TestFrame();return;}
         Meter.Frame();
         float dt=Math.Min(.24f,(float)delta);Ui.TickUi(dt);
@@ -443,6 +445,7 @@ public partial class Main:Node3D
         if(!MustChoose&&!Field.Visible&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}
         if(Panel is "nature" or "morning" or "route"&&k.Keycode is Key.Space or Key.Key1 or Key.Key2 or Key.Key3)return;
         if(k.Keycode==Key.Escape){
+            if(Ui.BackFromMind())return;
             if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}
             if(MustChoose||CancelDrawing())return;
             if(Panel!=""||Tool!="look")Open("");else Open("options");

@@ -1,0 +1,139 @@
+using Bloom;
+using Godot;
+using System.Text.Json;
+using System.Diagnostics;
+namespace Tal;
+
+public partial class Hud
+{
+    bool mindOpen,forgetPrompt;
+    int mindTab,relative=2,historyPage;
+    string moduleId="market",mindQuery="",deviceStatus="";
+    BloomTicket? inspection,mindCare;
+    ModelEndpoint? device;
+    ModelEndpoint draftDevice=new();
+    string DevicePath=>App.Testing?Path.Combine(App.QaDir,"KI.json"):ProjectSettings.GlobalizePath("user://KI.json");
+    ModelEndpoint Device=>device??=ReadDevice();
+    ModelEndpoint ReadDevice(){
+        if(OperatingSystem.IsBrowser())return new();
+        try{
+            var f=new FileInfo(DevicePath);
+            if(f.Exists&&f.Length<=2048&&JsonSerializer.Deserialize<ModelEndpoint>(File.ReadAllText(f.FullName)) is {} ep&&ep.Valid())return ep;
+        }catch(Exception e) when(e is IOException or UnauthorizedAccessException or JsonException){}
+        return new();
+    }
+    void SaveDevice(){
+        if(OperatingSystem.IsBrowser()||!draftDevice.Valid())return;
+        try{
+            File.WriteAllText(DevicePath+".tmp",JsonSerializer.Serialize(draftDevice));
+            File.Move(DevicePath+".tmp",DevicePath,true);
+            device=draftDevice;deviceStatus="Auf diesem Gerät gespeichert.";
+        }catch(Exception e) when(e is IOException or UnauthorizedAccessException){
+            deviceStatus="Speichern fehlgeschlagen. Prüfe den Schreibzugriff.";
+        }
+    }
+    double lastTime,lastCpu,loadCpu;
+    MachineLoad LocalLoad(){
+        if(OperatingSystem.IsBrowser())return new(1,0);
+        using var self=Process.GetCurrentProcess();
+        double now=Time.GetTicksMsec()*.001,cpu=self.TotalProcessorTime.TotalSeconds;
+        if(lastTime>0&&now-lastTime>.1)loadCpu=Math.Clamp((cpu-lastCpu)/(now-lastTime)/System.Environment.ProcessorCount,0,1);
+        if(now-lastTime>.1){lastTime=now;lastCpu=cpu;}
+        long vram=(long)(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.VideoMemUsed)/1048576);
+        return MachineLoad.Local(loadCpu,vram>0?vram:null);
+    }
+    void OpenMind(){
+        mindOpen=true;mindTab=0;forgetPrompt=false;mindQuery="";deviceStatus="";
+        draftDevice=Device;SelectModule("market");
+    }
+    void SelectModule(string id){
+        moduleId=id;mindCare=inspection=null;
+        if(!V.Policy(id).CanRead)return;
+        foreach(var spec in ActionDirectory.Standard.In(id)){
+            if(spec.Right==Authority.Read)inspection=V.Brain.Prepare(new(spec.Id,0));
+            if(spec.Id=="botany.nurse"&&V.UrgentPlant() is {} plant)mindCare=V.Brain.Prepare(new(spec.Id,0,plant.Id));
+        }
+    }
+    void IntelligenceWindow(){
+        Modal(113,50,1374,800,$"{S.Village}    /    Spielmenü    /    Tag {F.Day}","Bloom Intelligence");
+        Button(1179,85,195,44,"Zum Spielmenü",()=>BackFromMind());
+        string[] tabs=["Bereiche","Lokales Modell","Gespräche"];
+        for(int i=0;i<3;i++){
+            int tab=i;
+            Button(151+i*290,174,276,46,tabs[i],()=>{mindTab=tab;forgetPrompt=false;},mindTab==tab);
+        }
+        T(Device.Enabled?"Lokal   ·   "+Device.Name:"Klassisch   ·   lokales Modell aus",1024,195,418,17,Green,false,true,true);
+        if(mindTab==1)DeviceWindow();
+        else if(mindTab==2)MemoryWindow();
+        else ModuleWindow();
+    }
+    void ModuleWindow(){
+        var modules=BloomDirectory.List.Where(m=>string.Join(" ",m.Id,m.Name,m.Purpose,m.Inputs,m.Decision).Contains(mindQuery,StringComparison.OrdinalIgnoreCase)).ToArray();
+        Box(150,249,466,562,Pine,17);
+        T("Zuständigkeiten",175,285,401,23,Milk,false,true);
+        SearchField("mind.query",175,320,415,mindQuery,q=>{mindQuery=q;}, "Suchen, z. B. Wasser oder Personal");
+        if(modules.Length==0){T("Kein Treffer. Suche kürzen.",175,417,410,18,Sub);return;}
+        int index=Array.FindIndex(modules,m=>m.Id==moduleId);
+        if(index<0){SelectModule(modules[0].Id);index=0;}
+        Choice("mind.module",175,383,415,modules.Select(m=>m.Name).ToArray(),index,i=>SelectModule(modules[i].Id),"Bereich auswählen. Vorbereitete Bereiche sind gekennzeichnet.");
+        var m=modules[index];
+        T($"System {m.System:00}   ·   {modules.Length} Treffer",175,462,405,16,Sub);
+        Hint(m.Purpose+".",175,507,404,Milk,20,26);
+        Hint("Grundlage · "+m.Inputs+".",175,592,396,Sub,17,24);
+        Hint("Grenze · "+m.Boundary+".",175,685,396,Sub,17,24);
+        var p=V.Policy(moduleId);
+        bool market=m.Id=="market",work=market||m.Id=="botany";
+        bool linked=m.Id is "households" or "relations";
+        bool active=linked||ActionDirectory.Standard.In(m.Id).Count>0;
+        bool rights=work||m.Id=="logistics";
+        string badge=!active?"Vorbereitet":linked?"Mit dem Hofstand verknüpft":work?"Aktion verfügbar":"Auskunft";
+        T(m.Name,662,278,487,29,Ink,false,true);
+        T(badge,1154,278,282,17,Green,false,true,true);
+        if(!active){
+            Hint($"Vorgesehen · {m.Decision}. Hier gibt es bislang keinen eigenen KI-Zugriff. Die normale Spielfunktion bleibt davon unberührt.",662,355,739,Ink,20,29);
+            return;
+        }
+        void Set(ModulePolicy policy){
+            if(V.ConfigureMind(m.Id,policy).Ok){App.RememberGarden();SelectModule(m.Id);}
+        }
+        string[] modes=["Aus","Klassisch","Analyse","Entscheidung","Autonom mit Preisgrenze"];
+        T("Modus",662,337,205,17,Fade);
+        Choice("mind.mode",882,318,548,linked?modes[..2]:market?modes:modes[..(work||m.Id=="logistics"?4:3)],
+            (int)p.Mode,i=>Set(p with{Mode=(Assistance)i}),"Aus betrifft nur diese Unterstützung. Verbindliche Spielregeln gelten immer.");
+        if(linked||!p.CanRead){
+            Hint(!p.CanRead?"Diesen Bereich einschalten, um seine Unterstützung zu nutzen.":m.Id=="relations"?"Frühere Übergaben, Absagen und Abbrüche beeinflussen weitere Gebote.":"Einzelne Haushalte handeln am eigenen Hofstand über freie Ware.",662,401,723,Ink,20,29);
+            return;
+        }
+        if(rights){
+            T("Freigabe",662,397,188,17,Fade);
+            Choice("mind.right",882,378,548,["Nur lesen","Vorschläge","Auftrag nach Zustimmung"],(int)p.Permission,
+                i=>Set(p with{Permission=(Authority)i}),"Eine Lieferung setzt Freigaben im Markt und in der Logistik voraus.");
+        }
+        int[] times=[5,15,60,180];
+        if(!market){
+            T("Mindestabstand",662,457,212,17,Fade);
+            Choice("mind.interval",882,438,548,times.Select(x=>x+" Spielminuten").ToArray(),Array.IndexOf(times,p.Interval),
+                i=>Set(p with{Interval=times[i]}),"Mindestabstand für automatische Berichte ab Analyse bei passenden Ereignissen.");
+        }else{
+            T("Modellbudget",662,457,212,17,Fade);
+            Choice("mind.tier",882,438,548,["Klein · 320","Ausgewogen · 512","Detailliert · 768"],(int)p.Tier,i=>Set(p with{Tier=(ModelTier)i}),"Obergrenze des Kontextbudgets, bei Last reduziert.");
+        }
+        if(market)RangeField("mind.strength","Intensität",662,497,768,p.Strength,1,3,i=>Set(p with{Strength=i}),hint:"Stärkere Reaktion auf Vorgeschichte und Verhandlungsrunden.");
+        Box(659,560,776,159,new("e4eee7"),15);
+        string live=inspection?.State.Condition??"Handel → Kundengebote → Verhandeln. Dort wählst du einen Haushalt und kannst zwei Gegenangebote machen.";
+        Hint(live,681,595,726,Ink,19,26);
+        string tip=market?p.Mode switch{
+            Assistance.Classic=>"Preis und Gespräch folgen den klassischen Regeln.",
+            Assistance.Analysis=>"Das Modell darf beraten. Über diesen Dialog ist keine Zusage möglich.",
+            Assistance.Autonomous=>"Der Mindestpreis gilt nur für eine einzelne Freigabe.",
+            _=>"Das Modell darf ein geprüftes Gebot wählen. Du bestätigst die Lieferung."}:
+            V.Brain.Notice(m.Id) is {} n?"Letzter Bericht · "+n:m.Decision+".";
+        Hint(tip,681,664,720,Green,16,22);
+        if(market)Button(662,749,366,46,"Zum Handel",()=>App.Open("shop"),true);
+        if(mindCare is {} ticket)Button(662,749,365,46,"Beet "+ticket.Ask.Site+" pflegen",()=>{
+            if(App.Act(V.Brain.Commit(ticket,ticket.Selected))){App.Open("");View.Track(V.Player);}
+        },blocked:!p.CanOrder?"Nur Auskunft. Modus und Rechte prüfen.":ticket.Available?null:ticket.State.Block,
+          advice:ticket.State.Condition+" "+ticket.Spec.Cost,primary:true);
+        Button(1050,749,382,46,"Bereich zurücksetzen",()=>Set(new()));
+    }
+}

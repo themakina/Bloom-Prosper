@@ -73,13 +73,15 @@ public partial class Hud
             T($"{Euro.Show(a.Wallet)} Etat   ·   {bid.Units} Bedarf   ·   {bid.Supplies} dieser Ware im Haus",638,y+59,530,17,Ink);
             T($"{bid.Fresh} % Frische   ·   {(bid.Likes>0?"Lieblingsware":"Standardware")}   ·   {Measures.Show((decimal)bid.Metres,Unit.Metre)} Fußweg",638,y+90,534,16,Fade);
             string label=offer!=null?Euro.Show(offer.Price)+" zusagen":!valid?"Eingabe prüfen":bid.Reason!=""?bid.Reason:price==0?"Kein Budget":"Weg belegt";
-            Button(1180,y+18,228,50,label,()=>{
+            Button(1180,y+9,228,45,label,()=>{
                 if(offer!=null&&App.Act(V.Ship(offer))){App.Open("");View.Track(offer.Staff?V.Helper:V.Player);}
                 else stallSignature=null;
             },
                 blocked:(offer!=null)?null:"Derzeit kein gültiges Gebot. Prüfe Menge, Preis und Käuferbudget.",primary:true,size:17,control:"Zusage "+bid.Person);
-            if(offer!=null)T($"ca. {Math.Ceiling(offer.Minutes)} Min.",1184,y+90,218,16,Fade,true);
-            else T("Keine Buchung",1184,y+90,218,16,Fade,true);
+            Button(1180,y+61,228,43,"Verhandeln",()=>BeginTalk(stall.Id,bid.Person,unit),
+                blocked:!valid?"Preis prüfen. Leer lassen oder einen gültigen Stückpreis eingeben.":
+                    !V.Policy("market").CanRead?"Spielmenü → Bloom Intelligence → Bloom Market einschalten.":null,
+                control:"Verhandeln "+bid.Person,advice:offer!=null?$"Etwa {Math.Ceiling(offer.Minutes)} Min. · Zwei Gegenangebote möglich.":"Preis besprechen oder Grund der Absage prüfen.");
         }
     }
 }

@@ -18,6 +18,7 @@ public partial class Hud
         DrawLine(new(x+30,y+102),new(x+w-30,y+102),Line,1.5f);
     }
     void Shop(){
+        if(talk!=null){TalkWindow();return;}
         if(materialSite>0&&V.By(materialSite) is {Kind:"yard"} yard){MaterialWindow(yard);return;}
         if(shopping){StoreWindow();return;}
         if(compareAt!=0&&V.By(compareAt) is {Kind:"stand",Owner:0} focus&&V.AvailableStock(chosen,grade)>0){
@@ -286,6 +287,7 @@ public partial class Hud
         T("Freiwillig auf einem freien Platz",804,693,289,17,Fade);
     }
     void Help(){
+        if(mindOpen&&App.Panel=="options"){IntelligenceWindow();return;}
         if(App.Panel=="help"&&waterBook){WaterWindow();return;}
         if(App.Panel=="help"&&journey){JourneyWindow();return;}
         Modal(405,104,790,684,"Bloom & Prosper    /    Dein Hof",App.Panel=="help"?"Spielhilfe":"Spielmenü");
@@ -295,7 +297,8 @@ public partial class Hud
             Button(441,711,348,48,"Möglichkeiten am Hof",()=>OpenJourney(),true);
             Button(799,711,354,48,"Weiterspielen",()=>App.Open(""));return;
         }
-        Button(443,245,714,56,"Weiterspielen",()=>App.Open(""),true);
+        Button(808,245,349,56,"Bloom Intelligence",OpenMind,advice:"Lokales Modell, Zuständigkeiten und Gesprächsverlauf.");
+        Button(443,245,348,56,"Weiterspielen",()=>App.Open(""),true);
         Button(443,317,348,54,"Spielfigur und Spielstände",()=>App.Open("profiles"));
         Button(808,317,349,54,"Speichern    F5",()=>App.Save());
         Button(443,387,348,54,"Spielhilfe    F1",()=>Explain("basics"));
