@@ -1,5 +1,11 @@
 # Bedienstandard und Mechanikprüfung für Bloom & Prosper
 
+## 0.2.0.25 · Entwürfe und Rückwege
+
+Die Tabelle „Stufen vergleichen“ trennt Netzbedarf und Kosten je Anlage von den tatsächlich erwarteten Ausgaben aller Anlagen. Grenzen werden in Cent eingegeben. Die gewählte Stufe und das Limit wirken in dieser Ansicht erst nach Bestätigung. Das Verlassen des Vergleichs ohne Übernahme behält die bisherigen Einstellungen bei.
+
+Bei einem gesperrten Transport muss die Ansicht den Grund nennen. Eine angebotene Alternative zeigt Start, Ziel, Umfang und Zeit. Der Spieler kann zur alten Auswahl zurückkehren. Die Übernahme als Entwurf darf keinen Auftrag auslösen. Über den Rückweg einer direkt geöffneten Detailansicht bleiben Ort und Auswahl erhalten. Nach Schließen und Laden eines anderen Hofes darf keine alte Rückkehraktion wirksam sein.
+
 ## 0.2.0.24 · Bezugsquellen und Reserven
 
 Materialbedarf, gebundener Zulauf und unverbindlicher Kaufentwurf stehen getrennt. Der erste unvollständige Schritt begrenzt den Vorschlag. Bei ungültiger Rücklage muss die Bestätigung gesperrt bleiben. Bei einer Mengenänderung gilt dieselbe Rücklage. Das Wagenlimit ist separat.

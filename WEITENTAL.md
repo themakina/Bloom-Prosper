@@ -1,5 +1,15 @@
 # Bloom & Prosper – Deine Welt, dein Hof
 
+## 0.2.0.25 · Welche Ware bleibt bis morgen frisch?
+
+Öffne **Handel → Lieferungen → Kühltechnik** und wähle einen Schuppen mit Kühlzelle. Über **Stufen vergleichen** siehst du, wie viele Stücke mit jeder Einstellung einen weiteren Tag gewinnen. „Davon heute fällig“ zählt die Stücke, die ohne diesen Zeitgewinn heute ablaufen würden. Mit **Bedarf einsetzen** testest du die heute nötigen Netzstromkosten als Tageslimit. Achte auf die anderen Schuppen. Sie teilen sich das Geld in der Hofkasse.
+
+Wähle **Einstellungen übernehmen**, wenn Stufe und Limit auch für die folgenden Nächte gelten sollen. **Zur Kühltechnik** verwirft den Entwurf. Die normalen Regler in der Kühltechnik ändern die Einstellungen sofort. Bezahlt wird der Strom um Mitternacht.
+
+Ist die Zelle voll, bereitet **Platz schaffen** eine Fahrt zum Hoflager vor. Bei einer blockierten Tour führt **Alternativen prüfen** zu weiteren Möglichkeiten. Über **Als Entwurf ansehen** kommst du zum Ladeschein. Über **Vorigen Entwurf laden** holst du die ursprüngliche Auswahl zurück. Prüfe Start, Ziel und Menge, bevor du jemanden losschickst.
+
+Der Rückweg oben in der Hofkasse oder im Wasserbuch führt je nach Einstieg zur Baustelle, zum Rezept, zur Kühlung oder zum Komposter. Aus der Zutatencharge gelangst du zur gewählten Küche und Güte zurück. Mit dem Schließen des Menüs endet der Rückweg. [Spielregeln und Beispiele](docs/Weitental2/FRISCHE.md)
+
 ## 0.2.0.24 · Was fehlt noch?
 
 **Bauen** · Wähle im Baumenü einen Schuppen und stecke ihn im Eigenbau ab. Öffne an der Baustelle „Material prüfen“. Wechsle zwischen „Nächster Schritt“ und „Gesamtbau“. Gib unter „Rücklage“ ein, wie viel Geld nach der Bestellung bleiben soll. Bei 32 € Guthaben und 12 € Rücklage werden höchstens 20 € verplant. Der Vorschlag folgt der Montagefolge bis zum ersten unvollständigen Schritt. Ein Teilkauf ist möglich.

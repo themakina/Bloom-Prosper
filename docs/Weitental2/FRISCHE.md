@@ -2,6 +2,14 @@
 
 [Master und Roadmap](MASTER_CONCEPT.md) · [Regeln im Kern](ARCHITECTURE.md) · [Zahlen aus dem Spiel](TESTING.md) · [Bedienstandard](UI_STANDARD.md)
 
+## Kühlstufen vergleichen und Platz schaffen
+
+Unter **Lieferungen → Kühltechnik → Stufen vergleichen** kannst du ermitteln, was deine Ware über Nacht kostet. Mit zwei Kühlpunkten reicht eine sparsame Nacht für einen weiteren Tag. Mit einem Punkt ist die intensive Stufe dafür nötig. Nach Erreichen der produktabhängigen Obergrenze gewinnt die Ware keine weiteren Tage.
+
+**Beispiel mit zwei Schuppen** · Beide Anlagen benötigen jeweils 0,40 € Netzstrom. In der Kasse liegen 0,40 €. Haben beide ein ausreichendes Limit, läuft die Anlage mit der kleineren Schuppennummer. Die zweite bleibt aus. Setzt du das Limit der ersten Anlage auf 39 Cent, wird sie übersprungen und das Geld steht der zweiten zur Verfügung. Die Höhe der tatsächlichen Kosten hängt von Beladung, Leistungsstufe, Saison und Solardach ab.
+
+**Andere Touren** · Ist das Ziel voll, kannst du eine andere Zelle prüfen, Ware an den Hof zurückholen oder direkt an Haushalte verkaufen. Der direkte Verkauf braucht passenden Bedarf und Kaufkraft. Die Auswahl zeigt höchstens drei fahrbare Vorschläge. Eine Änderung der Charge ist als automatische Auswahl erkennbar. Kontrolliere die tatsächlichen Chargen im Ladeschein. Vor dem Start kannst du den früheren Entwurf wieder laden.
+
 ## Die ersten Radieschen verkaufen
 
 Lege ein Beet an und säe Radieschen. Gieße bei Bedarf. Ist die Ernte im Haus, öffne **Handel → Lieferungen → Chargen**. Auf der linken Seite stehen die frühesten Fristen oben. Wähle ein Los und dann **Vergleichen**. Wenn du direkt zu einer Tür willst, kannst du stattdessen **Ausliefern** wählen. Der kleine Korb fasst sechs Stück. Für die erste Tour brauchst du keinen Stand, Schuppen oder Mitarbeiter.

@@ -1,5 +1,9 @@
 # Roadmap für Windows x64
 
+[Stand 0.2.0.25](PROJECT_STATUS.md) · **Nächster Schwerpunkt nach den Rückwegen und der Kühlplanung.** Mehrere Baustellen sollen dieselben Teile am Hof zuverlässig untereinander aufteilen können. Zwei Entwürfe dürfen denselben Vorrat ansehen. Eine verbindliche Reservierung muss die noch verfügbare Menge für die andere Baustelle mindern und nach Abbruch wieder freigeben. Vor dem Ausbau auf feste Termine und Nachschub mit Lieferzeit die Fälle Teilmenge, Rücktransport, Laden und erneute Bestellung prüfen. BP-017, BP-021, BP-062, BP-131.
+
+Bei der Logistik bleiben komplexe Umwege und die zeitliche Entwicklung von Beständen offen. Die drei Vorschläge prüfen einzelne Änderungen am aktuellen Entwurf. Künftige Warenzugänge und verändertes Wetter über mehrere Tage sind darin nicht enthalten.
+
 [Stand 0.2.0.24](PROJECT_STATUS.md) · Als Nächstes Rückwege aus Detailansichten und weitere Sperrgründe in Kühlung und Auslieferung prüfen. Nachschub mit Lieferzeit und vereinbarte Baustellentermine bleiben offen. Materialentwürfe mehrerer Baustellen dürfen denselben Hofbestand nicht gleichzeitig reservieren.
 
 [Priorität 0.2.0.23](PROJECT_STATUS.md) · Weitere Sperrgründe in Bau und Produktion direkt mit den fehlenden Voraussetzungen verbinden.

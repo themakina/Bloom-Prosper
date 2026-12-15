@@ -1,5 +1,11 @@
 # Projektstand
 
+## 0.2.0.25 · 15. Dezember 2026
+
+[Spielwege](WEITENTAL.md) · [Register](FEATURE_REGISTRY.md) · [Prüfungen](docs/Weitental2/TESTING.md)
+
+Der Kühlvergleich berücksichtigt das verfügbare Guthaben je Schuppen. Bei blockierten Lieferungen lassen sich Alternativen planen und zurücknehmen. Direkte Rückwege erhalten die Auswahl in Küche, Bau, Kühlung und Kompost. Die Vorschau geht vom aktuellen Bestand aus. Sie reserviert weder Stromgeld noch Waren. Für spätere Tage gelten dann Wetter, Guthaben und tatsächlicher Bestand. Weitere Detailwege, gemeinsame Materialreservierungen, Nachschubzeiten und die persönliche Windows-Abnahme bleiben offen.
+
 ## 0.2.0.24 · 15. Dezember 2026
 
 [Spielwege](WEITENTAL.md) · [Register](FEATURE_REGISTRY.md) · [Prüfungen](docs/Weitental2/TESTING.md)

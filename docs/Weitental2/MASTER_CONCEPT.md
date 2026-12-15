@@ -1,4 +1,8 @@
-# Bloom & Prosper – Master-Konzept und Roadmap 0.2.0.24
+# Bloom & Prosper – Master-Konzept und Roadmap 0.2.0.25
+
+## 0.2.0.25 · Entscheidungen vor der Nacht
+
+Ein manueller Hof kann direkt verkaufen oder Ware im Schuppen länger halten. Die Prognose zum Nachtabschluss macht sichtbar, welche heute fälligen Portionen von einer anderen Kühlstufe profitieren und ob die gemeinsame Kasse für weitere Schuppen reicht. Für eine blockierte Umlagerung kommen ein anderes Ziel, eine Rückfahrt oder ein direkter Verkauf infrage. Jeder Vorschlag bleibt änderbar. Es gibt keine automatische Ersatzfahrt und keinen stillen Kredit. [Spielablauf](FRISCHE.md) · [Technische Regeln](ARCHITECTURE.md)
 
 ## 0.2.0.24 · Vom Engpass zur Entscheidung
 

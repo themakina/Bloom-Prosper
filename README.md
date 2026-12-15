@@ -1,8 +1,10 @@
 # Bloom & Prosper – Deine Welt, dein Hof
 
-**0.2.0.24 · Material und Küche · 15. Dezember 2026 · Windows x64**
+**0.2.0.25 · Kühlung und Auslieferung · 15. Dezember 2026 · Windows x64**
 
 [Einstieg in die neuen Spielwege](WEITENTAL.md) · [Anforderungsregister](Anforderungsregister.html) · [Prüfbericht](docs/Weitental2/TESTING.md)
+
+Unter **Handel → Lieferungen → Kühltechnik** vergleichst du die Stromkosten, den Zeitgewinn für deine Ware und die Folgen für andere Schuppen. **Alternativen prüfen** zeigt bei einer blockierten Tour bis zu drei mögliche Fahrten. Aus Hofkasse und Wasserbuch führt ein direkter Rückweg zur vorherigen Auswahl. [Kühlung und Touren im Detail](docs/Weitental2/FRISCHE.md)
 
 Unter **Bauen → Eigenbau → Material prüfen** planst du den nächsten Schritt oder das gesamte Gebäude. Bestimme, wie viel Geld nach der Direktbestellung übrig bleiben soll. In der Einkochküche zeigt **Prüfen**, welche Güte du verarbeiten kannst, was fehlt und wann ein Ansatz fertig wäre. Die Kompostansicht verweist bei Engpässen auf die passende Übersicht.
 

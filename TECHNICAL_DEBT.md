@@ -1,4 +1,8 @@
-# Technische Altlasten · 0.2.0.24
+# Technische Altlasten · 0.2.0.25
+
+Die [Messwerte 0.2.0.25](CODE_QUALITY.md) betreffen Linux. Die Kühlvorschau berechnet alle Schuppen in Nummernfolge. Der Client hält das Ergebnis nur bis zum nächsten Wechsel von Hof, Revision, Schuppen oder Limit vor. Bei vielen Chargen die Bedienzeit vor allem beim Ziehen des Reglers auf Windows messen. Die Tourplanung prüft bis zu drei verfügbare Alternativen auf Anforderung. Die Kombination mehrerer gleichzeitig geänderter Vorgaben und ein vollständiger Vergleich aller Lagerziele bleiben offen.
+
+## Stand 0.2.0.24
 
 Die [Messwerte 0.2.0.24](CODE_QUALITY.md) betreffen den internen Prüfstand. Bei der nächsten Erweiterung sind die Wechsel zwischen Abholort, unterwegs und Lager bei mehreren gleichzeitig möglichen Belegen zuerst als Gegenprobe abzusichern. Für den aktuellen einzelnen Beleg deckt ProvisionTests die Teilwege ab.
 
@@ -6,7 +10,7 @@ Die [Messwerte 0.2.0.24](CODE_QUALITY.md) betreffen den internen Prüfstand. Bei
 
 | Priorität und Bezug | Wirkung und heutiger Stand | Nächster sinnvoller Nachweis |
 |---|---|---|
-| P1 · BP-136, BP-139 | Restposten einer Einkaufsliste nennen ihren Sperrgrund. Für Gläser führt der Weg direkt zur fehlenden Küche. Material, Rezepte und Kompost haben jetzt Kontextwege. | Rückkehr zur vorherigen Auswahl nach einem Sprung zur Hofkasse oder ins Wasserbuch prüfen. Weitere Verweise für Kühlung und Lieferplanung ergänzen. |
+| P1 · BP-136, BP-139 | Restposten einer Einkaufsliste nennen ihren Sperrgrund. Für Gläser führt der Weg direkt zur fehlenden Küche. Material, Rezepte und Kompost haben jetzt Kontextwege. | 0.2.0.25 prüft direkte Rückwege sowie Sperren bei Kühlung und Lieferplanung. Weitere Schritte über Hofbuch, Finanzierungsaktionen, Arbeitsplan und Berater gesondert absichern. |
 | P2 · BP-062, TQ-14 | Die Routenberechnung ist zwischengespeichert, aber bei Änderungen der Liste oder Geldbestände fällt eine neue Wegsuche an. | Offen. [Messwerte](docs/Weitental2/Tests23/Marktprobe.jsonl) im laufenden Windows-Client bei vollen Wagen und großen Listen mit der Eingabezeit vergleichen. |
 | P2 · TQ-22 | Bei einem frühen Export meldete der Godot-Editor nach dem Packen eine fehlende Einstellung. | Beobachten. [Fehler und Wiederholung](docs/Weitental2/Tests23/Exporter.txt) aufbewahren. Weitere Freigaben weiterhin bei Exportfehlern anhalten. |
 | P0 · TQ-18, TQ-13 | Der Verlust der letzten abweichenden Sicherung durch doppelte Speicherung und ein Überschreiben durch einen veralteten geladenen Hof sind für die geprüften Pfade behoben. Der Zugriff aus einem ungeöffneten Kontext und das Löschen haben eine andere Semantik. | Zwei echte Windows-Prozesse, Schreibfehler zwischen Sicherung und Hauptdatei und Löschung während einer offenen Vorschau testen. |
