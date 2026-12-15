@@ -1,4 +1,4 @@
-"""Verbindlicher Prüflauf vor einer Version. Erzeugt weder Tags noch eine Veröffentlichung."""
+"""Historischer SHA-1-Prüflauf für hofgarten. Für main siehe TESTING.md und BUILD_WINDOWS.md."""
 import argparse, csv, hashlib, json, os, re, subprocess as sp, sys, tempfile
 from pathlib import Path
 from bestand import ROOT,git,rev
@@ -39,7 +39,7 @@ def main():
     os.environ['UseSharedCompilation']='false'
     os.environ['MSBUILDDISABLENODEREUSE']='1'
     branch=git('branch','--show-current').decode().strip()
-    check(branch=='hofgarten','Nur hofgarten freigeben, aktueller Zweig '+branch)
+    check(branch=='hofgarten','Archivprüfung für hofgarten. Auf main siehe TESTING.md und BUILD_WINDOWS.md. Aktueller Zweig '+branch)
     check(not git('status','--porcelain'),'Nur aus einem sauberen Git-Arbeitsbaum bauen')
     tags=git('tag','--list','release-*','--sort=-v:refname').decode().splitlines()
     current='release-'+VERSION

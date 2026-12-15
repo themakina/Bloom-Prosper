@@ -1,4 +1,4 @@
-"""Prüft Quellpaket, Hauptlinie und Archiv-Refs. Schreibt nur in ein neues Ziel."""
+"""Nur für historische SHA-1-Quellpakete von hofgarten. Aktuelle Git-Wiederaufnahme siehe BESTANDSSCHUTZ.md."""
 import argparse
 import hashlib
 from pathlib import Path
