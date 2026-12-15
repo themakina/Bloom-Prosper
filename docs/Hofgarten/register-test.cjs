@@ -78,13 +78,20 @@ const source=fields.list.querySelector("a");
 assert.ok(source.href.startsWith(data.stand.repo+"/blob/"+data.stand.code+"/native/TalCore/Valley.cs#L"));
 fields.list.querySelector("button").onclick();
 assert.match(fields.list.text,/Nachbarfläche erwerben/);
-fields.main.onclick();set("version","Status geändert");assert.ok(count()>0);
-fields.change.onclick();search("WindField");assert.ok(count()>0);
+fields.main.onclick();
+for(const review of new Set(data.main.map(t=>t.review))){
+ set("version",review);
+ const matches=data.main.filter(t=>t.review===review);
+ assert.ok(count()>0);
+ assert.match(fields.counter.text,new RegExp("^"+matches.length+" von"));
+}
+fields.change.onclick();search("BloomHub");assert.ok(count()>0);
 fields.groups.onclick();assert.match(fields.counter.text,/187 von 187/);
 fields.tasks.onclick();assert.equal(count(),10);
+assert.ok(data.main.every(t=>t.mind&&t.children.every(c=>c.mind)));
 assert.equal(data.main.flatMap(r=>r.children).length,data.parts);
 assert.ok(data.main.every(r=>Object.keys(r.axes).length===13));
-assert.equal(data.main.find(r=>r.id==="BP-065").children.length,19);
+assert.equal(data.main.find(r=>r.id==="BP-065").children.length,20);
 assert.ok(data.main.flatMap(r=>r.children).every(c=>c.tests.every(k=>data.evidence[k]?.line)));
 assert.ok(data.groups.filter(r=>r.conflict).length===47);
 console.log("OK Unterfunktionen · Rang, Historie, Abhängigkeit, Status, Teilprüfungen, Vergleich, Registerwechsel und GitHub-Ziele");

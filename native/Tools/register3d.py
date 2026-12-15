@@ -131,6 +131,8 @@ def inputs(root):
 def generate(root,write,strict=False):
     main,old,conflicts=catalogue(root,*inputs(root),strict)
     extra=audit.attach(main,old,proof_map(root,inputs(root)[2],strict),normal,write)
+    from ki_register import connect
+    connect(main,write)
     from archivschutz import register
     archive=register(main,old)
     stats=Counter(r['state'] for r in main)
@@ -138,7 +140,7 @@ def generate(root,write,strict=False):
     points=sum(r['points'] for r in main)
     head=f"""# Bloom & Prosper · Anforderungsregister {VERSION}
 
-{STAND['day']} · [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md) · [Prüfbericht](REGISTRY_AUDIT.md) · [Durchsuchbare Ausgabe](Anforderungsregister.html) · [Testumfang](docs/Weitental2/TESTING.md)
+{STAND['day']} · [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md) · [Prüfbericht](REGISTRY_AUDIT.md) · [Durchsuchbare Ausgabe](Anforderungsregister.html) · [KI je Funktion](docs/Hofgarten/KI.tsv) · [Testumfang](docs/Weitental2/TESTING.md)
 
 **{len(main)} Themen** mit {sum(bool(r['points']) for r in main)} aktiven Umsetzungsthemen. Alle {linked} verfügbaren G/E-Originale haben eine Zuordnung. Von 342 früheren Verknüpfungen bleiben 328 unverändert, vierzehn haben einen begründeten Themenwechsel. 1.884 weitere Texte sind erstmals einem BP-Thema zugeordnet. Zuordnung ist keine fachliche Abnahme.
 

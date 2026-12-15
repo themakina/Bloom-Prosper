@@ -1,5 +1,19 @@
 # Bloom & Prosper – Deine Welt, dein Hof
 
+## 0.2.0.28 · Ein Gebot am Hofstand
+
+1. Stelle einen Hofstand auf und bringe Ernte ins Lager. Öffne **Handel → Kundengebote → Verhandeln**. Prüfe Bedarf, Frische und Gesamtpreis. Du kannst zweimal einen anderen Stückpreis vorschlagen.
+2. Bestätige die Lieferung und beobachte den Weg. Der Haushalt bezahlt bei der Übergabe. Unter **Esc → Bloom Intelligence → Gespräche** siehst du Zahlungen, Absagen und abgebrochene Wege.
+3. Wähle unter **Tagesplanung** eine Pflegerunde oder ein Ziel für das Dorf. Die Bewohner kehren nachts heim. Eine laufende Abholung hat Vorrang. Mit **Bloom Dynamics → Täglich automatisch** wählt die Simulation bei Mitternacht ein neues Tagesziel.
+
+### Optionales lokales Modell
+
+[Start und Download](native/TalTests/SPIELSTART.txt) · [Modulverzeichnis](native/TalCore/BloomModules.psv) · [KI je Funktion](docs/Hofgarten/KI.tsv)
+
+Im Spiel ist der lokale Dienst anfangs aus. Nach dem Start des Servers die Kennung und den Port im Reiter **Lokales Modell** abgleichen und speichern. Unter **Bereiche** bei **Bloom Market**, **Bloom Dynamics** oder **Bloom Botany** die gewünschte Freigabe wählen. Analyse zeigt eine Empfehlung. Entscheidung lässt das Modell eine geprüfte Option wählen. Die Zusage bleibt bei dir. Die Freigabegrenze am Markt gilt für ein einzelnes Gebot.
+
+Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. Ein selbst gewählter Dienst muss vertrauenswürdig sein. Bei hohen Antwortzeiten kannst du klassisch fortfahren. Du kannst alle drei Abläufe auch ohne Modell spielen.
+
 ## 0.2.0.27 · Wenn eine Tomate die Blätter hängen lässt
 
 Öffne **Vegetation → Standort** und wähle das Beet auf der Karte. Vergleiche die Feuchte mit dem Bedarf. Steht der Boden schon unter Wasser, hilft weiteres Gießen wenig. Prüfe auch die letzte Wasserprobe, den Windschutz und die Sonnenstunden.

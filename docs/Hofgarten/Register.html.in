@@ -136,7 +136,7 @@ function custom(r){
   if(r.file)body.append(gitLink(r.file,r.after,D.stand.code,r.line),make("p",D.version));
   for(const key of r.refs)links.append(jump(key))
  }else{
-  block("Bereich",r.chapter+" · "+r.priority+" · "+r.origin);block("Aktueller Nutzen",r.scope);
+  block("Bloom Intelligence",r.mind);block("Bereich",r.chapter+" · "+r.priority+" · "+r.origin);block("Aktueller Nutzen",r.scope);
   block("Voraussetzung und Zugang",r.access);block("Offen und nächstes Prüfkriterium",r.todo);
   block("Aufwand und Fehler",r.estimate+" · "+r.debt);
   body.append(grid(r));
@@ -168,7 +168,7 @@ function card(r){
   block("Aktueller Maßstab",r.ref+" · "+byId.get(r.ref).title);
   block("Geltung","Archivbezug ohne automatische Übernahme. Der aktuelle Umfang steht beim verlinkten Thema.");
  }else if(r.chapter){
-  block("Umfang und Ziel",r.scope);block("Abnahme und offene Arbeit",r.accept);
+  block("Bloom Intelligence",r.mind);block("Umfang und Ziel",r.scope);block("Abnahme und offene Arbeit",r.accept);
   block("Migration",r.migration+" · "+r.issue);block("Frühere Grundlage",r.earlier+" · "+r.prior);
   block("Heutige Quellstelle",r.current);block("Themenprüfung",r.case);
   body.append(grid(r));block("Versionsvergleich",D.stand.previous+" · "+r.was+" → "+D.version+" · "+r.state+" · "+r.summary);

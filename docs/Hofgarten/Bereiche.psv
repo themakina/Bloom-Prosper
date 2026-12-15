@@ -173,3 +173,12 @@
 103 101|Client|native/Tal|SolarCycle SkyLight LensPass
 101 103 120|Clienttest|native/Tal|ArtChecks WeatherChecks GeometryBudget
 035 032 101|Client|native/Tal|LeafSurface LeafGeometry PlantDisplay
+082 080 084|Kern|native/TalCore|BloomFramework
+083 080|Kern|native/TalCore|BloomMemory
+081 084|Kern|native/TalCore|LocalReasoning ModelAdvice
+085 065|Kern|native/TalCore|NeighbourBid
+080 032 022|Kern|native/TalCore|FieldAdvisor CarePlanner LivingWorld
+081 132|Client|native/Tal|DeviceWindow IntelligenceWindow
+085 065 080|Client|native/Tal|TalkWindow DayPlanner
+085 132|Clienttest|native/Tal|MindChecks
+082 080 081 083 084 085|Kerntest|native/TalTests|IntelligenceTests ReasoningTests WorldMindTests

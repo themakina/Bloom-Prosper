@@ -1,10 +1,12 @@
 # Bloom & Prosper – Deine Welt, dein Hof
 
-**0.2.0.27 · Lebendige Gärten · 15. Dezember 2026 · Windows x64**
+**0.2.0.28 · Bloom Intelligence · 15. Dezember 2026 · Windows x64**
 
-[Windows-Spiel herunterladen](https://raw.githubusercontent.com/themakina/Bloom-Prosper/refs/tags/paket-0.2.0.27-windows-x64/Bloom-Prosper-0.2.0.27-Windows-x64.zip) · [Prüfsumme](https://github.com/themakina/Bloom-Prosper/blob/paket-0.2.0.27-windows-x64/SHA256SUMS.txt)
+[Windows-Spiel herunterladen](https://raw.githubusercontent.com/themakina/Bloom-Prosper/refs/tags/paket-0.2.0.28-windows-x64/Bloom-Prosper-0.2.0.28-Windows-x64.zip) · [Prüfsumme](https://github.com/themakina/Bloom-Prosper/blob/paket-0.2.0.28-windows-x64/SHA256SUMS.txt)
 
-Entpacke das ZIP vollständig und starte **BloomAndProsper.exe**. Wähle **Vegetation → Standort** und vergleiche ein Beet am Haus mit der offenen Wiese. Unter **Bestand** kannst du einzelne Pflanzen untersuchen. **Pflanzenverlauf** zeigt dir, wie Wasser, Licht und Pflege über die letzten zwölf Spieltage zusammenwirken. In **Spielregeln** stellst du die zusätzlichen Risiken für diesen Hof ein.
+Entpacke das ZIP vollständig und starte **BloomAndProsper.exe**. Öffne mit **Esc → Bloom Intelligence → Tagesplanung** die Wege im Dorf und die Pflege deiner Beete. Die lokale Modellwahl ist freiwillig.
+
+Wähle **Vegetation → Standort** und vergleiche ein Beet am Haus mit der offenen Wiese. Unter **Bestand** kannst du einzelne Pflanzen untersuchen. **Pflanzenverlauf** zeigt dir, wie Wasser, Licht und Pflege über die letzten zwölf Spieltage zusammenwirken. In **Spielregeln** stellst du die zusätzlichen Risiken für diesen Hof ein.
 
 [Einstieg in die neuen Spielwege](WEITENTAL.md) · [Anforderungsregister](Anforderungsregister.html) · [Prüfbericht](docs/Weitental2/TESTING.md)
 

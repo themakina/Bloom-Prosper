@@ -151,3 +151,11 @@ knowledge26|Tal/Knowledge.cs|Tal/GuidanceChecks.cs|Spiel|OK WISSEN 3D ·|Guidanc
 blocked26|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Spiel|OK SPERRGRÜNDE 3D ·|GuidanceChecks
 lesson26|TalCore/Walkthrough.cs|Tal/GuidanceChecks.cs|Spiel|OK EINSTIEG 3D ·|GuidanceChecks
 nav26|Tal/GuideSheet.cs|Tal/GuidanceChecks.cs|Spiel|OK HILFEZIELE ·|FullHelp
+bids28|TalCore/NeighbourBid.cs|TalTests/IntelligenceTests.cs|Kern|OK VERHANDLUNG ·|Run
+gate28|TalCore/BloomFramework.cs|TalTests/IntelligenceTests.cs|Kern|OK BLOOM VALIDATION ·|Run
+mind28|TalCore/FieldAdvisor.cs|TalTests/IntelligenceTests.cs|Kern|OK MODULREGISTER ·|Run
+local28|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|Kern|OK MODELLDIENST ·|Run
+garden28|TalCore/CarePlanner.cs|TalTests/WorldMindTests.cs|Kern|OK PFLEGEPLAN ·|Run
+world28|TalCore/LivingWorld.cs|TalTests/WorldMindTests.cs|Kern|OK DORFPLAN ·|Run
+scale28|TalCore/BloomFramework.cs|TalTests/WorldMindTests.cs|Kern|OK KI-SKALA 10000 ·|Scale
+talk28|Tal/TalkWindow.cs|Tal/MindChecks.cs|Spiel|OK GESPRÄCH 3D ·|MindChecks

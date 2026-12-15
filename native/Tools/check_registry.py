@@ -119,7 +119,7 @@ rejects(lambda:i.verify('native/TalCore/ValleyStore.cs','ValidateFarm'))
 rejects(lambda:i.verify('native/TalCore/SnapshotRules.cs','WrongType.ValidateFarm'))
 rejects(lambda:i.migration('TalCore/SnapshotRules.cs ValidateFarm, ValidateFarm'))
 require(code_paths()<=areas().keys(),'Rückbezug fehlt')
-for key,expected in [('007','Teilumfang'),('062','Teilumfang'),('065','Teilumfang'),('083','Geplant')]:
+for key,expected in [('007','Teilumfang'),('062','Teilumfang'),('065','Teilumfang'),('083','Teilumfang')]:
     require(by[key]['state']==expected,'Fachstatus '+key)
 for key in ('010','050','060','062'):
     require(by[key]['type']=='Spiel' and by[key]['line'] and 'Offen' not in by[key]['integration'],'Clientprobe '+key)
@@ -128,3 +128,10 @@ for key in ('065.10','065.11','065.12','117.04'):
     require(leaf['state']=='Geplant' and not leaf['tests'],'Keine Freigabe über Elternstatus')
 require(all(c['axes']['Windows']=='Ungeprüft' and c['axes']['Mensch']=='Ungeprüft' for t in main for c in t['children']),'Abnahme')
 print('OK Fachaudit ·',len(sub),'Teilfunktionen · 13 Prüfdimensionen ·',len(words),'Textgruppen · 20 Gegenproben')
+from ki_register import connect,MAP
+coverage=list(records(MAP))
+total=connect(main,None)
+rejects(lambda:connect(main,None,coverage[:-1]))
+rejects(lambda:connect(main,None,coverage+coverage[:1]))
+rejects(lambda:connect(main,None,[r[:3]+['unknown.action'] if r[3]=='botany.route' else r for r in coverage]))
+print(f'OK KI-REGISTER · {total} Einzelzuordnungen, neue BP, Dubletten und unbekannte Aktionen geprüft')

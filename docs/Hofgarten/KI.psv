@@ -1,0 +1,282 @@
+# BP|Modul|KI-Stand|Aktions-ID
+001|register|Kein Modellauftrag|–
+002|engine|Kein Modellauftrag|–
+003|engine|Kein Modellauftrag|–
+004|engine|Teilauskunft|engine.inspect
+005|analytics|Kein Modellauftrag|–
+006|engine|Kein Modellauftrag|–
+007|difficulty|Kein Modellauftrag|–
+008|engine|Historisch|–
+009|scale|Historisch|–
+010|objects|Kein Modellauftrag|–
+011|space|Kein Modellauftrag|–
+012|space|Geplant|–
+013|space|Kein Modellauftrag|–
+014|objects|Teilauskunft|objects.inspect
+015|space|Kein Modellauftrag|–
+016|objects|Kein Modellauftrag|–
+017|objects|Kein Modellauftrag|–
+018|objects|Kein Modellauftrag|–
+019|space|Geplant|–
+020|enterprise|Geplant|–
+021|engine|Kein Modellauftrag|–
+022|botany|Aktion mit Modellwahl|botany.route
+023|units|Kein Modellauftrag|–
+024|priority|Teilauskunft|priority.inspect
+025|workforce|Geplant|–
+030|botany|Kein Modellauftrag|–
+031|botany|Indirekter Bezug|–
+032|botany|Aktion mit Modellwahl|botany.route
+033|botany|Indirekter Bezug|–
+034|lifecycle|Indirekter Bezug|–
+035|lifecycle|Kein Modellauftrag|–
+036|botany|Kein Modellauftrag|–
+037|encyclopedia|Kein Modellauftrag|–
+038|genetics|Geplant|–
+039|research|Kein Modellauftrag|–
+040|resources|Kein Modellauftrag|–
+041|resources|Kein Modellauftrag|–
+042|resources|Teilauskunft|resources.inspect
+043|resources|Kein Modellauftrag|–
+044|networks|Kein Modellauftrag|–
+045|climate|Indirekter Bezug|–
+046|ecology|Indirekter Bezug|–
+047|population|Kein Modellauftrag|–
+048|recycling|Teilauskunft|recycling.inspect
+050|population|Teilauskunft|population.inspect
+051|population|Kein Modellauftrag|–
+052|population|Geplant|–
+053|quality|Geplant|–
+054|production|Geplant|–
+055|relations|Kein Modellauftrag|–
+056|relations|Kein Modellauftrag|–
+057|workforce|Teilauskunft|workforce.inspect
+058|households|Indirekter Bezug|–
+059|relations|Geplant|–
+060|lifecycle|Kein Modellauftrag|–
+061|machines|Teilauskunft|machines.inspect
+062|logistics|Kein Modellauftrag|–
+063|trace|Teilauskunft|trace.inspect
+064|logistics|Teilauskunft|logistics.inspect
+065|market|Aktion mit Modellwahl|market.counter
+066|market|Indirekter Bezug|–
+067|market|Kein Modellauftrag|–
+068|trace|Kein Modellauftrag|–
+069|chains|Teilauskunft|chains.inspect
+070|production|Teilauskunft|production.inspect
+071|analytics|Teilauskunft|analytics.inspect
+072|finance|Teilauskunft|finance.inspect
+073|production|Kein Modellauftrag|–
+074|enterprise|Geplant|–
+075|machines|Geplant|–
+076|machines|Geplant|–
+077|machines|Geplant|–
+078|machines|Geplant|–
+079|automation|Geplant|–
+080|dynamics|Aktion mit Modellwahl|dynamics.outing
+081|intelligence|Technische Anbindung|–
+082|validation|Teilauskunft|validation.inspect
+083|memory|Teilauskunft|memory.inspect
+084|scale|Technische Anbindung|–
+085|market|Aktion mit Modellwahl|market.counter
+086|enterprise|Geplant|–
+087|analytics|Kein Modellauftrag|–
+088|dynamics|Kein Modellauftrag|–
+089|risk|Geplant|–
+090|memory|Geplant|–
+091|botany|Teilauskunft|botany.inspect
+092|relations|Geplant|–
+093|research|Geplant|–
+094|relations|Geplant|–
+100|interaction|Kein Modellauftrag|–
+101|experience|Kein Modellauftrag|–
+102|experience|Kein Modellauftrag|–
+103|climate|Teilauskunft|climate.inspect
+104|experience|Kein Modellauftrag|–
+105|interaction|Kein Modellauftrag|–
+106|space|Kein Modellauftrag|–
+107|experience|Kein Modellauftrag|–
+110|clock|Kein Modellauftrag|–
+111|archive|Kein Modellauftrag|–
+112|archive|Historisch|–
+113|engine|Kein Modellauftrag|–
+114|studio|Kein Modellauftrag|–
+115|development|Kein Modellauftrag|–
+116|content|Geplant|–
+117|lab|Kein Modellauftrag|–
+118|development|Kein Modellauftrag|–
+119|scale|Kein Modellauftrag|–
+120|scale|Kein Modellauftrag|–
+121|register|Kein Modellauftrag|–
+122|validation|Kein Modellauftrag|–
+123|content|Kein Modellauftrag|–
+130|interaction|Kein Modellauftrag|–
+131|interaction|Kein Modellauftrag|–
+132|interaction|Kein Modellauftrag|–
+133|interaction|Kein Modellauftrag|–
+134|interaction|Kein Modellauftrag|–
+135|interaction|Kein Modellauftrag|–
+136|knowledge|Kein Modellauftrag|–
+137|knowledge|Kein Modellauftrag|–
+138|interaction|Kein Modellauftrag|–
+139|interaction|Kein Modellauftrag|–
+140|interaction|Kein Modellauftrag|–
+141|scale|Kein Modellauftrag|–
+142|register|Kein Modellauftrag|–
+007.01|difficulty|Kein Modellauftrag|–
+007.02|difficulty|Kein Modellauftrag|–
+007.03|difficulty|Geplant|–
+007.04|difficulty|Kein Modellauftrag|–
+010.01|objects|Kein Modellauftrag|–
+010.02|objects|Kein Modellauftrag|–
+011.01|space|Kein Modellauftrag|–
+013.01|space|Kein Modellauftrag|–
+015.01|space|Kein Modellauftrag|–
+017.01|objects|Kein Modellauftrag|–
+017.02|objects|Kein Modellauftrag|–
+017.03|objects|Kein Modellauftrag|–
+021.01|engine|Kein Modellauftrag|–
+021.02|engine|Kein Modellauftrag|–
+021.03|engine|Kein Modellauftrag|–
+021.04|engine|Kein Modellauftrag|–
+021.05|engine|Kein Modellauftrag|–
+022.01|botany|Aktion mit Modellwahl|botany.route
+024.01|priority|Indirekter Bezug|–
+024.02|priority|Indirekter Bezug|–
+024.03|priority|Indirekter Bezug|–
+024.04|priority|Indirekter Bezug|–
+025.01|workforce|Geplant|–
+031.01|botany|Indirekter Bezug|–
+031.02|botany|Indirekter Bezug|–
+031.03|botany|Indirekter Bezug|–
+032.01|lifecycle|Teilauskunft|lifecycle.inspect
+032.02|botany|Kein Modellauftrag|–
+032.03|botany|Kein Modellauftrag|–
+032.04|botany|Kein Modellauftrag|–
+032.05|health|Teilauskunft|health.inspect
+032.06|botany|Kein Modellauftrag|–
+032.07|botany|Kein Modellauftrag|–
+032.08|botany|Native Aktion|botany.nurse
+032.09|botany|Kein Modellauftrag|–
+032.10|botany|Kein Modellauftrag|–
+032.11|botany|Kein Modellauftrag|–
+032.12|botany|Aktion mit Modellwahl|botany.route
+034.01|lifecycle|Indirekter Bezug|–
+034.02|lifecycle|Indirekter Bezug|–
+035.01|lifecycle|Kein Modellauftrag|–
+039.01|research|Kein Modellauftrag|–
+039.02|research|Kein Modellauftrag|–
+040.01|resources|Kein Modellauftrag|–
+041.01|resources|Kein Modellauftrag|–
+041.02|resources|Kein Modellauftrag|–
+042.01|resources|Kein Modellauftrag|–
+042.02|resources|Kein Modellauftrag|–
+042.03|resources|Kein Modellauftrag|–
+043.01|resources|Kein Modellauftrag|–
+043.02|resources|Kein Modellauftrag|–
+043.03|resources|Kein Modellauftrag|–
+043.04|resources|Kein Modellauftrag|–
+045.01|climate|Indirekter Bezug|–
+046.01|ecology|Indirekter Bezug|–
+046.02|ecology|Indirekter Bezug|–
+046.03|ecology|Indirekter Bezug|–
+046.04|ecology|Indirekter Bezug|–
+046.05|ecology|Indirekter Bezug|–
+046.06|ecology|Indirekter Bezug|–
+047.01|population|Kein Modellauftrag|–
+048.01|recycling|Kein Modellauftrag|–
+050.01|population|Kein Modellauftrag|–
+050.02|population|Kein Modellauftrag|–
+050.03|population|Kein Modellauftrag|–
+051.01|population|Kein Modellauftrag|–
+055.01|relations|Kein Modellauftrag|–
+060.01|lifecycle|Kein Modellauftrag|–
+060.02|lifecycle|Kein Modellauftrag|–
+062.01|logistics|Kein Modellauftrag|–
+062.02|logistics|Kein Modellauftrag|–
+062.03|logistics|Kein Modellauftrag|–
+062.04|logistics|Geplant|–
+063.01|quality|Teilauskunft|quality.inspect
+063.02|trace|Geplant|–
+064.01|logistics|Indirekter Bezug|–
+064.02|logistics|Teilauskunft|logistics.inspect
+065.01|market|Kein Modellauftrag|–
+065.02|market|Kein Modellauftrag|–
+065.03|market|Kein Modellauftrag|–
+065.04|market|Kein Modellauftrag|–
+065.05|market|Kein Modellauftrag|–
+065.06|market|Kein Modellauftrag|–
+065.07|market|Kein Modellauftrag|–
+065.08|market|Kein Modellauftrag|–
+065.09|market|Kein Modellauftrag|–
+065.10|market|Geplant|–
+065.11|market|Geplant|–
+065.12|market|Geplant|–
+065.13|market|Kein Modellauftrag|–
+065.14|market|Kein Modellauftrag|–
+065.15|market|Kein Modellauftrag|–
+065.16|market|Kein Modellauftrag|–
+065.17|market|Kein Modellauftrag|–
+065.18|market|Kein Modellauftrag|–
+065.19|market|Kein Modellauftrag|–
+065.20|market|Aktion mit Modellwahl|market.counter
+068.01|trace|Kein Modellauftrag|–
+070.01|production|Kein Modellauftrag|–
+072.01|finance|Kein Modellauftrag|–
+072.02|finance|Kein Modellauftrag|–
+072.03|finance|Kein Modellauftrag|–
+072.04|finance|Geplant|–
+080.01|dynamics|Aktion mit Modellwahl|dynamics.outing
+080.02|dynamics|Teilauskunft|dynamics.inspect
+081.01|intelligence|Technische Anbindung|–
+081.02|intelligence|Technische Anbindung|–
+082.01|validation|Technische Anbindung|–
+082.02|validation|Technische Anbindung|–
+083.01|memory|Historisch|–
+083.02|memory|Teilauskunft|memory.inspect
+084.01|scale|Technische Anbindung|–
+085.01|market|Aktion mit Modellwahl|market.counter
+091.01|risk|Teilauskunft|risk.inspect
+091.02|botany|Teilauskunft|botany.inspect
+100.01|interaction|Kein Modellauftrag|–
+101.01|experience|Kein Modellauftrag|–
+101.02|experience|Kein Modellauftrag|–
+101.03|experience|Kein Modellauftrag|–
+101.04|experience|Kein Modellauftrag|–
+102.01|experience|Kein Modellauftrag|–
+102.02|experience|Kein Modellauftrag|–
+103.01|climate|Indirekter Bezug|–
+103.02|climate|Indirekter Bezug|–
+103.03|climate|Indirekter Bezug|–
+103.04|climate|Indirekter Bezug|–
+103.05|climate|Indirekter Bezug|–
+103.06|climate|Indirekter Bezug|–
+106.01|space|Kein Modellauftrag|–
+111.01|archive|Kein Modellauftrag|–
+111.02|archive|Kein Modellauftrag|–
+111.03|archive|Kein Modellauftrag|–
+111.04|archive|Kein Modellauftrag|–
+115.01|development|Kein Modellauftrag|–
+117.01|lab|Kein Modellauftrag|–
+117.02|lab|Kein Modellauftrag|–
+117.03|lab|Kein Modellauftrag|–
+117.04|lab|Geplant|–
+117.05|lab|Kein Modellauftrag|–
+117.06|lab|Kein Modellauftrag|–
+117.07|lab|Technische Anbindung|–
+131.01|interaction|Kein Modellauftrag|–
+132.01|interaction|Kein Modellauftrag|–
+132.02|interaction|Technische Anbindung|–
+133.01|interaction|Kein Modellauftrag|–
+134.01|interaction|Kein Modellauftrag|–
+134.02|interaction|Kein Modellauftrag|–
+136.01|knowledge|Kein Modellauftrag|–
+136.02|knowledge|Kein Modellauftrag|–
+136.03|knowledge|Kein Modellauftrag|–
+136.04|knowledge|Kein Modellauftrag|–
+136.05|knowledge|Kein Modellauftrag|–
+136.06|knowledge|Kein Modellauftrag|–
+137.01|knowledge|Kein Modellauftrag|–
+138.01|interaction|Kein Modellauftrag|–
+138.02|interaction|Kein Modellauftrag|–
+139.01|interaction|Kein Modellauftrag|–

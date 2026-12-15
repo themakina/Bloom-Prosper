@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.2.0.28 · Bloom Intelligence
+
+- Hofstand mit Gegenangeboten, echten Lieferungen und wiederaufnehmbaren Zusagen. Getrennter Gesprächsverlauf je Hof und Haushalt.
+- Tagesplanung mit Wetter, Wegen und Begegnungen. Pflanzenschutz und Vergleich der Pflegewege nutzen den bestehenden Spielkern.
+- Optionaler lokaler Modellanschluss mit Freigaben, Warteschlange und geprüfter Auswahl. Das Startskript lädt nur auf ausdrücklichen Wunsch herunter.
+- [Spielwege](WEITENTAL.md) · [Stand je Funktion](docs/Hofgarten/KI.tsv) · [Prüfungen und Grenzen](docs/Weitental2/TESTING.md)
+
 ## 0.2.0.27 · Lebendige Gärten
 
 - Sonnenbahn, Wetterlicht, acht Oberflächensätze, Blatt- und Fruchtformen, Wind, Wasser, Marktstände, Hausdetails, Arbeitsgriffe und Hühnerbewegungen.
