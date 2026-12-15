@@ -91,7 +91,7 @@ public sealed partial class Valley
         foreach(var t in F.Tiles)
             if(t.Crop!=""&&!t.Ready&&occupied?.Contains(t.Id)!=true)yield return t;
     }
-    bool CanStudy(){
+    internal bool CanStudy(){
         if(Diary.Trials?.Runs.Count>0)return true;
         HashSet<string>? crops=null;
         foreach(var t in StudyBeds())if(!(crops??=new()).Add(t.Crop))return true;

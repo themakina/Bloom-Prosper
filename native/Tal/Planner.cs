@@ -40,6 +40,17 @@ public partial class Hud
     }
     void Marks(){
         bool land=App.Panel=="land";
+        SeedMarkers();
+        ParcelMarkers(land);
+        if(land)return;
+        if(App.Tool=="terrain")Topography();
+        FarmMarkers();
+        IrrigationMarkers();
+        PlacementMarkers();
+        PersonMarkers();
+    }
+
+    void SeedMarkers(){
         if(App.Tool=="sow" && App.Hover is Cell plantCell && V.At(plantCell) is {Grows:true,Owner:0} target && F.Find(target.Id) is {Crop:""}){
             var pattern=Planting.For(Valley.Content.Goods[App.Crop],App.Density);
             bool enough=V.FreeSeed(App.Crop)>=pattern.Portions;
@@ -55,6 +66,9 @@ public partial class Hud
             }
             Mark(WorldView.Locate(target)+Vector3.Up*1.1f,enough?$"{pattern.Plants} Plätze · {pattern.Portions} × Saat":"Saatgut fehlt",Pine,enough?Ochre:Coral,178);
         }
+    }
+
+    void ParcelMarkers(bool land){
         if(land||App.Tool is "build" or "hoe" or "terrain"||View.Distance>= MapZoom){
             foreach(var p in S.Land.Where(p=>land||p.Owner==0||View.Distance>=MapZoom)){
                 int x=p.Key.X*24,z=p.Key.Z*24;
@@ -65,91 +79,100 @@ public partial class Hud
                     Mark(new(x,.1f,z),p.Owner==0?"Mein Hof":p.Owner==1?S.Village:$"{Euro.Show(p.Price)}",Pine,color,126);
             }
         }
-        if(!land){
-            if(App.Tool=="terrain")Topography();
-            if(View.Distance<54&&App.Panel is "" or "info"){
-                foreach(var f in S.Flocks.Where(f=>f.Birds.Count>0||f.Eggs.Count>0)){
-                    bool hungry=f.Need>f.Feed||f.Need>f.Water;
-                    if(hungry||f.Eggs.Count>0||f.Brood>0)
-                        Mark(WorldView.Locate(V.By(f.Id)!)+Vector3.Up*3.1f,hungry?"Versorgung offen":f.Eggs.Count>0?$"{f.Eggs.Count} im Nest":"Brut läuft",Pine,hungry?Coral:Ochre,hungry?149:105);
-                }
-                foreach(var w in S.Workshops.Where(w=>w.Ready.Count>0))
-                    Mark(WorldView.Locate(V.By(w.Id)!)+Vector3.Up*4.3f,$"{w.Ready.Count} abholbereit",Pine,Ochre,134);
+    }
+
+    void FarmMarkers(){
+        if(View.Distance<54&&App.Panel is "" or "info"){
+            foreach(var f in S.Flocks.Where(f=>f.Birds.Count>0||f.Eggs.Count>0)){
+                bool hungry=f.Need>f.Feed||f.Need>f.Water;
+                if(hungry||f.Eggs.Count>0||f.Brood>0)
+                    Mark(WorldView.Locate(V.By(f.Id)!)+Vector3.Up*3.1f,hungry?"Versorgung offen":f.Eggs.Count>0?$"{f.Eggs.Count} im Nest":"Brut läuft",Pine,hungry?Coral:Ochre,hungry?149:105);
             }
-            foreach(var tree in S.Trees.Where(t=>t.Fruit>0))Mark(WorldView.Locate(V.By(tree.Id)!)+Vector3.Up*4.8f,$"{tree.Fruit} Äpfel",Pine,Ochre,88);
-            if(App.Panel=="zones")foreach(var id in App.GroupIds){
-                if(V.By(id) is {} marked)Outline(marked,Ochre,.26f,3.8f);
-            }
-            if(App.Target is {} s){
-                if(s.Solid&&Site.Rotatable(s.Kind))Boundary(s.Door.X,s.Door.Z,1,1,Ochre,.22f,2);
-                else Outline(s,Ochre,.06f,2);
-            }
-            if(App.Overlay is "trial" or "salt"&&App.Tool=="look")FieldMarks();
-            else if(App.Overlay is "water" or "ready"||App.Tool is "water" or "harvest"){
-                bool wet=App.Overlay=="water"||App.Tool=="water";
-                foreach(var b in S.Sites.Where(q=>q.Grows)){
-                    var bed=F.Find(b.Id)!;
-                    float ratio=bed.Crop==""?0:(float)bed.Age/Valley.Content.Goods[bed.Crop].Days;
-                    var color=wet?bed.Crop==""?(bed.Soil.Moisture>0?Ice:Milk):V.Game.Wet(bed)?Ice:Coral:bed.Ready?Ochre:Mint;
-                    Outline(b,color,.19f,1.8f);
-                    if(View.Distance<33){
-                        decimal dose=App.Tool=="water"&&b.Owner==0&&!InvalidAmount("water.litres")
-                            ?S.Water.Preview(bed,App.IrrigationLitres==null?App.IrrigationGoal:null,App.IrrigationLitres).Given:0;
-                        string caption=wet?V.Game.Moisture(bed)+" %":bed.Ready?"Reif":$"{ratio*100:0} %";
-                        if(dose>0)caption+="  +"+Litres(dose);
-                        Mark(WorldView.Locate(b)+Vector3.Up*.75f,caption,Pine,color,dose>0?101:59);
-                    }
-                }
-            }
-            if(App.Tool=="build"&&App.Plan=="pump"||App.Target?.Kind=="pump"){
-                var centre=App.Target?.Kind=="pump"?App.Target:(App.Anchor??App.Hover) is Cell h?App.Proposed(h):null;
-                if(centre!=null){
-                    var pts=Enumerable.Range(0,49).Select(i=>WorldView.Locate(centre)+Vector3.Up*.25f+Vector3.Right.Rotated(Vector3.Up,i*Mathf.Tau/48)*(App.Station?.Radius??(centre.Id==V.Pump?.Id?S.Water.Settings().Radius:6))).Select(View.OnGround).ToArray();
-                    if(pts.All(p=>!View.Eye.IsPositionBehind(p)))DrawPolyline(pts.Select(p=>View.Eye.UnprojectPosition(p)).ToArray(),Ice,2,true);
-                }
-            }
-            if(App.Drawing&&App.Draft!=null){SketchMarks();if(App.Nodes)DrawPoints();}
-            if((App.Anchor!=null||!Covered(GetLocalMousePosition()))&&App.placement is Cell c&&App.Draft==null){
-                if(App.Tool=="terrain"){}
-                else if(App.Tool=="build"){
-                    var b=App.Proposed(c);
-                    if(App.LaneTool){
-                        SketchMarks();
-                    }else{
-                        var status=App.SiteCheck(b);var tint=!status.Ok?Coral:F.Money>=V.BuildCost(b,App.Moving)?Mint:Ochre;
-                        if(b.Angled&&App.Anchor!=null){
-                            foreach(var cell in b.Cells())Boundary(cell.X,cell.Z,1,1,new Color(tint,.25f),.048f,.7f);
-                        }
-                        Outline(b,tint,.28f,3.8f);
-                        ShowApproach(b);
-                        if(b.Entrance)Boundary(b.Door.X,b.Door.Z,1,1,Ochre,.5f);
-                        if(!status.Ok)Mark(WorldView.Locate(b),status.Message,Pine,Coral,334);
-                    }
-                }else if(App.Tool=="hoe"){
-                    SketchMarks();
-                }else if(App.Tool=="zones"&&App.Drag is Cell start){
-                    var paint=App.ZoneFootprint(start,c);
-                    foreach(var b in S.Sites.Where(b=>b.Grows&&b.Owner==0&&b.Cells().Any(paint.Contains)))
-                        Outline(b,App.GroupIds.Contains(b.Id)?Coral:Mint,.31f,3.8f);
-                }else if(App.Drag is Cell a&&App.Tool!="look"){
-                    Boundary(Math.Min(a.X,c.X),Math.Min(a.Z,c.Z),Math.Abs(a.X-c.X)+1,Math.Abs(a.Z-c.Z)+1,Mint,.2f);
-                }else if(V.At(c) is {} at&&at.Kind!="path"){
-                    Outline(at,White,.08f);
-                }
-            }
-            if((App.Tool=="hoe"||App.Tool=="look"&&!View.InCloseUp)&&App.Panel is not ("morning" or "route"))
-                foreach(var pending in V.Player.Jobs.Where(j=>j.Tool=="hoe"))
-                    Boundary(pending.Goal.X,pending.Goal.Z,2,2,Ochre,.18f,1.7f);
-            if(!View.InCloseUp&&App.Panel is not ("morning" or "route")&&(View.Distance>18||V.Busy)){
-                Mark(WorldView.Locate(V.Player)+Vector3.Up*2.08f,S.Name,Pine,Milk,Math.Clamp(48+S.Name.Length*6,76,151));
-                if(V.Shift)Mark(WorldView.Locate(V.Helper)+Vector3.Up*2.08f,"Mira",Deep,Ochre,68);
-            }
-            foreach(var resident in V.Buyers){
-                if(!View.Tracking(resident))continue;
-                Mark(WorldView.Locate(resident)+Vector3.Up*2.08f,resident.Name+"  ·  "+V.Whereabouts(resident),Pine,Milk,206);
-            }
-            if(View.Distance>30)Mark(WorldView.Locate(V.Market)+Vector3.Up*3.5f,S.Village+"  ·  Markt",Pine,Milk,157);
+            foreach(var w in S.Workshops.Where(w=>w.Ready.Count>0))
+                Mark(WorldView.Locate(V.By(w.Id)!)+Vector3.Up*4.3f,$"{w.Ready.Count} abholbereit",Pine,Ochre,134);
         }
+        foreach(var tree in S.Trees.Where(t=>t.Fruit>0))Mark(WorldView.Locate(V.By(tree.Id)!)+Vector3.Up*4.8f,$"{tree.Fruit} Äpfel",Pine,Ochre,88);
+        if(App.Panel=="zones")foreach(var id in App.GroupIds){
+            if(V.By(id) is {} marked)Outline(marked,Ochre,.26f,3.8f);
+        }
+        if(App.Target is {} s){
+            if(s.Solid&&Site.Rotatable(s.Kind))Boundary(s.Door.X,s.Door.Z,1,1,Ochre,.22f,2);
+            else Outline(s,Ochre,.06f,2);
+        }
+    }
+
+    void IrrigationMarkers(){
+        if(App.Overlay is "trial" or "salt"&&App.Tool=="look")FieldMarks();
+        else if(App.Overlay is "water" or "ready"||App.Tool is "water" or "harvest"){
+            bool wet=App.Overlay=="water"||App.Tool=="water";
+            foreach(var b in S.Sites.Where(q=>q.Grows)){
+                var bed=F.Find(b.Id)!;
+                float ratio=bed.Crop==""?0:(float)bed.Age/Valley.Content.Goods[bed.Crop].Days;
+                var color=wet?bed.Crop==""?(bed.Soil.Moisture>0?Ice:Milk):V.Game.Wet(bed)?Ice:Coral:bed.Ready?Ochre:Mint;
+                Outline(b,color,.19f,1.8f);
+                if(View.Distance<33){
+                    decimal dose=App.Tool=="water"&&b.Owner==0&&!InvalidAmount("water.litres")
+                        ?S.Water.Preview(bed,App.IrrigationLitres==null?App.IrrigationGoal:null,App.IrrigationLitres).Given:0;
+                    string caption=wet?V.Game.Moisture(bed)+" %":bed.Ready?"Reif":$"{ratio*100:0} %";
+                    if(dose>0)caption+="  +"+Litres(dose);
+                    Mark(WorldView.Locate(b)+Vector3.Up*.75f,caption,Pine,color,dose>0?101:59);
+                }
+            }
+        }
+        if(App.Tool=="build"&&App.Plan=="pump"||App.Target?.Kind=="pump"){
+            var centre=App.Target?.Kind=="pump"?App.Target:(App.Anchor??App.Hover) is Cell h?App.Proposed(h):null;
+            if(centre!=null){
+                var pts=Enumerable.Range(0,49).Select(i=>WorldView.Locate(centre)+Vector3.Up*.25f+Vector3.Right.Rotated(Vector3.Up,i*Mathf.Tau/48)*(App.Station?.Radius??(centre.Id==V.Pump?.Id?S.Water.Settings().Radius:6))).Select(View.OnGround).ToArray();
+                if(pts.All(p=>!View.Eye.IsPositionBehind(p)))DrawPolyline(pts.Select(p=>View.Eye.UnprojectPosition(p)).ToArray(),Ice,2,true);
+            }
+        }
+    }
+
+    void PlacementMarkers(){
+        if(App.Drawing&&App.Draft!=null){SketchMarks();if(App.Nodes)DrawPoints();}
+        if((App.Anchor!=null||!Covered(GetLocalMousePosition()))&&App.placement is Cell c&&App.Draft==null){
+            if(App.Tool=="terrain"){}
+            else if(App.Tool=="build"){
+                var b=App.Proposed(c);
+                if(App.LaneTool){
+                    SketchMarks();
+                }else{
+                    var status=App.SiteCheck(b);var tint=!status.Ok?Coral:F.Money>=V.BuildCost(b,App.Moving)?Mint:Ochre;
+                    if(b.Angled&&App.Anchor!=null){
+                        foreach(var cell in b.Cells())Boundary(cell.X,cell.Z,1,1,new Color(tint,.25f),.048f,.7f);
+                    }
+                    Outline(b,tint,.28f,3.8f);
+                    ShowApproach(b);
+                    if(b.Entrance)Boundary(b.Door.X,b.Door.Z,1,1,Ochre,.5f);
+                    if(!status.Ok)Mark(WorldView.Locate(b),status.Message,Pine,Coral,334);
+                }
+            }else if(App.Tool=="hoe"){
+                SketchMarks();
+            }else if(App.Tool=="zones"&&App.Drag is Cell start){
+                var paint=App.ZoneFootprint(start,c);
+                foreach(var b in S.Sites.Where(b=>b.Grows&&b.Owner==0&&b.Cells().Any(paint.Contains)))
+                    Outline(b,App.GroupIds.Contains(b.Id)?Coral:Mint,.31f,3.8f);
+            }else if(App.Drag is Cell a&&App.Tool!="look"){
+                Boundary(Math.Min(a.X,c.X),Math.Min(a.Z,c.Z),Math.Abs(a.X-c.X)+1,Math.Abs(a.Z-c.Z)+1,Mint,.2f);
+            }else if(V.At(c) is {} at&&at.Kind!="path"){
+                Outline(at,White,.08f);
+            }
+        }
+        if((App.Tool=="hoe"||App.Tool=="look"&&!View.InCloseUp)&&App.Panel is not ("morning" or "route"))
+            foreach(var pending in V.Player.Jobs.Where(j=>j.Tool=="hoe"))
+                Boundary(pending.Goal.X,pending.Goal.Z,2,2,Ochre,.18f,1.7f);
+    }
+
+    void PersonMarkers(){
+        if(!View.InCloseUp&&App.Panel is not ("morning" or "route")&&(View.Distance>18||V.Busy)){
+            Mark(WorldView.Locate(V.Player)+Vector3.Up*2.08f,S.Name,Pine,Milk,Math.Clamp(48+S.Name.Length*6,76,151));
+            if(V.Shift)Mark(WorldView.Locate(V.Helper)+Vector3.Up*2.08f,"Mira",Deep,Ochre,68);
+        }
+        foreach(var resident in V.Buyers){
+            if(!View.Tracking(resident))continue;
+            Mark(WorldView.Locate(resident)+Vector3.Up*2.08f,resident.Name+"  ·  "+V.Whereabouts(resident),Pine,Milk,206);
+        }
+        if(View.Distance>30)Mark(WorldView.Locate(V.Market)+Vector3.Up*3.5f,S.Village+"  ·  Markt",Pine,Milk,157);
     }
     const int MapZoom=60;
     const int Right=1186,Left=1206,Span=347;

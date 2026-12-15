@@ -430,47 +430,56 @@ public partial class Main:Node3D
         if(e is InputEventMouseButton{Pressed:true})Ui.ClearCursor();
         if(e is InputEventMouseButton click&&click.Pressed&&Ui.Editing&&!Field.Visible&&!Ui.FieldAt(click.Position)){Ui.DismissEdit();if(!Ui.Covered(click.Position))return;}
         if(e is InputEventMouseButton button&&button.Pressed&&Ui.FieldAt(button.Position))return;
-        if(e is InputEventKey k&&k.Pressed&&!k.Echo){
-            if(Ui.Editing&&!Field.Visible){if(k.Keycode==Key.Escape){Ui.DismissEdit();GetViewport().SetInputAsHandled();}return;}
-            if(Listening&&ShortcutEvent(k))return;
-            if(!MustChoose&&!Field.Visible&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}
-            if(Panel is "morning" or "route"&&k.Keycode is Key.Space or Key.Key1 or Key.Key2 or Key.Key3)return;
-            if(k.Keycode==Key.Escape){
-                if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}
-                if(MustChoose||CancelDrawing())return;
-                if(Panel!=""||Tool!="look")Open("");else Open("options");
-                return;
-            }
-            if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null||MustChoose)return;
-            if(Nodes&&k.Keycode==Key.Delete){RemovePoint();return;}
-            if(Nodes&&k.CtrlPressed&&k.Keycode==Key.Y&&HasRedo){StepPoint(true);return;}
-            if(k.CtrlPressed&&k.Keycode==Key.Z){if(Drawing)UndoDrawing();else CancelDrawing();return;}
-            if(k.CtrlPressed&&k.Keycode==Key.Y){if(redo!=null)RevisePlan();else ResumeDraft?.Invoke();return;}
-            if(k.Keycode==Key.Enter){
-                if(Selection!=null)StartEarth();else if(Draft!=null)ConfirmStroke();else if(Anchor!=null)Place();
-                return;
-            }
-            if(ShortcutEvent(k))return;
-            switch(k.Keycode){
-                case Key.F3:ShowMeter();break;
-                case Key.F7:ExportMeasurement();break;
-                case Key.F10:SwitchPhoto();break;
-                case Key.F2:Open("profiles");break;
-                case Key.F5:Save();break;
-                case Key.F9:RequestLoad(Slot);break;
-                case Key.F1:Ui.Explain();break;
-                case Key.Space:Paused=!Paused;break;
-                case Key.R:PlanTurn=(PlanTurn+1)%4;RefreshSite();break;
-                case Key.Key1:SpeedMode(1);break;
-                case Key.Key2:SpeedMode(2);break;
-                case Key.Key3:SpeedMode(4);break;
-                case Key.F11:DisplayServer.WindowSetMode(DisplayServer.WindowGetMode()==DisplayServer.WindowMode.Fullscreen?DisplayServer.WindowMode.Windowed:DisplayServer.WindowMode.Fullscreen);break;
-            }
-        }
+        if(e is InputEventKey {Pressed:true,Echo:false} k){HandleKey(k);return;}
         if(e is InputEventMouseMotion move){
             Hover=ToCell(move.Position);Sample(Hover,Ui.Covered(move.Position));
         }
-        if(e is not InputEventMouseButton m)return;
+        if(e is InputEventMouseButton m)HandlePointer(m);
+    }
+
+    void HandleKey(InputEventKey k){
+        if(Ui.Editing&&!Field.Visible){if(k.Keycode==Key.Escape){Ui.DismissEdit();GetViewport().SetInputAsHandled();}return;}
+        if(Listening&&ShortcutEvent(k))return;
+        if(!MustChoose&&!Field.Visible&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}
+        if(Panel is "morning" or "route"&&k.Keycode is Key.Space or Key.Key1 or Key.Key2 or Key.Key3)return;
+        if(k.Keycode==Key.Escape){
+            if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}
+            if(MustChoose||CancelDrawing())return;
+            if(Panel!=""||Tool!="look")Open("");else Open("options");
+            return;
+        }
+        if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null||MustChoose)return;
+        if(Nodes&&k.Keycode==Key.Delete){RemovePoint();return;}
+        if(Nodes&&k.CtrlPressed&&k.Keycode==Key.Y&&HasRedo){StepPoint(true);return;}
+        if(k.CtrlPressed&&k.Keycode==Key.Z){if(Drawing)UndoDrawing();else CancelDrawing();return;}
+        if(k.CtrlPressed&&k.Keycode==Key.Y){if(redo!=null)RevisePlan();else ResumeDraft?.Invoke();return;}
+        if(k.Keycode==Key.Enter){
+            if(Selection!=null)StartEarth();else if(Draft!=null)ConfirmStroke();else if(Anchor!=null)Place();
+            return;
+        }
+        if(ShortcutEvent(k))return;
+        RunHotkey(k.Keycode);
+    }
+
+    void RunHotkey(Key key){
+        switch(key){
+            case Key.F3:ShowMeter();break;
+            case Key.F7:ExportMeasurement();break;
+            case Key.F10:SwitchPhoto();break;
+            case Key.F2:Open("profiles");break;
+            case Key.F5:Save();break;
+            case Key.F9:RequestLoad(Slot);break;
+            case Key.F1:Ui.Explain();break;
+            case Key.Space:Paused=!Paused;break;
+            case Key.R:PlanTurn=(PlanTurn+1)%4;RefreshSite();break;
+            case Key.Key1:SpeedMode(1);break;
+            case Key.Key2:SpeedMode(2);break;
+            case Key.Key3:SpeedMode(4);break;
+            case Key.F11:DisplayServer.WindowSetMode(DisplayServer.WindowGetMode()==DisplayServer.WindowMode.Fullscreen?DisplayServer.WindowMode.Windowed:DisplayServer.WindowMode.Fullscreen);break;
+        }
+    }
+
+    void HandlePointer(InputEventMouseButton m){
         if(m.ButtonIndex==MouseButton.Left&&!m.Pressed){
             if(pressWorld&&Drag is Cell from&&ToCell(m.Position) is Cell to&&!Ui.Covered(m.Position))Use(from,to);
             else if(pressWorld&&Drawing)ResetDrawing();
