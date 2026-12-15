@@ -18,7 +18,7 @@ Verbindlich für das ganze Repository und jede Folgesitzung ist [DEVELOPMENT_STA
 
 ## Öffentliche GitHub-Seiten pflegen
 
-Bei jedem Arbeitspaket die betroffenen Seiten im selben Commit wie die zugehörigen Änderungen oder vor der Freigabe mitpflegen. Prüfe [Startseite](README.md), [Einstieg](WEITENTAL.md), [Spieltipps](docs/Weitental2/SPIELTIPPS.md), [Vorschau](vorschau/README.md) und [Änderungen](CHANGELOG.md). Unveränderte Inhalte brauchen keine Neufassung.
+Bei jedem Arbeitspaket die betroffenen Seiten im selben Commit wie die zugehörigen Änderungen oder vor der Freigabe mitpflegen. Prüfe [Startseite](README.md), [Einstieg](WEITENTAL.md), [Spieltipps](docs/Weitental2/SPIELTIPPS.md), [Verkauf und Kühlung](docs/Weitental2/FRISCHE.md), [Vorschau](vorschau/README.md) und [Änderungen](CHANGELOG.md). Unveränderte Inhalte brauchen keine Neufassung.
 
 - Schreibe für Menschen, die das Spiel zum ersten Mal sehen. Verwende einen Seitentitel und kurze Zwischenüberschriften, die ein Spielziel oder eine konkrete Frage benennen. Interne Dateinamen, Prüfnummern und Versionsfolgen gehören in die technischen Unterlagen oder den Änderungsverlauf.
 - Halte den Download, den ersten Spielschritt und die Hilfe direkt erreichbar. Gliedere längere Seiten mit Sprunglinks und Rückwegen. Prüfe Lesbarkeit auf schmalen Bildschirmen, beschreibende Links und Alternativtexte. Nutze vorhandene Spielgrafiken sparsam. Keine Screenshots, Videos oder externen Zähler.

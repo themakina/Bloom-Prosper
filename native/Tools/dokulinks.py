@@ -13,7 +13,7 @@ PAGES = ("README.md", "WEITENTAL.md", "docs/Weitental2/SPIELTIPPS.md",
          "vorschau/README.md", "CHANGELOG.md", "PROJECT_STATUS.md", "ROADMAP.md",
          "BUILD_WINDOWS.md", "TESTING.md", "ARCHITECTURE.md", "BESTANDSSCHUTZ.md",
          "AGENTS.md", "DEVELOPMENT_STANDARDS.md", "docs/Weitental2/GRAFIK.md",
-         "docs/Weitental2/TESTING.md")
+         "docs/Weitental2/TESTING.md", "docs/Weitental2/FRISCHE.md")
 LINK = re.compile(r'\]\(([^)\s]+)\)|<img\b[^>]*\bsrc="([^"]+)"')
 HEADING = re.compile(r"^(#{1,6})\s+(.+)$")
 
