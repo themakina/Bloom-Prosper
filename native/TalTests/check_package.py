@@ -1,6 +1,7 @@
 """Check the packed Windows export without starting it. Python 3, no dependencies."""
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
+import re
 import struct
 import sys
 import zipfile
@@ -11,8 +12,33 @@ def require(value, detail):
         raise ValueError(detail)
 
 
+def surface_inventory():
+    root = Path(__file__).parents[1]
+    licence = (root/"Licenses/Poly-Haven.txt").read_text(encoding="utf-8")
+    ids = re.findall(r"^https://polyhaven.com/a/(\w+)$", licence, re.M)
+    require(len(ids) == len(set(ids)) >= 10 and "CC0 1.0" in licence, "Oberflächenquellen")
+    expected = set()
+    for key in ids:
+        for role in ["diff", "nor_gl", "rough"] + (["ao", "disp"] if key == "mixed_stone_tiles" else []):
+            large = key == "fine_grained_wood" or key == "mixed_stone_tiles" and role == "diff"
+            name = "col" if role == "diff" and key == "fine_grained_wood" else role
+            expected.add(f"{key}_{name}_{2 if large else 1}k.jpg")
+    folder = root/"Tal/Surfaces"
+    textures = sorted(folder.glob("*.jpg"))
+    require({p.name for p in textures} == expected, "Fehlende oder verwaiste Oberflächen")
+    require({p.stem for p in folder.glob("*.jpg.import")} == expected, "Importzuordnung")
+    require(len({sha256(t.read_bytes()).digest() for t in textures}) == len(expected), "Doppelte Karte")
+    for texture in textures:
+        params = texture.with_suffix(".jpg.import").read_text(encoding="utf-8").splitlines()
+        normal = "_nor_gl_" in texture.name
+        require("mipmaps/generate=true" in params and "compress/mode=2" in params
+                and f"compress/normal_map={int(normal)}" in params, "Importparameter "+texture.name)
+    print("OK Materialquellen ·", len(ids), "CC0-Sätze mit Import, Kanalbelegung und eindeutigen Daten")
+    return textures
+
+
 def verify(file, compare=False):
-    base = "Bloom-Prosper-0.2.0.28-Windows-x64/"
+    base = "Bloom-Prosper-0.2.0.29-Windows-x64/"
     runtime = "data_BloomAndProsper_windows_x86_64/"
     with zipfile.ZipFile(file) as package:
         members = package.infolist()
@@ -43,12 +69,13 @@ def verify(file, compare=False):
         require(exe[:2] == b"MZ" and exe[start:start+4] == b"PE\0\0", "Kein PE")
         require(struct.unpack_from("<H", exe, start + 4)[0] == 0x8664, "Kein AMD64")
         require(struct.unpack_from("<H", exe, start + 24)[0] == 0x20b, "Kein PE32+")
-        for text in ("Bloom & Prosper", "0.2.0.28"):
+        for text in ("Bloom & Prosper", "0.2.0.29"):
             require(text.encode("utf-16le") in exe, "Versionsressource fehlt " + text)
         pck = package.read(base+"BloomAndProsper.pck")
         require(pck.startswith(b"GDPC"), "Godot Pack")
-        textures = sorted((Path(__file__).parents[1]/"Tal/Surfaces").glob("*.jpg"))
-        require(len(textures) >= 32, "Unvollständiger Satz Oberflächen")
+        textures = surface_inventory()
+        require(package.read(base+"Licenses/Poly-Haven.txt") ==
+                (Path(__file__).parents[1]/"Licenses/Poly-Haven.txt").read_bytes(), "Lizenzstand")
         for texture in textures:
             settings = texture.with_suffix(".jpg.import").read_text(encoding="utf-8").splitlines()
             path = next((line.split('"')[1] for line in settings if line.startswith("path.s3tc=")), "")
