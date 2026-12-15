@@ -15,6 +15,7 @@ public partial class WorldView
     internal void ApplyVisuals(VisualSettings settings)
     {
         waterDetail=settings[Choice.Water];
+        RenderingServer.GlobalShaderParameterSet("bp_reflections",(float)settings[Choice.Reflections]);
         lightQuality=settings[Choice.Lighting];
         sun.DirectionalShadowMaxDistance=settings[Choice.Distance] switch{0=>38,1=>72,2=>105,_=>145};
         sun.DirectionalShadowBlendSplits=lightQuality>=1;
@@ -71,6 +72,10 @@ public partial class WorldView
         env.FogDensity=.00128f+.00145f*overcast+.0068f*mist+.00058f*gold;
         env.FogHeightDensity=.0085f*mist+sky.Morning*.00085f*(1-.6f*overcast);
         weather.SkyLight(sky,overcast,Eye.Far);
+        var d=sky.Direction;
+        RenderingServer.GlobalShaderParameterSet("bp_light",new Vector4(d.X,d.Y,d.Z,day));
+        RenderingServer.GlobalShaderParameterSet("bp_weather",new Vector4(v.S.Water.OpenGround*.01f,
+            weather.Rain,v.F.Weather=="snow"?1:0,overcast));
         // Keep cultivar, grass and tree responses aligned with the same weather.
         float wind=v.F.Weather switch{"rain"=>1.19f,"snow"=>.76f,"cloud"=>.66f,"mist"=>.19f,_=>.44f};
         Crops.Breeze(new(wind,Mathf.Round(weather.Rain*10)*.1f,v.F.Season==3?1:0,v.F.Weather=="snow"?1:0));

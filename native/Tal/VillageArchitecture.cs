@@ -32,23 +32,43 @@ public static partial class Architecture
     // Only the two emissive surfaces vary with the household. Tiles and walls are shared.
     internal sealed class Interior
     {
-        readonly List<(StandardMaterial3D pane,float max)> panes=[];
+        readonly List<StandardMaterial3D> linen=[];
+        readonly List<ShaderMaterial> glass=[];
         int last=-1;
         public float Level=>Math.Max(0,last)/64f;
-        public Interior(MeshInstance3D house){
+        readonly SpotLight3D spill=new(){
+            Name="Fensterschein",RotationDegrees=new(-64,180,0),
+            LightColor=new Color("ffbe7d"),SpotRange=2.89f,SpotAngle=46,
+            SpotAttenuation=1.45f,ShadowEnabled=false,DistanceFadeEnabled=true,
+            DistanceFadeBegin=19,DistanceFadeLength=9,Visible=false
+        };
+        public Interior(MeshInstance3D house,float front){
+            spill.Position=new(-.53f,2.036f,front+.365f);
+            house.AddChild(spill);
             for(int i=0;i<house.Mesh.GetSurfaceCount();i++){
+                if(house.Mesh.SurfaceGetMaterial(i) is ShaderMaterial window&&window.ResourceName=="Fenster"){
+                    var pane=(ShaderMaterial)window.Duplicate();
+                    pane.SetShaderParameter("lamp",0f);
+                    house.SetSurfaceOverrideMaterial(i,pane);glass.Add(pane);
+                    continue;
+                }
                 if(house.Mesh.SurfaceGetMaterial(i) is not StandardMaterial3D src||!src.EmissionEnabled)continue;
                 var local=(StandardMaterial3D)src.Duplicate();
                 local.EmissionEnergyMultiplier=0;
                 house.SetSurfaceOverrideMaterial(i,local);
-                panes.Add((local,src==Material(Coat.Pane)?.96f:.54f));
+                linen.Add(local);
             }
         }
-        public void Set(bool home,float daylight){
+        public bool Spill=>spill.Visible;
+        public void Set(bool home,float daylight,int quality){
+            bool visible=quality>0&&home&&daylight<.5f;
+            if(visible!=spill.Visible)spill.Visible=visible;
             int next=home?Mathf.RoundToInt((1-Mathf.SmoothStep(.025f,.51f,daylight))*64):0;
             if(last==next)return;
             last=next;
-            foreach(var p in panes)p.pane.EmissionEnergyMultiplier=Level*p.max;
+            spill.LightEnergy=Level*1.63f;
+            foreach(var p in linen)p.EmissionEnergyMultiplier=Level*.54f;
+            foreach(var p in glass)p.SetShaderParameter("lamp",Level*.96f);
         }
     }
 
@@ -78,7 +98,7 @@ public static partial class Architecture
             float ex=w/2,ez=d/2;
             Box(0,.15f,0,w+.082f,.37f,d+.09f,brick?new("625d57"):new("918c80"),Coat.Mineral);
             Box(0,.343f,0,w+.108f,.041f,d+.1f,new("c0baac"),Coat.Mineral);
-            var coat=brick?Coat.Brick:Coat.Mineral;
+            var coat=brick?Coat.Brick:Coat.Lime;
             if(brick)wall=new(new[]{"fff0e4","eaebb8","e1d5cc","ffdbb3","e2e0db"}[k]);
             for(int i=0;i<4;i++){
                 bool wide=i%2==0,gable=wide==brick,front=i==0;
@@ -154,6 +174,7 @@ public static partial class Architecture
                 if(brick&&i==1)Bicycle();
                 if(inn&&i==3)Trellis(0,4.611f,.134f);
                 if(front){
+                    if(small||inn)Mouldings(2*a,eave,accent,small);
                     Entry(accent,inn,small);
                     if(!inn)GardenPot(-a+.434f,.41f,flowers);
                 }
@@ -178,7 +199,8 @@ public static partial class Architecture
             Box(0,.077f,.317f,1.429f,.154f,.629f,new("a2a19a"),Coat.Mineral);
             Box(0,.159f,.293f,1.41f,.033f,.601f,concrete,Coat.Mineral);
             Box(0,1.248f,.054f,1.172f,2.203f,.133f,graphite,Coat.Iron);
-            Box(0,1.208f,.133f,1.005f,2.081f,.05f,colour,Coat.Iron);
+            Box(0,1.208f,.133f,1.005f,2.081f,.05f,colour,Coat.Timber);
+            DoorTrim(colour,cafe);
             Glazing(-.161f,cafe?.482f:.937f,cafe?.553f:.389f,cafe?1.604f:1.177f,1,.136f);
             Turn(new(.36f,.966f,.203f),new(.36f,1.407f,.203f),.021f,.021f,aluminium);
             foreach(float y in new[]{.975f,1.398f})

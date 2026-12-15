@@ -81,7 +81,7 @@ public partial class Main
         Must(lamps.Length==3&&lamps.All(l=>l.Visible),"Gemeinde unabhängig vom Hof");
         Must(V.Buyers.All(a=>!World.Outdoors(a.Id)&&World.Lamplight(a.Id)>.9f),"Abendfenster");
         V.Advance(90);yield return 0;
-        Must(V.Buyers.All(a=>World.Lamplight(a.Id)==0)&&lamps.All(l=>l.Visible),"Nachtruhe");
+        Must(V.Buyers.All(a=>World.Lamplight(a.Id)==0&&!World.ThresholdLit(a.Id))&&lamps.All(l=>l.Visible),"Nachtruhe");
         if(Store.Exists(3)&&!OS.GetCmdlineUserArgs().Contains("--tal-ort")){
             LoadWorld(Store.Load(3));
             for(int i=0;i<1300&&V.Selling;i++)V.Advance(.05);

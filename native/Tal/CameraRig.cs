@@ -181,15 +181,20 @@ public partial class WorldView
         public readonly MeshInstance3D Model;
         public float Opacity=1;
         public bool Blocking;
-        readonly List<(int Index,Material? Previous,StandardMaterial3D Source,StandardMaterial3D Copy)> surfaces=[];
+        readonly List<(int Index,Material? Previous,StandardMaterial3D? Source,StandardMaterial3D Copy,Color Tint)> surfaces=[];
         public Cover(MeshInstance3D model)
         {
             Model=model;
             for(int i=0;i<model.Mesh.GetSurfaceCount();i++){
-                if(model.GetActiveMaterial(i) is not StandardMaterial3D source)continue;
-                var copy=(StandardMaterial3D)source.Duplicate();
+                var original=model.GetActiveMaterial(i);
+                var source=original as StandardMaterial3D;
+                // Use a light transparent proxy during occlusion. Keep opaque
+                // shaders out of the alpha pass and retain private lamp state.
+                var copy=source!=null?(StandardMaterial3D)source.Duplicate():
+                    new StandardMaterial3D{VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true};
+                if(original.ResourceName=="Klarglas")copy.AlbedoColor=new(1,1,1,.21f);
                 copy.Transparency=BaseMaterial3D.TransparencyEnum.Alpha;
-                surfaces.Add((i,model.GetSurfaceOverrideMaterial(i),source,copy));
+                surfaces.Add((i,model.GetSurfaceOverrideMaterial(i),source,copy,copy.AlbedoColor));
                 model.SetSurfaceOverrideMaterial(i,copy);
             }
         }
@@ -200,9 +205,9 @@ public partial class WorldView
             foreach(var child in Model.GetChildren())
                 if(child is Label3D sign)sign.Visible=Opacity>.75f;
             foreach(var s in surfaces){
-                var tint=s.Source.AlbedoColor;
+                var tint=s.Tint;
                 s.Copy.AlbedoColor=new Color(tint,tint.A*Opacity);
-                if(s.Source.EmissionEnabled)s.Copy.EmissionEnergyMultiplier=s.Source.EmissionEnergyMultiplier;
+                if(s.Source?.EmissionEnabled==true)s.Copy.EmissionEnergyMultiplier=s.Source.EmissionEnergyMultiplier;
             }
         }
         public void Restore()

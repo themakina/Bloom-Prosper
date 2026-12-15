@@ -127,16 +127,21 @@ public partial class Main
         }
 
         // From behind the home, the entrance lies behind its visible rear wall.
-        var original=home.GetSurfaceOverrideMaterial(0);
+        int n=home.Mesh.GetSurfaceCount();
+        var original=Enumerable.Range(0,n).Select(home.GetSurfaceOverrideMaterial).ToArray();
+        var shared=Enumerable.Range(0,n).Select(home.Mesh.SurfaceGetMaterial).ToArray();
         Pose(start,12,.19f,Mathf.Pi);
         w.Follow=true;w.Camera(V,h,true);
-        Must(home.GetSurfaceOverrideMaterial(0) is StandardMaterial3D faded&&faded.AlbedoColor.A<.05f,
-            "Figur verdeckt");
-        Must(home.Mesh.SurfaceGetMaterial(0) is StandardMaterial3D shared&&shared.AlbedoColor.A>.1f,
-            "Gemeinsames Material verändert");
+        Must(n>0&&shared.Any(s=>s is ShaderMaterial),"Keine Materialprobe");
+        for(int i=0;i<n;i++){
+            Must(home.GetSurfaceOverrideMaterial(i) is StandardMaterial3D faded&&faded.AlbedoColor.A<.05f,
+                "Figur verdeckt");
+            Must(home.Mesh.SurfaceGetMaterial(i)==shared[i]&&shared[i]!=home.GetSurfaceOverrideMaterial(i)
+                &&(shared[i] is not StandardMaterial3D paint||paint.AlbedoColor.A>.1f),"Gemeinsames Material verändert");
+        }
         w.Follow=false;
         for(int i=0;i<30;i++)w.Camera(V,h);
-        Must(home.GetSurfaceOverrideMaterial(0)==original,"Dach bleibt durchsichtig");
+        for(int i=0;i<n;i++)Must(home.GetSurfaceOverrideMaterial(i)==original[i],"Dach bleibt durchsichtig");
         GD.Print("OK KAMERA · Zoomanker · Ziehen · 30/60/144 Hz · Dach · 144 Geländeproben · Durchsicht");
     }
 }

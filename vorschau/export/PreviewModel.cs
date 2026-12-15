@@ -26,6 +26,7 @@ public partial class PreviewModel:Node3D{
    int[] ind=a[(int)Mesh.ArrayType.Index].AsInt32Array()??[];
    var mat=mesh.SurfaceGetMaterial(s) as StandardMaterial3D;
    var alb=mat?.AlbedoColor??Colors.White;
+   if(mesh.SurfaceGetMaterial(s)?.ResourceName=="Klarglas")alb.A=.24f;
    if(ind.Length==0)ind=Enumerable.Range(0,pos.Length).ToArray();
    long offset=buffer.Position;
    parts[key].Add(new{offset,n=pos.Length,m=ind.Length,alpha=alb.A,rough=mat?.Roughness??.76f,metal=mat?.Metallic??0});

@@ -1,0 +1,153 @@
+using Godot;
+
+namespace Tal;
+
+public static partial class Architecture
+{
+    // Diffuse scans are normalised to their measured mean so that paint colours
+    // survive the material change. Rain darkens unsealed surfaces preferentially.
+    static readonly Dictionary<Coat,(string Scan,Vector3 Mean,float Amount,float Strength)> coatings=new(){
+        [Coat.Lime]=("grey_plaster",new(.549f,.527f,.457f),.53f,.37f),
+        [Coat.Mineral]=("grey_plaster",new(.549f,.527f,.457f),.97f,.96f),
+        [Coat.Timber]=("rough_wood",new(.417f,.383f,.341f),.57f,.56f),
+        [Coat.Tile]=("clay_roof_tiles_02",new(.57f,.313f,.168f),.37f,.31f)
+    };
+    static readonly Dictionary<Coat,Material> materials=[];
+    static Shader? plaster,glazing;
+
+    const string CladdingCode="""
+        shader_type spatial;
+        render_mode diffuse_burley;
+        global uniform vec4 bp_weather;
+        uniform sampler2D layer_colour : repeat_enable, filter_linear_mipmap_anisotropic;
+        uniform sampler2D layer_normal : repeat_enable, filter_linear_mipmap_anisotropic;
+        uniform sampler2D layer_rough : repeat_enable, filter_linear_mipmap;
+        uniform vec3 mean;
+        uniform float strength;
+        uniform float relief;
+        varying float footing;
+        void vertex(){
+            footing=1.-smoothstep(.015,.46,VERTEX.y);
+        }
+        void fragment(){
+            float above=max(0.,dot(NORMAL,VIEW_MATRIX[1].xyz));
+            float wet=bp_weather.x*(.26+.74*above);
+            float film=bp_weather.z*smoothstep(.51,.85,above);
+            vec3 texel=texture(layer_colour,UV).rgb;
+            vec3 grain=clamp(texel/mean,vec3(.33),vec3(1.68));
+            float rough=texture(layer_rough,UV).r;
+            vec2 xy=texture(layer_normal,UV).rg;
+            vec3 body=COLOR.rgb*mix(vec3(1.),grain,strength);
+            body*=1.-.25*footing*clamp(grain.r,.4,1.)-.19*wet;
+            body=mix(body,vec3(.705,.76,.809)*(.81+.19*grain.r),film*.86);
+            ALBEDO=OUTPUT_IS_SRGB?body:pow(max(vec3(0.),body),vec3(2.2));
+            ROUGHNESS=mix(.41+.55*rough-.215*wet,.87,film);
+            NORMAL_MAP=vec3(xy,1.);
+            NORMAL_MAP_DEPTH=relief*(1.-.28*wet);
+            SPECULAR=.15+.145*wet;
+        }
+        """;
+
+    // Transparent panes and backed windows have the same Fresnel response.
+    // The reflected angle comes from the viewer. No copy of the framebuffer.
+    const string WindowCode="""
+        shader_type spatial;
+        render_mode cull_disabled, diffuse_burley;
+        global uniform vec4 bp_weather;
+        global uniform vec4 bp_light;
+        global uniform float bp_reflections;
+        uniform float lamp = 0.;
+        varying vec3 point;
+        void vertex(){
+            point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+        }
+        float grain(vec2 cell){
+            vec3 u=fract(cell.xyx*vec3(.1325,.1273,.1668));
+            u+=dot(u,u.yxz+17.127);
+            return fract((u.x+u.z)*u.y);
+        }
+        void fragment(){
+            if(!FRONT_FACING)NORMAL=-NORMAL;
+            vec2 coords=vec2(point.x+point.z,point.y);
+            float rain=bp_weather.y*(1.-smoothstep(6.,25.,length(VERTEX)));
+            float drop=0.;
+            if(rain>.01){
+                vec2 cell=coords*vec2(16.,11.);
+                cell.y+=TIME*.42;
+                float id=grain(floor(cell));
+                vec2 bead=fract(cell)-vec2(.3+.39*id,.45);
+                float h=dot(bead,bead);
+                drop=(1.-smoothstep(.001,.015,h))*step(.41,id)*rain;
+                NORMAL=normalize(NORMAL+vec3(bead*drop*4.,0.));
+            }
+            float f=pow(1.-clamp(dot(VIEW,NORMAL),0.,1.),4.);
+            vec3 ray=normalize((INV_VIEW_MATRIX*vec4(reflect(-VIEW,NORMAL),0.)).xyz);
+            float ripple=sin(dot(point,vec3(3.6,4.7,5.1)))*.01;
+            float ridge=.065*sin(ray.x*5.+ray.z*3.)+.023*sin(ray.z*19.-ray.x*15.)+ripple;
+            float treetop=.8*ridge+.041*sin(ray.x*34.+ray.z*38.+point.x*.05);
+            float sky=smoothstep(ridge-.13,treetop+.14,ray.y);
+            float tint=1.-smoothstep(-.21,.58,ray.y);
+            vec3 glass=mix(vec3(.154,.268,.254),mix(vec3(.365,.616,.789),vec3(.689,.755,.761),tint),sky);
+            glass=mix(glass,vec3(.587,.635,.674),bp_weather.w*.39);
+            float reflectance=(.22+.64*f)*bp_light.w;
+            reflectance*=bp_reflections>0.?1.:0.;
+            float edge=1.-smoothstep(.22,.5,abs(UV.x-.5));
+            float depth=1.-smoothstep(.01,.69,length((UV-.5)*vec2(.81,.95)));
+            vec3 wall=mix(COLOR.rgb*.69,vec3(.201,.192,.156),depth*.73);
+            vec3 lit=vec3(1.,.612,.269)*(.29+.58*depth+.13*edge)*lamp;
+            vec3 ink=mix(wall,glass,reflectance);
+            ALBEDO=OUTPUT_IS_SRGB?ink:pow(ink,vec3(2.2));
+            EMISSION=lit+glass*(.04+.09*drop)*bp_light.w;
+            SPECULAR=.385;
+            ROUGHNESS=.167+.057*drop;
+            // THROUGH
+        }
+        """;
+
+    static Material Material(Coat type)
+    {
+        if(materials.TryGetValue(type,out var saved))return saved;
+        if(coatings.TryGetValue(type,out var finish)){
+            var paint=new ShaderMaterial{Shader=plaster??=new Shader{Code=CladdingCode}};
+            SurfaceSet.Load(finish.Scan).Bind(paint,"layer");
+            paint.SetShaderParameter("mean",finish.Mean);
+            paint.SetShaderParameter("strength",finish.Amount);
+            paint.SetShaderParameter("relief",finish.Strength);
+            return materials[type]=paint;
+        }
+        if(type is Coat.Glass or Coat.Pane){
+            var shader=type==Coat.Pane?(glazing??=new Shader{Code=WindowCode}):
+                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=.132+.28*f+.135*drop;")};
+            return materials[type]=new ShaderMaterial{Shader=shader,ResourceName=type==Coat.Glass?"Klarglas":"Fenster"};
+        }
+        var mat=new StandardMaterial3D{
+            VertexColorUseAsAlbedo=true, VertexColorIsSrgb=true,
+            Roughness=type==Coat.Iron?.358f:.75f,
+            Metallic=type==Coat.Iron?.62f:0
+        };
+        if(type==Coat.Brick){
+            mat.AlbedoTexture=Brickwork();
+            mat.TextureFilter=BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
+            mat.Roughness=.91f;
+        }
+        if(type==Coat.Linen){
+            mat.EmissionEnabled=true;
+            mat.Emission=new Color("f3bf85");
+            mat.EmissionEnergyMultiplier=0;
+            mat.Roughness=.79f;
+        }
+        return materials[type]=mat;
+    }
+
+    static int lightStep=-1;
+    public static void CottageDaylight(float daylight)
+    {
+        int step=Mathf.RoundToInt((1-Mathf.SmoothStep(.025f,.51f,daylight))*64);
+        if(lightStep==step)return;
+        lightStep=step;
+        if(materials.GetValueOrDefault(Coat.Pane) is ShaderMaterial glass)
+            glass.SetShaderParameter("lamp",.94f*step/64);
+        if(materials.GetValueOrDefault(Coat.Linen) is StandardMaterial3D linen)
+            linen.EmissionEnergyMultiplier=.54f*step/64;
+    }
+}

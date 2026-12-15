@@ -66,107 +66,7 @@ public static partial class Architecture
         return model;
     }
 
-    enum Coat { Lime, Timber, Iron, Glass, Mineral, Pane, Linen, Brick }
-    static readonly Dictionary<Coat,StandardMaterial3D> materials = new();
-
-    // Interior finishes are shared by the homes and village café. Warmth is confined
-    // to the inside of its windows, never an unpaid source of outdoor illumination.
-    static int lightStep=-1;
-    public static void CottageDaylight(float daylight)
-    {
-        if(!materials.TryGetValue(Coat.Pane,out var pane)||!materials.TryGetValue(Coat.Linen,out var linen))return;
-        int step=Mathf.RoundToInt((1-Mathf.SmoothStep(.025f,.51f,daylight))*64);
-        if(lightStep==step)return;
-        lightStep=step;
-        pane.EmissionEnergyMultiplier=.94f*step/64;
-        linen.EmissionEnergyMultiplier=.54f*step/64;
-    }
-
-    static Texture2D PaneGlow()
-    {
-        const int size=64;
-        var rgb=new byte[size*size*3];
-        for(int y=0;y<size;y++)for(int x=0;x<size;x++){
-            float dx=x/(size-1f)-.39f,dy=y/(size-1f)-.44f;
-            var value=(byte)(82+172*MathF.Exp(-dx*3.2f*dx-dy*5.8f*dy));
-            int i=(y*size+x)*3;
-            rgb[i]=rgb[i+1]=rgb[i+2]=value;
-        }
-        using var img=Image.CreateFromData(size,size,false,Image.Format.Rgb8,rgb);
-        img.GenerateMipmaps();
-        return ImageTexture.CreateFromImage(img);
-    }
-
-    // Periodic textures with three spatial frequencies, shared across every parcel.
-    static Texture2D Grain(bool timber,bool mineral=false)
-    {
-        const int size=256;
-        var pixels=new byte[size*size*3];
-        var random=new Random(timber?401:703);
-        float[,] field=new float[size,size];
-        for(int i=0;i<size;i++)for(int j=0;j<size;j++)field[i,j]=random.NextSingle()-.5f;
-        float Noise(float x,float y,int w,int h){
-            float u=x*w,v=y*h;
-            int a=(int)MathF.Floor(u),b=(int)MathF.Floor(v);u-=a;v-=b;
-            u*=u*(3-2*u);v*=v*(3-2*v);
-            float F(int p,int q)=>field[p&(w-1),q&(h-1)];
-            return Mathf.Lerp(Mathf.Lerp(F(a,b),F(a+1,b),u),Mathf.Lerp(F(a,b+1),F(a+1,b+1),u),v);
-        }
-        for(int y=0;y<size;y++)for(int x=0;x<size;x++){
-            float u=(float)x/size,v=(float)y/size;
-            float coarse=Noise(u,v,4,4);
-            float t=timber?v+.021f*coarse+.004f*Noise(u,v,8,16):v;
-            float n=timber ? 31*Noise(u,t,4,32)+34*Noise(u,t,8,128)+8*MathF.Sin(t*Mathf.Tau*43+coarse)
-                           : 26*coarse+21*Noise(u,v,32,32)+17*Noise(u,v,128,128);
-            if(mineral){
-                // Clouded limewash, flecks of sand and tiny irregular pits.
-                n+=27*Noise(u,v,8,8)+22*Noise(u,v,64,64)+24*field[x,y];
-                if(field[x,y]<-.462f)n-=39;
-            }
-            byte c=(byte)Math.Clamp(238+n+field[x,y]*10,166,255);
-            int k=(y*size+x)*3;
-            pixels[k]=pixels[k+1]=pixels[k+2]=c;
-            if(mineral)pixels[k+2]=(byte)Math.Clamp(c+coarse*13,0,255);
-        }
-        using var img=Image.CreateFromData(size,size,false,Image.Format.Rgb8,pixels);
-        img.GenerateMipmaps();
-        return ImageTexture.CreateFromImage(img);
-    }
-    static StandardMaterial3D Material(Coat type)
-    {
-        if(materials.TryGetValue(type,out var mat))return mat;
-        mat=new StandardMaterial3D{
-            VertexColorUseAsAlbedo=true, VertexColorIsSrgb=true,
-            Roughness=type switch { Coat.Iron=>.43f, Coat.Glass=>.21f, Coat.Lime=>.84f, _=>.74f },
-            Metallic=type==Coat.Iron?.48f:0
-        };
-        if(type==Coat.Brick){
-            mat.AlbedoTexture=Brickwork();
-            mat.TextureFilter=BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
-            mat.Roughness=.9f;
-        }
-        if(type==Coat.Glass){
-            mat.Transparency=BaseMaterial3D.TransparencyEnum.Alpha;
-            mat.CullMode=BaseMaterial3D.CullModeEnum.Disabled;
-            mat.AlbedoColor=new Color(1,1,1,.33f);
-        }
-        if(type is Coat.Lime or Coat.Timber or Coat.Mineral){
-            mat.AlbedoTexture=Grain(type==Coat.Timber,type==Coat.Mineral);
-            mat.TextureFilter=BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
-        }
-        if(type is Coat.Pane or Coat.Linen){
-            mat.EmissionEnabled=true;
-            mat.Emission=new Color(type==Coat.Linen?"f3bf85":"ffb05e");
-            mat.EmissionEnergyMultiplier=0;
-            mat.Roughness=type==Coat.Pane?.23f:.71f;
-            if(type==Coat.Pane){
-                mat.EmissionOperator=BaseMaterial3D.EmissionOperatorEnum.Multiply;
-                mat.EmissionTexture=PaneGlow();
-                mat.TextureRepeat=false;
-            }
-        }
-        materials.Add(type,mat);return mat;
-    }
+    enum Coat { Lime, Timber, Iron, Glass, Mineral, Pane, Linen, Brick, Tile }
     sealed class Batch
     {
         public readonly List<Vector3> position=[],normal=[];
@@ -184,6 +84,8 @@ public static partial class Architecture
             a[(int)Mesh.ArrayType.Color]=color.ToArray();
             a[(int)Mesh.ArrayType.TexUV]=uv.ToArray();
             a[(int)Mesh.ArrayType.Index]=indices.ToArray();
+            if(coatings.ContainsKey(coat))
+                a[(int)Mesh.ArrayType.Tangent]=SurfaceSet.Frames(position,normal,uv,indices);
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,a);
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount()-1,Material(coat));
         }
@@ -224,6 +126,7 @@ public static partial class Architecture
             var v=new Vector2(0,h*.59f);
             if(coat==Coat.Timber&&h>w){u=new(0,w*.95f);v=new(h*.54f,0);}
             var p=new Vector2((s.position.Count%571)*.027f,(s.position.Count%349)*.043f);
+            if(coat==Coat.Tile){p*=.34f;u*=.169f;v*=.211f;}
             if(coat==Coat.Pane){p=Vector2.Zero;u=Vector2.Right;v=Vector2.Down;}
             int i=s.position.Count;
             // Mortar courses keep the same height over the triangular gable.
@@ -305,7 +208,7 @@ public static partial class Architecture
                             float wear=.35f+.29f*MathF.Sin(i*.51f+row*.89f)+.22f*MathF.Cos(i*.87f-row*.94f);
                             clay=clay.Lerp(new Color("645440"),Math.Max(0,wear)*(row==0?.79f:.38f));
                         }
-                        var finish=patina?Coat.Mineral:Coat.Lime;
+                        var finish=Coat.Tile;
                         Panel(finish,clay,n,lo+l,lo+crown,hi+crown,hi+l,patina?.79f:.91f);
                         Panel(finish,clay,n,lo+crown,lo+r,hi+r,hi+crown,patina?.84f:.96f);
                         Panel(Coat.Lime,Tone(clay,.7f),-along,lo+l,lo+r,lo+crown);
@@ -320,6 +223,7 @@ public static partial class Architecture
                     var knee=new Vector3(px,eave-.34f,z-side*.44f);
                     Turn(new(px,eave-.063f,z),knee,.047f,.047f,zinc);
                     Turn(knee,new(px,.12f,knee.Z),.047f,.047f,zinc);
+                    Drainage(a,eave,z,side,knee);
                     for(float y=.58f;y<eave-.33f;y+=1.24f)Turn(new(px,y,knee.Z),new(px,y+.055f,knee.Z),.059f,.059f,iron);
                 }
             }
@@ -327,7 +231,7 @@ public static partial class Architecture
             float top=eave+rise+.035f;
             for(int i=0;i<caps;i++){
                 float x=-a+i*w/caps;
-                Turn(new(x,top,0),new(x+w/caps,top,0),.109f,.091f,Vary(colour),Coat.Lime,10);
+                Turn(new(x,top,0),new(x+w/caps,top,0),.109f,.091f,Vary(colour),Coat.Tile,10);
             }
         }
         void Window(float x,float y,float width,float height,Color paint,bool shutters,bool flowers=false)
@@ -335,7 +239,7 @@ public static partial class Architecture
             Box(x,y,.035f,width+.18f,height+.18f,.084f,old);
             Box(x,y,.087f,width+.09f,height+.084f,.064f,chalk);
             // The dark lower pane and sky-lit transom reflect a different part of the landscape.
-            Panel(Coat.Iron,new Color("688591"),Z,new(x-width/2,y-height/2,.132f),
+            Panel(Coat.Pane,new Color("688591"),Z,new(x-width/2,y-height/2,.132f),
                 new(x+width/2,y-height/2,.132f),new(x+width/2,y+height/2,.132f),new(x-width/2,y+height/2,.132f),.32f);
             Box(x,y,.158f,.043f,height,.04f,chalk);
             Box(x,y+.15f,.158f,width,.038f,.04f,chalk);
@@ -354,7 +258,7 @@ public static partial class Architecture
             for(int j=0;j<7;j++){
                 var p=new Vector3(x+(j-3)*width*.137f,box+Rand(.099f,.156f),.244f+Rand(-.045f,.058f));
                 Round(p,.093f,.082f,Vary(new Color("657838"),.17f));
-                Round(p+Y*.078f+Z*Rand(.02f,.075f),.045f,.041f,Vary(j%3==0?chalk:new Color("c6433c")));
+                Blossom(p+Y*.078f+Z*Rand(.02f,.075f),.063f,Vary(j%3==0?chalk:new Color("c6433c")),j*1.7f);
             }
         }
         // The narrow trellis is part of the facade. It never yields harvestable goods.
@@ -495,7 +399,7 @@ public static partial class Architecture
                 if(i%2==0){
                     var tip=p+dir*.125f+Y*Rand(.168f,.351f);
                     Beam(p,tip,.009f,.009f,new Color("688140"));
-                    Round(tip,.046f,.041f,Vary(petals));
+                    Blossom(tip,.059f,Vary(petals),angle);
                 }
             }
         }
@@ -516,7 +420,10 @@ public static partial class Architecture
                         var tint=Vary(i==1?new Color("799144"):baseColour,.19f);
                         Leaf(p,p+new Vector3(side*Rand(.046f,.119f),Rand(-.101f,.056f),Rand(.023f,.047f)),.043f,tint);
                     }
-                    if(i==1||i==3&&j%2==0)Round(p+Z*.069f,.04f,.035f,Vary(petals));
+                    if(i==1||i==3&&j%2==0){
+                        var flower=p+new Vector3(.027f*MathF.Cos(j),.061f*MathF.Sin(j*5.13f),.063f);
+                        Blossom(flower,.052f,Vary(petals),j*1.56f+i);
+                    }
                     last=p;
                 }
             }
@@ -656,16 +563,14 @@ public static partial class Architecture
             for(int i=0;i<lights;i++){
                 float at=x-width*.5f+bay*(i+.5f);
                 Box(at,y,offset+.056f,bay-.044f,height,.013f,Vary(glass,.13f),Coat.Pane);
-                // Sky reflection above a low horizon, with a sheer blind at one edge.
-                float l=at-bay*.5f+.027f,r=at+bay*.5f-.027f,z=offset+.064f;
-                Panel(Coat.Pane,new("7fa7bb"),Z,new(l,y-.16f,z),new(r,y-.08f,z),
-                    new(r,low+height,z),new(l,low+height,z),.61f);
-                for(int blind=0;blind<3;blind++){
+                // Recessed blind behind the reflected sky.
+                float l=at-bay*.5f+.027f,z=offset+.064f;
+                for(int blind=0;blind<2;blind++){
                     float yBlind=low+height-.041f-.078f*blind;
-                    Box(at,yBlind,z+.008f,bay-.044f,.058f,.009f,new("75959f"),Coat.Linen);
+                    Box(at,yBlind,z+.008f,bay-.044f,.058f,.009f,new("716865"),Coat.Linen);
                 }
                 if(i==0)for(int j=0;j<4;j++)
-                    Box(l+.027f+j*.042f,y,z+.004f,.041f,height,.004f,Vary(new("bdcfcb"),.11f),Coat.Linen);
+                    Box(l+.027f+j*.042f,y,z+.004f,.041f,height,.004f,Vary(new("a29987"),.11f),Coat.Linen);
             }
             Box(x,low-.059f,offset+.026f,width+.17f,.042f,.193f,aluminium,Coat.Iron);
         }
@@ -1006,14 +911,16 @@ public static partial class Architecture
                 float z=b*side,x=a*side;
                 Box(0,.328f,z,w,.093f,.092f,frame,Coat.Iron);
                 Box(0,h,z,w,.072f,.083f,frame,Coat.Iron);
-                Box(0,1.212f,z,w,.051f,.059f,frame,Coat.Iron);
+                if(side<0)Box(0,1.212f,z,w,.051f,.059f,frame,Coat.Iron);
+                else foreach(int k in new[]{-1,1})
+                    Box(k*(a+.46f)/2,1.212f,z,a-.46f,.051f,.059f,frame,Coat.Iron);
                 Box(x,.328f,0,.092f,.093f,d,frame,Coat.Iron);
                 Box(x,h,0,.088f,.088f,d,frame,Coat.Iron);
                 Box(x,1.206f,0,.061f,.063f,d,frame,Coat.Iron);
                 Beam(new(x,.323f,z),new(x,h,0),.046f,.053f,frame,Coat.Iron);
                 for(int i=0;i<=8;i++){
                     float u=-a+w*i/8f;
-                    Box(u,h/2,z,.046f,h,.061f,frame,Coat.Iron);
+                    if(side<0||i!=4)Box(u,h/2,z,.046f,h,.061f,frame,Coat.Iron);
                     Beam(new(u,h,z),new(u,ridge,0),.047f,.056f,frame,Coat.Iron);
                 }
                 for(int j=-2;j<=2;j++){
@@ -1026,14 +933,17 @@ public static partial class Architecture
                 Panel(Coat.Glass,glazing,X*side,new(x,.336f,-b),new(x,.336f,b),new(x,h,b),new(x,h,-b));
                 Panel(Coat.Glass,glazing,X*side,new(x,h,-b),new(x,h,b),new(x,ridge,0));
                 Panel(Coat.Glass,glazing,Y,new(-a,h,z),new(a,h,z),new(a,ridge,0),new(-a,ridge,0));
-                // Two empty staging tables. Crop meshes are owned by the simulation.
-                Box(1.503f*side,.806f,0,.961f,.088f,2.89f,timber);
-                foreach(int k in new[]{-1,1})
-                    Box(1.503f*side,.506f,k*1.23f,.666f,.602f,.092f,frame,Coat.Iron);
+                Bench(1.546f*side,b,frame);
+                Turn(new(-a,h-.072f,z),new(a,h-.072f,z),.041f,.041f,aluminium,Coat.Iron,8);
+                Turn(new(x,h,z),new(x,.096f,z),.046f,.046f,frame,Coat.Iron,8);
             }
             Box(0,ridge,0,w,.105f,.131f,frame,Coat.Iron);
-            Box(0,1.203f,b+.043f,.947f,1.725f,.072f,frame,Coat.Iron);
-            Box(0,1.495f,b+.084f,.797f,.962f,.012f,reflect,Coat.Iron);
+            foreach(int k in new[]{-1,1}){
+                Box(.496f*k,1.203f,b+.043f,.069f,1.816f,.072f,frame,Coat.Iron);
+                Box(0,1.203f+k*.88f,b+.043f,1,.056f,.072f,frame,Coat.Iron);
+            }
+            Box(0,.527f,b+.043f,.961f,.349f,.069f,frame,Coat.Iron);
+            Box(0,2.128f,b+.079f,2.08f,.045f,.083f,aluminium,Coat.Iron);
             Box(0,1.495f,b+.092f,.042f,.97f,.021f,frame,Coat.Iron);
             Box(.376f,.944f,b+.08f,.123f,.046f,.068f,brass,Coat.Iron);
         }
@@ -1154,7 +1064,7 @@ public static partial class Architecture
         }
         void Leaf(Vector3 origin,Vector3 tip,float width,Color c){
             var t=tip-origin;
-            var across=t.Cross(Z).Normalized()*width;
+            var across=t.Cross(MathF.Abs(t.Normalized().Z)>.97f?Y:Z).Normalized()*width;
             var n=across.Cross(t).Normalized();
             var mid=origin.Lerp(tip,.577f);
             foreach(int side in new[]{-1,1}){

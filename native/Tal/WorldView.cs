@@ -8,14 +8,15 @@ public partial class WorldView : Node3D
     readonly List<Person> people=[];
     readonly Dictionary<int,Architecture.Interior> interiors=[];
     internal bool Outdoors(int id)=>people[id].Visible;
+    internal bool ThresholdLit(int id)=>interiors[id].Spill;
     internal float Lamplight(int id)=>interiors[id].Level;
     void Frontage(MeshInstance3D house,Site site,Address address){
-        interiors[site.Owner]=new(house);
+        float z=address.Form switch{HouseForm.New=>2.29f,HouseForm.Inn=>2.095f,HouseForm.Smallholding=>1.755f,_=>2.245f};
+        interiors[site.Owner]=new(house,z);
         if(address.Form==HouseForm.New){
             Architecture.Sign(house,address.Number.ToString(),new(-.201f,1.456f,2.469f),.117f,new("203544"));
             return;
         }
-        float z=address.Form switch{HouseForm.Inn=>2.095f,HouseForm.Smallholding=>1.755f,_=>2.245f};
         Architecture.Sign(house,Math.Max(1,address.Number).ToString(),new(-.779f,1.78f,z+.074f),.185f,Colors.White);
         if(address.Form==HouseForm.Inn)
             Architecture.Sign(house,"G A S T H O F    "+string.Join(" ",address.InnName.ToUpperInvariant().ToCharArray()),new(0,2.733f,z+.136f),.288f,new("fff2d5"));
@@ -314,7 +315,7 @@ public partial class WorldView : Node3D
         Architecture.CottageDaylight(colour);
         centre.ShowHall(v,Eye.Position,Look,colour,dt,people[0]);
         foreach(var (id,lights) in interiors)
-            lights.Set(id==0?!v.Sleeping:v.WindowsLit(v.S.People[id]),colour);
+            lights.Set(id==0?!v.Sleeping:v.WindowsLit(v.S.People[id]),colour,lightQuality);
         foreach(var pool in v.Waters.Pools){
             var water=(PoolView)view[pool.Id].model;
             water.SurfaceWeather(waterDetail,weather.Rain,colour);
