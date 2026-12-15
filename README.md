@@ -1,10 +1,14 @@
 # Bloom & Prosper – Deine Welt, dein Hof
 
-**0.2.0.23 · Vom Saatgutregal ins Beet · 15. Dezember 2026 · Windows x64**
+**0.2.0.24 · Material und Küche · 15. Dezember 2026 · Windows x64**
+
+[Einstieg in die neuen Spielwege](WEITENTAL.md) · [Anforderungsregister](Anforderungsregister.html) · [Prüfbericht](docs/Weitental2/TESTING.md)
+
+Unter **Bauen → Eigenbau → Material prüfen** planst du den nächsten Schritt oder das gesamte Gebäude. Bestimme, wie viel Geld nach der Direktbestellung übrig bleiben soll. In der Einkochküche zeigt **Prüfen**, welche Güte du verarbeiten kannst, was fehlt und wann ein Ansatz fertig wäre. Die Kompostansicht verweist bei Engpässen auf die passende Übersicht.
 
 [Quellcode auf GitHub](https://github.com/themakina/Bloom-Prosper) · [Originalhistorie bis 0.2.0.23](https://github.com/themakina/Bloom-Prosper/tree/archiv/git-0.2.0.23)
 
-Auf GitHub ist `main` der aktive Zweig (SHA-256). Das separate Git-Bundle bewahrt die ursprünglichen SHA-1-Commits, Tags und Zweige einschließlich `hofgarten` und `archiv/alpha-3`. Die Anleitung zur Wiederherstellung steht im Archivzweig.
+Dieses Paket führt den Git-Zweig **hofgarten** im ursprünglichen SHA-1-Verlauf fort. Die externen Links dokumentieren den früheren Stand. Das beiliegende Git-Bundle enthält die neue Version und die historischen Zweige einschließlich `archiv/alpha-3`. Die Anleitung zur Wiederherstellung steht in `START-HIER.txt`.
 
 Öffne **Saatgut → Bedarf & Einkauf**. Wenn Saat fehlt, prüfe den Packungsvorschlag und wähle **Einkaufsliste prüfen → Liste speichern & Route ansehen**. An der Wagenstation kannst du einen Korb nehmen und die Route starten. Erst nach deiner Bestätigung an der Kasse zahlst du. Nach dem Entladen führt die Saatzeile im Beleg zur Aussaat.
 

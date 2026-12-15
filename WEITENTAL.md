@@ -10,7 +10,7 @@ Mit „Bestellung prüfen“ öffnest du den Fachmarkt. Dort lassen sich die Men
 
 **Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht. [Testumfang](docs/Weitental2/TESTING.md)
 
-**0.2.0.23 · Vom Saatgutregal ins Beet · 15. Dezember 2026 · Windows x64**
+## Seit 0.2.0.23 · Vom Saatgutregal ins Beet
 
 Öffne **Saatgut → Bedarf & Einkauf**. Wenn Saat fehlt, prüfe den Packungsvorschlag und wähle **Einkaufsliste prüfen → Liste speichern & Route ansehen**. An der Wagenstation kannst du einen Korb nehmen und die Route starten. Erst nach deiner Bestätigung an der Kasse zahlst du. Nach dem Entladen führt die Saatzeile im Beleg zur Aussaat.
 

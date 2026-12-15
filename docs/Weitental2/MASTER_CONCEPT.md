@@ -1,4 +1,8 @@
-# Bloom & Prosper – Master-Konzept und Roadmap 0.2.0.23
+# Bloom & Prosper – Master-Konzept und Roadmap 0.2.0.24
+
+## 0.2.0.24 · Vom Engpass zur Entscheidung
+
+Beim Eigenbau begrenzen verfügbare Baustoffe und die selbst gewählte Rücklage den Kaufvorschlag. Laufende Lieferungen und unbezahlte Wagen bleiben getrennt. In der Küche bestimmen verfügbare Güte, Gebinde, Herdplätze, Geld und Wasser den möglichen Ansatz. Dieselbe Regel prüft den Arbeitsauftrag. Beim Kompostieren bleiben Sammeln, Mischen und Sieben einzelne Handlungen. Ein Hilfesprung löst weder Verbrauch noch Finanzierung aus.
 
 ## 0.2.0.23 · Vom Bedarf zur Verwendung
 

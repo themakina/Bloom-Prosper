@@ -49,7 +49,7 @@ OK ORIENTIERUNG 3D · Begriffssuche mit Tippfehler, Querverweis, Ratenplan, Nach
 OK LISTE 3D · Beetbedarf, Vorschau, Handkorb, Restliste, Vorrang, zwei Regale, Stopp, Neuladen, Kasse, Abholung und Aussaat vom Beleg
 OK REST 3D · fehlende Küche aus der Restliste planen, Einkauf und Guthaben unverändert
 OK MARKTHALLE 3D · Weg, Schiebetür, Dachschnitt, Regalprojektion, Korb, Rückgabe, Kasse, Rampe, Transport, Laden, Saat und Kompost
-OK MATERIAL 3D · Rücklage, Komma, Grenze, Umfang, Abbruch, Hofkasse und Bestätigung
+OK MATERIAL 3D · Rücklage, Komma, Mengenänderung, Grenze, Umfang, Abbruch, Hofkasse und Bestätigung
 OK BAUPLATZ 3D · Schuppen, Materialliste, Transport zum Eingang, Montage, 66 € und 40 Plätze
 OK REZEPT 3D · fehlendes Glas, richtige Güte, Charge, Hofatlas und Kochauftrag
 OK HOFATLAS · Suche, Gerätevergleich, Sortenwahl, 3D-Auftrag, Ernte, fehlendes Glas, 6 × Rabatt, Küche, Laden und Abholung

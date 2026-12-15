@@ -1,4 +1,12 @@
-# Technische Qualitätsprüfung 0.2.0.23
+# Technische Qualitätsprüfung 0.2.0.24
+
+[Prüfergebnisse](docs/Weitental2/TESTING.md) · [39 Prüfentscheidungen](docs/Hofgarten/Methoden-0.2.0.24.tsv) · [SDK-Diagnosen](docs/Weitental2/Tests24/Analyse/Diagnosen.tsv)
+
+Verglichen mit release-0.2.0.23 sind 2.939 Symbole unverändert, 21 geändert und 18 neu. Die bisherige Bestellfunktion bleibt erhalten und ruft die neue Variante mit null Rücklage auf. Ein Test ändert die Menge nach dem Entwurf, ein weiterer senkt die Kasse vor der Bestätigung um einen Cent. Die Rücklage betrifft nur die gewählte Materialbestellung. Der Vergleich der Spielstände prüft auch den Fortgang während der Lieferung.
+
+Das empfohlene SDK-Regelwerk meldet 636 Hinweise wie in 0.2.0.23. Eine zusätzliche Formatwarnung aus dem Zwischenstand wurde behoben. Die normale Kompilierung läuft ohne Warnungen. Laufzeitprüfungen und statische Analyse sind getrennt. Die Linux-Sichtprüfung nutzt einen Software-Renderer und liefert keine belastbare Bildrate für Windows.
+
+## Technische Qualitätsprüfung 0.2.0.23
 
 [Ergebnisse](docs/Weitental2/TESTING.md) · [Prüfstellen](docs/Hofgarten/Methoden-0.2.0.23.tsv) · [Diagnosen](docs/Weitental2/Tests23/Analyse/Diagnosen.tsv) · [Instrumentierung](docs/Weitental2/Tests23/Messung/Abdeckung.json)
 
