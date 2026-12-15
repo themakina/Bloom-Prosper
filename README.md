@@ -1,6 +1,10 @@
 # Bloom & Prosper – Deine Welt, dein Hof
 
-**0.2.0.26 · Hilfe direkt am Hof · 15. Dezember 2026 · Windows x64**
+**0.2.0.27 · Lebendige Gärten · 15. Dezember 2026 · Windows x64**
+
+[Windows-Spiel herunterladen](https://raw.githubusercontent.com/themakina/Bloom-Prosper/refs/tags/paket-0.2.0.27-windows-x64/Bloom-Prosper-0.2.0.27-Windows-x64.zip) · [Prüfsumme](https://github.com/themakina/Bloom-Prosper/blob/paket-0.2.0.27-windows-x64/SHA256SUMS.txt)
+
+Entpacke das ZIP vollständig und starte **BloomAndProsper.exe**. Wähle **Vegetation → Standort** und vergleiche ein Beet am Haus mit der offenen Wiese. Unter **Bestand** kannst du einzelne Pflanzen untersuchen. **Pflanzenverlauf** zeigt dir, wie Wasser, Licht und Pflege über die letzten zwölf Spieltage zusammenwirken. In **Spielregeln** stellst du die zusätzlichen Risiken für diesen Hof ein.
 
 [Einstieg in die neuen Spielwege](WEITENTAL.md) · [Anforderungsregister](Anforderungsregister.html) · [Prüfbericht](docs/Weitental2/TESTING.md)
 
@@ -12,7 +16,7 @@ Unter **Bauen → Eigenbau → Material prüfen** planst du den nächsten Schrit
 
 [Quellcode auf GitHub](https://github.com/themakina/Bloom-Prosper) · [Originalhistorie bis 0.2.0.23](https://github.com/themakina/Bloom-Prosper/tree/archiv/git-0.2.0.23)
 
-Dieses Paket führt den Git-Zweig **hofgarten** im ursprünglichen SHA-1-Verlauf fort. Die externen Links dokumentieren den früheren Stand. Das beiliegende Git-Bundle enthält die neue Version und die historischen Zweige einschließlich `archiv/alpha-3`. Die Anleitung zur Wiederherstellung steht in `START-HIER.txt`.
+Die Entwicklung läuft auf **main**. [Beide Vorgängerstände und der ursprüngliche SHA-1-Verlauf](Historie/README.md) bleiben gesichert. Das fertige Windows-Paket liegt unter einem eigenen Download-Tag im selben Repository.
 
 ## Interaktive Fachmarktvorschau
 

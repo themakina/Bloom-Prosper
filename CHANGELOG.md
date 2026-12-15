@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.2.0.27 · Lebendige Gärten
+
+- Sonnenbahn, Wetterlicht, acht Oberflächensätze, Blatt- und Fruchtformen, Wind, Wasser, Marktstände, Hausdetails, Arbeitsgriffe und Hühnerbewegungen.
+- Vegetation mit Standortkarten, Einzelpflanzen, Verlauf, Pflege, Schnitt, Mahd, Spuren und langfristigem Bewuchs. Sieben Regeln je Hof. Die zusätzlichen wirtschaftlichen Schadensregeln sind anfangs aus.
+- Erweiterbares Regallayout bei erhaltenen 158 Produktorten. Browser-Modellbau importiert die gemeinsamen Oberflächen. Zwei Entwicklungslinien einschließlich Morgenrunde, Bedienhilfen und Register zusammengeführt.
+- [Spielwege](WEITENTAL.md) · [Vergleichsmessungen, Leistungsgrenzen und offene Abnahmen](docs/Weitental2/TESTING.md)
+
 ## 0.2.0.26 · Hilfe direkt am Hof
 
 - Anleitungen, Kostenansichten, Wissenssuche, Vergleiche, Favoriten und Hofrat verknüpft.

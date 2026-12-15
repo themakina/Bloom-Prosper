@@ -1,5 +1,13 @@
 # Bloom & Prosper – Deine Welt, dein Hof
 
+## 0.2.0.27 · Wenn eine Tomate die Blätter hängen lässt
+
+Öffne **Vegetation → Standort** und wähle das Beet auf der Karte. Vergleiche die Feuchte mit dem Bedarf. Steht der Boden schon unter Wasser, hilft weiteres Gießen wenig. Prüfe auch die letzte Wasserprobe, den Windschutz und die Sonnenstunden.
+
+Unter **Pflanzenverlauf** siehst du, wann die Belastung begann. Wähle **Bestand**, um einzelne Pflanzen zu vergleichen. Nach dem Gießen kann die Haltung zurückkehren, während geschädigte Blätter sichtbar bleiben. Vergleiche am nächsten Tag die neuen Werte.
+
+Zum Mähen wählst du eine Stelle auf der eigenen Wiese. Die Arbeit kürzt bis zu neun Quadratmeter. Lässt du einen Streifen mit Blüten neben den Beeten stehen, hilft das der Bestäubung. Nach der Ernte kannst du am Apfelbaum einen Rückschnitt beauftragen. Der Baum braucht sechs Tage für den neuen Austrieb.
+
 ## 0.2.0.26 · Vom ersten Beet zum Verkauf
 
 Öffne **Hilfe → Lernwege → Vom Beet zur Ernte**. Klicke auf den aktuellen Schritt, um die Anleitung zu lesen. Du kannst einen Kurs pausieren oder überspringen und später wiederholen. **F1 → Unterstützung** passt die Hilfe an deinen Hof an. Preise, Zeit und Schwierigkeit bleiben gleich.
