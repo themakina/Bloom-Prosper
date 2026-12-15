@@ -99,7 +99,7 @@ public partial class Hud
     }
     string PanelTitle()=>App.Panel switch{
         "hall"=>"Fachmarkt","camera"=>"Kamera","station"=>"Regenstation","info"=>App.Target?.Spec.Name??"Auswahl","terrain"=>"Gelände","seeds"=>"Saatgut",
-        "morning"=>"Morgenrunde","waterplan"=>"Gießkanne","garden"=>"Garten","build"=>"Bauplanung","find"=>"Suche","inbox"=>"Nachrichten","paper"=>"Der Talbote","jobs"=>"Arbeitsplan","route"=>"Gartenroute",
+        "nature"=>"Vegetation","morning"=>"Morgenrunde","waterplan"=>"Gießkanne","garden"=>"Garten","build"=>"Bauplanung","find"=>"Suche","inbox"=>"Nachrichten","paper"=>"Der Talbote","jobs"=>"Arbeitsplan","route"=>"Gartenroute",
         "supply"=>"Lager","zones"=>"Zonen",_=>"Grundstück"
     };
     void FinishPanel(){

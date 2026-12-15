@@ -1,0 +1,164 @@
+using Bloom;
+using Godot;
+
+namespace Tal;
+
+public partial class Hud
+{
+    int climateTab,climateLayer;
+    Cell sampleCell;
+    readonly LocalClimate[] micro=new LocalClimate[24*24];
+    readonly Site?[] occupants=new Site?[24*24];
+    (ClimateGrid? Climate,Cell District,string Weather) climateSource;
+    static readonly string[] layers=["Sonne","Wind","Wärme","Bewuchs","Boden"];
+    static readonly string[] captions=["wirksame Sonnenstunden","Wind in m/s","Lufttemperatur","Wuchshöhe","Verdichtung"];
+    internal void OpenNature(Site? site=null)
+    {
+        sampleCell=site!=null?Valley.CentreOf(site):V.Player.At.Inside?V.Player.At:default;
+        climateTab=0;
+        App.Open("nature");
+    }
+
+    void NatureWindow()
+    {
+        Modal(104,48,1392,800,$"Feldbeobachtung   /   {F.Stamp}   /   Tag {F.Day}","Vegetation");
+        string[] tabs=["Standort","Pflanzenverlauf","Spielregeln"];
+        for(int i=0;i<tabs.Length;i++){
+            int k=i;
+            Button(679+i*221,83,210,45,tabs[k],()=>climateTab=k,climateTab==i,control:"Natur "+tabs[k]);
+        }
+        if(climateTab==2){RulesPage();return;}
+        ClimateMap();
+        var place=V.At(sampleCell);
+        var tile=place!=null?F.Find(place.Id):null;
+        if(climateTab==1)HealthPage(place,tile);
+        else ClimatePage(place,tile);
+    }
+
+    void ClimateMap()
+    {
+        const int left=143,top=223,size=20;
+        var district=Valley.Plot(sampleCell);
+        int x0=district.X*24-12,z0=district.Z*24-12;
+        for(int i=0;i<layers.Length;i++){
+            int k=i;
+            Button(137+i*100,166,94,39,layers[k],()=>climateLayer=k,i==climateLayer,size:16,
+                advice:"Zeigt "+captions[k]+" auf der gewählten Fläche.",control:"Klima "+layers[k]);
+        }
+        var grid=V.Climate;
+        if(climateSource!=(grid,district,F.Weather)){
+            climateSource=(grid,district,F.Weather);
+            for(int i=0;i<576;i++){
+                var p=new Cell(x0+i%24,z0+i/24);
+                var at=occupants[i]=V.At(p);
+                micro[i]=grid.At(p,at?.Id??0,at?.Kind=="glass");
+            }
+        }
+        Card(left-6,top-6,492,492,Pine,10);
+        int selected=sampleCell.X-x0+(sampleCell.Z-z0)*24;
+        var map=new Rect2(left,top,480,480);
+        for(int i=0;i<576;i++){
+            var p=new Cell(x0+i%24,z0+i/24);
+            var value=micro[i];
+            var green=V.FloraAt(p);
+            float fraction=climateLayer switch{
+                0=>value.SunHours/16,1=>value.Breeze/10,2=>(value.Temperature+6)/39,
+                3=>green.Height/255f,_=>green.Compaction/180f};
+            var tint=climateLayer==3?new Color("b79262").Lerp(new("26855f"),Math.Clamp(fraction,0,1)):
+                new Color("275065").Lerp(new("efc777"),Math.Clamp(fraction,0,1));
+            int x=left+i%24*size,y=top+i/24*size;
+            var site=occupants[i];
+            if(site?.Kind is "pond" or "lake")tint=new("327ea4");
+            else if(site!=null&&!site.Grows)tint=tint.Lerp(Pine,.52f);
+            DrawRect(new(x,y,19,19),tint);
+            if(site?.Grows==true)DrawCircle(new(x+9,y+9),3,Milk);
+            else if(site?.Kind is "wood" or "apple")DrawCircle(new(x+9,y+9),5,Mint,false,1.6f);
+            if(site==null&&green.Tracks>94)DrawLine(new(x+4,y+5),new(x+14,y+14),Pine,2);
+        }
+        var cursor=new Rect2(left+selected%24*size,top+selected/24*size,19,19);
+        DrawRect(cursor.Grow(1),Pine,false,4);DrawRect(cursor,Colors.White,false,2);
+        hits.Add((map,()=>{
+            var offset=GetLocalMousePosition()-map.Position;
+            sampleCell=new(x0+Math.Clamp((int)(offset.X/size),0,23),z0+Math.Clamp((int)(offset.Y/size),0,23));
+        },"Naturkarte"));
+        if(Hot(map)){
+            var m=GetLocalMousePosition()-map.Position;
+            var i=Math.Clamp((int)m.X/20,0,23)+24*Math.Clamp((int)m.Y/20,0,23);
+            var metric=micro[i];
+            var ground=V.FloraAt(new(x0+i%24,z0+i/24));
+            valueAtPointer=$"{occupants[i]?.Spec.Name??"Wiese"}   ·   {metric.SunHours:0.0} h   ·   {metric.Breeze:0.0} m/s   ·   {metric.Temperature:0.0} °C   ·   Höhe {ground.Height*100/168} %";
+        }
+        T("● Beet     ○ Baum     ╲ Trittspur     □ Auswahl",140,733,492,16,Ink);
+        T("Dunkel → hell    ·    "+captions[climateLayer]+"    ·    1 m je Feld",140,761,492,16,Fade);
+        int index=(district.Z+1)*3+district.X+1;
+        void Move(int by){
+            int k=(index+by+9)%9;
+            sampleCell=new((k%3-1)*24,(k/3-1)*24);
+        }
+        Button(138,785,65,39,"‹",()=>Move(-1),control:"Vorige Fläche");
+        Button(213,785,345,39,$"Fläche {index+1} / 9   ·   zum eigenen Hof",()=>sampleCell=default,size:16);
+        Button(568,785,65,39,"›",()=>Move(1),control:"Nächste Fläche");
+    }
+
+    void ClimatePage(Site? site,Tile? bed)
+    {
+        bool planted=bed is {Crop.Length:>0};
+        var s=V.Climate.At(sampleCell,site?.Id??0,site?.Kind=="glass");
+        var soil=V.FloraAt(sampleCell);
+        var sky=SunPosition.At(F.Season,F.Date,F.Options.Length,(float)F.Minutes/60);
+        bool shade=V.Climate.Shaded(sampleCell,sky,site?.Id??0);
+        string name=planted?Valley.Content.Goods[bed!.Crop].Name:site?.Spec.Name??"Wiese";
+        T($"{name}   ·   {sampleCell.X} / {sampleCell.Z}",669,191,573,25,Ink,false,true);
+        Button(1236,168,221,41,"Im Hof zeigen",()=>{
+            if(site!=null)App.Inspect(site.Id,true);
+            else{App.Open("");View.Focus(new(sampleCell.X+.5f,0,sampleCell.Z+.5f),9);}
+        },size:17);
+        Card(666,225,795,147,Pine,15);
+        void Measure(int i,string title,string figure,string note){
+            float x=688+193*i;
+            T(title,x,250,185,16,Sub);
+            T(figure,x,294,185,25,Milk,false,true);
+            T(note,x,340,184,15,Mint);
+        }
+        Measure(0,"Licht pro Tag",$"{s.SunHours:0.0} h",$"{s.DayLength:0.0} h Tageslänge");
+        Measure(1,"Luft",$"{s.Temperature:0.0} °C",$"Boden {s.GroundTemperature:0.0} °C");
+        Measure(2,"Wind am Ort",$"{s.Breeze:0.0} m/s",$"Schutz {s.Shelter:P0}");
+        Measure(3,"Verdunstung",$"{s.Evaporation:0.0} PP",$"Feuchte Luft {s.Humidity:0} %");
+        string light=sky.Height<0?"Nacht":shade?"Schatten":"direkte Sonne möglich";
+        T($"Modellwerte   ·   {light}    /    {s.SoilName}    /    {s.Rain:0.0} mm Regen    /    Gefälle {s.Slope:P0}",671,399,777,17,Fade);
+        T($"Hanghöhe {s.Height:0.0} m   ·   Böen bis {s.Gust:0.0} m/s   ·   {s.Shade:P0} der Sonnenbahn beschattet",671,427,775,16,Fade);
+        if(planted){
+            var reading=V.InspectPlant(bed!);var r=V.History(bed!);
+            var profile=reading.Range;
+            string source=reading.Irrigation is {} dose?$"Letzte Gabe   ·   pH {dose.Ph:0.0}   ·   {dose.Hardness:0.0} °dH":"Letzte Gabe ohne bekannte Analyse";
+            T($"Bedarf   ·   ab {Planting.For(bed!).Water} % Bodenfeuchte   /   {profile.Hours} h Licht   /   {profile.Low} bis {profile.High} °C",671,477,778,19,Green,false,true);
+            T($"{source}   ·   "+(S.Water.Quality is {} q?$"ECe {q.SoilEc(bed!.Id):0.00} dS/m":"ECe unbekannt"),671,511,771,17,Ink);
+            T($"Bestäubung {reading.Pollination} / 100   ·   Wurzelnachbarn {reading.Neighbours}   ·   Dichte {bed!.Density:+0;-0;0}",671,542,773,17,Ink);
+            T($"Auswirkung   ·   zusätzlich {Math.Min(36,(reading.Loss*V.Nature.Climate+1)/2)} Prozentpunkte Bodenfeuchte beim Tageswechsel",671,578,778,17,Fade);
+            Hint(Diagnosis(reading.Causes,r),671,626,777,Ink,18,25);
+            Button(669,781,238,43,"Verlauf & Pflege",()=>climateTab=1,true);
+            Button(917,781,236,43,"Pflanzenbuch",()=>OpenPlant(Valley.Atlas.Profiles[bed.Crop].Ref));
+            Button(1163,781,297,43,"Beet und Werkzeuge",()=>App.Inspect(bed.Id,true));
+        }else{
+            T("Bewuchs und Boden",671,479,766,21,Green,false,true);
+            T($"Höhe {soil.Height*100/168} %   ·   Blüten {soil.Flowers*100/255} %   ·   Gehölze {soil.Shrubs*100/255} %",671,516,768,18,Ink);
+            T($"Spuren {soil.Tracks*100/255} %   ·   Humus {soil.Humus*100/255} %   ·   Verdichtung {soil.Compaction*100/255} %",671,550,768,18,Ink);
+            bool tree=site?.Kind=="apple";
+            string why=tree?"Der Schnitt verkleinert die Krone und lässt mehr Licht durch. Er ist erst nach der Ernte möglich. Der Baum wächst sechs Tage nach.":
+                "Klicke auf eine freie Stelle der eigenen Wiese. Mähen kürzt bis zu neun Felder. Blüten und Gehölze gehen zurück. Das Schnittgut zersetzt sich zu Humus. Wärme und Regen beschleunigen das Nachwachsen.";
+            Hint(why,671,599,764,Ink,18,25);
+            CareButton(tree?"prune":"mow",tree?site!.At:sampleCell);
+        }
+    }
+
+    void CareButton(string tool,Cell where)
+    {
+        var check=V.CanTend(tool,where);
+        string? reason=V.Player.Jobs.Count!=0?"Laufenden Auftrag erst abschließen.":check.Ok?null:check.Message;
+        T(reason??check.Message,671,742,770,17,reason==null?Green:Rust);
+        Button(669,781,371,43,$"{Valley.Label(tool)}   ·   {Valley.Duration(tool):0.0} s Basiszeit",()=>{
+            if(App.Act(V.Order(tool,where)))App.Open("");
+        },blocked:reason,primary:true,advice:"Arbeitsauftrag ohne Kaufpreis. Wegzeit kommt hinzu.",control:"Naturarbeit "+tool);
+        Button(1051,781,408,43,"Regeln und Auswirkungen",()=>climateTab=2);
+    }
+}

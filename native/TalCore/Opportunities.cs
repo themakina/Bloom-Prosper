@@ -4,7 +4,7 @@ namespace Tal;
 // Each entry describes an entrance into a live workflow. Navigation never grants or reserves anything.
 public enum GuideArea { Garten, Handel, Ausbau, Betrieb }
 public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Jobs, Market, Quality, WaterBook, Study,
-    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning }
+    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature }
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)
 {
@@ -76,6 +76,9 @@ internal static class GuideCatalog
             "Vergleiche Kontostand, Fälligkeiten und Rückzahlung. Kredit und Sanierungsregeln kannst du freiwillig einstellen.",
             "","Hofkasse öffnen",Destination.Finance);
         yield return Morning(v,empty,hasSeed);
+        yield return new("nature",garden,"Vegetation und Standort","Auch auf unbestelltem Land",
+            "Vergleiche Licht, Wärme und Wind vor der Aussaat. Beobachte Belastung und Erholung deiner Kulturen und entscheide über die Pflege.",
+            "","Vegetation öffnen",Destination.Nature);
         yield return new("work",business,"Arbeit organisieren","Gemeinsame Auftragsliste",
             "Prüfe Wege und geplante Arbeiten. Ändere Mengen und Reihenfolge im Entwurf. Gestartete Teilschritte bleiben erhalten.",
             "","Arbeitsplan",Destination.Jobs);

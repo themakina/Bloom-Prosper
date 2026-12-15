@@ -191,7 +191,9 @@ public partial class Hud:Control
         Button(32,123,100,38,"Hof  H",App.GoHome,false,true,true,17);
         Button(139,123,136,38,S.Village,()=>App.Inspect(V.Market.Id,true),false,true,true,17);
         Button(282,123,129,38,(View.InCloseUp?"Zurück  ":View.Follow?"Lösen  ":"Folgen  ")+App.Shortcut("track"),View.ToggleFollow,View.Follow,true,true,17);
-        Card(24,179,395,46,Pine,12);
+        Card(24,179,539,46,Pine,12);
+        Button(418,185,139,34,"Vegetation",()=>OpenNature(),App.Panel=="nature",true,true,16,
+            advice:"Wähle einen Standort. Prüfe dort Licht, Wind, Boden und Pflanzen oder passe die Regeln an.");
         Button(421,123,136,38,"Markt besuchen",()=>EnterHall(),false,true,true,17,"Markthalle");
         Button(31,185,93,34,"Karte",App.Overview,false,true,true,16);
         Button(130,185,94,34,"Wasser",()=>App.Overlay=App.Overlay=="water"?"":"water",App.Overlay=="water",true,true,16);
@@ -304,9 +306,10 @@ public partial class Hud:Control
             case "terrain":EarthPanel();break;
             case "garden":GardenPanel();break;
             case "land":PlotPanel();break;
-            case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":
+            case "nature":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":
                 hits.Clear();dead.Clear();live.Clear();hints.Clear();valueAtPointer="";dead.Add(new(0,0,1600,900));DrawRect(new(0,0,1600,900),new Color(.01f,.06f,.06f,.56f));
-                if(App.Panel=="graphics")VisualWindow();
+                if(App.Panel=="nature")NatureWindow();
+                else if(App.Panel=="graphics")VisualWindow();
                 else if(App.Panel=="fishery"&&App.Target is {Kind:"pond" or "lake"} pool)FishingWindow(pool);
                 else if(App.Panel=="flock"&&App.Target is {Kind:"coop"} flock)PoultryWindow(flock);
                 else if(App.Panel=="preserves"&&App.Target is {Kind:"kitchen"} kitchen)KitchenWindow(kitchen);

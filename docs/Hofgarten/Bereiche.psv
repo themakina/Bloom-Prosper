@@ -30,7 +30,7 @@
 071|Client|native/Tal|FarmReviewWindow
 056|Client|native/Tal|FarmWindow RestWindow
 138|Client|native/Tal|FieldGuide
-106|Client|native/Tal|FieldMap
+106|Client|native/Tal|FieldMap NatureInspector NatureRules
 072 007|Client|native/Tal|FinanceWindow
 047|Client|native/Tal|FishingWindow Waterfront
 064|Client|native/Tal|FreightWindow

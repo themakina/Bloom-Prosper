@@ -375,7 +375,8 @@ public partial class Hud
             T(p.Plants==1?"Einzelpflanze":$"{p.Plants} Plätze   ·   {p.PitchCm} × {p.RowCm} cm",Left,235,Span,17,Green);
             int units=V.Game.HarvestUnits(tile);
             T(units<p.Yield
-                ?tile.Ready||tile.Feed?$"Nährstoffmangel · Ertrag {units} statt {p.Yield}":$"Ertrag {units} von {p.Yield} · Kompost prüfen"
+                ?V.Nature.Damage>0&&V.History(tile)?.Missing>0?$"Umweltfolgen · {units} statt {p.Yield} · Standort prüfen":
+                tile.Ready||tile.Feed?$"Nährstoffmangel · Ertrag {units} statt {p.Yield}":$"Ertrag {units} von {p.Yield} · Kompost prüfen"
                 :tile.Ready?$"Ertrag {units}   ·   Erntereife erreicht":$"Mindestfeuchte {p.Water} %   ·   Ertrag {units}",Left,260,Span,16,units<p.Yield?Rust:Fade);
         }else if(b.Kind is "house" or "hut" or "inn"){
             var addr=V.AddressOf(b);
@@ -402,14 +403,16 @@ public partial class Hud
             }else T(source,Left,487,Span,17,Green);
             Meter(Left,514,Span,tile.Soil.Moisture*.01,Green);
             string t=tile.Crop==""?"sow":tile.Ready?"harvest":tile.Weed?"weed":"water";
-            if(t=="water"&&V.Game.Wet(tile))T("Zurzeit kein Gießen nötig",Left,437,Span,18,Fade);
-            else Button(Left,412,Span,48,t=="sow"?"Saatgut wählen":Valley.Label(t),()=>{if(t=="sow")App.SwitchTool("sow");else App.Act(V.Order(t,b.At));},true);
+            Button(Left+175,412,172,48,"Standort",()=>OpenNature(b),size:16,advice:"Licht, Wind, Verlauf und Pflanzenpflege prüfen.");
+            if(t=="water"&&V.Game.Wet(tile))T("Genug Wasser",Left,437,163,17,Fade);
+            else Button(Left,412,166,48,t=="sow"?"Saatgut wählen":Valley.Label(t),()=>{if(t=="sow")App.SwitchTool("sow");else App.Act(V.Order(t,b.At));},true);
         }else if(b.Kind=="apple"&&V.Fruit(b.Id) is {} t){
             var variety=Valley.Variety(b);int first=variety?.First??9;
             T(t.Fruit>0?$"{t.Fruit} Äpfel erntereif":t.Days<first?$"Jungbaum   ·   {t.Days} von {first} Tagen":"Ausgewachsen",Left,310,Span,21,Green,false,true);
             T($"Wurzelwasser   {t.Moisture}/4 l    ·    "+(V.Pair(b)?$"Bestäubung +{variety?.Bonus??2}":"Kein Spender"),Left,345,Span,17,Ink);
             T(HarvestWindow(variety)+"   ·   "+(variety?.Keep??12)+" Tage lagerfähig",Left,377,Span,16,Fade);
-            Button(Left,517,Span,39,"Sorten im Hofatlas",()=>OpenCatalog(b.Cultivar??"sort.discovery"));
+            Button(Left,517,166,39,"Sorten im Hofatlas",()=>OpenCatalog(b.Cultivar??"sort.discovery"),size:16);
+            Button(Left+175,517,172,39,"Krone & Standort",()=>OpenNature(b),size:16);
             Button(Left,404,166,45,"Gießen",()=>App.Act(V.Order("roots",b.At)),
                 blocked:(t.Moisture<4&&F.Weather!="rain")?null:"Regen oder die vorhandene Feuchtigkeit reichen aus.");
             Button(Left+175,404,172,45,"Pflücken",()=>App.Act(V.Order("pick",b.At)),

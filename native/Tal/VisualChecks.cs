@@ -88,6 +88,24 @@ public partial class Main
             Hit("Schaugarten "+free);yield return 0;
             Must(Slot==free&&V.F.Day==copy.F.Day&&Store.Load(original).F.Tiles.Count==0,"Unabhängiger Platz");
             Must(V.Finish().Ok&&Save(false)&&Store.Load(Slot).F.Day==copy.F.Day+1,"Schaugarten weiterspielen");
+            Open("");yield return 0;
+            Hit("Vegetation");yield return 0;
+            Must(Panel=="nature"&&Frozen,"Feldbeobachtung");
+            KeyPress(Key.F1);yield return 0;
+            Must(Ui.GuideTopic=="nature","Anleitung zur Feldbeobachtung");
+            KeyPress(Key.Escape);yield return 0;
+            foreach(string layer in new[]{"Wind","Wärme","Bewuchs","Boden","Sonne"}){Hit("Klima "+layer);yield return 0;}
+            Ui.OpenNature(V.By(V.F.Tiles.First(t=>t.Crop!="").Id));yield return 0;
+            Hit("Natur Pflanzenverlauf");yield return 0;
+            Hit("Natur Spielregeln");yield return 0;
+            Hit("Mit Folgen   ·   alles mittel");yield return 0;
+            Must(V.Nature==HabitatSettings.Active&&ValleyStore.Decode(ValleyStore.Encode(V)).Nature==V.Nature,"Hofregeln speichern");
+            Hit("Entspannt   ·   alles aus");yield return 0;
+            Must(V.Nature==HabitatSettings.Relaxed,"Entspannter Garten");
+            Hit("Zur Karte");yield return 0;
+            KeyPress(Key.Escape);yield return 0;
+            Must(Panel=="","Karte schließen");
+            GD.Print("OK VEGETATION · F1, fünf Karten, Beetverlauf, Regeln pro Hof, zurück");
             GD.Print("OK SCHAUGARTEN · über Menü gestartet, erster Tageswechsel, gespeichert, ursprünglicher Hof intakt");
         }
         GD.Print("OK GRAFIK · 4 Profile · 24 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON");
