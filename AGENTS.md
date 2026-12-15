@@ -15,3 +15,13 @@ Verbindlich für das ganze Repository und jede Folgesitzung ist [DEVELOPMENT_STA
 - Zuerst Sicherung, Registerabgleich und Verhaltensprobe. Dann Risiken priorisieren, kleine Fachgrenzen verbessern, automatisieren und mit gleichen Eingaben messen. Wartbarkeit, Wiederverwendung und Entwicklungseffizienz sind Abnahmekriterien.
 - `python3 -B native/Tools/arbeitsplan.py 065 --json` liefert die betroffenen Dateien und offenen Arbeiten. `--diff origin/main` prüft Änderungen. Einstieg über [Registerquellen](docs/Hofgarten/Anforderungen.psv) und [Teilfunktionen](docs/Hofgarten/Funktionen.psv). Für ein Thema gezielt die benannten Dateien öffnen.
 - Änderungen an Hud, Main und Valley nach Verantwortung trennen. Keine zweite Buchungslogik, unabhängige Simulationskerne oder Entfernung zugunsten besserer Statistiken. Anforderungen an Nachweise, Tests und Messungen stehen im Entwicklungsstandard.
+
+## Öffentliche GitHub-Seiten pflegen
+
+Bei jedem Arbeitspaket die betroffenen Seiten im selben Commit wie die zugehörigen Änderungen oder vor der Freigabe mitpflegen. Prüfe [Startseite](README.md), [Einstieg](WEITENTAL.md), [Spieltipps](docs/Weitental2/SPIELTIPPS.md), [Vorschau](vorschau/README.md) und [Änderungen](CHANGELOG.md). Unveränderte Inhalte brauchen keine Neufassung.
+
+- Schreibe für Menschen, die das Spiel zum ersten Mal sehen. Verwende einen Seitentitel und kurze Zwischenüberschriften, die ein Spielziel oder eine konkrete Frage benennen. Interne Dateinamen, Prüfnummern und Versionsfolgen gehören in die technischen Unterlagen oder den Änderungsverlauf.
+- Halte den Download, den ersten Spielschritt und die Hilfe direkt erreichbar. Gliedere längere Seiten mit Sprunglinks und Rückwegen. Prüfe Lesbarkeit auf schmalen Bildschirmen, beschreibende Links und Alternativtexte. Nutze vorhandene Spielgrafiken sparsam. Keine Screenshots, Videos oder externen Zähler.
+- Erkläre jede Funktion an einer Stelle ausführlich. Verlinke von den übrigen Seiten dorthin. Übernimm Menütexte und Tasten aus der spielbaren Version. Trenne veröffentlichte Funktionen, laufende Arbeiten und geplante Inhalte. Ändere generierte Seiten an ihrer Quelle.
+- Pflege pro Version eine verständliche Überschrift und den Nutzen der Änderung. Ordne Nachweise der richtigen Version zu. Prüfe den Windows-Download und die Prüfsumme über GitHub Releases. Keine fortlaufend überschriebenen Prüfberichte für ältere Versionen verlinken.
+- Führe `python3 -B native/Tools/dokulinks.py` aus und prüfe zusätzlich externe Ziele sowie die Darstellung auf GitHub. Wenn ein Abschnitt umbenannt wird, zugehörige Links aktualisieren. Beim Anlegen weiterer Einstiegsseiten die Prüfliste erweitern.

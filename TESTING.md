@@ -6,6 +6,10 @@
 
 Nach `git fetch origin --tags` zeigt `python3 -B native/Tools/projektstand.py` den Stand des lokalen Arbeitsbaums, den Abstand zu `origin/main` und Änderungen seit dem geprüften Code. Mit `--streng` führen Abweichungen zu einem Fehlerstatus. Diese Prüfung liest lokale Git-Daten und benötigt keinen Modellserver.
 
+## Öffentliche Seiten prüfen
+
+Mit `python3 -B native/Tools/dokulinks.py` die Überschriften, lokalen Inline-Links, Abschnittsziele und Versionsverweise der Einstiegsseiten prüfen. Die Prüfung deckt einfache Markdown-Überschriften ab. Externe Downloadziele, tatsächliche Bedienwege und die Darstellung auf GitHub separat prüfen. [Redaktionelle Regeln](AGENTS.md#öffentliche-github-seiten-pflegen)
+
 ## Register pflegen
 
 1. [Themen](docs/Hofgarten/Anforderungen.psv), [Teilfunktionen](docs/Hofgarten/Funktionen.psv), [Nachweise](docs/Hofgarten/Nachweise.psv), [Dateizuständigkeiten](docs/Hofgarten/Bereiche.psv) und [KI-Zuordnung](docs/Hofgarten/KI.psv) gezielt pflegen. Bestehende IDs erhalten.

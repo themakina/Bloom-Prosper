@@ -1,30 +1,43 @@
-# Bloom & Prosper – Deine Welt, dein Hof
+<p align="center">
+  <img src="native/Tal/Art/sunflower.webp" width="92" alt="">
+</p>
 
-Baue deinen Hof auf, pflege Pflanzen und handle mit den Haushalten im Dorf.
+# Bloom & Prosper
 
-## Spielen
+**Deine Welt, dein Hof** · Gartensimulation für Windows x64 · In Entwicklung
 
-[Letzte Veröffentlichung und Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Änderungen](CHANGELOG.md) · [Spielanleitung](native/TalTests/SPIELSTART.txt)
+Deine Tomaten lassen die Blätter hängen. Brauchen sie Wasser oder stehen sie schon zu nass? In Bloom & Prosper lernst du deinen Garten mit jeder Ernte besser kennen. Du legst Beete an, kaufst im Fachmarkt ein und entscheidest, was du frisch verkaufst oder für später einkochst.
 
-Entpacke die Windows-ZIP vollständig und starte **BloomAndProsper.exe**. Das Spiel funktioniert offline. Das optionale Sprachmodell ist separat erhältlich. Die automatisch von GitHub erstellten Quellarchive enthalten keine spielbare Windows-Version.
+**[Für Windows herunterladen](https://github.com/themakina/Bloom-Prosper/releases/latest)** · [Spielanleitung](WEITENTAL.md) · [Was ist neu?](CHANGELOG.md)
 
-- **Erster Einkauf** führt dich unter **Hilfe → Lernwege** durch den Fachmarkt. [Weitere Spieltipps](docs/Weitental2/SPIELTIPPS.md)
-- **F1** erklärt das aktuelle Menü. **Strg + K** findet Objekte und Aktionen. **F8** erklärt gesperrte Aktionen.
-- **Vegetation → Standort** zeigt Licht und Wasserbedarf. Unter **Pflanzenverlauf** erkennst du die Folgen deiner Pflege.
-- **Esc → Bloom Intelligence → Tagesplanung** zeigt Pflegewege und Dorfleben. [Alle Spielwege nach Version](WEITENTAL.md)
+## Dein erster Tag auf dem Hof
 
-## Weiterentwickeln
+1. **Spiel starten.** Wähle auf der Release-Seite den Windows-Download, entpacke die ganze ZIP und öffne `BloomAndProsper.exe`. Du kannst offline spielen. Ein Sprachmodell ist optional.
+2. **Ein Beet anlegen.** Beginne mit dem Saatgut am Haus. Unter **Hilfe → Lernwege → Vom Beet zur Ernte** begleitet dich das Spiel durch die ersten Schritte.
+3. **Oder erst einmal umsehen.** Mit **F2 → Schaugarten testen** kannst du auf einem freien Speicherplatz einen ausgebauten Hof erkunden.
 
-**[Projektstand und Arbeitsbeginn](PROJECT_STATUS.md)** · [Projektregeln](AGENTS.md) · [Nächste Aufgaben](ROADMAP.md)
+## Was möchtest du ausprobieren?
 
-`main` enthält die laufende Entwicklung. Ein Release-Tag fixiert den zugehörigen Quellstand. Spielbare Pakete stehen unter [Releases](https://github.com/themakina/Bloom-Prosper/releases). Änderungen nach einem Tag können bereits auf `main` liegen, bevor ein neues Paket verfügbar ist.
-
-| Aufgabe | Einstieg |
+| Dein Vorhaben | Passende Anleitung |
 | --- | --- |
-| Spiel öffnen und bauen | [Godot-Projekt](native/Tal/project.godot) · [Windows-Build](BUILD_WINDOWS.md) |
-| Spielcode verstehen | [Architektur](ARCHITECTURE.md) · [Bedienung](docs/Weitental2/UI_STANDARD.md) · [Grafik](docs/Weitental2/GRAFIK.md) |
-| Funktionen prüfen | [Register](FEATURE_REGISTRY.md) · [Suchbare HTML-Datei zum lokalen Öffnen](Anforderungsregister.html) · [KI-Zuordnung](docs/Hofgarten/KI.tsv) |
-| Inhalte pflegen | [Kataloge](docs/BloomContent/README.md) · [Bloom Studio](BLOOM_STUDIO.md) |
-| Änderungen absichern | [Prüfablauf](TESTING.md) · [Sicherung](BESTANDSSCHUTZ.md) · [Historie](Historie/Dokumentation/README.md) |
+| Saatgut finden, bezahlen und selbst verladen | [Im Fachmarkt einkaufen](WEITENTAL.md#im-fachmarkt-einkaufen) |
+| Herausfinden, warum eine Pflanze schwächelt | [Hängende Blätter untersuchen](WEITENTAL.md#hängende-blätter-untersuchen) |
+| Eine Ernte ausliefern und Preise verhandeln | [Die erste Ernte verkaufen](WEITENTAL.md#die-erste-ernte-verkaufen) |
+| Einen Teich anlegen, Wege bauen oder Äpfel ernten | [Spieltipps nach Thema](docs/Weitental2/SPIELTIPPS.md) |
 
-Die [Fachmarktvorschau](vorschau) hat einen eigenen lokalen Speicher. Sie deckt den Weg vom Einkauf bis zur ersten Beetpflege ab.
+**Tipp im Spiel** · Mit **F1** öffnest du die Hilfe zum aktuellen Menü. **Strg + K** findet Begriffe und Aktionen. Bei einer gesperrten Aktion zeigen **F8** und **Eingabe**, was noch fehlt.
+
+## Wie geht es weiter?
+
+Die [Roadmap](ROADMAP.md) zeigt die nächsten Ziele. Unter [Releases](https://github.com/themakina/Bloom-Prosper/releases) findest du veröffentlichte Spielversionen. Der Entwicklungszweig `main` kann bereits neuere Änderungen enthalten.
+
+<details>
+<summary><strong>Quellcode, Entwicklung und Tests</strong></summary>
+
+- [Arbeitsbeginn](PROJECT_STATUS.md) · [Projektregeln](AGENTS.md) · [Architektur](ARCHITECTURE.md)
+- [Godot-Projekt](native/Tal/project.godot) · [Windows-Build](BUILD_WINDOWS.md) · [Fachmarktvorschau](vorschau/README.md)
+- [Funktionsregister](FEATURE_REGISTRY.md) · [HTML-Register zum lokalen Öffnen](Anforderungsregister.html) · [KI-Zuordnung](docs/Hofgarten/KI.tsv)
+- [Bedienung](docs/Weitental2/UI_STANDARD.md) · [Grafik](docs/Weitental2/GRAFIK.md) · [Kataloge](docs/BloomContent/README.md) · [Bloom Studio](BLOOM_STUDIO.md)
+- [Prüfablauf](TESTING.md) · [Sicherung](BESTANDSSCHUTZ.md) · [Historie](Historie/Dokumentation/README.md)
+
+</details>
