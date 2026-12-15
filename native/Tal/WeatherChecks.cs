@@ -3,6 +3,32 @@ namespace Tal;
 
 public partial class Main
 {
+    void ForageChecks()
+    {
+        var birds=new BirdView();
+        try{
+            var flock=new Flock{Id=1,Feed=3,Water=3};
+            for(int i=1;i<=6;i++)flock.Birds.Add(new(){Id=i,Male=i==6,Age=11,Growth=Bird.Mature});
+            int grain=0,sips=0;
+            for(int i=0;i<3600;i++){
+                birds.Display(flock,.025f,false,i>2400);
+                var state=birds.ActivityCheck();
+                Must(state.Sound&&state.Water<=1&&state.Food<=1,"Gefieder und Platz am Trog");
+                grain+=state.Food;sips+=state.Water;
+            }
+            Must(grain>0&&sips>0&&flock.Feed==3&&flock.Water==3,"Fressen und Trinken ohne Doppelbuchung");
+            for(int i=0;i<480;i++)birds.Display(flock,.025f,true);
+            Must(birds.ActivityCheck().Asleep==6,"Nachtruhe");
+            flock.Feed=flock.Water=0;
+            for(int i=0;i<1120;i++){
+                birds.Display(flock,.025f);
+                var awake=birds.ActivityCheck();
+                Must(awake.Sound&&awake.Food+awake.Water==0,"Leerer Trog");
+            }
+            Must(birds.ActivityCheck().Asleep==0,"Tagesanbruch");
+            GD.Print("OK AUSLAUF · sechs Tiere, belegte und leere Tröge, Regen, Ruhe und Aufwachen ohne Bestandsänderung");
+        }finally{birds.Free();}
+    }
     void SceneryChecks(Valley trial)
     {
         var one=new Landscape();var two=new Landscape();var other=new Landscape();
@@ -30,6 +56,7 @@ public partial class Main
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");
         var wild=Valley.Create(263);
         SceneryChecks(wild);
+        ForageChecks();
         wild.SetNature(HabitatSettings.Active);
         for(int i=0;i<12*wild.F.Options.Length;i++)Must(wild.Finish().Ok,"Brachfläche");
         wild.F.Weather="sun";wild.F.Minutes=720;

@@ -85,7 +85,7 @@ public partial class BirdView : Node3D
         new("d6b053","ad7740","cfa34f","debb6b","ad783f"),
         new("a37847","855837","b5884f","c5a268","664a38")
     ];
-    sealed record Parts(ArrayMesh Body,ArrayMesh Neck,ArrayMesh Head,ArrayMesh Foot);
+    sealed record Parts(ArrayMesh Body,ArrayMesh Neck,ArrayMesh Head,ArrayMesh Foot,ArrayMesh[] Wings);
     static readonly Dictionary<int,Parts> forms=[];
     static Parts Model(int variant)
     {
@@ -93,21 +93,23 @@ public partial class BirdView : Node3D
         var p=patterns[variant];
         bool chick=variant==4, cock=variant==3, young=variant>=4;
         var body=new Shape();
+        Shape[] wings=[new(),new()];
         body.Form(p.Chest,new(-107,2,4,0),new(-92,64,96,6),new(-52,97,145),
             new(-8,108,165,-5),new(38,99,150,-11),new(75,73,118,-19),new(90,35,75,-16),new(94,2,4,-13));
         foreach(int s in new[]{-1,1}){
             body.Oval(p.Chest,s*42,-75,-6,39,48,53);
+            var wing=wings[s<0?0:1];
             // Overlapping flight feathers behind each rounded wing.
             for(int i=0;i<5;i++){
                 float edge=s*(89+MathF.Sin(i*.67f)*12);
-                body.Profile(i%2==0?p.Wing:p.Tail,8,[
+                wing.Profile(i%2==0?p.Wing:p.Tail,8,[
                     new(48,17,24,39,edge*.89f), new(15+i*8,22,25,-40,edge),
                     new(-37+i*21,12,15,-101-i*13,edge*.85f),new(-52+i*22,.1f,.1f,-122-i*14,edge*.65f)
                 ],true);
             }
-            body.Oval(p.Wing,s*90,14,2,34,61,97,12);
-            body.Oval(p.Covert,s*91,35,19,32,49,82,12);
-            for(int i=0;i<4;i++)body.Oval(i%2==0?p.Covert:p.Wing,s*119,21+i*6,39-24*i,3,14,12);
+            wing.Oval(p.Wing,s*90,14,2,34,61,97,12);
+            wing.Oval(p.Covert,s*91,35,19,32,49,82,12);
+            for(int i=0;i<4;i++)wing.Oval(i%2==0?p.Covert:p.Wing,s*119,21+i*6,39-24*i,3,14,12);
         }
         // Short fanned tail on the hens. Paired, longer curved sickles on roosters.
         for(int i=-2;i<=2;i++){
@@ -165,7 +167,7 @@ public partial class BirdView : Node3D
         foot.Shaft("c38c38",new(0,80,-13),new(0,162,20),9,15);
         for(int i=-1;i<=1;i++)foot.Shaft("d19a48",new(0,8,0),new(i*27,4,55-Math.Abs(i)*12),5,2);
         foot.Shaft("b37930",new(0,8,0),new(0,4,-23),4,2);
-        return forms[variant]=new(body.Bake(),neck.Bake(),head.Bake(),foot.Bake());
+        return forms[variant]=new(body.Bake(),neck.Bake(),head.Bake(),foot.Bake(),[wings[0].Bake(),wings[1].Bake()]);
     }
 
     static MeshInstance3D Part(Node3D owner,Mesh? mesh,string name,Vector3 position=default)
@@ -187,7 +189,7 @@ public partial class BirdView : Node3D
         return t*t*(3-2*t);
     }
 
-    sealed class Actor
+    sealed partial class Actor
     {
         public readonly int Id;
         public readonly Node3D Root;
@@ -205,6 +207,7 @@ public partial class BirdView : Node3D
             yaw=Roll(-2.2f,2.2f);
             Root=new Node3D{Name="Huhn"+id};
             parent.AddChild(Root);
+            for(int i=0;i<2;i++)wings[i]=Part(Root,null,i==0?"Flügel links":"Flügel rechts");
             body=Part(Root,null,"Gefieder");head=Part(Root,null,"Kopf");neck=Part(Root,null,"Hals");
             left=Part(Root,null,"Links");right=Part(Root,null,"Rechts");
         }
@@ -213,18 +216,20 @@ public partial class BirdView : Node3D
 
         void Rest()
         {
+            bowlChecked=false;
             next=-1;
             progress=0;
             wait=Roll(1.7f,4.7f);
             peckAt=clock+Roll(.36f,wait-.91f);
         }
 
-        public void Update(Bird bird,bool brood,float dt,ref int occupied)
+        public void Update(Bird bird,bool brood,float dt,ref int occupied,Flock family,bool night,bool rain)
         {
             int plumage=bird.Adult?bird.Male?3:Id%3:bird.Growth<Bird.Mature/2?4:5;
             if(variant!=plumage){
                 variant=plumage;
                 var mesh=Model(variant);
+                for(int i=0;i<2;i++)wings[i].Mesh=mesh.Wings[i];
                 body.Mesh=mesh.Body;head.Mesh=mesh.Head;neck.Mesh=mesh.Neck;
                 left.Mesh=right.Mesh=mesh.Foot;
             }
@@ -236,6 +241,7 @@ public partial class BirdView : Node3D
             float walk=0;
             if(brood){
                 // Incubation reserves the nest. Its egg does not belong to the market stock.
+                visit=-1;repose=0;serving=0;sip=0;
                 spot=next=-1;
                 Root.Position=Nest;
                 yaw=.12f;
@@ -245,6 +251,11 @@ public partial class BirdView : Node3D
                     while((occupied&(1<<spot))!=0)spot=(spot+1)%(Columns*2);
                     Root.Position=Point(spot);
                     Rest();
+                }
+                if(Activity(family,night,rain,dt,ref walk)){
+                    occupied|=Reserved;
+                    Pose(walk,sip,false);
+                    return;
                 }
                 wait-=dt;
                 if(wait<=0&&next<0){
@@ -297,18 +308,22 @@ public partial class BirdView : Node3D
             float breathing=MathF.Sin(clock*3.1f);
             float tilt=.026f+.203f*dip+.063f*walk;
             float y=brood?.153f:.216f-(variant==4?.001f:.016f)*dip;
+            y-=.069f*repose+.009f*soaked;
             var center=new Vector3(sway*.009f,y+.003f*breathing+.004f*MathF.Cos(beat*2)*walk,0);
             Root.Rotation=new(0,yaw,0);
             body.Transform=new(Pitch(tilt)*new Basis(Front,sway*.045f),center);
+            Feathers(walk,dip,brood);
             var pivot=body.Transform*new Vector3(0,.024f,.074f);
             float neckPitch=dip*(variant==4?1.72f:1.86f)+.085f*sway+.02f*breathing*(1-dip);
             var look=Yaw((.32f*MathF.Sin(2.23f*clock)+.14f*MathF.Sin(5.8f*clock))*(1-dip));
+            look=Yaw(repose*(Id%2==0?1.94f:-1.94f))*look;
+            neckPitch+=repose*1.13f;
             neck.Transform=new(look*Pitch(neckPitch),pivot);
             var headAt=neck.Transform*new Vector3(0,.142f,.063f);
-            var face=look*Pitch(dip*1.35f+.052f*breathing)*new Basis(Front,.062f*MathF.Sin(clock*2.7f));
+            var face=look*Pitch(dip*1.35f+.052f*breathing+.62f*repose)*new Basis(Front,.062f*MathF.Sin(clock*2.7f));
             head.Transform=new(variant==4?face.Scaled(Vector3.One*1.37f):face,headAt);
 
-            left.Visible=right.Visible=!brood;
+            left.Visible=right.Visible=!brood&&repose<.83f;
             if(brood)return;
             for(int i=0;i<2;i++){
                 var foot=i==0?left:right;
@@ -397,7 +412,7 @@ public partial class BirdView : Node3D
         foreach(var bird in flockView)if(bird.Root.Visible)field.Touch(bird.Root.GlobalPosition,.36f);
     }
 
-    public void Display(Flock flock,float dt)
+    public void Display(Flock flock,float dt,bool night=false,bool rain=false)
     {
         if(feedLevel==null)Setup();
         SetLevel(feedLevel!,1.6f,flock.Feed);
@@ -416,7 +431,7 @@ public partial class BirdView : Node3D
             Actor? view=null;
             foreach(var item in flockView)if(item.Id==bird.Id){view=item;break;}
             if(view==null){view=new Actor(this,bird.Id);flockView.Add(view);}
-            view.Update(bird,flock.Brood>0&&bird.Id==flock.BroodMother,dt,ref occupied);
+            view.Update(bird,flock.Brood>0&&bird.Id==flock.BroodMother,dt,ref occupied,flock,night,rain);
         }
     }
 }

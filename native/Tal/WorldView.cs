@@ -338,7 +338,9 @@ public partial class WorldView : Node3D
         if(!paused)foreach(int id in running)rotors[id].RotateObjectLocal(Vector3.Back,dt*(v.Cold(id)!.Mode==2?9:5));
         foreach(var f in v.S.Flocks){
             var birds=view[f.Id].model.GetNode<BirdView>("Flock");
-            birds.Display(f,paused?0:dt*(colour<.23f?.18f:v.F.Weather is "rain" or "snow"?.68f:1));birds.Brush(windMap);
+            bool damp=v.F.Weather is "rain" or "snow";
+            birds.Display(f,paused?0:dt*(damp?.68f:1),colour<.23f,damp);
+            birds.Brush(windMap);
         }
         bool lit=colour<.5f;
         if (lit!=lastLit || lastSwitch!=v.S.Lights || lightsDirty){
