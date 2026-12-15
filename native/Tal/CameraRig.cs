@@ -127,9 +127,9 @@ public partial class WorldView
     {
         if(tracked==1&&!v.HelperPresent)Follow=false;
         if(tracked is int actor)Target=Locate(v.S.People[actor]);
-        int turn=v.Hall.Turn;
-        Target.X=Math.Clamp(Target.X,turn==2?-63:turn==3?-44:-35,turn==0?63:turn==1?44:35);
-        Target.Z=Math.Clamp(Target.Z,turn==3?-63:turn==0?-44:-35,turn==1?63:turn==2?44:35);Target.Y=Rise(Target.X,Target.Z);
+        int turn=v.Hall.Turn,limit=v.Hall.LimitZ;
+        Target.X=Math.Clamp(Target.X,turn==2?-63:turn==3?limit:-35,turn==0?63:turn==1?-limit:35);
+        Target.Z=Math.Clamp(Target.Z,turn==3?-63:turn==0?limit:-35,turn==1?63:turn==2?-limit:35);Target.Y=Rise(Target.X,Target.Z);
         Pitch=Math.Clamp(Pitch,.19f,1.53f);Distance=Math.Clamp(Distance,NearOrbit,FarOrbit);
         Ease(dt,instant);
         followHeight=Mathf.Lerp(followHeight,Follow?.83f:facadeHeight,instant?1:1-MathF.Exp(-12*dt));

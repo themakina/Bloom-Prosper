@@ -34,7 +34,7 @@ public sealed class WayMap
     }
 
     internal MarketHall? Extension {get;init;}
-    int Size=>Cell.Count+(Extension==null?0:MarketHall.Count);
+    int Size=>Cell.Count+(Extension?.Count??0);
     int Slot(Cell c)=>c.Inside?c.Index:Cell.Count+Extension!.Index(c);
     Cell Point(int i)=>i<Cell.Count?Cell.At(i):Extension!.At(i-Cell.Count);
     public bool Free(Cell p) => p.Inside ? surface[p.Index] != Solid : Extension?.Free(p)==true;
@@ -155,10 +155,11 @@ public sealed class WayMap
     byte[] FloodFrom(Cell start)
     {
         var seen = new byte[Size];
-        Span<ushort> queue = stackalloc ushort[Size];
+        int[]? buffer=null;
+        Span<int> queue = Size<=7168?stackalloc int[Size]:(buffer=ArrayPool<int>.Shared.Rent(Size));
         int head = 0, tail = 0;
         seen[Slot(start)] = 1;
-        queue[tail++] = (ushort)Slot(start);
+        queue[tail++] = Slot(start);
         while (head < tail)
         {
             var p = Point(queue[head++]);
@@ -168,9 +169,10 @@ public sealed class WayMap
                 var next = p.Offset(dx, dz);
                 if (!Free(next) || seen[Slot(next)] != 0) continue;
                 seen[Slot(next)] = 1;
-                queue[tail++] = (ushort)Slot(next);
+                queue[tail++] = Slot(next);
             }
         }
+        if(buffer!=null)ArrayPool<int>.Shared.Return(buffer);
         return seen;
     }
 }

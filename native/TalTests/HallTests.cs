@@ -19,7 +19,23 @@ static class HallTests
         try{ValleyStore.Encode(copy);}catch(InvalidDataException){return;}
         throw new Exception("ungültiger Einkauf akzeptiert");
     }
+    static void Extend()
+    {
+        var more=Enumerable.Range(0,372).Select(i=>new SupplyItem($"001.{i:D4}","Zusatz",i%3==0?SupplyKind.Kräuter:SupplyKind.Saatgut,1,1,5,1,"Test"));
+        for(int turn=0;turn<4;turn++){
+            var old=new MarketHall(turn);
+            var next=new MarketHall(turn,more.Concat(Valley.RangeGoods.Values.Reverse()));
+            Check(old.Bays.All(b=>next.Bay(b.Product)==b),"bestehende Regale verschoben");
+            Check(next.Bays.Count==372+old.Bays.Count&&next.LimitZ<old.LimitZ,"Anbau fehlt");
+            var ground=new WayMap([],[]){Extension=next};
+            Check(ground.Connected(next.Door,next.Bays.Select(b=>b.Access)),"neuer Gang versperrt");
+            Check(next.Bays.All(b=>next.Indoors(b.Shelf)&&!next.Free(b.Shelf)&&next.At(next.Index(b.Access))==b.Access),"Regalindex");
+            Check(ground.Find(next.Checkout,next.Bays.Last().Access) is {Count:>44},"fehlende Route");
+        }
+        Console.WriteLine($"OK ANBAU · {Valley.RangeGoods.Count} feste Regalorte und 372 zusätzliche Produkte in vier Drehungen");
+    }
     public static void Run(){
+        Extend();
         MaterialChecks();
         Lessons();
         SeedPlans();

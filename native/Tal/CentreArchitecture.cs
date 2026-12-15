@@ -59,7 +59,7 @@ public static partial class Architecture
     internal static ArrayMesh CentreMesh(string part,MarketHall hall){
         var b=new Builder();
         switch(part){
-            case "base":b.FloorAndParking();break;
+            case "base":b.FloorAndParking(hall);break;
             case "roof":b.SalesRoof();break;
             case "door":b.Slider();break;
             case "bay":b.Racks(hall);break;
@@ -83,16 +83,16 @@ public static partial class Architecture
     sealed partial class Builder
     {
         static readonly Color fir=new("14534b"),saffron=new("e8a236"),paper=new("f5f0d7"),silver=new("bdd0cb");
-        public void FloorAndParking(){
-            Box(52.5f,-.062f,-28,17.92f,.149f,32.2f,new("acada1"),Coat.Mineral);
-            for(int i=0;i<11;i++){
+        public void FloorAndParking(MarketHall hall){
+            Box(52.5f,-.062f,(hall.LimitZ-12)*.5f,17.92f,.149f,-hall.LimitZ-11.8f,new("acada1"),Coat.Mineral);
+            for(int i=0;i<=hall.OutsideRows;i++){
                 float z=-12.5f-i*3;
                 for(int j=-1;j<=1;j+=2){
                     Box(52.5f+j*8.9f,.61f,z,.107f,1.21f,.1f,graphite,Coat.Iron);
                     Box(52.5f+j*8.9f,.94f,z-1.42f,.04f,.071f,2.95f,silver,Coat.Iron);
                 }
             }
-            Box(52.5f,.346f,-43.96f,17.88f,.692f,.13f,fir,Coat.Iron);
+            Box(52.5f,.346f,hall.LimitZ+.04f,17.88f,.692f,.13f,fir,Coat.Iron);
             Box(50,-.08f,0,28,.164f,28,new("666f72"),Coat.Mineral);
             Box(52.5f,-.044f,0,18.89f,.11f,24.5f,new("d1cec0"),Coat.Mineral);
             for(int i=0;i<5;i++){

@@ -176,10 +176,10 @@ internal partial class CentreView:Node3D
     internal void ShowHall(Valley v,Vector3 eye,Vector3 aim,float light,float dt,Person actor){
         if(revision!=v.Revision)Sync(v);
         var target=ToLocal(aim);var camera=ToLocal(eye);
-        bool interior=target.X is >42.4f and <62.2f&&target.Z is >-44 and <12;
+        bool interior=target.X is >42.4f and <62.2f&&target.Z>v.Hall.LimitZ&&target.Z<12;
         shell.Visible=!interior&&!v.Hall.Indoors(v.Player.At)&&
             !(camera.X is >43 and <62&&camera.Z is >-12 and <12&&camera.Y<5.2f);
-        fixtures.Visible=!shell.Visible||target.Z is <=-12 and >=-45||camera.DistanceSquaredTo(new(52,1,0))<34*34;
+        fixtures.Visible=!shell.Visible||target.Z<=-12&&target.Z>=v.Hall.LimitZ-1||camera.DistanceSquaredTo(new(52,1,0))<34*34;
         foreach(var lamp in lamps)lamp.LightEnergy=.31f+.99f*(1-light);
         bool sliding=false;
         for(int i=0;i<2;i++){

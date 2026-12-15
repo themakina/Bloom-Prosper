@@ -42,7 +42,7 @@ public partial class Landscape : Node3D
     // The approach is level. Ease the generated hills back in outside the public parcel.
     static float LotMargin(float x,float z,uint seed){
         (float u,float v)=Valley.VillageTurn(seed) switch{1=>(z,-x),2=>(-x,-z),3=>(-z,x),_=>(x,z)};
-        return Min(Max(Abs(u-50)-14,Abs(v)-14),Max(Abs(u-52.5f)-9.5f,Abs(v+28)-16));
+        return Min(Max(Abs(u-50)-14,Abs(v)-14),Max(Abs(u-52.5f)-9.5f,Max(MarketHall.DistrictLimit-v,v+12)));
     }
     public static float Height(float x, float z, uint seed)
     {

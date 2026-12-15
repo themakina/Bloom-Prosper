@@ -6,10 +6,15 @@ public sealed record DisplayBay(Cell Shelf,Cell Access,string Product,int Run,in
 // and 5184 serialized coordinates stay unchanged. These are also the renderer's dimensions.
 public sealed class MarketHall
 {
-    internal const int Width=28,Depth=58,Count=Width*Depth;
+    internal const int Width=28;
+    public int LimitZ {get;}
+    public int OutsideRows=>(-14-LimitZ)/3;
+    internal int Count=>Width*(14-LimitZ);
+    public static int DistrictLimit=>layout.Value.Limit;
+    static readonly Lazy<(string[] Items,int Limit)> layout=new(()=>Arrange(Valley.RangeGoods.Values));
     public const int Front=43,Back=61,North=-12,South=11;
     public readonly int Turn;
-    readonly bool[] free=new bool[Count];
+    readonly bool[] free;
     readonly Dictionary<Cell,DisplayBay> bays=[];
     readonly Dictionary<string,DisplayBay> products=[];
     public IReadOnlyCollection<DisplayBay> Bays=>bays.Values;
@@ -28,25 +33,49 @@ public sealed class MarketHall
     }
     public Cell Local(Cell p)=>Rotate(p,(4-Turn)%4);
     public Cell World(int x,int z)=>Rotate(new(x,z),Turn);
-    public bool Contains(Cell p)=>Local(p) is {X:>=36 and <64,Z:>=-44 and <14};
-    public bool Indoors(Cell p)=>Local(p) is {X:>=Front and <=Back,Z:>=-44 and <=South};
+    public bool Contains(Cell p){
+        var (x,z)=Local(p);
+        return x>=36&&x<64&&z>=LimitZ&&z<14;
+    }
+    public bool Indoors(Cell p){
+        var (x,z)=Local(p);
+        return x>=Front&&x<=Back&&z>=LimitZ&&z<=South;
+    }
     internal int Index(Cell p){
         var c=Local(p);
-        return (c.Z+44)*Width+c.X-36;
+        return (c.Z-LimitZ)*Width+c.X-36;
     }
-    internal Cell At(int slot)=>World(slot%Width+36,slot/Width-44);
+    internal Cell At(int slot)=>World(slot%Width+36,slot/Width+LimitZ);
     internal bool Free(Cell p)=>Contains(p)&&free[Index(p)];
-    internal MarketHall(int turn){
-        Turn=turn;
-        var goods=Valley.RangeGoods.Values.OrderBy(p=>p.Kind).ThenBy(p=>p.Key,StringComparer.Ordinal).ToArray();
-        int inside=goods.Count(p=>p.Kind<=SupplyKind.Werkzeuge);
-        if(inside>40||goods.Length-inside>120)throw new InvalidDataException("Weitere Regalreihe für das Sortiment einplanen.");
-        for(int i=0;i<goods.Length;i++){
-            int run=i/5,pos=i%5,x=47+7*(run%2)+pos,z=-9+(run/2)*4;
-            if(i>=inside){
-                int outside=i-inside;run=8+outside/6;pos=outside%6;x=46+8*(run%2)+pos;z=-15-outside/12*3;
+
+    // The shipped coordinates are part of saved routes. Extend behind the
+    // existing rows even if a new key would sort before a historic seed bag.
+    static (string[] Items,int Limit) Arrange(IEnumerable<SupplyItem> goods){
+        using var file=typeof(MarketHall).Assembly.GetManifestResourceStream("Regalplan.psv")!;
+        using var reader=new StreamReader(file);
+        var remaining=goods.ToDictionary(p=>p.Key,StringComparer.Ordinal);
+        var slots=new List<string>();
+        while(reader.ReadLine() is {} row)
+            foreach(var key in row.Split('|')){
+                if(!remaining.Remove(key))throw new InvalidDataException("Regal ohne Ware: "+key);
+                slots.Add(key);
             }
-            var bay=new DisplayBay(World(x,z),World(x,z+1),goods[i].Key,run,pos);
+        slots.AddRange(remaining.Values.OrderBy(p=>p.Kind).ThenBy(p=>p.Key,StringComparer.Ordinal).Select(p=>p.Key));
+        int limit=Math.Min(-44,-17-3*((slots.Count-41)/12));
+        return (slots.ToArray(),limit);
+    }
+    internal MarketHall(int turn):this(turn,layout.Value){}
+    internal MarketHall(int turn,IEnumerable<SupplyItem> goods):this(turn,Arrange(goods)){}
+    MarketHall(int turn,(string[] Items,int Limit) plan){
+        Turn=turn;
+        LimitZ=plan.Limit;
+        free=new bool[Count];
+        for(int i=0;i<plan.Items.Length;i++){
+            int run=i/5,pos=i%5,x=47+7*(run%2)+pos,z=-9+(run/2)*4;
+            if(i>=40){
+                int outside=i-40;run=8+outside/6;pos=outside%6;x=46+8*(run%2)+pos;z=-15-outside/12*3;
+            }
+            var bay=new DisplayBay(World(x,z),World(x,z+1),plan.Items[i],run,pos);
             bays.Add(bay.Shelf,bay);products.Add(bay.Product,bay);
         }
         for(int i=0;i<Count;i++){
