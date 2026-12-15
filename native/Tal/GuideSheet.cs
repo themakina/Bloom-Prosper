@@ -31,7 +31,7 @@ public partial class Hud
             "village"=>"village","land"=>"land","terrain"=>"earth","flock"=>"coop",
             "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book",
             "preserves"=>"kitchen","ledger"=>reviewTab==3?"bank":"sale",
-            "freight"=>routePage switch{1=>"cool",2 or 8=>"stock",5=>"recycle",_=>"routes"},
+            "freight"=>routePage switch{1 or 9=>"cool",2 or 8=>"stock",5=>"recycle",_=>"routes"},
             "inbox" or "paper"=>"post",
             "context" or "info"=>named switch{
                 "yard"=>"construction","pot"=>"supplies","well"=>"water","market"=>"shopping_walk",

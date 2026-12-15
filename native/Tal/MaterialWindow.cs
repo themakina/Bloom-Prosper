@@ -74,7 +74,7 @@ public partial class Hud
         Button(403,712,268,51,"Vom Hof bringen",()=>{
             if(App.Act(V.MoveParts(move,nextOnly:justPhase),true)){App.Open("");View.Track(V.Player);}
         },canMove,canMove,control:"Material bringen",advice:Walking?"Laufende Arbeit abschließen.":move.Block!=""?move.Block:"Startet den Transport der fehlenden Teile aus dem Hauslager.");
-        Button(684,712,281,51,"Hofkasse prüfen",()=>OpenFinance());
+        Button(684,712,281,51,"Hofkasse prüfen",FromMaterials);
         Button(986,712,490,51,Walking?"Arbeitsplan ansehen":"Bauhilfe öffnen",()=>{
             if(Walking)App.Open("jobs");else Explain("construction");
         });

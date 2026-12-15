@@ -26,6 +26,7 @@ public partial class Hud
     }
     void FinanceWindow(){
         Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     Pause","Hofkasse");
+        ReturnButton(1081,58);
         void Tab(int x,string name,FinanceView section)=>
             Button(x,96,189,42,name,()=>FinanceSection(section),section==financeView,size:17);
         Tab(530,"Ratenplan",FinanceView.Plan);

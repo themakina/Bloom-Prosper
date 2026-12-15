@@ -44,7 +44,7 @@ public static partial class LogisticsTests
         var m=v.PlanFreight(q);Check(m.CanStart,m.Reason);Work(v,v.Send(m));
     }
     public static void Run(){
-        LotChecks();HandStart();Refrigeration();Deliveries();Kitchen();TimeLimits();PremiumAndPantry();WasteCycle();Templates();ReviewTests();SalesPaths();
+        LotChecks();HandStart();CoolingChoices();DispatchChoices();Refrigeration();Deliveries();Kitchen();TimeLimits();PremiumAndPantry();WasteCycle();Templates();ReviewTests();SalesPaths();
     }
     static void ReviewTests(){
         var v=Valley.Create(263);

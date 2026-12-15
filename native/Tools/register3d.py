@@ -5,8 +5,8 @@ import hashlib, json, re, zuordnung
 
 HISTORIC = 'FEATURE_REGISTRY-0.2.0.md'
 REG = 'docs/Hofgarten/'
-REPORT = 'docs/Weitental2/Tests24/'
-VERSION = '0.2.0.24'
+REPORT = 'docs/Weitental2/Tests25/'
+VERSION = '0.2.0.25'
 STATUS = dict(S='Spielbarer Umfang', T='Teilumfang', G='Geplant', H='Altstand', R='Vorgabe', X='Ersetzt')
 LOG = {'Szenario':'Schaugarten','Spiel': 'Spielablauf-Linux', 'Kern':'Build-und-Spieltests', 'Alt':'Bloom-Core',
        'Bild':'Grafik-Linux', 'Register':'Register', 'Paket':'Windows-Archiv'}

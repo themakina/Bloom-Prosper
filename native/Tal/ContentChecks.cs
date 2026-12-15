@@ -59,9 +59,16 @@ public partial class Main
         Hit("Zur Küche");yield return 0;yield return 0;Shot("obst-kueche");
         Hit("Rezept prüfen apfelmus");yield return 0;Hit("Rezeptgüte 0");yield return 0;
         Must(!Ui.HasAction("Rezept ansetzen"),"Falsche Güte");
-        Hit("Rezeptgüte 1");yield return 0;Hit("Zutat prüfen");yield return 0;
+        var beforeDetails=ValleyStore.Encode(V);
+        Hit("Hofkasse");yield return 0;Hit("Zurück zum Rezept");yield return 0;
+        Must(Selected==stove&&!Ui.HasAction("Rezept ansetzen"),"Fehlende Güte bleibt ausgewählt");
+        Hit("Rezeptgüte 1");yield return 0;Hit("Wasserbuch");yield return 0;Hit("Zurück zum Rezept");yield return 0;
+        Must(Selected==stove&&Ui.HasAction("Rezept ansetzen"),"Güte nach Wasserbuch");
+        Hit("Zutat prüfen");yield return 0;
         Must(Panel=="freight"&&V.Packs.Stored==6,"Charge ohne Verbrauch");
-        Open("preserves");Selected=stove;yield return 0;Hit("Rezept prüfen apfelmus");yield return 0;
+        Hit("Zurück zum Rezept");yield return 0;
+        Must(Selected==stove&&beforeDetails.SequenceEqual(ValleyStore.Encode(V)),"Küche nach Chargenansicht");
+        GD.Print("OK REZEPTRÜCKWEG 3D · gewählte Küche und Güte nach Hofkasse, Wasserbuch und Chargen");
         Hit("Rezept ansetzen");Drain();yield return 0;
         GD.Print("OK REZEPT 3D · fehlendes Glas, richtige Güte, Charge, Hofatlas und Kochauftrag");
         Must(V.Packs.Stored==5&&V.F.Amount("apple")==1&&V.F.Kitchen.Single().K=="apfelmus","Zutaten");

@@ -31,6 +31,7 @@ public partial class Hud
     void WaterWindow(){
         var w=S.Water;
         Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Wasserbuch");
+        ReturnButton(1081,58);
         if(w.Quality is not {} q){
             Box(166,198,522,535,Pine,18);
             Icon("water",226,270,66);

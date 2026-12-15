@@ -53,7 +53,38 @@ public partial class Main
         Must(V.Stored(shed.Id)==12&&World.CoolingNow(shed.Id)&&V.RouteBook.Single().Completed==1,"Eingelagert, Gerät aktiv");
         World.Focus(WorldView.Locate(shed)+Vector3.Up*.4f,12);World.Pitch=.6f;World.Yaw=.62f;
         yield return 0;yield return 0;Shot("solardach");
-        Must(V.Finish().Ok,"Erste Kühlperiode");
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;
+        var unchanged=ValleyStore.Encode(V);
+        Choose("tour.end",1);yield return 0;
+        Ui.Widget<HSlider>("tour.limit").Value=5;yield return 0;
+        Hit("Alternativen prüfen");yield return 0;
+        Hit("Alternative 1");yield return 0;
+        Must(Ui.HasAction("Umlagern")&&Ui.Widget<OptionButton>("tour.start").Selected==1&&
+            Ui.Widget<HSlider>("tour.limit").Value==5,"Teilmenge zum Hof planen");
+        Hit("Vorigen Entwurf laden");yield return 0;
+        Must(!Ui.HasAction("Umlagern")&&Ui.Widget<OptionButton>("tour.start").Selected==0&&
+            Ui.Widget<OptionButton>("tour.end").Selected==1,"Alte Tour zurück");
+        Hit("Kühlzelle öffnen");yield return 0;Hit("Platz schaffen");yield return 0;
+        Must(Ui.HasAction("Umlagern")&&V.Trip==null&&unchanged.SequenceEqual(ValleyStore.Encode(V)),"Nur einen Rückweg planen");
+        GD.Print("OK TOURENTWURF 3D · volle Kühlzelle, Teilmenge, Rückweg und Wiederherstellung ohne Reservierung");
+        Hit("Kühltechnik");yield return 0;Hit("Stufen vergleichen");yield return 0;
+        KeyPress(Key.F1);yield return 0;Must(Ui.GuideTopic=="cool","Passende Anleitung im Vergleich");
+        KeyPress(Key.Escape);yield return 0;
+        Hit("Kühlstufe 1");yield return 0;Ui.Widget<HSlider>("trial.limit").Value=0;yield return 0;
+        Hit("Hofkasse prüfen");yield return 0;Hit("Zum Kühlvergleich");yield return 0;
+        Must(Ui.Widget<HSlider>("trial.limit").Value==0&&unchanged.SequenceEqual(ValleyStore.Encode(V)),"Limit nur im Entwurf");
+        Hit("Einstellungen übernehmen");yield return 0;
+        Must(V.Cold(shed.Id) is {Mode:1,Ceiling:0}&&V.S.Flow!.Paid==0,"Erst nach Bestätigung speichern");
+        Hit("Stufen vergleichen");yield return 0;Hit("Kühlstufe 2");yield return 0;
+        Ui.Widget<HSlider>("trial.limit").Value=87;yield return 0;
+        Hit("Einstellungen übernehmen");yield return 0;
+        // Confirming both changes leaves notices in the farm inbox.
+        var afterChange=ValleyStore.Decode(ValleyStore.Encode(V));
+        Must(afterChange.Cold(shed.Id) is {Mode:2,Ceiling:87}&&afterChange.Notices.Count>0,"Gespeicherte Änderung");
+        afterChange.S.Guide=ValleyStore.Decode(unchanged).S.Guide;
+        Must(unchanged.SequenceEqual(ValleyStore.Encode(afterChange)),"Außer der Hofpost alles wie zuvor");
+        GD.Print("OK STROMPLAN 3D · Stufe und Limit testen, Hofkasse, zurück zum Entwurf, Übernahme ohne Vorabzahlung");
+        Open("");Must(V.Finish().Ok,"Erste Kühlperiode");
         var previewNight=ValleyStore.Encode(V);
         var night=V.ForecastNight();
         Must(night.Saved==3&&night.Loss==0,"Vorhersage Fisch");
@@ -112,7 +143,9 @@ public partial class Main
         Must(!Ui.HasAction("Komposter aufstellen"),"fehlender Cent");
         Hit("Hofkasse prüfen");yield return 0;
         Must(Panel=="ledger"&&V.Bin==null&&V.F.Money==Valley.Composting.Price-.01m,"Hofkasse ohne Buchung");
-        V.F.Money=32;Inspect(V.Home.Id,false);yield return 0;Hit("Komposter am Haus");yield return 0;
+        Hit("Zum Komposter");yield return 0;
+        Must(Panel=="freight"&&!Ui.HasAction("Komposter aufstellen"),"Kein Kauf auf dem Rückweg");
+        V.F.Money=32;yield return 0;
         Hit("Komposter aufstellen");yield return 0;
         Hit("Chargen ansehen");yield return 0;
         Must(Panel=="freight"&&V.Bin!=null,"Kompost und Charge");

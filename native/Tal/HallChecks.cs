@@ -161,8 +161,13 @@ public partial class Main
         var cash=Ui.Widget<LineEdit>("build.reserve.number");
         void Reserve(string text){cash.GrabFocus();cash.Text=text;cash.EmitSignal(LineEdit.SignalName.TextChanged,text);}
         Reserve("1,005");yield return 0;Must(!Ui.HasAction("Materialentwurf"),"Dritte Nachkommastelle");
+        Hit("Hofkasse prüfen");yield return 0;Hit("Zurück zum Material");yield return 0;
+        Must(!Ui.HasAction("Materialentwurf")&&cash.Text=="1,005","Ungültige Eingabe bleibt gesperrt");
         Reserve("200");yield return 0;Must(!Ui.HasAction("Materialentwurf"),"volle Rücklage");
         Reserve(Measures.Entry(200-V.ShelfPrice("stoff.stein",1),Unit.Euro));yield return 0;
+        var entry=cash.Text;Hit("Hofkasse prüfen");yield return 0;Hit("Zurück zum Material");yield return 0;
+        Must(cash.Text==entry&&Ui.HasAction("Materialentwurf")&&saved.SequenceEqual(ValleyStore.Encode(V)),"Rücklage und Baustelle");
+        GD.Print("OK BAURÜCKWEG 3D · ungültige Eingabe, Baustelle, Rücklage und Kaufentwurf nach Hofkasse");
         Hit("Materialentwurf");yield return 0;yield return 0;
         Ui.Widget<HSlider>("retail.count").Value=2;yield return 0;Hit("Auf die Liste");yield return 0;
         Must(!Ui.HasAction("Fachmarkt bezahlen")&&saved.SequenceEqual(ValleyStore.Encode(V)),"Mengenänderung verletzt Rücklage");

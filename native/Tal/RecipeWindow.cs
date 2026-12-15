@@ -45,8 +45,8 @@ public partial class Hud
         T(missing>0?$"Am Haus fehlen {missing} × {g.Ingredient}.":"Genug freie Ware am Haus",192,395,620,20,missing>0?Rust:Green,false,true);
         T($"Frei   {state.Free}     ·     Gebunden am Haus   {state.Bound}     ·     Ausgelagert   {state.Away}",192,433,620,17,Ink);
         string source=hasLots?"Passende Charge ansehen":g.Input is "carp" or "tench"?"Am Dorfsee informieren":g.Input=="apple"?"Apfelsorte ansehen":"Anbau nachschlagen";
-        Button(192,463,306,44,source,()=>ShowIngredient(g.Input,grade),control:"Zutat prüfen");
-        Button(509,463,307,44,"Alle Chargen",()=>OpenFreight(2));
+        Button(192,463,306,44,source,()=>FromRecipe(()=>ShowIngredient(g.Input,grade)),control:"Zutat prüfen");
+        Button(509,463,307,44,"Alle Chargen",()=>FromRecipe(()=>OpenFreight(2)));
         Box(190,531,626,2,Line,0);
         T($"Kochzeit   ·   {Nights(g.Nights)}     /     Wartezeit   ·   {Nights(wait)}",192,569,618,19,Ink,false,true);
         T($"Bei Start heute fertig an Tag {ready}   ·   haltbar bis Tag {ready+Valley.ShelfLife(key)-1}",192,606,616,17,Fade);
@@ -70,9 +70,9 @@ public partial class Hud
                 if(switchStove)App.Selected=other!.Id;
                 else checkedRecipe="";
             });
-        Row(380,state.Water>=Valley.PotWater,"Wasser",$"{Litres(state.Water)} verfügbar   /   {Valley.PotWater} l nötig","Wasserbuch",()=>OpenWater());
+        Row(380,state.Water>=Valley.PotWater,"Wasser",$"{Litres(state.Water)} verfügbar   /   {Valley.PotWater} l nötig","Wasserbuch",()=>FromRecipe(()=>OpenWater()));
         Row(455,state.Shortfall==0,"Kochkosten",state.Shortfall>0?$"Es fehlen {Euro.Show(state.Shortfall)}":$"{Euro.Show(g.Cost)} von {Euro.Show(F.Money)}",
-            "Hofkasse",()=>OpenFinance());
+            "Hofkasse",()=>FromRecipe(OpenFinance));
         if(pack!=null){
             Row(530,!pack.NeedPurchase,"Gebinde",$"{pack.Vessel.Name}   ·   {pack.Empty} frei","Gebinde prüfen",()=>OpenCatalog(pack.Vessel.Id,kitchen.Id));
         }else{

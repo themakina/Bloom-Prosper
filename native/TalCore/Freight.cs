@@ -7,6 +7,7 @@ public sealed record ParcelLine(int Lot,int N,int Person,decimal Value);
 public sealed record FreightLeg(int Site,int Person,List<Cell> Path,double Metres,double Minutes);
 public sealed record Manifest(Shipment Options,List<ParcelLine> Lines,List<FreightLeg> Legs,string Reason)
 {
+    public FreightBlock Block {get;init;}
     public bool CanStart=>Reason==""&&Lines.Count>0;
     public int Count=>Lines.Sum(x=>x.N);
     public decimal Value=>Lines.Sum(x=>x.Value);
@@ -96,22 +97,22 @@ public sealed partial class Valley
     }
     public Manifest PlanFreight(Shipment options)=>QuoteFreight(options,null);
     Manifest QuoteFreight(Shipment options,QuoteRoutes? shared){
-        Manifest Fail(string why)=>new(options,[],[],why);
+        Manifest Fail(string why,FreightBlock block=FreightBlock.Selection)=>new(options,[],[],why){Block=block};
         var (source,target,limit,staff,focus,mask,high,fast)=options;
         var worker=staff?Helper:Player;
-        if(Trip!=null)return Fail("Es ist bereits eine Lieferung unterwegs.");
-        if(Selling||Resting||S.Earth!=null||Player.Dispatch!=null||Helper.Dispatch!=null)return Fail("Warte, bis Verkauf oder Arbeit beendet ist.");
-        if(worker.Next!=null||worker.Jobs.Count!=0)return Fail($"{worker.Name} ist noch beschäftigt.");
-        if(staff&&(!Shift||S.Trips>=4))return Fail("Mira braucht eine freie Fahrt in ihrer Schicht.");
+        if(Trip!=null)return Fail("Es ist bereits eine Lieferung unterwegs.",FreightBlock.Work);
+        if(Selling||Resting||S.Earth!=null||Player.Dispatch!=null||Helper.Dispatch!=null)return Fail("Warte, bis Verkauf oder Arbeit beendet ist.",FreightBlock.Work);
+        if(worker.Next!=null||worker.Jobs.Count!=0)return Fail($"{worker.Name} ist noch beschäftigt.",FreightBlock.Work);
+        if(staff&&(!Shift||S.Trips>=4))return Fail("Mira braucht eine freie Fahrt in ihrer Schicht.",FreightBlock.Work);
         if(limit<1||limit>TransportLimit(staff)||mask is <0 or >15||focus<0)return Fail("Menge oder Auswahl prüfen.");
         if(Depot(source) is not {} start||source==target||target!=Village&&Depot(target)==null)
             return Fail("Wähle zwei verschiedene Lager oder die Dorfrunde.");
         bool sale=target==Village;
-        if(sale&&mask==0)return Fail("Wähle einen oder mehrere Haushalte.");
+        if(sale&&mask==0)return Fail("Wähle einen oder mehrere Haushalte.",FreightBlock.Households);
         if(!sale&&target!=0){
             if(Cold(target)==null)return Fail("Eine Kühlzelle im Schuppen wird benötigt.");
             limit=Math.Min(limit,RackCapacity(target)-Stored(target));
-            if(limit<=0)return Fail("Kein Platz mehr in dieser Kühlzelle.");
+            if(limit<=0)return Fail("Kein Platz mehr in dieser Kühlzelle.",FreightBlock.Full);
         }
         var available=S.Lots.Where(l=>l.Store==source&&(focus==0||focus==l.Id)&&Uncommitted(l)>0&&
             !IngredientHeld(l.K,l.Q)&&(sale||target==0||Chillable(l)));
@@ -140,7 +141,10 @@ public sealed partial class Valley
             }
             if(limit==0||sale&&left.Values.Sum()==0)break;
         }
-        if(selected.Count==0)return Fail(sale?"Keine passende freie Ware, Nachfrage oder Kaufkraft.":"Keine freie, geeignete Ware an diesem Ort.");
+        if(selected.Count==0){
+            var issue=LoadingIssue(options,left.Values.Sum());
+            return Fail(issue.Message,issue.Block);
+        }
         var pickup=shared?.Pickup??Drive(worker.At,start.Door,start.Id,0,Duration("packrun"));
         if(shared!=null)shared.Pickup=pickup;
         if(!sale){
@@ -168,8 +172,8 @@ public sealed partial class Valley
             var plan=new Manifest(options,cargo,legs,"");
             if(best==null||fast&&plan.Minutes<best.Minutes-1e-8||!fast&&plan.Value>best.Value)best=plan;
         }
-        if(best==null)return Fail("Das Budget reicht für diese Zusammenstellung nicht.");
-        if(F.Minutes+best.Budget>=1440-1e-8)return best with{Reason="Die Zusagen gelten bis Mitternacht. Versuche eine kürzere Runde."};
+        if(best==null)return Fail("Das Budget reicht für diese Zusammenstellung nicht.",FreightBlock.Budget);
+        if(F.Minutes+best.Budget>=1440-1e-8)return best with{Block=FreightBlock.Late,Reason="Die Zusagen gelten bis Mitternacht. Versuche eine kürzere Runde."};
         return best;
     }
     public Result Send(Manifest expected){
