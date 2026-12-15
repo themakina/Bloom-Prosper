@@ -1,0 +1,7 @@
+Zwischenstand a33d602 · Linux CPU · llama.cpp b13346 · 4 Threads · 4096 Kontext · Google GGUF QAT Q4_0
+OK LOKALES MODELL · gemma-4-12b-it · middle · careful · 19.45 s · 8.12 EUR nach Wiederaufnahme und tatsächlicher Übergabe
+Die Wiederholung unter Last überschritt 60 s. Kein Nachweis für Qwen4, GPU oder Hybrid.
+Freigabecode d22b48e · Linux CPU · llama.cpp b7059 · reiner Schnittstellentest mit kleinem Modell
+OK LOKALES MODELL · qwen2.5-0.5b-instruct · middle · warm · 10.65 s · 8.12 EUR nach Wiederaufnahme und tatsächlicher Übergabe
+OK LOKALE PLANUNG · qwen2.5-0.5b-instruct · botany.route · Runde · 3 Beete · 9.6 l · 15.7 m · ca. 32.2 Min. · 14.84 s
+OK LOKALE PLANUNG · qwen2.5-0.5b-instruct · dynamics.outing · Blütenrunde am öffentlichen Wegrand · 10.94 s
