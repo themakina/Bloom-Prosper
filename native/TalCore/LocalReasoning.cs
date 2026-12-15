@@ -1,0 +1,176 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Diagnostics;
+using System.Security.Cryptography;
+using Bloom;
+
+namespace Tal;
+
+public enum InferenceProfile { Cpu, Hybrid, Gpu }
+// The player owns the server and model. Only the loopback port and a restricted model name
+// are configurable. Connection details are device preferences, never read from a save.
+public sealed record ModelEndpoint(bool Enabled=false,int Port=8080,string Name="qwen4-35b-a3b",
+    InferenceProfile Profile=InferenceProfile.Cpu,int Seconds=30,int ReserveMb=512,int VideoLimitMb=4096)
+{
+    public bool Valid()=>Port is >=1024 and <=65535&&Name is {Length:>0 and <=96}&&
+        Name.All(c=>char.IsAsciiLetterOrDigit(c)||c is '-' or '.' or '_' or '/' or ':')&&!Name.Contains("..")&&
+        Seconds is >=1 and <=60&&Enum.IsDefined(Profile)&&ReserveMb is >=128 and <=16384&&VideoLimitMb is >=128 and <=65536;
+}
+public readonly record struct MachineLoad(double Cpu,long SpareMb,long? VideoMb=null,double? Graphics=null)
+{
+    public static MachineLoad Local(double cpu=0,long? video=null,double? graphics=null){
+        var m=GC.GetGCMemoryInfo();
+        var available=m.TotalAvailableMemoryBytes-GC.GetTotalMemory(false);
+        if(m.MemoryLoadBytes>0&&m.HighMemoryLoadThresholdBytes>0)
+            available=Math.Min(available,m.HighMemoryLoadThresholdBytes-m.MemoryLoadBytes);
+        return new(cpu,Math.Max(0,available>>20),video,graphics);
+    }
+    public int Budget(ModelEndpoint ep,ModelTier level){
+        if(!ep.Valid()||!double.IsFinite(Cpu)||SpareMb<ep.ReserveMb||Cpu>=.96||
+            ep.Profile!=InferenceProfile.Cpu&&(Graphics>=.93||VideoMb>=ep.VideoLimitMb))return 0;
+        int tokens=level switch{ModelTier.Small=>320,ModelTier.Balanced=>512,_=>768};
+        if(Cpu>.75||SpareMb<ep.ReserveMb*2||Graphics>.75||VideoMb>ep.VideoLimitMb*.8)tokens=Math.Min(tokens,320);
+        return tokens;
+    }
+}
+public enum ReplyKind { Native, Local, Cached, Inactive, Budget, Busy, TimedOut, Error, Invalid, Stale }
+public sealed record MindAnswer(long Ticket,string Choice,string Tone,ReplyKind Kind)
+{
+    public bool FromModel=>Kind is ReplyKind.Local or ReplyKind.Cached;
+    public string Status=>Kind switch{
+        ReplyKind.Local=>"Lokales Modell · geprüft",ReplyKind.Cached=>"Geprüfte lokale Antwort erneut verwendet",
+        ReplyKind.Budget=>"Rechenbudget erreicht · klassische Auswertung",
+        ReplyKind.TimedOut=>"Zeitlimit · klassische Auswertung",ReplyKind.Busy=>"Warteschlange voll · klassische Auswertung",
+        ReplyKind.Error=>"Lokaler Dienst nicht erreichbar · klassische Auswertung",
+        ReplyKind.Invalid=>"Antwort unzulässig · klassische Auswertung",ReplyKind.Stale=>"Angebot abgelaufen · bitte neu anfragen",
+        ReplyKind.Inactive=>"Modell aus · klassische Auswertung",_=>"Klassische Auswertung"};
+    internal Guid Session {get;init;}
+    internal string State {get;init;}="";
+    internal string Canonical {get;init;}="";
+}
+public sealed record ModelQuery(string Context,string[] Ids,int Tokens,int Priority,ModelEndpoint Device);
+public interface ILocalInference
+{
+    Task<string> Complete(ModelQuery request,CancellationToken cancellation);
+}
+public sealed class LoopbackChat : ILocalInference
+{
+    const int Limit=16*1024;
+    static readonly HttpClient http=new(new HttpClientHandler{AllowAutoRedirect=false,UseProxy=false,UseCookies=false}){
+        Timeout=Timeout.InfiniteTimeSpan,MaxResponseContentBufferSize=Limit
+    };
+    public async Task<string> Complete(ModelQuery q,CancellationToken token){
+        if(!q.Device.Enabled||!q.Device.Valid()||OperatingSystem.IsBrowser())throw new InvalidOperationException();
+        var url=new Uri($"http://127.0.0.1:{q.Device.Port}/v1/chat/completions");
+        var schema=new { type="object",properties=new {
+            choice=new {type="string",@enum=q.Ids},
+            tone=new {type="string",@enum=new[]{"warm","direct","careful"}}},
+            required=new[]{"choice","tone"},additionalProperties=false };
+        var payload=new{
+            model=q.Device.Name,stream=false,temperature=0,max_tokens=Math.Clamp(q.Tokens/8,40,96),
+            messages=new[]{
+                new {role="system",content="Du handelst im Auftrag eines Haushalts. Wähle genau ein erlaubtes Gebot. Schone das eigene Budget und berücksichtige frühere Lieferungen. Antworte nur mit JSON mit choice und tone."},
+                new {role="user",content=q.Context}},
+            chat_template_kwargs=new {enable_thinking=false},
+            response_format=new{type="json_schema",json_schema=new{name="bloom_choice",strict=true,schema}}};
+        using var req=new HttpRequestMessage(HttpMethod.Post,url){Content=new StringContent(JsonSerializer.Serialize(payload),Encoding.UTF8,"application/json")};
+        using var response=await http.SendAsync(req,HttpCompletionOption.ResponseHeadersRead,token).ConfigureAwait(false);
+        response.EnsureSuccessStatusCode();
+        if(response.Content.Headers.ContentLength>Limit)throw new InvalidDataException();
+        using var body=await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
+        var buffer=new byte[Limit+1];int size=0;
+        while(size<=Limit){
+            int count=await body.ReadAsync(buffer.AsMemory(size),token).ConfigureAwait(false);
+            if(count==0)break;
+            size+=count;
+        }
+        if(size>Limit)throw new InvalidDataException();
+        using var doc=JsonDocument.Parse(buffer.AsMemory(0,size),new(){MaxDepth=12});
+        var list=doc.RootElement.GetProperty("choices");
+        if(list.GetArrayLength()!=1)throw new InvalidDataException();
+        var message=list[0].GetProperty("message");
+        if(message.TryGetProperty("tool_calls",out var calls)){
+            if(calls.GetArrayLength()!=1)throw new InvalidDataException();
+            var fn=calls[0].GetProperty("function");
+            if(fn.GetProperty("name").GetString()!="bloom_choice")throw new InvalidDataException();
+            return fn.GetProperty("arguments").GetString()??"";
+        }
+        return message.GetProperty("content").GetString()??"";
+    }
+}
+
+// Only bounded immutable data enters the service. The queue, shared client and one worker
+// outlive a menu. The cache key includes a non-persisted world nonce and the actor.
+public sealed class MindService
+{
+    public const int Capacity=16;
+    readonly ILocalInference provider;
+    readonly object gate=new();
+    readonly PriorityQueue<Work,(int,long)> pending=new();
+    readonly Dictionary<string,(long At,string Choice,string Tone)> cache=[];
+    bool running;
+    long sequence;
+    public int Waiting {get{lock(gate)return pending.Count;}}
+    public static MindService Shared {get;}=new(new LoopbackChat());
+    public MindService(ILocalInference client)=>provider=client;
+    sealed record Work(ModelQuery Request,string Key,MindAnswer Native,CancellationToken Cancellation,
+        TaskCompletionSource<MindAnswer> Completion,long Started);
+    static MindAnswer Local(MindAnswer fallback,string id,string tone,ReplyKind kind)=>fallback with{
+        Choice=id,Tone=tone,Kind=kind,Canonical=id+"/"+tone};
+    internal Task<MindAnswer> Enqueue(ModelQuery q,Guid session,int actor,MindAnswer native,CancellationToken token){
+        var raw=Encoding.UTF8.GetBytes($"{session}/{actor}/{native.State}/{q.Device}/{q.Tokens}/{q.Context}");
+        string key=Convert.ToHexString(SHA256.HashData(raw));
+        lock(gate){
+            if(cache.TryGetValue(key,out var hit)&&Stopwatch.GetElapsedTime(hit.At).TotalSeconds<40&&q.Ids.Contains(hit.Choice))
+                return Task.FromResult(Local(native,hit.Choice,hit.Tone,ReplyKind.Cached));
+            if(pending.Count>=Capacity)return Task.FromResult(native with{Kind=ReplyKind.Busy});
+            TaskCompletionSource<MindAnswer> completion=new(TaskCreationOptions.RunContinuationsAsynchronously);
+            pending.Enqueue(new(q,key,native,token,completion,Stopwatch.GetTimestamp()),(-q.Priority,sequence++));
+            if(!running){running=true;_ = Task.Run(Serve);}
+            return completion.Task;
+        }
+    }
+    async Task Serve(){
+        while(true){
+            Work work;
+            lock(gate){
+                if(pending.Count==0){running=false;return;}
+                work=pending.Dequeue();
+            }
+            var result=work.Native;
+            try{
+                var remaining=TimeSpan.FromSeconds(work.Request.Device.Seconds)-Stopwatch.GetElapsedTime(work.Started);
+                if(remaining<=TimeSpan.Zero||work.Cancellation.IsCancellationRequested)throw new OperationCanceledException();
+                using var limit=CancellationTokenSource.CreateLinkedTokenSource(work.Cancellation);
+                limit.CancelAfter(remaining);
+                var text=await provider.Complete(work.Request,limit.Token).WaitAsync(limit.Token).ConfigureAwait(false);
+                limit.Token.ThrowIfCancellationRequested();
+                if(TryDecode(text,work.Request.Ids,out var id,out var tone)){
+                    result=Local(result,id,tone,ReplyKind.Local);
+                    lock(gate){
+                        if(cache.Count>=128)cache.Remove(cache.MinBy(x=>x.Value.At).Key);
+                        cache[work.Key]=(Stopwatch.GetTimestamp(),id,tone);
+                    }
+                }else result=result with{Kind=ReplyKind.Invalid};
+            }catch(OperationCanceledException){result=result with{Kind=ReplyKind.TimedOut};}
+            catch(Exception e) when(e is not OutOfMemoryException){
+                result=result with{Kind=e is JsonException or InvalidDataException or KeyNotFoundException?ReplyKind.Invalid:ReplyKind.Error};
+            }
+            work.Completion.TrySetResult(result);
+        }
+    }
+    internal static bool TryDecode(string text,string[] allowed,out string choice,out string tone){
+        choice=tone="";
+        if(text is not {Length:>0 and <=384})return false;
+        try{
+            using var doc=JsonDocument.Parse(text,new(){MaxDepth=3});
+            var root=doc.RootElement;
+            if(root.ValueKind!=JsonValueKind.Object||root.EnumerateObject().Count()!=2||
+               !root.TryGetProperty("choice",out var c)||c.ValueKind!=JsonValueKind.String||
+               !root.TryGetProperty("tone",out var t)||t.ValueKind!=JsonValueKind.String)return false;
+            choice=c.GetString()!;tone=t.GetString()!;
+            return allowed.Contains(choice)&&tone is "warm" or "direct" or "careful";
+        }catch(JsonException){return false;}
+    }
+}
