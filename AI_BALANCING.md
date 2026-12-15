@@ -1,8 +1,6 @@
 # Gewichtung regionaler Kaufanfragen
 
-> Der historische Fachtext bleibt als Referenz erhalten. Für die laufende 3D-Fassung gelten [Master und Prioritäten](docs/Weitental2/MASTER_CONCEPT.md), [Architektur](docs/Weitental2/ARCHITECTURE.md) und [Migrationsbefunde](MIGRATION_MATRIX.md).
-
-> Historischer Stand 0.2.0. Für die laufende 3D-Entwicklung gelten die [aktuellen Unterlagen](docs/Weitental2/MASTER_CONCEPT.md) und das [Prüfregister](FEATURE_REGISTRY.md).
+Die folgenden Regeln dokumentieren die ursprünglichen Anfragen aus 0.2.0. Für heutige Verhandlungen gelten die [Angebotslogik](native/TalCore/NeighbourBid.cs) und die [Architektur der Spielwelt](AI_ARCHITECTURE.md).
 
 Eine Person stellt höchstens eine Anfrage gleichzeitig mit allen anderen zusammen. Die Menge ist das Minimum aus verfügbarem Vorrat und persönlicher Höchstmenge. Liegt die Auszahlung über dem Budget, fällt der Kandidat für diesen Tag weg.
 

@@ -9,13 +9,16 @@ from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
+REPO = "themakina/Bloom-Prosper"
+PUBLIC = f"https://github.com/{REPO}"
 PAGES = ("README.md", "WEITENTAL.md", "docs/Weitental2/SPIELTIPPS.md",
          "vorschau/README.md", "CHANGELOG.md", "PROJECT_STATUS.md", "ROADMAP.md",
          "BUILD_WINDOWS.md", "TESTING.md", "ARCHITECTURE.md", "BESTANDSSCHUTZ.md",
          "AGENTS.md", "DEVELOPMENT_STANDARDS.md", "docs/Weitental2/GRAFIK.md",
          "docs/Weitental2/TESTING.md", "docs/Weitental2/FRISCHE.md",
          "docs/Weitental2/MASTER_CONCEPT.md", "docs/Weitental2/ARCHITECTURE.md",
-         "docs/Weitental2/UI_STANDARD.md")
+         "docs/Weitental2/UI_STANDARD.md", "AI_ARCHITECTURE.md", "AI_TESTING.md",
+         "AI_BALANCING.md", "TECHNICAL_DEBT.md", "SAVE_FORMAT.md", "ASSET_GUIDE.md")
 LINK = re.compile(r'\]\(([^)\s]+)\)|<img\b[^>]*\bsrc="([^"]+)"')
 HEADING = re.compile(r"^(#{1,6})\s+(.+)$")
 
@@ -46,6 +49,7 @@ def check_page(path):
         yield 0, "Seite fehlt"
         return
     seen = set()
+    links = set()
     level = titles = 0
     version = None
     for number, line in lines(path):
@@ -66,6 +70,7 @@ def check_page(path):
                 yield number, "Alternativtext der Grafik fehlt"
         for md, img in LINK.findall(line):
             link = md or img
+            links.add(md)
             url = urlsplit(link)
             report = re.search(r"(?:TESTING-|/release-)(\d+(?:\.\d+){2,3})(?:\.md|/|$)", url.path)
             if version and report and version != report[1]:
@@ -73,12 +78,16 @@ def check_page(path):
             if url.scheme or url.netloc:
                 continue
             target = (path.parent / unquote(url.path)).resolve() if url.path else path
+            if version and target == ROOT / "docs/Weitental2/TESTING.md":
+                yield number, "Prüfstand der jeweiligen Version verlinken"
             if not target.is_relative_to(ROOT) or not target.exists():
                 yield number, "Ziel fehlt " + link
             elif url.fragment and target.suffix == ".md":
                 ids = {anchor(h[2]) for _, row in lines(target) if (h := HEADING.match(row))}
                 if unquote(url.fragment) not in ids:
                     yield number, "Abschnitt fehlt " + link
+    if path == ROOT / "README.md" and PUBLIC + "/releases/latest" not in links:
+        yield 0, "Auf der Startseite fehlt der Link zur aktuellen Windows-Version"
     if titles != 1:
         yield 0, "Genau ein Seitentitel erwartet"
 
@@ -88,7 +97,8 @@ def open_public(address):
     if url.scheme != "https" or url.hostname not in {
         "github.com", "api.github.com", "raw.githubusercontent.com",
         "docs.godotengine.org", "store.steampowered.com", "huggingface.co",
-        "www.usgs.gov", "www.fao.org"
+        "www.usgs.gov", "www.fao.org", "www.hvv-neukirchen.de",
+        "www.dorsten.de", "www.rockstargames.com"
     }:
         raise ValueError("Externes Ziel vor Abruf prüfen")
     return urlopen(Request(address, headers={"User-Agent": "Bloom-Prosper-Doku"}), timeout=60)
@@ -99,6 +109,42 @@ def external_links():
                    for md, image in LINK.findall(row) if urlsplit(url := md or image).netloc})
 
 
+def windows_links():
+    """Vergleicht nur veröffentlichte Windows-Ausgaben, keine reinen Quell-Tags."""
+    sections = {}
+    links = set()
+    for _, row in lines(ROOT / "CHANGELOG.md"):
+        heading = HEADING.match(row)
+        if heading and heading[1] == "##":
+            links = sections.setdefault(heading[2].split()[0], set())
+        links.update(md.split("#", 1)[0] for md, _ in LINK.findall(row) if md)
+
+    page = 1
+    while True:
+        with open_public(f"https://api.github.com/repos/{REPO}/releases?per_page=100&page={page}") as response:
+            releases = json.load(response)
+        for release in releases:
+            tag = release["tag_name"]
+            if release["draft"] or release["prerelease"] or not tag.startswith("release-"):
+                continue
+            version = tag.removeprefix("release-")
+            name = f"Bloom-Prosper-{version}-Windows-x64.zip"
+            if name not in (release.get("body") or "") and not any(
+                    asset["name"] == name for asset in release.get("assets", [])):
+                continue
+            links = sections.get(version, set())
+            base = f"{PUBLIC}/blob/{tag}/"
+            if f"{PUBLIC}/releases/tag/{tag}" not in links:
+                yield version, "Downloadseite fehlt"
+            if base + "docs/Weitental2/TESTING.md" not in links:
+                yield version, "Versionsgebundener Prüfstand fehlt"
+            if not links.intersection({base + "WEITENTAL.md", base + "docs/Weitental2/SPIELTIPPS.md"}):
+                yield version, "Spielanleitung dieser Ausgabe fehlt"
+        if len(releases) < 100:
+            break
+        page += 1
+
+
 def check_download():
     """Veröffentlichte ZIP streamen, ohne Dateien zu speichern oder auszuführen."""
     proof = json.loads((ROOT / "docs/Hofgarten/Pruefstand.json").read_text(encoding="utf-8"))
@@ -106,15 +152,14 @@ def check_download():
     tag = "release-" + version
     package = f"paket-{version}-windows-x64"
     name = f"Bloom-Prosper-{version}-Windows-x64.zip"
-    repo = "themakina/Bloom-Prosper"
-    with open_public(f"https://api.github.com/repos/{repo}/releases/latest") as response:
+    with open_public(f"https://api.github.com/repos/{REPO}/releases/latest") as response:
         release = json.load(response)
     if release["tag_name"] != tag or release["draft"] or release["prerelease"]:
         raise ValueError(f"Aktuelle Veröffentlichung weicht vom Prüfstand {tag} ab")
     notes = set(md for md, _ in LINK.findall(release["body"]))
-    raw = f"https://raw.githubusercontent.com/{repo}/refs/tags/{package}/"
-    blob = f"https://github.com/{repo}/blob/{package}/"
-    options = [raw + name, f"https://github.com/{repo}/releases/download/{tag}/{name}"]
+    raw = f"https://raw.githubusercontent.com/{REPO}/refs/tags/{package}/"
+    blob = f"https://github.com/{REPO}/blob/{package}/"
+    options = [raw + name, f"https://github.com/{REPO}/releases/download/{tag}/{name}"]
     download = next((url for url in options if url in notes), None)
     if not download or not notes.intersection({prefix + "SHA256SUMS.txt" for prefix in (blob, raw)}):
         raise ValueError("Windows-Link oder Prüfsummenlink fehlt in den Versionshinweisen")
@@ -144,11 +189,23 @@ def main():
     print(f"OK · {len(PAGES)} Seiten · Überschriften, interne Links, Bilder und Versionsverweise")
     failed = False
     if args.extern:
+        try:
+            for version, reason in windows_links():
+                print("CHANGELOG.md ·", version, reason)
+                failed = True
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print("GitHub-Veröffentlichungen prüfen ·", error)
+            failed = True
         for address in external_links():
             try:
                 with open_public(address) as response:
                     if not response.read(1):
                         raise ValueError("Leere Antwort")
+                    url = urlsplit(address)
+                    if url.hostname == "github.com" and url.path.endswith(".md") and url.fragment:
+                        fragment = unquote(url.fragment)
+                        if f'id="user-content-{fragment}"'.encode() not in response.read():
+                            raise ValueError("Abschnitt auf GitHub fehlt")
                     print(response.status, address)
             except (OSError, ValueError) as error:
                 failed = True

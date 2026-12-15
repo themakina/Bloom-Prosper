@@ -8,9 +8,9 @@ Nach `git fetch origin --tags` zeigt `python3 -B native/Tools/projektstand.py` d
 
 ## Öffentliche Seiten prüfen
 
-Vor der Freigabe `python3 -B native/Tools/dokulinks.py` ausführen. Geprüft werden die in `PAGES` aufgeführten Seiten, einfache Markdown-Überschriften, lokale Inline-Links, Abschnittsziele, Bildattribute und Versionsverweise. Neue Einstiegsseiten ergänzen. Den Inhalt der Alternativtexte und die Menüwege im Spiel selbst prüfen.
+Vor der Freigabe `python3 -B native/Tools/dokulinks.py` ausführen. Geprüft werden die in `PAGES` aufgeführten Seiten, einfache Markdown-Überschriften, lokale Inline-Links, Abschnittsziele, Bildattribute und Versionsverweise. Die Startseite muss zur jeweils aktuellen Veröffentlichung führen. Neue Einstiegsseiten ergänzen. Den Inhalt der Alternativtexte und die Menüwege im Spiel selbst prüfen.
 
-Nach dem Veröffentlichen mit `python3 -B native/Tools/dokulinks.py --extern --download` die externen Seiten und den aktuellen Windows-Download prüfen. Der Befehl ruft öffentliche HTTPS-Ziele ab, vergleicht den neuesten Release-Tag mit dem Prüfstand und berechnet die SHA-256 der verlinkten ZIP. Der Wert muss zur öffentlichen Prüfsummendatei und zum lokalen Paketnachweis passen. Die ZIP wird weder gespeichert noch ausgeführt.
+Nach dem Veröffentlichen mit `python3 -B native/Tools/dokulinks.py --extern --download` die externen Seiten und den aktuellen Windows-Download prüfen. Mit `--extern` werden die öffentlichen HTTPS-Ziele und die Abschnittslinks in GitHub-Anleitungen geprüft. Für jede veröffentlichte Windows-Ausgabe werden außerdem Downloadseite, Anleitung und Prüfstand im passenden Abschnitt des Änderungsverlaufs kontrolliert. Mit `--download` vergleicht das Werkzeug den neuesten Release-Tag mit dem Prüfstand und berechnet die SHA-256 der verlinkten ZIP. Der Wert muss zur öffentlichen Prüfsummendatei und zum lokalen Paketnachweis passen. Die ZIP wird weder gespeichert noch ausgeführt.
 
 Die öffentliche GitHub-Darstellung bei breiter und schmaler Ansicht prüfen. Auf lesbare Überschriften, Tabellenbreiten, funktionierende Sprunglinks und den Download achten. [Redaktionelle Regeln](AGENTS.md#öffentliche-github-seiten-pflegen)
 

@@ -23,7 +23,7 @@ Wähle auf der Downloadseite **Windows x64 herunterladen**. Entpacke die gesamte
 | --- | --- |
 | Saatgut kaufen und verladen | [Im Fachmarkt einkaufen](WEITENTAL.md#im-fachmarkt-einkaufen) |
 | Welke Pflanzen retten | [Boden prüfen](WEITENTAL.md#hängende-blätter-untersuchen) |
-| Die Ernte verkaufen | [Preise verhandeln](WEITENTAL.md#die-erste-ernte-verkaufen) |
+| Die Ernte verkaufen | [Liefern und verhandeln](WEITENTAL.md#die-erste-ernte-verkaufen) |
 | Wege und Beete anlegen | [Den Hof gestalten](docs/Weitental2/SPIELTIPPS.md#beete-und-wege-gestalten) |
 | Äpfel ernten und einkochen | [Obstwiese und Küche](docs/Weitental2/SPIELTIPPS.md#obstwiese-und-einkochküche) |
 | Hennen halten und Eier sammeln | [Hühner versorgen](docs/Weitental2/SPIELTIPPS.md#hühner-versorgen) |
@@ -37,12 +37,14 @@ Wähle auf der Downloadseite **Windows x64 herunterladen**. Entpacke die gesamte
 
 ## Wie geht es weiter?
 
-Unter [Geplante Verbesserungen](ROADMAP.md) findest du die nächsten Ziele. Unter [Releases](https://github.com/themakina/Bloom-Prosper/releases) findest du veröffentlichte Spielversionen. Der Entwicklungszweig `main` kann bereits neuere Änderungen enthalten.
+Die [nächsten Ziele](ROADMAP.md) zeigen, wie sich Garten und Spielwelt weiterentwickeln sollen. Auf der [Downloadseite](https://github.com/themakina/Bloom-Prosper/releases) findest du auch frühere Windows-Versionen.
 
 <details>
 <summary><strong>Quellcode, Entwicklung und Tests</strong></summary>
 
-- [Arbeitsbeginn](PROJECT_STATUS.md) · [Projektregeln](AGENTS.md) · [Architektur](ARCHITECTURE.md)
+**[Projektstand für die Weiterentwicklung](PROJECT_STATUS.md)** · Der Entwicklungszweig `main` kann bereits neuere Änderungen enthalten als die veröffentlichte Version.
+
+- [Projektregeln](AGENTS.md) · [Architektur](ARCHITECTURE.md)
 - [Godot-Projekt](native/Tal/project.godot) · [Windows-Build](BUILD_WINDOWS.md) · [Fachmarktvorschau](vorschau/README.md)
 - [Funktionsregister](FEATURE_REGISTRY.md) · [HTML-Register zum lokalen Öffnen](Anforderungsregister.html) · [KI-Zuordnung](docs/Hofgarten/KI.tsv)
 - [Bedienung](docs/Weitental2/UI_STANDARD.md) · [Grafik](docs/Weitental2/GRAFIK.md) · [Kataloge](docs/BloomContent/README.md) · [Bloom Studio](BLOOM_STUDIO.md)

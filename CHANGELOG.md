@@ -1,8 +1,8 @@
 # Was ist neu in Bloom & Prosper?
 
-[Startseite](README.md) · [Spielanleitung](WEITENTAL.md) · [Veröffentlichte Versionen](https://github.com/themakina/Bloom-Prosper/releases)
+[Startseite](README.md) · [Spielanleitung](WEITENTAL.md) · [Aktuelle Windows-Version](https://github.com/themakina/Bloom-Prosper/releases/latest)
 
-Die neuesten Änderungen stehen oben. Zu jeder veröffentlichten Windows-Version findest du den Download auf der zugehörigen Release-Seite.
+[Sommergarten](#02029--sommermorgen-im-schaugarten) · [Preisgespräche](#02028--preise-verhandeln-und-den-tag-planen) · [Pflanzengesundheit](#02027--lebendige-gärten) · [Alle Downloads](https://github.com/themakina/Bloom-Prosper/releases)
 
 ## 0.2.0.29 · Sommermorgen im Schaugarten
 
@@ -11,21 +11,25 @@ Die neuesten Änderungen stehen oben. Zu jeder veröffentlichten Windows-Version
 - Der Pegel an der Regenstation zeigt den Vorrat in der Tonne. Die Gewächshaustür öffnet sich, wenn die Figur zum Arbeiten eintrifft.
 - Beim Heranzoomen siehst du Holzmaserungen, Pflasterfugen und Regentropfen auf den Blättern. Ziehende Wolken verändern das Licht auf dem Boden.
 
-[Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.29) · [Rundgang und Bauanleitung](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.29/docs/Weitental2/TESTING.md)
+[Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.29) · [Rundgang und Bauanleitung](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.29/docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.29/docs/Weitental2/TESTING.md)
 
 ## 0.2.0.28 · Preise verhandeln und den Tag planen
 
 - Am Hofstand kannst du Gegenangebote machen und nach dem Laden eine Zusage fortsetzen. Jeder Haushalt hat einen eigenen Gesprächsverlauf.
 - Unter **Esc → Bloom Intelligence → Tagesplanung** vergleichst du Pflegewege und planst Begegnungen im Dorf. Wetter und Laufwege beeinflussen die Auswahl.
 - Du kannst einem lokalen Sprachmodell einzelne Entscheidungen erlauben. Die Modellanfragen laufen über eine Warteschlange. Der Download startet nur auf deinen Wunsch.
-- [Spielanleitung](WEITENTAL.md) · [Stand je Funktion](docs/Hofgarten/KI.tsv) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.28/docs/Weitental2/TESTING.md)
+
+[Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.28) · [Am Hofstand verhandeln](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.28/WEITENTAL.md) · [KI je Funktion](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.28/docs/Hofgarten/KI.tsv) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.28/docs/Weitental2/TESTING.md)
 
 ## 0.2.0.27 · Lebendige Gärten
 
-- Sonnenbahn, Wetterlicht, acht Oberflächensätze, Blatt- und Fruchtformen, Wind, Wasser, Marktstände, Hausdetails, Arbeitsgriffe und Hühnerbewegungen.
-- Vegetation mit Standortkarten, Einzelpflanzen, Verlauf, Pflege, Schnitt, Mahd, Spuren und langfristigem Bewuchs. Sieben Regeln je Hof. Die zusätzlichen wirtschaftlichen Schadensregeln sind anfangs aus.
-- Erweiterbares Regallayout bei erhaltenen 158 Produktorten. Browser-Modellbau importiert die gemeinsamen Oberflächen. Zwei Entwicklungslinien einschließlich Morgenrunde, Bedienhilfen und Register zusammengeführt.
-- [Spielanleitung](WEITENTAL.md) · [Vergleichsmessungen, Leistungsgrenzen und offene Abnahmen](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.27/docs/Weitental2/TESTING.md)
+- Unter **Vegetation → Standort** erkennst du, ob einem Beet Wasser fehlt oder der Boden bereits zu nass ist. Im Pflanzenverlauf siehst du, wie sich die Belastung entwickelt.
+- Wind bewegt die Blätter, Obstbäume wechseln mit den Jahreszeiten ihr Laub und gemähte Wiesen wachsen nach. Du kannst sieben Regeln je Hof anpassen. Die zusätzlichen Regeln für wirtschaftliche Schäden sind anfangs ausgeschaltet.
+- Mit der **Morgenrunde** kannst du die Beetpflege im Voraus planen. Du siehst vor dem Auftrag, wo Gießen, Jäten, Düngen oder Ernten ansteht.
+
+[Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.27) · [Pflanzen untersuchen](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.27/WEITENTAL.md) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.27/docs/Weitental2/TESTING.md)
+
+[Zurück zu den aktuellen Änderungen](#was-ist-neu-in-bloom--prosper)
 
 ## 0.2.0.26 · Hilfe direkt am Hof
 
@@ -229,3 +233,5 @@ Der 3D-Zweig umfasst den manuellen Start, angrenzende Grundstückskäufe, Garten
 - Drei Spielstände, lokale Sicherung, Export, Import und Migration des internen Vorläufers ergänzt.
 - Fehler in der Kollisionsprüfung benachbarter Felder korrigiert. Beim Bündeln wurden mehrere Geometriekonstanten aus einer gemeinsamen Deklaration übergangen. Einzelne Exporte, Prüfung beim Bau und Interaktionstests sichern die Korrektur.
 - Auswahlleisten lassen sich einklappen. Ein bestätigter Tageswechsel wartet auf die laufende Arbeitsfolge.
+
+[Zurück zu den aktuellen Änderungen](#was-ist-neu-in-bloom--prosper) · [Zur Startseite](README.md)

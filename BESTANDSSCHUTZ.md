@@ -4,7 +4,16 @@
 
 ## Neue Arbeitskopie
 
-Den von GitHub angebotenen Klon des Projekts mit vollständiger Historie verwenden. Keine ZIP über einen bestehenden Arbeitsbaum entpacken. Nach dem Klonen alle Tags abrufen und die [Einstiegsprüfung](PROJECT_STATUS.md) ausführen. Die Hauptentwicklung liegt auf `main`.
+In einem Verzeichnis ohne vorhandenen Projektordner mit einer Git-Version klonen, die SHA-256-Repositories unterstützt. Der vollständige Verlauf wird für Register und Standvergleich benötigt.
+
+```sh
+git clone --branch main https://github.com/themakina/Bloom-Prosper.git
+cd Bloom-Prosper
+git fetch origin --tags
+python3 -B native/Tools/projektstand.py
+```
+
+Danach [Projektanweisungen](AGENTS.md) und [Arbeitsbeginn](PROJECT_STATUS.md#arbeitsbeginn) beachten. Bei vorhandener Arbeitskopie zuerst lokale Änderungen sichern. Keine ZIP über den Arbeitsbaum entpacken.
 
 ## Bestehende Arbeit sichern
 

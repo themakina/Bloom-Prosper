@@ -1,8 +1,14 @@
 # Prüfungen von Bloom Intelligence
 
-> Der historische Fachtext bleibt als Referenz erhalten. Für die laufende 3D-Fassung gelten [Master und Prioritäten](docs/Weitental2/MASTER_CONCEPT.md), [Architektur](docs/Weitental2/ARCHITECTURE.md) und [Migrationsbefunde](MIGRATION_MATRIX.md).
+[Architektur](AI_ARCHITECTURE.md) · [Spieltests und Prüfgrenzen](docs/Weitental2/TESTING.md) · [Prüfablauf](TESTING.md)
 
-> Historischer Stand 0.2.0. Für die laufende 3D-Entwicklung gelten die [aktuellen Unterlagen](docs/Weitental2/TESTING.md) und das [Prüfregister](FEATURE_REGISTRY.md).
+## Aktive 3D-Fassung
+
+[Modulschnittstellen](native/TalTests/IntelligenceTests.cs), [Weltentscheidungen](native/TalTests/WorldMindTests.cs) und [Bedienwege](native/Tal/MindChecks.cs) prüfen. Bei Änderungen an Aufträgen und Verhandlungen auch Abbruch, veraltete Angebote, Laden während der Lieferung und doppelte Übergaben testen.
+
+Die [Modellproben aus 0.2.0.28](docs/Weitental2/Tests28/Lokalmodell.txt) dokumentieren Ergebnisse unter Linux. Das bevorzugte Profil **Qwen4-35B-A3B** ist im [Windows-Starter](native/TalTests/Start-Modell.ps1) vorgesehen. Seine Ausführung unter Windows sowie CPU-, GPU- und Mischbetrieb zusammen mit dem Spiel sind offen. Bei fehlendem Modell, Zeitüberschreitung und ungültiger Auswahl die klassische Auswertung mitprüfen.
+
+## Historische Dorfanfragen aus 0.2.0
 
 Die Testgruppen K8, K10 und K11 stehen in [Program.cs](native/Checks/Program.cs). Der Aufruf erfolgt über `dotnet run --project native/Checks -c Release`.
 

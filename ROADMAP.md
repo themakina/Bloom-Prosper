@@ -11,6 +11,10 @@ Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist 
 3. **Veränderung im Spiel.** Standort, Wind, Pflege und Jahreszeit sichtbar mit der Simulation verknüpfen. Nach dem Laden sollen Pflanzen wiedererkennbar bleiben.
 4. **Übertragung.** Bewährte Modelle und Materialregeln auf Hof, Fachmarkt und weitere Grundstücke übertragen. Bedienwege, Speicherverbrauch bei Ortswechseln und Bildzeiten unter vergleichbaren Bedingungen prüfen.
 
+## Wie kann das Dorf lebendiger werden?
+
+Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) und am Hofstand verhandeln. Das geht auch ohne Sprachmodell. Weitere Ziele sind längerfristige Pläne für die Haushalte, mehr jahreszeitliche Anlässe und eigenständig wirtschaftende Nachbarbetriebe. Diese Betriebe sind noch nicht spielbar.
+
 ## Weitere offene Prüfungen
 
 - Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung.

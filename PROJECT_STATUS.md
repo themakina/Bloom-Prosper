@@ -1,21 +1,30 @@
 # Projektstand und Arbeitsbeginn
 
-[Zur Startseite](README.md) · [Entwicklungsstandard](DEVELOPMENT_STANDARDS.md) · [Sicherung](BESTANDSSCHUTZ.md)
+**Arbeitsbasis für die Weiterentwicklung ist [`themakina/Bloom-Prosper` auf `main`](https://github.com/themakina/Bloom-Prosper).** Lies zuerst die [Projektanweisungen](AGENTS.md) und den [Entwicklungsstandard](DEVELOPMENT_STANDARDS.md). Für den Einstieg genügt das Repository.
 
 ## Welcher Stand gilt?
 
-| Frage | Verbindliche Quelle |
-| --- | --- |
-| Woran wird gerade gearbeitet? | [GitHub main](https://github.com/themakina/Bloom-Prosper/commits/main/) und der dort enthaltene Code |
-| Was ist veröffentlicht? | [GitHub Releases](https://github.com/themakina/Bloom-Prosper/releases/latest) mit Quell-Tag, Windows-Paket und Prüfsumme |
-| Was wurde geprüft? | [Prüfstand mit Code- und Ergebnis-Commit](docs/Hofgarten/Pruefstand.json) und [Prüfgrenzen](docs/Weitental2/TESTING.md) |
-| Was ist geplant oder teilweise umgesetzt? | [Zentrale Registerquellen](docs/Hofgarten) und [Prioritäten](ROADMAP.md) |
+- **Quellcode.** Verwende den [aktuellen Stand von main](https://github.com/themakina/Bloom-Prosper/commits/main/). Das [Godot-Projekt](native/Tal/project.godot) nutzt [TalCore](native/TalCore) und [Bloom.Core](native/Core). Die [Architekturübersicht](ARCHITECTURE.md) führt zu den zuständigen Dateien.
+- **Spielbare Version.** [Windows-Download und Prüfsumme](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Änderungen je Version](CHANGELOG.md). Der Quell-Tag bezeichnet die freigegebenen Dateien. `main` kann bereits weitere Änderungen enthalten.
+- **Prüfstand 0.2.0.29.** Die [Versionsdaten](docs/Hofgarten/Pruefstand.json) nennen Code-Commit, Ergebnis-Commit und Nachweisordner. Die [Prüfgrenzen](docs/Weitental2/TESTING.md) unterscheiden automatische Tests, Windows-Start und persönliche Spielabnahme.
 
-Die Versionsnummer allein identifiziert keinen Commit. Der Prüfstand kann hinter `main` liegen. Für Aussagen über eine bestimmte Veröffentlichung immer deren Tag öffnen.
+## Wo weiterarbeiten?
+
+Die [Roadmap](ROADMAP.md) beschreibt die nächsten Spielziele. Über **F2 → Schaugarten testen** den [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) öffnen und mit einem frischen Hof vergleichen. Die persönliche Grafikabnahme und der Start auf einem Windows-PC stehen noch aus. Die [offenen technischen Risiken](TECHNICAL_DEBT.md) und das [Messverfahren](docs/Weitental2/GRAFIK.md) geben den Rahmen für den Vergleich vor.
+
+| Bereich | Einstieg |
+| --- | --- |
+| Garten, Pflanzen und Atmosphäre | BP-006, BP-101 bis BP-103 · [Grafikleitfaden](ASSET_GUIDE.md) |
+| Spielwelt und lokale KI | BP-080 bis BP-087 · [Bloom Intelligence](AI_ARCHITECTURE.md) |
+| Hilfe und Bedienung | BP-105 und BP-130 bis BP-142 · [Bedienproben](docs/Hofgarten/Bedienproben.psv) |
+| Windows und Leistung | BP-118 bis BP-120 · [Export](BUILD_WINDOWS.md) |
+| Bestehende Höfe | [Speicherformat](SAVE_FORMAT.md) · [Migration](MIGRATION_MATRIX.md) |
+
+Für jedes Thema die [Anforderungen](docs/Hofgarten/Anforderungen.psv), [Teilfunktionen mit offenen Arbeiten](docs/Hofgarten/Funktionen.psv) und [Nachweise](docs/Hofgarten/Nachweise.psv) gemeinsam lesen. Die [Prüfaufträge](docs/Hofgarten/Qualitaet.psv) unterscheiden technische und grafische Ziele. Die [45 Systemabschnitte](docs/Hofgarten/Systemauftrag-45.txt) bleiben vollständig erhalten. Ein Registereintrag allein belegt keine Spielbarkeit.
 
 ## Arbeitsbeginn
 
-Im Projektverzeichnis ausführen. Die Befehle ändern keine Arbeitsdateien.
+Für eine [neue Arbeitskopie](BESTANDSSCHUTZ.md#neue-arbeitskopie) die vollständige Historie klonen. Bei vorhandener Kopie zuerst im Projektverzeichnis ausführen. Die Befehle ändern keine Arbeitsdateien.
 
 ```sh
 git remote get-url origin
@@ -29,13 +38,9 @@ Vergleiche das Ziel mit [themakina/Bloom-Prosper](https://github.com/themakina/B
 
 ## Arbeit am Spiel
 
-1. Im [Register](FEATURE_REGISTRY.md) die BP-Nummer bestimmen. Für den Hofstand etwa `python3 -B native/Tools/arbeitsplan.py 065 --json` aufrufen. [Architektur](ARCHITECTURE.md) und betroffene Tests prüfen.
+1. Im [Register](FEATURE_REGISTRY.md) die BP-Nummer bestimmen. Für Landschaft und Modelle etwa `python3 -B native/Tools/arbeitsplan.py 101 --json` aufrufen. [Architektur](ARCHITECTURE.md) und betroffene Tests prüfen.
 2. Änderungen mit `python3 -B native/Tools/arbeitsplan.py --diff origin/main` vor der Integration zuordnen. Bereits auf main veröffentlichte Änderungen mit dem passenden Quell-Tag vergleichen.
 3. [Prüfungen](TESTING.md) ausführen, Register aus den Quellen aktualisieren und die [Sicherung](BESTANDSSCHUTZ.md) verifizieren. Für spielbare Freigaben zusätzlich den [Windows-Export](BUILD_WINDOWS.md) prüfen.
+4. Die [öffentlichen Seiten](AGENTS.md#öffentliche-github-seiten-pflegen) im selben Schritt pflegen. Nach dem Push erneut abrufen, `python3 -B native/Tools/projektstand.py --streng` ausführen und [Dokumentation und Download prüfen](TESTING.md#öffentliche-seiten-prüfen).
 
-## Frühere Freigaben
-
-- [0.2.0.28 · Bloom Intelligence und Tagesplanung](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.28) · [Prüfgrenzen](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.28/docs/Weitental2/TESTING.md)
-- [0.2.0.27 · Lebendige Gärten](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.27) · [Grafikmessungen](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.27/docs/Weitental2/TESTING.md)
-
-[Frühere Fassung im Archiv](Historie/Dokumentation/PROJECT_STATUS.md)
+[Zur Startseite](README.md) · [Frühere Unterlagen im Archiv](Historie/Dokumentation/README.md)

@@ -36,6 +36,7 @@ def inspect():
         ("native/TalTests/Build-Weitental.ps1", r"^\$release='Bloom-Prosper-([\d.]+)-Windows-x64'"),
         ("FEATURE_REGISTRY.md", r"^# .*Anforderungsregister ([\d.]+)"),
         ("docs/Weitental2/TESTING.md", r"^# ([\d.]+) "),
+        ("PROJECT_STATUS.md", r"^- \*\*Prüfstand (\d+(?:\.\d+){3})\.\*\*"),
         ("CHANGELOG.md", r"^## ([\d.]+) "),
     ):
         match = re.search(pattern, read(path), re.MULTILINE)
@@ -46,6 +47,7 @@ def inspect():
     for ref in (base, code, results):
         if not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", ref) or rev(ref) != ref:
             raise ValueError("Ungültiger Commit im Prüfstand")
+    print(f"Spielcode {code[:12]} · Ergebnisse {results[:12]} · {STAND['report']}")
     for start, end in ((base, code), (code, results), (results, head)):
         if git("merge-base", start, end).decode().strip() != start:
             issues.append(f"{start[:12]} ist kein Vorfahr von {end[:12]}")
@@ -57,6 +59,9 @@ def inspect():
             issues.append("Quell-Tag enthält den Ergebnisstand nicht")
         if git("merge-base", release, head).decode().strip() != release:
             issues.append("Quell-Tag liegt außerhalb der aktuellen Entwicklungslinie")
+        elif release != head:
+            count = git("rev-list", "--count", release + ".." + head).decode().strip()
+            print(f"Weitere Commits seit dem Quell-Tag · {count} · git diff --stat {tag}..HEAD")
     else:
         issues.append("Quell-Tag fehlt lokal · " + tag)
 

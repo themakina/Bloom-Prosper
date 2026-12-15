@@ -1,14 +1,18 @@
 # Verbindlicher Grafikleitfaden · Bloom & Prosper
 
-> 3D · 0.2.0.19 · [Sechs Referenzansichten](docs/Weitental2/GRAFIK.md) zeigen Handstart, Gemüse, Teich, Abend, Dorf und Region. Vorher-Nachher-Vergleiche benötigen identische Eingabedaten, Kamerapose, Uhr und Wetter. Keine fremden Spielinhalte. Für künftige externe Modelle Herkunft, Rechte, Maßstab, Drehpunkt, LOD, Rig und Arbeitskontakt einzeln prüfen.
+## Aktuelle 3D-Fassung
 
-> 3D · 0.2.0.18 · [Kälteanlage und Komposter](docs/Weitental2/FRISCHE.md) entstehen aus bezahlten Einbauten. Am Schuppen folgen Zelle und Dach dem Gebäude. Der Rotor braucht aktiven Betrieb. Am Haus den Sammel- und Reifezustand zeigen. Keine zusätzlichen verkäuflichen Waren durch Dekoration. Aus der Nähe, in der Übersicht und nach Laden, Abschalten und Rückbau prüfen. Modell-, Klang- und Hardwareabnahme bleiben offen.
+[Gestaltungsziele](ROADMAP.md) · [Schaugarten und Messverfahren](docs/Weitental2/GRAFIK.md) · [Prüfaufträge](docs/Hofgarten/Qualitaet.psv)
 
-> Aktueller Stand 0.2.0.18 · [Entwicklungsgrundlage](docs/Weitental2/MASTER_CONCEPT.md) · [Migrationsmatrix](MIGRATION_MATRIX.md) · [Bestandsschutz](BESTANDSSCHUTZ.md)
->
-> Für 0.2.0.18 gelten der [Bedienstandard](docs/Weitental2/UI_STANDARD.md) und die [Abnahmeliste](docs/Weitental2/TESTING.md).
+Für neue Modelle die [Materialbibliothek](native/Tal/SurfaceSet.cs) und die [vorhandenen Oberflächen](native/Tal/Surfaces) prüfen. Herkunft und Rechte in den [Lizenzangaben](native/Licenses) pflegen. Beim Windows-Export prüft die [Paketkontrolle](native/TalTests/check_package.py) die Zuordnung der Materialdateien.
 
-[Modellaufbau](native/Tal/VillageArchitecture.cs) · Haus, Klinkergiebel, Sanierung, Neubau und Gasthof haben je fünf Ausprägungen. Grundriss und Tür folgen der Site. Fassaden, Fensterlicht, Markisen und Ziegeldächer in Nähe, Drehung und Dämmerung prüfen. Ein dargestelltes Solardach erzeugt noch keinen Strom. Ein abgestelltes Rad ist kein Spielerfahrzeug.
+[Sechs Referenzansichten](docs/Weitental2/GRAFIK.md) zeigen Handstart, Gemüse, Teich, Abend, Dorf und Region. Vorher-Nachher-Vergleiche benötigen identische Eingabedaten, Kamerapose, Uhr und Wetter. Keine fremden Spielinhalte. Für künftige externe Modelle Herkunft, Rechte, Maßstab, Drehpunkt, LOD, Rig und Arbeitskontakt einzeln prüfen.
+
+## Frühere Gestaltungsentscheidungen
+
+[Kälteanlage und Komposter](docs/Weitental2/FRISCHE.md) entstehen aus bezahlten Einbauten. Am Schuppen folgen Zelle und Dach dem Gebäude. Der Rotor braucht aktiven Betrieb. Am Haus den Sammel- und Reifezustand zeigen. Keine zusätzlichen verkäuflichen Waren durch Dekoration. Aus der Nähe, in der Übersicht und nach Laden, Abschalten und Rückbau prüfen. Modell-, Klang- und Hardwareabnahme bleiben offen.
+
+[Modellaufbau](native/Tal/VillageArchitecture.cs) · Haus, Klinkergiebel, Sanierung, Neubau und Gasthof haben je fünf Ausprägungen. Grundriss und Tür folgen der Site. Fassaden, Fensterlicht, Markisen und Ziegeldächer in Nähe, Drehung und Dämmerung prüfen. Bei Solardächern zwischen der Fassade und dem bezahlten Einbau für die [Kühlung](docs/Weitental2/FRISCHE.md#kühlstufen-vergleichen-und-platz-schaffen) unterscheiden. Ein abgestelltes Rad ist kein Spielerfahrzeug.
 
 Gestaltungsstudie für unterschiedliche Bauzeiten und die Wirkung von Giebeln und Dachflächen im Straßenraum · [Dorf Neukirchen](https://www.hvv-neukirchen.de/fileadmin/ihk/2018/Hof-_und_Fassadenprogramm/Gestaltungsleitfaden_Dorf_Neukirchen.pdf) und [Dorsten](https://www.dorsten.de/_Resources/Persistent/f/b/0/3/fb039f4b9f2a495addb25cf6ee13d8a0ceae5195/20250728%20Brosch%C3%BCre%20Redaktionsschluss%20website.pdf). [Orte und Figuren](https://www.rockstargames.com/VI/) als Referenz für wiedererkennbare Nachbarschaften. Die Spielgeometrie ist eigenständig.
 

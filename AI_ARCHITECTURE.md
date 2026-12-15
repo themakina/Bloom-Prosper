@@ -1,8 +1,20 @@
-# Bloom Intelligence · lokale Architektur
+# Bloom Intelligence · Architektur der Spielwelt
 
-> Der historische Fachtext bleibt als Referenz erhalten. Für die laufende 3D-Fassung gelten [Master und Prioritäten](docs/Weitental2/MASTER_CONCEPT.md), [Architektur](docs/Weitental2/ARCHITECTURE.md) und [Migrationsbefunde](MIGRATION_MATRIX.md).
+[Arbeitsbeginn](PROJECT_STATUS.md) · [Module und Grenzen](native/TalCore/BloomModules.psv) · [Stand je Funktion](docs/Hofgarten/KI.tsv) · [Prüfungen](AI_TESTING.md)
 
-> Historischer Stand 0.2.0. Für die laufende 3D-Entwicklung gelten die [aktuellen Unterlagen](docs/Weitental2/MASTER_CONCEPT.md) und das [Prüfregister](FEATURE_REGISTRY.md).
+## Aktive 3D-Fassung
+
+[Das Spiel](docs/Weitental2/SPIELTIPPS.md#lokales-sprachmodell-einrichten) funktioniert offline. Das optionale Sprachmodell ist anfangs ausgeschaltet. Die Freigabe je Bereich bestimmt, ob es eine Empfehlung gibt oder eine geprüfte Option auswählen darf. Ein Eintrag im Modulverzeichnis kann auch ein Ausbauziel beschreiben.
+
+- [Bloom Market](native/TalCore/NeighbourBid.cs) verknüpft Gegenangebote mit Haushalten, Preisen und der späteren Übergabe.
+- [Bloom Dynamics](native/TalCore/LivingWorld.cs) bezieht Wetter und erreichbare Ziele in die Tagesplanung ein. Die Wegprüfung bleibt im Spielkern.
+- [Bloom Botany](native/TalCore/FieldAdvisor.cs) priorisiert Pflege anhand des Bestands. Wasserverbrauch, Wachstum und Ertrag folgen weiter den Simulationsregeln.
+
+Bei Erweiterungen zuerst die zulässigen Aktionen im [gemeinsamen Rahmen](native/TalCore/BloomFramework.cs) prüfen. Die [Modellanbindung](native/TalCore/ModelAdvice.cs) verarbeitet begrenzte Antworten. Die Fachbefehle prüfen die Ausführung erneut. [Gesprächsverlauf](native/TalCore/BloomMemory.cs) und Geräteeinstellungen bleiben getrennt.
+
+## Historischer Stand 0.2.0
+
+Der folgende Abschnitt beschreibt die ursprünglichen Dorfanfragen. Der damalige Ausblick ist als Entwicklungsentscheidung erhalten.
 
 `IWorldDirector.Step(Game, Report)` bildet den Übergang von der abgeschlossenen Tagesbilanz zur nächsten Ausgabe des Talboten. Die Standardimplementierung im [Kern](native/Core/Director.cs) verwendet ausschließlich lokale Spielwerte. Ein Netzwerkzugang und ein Sprachmodell sind für alle Funktionen entbehrlich.
 
@@ -15,7 +27,7 @@
 
 Die separate Klasse Region enthält den Zustand des Tals. Sie wird mit dem Hof gespeichert. Nur der Simulationskern verarbeitet verbindliche Lieferungen. Beim Öffnen der Zeitung wird keine neue Auswahl getroffen. Unter J zeigt „Entscheidungen“ die letzte Prüfung.
 
-## Geplanter Ausbau
+### Damaliger Ausbauplan
 
 Der nächste Schritt trennt Kandidatenbildung, Bewertungsfunktion und validierte Wirkung für zusätzliche Ereignistypen. Jede vorgeschlagene Wirkung benennt beteiligte IDs, Voraussetzungen, Kosten und Alternativen. Entscheidung und Ausführung prüfen dieselbe Revisionsnummer. Ein veralteter Vorschlag verfällt. Mehrere Regionen erfordern stabile Sortierung, begrenzte Wartelisten und Fernsimulation.
 

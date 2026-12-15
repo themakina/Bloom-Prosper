@@ -1,4 +1,19 @@
-# Technische Altlasten · 0.2.0.26
+# Technische Risiken und offene Prüfungen
+
+[Arbeitsbeginn](PROJECT_STATUS.md) · [Prüfstand](docs/Weitental2/TESTING.md) · [Prüfaufträge](docs/Hofgarten/Qualitaet.psv)
+
+## Vor der nächsten Grafikfreigabe
+
+- **BP-101 bis BP-103.** Die automatische Probe prüft Geometrie, Sichtfeld und Renderaufrufe. Proportionen, Lesbarkeit der Pflanzen, Licht, Übergänge und Bewegungen aus der Spielperspektive persönlich beurteilen. Die visuelle Zielqualität ist offen.
+- **BP-119 und BP-120.** Compatibility bleibt Standard. Beim [Vulkan-Versuch im Sommergarten](docs/Weitental2/Tests29/Messung/Renderpfade.txt) erreichte Forward+ mit Lavapipe alle sechs Ansichten, blieb aber beim Beenden hängen. Start und Beenden auf echter Hardware wiederholt prüfen. Höheren Speicherbedarf beim Ortswechsel und die Bildzeiten bei vergleichbarer Last untersuchen.
+- **BP-118 und BP-142.** Windows-Start, Weiterladen eines bestehenden Hofs und den ersten Verkauf ohne Einweisung testen. Das geprüfte Archiv belegt die Paketintegrität.
+- **BP-081 und BP-084.** Die [lokale Modellprobe](AI_TESTING.md) auf Zielhardware wiederholen. Die Rechenlast von Grafik und optionalem Modell zusammen messen.
+
+## Frühere Befunde
+
+Die folgenden Messungen und Prioritäten beziehen sich auf die damaligen Quellstände. Vor einer Übernahme mit den [aktuellen Teilfunktionen](docs/Hofgarten/Funktionen.psv) abgleichen.
+
+## Stand 0.2.0.26
 
 Bedienung 0.2.0.26 · Die Quellprüfung erkennt fehlende Sperrgrund-Argumente, Menüfälle und Navigationsziele. Für einzelne Kennzahlen und Sonderfälle greifen allgemeine Menütexte. Verständlichkeit, Lesbarkeit und die fachliche Passung jeder Alternative bleiben einzeln zu prüfen.
 

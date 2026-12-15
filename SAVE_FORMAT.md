@@ -1,14 +1,24 @@
-# Spielstände · Format 4
+# Spielstände und Kompatibilität
+
+## Aktuelles 3D-Spiel
+
+[ValleyStore](native/TalCore/ValleyStore.cs) schreibt das Format **BPTAL02** und erkennt den Vorgänger BPTAL01. [Main](native/Tal/Main.cs) verwendet `user://Welten`. Unter Windows liegt dieser Ordner bei der aktuellen [Projektkonfiguration](native/Tal/project.godot) unter `%APPDATA%\BloomAndProsper_Weitental_2\Welten`.
+
+Die drei Plätze heißen `Tal-1.bloomtal` bis `Tal-3.bloomtal`. Vor dem Versionswechsel das Spiel schließen und den ganzen Ordner einschließlich der Sicherungen kopieren. Persönliche Spielstände gehören niemals ins Repository. Für Tests die [Referenzstände](native/TalTests/Fixtures) und den [Schaugarten](native/Tal/Schaugarten.bloomtal) verwenden.
+
+[Bedienung der Speicherplätze](WEITENTAL.md#den-hof-später-weiterspielen) · [Migrationsstand](MIGRATION_MATRIX.md) · [Sicherung des Quellstands](BESTANDSSCHUTZ.md)
+
+## Frühere Entscheidungen zum 3D-Format
 
 > 3D · 0.2.0.19 · Im 3D-Spiel gilt BPTAL02. [ValleyStore und Inhaltsprüfung](SECURITY.md) erkennen veraltete geladene Stände, erhalten die letzte abweichende Sicherung und sperren belegte Kopierziele. Die Grafikprofil-Datei ist unabhängig vom Spielstand.
 
 > 3D · 0.2.0.18 · [BPTAL02](docs/Weitental2/ARCHITECTURE.md) bewahrt laufende Aufträge, ursprüngliche Lose, Kühlpunkte, Übernahmen ins Vorratsfach, Reststoffe und Lieferpläne. Das Zusatzobjekt Flow kann in Altständen fehlen. Keine nachträglichen Einkäufe erzeugen. Die ältere Fassung darf die neue Datei nicht überschreiben.
 
-> Der historische Fachtext bleibt als Referenz erhalten. Für die laufende 3D-Fassung gelten [Master und Prioritäten](docs/Weitental2/MASTER_CONCEPT.md), [Architektur](docs/Weitental2/ARCHITECTURE.md) und [Migrationsbefunde](MIGRATION_MATRIX.md).
+## Historischer Client mit Format 4
 
-> Historischer Stand 0.2.0. Für die laufende 3D-Entwicklung gelten die [aktuellen Unterlagen](docs/Weitental2/ARCHITECTURE.md) und das [Prüfregister](FEATURE_REGISTRY.md).
+Die folgenden Angaben zu Ordnern, Tasten und Dateiaufbau betreffen den [früheren Client](native/Client) der Version 0.2.0.
 
-## Ordner und Lebenszyklus
+### Ordner und Lebenszyklus
 
 Unter Windows liegt der Ordner in `%LOCALAPPDATA%\BloomAndProsper`, auf anderen Plattformen unter dem von .NET bestimmten lokalen Anwendungsdatenverzeichnis. `aktiv` enthält die Nummer 1, 2 oder 3. Pro Platz gibt es `Hof-N.bloom`, `.bak1` und `.bak2`. Kopien aus F2 besitzen einen Zeitstempel.
 
@@ -16,7 +26,7 @@ Strg + S, Tagesabschluss, Profilwechsel und reguläres Schließen sichern den Ho
 
 Zum Schreiben entsteht eine temporäre Datei im gleichen Verzeichnis. Nach dem Schreiben und Flush ersetzt sie den Zielnamen. Die vorige lesbare Hauptfassung rückt in die erste Reserve, deren Vorgänger in die zweite. Beim Laden wird zuerst die Hauptdatei und anschließend jede Reserve geprüft. Sind alle beschädigt, wird der betroffene Platz gegen Überschreiben geschützt. Hauptdatei, Reserven und Aktivmarkierung bilden keine gemeinsame Dateisystemtransaktion. Gleichzeitige Bearbeitung desselben Platzes ist derzeit unzulässig.
 
-## Aufbau
+### Aufbau
 
 | Bereich | Inhalt |
 | --- | --- |
@@ -28,7 +38,7 @@ Die Prüfsumme entdeckt Übertragungsfehler. Sie belegt keine Urheberschaft. Der
 
 Gespeichert werden auch Boden und Pflanzpläne, laufende Küchenansätze, Guthaben und Journal, bis zu 112 Tagesberichte, 28 Abschlusskurse je Ware, 32 Bauschritte, beide Zufallszustände, Einstellungen, Zähler, Guthaben der Käufer, Beziehungen, Pausentage, offene Anfrage und bis zu 32 Chronikeinträge. Die Kamera, Menüs und noch nicht ausgeführte Handgriffe sind vorübergehend. Der Arbeitsschritt zählt erst am Ziel.
 
-## Herkunft und Kompatibilität
+### Herkunft und Kompatibilität
 
 Der Import liest die unveränderten kompakten JSON-Exporte mit dem Umschlag `game/saved/hash/state`. Die bisherige FNV-Prüfsumme wird vor jeder Umstellung gegen den Originaltext von `state` geprüft. Neu formatierte JSON-Dateien können deshalb abgewiesen werden. Für Schema 1 und 2 werden fehlende Boden- und Küchenfelder ergänzt und die neuen Pflegeoptionen abgeschaltet. Für Schema 3 bleiben die Werte erhalten. Neue regionale Anfragen bleiben nach jedem alten Import zunächst aus. Originale der Schemata 2 und 3 sind geprüft. Für den internen Vorläufer 1 fehlt ein unabhängiger Originalexport.
 
