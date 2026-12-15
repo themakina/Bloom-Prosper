@@ -57,22 +57,26 @@ public static partial class Architecture
     }
     // One static shell, an independent cutaway and a single batched aisle structure.
     internal static ArrayMesh CentreMesh(string part,MarketHall hall){
+        var id=(part,hall.LimitZ);
+        if(installations.TryGetValue(id,out var shared))return shared;
         var b=new Builder();
         switch(part){
             case "base":b.FloorAndParking(hall);break;
-            case "roof":b.SalesRoof();break;
+            case "roof":b.SalesRoof();b.NurseryRoof(hall);break;
             case "door":b.Slider();break;
             case "bay":b.Racks(hall);break;
             case "gate":b.LoadingGate();break;
             default:throw new ArgumentException(part);
         }
-        return b.Finish();
+        return installations[id]=b.Finish();
     }
     internal static ArrayMesh Trolley(CartSize size){
-        var b=new Builder();b.TrolleyFrame(size);return b.Finish();
+        if(carts.TryGetValue(size,out var mesh))return mesh;
+        var b=new Builder();b.TrolleyFrame(size);return carts[size]=b.Finish();
     }
     internal static ArrayMesh DisplayProduct(DisplayBay bay){
-        var b=new Builder();b.StockModel(bay);return b.Finish();
+        if(assortment.TryGetValue(bay.Product,out var mesh))return mesh;
+        var b=new Builder();b.StockModel(bay);return assortment[bay.Product]=b.Finish();
     }
     internal static Node3D SiteWork(Site site,ConstructionQuote plan){
         var b=new Builder();b.Project(site,plan);
@@ -186,17 +190,24 @@ public static partial class Architecture
                 var p=hall.Local(d.Shelf);
                 float x=p.X+.5f,z=p.Z+.5f;
                 if(Valley.Potted(d.Product)||Valley.Library.Varieties.ContainsKey(d.Product)){
-                    Box(x,.094f,z,.988f,.184f,.788f,oak);
+                    // Open slats drain onto the gravel. Two feet support each bench.
+                    for(int k=-2;k<=2;k++)Box(x,.164f,z+k*.153f,.983f,.042f,.139f,Vary(oak));
+                    foreach(int side in new[]{-1,1}){
+                        Box(x+side*.374f,.082f,z,.091f,.139f,.76f,iron,Coat.Iron);
+                        Box(x+side*.374f,.029f,z,.154f,.023f,.8f,graphite,Coat.Iron);
+                    }
                     Box(x,.133f,z+.398f,.99f,.072f,.016f,fir,Coat.Iron);
                     Box(x,1.45f,z-.35f,.036f,.9f,.039f,graphite,Coat.Iron);
                     Box(x,.667f,z-.35f,.036f,.98f,.039f,graphite,Coat.Iron);
                     Box(x,1.546f,z-.35f,.979f,.243f,.048f,fir,Coat.Iron);continue;
                 }
                 Box(x,.68f,z-.38f,.991f,1.36f,.044f,fir,Coat.Iron);
+                for(int k=-2;k<=2;k++)Box(x+k*.171f,.68f,z-.352f,.018f,1.36f,.016f,iron,Coat.Iron);
                 for(int j=-1;j<=1;j+=2)Box(x+j*.475f,.72f,z,.047f,1.44f,.784f,graphite,Coat.Iron);
                 for(int i=0;i<3;i++){
                     Box(x,.155f+.445f*i,z,.956f,.055f,.77f,oak);
                     Box(x,.163f+.445f*i,z+.392f,.99f,.087f,.038f,i==0?saffron:silver,Coat.Iron);
+                    Box(x,.163f+.445f*i,z+.414f,.235f,.071f,.009f,paper,Coat.Linen);
                 }
                 Box(x,1.515f,z-.33f,.994f,.255f,.076f,fir,Coat.Iron);
             }
@@ -206,12 +217,25 @@ public static partial class Architecture
             float y=hand?0:.18f,w=hand?.388f:.549f,d=hand?.28f:size==CartSize.Einkaufswagen?.64f:.825f;
             Box(0,y+.024f,0,w,.049f,d,hand?fir:graphite,Coat.Iron);
             for(int j=-1;j<=1;j+=2){
-                if(!hand)for(int k=-1;k<=1;k+=2)
-                    Turn(new(j*w*.49f,.089f,k*d*.36f),new(j*w*.32f,.089f,k*d*.36f),.078f,.078f,graphite);
+                if(!hand)for(int k=-1;k<=1;k+=2){
+                    Box(j*w*.409f,.163f,k*d*.36f,.038f,.079f,.049f,aluminium,Coat.Iron);
+                    Box(j*w*.389f,.133f,k*d*.36f,.018f,.106f,.035f,graphite,Coat.Iron);
+                }
                 if(size!=CartSize.Plattformwagen){
-                    Box(j*w*.485f,y+.154f,0,.026f,.27f,d,fir,Coat.Iron);
-                    Box(0,y+.154f,j*d*.485f,w,.27f,.026f,fir,Coat.Iron);
-                    for(int i=0;i<5;i++)Box(j*w*.515f,y+.173f,d*(i-2)*.157f,.018f,.14f,.014f,silver,Coat.Iron);
+                    float h=hand?.219f:.363f;
+                    for(int k=-1;k<=1;k+=2)
+                        Beam(new(j*w*.448f,y+.04f,k*d*.442f),new(j*w*.511f,y+h,k*d*.513f),.022f,.022f,silver,Coat.Iron);
+                    for(int k=1;k<=5;k++){
+                        float p=k*.2f,a=.44f+p*.071f;
+                        float band=k==5?.032f:hand?.029f:.009f;
+                        var tint=hand||k==5?fir:aluminium;
+                        Box(j*w*a,y+.034f+p*(h-.034f),0,.011f,band,d*a*2,tint,Coat.Iron);
+                        Box(0,y+.034f+p*(h-.034f),j*d*a,w*a*2,band,.011f,tint,Coat.Iron);
+                    }
+                    for(int k=-3;k<=3;k++){
+                        Beam(new(j*w*.44f,y+.043f,k*d*.119f),new(j*w*.51f,y+h,k*d*.121f),.008f,.009f,silver,Coat.Iron);
+                        Beam(new(k*w*.12f,y+.043f,j*d*.44f),new(k*w*.121f,y+h,j*d*.51f),.009f,.008f,silver,Coat.Iron);
+                    }
                 }
                 float reach=hand?0:-d*.46f;
                 Beam(new(j*w*.43f,y+.035f,reach),new(j*w*.43f,hand?.444f:.862f,reach-.085f),.03f,.031f,aluminium,Coat.Iron);
@@ -237,15 +261,9 @@ public static partial class Architecture
                 }
                 return;
             }
-            if(p.Kind==SupplyKind.Küche){Package(p.Kind);return;}
-            if(p.Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen){
-                if(p.Kind==SupplyKind.Großpackungen)Box(0,.134f,-.075f,.186f,.268f,.144f,saffron,Coat.Linen);
-                Color c=new(((bay.Position+bay.Run*2)%5) switch{0=>"df8642",1=>"cb6260",2=>"8baf48",3=>"bc8bad",_=>"dba532"});
-                Box(0,.137f,0,.18f,.27f,.057f,paper,Coat.Linen);
-                Box(0,.212f,.032f,.181f,.055f,.013f,fir,Coat.Iron);
-                Turn(new(0,.104f,.026f),new(0,.104f,.049f),.065f,.069f,c,Coat.Linen,9);
-                Beam(new(0,.164f,.042f),new(.038f,.183f,.043f),.018f,.009f,fir,Coat.Linen);return;
-            }
+            if(p.Kind==SupplyKind.Küche){Jar(p.Key);return;}
+            if(p.Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen){Packet(p);return;}
+            if(Technical(p.Key))return;
             if(p.Key=="stoff.holz"){
                 for(int i=0;i<4;i++)Box(0,i*.049f+.031f,0,.202f,.046f,.286f,Vary(oak));
                 Box(0,.11f,0,.216f,.212f,.032f,fir,Coat.Linen);return;
@@ -258,12 +276,7 @@ public static partial class Architecture
                 Turn(new(0,.101f,0),new(0,.205f,0),.032f,.032f,graphite);
                 Box(0,.22f,0,.169f,.039f,.06f,new("c0503d"),Coat.Iron);return;
             }
-            if(p.Kind is SupplyKind.Garten or SupplyKind.Tierbedarf){
-                var bag=p.Kind==SupplyKind.Garten?fir:new Color("bb733b");
-                Turn(new(0,.011f,0),new(0,.271f,0),.109f,.091f,bag,Coat.Linen,8);
-                Box(0,.277f,0,.2f,.027f,.057f,bag,Coat.Linen);
-                Box(0,.164f,.096f,.135f,.09f,.016f,paper,Coat.Linen);return;
-            }
+            if(p.Kind is SupplyKind.Garten or SupplyKind.Tierbedarf){Sack(p);return;}
             Box(0,.114f,0,.198f,.217f,.275f,p.Key=="stoff.stahl"?graphite:oak,Coat.Iron);
             Box(0,.114f,0,.042f,.227f,.284f,saffron,Coat.Linen);
             Box(0,.161f,.145f,.158f,.067f,.01f,paper,Coat.Linen);
@@ -289,8 +302,7 @@ public static partial class Architecture
                 for(int i=-1;i<=1;i+=2)Box(x,2.45f,z+i*(b.Spec.Depth*.5f-.16f),module-.2f,.148f,.145f,oak);
                 if(q.Step>2*b.Modules+n)Box(x,2.58f,z,module-.06f,.117f,b.Spec.Depth-.06f,graphite,Coat.Iron);
             }
-            int packs=Math.Min(8,q.Parts.Sum(p=>p.Staged));
-            for(int n=0;n<packs;n++)Box((n%2-.5f)*.4f,.265f+n/2*.24f,0,.37f,.226f,.45f,oak);
+            Deliveries(q,w,d);
         }
     }
 }

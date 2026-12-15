@@ -69,7 +69,10 @@ internal partial class CentreView:Node3D
         foreach(var door in doors){door.Mesh=glass;AddChild(door);}
         gate.Mesh=Architecture.CentreMesh("gate",hall);AddChild(gate);
         foreach(var size in Enum.GetValues<CartSize>())frames.Add(size,Architecture.Trolley(size));
-        fixtures.AddChild(new MeshInstance3D{Mesh=frames[CartSize.Einkaufswagen],Position=new(44.5f,.02f,-.49f)});
+        var stand=new MeshInstance3D{Mesh=frames[CartSize.Einkaufswagen],Position=new(44.5f,.013f,-.49f)};
+        PutWheels(stand,new MeshInstance3D[4]);
+        PutWheels(frame,wheels);
+        fixtures.AddChild(stand);
         targets.Add((new(new(44,0,-1),new(1,1.2f,1)),hall.Carts));
         targets.Add((new(new(45,0,4),new(1,1.55f,2)),hall.Counter));
         targets.Add((new(new(43,0,8),new(1,2.4f,3)),hall.Dock));
@@ -81,19 +84,26 @@ internal partial class CentreView:Node3D
             Vector3 origin=new(slot.X,0,slot.Z);
             targets.Add((new(origin,new(1,1.635f,1)),bay.Shelf));
             var mesh=Architecture.DisplayProduct(bay);models[product.Key]=mesh;
-            int n=Math.Min(24,product.Shelf);
+            var living=Valley.Potted(product.Key)||product.Kind==SupplyKind.Obstbäume;
+            int n=Math.Min(living?4:24,product.Shelf);
             var group=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=mesh,InstanceCount=n};
             for(int i=0;i<n;i++){
                 var pos=new Vector3(.157f+i%4*.228f,.186f+i%3*.445f,.293f+i/12*.328f);
                 // Across x, tiers y and two depths z. Keep all 24 display cells distinct.
-                if(Valley.Potted(product.Key)||product.Kind==SupplyKind.Obstbäume)
-                    pos=new(.258f+i%2*.477f,.186f,.348f+i/2*.332f);
-                group.SetInstanceTransform(i,new Transform3D(Basis.Identity,pos));
+                if(living)pos=new(.258f+i%2*.477f,.186f,.348f+i/2*.332f);
+                float twist=Wind.Noise(2293,slot.X,slot.Z,i)-.5f;
+                var basis=new Basis(Vector3.Up,twist*(living?4.6f:.068f));
+                if(living)basis=basis.Scaled(Vector3.One*(.92f+twist*.105f));
+                group.SetInstanceTransform(i,new Transform3D(basis,pos));
             }
             var facing=new MultiMeshInstance3D{Position=origin,Multimesh=group,VisibilityRangeEnd=43};
             fixtures.AddChild(facing);stock.Add(product.Key,facing);
-            Board(fixtures,product.Name+"\n"+Euro.Show(v.ShelfPrice(product.Key,1)),origin+new Vector3(.5f,1.535f,.231f),
-                Math.Min(.103f,1.48f/Math.Max(1,product.Name.Length))).VisibilityRangeEnd=11;
+            racks.Add((origin+new Vector3(.5f,1.586f,.565f),product));
+        }
+        for(int i=0;i<24;i++){
+            var label=Board(fixtures,"",Vector3.Zero,.1f);
+            label.Visible=false;label.VisibilityRangeEnd=16;
+            prices.Add(label);
         }
         foreach(var run in hall.Bays.GroupBy(b=>b.Run)){
             var place=hall.Local(run.First().Shelf);
@@ -135,7 +145,7 @@ internal partial class CentreView:Node3D
 
     // One representative model per pack in small loads. Larger stocks are bounded batches.
     void Stack(Node3D owner,IEnumerable<BasketLine> lines,Vector3 start,int columns,int rows,int limit,float scale,ref string cache){
-        var key=string.Join(',',lines.Select(l=>l.Key+":"+l.Units));
+        var key=columns+"_"+rows+"_"+scale.ToString(System.Globalization.CultureInfo.InvariantCulture)+"_"+string.Join(',',lines.Select(l=>l.Key+":"+l.Units));
         if(key==cache)return;
         cache=key;
         foreach(Node old in owner.GetChildren())if(old!=frame){owner.RemoveChild(old);old.QueueFree();}
@@ -145,7 +155,9 @@ internal partial class CentreView:Node3D
             var batch=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=models[line.Key],InstanceCount=count};
             for(int i=0;i<count;i++,n++){
                 var pos=start+new Vector3((n%columns)*.232f,(n/(columns*rows))*.287f,(n/columns%rows)*.31f)*scale;
-                batch.SetInstanceTransform(i,new Transform3D(Basis.Identity.Scaled(Vector3.One*scale),pos));
+                var shape=models[line.Key].GetAabb().Size;
+                float fit=Mathf.Min(1,Mathf.Min(.232f/Mathf.Max(.001f,shape.X),.31f/Mathf.Max(.001f,shape.Z)));
+                batch.SetInstanceTransform(i,new Transform3D(Basis.Identity.Scaled(Vector3.One*(scale*fit)),pos));
             }
             owner.AddChild(new MultiMeshInstance3D{Multimesh=batch,VisibilityRangeEnd=32});
         }
@@ -161,6 +173,10 @@ internal partial class CentreView:Node3D
         Stack(warehouse,reserve,new(45.44f,.16f,8.85f),14,5,210,1,ref reserveKey);
         trolley.Visible=v.Cart!=null;
         if(v.Cart is {} cart){
+            if(cart.Size!=cartType){
+                cartType=cart.Size;
+                PositionAxles(wheels,cart.Size);
+            }
             frame.Mesh=frames[cart.Size];
             bool hand=cart.Size==CartSize.Handkorb;
             Stack(trolley,cart.Lines,hand?new(-.115f,.047f,-.061f):new(-.165f,.238f,-.15f),3,hand?2:3,18,hand?.43f:.63f,ref loadKey);
@@ -180,6 +196,7 @@ internal partial class CentreView:Node3D
         shell.Visible=!interior&&!v.Hall.Indoors(v.Player.At)&&
             !(camera.X is >43 and <62&&camera.Z is >-12 and <12&&camera.Y<5.2f);
         fixtures.Visible=!shell.Visible||target.Z<=-12&&target.Z>=v.Hall.LimitZ-1||camera.DistanceSquaredTo(new(52,1,0))<34*34;
+        Signs(v,camera,target);
         foreach(var lamp in lamps)lamp.LightEnergy=.31f+.99f*(1-light);
         bool sliding=false;
         for(int i=0;i<2;i++){
@@ -187,19 +204,21 @@ internal partial class CentreView:Node3D
             Vector3 p=ToLocal(WorldView.Locate(a));
             if(Math.Abs(p.X-43.5f)<2.57f&&Math.Abs(p.Z-2)<1.76f)sliding=true;
         }
-        Aperture=Mathf.MoveToward(Aperture,sliding?1:0,dt==0?1:dt*3.35f);
-        for(int i=0;i<2;i++)doors[i].Position=new(43.5f,0,2+(i==0?-1:1)*(.5f+.958f*Aperture));
+        Aperture=Mathf.MoveToward(Aperture,sliding?1:0,dt==0?1:dt*2.18f);
+        float travel=Mathf.SmoothStep(0,1,Aperture);
+        for(int i=0;i<2;i++)doors[i].Position=new(43.5f,0,2+(i==0?-1:1)*(.5f+.958f*travel));
         bool ready=Packages>0||v.PendingPurchase is {InHall:true,Carrier:>=0} o&&v.S.People[o.Carrier].At==v.Hall.Dock;
         gate.Position=new(43.87f,Mathf.MoveToward(gate.Position.Y,ready?1.99f:.9f,dt==0?4:dt*3),9.46f);
         if(v.Cart is not {} cart)return;
         if(!v.Hall.Indoors(v.Player.At)){
-            trolley.Position=new(44.38f,.024f,.45f);trolley.Rotation=Vector3.Zero;return;
+            trolley.Position=new(44.38f,.013f,.45f);trolley.Rotation=Vector3.Zero;Roll(cart.Size);return;
         }
         trolley.GlobalBasis=actor.GlobalBasis;
         bool hand=cart.Size==CartSize.Handkorb;
-        var offset=actor.GlobalBasis*(hand?new Vector3(.39f,.48f,.12f):new Vector3(0,.026f,.665f));
+        var offset=actor.GlobalBasis*(hand?new Vector3(.39f,.48f,.12f):new Vector3(0,.013f,.665f));
         var lead=WorldView.Locate(v.Player)+offset;
-        if(!hand&&!v.Map.Free(new(Mathf.FloorToInt(lead.X),Mathf.FloorToInt(lead.Z))))offset=actor.GlobalBasis*new Vector3(0,.026f,-.53f);
+        if(!hand&&!v.Map.Free(new(Mathf.FloorToInt(lead.X),Mathf.FloorToInt(lead.Z))))offset=actor.GlobalBasis*new Vector3(0,.013f,-.53f);
         trolley.GlobalPosition=WorldView.Locate(v.Player)+offset;
+        Roll(cart.Size);
     }
 }

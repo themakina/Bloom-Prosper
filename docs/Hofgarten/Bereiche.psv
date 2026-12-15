@@ -18,7 +18,7 @@
 041|Client|native/Tal|BinModel CompostWindow
 050 051|Client|native/Tal|BirdView FlockWindow
 100|Client|native/Tal|CameraRig
-065 062 018|Client|native/Tal|CentreArchitecture CentrePanel CentreView Storefront
+065 062 018|Client|native/Tal|CentreArchitecture CentrePanel CentreView MarketMotion Merchandise Pavilion Storefront
 068|Client|native/Tal|ColdWindow Refrigeration
 017 021|Client|native/Tal|ConstructionPanel
 139 114|Client|native/Tal|ContentWindow

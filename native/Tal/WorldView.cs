@@ -241,7 +241,7 @@ public partial class WorldView : Node3D
             if(orchard!=null)key+=$":{rings}:{cut}";
             if(b.Kind=="yard"){
                 var plan=v.ConstructionPlan(b);
-                key+=$":yard:{plan.Step}:{plan.Parts.Sum(p=>p.Staged)}";
+                key+=$":yard:{plan.Step}:{string.Join(",",plan.Parts.Select(p=>p.Staged))}";
             }
             if(b.Kind=="market"&&v.S.Retail is {} shop){
                 key+=":"+string.Join(',',shop.Shelves.Select(p=>v.OnShelf(p.Key)));
