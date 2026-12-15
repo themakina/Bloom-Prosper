@@ -1,4 +1,5 @@
 using Tal;
+if(args.Contains("--mind")){IntelligenceTests.Run();return;}
 if(args.Contains("--habitat")){HabitatTests.Run();return;}
 if(args is ["--habitat-years",var horizon]){HabitatTests.Years(int.Parse(horizon));return;}
 if(args is ["--save-bench"]){SaveTrial.Run();return;}
@@ -34,6 +35,7 @@ TrialTests.Run();ProvisionTests.Run();HallTests.Run();
 GardenRunTests.Run();
 MorningTests.Run();
 HabitatTests.Run();
+IntelligenceTests.Run();
 LogisticsTests.Run();
 ContentTests.Run();
 BotanyTests.Run();

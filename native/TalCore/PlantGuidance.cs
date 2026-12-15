@@ -59,7 +59,7 @@ public sealed partial class Valley
         return pick;
     }
 
-    Recommendation? PlantAdvice()
+    internal Recommendation? PlantAdvice()
     {
         if(UrgentPlant() is not {} t||History(t) is not {} history)return null;
         var a=InspectPlant(t);

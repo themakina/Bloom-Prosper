@@ -213,6 +213,7 @@ public sealed partial class Valley
         }
         var outbound=a.Jobs.FirstOrDefault();
         foreach(var job in a.Jobs.Where(j=>j.Tool=="sell")){
+            ResolveTalk(a,job,false);
             var b=S.People[job.Buyer];b.Jobs.Clear();b.Road.Clear();b.Rest=0;
             if(staff&&Shift)S.Trips--;
         }
@@ -515,6 +516,7 @@ public sealed partial class Valley
         if(a.Work+1e-8<Length(j))return;
         int previous=S.Lots.Count;
         var result=Complete(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;
+        if(j.Tool=="sell")ResolveTalk(a,j,result.Ok);
         if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool);
         if(!result.Ok&&(WaterWork(j.Tool)||ShelfJob(j.Tool)))a.Jobs.Clear();
         if(j.Tool=="sell"&&!result.Ok&&a.Dispatch!=null)
@@ -559,6 +561,7 @@ public sealed partial class Valley
         S.Trips=0;
         if(!HelperPresent)Helper.At=Home.Door;
         int skipped=midnight?RecheckJobs():0;
+        NewDayInMind();
         Revision++;
         string extra=(waste>0?$"   ·   {waste} verdorben":"")+(irrigation>0?$"   ·   {Measures.Show(irrigation,Unit.Litre)} automatisch":"");
         if(F.World.Open is {} o&&o.Until==F.Day+2)extra+=$"   ·   Neue Anfrage im Hofbuch ({Euro.Show(o.Reward,true)})";

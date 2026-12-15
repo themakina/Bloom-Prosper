@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><RootNamespace>Tal</RootNamespace></PropertyGroup>
+  <ItemGroup><EmbeddedResource Include="BloomModules.psv" LogicalName="BloomModules.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Begriffe.psv" LogicalName="Begriffe.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Wegweiser.psv" LogicalName="Wegweiser.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Regalplan.psv" LogicalName="Regalplan.psv" /></ItemGroup>

@@ -1,0 +1,52 @@
+# key|SYS|Bezeichnung|Zweck|Eingaben|Zulässige Entscheidung|Grenze
+engine|02|Bloom Engine|Entscheidungen zeitlich einordnen|Spieltag und Uhrzeit|Zeitpunkt vergleichen|Keine Zeitänderung
+objects|03|Bloom Objects|Erreichbare Geräte ermitteln|eigene Anlagen und Typen|passendes Objekt empfehlen|Keine Eigentumswechsel
+interaction|04|Bedienung|Nächsten Arbeitsschritt erklären|Auswahl und Werkzeug|Anleitung öffnen|Keine Eingabe simulieren
+lifecycle|05|Bloom Lifecycle|Erntefenster erkennen|Alter und Reife|erntereife Beete anzeigen|Kein Überspringen von Phasen
+botany|06|Bloom Botany|Pflanzen schützen|sichtbarer Stress und Feuchte|Pflege priorisieren|Keine Änderung am Wachstum
+genetics|07|Bloom Genetics|Elternpflanzen vergleichen|freigegebene Sorten und Eigenschaften|Kreuzung vorschlagen|Züchtung geplant
+space|08|Bloom Space|Umwege erkennen|Wege und freie Türen|Standort vorschlagen|Wegprüfung bleibt verbindlich
+resources|09|Bloom Resources|Reichweite einer Wasserreserve prüfen|Brunnen und Gießkanne|Vorrat melden|Keine Entnahme
+units|10|Mengen und Maße|Einheiten erklären|Menge und Einheit|passende Darstellung anbieten|Keine Rundung der Buchung
+production|11|Bloom Production|Engpässe in der Küche finden|Werkstätten und Chargen|Produktionsbereitschaft melden|Keine freie Herstellung
+quality|12|Bloom Quality|Prüfbedarf erkennen|Güte und Sperren|gesperrte Ware melden|Prüfsperren bleiben aktiv
+trace|13|Herkunft|Verderb erkennen|Chargenmenge und Resttage|älteste Ware melden|Keine Umbuchung
+market|14|Bloom Market|Mit einem Haushalt verhandeln|angebotene Ware, Frische und Wunschpreis|Gegengebot auswählen|Nur nach Freigabe und erneuter Prüfung
+households|15|Haushalte|Einkauf an Vorrat anpassen|eigene Vorliebe, Bedarf und Weg|Gebot begrenzen|Keine Kenntnis anderer Etats
+enterprise|16|Bloom Enterprise|Expansion planen|eigene Betriebe und Umsätze|Kapazitätsausbau vorschlagen|Fremdfirmen geplant
+finance|17|Bloom Finance|Zahlungsrisiko erkennen|eigene Rücklage und Raten|vor einer Investition warnen|Kein Kreditabschluss
+analytics|17|Bloom Analytics|Tagesbilanz verstehen|abgeschlossene Berichte und Lager|Verlauf erklären|Keine rückwirkende Buchung
+workforce|18|Bloom Workforce|Transportbesetzung prüfen|Schicht und Tourenzahl|freie Arbeitskraft anzeigen|Kein Schichtwechsel
+priority|19|Arbeitsplanung|Belegte Aufträge erkennen|Auftragsliste und Ladung|Engpass melden|Kein Abbruch
+logistics|20|Bloom Logistics|Übergabe organisieren|freier Bestand, Person und Weg|geprüfte Lieferung nach Zusage|Kein Transport ohne Auftrag
+networks|21|Bloom Networks|Gießversorgung abgleichen|Station, Speicher und Anschlüsse|Versorgungslücke erklären|Kein Schalten
+climate|22|Bloom Climate|Pflege ans Wetter anpassen|Wetter und Vorhersage|Regen einplanen|Keine Wetteränderung
+ecology|23|Bloom Ecology|Blühstreifen erhalten|Blütenangebot und Beete|Pflegezeit vorschlagen|Keine Mahd
+population|23|Bloom Population|Tierbestand beobachten|eigene Ställe und Besatz|Versorgungsbedarf melden|Keine Tiererzeugung
+health|24|Pflanzengesundheit|Krankheiten erkennen|sichtbare Symptome und Messungen|Untersuchung empfehlen|Keine Ferndiagnose
+machines|25|Geräte|Ladung abstimmen|Traglast, Korb und Karren|Transportmittel vergleichen|Keine freie Maschine
+relations|26|Beziehungen|Vorerfahrungen berücksichtigen|eigene Verhandlungen und Übergaben|vorsichtig oder verbindlich bieten|Keine fremden Erinnerungen
+knowledge|27|Bloom Knowledge|Nachschlagen erleichtern|bekannte Begriffe und Hilfethemen|Lernweg empfehlen|Keine Fremddaten
+research|28|Bloom Research|Versuchsbeete vergleichen|eigene Proben und Ertrag|Vergleich vorschlagen|Keine erfundenen Versuche
+dynamics|29|Bloom Dynamics|Auf Handelsereignisse reagieren|bestätigte und gescheiterte Übergaben|Folgeprüfung anstoßen|Kein Rückruf mit derselben Ursache
+aging|30|Alterung|Erneuerung planen|Alter und Pflegehistorie|Wartung vorschlagen|Technische Alterung geplant
+recycling|31|Reststoffe|Abfälle nutzen|verdorbene Stücke und Komposter|Kompostierung empfehlen|Keine Doppelverwertung
+risk|32|Bloom Risk|Verluste begrenzen|Haltbarkeit, Liquidität und Kapazität|dringendste Warnung wählen|Unsichere Prognose bleibt Hinweis
+automation|33|Bloom Automation|Regeln erklären|automatische Bewässerung und Freigaben|Regelprüfung vorschlagen|Keine stillen Änderungen
+intelligence|34|Bloom Intelligence|Vorschläge koordinieren|Berechtigung, Warteschlange und Budget|native oder lokale Auswertung|Kein Systemzugriff
+validation|34|Bloom Validation|Vorschläge verifizieren|aktuelles Angebot, Regel und Auftrag|zulassen oder ablehnen|Prüfung kann nie abgeschaltet werden
+memory|35|Bloom Memory|Erfahrung gezielt abrufen|eigene Handelsereignisse|Erinnerung gewichten|Pro Hof und Haushalt getrennt
+clock|36|Zeit und Buchung|Doppelaktionen verhindern|Vorgangsnummer und Zeitpunkt|abgelaufene Vorschläge verwerfen|Kein Rückdatieren
+scale|37|Simulationslast|Last begrenzen|Warteschlange, RAM und Grafikbudget|Anfrage reduzieren oder auslassen|Simulation hat Vorrang
+difficulty|38|Spielregeln|Hilfe auf Spielstil abstimmen|gewählte Regeln|Risiken erklären|Schwierigkeit bleibt Spielersache
+experience|39|Bloom Experience|Einstieg erleichtern|aktuelle Auswahl und Hilfestufe|nächsten Schritt erklären|Keine automatische Lektion
+chains|40|Wirkungsketten|Wirtschaft und Wege verbinden|Menge, Preis und Lieferung|Folgen einer Zusage anzeigen|Nur gültige Aufträge
+studio|41|Bloom Studio|Daten auf Lücken prüfen|Definitionen und Verweise|fehlende Zuordnung markieren|Keine Inhaltsänderung
+content|41|Bloom Content|Verfügbare Waren unterscheiden|freigeschaltete Artikel|passende Ware suchen|Keine Katalogfreigabe
+creative|41|Bloom Creative|Gestaltungsideen sammeln|verfügbare Gestaltungselemente|Anordnung vorschlagen|Kein eigenmächtiger Bau
+lab|42|Bloom Simulation Lab|Last und Rückfälle testen|Testwelten und Fehlerfälle|Ausreißer erkennen|Keine persönlichen Spielstände
+future|43|Langzeitwelt|Mehrjährige Trends verfolgen|abgeschlossene Spieljahre|Planungshorizont vorschlagen|Keine Vorwegnahme künftiger Preise
+development|44|Bloom Development Center|Erweiterungen verfolgen|Teilfunktionen und Status|ungeprüfte Anbindungen finden|Keine Freigabeentscheidung
+archive|45|Projektarchiv|Kompatibilität nachvollziehen|Versionsnummern und Prüfsummen|Lücken markieren|Keine Dateioperation im Spiel
+register|01|Funktionsregister|Abhängigkeiten finden|BP-Kennungen und Testbezüge|fehlende Einträge melden|Geplantes bleibt gesperrt
+encyclopedia|27|Bloom Encyclopedia|Pflanzenwissen verknüpfen|bekannte Arten und Begriffe|Erklärung auswählen|Nur bekannte Eigenschaften
