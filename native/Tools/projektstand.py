@@ -13,6 +13,7 @@ def read(path):
 
 def inspect():
     from arbeitsplan import RUNTIME, STAND, changed
+    from dokulinks import PAGES, check_page
 
     head = rev("HEAD")
     remote = rev("refs/remotes/origin/main")
@@ -69,6 +70,8 @@ def inspect():
         issues.append("Paketnachweis fehlt · " + report)
     if any(p.startswith(report) for p in changed(results)):
         issues.append("Nachweise seit dem Ergebnis-Commit geändert · " + report)
+    for name in PAGES:
+        issues.extend(f"{name}:{line} {msg}" for line, msg in check_page(ROOT / name))
     for issue in issues:
         print("Prüfen ·", issue)
     if not issues:

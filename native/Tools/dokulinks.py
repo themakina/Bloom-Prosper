@@ -13,7 +13,9 @@ PAGES = ("README.md", "WEITENTAL.md", "docs/Weitental2/SPIELTIPPS.md",
          "vorschau/README.md", "CHANGELOG.md", "PROJECT_STATUS.md", "ROADMAP.md",
          "BUILD_WINDOWS.md", "TESTING.md", "ARCHITECTURE.md", "BESTANDSSCHUTZ.md",
          "AGENTS.md", "DEVELOPMENT_STANDARDS.md", "docs/Weitental2/GRAFIK.md",
-         "docs/Weitental2/TESTING.md", "docs/Weitental2/FRISCHE.md")
+         "docs/Weitental2/TESTING.md", "docs/Weitental2/FRISCHE.md",
+         "docs/Weitental2/MASTER_CONCEPT.md", "docs/Weitental2/ARCHITECTURE.md",
+         "docs/Weitental2/UI_STANDARD.md")
 LINK = re.compile(r'\]\(([^)\s]+)\)|<img\b[^>]*\bsrc="([^"]+)"')
 HEADING = re.compile(r"^(#{1,6})\s+(.+)$")
 
@@ -85,7 +87,8 @@ def open_public(address):
     url = urlsplit(address)
     if url.scheme != "https" or url.hostname not in {
         "github.com", "api.github.com", "raw.githubusercontent.com",
-        "docs.godotengine.org", "store.steampowered.com", "huggingface.co"
+        "docs.godotengine.org", "store.steampowered.com", "huggingface.co",
+        "www.usgs.gov", "www.fao.org"
     }:
         raise ValueError("Externes Ziel vor Abruf prüfen")
     return urlopen(Request(address, headers={"User-Agent": "Bloom-Prosper-Doku"}), timeout=60)

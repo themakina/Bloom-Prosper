@@ -4,7 +4,7 @@
 
 ## Einstieg ohne Spielstart
 
-Nach `git fetch origin --tags` zeigt `python3 -B native/Tools/projektstand.py` den Stand des lokalen Arbeitsbaums, den Abstand zu `origin/main` und Änderungen seit dem geprüften Code. Mit `--streng` führen Abweichungen zu einem Fehlerstatus. Diese Prüfung liest lokale Git-Daten und benötigt keinen Modellserver.
+Nach `git fetch origin --tags` zeigt `python3 -B native/Tools/projektstand.py` den Stand des lokalen Arbeitsbaums, den Abstand zu `origin/main` und Änderungen seit dem geprüften Code. Mit `--streng` führen Abweichungen zu einem Fehlerstatus. Der Standvergleich prüft auch die öffentlichen Seiten offline. Für externe Ziele und den veröffentlichten Download gelten die nachfolgenden Schritte.
 
 ## Öffentliche Seiten prüfen
 

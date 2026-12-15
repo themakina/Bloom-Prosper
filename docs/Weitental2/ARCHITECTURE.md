@@ -1,4 +1,18 @@
-# Bloom & Prosper – Architektur und Datenmodell 0.2.0.25
+# Bloom & Prosper · Architektur und Datenmodell
+
+[Zuständigkeiten](../../ARCHITECTURE.md) · [Stand je Funktion](../../FEATURE_REGISTRY.md) · [Prüfungen](TESTING.md)
+
+## 0.2.0.29 · Spielzustand und Darstellung
+
+[Valley](../../native/TalCore/Valley.cs) liefert Grundriss, Preis und Zugang der Terrasse. [WorldView](../../native/Tal/WorldView.cs) setzt die zugehörige Variante und bindet die beweglichen Teile von Gewächshaus und Regenstation. Die Darstellung liest Aufträge und Wasserreserve. Sie führt keine Buchung aus. Das Speicherformat bleibt BPTAL02. [Aufbau und Vergleichsszenen](GRAFIK.md)
+
+## 0.2.0.28 · Vorschläge und Handlungen
+
+[Bloom Intelligence](../../native/TalCore/BloomFramework.cs) verwaltet die Freigabe je Modul. Der [Modellzugriff](../../native/TalCore/ModelAdvice.cs) ist optional. Angebote und zulässige Wege werden vom Spielkern bestimmt. [Zuständigkeiten nach Tätigkeit](../Hofgarten/KI.tsv)
+
+## 0.2.0.27 · Vegetation
+
+Der Hof hält die dauerhaften Pflanzendaten. [PlantSignals](../../native/Tal/PlantSignals.cs) überträgt Zustände an die Darstellung. Grafikprofile, Sichtweite und Instanzierung bleiben davon getrennt.
 
 ## 0.2.0.25 · Vorschauen und erneute Prüfung
 
@@ -28,7 +42,7 @@ Die Fachlogik bleibt in TalCore. [Provision](../../native/TalCore/Provision.cs) 
 
 [Fixtures](../../native/TalCore/Fixtures.cs) beschreibt erlaubte Schalter und ihre Wirkungen. Die Figur muss das Ziel erreichen und ihre Tätigkeit beenden. Spielstand und Darstellung verwenden denselben Anschlusszustand. [Storefront](../../native/Tal/Storefront.cs) liest den Bestand, das wartende Paket und die Verladung aus der Simulation. Der Lichtschalter beeinflusst die einzelne Lampe zusätzlich zur Tageszeit und zum Hauptschalter. Das Ventil beeinflusst den Zufluss in den Speicher, Niederschlag auf Beete bleibt davon unabhängig.
 
-[WaterQuality](../../native/TalCore/WaterQuality.cs) ergänzt vorhandene Literbestände um ein optionales Herkunftsbuch. Vorbestand ohne Herkunft bleibt unbekannt. Die Teilung erhält Restmengen und verrechnete Gebühren. Die Messhistorie zeigt höchstens 24 Proben. Der pH-Mischwert verwendet ein vereinfachtes Carbonatgleichgewicht bei 25 °C. Zusammensetzung, Abscheidung, Energie, Gebühren, Auswaschung und kulturspezifische Reaktion sind Modellannahmen des Spiels. Fachliche Orientierung bieten die [USGS-Grundlagen zur Alkalinität, Abschnitt 6.6.5](https://pubs.usgs.gov/twri/twri9a6/twri9a66/twri9a_6.6.pdf#page=38) und die [FAO 56, Tabelle 23](https://www.fao.org/4/X0490e/x0490e0e.htm). Die Tests belegen die Rechnung im Modell. Es handelt sich um keine analytische Kalibrierung.
+[WaterQuality](../../native/TalCore/WaterQuality.cs) ergänzt vorhandene Literbestände um ein optionales Herkunftsbuch. Vorbestand ohne Herkunft bleibt unbekannt. Die Teilung erhält Restmengen und verrechnete Gebühren. Die Messhistorie zeigt höchstens 24 Proben. Der pH-Mischwert verwendet ein vereinfachtes Carbonatgleichgewicht bei 25 °C. Zusammensetzung, Abscheidung, Energie, Gebühren, Auswaschung und kulturspezifische Reaktion sind Modellannahmen des Spiels. Fachliche Orientierung bieten die [USGS-Grundlagen zur Alkalinität, Kapitel 6.6](https://www.usgs.gov/publications/chapter-a6-section-66-alkalinity-and-acid-neutralizing-capacity) und die [FAO 56, Tabelle 23](https://www.fao.org/4/X0490e/x0490e0e.htm). Die Tests belegen die Rechnung im Modell. Es handelt sich um keine analytische Kalibrierung.
 
 [Trials](../../native/TalCore/Trials.cs) verbindet den Arbeitsabschluss mit den Erntedaten zweier Beete. Beide Ernten werden zum selben Markttag verglichen. Saatersatz und zugeteilte Aufbereitungsgebühren sind Teilkosten. Die Vorschau bucht keinen Umsatz. [LotReview](../../native/TalCore/LotReview.cs) trennt gesperrte und freie Ware bei gleichbleibendem Alter und prüft Teilfreigaben. [Financing](../../native/TalCore/Financing.cs) trennt Geldzufluss, Tilgung und Zinsaufwand. Die Höhe des neuen Kreditrahmens hängt unter anderem von den Verkäufen der letzten 14 abgeschlossenen Tage ab. Offene Verträge behalten die gewählten Regeln.
 
@@ -47,7 +61,7 @@ Das [Werkzeug](../../native/Tal/WaterRoute.cs) übergibt ein Ziel an die Fläche
 - [RenderMonitor](../../native/Tal/RenderMonitor.cs) begrenzt das Fenster auf 600 Bilder. [VisualBenchmark](../../native/Tal/VisualBenchmark.cs) hält Eingabedaten und Maschinenmessung getrennt. Keine Hochrechnung von Gerätewerten aus Renderzählern. [Prüfung und Rohdaten](GRAFIK.md).
 - [Roslyn-Vergleich und Warnungsinventar](../../CODE_QUALITY.md) ergänzen die [Prüfkette](../../native/Tools/freigabe.py). Archivquellen werden nicht als neues Spiel ausgeführt.
 
-[Master](MASTER_CONCEPT.md) · [Prüfregister](../../FEATURE_REGISTRY.md) · [Tests](TESTING.md)
+[Master](MASTER_CONCEPT.md) · [Prüfregister](../../FEATURE_REGISTRY.md) · [Tests](TESTING-0.2.0.19.md)
 
 ## 0.2.0.18 · Ein Los vom Ursprung bis zum Verbrauch
 

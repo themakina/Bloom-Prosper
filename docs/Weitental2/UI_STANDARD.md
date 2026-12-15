@@ -24,7 +24,7 @@ Eine gesperrte Kochaktion öffnet die Prüfung für genau diese Güte. Erst ein 
 
 Bei Gegenständen müssen Zustand und Wirkung sichtbar zusammenpassen. „Bezahlt“, „unterwegs“ und „nutzbar“ sind verschiedene Zustände. Schalter zeigen die Stellung am Objekt. Einschalten eines Anschlusses bedeutet noch keinen Verbrauch. Eingabe und Regler verwenden denselben Einheitenbereich. Bei einer Teilmenge werden Komma und Punkt unterstützt. Geschlossene Packungen bleiben ganz.
 
-Zur Prüfung gehören ein neuer manueller Hof, eine fehlende Voraussetzung, die erste Sammelaktion, ein Abbruch, erneutes Laden während der Arbeit und die tatsächliche Weiterverwendung. Die [konkreten Prüfungen](TESTING.md) trennen automatisierte Abläufe von der persönlichen Abnahme.
+Zur Prüfung gehören ein neuer manueller Hof, eine fehlende Voraussetzung, die erste Sammelaktion, ein Abbruch, erneutes Laden während der Arbeit und die tatsächliche Weiterverwendung. Die [konkreten Prüfungen](TESTING-0.2.0.21.md) trennen automatisierte Abläufe von der persönlichen Abnahme.
 
 ## 0.2.0.19 · Grafik und Sicherungsvorschau
 
@@ -32,7 +32,7 @@ Grafikprofile beschreiben die effektiven Einstellungen. Abweichungen markieren, 
 
 Bei Sicherungen Vorschau und Aktion trennen. Name, Ort, Tag, Kasse und Aufträge prüfen, bevor die Kopie auf einem freien Platz entsteht. Die Quelle bleibt bestehen. Das Angebot für den Schaugarten vom normalen Neustart absetzen. Fehlermeldungen müssen den nächsten sicheren Schritt nennen. [Bedienung und Nachweise](GRAFIK.md)
 
-Grundregeln aus 0.2.0.18 · 14. Dezember 2026 · [Master und Roadmap](MASTER_CONCEPT.md) · [Architektur](ARCHITECTURE.md) · [Register](../../FEATURE_REGISTRY.md) · [Prüfprotokolle](TESTING.md)
+Grundregeln aus 0.2.0.18 · 14. Dezember 2026 · [Master und Roadmap](MASTER_CONCEPT.md) · [Architektur](ARCHITECTURE.md) · [Register](../../FEATURE_REGISTRY.md) · [Prüfprotokolle](TESTING-0.2.0.18.md)
 
 ## Absatzwege und Rückmeldung bei Grenzen
 
