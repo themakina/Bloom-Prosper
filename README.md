@@ -26,8 +26,10 @@ Wähle auf der Downloadseite **Windows x64 herunterladen**. Entpacke die gesamte
 | Die Ernte verkaufen | [Preise verhandeln](WEITENTAL.md#die-erste-ernte-verkaufen) |
 | Wege und Beete anlegen | [Den Hof gestalten](docs/Weitental2/SPIELTIPPS.md#beete-und-wege-gestalten) |
 | Äpfel ernten und einkochen | [Obstwiese und Küche](docs/Weitental2/SPIELTIPPS.md#obstwiese-und-einkochküche) |
+| Hennen halten und Eier sammeln | [Hühner versorgen](docs/Weitental2/SPIELTIPPS.md#hühner-versorgen) |
 | Angeln und Fische züchten | [See und Teich](docs/Weitental2/SPIELTIPPS.md#angeln-und-fische-züchten) |
-| Arbeit und Dorfbesuche planen | [Den Tag planen](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) |
+| Geld für den Ausbau sparen | [Hofkasse prüfen](docs/Weitental2/SPIELTIPPS.md#einen-ausbau-bezahlen) |
+| Pflege und Dorfbesuche planen | [Den Tag planen](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) |
 
 [Alle Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Tasten und Kamera](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera)
 

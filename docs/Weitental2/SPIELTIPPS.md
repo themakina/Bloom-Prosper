@@ -5,10 +5,12 @@
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) |
-| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) · [Teich](#angeln-und-fische-züchten) |
+| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Tag planen | [Dorfhandel](#im-dorf-handeln) · [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) |
+| Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 ## Den Sommergarten erkunden
 
@@ -48,7 +50,15 @@ Zum Mähen wählst du eine Stelle auf der eigenen Wiese. Die Arbeit kürzt bis z
 
 **Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht.
 
-[Sorten und Rezepte](../../CONTENT_LIBRARY.md) · [Kataloge und Ziele](../../docs/BloomContent/README.md) · [Eigene Daten erproben](../../BLOOM_STUDIO.md) · [Acht Obststrategien](TESTING-0.2.0.17.md)
+## Hühner versorgen
+
+<img align="right" width="52" src="../../native/Tal/Art/chick.webp" alt="Küken aus dem Spiel">
+
+1. Wähle **K → Hühnerstall** und lass den Eingang frei. Ein leerer Stall kostet **96 €**, eine Henne **26 €**. Im Schaugarten lebt bereits eine Henne.
+2. Öffne den Stall. Kaufe Weizen und wähle vor Mitternacht **Füttern** und **Tränke füllen**. Für je zwei Tiere brauchst du eine Portion Weizen und einen Liter Wasser. Bei drei Tieren sind es also zwei Portionen und zwei Liter.
+3. Fehlen Eier, prüfe das Wohlbefinden und den Platz im Nest. **Pflegen** hilft den Tieren. Mit **Eier sammeln** machst du Platz, bevor die Eier im Nest verderben.
+
+Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stall drei Nächte lang während der Brut. Nach sieben weiteren versorgten Nächten ist das Küken ausgewachsen.
 
 ## Angeln und Fische züchten
 
@@ -86,7 +96,7 @@ Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerk
 
 **B → Vormerken** sichert den gezeichneten Weg oder ein Gebäude auch bei knapper Kasse. Plane mehrere Bauphasen, lade sie später wieder, verschiebe sie und passe sie an. Auch Beete kannst du vormerken. Erst die Ausführung beauftragt die Arbeit oder löst den Kauf aus.
 
-**Bauen** · Wähle im Baumenü einen Schuppen und stecke ihn im Eigenbau ab. Öffne an der Baustelle „Material prüfen“. Wechsle zwischen „Nächster Schritt“ und „Gesamtbau“. Gib unter „Rücklage“ ein, wie viel Geld nach der Bestellung bleiben soll. Bei 32 € Guthaben und 12 € Rücklage werden höchstens 20 € verplant. Der Vorschlag folgt der Montagefolge bis zum ersten unvollständigen Schritt. Ein Teilkauf ist möglich.
+**Selbst bauen** · Wähle beim Schuppen **Eigenbau** und stecke den Standort ab. Öffne an der Baustelle „Material prüfen“. Wechsle zwischen „Nächster Schritt“ und „Gesamtbau“. Gib unter „Rücklage“ ein, wie viel Geld nach der Bestellung bleiben soll. Bei 32 € Guthaben und 12 € Rücklage werden höchstens 20 € verplant. Der Vorschlag folgt der Montagefolge bis zum ersten unvollständigen Schritt. Ein Teilkauf ist möglich.
 
 Mit „Bestellung prüfen“ öffnest du den Fachmarkt. Dort lassen sich die Mengen ändern. Erst „Direkt bestellen“ bucht Geld. Die Rücklage gilt für diese Bestellung. Transport, weitere Käufe und der eigene Marktwagen haben getrennte Kosten und Grenzen. Deine persönliche Liste bleibt erhalten. Hole die Ware ab, bringe vorhandene Teile vom Hof und montiere am Bauplatz.
 
@@ -113,6 +123,8 @@ Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kosten
 - **Lieferungen verfolgen.** Wähle im Handel Ware, Menge, Person und Stand. Die Lieferung beginnt mit der Abholung am Wohnhaus. Ein Klick auf eine Auftragskarte folgt der Person. Nach einem Abbruch unterwegs wird die Ware zurückgebracht. Umsatz entsteht erst bei der Übergabe.
 
 ## Gartenarbeit planen
+
+**Morgenrunde** · Öffne im Arbeitsplan **Morgenrunde** und vergleiche den Pflegebedarf mit dem Vorrat. Prüfe den Weg und die Rücklage, bevor du den Auftrag erteilst. Für eine Auswahl kannst du mit **Z** mehrere Beete als Zone speichern. Mit dem Speichern allein beginnt keine Arbeit.
 
 **Gartenroute** · Gib mehrere Gartenarbeiten in Auftrag und öffne mit **U → Gartenroute** die Karte. Die Uhr hält an. Wähle eine Nummer im Gelände. Mit „Früher“ oder „Später“ tauschst du gleichartige Arbeiten. Ein begonnenes Ziel bleibt fest. „Auslassen“ entfernt den ausgewählten Auftrag aus dem Entwurf. Die Vorschau zeigt Brunnenstopps, Liter, Weg und geschätzte Zeit. **Kürzere Route suchen** schlägt nur eine schnellere Folge vor. Du kannst sie übernehmen oder mit Esc verwerfen.
 
@@ -146,7 +158,15 @@ In einem neuen Spielstand ist der Dorfplatz gepflastert und bepflanzt. Ältere S
 
 **J → Dorfhandel** zeigt dir, wer an deiner Ware interessiert ist. Behalte eine frische Ernte über Mitternacht, prüfe Preis und Frist und entscheide dann zwischen direktem Verkauf und Lieferung. Mira kann eine Lieferung gegen Schichtlohn übernehmen. Bei einem neuen Hof sind Anfragen aktiv. Für einen älteren Spielstand kannst du sie im Dorfhandel einschalten. Das Angebot ist freiwillig.
 
-Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurückhalten. Unter **Hofbuch → Hofkasse** lassen sich Kreditrisiken einschalten. [Am eigenen Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
+Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurückhalten. [Am eigenen Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
+
+## Einen Ausbau bezahlen
+
+**Aushilfe einplanen** · Im Handel kostet **Mira buchen** für heute **18 €**. Mira übernimmt bis zu vier Wege und nutzt den Korb. Vergleiche den Erlös mit dem Schichtlohn. Bei nur einer kleinen Lieferung kannst du selbst fahren und das Geld für den nächsten Bau zurücklegen.
+
+**Erst planen, später kaufen** · Eine Terrasse kostet 48 €. Mit den 32 € vom Start fehlen dir noch 16 €. Mit **Vormerken** sicherst du die Lage, bis deine Verkäufe den Ausbau und die nächste Aussaat decken.
+
+**Einen Kredit prüfen** · Die Kreditfunktion ist anfangs ausgeschaltet. Öffne **J → Hofkasse → Kreditregeln**. Wenn du Kredite aktivierst, vergleiche im **Ratenplan** die Fälligkeiten mit der erwarteten Ernte. **Angebot prüfen** zeigt den Vertrag. Erst **Kredit verbindlich aufnehmen** schließt ihn ab. Die Raten werden automatisch abgebucht.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
@@ -158,7 +178,7 @@ Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurück
 
 **Ausruhen** öffnet die Weckzeit. Wähle **Heute** oder **Morgen** und stelle den Regler auf die gewünschte Uhrzeit. Mit − und + stellst du fünf Minuten genauer ein. Lass die Figur erst ihre Arbeit beenden. Im Haus läuft die Zeit schneller. Die Leertaste pausiert, **Esc** beendet die Ruhe vorzeitig. Ein Nickerchen am selben Tag bringt Erholung. Wachstum, Wetter und Verderb hängen vom Kalender ab. Essen kostet einen eigenen Vorrat oder 3 €, Trinken einen Liter Brunnenwasser.
 
-Dein Geld reicht am Anfang nur für kleine Anschaffungen. Ein eigener Verkaufsstand spart Wege. Hühner geben regelmäßig Eier, brauchen aber jeden Abend Futter und Wasser. Mit der Einkochküche machst du saisonale Ernten länger haltbar und bindest Geld und Lagerplatz. Dein Garten darf auch klein bleiben.
+**Weitere Möglichkeiten finden** · Öffne **Hilfe → Möglichkeiten am Hof**. Die Übersicht zeigt dir, wo du anfangen kannst und welche Voraussetzungen fehlen. Traktoren sind bisher eine Modellstudie im Katalog. Du kannst sie noch nicht kaufen oder für die Feldarbeit einsetzen.
 
 ## Lokales Sprachmodell einrichten
 
@@ -166,7 +186,7 @@ Du kannst auch ohne Sprachmodell verhandeln, Ausflüge planen und Pflegewege ver
 
 Im Spiel ist der lokale Dienst anfangs aus. Nach dem Start des Servers die Kennung und den Port im Reiter **Lokales Modell** abgleichen und speichern. Unter **Bereiche** bei **Bloom Market**, **Bloom Dynamics** oder **Bloom Botany** die gewünschte Freigabe wählen. Analyse zeigt eine Empfehlung. Entscheidung lässt das Modell eine geprüfte Option wählen. Die Zusage bleibt bei dir. Die Freigabegrenze am Markt gilt für ein einzelnes Gebot.
 
-Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. Ein selbst gewählter Dienst muss vertrauenswürdig sein. Bei hohen Antwortzeiten kannst du klassisch fortfahren. Du kannst alle drei Abläufe auch ohne Modell spielen.
+Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. Ein selbst gewählter Dienst muss vertrauenswürdig sein. Bei hohen Antwortzeiten kannst du klassisch fortfahren.
 
 [Zurück zur Tagesplanung](#den-tag-planen) · [Am Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
 
