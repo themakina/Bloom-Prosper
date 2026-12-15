@@ -4,6 +4,10 @@
   <ImplicitUsings>enable</ImplicitUsings>
   <Nullable>enable</Nullable>
   <LangVersion>12</LangVersion>
+  <!-- The .NET 8 SDK's Git reader rejects SHA-256 repositories. The local game
+       needs no Source Link. Keep explicit CI revision IDs and Git CLI checks. -->
+  <EnableSourceControlManagerQueries Condition="'$(EnableSourceControlManagerQueries)' == ''">false</EnableSourceControlManagerQueries>
+  <EnableSourceLink Condition="'$(EnableSourceLink)' == ''">false</EnableSourceLink>
   <Deterministic>true</Deterministic>
   <Version>0.2.0</Version>
   <NuGetAudit>false</NuGetAudit>
