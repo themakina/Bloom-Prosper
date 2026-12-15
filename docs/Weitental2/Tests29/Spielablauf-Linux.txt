@@ -1,0 +1,100 @@
+OK Perspektiven · drei Ansichten, Richtungsregler, Norden und Rückkehr
+OK GARTEN · Tag 37 · 576.93 € aus dem manuellen Spielbeginn
+OK HOF · 576 → 1152 m² · gleiche Unterkunft, gleicher Brunnen, gemeinsames Guthaben
+OK Mengenwahl · sechs Portionen · 85,50 € nach 5 % Rabatt
+OK SCHUBKARRE · Kauf im Handel · Beeren zum Markt · Übergabe
+OK Hofpreis · 3,50 € über die Eingabe am eigenen Stand
+OK BETRIEB · Stall, Nachzucht, Verarbeitung, Hofverkauf und Lieferweg durch Mira · Tag 44
+OK Blaupausen · zu teuer, vorgemerkt, geladen, angepasst, verschoben, gebaut, zurückgenommen und gelöscht
+OK PLANUNG · 3 Zeichenmodi · Vorschau entspricht Kauf · Rücknahme · Zaun · 14 Beete über Eck
+OK Eckpunkte · Einfügen, Ziehen, UI-Abbruch, Löschen, Strg+Z/Y, Selbstschnitt, Vorlage, vier Handaufträge sowie Weg und Zaun mit Erstattung
+OK Lagerhülle · neun 3D-Modelle, Dach und Fassade im gebuchten Grundriss
+OK Hausweg · Tür am alten Ort, Rücksetzen, automatischer Vorschlag um sechs Beete, Pflaster, Preis und Rücknahme
+OK Baulage · Drehgriff, Esc, Tastatur, Regler, Zahl, Vorlage ohne Geld, echter Verkauf, Anbau, Hofgrenze, Treffer und Rücklesen
+OK Zeitsteuerung · Pause, 1×, 2× und 4×, Handelsmenü, Tagesabschluss bei laufender Arbeit
+OK Erdarbeiten · Vorschau, 108 Höhentreffer, Neustart im Auftrag, Kiesweg am Hang, Terrassenbeet, Aussaat und Gießen
+OK Regenkarte · sechs offene Beete bei 100 % am Regentag und 75 % Restfeuchte am ersten trockenen Morgen
+OK Talbote · Hofbuch, Ausgabe und Hofrat verweisen auf das vorhandene Beet
+OK Fotomodus · F10, Pause, HUD, Eingabesperre, Escape und Zustand
+OK Saatpalette · Eng wählen, unverbindliche Vorschau, Aussaat im 3D-Client
+OK Dorfhandel · Schalter, Talbote, Preisvergleich, Handernte, Zusage, Speichern, Übergabe und Hofbuch
+OK Ausruhen · Schieberegler, Pause, Schlaf sichern, 06:30, Trinken, Wecken und 23:59 auf 00:00
+OK Bedienung · acht Referenzmenüs · Maus, Felder, Kontext, Suche, Meldungen, Fenster, Profile, Eingabeschutz und Kaufprüfung
+OK Einkauf · Übergabe, sichtbarer Korb, Heimweg, Ankunft und genau ein Besuch
+OK Dorfklang · 3D-Schrittimpulse im Wegtest, Pause und Stummschaltung
+OK Dorfleben · Hausgrenzen, Marktplatz, Adressen, Personenfokus, Treffen, Verkaufseinstieg, Straßenlicht und Nachtruhe
+OK ERNTEWEGE · Tourenfilter, Gerätevergleich, Vorschau ohne Kauf, Übernahme, 9 Stück am Haus
+OK ERNTEKORB · Mischware am Beet, Karre, Handgriff, Rückweg nach Laden, Entladen am Haus
+OK LAGERAUSWAHL · Platzwarnung, vier Beete bestätigt, vier reif geblieben
+OK ALTUFER · 0.2.0.14 geöffnet, Abbruch, Bestätigung, Gemeindegewässer und Rücklesen
+OK DORFSEE · Betriebsübersicht, Angelkauf, Auswahl, Menge, Schulteransicht, Speicherprobe, Heimweg, Dorfmarkt und Gemeindeflächen
+OK TEICHBAU · Breite, 19 Grad, Kosten, Besatz, Filter, Futter, vier Alttiere, Entnahme und Fischrezept
+OK PFLANZENBUCH · Suche, Vergleich, Pilzwarnung, Favorit, Notiz, Kauf, Einzelexemplar, Durchreifen, Laden, eigene Saat
+OK GARTENKÜCHE · Preiskurve, Ernteprotokoll, Rezeptwechsel und Bete im Glas
+OK KULTUREN · Saat aus dem Handel, zehn neue Beetkulturen bis zur Reife im selben Hof, drei Handelsseiten
+OK DOSIERUNG · 1.6 + 0,1 · Grenzwert · Entwurf · 2,3 + 2,2 l · Weltauftrag
+OK HOFKASSE · 24,00 € · Vorwarnung · Rückstand · Stundung · 6,48 € · Rückbau · 1,92 € Restkasse
+OK PRÜFPLAN · Radieschen · Sammelsperre · Laden · Prüfverlauf · Freigabe · Auslieferung mit Beleg
+OK HOFWEGE · Sperrgrund → Beet → Post → Laden → Saat → Suche → Gießen · Schuppenplanung ohne Kauf · Meldungseinstellungen gespeichert
+OK WASSERKARTE · Kanne und Probengefäß während der Arbeit · Salzkarte, Filter und Rückkehr zum Beet
+OK WASSERBUCH · Profil, Sperre ohne Tonne, 4,5 l Filtrat, Neustart auf dem Weg, Labor, 0,484 g im Beet und Rücksprung
+OK VERSUCHSKARTE · zwei 3D-Schilder → Doppelansicht → Inspektor → eine Marke nach Laden → keine nach der Ernte
+OK BEETVERGLEICH · Einstieg ohne Beete → Aussaat → Versuchsfrage → Beet B → erste Ernte → Laden → zweite Ernte → Kostenvergleich → zwei Chargen, 32,00 €
+OK FACHMARKT 3D · Dorfplatz → Suche → Merken → gespeicherte Liste → Kasse → Paket am Schalter → Heimweg → Neuladen → Hauslager
+OK OBJEKTE · Lampenbausatz 11,20 € · nach Laden einzeln ausgeschaltet · Ventil geschlossen 0 l, offen 24 l bei Regen
+OK HILFE 3D · Kurseinstieg, F1, Zurück, Verweise, Sperrgrund, Handkorb, Hilfeprofil und Rückkehr
+OK ORIENTIERUNG 3D · Begriffssuche mit Tippfehler, Querverweis, Ratenplan, Nachtkosten, Wiederholung, Überspringen und Pause
+OK LISTE 3D · Beetbedarf, Vorschau, Handkorb, Restliste, Vorrang, zwei Regale, Stopp, Neuladen, Kasse, Abholung und Aussaat vom Beleg
+OK REST 3D · fehlende Küche aus der Restliste planen, Einkauf und Guthaben unverändert
+OK MARKTHALLE 3D · Weg, Schiebetür, Dachschnitt, Regalprojektion, Korb, Rückgabe, Kasse, Rampe, Transport, Laden, Saat und Kompost
+OK BAURÜCKWEG 3D · ungültige Eingabe, Baustelle, Rücklage und Kaufentwurf nach Hofkasse
+OK MATERIAL 3D · Rücklage, Komma, Mengenänderung, Grenze, Umfang, Abbruch, Hofkasse und Bestätigung
+OK BAUPLATZ 3D · Schuppen, Materialliste, Transport zum Eingang, Montage, 66 € und 40 Plätze
+OK REZEPTRÜCKWEG 3D · gewählte Küche und Güte nach Hofkasse, Wasserbuch und Chargen
+OK REZEPT 3D · fehlendes Glas, richtige Güte, Charge, Hofatlas und Kochauftrag
+OK HOFATLAS · Suche, Gerätevergleich, Sortenwahl, 3D-Auftrag, Ernte, fehlendes Glas, 6 × Rabatt, Küche, Laden und Abholung
+OK TOURENTWURF 3D · volle Kühlzelle, Teilmenge, Rückweg und Wiederherstellung ohne Reservierung
+OK STROMPLAN 3D · Stufe und Limit testen, Hofkasse, zurück zum Entwurf, Übernahme ohne Vorabzahlung
+OK KOMPOSTHILFE 3D · ein Cent fehlt, Hofkasse ohne Kauf, Aufstellen und Chargen
+OK ABSATZWEGE · Vergleich aus Nacht und Tour, Zeitfilter, Mindestmenge, leere Auswahl, Eingabe, Details, Auftrag, Laden und Zahlung
+OK ÜBERBLICK · Restmenge mit Kühlvorteil, Rückkehr zur Ruhe, Direktzugriff auf die Charge, Kassenvergleich und Blättern
+OK GEBOTE · Mengenregler, 3,555 und 205,90 € ohne Verkauf, freie Kundenauswahl, 3,50 €, Wiederaufnahme und Haushaltsvorrat
+OK KOMPOST · Hausbesuch, Kauf, tatsächlicher Verderb, Brunnenweg, Ansatz, Reife, Wiederaufnahme, Hofatlas und Vorrat
+OK PLANBUCH · leere Planung, Termin, Löschdialog, Laden und tatsächliche Umlagerung
+OK FRISCHE · Startschutz, Kauf, Solardach, Kühlregler, Umlagern, Fisch, Herkunft, Routenwahl, Laden, Teilabbruch, Rücklauf, Belege und Dorfvorrat
+OK GESPRÄCH 3D · Geräteauswahl, Freigabe, Rückkehr, Gegenangebot, Lieferung, Laden unterwegs, Haushalt, selektives Vergessen
+OK MORGENRUNDE 3D · Arbeitsplan, F1, Eingabefehler, 1,5 l Rücklage, Profil, Auswahl und Restarbeit
+OK ANLEITUNGEN 3D · 66 Themen mit Voraussetzungen, Kosten, Wirkung und Alternative · unveränderter Hof
+OK WISSEN 3D · 1254 Ziele · zehn Filter, Schreibfehler, Vergleich, Favorit, Verlauf, Tasten und Fachmarkt
+OK SPERRGRÜNDE 3D · Marktziele getrennt, Objekt, F8, Fixieren, Enter ohne Kauf, Hofrat, Ausblenden, Laden und Zurücksetzen
+OK EINSTIEG 3D · freiwilliger Kamerakurs erkennt Zoom und Drehung
+OK GARTENROUTE · Pause, Kartenziel, Umstellen, Auslassen, Zurücksetzen, Verwerfen, Übernehmen
+OK HANDARBEIT · Nahansicht, Rückkehr, Hacke, dichte Saat, Gießstrahl, Pause, Laden und 100 Wegproben
+OK Landhaus · Grundrisse, Flugbewegung, Pause, Regen, Nacht und Winter
+OK Touchpad · invertierte Achsen, Zoomtempo, Tastenwechsel und Profil
+OK Orbit · Teilimpuls, Alt, Umschalt, Radziehen, Gesten, Eingabeschutz und Fotomodus
+OK KAMERA · Zoomanker · Ziehen · 30/60/144 Hz · Dach · 144 Geländeproben · Durchsicht
+OK SONNENBOGEN · 9600 Zeiten, vier Jahreszeiten, fünf Kalenderlängen und Übergang am Jahresende
+OK OBERFLÄCHEN · 10 Sätze · 32 eindeutige 1K/2K-Texturen mit Farbe, Normalen und Rauheit
+OK FRUCHTANSÄTZE · Erdbeere, Tomate, vier Apfelstiele an den Astspitzen
+OK AUSTRIEB · Wassergabe, graduelle Aufrichtung, Rückschnitt, Dickenzuwachs, Laubfall, Blüte und Fruchtzahl
+OK BLATTPROBE · 18 Kulturen · 72 Wuchsformen · Modellteilung, Saat, Trockenheit, Nährstoffe, Glas und EC-Grenze
+OK GARTENTERRASSE · 12 Varianten, Fußabdruck, Zugang, Materialteilung, Abbau, Bauen, Preis und Ladeprobe
+OK GRAFIK · 4 Profile · 24 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON
+OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg
+OK LADEN · F9 · Tastenschutz · Abbruch · bestätigtes Neuladen
+OK HOFKOPIE · Vorschau, Sicherung, freier Platz, Original und Rückkehr
+OK BEENDEN · Ton · Speichern · Beenden
+OK ZONEN UND PROFILE · Zone · Baum · Name · Neustart · Löschen
+OK WEITENTAL NEUSTART · Übergabe einmal · 43.26 €
+OK HILFEZIELE · 132 Einstiege · 238 gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen
+OK GLASHAUS · Tür am Arbeitsziel, Pause und Rücklauf, halbvolle und leere Pegelsäule
+OK GEWEBE · 81 Pflanzplätze im Grafikfeld gegen Wachstumsdaten geprüft
+OK VEGETATION · F1, fünf Karten, Beetverlauf, Einzelpflanze, Regeln pro Hof, zurück
+OK PFLANZENRAT · Trockenstress, Ort im Verlauf, Pflegeauftrag und bleibende Gewebeschäden
+OK TALRAND · Welt 263 zweimal, 264 getrennt, Wiesenabschnitte 46 → 0 → 46
+OK AUSLAUF · sechs Tiere, 175 Kontaktphasen am Trog, belegte und leere Tröge, Regen, Ruhe und Aufwachen ohne Bestandsänderung
+OK GRIFFE · 392 Arbeitshaltungen · beide Hände · größte Abweichung 0.000 mm
+OK NACHWUCHS · drei Jahre · 55 Gehölze · Luftdetails 0/116/281/499 · Wetterschutz und 147 Pflegehaltungen
+OK FÜLLSTAND · Teilfüllung am Brunnen, Strahl und Abbruch ohne Entnahme
+SHA256          3BDBFDCC57DE560CB20DCA347BA6E7FF27B13329E0CB1CA6C03B4B7B4242CA…

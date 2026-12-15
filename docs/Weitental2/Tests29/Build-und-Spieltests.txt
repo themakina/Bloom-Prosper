@@ -1,0 +1,158 @@
+OK Automatik · Regenstation und Gewächshaus, Prognose, Neuladen, 5 l echte Abgabe, Wiederholung wartet auf neue Abgabe
+OK KÜHLTRANSPORT · Schuppen, Kühlzelle, Beet, Saat, Gießen, Ernte, Fracht, Fortsetzung während der Fahrt, Entladung und Lieferplan
+OK Hofkasse · 25 Euro Kredit, Warnschwelle für nächste Rate bis auf einen Cent geprüft
+OK HOFRAT · Budget, Kapazität, Nachtverlust, sechs Ladungen, Priorität, Ziele, Profil, Verlauf und beschädigte Daten
+OK Feindosierung · 1,7 + 2,8 l, 45 × 0,1 l, Teilfüllung, Sparrunde, Mischziele, Zahlenformate und Speicherschutz
+OK Raten · 25074 Tilgungspläne gegen unabhängige Centrechnung · drei Laufzeiten × drei Zinssätze
+OK Hofkasse · Regelbindung, Grenzen, veralteter Antrag, Zins statt Kreditumsatz, Stundung, Verlängerung und manipulierte Buchungen
+OK Sanierung · Schonfrist, 120 Tage ohne Verfahren, Zinsstopp, 8,00 € geschützt, vier begrenzte Rückkäufe, 9,35 € übrig und neuer Antrag
+OK Möglichkeiten · 66 Einträge · freies Beet, Saat, Feuchte, Reife, Lager, Verkauf, Rückbau und erneuter Aufbau
+OK Hofpost · 80 Einträge, Bündelung, Lesen, Stummschaltung, Neuladen und vier unzulässige Änderungen
+OK Suche · Umlaute, ß, Wortfolge, Buchstabendreher, Löschung und Treffergewichtung
+OK Wassermischung · 12.000 Teilungen · 4 + 4 l · pH 7,70 und 5,80 → 7,46 · Salz 4,528 g
+OK Wasserweg · 4,6 l Brunnen → 2,3 l aufbereitet + 2,3 l Konzentrat · 1,8 l Regen · 0,53 € einmalig · Abbruch und Laden
+OK Wasserproben · Altbestand ohne erfundene Herkunft · 26 Messungen · 24 archiviert · Menge und Laborgebühr
+OK Salzstress · gleicher Standort, 10 l · Rohwasser Güte 0 / 9,01 € · aufbereitet Güte 1 / 11,26 € · Regen und Rückbau
+OK Mischkosten · 0,61 € in 12 l · Umfüllen und 120 Gaben · 0 Cent Rest am leeren Behälter
+OK Wasserbilanz · 11.200 Tageswechsel im isolierten Speichermodell · 66080.0 l erfasst · keine Überschreitung der Stofftoleranz
+OK Erntevergleich · nach Aufbereitung +1,24 € im Tagesmarkt, +0,75 € bei Festpreis · 30,55 € Kasse
+OK Beetvergleich · 2 × 10 l · 11,0 / 1,1 g Salz · 2 / 0 Belastungstage · Ernte und gleiche Preisbasis ohne Umsatz
+OK Feldversuch · 28 Abbrüche, 24 Berichte · 9 l Station + 1 Regentag · Vorschau ohne Messung
+OK FACHMARKT · 158 Artikel · 3,235 kg · 13,50 € · Reservierung, Abbruch, Laden im Rückweg, Erbse gesät und gedüngt
+OK Ladungsgrenzen · 12 Beutel · 6 Wege von Hand, 3 mit Korb, 1 mit Schubkarre · Mira, Tageswechsel, Teilabholung
+OK Sammelbestellung · 13 Gläser, 7 Futterportionen, Leuchtenbausatz · 35 Ladestände · Bau ohne doppelte Abbuchung
+OK Fachmarktbilanz · 130 Einkaufstage · 405 Wege · 1636 Packungen · 260 Wiederaufnahmen über das 112-Tage-Journal hinaus
+OK ANBAU · 158 feste Regalorte und 372 zusätzliche Produkte in vier Drehungen
+OK MATERIALPLAN · 3.201 Budgets, Centgrenze, Teilkauf, Hauslager, offene Fahrt, Laden und Montage
+OK LERNFORTSCHRITT · alle Kurse, markierte Lücken, Wiederaufnahme, ungültige Daten, alter Umsatz und Wasserprobe mit Abbruch
+OK SAATBEDARF · 864 Vergleiche · 18 Kulturen, 4 Pflanzmuster, Rabatte, Packungen, Fracht, Reservierung
+OK RUNDGANG · Vorschau, Regalfolge, Manipulation, Abbruch, Restmenge, Teilladung, Wagenlimit, Rabatt, Kasse und Schuppen für 66 €
+OK RESTLISTE · gesperrte Küche, nutzbare Saat, Teilzahlung, 24 Plätze für zwei Glasgrößen und acht offene Gläser
+OK MARKTLISTE · 158 unterschiedliche Artikel, 2 Rundgänge, 85 Handtransporte, je ein Verkauf und Wareneingang
+OK BEGRIFFE · 41 Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste
+OK WEGWEISER · 66 Anleitungen und Ziele · 21 Kurse · Profil, Pause, Neustart und ungültiger Fortschritt
+OK MARKTHALLE · 4 Ausrichtungen × 158 Regale · Hof, Schiebetür, Korb, Rückgabe, 13,50 €, Rampe, Entladung, Saat und Kompost
+OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung
+OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saatpack, Discovery · 70 Handtransporte
+OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
+OK Gartenroute · vier Beete · 62.04 m / 96.10 min → 29.66 m / 52.90 min
+OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
+OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 2.77 ms
+OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
+OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen
+OK MORGEN Pflege · Teilfläche, Unkraut, Nährstoffmangel, Abbruch, Versuchsschutz, Regen und Ablehnung ohne Buchung
+OK MORGEN Weg · 32,00 € → 18,50 € → 45,83 €, Erbse nach 4 Nächten, alternativ eigene Saat, Einzelzahlung
+OK EINZELPFLANZEN · 3/4 nach Extremdürre abgestorben · Zersetzung, Mindesternte, Inspektion, Pilzpflege und drei defekte Raster geprüft
+OK PFLANZENKLIMA · Tomate gleiche Saat · Normal 2 Stück / 37.30 € · vier trockene Tage 1 Stück / 11.23 € · Preisprognose, reale Erntemenge und Regeneration geprüft
+OK LANDSCHAFT · Windschutz, Glas, Tageslänge, Mähen, Abbruch, fremde Flächen, Humus, Spuren, Verdichtung, Baumschnitt und deterministischer Neustart
+OK VERHANDLUNG · 2 Runden · 8,37 € · Reservierung, unterwegs laden, beide Geldbestände, Vorrat, Übergabe und Haushaltserinnerung
+OK BLOOM VALIDATION · Freigabegrenze, Regelwechsel, fremder Hof, Abbruch, Dublette, 18 Absagen, 12 Erinnerungen, Löschung und 3 defekte Zustände
+OK MODULREGISTER · 51 Bereiche, 45 Systeme, 27 Adapter, Ereignissperre, Intervall und Leserechte
+OK PFLEGEPLAN · 3 Wege · 15.7 m · 9.60 l · drei Beete, Aufträge, Laden und Verbrauch
+OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
+OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 202 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 110 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 4120 ms · 8 Einträge je Vorauswahl
+OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
+OK Chargenprüfung · 5 Äpfel, 2 gesperrt, 3 verkauft, 1 teilfreigegeben, 2 fällige Stück verloren · Beleg und Gegenprüfung
+OK Prüflos · Sammelsperre mit Nachprüfung, Kühlung, Lagerkapazität, Fristen, Transport und Teilfreigabe
+OK Prüfplan · Rohware, Teilung, Reservierung, Apfelmus, Prüfung unvollständiger Herkunft und begrenztes Protokoll
+OK Handrunde · 32,00 EUR, Radieschen vom Beet bis zur Haustür · 13.29 EUR aus Haushaltskasse · 39.1 m
+OK KÜHLVERGLEICH · zwei Schuppen, drei Stufen, Grenze auf einen Cent, Kassenfolge, Nacht und Neuladen
+OK TOURALTERNATIVEN · volle Zelle, Teilcharge, Prüfsperre, Kühlbedarf, Nachfrage, Kaufkraft und echte Umlagerung
+OK Kühlkette · Teilmenge, zwei Standorte, voller Schrank, Solardach, Tarif, Limit, leere Kasse, Rückbau, Apfel und Fisch bis Verderb
+OK Dorfrunde · Mira, 4 Haustüren, 12 Stück, 64.6 m, 106.45 EUR · Teilabbruch nach 5 Stück, Rückweg und Wiederaufnahme
+OK Herkunft · zwei Sorten, zwei Eingangschargen, Herd und Fertigware bis zum bezahlten Marktbeleg
+OK Ablauf · verspäteter Start gesperrt, Verderb bei Abholung, laufende Tour um Mitternacht ohne Geldzuwachs
+OK Angebotsvergleich · vier Haushalte, drei Mengen, Eigengebote und fünf Stückpreise, tatsächlicher Vollzug, offene Kasse, keine stillen Teilmengen
+OK Kunden · Erstes Gebot 8.46 EUR, eigener Preis 6.61 EUR über bisheriger Grenze, persönliches Budget, Nachfrage, Verbrauch und zwei verdorbene Einkäufe
+OK Reststoffe · Zukauf, 5 pflanzliche und 2 andere Verluste, keine Fernabholung, Abbruch, 2 l, drei Nächte, Sieben, Düngen, Kapazität und Rückbau
+OK Vorlagen · leer planen, erinnern, zwei Haushalte, Teilabbruch, Geld und Menge, Wiederholung, Löschung und abgerissener Kühlort
+OK Hofbuch · 4 Fische länger haltbar, 2 fällig, 6 ohne Strom, 4 Reste · Anfang 450.00 EUR, Ende 321.48 EUR · Vorperiode, 112 Tage
+OK Absatzwege · 15 Angebote einzeln nachgeladen und ausgeführt · 38.38 EUR Höchsterlös · 28 Min. kürzeste Zeit · Mengen, Markt, Stand, Charge, erteilte Ziele und bezahlte Hilfe
+OK Katalog · 32 Gruppen · 523 Karten · 140 mit Spielbezug · Quellen, Rückverweise, Suche, 3 Anschlüsse, Leistung und Stromkosten
+OK Handstart · 32,00 EUR · Discovery · 3 Früchte · 19,02 € direkt · 31,07 € Kasse · alternativ nach 3 Tagen verdorben
+OK Sortenrein · alle vier Paarungen bis Güte 2, Herkunft, Lagerfrist und Verderb am Herd
+OK Obstwiese · gleiche Sorte, Fremdsorte, einseitiger Pollen, Reichweite, Entwurf, Abbruch, verdorbenes und falsches Los
+OK Apfelmus · 2 Früchte + 2 l + 1 × pack.weit · 1 Nacht/Nächte · 26 Tage · Handel 24,75 € · Prüfung mit Abbruch und vier Ladepunkten
+OK Apfelsaft · 4 Früchte + 2 l + 1 × pack.saft · 1 Nacht/Nächte · 16 Tage · Handel 32,76 € · Prüfung mit Abbruch und vier Ladepunkten
+OK Apfelgelee · 3 Früchte + 2 l + 1 × pack.klein · 2 Nacht/Nächte · 40 Tage · Handel 26,47 € · Prüfung mit Abbruch und vier Ladepunkten
+OK Apfelkraut · 5 Früchte + 2 l + 1 × pack.klein · 3 Nacht/Nächte · 54 Tage · Handel 42,78 € · Prüfung mit Abbruch und vier Ladepunkten
+OK Pflanzenbuch · 231 Originalnamen, 222 Pflanzenbegriffe, 8 Pilze, 1 Flechte, Kulturformen, sechs Fehleingaben, eigene Notiz, Altspielstand 0.2.0.15
+OK Kulturfolge · 10 Kulturen × 4 Pflanzmuster mit Kostenvorschau bis zum Dorfverkauf, Wasserstufen, Nachschnitt, Haltbarkeit, 4 Rezepte, 2 l am Herd, Kasse und Gegenkonto
+OK Saatgewinn · Erbse und Buschbohne, Reife, Storno, Exklusivität, laufender Auftrag und Wiederaussaat
+OK Standort · Sommerschutz, Qualität, Wurzelkonkurrenz, Abstand, Option und Winter unter Glas
+OK Ruhezeit · Tagesgrenze, 06:35, Mittagsschlaf, Körperwerte, Essen, Trinken, Abbruch und Neustart
+OK Mitternacht · Wachstum, Wetter, laufende Gartenarbeit, Selbstverkauf, Mira, Preisbindung und Verderb
+OK Dorfbestand · Markt0209.bloomtal aus 0.2.0.9, laufende Abholung, 32,00 auf 43,26 EUR, alter Grundriss und IDs
+OK Ortsbild · 128 Seeds, 25 Hausvarianten, fünf Adressen, vier Drehungen, unveränderter Handstart und Ladeprobe
+OK Tageswege · Regen, Heimkehr, Fenster, Nacht, Laden unterwegs, Marktübergabe und genau eine Zahlung
+OK Altpreis · Original 0.2.0.8 mit 32,00 € und Verkaufsweg, Eingang 11,00 € genau einmal
+OK Preisstaffel · 5 % und 10 %, Teilmengen, 0,05 €, 0,99 €, 3,50 €, 12,75 €, sechs Übergaben, 34,78 €
+OK Haushalte · 31 Abschlüsse, Arbeitstage, lokale Anteile und Budgetgrenze · sieben Maßeinheiten
+OK Übertrag · 23:59 zugesagt, 3,50 € nach Mitternacht, alter Abschluss und offene Kasse, Folgetag separat gebucht
+OK Centpreise · Eingabe, Vorschau, 3,50 € am Hof, Mitternacht, Gegenkonto, Hofbuch und Neustart
+OK Bestand 0207 · Erste Ernte, bisherige Einstellung, freiwillige Aktivierung und Marktangebot
+OK Geschäftskasse · 160 Tage mit Prüfvorrat · 19 Übergaben · 293.11 € aus 300 € · Pause, Gedächtnis und Saatkäufe
+OK Dorfauftrag · selbst · 13.43 € · Laden, Storno, Rückweg und genau eine Übergabe
+OK Dorfauftrag · Mira · 13.43 € · Laden, Storno, Rückweg und genau eine Übergabe
+OK Dorfanfragen · vier Betriebe, Preisbindung, Güte, Frist, Verderb, Schutz gegen falsche Zusagen
+OK Konkurrenz · N, P, K, Kompost, Bodenregel, Unkrautdruck und tatsächliche Erntemenge
+OK Gartenvergleich · 6 Anbaufolgen je Variante, reguläre Kasse, Saat zum Wiederbeschaffungswert
+OK Ruhender Hof · 5600 Tage · 100 Spieljahre ohne Handel, unverändert 32 €, keine Scheinnachfrage, begrenzte Historie
+OK Desktop-Bestand · Getrennte Kataloge, Profile, Export, Koordinaten, Leerlauf, Nährstoffrat und Kalender
+OK Rückbau · Testkapital, gefüllte Tonne geschützt, leere Anlage entfernt, Programm gelöscht
+OK Bestand · 0.2.0.6 laufende Aussaat laden, genau einmal buchen, Normabstand
+OK Saat -1 · 12 Plätze · 1 Saat · 34 Wasser · Ernte 1 · Güte 1
+OK Saat 0 · 16 Plätze · 1 Saat · 45 Wasser · Ernte 1 · Güte 1
+OK Saat 1 · 20 Plätze · 2 Saat · 56 Wasser · Ernte 2 · Güte 0
+OK Platzbedarf · acht Kulturen, Gruppenauftrag, Pflanzenressourcen, Storno und ungültiger Auftrag
+OK Tagesausgabe · Nachrichten aus dem Kern, Preiswährung, Laden und unveränderte Bilanz
+OK Wege, Kollisionen und schnellere Strecken
+OK Boden, Vorrat und Automatik
+OK Hofschutz · Sitzungskonflikt, veraltete Sicherung, Schreibsperre, Kopie, Löschung, 112 Abschlüsse, 96 Bitfehler, gültige Prüfsumme mit falschem Tag, Umsatzgrenze und 128 Kaufentscheidungen
+OK Speicherung und Sicherung
+OK Reihenbeete · 6 Höfe × 42 Tage · Stand bis Tag 5 · Station bis Tag 11 · Zukauf bis Tag 19 · 789 Stück · 0 bezahlte Marktwege · 2760 l automatisch
+OK Eckgarten · 6 Höfe × 42 Tage · Stand bis Tag 6 · Station bis Tag 8 · Zukauf bis Tag 13 · 644 Stück · 6 bezahlte Marktwege · 3210 l automatisch
+OK Ein Hof · 4 Seeds · je 7 Zukäufe ohne Neubestand · gemeinsames Lager, Kasse, Person und 8-Beete-Zone nach Neustart
+OK Streckenbau · 276 Zellen, Kreuzungen, Budget, Flächenrecht, Zugänge, Schrittprüfung und einmalige Rücknahme
+OK Beetplanung · Umriss, Pinsel, Meterpositionen, freie Lücke, Kollision, 12 Aufträge, Neustart und Abbruch
+OK Flächenmaß · 20 m², Kerbe, Diagonale, Abstände, negative Positionen, Kreuzung, Rücklesen und Doppelauftrag
+OK Zuweg · Zugang halten, fremde Grundstücke sperren, Altbelag ausnehmen und neue Abschnitte zurücknehmen
+OK Winkel · 6 Gebäudetypen × 360°, Außenkanten, Türweg, Planung, Ausbau, Cent, Abbau, Saat und Rücklesen
+OK Gewächshaus · Terrassenbau, Saatmenge und Wachstumsvorsprung · acht Gartenkulturen mit Namen und Familie
+OK Erdbilanz · 180 Varianten · 122 ausgeführt und neu geladen · 58 abgelehnt · 18 € abgerechnet
+OK Gelände · 12 Startwelten, Böschungen, 4,8 m³ Auftrag, 20 € Zukauf, Abbruch, Neustart, Steigung, Wege und Terrassenbau
+OK Feindosierung · 4,5 l laut Vorschau und Sensor, Restmenge gespeichert, Ablass einmal verbucht
+OK Werkzeuglogik · Radius, Zielhöhe, Abstände, vier Modulrichtungen, Kollision, Tankprognose, Programm und Filter
+OK Regen · Freiland 100 %, Folgetag 75 %, Verbrauch 45 Punkte, unbedeckte Neuanlage, trockenes Dach, 5 l unter Glas, Tankgrenze, Laden und Verdunstung
+OK vom ersten Radieschen zur nächsten Parzelle
+OK Apfelbaum · Abbruch, Jahreszeit, Wasser, Bestäubung, Verkauf, Rodung und Verderb
+OK Beetgruppen · Auswahl über Eck, Reservierung, Wasserwege, Ernte, Entfernen und Laden
+OK Weitental 1 → 2 · echte Spielstände, Verkauf, Sicherungen und Löschschutz
+OK Hühner · Seed 263 · Erster Stall an Tag 5 aus Gartenbau · Erstes Ei 8.00 €
+OK Legehennen · 120 Nächte · 270 Eier verkauft · 240 l Wasser · 1760.53 € Endbestand
+OK Hühner · Stallkauf, Versorgung, Abbruch, Brut, Jungtiere, Eierverkauf, Verderb und Neustart
+OK REZEPTPRÜFUNG · 36 Rezept-Güte-Paare, 1 Cent, 0,01 l, Gebinde, Bindung und Abbruch
+OK Küche · parallele Herde, Güte, Verbrauch, Kosten, Verzögerung, Abbruch, Altdatum, Verderb und Verkauf
+OK Warentransport · Einlagerung, Abholung, Marktweg, Mira, Abbruch, Neustart und 6/14/24 Stück
+OK Marktlieferung · Chargenbindung, Verderb, Rücktransport und Freigabe am Haus
+OK Mischkultur · 8 Beete, 9 Stück in 8 Chargen · 110.53 → 46.49 m · 2 Lieferungen
+OK Rückweg · Teilladung, letzter Auftrag entfernt, Verkaufsfreigabe, Neustart auf dem Rückweg, Mitternacht
+OK Lagerprüfung · 4 freie Plätze, 18 Beete, kein Leerlauf, kein Verlust, großer Korb und Karre getrennt
+OK Ernteprognose · Rechteck auf Wiese · 6 · 3 Wege · 108.43 m · Plan 204.59 min · tatsächlich 205.30 min
+OK Ernteprognose · Rechteck auf Wiese · 14 · 2 Wege · 84.97 m · Plan 170.29 min · tatsächlich 171.10 min
+OK Ernteprognose · Rechteck auf Wiese · 24 · 1 Wege · 60.14 m · Plan 134.73 min · tatsächlich 135.50 min
+OK Ernteprognose · L-Umriss mit Kurvenweg · 6 · 3 Wege · 105.84 m · Plan 168.96 min · tatsächlich 169.70 min
+OK Ernteprognose · L-Umriss mit Kurvenweg · 14 · 2 Wege · 77.36 m · Plan 136.15 min · tatsächlich 137.10 min
+OK Ernteprognose · L-Umriss mit Kurvenweg · 24 · 1 Wege · 54.14 m · Plan 110.35 min · tatsächlich 111.00 min
+OK Gewässer · echter Hof 0.2.0.14, 80 neue Ortsgrundrisse, Zugang, Besitzgrenze
+OK Ortsausbau · echte 0.2.0.14 True · 80/80 Bestandsorte · zwei Ortsgenerationen, unveränderte Objekt-IDs, doppelter Antrag und falsches Ufer
+OK Fanggrenzen · kein Geld, volles Lager, fehlender Cent am Ufer, exakter Restbetrag, falsche Tagesmenge
+OK Steg · 1.080 Kombinationen aus Drehwinkel und Breite, Zugang vor der Stegmitte
+OK Angeln · Start 32 EUR, Angel, Abbruch, Speicherstand beim Angeln und Tragen, 2 Arten, einmalige Gebühr, Umsatz 20.25 EUR, Verderb
+OK Fischteich · 37 Grad, 2 Arten, Besatzgrenze, Futter, Filter, Fortpflanzung, Karpfenfond, 2 l, Miras Verkauf zu 9,95 EUR und Rückbau
+OK Teichstart · 32 EUR, 8 verkauft · 99.67 EUR Erlös · 31.70 EUR Angel, Karten und Köder · Teich mit zwei Schleien an Tag 5 · eigener Fang an Tag 28 · 7.92 EUR übrig
+OK Teichvergleich · 112 Tage · Filter False · 4 Pflegegänge · 25 verkauft · 297.56 EUR Erlös · 130.55 EUR Kosten · 567.01 EUR Kasse
+OK Teichvergleich · 112 Tage · Filter True · 0 Pflegegänge · 14 verkauft · 196.28 EUR Erlös · 135.90 EUR Kosten · 460.38 EUR Kasse
+OK DAUERBEWUCHS · 1120 Tage · 106 Beete und Vergleichswiese · 537 Gehölzzellen · 22846 B gespeichert · 33.17 s · verwalteter Speicher 2712168 → 6379728 B
