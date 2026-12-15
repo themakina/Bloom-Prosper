@@ -135,7 +135,7 @@ class Index:
                 name=token
             check(path and (path,name) not in seen,'Doppelter oder unklarer Bezug '+token)
             seen.add((path,name))
-            if tests and name and name not in {x for p,x in self.by_name if p==path} and path.endswith('.cs'):
+            if tests and name and (path,name) not in self.by_name and path.endswith('.cs'):
                 check(name in (ROOT/path).read_text(encoding='utf-8'),'Unbelegte Teststelle '+path+' '+name)
             else:
                 self.verify(path,name)
@@ -149,6 +149,24 @@ def risks(rows, files):
         for r in sorted(found,key=lambda r:-r['shape']['cc'])[:3]:
             result.append([t,len(found),len({m['file'] for m in found}),r['file'],r['symbol'],r['shape']['cc'],r['shape']['depth'],r['shape']['lines']])
     return result
+
+
+def paired_changes(before,now,pairs):
+    found=bestand.match(before,now)
+    keys=lambda row:(row['file'],row['symbol'],row['hash'])
+    missing={keys(a):a for kind,a,b in found if kind=='nicht zugeordnet'}
+    added={keys(b):b for kind,a,b in found if kind=='neu'}
+    reviewed=[]
+    for *old,new_path,new_name,new_hash,reason in pairs:
+        left=missing.pop(tuple(old),None)
+        right=added.pop((new_path,new_name,new_hash),None)
+        check(left and right and reason,'Signaturprüfung ungültig '+new_name)
+        reviewed.append(('Verschiebung' if left['hash']==right['hash'] else 'Überarbeitet',left,right,reason))
+    for kind,a,b in found:
+        if kind=='neu' and keys(b) not in added:continue
+        if kind=='nicht zugeordnet' and keys(a) not in missing:continue
+        yield kind,a,b,'Fachvergleich offen'
+    yield from reviewed
 
 
 def inspect_sources(by, evidence, write):
@@ -168,6 +186,7 @@ def inspect_sources(by, evidence, write):
     index=Index(now)
     for k,r in evidence.items():
         if r['check']:
+            check(not r['check'].endswith('.cs') or r['method'],'Testmethode fehlt '+k)
             hits=index.verify(r['check'],r['method'])
             r['testLine']=min((h['line'] for h in hits),default=1)
     for item in by.values():
@@ -182,14 +201,14 @@ def inspect_sources(by, evidence, write):
     modules.extend([f,'Projekt','', '', ' '.join(v)] for f,v in dependencies.items())
     write('docs/Hofgarten/Module.tsv',tsv(modules))
     changes=[]
-    for kind,a,b in bestand.match(before,now):
+    for kind,a,b,action in paired_changes(before,now,records(DIR/'Signaturen.psv')):
         if kind=='unverändert':continue
         path=b.get('file') or a['file']
         entry=files.get(path)
         # Removal remains visible, even if the corresponding file has disappeared.
         changes.append(dict(kind=kind,oldFile=a.get('file',''),file=b.get('file',''),before=a.get('symbol',''),
                             after=b.get('symbol',''),hint=b.get('hint',''),line=b.get('line',a.get('line')),
-                            refs=['BP-'+n for n in (entry or {}).get('ids',[])],action='Fachvergleich offen'))
+                            refs=['BP-'+n for n in (entry or {}).get('ids',[])],action=action))
     keys='kind oldFile before file after line hint refs action'.split()
     write('docs/Hofgarten/Methoden-'+STAND['version']+'.tsv',tsv([
         ['Befund','Quelldatei alt','Symbol alt','Quelldatei neu','Symbol neu','Zeile','Umbenennungskandidat','BP','Prüfauftrag'],
@@ -219,7 +238,7 @@ def main():
             topics[k]=dict(name=title,direct=k in direct,priority=meta[4],check=accept,
                 files=[p for p,r in files.items() if k in r['ids']])
     check(direct<=topics.keys(),'Unbekanntes Thema')
-    tasks=[dict(id=k,title=t,access=a,scope=s,todo=n,refs=b,code=m,proof=p) for k,t,_,a,s,n,b,m,p,_ in records(DIR/'Funktionen.psv') if k[:3] in direct]
+    tasks=[dict(id=k,title=t,access=a,scope=s,todo=n,refs=b,code=m,proof=p,data=assets) for k,t,_,a,s,n,b,m,p,_,assets in records(DIR/'Funktionen.psv') if k[:3] in direct]
     result=dict(stand=STAND,changed=sorted(diff),unmapped=missing,topics=topics,tasks=tasks,
                 review=sorted(p for p in diff if p not in files),projects=projects())
     if args.json:print(json.dumps(result,ensure_ascii=False,indent=2))

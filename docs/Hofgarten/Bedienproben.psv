@@ -1,0 +1,23 @@
+# BP|Suchtext in InteractionChecks|Historische Bediennotiz vor dem Audit|Nächste Prüfung
+017||Plan über Budget nach Laden angepasst, ausgeführt und zurückgenommen|Entwürfe auf weiteren Grundstücken prüfen
+043||Feindosierung und Reichweite mit Vorschau geprüft|Rückmeldung bei Wartungsstau prüfen
+065||Stückpreis bei realer Übergabe geprüft|Lange Zahlen bei großer Schrift testen
+100||Maus, Gesten, Schnellansichten und Achsen im Client geprüft|Physisches Touchpad und Frametiming prüfen
+004|Uhr läuft über Mitternacht|Heute, morgen, Pause, Schieberegler und Neustart geprüft|Wecker mit Controller und Bildschirmlupe prüfen
+056|Durst löschen|Wecker und Brunnen über das Ruhefenster geprüft|Versorgung über mehrere Tage beurteilen
+066|Preisvergleich ohne Buchung|Warenauswahl geändert, Welt identisch|Ablesbarkeit bei 28 Tagen prüfen
+067|Übergabe buchen|Marktweg speichern und nachladen|Teillieferungen gesondert beurteilen
+088|Bestellung aus der Ernte|Käuferanfrage aus realem Vorrat|Langfristige Vielfalt prüfen
+130|Abstand per Palette|Saatdichte und Regler im 3D-Client geprüft|Zahlenpaare und Rücksetzen je Werkzeug
+131|Vorschau unverbindlich|Gelände ohne Abbuchung und Abbruch der Beetplanung geprüft|Material- und Anschlussbedarf direkt im Entwurf
+132|Profil wiederhergestellt|Andocken, Textgröße, Profile und Zurücksetzen geprüft|Freie Fenstergruppen und Favoriten
+133|Tastaturfokus|Konfliktbelegung, F6, Escape und Textschutz geprüft|Konflikte über alle Werkzeugmodi
+134|Kontext am Beet|Rechtsklick und Ernte eines reifen Beets geprüft|Besitzwechsel und nicht erreichbare Objekte
+135|Pinsel wählt drei Beete|Pinsel und abziehende Kontur geprüft|Gemischte Typen und knappe Ressourcen
+136||Einzelne Hinweise vorhanden, Nutzerführung offen|Erstverkauf ohne Vorwissen testen
+137|Verweis auf Pumpe|Hinweis navigiert zur gekauften Station|Nach Abriss, Filter und Deduplizierung prüfen
+138|Suchergebnis|Wissenschaftlicher Teilname öffnet Saatpalette|Synonyme, Favoriten und letzte Treffer
+139|Übergabe bezahlt|Mengenwahl und Zahlung erst nach Lieferung geprüft|Kachelvergleich, Lieferkosten und große Bestände
+140|Rückgängig|Plan zurücknehmen und wiederholen geprüft|Feinere Positionen, Kopieren und Einfügen
+141||Mittelwert fünf Frames mit Kameraöffnung, keine Latenzmessung|Eingabe bis Bildwechsel messen, große Listen protokollieren
+142||Keine vollständige Abnahme|Acht Menüs bei unterschiedlichen Größen und auf Windows prüfen

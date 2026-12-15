@@ -95,3 +95,36 @@ for bad in [rules[:-1],rules+[rules[0]],[(rules[0][0],'999','a','b')]+rules[1:]]
     rejects(lambda:quality(bad,targets))
 require(all(key in next(t for t in main if t['id']=='BP-'+bp)['accept'] for key,bp,*_ in rules),'Fehlender Auftrag')
 print('OK Qualität · 30 technische und 41 grafische Abschnitte · 3 Fehlerfälle')
+
+# Fehlerproben bleiben im Speicher. Keine Schreibzugriffe auf Originaldaten.
+from funktionsaudit import parts, textgroups
+from register3d import normal, proof_map
+from arbeitsplan import DIR, Index, areas, code_paths
+sub=list(records(DIR/'Funktionen.psv'))
+ev=proof_map(ROOT,proof)
+by={r['id'][3:]:r for r in main}
+def probe(field,value):
+    rows=deepcopy(sub)
+    rows[0][field]=value
+    rejects(lambda:parts(rows,by,ev))
+for field,value in [(0,sub[1][0]),(0,'999.01'),(1,sub[1][1]),(2,'G'),(2,'!'),(3,'–'),(5,''),(6,'999'),
+                    (6,'007'),(7,'–'),(7,sub[0][7]+' '+sub[0][7].split()[0]),(8,'unbekannt'),(8,'credit'),(9,'Windows')]:
+    probe(field,value)
+words=list(records(DIR/'Textgruppen.psv'))
+rejects(lambda:textgroups(old,normal,words[:-1]))
+rejects(lambda:textgroups(old,normal,words+words[:1]))
+rejects(lambda:proof_map(ROOT,proof.replace('Verweis|staff','Verweis|fehlt')))
+i=Index([dict(file='native/TalCore/SnapshotRules.cs',symbol='Tal.ValleyStore.ValidateFarm()')])
+rejects(lambda:i.verify('native/TalCore/ValleyStore.cs','ValidateFarm'))
+rejects(lambda:i.verify('native/TalCore/SnapshotRules.cs','WrongType.ValidateFarm'))
+rejects(lambda:i.migration('TalCore/SnapshotRules.cs ValidateFarm, ValidateFarm'))
+require(code_paths()<=areas().keys(),'Rückbezug fehlt')
+for key,expected in [('007','Teilumfang'),('062','Teilumfang'),('065','Teilumfang'),('083','Geplant')]:
+    require(by[key]['state']==expected,'Fachstatus '+key)
+for key in ('010','050','060','062'):
+    require(by[key]['type']=='Spiel' and by[key]['line'] and 'Offen' not in by[key]['integration'],'Clientprobe '+key)
+for key in ('065.10','065.11','065.12','117.04'):
+    leaf=next(c for c in by[key[:3]]['children'] if c['id']=='BP-'+key)
+    require(leaf['state']=='Geplant' and not leaf['tests'],'Keine Freigabe über Elternstatus')
+require(all(c['axes']['Windows']=='Ungeprüft' and c['axes']['Mensch']=='Ungeprüft' for t in main for c in t['children']),'Abnahme')
+print('OK Fachaudit ·',len(sub),'Teilfunktionen · 13 Prüfdimensionen ·',len(words),'Textgruppen · 20 Gegenproben')

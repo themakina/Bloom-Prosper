@@ -26,17 +26,28 @@ summary .subtitle{color:#53675d;display:block;font-size:.84em}summary .tag:after
 .tags button{font-size:.8em;padding:.35em .6em}#counter{margin:1em 0 .63em}#list:empty:after{content:"Keine Treffer. Prüfe Suchbegriff und Filter."}
 [hidden]{display:none!important}.foot{justify-content:space-between;margin:1em 0 2.5em}footer{border-top:1px solid #c8d6cb;padding:1em 0 3em;font-size:.86em;color:#415950}
 @media(max-width:720px){.body{padding:0 1em 1em}summary{grid-template-columns:1fr auto}summary .name{grid-column:span 2;grid-row:2}.controls select{flex-grow:1}nav button{font-size:.9em}#counts{gap:.7em}#counts span{font-size:.8em}b.number{font-size:1.15em}header{padding:1.35em 0}input{flex-basis:100%}}
+.subset{margin-bottom:1em}.subset article{margin:.5em 0;border-radius:8px}.subset .body{padding:.1em 1em 1em}
+summary{grid-template-columns:minmax(106px,auto) minmax(0,1fr) auto;overflow-wrap:anywhere}
+article a,.links a{color:#145943;text-decoration-thickness:1px;text-underline-offset:3px}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.92em}
+.links a{overflow-wrap:anywhere}.controls{align-items:stretch}.controls select{max-width:min(23em,100%)}
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:5px;margin:.5em 0 1em}
+.axis{background:#f3f5ef;border-radius:6px;padding:.45em .65em;font-size:.85em}
+.axis b{display:block;color:#2c5948;font-size:.87em}.details{padding:10px 0}
+@media(max-width:720px){summary{grid-template-columns:1fr auto}.body{max-width:100%}.controls select{width:100%}.axis{overflow-wrap:anywhere}}
 </style>
 <header><div class="wrap"><small id="brand">Bloom &amp; Prosper</small>
 <h1>Anforderungsregister</h1>
-<p>Ein Hof in einer gemeinsamen Welt. Vergleiche den aktuellen Spielumfang mit den Entscheidungen zu Alpha 3. Die Archivauswahl verändert keine Spielinhalte.</p>
+<p>Finde einen Spielablauf, seinen Zugang und die zugehörigen Prüfungen. Die historischen Entscheidungen bleiben getrennt.</p>
 <div id="counts"></div></div></header>
 <main>
 <noscript>Diese lokale Filteransicht benötigt JavaScript. Die Textfassung steht in FEATURE_REGISTRY.md im Quellprojekt.</noscript>
-<nav aria-label="Ansicht"><button id="main">Themen</button><button id="old">Originaltexte</button><button id="archive">Entscheidungen</button><button id="symbols">Quellvergleich</button><button id="conflicts">Statusabweichungen</button></nav>
+<nav aria-label="Ansicht"><button id="main">Themen</button><button id="parts">Teilfunktionen</button><button id="tasks">Nächste Schritte</button><button id="change">Versionsvergleich</button><button id="groups">Textgruppen</button><button id="old">Originaltexte</button><button id="archive">Entscheidungen</button><button id="symbols">Quellvergleich</button><button id="conflicts">Statusabweichungen</button></nav>
 <div class="controls"><input type="search" id="search" placeholder="Suche nach Titel, Begriff oder ID" aria-label="Suche nach Titel, Begriff oder ID">
-<select id="chapter" aria-label="Bereich"></select><select id="state" aria-label="Status"></select><select id="kind" aria-label="Art"></select><select id="valid" aria-label="Geltung"></select><select id="priority" aria-label="Priorität"></select><button id="clear">Zurücksetzen</button></div>
-<p class="note" id="hint"></p><h2 id="counter" aria-live="polite"></h2>
+<select id="chapter" aria-label="Bereich"></select><select id="state" aria-label="Status"></select><select id="kind" aria-label="Art"></select><select id="valid" aria-label="Geltung"></select><select id="priority" aria-label="Priorität"></select><select id="dep" aria-label="Abhängigkeit"></select>
+<select id="version" aria-label="Versionsbezug"></select><select id="axis" aria-label="Prüfdimension"></select>
+<select id="level" aria-label="Wert der Prüfdimension"></select><button id="clear">Zurücksetzen</button></div>
+<p class="links" id="links"></p><p class="note" id="hint"></p><h2 id="counter" aria-live="polite"></h2>
 <section id="list"></section><div class="foot"><button id="more" hidden>Weitere anzeigen</button><button id="top">Nach oben ↑</button></div>
 <footer>Die 898 zusätzlichen historischen Texte und 364 Hauptdefinitionen liegen im Archiv. Alte Aufwandspunkte und neue Restpunkte bleiben getrennt. Zu jedem Prüfbezug führt die BP-Schaltfläche zum aktuellen Thema.</footer>
 </main>
@@ -47,10 +58,24 @@ const el=id=>document.getElementById(id),D=JSON.parse(el("data").textContent),by
 const fmt=n=>n.toLocaleString("de-DE"),make=(tag,txt="",cls="")=>{let e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
 const norm=x=>x.toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss");
 const field=id=>el(id).value;
-const tabs=["main","old","archive","symbols","conflicts"];
+const tabs=["main","parts","tasks","change","groups","old","archive","symbols","conflicts"];
+D.parts=D.main.flatMap(r=>r.children);
+for(const c of D.parts){
+ for(const key of c.deps){
+  const topic=byId.get(key);(topic.related??=[]).push(c.id)
+ }
+}
+D.change=D.metrics.change.map((x,i)=>({...x,id:"Δ-"+(i+1),title:x.after||x.before,state:x.kind,part:x.file||x.oldFile}));
+for(const c of D.parts)byId.set(c.id,c);
+for(const c of D.tasks){const target=byId.get(c.id);c.state=target.state;c.part=target.chapter;c.priority=target.priority}
+function gitLink(path,text,ref=D.stand.code,line){
+ const a=make("a",text);a.href=D.stand.repo+"/blob/"+ref+"/"+path.split("/").map(encodeURIComponent).join("/")+(line?"#L"+line:"");
+ a.rel="noopener noreferrer";a.target="_blank";return a;
+}
+el("links").append(gitLink("REGISTRY_AUDIT.md","Prüfbericht","main"),gitLink("docs/Hofgarten/Module.tsv","Dateien und Module","main"),gitLink("MECHANIKEN.tsv","Mechaniken","main"));
 let mode="main",pool=[],page=30;
-el("brand").textContent="Bloom & Prosper   /   "+D.version+"   /   14. Dezember 2026";
-for(const [n,t] of [[D.main.length,"Themen"],[D.main.filter(r=>r.state==="Spielbarer Umfang").length,"spielbare Umfänge"],[D.main.filter(r=>r.state==="Teilumfang").length,"Teilumfänge"],[D.old.length,"G/E-Bezüge"],[D.archive.length-364,"Archivtexte"],[364,"HF-Definitionen"]]){
+el("brand").textContent="Bloom & Prosper   /   "+D.version+"   /   "+D.stand.day;
+for(const [n,t] of [[D.main.length,"Themen"],[D.parts.length,"Teilfunktionen"],[D.main.filter(r=>r.state==="Spielbarer Umfang").length,"spielbare Umfänge"],[D.main.filter(r=>r.state==="Teilumfang").length,"Teilumfänge"],[D.old.length,"G/E-Bezüge"],[D.archive.length-364,"Archivtexte"],[364,"HF-Definitionen"]]){
  const e=make("span",t);e.prepend(make("b",fmt(n),"number"));el("counts").append(e)
 }
 function select(id,label,values){
@@ -61,19 +86,77 @@ const archived=()=>mode==="archive"||mode==="symbols";
 function change(name,q=""){
  mode=name;
  for(const id of tabs)el(id).setAttribute("aria-pressed",String(name===id));
- pool=mode==="main"?D.main:archived()?D[mode]:D.old.filter(r=>mode==="old"||!!r.note);
- const live=mode==="main";
- el("search").value=q;el("priority").hidden=!live;
- select("chapter",live?"Alle Bereiche":archived()?"Alle Gruppen":"Alle Altmodule",pool.map(r=>r.chapter||r.part));
+ pool=mode==="conflicts"?D.old.filter(r=>!!r.note):D[mode];
+ const live=mode==="main"||mode==="parts",historical=mode==="old"||mode==="conflicts"||archived();
+ for(const id of ["axis","level","dep"])el(id).hidden=!live;
+ el("chapter").hidden=mode==="groups"||mode==="change";
+ el("version").hidden=mode!=="main";
+ select("version","Versionsbezug",D.main.map(r=>r.review));
+ select("axis","Prüfdimension",D.axes);
+ select("level","Alle Prüfwerte",[]);
+ el("level").disabled=true;
+ select("dep","Abhängigkeit",live?pool.flatMap(r=>r.deps):[]);
+ el("search").value=q;el("priority").hidden=!live&&mode!=="tasks";
+ select("chapter",live?"Alle Bereiche":archived()?"Alle Gruppen":"Alle Altmodule",pool.map(r=>r.chapter||r.part).filter(Boolean));
  select("state",live?"Alle Status":archived()?"Alle Entscheidungen":"Alle Altstatus",pool.map(r=>r.state||r.old));
  for(const [k,label] of [["kind","Alle Arten"],["valid","Alle Geltungen"]]){
-  el(k).hidden=live||(archived()&&k==="valid");select(k,label,pool.map(r=>r[k]).filter(Boolean))
+  el(k).hidden=!historical||(archived()&&k==="valid");select(k,label,pool.map(r=>r[k]).filter(Boolean))
  }
  select("priority","Priorität",["P0","P1","P2"]);
  el("hint").textContent=archived()?"Gesondertes Archiv · 0.4.0-alpha.3 → 0.2.0.10. BP ist ein Prüfbezug. Die Entscheidung aktiviert weder Code noch Aufträge. Unklare Fälle bleiben deaktiviert.":live?"P0 sichert die Spielgrundlage. P1 bereitet den nächsten Ausbau vor. P2 umfasst langfristige Ziele. Aufwandspunkte schätzen die verbleibende Arbeit.":"Der angezeigte Status stammt aus 0.2.0. Die Verknüpfung mit einem heutigen Thema ist keine Funktionsfreigabe. "+(mode==="conflicts"?"Hier stehen die Einzeltexte aus 47 Gruppen mit unterschiedlichen Altstatus.":"");
+ const hints={groups:"Gleicher Wortlaut kann unterschiedliche Sachverhalte betreffen. Alle Original-IDs bleiben erhalten.",
+ parts:"Ein Nachweis gilt nur für die angezeigte Teilprobe. Ungeprüfte Aspekte bleiben offen.",
+ tasks:"Priorisierte Prüf- und Entwicklungsarbeiten. Der Rang ergänzt die Priorität des Hauptthemas.",
+ change:D.stand.previous+" → "+D.version+" · Änderungen am C#-Code. Ein Namenswechsel belegt keinen Funktionsverlust."};
+ if(hints[mode])el("hint").textContent=hints[mode];
  show();
 }
+function jump(key){
+ const b=make("button",key);b.title=byId.get(key)?.title||key;
+ b.onclick=()=>{change(key.startsWith("BP-")?key.includes(".")?"parts":"main":"old",key);
+ const target=el("list").querySelector("details");if(target)target.open=true;el("main").scrollIntoView()};return b
+}
+function grid(r){
+ const row=make("div","","axes");
+ for(const [k,v] of Object.entries(r.axes)){const cell=make("div",v,"axis");cell.prepend(make("b",k));row.append(cell)}
+ return row;
+}
+function custom(r){
+ const a=make("article"),d=make("details"),s=make("summary"),body=make("div","","body");
+ s.append(make("span",r.rank?"Rang "+r.rank:r.id,"id"),make("b",r.title),make("span",r.state,"tag"));
+ const block=(k,t)=>{if(t&&t!=="–")body.append(make("div",k,"k"),make("p",t))};
+ const links=make("div","","tags");
+ if(r.rank){block("Auftrag",r.todo);links.append(jump(r.id))}
+ else if(r.targets){
+  block(r.conflict?"Unterschiedlicher Altstatus":"Zuordnung",r.reason);
+  for(const key of [...r.targets,...r.refs])links.append(jump(key))
+ }else if(r.action){
+  block("Prüfauftrag",r.action);block("Mögliche Zuordnung",r.hint);
+  if(r.before)body.append(gitLink(r.oldFile,r.before,D.stand.base),make("p",D.stand.previous));
+  if(r.file)body.append(gitLink(r.file,r.after,D.stand.code,r.line),make("p",D.version));
+  for(const key of r.refs)links.append(jump(key))
+ }else{
+  block("Bereich",r.chapter+" · "+r.priority+" · "+r.origin);block("Aktueller Nutzen",r.scope);
+  block("Voraussetzung und Zugang",r.access);block("Offen und nächstes Prüfkriterium",r.todo);
+  block("Aufwand und Fehler",r.estimate+" · "+r.debt);
+  body.append(grid(r));
+  const sources=make("div","","links");
+  for(const x of r.code)sources.append(gitLink(x.path,x.name,x.path.startsWith("native/Tools/")?"main":D.stand.code,x.line));
+  for(const path of r.assets)sources.append(gitLink(path,path));
+  body.append(sources);
+  for(const key of r.tests){
+   const t=D.evidence[key],ref=t.type==="Register"?"main":D.stand.results,proof=make("div","","links");
+   proof.append(gitLink(t.check,t.method||t.check,ref,t.testLine));
+   if(t.log)proof.append(gitLink(t.log,t.proof,ref,t.logLine));
+   body.append(proof,make("p",t.line||"Nachweis offen"))
+  }
+  block("Prüfstand",D.stand.day+" · "+D.version+" · "+D.stand.code.slice(0,12));
+  for(const key of [r.ref,...r.deps])links.append(jump(key))
+ }
+ body.append(links);d.append(s,body);a.append(d);return a;
+}
 function card(r){
+ if(["tasks","parts","groups","change"].includes(mode))return custom(r);
  const a=make("article"),d=make("details"),s=make("summary"),title=make("div","","name"),body=make("div","","body");
  title.append(make("b",r.title),make("span",r.chapter?r.chapter+"   ·   "+r.priority+(r.points?"   ·   "+r.points+" Pkt.":"")+"   ·   "+r.proof:r.part+"   ·   "+(r.ref||"Zuordnung offen"),"subtitle"));
  s.append(make("span",r.id,"id"),title,make("span",r.state||r.old,"tag "+({"Spielbarer Umfang":"s",Teilumfang:"t",Vorgabe:"r"}[r.state]||"")));
@@ -88,7 +171,8 @@ function card(r){
   block("Umfang und Ziel",r.scope);block("Abnahme und offene Arbeit",r.accept);
   block("Migration",r.migration+" · "+r.issue);block("Frühere Grundlage",r.earlier+" · "+r.prior);
   block("Heutige Quellstelle",r.current);block("Themenprüfung",r.case);
-  block("Getrennte Prüfdimensionen",r.audit);block("Systemauftrag",r.system,"code");block("UI-Aufträge",r.ui,"code");
+  body.append(grid(r));block("Versionsvergleich",D.stand.previous+" · "+r.was+" → "+D.version+" · "+r.state+" · "+r.summary);
+  block("Frühere Bediennotiz",r.earlierUx);block("Systemauftrag",r.system,"code");block("UI-Aufträge",r.ui,"code");
   block("Nächster Schritt",r.improve!==r.issue?r.improve:"");
   block("Teilnachweis",[r.src,r.check,r.log,r.line].filter(Boolean).join("\n"),"code");
   block("Ursprung",(r.origin.startsWith("M")&&/^M\d+$/.test(r.origin)?"Master-Auftrag, Abschnitt "+Number(r.origin.slice(1)):"Auftrag · "+r.origin));
@@ -108,21 +192,53 @@ function card(r){
    b.onclick=()=>{change(r.chapter?"old":"main",key);const target=el("list").querySelector("details");if(target)target.open=true;el("main").scrollIntoView()};tags.append(b)}
   body.append(make("p",r.chapter?"Historische Quellverweise":"Aktuelles Thema","k"),tags)
  }
+ if(r.children){
+  if(r.related){
+   const links=make("div","","tags");
+   for(const key of r.related)links.append(jump(key));
+   body.append(make("p","Verbundene Funktionen · gesonderter Nachweis","k"),links)
+  }
+  if(r.children.length){
+   const sub=make("div","","subset");
+   for(const c of r.children)sub.append(custom(c));
+   body.prepend(make("div","Teilfunktionen","k"),sub)
+  }
+  const sources=make("div","","links");
+  for(const path of [...new Set([r.src,r.check,...r.files].filter(Boolean))])sources.append(gitLink(path,path,path.startsWith("native/Tools")?"main":D.stand.code));
+  body.append(sources)
+ }
  d.append(s,body);a.append(d);return a;
 }
 function show(more=false){
  if(!more)page=30;
  const words=norm(field("search")).trim().split(/\s+/).filter(Boolean);
  const exact=field("search").trim().toUpperCase(),matched=pool.some(r=>r.id===exact);
- const result=pool.filter(r=>(!matched||r.id===exact)&&(!field("kind")||field("kind")===r.kind)&&(!field("valid")||field("valid")===r.valid)&&(!field("chapter")||field("chapter")===(r.chapter||r.part))&&(!field("state")||field("state")===(r.state||r.old))&&(!field("priority")||r.priority===field("priority"))&&words.every(w=>r.index.includes(w)));
+ const axis=field("axis"),level=field("level");
+ const result=pool.filter(r=>{
+  if(matched&&r.id!==exact)return false;
+  for(const key of ["kind","valid","priority"])if(field(key)&&r[key]!==field(key))return false;
+  if(field("chapter")&&field("chapter")!==(r.chapter||r.part))return false;
+  if(field("state")&&field("state")!==(r.state||r.old))return false;
+  if(field("dep")&&!r.deps?.includes(field("dep")))return false;
+  if(field("version")&&r.review!==field("version"))return false;
+  if(axis&&level&&r.axes?.[axis]!==level)return false;
+  return words.every(w=>r.index.includes(w))
+ });
  el("counter").textContent=fmt(result.length)+" von "+fmt(pool.length)+" Einträgen";
  if(!more)el("list").replaceChildren();
  for(const r of result.slice(more?page-30:0,page))el("list").append(card(r));
  el("more").hidden=result.length<=page;
 }
-for(const r of [...byId.values(),...D.archive,...D.symbols])r.index=norm(Object.values(r).join(" ")+" "+(r.refs||[]).map(k=>byId.get(k).title).join(" "));
+for(const r of [...byId.values(),...D.archive,...D.symbols,...D.change,...D.tasks,...D.groups]){
+ const values=JSON.stringify(r,(k,v)=>k==="index"?undefined:v)+" "+(r.refs||[]).map(k=>byId.get(k)?.title||"").join(" ");
+ r.index=norm(values+" "+(r.related||[]).map(k=>byId.get(k).title).join(" "));
+}
 for(const id of tabs)el(id).onclick=()=>change(id);
-for(const id of ["search","chapter","state","priority","kind","valid"])el(id).oninput=()=>show();
+for(const id of ["search","chapter","state","priority","kind","valid","level","dep","version"])el(id).oninput=()=>show();
+el("axis").oninput=()=>{
+ const axis=field("axis");select("level","Alle Prüfwerte",axis?pool.map(r=>r.axes[axis]):[]);
+ el("level").disabled=!axis;show()
+};
 el("more").onclick=()=>{page+=30;show(true)};el("clear").onclick=()=>change(mode);
 el("top").onclick=()=>window.scrollTo(0,0);
 change("main");

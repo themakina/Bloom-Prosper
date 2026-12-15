@@ -1,4 +1,4 @@
-# Auftrag und Abschnitt | federführendes BP-Thema | Abnahmeauftrag | Reichweite der Prüfung bis 0.2.0.21
+# Auftrag und Abschnitt | federführendes BP-Thema | Abnahmeauftrag | Historische Notiz bis 0.2.0.21, ungeprüft für spätere Versionen
 TQ-01|113|Bestand, Verantwortungen, Abhängigkeiten und Risiken je Schicht erfassen.|Automatische C#-Inventur, manuelle Prüfung mit Schwerpunkt Speicherung und Grafik.
 TQ-02|113|Kleine Verantwortungsbereiche, Komposition, gekapselte Änderungen und verständliche Schnittstellen nachweisen.|SnapshotRules von der Dateiablage getrennt. Offene veränderbare Datenstrukturen.
 TQ-03|113|Große Klassen, verschachtelte Methoden, Kopplung und Sonderpfade fachlich prüfen.|Teilklassen zusammengezählt. Eingabe, Pose und Personenvalidierung priorisiert.

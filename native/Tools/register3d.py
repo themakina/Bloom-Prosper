@@ -2,11 +2,13 @@
 from collections import Counter, defaultdict
 from pathlib import Path
 import hashlib, json, re, zuordnung
+import funktionsaudit as audit
+from arbeitsplan import STAND, DIR
 
 HISTORIC = 'FEATURE_REGISTRY-0.2.0.md'
 REG = 'docs/Hofgarten/'
-REPORT = 'docs/Weitental2/Tests23/'
-VERSION = '0.2.0.23'
+REPORT = STAND['report']
+VERSION = STAND['version']
 STATUS = dict(S='Spielbarer Umfang', T='Teilumfang', G='Geplant', H='Altstand', R='Vorgabe', X='Ersetzt')
 LOG = {'Szenario':'Schaugarten','Spiel': 'Spielablauf-Linux', 'Kern':'Build-und-Spieltests', 'Alt':'Bloom-Core',
        'Bild':'Grafik-Linux', 'Register':'Register', 'Paket':'Windows-Archiv'}
@@ -46,10 +48,17 @@ def rows(text):
 
 def proof_map(root, text, strict=False):
     result={}
-    for code,src,test,kind,marker in rows(text):
+    for code,src,test,kind,marker,method in rows(text):
+        if kind=='Verweis':
+            require(code and code not in result and marker in result and result[marker]['alias']==marker
+                    and result[marker]['check'] and not test and not method,'Ungültiger Belegverweis '+code)
+            path=(root/'native'/src).resolve()
+            require(path.is_file() and path.is_relative_to((root/'native').resolve()),'Quellpfad '+src)
+            result[code]=dict(result[marker],src='native/'+src)
+            continue
         require(code and code not in result and kind in EVIDENCE,'Ungültiger Beleg '+code)
         require(bool(src) and ((test!='' and marker!='') if kind!='Code' else (not test and not marker)),'Belegart '+code)
-        record=dict(src='native/'+src,check='native/'+test if test else '',type=kind,proof=EVIDENCE[kind],log='',line='')
+        record=dict(method=method,alias=code,src='native/'+src,check='native/'+test if test else '',type=kind,proof=EVIDENCE[kind],log='',line='')
         for path in [record['src'],record['check']]:
             if path:
                 require((root/path).is_file() and (root/path).resolve().is_relative_to(root.resolve()),'Quellpfad '+path)
@@ -60,7 +69,8 @@ def proof_map(root, text, strict=False):
             hits=[line for line in lines if line.startswith(marker)]
             if hits:
                 require(len(hits)==1 and not any(line.startswith(('ERROR','FEHLER','Unhandled exception')) for line in lines),'Unklarer Test '+code)
-                record.update(log=rel,line=hits[0])
+                require(not any(r['log']==rel and r['line']==hits[0] for r in result.values()),'Doppelter Testmarker '+code)
+                record.update(log=rel,line=hits[0],logLine=lines.index(hits[0])+1)
             else:
                 require(not strict,'Testnachweis fehlt '+code)
                 record.update(proof='Nachweis offen')
@@ -70,7 +80,7 @@ def proof_map(root, text, strict=False):
 def catalogue(root, text, notes, proof, strict=False):
     old,clashes=source_data(root)
     evidence=proof_map(root,proof,strict)
-    items={};titles=set();chapter='';used=set()
+    items={};titles=set();chapter='';used={k for row in zuordnung.records(DIR/'Funktionen.psv') for k in audit.words(row[8])}
     for line in text.splitlines():
         if not line.strip():continue
         if line.startswith('# '):
@@ -89,7 +99,7 @@ def catalogue(root, text, notes, proof, strict=False):
             require(state!='S' or info['type'] in ('Spiel','Kern'),'Spielbarer Umfang ohne Funktionsprüfung')
         if state=='X': info['proof']='Historische Entscheidung'
         titles.add(normal(title))
-        items[number]=dict(id='BP-'+number,chapter=chapter,title=title,priority='P'+p,state=STATUS[state],
+        items[number]=dict(proofId=tag,id='BP-'+number,chapter=chapter,title=title,priority='P'+p,state=STATUS[state],
             points=int(points),origin=origin,scope=scope,accept=accept,refs=[],**info)
         for key in codes.split():
             require(key in old and not old[key]['ref'],'Unbekannte oder mehrfach gebundene Quelle '+key)
@@ -110,6 +120,9 @@ def catalogue(root, text, notes, proof, strict=False):
     zuordnung.enrich(root,list(items.values()))
     linked=sum(bool(r['ref']) for r in old.values())
     require(sum(len(r['refs']) for r in items.values())==linked,'Referenzverlust')
+    parts=audit.parts(zuordnung.records(DIR/'Funktionen.psv'),items,evidence)
+    for k,item in items.items():
+        audit.parent(item,parts[k])
     return list(items.values()), list(old.values()), [(decisions[k], [old[j] for j in v]) for k,v in clashes.items()]
 
 def inputs(root):
@@ -117,6 +130,7 @@ def inputs(root):
 
 def generate(root,write,strict=False):
     main,old,conflicts=catalogue(root,*inputs(root),strict)
+    extra=audit.attach(main,old,proof_map(root,inputs(root)[2],strict),normal,write)
     from archivschutz import register
     archive=register(main,old)
     stats=Counter(r['state'] for r in main)
@@ -124,9 +138,11 @@ def generate(root,write,strict=False):
     points=sum(r['points'] for r in main)
     head=f"""# Bloom & Prosper · Anforderungsregister {VERSION}
 
-15. Dezember 2026 · [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md) · [Prüfbericht](REGISTRY_AUDIT.md) · [Durchsuchbare Ausgabe](Anforderungsregister.html) · [Testumfang](docs/Weitental2/TESTING.md)
+{STAND['day']} · [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md) · [Prüfbericht](REGISTRY_AUDIT.md) · [Durchsuchbare Ausgabe](Anforderungsregister.html) · [Testumfang](docs/Weitental2/TESTING.md)
 
 **{len(main)} Themen** mit {sum(bool(r['points']) for r in main)} aktiven Umsetzungsthemen. Alle {linked} verfügbaren G/E-Originale haben eine Zuordnung. Von 342 früheren Verknüpfungen bleiben 328 unverändert, vierzehn haben einen begründeten Themenwechsel. 1.884 weitere Texte sind erstmals einem BP-Thema zugeordnet. Zuordnung ist keine fachliche Abnahme.
+
+**{extra['parts']} Teilfunktionen unter {extra['decomposed']} Themen** · [13 Prüfdimensionen](docs/Hofgarten/Teilfunktionen.tsv) · [Komponenten und Tests](docs/Hofgarten/Module.tsv) · [Codebasis]({STAND['repo']}/commit/{STAND['code']}). Für die übrigen Themen ist die Untergliederung offen. Die Bewertung bezieht sich auf den jeweiligen Teilumfang. Plan und Nachweis getrennt lesen.
 
 **Technik und Grafik** · [71 verbindliche Prüfabschnitte](docs/Hofgarten/Qualitaet.psv) sind den bestehenden BP-Themen zugeordnet. Sie erhöhen weder Themenzahl noch Fortschritt. [Interne Prüfung](CODE_QUALITY.md) · [Grafik und Leistungsmessung](docs/Weitental2/GRAFIK.md)
 
@@ -160,18 +176,27 @@ Die Nachweise gelten ausschließlich für die konkret verlinkte Probe. Ein Bildl
         if r['system']:
             ids+=' · '+', '.join(x.split(' · ')[0] for x in r['system'].splitlines())
         head+=f"| **{r['id']} · {r['title']}**<br>{r['origin']} {ids} | {r['scope']}<br>**Prüfen** · {r['accept']} | {r['state']}<br>{r['priority']} · {r['points'] or '–'} | {evidence} |\n"
+    head+='\n## Eigenständig prüfbare Funktionen\n\nProben gelten ausschließlich für die konkret verlinkte Zeile. Die Betätigung im Linux-Client ersetzt keine manuelle Prüfung. Aufwand und historische Quellen liegen am Hauptthema.\n'
+    for r in main:
+        if not r['children']:continue
+        head+=f"\n### {r['id']} · {r['title']}\n\n| Teilfunktion | Umfang und Zugang | Stand und Teilproben | Nächste Prüfung |\n| --- | --- | --- | --- |\n"
+        for c in r['children']:
+            proofs=[]
+            for key in c['tests']:
+                e=extra['evidence'][key]
+                if e['log']:proofs.append(f"[{key}]({e['log']}#L{e['logLine']})")
+            head+=f"| {c['id']} · {c['title']} | {c['scope']}<br>{c['access']} | {c['state']}<br>{' · '.join(proofs)} | {c['todo']} |\n"
     write('FEATURE_REGISTRY.md',head)
     zuordnung.export(root,main,old,write,VERSION)
-    report=(root/REG/'Pruefbericht.md').read_text(encoding='utf-8')
+    report=audit.summary(extra)+(root/REG/'Pruefbericht.md').read_text(encoding='utf-8')
     report+=f"\n## {len(conflicts)} gleichlautende Texte mit verschiedenem Altstatus\n\nDie Suche vereinheitlicht Großschreibung, Leerraum und Satzzeichen. Die ursprünglichen Texte bleiben im Archiv. Unterschiedliche Kontexte werden nicht automatisch vereinigt. [Entscheidungen](docs/Hofgarten/Konflikte.psv)\n\n| Wortlaut | Quelle und Altstatus | Thema | Entscheidung |\n| --- | --- | --- | --- |\n"
     for (group,note),refs in conflicts:
         origin='<br>'.join(r['id']+' · '+r['old'] for r in refs)
         targets=', '.join(sorted({entry['ref'] for entry in refs}))
-        if targets=='BP-030' and group=='031':note='Diagonale Anordnung und tatsächliche Drehung unterscheiden. Eine freie Kontur dreht das einzelne Beet bisher nicht.'
         report+=f"| {refs[0]['title']} | {origin} | {targets} | {note} |\n"
     write('REGISTRY_AUDIT.md',report)
     template=(root/REG/'Register.html.in').read_text(encoding='utf-8')
     require(template.count('@@DATA@@')==1,'HTML-Datenblock')
-    payload=json.dumps(dict(main=main,old=old,version=VERSION,**archive),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+    payload=json.dumps(dict(main=main,old=old,version=VERSION,**archive,**extra),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     write('Anforderungsregister.html',template.replace('@@DATA@@',payload))
     print(len(main),'Themen,',linked,'Quellverknüpfungen,',len(conflicts),'Statusabweichungen,',points,'lokale Restpunkte',dict(stats))

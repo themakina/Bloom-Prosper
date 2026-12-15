@@ -1,84 +1,120 @@
-# Kürzel | Quellpfad unter native | Testpfad unter native | Protokolltyp | Anfang einer Nachweiszeile
-start|TalCore/Valley.cs|Tal/Playthrough.cs|Spiel|OK WEITENTAL · Klickfolge
-clock|TalCore/Activity.cs|Tal/InteractionChecks.cs|Spiel|OK Ausruhen
-land|TalCore/Valley.cs|TalTests/ExpansionTests.cs|Kern|OK Ein Hof
-seed|TalCore/Neighbourhood.cs|TalTests/VillageTests.cs|Kern|OK Ortsbild ·
-terrain|TalCore/Terrain.cs|Tal/EarthChecks.cs|Spiel|OK Erdarbeiten
-access|TalCore/Footprint.cs|TalTests/BearingTests.cs|Kern|OK Winkel ·
-module|TalCore/Valley.cs|Tal/BuildingChecks.cs|Spiel|OK Baulage ·
-lane|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Kern|OK Streckenbau
-sketch|TalCore/Blueprints.cs|Tal/SketchChecks.cs|Spiel|OK Blaupausen
-route|TalCore/WayMap.cs|TalTests/WayTests.cs|Kern|OK Wege
-beds|TalCore/Shapes.cs|TalTests/ShapeTests.cs|Kern|OK Beetplanung
-grow|TalCore/Activity.cs|TalTests/PlayTests.cs|Kern|OK Reihenbeete
-zone|TalCore/Zone.cs|TalTests/ZoneTests.cs|Kern|OK Beetgruppen
-apple|TalCore/Orchard.cs|TalTests/OrchardTests.cs|Kern|OK Apfelbaum
-crop|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kern|OK Kulturfolge ·
-names|TalCore/PlantAtlas.cs|TalTests/BotanyTests.cs|Kern|OK Pflanzenbuch ·
-soil|Core/Cultivation.cs|TalTests/GardenTrials.cs|Kern|OK Konkurrenz
-water|TalCore/Irrigation.cs|Tal/QualityChecks.cs|Spiel|OK DOSIERUNG ·
-rain|TalCore/WaterWorks.cs|Tal/QualityChecks.cs|Spiel|OK WASSERBUCH ·
-glass|TalCore/Activity.cs|TalTests/TerrainTests.cs|Kern|OK Gewächshaus
-flock|TalCore/Flock.cs|TalTests/FlockTests.cs|Kern|OK Legehennen
-young|TalCore/Flock.cs|TalTests/FlockTests.cs|Kern|OK Hühner · Stallkauf
-avatar|Tal/Main.cs|Tal/Playthrough.cs|Spiel|OK ZONEN UND PROFILE
-staff|TalCore/Activity.cs|Tal/FarmPlaythrough.cs|Spiel|OK BETRIEB
-haul|TalCore/Hauling.cs|TalTests/HaulTests.cs|Kern|OK Warentransport
-cart|TalCore/Hauling.cs|TalTests/RouteTrials.cs|Kern|OK Ernteprognose · Rechteck auf Wiese · 24
-expiry|TalCore/LotReview.cs|Tal/QualityChecks.cs|Spiel|OK PRÜFPLAN ·
-dispatch|TalCore/Hauling.cs|TalTests/DispatchTests.cs|Kern|OK Marktlieferung
-market|TalCore/Activity.cs|Tal/FarmPlaythrough.cs|Spiel|OK Hofpreis
-price|TalCore/Households.cs|TalTests/PriceTests.cs|Kern|OK Haushalte
-contracts|Tal/VillageMarket.cs|Tal/InteractionChecks.cs|Spiel|OK Dorfhandel
-storage|TalCore/Valley.cs|TalTests/TerrainTests.cs|Kern|OK Gelände
-balance|Core/Euro.cs|TalTests/PriceTests.cs|Kern|OK Centpreise
-kitchen|TalCore/Workshop.cs|TalTests/WorkshopTests.cs|Kern|OK Küche
-npc|TalCore/Neighbourhood.cs|TalTests/VillageTests.cs|Kern|OK Tageswege ·
-paper|TalCore/Edition.cs|TalTests/ContinuityTests.cs|Kern|OK Tagesausgabe
-advice|TalCore/Edition.cs|Tal/InteractionChecks.cs|Spiel|OK Talbote
-photo|Tal/Main.cs|Tal/InteractionChecks.cs|Spiel|OK Fotomodus
-queue|TalCore/GardenRun.cs|TalTests/GardenRunTests.cs|Kern|OK Arbeitsfolge ·
-feed|TalCore/Flock.cs|TalTests/FlockTests.cs|Kern|OK Hühner · Stallkauf
-spacing|Core/Planting.cs|TalTests/ContinuityTests.cs|Kern|OK Platzbedarf
-events|TalCore/Requests.cs|TalTests/RequestTests.cs|Kern|OK Dorfanfragen
-camera|Tal/CameraRig.cs|Tal/CameraChecks.cs|Spiel|OK Orbit
-landscape|Tal/VillageArchitecture.cs|Tal/Playthrough.cs|Spiel|OK Landhaus ·
-motion|Tal/WorkView.cs|Tal/WorkChecks.cs|Spiel|OK HANDARBEIT ·
-weather|TalCore/Irrigation.cs|TalTests/RainTests.cs|Kern|OK Regen ·
-sound|Tal/FarmAudio.cs|Tal/VillageChecks.cs|Spiel|OK Dorfklang ·
-ui|Tal/Journey.cs|Tal/QualityChecks.cs|Spiel|OK HOFWEGE ·
-layers|Tal/FieldMap.cs|Tal/QualityChecks.cs|Spiel|OK WASSERKARTE ·
-save|TalCore/ValleyStore.cs|TalTests/StoreTests.cs|Kern|OK Speicherung
-legacy|TalCore/ValleyStore.cs|TalTests/VillageTests.cs|Kern|OK Dorfbestand ·
-export|Core/Profiles.cs|Checks/Program.cs|Alt|OK 11
-core|TalCore/Valley.cs|TalTests/PlayTests.cs|Kern|OK Eckgarten
-registry|Tools/register3d.py|Tools/check_registry.py|Register|OK Register
-lab|TalTests/RouteTrials.cs|TalTests/Program.cs|Kern|Erntewege · L-Umriss mit Kurvenweg · Kapazität 24
-windows|TalTests/Build-Weitental.ps1|TalTests/check_package.py|Paket|OK Windows x64
-fields|Tal/Controls.cs|Tal/QualityChecks.cs|Spiel|OK DOSIERUNG ·
-draft|Tal/HarvestPanel.cs|Tal/HarvestChecks.cs|Spiel|OK ERNTEWEGE ·
-desk|Tal/Layout.cs|Tal/InteractionChecks.cs|Spiel|OK Bedienung
-keys|Tal/Access.cs|Tal/CameraChecks.cs|Spiel|OK Touchpad
-context|Tal/Access.cs|Tal/InteractionChecks.cs|Spiel|OK Bedienung
-selection|TalCore/Shapes.cs|Tal/InteractionChecks.cs|Spiel|OK Bedienung
-tips|TalCore/Opportunities.cs|Tal/QualityChecks.cs|Spiel|OK HOFWEGE ·
-notice|TalCore/Guidance.cs|TalTests/GuideTests.cs|Kern|OK Hofpost ·
-find|TalCore/DiscoverySearch.cs|TalTests/GuideTests.cs|Kern|OK Suche ·
-stock|Tal/Operations.cs|Tal/InteractionChecks.cs|Spiel|OK Bedienung
-handles|Tal/Handles.cs|Tal/SketchChecks.cs|Spiel|OK Eckpunkte ·
-cache|Tal/Controls.cs||Code|
-needs|TalCore/Rest.cs|TalTests/ClockTests.cs|Kern|OK Ruhezeit
-square|TalCore/Neighbourhood.cs|Tal/VillageChecks.cs|Spiel|OK Dorfleben ·
-waters|TalCore/Fishing.cs|TalTests/FishingTests.cs|Kern|OK Teichstart ·
-flora|Tal/PlantBook.cs|Tal/BotanyChecks.cs|Spiel|OK PFLANZENBUCH ·
-studio|Tools/pflanzen.py||Code|
-pack|TalCore/Packaging.cs|TalTests/ContentTests.cs|Kern|OK Apfelmus ·
-night18|TalCore/FarmReview.cs|Tal/FreightChecks.cs|Spiel|OK ÜBERBLICK ·
-rot18|TalCore/Recycling.cs|TalTests/LogisticsTests.cs|Kern|OK Reststoffe ·
-power18|TalCore/ColdChain.cs|TalTests/LogisticsTests.cs|Kern|OK Kühlkette ·
-book18|TalCore/FarmReview.cs|TalTests/LogisticsTests.cs|Kern|OK Hofbuch ·
-scenario|Tal/ReferenceFarm.cs|Tal/VisualChecks.cs|Szenario|OK SCHAUGARTEN ·
-trial21|TalCore/Trials.cs|Tal/QualityChecks.cs|Spiel|OK BEETVERGLEICH ·
-finance21|TalCore/Financing.cs|Tal/QualityChecks.cs|Spiel|OK HOFKASSE ·
-retail21|TalCore/Provision.cs|TalTests/ProvisionTests.cs|Kern|OK Ladungsgrenzen ·
-nursery22|TalCore/Nursery.cs|TalTests/HallTests.cs|Kern|OK GARTENCENTER ·
+# Schlüssel|Quellpfad unter native|Prüfdatei|Art|Zeilenanfang|Prüfmethode (C#)
+start|TalCore/Valley.cs|Tal/Playthrough.cs|Spiel|OK WEITENTAL · Klickfolge|Play
+clock|TalCore/Activity.cs|Tal/InteractionChecks.cs|Spiel|OK Ausruhen|InteractionChecks
+land|TalCore/Valley.cs|TalTests/ExpansionTests.cs|Kern|OK Ein Hof|Run
+seed|TalCore/Neighbourhood.cs|TalTests/VillageTests.cs|Kern|OK Ortsbild ·|Run
+terrain|TalCore/Terrain.cs|Tal/EarthChecks.cs|Spiel|OK Erdarbeiten|EarthChecks
+access|TalCore/Footprint.cs|TalTests/BearingTests.cs|Kern|OK Winkel ·|Run
+module|TalCore/Valley.cs|Tal/BuildingChecks.cs|Spiel|OK Baulage ·|BearingChecks
+lane|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Kern|OK Streckenbau|Run
+sketch|TalCore/Blueprints.cs|Tal/SketchChecks.cs|Spiel|OK Blaupausen|SketchChecks
+route|TalCore/WayMap.cs|TalTests/WayTests.cs|Kern|OK Wege|Run
+beds|TalCore/Shapes.cs|TalTests/ShapeTests.cs|Kern|OK Beetplanung|Run
+grow|TalCore/Activity.cs|TalTests/PlayTests.cs|Kern|OK Reihenbeete|Run
+zone|TalCore/Zone.cs|TalTests/ZoneTests.cs|Kern|OK Beetgruppen|Run
+apple|TalCore/Orchard.cs|TalTests/OrchardTests.cs|Kern|OK Apfelbaum|Run
+crop|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kern|OK Kulturfolge ·|Run
+names|TalCore/PlantAtlas.cs|TalTests/BotanyTests.cs|Kern|OK Pflanzenbuch ·|Index
+soil|Core/Cultivation.cs|TalTests/GardenTrials.cs|Kern|OK Konkurrenz|Competition
+water|TalCore/Irrigation.cs|Tal/QualityChecks.cs|Spiel|OK DOSIERUNG ·|QualityChecks
+rain|TalCore/WaterWorks.cs|Tal/QualityChecks.cs|Spiel|OK WASSERBUCH ·|MixtureChecks
+glass|TalCore/Activity.cs|TalTests/TerrainTests.cs|Kern|OK Gewächshaus|Run
+flock|TalCore/Flock.cs|TalTests/FlockTests.cs|Kern|OK Legehennen|MarketSeasons
+young|TalCore/Flock.cs|TalTests/FlockTests.cs|Kern|OK Hühner · Stallkauf|Run
+avatar|Tal/Main.cs|Tal/Playthrough.cs|Spiel|OK ZONEN UND PROFILE|Play
+staff|TalCore/Activity.cs|Tal/FarmPlaythrough.cs|Spiel|OK BETRIEB|NewFarmChecks
+haul|TalCore/Hauling.cs|TalTests/HaulTests.cs|Kern|OK Warentransport|Run
+cart|TalCore/Hauling.cs|TalTests/RouteTrials.cs|Kern|OK Ernteprognose · Rechteck auf Wiese · 24|Measure
+expiry|TalCore/LotReview.cs|Tal/QualityChecks.cs|Spiel|OK PRÜFPLAN ·|InspectionChecks
+dispatch|TalCore/Hauling.cs|TalTests/DispatchTests.cs|Kern|OK Marktlieferung|Run
+market|TalCore/Activity.cs|Tal/FarmPlaythrough.cs|Spiel|OK Hofpreis|NewFarmChecks
+price|TalCore/Households.cs|TalTests/PriceTests.cs|Kern|OK Haushalte|Budgets
+contracts|Tal/VillageMarket.cs|Tal/InteractionChecks.cs|Spiel|OK Dorfhandel|InteractionChecks
+storage|TalCore/Valley.cs|TalTests/TerrainTests.cs|Kern|OK Gelände|Run
+balance|Core/Euro.cs|TalTests/PriceTests.cs|Kern|OK Centpreise|Run
+kitchen|TalCore/Workshop.cs|TalTests/WorkshopTests.cs|Kern|OK Küche|Run
+npc|TalCore/Neighbourhood.cs|TalTests/VillageTests.cs|Kern|OK Tageswege ·|Run
+paper|TalCore/Edition.cs|TalTests/ContinuityTests.cs|Kern|OK Tagesausgabe|Run
+advice|TalCore/Edition.cs|Tal/InteractionChecks.cs|Spiel|OK Talbote|InteractionChecks
+photo|Tal/Main.cs|Tal/InteractionChecks.cs|Spiel|OK Fotomodus|InteractionChecks
+queue|TalCore/GardenRun.cs|TalTests/GardenRunTests.cs|Kern|OK Arbeitsfolge ·|Run
+feed|TalCore/Flock.cs||Verweis|young|
+spacing|Core/Planting.cs|TalTests/ContinuityTests.cs|Kern|OK Platzbedarf|Run
+events|TalCore/Requests.cs|TalTests/RequestTests.cs|Kern|OK Dorfanfragen|Run
+camera|Tal/CameraRig.cs|Tal/CameraChecks.cs|Spiel|OK Orbit|CameraChecks
+landscape|Tal/VillageArchitecture.cs|Tal/CameraChecks.cs|Spiel|OK Landhaus ·|CameraChecks
+motion|Tal/WorkView.cs|Tal/WorkChecks.cs|Spiel|OK HANDARBEIT ·|WorkChecks
+weather|TalCore/Irrigation.cs|TalTests/RainTests.cs|Kern|OK Regen ·|Run
+sound|Tal/FarmAudio.cs|Tal/VillageChecks.cs|Spiel|OK Dorfklang ·|VillageChecks
+ui|Tal/Journey.cs|Tal/QualityChecks.cs|Spiel|OK HOFWEGE ·|JourneyChecks
+layers|Tal/FieldMap.cs|Tal/QualityChecks.cs|Spiel|OK WASSERKARTE ·|MixtureChecks
+save|TalCore/ValleyStore.cs|TalTests/StoreTests.cs|Kern|OK Speicherung|Run
+legacy|TalCore/ValleyStore.cs|TalTests/VillageTests.cs|Kern|OK Dorfbestand ·|Run
+export|Core/Profiles.cs|Checks/Program.cs|Alt|OK 11|<Main>$
+core|TalCore/Valley.cs|TalTests/PlayTests.cs|Kern|OK Eckgarten|Run
+registry|Tools/register3d.py|Tools/check_registry.py|Register|OK Register|
+lab|TalTests/RouteTrials.cs|TalTests/RouteTrials.cs|Kern|OK Ernteprognose · L-Umriss mit Kurvenweg · 24|Measure
+windows|TalTests/Build-Weitental.ps1|TalTests/check_package.py|Paket|OK Windows x64|
+fields|Tal/Controls.cs||Verweis|water|
+draft|Tal/HarvestPanel.cs|Tal/HarvestChecks.cs|Spiel|OK ERNTEWEGE ·|HarvestChecks
+desk|Tal/Layout.cs|Tal/InteractionChecks.cs|Spiel|OK Bedienung|InteractionChecks
+keys|Tal/Access.cs|Tal/CameraChecks.cs|Spiel|OK Touchpad|CameraChecks
+context|Tal/Access.cs||Verweis|desk|
+selection|TalCore/Shapes.cs||Verweis|desk|
+tips|TalCore/Opportunities.cs||Verweis|ui|
+notice|TalCore/Guidance.cs|TalTests/GuideTests.cs|Kern|OK Hofpost ·|Run
+find|TalCore/DiscoverySearch.cs|TalTests/GuideTests.cs|Kern|OK Suche ·|Run
+stock|Tal/Operations.cs||Verweis|desk|
+handles|Tal/Handles.cs|Tal/SketchChecks.cs|Spiel|OK Eckpunkte ·|PointChecks
+cache|Tal/Controls.cs||Code||
+needs|TalCore/Rest.cs|TalTests/ClockTests.cs|Kern|OK Ruhezeit|Run
+square|TalCore/Neighbourhood.cs|Tal/VillageChecks.cs|Spiel|OK Dorfleben ·|VillageChecks
+waters|TalCore/Fishing.cs|TalTests/FishingTests.cs|Kern|OK Teichstart ·|FromScratch
+flora|Tal/PlantBook.cs|Tal/BotanyChecks.cs|Spiel|OK PFLANZENBUCH ·|BotanyChecks
+studio|Tools/pflanzen.py||Code||
+pack|TalCore/Packaging.cs|TalTests/ContentTests.cs|Kern|OK Apfelmus ·|Run
+night18|TalCore/FarmReview.cs|Tal/FreightChecks.cs|Spiel|OK ÜBERBLICK ·|FreightChecks
+rot18|TalCore/Recycling.cs|TalTests/LogisticsTests.cs|Kern|OK Reststoffe ·|WasteCycle
+power18|TalCore/ColdChain.cs|TalTests/LogisticsTests.cs|Kern|OK Kühlkette ·|Refrigeration
+book18|TalCore/FarmReview.cs|TalTests/LogisticsTests.cs|Kern|OK Hofbuch ·|ReviewTests
+scenario|Tal/ReferenceFarm.cs|Tal/VisualChecks.cs|Szenario|OK SCHAUGARTEN ·|GraphicsChecks
+trial21|TalCore/Trials.cs|Tal/QualityChecks.cs|Spiel|OK BEETVERGLEICH ·|FieldChecks
+finance21|TalCore/Financing.cs|Tal/QualityChecks.cs|Spiel|OK HOFKASSE ·|CreditChecks
+retail21|TalCore/Provision.cs|TalTests/ProvisionTests.cs|Kern|OK Ladungsgrenzen ·|Run
+nursery22|TalCore/Nursery.cs|TalTests/HallTests.cs|Kern|OK GARTENCENTER ·|GardenCentre
+monitor|Tal/RenderMonitor.cs|Tal/VisualChecks.cs|Spiel|OK GRAFIK ·|GraphicsChecks
+lotplay|TalCore/Valley.cs|Tal/FarmPlaythrough.cs|Spiel|OK HOF ·|NewFarmChecks
+coopplay|TalCore/Flock.cs||Verweis|staff|
+homeplay|TalCore/Hauling.cs|Tal/HarvestChecks.cs|Spiel|OK ERNTEKORB ·|HarvestChecks
+hallplay|TalCore/ShopFloor.cs|Tal/HallChecks.cs|Spiel|OK MARKTHALLE 3D ·|HallChecks
+credit|TalCore/Financing.cs|TalTests/FinanceTests.cs|Kern|OK Hofkasse ·|Run
+repay|TalCore/Financing.cs|TalTests/FinanceTests.cs|Kern|OK Raten ·|Terms
+rescue|TalCore/Buyback.cs|TalTests/FinanceTests.cs|Kern|OK Sanierung ·|Risk
+morning|TalCore/MorningRound.cs|Tal/MorningChecks.cs|Spiel|OK MORGENRUNDE 3D ·|MorningChecks
+reserve|TalCore/MorningRound.cs|TalTests/MorningTests.cs|Kern|OK MORGEN Wasser ·|ExactWater
+care|TalCore/MorningRound.cs|TalTests/MorningTests.cs|Kern|OK MORGEN Pflege ·|Preferences
+pea|TalCore/MorningRound.cs|TalTests/MorningTests.cs|Kern|OK MORGEN Weg ·|Market
+garden|TalCore/GardenRun.cs|TalTests/GardenRunTests.cs|Kern|OK Gießplan ·|WaterPlans
+offer|TalCore/BuyerChoice.cs|Tal/FreightChecks.cs|Spiel|OK GEBOTE ·|FreightChecks
+shelves|TalCore/MarketHall.cs|TalTests/HallTests.cs|Kern|OK MARKTHALLE ·|Run
+list|TalCore/ShoppingRoute.cs|Tal/HallChecks.cs|Spiel|OK LISTE 3D ·|HallChecks
+round|TalCore/ShoppingRoute.cs|TalTests/HallTests.cs|Kern|OK RUNDGANG ·|MarketTours
+remain|TalCore/ShoppingRoute.cs|Tal/HallChecks.cs|Spiel|OK REST 3D ·|HallChecks
+kits|TalCore/Assembly.cs|Tal/HallChecks.cs|Spiel|OK BAUPLATZ 3D ·|HallChecks
+order|TalCore/Provision.cs|Tal/ShopChecks.cs|Spiel|OK FACHMARKT 3D ·|ShopChecks
+gloss|TalCore/Glossary.cs|Tal/HallChecks.cs|Spiel|OK ORIENTIERUNG 3D ·|HallChecks
+learn|TalCore/Walkthrough.cs|Tal/HallChecks.cs|Spiel|OK HILFE 3D ·|HallChecks
+recipe|TalCore/WaterWorks.cs|TalTests/WaterBookTests.cs|Kern|OK Wasserweg ·|Transport
+blend|TalCore/WaterQuality.cs|TalTests/WaterBookTests.cs|Kern|OK Wassermischung ·|Mix
+samples|TalCore/WaterWorks.cs|TalTests/WaterBookTests.cs|Kern|OK Wasserproben ·|Control
+effects|TalCore/WaterQuality.cs|TalTests/TrialTests.cs|Kern|OK Erntevergleich ·|Run
+flow|TalCore/WaterQuality.cs|TalTests/WaterBookTests.cs|Kern|OK Wasserbilanz ·|Cycles
+supplier|TalCore/Provision.cs|TalTests/ProvisionTests.cs|Kern|OK FACHMARKT ·|Run
+batch|TalCore/Provision.cs|TalTests/ProvisionTests.cs|Kern|OK Sammelbestellung ·|Run
+stress|TalCore/WaterQuality.cs|TalTests/WaterBookTests.cs|Kern|OK Salzstress ·|Effects
+workplan|TalCore/GardenRun.cs|Tal/WorkChecks.cs|Spiel|OK GARTENROUTE ·|WorkChecks
+prices|TalCore/Activity.cs|TalTests/PriceTests.cs|Kern|OK Preisstaffel ·|Pricing
+saleplan|TalCore/SalesRoutes.cs|Tal/FreightChecks.cs|Spiel|OK ABSATZWEGE ·|FreightChecks
+seedplan|TalCore/SeedDemand.cs|TalTests/HallTests.cs|Kern|OK SAATBEDARF ·|SeedPlans
+cartlist|TalCore/ShoppingRoute.cs|TalTests/HallTests.cs|Kern|OK MARKTLISTE ·|FullAssortment
+history|TalCore/Walkthrough.cs|TalTests/HallTests.cs|Kern|OK LERNFORTSCHRITT ·|Lessons
