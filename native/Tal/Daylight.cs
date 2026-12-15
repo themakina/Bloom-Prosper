@@ -38,6 +38,7 @@ public partial class WorldView
         Eye.Far=settings[Choice.View] switch{0=>210,1=>360,2=>465,_=>550};
         weather.Configure(settings[Choice.Weather],settings[Choice.Clouds]!=0);
         land.Density(settings[Choice.Grass]);
+        PlantQuality(settings[Choice.Plants]);
         lens.Configure(Eye,settings);
     }
 
@@ -68,6 +69,9 @@ public partial class WorldView
         env.FogDensity=.00128f+.00145f*overcast+.0068f*mist+.00058f*gold;
         env.FogHeightDensity=.0085f*mist+sky.Morning*.00085f*(1-.6f*overcast);
         weather.SkyLight(sky,overcast,Eye.Far);
+        // Keep cultivar, grass and tree responses aligned with the same weather.
+        float wind=v.F.Weather switch{"rain"=>1.19f,"snow"=>.76f,"cloud"=>.66f,"mist"=>.19f,_=>.44f};
+        Crops.Breeze(new(wind,Mathf.Round(weather.Rain*10)*.1f,v.F.Season==3?1:0,v.F.Weather=="snow"?1:0));
         lens.Frame(Eye,radius,Photograph,dt);
         return day;
     }

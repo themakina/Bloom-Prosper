@@ -1,0 +1,105 @@
+using Godot;
+using V=Godot.Vector3;
+using static System.MathF;
+namespace Tal;
+
+public static partial class Crops
+{
+    sealed partial class Geometry
+    {
+        readonly List<Vector2> bladeCoordinates=[],surfaceType=[];
+        float flexibility;
+        string habit="";
+        const int Pod=3;
+
+        // Specimen-specific edge profile, with a second midrib-to-edge interval
+        // in close-up. The distance index buffer preserves the leaf outline.
+        void Leaf(V basePoint,V d,float reach,float width,float height,float arch,float curl,
+                  Color color,float ruffle=.09f,int segments=6)
+        {
+            V side=new(-d.Z,0,d.X);
+            float tilt=Rand(-.28f,.28f),edge=Rand(-1,1);
+            float tipTwist=Rand(-.28f,.28f);
+            float asymmetry=Rand(-.08f,.08f);
+            float weight=Rand(.92f,1.08f);
+            bool brassica=habit is "kale" or "kohlrabi" or "radish";
+            bool lobed=habit is "zucchini" or "pumpkin";
+            bool folded=habit is "lettuce" or "chard" or "kale";
+            bool tiny=reach<.078f||width<.022f;
+            int steps=tiny?2:4;
+            int stride=steps+1;
+            if(!tiny&&(ruffle>.17f||lobed))segments=Math.Max(segments,10);
+            int start=positions.Count;
+            for(int i=0;i<=segments;i++){
+                float t=i/(float)segments;
+                float shape=Pow(Max(0,Sin(PI*t)),folded?.57f:lobed?.64f:.77f);
+                if(brassica)shape*=.46f+.9f*t;
+                if(lobed)shape*=1.24f-.61f*t;
+                if(habit=="lettuce")shape=(.74f+.76f*t)*Pow(shape,.76f);
+                if(habit=="sunflower")shape*=1.33f-.79f*t;
+                float span=width*(.024f+shape);
+                var along=(d*reach+Up*(height+arch*(4-8*t))).Normalized();
+                var top=side.Cross(along).Normalized();
+                var mid=basePoint+d*(t*reach)+Up*(height*t+arch*4*t*(1-t))
+                    +side*(asymmetry*width*Sin(t*PI))+top*(.012f*width*Sin(t*Tau+edge));
+                var rib=Tint(color,weight*(.67f+.44f*t));
+                for(int j=0;j<=steps;j++){
+                    float k=2f*j/steps-1;
+                    float signed=Sign(k);
+                    float wing=Abs(k);
+                    float flutter=Sin((folded?31:21)*t+k*1.1f+edge);
+                    float teeth=lobed?.22f*Cos(6*PI*t+signed*.6f):0;
+                    float reachSide=k*span*(1+wing*(teeth+ruffle*(.48f*flutter-.22f))+asymmetry*signed);
+                    float twist=tilt+t*tipTwist+edge*.11f*Sin(4*t);
+                    float curve=k*(twist+k*curl)+wing*wing*ruffle*flutter*(folded?.86f:.58f);
+                    float bump=wing==0?.043f:wing<1?-.056f:0;
+                    var p=mid+side*reachSide+top*(span*(curve+bump));
+                    var n=(top-side*(twist+k*curl*1.68f+wing*ruffle*flutter)).Normalized();
+                    var c=wing==0?rib.Lerp(new("eadc92"),.11f):Tint(rib,.989f+k*.047f+.031f*flutter);
+                    Add(p,n,c,new(k,t),1);
+                }
+                if(i==0)continue;
+                int a=start+i*stride;
+                for(int j=0;j<steps;j++)Quad(a+j,a+j+1,a+j+1-stride,a+j-stride,true,false);
+                if(i%2==0||i==segments){
+                    int last=a-stride*(i%2==0?2:1);
+                    Quad(a,a+steps,last+steps,last,false,true);
+                }
+            }
+        }
+
+        // Separate paired cotyledons, the first whorl and the narrow arch of an allium.
+        void Seedling(V p,float angle,string key)
+        {
+            var top=p+Up*Rand(.081f,.106f);
+            var (reach,width,green)=key switch{
+                "carrot"=>(.048f,.006f,new Color("78a439")),
+                "lavender"=>(.039f,.013f,new Color("80a585")),
+                "sunflower" or "pumpkin" or "zucchini"=>(.099f,.05f,new Color("729c36")),
+                "pea" or "bean"=>(.068f,.037f,new Color("82af3d")),
+                "tomato"=>(.072f,.017f,new Color("6b9431")),
+                "beet" or "chard"=>(.058f,.016f,new Color("76843f")),
+                _=>(.055f,.029f,new Color("8cb741"))
+            };
+            Color stem=key is "beet" or "chard"?new("b3435f"):new("72982c");
+            if(key=="chive"){
+                for(int j=0;j<4;j++){
+                    var elbow=p+Up*Rand(.12f,.18f)+Dir(angle+j)*.021f;
+                    Stalk(p,elbow,.0037f,.0028f,green);
+                    Stalk(elbow,elbow+Dir(angle+j)*.018f-Up*.026f,.0027f,.0009f,green);
+                }
+                return;
+            }
+            Stalk(p,top,.0052f,.0033f,stem);
+            for(int k=0;k<2;k++)Leaf(top,Dir(angle+k*PI),reach,width,Rand(.011f,.027f),.018f,.17f,green,.027f,4);
+            var bud=top+Up*.018f;
+            Stalk(top,bud,.003f,.0021f,stem);
+            for(int i=0;i<2;i++){
+                var d=Dir(angle+1.57f+PI*i);
+                if(key=="carrot"){
+                    for(int f=-1;f<=1;f++)Blade(bud,Up*.08f+d*.031f+d.Cross(Up)*(.014f*f),.005f,green);
+                }else Leaf(bud,d,reach*.67f,width*.79f,i==0?.072f:.049f,.016f,-.21f,Tint(green,1.07f),.11f,4);
+            }
+        }
+    }
+}

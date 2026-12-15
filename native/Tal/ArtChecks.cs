@@ -23,3 +23,51 @@ public partial class Main
         GD.Print($"OK SONNENBOGEN · {count} Zeiten, vier Jahreszeiten, fünf Kalenderlängen und Übergang am Jahresende");
     }
 }
+
+public partial class Main
+{
+    void SpecimenChecks()
+    {
+        var before=ValleyStore.Encode(V);
+        var forms=new HashSet<(int,float)>();
+        int stages=0;
+        foreach(string key in CropsList){
+            for(int stage=0;stage<=4;stage++){
+                var bed=Crops.Model(key,stage,false,false,0,0);
+                var plant=bed.GetNodeOrNull<MeshInstance3D>("Kultur");
+                if(stage==0){
+                    Must(plant==null,"Keine vorzeitige Keimung");
+                    bed.Free();continue;
+                }
+                var mesh=(ArrayMesh)plant!.Mesh;
+                using var arrays=mesh.SurfaceGetArrays(0);
+                var positions=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var details=arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
+                Must(positions.Length==details.Length&&details.Length>2&&positions.All(p=>p.IsFinite())
+                    &&details.All(d=>d.IsFinite()&&d.Y>0),"Endliche Pflanzengeometrie "+key);
+                Must(mesh.SurfaceGetArrayIndexLen(0)%3==0&&mesh.GetAabb().Size.Y>.026f,"Wuchsform "+key);
+                if(stage==4)forms.Add((positions.Length,mesh.GetAabb().Size.Y));
+                var copy=Crops.Model(key,stage,false,false,0,0);
+                Must(copy.GetNode<MeshInstance3D>("Kultur").Mesh==mesh,"Geteiltes Kulturmodell");
+                copy.Free();bed.Free();stages++;
+            }
+        }
+        Must(forms.Count==CropsList.Length,"Kulturen identisch");
+        var valley=Example();
+        var t=valley.F.Tiles.First();
+        t.Crop="bean";t.Age=1;t.Exposure=t.Ripening=0;
+        t.Water=t.Soil.Deficit=false;t.Soil.Moisture=0;
+        var a=Crops.Condition(valley,t,false);
+        Must((a&LeafState.Dry)!=0,"Trockenstress");
+        t.Water=true;t.Soil.Deficit=true;valley.F.Options.Nutrients=true;
+        var ledger=valley.S.Water.Quality??=new WaterLedger();
+        ledger.Root[t.Id]=WaterValues.CropLimit(t.Crop)!.Value*6.4m;
+        Must(Crops.Condition(valley,t,false)==LeafState.Hungry,"Grenzwert inklusive");
+        ledger.Root[t.Id]+=.0001m;
+        Must(Crops.Condition(valley,t,false)==(LeafState.Hungry|LeafState.Saline),"Salzrand oberhalb Grenzwert");
+        t.Age=Tal.Valley.Content.Goods[t.Crop].Days;t.Ripening=2;
+        Must(Crops.Condition(valley,t,true)==(LeafState.Seed|LeafState.Glass|LeafState.Hungry),"Reife unter Glas");
+        Must(ValleyStore.Encode(V).SequenceEqual(before),"Darstellung änderte den Hof");
+        GD.Print($"OK BLATTPROBE · {forms.Count} Kulturen · {stages} Wuchsformen · Modellteilung, Saat, Trockenheit, Nährstoffe, Glas und EC-Grenze");
+    }
+}

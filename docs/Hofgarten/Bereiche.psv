@@ -172,3 +172,4 @@
 137|Kerntest|native/TalTests|CounselTests
 103 101|Client|native/Tal|SolarCycle SkyLight LensPass
 101 103 120|Clienttest|native/Tal|ArtChecks
+035 032 101|Client|native/Tal|LeafSurface LeafGeometry PlantDisplay

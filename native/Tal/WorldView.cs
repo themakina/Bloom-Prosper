@@ -217,21 +217,21 @@ public partial class WorldView : Node3D
         var lanes=sites.Where(b=>b.Kind is "path" or "fence").ToDictionary(b=>b.At,b=>b.Kind);
         SquareMeshes(v,lanes);
         var ids=sites.Select(x=>x.Id).ToHashSet();
-        foreach(int id in view.Keys.Where(k=>!ids.Contains(k)).ToArray()){view[id].model.QueueFree();view.Remove(id);topsoils.Remove(id);}
+        foreach(int id in view.Keys.Where(k=>!ids.Contains(k)).ToArray()){view[id].model.QueueFree();view.Remove(id);topsoils.Remove(id);RemovePlant(id);}
         var sale=new[]{v.Player,v.Helper}.Select(a=>a.Jobs.FirstOrDefault() is {Tool:"sell"} j&&a.At==j.Goal&&a.Next==null?j:null).FirstOrDefault(j=>j!=null);
         IndexPlots(v.Diary.Trials);
         var crops=v.F.Tiles.ToDictionary(t=>t.Id);
         foreach(var b in sites){
             if(!IndividualSquare&&b.Owner==1&&b.Kind is "path" or "border")continue;
             var bed=b.Grows?crops.GetValueOrDefault(b.Id):null;
-            int moisture=bed==null?0:(bed.Soil.Moisture+5)/10;
-            int stage=bed==null||bed.Crop==""?0:bed.Ready?4:bed.Age==0?0:Math.Clamp(1+bed.Age*3/Valley.Content.Goods[bed.Crop].Days,1,3);
+            int moisture=bed==null?0:(v.Game.Moisture(bed)+5)/10;
+            int stage=PhaseOf(bed);
             bool home=b.Kind is "hut" or "house" or "inn";
             int stock=home?v.AddressOf(b).ModelKey:b.Kind=="border"?v.F.Season*3+b.Id%3:b.Id==sale?.Id?sale.Units:0;
             if(b.Kind=="shed")stock=b.Bays+3*b.ExtraRows+(v.Cold(b.Id) is {} room?room.Solar?18:9:0);
             var orchard=b.Kind=="apple"?v.Fruit(b.Id):null;
             int mask=LinkMask(b,lanes);
-            string key=$"{(b.Kind=="hut"?v.Bin==null?0:v.Bin.Ready?3:v.Bin.Running?2:1:0)}:{(b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true)}:{b.Extension}:{b.ExtraRows}:{b.Skew}:{b.Pavers}:{mask}:{(b.Kind is "wood" or "apple" or "pot"?v.F.Season:0)}:{b.Cultivar}:{orchard?.Stage}:{orchard?.Fruit}:{b.At}:{b.Dir}:{bed?.Crop}:{bed?.Density}:{stage}:{bed?.Exposure}:{bed?.Soil.Deficit}:{bed?.Weed}:{stock}:{(b.Id==sale?.Id?sale.K:"")}";
+            string key=$"{(b.Kind=="hut"?v.Bin==null?0:v.Bin.Ready?3:v.Bin.Running?2:1:0)}:{(b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true)}:{b.Extension}:{b.ExtraRows}:{b.Skew}:{b.Pavers}:{mask}:{(b.Kind is "wood" or "apple" or "pot"?v.F.Season:0)}:{b.Cultivar}:{orchard?.Stage}:{orchard?.Fruit}:{b.At}:{b.Dir}:{bed?.Crop}:{bed?.Density}:{stage}:{bed?.Weed}:{stock}:{(b.Id==sale?.Id?sale.K:"")}";
             if(b.Kind=="yard"){
                 var plan=v.ConstructionPlan(b);
                 key+=$":yard:{plan.Step}:{plan.Parts.Sum(p=>p.Staged)}";
@@ -244,6 +244,7 @@ public partial class WorldView : Node3D
             if(arm!=default)key+=":"+arm;
             if(view.TryGetValue(b.Id,out var old)){
                 if(old.state==key){
+                    if(bed!=null&&stage>0)Tissue(v,bed,b.Kind=="glass");
                     if(bed!=null&&topsoils.TryGetValue(b.Id,out var cover)&&cover.level!=moisture){
                         cover.node.MaterialOverride=Crops.Topcoat(moisture);
                         topsoils[b.Id]=(cover.node,moisture);
@@ -273,12 +274,14 @@ public partial class WorldView : Node3D
                 pickupHatch=model.GetNode<MeshInstance3D>("Klappe");
             }
             if(b.Kind=="coop")model.AddChild(new BirdView{Name="Flock"});
+            if(b.Kind is "wood" or "apple")TreeQuality(model);
             if(bed!=null){
                 var crop=Crops.Model(bed.Crop,stage,false,bed.Weed,b.Id%3,bed.Density);model.AddChild(crop);
                 var soil=crop.GetNode<MeshInstance3D>("Krume");
                 soil.MaterialOverride=Crops.Topcoat(moisture);
                 topsoils[b.Id]=(soil,moisture);
-                if(bed.Exposure>=2||bed.Soil.Deficit)Crops.Stress(crop);
+                if(stage>0)Tissue(v,bed,b.Kind=="glass",crop.GetNode<MeshInstance3D>("Kultur"));
+                else RemovePlant(b.Id);
                 if(b.Kind=="glass")crop.Position=Vector3.Up*.28f;
                 if(arm!=default)model.AddChild(Architecture.PlotMarker(arm,b.Kind=="glass"));
             }
@@ -299,7 +302,7 @@ public partial class WorldView : Node3D
     }
     public void Display(Valley v,float dt,bool paused){
         if(seen!=v.Revision)Refresh(v);
-        if(!paused)clock+=dt;
+        if(!paused){clock+=dt;GrowShoots();}
         MoveHatch(v);
         if(intakeHandle is {} valve){
             float angle=v.Connected(intakeId)?0:Mathf.Pi*.5f;

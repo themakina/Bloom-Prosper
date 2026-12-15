@@ -54,11 +54,20 @@ public static class OrchardTree
         return result;
     }
 
+    static Vector4 air=new(.48f,0,0,0);
+    static Shader? canopyShader;
+    internal static void Breeze(Vector4 next)
+    {
+        air=next;
+        foreach(var style in Materials.Values)style.SetShaderParameter("air",air);
+    }
+
     static ShaderMaterial Material(int season)
     {
         if(Materials.TryGetValue(season,out var material))return material;
-        material=new ShaderMaterial { Shader=new Shader { Code=Canopy } };
+        material=new ShaderMaterial { Shader=canopyShader??=new Shader { Code=Canopy } };
         material.SetShaderParameter("season",season);
+        material.SetShaderParameter("air",air);
         Materials[season]=material;
         return material;
     }
@@ -67,6 +76,7 @@ public static class OrchardTree
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
         uniform int season;
+        uniform vec4 air;
         varying float coverage;
         varying vec3 local;
         void vertex(){
@@ -75,7 +85,9 @@ public static class OrchardTree
             vec3 world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
             vec2 pulse=vec2(dot(world,vec3(.62,.44,.28)),dot(world,vec3(-.72,.47,.33)));
             float gust=sin(1.34*TIME+pulse.x)+.31*sin(3.21*TIME+pulse.y*2.);
-            VERTEX.xz+=gust*COLOR.a*vec2(.068,.033);
+            float turn=sin(3.35*TIME+world.z*1.7+world.y*4.2);
+            VERTEX.xz+=gust*COLOR.a*vec2(.071,.034)*air.x;
+            VERTEX.y+=float(season>=0)*COLOR.a*COLOR.a*turn*.016*air.x;
             // Fade only obstacles between the eye and the ground target. A tree
             // under inspection remains visible. No per-tree per-frame scripts.
             vec3 eye=MAIN_CAM_INV_VIEW_MATRIX[3].xyz;
@@ -94,7 +106,7 @@ public static class OrchardTree
                 vec3 rust=mix(vec3(.71,.22,.075),vec3(.92,.66,.145),clamp(.19+UV.x*.84,0.,1.));
                 COLOR.rgb=rust*clamp(COLOR.g*1.65,.43,1.);
             }
-            COLOR.rgb*=season<0 && UV.y>1.5 ? .87 : .72;
+            COLOR.rgb*=season<0 && UV.y>1.5 ? .96 : .81;
             if(!OUTPUT_IS_SRGB) COLOR.rgb=pow(COLOR.rgb,vec3(2.2));
         }
         void fragment(){
@@ -111,10 +123,13 @@ public static class OrchardTree
             if(season>=0) {
                 float vein=pow(max(1.-abs(UV.y),0.),9.);
                 float rib=sin(36.*local.y+64.*local.z+24.*local.x+abs(UV.y)*4.);
-                ink*=.97+.16*vein+.058*rib;
+                ink*=.96+.19*vein+.057*rib;
+                BACKLIGHT=ink*.18;
+                ink+=vec3(.043,.061,.019)*pow(1.-clamp(abs(dot(VIEW,NORMAL)),0.,1.),3.);
             }
-            ALBEDO=ink;
-            ROUGHNESS=fruit?.39:(season<0?.84:.77);
+            float frost=air.w*smoothstep(.72,.97,dot(NORMAL,VIEW_MATRIX[1].xyz));
+            ALBEDO=mix(ink*(1.-air.y*.078),vec3(.82,.87,.94),frost*.84);
+            ROUGHNESS=(fruit?.39:(season<0?.84:.77))-.18*air.y;
             SPECULAR=fruit?.39:(season<0?.12:.17);
         }
         """;

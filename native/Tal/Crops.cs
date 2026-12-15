@@ -11,10 +11,39 @@ public static partial class Crops
 {
     const float Step = 2.39996323f; // Golden angle between successive leaves.
     static readonly V Up = V.Up;
-    static readonly Dictionary<(int variant,bool wet,bool weeds,int across,int deep),ArrayMesh> Earth = [];
-    static readonly Dictionary<(string key,int stage,int variant,int density),ArrayMesh> Plants = [];
-    static Material? vegetation;
+    static readonly Nursery<(int variant,bool wet,bool weeds,int across,int deep)> Earth = new(220_000);
+    static readonly Nursery<(string key,int stage,int variant,int density)> Plants = new(1_240_000);
     static StandardMaterial3D? drySoil, wetSoil;
+
+    // Bounded by actual vertices. A change of scene must not pin every age,
+    // planting density and variety ever visited. Godot keeps live instances alive.
+    sealed class Nursery<TKey>(int limit) where TKey:notnull
+    {
+        readonly LinkedList<TKey> usage=new();
+        readonly Dictionary<TKey,(ArrayMesh Mesh,LinkedListNode<TKey> Entry,int Weight)> entries=[];
+        int vertices;
+        internal bool TryGetValue(TKey key,out ArrayMesh mesh)
+        {
+            if(!entries.TryGetValue(key,out var value)){mesh=null!;return false;}
+            usage.Remove(value.Entry);
+            usage.AddLast(value.Entry);
+            mesh=value.Mesh;
+            return true;
+        }
+        internal ArrayMesh this[TKey key]
+        {
+            set {
+                int weight=value.SurfaceGetArrayLen(0);
+                while(usage.First is {} head&&vertices+weight>limit){
+                    vertices-=entries[head.Value].Weight;
+                    usage.RemoveFirst();
+                    entries.Remove(head.Value);
+                }
+                entries.Add(key,(value,usage.AddLast(key),weight));
+                vertices+=weight;
+            }
+        }
+    }
 
     // Age, harvest eligibility and dampness are supplied by the simulation. No per-plant process.
     public static Node3D Model(string crop,int phase,bool wet,bool weeds,int variant)=>Model(crop,phase,wet,weeds,variant,0);
@@ -61,47 +90,6 @@ public static partial class Crops
         return -.012f+edge*(.113f-ridge+uneven);
     }
 
-    static Material Leaves()
-    {
-        if(vegetation is not null)return vegetation;
-        var foliage = new ShaderMaterial {
-            Shader = new Shader {
-                Code = """
-                shader_type spatial;
-                render_mode cull_disabled, diffuse_burley;
-                uniform float stress = 0.0;
-                uniform sampler2D flecks : source_color, repeat_enable, filter_linear_mipmap;
-                varying vec2 grain_uv;
-                void vertex() {
-                    grain_uv = VERTEX.xz * 1.65 + VERTEX.y * vec2(0.65, 1.3);
-                    vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-                    // Bases remain rooted. Movement is in world coordinates across rotated beds.
-                    float wave = sin(TIME * 1.83 + dot(world.xz, vec2(0.82, 0.39)));
-                    float ripple = sin(TIME * 3.27 + dot(world.xz, vec2(1.6, 1.03)));
-                    float sway = (wave + ripple * 0.28) * max(0.0, VERTEX.y - 0.13) * 0.031;
-                    VERTEX += transpose(mat3(MODEL_MATRIX)) * vec3(sway, 0.0, 0.42*sway);
-                    VERTEX.y -= stress * max(0.0,VERTEX.y - 0.14) * 0.13;
-                    COLOR.rgb = mix(COLOR.rgb, vec3(0.65,0.51,0.15), stress * smoothstep(0.2,0.8,COLOR.g)*0.46);
-                    COLOR.rgb *= mix(0.63, 0.87, smoothstep(0.08, 0.45, VERTEX.y));
-                    if (!OUTPUT_IS_SRGB) {
-                        COLOR.rgb = pow((COLOR.rgb + vec3(0.055)) / 1.055, vec3(2.4));
-                    }
-                }
-                void fragment() {
-                    float natural = texture(flecks, grain_uv).r;
-                    ALBEDO = COLOR.rgb * (0.79 + 0.25 * natural);
-                    ROUGHNESS = 0.76;
-                    SPECULAR = 0.22;
-                    BACKLIGHT = COLOR.rgb * 0.13;
-                }
-                """
-            }
-        };
-        foliage.SetShaderParameter("flecks", Soil(false).AlbedoTexture);
-        vegetation = foliage;
-        return vegetation;
-    }
-
     static StandardMaterial3D Soil(bool wet)
     {
         if((wet ? wetSoil : drySoil) is { } existing)return existing;
@@ -137,8 +125,12 @@ public static partial class Crops
         readonly List<Color> colors=[];
         readonly List<int> near=[], distant=[];
         float Rand(float a,float b)=>a+random.NextSingle()*(b-a);
-        int Add(V p,V n,Color c)
+        int Add(V p,V n,Color c,Vector2 uv=default,int kind=0)
         {
+            if(flexibility>0){
+                bladeCoordinates.Add(uv);
+                surfaceType.Add(new(kind,flexibility));
+            }
             positions.Add(p); normals.Add(n); colors.Add(c);
             return positions.Count-1;
         }
@@ -165,6 +157,10 @@ public static partial class Crops
             arrays[(int)Mesh.ArrayType.Index]=near.ToArray();
             if(material is StandardMaterial3D)
                 arrays[(int)Mesh.ArrayType.TexUV]=positions.ConvertAll(p=>new Vector2(p.X,p.Z)*.82f).ToArray();
+            if(flexibility>0){
+                arrays[(int)Mesh.ArrayType.TexUV]=bladeCoordinates.ToArray();
+                arrays[(int)Mesh.ArrayType.TexUV2]=surfaceType.ToArray();
+            }
             using var lods=new Godot.Collections.Dictionary();
             if(distant.Count>0 && distant.Count<near.Count)lods[.026f]=distant.ToArray();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,lods);
@@ -223,7 +219,7 @@ public static partial class Crops
             V a=axis.Cross(Abs(axis.Y)<.95f ? Up : V.Forward).Normalized();
             return(a,axis.Cross(a));
         }
-        void Stalk(V from,V to,float r,float end,Color c,bool detail=false)
+        void Stalk(V from,V to,float r,float end,Color c,bool detail=false, int organ=0)
         {
             var (a,b)=Basis((to-from).Normalized());
             int start=positions.Count;
@@ -231,7 +227,7 @@ public static partial class Crops
             for(int i=0;i<sides;i++){
                 float t=i*Tau/sides;
                 var n=a*Cos(t)+b*Sin(t);
-                Add(from+n*r,n,Tint(c,.74f));Add(to+n*end,n,c);
+                Add(from+n*r,n,Tint(c,.74f),default,organ);Add(to+n*end,n,c,default,organ);
             }
             for(int i=0;i<sides;i++){
                 int m=start+i*2,n=start+(i+1)%sides*2;
@@ -253,7 +249,7 @@ public static partial class Crops
                     var n=(direction*(rad*height)+axis*((h-taper*rad*rad)*radius)
                             -(v*Cos(a)-u*Sin(a))*(8*Cos(8*a)*lobes*rad*height)).Normalized();
                     var pos=p+axis*(height*h)+direction*(radius*rad*(1+g));
-                    Add(pos,n,Tint(c,(.88f+.14f*h)*(1+g)));
+                    Add(pos,n,Tint(c,(.88f+.14f*h)*(1+g)),new(i/(float)slices,j/(float)rings),2);
                 }
             }
             for(int j=1;j<=rings;j++)for(int i=0;i<slices;i++){
@@ -268,33 +264,6 @@ public static partial class Crops
                     int next=start+j*slices+(i+2)%slices;
                     Quad(b,next,next-span*slices,b-span*slices,false,true);
                 }
-            }
-        }
-// Curved midrib with independently curled, rippled margins.
-        void Leaf(V basePoint,V d,float reach,float width,float height,float arch,float curl,
-                  Color color,float ruffle=.09f, int segments=6)
-        {
-            V side = new(-d.Z,0,d.X);
-            float tilt=Rand(-.24f,.24f), edge=Rand(-1,1);
-            int start=positions.Count;
-            for(int i=0;i<=segments;i++){
-                float t=i/(float)segments;
-                var mid=basePoint+d*(t*reach)+Up*(height*t+arch*4*t*(1-t));
-                float span=width*(.036f+Pow(Max(0,Sin(PI*t)),.71f))*(i%2==0?1:1-ruffle);
-                var along=(d*reach+Up*(height+arch*(4-8*t))).Normalized();
-                var top=side.Cross(along).Normalized();
-                var rib=Tint(color,.64f+.52f*t);
-                for(int k=-1;k<=1;k++){
-                    float curve=k*(tilt+k*curl)+k*ruffle*Sin(15*t+k*2+edge);
-                    var p=mid+side*(span*k)+top*(span*curve);
-                    var n=(top-side*(tilt+k*curl*1.52f)).Normalized();
-                    Add(p,n,k==0 ? rib.Lerp(new("e2d798"),.13f) : Tint(rib,.98f+k*.055f));
-                }
-                if(i==0)continue;
-                int a=start+3*i;
-                Quad(a,a+1,a-2,a-3,true,false);
-                Quad(a+1,a+2,a-1,a-2,true,false);
-                if(i%2==0)Quad(a,a+2,a-4,a-6,false,true);
             }
         }
         void Blade(V root,V d,float width,Color color,bool detail=false)
@@ -322,6 +291,20 @@ public static partial class Crops
                 var tip=center+d*size*Rand(.88f,1.07f)+axis*size*Rand(-.22f,.14f);
                 var mid=center+d*size*.69f+axis*size*Rand(.012f,.114f);
                 int k=Add(center+d*disk*.74f,axis,count>=16 ? new Color("c76410") : Tint(color,.77f));
+                if(count>=16){
+                    // Asymmetrical ligules around the floret disk, two rows per ray.
+                    var ridge=axis*size*Rand(.035f,.066f);
+                    var skew=d*size*Rand(.075f,.161f);
+                    Add(mid-w,(axis-d*.21f).Normalized(),Tint(color,.89f));
+                    Add(tip-w*.48f-skew,axis,Tint(color,.96f));
+                    Add(tip+ridge*.43f,axis,color);
+                    Add(tip+w*.53f-skew*.72f,axis,Tint(color,.96f));
+                    Add(mid+w,(axis+d*.26f).Normalized(),Tint(color,.86f));
+                    Add(mid+ridge,axis,Tint(color,1.05f));
+                    for(int j=0;j<6;j++)Face(k+j,k+(j+1)%6,k+6,true,false);
+                    Quad(k,k+1,k+3,k+5,false,true);
+                    continue;
+                }
                 if(count==5){
                     // Rounded, overlapping strawberry blossom petals.
                     var lap=w*1.13f;
@@ -351,27 +334,19 @@ public static partial class Crops
 
         public ArrayMesh Grow(string key,int stage,int across,int deep)
         {
+            habit=key;
+            var spec=Valley.Atlas.Profiles[key];
+            flexibility=.049f-.022f*Math.Clamp(spec.Height/180f,0,1);
+            if(key is "pumpkin" or "zucchini" or "lettuce")flexibility*=.66f;
             for(int j=0;j<deep;j++)for(int i=0;i<across;i++){
                 // Changing the previous plant's geometry must never move its neighbours.
                 random=new Random(1451+variant*751+i*67+j*13);
                 float x=(i+.5f-across*.5f)*(1.77f/across)+Rand(-.023f,.023f);
                 float z=(j+.5f-deep*.5f)*(1.76f/deep)+Rand(-.026f,.026f);
                 var p=SoilPoint(x,z)-Up*.033f;
-                float s=(stage switch{1=>.24f,2=>.55f,3=>.83f,_=>1})*Rand(.93f,1.045f);
+                float s=(stage switch{1=>.26f,2=>.655f,3=>.875f,_=>1})*Rand(.89f,1.083f);
                 float a=Rand(0,Tau);
-                if(stage==1){
-                    var top=p+Up*Rand(.068f,.094f);
-                    Stalk(p,top,.005f,.004f,new("638326"));
-                    var (reach,width,green)=key switch{
-                        "carrot"=>(.037f,.007f,new Color("7cad3b")),
-                        "lavender"=>(.046f,.013f,new Color("80a585")),
-                        "sunflower" or "pumpkin"=>(.083f,.043f,new Color("729c36")),
-                        "tomato"=>(.073f,.018f,new Color("6b9431")),
-                        _=>(.055f,.027f,new Color("8cb741"))
-                    };
-                    for(int k=0;k<3;k++)Leaf(top,Dir(a+k*Step),reach,width,k==2?.057f:.029f,.013f,.18f,green,.023f,4);
-                    continue;
-                }
+                if(stage==1){Seedling(p,a,key);continue;}
                 switch(key){
                     case "radish": Roots(p,s,a,false,stage);break;
                     case "carrot": Roots(p,s,a,true,stage);break;
@@ -390,14 +365,14 @@ public static partial class Crops
         {
             float radius=(carrot?.045f:.062f)*s;
             if(stage>=3){
-                Bulb(p+Up*radius*.14f,Up,radius,radius*1.24f,carrot?new("f48322"):new("dd2650"),10,6,.16f);
+                Bulb(p+Up*radius*.14f,Up,radius,radius*1.24f,carrot?new("f48322"):new("bc2343"),10,6,.16f);
                 p+=Up*radius*1.05f;
             }
             for(int i=0;i<6;i++){
                 var d=Dir(angle+Step*i);
                 float h=s*(carrot?Rand(.23f,.405f):Rand(.13f,.23f));
                 var stem=(d*(s*Rand(.058f,.138f))+Up*h);
-                var c=Tint(carrot?new("59933d"):new("70a335"),Rand(.87f,1.12f));
+                var c=Tint(carrot?new("59933d"):new("6d9b43"),Rand(.87f,1.12f));
                 if(!carrot){
                     var tip=p+stem*.47f;
                     Stalk(p,tip,.0044f*s,.0033f*s,c);
@@ -424,7 +399,7 @@ public static partial class Crops
             for(int i=0;i<17;i++){
                 float t=i/16f;
                 var d=Dir(angle+i*Step);
-                var color=new Color("408232").Lerp(new("c2d353"),t);
+                var color=new Color("408232").Lerp(new("b1c651"),t);
                 float width=.109f-.045f*t;
                 Leaf(p+Up*(.071f*s*t),d,s*(.213f-.19f*t),width*s,s*(.083f+.066f*t),
                     s*(.138f-.081f*t),.55f,Tint(color,Rand(.93f,1.06f)),.25f,8);
@@ -472,13 +447,13 @@ public static partial class Crops
                 }
             }
         }
-void Tomatoes(V p,float s,float angle,int stage)
+        void Tomatoes(V p,float s,float angle,int stage)
         {
             V main=p;
             Color green=new("447633");
             for(int j=0;j<9;j++){
                 var d=Dir(angle+j*Step);
-                var next=p+(Up*(j+1)*.119f+d*.048f)*s;
+                var next=p+(Up*(j+1)*.134f+Dir(angle+.29f*j)*(.017f*(j+1))+d*.012f)*s;
                 Stalk(main,next,s*(.021f-j*.0017f),s*(.019f-j*.0017f),green);
                 main=next;
                 if(j==0)continue;
@@ -504,7 +479,7 @@ void Tomatoes(V p,float s,float angle,int stage)
                         Flower(tip,(d+Up*.25f).Normalized(),.048f*s,6,new("ffc834"),new("b88012"));
                         continue;
                     }
-                    var c=stage==3?new Color("96ab37"):k==1?new Color("f45322"):new Color("cb2721");
+                    var c=stage==3?new Color("96ab37"):k==1?new Color("dc5026"):new Color("b72b1b");
                     float r=Rand(.056f,.071f)*s*(stage==3?.66f:1);
                     Bulb(tip-Up*r*.7f,Up,r,.89f*r,c,12,6);
                     for(int q=0;q<5;q++)Blade(tip+Up*.16f*r,(Dir(q*Tau/5)*.8f-Up*.23f)*r,.15f*r,new("577529"));

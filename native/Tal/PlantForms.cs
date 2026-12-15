@@ -5,17 +5,9 @@ namespace Tal;
 
 public static partial class Crops
 {
-    // One additional shared material. It never mutates the neighbouring
-    // healthy instance's material, nor the shape cached for that species.
-    static ShaderMaterial? stressed;
-    internal static void Stress(Node3D bed){
-        var greens=bed.GetNodeOrNull<MeshInstance3D>("Kultur");
-        if(greens==null)return;
-        if(stressed==null){
-            stressed=(ShaderMaterial)Leaves().Duplicate();
-            stressed.SetShaderParameter("stress",1f);
-        }
-        greens.MaterialOverride=stressed;
+    internal static void Stress(Node3D bed)
+    {
+        if(bed.GetNodeOrNull<MeshInstance3D>("Kultur") is {} plant)Dress(plant,LeafState.Exposed);
     }
 
     sealed partial class Geometry
@@ -112,12 +104,18 @@ public static partial class Crops
                     if(i<2||stage<3)continue;
                     if(stage==3||i==5)Flower(end,(Up+d).Normalized(),.028f*s,5,new(pea?"fff6e6":"ddaedb"),new("ddb85b"));
                     else {
-                        var elbow=end+(d*.024f-Up*.076f)*s;var tip=elbow+(d*.039f-Up*.081f)*s;
-                        Color c=Tint(new(pea?"8bac31":"538529"),Rand(.94f,1.17f));
-                        Stalk(end,elbow,.007f*s,.015f*s,c);
-                        Stalk(elbow,tip,.015f*s,.003f*s,c);
-                        if(pea)for(int m=0;m<5;m++)
-                            Bulb(end.Lerp(tip,(m+1)/6f),Up,.013f*s,.015f*s,Tint(c,1.14f),6,4,detail:true);
+                        Color c=Tint(new(pea?"84a338":"538529"),Rand(.87f,1.09f));
+                        // Each cross section follows the enclosing pod. The beans
+                        // form subtle swellings in the two valves, never loose beads.
+                        V last=end;
+                        float radius=.003f*s;
+                        for(int joint=1;joint<=9;joint++){
+                            float t=joint/9f;
+                            var next=end+(d*(.067f*t+.019f*Sin(t*PI))-Up*(.167f*t))*s;
+                            float girth=s*(.0015f+(.009f+.003f*Cos(t*PI*10))*Pow(Sin(PI*t*.999f),.54f));
+                            Stalk(last,next,radius,girth,c,organ:Pod);
+                            radius=girth;last=next;
+                        }
                     }
                 }
             }
