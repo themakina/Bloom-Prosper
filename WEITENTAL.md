@@ -2,7 +2,7 @@
 
 [Startseite](README.md) · [Spieltipps nach Thema](docs/Weitental2/SPIELTIPPS.md) · [Was ist neu?](CHANGELOG.md)
 
-Du startest mit 32 €, einem Haus, einem Brunnen und Saatgut. Für die erste Ernte kannst du direkt auf dem Hof bleiben. Wenn du erst einmal einen fertigen Garten erkunden möchtest, wähle unter **F2 → Schaugarten testen** einen freien Speicherplatz.
+Du startest mit 32 €, einem Haus, einem Brunnen und Saatgut. Für die erste Ernte kannst du direkt auf dem Hof bleiben. Alternativ führt dich der [Rundgang im Schaugarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) auf einen bereits ausgebauten Hof.
 
 [Beet anlegen](#das-erste-beet-anlegen) · [Einkaufen](#im-fachmarkt-einkaufen) · [Pflanzen pflegen](#hängende-blätter-untersuchen) · [Verkaufen](#die-erste-ernte-verkaufen) · [Hilfe](#hilfe-und-tastenkürzel)
 
@@ -53,7 +53,8 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 | **F8**, dann **Eingabe** | Eine gesperrte Aktion auswählen und den Grund lesen |
 | **K** | Den Betrieb überblicken und zu Gebäuden springen |
 | **M** und **J** | Handel oder Hofbuch öffnen |
-| **F2** | Spielstände verwalten |
+| **B** | Gebäude und [Gartenterrasse](docs/Weitental2/SPIELTIPPS.md#eine-terrasse-anlegen) planen |
+| **F2** | Spielstände verwalten oder den Schaugarten ausprobieren |
 
 [Weitere Tasten und Kamera](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera) · [Spielanleitung aus dem Windows-Paket](native/TalTests/SPIELSTART.txt)
 
@@ -61,4 +62,4 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 
 Mit **F5** speicherst du. Vor dem Neuladen des aktiven Hofs mit **F9** fragt das Spiel nach. Sichere deinen Spielstand vor einem Versionswechsel und lies die Hinweise zur [jeweiligen Veröffentlichung](https://github.com/themakina/Bloom-Prosper/releases).
 
-[Zurück zur Startseite](README.md) · [Alle Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Projektstand](PROJECT_STATUS.md)
+[Zurück zur Startseite](README.md) · [Alle Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/latest)

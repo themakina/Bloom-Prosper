@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="native/Tal/Art/sunflower.webp" width="92" alt="">
+  <img src="native/Tal/Art/sunflower.webp" width="92" alt="Sonnenblume aus Bloom & Prosper">
 </p>
 
 # Bloom & Prosper
@@ -10,11 +10,12 @@ Deine Tomaten lassen die Blätter hängen. Brauchen sie Wasser oder stehen sie s
 
 **[Für Windows herunterladen](https://github.com/themakina/Bloom-Prosper/releases/latest)** · [Spielanleitung](WEITENTAL.md) · [Was ist neu?](CHANGELOG.md)
 
-## Dein erster Tag auf dem Hof
+## Wie möchtest du anfangen?
 
-1. **Spiel starten.** Wähle auf der Release-Seite den Windows-Download, entpacke die ganze ZIP und öffne `BloomAndProsper.exe`. Du kannst offline spielen. Ein Sprachmodell ist optional.
-2. **Ein Beet anlegen.** Beginne mit dem Saatgut am Haus. Unter **Hilfe → Lernwege → Vom Beet zur Ernte** begleitet dich das Spiel durch die ersten Schritte.
-3. **Oder erst einmal umsehen.** Mit **F2 → Schaugarten testen** kannst du auf einem freien Speicherplatz einen ausgebauten Hof erkunden.
+Wähle auf der Downloadseite **Windows x64 herunterladen**. Entpacke die gesamte ZIP und öffne `BloomAndProsper.exe`. Du kannst offline spielen. Ein Sprachmodell ist optional.
+
+- **Dein eigener Hof** · Du hast 32 €, einen Brunnen und Saatgut. Der Lernweg **Vom Beet zur Ernte** begleitet dich beim [ersten Anbau](WEITENTAL.md#das-erste-beet-anlegen).
+- **Ein Sommermorgen im Schaugarten** · Starte zwischen Obstbäumen, Terrasse und Gemüsebeeten. Über **F2 → Schaugarten testen** kannst du auf einem freien Platz [den Garten erkunden und weiterspielen](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden).
 
 ## Was möchtest du ausprobieren?
 
@@ -23,13 +24,18 @@ Deine Tomaten lassen die Blätter hängen. Brauchen sie Wasser oder stehen sie s
 | Saatgut finden, bezahlen und selbst verladen | [Im Fachmarkt einkaufen](WEITENTAL.md#im-fachmarkt-einkaufen) |
 | Herausfinden, warum eine Pflanze schwächelt | [Hängende Blätter untersuchen](WEITENTAL.md#hängende-blätter-untersuchen) |
 | Eine Ernte ausliefern und Preise verhandeln | [Die erste Ernte verkaufen](WEITENTAL.md#die-erste-ernte-verkaufen) |
-| Einen Teich anlegen, Wege bauen oder Äpfel ernten | [Spieltipps nach Thema](docs/Weitental2/SPIELTIPPS.md) |
+| Wege, Beete und eine Terrasse anlegen | [Den Hof gestalten](docs/Weitental2/SPIELTIPPS.md#beete-und-wege-gestalten) |
+| Äpfel ernten, Kompost ansetzen oder Obst einkochen | [Obstwiese und Küche](docs/Weitental2/SPIELTIPPS.md#obstwiese-und-einkochküche) |
+| Am Dorfsee angeln oder Fische aufziehen | [See und Fischteich](docs/Weitental2/SPIELTIPPS.md#angeln-und-fische-züchten) |
+| Pflegewege planen und Neuigkeiten im Dorf lesen | [Tagesplanung und Talbote](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) |
+
+[Alle Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Tasten und Kamera](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera)
 
 **Tipp im Spiel** · Mit **F1** öffnest du die Hilfe zum aktuellen Menü. **Strg + K** findet Begriffe und Aktionen. Bei einer gesperrten Aktion zeigen **F8** und **Eingabe**, was noch fehlt.
 
 ## Wie geht es weiter?
 
-Die [Roadmap](ROADMAP.md) zeigt die nächsten Ziele. Unter [Releases](https://github.com/themakina/Bloom-Prosper/releases) findest du veröffentlichte Spielversionen. Der Entwicklungszweig `main` kann bereits neuere Änderungen enthalten.
+Unter [Geplante Verbesserungen](ROADMAP.md) findest du die nächsten Ziele. Unter [Releases](https://github.com/themakina/Bloom-Prosper/releases) findest du veröffentlichte Spielversionen. Der Entwicklungszweig `main` kann bereits neuere Änderungen enthalten.
 
 <details>
 <summary><strong>Quellcode, Entwicklung und Tests</strong></summary>

@@ -1,10 +1,10 @@
 # Weiterentwicklung von Bloom & Prosper
 
-[Arbeitsbeginn](PROJECT_STATUS.md) · [Anforderungsregister](FEATURE_REGISTRY.md) · [Bisherige Änderungen](CHANGELOG.md)
+[Startseite](README.md) · [Was ist bereits spielbar?](docs/Weitental2/SPIELTIPPS.md) · [Veröffentlichte Änderungen](CHANGELOG.md)
 
-## Grafik und Spielgefühl
+## Nächste Ziele für Grafik und Spielgefühl
 
-Erstes Ziel ist ein zusammenhängender, spielbarer Garten. Haus, Beete, Wege, Bäume und Werkzeuge sollen aus der normalen Spielperspektive glaubwürdig wirken. Den vorhandenen Schaugarten und die regulären Spielmechaniken verwenden.
+Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist spielbar. Als Nächstes wollen wir die Wirkung aus der Nähe und in der Übersicht prüfen. Die folgenden Punkte sind Entwicklungsziele.
 
 1. **Formen und Maßstab.** Pflanzen bereits an ihrer Silhouette unterscheidbar machen. Blätter, Verzweigungen, Früchte, Geräte und Gebäude aus Arbeitsabstand prüfen. Wiederholungen benachbarter Exemplare reduzieren.
 2. **Oberflächen und Licht.** Übergänge zwischen Gras, Erde, Kies, Holz und Stein ausarbeiten. Bodenhaftung, Schatten, Feuchte und Beleuchtung bei Sonne und Regen prüfen.
@@ -17,6 +17,6 @@ Erstes Ziel ist ein zusammenhängender, spielbarer Garten. Haus, Beete, Wege, B�
 - Verteilung gemeinsamer Vorräte bei konkurrierenden Baustellen.
 - Lokales Modell, Hardware und Windows-Start gemäß den [dokumentierten Prüfgrenzen](docs/Weitental2/TESTING.md).
 
-Diese Reihenfolge beschreibt Ziele. Den Umsetzungsgrad je Funktion führen die [Registerquellen](docs/Hofgarten/Funktionen.psv). Für spätere Phasen siehe [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md).
+Den Stand je Funktion findest du im [Anforderungsregister](FEATURE_REGISTRY.md). Weitere Pläne stehen im [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md).
 
 [Frühere Fassung im Archiv](Historie/Dokumentation/ROADMAP.md)

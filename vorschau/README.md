@@ -2,7 +2,7 @@
 
 [Startseite](../README.md) · [Einkaufsanleitung](../WEITENTAL.md#im-fachmarkt-einkaufen) · [Windows-Spiel](https://github.com/themakina/Bloom-Prosper/releases/latest)
 
-In dieser lokal erstellten Vorschau kannst du vom Einkauf bis zum ersten Gießen einen ganzen Arbeitsablauf ausprobieren. Sie speichert deinen Fortschritt getrennt vom Windows-Spiel.
+In dieser lokal erstellten Vorschau kannst du vom Einkauf bis zum ersten Gießen einen ganzen Arbeitsablauf ausprobieren. Sie speichert den Fortschritt getrennt. Für den [Rundgang im Schaugarten](../docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) und den vollständigen Hof brauchst du das Windows-Spiel.
 
 ## Vom Warenkorb zum Beet
 

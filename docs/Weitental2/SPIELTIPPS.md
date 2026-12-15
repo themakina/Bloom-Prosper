@@ -4,10 +4,21 @@
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
+| Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) |
 | Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) · [Teich](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Tag planen | [Dorfhandel](#im-dorf-handeln) · [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) · [Steuerung](#bedienung-und-kamera) |
+| Den Tag planen | [Dorfhandel](#im-dorf-handeln) · [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
+
+## Den Sommergarten erkunden
+
+Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherplätze. Wähle zum Beispiel **Auf Platz 1**, wenn dieser Platz frei ist. Du kannst den Hof ganz normal weiterspielen.
+
+1. **An der Terrasse** · Zoome an die Sitzgruppe heran. Mit **F10** blendest du die Menüs aus und hältst die Zeit an. Drücke erneut **F10**, bevor du die Arbeit auf dem Hof beobachtest.
+2. **An den Beeten** · Öffne **Wasser** und vergleiche die Feuchte im Freiland und unter Glas. Braucht das Gewächshaus Wasser, gib einen Gießauftrag. Die Schiebetür öffnet sich, wenn die Figur zur Arbeit am Eingang ankommt.
+3. **An der Regenstation** · Die blaue Säule zeigt den Vorrat in der Tonne. Öffne mit **V** das Bewässerungsprogramm. So kannst du entscheiden, welche Arbeit du der Station überlässt.
+
+[Eigene Terrasse bauen](#eine-terrasse-anlegen) · [Wann muss ich trotz Regen gießen?](#wann-muss-ich-trotz-regen-gießen)
 
 ## Pflanzen und Wasser
 
@@ -61,6 +72,12 @@ Du spielst auf **einem zusammenhängenden Hof**. Mit **G** oder **K → Hof erwe
 
 Entwürfe bleiben nach dem Loslassen bearbeitbar. Bei einem Menüwechsel lässt sich eine unterbrochene Planung mit **Strg + Y** fortsetzen. Vor dem Kauf prüft der Hof den aktuellen Bestand noch einmal. **Esc** löst im Werkzeug zuerst den Entwurf. Neue Straßen und Zäune lassen sich unter den im Spiel genannten Bedingungen unmittelbar zurücknehmen.
 
+### Eine Terrasse anlegen
+
+Wähle **B → Gartenterrasse** und klicke auf eine freie Fläche von **4 × 3 m**. Halte den markierten Zugang frei. Mit **R** drehst du die Vorschau um 90°. Für eine genauere Ausrichtung ziehst du den goldenen Griff oder gibst den Winkel ein.
+
+Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerken**, wenn du erst noch etwas verkaufen möchtest. Über **Versetzen** ziehst du später mit der ganzen Terrasse um. Sitzgruppe, Sonnenschirm und Stauden gehören zusammen. Die Möbel sind Dekoration.
+
 ## Bauen und Material einkaufen
 
 **Schuppen planen** · Wähle **Bauen → Geräteschuppen** und klicke auf eine freie Stelle. Ziehe den goldenen Drehgriff oder tippe z. B. 19° ein. Die markierte Zelle ist der Zugang. Bei knapper Kasse kannst du den Plan **vormerken** und später öffnen. Bezahlt wird erst mit dem Auftrag.
@@ -81,7 +98,9 @@ Wähle **Bauen → Gelände** oder drücke **T**. Mit Radius null ziehst du ein 
 
 **Ein erster Versuch** gelingt auf einer freien Fläche von 2 × 2 m. Mit 40 cm Höhe brauchst du einschließlich Böschung 4,8 m³ Erde. Ohne Vorrat kosten 5 m³ insgesamt 20 €. 0,2 m³ bleiben übrig. Wer vorher anderswo Boden abträgt, spart den entsprechenden Zukauf. Bestehende Wege, Eingänge, Brunnen, Bauten, Beete und die Grundstücksgrenze brauchen Abstand.
 
-Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kostenlos. Auf der ebenen Terrasse kannst du ein Beet anlegen und einen Kiesweg den Hang hinaufführen. Am Hang kosten die Wege mehr Zeit. Erdarbeiten sind freiwillig. Der flache Startgarten bleibt vollständig nutzbar.
+Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kostenlos. Auf der eingeebneten Fläche kannst du ein Beet anlegen und einen Kiesweg den Hang hinaufführen. Am Hang kosten die Wege mehr Zeit. Erdarbeiten sind freiwillig. Der flache Startgarten bleibt vollständig nutzbar.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
 ## Einkauf und Lieferung
 
@@ -129,6 +148,8 @@ In einem neuen Spielstand ist der Dorfplatz gepflastert und bepflanzt. Ältere S
 
 Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurückhalten. Unter **Hofbuch → Hofkasse** lassen sich Kreditrisiken einschalten. [Am eigenen Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
 
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
 ## Den Tag planen
 
 Öffne **Esc → Bloom Intelligence → Tagesplanung**. Wähle eine Pflegerunde oder ein Ziel für das Dorf. Die Bewohner kehren nachts heim. Eine laufende Abholung hat Vorrang. Mit **Bloom Dynamics → Täglich automatisch** wählt die Simulation bei Mitternacht ein neues Tagesziel.
@@ -147,13 +168,13 @@ Im Spiel ist der lokale Dienst anfangs aus. Nach dem Start des Servers die Kennu
 
 Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. Ein selbst gewählter Dienst muss vertrauenswürdig sein. Bei hohen Antwortzeiten kannst du klassisch fortfahren. Du kannst alle drei Abläufe auch ohne Modell spielen.
 
-[Modulverzeichnis](../../native/TalCore/BloomModules.psv) · [KI je Funktion](../../docs/Hofgarten/KI.tsv)
+[Zurück zur Tagesplanung](#den-tag-planen) · [Am Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
 
 ## Bedienung und Kamera
 
-**F6** setzt den Tastaturfokus. **Tab** wechselt die Aktion. **F8** wählt gesperrte Aktionen an, **Eingabe** erklärt den Grund. Mit **Umschalt + F1** fixierst du eine Kurzinfo. **Rücktaste** führt aus einer Detailseite zurück, **Esc** schließt die Hilfe. Im Wissen kannst du auch zwei Artikel vergleichen.
+**F6** setzt den Tastaturfokus. **Tab** wechselt die Aktion, **Eingabe** führt sie aus. **F8** wählt gesperrte Aktionen an, **Eingabe** erklärt den Grund. Mit **Umschalt + F1** fixierst du eine Kurzinfo. **Rücktaste** führt aus einer Detailseite zurück, **Esc** schließt die Hilfe. Im Wissen kannst du auch zwei Artikel vergleichen.
 
-Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen, Hinweislaut und Schnellzugriff ein. Zwei Profile lassen sich umschalten und einzeln zurücksetzen. Ziehe Fenster am Titel, docke am linken oder rechten Rand an und ändere die Größe an der Ecke. „Halten“ fixiert die Anordnung. **F6** und Pfeile wählen Schaltflächen, Eingabe aktiviert sie.
+Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen, Hinweislaut und Schnellzugriff ein. Zwei Profile lassen sich umschalten und einzeln zurücksetzen. Ziehe Fenster am Titel, docke am linken oder rechten Rand an und ändere die Größe an der Ecke. „Halten“ fixiert die Anordnung.
 
 **Strg + F** durchsucht den Hof. Probiere „Raphanus“ für Radieschen. Rechtsklick auf ein Objekt öffnet seine Aktionen, Doppelklick zentriert es. **I** zeigt das Lager. Mit **U** prüfst du Aufträge, mit **N** Hinweise und Fehler. **V** zeigt das Bewässerungsprogramm der gekauften Station oder führt zur Standortwahl. Alle genannten Buchstabenkürzel beziehen sich auf das Standardprofil.
 
@@ -161,7 +182,7 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 
 **F10** schaltet die Oberfläche aus, pausiert die Simulation und lässt die Kamera frei. F10 oder Esc beendet den Modus. Er legt keine Bilddatei an.
 
-- **Bessere Sicht.** Der Zoom hält den Bodenpunkt unter dem Mauszeiger. Beim Folgen werden verdeckende Gebäude durchsichtig.
+**Bessere Sicht** · Der Zoom hält den Bodenpunkt unter dem Mauszeiger. Beim Folgen werden verdeckende Gebäude durchsichtig.
 
 Unter **Menü → Grafik und Leistung** kannst du zwischen vier Profilen wechseln und zwölf Werte einzeln ändern. **F3** zeigt Messwerte an. Mit **F7** speicherst du sie lokal.
 
