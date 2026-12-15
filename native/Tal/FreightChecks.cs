@@ -108,7 +108,15 @@ public partial class Main
         Must(Panel=="shop","Zurück zum Handel");Open("");
         LoadWorld(Valley.Create(263));yield return 0;
         Inspect(V.Home.Id,false);yield return 0;Hit("Komposter am Haus");yield return 0;
+        V.F.Money=Valley.Composting.Price-.01m;yield return 0;
+        Must(!Ui.HasAction("Komposter aufstellen"),"fehlender Cent");
+        Hit("Hofkasse prüfen");yield return 0;
+        Must(Panel=="ledger"&&V.Bin==null&&V.F.Money==Valley.Composting.Price-.01m,"Hofkasse ohne Buchung");
+        V.F.Money=32;Inspect(V.Home.Id,false);yield return 0;Hit("Komposter am Haus");yield return 0;
         Hit("Komposter aufstellen");yield return 0;
+        Hit("Chargen ansehen");yield return 0;
+        Must(Panel=="freight"&&V.Bin!=null,"Kompost und Charge");
+        GD.Print("OK KOMPOSTHILFE 3D · ein Cent fehlt, Hofkasse ohne Kauf, Aufstellen und Chargen");
         for(int i=0;i<4;i++){
             V.F.Bag["berry"][1]++;
             V.S.Lots.Add(new(V.F.Next++,"berry",1,1,V.F.Day,V.F.Day+Valley.ShelfLife("berry")-1));

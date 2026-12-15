@@ -18,6 +18,7 @@ public partial class Hud
         DrawLine(new(x+30,y+102),new(x+w-30,y+102),Line,1.5f);
     }
     void Shop(){
+        if(materialSite>0&&V.By(materialSite) is {Kind:"yard"} yard){MaterialWindow(yard);return;}
         if(shopping){StoreWindow();return;}
         if(compareAt!=0&&V.By(compareAt) is {Kind:"stand",Owner:0} focus&&V.AvailableStock(chosen,grade)>0){
             CompareOffers(focus);return;

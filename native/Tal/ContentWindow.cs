@@ -18,6 +18,7 @@ public partial class Hud
     readonly Stack<string> atlasTrail=[];
     const int PageSize=7;
     internal void ResetCatalog(){
+        materialSite=0;checkedRecipe="";justPhase=false;showPart="";
         atlasQuery=productId=lastLookup="";groupIndex=pageIndex=linkPage=fromStove=recipePage=0;
         availableOnly=false;applePage=-1;packs=1;atlasTrail.Clear();
     }

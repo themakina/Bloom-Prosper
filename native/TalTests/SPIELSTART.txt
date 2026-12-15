@@ -1,5 +1,5 @@
 BLOOM & PROSPER   /   DEINE WELT, DEIN HOF
-Entwicklungsstand 0.2.0.23 • Windows x64 • 15. Dezember 2026
+Entwicklungsstand 0.2.0.24 • Windows x64 • 15. Dezember 2026
 
 Entpacke den ganzen Ordner. Starte BloomAndProsper.exe neben der PCK-Datei
 und dem Datenordner. Du bewirtschaftest einen Hof. Alles, was du anbaust,
@@ -14,6 +14,14 @@ Ein übersprungener Schritt bleibt als Lücke sichtbar. Mit „Von vorn üben“
 kannst du einen Lernweg erneut starten. Das ändert keine Spielregeln.
 Unter „Unterstützung“ bestimmst du, wie viele Hinweise du sehen möchtest.
 Die Möglichkeiten-Suche findet Anleitungen, Favoriten und Voraussetzungen.
+
+Neu in 0.2.0.24
+An der Baustelle öffnet „Material prüfen“ den Bedarf für einen Schritt oder
+den Gesamtbau. Wähle die Rücklage und prüfe den Bestellentwurf. Die Rücklage
+gilt für diese Direktbestellung. Abholung und Marktwagen bleiben getrennt.
+In der Einkochküche zeigt „Prüfen“ pro Güte, welche Ware am Haus frei ist.
+Von dort erreichst du Chargen, Gebinde, Wasserbuch und Hofkasse.
+Am Komposter führen fehlendes Geld, Reste oder Wasser zur passenden Hilfe.
 
 Zum ersten Einkauf
 Klicke links oben auf „Markt besuchen“. Folge der Figur durch den Eingang

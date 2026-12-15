@@ -63,9 +63,12 @@ public sealed partial class Valley
             return new BasketLine(p.Key,Math.Min(units,OnShelf(p.Key)));
         }).Where(x=>x.Units>0).ToArray();
     }
-    public SupplyOffer QuoteForSite(int id,IEnumerable<BasketLine> lines){
-        var offer=QuoteBasket(lines) with{Yard=id,Leg=CargoLeg.Direct};
+    public SupplyOffer QuoteForSite(int id,IEnumerable<BasketLine> lines,decimal reserve=0){
+        var offer=QuoteBasket(lines) with{Yard=id,Leg=CargoLeg.Direct,Reserve=reserve};
         if(offer.Block!="")return offer;
+        if(!Euro.Valid(reserve))return offer with{Block="Rücklage prüfen."};
+        if(reserve+offer.Cost>F.Money)
+            return offer with{Block=$"Für die Rücklage fehlen {Euro.Show(offer.Cost+reserve-F.Money)}. Menge verringern."};
         return offer with{Block=FitsProject(Manifest(offer))};
     }
     static CollectOrder Manifest(SupplyOffer draft)=>new(){Lines=[..draft.Lines],Leg=draft.Leg,Yard=draft.Yard,InHall=draft.InHall};
@@ -84,7 +87,7 @@ public sealed partial class Valley
     }
 
     static bool SameManifest(SupplyOffer a,SupplyOffer b)=>a.Block==""&&b.Block==""&&a.Yard==b.Yard&&
-        a.Leg==b.Leg&&a.InHall==b.InHall&&a.Cost==b.Cost&&a.Grams==b.Grams&&a.Millilitres==b.Millilitres&&
+        a.Leg==b.Leg&&a.InHall==b.InHall&&a.Reserve==b.Reserve&&a.Cost==b.Cost&&a.Grams==b.Grams&&a.Millilitres==b.Millilitres&&
         a.Lines!=null&&a.Lines.SequenceEqual(b.Lines);
     public Result MoveParts(SupplyOffer proposal,bool staff=false,bool repeat=true,bool nextOnly=false){
         if(proposal==null||proposal.Leg is not (CargoLeg.FromHome or CargoLeg.ToHome))return No("Lieferschein prüfen.");

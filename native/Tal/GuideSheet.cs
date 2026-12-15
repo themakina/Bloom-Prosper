@@ -20,6 +20,7 @@ public partial class Hud
         return App.Panel switch{
             "hall"=>hallTab switch{2=>"checkout",3 when V.PendingPurchase==null&&S.Retail?.LastSlip!=null=>"receipt",3=>"pickup",4=>"shopping_route",_=>"shopping_walk"},
             "seeds" when planningSeed=>"seed_plan",
+            "shop" when materialSite>0=>"construction",
             "shop" when shopping=>V.PendingPurchase==null?"supplies":"pickup",
             "shop"=>"sale","help" when waterBook=>"mixture",
             "help" when journey&&Explanation.All.ContainsKey(journeyKey)=>journeyKey,

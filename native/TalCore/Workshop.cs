@@ -26,16 +26,10 @@ public sealed partial class Valley
 
     public Result Prepare(int id,string recipe,int grade)
     {
-        if(!Valley.Content.Recipe(recipe)||grade is <0 or >2)return No("Ungültiges Rezept oder falsche Güte.");
-        if(Stove(id) is not {} w||By(id) is not {Kind:"kitchen",Owner:0} site)
-            return No("Baue zuerst eine eigene Einkochküche.");
-        if(Player.Jobs.Count>0)return No("Schließe zuerst deine Arbeit ab.");
-        if(w.Batches.Count>=Workshop.Slots)return No("In dieser Küche sind alle drei Plätze belegt.");
-        var g=Valley.Content.Goods[recipe];
-        if(MissingPackage(recipe) is {} box)return No($"Ein Gebinde fehlt · {box.Name}, {box.Container!.Ml} ml.");
-        if(F.Money<g.Cost)return No($"Zum Einkochen fehlen {Euro.Show(g.Cost-F.Money)}.");
-        if(FreeIngredient(g.Input,grade)<g.Count)return No($"Du brauchst {g.Count} × {g.Ingredient} derselben Güte ohne Verkaufsauftrag.");
-        if(S.Water.Can+S.Water.Well<PotWater)return No("Zum Einkochen fehlen 2 l Wasser. Der Brunnen füllt sich über Nacht.");
+        var check=CheckCooking(id,recipe,grade);
+        if(check.Block!="")return No(check.Block);
+        var site=By(id)!;
+        var g=Content.Goods[recipe];
         if(S.Water.Can<PotWater)Player.Jobs.Add(new("fill",Well.Door,Well.Id));
         Player.Jobs.Add(new("cook",site.Door,id,recipe,grade));
         return Yes($"{g.Name} vorgemerkt. Zutaten und Kosten fallen am Herd an.");

@@ -13,7 +13,7 @@ public partial class Hud
     bool storedOnly;
     int deliverySite;
     void OpenStore(string key="",int quantity=1){
-        deliverySite=0;storedOnly=false;
+        materialSite=0;orderReserve=0;deliverySite=0;storedOnly=false;
         App.Open("shop");shopping=true;staffPickup=oneLoad=listedOnly=starsOnly=false;
         storeSearch="";storePage=storeGroup=basketPage=0;
         shoppingList=[..S.Retail?.List??[]];
@@ -23,7 +23,7 @@ public partial class Hud
         else RefreshCart();
     }
     void RefreshCart(){
-        checkout=V.PendingPurchase!=null?null:deliverySite>0?V.QuoteForSite(deliverySite,shoppingList):V.QuoteBasket(shoppingList);
+        checkout=V.PendingPurchase!=null?null:deliverySite>0?V.QuoteForSite(deliverySite,shoppingList,orderReserve):V.QuoteBasket(shoppingList);
         haul=V.EstimateHaul(checkout,staffPickup);
     }
     void SetLine(string key,int count){
@@ -161,7 +161,7 @@ public partial class Hud
                 ProjectTour(0,false);
             },true,shoppingList.Count>0,size:17,control:"Einkaufsroute",
                 advice:shoppingList.Count==0?"Lege zuerst Artikel auf die Liste.":"Liste sichern, im Markt selbst abholen und erst an der Kasse zahlen.");
-            else T("Für den Regalweg im Bauplan „Marktroute“ wählen.",1061,684,388,15,Fade);
+            else T(orderReserve>0?$"Rücklage für den Materialkauf   ·   {Euro.Show(orderReserve)}":"Für den Regalweg im Bauplan „Marktroute“ wählen.",1061,684,388,15,Fade);
             Button(1061,714,388,46,"Direkt bestellen   ·   "+Euro.Show(checkout!.Cost),()=>{
                 if(App.Act(V.Checkout(checkout),true)){if(App.Sound)App.Audio.Delivery();RefreshCart();}
             },true,checkout.Block=="",size:18,control:"Fachmarkt bezahlen",advice:checkout.Block!=""?checkout.Block:"Du bezahlst jetzt. Abholung und Transport folgen separat.");

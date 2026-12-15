@@ -29,7 +29,10 @@ public partial class Hud
             Hint($"Die Box fasst {spec.Capacity} Reste. Das Sammeln beginnt erst nach dem Kauf. Mischen und Sieben sind Handarbeit. Du kannst jederzeit fertigen Kompost im Handel kaufen.",637,547,710,Fade,19,27);
             if(V.Busy||F.Money<spec.Price)T(V.Busy?"Erst laufende Arbeiten abschließen.":"Für den Komposter fehlt noch Geld.",637,687,695,17,Rust);
             Button(637,729,460,49,"Aufstellen   ·   "+Euro.Show(spec.Price),()=>App.Act(V.InstallBin()),true,!V.Busy&&F.Money>=spec.Price,control:"Komposter aufstellen");
-            Button(1110,729,310,49,"Zum Hoflager",()=>App.Inspect(V.Home.Id,true));return;
+            if(V.Busy)Button(1110,729,310,49,"Arbeitsplan",()=>App.Open("jobs"));
+            else if(F.Money<spec.Price)Button(1110,729,310,49,"Hofkasse prüfen",()=>OpenFinance());
+            else Button(1110,729,310,49,"Zum Hoflager",()=>App.Inspect(V.Home.Id,true));
+            return;
         }
         var u=bin.Running?bin.Batch:bin.Queue;
         T($"Gesammelt   ·   {bin.Waiting} / {spec.Capacity}",637,474,341,22,Ink,false,true);
@@ -55,7 +58,10 @@ public partial class Hud
         Button(637,729,329,48,bin.Ready?"Kompost sieben":bin.Running?"Mischung reift":"Mischung ansetzen",()=>{
             if(App.Act(V.BinWork())){App.Open("");View.Track(V.Player);}
         },true,!busy&&(bin.Ready||!bin.Running&&enough&&water));
-        Button(978,729,211,48,"Zum Haus",()=>App.Inspect(V.Home.Id,true));
+        if(busy)Button(978,729,211,48,"Arbeitsplan",()=>App.Open("jobs"));
+        else if(!bin.Running&&enough&&!water)Button(978,729,211,48,"Wasserbuch",()=>OpenWater());
+        else if(!bin.Running&&!enough)Button(978,729,211,48,"Chargen ansehen",()=>FreightTab(2));
+        else Button(978,729,211,48,"Zum Haus",()=>App.Inspect(V.Home.Id,true));
         Button(1200,729,218,48,"Rückbau",()=>removeCell=true,enabled:!V.Busy&&!bin.Running);
     }
 }

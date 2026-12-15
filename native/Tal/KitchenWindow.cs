@@ -38,6 +38,7 @@ public partial class Hud
     int recipePage,applePage=-1;
     void KitchenWindow(Site kitchen)
     {
+        if(checkedRecipe!=""){RecipeWindow(kitchen);return;}
         var w=V.Stove(kitchen.Id)!;
         bool free=V.Player.Jobs.Count==0&&V.Player.Next==null;
         Modal(148,78,1304,725,$"Verarbeitung   /   Tag {F.Day}    /    {Euro.Show(F.Money)}","Einkochküche");
@@ -57,17 +58,20 @@ public partial class Hud
             int y=250+221*offset++;
             Box(181,y,674,208,new("edf0e7"),16);
             Icon(key,232,y+54,72);Icon(good.Input,259,y+76,43);
-            T(good.Name,299,y+32,302,23,Ink,false,true);
-            T($"{Nights(good.Nights)}   ·   {Valley.ShelfLife(key)} Tage haltbar",591,y+34,243,16,Green,false,false,true);
+            T(good.Name,299,y+32,215,22,Ink,false,true);
+            T($"{Nights(good.Nights)}   ·   {Valley.ShelfLife(key)} Tage haltbar",518,y+31,194,16,Green,false,false,true);
+            Button(720,y+10,116,36,"Prüfen",()=>{checkedRecipe=key;checkedGrade=1;},size:16,control:"Rezept prüfen "+key,advice:"Zutaten, Wartezeit, Gebinde, Kosten und freie Plätze vergleichen.");
             var quote=applePage>=0?V.ForecastBatch(key,1):null;
             if(quote!=null){
                 T($"{good.Count} × Apfel   +   2 l   +   {Euro.Show(good.Cost)}",299,y+70,253,17,Fade);
                 Button(553,y+51,283,38,$"{quote.Vessel.Name}   ·   {quote.Empty}   ›",()=>OpenCatalog(quote.Vessel.Id,kitchen.Id),quote.NeedPurchase,size:16,control:"Gebinde "+key);
             }else T($"{good.Count} × {good.Ingredient}   +   {Valley.PotWater} l Wasser   +   {Euro.Show(good.Cost)} je Glas",299,y+70,519,18,Fade);
             for(int q=0;q<3;q++){
-                int quality=q,stock=V.FreeIngredient(good.Input,q);
+                int quality=q;
+                var check=V.CheckCooking(kitchen.Id,key,q);
+                int stock=check.Free;
                 bool enough=stock>=good.Count;
-                bool can=quote?.NeedPurchase!=true&&free&&enough&&w.Batches.Count<Workshop.Slots&&F.Money>=good.Cost&&S.Water.Can+S.Water.Well>=Valley.PotWater;
+                bool can=check.Block=="";
                 int x=200+214*q;
                 T(Valley.Content.Quality[q]+"   ·   "+stock+" / "+good.Count,x,y+113,198,17,enough?Green:Fade,true);
                 var plan=quote==null?null:V.ForecastBatch(key,q);
@@ -75,9 +79,12 @@ public partial class Hud
                 decimal raw=V.Game.Value(good.Input,q,good.Count);
                 string delta=Cash(plan?.Margin??price-raw-good.Cost);
                 T($"{(quote==null?"Glas":plan!.OutputGrade>q?"★":"Ware")} {Euro.Show(price)}   ·   {delta}",x,y+140,198,16,Ink,true);
-                Button(x,y+156,198,39,quote?.NeedPurchase==true?"Gebinde fehlt":enough?"Ansetzen":"Zutaten fehlen",()=>{
+                if(can)Button(x,y+156,198,39,"Ansetzen",()=>{
                     if(App.Act(V.Prepare(kitchen.Id,key,quality)))App.Open("");
-                },true,can,false,17,"Kochen "+key+" "+q);
+                },true,true,false,17,"Kochen "+key+" "+q);
+                else Button(x,y+156,198,39,quote?.NeedPurchase==true?"Gebinde prüfen":enough?"Grund prüfen":"Zutat prüfen",()=>{
+                    checkedRecipe=key;checkedGrade=quality;
+                },size:17,control:"Sperre "+key+" "+q,advice:check.Block);
             }
         }
         Hint(applePage>=0?"Gebinde anklicken zum Einkauf. ★ Bessere Güte bei passender Sorte. Vergleich zum Frischverkauf inkl. Herd und Gebinde zum Einzelpreis.":"Der Vergleich nutzt die heutigen Dorfpreise für ein Glas und die Rohware abzüglich der Kosten. Der Preis kann sich bis zum Verkauf ändern.",187,711,653,Fade,17,23);
@@ -99,7 +106,8 @@ public partial class Hud
             if(b.Left==0){
                 int left=w.Ready[id]+Valley.ShelfLife(b.K)-1-F.Day;
                 T(left==0?"Heute abholen und verkaufen":$"Haltbar bis Tag {F.Day+left}",989,y+76,226,16,left==0?Coral:Ochre);
-                Button(1225,y+29,147,44,V.Stock<V.Capacity?"Abholen":"Lager voll",()=>{
+                if(V.Stock>=V.Capacity)Button(1225,y+29,147,44,"Lager prüfen",()=>OpenFreight(2),false,true,true,17,advice:"Für die Abholung muss ein Lagerplatz frei werden.");
+                else Button(1225,y+29,147,44,"Abholen",()=>{
                     if(App.Act(V.FetchJar(kitchen.Id,id)))App.Open("");
                 },true,free&&V.Stock<V.Capacity,true,17,"Abholen "+id);
             }else{
