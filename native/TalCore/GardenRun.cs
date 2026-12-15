@@ -54,11 +54,16 @@ public sealed class GardenRun
         var run=new GardenRun(v);
         return run.Stops.Count==run.plan.Count?run:null;
     }
-    GardenRun(Valley v){
+    internal static IReadOnlyList<GardenStop>? Preview(Valley v,List<TaskOrder> draft){
+        if(v.Player.Jobs.Count!=0||v.Player.Next!=null)return null;
+        return new GardenRun(v,draft).Stops is {} stops&&stops.Count==draft.Count?stops:null;
+    }
+    GardenRun(Valley v,List<TaskOrder>? draft=null){
         farm=v;map=v.Map;stamp=Stamp(v);
         locked=stamp.next!=null||stamp.work>0||v.Player.Road.Count>0?1:0;
-        original=v.Player.Jobs.ToArray();plan=[..original];
-        Stops=Trace(plan,false)??[];InitialMinutes=Minutes;CompareLoads();
+        original=v.Player.Jobs.ToArray();plan=draft??[..original];
+        Stops=Trace(plan,false)??[];InitialMinutes=Minutes;
+        if(draft==null)CompareLoads();
     }
 
     void CompareLoads(){

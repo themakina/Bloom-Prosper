@@ -61,7 +61,7 @@ public partial class Main
 
 public partial class Hud
 {
-    static bool IsSide(string panel)=>panel is "hall" or "camera" or "info" or "terrain" or "build" or "garden" or "seeds" or "land" or "zones" or "station" or "find" or "paper" or "inbox" or "jobs" or "route" or "supply" or "waterplan";
+    static bool IsSide(string panel)=>panel is "morning" or "hall" or "camera" or "info" or "terrain" or "build" or "garden" or "seeds" or "land" or "zones" or "station" or "find" or "paper" or "inbox" or "jobs" or "route" or "supply" or "waterplan";
     bool side,folded,grab,resize;
     internal bool CameraCaptured=>grab||resize||GetViewport().GuiGetFocusOwner() is Godot.Range range&&range.IsVisibleInTree();
     Rect2 panelRect;
@@ -99,7 +99,7 @@ public partial class Hud
     }
     string PanelTitle()=>App.Panel switch{
         "hall"=>"Fachmarkt","camera"=>"Kamera","station"=>"Regenstation","info"=>App.Target?.Spec.Name??"Auswahl","terrain"=>"Gelände","seeds"=>"Saatgut",
-        "waterplan"=>"Gießkanne","garden"=>"Garten","build"=>"Bauplanung","find"=>"Suche","inbox"=>"Nachrichten","paper"=>"Der Talbote","jobs"=>"Arbeitsplan","route"=>"Gartenroute",
+        "morning"=>"Morgenrunde","waterplan"=>"Gießkanne","garden"=>"Garten","build"=>"Bauplanung","find"=>"Suche","inbox"=>"Nachrichten","paper"=>"Der Talbote","jobs"=>"Arbeitsplan","route"=>"Gartenroute",
         "supply"=>"Lager","zones"=>"Zonen",_=>"Grundstück"
     };
     void FinishPanel(){

@@ -114,7 +114,7 @@ public partial class Hud:Control
         int[] speeds=[0,1,2,4];
         for(int i=0;i<4;i++){
             int n=speeds[i];
-            Button(1173+i*53,38,47,44,n==0?"II":n+"×",()=>App.SpeedMode(n),n==0?App.Frozen:n==App.Speed&&!App.Frozen,App.Panel!="route",true,18);
+            Button(1173+i*53,38,47,44,n==0?"II":n+"×",()=>App.SpeedMode(n),n==0?App.Frozen:n==App.Speed&&!App.Frozen,App.Panel is not ("morning" or "route"),true,18,advice:App.Panel=="morning"?"Während der Planung bleibt die Uhr stehen.":null);
         }
         Button(1397,38,160,44,"Ausruhen",()=>App.Open("day"),false,true,true,18);
     }
@@ -186,6 +186,11 @@ public partial class Hud:Control
         Button(230,185,95,34,"Reife",()=>App.Overlay=App.Overlay=="ready"?"":"ready",App.Overlay=="ready",true,true,16);
     }
     void Status(){
+        if(App.Panel=="morning"){
+            Card(421,704,763,54,Pine,15);
+            T(App.NoteTime>0?App.Note:"Planung pausiert die Uhr   ·   Nummer anklicken für Beetdetails",438,731,729,18,Milk,true);
+            return;
+        }
         if(App.Panel=="route"){
             Card(421,704,763,54,Pine,15);T(garden?.Options.Count>0?
                 (comparing>0?"Vergleich   ·   Kein Kauf   ·   Zurück über deine Ausrüstung":"Erntewege   ·   Gestrichelt zum Haus   ·   Nummer auswählen"):
@@ -271,6 +276,7 @@ public partial class Hud:Control
             case "graphics":case "desk":goto case "options";
             case "find":Finder();break;
             case "jobs":WorkPlan();break;
+            case "morning":MorningPanel();break;
             case "route":GardenRoute();break;
             case "inbox":Inbox();break;
             case "paper":Paper();break;

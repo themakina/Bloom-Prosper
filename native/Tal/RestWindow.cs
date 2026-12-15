@@ -128,6 +128,10 @@ public partial class Hud
             action="Reife";text=plants==1?"Ein Beet wächst weiter":$"{plants} Beete im Wachstum";
             go=()=>{App.WakeTime=0;App.Overlay="ready";};
         }
+        if(action=="Zum Beet"&&F.Tiles.Count(t=>t.Crop!="")>1){
+            action="Morgenrunde";
+            go=()=>OpenMorning();
+        }
         string greeting=F.Minutes switch{>=300 and <720=>"Guten Morgen",>=720 and <1080=>"Guten Tag",_=>"Willkommen zurück"};
         float y=StylePrefs.Still?114:114-14*Math.Clamp((App.WakeTime-11.7f)/.3f,0,1);
         Card(431,y,575,83,Milk,16);Icon(icon,472,y+42,54);

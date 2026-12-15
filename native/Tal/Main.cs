@@ -91,7 +91,7 @@ public partial class Main:Node3D
     Vector2 last;
     int previousSignal;
     internal bool Photo;
-    internal bool Frozen=>Photo||Ui?.Explaining==true||Paused||Panel is "route" or "flock" or "fishery" or "preserves" or "flora" or "catalog" or "freight" or "farm" or "profiles" or "day" or "help" or "graphics" or "options" or "shop" or "village" or "ledger" or "desk";
+    internal bool Frozen=>Photo||Ui?.Explaining==true||Paused||Panel is "morning" or "route" or "flock" or "fishery" or "preserves" or "flora" or "catalog" or "freight" or "farm" or "profiles" or "day" or "help" or "graphics" or "options" or "shop" or "village" or "ledger" or "desk";
     internal Site? Target=>Selected>0?V.By(Selected):null;
     internal int Density;
     internal static string[] CropsList=>cropKeys;
@@ -226,7 +226,7 @@ public partial class Main:Node3D
     }
     internal void GoHome(){World.Focus(WorldView.Locate(V.Home)+new Vector3(3,0,4),25);World.Pitch=.78f;}
     internal void Overview(){World.Focus(Vector3.Zero,98);World.Pitch=1.42f;World.Yaw=0;}
-    internal void SpeedMode(int n){if(Panel=="route")return;Paused=n==0;if(n>0)Speed=n;}
+    internal void SpeedMode(int n){if(Panel is "route" or "morning")return;Paused=n==0;if(n>0)Speed=n;}
     internal void EndDay(){
         if(!Act(V.StartRest(V.F.Day+(Tomorrow?1:0),WakeMinute),true))return;
         Open("");Paused=false;pressWorld=false;Drag=null;Save(false);
@@ -434,7 +434,7 @@ public partial class Main:Node3D
             if(Ui.Editing&&!Field.Visible){if(k.Keycode==Key.Escape){Ui.DismissEdit();GetViewport().SetInputAsHandled();}return;}
             if(Listening&&ShortcutEvent(k))return;
             if(!MustChoose&&!Field.Visible&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}
-            if(Panel=="route"&&k.Keycode is Key.Space or Key.Key1 or Key.Key2 or Key.Key3)return;
+            if(Panel is "morning" or "route"&&k.Keycode is Key.Space or Key.Key1 or Key.Key2 or Key.Key3)return;
             if(k.Keycode==Key.Escape){
                 if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}
                 if(MustChoose||CancelDrawing())return;
@@ -490,7 +490,7 @@ public partial class Main:Node3D
         }
         if(!m.Pressed)return;
         if(m.ButtonIndex==MouseButton.Left&&Ui.Click(m.Position)){if(Sound)Audio.Click();GetViewport().SetInputAsHandled();return;}
-        if(Ui.Covered(m.Position)||Panel is "route" or "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "catalog" or "freight" or "farm" or "desk")return;
+        if(Ui.Covered(m.Position)||Panel is "morning" or "route" or "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "catalog" or "freight" or "farm" or "desk")return;
         if(Panel=="context"){Open("");return;}
         if(m.ButtonIndex==MouseButton.Left&&m.DoubleClick&&Tool=="look"&&ToCell(m.Position) is Cell p&&V.At(p) is {} focus){Inspect(focus.Id,true);return;}
         if(m.ButtonIndex==MouseButton.Left){

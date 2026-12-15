@@ -91,14 +91,20 @@ public sealed partial class Valley
         if(!Valley.Content.Crop(key)&&key!="compost")return No("Kein Angebot.");
         return Game.Buy(key,units);
     }
-    public int FreeSeed(string key)=>F.Seeds[key]-Player.Jobs.Where(j=>j.Tool=="sow"&&j.K==key).Sum(j=>j.SeedCost);
+    public int FreeSeed(string key)=>FreeSeed(key,Player.Jobs);
+    int FreeSeed(string key,List<TaskOrder> jobs)=>F.Seeds[key]-jobs.Where(j=>j.Tool=="sow"&&j.K==key).Sum(j=>j.SeedCost);
     public Result Order(string tool,Cell at,string key="")=>Order(tool,at,key,0);
     public Result Order(string tool,Cell at,string key,int density)=>Order(tool,at,key,density,100);
     Result Order(string tool,Cell at,string key,int density,int target)=>QueueTask(tool,at,key,density,target,null);
-    Result QueueTask(string tool,Cell at,string key,int density,int target,decimal? dose){
-        if(Trip?.Actor==0||Player.Jobs.Any(j=>j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||j.Tool is "rest" or "drink" or "meal" or "snack" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)))
+    Result QueueTask(string tool,Cell at,string key,int density,int target,decimal? dose)=>
+        StageTask(Player.Jobs,tool,at,key,density,target,dose);
+
+    // A separate list is a draft. GardenRun checks its complete path, including
+    // all refills and returns. Standalone commands still check their own path.
+    Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose){
+        if(Trip?.Actor==0||jobs.Any(j=>j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||j.Tool is "rest" or "drink" or "meal" or "snack" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)))
             return No("Erst den aktuellen Besuch abschließen.");
-        if(Player.Jobs.Count>=WorkLimit)return No("Erst die Auftragsliste abarbeiten.");
+        if(jobs.Count>=WorkLimit)return No("Erst die Auftragsliste abarbeiten.");
         if(!at.Inside&&(tool!="walk"||!Hall.Contains(at)))return No("Außerhalb der Region.");
         var obj=At(at);
         if(obj?.Kind=="apple")tool=tool switch{"harvest"=>"pick","water"=>"roots",_=>tool};
@@ -109,7 +115,7 @@ public sealed partial class Valley
                 if(!Map.Free(goal))return No("Dieser Platz ist blockiert.");
                 job=new(tool,goal);break;
             case "hoe":
-                if(Player.Jobs.Any(j=>j.Tool=="hoe"&&Math.Abs(j.Goal.X-at.X)<2&&Math.Abs(j.Goal.Z-at.Z)<2))return No("Hier ist bereits ein Beet geplant.");
+                if(jobs.Any(j=>j.Tool=="hoe"&&Math.Abs(j.Goal.X-at.X)<2&&Math.Abs(j.Goal.Z-at.Z)<2))return No("Hier ist bereits ein Beet geplant.");
                 var valid=CheckSite(new(0,"bed",at,0,0));if(!valid.Ok)return valid;
                 job=new(tool,at);break;
             case "pick":case "roots":
@@ -123,7 +129,7 @@ public sealed partial class Valley
                 job=new(tool,Pump.Door,Pump.Id);break;
             default:
                 if(obj==null||!obj.Grows||obj.Owner!=0||F.Find(obj.Id) is not {} bed)return No("Wähle ein Beet oder Gewächshaus.");
-                if(Player.Jobs.Any(j=>j.Id==obj.Id&&(j.Tool=="save_seed"||tool=="save_seed")))return No("Beet bereits verplant.");
+                if(jobs.Any(j=>j.Id==obj.Id&&(j.Tool=="save_seed"||tool=="save_seed")))return No("Beet bereits verplant.");
                 switch(tool){
                     case "save_seed":
                         if(!SeedReady(bed))return No("Reife Hülsen zwei Nächte stehen lassen.");
@@ -132,7 +138,7 @@ public sealed partial class Valley
                     case "sow":
                         if(!Valley.Content.Crop(key)||bed.Crop!="")return No("Wähle ein freies Beet.");
                         if(!Planting.Valid(density))return No("Ungültiger Pflanzabstand.");
-                        int free=FreeSeed(key);
+                        int free=FreeSeed(key,jobs);
                         if(free<Planting.For(Valley.Content.Goods[key],density).Portions)return No("Zu wenig Saatgut. Im Handel nachkaufen.");
                         break;
                     case "water":
@@ -140,9 +146,9 @@ public sealed partial class Valley
                         if(S.Water.Can+S.Water.Well==0)return No("Der Brunnen füllt sich über Nacht.");
                         break;
                     case "harvest":if(!bed.Ready)return No("Noch nicht erntereif.");break;
-                    case "weed":if(Player.Jobs.Any(j=>j.Id==obj.Id&&j.Tool=="harvest"))return No("Ernte bereits vorgemerkt.");if(!bed.Weed)return No("Kein Unkraut.");break;
+                    case "weed":if(jobs.Any(j=>j.Id==obj.Id&&j.Tool=="harvest"))return No("Ernte bereits vorgemerkt.");if(!bed.Weed)return No("Kein Unkraut.");break;
                     case "feed":
-                        if(F.Items["compost"]<=Player.Jobs.Count(j=>j.Tool=="feed"))return No("Kompost fehlt. Im Handel nachkaufen.");
+                        if(F.Items["compost"]<=jobs.Count(j=>j.Tool=="feed"))return No("Kompost fehlt. Im Handel nachkaufen.");
                         if(bed.Feed||bed.Ready)return No("Hier ist kein Kompost nötig.");
                         break;
                     default:return No("Unbekannter Auftrag.");
@@ -153,9 +159,9 @@ public sealed partial class Valley
                     DoseLitres=tool=="water"?dose:null
                 };break;
         }
-        if(Player.Jobs.Any(j=>j.Id==job.Id&&j.Goal==job.Goal&&j.Tool==tool))return No("Schon vorgemerkt.");
-        if(Map.Find(Player.Next??Player.At,job.Goal)==null)return No("Kein Zugang zu diesem Ziel.");
-        Player.Jobs.Add(job);
+        if(jobs.Any(j=>j.Id==job.Id&&j.Goal==job.Goal&&j.Tool==tool))return No("Schon vorgemerkt.");
+        if(ReferenceEquals(jobs,Player.Jobs)&&Map.Find(Player.Next??Player.At,job.Goal)==null)return No("Kein Zugang zu diesem Ziel.");
+        jobs.Add(job);
         return Yes(Label(tool)+" vorgemerkt");
     }
     public Result Area(string tool,Cell start,Cell end,string key="")=>Area(tool,start,end,key,0);
@@ -499,7 +505,7 @@ public sealed partial class Valley
         if(a.Work+1e-8<Length(j))return;
         int previous=S.Lots.Count;
         var result=Complete(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;
-        if(result.Ok&&a==Player)RecordStep(j.Tool);
+        if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool);
         if(!result.Ok&&(WaterWork(j.Tool)||ShelfJob(j.Tool)))a.Jobs.Clear();
         if(j.Tool=="sell"&&!result.Ok&&a.Dispatch!=null)
             a.Jobs.Insert(0,new("return",Home.Door,Home.Id,j.K,j.Q,j.Units));

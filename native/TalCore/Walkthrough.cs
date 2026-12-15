@@ -62,7 +62,7 @@ public sealed partial class Valley
     static LessonStep AfterAction(string topic,string task,string signal)=>
         new(topic,task,v=>v.HelpState.Progress(v.HelpState.Course).Recorded){Signal=signal};
     decimal InitialValue(string key)=>key switch{
-        "first"=>F.Stats.GetValueOrDefault("harvests"),
+        "first" or "morning"=>F.Stats.GetValueOrDefault("harvests"),
         "sale"=>F.Stats.GetValueOrDefault("revenue"),
         "tree"=>S.Retail?.Planted?.Values.Sum(i=>(decimal)i)??0,
         "build"=>S.Retail?.Built?.Values.Sum(i=>(decimal)i)??0,
@@ -153,7 +153,13 @@ public sealed partial class Valley
             AfterAction("kitchen","Hole das fertige Glas aus der Küche ab.","jar")),
         ["lake"]=new("Angeln am Dorfsee",
             new("lake","Rüste dich mit einer Angel am Dorfsee aus.",v=>v.S.Fishery?.Rod==true),
-            AfterAction("lake","Prüfe Bestand und Erlaubnis. Fange einen Fisch.","fish_catch"))
+            AfterAction("lake","Prüfe Bestand und Erlaubnis. Fange einen Fisch.","fish_catch")),
+        ["morning"]=new("Morgenrunde bis zum Verkauf",
+            new("sow","Bestelle mindestens ein Beet mit Saatgut.",v=>v.F.Tiles.Any(t=>t.Crop!="")),
+            AfterAction("morning","Prüfe die Morgenrunde und starte sie bei Pflegebedarf oder Reife.","morning"),
+            new("rest","Warte auf die Reife. Gieße vor dem Ausruhen nach Bedarf.",v=>v.F.Tiles.Any(t=>t.Ready)||v.Increased("morning")),
+            new("morning","Ernte und warte, bis die Ware ins Haus gelangt.",v=>v.Increased("morning")&&v.InHand==0),
+            AfterAction("sale","Vergleiche die Absatzwege und übergib eine Ladung.","sell"))
     };
     bool OwnsPack(bool glass)=>(glass?Library.Packaging:Library.Varieties).Keys.Any(k=>InStore(k)>0);
     public GuidanceOptions HelpState=>S.Guide?.Help??DefaultHelp;

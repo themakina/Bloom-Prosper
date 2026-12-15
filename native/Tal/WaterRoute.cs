@@ -42,7 +42,8 @@ public partial class Hud
         }
         T("Gilt für neue Aufträge. Bäume separat.",Left,499,Span,15,Ink);
         if(GardenRun.Suitable(V))Button(Left,528,Span,43,"Gartenroute prüfen",PlanGarden,true,size:17);
-        else T("Mit der linken Maustaste beauftragen",Left,548,Span,16,Ink,true);
+        else Button(Left,528,Span,43,"Morgenrunde planen",()=>OpenMorning(),true,size:17,
+            advice:"Prüfe den Wasserbedarf aller Beete. Die Runde hat ein eigenes Gießziel.");
         Button(Left,584,Span,43,"Wasserbuch · Mischen & Prüfen",()=>OpenWater(),size:17,control:"Wasserbuch");
     }
 

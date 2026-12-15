@@ -74,6 +74,7 @@ public partial class Hud
             case Destination.Market:App.Open("shop");break;
             case Destination.Study:OpenStudies();break;
             case Destination.WaterBook:OpenWater();break;
+            case Destination.Morning:OpenMorning();break;
             case Destination.Jobs:App.Open("jobs");break;
             case Destination.Station:App.Open("station");break;
             case Destination.Farm:App.Open("farm");break;

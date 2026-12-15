@@ -121,7 +121,12 @@ public partial class Hud
         Button(x+12,y+81,308,41,"Details öffnen",()=>App.Inspect(b.Id,false),true);
         Button(x+12,y+130,308,41,"Hierher zoomen",()=>App.Inspect(b.Id,true));
         void ActionRow(string label,Action action)=>Button(x+12,y+179,308,45,label,action);
-        if(b.Kind=="market"){ActionRow("Markt besuchen",()=>EnterHall());ActionRow("Fachmarkt und Abholung",()=>OpenStore());}
+        if(b.Kind=="market"){
+            Button(x+12,y+179,150,45,"Markt besuchen",()=>EnterHall(),true,size:16,
+                advice:"Zum Eingang gehen, einen Wagen nehmen und die Regale selbst besuchen.");
+            Button(x+169,y+179,151,45,"Bestellen & abholen",()=>OpenStore(),size:15,control:"Fachmarkt und Abholung",
+                advice:"Öffne Sortiment, Einkaufsliste und die Ausgabe bezahlter Ware.");
+        }
         else if(b.Kind=="stand")ActionRow("Verkauf vorbereiten",()=>{App.Open("shop");App.OfferId=b.Id;});
         else if(b.Kind is "pond" or "lake")ActionRow("Fischerei öffnen",()=>App.Open("fishery"));
         else if(b.Owner!=0)T("Nur ansehen   ·   fremdes Eigentum",x+15,y+201,300,16,Fade);

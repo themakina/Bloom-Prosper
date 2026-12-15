@@ -16,8 +16,10 @@ public partial class Hud
     }
 
     void FrameGarden(GardenRun run){
+        FrameStops(run.Options.ElementAtOrDefault(comparing)?.Stops??run.Stops);
+    }
+    void FrameStops(IReadOnlyList<GardenStop> rows){
         Vector3 lo=WorldView.Locate(V.Player),hi=lo;
-        var rows=run.Options.ElementAtOrDefault(comparing)?.Stops??run.Stops;
         foreach(var leg in rows)foreach(var cell in leg.Steps.Concat(leg.Homeward).Append(leg.Job.Goal)){
             var p=WorldView.Grid(cell);lo=lo.Min(p);hi=hi.Max(p);
         }
@@ -29,12 +31,19 @@ public partial class Hud
     }
 
     void DrawGardenRun(){
+        if(App.Panel=="morning"&&morning is {} preview){
+            DrawStops(preview.Stops,null,true);
+            return;
+        }
         if(App.Panel!="route"||garden==null||!garden.Current(V))return;
+        var current=garden.Options.ElementAtOrDefault(comparing);
+        DrawStops(current?.Stops??garden.Stops,current,false);
+    }
+
+    void DrawStops(IReadOnlyList<GardenStop> stops,HarvestEstimate? estimate,bool care){
         var eye=View.Eye;
         var last=View.OnGround(WorldView.Locate(V.Player))+Vector3.Up*.19f;
         Vector2? Screen(Vector3 p)=>eye.IsPositionBehind(p)?null:eye.UnprojectPosition(p);
-        var estimate=garden.Options.ElementAtOrDefault(comparing);
-        var stops=estimate?.Stops??garden.Stops;
         int trip=stops.ElementAtOrDefault(stop)?.Tour??0;
         bool VisibleLeg(GardenStop leg)=>!singleTour||trip==0||leg.Tour==trip;
         foreach(var leg in stops)if(leg.Job.Tool=="hoe")
@@ -52,7 +61,10 @@ public partial class Hud
                 DrawCircle(badge,9,Pine);T("!",badge.X-8,badge.Y,16,14,Milk,true);
             }
             T((index+1).ToString(),p.X-r,p.Y,r*2,16,Ink,true);
-            hits.Add((rect,()=>stop=index,"Station "+(index+1)));
+            hits.Add((rect,()=>{
+                stop=index;
+                if(care)ShowMorningBed(stops[index].Job.Id);
+            },"Station "+(index+1)));
         }
         for(int i=0;i<stops.Count;i++){
             var leg=stops[i];
@@ -81,6 +93,7 @@ public partial class Hud
         // Keep the selected stop on top if several jobs use the same bed.
         for(int n=stops.Count;n>0;n--){
             int i=(n+stop)%stops.Count;
+            if(care&&i>0&&stops[i-1].Job.Id==stops[i].Job.Id)continue;
             if(VisibleLeg(stops[i]))Badge(View.OnGround(WorldView.Grid(stops[i].Job.Goal))+Vector3.Up*.19f,i);
         }
     }

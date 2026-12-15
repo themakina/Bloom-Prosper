@@ -115,7 +115,11 @@ public partial class Hud
         if(GardenRun.Suitable(V)){
             Button(Left,590,166,42,"Gartenroute",PlanGarden,true,size:17);
             Button(Left+175,590,172,42,"Beete planen",()=>App.Open("zones"),size:17);
-        }else Button(Left,590,Span,42,"Beete gemeinsam planen",()=>App.Open("zones"),true);
+        }else{
+            Button(Left,590,166,42,"Morgenrunde",()=>OpenMorning(),true,size:17,control:"Morgenrunde",
+                advice:"Prüfe Gießen, Jäten, Kompost und Ernte für alle Beete. Es wird noch nichts verbraucht.");
+            Button(Left+175,590,172,42,"Beete gruppieren",()=>App.Open("zones"),size:16,control:"Beete gemeinsam planen");
+        }
         Button(Left,642,Span,36,$"Hofbuch   ·   heute {Cash(F.Log.Gain-F.Log.Cost)}",()=>App.Open("ledger"));
     }
     static bool Match(string hay,string query)=>query.Split(' ',StringSplitOptions.RemoveEmptyEntries).All(t=>hay.Contains(t,StringComparison.OrdinalIgnoreCase));
@@ -155,7 +159,8 @@ public partial class Hud
         T("Hofrat für heute",Left,442,Span,21,Green,false,true);
         var tip=V.FarmAdvice();
         Hint(tip.Text,Left,468,Span,Ink,17,21);
-        if(tip.Site>0)Button(Left,548,Span,41,"Zum Beet",()=>App.Inspect(tip.Site,true),true);
+        if(tip.Site==V.Market.Id)Button(Left,548,Span,41,"Zur Warenausgabe",()=>Launch("pickup"),true);
+        else if(tip.Site>0)Button(Left,548,Span,41,"Zum Beet",()=>App.Inspect(tip.Site,true),true);
         else if(tip.Menu=="finance")Button(Left,548,Span,41,"Hofkasse prüfen",()=>OpenFinance(),true);
         else Button(Left,548,Span,41,tip.Menu=="supply"?"Vorräte prüfen":"Beet planen",()=>App.StartMenu(tip.Menu),true);
         Button(Left,607,95,43,"Hofbuch",()=>App.Open("ledger"));

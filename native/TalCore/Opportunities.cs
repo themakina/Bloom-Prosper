@@ -4,7 +4,7 @@ namespace Tal;
 // Each entry describes an entrance into a live workflow. Navigation never grants or reserves anything.
 public enum GuideArea { Garten, Handel, Ausbau, Betrieb }
 public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Jobs, Market, Quality, WaterBook, Study,
-    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt }
+    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, Morning }
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)
 {
@@ -104,6 +104,14 @@ public sealed partial class Valley
         yield return new("bank",business,"Hofkasse","Auch ohne Kredit spielbar",
             "Vergleiche Kontostand, Fälligkeiten und Rückzahlung. Kredit und Sanierungsregeln kannst du freiwillig einstellen.",
             "","Hofkasse öffnen",Destination.Finance);
+        bool planted=F.Tiles.Any(t=>t.Crop!="");
+        bool active=Player.Jobs.Count>0||Player.Next!=null;
+        yield return new("morning",garden,"Morgenrunde","Pflege und Ernte in einem Weg",
+            "Beete prüfen, Wasserrücklage einstellen und die Route vor dem Start ansehen. Du entscheidest, ob du erntest oder eigene Saat gewinnst.",
+            active?"Erst laufende Arbeiten beenden.":!planted?"Säe zuerst auf einem freien Beet aus.":"",
+            active?"Arbeitsplan":!planted?"Aussaat prüfen":"Morgenrunde planen",
+            active?Destination.Jobs:!planted&&empty==null?Destination.Bed:!planted&&hasSeed?Destination.Seeds:!planted?Destination.Market:Destination.Morning,
+            Discover:true);
         yield return new("work",business,"Arbeit organisieren","Gemeinsame Auftragsliste",
             "Prüfe Wege und geplante Arbeiten. Ändere Mengen und Reihenfolge im Entwurf. Gestartete Teilschritte bleiben erhalten.",
             "","Arbeitsplan",Destination.Jobs);

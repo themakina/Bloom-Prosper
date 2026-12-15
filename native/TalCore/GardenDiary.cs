@@ -8,6 +8,8 @@ public sealed class GardenDiary
     public bool SiteEffects=true;
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public TrialBook? Trials;
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CareSettings? Morning;
     public List<string> Stars=[];
     public Dictionary<string,string> Notes=[];
     public Dictionary<string,Picking> Picks=[];
@@ -40,6 +42,7 @@ public sealed partial class Valley
     }
     internal static void CheckDiary(State s){
         var d=s.Diary!;
+        if(d.Morning is {Valid:false})throw new InvalidDataException("Ungültiges Profil für die Morgenrunde.");
         if(d.Trials!=null&&!d.Trials.Valid(s))throw new InvalidDataException("Versuchsarchiv ungültig.");
         if(d.Since<1||d.Since>s.Farm.Day||d.Stars.Count!=d.Stars.Distinct().Count()||
             !d.Stars.All(Atlas.Names.ContainsKey)||d.Notes.Any(n=>!Atlas.Names.ContainsKey(n.Key)||n.Value!=SafeNote(n.Value)||n.Value.Length==0)||

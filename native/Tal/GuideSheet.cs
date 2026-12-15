@@ -25,7 +25,7 @@ public partial class Hud
             "help" when journey&&Explanation.All.ContainsKey(journeyKey)=>journeyKey,
             "camera"=>"camera","graphics" or "options" or "desk"=>"settings",
             "build"=>App.Plan switch{"apple" or "pot"=>"supplies",_=>"construction"},
-            "jobs" or "route" or "zones"=>"work","supply"=>"stock","garden"=>"garden","seeds"=>"sow",
+            "morning"=>"morning","jobs" or "route" or "zones"=>"work","supply"=>"stock","garden"=>"garden","seeds"=>"sow",
             "station"=>"pump","waterplan"=>"water","farm"=>"work","day"=>"rest","profiles"=>"saving",
             "village"=>"village","land"=>"land","terrain"=>"earth","flock"=>"coop",
             "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book",

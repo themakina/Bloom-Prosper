@@ -137,10 +137,10 @@ public partial class Hud
                     Outline(at,White,.08f);
                 }
             }
-            if((App.Tool=="hoe"||App.Tool=="look"&&!View.InCloseUp)&&App.Panel!="route")
+            if((App.Tool=="hoe"||App.Tool=="look"&&!View.InCloseUp)&&App.Panel is not ("morning" or "route"))
                 foreach(var pending in V.Player.Jobs.Where(j=>j.Tool=="hoe"))
                     Boundary(pending.Goal.X,pending.Goal.Z,2,2,Ochre,.18f,1.7f);
-            if(!View.InCloseUp&&App.Panel!="route"&&(View.Distance>18||V.Busy)){
+            if(!View.InCloseUp&&App.Panel is not ("morning" or "route")&&(View.Distance>18||V.Busy)){
                 Mark(WorldView.Locate(V.Player)+Vector3.Up*2.08f,S.Name,Pine,Milk,Math.Clamp(48+S.Name.Length*6,76,151));
                 if(V.Shift)Mark(WorldView.Locate(V.Helper)+Vector3.Up*2.08f,"Mira",Deep,Ochre,68);
             }
@@ -193,7 +193,9 @@ public partial class Hud
         }
         Button(Left,602,168,34,"Alle reifen",()=>Pick(false),size:15);
         Button(Left+178,602,168,34,"Alle trockenen",()=>Pick(true),size:15);
-        Button(Left,643,Span,42,"Gruppierung auflösen",()=>{groups.Remove(group!);App.SelectGroup(null);App.Tell("Die Beete bleiben erhalten.");},false,group!=null);
+        Button(Left,643,168,42,"Morgenrunde",()=>OpenMorning(App.GroupIds),true,beds.Length>0,size:16,control:"Bereich pflegen",
+            advice:beds.Length>0?"Nur markierte Beete prüfen. Die Zone muss nicht gespeichert sein.":"Markiere zuerst mindestens ein Beet.");
+        Button(Left+178,643,168,42,"Gruppierung auflösen",()=>{groups.Remove(group!);App.SelectGroup(null);App.Tell("Die Beete bleiben erhalten.");},false,group!=null);
     }
     internal void SyncSeeds()=>seedPage=Math.Max(0,Array.IndexOf(Main.CropsList,App.Crop))/SeedRows;
     void Seeds(){
