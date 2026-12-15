@@ -79,7 +79,7 @@ public partial class Hud
         ("Ausbreitung","Samen wandern mit dem Wind und leichter an Wasser- und Auslaufrändern."),
         ("Tritt & Radspuren","Leicht erzeugt nur Spuren. Ab Mittel verdichtet sich Boden. Mit Schäden leiden Pflanzen unter Rädern."),
         ("Mikroklima","Verdunstung verbraucht Bodenfeuchte. Anhaltender Stress kann Wachstumstage kosten."),
-        ("Pflanzenschäden","Ermöglicht bleibende Schäden, Güte- und Mengenverluste sowie Vorteile durch Bestäubung."),
+        ("Pflanzenschäden","Wirkt auf Güte und Ertrag. Stark kann bei Dürre, Pilz oder Sturm Einzelpflanzen töten."),
         ("Sturm","Starke Böen belasten hohe und junge Pflanzen. Dauerhafte Folgen erfordern Pflanzenschäden."),
         ("Schädlinge & Pilze","Nässe und Hitze fördern Befall. Pflege entfernt beschädigte Triebe und senkt den Stress.")
     ];

@@ -65,6 +65,7 @@ public sealed class ClimateGrid
     readonly int day;
     readonly WayMap map;
     readonly Relief? relief;
+    internal bool OpenGround(Cell p)=>owner[p.Index]<=0;
     internal bool Current(Valley v)=>map==v.Map&&day==v.F.Day&&v.S.Terrain==relief;
 
     internal ClimateGrid(Valley v)
@@ -173,6 +174,10 @@ public sealed class ClimateGrid
         if(f.Weather=="snow")air=Min(-1,air);
         if(glass)air+=4.6f+light*.28f;
         float humidity=Math.Clamp(61+15*damp+10*shade+24*(1-flux)-.94f*(air-13)-1.3f*breeze+(glass?9:0),22,99);
+        // During sustained precipitation the wet canopy limits drying even
+        // at an exposed site. The greenhouse has its own humidity balance.
+        if(!glass&&rain>0)humidity=Max(humidity,73+rain*.89f);
+        if(!glass&&f.Weather=="mist")humidity=Max(humidity,88);
         var soil=GroundAt(seed,p);
         float ground=air*.81f+1.2f+light*.32f+1.1f*paving-1.84f*damp;
         float evaporation=Math.Clamp((light*.54f+Max(0,air)*.32f+breeze*.72f)*(1.23f-humidity*.01f)

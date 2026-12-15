@@ -97,6 +97,18 @@ public partial class Main
             foreach(string layer in new[]{"Wind","Wärme","Bewuchs","Boden","Sonne"}){Hit("Klima "+layer);yield return 0;}
             Ui.OpenNature(V.By(V.F.Tiles.First(t=>t.Crop!="").Id));yield return 0;
             Hit("Natur Pflanzenverlauf");yield return 0;
+            Hit("Natur Bestand");yield return 0;
+            int read=0;
+            foreach(var t in V.F.Tiles.Where(t=>V.History(t)?.Shoots!=null)){
+                var site=V.By(t.Id)!;
+                for(int i=0;i<Bloom.Planting.For(t).Plants;i++){
+                    Must(World.SignalAt(site,i)==V.Specimen(t,i),"Pflanzplatz im Grafikfeld");
+                    read++;
+                }
+            }
+            Must(read>0,"Einzelpflanzen im Schaugarten");
+            GD.Print($"OK GEWEBE · {read} Pflanzplätze im Grafikfeld gegen Wachstumsdaten geprüft");
+            Hit("Pflanzplatz 1");yield return 0;
             Hit("Natur Spielregeln");yield return 0;
             Hit("Mit Folgen   ·   alles mittel");yield return 0;
             Must(V.Nature==HabitatSettings.Active&&ValleyStore.Decode(ValleyStore.Encode(V)).Nature==V.Nature,"Hofregeln speichern");
@@ -105,7 +117,7 @@ public partial class Main
             Hit("Zur Karte");yield return 0;
             KeyPress(Key.Escape);yield return 0;
             Must(Panel=="","Karte schließen");
-            GD.Print("OK VEGETATION · F1, fünf Karten, Beetverlauf, Regeln pro Hof, zurück");
+            GD.Print("OK VEGETATION · F1, fünf Karten, Beetverlauf, Einzelpflanze, Regeln pro Hof, zurück");
             GD.Print("OK SCHAUGARTEN · über Menü gestartet, erster Tageswechsel, gespeichert, ursprünglicher Hof intakt");
             foreach(var step in WeatherChecks())yield return step;
         }

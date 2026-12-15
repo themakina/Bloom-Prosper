@@ -7,7 +7,37 @@ namespace Tal;
 internal sealed class PlantSignals
 {
     const int Size=72,Stride=Size*Size*4;
-    static ImageTexture? sheet;
+    static ImageTexture? sheet,members;
+    const int Across=7,Rows=6;
+    byte[]? tissue;
+    bool changed;
+    static ImageTexture MakeMembers()
+    {
+        using var image=Image.CreateEmpty(Size*Across,Size*Rows,false,Image.Format.Rgba8);
+        image.Fill(new(0,0,0,0));
+        return ImageTexture.CreateFromImage(image);
+    }
+    internal static ImageTexture Members()=>members??=MakeMembers();
+
+    static int Offset(int pos,int i)=>4*((pos%Size)*Across+i%Across+(pos/Size*Rows+i/Across)*Size*Across);
+    internal Shoot Probe(Site site,int i)
+    {
+        int p=(int)Math.Floor(site.X+36)+(int)Math.Floor(site.Z+36)*Size;
+        int k=Offset(p,i);
+        return tissue==null?Shoot.Normal:new(tissue[k],tissue[k+1],tissue[k+2],tissue[k+3]);
+    }
+    void Transfer(int pos,byte[] shoots)
+    {
+        if(shoots.Length>Rows*Across*4)throw new ArgumentOutOfRangeException(nameof(shoots));
+        tissue??=new byte[Stride*Across*Rows];
+        for(int i=0;i<shoots.Length;i+=4*Across){
+            var source=shoots.AsSpan(i,Math.Min(shoots.Length-i,4*Across));
+            var dest=tissue.AsSpan(Offset(pos,i/4),source.Length);
+            if(source.SequenceEqual(dest))continue;
+            source.CopyTo(dest);
+            changed=true;
+        }
+    }
     readonly byte[] values=new byte[Stride*3];
     readonly HashSet<int> recovering=[];
     readonly List<int> done=[];
@@ -31,6 +61,7 @@ internal sealed class PlantSignals
         if((uint)p>=Stride)return;
         current.Add(p);
         var a=v.History(t);
+        if(a?.Shoots is {} plants)Transfer(p/4,plants);
         bool dry=!t.Ready&&!v.Game.Wet(t);
         void Write(int offset,int number){
             byte sample=(byte)Math.Clamp(number,0,255);
@@ -78,6 +109,11 @@ internal sealed class PlantSignals
             done.Clear();
             dirty=true;
             next=clock+.085f;
+        }
+        if(changed){
+            using var field=Image.CreateFromData(Size*Across,Size*Rows,false,Image.Format.Rgba8,tissue!);
+            Members().Update(field);
+            changed=false;
         }
         if(!dirty)return;
         using var encoded=Image.CreateFromData(Size,3*Size,false,Image.Format.Rgba8,values);

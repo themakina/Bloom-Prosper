@@ -24,6 +24,7 @@ internal static class HabitatTests
     }
     internal static void Run()
     {
+        Individuals();
         var original=Valley.Create(263);
         Check(original.Diary.Nature==null,"Der ältere Stand muss ohne Vegetationsblock funktionieren");
         Check(Reload(original).Diary.Nature==null,"Unerwartete Migration");
@@ -94,6 +95,51 @@ internal static class HabitatTests
         Work(orchard,orchard.Order("prune",orchard.By(id)!.At));
         Check(!orchard.Order("prune",orchard.By(id)!.At).Ok&&Reload(orchard).SincePruning(id)==0,"Schnitt und Wartezeit");
         Console.WriteLine("OK LANDSCHAFT · Windschutz, Glas, Tageslänge, Mähen, Abbruch, fremde Flächen, Humus, Spuren, Verdichtung, Baumschnitt und deterministischer Neustart");
+    }
+
+    static void Individuals()
+    {
+        var a=Seed();
+        a.SetNature(HabitatSettings.Relaxed with{Damage=3});
+        var t=a.F.Tiles.Single();
+        int n=Planting.For(t).Plants;
+        int[] places=Enumerable.Range(0,n).ToArray();
+        for(int i=0;i<14;i++){
+            a.F.Weather="sun";t.Soil.Moisture=0;
+            var twin=Reload(a);
+            _=a.InspectPlant(t);
+            Accept(a.Finish());Accept(twin.Finish());
+            Check(ValleyStore.Encode(a).SequenceEqual(ValleyStore.Encode(twin)),"Inspektion beeinflusst den Tag");
+            if(i==3)Check(places.Select(k=>a.Specimen(t,k).Height).Distinct().Count()>1,"Einheitswuchs");
+        }
+        int[] lost=places.Where(k=>a.Specimen(t,k).Dead).ToArray();
+        Check(lost.Length>0&&lost.Length<n&&a.Game.HarvestUnits(t)>=1,"Ausfall und Mindesternte");
+        Check(lost.Any(k=>a.Specimen(t,k).Decay>1&&a.FloraAt(a.RootLocation(t,k)).Humus>0),"Kein Abbau zu Humus");
+        var survivor=Reload(a);
+        var plant=survivor.F.Tiles.Single();
+        for(int i=0;i<4;i++){
+            plant.Soil.Moisture=82;survivor.F.Weather="sun";Accept(survivor.Finish());
+        }
+        Check(lost.All(i=>survivor.Specimen(plant,i).Dead),"Abgestorbene Pflanze wiederbelebt");
+        var r=a.History(t)!;
+        void Reject(byte[] invalid){
+            r.Shoots=invalid;
+            try{ValleyStore.Encode(a);}catch(InvalidDataException){return;}
+            throw new InvalidOperationException("Defekter Bestand angenommen");
+        }
+        Reject(new byte[4*n-1]);Reject(new byte[4*n]);
+        Reject(places.SelectMany(_=>new byte[]{63,100,100,37}).ToArray());
+        var outbreak=Seed();var bed=outbreak.F.Tiles.Single();
+        outbreak.SetNature(HabitatSettings.Relaxed with{Infestation=3});
+        bed.Density=1;
+        for(int i=0;i<outbreak.F.Options.Length+4;i++){
+            bed.Soil.Moisture=50;outbreak.F.Weather="rain";Accept(outbreak.Finish());
+        }
+        int infection=outbreak.History(bed)!.Infection;
+        Check(infection>=26&&outbreak.InspectPlant(bed).Causes.HasFlag(Injury.Mildew),"Pilz bei dichter, nasser Aussaat");
+        Work(outbreak,outbreak.Order("nurse",new(0,0)));
+        Check(Reload(outbreak).History(bed)!.Infection==Math.Max(0,infection-54),"Pflanzenpflege");
+        Console.WriteLine($"OK EINZELPFLANZEN · {lost.Length}/{n} nach Extremdürre abgestorben · Zersetzung, Mindesternte, Inspektion, Pilzpflege und drei defekte Raster geprüft");
     }
 
     internal static void Years(int years)

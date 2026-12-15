@@ -63,11 +63,13 @@ public sealed partial class Valley
             if(other.Crop!=t.Crop&&other.Age*2>=other.Definition.Days)diversity+=5;
         }
         int flowers=0,count=0;
-        if(Diary.Nature?.Land is {} meadow){
+        {
+            var meadow=Diary.Nature?.Land;
             for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++){
                 var p=centre.Offset(dx,dz);
                 if(!p.Inside||Plot(p)!=Plot(centre))continue;
-                flowers+=meadow.Flowers[p.Index];count++;
+                count++;
+                if(Climate.OpenGround(p))flowers+=meadow?.Flowers[p.Index]??128;
             }
         }
         int pollination=F.Season==3?0:Clamp(41+Min(18,diversity)+(count==0?17:flowers/count/7)
@@ -94,8 +96,14 @@ public sealed partial class Valley
         return new(sky,soil,traits,flags,water,demand,Clamp(burden,0,64),pollination,nearby,source);
     }
 
+    public int EvaporationLoss(Tile t,BedSample current)=>
+        t.Ready||!F.Options.Reserve?0:Min(36,(current.Loss*Nature.Climate+1)/2);
+
     internal void VegetationNight()
     {
+        // Fruit growth has just been booked. A previous inspection of the
+        // orchard must never change the night's geometry or crop outcome.
+        climate=null;
         var rules=Nature;
         int delayed=0,injured=0,health=0;
         foreach(var t in F.Tiles){
@@ -136,10 +144,11 @@ public sealed partial class Valley
                     injured++;
                 }
             }
+            int dead=DevelopShoots(t,r,a,damage);
             r.Wheel=0;
             r.Vigor=Clamp(100+(r.SeedGrade-1)*4-r.Stress/2-r.Scar/3,16,110);
             int load=rules.Climate;
-            r.Consumption=Min(36,(a.Loss*load+1)/2);
+            r.Consumption=EvaporationLoss(t,a);
             r.Delayed=false;
             if(!t.Ready&&!dry&&load>0&&r.Stress>44){
                 r.Deferred+=load*(r.Stress-32);
@@ -152,7 +161,8 @@ public sealed partial class Valley
                 int deficit=factor*rules.Damage/2;
                 r.Missing=Min(baseYield-1,Min(100,(baseYield*deficit+122)/245));
                 r.Bonus=poll>=78&&r.Stress<22&&r.Scar==0&&a.Range.Flowers?1:0;
-                r.Missing=Max(0,r.Missing-r.Bonus);
+                int loss=baseYield*dead/Planting.For(t).Plants;
+                r.Missing=Min(baseYield-1,Max(loss,r.Missing-r.Bonus));
                 r.GradeChange=deficit>=41?-1:r.Bonus>0&&r.SeedGrade>=1?1:0;
             }
             if(r.Days.Count>=12)r.Days.RemoveAt(0);

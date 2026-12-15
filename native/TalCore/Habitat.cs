@@ -32,6 +32,7 @@ public sealed record Observation(int Day,int Water,int Vigor,int Stress,int Dama
 public sealed class PlantHistory
 {
     public string Crop="";
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? Shoots;
     public int Started,Last,Stress,Scar,Infection,Insects,StormDays,HeavyRain,Wheel,WaterDeficit;
     public long Pollination;
     public int SetDays,SeedGrade=1,Vigor=100,MatureDays,LastCut,Deferred;
@@ -48,7 +49,7 @@ public sealed class PlantHistory
         Vigor is >=0 and <=115&&MatureDays>=0&&LastCut>=0&&LastCut<=day&&Deferred>=0&&
         Consumption is >=0 and <=36&&Bonus is >=0 and <=1&&Missing is >=0 and <=100&&GradeChange is >=-1 and <=1&&
         Math.Abs(LeanX)<=1&&Math.Abs(LeanZ)<=1&&(int)Causes is >=0 and <=32767&&(int)Scars is >=0 and <=32767&&
-        Days is {Count:<=12}&&Days.Select(o=>o.Day).SequenceEqual(Days.Select(o=>o.Day).Distinct().Order())&&
+        Days is {Count:<=12}&&Days.All(o=>o!=null)&&Days.Select(o=>o.Day).SequenceEqual(Days.Select(o=>o.Day).Distinct().Order())&&
         Days.All(o=>o.Day>=Started&&o.Day<=Last&&o.Water is >=0 and <=100&&o.Vigor is >=0 and <=115&&
             o.Stress is >=0 and <=100&&o.Damage is >=0 and <=100&&o.Light is >=0 and <=240&&
             o.Warmth is >=-100 and <=100&&(int)o.Causes is >=0 and <=32767);
@@ -68,8 +69,9 @@ public sealed class Habitat
         if(Settings is not {Valid:true}||Seasons<0||Seasons>state.Farm.Day||Land is {Valid:false}||
            Beds==null||Seeds==null||Pruned==null||Beds.Count>state.Farm.Tiles.Count)return false;
         foreach(var (id,r) in Beds)
-            if(r==null||r.Crop.Length==0||state.Farm.Find(id)?.Crop!=r.Crop||!r.Valid(state.Farm.Day))return false;
-        return Seeds.All(x=>Valley.Content.Crop(x.Key)&&x.Value.Count>0&&x.Value.Count<=100_000_000&&
+            if(r==null||string.IsNullOrEmpty(r.Crop)||state.Farm.Find(id) is not {} bed||bed.Crop!=r.Crop||
+                !Valley.ValidShoots(bed,r.Shoots)||!r.Valid(state.Farm.Day))return false;
+        return Seeds.All(x=>Valley.Content.Crop(x.Key)&&x.Value!=null&&x.Value.Count>0&&x.Value.Count<=100_000_000&&
             x.Value.TotalGrade>=0&&x.Value.TotalGrade<=2*x.Value.Count)&&
             Pruned.All(x=>x.Value>=1&&x.Value<=state.Farm.Day&&state.Trees.Any(t=>t.Id==x.Key));
     }

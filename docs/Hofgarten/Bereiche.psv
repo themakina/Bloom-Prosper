@@ -30,7 +30,7 @@
 071|Client|native/Tal|FarmReviewWindow
 056|Client|native/Tal|FarmWindow RestWindow
 138|Client|native/Tal|FieldGuide
-106|Client|native/Tal|FieldMap NatureInspector NatureRules
+106|Client|native/Tal|FieldMap NatureInspector NatureRules SpecimenPage
 072 007|Client|native/Tal|FinanceWindow
 047|Client|native/Tal|FishingWindow Waterfront WaterLight
 064|Client|native/Tal|FreightWindow
@@ -93,7 +93,7 @@
 044 134|Kern|native/TalCore|Fixtures
 050 051|Kern|native/TalCore|Flock
 064|Kern|native/TalCore|Freight
-032|Kern|native/TalCore|GardenDiary Microclimate Habitat Succession PlantResponse GroundCare
+032|Kern|native/TalCore|GardenDiary Microclimate Habitat Succession PlantResponse Individuals GroundCare
 024 042|Kern|native/TalCore|GardenRun MorningRound RepeatedRoutes
 136 138|Kern|native/TalCore|Glossary Walkthrough Begriffe.psv Wegweiser.psv
 137|Kern|native/TalCore|Guidance Opportunities

@@ -381,6 +381,8 @@ public static partial class Crops
                 // The same affine growth habit is repeated at each phenophase.
                 var shape=new V(width,height,width);
                 for(int n=first;n<positions.Count;n++){
+                    // Alpha carries a local index. The opaque shader reads four bytes per root.
+                    colors[n]=new(colors[n],(1+j*across+i)/255f);
                     var q=positions[n]-p;
                     positions[n]=p+q*shape+lean*q.Y;
                     var norm=normals[n];

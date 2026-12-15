@@ -22,16 +22,17 @@ public partial class Hud
     void NatureWindow()
     {
         Modal(104,48,1392,800,$"Feldbeobachtung   /   {F.Stamp}   /   Tag {F.Day}","Vegetation");
-        string[] tabs=["Standort","Pflanzenverlauf","Spielregeln"];
+        string[] tabs=["Standort","Pflanzenverlauf","Spielregeln","Bestand"];
         for(int i=0;i<tabs.Length;i++){
             int k=i;
-            Button(679+i*221,83,210,45,tabs[k],()=>climateTab=k,climateTab==i,control:"Natur "+tabs[k]);
+            Button(565+i*202,83,193,45,tabs[k],()=>climateTab=k,climateTab==i,control:"Natur "+tabs[k]);
         }
         if(climateTab==2){RulesPage();return;}
         ClimateMap();
         var place=V.At(sampleCell);
         var tile=place!=null?F.Find(place.Id):null;
-        if(climateTab==1)HealthPage(place,tile);
+        if(climateTab==3&&tile is {Crop.Length:>0})SpecimenPage(place!,tile);
+        else if(climateTab is 1 or 3)HealthPage(place,tile);
         else ClimatePage(place,tile);
     }
 
@@ -134,7 +135,7 @@ public partial class Hud
             T($"Bedarf   ·   ab {Planting.For(bed!).Water} % Bodenfeuchte   /   {profile.Hours} h Licht   /   {profile.Low} bis {profile.High} °C",671,477,778,19,Green,false,true);
             T($"{source}   ·   "+(S.Water.Quality is {} q?$"ECe {q.SoilEc(bed!.Id):0.00} dS/m":"ECe unbekannt"),671,511,771,17,Ink);
             T($"Bestäubung {reading.Pollination} / 100   ·   Wurzelnachbarn {reading.Neighbours}   ·   Dichte {bed!.Density:+0;-0;0}",671,542,773,17,Ink);
-            T($"Auswirkung   ·   zusätzlich {Math.Min(36,(reading.Loss*V.Nature.Climate+1)/2)} Prozentpunkte Bodenfeuchte beim Tageswechsel",671,578,778,17,Fade);
+            T($"Auswirkung   ·   zusätzlich {V.EvaporationLoss(bed!,reading)} Prozentpunkte Bodenfeuchte beim Tageswechsel",671,578,778,17,Fade);
             Hint(Diagnosis(reading.Causes,r),671,626,777,Ink,18,25);
             Button(669,781,238,43,"Verlauf & Pflege",()=>climateTab=1,true);
             Button(917,781,236,43,"Pflanzenbuch",()=>OpenPlant(Valley.Atlas.Profiles[bed.Crop].Ref));

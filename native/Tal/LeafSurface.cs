@@ -6,7 +6,7 @@ namespace Tal;
 // Diagnostic inputs are read from the same ledger as the water book. They
 // affect leaf tissue only, never the number, grade or availability of goods.
 [Flags]
-internal enum LeafState { Healthy=0, Dry=1, Saline=2, Hungry=4, Cold=8, Exposed=16, Pods=32, Seed=64, Glass=128 }
+internal enum LeafState { Healthy=0, Dry=1, Saline=2, Hungry=4, Cold=8, Exposed=16, Pods=32, Seed=64, Glass=128, Individuals=256 }
 
 public static partial class Crops
 {
@@ -14,6 +14,7 @@ public static partial class Crops
     {
         if(bed.Crop.Length==0)return LeafState.Healthy;
         var state=sheltered?LeafState.Glass:LeafState.Healthy;
+        if(v.History(bed)?.Shoots!=null)state|=LeafState.Individuals;
         if(!bed.Ready&&!v.Game.Wet(bed))state|=LeafState.Dry;
         if(v.F.Options.Nutrients&&bed.Soil.Deficit)state|=LeafState.Hungry;
         if(v.Diary.SiteEffects){
@@ -29,14 +30,19 @@ public static partial class Crops
     }
 
     static readonly Dictionary<LeafState,ShaderMaterial> styles=[];
-    static Shader? lamina;
+    static Shader? lamina,individual;
     static Vector4 air=new(.48f,0,0,0);
     static Material Leaves()=>Surface(LeafState.Healthy);
     static ShaderMaterial Surface(LeafState state)
     {
         if(styles.TryGetValue(state,out var cached))return cached;
         float Bit(LeafState flag)=>(state&flag)==0?0:1;
-        var finish=new ShaderMaterial{Shader=lamina??=new Shader{Code=LeafCode}};
+        bool tracked=state.HasFlag(LeafState.Individuals);
+        var shader=tracked
+            ?individual??=new Shader{Code=LeafCode.Replace("shader_type spatial;","shader_type spatial;\n#define INDIVIDUAL\n")}
+            :lamina??=new Shader{Code=LeafCode};
+        var finish=new ShaderMaterial{Shader=shader};
+        if(tracked)finish.SetShaderParameter("members",PlantSignals.Members());
         WindField.Bind(finish);
         finish.SetShaderParameter("signs",PlantSignals.Sheet());
         finish.SetShaderParameter("dry_salt_food_cold",new Vector4(Bit(LeafState.Dry),Bit(LeafState.Saline),
@@ -70,6 +76,10 @@ public static partial class Crops
         render_mode cull_disabled, diffuse_burley;
         """+WindField.Code+"""
         uniform sampler2D signs : filter_nearest,repeat_disable;
+        #ifdef INDIVIDUAL
+        uniform sampler2D members : filter_nearest,repeat_disable;
+        varying flat float decay;
+        #endif
         varying flat vec4 wounds;
         varying flat vec4 spots;
         varying flat vec4 health;
@@ -90,6 +100,18 @@ public static partial class Crops
             wounds=texelFetch(signs,root+ivec2(0,144),0);
             float leaf=1.-step(.4,abs(UV2.x-1.));
             float height=max(0.,VERTEX.y-.112);
+            #ifdef INDIVIDUAL
+            int specimen=max(0,int(floor(COLOR.a*255.+.5))-1);
+            ivec2 cell=root*ivec2(7,6)+ivec2(specimen%7,specimen/7);
+            vec4 plant=texelFetch(members,cell,0)*2.55;
+            decay=plant.a;
+            if(plant.x>.01){
+                health.yz=plant.yz;
+                wounds.z=max(wounds.z,step(.001,decay)*(.71+.29*decay));
+                VERTEX.y-=height*(1.-plant.x*(1.-.93*decay));
+                height=max(0.,VERTEX.y-.112);
+            }
+            #endif
             float flex=UV2.y;
             float shelter=1.-damage_seed_shelter.z;
             float lag=clamp(.034+height*(.29-flex*4.),.012,.41);
@@ -146,6 +168,9 @@ public static partial class Crops
             near_detail=1.-smoothstep(4.,14.,distance(world,MAIN_CAM_INV_VIEW_MATRIX[3].xyz));
         }
         void fragment(){
+            #ifdef INDIVIDUAL
+            if(decay>.994)discard;
+            #endif
             vec3 c=pigment;
             bool leaf=abs(UV2.x-1.)<.4;
             bool skin=abs(UV2.x-2.)<.4;

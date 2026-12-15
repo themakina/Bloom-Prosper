@@ -55,6 +55,7 @@ public partial class Main
 
 public partial class WorldView
 {
+    internal Shoot SignalAt(Site site,int i)=>signals.Probe(site,i);
     internal int BrushCount=>land.Thickets;
 }
 
