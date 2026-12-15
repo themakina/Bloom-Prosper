@@ -215,7 +215,7 @@ public sealed class BloomContent
         foreach(var r in Recipes.Values)
             Add("ware","ware."+r.Key,r.Name,"Küchenware",Euro.Show(r.Cooking!.Price)+" Grundpreis. "+r.Cooking.Keep+" Tage ab Fertigstellung.",[r.Id],r.Visual);
         foreach(var (k,v) in Spec.All){
-            string g=k switch{"pump" or "well" or "path" or "lantern"=>"netz","border" or "wood" or "lamp" or "fence"=>"dekor",_=>"bau"};
+            string g=k switch{"pump" or "well" or "path" or "lantern"=>"netz","terrace" or "border" or "wood" or "lamp" or "fence"=>"dekor",_=>"bau"};
             Add(g,g+"."+k,v.Name,Spec.Buildable.Contains(k)?"Planbar":"Weltobjekt",v.Benefit+(v.Price>0?" Grundpreis "+Euro.Show(v.Price):""),
                 k=="apple"?["FL-004"]:[], "WorldView · "+k,play:k is not ("border" or "lantern"));
         }

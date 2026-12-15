@@ -88,7 +88,7 @@ public sealed class ClimateGrid
                 "wood"=>6.15f,"apple"=>1.18f+(v.Fruit(site.Id)?.Stage??0)*1.19f,
                 "house"=>5.28f,"inn"=>6.72f,"hut"=>3.68f,"shed"=>3.13f,
                 "glass"=>2.51f,"kitchen"=>3.36f,"coop"=>1.97f,"fence"=>1.27f,
-                "pump"=>1.63f,"market"=>3.05f,"stand"=>2.26f,"border"=>.85f,
+                "terrace"=>2.38f,"pump"=>1.63f,"market"=>3.05f,"stand"=>2.26f,"border"=>.85f,
                 "yard"=>1.04f,"pot"=>.68f,"well"=>.94f,_=>0
             };
             if(site.Kind=="apple"&&v.SincePruning(site.Id) is >=0 and <6 and var after)

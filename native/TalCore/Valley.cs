@@ -27,9 +27,10 @@ public sealed record Spec(string Name,int Width,int Depth,decimal Price,string B
         ["pond"]=new("Fischteich",5,4,82.50m,"Freie Ausrichtung. Leerer Folienteich mit Erstfüllung vom Teichbauer. Besatz separat."),
         ["coop"]=new("Hühnerstall",6,5,96,"Ein Stall mit Auslauf für sechs Tiere. Hühner kaufst du separat."),
         ["kitchen"]=new("Einkochküche",5,4,124,"Früchte, Gemüse und Fisch haltbar machen. Ein Herd mit drei Plätzen."),
+        ["terrace"]=new("Gartenterrasse",4,3,48,"Pflaster, Sitzgruppe, Schirm und Staudenbeet als Einheit. Der Platz bleibt für Möbel reserviert. Frei drehbar und versetzbar."),
         ["glass"]=new("Gewächshaus",5,4,138,"Ein Tag Vorsprung. Unter Glas ist auch bei Regen Bewässerung nötig.")
     };
-    public static readonly string[] Buildable=["path","fence","lamp","stand","shed","pump","glass","apple","coop","kitchen","pond"];
+    public static readonly string[] Buildable=["path","fence","lamp","stand","shed","pump","glass","apple","coop","kitchen","pond","terrace"];
 }
 public sealed partial record Site(int Id,string Kind,Cell At,int Dir,int Owner)
 {
