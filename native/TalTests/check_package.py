@@ -45,7 +45,16 @@ def verify(file, compare=False):
         require(struct.unpack_from("<H", exe, start + 24)[0] == 0x20b, "Kein PE32+")
         for text in ("Bloom & Prosper", "0.2.0.27"):
             require(text.encode("utf-16le") in exe, "Versionsressource fehlt " + text)
-        require(package.read(base+"BloomAndProsper.pck").startswith(b"GDPC"), "Godot Pack")
+        pck = package.read(base+"BloomAndProsper.pck")
+        require(pck.startswith(b"GDPC"), "Godot Pack")
+        textures = sorted((Path(__file__).parents[1]/"Tal/Surfaces").glob("*.jpg"))
+        require(len(textures) >= 24, "Unvollständiger Satz Oberflächen")
+        for texture in textures:
+            settings = texture.with_suffix(".jpg.import").read_text(encoding="utf-8").splitlines()
+            path = next((line.split('"')[1] for line in settings if line.startswith("path.s3tc=")), "")
+            require(path.endswith(".ctex") and PurePosixPath(path).name.encode() in pck
+                    and ("Surfaces/"+texture.name).encode() in pck, "Fehlende Oberfläche " + texture.name)
+        print("OK Oberflächen ·", len(textures), "Texturen samt S3TC-Import im Windows-Paket")
         require(b"Tal.Core" in package.read(base + runtime + "BloomAndProsper.dll"), "Tal-Anbindung")
         require((Path(__file__).parents[1]/"Tal/Schaugarten.bloomtal").read_bytes() in package.read(base+runtime+"BloomAndProsper.dll"),"Schaugarten fehlt")
         require(b"Bloom.Core" in package.read(base + runtime + "Tal.Core.dll"), "Kern-Anbindung")

@@ -24,6 +24,7 @@ try {
     if ((& $engine --version | Out-String) -notmatch '4\.5\.1\.stable\.mono') { throw 'Godot 4.5.1 .NET required' }
     Invoke-Verified 'dotnet' @('build','native/TalTests','-c','Release','-m:1','-p:UseSharedCompilation=false')
     Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net8.0/Tal.Tests.dll')
+    Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net8.0/Tal.Tests.dll','--habitat-years','20')
     Invoke-Verified 'dotnet' @('build','native/Tal/BloomAndProsper.csproj','-m:1','-p:UseSharedCompilation=false')
     $client=Join-Path $root 'native/Tal'
     Invoke-Verified $engine @('--headless','--path',$client,'--import')
@@ -35,6 +36,8 @@ try {
         Invoke-Verified $engine ($launch + @('--resume'))
         $env:BLOOM_TAL_QA=Join-Path $stage 'Hilfeziele'
         Invoke-Verified $engine ($launch + @('--tal-hilfeziele'))
+        $env:BLOOM_TAL_QA=Join-Path $stage 'Vegetation'
+        Invoke-Verified $engine ($launch + @('--tal-grafik'))
     } finally { $env:BLOOM_TAL_QA=$old }
     $exe=Join-Path $folder 'BloomAndProsper.exe'
     Invoke-Verified $engine @('--headless','--path',$client,'--export-release','Windows Desktop',$exe)

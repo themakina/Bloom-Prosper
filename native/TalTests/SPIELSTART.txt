@@ -17,6 +17,15 @@ kannst du einen Lernweg erneut starten. Das ändert keine Spielregeln.
 Unter „Unterstützung“ bestimmst du, wie viele Hinweise du sehen möchtest.
 Die Möglichkeiten-Suche findet Anleitungen, Favoriten und Voraussetzungen.
 
+Neu in 0.2.0.27
+Wähle „Vegetation“ und klicke in die Standortkarte. Vergleiche ein Beet
+im Schatten mit einem sonnigen Platz. „Pflanzenverlauf“ zeigt die letzten
+zwölf Tage. Unter „Bestand“ siehst du die einzelnen Pflanzen. Hängen die
+Blätter, prüfe vor dem Gießen die Bodenfeuchte und die letzte Wassergabe.
+Auf der eigenen Wiese kannst du mähen und am Apfelbaum nach der Ernte
+zurückschneiden. Unter „Spielregeln“ passt du die Umweltfolgen je Hof an.
+Die Grafikeinstellungen verändern weder den Ertrag noch das Wetter.
+
 Neu in 0.2.0.26
 Unter „Wissen“ oder Strg + K findest du Funktionen, Produkte, Objekte und
 Tasten. Vergleiche zwei Treffer oder merke sie als Favoriten. F8 springt
