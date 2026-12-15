@@ -48,7 +48,7 @@ public partial class Hud
         Button(192,463,306,44,source,()=>ShowIngredient(g.Input,grade),control:"Zutat prüfen");
         Button(509,463,307,44,"Alle Chargen",()=>OpenFreight(2));
         Box(190,531,626,2,Line,0);
-        T($"Kochzeit   ·   {Nights(g.Nights)}     /     Wartezeit   ·   {wait} Nächte",192,569,618,19,Ink,false,true);
+        T($"Kochzeit   ·   {Nights(g.Nights)}     /     Wartezeit   ·   {Nights(wait)}",192,569,618,19,Ink,false,true);
         T($"Bei Start heute fertig an Tag {ready}   ·   haltbar bis Tag {ready+Valley.ShelfLife(key)-1}",192,606,616,17,Fade);
         decimal value=pack?.ProductValue??V.Game.Price(key,grade);
         decimal raw=V.Game.Value(g.Input,grade,g.Count);

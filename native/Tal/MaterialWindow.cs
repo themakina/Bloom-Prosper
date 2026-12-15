@@ -29,6 +29,7 @@ public partial class Hud
         T("Hofkasse",1011,216,190,23,Milk,false,true);
         T(Euro.Show(F.Money),1205,216,246,24,Ochre,false,true,true);
         T("Rücklage nach dem Materialkauf",1011,263,435,18,Milk);
+        Box(1426,286,26,36,Mint,6);
         bool valid=MeasureField("build.reserve",1011,286,437,reserveCash,0,Math.Min(20_000_000m,F.Money),Unit.Euro,
             value=>reserveCash=value,"Dieser Betrag soll nach der Direktbestellung übrig bleiben. Transportkosten kommen gegebenenfalls hinzu.");
         var plan=V.PlanMaterials(id,justPhase,reserveCash);
@@ -38,7 +39,7 @@ public partial class Hud
             T(Valley.RangeGoods[row.Key].Name,143,y+20,174,16,Ink,false,true);
             int[] n=[row.Required,row.Local,row.Delivery,row.Home,row.Buy,row.Shelf,row.Proposed];
             for(int i=0;i<n.Length;i++){
-                string value=i==6&&!valid?"–":n[i].ToString();
+                string value=i==6&&!valid?"–":n[i].ToString(System.Globalization.CultureInfo.InvariantCulture);
                 if(i==6)Box(863,y+2,79,37,Mint,7);
                 T(value,320+90*i,y+20,85,17,i==4&&row.Buy>0?Rust:i==6?Green:Ink,true);
             }
@@ -58,7 +59,7 @@ public partial class Hud
             plan.Lines.Any(l=>l.Buy>l.Shelf)?"Regalbestand zu klein. Am Morgen kommt Nachschub.":
             gap>0?$"Für den ganzen Zukauf fehlen mit Rücklage {Euro.Show(gap)}. Der Entwurf enthält nur bezahlbare Teile.":
             "Der Zukauf passt ins Budget. Erst im Fachmarkt bestätigst du die Zahlung.";
-        T(valid?$"Mit Entwurf gedeckt   ·   {plan.Covered} / {plan.Steps} Schritte":"Entwurf pausiert",1011,494,438,19,Milk,false,true);
+        T(valid?$"Gedeckte Schritte   ·   {plan.Covered} / {plan.Steps}":"Entwurf pausiert",1011,494,438,19,Milk,false,true);
         Hint(why,1011,536,433,Sub,17,22);
         Button(1010,616,441,47,"Bestellung prüfen",()=>OrderParts(id,plan.Order,reserveCash),true,
             valid&&plan.Draft>0,true,18,"Materialentwurf",why);

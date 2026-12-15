@@ -161,6 +161,12 @@ public partial class Main
         void Reserve(string text){cash.GrabFocus();cash.Text=text;cash.EmitSignal(LineEdit.SignalName.TextChanged,text);}
         Reserve("1,005");yield return 0;Must(!Ui.HasAction("Materialentwurf"),"Dritte Nachkommastelle");
         Reserve("200");yield return 0;Must(!Ui.HasAction("Materialentwurf"),"volle Rücklage");
+        Reserve(Measures.Entry(200-V.ShelfPrice("stoff.stein",1),Unit.Euro));yield return 0;
+        Hit("Materialentwurf");yield return 0;yield return 0;
+        Ui.Widget<HSlider>("retail.count").Value=2;yield return 0;Hit("Auf die Liste");yield return 0;
+        Must(!Ui.HasAction("Fachmarkt bezahlen")&&saved.SequenceEqual(ValleyStore.Encode(V)),"Mengenänderung verletzt Rücklage");
+        Hit("Zum Bauplan");yield return 0;Hit("Material prüfen");yield return 0;
+        cash=Ui.Widget<LineEdit>("build.reserve.number");
         Reserve("134,00");yield return 0;Hit("Gesamtbau");yield return 0;
         Hit("Materialentwurf");yield return 0;yield return 0;
         Must(Ui.HasAction("Fachmarkt bezahlen")&&saved.SequenceEqual(ValleyStore.Encode(V)),"nur Entwurf");
@@ -170,7 +176,7 @@ public partial class Main
         Inspect(id,true);yield return 0;Hit("Material prüfen");yield return 0;
         Hit("Materialentwurf");yield return 0;Hit("Fachmarkt bezahlen");yield return 0;
         Must(V.F.Money==134&&V.PendingPurchase?.Yard==id,"Bauziel");
-        GD.Print("OK MATERIAL 3D · Rücklage, Komma, Grenze, Umfang, Abbruch, Hofkasse und Bestätigung");
+        GD.Print("OK MATERIAL 3D · Rücklage, Komma, Mengenänderung, Grenze, Umfang, Abbruch, Hofkasse und Bestätigung");
         Hit("Abholung starten");Drain();yield return 0;
         Inspect(id,true);yield return 0;Hit("Montieren");Drain();yield return 0;
         Must(V.By(id)?.Kind=="shed"&&V.Capacity==cap+40&&V.F.Money==134m,"Montage ohne Doppelkosten");
