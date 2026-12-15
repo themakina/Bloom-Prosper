@@ -3,15 +3,20 @@ namespace Tal;
 
 // One set per photographed surface, shared by the constructed meshes and the
 // landscape shaders. Texture import provides filtered mip chains and BC5 normals.
-internal sealed record SurfaceSet(Texture2D Colour, Texture2D Normal, Texture2D Roughness)
+internal sealed record SurfaceSet(Texture2D Colour, Texture2D Normal, Texture2D Roughness,
+    Texture2D? Occlusion=null,Texture2D? Height=null)
 {
     static readonly Dictionary<string,SurfaceSet> cache=[];
     public static SurfaceSet Load(string id)
     {
         if(cache.TryGetValue(id,out var result))return result;
-        Texture2D Read(string map)=>GD.Load<Texture2D>($"res://Surfaces/{id}_{map}_1k.jpg")
+        Texture2D Read(string map,int size=1)=>GD.Load<Texture2D>($"res://Surfaces/{id}_{map}_{size}k.jpg")
             ??throw new InvalidOperationException("Fehlende Textur "+id+" / "+map);
-        return cache[id]=new(Read("diff"),Read("nor_gl"),Read("rough"));
+        return cache[id]=id switch {
+            "fine_grained_wood"=>new(Read("col",2),Read("nor_gl",2),Read("rough",2)),
+            "mixed_stone_tiles"=>new(Read("diff",2),Read("nor_gl"),Read("rough"),Read("ao"),Read("disp")),
+            _=>new(Read("diff"),Read("nor_gl"),Read("rough"))
+        };
     }
 
     public void Bind(ShaderMaterial finish,string prefix)
@@ -19,6 +24,8 @@ internal sealed record SurfaceSet(Texture2D Colour, Texture2D Normal, Texture2D 
         finish.SetShaderParameter(prefix+"_colour",Colour);
         finish.SetShaderParameter(prefix+"_normal",Normal);
         finish.SetShaderParameter(prefix+"_rough",Roughness);
+        if(Occlusion!=null)finish.SetShaderParameter(prefix+"_occlusion",Occlusion);
+        if(Height!=null)finish.SetShaderParameter(prefix+"_relief",Height);
     }
 
     public void Bind(StandardMaterial3D finish,float relief)

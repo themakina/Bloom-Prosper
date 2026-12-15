@@ -53,7 +53,7 @@ public partial class Main
 {
     static readonly string[] Skins=[
         "farm_soil","grass_ground","leafy_grass","gravel_road",
-        "rough_wood","grey_plaster","bark_brown_02","clay_roof_tiles_02"
+        "rough_wood","grey_plaster","bark_brown_02","clay_roof_tiles_02","fine_grained_wood","mixed_stone_tiles"
     ];
 
     void SurfaceChecks()
@@ -62,10 +62,14 @@ public partial class Main
         foreach(string name in Skins){
             var set=SurfaceSet.Load(name);
             Must(ReferenceEquals(set,SurfaceSet.Load(name)),"Doppelte Oberfläche "+name);
-            foreach(var texture in new[]{set.Colour,set.Roughness,set.Normal})
-                Must(texture.GetWidth()==1024&&texture.GetHeight()==1024&&files.Add(texture.ResourcePath),
+            foreach(var texture in new[]{set.Colour,set.Roughness,set.Normal,set.Occlusion,set.Height}){
+                if(texture==null)continue;
+                int size=texture.ResourcePath.EndsWith("_2k.jpg")?2048:1024;
+                Must(texture.GetWidth()==size&&texture.GetHeight()==size&&files.Add(texture.ResourcePath),
                     "Textur fehlt oder doppelt "+name);
+            }
         }
+        Must(files.Count==32&&files.Count(x=>x.EndsWith("_2k.jpg"))==4,"Nahmaterialien und Fugen");
         var clean=Crops.Model("",0,false,false,0);
         var rough=Crops.Model("",0,false,true,0);
         Must(clean.GetNode<MeshInstance3D>("Krume").Mesh==rough.GetNode<MeshInstance3D>("Krume").Mesh
@@ -73,7 +77,7 @@ public partial class Main
         rough.Free();clean.Free();
         var field=Crops.Topcoat(8);
         Must(field.NormalEnabled&&field.NormalTexture!=null&&field.RoughnessTexture!=null,"Krume ohne Relief");
-        GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K-Texturen mit Farbe, Normalen und Rauheit");
+        GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K/2K-Texturen mit Farbe, Normalen und Rauheit");
     }
 
     void SpecimenChecks()

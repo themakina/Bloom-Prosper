@@ -2,7 +2,7 @@ Bloom & Prosper · Oberflächen
 
 Poly Haven · https://polyhaven.com/license
 CC0 1.0 Universal · https://creativecommons.org/publicdomain/zero/1.0/
-Die folgenden JPG-Texturen stammen aus den veröffentlichten 1K-Sätzen.
+Die folgenden JPG-Texturen stammen aus den veröffentlichten 1K- und 2K-Sätzen.
 diff steht für Farbwerte, nor_gl für die OpenGL-Normalen und rough für Rauheit.
 Godot erzeugt beim Import Mipmaps und komprimiert die Texturen für die Grafikkarte.
 
@@ -19,3 +19,9 @@ Rob Tuytel
 https://polyhaven.com/a/grey_plaster
 https://polyhaven.com/a/rough_wood
 https://polyhaven.com/a/bark_brown_02
+
+Rob Tuytel · 2K · col (Farbe), nor_gl, rough
+https://polyhaven.com/a/fine_grained_wood
+
+Dimitrios Savva · 2K diff, 1K nor_gl, rough, ao (Umgebungsverdeckung), disp (Höhe)
+https://polyhaven.com/a/mixed_stone_tiles

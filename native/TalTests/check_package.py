@@ -48,7 +48,7 @@ def verify(file, compare=False):
         pck = package.read(base+"BloomAndProsper.pck")
         require(pck.startswith(b"GDPC"), "Godot Pack")
         textures = sorted((Path(__file__).parents[1]/"Tal/Surfaces").glob("*.jpg"))
-        require(len(textures) >= 24, "Unvollständiger Satz Oberflächen")
+        require(len(textures) >= 32, "Unvollständiger Satz Oberflächen")
         for texture in textures:
             settings = texture.with_suffix(".jpg.import").read_text(encoding="utf-8").splitlines()
             path = next((line.split('"')[1] for line in settings if line.startswith("path.s3tc=")), "")
