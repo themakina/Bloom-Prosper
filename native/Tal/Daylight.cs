@@ -19,13 +19,19 @@ public partial class WorldView
         RenderingServer.GlobalShaderParameterSet("bp_reflections",(float)settings[Choice.Reflections]);
         lightQuality=settings[Choice.Lighting];
         sun.DirectionalShadowMaxDistance=settings[Choice.Distance] switch{0=>38,1=>72,2=>105,_=>145};
+        // Resolve the useful garden range with two cascades at medium.
+        // Distant scenery need not enter four shadow maps at every quality.
+        sun.DirectionalShadowMode=lightQuality switch{
+            0=>DirectionalLight3D.ShadowMode.Orthogonal,
+            1=>DirectionalLight3D.ShadowMode.Parallel2Splits,
+            _=>DirectionalLight3D.ShadowMode.Parallel4Splits};
         sun.DirectionalShadowBlendSplits=lightQuality>=1;
-        sun.DirectionalShadowSplit1=.095f;
+        sun.DirectionalShadowSplit1=lightQuality<2?.31f:.118f;
         sun.DirectionalShadowSplit2=.265f;
         sun.DirectionalShadowSplit3=.55f;
         sun.DirectionalShadowFadeStart=.81f;
-        sun.ShadowBias=.046f;
-        sun.ShadowNormalBias=1.21f;
+        sun.ShadowBias=.031f;
+        sun.ShadowNormalBias=.93f;
         sun.ShadowBlur=lightQuality switch{0=>.85f,1=>1f,2=>1.15f,_=>1.24f};
         if(RenderingServer.GetCurrentRenderingMethod()!="gl_compatibility")
             RenderingServer.DirectionalSoftShadowFilterSetQuality((RenderingServer.ShadowQuality)(lightQuality+2));
@@ -57,7 +63,13 @@ public partial class WorldView
         float day=sky.Day;
         float gold=sky.Amber*(1-.79f*overcast);
         sun.Rotation=sky.Angles;
-        sun.LightEnergy=sky.Beam(overcast);
+        float haze=sky.Morning*(1-overcast)*(.22f+.78f*weather.Wet(v.S.Water.OpenGround*.01f));
+        // Exposure is driven by the same sky as the lights. Keep windows and
+        // wet reflections from blooming while retaining a cool fill at dusk.
+        env.TonemapMode=Godot.Environment.ToneMapper.Filmic;
+        env.TonemapWhite=4.4f;
+        env.TonemapExposure=1.085f+.137f*overcast+.113f*sky.BlueHour+.068f*gold;
+        sun.LightEnergy=sky.Beam(overcast)*(1-.12f*haze);
         sun.LightColor=new Color("ffefd8").Lerp(new Color("ffbe84"),gold)
             .Lerp(new Color("e2ecff"),overcast*.74f).Lerp(new Color("91b9ff"),sky.Moon);
         sun.ShadowEnabled=sun.LightEnergy>.022f&&(lightQuality!=0||sky.Moon<.2f);
@@ -70,8 +82,8 @@ public partial class WorldView
             .Lerp(new Color("ffb584"),.64f*gold).Lerp(new Color("a6b5c3"),overcast*.82f*day);
         env.FogLightColor=new Color("253c60").Lerp(new Color("bfd8e1"),day)
             .Lerp(new Color("efb083"),.7f*gold).Lerp(new Color("afbec8"),day*.72f*overcast);
-        env.FogDensity=.00128f+.00145f*overcast+.0068f*mist+.00058f*gold;
-        env.FogHeightDensity=.0085f*mist+sky.Morning*.00085f*(1-.6f*overcast);
+        env.FogDensity=.00156f+.00154f*overcast+.0068f*mist+.00063f*gold+.0019f*haze;
+        env.FogHeightDensity=.0085f*mist+sky.Morning*.00085f*(1-.6f*overcast)+.0038f*haze;
         weather.SkyLight(sky,overcast,Eye.Far);
         var d=sky.Direction;
         RenderingServer.GlobalShaderParameterSet("bp_light",new Vector4(d.X,d.Y,d.Z,day));

@@ -56,12 +56,23 @@ public partial class Landscape
                 turf=mix(turf,vec3(.234,.194,.128),layer.a*.63);
                 turf*=1.-layer.b*.13;
             }
-            float light=.946-.058*sin(.073*p.x+.128*p.y+drift.g*2.3+TIME*.08);
+            // Project a softly travelling cloud field along the same sun and
+            // wind axes as the canopy. The clock stops while the game is paused.
+            vec2 cast=p-bp_light.xz*(16.-pos.y)/max(.23,bp_light.y);
+            vec2 movement=bp_wind.xy*bp_wind.w*(.51+.23*bp_wind.z);
+            float cloud=texture(fibres,(cast-movement)*.00076).r;
+            float shade=smoothstep(.29,.64,cloud)*bp_weather.w*bp_light.w;
+            float light=1.-.24*shade-.052*(1.-patch);
+            float contact=clamp(edge.g+.55*edge.b,0.,1.);
+            turf*=1.-.14*smoothstep(.04,.49,contact)*(1.-smoothstep(.49,.95,contact));
+            float fringe=smoothstep(.09,.52,wear)*(1.-smoothstep(.59,.88,wear));
+            turf=mix(turf,vec3(.296,.241,.15)*(.83+.34*grain.r),fringe*tuft.b*.57);
             float frost=smoothstep(.15,.55,climate.z*(.33+.46*drift.r+.22*tuft.r-.25*COLOR.b));
             float blend=smoothstep(.35,.75,density+.32*(tuft.r-.5)+.17*(grain.b-.36));
             blend*=1.-.68*wear;
-            vec2 uv=p*.393+offset*.123;
-            vec2 uv2=vec2(-p.y,p.x)*.539+offset*.108;
+            vec2 warp=vec2(drift.x-drift.y,tuft.g-.47)*.174;
+            vec2 uv=p*.393+offset*.123+warp;
+            vec2 uv2=vec2(-p.y,p.x)*.539+offset*.108-warp.yx;
             vec3 a=texture(sod_colour,uv).rgb;
             vec3 b=texture(meadow_colour,uv2).rgb;
             vec3 fibres_rgb=mix(a*vec3(2.32,2.64,4.1),b*vec3(1.69,1.94,2.85),blend);
@@ -89,7 +100,14 @@ public partial class Landscape
             float film=evenness*smoothstep(.55,.87,level)*smoothstep(.46,.61,tuft.r*.74+grain.r*.26+.09*wear);
             vec3 c=turf*COLOR.a*light*(1.-.33*edge.g-.14*edge.b);
             c*=1.-max(climate.w,bp_weather.x)*(.105+.155*wear);
-            float glint=pow(1.-max(dot(NORMAL,VIEW),0.),3.);
+            float glint=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
+            if(film>.05&&bp_weather.y>.03&&d<19.){
+                vec2 wave=fract(p*2.18)-.5;
+                float age=fract(bp_wind.w*1.7+floor(p.x*2.18)*.672+floor(p.y*2.18)*.427);
+                float crest=length(wave)-age*.42;
+                vec2 impact=wave*cos(93.*crest)*(1.-smoothstep(.0,.11,abs(crest)))*(1.-age);
+                NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(impact.x,0.,impact.y,0.)).xyz*(film*bp_weather.y));
+            }
             c=mix(c,vec3(.285,.391,.453),film*(.18+.56*glint));
             ALBEDO=OUTPUT_IS_SRGB?c:pow(max(c,vec3(0.)),vec3(2.2));
             SPECULAR=.092+.084*max(climate.w,bp_weather.x)+.26*film;

@@ -12,7 +12,7 @@
 065 050|Altkern|native/Core|Trading
 024|Kern|native/Core|Work
 133 134|Client|native/Tal|Access Interaction
-021|Client|native/Tal|Architecture Facade BuildingSurfaces StorageHall
+021|Client|native/Tal|Architecture Facade BuildingSurfaces StorageHall Joinery Herbaceous Conservatory
 061|Client|native/Tal|Barrow
 014|Client|native/Tal|Bearings
 041|Client|native/Tal|BinModel CompostWindow
@@ -42,7 +42,7 @@
 063|Client|native/Tal|InspectionWindow LotWindow
 137 136|Client|native/Tal|Journey
 070|Client|native/Tal|KitchenWindow
-101 011|Client|native/Tal|Landscape ValleyScenery WildGrowth MeadowForms TerrainSkin SurfaceSet VillageArchitecture WorldView
+101 011|Client|native/Tal|Landscape Thicket ValleyScenery WildGrowth MeadowForms TerrainSkin SurfaceSet VillageArchitecture WorldView
 015|Client|native/Tal|Lanes
 003 105|Client|native/Tal|Main Main.tscn
 117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor VisualBenchmark
@@ -171,7 +171,7 @@
 068|Kerntest|native/TalTests|CoolingTrials
 137|Kerntest|native/TalTests|CounselTests
 103 101|Client|native/Tal|SolarCycle SkyLight LensPass
-101 103 120|Clienttest|native/Tal|ArtChecks WeatherChecks GeometryBudget
+101 103 120|Clienttest|native/Tal|ArtChecks WeatherChecks GeometryBudget GardenChecks
 035 032 101|Client|native/Tal|LeafSurface LeafGeometry PlantDisplay
 082 080 084|Kern|native/TalCore|BloomFramework
 083 080|Kern|native/TalCore|BloomMemory
@@ -182,3 +182,4 @@
 085 065 080|Client|native/Tal|TalkWindow DayPlanner
 085 132|Clienttest|native/Tal|MindChecks
 082 080 081 083 084 085|Kerntest|native/TalTests|IntelligenceTests ReasoningTests WorldMindTests
+101|Kerntest|native/TalTests|ShowGarden

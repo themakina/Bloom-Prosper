@@ -265,6 +265,7 @@ public partial class Landscape : Node3D
         """+WindField.Code+"\n"+TreeFinish.Code+"""
         uniform bool foliage;
         uniform bool evergreen;
+        uniform sampler2D twigs : repeat_enable,filter_linear_mipmap;
         uniform vec4 climate;
         varying vec3 local;
         varying vec3 pigment;
@@ -317,8 +318,15 @@ public partial class Landscape : Node3D
                 vec3 coarse=texture(fibres,uv*.0077).rgb;
                 float field=.43*n.r+.37*coarse.r+.20*n.g;
                 float bare=(1.-foliage_density)*.71;
-                if(field<.405+bare) discard;
-                c*=pigment*(.39+.78*field+.38*(n.b-coarse.g));
+                float silhouette=field;
+                if(!evergreen){
+                    vec3 spray=texture(twigs,uv*.482+coarse.rg*.016,-.28).rgb;
+                    float canopy_lod=1.-smoothstep(29.,95.,length(VERTEX));
+                    silhouette=mix(field,.57*field+.43*spray.r,canopy_lod);
+                    c*=1.+canopy_lod*(.48*(spray.g-.48)+.24*(spray.b-.42));
+                }
+                if(silhouette<.397+bare) discard;
+                c*=pigment*(.48+.71*field+.33*(n.b-coarse.g));
                 c=mix(c,vec3(.615,.635,.643),climate.z*smoothstep(.45,.87,field)*.82);
                 NORMAL=normalize(NORMAL + (VIEW_MATRIX*vec4(n.r-.5,n.g-.4,n.b-.4,0.)).xyz*1.18);
             } else if(foliage){
@@ -327,8 +335,9 @@ public partial class Landscape : Node3D
                 c=mix(c,c*vec3(1.26,.86,.72),climate.y);
                 c=mix(c,vec3(.557,.496,.377),climate.z*.72);
             }
-            c*=.70*(1.-.14*climate.w);
-            ALBEDO=OUTPUT_IS_SRGB ? c : pow(c,vec3(2.2));
+            c*=.761*(1.-.14*climate.w);
+            ALBEDO=OUTPUT_IS_SRGB ? c : pow(max(vec3(0.),c),vec3(2.2));
+            BACKLIGHT=ALBEDO*(COLOR.a>.01?.26:0.);
             ROUGHNESS=rough;
             SPECULAR=.14;
         }
@@ -341,15 +350,15 @@ public partial class Landscape : Node3D
         var material=new ShaderMaterial { Shader=shader };
         if (texture!=null) material.SetShaderParameter("fibres",texture);
         if(code==Meadow||code==Wind||code==Grass)WindField.Bind(material);
-        if(code==Wind)TreeFinish.Bind(material);
+        if(code==Wind){TreeFinish.Bind(material);material.SetShaderParameter("twigs",Thicket());}
         return material;
     }
 
     static float[] Grid()
     {
         var coords = new List<float>();
-        for(int i=1;i<=88;i++) coords.Add(i);
-        for(float p=90;p<336;p+=Math.Clamp((p-80)/13,2,9)) coords.Add(p);
+        for(int i=1;i<=42;i++) coords.Add(i);
+        for(float p=44;p<336;p+=Math.Clamp((p-37)/13,2,9)) coords.Add(p);
         var half = coords.ToArray();
         coords.Clear();
         for(int i=half.Length-1;i>=0;i--) coords.Add(-half[i]);
@@ -608,7 +617,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
     }
     sealed class Sector
     {
-        public readonly List<Clump> Plants=[];
+        public required Clump[] Plants;
         public required MultiMesh Batch;
         public Vector3 Center;
         public float Floor,Ceiling;
@@ -664,21 +673,24 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         {
             sector.Rate=level switch {0=>13,1=>46,2=>75,_=>100};
             sector.Node.VisibilityRangeEnd=range+10;
+            sector.Node.LodBias=level switch{0=>.47f,1=>.74f,2=>1.22f,_=>1.81f};
             sector.Update(mask,shown);
         }
         foreach (var m in meadowFinishes) m.SetShaderParameter("reach",(float)range);
     }
 
     readonly List<ShaderMaterial> meadowFinishes=[];
-    void MeadowLayer(uint seed,bool flowers)
+    sealed record PatchData(int X,int Z,Clump[] Plants);
+    sealed record Sward(uint Seed,ArrayMesh Mesh,List<PatchData> Patches);
+    static readonly Sward?[] lastSward=new Sward?[2];
+    static Sward Clumps(uint seed,bool flowers)
     {
-        var material=Finish(Meadow);
-        material.SetShaderParameter("petals",flowers);
-        climates.Add(material);meadowFinishes.Add(material);
-        var mesh=GrassClump(new Random(unchecked((int)seed)),flowers).Bake(material);
+        int key=flowers?1:0;
+        if(lastSward[key] is {} old&&old.Seed==seed)return old;
+        List<PatchData> patches=[];
+        var mesh=GrassClump(new Random(unchecked((int)seed)),flowers).Bake();
         for(int z0=-Border;z0<Border;z0+=Patch)for(int x0=-Border;x0<Border;x0+=Patch){
-            var mm=new MultiMesh{Mesh=mesh,TransformFormat=MultiMesh.TransformFormatEnum.Transform3D};
-            var sector=new Sector{Batch=mm,Center=new(x0+Patch/2,0,z0+Patch/2)};
+            List<Clump> clumps=[];
             // Independent deterministic passes share one draw batch per sector.
             uint baseSeed=seed;
             for(int band=0;band<(flowers?2:5);band++){
@@ -697,17 +709,32 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
                 float margin=(flowers?.49f:.41f)*size;
                 int left=(int)Floor(at.X-margin),right=(int)Floor(at.X+margin);
                 int top=(int)Floor(at.Z-margin),bottom=(int)Floor(at.Z+margin);
-                sector.Plants.Add(new(Index(left,top),Index(right,top),Index(left,bottom),
+                clumps.Add(new(Index(left,top),Index(right,top),Index(left,bottom),
                     Index(right,bottom),new(rot,at)));
             }
             }
             seed=baseSeed;
-            if(sector.Plants.Count==0){mm.Dispose();continue;}
-            mm.InstanceCount=sector.Plants.Count;
+            if(clumps.Count!=0)patches.Add(new(x0,z0,clumps.ToArray()));
+        }
+        return lastSward[key]=new(seed,mesh,patches);
+    }
+
+    // Share immutable placements and index buffers only. Never retain or
+    // share a scene's visibility mask, altitude or mutable weather material.
+    void MeadowLayer(uint seed,bool flowers)
+    {
+        var material=Finish(Meadow);
+        material.SetShaderParameter("petals",flowers);
+        climates.Add(material);meadowFinishes.Add(material);
+        var source=Clumps(seed,flowers);
+        foreach(var (x0,z0,plants) in source.Patches){
+            var mm=new MultiMesh{Mesh=source.Mesh,TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
+                InstanceCount=plants.Length};
+            var sector=new Sector{Plants=plants,Batch=mm,Center=new(x0+Patch/2,0,z0+Patch/2)};
             sector.Update(mask);
             sectors.Add(sector);
             sector.Node=new MultiMeshInstance3D{
-                Name=(flowers?"Blüten":"Wiese")+x0+"_"+z0,Multimesh=mm,
+                Name=(flowers?"Blüten":"Wiese")+x0+"_"+z0,Multimesh=mm,MaterialOverride=material,
                 VisibilityRangeEnd=59,ExtraCullMargin=.18f,
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off
             };

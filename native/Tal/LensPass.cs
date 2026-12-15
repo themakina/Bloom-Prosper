@@ -116,8 +116,11 @@ internal sealed class LensPass
                 if(!OUTPUT_IS_SRGB)c=pow(max(c,vec3(0.)),vec3(.4545));
                 // Protect shadow detail. Filmic midtones and a soft shoulder on white plaster.
                 float luminance=dot(c,vec3(.2126,.7152,.0722));
-                vec3 film=c+(.52-c)*(-.22*c*(1.-c));
-                film*=mix(vec3(.968,1.,1.036),vec3(1.034,1.01,.964),smoothstep(.2,.8,luminance));
+                // Gently compress very saturated highlights in sunlit grass.
+                float chroma=max(c.g-max(c.b,c.r),0.);
+                c=mix(c,vec3(luminance),.034+.135*smoothstep(.09,.34,chroma));
+                vec3 film=c+(.52-c)*(-.19*c*(1.-c));
+                film*=mix(vec3(.974,.995,1.031),vec3(1.029,1.007,.971),smoothstep(.2,.8,luminance));
                 film+=clamp(film*(1.-film),vec3(0.),vec3(.25))*.114;
                 film-=max(film-.77,vec3(0.))*.19;
                 film+=vec3(.009,.013,.021)*(1.-smoothstep(.03,.33,luminance));

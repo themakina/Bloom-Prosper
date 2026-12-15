@@ -186,6 +186,12 @@ public static class Lanes
         uniform sampler2D pebbles : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D living_soil : filter_linear,repeat_disable;
         uniform bool paving = false;
+        uniform sampler2D flags_colour : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D flags_normal : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D flags_rough : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D flags_occlusion : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D flags_relief : repeat_enable,filter_linear_mipmap;
+        global uniform vec4 bp_weather;
         uniform float moisture = 0.;
         uniform sampler2D road_colour : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D road_normal : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -209,6 +215,7 @@ public static class Lanes
             vec3 soil=texture(road_colour,uv).rgb;
             c*=mix(vec3(1.),clamp(soil*vec3(2.1,2.89,4.),vec3(.23),vec3(1.73)),paving?.27:.78);
             vec2 slope=texture(road_normal,uv).rg*2.-1.;
+            float grit=texture(road_rough,uv).r;
             if(paving){
                 vec2 row=ground*vec2(2.6,4.6);
                 row.x+=.5*mod(floor(row.y),2.);
@@ -217,10 +224,19 @@ public static class Lanes
                 float mortar=1.-smoothstep(.425,.49,border);
                 float shade=.86+.2*fract(sin(dot(floor(row),vec2(17.,31.)))*1934.);
                 vec3 block=vec3(.49,.448,.41)*shade*(.89+.19*gravel.r);
-                block*=.76+.51*soil.r;
+                vec2 aligned=ground*.57+.004*(dust.gb-.5);
+                // Use scanned stone inside each staggered course. Worn outer
+                // margins return to gravel rather than a straight cut edge.
+                vec3 warm=texture(flags_colour,aligned).rgb;
+                float ao=texture(flags_occlusion,aligned).r;
+                float cracks=1.-smoothstep(.18,.52,texture(flags_relief,aligned).r);
+                block=mix(block,vec3(.958,1.014,1.137)*warm*shade,.79);
+                block*=.73+.27*ao-.124*cracks;
+                grit=texture(flags_rough,aligned).r;
+                slope=texture(flags_normal,aligned).rg*2.-1.;
                 c=mix(c,mix(vec3(.21,.18,.15),block,mortar),smoothstep(.08,.72,UV.x));
                 vec2 rim=smoothstep(vec2(.39),vec2(.45),edge)*(vec2(1.)-smoothstep(vec2(.45),vec2(.49),edge));
-                slope=slope*.25+rim*sign(fract(row)-.5)*vec2(.48,-.55);
+                slope=slope*.68+rim*sign(fract(row)-.5)*vec2(.48,-.55);
             }
             if(!paving&&max(abs(ground.x),abs(ground.y))<36.){
                 vec4 age=texture(living_soil,ground/72.+.5);
@@ -230,12 +246,21 @@ public static class Lanes
                 c*=1.-age.a*.16;
             }
             float pool=smoothstep(.65,1.,moisture)*smoothstep(.44,.62,dust.r+sin(ground.y*4.6+sin(ground.x*5.8))*.082);
+            float incline=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
+            pool*=smoothstep(.96,.998,incline)*(1.-bp_weather.z);
+            if(pool>.01&&bp_weather.y>.01){
+                vec2 d=fract(ground*2.76)-.5;
+                float age=fract(TIME*1.53+dust.g*4.17);
+                float ring=length(d)-.39*age;
+                slope+=d*(cos(97.*ring)*(1.-smoothstep(.01,.076,abs(ring))))*(1.-age)*pool*bp_weather.y;
+            }
             c*=1.-moisture*(paving?.17:.29);
+            c=mix(c,vec3(.786,.813,.84),bp_weather.z*smoothstep(.32,.61,dust.r+.15*gravel.r)*.86);
             c=mix(c,vec3(.239,.34,.385),pool*.42);
             ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
             SPECULAR=.125+.12*moisture+.22*pool;
-            ROUGHNESS=mix(.48+.43*texture(road_rough,uv).r-.14*moisture,.125,pool);
-            NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(slope.x,0.,-slope.y,0.)).xyz*.62*(1.-pool));
+            ROUGHNESS=mix(.48+.43*grit-.14*moisture,.125,pool);
+            NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(slope.x,0.,-slope.y,0.)).xyz*.62*(1.-pool*.84));
         }
         """;
     static Texture2D Repeat(byte[] pixels,int size)
@@ -275,6 +300,7 @@ public static class Lanes
         }
         var mat=new ShaderMaterial{Shader=new Shader{Code=RoadShader}};
         SurfaceSet.Load("gravel_road").Bind(mat,"road");
+        SurfaceSet.Load("mixed_stone_tiles").Bind(mat,"flags");
         mat.SetShaderParameter("moisture",wet);
         mat.SetShaderParameter("living_soil",WindField.Soil());
         mat.SetShaderParameter("pebbles",Repeat(data,n));

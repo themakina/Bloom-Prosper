@@ -98,6 +98,7 @@ public static partial class Crops
             health=texelFetch(signs,root,0);
             spots=texelFetch(signs,root+ivec2(0,72),0);
             wounds=texelFetch(signs,root+ivec2(0,144),0);
+            vec4 growth=texelFetch(signs,root+ivec2(0,216),0);
             float leaf=1.-step(.4,abs(UV2.x-1.));
             float height=max(0.,VERTEX.y-.112);
             #ifdef INDIVIDUAL
@@ -121,7 +122,14 @@ public static partial class Crops
             vec2 push=(vec2(.36,.67)+flow*.13)*zone.g*min(.151,height*.28);
             VERTEX+=transpose(mat3(MODEL_MATRIX))*vec3(flexion.x+push.x,0.,flexion.y+push.y);
             VERTEX.y-=zone.g*min(.09,height*.16);
-            damp=air.y*shelter;
+            damp=max(air.y*shelter,growth.x*(.41+.35*growth.z)*(1.-bp_light.w*.36));
+            // Genotype, root position and organ order desynchronise leaf flutter.
+            float origin_phase=dot(MODEL_MATRIX[3].xz,vec2(4.32,7.67))+COLOR.a*422.;
+            flutter+=.63*sin(bp_wind.w*5.17+origin_phase+local.z*17.26+local.y*13.);
+            float unfold=1.-smoothstep(.1,.88,growth.y);
+            VERTEX.y+=leaf*(abs(UV.x)*.013+.011)*UV.y*unfold;
+            VERTEX.y-=leaf*UV.y*UV.y*(.008*damp+.012*(1.-growth.z));
+            VERTEX.xz+=leaf*UV.y*vec2(sin(origin_phase),cos(origin_phase))*.007*unfold;
             vec4 stress=dry_salt_food_cold;
             float wilt=max(max(stress.x,health.x),max(.57*health.y,.52*damage_seed_shelter.x));
             float live=1.-.73*wounds.z;
@@ -139,7 +147,7 @@ public static partial class Crops
             VERTEX.y-=leaf*UV.y*UV.y*damp*.013;
             if(abs(UV2.x-2.)<.35||abs(UV2.x-5.)<.35){
                 float arm=UV2.x-floor(UV2.x+.5);
-                float shrink=.49*health.w+.19*wounds.z;
+                float shrink=.49*health.w+.19*wounds.z+.21*(1.-smoothstep(.55,1.,growth.y));
                 VERTEX-=vec3(UV.x,arm,UV.y)*shrink;
                 VERTEX.xz-=flow*arm*.053*shelter;
                 VERTEX.y+=arm*(.026+.051*damp)*(1.-health.w);
@@ -155,7 +163,7 @@ public static partial class Crops
             vec3 c=COLOR.rgb;
             if(leaf>.5){
                 c*=vec3(.96+.12*tint,1.015+.05*tint,1.035-.07*tint);
-                float hunger=clamp(stress.z*.6+damage_seed_shelter.x*.21,0.,1.);
+                float hunger=clamp(stress.z*.6+damage_seed_shelter.x*.21+.34*(1.-smoothstep(.02,.38,growth.w)),0.,1.);
                 c=mix(c,vec3(.75,.683,.225),hunger*(1.-light*.48));
                 c=mix(c,vec3(.34,.265,.315),max(wounds.y,stress.w)*(.22+.46*abs(UV.x)));
                 c=mix(c,vec3(.57,.416,.184),min(.87,.31*health.y+.55*age*health.z));
@@ -216,7 +224,7 @@ public static partial class Crops
             float glint=pow(1.-clamp(abs(dot(NORMAL,VIEW)),0.,1.),3.);
             c+=glint*vec3(.05,.074,.032)*float(leaf);
             float gloss=(skin?.47:leaf?.69:.79)-damp*.18;
-            float wet=dew_amount()*(1.-damage_seed_shelter.z);
+            float wet=max(dew_amount()*(1.-damage_seed_shelter.z),damp);
             if(near_detail>.04&&wet>.02&&(leaf||skin)){
                 vec3 skyward=VIEW_MATRIX[1].xyz;
                 float upwards=clamp(dot(NORMAL,skyward),0.,1.);

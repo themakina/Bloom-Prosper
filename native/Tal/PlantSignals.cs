@@ -2,7 +2,7 @@ using Bloom;
 using Godot;
 namespace Tal;
 
-// Three rows per metre in a single shared byte texture. Each crop instance
+// Four rows per metre in a single shared byte texture. Each crop instance
 // reads its root cell, so a wide leaf never borrows its neighbour's diagnosis.
 internal sealed class PlantSignals
 {
@@ -38,7 +38,7 @@ internal sealed class PlantSignals
             changed=true;
         }
     }
-    readonly byte[] values=new byte[Stride*3];
+    readonly byte[] values=new byte[Stride*4];
     readonly HashSet<int> recovering=[];
     readonly List<int> done=[];
     readonly HashSet<int> current=[];
@@ -48,7 +48,7 @@ internal sealed class PlantSignals
     public static ImageTexture Sheet()
     {
         if(sheet!=null)return sheet;
-        using var image=Image.CreateEmpty(Size,3*Size,false,Image.Format.Rgba8);
+        using var image=Image.CreateEmpty(Size,4*Size,false,Image.Format.Rgba8);
         image.Fill(new(0,0,0,0));
         return sheet=ImageTexture.CreateFromImage(image);
     }
@@ -83,6 +83,11 @@ internal sealed class PlantSignals
         Write(Stride*2,(int)(Impact(Injury.Heat|Injury.Salt|Injury.Mineral)*255));
         Write(Stride*2+1,(int)(Impact(Injury.Frost)*255));
         Write(Stride*2+2,Math.Max(0,(a?.MatureDays??0)-t.Definition.Days-1)*24);
+        // Separate lasting growth from the transient pose during recovery.
+        Write(Stride*3,t.Water?255:0);
+        Write(Stride*3+1,255*Math.Min(t.Age,t.Definition.Days)/Math.Max(1,t.Definition.Days));
+        Write(Stride*3+2,255*v.Game.Moisture(t)/100);
+        Write(Stride*3+3,255*Math.Clamp(t.Soil.N,0,100)/100);
         Write(Stride*2+3,(int)(Impact(Injury.Storm|Injury.Wheel)*255));
     }
 
@@ -92,7 +97,7 @@ internal sealed class PlantSignals
         foreach(int p in previous){
             if(current.Contains(p))continue;
             recovering.Remove(p);
-            for(int i=0;i<3;i++)Array.Clear(values,p+i*Stride,4);
+            for(int i=0;i<4;i++)Array.Clear(values,p+i*Stride,4);
             dirty=true;
         }
         previous.Clear();
@@ -116,7 +121,7 @@ internal sealed class PlantSignals
             changed=false;
         }
         if(!dirty)return;
-        using var encoded=Image.CreateFromData(Size,3*Size,false,Image.Format.Rgba8,values);
+        using var encoded=Image.CreateFromData(Size,4*Size,false,Image.Format.Rgba8,values);
         Sheet().Update(encoded);
         dirty=false;
     }
