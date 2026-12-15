@@ -184,6 +184,6 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 
 **Bessere Sicht** · Der Zoom hält den Bodenpunkt unter dem Mauszeiger. Beim Folgen werden verdeckende Gebäude durchsichtig.
 
-Unter **Menü → Grafik und Leistung** kannst du zwischen vier Profilen wechseln und zwölf Werte einzeln ändern. **F3** zeigt Messwerte an. Mit **F7** speicherst du sie lokal.
+Unter **Menü → Grafik und Leistung** kannst du zwischen vier Profilen wechseln und 24 Werte einzeln ändern. Wenn das Spiel ruckelt, senke zuerst **Schattenkarte** oder **Wiesendichte**. Wachstum und Ernte bleiben gleich. **F3** zeigt Messwerte an. Mit **F7** speicherst du sie lokal.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten) · [Zur Startseite](../../README.md)

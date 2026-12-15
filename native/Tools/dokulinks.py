@@ -1,14 +1,19 @@
-"""Prüft die gepflegten GitHub-Einstiegsseiten offline. Externe Ziele separat prüfen."""
+"""Prüft den öffentlichen Einstieg. Netzwerkzugriffe nur mit ausdrücklicher Option."""
+import argparse
+import hashlib
+import json
 from functools import lru_cache
 from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGES = ("README.md", "WEITENTAL.md", "docs/Weitental2/SPIELTIPPS.md",
          "vorschau/README.md", "CHANGELOG.md", "PROJECT_STATUS.md", "ROADMAP.md",
          "BUILD_WINDOWS.md", "TESTING.md", "ARCHITECTURE.md", "BESTANDSSCHUTZ.md",
-         "AGENTS.md", "DEVELOPMENT_STANDARDS.md")
+         "AGENTS.md", "DEVELOPMENT_STANDARDS.md", "docs/Weitental2/GRAFIK.md",
+         "docs/Weitental2/TESTING.md")
 LINK = re.compile(r'\]\(([^)\s]+)\)|<img\b[^>]*\bsrc="([^"]+)"')
 HEADING = re.compile(r"^(#{1,6})\s+(.+)$")
 
@@ -54,10 +59,13 @@ def check_page(path):
             seen.add(anchor(title))
             if path.name == "CHANGELOG.md" and depth == 2:
                 version = title.split(" ")[0]
+        for image in re.findall(r"<img\b[^>]+>", line, re.I):
+            if not re.search(r'\balt="[^"]*"', image):
+                yield number, "Alternativtext der Grafik fehlt"
         for md, img in LINK.findall(line):
             link = md or img
             url = urlsplit(link)
-            report = re.search(r"(?:TESTING-|/release-)(\d+(?:\.\d+){2,3})(?:\.md|/)", url.path)
+            report = re.search(r"(?:TESTING-|/release-)(\d+(?:\.\d+){2,3})(?:\.md|/|$)", url.path)
             if version and report and version != report[1]:
                 yield number, "Falsche Version im Nachweis " + link
             if url.scheme or url.netloc:
@@ -73,10 +81,83 @@ def check_page(path):
         yield 0, "Genau ein Seitentitel erwartet"
 
 
-if __name__ == "__main__":
+def open_public(address):
+    url = urlsplit(address)
+    if url.scheme != "https" or url.hostname not in {
+        "github.com", "api.github.com", "raw.githubusercontent.com",
+        "docs.godotengine.org", "store.steampowered.com", "huggingface.co"
+    }:
+        raise ValueError("Externes Ziel vor Abruf prüfen")
+    return urlopen(Request(address, headers={"User-Agent": "Bloom-Prosper-Doku"}), timeout=60)
+
+
+def external_links():
+    return sorted({url for name in PAGES for _, row in lines(ROOT / name)
+                   for md, image in LINK.findall(row) if urlsplit(url := md or image).netloc})
+
+
+def check_download():
+    """Veröffentlichte ZIP streamen, ohne Dateien zu speichern oder auszuführen."""
+    proof = json.loads((ROOT / "docs/Hofgarten/Pruefstand.json").read_text(encoding="utf-8"))
+    version = proof["version"]
+    tag = "release-" + version
+    package = f"paket-{version}-windows-x64"
+    name = f"Bloom-Prosper-{version}-Windows-x64.zip"
+    repo = "themakina/Bloom-Prosper"
+    with open_public(f"https://api.github.com/repos/{repo}/releases/latest") as response:
+        release = json.load(response)
+    if release["tag_name"] != tag or release["draft"] or release["prerelease"]:
+        raise ValueError(f"Aktuelle Veröffentlichung weicht vom Prüfstand {tag} ab")
+    notes = set(md for md, _ in LINK.findall(release["body"]))
+    raw = f"https://raw.githubusercontent.com/{repo}/refs/tags/{package}/"
+    blob = f"https://github.com/{repo}/blob/{package}/"
+    options = [raw + name, f"https://github.com/{repo}/releases/download/{tag}/{name}"]
+    download = next((url for url in options if url in notes), None)
+    if not download or not notes.intersection({prefix + "SHA256SUMS.txt" for prefix in (blob, raw)}):
+        raise ValueError("Windows-Link oder Prüfsummenlink fehlt in den Versionshinweisen")
+    with open_public(raw + "SHA256SUMS.txt") as response:
+        checksums = response.read().decode().splitlines()
+    local = (ROOT / proof["report"] / "Windows-Archiv.txt").read_text(encoding="utf-8")
+    digest = hashlib.sha256()
+    with open_public(download) as response:
+        for block in iter(lambda: response.read(1024 * 1024), b""):
+            digest.update(block)
+    value = digest.hexdigest()
+    if f"{value}  {name}" not in checksums or f"SHA256 {value} {name}" not in local.splitlines():
+        raise ValueError("Windows-Download, Prüfsummendatei und lokaler Paketnachweis weichen ab")
+    print(f"OK · {name} · SHA-256 {value}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--extern", action="store_true", help="Erreichbarkeit externer Seiten prüfen")
+    parser.add_argument("--download", action="store_true", help="Aktuelle Windows-ZIP abrufen und SHA-256 prüfen")
+    args = parser.parse_args()
     errors = [(name, n, msg) for name in PAGES for n, msg in check_page(ROOT / name)]
     for name, n, msg in errors:
         print(f"{name}:{n} {msg}")
-    if not errors:
-        print(f"OK · {len(PAGES)} Seiten · Überschriften, interne Links und Versionsverweise")
-    raise SystemExit(int(bool(errors)))
+    if errors:
+        return 1
+    print(f"OK · {len(PAGES)} Seiten · Überschriften, interne Links, Bilder und Versionsverweise")
+    failed = False
+    if args.extern:
+        for address in external_links():
+            try:
+                with open_public(address) as response:
+                    if not response.read(1):
+                        raise ValueError("Leere Antwort")
+                    print(response.status, address)
+            except (OSError, ValueError) as error:
+                failed = True
+                print("Prüfen ·", address, error)
+    if args.download:
+        try:
+            check_download()
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print("Download prüfen ·", error)
+            return 1
+    return int(failed)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

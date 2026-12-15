@@ -19,15 +19,15 @@ Wähle auf der Downloadseite **Windows x64 herunterladen**. Entpacke die gesamte
 
 ## Was möchtest du ausprobieren?
 
-| Dein Vorhaben | Passende Anleitung |
+| Dein Ziel | So geht es |
 | --- | --- |
-| Saatgut finden, bezahlen und selbst verladen | [Im Fachmarkt einkaufen](WEITENTAL.md#im-fachmarkt-einkaufen) |
-| Herausfinden, warum eine Pflanze schwächelt | [Hängende Blätter untersuchen](WEITENTAL.md#hängende-blätter-untersuchen) |
-| Eine Ernte ausliefern und Preise verhandeln | [Die erste Ernte verkaufen](WEITENTAL.md#die-erste-ernte-verkaufen) |
-| Wege, Beete und eine Terrasse anlegen | [Den Hof gestalten](docs/Weitental2/SPIELTIPPS.md#beete-und-wege-gestalten) |
-| Äpfel ernten, Kompost ansetzen oder Obst einkochen | [Obstwiese und Küche](docs/Weitental2/SPIELTIPPS.md#obstwiese-und-einkochküche) |
-| Am Dorfsee angeln oder Fische aufziehen | [See und Fischteich](docs/Weitental2/SPIELTIPPS.md#angeln-und-fische-züchten) |
-| Pflegewege planen und Neuigkeiten im Dorf lesen | [Tagesplanung und Talbote](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) |
+| Saatgut kaufen und verladen | [Im Fachmarkt einkaufen](WEITENTAL.md#im-fachmarkt-einkaufen) |
+| Welke Pflanzen retten | [Boden prüfen](WEITENTAL.md#hängende-blätter-untersuchen) |
+| Die Ernte verkaufen | [Preise verhandeln](WEITENTAL.md#die-erste-ernte-verkaufen) |
+| Wege und Beete anlegen | [Den Hof gestalten](docs/Weitental2/SPIELTIPPS.md#beete-und-wege-gestalten) |
+| Äpfel ernten und einkochen | [Obstwiese und Küche](docs/Weitental2/SPIELTIPPS.md#obstwiese-und-einkochküche) |
+| Angeln und Fische züchten | [See und Teich](docs/Weitental2/SPIELTIPPS.md#angeln-und-fische-züchten) |
+| Arbeit und Dorfbesuche planen | [Den Tag planen](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) |
 
 [Alle Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Tasten und Kamera](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera)
 

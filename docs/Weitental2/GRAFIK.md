@@ -1,12 +1,20 @@
-# Schaugarten und Leistungsmessung · 0.2.0.20
+# Schaugarten und Leistungsmessung
 
-[Master](MASTER_CONCEPT.md) · [71 Prüfaufträge](../Hofgarten/Qualitaet.psv) · [Messwerte](Tests20/Messung/Bildvergleich.jsonl)
+[Spielanleitung](SPIELTIPPS.md#den-sommergarten-erkunden) · [Grafikprofile](../../native/Tal/VisualSettings.cs) · [Aktueller Prüfstand](TESTING.md) · [Offene Prüfaufträge](../Hofgarten/Qualitaet.psv)
 
-## Zwei Einstiege
+## Spielstand und Vergleichsszene
 
-Mit **Neues Spiel** gehören dir 576 m², eine einfache Unterkunft, ein Brunnen, Handwerkzeug, vier Radieschen- und zwei Möhrensamen sowie 32,00 €. Weitere Gebäude sind kostenpflichtig. Der Maschinenmarkt bleibt ein Ausbauziel. Auf einem kleinen Hof bleibt Handarbeit möglich.
+Bei **Neues Spiel** beginnst du mit 576 m², einer einfachen Unterkunft, Brunnen, Handwerkzeug, vier Radieschen- und zwei Möhrensamen sowie 32 €. Der [Sommergarten](../../native/Tal/Schaugarten.bloomtal) ist ein eigener Hof. Er wurde mit regulären Aufträgen, Ernteverkäufen und Pflege in Welt 263 erspielt. **F2 → Schaugarten testen** speichert den bisherigen Hof und verlangt einen freien Platz. Bei einem Schreibfehler bleibt der Wechsel gesperrt.
 
-Über **F2 → Schaugarten testen** lässt sich auf einem freien Platz ein alternativer Spielstand öffnen. Er entstand in Welt 263 mit regulären Aufträgen, Handarbeit und Ernteverkäufen. Er enthält Beete mit Möhren, Salat und Radieschen, einen Apfelbaum, einen Schuppen, ein Gewächshaus, einen Teich, Licht, Kies und Pflaster. Für den Vergleich wurden Uhrzeit und Wetter im isolierten Prüfstand gesetzt. Die eingebaute Variante entspricht dem Garten am Nachmittag. Du kannst alles normal weiter bewirtschaften. Ein belegter Platz ist als Ziel gesperrt. Beim Wechsel wird der bisherige Hof gespeichert. Bei Schreibfehlern bleibt der Wechsel blockiert.
+[ShowGarden](../../native/TalTests/ShowGarden.cs) entwickelt den Garten von Tag 38 bis zum Sommer weiter. [VisualBenchmark](../../native/Tal/VisualBenchmark.cs) verwendet für wiederholbare Messungen weiterhin die kleinere Referenzanlage. Wetter, Blick und Uhrzeit sind dort fest vorgegeben. Die gesonderte Sommerprobe lädt den mitgelieferten Spielstand.
+
+## Modelle, Oberflächen und Licht
+
+Bei den veröffentlichten Bildern von [Garden Simulator](https://store.steampowered.com/app/1403310/Garden_Simulator/) fallen die unterschiedlichen Steinkanten, das dichte Gras zwischen den Wegen, klar erkennbare Nutzpflanzen und gestaffelte Baumkulissen auf. Für Bloom & Prosper verbinden wir warmes Holz und helle Stoffbahnen mit glasierter Keramik, Terrakotta und Stauden. Ein direkter visueller Qualitätsvergleich im Spiel steht aus.
+
+- [Möbel und Stauden](../../native/Tal/Joinery.cs) teilen Geometrie und Materialien nach Variante. [Tür und Pegel](../../native/Tal/Conservatory.cs) folgen den laufenden Arbeiten und dem tatsächlichen Wasservorrat.
+- [Zehn CC0-Materialien](../../native/Licenses/Poly-Haven.txt) liefern 32 Karten, davon vier mit 2.048 und 28 mit 1.024 Pixeln Kantenlänge. [Materialbibliothek](../../native/Tal/SurfaceSet.cs) und Importprüfung verwenden die Quelldateien im [Projekt](../../native/Tal/Surfaces).
+- [Licht und Schatten](../../native/Tal/Daylight.cs) reagieren auf Tageszeit und Wetter. Filmische Tonwertkurve, Bewölkung und gestaffelte Sonnenschatten wirken auf die Darstellung. Die Schattenkarte bestimmt die Auflösung, die Lichtqualität die Anzahl der Schattenbereiche.
 
 ## Eigene Messung
 
@@ -14,9 +22,9 @@ Mit **Neues Spiel** gehören dir 576 m², eine einfache Unterkunft, ein Brunnen,
 
 | Vorgabe | Wiesengruppen je Sektor | Ausblenden ab | Schattenatlas und Reichweite | Wasser | 3D-Auflösung und MSAA |
 |---|---:|---:|---|---|---|
-| Niedrig | 11 % | 26 m | 1.024 / 38 m | einfache Welle | 85 % / aus |
-| Mittel | 37 % | 40 m | 2.048 / 72 m | überlagerte Wellen | 100 % / 2× |
-| Hoch | 71 % | 52 m | 4.096 / 105 m | Regenringe | 100 % / 2× |
+| Niedrig | 13 % | 26 m | 1.024 / 38 m | einfache Welle | 85 % / aus |
+| Mittel | 46 % | 40 m | 2.048 / 72 m | überlagerte Wellen | 100 % / 2× |
+| Hoch | 75 % | 52 m | 4.096 / 105 m | Regenringe | 100 % / 2× |
 | Ultra | 100 % | 68 m | 8.192 / 145 m | zusätzliche Feinwellen | 100 % / 4× |
 
 Die Dichte ist ein Budget nach den Geländemasken. Die konkreten Werte sind einstellbare Ausgangspunkte. Die Richtung der Schatten folgt der Uhr. Am Abend sinkt die direkte Lichtenergie. Wolken dämpfen das Licht. Die Erde nutzt elf Stufen aus dem Feuchtezustand des Beets. Die artspezifische Gießentscheidung bleibt unabhängig von Farbe und Rauheit. Flächen für Wege und Bauten verdrängen dekorative Grasbüschel. Ufersteine, Wellen und flache Zonen liegen an der tatsächlichen Uferkontur. Die Tiefenwirkung ist eine Annäherung. Die Spiegelung des gesamten Dorfes wird nicht berechnet.
@@ -29,13 +37,11 @@ Bei einem Profilwechsel beginnt die Probe neu. Für eine manuelle Vergleichsprob
 
 Die mitgelieferte **Bildvergleich.ps1** startet standardmäßig Mittel und Hoch in getrennten Prozessen mit 1920 × 1080 und deaktivierter VSync. Auf Wunsch alle vier über `./Bildvergleich.ps1 -Profile Niedrig,Mittel,Hoch,Ultra`. Die sechs Prüfstände werden je 100 Bilder ohne feste Bildrate vermessen. Das Skript nutzt einen neuen Ordner unter Dokumente, prüft Profil, Auflösung, Renderverfahren, Kamerapose und Spieldaten und speichert JSON und CSV. Die regulären Läufe erstellen keine Bilddateien. Kein Hochladen. Das Skript ist unter Windows noch zu erproben. Ein abweichender Renderer wird abgewiesen. Das normale Spiel behält Compatibility.
 
-Die [Messreihe](Tests20/Bildvergleich.txt) umfasst sechs Kamerapositionen je Profil mit je zwölf Bildzeiten nach sechs Aufwärmbildern. Die [Wechselprobe](Tests20/Messung/Wechsel.jsonl) beobachtet den Prozessspeicher, Nodes und Ressourcen über vier Runden. Sie dient der Stabilitätsprüfung. Die visuelle Abnahme erfolgt im spielbaren Windows-Client. Der Befehl für eine gezielte interne Einzelbilddiagnose erfordert zusätzlich zu --tal-view einen bekannten Prüfpunkt über --tal-diagnose=Name.
-
-
+Bei der [automatischen Prüfung](../../native/Tools/bildvergleich.py) vergleichen wir Spielzustand, Kameraposition und Messbedingungen. Der Kurzlauf umfasst je sechs Aufwärmbilder und zwölf gemessene Bildzeiten. Die Wechselprobe beobachtet Speicher, Knoten und Ressourcen über vier Runden mit je sechs Orten. [Ergebnisse und Grenzen](TESTING.md)
 
 ## Rendererentscheidung
 
-Beim Start mit Forward+ und Mobile fehlte dieser Umgebung VK_KHR_surface. Beide Versuche meldeten den Rückfall auf OpenGL. Deshalb gibt es keine gültige Vergleichsmessung dieser beiden Renderer und keinen automatischen Wechsel. Ein virtueller Wayland-Start scheiterte zudem beim Einrichten der Anzeige. Für die Messungen wurden nur vollständig initialisierte Läufe gewertet. Die [Godot-Übersicht für 4.5](https://docs.godotengine.org/en/4.5/tutorials/rendering/renderers.html) dient als Prüfliste. SSAO, SSR, SDFGI und volumetrischer Nebel werden im Standardprofil nicht als funktionierende Schalter angeboten.
+Compatibility bleibt die Voreinstellung. Für Forward+ ist eine stabile Vulkan-Prüfung auf dem Zielgerät offen. [Renderverfahren in Godot 4.5](https://docs.godotengine.org/en/4.5/tutorials/rendering/renderers.html) unterscheiden sich bei Effekten und Hardwareanforderungen. Die Kontaktverdunkelung und die vereinfachte Uferspiegelung sind eigene Näherungen.
 
 Für die Abnahme auf dem Lenovo Legion 5 82JU mit Ryzen 5 5600H, RTX 3060 Laptop 6 GB, 16 GB RAM und Windows 11 sind 60 FPS im normalen Betrieb und 30 FPS im Lastfall Ziele. 120 Hz ist die Bildwiederholrate des Monitors. Auf der geplanten RTX 5080 mit 16 GB VRAM zusätzlich Speicherreserven mit und ohne lokales Modell prüfen. Große Szenarien, aktive Animationen, Threadlaufzeiten, Eingabelatenzen und Gerätemessungen bleiben offen.
 

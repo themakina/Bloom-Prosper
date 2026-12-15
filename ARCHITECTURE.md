@@ -9,7 +9,7 @@
 | Gemeinsame Simulation | [native/Core](native/Core) · [Projektverweis](native/TalCore/Tal.Core.csproj) |
 | Bloom Intelligence | [Module und Grenzen](native/TalCore/BloomModules.psv) · [Adapter](native/TalCore/BloomFramework.cs) · [Modellzugriff](native/TalCore/ModelAdvice.cs) |
 | Spiel- und Kernprüfungen | [TalTests](native/TalTests) · [Checks](native/Checks) · [Werkzeuge](native/Tools) |
-| Inhalte und Grafik | [Kataloge](docs/BloomContent/README.md) · [Oberflächen](native/Tal/Surfaces) · [Lizenzen](native/Licenses) |
+| Inhalte und Grafik | [Kataloge](docs/BloomContent/README.md) · [Grafik und Messverfahren](docs/Weitental2/GRAFIK.md) · [Lizenzen](native/Licenses) |
 | Entwicklungsnachweise | [Registerquellen](docs/Hofgarten) · [Prüfablauf](TESTING.md) |
 
 Fachbefehle validieren und buchen Änderungen am gemeinsamen Spielzustand. Oberfläche, Vorschau und optionale Modellvorschläge nutzen diese Befehle. Die [Browser-Vorschau](vorschau) hat einen getrennten Speicher.
