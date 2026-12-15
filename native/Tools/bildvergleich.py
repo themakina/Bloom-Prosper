@@ -112,17 +112,65 @@ def read_cycles(folder):
             for v in (VIEWS if n%2 else VIEWS[::-1])]
 
 
+def check_single(rows):
+    """The short final run has one profile and each of the six cameras once."""
+    require([r['name'] for r in rows] == list(VIEWS), 'Reihenfolge der sechs Ansichten')
+    first = rows[0]
+    require(first['profile'] in PROFILES, 'Falsches Profil')
+    for r in rows:
+        require(all(r[k] == first[k] for k in ('profile', 'frames', 'method', 'renderer', 'width', 'height'))
+                and r['round'] == 1, 'Abweichende Messumgebung')
+        verify_times(r, (12, 100))
+
+
+def compare_runs(before, after):
+    """Compare validated pairs. A different state or camera invalidates the comparison."""
+    require(len(before) == len(after) > 0, 'Anzahl der Vergleichsläufe')
+    for left, right in zip(before, after):
+        for key in (*SAME, 'profile', 'round'):
+            require(key in left and key in right and left[key] == right[key],
+                    f"Abweichung bei {left['name']} · {key}")
+    for profile in PROFILES:
+        groups = [[r for r in data if r['profile'] == profile] for data in (before, after)]
+        if not groups[0]:
+            continue
+        def summary(group):
+            times = sorted(t for row in group for t in row['durations'])
+            p95 = times[math.ceil(.95 * len(times))-1]
+            calls = mean(row['draws'] for row in group)
+            peak = max(row['rss'] for row in group) / 2**20
+            return f'{mean(times):.1f} ms · P95 {p95:.1f} ms · {calls:.0f} Aufrufe · bis {peak:.0f} MiB RSS'
+        print(profile, ' · '.join([summary(groups[0]), '→', summary(groups[1])]))
+    print('OK Paarvergleich ·', len(before), 'gleiche Kameras, Umgebungen und Zustandsprüfsummen')
+
+
+def read_rows(path):
+    return [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines()]
+
+
 def main():
     parser = ArgumentParser()
     parser.add_argument('file', type=Path)
     parser.add_argument('--raw', type=Path)
-    parser.add_argument('--wechsel', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--wechsel', action='store_true')
+    mode.add_argument('--einzeln', action='store_true', help='Sechs Orte mit demselben Profil')
+    parser.add_argument('--gegen', type=Path, help='JSONL der vorherigen Fassung mit identischer Messanordnung')
     args = parser.parse_args()
-    if args.raw:
+    if args.raw and args.einzeln:
+        media_free(args.raw)
+        rows = [read_measurement(args.raw, view) for view in VIEWS]
+    elif args.raw:
         rows = (read_cycles if args.wechsel else read_series)(args.raw)
     else:
-        rows = [json.loads(line) for line in args.file.read_text(encoding='utf-8').splitlines()]
-    (check_cycles if args.wechsel else check)(rows)
+        rows = read_rows(args.file)
+    validate = check_cycles if args.wechsel else check_single if args.einzeln else check
+    validate(rows)
+    if args.gegen:
+        require(args.gegen.resolve() != args.file.resolve(), 'Identische Vergleichsdatei')
+        before = read_rows(args.gegen)
+        validate(before)
+        compare_runs(before, rows)
     if args.raw:
         args.file.write_text(''.join(json.dumps(r,ensure_ascii=False,allow_nan=False)+'\n' for r in rows),
                              encoding='utf-8')

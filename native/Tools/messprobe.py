@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import json
 import subprocess
 
-from bildvergleich import check, check_cycles, media_free, read_measurement, verify_times
+from bildvergleich import check, check_cycles, check_single, compare_runs, media_free, read_measurement, verify_times
 
 ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / 'docs/Weitental2/Tests19/Messung'
@@ -54,6 +54,20 @@ def check_profiles():
     long_run = json.loads((REFERENCE / 'Mittel100/Start.json').read_text(encoding='utf-8'))
     verify_times(long_run, (100,))
     rejected(lambda: verify_times(dict(long_run,low=long_run['low']+1), (100,)), '1 % Low')
+
+
+def check_pairs():
+    sample = rows('Wechsel.jsonl')[:6]
+    probe = [dict(r, round=1, frames=12, durations=r['durations']*4, profile='Mittel') for r in sample]
+    check_single(probe)
+    with redirect_stdout(StringIO()):
+        compare_runs(probe, deepcopy(probe))
+    rejected(lambda: check_single(probe[::-1]), 'Reihenfolge')
+    rejected(lambda: compare_runs(probe, probe[:-1]), 'Anzahl')
+    for key, value in [('end', '0'*64), ('pos', [0]*6), ('profile', 'Hoch'), ('renderer', 'Anderer Treiber')]:
+        changed = deepcopy(probe)
+        changed[0][key] = value
+        rejected(lambda: compare_runs(probe, changed), 'Abweichung')
 
 
 def check_return():
@@ -112,6 +126,8 @@ if (Test-BloomMeasurement $r) {throw 'NaN'}
 if __name__ == '__main__':
     check_profiles()
     check_return()
+    check_pairs()
+    print('OK Paarvergleich · verwechselt, unvollständig, falsche Position, Prüfsumme, Gerät oder Profil erkannt')
     print('OK Messdaten · vier Profile, 24 Szenenwechsel, Zeitwerte, Rückkehr, Eingangsdatei und Mediensperre')
     check_powershell()
     print('OK PowerShell · Syntax und synthetische Bildzeiten einschließlich Tiefwert und ungültiger Daten')
