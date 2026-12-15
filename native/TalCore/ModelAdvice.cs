@@ -28,7 +28,7 @@ public sealed partial class BloomHub
             facts=ticket.State.Condition,product=input.Item,grade=input.Grade,count=input.Count,round=input.Round,
             requested=input.Ask,lastOffer=input.Previous,success=memory?.Sales,aborted=memory?.Interrupted,
             history=last==null?null:new{last.Item,last.Unit,last.Count,result=last.Outcome.ToString(),daysAgo=world.F.Day-last.Day},
-            options=ticket.State.Options.Select(o=>new{choice=o.Id,price=o.Total}),native=ticket.State.Native};
+            options=ticket.State.Options.Select(o=>new{choice=o.Id,price=o.Total,detail=o.Label}),native=ticket.State.Native};
         string context=JsonSerializer.Serialize(data);
         // Conservative bound on payload bytes in addition to the server's context limit.
         if(Encoding.UTF8.GetByteCount(context)>budget*2)return Fallback(ReplyKind.Budget);

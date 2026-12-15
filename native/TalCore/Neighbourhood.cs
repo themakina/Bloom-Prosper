@@ -77,6 +77,7 @@ public sealed partial class Valley
         // use the historic path by the inn, as the surrounding lawn may be busy.
         var inn=new Stop(S.VillageEdition==0?Outside(Residence(2),0,1+i):
             Outside(Residence(2),i%2==0?-1:1,1+i/2*2),"Am Gasthof");
+        if(DailyOuting(a,time,home,market,inn) is {} today)return today;
         int start=375+i*17+(free?38:0);
         if(time>=start&&time<start+(rain?25:57))return market;
         if(time>=681+i*11&&time<765+i*11)return inn;

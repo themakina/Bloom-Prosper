@@ -38,6 +38,7 @@ internal static class ReasoningTests
         for(int i=0;i<6000&&v.Busy;i++)v.Advance(.1);
         Require(v.Experience(a.Actor)?.Sales==1&&v.F.Money==cash+t.Pick!.Total&&v.Stock==2,"Realer Modellweg");
         Console.WriteLine($"OK LOKALES MODELL · {model} · {t.Selected} · {answer.Tone} · {elapsed:0.00} s · {t.Pick!.Total:0.00} EUR nach Wiederaufnahme und tatsächlicher Übergabe");
+        await WorldMindTests.Model(ep);
     }
     public static async Task Run(){
         var (v,a)=Context();

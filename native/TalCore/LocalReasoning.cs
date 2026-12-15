@@ -70,7 +70,7 @@ public sealed class LoopbackChat : ILocalInference
         var payload=new{
             model=q.Device.Name,stream=false,temperature=0,max_tokens=Math.Clamp(q.Tokens/8,40,96),
             messages=new[]{
-                new {role="system",content="Du handelst im Auftrag eines Haushalts. Wähle genau ein erlaubtes Gebot. Schone das eigene Budget und berücksichtige frühere Lieferungen. Antworte nur mit JSON mit choice und tone."},
+                new {role="system",content="Wähle genau eine erlaubte Option passend zum Ziel. Bei market.counter vertrittst du den Haushalt und schonst dessen Budget. Bei botany.route beachte Trockenheit und Wegzeit. Bei dynamics.outing beachte Wetter und Abwechslung. Antworte nur mit JSON mit choice und tone."},
                 new {role="user",content=q.Context}},
             chat_template_kwargs=new {enable_thinking=false},
             response_format=new{type="json_schema",json_schema=new{name="bloom_choice",strict=true,schema}}};

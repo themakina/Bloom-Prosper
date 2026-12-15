@@ -35,6 +35,9 @@ public partial class Main
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Gespräche");yield return 0;
         Choose("memory.actor",who-2);yield return 0;Hit("Gespräche vergessen");yield return 0;Hit("Endgültig vergessen");yield return 0;
         Must(V.Experience(who)==null&&V.F.Money==cash+3.50m,"Vergessen ohne Rückbuchung");
+        Hit("Tagesplanung");yield return 0;Hit("Dorfleben planen");yield return 0;
+        Hit("Tagesplan übernehmen");yield return 0;Must(V.DayPlan!=null,"Dorfleben aktiviert");
+        Hit("Pflegewege vergleichen");yield return 0;
         Hit("Zum Spielmenü");yield return 0;Open("");
         GD.Print("OK GESPRÄCH 3D · Geräteauswahl, Freigabe, Rückkehr, Gegenangebot, Lieferung, Laden unterwegs, Haushalt, selektives Vergessen");
     }

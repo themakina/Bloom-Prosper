@@ -96,6 +96,8 @@ public sealed class ActionDirectory
     static ActionDirectory Build(){
         var catalog=new ActionDirectory();
         catalog.Register(new NeighbourBid());
+        catalog.Register(new VillageDay());
+        catalog.Register(new CarePlanner());
         FieldAdvisor.Register(catalog);
         return catalog.Seal();
     }

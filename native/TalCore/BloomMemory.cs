@@ -57,8 +57,9 @@ public sealed class IntelligenceBook
     public Dictionary<string,ModulePolicy> Policies=[];
     public Dictionary<int,ActorMemory> Actors=[];
     public Exchange? Pending;
+    public VillagePlan? Village;
     internal bool Valid(State s){
-        if(Version!=BloomDirectory.Protocol||Serial is <0 or >1_000_000_000||SettingsRevision<0||
+        if(Village!=null&&!Village.Valid(s.Farm.Day)||Version!=BloomDirectory.Protocol||Serial is <0 or >1_000_000_000||SettingsRevision<0||
            Policies==null||Policies.Count>BloomDirectory.Modules.Count||Actors is not {Count:<=4}||
            Policies.Any(x=>!BloomDirectory.Modules.ContainsKey(x.Key)||x.Value==null||!x.Value.Valid())||
            Actors.Any(x=>x.Key is <2 or >5||x.Value==null||!x.Value.Valid(x.Key,s.Farm.Day,Serial)))return false;
@@ -119,6 +120,11 @@ public sealed partial class Valley
     }
     void NewDayInMind(){
         if(S.Intelligence==null)return;
+        S.Intelligence.Village=null;scenic.Clear();
+        if(Policy("dynamics") is {Mode:Assistance.Autonomous,CanOrder:true}){
+            var next=Brain.Prepare(new("dynamics.outing",0));
+            if(next is {Available:true})Brain.Commit(next,next.Selected);
+        }
         Brain.Publish(new(Pulse.NewDay,0,0,F.Day,-(long)F.Day));
     }
 }

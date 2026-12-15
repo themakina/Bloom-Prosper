@@ -26,8 +26,10 @@ public partial class Hud
         PollTalk();
     }
     internal void PollTalk(){
-        if(suggestion is not {IsCompleted:true} job||talk==null)return;
+        if(suggestion is not {IsCompleted:true} job||talk==null&&dayProposal==null)return;
         CancelTurn();
+        if(dayProposal!=null){CompletePlan(job,dayProposal);QueueRedraw();return;}
+        if(talk==null)return;
         if(job.IsCompletedSuccessfully){
             var answer=job.Result;
             var status=V.Brain.ApplyAnswer(talk,answer);
@@ -41,7 +43,7 @@ public partial class Hud
         QueueRedraw();
     }
     void CloseMind(){
-        CancelTurn();talk=null;mindOpen=false;forgetPrompt=false;
+        ClearPlanner();talk=null;mindOpen=false;forgetPrompt=false;
     }
     internal bool BackFromMind(){
         if(talk==null&&!mindOpen)return false;

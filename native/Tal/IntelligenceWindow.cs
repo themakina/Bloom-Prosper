@@ -57,14 +57,15 @@ public partial class Hud
     void IntelligenceWindow(){
         Modal(113,50,1374,800,$"{S.Village}    /    Spielmenü    /    Tag {F.Day}","Bloom Intelligence");
         Button(1179,85,195,44,"Zum Spielmenü",()=>BackFromMind());
-        string[] tabs=["Bereiche","Lokales Modell","Gespräche"];
-        for(int i=0;i<3;i++){
+        string[] tabs=["Bereiche","Lokales Modell","Gespräche","Tagesplanung"];
+        for(int i=0;i<4;i++){
             int tab=i;
-            Button(151+i*290,174,276,46,tabs[i],()=>{mindTab=tab;forgetPrompt=false;},mindTab==tab);
+            Button(151+i*224,174,209,46,tabs[i],()=>{ClearPlanner();mindTab=tab;forgetPrompt=false;},mindTab==tab);
         }
         T(Device.Enabled?"Lokal   ·   "+Device.Name:"Klassisch   ·   lokales Modell aus",1024,195,418,17,Green,false,true,true);
         if(mindTab==1)DeviceWindow();
         else if(mindTab==2)MemoryWindow();
+        else if(mindTab==3)DayWindow();
         else ModuleWindow();
     }
     void ModuleWindow(){
@@ -82,7 +83,7 @@ public partial class Hud
         Hint("Grundlage · "+m.Inputs+".",175,592,396,Sub,17,24);
         Hint("Grenze · "+m.Boundary+".",175,685,396,Sub,17,24);
         var p=V.Policy(moduleId);
-        bool market=m.Id=="market",work=market||m.Id=="botany";
+        bool market=m.Id=="market",work=market||m.Id is "botany" or "dynamics";
         bool linked=m.Id is "households" or "relations";
         bool active=linked||ActionDirectory.Standard.In(m.Id).Count>0;
         bool rights=work||m.Id=="logistics";
@@ -96,9 +97,9 @@ public partial class Hud
         void Set(ModulePolicy policy){
             if(V.ConfigureMind(m.Id,policy).Ok){App.RememberGarden();SelectModule(m.Id);}
         }
-        string[] modes=["Aus","Klassisch","Analyse","Entscheidung","Autonom mit Preisgrenze"];
+        string[] modes=["Aus","Klassisch","Analyse","Entscheidung",market?"Autonom mit Preisgrenze":"Täglich automatisch"];
         T("Modus",662,337,205,17,Fade);
-        Choice("mind.mode",882,318,548,linked?modes[..2]:market?modes:modes[..(work||m.Id=="logistics"?4:3)],
+        Choice("mind.mode",882,318,548,linked?modes[..2]:market||m.Id=="dynamics"?modes:modes[..(work||m.Id=="logistics"?4:3)],
             (int)p.Mode,i=>Set(p with{Mode=(Assistance)i}),"Aus betrifft nur diese Unterstützung. Verbindliche Spielregeln gelten immer.");
         if(linked||!p.CanRead){
             Hint(!p.CanRead?"Diesen Bereich einschalten, um seine Unterstützung zu nutzen.":m.Id=="relations"?"Frühere Übergaben, Absagen und Abbrüche beeinflussen weitere Gebote.":"Einzelne Haushalte handeln am eigenen Hofstand über freie Ware.",662,401,723,Ink,20,29);
@@ -110,7 +111,7 @@ public partial class Hud
                 i=>Set(p with{Permission=(Authority)i}),"Eine Lieferung setzt Freigaben im Markt und in der Logistik voraus.");
         }
         int[] times=[5,15,60,180];
-        if(!market){
+        if(!work){
             T("Mindestabstand",662,457,212,17,Fade);
             Choice("mind.interval",882,438,548,times.Select(x=>x+" Spielminuten").ToArray(),Array.IndexOf(times,p.Interval),
                 i=>Set(p with{Interval=times[i]}),"Mindestabstand für automatische Berichte ab Analyse bei passenden Ereignissen.");
@@ -130,7 +131,8 @@ public partial class Hud
             V.Brain.Notice(m.Id) is {} n?"Letzter Bericht · "+n:m.Decision+".";
         Hint(tip,681,664,720,Green,16,22);
         if(market)Button(662,749,366,46,"Zum Handel",()=>App.Open("shop"),true);
-        if(mindCare is {} ticket)Button(662,749,365,46,"Beet "+ticket.Ask.Site+" pflegen",()=>{
+        if(work&&!market)Button(662,749,366,46,"Zur Tagesplanung",()=>{mindTab=3;PlanToday(m.Id=="dynamics");},true);
+        if(mindCare is {} ticket)Button(662,493,366,46,"Beet "+ticket.Ask.Site+" pflegen",()=>{
             if(App.Act(V.Brain.Commit(ticket,ticket.Selected))){App.Open("");View.Track(V.Player);}
         },blocked:!p.CanOrder?"Nur Auskunft. Modus und Rechte prüfen.":ticket.Available?null:ticket.State.Block,
           advice:ticket.State.Condition+" "+ticket.Spec.Cost,primary:true);
