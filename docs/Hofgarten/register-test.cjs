@@ -73,7 +73,9 @@ fields.clear.onclick();set("axis","Windows");set("level","Ungeprüft");
 assert.match(fields.counter.text,new RegExp("^"+data.parts+" von"));
 set("axis","Automatiktests");set("level","Automatisiert geprüft");
 assert.ok(count()>0);assert.doesNotMatch(fields.list.text,/Kassenschlangen/);
-fields.clear.onclick();search("BP-010.01");
+fields.clear.onclick();search("Gartenterrasse");
+assert.match(fields.list.text,/BP-021.06/);
+search("BP-010.01");
 const source=fields.list.querySelector("a");
 assert.ok(source.href.startsWith(data.stand.repo+"/blob/"+data.stand.code+"/native/TalCore/Valley.cs#L"));
 fields.list.querySelector("button").onclick();
@@ -85,7 +87,14 @@ for(const review of new Set(data.main.map(t=>t.review))){
  assert.ok(count()>0);
  assert.match(fields.counter.text,new RegExp("^"+matches.length+" von"));
 }
-fields.change.onclick();search("BloomHub");assert.ok(count()>0);
+fields.change.onclick();
+const firstChange=data.metrics.change[0];
+if(firstChange) {
+    const file=firstChange.file || firstChange.oldFile;
+    assert.ok(file);
+    search(path.basename(file));
+    assert.ok(count()>0);
+} else assert.equal(count(),0);
 fields.groups.onclick();assert.match(fields.counter.text,/187 von 187/);
 fields.tasks.onclick();assert.equal(count(),10);
 assert.ok(data.main.every(t=>t.mind&&t.children.every(c=>c.mind)));

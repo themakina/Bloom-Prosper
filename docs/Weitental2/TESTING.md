@@ -1,16 +1,35 @@
-# 0.2.0.28 · Bloom Intelligence und Tagesplanung
+# 0.2.0.29 · Sommermorgen im Schaugarten
 
-15. Dezember 2026 · [Geprüfter Spielcode](https://github.com/themakina/Bloom-Prosper/commit/d22b48effd0f40d6831adb23d4b92c1d98a2d91f0e12bc388e3fc1c753ddf60a) · [Zugänge](../../WEITENTAL.md) · [KI je Funktion](../Hofgarten/KI.tsv) · [Modulgrenzen](../../native/TalCore/BloomModules.psv)
+[Code und Wegprobe](https://github.com/themakina/Bloom-Prosper/commit/4981f426374c10a7e830de7fd7a3a141d53688726306921bcd65f514111826d3) · [Prüfstand](../Hofgarten/Pruefstand.json) · [Spielwege](SPIELTIPPS.md#den-sommergarten-erkunden) · [Prüfverfahren](../../TESTING.md)
 
-**Linux, automatisiert.** Frischer Checkout mit Godot 4.5.1 .NET. [158 Kernmeldungen](Tests28/Build-und-Spieltests.txt), [98 Clientmeldungen](Tests28/Spielablauf-Linux.txt), [Schaugarten](Tests28/Schaugarten.txt), [Bedienanalyse](Tests28/Bedienung.txt), [Altbestand](Tests28/Bloom-Core.txt) und [Wegprobe](Tests28/Wegprobe.txt). Browserexport und Node-Prüfungen für Hilfe, Einkauf, Weg, Kasse und Anbau bestanden. Lokale Sprachmodelle werden ausschließlich in der Desktopversion angefragt.
+## Vom Handstart zum Sommergarten
 
-- Am Hofstand werden Budget, Reservierung und Laufweg erneut geprüft. Übergabe und Zahlung blieben nach dem Laden einmalig. Zusagen, Abbrüche und Absagen sind je Haushalt getrennt.
-- Im Dorf erreichten vier Bewohner den Wegrand. Bei Regen war die Auswahl eingeschränkt. Eine Pflegerunde mit drei Beeten verbrauchte 9,6 Liter auf 15,7 Metern. Angezeigte Zeit ist eine Prognose.
-- 51 Modulbeschreibungen decken 45 Systemabschnitte ab. Die 27 Adapter umfassen 23 Auskünfte und vier Aktionen. Drei Abläufe können das Modell fragen. Automatische Tageswechsel folgen den Spielregeln. Unternehmen mit eigenen Investitionen, freie Gespräche und umfassende Selbstplanung bleiben offen.
-- Die Verzeichnisprobe mit bis zu 10.000 synthetischen Akteuren, Funktionen und Betriebsobjekten prüft die Auswahl und Regelbindung. Die Messung umfasst keine dauerhaft laufende Großstadt.
+- Frischer [Spiel-Checkout](https://github.com/themakina/Bloom-Prosper/commit/f89692d0e1d4975d03370d68f26b7176fd71d37c537fedd55e05667f1f91b512) mit Godot 4.5.1 .NET unter Linux. [Kern und Langzeitlauf](Tests29/Build-und-Spieltests.txt) mit 158 Prüfausgaben. Der Vegetationslauf umfasste 1.120 Tage und 106 Beete. [Spielabläufe](Tests29/Spielablauf-Linux.txt) mit 99 Prüfausgaben zu Hof, Markt, Bauen, Lieferungen, Finanzierung, Bedienung und Grafik. [Weitere Kernproben](Tests29/Bloom-Core.txt) · [Menüprüfung](Tests29/Bedienung.txt) · [Vorschau in Node](Tests29/Vorschau.txt).
+- [Schaugarten](Tests29/Schaugarten.txt) über F2 laden, Tageswechsel, sichern und alten Hof prüfen. Zusätzlich zwölf Terrassenvarianten, Preis, Zugang, Abbau, Wiederaufbau, Schiebetür und Pegel geprüft. Das Speicherformat BPTAL02 bleibt erhalten. [Registerprüfung](Tests29/Register.txt)
+- Der alte Vergleich schlug am neuen Spielstand wegen der hinzugekommenen Gebäude fehl. Die [Wegprobe](Tests29/Wegprobe.txt) prüft die bisherigen Texte weiterhin am [unveränderten Ausgangshof](Tests29/Referenz28/Schaugarten.bloomtal) und die vier Direktziele am neuen Hof. Die korrigierte Probe lief in einem eigenen Checkout. Der Spiel- und Exportcode ist zwischen den beiden verlinkten Commits identisch.
+- Zum Nachspielen der Entwicklung im Release-Build der Tal-Tests `--summer-garden` mit dem Ausgangshof und einem freien Ausgabepfad aufrufen. Die Wiederholung erzeugte an Tag 74 einen bytegleichen Spielstand. Keine persönlichen Speicherplätze verwenden.
 
-**[Lokale Modellversuche](Tests28/Lokalmodell.txt).** Gemma 4 12B IT lieferte in einem Zwischenstand ein gültiges Gebot. Unter gleichzeitiger Last reichten 60 Sekunden mehrfach nicht. Die vollständigen drei Wege liefen am Freigabestand mit einem kleinen Qwen-Testmodell als Schnittstellenprobe. Falsche Antworten, Zeitlimit und Lastgrenzen wurden auch mit einem kontrollierten Testdienst geprüft. Qwen4-35B-A3B ist das bevorzugte Profil, hier wegen 16 GiB Arbeitsspeicher ungeprüft. Die beiden ausgewählten UD-Q4_K_M-Dateien umfassen 35.184.587.040 Byte. Modellgewichte liegen außerhalb des Spiels. [Modellkarte](https://huggingface.co/Qwen/Qwen4-35B-A3B) · [GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_M) · [Gemma](https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf) · [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13346)
+## Grafik und Leistung
 
-**[Windows x64](Tests28/Windows-Archiv.txt).** PE32+, Laufzeit, PCK, Lizenzen, Modellstarter und ZIP mit dem Export verglichen. Die Gemma-Prüfsumme wurde per PowerShell unter Linux verifiziert. Der separate Modell-Download auf Windows, GPU und Hybrid, echte Windows-Ausführung und menschliche Sicht- und Spielprüfung bleiben offen. [Vorherige Grafikmessungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.27/docs/Weitental2/TESTING.md) gelten für 0.2.0.27.
+[Messverfahren](GRAFIK.md) · [Referenz 0.2.0.28](Tests29/Messung/Base29.jsonl) · [Aktuelle Messwerte](Tests29/Messung/Test29.jsonl) · [Rendererproben](Tests29/Messung/Renderpfade.txt)
 
-SHA-256 `43627b39dcd1bdf754f1a156204742a71767c2aa6243133ef0c7284d00dc97c5`
+**Sechs Standorte mit identischen Blickwinkeln und Spielzuständen je Versionspaar.** OpenGL, Mesa llvmpipe, 800 × 450, Mittel, je sechs Aufwärmbilder und zwölf Messwerte. Der Test nutzt den bisherigen Vergleichsgarten. Die neue Anlage durchlief separat sechs Perspektiven mit Tageslicht, Regen, Bewölkung, Dunst und Schnee.
+
+Im Kurzlauf von 0.2.0.28 auf 0.2.0.29 ergaben sich folgende Änderungen.
+
+- Die mittlere Zahl der Renderaufrufe pro Bild sank von 612 auf 503. Im Regionsblick stieg sie von 452 auf 485.
+- Die mittlere Anzahl der Geometrieprimitive pro Bild sank von 1.516.943 auf 1.052.202.
+- Die mittlere Bildzeit stieg von 4.294 auf 5.919 ms. Die Softwaredarstellung teilte Prozessorzeit mit anderen Prüfungen. Der Zeitunterschied lässt sich nicht allein der Spielversion zuschreiben.
+- Die höchste gemessene Speichernutzung des Prozesses stieg von 1.212 auf 1.603 MiB.
+
+**Je 24 Ortswechsel.** [Bisheriger Lauf](Tests29/Messung/Base29-Wechsel.jsonl) und [neuer Lauf](Tests29/Messung/Test29-Wechsel.jsonl) mit stabilen Knotenzahlen pro Ort und ohne verwaiste Knoten. Am Startort lagen die vier Prozesswerte bei 880 → 1198 → 1201 → 1177 MiB und 878 → 1276 → 1275 → 1268 MiB. Spitzen der Wechselreihe lagen bei 1218 und 1313 MiB. Den Speicher bei längeren Sitzungen auf der Zielhardware weiter prüfen.
+
+OpenGL beendete den Lauf regulär. Der erste Start ohne Vulkan-Treiber fiel auf OpenGL zurück und zählt nicht als Vulkan-Test. Mit Mesa Lavapipe erreichte Forward+ alle sechs Prüfpunkte. Der Treiber konvertierte RGB8 zu RGBA8. Nach der letzten Prüfmeldung blieb der Prozess über 90 Sekunden im Wartezustand und musste beendet werden. Beim erzwungenen Abbruch meldete Godot Fehler beim Freigeben von Zeichenketten. Die Ursache des Stillstands ist offen. Compatibility bleibt Standard.
+
+## Windows und offene Abnahmen
+
+[Windows-Archiv](Tests29/Windows-Archiv.txt) mit Exportordner verglichen. Geprüft sind PE32+, .NET-Laufzeit, Spieldaten, 32 Texturkarten, Lizenzen und SHA-256.
+
+[Prüfsumme der Windows-ZIP](https://github.com/themakina/Bloom-Prosper/blob/paket-0.2.0.29-windows-x64/SHA256SUMS.txt)
+
+**Offen** bleiben der native Windows-Start, die persönliche Sicht-, Ton- und Spielprüfung, die visuelle Bewertung gegenüber der Referenz sowie Bildrate, Eingabeverzögerung und Videospeicher auf den Zielgeräten. Die Messungen belegen keine 60 FPS. [Offene Grafikziele](../../ROADMAP.md) · [Prüfgrenzen für das lokale Modell](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.28/docs/Weitental2/TESTING.md).

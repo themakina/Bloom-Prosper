@@ -4,6 +4,15 @@
 
 Die neuesten Änderungen stehen oben. Zu jeder veröffentlichten Windows-Version findest du den Download auf der zugehörigen Release-Seite.
 
+## 0.2.0.29 · Sommermorgen im Schaugarten
+
+- Mit **F2 → Schaugarten testen** startest du auf einem freien Platz zwischen Terrasse, Obstbäumen, Teich und Gemüsebeeten. Im Stall wartet eine Henne. Du kannst den Hof speichern und weiterspielen.
+- Unter **B → Gartenterrasse** kannst du auch auf deinem eigenen Hof einen Sitzplatz mit Schirm und Stauden planen. Der Direktbau kostet 48 €. Du kannst die ganze Gruppe drehen und später versetzen.
+- Der Pegel an der Regenstation zeigt den Vorrat in der Tonne. Die Gewächshaustür öffnet sich, wenn die Figur zum Arbeiten eintrifft.
+- Beim Heranzoomen siehst du Holzmaserungen, Pflasterfugen und Regentropfen auf den Blättern. Ziehende Wolken verändern das Licht auf dem Boden.
+
+[Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.29) · [Rundgang und Bauanleitung](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.29/docs/Weitental2/TESTING.md)
+
 ## 0.2.0.28 · Preise verhandeln und den Tag planen
 
 - Am Hofstand kannst du Gegenangebote machen und nach dem Laden eine Zusage fortsetzen. Jeder Haushalt hat einen eigenen Gesprächsverlauf.

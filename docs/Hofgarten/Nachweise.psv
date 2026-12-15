@@ -159,3 +159,6 @@ garden28|TalCore/CarePlanner.cs|TalTests/WorldMindTests.cs|Kern|OK PFLEGEPLAN ·
 world28|TalCore/LivingWorld.cs|TalTests/WorldMindTests.cs|Kern|OK DORFPLAN ·|Run
 scale28|TalCore/BloomFramework.cs|TalTests/WorldMindTests.cs|Kern|OK KI-SKALA 10000 ·|Scale
 talk28|Tal/TalkWindow.cs|Tal/MindChecks.cs|Spiel|OK GESPRÄCH 3D ·|MindChecks
+seat29|Tal/Joinery.cs|Tal/GardenChecks.cs|Spiel|OK GARTENTERRASSE ·|GardenChecks
+door29|Tal/Conservatory.cs|Tal/GardenChecks.cs|Spiel|OK GLASHAUS ·|FixtureMotion
+lic29|Licenses/Poly-Haven.txt|TalTests/check_package.py|Paket|OK Materialquellen ·|

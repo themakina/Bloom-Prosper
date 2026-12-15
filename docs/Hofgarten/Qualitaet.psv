@@ -32,10 +32,10 @@ TQ-30|121|Qualität, Spielbarkeit und Erweiterbarkeit über mehrere Jahrzehnte p
 GQ-01|101|Realistische zeitgenössische 3D-Grafik mit Spielmechaniken weiterentwickeln.|Erster Verbund aus Landschaft, Profilen und Spielstand.
 GQ-02|101|Eigenständige Gegenwart mit gewachsenem und neuem deutschem Ortsbild bewahren.|Eigene vorhandene Architektur erhalten. Keine fremden Spielressourcen.
 GQ-03|120|Szenen, Renderer, Bildqualität, Schatten, CPU, Speicher und sichtbare Schwächen vergleichen.|Sechs echte Perspektiven. GPU und VRAM unbekannt.
-GQ-04|120|Compatibility, Forward+ und Mobile am gleichen Hof untersuchen. Rückfälle erkennen.|OpenGL gemessen. Vulkanstart scheiterte vor einer gültigen Messung.
-GQ-05|006|Eine weiter spielbare Referenz mit Garten, Brunnen, Stall- oder Wirtschaftsgebäude, Teich und Dorf bereitstellen.|F2-Schaugarten mit Schuppen und Gewächshaus. Weitere Gestaltungsarbeit offen.
+GQ-04|120|Compatibility, Forward+ und Mobile am gleichen Hof untersuchen. Rückfälle erkennen.|OpenGL mit sechs Ortsvergleichen und 24 Wechseln geprüft. Forward+ erreichte mit Lavapipe die sechs Gartenperspektiven, blieb beim Beenden hängen. Mobile und Zielhardware offen.
+GQ-05|006|Eine weiter spielbare Referenz mit Garten, Brunnen, Stall- oder Wirtschaftsgebäude, Teich und Dorf bereitstellen.|Spielbarer Sommergarten auf Platz 1–3. Einstieg, Tageswechsel, Speichern und Abgrenzung zum frischen Hof geprüft. Persönliche Abnahme offen.
 GQ-06|013|Organische Geländeübergänge, Bewirtschaftung, Ufer, Feuchte und Höhen nachvollziehbar machen.|Wiese, Ufer und Beetboden überarbeitet. Erosion offen.
-GQ-07|040|Materialfamilien für Erde, Gras, Holz, Stein, Wege, Bau und Wasser auf Nutzung und Regen abstimmen.|Elf geteilte Feuchtestufen mit Farbe und Rauheit. Vollständige PBR-Bibliothek offen.
+GQ-07|040|Materialfamilien für Erde, Gras, Holz, Stein, Wege, Bau und Wasser auf Nutzung und Regen abstimmen.|Zehn CC0-Materialien in 1K und 2K, elf Feuchtestufen, Fugenrelief und Nässe. Objektalterung und weitere Materialfamilien offen.
 GQ-08|101|Dichte, Höhe, Farbe, Wind und saisonale Vielfalt der Wiesen ohne Eingriff in Nutzpflanzen skalieren.|Sektoren, MultiMesh und vier Dichten. Mahd und Trampelpfade offen.
 GQ-09|035|Wuchsformen, Blätter, Organe, Sorten und Familien botanisch unterscheidbar darstellen.|Bestand geprüft. Kein vollständiger neuer Artensatz.
 GQ-10|032|Saat, Keimung, Wachstum, Blüte, Reife, Ernte, Nachwuchs, Ruhe sowie Stress sicht- und prüfbar machen.|Bestandsstadien erhalten. Vollständige Folge je Art offen.
@@ -63,7 +63,7 @@ GQ-31|117|Reproduzierbare Vorher-Nachher-Messungen mit Kamera, Zustand, Wetter, 
 GQ-32|117|Zuschaltbare Bildzeitmessung und lokale Berichte mit verfügbaren Prozess- und Szenenzählern bereitstellen.|F3 und F7, maximal 600 Bilder. GPU, VRAM und aktive Animationszahl offen.
 GQ-33|100|Entfernung, Rotation, Neigung, Fokus, Verfolgung, Touchpad, Fotomodus und freie Betrachtung bewahren.|Steuerungsprobe unter Linux. Touchpad-Hardware offen.
 GQ-34|105|Lesbarkeit, Typografie, Vorschauen, interaktive Inspektoren und barrierearme Fenster verbessern.|Einstellungsfenster geprüft. Breitere Abnahme offen.
-GQ-35|101|Provisorische Modelle, Materialien und Übergänge mit höchstem sichtbaren Gewinn zuerst ersetzen.|Ufer und Gras weiterentwickelt. Figur und Nahtextur bleiben Schwachpunkte.
+GQ-35|101|Provisorische Modelle, Materialien und Übergänge mit höchstem sichtbaren Gewinn zuerst ersetzen.|Terrasse, Kübel, Gewächshaus, Stauden und Regenstation überarbeitet. Figuren und weitere Nahmodelle bleiben im Ausbau.
 GQ-36|114|Grafikvarianten, Animationen, Lizenz, Maßstab, Geräusch, Vorschau und Qualitätsstatus pro Inhalt verwalten.|Bestehender Studio-Abgleich. Grafische Vorschau und Rig-Prüfung offen.
 GQ-37|113|Wirksame Spielzustände sichtbar machen und visuelle Täuschungen ausschließen.|Bodenfeuchte, Klarheit, Wetter, Eigentum und Pflanzen am echten Hof.
 GQ-38|115|Grafische Arbeit nach Wirkung in spielbaren Paketen bündeln.|Grundlagen, Landschaft, Messsystem und Bedienung kombiniert.
