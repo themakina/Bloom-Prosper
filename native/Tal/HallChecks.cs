@@ -1,3 +1,4 @@
+using Bloom;
 using Godot;
 namespace Tal;
 
