@@ -1,0 +1,161 @@
+# Federführung, weitere Berührungspunkte | Rolle | Verzeichnis ab Wurzel | Dateinamen (ohne .cs, sonst mit Endung)
+008|Altclient|native/Client|*.cs
+112|Altprüfung|native/Checks|*.cs
+065|Vorschau|vorschau|**/*.cs
+113|Kern|native/Core|Models catalog.json
+032 040|Kern|native/Core|Cultivation
+080 083|Kern|native/Core|Director
+069 122|Kern|native/Core|Euro Measures
+013|Kern|native/Core|Geometry
+031|Kern|native/Core|Planting
+112|Altkern|native/Core|Profiles
+065 050|Altkern|native/Core|Trading
+024|Kern|native/Core|Work
+133 134|Client|native/Tal|Access Interaction
+021|Client|native/Tal|Architecture StorageHall
+061|Client|native/Tal|Barrow
+014|Client|native/Tal|Bearings
+041|Client|native/Tal|BinModel CompostWindow
+050 051|Client|native/Tal|BirdView FlockWindow
+100|Client|native/Tal|CameraRig
+065 062 018|Client|native/Tal|CentreArchitecture CentrePanel CentreView Storefront
+068|Client|native/Tal|ColdWindow Refrigeration
+017 021|Client|native/Tal|ConstructionPanel
+139 114|Client|native/Tal|ContentWindow
+130 105|Client|native/Tal|Controls
+032 031|Client|native/Tal|Crops PlantForms
+103|Client|native/Tal|Daylight WeatherView
+013|Client|native/Tal|EarthPanel
+104|Client|native/Tal|FarmAudio
+071|Client|native/Tal|FarmReviewWindow
+056|Client|native/Tal|FarmWindow RestWindow
+138|Client|native/Tal|FieldGuide
+106|Client|native/Tal|FieldMap
+072 007|Client|native/Tal|FinanceWindow
+047|Client|native/Tal|FishingWindow Waterfront
+064|Client|native/Tal|FreightWindow
+024 042|Client|native/Tal|GardenPanelRoute MorningPanel RouteBookWindow
+136|Client|native/Tal|GuideSheet
+140 017|Client|native/Tal|Handles Sketch SketchPanel
+060 061|Client|native/Tal|HarvestPanel
+105 132|Client|native/Tal|Hud Layout
+063|Client|native/Tal|InspectionWindow LotWindow
+137 136|Client|native/Tal|Journey
+070|Client|native/Tal|KitchenWindow
+101 011|Client|native/Tal|Landscape VillageArchitecture WorldView
+015|Client|native/Tal|Lanes
+003 105|Client|native/Tal|Main Main.tscn
+117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor VisualBenchmark
+091 087|Client|native/Tal|Operations
+034|Client|native/Tal|OrchardTree
+102|Client|native/Tal|Person WorkView
+031 024|Client|native/Tal|Planner
+037|Client|native/Tal|PlantBook
+006|Szenario|native/Tal|ReferenceFarm Schaugarten.bloomtal
+065 067|Client|native/Tal|SalesPathWindow StandBids VillageMarket
+065 139|Client|native/Tal|SeedShopping ShoppingGuide StoreWindow
+120|Client|native/Tal|SquareBatch VisualSettings VisualWindow
+039|Client|native/Tal|StudyWindow TrialView
+042 043|Client|native/Tal|WaterBook WaterRoute
+139 105|Client|native/Tal|Windows
+003 010 050 065|Clienttest|native/Tal|FarmPlaythrough
+003 117|Clienttest|native/Tal|Playthrough
+037|Clienttest|native/Tal|BotanyChecks
+014|Clienttest|native/Tal|BuildingChecks
+100|Clienttest|native/Tal|CameraChecks
+139|Clienttest|native/Tal|ContentChecks
+013|Clienttest|native/Tal|EarthChecks
+047|Clienttest|native/Tal|FishingChecks
+064 068|Clienttest|native/Tal|FreightChecks
+065 062 136|Clienttest|native/Tal|HallChecks ShopChecks
+060|Clienttest|native/Tal|HarvestChecks
+105 134|Clienttest|native/Tal|InteractionChecks
+024|Clienttest|native/Tal|MorningChecks
+043 072 039 007|Clienttest|native/Tal|QualityChecks
+017|Clienttest|native/Tal|SketchChecks
+058|Clienttest|native/Tal|VillageChecks
+120|Clienttest|native/Tal|VisualChecks
+102|Clienttest|native/Tal|WorkChecks
+105|Asset|native/Tal/Art|*.webp *.ttf
+118|Konfiguration|native/Tal|project.godot export_presets.cfg
+024 032 065|Kern|native/TalCore|Activity
+021 017|Kern|native/TalCore|Assembly BuildingSupply Bauphasen.json
+114 123|Katalog|native/TalCore|BloomContent Inhalte/*.json Ausschluss.regex
+017|Kern|native/TalCore|Blueprints
+072 007|Kern|native/TalCore|Buyback Financing
+065 066|Kern|native/TalCore|BuyerChoice SalesRoutes
+068 044|Kern|native/TalCore|ColdChain
+138|Kern|native/TalCore|DiscoverySearch
+014|Kern|native/TalCore|Doorway Footprint
+087 091|Kern|native/TalCore|Edition
+071 005|Kern|native/TalCore|FarmReview
+047|Kern|native/TalCore|Fishing
+044 134|Kern|native/TalCore|Fixtures
+050 051|Kern|native/TalCore|Flock
+064|Kern|native/TalCore|Freight
+032|Kern|native/TalCore|GardenDiary
+024 042|Kern|native/TalCore|GardenRun MorningRound RepeatedRoutes
+136 138|Kern|native/TalCore|Glossary Walkthrough Begriffe.psv Wegweiser.psv
+137|Kern|native/TalCore|Guidance Opportunities
+060 061|Kern|native/TalCore|Hauling
+066|Kern|native/TalCore|Households
+042|Kern|native/TalCore|Irrigation
+015 016|Kern|native/TalCore|LinearBuild
+063|Kern|native/TalCore|LotReview
+065 062|Kern|native/TalCore|MarketHall Provision ShopFloor ShoppingRoute
+004 069|Kern|native/TalCore|Midnight
+058 080|Kern|native/TalCore|Neighbourhood
+018 065|Kern|native/TalCore|Nursery Gartencenter.json
+034|Kern|native/TalCore|Orchard
+073|Kern|native/TalCore|Packaging
+036 035|Katalog|native/TalCore|PlantAtlas Flora/*.psv Flora/*.json
+030|Kern|native/TalCore|PlotContour Shapes
+041|Kern|native/TalCore|Recycling
+067 088|Kern|native/TalCore|Requests
+004 056|Kern|native/TalCore|Rest
+031 065|Kern|native/TalCore|SeedDemand
+111 110|Kern|native/TalCore|SnapshotRules ValleyStore
+013|Kern|native/TalCore|Terrain
+039|Kern|native/TalCore|Trials
+003 010 014|Kern|native/TalCore|Valley
+043 042|Kern|native/TalCore|WaterQuality WaterWorks
+022|Kern|native/TalCore|WayMap
+070|Kern|native/TalCore|Workshop
+033|Kern|native/TalCore|Zone
+014|Kerntest|native/TalTests|BearingTests
+035 036|Kerntest|native/TalTests|BotanyTests
+004|Kerntest|native/TalTests|ClockTests
+114|Kerntest|native/TalTests|ContentTests
+111|Kerntest|native/TalTests|ContinuityTests MigrationTests
+030|Kerntest|native/TalTests|ContourTests ShapeTests
+064|Kerntest|native/TalTests|DispatchTests
+010|Kerntest|native/TalTests|ExpansionTests
+117|Kerntest|native/TalTests|FarmSeasons GardenYears LogisticsMatrix
+072 007|Kerntest|native/TalTests|FinanceTests
+047|Kerntest|native/TalTests|FishingTests
+050|Kerntest|native/TalTests|FlockTests
+024|Kerntest|native/TalTests|GardenRunTests MorningTests
+040|Kerntest|native/TalTests|GardenTrials
+137|Kerntest|native/TalTests|GuideTests
+065 062|Kerntest|native/TalTests|HallTests ProvisionTests SalesPathsTests
+060 061|Kerntest|native/TalTests|HaulTests RouteTrials
+110|Kerntest|native/TalTests|IntegrityTests SaveTrial StoreTests
+015|Kerntest|native/TalTests|LinearBuildTests
+068 064|Kerntest|native/TalTests|LogisticsTests
+063|Kerntest|native/TalTests|LotChecks
+034|Kerntest|native/TalTests|OrchardTests
+130|Kerntest|native/TalTests|PaletteTests PrecisionTests
+032|Kerntest|native/TalTests|PlayTests
+069|Kerntest|native/TalTests|PriceTests
+121|Kerntest|native/TalTests|Program
+043|Kerntest|native/TalTests|RainTests WaterBookTests
+067|Kerntest|native/TalTests|RequestTests
+013|Kerntest|native/TalTests|TerrainTests
+039|Kerntest|native/TalTests|TrialTests
+058|Kerntest|native/TalTests|VillageTests
+042|Kerntest|native/TalTests|WaterTests
+022|Kerntest|native/TalTests|WayTests
+070|Kerntest|native/TalTests|WorkshopTests
+033|Kerntest|native/TalTests|ZoneTests
+117|Labor|native/Tools|Anbauprobe/Program.cs Langzeit/Program.cs Lieferprobe/Program.cs Teichlabor/Program.cs
+115|Prüfwerkzeug|native/Tools|Methoden/Program.cs Methoden/Structure.cs
