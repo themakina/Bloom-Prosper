@@ -11,8 +11,9 @@ public static partial class Crops
 {
     const float Step = 2.39996323f; // Golden angle between successive leaves.
     static readonly V Up = V.Up;
-    static readonly Nursery<(int variant,bool wet,bool weeds,int across,int deep)> Earth = new(220_000);
+    static readonly Nursery<(int variant,bool wet,int across,int deep)> Earth = new(220_000);
     static readonly Nursery<(string key,int stage,int variant,int density)> Plants = new(1_240_000);
+    static readonly ArrayMesh?[] wild=new ArrayMesh?[3];
     static StandardMaterial3D? drySoil, wetSoil;
 
     // Bounded by actual vertices. A change of scene must not pin every age,
@@ -55,9 +56,12 @@ public static partial class Crops
         // Species spacing controls planting holes and contact shadows as well as root position.
         var pattern=crop==""?default:Bloom.Planting.For(Valley.Content.Goods[crop],density);
         var (across,deep)=(pattern.Across,pattern.Rows);
-        if(!Earth.TryGetValue((v,wet,weeds,across,deep),out var soil))
-            Earth[(v,wet,weeds,across,deep)]=soil=new Geometry(v).Ground(wet,weeds,across,deep);
+        if(!Earth.TryGetValue((v,wet,across,deep),out var soil))
+            Earth[(v,wet,across,deep)]=soil=new Geometry(v).Ground(wet,across,deep);
         bed.AddChild(new MeshInstance3D { Name = "Krume", Mesh = soil });
+        if(weeds)bed.AddChild(new MeshInstance3D{
+            Name="Beikraut",Mesh=wild[v]??=new Geometry(v).Thistles(),ExtraCullMargin=.11f
+        });
         if(stage==0 || across==0)return bed;
         if(!Plants.TryGetValue((crop,stage,v,density),out var vines))
             Plants[(crop,stage,v,density)] = vines = new Geometry(v).Grow(crop,stage,across,deep);
@@ -93,24 +97,11 @@ public static partial class Crops
     static StandardMaterial3D Soil(bool wet)
     {
         if((wet ? wetSoil : drySoil) is { } existing)return existing;
-        // A single, tileable, sub-centimetre grain map shared by both moisture states.
-        Texture2D? grain = drySoil?.AlbedoTexture ?? wetSoil?.AlbedoTexture;
-        if(grain == null){
-            const int size=256;
-            using var image = Image.CreateEmpty(size,size,false,Image.Format.Rgb8);
-            var noise=new Random(462077);
-            for(int y=0;y<size;y++)for(int x=0;x<size;x++){
-                float speck=1f-.31f*noise.NextSingle()-.07f*noise.NextSingle();
-                if(noise.NextSingle()<.037f)speck*=.65f;
-                image.SetPixel(x,y,new(speck,speck,speck));
-            }
-            image.GenerateMipmaps();
-            grain=ImageTexture.CreateFromImage(image);
-        }
         var result=new StandardMaterial3D {
             VertexColorUseAsAlbedo=true, VertexColorIsSrgb=true, Roughness=wet?.62f:.96f,
-            MetallicSpecular=wet?.25f:.12f, CullMode=BaseMaterial3D.CullModeEnum.Disabled, AlbedoTexture=grain
+            MetallicSpecular=wet?.25f:.12f, CullMode=BaseMaterial3D.CullModeEnum.Disabled
         };
+        SurfaceSet.Load("farm_soil").Bind(result,.81f);
         if(wet)wetSoil=result; else drySoil=result;
         return result;
     }
@@ -155,8 +146,11 @@ public static partial class Crops
             arrays[(int)Mesh.ArrayType.Normal]=normals.ToArray();
             arrays[(int)Mesh.ArrayType.Color]=colors.ToArray();
             arrays[(int)Mesh.ArrayType.Index]=near.ToArray();
-            if(material is StandardMaterial3D)
-                arrays[(int)Mesh.ArrayType.TexUV]=positions.ConvertAll(p=>new Vector2(p.X,p.Z)*.82f).ToArray();
+            if(material is StandardMaterial3D){
+                float offset=variant*.371f;
+                arrays[(int)Mesh.ArrayType.TexUV]=positions.ConvertAll(p=>new Vector2(p.X*.56f+offset,p.Z*.56f-offset)).ToArray();
+                arrays[(int)Mesh.ArrayType.Tangent]=SurfaceSet.Planar(normals);
+            }
             if(flexibility>0){
                 arrays[(int)Mesh.ArrayType.TexUV]=bladeCoordinates.ToArray();
                 arrays[(int)Mesh.ArrayType.TexUV2]=surfaceType.ToArray();
@@ -181,9 +175,9 @@ public static partial class Crops
             float dx=AxisDistance(x,across,1.77f),dz=AxisDistance(z,deep,1.76f);
             return Exp(-140f*(dx*dx+dz*dz));
         }
-        public ArrayMesh Ground(bool wet,bool weeds,int across,int deep)
+        public ArrayMesh Ground(bool wet,int across,int deep)
         {
-            var earth = new Color(wet?"634331":"996844");
+            var earth = new Color(wet?"afafb8":"fffaf1");
             const int count=32, stride=count+1;
             for(int j=0;j<=count;j++)for(int i=0;i<=count;i++){
                 float u=i*1.94f/count-.97f, v=j*1.94f/count-.97f;
@@ -193,7 +187,7 @@ public static partial class Crops
                 float pocket=Occlusion(x,z,across,deep);
                 p.Y-=pocket*.022f;
                 V n=new V(Height(x-.03f,z)-Height(x+.03f,z),.063f,Height(x,z-.03f)-Height(x,z+.03f)).Normalized();
-                int a=Add(p,n,Tint(earth,Rand(.83f,1.08f)*(.70f+p.Y*2.55f)*(1-.73f*pocket)));
+                int a=Add(p,n,Tint(earth,Rand(.94f,1.04f)*(.76f+p.Y*2.05f)*(1-.56f*pocket)));
                 if(i>0&&j>0)Quad(a,a-1,a-1-stride,a-stride,true,false);
                 if(i>=2&&j>=2&&i%2==0&&j%2==0)Quad(a,a-2,a-2-2*stride,a-2*stride,false,true);
             }
@@ -203,7 +197,25 @@ public static partial class Crops
                 var c=Tint(earth,Rand(.62f,1.37f));
                 Bulb(p,Up,size,size*.71f,c,4,2,detail:true);
             }
-            if(weeds)for(int i=0;i<9;i++){
+            // Exposed roots and fragments between the planting rows.
+            for(int i=0;i<14;i++){
+                var p=SoilPoint(Rand(-.83f,.83f),Rand(-.83f,.83f));
+                var d=Dir(Rand(0,Tau));
+                var a=p+d*Rand(.038f,.068f);
+                a.Y=Height(a.X,a.Z)+.007f;
+                var b=a+(d+Dir(i*Step)*.63f)*Rand(.028f,.056f);
+                b.Y=Height(b.X,b.Z)-.003f;
+                var straw=new Color("fff4a2");
+                Stalk(p,a,.005f,.004f,straw,true);
+                Stalk(a,b,.004f,.002f,straw,true);
+            }
+            return Bake(Soil(wet));
+        }
+
+        public ArrayMesh Thistles()
+        {
+            flexibility=.043f;
+            for(int i=0;i<9;i++){
                 var p=SoilPoint(Rand(-.74f,.74f),Rand(-.8f,.8f))-Up*.016f;
                 var tip=p+Dir(i)*.047f+Up*Rand(.18f,.39f);
                 Stalk(p,tip,.008f,.003f,new("8b8b31"));
@@ -211,7 +223,7 @@ public static partial class Crops
                     Blade(p.Lerp(tip,j*.075f),Dir(j*Step+i)*Rand(.064f,.132f)+Up*Rand(.01f,.09f),.021f,new("9eaf38"));
                 Flower(tip,Up,.048f,10,new("facc36"),new("b5780b"));
             }
-            return Bake(Soil(wet));
+            return Bake(Leaves());
         }
 
         static (V a,V b) Basis(V axis)

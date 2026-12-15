@@ -71,6 +71,8 @@ public partial class Landscape : Node3D
         public readonly List<Vector3> Vertices = [], Normals = [];
         public readonly List<Color> Colors = [];
         public readonly List<int> Triangles = [];
+        readonly List<int> distant=[];
+        public void Far(int a,int b,int c){distant.Add(a);distant.Add(b);distant.Add(c);}
         public int Add(Vector3 position, Vector3 normal, Color color)
         {
             Vertices.Add(position); Normals.Add(normal); Colors.Add(color);
@@ -95,7 +97,9 @@ public partial class Landscape : Node3D
             arrays[(int)Mesh.ArrayType.Color] = Colors.ToArray();
             arrays[(int)Mesh.ArrayType.Index] = Triangles.ToArray();
             var mesh = new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
+            using var lods=new Godot.Collections.Dictionary();
+            if(distant.Count>0)lods[.014f]=distant.ToArray();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,lods);
             mesh.SurfaceSetMaterial(0,material);
             return mesh;
         }
@@ -128,58 +132,6 @@ public partial class Landscape : Node3D
         return ImageTexture.CreateFromImage(img);
     }
 
-    // climate = summer dryness, autumn colour, winter frost, current rainfall.
-    // The independently filtered cover map softens the shoulders of real paths
-    // and gives objects contact with the ground without drawing a parcel grid.
-    const string Grass = """
-        shader_type spatial;
-        render_mode cull_disabled, diffuse_burley;
-        uniform sampler2D fibres : repeat_enable,filter_linear_mipmap;
-        uniform sampler2D cover : repeat_disable,filter_linear;
-        uniform vec4 climate;
-        varying vec3 pos;
-        void vertex() {
-            pos = VERTEX;
-        }
-        void fragment() {
-            vec2 p = pos.xz;
-            vec3 grain = texture(fibres,p * .081).rgb;
-            vec3 detail = texture(fibres,mat2(vec2(.036,-.018),vec2(.018,.036))*p).rgb;
-            vec3 tuft = texture(fibres,p*.0043).rgb;
-            vec2 drift = texture(fibres,p*.00032).rg;
-            vec2 offset = (tuft.rg-vec2(.5,.3))*.45+(grain.gb-detail.gb)*.17;
-            vec3 edge = texture(cover,(p+offset+vec2(37.))/74.).rgb;
-            float density = .47*COLOR.r+.18*COLOR.g+.22*drift.r+.13*tuft.r;
-            float patch = smoothstep(.16,.82,density+.19*(detail.r-grain.r));
-            vec3 turf = mix(vec3(.153,.243,.115),vec3(.378,.455,.214),patch);
-            float dry=smoothstep(.55,.78,density+.19*(drift.g-.3)+climate.x*.095);
-            turf = mix(turf,vec3(.482,.393,.198),dry*.47);
-            turf *= mix(vec3(1.),vec3(1.13,.97,.86),climate.x);
-            turf = mix(turf,vec3(.394,.331,.176)*(.64+.55*patch),climate.y*(.48+.29*tuft.r));
-            turf = mix(turf,vec3(.453,.402,.277),COLOR.b);
-            // Irregular stand boundaries and moving cloud shade are purely visual.
-            float tall = smoothstep(.42,.61,tuft.r*.47+.30*grain.r+.23*detail.r);
-            float shade = .04+.06*sin(.073*p.x+.128*p.y+drift.g*2.3+TIME*.08);
-            turf*=mix(vec3(.92,.97,.91),vec3(1.06,1.036,.96),tall);
-            float light = .969 - shade + .033 * sin(.14*p.x+.20*p.y+sin(.23*p.x)+TIME*.27);
-            float pattern = .24*(grain.r-.5) + .42*(grain.g-grain.b)
-                          + .30*(detail.g-detail.b) + .135*(tuft.r-.5);
-            // R gravel, G solid foundations and trunks, B cultivated soil.
-            float wear = smoothstep(.015,.53,edge.r+.76*edge.b+.62*edge.g);
-            vec3 earth = mix(vec3(.258,.191,.117),vec3(.427,.355,.252),edge.r);
-            turf = mix(turf,earth,wear*.84);
-            float frost = smoothstep(.15,.55,climate.z*(.33+.46*drift.r+.22*tuft.r-.25*COLOR.b));
-            turf = mix(turf,vec3(.546,.581,.595),frost*.86);
-            vec3 c = turf * COLOR.a * light * (1.+pattern) * (1.-.34*edge.g-.16*edge.b);
-            c*=1.-climate.w*(.14+.15*wear);
-            ALBEDO = OUTPUT_IS_SRGB ? c : pow(max(c,vec3(0.)),vec3(2.2));
-            float film = smoothstep(.76,1.,climate.w)*smoothstep(.47,.71,detail.r*.54+grain.r*.46);
-            SPECULAR = .10+.10*climate.w+.31*film;
-            ROUGHNESS = .94-.19*climate.w-.43*film;
-            NORMAL = normalize(NORMAL+(VIEW_MATRIX*vec4((grain.g-grain.r)*.25,0.,(grain.b-grain.r)*.25,0.)).xyz);
-        }
-        """;
-
     // No blending or per-pixel noise on these thin foreground surfaces.
     // Roots stay anchored, tips follow a moving gust. Shrink to ground level
     // before each clump leaves the visibility range of its parent sector.
@@ -194,11 +146,13 @@ public partial class Landscape : Node3D
             vec3 anchor=MODEL_MATRIX[3].xyz;
             vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
             float d=distance(anchor,MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
-            float bloom=petals?1.-smoothstep(.15,.81,climate.y+climate.z):1.;
-            float fade=(1.-smoothstep(reach*.58,reach,d))*bloom;
+            float toss=fract(dot(anchor.xz,vec2(51.629,23.147)));
+            float bloom=petals?1.-smoothstep(.05,.62,climate.y+climate.z+toss*.17):1.;
+            float limit=reach*(.65+.35*toss);
+            float fade=(1.-smoothstep(limit*.66,limit,d))*bloom;
             float gust=sin(.59*p.x+.24*p.z+TIME*1.4)+.47*sin(p.z*1.61+TIME*2.7);
             float height=max(0.,VERTEX.y);
-            vec2 displacement=height*gust*(.18+.16*climate.w)*vec2(.82,.43);
+            vec2 displacement=height*(.17+height*3.5)*gust*(.158+.13*climate.w)*vec2(.82,.43);
             VERTEX.xz+=vec2(dot(MODEL_MATRIX[0].xz,displacement),dot(MODEL_MATRIX[2].xz,displacement));
             VERTEX*=fade;
             VERTEX.y*=1.-.72*climate.z;
@@ -212,11 +166,12 @@ public partial class Landscape : Node3D
                 c*=mix(vec3(1.,.96,.84),vec3(1.,.74,.22),smoothstep(.05,.4,hue));
                 c=mix(c,vec3(.61,.55,1.),smoothstep(.58,.93,-hue));
             }
-            shade=c*(.83+.08*gust)*(1.-.13*climate.w);
+            shade=c*(.875+.038*gust+.052*toss)*(1.-.13*climate.w);
         }
         void fragment() {
-            if(!FRONT_FACING) NORMAL=-NORMAL;
-            BACKLIGHT=shade*.14;
+            NORMAL=normalize(NORMAL+VIEW_MATRIX[1].xyz*.73);
+            BACKLIGHT=shade*.39;
+            EMISSION=OUTPUT_IS_SRGB?shade*.09:shade*shade*.033;
             ALBEDO=OUTPUT_IS_SRGB?shade:pow(max(shade,vec3(0.)),vec3(2.2));
             ROUGHNESS=.89;
             SPECULAR=.08;
@@ -645,45 +600,6 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
     ImageTexture? cover;
     Vector4 climate;
     static int Index(int x,int z)=>((z+Border+1)*MaskWidth+x+Border+1)*3;
-    static Geometry GrassClump(Random random,bool flowers)
-    {
-        var m=new Geometry();
-        if(flowers){
-            // A small group of oxeye daisies or buttercups. The plant is one visual
-            // detail, never a gatherable crop. Alpha marks the petals in the shader.
-            for(int i=0;i<5;i++){
-                float a=i*2.399963f;
-                var foot=Radial(a)*(.085f+.045f*i);
-                var stalk=foot+Up*(.162f+.072f*random.NextSingle())+Radial(a)*.033f;
-                var w=Radial(a+1.57f)*.0065f;
-                Color leaf=Tint(new("789443"),.9f);
-                m.Leaf(foot+w,foot-w,stalk,Up,Tint(leaf,.48f),leaf);
-                m.Leaf(foot*.35f-w,foot*.35f+w,foot+Up*.089f,Up,leaf,Tint(leaf,1.3f));
-                Color petal=new("f5edce"),centre=new("e8ac36");
-                for(int j=0;j<6;j++){
-                    var d=Radial(a+Tau*j/6);
-                    var width=d.Cross(Up)*.024f;
-                    var tip=stalk+d*.059f+Up*.014f;
-                    m.Leaf(tip+width,tip-width,stalk-Up*.004f,Up,petal,centre);
-                }
-            }
-        }else{
-            for(int i=0;i<7;i++){
-                var foot=Radial(i*2.399963f)*(.037f*i)-Up*.006f;
-                var hue=Tint(new("6a8845"),.71f+.43f*random.NextSingle());
-                for(int j=0;j<4;j++){
-                    var dir=Radial(j*1.57f+i*.67f);
-                    var p=foot+dir*.016f;
-                    var width=dir.Cross(Up)*(.009f+.012f*random.NextSingle());
-                    float h=.093f+.157f*random.NextSingle();
-                    var tip=p+(Up+dir*.42f)*h;
-                    m.Leaf(p+width,p-width,tip,(Up+dir*.48f).Normalized(),Tint(hue,.62f),Tint(hue,1.33f));
-                }
-            }
-        }
-        return m;
-    }
-
     int density=-1;
     internal int DrawnGrass => sectors.Sum(s=>s.Batch.VisibleInstanceCount);
     internal void Density(int level)
@@ -693,7 +609,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         int range=level switch {0=>26,1=>40,2=>52,_=>68};
         foreach (var sector in sectors)
         {
-            sector.Rate=level switch {0=>11,1=>37,2=>71,_=>100};
+            sector.Rate=level switch {0=>13,1=>46,2=>75,_=>100};
             sector.Node.VisibilityRangeEnd=range+10;
             sector.Update(mask,shown);
         }
@@ -720,9 +636,9 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
                 float chance=flowers?Ramp(.47f,.78f,drift*.61f+habitat*.39f)*.64f
                     :.23f+.71f*Ramp(.21f,.66f,habitat*.43f+drift*.57f);
                 if(Hash(x,z,seed+33)>chance)continue;
-                float size=.64f+.35f*Hash(x,z,seed+19);
+                float size=.59f+.61f*Hash(x,z,seed+19);
                 float height=(.61f+.43f*drift+.67f*habitat)*size;
-                if(!flowers && band>=2)height*=.81f;
+                if(!flowers)height*=band>=2?.71f:.94f;
                 var at=new Vector3(x+Hash(x,z,seed+18),0,z+Hash(x,z,seed+6));
                 var rot=new Basis(Up,Hash(x,z,seed+8)*Tau).Scaled(new(size,height,size));
                 float margin=(flowers?.49f:.41f)*size;
@@ -776,6 +692,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         float progress=(farm.Date-1f)/Max(1,farm.Options.Length-1);
         float heat=Ramp(.46f,1,progress),late=Ramp(.67f,1,progress);
         float wet=valley.S.Water.OpenGround*.01f;
+        Lanes.Wetness(wet);
         var colours=farm.Season switch{
             0=>new Vector4(.36f*heat,0,0,wet),
             1=>new Vector4(.36f+.64f*heat,.24f*late,0,wet),
@@ -880,7 +797,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         var rng=new Random(unchecked((int)seed));
         var fibres=Turf(seed);
         sectors.Clear();
-        climates.Clear();
+        climates.Clear();meadowFinishes.Clear();density=-1;
         climate=default;
         Array.Clear(mask);
         var wind=Finish(Wind,fibres);
@@ -889,7 +806,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         var pineWind=Finish(Wind,fibres);
         pineWind.SetShaderParameter("foliage",true);
         pineWind.SetShaderParameter("evergreen",true);
-        var soil=Finish(Grass,fibres);groundFinish=soil;AddChild(garden);
+        var soil=Finish(Grass,fibres);groundFinish=soil;PrepareGround(soil);AddChild(garden);
         using var empty=Image.CreateFromData(MaskWidth,MaskWidth,false,Image.Format.Rgb8,mask);
         cover=ImageTexture.CreateFromImage(empty);
         soil.SetShaderParameter("cover",cover);

@@ -7,7 +7,7 @@ public partial class Main
     IEnumerable<int> GraphicsChecks()
     {
         SolarChecks();
-        SpecimenChecks();
+        SurfaceChecks();SpecimenChecks();
         Open("");yield return 0;
         byte[] before=ValleyStore.Encode(V);
         Hit("Menü");yield return 0;

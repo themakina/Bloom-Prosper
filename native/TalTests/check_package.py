@@ -30,7 +30,7 @@ def verify(file, compare=False):
                 require(data == (file.parent / name).read_bytes(), "Abweichung " + name)
         expected = ["BloomAndProsper.exe", "BloomAndProsper.pck", "SPIELSTART.txt", "Spieltest.ps1",
                     "Licenses/Dotnet-LICENSE.txt", "Licenses/Godot-LICENSE.txt",
-                    "Licenses/Nunito-Lizenz.txt", "Licenses/Fraunces-Lizenz.txt"]
+                    "Licenses/Poly-Haven.txt", "Licenses/Nunito-Lizenz.txt", "Licenses/Fraunces-Lizenz.txt"]
         expected += [runtime + dll + ".dll" for dll in
                      ("BloomAndProsper", "Tal.Core", "Bloom.Core", "GodotSharp", "hostfxr", "coreclr")]
         for item in expected:

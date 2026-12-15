@@ -1,0 +1,99 @@
+using Godot;
+
+namespace Tal;
+
+public partial class Landscape
+{
+    // Two different scales and a quarter turn break repeated patches. The
+    // normal axes turn with the second scan. The outer bank falls back to the
+    // same pigments as the floodplain when individual blades become subpixel.
+    const string Grass = """
+        shader_type spatial;
+        render_mode cull_disabled, diffuse_burley;
+        uniform sampler2D fibres : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D cover : repeat_disable,filter_linear;
+        uniform sampler2D sod_colour : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D sod_normal : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D sod_rough : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D meadow_colour : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D meadow_normal : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D meadow_rough : repeat_enable,filter_linear_mipmap;
+        uniform int detail = 1;
+        uniform vec4 climate;
+        varying vec3 pos;
+        void vertex() {
+            pos = VERTEX;
+        }
+        void fragment() {
+            vec2 p=pos.xz;
+            vec2 drift=texture(fibres,p*.00032).rg;
+            vec3 tuft=texture(fibres,p*.0043).rgb;
+            vec3 grain=texture(fibres,p*.051).rgb;
+            float d=length(VERTEX);
+            float density=.41*COLOR.r+.21*COLOR.g+.23*drift.r+.15*tuft.r;
+            vec2 offset=(tuft.rg-vec2(.5,.3))*.36+(grain.gb-grain.bg)*.15;
+            vec3 edge=texture(cover,(p+offset+vec2(37.))/74.).rgb;
+            float patch=smoothstep(.17,.83,density+.12*(tuft.g-grain.g));
+            float wear=smoothstep(.04,.68,edge.r+.72*edge.b+.78*edge.g);
+            // Moss, straw and young blades grow through a common root layer.
+            vec3 turf=mix(vec3(.158,.241,.115),vec3(.351,.443,.183),patch);
+            float dry=smoothstep(.56,.79,density+.17*(drift.g-.3)+climate.x*.113);
+            turf=mix(turf,vec3(.47,.392,.192),dry*.44);
+            turf*=mix(vec3(1.),vec3(1.11,.98,.91),climate.x);
+            turf=mix(turf,vec3(.392,.349,.178)*(.64+.56*patch),climate.y*(.42+.21*tuft.r));
+            turf=mix(turf,vec3(.423,.39,.288),COLOR.b);
+            vec3 earth=mix(vec3(.238,.169,.107),vec3(.449,.351,.258),edge.r);
+            turf=mix(turf,earth,wear*.91);
+            float light=.946-.058*sin(.073*p.x+.128*p.y+drift.g*2.3+TIME*.08);
+            float frost=smoothstep(.15,.55,climate.z*(.33+.46*drift.r+.22*tuft.r-.25*COLOR.b));
+            float blend=smoothstep(.35,.75,density+.32*(tuft.r-.5)+.17*(grain.b-.36));
+            blend*=1.-.68*wear;
+            vec2 uv=p*.393+offset*.123;
+            vec2 uv2=vec2(-p.y,p.x)*.539+offset*.108;
+            vec3 a=texture(sod_colour,uv).rgb;
+            vec3 b=texture(meadow_colour,uv2).rgb;
+            vec3 fibres_rgb=mix(a*vec3(2.32,2.64,4.1),b*vec3(1.69,1.94,2.85),blend);
+            float nearby=1.-smoothstep(29.,102.,d);
+            vec3 root=mix(vec3(dot(fibres_rgb,vec3(.26,.64,.1))),fibres_rgb,.43);
+            turf*=mix(vec3(1.),clamp(root,vec3(.16),vec3(2.1)),.61+.25*nearby);
+            turf=mix(turf,vec3(.54,.591,.612)*(.91+.16*grain.g+.088*root.g),frost*.9);
+            float rough=.91;
+            vec2 slope=vec2(0.);
+            if(detail>0 && d<103.){
+                slope=texture(sod_normal,uv).rg*2.-1.;
+                rough=texture(sod_rough,uv).r;
+                if(detail>1){
+                    vec2 m=texture(meadow_normal,uv2).rg*2.-1.;
+                    slope=mix(slope,vec2(m.y,-m.x),blend);
+                    rough=mix(rough,texture(meadow_rough,uv2).r,blend);
+                }
+                if(detail>2){
+                    slope+=(texture(sod_normal,uv*3.1).rg-.5)*.25;
+                }
+                slope*=nearby*(.62-.33*frost);
+            }
+            float level=clamp(climate.w*1.9-1.,0.,1.);
+            float evenness=smoothstep(.94,.997,dot(NORMAL,VIEW_MATRIX[1].xyz));
+            float film=evenness*smoothstep(.55,.87,level)*smoothstep(.46,.61,tuft.r*.74+grain.r*.26+.09*wear);
+            vec3 c=turf*COLOR.a*light*(1.-.33*edge.g-.14*edge.b);
+            c*=1.-climate.w*(.105+.155*wear);
+            float glint=pow(1.-max(dot(NORMAL,VIEW),0.),3.);
+            c=mix(c,vec3(.285,.391,.453),film*(.18+.56*glint));
+            ALBEDO=OUTPUT_IS_SRGB?c:pow(max(c,vec3(0.)),vec3(2.2));
+            SPECULAR=.092+.084*climate.w+.26*film;
+            ROUGHNESS=mix(.59+.39*rough-.14*climate.w,.146,film);
+            NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(slope.x,0.,-slope.y,0.)).xyz*(1.-film));
+        }
+        """;
+
+    void PrepareGround(ShaderMaterial material)
+    {
+        SurfaceSet.Load("grass_ground").Bind(material,"sod");
+        SurfaceSet.Load("leafy_grass").Bind(material,"meadow");
+    }
+
+    internal void ReliefQuality(int option)
+    {
+        ((ShaderMaterial)groundFinish).SetShaderParameter("detail",option);
+    }
+}

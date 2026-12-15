@@ -26,6 +26,31 @@ public partial class Main
 
 public partial class Main
 {
+    static readonly string[] Skins=[
+        "farm_soil","grass_ground","leafy_grass","gravel_road",
+        "rough_wood","grey_plaster","bark_brown_02","clay_roof_tiles_02"
+    ];
+
+    void SurfaceChecks()
+    {
+        HashSet<string> files=[];
+        foreach(string name in Skins){
+            var set=SurfaceSet.Load(name);
+            Must(ReferenceEquals(set,SurfaceSet.Load(name)),"Doppelte Oberfläche "+name);
+            foreach(var texture in new[]{set.Colour,set.Roughness,set.Normal})
+                Must(texture.GetWidth()==1024&&texture.GetHeight()==1024&&files.Add(texture.ResourcePath),
+                    "Textur fehlt oder doppelt "+name);
+        }
+        var clean=Crops.Model("",0,false,false,0);
+        var rough=Crops.Model("",0,false,true,0);
+        Must(clean.GetNode<MeshInstance3D>("Krume").Mesh==rough.GetNode<MeshInstance3D>("Krume").Mesh
+            &&rough.HasNode("Beikraut")&&!clean.HasNode("Beikraut"),"Jäten ohne Neuaufbau der Erde");
+        rough.Free();clean.Free();
+        var field=Crops.Topcoat(8);
+        Must(field.NormalEnabled&&field.NormalTexture!=null&&field.RoughnessTexture!=null,"Krume ohne Relief");
+        GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K-Texturen mit Farbe, Normalen und Rauheit");
+    }
+
     void SpecimenChecks()
     {
         var before=ValleyStore.Encode(V);

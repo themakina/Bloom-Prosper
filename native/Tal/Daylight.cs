@@ -38,6 +38,8 @@ public partial class WorldView
         Eye.Far=settings[Choice.View] switch{0=>210,1=>360,2=>465,_=>550};
         weather.Configure(settings[Choice.Weather],settings[Choice.Clouds]!=0);
         land.Density(settings[Choice.Grass]);
+        land.ReliefQuality(settings[Choice.Terrain]);
+        GetViewport().TextureMipmapBias=settings[Choice.Textures] switch{0=>1.15f,1=>.08f,2=>-.24f,_=>-.49f};
         PlantQuality(settings[Choice.Plants]);
         lens.Configure(Eye,settings);
     }

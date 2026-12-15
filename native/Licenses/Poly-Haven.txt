@@ -1,0 +1,21 @@
+Bloom & Prosper · Oberflächen
+
+Poly Haven · https://polyhaven.com/license
+CC0 1.0 Universal · https://creativecommons.org/publicdomain/zero/1.0/
+Die folgenden JPG-Texturen stammen aus den veröffentlichten 1K-Sätzen.
+diff steht für Farbwerte, nor_gl für die OpenGL-Normalen und rough für Rauheit.
+Godot erzeugt beim Import Mipmaps und komprimiert die Texturen für die Grafikkarte.
+
+Charlotte Baglioni
+https://polyhaven.com/a/grass_ground
+https://polyhaven.com/a/leafy_grass
+
+Amal Kumar
+https://polyhaven.com/a/farm_soil
+https://polyhaven.com/a/gravel_road
+https://polyhaven.com/a/clay_roof_tiles_02
+
+Rob Tuytel
+https://polyhaven.com/a/grey_plaster
+https://polyhaven.com/a/rough_wood
+https://polyhaven.com/a/bark_brown_02
