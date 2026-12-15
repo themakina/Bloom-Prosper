@@ -18,12 +18,10 @@ Der folgende Abschnitt beschreibt die ursprünglichen Dorfanfragen. Der damalige
 
 `IWorldDirector.Step(Game, Report)` bildet den Übergang von der abgeschlossenen Tagesbilanz zur nächsten Ausgabe des Talboten. Die Standardimplementierung im [Kern](native/Core/Director.cs) verwendet ausschließlich lokale Spielwerte. Ein Netzwerkzugang und ein Sprachmodell sind für alle Funktionen entbehrlich.
 
-| Eingang | Auswertung | Ergebnis |
-| --- | --- | --- |
-| Waren und tatsächliche Ernte | Vorlieben, Menge, Budget, Pause und Gewicht | Keine oder eine freiwillige Anfrage |
-| Ausgaben für Saatgut und Hofbedarf | Begrenzter Rückfluss an Käufer | Geänderte Käuferbudgets |
-| Preisänderungen, Log und Wetter | Auswahl belegbarer Aussagen | Heutige Nachrichten |
-| Erfolgreiche Belieferung | Einmalige Abbuchung und geschäftliche Beziehung | Chronikeintrag und veränderte künftige Gewichtung |
+- **Anfragen.** Bei Lagerwaren und frischer Ernte entscheiden Vorlieben, Menge, Budget, Pause und Gewicht, ob jemand eine freiwillige Anfrage stellt.
+- **Käuferbudgets.** Ein begrenzter Teil der Ausgaben für Saatgut und Hofbedarf fließt an die Käufer zurück.
+- **Tagesnachrichten.** Die Auswahl stützt sich auf Preisänderungen, protokollierte Ereignisse und Wetter.
+- **Lieferungen.** Eine erfolgreiche Belieferung wird einmal abgebucht und in der Chronik vermerkt. Die Geschäftsbeziehung beeinflusst die Gewichtung künftiger Anfragen.
 
 Die separate Klasse Region enthält den Zustand des Tals. Sie wird mit dem Hof gespeichert. Nur der Simulationskern verarbeitet verbindliche Lieferungen. Beim Öffnen der Zeitung wird keine neue Auswahl getroffen. Unter J zeigt „Entscheidungen“ die letzte Prüfung.
 

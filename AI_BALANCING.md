@@ -2,14 +2,12 @@
 
 Die folgenden Regeln dokumentieren die ursprünglichen Anfragen aus 0.2.0. Für heutige Verhandlungen gelten die [Angebotslogik](native/TalCore/NeighbourBid.cs) und die [Architektur der Spielwelt](AI_ARCHITECTURE.md).
 
-Eine Person stellt höchstens eine Anfrage gleichzeitig mit allen anderen zusammen. Die Menge ist das Minimum aus verfügbarem Vorrat und persönlicher Höchstmenge. Liegt die Auszahlung über dem Budget, fällt der Kandidat für diesen Tag weg.
+Solange eine Anfrage offen ist, geht keine weitere ein. Pro Tag kann höchstens eine neue Anfrage entstehen. Die Menge ist das Minimum aus verfügbarem Vorrat und persönlicher Höchstmenge. Liegt die Auszahlung über dem Budget, fällt der Kandidat für diesen Tag weg.
 
-| Käufer | Grundgewicht | Preisaufschlag |
-| --- | ---: | ---: |
-| Mila | 4 | 28 % |
-| Johann | 5 | 23 % |
-| Emil | 3 | 32 % |
-| Lotte | 3 | 35 % |
+- **Mila** · Grundgewicht 4 · Preisaufschlag 28 %
+- **Johann** · Grundgewicht 5 · Preisaufschlag 23 %
+- **Emil** · Grundgewicht 3 · Preisaufschlag 32 %
+- **Lotte** · Grundgewicht 3 · Preisaufschlag 35 %
 
 Pro Kandidat erhöhen bis zu drei gerade geerntete Einheiten derselben Ware und bis zu drei erfolgreiche frühere Lieferungen das Gewicht. Vier zusätzliche Lose lassen den Morgen ohne neue Anfrage vergehen. Ohne Kandidaten wird kein Los gezogen. Der Preis ist der aufgerundete aktuelle A-Stückpreis mal Menge mal Aufschlagsfaktor. Jeder erfolgreiche frühere Kontakt mit diesem Käufer erhöht den Aufschlag um einen Prozentpunkt bis maximal zehn zusätzliche Punkte.
 

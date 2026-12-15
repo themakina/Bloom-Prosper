@@ -12,13 +12,11 @@
 
 Die [Roadmap](ROADMAP.md) beschreibt die nächsten Spielziele. Über **F2 → Schaugarten testen** den [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) öffnen und mit einem frischen Hof vergleichen. Die persönliche Grafikabnahme und der Start auf einem Windows-PC stehen noch aus. Die [offenen technischen Risiken](TECHNICAL_DEBT.md) und das [Messverfahren](docs/Weitental2/GRAFIK.md) geben den Rahmen für den Vergleich vor.
 
-| Bereich | Einstieg |
-| --- | --- |
-| Garten, Pflanzen und Atmosphäre | BP-006, BP-101 bis BP-103 · [Grafikleitfaden](ASSET_GUIDE.md) |
-| Spielwelt und lokale KI | BP-080 bis BP-087 · [Bloom Intelligence](AI_ARCHITECTURE.md) |
-| Hilfe und Bedienung | BP-105 und BP-130 bis BP-142 · [Bedienproben](docs/Hofgarten/Bedienproben.psv) |
-| Windows und Leistung | BP-118 bis BP-120 · [Export](BUILD_WINDOWS.md) |
-| Bestehende Höfe | [Speicherformat](SAVE_FORMAT.md) · [Migration](MIGRATION_MATRIX.md) |
+- **Garten, Pflanzen und Atmosphäre** · BP-006, BP-101 bis BP-103 · [Grafikleitfaden](ASSET_GUIDE.md)
+- **Spielwelt und lokale KI** · BP-080 bis BP-087 · [Bloom Intelligence](AI_ARCHITECTURE.md)
+- **Hilfe und Bedienung** · BP-105 und BP-130 bis BP-142 · [Bedienproben](docs/Hofgarten/Bedienproben.psv)
+- **Windows und Leistung** · BP-118 bis BP-120 · [Export](BUILD_WINDOWS.md)
+- **Bestehende Höfe** · [Speicherformat](SAVE_FORMAT.md) · [Migration](MIGRATION_MATRIX.md)
 
 Für jedes Thema die [Anforderungen](docs/Hofgarten/Anforderungen.psv), [Teilfunktionen mit offenen Arbeiten](docs/Hofgarten/Funktionen.psv) und [Nachweise](docs/Hofgarten/Nachweise.psv) gemeinsam lesen. Die [Prüfaufträge](docs/Hofgarten/Qualitaet.psv) unterscheiden technische und grafische Ziele. Die [45 Systemabschnitte](docs/Hofgarten/Systemauftrag-45.txt) bleiben vollständig erhalten. Ein Registereintrag allein belegt keine Spielbarkeit.
 

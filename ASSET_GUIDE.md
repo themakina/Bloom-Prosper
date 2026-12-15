@@ -26,13 +26,11 @@ Die leicht schräge Draufsicht, die Richtung des Lichts und die gezeichneten Fig
 
 Die Hofansicht verwendet die 58 bisherigen WebP-Ressourcen und 19 vorberechnete PNG-Stufen unter `native/Client/Art/`. Die Figur wird in zwölf Einzelbildern bewegt. Alle 77 Texturen müssen im exportierten Spiel verfügbar sein. Die Schriften Nunito und Fraunces sind aus den vorhandenen WOFF-Teilmengen als TTF gespeichert. Die ursprünglichen Lizenzen liegen in `native/Licenses/`. Die saisonale Melodie und Aktionstöne entstehen lokal aus PCM-Daten.
 
-| Element | Vorgabe |
-| --- | --- |
-| Titel und wichtige Werte | Fraunces, natürliche dunkle Grüntöne, helle Schrift auf grünem Grund |
-| Lauftexte und Bedienhinweise | Nunito, dunkles Braun #493622, ausreichende Kontraste |
-| Flächen | Creme #FFF6DF und helles Papier #FFFAF0, Kontur #DCB879, zurückhaltender Schatten |
-| Auswahl | Tiefgrün #21533C und helle Schrift, Beschriftung für jede wichtige Aktion |
-| Rückmeldung | Blau für Wasser, funkelndes Licht für Reife, Text oder Zahlen zusätzlich zur Farbe |
+- **Titel und wichtige Werte** · Fraunces, natürliche dunkle Grüntöne, helle Schrift auf grünem Grund
+- **Lauftexte und Bedienhinweise** · Nunito, dunkles Braun #493622, ausreichende Kontraste
+- **Flächen** · Creme #FFF6DF und helles Papier #FFFAF0, Kontur #DCB879, zurückhaltender Schatten
+- **Auswahl** · Tiefgrün #21533C und helle Schrift, Beschriftung für jede wichtige Aktion
+- **Rückmeldung** · Blau für Wasser, funkelndes Licht für Reife, Text oder Zahlen zusätzlich zur Farbe
 
 Das [Kontrollbild des Sonnenhofs](docs/Sonnenhof-0.2.0.png) dient dem Vergleich. Neue Inhalte im gezoomten und normalen Zustand, bei Tag und Dämmerung, auf Wiese und Erde prüfen. Wegen unterschiedlicher Pixeldichte zusätzlich auf Windows mit 100 %, 150 % und 200 % prüfen. Die Gläser verwenden nativ noch die Bilder ihrer Zutaten. Eigene Produktsymbole und ausgeprägtere Mangelbilder sind weiter geplant.
 
