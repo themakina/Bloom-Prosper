@@ -328,7 +328,8 @@ public partial class WorldView : Node3D
         foreach(var pool in v.Waters.Pools){
             var water=(PoolView)view[pool.Id].model;
             water.SurfaceWeather(waterDetail,weather.Rain,colour);
-            water.ShowPool(pool,clock,Eye.Position.DistanceTo(water.Position));
+            water.ShowPool(pool,clock,Eye.Position.DistanceTo(water.Position),
+                v.Player.Work>0&&v.Player.Jobs.FirstOrDefault()?.Id==pool.Id);
         }
         if(!paused)foreach(int id in running)rotors[id].RotateObjectLocal(Vector3.Back,dt*(v.Cold(id)!.Mode==2?9:5));
         foreach(var f in v.S.Flocks){
@@ -354,11 +355,10 @@ public partial class WorldView : Node3D
             else if(a.Jobs.FirstOrDefault()?.Tool=="plant")direction=Vector3.Forward;
             else if(a.Jobs.Count>0&&v.By(a.Jobs[0].Id) is {} b)direction=Locate(b)-person.Position;
             else if(companion!=null)direction=Locate(companion)-Locate(a);
-            if((!paused||dt==0)&&Math.Abs(direction.X)+Math.Abs(direction.Z)>.01)
-                person.Rotation=new(0,Mathf.LerpAngle(person.Rotation.Y,Mathf.Atan2(direction.X,direction.Z),dt==0?1:1-Mathf.Exp(-dt*13)),0);
+            person.Prepare(v,a,direction,dt,paused);
             string pose=companion!=null?"greet":a.Action switch {
                 "draw_well" or "draw_tank" or "purify"=>"fill","empty_can"=>"water",
-                "take_pack"=>"load","give_back"=>"deliver","mount" or "unbolt"=>"hen_feed",
+                "take_pack"=>"load","give_back"=>"deliver","mount" or "unbolt"=>"build",
                 "collect_goods"=>"load","receive_goods"=>"deliver","switch_site"=>"hen_feed",
                 "blend"=>"cook","sift"=>"hen_feed","packrun"=>"load","handout"=>"sell","unload" or "recall"=>"deliver",
                 "save_seed"=>"weed","roots"=>"water","fish_filter"=>"plant","fish_feed"=>"hen_feed","fish_clean"=>"hoe",

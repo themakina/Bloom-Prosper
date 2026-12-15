@@ -218,6 +218,19 @@ public partial class Person : Node3D
             h.Form(cloth,new(-95,26,22,-127),new(-83,27,24,-127));
             h.Form(hair,new(-142,23,13,-146),new(-91,17,14,-129));
         }
+        if(variant%4==2){
+            foreach(int side in new[]{-1,1}){
+                for(int k=0;k<14;k++){
+                    Vector3 Rim(int n){
+                        float a=n*MathF.Tau/14;
+                        return new(side*(31+21*MathF.Cos(a)),89+15*MathF.Sin(a),96-5*MathF.Cos(a));
+                    }
+                    h.Rod("56412b",Rim(k),Rim(k+1),1.7f);
+                }
+                h.Curve("543f2d",1.6f,new(52*side,91,91),new(73*side,96,51),new(77*side,95,-7));
+            }
+            h.Rod("b38853",new(-11,91,100),new(11,91,100),1.5f);
+        }
         if(variant%3==0){
             string cap=male?"234452":"19786f";
             h.Form(cap,new(132,90,109,-5),new(171,93,110,-6),new(198,78,87,-9),new(219,44,55,-11),new(225,14,17,-11));
@@ -246,218 +259,7 @@ public partial class Person : Node3D
         phaseBias=(variant%19)*1.31f;
         width=male?.189f:.166f;
         priorTime=-1;
-        Material material=fabric=new StandardMaterial3D{VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,
-            Roughness=.85f,CullMode=BaseMaterial3D.CullModeEnum.Back};
-        MeshInstance3D Add(string label,ArrayMesh mesh){
-            var n=new MeshInstance3D{Name=label,Mesh=mesh};
-            AddChild(n);return n;
-        }
-        var cloth=(variant%6) switch{0=>male?"437589":"df6243",1=>"246561",2=>"ba7538",3=>"655378",4=>"53604b",_=>"884542"};
-        var skin=(variant%5) switch{1=>"ac7048",2=>"ce906e",3=>"864f38",_=>"e0ac85"};
-        var hair=(variant%4) switch{1=>"362519",2=>"9a6840",3=>"281f1b",_=>"5d3c27"};
-        var denim=variant%3==1?"605247":"354958";
-        var stitch=variant%3==1?"84725b":"567084";
-        var pelvis=new Skin();
-        pelvis.Form(denim,new(-85,109,91,-8),new(-45,164,119,-16),new(20,168,120,-16),new(115,142,101));
-        pelvis.Form(Leather,new(90,153,110),new(125,146,106));
-        pelvis.Dot(Copper,0,108,109,28,16,5);
-        pelvis.Dot("684427",0,108,112,20,11,4);
-        pelvis.Rod(Copper,new(-9,108,116),new(22,108,116),2.6f);
-        foreach(int s in new[]{-1,1}){
-            pelvis.Form(stitch,new(78,11,6,89,s*74),new(133,11,6,89,s*74));
-            pelvis.Curve(stitch,3,new(101*s,86,80),new(121*s,48,70),new(154*s,22,32));
-            pelvis.Form(stitch,new(-19,46,16,-111,s*78),new(2,59,19,-111,s*78),new(72,52,15,-97,s*78));
-            pelvis.Rod(Thread,new(38*s,58,-116),new(119*s,58,-114),2);
-        }
-        pelvis.Form(Leather,new(0,46,30,39,154),new(87,58,33,39,147));
-        pelvis.Form("925530",new(48,58,35,39,147),new(90,59,33,39,147));
-        pelvis.Dot(Copper,163,61,72,5,6,6);
-        hips=Add("Gürtel",pelvis.Bake(material));
-        var chest=new Skin();
-        float shoulder=width*1000;
-        chest.Form(cloth,new(76,133,98),new(136,148,104),new(151,154,112),
-            new(164,143,109),new(171,149,106),new(223,143,108),new(323,shoulder-15,126,9),
-            new(386,shoulder-11,126,3),new(429,shoulder+3,101,-8),new(454,shoulder-11,91,-10),
-            new(473,shoulder-38,83,-8),new(496,86,73),new(504,60,55));
-        chest.Form(cloth,new(468,87,81),new(495,79,78),new(516,81,77));
-        // Soft-shell work shirt with a short zip and contrasting collar.
-        chest.Form("213942",new(471,83,86),new(486,87,93),new(512,80,81));
-        chest.Form("5c8888",new(503,82,84),new(508,82,84));
-        chest.Rod(Steel,new(0,412,122),new(0,496,94),3);
-        chest.Dot("dbe4e3",0,479,102,5,9,4);
-        chest.Form(denim,new(112,105,24,84),new(170,123,33,101),new(280,122,34,112),new(391,118,30,118));
-        chest.Form(stitch,new(228,24,9,143),new(248,67,13,141),new(328,71,16,141));
-        chest.Curve("b79866",1.9f,new(-64,314,148),new(-60,249,148),new(0,233,152),
-            new(60,249,148),new(64,314,148));
-        chest.Curve(stitch,4,new(-111,384,128),new(-51,384,146),new(0,384,150),new(51,384,146),new(111,384,128));
-        chest.Rod(Thread,new(-65,327,145),new(65,327,145),2);
-        chest.Rod("584b40",new(39,308,148),new(39,366,147),5);
-        chest.Rod(Copper,new(39,357,147),new(39,367,147),5);
-        chest.Rod(cloth,new(0,387,128),new(0,468,75),7);
-        chest.Dot("d4bd9b",0,414,119,6,6,6);
-        foreach(float side in new[]{-1f,1f}){
-            chest.Curve(denim,20,new(94*side,349,115),new(113*side,441,85),new(119*side,492,9),
-                         new(115*side,464,-74),new(48*side,313,-120),new(12*side,129,-94));
-            chest.Trim(Thread,new(1.7f,0,0),Front,new(93*side,353,136),new(100*side,386,126),new(113*side,443,106),new(119*side,497,38));
-            chest.Trim(stitch,new(2.5f,0,0),-Front,new(115*side,474,-92),new(48*side,316,-140),new(12*side,130,-114));
-            chest.Curve(Copper,4,new(79*side,400,123),new(107*side,400,124),new(123*side,398,117));
-            chest.Dot(Copper,99*side,375,132,11,11,6);
-            chest.Dot(Leather,99*side,375,138,4,4,2);
-        }
-        shirt=Add("Arbeitshemd",chest.Bake(material));
-        head=Add("Kopf",Head(male,variant,skin,hair,cloth).Bake(material));
-        var closed=new Skin();
-        foreach(int s in new[]{-1,1}){
-            closed.Dot(skin,30*s,0,81,14,8,9,12);
-            closed.Curve(hair,1.3f,new(17*s,1,86),new(30*s,-2,91),new(43*s,2,80));
-        }
-        lids=new MeshInstance3D{Name="Augenlider",Mesh=closed.Bake(material),Visible=false};
-        head.AddChild(lids);
-
-        var pants=new Skin();
-        pants.Form(denim,new(24,62,68),new(-44,87,96),new(-114,87,96),new(-292,69,79),
-                   new(-342,72,72),new(-358,65,68),new(-383,61,67),new(-409,68,62),new(-448,62,66),new(-476,55,57),
-                   new(-496,38,42),new(-506,9,10));
-        pants.Form(stitch,new(-302,48,13,64),new(-334,43,17,64),
-                   new(-409,49,15,54),new(-428,30,10,57));
-        var calf=new Skin();
-        calf.Form(denim,new(61,14,16),new(48,41,43),new(27,55,59),new(-4,62,66),
-                  new(-48,59,64),new(-94,66,71,-8),
-                  new(-182,60,64,-11),new(-218,64,61),new(-251,55,57),new(-322,48,53));
-        calf.Form(Leather,new(-236,65,72,-4),new(-338,56,64),new(-368,62,67),new(-380,56,60),
-            new(-403,60,63),new(-420,57,57),new(-451,56,61));
-        calf.Form(Sole,new(-226,68,76,-4),new(-247,67,73,-4));
-        calf.Form("996142",new(-232,69,77,-4),new(-239,69,76,-4));
-        calf.Form("553b2b",new(-274,34,11,60),new(-351,27,13,61),new(-438,30,15,57));
-        foreach(int s in new[]{-1,1}){
-            var outward=Vector3.Right*s;
-            pants.Trim(stitch,new(0,0,3.8f),outward,new(88*s,-50,0),new(88*s,-114,0),
-                new(70*s,-292,0),new(73*s,-342,0),new(66*s,-358,0),new(62*s,-383,0));
-            pants.Trim("8c8469",new(2,0,0),Front,new(38*s,-333,75),new(42*s,-400,65),
-                new(38*s,-421,64));
-            calf.Trim("975d42",new(0,0,4),outward,new(65*s,-246,0),new(57*s,-338,0),
-                new(63*s,-368,0),new(57*s,-380,0),new(61*s,-403,0));
-            for(int i=0;i<4;i++){
-                int y=-304-30*i;
-                calf.Dot(Copper,s*27,y,65,5,6,5);
-                calf.Curve("b38350",2.4f,new(s*27,y,68),new(0,y-14,77),new(-s*27,y-30,68));
-            }
-        }
-        var boot=new Skin();
-        boot.Form(Leather,new(-73,56,136,59),new(-46,62,134,60),new(-12,57,115,48),new(17,52,74,10),new(48,51,58));
-        boot.Form(Sole,new(-91,58,137,61),new(-65,64,141,61));
-        boot.Form("a17a4f",new(-65,63,140,61),new(-60,63,140,61));
-        boot.Form("513b2c",new(-59,56,53,144),new(-34,55,51,144),new(-28,46,44,138),new(-17,41,38,129));
-        boot.Curve("a97048",2.3f,new(-48,-34,141),new(-30,-18,129),new(0,-11,126),
-            new(30,-18,129),new(48,-34,141));
-        boot.Form(Sole,new(-91,58,51,-25),new(-67,57,50,-25));
-        var upper=new Skin();
-        upper.Form(cloth,new(37,18,28),new(31,35,48),new(13,54,60),new(-24,63,70),new(-82,60,65),
-                   new(-131,52,57),new(-150,59,62),new(-161,55,57),new(-180,58,63),new(-209,51,52));
-        upper.Form(skin,new(-194,44,46),new(-264,43,44),new(-317,39,41),new(-338,30,31));
-        upper.Form("ccb28a",new(-175,58,64),new(-184,61,66),new(-201,56,60),new(-219,54,58));
-        upper.Form("947550",new(-199,57,61),new(-204,57,61));
-        var jeans=pants.Bake(material);var shins=calf.Bake(material);var boots=boot.Bake(material);
-        var sleeves=upper.Bake(material);
-        for(int i=0;i<2;i++){
-            var side=sides[i];
-            var arm=new Skin();
-            arm.Form(skin,new(26,35,39),new(-31,45,49),new(-87,45,44),new(-212,28,30),new(-262,28,27));
-            arm.Form("ac7949",new(-220,37,37),new(-270,31,30),new(-288,28,40),
-                     new(-312,27,41),new(-326,23,34));
-            for(int f=0;f<4;f++){
-                int sideSign=1-i*2;
-                float z=(f-1.5f)*19,len=f switch{0=>43,1=>54,2=>59,_=>52};
-                arm.Rod(f%2==0?"b47f50":"a77548",new(0,-313,z),new(sideSign*6,-312-len,z),13,10);
-                arm.Dot("955d37",sideSign*7,-312-len,z,9,10,9);
-            }
-            arm.Dot("bd8e66",(1-2*i)*22,-301,27,15,38,19);
-            arm.Form(Leather,new(-207,39,40),new(-233,39,39));
-            arm.Form(Copper,new(-225,40,41),new(-230,40,40));
-            side.Thigh=Add("Oberschenkel"+i,jeans);side.Shin=Add("Unterschenkel"+i,shins);
-            side.Boot=Add("Stiefel"+i,boots);side.Sleeve=Add("Ärmel"+i,sleeves);side.Arm=Add("Handschuh"+i,arm.Bake(material));
-        }
-
-        var paper=new Skin();
-        paper.Form("d8b381",new(-43,44,17),new(45,53,20),new(82,51,13));
-        paper.Form("52754d",new(59,54,18),new(74,54,16));
-        paper.Dot("48764a",-9,11,19,20,25,6);
-        paper.Dot("89a659",13,25,19,13,18,6);
-        packet=Add("Saattüte",paper.Bake(material));
-        var sapling=new Skin();
-        sapling.Form("694629",new(0,54,49),new(47,79,73),new(107,83,80),new(127,55,50),new(136,26,22));
-        sapling.Form("ad874a",new(2,57,51),new(48,83,77),new(94,87,83),new(101,83,79));
-        sapling.Form("775029",new(95,89,85),new(103,88,84));
-        sapling.Curve("6a472d",10,new(0,115,0),new(-5,300,0),new(14,490,5),new(7,632,5));
-        for(int j=0;j<7;j++){
-            float s=j%2==0?1:-1;
-            var fork=new Vector3(j<3?0:8,292+j*40,2);
-            var tip=fork+new Vector3(s*(130-13*j),94-j*8,j%3*36-18);
-            sapling.Rod("736137",fork,tip,6,2.4f);
-            for(int k=0;k<4;k++){
-                var leaf=fork.Lerp(tip,.46f+.177f*k);
-                float d=s*(k%2==0?1:-1);
-                sapling.Form(k%2==0?"669136":"89ad44",
-                    new(leaf.Y,1,1,leaf.Z,leaf.X),
-                    new(leaf.Y+18,24,17,leaf.Z+d*12,leaf.X+d*25),
-                    new(leaf.Y+35,17,9,leaf.Z+d*17,leaf.X+d*39),
-                    new(leaf.Y+43,1,1,leaf.Z+d*21,leaf.X+d*56));
-            }
-        }
-        seedling=Add("Jungbaum",sapling.Bake(material));
-        var picked=new Skin();
-        picked.Apple(0,0,0,0);
-        pickedFruit=Add("Pflückapfel",picked.Bake(material));
-        var tool=new Skin();
-        tool.Form("9faeb0",new(0,19,19),new(1145,16,16));
-        tool.Form("1a6466",new(782,19,19),new(1126,21,21));
-        tool.Form("ec954c",new(1119,22,22),new(1150,20,20));
-        tool.Form(Steel,new(0,28,26),new(88,22,22));
-        tool.Form("55595a",new(-54,112,8,-38),new(0,108,14,-24),new(46,45,20));
-        tool.Form("c4cbc6",new(-60,113,6,-38),new(-48,113,8,-38));
-        hoe=Add("Hacke",tool.Bake(material));
-        var hammer=new Skin();
-        hammer.Form("a67344",new(-106,18,19),new(227,15,19));
-        hammer.Rod(Steel,new(0,209,-59),new(0,209,71),29);
-        hammer.Rod("898e8e",new(0,209,61),new(0,209,76),33);
-        mallet=Add("Holzhammer",hammer.Bake(material));
-
-        var jug=new Skin();
-        jug.Form("118678",new(-145,116,143),new(-122,131,152),new(112,130,148),new(134,117,131));
-        foreach(int y in new[]{-131,81,129})jug.Form("95aaa1",new(y,134,154),new(y+7,134,154));
-        jug.Rod("28766b",new(0,-89,110),new(0,109,451),44,17);
-        jug.Rod(Copper,new(0,102,437),new(0,131,484),19,59);
-        jug.Curve("3c5653",13,new(-113,90,7),new(-110,186,7),new(-66,230,7),new(66,230,7),
-            new(110,186,7),new(113,90,7));
-        jug.Curve("3c5653",12,new(0,-32,-132),new(0,28,-236),new(0,147,-209),new(0,163,-110));
-        can=Add("Gießkanne",jug.Bake(material));
-        var water=new Skin();
-        for(int i=-2;i<=2;i++)water.Dot("a7dbdf",i*14,i%2*28,(i*i%3)*15,7,19,7,6);
-        waterMesh=water.Bake(material);
-        var grains=new Skin();
-        for(int i=-2;i<=2;i++)grains.Dot(i%2==0?"eab550":"ffc974",i*12,i%2*13,(i*i%3)*13,5,6,5,5);
-        grainMesh=grains.Bake(material);
-        for(int n=0;n<drops.Length;n++)drops[n]=Add("Streugut"+n,waterMesh);
-        equipment.Clear();
-        implement=new MeshInstance3D{Name="Arbeitsgerät"};
-        accessory=new MeshInstance3D{Name="Zubehör"};
-        AddChild(implement);AddChild(accessory);
-
-        var weave=new Skin();
-        weave.Hollow("9c6935",new(-139,171,113),new(26,228,153),
-                     new(32,218,148),new(-47,184,114));
-        weave.Form("84613e",new(-139,171,113),new(-45,200,133));
-        for(int i=0;i<=7;i++){
-            float y=-138+i*23,x=176+i*8,d=117+i*6;
-            weave.Hollow(i%2==0?"cb984e":"dab46b",new(y,x,d),new(y+13,x+3,d+2));
-        }
-        for(int i=0;i<18;i++){
-            float a=MathF.Tau*i/18;
-            weave.Rod("b58141",new(174*MathF.Sin(a),-139,117*MathF.Cos(a)),new(235*MathF.Sin(a),38,161*MathF.Cos(a)),6);
-        }
-        weave.Hollow("925b32",new(23,236,164),new(36,240,167),new(44,228,157),
-                     new(42,214,145),new(23,218,145));
-        basket=Add("Erntekorb",weave.Bake(material));
+        Assemble(male,variant);
         cargo=new MeshInstance3D{Name="Verkaufsware"};
         basket.AddChild(cargo);
         loadedKind="";loadedUnits=0;basketScale=1;barrow=false;cart=null;secondCount=0;
@@ -602,6 +404,7 @@ public partial class Person : Node3D
         if(!equipment.TryGetValue(kind,out var model)){
             var m=new Skin();
             switch(kind){
+                case "mow":case "prune":GardenTool(m,kind);break;
                 case "egg":m.Egg(0,0,0,0);break;
                 case "jam":case "sauce":m.Preserve(0,0,0,kind=="sauce");break;
                 case "rod":
@@ -714,7 +517,7 @@ public partial class Person : Node3D
             // Crossfade the body and IK goals, never interpolate the limb lengths.
             fromHips=hips.Transform;fromShoulder=shirt.Basis;fromHead=head.Basis;
             foreach(var pair in sides){pair.FromGrip=pair.Grip;pair.FromAnkle=pair.Unadjusted;}
-            bool crouched=fromHips.Origin.Y<.79f||action is "plant" or "sow" or "feed" or "harvest" or "weed";
+            bool crouched=action=="nurse"||fromHips.Origin.Y<.79f||action is "plant" or "sow" or "feed" or "harvest" or "weed";
             blendDuration=crouched?.266f:walking>0?.125f:.164f;
             blendTime=0;
         }
@@ -741,7 +544,8 @@ public partial class Person : Node3D
         float gesture=action=="greet"?Smooth(part/.64f)*Smooth((2.91f-part)/.81f):0;
         float nod=action=="greet"?Smooth((part-5)/.26f)*Smooth((5.64f-part)/.34f):0;
         bool picking=action=="pick", planting=action=="plant";
-        bool dig=action=="hoe", low=action is "sow" or "harvest" or "feed" or "weed" or "plant", build=action=="build";
+        bool tending=action is "nurse" or "prune" or "mow";
+        bool dig=action=="hoe", low=action is "sow" or "harvest" or "feed" or "weed" or "plant" or "nurse", build=action=="build";
         bool watering=action is "water" or "fill" or "store" or "hen_water", loaded=action is "carry" or "sell" or "load" or "deliver" or "holding";
         bool wheeling=barrow&&loaded;
         bool nest=action is "hen_collect" or "hen_breed", grain=action=="hen_feed";
@@ -755,15 +559,15 @@ public partial class Person : Node3D
         float stretch=pickUp-transfer;
         float pull=.5f-.5f*MathF.Cos(p*MathF.Tau*2);
         float work=low?1:action switch{
-            "hoe"=>.371f+.217f*pull,"build"=>.4f,"water"=>.2f,"fill"=>.25f,
+            "mow"=>.18f,"prune"=>-.058f,"hoe"=>.371f+.217f*pull,"build"=>.4f,"water"=>.2f,"fill"=>.25f,
             "hen_water" or "hen_feed"=>.12f,"hen_care"=>.26f+.08f*pull,
             "hen_collect" or "hen_breed"=>.18f,"cook" or "jar"=>.14f,_=>0f};
         float setDown=action=="load"?1-Smooth(p/.84f):action=="deliver"?Smooth(p/.84f):action=="sell"?envelope:0;
         float bend=wheeling?.12f+.47f*setDown:loaded?.35f*setDown:work*envelope;
         float crouch=bend*(low?.450f:wheeling?.29f:.213f);
         float lift=1-pull;
-        float load=loaded?1:0;
-        var origin=new Vector3(-sway*.029f+.025f*rest,.966f-gait*(.042f+.015f*MathF.Cos(beat*2))-crouch-.009f*load,
+        float load=loaded?.56f+.44f*effort:shopping!=null?.39f:0;
+        var origin=new Vector3(-sway*.029f+.025f*rest,.966f-gait*(.042f+(.015f-.006f*effort)*MathF.Cos(beat*2))-crouch-.009f*load-.019f*effort,
                                 -.13f*bend+lean-.014f*load);
         var waist=Twist(-.085f*MathF.Cos(beat)*gait-.041f*rest)*Roll(.037f*sway-.032f*rest)*Pitch(.54f*bend);
         if(blend<1){
@@ -771,16 +575,16 @@ public partial class Person : Node3D
             waist=fromHips.Basis.Slerp(waist,blend);
         }
         hips.Transform=new(waist,origin);
-        float pitch=.044f+.052f*gait-.011f*breath+bend*(low?1.17f:1.04f)-.048f*load;
+        float pitch=.044f+.052f*gait-.011f*breath+bend*(low?1.17f:1.04f)-.048f*load+.103f*effort+(shopping is not null and not CartSize.Handkorb?.106f:0);
         float twist=(.128f-.075f*load)*MathF.Cos(beat)*gait+(low?.155f*MathF.Sin(p*MathF.Tau):0)-.14f*stretch+.057f*rest;
-        var shoulder=Twist(twist+.106f*gesture)*Pitch(pitch)*Roll(-.042f*sway+.039f*rest);
+        var shoulder=Twist(twist+.106f*gesture+.14f*headLead)*Pitch(pitch)*Roll(-.042f*sway+.039f*rest);
         if(blend<1)shoulder=fromShoulder.Slerp(shoulder,blend);
         var spine=origin+waist.Y*(.05f+.004f*breath)-shoulder.Y*.032f;
         shirt.Transform=new(shoulder,spine);
         var neck=spine+shoulder*new Vector3(0,.531f,.008f);
-        float down=(signing||action is "cook" or "jar")?.49f:grain||nest?.27f:0;
+        float down=action=="prune"?-.44f:action=="mow"?.29f:(signing||action is "cook" or "jar")?.49f:grain||nest?.27f:0;
         float glance=.15f*MathF.Sin(.94f*t)+.06f*MathF.Sin(t*1.71f);
-        var look=Twist(-.03f*sway+(1-gait)*glance-.27f*stretch)*
+        var look=Twist(-.03f*sway+(1-gait)*glance-.27f*stretch+.72f*headLead)*
             Pitch(.024f+.132f*nod+.022f*breath+.69f*bend-.44f*stretch+.54f*transfer+down*envelope+.074f*load)*
             Roll(.029f*rest-.017f*sway);
         if(blend<1)look=fromHead.Slerp(look,blend);
@@ -902,6 +706,7 @@ public partial class Person : Node3D
             drop.Position=new(spout.X+(grain?(j-2)*.049f*f:0),.044f+(spout.Y-.044f)*(1-f*f),spout.Z+(grain?.48f:.18f)*f);
         }
 
+        if(tending)Tend(action,p,envelope);
         Vector3 gripShift=default;
         for(int i=0;i<2;i++){
             int side=i*2-1;
@@ -1012,6 +817,8 @@ public partial class Person : Node3D
                 if(action!="harvest")palm=palm.Lerp(reach,envelope);
                 if(action=="sow"&&i==1)palm=packet.Position;
             }
+            if(tending)palm=ToolGrip(action,side);
+            if(shopping is {} push&&action is "walk" or "idle")palm=CartContact(push,side,palm);
             var grasp=pair.Grip=blend<1?pair.FromGrip.Lerp(palm,blend):palm;
             gripShift+=(grasp-palm)*.5f;
             Reach(pair.Sleeve,pair.Arm,start,grasp,new Vector3(side*.34f,-.47f,-.83f),.307f,.317f);

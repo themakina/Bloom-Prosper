@@ -187,6 +187,7 @@ public partial class Landscape : Node3D
         shader_type spatial;
         render_mode cull_disabled;
         uniform sampler2D fibres : repeat_enable,filter_linear_mipmap;
+        """+WaterLight.Code+"""
         uniform sampler2D riverbank : repeat_disable,filter_linear;
         varying vec2 pos;
         float horizon(vec3 ray, float distance_m){
@@ -196,26 +197,33 @@ public partial class Landscape : Node3D
         }
         void vertex() {
             pos = VERTEX.xz;
-            VERTEX.y += .017 * sin(pos.x*1.07 + pos.y*.85 + TIME*1.54)
-                      + .013 * cos(pos.x*.86 - pos.y*1.33 - TIME*1.20);
+            VERTEX.y += .017 * sin(pos.x*1.07 + pos.y*.85 + bp_wind.w*1.54)
+                      + .013 * cos(pos.x*.86 - pos.y*1.33 - bp_wind.w*1.20);
         }
         void fragment() {
-            float t=TIME;
+            float t=bp_wind.w;
             float a=texture(fibres, pos*vec2(.0018,.009)+vec2(.0007,.0010)*t).r-.5;
             float b=texture(fibres, pos*vec2(.0021,-.0052)+vec2(.0003,.0009)*t).r-.5;
             vec3 n=normalize(vec3(.057*cos(pos.x*1.07+pos.y*.85+t*1.54)+a*.13,1.,b*.21+a*.09));
+            n.xz+=capillary(pos)*.61;
+            if(bp_weather.y>.03)n.z+=.064*bp_weather.y*rings(pos*1.7,.34);
+            n=normalize(n);
             NORMAL = normalize((VIEW_MATRIX * vec4(n,0.)).xyz);
             float sky = pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.);
             float sparkle=smoothstep(.35,.76,a+b)*smoothstep(.2,.8,COLOR.r);
             vec3 c=mix(vec3(.251,.328,.271),vec3(.064,.189,.224),COLOR.r);
-            c=mix(c,vec3(.277,.446,.483),.12+sky*.74);
+
             vec3 ray=reflect(-(INV_VIEW_MATRIX * vec4(VIEW,0.)).xyz,n);
             ray.y=max(.023,ray.y);
-            float screen_tree=max(max(horizon(ray,4.),horizon(ray,8.)),max(horizon(ray,15.),horizon(ray,26.)));
+            float screen_tree=0.;
+            if(bp_reflections>.5)c=mix(c,atmosphere(ray),.094+sky*.68);
+            if(bp_reflections>1.5)screen_tree=max(horizon(ray,8.),horizon(ray,19.));
+            if(bp_reflections>2.5)screen_tree=max(screen_tree,max(horizon(ray,4.),horizon(ray,29.)));
+            if(bp_reflections<.5)sparkle=0.;
             c=mix(c,vec3(.118,.203,.145),screen_tree*.78);
             c+=vec3(.042,.069,.069)*(a+b) + .196*sparkle;
             c*=.83+.18*texture(fibres,pos*.00022).r;
-            ALBEDO = OUTPUT_IS_SRGB ? c : pow(c,vec3(2.2));
+            ALBEDO = OUTPUT_IS_SRGB ? c : pow(max(c,vec3(0.)),vec3(2.2));
             ROUGHNESS=.34;
             SPECULAR=.16;
         }

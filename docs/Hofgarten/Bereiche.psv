@@ -32,7 +32,7 @@
 138|Client|native/Tal|FieldGuide
 106|Client|native/Tal|FieldMap NatureInspector NatureRules
 072 007|Client|native/Tal|FinanceWindow
-047|Client|native/Tal|FishingWindow Waterfront
+047|Client|native/Tal|FishingWindow Waterfront WaterLight
 064|Client|native/Tal|FreightWindow
 024 042|Client|native/Tal|GardenPanelRoute MorningPanel RouteBookWindow
 136|Client|native/Tal|GuideSheet
@@ -48,7 +48,7 @@
 117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor VisualBenchmark
 091 087|Client|native/Tal|Operations
 034|Client|native/Tal|OrchardTree TreeFinish
-102|Client|native/Tal|Person WorkView
+102|Client|native/Tal|Person Wardrobe FieldMotion WorkView
 031 024|Client|native/Tal|Planner
 037|Client|native/Tal|PlantBook
 006|Szenario|native/Tal|ReferenceFarm Schaugarten.bloomtal

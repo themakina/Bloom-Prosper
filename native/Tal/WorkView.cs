@@ -8,6 +8,7 @@ public partial class WorldView
     // of adjacent path tiles continuously, including the corner of a diagonal crossing.
     internal float Contact(float x,float z){
         int i=Mathf.FloorToInt(x),j=Mathf.FloorToInt(z);
+        if(valley.Hall.Contains(new(i,j)))return .014f;
         float terrain=Rise(x,z),dx=x-i-.5f,dz=z-j-.5f;
         if(bedSurface.TryGetValue(new(i,j),out var bed))
             return Math.Max(terrain,Rise((float)bed.X,(float)bed.Z)+Crops.Topsoil(x-(float)bed.X,z-(float)bed.Z,bed.Id%3));

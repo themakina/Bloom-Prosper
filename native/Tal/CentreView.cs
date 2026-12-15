@@ -215,9 +215,12 @@ internal partial class CentreView:Node3D
         }
         trolley.GlobalBasis=actor.GlobalBasis;
         bool hand=cart.Size==CartSize.Handkorb;
-        var offset=actor.GlobalBasis*(hand?new Vector3(.39f,.48f,.12f):new Vector3(0,.013f,.665f));
+        var offset=actor.GlobalBasis*(hand?new Vector3(.39f,.444f,.155f):new Vector3(0,.013f,.665f));
         var lead=WorldView.Locate(v.Player)+offset;
-        if(!hand&&!v.Map.Free(new(Mathf.FloorToInt(lead.X),Mathf.FloorToInt(lead.Z))))offset=actor.GlobalBasis*new Vector3(0,.013f,-.53f);
+        if(!hand&&!v.Map.Free(new(Mathf.FloorToInt(lead.X),Mathf.FloorToInt(lead.Z)))){
+            offset=actor.GlobalBasis*new Vector3(0,.013f,-.53f);
+            trolley.GlobalBasis=actor.GlobalBasis*new Basis(Vector3.Up,Mathf.Pi);
+        }
         trolley.GlobalPosition=WorldView.Locate(v.Player)+offset;
         Roll(cart.Size);
     }

@@ -120,6 +120,9 @@ public partial class PoolView : Node3D
     const string WaveCode="""
         shader_type spatial;
         render_mode cull_disabled;
+        """+WaterLight.Code+"""
+        uniform vec4 shoal;
+        uniform vec2 landing;
         uniform float clock;
         uniform float clarity;
         uniform float day = 1.;
@@ -128,15 +131,9 @@ public partial class PoolView : Node3D
         varying vec2 coord;
         varying float radial;
         void vertex(){coord=VERTEX.xz;radial=UV.x;}
-        // A distinct concentric impact in each cell. Time is local, including pauses.
-        float rings(vec2 pos,float off){
-            vec2 patch=floor(pos);
-            float rnd=fract(sin(dot(patch,vec2(12.37,77.4)))*2975.91);
-            float t=fract(clock*1.74+off+rnd);
-            vec2 centre=vec2(.37+.26*rnd,.44+.13*sin(6.28*rnd));
-            float d=length(fract(pos)-centre);
-            float delta=d-.36*t;
-            return cos(delta*87.)*(1.-smoothstep(.015,.098,abs(delta)))*(1.-t);
+        float wake(vec2 at,float radius,float pace){
+            float d=distance(at,coord);
+            return sin(d*33.-clock*pace)*(1.-smoothstep(.015,radius,d))*.58;
         }
         void fragment(){
             vec2 p=coord*1.7;
@@ -150,6 +147,13 @@ public partial class PoolView : Node3D
                 if(detail>2)impact+=rain*.53*rings(coord*5.1+3.9,.65);
             }
             if(detail>2)c+=.53*sin(31.*p.y+18.*p.x+clock*2.4+3.1*b);
+            if(detail>0){
+                impact+=wake(shoal.xy,.35,5.1)+wake(shoal.zw,.47,6.3);
+                impact+=wake(landing,.91,8.3);
+            }
+            vec2 chop=capillary(coord)+vec2(a*.052+impact*.125,b*.062+c*.021-impact*.064);
+            vec3 n=normalize(vec3(chop.x,1.,chop.y));
+            NORMAL=normalize((VIEW_MATRIX*vec4(n,0.)).xyz);
             float facing=1.-clamp(abs(dot(NORMAL,VIEW)),0.,1.);
             float shore=smoothstep(.58,.99,radial+.024*a);
             float shade=1.-.51*smoothstep(.86,1.,radial+.014*b);
@@ -157,16 +161,25 @@ public partial class PoolView : Node3D
             vec3 bottom=mix(vec3(.32,.25,.139),vec3(.183,.276,.189),clarity);
             vec3 tint=mix(deep,bottom,shore)*shade;
             float fresnel=.056+.59*pow(facing,2.45);
-            vec3 sky=mix(vec3(.076,.122,.21),vec3(.45,.599,.661),day);
+            vec3 ray=reflect(-(INV_VIEW_MATRIX*vec4(VIEW,0.)).xyz,n);
+            vec3 sky=atmosphere(ray);
+            if(bp_reflections>1.5){
+                float reed=sin(7.7*coord.x-13.7*coord.y+ray.x*13.8);
+                float horizon=clamp(.16+.102*reed+.076*b,0.,.55);
+                float silhouettes=1.-smoothstep(horizon,horizon+.18,ray.y);
+                sky=mix(sky,vec3(.119,.213,.118),.65*silhouettes*(.41+.58*radial));
+                if(bp_reflections>2.5)sky*=.94+.09*sin(ray.x*57.+ray.z*71.+a);
+            }
+            if(bp_reflections<.5)fresnel=0.;
             float sheen=(a+b+.53*c)*.018;
             float crest=smoothstep(1.72,2.65,a+b+.65*c);
             vec3 col=mix(tint,sky,(fresnel+sheen)*shade)+vec3(.067,.093,.103)*crest;
             col+=vec3(.123,.151,.151)*impact;
             ALBEDO=OUTPUT_IS_SRGB ? col : pow(max(col,vec3(0.)),vec3(2.2));
-            NORMAL=normalize(NORMAL+vec3(a*.038+impact*.22,b*.05+c*.024,0.));
+            ALPHA=clamp(.94-clarity*.34+.08*shore+.17*fresnel,.53,.98);
             METALLIC=0.;
             ROUGHNESS=.32+.14*rain-.044*c;
-            SPECULAR=.48;
+            SPECULAR=bp_reflections>.5?.48:.11;
         }
         """;
     public static PoolView Create(Site b,bool planted,bool preview=false){
@@ -185,7 +198,9 @@ public partial class PoolView : Node3D
             shape.AddVertex(centre+Coast(i*Mathf.Tau/Segments,b.Width,b.Depth));
             shape.AddVertex(centre+Coast((i+1)*Mathf.Tau/Segments,b.Width,b.Depth));
         }
-        water.surface=new ShaderMaterial{Shader=wave??=new Shader{Code=WaveCode}};
+        water.surface=new ShaderMaterial{Shader=wave??=new Shader{Code=WaveCode},RenderPriority=-7};
+        water.surface.SetShaderParameter("shoal",new Vector4(100,100,100,100));
+        water.surface.SetShaderParameter("landing",new Vector2(100,100));
         water.AddChild(new MeshInstance3D{Name="Wasser",Mesh=shape.Commit(),MaterialOverride=water.surface,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
         if(preview)return water;
@@ -207,10 +222,11 @@ public partial class PoolView : Node3D
         if(lastRain!=rain)surface.SetShaderParameter("rain",lastRain=rain);
         if(lastDay!=day)surface.SetShaderParameter("day",lastDay=day);
     }
-    public void ShowPool(Pool pool,float time,float distance){
+    public void ShowPool(Pool pool,float time,float distance,bool active=false){
         surface.SetShaderParameter("clock",time);
         surface.SetShaderParameter("clarity",pool.Quality*.01f);
         int slot=0;
+        Vector4 shoal=new(100,100,100,100);
         for(int n=0;n<2;n++){
             var species=n==0?pool.Carp:pool.Tench;
             var group=groups[n];
@@ -221,9 +237,13 @@ public partial class PoolView : Node3D
                 float t=.09f*Mathf.Sin(2.4f*time+slot);
                 float scale=i<species.Adults?1: .37f+.4f*species.Young[i-species.Adults]/Fishery.Species[n].Growth;
                 var dir=new Basis(Vector3.Up,MathF.Atan2(-rz*MathF.Cos(a),-rx*MathF.Sin(a))+t);
-                var at=new Vector3(rx*MathF.Cos(a),.111f+t*.024f,rz*MathF.Sin(a));
+                var at=new Vector3(rx*MathF.Cos(a),.027f+t*.071f,rz*MathF.Sin(a));
+                if(slot==0){shoal.X=at.X;shoal.Y=at.Z;}
+                if(slot==1){shoal.Z=at.X;shoal.W=at.Z;}
                 group.SetInstanceTransform(i,new(dir.Scaled(Vector3.One*scale),at));
             }
         }
+        surface.SetShaderParameter("shoal",shoal);
+        surface.SetShaderParameter("landing",active?new Vector2(0,d*.26f):new Vector2(100,100));
     }
 }
