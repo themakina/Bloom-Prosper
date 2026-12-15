@@ -37,6 +37,7 @@ public static partial class Crops
         if(styles.TryGetValue(state,out var cached))return cached;
         float Bit(LeafState flag)=>(state&flag)==0?0:1;
         var finish=new ShaderMaterial{Shader=lamina??=new Shader{Code=LeafCode}};
+        WindField.Bind(finish);
         finish.SetShaderParameter("dry_salt_food_cold",new Vector4(Bit(LeafState.Dry),Bit(LeafState.Saline),
             Bit(LeafState.Hungry),Bit(LeafState.Cold)));
         finish.SetShaderParameter("damage_seed_shelter",new Vector3(Bit(LeafState.Exposed),
@@ -66,6 +67,7 @@ public static partial class Crops
     const string LeafCode="""
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
+        """+WindField.Code+"""
         uniform vec4 dry_salt_food_cold;
         uniform vec3 damage_seed_shelter;
         uniform vec4 air;
@@ -76,22 +78,29 @@ public static partial class Crops
         void vertex(){
             local=VERTEX;
             vec3 world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
-            vec2 drift=vec2(.88,.47);
+            vec4 zone=surroundings(world.xz);
             float leaf=1.-step(.4,abs(UV2.x-1.));
             float height=max(0.,VERTEX.y-.112);
             float flex=UV2.y;
             float shelter=1.-damage_seed_shelter.z;
-            float wave=sin(TIME*1.41+dot(world.xz,vec2(.56,.27))-.54*height);
-            float flutter=sin(TIME*3.59+dot(world.xz,vec2(1.61,1.03))+height*1.5);
-            float gust=wave+.32*flutter+.32*sin(TIME*.48+world.z*.41);
-            float sway=gust*air.x*height*flex*shelter;
-            VERTEX+=transpose(mat3(MODEL_MATRIX))*vec3(drift.x*sway,0.,drift.y*sway);
+            float lag=clamp(.034+height*(.29-flex*4.),.012,.41);
+            float flutter=sin(bp_wind.w*3.59+dot(world.xz,vec2(1.61,1.03))+height*1.5);
+            vec2 flow=breeze(world,lag,zone.r);
+            vec2 flexion=flow*height*flex*shelter;
+            vec2 push=(vec2(.36,.67)+flow*.13)*zone.g*min(.151,height*.28);
+            VERTEX+=transpose(mat3(MODEL_MATRIX))*vec3(flexion.x+push.x,0.,flexion.y+push.y);
+            VERTEX.y-=zone.g*min(.09,height*.16);
             damp=air.y*shelter;
             vec4 stress=dry_salt_food_cold;
             float wilt=max(stress.x,.52*damage_seed_shelter.x);
             VERTEX.y-=height*(wilt*.063+stress.w*.055);
             VERTEX.y+=leaf*UV.y*UV.y*(.006*flutter*air.x*shelter-.026*wilt-.011*stress.y);
             float light=smoothstep(.08,.38,VERTEX.y);
+            float response=clamp(bp_light.w*(1.-air.y*.43),.07,1.);
+            VERTEX.y-=leaf*UV.y*UV.y*damp*.013;
+            if(abs(UV2.x-2.)<.35)VERTEX.y-=height*(.02+.021*damp);
+            if(abs(UV2.x-4.)<.35)VERTEX.y+=.016*(1.-response);
+            VERTEX.xz+=bp_light.xz*(.007*height*response);
             float tint=.5+.5*sin(dot(MODEL_MATRIX[3].xz,vec2(2.39,1.13))+local.z*5.+local.x*3.);
             vec3 c=COLOR.rgb;
             if(leaf>.5){

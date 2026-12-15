@@ -309,6 +309,7 @@ public partial class WorldView : Node3D
             float angle=v.Connected(intakeId)?0:Mathf.Pi*.5f;
             valve.Rotation=new(0,0,dt==0?angle:Mathf.MoveToward(valve.Rotation.Z,angle,dt*6));
         }
+        windMap.Begin(v,clock);
         float day=(float)v.F.Minutes/60;weather.UpdateWeather(dt,v.F.Weather,day,paused);
         float colour=Illuminate(v,day,paused?0:dt);
         weather.Fly(paused?0:dt,v.F.Weather,v.F.Season,colour);
@@ -322,8 +323,10 @@ public partial class WorldView : Node3D
             water.ShowPool(pool,clock,Eye.Position.DistanceTo(water.Position));
         }
         if(!paused)foreach(int id in running)rotors[id].RotateObjectLocal(Vector3.Back,dt*(v.Cold(id)!.Mode==2?9:5));
-        foreach(var f in v.S.Flocks)
-            view[f.Id].model.GetNode<BirdView>("Flock").Display(f,paused?0:dt);
+        foreach(var f in v.S.Flocks){
+            var birds=view[f.Id].model.GetNode<BirdView>("Flock");
+            birds.Display(f,paused?0:dt);birds.Brush(windMap);
+        }
         bool lit=colour<.5f;
         if (lit!=lastLit || lastSwitch!=v.S.Lights || lightsDirty){
             foreach(var (light,publicLamp,id) in streetLights) light.Visible=lit&&(publicLamp||v.S.Lights&&v.Connected(id));
@@ -371,6 +374,8 @@ public partial class WorldView : Node3D
             bool loaded=pose is "carry" or "load" or "sell" or "deliver" or "holding";
             bool pushing=mine&&v.HasBarrow&&(loaded||gathering);
             person.gatherAtBed=gathering&&pose=="harvest";
+            windMap.Touch(person.Position,.83f);
+            if(pushing)windMap.Touch(person.Position+person.Basis.Z*.86f,1);
             person.Barrow(pushing,v.Map);
             if(a.Shopping is {} purchase)
                 person.Cargo(purchase.K,purchase.Units,purchase.Units>6);
@@ -394,5 +399,6 @@ public partial class WorldView : Node3D
             person.Dose=job==null?0:job.Tool=="empty_can"?v.S.Water.Can:job.Tool=="hen_water"&&v.S.Flocks.Find(f=>f.Id==job.Id) is {} pen?Math.Min(v.S.Water.Can,pen.Need-pen.Water):Math.Min(v.S.Water.Can,v.WaterRequired(job));
             person.Pose(clock,(float)a.Metres,pose,d>0?(float)(digging?a.Work/d%1:a.Work/d):0,gathering?v.F.Find(job!.Id)?.Crop??"":job?.K??"");
         }
+        windMap.End();
     }
 }

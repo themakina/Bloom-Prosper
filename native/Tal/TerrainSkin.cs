@@ -18,6 +18,7 @@ public partial class Landscape
         uniform sampler2D meadow_colour : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D meadow_normal : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D meadow_rough : repeat_enable,filter_linear_mipmap;
+        """+WindField.Code+"""
         uniform int detail = 1;
         uniform vec4 climate;
         varying vec3 pos;
@@ -42,6 +43,9 @@ public partial class Landscape
             turf*=mix(vec3(1.),vec3(1.11,.98,.91),climate.x);
             turf=mix(turf,vec3(.392,.349,.178)*(.64+.56*patch),climate.y*(.42+.21*tuft.r));
             turf=mix(turf,vec3(.423,.39,.288),COLOR.b);
+            vec4 zone=surroundings(p);
+            float track=(1.-zone.b)*.65+zone.g*.24;
+            turf=mix(turf,vec3(.34,.268,.152),min(1.,track));
             vec3 earth=mix(vec3(.238,.169,.107),vec3(.449,.351,.258),edge.r);
             turf=mix(turf,earth,wear*.91);
             float light=.946-.058*sin(.073*p.x+.128*p.y+drift.g*2.3+TIME*.08);

@@ -392,6 +392,11 @@ public partial class BirdView : Node3D
         item.Scale=new(.85f+.05f*units,1,.75f+.083f*units);
     }
 
+    internal void Brush(WindField field)
+    {
+        foreach(var bird in flockView)if(bird.Root.Visible)field.Touch(bird.Root.GlobalPosition,.36f);
+    }
+
     public void Display(Flock flock,float dt)
     {
         if(feedLevel==null)Setup();

@@ -24,7 +24,7 @@
 139 114|Client|native/Tal|ContentWindow
 130 105|Client|native/Tal|Controls
 032 031|Client|native/Tal|Crops PlantForms
-103|Client|native/Tal|Daylight WeatherView
+103|Client|native/Tal|Daylight WeatherView WindField
 013|Client|native/Tal|EarthPanel
 104|Client|native/Tal|FarmAudio
 071|Client|native/Tal|FarmReviewWindow
@@ -93,7 +93,7 @@
 044 134|Kern|native/TalCore|Fixtures
 050 051|Kern|native/TalCore|Flock
 064|Kern|native/TalCore|Freight
-032|Kern|native/TalCore|GardenDiary
+032|Kern|native/TalCore|GardenDiary Microclimate
 024 042|Kern|native/TalCore|GardenRun MorningRound RepeatedRoutes
 136 138|Kern|native/TalCore|Glossary Walkthrough Begriffe.psv Wegweiser.psv
 137|Kern|native/TalCore|Guidance Opportunities

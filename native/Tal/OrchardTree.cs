@@ -66,6 +66,7 @@ public static class OrchardTree
     {
         if(Materials.TryGetValue(season,out var material))return material;
         material=new ShaderMaterial { Shader=canopyShader??=new Shader { Code=Canopy } };
+        WindField.Bind(material);
         material.SetShaderParameter("season",season);
         material.SetShaderParameter("air",air);
         Materials[season]=material;
@@ -75,6 +76,7 @@ public static class OrchardTree
     const string Canopy="""
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
+        """+WindField.Code+"""
         uniform int season;
         uniform vec4 air;
         varying float coverage;
@@ -83,11 +85,16 @@ public static class OrchardTree
             local=VERTEX;
             vec3 tree=MODEL_MATRIX[3].xyz;
             vec3 world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
-            vec2 pulse=vec2(dot(world,vec3(.62,.44,.28)),dot(world,vec3(-.72,.47,.33)));
-            float gust=sin(1.34*TIME+pulse.x)+.31*sin(3.21*TIME+pulse.y*2.);
-            float turn=sin(3.35*TIME+world.z*1.7+world.y*4.2);
-            VERTEX.xz+=gust*COLOR.a*vec2(.071,.034)*air.x;
-            VERTEX.y+=float(season>=0)*COLOR.a*COLOR.a*turn*.016*air.x;
+            vec4 zone=surroundings(world.xz);
+            float fruit=float(season<0 && UV.y>1.5);
+            float free_end=clamp(COLOR.a,0.,1.);
+            float turn=sin(3.35*bp_wind.w+world.z*1.7+world.y*4.2);
+            vec2 stem=breeze(tree,.54,zone.r)*local.y*.009;
+            vec2 branch=breeze(world,.43-.33*free_end+.11*fruit,zone.r);
+            vec2 move=stem+branch*(free_end*.086+.016*fruit);
+            move+=vec2(.121,.081)*zone.g*free_end*(1.-smoothstep(.97,2.38,local.y));
+            VERTEX.xz+=vec2(dot(MODEL_MATRIX[0].xz,move),dot(MODEL_MATRIX[2].xz,move));
+            VERTEX.y+=free_end*free_end*(turn*.013*length(branch)-.039*air.y-.168*air.w);
             // Fade only obstacles between the eye and the ground target. A tree
             // under inspection remains visible. No per-tree per-frame scripts.
             vec3 eye=MAIN_CAM_INV_VIEW_MATRIX[3].xyz;

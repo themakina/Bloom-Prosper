@@ -139,6 +139,7 @@ public partial class Landscape : Node3D
         shader_type spatial;
         render_mode cull_disabled;
         uniform vec4 climate;
+        """+WindField.Code+"""
         uniform bool petals;
         uniform float reach = 48.;
         varying vec3 shade;
@@ -150,9 +151,13 @@ public partial class Landscape : Node3D
             float bloom=petals?1.-smoothstep(.05,.62,climate.y+climate.z+toss*.17):1.;
             float limit=reach*(.65+.35*toss);
             float fade=(1.-smoothstep(limit*.66,limit,d))*bloom;
-            float gust=sin(.59*p.x+.24*p.z+TIME*1.4)+.47*sin(p.z*1.61+TIME*2.7);
+            vec4 zone=surroundings(p.xz);
             float height=max(0.,VERTEX.y);
-            vec2 displacement=height*(.17+height*3.5)*gust*(.158+.13*climate.w)*vec2(.82,.43);
+            vec2 flow=breeze(p,petals?.085:.015,zone.r);
+            float gust=length(flow);
+            fade*=petals?zone.a:1.;
+            vec2 displacement=height*(flow*(.245+height*.29)+zone.g*vec2(.71,.37));
+            VERTEX.y*=zone.b*(1.-.88*zone.g);
             VERTEX.xz+=vec2(dot(MODEL_MATRIX[0].xz,displacement),dot(MODEL_MATRIX[2].xz,displacement));
             VERTEX*=fade;
             VERTEX.y*=1.-.72*climate.z;
@@ -242,6 +247,7 @@ public partial class Landscape : Node3D
         shader_type spatial;
         render_mode cull_disabled;
         uniform sampler2D fibres: repeat_enable,filter_linear_mipmap;
+        """+WindField.Code+"""
         uniform bool foliage;
         uniform bool evergreen;
         uniform vec4 climate;
@@ -258,8 +264,11 @@ public partial class Landscape : Node3D
                 pigment*=mix(vec3(1.),copper,climate.y);
             }
             vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
-            float gust=sin(.59*p.x+.24*p.z+TIME*1.4)+.47*sin(p.z*1.61-p.y*.6+TIME*2.7);
-            VERTEX.xz+=COLOR.a*gust*vec2(.078,.039)*(1.+.63*climate.w);
+            vec4 zone=surroundings(p.xz);
+            vec2 flow=breeze(p,.42-.35*COLOR.a,zone.r);
+            vec2 offset_world=flow*(.118*COLOR.a+.0027*max(p.y,0.));
+            VERTEX.xz+=vec2(dot(MODEL_MATRIX[0].xz,offset_world),dot(MODEL_MATRIX[2].xz,offset_world));
+            VERTEX.y-=COLOR.a*bp_season.z*(evergreen?.121:.063);
             coverage=1.;
             if(foliage){
                 // If the eye is in the windbreak, open just the sight line to the
@@ -310,6 +319,7 @@ public partial class Landscape : Node3D
     {
         var material=new ShaderMaterial { Shader = new Shader { Code=code } };
         if (texture!=null) material.SetShaderParameter("fibres",texture);
+        if(code==Meadow||code==Wind||code==Grass)WindField.Bind(material);
         return material;
     }
 

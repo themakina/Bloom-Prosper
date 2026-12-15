@@ -1,0 +1,122 @@
+using Godot;
+
+namespace Tal;
+
+// One RGBA texel per metre. R = lee, G = transient contact, B = persistent
+// ground cover, A = abundance of flowering plants. No CPU work per blade.
+internal sealed class WindField
+{
+    const int Span=72;
+    readonly byte[] cells=new byte[Span*Span*4];
+    static ImageTexture? field;
+    ClimateGrid? last;
+    int direction=-1;
+    float next;
+    bool changed,sampling;
+    readonly HashSet<int> pressed=[];
+    readonly List<int> clear=[];
+    static ImageTexture Map()
+    {
+        if(field!=null)return field;
+        using var image=Image.CreateEmpty(Span,Span,false,Image.Format.Rgba8);
+        image.Fill(new(0,0,1,1));
+        return field=ImageTexture.CreateFromImage(image);
+    }
+
+    public static void Bind(ShaderMaterial material)
+    {
+        material.SetShaderParameter("habitat",Map());
+    }
+
+    public void Begin(Valley v,float time)
+    {
+        var wind=v.Airflow;
+        RenderingServer.GlobalShaderParameterSet("bp_wind",new Vector4(wind.X,wind.Z,wind.Speed,time));
+        float fraction=(v.F.Date-1+(float)v.F.Minutes/1440)/v.F.Options.Length;
+        RenderingServer.GlobalShaderParameterSet("bp_season",new Vector4(v.F.Season,fraction,
+            v.F.Weather=="snow"?1:0,v.F.Weather=="rain"?1:0));
+        var climate=v.Climate;
+        bool rebuild=last!=climate||direction!=wind.Sector;
+        sampling=rebuild||time>=next;
+        if(!sampling)return;
+        next=time+.108f;
+        if(rebuild){
+            direction=wind.Sector;
+            var flow=Wind.InSector(direction);
+            for(int i=0;i<Span*Span;i++){
+                var p=new Cell(i%Span-36,i/Span-36);
+                cells[4*i]=(byte)(255*climate.Shelter(p,flow));
+                cells[4*i+2]=cells[4*i+3]=255;
+            }
+            last=climate;
+            changed=true;
+        }
+        if(pressed.Count>0){
+            foreach(int i in pressed){
+                int amount=cells[i];
+                cells[i]=(byte)Math.Max(0,amount-(amount>151?17:10));
+                if(cells[i]==0)clear.Add(i);
+            }
+            foreach(int i in clear)pressed.Remove(i);
+            clear.Clear();changed=true;
+        }
+    }
+
+    public void Touch(Vector3 point,float strength)
+    {
+        if(!sampling)return;
+        float u=point.X+35.5f,v=point.Z+35.5f;
+        int x=(int)MathF.Floor(u),z=(int)MathF.Floor(v);
+        for(int a=x;a<=x+1;a++)for(int b=z;b<=z+1;b++){
+            if((uint)a>=Span||(uint)b>=Span)continue;
+            int i=(b*Span+a)*4+1;
+            float d=(u-a)*(u-a)+(v-b)*(v-b);
+            float pressure=strength*(1-Mathf.SmoothStep(.03f,1.27f,d));
+            if(pressure*255<=cells[i])continue;
+            cells[i]=(byte)(255*pressure);
+            pressed.Add(i);
+            changed=true;
+        }
+    }
+
+    public void End()
+    {
+        if(!changed)return;
+        using var map=Image.CreateFromData(Span,Span,false,Image.Format.Rgba8,cells);
+        Map().Update(map);
+        changed=false;
+    }
+
+    public const string Code="""
+        global uniform vec4 bp_wind;
+        global uniform vec4 bp_season;
+        global uniform vec4 bp_light;
+        global uniform vec4 bp_weather;
+        uniform sampler2D habitat : filter_linear,repeat_disable;
+        vec4 surroundings(vec2 p){
+            if(max(abs(p.x),abs(p.y))>35.98)return vec4(0.,0.,1.,1.);
+            return textureLod(habitat,p/72.+.5,0.);
+        }
+        // A travelling pressure front with crosswind eddies and slower return
+        // on taller stems. Spatial phase is shared across every mesh and LOD.
+        vec2 breeze(vec3 p,float delay,float shelter){
+            vec2 along=bp_wind.xy;
+            vec2 side=vec2(-along.y,along.x);
+            float rate=bp_wind.z;
+            float t=bp_wind.w-delay;
+            float u=dot(along,p.xz),v=dot(side,p.xz);
+            float phase=u-t*(1.53+.53*rate);
+            float wave=sin(phase*.59+.61*sin(v*.4-t*.71));
+            float front=smoothstep(-.71,.79,sin(phase*.247+v*.164+.77*wave));
+            float return_sway=sin(1.71*t-.33*u+.71*v-p.y*.47);
+            float crosswind=.18*sin(v*.81+phase*1.14)+.12*return_sway;
+            return (along*(.155+.67*front+.29*wave+.12*return_sway)+side*crosswind)
+                *clamp(rate*.196,0.,2.25)*(1.-shelter);
+        }
+        """;
+}
+
+public partial class WorldView
+{
+    readonly WindField windMap=new();
+}

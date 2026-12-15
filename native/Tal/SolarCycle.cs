@@ -3,18 +3,14 @@ using static System.MathF;
 namespace Tal;
 
 // The calendar is compressed, so map its four equal seasons to a year at 51° N.
-// This controls presentation only. The farm retains its own daylight and growth rules.
+// Geometry and day length are shared with the simulated microclimate.
 internal readonly record struct SolarCycle(Vector3 Angles, float Height, float Day,
     float Amber, float BlueHour, float Moon, float Season, float Morning)
 {
     internal static SolarCycle At(int season,int date,int length,float hour)
     {
-        float year=(season+(date-1f+(hour/24))/Max(1,length))*.25f;
-        const float latitude=51*PI/180;
-        float declination=.4091f*Sin(Tau*year);
-        float meridian=(hour-12.05f)*PI/12;
-        float height=Sin(latitude)*Sin(declination)+Cos(latitude)*Cos(declination)*Cos(meridian);
-        float azimuth=Atan2(-Sin(meridian),Sin(latitude)*Cos(meridian)-Cos(latitude)*Tan(declination));
+        var sun=SunPosition.At(season,date,length,hour);
+        float year=sun.Year,height=sun.Height,azimuth=sun.Azimuth;
         float day=Mathf.SmoothStep(-.145f,.12f,height);
         float warmth=Mathf.SmoothStep(-.119f,.046f,height)*(1-Mathf.SmoothStep(.11f,.48f,height));
         float blue=Mathf.SmoothStep(-.26f,-.11f,height)*(1-Mathf.SmoothStep(-.09f,.07f,height));

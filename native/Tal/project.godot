@@ -38,3 +38,11 @@ bp_reflections={
 "type": "float",
 "value": 1.0
 }
+bp_wind={
+"type": "vec4",
+"value": Vector4(1, 0, 2, 0)
+}
+bp_season={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
