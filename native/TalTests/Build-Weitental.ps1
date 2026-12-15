@@ -33,6 +33,8 @@ try {
         $env:BLOOM_TAL_QA=Join-Path $stage 'Probe'
         Invoke-Verified $engine $launch
         Invoke-Verified $engine ($launch + @('--resume'))
+        $env:BLOOM_TAL_QA=Join-Path $stage 'Hilfeziele'
+        Invoke-Verified $engine ($launch + @('--tal-hilfeziele'))
     } finally { $env:BLOOM_TAL_QA=$old }
     $exe=Join-Path $folder 'BloomAndProsper.exe'
     Invoke-Verified $engine @('--headless','--path',$client,'--export-release','Windows Desktop',$exe)

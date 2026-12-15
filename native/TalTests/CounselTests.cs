@@ -1,8 +1,10 @@
 using Tal;
+using Bloom;
 static class CounselTests
 {
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Hofrat · "+detail);}
     public static void Run(){
+        Courses();
         var v=Valley.Create(263);
         var bytes=ValleyStore.Encode(v);
         var first=v.Counsel().ToList();
@@ -35,5 +37,52 @@ static class CounselTests
         Check(v.Possibilities().All(x=>keys.Contains(x.Key)&&x.Reason!=""&&x.Link!=""&&x.Detail!=""&&
             Enum.IsDefined(x.Go)&&(x.Go!=Destination.Build||Spec.Buildable.Contains(x.Plan))&&(!x.Planned||!x.Ready)),"Merkmale und Ziele");
         Console.WriteLine("OK HOFRAT · Budget, Kapazität, Nachtverlust, sechs Ladungen, Priorität, Ziele, Profil, Verlauf und beschädigte Daten");
+    }
+    static void Courses(){
+        static void Run(Valley v,Result result){
+         Check(result.Ok,result.Message);
+         for(int i=0;i<10000&&v.Busy;i++)v.Advance(.05);
+         Check(!v.Busy,"Auftrag nicht abgeschlossen");
+        }
+        static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));
+        var g=Valley.Create(263);g.F.Money=500;
+        g.StudyCourse("pump_auto",true);
+        Check(!g.CheckLesson(),"Ohne Station");
+        Cell inside=new(0,0),outside=new(-4,-2);
+        Check(g.Build("glass",inside).Ok&&g.Build("pump",new(-3,1)).Ok,"Versuchsaufbau");
+        Run(g,g.Order("hoe",outside));
+        g.F.Forecast="rain";Check(g.Finish().Ok,"Tagesabschluss");
+        Run(g,g.Order("sow",inside,"radish"));Run(g,g.Order("sow",outside,"radish"));
+        Check(g.CheckLesson()&&g.CheckLesson()&&!g.CheckLesson(),"Nur Planung");
+        g=Reload(g);g.F.Forecast="rain";Check(g.Finish().Ok&&g.S.Water.Pumped==5,"Pumpvorgang");
+        Check(g.CheckLesson()&&g.Lesson==null,"Kursende");
+        g.StudyCourse("pump_auto",true);
+        Check(g.CheckLesson()&&g.CheckLesson()&&!g.CheckLesson(),"Doppelte Anrechnung");
+        Console.WriteLine("OK Automatik · Regenstation und Gewächshaus, Prognose, Neuladen, 5 l echte Abgabe, Wiederholung wartet auf neue Abgabe");
+        var v=Valley.Create(263);v.F.Money=500;
+        v.StudyCourse("move",true);
+        Check(!v.CheckLesson()&&v.Build("shed",new(4,3)).Ok&&v.CheckLesson(),"Schuppen");
+        int id=v.At(new(4,3))!.Id;
+        Check(!v.CheckLesson()&&v.Lesson?.Topic=="cool","Kühlzelle vor der ersten Tour erklären");
+        v=Reload(v);
+        Check(v.Install(id).Ok&&v.CheckLesson()&&!v.CheckLesson(),"Kühlzelle");
+        Run(v,v.Order("hoe",inside));Run(v,v.Order("sow",inside,"radish"));
+        Run(v,v.Irrigate(inside,inside,10));
+        Check(v.Finish().Ok&&v.Finish().Ok,"Wachstum");
+        Run(v,v.Order("harvest",inside));
+        var lot=v.S.Lots.First();var plan=v.PlanFreight(new(0,id,1,Lot:lot.Id));
+        Check(plan.CanStart&&!v.CheckLesson(),"Frachtvorschau · "+plan.Reason);
+        Check(v.Send(plan).Ok&&!v.CheckLesson(),"Nur beauftragt");
+        v=Reload(v);
+        for(int i=0;i<10000&&v.Busy;i++)v.Advance(.05);
+        Check(v.Stored(id)==1&&v.CheckLesson()&&v.VisitGuideView("plans")&&v.Lesson==null,"Entladen");
+        Console.WriteLine("OK KÜHLTRANSPORT · Schuppen, Kühlzelle, Beet, Saat, Gießen, Ernte, Fracht, Fortsetzung während der Fahrt, Entladung und Lieferplan");
+        var f=Valley.Create(263);
+        Check(f.SetMoneyRules(new(CreditRisk.Normal,true,false)).Ok,"Regeln");
+        Check(f.AcceptFinance(f.FinancePlan(CreditAction.Borrow,25,2)).Ok,"Kredit");
+        f=Reload(f);
+        decimal limit=f.F.Money-f.RequiredCash;
+        Check(f.RequiredCash>0&&f.Counsel(limit+.01m).Any(x=>x.Topic=="history")&&!f.Counsel(limit).Any(x=>x.Topic=="history"),"Ratenprüfung");
+        Console.WriteLine("OK Hofkasse · 25 Euro Kredit, Warnschwelle für nächste Rate bis auf einen Cent geprüft");
     }
 }

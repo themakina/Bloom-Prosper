@@ -97,3 +97,61 @@ public partial class Main
         LoadWorld(Valley.Create(263));Open("");yield return 0;
     }
 }
+
+public partial class Hud
+{
+    internal int AuditLive(HashSet<string> states){
+        int count=0;
+        foreach(var row in hints.Where(h=>!h.allowed)){
+            count++;
+            if(string.IsNullOrWhiteSpace(row.tip))states.Add(App.Panel+" · leerer Grund · "+row.label);
+        }
+        foreach(var key in live){
+            var field=fields[key];
+            if(string.IsNullOrWhiteSpace(field.TooltipText))states.Add(App.Panel+" · leeres Feld · "+key);
+            if(!new Rect2(0,0,1600,900).Encloses(field.GetGlobalRect()))states.Add(App.Panel+" · Feld außerhalb · "+key);
+        }
+        return count;
+    }
+}
+
+public partial class Main
+{
+    IEnumerable<int> FullHelp(){
+        int total=0,disabled=0;
+        HashSet<string> states=[];
+        foreach(bool developed in new[]{false,true}){
+            var world=developed?Example():Valley.Create(263);
+            LoadWorld(world);Open("");yield return 0;
+            int day=V.F.Day;decimal money=V.F.Money;
+            Desk.Text=developed?120:90;Desk.Size=developed?113:80;Desk.Contrast=developed;
+            foreach(var key in Explanation.All.Keys){
+                Open("");yield return 0;
+                phase="Hilfe "+key;
+                Ui.Explain(key);yield return 0;Ui.AuditSheet();
+                Hit("Folgen prüfen");yield return 0;Ui.AuditSheet();
+                Hit("Entscheidung öffnen");yield return 0;
+                Must(!Ui.Explaining&&V.F.Money==money&&V.F.Day==day,"Kosten oder Tageswechsel "+key);
+                disabled+=Ui.AuditLive(states);
+                KeyPress(Key.F1);yield return 0;
+                Must(Ui.Explaining&&Explanation.All.ContainsKey(Ui.GuideTopic),"Hilfe fehlt "+key);
+                Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;
+                total++;
+            }
+            Open("");yield return 0;
+            foreach(var b in V.S.Sites.GroupBy(s=>(s.Kind,s.Owner==0)).Select(g=>g.First()).ToList()){
+                Context(b,new(1576,860));yield return 0;
+                Hit("Objekthilfe");yield return 0;Ui.AuditSheet();
+                KeyPress(Key.Escape);yield return 0;
+                Must(Target==b&&Panel=="context","Falsches Objekt "+b.Kind);
+                Open("");yield return 0;
+            }
+            KeyPress(Key.K,true);yield return 0;Ui.AuditSheet();
+            GD.Print("Hof ",developed?"Schaugarten":"Neustart"," · ",Ui.KnowledgeCount," Ziele · ",Desk.Text,"% Schrift · ",Desk.Size,"% Fenster");
+            KeyPress(Key.Escape);yield return 0;
+        }
+        foreach(string issue in states)GD.Print("PRÜFEN ",issue);
+        Must(states.Count==0&&total==Explanation.All.Count*2,"Unvollständige Hilfeziele");
+        GD.Print("OK HILFEZIELE · ",total," Einstiege · ",disabled," gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen");
+    }
+}
