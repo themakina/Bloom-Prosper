@@ -139,7 +139,7 @@ public partial class Hud
                 T(group switch{
                     AdviceGroup.Geld=>"Raten und Liquidität nach einer Ausgabe",AdviceGroup.Wasser=>"Salzgehalt und Kosten der Aufbereitung",
                     AdviceGroup.Vorrat=>"Freie Plätze, Verderb und Kühlung",AdviceGroup.Transport=>"Tragkraft, Ladungen und Abholung",
-                    AdviceGroup.Pflege=>"Gießbedarf und Versorgung im Stall",_=>"Bislang ungeöffnete Funktionen am Hof"
+                    AdviceGroup.Pflege=>"Pflanzengesundheit, Gießbedarf und Stall",_=>"Bislang ungeöffnete Funktionen am Hof"
                 },655,y+22,739,17,Ink);
             }
             Button(184,732,518,48,"Hofrat zurücksetzen",()=>Save(library with{Silent=[],Understood=[]}));
@@ -161,7 +161,11 @@ public partial class Hud
         Paragraph(a.Effect,210,596,661,Milk,4,18,23);
         T("DAS KANNST DU TUN",946,341,454,16,Green);
         Paragraph(a.Action,946,383,462,Ink,5,18,23);
-        Button(945,507,470,44,articles[a.Topic].Link+"   ›",()=>GoToTopic(a.Topic),true,control:"Rat ausführen");
+        Button(945,507,470,44,articles[a.Topic].Link+"   ›",()=>{
+            if(a is {Topic:"nature",Site:>0}&&V.By(a.Site) is {} plant){
+                CloseGuide();OpenNature(plant);climateTab=1;
+            }else GoToTopic(a.Topic);
+        },true,control:"Rat ausführen");
         Button(945,561,470,44,"Erklären   ·   "+articles[a.Topic].Title,()=>Explain(a.Topic),size:16,control:"Rat erklären");
         Button(945,615,470,44,"Alternative   ·   "+articles[a.Alternative].Title,()=>Explain(a.Alternative),size:16);
         if(a.Site>0)Button(945,669,470,44,"Zum Ort   ·   "+a.Site,()=>{CloseGuide();App.Inspect(a.Site,true);});

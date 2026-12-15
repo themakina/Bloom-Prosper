@@ -141,6 +141,7 @@ public partial class Hud
         if(MissingCare>0)return ("coop","Versorgung prüfen · im Stall fehlt Futter oder Wasser");
         var saline=V.SaltyBed();
         if(saline!=null)return ("soil",Valley.Content.Goods[saline.Crop].Name+" · Salzbelastung prüfen");
+        if(V.UrgentPlant() is {} hurt&&AllowAdvice("nature"))return ("nature",$"Belastung am Beet {hurt.Id} · Standort und Pflege prüfen");
         if(F.Tiles.Any(t=>t.Ready))return ("harvest","Erntereif · Lagerplatz und Wege prüfen");
         if(F.Tiles.Count==0)return ("garden","Erstes Beet anlegen · auf eigener Wiese beginnen");
         if(F.Tiles.Any(t=>t.Crop==""))return ("sow","Freie Beete · Kultur und Saatbedarf vergleichen");
@@ -210,7 +211,7 @@ public partial class Hud
         return shelf==null||!shelf.Understood.Contains(key)&&!shelf.Silent.Contains(key switch{
             "bank" or "history"=>AdviceGroup.Geld,"stock" or "sale" or "inventory" or "night"=>AdviceGroup.Vorrat,
             "pickup" or "shopping_route" or "checkout"=>AdviceGroup.Transport,"mixture" or "soil"=>AdviceGroup.Wasser,
-            "water" or "coop" or "harvest"=>AdviceGroup.Pflege,_=>AdviceGroup.Entdecken
+            "water" or "coop" or "harvest" or "nature"=>AdviceGroup.Pflege,_=>AdviceGroup.Entdecken
         });
     }
     void Prefs(GuidanceOptions h)=>App.UpdateGuidance(()=>V.ConfigureGuide(h));

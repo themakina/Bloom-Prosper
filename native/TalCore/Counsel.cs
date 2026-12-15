@@ -91,6 +91,7 @@ public sealed partial class Valley
                 $"Für {p.Total()-p.Delivered} Stück steht die Entladung aus. Tragkraft je Weg bis {LoadLimit} Stück.",effect,
                 "Prüfe Gewicht und Volumen. Vergleiche die eigene Fahrt mit einer Schicht für Mira.","basket");
         }
+        if(PlantAdvice() is {} plant)yield return plant;
         if(S.Flocks.Any(f=>f.Feed<f.Need||f.Water<f.Need))
             yield return new(AdviceGroup.Pflege,1,"coop","Stall versorgen","Futter oder Wasser reicht nicht für den Bedarf.",
                 "Die Tiere können nicht vollständig versorgt werden.","Prüfe beide Vorräte und fülle fehlende Mengen nach.","supplies");

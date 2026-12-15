@@ -1,3 +1,4 @@
+using static Tal.PlantGuidance;
 using Bloom;
 using Godot;
 
@@ -7,6 +8,7 @@ public partial class Hud
 {
     int climateTab,climateLayer;
     Cell sampleCell;
+    internal int MeasuredSite=>V.At(sampleCell)?.Id??0;
     readonly LocalClimate[] micro=new LocalClimate[24*24];
     readonly Site?[] occupants=new Site?[24*24];
     (ClimateGrid? Climate,Cell District,string Weather) climateSource;

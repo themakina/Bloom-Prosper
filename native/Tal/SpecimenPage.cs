@@ -1,3 +1,4 @@
+using static Tal.PlantGuidance;
 using Bloom;
 namespace Tal;
 

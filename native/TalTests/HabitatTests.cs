@@ -137,6 +137,10 @@ internal static class HabitatTests
         }
         int infection=outbreak.History(bed)!.Infection;
         Check(infection>=26&&outbreak.InspectPlant(bed).Causes.HasFlag(Injury.Mildew),"Pilz bei dichter, nasser Aussaat");
+        Check(outbreak.Counsel().Any(x=>x.Topic=="nature"&&x.Title.Contains("Blattbefall")&&x.Site==bed.Id),"Hofrat zum Befall");
+        var pref=outbreak.HelpState;
+        outbreak.ConfigureGuide(pref with{Library=pref.Shelf with{Understood=["nature"]}});
+        Check(!Reload(outbreak).Counsel().Any(x=>x.Topic=="nature"),"Verstandene Empfehlung wiederholt");
         Work(outbreak,outbreak.Order("nurse",new(0,0)));
         Check(Reload(outbreak).History(bed)!.Infection==Math.Max(0,infection-54),"Pflanzenpflege");
         Console.WriteLine($"OK EINZELPFLANZEN · {lost.Length}/{n} nach Extremdürre abgestorben · Zersetzung, Mindesternte, Inspektion, Pilzpflege und drei defekte Raster geprüft");

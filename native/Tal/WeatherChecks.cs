@@ -54,6 +54,23 @@ public partial class Main
     IEnumerable<int> WeatherChecks()
     {
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");
+        LoadWorld(Valley.Create(263));Open("");yield return 0;
+        Must(V.Order("hoe",new(0,0)).Ok,"Pflegetest Beet");Drain();
+        if(V.F.Seeds["tomato"]==0)Must(V.Buy("tomato").Ok,"Saat fehlt");
+        Must(V.Order("sow",new(0,0),"tomato").Ok,"Pflegetest Aussaat");Drain();
+        V.SetNature(HabitatSettings.Relaxed with{Damage=3});
+        var t=V.F.Tiles.Single();
+        for(int day=0;day<4;day++){
+            t.Soil.Moisture=0;V.F.Weather="sun";Must(V.Finish().Ok,"Pflegetest Dürre");
+        }
+        yield return 0;
+        Must(V.Counsel().First() is {Topic:"nature",Urgency:0},"Akute Dürre");
+        Ui.Explain("nature",5);yield return 0;
+        Hit("Rat ausführen");yield return 0;
+        Must(Panel=="nature"&&Ui.MeasuredSite==t.Id,"Betroffenes Beet");
+        Hit("Naturarbeit nurse");yield return 0;Drain();
+        Must(Panel==""&&V.History(t)!.Stress<100&&V.History(t)!.Scar>0,"Pflegeauftrag und Narben");
+        GD.Print("OK PFLANZENRAT · Trockenstress, Ort im Verlauf, Pflegeauftrag und bleibende Gewebeschäden");
         var wild=Valley.Create(263);
         SceneryChecks(wild);
         ForageChecks();

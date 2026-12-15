@@ -1,36 +1,10 @@
+using static Tal.PlantGuidance;
 using Godot;
 using Bloom;
 namespace Tal;
 
 public partial class Hud
 {
-    static readonly (Injury Cause,string Name,string Aid)[] symptoms=[
-        (Injury.Drought,"Trockenstress","Mit der Kanne bis zum Mindestwert gießen. Eine trockene Pflanze wächst heute nicht."),
-        (Injury.Frost,"Kälte","Wärmeliebende Arten später oder unter Glas säen."),
-        (Injury.Heat,"Hitze","Mehr Schatten für kühle Kulturen wählen und den Wasservorrat sichern."),
-        (Injury.Salt,"Erhöhte Salzfracht","Im Wasserbuch die Wurzelzone prüfen und mineralarmes Wasser mischen."),
-        (Injury.Insects,"Fraßspuren","Schädlinge ablesen und Unkraut entfernen."),
-        (Injury.Mildew,"Pilzbefall","Befallene Blätter entfernen und beim nächsten Mal luftiger pflanzen."),
-        (Injury.WetRoots,"Staunässe","Bei voller Reserve nicht nachgießen. Für die nächste Aussaat durchlässigeren Boden wählen."),
-        (Injury.Storm,"Sturmbelastung","Empfindliche Pflanzen im Windschatten anbauen."),
-        (Injury.Wheel,"Radspur","Die Schubkarre über einen befestigten Weg führen."),
-        (Injury.Nutrition,"Nährstoffmangel","Kompost geben und eine Anbaupause einplanen."),
-        (Injury.Mineral,"Mineralreiches Wasser","Regenwasser beimischen und die letzte Wassergabe vergleichen."),
-        (Injury.Shade,"Lichtmangel","Einen sonnigeren Platz oder eine schattentolerante Sorte wählen."),
-        (Injury.Wind,"Starker Wind","Hohe Triebe im Schutz eines Zauns oder einer Hecke anbauen."),
-        (Injury.Crowding,"Konkurrenz","Jäten und mehr Abstand einplanen."),
-        (Injury.Old,"Überalterung","Reife Ernte einbringen oder Saatgut gewinnen.")
-    ];
-    static string DamageNames(Injury flags)=>flags==0?"keine":
-        string.Join(" · ",symptoms.Where(x=>flags.HasFlag(x.Cause)).Select(x=>x.Name));
-    static string Diagnosis(Injury causes,PlantHistory? r)
-    {
-        var x=symptoms.FirstOrDefault(z=>causes.HasFlag(z.Cause));
-        if(causes!=0)return x.Name+". "+x.Aid;
-        if(r is {Scar:>0})return "Der aktuelle Standort ist verträglich. Alte Schäden bleiben an den betroffenen Pflanzenteilen sichtbar. Neue Blätter können sich gesund entwickeln.";
-        if(r is {Stress:>0})return "Heute keine neue Belastung. Der Bestand erholt sich bei anhaltend guter Versorgung.";
-        return "Keine akute Belastung. Die Werte sind Modellschätzungen. Im Verlauf siehst du die letzten zwölf Tageswechsel und die erwartete Ernte.";
-    }
     void HealthPage(Site? place,Tile? t)
     {
         if(t==null||t.Crop==""||place==null){
