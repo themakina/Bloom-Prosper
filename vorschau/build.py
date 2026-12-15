@@ -91,6 +91,8 @@ def build(root, args):
     def run(*cmd, cwd=root):
         subprocess.run(cmd, check=True, env=env, cwd=cwd)
     run('dotnet','build','-m:1','-v:q', cwd=tal)
+    # Model export loads the same compressed textures as the native project.
+    run(args.godot,'--headless','--path',str(tal),'--import',cwd=tal)
     run(args.godot,'--headless','--path',str(tal),'res://Preview.tscn','--quit-after','12', cwd=tal)
     for name in ['world.bin','models.json']:
         if (dist/name).stat().st_size==0:
