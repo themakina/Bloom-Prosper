@@ -1,0 +1,20 @@
+# Fachmarkt ausprobieren
+
+Beginne an der Wagenstation mit **Handkorb nehmen → Beide auf die Liste → Rundgang bis zur Kasse starten**. Bezahle selbst und hole die Ware ab oder beauftrage Mira. Auf dem Hof kannst du ein Beet vorbereiten, säen, düngen und gießen. Die 158 Artikel lassen sich auch direkt im Regal oder über die Suche wählen. Die Vorschau beschränkt die Verwendung auf die ersten Beetarbeiten.
+
+## Lokal bauen
+
+Vorausgesetzt werden Python ab 3.10, Git, das .NET-8-SDK, Godot 4.5.1 mit .NET und Node.js 22 oder neuer. Geprüft wurde mit SDK 8.0.428 und Node.js 24. Zum Erstellen werden NuGet-Pakete und Three.js 0.177.0 benötigt. Das npm-Archiv wird per SHA-256 geprüft. Mit `--three PFAD_ZUR_TGZ` und lokal vorhandenen Paketen entfällt der direkte Download.
+
+```sh
+python3 vorschau/build.py --godot /pfad/zur/Godot.NET --output vorschau/dist
+```
+
+Der Zielordner muss neu sein. Die statischen Dateien über einen lokalen Webserver mit WebAssembly-Unterstützung bereitstellen. Auf dem Spielgerät braucht die Vorschau keine .NET-Installation. Die vollständige Windows-Version bleibt separat spielbar.
+
+## Umfang und Grenzen
+
+- Der Build exportiert Geometrie, Materialfarben und Körperposen aus den Godot-Klassen ohne Bildaufnahmen. Three.js übernimmt Kamera und Darstellung. Ohne WebGL 2 gibt es einen Lageplan.
+- Alle Einkäufe, Wege, Aufträge und Geldbuchungen verwenden Tal.Core und Bloom.Core. Ein normaler Hof startet mit der Figur an der Wagenstation, nachdem die Simulation den Weg dorthin ausgeführt hat. Die Vorschau lässt die Zeit nur bei laufenden Aufträgen fortschreiten.
+- Nur die temporäre Browserkopie ersetzt die NFKC-Normalisierung durch die gleichnamige JavaScript-Operation und die Brotli-Hülle durch ein getrenntes Vorschauformat. Prüfungen von Länge, SHA-256, Welt und Wegen bleiben erhalten. Lokale Vorschaudaten und native Spielstände sind gegenseitig inkompatibel.
+- Der Build prüft Artikeldaten, Reservierung, Rückgabe, Teilwege, Wiederaufnahme, Manipulation, doppelte Zahlung, Selbstabholung, Lieferung und Verwendung. Die zweite Probe führt die Steuerung und den Szenenaufbau in Node.js mit Testobjekten für DOM und Renderer aus. Browsergrafik, Ton und menschliche Spielabnahme bleiben gesonderte Prüfungen.

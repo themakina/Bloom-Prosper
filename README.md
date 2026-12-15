@@ -6,6 +6,12 @@
 
 Auf GitHub ist `main` der aktive Zweig (SHA-256). Das separate Git-Bundle bewahrt die ursprünglichen SHA-1-Commits, Tags und Zweige einschließlich `hofgarten` und `archiv/alpha-3`. Die Anleitung zur Wiederherstellung steht im Archivzweig.
 
+## Interaktive Fachmarktvorschau
+
+Die [Vorschau](vorschau) lässt sich aus diesem Stand neu bauen. Sie nutzt den Spielkern und die Godot-Modelle für einen getrennten Probebesuch. Ihre Browseroberfläche und ihr lokaler Speicher sind vom Windows-Spiel unabhängig. Der Funktionsumfang reicht vom Marktbesuch bis zur ersten Beetpflege.
+
+## Einstieg im Spiel
+
 Öffne **Saatgut → Bedarf & Einkauf**. Wenn Saat fehlt, prüfe den Packungsvorschlag und wähle **Einkaufsliste prüfen → Liste speichern & Route ansehen**. An der Wagenstation kannst du einen Korb nehmen und die Route starten. Erst nach deiner Bestätigung an der Kasse zahlst du. Nach dem Entladen führt die Saatzeile im Beleg zur Aussaat.
 
 **Hilfe → Lernwege → Mehrere Regale in einem Gang** begleitet dich bei einem größeren Einkauf. Über **F1 → Begriffe** kannst du Fachwörter nachschlagen.

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#183c33" />
+    <title>Weitental · Bloom &amp; Prosper</title>
+    <link rel="preload" href="Fraunces.woff" as="font" type="font/woff" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="leaf.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="stage" aria-label="Interaktive Welt">
+      <canvas
+        id="world"
+        tabindex="0"
+        aria-label="Fachmarkt. Regal anklicken, ziehen zum Schwenken, Mausrad zum Zoomen."
+      ></canvas>
+      <div id="pins"></div>
+      <div id="intro">
+        <div class="seed">
+          <img src="leaf.svg" width="56" alt="" />
+          <h1>Bloom &amp; Prosper</h1>
+          <p id="phase" role="status">Die Markthalle öffnet …</p>
+          <progress id="loading"></progress><button id="refresh" hidden>Erneut versuchen</button>
+        </div>
+      </div>
+    </div>
+    <header>
+      <div class="brand">
+        <img src="leaf.svg" width="39" alt="" /><span>Bloom <i>&amp;</i> Prosper</span>
+      </div>
+      <div class="loc"><strong id="place">Weitental</strong><small>Livevorschau · 0.2.0.23</small></div>
+      <div class="headspace"></div>
+      <div class="clock"><i data-icon="sun"></i><b id="time">–</b></div>
+      <span id="money" class="cash">–</span>
+      <button
+        class="sub icon"
+        id="sound"
+        title="Akustische Hinweise einschalten"
+        aria-label="Akustische Hinweise einschalten"
+        aria-pressed="false"
+      ></button>
+      <button class="sub icon" data-a="help" title="Hilfe und Spielstand" aria-label="Hilfe und Spielstand">
+        <i data-icon="help"></i>
+      </button>
+    </header>
+    <section id="hud" hidden>
+      <div class="hudleft">
+        <div class="badge">
+          <span class="live"></span><b id="district">Gartenforum</b><span id="mode">3D</span>
+        </div>
+        <div id="feedback" aria-live="polite"></div>
+      </div>
+      <div id="orbit">
+        <button class="icon" data-a="closer" aria-label="Näher heran" title="Näher heran">
+          <i data-icon="plus"></i>
+        </button>
+        <button class="icon" data-a="farther" aria-label="Weiter weg" title="Weiter weg">
+          <i data-icon="minus"></i>
+        </button>
+        <button class="icon" data-a="rotate" aria-label="Ansicht drehen" title="Ansicht drehen">
+          <i data-icon="rotate"></i>
+        </button>
+        <button class="icon" data-a="follow" aria-label="Mila folgen" title="Mila folgen">
+          <i data-icon="focus"></i>
+        </button>
+        <button class="icon" data-a="map" aria-label="Marktübersicht" title="Marktübersicht">
+          <i data-icon="map"></i>
+        </button>
+      </div>
+      <div id="work" hidden>
+        <div class="row">
+          <i data-icon="walk"></i><b id="job"></b><button id="speed" class="small">2×</button
+          ><button id="pause" class="small" aria-label="Pause">Ⅱ</button
+          ><button id="stop" class="small">Stopp</button>
+        </div>
+        <small id="workHint"></small>
+      </div>
+      <nav id="dock" aria-label="Schnellzugriff">
+        <button data-a="guide"><i data-icon="way"></i><span>Rundgang</span></button>
+        <button data-a="catalog"><i data-icon="store"></i><span>Sortiment</span></button>
+        <button data-a="bag">
+          <i data-icon="cart"></i><span>Einkauf</span><em id="count" hidden></em>
+        </button>
+        <button data-a="farm"><i data-icon="leaf"></i><span>Mein Hof</span></button>
+      </nav>
+    </section>
+    <aside id="panel" hidden aria-label="Bedienfeld">
+      <div class="paneltop">
+        <span id="kicker"></span
+        ><button
+          class="icon"
+          id="minimize"
+          title="Bedienfeld einklappen"
+          aria-label="Bedienfeld einklappen"
+        >
+          <i data-icon="down"></i>
+        </button>
+      </div>
+      <div id="panelbody"></div>
+    </aside>
+    <dialog id="dialog">
+      <form method="dialog">
+        <button class="icon" aria-label="Schließen"><i data-icon="x"></i></button>
+      </form>
+      <p class="caps">Bloom &amp; Prosper · 0.2.0.23</p>
+      <h2>Dein Besuch im Fachmarkt</h2>
+      <p>
+        Du startest mit Mila an der Wagenstation. Wähle einen Korb, klicke auf ein Regal und lege Ware
+        hinein. Mit der Einkaufsliste kannst du mehrere Regale in einem Gang besuchen. Erst an der Kasse
+        zahlst du.
+      </p>
+      <p>
+        Für den ersten Versuch eignen sich <b>Erbse und Kompost</b>. Nimm beides mit zum Hof, lockere den
+        Boden, säe die Erbse aus und gib Kompost dazu.
+      </p>
+      <h3>Die Welt erkunden</h3>
+      <p>
+        Ziehen verschiebt die Ansicht. Zum Drehen ziehst du mit der rechten Maustaste oder mit Umschalt.
+        Mausrad, zwei Finger oder + und − verändern die Entfernung. Ein Klick auf eine freie Stelle schickt
+        Mila dorthin. Die Zeit läuft während deiner Aufträge.
+      </p>
+      <h3>Eigenständiger Probelauf</h3>
+      <p>
+        Diese Vorschau nutzt den C#-Spielkern und Modelle des Spiels mit einer eigenen Browseransicht. Sie
+        zeigt den Fachmarkt, den Weg zum Hof und die ersten Beetarbeiten. Die Windows-Version enthält die
+        vollständige Spielwelt.
+      </p>
+      <p id="saves"></p>
+      <div class="row">
+        <button id="reset" class="warn">Besuch neu starten</button
+        ><button id="continue" class="primary">Weiterspielen</button>
+      </div>
+      <details>
+        <summary>Lizenzen der Vorschau</summary>
+        <a href="Three-LICENSE.txt">Three.js</a> · <a href="dotnet-LICENSE.txt">.NET</a> ·
+        <a href="dotnet-NOTICES.txt">Weitere Hinweise</a> · <a href="Fraunces-Lizenz.txt">Fraunces</a> ·
+        <a href="Nunito-Lizenz.txt">Nunito</a>
+      </details>
+    </dialog>
+    <script type="module" src="live.js"></script>
+  </body>
+</html>
