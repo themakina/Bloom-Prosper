@@ -37,7 +37,10 @@ public static partial class Crops
             bool brassica=habit is "kale" or "kohlrabi" or "radish";
             bool lobed=habit is "zucchini" or "pumpkin";
             bool folded=habit is "lettuce" or "chard" or "kale";
-            bool tiny=reach<.078f||width<.022f;
+            // A maturing compound leaf must not gain a different edge pattern
+            // when its blade crosses the size threshold. Keep the LOD indices.
+            bool compound=segments>=8&&habit is "tomato" or "berry";
+            bool tiny=!compound&&(reach<.078f||width<.022f);
             int steps=tiny?2:4;
             int stride=steps+1;
             if(!tiny&&(ruffle>.17f||lobed))segments=Math.Max(segments,10);
@@ -49,6 +52,13 @@ public static partial class Crops
                 if(lobed)shape*=1.24f-.61f*t;
                 if(habit=="lettuce")shape=(.74f+.76f*t)*Pow(shape,.76f);
                 if(habit=="sunflower")shape*=1.33f-.79f*t;
+                // Preserve paired cotyledons. Only the true leaves carry the
+                // lobes of radishes and tomatoes or the broad, toothed berry fan.
+                if(segments>=8){
+                    if(habit=="berry")shape=Pow(shape,.72f)*(.66f+.72f*t);
+                    if(habit=="tomato")shape*=(1.28f-.64f*t)*(.82f-.18f*Cos(6*PI*t));
+                    if(habit=="radish")shape*=t<.57f?.63f-.34f*Cos(10*PI*t):1.08f;
+                }
                 float span=width*(.024f+shape);
                 var along=(d*reach+Up*(height+arch*(4-8*t))).Normalized();
                 var top=side.Cross(along).Normalized();
@@ -61,6 +71,7 @@ public static partial class Crops
                     float wing=Abs(k);
                     float flutter=Sin((folded?31:21)*t+k*1.1f+edge);
                     float teeth=lobed?.22f*Cos(6*PI*t+signed*.6f):0;
+                    if(habit=="berry"&&segments>=8)teeth=i%2==0?-.12f:.08f;
                     float reachSide=k*span*(1+wing*(teeth+ruffle*(.48f*flutter-.22f))+asymmetry*signed);
                     float twist=tilt+t*tipTwist+edge*.11f*Sin(4*t);
                     float curve=k*(twist+k*curl)+wing*wing*ruffle*flutter*(folded?.86f:.58f);

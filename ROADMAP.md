@@ -4,9 +4,9 @@
 
 ## Nächste Ziele für Grafik und Spielgefühl
 
-Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist spielbar. Als Nächstes wollen wir die Wirkung aus der Nähe und in der Übersicht prüfen. Die folgenden Punkte sind Entwicklungsziele.
+Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist spielbar. Im Entwicklungsstand gibt es vier Wuchsvarianten je Beetkultur. Als Nächstes wollen wir ihre Wirkung aus der Nähe und in der Übersicht prüfen.
 
-1. **Formen und Maßstab.** Pflanzen bereits an ihrer Silhouette unterscheidbar machen. Blätter, Verzweigungen, Früchte, Geräte und Gebäude aus Arbeitsabstand prüfen. Wiederholungen benachbarter Exemplare reduzieren.
+1. **Formen und Maßstab.** Aus Arbeitsabstand Möhren und Radieschen am Laub unterscheiden. Bei Tomaten und Erdbeeren die Fruchtstiele und den Wechsel in die Fernansicht prüfen. Danach Hülsenfrüchte, Geräte und Gebäude vergleichen.
 2. **Oberflächen und Licht.** Übergänge zwischen Gras, Erde, Kies, Holz und Stein ausarbeiten. Bodenhaftung, Schatten, Feuchte und Beleuchtung bei Sonne und Regen prüfen.
 3. **Veränderung im Spiel.** Standort, Wind, Pflege und Jahreszeit sichtbar mit der Simulation verknüpfen. Nach dem Laden sollen Pflanzen wiedererkennbar bleiben.
 4. **Übertragung.** Bewährte Modelle und Materialregeln auf Hof, Fachmarkt und weitere Grundstücke übertragen. Bedienwege, Speicherverbrauch bei Ortswechseln und Bildzeiten unter vergleichbaren Bedingungen prüfen.

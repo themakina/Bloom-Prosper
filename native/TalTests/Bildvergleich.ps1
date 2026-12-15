@@ -47,7 +47,7 @@ foreach ($name in ($Profile | Select-Object -Unique)) {
         $info.UseShellExecute=$false
         $info.EnvironmentVariables['BLOOM_TAL_QA']=$dest
         $log=Join-Path $dest 'Godot.log'
-        $info.Arguments='--log-file "'+$log+'" --windowed --resolution 1920x1080 --disable-vsync --rendering-method '+$Renderer+' -- --tal-bench --tal-licht --darstellung='+$level
+        $info.Arguments='--log-file "'+$log+'" --windowed --resolution 1920x1080 --disable-vsync --rendering-method '+$Renderer+' -- --tal-bench --tal-licht --tal-1080p --darstellung='+$level
         $started=$game.Start()
         if (!$started -or !$game.WaitForExit(1000*$TimeoutSeconds)) {throw "Zeitlimit oder Startfehler. $dest"}
         if ($game.ExitCode -ne 0) {throw "Spiel abgebrochen. $log"}

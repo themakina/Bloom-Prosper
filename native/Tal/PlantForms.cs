@@ -12,6 +12,89 @@ public static partial class Crops
 
     sealed partial class Geometry
     {
+        void CarrotFrond(V root,V stem,V d,float s,Color green)
+        {
+            var bend=root+stem*.48f-d*(.022f*s);
+            var tip=root+stem;
+            Stalk(root,bend,.0053f*s,.0033f*s,new("69972e"));
+            Stalk(bend,tip,.0033f*s,.0016f*s,green);
+            var side=d.Cross(Up);
+            for(int i=0;i<6;i++){
+                var axis=i<2?bend-root:tip-bend;
+                var start=i<2?root.Lerp(bend,.63f+.2f*i):bend.Lerp(tip,.09f+.22f*(i-2));
+                var up=axis.Normalized();
+                float length=(.099f-.01f*i)*s;
+                for(int sign=-1;sign<=1;sign+=2){
+                    var pinna=(side*sign+up*(.41f+.11f*i))*length;
+                    Blade(start,pinna,.009f*s,green);
+                    // The paired fine divisions disappear before the silhouette.
+                    var fork=start+pinna*.44f;
+                    Blade(fork,pinna*.34f+up*(length*.42f),.006f*s,green,true);
+                    Blade(fork,pinna*.38f-up*(length*.21f),.005f*s,green,true);
+                }
+            }
+            Blade(tip,(tip-bend)*.24f,.008f*s,green);
+        }
+
+        // A loaded pedicel hangs from the same fork that bore the flower.
+        // Keep the entire curve at distance so the fruit stays attached.
+        void FruitStem(V fork,V shoulder,V end,float size)
+        {
+            var last=fork;
+            for(int i=1;i<=4;i++){
+                float t=.25f*i;
+                var point=fork.Lerp(shoulder,t).Lerp(shoulder.Lerp(end,t),t);
+                Stalk(last,point,.0037f*size,.0037f*size,new("62812c"));
+                last=point;
+            }
+        }
+
+        void Berry(V tip,float s,Color color)
+        {
+            int first=positions.Count;
+            var berry=tip-Up*.059f*s;
+            Bulb(berry,Up,.041f*s,.059f*s,color,12,8,.37f);
+            for(int k=0;k<7;k++)
+                Blade(tip+Up*.002f*s,(Dir(k*Tau/7)*.043f-Up*.009f)*s,.013f*s,new("698328"));
+            for(int k=0;k<19;k++){
+                float y=-.74f+k*.084f;
+                float r=.040f*Sqrt(1-y*y)*(1+y*.37f);
+                var seed=berry+Dir(k*Step)*(r*s)+Up*(y*.059f*s);
+                Bulb(seed,Up,.0023f*s,.0039f*s,new("f8ce6d"),4,2,detail:true);
+            }
+            LinkFruit(first,tip);
+        }
+
+        void TomatoTruss(V node,float s,float angle,int level,int stage)
+        {
+            var d=Dir(angle);
+            var fork=node+(d*.184f+Up*.061f)*s;
+            Stalk(node,fork,.007f*s,.004f*s,new("69972f"));
+            for(int k=-1;k<=1;k++){
+                var arm=d.Cross(Up)*(.128f*k)+d*(k==0?.152f:.031f);
+                var shoulder=fork+(arm*.82f+Up*.034f)*s;
+                var tip=fork+(arm-Up*(.085f+.023f*(k+1)))*s;
+                if(stage==3&&k!=0||level==3&&k==1){
+                    var flower=fork+(arm+Up*.011f)*s;
+                    Stalk(fork,flower,.004f*s,.002f*s,new("719033"));
+                    Flower(flower,(d+Up*.25f).Normalized(),.048f*s,6,new("ffc834"),new("b88012"));
+                    continue;
+                }
+                FruitStem(fork,shoulder,tip,s);
+                var c=stage==3?new Color("96ab37"):k==0?new Color("dc5026"):new Color("b72b1b");
+                float r=(.063f+.007f*Sin(angle+k*Step))*s*(stage==3?.66f:1);
+                int first=positions.Count;
+                Bulb(tip-Up*r*.82f,Up,r,.89f*r,c,14,8,.014f,.021f);
+                for(int q=0;q<5;q++){
+                    var ray=Dir(q*Tau/5+angle);
+                    var bend=tip+(ray*.32f+Up*.19f)*r;
+                    Blade(tip,bend-tip,.153f*r,new("4b6728"));
+                    Blade(bend,(ray*.52f-Up*(.17f+.055f*(q%3)))*r,.112f*r,new("688835"));
+                }
+                LinkFruit(first,tip);
+            }
+        }
+
         void Herb(V p,float s,float angle,int stage,bool chive){
             if(chive){
                 for(int i=0;i<30;i++){

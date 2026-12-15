@@ -4,6 +4,14 @@
 
 [Sommergarten](#02029--sommermorgen-im-schaugarten) · [Preisgespräche](#02028--preise-verhandeln-und-den-tag-planen) · [Pflanzengesundheit](#02027--lebendige-gärten) · [Alle Downloads](https://github.com/themakina/Bloom-Prosper/releases)
 
+## 0.2.0.30 · Vom ersten Blatt zur Frucht
+
+**In Entwicklung** · Der [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/latest) enthält weiterhin den Sommergarten aus 0.2.0.29.
+
+- Möhren tragen feiner verzweigtes Laub. Bei Radieschen erkennst du die breiten Blattenden. An Tomaten und Erdbeeren kannst du verfolgen, wie aus Blüten Früchte werden. Die Blätter behalten dabei ihre Ausrichtung.
+- In einem Quadrat aus vier benachbarten Beeten derselben Kultur siehst du vier verschiedene Wuchsformen. Auch ältere Höfe erhalten diese Darstellung beim Laden. Pflanzplätze, Pflege und Ertrag bleiben erhalten.
+- Der [Bildvergleich](docs/Weitental2/GRAFIK.md#reproduzierbarer-vergleich) prüft seine Fenstergröße vor dem ersten Messwert. Die Titelleiste konnte unter Windows einen Teil der vorgesehenen Bildhöhe belegen.
+
 ## 0.2.0.29 · Sommermorgen im Schaugarten
 
 - Mit **F2 → Schaugarten testen** startest du auf einem freien Platz zwischen Terrasse, Obstbäumen, Teich und Gemüsebeeten. Im Stall wartet eine Henne. Du kannst den Hof speichern und weiterspielen.

@@ -11,7 +11,7 @@ public partial class WorldView
         if(valley.Hall.Contains(new(i,j)))return .014f;
         float terrain=Rise(x,z),dx=x-i-.5f,dz=z-j-.5f;
         if(bedSurface.TryGetValue(new(i,j),out var bed))
-            return Math.Max(terrain,Rise((float)bed.X,(float)bed.Z)+Crops.Topsoil(x-(float)bed.X,z-(float)bed.Z,bed.Id%3));
+            return Math.Max(terrain,Rise((float)bed.X,(float)bed.Z)+Crops.Topsoil(x-(float)bed.X,z-(float)bed.Z,Crops.Variant(valley.S.Seed,bed.At)));
         float P(int a,int b)=>valley.Map.Speed(new(a,b))>1.5?.075f:0;
         float here=P(i,j);
         float u=Mathf.SmoothStep(.32f,.68f,Math.Abs(dx));

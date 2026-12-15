@@ -39,6 +39,28 @@ public partial class Main
         GD.Print("OK GARTENTERRASSE · 12 Varianten, Fußabdruck, Zugang, Materialteilung, Abbau, Bauen, Preis und Ladeprobe");
     }
 
+    void BedPlacementChecks(Valley saved)
+    {
+        int count=0;
+        foreach(var t in saved.F.Tiles.Where(t=>WorldView.PhaseOf(t)>0)){
+            var b=saved.By(t.Id)!;
+            int variant=Crops.Variant(saved.S.Seed,b.At);
+            var expected=Crops.Model(t.Crop,WorldView.PhaseOf(t),false,t.Weed,variant,t.Density);
+            try{
+                Must(World.CropLayer(t.Id)==expected.GetNode<MeshInstance3D>("Kultur").Mesh,
+                    "Andere Pflanze nach dem Laden "+t.Id);
+                if(b.Kind=="bed"){
+                    float x=(float)b.X,z=(float)b.Z;
+                    float ground=World.Rise(x,z)+Crops.Topsoil(0,0,variant);
+                    Must(Mathf.IsEqualApprox(World.Contact(x,z),ground),"Standhöhe auf dem Beet "+t.Id);
+                }
+                count++;
+            }finally{expected.Free();}
+        }
+        Must(count>=2,"Pflanzen im Sommergarten");
+        GD.Print($"OK BEETSTAND · {count} Kulturen im Schaugarten mit gespeichertem Hof verglichen, Bodenhöhe im Freiland");
+    }
+
     // Isolated inputs for a renderer check. No polling of personal profiles.
     void FixtureMotion()
     {
@@ -85,4 +107,9 @@ public partial class Main
         }
         GD.Print("OK SOMMERLICHT · Schaugarten, sechs Kameras, Morgen bis Abend, Sonne, Regen, Wolken, Dunst und Schnee");
     }
+}
+
+public partial class WorldView
+{
+    internal Mesh CropLayer(int id)=>specimens[id].Mesh.Mesh;
 }

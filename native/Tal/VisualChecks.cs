@@ -7,7 +7,7 @@ public partial class Main
     IEnumerable<int> GraphicsChecks()
     {
         SolarChecks();
-        SurfaceChecks();SpecimenChecks();
+        SurfaceChecks();CropVariantChecks();SpecimenChecks();
         Open("");yield return 0;
         byte[] before=ValleyStore.Encode(V);
         Hit("Menü");yield return 0;
@@ -88,6 +88,7 @@ public partial class Main
             int free=Enumerable.Range(1,3).First(i=>!UsedSlots[i]);
             Hit("Schaugarten "+free);yield return 0;
             Must(Slot==free&&V.F.Day==copy.F.Day&&Store.Load(original).F.Tiles.Count==0,"Unabhängiger Platz");
+            BedPlacementChecks(Store.Load(free));
             FixtureMotion();
             Must(V.Finish().Ok&&Save(false)&&Store.Load(Slot).F.Day==copy.F.Day+1,"Schaugarten weiterspielen");
             Open("");yield return 0;

@@ -37,6 +37,14 @@ public partial class Main
     IEnumerable<int> VisualBenchmark()
     {
         Must(Testing && profiling, "Isolierter Vergleich");
+        // Windows can reduce the requested client area to leave room for the title bar.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-1080p")){
+            var size=new Vector2I(1920,1080);
+            DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.Borderless,true);
+            DisplayServer.WindowSetSize(size);
+            yield return 0;
+            Must(DisplayServer.WindowGetSize()==size,"Messfenster benötigt 1920 × 1080 Pixel");
+        }
         var initial=ValleyStore.Encode(Valley.Create(263));
         var grown=ReferenceGarden();
         string directory=QaDir;

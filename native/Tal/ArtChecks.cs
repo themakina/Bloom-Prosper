@@ -81,6 +81,58 @@ public partial class Main
         GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K/2K-Texturen mit Farbe, Normalen und Rauheit");
     }
 
+    void CropVariantChecks()
+    {
+        foreach(uint seed in new uint[]{0,263,uint.MaxValue})
+        for(int x=-5;x<=4;x++)for(int z=-5;z<=4;z++){
+            int forms=0;
+            for(int i=0;i<2;i++)for(int j=0;j<2;j++)
+                forms|=1<<Crops.Variant(seed,new(x+i*2,z+j*2));
+            Must(forms==15,"Wiederholung im Beetquadrat");
+        }
+        int samples=0;
+        foreach(string key in CropsList){
+            var shapes=new HashSet<Vector3>();
+            for(int v=0;v<4;v++){
+                var bed=Crops.Model(key,4,false,false,v,-2);
+                var copy=Crops.Model(key,4,true,true,v,-2);
+                try{
+                    var mesh=bed.GetNode<MeshInstance3D>("Kultur").Mesh;
+                    Must(shapes.Add(mesh.GetAabb().Size),"Doppelte Wuchsform "+key+" "+v);
+                    Must(mesh==copy.GetNode<MeshInstance3D>("Kultur").Mesh,
+                        "Feuchte oder Beikraut ändert die Modellvariante "+key+" "+v);
+                    if(key is "tomato" or "berry")FoliageChecks(key,v,mesh);
+                    samples++;
+                }finally{copy.Free();bed.Free();}
+            }
+        }
+        GD.Print($"OK BEETVARIANTEN · {samples} Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle");
+        GD.Print("OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife");
+    }
+
+    void FoliageChecks(string key,int variant,Mesh mature)
+    {
+        static Vector3[] Leaves(Mesh mesh)
+        {
+            using var arrays=mesh.SurfaceGetArrays(0);
+            var vertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var tags=arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
+            return vertices.Where((_,i)=>tags[i].X==1).ToArray();
+        }
+        var crown=Leaves(mature);
+        foreach(var (stage,scale) in new[]{(2,.655f),(3,.875f)}){
+            var bed=Crops.Model(key,stage,false,false,variant,-2);
+            try{
+                var shoots=Leaves(bed.GetNode<MeshInstance3D>("Kultur").Mesh);
+                Must(shoots.Length>0&&shoots.Length==crown.Length,"Blattverlust "+key);
+                // Compare positions relative to the first leaf, independent of soil height.
+                for(int i=1;i<shoots.Length;i++)
+                    Must((shoots[i]-shoots[0]).DistanceTo((crown[i]-crown[0])*scale)<.0001f,
+                        "Blattsprung "+key+" Stufe "+stage);
+            }finally{bed.Free();}
+        }
+    }
+
     void SpecimenChecks()
     {
         var before=ValleyStore.Encode(V);

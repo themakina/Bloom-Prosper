@@ -22,6 +22,8 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 
 [Eigene Terrasse bauen](#eine-terrasse-anlegen) · [Wann muss ich trotz Regen gießen?](#wann-muss-ich-trotz-regen-gießen)
 
+**In Entwicklung** · Zoome im Sommergarten an die Tomaten und Erdbeeren heran. Die Tomaten tragen ihre Früchte an seitlichen Rispen. Bei den Erdbeeren biegen sich die Stiele zum Boden. Ob du ernten kannst, zeigt die Aktion am Beet. Die sichtbaren Früchte lassen sich nicht einzeln pflücken.
+
 ## Pflanzen und Wasser
 
 ### Welche Pflanzdichte passt zum Beet?
