@@ -34,6 +34,7 @@ public partial class Main
 
 public partial class Hud
 {
+    int picturePage;
     void LiveMeter()
     {
         var m=App.Meter;
@@ -57,16 +58,18 @@ public partial class Hud
             int level=i;
             Button(281+262*i,187,250,47,VisualSettings.Names[i],()=>{cfg.Preset(level);App.ApplyGraphics();},cfg.Profile==i,control:"Grafik "+i);
         }
-        for(int i=0;i<VisualSettings.Choices.Length;i++)
+        Button(281,139,160,36,"Grundlagen",()=>picturePage=0,picturePage==0,size:16,control:"Bildseiten 0");
+        Button(452,139,192,36,"Welt und Effekte",()=>picturePage=1,picturePage==1,size:16,control:"Bildseiten 1");
+        for(int i=picturePage*12;i<Math.Min(VisualSettings.Choices.Length,(picturePage+1)*12);i++)
         {
             var (caption,labels)=VisualSettings.Choices[i];
             var key=(VisualSettings.Key)i;
-            int x=281+(i/6)*533,y=261+56*(i%6),index=i;
+            int x=281+(i%12/6)*533,y=261+56*(i%6),index=i;
             T(caption,x,y+19,186,18,Ink);
             Choice("bild."+i,x+190,y,210,labels,cfg[key],chosen=>{
                 cfg.Select(index,chosen);
                 App.ApplyGraphics();
-            },caption+" ändern. Die Auswahl wird sofort angewendet.");
+            },VisualSettings.Hint(key));
             Button(x+407,y,93,37,"Standard",()=>{cfg.Reset(index);App.ApplyGraphics();},size:15,control:"Standard "+i);
         }
         DrawLine(new(280,606),new(1319,606),Line,1.5f);

@@ -54,10 +54,18 @@ public partial class WorldView : Node3D
             var person=new Person();AddChild(person);person.Build(a.Id==0?v.S.Male:a.Id is 3 or 5,a.Id);
             people.Add(person);
         }
-        var dir=Locate(v.Market).Normalized();
-        Yaw=angle=Mathf.Atan2(dir.X,dir.Z)-2.36f;
-        Distance=radius=35;Pitch=elevation=.596f;
-        Look=Target=dir*3+new Vector3(-1,0,-1);
+        // A new farm always has a south-facing entrance. Compose around that
+        // door and the working area, independently of the town's orientation.
+        if(v.F.Day==1&&v.F.Tiles.Count==0){
+            Yaw=angle=-.555f;
+            Distance=radius=26.5f;Pitch=elevation=.543f;
+            Look=Target=Locate(v.Home)+new Vector3(2.4f,0,5.15f);
+        }else{
+            var dir=Locate(v.Market).Normalized();
+            Yaw=angle=Mathf.Atan2(dir.X,dir.Z)-2.36f;
+            Distance=radius=35;Pitch=elevation=.596f;
+            Look=Target=dir*3+new Vector3(-1,0,-1);
+        }
         Refresh(v);Camera(v,0,true);Display(v,0,false);
     }
     public void Redress(Valley v){

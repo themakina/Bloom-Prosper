@@ -6,6 +6,7 @@ public partial class Main
 {
     IEnumerable<int> GraphicsChecks()
     {
+        SolarChecks();
         Open("");yield return 0;
         byte[] before=ValleyStore.Encode(V);
         Hit("Menü");yield return 0;
@@ -35,6 +36,7 @@ public partial class Main
         var defaults=Graphics.Copy();
         for(int i=0;i<defaults.Length;i++)
         {
+            if(i%12==0){Hit("Bildseiten "+i/12);yield return 0;}
             int next=(defaults[i]+1)%VisualSettings.Choices[i].Labels.Length;
             Ui.Widget<OptionButton>("bild."+i).EmitSignal(OptionButton.SignalName.ItemSelected,next);
             yield return 0;
@@ -87,6 +89,6 @@ public partial class Main
             Must(V.Finish().Ok&&Save(false)&&Store.Load(Slot).F.Day==copy.F.Day+1,"Schaugarten weiterspielen");
             GD.Print("OK SCHAUGARTEN · über Menü gestartet, erster Tageswechsel, gespeichert, ursprünglicher Hof intakt");
         }
-        GD.Print("OK GRAFIK · 4 Profile · 12 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON");
+        GD.Print("OK GRAFIK · 4 Profile · 24 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON");
     }
 }

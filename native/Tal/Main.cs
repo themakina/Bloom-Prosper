@@ -412,9 +412,9 @@ public partial class Main:Node3D
         Act(V.Area(Tool,start,end,Crop,Density,Tool=="water"?IrrigationGoal:100));
     }
     internal void SwitchPhoto(){
-        if(Photo){Photo=false;Ui.Visible=true;padDrag=orbit=pan=false;Ui.QueueRedraw();return;}
+        if(Photo){World.Photograph=false;Photo=false;Ui.Visible=true;padDrag=orbit=pan=false;Ui.QueueRedraw();return;}
         Open("");pressWorld=false;Drag=null;Ui.ClearCursor();ShowPlan();
-        Ui.Visible=false;Photo=true;
+        Ui.Visible=false;World.Photograph=true;Photo=true;
     }
     public override void _Input(InputEvent e){
         if(leaving||V==null||Testing&&!QaInput)return;

@@ -5,49 +5,70 @@ namespace Tal;
 public partial class WorldView
 {
     int waterDetail;
-    internal int DrawnGrass => land.DrawnGrass;
+    internal int DrawnGrass=>land.DrawnGrass;
     float overcast=-1;
     float mist;
+    int lightQuality=1;
+    internal bool Photograph;
+    readonly LensPass lens=new();
+
     internal void ApplyVisuals(VisualSettings settings)
     {
         waterDetail=settings[Choice.Water];
+        lightQuality=settings[Choice.Lighting];
         sun.DirectionalShadowMaxDistance=settings[Choice.Distance] switch{0=>38,1=>72,2=>105,_=>145};
-        sun.DirectionalShadowBlendSplits=settings[Choice.Shadows]>=2;
-        sun.ShadowBias=.06f;
-        sun.ShadowNormalBias=1.28f;
+        sun.DirectionalShadowBlendSplits=lightQuality>=1;
+        sun.DirectionalShadowSplit1=.095f;
+        sun.DirectionalShadowSplit2=.265f;
+        sun.DirectionalShadowSplit3=.55f;
+        sun.DirectionalShadowFadeStart=.81f;
+        sun.ShadowBias=.046f;
+        sun.ShadowNormalBias=1.21f;
+        sun.ShadowBlur=lightQuality switch{0=>.85f,1=>1f,2=>1.15f,_=>1.24f};
+        if(RenderingServer.GetCurrentRenderingMethod()!="gl_compatibility")
+            RenderingServer.DirectionalSoftShadowFilterSetQuality((RenderingServer.ShadowQuality)(lightQuality+2));
         env.FogEnabled=settings[Choice.Fog]!=0;
+        env.FogSkyAffect=.38f;
+        env.FogSunScatter=.115f;
+        env.FogHeight=1.35f;
+        env.GlowEnabled=settings[Choice.Glow]>0;
+        env.GlowIntensity=settings[Choice.Glow]==1?.19f:.34f;
+        env.GlowHdrThreshold=.87f;
+        env.GlowBloom=.012f;
+        Eye.Far=settings[Choice.View] switch{0=>210,1=>360,2=>465,_=>550};
         weather.Configure(settings[Choice.Weather],settings[Choice.Clouds]!=0);
         land.Density(settings[Choice.Grass]);
+        lens.Configure(Eye,settings);
     }
 
-    // A continuous sun arc. Colour, direction, fill and fog share the same
-    // clock. The view never changes biological shading, weather or water.
     float Illuminate(Valley v,float hour,float dt)
     {
-        var sky=v.F.Weather;
-        float cover=sky switch{"rain"=>.95f,"mist"=>.8f,"cloud"=>.62f,"snow"=>.86f,_=>.06f};
-        float amount=sky=="mist"?1:0;
+        float cover=v.F.Weather switch{"rain"=>.95f,"mist"=>.8f,"cloud"=>.62f,"snow"=>.86f,_=>.06f};
+        float amount=v.F.Weather=="mist"?1:0;
         bool first=overcast<0;
         overcast=first?cover:Mathf.MoveToward(overcast,cover,dt*.48f);
         mist=first?amount:Mathf.MoveToward(mist,amount,dt*.4f);
-        float angle=(hour-5.3f)*Mathf.Pi/14;
-        float height=hour is >=5.3f and <=19.3f?Mathf.Max(0,Mathf.Sin(angle)):0;
-        float light=Mathf.SmoothStep(4.6f,7.4f,hour)*(1-Mathf.SmoothStep(17.4f,20.2f,hour));
-        float warmth=Mathf.SmoothStep(.035f,.42f,height)*(1-Mathf.SmoothStep(.44f,.86f,height))*(1-overcast);
-        float amber=Mathf.SmoothStep(4.9f,5.95f,hour)*(1-Mathf.SmoothStep(18.8f,19.8f,hour))*
-            (1-Mathf.SmoothStep(.21f,.64f,height))*(1-.76f*overcast);
-        float direction=Math.Clamp((hour-5.3f)/14,0,1);
-        sun.RotationDegrees=new(-9-52*height,-76+direction*163,0);
-        sun.LightEnergy=(.25f+.94f*Mathf.Sqrt(height))*light*(1-.79f*overcast);
-        sun.LightColor=new Color("fff7e7").Lerp(new Color("ffae68"),amber).Lerp(new Color("ebf2ff"),overcast*.7f);
-        sun.ShadowOpacity=.87f-.3f*overcast;
-        env.AmbientLightEnergy=.245f+.37f*light+.078f*overcast*light;
-        env.AmbientLightColor=new Color("91afd7").Lerp(new Color("d4e2f0"),light).Lerp(new Color("ffdab6"),.26f*warmth);
-        env.BackgroundColor=new Color("132541").Lerp(new Color("a6d2ed"),light)
-            .Lerp(new Color("f6b47a"),.63f*amber).Lerp(new Color("acb9c2"),overcast*.7f*light);
-        env.FogLightColor=new Color("263754").Lerp(new Color("c6d9e1"),light)
-            .Lerp(new Color("ffbe87"),.6f*amber).Lerp(new Color("bbc7cf"),light*.64f*overcast);
-        env.FogDensity=.00185f+.0017f*overcast+.0071f*mist+.00082f*warmth;
-        return light;
+        var sky=SolarCycle.At(v.F.Season,v.F.Date,v.F.Options.Length,hour);
+        float day=sky.Day;
+        float gold=sky.Amber*(1-.79f*overcast);
+        sun.Rotation=sky.Angles;
+        sun.LightEnergy=sky.Beam(overcast);
+        sun.LightColor=new Color("ffefd8").Lerp(new Color("ffbe84"),gold)
+            .Lerp(new Color("e2ecff"),overcast*.74f).Lerp(new Color("91b9ff"),sky.Moon);
+        sun.ShadowEnabled=sun.LightEnergy>.022f&&(lightQuality!=0||sky.Moon<.2f);
+        sun.ShadowOpacity=.84f-.28f*overcast;
+        // A cool hemispherical fill preserves the difference between lit and shaded walls.
+        env.AmbientLightEnergy=.235f+.345f*day+.105f*gold+.142f*overcast*day+.048f*sky.BlueHour;
+        env.AmbientLightColor=new Color("819fcd").Lerp(new Color("c7dcf3"),day)
+            .Lerp(new Color("b0b3d3"),sky.BlueHour*.6f).Lerp(new Color("dfd0c3"),.34f*gold);
+        env.BackgroundColor=new Color("0d1c39").Lerp(new Color("72b6da"),day)
+            .Lerp(new Color("ffb584"),.64f*gold).Lerp(new Color("a6b5c3"),overcast*.82f*day);
+        env.FogLightColor=new Color("253c60").Lerp(new Color("bfd8e1"),day)
+            .Lerp(new Color("efb083"),.7f*gold).Lerp(new Color("afbec8"),day*.72f*overcast);
+        env.FogDensity=.00128f+.00145f*overcast+.0068f*mist+.00058f*gold;
+        env.FogHeightDensity=.0085f*mist+sky.Morning*.00085f*(1-.6f*overcast);
+        weather.SkyLight(sky,overcast,Eye.Far);
+        lens.Frame(Eye,radius,Photograph,dt);
+        return day;
     }
 }

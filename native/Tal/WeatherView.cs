@@ -207,7 +207,7 @@ public partial class WeatherView : Node3D
         var points=new Vector3[2*(segments+1)];
         var uv=new Vector2[points.Length];
         var indices=new int[segments*6];
-        float radius=eye.Far*.85f;
+        const float radius=530*.82f;
         for(int i=0;i<=segments;i++){
             float t=(float)i/segments;
             int k=i*2,j=i*6;
@@ -231,9 +231,15 @@ public partial class WeatherView : Node3D
         render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
         uniform sampler2D field : repeat_enable, filter_linear_mipmap;
         uniform float clock;
+        uniform vec3 sun_dir;
+        uniform vec4 sky_time;
+        uniform float overcast;
         uniform float coverage;
         uniform float daylight;
         void fragment() {
+            vec3 ray=normalize(-(INV_VIEW_MATRIX*vec4(VIEW,0.)).xyz);
+            float horizon=clamp(1.-ray.y*3.1,0.,1.);
+            float sun=max(0.,dot(ray,sun_dir));
             vec2 uv = vec2(UV.x, UV.y*.93);
             float phase = clock/240.;
             vec2 base = texture(field,uv - vec2(phase,0.)).rg;
@@ -247,8 +253,21 @@ public partial class WeatherView : Node3D
             vec3 low = mix(vec3(.075,.112,.187),vec3(.586,.662,.73),daylight);
             float light = clamp(1.07-coverage*.72 + shading-.51*(density-.44),0.,1.);
             vec3 tint = mix(low,top,light) + vec3(.18,.05,-.027)*daylight*(1.-daylight)*4.;
-            ALBEDO = OUTPUT_IS_SRGB ? tint : pow(tint,vec3(2.2));
-            ALPHA = .91*clouds*smoothstep(0.,.175,UV.y)*(1.-smoothstep(.56,1.,UV.y));
+            float rim=sky_time.y*(1.-overcast);
+            vec3 air=mix(vec3(.033,.077,.156),vec3(.39,.67,.842),sky_time.x);
+            air=mix(air,vec3(.54,.62,.75),sky_time.z*.66);
+            air=mix(air,vec3(.86,.819,.72),horizon*sky_time.x*.63);
+            air=mix(air,vec3(1.,.61,.26),rim*(.25+.74*pow(sun,5.)));
+            vec2 sky_cell=floor(uv*vec2(330.,215.));
+            float pin=fract(sin(dot(sky_cell,vec2(62.21,17.13)))*12437.21);
+            air+=step(.997,pin)*sky_time.w*.61*smoothstep(.03,.20,ray.y);
+            vec3 disc=mix(vec3(1.,.81,.49),vec3(.70,.84,1.),sky_time.w);
+            air+=disc*(pow(sun,135.)*.38+pow(sun,6800.)*.86)*(1.-overcast);
+            tint=mix(tint,vec3(1.,.75,.54),rim*light*.49);
+            float opacity=smoothstep(.02,.14,UV.y)*(1.-smoothstep(.67,1.,UV.y));
+            vec3 sky=mix(air,tint,clouds*.94);
+            ALBEDO = OUTPUT_IS_SRGB ? sky : pow(sky,vec3(2.2));
+            ALPHA = opacity;
         }
         """;
 }

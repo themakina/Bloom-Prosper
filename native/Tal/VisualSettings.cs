@@ -4,7 +4,8 @@ namespace Tal;
 // This is a device preference, independent of world state and save schema.
 internal sealed class VisualSettings
 {
-    internal enum Key { Grass, Water, Shadows, Distance, Weather, Geometry, Samples, Scale, Fog, Clouds, Limit, Sync }
+    internal enum Key { Grass, Water, Shadows, Distance, Weather, Geometry, Samples, Scale, Fog, Clouds, Limit, Sync,
+        View, Plants, Terrain, Textures, Reflections, Lighting, Particles, Occlusion, Grade, Glow, Focus, Motion }
     internal static readonly string[] Names = ["Niedrig","Mittel","Hoch","Ultra"];
     internal static readonly (string Caption, string[] Labels)[] Choices = [
         ("Wiesendichte", ["Licht","Natürlich","Dicht","Üppig"]),
@@ -18,19 +19,47 @@ internal sealed class VisualSettings
         ("Luftperspektive", ["Aus","An"]),
         ("Wolkenband", ["Aus","An"]),
         ("Bildlimit", ["Offen","30 FPS","60 FPS","90 FPS","120 FPS","144 FPS"]),
-        ("VSync", ["Aus","An"])
+        ("VSync", ["Aus","An"]),
+        ("Sichtweite", ["210 m","360 m","465 m","550 m"]),
+        ("Pflanzendetails", ["Sparsam","Normal","Fein","Sehr fein"]),
+        ("Geländedetails", ["Einfach","Bodenrelief","Ufer & Boden","Feinrelief"]),
+        ("Texturen", ["Sparsam","Normal","Scharf","Sehr scharf"]),
+        ("Spiegelungen", ["Aus","Himmel","Himmel & Ufer","Fein"]),
+        ("Lichtqualität", ["Niedrig","Mittel","Hoch","Ultra"]),
+        ("Umgebung", ["Keine Partikel","Wenige","Natürlich","Dicht"]),
+        ("Kontaktschatten", ["Aus","6 Proben","10 Proben","16 Proben"]),
+        ("Farbkorrektur", ["Neutral","Natürlich","Kräftig"]),
+        ("Leuchtschein", ["Aus","Dezent","Stärker"]),
+        ("Tiefenschärfe", ["Aus","Nur mit F10"]),
+        ("Kameraschwenk", ["Scharf","Leicht verwischt"])
     ];
     static readonly int[][] Defaults = [
-        [0,0,0,0,0,0,0,1,1,0,0,1],
-        [1,1,1,1,1,1,1,2,1,1,0,1],
-        [2,2,2,2,2,2,1,2,1,1,0,1],
-        [3,3,3,3,3,3,2,2,1,1,0,1]
+        [0,0,0,0,0,0,0,1,1,0,0,1, 0,0,0,0,0,0,0,0,0,0,0,0],
+        [1,1,1,1,1,1,1,2,1,1,0,1, 1,1,1,1,1,1,1,1,1,0,0,0],
+        [2,2,2,2,2,2,1,2,1,1,0,1, 2,2,2,2,2,2,2,2,1,1,0,0],
+        [3,3,3,3,3,3,2,2,1,1,0,1, 3,3,3,3,3,3,3,3,1,1,0,0]
     ];
+    internal static string Hint(Key key)=>key switch{
+        Key.View=>"Ab welcher Entfernung die Kamera nichts mehr zeichnet. Eine kurze Sichtweite spart Rechenzeit.",
+        Key.Occlusion=>"Dunklere Übergänge an Kontaktstellen. Mehr Tiefenproben glätten den Schatten und kosten Bildzeit.",
+        Key.Focus=>"Bei F10 bleibt der Zielpunkt scharf. Der Hintergrund wird mit dem Abstand weicher.",
+        Key.Motion=>"Nur beim Drehen der Kamera. Bei stockender Darstellung oder Unwohlsein auf Scharf lassen.",
+        Key.Textures=>"Feine Strukturen von Erde, Rinde und Gebäuden. Bei Flimmern eine weichere Stufe wählen.",
+        Key.Reflections=>"Himmel und angenäherte Uferformen im Wasser. Der Fischbestand bleibt gleich.",
+        Key.Plants=>"Wie nah du sein musst, um Einzelblätter und feine Verzweigungen zu sehen. Der Ertrag bleibt gleich.",
+        Key.Lighting=>"Übergänge der Sonnenschatten und Nachtbeleuchtung. Die Farm verbraucht dadurch keinen zusätzlichen Strom.",
+        Key.Glow=>"Sanftes Streulicht an sehr hellen Rändern. Bei schlechter Lesbarkeit ausschalten.",
+        Key.Particles=>"Dekorative Blätter, Blütenstaub und Insekten. Ohne Einfluss auf Ernte und Bestäubung.",
+        Key.Grade=>"Kontraste und Farbtöne der Spielwelt. Die Schrift und die Menüs behalten ihre Farben.",
+        Key.Terrain=>"Relief von Wiesen und nassen Flächen. Ändert weder die Höhe noch die Bebaubarkeit.",
+        _=>Choices[(int)key].Caption+" ändern. Die Auswahl wird sofort angewendet."
+    };
+
     internal int Profile { get; private set; } = 1;
     readonly int[] values = (int[])Defaults[1].Clone();
     internal int this[Key key] => values[(int)key];
     internal int[] Copy() => (int[])values.Clone();
-    internal string Title => Names[Profile]+(values.SequenceEqual(Defaults[Profile])?"":" · angepasst");
+    internal string Title => Names[Profile]+(values.SequenceEqual(Defaults[Profile])?"":" · individuell angepasst");
 
     internal void Preset(int level)
     {
