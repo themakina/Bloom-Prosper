@@ -42,8 +42,9 @@ foreach (var (name, create) in samples)
     }
     // Only the historic Morgenrunde build used 43 as the numeric ID of Morning.
     // These projections are confined to the comparison. They never touch a save.
-    Verify(morning[name], actions.Take(47).Select(x=>x.Go==Destination.Morning?x with{Go=(Destination)43}:x), "73aa4f0");
-    Verify(previous[name], actions.Where(x=>x.Key!="morning"), "0.2.0.26");
+    var known=actions.Where(x=>x.Key!="nature").ToArray();
+    Verify(morning[name], known.Take(47).Select(x=>x.Go==Destination.Morning?x with{Go=(Destination)43}:x), "73aa4f0");
+    Verify(previous[name], known.Where(x=>x.Key!="morning"), "0.2.0.26");
     count += actions.Length;
 }
 Console.WriteLine($"OK Wegprobe · {samples.Count} Fälle · {count} Einträge · beide Ausgangsstände und unveränderter Hof");

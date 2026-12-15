@@ -23,6 +23,7 @@ internal sealed class PlantSignals
         return sheet=ImageTexture.CreateFromImage(image);
     }
 
+    internal int Wilt(Site site)=>values[4*((int)Math.Floor(site.X+36)+(int)Math.Floor(site.Z+36)*Size)];
     internal void Start()=>current.Clear();
     internal void Sample(Valley v,Tile t,Site site)
     {

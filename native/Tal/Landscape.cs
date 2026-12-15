@@ -247,21 +247,25 @@ public partial class Landscape : Node3D
         shader_type spatial;
         render_mode cull_disabled;
         uniform sampler2D fibres: repeat_enable,filter_linear_mipmap;
-        """+WindField.Code+"""
+        """+WindField.Code+"\n"+TreeFinish.Code+"""
         uniform bool foliage;
         uniform bool evergreen;
         uniform vec4 climate;
         varying vec3 local;
         varying vec3 pigment;
         varying float coverage;
+        varying float foliage_density;
         void vertex(){
             local = VERTEX;
             vec3 tree = MODEL_MATRIX[3].xyz;
             float hue = sin(tree.x*5.31+tree.z*7.7);
             pigment=vec3(1.+hue*.14,1.+hue*.083,1.-hue*.115);
+            foliage_density=1.;
             if(foliage && !evergreen){
+                vec3 phase=phenology(tree.xz);
+                foliage_density=phase.x;
                 vec3 copper=mix(vec3(1.75,.59,.56),vec3(1.54,.99,.51),.5+.5*hue);
-                pigment*=mix(vec3(1.),copper,climate.y);
+                pigment*=mix(vec3(1.),copper,phase.y);
             }
             vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
             vec4 zone=surroundings(p.xz);
@@ -288,6 +292,7 @@ public partial class Landscape : Node3D
         }
         void fragment(){
             vec3 c=COLOR.rgb;
+            float rough=.87;
             if(coverage<.999 && coverage<=fract(52.982*fract(dot(floor(FRAGCOORD.xy),vec2(.06711,.00584))))) discard;
             if(!FRONT_FACING) NORMAL=-NORMAL;
             if(foliage && COLOR.a>.01){
@@ -296,21 +301,20 @@ public partial class Landscape : Node3D
                 vec3 n=texture(fibres,uv*.022,-.65).rgb;
                 vec3 coarse=texture(fibres,uv*.0077).rgb;
                 float field=.43*n.r+.37*coarse.r+.20*n.g;
-                float bare=evergreen?0.:climate.z*.24;
+                float bare=(1.-foliage_density)*.71;
                 if(field<.405+bare) discard;
                 c*=pigment*(.39+.78*field+.38*(n.b-coarse.g));
                 c=mix(c,vec3(.615,.635,.643),climate.z*smoothstep(.45,.87,field)*.82);
                 NORMAL=normalize(NORMAL + (VIEW_MATRIX*vec4(n.r-.5,n.g-.4,n.b-.4,0.)).xyz*1.18);
             } else if(foliage){
-                vec2 uv=vec2(local.x+.76*local.z,.27*local.y);
-                c*=.81+texture(fibres,uv*.12).b*.49;
+                c*=bark(local,VIEW_MATRIX[1].xyz,NORMAL,rough);
             } else {
                 c=mix(c,c*vec3(1.26,.86,.72),climate.y);
                 c=mix(c,vec3(.557,.496,.377),climate.z*.72);
             }
             c*=.70*(1.-.14*climate.w);
             ALBEDO=OUTPUT_IS_SRGB ? c : pow(c,vec3(2.2));
-            ROUGHNESS=.87;
+            ROUGHNESS=rough;
             SPECULAR=.14;
         }
         """;
@@ -320,6 +324,7 @@ public partial class Landscape : Node3D
         var material=new ShaderMaterial { Shader = new Shader { Code=code } };
         if (texture!=null) material.SetShaderParameter("fibres",texture);
         if(code==Meadow||code==Wind||code==Grass)WindField.Bind(material);
+        if(code==Wind)TreeFinish.Bind(material);
         return material;
     }
 

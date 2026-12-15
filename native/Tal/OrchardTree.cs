@@ -14,12 +14,12 @@ public static class OrchardTree
     static V Radial(float a)=>new(Cos(a),0,Sin(a));
     static Color Light(Color c,float k,float wind=0)=>new(c.R*k,c.G*k,c.B*k,wind);
     static readonly Dictionary<(int kind,bool wild),Tree> Models=[];
-    static readonly Dictionary<int,ShaderMaterial> Materials=[];
+    static readonly Dictionary<(int season,int rings,int fruit),ShaderMaterial> Materials=[];
     static readonly Dictionary<string,ArrayMesh> skins=[];
-    sealed record Tree(ArrayMesh Wood, ArrayMesh Leaves, ArrayMesh Bloom, V[] Stems);
+    sealed record Tree(ArrayMesh Wood, ArrayMesh Leaves, ArrayMesh Bloom, ArrayMesh Cut, V[] Stems);
 
     public static Node3D Model(int variant,int age,int apples,int season,bool wild)=>Model(variant,age,apples,season,wild,null);
-    public static Node3D Model(int variant,int age,int apples,int season,bool wild,OrchardSpec? orchard)
+    public static Node3D Model(int variant,int age,int apples,int season,bool wild,OrchardSpec? orchard,int rings=0,int cut=-1)
     {
         int kind=(variant%5+5)%5;
         int stage=Math.Clamp(age,0,3);
@@ -32,13 +32,18 @@ public static class OrchardTree
         float spread=stage switch{0=>.154f,1=>.365f,2=>.68f,_=>1};
         float height=stage switch{0=>.258f,1=>.49f,2=>.74f,_=>1};
         spread*=(float)(orchard?.Crown??1);
+        bool healing=cut is >=0 and <6;
+        float renewal=healing?cut/6f:1;
+        spread*=.71f+.29f*renewal;
+        height*=.78f+.22f*renewal;
         var shape=new V(spread,height,spread);
         void Surface(string name,ArrayMesh mesh,int tint) => result.AddChild(new MeshInstance3D {
-            Name=name, Mesh=mesh, MaterialOverride=Material(tint), Scale=shape, ExtraCullMargin=.13f
+            Name=name, Mesh=mesh, MaterialOverride=Material(tint,tint==-1?rings:0,count), Scale=shape, ExtraCullMargin=.13f
         });
         Surface("Äste",tree.Wood,-1);
+        if(healing)Surface("Schnittstellen",tree.Cut,-4);
         if(season!=3) Surface("Laub",tree.Leaves,season);
-        if(season==0 && !wild && stage>=2 && count==0) Surface("Blüte",tree.Bloom,-1);
+        if(season==0 && !wild && stage>=2 && count==0) Surface("Blüte",tree.Bloom,-2);
         if(count>0) {
             string hue=orchard?.Color??"c01c19";
             if(!skins.TryGetValue(hue,out var apple))skins.Add(hue,apple=Fruit(hue));
@@ -48,7 +53,7 @@ public static class OrchardTree
             for(int i=0;i<count;i++)
                 bunch.SetInstanceTransform(i,new(new Basis(Up,i*Golden),tree.Stems[i]*shape));
             result.AddChild(new MultiMeshInstance3D {
-                Name="Äpfel", Multimesh=bunch, MaterialOverride=Material(-1), ExtraCullMargin=.13f
+                Name="Äpfel", Multimesh=bunch, MaterialOverride=Material(-3,0,count), ExtraCullMargin=.13f
             });
         }
         return result;
@@ -62,38 +67,46 @@ public static class OrchardTree
         foreach(var style in Materials.Values)style.SetShaderParameter("air",air);
     }
 
-    static ShaderMaterial Material(int season)
+    static ShaderMaterial Material(int season,int rings,int fruit)
     {
-        if(Materials.TryGetValue(season,out var material))return material;
+        if(Materials.TryGetValue((season,rings,fruit),out var material))return material;
         material=new ShaderMaterial { Shader=canopyShader??=new Shader { Code=Canopy } };
         WindField.Bind(material);
+        TreeFinish.Bind(material);
+        material.SetShaderParameter("girth",Math.Clamp(rings,0,14)*.029f);
+        material.SetShaderParameter("load_bend",fruit*.015f);
         material.SetShaderParameter("season",season);
         material.SetShaderParameter("air",air);
-        Materials[season]=material;
+        Materials[(season,rings,fruit)]=material;
         return material;
     }
 
     const string Canopy="""
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
-        """+WindField.Code+"""
+        """+WindField.Code+"\n"+TreeFinish.Code+"""
+        uniform float girth;
+        uniform float load_bend;
         uniform int season;
         uniform vec4 air;
         varying float coverage;
         varying vec3 local;
         void vertex(){
+            if(season==-1)VERTEX+=NORMAL*girth*UV.x;
             local=VERTEX;
             vec3 tree=MODEL_MATRIX[3].xyz;
             vec3 world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
             vec4 zone=surroundings(world.xz);
+            vec3 phase=phenology(tree.xz);
             float fruit=float(season<0 && UV.y>1.5);
             float free_end=clamp(COLOR.a,0.,1.);
             float turn=sin(3.35*bp_wind.w+world.z*1.7+world.y*4.2);
-            vec2 stem=breeze(tree,.54,zone.r)*local.y*.009;
+            vec2 stem=breeze(world,.54,zone.r)*max(world.y,0.)*.009;
             vec2 branch=breeze(world,.43-.33*free_end+.11*fruit,zone.r);
             vec2 move=stem+branch*(free_end*.086+.016*fruit);
             move+=vec2(.121,.081)*zone.g*free_end*(1.-smoothstep(.97,2.38,local.y));
             VERTEX.xz+=vec2(dot(MODEL_MATRIX[0].xz,move),dot(MODEL_MATRIX[2].xz,move));
+            VERTEX.y-=load_bend*smoothstep(.64,2.96,world.y);
             VERTEX.y+=free_end*free_end*(turn*.013*length(branch)-.039*air.y-.168*air.w);
             // Fade only obstacles between the eye and the ground target. A tree
             // under inspection remains visible. No per-tree per-frame scripts.
@@ -108,10 +121,15 @@ public static class OrchardTree
             float gate=smoothstep(1.7,2.4,selected)*smoothstep(1.,2.,target_gap);
             float hide=gate*(1.-smoothstep(.41+.022*depth,.56+.026*depth,sight));
             coverage=min(1.-hide,smoothstep(.25,1.13,length(offset)));
+            if(season>=0){
+                float leaf_age=fract(UV.x*13.17);
+                coverage*=smoothstep(leaf_age*.91,.09+leaf_age*.91,phase.x);
+            }
+            if(season==-2)coverage*=phase.z;
             if(season==0) COLOR.rgb*=vec3(1.17,1.13,1.08);
             if(season==2){
                 vec3 rust=mix(vec3(.71,.22,.075),vec3(.92,.66,.145),clamp(.19+UV.x*.84,0.,1.));
-                COLOR.rgb=rust*clamp(COLOR.g*1.65,.43,1.);
+                COLOR.rgb=mix(COLOR.rgb,rust*clamp(COLOR.g*1.65,.43,1.),phase.y);
             }
             COLOR.rgb*=season<0 && UV.y>1.5 ? .96 : .81;
             if(!OUTPUT_IS_SRGB) COLOR.rgb=pow(COLOR.rgb,vec3(2.2));
@@ -121,11 +139,10 @@ public static class OrchardTree
             if(!FRONT_FACING) NORMAL=-NORMAL;
             vec3 ink=COLOR.rgb;
             bool fruit=season<0 && UV.y>1.5;
-            if(season<0 && COLOR.a<.14 && !fruit){
-                float variation=sin(local.z*17.+local.x*22.+local.y*9.);
-                float grain=sin(122.*local.x+66.*local.z+2.7*variation+local.y*2.);
-                float fleck=sin(local.x*217.+local.y*60.-local.z*184.+2.*grain);
-                ink*=.91+.084*grain+.051*fleck+.05*variation;
+            float rough=season<0?.84:.77;
+            if(season==-1){
+                vec3 grain=bark(local,VIEW_MATRIX[1].xyz,NORMAL,rough);
+                ink*=OUTPUT_IS_SRGB?grain:grain*grain;
             }
             if(season>=0) {
                 float vein=pow(max(1.-abs(UV.y),0.),9.);
@@ -136,7 +153,7 @@ public static class OrchardTree
             }
             float frost=air.w*smoothstep(.72,.97,dot(NORMAL,VIEW_MATRIX[1].xyz));
             ALBEDO=mix(ink*(1.-air.y*.078),vec3(.82,.87,.94),frost*.84);
-            ROUGHNESS=(fruit?.39:(season<0?.84:.77))-.18*air.y;
+            ROUGHNESS=(fruit?.39:rough)-.18*air.y;
             SPECULAR=fruit?.39:(season<0?.12:.17);
         }
         """;
@@ -218,7 +235,7 @@ sealed class Nursery
         readonly int kind;
         readonly bool wild,birch;
         readonly Random rng;
-        readonly Geometry wood=new(),leaves=new(),bloom=new();
+        readonly Geometry wood=new(),leaves=new(),bloom=new(),cuts=new();
         readonly V[] stems=new V[6];
         readonly Color bark,green;
         float Range(float low,float high) => low+(high-low)*rng.NextSingle();
@@ -247,8 +264,8 @@ sealed class Nursery
                 float a=i*Tau/sides;
                 var dir=tangent*Cos(a)+bitangent*Sin(a);
                 float hue=shading*Range(.78f,1.08f);
-                int v=wood.Add(from+dir*r,dir,Light(bark,hue,from.Y*.025f));
-                wood.Add(to+dir*end,dir,Light(bark,hue*.95f,to.Y*.025f));
+                int v=wood.Add(from+dir*r,dir,Light(bark,hue,from.Y*.025f),r);
+                wood.Add(to+dir*end,dir,Light(bark,hue*.95f,to.Y*.025f),end);
                 int next=i==sides-1?start:v+2;
                 wood.Face(v,v+1,next+1,detail);wood.Face(v,next+1,next,detail);
             }
@@ -312,8 +329,12 @@ sealed class Nursery
                 Leaf(start,ray,(outward+side*.4f).Normalized(),Light(green,shade*Range(.81f,1.11f)),warmth);
             }
             if(rng.NextSingle()<.61f){
-                Petals(tip+outward*.24f,outward);
-                Petals(tip+outward*.28f+Up*.113f,outward);
+                var a=tip+outward*.147f;
+                var b=a+outward*.038f+Up*.089f;
+                Branch(tip,a,.006f,.003f,3,true);
+                Branch(a,b,.003f,.002f,3,true);
+                Petals(a,outward);
+                Petals(b,outward);
             }
         }
 
@@ -324,6 +345,25 @@ sealed class Nursery
                 var tip=centre+direction*Range(.33f,.57f)+along*.14f+
                     Up*(Range(-.15f,.18f)+(k%2==0?.33f:birch?-.63f:-.34f));
                 Spray(centre,tip,Math.Clamp(hue+Range(-.18f,.18f),0,1));
+            }
+        }
+
+        void Cut(V p,V axis,float radius)
+        {
+            axis=axis.Normalized();
+            var x=axis.Cross(Up).Normalized();
+            var y=x.Cross(axis);
+            var q=p+axis*.211f;
+            int cap=cuts.Add(q,axis,new("f4c478"));
+            for(int k=0;k<9;k++){
+                var dir=x*Cos(k*Tau/8)+y*Sin(k*Tau/8);
+                int a=cuts.Add(p+dir*radius,dir,bark);
+                cuts.Add(q+dir*radius*.81f,dir,bark);
+                cuts.Add(q+dir*radius*.81f,axis,new("c6854a"));
+                if(k>0){
+                    cuts.Quad(a-3,a-2,a+1,a);
+                    cuts.Face(cap,a-1,a+2);
+                }
             }
         }
 
@@ -353,6 +393,7 @@ sealed class Nursery
                 var end=joint+outward*(radius*.42f)+Up*Range(.28f,.62f);
                 float branch=width*(.64f-.4f*t);
                 Branch(centre, joint,branch,branch*.63f,7);
+                if(i%2==0)Cut(joint,tangent+outward*.39f+Up*.77f,branch*.52f);
                 Branch(joint-outward*.041f,end,branch*.68f,branch*.38f);
                 for(int k=-1;k<=1;k++){
                     var begin=k==0?end:joint.Lerp(end,.29f);
@@ -386,7 +427,7 @@ sealed class Nursery
             }
             var scale=new V(radiusTarget/Sqrt(maximum),top/height,radiusTarget/Sqrt(maximum));
             for(int i=0;i<stems.Length;i++)stems[i]*=scale;
-            return new(wood.Bake(scale),leaves.Bake(scale),bloom.Bake(scale),stems);
+            return new(wood.Bake(scale),leaves.Bake(scale),bloom.Bake(scale),cuts.Bake(scale),stems);
         }
     }
 }

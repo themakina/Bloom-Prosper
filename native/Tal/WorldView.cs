@@ -233,8 +233,12 @@ public partial class WorldView : Node3D
             int stock=home?v.AddressOf(b).ModelKey:b.Kind=="border"?v.F.Season*3+b.Id%3:b.Id==sale?.Id?sale.Units:0;
             if(b.Kind=="shed")stock=b.Bays+3*b.ExtraRows+(v.Cold(b.Id) is {} room?room.Solar?18:9:0);
             var orchard=b.Kind=="apple"?v.Fruit(b.Id):null;
+            int rings=orchard==null?0:Math.Clamp((orchard.Days-9)*2/(v.F.Options.Length*3),0,14);
+            int cut=orchard==null?-1:v.SincePruning(b.Id);
+            if(cut>=6)cut=-1;
             int mask=LinkMask(b,lanes);
             string key=$"{(b.Kind=="hut"?v.Bin==null?0:v.Bin.Ready?3:v.Bin.Running?2:1:0)}:{(b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true)}:{b.Extension}:{b.ExtraRows}:{b.Skew}:{b.Pavers}:{mask}:{(b.Kind is "wood" or "apple" or "pot"?v.F.Season:0)}:{b.Cultivar}:{orchard?.Stage}:{orchard?.Fruit}:{b.At}:{b.Dir}:{bed?.Crop}:{bed?.Density}:{stage}:{bed?.Weed}:{stock}:{(b.Id==sale?.Id?sale.K:"")}";
+            if(orchard!=null)key+=$":{rings}:{cut}";
             if(b.Kind=="yard"){
                 var plan=v.ConstructionPlan(b);
                 key+=$":yard:{plan.Step}:{plan.Parts.Sum(p=>p.Staged)}";
@@ -259,7 +263,7 @@ public partial class WorldView : Node3D
             }
             Node3D model=b.Kind switch {
                 "path" or "fence"=>Lanes.Model(b,mask,v.S.Terrain),
-                "wood" or "apple"=>OrchardTree.Model(b.Id%5,orchard?.Stage??3,orchard?.Fruit??0,v.F.Season,b.Kind=="wood",Valley.Variety(b)),
+                "wood" or "apple"=>OrchardTree.Model(b.Id%5,orchard?.Stage??3,orchard?.Fruit??0,v.F.Season,b.Kind=="wood",Valley.Variety(b),rings,cut),
                 "bed"=>new Node3D(),
                 "pot"=>Architecture.Tub(b,v.F.Season),
                 "yard"=>Architecture.SiteWork(b,v.ConstructionPlan(b)),
