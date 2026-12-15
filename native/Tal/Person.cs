@@ -404,7 +404,7 @@ public partial class Person : Node3D
         if(!equipment.TryGetValue(kind,out var model)){
             var m=new Skin();
             switch(kind){
-                case "mow":case "prune":GardenTool(m,kind);break;
+                case "mow":case "prune":case "companion":GardenTool(m,kind);break;
                 case "egg":m.Egg(0,0,0,0);break;
                 case "jam":case "sauce":m.Preserve(0,0,0,kind=="sauce");break;
                 case "rod":
@@ -695,6 +695,10 @@ public partial class Person : Node3D
             if(action=="hen_water")position.Y+=.318f*envelope;
             can.Transform=new(Pitch(action=="fill"?.015f:.08f+(action=="hen_water"?.72f:1.01f)*envelope),position);
         }
+        if(tending)Tend(action,p,envelope);
+        bool held=tending||dig||watering;
+        SetGrasp(held||loaded||picking||build);
+        if(held)FitHands(action,tending?implement:dig?hoe:can,spine,shoulder,blend);
         for(int j=0;j<drops.Length;j++){
             var drop=drops[j];
             drop.Visible=(grain||!details&&Dose>0&&action is "water" or "hen_water")&&envelope>.85f;
@@ -706,7 +710,6 @@ public partial class Person : Node3D
             drop.Position=new(spout.X+(grain?(j-2)*.049f*f:0),.044f+(spout.Y-.044f)*(1-f*f),spout.Z+(grain?.48f:.18f)*f);
         }
 
-        if(tending)Tend(action,p,envelope);
         Vector3 gripShift=default;
         for(int i=0;i<2;i++){
             int side=i*2-1;
@@ -746,8 +749,6 @@ public partial class Person : Node3D
                     -.142f+.057f*MathF.Sin(5.6f*part),.332f+.044f*MathF.Cos(3*part)),gesture);
             if(wheeling)palm=cart!.Transform*frame.Transform*new Vector3(side*.249f,.617f,-.613f);
             else if(loaded)palm=basket.Transform*new Vector3(side*.215f,.032f,0);
-            if(dig)palm=hoe.Transform*new Vector3(0,i==0?.784f:1.032f,0);
-            if(watering)palm=can.Transform*(i==0?new Vector3(-.08f,.23f,.008f):new Vector3(.021f,.112f,-.208f));
             if(build&&i==0)palm=mallet.Position;
             if(action=="water_sample"&&i==0)palm=implement.Position;
             else if(action=="fish_catch"){
@@ -817,9 +818,9 @@ public partial class Person : Node3D
                 if(action!="harvest")palm=palm.Lerp(reach,envelope);
                 if(action=="sow"&&i==1)palm=packet.Position;
             }
-            if(tending)palm=ToolGrip(action,side);
+            if(held)palm=WorkGrip(action,side);
             if(shopping is {} push&&action is "walk" or "idle")palm=CartContact(push,side,palm);
-            var grasp=pair.Grip=blend<1?pair.FromGrip.Lerp(palm,blend):palm;
+            var grasp=pair.Grip=!held&&blend<1?pair.FromGrip.Lerp(palm,blend):palm;
             gripShift+=(grasp-palm)*.5f;
             Reach(pair.Sleeve,pair.Arm,start,grasp,new Vector3(side*.34f,-.47f,-.83f),.307f,.317f);
         }

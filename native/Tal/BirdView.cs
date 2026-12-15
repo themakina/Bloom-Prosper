@@ -241,7 +241,7 @@ public partial class BirdView : Node3D
             float walk=0;
             if(brood){
                 // Incubation reserves the nest. Its egg does not belong to the market stock.
-                visit=-1;repose=0;serving=0;sip=0;
+                visit=-1;repose=0;serving=0;sip=contactPhase=0;
                 spot=next=-1;
                 Root.Position=Nest;
                 yaw=.12f;
@@ -317,10 +317,10 @@ public partial class BirdView : Node3D
             float neckPitch=dip*(variant==4?1.72f:1.86f)+.085f*sway+.02f*breathing*(1-dip);
             var look=Yaw((.32f*MathF.Sin(2.23f*clock)+.14f*MathF.Sin(5.8f*clock))*(1-dip));
             look=Yaw(repose*(Id%2==0?1.94f:-1.94f))*look;
-            neckPitch+=repose*1.13f;
+            var face=look*Pitch(dip*1.35f+.052f*breathing+.62f*repose)*new Basis(Front,.062f*MathF.Sin(clock*2.7f));
+            neckPitch=NeckAngle(neckPitch+repose*1.13f,pivot,face);
             neck.Transform=new(look*Pitch(neckPitch),pivot);
             var headAt=neck.Transform*new Vector3(0,.142f,.063f);
-            var face=look*Pitch(dip*1.35f+.052f*breathing+.62f*repose)*new Basis(Front,.062f*MathF.Sin(clock*2.7f));
             head.Transform=new(variant==4?face.Scaled(Vector3.One*1.37f):face,headAt);
 
             left.Visible=right.Visible=!brood&&repose<.83f;

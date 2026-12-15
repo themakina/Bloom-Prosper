@@ -7,7 +7,7 @@ using static System.MathF;
 namespace Tal;
 
 /// <summary>Visualisation only. The farm supplies the living tree and the count of saleable fruit.</summary>
-public static class OrchardTree
+public static partial class OrchardTree
 {
     static readonly V Up=V.Up;
     const float Golden=2.39996323f;
@@ -48,15 +48,24 @@ public static class OrchardTree
             string hue=orchard?.Color??"c01c19";
             if(!skins.TryGetValue(hue,out var apple))skins.Add(hue,apple=Fruit(hue));
             var bunch=new MultiMesh {
-                TransformFormat=MultiMesh.TransformFormatEnum.Transform3D, Mesh=apple, InstanceCount=count
+                TransformFormat=MultiMesh.TransformFormatEnum.Transform3D, Mesh=apple, UseCustomData=true, InstanceCount=count
             };
-            for(int i=0;i<count;i++)
-                bunch.SetInstanceTransform(i,new(new Basis(Up,i*Golden),tree.Stems[i]*shape));
+            for(int i=0;i<count;i++){
+                var stem=Socket(kind,i,shape,wild);
+                bunch.SetInstanceTransform(i,stem);
+                bunch.SetInstanceCustomData(i,new(stem.Origin.Y/8,Wind.Noise(91,i,kind),0,0));
+            }
             result.AddChild(new MultiMeshInstance3D {
                 Name="Äpfel", Multimesh=bunch, MaterialOverride=Material(-3,0,count), ExtraCullMargin=.13f
             });
         }
         return result;
+    }
+
+    internal static Transform3D Socket(int kind,int i,V shape,bool wild=false)
+    {
+        float size=.88f+.19f*Wind.Noise(557,kind,i);
+        return new(new Basis(Up,i*Golden).Scaled(V.One*size),Models[(kind,wild)].Stems[i]*shape);
     }
 
     static Vector4 air=new(.48f,0,0,0);
@@ -84,7 +93,7 @@ public static class OrchardTree
     const string Canopy="""
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
-        """+WindField.Code+"\n"+TreeFinish.Code+"""
+        """+WindField.Code+"\n"+TreeFinish.Code+"\n"+FruitFinish.Water+"""
         uniform float girth;
         uniform float load_bend;
         uniform int season;
@@ -96,18 +105,31 @@ public static class OrchardTree
             local=VERTEX;
             vec3 tree=MODEL_MATRIX[3].xyz;
             vec3 world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
-            vec4 zone=surroundings(world.xz);
+            bool pendant=season==-3;
+            vec3 joint=pendant?tree:world;
+            float level=pendant?INSTANCE_CUSTOM.r*8.:max(0.,world.y-tree.y);
+            vec4 zone=surroundings(joint.xz);
             vec3 phase=phenology(tree.xz);
-            float fruit=float(season<0 && UV.y>1.5);
-            float free_end=clamp(COLOR.a,0.,1.);
-            float turn=sin(3.35*bp_wind.w+world.z*1.7+world.y*4.2);
-            vec2 stem=breeze(world,.54,zone.r)*max(world.y,0.)*.009;
-            vec2 branch=breeze(world,.43-.33*free_end+.11*fruit,zone.r);
-            vec2 move=stem+branch*(free_end*.086+.016*fruit);
-            move+=vec2(.121,.081)*zone.g*free_end*(1.-smoothstep(.97,2.38,local.y));
-            VERTEX.xz+=vec2(dot(MODEL_MATRIX[0].xz,move),dot(MODEL_MATRIX[2].xz,move));
-            VERTEX.y-=load_bend*smoothstep(.64,2.96,world.y);
-            VERTEX.y+=free_end*free_end*(turn*.013*length(branch)-.039*air.y-.168*air.w);
+            float free_end=season==-1||pendant?clamp(level*.024,0.,.23):clamp(COLOR.a,0.,1.);
+            float turn=sin(3.35*bp_wind.w+joint.z*1.7+joint.y*4.2);
+            vec2 stem=breeze(joint,.54,zone.r)*level*.009;
+            vec2 branch=breeze(joint,.43-.33*free_end,zone.r);
+            vec2 move=stem+branch*free_end*.086;
+            move+=vec2(.121,.081)*zone.g*free_end*(1.-smoothstep(.97,2.38,level));
+            float fall=free_end*free_end*(turn*.013*length(branch)-.039*air.y-.168*air.w);
+            fall-=load_bend*smoothstep(.64,2.96,level);
+            if(pendant){
+                vec2 swing=branch*.134+vec2(.042,-.033)*sin(4.61*bp_wind.w+19.*INSTANCE_CUSTOM.g);
+                float lever=max(0.,-local.y);
+                move+=swing*lever;
+                fall+=lever*dot(swing,swing)*.5;
+                COLOR.rgb*=vec3(1.,.91+.18*INSTANCE_CUSTOM.g,.99);
+            }
+            // Fruit and branch use different bases. Apply the same motion in
+            // world metres at their join, including on a young or pruned tree.
+            vec3 scale2=vec3(dot(MODEL_MATRIX[0].xyz,MODEL_MATRIX[0].xyz),
+                dot(MODEL_MATRIX[1].xyz,MODEL_MATRIX[1].xyz),dot(MODEL_MATRIX[2].xyz,MODEL_MATRIX[2].xyz));
+            VERTEX+=transpose(mat3(MODEL_MATRIX))*vec3(move.x,fall,move.y)/max(scale2,vec3(.001));
             // Fade only obstacles between the eye and the ground target. A tree
             // under inspection remains visible. No per-tree per-frame scripts.
             vec3 eye=MAIN_CAM_INV_VIEW_MATRIX[3].xyz;
@@ -139,7 +161,7 @@ public static class OrchardTree
             if(!FRONT_FACING) NORMAL=-NORMAL;
             vec3 ink=COLOR.rgb;
             bool fruit=season<0 && UV.y>1.5;
-            float rough=season<0?.84:.77;
+            float rough=fruit?.39:season<0?.84:.77;
             if(season==-1){
                 vec3 grain=bark(local,VIEW_MATRIX[1].xyz,NORMAL,rough);
                 ink*=OUTPUT_IS_SRGB?grain:grain*grain;
@@ -151,9 +173,19 @@ public static class OrchardTree
                 BACKLIGHT=ink*.18;
                 ink+=vec3(.043,.061,.019)*pow(1.-clamp(abs(dot(VIEW,NORMAL)),0.,1.),3.);
             }
+            if(fruit&&length(VERTEX)<10.){
+                float spots=sin(local.x*821.+local.z*603.)*cos(local.y*953.-local.z*517.);
+                float stripe=sin(93.*local.x+87.*local.z+sin(local.y*65.));
+                float stem_end=smoothstep(-.129,-.045,local.y);
+                ink=mix(ink,vec3(.74,.52,.179),.14*stem_end+.21*smoothstep(.89,.993,spots));
+                ink*=1.+.039*stripe;
+            }
+            float moisture=dew_amount();
+            if((fruit||season>=0)&&moisture>.015&&length(VERTEX)<8.)
+                ink+=dew(local,moisture,NORMAL,VIEW,VIEW_MATRIX[1].xyz,rough)*(1.-smoothstep(4.,8.,length(VERTEX)));
             float frost=air.w*smoothstep(.72,.97,dot(NORMAL,VIEW_MATRIX[1].xyz));
             ALBEDO=mix(ink*(1.-air.y*.078),vec3(.82,.87,.94),frost*.84);
-            ROUGHNESS=(fruit?.39:rough)-.18*air.y;
+            ROUGHNESS=max(.13,rough-.16*moisture);
             SPECULAR=fruit?.39:(season<0?.12:.17);
         }
         """;
@@ -202,9 +234,9 @@ public static class OrchardTree
     static ArrayMesh Fruit(string hue)
     {
         var m=new Geometry();
-        const int sides=11;
-        for(int j=0;j<=7;j++){
-            float a=j*PI/7;
+        const int sides=17;
+        for(int j=0;j<=11;j++){
+            float a=j*PI/11;
             for(int i=0;i<sides;i++){
                 float b=i*Tau/sides;
                 var dir=Radial(b);
@@ -219,15 +251,7 @@ public static class OrchardTree
                 }
             }
         }
-        int stem=m.Add(-V.Right*.008f,V.Right,Light(new("66442f"),1,.084f));
-        m.Add(V.Right*.008f,Up,Light(new("66442f"),1,.084f));
-        m.Add(-Up*.087f,V.Right,Light(new("66442f"),1,.084f));
-        m.Face(stem,stem+1,stem+2);
-        int point=m.Add(-Up*.04f,Up,Light(new("436225"),1,.084f));
-        m.Add(new(.061f,.037f,-.044f),Up,Light(new("668932"),1,.27f));
-        m.Add(new(.183f,.041f,.031f),Up,Light(new("90ae4a"),1,.37f));
-        m.Add(new(.054f,.041f,.066f),Up,Light(new("57732e"),1,.23f));
-        m.Quad(point,point+1,point+2,point+3);
+        Pedicel(m);
         return m.Bake(V.One);
     }
 sealed class Nursery

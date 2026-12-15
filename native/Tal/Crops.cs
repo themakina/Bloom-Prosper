@@ -387,7 +387,14 @@ public static partial class Crops
                     positions[n]=p+q*shape+lean*q.Y;
                     var norm=normals[n];
                     normals[n]=new V(norm.X/width,(norm.Y-lean.Dot(norm)/width)/height,norm.Z/width).Normalized();
-                    if(surfaceType[n].X is 2 or 4)bladeCoordinates[n]*=width;
+                    if(surfaceType[n].X==4)bladeCoordinates[n]*=width;
+                    else if(MathF.Round(surfaceType[n].X) is 2 or 5){
+                        float type=MathF.Round(surfaceType[n].X);
+                        float lever=(surfaceType[n].X-type);
+                        var offset=bladeCoordinates[n]*width+new Vector2(lean.X,lean.Z)*lever;
+                        bladeCoordinates[n]=offset;
+                        surfaceType[n]=new(type+lever*height,surfaceType[n].Y);
+                    }
                 }
             }
             return Bake(Leaves());
@@ -466,6 +473,7 @@ public static partial class Crops
                     var point=p.Lerp(top,t).Lerp(top.Lerp(e,t),t);
                     Stalk(prev,point,.0035f*s,.0035f*s,new("62812c"));prev=point;
                 }
+                int fruitBase=positions.Count;
                 var berry=e-Up*.059f*s;
                 Bulb(berry,Up,.041f*s,.059f*s,j%3==0?new("e84425"):new("bd1720"),12,8,.37f);
                 for(int k=0;k<7;k++)
@@ -476,6 +484,7 @@ public static partial class Crops
                     var seed=berry+Dir(k*Step)*(r*s)+Up*(y*.059f*s);
                     Bulb(seed,Up,.0023f*s,.0039f*s,new("f8ce6d"),4,2,detail:true);
                 }
+                LinkFruit(fruitBase,e);
             }
         }
         void Tomatoes(V p,float s,float angle,int stage)
@@ -512,8 +521,15 @@ public static partial class Crops
                     }
                     var c=stage==3?new Color("96ab37"):k==1?new Color("dc5026"):new Color("b72b1b");
                     float r=Rand(.056f,.071f)*s*(stage==3?.66f:1);
-                    Bulb(tip-Up*r*.7f,Up,r,.89f*r,c,12,6);
-                    for(int q=0;q<5;q++)Blade(tip+Up*.16f*r,(Dir(q*Tau/5)*.8f-Up*.23f)*r,.15f*r,new("577529"));
+                    int fruitBase=positions.Count;
+                    Bulb(tip-Up*r*.7f,Up,r,.89f*r,c,14,8,.014f,.021f);
+                    for(int q=0;q<5;q++){
+                        var ray=Dir(q*Tau/5+angle+.36f*j);
+                        var bend=tip+(ray*.32f+Up*.19f)*r;
+                        Blade(tip+Up*.11f*r,bend-tip-Up*.11f*r,.153f*r,new("4b6728"));
+                        Blade(bend,(ray*.52f-Up*(.17f+.055f*(q%3)))*r,.112f*r,new("688835"));
+                    }
+                    LinkFruit(fruitBase,tip);
                 }
             }
         }

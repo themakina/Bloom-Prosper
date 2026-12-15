@@ -12,6 +12,18 @@ public static partial class Crops
         string habit="";
         const int Pod=3;
 
+        // Store the vector from the stalk to every part of the fruit, including
+        // its calyx and achenes. Integer organ codes leave ±0.35 m in UV2.x.
+        void LinkFruit(int initial,V stalk)
+        {
+            for(int i=initial;i<positions.Count;i++){
+                var delta=positions[i]-stalk;
+                var kind=surfaceType[i].X==2?2:5;
+                bladeCoordinates[i]=new(delta.X,delta.Z);
+                surfaceType[i]=new(kind+delta.Y,surfaceType[i].Y);
+            }
+        }
+
         // Specimen-specific edge profile, with a second midrib-to-edge interval
         // in close-up. The distance index buffer preserves the leaf outline.
         void Leaf(V basePoint,V d,float reach,float width,float height,float arch,float curl,

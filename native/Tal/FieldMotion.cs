@@ -83,14 +83,18 @@ public partial class Person
             tool.Rod("b7bdb1",new(0,0,0),new(0,-13,86),33);
             tool.Dot("e49a33",0,-6,119,159,32,96,16);
             tool.Dot("35464a",0,12,93,111,48,69);
-            tool.Rod("ecb05a",new(0,567,0),new(103,564,-32),19);
+            tool.Rod("ecb05a",new(0,786,0),new(103,782,-32),19);
         }else{
-            foreach(int s in new[]{-1,1}){
+            int s=name=="prune"?-1:1;
+            {
                 tool.Rod("d7793c",new(s*61,-146,-61),new(s*33,2,0),15,11);
                 tool.Rod("58696c",new(s*33,2,0),new(-s*9,47,54),9,7);
                 tool.Rod("9aaea4",new(-s*9,47,54),new(s*16,87,116),7,3);
             }
-            tool.Dot(Copper,0,33,42,13,13,13);
+            if(s<0){
+                tool.Dot(Copper,0,33,42,13,13,13);
+                tool.Dot("5c4a39",0,33,54,5,5,4);
+            }
         }
     }
     void Tend(string action,float progress,float weight)
@@ -105,13 +109,19 @@ public partial class Person
             bool prune=action=="prune";
             var pair=new Vector3(.156f*wave,prune?1.65f+.128f*wave:.264f+.051f*wave,prune?.438f:.611f);
             var work=new Vector3(.131f,.996f,.349f).Lerp(pair,weight);
-            Hold(implement,"prune",Twist(-wave*.34f)*Pitch(prune?.38f:1.13f),work);
+            var frame=Twist(-wave*.34f)*Pitch(prune?.38f:1.13f);
+            var hinge=new Vector3(0,.033f,.042f);
+            float opening=.137f*weight*MathF.Sin(6*MathF.Tau*progress);
+            for(int sign=-1;sign<=1;sign+=2){
+                var turn=frame*Roll(sign*opening);
+                Hold(sign<0?implement:accessory,sign<0?"prune":"companion",turn,work+frame*hinge-turn*hinge);
+            }
         }
     }
     Vector3 ToolGrip(string action,int side)
     {
-        if(action=="mow")return implement.Transform*(side>0?new Vector3(.093f,.564f,-.031f):new Vector3(0,.974f,0));
-        return implement.Transform*new Vector3(.047f*side,-.079f,-.032f);
+        if(action=="mow")return implement.Transform*(side>0?new Vector3(.093f,.782f,-.031f):new Vector3(0,.974f,0));
+        return (side<0?implement:accessory).Transform*new Vector3(.047f*side,-.079f,-.032f);
     }
     Vector3 CartContact(CartSize kind,int side,Vector3 hand)
     {

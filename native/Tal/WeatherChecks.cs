@@ -9,14 +9,14 @@ public partial class Main
         try{
             var flock=new Flock{Id=1,Feed=3,Water=3};
             for(int i=1;i<=6;i++)flock.Birds.Add(new(){Id=i,Male=i==6,Age=11,Growth=Bird.Mature});
-            int grain=0,sips=0;
+            int grain=0,sips=0,contacts=0;
             for(int i=0;i<3600;i++){
                 birds.Display(flock,.025f,false,i>2400);
                 var state=birds.ActivityCheck();
                 Must(state.Sound&&state.Water<=1&&state.Food<=1,"Gefieder und Platz am Trog");
-                grain+=state.Food;sips+=state.Water;
+                grain+=state.Food;sips+=state.Water;contacts+=birds.Contacts();
             }
-            Must(grain>0&&sips>0&&flock.Feed==3&&flock.Water==3,"Fressen und Trinken ohne Doppelbuchung");
+            Must(grain>0&&sips>0&&contacts>0&&flock.Feed==3&&flock.Water==3,"Fressen und Trinken ohne Doppelbuchung");
             for(int i=0;i<480;i++)birds.Display(flock,.025f,true);
             Must(birds.ActivityCheck().Asleep==6,"Nachtruhe");
             flock.Feed=flock.Water=0;
@@ -26,7 +26,7 @@ public partial class Main
                 Must(awake.Sound&&awake.Food+awake.Water==0,"Leerer Trog");
             }
             Must(birds.ActivityCheck().Asleep==0,"Tagesanbruch");
-            GD.Print("OK AUSLAUF · sechs Tiere, belegte und leere Tröge, Regen, Ruhe und Aufwachen ohne Bestandsänderung");
+            GD.Print($"OK AUSLAUF · sechs Tiere, {contacts} Kontaktphasen am Trog, belegte und leere Tröge, Regen, Ruhe und Aufwachen ohne Bestandsänderung");
         }finally{birds.Free();}
     }
     void SceneryChecks(Valley trial)
@@ -98,12 +98,17 @@ public partial class Main
         V.F.Weather="sun";
         World.ApplyVisuals(Graphics);World.Display(V,.2f,false);
         Must(!worker.WetJacket,"Regenjacke bei Sonne");
-        foreach(var name in new[]{"mow","prune","nurse"}){
+        float maxError=0;
+        int gestures=0;
+        foreach(var name in new[]{"mow","prune","nurse","hoe","fill","water","store","hen_water"}){
             for(int i=0;i<=48;i++){
-                worker.Pose(17+i*.04f,0,name,i/48f);
-                Must(worker.CareToolActive&&worker.PoseFinite,"Pflegehaltung "+name);
+                worker.Pose(17+gestures++*.04f,0,name,i/48f);
+                Must(worker.PoseFinite&&(!(name is "mow" or "prune" or "nurse")||worker.CareToolActive),"Pflegehaltung "+name);
+                maxError=Math.Max(maxError,worker.GripError(name));
+                Must(maxError<.001f,$"Griff {name} Phase {i} Abstand {maxError} m");
             }
         }
+        GD.Print($"OK GRIFFE · {gestures} Arbeitshaltungen · beide Hände · größte Abweichung {1000*maxError:F3} mm");
         GD.Print($"OK NACHWUCHS · drei Jahre · {World.BrushCount} Gehölze · Luftdetails {string.Join("/",measures)} · Wetterschutz und 147 Pflegehaltungen");
         LoadWorld(Valley.Create(263));Open("");yield return 0;
         Must(V.Order("fill",V.Well.At).Ok,"Wasser holen");
@@ -128,6 +133,20 @@ public partial class WorldView
 
 public partial class Person
 {
+    internal float GripError(string action)
+    {
+        float deviation=0;
+        for(int i=0;i<2;i++){
+            var arm=sides[i].Arm;
+            var actual=arm.Transform*new Vector3(0,-.317f,0);
+            deviation=Math.Max(deviation,actual.DistanceTo(WorkGrip(action,i*2-1)));
+        }
+        if(action is "prune" or "nurse"){
+            var pivot=new Vector3(0,.033f,.042f);
+            deviation=Math.Max(deviation,(implement.Transform*pivot).DistanceTo(accessory.Transform*pivot));
+        }
+        return deviation;
+    }
     internal bool WetJacket=>weatherproof;
     internal bool CareToolActive=>implement.Visible&&implement.Mesh!=null;
     internal bool PoseFinite=>sides.All(side=>side.Grip.IsFinite()&&side.Boot.Transform.IsFinite()&&side.Arm.Transform.IsFinite());

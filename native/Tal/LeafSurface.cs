@@ -74,7 +74,7 @@ public static partial class Crops
     const string LeafCode="""
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
-        """+WindField.Code+"""
+        """+WindField.Code+"\n"+FruitFinish.Water+"""
         uniform sampler2D signs : filter_nearest,repeat_disable;
         #ifdef INDIVIDUAL
         uniform sampler2D members : filter_nearest,repeat_disable;
@@ -137,9 +137,12 @@ public static partial class Crops
             float light=smoothstep(.08,.38,VERTEX.y);
             float response=clamp(bp_light.w*(1.-air.y*.43),.07,1.);
             VERTEX.y-=leaf*UV.y*UV.y*damp*.013;
-            if(abs(UV2.x-2.)<.35){
-                VERTEX.xz-=UV*(.49*health.w+.19*wounds.z);
-                VERTEX.y-=height*(.012+.019*damp)*(1.-health.w);
+            if(abs(UV2.x-2.)<.35||abs(UV2.x-5.)<.35){
+                float arm=UV2.x-floor(UV2.x+.5);
+                float shrink=.49*health.w+.19*wounds.z;
+                VERTEX-=vec3(UV.x,arm,UV.y)*shrink;
+                VERTEX.xz-=flow*arm*.053*shelter;
+                VERTEX.y+=arm*(.026+.051*damp)*(1.-health.w);
             }
             if(abs(UV2.x-4.)<.35){
                 float closed=1.-smoothstep(.14,.59+flex*2.,response);
@@ -212,9 +215,18 @@ public static partial class Crops
             }
             float glint=pow(1.-clamp(abs(dot(NORMAL,VIEW)),0.,1.),3.);
             c+=glint*vec3(.05,.074,.032)*float(leaf);
+            float gloss=(skin?.47:leaf?.69:.79)-damp*.18;
+            float wet=dew_amount()*(1.-damage_seed_shelter.z);
+            if(near_detail>.04&&wet>.02&&(leaf||skin)){
+                vec3 skyward=VIEW_MATRIX[1].xyz;
+                float upwards=clamp(dot(NORMAL,skyward),0.,1.);
+                c+=near_detail*dew(local,wet*upwards,NORMAL,VIEW,mat3(VIEW_MATRIX)*bp_light.xyz,gloss);
+            }
+            float snow=air.w*(1.-damage_seed_shelter.z)*smoothstep(.44,.91,dot(NORMAL,VIEW_MATRIX[1].xyz));
+            c=mix(c,vec3(.84,.89,.94),snow*.83);
             ALBEDO=OUTPUT_IS_SRGB?max(c,vec3(0.)):pow(max(c,vec3(0.)),vec3(2.2));
             BACKLIGHT=ALBEDO*translucent;
-            ROUGHNESS=(skin?.47:leaf?.69:.79)-damp*.18;
+            ROUGHNESS=gloss;
             SPECULAR=(skin?.26:.14)+.13*damp;
         }
         """;

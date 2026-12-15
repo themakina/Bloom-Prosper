@@ -268,6 +268,10 @@ public partial class Main
 {
     bool profiling;
     IEnumerable<int> ProfileGame(){
+        if(OS.GetCmdlineUserArgs().Contains("--tal-details")){
+            foreach(var frame in DetailChecks())yield return frame;
+            yield break;
+        }
         if(OS.GetCmdlineUserArgs().Contains("--tal-licht")){
             foreach(var frame in VisualBenchmark())yield return frame;
             yield break;

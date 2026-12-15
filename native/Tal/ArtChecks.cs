@@ -3,6 +3,31 @@ namespace Tal;
 
 public partial class Main
 {
+    // Isolated renderer smoke test. Never read back a viewport or write media.
+    IEnumerable<int> DetailChecks()
+    {
+        Must(Testing&&profiling&&DisplayServer.GetName()!="headless","Aktive Grafik erforderlich");
+        LoadWorld(Valley.Create(263));
+        SpecimenChecks();
+        var tree=OrchardTree.Model(3,3,6,2,false,null,5);
+        tree.Position=new(1.93f,0,-1.6f);
+        World.AddChild(tree);
+        foreach(var (key,n) in new[]{("berry",-1),("tomato",1)}){
+            var model=Crops.Model(key,4,false,false,0);
+            model.Position=new(n*1.13f,0,.38f);
+            World.AddChild(model);
+            Crops.Dress(model.GetNode<MeshInstance3D>("Kultur"),n>0?LeafState.Individuals:LeafState.Healthy);
+        }
+        foreach(var (hour,weather) in new[]{(6.2f,"sun"),(14f,"rain"),(17f,"snow")}){
+            V.F.Weather=weather;V.F.Minutes=hour*60;
+            World.Focus(new(0,.98f,-.29f),6.8f);World.Yaw=.18f;World.Pitch=.32f;
+            World.Camera(V,0,true);
+            for(int i=0;i<4;i++){World.Display(V,.27f,false);yield return 0;}
+        }
+        Must(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)>0,"Leerer Grafiklauf");
+        GD.Print($"OK DETAILANSICHT · {RenderingServer.GetCurrentRenderingMethod()} · {RenderingServer.GetVideoAdapterName()} · Sonne, Regen, Schnee, Früchte und Laub");
+    }
+
     void SolarChecks()
     {
         float winter=SolarCycle.At(3,1,14,12).Height,summer=SolarCycle.At(1,1,14,12).Height;
@@ -71,6 +96,19 @@ public partial class Main
                 Must(positions.Length==details.Length&&details.Length>2&&positions.All(p=>p.IsFinite())
                     &&details.All(d=>d.IsFinite()&&d.Y>0),"Endliche Pflanzengeometrie "+key);
                 Must(mesh.SurfaceGetArrayIndexLen(0)%3==0&&mesh.GetAabb().Size.Y>.026f,"Wuchsform "+key);
+                if(stage==4&&key is "berry" or "tomato"){
+                    var rel=arrays[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+                    var sockets=new HashSet<Vector3>();
+                    int skin=0,sepals=0;
+                    for(int j=0;j<positions.Length;j++){
+                        float part=MathF.Round(details[j].X);
+                        if(part is not (2 or 5)||Math.Abs(details[j].X-part)<.0001f)continue;
+                        var anchor=positions[j]-new Vector3(rel[j].X,details[j].X-part,rel[j].Y);
+                        if(part==5)sepals++;else skin++;
+                        sockets.Add(anchor.Snapped(Vector3.One*.002f));
+                    }
+                    Must(sepals>32&&skin>96&&sockets.Count>=4&&sockets.Count<=128,"Kelch und Fruchtanschluss "+key+" "+sockets.Count);
+                }
                 if(stage==4)forms.Add((positions.Length,mesh.GetAabb().Size.Y));
                 var copy=Crops.Model(key,stage,false,false,0,0);
                 Must(copy.GetNode<MeshInstance3D>("Kultur").Mesh==mesh,"Geteiltes Kulturmodell");
@@ -101,7 +139,19 @@ public partial class Main
         MeshInstance3D Wood(Node3D tree)=>tree.GetNode<MeshInstance3D>("Äste");
         Must(!winter.HasNode("Laub")&&summer.HasNode("Laub")&&spring.HasNode("Blüte"),"Jahreszeit am Baum");
         Must(cut.HasNode("Schnittstellen")&&Wood(cut).Scale.Y<Wood(summer).Scale.Y,"Schnittkrone");
-        Must(autumn.GetNode<MultiMeshInstance3D>("Äpfel").Multimesh.InstanceCount==4,"Fruchtbehang");
+        var apples=autumn.GetNode<MultiMeshInstance3D>("Äpfel").Multimesh;
+        Must(apples.InstanceCount==4&&apples.UseCustomData,"Fruchtbehang");
+        using var limbs=Wood(autumn).Mesh.SurfaceGetArrays(0);
+        var wood=limbs[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        for(int i=0;i<apples.InstanceCount;i++){
+            var scale=Wood(autumn).Scale;
+            var anchor=OrchardTree.Socket(2,i,scale);
+            float distance=wood.Min(v=>(v*scale).DistanceTo(anchor.Origin));
+            Must(distance<.026f,$"Apfel {i} hat {distance:F4} m Abstand zum Zweig");
+            if(DisplayServer.GetName()!="headless")
+                Must(apples.GetInstanceTransform(i).IsEqualApprox(anchor),"Fruchtinstanz versetzt");
+        }
+        GD.Print("OK FRUCHTANSÄTZE · Erdbeere, Tomate, vier Apfelstiele an den Astspitzen");
         Must(Wood(spring).Mesh==Wood(summer).Mesh&&Wood(spring).MaterialOverride!=Wood(summer).MaterialOverride,"Dickenwachstum");
         foreach(var tree in new[]{summer,winter,cut,spring,autumn})tree.Free();
         GD.Print("OK AUSTRIEB · Wassergabe, graduelle Aufrichtung, Rückschnitt, Dickenzuwachs, Laubfall, Blüte und Fruchtzahl");

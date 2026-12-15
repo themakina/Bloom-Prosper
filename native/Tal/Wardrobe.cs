@@ -164,21 +164,9 @@ public partial class Person
         var sleeves=upper.Bake(material);
         for(int i=0;i<2;i++){
 
-            var arm=new Skin();
-            arm.Form(skin,new(26,35,39),new(-31,45,49),new(-87,45,44),new(-212,28,30),new(-262,28,27));
-            arm.Form("ac7949",new(-220,37,37),new(-270,31,30),new(-288,28,40),
-                     new(-312,27,41),new(-326,23,34));
-            for(int f=0;f<4;f++){
-                int sideSign=1-i*2;
-                float z=(f-1.5f)*19,len=f switch{0=>43,1=>54,2=>59,_=>52};
-                arm.Rod(f%2==0?"b47f50":"a77548",new(0,-313,z),new(sideSign*6,-312-len,z),13,10);
-                arm.Dot("955d37",sideSign*7,-312-len,z,9,10,9);
-            }
-            arm.Dot("bd8e66",(1-2*i)*22,-301,27,15,38,19);
-            arm.Form(Leather,new(-207,39,40),new(-233,39,39));
-            arm.Form(Copper,new(-225,40,41),new(-230,40,40));
             Add("Oberschenkel"+i,jeans);Add("Unterschenkel"+i,shins);
-            Add("Stiefel"+i,boots);Add("Ärmel"+i,sleeves);Add("Handschuh"+i,arm.Bake(material));
+            Add("Stiefel"+i,boots);Add("Ärmel"+i,sleeves);Add("Handschuh"+i,Glove(skin,i,false,material));
+            Add("Griff"+i,Glove(skin,i,true,material));
         }
 
         Oilskin(kit,material,width,variant);

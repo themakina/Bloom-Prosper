@@ -18,7 +18,23 @@ public partial class BirdView
         public bool Sound=>Root.Transform.IsFinite()&&wings.All(w=>w.Transform.IsFinite())&&
             neck.Transform.IsFinite()&&head.Transform.IsFinite();
         bool bowlChecked;
-        float sip;
+        float sip,contactPhase,level;
+        static readonly Vector3 Bill=new(0,-.017f,.094f);
+        public bool Touching=>contactPhase>.9999f&&serving>0;
+        public bool AtSurface()
+        {
+            var bill=Root.Transform*(head.Transform*Bill);
+            float u=(bill.X-(serving==4?1.6f:2.28f))/.215f;
+            float v=(bill.Z+.26f)/.116f;
+            return Abs(bill.Y-level)<.001f&&u*u+v*v<1;
+        }
+        float NeckAngle(float pitch,Vector3 pivot,Basis face)
+        {
+            if(contactPhase==0)return pitch;
+            float y=level/scale-pivot.Y-(face*Bill).Y;
+            float target=Acos(Math.Clamp(y/Sqrt(.142f*.142f+.063f*.063f),-1,1))-Atan2(.063f,.142f);
+            return Mathf.Lerp(pitch,target,contactPhase);
+        }
 
         bool Activity(Flock family,bool night,bool rain,float dt,ref float walk)
         {
@@ -54,6 +70,8 @@ public partial class BirdView
             float phase=visit-2.1f;
             float contact=Smooth(phase/.27f)*Smooth((3.99f-visit)/.22f);
             float lift=.5f+.5f*Cos(phase*(serving==4?11.9f:5.81f));
+            contactPhase=units>0?contact*Smooth((.34f-lift)*7):0;
+            level=.021f+units*.026f+(serving==4?.017f:.001f);
             sip=units==0?0:contact*(.86f-.035f*units-(serving==4?.16f:.52f)*lift);
             if(visit>=5.38f){visit=-1;serving=0;sip=0;}
             return true;
@@ -72,6 +90,16 @@ public partial class BirdView
                 wings[i].Transform=body.Transform*new Transform3D(turn,hinge-turn*hinge);
             }
         }
+    }
+
+    internal int Contacts()
+    {
+        int n=0;
+        foreach(var bird in flockView)if(bird.Touching){
+            if(!bird.AtSurface())throw new InvalidOperationException("Kein Schnabelkontakt am Trog");
+            n++;
+        }
+        return n;
     }
 
     internal (int Asleep,int Food,int Water,bool Sound) ActivityCheck()=>(
