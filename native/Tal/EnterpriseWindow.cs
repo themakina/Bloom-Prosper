@@ -68,8 +68,8 @@ public partial class Hud
         Row(373,"Beet, Stall und Herd",Euro.Show(sheet.Growing));
         Row(406,"Ware im Lager",Euro.Show(sheet.Goods));
         Row(439,"Anlagen",Euro.Show(sheet.Assets));
-        Row(472,"Kredit",sheet.Debt==0?Euro.Show(0):"−"+Euro.Show(sheet.Debt),sheet.Debt>0?Coral:null);
-        T($"{SpanName(enterpriseSpan).ToUpperInvariant()}   ·   TAG {period.From} BIS {period.To}",178,526,302,15,Ochre);
+        Row(472,"Kredit",Cash(-sheet.Debt).TrimStart('+'),sheet.Debt>0?Coral:null);
+        T($"{SpanName(enterpriseSpan).ToUpperInvariant()}   ·   "+(period.From==period.To?$"TAG {period.To}":$"TAG {period.From} BIS {period.To}"),178,526,302,15,Ochre);
         Row(561,"Erlöse",Euro.Show(period.Revenue));
         Row(594,"Deckungsbeitrag",Cash(period.Contribution),period.Contribution<0?Coral:Mint);
         Row(627,"Ergebnis",Cash(period.Result),period.Result<0?Coral:Mint);
@@ -137,14 +137,14 @@ public partial class Hud
 
     void ResultSheet(EarningsReport e){
         T("Ergebnis",546,208,200,23,Ink,false,true);
-        T($"Tag {e.From} bis {e.To}",750,210,232,16,Green,false,false,true);
+        T(e.From==e.To?$"Tag {e.To}":$"Tag {e.From} bis {e.To}",750,210,232,16,Green,false,false,true);
         SpanButtons();
         int y=262;
         void Line(string label,decimal value,bool minus=false,bool strong=false,bool optional=false){
             if(optional&&value==0)return;
             if(strong)Box(546,y-19,446,36,Leaf,9);
             T(label,strong?558:570,y,270,strong?18:17,strong?Ink:Fade,false,strong);
-            T(strong?Cash(value):(minus&&value!=0?"−":"")+Euro.Show(value),842,y,138,strong?18:17,strong?(value<0?Rust:Green):Ink,false,strong,true);
+            T(strong?Cash(value):minus?Euro.Show(-value):Euro.Show(value),842,y,138,strong?18:17,strong?(value<0?Rust:Green):Ink,false,strong,true);
             y+=strong?42:33;
         }
         Line("Erlöse aus Verkäufen",e.Revenue);
@@ -176,7 +176,7 @@ public partial class Hud
         Block("LAUFENDE KOSTEN",e.Running,"Keine laufenden Kosten gebucht.");
         T("VOM ERGEBNIS ZUR KASSE",1030,ry,415,14,Green);ry+=28;
         Pair("Ergebnis",Cash(e.Result),Ink);
-        Pair("Abschreibung und Abgang ohne Zahlung",Cash(e.Depreciation+e.Disposal),Ink);
+        Pair("Abschreibung und Abgang",Cash(e.Depreciation+e.Disposal),Ink);
         Pair("Anschaffungen",Cash(-e.Invested),Ink);
         Pair(e.StockChange<0?"Abbau von Vorräten und Ware":"Aufbau von Vorräten und Ware",Cash(-e.StockChange),Ink);
         Pair("Kredit abzüglich Tilgung",Cash(e.Funding),Ink);
@@ -242,15 +242,15 @@ public partial class Hud
             return;
         }
         assetPage=Math.Clamp(assetPage,0,(cards.Count-1)/8);
-        string[] heads=["Anlage","Art","Seit","Anschaffung","Abgeschrieben","Zeitwert","Restdauer"];
-        int[] hx=[556,760,950,1016,1126,1236,1336],hw=[198,184,62,104,104,94,105];
+        string[] heads=["Anlage","Art","Kauf","Anschaffung","Abgeschrieben","Zeitwert","Restdauer"];
+        int[] hx=[556,738,924,1008,1118,1236,1336],hw=[176,180,78,104,112,94,105];
         for(int i=0;i<heads.Length;i++)T(heads[i],hx[i],258,hw[i],15,Fade,false,false,i>1);
         int y=298;
         foreach(var a in cards.Skip(assetPage*8).Take(8)){
             DrawLine(new(546,y-20),new(1445,y-20),Line,1);
-            T(a.Name,hx[0],y,hw[0],16,Ink,false,true);
+            T(a.Collective?"Sammelposten":a.Name,hx[0],y,hw[0],16,Ink,false,true);
             T(Valley.AssetClass(a.Kind),hx[1],y,hw[1],15,Fade);
-            T("Tag "+a.Day,hx[2],y,hw[2],15,Ink,false,false,true);
+            T((a.Collective?"bis Tag ":"Tag ")+a.Day,hx[2],y,hw[2],15,Ink,false,false,true);
             T(Euro.Show(a.Cost),hx[3],y,hw[3],16,Ink,false,false,true);
             T(Euro.Show(a.Worn),hx[4],y,hw[4],16,Ink,false,false,true);
             T(Euro.Show(a.Worth),hx[5],y,hw[5],16,Green,false,true,true);

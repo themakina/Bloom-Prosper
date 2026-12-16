@@ -120,6 +120,7 @@ public sealed partial class Valley
         return line;
     }
     static bool Pooled(string kind)=>kind is "wege" or "ausstattung" or "material" or "pflanze" or "tier";
+    public static bool CollectiveAsset(string kind)=>Pooled(kind);
     public static int AssetYears(string kind)=>kind switch{
         "bau"=>10,"technik"=>8,"wege"=>6,"ausstattung"=>8,"geraet"=>5,"material"=>8,"baum"=>12,"pflanze"=>4,"tier"=>3,_=>0};
     public static string AssetClass(string kind)=>kind switch{

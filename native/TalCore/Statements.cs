@@ -34,6 +34,8 @@ public sealed record BalanceSheet(decimal Cash,decimal Supplies,decimal Growing,
 public sealed record AssetLine(string Kind,string Name,int Day,decimal Cost,decimal Worn,int Life,int Left,int Site)
 {
     public decimal Worth=>Cost-Worn;
+    // Small items bought within one week share an entry. Its day is the last day of that week.
+    public bool Collective=>Site==0&&Valley.CollectiveAsset(Kind);
 }
 
 public sealed partial class Valley
