@@ -319,6 +319,27 @@ static class WorkforceTests
 
     // Qualification before the assignment, experience from work, courses, specialisation, raise and bonus.
     static void Training(){
+        // The barrow is the farm's vehicle: Enno may push it, Tomke needs a first course in transport.
+        var yard=Farm(8,false);
+        Ripen(yard);yard.S.Barrow=true;yard.F.Money=300;
+        Accept(yard.Engage("tomke",Contract.Aushilfe));Accept(yard.Engage("enno",Contract.Aushilfe));
+        foreach(var person in yard.Crew.ToList())Accept(yard.SetDuties(person.Key,person.Duties,false));
+        Check(!yard.StartCourse("tomke","animals").Ok&&yard.CourseBlock("tomke","animals").Contains("noch keine Aufgaben")&&
+            !yard.Specialise("tomke","animals").Ok&&Valley.FieldInUse("care")&&Valley.FieldInUse("harvest")&&Valley.FieldInUse("trade")&&!Valley.FieldInUse("animals"),"Tierpflege ohne Kurs");
+        Accept(yard.BookShift("tomke",yard.F.Day,300,240));Accept(yard.BookShift("enno",yard.F.Day,300,240));
+        Until(yard,()=>yard.Crew.All(p=>p.OnDuty),"Schichtbeginn");
+        int ripe=yard.F.Tiles[0].Id;
+        Check(yard.QuoteStaff("tomke","harvest",ripe) is {Ok:true,Kit:"Erntekiste"}&&yard.QuoteStaff("enno","harvest",ripe) is {Ok:true,Kit:"Schubkarre"}&&
+            !Valley.MayWheel(yard.Employee("tomke")!)&&Valley.MayWheel(yard.Employee("enno")!),"Schubkarre verlangt Transport Stufe 1");
+        Accept(yard.AssignStaff("tomke","harvest",ripe));
+        Check(yard.WheelHolder==null&&yard.StaffLimit(yard.Employee("tomke")!)==Valley.HandLimit,"Tomke trägt die Erntekiste");
+        Accept(yard.StopStaff("tomke"));
+        yard=Night(yard);
+        Accept(yard.StartCourse("tomke","trade"));
+        Check(yard.F.Money==300-7.82m*2-6.68m*2-18&&yard.Employee("tomke")!.Study is {Field:"trade"},"Kurs Transport für 18 €");
+        yard=Night(yard);yard=Night(yard);
+        Check(Valley.MayWheel(yard.Employee("tomke")!)&&yard.Employee("tomke")!.Study==null,"Tomke darf die Schubkarre schieben");
+
         var v=Farm(4);
         v.F.Tiles[0].Weed=v.F.Tiles[1].Weed=true;
         v.F.Items["compost"]=3;v.F.Money=300;
@@ -377,7 +398,7 @@ static class WorkforceTests
         v=Reload(v);
         frieda=v.Employee("frieda")!;
         Check(frieda.Rate is >8.8m and <=9m&&frieda.Focus=="care"&&v.Payroll.Sum(p=>p.Amount)==300-v.F.Money,"Lohnobergrenze und Lohnbuch");
-        Console.WriteLine("OK PERSONAL Fortbildung · Qualifikation vor Vergabe, Aufstieg nach 6 Arbeiten, 2 Kurse für 90 €, Spezialisierung +20 % Tempo, Lohnerhöhung, Prämie");
+        Console.WriteLine("OK PERSONAL Fortbildung · Schubkarre erst ab Transport Stufe 1, Tierpflege ohne Kurs, Qualifikation vor Vergabe, Aufstieg nach 6 Arbeiten, 2 Kurse für 90 €, Spezialisierung +20 % Tempo, Lohnerhöhung, Prämie");
     }
 
     // The owner's own list is the order book. Suitable orders change hands as they were placed.
@@ -485,6 +506,89 @@ static class WorkforceTests
         Check(straight.data==loaded.data,"Speichern und Laden ändern den Verlauf");
         Console.WriteLine("OK PERSONAL Zwei Wochen · "+loaded.facts+" · Verlauf mit und ohne Laden gleich");
     }
+    // The learning path follows real events. A warning reaches the player once and never again after loading.
+    static void Guidance(){
+        var v=Farm(2);
+        v.BeginObserving();
+        var course=Valley.Courses["crew"];
+        v.StudyCourse("crew",true);
+        Check(v.Lesson==course.Steps[0]&&!v.CheckLesson()&&course.Steps.All(s=>s.Topic=="crew")&&Explanation.All.ContainsKey("crew")&&
+            v.Possibilities().Single(o=>o.Key=="crew") is {Go:Destination.Staff},"Lernweg beginnt mit der Einstellung");
+        Accept(v.Engage("tomke",Contract.Aushilfe));
+        Check(v.CheckLesson()&&v.Lesson==course.Steps[1]&&!v.CheckLesson(),"Einstellung erkannt");
+        // A shift that cannot be paid does not begin. The warning is handed out exactly once.
+        Accept(v.BookShift("tomke",v.F.Day,480,120));
+        decimal cash=v.F.Money;v.F.Money=0;
+        Clock(v,481);
+        var tomke=v.Employee("tomke")!;
+        Check(!tomke.OnDuty&&tomke.Booked==null&&v.Payroll.Count==0&&v.StaffTotals.Shifts==0&&!v.CheckLesson(),"Unbezahlte Schicht beginnt nicht");
+        var warned=v.NewStaffWarnings();
+        Check(warned.Count==1&&warned[0] is {Kind:BulletinKind.Warning,Path:"crew",Read:false}&&warned[0].Text.Contains("konnte die Schicht nicht antreten")&&
+            warned[0].Text.Contains("7,82 €")&&v.NewStaffWarnings().Count==0,"Warnung genau einmal");
+        v.FlushNotes();v=Reload(v);v.BeginObserving();
+        Check(v.NewStaffWarnings().Count==0&&Told(v,"konnte die Schicht nicht antreten"),"Geladener Hof beginnt still");
+        // The next day the shift is paid, and the first finished job completes the path.
+        v.F.Money=cash;v=Night(v);v.BeginObserving();
+        foreach(var t in v.F.Tiles)t.Soil.Moisture=10;
+        Accept(v.BookShift("tomke",v.F.Day,480,120));
+        tomke=v.Employee("tomke")!;
+        Until(v,()=>tomke.OnDuty,"Schichtbeginn");
+        Check(v.CheckLesson()&&v.Lesson==course.Steps[2]&&v.F.Money==cash-7.82m,"Schichtbeginn erkannt");
+        Until(v,()=>v.StaffTotals.Tasks>0,"Erste Arbeit");
+        Check(v.CheckLesson()&&v.Lesson==null&&v.HelpState.Steps["crew"]==3&&v.NewStaffWarnings().Count==0,"Lernweg abgeschlossen");
+        v.FlushNotes();v=Reload(v);
+        Check(v.HelpState.Steps["crew"]==3&&v.Payroll.Count==1,"Lernweg nach dem Laden");
+        Console.WriteLine("OK PERSONAL Hinweise · Lernweg in 3 Schritten aus Einstellung, Schichtbeginn und erster Arbeit · unbezahlte Schicht beginnt nicht, Warnung genau einmal, nach dem Laden still");
+    }
+
+    // Peas kept for seed. A pollinated bed carries a cross that a fresh harvest would discard:
+    // employees leave it alone on their own and take it only when the owner assigns it.
+    static void SeedBeds(){
+        var v=Valley.Create(263);v.F.Money=200;v.F.Seeds["radish"]=40;
+        int need=Planting.For(Valley.Content.Goods["pea"],0).Portions;
+        var bank=v.Diary.Bank??=new();
+        var line=new Strain{Id=bank.Next+1,Crop="pea",Genes=Genome.Founder(v.S.Seed,"pea"),Dam=bank.Next,Generation=1,Filial=2,
+            Born=v.F.Day,Last=v.F.Day,Seeds=need,Grade=need,Saved=need};
+        bank.Next+=2;bank.Lines.Add(line);bank.Bred++;bank.Top=Math.Max(bank.Top,1);
+        v.F.Seeds["pea"]+=need;
+        Cell mother=new(0,0),father=new(2,0),plain=new(4,0);
+        foreach(var at in new[]{mother,father,plain})Accept(v.Order("hoe",at));
+        Drain(v);
+        Accept(v.ChooseSeed("pea",line.Id));Accept(v.Order("sow",father,"pea"));Drain(v);
+        Accept(v.ChooseSeed("pea",0));Accept(v.Buy("pea",need));Accept(v.Order("sow",mother,"pea"));Drain(v);
+        Accept(v.Order("sow",plain,"radish"));Drain(v);
+        Tile Bed(Cell at)=>v.F.Find(v.At(at)!.Id)!;
+        Check(v.StrainOf(Bed(father)).Id==line.Id&&v.StrainOf(Bed(mother)).Trade&&Bed(plain).Crop=="radish","Aussaat aus Linie und Handelssaat");
+        foreach(var t in v.F.Tiles){t.Age=t.Definition.Days-1;t.Soil.Moisture=100;}
+        Check(v.InBloom(Bed(mother))&&v.InBloom(Bed(father)),"Blühtag");
+        Accept(v.Cross(mother,Bed(father).Id));Drain(v);
+        Check(v.PollenOf(Bed(mother))?.Id==line.Id,"Bestäubung");
+        Ripen(v);
+        int dam=Bed(mother).Id,sire=Bed(father).Id,rows=Bed(plain).Id;
+        StaffTask Task(int bed)=>v.OpenStaffTasks().Single(t=>t.Tool=="harvest"&&t.Site==bed);
+        Check(Task(dam) is {Wanted:false,Kept:Valley.CrossKept}&&Task(sire).Wanted&&Task(rows).Wanted,"Bestäubtes Beet nur auf Zuteilung");
+        // The care plan of the morning round protects seed pods for employees as well.
+        Accept(v.SaveMorningSettings(new CareSettings(Harvest:CareHarvest.HülsenSchonen)));
+        Check(Task(dam).Kept==Valley.CrossKept&&Task(sire) is {Wanted:false,Kept:"Saat reift"}&&Task(rows).Wanted,"Hülsen schonen gilt für das Personal");
+        Accept(v.SaveMorningSettings(null));
+        Accept(v.Engage("enno",Contract.Aushilfe));
+        Accept(v.BookShift("enno",v.F.Day,300,180));
+        Until(v,()=>v.Employee("enno")!.OnDuty,"Schichtbeginn");
+        Until(v,()=>v.LoadUnits(v.Employee("enno")!)>0,"Erste Ernte in der Kiste");
+        v=Reload(v);
+        Until(v,()=>v.Employee("enno") is {} e&&e.Body.Jobs.Count==0&&e.Load==null&&e.Body.Next==null&&!Bed(father).Ready&&!Bed(plain).Ready,"Freie Beete geerntet");
+        var enno=v.Employee("enno")!;
+        Check(Bed(mother).Ready&&v.PollenOf(Bed(mother))?.Id==line.Id&&v.StaffTotals.Tasks==2&&enno.OnDuty&&Task(dam).Holder=="","Kreuzung bleibt stehen");
+        // Assigned by the owner, the bed is harvested like any other. The cross is lost with the fresh harvest.
+        var quote=v.QuoteStaff("enno","harvest",dam);
+        Check(quote.Ok,"Zuteilung möglich · "+quote.Reason);
+        Accept(v.AssignStaff("enno","harvest",dam));
+        Until(v,()=>!Bed(mother).Ready&&enno.Body.Jobs.Count==0&&enno.Load==null,"Zugeteilte Ernte");
+        v.FlushNotes();
+        Check(v.PollenOf(Bed(mother))==null&&v.StaffTotals.Tasks==3&&Told(v,"Die Kreuzung ist verworfen"),"Zuteilung erntet auch das bestäubte Beet");
+        Console.WriteLine("OK PERSONAL Saatbeete · bestäubtes Beet bleibt für die Kreuzung stehen, „Hülsen schonen“ gilt auch für das Personal, 2 freie Beete selbstständig geerntet, Zuteilung bleibt möglich, Neuladen dazwischen");
+    }
+
     public static void Run(){
         FirstShift();
         HarvestRun();
@@ -493,5 +597,7 @@ static class WorkforceTests
         Training();
         Handover();
         TwoWeeks();
+        SeedBeds();
+        Guidance();
     }
 }

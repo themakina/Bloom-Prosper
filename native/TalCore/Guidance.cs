@@ -87,6 +87,7 @@ public sealed partial class Valley
         _=Annals;
         previousAccess=MilestoneState();
         observed=(F.Day,Revision,Signals,S.Sites.Count,S.Shifts);
+        MarkStaffWarnings();
     }
     public Bulletin? Observe(){
         var stamp=(F.Day,Revision,Signals,S.Sites.Count,S.Shifts);

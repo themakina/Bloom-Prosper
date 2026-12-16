@@ -222,7 +222,7 @@ internal static class GuideCatalog
         return new("crew",business,"Personal einstellen","Angestellte für Pflege und Ernte",
             n==0?$"{Applicant.All.Count} Bewerbungen liegen vor. Aushilfen buchst du schichtweise, feste Verträge laufen nach Wochenplan. Der Lohn wird beim Schichtbeginn gebucht.":
             $"{n} von {Valley.CrewLimit} Stellen besetzt. Heute {Euro.Show(v.WagesToday)} Lohn gebucht. {v.OpenStaffTasks().Count(t=>t.Holder=="")} Hofarbeiten sind offen.",
-            "Personalverwaltung in Entwicklung.","Hofatlas ansehen",Destination.Atlas,Planned:true);
+            "","Personal öffnen",Destination.Staff);
     }
 
     static Site? Owned(Valley v,string plan)=>v.S.Sites.Find(x=>x.Kind==plan&&x.Owner==0);
