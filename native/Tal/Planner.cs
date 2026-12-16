@@ -101,6 +101,53 @@ public partial class Hud
         }
     }
 
+    // A single, clickable reading at the actual roof. During watering the same
+    // space follows the worker's projected amount, then shows the booked result.
+    bool BedReading(Site place,bool working){
+        if(F.Find(place.Id) is not {Crop.Length:>0} bed)return false;
+        var point=View.OnGround(WorldView.Locate(place))+Vector3.Up*(place.Kind=="glass"?3.07f:.94f);
+        if(!View.Eye.IsPositionInFrustum(point))return false;
+        var p=View.Eye.UnprojectPosition(point);
+        const int width=277;
+        if(p.Y<179||p.Y>754||p.X<width/2||p.X>1600-width/2)return false;
+        float x=p.X-width/2,y=p.Y-76;
+        var box=new Rect2(x,y,width,64);
+        bool interact=!working&&!V.Busy;
+        bool hot=interact&&Hot(box);
+        var bg=hot?Green:Pine;
+        Box(x,y,width,64,bg,12,true);
+        DrawLine(p+new Vector2(0,-12),p,bg,2,true);
+        DrawCircle(p,3,Ochre,true,-1,true);
+        string name=Valley.Content.Goods[bed.Crop].Name;
+        int wet=V.Game.Moisture(bed);
+        if(working){
+            var worker=View.Actor(V.Player);
+            bool applied=View.Applied;
+            decimal poured=applied?(wet-View.WetStart)*.1m:Math.Round((decimal)worker.AppliedLitres,1);
+            decimal can=applied?S.Water.Can:Math.Round((decimal)worker.RenderedLitres,1);
+            T(applied?name+" gegossen":name+" gießen",x+12,y+17,143,16,Milk,false,true);
+            T("Kanne "+Litres(can),x+158,y+17,107,15,Ice,false,false,true);
+            string state=applied?$"{View.WetStart} → {wet} %   ·   +{Litres(poured)}":
+                $"Im Strahl   {Litres(poured)} von {Litres(worker.Dose)}";
+            T(state,x+12,y+39,252,15,Sub);
+            Meter(x+12,y+51,252,applied?wet*.01:(double)(poured/Math.Max(.1m,worker.Dose)),Ice,true);
+        }else{
+            T(name+" unter Glas",x+12,y+17,167,16,Milk,false,true);
+            T(interact?"Prüfen  ›":"Trocken",x+182,y+17,80,16,Ochre,false,true,true);
+            T($"Wiese   {S.Water.OpenGround} %",x+12,y+39,120,15,Ice);
+            T($"Beet   {wet} %",x+145,y+39,119,15,Ochre);
+            Meter(x+12,y+51,119,S.Water.OpenGround*.01,Ice,true);
+            Meter(x+145,y+51,119,wet*.01,Ochre,true);
+            if(interact){
+                hits.Add((box,()=>{
+                    if(!V.Busy&&V.By(place.Id) is {Grows:true,Owner:0} target)OpenCounsel(target);
+                },"Feuchte am Beet"));
+                hints.Add((box,"Feuchte am Beet",true,"Standort und Pflege prüfen. Die Menge bestätigst du selbst."));
+            }
+        }
+        return true;
+    }
+
     void IrrigationMarkers(){
         if(App.Overlay is "trial" or "salt"&&App.Tool=="look")FieldMarks();
         else if(App.Overlay is "water" or "ready"||App.Tool is "water" or "harvest"){
@@ -119,16 +166,13 @@ public partial class Hud
                 }
             }
         }
-        else if(App.Tool=="look"&&App.Panel==""&&S.Water.OpenGround>=50&&View.Distance<34){
-            // A dry bed can be hidden behind reflective glass. Keep the two
-            // readings together and never cover the screen with a label per bed.
-            foreach(var house in S.Sites){
-                if(house.Kind!="glass"||house.Owner!=0||F.Find(house.Id) is not {} crop||
-                   S.Water.Need(crop)==0)continue;
-                var point=WorldView.Locate(house)+Vector3.Up*2.85f;
-                if(!View.Eye.IsPositionInFrustum(View.OnGround(point)))continue;
-                Mark(point,$"Wiese {S.Water.OpenGround} %   ·   unter Glas {V.Game.Moisture(crop)} %",Pine,Ochre,235);
-                break;
+        else if(App.Tool=="look"&&App.Panel==""&&App.Overlay==""&&View.Distance<34){
+            if(View.WetBed!=0&&V.By(View.WetBed) is {} target)BedReading(target,true);
+            else if(S.Water.OpenGround>=50){
+                foreach(var house in S.Sites){
+                    if(house.Kind=="glass"&&house.Owner==0&&F.Find(house.Id) is {} crop&&
+                       V.Game.Moisture(crop)<S.Water.OpenGround&&S.Water.Need(crop)>0&&BedReading(house,false))break;
+                }
             }
         }
         if(App.Tool=="build"&&App.Plan=="pump"||App.Target?.Kind=="pump"){

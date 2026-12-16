@@ -717,7 +717,7 @@ public partial class Person : Node3D
         if(held)FitHands(action,tending?implement:dig?hoe:can,spine,shoulder,blend);
         for(int j=0;j<drops.Length;j++){
             var drop=drops[j];
-            drop.Visible=grain?envelope>.85f:!details&&Dose>0&&(action is "water" or "hen_water")&&Flowing(p,false);
+            drop.Visible=grain?envelope>.85f:!waterDetail&&Dose>0&&(action is "water" or "hen_water")&&Flowing(p,false);
             if(!drop.Visible)continue;
             var mesh=grain?grainMesh:waterMesh;
             if(drop.Mesh!=mesh)drop.Mesh=mesh;

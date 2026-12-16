@@ -151,6 +151,28 @@ public static partial class Crops
         // One pivot for every contiguous shoot. Four bytes per vertex keep the
         // position identical in all detail levels without making a mesh per bed.
         readonly List<(int first,V point)> roots=[];
+        // A hinge includes its stalk, forks and leaflets. Four bytes describe
+        // the signed lever in its vertical plane, maximum angle and compass bearing.
+        readonly List<(int first,int end,V pivot,V ray,float bend)> joints=[];
+        void Hinge(int first,V origin,V direction,float bend)=>
+            joints.Add((first,positions.Count,origin,direction,bend));
+
+        byte[] BranchBuffer(){
+            var encoded=new byte[positions.Count*4];
+            static byte Pack(float metres)=>(byte)Math.Clamp(Round(128+metres*160),0,255);
+            foreach(var (first,end,pivot,ray,bend) in joints){
+                byte angle=(byte)Round(bend*510);
+                byte bearing=(byte)Round((Atan2(ray.Z,ray.X)/Tau+.5f)*255);
+                for(int n=first;n<end;n++){
+                    var arm=positions[n]-pivot;
+                    int i=n*4;
+                    encoded[i]=Pack(ray.Dot(arm));encoded[i+1]=Pack(arm.Y);
+                    encoded[i+2]=angle;encoded[i+3]=bearing;
+                }
+            }
+            return encoded;
+        }
+
         byte[] PivotBuffer(){
             var bytes=new byte[positions.Count*4];
             var pairs=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(bytes.AsSpan());
@@ -181,6 +203,11 @@ public static partial class Crops
                 arrays[(int)Mesh.ArrayType.Custom0]=PivotBuffer();
                 format=Mesh.ArrayFormat.FormatCustom0|
                     (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgHalf<<(int)Mesh.ArrayFormat.FormatCustom0Shift);
+                if(joints.Count!=0){
+                    arrays[(int)Mesh.ArrayType.Custom1]=BranchBuffer();
+                    format|=Mesh.ArrayFormat.FormatCustom1|
+                        (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.Rgba8Unorm<<(int)Mesh.ArrayFormat.FormatCustom1Shift);
+                }
                 arrays[(int)Mesh.ArrayType.TexUV]=bladeCoordinates.ToArray();
                 arrays[(int)Mesh.ArrayType.TexUV2]=surfaceType.ToArray();
             }
@@ -398,6 +425,7 @@ public static partial class Crops
                 var lean=Dir(a+1.83f)*Rand(.014f,.093f);
                 int first=positions.Count;
                 roots.Add((first,p));
+                int hingeStart=joints.Count;
                 float baseFlex=flexibility;
                 flexibility*=Rand(.79f,1.18f);
                 if(stage==1)Seedling(p,a,key);
@@ -415,6 +443,12 @@ public static partial class Crops
                 flexibility=baseFlex;
                 // The same affine growth habit is repeated at each phenophase.
                 var shape=new V(width,height,width);
+                for(int h=hingeStart;h<joints.Count;h++){
+                    var hinge=joints[h];
+                    var offset=hinge.pivot-p;
+                    hinge.pivot=p+offset*shape+lean*offset.Y;
+                    joints[h]=hinge;
+                }
                 for(int n=first;n<positions.Count;n++){
                     // Alpha carries a local index. The opaque shader reads four bytes per root.
                     colors[n]=new(colors[n],(1+j*across+i)/255f);
@@ -468,9 +502,11 @@ public static partial class Crops
                 var color=shade.Lerp(new("c8da72"),Math.Clamp(.14f*i/wrappers+.67f*t,0,1));
                 var from=p+Up*s*(.029f+.043f*t)+d*(.023f*s*t);
                 float rise=i<wrappers?Rand(.026f,.09f):.098f+.075f*cup*t;
+                int start=positions.Count;
                 Leaf(from,d,s*spread*(.226f-.102f*t-.137f*fold),
                     (.102f-.044f*t)*s*spread,s*rise,s*(.064f+.046f*fold),
                     .21f+.63f*t*cup,Tint(color,Rand(.94f,1.06f)),.255f*rim,8);
+                Hinge(start,from,d,.079f+.11f*(1-t)*cup);
             }
             if(stage>=3)Bulb(p+Up*.148f*s,Up,.046f*s*cup,.045f*s,new("bfd66b"),8,4);
         }
@@ -527,6 +563,7 @@ public static partial class Crops
                 if(j%2==1)joints[j/2]=main;
                 var branch=main+(d*((.336f-.016f*j)*Rand(.8f,1.16f))+Up*Rand(.089f,.216f))*s;
                 var bend=main.Lerp(branch,.55f)+Up*(.048f*s);
+                int first=positions.Count;
                 Stalk(main,bend,.009f*s,.006f*s,green);
                 Stalk(bend,branch,.006f*s,.003f*s,green);
                 var side=d.Cross(Up);
@@ -540,6 +577,7 @@ public static partial class Crops
                     }
                 }
                 Leaf(branch,d,.139f*s,.057f*s,-.084f*s,.042f*s,-.31f,new("5f8c36"),.22f,10);
+                Hinge(first,main,d,.376f-.015f*j);
             }
             if(stage>=3)for(int j=0;j<pairs;j++)
                 TomatoTruss(joints[j],s,angle+(2*j+1)*turn+.81f,j,stage);
@@ -564,10 +602,12 @@ public static partial class Crops
                     float size=s*(1-.076f*i)*Rand(.89f,1.11f);
                     var petiole=joint+(outwards*.126f+Up*Rand(.185f,.38f))*size;
                     var elbow=joint.Lerp(petiole,.57f)+Up*(.032f*size);
+                    int first=positions.Count;
                     Stalk(joint,elbow,.014f*size,.010f*size,stem);
                     Stalk(elbow,petiole,.010f*size,.007f*size,stem);
                     var green=Tint(new("4f7934"),Rand(.84f,1.15f));
                     Leaf(petiole,outwards,.269f*size,.207f*size,-.089f*size,.108f*size,-.37f,green,.14f,12);
+                    Hinge(first,joint,outwards,.276f-.017f*i);
                     if(i==nodes-2&&side==0)socket=joint;
                     if(i==nodes-2&&side==1)flower=joint;
                 }

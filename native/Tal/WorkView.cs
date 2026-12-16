@@ -74,11 +74,14 @@ public partial class Person
 {
     WorldView? floor;
     bool details;
+    bool waterDetail;
     internal void Place(WorldView world,Vector3 position){
         floor=world;
         position.Y=world.Contact(position.X,position.Z);
         Position=position;
-        details=world.Eye.Position.DistanceSquaredTo(position)<22*22;
+        float squared=world.Eye.Position.DistanceSquaredTo(position);
+        details=squared<22*22;
+        waterDetail=squared<42*42;
     }
     float LocalFloor(Vector3 point){
         var p=Position+Basis*point;
@@ -127,7 +130,7 @@ public partial class Person
         bool pour=(action is "water" or "hen_water" or "store")&&change<0;
         bool fill=action=="fill"&&change>0&&atTap;
         bool earth=action=="hoe",seed=action=="sow",compost=action=="feed";
-        if(!details||(!earth&&!pour&&!seed&&!compost&&!fill)||envelope<.34f){
+        if(!(pour||fill?waterDetail:details)||(!earth&&!pour&&!seed&&!compost&&!fill)||envelope<.34f){
             if(spray!=null&&Specks>0)spray.VisibleInstanceCount=0;
             return;
         }

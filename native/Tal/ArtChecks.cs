@@ -107,7 +107,7 @@ public partial class Main
                 }finally{copy.Free();bed.Free();}
             }
         }
-        GD.Print("OK WURZELPUNKTE · fünf Kulturen, 20 Beetvarianten, feste Drehpunkte je Pflanze, Hüllen mit Kelchanschluss");
+        GD.Print("OK WURZELPUNKTE · fünf Kulturen, 20 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss");
         GD.Print($"OK BEETVARIANTEN · {samples} Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle");
         GD.Print("OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife");
     }
@@ -125,6 +125,26 @@ public partial class Main
                 var halves=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(
                     a[(int)Mesh.ArrayType.Custom0].AsByteArray().AsSpan());
                 Must(halves.Length==vertices.Length*2,"Drehpunkte "+key);
+                if(key is "tomato" or "lettuce" or "pumpkin"){
+                    var joints=a[(int)Mesh.ArrayType.Custom1].AsByteArray();
+                    Must(joints.Length==vertices.Length*4,"Blattgelenke "+key);
+                    int branches=0,anchored=0;
+                    float drop=0;
+                    for(int i=0;i<vertices.Length;i++){
+                        if(joints[i*4+2]==0)continue;
+                        float length=(joints[4*i]-128)/160f;
+                        float rise=(joints[4*i+1]-128)/160f;
+                        float bend=joints[4*i+2]/510f;
+                        float movement=length*MathF.Sin(bend)+rise*(1-MathF.Cos(bend));
+                        Must(bend<.4f&&MathF.Abs(length)<.79f&&MathF.Abs(rise)<.79f&&
+                            MathF.Round(tags[i].X) is not (2 or 5),"Hebel und Fruchtstiel "+key);
+                        if(MathF.Abs(length)+MathF.Abs(rise)<.03f)anchored++;
+                        drop=Math.Max(movement,drop);
+                        branches++;
+                    }
+                    Must(branches>30&&anchored>2&&drop>(key=="lettuce"?.013f:.041f),
+                        $"Bewegung der Blattstiele {key} {stage} {drop}");
+                }
                 int pods=0;
                 for(int i=0;i<vertices.Length;i++){
                     int id=Mathf.RoundToInt(colours[i].A*255);

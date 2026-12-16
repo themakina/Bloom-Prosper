@@ -42,7 +42,7 @@ internal sealed class PlantSignals
     readonly HashSet<int> recovering=[];
     readonly List<int> done=[];
     readonly HashSet<int> current=[];
-    float next;
+    int lastTick;
     bool dirty=true;
 
     public static ImageTexture Sheet()
@@ -110,16 +110,20 @@ internal sealed class PlantSignals
     }
     internal void Animate(float clock)
     {
-        if(clock>=next&&recovering.Count!=0){
+        // Integrate in fixed increments of the pause-aware clock. Slow frames
+        // catch up without making the plant recover while the game is paused.
+        int tick=(int)MathF.Floor(clock*20);
+        int delta=Math.Clamp(tick-lastTick,0,51)*5;
+        lastTick=tick;
+        if(delta>0&&recovering.Count!=0){
             foreach(int p in recovering){
                 int target=wiltGoal[p/4];
-                values[p]=(byte)Math.Max(target,values[p]-10);
+                values[p]=(byte)Math.Max(target,values[p]-delta);
                 if(values[p]==target)done.Add(p);
             }
             foreach(int p in done)recovering.Remove(p);
             done.Clear();
             dirty=true;
-            next=clock+.085f;
         }
         if(changed){
             using var field=Image.CreateFromData(Size*Across,Size*Rows,false,Image.Format.Rgba8,tissue!);

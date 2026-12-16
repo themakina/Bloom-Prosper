@@ -32,6 +32,11 @@ public partial class Main
         yield return 0;
         var glass=V.S.Sites.Single(b=>b.Kind=="glass");
         RoofChecks(glass);
+        Hit("Feuchte am Beet");yield return 0;
+        Must(Frozen&&Panel=="nature"&&Ui.MeasuredSite==glass.Id&&Ui.HasAction("Gießen bestätigen")&&!V.Busy,
+            "Aus der normalen Kamera direkt zum richtigen Beet");
+        Hit("Beetrat schließen");yield return 0;
+        GD.Print("OK MESSPUNKT · Direkte Untersuchung aus der Startkamera ohne Auftrag");
         var tile=V.F.Find(glass.Id)!;
         var station=World.Actor(V.Player);
         var required=V.S.Water.Required(tile,null,0);
@@ -99,6 +104,9 @@ public partial class Main
         Must(World.WetRadius is >.22f and <.64f&&World.WetOpacity>.8f&&
             Math.Abs(World.PourAt.X)<.98f&&Math.Abs(World.PourAt.Y)<.98f,"Sickerstelle unter Glas");
         float footprint=World.WetRadius;
+        World.Focus(WorldView.Locate(glass),31);World.Camera(V,0,true);World.Display(V,0,false);
+        Must(World.WetBed==glass.Id&&!World.Applied&&World.WetStart==25&&station.Specks>0&&
+            Math.Abs(footprint-World.WetRadius)<.002f,"Wasser beim Herauszoomen");
         var paused=station.FirstDrop;
         World.Display(V,.3f,true);
         Must(footprint==World.WetRadius&&paused.IsEqualApprox(station.FirstDrop),"Pausierter Strahl");
@@ -113,7 +121,7 @@ public partial class Main
         w=V.S.Water;tile=V.F.Find(glass.Id)!;
         Must(w.Total==total+required&&w.Can==can-required&&tile.Soil.Moisture==60&&
              World.SoilBand(tile.Id)>band&&World.Droop(glass)>0,"Einmalige Buchung und feuchte Erde");
-        Must(World.WetOpacity>.8f,"Sickerstelle bei Buchung");
+        Must(World.WetOpacity>.8f&&World.WetStart==25&&World.Applied,"Sickerstelle bei Buchung");
         for(int i=0;i<35;i++)World.Display(V,.1f,false);
         Must(World.Droop(glass)==0&&World.WetOpacity==0&&World.Slide(glass.Id)==0&&World.Actor(V.Player).Specks==0&&
              !V.Irrigate(glass.At,glass.At,required).Ok&&w.Total==total+required,"Erholung oder Doppelbuchung");

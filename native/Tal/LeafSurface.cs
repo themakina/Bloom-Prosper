@@ -108,6 +108,22 @@ public static partial class Crops
             wounds=texelFetch(signs,root+ivec2(0,144),0);
             vec4 growth=texelFetch(signs,root+ivec2(0,216),0);
             float leaf=1.-step(.4,abs(UV2.x-1.));
+            // Rotate the whole petiole about its node rather than shortening it.
+            // Fruit trusses and the main stem are outside these hinge ranges.
+            if(CUSTOM1.z>.01&&CUSTOM1.z<.99&&health.x>.001){
+                vec2 lever=(CUSTOM1.xy*255.-vec2(128.))*.00625;
+                float az=(CUSTOM1.w-.5)*6.2831853;
+                vec2 outwards=turn*vec2(cos(az),sin(az));
+                float a=CUSTOM1.z*.5*health.x;
+                float sn=sin(a),cs=cos(a)-1.;
+                mat2 drop=mat2(vec2(cs,-sn),vec2(sn,cs));
+                vec2 shift=drop*lever;
+                VERTEX.xz+=outwards*shift.x;
+                VERTEX.y+=shift.y;
+                vec2 tilt=drop*vec2(dot(NORMAL.xz,outwards),NORMAL.y);
+                NORMAL.xz+=outwards*tilt.x;
+                NORMAL.y+=tilt.y;
+            }
             float height=max(0.,VERTEX.y-.112);
             #ifdef INDIVIDUAL
             int specimen=max(0,int(floor(COLOR.a*255.+.5))-1);
@@ -152,6 +168,7 @@ public static partial class Crops
             VERTEX.y-=leaf*UV.y*(.04*wounds.z+.031*health.z*age);
             VERTEX.y-=height*(wilt*.063+stress.w*.055);
             VERTEX.y+=leaf*UV.y*UV.y*(.006*flutter*air.x*shelter-.044*wilt-.011*stress.y);
+            if(leaf>.5)VERTEX.y=max(VERTEX.y,min(local.y,.124)*UV.y);
             float light=smoothstep(.08,.38,VERTEX.y);
             float response=clamp(bp_light.w*(1.-air.y*.43),.07,1.);
             VERTEX.y-=leaf*UV.y*UV.y*damp*.013;

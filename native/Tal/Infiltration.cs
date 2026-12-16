@@ -7,6 +7,9 @@ public partial class WorldView
     // moisture and the can. Only the completed dose changes the shared topcoat.
     int wetBed,wetBefore;
     float soakFrom=-1;
+    internal int WetBed=>wetBed;
+    internal int WetStart=>wetBefore;
+    internal bool Applied=>soakFrom>=0;
     MeshInstance3D? wetGround;
     ShaderMaterial? film;
     internal Vector2 PourAt {get;private set;}
