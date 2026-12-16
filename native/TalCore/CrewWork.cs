@@ -8,7 +8,10 @@ public sealed record StaffTask(string Tool,int Site,string Title,int Units,strin
     public bool Wanted {get;init;}=true;
 }
 // The answer to "who can do this, when, and at what cost". Minutes are minutes of the day.
-public sealed record StaffQuote(string Who,bool Ok,string Reason,double Start,double End,decimal Cost,string Kit);
+public sealed record StaffQuote(string Who,bool Ok,string Reason,double Start,double End,decimal Cost,string Kit){
+    // Why not, in one word for a table: task, skill, duty, taken, can, compost, load, store, path or time.
+    public string Code {get;init;}="";
+}
 
 // Employees finish ordinary farm jobs through the same Complete as the player.
 // Reservations are read from their job lists, so a stopped job can never keep a tool.
@@ -21,6 +24,10 @@ public sealed partial class Valley
     public Worker? CanHolder=>S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>CanJob(j.Tool)));
     public Worker? WheelHolder=>S.Staff?.Crew.Find(w=>w.Wheel);
     bool PlayerUsesCan=>Player.Jobs.Any(j=>j.Tool is "water" or "roots" or "fill" or "store"||WaterWork(j.Tool));
+    // Who has the one watering can and the one barrow right now, in words for the owner.
+    public string CanUse=>CanHolder is {} w?"bei "+w.Name.Split(' ')[0]:PlayerUsesCan?"bei dir":"frei";
+    public string WheelUse=>!HasBarrow?"nicht vorhanden":WheelHolder is {} w?"bei "+w.Name.Split(' ')[0]:WheelFree?"frei":"bei dir";
+    public static int PracticeGoal(int level)=>level switch{1=>12,2=>30,_=>0};
     // Every limit the player's own loads were planned with still holds while the barrow is away.
     bool WheelFree=>HasBarrow&&WheelHolder==null&&Player.Jobs.Count==0&&Player.Next==null&&S.Payload==null&&
         Player.Dispatch==null&&Trip?.Actor!=0;
@@ -147,35 +154,35 @@ public sealed partial class Valley
 
     // Qualification, availability, double assignment, equipment, vehicle, path and time, in this order.
     public StaffQuote QuoteStaff(string key,string tool,int siteId)=>Employee(key) is not {} w?
-        new("",false,"Diese Person arbeitet nicht auf deinem Hof.",0,0,0,""):
-        !StaffTools.Contains(tool)||By(siteId) is not {} site?new(w.Name,false,"Diese Aufgabe ist erledigt oder nicht mehr offen.",0,0,0,""):
+        new("",false,"Diese Person arbeitet nicht auf deinem Hof.",0,0,0,""){Code="duty"}:
+        !StaffTools.Contains(tool)||By(siteId) is not {} site?new(w.Name,false,"Diese Aufgabe ist erledigt oder nicht mehr offen.",0,0,0,""){Code="task"}:
         QuoteStaff(w,StaffJob(tool,site));
     StaffQuote QuoteStaff(Worker w,TaskOrder job){
         string first=w.Name.Split(' ')[0],tool=job.Tool;
         int siteId=job.Id;
-        StaffQuote Refuse(string why)=>new(w.Name,false,why,0,0,0,"");
-        if(!StaffJobOpen(job))return Refuse("Diese Aufgabe ist erledigt oder nicht mehr offen.");
+        StaffQuote Refuse(string why,string code)=>new(w.Name,false,why,0,0,0,""){Code=code};
+        if(!StaffJobOpen(job))return Refuse("Diese Aufgabe ist erledigt oder nicht mehr offen.","task");
         var need=Demand(tool);
         int level=Level(w,need.Field);
         if(level<need.Level)
-            return Refuse($"{Label(tool)} verlangt {FieldName(need.Field)} Stufe {need.Level} ({LevelNames[need.Level]}). {first} hat Stufe {level} ({LevelNames[level]}). Eine Fortbildung hilft.");
-        if(!w.OnDuty)return Refuse($"{first} ist nicht im Dienst · {StaffStatus(w)}.");
-        if(F.Minutes>=w.Until)return Refuse($"Die Schicht von {first} endet gerade.");
-        if(Player.Jobs.Any(j=>j.Id==siteId&&j.Tool!="walk"))return Refuse("Dieses Ziel hast du selbst eingeplant.");
+            return Refuse($"{Label(tool)} verlangt {FieldName(need.Field)} Stufe {need.Level} ({LevelNames[need.Level]}). {first} hat Stufe {level} ({LevelNames[level]}). Eine Fortbildung hilft.","skill");
+        if(!w.OnDuty)return Refuse($"{first} ist nicht im Dienst · {StaffStatus(w)}.","duty");
+        if(F.Minutes>=w.Until)return Refuse($"Die Schicht von {first} endet gerade.","time");
+        if(Player.Jobs.Any(j=>j.Id==siteId&&j.Tool!="walk"))return Refuse("Dieses Ziel hast du selbst eingeplant.","taken");
         foreach(var other in Crew)
             if(other.Body.Jobs.Any(j=>j.Id==siteId&&StaffTools.Contains(j.Tool)))
-                return Refuse(other==w?"Bereits vorgemerkt.":$"{other.Name} ist hier bereits eingeteilt.");
+                return Refuse(other==w?"Bereits vorgemerkt.":$"{other.Name} ist hier bereits eingeteilt.","taken");
         var (at,start,carried)=Projection(w);
         string kit="von Hand";
         if(CanJob(tool)){
-            if(PlayerUsesCan)return Refuse("Die Gießkanne ist bei dir im Einsatz. Schließe deine Wasseraufträge ab oder brich sie ab.");
+            if(PlayerUsesCan)return Refuse("Die Gießkanne ist bei dir im Einsatz. Schließe deine Wasseraufträge ab oder brich sie ab.","can");
             if(CanHolder is {} holder&&holder!=w)
-                return Refuse($"Die Gießkanne ist für {holder.Name} reserviert, voraussichtlich bis {Clock((int)Math.Ceiling(Projection(holder).Minute))} Uhr.");
+                return Refuse($"Die Gießkanne ist für {holder.Name} reserviert, voraussichtlich bis {Clock((int)Math.Ceiling(Projection(holder).Minute))} Uhr.","can");
             kit="Gießkanne";
         }
         if(tool=="feed"){
             int free=F.Items["compost"]-Player.Jobs.Count(j=>j.Tool=="feed")-Crew.Sum(c=>c.Body.Jobs.Count(j=>j.Tool=="feed"));
-            if(free<1)return Refuse("Kein freier Kompost. Deine eigenen Aufträge haben Vorrang.");
+            if(free<1)return Refuse("Kein freier Kompost. Deine eigenen Aufträge haben Vorrang.","compost");
             kit="Kompost";
         }
         if(CropJob(tool)){
@@ -184,27 +191,27 @@ public sealed partial class Valley
             int limit=wheel?BarrowLimit:StaffHand(w);
             if(units>limit)
                 return Refuse($"{units} Stück passen nicht in die Erntekiste ({limit} Stück). "+
-                    (!HasBarrow?$"Eine Schubkarre fasst {BarrowLimit}.":WheelHolder is {} user?$"Die Schubkarre ist bei {user.Name}.":"Die Schubkarre ist bei dir im Einsatz."));
-            if(units-(Capacity-Stock) is >0 and var missing)return Refuse(missing==1?"Im Lager fehlt 1 Platz.":$"Im Lager fehlen {missing} Plätze.");
-            if(carried+units>limit)return Refuse($"Die Erntekiste von {first} ist dann voll. Erst wird eingelagert.");
+                    (!HasBarrow?$"Eine Schubkarre fasst {BarrowLimit}.":WheelHolder is {} user?$"Die Schubkarre ist bei {user.Name}.":"Die Schubkarre ist bei dir im Einsatz."),"load");
+            if(units-(Capacity-Stock) is >0 and var missing)return Refuse(missing==1?"Im Lager fehlt 1 Platz.":$"Im Lager fehlen {missing} Plätze.","store");
+            if(carried+units>limit)return Refuse($"Die Erntekiste von {first} ist dann voll. Erst wird eingelagert.","load");
             kit=wheel?"Schubkarre":"Erntekiste";
         }else if(carried>0){
-            if(Map.Find(at,Home.Door) is not {} drop)return Refuse("Kein Zugang zum Haus.");
+            if(Map.Find(at,Home.Door) is not {} drop)return Refuse("Kein Zugang zum Haus.","path");
             start+=(PathSeconds(at,drop)+Duration("deliver"))*ClockRate;at=Home.Door;
         }
-        if(Map.Find(at,job.Goal) is not {} path)return Refuse("Kein Zugang zu diesem Ziel.");
+        if(Map.Find(at,job.Goal) is not {} path)return Refuse("Kein Zugang zu diesem Ziel.","path");
         double seconds=PathSeconds(at,path);
         if(CanJob(tool)&&S.Water.Can<WaterRequired(job)&&S.Water.Well>0){
-            if(Map.Find(at,Well.Door) is not {} there||Map.Find(Well.Door,job.Goal) is not {} back)return Refuse("Kein Zugang zum Brunnen.");
+            if(Map.Find(at,Well.Door) is not {} there||Map.Find(Well.Door,job.Goal) is not {} back)return Refuse("Kein Zugang zum Brunnen.","path");
             seconds=PathSeconds(at,there)+1+PathSeconds(Well.Door,back);
         }
         double end=start+(seconds+Length(job)/StaffRate(w,job))*ClockRate,home=0;
         if(CropJob(tool)){
-            if(Map.Find(job.Goal,Home.Door) is not {} way)return Refuse("Kein Zugang vom Ziel zum Haus.");
+            if(Map.Find(job.Goal,Home.Door) is not {} way)return Refuse("Kein Zugang vom Ziel zum Haus.","path");
             home=(PathSeconds(job.Goal,way)+Duration("deliver"))*ClockRate;
         }
         if(end+home>w.Until)
-            return Refuse($"Das dauert bis etwa {Clock((int)Math.Ceiling(end+home))} Uhr. Die Schicht von {first} endet um {Clock(w.Until)} Uhr.");
+            return Refuse($"Das dauert bis etwa {Clock((int)Math.Ceiling(end+home))} Uhr. Die Schicht von {first} endet um {Clock(w.Until)} Uhr.","time");
         if(StaffImplement(w,job) is {} card)kit+=$" · {card.Name} +{card.Implement!.Percent} %";
         return new(w.Name,true,"",start,end,Euro.Round(w.Rate*(decimal)((end-start)/60)),kit);
     }
@@ -314,9 +321,9 @@ public sealed partial class Valley
         int level=Level(w,field);
         int points=w.Practice[field]=w.Practice.GetValueOrDefault(field)+(w.Card.Trait=="lernfreudig"?2:1);
         // Practice leads to "erfahren". Beyond that a course is needed.
-        if(points<(level switch{1=>12,2=>30,_=>int.MaxValue}))return;
+        if(PracticeGoal(level)==0||points<PracticeGoal(level))return;
         w.Skill[field]=level+1;w.Practice[field]=0;Qualify(w,field,level);
-        AddNotice($"{w.Name} ist jetzt {LevelNames[level+1]} in {FieldName(field)}.",BulletinKind.Farm,0,"staff");
+        AddNotice($"{w.Name} ist jetzt {LevelNames[level+1]} in {FieldName(field)}.",BulletinKind.Farm,0,"crew");
     }
 
     void StepCrew(double dt){
@@ -365,7 +372,7 @@ public sealed partial class Valley
             if(w.Way.Count==0){
                 if(Map.Find(a.At,j.Goal) is not {} route){
                     StandDown(w);
-                    AddNotice($"{w.Name} findet keinen Zugang. Die Aufträge sind wieder offen.",BulletinKind.Warning,j.Id,"staff");
+                    AddNotice($"{w.Name} findet keinen Zugang. Die Aufträge sind wieder offen.",BulletinKind.Warning,j.Id,"crew");
                     return;
                 }
                 w.Way=route;
@@ -422,7 +429,7 @@ public sealed partial class Valley
             if(w.Load!=null)a.Jobs.Add(HomeRun());
             else if(a.Next==null){
                 w.Until=w.From=0;w.Began=0;a.At=Home.Door;Settle(w);Revision++;
-                AddNotice($"{w.Name} hat die Schicht beendet.",BulletinKind.Farm,0,"staff");
+                AddNotice($"{w.Name} hat die Schicht beendet.",BulletinKind.Farm,0,"crew");
             }
         }
     }

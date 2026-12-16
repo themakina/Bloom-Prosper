@@ -39,18 +39,18 @@ public sealed partial class Valley
         if(F.Money<wage){
             w.Content=Math.Max(0,w.Content-12);w.Mood=Math.Max(0,w.Mood-10);Revision++;
             AddNotice(plan.Kind=="Schicht"?$"{w.Name} konnte die Schicht nicht antreten. Für den Lohn fehlten {Euro.Show(wage-F.Money)}.":
-                $"Die Lohnfortzahlung für {w.Name} blieb aus. Es fehlten {Euro.Show(wage-F.Money)}.",BulletinKind.Warning,0,"staff");
+                $"Die Lohnfortzahlung für {w.Name} blieb aus. Es fehlten {Euro.Show(wage-F.Money)}.",BulletinKind.Warning,0,"crew");
             return;
         }
         Pay("Löhne",wage);w.Paid=F.Day;Slip(w,minutes,wage,plan.Kind);Revision++;
         if(plan.Kind!="Schicht"){
-            AddNotice($"{w.Name} · {(plan.Kind=="Krank"?"krank gemeldet":"im Urlaub")} · Lohnfortzahlung {Euro.Show(wage)}.",BulletinKind.Farm,0,"staff");
+            AddNotice($"{w.Name} · {(plan.Kind=="Krank"?"krank gemeldet":"im Urlaub")} · Lohnfortzahlung {Euro.Show(wage)}.",BulletinKind.Farm,0,"crew");
             return;
         }
         w.From=end-minutes;w.Until=end;w.Busy=0;w.Began=F.Minutes;
         var a=w.Body;a.At=Home.Door;a.Next=null;a.Alpha=0;a.Work=0;a.Jobs.Clear();w.Way.Clear();w.Load=null;w.Wheel=false;
         book.Shifts++;
-        AddNotice($"{w.Name} beginnt die Schicht bis {Clock(end)} Uhr · Lohn {Euro.Show(wage)} gebucht.",BulletinKind.Farm,Home.Id,"staff");
+        AddNotice($"{w.Name} beginnt die Schicht bis {Clock(end)} Uhr · Lohn {Euro.Show(wage)} gebucht.",BulletinKind.Farm,Home.Id,"crew");
         Dispatch(w);
     }
     public Result SendHome(string key){
@@ -87,18 +87,18 @@ public sealed partial class Valley
                 int level=Math.Min(5,Level(w,course.Field)+1);
                 w.Skill[course.Field]=level;w.Practice[course.Field]=0;w.Study=null;book.Courses++;change+=5;
                 Qualify(w,course.Field,level-1);
-                AddNotice($"{w.Name} hat die Fortbildung abgeschlossen · {FieldName(course.Field)} Stufe {level} ({LevelNames[level]}).",BulletinKind.Farm,0,"staff");
+                AddNotice($"{w.Name} hat die Fortbildung abgeschlossen · {FieldName(course.Field)} Stufe {level} ({LevelNames[level]}).",BulletinKind.Farm,0,"crew");
             }
             if(w.Wish!=0&&w.Wish<=next){w.Wish=0;change-=4;}
             w.Content=Math.Clamp(w.Content+change,0,100);
             w.Mood=Math.Clamp(w.Mood+(int)Math.Round((w.Content-w.Mood)/4.0,MidpointRounding.AwayFromZero),0,100);
             w.Sour=w.Content<15?w.Sour+1:0;
             if(w.Sour>=3){
-                AddNotice($"{w.Name} hat gekündigt. Lohn, Auslastung und Urlaubswünsche passten zu lange nicht.",BulletinKind.Warning,0,"staff");
+                AddNotice($"{w.Name} hat gekündigt. Lohn, Auslastung und Urlaubswünsche passten zu lange nicht.",BulletinKind.Warning,0,"crew");
                 Leave(w);continue;
             }
             if(w.Content<30&&before>=30)
-                AddNotice($"{w.Name} ist unzufrieden. "+(w.Rate<Expected(w)?$"Erwartet werden {Euro.Show(Expected(w))} je Stunde.":"Prüfe Auslastung, Wetter und Urlaubswünsche."),BulletinKind.Warning,0,"staff");
+                AddNotice($"{w.Name} ist unzufrieden. "+(w.Rate<Expected(w)?$"Erwartet werden {Euro.Show(Expected(w))} je Stunde.":"Prüfe Auslastung, Wetter und Urlaubswünsche."),BulletinKind.Warning,0,"crew");
             w.Off?.RemoveAll(d=>d<=day);
             if(w.Off is {Count:0})w.Off=null;
             if(w.Booked is {} old&&old.Day<=day)w.Booked=null;
@@ -111,14 +111,14 @@ public sealed partial class Valley
                 if(StaffRoll(S.Seed,card.Number,next,1)<risk){
                     w.Sick=next+(int)(StaffRoll(S.Seed,card.Number,next,2)*3);
                     if(w.Booked is {} b&&b.Day<=w.Sick)w.Booked=null;
-                    AddNotice($"{w.Name} ist krank bis Tag {w.Sick}. "+(w.Kind==Contract.Aushilfe?"Gebuchte Schichten entfallen ohne Kosten.":"Geplante Schichten entfallen, der Lohn läuft weiter."),BulletinKind.Warning,0,"staff");
+                    AddNotice($"{w.Name} ist krank bis Tag {w.Sick}. "+(w.Kind==Contract.Aushilfe?"Gebuchte Schichten entfallen ohne Kosten.":"Geplante Schichten entfallen, der Lohn läuft weiter."),BulletinKind.Warning,0,"crew");
                 }
             }
             if(w.Kind!=Contract.Aushilfe&&w.Holidays>0&&w.Wish==0&&w.Off==null&&StaffRoll(S.Seed,card.Number,next,3)<.12){
                 int wish=Enumerable.Range(next+2,7).FirstOrDefault(d=>PlannedShift(w,d) is {Kind:"Schicht"});
                 if(wish!=0){
                     w.Wish=wish;
-                    AddNotice($"{w.Name} wünscht sich am Tag {wish} ({WeekdayNames[Weekday(wish)]}) frei. Entscheide im Fenster Personal.",BulletinKind.Farm,0,"staff");
+                    AddNotice($"{w.Name} wünscht sich am Tag {wish} ({WeekdayNames[Weekday(wish)]}) frei. Entscheide im Fenster Personal.",BulletinKind.Farm,0,"crew");
                 }
             }
         }

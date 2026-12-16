@@ -4,7 +4,7 @@ namespace Tal;
 // Each entry describes an entrance into a live workflow. Navigation never grants or reserves anything.
 public enum GuideArea { Garten, Handel, Ausbau, Betrieb }
 public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Jobs, Market, Quality, WaterBook, Study,
-    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature }
+    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature, Staff }
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)
 {
@@ -57,6 +57,7 @@ internal static class GuideCatalog
             "Prüfe gewünschte Ware, Frist, Güte und Erlös vor deiner Zusage. Auch ohne Anfrage kannst du frei handeln.",
             v.F.World.Open==null?"Zurzeit liegt keine Anfrage vor.":"","Dorfhandel",Destination.Village);
         yield return Assistant(v);
+        yield return Employees(v);
 
         yield return Facility(v,"stand","Abholung am Hof",Destination.Market,"Handel öffnen");
         yield return Facility(v,"pump","Regen nutzen",Destination.Station,"Regenstation");
@@ -181,6 +182,14 @@ internal static class GuideCatalog
         return new("staff",trade,"Mira einsetzen","Tagesschicht gebucht",
             $"Eine Schicht kostet {Euro.Show(Valley.ShiftCost)}. Mira kann heute noch {(v.Shift?Math.Max(0,4-v.S.Trips):4)} Marktwege übernehmen.",
             !v.Shift?"Buche bei Bedarf eine Schicht im Handel.":v.S.Trips>=4?"Heute sind alle vier Wege belegt.":"","Handel öffnen",Destination.Market,Discover:true);
+    }
+
+    static Opportunity Employees(Valley v){
+        int n=v.Crew.Count();
+        return new("crew",business,"Personal einstellen","Angestellte für Pflege und Ernte",
+            n==0?$"{Applicant.All.Count} Bewerbungen liegen vor. Aushilfen buchst du schichtweise, feste Verträge laufen nach Wochenplan. Der Lohn wird beim Schichtbeginn gebucht.":
+            $"{n} von {Valley.CrewLimit} Stellen besetzt. Heute {Euro.Show(v.WagesToday)} Lohn gebucht. {v.OpenStaffTasks().Count(t=>t.Holder=="")} Hofarbeiten sind offen.",
+            "","Personal öffnen",Destination.Staff);
     }
 
     static Site? Owned(Valley v,string plan)=>v.S.Sites.Find(x=>x.Kind==plan&&x.Owner==0);
