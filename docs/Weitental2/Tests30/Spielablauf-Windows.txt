@@ -1,4 +1,4 @@
-Windows x64 · 16.12.2026 · b22ca55 · Build-Weitental.ps1 · vollständiger Lauf aus frischem Checkout
+Windows x64 · 16.12.2026 · be486e7 · Build-Weitental.ps1 · vollständiger Lauf aus frischem Checkout
 Godot 4.5.1 .NET · --tal-check · getrennte Prozesse für Neustart, Hilfe und Grafik
 OK Perspektiven · drei Ansichten, Richtungsregler, Norden und Rückkehr
 OK GARTEN · Tag 37 · 576,93 € aus dem manuellen Spielbeginn
@@ -117,10 +117,12 @@ OK GLASHAUS · Tür am Arbeitsziel, Pause und Rücklauf, halbvolle und leere Peg
 OK GEWEBE · 69 Pflanzplätze im Grafikfeld gegen Wachstumsdaten geprüft
 OK VEGETATION · F1, fünf Karten, Beetverlauf, Einzelpflanze, Regeln pro Hof, zurück
 OK SCHAUGARTEN · über Menü gestartet, erster Tageswechsel, gespeichert, ursprünglicher Hof intakt
+OK BLOOM ATMOSPHERE · Trockener und feuchter Morgen, Schauer, Abtrocknen und Reif
 OK TAUWETTER · Schneedecke wächst, überdauert den Tageswechsel und taut ohne Tankgutschrift
 OK PFLANZENRAT · Trockenstress, Ort im Verlauf, Pflegeauftrag und bleibende Gewebeschäden
 OK TALRAND · Welt 263 zweimal, 264 getrennt, Wiesenabschnitte 46 → 0 → 46
 OK AUSLAUF · sechs Tiere, 175 Kontaktphasen am Trog, belegte und leere Tröge, Regen, Ruhe und Aufwachen ohne Bestandsänderung
+OK SPERLINGE · Hof und Gasthaus, Firstkontakt, Flug und Regenpause
 OK GRIFFE · 392 Arbeitshaltungen · beide Hände · größte Abweichung 0,001 mm
 OK NACHWUCHS · drei Jahre · 55 Gehölze · Luftdetails 0/116/281/499 · Wetterschutz und 147 Pflegehaltungen
 OK RASENPFLEGE · Werkzeugleiste, acht Quadratmeter, Haltung, erste Bahn und Stopp

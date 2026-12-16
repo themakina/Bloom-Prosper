@@ -1,4 +1,4 @@
-Windows x64 · 16.12.2026 · b22ca55 · entpackte EXE · 1920 × 1080 · --tal-bench --tal-regen
+Windows x64 · 16.12.2026 · be486e7 · entpackte EXE · 1920 × 1080 · --tal-bench --tal-regen
 Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
 OpenGL API 3.3.0 NVIDIA 617.14 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
 OK GIESSSTRAHL · 0,25 / 5,75 l · 40 / 119 Tropfen · Radius 0,15 / 0,57 m · beide abgebrochen
@@ -58,6 +58,6 @@ OK HEUTE · maximal drei Schritte, Wegpriorität, umsortiert und einzeln gestart
 
 --tal-reaktion
 OK RESERVE · Kein Modellaufruf ohne freien Speicher, Gießen bleibt manuell verfügbar
-OK BEDIENUNG · 130 dargestellte Bilder während der Zeitgrenze, lokale Prüfantwort, Abbruch, ungültige und verspätete Auswahl
-OK EINGABE · 10 synthetische Klicks, Median bis Rückkehr 1,14 ms, bis FramePostDraw 12,23 ms, Maximum 46,83 ms
+OK BEDIENUNG · 113 dargestellte Bilder während der Zeitgrenze, lokale Prüfantwort, Abbruch, ungültige und verspätete Auswahl
+OK EINGABE · 10 synthetische Klicks, Median bis Rückkehr 1,08 ms, bis FramePostDraw 13,61 ms, Maximum 51,04 ms
 Ab Viewport.PushInput bis zur Bildausgabe der Engine. Eingabegerät und Anzeige sind nicht erfasst.

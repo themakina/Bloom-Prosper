@@ -1,4 +1,4 @@
-Windows x64 · 16.12.2026 · b22ca55 · entpackte EXE · 1920 × 1080 · --tal-bench --tal-details · Compatibility · Mittel
+Windows x64 · 16.12.2026 · be486e7 · entpackte EXE · 1920 × 1080 · --tal-bench --tal-details · Compatibility · Mittel
 Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
 OpenGL API 3.3.0 NVIDIA 617.14 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
 OK LAUBKRONE · 3028 Blattansätze mit biegsamen Spitzen, Frühjahr bis Winter

@@ -1,4 +1,4 @@
-Windows x64 · 16.12.2026 · b22ca55 · Build-Weitental.ps1 · vollständiger Lauf aus frischem Checkout
+Windows x64 · 16.12.2026 · be486e7 · Build-Weitental.ps1 · vollständiger Lauf aus frischem Checkout
 Tal.Tests.dll --regen · lokaler Prüfdienst, kein Modellabruf
 OK MATERIALPLAN · 3.201 Budgets, Centgrenze, Teilkauf, Hauslager, offene Fahrt, Laden und Montage
 OK BAUVORRAT · drei konkurrierende Fundamente, Lager und Zulauf einmalig, Regal, Rücklage, Vorrang, Transport und Laden

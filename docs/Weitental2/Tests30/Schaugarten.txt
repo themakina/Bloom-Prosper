@@ -1,7 +1,7 @@
 OK BEETSTAND · 7 Kulturen im Schaugarten mit gespeichertem Hof verglichen, Bodenhöhe im Freiland
 OK SCHAUGARTEN · über Menü gestartet, erster Tageswechsel, gespeichert, ursprünglicher Hof intakt
 OK SOMMERHOF · Tag 74 · sun · 458,6000000000088 · 75,55 €
-Windows · b22ca55 · --summer-garden aus Tests29/Referenz28/Schaugarten.bloomtal
+Windows · be486e7 · --summer-garden aus Tests29/Referenz28/Schaugarten.bloomtal
 Mitgeliefert und in beiden Messläufen unverändert · 35862ff359fb337031af51849e4cb6b991779191c4f3f00279946701d73d8811
 Neu erzeugt · 617edd24d543bb2729974789ae3b49139816e42dde64c67dc2c71cfdeed612a3
 Vergleich des entpackten JSON · 23 zusätzliche Bautage (10 × Tag 38, 13 × Tag 71) und sechs zusätzliche Minuten der letzten Wassergabe. Alle anderen Werte gleich.

@@ -1,4 +1,4 @@
-Windows x64 · 16.12.2026 · b22ca55 · entpackte EXE · 1920 × 1080 · --tal-bench --tal-details · Vulkan Mobile · Mittel
+Windows x64 · 16.12.2026 · be486e7 · entpackte EXE · 1920 × 1080 · --tal-bench --tal-details · Vulkan Mobile · Mittel
 Getrennter Godot-Cache · PSO zu Beginn 0,0 MiB · umgeleitete Ausgabe
 Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
 Vulkan 1.4.351 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
@@ -13,11 +13,11 @@ OK SPIEGELBILD · Hütte bis 4,39 m in Glas und Wasser, dieselbe Karte in sechs 
 OK HIMMELSLICHT · Sonnenstand, Wetter, Spiegelung und pausierte Strahlungskarte
 OK SOMMERLICHT · Schaugarten, sechs Kameras, Morgen bis Abend, Sonne, Regen, Wolken, Dunst und Schnee
 OK DETAILANSICHT · mobile · NVIDIA GeForce RTX 3060 Laptop GPU · Sonne, Regen, Schnee, Früchte und Laub
-OK GRAFIKENDE · Szene entladen, 2 gepufferte Bilder, 62 weitere Bilder, Grafik und Arbeitswarteschlange synchronisiert
+OK GRAFIKENDE · Szene entladen, 2 gepufferte Bilder, 1096 weitere Bilder, Grafik und Arbeitswarteschlange synchronisiert
 Unloading: Finished disposing tracked instances.
-Reguläres Ende nach 9,1 s · Code 0
-Zweiter Start mit demselben Cache (22,6 MiB) · identische Detailprüfungen
-Zweites Beenden · Szene entladen, 2 gepufferte Bilder, 38 weitere Bilder, Grafik und Arbeitswarteschlange synchronisiert
+Reguläres Ende nach 24,5 s · Code 0
+Zweiter Start mit demselben Cache (22,9 MiB) · identische Detailprüfungen
+Zweites Beenden · Szene entladen, 2 gepufferte Bilder, 34 weitere Bilder, Grafik und Arbeitswarteschlange synchronisiert
 Unloading: Finished disposing tracked instances.
-Reguläres Ende nach 6,4 s · Code 0
+Reguläres Ende nach 7,3 s · Code 0
 Die sechs Loader-Hinweise betreffen die Namen der Galaxy-Ebenen, einen Registry-Eintrag und doppelte OBS- und EOS-Ebenen.

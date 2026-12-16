@@ -1,10 +1,10 @@
 16.12.2026 · Windows x64 · RTX 3060 Laptop · GL Compatibility · Mittel · entpackte EXE · 1920 × 1080
-ab0e08b → 859a64d · Vorher.jsonl und Nachher.jsonl · --tal-licht --tal-1080p --short · 12 Bilder pro Kamera
+ab0e08b → be486e7 · Vorher.jsonl und Nachher.jsonl · --tal-licht --tal-1080p --short · 12 Bilder pro Kamera
 SHA256 der gemeinsamen Eingabe 35862ff359fb337031af51849e4cb6b991779191c4f3f00279946701d73d8811
-Mittel 5.5 ms · P95 8.9 ms · 595 Aufrufe · bis 667 MiB RSS · → · 5.1 ms · P95 8.2 ms · 591 Aufrufe · bis 767 MiB RSS
+Mittel 5.5 ms · P95 8.9 ms · 595 Aufrufe · bis 667 MiB RSS · → · 6.6 ms · P95 8.6 ms · 592 Aufrufe · bis 777 MiB RSS
 OK Paarvergleich · 6 gleiche Kameras, Umgebungen und Zustandsprüfsummen
-Garten 4,70 → 5,69 ms · Ufer 4,55 → 5,72 ms · Dorf 6,00 → 4,77 ms.
-Letzte Taktprobe am Dorf 1447 → 1785 MHz. Gerätespeicher bis 539 → 739 MiB über alle Prozesse.
+Garten 4,70 → 5,53 ms · Ufer 4,55 → 6,07 ms · Dorf 6,00 → 5,34 ms.
+Letzte Taktprobe am Dorf 1447 → 1425 MHz. Gerätespeicher bis 539 → 536 MiB über alle Prozesse.
 nvidia-smi im 100-ms-Raster. Schwankender Takt und kurze Läufe. Keine dauerhafte Bildrate ableiten.
 
 Gegenprobe des Stillstands an den ersten beleuchteten Fenstern im Dorf · je 100 Bilder pro Kamera

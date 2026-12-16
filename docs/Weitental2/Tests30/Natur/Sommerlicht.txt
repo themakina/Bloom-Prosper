@@ -1,0 +1,23 @@
+16.12.2026 · be486e7 · Ultra+ · Compatibility · interner Vergleich im Godot-Viewport
+Schaugarten, 07:38 Uhr, 1672 × 940 ohne HUD. Die Vorlage ist 1672 × 941 groß.
+Mittlere Bildhälfte, Höhe 25 bis 80 %, oberer linker Hinweis und unterer Rand ausgespart.
+Abtastung alle zwei Pixel. Helligkeit = 76 R + 153 G + 26 B für Farbkanäle von 0 bis 1.
+Anteile unter 51, über 173 und über 245 sowie mit vorherrschendem Blau jeweils in Prozent.
+Dann mittlere absolute Helligkeitsdifferenz zu Pixeln bei (1,0) und (10,5), RGB-Mittel und Helligkeitsperzentile 10/50/90.
+Ziel = Konzept, Start = Schaugarten. Abweichende Geometrie, keine paarweise Pixelwertung.
+Ausgangsbild vor Bloom Atmosphere · LICHT start dunkel 12,4 hell 3,5 clip 0,00 blau 0,9 10,4/29,7 100% 104/108/77 48/104/158
+LICHT ziel dunkel 15,6 hell 7,4 clip 0,29 blau 5,5 14,7/37,4 100% 101/98/66 43/87/162
+LICHT start dunkel 14,6 hell 3,6 clip 0,00 blau 1,4 11,6/31,1 100% 102/105/75 46/101/156
+LICHT hütte dunkel 11,4 hell 12,4 clip 0,01 blau 5,5 13,5/33,6 100% 114/117/89 49/110/179
+LICHT tomato dunkel 44,7 hell 1,1 clip 0,00 blau 0,1 9,1/22,1 100% 67/67/31 29/54/114
+LICHT lettuce_nah dunkel 29,9 hell 12,4 clip 0,00 blau 0,2 10,1/32,6 100% 98/103/34 20/91/179
+LICHT baum dunkel 23,5 hell 2,3 clip 0,00 blau 0,1 12,7/28,3 100% 78/95/50 38/82/140
+LICHT teich dunkel 33,2 hell 0,6 clip 0,00 blau 3,5 8,4/17,2 100% 62/70/47 32/62/102
+LICHT gasthaus dunkel 19,6 hell 4,1 clip 0,00 blau 4,6 11,3/33,4 100% 97/97/77 44/94/150
+LICHT teich_hell dunkel 12,3 hell 9,2 clip 0,01 blau 0,1 13,6/27,5 100% 107/119/76 47/110/171
+LICHT regal_erde_regen dunkel 3,8 hell 19,9 clip 0,00 blau 3,7 7,3/32,7 100% 142/146/123 63/157/190
+LICHT gasthaus_nacht dunkel 76,6 hell 0,3 clip 0,00 blau 65,3 6,3/22,5 100% 33/33/38 1/15/101
+LICHT hof dunkel 26,3 hell 4,9 clip 0,00 blau 0,4 13,6/29,8 100% 87/90/42 35/82/133
+Dunkle Bildanteile und lokale Helligkeitsunterschiede im Garten rücken näher an die Vorlage. Helle Bereiche bleiben seltener.
+Mehr Grünanteil, geringere Detailkontraste an Laub und Wasser. Nahsicht unter Glas weiterhin dunkel.
+Keine Sichtabnahme von Materialien, räumlicher Tiefenwirkung, Natürlichkeit der Modelle und Bewegung.

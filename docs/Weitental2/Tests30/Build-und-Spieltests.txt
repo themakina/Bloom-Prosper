@@ -1,4 +1,4 @@
-Windows x64 · 16.12.2026 · b22ca55 · Build-Weitental.ps1 · vollständiger Lauf aus frischem Checkout
+Windows x64 · 16.12.2026 · be486e7 · Build-Weitental.ps1 · vollständiger Lauf aus frischem Checkout
 Tal.Tests.dll · Standardlauf und --habitat-years 20
 OK Automatik · Regenstation und Gewächshaus, Prognose, Neuladen, 5 l echte Abgabe, Wiederholung wartet auf neue Abgabe
 OK KÜHLTRANSPORT · Schuppen, Kühlzelle, Beet, Saat, Gießen, Ernte, Fracht, Fortsetzung während der Fahrt, Entladung und Lieferplan
@@ -41,7 +41,7 @@ OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saa
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
 OK Gartenroute · vier Beete · 62.04 m / 96.10 min → 29.66 m / 52.90 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 0.94 ms
+OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 2.87 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen
 OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde
@@ -57,8 +57,8 @@ OK MODULREGISTER · 51 Bereiche, 45 Systeme, 30 Adapter, Ereignissperre, Interva
 OK PFLEGEPLAN · 3 Wege · 15,7 m · 9,60 l · drei Beete, Aufträge, Laden und Verbrauch
 OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
 OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 1 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 10 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 108 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 11 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 125 ms · 8 Einträge je Vorauswahl
 OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
 OK Chargenprüfung · 5 Äpfel, 2 gesperrt, 3 verkauft, 1 teilfreigegeben, 2 fällige Stück verloren · Beleg und Gegenprüfung
 OK Prüflos · Sammelsperre mit Nachprüfung, Kühlung, Lagerkapazität, Fristen, Transport und Teilfreigabe
@@ -161,4 +161,4 @@ OK Fischteich · 37 Grad, 2 Arten, Besatzgrenze, Futter, Filter, Fortpflanzung, 
 OK Teichstart · 32 EUR, 8 verkauft · 99.67 EUR Erlös · 31.70 EUR Angel, Karten und Köder · Teich mit zwei Schleien an Tag 5 · eigener Fang an Tag 28 · 7.92 EUR übrig
 OK Teichvergleich · 112 Tage · Filter False · 4 Pflegegänge · 25 verkauft · 297.56 EUR Erlös · 130.55 EUR Kosten · 567.01 EUR Kasse
 OK Teichvergleich · 112 Tage · Filter True · 0 Pflegegänge · 14 verkauft · 196.28 EUR Erlös · 135.90 EUR Kosten · 460.38 EUR Kasse
-OK DAUERBEWUCHS · 1120 Tage · 106 Beete und Vergleichswiese · 537 Gehölzzellen · 22012 B gespeichert · 2,84 s · verwalteter Speicher 3114808 → 7001720 B
+OK DAUERBEWUCHS · 1120 Tage · 106 Beete und Vergleichswiese · 537 Gehölzzellen · 22012 B gespeichert · 3,48 s · verwalteter Speicher 3194728 → 7001720 B
