@@ -128,10 +128,7 @@ public partial class Hud
             Button(Left,461,168,40,"Einpacken",()=>Fetch(false),true,why=="",control:"Einpacken",advice:why!=""?why:"Reserviert die Menge erst am Regal. Bezahlt wird an der Kasse.");
             Button(Left+177,461,170,40,"Zurückstellen",()=>Fetch(true),false,V.ShelfBlock(rackKey,rackCount,true)=="",size:16,control:"Rückgabe",advice:V.ShelfBlock(rackKey,rackCount,true) is {Length:>0} block?block:"Gibt die Menge am Regal wieder zum Verkauf frei.");
         }
-        string status=why==""?$"Im Wagen {inside} · am Hof {V.InStore(rackKey)} · Zahlung erst an der Kasse.":why;
-        // Someone from the village is heading for this rack. With little stock the first one there gets the pack.
-        if(why==""&&V.ShopperFor(rackKey) is {} rival)status=$"{rival.Name} ist auf dem Weg zu diesem Regal. Wer zuerst dort ist, bekommt die Packung.";
-        Hint(status,Left,522,Span,why!=""?Rust:Fade,15,17);
+        Hint(RackStatus(),Left,522,Span,why!=""?Rust:Fade,15,17);
         if(compareRack!=""&&compareRack!=rackKey){
             var other=Valley.RangeGoods[compareRack];
             T($"Vergleich   {other.Name}   ·   {Euro.Show(V.ShelfPrice(compareRack,1))} / Stk.",Left,569,Span,16,Ink);
@@ -144,6 +141,17 @@ public partial class Hud
         void Fetch(bool back){
             if(App.Act(V.FetchItem(rackKey,rackCount,back)))View.Track(V.Player);
         }
+    }
+    // The line below the rack buttons: the reason for a block, a villager on the way or the next delivery.
+    internal string RackStatus(){
+        string why=V.ShelfBlock(rackKey,rackCount);
+        if(why!="")return why;
+        // Someone from the village is heading for this rack. With little stock the first one there gets the pack.
+        if(V.ShopperFor(rackKey) is {} rival)return $"{rival.Name} ist auf dem Weg zu diesem Regal. Wer zuerst dort ist, bekommt die Packung.";
+        // A rack that lacks packs says when the supplier fills it again.
+        string restock=V.RestockNote(rackKey);
+        return restock!=""?$"Im Wagen {V.InCart(rackKey)} · am Hof {V.InStore(rackKey)}. {restock}":
+            $"Im Wagen {V.InCart(rackKey)} · am Hof {V.InStore(rackKey)} · Zahlung erst an der Kasse.";
     }
     // The line at the single till in words. Empty while the farm neither waits nor keeps anyone waiting.
     internal string TillLineNote(){

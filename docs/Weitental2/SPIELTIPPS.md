@@ -78,20 +78,18 @@ Auf dem Entwicklungsstand 0.2.0.31 findest du **Rasen mähen** unter **Mehr**. M
 
 Öffne **Hofbuch → Wirkungskette**. Zwölf Felder zeigen in fester Reihenfolge, was die Trockenheit heute bewirkt. Jedes Feld nennt den heutigen Wert und eine Einstufung von **ruhig** bis **stark**. Klicke ein Feld an. Daneben stehen die Ursache und ein Rat. Die Schaltfläche darunter führt an die passende Stelle im Spiel, zum Beispiel zum durstigsten Beet oder zu den Haushalten.
 
-| Glied | Was geschieht |
-| --- | --- |
-| Trockenperiode | Die Tage ohne Niederschlag werden gezählt. |
-| Wasservorrat | Das Grundwasser sinkt. Der Brunnen füllt sich am Morgen auf weniger als 72 Liter. |
-| Verdunstung | Beete im Freiland verlieren mehr Wasser. Flach wurzelnde Kulturen wie Radieschen und Kopfsalat trifft es doppelt so stark wie tiefer wurzelnde. |
-| Bewässerungskosten | Fehlendes Wasser kannst du liefern lassen. Der Liter kostet 0,30 €, in der Trockenperiode 0,45 € und in der Dürre 0,60 €. |
-| Pflanzenstress | Bleibt ein Beet über Nacht zu trocken, wächst die Pflanze an diesem Tag nicht. Das Spiel zählt diese Nächte je Beet. |
-| Erntequalität | Nach mehreren solchen Nächten sinkt die Güte um eine Klasse. |
-| Erntemenge | Bei anhaltendem Stress fehlen Stücke. Ein Stück bleibt immer. |
-| Marktangebot | Ab der Trockenperiode ernten auch die anderen Höfe im Tal weniger. |
-| Marktpreise | Knappe Ware wird teurer, flach wurzelndes Gemüse am stärksten. |
-| Kundenzufriedenheit | Die Haushalte fragen mehr nach. Wer nichts bekommt, wartet auf Ware. |
-| Rentabilität | Das Fenster vergleicht dein Tagesergebnis während der Trockenheit mit der Woche davor. |
-| Geschäftsbeziehungen | Haushalte, die du in der Knappheit belieferst, bieten dir danach bis zu 10 % mehr. Daneben steht die Stufe aus dem [Kundenbuch der Hofchronik](#hofchronik-ansehen-und-stammkunden), zum Beispiel „Stammkunde +4 %“. Beide Aufschläge gelten nebeneinander. |
+1. **Trockenperiode** · Die Tage ohne Niederschlag werden gezählt.
+2. **Wasservorrat** · Das Grundwasser sinkt. Der Brunnen füllt sich am Morgen auf weniger als 72 Liter.
+3. **Verdunstung** · Beete im Freiland verlieren mehr Wasser. Flach wurzelnde Kulturen wie Radieschen und Kopfsalat trifft es doppelt so stark wie tiefer wurzelnde.
+4. **Bewässerungskosten** · Fehlendes Wasser kannst du liefern lassen. Der Liter kostet 0,30 €, in der Trockenperiode 0,45 € und in der Dürre 0,60 €.
+5. **Pflanzenstress** · Bleibt ein Beet über Nacht zu trocken, wächst die Pflanze an diesem Tag nicht. Das Spiel zählt diese Nächte je Beet.
+6. **Erntequalität** · Nach mehreren solchen Nächten sinkt die Güte um eine Klasse.
+7. **Erntemenge** · Bei anhaltendem Stress fehlen Stücke. Ein Stück bleibt immer.
+8. **Marktangebot** · Ab der Trockenperiode ernten auch die anderen Höfe im Tal weniger.
+9. **Marktpreise** · Knappe Ware wird teurer, flach wurzelndes Gemüse am stärksten.
+10. **Kundenzufriedenheit** · Die Haushalte fragen mehr nach. Wer nichts bekommt, wartet auf Ware.
+11. **Rentabilität** · Das Fenster vergleicht dein Tagesergebnis während der Trockenheit mit der Woche davor.
+12. **Geschäftsbeziehungen** · Haushalte, die du in der Knappheit belieferst, bieten dir danach bis zu 10 % mehr. Daneben steht die Stufe aus dem [Kundenbuch der Hofchronik](#hofchronik-ansehen-und-stammkunden), zum Beispiel „Stammkunde +4 %“. Beide Aufschläge gelten nebeneinander.
 
 So kommst du gut durch eine Trockenperiode:
 
@@ -208,7 +206,11 @@ Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kosten
 
 Vereinbarst du in diesem Moment eine Übergabe am Stand oder an der Haustür, verlässt der Haushalt die Schlange. Seine unbezahlten Packungen sind sofort wieder im Regal verfügbar. Das gilt auch, wenn du direkt nach der Zusage speicherst.
 
-Ist nur noch eine Packung da, bekommt sie, wer zuerst am Regal ist. Warst du gerade auf dem Weg dorthin, meldet das Spiel, wer schneller war, und dein Rundgang geht ohne diesen Artikel weiter. Was schon in deinem Wagen liegt, nimmt dir niemand weg. Die Haushalte bezahlen an der Kasse aus ihrem Einkaufsetat und behalten 80 € für Lebensmittel zurück. Ein Verkauf an deinem Hof geht vor. Am nächsten Morgen füllt der Lieferant die Regale wieder auf. *(In Entwicklung auf main.)*
+Ist nur noch eine Packung da, bekommt sie, wer zuerst am Regal ist. Warst du gerade auf dem Weg dorthin, meldet das Spiel, wer schneller war, und dein Rundgang geht ohne diesen Artikel weiter. Was schon in deinem Wagen liegt, nimmt dir niemand weg. Die Haushalte bezahlen an der Kasse aus ihrem Einkaufsetat und behalten 80 € für Lebensmittel zurück. Ein Verkauf an deinem Hof geht vor. In der Nacht bestellt der Händler nach. Wie lange das dauert, hängt vom Lieferanten ab. *(In Entwicklung auf main.)*
+
+**Wann kommt Nachschub?** · Sieben Lieferanten beliefern den Fachmarkt. Jede Nacht bestellt der Händler nach, was in den Regalen fehlt. Saatgut, Großpackungen, Garten- und Tierbedarf sind am nächsten Morgen wieder da. Küchenbedarf wie Gläser, Bauteile, Kräuter, Blütenstauden und Kübelpflanzen brauchen zwei Tage. Obstbäume, Gehölze, Sträucher und Werkzeuge brauchen drei. Im Katalog des Fachmarkts öffnet **Lieferplan** die Übersicht. Dort siehst du für jeden Lieferanten die Lieferzeit, einen Engpass und was gerade unterwegs ist. Ein Klick auf einen Lieferanten zeigt seine Abteilung. Fehlt Ware im Regal, nennen Artikel und Regal den nächsten Nachschub, zum Beispiel „Nachschub übermorgen · 1 Stück“.
+
+Zwei Dinge halten Lieferungen auf. Bei Schnee kommen die Lieferwagen einen Tag später ins Tal. Außerdem hat ab der zweiten Jahreszeit in jeder Jahreszeit ein Lieferant einen Engpass. Er dauert je nach Länge der Jahreszeit zwei bis vier Tage und trifft den Lieferanten, dessen Ware gerade besonders gefragt ist: im Frühling das Saatguthaus oder die Staudengärtnerei, im Sommer den Baustoffhandel, im Herbst die Glashütte oder die Baumschule, im Winter den Landhandel. Das Marktpostfach kündigt den Engpass zwei Tage vorher an. Was im Regal steht, kannst du weiter kaufen. Für ein Bauvorhaben oder eine große Aussaat kaufst du am besten vor dem Engpass ein. *(In Entwicklung auf main.)*
 
 **Was tun, wenn die Kasse besetzt ist?** · Der Fachmarkt hat eine Kasse. Steht dort schon jemand, stellt sich deine Figur an den gelben Bodenmarken hinten an und rückt von selbst auf. Das Kassenfenster und die Arbeitsleiste zeigen deinen Platz, zum Beispiel „Platz 2 in der Schlange“. Mit **Schlange verlassen** gibst du den Platz frei. Deine Ware bleibt im Wagen.
 
