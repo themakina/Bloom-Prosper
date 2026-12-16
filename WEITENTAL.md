@@ -48,6 +48,8 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 1. Stelle einen Hofstand auf und bringe Ernte ins Lager. Öffne **Handel → Kundengebote → Verhandeln**. Prüfe Bedarf, Frische und Gesamtpreis. Du kannst zweimal einen anderen Stückpreis vorschlagen.
 2. Bestätige die Lieferung und beobachte den Weg. Der Haushalt bezahlt bei der Übergabe. Unter **Esc → Bloom Intelligence → Gespräche** siehst du Zahlungen, Absagen und abgebrochene Wege.
 
+**In Entwicklung auf main** trägt das Spiel deine erste Ernte und deinen ersten Verkauf als Auszeichnungen in die Hofchronik ein. Haushalte, die öfter bei dir kaufen, werden zu Stammkunden. [Was bringen Auszeichnungen und Stammkunden?](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden)
+
 [Wann lohnt sich die Kühlung?](docs/Weitental2/SPIELTIPPS.md#ernte-lagern-und-kühlen) · [Weitere Verkaufswege](docs/Weitental2/FRISCHE.md#drei-wege-zum-kunden)
 
 ## Hilfe und Tastenkürzel
@@ -57,6 +59,7 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 | **F1** | Hilfe zum aktuellen Menü öffnen |
 | **Strg + K** | Begriffe, Gegenstände und Aktionen suchen |
 | **F8**, dann **Eingabe** | Eine gesperrte Aktion auswählen und den Grund lesen |
+| **Rechtsklick** | Ein Objekt direkt bedienen. In Entwicklung auf main zeigt das Menü [alle Handgriffe mit Dauer und Sperrgrund](docs/Weitental2/SPIELTIPPS.md#handgriffe-am-objekt) |
 | **K** | Den Betrieb überblicken und zu Gebäuden springen |
 | **M** und **J** | Handel oder Hofbuch öffnen |
 | **B** | Gebäude und [Gartenterrasse](docs/Weitental2/SPIELTIPPS.md#eine-terrasse-anlegen) planen |

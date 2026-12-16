@@ -129,6 +129,7 @@ internal static class SnapshotRules
                     Euro.Valid(e.Value) && e.Value <= buyer.Budget), "Marktregion");
         ValidateBooks(f, s);
         Require(Financing.Valid(s),"Hofkasse, Ratenplan oder Gegenbuchung");
+        Require(Chronicle.Valid(s),"Hofchronik, Auszeichnungen oder Stammkunden");
         var beds = f.Tiles.ToDictionary(b => b.Id);
         Require(beds.Count == s.Sites.Count(x => x.Grows), "Beetanzahl");
         foreach (var t in f.Tiles)
@@ -286,6 +287,10 @@ internal static class SnapshotRules
                 Require(job.K.Length <= 40 && (i == 0 || job.Tool is "load" or "sell" or "return"), "Auftrag");
                 if(job.Tool is "rest" or "meal" or "snack" or "drink"){
                     Require(i==0&&v.ValidBreak(job),"Ruhezeit oder Verpflegung");
+                    continue;
+                }
+                if(job.Tool=="sit"){
+                    Require(i==0&&v.ValidPause(job),"Pause am Sitzplatz");
                     continue;
                 }
                 if(job.Tool.StartsWith("fish_",StringComparison.Ordinal)){

@@ -272,6 +272,16 @@ einstieg3d31|Tal/StartGuide.cs|Tal/StartChecks.cs|Einstiegspiel|OK ERSTVERKAUF 3
 windkern31|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Windkern|OK ORTSWIND ·|WindReadings
 stroemung31|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Windkern|OK STRÖMUNG ·|AirflowReadings
 windkarte31|Tal/NatureInspector.cs|Tal/PremiumChecks.cs|Windkarte|OK WINDKARTE ·|PremiumChecks
+ehrungen31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Auszeichnungskatalog ·|Catalogue
+ersteintrag31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Erste Einträge ·|FirstSeason
+ehrzeit31|TalCore/Guidance.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Meldungen und Zeitpunkt ·|Silence
+jahresseite31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Jahresseiten ·|Years
+chronikalt31|TalCore/ValleyStore.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Ältere Spielstände ·|OlderSaves
+stammkunden31|TalCore/BuyerChoice.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Stammkunden ·|Patrons
+chronikschutz31|TalCore/SnapshotRules.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Schutz der Chronik ·|Tampering
+chronikfenster31|Tal/ChronicleWindow.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK FENSTER ·|ChronicleChecks
+chronikspiel31|Tal/BulletinCard.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK SPIEL ·|ChronicleChecks
+chronikgarten31|Tal/ChronicleWindow.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK ALTSTAND ·|ChronicleChecks
 saison31|TalCore/Provision.cs|TalTests/HallTests.cs|Marktkern|OK SAISONSORTIMENT ·|SeasonalRange
 dorfkauf31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Marktkern|OK DORFEINKAUF ·|VillageShoppers
 dorfalltag31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Marktkern|OK DORFALLTAG ·|VillageDays
@@ -280,3 +290,10 @@ kasse31|TalCore/TillQueue.cs|TalTests/HallTests.cs|Marktkern|OK KASSENSCHLANGE �
 kasse3d31|Tal/CentrePanel.cs|Tal/HallChecks.cs|Marktspiel|OK KASSE 3D ·|HallChecks
 goldlicht31|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Lichtspiel|OK GOLDLICHT ·|GoldenLightChecks
 schiefer31|Tal/Architecture.cs|Tal/ArtChecks.cs|Lichtspiel|OK DACHHAUT ·|SurfaceChecks
+handgriff31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFBILANZ ·|Outcome
+vorrang31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFVORRANG ·|Leads
+pausekern31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK PAUSENKERN ·|Pause
+weltmenue31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMENÜ ·|AuditWorldMenu
+weltmarke31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMARKE ·|WorldChecks
+personen31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK PERSONEN ·|AuditPerson
+pause31|Tal/SeatMotion.cs|Tal/WorldChecks.cs|Griffspiel|OK PAUSE ·|WorldChecks

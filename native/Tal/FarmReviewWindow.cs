@@ -13,6 +13,7 @@ public partial class Hud
     void ResetReview(){
         reviewTab=reviewOffset=cashPage=lossPage=0;
         reviewBack=false;cashReview=null;nightReview=null;
+        ResetChronicle();
     }
     void OpenReview(int tab,bool fromRest=false){
         App.Open("ledger");ResetReview();

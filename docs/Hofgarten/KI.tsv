@@ -83,11 +83,11 @@ BP-086	Autonome Betriebe	enterprise	Bloom Enterprise	Geplant	–
 BP-087	Der Talbote und Marktberichte	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-088	Ereignisse und prozedurale Aufträge	dynamics	Bloom Dynamics	Kein Modellauftrag	–
 BP-089	Risiko und Prävention	risk	Bloom Risk	Geplant	–
-BP-090	Hofchronik und Familiengeschichte	memory	Bloom Memory	Geplant	–
+BP-090	Hofchronik und Familiengeschichte	memory	Bloom Memory	Kein Modellauftrag	–
 BP-091	Hofrat	botany	Bloom Botany	Teilauskunft	botany.inspect
 BP-092	Dorfstimme und Korrespondenz	relations	Beziehungen	Geplant	–
 BP-093	Erkundung und historische Funde	research	Bloom Research	Geplant	–
-BP-094	Hofprestige und Auszeichnungen	relations	Beziehungen	Geplant	–
+BP-094	Hofprestige und Auszeichnungen	relations	Beziehungen	Kein Modellauftrag	–
 BP-100	Strategische Kamera	interaction	Bedienung	Kein Modellauftrag	–
 BP-101	Landschaft und 3D-Modelle	experience	Bloom Experience	Kein Modellauftrag	–
 BP-102	Figuren und Animationen	experience	Bloom Experience	Kein Modellauftrag	–
@@ -237,8 +237,17 @@ BP-083.01	Historische Notizen	memory	Bloom Memory	Historisch	–
 BP-083.02	Getrenntes Weltgedächtnis	memory	Bloom Memory	Teilauskunft	memory.inspect
 BP-084.01	Modelllast und Warteschlange begrenzen	scale	Simulationslast	Technische Anbindung	–
 BP-085.01	Verhandlung mit wirksamer Entscheidung	market	Bloom Market	Aktion mit Modellwahl	market.counter
+BP-090.01	Hofchronik mit Suche über alle Jahre	memory	Bloom Memory	Kein Modellauftrag	–
+BP-090.02	Jahresseiten und Hofrekorde	memory	Bloom Memory	Kein Modellauftrag	–
+BP-090.03	Chronik für ältere Spielstände	memory	Bloom Memory	Kein Modellauftrag	–
+BP-090.04	Generationen, besondere Tiere und eigene Sorten	memory	Bloom Memory	Geplant	–
 BP-091.01	Hofrat mit einstellbaren Kategorien	risk	Bloom Risk	Teilauskunft	risk.inspect
 BP-091.02	Pflanzenrat und Pflegeweg	botany	Bloom Botany	Teilauskunft	botany.inspect
+BP-094.01	Auszeichnungen mit Tag und Beleg	relations	Beziehungen	Kein Modellauftrag	–
+BP-094.02	Ansehen und Ränge	relations	Beziehungen	Kein Modellauftrag	–
+BP-094.03	Stammkunden und Treueaufschlag	relations	Beziehungen	Kein Modellauftrag	–
+BP-094.04	Wettbewerbe der Dorfschau	relations	Beziehungen	Geplant	–
+BP-094.05	Spezialisierung des Betriebs	relations	Beziehungen	Geplant	–
 BP-100.01	Schärfe und Kamerabewegung	interaction	Bedienung	Kein Modellauftrag	–
 BP-101.01	Oberflächenbibliothek	experience	Bloom Experience	Kein Modellauftrag	–
 BP-101.02	Gras, Blüten und Bodenkontakt	experience	Bloom Experience	Kein Modellauftrag	–
@@ -294,3 +303,6 @@ BP-021.08	Sitzplatz aus geprüften Entwürfen wählen	creative	Bloom Creative	Ak
 BP-024.05	Bis zu drei Schritte für heute ordnen	priority	Arbeitsplanung	Aktion mit Modellwahl	priority.morning
 BP-032.13	Pflanzenrat und dosierte Hilfe am Beet	botany	Bloom Botany	Aktion mit Modellwahl	botany.bed
 BP-105.01	Hofansicht und Bedienung	interaction	Bedienung	Kein Modellauftrag	–
+BP-134.03	Handgriffe am Objekt	interaction	Bedienung	Kein Modellauftrag	–
+BP-134.04	Marken und Figuren anklicken	interaction	Bedienung	Kein Modellauftrag	–
+BP-021.09	Pause am Sitzplatz	engine	Bloom Engine	Kein Modellauftrag	–

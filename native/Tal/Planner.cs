@@ -85,13 +85,14 @@ public partial class Hud
         if(View.Distance<54&&App.Panel is "" or "info"){
             foreach(var f in S.Flocks.Where(f=>f.Birds.Count>0||f.Eggs.Count>0)){
                 bool hungry=f.Need>f.Feed||f.Need>f.Water;
-                if(hungry||f.Eggs.Count>0||f.Brood>0)
-                    Mark(WorldView.Locate(V.By(f.Id)!)+Vector3.Up*3.1f,hungry?"Versorgung offen":f.Eggs.Count>0?$"{f.Eggs.Count} im Nest":"Brut läuft",Pine,hungry?Coral:Ochre,hungry?149:105);
+                if(hungry)HandMark(V.By(f.Id)!,3.1f,"Versorgung offen","",Coral,149);
+                else if(f.Eggs.Count>0)HandMark(V.By(f.Id)!,3.1f,$"{f.Eggs.Count} im Nest","hen_collect",Ochre,105);
+                else if(f.Brood>0)Mark(WorldView.Locate(V.By(f.Id)!)+Vector3.Up*3.1f,"Brut läuft",Pine,Ochre,105);
             }
             foreach(var w in S.Workshops.Where(w=>w.Ready.Count>0))
-                Mark(WorldView.Locate(V.By(w.Id)!)+Vector3.Up*4.3f,$"{w.Ready.Count} abholbereit",Pine,Ochre,134);
+                HandMark(V.By(w.Id)!,4.3f,$"{w.Ready.Count} abholbereit","jar",Ochre,134);
         }
-        foreach(var tree in S.Trees.Where(t=>t.Fruit>0))Mark(WorldView.Locate(V.By(tree.Id)!)+Vector3.Up*4.8f,$"{tree.Fruit} Äpfel",Pine,Ochre,88);
+        foreach(var tree in S.Trees.Where(t=>t.Fruit>0))HandMark(V.By(tree.Id)!,AppleMark,$"{tree.Fruit} Äpfel","pick",Ochre,88);
         if(App.Panel=="zones")foreach(var id in App.GroupIds){
             if(V.By(id) is {} marked)Outline(marked,Ochre,.26f,3.8f);
         }
@@ -191,12 +192,12 @@ public partial class Hud
 
     void PersonMarkers(){
         if(!View.InCloseUp&&App.Panel is not ("retreat" or "morning" or "route")&&(View.Distance>18||V.Busy)){
-            Mark(WorldView.Locate(V.Player)+Vector3.Up*2.08f,S.Name,Pine,Milk,Math.Clamp(48+S.Name.Length*6,76,151));
-            if(V.Shift)Mark(WorldView.Locate(V.Helper)+Vector3.Up*2.08f,"Mira",Deep,Ochre,68);
+            PersonMark(V.Player,S.Name,Pine,Milk,Math.Clamp(48+S.Name.Length*6,76,151));
+            if(V.Shift)PersonMark(V.Helper,"Mira",Deep,Ochre,68);
         }
         foreach(var resident in V.Buyers){
             if(!View.Tracking(resident))continue;
-            Mark(WorldView.Locate(resident)+Vector3.Up*2.08f,resident.Name+"  ·  "+V.Whereabouts(resident),Pine,Milk,206);
+            PersonMark(resident,resident.Name+"  ·  "+V.Whereabouts(resident),Pine,Milk,206);
         }
         if(View.Distance>30)Mark(WorldView.Locate(V.Market)+Vector3.Up*3.5f,S.Village+"  ·  Markt",Pine,Milk,157);
     }

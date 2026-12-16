@@ -28,7 +28,7 @@ public partial class Hud
         float x=Lightness(a),y=Lightness(b);
         return (Math.Max(x,y)+.05f)/(Math.Min(x,y)+.05f);
     }
-    int CardAt(Vector2 p){
+    int CardIndex(Vector2 p){
         // Die innerste Karte unter einem Punkt. Die Abdunklung der Welt zählt nicht.
         int best=-1;float area=ScreenSize.X*ScreenSize.Y*.97f;
         for(int i=0;i<dead.Count;i++){
@@ -46,7 +46,7 @@ public partial class Hud
         seenViews.Add(view);
         foreach(var id in clipped)faceIssues.Add($"Gekürzt · {view} · {id}");
         var loud=faces.Where(f=>f.Role is FaceRole.Primary or FaceRole.Confirm&&(f.Mode&(FaceMode.Disabled|FaceMode.Locked))==0)
-            .GroupBy(f=>CardAt(f.Bounds.GetCenter())).Where(g=>g.Count()>1);
+            .GroupBy(f=>CardIndex(f.Bounds.GetCenter())).Where(g=>g.Count()>1);
         foreach(var card in loud)faceIssues.Add($"Mehrere Haupthandlungen · {view} · "+string.Join(" / ",card.Select(f=>f.Id).Order()));
         foreach(var f in faces){
             if(f.Hit>=0&&Math.Min(f.Bounds.Size.X,f.Bounds.Size.Y)<20*Math.Min(1,HudZoom))
