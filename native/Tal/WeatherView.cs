@@ -269,10 +269,37 @@ public partial class WeatherView : Node3D
 
     // One static batch per type. Integer cycle counts keep all trajectories continuous
     // when the local clock wraps, even in long sessions. No per-frame geometry uploads.
+    // The trade district turns in quarter turns independently from the farm.
+    // Share one roof profile between particles, the cutaway floor and stock.
+    internal static Vector2 DistrictAxis(int turn)=>turn switch{
+        1=>Vector2.Down,2=>Vector2.Left,3=>Vector2.Up,_=>Vector2.Right
+    };
+    internal const string TradeRoof="""
+        global uniform vec2 bp_district;
+        float trade_roof(vec2 point) {
+            if(max(abs(point.x),abs(point.y))<41.5)return -12.;
+            vec2 p=vec2(dot(point,bp_district),dot(point,vec2(-bp_district.y,bp_district.x)));
+            if(p.x>43.08&&p.x<61.92&&p.y>=-11.725&&p.y<11.975)
+                return p.y< -9.975?4.515:4.68;
+            if((abs(p.y-2.)<2.37&&abs(p.x-42.85)<1.)||
+               (abs(p.y-9.32)<2.16&&abs(p.x-42.72)<1.215))return 3.36;
+            if(abs(p.y+26.51)<14.92){
+                float across=abs(abs(p.x-52.96)-4.);
+                if(across<3.49)return 4.49-1.15*across/3.49;
+            }
+            return -12.;
+        }
+        float open_air(vec3 world){
+            float roof=trade_roof(world.xz);
+            return smoothstep(-.095,-.012,world.y-roof);
+        }
+
+        """;
     const string Fall="""
         shader_type spatial;
         render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
         global uniform vec4 bp_wind;
+        """+TradeRoof+"""
         uniform sampler2D roof_map : filter_nearest, repeat_disable;
         uniform vec3 gable;
         uniform bool flakes;
@@ -283,7 +310,7 @@ public partial class WeatherView : Node3D
         varying float opacity;
         float outside(vec3 p,float margin) {
             vec2 uv=p.xz/vec2(textureSize(roof_map,0))+vec2(.5);
-            if(any(lessThan(uv,vec2(0.)))||any(greaterThanEqual(uv,vec2(1.))))return 1.;
+            if(any(lessThan(uv,vec2(0.)))||any(greaterThanEqual(uv,vec2(1.))))return smoothstep(.0,.11,p.y-margin-trade_roof(p.xz));
             vec4 r=textureLod(roof_map,uv,0.);
             if(r.a<.5)return 1.;
             vec2 dir=vec2(cos(r.a-1.),sin(r.a-1.));

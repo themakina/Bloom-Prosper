@@ -22,6 +22,7 @@ public static partial class Architecture
         shader_type spatial;
         render_mode diffuse_burley;
         global uniform vec4 bp_weather;
+        """+WeatherView.TradeRoof+"""
         uniform sampler2D layer_colour : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D layer_normal : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D layer_rough : repeat_enable, filter_linear_mipmap;
@@ -49,10 +50,11 @@ public static partial class Architecture
         }
         void fragment(){
             float above=max(0.,dot(NORMAL,VIEW_MATRIX[1].xyz));
+            float outdoors=open_air(place);
             float wet=bp_weather.x*(.19+.81*above);
             float run=bp_weather.y*(1.-above)*.24;
             wet=clamp(wet+run,0.,1.);
-            float film=bp_weather.z*smoothstep(.51,.85,above);
+            float film=outdoors*bp_weather.z*smoothstep(.51,.85,above);
             vec2 uv=UV;
             #ifdef STONE
             // At grazing angles cap the displacement to a few millimetres.
@@ -96,7 +98,7 @@ public static partial class Architecture
             rough=clamp(rough+.087*history.r-.177*rub,.17,1.);
             body*=1.-.065*history.r+.14*rub;
             // Moisture gathers in open grain and in recessed stone joints.
-            float soaked=clamp(wet*(1.+absorption*(.84-grain.r)),0.,1.);
+            float soaked=outdoors*clamp(wet*(1.+absorption*(.84-grain.r)),0.,1.);
             body*=1.-.28*footing*clamp(grain.r,.4,1.)-soaked*(.114+.17*absorption);
             #ifdef STONE
             body*=mix(.66,1.,shade)*mix(vec3(1.),vec3(.67,.78,.53),joint*(.31+.36*history.r+.22*history.b));
@@ -228,7 +230,7 @@ public static partial class Architecture
         uniform sampler2D alloy_colour : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D alloy_normal : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D alloy_rough : repeat_enable, filter_linear_mipmap;
-        """+SurfaceSet.Detail+"\n"+SurfaceHistory.Coat+"""
+        """+SurfaceSet.Detail+"\n"+SurfaceHistory.Coat+"\n"+WeatherView.TradeRoof+"""
         varying vec3 surface_pos;
         void vertex(){
             history=finish_at(MODEL_MATRIX[3].xz);
@@ -244,11 +246,12 @@ public static partial class Architecture
             float flakes=sin(sheet.y*139.+bands*1.41)*sin(sheet.x*148.-bands);
             float scuffs=(.028*flakes+.014*sin(217.*sheet.x+bands))*near_view;
             float grime=1.-smoothstep(.01,.21,surface_pos.y+.016*bands);
+            float outdoors=open_air((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz);
             float rain=bp_weather.y;
             float trickle=sin(93.*sheet.x+1.23*sin(19.*surface_pos.y));
             float bead=smoothstep(.83,1.,trickle)*smoothstep(-.4,.51,sin(surface_pos.y*8.+bands+bp_wind.w*2.7));
-            float wet=clamp(bp_weather.x*(.27+.73*top)+rain*(.23+bead*.51),0.,1.);
-            float frost=bp_weather.z*smoothstep(.56,.94,top);
+            float wet=outdoors*clamp(bp_weather.x*(.27+.73*top)+rain*(.23+bead*.51),0.,1.);
+            float frost=outdoors*bp_weather.z*smoothstep(.56,.94,top);
             vec3 base=COLOR.rgb*(.985+scuffs+.028*bands-.14*grime-.068*wet);
             float age=detail_weight(length(VERTEX));
             float exposure=clamp(.13+.32*history.r+.76*history.a+.16*history.b,0.,1.);
@@ -310,11 +313,12 @@ public static partial class Architecture
             ResourceName="Glasierte Keramik",Shader=new Shader{Code="""
                 shader_type spatial;
                 global uniform vec4 bp_weather;
+                """+WeatherView.TradeRoof+"""
                 varying float rings;
                 void vertex(){ rings=sin(VERTEX.y*142.); }
                 void fragment(){
                     float top=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
-                    float film=bp_weather.x*(.22+.78*top);
+                    float film=open_air((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz)*bp_weather.x*(.22+.78*top);
                     vec3 body=COLOR.rgb*(.972+.016*rings-.041*film);
                     ALBEDO=OUTPUT_IS_SRGB?body:pow(max(body,vec3(0.)),vec3(2.2));
                     SPECULAR=.34+.071*film;

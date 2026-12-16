@@ -34,7 +34,7 @@ internal partial class CentreView:Node3D
     readonly List<OmniLight3D> lamps=[];
     readonly List<(Aabb Volume,Cell Cell)> targets=[];
     readonly MeshInstance3D[] doors=[new(),new()];
-    readonly MeshInstance3D gate=new(),frame=new();
+    readonly MeshInstance3D gate=new(),frame=new(),envelope=new();
     readonly MeshInstance3D marker=new();
     readonly Label3D destination=new();
     Label3D release=null!;
@@ -57,10 +57,16 @@ internal partial class CentreView:Node3D
     }
     internal void Build(Valley v){
         var hall=v.Hall;
+        RenderingServer.GlobalShaderParameterSet("bp_district",WeatherView.DistrictAxis(hall.Turn));
         Name="Gartenforum";Rotation=new(0,-hall.Turn*Mathf.Pi*.5f,0);
         MeshInstance3D Part(string key)=>new(){Name=key,Mesh=Architecture.CentreMesh(key,hall)};
         AddChild(Part("base"));AddChild(shell);AddChild(fixtures);
-        shell.AddChild(Part("roof"));fixtures.AddChild(Part("bay"));
+        envelope.Mesh=Architecture.CentreMesh("roof",hall);AddChild(envelope);
+        var strips=Part("lamps");
+        strips.MaterialOverride=new StandardMaterial3D{AlbedoColor=new("fff3e3"),
+            EmissionEnabled=true,Emission=new("fff3df"),EmissionEnergyMultiplier=1.65f};
+        envelope.AddChild(strips);
+        fixtures.AddChild(Part("bay"));
         Board(shell,"W E I T E N T A L    /    G A R T E N   +   B A U",new(43.14f,4.14f,-1.62f),.47f,true);
         Board(shell,"AUSGABE   01",new(43.14f,4.14f,9.34f),.37f,true);
         Board(this,"EINGANG",new(43.37f,2.77f,2),.193f);
@@ -214,15 +220,23 @@ internal partial class CentreView:Node3D
         var rows=Packages==0?Array.Empty<BasketLine>():order!.Slice(offset,Packages).Select(p=>new BasketLine(p.Line.Key,p.Count)).ToArray();
         Stack(parcels,rows,new(43.24f,.8965f,8.32f),3,8,72,1,ref dispatchKey);
     }
+    // Looking along an aisle keeps the outer walls and skylight in view.
+    // The logical cutaway remains active for picking beneath the roof.
+    internal static bool InAisle(Vector3 camera,Vector3 target)=>
+        camera.X is >43.8f and <61.24f&&camera.Z is >-11.27f and <7.18f&&camera.Y<3.86f&&
+        target.X is >43.56f and <61.46f&&target.Z is >-11.38f and <7.28f;
+
     internal void ShowHall(Valley v,Vector3 eye,Vector3 aim,float light,float dt,Person actor){
         if(revision!=v.Revision)Sync(v);
         var target=ToLocal(aim);var camera=ToLocal(eye);
         bool interior=target.X is >42.4f and <62.2f&&target.Z>v.Hall.LimitZ&&target.Z<12;
         shell.Visible=!interior&&!v.Hall.Indoors(v.Player.At)&&
             !(camera.X is >43 and <62&&camera.Z is >-12 and <12&&camera.Y<5.2f);
+        bool indoors=InAisle(camera,target);
+        envelope.Visible=shell.Visible||indoors;
         fixtures.Visible=!shell.Visible||target.Z<=-12&&target.Z>=v.Hall.LimitZ-1||camera.DistanceSquaredTo(new(52,1,0))<34*34;
         Signs(v,camera,target);
-        foreach(var lamp in lamps)lamp.LightEnergy=.31f+.99f*(1-light);
+        foreach(var lamp in lamps)lamp.LightEnergy=indoors?1.07f+.33f*(1-light):.31f+.99f*(1-light);
         bool sliding=false;
         for(int i=0;i<2;i++){
             var a=v.S.People[i];if(i==1&&!v.HelperPresent)continue;

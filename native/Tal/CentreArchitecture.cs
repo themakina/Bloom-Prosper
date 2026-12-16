@@ -59,6 +59,7 @@ public static partial class Architecture
         switch(part){
             case "base":b.FloorAndParking(hall);break;
             case "roof":b.SalesRoof();b.NurseryRoof(hall);break;
+            case "lamps":b.Diffusers();break;
             case "door":b.Slider();break;
             case "bay":b.Racks(hall);break;
             case "gate":b.LoadingGate();break;
@@ -146,7 +147,21 @@ public static partial class Architecture
                 Box(x,1.27f,9.45f,3.54f,.086f,1.78f,saffron,Coat.Iron);
             }
         }
+        public void Diffusers(){
+            foreach(float x in new[]{46f,51f,56f,60f})
+                foreach(float z in new[]{-6f,-1.1f,3.8f})
+                    Box(x,4.088f,z,.226f,.028f,2.38f,paper,Coat.Iron);
+        }
         public void SalesRoof(){
+            // Exposed steel rafters and suspended strip lights over the sales floor.
+            foreach(float z in new[]{-6f,-1.1f,3.8f}){
+                Box(52.5f,4.34f,z,18,.112f,.118f,graphite,Coat.Iron);
+                Box(52.5f,4.278f,z,18,.02f,.21f,silver,Coat.Iron);
+                foreach(float x in new[]{46f,51f,56f,60f}){
+                    Box(x,4.197f,z,.076f,.177f,.112f,silver,Coat.Iron);
+                    Box(x,4.136f,z,.275f,.078f,2.42f,graphite,Coat.Iron);
+                }
+            }
             Box(52.5f,4.54f,1,18.85f,.28f,21.95f,graphite,Coat.Iron);
             Box(52.5f,4.46f,-9.6f,18.94f,.113f,4.25f,new("b8dfdc"),Coat.Glass);
             for(int i=0;i<10;i++){

@@ -96,6 +96,10 @@ public partial class Main
         var water=World.WaterBody(pond.Id);
         Must(water.Filtered&&Mathf.IsEqualApprox(water.Clarity,pool.Quality*.01f)&&
             water.WaterDepth is >=.64f and <=1.86f,"Wasseroptik folgt Uferfilter, Grundfläche und Güte");
+        water.SetLilies(1,.53f,1,0);Must(water.Lilies==(true,true),"Offene Seerosen im Sommer");
+        water.SetLilies(1,.53f,.07f,0);Must(water.Lilies==(true,false),"Geschlossene Blüten bei Nacht");
+        water.SetLilies(3,.53f,1,.8f);Must(water.Lilies==(false,false),"Winterruhe unter dem Eis");
+        GD.Print("OK SEEROSEN · Sommerlicht, Nachtruhe und Winter am selben Teich");
         GD.Print("OK TEICHGRUND · Filter, Wasserqualität und optische Tiefe am bepflanzten Teich");
         Shot("teich-reif");
         Water();yield return 0;Hit("Angel kaufen");yield return 0;

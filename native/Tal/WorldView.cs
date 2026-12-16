@@ -351,6 +351,7 @@ public partial class WorldView : Node3D
             lights.Set(id==0?!v.Sleeping:v.WindowsLit(v.S.People[id]),colour,lightQuality);
         foreach(var pool in v.Waters.Pools){
             var water=(PoolView)view[pool.Id].model;
+            water.SetLilies(v.F.Season,(v.F.Date-1+(float)v.F.Minutes/1440)/v.F.Options.Length,colour,v.SnowCover);
             water.SurfaceWeather(waterDetail,weather.Rain,colour);
             water.ShowPool(pool,clock,Eye.Position.DistanceTo(water.Position),
                 v.Player.Work>0&&v.Player.Jobs.FirstOrDefault()?.Id==pool.Id);

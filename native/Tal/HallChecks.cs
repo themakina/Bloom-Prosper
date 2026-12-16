@@ -16,6 +16,14 @@ public partial class Main
     IEnumerable<int> HallChecks(){
         phase="Wegweiser";
         LoadWorld(Valley.Create(263));Open("");yield return 0;
+        var axis=WeatherView.DistrictAxis(V.Hall.Turn);
+        var spot=V.Hall.Checkout;
+        var point=new Vector2(spot.X+.5f,spot.Z+.5f);
+        Must(point.Dot(axis)==46.5f&&point.Dot(new Vector2(-axis.Y,axis.X))==4.5f,"Marktdach über Kasse und Regalen");
+        Must(CentreView.InAisle(new(55,2,2),new(55,0,-1))&&
+            !CentreView.InAisle(new(55,6,2),new(55,0,-1))&&
+            !CentreView.InAisle(new(55,2,9),new(55,0,6)),"Regalblick unter der Decke, von oben und vor der Lagerwand");
+        GD.Print("OK HALLENDACH · Drehung, Regalgasse, Trennwand und Aufsicht");
         var before=ValleyStore.Encode(V);
         Hit("Hilfe");yield return 0;
         Must(Ui.Explaining&&Frozen&&Ui.GuideTopic=="basics","Erklärung und Pause");

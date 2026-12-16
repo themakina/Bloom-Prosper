@@ -9,6 +9,12 @@ public static partial class Architecture
         mesh.Shore(b.Width,b.Depth,filter,b.Kind=="lake");
         return mesh.Finish();
     }
+    internal static (ArrayMesh pads,ArrayMesh flowers) WaterLilies(Site b){
+        var pads=new Builder(unchecked(1957+1459*b.Id));
+        var petals=new Builder(unchecked(2389+811*b.Id));
+        pads.Colonies(b.Width,b.Depth,petals);
+        return (pads.Finish(),petals.Finish());
+    }
     internal static ArrayMesh SwimMesh(string key){
         if(!bundles.TryGetValue(key,out var product)){
             var b=new Builder();b.FishBody(key);bundles.Add(key,product=b.Finish());
@@ -64,7 +70,7 @@ public static partial class Architecture
             int mid=first+4,tip=first+steps*2;
             s.far.AddRange([first,mid,first+1,first+1,mid,mid+1,mid,tip,mid+1]);
         }
-        void Lily(Vector3 centre,float size,bool flower){
+        void Lily(Vector3 centre,float size,Builder? petals){
             float angle=Rand(0,Mathf.Tau);
             Color leaf=Vary(new("4f7934"),.22f);
             const int count=21;
@@ -79,15 +85,15 @@ public static partial class Architecture
                 if(i%3==0)
                     Panel(Coat.Stoneware,Tone(leaf,1.3f),Y,centre+Y*.0003f,rim+Y*.0003f,rim.Lerp(next,.079f)+Y*.0003f);
             }
-            if(!flower)return;
+            if(petals==null)return;
             var cup=centre+Y*.006f;
             for(int ring=0;ring<2;ring++)
                 for(int i=0;i<9;i++){
                     var ray=X.Rotated(Y,angle+.42f*ring+i*Mathf.Tau/9);
-                    Lamina(cup,cup+size*(ray*(.49f-.22f*ring)+Y*(.31f+.22f*ring)),Y,
+                    petals.Lamina(cup,cup+size*(ray*(.49f-.22f*ring)+Y*(.31f+.22f*ring)),Y,
                         .124f*size,Vary(ring==1?new("fae3c3"):new("fffaf3"),.05f),true);
                 }
-            Turn(cup,cup+Y*(size*.298f),size*.145f,size*.106f,new("e7b141"),Coat.Stoneware);
+            petals.Turn(cup,cup+Y*(size*.298f),size*.145f,size*.106f,new("e7b141"),Coat.Stoneware);
         }
         void Pebble(Vector3 root,float radius,float height,Color stone){
             float phase=Rand(-1,1);
@@ -169,6 +175,8 @@ public static partial class Architecture
                 Box(-1.18f,1.03f,z,.743f,.417f,.056f,reflect,Coat.Iron);
                 Box(-1.18f,1.03f,z+.028f,.705f,.375f,.004f,chalk,Coat.Lime);
             }
+        }
+        public void Colonies(float w,float d,Builder petals){
             // Place pads in loose colonies. Leave space for the landing and
             // for fish to surface. The two sides of the pond need not match.
             var pads=new List<(Vector3 centre,float radius)>();
@@ -178,7 +186,7 @@ public static partial class Architecture
                 var pos=new Vector3(sign*Rand(.135f,.32f)*w,.117f+Rand(0,.004f),Rand(-.265f,.075f)*d);
                 float r=Rand(.044f,.122f);
                 if(pads.Any(p=>p.centre.DistanceSquaredTo(pos)<Mathf.Pow((p.radius+r)*.91f,2)))continue;
-                Lily(pos,r,r>.078f&&(pads.Count==0||rnd.Next(4)==0));
+                Lily(pos,r,r>.078f&&(pads.Count==0||rnd.Next(4)==0)?petals:null);
                 pads.Add((pos,r));
             }
         }
@@ -190,6 +198,8 @@ public partial class PoolView : Node3D
     internal const int Segments=88;
     readonly List<MultiMesh> groups=[];
     ShaderMaterial surface=null!;
+    readonly MeshInstance3D foliage=new(){Name="Schwimmblätter"};
+    readonly MeshInstance3D flowers=new(){Name="Blüten"};
     float w,d;
     int variation;
     static float Curve(float t)=>Mathf.Sign(t)*Mathf.Pow(Mathf.Abs(t),.67f);
@@ -327,6 +337,10 @@ public partial class PoolView : Node3D
         var water=new PoolView{w=b.Width,d=b.Depth,variation=b.Id%41};
         var bank=new MeshInstance3D{Name="Ufer",Mesh=Architecture.Bank(b,planted)};
         water.AddChild(bank);
+        (water.foliage.Mesh,water.flowers.Mesh)=Architecture.WaterLilies(b);
+        water.AddChild(water.foliage);
+        water.AddChild(water.flowers);
+        water.flowers.Visible=false;
         if(b.Kind=="lake")Architecture.Sign(bank,"DORFSEE",new(b.Width<4?-.965f:-1.18f,1.035f,b.Depth*.5f-.209f),.111f,new("215a58"));
         var centre=Vector3.Up*.109f;
         using var shape=new SurfaceTool();
@@ -369,6 +383,15 @@ public partial class PoolView : Node3D
     internal int Drawn=>groups.Sum(m=>m.VisibleInstanceCount);
     int lastDetail=-1;
     float lastRain=-1,lastDay=-1;
+    // Emergence, flowering and winter dormancy change visibility, never the seed
+    // of the colony. Buds open by day and stay shut under a cold cover.
+    internal (bool leaves,bool blooms) Lilies=>(foliage.Visible,flowers.Visible);
+    internal void SetLilies(int season,float fraction,float light,float snow){
+        bool leaves=(season is 1||season==0&&fraction>.27f||season==2&&fraction<.74f)&&snow<.25f;
+        bool blooms=leaves&&(season==1||season==0&&fraction>.8f)&&light>.36f&&snow<.02f;
+        if(foliage.Visible!=leaves)foliage.Visible=leaves;
+        if(flowers.Visible!=blooms)flowers.Visible=blooms;
+    }
     internal void SurfaceWeather(int detail,float rain,float day)
     {
         if(lastDetail!=detail)surface.SetShaderParameter("detail",lastDetail=detail);
