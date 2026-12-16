@@ -218,8 +218,8 @@ internal static class HabitatTests
                 &&m.Give is >.01f and <.2f&&m.Strain>=2&&m.Strain<m.Lodge&&m.Lodge<m.Break&&m.HabitName!="","Mechanikwerte "+key);
         }
         PlantMechanics tall=PlantMechanics.Of("sunflower"),flat=PlantMechanics.Of("lettuce"),blade=PlantMechanics.Of("chive");
-        Check(tall.Habit==Habit.Stalk&&flat.Habit==Habit.Rosette&&blade.Habit==Habit.Tuft
-            &&PlantMechanics.Known.Count(k=>PlantMechanics.Of(k).Habit==Habit.Tree)==1&&PlantMechanics.Of("apple").Habit==Habit.Tree
+        Check(tall.Habit==GrowthHabit.Stalk&&flat.Habit==GrowthHabit.Rosette&&blade.Habit==GrowthHabit.Tuft
+            &&PlantMechanics.Known.Count(k=>PlantMechanics.Of(k).Habit==GrowthHabit.Tree)==1&&PlantMechanics.Of("apple").Habit==GrowthHabit.Tree
             &&tall.Period>2*flat.Period&&blade.Settle>3*flat.Settle&&blade.Give>tall.Give&&tall.Give>3*flat.Give
             &&PlantMechanics.Of("carrot").Leaf>PlantMechanics.Of("kale").Leaf,"Artunterschiede");
 
