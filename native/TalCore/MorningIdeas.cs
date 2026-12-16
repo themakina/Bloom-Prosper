@@ -64,7 +64,11 @@ public sealed partial class Valley
                 return true;
             }
             if(b.Litres>S.Water.Can&&!AddWalk(Well.Door))continue;
-            if(AddWalk(plot.Door))candidates.Add((b,rank,cost));
+            if(!AddWalk(plot.Door))continue;
+            // Each offered harvest is a separate visit. Include unloading
+            // before pruning to three candidates, as in GardenRun.Drop.
+            if(b.Picked>0&&!AddWalk(Home.Door))continue;
+            candidates.Add((b,rank,cost));
         }
         var sorted=priority==MorningPriority.Near?
             candidates.OrderBy(x=>x.cost).ThenByDescending(x=>x.rank):

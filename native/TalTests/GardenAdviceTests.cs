@@ -212,6 +212,8 @@ static class GardenAdviceTests
         var request=v.F.World.Open!;
         request.Until=v.F.Day;
         Check(v.Area("hoe",new(2,0),new(6,0)).Ok,"Weitere Beete");Drain(v);
+        Check(v.Buy("radish").Ok,"Saatgut für das vierte Beet");Drain(v);
+        Check(v.Order("fill",v.Well.At).Ok,"Kanne vor der Runde füllen");Drain(v);
         Check(v.Area("sow",new(0,0),new(6,0),"radish").Ok,"Aussaat");Drain(v);
         foreach(var b in v.F.Tiles){b.Water=false;b.Soil.Moisture=12;}
         v.F.Weather="sun";
@@ -225,6 +227,22 @@ static class GardenAdviceTests
             "Frist, Pflege oder kurze Wege");
         Check(v.MorningIdeas(v.PlanMorning(options with{Water=CareWater.Aus,Weed=false}),MorningPriority.Garden)
             is [{Delivery:true}],"Ausgeschaltete Aufgaben bleiben aus");
+        // The current bed is close, but picking there includes the walk back
+        // to storage. Compare the three suggestions against all single visits.
+        var closest=v.F.Tiles.Single(b=>v.By(b.Id)!.Door==v.Player.At);
+        int age=closest.Age;
+        closest.Age=closest.Definition.Days;
+        var picking=options with{Harvest=CareHarvest.Alles};
+        var trip=v.PlanMorning(picking);
+        var shortList=v.MorningIdeas(trip,MorningPriority.Near);
+        var visits=trip.Beds.Where(b=>b.Active).Select(b=>v.PlanMorning(picking,[b.Id])).ToArray();
+        var ranked=visits.Select(p=>p.Metres).Append(urgent[0].Metres).Order().Take(3);
+        Check(visits.Length==4&&visits.Any(p=>p.Trips==1&&p.Metres>0)&&shortList.Count==3&&shortList.All(s=>s.Key!="bed"+closest.Id)&&
+            shortList.Select(s=>s.Metres).SequenceEqual(ranked),"Kurze Wege einschließlich Einlagerung · "+
+            string.Join(", ",trip.Beds.Select(p=>$"{p.Id}:{p.Crop}/{p.Note}"))+" · "+
+            string.Join(", ",visits.Select(p=>$"{p.Metres:F1}/{p.Trips}"))+" vs "+
+            string.Join(", ",shortList.Select(p=>$"{p.Metres:F1}")));
+        closest.Age=age;
         var dispatch=urgent[0];
         Check(dispatch.Stops is [{Job.Tool:"load"},{Job.Tool:"sell"}]&&dispatch.Stops[1].Job.Goal==v.Market.Door&&
             Math.Abs(dispatch.Metres-dispatch.Stops.Sum(s=>s.Metres))<.001,"Weg über Haus und Markt");
@@ -246,7 +264,7 @@ static class GardenAdviceTests
         var portions=v.MorningIdeas(fill,MorningPriority.Garden);
         Check(portions.Count>0&&portions.All(x=>x.Stops.Sum(s=>s.Applied)==
             fill.Beds.First(b=>"bed"+b.Id==x.Key).Litres),"Mindestgaben der übrigen Beete schützen");
-        Console.WriteLine("OK MORGENWEG · Haus und Markt, Haltbarkeit, Reihenfolge und Wasser für weitere Beete");
+        Console.WriteLine("OK MORGENWEG · Haus und Markt, Ernte mit Rückweg, Haltbarkeit, Reihenfolge und Wasser für weitere Beete");
         v.ConfigureMind("priority",new(Assistance.Analysis));
         Check(v.Brain.Prepare(new("priority.morning",0,Item:string.Join(',',preferred)))!.State.Native==preferred[0]&&
             v.Brain.Prepare(new("priority.morning",0,Item:"bed9999999")) is {Available:false},"Nur gezeigte Schritte");
