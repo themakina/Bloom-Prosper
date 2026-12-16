@@ -168,19 +168,18 @@ public partial class Hud
         foreach(var e in page){
             bool active=e==chosen;
             var bounds=new Rect2(178,y,518,67);
-            Box(178,y,518,67,active?Pine:Hot(bounds)?Mint:new("e5eee7"),12);
+            RowCard(bounds,"Möglichkeit "+e.Key,()=>journeyKey=e.Key,active);
             T(e.Title,195,y+22,377,19,active?Milk:Ink,false,true);
             string state=e.Planned?"Geplant":e.Ready?"Verfügbar":"Voraussetzung fehlt";
             T(groupNames[1+(int)e.Area]+"  /  "+state+(e.Planned?"":"  ·  "+V.Discovery(e)),195,y+47,376,15,active?Sub:Green);
             if(Unread(e.Key))T("NEU",571,y+32,77,16,active?Ochre:Green,true);
             T("›",645,y+32,39,23,active?Milk:Green,true);
-            hits.Add((bounds,()=>journeyKey=e.Key,"Möglichkeit "+e.Key));
             y+=74;
         }
-        Button(178,718,141,45,"Zurück",()=>journeyPage--,
+        PageButton(178,718,141,45,"Zurück",()=>journeyPage--,
             blocked:(journeyPage>0)?null:"Du bist am Anfang der Liste.",control:"Hof zurück");
         T($"{journeyPage+1} / {(rows.Length+JourneyRows-1)/JourneyRows}    ·    {rows.Length} Treffer",321,740,228,17,Ink,true);
-        Button(554,718,142,45,"Weiter",()=>journeyPage++,
+        PageButton(554,718,142,45,"Weiter",()=>journeyPage++,
             blocked:((journeyPage+1)*JourneyRows<rows.Length)?null:"Es gibt keine weiteren Einträge.",control:"Hof weiter");
         Box(724,256,692,507,Pine,18);
         string status=chosen.Planned?"Geplant":chosen.Ready?"Jetzt verfügbar":S.Guide?.Learned.Contains(chosen.Key)==true?"Bekannt · derzeit gesperrt":"Noch nicht verfügbar";

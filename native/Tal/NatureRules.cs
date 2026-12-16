@@ -94,7 +94,7 @@ public partial class Hud
             T(row.Detail,151,top+37,779,16,Fade);
             for(int k=0;k<4;k++){
                 int level=k;
-                Button(949+123*k,top+6,115,40,scale[k],()=>{
+                ChoiceButton(949+123*k,top+6,115,40,scale[k],()=>{
                     if(chain==0){Set(options,()=>V.SetDryRule(level));return;}
                     if(chain==1){Set(options,()=>V.SetWetRule(level));return;}
                     Set(key switch{
@@ -109,7 +109,7 @@ public partial class Hud
         T("Änderungen gelten sofort. Narben bleiben dokumentiert. Ausgeschaltete Erntefolgen mindern den Ertrag nicht.",142,729,1302,17,Green);
         // Jede Vorgabe stellt die sieben Vegetationsregeln und beide Wetterketten.
         void Preset(float x,float w,string title,HabitatSettings chosen,int level)=>
-            Button(x,765,w,49,title,()=>Set(chosen,()=>V.SetChainRules(level,level)),options==chosen&&dry==level&&rain==level,size:17);
+            ChoiceButton(x,765,w,49,title,()=>Set(chosen,()=>V.SetChainRules(level,level)),options==chosen&&dry==level&&rain==level,size:17);
         Preset(142,296,"Entspannt   ·   alles aus",HabitatSettings.Relaxed,0);
         Preset(450,268,"Standard   ·   sichtbar",HabitatSettings.Natural,DryLedger.DefaultRule);
         Preset(730,318,"Mit Folgen   ·   alles mittel",HabitatSettings.Active,2);

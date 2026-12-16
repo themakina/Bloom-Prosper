@@ -142,7 +142,7 @@ public partial class Hud
             foreach(var group in Enum.GetValues<AdviceGroup>()){
                 int y=323+i++*60;
                 bool off=library.Silent.Contains(group);
-                Button(184,y,430,45,group+(off?"   ·   Aus":"   ·   An"),()=>{
+                SwitchButton(184,y,430,45,group+(off?"   ·   Aus":"   ·   An"),()=>{
                     var list=library.Copy();if(!list.Silent.Remove(group))list.Silent.Add(group);Save(list);
                 },!off,control:"Hinweise "+group);
                 T(group switch{
@@ -178,9 +178,9 @@ public partial class Hud
         Button(945,561,470,44,"Erklären   ·   "+articles[a.Topic].Title,()=>Explain(a.Topic),size:16,control:"Rat erklären");
         Button(945,615,470,44,"Alternative   ·   "+articles[a.Alternative].Title,()=>Explain(a.Alternative),size:16);
         if(a.Site>0)Button(945,669,470,44,"Zum Ort   ·   "+a.Site,()=>{CloseGuide();App.Inspect(a.Site,true);});
-        Button(184,744,218,49,"‹   Zurück",()=>advicePage--,enabled:advicePage>0,advice:advicePage==0?"Das ist der erste Hinweis.":"Vorheriger Hinweis.");
+        PageButton(184,744,218,49,"‹   Zurück",()=>advicePage--,enabled:advicePage>0,advice:advicePage==0?"Das ist der erste Hinweis.":"Vorheriger Hinweis.");
         T($"{advicePage+1} / {counsel.Length}",411,766,259,18,Ink,true);
-        Button(684,744,220,49,"Weiter   ›",()=>advicePage++,enabled:advicePage+1<counsel.Length,advice:advicePage+1==counsel.Length?"Keine weiteren Hinweise.":"Nächster Hinweis.");
+        PageButton(684,744,220,49,"Weiter   ›",()=>advicePage++,enabled:advicePage+1<counsel.Length,advice:advicePage+1==counsel.Length?"Keine weiteren Hinweise.":"Nächster Hinweis.");
         Button(945,744,470,49,"Verstanden   ·   Thema ausblenden",()=>{
             var list=library.Copy();list.Understood.Add(a.Topic);Save(list);
         },size:17,control:"Hinweis verstanden");

@@ -21,7 +21,7 @@ Bei Erweiterungen zuerst die zulässigen Aktionen im [gemeinsamen Rahmen](native
 
 ## Acht Bereiche mit eigenen Entscheidungen
 
-In Entwicklung auf main. Jeder der acht Bereiche hat eine eigene Entscheidung, die das Spiel verändert. Überall gilt derselbe Ablauf: Der Kern stellt die erlaubten Alternativen zusammen und wählt selbst eine davon. Ein lokales Sprachmodell darf diese Wahl nur durch eine andere erlaubte Alternative ersetzen. Gebucht wird ausschließlich über den Fachbefehl des Kerns, der Besitz, Zeit, Vorrat und den aktuellen Zustand erneut prüft. Ohne Modell, bei Überlast, Zeitlimit oder ungültiger Antwort bleibt der Vorschlag des Kerns stehen.
+Seit 1.0.0.0. Jeder der acht Bereiche hat eine eigene Entscheidung, die das Spiel verändert. Überall gilt derselbe Ablauf: Der Kern stellt die erlaubten Alternativen zusammen und wählt selbst eine davon. Ein lokales Sprachmodell darf diese Wahl nur durch eine andere erlaubte Alternative ersetzen. Gebucht wird ausschließlich über den Fachbefehl des Kerns, der Besitz, Zeit, Vorrat und den aktuellen Zustand erneut prüft. Ohne Modell, bei Überlast, Zeitlimit oder ungültiger Antwort bleibt der Vorschlag des Kerns stehen.
 
 | Bereich | Entscheidung | Aktion | Was der Kern festhält |
 | --- | --- | --- | --- |
@@ -39,6 +39,8 @@ In Entwicklung auf main. Jeder der acht Bereiche hat eine eigene Entscheidung, d
 **Eigene Entscheidungen.** Verkaufstour, Beetprognose, Pflanzensprechstunde und Hofrat tragen das Merkmal `Own`. Das Fenster zeigt den Vorschlag, alle Alternativen mit Erlös, Weg und Zeit und die Quelle des Vorschlags. Mit `Choose` wählt der Spieler eine andere Alternative. Erst die Bestätigung startet Arbeit.
 
 **Auftrag an das Modell.** Jede Aktion hat einen eigenen Auftragstext (`Brief`), der das Ziel ausdrücklich nennt. Der Kontext enthält die Aktion, anonyme Fakten und die Etiketten der Alternativen. In den Proben blieb er unter 420 Byte. Namen der Haushalte, Kassenstände und Wissen über andere Höfe gehören nicht dazu. Jede Alternative trägt ihren Preis im Etikett, auch Nichtstun.
+
+**Lastprüfung vor jeder Anfrage.** `MachineLoad.Limit` prüft das Geräteprofil, den freien Arbeitsspeicher gegen die Reserve, die Prozessorlast des Spiels, den Grafikspeicher und die Auslastung der Grafikkarte, bevor eine Anfrage in die Warteschlange kommt. Trifft eine Grenze zu, bleibt der Vorschlag des Kerns stehen, und die Antwort nennt die Grenze im Klartext, zum Beispiel „Arbeitsspeicher knapp · 300 MiB frei, Reserve 512 MiB“. Der Reiter **Lokales Modell** zeigt dieselbe Prüfung nach dem Speichern als **Jetzt möglich** oder **Jetzt gesperrt**. Als frei gilt der kleinere Wert aus verfügbarem Arbeitsspeicher und dem Abstand zur Lastschwelle der .NET-Laufzeit. Der Speicher des Modelldienstes zählt als belegt, im Linux-Prüflauf auch der Dateicache der Modelldatei. Das [Startskript](native/TalTests/Start-Modell.ps1) startet den Dienst deshalb mit `--cache-ram 0`. Ohne diese Option wuchs er mit jeder Anfrage, bis die Reserve unterschritten war.
 
 **Gedächtnis und Protokoll.** `Commit` vermerkt jede gebuchte Entscheidung im Protokoll der Sitzung mit Kernvorschlag, Wahl und Quelle (Kernregel, lokales Modell oder eigene Wahl). Eigene Entscheidungen zählen zusätzlich in die [Gewohnheiten](native/TalCore/DecisionMemory.cs), die mit dem Hof gespeichert werden. Autonome Läufe lehren keine Gewohnheit. Eine Gewohnheit verschiebt den Vorschlag des Kerns, ablaufende Ware geht trotzdem vor.
 

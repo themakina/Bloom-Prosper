@@ -325,6 +325,10 @@ BP-021.08	Sitzplatz aus geprüften Entwürfen wählen	creative	Bloom Creative	Ak
 BP-024.05	Bis zu drei Schritte für heute ordnen	priority	Arbeitsplanung	Aktion mit Modellwahl	priority.morning
 BP-032.13	Pflanzenrat und dosierte Hilfe am Beet	botany	Bloom Botany	Aktion mit Modellwahl	botany.bed
 BP-105.01	Hofansicht und Bedienung	interaction	Bedienung	Kein Modellauftrag	–
+BP-105.02	Rollen und Zustände der Schaltflächen	interaction	Bedienung	Kein Modellauftrag	–
+BP-105.03	Werkzeugleiste, Navigation und eigene Zeichen	interaction	Bedienung	Kein Modellauftrag	–
+BP-105.04	Regelprüfung der Bedienelemente in drei Bildformaten	interaction	Bedienung	Kein Modellauftrag	–
+BP-131.02	Kosten, Wirkung, Sperre und Ausweg am Auslöser	interaction	Bedienung	Kein Modellauftrag	–
 BP-042.04	Grundwasser, Brunnenmenge und Wasserlieferung	resources	Bloom Resources	Kein Modellauftrag	–
 BP-066.01	Knappheit im Tal mit Preisaufschlag und Mehrbedarf	market	Bloom Market	Kein Modellauftrag	–
 BP-066.02	Vertrauen der Haushalte aus der Knappheit	relations	Bloom Social	Kein Modellauftrag	–

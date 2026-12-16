@@ -33,7 +33,8 @@ public partial class Hud
     Vector2 hoverPoint;
     void UpdateHover(float dt){
         int size=(int)Math.Round(17*StylePrefs.Text*.01f);
-        if(fieldTheme.DefaultFontSize!=size)fieldTheme.DefaultFontSize=size;
+        if(fieldTheme.DefaultFontSize!=size){fieldTheme.DefaultFontSize=size;fieldTheme.SetFontSize("font_size","CheckButton",ToggleSize);}
+        if(themeContrast!=StylePrefs.Contrast)MakeTheme();
         if(!App.Testing){
             var mouse=GetLocalMousePosition();
             if(mouse.DistanceTo(hoverPoint)>4){hoverPoint=mouse;hoverAge=0;}
@@ -176,7 +177,8 @@ public partial class Hud
             "Bauen"=>"Standort wählen, Maße prüfen, dann bestätigen.",
             "Gießen"=>"Auf trockene Beete ziehen. Wasser wird am Brunnen geholt.",
             "Handel"=>"Prüfe Mengen, Käufer, Wege und Erlöse vor dem Verkauf.",
-            _=>null
+            null=>null,
+            _=>HudTip(h.label)
         };
         if(extra.tip is {Length:>0})text=extra.tip;
         if(locked&&string.IsNullOrEmpty(extra.tip)){
@@ -199,13 +201,20 @@ public partial class Hud
         if(text==null&&valueAtPointer!="")text=ValueTip(valueAtPointer);
         if(text==null)return;
         visibleTip=text;
-        float x=Math.Clamp(point.X-245,16,ScreenSize.X-540),y=point.Y>ScreenSize.Y-155?point.Y-146:point.Y+27;
-        if(fields.Values.Any(f=>f.Visible&&f.GetGlobalRect().Intersects(new Rect2(x,y,520,114)))){
-            x=point.X>800?18:1062;y=point.Y>465?113:650;
+        // Mit Kurzangaben zeigt der Hinweis Ziel, Kosten, Wirkung, Bedarf, Sperre und Ausweg als Zeilen.
+        ActionBrief brief=default;
+        bool detailed=(extra.label??h.label) is {} name&&briefs.TryGetValue(name,out brief);
+        if(detailed&&locked&&brief.Block==null)brief=brief with{Block=text};
+        float height=detailed?Math.Max(74,38+20*BriefRows(brief,496,15)):114;
+        float x=Math.Clamp(point.X-245,16,ScreenSize.X-540),y=point.Y>ScreenSize.Y-height-41?point.Y-height-32:point.Y+27;
+        if(fields.Values.Any(f=>f.Visible&&f.GetGlobalRect().Intersects(new Rect2(x,y,520,height)))){
+            x=point.X>800?18:1062;y=point.Y>465?113:Math.Min(650,ScreenSize.Y-height-16);
         }
-        Box(x,y,520,114,Pine,9,true);
+        Box(x,y,520,height,Pine,9,true);
+        Frame(new(x,y,520,height),new Color(Edge,.62f),9);
         T(locked?"GESPERRT    /    F1 Hilfe    ·    F8 nächste Sperre":"F1 Details    /    Umschalt + F1 fixieren",x+14,y+16,489,13,locked?Ochre:Mint);
-        Paragraph(text,x+14,y+39,490,Milk,4,15,18);
+        if(detailed)BriefLines(brief,x+12,y+41,496,15,20);
+        else Paragraph(text,x+14,y+39,490,Milk,4,15,18);
     }
 }
 
@@ -236,7 +245,12 @@ public partial class Hud
     }
     void DrawCursor(){
         if(!HasCursor||cursor>=hits.Count){cursor=-1;return;}
+        // Fokus liegt als heller Ring außen um die Form. Die Auswahl bleibt innen als
+        // Platte und Messingmarke sichtbar, beide Zustände sind zugleich lesbar.
         var r=hits[cursor].rect;
-        DrawRect(r.Grow(3),Ink,false,5);DrawRect(r.Grow(3),new("fff2a1"),false,2.4f);
+        int radius=Botanical.Control;
+        for(int i=faces.Count-1;i>=0;i--)if(faces[i].Hit==cursor){radius=faces[i].Radius;break;}
+        Ring(r.Grow(5),new Color(Ink,.92f),radius+5,5);
+        Ring(r.Grow(4),StylePrefs.Contrast?White:Milk,radius+4,2);
     }
 }

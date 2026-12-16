@@ -1,5 +1,51 @@
 # Bedienstandard und Mechanikprüfung für Bloom & Prosper
 
+## Schaltflächen · Rollen, Zustände und Prüfung
+
+Seit 1.0.0.0. Alle Schaltflächen des 3D-Spiels entstehen in `native/Tal/Faces.cs`. Farben, Maße, Abstände, Schriftgrade und Zeiten stehen in `native/Tal/Botanical.cs`. Ein Fenster wählt eine Rolle und zeichnet keine eigene Fläche. Alle Aufrufe tragen dieselben Parameter wie `Button`, der Name unter `control` bleibt das Ziel für Proben und Lernwege.
+
+| Rolle | Aufruf | Verwendung | Erkennbar an |
+| --- | --- | --- | --- |
+| Haupthandlung | `Button(…, primary:true)` | Der naheliegende nächste Schritt. Höchstens eine je Karte | Salbeifläche mit dunkler Schrift |
+| Nebenhandlung | `Button(…)` | Alles Weitere | Petrolfläche mit Elfenbeinschrift |
+| Bestätigen | `ConfirmButton` | Buchen, kaufen, Auftrag erteilen. Zählt als Haupthandlung | Salbeifläche mit Haken |
+| Abbrechen | `CancelButton` | Zurück ohne Folgen | Rahmen ohne Fläche |
+| Kritisch | `RiskButton(…, armed)` | Löschen, abbauen, vergessen. `armed` ist die zweite Stufe der Rückfrage | Terrakotta mit Warnzeichen |
+| Werkzeug | Werkzeugleiste | Das dauerhaft gewählte Werkzeug | Goldfläche mit Marke |
+| Auswahl | `ChoiceButton(…, selected)` | Eine von mehreren Möglichkeiten, etwa Regelstufe oder Profil | Messingrahmen und Marke unter dem Text |
+| Umschalter | `SwitchButton(…, on)`, im engen Raster `ToggleButton(…, on)` | An oder aus. Mehrere gleich große Umschalter nebeneinander, etwa Wochentage, nutzen `ToggleButton` | Schieber links, Messing bei an. Im Raster ohne Schieber mit Messingrahmen und Marke |
+| Reiter | `TabButton`, `TabStrip` | Seiten eines Fensters | Hellere Fläche und Messinglinie |
+| Blättern | `PageButton` | Seiten einer Liste | Am Anschlag matt, der Grund steht im Hinweis |
+| Hinweis | `NoticeButton(…, due)` | Ziel, bei dem gerade etwas ansteht | Ruhige Hervorhebung, solange `due` gilt |
+| Zeile | `RowCard`, `RowFace` | Listenzeile als Auswahl. Der Inhalt folgt vom Aufrufer | Hellere Fläche und Messingbalken links |
+| Kachel | `ChoiceCard` | Auswahl mit eigenem Inhalt, etwa Wertungen und Schauklassen der Hofchronik | Messingrahmen ohne Marke, der Inhalt folgt vom Aufrufer |
+| Kontext | `ContextButton` | Handlung an einem Objekt der Welt | Wie die Nebenhandlung |
+| Symbol und Menge | `Button(…, "×")`, `"+"`, `"−"`, `"‹"`, `"›"`, `SymbolButton` | Schließen und schrittweise ändern | Eigenes Zeichen statt Text |
+
+**Zustände.** Zeiger, gedrückt, ausgewählt, Tastaturfokus, deaktiviert, gesperrt, Verarbeitung, Erfolg, Fehler, neu und Aufmerksamkeit entstehen zentral. Der Fokus ist ein äußerer Elfenbeinring und bleibt neben einer Auswahl sichtbar. Jeder Zustand trägt zusätzlich zur Farbe eine Form, einen Rahmen oder ein Zeichen.
+
+- **Gesperrt** · `blocked:"Grund"` übergeben. Die Schaltfläche zeigt ein Schloss, der Klick nennt den Grund und F8 springt zu ihr. Sie zählt nicht als ausführbare Handlung.
+- **Deaktiviert** · `enabled:false` ohne Grund, nur wenn es nichts zu erklären gibt.
+- **Erledigt** · `DoneButton(…, title, note)` für bereits Getanes. Matt und ohne Schloss.
+- **Aufmerksamkeit, neu, Verarbeitung** · `Attend(name)`, `Fresh(name)` und `Busy(name)` je Bild aufrufen, solange der Zustand gilt. Während der Verarbeitung nimmt die Schaltfläche keine Eingabe an.
+- **Erfolg und Fehler** · entstehen aus dem Ergebnis des Klicks und klingen von selbst ab.
+
+**Am Auslöser.** `Brief(name, …)` hinterlegt, wofür und wo eine Handlung gilt, Kosten, Wirkung, Voraussetzung, Sperre und Ausweg. `BriefLines` zeichnet die Angaben neben die Schaltfläche. Es stehen nur Werte aus dem Spielkern darin. Vorbilder sind `PourBrief` am Beet und `PayBrief` im Fachmarkt.
+
+**Regeln.** Eine Auswahl ist nie eine Haupthandlung: Reiter, Stufen, Profile und Filter nutzen `TabButton`, `ChoiceButton` oder `SwitchButton` und nicht `primary`. Beschriftungen werden nicht gekürzt. Bei Enge werden erst die Abstände schmaler, dann der Schriftgrad kleiner, dann zwei Zeilen genutzt. Ein Tastenkürzel am Ende der Beschriftung steht nach drei Leerzeichen, etwa `"Speichern   F5"`, und wird leichter gesetzt. Trefferflächen sind mindestens 20 Pixel hoch und breit und überlagern einander nicht. Buchende und umschaltende Rollen lösen bei einem Doppelklick einmal aus, Mengentasten zweimal. Eigene Flächen mit `Box` und `hits.Add` sind keine Schaltflächen im Sinn dieses Standards und werden durch `RowCard` oder eine Rolle ersetzt.
+
+**Prüfung.** `--tal-check --tal-schalter` zeigt den Musterbogen mit allen Rollen und Zuständen, spielt Werkzeugwechsel, Gießen, Kauf und Abbruch und öffnet die Fenster in 1280 × 720, 1920 × 1080 und 2560 × 1080 mit je drei Skalierungen. Die Regeln laufen außerdem in jeder Clientprobe mit. Ein Befund nennt Regel, Ansicht und Schaltfläche:
+
+| Befund | Bedeutung | Abhilfe |
+| --- | --- | --- |
+| Mehrere Haupthandlungen | Zwei ausführbare Salbeiflächen in einer Karte | Auswahl, Reiter und Hinweise auf ihre Rolle umstellen, nur den nächsten Schritt mit `primary` lassen |
+| Gekürzt | Die Beschriftung passt auch zweizeilig nicht | Kürzer benennen oder die Fläche verbreitern |
+| Kleine Trefferfläche | Kante unter 20 Pixeln | Fläche vergrößern |
+| Kontrast | Schrift zu Fläche unter 4,5 zu 1, matt unter 3 zu 1 | Keine eigenen Farben setzen |
+| Außerhalb, Überlagerung | Ziel ragt aus dem Bild oder liegt auf einem anderen | Lage im Fenster korrigieren |
+
+Felder, Regler, Listen und Umschalter aus Godot erhalten ihr Aussehen in `Controls.cs` aus denselben Werten. Die Sichtprüfung unter Windows mit echter Grafikkarte steht aus und ist kein Teil der Linux-Proben.
+
 ## 0.2.0.26 · Abnahme neuer Tätigkeiten
 
 Prüfe für jede Funktion Auffindbarkeit, Zugang, Nutzen, Bedienung, Voraussetzungen, Sperrgrund, Folgen und Querverweise. Pflege den Einstieg in Opportunities.cs, die Anleitung in Wegweiser.psv und das Ziel in Journey.cs. Kosten und Zeiten kommen aus derselben Vorschau wie der Auftrag. Geplante Inhalte bleiben erkennbar.

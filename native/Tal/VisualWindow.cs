@@ -51,16 +51,18 @@ public partial class Hud
     void VisualWindow()
     {
         var cfg=App.Graphics;
-        Modal(245,67,1110,752,"Einstellungen     /     Bild und Leistung",cfg.Title);
-        T(RenderingServer.GetCurrentRenderingMethod()+"   ·   "+RenderingServer.GetVideoAdapterName(),824,140,460,15,Fade,false,false,true);
+        // Kopf: Profilname links, Reiter rechts auf der Linie. Der Renderer steht in der Zeile darüber.
+        Modal(245,67,1110,752,"Einstellungen     /     Bild und Leistung","");
+        T(cfg.Title,275,139,440,33,Ink,false,true);
+        T(RenderingServer.GetCurrentRenderingMethod()+"   ·   "+RenderingServer.GetVideoAdapterName(),640,99,625,15,Fade,false,false,true);
         for(int i=0;i<VisualSettings.DisplayOrder.Length;i++)
         {
             int level=VisualSettings.DisplayOrder[i];
-            Button(281+174*i,187,164,47,VisualSettings.Names[level],()=>{cfg.Preset(level);App.ApplyGraphics();},cfg.Profile==level,control:"Grafik "+level);
+            ChoiceButton(281+174*i,187,164,47,VisualSettings.Names[level],()=>{cfg.Preset(level);App.ApplyGraphics();},cfg.Profile==level,control:"Grafik "+level);
         }
-        Button(281,139,160,36,"Grundlagen",()=>picturePage=0,picturePage==0,size:16,control:"Bildseiten 0");
-        Button(452,139,192,36,"Welt und Effekte",()=>picturePage=1,picturePage==1,size:16,control:"Bildseiten 1");
-        Button(655,139,158,36,"Feindetails",()=>picturePage=2,picturePage==2,size:16,control:"Bildseiten 2");
+        TabButton(733,127,160,36,"Grundlagen",()=>picturePage=0,picturePage==0,size:16,control:"Bildseiten 0");
+        TabButton(904,127,192,36,"Welt und Effekte",()=>picturePage=1,picturePage==1,size:16,control:"Bildseiten 1");
+        TabButton(1107,127,158,36,"Feindetails",()=>picturePage=2,picturePage==2,size:16,control:"Bildseiten 2");
         if(picturePage==2){
             Paragraph(VisualSettings.Forward?"Forward+ ist aktiv.":"Compatibility und Mobile verwenden Himmelslicht und die gewählte MSAA-Stufe.",819,277,476,Ink,3,18);
             Paragraph("Raumlicht, Licht im Nebel und Bildglättung benötigen Forward+. FSR greift unter 100 % Auflösung.",819,361,476,Fade,4);
@@ -83,7 +85,7 @@ public partial class Hud
         T(m.Count>0?$"Ø {m.Average:F1} ms    ·    {m.Fps:F1} FPS    ·    {m.Count} Bilder    ·    RAM {m.Rss/1048576} MiB":
             "F3 startet die Messung im Spiel. Ab 100 Bildern erscheint der 1 %-Tiefwert.",282,637,774,18,Ink);
         T("VRAM und GPU-Last unbekannt",1007,637,310,16,Fade,false,false,true);
-        Button(281,666,234,44,m.Visible?"Monitor aus   F3":"Monitor an   F3",App.ShowMeter,m.Visible,control:"Leistungsmonitor");
+        SwitchButton(281,666,234,44,m.Visible?"Monitor aus   F3":"Monitor an   F3",App.ShowMeter,m.Visible,control:"Leistungsmonitor");
         Button(524,666,270,44,"Messung speichern   F7",App.ExportMeasurement,
             blocked:(m.Count>0)?null:"Beginne zuerst eine Messung.",control:"Messung");
         Button(803,666,239,44,"Messordner öffnen",()=>{if(OS.ShellOpen(App.MeasurementPath)!=Error.Ok)App.Tell("Ordner nicht erreichbar.");},

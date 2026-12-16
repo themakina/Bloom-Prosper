@@ -327,7 +327,7 @@ public sealed partial class Valley
         links.Add(new("drain","Aufwand für Entwässerung",
             (open.Count==0?"Kein Freilandbeet":$"{drained} von {open.Count} Beeten mit Drainage")+$" · {Euro.Show(WetLedger.Fee)} je Beet"+(DrainagePaid>0?$" · bisher {Euro.Show(DrainagePaid)}":""),
             !on||exposed==0?0:logged>0?3:stage>0?2:0,
-            on?"Eine Drainage leitet stehendes Wasser ab. Ein Beet mit Drainage verträgt zwei Nässestufen mehr. Sie wird einmal bezahlt und bleibt dauerhaft im Beet.":off,
+            on?"Eine Drainage leitet stehendes Wasser ab. Ein Beet mit Drainage verträgt zwei Nässestufen mehr. Sie wird einmal bezahlt und bleibt, solange das Beet besteht.":off,
             exposed>0?$"{(exposed==1?"1 gefährdetes Beet hat":$"{exposed} gefährdete Beete haben")} noch keine Drainage. Das Angebot beginnt beim schwersten Boden.":
                 open.Count==0?"Lege zuerst ein Beet im Freiland an.":"Alle gefährdeten Freilandbeete sind geschützt.",
             "soggy",exposed==0?"geschützt":exposed==1?"1 Beet offen":$"{exposed} Beete offen"));
