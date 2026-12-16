@@ -138,10 +138,18 @@ public partial class Main
             string want=Enumerable.Range(0,Valley.VillageShoppingTimes.Length).SelectMany(i=>V.VillageVisit(i).Wanted).First(V.InSeason);
             Must(V.F.Minutes<630,"Dorfeinkauf noch offen");
             int stocked=V.OnDisplay(want),seen=World.Centre.Facing(want);
-            while(V.F.Minutes<=961&&V.VillageBought(want)==0)V.Advance(1);
+            // The household walks to the rack. The pack leaves the shelf there and is sold only at the till.
+            for(int i=0;i<1500&&V.VillageHeld(want)==0&&V.VillageBought(want)==0;i++)V.Advance(.5);
             World.Display(V,0,true);yield return 0;
-            Must(V.VillageBought(want)>=1&&V.OnDisplay(want)==stocked-V.VillageBought(want)&&
-                World.Centre.Facing(want)<=Math.Min(seen,V.OnDisplay(want)),"Dorfeinkauf am Regal");
+            var shopper=V.S.People[V.HallGuests.Single().Who];
+            Must(V.VillageHeld(want)==1&&V.VillageBought(want)==0&&V.OnDisplay(want)==stocked-1&&
+                World.Centre.Facing(want)<=Math.Min(seen,V.OnDisplay(want))&&World.Actor(shopper).DrawnUnits==1&&
+                World.Actor(shopper).DrawnGood(0)=="pack."+want,"Dorfkunde nimmt die Packung aus dem Regal");
+            decimal purse=shopper.Wallet;
+            for(int i=0;i<1500&&V.VillageBought(want)==0;i++)V.Advance(.5);
+            World.Display(V,0,true);yield return 0;
+            Must(V.VillageBought(want)==1&&V.VillageHeld(want)==0&&V.OnDisplay(want)==stocked-1&&
+                shopper.Wallet==purse-V.ShelfPrice(want,1)&&V.Whereabouts(shopper)=="Mit Einkauf heim","Dorfeinkauf an der Kasse bezahlt");
         }
         {
             // A household buys one of the two packs this round was planned for. The round drops that rack and goes on.
@@ -153,18 +161,85 @@ public partial class Main
             yield return 0;Hit("Markthalle");Drain();yield return 0;
             Must(V.OnShelf(key)==2&&V.F.Minutes<620&&Ui.HasAction("Routenstopp "+key)&&Ui.HasAction("Routenstopp pea"),"Rundgang mit zwei Regalen");
             V.F.Minutes=629.5;
-            Hit("Rundgang starten");yield return 0;
-            for(int i=0;i<2000&&V.VillageBought(key)==0;i++)V.Advance(.05);
+            var rival=V.S.People[V.VillageVisit(0).Household];var rack=V.Hall.Bay(key).Access;
+            for(int i=0;i<4000&&!(V.GuestOf(rival.Id)!=null&&Math.Abs(rival.At.X-rack.X)+Math.Abs(rival.At.Z-rack.Z)<=2);i++)V.Advance(.05);
             yield return 0;
-            Must(V.VillageBought(key)==1&&V.Player.Jobs.Count==2&&V.Player.Jobs[0].K=="pea"&&V.Message.Contains("war zuerst am Regal")&&
-                Ui.HasAction("Rundgang stoppen"),"Rundgang ohne den verkauften Artikel");
+            Must(V.VillageHeld(key)==0&&V.Whereabouts(rival)=="Zum Regal im Fachmarkt","Haushalt kurz vor dem Regal");
+            Hit("Rundgang starten");yield return 0;
+            for(int i=0;i<2000&&V.VillageHeld(key)==0;i++)V.Advance(.05);
+            yield return 0;
+            Must(V.VillageHeld(key)==1&&V.Player.Jobs.Count==2&&V.Player.Jobs[0].K=="pea"&&V.Message.Contains("war zuerst am Regal")&&
+                Ui.HasAction("Rundgang stoppen"),"Rundgang ohne den genommenen Artikel");
             Report(V.Message,false,0);
             Must(V.Notices[0] is {Kind:BulletinKind.Market} post&&post.Site==V.Market.Id&&post.Text==V.Message,"Meldung im Marktpostfach");
             LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;
             Drain();yield return 0;
             Must(V.Player.At==V.Hall.Checkout&&V.InCart("pea")==1&&V.InCart(key)==0&&V.OnShelf(key)==1,"Rundgang endet an der Kasse");
         }
-        GD.Print("OK SAISON 3D · Winterregal ohne Kräuter, Saisongrund am Regal, Dorfeinkauf leert das Regal sichtbar, Rundgang geht ohne den verkauften Artikel weiter, Meldung im Marktpostfach");
+        GD.Print("OK SAISON 3D · Winterregal ohne Kräuter, Saisongrund am Regal, Dorfkunde trägt die Packung sichtbar zur Kasse, Rundgang geht ohne den genommenen Artikel weiter, Meldung im Marktpostfach");
+        phase="Kunden und Kassenschlange";
+        {
+            var open=Valley.Create(263);open.F.Money=1000;
+            Must(open.SaveBasket([new("pea",1)]).Ok,"Liste für die Kasse");
+            LoadWorld(open);Open("");yield return 0;
+            var hall=V.Hall;
+            var (who,wanted)=V.VillageVisit(0);
+            var guest=V.S.People[who];string key=wanted[0];
+            Act(V.Order("walk",hall.Service));Drain();Act(V.TakeCart(CartSize.Einkaufswagen));
+            yield return 0;Hit("Markthalle");yield return 0;
+            PressObject(hall.Bay("pea").Shelf,1.08f);yield return 0;
+            Hit("Einpacken");Drain();yield return 0;
+            Must(V.InCart("pea")==1&&V.F.Minutes<620&&V.HallGuests.Count==0,"Ware im Wagen vor dem Dorfeinkauf");
+            V.F.Minutes=629.5;
+            // The household arrives at the till with its pack in the basket.
+            for(int i=0;i<8000&&V.TillPlace(who)!=0;i++)V.Advance(.05);
+            PressObject(hall.Counter,.86f);yield return 0;
+            Must(V.TillPlace(who)==0&&guest.At==hall.Checkout&&V.Whereabouts(guest)=="An der Kasse"&&V.Player.At==hall.Bay("pea").Access&&
+                World.Outdoors(who)&&World.Actor(guest).DrawnUnits==1&&World.Actor(guest).DrawnGood(0)=="pack."+key&&
+                Ui.TillLineNote().StartsWith(guest.Name+" bezahlt gerade")&&Ui.HasAction("Kassenweg"),"Dorfkunde mit Korb an der Kasse");
+            // The farm joins the line behind the customer and sees its place.
+            Hit("Kassenweg");yield return 0;
+            for(int i=0;i<2000&&V.TillPlace(0)<0;i++)V.Advance(.05);
+            yield return 0;
+            Must(V.TillPlace(0)==1&&V.Player.At==hall.Queue(1)&&V.Busy&&V.Message.StartsWith("Kasse besetzt · "+guest.Name)&&
+                Ui.TillLineNote().StartsWith("Platz 2 in der Schlange · "+guest.Name)&&Ui.HasAction("Schlange verlassen")&&
+                !Ui.HasAction("An der Kasse bezahlen")&&!Ui.HasAction("Kassenweg"),"Platz in der Schlange");
+            Report(V.Message,false,0);
+            Must(V.Notices[0] is {Kind:BulletinKind.Market} queued&&queued.Text==V.Message,"Wartemeldung im Marktpostfach");
+            // The trolley waits beside the line, on free floor and clear of the customer ahead.
+            World.Display(V,0,true);
+            var trolley=World.Centre.TrolleyAt;
+            Must(V.Map.Free(new(Mathf.FloorToInt(trolley.X),Mathf.FloorToInt(trolley.Z)))&&
+                new Vector2(trolley.X,trolley.Z).DistanceTo(new((float)guest.X,(float)guest.Z))>.95f&&
+                new Vector2(trolley.X,trolley.Z).DistanceTo(new((float)V.Player.X,(float)V.Player.Z))<.8f,"Einkaufswagen neben der Schlange");
+            Hit("Schlange verlassen");yield return 0;
+            Must(!V.Busy&&V.InCart("pea")==1&&V.TillPlace(0)<0&&V.TillLine.Single()==who&&Ui.HasAction("Kassenweg")&&
+                !Ui.HasAction("Schlange verlassen"),"Schlange verlassen");
+            // Back in line. The stored game resumes in the line, the farm moves up and pays after the customer.
+            Hit("Kassenweg");yield return 0;
+            for(int i=0;i<2000&&V.TillPlace(0)<0;i++)V.Advance(.05);
+            Must(V.TillPlace(0)==1&&V.VillageBought(key)==0,"wieder angestellt");
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;
+            guest=V.S.People[who];
+            Hit("Markthalle");yield return 0;
+            Must(V.TillPlace(0)==1&&Ui.HasAction("Rundgang stoppen")&&Ui.TillLineNote().StartsWith("Platz 2 in der Schlange"),"Schlange nach dem Laden");
+            decimal purse=guest.Wallet;
+            Drain();yield return 0;
+            Must(V.Player.At==hall.Checkout&&V.TillPlace(0)==0&&V.VillageBought(key)==1&&guest.Wallet==purse-V.ShelfPrice(key,1)&&
+                Ui.HasAction("Zur Kassenprüfung"),"Aufrücken zur Kasse");
+            Hit("Zur Kassenprüfung");yield return 0;Hit("An der Kasse bezahlen");yield return 0;
+            Must(V.PendingPurchase!=null&&V.Cart==null&&V.TillLine.Count==0,"Hof bezahlt nach dem Dorfkunden");
+            // The glass doors open for the customer on the way out. The farm stays at the till, out of their reach.
+            bool AtDoor()=>hall.Local(guest.At) is {X:43,Z:1 or 2};
+            for(int i=0;i<2000&&!AtDoor();i++)V.Advance(.05);
+            World.Display(V,0,true);yield return 0;
+            Must(AtDoor()&&V.Player.At==hall.Checkout&&World.Centre.Aperture>.95f&&World.Actor(guest).DrawnUnits==1&&
+                V.Whereabouts(guest)=="Mit Einkauf heim","Schiebetür öffnet für den Dorfkunden");
+            for(int i=0;i<6000&&V.GuestOf(who)!=null;i++)V.Advance(.05);
+            World.Display(V,0,true);
+            Must(V.Indoors(guest)&&!World.Outdoors(who)&&V.HallGuests.Count==0&&World.Centre.Aperture<.05f,"Dorfkunde mit Einkauf zu Hause");
+        }
+        GD.Print("OK KASSE 3D · Schiebetür für Dorfkunden, Korb mit Packung, Kunde an der Kasse, Anstellen, Platz in der Schlange, Wagen neben der Reihe, Verlassen, Laden in der Schlange, Aufrücken und Bezahlen");
         phase="Begehbarer Fachmarkt";
         LoadWorld(Valley.Create(263));Open("");yield return 0;
         var h=V.Hall;
