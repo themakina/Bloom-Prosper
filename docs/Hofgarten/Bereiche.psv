@@ -196,3 +196,5 @@
 024 080|Client|native/Tal|TodayPanel
 024 032 080|Kern|native/TalCore|MorningIdeas
 032 021 024 080|Kerntest|native/TalTests|GardenAdviceTests
+032 042 101|Client|native/Tal|Infiltration
+021 101 103|Client|native/Tal|GroundContact

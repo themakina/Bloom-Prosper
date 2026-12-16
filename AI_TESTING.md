@@ -6,6 +6,8 @@
 
 [Modulschnittstellen](native/TalTests/IntelligenceTests.cs), [Weltentscheidungen](native/TalTests/WorldMindTests.cs) und [Bedienwege](native/Tal/MindChecks.cs) prüfen. Bei Änderungen an Aufträgen und Verhandlungen auch Abbruch, veraltete Angebote, Laden während der Lieferung und doppelte Übergaben testen.
 
+Für die [drei Gartenhilfen](native/TalTests/GardenAdviceTests.cs) prüft `Tal.Tests.dll --regen` auch ungültige, verspätete und veraltete Antworten mit einem lokalen Prüfdienst. Die [Kernprobe](docs/Weitental2/Tests30/Pflege/Kern.txt) und der [Bedienweg in der EXE](docs/Weitental2/Tests30/Pflege/Spiel.txt) belegen den manuellen Weg. Qualität und Rechenlast eines echten lokalen Modells bleiben zu prüfen.
+
 Die [Modellproben aus 0.2.0.28](docs/Weitental2/Tests28/Lokalmodell.txt) dokumentieren Ergebnisse unter Linux. Das bevorzugte Profil **Qwen4-35B-A3B** ist im [Windows-Starter](native/TalTests/Start-Modell.ps1) vorgesehen. Seine Ausführung unter Windows sowie CPU-, GPU- und Mischbetrieb zusammen mit dem Spiel sind offen. Bei fehlendem Modell, Zeitüberschreitung und ungültiger Auswahl die klassische Auswertung mitprüfen.
 
 ## Historische Dorfanfragen aus 0.2.0

@@ -10,9 +10,9 @@
 
 ## Wo weiterarbeiten?
 
-**Sommermorgen nach Regen** · Im Schaugarten an Tag 74 das Gewächshaus anklicken. **Rat & Gießen** zeigt 25 % Bodenfeuchte bei einem Bedarf von 60 %. Draußen hat die Wiese 75 %. Nach 3,5 l bleiben 0,5 l in der Kanne. Zusätzlich sind **B → Gartenterrasse → Sitzplatz gestalten** und **Morgenrunde → Heute** integriert. Die drei Hilfen bleiben ohne Modell bedienbar.
+**Sommermorgen nach Regen** · Im Schaugarten an Tag 74 die Feuchteanzeige über dem Gewächshaus anklicken. Die Wiese hat 75 % Feuchte, die Tomate unter Glas 25 %. Nach **Gießen bestätigen** erreichen 3,5 l die Wurzeln und 0,5 l bleiben in der Kanne. Im Freiland sind Tomaten, Kürbis und Kopfsalat erntereif. Pflanzenrat, **Sitzplatz gestalten** und **Morgenrunde → Heute** funktionieren ohne Modell.
 
-Offen bleiben insbesondere die [persönliche Spielabnahme und der Modelltest](TECHNICAL_DEBT.md), der Start ohne SDK und der frühere Hänger beim Beenden mit Vulkan Mobile. Compatibility bleibt Standard.
+Die [Windows-Proben](docs/Weitental2/TESTING.md) umfassen Abbruch, Laden während der Arbeit, Personalwechsel an der Rampe und das zuvor hängende Beenden mit Vulkan Mobile. Compatibility bleibt Standard. Offen bleiben die [persönliche Spielabnahme und der Modelltest](TECHNICAL_DEBT.md) sowie der Start ohne SDK.
 
 Die [Roadmap](ROADMAP.md) beschreibt die nächsten Spielziele. Über **F2 → Schaugarten testen** den [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) öffnen und mit einem frischen Hof vergleichen. Die Windows-EXE hat den automatischen Neustart mit Marktverkauf auf dem Legion 5 bestanden. Als Nächstes Möhren und Radieschen am Laub unterscheiden, den Fruchtansatz aus Arbeitsabstand prüfen und den ersten Verkauf ohne Einweisung durchspielen. Beim Mobile-Detailtest das Beenden unter Vulkan untersuchen. Die [offenen technischen Risiken](TECHNICAL_DEBT.md) und das [Messverfahren](docs/Weitental2/GRAFIK.md) geben den Rahmen für den Vergleich vor.
 

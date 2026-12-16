@@ -22,11 +22,13 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 
 [Eigene Terrasse bauen](#eine-terrasse-anlegen) · [Wann muss ich trotz Regen gießen?](#wann-muss-ich-trotz-regen-gießen)
 
-**In Entwicklung** · Am Morgen nach dem Regen siehst du die Wiese und das Gewächshaus zusammen. Draußen beträgt die Feuchte 75 %, unter Glas nur 25 %. Das Dach hält den Regen ab. Die Tomate braucht mindestens 60 % Bodenfeuchte. Mit 3,5 l erreichst du diesen Wert. Nach der Arbeit bleiben 0,5 l in der Kanne. Die Erde wird dunkler und die Blätter richten sich allmählich auf.
+**In Entwicklung** · Am Morgen nach dem Regen steht die Tomate unter Glas trocken. Klicke über dem Gewächshaus auf **Prüfen**. Die Wiese hat 75 % Feuchte, die Tomate 25 %. Das Dach hält den Regen ab. Bis zur Mindestfeuchte von 60 % fehlen ihr 3,5 l.
 
-Klicke das bepflanzte Gewächshaus an und wähle **Rat & Gießen**. Bei anderen Arbeiten findest du die Frage auch über **Standort**. Der Pflanzenrat zeigt Wetter, Standort, letzte Pflege und eine mögliche Ursache. Passe die Liter mit dem Regler, den Tasten oder dem Zahlenfeld an. Prüfe den Rest in Kanne und Brunnen. Erst **Gießen bestätigen** schickt die Figur los. **Abbrechen** verwirft den Entwurf. Ist der Boden feucht genug, rät die Pflanzenhilfe vom Gießen ab. **Lokalen Rat fragen** bietet bei eingerichtetem lokalem Modell eine zweite Einschätzung. Die Bedienung bleibt auch ohne Modell gleich.
+Klicke alternativ auf die Pflanze und wähle **Rat & Gießen**. Frage „Warum hängt meine Tomate?“ oder „Wann habe ich zuletzt gegossen?“. Unter **Wasser** kannst du mit Regler, Tasten oder Eingabe zum Beispiel `1,2` Liter abmessen. Prüfe, wie viel in Kanne und Brunnen bleibt. **Abbrechen** verwirft den Entwurf. Erst **Gießen bestätigen** schickt deine Figur los.
 
-Zoome an Tomaten, Kopfsalat und Kürbisse heran. Die Früchte an einer Tomatenrispe färben sich nach und nach. Beim Salat rollen sich die inneren Blätter zum Kopf. Folge den Kürbisranken bis zur Frucht. Ob du ernten kannst, zeigt die Aktion am Beet. Die sichtbaren Früchte lassen sich nicht einzeln pflücken.
+Bei der vollen Gabe von 3,5 l bleiben 0,5 l in der Kanne. Beobachte, wie der Strahl die Erde dunkel färbt und die Blätter sich allmählich aufrichten. Klicke noch einmal auf **Pflanzenrat**. Wenn genug Wasser im Boden ist, kannst du je nach Zustand Jäten, Pflanzenpflege oder Ernte einzeln bestätigen. **Lokalen Rat fragen** bietet bei eingerichtetem Modell eine zweite Einschätzung. Du kannst jederzeit selbst wählen.
+
+Im Freiland sind Tomaten, Kopfsalat und Kürbisse schon erntereif. Zoome zu den Beeten. Die Früchte an einer Tomatenrispe färben sich nach und nach. Beim Salat rollen sich die inneren Blätter zum Kopf. Folge den Kürbisranken bis zur Frucht. Ob du ernten kannst, zeigt die Aktion am Beet. Die sichtbaren Früchte lassen sich nicht einzeln pflücken.
 
 ## Pflanzen und Wasser
 
@@ -90,7 +92,7 @@ Entwürfe bleiben nach dem Loslassen bearbeitbar. Bei einem Menüwechsel lässt 
 
 ### Eine Terrasse anlegen
 
-**In Entwicklung** · Über **B → Gartenterrasse → Sitzplatz gestalten** probierst du in 3D aus, was auf deinen Hof passt. Gib zum Beispiel „pflegeleichter Sitzplatz“, „kurzer Weg“ oder „Abendlicht“ ein. **Wunsch prüfen** vergleicht freie Flächen in Hausnähe. Die Linie zeigt den Weg vom Haus. Du kannst direkt zwischen den Entwürfen wechseln, auch ohne Modell. Eine gelagerte Hofleuchte wird bei der Abendvariante angerechnet. Erst **Jetzt bauen** verbraucht Geld und Material.
+**In Entwicklung** · Über **B → Gartenterrasse → Sitzplatz gestalten** probierst du in 3D aus, was auf deinen Hof passt. Gib zum Beispiel „pflegeleichter Sitzplatz“, „schattiger Platz bis 53,99 €“ oder „Sitzplatz für 2 Personen ohne Pflaster und Licht“ ein. **Wunsch prüfen** zeigt dir passende Entwürfe. **Weitere Lage** wechselt den Standort. Die Linie zeigt den Hausweg, der Schattenanteil gilt vor dem Bau. Schau dir den Preis, den restlichen Kassenstand und das Material an. Für den Abendplatz zählt eine gelagerte Hofleuchte mit. Erst **Jetzt bauen** verbraucht Geld und Material.
 
 Wähle **B → Gartenterrasse** und klicke auf eine freie Fläche von **4 × 3 m**. Halte den markierten Zugang frei. Mit **R** drehst du die Vorschau um 90°. Für eine genauere Ausrichtung ziehst du den goldenen Griff oder gibst den Winkel ein.
 
@@ -109,6 +111,8 @@ Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerk
 Mit „Bestellung prüfen“ öffnest du den Fachmarkt. Dort lassen sich die Mengen ändern. Erst „Direkt bestellen“ bucht Geld. Die Rücklage gilt für diese Bestellung. Transport, weitere Käufe und der eigene Marktwagen haben getrennte Kosten und Grenzen. Deine persönliche Liste bleibt erhalten. Hole die Ware ab, bringe vorhandene Teile vom Hof und montiere am Bauplatz.
 
 Unter **Bauen → Hofleuchte → Bausatz planen** kannst du mit Selbstabholung 2,80 € gegenüber dem direkten Aufbau sparen. Platziere die Leuchte nach der Rückkehr. Klicke die Leuchte an und betätige den **Leuchtenschalter**. Bei Tageslicht bleibt sie dunkel. Am Regenspeicher kannst du über **Regenzulauf** den Zufluss schließen und wieder öffnen.
+
+**Abholung wechseln** · Vor dem Verladen kannst du an der Rampe **Abholung freigeben** wählen. Hat Mira eine gebuchte Schicht und einen freien Weg, kann sie die Fahrt übernehmen. Eine schon geladene Lieferung wird zuerst entladen. Danach kannst du den Rest selbst holen.
 
 ## Gelände verändern
 
@@ -134,7 +138,7 @@ Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kosten
 
 **Morgenrunde** · Öffne im Arbeitsplan **Morgenrunde** und vergleiche den Pflegebedarf mit dem Vorrat. Prüfe den Weg und die Rücklage, bevor du den Auftrag erteilst. Für eine Auswahl kannst du mit **Z** mehrere Beete als Zone speichern. Mit dem Speichern allein beginnt keine Arbeit.
 
-**In Entwicklung** · Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Auswahl berücksichtigt Pflegeprofil, Wetter, Weg und die Frist einer lieferbaren Dorfanfrage. Wähle **Dringend**, **Pflege** oder **Kurzer Weg**. Mit den Pfeilen tauschst du die Reihenfolge. Eine lokale Empfehlung ist beim gespeicherten Hofprofil optional. **Schritt 1 starten** gibt nur die erste Zeile frei. Öffne die Runde danach erneut. Die übrigen Schritte werden mit aktuellen Werten geprüft.
+**In Entwicklung** · Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Auswahl berücksichtigt Pflegeprofil, Wetter, Frist und Haltbarkeit der Ware. Wähle **Dringend**, **Pflege** oder **Kurzer Weg**. Bei einer Ernte zählt der Rückweg zum Lager mit. Die Pfeile ändern die Reihenfolge. Eine lokale Empfehlung ist beim gespeicherten Hofprofil optional. **Schritt 1 starten** gibt nur die erste Zeile frei. Nach der Arbeit oder einem Abbruch führt **Heute fortsetzen** im Arbeitsplan zur aktualisierten Auswahl. Diese Reihenfolge gilt für den laufenden Tag bis zum Neuladen.
 
 **Gartenroute** · Gib mehrere Gartenarbeiten in Auftrag und öffne mit **U → Gartenroute** die Karte. Die Uhr hält an. Wähle eine Nummer im Gelände. Mit „Früher“ oder „Später“ tauschst du gleichartige Arbeiten. Ein begonnenes Ziel bleibt fest. „Auslassen“ entfernt den ausgewählten Auftrag aus dem Entwurf. Die Vorschau zeigt Brunnenstopps, Liter, Weg und geschätzte Zeit. **Kürzere Route suchen** schlägt nur eine schnellere Folge vor. Du kannst sie übernehmen oder mit Esc verwerfen.
 
