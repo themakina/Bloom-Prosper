@@ -27,7 +27,14 @@ public partial class Main
         FixtureMotion();
         var w=V.S.Water;
         decimal total=w.Total,can=w.Can;
-        Must(can>=required&&V.Irrigate(glass.At,glass.At,required).Ok,"Dosierung");
+        Inspect(glass.Id,false);yield return 0;Hit("Standort");yield return 0;
+        Hit("Pflanzenrat");yield return 0;Hit("Lokalen Rat fragen");yield return 0;
+        Hit("bed.dose.minus");yield return 0;Hit("Beetrat schließen");yield return 0;
+        Must(can>=required&&V.Player.Jobs.Count==0&&w.Total==total,"Folgenlose Vorschau");
+        Inspect(glass.Id,false);yield return 0;Hit("Pflanzenrat");yield return 0;
+        Hit("bed.dose.minus");yield return 0;Hit("bed.dose.plus");yield return 0;
+        Hit("Gießen bestätigen");yield return 0;
+        Must(V.Player.Jobs is [{DoseLitres:3.5m}]&&Panel=="","Dosierung");
         void Midway(){
             for(int i=0;i<2400;i++){
                 V.Advance(.0125);World.Display(V,.0125f,false);
@@ -57,6 +64,9 @@ public partial class Main
         for(int i=0;i<35;i++)World.Display(V,.1f,false);
         Must(World.Droop(glass)==0&&World.Slide(glass.Id)==0&&World.Actor(V.Player).Specks==0&&
              !V.Irrigate(glass.At,glass.At,required).Ok&&w.Total==total+required,"Erholung oder Doppelbuchung");
+        Must(V.ConsultBed(tile.Id) is {CanPour:false} advice&&advice.Next.Contains("Nicht gießen")&&
+            V.History(tile)?.Care is {Litres:3.5m},"Pflanzenrat nach dem Gießen");
+        GD.Print("OK PFLANZENRAT · Standort, Offline-Auswahl, Menge, Abbruch, Bestätigung und Nässe");
         GD.Print("OK REGENMORGEN · Wiese 75 %, Glas 25 → 60 %, 3,5 l einmalig, Zoom, Tür, Auftreffpunkt, Abbruch, Laden und Aufrichtung");
         CropVariantChecks();
         yield return 0;

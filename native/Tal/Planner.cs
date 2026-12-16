@@ -416,7 +416,7 @@ public partial class Hud
             Meter(Left,514,Span,tile.Soil.Moisture*.01,Green);
             string t=tile.Crop==""?"sow":tile.Ready?"harvest":tile.Weed?"weed":"water";
             Button(Left+175,412,172,48,"Standort",()=>OpenNature(b),size:16,advice:"Licht, Wind, Verlauf und Pflanzenpflege prüfen.");
-            if(t=="water"&&V.Game.Wet(tile))T("Genug Wasser",Left,437,163,17,Fade);
+            if(t=="water")Button(Left,412,166,48,V.Game.Wet(tile)?"Pflanzenrat":"Rat & Gießen",()=>OpenCounsel(b),true,control:"Pflanzenrat");
             else Button(Left,412,166,48,t=="sow"?"Saatgut wählen":Valley.Label(t),()=>{if(t=="sow")App.SwitchTool("sow");else App.Act(V.Order(t,b.At));},true);
         }else if(b.Kind=="apple"&&V.Fruit(b.Id) is {} t){
             var variety=Valley.Variety(b);int first=variety?.First??9;

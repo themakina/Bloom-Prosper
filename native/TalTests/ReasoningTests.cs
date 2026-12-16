@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Text.Json;
 internal static class ReasoningTests
 {
-    sealed class Echo:ILocalInference
+    internal sealed class Echo:ILocalInference
     {
         internal string Last="";
         internal int Runs,Active,Peak;

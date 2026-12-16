@@ -1,0 +1,106 @@
+using Bloom;
+using Godot;
+namespace Tal;
+
+public partial class Hud
+{
+    // An optional second opinion. Only the UI thread reads the world and presents the selection.
+    BloomTicket? opinion;
+    Task<MindAnswer>? opinionJob;
+    CancellationTokenSource? opinionStop;
+    Action<OptionNote>? showOpinion;
+    string opinionText="";
+    long opinionDeadline;
+
+    void ForgetOpinion(){
+        opinionStop?.Cancel();opinionStop?.Dispose();opinionStop=null;
+        opinion=null;opinionJob=null;showOpinion=null;opinionText="";
+    }
+    void RequestOpinion(Intention ask,Action<OptionNote> present){
+        ForgetOpinion();
+        if(V.Brain.Prepare(ask) is not {Available:true} ticket){
+            opinionText="Klassische Auswahl · keine Modellfreigabe";return;
+        }
+        opinion=ticket;opinionStop=new();showOpinion=present;
+        opinionDeadline=System.Environment.TickCount64+1400;
+        opinionText="Lokale Anfrage läuft · du kannst sofort selbst wählen.";
+        opinionJob=V.Brain.AskLocal(ticket,Device,LocalLoad(),opinionStop.Token);
+        PollOpinion();
+    }
+    void PollOpinion(){
+        if(opinionJob is not {} job||opinion is not {} ticket)return;
+        bool late=System.Environment.TickCount64>=opinionDeadline;
+        if(!late&&!job.IsCompleted)return;
+        var show=showOpinion;
+        ForgetOpinion();
+        opinionText="Klassische Auswahl · keine lokale Empfehlung verfügbar";
+        if(!late&&job.IsCompletedSuccessfully&&job.Result is {FromModel:true} answer&&
+           V.Brain.ApplyAnswer(ticket,answer).Ok&&ticket.State.Options.FirstOrDefault(x=>x.Id==answer.Choice) is {} choice){
+            opinionText="Lokale Empfehlung · "+choice.Label;
+            show?.Invoke(choice);
+        }
+        QueueRedraw();
+    }
+
+    BedAdvice? bedDraft;
+    string careFocus="";
+    static string BedQuestion(string crop)=>crop switch{
+        "tomato"=>"Warum hängt meine Tomate?","lettuce"=>"Warum hängt mein Kopfsalat?",
+        "pumpkin"=>"Warum hängt mein Kürbis?",_=>"Was braucht meine Pflanze?"
+    };
+    void OpenCounsel(Site site){
+        OpenNature(site);
+        climateTab=4;careFocus="";ForgetOpinion();
+        invalidMeasures.Remove("bed.dose");
+        bedDraft=V.ConsultBed(site.Id);
+    }
+    void BedWindow(){
+        if(bedDraft is not {} a||V.By(a.Id) is not {} place||F.Find(a.Id)?.Crop!=a.Crop){
+            Modal(206,231,1188,236,"Pflanzenrat","Das Beet hat sich geändert. Bitte erneut untersuchen.");return;
+        }
+        void Back(int tab){ForgetOpinion();bedDraft=null;climateTab=tab;}
+        void Set(decimal dose){ForgetOpinion();careFocus="";bedDraft=V.ConsultBed(place.Id,dose);}
+        string L(decimal litres)=>Measures.Entry(litres,Unit.Litre)+" "+Measures.Symbol(Unit.Litre);
+        Modal(187,58,1226,784,$"Pflanzenrat   /   {Valley.Content.Goods[a.Crop].Name}   /   Tag {F.Day}",BedQuestion(a.Crop));
+        T("Am Beet gemessen",225,203,540,23,Green,false,true);
+        var facts=a.Observation.Split('\n');
+        T(facts[0],225,250,560,18,Ink);
+        T(facts[1],225,283,560,18,Ink);
+        T("Letzte Pflege   ·   "+a.LastCare,225,323,560,18,Fade);
+        T("Mögliche Ursache",225,393,540,23,Green,false,true);
+        Hint(a.Cause,225,439,532,Ink,19,27);
+        Hint(a.Next,225,564,532,Green,19,27);
+        DrawLine(new(795,190),new(795,645),Line,1.5f);
+        var p=a.Water;
+        T("Wasser dosieren",831,203,537,23,Green,false,true);
+        T($"Kanne   {L(S.Water.Can)}      Brunnen   {L(S.Water.Well)}",831,250,532,19,Ink);
+        string? blocked=a.CanPour?null:a.Block;
+        if(a.Missing>0){
+            bool valid=MeasureField("bed.dose",831,281,522,Math.Max(.1m,a.Dose),.1m,a.Missing,
+                Unit.Litre,Set,"Wassermenge für dieses Beet.");
+            if(!valid)blocked="Bitte eine gültige Menge in Zehntellitern eingeben.";
+            if(blocked==null){
+                T($"Feuchte   {p.Before} %   →   {p.After} %",831,371,516,21,Green,false,true);
+                Meter(831,395,512,p.After/100d,Green);
+                T(p.Draw>0?$"Am Brunnen nachfüllen   +{L(p.Draw)}":"Kein Weg zum Brunnen nötig",831,449,525,18,Fade);
+                T($"Rest   ·   Kanne {L(p.CanAfter)}   ·   Brunnen {L(p.WellAfter)}",831,492,525,19,Ink);
+                T(p.Short==0?"Mindestfeuchte erreicht · keine Kosten":$"Dann fehlen noch {L(p.Short)} bis zum Bedarf.",831,539,530,18,Green);
+            }else Hint(blocked,831,385,525,Rust);
+            Button(831,588,519,52,"Gießen bestätigen",()=>{
+                if(InvalidAmount("bed.dose")||a!=bedDraft)return;
+                if(App.Act(V.ConfirmPour(a)))App.Open("");else OpenCounsel(place);
+            },blocked:blocked,primary:true,control:"Gießen bestätigen");
+        }else{
+            T(a.Block,831,318,520,22,Green,false,true);
+            Meter(831,358,510,p.Before/100d,Green);
+            Hint("Kanne und Brunnen bleiben unverändert. Im Pflanzenverlauf kannst du frühere Belastungen und die Blattgesundheit prüfen.",831,414,500,Ink,19,27);
+        }
+        DrawLine(new(225,671),new(1370,671),Line,1.5f);
+        T(opinionText==""?"Direkt am Beet berechnet · der lokale Modellrat ist optional.":opinionText,225,706,1130,18,Fade);
+        Button(225,751,240,49,"Lokalen Rat fragen",()=>RequestOpinion(new("botany.bed",0,a.Id),x=>careFocus=x.Id),
+            enabled:opinionJob==null);
+        Button(483,751,237,49,"Standort",()=>Back(0),careFocus=="site");
+        Button(737,751,321,49,"Verlauf und Pflege",()=>Back(1),careFocus=="history");
+        Button(1075,751,275,49,"Abbrechen",()=>App.Open(""),control:"Beetrat schließen");
+    }
+}

@@ -122,7 +122,11 @@ public sealed class Irrigation
         return Dispense(covered,Auto,Limit,Settings(),true);
     }
 
-    internal decimal Dispense(IEnumerable<Tile> covered,bool on,int limit,StationProgram program,bool commit,TrialBook? studies=null)
+    internal decimal Dispense(IEnumerable<Tile> covered,bool on,int limit,StationProgram program,bool commit,TrialBook? studies=null)=>
+        Supply(covered,on,limit,program,commit,studies,null);
+
+    internal decimal Supply(IEnumerable<Tile> covered,bool on,int limit,StationProgram program,bool commit,
+        TrialBook? studies,Action<Tile,decimal>? applied)
     {
         if (!on || Reserve == 0) return 0;
         decimal budget=Math.Min(Reserve,program.Flow(Pumped));
@@ -139,6 +143,7 @@ public sealed class Irrigation
             budget-=litres;
             if(commit){
                 Apply(bed,litres,WaterOrigin.Tank,studies);
+                applied?.Invoke(bed,litres);
                 Pumped += litres;
             }
             if (budget == 0) break;
@@ -235,7 +240,8 @@ public sealed partial class Valley
     IEnumerable<Tile> Irrigated(Site pump,int radius)=>S.Sites.Where(x=>x.Grows&&x.Owner==0&&Range(x,pump)<=radius).Select(x=>F.Find(x.Id)!);
     internal decimal WaterAtDusk(Site pump){
         var w=S.Water;var program=w.Settings();
-        return w.Dispense(Irrigated(pump,program.Radius),w.Auto,w.Limit,program,true,Diary.Trials);
+        return w.Supply(Irrigated(pump,program.Radius),w.Auto,w.Limit,program,true,Diary.Trials,
+            (bed,litres)=>PlantState(bed).Care=new(F.Day,"tank",litres));
     }
     public StationEstimate Estimate(StationDraft plan)
     {

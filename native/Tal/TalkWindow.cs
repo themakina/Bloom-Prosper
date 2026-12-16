@@ -26,6 +26,7 @@ public partial class Hud
         PollTalk();
     }
     internal void PollTalk(){
+        PollOpinion();
         if(suggestion is not {IsCompleted:true} job||talk==null&&dayProposal==null)return;
         CancelTurn();
         if(dayProposal!=null){CompletePlan(job,dayProposal);QueueRedraw();return;}
@@ -43,7 +44,7 @@ public partial class Hud
         QueueRedraw();
     }
     void CloseMind(){
-        ClearPlanner();talk=null;mindOpen=false;forgetPrompt=false;
+        ForgetOpinion();bedDraft=null;ClearPlanner();talk=null;mindOpen=false;forgetPrompt=false;
     }
     internal bool BackFromMind(){
         if(talk==null&&!mindOpen)return false;

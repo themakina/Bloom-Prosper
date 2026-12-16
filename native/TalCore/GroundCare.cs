@@ -53,6 +53,7 @@ public sealed partial class Valley
             return Yes("Apfelbaum ausgelichtet · die Krone treibt nach.");
         }
         var r=History(F.Find(j.Id)!)!;
+        r.Care=new(F.Day,"nurse");
         r.Infection=Math.Max(0,r.Infection-54);r.Insects=Math.Max(0,r.Insects-63);
         r.Stress=Math.Max(0,r.Stress-13);
         r.Vigor=Math.Min(100-r.Scar/3,r.Vigor+6);

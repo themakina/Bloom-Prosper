@@ -47,6 +47,7 @@ internal sealed class FieldAdvisor : IBloomAdapter
         Add("recycling",Pulse.NewDay,v=>$"{v.S.Spoiled} verdorbene Stücke bisher. Freie Reste am Komposter prüfen.");
         Add("chains",Pulse.Delivered,v=>$"{v.Stock} von {v.Capacity} Lagerplätzen belegt. Kasse {Euro.Show(v.F.Money)}. Offene Zusagen sind kein Erlös.","market","logistics","finance");
         registry.Register(new NurseAction());
+        registry.Register(new PlantConsult());
     }
     internal static void React(Valley v,WorldEvent e){
         if(v.S.Intelligence==null)return;

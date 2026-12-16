@@ -24,6 +24,8 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 
 **In Entwicklung** · Am Morgen nach dem Regen siehst du die Wiese und das Gewächshaus zusammen. Draußen beträgt die Feuchte 75 %, unter Glas nur 25 %. Das Dach hält den Regen ab. Die Tomate braucht mindestens 60 % Bodenfeuchte. Mit 3,5 l erreichst du diesen Wert. Nach der Arbeit bleiben 0,5 l in der Kanne. Die Erde wird dunkler und die Blätter richten sich allmählich auf.
 
+Klicke das bepflanzte Gewächshaus an und wähle **Rat & Gießen**. Bei anderen Arbeiten findest du die Frage auch über **Standort**. Der Pflanzenrat zeigt Wetter, Standort, letzte Pflege und eine mögliche Ursache. Passe die Liter mit dem Regler, den Tasten oder dem Zahlenfeld an. Prüfe den Rest in Kanne und Brunnen. Erst **Gießen bestätigen** schickt die Figur los. **Abbrechen** verwirft den Entwurf. Ist der Boden feucht genug, rät die Pflanzenhilfe vom Gießen ab. **Lokalen Rat fragen** bietet bei eingerichtetem lokalem Modell eine zweite Einschätzung. Die Bedienung bleibt auch ohne Modell gleich.
+
 Zoome an Tomaten, Kopfsalat und Kürbisse heran. Die Früchte an einer Tomatenrispe färben sich nach und nach. Beim Salat rollen sich die inneren Blätter zum Kopf. Folge den Kürbisranken bis zur Frucht. Ob du ernten kannst, zeigt die Aktion am Beet. Die sichtbaren Früchte lassen sich nicht einzeln pflücken.
 
 ## Pflanzen und Wasser

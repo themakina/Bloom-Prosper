@@ -29,10 +29,28 @@ public enum Injury
 
 public sealed record Observation(int Day,int Water,int Vigor,int Stress,int Damage,int Light,int Warmth,Injury Causes);
 
+public sealed record CareNote(int Day,string Tool,decimal Litres=0)
+{
+    internal bool Valid(int start,int day)=>Day>=start&&Day<=day&&(Tool switch{
+        "water" or "tank"=>Measures.Fits(Litres,Unit.Litre,0.1m,10m),
+        "sow" or "weed" or "feed" or "nurse"=>Litres==0,
+        _=>false
+    });
+    public string Describe(int day){
+        string when=Day==day?"heute":Day==day-1?"gestern":$"vor {day-Day} Tagen";
+        string how=Tool switch{
+            "water"=>"Gießkanne","tank"=>"Regenstation","sow"=>"Aussaat","weed"=>"Gejätet",
+            "feed"=>"Kompost gegeben",_=>"Befall behandelt"
+        };
+        return $"{how}{(Litres>0?" · "+Measures.Show(Litres,Unit.Litre):"")} · {when}";
+    }
+}
+
 public sealed class PlantHistory
 {
     public string Crop="";
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? Shoots;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CareNote? Care;
     public int Started,Last,Stress,Scar,Infection,Insects,StormDays,HeavyRain,Wheel,WaterDeficit;
     public long Pollination;
     public int SetDays,SeedGrade=1,Vigor=100,MatureDays,LastCut,Deferred;
@@ -42,7 +60,7 @@ public sealed class PlantHistory
     public bool Delayed;
     public List<Observation> Days=[];
 
-    internal bool Valid(int day)=>Started>=1&&Started<=day&&Last>=0&&Last<=day&&
+    internal bool Valid(int day)=>Started>=1&&Started<=day&&(Care==null||Care.Valid(Started,day))&&Last>=0&&Last<=day&&
         Stress is >=0 and <=100&&Scar is >=0 and <=100&&Infection is >=0 and <=100&&Insects is >=0 and <=100&&
         StormDays>=0&&HeavyRain>=0&&Wheel is >=0 and <=100&&WaterDeficit>=0&&
         Pollination>=0&&SetDays>=0&&Pollination<=100L*SetDays&&SeedGrade is >=0 and <=2&&
