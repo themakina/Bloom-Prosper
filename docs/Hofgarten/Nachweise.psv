@@ -269,6 +269,16 @@ botanik31|Tal/Botany.cs|Tal/ArtChecks.cs|Spiel|OK BOTANIK ·|CheckOrgans
 narbe31|Tal/Sod.cs|Tal/WeatherChecks.cs|Spiel|OK GRASNARBE ·|SceneryChecks
 windkern31|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Windkern|OK ORTSWIND ·|WindReadings
 windkarte31|Tal/NatureInspector.cs|Tal/PremiumChecks.cs|Windkarte|OK WINDKARTE ·|PremiumChecks
+ehrungen31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Auszeichnungskatalog ·|Catalogue
+ersteintrag31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Erste Einträge ·|FirstSeason
+ehrzeit31|TalCore/Guidance.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Meldungen und Zeitpunkt ·|Silence
+jahresseite31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Jahresseiten ·|Years
+chronikalt31|TalCore/ValleyStore.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Ältere Spielstände ·|OlderSaves
+stammkunden31|TalCore/BuyerChoice.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Stammkunden ·|Patrons
+chronikschutz31|TalCore/SnapshotRules.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Schutz der Chronik ·|Tampering
+chronikfenster31|Tal/ChronicleWindow.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK FENSTER ·|ChronicleChecks
+chronikspiel31|Tal/BulletinCard.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK SPIEL ·|ChronicleChecks
+chronikgarten31|Tal/ChronicleWindow.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK ALTSTAND ·|ChronicleChecks
 saison31|TalCore/Provision.cs|TalTests/HallTests.cs|Marktkern|OK SAISONSORTIMENT ·|SeasonalRange
 dorfkauf31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Marktkern|OK DORFEINKAUF ·|VillageShoppers
 dorfalltag31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Marktkern|OK DORFALLTAG ·|VillageDays

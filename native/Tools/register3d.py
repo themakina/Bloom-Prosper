@@ -29,6 +29,10 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
             'Morgenvergleich':'Kurzer Paarvergleich unter '+PLATFORM,
             'Mobilspiel':'Detailprobe und Spielende mit Vulkan Mobile unter Windows',
             'Code':'Quellstelle, gesonderter Test offen'}
+# Farm chronicle, distinctions, reputation and regular customers keep their own log with a full core and client run.
+LOG.update(Chronikkern='Chronik-Linux',Chronikspiel='Chronik-Linux')
+PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
+EVIDENCE.update(Chronikkern='Hofchronik im Linux-Kern',Chronikspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):
