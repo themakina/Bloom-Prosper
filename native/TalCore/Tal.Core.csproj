@@ -3,6 +3,7 @@
   <ItemGroup><EmbeddedResource Include="BloomModules.psv" LogicalName="BloomModules.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Begriffe.psv" LogicalName="Begriffe.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Wegweiser.psv" LogicalName="Wegweiser.psv" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Ehrungen.psv" LogicalName="Ehrungen.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Regalplan.psv" LogicalName="Regalplan.psv" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Gartencenter.json" LogicalName="Gartencenter.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Bauphasen.json" LogicalName="Bauphasen.json" /></ItemGroup>
