@@ -13,6 +13,7 @@ internal sealed record SurfaceSet(Texture2D Colour, Texture2D Normal, Texture2D 
         Texture2D Read(string map,int size=1)=>GD.Load<Texture2D>($"res://Surfaces/{id}_{map}_{size}k.jpg")
             ??throw new InvalidOperationException("Fehlende Textur "+id+" / "+map);
         return cache[id]=id switch {
+            "weed_plant_02" or "nettle_plant"=>new(Read("diff",2),Read("nor_gl",2),Read("rough")),
             "fine_grained_wood"=>new(Read("col",2),Read("nor_gl",2),Read("rough",2)),
             "mixed_stone_tiles"=>new(Read("diff",2),Read("nor_gl"),Read("rough"),Read("ao"),Read("disp")),
             "farm_soil"=>new(Read("diff"),Read("nor_gl"),Read("rough"),Read("ao"),Read("disp")),

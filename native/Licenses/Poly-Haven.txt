@@ -36,3 +36,12 @@ https://polyhaven.com/a/fine_grained_wood
 
 Dimitrios Savva · 2K diff, 1K nor_gl, rough, ao (Umgebungsverdeckung), disp (Höhe)
 https://polyhaven.com/a/mixed_stone_tiles
+
+Rob Tuytel und Rico Cilliers · Fototexturen aus den Pflanzenmodellen
+2K diff und nor_gl, 1K rough. Die Blattmodelle im Spiel haben eigene
+Geometrie und nutzen Ausschnitte entlang der Mittelrippen der Blätter.
+https://polyhaven.com/a/weed_plant_02
+https://polyhaven.com/a/nettle_plant
+
+Rob Tuytel und Rico Cilliers · 1K diff, nor_gl, rough und alpha (Deckung)
+https://polyhaven.com/a/grass_bermuda_01

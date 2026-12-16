@@ -233,9 +233,14 @@ internal sealed class LensPass
                 c=mix(c,vec3(luminance),.034+.135*smoothstep(.09,.34,chroma));
                 vec3 film=c+(.52-c)*(-.19*c*(1.-c));
                 film*=mix(vec3(.974,.995,1.031),vec3(1.029,1.007,.971),smoothstep(.2,.8,luminance));
-                film+=clamp(film*(1.-film),vec3(0.),vec3(.25))*.114;
+                // Match the broad luminance range of foliage in raking light.
+                // Roll the toe smoothly into black and keep overcast scenes diffuse.
+                float sunlit=bp_light.w*(1.-bp_weather.w*.65);
+                float mid=smoothstep(.031,.37,luminance)*(1.-smoothstep(.37,.84,luminance));
+                film+=film*(1.-clamp(film,vec3(0.),vec3(1.)))*(.077-.263*sunlit*(1.-smoothstep(.21,.56,luminance)));
+                film+=vec3(.021,.017,.007)*mid*sunlit;
                 film-=max(film-.77,vec3(0.))*.19;
-                film+=vec3(.009,.013,.021)*(1.-smoothstep(.03,.33,luminance));
+                film+=vec3(.005,.008,.013)*(1.-smoothstep(.03,.27,luminance));
                 c=mix(c,film,grade==1?.76:1.);
                 if(grade==2)c=mix(vec3(luminance),c,1.075);
                 vec2 d=(uv-.5)*vec2(.96,.81);

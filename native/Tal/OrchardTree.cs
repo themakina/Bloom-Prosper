@@ -82,6 +82,7 @@ public static partial class OrchardTree
         material=new ShaderMaterial { Shader=canopyShader??=new Shader { Code=Canopy } };
         WindField.Bind(material);
         TreeFinish.Bind(material);
+        LeafPrint.Bind(material);
         material.SetShaderParameter("vascular",Venation.Atlas());
         material.SetShaderParameter("girth",Math.Clamp(rings,0,14)*.029f);
         material.SetShaderParameter("load_bend",fruit*.015f);
@@ -94,7 +95,7 @@ public static partial class OrchardTree
     const string Canopy="""
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
-        """+WindField.Code+"\n"+TreeFinish.Code+"\n"+FruitFinish.Water+"""
+        """+WindField.Code+"\n"+TreeFinish.Code+"\n"+FruitFinish.Water+"\n"+LeafPrint.Code+"""
         uniform sampler2D vascular : filter_linear_mipmap_anisotropic, repeat_disable;
         varying vec3 local_axis;
         uniform float girth;
@@ -192,12 +193,15 @@ public static partial class OrchardTree
                 if(rim>1.-teeth*closeup*(1.-smoothstep(.04,.19,fwidth(rim))))discard;
                 float vein=max(.44*pow(max(1.-rim,0.),9.),v.r)*closeup;
                 NORMAL=surface_normal(VERTEX,NORMAL,leaf,v.gb*2.-1.,(FRONT_FACING?.58:-.58)*closeup);
+                float wax=0.,thickness=0.;
+                if(closeup>.003)
+                    leaf_tissue(vec2(UV.y,leaf_u),key,VERTEX,FRONT_FACING?1.:-1.,closeup,NORMAL,ink,wax,thickness);
                 float sky=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
                 float sun=max(0.,dot(-NORMAL,mat3(VIEW_MATRIX)*bp_light.xyz))*bp_light.w;
                 ink*=.81+.16*sky+.17*sun+.29*vein+closeup*(v.a-.5)*.24;
-                BACKLIGHT=ink*(.16+.31*sun)*(1.-.56*vein);
+                BACKLIGHT=ink*(.19+.32*sun)*(1.-.56*vein)*(1.-.4*thickness);
                 ink+=ink*.155*pow(1.-clamp(abs(dot(VIEW,NORMAL)),0.,1.),3.);
-                rough=.645+.117*v.r;
+                rough=.614+.117*v.r+.57*wax;
             }
             if(fruit&&length(VERTEX)<10.){
                 float spots=sin(local.x*821.+local.z*603.)*cos(local.y*953.-local.z*517.);

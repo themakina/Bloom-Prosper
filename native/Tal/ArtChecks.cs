@@ -55,7 +55,8 @@ public partial class Main
     static readonly string[] Skins=[
         "farm_soil","grass_ground","leafy_grass","gravel_road",
         "rough_wood","grey_plaster","bark_brown_02","clay_roof_tiles_02","fine_grained_wood","mixed_stone_tiles",
-        "metal_plate","denim_fabric","forest_floor","weathered_brown_planks","brown_mud_leaves_01","mossy_rock"
+        "metal_plate","denim_fabric","forest_floor","weathered_brown_planks","brown_mud_leaves_01","mossy_rock",
+        "weed_plant_02","nettle_plant","grass_bermuda_01"
     ];
 
     void SurfaceChecks()
@@ -98,7 +99,9 @@ public partial class Main
             int size=path.EndsWith("_4k.jpg")?4096:2048;
             Must(texture.GetWidth()==size&&texture.GetHeight()==size&&files.Add(path),"Feine Bodenkarte "+path);
         }
-        Must(files.Count==55&&files.Count(x=>x.EndsWith("_2k.jpg"))==6&&
+        var mask=GD.Load<Texture2D>("res://Surfaces/grass_bermuda_01_alpha_1k.jpg");
+        Must(mask.GetWidth()==1024&&mask.GetHeight()==1024&&files.Add(mask.ResourcePath),"Wiesenmaske");
+        Must(files.Count==65&&files.Count(x=>x.EndsWith("_2k.jpg"))==10&&
             files.Count(x=>x.EndsWith("_4k.jpg"))==1,"Nahmaterialien und Fugen");
         var plot=new Site(1,"bed",new(0,0),0,0);
         var sidePlot=new Site(2,"bed",new(2,0),0,0);
@@ -149,6 +152,20 @@ public partial class Main
                 Must(network>500,"Fehlende Seitenadern "+i);
             }
         }
+        var canopy=Crops.Model("lettuce",4,false,false,1,0);
+        try{
+            var mesh=canopy.GetNode<MeshInstance3D>("Kultur").Mesh;
+            using var parts=mesh.SurfaceGetArrays(0);
+            var optical=parts[(int)Mesh.ArrayType.Custom2].AsByteArray();
+            var leaves=Enumerable.Range(0,optical.Length/4).Where(i=>optical[i*4]>0).ToArray();
+            Must(leaves.Length>100&&leaves.All(i=>optical[i*4] is 1 or 2)&&
+                leaves.Any(i=>optical[i*4+1]>130)&&leaves.Any(i=>optical[i*4+1]<12),"Blattdruck und Himmelslicht");
+            var shader=(ShaderMaterial)mesh.SurfaceGetMaterial(0);
+            Must(shader.GetShaderParameter("broad_colour").As<Texture2D>()==SurfaceSet.Load("weed_plant_02").Colour&&
+                shader.GetShaderParameter("toothed_normal").As<Texture2D>()==SurfaceSet.Load("nettle_plant").Normal,
+                "Farb- und Reliefkarten am Blatt");
+        }finally{canopy.Free();}
+        GD.Print("OK BLATTLICHT · 2K Blattfotos auf gebogenen Flächen, freie und verdeckte Blattseiten");
         GD.Print("OK BLATTADERN · vier verzweigte Blattreliefs mit Mittelrippe, Seitenadern und Mipmaps");
         GD.Print("OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu");
         GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K/2K/4K-Texturen mit Farbe, Normalen und Rauheit");

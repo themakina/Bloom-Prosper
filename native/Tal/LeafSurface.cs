@@ -44,6 +44,7 @@ public static partial class Crops
         var finish=new ShaderMaterial{Shader=shader};
         if(tracked)finish.SetShaderParameter("members",PlantSignals.Members());
         WindField.Bind(finish);
+        LeafPrint.Bind(finish);
         finish.SetShaderParameter("vascular",Venation.Atlas());
         finish.SetShaderParameter("signs",PlantSignals.Sheet());
         finish.SetShaderParameter("dry_salt_food_cold",new Vector4(Bit(LeafState.Dry),Bit(LeafState.Saline),
@@ -75,9 +76,11 @@ public static partial class Crops
     const string LeafCode="""
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
-        """+WindField.Code+"\n"+FruitFinish.Water+"\n"+SurfaceSet.Detail+"""
+        """+WindField.Code+"\n"+FruitFinish.Water+"\n"+SurfaceSet.Detail+"\n"+LeafPrint.Code+"""
         uniform sampler2D vascular : filter_linear_mipmap_anisotropic, repeat_disable;
         varying flat vec2 bank;
+        varying flat float sheet_id;
+        varying float overhead;
         varying float chlorosis;
         uniform sampler2D signs : filter_nearest,repeat_disable;
         #ifdef INDIVIDUAL
@@ -108,6 +111,8 @@ public static partial class Crops
             // stage contributes to this angle. This also rotates the fruit's lever.
             float origin_phase=dot(MODEL_MATRIX[3].xz,vec2(4.32,7.67))+COLOR.a*422.;
             float layout_id=floor(fract(origin_phase*.726)*4.);
+            sheet_id=round(CUSTOM2.r*255.)-1.;
+            overhead=CUSTOM2.g;
             bank=vec2(mod(layout_id,2.),floor(layout_id*.5));
             chlorosis=0.;
             float yaw=.72*sin(origin_phase+dot(CUSTOM0.xy,vec2(6.7,9.3)));
@@ -266,6 +271,8 @@ public static partial class Crops
             float spine=1.-smoothstep(0.,width+.025*(1.-UV.y),rim);
             if(!FRONT_FACING)NORMAL=-NORMAL;
             float translucent=0.;
+            float wax=0.;
+            float thickness=0.;
             if(leaf){
                 // Subdivide the edge below the last geometric fold. Fade out
                 // the teeth as their projected size approaches a pixel.
@@ -300,8 +307,13 @@ public static partial class Crops
                 vec2 slope=(channels.gb*2.-1.)*(FRONT_FACING?1.:-1.);
                 slope+=.16*vec2(sin(curve*52.+UV.x*21.),sin(curve*71.+UV.x*13.))*abs(UV.x);
                 NORMAL=surface_normal(VERTEX,NORMAL,blade,slope,near_detail*.49);
+                if(sheet_id>=0.&&near_detail>.003)
+                    leaf_tissue(UV,sheet_id,VERTEX,FRONT_FACING?1.:-1.,near_detail,NORMAL,c,wax,thickness);
                 float back=max(0.,dot(-NORMAL,mat3(VIEW_MATRIX)*bp_light.xyz));
-                translucent=(.078+.143*(1.-ribbed))*(1.+back*1.32*bp_light.w);
+                float transmission=(1.-ribbed*.77)*(1.-.53*overhead);
+                translucent=(.061+.237*transmission)*(1.+back*1.38*bp_light.w)*(1.-thickness*.42);
+                c*=vec3(1.043,1.043,.962);
+                c+=vec3(.143,.086,.011)*back*transmission*bp_light.w;
                 c+=vec3(.082,.133,.018)*back*(1.-spine)*bp_light.w;
                 if(!FRONT_FACING)c=mix(c,vec3(.417,.627,.253),.165);
             }else if(abs(UV2.x-7.)<.35){
@@ -321,7 +333,7 @@ public static partial class Crops
             }
             float glint=pow(1.-clamp(abs(dot(NORMAL,VIEW)),0.,1.),3.);
             c+=glint*vec3(.05,.074,.032)*float(leaf);
-            float gloss=(skin?.449:leaf?.638:abs(UV2.x-6.)<.35?.586:.79)-damp*.135;
+            float gloss=wax*.76+(skin?.449:leaf?.576:abs(UV2.x-6.)<.35?.586:.79)-damp*.135;
             float wet=max(dew_amount()*(1.-damage_seed_shelter.z),damp);
             if(near_detail>.04&&wet>.02&&(leaf||skin)){
                 vec3 skyward=VIEW_MATRIX[1].xyz;
@@ -330,9 +342,10 @@ public static partial class Crops
             }
             float snow=air.w*(1.-damage_seed_shelter.z)*smoothstep(.44,.91,dot(NORMAL,VIEW_MATRIX[1].xyz));
             c=mix(c,vec3(.84,.89,.94),snow*.83);
+            c*=mix(vec3(1.),vec3(.605,.704,.711),overhead);
             ALBEDO=OUTPUT_IS_SRGB?max(c,vec3(0.)):pow(max(c,vec3(0.)),vec3(2.2));
             BACKLIGHT=ALBEDO*translucent;
-            AO=leaf?mix(.69,1.,smoothstep(.012,.43,UV.y)):1.;
+            AO=(1.-overhead*.47)*(leaf?mix(.69,1.,smoothstep(.012,.43,UV.y)):1.);
             ROUGHNESS=gloss;
             SPECULAR=(skin?.26:.14)+.16*wet;
         }

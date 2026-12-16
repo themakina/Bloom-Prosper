@@ -72,6 +72,12 @@ public partial class Landscape : Node3D
         public readonly List<Color> Colors = [];
         public readonly List<int> Triangles = [];
         readonly List<int> distant=[],skyline=[];
+        List<Vector2>? meadowUV;
+        public void GrassUV(Vector2 coord){
+            meadowUV??=[];
+            while(meadowUV.Count<Vertices.Count-1)meadowUV.Add(Vector2.Zero);
+            meadowUV.Add(coord);
+        }
         public void Horizon(int a,int b,int c){skyline.Add(a);skyline.Add(b);skyline.Add(c);}
         public void Far(int a,int b,int c){distant.Add(a);distant.Add(b);distant.Add(c);}
         public int Add(Vector3 position, Vector3 normal, Color color)
@@ -97,6 +103,10 @@ public partial class Landscape : Node3D
             arrays[(int)Mesh.ArrayType.Normal] = Normals.ToArray();
             arrays[(int)Mesh.ArrayType.Color] = Colors.ToArray();
             arrays[(int)Mesh.ArrayType.Index] = Triangles.ToArray();
+            if(meadowUV!=null){
+                while(meadowUV.Count<Vertices.Count)meadowUV.Add(Vector2.Zero);
+                arrays[(int)Mesh.ArrayType.TexUV]=meadowUV.ToArray();
+            }
             var mesh = new ArrayMesh();
             using var lods=new Godot.Collections.Dictionary();
             if(distant.Count>0)lods[.012f]=distant.ToArray();
@@ -144,7 +154,11 @@ public partial class Landscape : Node3D
         shader_type spatial;
         render_mode cull_disabled;
         uniform vec4 climate;
-        """+WindField.Code+"""
+        """+WindField.Code+"\n"+SurfaceSet.Detail+"""
+        uniform sampler2D sward_colour : filter_linear_mipmap_anisotropic, repeat_disable;
+        uniform sampler2D sward_normal : filter_linear_mipmap_anisotropic, repeat_disable;
+        uniform sampler2D sward_rough : filter_linear_mipmap, repeat_disable;
+        uniform sampler2D sward_mask : filter_linear_mipmap_anisotropic, repeat_disable;
         uniform bool petals;
         uniform float reach = 48.;
         varying float dewdrop;
@@ -206,14 +220,28 @@ public partial class Landscape : Node3D
             vec3 up=VIEW_MATRIX[1].xyz;
             vec3 face=dot(NORMAL,up)<0.?-NORMAL:NORMAL;
             NORMAL=normalize(face+up*.48);
-            BACKLIGHT=shade*(.21+.215*dewdrop);
+            vec3 fibre=shade;
+            float wax=0.;
+            if(UV.x>.001){
+                float alpha=texture(sward_mask,UV).r;
+                if(alpha<.44)discard;
+                float near_view=detail_weight(length(VERTEX));
+                vec3 stalk=texture(sward_colour,UV).rgb;
+                float light=dot(stalk,vec3(.21,.7,.09));
+                vec3 ink=clamp(stalk/vec3(.333,.402,.163),vec3(.39),vec3(1.63));
+                fibre*=mix(vec3(1.),mix(ink,vec3(.45+light*1.72),.4),.84);
+                vec2 patch_normal=texture(sward_normal,UV).rg*2.-1.;
+                NORMAL=surface_normal(VERTEX,NORMAL,UV,patch_normal,near_view*.88);
+                wax=near_view*(texture(sward_rough,UV).r-.8);
+            }
+            BACKLIGHT=fibre*(.27+.231*dewdrop);
             EMISSION=OUTPUT_IS_SRGB?shade*.09:shade*shade*.033;
-            ALBEDO=OUTPUT_IS_SRGB?shade:pow(max(shade,vec3(0.)),vec3(2.2));
+            ALBEDO=OUTPUT_IS_SRGB?fibre:pow(max(fibre,vec3(0.)),vec3(2.2));
             float film=clamp(max(climate.w,bp_weather.y)*(1.-climate.z),0.,1.);
             float rim=1.-abs(dot(NORMAL,VIEW));
             ALBEDO+=vec3(.044,.067,.078)*rim*rim*film*bp_light.w;
             float glint=film*dewdrop;
-            ROUGHNESS=.84-.29*film-.32*glint;
+            ROUGHNESS=clamp(.84+.44*wax-.29*film-.32*glint,.17,.97);
             SPECULAR=.08+.18*film+.29*glint;
         }
         """;
@@ -407,6 +435,10 @@ public partial class Landscape : Node3D
         finishes.Add(material);
         if (texture!=null) material.SetShaderParameter("fibres",texture);
         if(code==Meadow||code==Wind||code==Grass)WindField.Bind(material);
+        if(code==Meadow){
+            SurfaceSet.Load("grass_bermuda_01").Bind(material,"sward");
+            material.SetShaderParameter("sward_mask",GD.Load<Texture2D>("res://Surfaces/grass_bermuda_01_alpha_1k.jpg"));
+        }
         if(code==Rock)SurfaceSet.Load("mossy_rock").Bind(material,"rock");
         if(code==Wind){TreeFinish.Bind(material);material.SetShaderParameter("twigs",Thicket());}
         return material;

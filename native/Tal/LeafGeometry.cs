@@ -110,6 +110,13 @@ public static partial class Crops
                         p-=along*(span*(.137f+.153f*curl)*wing*wing);
                         p+=along*span*wing*wing*(.056f*ridge+.031f*crinkle);
                     }
+                    if(!tiny&&!heart){
+                        // Side veins terminate in raised ridges separating the lobes.
+                        float lateral=Sin((t-.155f*wing+.032f*edge)*PI*(rosette?12:9));
+                        float mouth=wing*(1-.72f*wing);
+                        p+=top*span*((.143f*lateral+.079f*Sin(t*47+5*k+edge))*mouth);
+                        if(rosette)p-=along*span*wing*wing*(.19f+.11f*Sin(11*PI*t+edge));
+                    }
                     if(fan){
                         float split=.41f*Pow(wing,2)*Cos(PI*4*t+edge*.14f);
                         p+=d*span*(split-.36f*wing*wing);
@@ -138,7 +145,9 @@ public static partial class Crops
                     }else Quad(a,a+steps,last+steps,last,false,true);
                 }
             }
-            if(heart||fan||rosette){
+            int panel=habit is "tomato" or "berry" or "radish" or "kale" or "mint"?2:0;
+            blades.Add((start,positions.Count,panel+(tilt<0?1:0)));
+            if(!tiny){
                 for(int row=1;row<segments;row++)for(int col=0;col<=steps;col++){
                     int i=start+row*stride+col;
                     var tangent=positions[i+stride]-positions[i-stride];

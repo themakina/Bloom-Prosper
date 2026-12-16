@@ -60,12 +60,15 @@ public partial class WorldView
             1=>DirectionalLight3D.ShadowMode.Parallel2Splits,
             _=>DirectionalLight3D.ShadowMode.Parallel4Splits};
         sun.DirectionalShadowBlendSplits=lightQuality>=1;
-        sun.DirectionalShadowSplit1=lightQuality<2?.31f:.118f;
-        sun.DirectionalShadowSplit2=.265f;
+        // Keep the nearest cascade across a bed and the worker's hands.
+        // Set split radii in metres so a long view doesn't dilute the foreground.
+        float reach=sun.DirectionalShadowMaxDistance;
+        sun.DirectionalShadowSplit1=lightQuality<2?Mathf.Min(.31f,14.4f/reach):Mathf.Min(.147f,7.65f/reach);
+        sun.DirectionalShadowSplit2=Mathf.Min(.34f,29.3f/reach);
         sun.DirectionalShadowSplit3=.55f;
         sun.DirectionalShadowFadeStart=.81f;
         sun.ShadowBias=.031f;
-        sun.ShadowNormalBias=lightQuality>=2?.58f:.79f;
+        sun.ShadowNormalBias=lightQuality>=2?.447f:.619f;
         sun.ShadowBlur=lightQuality switch{0=>.85f,1=>1f,2=>1.15f,_=>1.24f};
         if(RenderingServer.GetCurrentRenderingMethod()!="gl_compatibility")
             RenderingServer.DirectionalSoftShadowFilterSetQuality((RenderingServer.ShadowQuality)(lightQuality+2));
@@ -108,13 +111,13 @@ public partial class WorldView
         env.TonemapMode=Godot.Environment.ToneMapper.Filmic;
         env.TonemapWhite=4.4f;
         env.TonemapExposure=1.085f+.137f*overcast+.113f*sky.BlueHour+.068f*gold;
-        sun.LightEnergy=sky.Beam(overcast)*(1-.1f*haze)*(1+.218f*day*(1-overcast));
+        sun.LightEnergy=sky.Beam(overcast)*(1-.1f*haze)*(1+.39f*day*(1-overcast));
         sun.LightColor=new Color("ffefd8").Lerp(new Color("ffbe84"),gold)
             .Lerp(new Color("e2ecff"),overcast*.74f).Lerp(new Color("91b9ff"),sky.Moon);
         sun.ShadowEnabled=sun.LightEnergy>.022f&&(lightQuality!=0||sky.Moon<.2f);
         sun.ShadowOpacity=.96f-.34f*overcast;
         // A cool hemispherical fill preserves the difference between lit and shaded walls.
-        env.AmbientLightEnergy=.253f+.241f*day+.052f*gold+.208f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
+        env.AmbientLightEnergy=.24f+.163f*day+.037f*gold+.288f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
         env.AmbientLightColor=new Color("819fcd").Lerp(new Color("c7dcf3"),day)
             .Lerp(new Color("b0b3d3"),sky.BlueHour*.6f).Lerp(new Color("dfd0c3"),.34f*gold);
         env.BackgroundColor=new Color("0d1c39").Lerp(new Color("72b6da"),day)

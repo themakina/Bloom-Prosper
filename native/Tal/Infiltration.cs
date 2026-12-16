@@ -76,6 +76,7 @@ public static partial class Crops
             varying flat vec4 work_mark;
             """+SurfaceSet.Detail+"""
             global uniform vec4 bp_weather;
+            global uniform vec4 bp_light;
             uniform vec4 tone;
             uniform vec3 moisture;
             varying vec3 local;
@@ -158,16 +159,38 @@ public static partial class Crops
                 pigment=mix(pigment,vec3(.53,.392,.267)*(OUTPUT_IS_SRGB?1.:.32),dust*.28);
                 vec3 tinted=OUTPUT_IS_SRGB?COLOR.rgb:pow(COLOR.rgb,vec3(2.2));
                 vec3 solid=vec3((.76+.37*coarse)*(1.-water*(.32-.11*pebble)));
+                // The camera ray and the light ray share one height field. A clod
+                // can only cast onto a lower sample, so the lit side stays intact.
+                float horizon=0.;
+                vec3 beam=mat3(VIEW_MATRIX)*bp_light.xyz;
+                float sun_angle=dot(beam,NORMAL);
+                if(close>.025&&sun_angle>.027&&bp_light.w>.05&&clay>.5){
+                    vec2 forward=vec2(dot(TANGENT,beam),dot(BINORMAL,beam));
+                    vec2 dx=dFdx(coord),dy=dFdy(coord);
+                    int taps=bp_detail>2.5?6:bp_detail>1.5?4:2;
+                    for(int sample_id=1;sample_id<=6;sample_id++){
+                        if(sample_id>taps)break;
+                        float dist=float(sample_id)*.106;
+                        float obstacle=textureGrad(soil_relief,coord+forward*(.016*dist),dx,dy).r;
+                        float cover=obstacle-height-.026-dist*sun_angle*.82;
+                        horizon=max(horizon,smoothstep(.005,.15,cover)*(1.-dist*.51));
+                    }
+                    horizon*=close*bp_light.w*(1.-bp_weather.w)*smoothstep(.028,.22,sun_angle);
+                }
+                float contact=clamp(.19+.67*cavities+.31*height,.34,1.14);
+                float pore_light=mix(1.,contact,clay*close)*(1.-horizon*.54);
+                float spark=smoothstep(.68,.92,height)*smoothstep(.61,.86,pores)*close;
+                pigment*=mix(vec3(1.),vec3(.977,1.01,1.079),close)*(pore_light+.23*spark);
                 ALBEDO=tinted*mix(solid,pigment,clay)*(.855+.256*pores);
                 // BC5 normal maps have two channels. Reconstruct the third
                 // explicitly so rough clods never turn into black grazing facets.
                 vec2 broad=texture(soil_normal,coord).rg*2.-1.;
                 broad=mix(broad,texture(organic_normal,organic).rg*2.-1.,litter);
                 vec2 detail=(texture(soil_normal,coord*3.1).rg*2.-1.)*close;
-                vec2 slopes=broad+.195*detail;
+                vec2 slopes=broad+.316*detail;
                 slopes*=mix(.72,1.,smoothstep(.096,.78,grazing));
                 NORMAL_MAP=.5+.5*normalize(vec3(slopes,sqrt(max(.165,1.-dot(slopes,slopes)))));
-                NORMAL_MAP_DEPTH=mix(.25,.683,clay)*(1.-pool*.86);
+                NORMAL_MAP_DEPTH=mix(.29,.879,clay)*(1.-pool*.86);
                 ROUGHNESS=clamp(moisture.y*.64+.38*mix(rough,mulch,litter)+dust*.11+.18*straw,.46,.99)-pool*.21-seep*.094;
                 SPECULAR=clamp(moisture.z*.75+.06*dew+.12*pool-.13*straw,.06,.42);
                 AO=clamp(.83+.16*crest+.19*pebble+.11*pores,.4,1.)*mix(1.,.43+.57*cavities,clay);

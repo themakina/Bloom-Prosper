@@ -187,6 +187,44 @@ public static partial class Crops
             return encoded;
         }
 
+        // Keep one sky column per 25 mm and shoot, independent of plant yaw.
+        // This is a soft, local canopy occlusion term for diffuse light only.
+        // One bake per mesh variant, shared by every plot and both LODs.
+        readonly List<(int first,int end,int profile)> blades=[];
+        byte[] Tissue()
+        {
+            var data=new byte[positions.Count*4];
+            foreach(var (first,end,profile) in blades)
+                for(int i=first;i<end;i++)data[i*4]=(byte)(profile+1);
+            const int n=64;
+            var sky=new float[n*n];
+            for(int t=0;t<roots.Count;t++){
+                Array.Clear(sky);
+                var (from,basePoint)=roots[t];
+                int until=t==roots.Count-1?positions.Count:roots[t+1].first;
+                int Column(V p){
+                    int x=Math.Clamp((int)(32+(p.X-basePoint.X)*40),2,n-3);
+                    int z=Math.Clamp((int)(32+(p.Z-basePoint.Z)*40),2,n-3);
+                    return x+z*n;
+                }
+                for(int i=from;i<until;i++){
+                    if(data[4*i]==0&&surfaceType[i].X!=7)continue;
+                    var p=positions[i];
+                    int cell=Column(p);
+                    sky[cell]=Max(sky[cell],p.Y);
+                }
+                for(int i=from;i<until;i++){
+                    var p=positions[i];
+                    int k=Column(p);
+                    float Cap(int offset)=>Math.Clamp((sky[k+offset]-p.Y-.012f)*11,0,1);
+                    float shade=Cap(0)*2+Cap(1)+Cap(-1)+Cap(n)+Cap(-n)+
+                        Cap(n*2-2)+Cap(n*2+2)+Cap(-2*n-2)+Cap(-2*n+2);
+                    data[4*i+1]=(byte)Math.Clamp(Round(shade*25.5f),0,255);
+                }
+            }
+            return data;
+        }
+
         byte[] PivotBuffer(){
             var bytes=new byte[positions.Count*4];
             var pairs=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(bytes.AsSpan());
@@ -222,6 +260,9 @@ public static partial class Crops
                     format|=Mesh.ArrayFormat.FormatCustom1|
                         (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.Rgba8Unorm<<(int)Mesh.ArrayFormat.FormatCustom1Shift);
                 }
+                arrays[(int)Mesh.ArrayType.Custom2]=Tissue();
+                format|=Mesh.ArrayFormat.FormatCustom2|
+                    (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.Rgba8Unorm<<(int)Mesh.ArrayFormat.FormatCustom2Shift);
                 arrays[(int)Mesh.ArrayType.TexUV]=bladeCoordinates.ToArray();
                 arrays[(int)Mesh.ArrayType.TexUV2]=surfaceType.ToArray();
             }

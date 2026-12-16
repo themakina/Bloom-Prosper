@@ -195,6 +195,36 @@ public partial class Landscape
             // fine blades only belong to the closest index buffer. Giving
             // each form its own stream preserves all established roots.
             if(!margin){
+                // Photographed side shoots in curved, world-oriented fans.
+                // Each footprint has its own direction, bow and length. They
+                // share the existing wind and trampling field of the 3D blades.
+                ReadOnlySpan<(int x,int y,int w,int h,int root)> shoots=[
+                    (709,678,180,339,797),(430,699,202,318,540),(361,28,122,294,405),
+                    (549,366,187,196,667),(281,411,191,142,370),(44,697,134,316,106)];
+                var fans=new Random(34367+9127*form);
+                for(int j=0;j<7;j++){
+                    var patch=shoots[(form+j)%shoots.Length];
+                    float angle=turn*j+.7f*fans.NextSingle();
+                    var foot=Radial(angle)*(.328f*Sqrt(fans.NextSingle()))-Up*.012f;
+                    var ray=Radial(angle+fans.NextSingle()*3);
+                    var across=ray.Cross(Up);
+                    float len=(.117f+.142f*fans.NextSingle())*(patch.w>patch.h?.62f:1);
+                    float phase=fans.NextSingle();
+                    float arc=len*(.14f+phase*.47f);
+                    var ink=new Color("54712f").Lerp(new Color("90a345"),fans.NextSingle());
+                    for(int row=0;row<4;row++){
+                        float v=row/3f;
+                        for(int col=0;col<3;col++){
+                            float u=col*.5f;
+                            float x=(patch.x+patch.w*u-patch.root)*len/patch.h;
+                            var pos=foot+Up*len*v+across*x+ray*(v*v*arc+x*x*2.9f);
+                            var normal=(Up*(.32f+v)-ray*.65f+across*(x*4.9f)).Normalized();
+                            int b=m.Add(pos,normal,Tint(ink,.55f+.64f*v,phase));
+                            m.GrassUV(new Vector2(patch.x+patch.w*u,patch.y+patch.h*(1-v))/1024f);
+                            if(row>0&&col>0)m.Quad(b-4,b-3,b,b-1);
+                        }
+                    }
+                }
                 var shortBlades=new Random(6517+form*733);
                 for(int i=0;i<38;i++){
                     float a=turn*i+.72f*shortBlades.NextSingle();
