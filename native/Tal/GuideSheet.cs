@@ -173,10 +173,14 @@ public partial class Hud
         }
         if(App.NoteTime>0&&View.InCloseUp||InPanel&&panelRect.Intersects(new Rect2(576,116,553,51)))return;
         if(App.Panel=="context")return;
+        // Morgengruß und Erfolgskarte stehen an derselben Stelle wie das Band.
+        if(App.WakeTime>0&&App.Panel==""&&App.Tool=="look"&&!V.Busy||Celebrating)return;
         if(pinText!=""){
             Button(577,118,499,45,pinText,()=>Explain(pinKey,6,pinText),false,true,true,16,"Fixierte Kurzinfo");
             Button(1083,118,48,45,"×",()=>pinText="",false,true,true,19,"Kurzinfo lösen");return;
         }
+        // Auf dem leeren Hof geht die Begrüßung jedem anderen Hinweis vor.
+        if(WelcomeDue){WelcomeCard();return;}
         string caption,key;
         if(h.Course!=""){
             var c=Valley.Courses[h.Course];int n=h.Steps[h.Course];

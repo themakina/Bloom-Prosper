@@ -4,10 +4,29 @@ namespace Tal;
 
 // One RGBA texel per metre. R = lee, G = transient contact, B = persistent
 // ground cover, A = abundance of flowering plants. No CPU work per blade.
+// A second texel carries the local air of the same model that feeds the wind
+// map: R and G turn the regional heading (cosine and sine of the deflection),
+// B is half the gain, A the share of eddies. B = 0 means no reading.
 internal sealed class WindField
 {
     const int Span=72;
+    // Steps of the regional heading at which lee and detours are sampled anew.
+    internal const int Headings=64;
     readonly byte[] cells=new byte[Span*Span*4];
+    readonly byte[] air=new byte[Span*Span*4];
+    static ImageTexture? stream;
+    static ImageTexture Air()
+    {
+        if(stream!=null)return stream;
+        using var image=Image.CreateEmpty(Span,Span,false,Image.Format.Rgba8);
+        image.Fill(new(1,128/255f,127/255f,0));
+        return stream=ImageTexture.CreateFromImage(image);
+    }
+    // Readings of the last sampling for the checks: fields whose air is turned
+    // by at least ten degrees, accelerated by a gap, or caught in an eddy.
+    internal (int Turned,int Jets,int Eddies) Pattern {get;private set;}
+    internal static int Heading(Wind wind)=>
+        ((int)MathF.Round(MathF.Atan2(wind.Z,wind.X)*Headings/MathF.Tau)+Headings)%Headings;
     readonly byte[] livingSoil=new byte[Span*Span*4];
     static ImageTexture? field,below;
     public static ImageTexture Soil()
@@ -34,6 +53,7 @@ internal sealed class WindField
     public static void Bind(ShaderMaterial material)
     {
         material.SetShaderParameter("habitat",Map());
+        material.SetShaderParameter("airflow",Air());
     }
 
     // Packed once for all beds, indexed by the root of their 2 m plot.
@@ -91,19 +111,34 @@ internal sealed class WindField
         RenderingServer.GlobalShaderParameterSet("bp_season",new Vector4(v.F.Season,fraction,
             v.SnowCover,v.F.Weather=="rain"?1:0));
         var climate=v.Climate;
-        bool rebuild=last!=climate||direction!=wind.Sector;
+        int heading=Heading(wind);
+        bool rebuild=last!=climate||direction!=heading;
         sampling=rebuild||time>=next;
         if(!sampling)return;
         next=time+.108f;
         finishes.Observe(v);
         if(rebuild){
-            direction=wind.Sector;
-            var flow=Wind.InSector(direction);
+            direction=heading;
+            float angle=heading*MathF.Tau/Headings;
+            var flow=new Wind(MathF.Cos(angle),MathF.Sin(angle),1,1);
+            int turned=0,jets=0,eddies=0;
             for(int i=0;i<Span*Span;i++){
                 var p=new Cell(i%Span-36,i/Span-36);
-                cells[4*i]=(byte)(255*climate.Shelter(p,flow));
-
+                var local=climate.WindAt(p,flow);
+                cells[4*i]=(byte)(255*local.Shelter);
+                // The shader applies the turn to the continuous regional heading.
+                float cos=flow.X*local.X+flow.Z*local.Z,sin=flow.X*local.Z-flow.Z*local.X;
+                air[4*i]=(byte)(128+MathF.Round(127*cos));
+                air[4*i+1]=(byte)(128+MathF.Round(127*sin));
+                air[4*i+2]=(byte)Math.Clamp(MathF.Round(127*local.Gain),1,255);
+                air[4*i+3]=(byte)MathF.Round(255*local.Turbulence);
+                if(cos<.985f)turned++;
+                if(local.Character==AirCharacter.Jet)jets++;
+                if(local.Character==AirCharacter.Eddy)eddies++;
             }
+            Pattern=(turned,jets,eddies);
+            using var currents=Image.CreateFromData(Span,Span,false,Image.Format.Rgba8,air);
+            Air().Update(currents);
             last=climate;
             changed=true;
         }
@@ -219,12 +254,26 @@ internal sealed class WindField
         global uniform vec4 bp_light;
         global uniform vec4 bp_weather;
         uniform sampler2D habitat : filter_linear,repeat_disable;
+        uniform sampler2D airflow : filter_linear,repeat_disable,hint_default_transparent;
         vec4 surroundings(vec2 p){
             if(max(abs(p.x),abs(p.y))>35.98)return vec4(0.,0.,1.,1.);
             return textureLod(habitat,p/72.+.5,0.)*vec4(1.,1.,1.4285714,1.4285714);
         }
+        // Turn (cosine, sine), gain and eddy share of the air at this place.
+        // The turn is not normalised: between forward and reversed flow the
+        // mean motion passes through calm.
+        vec4 local_air(vec2 p){
+            if(max(abs(p.x),abs(p.y))>35.98)return vec4(1.,0.,1.,0.);
+            vec4 a=textureLod(airflow,p/72.+.5,0.);
+            if(a.b<.002)return vec4(1.,0.,1.,0.);
+            return vec4(a.rg*2.007874-1.007874,a.b*2.007874,a.a);
+        }
         // A travelling pressure front with crosswind eddies and slower return
         // on taller stems. Spatial phase is shared across every mesh and LOD.
+        // The front travels with the regional wind. Each place bends along
+        // its own air: around corners, faster in gaps, restless and without
+        // a lasting heading in the eddies behind walls. Crowns reach above
+        // the lee into faster air.
         vec2 breeze(vec3 p,float delay,float shelter){
             vec2 along=bp_wind.xy;
             vec2 side=vec2(-along.y,along.x);
@@ -236,8 +285,18 @@ internal sealed class WindField
             float front=smoothstep(-.71,.79,sin(phase*.247+v*.164+.77*wave));
             float return_sway=sin(1.71*t-.33*u+.71*v-p.y*.47);
             float crosswind=.18*sin(v*.81+phase*1.14)+.12*return_sway;
-            return (along*(.155+.67*front+.29*wave+.12*return_sway)+side*crosswind)
-                *clamp(rate*.196,0.,2.25)*(1.-shelter);
+            vec4 air=local_air(p.xz);
+            float aloft=smoothstep(2.,6.5,p.y);
+            vec2 turn=mix(air.xy,vec2(1.,0.),aloft);
+            vec2 here=along*turn.x+side*turn.y;
+            vec2 across=vec2(-here.y,here.x);
+            float churn=air.w*(1.-aloft);
+            float lee=shelter*(1.-.7*aloft);
+            float drive=(1.-lee)*max(1.,mix(air.z,1.,aloft))*(1.+.26*aloft);
+            float whirl=sin(2.9*t+2.3*p.x-1.7*p.z)*sin(1.3*t-1.1*p.x-2.1*p.z+1.9);
+            float twist=sin(3.7*t-1.9*p.x+2.6*p.z+.7)*cos(1.7*t+.8*p.x+1.3*p.z);
+            return ((here*(.155+.67*front+.29*wave+.12*return_sway)*(1.-.4*churn)+across*crosswind)*drive
+                +(along*whirl+side*twist)*.3*churn)*clamp(rate*.196,0.,2.25);
         }
         """;
 }
@@ -245,4 +304,5 @@ internal sealed class WindField
 public partial class WorldView
 {
     readonly WindField windMap=new();
+    internal (int Turned,int Jets,int Eddies) AirPattern=>windMap.Pattern;
 }

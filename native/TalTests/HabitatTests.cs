@@ -25,6 +25,7 @@ internal static class HabitatTests
     internal static void Run()
     {
         WindReadings();
+        AirflowReadings();
         Individuals();
         var original=Valley.Create(263);
         Check(original.Diary.Nature==null,"Der ältere Stand muss ohne Vegetationsblock funktionieren");
@@ -124,6 +125,74 @@ internal static class HabitatTests
         Check(current!=reference&&current==restored.Climate.WindAt(point,restored.Airflow),"Ortswind nach Laden");
         Check(ValleyStore.Encode(farm).SequenceEqual(bytes),"Windabfrage veränderte Spielstand");
         Console.WriteLine("OK ORTSWIND · acht Richtungen, Windschatten, Böen, Glas, Tagesmodell und Laden");
+    }
+
+    static void AirflowReadings()
+    {
+        var farm=Valley.Create(263);
+        farm.F.Money=5000;
+        Accept(farm.Build("shed",new(-6,2)));Accept(farm.Build("shed",new(1,2)));
+        var bytes=ValleyStore.Encode(farm);
+        var grid=farm.Climate;
+        var north=new Wind(0,1,5,8);
+        Cell field=new(9,20),slot=new(-1,3),wall=new(3,1),lee=new(-4,5);
+        var open=grid.WindAt(field,north);
+        Check(Math.Abs(open.Speed-5)<.05f&&Math.Abs(open.Gust-8)<.08f&&open.Shelter<.02f&&open.Deflection(north)==0
+            &&open.Character==AirCharacter.Open,"Freies Feld");
+        var gap=grid.WindAt(slot,north);
+        Check(gap.Speed>5.75f&&gap.Gain>1.15f&&gap.Gust>8&&gap.Shelter==0&&gap.Character==AirCharacter.Jet,"Düse zwischen zwei Schuppen");
+        var front=grid.WindAt(wall,north);
+        var free=grid.WindAt(wall,north,farm.At(new(1,2))!.Id);
+        Check(front.Speed<3&&front.Turbulence==0&&front.Character==AirCharacter.Stall&&free.Speed==5&&free.Gust==8,"Stau vor der Wand");
+        int left=grid.WindAt(new(0,1),north).Deflection(north),right=grid.WindAt(new(5,1),north).Deflection(north);
+        Check(left>=8&&right<=-8,$"Umlenkung {left}/{right}");
+        var back=grid.WindAt(lee,north);
+        var later=grid.WindAt(new(-4,12),north);
+        var past=grid.WindAt(new(-4,20),north);
+        Check(back.Z<0&&back.Speed<1.5f&&back.Gust<4&&back.Turbulence>.8f&&back.Character==AirCharacter.Eddy
+            &&later.Z>0&&later.Speed>2*back.Speed&&later.Shelter>.2f&&Math.Abs(past.Speed-5)<.1f&&past.Turbulence==0,"Wirbel und Nachlauf");
+        var inside=grid.WindAt(new(-5,3),north);
+        var roof=grid.WindAt(new(-5,3),north,height:4);
+        Check(inside.Shelter>=.95f&&inside.Speed<.3f&&roof.Shelter==0&&roof.Speed>5,"Innenraum und Dach");
+        float[] levels=[.5f,1,2,4,7];
+        var aloft=levels.Select(h=>grid.WindAt(field,north,height:h).Speed).ToArray();
+        Check(ClimateGrid.Profile(ClimateGrid.Reference)==1&&aloft.Zip(aloft.Skip(1)).All(p=>p.First<p.Second)
+            &&aloft[2]==open.Speed&&aloft[0]<.7f*open.Speed&&aloft[4]>1.25f*open.Speed,"Höhenprofil");
+        var low=grid.WindAt(new(-4,6),north,height:.5f);
+        var head=grid.WindAt(new(-4,6),north,height:2);
+        var high=grid.WindAt(new(-4,6),north,height:7);
+        Check(low.Z<0&&head.Z>0&&head.Speed>low.Speed&&head.Speed<aloft[2]&&high.Shelter==0&&high.Speed==aloft[4],"Windschatten endet über dem Dach");
+        // An isolated tree: wide, permeable lee in leaf and little of it in winter.
+        var winter=Valley.Create(263);
+        winter.F.Calendar=3*winter.F.Options.Length;
+        var bare=new ClimateGrid(winter);
+        for(int x=-12;x<=-6;x++){
+            float leaf=grid.WindAt(new(x,21),north).Shelter,twig=bare.WindAt(new(x,21),north).Shelter;
+            Check(x is -12 or -6?leaf<.05f:leaf is >.2f and <.4f&&twig>.05f&&twig<.6f*leaf,$"Kronenschatten bei {x}: {leaf}/{twig}");
+        }
+        for(int sector=0;sector<16;sector++){
+            var wind=Wind.InSector(sector) with{Speed=6,Gust=9};
+            for(int i=0;i<Cell.Count;i++){
+                var w=grid.WindAt(Cell.At(i),wind);
+                Check(w.Speed>=0&&w.Gust>=w.Speed&&w.Shelter is >=0 and <=.95f&&w.Turbulence is >=0 and <=1&&w.Gain is >0 and <1.75f
+                    &&Math.Abs(w.X*w.X+w.Z*w.Z-1)<.001f&&w.Speed<=6*1.75f,$"Wertebereich Sektor {sector} Feld {Cell.At(i)}");
+            }
+        }
+        int solved=FlowField.Solved;
+        var again=Reload(farm);
+        Check(new[]{field,slot,wall,lee}.All(c=>again.Climate.WindAt(c,north)==grid.WindAt(c,north))&&FlowField.Solved==solved,"Strömung nach Laden");
+        Check(ValleyStore.Encode(farm).SequenceEqual(bytes),"Strömungsabfrage veränderte Spielstand");
+        bool outside=false,below=false;
+        try{grid.WindAt(new(40,0),north);}catch(ArgumentOutOfRangeException){outside=true;}
+        try{grid.WindAt(field,north,height:-1);}catch(ArgumentOutOfRangeException){below=true;}
+        Check(outside&&below,"Ungültige Abfrage");
+        var hill=Valley.Create(263);
+        hill.F.Money=5000;
+        float flat=hill.Climate.WindAt(new(6,6),north).Speed;
+        Work(hill,hill.OrderEarth(new("raise",new(6,6),new(7,7),8)));
+        var crest=hill.Climate.WindAt(new(6,6),north);
+        Check(hill.S.Terrain!=null&&crest.Speed>flat*1.03f&&crest.Gain>1.03f,$"Kuppe {flat}/{crest.Speed}");
+        Console.WriteLine($"OK STRÖMUNG · Düse +{(int)MathF.Round(100*(gap.Gain-1))} % zwischen zwei Schuppen · Stau, Umlenkung {left}°/{right}°, Rückströmung, Nachlauf, Höhenprofil, Dach, Laubkrone, Kuppe, 16 Richtungen und Laden");
     }
 
     static void LawnTests()

@@ -8,7 +8,7 @@ Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist 
 
 1. **Formen und Maßstab.** Kopfsalat, Kürbis und Tomate aus normaler Kamerahöhe und nach erneutem Laden beurteilen. Aus Arbeitsabstand Möhren und Radieschen am Laub unterscheiden. Bei Tomaten und Erdbeeren die Fruchtstiele und den Wechsel in die Fernansicht prüfen. Danach Hülsenfrüchte, Geräte und Gebäude vergleichen.
 2. **Oberflächen und Licht.** Den Morgendunst über dem Gras und das Blattlicht unter Glas aus der normalen Kamera beurteilen. Nach dem Gießen auf den Rand der feuchten Furche, Abdrücke im Pflaster und die Schatten an der Tür achten. Im Gegenlicht Dachpfannen, Fenster und Spiegelbild am Teich prüfen.
-3. **Veränderung im Spiel.** Die [Windkarte auf main](docs/Weitental2/SPIELTIPPS.md#wo-steht-ein-beet-windgeschützt) zeigt bereits den Unterschied zwischen zwei Orten. Im nächsten Schritt die sichtbare Reaktion von Gras, Blättern und Ästen im Windschatten in der gesamten Spielwelt abgleichen. Pflege und Jahreszeit sollen am Wuchs erkennbar sein. Nach dem Laden sollen Pflanzen wiedererkennbar bleiben.
+3. **Veränderung im Spiel.** Die [Windkarte auf main](docs/Weitental2/SPIELTIPPS.md#wo-steht-ein-beet-windgeschützt) zeigt die örtliche Strömung mit Düsen und Wirbeln. Gras, Blätter und Zweige folgen ihr. Im nächsten Schritt sollen die Pflanzenarten unterschiedlich auf Wind reagieren, Pollen, Staub und Laub der Strömung folgen und der Boden je nach Ort abtrocknen. Die Bewegung in der gesamten Spielwelt unter Windows abgleichen. Pflege und Jahreszeit sollen am Wuchs erkennbar sein. Nach dem Laden sollen Pflanzen wiedererkennbar bleiben.
 4. **Materialabdeckung.** Die [Übersicht je Objektgruppe](docs/Weitental2/GRAFIK.md#poly-haven-in-der-spielwelt) führt durch die offenen Arbeiten. Eigene Blattaufnahmen für weitere Kulturen, bessere Übergänge am Stammfuß, feinere Hände und Stofffalten sowie die Sichtprüfung der Griffpunkte haben Vorrang. Beim Mähen bleiben Bergung und Heuernte offen.
 
 Bei Pflanzenrat, Sitzplatzwahl und Morgenrunde die Bedienung mit und ohne eingerichtetes Modell vergleichen. Finden Spieler **Heute fortsetzen** nach einer Lieferung? Erkennen sie bei einem eingezäunten Sitzplatz den Weg zum Eingang und die Kosten vor dem Bau?
@@ -19,7 +19,7 @@ Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.
 
 ## Weitere offene Prüfungen
 
-- Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung.
+- Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung. In Entwicklung auf main führt **Weg zeigen** bis zum ersten Verkauf. Ob eine Person ohne Vorwissen damit ohne Stocken zurechtkommt, ist noch nicht beobachtet.
 - Bei mehreren Baustellen den gemeinsamen Vorrat vergleichen und prüfen, ob der Einfluss von Lieferungen und Vorrang auf die Rücklage verständlich ist.
 - Lokales Modell, Hardware und Windows-Start gemäß den [dokumentierten Prüfgrenzen](docs/Weitental2/TESTING.md).
 

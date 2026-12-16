@@ -4,7 +4,7 @@
 
 ## Windkarte und Ortsvergleich unter Linux
 
-Die [zusätzliche Prüfung](Tests31/Wind-Linux.txt) gehört zum Linux-Spielcode im [Prüfstand](../Hofgarten/Pruefstand.json). Die zweite Zeile des Protokolls nennt den Commit. Der Kern prüft die acht Himmelsrichtungen, Abschirmung, Böen, Glas, den Tageswert und erneutes Laden. Der Godot-Client prüft ohne Bildausgabe die Navigation, den Wechsel der Fläche, den Vergleich und das Lösen. Der Kartenversatz wird rechnerisch geprüft. Der Windows-Export, eine echte Maus und die Sichtprüfung der neuen Karte stehen aus.
+Die [zusätzliche Prüfung](Tests31/Wind-Linux.txt) gehört zum Linux-Spielcode im [Prüfstand](../Hofgarten/Pruefstand.json). Die zweite Zeile des Protokolls nennt den Commit. Der Kern prüft die acht Himmelsrichtungen, Abschirmung, Böen, Glas, den Tageswert und erneutes Laden. Für das örtliche Windfeld prüft er die Düse zwischen zwei Schuppen, den Stau vor der Wand, die Umlenkung an beiden Ecken, Rückströmung und Nachlauf, Innenraum und Dach, das Höhenprofil, eine Laubkrone im Sommer und im Winter, eine Kuppe, den Wertebereich aller Felder in 16 Richtungen und gleiche Werte nach dem Laden ohne Änderung des Spielstands. Der Godot-Client prüft ohne Bildausgabe die Navigation, den Wechsel der Fläche, den Vergleich und das Lösen. Dazu kommen gedrehte Pfeile und Wirbel auf der Karte, die Werte in drei Höhen und der Abgleich, dass das Feld für die Pflanzenbewegung dieselben Wirbel zählt wie das Kartenmodell. Der Kartenversatz wird rechnerisch geprüft. Der Windows-Export, eine echte Maus und die Sichtprüfung der neuen Karte stehen aus.
 
 ## Fachmarkt, Saisonsortiment und Dorfeinkauf unter Linux
 
@@ -13,6 +13,12 @@ Die [zusätzliche Prüfung](Tests31/Fachmarkt-Linux.txt) gehört zum selben Spie
 Für die Kassenschlange prüft der Kern das Anstellen mit und ohne Ware, drei Wartende, das Aufrücken, das Verlassen der Reihe, die Geduld der Haushalte und die Bedienung am Band, wenn die Hofperson am Terminal stehen bleibt. Jeder Zwischenstand wird gespeichert und geladen. Ein Dauerlauf über 28 Tage mit zufälligen Rundgängen, Wartezeiten und häufigem Laden zählt Käufe, überholte Regalwege, Wartefälle und aufgegebene Einkäufe.
 
 Der Godot-Client prüft ohne Bildausgabe das leere Winterregal, den Saisongrund am Regal, den Korb mit der Packung in der Hand des Dorfkunden, den Rundgang ohne den genommenen Artikel, die Schiebetür für Dorfkunden, den Platz in der Schlange im Kassenfenster, **Schlange verlassen**, das Laden in der Schlange und die Zahlung nach dem Aufrücken. Eine Sichtprobe mit OpenGL-Softwaredarstellung zeigte den Kunden mit Korb im Gang und drei Wartende an den Bodenmarken. Sie ist nicht Teil des Protokolls. Der Windows-Export, eine echte Maus und die Sichtprüfung von Kundschaft, Schlange und Winterregal stehen aus.
+
+## Einstieg bis zum ersten Verkauf unter Linux
+
+Die [zusätzliche Prüfung](Tests31/Einstieg-Linux.txt) gehört zum selben Spielcode. Der Kern lässt 24 neue Höfe in allen vier Dorflagen ausschließlich dem jeweils nächsten Schritt folgen. Jeder erreicht den ersten Erlös spätestens am dritten Tag mit höchstens sieben Handgriffen. Geprüft sind auch laufende Arbeit, leerer Brunnen, fehlendes Saatgut, Ablehnungen ohne Änderung am Spielstand, der Lernweg ohne Eingriff, das Wiederholen nach dem Laden und der Gelesen-Status eigener Rückmeldungen.
+
+Der Godot-Client prüft ohne Bildausgabe die Begrüßung, das freie Spielen mit der Zeile **Nächster Schritt**, Sperrgründe, Kurzinfos der Saatliste, den Hausinspektor, entfallende Hinweiskarten und die Erfolgskarte. Im geführten Teil klickt die Probe nur, was das Spiel selbst markiert, und erreicht so den ersten Verkauf. Die Bedienflächen von Begrüßung, Hausinspektor, Hinweiszeile, Hinweiskarte und Erfolgskarte werden auf Überlagerung geprüft, die Saatliste nicht. Eine Sichtprobe mit OpenGL-Softwaredarstellung in drei Schriftgrößen lief auf einem Zwischenstand und ist nicht Teil des Protokolls. Der Windows-Export, eine echte Maus und vor allem die Probe mit einer Person ohne Vorwissen stehen aus. Die Probe klickt Bildschirmpunkte an, sie belegt nicht, dass ein Mensch die Markierung bemerkt und versteht.
 
 ## Goldlicht und Schieferdächer unter Linux
 

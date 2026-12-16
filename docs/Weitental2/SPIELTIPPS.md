@@ -36,7 +36,14 @@ Im Freiland sind Tomaten, Kopfsalat und Kürbisse schon erntereif. Zoome zu den 
 
 **In Entwicklung auf main.** Öffne **Karte → Vegetation → Standort → Wind**. Wähle ein freies Feld, zum Beispiel neben einer Hecke. Klicke **Ort merken** und wähle ein zweites Feld auf der offenen Wiese. Mit den Pfeilen unter der Karte kannst du die Fläche wechseln. Du siehst direkt, um wie viel stärker oder schwächer der Wind am zweiten Ort ist. **Vergleich lösen** entfernt die Markierung.
 
-Norden ist oben. Bei Wind **aus NO** zeigen die Pfeile nach Südwesten. Helle Felder haben stärkeren Wind, dunkle liegen ruhiger. Die Anzeige zeigt den Wind und mögliche Böen zum Zeitpunkt des Öffnens. Die Pflanzenberechnung verwendet weiterhin den Wind um 14 Uhr als Tageswert.
+Norden ist oben. Der **Talwind** weht über dem ganzen Tal aus einer Richtung. Am Boden lenken ihn Häuser, Hecken und Bäume ab. Jeder Pfeil zeigt, wohin die Luft an dieser Stelle strömt. Bei Talwind **aus NO** zeigen die Pfeile auf der freien Wiese nach Südwesten. Helle Felder haben stärkeren Wind, dunkle liegen ruhiger. Die Anzeige zeigt den Wind und mögliche Böen zum Zeitpunkt des Öffnens. Die Pflanzenberechnung verwendet weiterhin den Wind um 14 Uhr als Tageswert.
+
+- **Goldener Pfeil** bedeutet Düse. Zwischen zwei Gebäuden und an Hausecken ist der Wind stärker als auf der freien Wiese.
+- **Kringel** bedeutet Wirbel. Dicht hinter einer Wand ist es ruhig, aber unstet. Die Luft strömt dort zeitweise zur Wand zurück.
+- **Stau** steht bei den Messwerten, wenn die Luft vor einer Wand langsamer wird.
+- **Hecken und Baumkronen** lassen Luft durch. Dahinter ist es ruhiger, ohne Wirbel. Kahle Kronen schützen im Winter kaum.
+
+Unter den Messwerten steht der Wind in 0,5 m, 2 m und 6 m Höhe über dem gewählten Feld. Ein Schuppen schützt ein niedriges Beet, aber nicht die Krone eines Baums dahinter. Gras, Blätter und Zweige im Hof bewegen sich nach denselben Werten.
 
 ## Pflanzen und Wasser
 
@@ -225,6 +232,8 @@ Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. 
 [Zurück zur Tagesplanung](#den-tag-planen) · [Am Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
 
 ## Bedienung und Kamera
+
+**Was ist der nächste Schritt?** · Bis zum ersten Verkauf steht über der Werkzeugleiste die Zeile **Nächster Schritt**. Die Schaltfläche daneben wählt das passende Werkzeug oder öffnet das Fenster. Gesät, gegossen, geerntet und verkauft wird erst mit deinem Klick. **Weg zeigen** markiert zusätzlich das nächste Ziel. Klickst du das Wohnhaus an, findest du dort **Ausruhen** und **Ernte verkaufen**. *(In Entwicklung auf main.)*
 
 **F6** setzt den Tastaturfokus. **Tab** wechselt die Aktion, **Eingabe** führt sie aus. **F8** wählt gesperrte Aktionen an, **Eingabe** erklärt den Grund. Mit **Umschalt + F1** fixierst du eine Kurzinfo. **Rücktaste** führt aus einer Detailseite zurück, **Esc** schließt die Hilfe. Im Wissen kannst du auch zwei Artikel vergleichen.
 
