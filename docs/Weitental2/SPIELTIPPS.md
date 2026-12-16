@@ -99,6 +99,17 @@ Dazu kommen zwei sichtbare Merkmale je Art: bei der Erbse Blütenfarbe und Hüls
 
 **Woher stammt ein Saatposten?** · Die Kopfzeile nennt Mutter, Vater, Tag und Beet. **Stammbaum** zeigt drei Generationen, ein Klick öffnet den Vorfahren. **Zuchthistorie** führt die letzten 80 Einträge des Hofs zu neuen Linien, Kreuzungen, Namen und Mutationen. Die Seltenheit einer Linie reicht von **Verbreitet** bis **Rarität**. Sie steigt mit seltenem Aussehen, Höchststufen und Mutationen.
 
+**Hilft eine robuste Sorte bei Trockenheit?** · **In Entwicklung auf main.** Ja. In einer [Trockenperiode](#was-tun-wenn-es-lange-nicht-regnet) zählt jedes Freilandbeet einen Stresstag, wenn es über Nacht zu trocken bleibt. Wie schwer diese Tage wiegen, hängt von der Widerstandskraft der Linie ab.
+
+| Widerstandskraft | Güte sinkt ab | Ein Stück fehlt ab |
+| --- | --- | --- |
+| sehr hoch | 5 Stresstagen | 7 Stresstagen |
+| hoch | 4 Stresstagen | 6 Stresstagen |
+| mittel und gering, auch Handelssaat | 3 Stresstagen | 5 Stresstagen |
+| sehr gering | 2 Stresstagen | 4 Stresstagen |
+
+Die Werte gelten für die Regel **Leicht**. Bei **Mittel** und **Stark** liegen alle Schwellen früher, der Abstand zwischen den Linien bleibt gleich. Die Saatgutbank zeigt unter **Merkmale**, wie die Stresstage eines Beets für seine Linie zählen, zum Beispiel „Trockenstress 4 Tage, zählt bei dieser Linie wie 2“. Wachsen kann auch eine robuste Linie in einer zu trockenen Nacht nicht. Ihre Ernte verschiebt sich wie bei jeder anderen.
+
 **Warum ist eine Schaltfläche gesperrt?** · Fahre mit der Maus darüber, dort steht der Grund. Häufige Fälle: Die Hülsen stehen noch keine zwei Nächte, das Beet blüht noch nicht oder ist schon verblüht, beide Beete tragen dieselbe Linie oder beide Handelssaat, die Linie hat noch keine 80 % Stabilität, oder von der Linie liegt keine Saat mehr in der Saatgutbank.
 
 Das Zuchtbuch fasst 240 Linien. Verbrauchte Linien ohne Namen trägt es von selbst aus, die ältesten zuerst. Linien mit Saat, auf einem Beet, mit Namen oder im Stammbaum einer jüngeren Linie bleiben. Saat aus einem älteren Spielstand gilt als Handelssaat. Unter Trockenstress zählt die Erbanlage Ertrag weiter: Der Durst nimmt sein Stück, die Linie gibt ihres dazu. Mit **F1** in der Saatgutbank öffnest du die passende Hilfe.
@@ -128,6 +139,7 @@ So kommst du gut durch eine Trockenperiode:
 - **Wasser einteilen.** Reicht der Brunnen nicht für alle Beete, gieße zuerst die Kulturen mit dem höchsten Erlös. Ein Beet unter Glas verliert kein zusätzliches Wasser.
 - **Wasser liefern lassen.** Stelle im Fenster mit **−** und **+** die Liter ein und wähle **Prüfen**. Erst wenn du den Preis bestätigst, kommt die Lieferung. Lieferbar ist nur die Menge, die dem Brunnen heute gegenüber einem normalen Tag fehlt. Den Betrag findest du in der Hofkasse unter „Wasserlieferung“.
 - **Regen sammeln.** Eine Regenstation fängt an jedem Regentag 24 Liter auf. Ihr Tank ist vom Brunnen unabhängig.
+- **Robuste Sorten anbauen.** In Entwicklung auf main: Eigene Linien mit hoher Widerstandskraft vertragen mehr Stresstage. Mehr dazu unter [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 - **Knappheit nutzen.** Wer in der Trockenperiode ernten kann, verkauft zu höheren Preisen. Haushalte, die du jetzt belieferst, vertrauen dir danach mehr und bieten höhere Preise.
 
 Nach dem ersten Regen erholt sich das Grundwasser mit jedem weiteren Regentag, bei Schnee halb so schnell. Das Angebot im Tal braucht ebenfalls einige Tage. Unten im Fenster steht danach, wie lange die letzte Trockenperiode gedauert hat, wie tief der Brunnen gesunken ist und was sie dich gekostet oder eingebracht hat.
