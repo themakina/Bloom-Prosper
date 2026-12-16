@@ -111,7 +111,9 @@ Entwürfe bleiben nach dem Loslassen bearbeitbar. Bei einem Menüwechsel lässt 
 
 Wähle **B → Gartenterrasse** und klicke auf eine freie Fläche von **4 × 3 m**. Halte den markierten Zugang frei. Mit **R** drehst du die Vorschau um 90°. Für eine genauere Ausrichtung ziehst du den goldenen Griff oder gibst den Winkel ein.
 
-Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerken**, wenn du erst noch etwas verkaufen möchtest. Über **Versetzen** ziehst du später mit der ganzen Terrasse um. Sitzgruppe, Sonnenschirm und Stauden gehören zusammen. Die Möbel sind Dekoration.
+Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerken**, wenn du erst noch etwas verkaufen möchtest. Über **Versetzen** ziehst du später mit der ganzen Terrasse um. Sitzgruppe, Sonnenschirm und Stauden gehören zusammen. Einzelne Möbel lassen sich nicht verschieben.
+
+**In Entwicklung auf main.** Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**. Deine Figur geht zum Tisch, setzt sich für 30 Minuten und ist danach um bis zu 10 Prozentpunkte weniger müde. Bei Regen und Schnee und wenn die Figur ausgeruht ist, bleibt der Handgriff gesperrt. Ein anderer Auftrag beendet die Pause vorzeitig. [Weitere Handgriffe](#handgriffe-am-objekt)
 
 ## Bauen und Material einkaufen
 
@@ -282,6 +284,17 @@ Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpas
 Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen, Hinweislaut und Schnellzugriff ein. Zwei Profile lassen sich umschalten und einzeln zurücksetzen. Ziehe Fenster am Titel, docke am linken oder rechten Rand an und ändere die Größe an der Ecke. „Halten“ fixiert die Anordnung.
 
 **Strg + F** durchsucht den Hof. Probiere „Raphanus“ für Radieschen. Rechtsklick auf ein Objekt öffnet seine Aktionen, Doppelklick zentriert es. **I** zeigt das Lager. Mit **U** prüfst du Aufträge, mit **N** Hinweise und Fehler. **V** zeigt das Bewässerungsprogramm der gekauften Station oder führt zur Standortwahl. Alle genannten Buchstabenkürzel beziehen sich auf das Standardprofil.
+
+### Handgriffe am Objekt
+
+**In Entwicklung auf main.** Ist das Werkzeug **Auswahl** aktiv, zeigt ein Rechtsklick auf ein eigenes Objekt, was du dort gerade tun kannst. Mit einem anderen Werkzeug führt der erste Rechtsklick zurück zur Auswahl. Am Beet sind das zum Beispiel **Ernten**, **Gießen**, **Jäten** und **Düngen**, am Brunnen **Kanne füllen** und **Trinken**, am Apfelbaum **Äpfel pflücken**, am Hühnerstall **Eier sammeln** und auf der Terrasse **Pause machen**.
+
+- Jede Zeile nennt die Dauer einschließlich Weg, die Wegstrecke und was der Handgriff kostet oder bringt. Der hervorgehobene Handgriff ist der naheliegende nächste Schritt.
+- Gesperrte Handgriffe tragen ein Schloss und den Grund, zum Beispiel fehlenden Kompost. Ein Klick auf die Zeile öffnet die Erklärung.
+- **Hingehen** schickt die Figur zum Objekt. Wählst du danach einen Handgriff, ersetzt er den reinen Laufweg.
+- Auf fremden Grundstücken kannst du Objekte ansehen und hingehen. Arbeiten sind dort nicht möglich.
+
+Mit **Auswahl** lassen sich auch die kleinen Marken über Apfelbaum, Hühnerstall und Einkochküche anklicken. **6 Äpfel** startet zum Beispiel das Pflücken. Ein Klick auf eine Figur oder ihr Namensschild zeigt, was sie gerade tut. Von dort erreichst du **Folgen**, **Nahansicht**, **Ausruhen** und den Arbeitsplan. Bei Nachbarn führt die Karte zum Wohnhaus und zum Dorfhandel. Mit einem anderen Werkzeug in der Hand und im Fachmarkt sind Marken und Namensschilder nur Beschriftung. So erreicht jeder Klick das Beet oder das Regal dahinter.
 
 **Nahansicht** · Klicke während der Arbeit unten links auf den Namen. Drehe mit Q und E und sieh zu, wie die Figur den Boden lockert, sät oder gießt. Mit **F** kehrst du zur vorherigen Perspektive zurück. Die Belegung lässt sich unter F4 ändern.
 

@@ -538,7 +538,7 @@ public partial class Main:Node3D
 
     void HandlePointer(InputEventMouseButton m){
         if(m.ButtonIndex==MouseButton.Left&&!m.Pressed){
-            if(pressWorld&&Drag is Cell from&&ToCell(m.Position) is Cell to&&!Ui.Covered(m.Position))Use(from,to);
+            if(pressWorld&&Drag is Cell from&&ToCell(m.Position) is Cell to&&!Ui.Covered(m.Position)){if(!Greet(m.Position,to))Use(from,to);}
             else if(pressWorld&&Drawing)ResetDrawing();
             pressWorld=false;Drag=null;return;
         }
@@ -548,6 +548,7 @@ public partial class Main:Node3D
             else if(!MustChoose){
                 if(CancelDrawing())return;
                 if(Tool=="look"&&ToCell(m.Position) is {} picked&&V.Hall.Contains(picked))Ui.MarketObject(picked,true);
+                else if(ToCell(m.Position) is Cell under&&Greet(m.Position,under)){}
                 else if(Tool=="look"&&Panel is "" or "info" or "context"&&ToCell(m.Position) is Cell cell&&V.At(cell) is {} site)Context(site,m.Position);
                 else if(Tool!="look"||Panel!="")Open("");else{pan=true;last=m.Position;}
                 Drag=null;pressWorld=false;

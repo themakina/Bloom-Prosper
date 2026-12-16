@@ -32,6 +32,7 @@ if(args.Contains("--flora")){BotanyTests.Run();return;}
 if(args.Contains("--pond")){FishingTests.Run();return;}
 if(args.Contains("--sound")){SoundTests.Run();return;}
 if(args.Contains("--start")){StartTests.Run();return;}
+if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}
 CounselTests.Run();
 PrecisionTests.Run();
 FinanceTests.Run();
@@ -80,4 +81,5 @@ DispatchTests.Run();
 RouteTrials.Run();
 FishingTests.Run();
 ChronicleTests.Run();
+WorldActionTests.Run();
 SoundTests.Run();
