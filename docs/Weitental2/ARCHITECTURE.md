@@ -321,6 +321,14 @@ Die [Minikarte](../../native/Tal/Hud.cs) zeichnet die aktuelle Etappe und das Zi
 
 Die [Hofübersicht](../../native/Tal/FarmWindow.cs) zeigt verfügbare Gebäude, Handlungsbedarf und abholbare Produkte. Die [Welt](../../native/Tal/WorldView.cs) bezieht Auslauf, Nest, Tränke, Tiere und Gebäudestände aus dem aktuellen Modell. Laufbewegung, Picken und Flügelschlag sind lokale Animationen. Das Geschlecht und das Entwicklungsstadium stammen aus dem Spielstand. Die einzelnen Schritte im Auslauf werden nicht gespeichert. [Person](../../native/Tal/Person.cs) zeigt Handgriffe und Transport, [FarmAudio](../../native/Tal/FarmAudio.cs) berücksichtigt den Tierbestand und die Entfernung. Die eigenen prozeduralen Modelle bleiben eine Zwischenstufe auf dem Weg zum angestrebten Realismus.
 
+## Musik und Geräuschkulisse
+
+**In Entwicklung** auf main. Alle Klänge entstehen aus Rechenvorschriften im Kern. Das Paket enthält keine Tonaufnahmen. [Synth](../../native/TalCore/Klang/Synth.cs) liefert Instrumente, Hall und Aussteuerung. [Songbook](../../native/TalCore/Klang/Songbook.cs) hält acht Stücke als Notenlisten, prüft Tonart, Taktlängen und Akkordtöne und berechnet ein Stück als Stereosignal. [Foley](../../native/TalCore/Klang/Foley.cs) berechnet 33 Geräusche: Schleifen, Tierrufe und Einzelklänge. Gleiche Eingaben ergeben dieselben Abtastwerte.
+
+[Soundscape](../../native/TalCore/Soundscape.cs) ist das Hörmodell. Es liest Kalender, Sonnenstand, Wetter, den Wind am Hörort, Schneedecke, Bauten, Beete, Tiere und Personen. Für einen Hörort beschreibt es, was wie laut und aus welcher Richtung zu hören ist. Es schreibt nichts in den Spielstand, bucht nichts und verbraucht keinen Zufall der Simulation.
+
+Im Client spielt [FarmAudio](../../native/Tal/FarmAudio.cs) Wind, Regen, Schritte und Werkzeuge. [FarmAmbience](../../native/Tal/FarmAmbience.cs) fragt das Hörmodell viermal je Sekunde am Blickpunkt der Kamera ab und setzt es in verortete Schleifen, Tierrufe, Donner und Hinweistöne um. [FarmMusic](../../native/Tal/FarmMusic.cs) lässt das Stück zur Jahreszeit im Hintergrund berechnen, spielt es einmal und hält danach Stille. Vier Mischgruppen für Musik, Umgebung, Arbeit und Hinweise hängen am Hauptkanal. Das Fenster [Ton und Musik](../../native/Tal/SoundWindow.cs) speichert die Regler mit den Einstellungen des PCs und nie im Spielstand. Das Werkzeug [Klangprobe](../../native/Tools/Klangprobe/Program.cs) schreibt alle Stücke und Klänge zum Anhören als WAV-Dateien in einen Ordner außerhalb des Repositorys.
+
 ## Datensicherheit
 
 Die optionalen Felder Terrain und Earth halten Höhen und eine verbindlich beauftragte Änderung. Eine reine Vorschau wird beim Laden verworfen. Höhenzahl, Grenzen, Neigung, Materialbilanz, Bestandsobjekte, Dauer und Zuordnung zum Spieler werden geprüft. Eine frühere ausführbare Version kann die neuen Felder ablehnen.

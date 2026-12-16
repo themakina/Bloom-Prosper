@@ -14,8 +14,10 @@ public partial class Main
     }
     internal void GuidanceChanged()=>dirty=true;
     internal void UpdateGuidance(Action edit){edit();GuidanceChanged();}
-    void Chime(){
-        if(Sound&&!Desk.Quiet&&!Testing&&V.S.Guide?.Chime!=false)Audio.Click();
+    // A refused action, a warning, a discovery and plain news each have their own short signal.
+    void Chime(BulletinKind kind,bool refused=false){
+        if(Sound&&!Desk.Quiet&&!Testing&&V.S.Guide?.Chime!=false)
+            Audio.Signal(refused?"deny":kind switch{BulletinKind.Warning=>"warn",BulletinKind.Discovery=>"done",_=>"notice"});
     }
     internal void Report(string text,bool warning,int id){
         if(!loaded)return;
@@ -24,11 +26,11 @@ public partial class Main
             text.Contains(" wartet nicht länger und geht ohne Einkauf"))){
             V.AddNotice(text,BulletinKind.Market,V.Market.Id,"supplies");return;
         }
-        if(V.AddNotice(text,warning?BulletinKind.Warning:BulletinKind.Farm,id)&&warning)Chime();
+        if(V.AddNotice(text,warning?BulletinKind.Warning:BulletinKind.Farm,id)&&warning)Chime(BulletinKind.Warning,true);
     }
     void ObserveHof(){
         if(V.Observe() is not {} item)return;
-        Ui.Announce(item);Chime();
+        Ui.Announce(item);Chime(item.Kind);
     }
     internal void Inspect(int id,bool focus){
         if(V.By(id) is not {} b){Tell("Dieses Objekt ist nicht mehr vorhanden.");return;}
