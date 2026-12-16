@@ -108,6 +108,9 @@ public static partial class Architecture
             }
             for(int j=0;j<count-1;j++)Strip(s.indices,j,j+1);
             Strip(s.far,0,1);Strip(s.far,1,4);Strip(s.far,4,5);
+            // At street distance keep the clay variation, overlap and entire
+            // drip edge. The subpixel folds are represented by the normal map.
+            Strip(s.silhouette,0,5);
         }
 
         void Drainage(float a,float eave,float z,float side,Vector3 knee)

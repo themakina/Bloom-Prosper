@@ -711,6 +711,12 @@ public partial class Main
     IEnumerable<int> GardenViews()
     {
         LoadWorld(Example());
+        int reflections=Graphics[VisualSettings.Key.Reflections];
+        Must(World.Mirrors.Active==(reflections>=2)&&World.Mirrors.Changes==(reflections>=2?1:0),
+            "Spiegelkarte nur für örtliche Spiegelungen aufbauen");
+        // Exercise the real graphics switch without changing saved preferences.
+        Graphics.Select((int)VisualSettings.Key.Reflections,2);
+        World.ApplyVisuals(Graphics);
         int changes=World.SkyChanges;
         int stamps=World.Mirrors.Changes;
         float dawn=0,noon=0,dusk=0;
@@ -745,6 +751,16 @@ public partial class Main
         Must(dawn>.03f&&noon<.01f&&dusk>.89f,$"Dunst {dawn} {noon} {dusk}");
         GD.Print("OK BODENDUNST · feuchter Morgen, klarer Mittag und Nebel am Teich");
         Must(World.Mirrors.Changes==stamps,"Kamera darf die Spiegelkarte nicht neu aufbauen");
+        Graphics.Select((int)VisualSettings.Key.Reflections,1);
+        World.ApplyVisuals(Graphics);
+        Must(!World.Mirrors.Active,"Spiegelkarte bei mittlerer Qualität freigeben");
+        Graphics.Select((int)VisualSettings.Key.Reflections,2);
+        World.ApplyVisuals(Graphics);
+        Must(World.Mirrors.Changes==stamps+1&&World.Mirrors.TopAt(WorldView.Locate(hut))==roof,
+            "Spiegelkarte nach Profilwechsel erneuern");
+        Graphics.Select((int)VisualSettings.Key.Reflections,reflections);
+        World.ApplyVisuals(Graphics);
+        GD.Print("OK SPIEGELPROFIL · Mittel ohne Geländekopie, Hoch mit lokaler Karte, Rückkehr mit unveränderter Dachhöhe");
         GD.Print($"OK SPIEGELBILD · Hütte bis {roof:F2} m in Glas und Wasser, dieselbe Karte in sechs Ansichten");
         GD.Print("OK HIMMELSLICHT · Sonnenstand, Wetter, Spiegelung und pausierte Strahlungskarte");
         GD.Print("OK SOMMERLICHT · Schaugarten, sechs Kameras, Morgen bis Abend, Sonne, Regen, Wolken, Dunst und Schnee");

@@ -17,7 +17,16 @@ public partial class WorldView
     {
         waterDetail=settings[Choice.Water];
         life.Configure(settings[Choice.Particles]);
-        RenderingServer.GlobalShaderParameterSet("bp_reflections",(float)settings[Choice.Reflections]);
+        int reflections=settings[Choice.Reflections];
+        // The shader samples the neighbourhood only from High upwards. Building
+        // its height map reads mesh data back from the rendering server.
+        bool needMap=reflections>=2;
+        if(needMap!=localMirrors){
+            if(needMap)Mirrors.Update(valley,view);
+            else Mirrors.Clear();
+            localMirrors=needMap;
+        }
+        RenderingServer.GlobalShaderParameterSet("bp_reflections",(float)reflections);
         lightQuality=settings[Choice.Lighting];
         SkyQuality(lightQuality,settings[Choice.Reflections],settings[Choice.Clouds]!=0);
         sun.DirectionalShadowMaxDistance=settings[Choice.Distance] switch{0=>38,1=>72,2=>105,_=>145};

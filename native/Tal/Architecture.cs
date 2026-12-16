@@ -83,7 +83,7 @@ public static partial class Architecture
         public readonly List<Vector3> position=[],normal=[];
         public readonly List<Vector2> uv=[];
         public readonly List<Color> color=[];
-        public readonly List<int> indices=[],far=[];
+        public readonly List<int> indices=[],far=[],silhouette=[];
         public void Add(Vector3 p,Vector3 n,Vector2 u,Color c){
             position.Add(p);normal.Add(n);uv.Add(u);color.Add(c);
         }
@@ -99,6 +99,7 @@ public static partial class Architecture
                 a[(int)Mesh.ArrayType.Tangent]=SurfaceSet.Frames(position,normal,uv,indices);
             using var lods=new Godot.Collections.Dictionary();
             if(far.Count>0&&far.Count<indices.Count)lods[.011f]=far.ToArray();
+            if(silhouette.Count>0&&silhouette.Count<far.Count)lods[.024f]=silhouette.ToArray();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,a,null,lods);
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount()-1,Material(coat));
         }
@@ -244,7 +245,11 @@ public static partial class Architecture
                 Turn(new(x,top,0),new(x+w/caps,top,0),.109f,.091f,Vary(colour),Coat.Tile,10);
             }
             var roof=surfaces[Coat.Tile];
-            roof.far.AddRange(roof.indices.GetRange(beginning,roof.indices.Count-beginning));
+            // The ridge stays intact across both roof pitches at every distance.
+            for(int i=beginning;i<roof.indices.Count;i++){
+                roof.far.Add(roof.indices[i]);
+                roof.silhouette.Add(roof.indices[i]);
+            }
         }
         void Window(float x,float y,float width,float height,Color paint,bool shutters,bool flowers=false)
         {

@@ -213,6 +213,7 @@ public partial class WorldView : Node3D
     int intakeId;
 
     internal readonly GardenReflection Mirrors=new();
+    bool localMirrors;
     void Refresh(Valley v){
         intakeHandle=null;gauge=null;
         foreach(int id in panes.Keys.Where(id=>v.By(id)?.Kind!="glass").ToArray())panes.Remove(id);
@@ -310,7 +311,7 @@ public partial class WorldView : Node3D
             AddChild(model);view[b.Id]=(model,key);
         }
         land.GroundShadows(view);
-        Mirrors.Update(v,view);
+        if(localMirrors)Mirrors.Update(v,view);
         if(v.Pump is {} station){
             intakeId=station.Id;
             gauge=view[station.Id].model.GetNode<MeshInstance3D>("Pegel");

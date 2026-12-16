@@ -94,9 +94,15 @@ internal sealed class GardenReflection
         return map=ImageTexture.CreateFromImage(img);
     }
     public static void Bind(ShaderMaterial material)=>material.SetShaderParameter("neighbours",Field());
-    readonly byte[] heights=new byte[Side*Side*4];
+    byte[] heights=[];
     readonly List<Stamp> cached=[],next=[];
     internal int Changes {get;private set;}
+    internal bool Active=>heights.Length!=0;
+    internal void Clear(){
+        heights=[];
+        cached.Clear();
+        next.Clear();
+    }
     static int Cell(float p)=>Mathf.FloorToInt((p+36)*Density);
     internal float TopAt(Vector3 at)=>heights[(Cell(at.Z)*Side+Cell(at.X))*4+3]*20f/255-4;
     public void Update(Valley v,Dictionary<int,(Node3D model,string state)> view)
@@ -112,9 +118,10 @@ internal sealed class GardenReflection
                     next.Add(new(crown.Mesh,model.Transform*crown.Transform,true));
             }else if(model is MeshInstance3D building)next.Add(new(building.Mesh,model.Transform,false));
         }
-        if(Changes!=0&&cached.SequenceEqual(next))return;
+        if(Active&&cached.SequenceEqual(next))return;
         cached.Clear();cached.AddRange(next);
-        Array.Clear(heights);
+        if(Active)Array.Clear(heights);
+        else heights=new byte[Side*Side*4];
         foreach(var (mesh,pose,tree) in next){
             foreach(var spot in cache.GetValue(mesh,static m=>new Relief(m)).Points){
                 var p=pose*spot.Point;
