@@ -25,7 +25,8 @@ public sealed record ShowCandidate(Lot Lot,ShowScore Score,string Blocked)
 {
     public bool Ready=>Blocked=="";
 }
-// A medal marks the product until the same show returns one farm year later.
+// A medal marks the product from the day after the show until the same show returns
+// one farm year later. Within a day a seal never changes, so no agreed price can shift.
 public sealed record ShowSeal(string Item,int Medal,int Until);
 public sealed record MedalCount(int Gold,int Silver,int Bronze,int Entries)
 {
@@ -66,6 +67,7 @@ public static class ShowBook
         Dictionary<string,ShowSeal> best=[];
         for(int i=shows.Count-1;i>=0&&shows[i].Day+span>=day;i--){
             var e=shows[i];
+            if(e.Day>=day)continue;
             int medal=Score(e,length).Medal;
             if(medal>(best.GetValueOrDefault(e.Item)?.Medal??0))best[e.Item]=new(e.Item,medal,e.Day+span);
         }
@@ -137,7 +139,8 @@ public sealed partial class Valley
     public IReadOnlyList<ShowSeal> ShowSeals()=>ShowBook.Seals(S.Chronicle,F.Day,F.Options.Length)
         .OrderByDescending(x=>x.Medal).ThenBy(x=>x.Until).ThenBy(x=>x.Item,StringComparer.Ordinal).ToArray();
     public ShowSeal? SealOf(string item)=>ShowBook.Seals(S.Chronicle,F.Day,F.Options.Length).FirstOrDefault(x=>x.Item==item);
-    // Percentage points a household adds for a product that carries a medal of the show.
+    // Percentage points a household adds at the farm stand and at its door for a product
+    // that carries a medal of the show: 1 for bronze, 2 for silver, 3 for gold.
     public int Seal(string item)=>SealOf(item)?.Medal??0;
     // An agreed price may outlive the night in which a seal ends. No seal was ever
     // worth more than the best medal of that product.
@@ -172,8 +175,13 @@ public sealed partial class Valley
         if(F.Log.Events.Count<500)F.Log.Events.Add($"Dorfschau · {result} · {score.Total} Punkte");
         Chronicle.Award(S);
         Revision++;
-        AddNotice($"Dorfschau · {result} · {score.Total} von 100 Punkten in der Klasse {c.Name}. {ShowText(score)}.",BulletinKind.Honour,0,"chronicle",true);
-        return Yes($"{result}   ·   {score.Total} Punkte"+(score.Medal>0?$"   ·   Schausiegel bis Tag {F.Day+4*F.Options.Length}":""));
+        return Yes($"{result}   ·   {score.Total} Punkte"+(score.Medal>0?$"   ·   Schausiegel ab morgen bis Tag {F.Day+4*F.Options.Length}":""));
+    }
+    // What the notices say about one judged piece.
+    internal string ShowResult(ShowEntry e){
+        var score=ShowScoreOf(e);
+        string name=Content.Goods[e.Item].Name;
+        return $"Dorfschau · {(score.Medal==0?$"Teilnahme mit {name}":$"{ShowBook.Medals[score.Medal]} für {name}")} · {score.Total} von 100 Punkten in der Klasse {ShowBook.Class(e.Class)!.Name}. {ShowText(score)}.";
     }
     // The evening before and the morning of the show. Nothing has to be entered.
     string? ShowNotice(){
