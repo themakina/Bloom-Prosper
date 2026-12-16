@@ -6,7 +6,7 @@
 
 - **Quellcode.** Verwende den [aktuellen Stand von main](https://github.com/themakina/Bloom-Prosper/commits/main/). Das [Godot-Projekt](native/Tal/project.godot) nutzt [TalCore](native/TalCore) und [Bloom.Core](native/Core). Die [Architekturübersicht](ARCHITECTURE.md) führt zu den zuständigen Dateien.
 - **Spielbare Version.** [Windows-Download und Prüfsumme](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Änderungen je Version](CHANGELOG.md). Der Quell-Tag bezeichnet die freigegebenen Dateien. `main` kann bereits weitere Änderungen enthalten.
-- **Prüfstand 0.2.0.31.** Die [Prüfungen](docs/Weitental2/TESTING.md) unterscheiden den Windows-Stand 770a043 und die späteren Linux-Ergänzungen für Windkarte, Fachmarkt, Hofchronik, Gartenlicht und Einstieg. Deren Spielcode steht im [Prüfstand](docs/Hofgarten/Pruefstand.json). Der [öffentliche Download mit SHA-256](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) bleibt 0.2.0.30.
+- **Prüfstand 0.2.0.31.** Die [Prüfungen](docs/Weitental2/TESTING.md) unterscheiden den Windows-Stand 770a043 und die späteren Linux-Ergänzungen für Windkarte, Fachmarkt, Hofchronik, Gartenlicht, Einstieg und Handgriffe. Deren Spielcode steht im [Prüfstand](docs/Hofgarten/Pruefstand.json). Der [öffentliche Download mit SHA-256](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) bleibt 0.2.0.30.
 
 ## Wo weiterarbeiten?
 
@@ -21,6 +21,8 @@
 **Einstieg bis zum ersten Verkauf** · [Begrüßung, Zeiger und nächster Schritt](WEITENTAL.md#das-erste-beet-anlegen) (BP-136.07 und BP-136.08) sind im Kern und im Linux-Client geprüft. Die Probe erreicht den ersten Erlös mit Klicks ausschließlich auf markierte Ziele. Als Nächstes eine Person ohne Vorwissen unter Windows spielen lassen und jede Stockung festhalten. Danach die Zeile **Nächster Schritt** über den ersten Verkauf hinaus an Kasse, Lager und Wetter anschließen und der hofweiten Suche einen sichtbaren Einstieg in der Hofansicht geben.
 
 **Goldlicht und Schieferdächer** · [Grenzen und Vergleich](docs/Weitental2/GRAFIK.md#verbindliches-bildziel). BP-103.06, BP-103.03 und BP-021.03 beschreiben Goldton, warme Pfützen und ruhigere Schieferreihen. Als Nächstes auf Windows mit Grafikkarte am Referenzmotiv, am Abend, bei Regen und im Winter sichten. Die weitere Annäherung an das Bildziel mit Rahmenbeeten, Plattenweg, dichterer Bepflanzung, Laubrahmen und sichtbaren Lichtstrahlen ist zurückgestellt.
+
+**Handgriffe am Objekt** · [Rechtsklick, Marken und Personen](docs/Weitental2/SPIELTIPPS.md#handgriffe-am-objekt). BP-134.03 und BP-134.04 lesen die Handgriffe aus dem Katalog im Kern, BP-021.09 ergänzt die Pause auf der Terrasse. Als Nächstes die Schaltflächen des Inspektors auf denselben Katalog umstellen, Lüftung und Tür des Gewächshauses bedienbar machen und das Menü unter Windows mit echter Maus prüfen.
 
 Das [Zielbild für die Hofansicht](docs/vision/Bloom-Prosper-Premium-UI-Target.png) dient als Referenz. Im Spiel führt **Karte** zu den Ebenen und **Mehr** zur Rasenpflege. Die [Windows-Proben](docs/Weitental2/TESTING.md) umfassen Gießen, Mähen, Abbruch, Neustart, Laden alter Höfe, Vorschau, Meldungen, sechs Grafikprofile und die Bedienung bei ausbleibender Modellantwort. Compatibility bleibt Standard. Vor einer neuen Veröffentlichung stehen die vollständige Freigabe und die visuelle Abnahme aus.
 

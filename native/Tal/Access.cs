@@ -45,11 +45,6 @@ public partial class Main
         foreach(var a in Actions)if(Shortcut(a.Id)==k.Keycode){StartMenu(a.Id);return true;}
         return false;
     }
-    internal Vector2 Popup;
-    internal void Context(Site b,Vector2 at){
-        Open("context");Selected=b.Id;
-        Popup=new(Math.Clamp(at.X+6,24,1240),Math.Clamp(at.Y,105,400));
-    }
 }
 
 public partial class Hud
@@ -83,42 +78,6 @@ public partial class Hud
         Toggle("compact-nav",823,624,455,"Navigation einklappen",p.CompactNav,x=>p.CompactNav=x,"Nur Symbole. Mit dem Zweig links oben wieder öffnen.");
         Button(312,702,448,54,"Profil zurücksetzen",()=>{App.Desk=new();App.BindingHelp="";App.Listening=false;App.PersistDesk();});
         Button(823,702,455,54,"Speichern und schließen",()=>App.Open(""),true);
-    }
-
-    void ContextMenu(){
-        if(App.Target is not {} b)return;
-        float x=App.Popup.X,y=App.Popup.Y;
-        Card(x,y,333,369,Milk);
-        Paragraph(ObjectState(b),x+14,y+250,306,Ink,3,15,18);
-        Button(x+12,y+312,308,42,"Objekthilfe   ·   Folgen   F1",()=>Explain("",6),size:16,control:"Objekthilfe");
-        T(b.Pavers?"Pflasterweg":b.Spec.Name,x+14,y+26,251,22,Ink,false,true);
-        Button(x+279,y+10,40,36,"×",()=>App.Open(""));
-        T($"{V.Owner(b.Owner)}   ·   {b.Width} × {b.Depth} m   ·   Nr. {b.Id}",x+14,y+56,305,15,Fade);
-        Button(x+12,y+81,308,41,"Details öffnen",()=>App.Inspect(b.Id,false),true);
-        Button(x+12,y+130,308,41,"Hierher zoomen",()=>App.Inspect(b.Id,true));
-        void ActionRow(string label,Action action)=>Button(x+12,y+179,308,45,label,action);
-        if(b.Kind=="market"){
-            Button(x+12,y+179,150,45,"Markt besuchen",()=>EnterHall(),true,size:16,
-                advice:"Zum Eingang gehen, einen Wagen nehmen und die Regale selbst besuchen.");
-            Button(x+169,y+179,151,45,"Bestellen & abholen",()=>OpenStore(),size:15,control:"Fachmarkt und Abholung",
-                advice:"Öffne Sortiment, Einkaufsliste und die Ausgabe bezahlter Ware.");
-        }
-        else if(b.Kind=="stand")ActionRow("Verkauf vorbereiten",()=>{App.Open("shop");App.OfferId=b.Id;});
-        else if(b.Kind is "pond" or "lake")ActionRow("Fischerei öffnen",()=>App.Open("fishery"));
-        else if(b.Owner!=0)T("Nur ansehen   ·   fremdes Eigentum",x+15,y+201,300,16,Fade);
-        else if(b.Kind=="pump")ActionRow("Bewässerung planen",()=>App.Open("station"));
-        else if(b.Kind=="well")ActionRow("Kanne füllen",()=>{if(App.Act(V.Order("fill",b.At)))App.Open("");});
-        else if(b.Kind=="coop")ActionRow("Hühner versorgen",()=>App.Open("flock"));
-        else if(b.Kind=="kitchen")ActionRow("Einkochen",()=>App.Open("preserves"));
-        else if(b.Kind is "hut" or "shed")ActionRow("Vorräte ansehen",()=>App.Open("supply"));
-        else if(b.Grows&&F.Find(b.Id) is {} t){
-            if(t.Crop=="")ActionRow("Saatgut auswählen",()=>App.SwitchTool("sow"));
-            else {
-                string task=t.Ready?"harvest":t.Weed?"weed":"water";
-                if(task=="water"&&V.Game.Wet(t))T("Zurzeit ausreichend Wasser",x+15,y+201,304,16,Green);
-                else ActionRow(Valley.Label(task),()=>{if(App.Act(V.Order(task,b.At)))App.Open("");});
-            }
-        }else ActionRow("Arbeitsplan öffnen",()=>App.Open("jobs"));
     }
 
     sealed record Entry(string Head,string Sub,string Terms,int Category,Action Go){
