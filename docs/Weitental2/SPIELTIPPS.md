@@ -403,6 +403,7 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 - Gesperrte Handgriffe tragen ein Schloss und den Grund, zum Beispiel fehlenden Kompost. Ein Klick auf die Zeile öffnet die Erklärung.
 - **Hingehen** schickt die Figur zum Objekt. Wählst du danach einen Handgriff, ersetzt er den reinen Laufweg.
 - Auf fremden Grundstücken kannst du Objekte ansehen und hingehen. Arbeiten sind dort nicht möglich.
+- Manche Objekte führen von dort in ihr eigenes Fenster. Am eigenen Brunnen öffnet **Wasserlieferung** das Fenster mit Morgenvorrat und [Wasserlieferung](#was-tun-wenn-es-lange-nicht-regnet). Blüht ein Erbsen- oder Bohnenbeet, öffnet **Kreuzung planen** die Saatgutbank mit diesem Beet als Mutter. Die Zeile steht nur am Blühtag im Menü und fehlt, sobald das Beet bestäubt ist. [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 
 Mit **Auswahl** lassen sich auch die kleinen Marken über Apfelbaum, Hühnerstall und Einkochküche anklicken. **6 Äpfel** startet zum Beispiel das Pflücken. Ein Klick auf eine Figur oder ihr Namensschild zeigt, was sie gerade tut. Von dort erreichst du **Folgen**, **Nahansicht**, **Ausruhen** und den Arbeitsplan. Bei Nachbarn führt die Karte zum Wohnhaus und zum Dorfhandel. Mit einem anderen Werkzeug in der Hand und im Fachmarkt sind Marken und Namensschilder nur Beschriftung. So erreicht jeder Klick das Beet oder das Regal dahinter.
 
