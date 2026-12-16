@@ -52,7 +52,7 @@ public partial class Main
         Outlook("des leeren Hofs");
         Must(V.Forecast() is {Cash:32,Fixed:0,Units:0,Low:32,High:32,Short:null}&&Ui.ForecastView.Checks==0,"Leerer Hof ohne Zahlungen und Ernte");
         KeyPress(Key.F1);yield return 0;
-        Must(Ui.Explaining&&Ui.GuideTopic=="enterprise","Kontexthilfe des Betriebs");Ui.AuditSheet();
+        Must(Ui.Explaining&&Ui.GuideTopic=="enterprise","Kontexthilfe des Betriebs");Ui.AuditSheet();Shot("betrieb-hilfe");
         KeyPress(Key.Escape);yield return 0;
         Hit("Hofkasse");yield return 0;
         Must(Panel=="ledger"&&Ui.HasAction("Kühlkosten")&&!Ui.HasAction("Anlagen"),"Weg zur Hofkasse");
