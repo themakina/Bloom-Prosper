@@ -61,7 +61,8 @@ public partial class Hud
         var offer=V.WaterOffer(1);
         return "Lesen und Regelwahl kosten nichts und pausieren die Uhr. "+(offer.Room>0?
             $"Eine Wasserlieferung kostet heute {Euro.Show(offer.Rate)} je Liter, höchstens {offer.Room} l.":
-            "Eine Wasserlieferung ist erst möglich, wenn der Brunnen nach trockenen Tagen weniger liefert.");
+            "Eine Wasserlieferung ist erst möglich, wenn der Brunnen nach trockenen Tagen weniger liefert.")+
+            (V.DrainOffer(1).Room>0?$" Eine Drainage kostet einmalig {Euro.Show(WetLedger.Fee)} je Beet.":"");
     }
     string Projection(string key){
         if(key==ContextTopic()&&App.Panel is "info" or "context"&&App.Target is {} obj)return ObjectState(obj);
@@ -84,7 +85,7 @@ public partial class Hud
             if(found!=null&&V.By(found.Id) is {} bed)return $"Beispiel Nr. {found.Id} · "+ObjectState(bed);
             return SeedContext();
         }
-        if(key=="chain")return V.DroughtChain().Summary;
+        if(key=="chain")return V.Chain(V.LeadingChain).Summary;
         return Explanation.All[key].Risk;
     }
     static string NextFor(string text,string key){

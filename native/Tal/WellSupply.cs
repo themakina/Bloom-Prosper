@@ -20,7 +20,7 @@ public partial class Hud
         if(deliveryFromChain){
             deliveryFromChain=false;
             int previous=deliveryLitres;
-            OpenChain(chainKey);
+            OpenChain(chainKey,"drought");
             chainLitres=Math.Clamp(previous,1,Math.Max(1,V.WaterOffer(1).Room));
         }else if(paid)OpenWellSupply();
     }

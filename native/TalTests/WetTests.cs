@@ -103,8 +103,13 @@ public static class WetTests
         Check(deal!=null&&v.Ship(deal).Ok&&v.Selling,"Zusage am Hofstand");
         var held=ValleyStore.Encode(v);
         Check(!v.SetWetRule(0).Ok&&!v.SetWetRule(3).Ok&&held.SequenceEqual(ValleyStore.Encode(v))&&Reload(v).WetRule==2,"Preisbindung während der Zusage");
+        // Eine Vorgabe für beide Wetterregeln gilt ganz oder gar nicht: Die freie Trockenregel bleibt stehen, solange der Dauerregen gebunden ist.
+        Check(v.LeadingChain=="wet"&&v.SetDryRule(0).Ok&&!v.SetChainRules(2,0).Ok&&!v.SetChainRules(0,3).Ok&&!v.SetChainRules(2,4).Ok&&
+            v.DryRule==0&&v.WetRule==2&&held.SequenceEqual(ValleyStore.Encode(v)),"Vorgabe während der Zusage");
         WorldDecisionTests.Drain(v);
         Check(!v.Selling&&v.SetWetRule(0).Ok&&v.RegionalShortage==0&&v.SetWetRule(2).Ok&&v.RegionalShortage==10,"Regelwechsel nach der Übergabe");
+        var later=Reload(v);
+        Check(later.SetChainRules(2,3).Ok&&later.DryRule==2&&later.WetRule==3&&Reload(later).WetRule==3&&later.SetChainRules(0,0).Ok&&later.RegionalShortage==0,"Vorgabe nach der Übergabe");
         Console.WriteLine($"OK DAUERREGEN ZUSAGE · Salat +{v.Scarcity("lettuce")} % am Hofstand zugesagt, Regel bis zur Übergabe gesperrt, danach frei");
     }
 
@@ -119,7 +124,9 @@ public static class WetTests
             chain.Links.All(l=>l.Level==0&&l.Title!=""&&l.Value!=""&&l.Figure!=""&&l.Cause!=""&&l.Advice!=""&&l.Action!=""),"Ruhige Kette");
         Check(string.Join(",",chain.Links.Select(l=>l.Key))=="weather,ground,roots,drain,rot,grade,yield,supply,price,mood,profit,relations","Reihenfolge der Glieder");
         Check(!v.DrainOffer(1).Ok&&!v.LayDrainage(1).Ok&&v.WetHeadline()==""&&v.ChainHeadline()==""&&v.Scarcity("lettuce")==0&&v.WetResult()==(0,0,0),"Vorschau ohne Beet und ohne Regen");
-        Check(v.S.Wet==null&&saved.SequenceEqual(ValleyStore.Encode(v)),"Nur lesen verändert den Hof");
+        Check(v.LeadingChain=="drought"&&v.Chain("wet").Key=="wet"&&v.Chain("drought").Key=="drought"&&v.Chain("").Key=="drought"&&
+            v.SetChainRules(DryLedger.DefaultRule,WetLedger.DefaultRule).Ok&&!v.SetChainRules(4,0).Ok&&!v.SetChainRules(0,-1).Ok,"Ketten nach Namen und Vorgabe ohne Änderung");
+        Check(v.S.Wet==null&&v.S.Dry==null&&saved.SequenceEqual(ValleyStore.Encode(v)),"Nur lesen verändert den Hof");
         Check(v.SetWetRule(1).Ok&&v.S.Wet==null&&!v.SetWetRule(4).Ok&&!v.SetWetRule(-1).Ok,"Regelgrenzen");
         Check(v.SetWetRule(3).Ok&&v.WetRule==3&&Reload(v).WetRule==3&&v.SetWetRule(0).Ok&&Reload(v).WetRule==0&&v.DryRule==1,"Regel bleibt gespeichert");
         void Broken(Action<WetLedger> edit,string what){
@@ -173,7 +180,7 @@ public static class WetTests
         SoilKind Kind(Cell c)=>ClimateGrid.GroundAt(a.S.Seed,c);
         Check(Kind(clay)==SoilKind.Ton&&Kind(wall)==SoilKind.Ton&&Kind(sand)==SoilKind.Sand&&Kind(loam) is SoilKind.Lehm or SoilKind.Humus&&
             Kind(leaf) is SoilKind.Lehm or SoilKind.Humus&&!Perishable("carrot")&&Perishable("lettuce")&&Perishable("tomato")&&
-            Planting.For(Bed(a,wall)).Yield>=2,"Bodenarten, Haltbarkeit und Ertrag laut Katalog");
+            Planting.For(Bed(a,wall)).Yield>=2&&a.BedSoil(Bed(a,clay))=="Ton"&&a.BedSoil(Bed(a,sand))=="Sand"&&a.BedSoil(Bed(a,loam)) is "Lehm" or "Humus","Bodenarten, Haltbarkeit und Ertrag laut Katalog");
         HashSet<Cell> drained=[];
         int Expect(Cell c)=>Stages(Kind(c),a.FloraAt(c).Compaction>74,Perishable(Bed(a,c).Crop),drained.Contains(c));
         Check(cells.All(c=>a.DrainageOf(Bed(a,c))==Expect(c)&&b.DrainageOf(Bed(b,c))==Expect(c))&&Expect(clay)==0&&Expect(wall)==0&&Expect(loam)==1&&Expect(sand)==2&&Expect(leaf)==0,

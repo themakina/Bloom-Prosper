@@ -72,8 +72,9 @@ public sealed record DrainageOffer(int Beds,decimal Cost,int Room,IReadOnlyList<
     internal int Revision {get;init;}
     internal decimal Cash {get;init;}
     // Dasselbe Angebot am selben Stand des Hofes. Die Liste zählt nach Inhalt, nicht nach Objekt.
-    internal bool Same(DrainageOffer? o)=>o!=null&&Beds==o.Beds&&Cost==o.Cost&&Room==o.Room&&Reason==o.Reason&&
+    public bool Equals(DrainageOffer? o)=>o is not null&&Beds==o.Beds&&Cost==o.Cost&&Room==o.Room&&Reason==o.Reason&&
         Day==o.Day&&Revision==o.Revision&&Cash==o.Cash&&Sites.SequenceEqual(o.Sites);
+    public override int GetHashCode()=>HashCode.Combine(Beds,Cost,Room,Reason,Day,Revision,Cash,Sites.Count);
 }
 
 public sealed partial class Valley
@@ -91,22 +92,36 @@ public sealed partial class Valley
     int WetGap=>S.Wet?.Gap??0;
     // Vertrauen und Stimmung der Haushalte gelten, sobald eine der beiden Wetterregeln Folgen hat.
     bool ChainRules=>DryRule>0||WetRule>0;
+    // Die Kette, deren Lage der Talbote zuerst nennt. Bei ruhiger Lage die Trockenheit.
+    public string LeadingChain=>WetHeadline() is {Length:>0} wet&&ChainHeadline()==wet?"wet":"drought";
+    public CausalChain Chain(string key)=>key=="wet"?WetChain():DroughtChain();
     // Die Ursache der größeren Lücke bestimmt, wie tief ein leer ausgegangener Haushalt das Vertrauen senkt.
     int Grudge=>DryLedger.GrudgeOf(DryGap>=WetGap?DryRule:WetRule);
 
+    // Wie bei den Trockenperioden: Eine laufende Zusage muss nach dem Laden denselben Preis ergeben.
+    bool WetRuleBound=>Selling&&(S.Wet is {Shortage:>0}||S.Dry is {} trust&&trust.Trust.Any(t=>t!=0));
     public Result SetWetRule(int level)
     {
         if(level is <0 or >3)return No("Unbekannte Regelstufe.");
         if(level==WetRule)return Yes("Dauerregen · "+DryRuleNames[level]);
-        // Wie bei den Trockenperioden: Eine laufende Zusage muss nach dem Laden denselben Preis ergeben.
-        if(Selling&&(S.Wet is {Shortage:>0}||S.Dry is {} trust&&trust.Trust.Any(t=>t!=0)))
-            return No("Schließe zuerst den laufenden Verkauf ab. Die Regel beeinflusst die Zusage.");
+        if(WetRuleBound)return No(RuleBound);
         var w=S.Wet??=new();
         w.Rule=level;
         // Wie bei der Trockenheit: Die Lücke gilt sofort höchstens bis zur Grenze der neuen Stufe.
         if(level>0)w.Shortage=Math.Min(w.Shortage,w.Limit);
         Revision++;
         return Yes("Dauerregen · "+DryRuleNames[level]+(level==0?" · ohne Folgen für Hof und Markt":""));
+    }
+
+    // Beide Wetterregeln in einem Schritt, damit eine Vorgabe der Spielregeln ganz oder gar nicht gilt.
+    public Result SetChainRules(int dry,int wet)
+    {
+        if(dry is <0 or >3||wet is <0 or >3)return No("Unbekannte Regelstufe.");
+        // Erst prüfen, dann setzen: Während einer Zusage bleibt jede der beiden Regeln gesperrt.
+        if(dry!=DryRule&&DryRuleBound||wet!=WetRule&&WetRuleBound)return No(RuleBound);
+        SetDryRule(dry);
+        SetWetRule(wet);
+        return Yes($"Trockenperioden · {DryRuleNames[dry]}   ·   Dauerregen · {DryRuleNames[wet]}");
     }
 
     // Verderbliche Ware fehlt im Tal zuerst. Verarbeitete Ware folgt ihrer Zutat zur Hälfte.
@@ -131,6 +146,10 @@ public sealed partial class Valley
         if(t.Crop!=""&&ShelfLife(t.Crop)<=WetLedger.Perishable)stages--;
         return Math.Min(3,Math.Max(0,stages)+(Drained(t.Id)?2:0));
     }
+    public string BedSoil(Tile t)=>By(t.Id) is {} site?ClimateGrid.GroundAt(S.Seed,CentreOf(site)) switch{
+        SoilKind.Sand=>"Sand",SoilKind.Humus=>"Humus",SoilKind.Ton=>"Ton",_=>"Lehm"}:"";
+    // Ab welcher Stufe sich im Beet Wasser staut, in Worten für Pflanzenverlauf und Angebot.
+    public static string ToleranceName(int stages)=>stages switch{<=0=>"ab nassen Tagen",1=>"ab Dauerregen",2=>"erst bei Land unter",_=>"gar nicht"};
     // Steht das Beet bei diesem Wasserstand heute im Wasser?
     public bool Waterlogged(Tile t,int water)=>S.Wet is {Rule:>0,Stage:>0} w&&t.Crop!=""&&water>=WetLedger.Soggy&&Outdoors(t)&&w.Stage>DrainageOf(t);
     public bool Waterlogged(Tile t)=>Waterlogged(t,Game.Moisture(t));
@@ -216,7 +235,7 @@ public sealed partial class Valley
     {
         if(quote==null)return No("Wähle die Beete erneut.");
         var offer=DrainOffer(quote.Beds);
-        if(!offer.Same(quote))return No("Die Beete oder die Kasse haben sich geändert. Prüfe das Angebot erneut.");
+        if(offer!=quote)return No("Die Beete oder die Kasse haben sich geändert. Prüfe das Angebot erneut.");
         if(!offer.Ok)return No(offer.Reason);
         var w=S.Wet??=new();
         Pay("Drainage",offer.Cost);

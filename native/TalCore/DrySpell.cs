@@ -107,14 +107,15 @@ public sealed partial class Valley
     public (decimal Need,decimal Supply) WaterBalance=>
         (F.Tiles.Where(t=>t.Crop!="").Sum(t=>(decimal)S.Water.Need(t)),S.Water.Well+S.Water.Can+S.Water.Reserve);
 
+    const string RuleBound="Schließe zuerst den laufenden Verkauf ab. Die Regel beeinflusst die Zusage.";
+    // A live route must still reprice to its signed manifest after a reload.
+    bool DryRuleBound=>Selling&&S.Dry is {} active&&(active.Shortage>0||
+        Trip is {Target:Village,Returning:false}&&active.Trust.Any(t=>t!=0));
     public Result SetDryRule(int level)
     {
         if(level is <0 or >3)return No("Unbekannte Regelstufe.");
         if(level==DryRule)return Yes("Trockenperioden · "+DryRuleNames[level]);
-        // A live route must still reprice to its signed manifest after a reload.
-        if(Selling&&S.Dry is {} active&&(active.Shortage>0||
-            Trip is {Target:Village,Returning:false}&&active.Trust.Any(t=>t!=0)))
-            return No("Schließe zuerst den laufenden Verkauf ab. Die Regel beeinflusst die Zusage.");
+        if(DryRuleBound)return No(RuleBound);
         var d=S.Dry??=new();
         if(d.Table<100)d.SupplyRule??=d.Rule;
         d.Rule=level;
