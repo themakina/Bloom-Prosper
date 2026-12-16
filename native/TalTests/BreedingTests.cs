@@ -145,7 +145,10 @@ static class BreedingTests
             v.TraitsOf("radish") is {Taste:2,Own:false}&&v.BreedingRecord().Lines==0,"Handelssaat ohne Zuchtbuch");
         Ripen(v,a,2);
         int units=v.Game.HarvestUnits(Bed(v,a)),source=Bed(v,a).Id;
-        Work(v,v.Order("save_seed",a));
+        var preview=v.ActionsAt(source).Single(x=>x.Key=="save_seed");
+        Check(preview.Ready&&preview.Effect.Contains($"{units} Saatportionen")&&v.Player.Jobs.Count==0,
+            "Handgriff nennt den tatsächlichen Ertrag vor der Buchung");
+        Work(v,v.Perform(source,"save_seed"));
         Check(v.Message.Contains("2 Saatportionen")&&v.Message.Contains("Neue Linie")&&v.Message.Contains("Selbstung"),"Meldung · "+v.Message);
         v=Reload(v);
         var line=v.SeedLines("pea").Single();
@@ -279,6 +282,22 @@ static class BreedingTests
         Check(first[c0]==days&&first[c4]==days-1&&first[c5]==days+1&&first[c1]==days,"Reifezeit · "+string.Join(",",all.Select(c=>first.GetValueOrDefault(c))));
         int Units(Cell c)=>v.Game.HarvestUnits(Bed(v,c));
         Check(Units(c0)==2&&Units(c1)==3&&Units(c2)==3&&Units(c3)==1&&Units(c4)==2&&Units(c7)==1,"Ertrag der ersten Ernte");
+        // Derselbe Trockenstress darf bei einer schwachen Linie keine
+        // Phantomverluste und bei einer starken keine Extraeinheit erzeugen.
+        var stress=Reload(v);
+        Ok(stress.SetDryRule(2));
+        foreach(var c in new[]{c1,c3})stress.History(Bed(stress,c))!.Thirst=6;
+        var high=Bed(stress,c1);
+        var low=Bed(stress,c3);
+        Check(stress.Game.HarvestUnits(high)==1&&stress.DryLoss(high)==2&&
+              stress.Game.HarvestUnits(low)==1&&stress.DryLoss(low)==0,"Tatsächliche Einbuße je Linie");
+        int lost=stress.S.Dry!.Lost;
+        Ok(stress.Order("harvest",c1));
+        stress=Reload(stress);Done(stress);
+        Work(stress,stress.Order("harvest",c3));
+        Check(stress.S.Dry!.Lost==lost+2&&stress.Stock==2&&stress.S.Lots.Select(l=>l.Line).ToHashSet().SetEquals([rich.Id,poor.Id]),
+            "Mindesternte, Verlust und Herkunft nach Laden");
+        Console.WriteLine("OK LINIENERTRAG · Sechs Stressnächte, zwei Linien, Mindesternte je ein Stück, tatsächlicher Verlust zwei und null, Herkunft nach Laden");
         int dense=Units(c6);
         Check(dense==Planting.For(Bed(v,c6)).Yield+1-(Bed(v,c6).Soil.Deficit?1:0)&&dense>=3,"Dichtsaat");
         foreach(var c in new[]{c0,c1,c2,c3,c4,c5,c6}){

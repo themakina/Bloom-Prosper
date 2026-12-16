@@ -176,9 +176,10 @@ public sealed partial class Valley
         if(bed.Crop==""){
             if(Content.Crop(seed)&&Planting.Valid(density)){
                 var good=Content.Goods[seed];var pattern=Planting.For(good,density);
+                var source=SeedPlan(seed,density);
                 yield return new("sow",good.Name+" säen",()=>Order("sow",b.At,seed,density),
                     ()=>(pattern.Plants==1?"1 Platz":$"{pattern.Plants} Plätze")+$" · reif nach {good.Days} Tagen"){
-                    Needs=$"{pattern.Portions} × Saat",Lead=true};
+                    Needs=source.Line>0?$"{pattern.Portions} × {source.Name}":$"{pattern.Portions} × Saat",Lead=true};
             }
             yield break;
         }

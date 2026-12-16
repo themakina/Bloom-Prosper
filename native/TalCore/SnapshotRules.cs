@@ -93,6 +93,7 @@ internal static class SnapshotRules
                 a.Dispatch=valley.Allocate(sale.K,sale.Q,sale.Units);
         Require(s.Disconnected==null||s.Disconnected.All(i=>valley.By(i) is {} site&&Valley.ControlFor(site)!=null),"Schaltzustände");
         Require(valley.ValidRetail(),"Fachmarkt, Ladung oder Einkaufsbeleg");
+        Require(valley.ValidStaff(),"Personal, Schicht oder Lohnzettel");
         Require(s.Intelligence==null||s.Intelligence.Valid(s),"Bloom Intelligence, Rechte oder Verhandlungsverlauf");
         Require(s.Dry==null||s.Dry.Valid(s.Farm.Day),"Trockenperiode, Grundwasser oder Kundenvertrauen");
         ValidatePeople(valley, original, sites);
@@ -279,7 +280,8 @@ internal static class SnapshotRules
                 Require(job.WakeDay==0||job.Tool=="rest","Unpassende Weckzeit");
                 Require(!job.Cents||job.Tool=="sell"&&job.Request==0,"Preisart");
                 Require(!job.Direct||job.Tool=="sell"&&job.UnitPrice>0,"Direktzusage");
-                Require(job.UnitPrice==0||job.Cents&&Euro.Valid(job.UnitPrice)&&job.UnitPrice<=200,"Stückpreis");
+                Require(job.BidPoints==0||job.Direct&&job.BidPoints>0,"Gebotsfaktor ohne Direktzusage");
+                Require(job.UnitPrice==0||job.Cents&&Euro.Valid(job.UnitPrice)&&job.UnitPrice<=StandPricing.MaxUnit,"Stückpreis");
                 Require(job.Agreed==0||Euro.Valid(job.Agreed)&&job.Tool=="sell"&&job.Request==0&&job.Agreed>0&&(job.Direct||job.Agreed<=200)&&v.F.Day>=2,"Festpreis");
                 Require(job.Tool=="sow"?Planting.Valid(job.Density):job.Density==0,"Abstand im Auftrag");
                 if(Valley.Shipping(job.Tool)){
@@ -402,7 +404,7 @@ internal static class SnapshotRules
         }
         var seller = v.Player.Jobs.Contains(sale) ? v.Player : v.Helper;
         Require(waiting.Length == 1 && waiting[0].Id == sale.Buyer && (sale.Request==0 ? waiting[0].Wallet >= price : v.MatchesRequest(sale)) &&
-                waiting[0].Jobs[0] == new TaskOrder("meet", v.Counter(stall), stall.Id){Request=sale.Request,Agreed=sale.Agreed,UnitPrice=sale.UnitPrice} &&
+                waiting[0].Jobs[0] == new TaskOrder("meet", v.Counter(stall), stall.Id){Request=sale.Request,Agreed=sale.Agreed,UnitPrice=sale.UnitPrice,BidPoints=sale.BidPoints} &&
                 (seller.Jobs[0].Tool=="load" || seller.Work == 0 || waiting[0].Next == null && waiting[0].At == waiting[0].Jobs[0].Goal), "Kaufzusage");
     }
 }

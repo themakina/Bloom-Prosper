@@ -9,6 +9,8 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int WakeDay {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal Agreed {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Direct {get;init;}
+    // Total quoted percentage on both sides of the agreement. Zero denotes a legacy price.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int BidPoints {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Cents {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal UnitPrice {get;init;}
     // Null retains the full reservoir for existing saves. Zero means just the crop's current demand.
@@ -58,6 +60,7 @@ public sealed record Trade(int Stall,int Buyer,string K,int Q,int Units,decimal 
     public int Request {get;init;}
     public decimal UnitPrice {get;init;}
     public int SelectedBuyer {get;init;}
+    internal int BidPoints {get;init;}
 }
 public sealed partial class Valley
 {
@@ -125,6 +128,7 @@ public sealed partial class Valley
         if(!at.Inside&&(tool!="walk"||!Hall.Contains(at)))return No("Außerhalb der Region.");
         var obj=At(at);
         if(obj?.Kind=="apple")tool=tool switch{"harvest"=>"pick","water"=>"roots",_=>tool};
+        if(StaffClaim(tool,obj,jobs) is {} claim)return No(claim);
         TaskOrder job;
         switch(tool){
             case "mow":case "prune":case "nurse":
@@ -332,7 +336,7 @@ public sealed partial class Valley
     }
     List<TaskOrder> DeliveryJobs(Trade t)=>[
         new("load",Home.Door,Home.Id,t.K,t.Q,t.Units,t.Buyer){Request=t.Request},
-        new("sell",By(t.Stall)!.Door,t.Stall,t.K,t.Q,t.Units,t.Buyer){Request=t.Request,Cents=t.Request==0,UnitPrice=t.UnitPrice,Direct=t.UnitPrice>0}
+        new("sell",By(t.Stall)!.Door,t.Stall,t.K,t.Q,t.Units,t.Buyer){Request=t.Request,Cents=t.Request==0,UnitPrice=t.UnitPrice,Direct=t.UnitPrice>0,BidPoints=t.BidPoints}
     ];
     public Result Ship(Trade offer){
         var t=offer.SelectedBuyer!=0?PersonalOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice,offer.SelectedBuyer):offer.UnitPrice!=0?StandOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice):offer.Request==0?Offer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff):RequestQuote(offer.Staff);
@@ -343,8 +347,8 @@ public sealed partial class Valley
         if(dispatch.Count!=t.Units)return No("Diese Menge ist nicht mehr frei.");
         seller.Dispatch=dispatch;
         var shop=By(t.Stall)!;
-        var buyer=S.People[t.Buyer];buyer.Road.Clear();buyer.Jobs.Clear();
-        buyer.Jobs.Add(new("meet",Counter(shop),shop.Id){Request=t.Request,UnitPrice=t.UnitPrice});buyer.Rest=0;
+        var buyer=S.People[t.Buyer];
+        ArrangeHandover(buyer,new("meet",Counter(shop),shop.Id){Request=t.Request,UnitPrice=t.UnitPrice,BidPoints=t.BidPoints});
         seller.Jobs.AddRange(DeliveryJobs(t));
         if(t.Staff)S.Trips++;
         Revision++;return Yes($"{buyer.Name} erwartet {t.Units} × {Valley.Content.Goods[t.K].Name} für {Euro.Show(t.Price)}.");
@@ -459,8 +463,8 @@ public sealed partial class Valley
         if(j.Tool=="sow"&&By(j.Id)!.Kind=="glass")b.Age=1;
         if(j.Tool=="sow")Quicken(b,false);
         if(j.Tool=="harvest"){
-            Quicken(b,true);
             if(parched>0&&S.Dry is {} dry)dry.Lost=Math.Min(DryLedger.Counter,dry.Lost+parched);
+            Quicken(b,true);
             Stubble(b);
             RecordHarvest(crop,quality,harvested);
             int days=ShelfLife(crop);
@@ -488,6 +492,7 @@ public sealed partial class Valley
                 if(person==Helper&&!HelperPresent||person==Player&&asleep)continue;
                 Step(person,dt);
             }
+            StepCrew(dt);
             double clock=F.Minutes;
             F.Minutes+=dt*ClockRate;F.Played+=dt;
             VillageShoppingBetween(clock,F.Minutes);
@@ -595,6 +600,7 @@ public sealed partial class Valley
         return CloseDate(false);
     }
     Result CloseDate(bool midnight){
+        StaffNight();
         int season=F.Season;
         // Whatever the day has earned is entered under its own date before the books turn.
         ReviewHonours();

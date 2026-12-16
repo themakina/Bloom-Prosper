@@ -27,11 +27,12 @@ public sealed partial class Valley
         if(History(tile) is not {} r)return default;
         var settings=Nature;
         bool yield=settings.Damage>0;
-        // Trockenstress und Dauerschaden treffen dieselbe Ernte nur einmal: Es gilt die größere Folge.
+        // Die Linie verschiebt den möglichen Ertrag. Bei überlappenden Schäden
+        // gilt der stärkere Verlust, die Mindesternte schützt der Anbaukern.
         var (missing,grade)=DryToll(tile);
-        // The line's yield and its growth pause are heritable and apply at every nature level.
         return new(Max(yield?r.Missing:0,missing)-BredYield(tile,r),grade<0?grade:yield?r.GradeChange:0,
-            settings.Climate>0||DryRule>0?r.Consumption:0,r.Last==F.Day&&(settings.Climate>0&&r.Delayed||r.Held==F.Day));
+            settings.Climate>0||DryRule>0?r.Consumption:0,
+            r.Last==F.Day&&(settings.Climate>0&&r.Delayed||r.Held==F.Day));
     }
 
     public static Cell CentreOf(Site b)=>new((int)Floor(b.X),(int)Floor(b.Z));

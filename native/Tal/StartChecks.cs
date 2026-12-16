@@ -77,6 +77,22 @@ public partial class Main
         NoteTime=0;yield return 0;yield return 0;
         Hit("Nächster Schritt");yield return 0;yield return 0;
         Must(Panel=="seeds"&&!V.Busy&&bed.Crop=="","Der Einstieg sät nicht selbst");
+        var beforeBank=ValleyStore.Encode(V);
+        Hit("Saatgutbank");yield return 0;yield return 0;
+        Must(Panel=="seedbank"&&Valley.SeedCrop(Ui.SeedBankView.Crop),"Saatgutbank aus dem Saatmenü");
+        int seedTabs=0;
+        foreach(string tab in new[]{"Merkmale","Stammbaum","Zuchthistorie","Kreuzen"}){
+            Hit("Zucht "+tab);yield return 0;yield return 0;
+            Must(Ui.SeedBankView.Tab==seedTabs++,"Angezeigte Zuchtseite "+tab);
+            Ui.AuditPremium();
+        }
+        Hit("Zur Aussaat");yield return 0;yield return 0;
+        Must(Panel=="seeds"&&beforeBank.SequenceEqual(ValleyStore.Encode(V)),"Saat ansehen und zurück ohne Buchung");
+        GD.Print("OK SAATGUTBANK 3D · Saatmenü, Merkmale, Stammbaum, Historie, Kreuzen und Rückkehr · unveränderter Hof");
+        Must(Valley.SeedCrop(Crop)&&Ui.HasAction(Valley.Content.Goods[Crop].Name),"Gewählte Saat bleibt sichtbar");
+        for(int page=0;page<CropsList.Length&&!Ui.HasAction("Radieschen")&&Ui.HasAction("Saat zurück");page++){
+            Hit("Saat zurück");yield return 0;yield return 0;
+        }
         string tip=Ui.TipFor("Radieschen");
         Must(tip.Contains("reif nach 2 Nächten")&&tip.Contains("Bodenfeuchte")&&tip.Contains("Saatportionen frei"),"Kurzinfo der Saatzeile · "+tip);
         Hit("Radieschen");yield return 0;yield return 0;
@@ -111,7 +127,7 @@ public partial class Main
         // Geführt: Die Probe kennt nur den Zeiger. Sie weiß nichts über Werkzeuge, Fenster oder Reihenfolge.
         LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;
         Hit("Einstieg zeigen");yield return 0;yield return 0;
-        Must(Ui.Guided&&V.F.Money==32&&!V.Busy&&V.F.Tiles.Count==0&&Ui.Pointer is {Kind:Hud.AimKind.Control,Label:"Beete"}&&Ui.PointerBounds.HasArea(),
+        Must(Ui.FirstSaleGuided&&V.F.Money==32&&!V.Busy&&V.F.Tiles.Count==0&&Ui.Pointer is {Kind:Hud.AimKind.Control,Label:"Beete"}&&Ui.PointerBounds.HasArea(),
             "Lernweg markiert die erste Schaltfläche");
         regions+=Ui.AuditPremium();
         // Ein fremdes Fenster verdeckt das Ziel. Dann zeigt der Zeiger auf dessen Schließen.

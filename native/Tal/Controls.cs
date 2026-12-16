@@ -21,7 +21,7 @@ public partial class Hud
         App.Seed.Visible&&App.Seed.GetGlobalRect().HasPoint(p)||fields.Values.Any(f=>f.Visible&&f.GetGlobalRect().HasPoint(p));
     internal void DismissEdit(){GetViewport().GuiReleaseFocus();}
 
-    internal void OnMenuChanged(){if(Examining)CloseSheet();CloseList();watching=0;watchLife=0;ClearSeats();CloseMind();detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();}
+    internal void OnMenuChanged(){if(Examining)CloseSheet();CloseList();watching=0;watchLife=0;ClearSeats();CloseMind();soundOpen=false;detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();}
     void MakeTheme(){
         fieldTheme=new Theme{DefaultFont=Body,DefaultFontSize=Botanical.BodySize};
         StyleBoxFlat Surface(Color c,int r,int edge=0){
