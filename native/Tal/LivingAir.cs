@@ -17,11 +17,14 @@ internal sealed class LivingAir
     {
         string[] names=["Blütenstaub","Herbstlaub","Wildbienen","Falter"];
         for(int type=0;type<nodes.Length;type++){
+            // The compatibility renderer packs instance colour and custom
+            // data together. Without a colour of its own everything turns black.
             var data=new MultiMesh{
-                TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseCustomData=true,
+                TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseColors=true,UseCustomData=true,
                 Mesh=templates[type]??=Insect(type),InstanceCount=type switch{0=>416,1=>188,2=>52,_=>31},
                 VisibleInstanceCount=0
             };
+            for(int i=0;i<data.InstanceCount;i++)data.SetInstanceColor(i,Colors.White);
             nodes[type]=new MultiMeshInstance3D{
                 Name=names[type],Visible=false,Multimesh=data,ExtraCullMargin=6.6f,
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off

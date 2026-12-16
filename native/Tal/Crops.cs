@@ -119,6 +119,18 @@ public static partial class Crops
         return result;
     }
 
+    // What the leaf shader reads of a species at one growth stage. A young
+    // plant is shorter and swings faster.
+    internal static (float Give,byte Swing,byte Temper,float Period) Sway(string crop,int stage)
+    {
+        var plant=PlantMechanics.Of(crop);
+        float size=stage switch{1=>.26f,2=>.655f,3=>.875f,_=>1};
+        float period=.3f+(plant.Period-.3f)*Pow(size,.8f);
+        byte swing=(byte)Math.Clamp((int)Round(period*63.75f),1,255);
+        byte temper=(byte)((int)Round(plant.Spring*15)*16+(int)Round(plant.Leaf*15));
+        return (plant.Give,swing,temper,period);
+    }
+
     static V Dir(float a)=>new(Cos(a),0,Sin(a));
     static Color Tint(Color c,float b)=>new(Math.Clamp(c.R*b,0,1),Math.Clamp(c.G*b,0,1),Math.Clamp(c.B*b,0,1));
 
@@ -197,6 +209,7 @@ public static partial class Crops
             var data=new byte[positions.Count*4];
             foreach(var (first,end,profile) in blades)
                 for(int i=first;i<end;i++)data[i*4]=(byte)(profile+1);
+            if(swing!=0)for(int i=0;i<positions.Count;i++){data[i*4+2]=swing;data[i*4+3]=temper;}
             const int n=64;
             var sky=new float[n*n];
             for(int t=0;t<roots.Count;t++){
@@ -550,9 +563,12 @@ public static partial class Crops
         public ArrayMesh Grow(string key,int stage,int across,int deep,bool trained=false)
         {
             habit=key;
-            var spec=Valley.Atlas.Profiles[key];
-            flexibility=.049f-.022f*Math.Clamp(spec.Height/180f,0,1);
-            if(key is "pumpkin" or "zucchini" or "lettuce")flexibility*=.66f;
+            // The table that decides about wind damage also moves the plant:
+            // how far it gives, how slowly it swings and how freely its leaves play.
+            var sway=Sway(key,stage);
+            flexibility=sway.Give;
+            swing=sway.Swing;
+            temper=sway.Temper;
             for(int j=0;j<deep;j++)for(int i=0;i<across;i++){
                 // Changing the previous plant's geometry must never move its neighbours.
                 random=new Random(1451+variant*751+i*67+j*13);
