@@ -41,9 +41,11 @@ if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1])
 if(args.Contains("--start")){StartTests.Run();return;}
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}
 if(args.Contains("--sound")){SoundTests.Run();return;}
+if(args.Contains("--enterprise")){EnterpriseTests.Run();return;}
 CounselTests.Run();
 PrecisionTests.Run();
 FinanceTests.Run();
+EnterpriseTests.Run();
 GuideTests.Run();
 StartTests.Run();
 WaterBookTests.Run();

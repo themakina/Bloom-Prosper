@@ -46,6 +46,7 @@ public partial class Hud
             case Destination.ShowNight:OpenReview(2);break;
             case Destination.ShowHistory:OpenReview(1);break;
             case Destination.ShowChronicle:OpenChronicle();break;
+            case Destination.ShowEnterprise:OpenEnterprise();break;
             case Destination.ShowInventory:App.Open("supply");break;
             case Destination.ShowPlans:OpenFreight(6);break;
             case Destination.ShowBuyers:OpenFreight(4);break;

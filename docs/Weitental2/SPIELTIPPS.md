@@ -9,7 +9,7 @@
 | Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 ## Den Sommergarten erkunden
@@ -312,6 +312,26 @@ Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurück
 **Erst planen, später kaufen** · Eine Terrasse kostet 48 €. Mit den 32 € vom Start fehlen dir noch 16 €. Mit **Vormerken** sicherst du die Lage, bis deine Verkäufe den Ausbau und die nächste Aussaat decken.
 
 **Einen Kredit prüfen** · Die Kreditfunktion ist anfangs ausgeschaltet. Öffne **J → Hofkasse → Kreditregeln**. Wenn du Kredite aktivierst, vergleiche im **Ratenplan** die Fälligkeiten mit der erwarteten Ernte. **Angebot prüfen** zeigt den Vertrag. Erst **Kredit verbindlich aufnehmen** schließt ihn ab. Die Raten werden automatisch abgebucht.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Was verdient der Hof?
+
+**In Entwicklung auf main.** Öffne **J → Betrieb**. Das Fenster **Betriebsrechnung** rechnet aus deinen Buchungen vor, was der Hof verdient. Es hat vier Seiten und bucht selbst nichts. Preise, Kasse und Spielregeln bleiben, wie sie sind.
+
+**Warum bringt ein Produkt Gewinn oder Verlust?** · Die Seite **Produkte** führt jedes verkaufte Erzeugnis mit Menge, Erlös, Herstellkosten, Verkaufslohn und Deckungsbeitrag. Oben wählst du den Zeitraum: **Heute**, **7 Tage**, **28 Tage** oder **112 Tage**. Klicke bei einem Produkt auf **Warum?**. Du siehst, aus welchen Posten seine Kosten bestehen, welcher der größte ist und welche Verkäufe dahinterstehen.
+
+Ein Beispiel vom ersten Tag: Die Portion Saatgut für ein Radieschen hat 4,00 € gekostet. Verkaufst du das Radieschen selbst für 11,26 €, bleibt ein Deckungsbeitrag von 7,26 €. Bringt Mira dasselbe einzelne Radieschen für 18 € Schichtlohn zum Markt, macht es rund 10 € Verlust. Fährt sie in einer Schicht mehrere Lieferungen, verteilt sich ihr Lohn auf alle Stücke.
+
+**Wann wird ein Einkauf zu Kosten?** · Saatgut, Kompost, Futter und Gebinde sind nach dem Kauf Vorrat. Zu Kosten werden sie erst, wenn du sie verbrauchst. Dann wandern sie auf das Beet, in den Stall oder an den Herd und mit der Ernte in die Ware. Im Ergebnis stehen sie an dem Tag, an dem die Ware verkauft wird. Verdirbt Ware oder verbrauchst du sie selbst, steht ihr Wert unter **Verderb und Eigenverbrauch**. Geschenktes Saatgut kostet nichts und senkt den Durchschnittspreis im Vorrat. Selbst gewonnenes Saatgut trägt die Kosten seines Beets.
+
+**Was zeigt die Seite Ergebnis?** · Sie rechnet den gewählten Zeitraum von oben nach unten ab: Erlöse, Wareneinsatz, Verkaufslohn, Deckungsbeitrag, Verderb und Eigenverbrauch, Lohn ohne Zuordnung, laufende Kosten, Abschreibungen und Kreditzinsen. Rechts erklärt **Vom Ergebnis zur Kasse**, warum sich die Kasse anders verändert hat als das Ergebnis. Ein neuer Hofstand kostet sofort Geld, belastet das Ergebnis aber nur mit seiner Abschreibung. Ein Kredit füllt die Kasse und ist kein Gewinn.
+
+**Bilanz und Anlagen** · Die **Bilanz** zeigt, was der Hof heute besitzt: Kasse, Vorräte zum Einkaufswert, Kosten auf Beet, im Stall und am Herd, Ware im Lager und Anlagen. Dem stehen der Kredit und das Eigenkapital gegenüber. Das Eigenkapital beginnt mit der Eröffnungsbilanz und verändert sich um das Ergebnis jedes Tages. **Anlagen** führt Gebäude, Kühltechnik, Geräte, Obstbäume und Tiere mit Kauftag, Anschaffung, Abschreibung, Zeitwert und Restdauer. Der Kaufpreis verteilt sich gleichmäßig auf die Nutzungsdauer. Ein Gebäude hält zehn Jahre, ein Gerät fünf. Grundstücke verlieren keinen Wert.
+
+**Löhne** · Miras Schichtlohn verteilt sich als Verkaufslohn auf die Stücke, die sie an diesem Tag verkauft hat. Der Lohn von Angestellten wird je Schicht einmal gebucht. Jede erledigte Arbeit trägt ihren Anteil auf das Beet oder in die Ernte. Zeit ohne Aufgabe und Prämien bleiben **Lohn ohne Zuordnung**.
+
+**Ältere Spielstände** · Ein Spielstand aus einer älteren Version erhält beim Laden eine Eröffnungsbilanz zum Morgen dieses Tages. Vorräte stehen darin zum Listenpreis, Gebäude zum Kaufpreis abzüglich der Abschreibung für ihr Alter. Die Zeit davor kann die Betriebsrechnung nicht nachrechnen.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
