@@ -143,6 +143,15 @@ public partial class Hud
             if(App.Act(V.FetchItem(rackKey,rackCount,back)))View.Track(V.Player);
         }
     }
+    // The line at the single till in words. Empty while the farm neither waits nor keeps anyone waiting.
+    internal string TillLineNote(){
+        var line=V.TillLine;int place=V.TillPlace(0);
+        if(place>0)return $"Platz {place+1} in der Schlange · {S.People[line[place-1]].Name} ist vor dir. Du rückst automatisch auf.";
+        if(place==0&&line.Count>1)return $"{S.People[line[1]].Name} wartet hinter dir und geht nach einer Weile ohne Einkauf.";
+        if(place<0&&line.Count==1)return $"{S.People[line[0]].Name} bezahlt gerade. Mit Ware stellst du dich hinten an.";
+        if(place<0&&line.Count>1)return $"{line.Count} Kunden stehen an der Kasse an. Mit Ware stellst du dich hinten an.";
+        return "";
+    }
     void TillPanel(){
         var cart=V.Cart;
         var q=V.TillQuote(cartTarget);
@@ -159,9 +168,16 @@ public partial class Hud
         T($"{Euro.Show(q.Cost)}    ·    Rest {Euro.Show(F.Money-q.Cost)}",Left,517,cart==null?Span:232,16,Ink);
         if(cart!=null)Button(Left+237,499,110,33,cart.Limit is {} cap?Euro.Show(cap):"Limit",ChooseLimit,cart.Limit!=null,!Walking,size:14,control:"Kassenlimit",advice:Walking?"Beende den Weg zuerst.":"Betrag für den Wagen festlegen oder lösen.");
         bool here=V.Player.At==V.Hall.Checkout&&!Walking;
-        Hint(Walking?"Noch unterwegs. Bezahlen erst an der Kasse.":q.Block!=""?q.Block:"Die bezahlte Ware wartet an der Ausgabe. Transport ist ein eigener Schritt.",Left,544,Span,q.Block!=""?Rust:Fade,15,18);
+        string line=TillLineNote();
+        bool waiting=V.TillPlace(0)>0;
+        Hint(waiting?line:Walking?"Noch unterwegs. Bezahlen erst an der Kasse.":q.Block!=""?q.Block:line!=""?line:
+            "Die bezahlte Ware wartet an der Ausgabe. Transport ist ein eigener Schritt.",Left,544,Span,q.Block!=""&&!waiting?Rust:Fade,15,18);
         if(q.Lines.Length==0)Button(Left,590,Span,41,"Zu den Regalen",()=>SelectHall(1),true);
-        else if(!here)Button(Left,590,Span,41,"Zur Kasse gehen",()=>WalkShop(V.Hall.Checkout),true,!Walking,control:"Kassenweg",advice:Walking?"Die Person ist noch unterwegs.":"Zur Kasse gehen. Du bezahlst erst nach deiner Bestätigung.");
+        else if(waiting)Button(Left,590,Span,41,"Schlange verlassen",()=>{
+            V.Cancel();App.Act(Result.Yes("Du hast die Schlange verlassen. Deine Ware bleibt im Wagen."));
+        },control:"Schlange verlassen",advice:"Gibt deinen Platz frei. Du kannst dich später wieder anstellen.");
+        else if(!here)Button(Left,590,Span,41,"Zur Kasse gehen",()=>WalkShop(V.Hall.Checkout),true,!Walking,control:"Kassenweg",advice:Walking?"Die Person ist noch unterwegs.":
+            V.TillLine.Count>0?"Zur Kasse gehen. Du stellst dich hinten an und bezahlst erst nach deiner Bestätigung.":"Zur Kasse gehen. Du bezahlst erst nach deiner Bestätigung.");
         else Button(Left,590,Span,41,"Bezahlen   ·   "+Euro.Show(q.Cost),()=>{
             if(!App.Act(V.PayAtTill(q),true))return;
             if(App.Sound)App.Audio.Delivery();

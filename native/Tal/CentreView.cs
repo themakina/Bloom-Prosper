@@ -247,8 +247,9 @@ internal partial class CentreView:Node3D
         Signs(v,camera,target);
         foreach(var lamp in lamps)lamp.LightEnergy=indoors?1.07f+.33f*(1-light):.31f+.99f*(1-light);
         bool sliding=false;
-        for(int i=0;i<2;i++){
-            var a=v.S.People[i];if(i==1&&!v.HelperPresent)continue;
+        // The glass doors open for the farm and for every customer from the village.
+        for(int i=0;i<v.S.People.Count;i++){
+            var a=v.S.People[i];if(i==1&&!v.HelperPresent||i>=2&&v.Indoors(a))continue;
             Vector3 p=ToLocal(WorldView.Locate(a));
             if(Math.Abs(p.X-43.5f)<2.57f&&Math.Abs(p.Z-2)<1.76f)sliding=true;
         }

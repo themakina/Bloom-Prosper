@@ -387,8 +387,15 @@ public partial class WorldView : Node3D
             person.Visible=(a!=v.Helper||v.HelperPresent)&&(a!=v.Player||!v.Sleeping)&&!v.Indoors(a);if(!person.Visible)continue;
             person.Place(this,person.WorkPosition(v,a));
             var companion=v.Companion(a);
+            // A household in the garden centre looks at its rack, at the till or at the customer ahead.
+            var guest=a.Id>=2?v.GuestOf(a.Id):null;
+            int place=v.TillPlace(a.Id);
             Vector3 direction=Vector3.Zero;
             if(a.Next is Cell next)direction=Grid(next)-person.Position;
+            else if(place==0&&a.Jobs.Count==0&&a.At==v.TillSpot(0))direction=Grid(v.Hall.Counter)-Grid(v.Hall.Checkout);
+            else if(place>0&&a.At==v.TillSpot(place))direction=Grid(v.TillSpot(place-1))-person.Position;
+            else if(guest is {Stop:>0,Leaving:false}&&a.Jobs.Count==0&&v.Hall.Bay(guest.Wanted[guest.Stop-1]) is {} rack&&rack.Access==a.At)
+                direction=Grid(rack.Shelf)-person.Position;
             else if(a.Jobs.FirstOrDefault()?.Tool is "sift" or "blend")direction=Locate(v.Home)+new Vector3(-2.19f,0,2.156f)-person.Position;
             else if(a.Jobs.FirstOrDefault() is {Tool:"take_pack" or "give_back"} pick)direction=Grid(v.Hall.Bay(pick.K).Shelf)-person.Position;
             else if(a.Jobs.FirstOrDefault()?.Tool=="collect_goods"&&v.PendingPurchase is {InHall:true})direction=Grid(v.Hall.World(43,9))-person.Position;
@@ -420,7 +427,8 @@ public partial class WorldView : Node3D
                 if(pose=="idle")pose="holding";
             }
             if(pose=="idle"&&job?.Tool is "sell" or "deliver" or "return" or "handout" or "recall" or "unload")pose="holding";
-            if(a.Shopping!=null)pose=a.Next==null?"holding":"carry";
+            bool basket=guest is {Basket.Count:>0};
+            if(a.Shopping!=null||basket)pose=a.Next==null?"holding":"carry";
             bool loaded=pose is "carry" or "load" or "sell" or "deliver" or "holding";
             bool pushing=mine&&v.HasBarrow&&(loaded||gathering);
             person.gatherAtBed=gathering&&pose=="harvest";
@@ -429,6 +437,7 @@ public partial class WorldView : Node3D
             person.Barrow(pushing,v.Map);
             if(a.Shopping is {} purchase)
                 person.Cargo(purchase.K,purchase.Units,purchase.Units>6);
+            else if(basket)person.MarketBasket(guest!.Basket);
             else if(carrying)person.Packages(order!,v.F.Up["bag"]>0||pushing);
             else if(job?.Tool=="collect_goods")person.Cargo("empty",0,v.F.Up["bag"]>0||pushing);
             else if(gathering||incoming!=null)

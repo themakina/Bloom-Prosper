@@ -43,6 +43,7 @@ static class HallTests
         ResumePurchase();
         SeasonalRange();
         VillageShoppers();
+        TillQueue();
         VillageDays();
         MixedBasket();
         FullAssortment();
@@ -238,7 +239,7 @@ static class HallTests
         Check(v.PlanSeed("pea",0,15) is {Free:11,Basket:2,Missing:2} d2&&d2.Target.Single()==new BasketLine("pea",4),"Wageninhalt");
         Console.WriteLine($"OK SAATBEDARF · {n} Vergleiche · {crops.Count} Kulturen, 4 Pflanzmuster, Rabatte, Packungen, Fracht, Reservierung");
     }
-    // BP-065.12 · Zierpflanzen wechseln mit der Pflanzzeit. Bezahlte Ware und der Wageninhalt bleiben.
+    // BP-065.12 · Ornamental plants follow the planting season. Paid goods and the cart keep their packs.
     static Valley OnDate(int season,int date){
         var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=500;
         while(v.F.Season!=season||v.F.Date<date)Accept(v.Finish());
@@ -280,68 +281,242 @@ static class HallTests
         Check(v.PendingPurchase!.Lines.Single() is {Units:1}&&v.PendingPurchase.Lines[0].Key==herb,"Wagen bezahlt");
         Console.WriteLine($"OK SAISONSORTIMENT · {Valley.RangeGoods[herb].Name} im Winter und {Valley.RangeGoods[shrub].Name} im Sommer nicht im Regal · Obstbäume ganzjährig · bezahlte Ware und Wageninhalt bleiben · Rundgang meldet den Saisongrund");
     }
-    // BP-065.10 · Dorfbewohner kaufen freie Packungen. Wer zuerst am Regal ist, bekommt den letzten Posten.
-    static (Valley v,string key) LastPack(){
+    // BP-065.10 · Households walk to the rack themselves. Whoever gets there first takes the last pack.
+    static bool Near(Agent a,Cell c,int cells)=>Math.Abs(a.At.X-c.X)+Math.Abs(a.At.Z-c.Z)<=cells;
+    static (Valley v,int who,string key) LastPack(){
         var v=Valley.Create(263);v.F.Money=1000;
         var (who,wanted)=v.VillageVisit(0);
-        Check(who>=2&&wanted.Length>0,"Dorfeinkauf geplant");
+        Check(who>=2&&wanted.Length==1,"Dorfeinkauf geplant");
         string key=wanted[0];
         Accept(v.Checkout(v.QuoteBasket([new(key,v.OnShelf(key)-1)])));
         Accept(v.SaveBasket([new(key,1)]));
         Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));
-        Check(v.F.Minutes<620&&v.OnShelf(key)==1&&v.VillageTakings==0,"letzter Posten vor dem Dorfeinkauf");
-        return (v,key);
+        Check(v.F.Minutes<620&&v.OnShelf(key)==1&&v.VillageTakings==0&&v.HallGuests.Count==0,"letzter Posten vor dem Dorfeinkauf");
+        return (v,who,key);
     }
     static void VillageShoppers(){
-        var (v,key)=LastPack();
+        var (v,who,key)=LastPack();
+        var rack=v.Hall.Bay(key).Access;
         v.F.Minutes=629.5;
+        Wait(v,()=>v.GuestOf(who)!=null);
+        Check(v.Whereabouts(v.S.People[who])=="Zum Regal im Fachmarkt"&&v.OnShelf(key)==1,"Haushalt bricht zum Fachmarkt auf");
+        // The household has almost reached the rack when the farm sends its own person.
+        Wait(v,()=>Near(v.S.People[who],rack,3));
         Accept(v.FetchItem(key,1));
+        Wait(v,()=>v.VillageHeld(key)==1);
+        Check(!v.Busy&&v.Message.Contains("war zuerst am Regal")&&v.Message.Contains("endet hier")&&v.InCart(key)==0&&
+              v.OnShelf(key)==0&&v.VillageBought(key)==0,"Regalweg endet beim Dorfeinkauf");
+        v=Reload(v);
+        // The pack lies in the household's basket. It counts as sold only at the till.
+        Invalid(v,x=>x.S.Retail!.Guests![0].Basket.Add("compost"));
+        Invalid(v,x=>x.S.Retail!.Guests![0].Basket.Add(key));
+        Invalid(v,x=>x.S.Retail!.Guests![0].Stop=3);
+        Invalid(v,x=>x.S.Retail!.Guests![0].Who=1);
+        Invalid(v,x=>x.S.Retail!.Guests!.Add(new(){Who=who,Wanted=[key]}));
+        Invalid(v,x=>x.S.Retail!.Guests=[]);
+        Invalid(v,x=>x.S.Retail!.Line=[]);
+        Invalid(v,x=>x.S.Retail!.Line=[who==2?3:2]);
+        Invalid(v,x=>x.S.Retail!.Line=[who,who]);
+        var day=Reload(v);
+        var called=Reload(v);
+        Wait(v,()=>v.TillPlace(who)==0);
+        var guest=v.S.People[who];
+        decimal unit=v.ShelfPrice(key,1),wallet=guest.Wallet;
+        Check(guest.At==v.Hall.Checkout&&v.Whereabouts(guest)=="An der Kasse"&&v.TillLine.Count==1&&v.VillageTakings==0,"Haushalt an der Kasse");
+        v=Reload(v);guest=v.S.People[who];
+        Invalid(v,x=>x.S.Retail!.Guests![0].Served=60);
         Wait(v,()=>v.VillageBought(key)==1);
-        // Der Haushalt ist zuerst da. Der Regalweg endet sofort und der Hof lässt sich in diesem Moment speichern.
-        Check(!v.Busy&&v.Message.Contains("war zuerst am Regal")&&v.Message.Contains("endet hier"),"Regalweg endet beim Dorfeinkauf");
-        v=Reload(v);Drain(v);v=Reload(v);
-        decimal unit=v.ShelfPrice(key,1);
-        Check(v.InCart(key)==0&&v.OnShelf(key)==0&&v.VillageBought(key)==1&&v.VillageTakings>=unit&&
-              v.S.Retail!.Capital==240+v.S.Retail.Shelves.Values.Sum(s=>s.Income)+v.VillageTakings,"Dorfbewohner war zuerst am Regal");
+        Check(guest.Wallet==wallet-unit&&v.VillageTakings==unit&&v.TillLine.Count==0&&v.GuestOf(who) is {Leaving:true}&&
+              v.OnShelf(key)==0&&v.VillageHeld(key)==0&&v.Whereabouts(guest)=="Mit Einkauf heim"&&
+              v.S.Retail!.Capital==240+v.S.Retail.Shelves.Values.Sum(s=>s.Income)+unit,"Haushalt bezahlt aus der eigenen Kasse");
+        v=Reload(v);
         Invalid(v,x=>x.S.Retail!.Shelves[key].Village++);
-        Invalid(v,x=>{x.S.Retail!.Shelves[key].VillageIncome+=1;x.S.Retail.Capital+=1;});
-        Check(!v.FetchItem(key,1).Ok,"leeres Regal");
-        var (w,same)=LastPack();
+        Invalid(v,x=>x.S.Retail!.Shelves[key].VillageIncome+=1);
+        Invalid(v,x=>x.S.Retail!.Shelves["pea"]=new(){Village=1,VillageIncome=x.ShelfPrice("pea",1)});
+        Wait(v,()=>v.GuestOf(who)==null);
+        Check(v.Indoors(v.S.People[who])&&v.HallGuests.Count==0,"Haushalt mit Einkauf zu Hause");
+        Accept(v.Finish());v=Reload(v);
+        Check(v.S.Retail!.Shelves[key].Restocked>0&&v.OnShelf(key)==v.S.Retail.Shelves[key].Restocked,"Nachschub am Morgen");
+        // The day ends while the pack is still in the basket. It is back on the rack in the morning.
+        Drain(day);
+        Check(day.VillageHeld(key)==1&&day.OnShelf(key)==0,"Packung im Korb am Abend");
+        Accept(day.Finish());day=Reload(day);
+        Check(day.HallGuests.Count==0&&day.TillLine.Count==0&&day.VillageBought(key)==0&&day.VillageHeld(key)==0&&
+              day.OnShelf(key)==1+day.S.Retail!.Shelves[key].Restocked&&
+              day.S.People[who].Jobs.Count==0,"Halle schließt mit dem Tag");
+        // A handover at the farm comes first. The basket stays in the hall.
+        var buyer=called.S.People[who];
+        buyer.Jobs.Clear();buyer.Road.Clear();buyer.Jobs.Add(new("meet",buyer.At,called.Market.Id));
+        called.Advance(.05);
+        Check(called.GuestOf(who)==null&&called.VillageHeld(key)==0&&called.OnShelf(key)==1,"Übergabe am Hof geht vor");
+        // Without a planned pick the market only reports that an item of the shopping list runs short.
+        var (listed,_,_)=LastPack();
+        listed.F.Minutes=629.5;
+        Wait(listed,()=>listed.VillageHeld(key)==1);
+        Check(listed.Message==$"{listed.S.People[who].Name} hat im Fachmarkt {Valley.RangeGoods[key].Name} genommen · noch 0 im Regal.","Hinweis zur Einkaufsliste");
+        // Food comes first. Below the reserve nobody sets out for the garden centre, exactly at the limit they do.
+        foreach(decimal spare in new[]{-.01m,0m}){
+            var (thrift,_,_)=LastPack();
+            thrift.S.People[who].Wallet=Valley.VillageReserve+unit+spare;
+            thrift.F.Minutes=629.5;thrift.Advance(1);thrift=Reload(thrift);
+            Check(thrift.F.Minutes>630&&(thrift.GuestOf(who)!=null)==(spare==0),"Rücklage der Haushalte");
+        }
+        // The farm is first at the rack. The household finds it empty and goes home without goods.
+        var (w,_,same)=LastPack();
         Accept(w.FetchItem(same,1));Drain(w);
         Check(w.InCart(same)==1&&w.F.Minutes<630,"Spieler war zuerst am Regal");
-        while(w.F.Minutes<=631)w.Advance(5);w=Reload(w);
-        Check(w.F.Minutes>630&&w.InCart(same)==1&&w.VillageBought(same)==0&&w.OnShelf(same)==0,"Wageninhalt geschützt");
-        // Zwei Regale auf dem Rundgang. Der Haushalt kauft eine der beiden gewünschten Packungen, der Rest bleibt geplant.
+        w.F.Minutes=629.5;
+        Wait(w,()=>w.GuestOf(who) is {Leaving:true});
+        w=Reload(w);
+        Check(w.InCart(same)==1&&w.VillageBought(same)==0&&w.VillageHeld(same)==0&&w.OnShelf(same)==0&&w.TillLine.Count==0&&
+              w.Whereabouts(w.S.People[who])=="Auf dem Heimweg","Wageninhalt geschützt");
+        // Two racks on the round. The household takes one of the two wanted packs, the rest stays planned.
         var t=Valley.Create(263);t.F.Money=1000;
         Accept(t.SaveBasket([new(key,2),new("pea",1)]));
         Walk(t,t.Hall.Service);Accept(t.TakeCart(CartSize.Einkaufswagen));
-        var route=t.PlanShopping();
-        Check(route.Block==""&&route.Picks.Length==2&&t.OnShelf(key)==2&&t.F.Minutes<620,"Rundgang mit zwei Regalen");
+        Check(t.OnShelf(key)==2&&t.F.Minutes<620,"zwei Packungen vor dem Dorfeinkauf");
         t.F.Minutes=629.5;
+        Wait(t,()=>t.GuestOf(who)!=null&&Near(t.S.People[who],rack,2));
+        var route=t.PlanShopping();
+        Check(route.Block==""&&route.Picks.Length==2&&t.VillageHeld(key)==0,"Rundgang mit zwei Regalen");
         Accept(t.StartShopping(route));
-        Wait(t,()=>t.VillageBought(key)==1);
+        Wait(t,()=>t.VillageHeld(key)==1);
         Check(t.Player.Jobs.Count==2&&t.Player.Jobs[0].K=="pea"&&t.InCart(key)==0&&
-              t.Message.Contains("geht ohne diesen Artikel weiter"),"Rundgang ohne den verkauften Artikel");
+              t.Message.Contains("geht ohne diesen Artikel weiter"),"Rundgang ohne den genommenen Artikel");
         t=Reload(t);Drain(t);t=Reload(t);
         Check(t.Player.At==t.Hall.Checkout&&t.InCart("pea")==1&&t.InCart(key)==0&&t.OnShelf(key)==1&&t.S.Retail!.List.Count==2,"Rundgang endet an der Kasse");
-        Accept(v.Finish());v=Reload(v);
-        Check(v.OnShelf(key)>0&&v.S.Retail!.Shelves[key].Restocked>0,"Nachschub am Morgen");
-        Console.WriteLine($"OK DORFEINKAUF · {Valley.RangeGoods[key].Name} · letzter Posten an den Haushalt, Regalweg endet, Rundgang geht weiter, Wageninhalt geschützt, Nachschub am Morgen");
+        Console.WriteLine($"OK DORFEINKAUF · {Valley.RangeGoods[key].Name} · Haushalt geht zum Regal, letzter Posten, Regalweg endet, Rundgang geht weiter, Wageninhalt geschützt, Kasse aus der Haushaltskasse, {Valley.VillageReserve:0} € Rücklage, Tagesende, Nachschub am Morgen");
     }
-    // Zufällige Listen und Rundgänge rund um die Haushaltseinkäufe. Jeder Zwischenstand muss sich speichern lassen.
+    // BP-065.11 · One till, one line. First come, first served. Whoever leaves gives up the place.
+    static Valley WithGoods(){
+        var v=Valley.Create(263);v.F.Money=1000;
+        Accept(v.SaveBasket([new("pea",1)]));
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));Accept(v.FetchItem("pea",1));Drain(v);
+        Check(v.InCart("pea")==1&&v.F.Minutes<620,"Ware vor dem Dorfeinkauf");
+        return v;
+    }
+    static void TillQueue(){
+        var hall=Valley.Create(263).Hall;
+        var places=Enumerable.Range(0,MarketHall.TillPlaces+1).Select(hall.Queue).ToArray();
+        Check(places[0]==hall.Checkout&&places.Distinct().Count()==places.Length&&places.All(hall.Indoors)&&
+              places.All(p=>hall.Bays.All(b=>b.Access!=p&&b.Shelf!=p))&&
+              places.Zip(places.Skip(1)).All(p=>Math.Abs(p.First.X-p.Second.X)+Math.Abs(p.First.Z-p.Second.Z)==1),"Stellplätze der Reihe");
+        // The household stands at the till. The farm lines up behind it with goods.
+        var q=WithGoods();
+        var (who,wanted)=q.VillageVisit(0);string key=wanted[0],name=q.S.People[who].Name;
+        Check(places.All(p=>q.Map.Free(p)),"Stellplätze begehbar");
+        Walk(q,q.Hall.Queue(2));
+        q.F.Minutes=629.5;
+        Wait(q,()=>q.TillPlace(who)==0);
+        q=Reload(q);
+        Accept(q.Order("walk",q.Hall.Checkout));
+        Wait(q,()=>q.TillPlace(0)==1);
+        Check(q.Busy&&q.Player.At==q.Hall.Queue(1)&&q.Player.Next==null&&q.Message.Contains("Kasse besetzt")&&q.Message.Contains(name)&&
+              !q.PayAtTill(q.TillQuote()).Ok&&q.VillageBought(key)==0,"Hof wartet hinter dem Haushalt");
+        q=Reload(q);
+        var leaves=Reload(q);
+        Drain(q);
+        Check(q.Player.At==q.Hall.Checkout&&q.VillageBought(key)==1&&q.TillPlace(0)==0&&q.TillLine.Count==1,"Hof rückt zur Kasse auf");
+        q=Reload(q);
+        Accept(q.PayAtTill(q.TillQuote()));q=Reload(q);
+        Check(q.TillLine.Count==0&&q.PendingPurchase!=null&&q.Cart==null,"Hof bezahlt nach dem Haushalt");
+        // Whoever leaves the line no longer queues. The goods stay in the basket.
+        leaves.Cancel();
+        Check(!leaves.Busy&&leaves.TillPlace(0)<0&&leaves.TillLine.Single()==who,"Platz sofort frei");
+        leaves.Advance(.1);leaves=Reload(leaves);
+        Check(!leaves.Busy&&leaves.TillPlace(0)<0&&leaves.TillLine.Single()==who&&leaves.InCart("pea")==1,"Hof verlässt die Reihe");
+        // Even without goods the farm does not walk through the customer at the till. It waits behind and then stands free at the terminal.
+        var e=Valley.Create(263);e.F.Money=1000;
+        Accept(e.SaveBasket([new("pea",1)]));
+        Walk(e,e.Hall.Queue(2));
+        e.F.Minutes=629.5;
+        Wait(e,()=>e.TillPlace(who)==0);
+        Accept(e.Order("walk",e.Hall.Checkout));
+        Wait(e,()=>e.TillPlace(0)==1);
+        Check(e.Player.At==e.Hall.Queue(1)&&e.Cart==null&&e.VillageBought(key)==0,"Hof wartet ohne Ware");
+        e=Reload(e);Drain(e);e.Advance(.1);e=Reload(e);
+        Check(e.Player.At==e.Hall.Checkout&&e.VillageBought(key)==1&&e.TillLine.Count==0,"Hof steht nach dem Haushalt frei am Terminal");
+        // Two households wait behind the farm. The farm steps aside and is third afterwards. First come, first served.
+        var three=WithGoods();
+        Walk(three,three.Hall.Checkout);three.Advance(.1);
+        three.F.Minutes=629.5;
+        Wait(three,()=>three.GuestOf(who)!=null);
+        int other=who==2?3:2;
+        three.S.Retail!.Guests!.Add(new(){Who=other,Slot=1,Wanted=["compost"]});
+        var second=three.S.People[other];second.Jobs.Clear();second.Road.Clear();second.Rest=0;
+        Wait(three,()=>three.TillLine.Count==3);
+        var order=three.TillLine.ToArray();
+        Check(order[0]==0&&three.S.People[order[1]].At==three.Hall.Queue(1)&&three.S.People[order[2]].At==three.Hall.Queue(2)&&
+              three.Whereabouts(three.S.People[order[2]])=="In der Kassenschlange","zwei Haushalte hinter dem Hof");
+        three=Reload(three);
+        var aside=three.Hall.World(47,5);
+        Check(three.Map.Free(aside)&&!three.TillCell(aside),"Platz neben der Reihe");
+        Walk(three,aside);
+        Check(three.TillPlace(0)<0&&three.TillLine.SequenceEqual(order.Skip(1)),"Reihe ohne den Hof");
+        Accept(three.Order("walk",three.Hall.Checkout));
+        Wait(three,()=>three.TillPlace(0)>=0);
+        Check(three.TillPlace(0)==2&&three.Player.At==three.Hall.Queue(2)&&three.Message.Contains("2 Kunden sind vor dir"),"Hof ist der Dritte");
+        three=Reload(three);
+        Wait(three,()=>three.TillLine.Count==2);
+        Check(three.GuestOf(order[1]) is {Leaving:true,Basket.Count:>0}&&three.GuestOf(order[2]) is {Paying:true}&&three.TillPlace(0)==1,"wer zuerst kam, bezahlt zuerst");
+        three=Reload(three);Drain(three);three.Advance(.1);three=Reload(three);
+        Check(three.Player.At==three.Hall.Checkout&&three.TillLine.Single()==0&&three.HallGuests.All(g=>g.Leaving)&&
+              three.VillageBought(key)==1&&three.VillageBought("compost")==1&&three.InCart("pea")==1,"Hof rückt zweimal auf");
+        // The farm stands at the till with goods and does not pay. The household lines up behind.
+        var r=WithGoods();
+        int shelf=r.OnShelf(key);
+        Walk(r,r.Hall.Checkout);r.Advance(.1);
+        Check(r.TillPlace(0)==0&&r.TillLine.Count==1,"Hof steht an der Kasse");
+        r.F.Minutes=629.5;
+        Wait(r,()=>r.TillPlace(who)==1);
+        Check(r.S.People[who].At==r.Hall.Queue(1)&&r.Whereabouts(r.S.People[who])=="In der Kassenschlange"&&r.VillageHeld(key)==1,"Haushalt wartet hinter dem Hof");
+        r=Reload(r);
+        // When the farm walks off, the household moves up and pays.
+        var next=Reload(r);
+        Accept(next.Order("walk",next.Hall.Service));
+        Wait(next,()=>next.VillageBought(key)==1);
+        Check(next.TillPlace(0)<0&&next.InCart("pea")==1&&next.OnShelf(key)==shelf-1,"Nächster Kunde nach dem Abbruch");
+        // When the farm stays undecided, the household gives up after a while. The pack is back on the rack.
+        Wait(r,()=>r.GuestOf(who) is {Leaving:true});
+        Check(r.VillageBought(key)==0&&r.VillageHeld(key)==0&&r.OnShelf(key)==shelf&&r.Message.Contains("wartet nicht länger")&&
+              r.Message.Contains(name)&&r.TillPlace(0)==0&&r.TillLine.Count==1&&r.S.People[who].Wallet==Valley.Create(263).S.People[who].Wallet,"Haushalt gibt das Warten auf");
+        r=Reload(r);
+        Accept(r.PayAtTill(r.TillQuote()));
+        // The farm lingers at the terminal after paying. The next household is served at the belt.
+        Wait(r,()=>r.GuestOf(who)==null);
+        var (later,list)=r.VillageVisit(1);
+        Check(later>=2&&list.Length>0&&r.F.Minutes<950&&r.Player.At==r.Hall.Checkout&&r.Cart==null,"zweiter Dorfeinkauf geplant");
+        r.F.Minutes=959.5;
+        Wait(r,()=>r.TillPlace(later)==0||r.GuestOf(later) is {Leaving:true});
+        Check(r.TillPlace(later)==0&&r.S.People[later].At==r.Hall.Queue(1)&&r.Player.At==r.Hall.Checkout&&
+              r.Whereabouts(r.S.People[later])=="An der Kasse","Haushalt am Band neben dem Hof");
+        r=Reload(r);
+        Wait(r,()=>r.GuestOf(later) is {Leaving:true});
+        Check(list.Sum(r.VillageBought)>=1&&r.TillLine.Count==0,"Haushalt am Band bedient");
+        Console.WriteLine($"OK KASSENSCHLANGE · {name} und der Hof · Anstellen mit und ohne Ware, drei in der Reihe, Aufrücken, Abbruch ruft den Nächsten auf, Geduld endet nach {Valley.TillPatience:0} s, Bedienung am Band, jeder Zwischenstand geladen");
+    }
+    // Random lists and rounds around the household visits. Every state in between has to save.
     static void VillageDays(){
         var random=new Random(263);
         var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=5000;
-        int tours=0,overtaken=0;
-        void Run(int saves){
-            for(int i=0;i<40000&&(v.Busy||v.Player.Next!=null);i++){
-                v.Advance(.05+random.NextDouble()*.4);
-                if(v.Message.Contains("war zuerst am Regal")){overtaken++;v.Say("");}
+        int tours=0,overtaken=0,waits=0,lost=0,closed=0;
+        void Note(){
+            if(v.Message.Contains("war zuerst am Regal"))overtaken++;
+            else if(v.Message.Contains("Kasse besetzt"))waits++;
+            else if(v.Message.Contains("wartet nicht länger"))lost++;
+            else return;
+            v.Say("");
+        }
+        void Run(int saves,Func<bool> more){
+            for(int i=0;i<40000&&more();i++){
+                v.Advance(.05+random.NextDouble()*.4);Note();
                 if(random.Next(saves)==0)v=Reload(v);
             }
-            Check(!v.Busy&&v.Player.Next==null,"Dorfalltag hängt · "+v.Message);
+            Check(!more(),"Dorfalltag hängt · "+v.Message);
         }
-        for(int day=0;day<14;day++){
+        bool Moving()=>v.Busy||v.Player.Next!=null;
+        const int days=28;
+        for(int day=0;day<days;day++){
             int slot=day%Valley.VillageShoppingTimes.Length;
             var list=v.VillageVisit(slot).Wanted.Append("compost").Distinct()
                 .Select(k=>new BasketLine(k,Math.Min(2,Valley.RangeGoods[k].Shelf))).ToList();
@@ -350,19 +525,28 @@ static class HallTests
             if(v.Cart==null)Accept(v.TakeCart(CartSize.Plattformwagen));
             Check(v.F.Minutes<Valley.VillageShoppingTimes[slot]-3,"Rundgang zu spät");
             v.F.Minutes=Valley.VillageShoppingTimes[slot]-random.NextDouble()*3;
+            // The household needs a while to reach the rack. The round starts at some point during that time.
+            double lead=random.NextDouble()*40,idle=random.Next(3)==0?random.NextDouble()*45:random.NextDouble()*6;
+            Run(6,()=>(lead-=.25)>0);
             var route=v.PlanShopping(split:true);
-            if(route.Block==""){Accept(v.StartShopping(route));tours++;Run(5);}
+            if(route.Block==""){Accept(v.StartShopping(route));tours++;Run(5,Moving);}
             if(v.Cart!.Lines.Count>0){
-                if(v.Player.At!=v.Hall.Checkout)Walk(v,v.Hall.Checkout);
+                if(v.Player.At!=v.Hall.Checkout){Accept(v.Order("walk",v.Hall.Checkout));Run(5,Moving);}
+                // Sometimes the farm stays undecided at the till.
+                Run(6,()=>(idle-=.25)>0);
                 Accept(v.PayAtTill(v.TillQuote()));v=Reload(v);
-                Accept(v.CollectGoods());Run(40);
+                Accept(v.CollectGoods());Run(40,Moving);
             }
+            // On most days the household walks home in peace. Otherwise the hall closes with customers inside.
+            if(random.Next(4)!=0)Run(9,()=>v.HallGuests.Count>0);
+            else if(v.HallGuests.Count>0)closed++;
             Accept(v.Finish());v=Reload(v);
-            Check(Valley.RangeGoods.Keys.All(k=>v.OnShelf(k)>=0),"Regal überzogen");
+            Check(Valley.RangeGoods.Keys.All(k=>v.OnShelf(k)>=0)&&v.HallGuests.Count==0&&v.TillLine.Count==0,"Regal überzogen oder Halle nicht geschlossen");
         }
         int packs=Valley.RangeGoods.Keys.Sum(v.VillageBought);
-        Check(tours>=10&&packs>=10&&overtaken>=1&&v.VillageTakings>0,"Dorfalltag ohne Wettbewerb");
-        Console.WriteLine($"OK DORFALLTAG · 14 Tage · {tours} Rundgänge · {packs} Haushaltskäufe · {overtaken} überholte Regalwege · jeder Zwischenstand gültig");
+        Check(tours>=days/2&&packs>=days/3&&overtaken>=1&&waits>=1&&lost>=1&&closed>=1&&v.VillageTakings>0,
+            $"Dorfalltag ohne Wettbewerb · {tours} Rundgänge · {packs} Käufe · {overtaken} überholt · {waits} angestellt · {lost} aufgegeben · {closed} geschlossen");
+        Console.WriteLine($"OK DORFALLTAG · {days} Tage · {tours} Rundgänge · {packs} Haushaltskäufe · {overtaken} überholte Regalwege · {waits}-mal angestellt · {lost}-mal gab ein Haushalt das Warten auf · {closed}-mal schloss die Halle mit Kundschaft · jeder Zwischenstand gültig");
     }
     static void MixedBasket(){
         var v=Valley.Create(263);
@@ -481,7 +665,7 @@ static class HallTests
                 Check(!store.Recovered&&ValleyStore.Encode(v).SequenceEqual(before),"Abweichender Ladestand "+restarts);
                 Check(v.F.Money==32-cost&&shop.Capital==240+cost+v.VillageTakings&&shop.List.Single()==new BasketLine(key,paid?1:4),
                     "Kassensaldo oder Restliste "+restarts);
-                Check(v.InCart(key)==held&&v.OnShelf(key)==shelf-held-(paid?3:0)-v.VillageBought(key)&&
+                Check(v.InCart(key)==held&&v.OnShelf(key)==shelf-held-(paid?3:0)-v.VillageBought(key)-v.VillageHeld(key)&&
                     v.InStore(key)==stock+received,"Besitz nach Neustart "+restarts);
                 if(paid){
                     var item=shop.Shelves[key];
