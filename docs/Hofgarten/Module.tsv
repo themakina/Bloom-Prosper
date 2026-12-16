@@ -158,7 +158,7 @@ native/Tal/MindChecks.cs	Clienttest	BP-085 BP-132	1	–
 native/Tal/ModelPreview.cs	Client	BP-139 BP-138	5	–
 native/Tal/MorningChecks.cs	Clienttest	BP-024	2	–
 native/Tal/MorningPanel.cs	Client	BP-024 BP-042	8	–
-native/Tal/NatureInspector.cs	Client	BP-106	8	–
+native/Tal/NatureInspector.cs	Client	BP-103 BP-106	16	–
 native/Tal/NatureRules.cs	Client	BP-106	4	–
 native/Tal/Navigation.cs	Client	BP-105 BP-106 BP-130 BP-134	12	–
 native/Tal/ObjectCard.cs	Client	BP-105 BP-106 BP-130 BP-134	8	–
@@ -174,7 +174,7 @@ native/Tal/PlantDisplay.cs	Client	BP-035 BP-032 BP-101	9	–
 native/Tal/PlantForms.cs	Client	BP-032 BP-031 BP-035 BP-101	23	–
 native/Tal/PlantSignals.cs	Client	BP-103	14	–
 native/Tal/Playthrough.cs	Clienttest	BP-003 BP-117	13	–
-native/Tal/PremiumChecks.cs	Clienttest	BP-105 BP-142	2	–
+native/Tal/PremiumChecks.cs	Clienttest	BP-103 BP-105 BP-106 BP-142	2	–
 native/Tal/ProductSheet.cs	Client	BP-139 BP-138	13	–
 native/Tal/QualityChecks.cs	Clienttest	BP-043 BP-072 BP-039 BP-007	9	–
 native/Tal/RecipeWindow.cs	Client	BP-070	3	–
@@ -319,7 +319,7 @@ native/TalCore/LivingWorld.cs	Kern	BP-080 BP-032 BP-022	14	–
 native/TalCore/LocalReasoning.cs	Kern	BP-081 BP-084	29	–
 native/TalCore/LotReview.cs	Kern	BP-063	20	–
 native/TalCore/MarketHall.cs	Kern	BP-065 BP-062	28	–
-native/TalCore/Microclimate.cs	Kern	BP-032	26	–
+native/TalCore/Microclimate.cs	Kern	BP-032 BP-103 BP-106	30	–
 native/TalCore/Midnight.cs	Kern	BP-004 BP-069	3	–
 native/TalCore/ModelAdvice.cs	Kern	BP-081 BP-084	4	–
 native/TalCore/MorningIdeas.cs	Kern	BP-024 BP-032 BP-080	23	–
@@ -386,7 +386,7 @@ native/TalTests/GardenRunTests.cs	Kerntest	BP-024	6	–
 native/TalTests/GardenTrials.cs	Kerntest	BP-040	6	–
 native/TalTests/GardenYears.cs	Kerntest	BP-117	3	–
 native/TalTests/GuideTests.cs	Kerntest	BP-137	7	–
-native/TalTests/HabitatTests.cs	Kerntest	BP-034	10	–
+native/TalTests/HabitatTests.cs	Kerntest	BP-034 BP-103 BP-106	11	–
 native/TalTests/HallTests.cs	Kerntest	BP-065 BP-062 BP-111	21	–
 native/TalTests/HaulTests.cs	Kerntest	BP-060 BP-061	12	–
 native/TalTests/IntegrityTests.cs	Kerntest	BP-110	6	–

@@ -147,7 +147,7 @@ function custom(r){
   for(const key of r.tests){
    const t=D.evidence[key],ref=t.type==="Register"?"main":D.stand.results,proof=make("div","","links");
    proof.append(gitLink(t.check,t.method||t.check,ref,t.testLine));
-   if(t.log)proof.append(gitLink(t.log,t.proof,ref,t.logLine));
+   if(t.log)proof.append(gitLink(t.log,t.proof,t.results||ref,t.logLine));
    body.append(proof,make("p",t.line||"Nachweis offen"))
   }
   block("Prüfstand",D.stand.day+" · "+D.version+" · "+D.stand.code.slice(0,12));

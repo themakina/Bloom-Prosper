@@ -1,6 +1,6 @@
 # Rang|BP|Nutzen und konkrete Prüfung
-1|111.02|Eine gemischte Bestellung an der Rampe über den Schichtwechsel weitergeben. Eigentum, Restliste und Zahlung beim Wechsel der Person prüfen.
-2|024.04|Eine laufende Lieferfahrt und eine Ernte um den letzten Lagerplatz konkurrieren lassen. Bei einer veralteten Vorschau darf kein Teilauftrag beginnen.
+1|111.02|Eine gemischte Bestellung am Ausgabeschalter manuell abholen. Nach der Übergabe an Mira Restliste, Eigentum und einmalige Zahlung prüfen.
+2|024.04|Mehrere Pflegeaufträge rasch umplanen und abbrechen. Bei geänderten Lagerplätzen und Vorräten Vorschau und tatsächlichen Start vergleichen.
 3|065.09|Halle, Kasse, Rampe und zwei Fahrten auf Windows mit tatsächlicher Eingabe prüfen.
 4|113|Die Zugriffs- und Freigabeprüfungen in Valley mit unveränderlichen Vorschauen und kleinen Fachkomponenten absichern.
 5|133|Ereignispriorität in Main isolieren. Menü, Textfeld und Kamera dürfen denselben Klick nur einmal verarbeiten.

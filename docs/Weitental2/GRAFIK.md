@@ -12,6 +12,8 @@ Im Vordergrund erkennt man im Gegenlicht einzelne feuchte Glasscheiben, hellere 
 
 **Bloom Atmosphere.** Das [Mikroklima](../../native/Tal/BloomAtmosphere.cs) liefert je drei Meter Höhe, Verdunstung, Windschutz und Feuchte. Morgens kühlen Oberflächen ab. Bei ausreichend feuchter Luft entsteht Tau, bei Kälte Reif. Auf den Wegen bleiben Pfützen in Vertiefungen länger sichtbar. Der Wasserfilm und die Feuchte im Beet sind getrennt. Das Modell verändert den Vorrat nicht.
 
+**Windkarte auf main.** Die [Feldbeobachtung](SPIELTIPPS.md#wo-steht-ein-beet-windgeschützt) nutzt das [Windmodell](../../native/TalCore/Microclimate.cs) zur aktuellen Spielzeit. Die Pfeile zeigen in Strömungsrichtung. Ihre Länge und die Feldfarbe richten sich nach der abgeschirmten Geschwindigkeit. Für Pflanzen unter Glas gelten im Modell 95 % Windschutz. Die Windrichtung ist talweit gleich. Kleinräumige Wirbel und eine Steuerung durch ein lokales Sprachmodell sind hier nicht umgesetzt. Die sichtbare Auslenkung einzelner Blätter folgt zusätzlich der jeweiligen Animation. Zur Prüfung zwei gleichartige Pflanzen im Windschatten und im Freiland beobachten.
+
 Für die [Lichtstrahlen](../../native/Tal/LensPass.cs) wird die Luft über dem Gelände bis zum sichtbaren Objekt abgetastet. Das [Höhenfeld](../../native/Tal/WaterLight.cs) unterscheidet Dächer und luftdurchlässige Kronen. Auf Ultra+ prüfen bis zu elf Schritte die Lichtwege mit dem Wind der Blätter. Die Spiegelbilder sind eine Näherung aus der Nachbarschaft und dem Himmel. [Vergleich und offene Sichtprüfung](TESTING-0.2.0.30.md#windows-und-offene-abnahmen).
 
 ## Spielstand und Vergleichsszene

@@ -1,6 +1,7 @@
 ## Befunde und Grenzen
 
-- BP-024.04 prüft Weg, Wasser und Lager getrennt mit wiederholtem Startversuch. BP-111.02 umfasst zwölf Wiederaufnahmen desselben Einkaufs. Gleichzeitige Lieferfahrten und ein Personalwechsel bleiben offen.
+- BP-024.04 prüft Weg, Wasser und Lager getrennt mit wiederholtem Startversuch. BP-111.02 umfasst zwölf Wiederaufnahmen desselben Einkaufs. [Kernproben](https://github.com/themakina/Bloom-Prosper/blob/6036e24b15b582f077f1aafe525c8428f5b0e12e343d12a4f33ad071e0c71ba0/docs/Weitental2/Tests31/Natur/Kern.txt) decken das letzte Lagerfach neben Miras Lieferung und die Übergabe der Restmenge ab. Gemischte Bestellungen am Schalter und schnelles Umplanen am Hof bleiben als Bedienproben offen.
+- BP-103.02 und BP-106.01 sind für den [Windvergleich unter Linux](https://github.com/themakina/Bloom-Prosper/blob/828867c1317210dcf322d906f9322c03172b5be97bf28d8c9466e73d447b32d1/docs/Weitental2/Tests31/Wind-Linux.txt) ergänzend geprüft. Die Windows-Läufe stammen vom vorherigen Spielcode. Eine persönliche Sichtprüfung der Windkarte steht aus.
 - BP-035.01 und BP-006.01 enthalten technische Grafikproben. BP-117.06 führt Bildzeiten und Ortswechsel auf dem Legion 5, BP-118.01 den Neustart der Windows-EXE. Die Teilproben ersetzen keine Sichtprüfung oder persönliche Bedienung. Die historischen Qualitätsnotizen bleiben beim damaligen Stand.
 
 - Fünf doppelte Verweise in BP-031, 091, 102, 104 und 117 entfernt. Drei verschobene Validierungsverweise unter BP-083 und 111 führen zu SnapshotRules. Sieben wiederverwendete Protokollzeilen werden über Schlüssel referenziert. Die Landhausprobe liegt in CameraChecks.

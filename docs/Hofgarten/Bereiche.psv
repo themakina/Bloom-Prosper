@@ -30,7 +30,8 @@
 071|Client|native/Tal|FarmReviewWindow
 056|Client|native/Tal|FarmWindow RestWindow
 138|Client|native/Tal|FieldGuide
-106|Client|native/Tal|FieldMap NatureInspector NatureRules SpecimenPage
+106|Client|native/Tal|FieldMap NatureRules SpecimenPage
+103 106|Client|native/Tal|NatureInspector
 072 007|Client|native/Tal|FinanceWindow
 047|Client|native/Tal|FishingWindow Waterfront WaterLight
 064|Client|native/Tal|FreightWindow
@@ -94,7 +95,8 @@
 044 134|Kern|native/TalCore|Fixtures
 050 051|Kern|native/TalCore|Flock
 064|Kern|native/TalCore|Freight
-032|Kern|native/TalCore|GardenDiary Microclimate Habitat Succession PlantResponse Individuals GroundCare PlantGuidance
+032|Kern|native/TalCore|GardenDiary Habitat Succession PlantResponse Individuals GroundCare PlantGuidance
+032 103 106|Kern|native/TalCore|Microclimate
 024 042|Kern|native/TalCore|GardenRun MorningRound RepeatedRoutes
 136 138|Kern|native/TalCore|Glossary Walkthrough Begriffe.psv Wegweiser.psv
 137|Kern|native/TalCore|Guidance Opportunities
@@ -145,7 +147,8 @@
 015|Kerntest|native/TalTests|LinearBuildTests
 068 064|Kerntest|native/TalTests|LogisticsTests
 063|Kerntest|native/TalTests|LotChecks
-034|Kerntest|native/TalTests|OrchardTests HabitatTests
+034|Kerntest|native/TalTests|OrchardTests
+034 103 106|Kerntest|native/TalTests|HabitatTests
 130|Kerntest|native/TalTests|PaletteTests PrecisionTests
 032|Kerntest|native/TalTests|PlayTests
 069|Kerntest|native/TalTests|PriceTests
@@ -209,6 +212,6 @@
 105 106 130 134|Client|native/Tal|Botanical FarmHud LineArt Navigation Atlas ObjectCard
 139 138|Client|native/Tal|ModelPreview ProductSheet
 137 105|Client|native/Tal|BulletinCard
-105 142|Clienttest|native/Tal|PremiumChecks
+103 105 106 142|Clienttest|native/Tal|PremiumChecks
 101|Asset|native/Tal/Art|Gartenformen.bpm
 101 114|Asset|native/Tools/Blender|pflanzen.py Gartenformen.blend

@@ -1,17 +1,17 @@
 # Registerprüfung · 0.2.0.31 · 2026-12-16
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...770a04324a9e741a8fe4e5e516e7c18d770cf50efb14be463f2f97e25ae2f1eb) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/6036e24b15b582f077f1aafe525c8428f5b0e12e343d12a4f33ad071e0c71ba0) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-0.2.0.31.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...2b918e2f6f4b5413dfcb59e3306c9ef3c57eb78cb5ef7cf14ffd8f5acf683b3f) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/828867c1317210dcf322d906f9322c03172b5be97bf28d8c9466e73d447b32d1) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-0.2.0.31.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 341 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 0.2.0.31 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 4336 |
+| Roslyn-Einträge | 4231 | 4349 |
 | Eigene Unterfunktions-IDs | 168 | 169 |
 | Themen mit eigener Untergliederung | 59 | 60 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · Verschiebung 1, geändert 123, neu 105, verschoben und geändert 7, Überarbeitet 13. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · Verschiebung 1, geändert 128, neu 118, verschoben und geändert 7, Überarbeitet 13. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,7 +19,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 436 | 72 | 123 / 123 | [Tal.Hud.PoultryWindow(Site)](native/Tal/FlockWindow.cs) |
+| Hud | 396 / 439 | 72 | 123 / 123 | [Tal.Hud.PoultryWindow(Site)](native/Tal/FlockWindow.cs) |
 | Valley | 551 / 551 | 62 | 95 / 95 | [Tal.Valley.LandscapeNight()](native/TalCore/Succession.cs) |
 | Main | 113 / 113 | 16 | 45 / 48 | [Tal.Main.HandleKey(InputEventKey)](native/Tal/Main.cs) |
 
@@ -27,8 +27,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Nächste zehn Prüf- und Entwicklungsschritte
 
-1. **BP-111.02 · Marktweg wieder aufnehmen** · Eine gemischte Bestellung an der Rampe über den Schichtwechsel weitergeben. Eigentum, Restliste und Zahlung beim Wechsel der Person prüfen.
-2. **BP-024.04 · Pflegeauftrag bestätigen und fortsetzen** · Eine laufende Lieferfahrt und eine Ernte um den letzten Lagerplatz konkurrieren lassen. Bei einer veralteten Vorschau darf kein Teilauftrag beginnen.
+1. **BP-111.02 · Marktweg wieder aufnehmen** · Eine gemischte Bestellung am Ausgabeschalter manuell abholen. Nach der Übergabe an Mira Restliste, Eigentum und einmalige Zahlung prüfen.
+2. **BP-024.04 · Pflegeauftrag bestätigen und fortsetzen** · Mehrere Pflegeaufträge rasch umplanen und abbrechen. Bei geänderten Lagerplätzen und Vorräten Vorschau und tatsächlichen Start vergleichen.
 3. **BP-065.09 · Warenausgabe und Verladung** · Halle, Kasse, Rampe und zwei Fahrten auf Windows mit tatsächlicher Eingabe prüfen.
 4. **BP-113 · Bloom Engine** · Die Zugriffs- und Freigabeprüfungen in Valley mit unveränderlichen Vorschauen und kleinen Fachkomponenten absichern.
 5. **BP-133 · Eingabe, Fokus und Belegung** · Ereignispriorität in Main isolieren. Menü, Textfeld und Kamera dürfen denselben Klick nur einmal verarbeiten.
@@ -40,7 +40,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
-- BP-024.04 prüft Weg, Wasser und Lager getrennt mit wiederholtem Startversuch. BP-111.02 umfasst zwölf Wiederaufnahmen desselben Einkaufs. Gleichzeitige Lieferfahrten und ein Personalwechsel bleiben offen.
+- BP-024.04 prüft Weg, Wasser und Lager getrennt mit wiederholtem Startversuch. BP-111.02 umfasst zwölf Wiederaufnahmen desselben Einkaufs. [Kernproben](https://github.com/themakina/Bloom-Prosper/blob/6036e24b15b582f077f1aafe525c8428f5b0e12e343d12a4f33ad071e0c71ba0/docs/Weitental2/Tests31/Natur/Kern.txt) decken das letzte Lagerfach neben Miras Lieferung und die Übergabe der Restmenge ab. Gemischte Bestellungen am Schalter und schnelles Umplanen am Hof bleiben als Bedienproben offen.
+- BP-103.02 und BP-106.01 sind für den [Windvergleich unter Linux](https://github.com/themakina/Bloom-Prosper/blob/828867c1317210dcf322d906f9322c03172b5be97bf28d8c9466e73d447b32d1/docs/Weitental2/Tests31/Wind-Linux.txt) ergänzend geprüft. Die Windows-Läufe stammen vom vorherigen Spielcode. Eine persönliche Sichtprüfung der Windkarte steht aus.
 - BP-035.01 und BP-006.01 enthalten technische Grafikproben. BP-117.06 führt Bildzeiten und Ortswechsel auf dem Legion 5, BP-118.01 den Neustart der Windows-EXE. Die Teilproben ersetzen keine Sichtprüfung oder persönliche Bedienung. Die historischen Qualitätsnotizen bleiben beim damaligen Stand.
 
 - Fünf doppelte Verweise in BP-031, 091, 102, 104 und 117 entfernt. Drei verschobene Validierungsverweise unter BP-083 und 111 führen zu SnapshotRules. Sieben wiederverwendete Protokollzeilen werden über Schlüssel referenziert. Die Landhausprobe liegt in CameraChecks.

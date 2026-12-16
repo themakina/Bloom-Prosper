@@ -10,16 +10,18 @@ REG = 'docs/Hofgarten/'
 REPORT = STAND['report']
 VERSION = STAND['version']
 STATUS = dict(S='Spielbarer Umfang', T='Teilumfang', G='Geplant', H='Altstand', R='Vorgabe', X='Ersetzt')
-PLATFORM = STAND.get('platform','Linux')
+BASELINE = STAND.get('baseline', STAND)
+PLATFORM = BASELINE.get('platform','Linux')
 if PLATFORM not in ('Linux','Windows'):
     raise ValueError('Unbekannte Prüfplattform')
-LOG = {'Szenario':'Schaugarten','Spiel':'Spielablauf-'+PLATFORM, 'Kern':'Build-und-Spieltests', 'Alt':'Bloom-Core',
+LOG = {'Windkern':'Wind-Linux', 'Windkarte':'Wind-Linux', 'Szenario':'Schaugarten','Spiel':'Spielablauf-'+PLATFORM, 'Kern':'Build-und-Spieltests', 'Alt':'Bloom-Core',
        'Bild':'Grafik-'+PLATFORM, 'Register':'Register', 'Paket':'Windows-Archiv', 'EXE':'Windows-Start',
        'Messung':'Messung/Vergleich', 'Morgenkern':'Natur/Kern', 'Morgenspiel':'Natur/Spiel',
        'Morgenvergleich':'Natur/Paar', 'Mobilspiel':'Natur/Mobile'}
 # Independent, targeted runs keep their own logs and the same verification criteria.
-PROBE_TYPES={'Morgenkern':'Kern','Morgenspiel':'Spiel','Morgenvergleich':'Messung','Mobilspiel':'Spiel'}
-EVIDENCE = {'Szenario':PLATFORM+'-Client mit Tageswechsel','Spiel':'Ablauf unter '+PLATFORM,
+PROBE_TYPES={'Windkern':'Kern','Windkarte':'Spiel','Morgenkern':'Kern','Morgenspiel':'Spiel','Morgenvergleich':'Messung','Mobilspiel':'Spiel'}
+EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Windkarte':'Linux-Client ohne Bildausgabe',
+            'Szenario':PLATFORM+'-Client mit Tageswechsel','Spiel':'Ablauf unter '+PLATFORM,
             'Kern':'Kernlauf unter '+PLATFORM,'Alt':'Früherer Kern unter '+PLATFORM,
             'Bild':'3D-Ansicht im '+PLATFORM+'-Client','Register':'Registertest','Paket':'Archivprüfung unter '+PLATFORM,
             'EXE':'Windows-Start und Neustart','Messung':'Bildzeiten unter '+PLATFORM,
@@ -77,6 +79,10 @@ def proof_map(root, text, strict=False):
                 require((root/path).is_file() and (root/path).resolve().is_relative_to(root.resolve()),'Quellpfad '+path)
         if kind!='Code':
             rel=REPORT+LOG[kind]+'.txt'
+            if 'baseline' in STAND and kind != 'Register':
+                run = STAND if LOG[kind]+'.txt' in STAND['supplement'] else BASELINE
+                record['results'] = run['results']
+                record['proof'] += ' · ' + run['code'][:12]
             path=root/rel
             lines=path.read_text(encoding='utf-8').splitlines() if path.exists() else []
             hits=[line for line in lines if line.startswith(marker)]
@@ -177,7 +183,7 @@ Im gesonderten Archiv liegen 3.124 Texte, einschließlich der 2.226 zeichenident
     head+=f"""
 P0 sichert den Spielablauf, P1 bereitet den nächsten Ausbau vor, P2 steht für den langfristigen Ausbau. Die {points} lokalen Restaufwandspunkte dienen dem relativen Vergleich. 1–2 bedeuten eine kleine Korrektur oder Prüfung, 3–5 einen zusammenhängenden Ausbau, 8 mehrere Systeme, 13 eine vor der Umsetzung zu teilende Aufgabe. Die Schätzung umfasst offene Qualitätstests. Eine Prozentzahl für das Gesamtprojekt lässt sich daraus nicht ableiten.
 
-Die Nachweise gelten ausschließlich für die konkret verlinkte Probe unter {PLATFORM}. Ein Bildlauf prüft weder Bewegungsqualität noch Klang. Die Windows-Spalte erfasst Teilproben am exportierten Spiel. Persönliche Abnahme und vollständiger Vergleich beider Referenzrechner bleiben offen. [Definitionen](docs/Hofgarten/Anforderungen.psv) · [Zuordnung der Belege](docs/Hofgarten/Nachweise.psv) · [Generator](native/Tools/register3d.py)
+Jede Probe gilt für den angegebenen Spielcode und die jeweilige Plattform. [Prüfläufe und Grenzen](docs/Weitental2/TESTING.md). Ein Bildlauf prüft weder Bewegungsqualität noch Klang. Die Windows-Spalte erfasst Teilproben am exportierten Spiel. Persönliche Abnahme und vollständiger Vergleich beider Referenzrechner bleiben offen. [Definitionen](docs/Hofgarten/Anforderungen.psv) · [Zuordnung der Belege](docs/Hofgarten/Nachweise.psv) · [Generator](native/Tools/register3d.py)
 """
     section=''
     for r in main:
