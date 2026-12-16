@@ -7,6 +7,9 @@ namespace Tal;
 /// <summary>Metres, +Z entrance, origin at the ground under the centre. Geometry is visual only.</summary>
 public static partial class Architecture
 {
+    // These are also the endpoints of the worker's stream in local coordinates.
+    internal static readonly Vector3 WellLip=new(.183f,1.116f,.701f),
+        TapLip=new(.237f,1.116f,.701f),ReturnBowl=new(.237f,.402f,.676f);
     internal const float GlassWidth=4.783f,GlassDepth=3.76f,GlassEave=2.112f,GlassRise=.939f;
     // One instance per building, one draw surface per material. The stock belongs to
     // the simulation. A stall only displays the number of items that fit on its table.
@@ -896,9 +899,12 @@ public static partial class Architecture
             var head=stem+Y*1.54f;
             Turn(head,head+Y*.158f,.14f,.086f,enamel,Coat.Lime,18);
             Turn(head-X*.101f,head+X*.104f,.081f,.081f,aluminium);
-            Turn(stem+Y*1.195f,new(0,1.151f,.158f),.091f,.059f,aluminium);
-            Turn(new(0,1.185f,.148f),new(0,.998f,.148f),.059f,.062f,aluminium);
-            Turn(new(0,1.01f,.148f),new(0,.994f,.148f),.044f,.044f,graphite);
+            var elbow=WellLip+Y*.151f;
+            Turn(stem+Y*1.278f,elbow,.084f,.054f,aluminium);
+            Turn(elbow+Y*.036f,WellLip,.057f,.057f,aluminium);
+            Turn(WellLip+Y*.025f,WellLip,.062f,.062f,brass);
+            Turn(WellLip,WellLip-Y*.003f,.044f,.044f,graphite);
+            Turn(stem+Y*.866f,elbow-Z*.244f,.028f,.023f,enamel,Coat.Iron);
             var lever=head+new Vector3(.384f,-.176f,0);
             Turn(head,lever,.058f,.044f,graphite);
             Turn(lever,lever+new Vector3(.32f,-.358f,0),.044f,.031f,graphite);
@@ -1056,6 +1062,19 @@ public static partial class Architecture
             Turn(new(-.33f,.535f,.68f),new(-.33f,.387f,.68f),.048f,.048f,brass);
             Turn(new(-.33f,.535f,.555f),new(-.33f,.647f,.555f),.023f,.023f,zinc);
             Turn(new(-.439f,.647f,.555f),new(-.221f,.647f,.555f),.024f,.024f,new Color("b24837"));
+            // Fill spout above the open recovery bowl, connected back to the pump.
+            var elbow=TapLip+Y*.128f;
+            Turn(new(.573f,elbow.Y,-.147f),elbow-Z*.533f,.033f,.033f,zinc);
+            Turn(elbow-Z*.533f,elbow,.035f,.035f,brass);
+            Turn(elbow+Y*.023f,TapLip,.034f,.038f,brass);
+            Turn(TapLip+Y*.021f,TapLip,.046f,.046f,zinc);
+            Turn(TapLip,TapLip-Y*.003f,.031f,.031f,graphite);
+            var sink=ReturnBowl;
+            Turn(sink-Y*.054f,sink-Y*.232f,.041f,.053f,alloy);
+            Turn(sink-Y*.224f,new(.412f,.178f,-.147f),.046f,.046f,zinc);
+            Wheel(sink,alloy,Coat.Iron,24,(.043f,-.091f),(.163f,-.019f),(.181f,.038f),(.19f,.04f),(.192f,.051f),
+                (.172f,.051f),(.15f,.003f),(.037f,-.075f));
+            Turn(sink-Y*.08f,sink-Y*.074f,.04f,.04f,graphite);
             // Controller, distribution pipe and a small tilted photovoltaic panel.
             Turn(new(.573f,.121f,-.147f),new(.573f,1.574f,-.147f),.057f,.057f,zinc);
             Turn(new(.046f,.643f,-.147f),new(.572f,.643f,-.147f),.039f,.039f,iron);

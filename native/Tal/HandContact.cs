@@ -37,7 +37,7 @@ public partial class Person
 
     Vector3 WorkGrip(string action,int sign)=>action switch{
         "hoe"=>hoe.Transform*new Vector3(0,sign<0?.784f:1.032f,0),
-        "water" or "fill" or "store" or "hen_water"=>can.Transform*(sign<0?new Vector3(-.08f,.23f,.008f):new Vector3(.021f,.112f,-.208f)),
+        "water" or "fill" or "store" or "hen_water" or "carry_can" or "hold_can"=>can.Transform*(sign<0?new Vector3(-.08f,.23f,.008f):new Vector3(.021f,.112f,-.208f)),
         _=>ToolGrip(action,sign)
     };
 

@@ -71,7 +71,7 @@ public partial class Person
         float speed=(shopping!=null||barrow?5.1f:7.45f)-effort*.61f;
         turnRate=Mathf.MoveToward(turnRate,Math.Clamp(delta*17,-speed,speed),dt*45);
         float turn=delta*turnRate<0?0:Mathf.Clamp(turnRate*dt,-Math.Abs(delta),Math.Abs(delta));
-        Rotation=new(0,Rotation.Y+turn,0);
+        Rotation=new(0,Mathf.LerpAngle(Rotation.Y+turn,target,atTap?stepIn:0),0);
         headLead=Mathf.Lerp(headLead,Math.Clamp(delta-turn,-.69f,.69f),1-Mathf.Exp(-dt*14));
     }
 

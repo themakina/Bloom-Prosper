@@ -125,7 +125,7 @@ public partial class Person
     void SurfaceAction(string action,float p,float envelope){
         Phase=p;
         bool pour=(action is "water" or "hen_water" or "store")&&change<0;
-        bool fill=action=="fill"&&change>0;
+        bool fill=action=="fill"&&change>0&&atTap;
         bool earth=action=="hoe",seed=action=="sow",compost=action=="feed";
         if(!details||(!earth&&!pour&&!seed&&!compost&&!fill)||envelope<.34f){
             if(spray!=null&&Specks>0)spray.VisibleInstanceCount=0;
@@ -141,16 +141,33 @@ public partial class Person
             spray.SetInstanceColor(count++,tint);
         }
         if(fill&&Flowing(p,true)){
-            var end=can.Transform*new Vector3(0,.091f,.03f);
-            // Interpolate a stream from the actual outlet to the moving can.
-            if(!fromWell||source.Y<end.Y+.016f||source.DistanceTo(end)>1.51f)
-                source=end+Up*.146f+Front*.052f;
+            var end=can.Transform*new Vector3(0,.093f,.044f);
+            // Even while taking a step the water starts at the fixed brass lip.
+            Impact=Position+Basis*end;
             for(int n=0;n<29;n++){
                 float u=(n+(p*18%1))/29;
                 var flow=source.Lerp(end,u);
                 flow.Y=Mathf.Lerp(source.Y,end.Y,u*(.29f+.71f*u));
-                float r=1.39f-u*.31f;
+                float r=(1.39f-u*.31f)*Math.Clamp(MathF.Sqrt(change*.5f),.47f,1);
                 Bead(flow,(end-source).Normalized(),r,1.47f,n%7==0?Sparkle:Stream);
+            }
+        }else if(pour&&Flowing(p,false)&&action=="store"&&atTap){
+            // The bowl's strainer sits below the rim. Solve a falling arc from
+            // the tilted rose to it, independently of the direction of the door.
+            var start=can.Transform*new Vector3(0,.131f,.486f);
+            var end=source-Up*.024f;
+            float duration=MathF.Sqrt(Math.Max(.01f,start.Y-end.Y)/4.905f);
+            var velocity=(end-start)/duration+Up*(4.905f*duration);
+            Impact=Position+Basis*end;
+            for(int i=0;i<8;i++){
+                float angle=i*2.399963f;
+                var fan=new Vector3(MathF.Cos(angle),0,MathF.Sin(angle))*.042f;
+                for(int j=0;j<10;j++){
+                    float u=(j+(p*6.79f+.37f*i)%1)/10;
+                    float t=u*duration;
+                    var point=start+velocity*t-Up*(4.905f*t*t)+fan*(.68f+.93f*u);
+                    Bead(point,velocity-Up*(9.81f*t),.65f,1.81f,(i+j)%3==0?Sparkle:Stream);
+                }
             }
         }else if(pour&&Flowing(p,false)){
             var outlet=can.Transform*new Vector3(0,.131f,.486f);

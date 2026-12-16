@@ -109,7 +109,9 @@ public partial class WorldView
     void GardenHardware(Valley v,float dt,bool paused)
     {
         if(gauge!=null){
-            float fraction=(float)(v.S.Water.Reserve/v.S.Water.TankCapacity);
+            float litres=(float)v.S.Water.Reserve;
+            foreach(var a in v.S.People)if(people[a.Id].Visible)litres+=people[a.Id].ReserveChange;
+            float fraction=Math.Clamp(litres/(float)v.S.Water.TankCapacity,0,1);
             gauge.Visible=fraction>.0001f;
             if(gauge.Visible)gauge.Scale=new(1,fraction,1);
         }

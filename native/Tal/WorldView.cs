@@ -325,7 +325,7 @@ public partial class WorldView : Node3D
     public void Display(Valley v,float dt,bool paused){
         if(seen!=v.Revision)Refresh(v);
         if(!paused){clock+=dt;GrowShoots();}
-        MoveHatch(v);GardenHardware(v,dt,paused);
+        MoveHatch(v);
         if(intakeHandle is {} valve){
             float angle=v.Connected(intakeId)?0:Mathf.Pi*.5f;
             valve.Rotation=new(0,0,dt==0?angle:Mathf.MoveToward(valve.Rotation.Z,angle,dt*6));
@@ -370,6 +370,7 @@ public partial class WorldView : Node3D
             else if(a.Jobs.FirstOrDefault()?.Tool=="collect_goods"&&v.PendingPurchase is {InHall:true})direction=Grid(v.Hall.World(43,9))-person.Position;
             else if(a.Jobs.FirstOrDefault()?.Tool=="hoe")direction=new(1,0,1);
             else if(a.Jobs.FirstOrDefault()?.Tool=="plant")direction=Vector3.Forward;
+            else if(person.Fixture is {} tap)direction=tap-person.Position;
             else if(a.Jobs.Count>0&&v.By(a.Jobs[0].Id) is {} b)direction=Locate(b)-person.Position;
             else if(companion!=null)direction=Locate(companion)-Locate(a);
             person.Prepare(v,a,direction,dt,paused);
@@ -422,10 +423,14 @@ public partial class WorldView : Node3D
             if(digging)pose="hoe";
             double d=job==null?0:digging?Valley.Duration(pose):Valley.Length(job);
             person.Dose=job==null?0:job.Tool=="empty_can"?v.S.Water.Can:job.Tool=="hen_water"&&v.S.Flocks.Find(f=>f.Id==job.Id) is {} pen?Math.Min(v.S.Water.Can,pen.Need-pen.Water):Math.Min(v.S.Water.Can,v.WaterRequired(job));
-            person.WaterMotion(v,job);
+            bool carryCan=pose is "walk" or "idle"&&job?.Tool is "fill" or "draw_well" or "draw_tank" or "purify"
+                or "store" or "empty_can" or "water" or "roots" or "hen_water";
+            if(carryCan)pose=pose=="walk"?"carry_can":"hold_can";
+            person.WaterMotion(v,job,carryCan);
             person.Pose(clock,(float)a.Metres,pose,d>0?(float)(digging?a.Work/d%1:a.Work/d):0,gathering?v.F.Find(job!.Id)?.Crop??"":job?.K??"");
             if(mine)ShowPour(person,a.Action=="water"&&job is {Tool:"water"}?job.Id:0);
         }
+        GardenHardware(v,dt,paused);
         windMap.End();
     }
 }

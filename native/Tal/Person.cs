@@ -511,7 +511,12 @@ public partial class Person : Node3D
         if(hips==null)return;
         float dt=seconds-priorTime;
         bool reset=priorTime<0||dt<0;
-        float walking=action is "walk" or "carry"?1:0;
+        bool carryingCan=action is "carry_can" or "hold_can";
+        float walking=action is "walk" or "carry" or "carry_can"?1:0;
+        if(atTap&&action is "fill" or "store"){
+            walkMetres+=approach*stepIn;
+            walking=Math.Min(1,approach*2.7f)*MathF.Sin(stepIn*MathF.PI);
+        }
         if(glassVisit&&action=="water"){
             walkMetres+=1.09f*stepIn;
             walking=MathF.Sin(stepIn*MathF.PI);
@@ -551,7 +556,7 @@ public partial class Person : Node3D
         bool picking=action=="pick", planting=action=="plant";
         bool tending=action is "nurse" or "prune" or "mow";
         bool dig=action=="hoe", low=action is "sow" or "harvest" or "feed" or "weed" or "plant" or "nurse", build=action=="build";
-        bool watering=action is "water" or "fill" or "store" or "hen_water", loaded=action is "carry" or "sell" or "load" or "deliver" or "holding";
+        bool watering=carryingCan||action is "water" or "fill" or "store" or "hen_water", loaded=action is "carry" or "sell" or "load" or "deliver" or "holding";
         bool wheeling=barrow&&loaded;
         bool nest=action is "hen_collect" or "hen_breed", grain=action=="hen_feed";
         bool signing=action is "hen_hen" or "hen_rooster" or "hen_give";
@@ -571,7 +576,7 @@ public partial class Person : Node3D
         float bend=wheeling?.12f+.47f*setDown:loaded?.35f*setDown:work*envelope;
         float crouch=bend*(low?.450f:wheeling?.29f:.213f);
         float lift=1-pull;
-        float load=loaded?.56f+.44f*effort:shopping!=null?.39f:0;
+        float load=carryingCan?startingLitres/Math.Max(.1f,capacity):loaded?.56f+.44f*effort:shopping!=null?.39f:0;
         var origin=new Vector3(-sway*.029f+.025f*rest,.966f-gait*(.042f+(.015f-.006f*effort)*MathF.Cos(beat*2))-crouch-.009f*load-.019f*effort,
                                 -.13f*bend+lean-.014f*load);
         var waist=Twist(-.085f*MathF.Cos(beat)*gait-.041f*rest)*Roll(.037f*sway-.032f*rest)*Pitch(.54f*bend);
@@ -693,10 +698,16 @@ public partial class Person : Node3D
             if(wheeling)Push(walkMetres,setDown);
             else basket.Transform=new(Roll(.024f*sway).Scaled(Vector3.One*basketScale),
                 origin+new Vector3(0,.041f+.073f*sell-.185f*setDown,.375f+.04f*sell+.05f*setDown));
+        }else if(carryingCan){
+            var carried=origin+new Vector3(-.041f+.023f*sway,-.024f-.037f*load,.383f+.009f*MathF.Cos(beat)*gait);
+            can.Transform=new(Roll(.062f*sway)*(Pitch(.018f+.026f*gait*MathF.Sin(beat*2))),carried);
         }else if(watering){
             var position=origin+new Vector3(-.046f+.072f*MathF.Sin(MathF.Tau*p),-.045f,.395f-.038f*envelope);
             if(action=="store")position.Y+=.21f*envelope;
-            if(action=="fill")position.Y-=.092f*envelope;
+            if(action=="fill"){
+                position.Y-=.092f*envelope;
+                if(atTap)position=position.Lerp(source-new Vector3(0,.315f,.044f),stepIn);
+            }
             if(action=="hen_water")position.Y+=.318f*envelope;
             can.Transform=new(Pitch(action=="fill"?.015f:.08f+(action=="hen_water"?.72f:1.01f)*envelope),position);
         }

@@ -148,6 +148,7 @@ public partial class Main
         Drain();World.Display(V,.02f,false);
         Must(V.History(V.F.Find(outside.Id)!)?.Care is {Tool:"water",Litres:>0}&&World.WetOpacity>0,"Wirkung auf dem eigenen Hof");
         GD.Print("OK FREILAND · Gießstrahl und nasse Erde auf dem eigenen Hof");
+        TransferChecks();
         GD.Print("OK HEUTE · maximal drei Schritte, Wegpriorität, umsortiert und einzeln gestartet");
         yield return 0;
     }
@@ -208,6 +209,68 @@ public partial class Main
         }
         Must(count>=2,"Pflanzen im Sommergarten");
         GD.Print($"OK BEETSTAND · {count} Kulturen im Schaugarten mit gespeichertem Hof verglichen, Bodenhöhe im Freiland");
+    }
+
+    void TransferChecks()
+    {
+        LoadWorld(Example());
+        var w=V.S.Water;
+        var pump=V.Pump!;
+        float offset=0;int carried=0;
+        void Follow(string action,Site site){
+            World.Focus(WorldView.Locate(site),7);World.Camera(V,0,true);
+            for(int i=0;i<3200;i++){
+                V.Advance(.0125);World.Display(V,.0125f,false);
+                var worker=World.Actor(V.Player);
+                if(V.Player.Action=="walk"&&V.Player.Jobs.FirstOrDefault()?.Tool==action){
+                    Must(worker.CarryingCan&&worker.GripError("carry_can")<.001f&&worker.Specks==0&&
+                        Math.Abs(worker.RenderedLitres-(float)w.Can)<.001f,"Kanne auf dem Weg "+action);
+                    carried++;
+                }
+                if(V.Player.Action!=action||V.Player.Work<.31*Valley.Length(V.Player.Jobs[0]))continue;
+                bool take=action!="store";
+                var hand=take?"fill":action;
+                Must(worker.GripError(hand)<.001f&&worker.Specks>0&&worker.Fixture.HasValue,"Griffe und Strahl "+action);
+                Vector3 tap=worker.Fixture!.Value;
+                if(take){
+                    var first=worker.Position+worker.Basis*worker.FirstDrop;
+                    var aim=worker.Inlet-tap;
+                    offset=Math.Max(offset,new Vector2(aim.X,aim.Z).Length());
+                    Must(first.DistanceTo(tap)<.029f&&aim.Y<-.03f&&offset<.09f,"Auslauf über der Öffnung "+action+" "+aim);
+                }else Must(worker.Impact.DistanceTo(tap)<.04f,"Rücklauf in den Trichter");
+                float change=worker.RenderedLitres-(float)w.Can;
+                Must((take?change>0:change<0)&&Math.Abs(World.WaterHeight*(float)w.TankCapacity-
+                    ((float)w.Reserve-(site==pump?change:0)))<.001f,"Pegel während "+action);
+                if(V.Player.Work>=.53*Valley.Length(V.Player.Jobs[0]))return;
+            }
+            throw new InvalidOperationException("Kein Transfer "+action);
+        }
+        decimal tank=w.Reserve,can=w.Can,well=w.Well;
+        Must(can>0&&tank<w.TankCapacity&&V.Order("store",pump.At).Ok,"Rücklauf starten");
+        Follow("store",pump);
+        Must(w.Can==can&&w.Reserve==tank,"Zu früh umgefüllt");
+        V.Cancel();World.Display(V,.04f,false);
+        Must(w.Can==can&&w.Reserve==tank&&World.Actor(V.Player).Specks==0&&
+            Math.Abs(World.WaterHeight*(float)w.TankCapacity-(float)tank)<.001f,"Rücklauf abbrechen");
+        Must(V.Order("store",pump.At).Ok,"Tonne füllen");Drain();
+        Must(w.Can+w.Reserve==tank+can&&w.Reserve>tank,"Wasserbilanz beim Umfüllen");
+        decimal stored=w.Reserve,left=w.Can;
+        if(w.Quality==null)Must(V.StartWaterBook().Ok,"Wasserbuch");
+        Must(V.CommissionBlend(V.PlanBlend(new(.5m,.3m,true))).Ok,"Mischauftrag");
+        Follow("purify",V.Well);Follow("draw_tank",pump);
+        Must(w.Well==well-1&&w.Can==left+.5m&&w.Reserve==stored,"Erster Teil der Mischung");
+        var loaded=ValleyStore.Decode(ValleyStore.Encode(V));
+        LoadWorld(loaded);
+        World.Display(V,0,false);
+        Must(World.Actor(V.Player).ReserveChange<0,"Mischauftrag nach Laden");
+        Drain();
+        w=V.S.Water;
+        Must(w.Well==well-1&&w.Reserve==stored-.3m&&w.Can==left+.8m,"Menge nach Laden");
+        Must(V.Order("fill",V.Well.At).Ok,"Brunnenauftrag");
+        Follow("fill",V.Well);V.Cancel();
+        Must(w.Can==left+.8m&&w.Well==well-1,"Abbruch am Brunnen");
+        Must(carried>30,"Weg von Brunnen zu Tonne");
+        GD.Print($"OK UMFÜLLEN · Tragen, Auslauf, beide Griffe, Rücklauf, Pegel, Abbruch, Aufbereitung und Laden · Versatz {offset*1000:F1} mm");
     }
 
     // Isolated inputs for a renderer check. No polling of personal profiles.
