@@ -8,9 +8,41 @@
 
 Für die [drei Gartenhilfen](native/TalTests/GardenAdviceTests.cs) prüft `Tal.Tests.dll --regen` die Modellanfragen über einen [lokalen HTTP-Prüfdienst](native/TalTests/GardenLoopback.cs). Der [Kernlauf](docs/Weitental2/Tests30/Natur/Kern.txt) deckt Trockenheit, Nässe, Sitzplatzwünsche, Tageswahl, Umleitung, doppelte Nachricht, Abbruch und unvollständige Ausgabe ab.
 
-Die [entpackte EXE](docs/Weitental2/Tests30/Natur/Spiel.txt) verarbeitete im Test `--tal-bench --tal-reaktion` zehn synthetische Klicks. Während die Prüfantwort ausblieb, stellte das Spiel 130 Bilder dar. Nach dem Zeitlimit ließ sich die Dosis manuell ändern. Die Probe erfasst auch verspätete und ungültige Antworten. Sprachqualität und Rechenlast eines echten Modells bleiben offen. Bei absichtlich erschöpfter Speicherreserve wurde die lokale Anfrage abgewiesen. Die manuelle Bestätigung blieb erreichbar.
+Die [entpackte EXE](docs/Weitental2/Tests30/Natur/Spiel.txt) verarbeitete im Test `--tal-bench --tal-reaktion` zehn synthetische Klicks. Während die Prüfantwort ausblieb, stellte das Spiel 130 Bilder dar. Nach dem Zeitlimit ließ sich die Dosis manuell ändern. Die Probe erfasst auch verspätete und ungültige Antworten. Sprachqualität und Rechenlast eines echten Modells erfasst diese Probe nicht. Bei absichtlich erschöpfter Speicherreserve wurde die lokale Anfrage abgewiesen. Die manuelle Bestätigung blieb erreichbar.
 
-Die [Modellproben aus 0.2.0.28](docs/Weitental2/Tests28/Lokalmodell.txt) dokumentieren Ergebnisse unter Linux. Das bevorzugte Profil **Qwen4-35B-A3B** ist im [Windows-Starter](native/TalTests/Start-Modell.ps1) vorgesehen. Seine Ausführung unter Windows sowie CPU-, GPU- und Mischbetrieb zusammen mit dem Spiel sind offen. Bei fehlendem Modell, Zeitüberschreitung und ungültiger Auswahl die klassische Auswertung mitprüfen.
+Die [Modellproben aus 0.2.0.28](docs/Weitental2/Tests28/Lokalmodell.txt) dokumentieren Ergebnisse unter Linux. Das bevorzugte Profil **Qwen4-35B-A3B** ist im [Windows-Starter](native/TalTests/Start-Modell.ps1) vorgesehen. Seine Ausführung unter Windows sowie GPU- und Mischbetrieb zusammen mit dem Spiel sind offen. Den CPU-Betrieb neben dem Spiel unter Linux beschreibt der Abschnitt [Acht Bereiche und echtes Sprachmodell](#acht-bereiche-und-echtes-sprachmodell). Bei fehlendem Modell, Zeitüberschreitung und ungültiger Auswahl die klassische Auswertung mitprüfen.
+
+## Acht Bereiche und echtes Sprachmodell
+
+In Entwicklung auf main. Die [Entscheidungen der acht Bereiche](native/TalTests/WorldDecisionTests.cs) prüft `Tal.Tests.dll --mind` mit vorgegebenen Antworten: Kandidaten, Grenzen, Buchung, Laden, Rückfall und defekte Spielstände je Bereich. Im Spiel geht `--tal-check --tal-mind` durch [Einstellungen, Tagesplanung, Talgeschehen und Gespräche](native/Tal/MindDeskChecks.cs). Beide Gruppen gehören zum Standardlauf.
+
+Der [Prüflauf mit echtem Modell](native/TalTests/RealModelTests.cs) braucht einen gestarteten `llama-server` und gehört deshalb nicht zum Standardlauf. Die Kennung hinter `--alias` muss der Kennung im Geräteprofil entsprechen.
+
+```sh
+llama-server --host 127.0.0.1 --port 8091 --alias gemma-4-12b-it --model <Datei.gguf> --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers 0 --no-webui --jinja --reasoning off --cache-ram 0
+dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --real-model gemma-4-12b-it 8091 5
+BLOOM_TAL_QA=$(mktemp -d) godot --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-modell=8091:gemma-4-12b-it
+```
+
+- **Kern.** 14 Szenarien für die sieben neuen Aktionen, jedes zweimal. Die Antwort muss eine erlaubte Alternative sein. Sie wird gebucht, gespeichert und geladen. Danach folgen die Rückfälle bei abgeschaltetem Dienst, an der CPU- und RAM-Grenze, ohne Dienst am Port, am Zeitlimit und bei Abbruch, jeweils mit bytegleichem Spielstand. Drei Höfe fragen gleichzeitig denselben Dienst. Zum Schluss laufen mehrere autonome Tage mit Speichern und Laden an jedem Abend. Die letzte Zahl im Aufruf ist die Zahl dieser Tage.
+- **Kurzlauf.** Ein viertes Argument `kurz` fährt jedes Szenario einmal und duldet Ausfälle am Zeitlimit. Er ist für Modelle gedacht, die auf dem Prüfrechner an der Grenze laufen.
+- **Spiel.** Die [Spielprobe](native/Tal/MindLiveChecks.cs) speichert das Geräteprofil im Fenster, wartet neben dem laufenden Spiel auf zwei Tagesentscheide, holt fünf Vergleiche der Tagesplanung und eine Aussprache vom Modell und nimmt die Freigabe wieder zurück. Danach vergleicht sie Kasse, Lager, Protokoll und Spielstand. Sie rechnet mit der echten Lastprüfung des Spiels, der Kernlauf mit einem festen freien Lastwert.
+
+**Ergebnis unter Linux** · Das [Protokoll](docs/Weitental2/Tests31/Sprachmodell-Linux.txt) stammt von einem Rechner mit vier Prozessorkernen und 16 GB Arbeitsspeicher ohne Grafikkarte, mit llama.cpp b13346.
+
+| Modell | Gültige Antworten im Kern | Antwortzeit im Kern | Autonome Tage | Spielprobe |
+|---|---|---|---|---|
+| Gemma 4 E2B, 3,2 GB | 28 von 28 | Median 3,1 s, höchstens 3,6 s | 6 Tage, 15 Rückfragen, 4 geändert, kein Rückfall | 8 von 8 beantwortet, Median 3,8 s |
+| Gemma 4 12B, 6,7 GB | 28 von 28 | Median 24,2 s, höchstens 35,5 s | 5 Tage, 12 Rückfragen, 2 geändert, kein Rückfall | 8 von 8 beantwortet, Median 35,7 s, mit `--cache-ram 0` |
+| Qwen4-35B-A3B, 35,2 GB | 14 von 14 im Kurzlauf | Median 31,3 s, höchstens 50,3 s | 1 Tag, 3 Rückfragen, 1 geändert, kein Rückfall | jede Anfrage gesperrt, Arbeitsspeicher knapp |
+
+- **Auswahl.** Kein Modell wählte außerhalb der erlaubten Alternativen. 18 der 70 Antworten wichen von der Kernregel ab. Für 50 Antworten nennt die Probe eine Erwartung, alle 50 waren plausibel.
+- **Gleichzeitige Höfe.** Drei Höfe fragten denselben Dienst. Gemma 4 E2B beantwortete alle drei in 8,9 s, Qwen4-35B-A3B in 33,2 s. Bei Gemma 4 12B kamen zwei Antworten in 60 s an, die dritte Anfrage fiel am Zeitlimit auf den Vorschlag des Kerns zurück.
+- **Zwischenspeicher des Dienstes.** In der Voreinstellung legt `llama-server` jede Anfrage in einen Zwischenspeicher von bis zu 8 GiB. Nach den 47 Anfragen des Kernlaufs belegte der Dienst mit Gemma 4 12B 10,6 GiB. Das Spiel fand 410 MiB frei, sperrte jede Anfrage mit **Arbeitsspeicher knapp** und entschied selbst. Mit `--cache-ram 0` blieb der Bedarf gleich, 4512 MiB blieben frei und die Spielprobe lief durch. Das [Startskript](native/TalTests/Start-Modell.ps1) setzt die Option.
+- **Qwen4-35B-A3B auf 16 GB.** Die Modelldatei belegt den Arbeitsspeicher schon nach dem Laden. Die Lastprüfung des Spiels sperrt jede Anfrage, mit und ohne Zwischenspeicher. Der Kernlauf mit festem freiem Lastwert zeigt, dass das Modell selbst gültig antwortet.
+- **Grenzen.** Gemessen ist nur Linux ohne Grafikkarte. Im Container zählt der Dateicache der Modelldatei als belegter Arbeitsspeicher. Ob Windows genauso zählt, ist ungeprüft. Gemma 4 12B lief mit der Datei UD-Q4_K_XL und nicht mit der im Startskript festgelegten Datei q4_0. Das Startskript wurde nicht mit einem echten Download ausgeführt. Die Antworten sind einzelne Auswahlen, die Sprachqualität längerer Texte ist nicht bewertet.
+
+Vor jedem Dienststart den Dateicache älterer Modelldateien leeren, sonst zählt er als belegter Arbeitsspeicher. Den Standardlauf mit vorgegebenen Antworten nach jeder Änderung wiederholen, den Lauf mit echtem Modell nach Eingriffen in Aufträge, Alternativen oder Lastprüfung.
 
 ## Historische Dorfanfragen aus 0.2.0
 
