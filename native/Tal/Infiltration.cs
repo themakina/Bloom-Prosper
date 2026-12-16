@@ -72,12 +72,15 @@ public static partial class Crops
                 pigment=mix(pigment,vec3(.53,.392,.267)*(OUTPUT_IS_SRGB?1.:.32),dust*.28);
                 vec3 tinted=OUTPUT_IS_SRGB?COLOR.rgb:pow(COLOR.rgb,vec3(2.2));
                 vec3 solid=vec3((.76+.37*coarse)*(1.-water*(.32-.11*pebble)));
-                ALBEDO=tinted*mix(solid,pigment,clay)*(.82+.24*pores);
-                vec3 broad=texture(soil_normal,coord).xyz*2.-1.;
-                broad=mix(broad,texture(organic_normal,organic).xyz*2.-1.,litter);
-                vec3 detail=(texture(soil_normal,coord*3.1).xyz*2.-1.)*close;
-                NORMAL_MAP=.5+.5*normalize(vec3(broad.xy+.34*detail.xy,max(.24,broad.z)));
-                NORMAL_MAP_DEPTH=mix(.28,.92,clay)*(1.-pool*.86);
+                ALBEDO=tinted*mix(solid,pigment,clay)*(.855+.256*pores);
+                // BC5 normal maps have two channels. Reconstruct the third
+                // explicitly so rough clods never turn into black grazing facets.
+                vec2 broad=texture(soil_normal,coord).rg*2.-1.;
+                broad=mix(broad,texture(organic_normal,organic).rg*2.-1.,litter);
+                vec2 detail=(texture(soil_normal,coord*3.1).rg*2.-1.)*close;
+                vec2 slopes=broad+.285*detail;
+                NORMAL_MAP=.5+.5*normalize(vec3(slopes,sqrt(max(.165,1.-dot(slopes,slopes)))));
+                NORMAL_MAP_DEPTH=mix(.28,.86,clay)*(1.-pool*.86);
                 ROUGHNESS=clamp(moisture.y*.64+.38*mix(rough,mulch,litter)+dust*.11+.18*straw,.46,.99)-pool*.21;
                 SPECULAR=clamp(moisture.z*.75+.06*dew+.12*pool-.13*straw,.06,.42);
                 AO=clamp(.83+.16*crest+.19*pebble+.11*pores,.4,1.)*mix(1.,.34+.66*cavities,clay);

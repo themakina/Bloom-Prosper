@@ -233,16 +233,23 @@ public static partial class Crops
 
         float Height(float x,float z)=>Topsoil(x,z,variant);
         V SoilPoint(float x,float z)=>new(x,Height(x,z),z);
-        static float AxisDistance(float coordinate,int rows,float length)
+        // The same seed displaces a plant and its hollow. Keep row spacing
+        // plausible even on the widest/most densely planted beds.
+        Vector2 Station(int i,int j,int across,int deep)
         {
-            float index=(coordinate/length+.5f)*rows-.5f;
-            return (index-Round(index))*length/rows;
+            uint h=unchecked((uint)(i*45137+j*86171+variant*7691+12821));
+            h=unchecked((h^(h>>13))*0x85ebca6bu);
+            h=unchecked((h^(h>>16))*0xc2b2ae35u);
+            float dx=((h&65535)/32767.5f-1)*Min(.068f,.228f/across);
+            float dz=((h>>16)/32767.5f-1)*Min(.062f,.225f/deep);
+            return new((i+.5f-across*.5f)*(1.77f/across)+dx,(j+.5f-deep*.5f)*(1.76f/deep)+dz);
         }
-        static float Occlusion(float x,float z,int across,int deep)
+        float Occlusion(float x,float z,int across,int deep)
         {
             if(across==0)return 0;
-            float dx=AxisDistance(x,across,1.77f),dz=AxisDistance(z,deep,1.76f);
-            float r=dx*dx+dz*dz;
+            int i=Math.Clamp((int)((x/1.77f+.5f)*across),0,across-1);
+            int j=Math.Clamp((int)((z/1.76f+.5f)*deep),0,deep-1);
+            float r=Station(i,j,across,deep).DistanceSquaredTo(new(x,z));
             return .74f*Exp(-160f*r)+.26f*Exp(-24f*r);
         }
         public ArrayMesh Ground(bool wet,int across,int deep)
@@ -480,9 +487,8 @@ public static partial class Crops
             for(int j=0;j<deep;j++)for(int i=0;i<across;i++){
                 // Changing the previous plant's geometry must never move its neighbours.
                 random=new Random(1451+variant*751+i*67+j*13);
-                float x=(i+.5f-across*.5f)*(1.77f/across)+Rand(-.023f,.023f);
-                float z=(j+.5f-deep*.5f)*(1.76f/deep)+Rand(-.026f,.026f);
-                var p=SoilPoint(x,z)-Up*.033f;
+                var station=Station(i,j,across,deep);
+                var p=SoilPoint(station.X,station.Y)-Up*.033f;
                 float s=(stage switch{1=>.26f,2=>.655f,3=>.875f,_=>1})*Rand(.89f,1.083f);
                 float a=Rand(0,Tau);
                 float width=Rand(.84f,1.13f),height=Rand(.91f,1.12f);
@@ -540,22 +546,22 @@ public static partial class Crops
             float fullness=Rand(.87f,1.08f),rib=Rand(.029f,.083f),narrow=Rand(.83f,1);
             float emerge=Rand(.81f,1.15f);
             var body=carrot?new Color("d86d22").Lerp(new("ea9134"),Rand(0,1)):
-                new Color("982441").Lerp(new("d62951"),Rand(.07f,.88f));
-            var bud=carrot?body.Lerp(new("77823a"),Rand(.18f,.71f)):new Color("e57d81");
+                new Color("97222e").Lerp(new("da233b"),Rand(.07f,.88f));
+            var bud=carrot?body.Lerp(new("77823a"),Rand(.18f,.71f)):new Color("d9655c");
             if(stage==2)return p+Up*.023f;
-            float radius=(carrot?.039f:.064f)*s*fullness*(stage==3?.76f:1);
+            float radius=(carrot?.039f:.057f)*s*fullness*(stage==3?.76f:1);
             float depth=(carrot?.115f:.073f)*s;
             float exposed=radius*emerge*(carrot?.68f:1.04f);
             var x=Dir(angle);
             var z=x.Cross(Up);
             // The root sits in the planting hollow. Even a small young
             // carrot still needs its green collar above the surrounding soil.
-            var centre=p+Up*Max((carrot?.017f:.009f)/riseScale,.046f/riseScale-exposed);
+            var centre=p+Up*Max((carrot?.017f:.001f)/riseScale,.046f/riseScale-exposed);
             ReadOnlySpan<float> profile=carrot?[.43f,.68f,.9f,.99f,1,.92f,.67f,.32f,0]:
                 [.085f,.38f,.76f,.91f,1,.93f,.73f,.37f,0];
             float HeightAt(int row)=>row<=4?depth*(row*.25f-1):exposed*Sin((row-4)*PI/8);
             int start=positions.Count;
-            const int columns=12;
+            const int columns=18;
             for(int j=0;j<=8;j++){
                 float h=HeightAt(j);
                 int a=Math.Max(0,j-1),b=Math.Min(8,j+1);
@@ -584,7 +590,7 @@ public static partial class Crops
         void Roots(V p,float s,float angle,bool carrot,int stage)
         {
             p=Shoulder(p,s,angle,carrot,stage);
-            int shoots=carrot?random.Next(5,8):random.Next(6,10);
+            int shoots=carrot?random.Next(6,9):random.Next(7,11);
             float spread=Rand(.82f,1.14f),erect=Rand(.84f,1.1f);
             float petiole=Rand(0,1);
             // Outer leaves emerge first. A new stage adds inner shoots without
@@ -593,10 +599,10 @@ public static partial class Crops
             for(int i=0;i<visible;i++){
                 float age=i/(float)(shoots-1);
                 var d=Dir(angle+Step*i+Rand(-.19f,.19f));
-                float h=(carrot?Rand(.284f,.42f):Rand(.149f,.246f))*s*erect;
+                float h=(carrot?Rand(.294f,.437f):Rand(.187f,.291f))*s*erect;
                 float reach=s*spread*Rand(.108f,.154f)*(1-.74f*age);
                 var stem=d*reach+Up*(h*(.69f+.47f*age));
-                var c=Tint(carrot?new("4f893c"):new("629544"),Rand(.88f,1.09f));
+                var c=Tint(carrot?new("679434"):new("518c32"),Rand(.88f,1.09f));
                 c=c.Lerp(new Color("a4be54"),age*.29f);
                 int first=positions.Count;
                 if(carrot)CarrotFrond(p,stem,d,s,c);
@@ -606,8 +612,8 @@ public static partial class Crops
                     var blush=new Color("a9af54").Lerp(new("a04c51"),petiole*(1-age*.66f));
                     Stalk(p,middle,.0058f*s,.0046f*s,blush);
                     Stalk(middle,tip,.0046f*s,.0033f*s,blush.Lerp(c,.68f));
-                    Leaf(tip,d,s*(.137f-.061f*age),s*Rand(.049f,.068f),h*(.29f+.38f*age),
-                         .053f*s,-.17f,c,.17f,14);
+                    Leaf(tip,d,s*(.145f-.077f*age),s*Rand(.055f,.078f),h*(.31f+.38f*age),
+                         (.061f-.029f*age)*s,Rand(-.22f,.19f),c,.12f,16);
                 }
                 Hinge(first,p,d,(carrot?.322f:.371f)-.151f*age);
             }
@@ -618,20 +624,20 @@ public static partial class Crops
             int wrappers=random.Next(6,10), head=random.Next(9,14);
             float cup=Rand(.68f,1.14f),rim=Rand(.82f,1.16f),turn=Step+Rand(-.11f,.11f);
             float close=stage==2?.18f:stage==3?.62f:1;
-            var shade=new Color("376f38").Lerp(new("608345"),Rand(0,1));
+            var shade=new Color("41771f").Lerp(new("76a437"),Rand(0,1));
             int grown=wrappers+(int)(head*(.47f+.53f*close));
             Stalk(p,p+Up*.129f*s,.023f*s,.015f*s,new("abcd66"));
             for(int i=0;i<grown;i++){
                 float t=Math.Clamp((i-wrappers+2f)/(head+1),0,1);
                 var d=Dir(angle+i*turn+Rand(-.14f,.14f));
                 float fold=t*close, spread=Rand(.89f,1.09f);
-                var color=shade.Lerp(new("c8da72"),Math.Clamp(.14f*i/wrappers+.67f*t,0,1));
+                var color=shade.Lerp(new("b9d23f"),Math.Clamp(.128f*i/wrappers+.59f*t,0,1));
                 var from=p+Up*s*(.029f+.043f*t)+d*(.012f*s*t);
-                float rise=i<wrappers?Rand(.026f,.09f):.098f+.075f*cup*t;
+                float rise=i<wrappers?Rand(.049f,.119f):.128f+.074f*cup*t;
                 int start=positions.Count;
-                Leaf(from,d,s*spread*(.226f-.102f*t-.137f*fold),
-                    (.102f-.044f*t)*s*spread,s*rise,s*(.064f+.046f*fold),
-                    .21f+.63f*t*cup,Tint(color,Rand(.94f,1.06f)),.255f*rim,14);
+                Leaf(from,d,s*spread*(.211f-.049f*t-.115f*fold),
+                    (.119f-.048f*t)*s*spread,s*rise,s*(.073f+.034f*fold),
+                    .26f+.51f*t*cup,Tint(color,Rand(.91f,1.065f)),.195f*rim,18);
                 Hinge(start,from,d,.079f+.11f*(1-t)*cup);
             }
             if(stage>=3){
@@ -644,7 +650,7 @@ public static partial class Crops
                     float breadth=(.052f-.025f*u)*s;
                     int first=positions.Count;
                     Leaf(from,d,breadth*.93f,breadth,s*(.117f-.025f*u),
-                        s*(.067f-.031f*u),1.01f-.163f*u,Tint(new("cfdf81"),.96f+.12f*u),.155f,10);
+                        s*(.067f-.031f*u),1.01f-.163f*u,Tint(new("bfd957"),.96f+.12f*u),.155f,10);
                     Hinge(first,from,d,.067f);
                 }
             }

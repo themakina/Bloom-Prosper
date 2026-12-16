@@ -44,6 +44,7 @@ public static partial class Crops
         var finish=new ShaderMaterial{Shader=shader};
         if(tracked)finish.SetShaderParameter("members",PlantSignals.Members());
         WindField.Bind(finish);
+        finish.SetShaderParameter("vascular",Venation.Atlas());
         finish.SetShaderParameter("signs",PlantSignals.Sheet());
         finish.SetShaderParameter("dry_salt_food_cold",new Vector4(Bit(LeafState.Dry),Bit(LeafState.Saline),
             Bit(LeafState.Hungry),Bit(LeafState.Cold)));
@@ -74,7 +75,10 @@ public static partial class Crops
     const string LeafCode="""
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
-        """+WindField.Code+"\n"+FruitFinish.Water+"""
+        """+WindField.Code+"\n"+FruitFinish.Water+"\n"+SurfaceSet.Detail+"""
+        uniform sampler2D vascular : filter_linear_mipmap_anisotropic, repeat_disable;
+        varying flat vec2 bank;
+        varying float chlorosis;
         uniform sampler2D signs : filter_nearest,repeat_disable;
         #ifdef INDIVIDUAL
         uniform sampler2D members : filter_nearest,repeat_disable;
@@ -103,6 +107,9 @@ public static partial class Crops
             // Rotate all organs around the plant's own root. Neither camera nor
             // stage contributes to this angle. This also rotates the fruit's lever.
             float origin_phase=dot(MODEL_MATRIX[3].xz,vec2(4.32,7.67))+COLOR.a*422.;
+            float layout_id=floor(fract(origin_phase*.726)*4.);
+            bank=vec2(mod(layout_id,2.),floor(layout_id*.5));
+            chlorosis=0.;
             float yaw=.72*sin(origin_phase+dot(CUSTOM0.xy,vec2(6.7,9.3)));
             vec2 axis=vec2(cos(yaw),sin(yaw));
             mat2 turn=mat2(axis,vec2(-axis.y,axis.x));
@@ -161,8 +168,12 @@ public static partial class Crops
             float unfold=1.-smoothstep(.1,.88,growth.y);
             // Keep the entire leaf attached at UV.y = 0, even when it droops.
             float character=sin(origin_phase+local.y*.28);
-            VERTEX.y+=leaf*UV.y*UV.y*(.023*character+.012*UV.x*cos(origin_phase));
-            VERTEX.y+=leaf*(abs(UV.x)*.013+.011)*UV.y*unfold;
+            float taper=smoothstep(.0,.14,UV.y)*(1.-smoothstep(.85,1.,UV.y));
+            float lateral=sin(origin_phase+dot(local.xz-CUSTOM0.xy,vec2(4.13,7.)))+.45*cos(local.y*9.+origin_phase);
+            VERTEX.xz+=leaf*UV.y*(local.xz-CUSTOM0.xy)*(.062*lateral+.028*flutter*shelter*air.x);
+            VERTEX.y+=leaf*taper*abs(UV.x)*UV.y*.006*lateral;
+            VERTEX.y+=leaf*UV.y*UV.y*(.017*character+.008*taper*UV.x*cos(origin_phase));
+            VERTEX.y+=leaf*(taper*abs(UV.x)*.013+.011)*UV.y*unfold;
             VERTEX.y-=leaf*UV.y*UV.y*(.008*damp+.012*(1.-growth.z));
             VERTEX.xz+=leaf*UV.y*vec2(sin(origin_phase),cos(origin_phase))*.007*unfold;
             vec4 stress=dry_salt_food_cold;
@@ -173,7 +184,7 @@ public static partial class Crops
             // A long-term change in stem orientation uses the daily light samples.
             VERTEX+=transpose(mat3(MODEL_MATRIX))*vec3(spots.z-.502,0.,spots.w-.502)*height*.35;
             VERTEX.xz+=vec2(-.043,.083)*height*wounds.w;
-            VERTEX.y+=leaf*UV.y*abs(UV.x)*abs(UV.x)*(.019*wilt+.011*health.z);
+            VERTEX.y+=leaf*taper*UV.y*abs(UV.x)*abs(UV.x)*(.019*wilt+.011*health.z);
             VERTEX.y-=leaf*UV.y*(.04*wounds.z+.031*health.z*age);
             VERTEX.y-=height*(wilt*.063+stress.w*.055);
             VERTEX.y+=leaf*UV.y*UV.y*(.006*flutter*air.x*shelter-.044*wilt-.011*stress.y);
@@ -224,21 +235,24 @@ public static partial class Crops
             if(blush>.0&&abs(UV2.x-2.)<.35)c=mix(c,vec3(.817,.188,.072),blush);
             if(leaf>.5||abs(UV2.x-7.)<.35){
                 c*=vec3(.96+.12*tint,1.015+.05*tint,1.035-.07*tint);
-                float hunger=clamp(stress.z*.6+damage_seed_shelter.x*.21+.34*(1.-smoothstep(.02,.38,growth.w)),0.,1.);
-                c=mix(c,vec3(.75,.683,.225),hunger*(1.-light*.48));
+                // Nutrient shortage starts between the veins of the older blades.
+                float hunger=clamp(stress.z*.51+damage_seed_shelter.x*.17+.31*(1.-smoothstep(.02,.38,growth.w)),0.,1.);
+                float basal=1.-smoothstep(.07,.34,height);
+                chlorosis=hunger*(.12+.55*basal+.16*abs(UV.x)+.13*tint);
+                c=mix(c,vec3(.69,.69,.206),chlorosis*.27);
                 c=mix(c,vec3(.34,.265,.315),max(wounds.y,stress.w)*(.22+.46*abs(UV.x)));
-                c=mix(c,vec3(.57,.416,.184),min(.87,.31*health.y+.55*age*health.z));
+                c=mix(c,vec3(.57,.416,.184),min(.87,.115*health.y+.49*age*health.z));
                 c*=vec3(1.+.14*wilt,1.-.085*wilt,1.-.1*wilt);
                 c=mix(c,vec3(.667,.532,.283),damage_seed_shelter.y*.48);
             }
             if(abs(UV2.x-3.)<.4)c=mix(c,vec3(.855,.699,.32),damage_seed_shelter.y*.88);
             float herb=step(c.r*.95,c.g)*step(c.b*.96,c.g);
             c=mix(vec3(.43,.312,.159)*(.63+light*.5),c,live);
-            vec3 green=mix(c,vec3(c.r*.79,c.g*.894,c.b*1.083),herb);
-            vec3 soft=green*(.613+.242*light)*(1.-.064*damp);
+            vec3 green=mix(c,vec3(c.r*.804,c.g*.937,c.b*.834),herb);
+            vec3 soft=green*(.664+.224*light)*(1.-.064*damp);
             pigment=mix(soft,c*(.76+.153*light),float(abs(UV2.x-2.)<.4));
             if(UV2.x>7.5)pigment=COLOR.rgb*(.86+.13*light)*(1.-.16*damp);
-            near_detail=1.-smoothstep(4.,14.,distance(world,MAIN_CAM_INV_VIEW_MATRIX[3].xyz));
+            near_detail=detail_weight(distance(world,MAIN_CAM_INV_VIEW_MATRIX[3].xyz));
         }
         void fragment(){
             #ifdef INDIVIDUAL
@@ -253,21 +267,23 @@ public static partial class Crops
             if(!FRONT_FACING)NORMAL=-NORMAL;
             float translucent=0.;
             if(leaf){
-                float arc=UV.y*8.-rim*(1.71-.73*UV.y)-.49*rim*rim;
-                float vein=abs(fract(arc)-.5);
-                float secondary=(1.-smoothstep(.0,.046+width,vein))*(1.-rim*.66);
-                float cell=sin(arc*6.283)*sin(20.*UV.x+arc*2.);
-                // The smaller veins split at the larger bows and fade below
-                // pixel size. Raised ribs scatter more light on the underside.
-                float fork=arc*2.+abs(fract(arc)-.5)*.51+rim*7.7+UV.y*1.67;
-                float tertiary=(1.-smoothstep(.012,.091,abs(fract(fork)-.5)))*(1.-smoothstep(.07,.46,fwidth(fork)));
-                float ribbed=max(spine,max(secondary*.74,tertiary*.39));
+                // Subdivide the edge below the last geometric fold. Fade out
+                // the teeth as their projected size approaches a pixel.
+                float scallop=.5+.24*sin(UV.y*107.+bank.x*3.+UV.x*5.)+.26*sin(UV.y*192.+UV.x*7.+bank.y);
+                if(rim>1.-.088*scallop*near_detail*(1.-smoothstep(.024,.135,width)))discard;
+                float curve=UV.y+(.003+.005*rim)*sin(13.*UV.x+21.*UV.y)*rim;
+                vec2 blade=vec2(UV.x*.49+.5,.01+curve*.977);
+                vec4 channels=texture(vascular,(blade+bank)*.5);
+                float cell=channels.a-.5;
+                float ribbed=max(spine*.72,channels.r);
                 float veins=ribbed*near_detail;
-                c=mix(c,vec3(.76,.84,.42),veins*(FRONT_FACING?.123:.194));
-                c+=vec3(.042,.046,.021)*spine+near_detail*vec3(.029,.034,.015)*(secondary+.23*cell);
+                float between=clamp(1.-ribbed+.31*cell,0.,1.);
+                c=mix(c,vec3(.687,.63,.123),chlorosis*between*(.095+.35*smoothstep(.43,.99,rim+.17*cell)));
+                c=mix(c,vec3(.748,.788,.464),veins*(FRONT_FACING?.42:.53));
+                c+=vec3(.043,.058,.031)*spine+near_detail*vec3(.095,.136,.049)*cell;
                 float old=1.-smoothstep(.08,.75,local.y);
                 float scorch=max(wounds.x,max(dry_salt_food_cold.y,health.z*old));
-                c=mix(c,vec3(.58,.312,.108),scorch*smoothstep(.55,.96,rim+.094*cell));
+                c=mix(c,vec3(.58,.312,.108),scorch*(.23+.6*old*old)*smoothstep(.71,.974,rim+.257*cell));
                 if(max(spots.x,spots.y)>.05||health.z>.38||wounds.z>.21){
                     vec2 tile=UV*vec2(4.7,7.2)+vec2(.23,.38);
                     vec2 index=floor(tile);
@@ -281,21 +297,21 @@ public static partial class Crops
                 }
                 float lace=abs(sin(UV.y*42.+UV.x*6.));
                 c+=.024*pow(rim,5.)*lace*near_detail;
-                float branch=sin(arc*6.283);
-                vec3 right=dFdx(VERTEX),up=dFdy(VERTEX);
-                vec3 along=right*dFdy(UV.y)-up*dFdx(UV.y);
-                vec3 branchSlope=along/max(.0000001,length(along));
-                NORMAL=normalize(NORMAL+branchSlope*near_detail*(.078*branch+.069*cell+.14*tertiary));
+                vec2 slope=(channels.gb*2.-1.)*(FRONT_FACING?1.:-1.);
+                slope+=.16*vec2(sin(curve*52.+UV.x*21.),sin(curve*71.+UV.x*13.))*abs(UV.x);
+                NORMAL=surface_normal(VERTEX,NORMAL,blade,slope,near_detail*.49);
                 float back=max(0.,dot(-NORMAL,mat3(VIEW_MATRIX)*bp_light.xyz));
-                translucent=(.126+.091*(1.-ribbed))*(1.+back*.73*bp_light.w);
-                c+=vec3(.053,.074,.012)*back*(1.-spine)*bp_light.w;
-                if(!FRONT_FACING)c=mix(c,vec3(.437,.62,.31),.105);
+                translucent=(.078+.143*(1.-ribbed))*(1.+back*1.32*bp_light.w);
+                c+=vec3(.082,.133,.018)*back*(1.-spine)*bp_light.w;
+                if(!FRONT_FACING)c=mix(c,vec3(.417,.627,.253),.165);
             }else if(abs(UV2.x-7.)<.35){
                 translucent=.21;
                 c+=vec3(.039,.062,.009)*spine*near_detail;
             }else if(abs(UV2.x-6.)<.35){
                 float band=sin(49.*UV.y+3.*sin(4.2*UV.x));
+                float dirt=1.-smoothstep(.33,.63,UV.y+.037*band+.061*sin(31.*UV.x+UV.y*23.));
                 c*=1.-near_detail*.093*smoothstep(.72,1.,band);
+                c=mix(c,vec3(.212,.146,.083),dirt*.79);
             }else if(UV2.x>7.5){
                 float fibres=sin(dot(local.xz,vec2(649.,533.))+local.y*18.);
                 c*=1.+.091*near_detail*fibres;
@@ -305,7 +321,7 @@ public static partial class Crops
             }
             float glint=pow(1.-clamp(abs(dot(NORMAL,VIEW)),0.,1.),3.);
             c+=glint*vec3(.05,.074,.032)*float(leaf);
-            float gloss=(skin?.47:leaf?.69:.79)-damp*.18;
+            float gloss=(skin?.449:leaf?.638:abs(UV2.x-6.)<.35?.586:.79)-damp*.135;
             float wet=max(dew_amount()*(1.-damage_seed_shelter.z),damp);
             if(near_detail>.04&&wet>.02&&(leaf||skin)){
                 vec3 skyward=VIEW_MATRIX[1].xyz;
@@ -316,6 +332,7 @@ public static partial class Crops
             c=mix(c,vec3(.84,.89,.94),snow*.83);
             ALBEDO=OUTPUT_IS_SRGB?max(c,vec3(0.)):pow(max(c,vec3(0.)),vec3(2.2));
             BACKLIGHT=ALBEDO*translucent;
+            AO=leaf?mix(.69,1.,smoothstep(.012,.43,UV.y)):1.;
             ROUGHNESS=gloss;
             SPECULAR=(skin?.26:.14)+.16*wet;
         }

@@ -119,6 +119,18 @@ public partial class Main
             ground.GetShaderParameter("soil_relief").As<Texture2D>()==SurfaceSet.Load("farm_soil").Height&&
             ground.GetShaderParameter("soil_occlusion").As<Texture2D>()==SurfaceSet.Load("farm_soil").Occlusion&&
             ground.GetShaderParameter("living_soil").As<ImageTexture>()==WindField.Soil(),"Bodenrelief und Humus");
+        using(var veins=Venation.Atlas().GetImage()){
+            Must(veins.HasMipmaps()&&veins.GetSize()==new Vector2I(512,1024)&&ReferenceEquals(Venation.Atlas(),Venation.Atlas()),"Blattrelief");
+            for(int i=0;i<4;i++){
+                int x=(i%2)*256,y=(i/2)*512;
+                Must(Enumerable.Range(124,8).Max(u=>veins.GetPixel(x+u,y+126).R)>.71f,"Mittelrippe");
+                int network=0;
+                for(int u=24;u<106;u++)for(int v=96;v<425;v++)
+                    if(veins.GetPixel(x+u,y+v).R>.38f)network++;
+                Must(network>500,"Fehlende Seitenadern "+i);
+            }
+        }
+        GD.Print("OK BLATTADERN · vier verzweigte Blattreliefs mit Mittelrippe, Seitenadern und Mipmaps");
         GD.Print("OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu");
         GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K/2K-Texturen mit Farbe, Normalen und Rauheit");
     }
