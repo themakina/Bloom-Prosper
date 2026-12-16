@@ -171,7 +171,7 @@ public sealed partial class Valley
         }else text.Add("Im Zeitraum wurde nichts verkauft.");
         if(r.Lost>0||r.Loss>0)text.Add($"Verdorben oder ausgefallen: {r.Lost} Stück mit {Euro.Show(r.Loss)} Herstellkosten."+
             (r.Loss>0&&r.Margin>0&&r.Loss>=r.Margin?" Der Verderb zehrt den Deckungsbeitrag auf.":""));
-        if(r.Own>0)text.Add($"Selbst gegessen: {r.Own} Stück mit {Euro.Show(r.OwnCost)} Herstellkosten.");
+        if(r.Own>0)text.Add($"Selbst verbraucht oder zur Dorfschau gegeben: {r.Own} Stück mit {Euro.Show(r.OwnCost)} Herstellkosten.");
         if(r.Stored>0)text.Add($"Im Lager: {r.Stored} Stück mit {Euro.Show(r.StoredCost)} Herstellkosten.");
         return text;
     }
