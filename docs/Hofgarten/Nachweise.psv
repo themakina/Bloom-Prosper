@@ -333,6 +333,19 @@ schicht31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Verbundkern|OK PERSONAL
 kiste31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Verbundkern|OK PERSONAL Ernte ·|HarvestRun
 lohn31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Verbundkern|OK PERSONAL Zwei Wochen ·|TwoWeeks
 fortbildung31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Verbundkern|OK PERSONAL Fortbildung ·|Training
+personalschicht31|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Erste Schicht ·|FirstShift
+personalernte31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Ernte ·|HarvestRun
+personalwechsel31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Schichtwechsel ·|ShiftChange
+personalvertrag31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Verträge ·|Contracts
+personalkurs31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Fortbildung ·|Training
+personaluebergabe31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Übergabe ·|Handover
+personalwochen31|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Zwei Wochen ·|TwoWeeks
+personalsaat31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Saatbeete ·|SeedBeds
+personalhinweis31|TalCore/Walkthrough.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Hinweise ·|Guidance
+personalfenster31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL FENSTER ·|StaffChecks
+personalspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL SPIEL ·|StaffChecks
+personalladen31|Tal/CrewView.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL LADEN ·|StaffChecks
+personalentwicklung31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL ENTWICKLUNG ·|StaffChecks
 bankspiel31|Tal/SeedBankWindow.cs|Tal/StartChecks.cs|Verbundspiel|OK SAATGUTBANK 3D ·|StartChecks
 weg31|TalCore/Wegweiser.psv|TalTests/HallTests.cs|Verbundkern|OK WEGWEISER ·|Run
 anleitung31|Tal/DecisionGuide.cs|Tal/GuidanceChecks.cs|Verbundspiel|OK ANLEITUNGEN 3D ·|GuidanceChecks

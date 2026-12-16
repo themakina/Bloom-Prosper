@@ -246,6 +246,8 @@
 134 021|Clienttest|native/Tal|WorldChecks
 025 024 057 064|Kern|native/TalCore|CrewWork Workforce Roster Personal.psv
 025 024 064|Kerntest|native/TalTests|WorkforceTests
+025 024 057 137|Client|native/Tal|StaffWindow CrewView
+025 024 136|Clienttest|native/Tal|StaffChecks
 038 032 060|Kern|native/TalCore|Breeding
 038 032 089|Kerntest|native/TalTests|BreedingTests
 042 089|Client|native/Tal|WellSupply
