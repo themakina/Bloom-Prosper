@@ -168,6 +168,61 @@ public static partial class Crops
             }
         }
 
+        // Each curling tendril grows out of a runner node. It shares the
+        // motion of the runner and does not inherit the adjacent leaf hinge.
+        void Tendril(V joint,V d,float size,float spin)
+        {
+            var side=d.Cross(Up);
+            var pole=(Up*.79f+d*.61f).Normalized();
+            var across=side.Cross(pole);
+            var neck=joint+(Up*.038f+d*.043f)*size;
+            var green=new Color("a6b63e");
+            Stalk(joint,neck,.0039f*size,.003f*size,green,true);
+            var prev=neck;
+            for(int j=1;j<=20;j++){
+                float t=j/20f,theta=spin*t*Tau*2.35f;
+                var loop=(side*Cos(theta)+across*Sin(theta))*(.019f-.01f*t)-side*.019f;
+                var next=neck+(loop+pole*(.089f*t))*size;
+                Stalk(prev,next,.0028f*size,.0024f*size,green,true);
+                prev=next;
+            }
+        }
+
+        // Rib grooves follow the meridians, easing into a flattened base
+        // and a recessed calyx. The lowest vertex is the furrow attachment.
+        void Rind(V center,float radius,float height,Color amber,float angle,int ribs)
+        {
+            int steps=ribs*4,first=positions.Count;
+            const int bands=14;
+            for(int j=0;j<=bands;j++){
+                float t=PI*j/bands,reach=Sin(t),rise=-Cos(t);
+                if(j==0||j==bands)reach=0;
+                for(int k=0;k<steps;k++){
+                    float a=Tau*k/steps;
+                    float lobe=a*ribs+.39f*rise+.06f*Sin(3*a+angle);
+                    float furrow=.5f+.5f*Cos(lobe);
+                    float flute=furrow*furrow;
+                    float r=reach*(1.096f-.169f*flute+.017f*Sin(3*a+angle))*(1-.043f*rise);
+                    var d=Dir(a+angle);
+                    var pt=center+d*(r*radius)+Up*((rise-.19f*Pow(Max(rise,0),9))*height);
+                    var n=(d*reach*height+Up*rise*radius-
+                        d.Cross(Up)*(.169f*ribs*furrow*Sin(lobe)*reach*height)).Normalized();
+                    var c=Tint(amber,(.93f+.13f*rise)*(1-.18f*flute+.061f*Cos(a*3+angle)));
+                    c=c.Lerp(new Color("775025"),.23f*Pow(Abs(rise),4));
+                    Add(pt,n,c,new(r*Cos(a)*radius,r*Sin(a)*radius),2);
+                }
+                if(j==0)continue;
+                for(int k=0;k<steps;k++){
+                    int u=first+j*steps+k,v=first+j*steps+(k+1)%steps;
+                    Quad(u,v,v-steps,u-steps,true,false);
+                    if(k%2==0&&j%2==0){
+                        v=first+j*steps+(k+2)%steps;
+                        Quad(u,v,v-2*steps,u-2*steps,false,true);
+                    }
+                }
+            }
+        }
+
         void TomatoTruss(V node,float s,float angle,int level,int stage)
         {
             var d=Dir(angle);

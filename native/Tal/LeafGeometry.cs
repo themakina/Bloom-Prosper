@@ -41,7 +41,9 @@ public static partial class Crops
             // when its blade crosses the size threshold. Keep the LOD indices.
             bool compound=segments>=8&&habit is "tomato" or "berry" or "pea" or "bean";
             bool tiny=!compound&&!(habit=="lettuce"&&segments>=8)&&(reach<.078f||width<.022f);
-            int steps=tiny?2:4;
+            bool heart=habit=="lettuce"&&segments>=8;
+            bool fan=habit=="pumpkin"&&segments>=8;
+            int steps=tiny?2:heart||fan?6:4;
             int stride=steps+1;
             if(!tiny&&(ruffle>.17f||lobed))segments=Math.Max(segments,10);
             int start=positions.Count;
@@ -87,8 +89,27 @@ public static partial class Crops
                     float curve=k*(twist+k*curl)+wing*wing*ruffle*flutter*(folded?.86f:.58f);
                     float bump=wing==0?.043f:wing<1?-.056f:0;
                     var p=mid+side*reachSide+top*(span*(curve+bump));
+                    if(heart){
+                        float crinkle=Sin(10.3f*t+edge+6*k)*Cos(8.7f*t-k*4+tilt);
+                        float ridge=Pow(wing,3)*Sin(41*t+edge+k*4);
+                        p+=top*span*(.134f*ridge+.086f*crinkle*wing);
+                        p-=d*(width*(.23f+.31f*curl)*wing*wing*Sin(t*PI));
+                    }
+                    if(fan){
+                        float split=.41f*Pow(wing,2)*Cos(PI*4*t+edge*.14f);
+                        p+=d*span*(split-.36f*wing*wing);
+                        p+=top*span*(.078f*Cos(13*k+edge)*Sin(t*PI));
+                    }
                     var n=(top-side*(twist+k*curl*1.68f+wing*ruffle*flutter)).Normalized();
                     var c=wing==0?rib.Lerp(new("eadc92"),.11f):Tint(rib,.989f+k*.047f+.031f*flutter);
+                    if(heart){
+                        float marrow=(1-t)*MathF.Max(0,1-2.7f*wing);
+                        c=c.Lerp(new Color("ecf2b1"),marrow*.55f);
+                    }
+                    if(fan){
+                        float silver=Sin(6.7f*k+t*5+edge)*Cos(9*t-2*k);
+                        c=c.Lerp(new Color("a6c58e"),.37f*Max(silver,0));
+                    }
                     Add(p,n,c,new(k,t),1);
                 }
                 if(i==0)continue;
@@ -96,7 +117,20 @@ public static partial class Crops
                 for(int j=0;j<steps;j++)Quad(a+j,a+j+1,a+j+1-stride,a+j-stride,true,false);
                 if(i%2==0||i==segments){
                     int last=a-stride*(i%2==0?2:1);
-                    Quad(a,a+steps,last+steps,last,false,true);
+                    if(heart||fan){
+                        Quad(a,a+steps/2,last+steps/2,last,false,true);
+                        Quad(a+steps/2,a+steps,last+steps,last+steps/2,false,true);
+                    }else Quad(a,a+steps,last+steps,last,false,true);
+                }
+            }
+            if(heart||fan){
+                for(int row=1;row<segments;row++)for(int col=0;col<=steps;col++){
+                    int i=start+row*stride+col;
+                    var tangent=positions[i+stride]-positions[i-stride];
+                    var span=positions[i+(col==steps?0:1)]-positions[i-(col==0?0:1)];
+                    var face=span.Cross(tangent).Normalized();
+                    if(face.Dot(normals[i])<0)face=-face;
+                    normals[i]=normals[i].Lerp(face,.74f).Normalized();
                 }
             }
         }

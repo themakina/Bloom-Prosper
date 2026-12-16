@@ -125,6 +125,7 @@ public partial class Main
                 }finally{copy.Free();bed.Free();}
             }
         }
+        GD.Print("OK BLATTFALTEN · Kopfsalat und Kürbis, Blattrelief beider Wuchsstufen und gerippte Frucht");
         GD.Print("OK STABTOMATE · unverrückte Stützen, Jutebindung und frei hängende Rispen");
         GD.Print("OK FRUCHTSTIELE · Kelch, Frucht und Stiel von Tomate und Erdbeere in 16 Nah- und Fernpaaren");
         GD.Print("OK WURZELGEMÜSE · Möhrenfiedern, Radieschenrosetten und Bodenschluss in vier Varianten");
@@ -210,6 +211,18 @@ public partial class Main
                     }
                     int expected=Bloom.Planting.For(Valley.Content.Goods[key]).Plants;
                     Must(shoots.Count==expected&&crowns==(stage==4?expected:0),"Rosette und Knolle "+key);
+                }
+                if(key is "lettuce" or "pumpkin"){
+                    var normals=a[(int)Mesh.ArrayType.Normal].AsVector3Array();
+                    var uv=a[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+                    int folds=0;
+                    for(int i=0;i<vertices.Length;i++){
+                        if(tags[i].X!=1)continue;
+                        Must(normals[i].IsFinite()&&normals[i].LengthSquared()>.95f&&vertices[i].IsFinite(),"Blattwölbung "+key);
+                        if(Math.Abs(uv[i].X)>.28f&&Math.Abs(uv[i].X)<.39f)folds++;
+                    }
+                    Must(folds>50,"Innere Blattfaltung "+key);
+                    if(key=="pumpkin"&&stage==4)Must(tags.Count(tag=>tag.X==2)>=540,"Kürbisrippen");
                 }
                 if(key=="tomato"){
                     var supports=vertices.Where((_,i)=>tags[i].X==8).ToArray();
