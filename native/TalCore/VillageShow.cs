@@ -60,6 +60,9 @@ public static class ShowBook
     public static int Season(int day,int length)=>(day-1)/length%4;
     public static bool InSeason(string item,int season)=>Valley.Content.Goods[item].Season.Contains(season);
     public static ShowScore Score(ShowEntry e)=>new(e.Grade,e.Fresh,e.Season,e.Cultivar!=null);
+    // The same products as in the stock: only apples and what is cooked from them carry a variety.
+    static bool Named(string item,string cultivar)=>Valley.Library.Varieties.ContainsKey(cultivar)&&
+        (item=="apple"||Valley.Library.Recipes.ContainsKey(item));
     internal static int Sum(Chronicle c,int day)=>c.Judged.Where(e=>e.Day==day).Sum(e=>Score(e).Total);
     internal static int Count(Chronicle? c,int medal)=>c?.Judged.Count(e=>Score(e).Medal>=medal)??0;
     internal static int GoldClasses(Chronicle? c)=>c?.Judged.Where(e=>Score(e).Medal==3).Select(e=>e.Class).Distinct().Count()??0;
@@ -88,7 +91,7 @@ public static class ShowBook
         foreach(var e in c.Judged){
             if(e==null||e.Day<c.Since||e.Day>f.Day||e.Day<last||!Held(e.Day,length)||Class(e.Class) is not {} entered||
                 e.Item==null||!entered.Items.Contains(e.Item)||e.Grade is <0 or >2||e.Fresh is <1 or >100||e.Lot<1||e.Lot>=f.Next||
-                e.Cultivar!=null&&!Valley.Library.Varieties.ContainsKey(e.Cultivar))return false;
+                e.Cultivar!=null&&!Named(e.Item,e.Cultivar))return false;
             if(e.Day!=last){seen.Clear();last=e.Day;}
             if(!seen.Add(e.Class))return false;
         }

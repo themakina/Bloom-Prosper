@@ -338,6 +338,9 @@ static class ShowTests
         Bad("Frische null",b=>b.Shows![0]=first with{Fresh=0});
         Bad("Charge aus der Zukunft",b=>b.Shows![0]=first with{Lot=v.F.Next});
         Bad("erfundene Sorte",b=>b.Shows![0]=first with{Cultivar="goldrenette"});
+        // Five points for a name that only apples and their jars can carry, with the record raised to match.
+        string variety=v.ShowEntries[4].Cultivar!;
+        Bad("Sortenname an Gemüse",b=>{b.Shows![1]=b.Shows[1] with{Cultivar=variety};b.Records["schau"]=new(536,7);});
         Bad("aufgewertete Güte ohne Rekord",b=>b.Shows![3]=b.Shows[3] with{Grade=2});
         Bad("Saisonpunkte ohne Rekord",b=>b.Shows![3]=b.Shows[3] with{Season=!b.Shows[3].Season});
         Bad("gestrichener Eintrag",b=>b.Shows!.RemoveAt(6));
