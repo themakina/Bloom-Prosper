@@ -83,7 +83,7 @@ public partial class Hud
                 Toggle("credit.aid",546,459,410,"Stundung und Verlängerung",terms.Aid,n=>terms=terms with{Aid=n},"Jede Hilfe höchstens einmal. Stundung kostet eine zusätzliche Zinsperiode.");
                 Toggle("credit.crisis",974,459,416,"Insolvenz mit Sanierung",terms.Insolvency,n=>terms=terms with{Insolvency=n},"Nach 7 Tagen Zahlungsrückstand. Du behältst den Hof.");
             }
-            Button(546,702,310,47,"Regeln speichern",()=>{
+            ConfirmButton(546,702,310,47,"Regeln speichern",()=>{
                 if(App.Act(V.SetMoneyRules(terms),true))FinanceSection(FinanceView.Plan);
             },
                 blocked:(terms!=bank.Rules)?null:"Die angezeigten Regeln sind bereits gespeichert.",primary:true);
@@ -115,11 +115,12 @@ public partial class Hud
             if(!draft.Ok){Hint(draft.Reason,546,365,820,Rust,19,24);return;}
             ScheduleRows(draft.After.Loan!);
             T($"Kasse danach {Euro.Show(draft.AfterCash)}     ·     Rückzahlung gesamt {Euro.Show(creditAmount+draft.FutureInterest)}",546,681,875,19,Green);
-            Button(546,720,363,51,contract==draft?"Kredit verbindlich aufnehmen":"Angebot prüfen",()=>{
+            // Zwei Stufen an einer Stelle: erst prüfen, dann verbindlich bestätigen.
+            FaceButton(contract==draft?FaceRole.Confirm:FaceRole.Primary,new(546,720,363,51),contract==draft?"Kredit verbindlich aufnehmen":"Angebot prüfen",()=>{
                 if(contract!=draft){contract=draft;return;}
                 if(App.Act(V.AcceptFinance(draft),true))FinanceSection(FinanceView.Plan);
-            },true);
-            if(contract!=null)Button(929,720,171,51,"Abbrechen",()=>contract=null);
+            },false,true,18,null,contract==draft?"Zahlt den Betrag aus und startet den Ratenplan.":"Zeigt die Bedingungen. Noch keine Buchung.");
+            if(contract!=null)CancelButton(929,720,171,51,"Abbrechen",()=>contract=null);
             return;
         }
         T(loan.Crisis==0?"Dein laufender Kredit":"Sanierung läuft",546,207,805,26,Ink,false,true);
@@ -137,10 +138,10 @@ public partial class Hud
             Hint(contract?.Reason??V.CreditWarning(true)??"Die Raten werden am Fälligkeitstag automatisch abgebucht. Wähle eine Option für die Vorschau.",546,685,864,contract==null?Green:Rust,18,25);return;
         }
         T($"Jetzt zahlen {Euro.Show(-plan.Principal+plan.Charge)}   ·   Kasse danach {Euro.Show(plan.AfterCash)}   ·   Restzinsen {Euro.Show(plan.FutureInterest)}",546,678,849,18,Green);
-        Button(546,719,316,49,"Änderung bestätigen",()=>{
+        ConfirmButton(546,719,316,49,"Änderung bestätigen",()=>{
             if(App.Act(V.AcceptFinance(plan),true))FinanceSection(FinanceView.Plan);
         },true);
-        Button(879,719,201,49,"Abbrechen",()=>{contract=null;repayPage=0;});
+        CancelButton(879,719,201,49,"Abbrechen",()=>{contract=null;repayPage=0;});
     }
     void ScheduleRows(FarmLoan loan){
         var rows=loan.Schedule(F.Day).ToArray();

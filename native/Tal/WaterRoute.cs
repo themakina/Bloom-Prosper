@@ -100,11 +100,11 @@ public partial class Hud
                 stop=0;individual=false;
                 advice=$"Bedarf gedeckt · {old-run.Stops.Count} ausgelassen";
             }else advice="Zu wenig Wasser für ein ganzes Beet.";
-        },true,size:16);
+        },false,size:16);
         else T($"Kanne {Litres(S.Water.Can)}   ·   Brunnen {Litres(S.Water.Well)}",Left,585,Span,16,Ink,true);
         T(!valid?"Bitte 0 bis 10 l mit bis zu zwei Dezimalstellen.":advice!=""?advice:ready<count?"Ein Teil bleibt unter dem Pflanzenbedarf.":"Erst Übernehmen ändert den Auftrag.",Left,623,Span,15,!valid||ready<count?Rust:Green);
         Button(Left,641,133,44,"Zur Route",()=>dosing=false,size:16);
-        Button(Left+143,641,204,44,"Übernehmen",()=>{
+        ConfirmButton(Left+143,641,204,44,"Übernehmen",()=>{
             if(App.Act(run.Apply(V)))App.Open("jobs");
         },
             blocked:(run.Changed&&valid)?null:!valid?"Prüfe die Wassermenge.":"Die Menge entspricht schon dem Auftrag.",primary:true);

@@ -25,17 +25,7 @@ public partial class Main
 {
     IEnumerable<int> PremiumChecks(){
         phase="Hofansicht";
-        // Apply after window creation so the window manager cannot silently
-        // substitute the desktop work area for the requested test resolution.
-        if(OS.GetCmdlineUserArgs().FirstOrDefault(s=>s.StartsWith("--tal-format=")) is {} requested){
-            var parts=requested[13..].Split('x');
-            var size=new Vector2I(int.Parse(parts[0]),int.Parse(parts[1]));
-            Must(size.X is >=1280 and <=4096&&size.Y is >=720 and <=2160,"Prüfformat");
-            GetWindow().Borderless=true;
-            GetWindow().Size=size;
-            for(int i=0;i<4;i++)yield return 0;
-            Must(GetWindow().Size==size,"Fenster "+GetWindow().Size+" statt "+size);
-        }
+        if(RequestedFormat() is {} requested)foreach(int frame in UseFormat(requested))yield return frame;
         var desk=Desk;
         Desk=new();
         int regions=0;

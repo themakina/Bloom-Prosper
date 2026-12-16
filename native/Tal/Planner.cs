@@ -206,7 +206,7 @@ public partial class Hud
         Card(Right,116,388,height,Milk);
         T(top.ToUpperInvariant(),Left,149,179,15,Green);
         T(title,Left,181,300,29,Ink,false,true);
-        Button(1513,131,42,36,"×",()=>App.Open(""),size:23);
+        Button(1516,127,38,32,"×",()=>App.Open(""),size:23);
         DrawLine(new(Left,210),new(1554,210),Line,1.5f);
     }
     void Zones(){
@@ -247,7 +247,7 @@ public partial class Hud
         }
         Button(Left,602,168,34,"Alle reifen",()=>Pick(false),size:15);
         Button(Left+178,602,168,34,"Alle trockenen",()=>Pick(true),size:15);
-        Button(Left,643,168,42,"Morgenrunde",()=>OpenMorning(App.GroupIds),true,beds.Length>0,size:16,control:"Bereich pflegen",
+        Button(Left,643,168,42,"Morgenrunde",()=>OpenMorning(App.GroupIds),false,beds.Length>0,size:16,control:"Bereich pflegen",
             advice:beds.Length>0?"Nur markierte Beete prüfen. Die Zone muss nicht gespeichert sein.":"Markiere zuerst mindestens ein Beet.");
         Button(Left+178,643,168,42,"Gruppierung auflösen",()=>{groups.Remove(group!);App.SelectGroup(null);App.Tell("Die Beete bleiben erhalten.");},
             blocked:(group!=null)?null:"Wähle eine gespeicherte Gruppe.");
@@ -352,7 +352,7 @@ public partial class Hud
             bool valid=placed&&status.Ok&&!V.Busy;
             Button(Left,635,62,42,"Lösen",()=>{App.Anchor=null;App.RefreshSite();},
                 blocked:(placed)?null:"Klicke zuerst einen Standort auf der Karte an.",size:15);
-            Button(Left+68,635,136,42,"Eigenbau "+Euro.Show(Valley.MaterialPrice(b)),()=>{
+            ConfirmButton(Left+68,635,136,42,"Eigenbau "+Euro.Show(Valley.MaterialPrice(b)),()=>{
                 if(App.Act(V.Stake(b),true))App.Inspect(S.Sites.Last().Id,false);
             },
                 blocked:(valid)?null:!placed?"Wähle zuerst einen Standort.":why,primary:true,size:15,control:"Eigenbau");
@@ -362,7 +362,7 @@ public partial class Hud
         }
         Button(Left,635,108,42,"Lösen",()=>{App.Anchor=null;App.RefreshSite();},
             blocked:(placed)?null:"Klicke zuerst einen Standort auf der Karte an.",size:16);
-        Button(Left+117,635,230,42,(App.Moving==0?"Auftrag":cost>0?"Ausbauen":"Versetzen")+"   ·   "+Euro.Show(cost),App.Place,
+        ConfirmButton(Left+117,635,230,42,(App.Moving==0?"Auftrag":cost>0?"Ausbauen":"Versetzen")+"   ·   "+Euro.Show(cost),App.Place,
             blocked:(placed&&status.Ok&&!V.Busy&&F.Money>=cost)?null:why,primary:true,size:17,control:"Platzieren");
     }
     const int ParcelArea=24*24;
@@ -494,7 +494,7 @@ public partial class Hud
                 Button(Left,280,169,42,"Waren anbieten",()=>{App.Open("shop");App.OfferId=b.Id;},true);
                 Button(Left+177,280,170,42,"Dorfhandel",()=>App.Open("village"));
                 Button(Left,328,169,36,V.PendingPurchase==null?"Schnellbestellung":"Abholung",()=>OpenStore(),size:16,control:"Fachmarkt");
-                Button(Left+177,328,170,36,"Markt besuchen",()=>EnterHall(),true,size:16,control:"Besuch starten");
+                Button(Left+177,328,170,36,"Markt besuchen",()=>EnterHall(),false,size:16,control:"Besuch starten");
                 int y=371;
                 foreach(var guest in V.Buyers){
                     var lot=S.Sites.First(x=>x.Owner==guest.Id);
@@ -519,8 +519,8 @@ public partial class Hud
             Button(Left,602,169,40,"Ausruhen",()=>App.Open("day"),size:16,control:"Haus Ausruhen",advice:"Aufstehzeit wählen. Über Nacht wachsen versorgte Pflanzen.");
             Button(Left+177,602,170,40,"Ernte verkaufen",()=>App.Open("shop"),
                 blocked:ware>0?null:"Im Haus liegt noch keine Ernte. Ernte zuerst ein reifes Beet.",primary:true,size:16,control:"Haus Verkauf",advice:"Öffnet den Handel mit Käufern, Wegen und Erlösen.");
-            Button(Left,341,Span,46,"Figur und Spielstände",()=>App.Open("profiles"),true);
-            Button(Left,459,Span,43,V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},true,control:"Marktlager");
+            Button(Left,341,Span,46,"Figur und Spielstände",()=>App.Open("profiles"),false);
+            Button(Left,459,Span,43,V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},false,control:"Marktlager");
             Button(Left,399,Span,46,V.Bin==null?"Komposter planen":V.Bin.Ready?"Kompost sieben":"Komposter am Haus",()=>OpenFreight(5),control:"Komposter am Haus");
         }
         else if(b.Kind=="lamp"){
@@ -555,7 +555,7 @@ public partial class Hud
             Button(Left+177,552,170,40,"Zuweg planen",()=>App.PlanWalk(b),size:16);
         }else if(tile!=null&&V.Diary.Trials?.OpenAt(tile.Id) is {} study){
             Button(Left,552,169,40,"Zentrieren",()=>App.Focus(b),size:16,control:"Kamera zentrieren");
-            Button(Left+177,552,170,40,"Vergleich "+(study.A.Id==tile.Id?"A":"B"),()=>BackToTrial(study.Number),true,size:16,control:"Versuch öffnen");
+            Button(Left+177,552,170,40,"Vergleich "+(study.A.Id==tile.Id?"A":"B"),()=>BackToTrial(study.Number),size:16,control:"Versuch öffnen");
         }else Button(Left,552,Span,40,"Kamera zentrieren",()=>App.Focus(b));
         if(b.Kind=="bed"&&S.Water.Quality is {} analysis)
             Button(Left,602,169,40,"Salz · "+Fixed(analysis.SoilEc(b.Id))+" dS/m",()=>OpenWater(2,b.Id),size:15,control:"Bodenbilanz");

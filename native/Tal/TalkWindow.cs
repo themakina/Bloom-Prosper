@@ -100,11 +100,11 @@ public partial class Hud
                 App.Open("");View.Track(a.Helper?V.Helper:V.Player);
             }
         }
-        Button(647,711,219,53,"Absagen",()=>{if(App.Act(V.Brain.Decline(ticket)))BackFromMind();},
+        CancelButton(647,711,219,53,"Absagen",()=>{if(App.Act(V.Brain.Decline(ticket)))BackFromMind();},
             blocked:!policy.CanOrder||staleOffer?block:null,advice:"Ohne Verkauf schließen. Die Absage zählt im Gesprächsverlauf.");
         if(floor)Button(880,711,220,53,"Ab Preis freigeben",()=>Agree(true),blocked:block??(!valid||unit>bid.Unit?"Mindestpreis fehlt oder liegt über dem Gebot.":null),
             advice:"Nur dieses Gebot freigeben, wenn es deinen Mindestpreis erreicht.");
-        Button(floor?1115:880,711,floor?250:485,53,"Lieferung zusagen",()=>Agree(false),blocked:block,primary:true,
+        ConfirmButton(floor?1115:880,711,floor?250:485,53,"Lieferung zusagen",()=>Agree(false),blocked:block,primary:true,
             advice:"Dieses Gebot annehmen. Wunschpreis im Eingabefeld gilt nur für ein Gegenangebot oder die Preisgrenze.");
     }
 }

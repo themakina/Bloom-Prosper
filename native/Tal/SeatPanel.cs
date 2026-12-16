@@ -87,7 +87,7 @@ public partial class Hud
         Side("Kostenlose Vorschau","Sitzplatz",657);
         SearchField("seat.wish",Left,223,Span,seatRequest,ChangeSeatWish,
             "z. B. Schatten bis 55,50 €");
-        Button(Left,273,Span,39,"Wunsch prüfen",()=>SeatSearch(true),true,
+        Button(Left,273,Span,39,"Wunsch prüfen",()=>SeatSearch(true),false,
             advice:"Pflegeleicht, kurzer Weg, Sonne, Schatten oder Licht. Optional mit Preisgrenze und lokalem Modell.");
         T(seatHint!=""&&seat!=null?seatHint:opinionText.StartsWith("Lokale Empfehlung")?"Lokale Empfehlung ausgewählt":
             opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText!=""?ManualNotice:
@@ -98,7 +98,7 @@ public partial class Hud
         if(seat is not {} plan){
             Hint(seatHint,Left,396,Span,Ink);
             Button(Left,598,Span,42,"Pflegeleicht vorschlagen",()=>{seatRequest="Pflegeleichter Sitzplatz";SeatSearch(false);});
-            Button(Left,698,Span,42,"Abbrechen",()=>App.Open(""),control:"Entwurf verwerfen");return;
+            CancelButton(Left,698,Span,42,"Abbrechen",()=>App.Open(""),control:"Entwurf verwerfen");return;
         }
         int i=0;
         foreach(var option in designs){
@@ -116,8 +116,8 @@ public partial class Hud
         T(plan.Price>F.Money?$"Bau {Euro.Show(plan.Price)} · Kasse {Euro.Show(F.Money)}":
             $"Kasse {Euro.Show(F.Money)} → {Euro.Show(F.Money-plan.Price)}",Left,637,Span,17,Ink,false,true);
         T(plan.Block==""?"Erst der Bau kostet Geld.":plan.Block,Left,666,Span,16,plan.Block==""?Green:Rust);
-        Button(Left,699,143,45,"Abbrechen",()=>App.Open(""),size:16,control:"Entwurf verwerfen");
-        Button(Left+151,699,196,45,"Jetzt bauen",()=>{
+        CancelButton(Left,699,143,45,"Abbrechen",()=>App.Open(""),size:16,control:"Entwurf verwerfen");
+        ConfirmButton(Left+151,699,196,45,"Jetzt bauen",()=>{
             if(plan!=seat)return;
             if(App.Act(V.BuildSeat(plan),true)){
                 formerView=null;View.PreviewSeat(null);seat=null;designs=[];App.Open("");

@@ -27,7 +27,7 @@ public partial class Hud
         T($"{Valley.RangeGoods[focus.Key].Name} · {focus.Held+focus.Purchased} offen · {focus.OnRoute} unterwegs",Left,431,Span,16,Green);
         T(q.Block!=""?q.Block:"Material vor Ort. Montieren verbraucht Bauzeit.",Left,451,Span,16,q.Block!=""?Rust:Ink);
         if(V.PendingPurchase is {} o){
-            Button(Left,469,220,36,"Transport ansehen",()=>{EnterHall();SelectHall(3);},true,size:16);
+            Button(Left,469,220,36,"Transport ansehen",()=>{EnterHall();SelectHall(3);},false,size:16);
             Button(Left+228,469,119,36,"Beenden",()=>App.Act(V.EndTransfer()),
                 blocked:(!o.FromShop&&o.Carrier<0)?null:o.FromShop?"Der Einkauf ist bereits bezahlt. Entlade ihn am Ziel.":"Der Transport ist bereits zugeteilt.",size:15);
             T(V.JourneyName(o.Leg,o.Yard),Left,530,Span,16,Fade);

@@ -33,7 +33,7 @@ public partial class Hud
             if(App.Act(V.SaveStandard(policy),true))RevisePolicy(V.Standard);
         },
             blocked:(preview)?null:"Die Prüfregeln sind bereits gespeichert.",primary:preview,size:17);
-        Button(394,377,153,41,"Verwerfen",()=>RevisePolicy(V.Standard),
+        CancelButton(394,377,153,41,"Verwerfen",()=>RevisePolicy(V.Standard),
             blocked:(preview)?null:"Keine ungespeicherten Änderungen.",size:17);
         var all=inspected??=S.Lots.Select(l=>V.InspectLot(l,policy)).OrderBy(a=>a.Lot.Until).ThenBy(a=>a.Lot.Id).ToArray();
         int holds=all.Where(r=>r.Hold).Sum(r=>r.Lot.N);
@@ -45,10 +45,10 @@ public partial class Hud
             blocked:(!preview&&alerts>0)?null:preview?"Speichere zuerst den Prüfplan.":"Keine freien Abweichungen gefunden.",size:17);
         else{
             var plans=holdAll;
-            Button(171,604,239,47,$"{plans.Sum(p=>p.Units)} Stück sperren",()=>{
+            ConfirmButton(171,604,239,47,$"{plans.Sum(p=>p.Units)} Stück sperren",()=>{
                 App.Act(V.HoldExceptions(plans),true);StartReview();
             },true,size:17);
-            Button(421,604,126,47,"Abbrechen",()=>holdAll=null,size:16);
+            CancelButton(421,604,126,47,"Abbrechen",()=>holdAll=null,size:16);
         }
         Button(171,668,376,44,logVisible?"Zur Prüfung":"Prüfverlauf",()=>{logVisible=!logVisible;holdAll=null;});
         Button(171,725,376,44,"Zum Chargenlager",()=>FreightTab(2));

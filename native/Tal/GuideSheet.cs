@@ -296,7 +296,7 @@ public partial class Hud
             T(done?omitted==0?"Alle Schritte erreicht":$"{omitted} übersprungen · zum Üben wiederholen":c.Steps[n].Task,x+16,y+68,576,16,playing?Mint:Ink);
             Button(x+421,y+10,171,38,done?"Wiederholen":playing?"Pausieren":n==0?"Starten":"Fortsetzen",()=>{
                 lessonDistance=lessonYaw=null;App.UpdateGuidance(()=>V.StudyCourse(playing&&!done?"":key,done));CloseGuide();
-            },!playing,true,playing,16,"Lernweg "+key);
+            },false,true,playing,16,"Lernweg "+key);
         }
         if(V.Lesson is {} active){
             Button(184,751,277,46,"Schritt erklären",()=>Explain(active.Topic),true,size:17);

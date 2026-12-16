@@ -175,12 +175,12 @@ public partial class Hud
         Hint(waiting?line:Walking?"Noch unterwegs. Bezahlen erst an der Kasse.":q.Block!=""?q.Block:line!=""?line:
             "Die bezahlte Ware wartet an der Ausgabe. Transport ist ein eigener Schritt.",Left,544,Span,q.Block!=""&&!waiting?Rust:Fade,15,18);
         if(q.Lines.Length==0)Button(Left,590,Span,41,"Zu den Regalen",()=>SelectHall(1),true);
-        else if(waiting)Button(Left,590,Span,41,"Schlange verlassen",()=>{
+        else if(waiting)CancelButton(Left,590,Span,41,"Schlange verlassen",()=>{
             V.Cancel();App.Act(Result.Yes("Du hast die Schlange verlassen. Deine Ware bleibt im Wagen."));
         },control:"Schlange verlassen",advice:"Gibt deinen Platz frei. Du kannst dich später wieder anstellen.");
         else if(!here)Button(Left,590,Span,41,"Zur Kasse gehen",()=>WalkShop(V.Hall.Checkout),true,!Walking,control:"Kassenweg",advice:Walking?"Die Person ist noch unterwegs.":
             V.TillLine.Count>0?"Zur Kasse gehen. Du stellst dich hinten an und bezahlst erst nach deiner Bestätigung.":"Zur Kasse gehen. Du bezahlst erst nach deiner Bestätigung.");
-        else Button(Left,590,Span,41,"Bezahlen   ·   "+Euro.Show(q.Cost),()=>{
+        else ConfirmButton(Left,590,Span,41,"Bezahlen   ·   "+Euro.Show(q.Cost),()=>{
             if(!App.Act(V.PayAtTill(q),true))return;
             if(App.Sound)App.Audio.Delivery();
             SelectHall(3);

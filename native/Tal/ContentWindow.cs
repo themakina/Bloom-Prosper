@@ -64,7 +64,7 @@ public partial class Hud
         TabButton(666,104,152,43,"Gebinde",()=>FocusProduct("pack.weit"),categories[groupIndex]=="pack");
         TabButton(829,104,153,43,"Maschinen",()=>FocusProduct("motor.a42"),categories[groupIndex]=="motor");
         Button(993,104,174,43,"Pflanzenbuch",()=>OpenPlant(productId.StartsWith("FL-")?productId:"FL-004"));
-        Button(1178,104,169,43,fromStove>0?"Zur Küche":"Zum Handel",()=>{if(fromStove>0)BackToStove(fromStove);else App.Open("shop");},true);
+        Button(1178,104,169,43,fromStove>0?"Zur Küche":"Zum Handel",()=>{if(fromStove>0)BackToStove(fromStove);else App.Open("shop");},false);
         SearchField("atlas.query",170,187,438,atlasQuery,s=>atlasQuery=s,"Name, Fachbegriff, ID oder Beschreibung");
         Choice("atlas.group",170,235,438,categoryLabels,groupIndex,n=>groupIndex=n,"Themengruppe auswählen. Für die Volltextsuche alle Kataloge wählen.");
         Toggle("atlas.playable",170,280,239,"Nur im Spiel",availableOnly,x=>availableOnly=x,"Nur Inhalte mit ausführbarer Spielmechanik.");
@@ -149,7 +149,7 @@ public partial class Hud
             Button(1034,538,364,49,stove==null?"Küche planen":"An der Küche ansehen",()=>{
                 if(stove==null){App.SwitchTool("build");App.Plan="kitchen";App.RefreshSite();return;}
                 applePage=Array.IndexOf(Db.Recipes.Keys.ToArray(),card.Key)/2;BackToStove(stove.Id);
-            },true);
+            },false);
         }else if(card.Machine is {} m){
             string u=m.Drive=="Diesel"?"l":"kWh";
             var est=Db.Estimate(card.Id,energyCents/100m);

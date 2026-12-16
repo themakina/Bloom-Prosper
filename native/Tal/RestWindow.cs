@@ -102,7 +102,7 @@ public partial class Hud
         Button(917,666,372,44,$"Trinken   ·   1 l von {Litres(S.Water.Well)} im Brunnen",()=>App.Provision("drink"),
             blocked:(!busy&&S.Water.Well>=1&&S.Body.Thirst>=1)?null:busy?"Warte bis zum Arbeitsende.":S.Body.Thirst<1?"Du hast keinen Durst.":"Im Brunnen fehlt ein Liter Wasser.",control:"Trinken");
         if(forecast.Items.Length>0||forecast.Demand>0||forecast.Denied>0)
-            Button(917,719,372,44,"Nachtvorschau im Hofbuch",()=>OpenReview(2,true),due>0,control:"Nachtvorschau");
+            NoticeButton(917,719,372,44,"Nachtvorschau im Hofbuch",()=>OpenReview(2,true),due>0,control:"Nachtvorschau");
         else T("Essen und Trinken sind eigene Aufträge.",917,743,375,16,Fade);
     }
 

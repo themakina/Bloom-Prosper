@@ -60,7 +60,7 @@ public partial class Hud
         void Row(int y,bool ok,string title,string info,string action,Action go){
             T((ok?"Passt   ·   ":"Offen   ·   ")+title,883,y,291,18,ok?Ice:Ochre,false,true);
             T(info,883,y+28,297,16,Milk);
-            Button(1193,y-9,213,45,action,go,!ok,true,true,17);
+            NoticeButton(1193,y-9,213,45,action,go,!ok,true,true,17);
         }
         Row(230,!Walking,"Arbeitszeit",Walking?"Figur beschäftigt":"Figur ist frei","Arbeitsplan",()=>App.Open("jobs"));
         var other=S.Workshops.FirstOrDefault(b=>b.Id!=kitchen.Id&&b.Batches.Count<Workshop.Slots);
@@ -80,7 +80,7 @@ public partial class Hud
             T("Kein separates Glas aus dem Regal nötig.",883,563,505,16,Milk);
         }
         Hint(state.Block!=""?state.Block:"Alles bereit. Erst am Herd werden Rohware, Wasser und Kochkosten verbucht.",883,616,514,Milk,18,24);
-        Button(883,692,523,51,state.Block==""?"Ansetzen   ·   "+Euro.Show(g.Cost):"Ansatz noch nicht möglich",()=>{
+        ConfirmButton(883,692,523,51,state.Block==""?"Ansetzen   ·   "+Euro.Show(g.Cost):"Ansatz noch nicht möglich",()=>{
             if(App.Act(V.Prepare(kitchen.Id,key,grade)))App.Open("");
         },true,state.Block=="",true,19,"Rezept ansetzen",state.Block);
     }

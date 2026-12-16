@@ -42,7 +42,7 @@ public partial class Hud
     // jede von einer Probe besuchte Ansicht wird so mitgeprüft.
     void LintFaces(){
         if(faces.Count==0||Sheet)return;
-        string view=Explaining?"Hilfe":sheet!=null?"Produkt":App.Panel==""?"Hof":App.Panel;
+        string view=ViewName;
         seenViews.Add(view);
         foreach(var id in clipped)faceIssues.Add($"Gekürzt · {view} · {id}");
         var loud=faces.Where(f=>f.Role is FaceRole.Primary or FaceRole.Confirm&&(f.Mode&(FaceMode.Disabled|FaceMode.Locked))==0)
@@ -56,13 +56,23 @@ public partial class Hud
                 faceIssues.Add($"Kontrast {Contrast(f.Ink,f.Ground):0.0} · {view} · {f.Id}");
         }
     }
-    // Prüft die sichtbare Ansicht sofort: Regeln der Schaltflächen und keine
-    // überlagerten oder abgeschnittenen Trefferflächen.
+    string ViewName=>Explaining?"Hilfe":sheet!=null?"Produkt":App.Panel==""?"Hof":App.Panel+(App.Panel=="shop"&&shopping?"/Fachmarkt":"");
+    // Prüft die sichtbare Ansicht sofort und sammelt alle Befunde: Regeln der
+    // Schaltflächen, Trefferflächen im Bild und keine Überlagerung.
     internal int AuditFaces(){
-        int before=faceIssues.Count;
         LintFaces();
-        if(faceIssues.Count>before)throw new InvalidOperationException("Schaltflächen · "+string.Join(" | ",faceIssues));
-        return faces.Count;
+        string view=ViewName;
+        var viewport=new Rect2(Vector2.Zero,ScreenSize).Grow(.5f);
+        var bounds=hits.Select(b=>(b.rect,b.label)).Concat(fields.Where(f=>live.Contains(f.Key))
+            .Select(f=>(rect:f.Value.GetGlobalRect(),label:f.Key))).ToList();
+        if(bounds.Count==0)faceIssues.Add("Bedienung fehlt · "+view);
+        for(int i=0;i<bounds.Count;i++){
+            var (rect,label)=bounds[i];
+            if(!viewport.Encloses(rect)||!rect.HasArea())faceIssues.Add($"Außerhalb · {view} · {label} {rect}");
+            foreach(var next in bounds.Skip(i+1))
+                if(rect.Grow(-.5f).Intersects(next.rect))faceIssues.Add($"Überlagerung · {view} · {label} {rect} / {next.label} {next.rect}");
+        }
+        return bounds.Count;
     }
 
     static readonly FaceRole[] SheetRoles=Enum.GetValues<FaceRole>();
@@ -259,33 +269,78 @@ public partial class Main
         Open("");yield return 0;
         GD.Print($"OK KAUFDIALOG · Liste → Bezahlen {Euro.Show(money-paid)} · eine Haupthandlung je Zustand · Kosten, Sperre und Ausweg am Auslöser · Abbruch ohne Buchung · kein Doppelkauf");
 
-        // 5 · Formate und Skalierung: Leisten, Navigation, Dialoge und Seitenfenster.
+        // 5 · Formate und Skalierung: Leisten, Navigation, Dialoge mit ihren Reitern, Inspektor und Seitenfenster.
+        // Ohne Vorgabe laufen kleines Fenster, Full HD und Ultrawide, jeweils normal, groß und klein skaliert.
         int views=0;
-        foreach(var (hud,size,text,still) in new[]{(100,100,100,false),(80,113,120,true),(100,80,90,false)}){
-            Desk=new(){HudSize=hud,Size=size,Text=text,Still=still,Contrast=still,CompactNav=still};
-            LoadWorld(Example());World.MorningView(V);
-            for(int i=0;i<3;i++)yield return 0;
-            views+=Ui.AuditPremium();Ui.AuditFaces();
-            Hit("Karte");yield return 0;views+=Ui.AuditPremium();Ui.AuditFaces();Hit("Karte");yield return 0;
-            Hit("Mehr");yield return 0;views+=Ui.AuditPremium();Ui.AuditFaces();Hit("Mehr");yield return 0;
-            foreach(var tool in new[]{"Gießen","Saatgut","Beete","Bauen","Land"}){
-                Hit(tool);yield return 0;yield return 0;views+=Ui.AuditPremium();Ui.AuditFaces();Open("");yield return 0;
+        var before=GetWindow().Size;
+        Vector2I[] formats=RequestedFormat() is {} only?[only]:[new(1280,720),new(1920,1080),new(2560,1080)];
+        (int hud,int size,int text,bool still)[] scales=[(100,100,100,false),(100,113,120,true),(80,80,90,false)];
+        IEnumerable<int> Look(int frames=2){
+            for(int i=0;i<frames;i++)yield return 0;
+            views+=Ui.AuditFaces();
+        }
+        // Reiter eines Fensters der Reihe nach, danach zurück zum ersten.
+        IEnumerable<int> Pages(){
+            var tabs=Ui.Faces.Where(f=>f.Role==FaceRole.Tab&&f.Hit>=0).Select(f=>f.Id).Distinct().ToArray();
+            string? home=Ui.Faces.FirstOrDefault(f=>f.Role==FaceRole.Tab&&(f.Mode&FaceMode.Selected)!=0).Id;
+            foreach(var tab in tabs){
+                if(!Ui.HasAction(tab))continue;
+                Hit(tab);foreach(int frame in Look())yield return frame;
             }
-            foreach(var menu in new[]{"supply","jobs","inbox","station","find","camera","zones","terrain"}){
-                StartMenu(menu);yield return 0;yield return 0;views+=Ui.AuditPremium();Ui.AuditFaces();Open("");yield return 0;
+            if(home!=null&&Ui.HasAction(home)){Hit(home);yield return 0;}
+        }
+        foreach(var format in formats){
+            foreach(int frame in UseFormat(format))yield return frame;
+            foreach(var (hud,size,text,still) in scales){
+                Desk=new(){HudSize=hud,Size=size,Text=text,Still=still,Contrast=still,CompactNav=still};
+                LoadWorld(Example());World.MorningView(V);
+                foreach(int frame in Look(3))yield return frame;
+                Hit("Karte");foreach(int frame in Look(1))yield return frame;Hit("Karte");yield return 0;
+                Hit("Mehr");foreach(int frame in Look(1))yield return frame;Hit("Mehr");yield return 0;
+                foreach(var tool in new[]{"Gießen","Saatgut","Beete","Bauen","Land"}){
+                    Hit(tool);foreach(int frame in Look())yield return frame;Open("");yield return 0;
+                }
+                foreach(var menu in new[]{"supply","jobs","inbox","station","find","camera","zones","terrain","waterplan"}){
+                    StartMenu(menu);foreach(int frame in Look())yield return frame;
+                    foreach(int frame in Pages())yield return frame;
+                    Open("");yield return 0;
+                }
+                foreach(var window in new[]{"shop","profiles","options","desk","ledger","farm","day","help","village","catalog","flora","freight","graphics","paper"}){
+                    Open(window);foreach(int frame in Look())yield return frame;
+                    foreach(int frame in Pages())yield return frame;
+                    Open("");yield return 0;
+                }
+                foreach(var kind in new[]{"hut","well","pump","glass","coop","shed","lamp","stand","kitchen","pond","market"}){
+                    if(V.S.Sites.FirstOrDefault(x=>x.Kind==kind&&(x.Owner==0||kind=="market")) is not {} site)continue;
+                    Inspect(site.Id,false);foreach(int frame in Look())yield return frame;Open("");yield return 0;
+                }
+                Hit("Handel");yield return 0;Hit("Fachmarkt");foreach(int frame in Look())yield return frame;Open("");yield return 0;
             }
-            foreach(var window in new[]{"shop","profiles","options","desk","ledger","farm","day","help","village","catalog","flora","freight","graphics"}){
-                Open(window);yield return 0;yield return 0;views+=Ui.AuditPremium();Ui.AuditFaces();Open("");yield return 0;
-            }
-            Hit("Handel");yield return 0;Hit("Fachmarkt");yield return 0;yield return 0;views+=Ui.AuditPremium();Ui.AuditFaces();Open("");yield return 0;
         }
         Desk=desk;
-        yield return 0;
-        GD.Print($"OK SCHALTFLÄCHEN FORMAT · {GetWindow().Size} · Fläche {GetViewport().GetVisibleRect().Size} · 3 Skalierungen · {views} Ziele · {Ui.SeenViews} Ansichten · keine Kürzung, Überlagerung oder zweite Haupthandlung");
+        GetWindow().Size=before;
+        for(int i=0;i<4;i++)yield return 0;
+        Must(Ui.FaceIssues.Count==0,$"{Ui.FaceIssues.Count} Befunde\n"+string.Join("\n",Ui.FaceIssues));
+        GD.Print($"OK SCHALTFLÄCHEN FORMAT · {string.Join(", ",formats.Select(f=>f.X+" × "+f.Y))} · je {scales.Length} Skalierungen · {views} Ziele · {Ui.SeenViews} Ansichten · keine Kürzung, Überlagerung oder zweite Haupthandlung");
+    }
+    // Prüfformat aus --tal-format=BREITExHÖHE, etwa 1280x720.
+    static Vector2I? RequestedFormat(){
+        if(OS.GetCmdlineUserArgs().FirstOrDefault(s=>s.StartsWith("--tal-format=",StringComparison.Ordinal)) is not {} requested)return null;
+        var parts=requested[13..].Split('x');
+        return new(int.Parse(parts[0]),int.Parse(parts[1]));
+    }
+    // Erst nach dem Erzeugen des Fensters setzen, damit die Fensterverwaltung nicht
+    // stillschweigend die Arbeitsfläche des Desktops einsetzt.
+    IEnumerable<int> UseFormat(Vector2I size){
+        Must(size.X is >=1280 and <=4096&&size.Y is >=720 and <=2160,"Prüfformat");
+        GetWindow().Borderless=true;
+        GetWindow().Size=size;
+        for(int i=0;i<4;i++)yield return 0;
+        Must(GetWindow().Size==size,"Fenster "+GetWindow().Size+" statt "+size);
     }
     // Abschluss eines Probenlaufs: Regeln aus allen besuchten Ansichten.
     void FaceSummary(){
-        Must(Ui.FaceIssues.Count==0,"Schaltflächen · "+string.Join(" | ",Ui.FaceIssues));
+        Must(Ui.FaceIssues.Count==0,$"{Ui.FaceIssues.Count} Befunde\n"+string.Join("\n",Ui.FaceIssues));
         GD.Print($"OK SCHALTFLÄCHEN REGELN · {Ui.SeenViews} Ansichten · keine gekürzte Beschriftung · je Karte höchstens eine Haupthandlung · Trefferflächen und Kontraste eingehalten");
     }
 }

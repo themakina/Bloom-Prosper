@@ -73,7 +73,7 @@ public partial class Hud
         Toggle("climate-effects",572,105,326,"Standortstress berücksichtigen",V.Diary.SiteEffects,value=>{
             V.SetSiteEffects(value);App.RememberGarden();
         },"Für die zehn neuen Beetkulturen. Zwei belastete Wachstumstage mindern die Güte. Ausschalten beendet die Belastung dieser Kulturen.");
-        Button(919,104,144,43,"Hofatlas",()=>OpenCatalog(activeEntry),true);
+        Button(919,104,144,43,"Hofatlas",()=>OpenCatalog(activeEntry),false);
         Button(1075,104,121,43,"Vorrat",()=>App.Open("shop"));
         Button(1207,104,141,43,"Zum Hofrat",()=>App.Open("paper"));
         SearchField("plant-name",169,187,438,floraQuery,s=>{floraQuery=s;floraPage=0;},"Namen, Synonyme, Familie oder ID");

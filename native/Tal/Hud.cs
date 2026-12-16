@@ -114,7 +114,7 @@ public partial class Hud:Control
             else s=next;
         }T(s,x,y,width,size,c);
     }
-    bool Hot(Rect2 r)=>ScreenRect(r).HasPoint(Pointer);
+    bool Hot(Rect2 r)=>ScreenRect(r).HasPoint(MouseAt);
     // A single condition controls availability and the explanation, including keyboard navigation.
     void Button(float x,float y,float w,float h,string title,Action handler,string? blocked,bool primary=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         Button(x,y,w,h,title,handler,primary,blocked==null,dark,size,control,blocked??advice);

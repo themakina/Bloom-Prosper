@@ -98,7 +98,7 @@ public partial class Hud
         Button(x+12,y+130,308,41,"Hierher zoomen",()=>App.Inspect(b.Id,true));
         void ActionRow(string label,Action action)=>Button(x+12,y+179,308,45,label,action);
         if(b.Kind=="market"){
-            Button(x+12,y+179,150,45,"Markt besuchen",()=>EnterHall(),true,size:16,
+            Button(x+12,y+179,150,45,"Markt besuchen",()=>EnterHall(),false,size:16,
                 advice:"Zum Eingang gehen, einen Wagen nehmen und die Regale selbst besuchen.");
             Button(x+169,y+179,151,45,"Bestellen & abholen",()=>OpenStore(),size:15,control:"Fachmarkt und Abholung",
                 advice:"Öffne Sortiment, Einkaufsliste und die Ausgabe bezahlter Ware.");

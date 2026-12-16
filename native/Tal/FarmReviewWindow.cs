@@ -107,7 +107,7 @@ public partial class Hud
         Row("Davon vom Dach",Kwh(r.Sun),512,Milk);
         Row("Stromkosten",Euro.Show(r.Cost),552,Ochre);
         Hint(r.Denied>0?$"{r.Denied} Kühlorte fallen wegen Kostenlimit oder fehlendem Geld aus.":V.Busy?"Laufende Aufträge können Bestände und Kosten bis Mitternacht noch ändern.":"Die Vorschau gilt für den aktuellen Bestand und die heutigen Stromlimits.",170,627,418,r.Denied>0?Rust:Fade,17,22);
-        Button(169,717,202,49,"Kühltechnik",()=>OpenFreight(1),true);
+        Button(169,717,202,49,"Kühltechnik",()=>OpenFreight(1),false);
         Button(381,717,209,49,"Kompost",()=>OpenFreight(5));
         PageBar("Heute fällig",629,203,795,r.Items.Length,lossPage,6,n=>lossPage=n);
         if(r.Items.Length==0){
@@ -126,7 +126,7 @@ public partial class Hud
                 var list=S.Lots.OrderBy(a=>a.Until).ThenBy(a=>a.Id);
                 int i=list.TakeWhile(a=>a.Id!=item.Lot).Count();
                 OpenFreight(2);detail=i;detailPage=i/7;
-            },item.Loss!=0,control:item.Lot==0?"Zum Gebäude "+item.Site:"Frist "+item.Lot);
+            },false,control:item.Lot==0?"Zum Gebäude "+item.Site:"Frist "+item.Lot);
             y+=74;
         }
         Button(628,717,254,49,"Lieferpläne",()=>OpenFreight(6));

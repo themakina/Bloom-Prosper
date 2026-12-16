@@ -68,10 +68,10 @@ public partial class Hud
             Hint($"{cargo} gibt es bei {timeLimit} Min. und mindestens {minimumUnits} Stück keine passende Übergabe.",x,467,635,Fade,20,30);
             int y=567;
             if(suggestion.MoreTime is {} t){
-                Button(x,y,512,48,$"Zeit auf {t} Min. erhöhen",()=>{timeLimit=t;FilterPaths();},true,control:"Zeit anpassen");y+=58;
+                Button(x,y,512,48,$"Zeit auf {t} Min. erhöhen",()=>{timeLimit=t;FilterPaths();},false,control:"Zeit anpassen");y+=58;
             }
             if(suggestion.FewerUnits is {} n){
-                Button(x,y,512,48,$"Mindestmenge auf {n} Stück senken",()=>{minimumUnits=n;FilterPaths();},true,control:"Menge anpassen");y+=58;
+                Button(x,y,512,48,$"Mindestmenge auf {n} Stück senken",()=>{minimumUnits=n;FilterPaths();},false,control:"Menge anpassen");y+=58;
             }
             Button(x,707,512,48,"Beide Grenzen zurücksetzen",()=>{minimumUnits=1;timeLimit=longest;FilterPaths();});
             Box(899,368,529,386,Pine,17);

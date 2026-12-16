@@ -50,10 +50,10 @@ public partial class Hud
             ChoiceButton(184,y,437,44,term.Name,()=>termKey=term.Name,chosen==term,size:17,control:"Begriff "+term.Name);
             y+=52;
         }
-        Button(184,746,135,44,"Zurück",()=>termPage--,
+        PageButton(184,746,135,44,"Zurück",()=>termPage--,
             blocked:(termPage>0)?null:"Du bist am Anfang der Liste.",size:16);
         T($"{termPage+1} / {pages}",324,768,158,17,Ink,true);
-        Button(486,746,135,44,"Weiter",()=>termPage++,
+        PageButton(486,746,135,44,"Weiter",()=>termPage++,
             blocked:(termPage<pages-1)?null:"Es gibt keine weiteren Einträge.",size:16);
         var target=articles[chosen.Topic];
         T(chosen.Name,657,235,732,26,Ink,false,true);

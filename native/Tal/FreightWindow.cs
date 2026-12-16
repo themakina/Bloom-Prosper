@@ -110,7 +110,7 @@ public partial class Hud
             T(busy.Returning?"Rücktransport":busy.Loaded?"Lieferung läuft":"Abholung läuft",655,235,735,30,Milk,false,true);
             T($"{actor.Name}   ·   {busy.Units} Stück   ·   {V.DepotName(busy.Source)}",655,284,730,21,Sub);
             Button(655,382,280,48,"Zur Lieferung",()=>{App.Open("");View.Track(actor);},true,true,true);
-            if(!busy.Returning)Button(952,382,295,48,"Resttour abbrechen",()=>{V.Cancel(busy.Actor==1);App.Open("");},false,true,true);
+            if(!busy.Returning)CancelButton(952,382,295,48,"Resttour abbrechen",()=>{V.Cancel(busy.Actor==1);App.Open("");},false,true,true);
             Hint("Erfolgte Übergaben bleiben bezahlt. Nach dem Laden geht die restliche Ware bei einem Abbruch zurück ins Ausgangslager.",654,528,720,Fade,21,29);return;
         }
         if(originalLoad is {} initial){

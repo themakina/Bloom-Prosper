@@ -62,7 +62,7 @@ public partial class Hud
     FaceMode pose;
     internal Vector2? TestPointer;
     internal bool TestDown;
-    Vector2 Pointer=>TestPointer??GetLocalMousePosition();
+    Vector2 MouseAt=>TestPointer??GetLocalMousePosition();
     bool Pressing=>TestPointer!=null?TestDown:Input.IsMouseButtonPressed(MouseButton.Left);
     internal IReadOnlyList<FaceInfo> Faces=>faces;
 
@@ -72,7 +72,7 @@ public partial class Hud
         pressLife=Math.Max(0,pressLife-dt);
         echoLife=Math.Max(0,echoLife-dt);
         coldFrames.Clear();
-        var mouse=Pointer;
+        var mouse=MouseAt;
         foreach(var (rect,value) in warm){
             if(rect.HasPoint(mouse))continue;
             if(value<=dt||StylePrefs.Still)coldFrames.Add(rect);
@@ -307,15 +307,16 @@ public partial class Hud
         // Ein Zeichen vor dem Text trägt die Bedeutung zusätzlich zur Farbe.
         string? lead=(mode&FaceMode.Busy)!=0?"busy":(mode&FaceMode.Locked)!=0?"lock":role==FaceRole.Critical?"warn":role==FaceRole.Confirm?"check":null;
         float left=8,right=8;
-        if(role==FaceRole.Switch&&w>=112){
+        int step=Botanical.LabelStep(size);
+        if(role==FaceRole.Switch&&w>=112&&strong.GetStringSize(title,fontSize:Math.Min(step,14)).X<=w-52){
             // Schieber: Die Lage des Knopfs zeigt den Zustand unabhängig von der Farbe.
+            // Fehlt der Platz für die Beschriftung, tragen Fläche und Messingmarke den Zustand.
             float tx=x+10,ty=y-8;
             Box(tx,ty,28,16,selected?Botanical.Brass:new Color(Ink,.72f),8);
             Ring(new(tx,ty,28,16),selected?Botanical.GoldHigh:new Color(Sub,.6f),8);
             DrawCircle(new(tx+(selected?20:8),y),5,selected?Ink:Sub,true,-1,true);
             left=44;lead=(mode&FaceMode.Locked)!=0?lead:null;
         }
-        int step=Botanical.LabelStep(size);
         if(lead!=null){
             bool room=w>84&&strong.GetStringSize(title,fontSize:Math.Max(13,step-2)).X<w-left-33;
             if(room){
@@ -452,6 +453,16 @@ public partial class Hud
         FaceButton(FaceRole.Cancel,new(x,y,w,h),title,handler,false,enabled,size,control,advice);
     void CancelButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool primary=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         FaceButton(FaceRole.Cancel,new(x,y,w,h),title,handler,false,blocked==null,size,control,blocked??advice);
+    // Nebenaktion, auf die das Spiel gerade hinweist, etwa eine offene Anfrage oder
+    // fällige Ware. Sie bleibt leise, damit die Haupthandlung der Karte allein steht.
+    void NoticeButton(float x,float y,float w,float h,string title,Action handler,bool due=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null){
+        if(due&&enabled)Attend(control??title);
+        FaceButton(FaceRole.Secondary,new(x,y,w,h),title,handler,false,enabled,size,control,advice);
+    }
+    void NoticeButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool due=false,bool dark=false,int size=18,string? control=null,string? advice=null){
+        if(due&&blocked==null)Attend(control??title);
+        FaceButton(FaceRole.Secondary,new(x,y,w,h),title,handler,false,blocked==null,size,control,blocked??advice);
+    }
     // Symbolschaltfläche mit eigenem Zeichen. Der Name erscheint im Hinweis und im Tastaturfokus.
     void SymbolButton(float x,float y,float w,float h,string icon,string id,Action handler,bool selected=false,bool enabled=true,string? advice=null){
         var fg=Face(selected?FaceRole.Option:FaceRole.Symbol,new(x,y,w,h),id,handler,selected,enabled,advice);

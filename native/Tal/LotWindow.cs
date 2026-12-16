@@ -77,7 +77,7 @@ public partial class Hud
         T($"{V.DepotName(l.Store)}    /    {V.Uncommitted(l)} von {l.N} frei    /    fällig am Tag {l.Until}",682,313,720,19,Milk);
         string text=Valley.ExtraLimit(l)>0?$"+{Valley.DayGain(l)} von {Valley.ExtraLimit(l)} Kühltagen   ·   {l.Cooling%3} / 3 Punkte":"Fertigware   ·   keine zusätzliche Kühlung";
         T(l.HeldSince>0?$"Gesperrt seit Tag {l.HeldSince}":text,682,359,345,16,Ochre);
-        Button(1035,337,154,40,l.HeldSince>0?"Sperre prüfen":"Prüfplan",()=>OpenInspection(l.Id),l.HeldSince>0,true,true,16,"Charge prüfen");
+        NoticeButton(1035,337,154,40,l.HeldSince>0?"Sperre prüfen":"Prüfplan",()=>OpenInspection(l.Id),l.HeldSince>0,true,true,16,"Charge prüfen");
         Button(1200,337,206,40,"Vergleichen",()=>{
             draft=new(l.Store,Valley.Village,Math.Clamp(V.Uncommitted(l),1,V.TransportLimit(false)),Lot:l.Id);CompareToday();
         },
@@ -113,7 +113,7 @@ public partial class Hud
             T(list,x+22,y+100,564,16,Green);
             int mask=1<<(a.Id-2);
             Button(x+22,y+133,277,43,$"Planen   ·   {V.Demand(a.Id)} Bedarf",()=>{draft=draft with{Mask=mask,Target=Valley.Village};FreightTab(0);},
-                blocked:(V.Demand(a.Id)>0)?null:"Dieser Haushalt hat heute keinen weiteren Bedarf.",primary:true,control:"Liefern "+a.Id);
+                blocked:(V.Demand(a.Id)>0)?null:"Dieser Haushalt hat heute keinen weiteren Bedarf.",control:"Liefern "+a.Id);
             Button(x+311,y+133,282,43,"Wohnort zeigen",()=>App.Inspect(V.AddressOf(a.Id).Id,true),control:"Wohnort "+a.Id);
         }
         var p=S.Flow;

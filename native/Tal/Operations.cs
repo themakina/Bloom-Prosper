@@ -82,16 +82,16 @@ public partial class Hud
         T($"Heute   ·   {estimate.Covered} Beete im Kreis   ·   {Measures.Show(estimate.Litres,Unit.Litre)}",Left+14,516,Span-28,18,Milk);
         T(estimate.Message,Left+14,542,Span-28,16,Sub);
         bool changed=V.CurrentStation()!=plan;
-        Button(Left,570,224,46,changed?"Plan übernehmen":"Programm aktiv",()=>App.Act(V.ProgramStation(plan),true),
+        ConfirmButton(Left,570,224,46,changed?"Plan übernehmen":"Programm aktiv",()=>App.Act(V.ProgramStation(plan),true),
             blocked:(estimate.Ok&&changed)?null:changed?estimate.Message:"Das Programm ist bereits aktiv.",primary:true,control:"Programm übernehmen");
         Button(Left+232,570,115,46,"Zurücksetzen",()=>App.Station=V.CurrentStation(),
             blocked:(changed)?null:"Das Programm wurde noch nicht geändert.",size:15);
         bool drain=w.Reserve>0&&!V.Busy;
-        Button(Left+185,625,162,42,App.EmptyPrompt?"Ja, ablassen":"Tonne leeren",()=>{
+        RiskButton(Left+185,625,162,42,App.EmptyPrompt?"Ja, ablassen":"Tonne leeren",()=>{
             if(!App.EmptyPrompt){App.EmptyPrompt=true;App.Tell(Measures.Show(w.Reserve,Unit.Litre)+" gehen verloren. Zum Bestätigen erneut klicken.");return;}
             App.EmptyPrompt=false;App.Act(V.EmptyStation(pump.Id),true);
         },
-            blocked:(drain)?null:V.Busy?"Schließe zuerst die Arbeit ab.":"Die Tonne ist bereits leer.",size:15,control:"Tonne leeren");
+            blocked:(drain)?null:V.Busy?"Schließe zuerst die Arbeit ab.":"Die Tonne ist bereits leer.",armed:App.EmptyPrompt,size:15,control:"Tonne leeren");
         if(due)Button(Left,625,177,42,$"Filter wechseln   ·   {Euro.Show(Valley.ServiceFee)}",()=>App.Act(V.ServiceStation(pump.Id),true),
             blocked:(F.Money>=Valley.ServiceFee)?null:$"Es fehlen {Bloom.Euro.Show(Valley.ServiceFee-F.Money)}. Prüfe die Hofkasse.");
         else Button(Left,625,177,42,"Zum Gerät",()=>App.Inspect(pump.Id,true));
@@ -158,11 +158,11 @@ public partial class Hud
                 chosen=item.K;grade=item.Q;App.Open("shop");App.Amount=Math.Min(free,V.TransportLimit(App.Staff));
                 lotPage=S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g.Min(x=>x.Until)).ThenBy(g=>g.Key.K).ToList().FindIndex(g=>g.Key==(chosen,grade))/5;
             },
-                blocked:(free>0)?null:"Die Ware ist unterwegs, gesperrt oder bereits einer Arbeit zugeordnet.",primary:true,size:15,control:"Anbieten "+item.K);
+                blocked:(free>0)?null:"Die Ware ist unterwegs, gesperrt oder bereits einer Arbeit zugeordnet.",size:15,control:"Anbieten "+item.K);
             y+=70;
         }
         Pager(entries.Length,stockPage,4,n=>stockPage=n,620);
-        Button(Left,659,Span,36,"Lieferungen & Herkunft",()=>OpenFreight(2),true,size:17);
+        Button(Left,659,Span,36,"Lieferungen & Herkunft",()=>OpenFreight(2),false,size:17);
     }
     void Paper(){
         Side(S.Village+"   /   Tag "+F.Day,"Der Talbote",581);
@@ -178,7 +178,7 @@ public partial class Hud
         else if(tip.Menu=="finance")Button(Left,548,Span,41,"Hofkasse prüfen",()=>OpenFinance(),true);
         else Button(Left,548,Span,41,tip.Menu=="supply"?"Vorräte prüfen":"Beet planen",()=>App.StartMenu(tip.Menu),true);
         Button(Left,607,95,43,"Hofbuch",()=>App.Open("ledger"));
-        Button(Left+102,607,145,43,F.World.Open==null?"Dorfhandel":$"Anfrage   ·   {Euro.Show(F.World.Open.Reward)}",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
+        NoticeButton(Left+102,607,145,43,F.World.Open==null?"Dorfhandel":$"Anfrage   ·   {Euro.Show(F.World.Open.Reward)}",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
         Button(Left+254,607,93,43,"Handel",()=>App.Open("shop"));
     }
     void Inbox(){

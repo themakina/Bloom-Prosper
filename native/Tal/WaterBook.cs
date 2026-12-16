@@ -148,7 +148,7 @@ public partial class Hud
     }
     void SoilPage(){
         T("Salze im Wurzelraum",544,202,581,27,Ink,false,true);
-        Button(1165,183,244,40,"Salzkarte",OpenSalinity,true,size:17);
+        Button(1165,183,244,40,"Salzkarte",OpenSalinity,false,size:17);
         Hint("ECe ist eine Schätzung für den Boden. Hohe Salzfracht erschwert die Wasseraufnahme. Zwei belastete Wachstumstage senken die Güte einmalig. Unter Glas fehlt die Auswaschung durch Regen.",544,251,847,Ink,17,24);
         T(V.Diary.SiteEffects?"Standorteffekte aktiv    ·    nur für Kulturen mit Vergleichswert":"Standorteffekte pausiert    ·    keine zusätzliche Belastung",544,328,855,16,Green);
         if(saltRows.Length==0)T("Sobald du ein Beet anlegst, findest du es hier.",544,415,800,18,Fade);
@@ -159,11 +159,11 @@ public partial class Hud
             Box(544,y,865,76,new("e5eee7"));
             T($"{name}   ·   {tile.Id}     ECe ≈ {Fixed(ec)} dS/m"+(limit==null?"    ·    ohne Grenzwert":$"    ·    Richtwert {Fixed(limit.Value)} dS/m"),561,y+21,649,17,Ink);
             T((risk?"Erhöht · salzärmer gießen":"Bodenbilanz seit Aktivierung")+$"    ·    Standortstress {tile.Exposure}/2",561,y+51,637,16,risk?Rust:Green);
-            Button(1222,y+15,166,45,"Zum Beet",()=>App.Inspect(tile.Id,true),risk,size:17,control:"Salzbeet "+tile.Id);
+            NoticeButton(1222,y+15,166,45,"Zum Beet",()=>App.Inspect(tile.Id,true),risk,size:17,control:"Salzbeet "+tile.Id);
             y+=84;
         }
         DataArrows(saltRows.Length,4,rootPage,n=>rootPage=n);
-        Button(1102,718,303,43,"Beetvergleich",()=>OpenStudies(),true);
+        Button(1102,718,303,43,"Beetvergleich",()=>OpenStudies(),false);
     }
     void BalancePage(WaterLedger q){
         T($"Bilanz seit Tag {q.Since}",544,205,831,27,Ink,false,true);

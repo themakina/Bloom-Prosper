@@ -297,7 +297,7 @@ public partial class Hud
             T($"Auswirkung   ·   zusätzlich {V.EvaporationLoss(bed!,reading)} Prozentpunkte Bodenfeuchte beim Tageswechsel",671,578,778,17,Fade);
             Hint(Diagnosis(reading.Causes,r),671,626,777,Ink,18,25);
             Button(669,711,791,47,BedQuestion(bed.Crop),()=>OpenCounsel(V.By(bed.Id)!),true,control:"Pflanzenrat");
-            Button(669,781,238,43,"Verlauf & Pflege",()=>climateTab=1,true);
+            Button(669,781,238,43,"Verlauf & Pflege",()=>climateTab=1,false);
             Button(917,781,236,43,"Pflanzenbuch",()=>OpenPlant(Valley.Atlas.Profiles[bed.Crop].Ref));
             Button(1163,781,297,43,"Beet und Werkzeuge",()=>App.Inspect(bed.Id,true));
         }else{

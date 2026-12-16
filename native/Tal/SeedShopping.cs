@@ -46,6 +46,8 @@ public partial class Hud
 
     // One link from a shelf, a receipt or the home inventory. It only opens the
     // destination. Planting, building and consumption still require explicit input.
+    // Im Fachmarktfenster (dark) steht er leise neben Liste und Bezahlen. Am Beleg
+    // der Ausgabe ist er der naheliegende nächste Schritt.
     void SupplyLink(string key,int x,int y,int width,bool dark=false){
         var item=Valley.RangeGoods[key];
         string crop=Valley.SeedOf(key);
@@ -75,7 +77,7 @@ public partial class Hud
             }
             if(key=="compost")App.GoHome();
             Launch(key switch{"compost"=>"feed","wheat"=>"coop",_=>item.Kind==SupplyKind.Küche?"kitchen":"construction"});
-        },true,can,dark,dark?15:16,tree?"Gartenplatz":"Nutzung "+key,
+        },!dark,can,dark,dark?15:16,tree?"Gartenplatz":"Nutzung "+key,
             !can?"Noch kein freier Bestand am Hof. Bezahlen und in der Ausgabe abholen.":item.Use);
     }
 }

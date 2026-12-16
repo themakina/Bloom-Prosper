@@ -52,7 +52,7 @@ public partial class Hud
                 if(remove){confirmRoute=0;return;}
                 draft=r;repeatDays=plan.Interval;FreightTab(0);
             },
-                blocked:(remove||issue==""&&!locked)?null:locked?"Beende zuerst die aktive Lieferung.":issue,primary:!remove,control:"Vorlage "+plan.Id);
+                blocked:(remove||issue==""&&!locked)?null:locked?"Beende zuerst die aktive Lieferung.":issue,control:"Vorlage "+plan.Id);
             RiskButton(1047,y+115,360,39,remove?"Löschen bestätigen":"Plan löschen",()=>{
                 if(remove){App.Act(V.ForgetRoute(plan.Id));confirmRoute=0;}
                 else confirmRoute=plan.Id;

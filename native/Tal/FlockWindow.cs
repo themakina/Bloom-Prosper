@@ -112,8 +112,10 @@ public partial class Hud
             "Nach drei Eiern macht eine Henne eine Nacht Pause. Gute Pflege erhöht die Qualität.";
         Box(168,632,657,66,new("e4eee6"),11);
         Hint(tip,185,653,620,Ink,17,23);
+        // Eine Haupthandlung nach Dringlichkeit. Was sonst noch offen ist, zeigen die Mengen in Ocker.
+        string lead=n==0?"Henne kaufen":feedDue>wheat?"Futter kaufen":feedDue>0?"Füttern":waterDue>0?"Tränke füllen":eggs>0&&space?"Eier sammeln":"";
         Button(168,712,322,54,$"Henne kaufen   ·   {Euro.Show(Flock.HenPrice)}",()=>Work("hen"),
-            blocked:(free&&hasRoom&&F.Money>=Flock.HenPrice)?null:!free?"Die Figur ist beschäftigt.":!hasRoom?"Im Stall ist kein Platz frei.":$"Es fehlen {Bloom.Euro.Show(Flock.HenPrice-F.Money)}. Prüfe die Hofkasse.",primary:n==0,control:"Henne kaufen");
+            blocked:(free&&hasRoom&&F.Money>=Flock.HenPrice)?null:!free?"Die Figur ist beschäftigt.":!hasRoom?"Im Stall ist kein Platz frei.":$"Es fehlen {Bloom.Euro.Show(Flock.HenPrice-F.Money)}. Prüfe die Hofkasse.",primary:lead=="Henne kaufen",control:"Henne kaufen");
         Button(503,712,322,54,rooster?"Hahn vorhanden":$"Hahn kaufen   ·   {Euro.Show(Flock.RoosterPrice)}",()=>Work("rooster"),
             blocked:(free&&hasRoom&&!rooster&&F.Money>=Flock.RoosterPrice)?null:!free?"Die Figur ist beschäftigt.":!hasRoom?"Im Stall ist kein Platz frei.":rooster?"In diesem Stall lebt bereits ein Hahn.":$"Es fehlen {Bloom.Euro.Show(Flock.RoosterPrice-F.Money)}. Prüfe die Hofkasse.",control:"Hahn kaufen");
 
@@ -131,11 +133,11 @@ public partial class Hud
         Supply(876,"wheat","Futter",$"{f.Feed} / {f.Need} "+(f.Need==1?"Portion":"Portionen"),feedDue==0);
         Supply(1150,"water","Wasser",$"{f.Water} / {f.Need} l in der Tränke",waterDue==0);
         Button(876,322,257,45,n>0&&feedDue==0?"Gefüttert":"Füttern",()=>Work("feed"),
-            blocked:(free&&feedDue>0&&wheat>=feedDue)?null:!free?"Warte bis zum Arbeitsende.":feedDue==0?"Der Futtervorrat reicht aus.":$"Es fehlen {feedDue-wheat} Portionen Futter. Kaufe sie im Fachmarkt.",primary:feedDue>0,dark:true,control:"Füttern");
+            blocked:(free&&feedDue>0&&wheat>=feedDue)?null:!free?"Warte bis zum Arbeitsende.":feedDue==0?"Der Futtervorrat reicht aus.":$"Es fehlen {feedDue-wheat} Portionen Futter. Kaufe sie im Fachmarkt.",primary:lead=="Füttern",dark:true,control:"Füttern");
         Button(1150,322,257,45,n>0&&waterDue==0?"Versorgt":"Tränke füllen",()=>Work("water"),
-            blocked:(free&&waterDue>0&&!thirsty)?null:!free?"Warte bis zum Arbeitsende.":waterDue==0?"Die Tränke ist ausreichend gefüllt.":"Es fehlt Wasser. Prüfe Kanne und Brunnen.",primary:waterDue>0,dark:true,control:"Tränke füllen");
+            blocked:(free&&waterDue>0&&!thirsty)?null:!free?"Warte bis zum Arbeitsende.":waterDue==0?"Die Tränke ist ausreichend gefüllt.":"Es fehlt Wasser. Prüfe Kanne und Brunnen.",primary:lead=="Tränke füllen",dark:true,control:"Tränke füllen");
         Button(876,377,124,39,$"+1   ·   {Euro.Show(price)}",()=>BuyFeed(1),
-            blocked:(F.Money>=price&&wheat<100_000_000)?null:wheat>=100_000_000?"Der Vorrat ist voll.":$"Es fehlen {Bloom.Euro.Show(price-F.Money)}. Prüfe die Hofkasse.",primary:feedDue>wheat,dark:true,size:17,control:"Futter kaufen");
+            blocked:(F.Money>=price&&wheat<100_000_000)?null:wheat>=100_000_000?"Der Vorrat ist voll.":$"Es fehlen {Bloom.Euro.Show(price-F.Money)}. Prüfe die Hofkasse.",primary:lead=="Futter kaufen",dark:true,size:17,control:"Futter kaufen");
         Button(1009,377,124,39,$"+5   ·   {Euro.Show(price*5)}",()=>BuyFeed(5),
             blocked:(F.Money>=price*5&&wheat<=99_999_995)?null:wheat>99_999_995?"Für fünf Portionen fehlt Platz.":$"Es fehlen {Bloom.Euro.Show(price*5-F.Money)}. Prüfe die Hofkasse.",dark:true,size:17,control:"Vorrat kaufen");
         Button(1150,377,257,39,"Kanne füllen",()=>{
@@ -165,7 +167,7 @@ public partial class Hud
             "Um zu brüten, brauchen die Elterntiere ein gemeinsames Ei im Nest.";
         Hint(nest,877,629,528,Milk,18,24);
         Button(876,692,257,49,"Eier sammeln",()=>Work("collect"),
-            blocked:(free&&eggs>0&&space)?null:!free?"Warte bis zum Arbeitsende.":eggs==0?"Im Nest liegt noch kein Ei.":"Schaffe Platz im Lager.",primary:eggs>0&&space,dark:true);
+            blocked:(free&&eggs>0&&space)?null:!free?"Warte bis zum Arbeitsende.":eggs==0?"Im Nest liegt noch kein Ei.":"Schaffe Platz im Lager.",primary:lead=="Eier sammeln",dark:true);
         Button(1150,692,257,49,f.Brood>0?"Brut läuft":"Ei ausbrüten",()=>Work("breed"),
             blocked:(free&&f.CanBreed)?null:!free?"Warte bis zum Arbeitsende.":nest,dark:true,control:"Ei ausbrüten");
 
@@ -178,8 +180,8 @@ public partial class Hud
         bool discard=f.Feed>n/2||f.Water>n/2;
         Hint("Das Tier zieht dauerhaft auf einen anderen Hof. Du erhältst dafür kein Geld."+
             (discard?" Überschüssige Rationen entfallen.":""),482,428,631,Ink,20,27);
-        Button(482,520,277,54,"Abbrechen",ResetPoultry,control:"Abgabe abbrechen");
-        Button(776,520,341,54,"Dauerhaft abgeben",()=>{
+        CancelButton(482,520,277,54,"Abbrechen",ResetPoultry,control:"Abgabe abbrechen");
+        RiskButton(776,520,341,54,"Dauerhaft abgeben",()=>{
             ResetPoultry();Work("give",leaving.Id);
         },true,control:"Abgabe bestätigen");
     }
