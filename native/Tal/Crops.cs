@@ -247,7 +247,7 @@ public static partial class Crops
         }
         public ArrayMesh Ground(bool wet,int across,int deep)
         {
-            var earth = new Color(wet?"afafb8":"fffaf1");
+            var earth = new Color(wet?"f0ebe9":"fffaf1");
             const int count=32, stride=count+1;
             for(int j=0;j<=count;j++)for(int i=0;i<=count;i++){
                 float u=i*1.94f/count-.97f, v=j*1.94f/count-.97f;
@@ -259,7 +259,7 @@ public static partial class Crops
                 V n=new V(Height(x-.03f,z)-Height(x+.03f,z),.063f,Height(x,z-.03f)-Height(x,z+.03f)).Normalized();
                 float rim=Math.Clamp((Max(Abs(x),Abs(z))-.80f)*6.25f,0,1);
                 var edge=earth.Lerp(new Color("bdaf83"),rim*(.6f+.28f*Sin(31*x-18*z)));
-                int a=Add(p,n,Tint(edge,Rand(.94f,1.04f)*(.76f+p.Y*2.05f)*(1-.62f*pocket)));
+                int a=Add(p,n,Tint(edge,Rand(.94f,1.04f)*(.76f+p.Y*2.05f)*(1-.49f*pocket)));
                 if(i>0&&j>0)Quad(a,a-1,a-1-stride,a-stride,true,false);
                 if(i>=2&&j>=2&&i%2==0&&j%2==0)Quad(a,a-2,a-2-2*stride,a-2*stride,false,true);
             }
@@ -283,15 +283,15 @@ public static partial class Crops
                 }
                 return SoilPoint(x,z);
             }
-            for(int i=0;i<96;i++){
+            for(int i=0;i<156;i++){
                 var p=Surface(Rand(-.89f,.89f),Rand(-.89f,.89f));
                 bool mineral=i%6==0;
                 var c=mineral?new Color("63574b").Lerp(new("ab9d87"),Rand(.07f,1)):earth;
                 c=Tint(c,Rand(.71f,1.08f));
-                float rx=Rand(.012f,.043f),rz=rx*Rand(.58f,1),h=rx*Rand(.31f,.83f);
+                float rx=i>=84?Rand(.006f,.018f):Rand(.012f,.043f),rz=rx*Rand(.58f,1),h=rx*Rand(.31f,.83f);
                 var axis=Dir(Rand(0,Tau));
                 var side=axis.Cross(Up);
-                int countSides=5+i%3,start=positions.Count;
+                int countSides=i>=84?4:5+i%3,start=positions.Count;
                 for(int j=0;j<countSides;j++){
                     float a=Tau*j/countSides;
                     var d=(axis*(rx*Cos(a))+side*(rz*Sin(a)))*Rand(.83f,1.09f);
@@ -548,7 +548,9 @@ public static partial class Crops
             float exposed=radius*emerge*(carrot?.68f:1.04f);
             var x=Dir(angle);
             var z=x.Cross(Up);
-            var centre=p+Up*.033f;
+            // The root sits in the planting hollow. Even a small young
+            // carrot still needs its green collar above the surrounding soil.
+            var centre=p+Up*Max((carrot?.017f:.009f)/riseScale,.046f/riseScale-exposed);
             ReadOnlySpan<float> profile=carrot?[.43f,.68f,.9f,.99f,1,.92f,.67f,.32f,0]:
                 [.085f,.38f,.76f,.91f,1,.93f,.73f,.37f,0];
             float HeightAt(int row)=>row<=4?depth*(row*.25f-1):exposed*Sin((row-4)*PI/8);

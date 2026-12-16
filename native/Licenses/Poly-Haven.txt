@@ -10,7 +10,7 @@ Charlotte Baglioni
 https://polyhaven.com/a/grass_ground
 https://polyhaven.com/a/leafy_grass
 
-Amal Kumar
+Amal Kumar · farm_soil mit zusätzlichen 1K-Karten für Höhe und Umgebungsverdeckung
 https://polyhaven.com/a/farm_soil
 https://polyhaven.com/a/gravel_road
 https://polyhaven.com/a/clay_roof_tiles_02
@@ -19,6 +19,16 @@ Rob Tuytel
 https://polyhaven.com/a/grey_plaster
 https://polyhaven.com/a/rough_wood
 https://polyhaven.com/a/bark_brown_02
+https://polyhaven.com/a/brown_mud_leaves_01
+https://polyhaven.com/a/metal_plate
+https://polyhaven.com/a/mossy_rock
+https://polyhaven.com/a/denim_fabric
+
+eye-candy.xyz
+https://polyhaven.com/a/forest_floor
+
+Dimitrios Savva und Rico Cilliers
+https://polyhaven.com/a/weathered_brown_planks
 
 Rob Tuytel · 2K · col (Farbe), nor_gl, rough
 https://polyhaven.com/a/fine_grained_wood

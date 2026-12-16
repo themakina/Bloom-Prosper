@@ -18,6 +18,13 @@ public static partial class Crops
             uniform sampler2D soil_colour : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
             uniform sampler2D soil_normal : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
             uniform sampler2D soil_rough : repeat_enable, filter_linear_mipmap;
+            uniform sampler2D soil_relief : repeat_enable, filter_linear_mipmap;
+            uniform sampler2D soil_occlusion : repeat_enable, filter_linear_mipmap;
+            uniform sampler2D organic_colour : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+            uniform sampler2D organic_normal : hint_normal, repeat_enable, filter_linear_mipmap;
+            uniform sampler2D organic_rough : repeat_enable, filter_linear_mipmap;
+            uniform sampler2D living_soil : repeat_disable, filter_linear;
+            """+SurfaceSet.Detail+"""
             uniform vec4 tone;
             uniform vec3 moisture;
             varying vec3 local;
@@ -27,7 +34,17 @@ public static partial class Crops
                 grain=(MODEL_MATRIX*vec4(VERTEX,1.)).xz*1.07;
             }
             void fragment(){
-                float rough=texture(soil_rough,UV).r;
+                float close=detail_weight(length(VERTEX));
+                vec2 shift=vec2(dot(TANGENT,VIEW),dot(BINORMAL,VIEW))*close*.014;
+                float height=texture(soil_relief,UV).r;
+                vec2 coord=UV+shift*(height-.48);
+                height=texture(soil_relief,coord).r;
+                coord=UV+shift*(height-.48);
+                float cavities=texture(soil_occlusion,coord).r;
+                float rough=texture(soil_rough,coord).r;
+                float humus=texture(living_soil,grain/(1.07*72.)+.5).b;
+                vec2 organic=grain*.83+vec2(.159,.41);
+                float mulch=texture(organic_rough,organic).r;
                 float coarse=texture(soil_rough,grain).r;
                 float pores=texture(soil_rough,UV*3.1+grain*.36).r;
                 float crest=smoothstep(.058,.136,local.y+.036*(coarse-.53));
@@ -39,31 +56,38 @@ public static partial class Crops
                 float slope=1.-smoothstep(.064,.118,local.y);
                 // Between the ridges pores fill first. A dry raised crumb
                 // retains a powdery scattering layer longer than the trough.
-                float reservoir=clamp(.65*slope+.29*coarse+.28*pores,0.,1.);
+                float reservoir=clamp(.41*slope+.24*coarse+.19*pores+.38*(1.-height)+.09*(1.-cavities),0.,1.);
+                float litter=clay*smoothstep(.45,.86,humus+.19*shoulder+.29*mulch+.18*pores)*.72;
                 float water=moisture.x;
                 float dew=smoothstep(.19,.89,water*(.74+.66*reservoir));
-                float pool=smoothstep(.56,.96,water)*smoothstep(.56,.91,reservoir)*rim*clay;
+                float pool=smoothstep(.56,.96,water)*smoothstep(.65,.93,reservoir)*rim*clay;
                 float dust=(1.-smoothstep(.05,.46,water))*(.33+.67*crest)*clay;
-                vec3 soil=texture(soil_colour,UV).rgb;
+                vec3 soil=texture(soil_colour,coord).rgb;
                 vec3 grains=texture(soil_colour,grain).rgb;
                 vec3 pigment=mix(soil,grains,.12+.17*shoulder);
-                pigment*=mix(tone.rgb,vec3(1.),.19*crest);
-                pigment=mix(pigment,pigment*vec3(.62,.68,.74),dew);
+                pigment=mix(pigment,texture(organic_colour,organic).rgb,litter);
+                pigment*=mix(tone.rgb,vec3(1.),.38+.24*height+.14*crest);
+                pigment*=mix(vec3(1.),vec3(.75,.74,.71),dew);
+                pigment*=vec3(1.09,1.015,.96)*(.87+.32*height);
                 pigment=mix(pigment,vec3(.53,.392,.267)*(OUTPUT_IS_SRGB?1.:.32),dust*.28);
                 vec3 tinted=OUTPUT_IS_SRGB?COLOR.rgb:pow(COLOR.rgb,vec3(2.2));
                 vec3 solid=vec3((.76+.37*coarse)*(1.-water*(.32-.11*pebble)));
                 ALBEDO=tinted*mix(solid,pigment,clay)*(.82+.24*pores);
-                vec3 broad=texture(soil_normal,UV).xyz*2.-1.;
-                vec3 detail=texture(soil_normal,UV*3.1).xyz*2.-1.;
+                vec3 broad=texture(soil_normal,coord).xyz*2.-1.;
+                broad=mix(broad,texture(organic_normal,organic).xyz*2.-1.,litter);
+                vec3 detail=(texture(soil_normal,coord*3.1).xyz*2.-1.)*close;
                 NORMAL_MAP=.5+.5*normalize(vec3(broad.xy+.34*detail.xy,max(.24,broad.z)));
                 NORMAL_MAP_DEPTH=mix(.28,.92,clay)*(1.-pool*.86);
-                ROUGHNESS=clamp(moisture.y*(.72+.35*rough)+dust*.11-dew*.15+.31*straw-pool*.21,.115,.99);
-                SPECULAR=clamp(moisture.z+.14*dew+.21*pool-.13*straw,.06,.58);
-                AO=clamp(.76+.26*crest+.19*pebble+.12*pores,.4,1.);
+                ROUGHNESS=clamp(moisture.y*.64+.38*mix(rough,mulch,litter)+dust*.11+.18*straw,.46,.99)-pool*.21;
+                SPECULAR=clamp(moisture.z*.75+.06*dew+.12*pool-.13*straw,.06,.42);
+                AO=clamp(.83+.16*crest+.19*pebble+.11*pores,.4,1.)*mix(1.,.34+.66*cavities,clay);
+                AO_LIGHT_AFFECT=.19;
             }
             """};
         var skin=new ShaderMaterial{Shader=shader};
         SurfaceSet.Load("farm_soil").Bind(skin,"soil");
+        SurfaceSet.Load("brown_mud_leaves_01").Bind(skin,"organic");
+        skin.SetShaderParameter("living_soil",WindField.Soil());
         var c=coat.AlbedoColor;
         skin.SetShaderParameter("tone",new Vector4(c.R,c.G,c.B,1));
         skin.SetShaderParameter("moisture",new Vector3(band*.01f,coat.Roughness,coat.MetallicSpecular));

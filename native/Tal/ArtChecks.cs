@@ -54,7 +54,8 @@ public partial class Main
 {
     static readonly string[] Skins=[
         "farm_soil","grass_ground","leafy_grass","gravel_road",
-        "rough_wood","grey_plaster","bark_brown_02","clay_roof_tiles_02","fine_grained_wood","mixed_stone_tiles"
+        "rough_wood","grey_plaster","bark_brown_02","clay_roof_tiles_02","fine_grained_wood","mixed_stone_tiles",
+        "metal_plate","denim_fabric","forest_floor","weathered_brown_planks","brown_mud_leaves_01","mossy_rock"
     ];
 
     void SurfaceChecks()
@@ -92,7 +93,7 @@ public partial class Main
                     "Textur fehlt oder doppelt "+name);
             }
         }
-        Must(files.Count==32&&files.Count(x=>x.EndsWith("_2k.jpg"))==4,"Nahmaterialien und Fugen");
+        Must(files.Count==52&&files.Count(x=>x.EndsWith("_2k.jpg"))==4,"Nahmaterialien und Fugen");
         var clean=Crops.Model("",0,false,false,0);
         var rough=Crops.Model("",0,false,true,0);
         Must(clean.GetNode<MeshInstance3D>("Krume").Mesh==rough.GetNode<MeshInstance3D>("Krume").Mesh
@@ -113,6 +114,11 @@ public partial class Main
                 data.Y==Crops.SoilMoisture(i).Roughness&&mat.GetShaderParameter("soil_colour").As<Texture2D>()==field.AlbedoTexture,
                 "Feuchtestufe der Beeterde "+i);
         }
+        var ground=Crops.FieldSkin(76);
+        Must(ground.GetShaderParameter("organic_normal").As<Texture2D>()==SurfaceSet.Load("brown_mud_leaves_01").Normal&&
+            ground.GetShaderParameter("soil_relief").As<Texture2D>()==SurfaceSet.Load("farm_soil").Height&&
+            ground.GetShaderParameter("soil_occlusion").As<Texture2D>()==SurfaceSet.Load("farm_soil").Occlusion&&
+            ground.GetShaderParameter("living_soil").As<ImageTexture>()==WindField.Soil(),"Bodenrelief und Humus");
         GD.Print("OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu");
         GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K/2K-Texturen mit Farbe, Normalen und Rauheit");
     }

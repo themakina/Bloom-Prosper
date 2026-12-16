@@ -15,9 +15,28 @@ internal sealed record SurfaceSet(Texture2D Colour, Texture2D Normal, Texture2D 
         return cache[id]=id switch {
             "fine_grained_wood"=>new(Read("col",2),Read("nor_gl",2),Read("rough",2)),
             "mixed_stone_tiles"=>new(Read("diff",2),Read("nor_gl"),Read("rough"),Read("ao"),Read("disp")),
+            "farm_soil"=>new(Read("diff"),Read("nor_gl"),Read("rough"),Read("ao"),Read("disp")),
             _=>new(Read("diff"),Read("nor_gl"),Read("rough"))
         };
     }
+
+    // UVs on clothing, metalwork and river stones are computed from the model,
+    // not stored on a tangent mesh. Use the actual pixel derivatives for relief.
+    public const string Detail="""
+        global uniform float bp_detail;
+        float detail_weight(float d){
+            return smoothstep(.1,1.,bp_detail)*(1.-smoothstep(3.+2.5*bp_detail,10.+7.*bp_detail,d));
+        }
+        vec3 surface_normal(vec3 v,vec3 n,vec2 coord,vec2 xy,float scale){
+            vec3 x=dFdx(v),y=dFdy(v);
+            vec3 a=cross(y,n),b=cross(n,x);
+            vec2 du=dFdx(coord),dv=dFdy(coord);
+            vec3 tangent=a*du.x+b*dv.x;
+            vec3 bitangent=a*du.y+b*dv.y;
+            float gain=inversesqrt(max(1.e-14,max(dot(tangent,tangent),dot(bitangent,bitangent))));
+            return normalize(n+(tangent*xy.x+bitangent*xy.y)*gain*scale);
+        }
+        """;
 
     public void Bind(ShaderMaterial finish,string prefix)
     {

@@ -23,6 +23,10 @@ public partial class Landscape
         uniform sampler2D meadow_rough : repeat_enable,filter_linear_mipmap;
         """+WindField.Code+"\n"+WindField.Imprint+"""
         uniform int detail = 1;
+        global uniform float bp_detail;
+        uniform sampler2D litter_colour : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D litter_normal : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D litter_rough : repeat_enable,filter_linear_mipmap;
         uniform vec4 climate;
         varying vec3 pos;
         void vertex() {
@@ -113,6 +117,20 @@ public partial class Landscape
             float basin=grass.a*.48+tuft.r*.34+grain.r*.18+.075*wear;
             basin+=exposed*(.194-.24*lumps);
             float film=evenness*level*smoothstep(.74-.22*level,.86-.19*level,basin)*(1.-frost);
+            // Fallen leaves collect below actual crown silhouettes. The autumn
+            // layer spreads further over open ground but never covers a path.
+            float shadow=1.-smoothstep(.59,.986,COLOR.a);
+            float debris=clamp(shadow+.27*zone.r+.42*climate.y,0.,1.);
+            float litter=smoothstep(.22,.77,debris+.36*(tuft.g-.45))*(1.-wear)*(1.-frost);
+            if(litter>.01&&bp_detail>.5&&d<94.){
+                vec2 patch=p*.53+warp*.45+offset*.08;
+                vec3 humus=texture(litter_colour,patch).rgb;
+                float fraction=litter*(.43+.4*climate.y+.15*grain.g)*(1.-smoothstep(65.,94.,d));
+                turf=mix(turf,humus*vec3(.67,.69,.65),fraction);
+                slope=mix(slope,texture(litter_normal,patch).rg*2.-1.,fraction*.83);
+                rough=mix(rough,texture(litter_rough,patch).r,fraction);
+                film*=1.-fraction;
+            }
             vec3 c=turf*COLOR.a*light*(1.-.33*edge.g-.14*edge.b);
             c*=1.-water*(.105+.155*wear+.135*exposed);
             c*=1.-.17*exposed*(1.-lumps);
@@ -157,6 +175,7 @@ public partial class Landscape
         material.SetShaderParameter("loam",SurfaceSet.Load("farm_soil").Colour);
         SurfaceSet.Load("grass_ground").Bind(material,"sod");
         SurfaceSet.Load("leafy_grass").Bind(material,"meadow");
+        SurfaceSet.Load("forest_floor").Bind(material,"litter");
     }
 
     internal void ReliefQuality(int option)

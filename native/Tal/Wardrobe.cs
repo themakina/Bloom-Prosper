@@ -36,10 +36,18 @@ public partial class Person
         }
     }
 
-    static ShaderMaterial Tailoring()=>new(){ResourceName="Arbeitskleidung und Geräte",Shader=new Shader{Code="""
+    static ShaderMaterial Tailoring(){
+        var cloth=new ShaderMaterial{ResourceName="Arbeitskleidung und Geräte",Shader=new Shader{Code="""
         shader_type spatial;
         render_mode diffuse_burley, specular_schlick_ggx;
         global uniform vec4 bp_weather;
+        uniform sampler2D denim_colour : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D denim_normal : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D denim_rough : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D steel_colour : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D steel_normal : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D steel_rough : repeat_enable,filter_linear_mipmap;
+        """+SurfaceSet.Detail+"""
         varying vec3 local;
         varying float grade;
         void vertex(){
@@ -52,6 +60,7 @@ public partial class Person
             float drops=bp_weather.y*(.23+.77*top);
             float rim=1.-clamp(dot(NORMAL,VIEW),0.,1.);
             float close=1.-smoothstep(4.,14.,length(VERTEX));
+            float micro=detail_weight(length(VERTEX));
             vec2 uv=vec2(dot(local,vec3(.817,.067,.577)),local.y);
             float rough=.78,metal=0.,coat=.15;
             float scatter=0.;
@@ -70,6 +79,14 @@ public partial class Person
                 rough=(type==5?.54:.861)+lint-(type==5?.31:.11)*drops;
                 coat=type==5?.23+.21*drops:.127;
                 NORMAL=normalize(NORMAL+VIEW_MATRIX[1].xyz*(lint+.103*bends*close));
+                if(micro>.01){
+                    vec2 weave_uv=uv*3.1+vec2(.04*local.z,.019*bends*close);
+                    vec3 fibre=texture(denim_colour,weave_uv).rgb;
+                    float yarn=(dot(fibre,vec3(.29,.57,.14))-.421)*micro;
+                    ink*=1.+clamp(yarn*(type==2?1.17:.66),-.26,.22);
+                    rough=clamp(rough+.14*micro*(texture(denim_rough,weave_uv).r-.65),.23,.99);
+                    NORMAL=surface_normal(VERTEX,NORMAL,weave_uv,texture(denim_normal,weave_uv).rg*2.-1.,micro*(type==5?.16:.47));
+                }
                 scatter=.038;
             }else if(type==3||type==4){
                 float seam=sin(125.*uv.y+sin(41.*uv.x)+.31*texture_grain);
@@ -84,6 +101,14 @@ public partial class Person
                 ink*=.98+.028*roll*close+.026*brush;
                 metal=type==6?.184:type==7?.77:.668;
                 rough=(type==6?.272:.383)+.037*brush+.037*roll*close-.115*drops;
+                if(micro>.01){
+                    vec2 steel_uv=uv*vec2(.97,1.42)+vec2(.37*local.z,.054);
+                    vec3 wear=texture(steel_colour,steel_uv).rgb;
+                    float amount=micro*(type==6?.32:.85);
+                    ink*=1.+amount*clamp(wear.r-.24,-.19,.25);
+                    rough+=amount*(texture(steel_rough,steel_uv).r-.49)*.26;
+                    NORMAL=surface_normal(VERTEX,NORMAL,steel_uv,texture(steel_normal,steel_uv).rg*2.-1.,.51*amount);
+                }
                 coat=.43;
             }else if(type==9){
                 float cheek=1.-smoothstep(.003,.043,length(vec2(abs(local.x)-.048,local.y-.063)));
@@ -113,6 +138,10 @@ public partial class Person
             SPECULAR=coat;
         }
         """}};
+        SurfaceSet.Load("denim_fabric").Bind(cloth,"denim");
+        SurfaceSet.Load("metal_plate").Bind(cloth,"steel");
+        return cloth;
+    }
 
     void Assemble(bool male,int variant)
     {

@@ -15,7 +15,7 @@ public static partial class Architecture
         [Coat.Tile]=("clay_roof_tiles_02",new(.57f,.313f,.168f),.37f,.31f)
     };
     static readonly Dictionary<Coat,Material> materials=[];
-    static Shader? plaster,glazing,paving;
+    static Shader? plaster,glazing,paving,woodFinish;
 
     const string CladdingCode="""
         shader_type spatial;
@@ -24,6 +24,12 @@ public static partial class Architecture
         uniform sampler2D layer_colour : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D layer_normal : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D layer_rough : repeat_enable, filter_linear_mipmap;
+        global uniform float bp_detail;
+        #ifdef TIMBER
+        uniform sampler2D patina_colour : repeat_enable, filter_linear_mipmap_anisotropic;
+        uniform sampler2D patina_normal : repeat_enable, filter_linear_mipmap_anisotropic;
+        uniform sampler2D patina_rough : repeat_enable, filter_linear_mipmap;
+        #endif
         uniform vec3 mean;
         uniform float strength;
         uniform float absorption;
@@ -33,8 +39,10 @@ public static partial class Architecture
         #endif
         uniform float relief;
         varying float footing;
+        varying vec3 place;
         void vertex(){
             footing=1.-smoothstep(.015,.46,VERTEX.y);
+            place=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
         }
         void fragment(){
             float above=max(0.,dot(NORMAL,VIEW_MATRIX[1].xyz));
@@ -58,6 +66,21 @@ public static partial class Architecture
             float rough=texture(layer_rough,uv).r;
             vec2 xy=texture(layer_normal,uv).rg;
             vec3 body=COLOR.rgb*mix(vec3(1.),grain,strength);
+            #ifdef TIMBER
+            // Sun-facing grain bleaches. Rain streaks darken the end grain and
+            // damp boards just above the footings. Keep board UVs on rotation.
+            vec2 old_uv=uv*vec2(.83,1.22)+fract(MODEL_MATRIX[3].xz*vec2(.277,.399));
+            float open_grain=clamp(.17+.37*above+.31*footing+.12*sin(place.x*.72+place.z*1.17),.09,.86);
+            if(bp_detail>.5&&length(VERTEX)<43.){
+                vec3 fib=texture(patina_colour,old_uv).rgb;
+                vec3 ratio=clamp(fib/vec3(.375,.294,.223),vec3(.31),vec3(1.59));
+                body*=mix(vec3(1.),ratio,open_grain*.83);
+                body=mix(body,vec3(dot(body,vec3(.33,.51,.16)))*vec3(1.13,1.06,.96),open_grain*.41);
+                rough=mix(rough,texture(patina_rough,old_uv).r,open_grain);
+                xy=mix(xy,texture(patina_normal,old_uv).rg,open_grain);
+                wet=clamp(wet+.39*footing*bp_weather.x*(1.-fib.g),0.,1.);
+            }
+            #endif
             // Moisture gathers in open grain and in recessed stone joints.
             float soaked=clamp(wet*(1.+absorption*(.84-grain.r)),0.,1.);
             body*=1.-.28*footing*clamp(grain.r,.4,1.)-soaked*(.114+.17*absorption);
@@ -178,6 +201,10 @@ public static partial class Architecture
         render_mode diffuse_burley, specular_schlick_ggx;
         global uniform vec4 bp_weather;
         global uniform vec4 bp_wind;
+        uniform sampler2D alloy_colour : repeat_enable, filter_linear_mipmap_anisotropic;
+        uniform sampler2D alloy_normal : repeat_enable, filter_linear_mipmap_anisotropic;
+        uniform sampler2D alloy_rough : repeat_enable, filter_linear_mipmap;
+        """+SurfaceSet.Detail+"""
         varying vec3 surface_pos;
         void vertex(){
             surface_pos=VERTEX;
@@ -198,11 +225,24 @@ public static partial class Architecture
             float wet=clamp(bp_weather.x*(.27+.73*top)+rain*(.23+bead*.51),0.,1.);
             float frost=bp_weather.z*smoothstep(.56,.94,top);
             vec3 base=COLOR.rgb*(.985+scuffs+.028*bands-.14*grime-.068*wet);
+            float age=detail_weight(length(VERTEX));
+            float oxidation=0.;
+            if(age>.001){
+                vec2 patch=sheet*.68+fract(MODEL_MATRIX[3].xz*.746);
+                vec3 fleck=texture(alloy_colour,patch).rgb;
+                float variance=texture(alloy_rough,patch).r;
+                float pitting=1.-smoothstep(.13,.25,fleck.g);
+                oxidation=age*pitting*(1.-.91*zinc)*(.16+.48*grime+.2*variance);
+                base*=1.+age*clamp((fleck.r-.24)*.76,-.145,.17);
+                base=mix(base,fleck*vec3(1.39,.85,.67),oxidation);
+                scuffs+=age*.11*(variance-.59);
+                NORMAL=surface_normal(VERTEX,NORMAL,patch,texture(alloy_normal,patch).rg*2.-1.,age*.38);
+            }
             base=mix(base,vec3(.695,.761,.819),.83*frost);
             ALBEDO=OUTPUT_IS_SRGB?base:pow(max(vec3(.001),base),vec3(2.2));
             float rolled=.438+scuffs*1.74+.031*bands+.041*grime;
             ROUGHNESS=mix(clamp(rolled-.073*zinc-.182*wet,.117,.59),.78,frost);
-            METALLIC=(.23+.466*zinc)*(1.-frost);
+            METALLIC=(.23+.466*zinc)*(1.-frost)*(1.-oxidation);
             SPECULAR=.31+.12*wet;
             NORMAL=normalize(NORMAL+up*(scuffs*.51+rain*bead*.034));
         }
@@ -212,11 +252,13 @@ public static partial class Architecture
     {
         if(materials.TryGetValue(type,out var saved))return saved;
         if(coatings.TryGetValue(type,out var finish)){
-            var shared=type==Coat.Flagstone
+            bool wood=type==Coat.Timber||type==Coat.Joinery;
+            var shared=wood?(woodFinish??=new Shader{Code="#define TIMBER\n"+CladdingCode}):type==Coat.Flagstone
                 ?(paving??=new Shader{Code="#define STONE\n"+CladdingCode})
                 :(plaster??=new Shader{Code=CladdingCode});
             var paint=new ShaderMaterial{Shader=shared,ResourceName=finish.Scan};
             SurfaceSet.Load(finish.Scan).Bind(paint,"layer");
+            if(wood)SurfaceSet.Load("weathered_brown_planks").Bind(paint,"patina");
             paint.SetShaderParameter("mean",finish.Mean);
             paint.SetShaderParameter("strength",finish.Amount);
             paint.SetShaderParameter("relief",finish.Strength);
@@ -251,8 +293,11 @@ public static partial class Architecture
                     ROUGHNESS=.32+.028*rings-.14*film;
                 }
                 """}};
-        if(type==Coat.Iron)return materials[type]=new ShaderMaterial{
-            ResourceName="Beschläge und Zink",Shader=new Shader{Code=MetalCode}};
+        if(type==Coat.Iron){
+            var metal=new ShaderMaterial{ResourceName="Beschläge und Zink",Shader=new Shader{Code=MetalCode}};
+            SurfaceSet.Load("metal_plate").Bind(metal,"alloy");
+            return materials[type]=metal;
+        }
         var mat=new StandardMaterial3D{
             VertexColorUseAsAlbedo=true, VertexColorIsSrgb=true,
             Roughness=.75f

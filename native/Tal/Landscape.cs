@@ -260,6 +260,11 @@ public partial class Landscape : Node3D
         shader_type spatial;
         render_mode cull_disabled;
         uniform sampler2D fibres: repeat_enable,filter_linear_mipmap;
+        uniform sampler2D rock_colour : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D rock_normal : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D rock_rough : repeat_enable,filter_linear_mipmap;
+        global uniform vec4 bp_weather;
+        """+SurfaceSet.Detail+"""
         varying vec3 pos;
         void vertex(){
             pos=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -270,11 +275,20 @@ public partial class Landscape : Node3D
             float layer = sin((pos.y+.23*pos.x+.17*pos.z)*24.+grain.r*5.);
             vec3 c=COLOR.rgb*(.51+.27*grain.g+.026*layer+.108*(grain.r-grain.b));
             float dry=smoothstep(-.48,-.17,pos.y+.046*grain.g);
-            c*=.64+.36*dry;
+            float upward=max(0.,dot(NORMAL,VIEW_MATRIX[1].xyz));
+            float rain=bp_weather.x*(.46+.54*upward);
+            float moss=clamp(.19+.57*(1.-dry)+.36*upward+.24*rain,0.,1.);
+            vec3 n=abs((INV_VIEW_MATRIX*vec4(NORMAL,0.)).xyz);
+            vec2 uv=pos.xz*.78+pos.y*vec2(.19,.42);
+            if(n.y<max(n.x,n.z))uv=(n.x>n.z?pos.zy:pos.xy)*.78;
+            vec3 rough_rock=texture(rock_colour,uv).rgb;
+            c=mix(c,rough_rock*(.65+.24*grain.g),.33+.46*moss);
+            c*=(.64+.36*dry)*(1.-.19*rain);
+            c=mix(c,vec3(.81,.85,.89),bp_weather.z*smoothstep(.35,.91,upward));
             ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
-            ROUGHNESS=.53+.39*dry;
-            SPECULAR=.28-.12*dry;
-            NORMAL=normalize(NORMAL + (VIEW_MATRIX*vec4(grain.r-.5,grain.g-.4,grain.b-.4,0.)).xyz*.65);
+            ROUGHNESS=.38+.21*dry+.34*texture(rock_rough,uv).r-.23*rain;
+            SPECULAR=.28-.12*dry+.09*rain;
+            NORMAL=surface_normal(VERTEX,NORMAL,uv,texture(rock_normal,uv).rg*2.-1.,detail_weight(length(VERTEX))*.88);
         }
         """;
 
@@ -383,6 +397,7 @@ public partial class Landscape : Node3D
         finishes.Add(material);
         if (texture!=null) material.SetShaderParameter("fibres",texture);
         if(code==Meadow||code==Wind||code==Grass)WindField.Bind(material);
+        if(code==Rock)SurfaceSet.Load("mossy_rock").Bind(material,"rock");
         if(code==Wind){TreeFinish.Bind(material);material.SetShaderParameter("twigs",Thicket());}
         return material;
     }
