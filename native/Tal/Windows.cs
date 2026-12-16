@@ -172,7 +172,7 @@ public partial class Hud
     }
     void Day()=>RestWindow();
     void Ledger(){
-        if(reviewTab==5){ChronicleWindow();return;}
+        if(reviewTab==ChronicleTab){ChronicleWindow();return;}
         if(reviewTab==4){StudyWindow();return;}
         if(reviewTab==ChainTab){ChainWindow();return;}
         if(reviewTab==3){FinanceWindow();return;}

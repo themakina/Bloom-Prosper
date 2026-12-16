@@ -17,11 +17,15 @@ public sealed record DryEpisode(int Start,int Days,int Peak,int Low,int Shortage
 public sealed class DryLedger
 {
     public const int DefaultRule=1,Spell=4,Drought=7,Severe=12,Floor=20,MaxShortage=45,Tight=5,Scarce=10,
-        TrustLimit=10,Quota=72,Counter=1_000_000,Records=8;
+        TrustLimit=10,Quota=Irrigation.Quota,Counter=1_000_000,Records=8;
     static readonly int[] WellLoss=[0,2,3,4],Evaporation=[0,2,3,4],Cap=[0,18,30,MaxShortage],Resentment=[TrustLimit,TrustLimit,-5,-TrustLimit];
     static readonly decimal[] Rates=[.30m,.30m,.45m,.60m];
 
     public int Rule=DefaultRule;
+    // The supply was credited once at dawn. Changing difficulty cannot
+    // recreate the missing litres or erase what has already been paid for.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? SupplyRule;
+    int MorningRule=>SupplyRule??Rule;
     // Tage ohne Niederschlag, Grundwasserstand und fehlendes Angebot im Tal in Prozent.
     public int Days,Table=100,Shortage;
     // Verlauf der laufenden oder letzten Trockenzeit.
@@ -34,7 +38,7 @@ public sealed class DryLedger
     public static int StageOf(int days)=>days<Spell?0:days<Drought?1:days<Severe?2:3;
     [JsonIgnore] public int Stage=>StageOf(Days);
     // Anteil der üblichen Tagesmenge, den der Brunnen am Morgen nachliefert.
-    [JsonIgnore] public int Yield=>Rule==0?100:Math.Max(30,100-(100-Table)*WellLoss[Rule]/4);
+    [JsonIgnore] public int Yield=>MorningRule==0?100:Math.Max(30,100-(100-Table)*WellLoss[MorningRule]/4);
     [JsonIgnore] public int Well=>Quota*Yield/100;
     [JsonIgnore] public int Gap=>Rule==0?0:Shortage;
     [JsonIgnore] public int Limit=>Cap[Rule];
@@ -51,13 +55,13 @@ public sealed class DryLedger
 
     internal bool Valid(int day)
     {
-        if(Rule is <0 or >3||Days<0||Days>day||Table is <Floor or >100||Shortage is <0 or >MaxShortage||
+        if(Rule is <0 or >3||SupplyRule is <0 or >3||Days<0||Days>day||Table is <Floor or >100||Shortage is <0 or >MaxShortage||
            Peak is <0 or >3||Low is <Floor or >100||Top is <0 or >MaxShortage||
            Thirst is <0 or >Counter||Lost is <0 or >Counter||Bought<0||Bought>Quota-Well||!Euro.Valid(Paid)||
            Trust is not {Length:4}||Served is not {Length:4}||Graded is not {Length:4}||
            Past is not {Count:<=Records})return false;
         for(int i=0;i<4;i++)
-            if(Trust[i] is < -TrustLimit or >TrustLimit||Served[i] is <0 or >Counter||Math.Abs(Graded[i])>Served[i])return false;
+            if(Trust[i] is < -TrustLimit or >TrustLimit||Served[i] is <0 or >Counter||Math.Abs((long)Graded[i])>Served[i])return false;
         int last=day+1;
         foreach(var e in Past){
             if(e==null||!e.Valid(day)||e.Start+e.Days>last)return false;
@@ -70,6 +74,10 @@ public sealed class DryLedger
 public sealed record WaterDelivery(int Litres,decimal Rate,decimal Cost,int Room,string Reason)
 {
     public bool Ok=>Reason=="";
+    internal int Day {get;init;}
+    internal int Revision {get;init;}
+    internal decimal Well {get;init;}
+    internal decimal Cash {get;init;}
 }
 
 // Ein Glied der Kette mit dem aktuellen Wert aus der laufenden Simulation. Level 0 ist unauffällig,
@@ -86,12 +94,12 @@ public sealed partial class Valley
     public int DryDays=>S.Dry?.Days??0;
     public int DryStage=>DryLedger.StageOf(DryDays);
     public int Groundwater=>S.Dry?.Table??100;
-    public int WellYield=>S.Dry?.Yield??100;
+    public int WellYield=>DryRule==0?100:S.Dry?.Yield??100;
     public int WellAtDawn=>S.Dry?.Well??DryLedger.Quota;
     public int RegionalShortage=>S.Dry?.Gap??0;
     // Ab dieser Lücke zählt eine Übergabe an einen Haushalt als Lieferung in der Knappheit.
     public bool TightSupply=>RegionalShortage>=DryLedger.Tight;
-    public bool DryAftermath=>S.Dry is {} d&&d.Stage==0&&(d.Yield<100||d.Gap>0);
+    public bool DryAftermath=>S.Dry is {Rule:>0} d&&d.Stage==0&&(d.Yield<100||d.Gap>0);
     public IReadOnlyList<DryEpisode> DryHistory=>S.Dry?.Past??(IReadOnlyList<DryEpisode>)Array.Empty<DryEpisode>();
     public decimal WaterPaid=>S.Dry?.Paid??0;
     // Bedarf aller bepflanzten Beete und das Wasser in Brunnen, Kanne und Regentonne, jeweils in Litern.
@@ -102,10 +110,14 @@ public sealed partial class Valley
     {
         if(level is <0 or >3)return No("Unbekannte Regelstufe.");
         if(level==DryRule)return Yes("Trockenperioden · "+DryRuleNames[level]);
+        // A live route must still reprice to its signed manifest after a reload.
+        if(Selling&&S.Dry is {} active&&(active.Shortage>0||
+            Trip is {Target:Village,Returning:false}&&active.Trust.Any(t=>t!=0)))
+            return No("Schließe zuerst den laufenden Verkauf ab. Die Regel beeinflusst die Zusage.");
         var d=S.Dry??=new();
+        if(d.Table<100)d.SupplyRule??=d.Rule;
         d.Rule=level;
-        // Eine mildere Regel darf keine bereits gelieferte Menge ungültig machen.
-        d.Bought=Math.Min(d.Bought,DryLedger.Quota-d.Well);
+        if(d.SupplyRule==level)d.SupplyRule=null;
         // Die Lücke im Tal gilt sofort höchstens bis zur Grenze der neuen Stufe. Unter „Aus“ bleibt sie
         // unsichtbar erhalten und klingt täglich ab, damit Aus und Ein am selben Tag nichts verschenkt.
         if(level>0)d.Shortage=Math.Min(d.Shortage,d.Limit);
@@ -128,13 +140,17 @@ public sealed partial class Valley
     bool DryStress(Tile t)=>S.Dry is {Rule:>0,Stage:>0}&&!t.Ready&&Outdoors(t);
     public (int Missing,int Grade) DryToll(Tile t)=>History(t) is {Thirst:>0} r&&S.Dry is {Rule:>0} d?d.Toll(r.Thirst):(0,0);
     // Tatsächlich fehlende Stück: Das letzte Stück einer Ernte bleibt immer erhalten.
-    public int DryLoss(Tile t)=>t.Crop==""?0:Math.Min(DryToll(t).Missing,Planting.For(t).Yield-1);
+    public int DryLoss(Tile t){
+        if(t.Crop==""||DryToll(t).Missing==0||History(t) is not {} r)return 0;
+        int other=Nature.Damage>0?r.Missing:0;
+        return Game.ProjectedYield(t,other-BredYield(t,r))-Game.HarvestUnits(t);
+    }
 
     public int Trust(int id)=>id is >=2 and <=5?S.Dry?.Trust[id-2]??0:0;
     public int TrustBonus(int id)=>DryRule>0?Trust(id):0;
     public static string TrustName(int trust)=>trust switch{
         <=-5=>"verstimmt",<0=>"abgekühlt",<3=>"neutral",<7=>"verbunden",_=>"eng verbunden"};
-    public int StandCeiling(int buyer,string good)=>(Favorite(buyer,good)?145:124)+DryLedger.TrustLimit+3;
+    public int StandCeiling(int buyer,string good)=>StandPricing.AgreementCap(Favorite(buyer,good))+LoyaltyBound(buyer);
     // Stufe und Treueaufschlag aus dem Kundenbuch der Hofchronik, leer bei Laufkundschaft.
     string Patronage(int id)=>PatronOf(id)?.Tier(F.Day) is int tier and >0?$", {Patron.Names[tier]} +{Loyalty(id)} %":"";
     // Stimmung eines Haushalts am heutigen Tag. Sie erklärt, wohin sich das Vertrauen bewegt.
@@ -173,6 +189,7 @@ public sealed partial class Valley
     void DryDawn(Report report)
     {
         var d=S.Dry??=new();
+        d.SupplyRule=null;
         bool wet=F.Weather is "rain" or "snow";
         int before=d.Stage;
         var events=report.Log.Events;
@@ -232,17 +249,23 @@ public sealed partial class Valley
         int room=d==null||d.Rule==0?0:(int)Math.Min(DryLedger.Quota-d.Well-d.Bought,decimal.Floor(DryLedger.Quota-S.Water.Well));
         room=Math.Max(0,room);
         decimal cost=Euro.Round(Math.Max(0,litres)*rate);
-        string reason=d==null||d.Rule==0||d.Yield>=100?"Der Brunnen liefert heute die volle Menge.":
+        string reason=d is {Rule:0}?"Bei ausgeschalteten Trockenperioden gibt es keine Wasserlieferung.":
+            d==null||d.Yield>=100?"Der Brunnen liefert heute die volle Menge.":
             litres<1?"Mindestens einen Liter bestellen.":
             room==0?(d.Bought>0?"Die heutige Fehlmenge ist bereits geliefert.":"Im Brunnen ist kein Platz für eine Lieferung."):
             litres>room?$"Heute sind höchstens {room} l lieferbar.":
             F.Money<cost?$"Für die Lieferung fehlen {Euro.Show(cost-F.Money)}.":
-            !Euro.Valid(F.Log.Cost+cost)?"Der heutige Buchungsrahmen ist ausgeschöpft.":"";
-        return new(litres,rate,cost,room,reason);
+            !WaterBudget(cost)?"Der heutige Buchungsrahmen ist ausgeschöpft.":"";
+        return new(litres,rate,cost,room,reason){Day=F.Day,Revision=Revision,Well=S.Water.Well,Cash=F.Money};
     }
-    public Result OrderWater(int litres)
+    public Result OrderWater(int litres)=>ConfirmWaterDelivery(WaterOffer(litres));
+
+    public Result ConfirmWaterDelivery(WaterDelivery quote)
     {
+        if(quote==null)return No("Wähle die Wassermenge erneut.");
+        int litres=quote.Litres;
         var offer=WaterOffer(litres);
+        if(offer!=quote)return No("Der Vorrat oder das Angebot hat sich geändert. Prüfe die Menge erneut.");
         if(!offer.Ok)return No(offer.Reason);
         var d=S.Dry!;
         Pay("Wasserlieferung",offer.Cost);

@@ -144,7 +144,7 @@ public partial class Hud
         T(room>0?$"{chainLitres} l   ·   {Euro.Show(offer.Cost)}":"—",678,640,134,17,Milk,true);
         Button(816,620,40,40,"+",()=>chainLitres=Math.Min(most,(chainLitres/5+1)*5),
             blocked:room==0?offer.Reason:chainLitres<most?null:$"Heute sind höchstens {room} l lieferbar.",control:"Lieferung mehr");
-        Button(866,620,145,40,"Liefern lassen",()=>App.Act(V.OrderWater(chainLitres),true),
+        Button(866,620,145,40,"Prüfen",()=>CheckChainDelivery(offer),
             blocked:offer.Ok?null:offer.Reason,primary:true,size:16,control:"Wasser liefern");
 
         int rule=V.DryRule;

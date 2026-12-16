@@ -44,8 +44,8 @@ public sealed partial class Valley
         if(!p.Inside||Nature.Traffic==0||Land(p)?.Owner!=0)return;
         var at=At(p);
         if(at?.Pavers==true||at?.Solid==true)return;
-        bool wheel=a==Player&&HasBarrow&&(S.Payload!=null||
-            a.Jobs.FirstOrDefault()?.Tool is "harvest" or "collect_goods" or "sell" or "handout" or "unload");
+        bool wheel=a==Player&&HasBarrow&&WheelHolder==null&&(S.Payload!=null||
+            a.Jobs.FirstOrDefault()?.Tool is "harvest" or "collect_goods" or "sell" or "handout" or "unload")||WheelHolder?.Body==a;
         var m=LandMemory();int i=p.Index;
         int weight=wheel?33:a.Id>1?7:13;
         m.Tracks[i]=ByteRange(m.Tracks[i]+weight);

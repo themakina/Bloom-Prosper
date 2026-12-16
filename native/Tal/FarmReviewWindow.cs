@@ -15,6 +15,7 @@ public partial class Hud
         reviewBack=false;cashReview=null;nightReview=null;
         ResetChronicle();
     }
+    const int ChronicleTab=5;
     void OpenReview(int tab,bool fromRest=false){
         App.Open("ledger");ResetReview();
         reviewTab=tab;reviewBack=fromRest;

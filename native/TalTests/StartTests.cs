@@ -61,9 +61,15 @@ static class StartTests
         var thirsty=v.Notices.First(n=>n.Kind==BulletinKind.Supply);
         var unlocked=v.Notices.First(n=>n is {Kind:BulletinKind.Discovery,Path:"sow"});
         Check(v.StillCurrent(thirsty)&&!v.StillCurrent(unlocked),"Erledigte Freischaltung bleibt als Karte stehen");
-        // Ohne Wasser hilft nur die Nacht.
+        // Der kostenlose Weg bleibt auch bei einer lieferbaren Fehlmenge verfügbar.
         var dry=Reload(v);dry.S.Water.Can=0;dry.S.Water.Well=0;
-        Check(dry.NextStep() is {Stage:StartStage.DryWell,Tool:"rest"},"Leerer Brunnen");
+        Check(dry.NextStep() is {Stage:StartStage.DryWell,Tool:"rest"} free&&!free.Detail.Contains("Wasserlieferung"),"Leerer Brunnen");
+        dry.S.Dry=new DryLedger{Rule=2,Table=80};
+        decimal cash=dry.F.Money;
+        Check(dry.NextStep() is {Stage:StartStage.DryWell,Tool:"rest"} help&&help.Detail.Contains("Wasserlieferung")&&
+            dry.F.Money==cash&&dry.S.Water.Well==0,"Lieferhinweis bucht nichts");
+        dry.F.Money=0;
+        Check(!dry.NextStep().Detail.Contains("Wasserlieferung"),"Kein kostenpflichtiger Rat ohne Etat");
         Accept(v.Order("water",p));
         Check(v.NextStep().Stage==StartStage.WaterWork&&!v.StillCurrent(thirsty),"Gießen läuft");
         Work(v);

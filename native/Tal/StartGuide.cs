@@ -28,7 +28,7 @@ public partial class Hud
     internal string StartLine=>Unmarked?"":startLine;
     // Nachtansicht, Wegweiser und Produktblatt zeichnen keine Ziele.
     bool Unmarked=>V.Resting||Explaining||sheet!=null;
-    internal bool Guided=>V.HelpState.Course=="start"&&V.Lesson!=null;
+    internal bool FirstSaleGuided=>V.HelpState.Course=="start"&&V.Lesson!=null;
     internal bool Celebrating=>firstSale>0&&App.Panel==""&&App.Tool=="look"&&App.WakeTime<=0&&flyout=="";
     // Ohne Lernweg bleibt bis zum ersten Verkauf wenigstens der nächste Schritt sichtbar.
     bool Coached{
@@ -55,7 +55,7 @@ public partial class Hud
     // Das Ziel folgt dem Spielstand und dem, was gerade geöffnet ist. Es wird nichts gemerkt.
     Aim ResolveAim(){
         aimStep=null;
-        if(!Guided||App.MustChoose||App.Field.Visible||App.Photo||V.Resting)return default;
+        if(!FirstSaleGuided||App.MustChoose||App.Field.Visible||App.Photo||V.Resting)return default;
         var step=aimStep=V.NextStep();
         string panel=App.Panel,tool=App.Tool;
         switch(step.Stage){
@@ -120,7 +120,7 @@ public partial class Hud
 
     // Zeile über der Werkzeugleiste. Liefert true, wenn sie die allgemeinen Tipps ersetzt.
     bool StartTip(){
-        bool guided=Guided;
+        bool guided=FirstSaleGuided;
         if(!guided&&!Coached||App.MustChoose||App.Draft!=null||App.Drag!=null)return false;
         // Auf dem leeren Hof stellt die Willkommenskarte dieselbe Frage.
         if(WelcomeDue)return true;
