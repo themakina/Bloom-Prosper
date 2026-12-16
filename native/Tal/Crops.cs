@@ -705,15 +705,17 @@ public static partial class Crops
                 Stalk(main,next,s*(.021f-j*.0017f),s*(.019f-j*.0017f),green);
                 main=next;
                 if(j==0)continue;
-                if(j%2==1)joints[j/2]=main;
+                if(j is 3 or 4 or 6 or 8)joints[j/2-1]=main;
                 var branch=main+(d*((.336f-.016f*j)*Rand(.8f,1.16f))+Up*Rand(.089f,.216f))*s;
                 var bend=main.Lerp(branch,.55f)+Up*(.048f*s);
                 int first=positions.Count;
                 Stalk(main,bend,.009f*s,.006f*s,green);
                 Stalk(bend,branch,.006f*s,.003f*s,green);
                 var side=d.Cross(Up);
-                for(int k=0;k<3;k++){
-                    var bud=k==0?main.Lerp(bend,.49f):k==1?bend:bend.Lerp(branch,.61f);
+                int leaflets=j>=7?2:random.Next(2,5);
+                for(int k=0;k<leaflets;k++){
+                    float along=.21f+.59f*k/(leaflets-1);
+                    var bud=along<.55f?main.Lerp(bend,along/.55f):bend.Lerp(branch,(along-.55f)/.45f);
                     for(int sign=-1;sign<=1;sign+=2){
                         var e=(side*sign+d*(.22f+.26f*k)).Normalized();
                         float size=s*(.76f+.12f*k)*Rand(.87f,1.135f);
@@ -724,8 +726,9 @@ public static partial class Crops
                 Leaf(branch,d,.139f*s,.057f*s,-.084f*s,.042f*s,-.31f,new("5f8c36"),.22f,10);
                 Hinge(first,main,d,.376f-.015f*j);
             }
+            Cane(p,joints[0],joints[2],angle,internode);
             if(stage>=3)for(int j=0;j<pairs;j++)
-                TomatoTruss(joints[j],s,angle+(2*j+1)*turn+.81f,j,stage);
+                TomatoTruss(joints[j],s,angle+(j==0?3:2*j+2)*turn+.81f,j,stage);
         }
         float spanScale,riseScale;
         void Pumpkin(V p,float s,float angle,int stage)

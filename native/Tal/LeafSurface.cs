@@ -210,7 +210,8 @@ public static partial class Crops
             VERTEX.xz+=bp_light.xz*(.007*height*response);
             // The swollen shoulder is part of the buried root, never a fruit
             // on a flexible stalk. Its petioles bend around the crown above it.
-            if(abs(UV2.x-6.)<.35)VERTEX=local;
+            if(abs(UV2.x-6.)<.35||abs(UV2.x-8.)<.35)VERTEX=local;
+            if(abs(UV2.x-9.)<.35)VERTEX=mix(local,VERTEX,UV.x);
             if(CUSTOM1.z>.93&&CUSTOM1.z<.96){
                 float form=floor(CUSTOM1.z*255.+.5)-240.;
                 vec2 offset=(CUSTOM1.xy*255.-vec2(128.))*.00625;
@@ -236,11 +237,12 @@ public static partial class Crops
             vec3 green=mix(c,vec3(c.r*.79,c.g*.894,c.b*1.083),herb);
             vec3 soft=green*(.613+.242*light)*(1.-.064*damp);
             pigment=mix(soft,c*(.76+.153*light),float(abs(UV2.x-2.)<.4));
+            if(UV2.x>7.5)pigment=COLOR.rgb*(.86+.13*light)*(1.-.16*damp);
             near_detail=1.-smoothstep(4.,14.,distance(world,MAIN_CAM_INV_VIEW_MATRIX[3].xyz));
         }
         void fragment(){
             #ifdef INDIVIDUAL
-            if(decay>.994)discard;
+            if(decay>.994&&UV2.x<7.5)discard;
             #endif
             vec3 c=pigment;
             bool leaf=abs(UV2.x-1.)<.4;
@@ -255,6 +257,13 @@ public static partial class Crops
                 float vein=abs(fract(arc)-.5);
                 float secondary=(1.-smoothstep(.0,.046+width,vein))*(1.-rim*.66);
                 float cell=sin(arc*6.283)*sin(20.*UV.x+arc*2.);
+                // The smaller veins split at the larger bows and fade below
+                // pixel size. Raised ribs scatter more light on the underside.
+                float fork=arc*2.+abs(fract(arc)-.5)*.51+rim*7.7+UV.y*1.67;
+                float tertiary=(1.-smoothstep(.012,.091,abs(fract(fork)-.5)))*(1.-smoothstep(.07,.46,fwidth(fork)));
+                float ribbed=max(spine,max(secondary*.74,tertiary*.39));
+                float veins=ribbed*near_detail;
+                c=mix(c,vec3(.76,.84,.42),veins*(FRONT_FACING?.123:.194));
                 c+=vec3(.042,.046,.021)*spine+near_detail*vec3(.029,.034,.015)*(secondary+.23*cell);
                 float old=1.-smoothstep(.08,.75,local.y);
                 float scorch=max(wounds.x,max(dry_salt_food_cold.y,health.z*old));
@@ -273,10 +282,12 @@ public static partial class Crops
                 float lace=abs(sin(UV.y*42.+UV.x*6.));
                 c+=.024*pow(rim,5.)*lace*near_detail;
                 float branch=sin(arc*6.283);
-                vec3 branchSlope=normalize(vec3(.3,.7,.2));
-                NORMAL=normalize(NORMAL+branchSlope*near_detail*(.106*branch+.079*cell));
+                vec3 right=dFdx(VERTEX),up=dFdy(VERTEX);
+                vec3 along=right*dFdy(UV.y)-up*dFdx(UV.y);
+                vec3 branchSlope=along/max(.0000001,length(along));
+                NORMAL=normalize(NORMAL+branchSlope*near_detail*(.078*branch+.069*cell+.14*tertiary));
                 float back=max(0.,dot(-NORMAL,mat3(VIEW_MATRIX)*bp_light.xyz));
-                translucent=(.12+.076*(1.-spine))*(1.+back*.62*bp_light.w);
+                translucent=(.126+.091*(1.-ribbed))*(1.+back*.73*bp_light.w);
                 c+=vec3(.053,.074,.012)*back*(1.-spine)*bp_light.w;
                 if(!FRONT_FACING)c=mix(c,vec3(.437,.62,.31),.105);
             }else if(abs(UV2.x-7.)<.35){
@@ -285,6 +296,9 @@ public static partial class Crops
             }else if(abs(UV2.x-6.)<.35){
                 float band=sin(49.*UV.y+3.*sin(4.2*UV.x));
                 c*=1.-near_detail*.093*smoothstep(.72,1.,band);
+            }else if(UV2.x>7.5){
+                float fibres=sin(dot(local.xz,vec2(649.,533.))+local.y*18.);
+                c*=1.+.091*near_detail*fibres;
             }else if(skin){
                 float fleck=sin(local.x*539.+local.z*172.)*cos(local.y*421.+local.x*156.);
                 c*=1.+.051*near_detail*fleck;

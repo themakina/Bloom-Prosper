@@ -125,6 +125,7 @@ public partial class Main
                 }finally{copy.Free();bed.Free();}
             }
         }
+        GD.Print("OK STABTOMATE · unverrückte Stützen, Jutebindung und frei hängende Rispen");
         GD.Print("OK FRUCHTSTIELE · Kelch, Frucht und Stiel von Tomate und Erdbeere in 16 Nah- und Fernpaaren");
         GD.Print("OK WURZELGEMÜSE · Möhrenfiedern, Radieschenrosetten und Bodenschluss in vier Varianten");
         GD.Print("OK FRUCHTAUFLAGE · Kürbisse in vier Beetformen und je 13 Winkeln an der Furche");
@@ -135,6 +136,7 @@ public partial class Main
 
     void PivotChecks(string key,int variant){
         var points=new Dictionary<int,Vector2>();
+        Vector3[]? canes=null;
         foreach(int stage in new[]{2,4}){
             var field=Crops.Model(key,stage,false,false,variant,0);
             try{
@@ -208,6 +210,18 @@ public partial class Main
                     }
                     int expected=Bloom.Planting.For(Valley.Content.Goods[key]).Plants;
                     Must(shoots.Count==expected&&crowns==(stage==4?expected:0),"Rosette und Knolle "+key);
+                }
+                if(key=="tomato"){
+                    var supports=vertices.Where((_,i)=>tags[i].X==8).ToArray();
+                    var uv=a[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+                    var ties=uv.Where((_,i)=>tags[i].X==9).Select(p=>p.X).ToHashSet();
+                    Must(supports.Length>50&&supports.Min(p=>p.Y)<.052f&&supports.Max(p=>p.Y)>1&&
+                        ties.SetEquals(new[]{0f,.5f,1f}),"Stabeinlass und Bindung");
+                    if(stage==2)canes=supports;
+                    else{
+                        float lowest=vertices.Where((_,i)=>MathF.Round(tags[i].X)==2).Min(p=>p.Y);
+                        Must(canes!.SequenceEqual(supports)&&lowest>.15f,$"Feste Stäbe und freie Rispen {lowest}");
+                    }
                 }
                 int pods=0;
                 for(int i=0;i<vertices.Length;i++){

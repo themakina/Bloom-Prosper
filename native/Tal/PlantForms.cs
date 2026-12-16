@@ -91,6 +91,83 @@ public static partial class Crops
             LinkFruit(first,tip);
         }
 
+        // A cane stays in its planting hole through all later growth stages.
+        // Carry only the stem end of each jute loop with the shoot in the wind.
+        void Cane(V root,V low,V high,float yaw,float internode)
+        {
+            var straw=new Color("c29b60").Lerp(new("a7894e"),.5f+.45f*Sin(3*yaw));
+            var foot=root+Dir(yaw+.92f)*.094f-Up*.061f;
+            float length=internode*9.52f+.21f;
+            var tip=foot+Up*length+Dir(yaw)*.041f;
+            Stalk(foot,tip,.0156f,.0128f,straw,false,8);
+            for(int i=1;i<=6;i++){
+                var node=foot.Lerp(tip,i*.147f+.032f*Sin(yaw+i));
+                float r=.0173f-.00041f*i;
+                Stalk(node-Up*.008f,node,r-.001f,r,Tint(straw,.64f),true,8);
+                Stalk(node,node+Up*.007f,r,r-.001f,Tint(straw,1.21f),true,8);
+            }
+            int cap=Add(tip,Up,Tint(straw,.48f),default,8);
+            for(int i=0;i<6;i++)Add(tip+Dir(i*Tau/6)*.0128f,Up,straw,default,8);
+            for(int i=0;i<6;i++)Face(cap,cap+1+i,cap+1+(i+1)%6);
+            void Loop(V shoot,float radius){
+                var stake=foot.Lerp(tip,(shoot.Y-foot.Y)/length);
+                var dir=(shoot-stake).Normalized();
+                var side=dir.Cross(Up);
+                var twine=new Color("aa7b47");
+                void Thread(V a,V b,float u,float v,bool detail){
+                    int first=positions.Count;
+                    Stalk(a,b,.0031f,.0032f,twine,detail,9);
+                    for(int i=first;i<positions.Count;i++)bladeCoordinates[i]=new((i-first)%2==0?u:v,0);
+                }
+                var cross=stake.Lerp(shoot,.5f)-Up*.009f;
+                for(int sign=-1;sign<=1;sign+=2){
+                    var a=stake+side*(sign*.016f);
+                    var b=shoot-side*(sign*radius);
+                    Thread(a,cross,0,.5f,false);Thread(cross,b,.5f,1,false);
+                    Thread(a,stake-dir*.018f,0,0,false);
+                    Thread(b,shoot+dir*radius,1,1,false);
+                }
+                Thread(cross,cross+side*.019f-Up*.033f,.5f,.5f,true);
+                Thread(cross,cross-side*.009f-Up*.018f,.5f,.5f,true);
+            }
+            Loop(low,.016f);Loop(high,.009f);
+        }
+
+        // A shallow stem cavity, broad shoulders and a warmer blossom end.
+        // The socket stays at the same vertex in both index buffers.
+        void TomatoSkin(V stem,float r,Color color,float shape,float age)
+        {
+            const int slices=16,rings=10;
+            int first=positions.Count;
+            float h=r*(.84f+.21f*shape);
+            float flutes=.012f+.057f*shape;
+            float green=Math.Clamp((.87f-age)*1.6f,.035f,.43f);
+            for(int j=0;j<=rings;j++){
+                float latitude=PI*j/rings,y=Cos(latitude),span=Sin(latitude);
+                float rise=h*(y-.88f-.12f*Pow(Max(y,0),18)+.039f*Pow(Max(-y,0),18));
+                for(int k=0;k<slices;k++){
+                    float a=Tau*k/slices,t=5*a+.63f*shape;
+                    float lobe=flutes*(1+.37f*y);
+                    float radius=r*span*(1+.076f*y)*(1+lobe*Cos(t));
+                    var d=Dir(a);
+                    var n=(d*span+Up*(y-.72f*Pow(Max(y,0),11))+
+                        d.Cross(Up)*(5*lobe*Sin(t)*span)).Normalized();
+                    var c=color.Lerp(new("789135"),green*Pow(Max(0,y),3));
+                    var pos=stem+Up*rise+d*radius;
+                    Add(pos,n,Tint(c,(.89f+.13f*y)*(1+.047f*Cos(t))),default,2);
+                }
+                if(j==0)continue;
+                for(int k=0;k<slices;k++){
+                    int u=first+j*slices+k,v=first+j*slices+(k+1)%slices;
+                    Quad(u,v,v-slices,u-slices,true,false);
+                    if(j%2==0&&k%2==0){
+                        v=first+j*slices+(k+2)%slices;
+                        Quad(u,v,v-slices*2,u-slices*2,false,true);
+                    }
+                }
+            }
+        }
+
         void TomatoTruss(V node,float s,float angle,int level,int stage)
         {
             var d=Dir(angle);
@@ -106,7 +183,7 @@ public static partial class Crops
                 var arm=d.Cross(Up)*(.094f*sign)+d*(.023f+k*.082f);
                 var shoulder=fork+(arm*.82f+Up*.032f)*s;
                 float age=Math.Clamp(.92f+.22f*bearing-.116f*level-.074f*k,0,1);
-                var tip=fork+(arm-Up*(.033f+(.052f+.107f*age)*load))*s;
+                var tip=fork+(arm-Up*(.033f+(.052f+.107f*age)*load)*(level==0?.62f:1))*s;
                 if(stage==3&&age<.82f||level==3&&k==count-1){
                     var flower=fork+(arm+Up*.011f)*s;
                     Stalk(fork,flower,.004f*s,.002f*s,new("719033"));
@@ -119,7 +196,7 @@ public static partial class Crops
                     new Color("f39a37").Lerp(new("bb2319"),Math.Clamp((age-.64f)*3.94f,0,1));
                 float r=(.044f+.028f*age)*s*(stage==3?.61f:1);
                 int first=positions.Count;
-                Bulb(tip-Up*r*.82f,Up,r,.89f*r,c,14,8,.014f,.021f);
+                TomatoSkin(tip,r,c,.5f+.47f*Sin(angle*1.63f+k*2.9f),age);
                 for(int q=0;q<5;q++){
                     var ray=Dir(q*Tau/5+angle);
                     var bend=tip+(ray*.32f+Up*.19f)*r;
