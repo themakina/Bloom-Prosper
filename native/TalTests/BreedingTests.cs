@@ -136,7 +136,10 @@ static class BreedingTests
             v.TraitsOf("radish") is {Taste:2,Own:false}&&v.BreedingRecord().Lines==0,"Handelssaat ohne Zuchtbuch");
         Ripen(v,a,2);
         int units=v.Game.HarvestUnits(Bed(v,a)),source=Bed(v,a).Id;
-        Work(v,v.Order("save_seed",a));
+        var preview=v.ActionsAt(source).Single(x=>x.Key=="save_seed");
+        Check(preview.Ready&&preview.Effect.Contains($"{units} Saatportionen")&&v.Player.Jobs.Count==0,
+            "Handgriff nennt den tatsächlichen Ertrag vor der Buchung");
+        Work(v,v.Perform(source,"save_seed"));
         Check(v.Message.Contains("2 Saatportionen")&&v.Message.Contains("Neue Linie")&&v.Message.Contains("Selbstung"),"Meldung · "+v.Message);
         v=Reload(v);
         var line=v.SeedLines("pea").Single();

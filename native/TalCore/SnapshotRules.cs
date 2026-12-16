@@ -292,6 +292,10 @@ internal static class SnapshotRules
                     Require(i==0&&v.ValidBreak(job),"Ruhezeit oder Verpflegung");
                     continue;
                 }
+                if(job.Tool=="sit"){
+                    Require(i==0&&v.ValidPause(job),"Pause am Sitzplatz");
+                    continue;
+                }
                 if(job.Tool.StartsWith("fish_",StringComparison.Ordinal)){
                     Require(i==0&&a.Jobs.Count==1&&v.ValidFishing(job),"Fischerei");
                     continue;
