@@ -138,6 +138,13 @@ startet den Monitor. Nach 100 Bildern gibt es einen 1 %-Tiefwert. Mit F7
 speicherst du bis zu 600 Bildzeiten. Messordner öffnen findest du im
 Grafikmenü. Die Grafik beeinflusst keine Spielregeln.
 
+Ton und Musik
+Im Menü öffnet Ton und Musik fünf Regler für Gesamt, Musik, Umgebung,
+Arbeit und Hinweise. Beim Verstellen hörst du ein Beispiel. Die Musik
+lässt sich dort einzeln abschalten. Zu jeder Jahreszeit gehören zwei
+Stücke, dazwischen bleibt es eine Weile still. Der Ton beeinflusst
+keine Spielregeln.
+
 Deine erste Dorfrunde
 ----------------------
 Beginne mit einem Beet. Lockere den Boden mit der Hacke, säe Radieschen

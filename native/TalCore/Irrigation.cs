@@ -6,7 +6,7 @@ namespace Tal;
 /// <summary>One finite well, a hand can and the optional shared rain barrel. Legacy moisture goals use whole litres. Metered doses use centilitres.</summary>
 public sealed class Irrigation
 {
-    const int Quota = 72;
+    internal const int Quota = 72;
     const int PointsPerLitre = 10;
 
     public int LitresPerCan => 12;
