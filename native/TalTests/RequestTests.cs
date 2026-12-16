@@ -22,7 +22,7 @@ static class RequestTests
         v.F.House[k][grade]++;
         v.S.Lots.Add(new(v.F.Next++,k,grade,1,v.F.Day,v.F.Day+Valley.ShelfLife(k)-1));
     }
-    static Valley FirstHarvest(){
+    internal static Valley FirstHarvest(){
         var v=Valley.Create(263);
         var at=new Cell(0,0);
         Ok(v.Order("hoe",at));Drain(v);

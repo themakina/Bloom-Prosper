@@ -46,6 +46,7 @@ public partial class Hud
         if(morning==null||!morning.BelongsTo(V)){App.Open("jobs");return;}
         var p=morning;
         Side(careArea==null?"Alle Beete":"Eigene Auswahl","Morgenrunde",581);
+        if(careTab==3){TodayPanel(p);return;}
         if(p.Beds.Count==0){
             Hint(p.Block,Left,251,Span,Ink,19,24);
             bool busy=V.Player.Jobs.Count>0||V.Player.Next!=null;
@@ -53,6 +54,7 @@ public partial class Hud
                 if(busy)App.Open("jobs");else Launch("garden");
             },true);
             Button(Left,404,Span,44,"Anleitung öffnen",()=>Explain("morning"));
+            if(V.RequestQuote()!=null)Button(Left,460,Span,44,"Heute · Lieferung",()=>TodayList(p),control:"Runde Heute");
             return;
         }
         Box(Left,221,Span,92,Pine,12);
@@ -61,10 +63,11 @@ public partial class Hud
         T($"{Litres(p.Water)} Wasser   ·   {p.Compost} × Kompost   ·   {p.Harvest} × Ernte",Left+12,268,Span-24,16,Ice);
         T($"{Meters(p.Metres)}   ·   {p.Refill} × Brunnen   ·   {p.Trips} × zum Haus",Left+12,294,Span-24,15,Sub);
         bool valid=!InvalidAmount("care.keep");
-        string[] labels=["Arbeiten","Beete","Profil"];
-        for(int i=0;i<3;i++){
+        string[] labels=["Arbeiten","Beete","Profil","Heute"];
+        for(int i=0;i<labels.Length;i++){
             int tab=i;
-            Button(Left+118*i,322,111,35,labels[i],()=>{
+            Button(Left+88*i,322,83,35,labels[i],()=>{
+                if(tab==3){TodayList(p);return;}
                 careTab=tab;
                 if(tab==1)ShowMorningBed(p.Beds[careIndex].Id);
             },i==careTab,valid,size:16,control:"Runde "+labels[i],

@@ -81,6 +81,18 @@ public partial class Main
         Hit("Entwurf verwerfen");yield return 0;
         Must(World.SeatModels==0&&original.SequenceEqual(ValleyStore.Encode(V)),"Abbruch ohne Kosten");
         GD.Print("OK SITZPLATZ · drei geprüfte 3D-Entwürfe, Texteingabe und Abbruch ohne Buchung");
+        LoadWorld(Valley.Create(263));yield return 0;
+        Must(V.Area("hoe",new(0,0),new(4,0)).Ok,"Drei Beete");Drain();
+        Must(V.Area("sow",new(0,0),new(4,0),"radish").Ok,"Drei Aussaaten");Drain();yield return 0;
+        Hit("Schnell jobs");yield return 0;Hit("Morgenrunde");yield return 0;
+        Hit("Runde Heute");yield return 0;Hit("Priorität Kurzer Weg");yield return 0;
+        var ideas=V.MorningIdeas(V.PlanMorning(V.MorningSettings),MorningPriority.Near);
+        Must(ideas.Count==3,"Drei Vorschläge");
+        Hit("Lokale Empfehlung für Schritt 1");yield return 0;Hit("Vorziehen 1");yield return 0;
+        Hit("Heute starten");yield return 0;
+        Must(V.Player.Jobs.Count==1&&"bed"+V.Player.Jobs[0].Id==ideas[1].Key,"Nur geänderter erster Schritt");
+        Drain();
+        GD.Print("OK HEUTE · maximal drei Schritte, Wegpriorität, umsortiert und einzeln gestartet");
         yield return 0;
     }
 

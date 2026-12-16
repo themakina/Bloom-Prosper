@@ -49,6 +49,7 @@ internal sealed class FieldAdvisor : IBloomAdapter
         registry.Register(new NurseAction());
         registry.Register(new PlantConsult());
         registry.Register(new CreativeSeat());
+        registry.Register(new PriorityAdvice());
     }
     internal static void React(Valley v,WorldEvent e){
         if(v.S.Intelligence==null)return;

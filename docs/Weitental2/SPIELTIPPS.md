@@ -134,6 +134,8 @@ Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kosten
 
 **Morgenrunde** · Öffne im Arbeitsplan **Morgenrunde** und vergleiche den Pflegebedarf mit dem Vorrat. Prüfe den Weg und die Rücklage, bevor du den Auftrag erteilst. Für eine Auswahl kannst du mit **Z** mehrere Beete als Zone speichern. Mit dem Speichern allein beginnt keine Arbeit.
 
+**In Entwicklung** · Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Auswahl berücksichtigt Pflegeprofil, Wetter, Weg und die Frist einer lieferbaren Dorfanfrage. Wähle **Dringend**, **Pflege** oder **Kurzer Weg**. Mit den Pfeilen tauschst du die Reihenfolge. Eine lokale Empfehlung ist beim gespeicherten Hofprofil optional. **Schritt 1 starten** gibt nur die erste Zeile frei. Öffne die Runde danach erneut. Die übrigen Schritte werden mit aktuellen Werten geprüft.
+
 **Gartenroute** · Gib mehrere Gartenarbeiten in Auftrag und öffne mit **U → Gartenroute** die Karte. Die Uhr hält an. Wähle eine Nummer im Gelände. Mit „Früher“ oder „Später“ tauschst du gleichartige Arbeiten. Ein begonnenes Ziel bleibt fest. „Auslassen“ entfernt den ausgewählten Auftrag aus dem Entwurf. Die Vorschau zeigt Brunnenstopps, Liter, Weg und geschätzte Zeit. **Kürzere Route suchen** schlägt nur eine schnellere Folge vor. Du kannst sie übernehmen oder mit Esc verwerfen.
 
 **Erntewege** · Markiere mit „Ernten“ mehrere reife Beete. Öffne **U → Gartenroute**. Mit den Pfeilen unter den Transportmitteln wechselst du zwischen Ladungen. Die blauen Striche führen zum Haus. Vergleiche Handkorb, großen Korb und Schubkarre. Du siehst vor dem Kauf, ob du dir einen Weg sparst. Mit **Meine Ausrüstung zeigen** kehrst du zu deiner Planung zurück.

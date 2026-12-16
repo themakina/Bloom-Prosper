@@ -107,8 +107,44 @@ static class GardenAdviceTests
         Console.WriteLine("OK GESTALTUNG · KI-Auswahl, Rechte, Sitzung, Budget, freie Zugänge, Lampenbestand und Laden");
     }
 
+    static async Task Today(){
+        var v=RequestTests.FirstHarvest();
+        var request=v.F.World.Open!;
+        request.Until=v.F.Day;
+        Check(v.Area("hoe",new(2,0),new(6,0)).Ok,"Weitere Beete");Drain(v);
+        Check(v.Area("sow",new(0,0),new(6,0),"radish").Ok,"Aussaat");Drain(v);
+        foreach(var b in v.F.Tiles){b.Water=false;b.Soil.Moisture=12;}
+        v.F.Weather="sun";
+        var options=v.MorningSettings;
+        var all=v.PlanMorning(options);
+        var urgent=v.MorningIdeas(all,MorningPriority.Urgent);
+        var garden=v.MorningIdeas(all,MorningPriority.Garden);
+        var near=v.MorningIdeas(all,MorningPriority.Near);
+        Check(urgent.Count==3&&urgent[0].Delivery&&urgent[0].Reason.Contains("heute")&&
+            garden.Count==3&&garden.All(x=>!x.Delivery)&&near.Select(x=>x.Metres).SequenceEqual(near.Select(x=>x.Metres).Order()),
+            "Frist, Pflege oder kurze Wege");
+        Check(v.MorningIdeas(v.PlanMorning(options with{Water=CareWater.Aus,Weed=false}),MorningPriority.Garden)
+            is [{Delivery:true}],"Ausgeschaltete Aufgaben bleiben aus");
+        v.ConfigureMind("priority",new(Assistance.Analysis));
+        var ticket=v.Brain.Prepare(new("priority.morning",0))!;
+        var reply=await v.Brain.AskLocal(ticket,new(true),new(.1,4096,512,.1),service:new MindService(new ReasoningTests.Echo()));
+        Check(reply.FromModel&&v.Brain.ApplyAnswer(ticket,reply).Ok&&!v.Busy,"Morgenrat");
+        v.F.Forecast=v.F.Forecast=="sun"?"rain":"sun";
+        Check(!v.StartStep(urgent[0]).Ok&&!v.Brain.ApplyAnswer(ticket,reply).Ok,"Wetter hat sich geändert");
+        var first=v.MorningIdeas(v.PlanMorning(options),MorningPriority.Urgent)[0];
+        decimal cash=v.F.Money;
+        Check(first.Delivery&&v.StartStep(first).Ok&&!v.StartStep(first).Ok,"Eine Lieferung");
+        Drain(v);
+        Check(v.F.Money==cash+request.Reward&&v.F.World.Open==null&&!v.StartStep(garden[0]).Ok,"Lieferabschluss");
+        var next=v.MorningIdeas(v.PlanMorning(options),MorningPriority.Near).Last();
+        Check(v.StartStep(next).Ok&&v.Player.Jobs.Count==1&&next.Key=="bed"+v.Player.Jobs.Single().Id,
+            "Einzeln gewählter Schritt");
+        Drain(v);
+        Console.WriteLine("OK TAGESWAHL · Lieferung, Wetterwechsel, Pflegeprofil, Wege, Freigabe und Folgeauftrag");
+    }
+
     internal static async Task Run(){
-        OwnFarm();await Rain();await Seats();
+        OwnFarm();await Rain();await Seats();await Today();
         Console.WriteLine("OK BEETRAT · eigener Hof und Schaugarten, Nachfüllen, Schutz vor Doppelbuchung, Pflege laden, Nässe, Modellfehler, Zeitlimit und veraltete Antwort");
     }
 }

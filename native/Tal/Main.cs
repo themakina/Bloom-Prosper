@@ -150,7 +150,7 @@ public partial class Main:Node3D
     }
     internal void LoadWorld(Valley v){
         Meter.Clear();
-        if(World!=null){Ui.OnMenuChanged();RemoveChild(World);World.QueueFree();}
+        if(World!=null){Ui.OnMenuChanged();Ui.ResetToday();RemoveChild(World);World.QueueFree();}
         Ui.ResetGuide();Crop="radish";Ui.ResetBook();Selection=null;shownEarth=null;EarthQuote=null;EarthStep=2;EarthRadius=TargetLevel=0;EarthMode="raise";
         Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;Layout=PlotStyle.Rectangle;Aligned=true;Density=0;PathWidth=Bays=DepthRows=1;Fine=0;turnStart=null;Across=Pavers=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;
         IrrigationGoal=100;IrrigationLitres=null;ResumeDraft=null;v.BeginObserving();Ui.InvalidateSearch();Station=null;Ui.Unfold();Ui.ResetPoultry();V=v;lastPreview=null;World=new(){IndividualSquare=Testing&&OS.GetCmdlineUserArgs().Contains("--tal-einzeln")};AddChild(World);World.Build(v);World.ApplyVisuals(Graphics);previousSignal=v.Signals;
