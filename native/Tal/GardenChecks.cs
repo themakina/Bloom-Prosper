@@ -70,7 +70,19 @@ public partial class Main
 
     void GroundChecks(Site glass)
     {
-        var scene=World.GetChildren().OfType<Landscape>().Single().Contacts;
+        var land=World.GetChildren().OfType<Landscape>().Single();
+        var scene=land.Contacts;
+        int updates=land.FringeUpdates;
+        var soil=V.F.Find(glass.Id)!.Soil;
+        int last=soil.Moisture;
+        soil.Moisture=(last+1)%101;land.Sync(V);
+        soil.Moisture=last;land.Sync(V);
+        var forms=land.GetChildren().OfType<MultiMeshInstance3D>()
+            .Where(n=>n.Name.ToString().StartsWith("Wiese",StringComparison.Ordinal)&&n.Name!="Wiesenrand")
+            .Select(n=>n.Multimesh.Mesh).Distinct().Count();
+        Must(forms>=4&&land.VergeCount>100&&land.RootedFringe()&&updates==land.FringeUpdates,
+            $"Wiesensaum {forms} · {land.VergeCount} · {land.RootedFringe()} · {updates}/{land.FringeUpdates}");
+        GD.Print($"OK WIESENSAUM · {forms} Grasformen, {land.VergeCount} verwurzelte Büschel, stabil beim Gießen");
         var front=glass.Shape.World(0,Architecture.GlassDepth*.5+.32);
         Must(scene.At(new((float)front.Item1,0,(float)front.Item2))>100,"Kontakt an der Eingangsstufe");
 

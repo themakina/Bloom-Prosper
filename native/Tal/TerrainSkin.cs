@@ -12,6 +12,7 @@ public partial class Landscape
         render_mode cull_disabled, diffuse_burley;
         uniform sampler2D fibres : repeat_enable,filter_linear_mipmap;
         uniform sampler2D living_soil : filter_linear,repeat_disable;
+        uniform sampler2D loam : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D cover : repeat_disable,filter_linear;
         uniform sampler2D footing : repeat_disable,filter_linear;
         uniform sampler2D sod_colour : repeat_enable,filter_linear_mipmap_anisotropic;
@@ -83,6 +84,12 @@ public partial class Landscape
             vec3 root=mix(vec3(dot(fibres_rgb,vec3(.26,.64,.1))),fibres_rgb,.43);
             turf*=mix(vec3(1.),clamp(root,vec3(.16),vec3(2.1)),.61+.25*nearby);
             turf=mix(turf,vec3(.54,.591,.612)*(.91+.16*grain.g+.088*root.g),frost*.9);
+            // Break the turf into islands of worn clay beside well-used paths,
+            // bed shoulders and thresholds. Keep the grain fixed in metres.
+            float exposed=smoothstep(.22,.72,wear+.57*track+.42*(grain.r-.5)+.28*(tuft.g-.34))*(1.-frost);
+            vec3 clay=texture(loam,p*.81+warp*.74).rgb;
+            float lumps=clamp(dot(clay,vec3(.69,1.37,.52)),0.,1.);
+            turf=mix(turf,clay*mix(vec3(.87,.86,.74),vec3(1.37,1.46,1.49),edge.r),exposed*.86);
             float rough=.91;
             vec2 slope=vec2(0.);
             if(detail>0 && d<103.){
@@ -104,9 +111,12 @@ public partial class Landscape
             float level=smoothstep(.48,.95,water);
             float evenness=smoothstep(.94,.997,dot(NORMAL,VIEW_MATRIX[1].xyz));
             float basin=grass.a*.48+tuft.r*.34+grain.r*.18+.075*wear;
+            basin+=exposed*(.194-.24*lumps);
             float film=evenness*level*smoothstep(.74-.22*level,.86-.19*level,basin)*(1.-frost);
             vec3 c=turf*COLOR.a*light*(1.-.33*edge.g-.14*edge.b);
-            c*=1.-water*(.105+.155*wear);
+            c*=1.-water*(.105+.155*wear+.135*exposed);
+            c*=1.-.17*exposed*(1.-lumps);
+            slope*=1.-.39*exposed;
             c*=1.-.19*border.a*fringe;
             float glint=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
             if(film>.05&&bp_weather.y>.03&&d<19.){
@@ -136,6 +146,7 @@ public partial class Landscape
 
     void PrepareGround(ShaderMaterial material)
     {
+        material.SetShaderParameter("loam",SurfaceSet.Load("farm_soil").Colour);
         SurfaceSet.Load("grass_ground").Bind(material,"sod");
         SurfaceSet.Load("leafy_grass").Bind(material,"meadow");
     }

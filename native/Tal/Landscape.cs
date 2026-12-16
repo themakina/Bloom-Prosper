@@ -147,8 +147,10 @@ public partial class Landscape : Node3D
         """+WindField.Code+"""
         uniform bool petals;
         uniform float reach = 48.;
+        varying float dewdrop;
         varying vec3 shade;
         void vertex() {
+            dewdrop=0.;
             vec3 anchor=MODEL_MATRIX[3].xyz;
             vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
             float d=distance(anchor,MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
@@ -161,6 +163,10 @@ public partial class Landscape : Node3D
                 shade=vec3(0.);
             }else{
                 vec4 zone=surroundings(p.xz);
+                // Shared root phase bends a stem together with its attached
+                // seeds. Vary neighbouring blades even on repeated meshes.
+                float growth=fract(5.173*COLOR.a+2.331*toss);
+                if(!petals)VERTEX.y*=.77+.46*growth;
                 float height=max(0.,VERTEX.y);
                 vec2 flow=breeze(p,petals?.085:.015,zone.r);
                 float gust=length(flow);
@@ -184,19 +190,23 @@ public partial class Landscape : Node3D
                     c=mix(c,vec3(.61,.55,1.),smoothstep(.58,.93,-hue));
                 }
                 shade=c*(.846+.038*gust+.055*toss)*(1.-.23*climate.w);
-                shade*=mix(.71,1.,smoothstep(.0,.131,height));
+                shade*=mix(.61,1.,smoothstep(.0,.131,height));
+                dewdrop=smoothstep(.08,.255,height)*smoothstep(.52,.96,growth);
             }
         }
         void fragment() {
-            NORMAL=normalize(NORMAL+VIEW_MATRIX[1].xyz*.73);
-            BACKLIGHT=shade*.39;
+            vec3 up=VIEW_MATRIX[1].xyz;
+            vec3 face=dot(NORMAL,up)<0.?-NORMAL:NORMAL;
+            NORMAL=normalize(face+up*.48);
+            BACKLIGHT=shade*(.31+.21*dewdrop);
             EMISSION=OUTPUT_IS_SRGB?shade*.09:shade*shade*.033;
             ALBEDO=OUTPUT_IS_SRGB?shade:pow(max(shade,vec3(0.)),vec3(2.2));
             float film=clamp(max(climate.w,bp_weather.y)*(1.-climate.z),0.,1.);
             float rim=1.-abs(dot(NORMAL,VIEW));
             ALBEDO+=vec3(.044,.067,.078)*rim*rim*film*bp_light.w;
-            ROUGHNESS=.89-.41*film;
-            SPECULAR=.08+.21*film;
+            float glint=film*dewdrop;
+            ROUGHNESS=.84-.29*film-.32*glint;
+            SPECULAR=.08+.18*film+.29*glint;
         }
         """;
 
@@ -629,7 +639,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
     }
 
     // The short meadow layers use the same metre grid as WayMap, without
-    // drawing its boundaries. Each sector shares both meshes with its neighbours.
+    // drawing its boundaries. Several tuft and flower forms share a material.
     const int Span=72, Border=Span/2, MaskWidth=Span+2, Patch=12;
     // A clump can straddle cell edges. Test all touched cells, including the
     // maximum wind bend, to keep blades and flowers clear of beds and paths.
@@ -699,19 +709,21 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
             sector.Node.LodBias=level switch{0=>.47f,1=>.74f,2=>1.22f,_=>1.81f};
             sector.Update(mask,shown);
         }
+        GrowEdges();
         foreach (var m in meadowFinishes) m.SetShaderParameter("reach",(float)range);
     }
 
     readonly List<ShaderMaterial> meadowFinishes=[];
     sealed record PatchData(int X,int Z,Clump[] Plants);
-    sealed record Sward(uint Seed,ArrayMesh Mesh,List<PatchData> Patches);
+    sealed record Sward(uint Seed,ArrayMesh[] Forms,List<PatchData> Patches);
     static readonly Sward?[] lastSward=new Sward?[2];
     static Sward Clumps(uint seed,bool flowers)
     {
         int key=flowers?1:0;
         if(lastSward[key] is {} old&&old.Seed==seed)return old;
         List<PatchData> patches=[];
-        var mesh=GrassClump(new Random(unchecked((int)seed)),flowers).Bake();
+        var random=new Random(unchecked((int)seed));
+        var forms=Enumerable.Range(0,6).Select(n=>GrassClump(random,flowers,n).Bake()).ToArray();
         for(int z0=-Border;z0<Border;z0+=Patch)for(int x0=-Border;x0<Border;x0+=Patch){
             List<Clump> clumps=[];
             // Independent deterministic passes share one draw batch per sector.
@@ -739,7 +751,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
             seed=baseSeed;
             if(clumps.Count!=0)patches.Add(new(x0,z0,clumps.ToArray()));
         }
-        return lastSward[key]=new(seed,mesh,patches);
+        return lastSward[key]=new(seed,forms,patches);
     }
 
     // Share immutable placements and index buffers only. Never retain or
@@ -751,7 +763,8 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         climates.Add(material);meadowFinishes.Add(material);
         var source=Clumps(seed,flowers);
         foreach(var (x0,z0,plants) in source.Patches){
-            var mm=new MultiMesh{Mesh=source.Mesh,TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
+            var form=source.Forms[(int)(Hash(x0,z0,seed+511)*source.Forms.Length)];
+            var mm=new MultiMesh{Mesh=form,TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
                 InstanceCount=plants.Length};
             var sector=new Sector{Plants=plants,Batch=mm,Center=new(x0+Patch/2,0,z0+Patch/2)};
             sector.Update(mask);
@@ -841,6 +854,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
                 break;
             }
         }
+        if(terrainChanged||EdgesChanged())GrowEdges();
         nextMask.CopyTo(mask,0);
         using var img=Image.CreateFromData(MaskWidth,MaskWidth,false,Image.Format.Rgba8,mask);
         cover!.Update(img);
@@ -906,6 +920,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         climates.AddRange([wind,leafWind,pineWind,soil]);
         MeadowLayer(seed+43,false);
         MeadowLayer(seed+102,true);
+        EdgeLayer(seed+233);
         Mount(vista,soil,leafWind,pineWind,wind);
     }
 }
