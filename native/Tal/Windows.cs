@@ -84,8 +84,12 @@ public partial class Hud
         }
         if(groups.Count==0){
             Icon("basket",724,395,102);
-            T("Dein erster Verkauf",562,488,333,23,Ink,true,true);
-            Hint("Säe und gieße Radieschen. Ernte nach zwei Wachstumstagen. Sobald die Ware am Haus ist, kannst du sie verkaufen.",570,524,320,Fade);
+            // Der leere Vorrat nennt, was zum Spielstand passt: erster Verkauf, wartender Einkauf oder die nächste Ernte.
+            bool waiting=V.PendingPurchase is {FromShop:true,Carrier:<0};
+            T(!V.HasSold?"Dein erster Verkauf":waiting?"Dein Einkauf wartet":"Noch keine Ware im Haus",562,488,333,23,Ink,true,true);
+            Hint(!V.HasSold?"Säe und gieße Radieschen. Ernte nach zwei Wachstumstagen. Sobald die Ware am Haus ist, kannst du sie verkaufen.":
+                waiting?"Die bezahlte Ware liegt am Fachmarkt. Oben über „Abholung“ startest du den Weg. Erst am Haus ist sie nutzbar.":
+                "Geerntete Ware erscheint hier, sobald sie am Haus liegt. Saatgut kaufst du links über den Preis nach.",570,524,320,Fade);
         }
         bool free=!V.Busy&&V.Player.Next==null;
         bool largeBasket=F.Up["bag"]>0;

@@ -7,11 +7,11 @@ Du startest mit 32 €, einem Haus, einem Brunnen und Saatgut. Für die erste Er
 
 **In Entwicklung** · Klicke ein Objekt mit der rechten Maustaste an. Vor der Arbeit siehst du Weg, Zeit und Bedarf. Ein gesperrter Handgriff erklärt, was dir fehlt.
 
-[Beet anlegen](#das-erste-beet-anlegen) · [Einkaufen](#im-fachmarkt-einkaufen) · [Pflanzen pflegen](#hängende-blätter-untersuchen) · [Verkaufen](#die-erste-ernte-verkaufen) · [Hilfe](#hilfe-und-tastenkürzel)
+[Beet anlegen](#das-erste-beet-anlegen) · [Einkaufen](#im-fachmarkt-einkaufen) · [Pflanzen pflegen](#hängende-blätter-untersuchen) · [Verkaufen](#die-erste-ernte-verkaufen) · [Hof ausbauen](#nach-dem-ersten-verkauf) · [Hilfe](#hilfe-und-tastenkürzel)
 
 ## Das erste Beet anlegen
 
-**In Entwicklung auf main** begrüßt dich ein neuer Hof mit einer Karte. **Weg zeigen** markiert bis zum ersten Verkauf jeweils die nächste Schaltfläche, die Wiese oder das Beet. Du führst jeden Schritt selbst aus und kannst mit **×** pausieren. Mit **Frei spielen** entfallen die Markierungen. Über der Werkzeugleiste steht dann der nächste Schritt.
+**In Entwicklung auf main** begrüßt dich ein neuer Hof mit einer Karte. **Weg zeigen** markiert bis zum ersten Verkauf jeweils die nächste Schaltfläche, die Wiese oder das Beet. Du führst jeden Schritt selbst aus und kannst mit **×** pausieren. Mit **Frei spielen** entfallen die Markierungen. Über der Werkzeugleiste steht dann der nächste Schritt. [Wie geht es nach dem ersten Verkauf weiter?](#nach-dem-ersten-verkauf)
 
 1. Wähle **Beete** und ziehe auf einer ebenen, freien Fläche ein kleines Rechteck auf. Prüfe die Vorschau und bestätige mit **Beete anlegen**.
 2. Öffne **Saatgut**, wähle eine verfügbare Sorte und prüfe, ob die Menge für deine Pflanzdichte reicht. Bei knapper Saat kannst du die Abstände vergrößern.
@@ -55,6 +55,17 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 
 **In Entwicklung auf main** trägt das Spiel deine erste Ernte und deinen ersten Verkauf als Auszeichnungen in die Hofchronik ein. Haushalte, die öfter bei dir kaufen, werden zu Stammkunden. [Was bringen Auszeichnungen und Stammkunden?](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden)
 
+### Nach dem ersten Verkauf
+
+**In Entwicklung auf main** nennt dir eine Karte nach dem ersten Verkauf das nächste Ziel. Dein Hof läuft, sobald du drei Beete hast, einmal im Fachmarkt eingekauft und vier Stück verkauft hast. **Weg zeigen** startet dafür den Lernweg **Dein Hof wächst**. Er markiert wieder jeweils die nächste Schaltfläche, auch im Handel und im Fachmarkt. Ohne Lernweg zeigt die Zeile über der Werkzeugleiste die drei Ziele mit ihrem Stand und den nächsten Schritt.
+
+1. Lege mit **Beete** zwei weitere Beete an. Säe auf jedem freien Beet aus und gieße die Saat. Du kannst mehrere Beete nacheinander anklicken.
+2. Öffne **Handel** und klicke auf den Preis neben Radieschen. Im Fachmarkt liegt die Saat dann auf deiner Liste. Geld kostet erst **Direkt bestellen**.
+3. Wähle im selben Fenster **Abholung starten**. Nutzen kannst du die Ware erst, wenn sie am Haus abgeladen ist.
+4. Ernte, verkaufe und säe neu, bis vier Stück verkauft sind. Jede Sorte und Güte ist ein eigener Gang zum Markt.
+
+Am Ziel führt dich die Karte **Dein Hof läuft** zur Hofchronik, zu den Möglichkeiten und zu weiteren Lernwegen. Mit **×** blendest du die Zeile aus. Unter **F1 → Unterstützung → Einstieg** schaltest du sie wieder ein.
+
 [Wann lohnt sich die Kühlung?](docs/Weitental2/SPIELTIPPS.md#ernte-lagern-und-kühlen) · [Weitere Verkaufswege](docs/Weitental2/FRISCHE.md#drei-wege-zum-kunden)
 
 ## Hilfe und Tastenkürzel
@@ -75,5 +86,7 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 ## Den Hof später weiterspielen
 
 Mit **F5** speicherst du. Vor dem Neuladen des aktiven Hofs mit **F9** fragt das Spiel nach. Sichere deinen Spielstand vor einem Versionswechsel und lies die Hinweise zur [jeweiligen Veröffentlichung](https://github.com/themakina/Bloom-Prosper/releases).
+
+**In Entwicklung auf main** kannst du aus Erbse und Buschbohne über mehrere Generationen [eine eigene Sorte züchten](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte).
 
 [Zurück zur Startseite](README.md) · [Alle Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/latest)

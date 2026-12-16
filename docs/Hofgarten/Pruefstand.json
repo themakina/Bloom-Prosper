@@ -57,12 +57,36 @@
       "supplement": [
         "Klangmessung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "d29fbbc132a52fc53f13ff97f540146e86295a2a47c2fbb84f1de5d136a03906",
+      "results": "aca66b7a234a6ce8f23cb284c1806eac2f993a84b1fb85b4ae107e5295f9714a",
+      "supplement": [
+        "Lieferkette-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "4394bb94b5ef743a2028072fb6a0edc1a9fcee9432676e2564c73325a40f1597",
+      "results": "f35583210c6193def1981bc2600660082510e5e30816cb2d0baffbf3d806fe5a",
+      "supplement": [
+        "Hofaufbau-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "cc7904e97f13a582289e57508519662de5c372848e8ec33f47e6ed52da9c15ec",
+      "results": "da3eb42d8b2ea4174f1aa6d35549b2023aefc74412a3b1e01a60cfc11045278c",
+      "supplement": [
+        "Zucht-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "d29fbbc132a52fc53f13ff97f540146e86295a2a47c2fbb84f1de5d136a03906",
-  "results": "aca66b7a234a6ce8f23cb284c1806eac2f993a84b1fb85b4ae107e5295f9714a",
+  "code": "9becb1775942e54cdd04788881f1d80a4675237dea6834e351f8e9bb9db78216",
+  "results": "9820beb0ba6f38e6ebdaabd0586e33241c3f8486b5e821fa9990da3250263938",
   "supplement": [
-    "Lieferkette-Linux.txt"
+    "Objektfenster-Linux.txt"
   ]
 }
