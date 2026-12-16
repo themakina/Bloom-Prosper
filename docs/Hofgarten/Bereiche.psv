@@ -198,3 +198,6 @@
 032 021 024 080|Kerntest|native/TalTests|GardenAdviceTests
 032 042 101|Client|native/Tal|Infiltration
 021 101 103|Client|native/Tal|GroundContact
+117 032 081|Clienttest|native/Tal|ResponseChecks
+081 032 021 024|Kerntest|native/TalTests|GardenLoopback
+111 118|Kerntest|native/TalTests/Fixtures|Markt029.bloomtal Schaugarten029.bloomtal

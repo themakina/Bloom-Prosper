@@ -26,6 +26,8 @@ python -B native/TalTests/check_package.py "$zip" --compare
 Get-FileHash -LiteralPath $zip -Algorithm SHA256
 ```
 
+Im entpackten Spielordner prüft `./Spieltest.ps1` den Start mit der mitgelieferten Laufzeit und den Verkauf über zwei Prozesse. Für die zusätzliche Ladeprobe den Pfad zum Ordner [Fixtures](native/TalTests/Fixtures) aus dem Checkout an `-Referenz29` übergeben. Das Skript verifiziert beide Dateien per SHA-256 und arbeitet mit Kopien im Testordner. Der isolierte Suchpfad schließt ein installiertes SDK aus der Laufzeitsuche aus. Die Prüfung auf einem frischen Windows-Rechner bleibt separat.
+
 Bei Fehlern den Export vor Veröffentlichung korrigieren. Paketprüfung, tatsächlicher Start unter Windows und manuelle Spielprüfung jeweils mit dem geprüften Stand dokumentieren.
 
 [Frühere Fassung im Archiv](Historie/Dokumentation/BUILD_WINDOWS.md)

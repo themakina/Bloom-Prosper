@@ -10,11 +10,11 @@
 
 ## Wo weiterarbeiten?
 
-**Sommermorgen nach Regen** · Im Schaugarten an Tag 74 die Feuchteanzeige über dem Gewächshaus anklicken. Die Wiese hat 75 % Feuchte, die Tomate unter Glas 25 %. Nach **Gießen bestätigen** erreichen 3,5 l die Wurzeln und 0,5 l bleiben in der Kanne. Im Freiland sind Tomaten, Kürbis und Kopfsalat erntereif. Pflanzenrat, **Sitzplatz gestalten** und **Morgenrunde → Heute** funktionieren ohne Modell.
+**Sommermorgen nach Regen** · Über **F2 → Schaugarten testen** an Tag 74 die Feuchteanzeige am Gewächshaus öffnen. Die Wiese hat 75 % Feuchte, die Tomate unter Glas 25 %. **Pflanze ansehen** bringt das Beet in Nahsicht. Die volle Gabe von 3,5 l hebt die Feuchte auf 60 % und lässt 0,5 l in der Kanne. Pflanzenrat, Sitzplatzwahl und Morgenrunde sind ohne Modell spielbar.
 
-Die [Windows-Proben](docs/Weitental2/TESTING.md) umfassen Abbruch, Laden während der Arbeit, Personalwechsel an der Rampe und das zuvor hängende Beenden mit Vulkan Mobile. Compatibility bleibt Standard. Offen bleiben die [persönliche Spielabnahme und der Modelltest](TECHNICAL_DEBT.md) sowie der Start ohne SDK.
+Die [Windows-Proben](docs/Weitental2/TESTING.md) umfassen Gießen und Abbrechen, den Neustart am Markt, zwei Originalspielstände aus 0.2.0.29 und die Bedienung bei ausbleibender Modellantwort. Unter Vulkan Mobile hing die EXE beim ersten Beenden. Die beiden Gegenproben endeten regulär. Compatibility bleibt Standard.
 
-Die [Roadmap](ROADMAP.md) beschreibt die nächsten Spielziele. Über **F2 → Schaugarten testen** den [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) öffnen und mit einem frischen Hof vergleichen. Die Windows-EXE hat den automatischen Neustart mit Marktverkauf auf dem Legion 5 bestanden. Als Nächstes Möhren und Radieschen am Laub unterscheiden, den Fruchtansatz aus Arbeitsabstand prüfen und den ersten Verkauf ohne Einweisung durchspielen. Beim Mobile-Detailtest das Beenden unter Vulkan untersuchen. Die [offenen technischen Risiken](TECHNICAL_DEBT.md) und das [Messverfahren](docs/Weitental2/GRAFIK.md) geben den Rahmen für den Vergleich vor.
+Als Nächstes den [Schaugarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) und einen eigenen Hof aus normaler Kamerahöhe vergleichen. Auf Lesbarkeit der Beete, Blattlicht, Spiegelungen und Übergänge zur Nahsicht achten. [Offene Prüfungen](TECHNICAL_DEBT.md) · [Grafik und Messverfahren](docs/Weitental2/GRAFIK.md) · [Roadmap](ROADMAP.md)
 
 - **Garten, Pflanzen und Atmosphäre** · BP-006, BP-101 bis BP-103 · [Grafikleitfaden](ASSET_GUIDE.md)
 - **Spielwelt und lokale KI** · BP-080 bis BP-087 · [Bloom Intelligence](AI_ARCHITECTURE.md)

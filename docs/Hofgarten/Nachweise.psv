@@ -203,3 +203,37 @@ folge30|Tal/TodayPanel.cs|Tal/GardenChecks.cs|Morgenspiel|OK FOLGEWEG ·|RainMor
 auslauf30|Tal/WaterMotion.cs|Tal/GardenChecks.cs|Morgenspiel|OK UMFÜLLEN ·|TransferChecks
 abholen30|Tal/CentrePanel.cs|Tal/GardenChecks.cs|Morgenspiel|OK ABHOLUNG ·|SwitchAtDock
 mobil30|Tal/Main.cs|Tal/ArtChecks.cs|Mobilspiel|OK DETAILANSICHT ·|DetailChecks
+wurzeln6|Tal/Crops.cs|Tal/ArtChecks.cs|Morgenspiel|OK WURZELGEMÜSE ·|CropVariantChecks
+stab6|Tal/PlantForms.cs|Tal/ArtChecks.cs|Morgenspiel|OK STABTOMATE ·|CropVariantChecks
+falten6|Tal/LeafGeometry.cs|Tal/ArtChecks.cs|Morgenspiel|OK BLATTFALTEN ·|CropVariantChecks
+stiele6|Tal/PlantForms.cs|Tal/ArtChecks.cs|Morgenspiel|OK FRUCHTSTIELE ·|CropVariantChecks
+ziegel6|Tal/Facade.cs|Tal/ArtChecks.cs|Morgenspiel|OK DACHHAUT ·|SurfaceChecks
+krume6|Tal/Crops.cs|Tal/ArtChecks.cs|Morgenspiel|OK ACKERKRUME ·|SurfaceChecks
+nah6|Tal/CameraRig.cs|Tal/GardenChecks.cs|Morgenspiel|OK NAHSICHT ·|RainMorningChecks
+dosis6|Tal/PlantCounsel.cs|Tal/GardenChecks.cs|Morgenspiel|OK MENGENVORSCHAU ·|RainMorningChecks
+sitz6|Tal/SeatPanel.cs|Tal/GardenChecks.cs|Morgenspiel|OK ABENDPLATZ ·|RainMorningChecks
+abdruck6|Tal/WorkView.cs|Tal/GardenChecks.cs|Morgenspiel|OK TRITTSPUREN ·|RainMorningChecks
+zurueck6|Tal/WorkView.cs|Tal/GardenChecks.cs|Morgenspiel|OK RÜCKWEG ·|RainMorningChecks
+luke6|Tal/Conservatory.cs|Tal/GardenChecks.cs|Morgenspiel|OK DACHFLÜGEL ·|RoofChecks
+ablauf6|Tal/WeatherView.cs|Tal/GardenChecks.cs|Morgenspiel|OK REGENRINNE ·|RoofChecks
+kanne6|Tal/WaterMotion.cs|Tal/GardenChecks.cs|Morgenspiel|OK KANNENVOLUMEN ·|VolumeChecks
+brause6|Tal/WaterMotion.cs|Tal/GardenChecks.cs|Morgenspiel|OK GIESSBRAUSE ·|VolumeChecks
+blick6|Tal/ReferenceFarm.cs|Tal/GardenChecks.cs|Morgenspiel|OK GLASBLICK ·|GlassSight
+saum6|Tal/MeadowForms.cs|Tal/GardenChecks.cs|Morgenspiel|OK WIESENSAUM ·|GroundChecks
+stein6|Tal/Lanes.cs|Tal/GardenChecks.cs|Morgenspiel|OK PFLASTERRELIEF ·|GroundChecks
+bauteile6|Tal/MaterialWindow.cs|Tal/GardenChecks.cs|Morgenspiel|OK BAUVERGLEICH ·|SharedMaterials
+heute6|Tal/TodayPanel.cs|Tal/GardenChecks.cs|Morgenspiel|OK LIEFERMORGEN ·|DeliveryMorning
+reaktion6|Tal/PlantCounsel.cs|Tal/ResponseChecks.cs|Morgenspiel|OK BEDIENUNG ·|ResponseChecks
+klick6|Tal/ResponseChecks.cs|Tal/ResponseChecks.cs|Morgenspiel|OK EINGABE ·|ResponseChecks
+dunst6|Tal/LensPass.cs|Tal/GardenChecks.cs|Mobilspiel|OK BODENDUNST ·|GardenViews
+spiegel6|Tal/WaterLight.cs|Tal/GardenChecks.cs|Mobilspiel|OK SPIEGELBILD ·|GardenViews
+himmel6|Tal/SkyLight.cs|Tal/GardenChecks.cs|Mobilspiel|OK HIMMELSLICHT ·|GardenViews
+krone6|Tal/OrchardTree.cs|Tal/ArtChecks.cs|Mobilspiel|OK LAUBKRONE ·|SpecimenChecks
+liter6|TalCore/PlantConsult.cs|TalTests/GardenAdviceTests.cs|Morgenkern|OK LITERFRAGE ·|Rain
+ausfall6|TalCore/ModelAdvice.cs|TalTests/GardenAdviceTests.cs|Morgenkern|OK LOKALAUSFALL ·|Rain
+teilung6|TalCore/Readiness.cs|TalTests/GardenAdviceTests.cs|Morgenkern|OK BAUVORRAT ·|SharedStock
+abend6|TalCore/SeatDesign.cs|TalTests/GardenAdviceTests.cs|Morgenkern|OK ABENDWEG ·|Evening
+hausweg6|TalCore/SeatDesign.cs|TalTests/GardenAdviceTests.cs|Morgenkern|OK HAUSWEG ·|NarrowYard
+dienst6|TalCore/LocalReasoning.cs|TalTests/GardenLoopback.cs|Morgenkern|OK LOKALDIENST · botany.bed · 507/|Probe
+alt6|Tal/Playthrough.cs|TalTests/Test-Weitental.ps1|EXE|OK WEITENTAL ALTSTAND ·|
+paket6|Tal/Playthrough.cs|TalTests/Test-Weitental.ps1|EXE|OK PAKETLAUFZEIT ·|
