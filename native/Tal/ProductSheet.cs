@@ -159,10 +159,10 @@ public partial class Hud
             Button(1171,574,206,42,"Vergleich lösen",()=>{pinnedItem="";second=null;},size:16);
         }else Paragraph(entry.FollowUp,753,526,627,Sub,4,17,24);
         bool liked=V.HelpState.Shelf.Bookmarks.Contains(entry.Id);
-        Button(200,673,241,50,liked?"Favorit lösen":"Favorit merken",()=>{
+        SwitchButton(200,673,241,50,liked?"Favorit lösen":"Favorit merken",()=>{
             App.UpdateGuidance(()=>V.Remember(entry.Id,true));filtered=null;lastLookup=plantStamp="";
         },liked,control:"Vorschau merken");
-        Button(452,673,264,50,pinnedItem==entry.Id?"Vergleich lösen":"Zum Vergleich",()=>{
+        SwitchButton(452,673,264,50,pinnedItem==entry.Id?"Vergleich lösen":"Zum Vergleich",()=>{
             pinnedItem=pinnedItem==entry.Id?"":entry.Id;second=null;
         },pinnedItem==entry.Id,control:"Vorschau vergleichen",advice:"Markiere einen Eintrag und öffne anschließend die Großansicht eines zweiten.");
         T("Zuletzt angesehen",754,695,627,18,Mint,false,true);

@@ -61,8 +61,8 @@ public partial class Hud
                 T($"Danach im Brunnen   {Litres(w.Well+order.Litres)}",600,431,795,20,Green);
                 T($"Restkasse   {Euro.Show(F.Money-order.Cost)}",600,472,795,20,Green);
             }else T("Vorrat oder Preis geändert. Wähle die Menge erneut.",600,433,798,19,Rust);
-            Button(600,524,265,50,"Abbrechen",()=>CloseDeliveryReview(false),control:"Lieferung abbrechen");
-            Button(887,524,493,50,"Für "+Euro.Show(order.Cost)+" bestellen",()=>{
+            CancelButton(600,524,265,50,"Abbrechen",()=>CloseDeliveryReview(false),control:"Lieferung abbrechen");
+            ConfirmButton(887,524,493,50,"Für "+Euro.Show(order.Cost)+" bestellen",()=>{
                 CloseDeliveryReview(App.Act(V.ConfirmWaterDelivery(order),true));
             },true,current,control:"Lieferung bestätigen");
             return;
@@ -83,7 +83,7 @@ public partial class Hud
         T("Trockenperioden",600,592,760,20,Ink,false,true);
         for(int i=0;i<Valley.DryRuleNames.Length;i++){
             int rule=i;
-            Button(600+196*i,621,184,42,Valley.DryRuleNames[i],()=>{
+            ChoiceButton(600+196*i,621,184,42,Valley.DryRuleNames[i],()=>{
                 if(App.Act(V.SetDryRule(rule)))OpenWellSupply();
             },V.DryRule==i,size:17,control:"Trockenperiode "+i);
         }

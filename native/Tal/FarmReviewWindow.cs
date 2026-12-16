@@ -22,8 +22,8 @@ public partial class Hud
     }
     void FarmReviewWindow(){
         Modal(133,65,1334,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Hofbuch");
-        Button(491,111,209,43,"Zeitvergleich",()=>reviewTab=1,reviewTab==1);
-        Button(713,111,209,43,"Heute Nacht",()=>reviewTab=2,reviewTab==2);
+        TabButton(491,111,209,43,"Zeitvergleich",()=>reviewTab=1,reviewTab==1);
+        TabButton(713,111,209,43,"Heute Nacht",()=>reviewTab=2,reviewTab==2);
         Button(935,111,194,43,"Tagesbuch",()=>reviewTab=0);
         if(reviewBack)Button(1142,111,201,43,"Zum Ausruhen",()=>App.Open("day"));
         if(reviewTab==1)CashChart();else Dusk();
@@ -36,12 +36,12 @@ public partial class Hud
         int count=r.Days.Length;
         int x=169;
         foreach(int value in new[]{7,14,28,56}){
-            Button(x,187,123,40,value+" Tage",()=>ChangeWindow(value,0),reviewSpan==value,control:"Zeitraum "+value);
+            ChoiceButton(x,187,123,40,value+" Tage",()=>ChangeWindow(value,0),reviewSpan==value,control:"Zeitraum "+value);
             x+=132;
         }
-        Button(1124,187,141,40,"‹  Früher",()=>ChangeWindow(reviewSpan,reviewOffset+reviewSpan),
+        PageButton(1124,187,141,40,"‹  Früher",()=>ChangeWindow(reviewSpan,reviewOffset+reviewSpan),
             blocked:(reviewOffset+reviewSpan<F.Reports.Count)?null:"Keine älteren abgeschlossenen Tage vorhanden.");
-        Button(1277,187,151,40,"Später  ›",()=>ChangeWindow(reviewSpan,reviewOffset-reviewSpan),
+        PageButton(1277,187,151,40,"Später  ›",()=>ChangeWindow(reviewSpan,reviewOffset-reviewSpan),
             blocked:(reviewOffset>0)?null:"Das ist bereits der jüngste Zeitraum.");
         if(count==0){
             T("Noch kein abgeschlossener Tag",170,304,970,28,Ink,false,true);
@@ -109,7 +109,7 @@ public partial class Hud
         Row("Davon vom Dach",Kwh(r.Sun),512,Milk);
         Row("Stromkosten",Euro.Show(r.Cost),552,Ochre);
         Hint(r.Denied>0?$"{r.Denied} Kühlorte fallen wegen Kostenlimit oder fehlendem Geld aus.":V.Busy?"Laufende Aufträge können Bestände und Kosten bis Mitternacht noch ändern.":"Die Vorschau gilt für den aktuellen Bestand und die heutigen Stromlimits.",170,627,418,r.Denied>0?Rust:Fade,17,22);
-        Button(169,717,202,49,"Kühltechnik",()=>OpenFreight(1),true);
+        Button(169,717,202,49,"Kühltechnik",()=>OpenFreight(1),false);
         Button(381,717,209,49,"Kompost",()=>OpenFreight(5));
         PageBar("Heute fällig",629,203,795,r.Items.Length,lossPage,6,n=>lossPage=n);
         if(r.Items.Length==0){
@@ -128,7 +128,7 @@ public partial class Hud
                 var list=S.Lots.OrderBy(a=>a.Until).ThenBy(a=>a.Id);
                 int i=list.TakeWhile(a=>a.Id!=item.Lot).Count();
                 OpenFreight(2);detail=i;detailPage=i/7;
-            },item.Loss!=0,control:item.Lot==0?"Zum Gebäude "+item.Site:"Frist "+item.Lot);
+            },false,control:item.Lot==0?"Zum Gebäude "+item.Site:"Frist "+item.Lot);
             y+=74;
         }
         Button(628,717,254,49,"Lieferpläne",()=>OpenFreight(6));
