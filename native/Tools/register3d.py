@@ -33,10 +33,12 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
 LOG.update(Chronikkern='Chronik-Linux',Chronikspiel='Chronik-Linux')
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
 EVIDENCE.update(Chronikkern='Hofchronik im Linux-Kern',Chronikspiel='Linux-Client ohne Bildausgabe')
-# Guided first sale: core and client run share their own Linux log.
-LOG.update(Einstiegkern='Einstieg-Linux',Einstiegspiel='Einstieg-Linux')
+# Guided first sale and the farm build-up after it: the full core run, the full client run and all
+# help destinations share their own Linux log. It was written anew with the build-up.
+# Einstieg-Linux.txt stays as the record of the earlier code.
+LOG.update(Einstiegkern='Hofaufbau-Linux',Einstiegspiel='Hofaufbau-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
-EVIDENCE.update(Einstiegkern='Erster Verkauf im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
+EVIDENCE.update(Einstiegkern='Einstieg und Hofaufbau im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
 # Cause-effect chain drought: the complete core and client runs share their own Linux log.
 LOG.update(Kettenkern='Wirkungskette-Linux',Kettenspiel='Wirkungskette-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
@@ -50,6 +52,10 @@ EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux
 LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
 EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
+# Breeding: heredity, seed lots, crossing and the breeding book in the core, seed bank and bed panel in the client.
+LOG.update(Zuchtkern='Zucht-Linux',Zuchtspiel='Zucht-Linux')
+PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
+EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):

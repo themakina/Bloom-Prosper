@@ -99,6 +99,13 @@ public sealed partial class Valley
             new("harvest","Ernte das reife Beet und warte, bis die Ware im Haus liegt.",v=>v.InHand==0&&v.S.Lots.Any(l=>v.Uncommitted(l)>0)||v.Selling||v.Increased("start")),
             new("sale","Öffne „Handel“ und bringe die Ware zum Markt.",v=>v.Selling||v.Increased("start")),
             new("sale","Warte auf die Übergabe, bis der Erlös in der Kasse steht.",v=>v.Increased("start"))),
+        // Der zweite Abschnitt zählt vorhandene Beete, Einkäufe und Verkäufe mit. Auf einem laufenden Hof ist er sofort erfüllt.
+        ["grow"]=new("Dein Hof wächst",
+            new("garden","Lege mit „Beete“ weitere Beete an, bis es drei sind.",v=>v.F.Tiles.Count>=StarterBeds||v.Established),
+            new("sow","Säe auf jedem freien Beet aus und gieße die Saat.",v=>v.Tended||v.Established),
+            new("supplies","Kaufe über „Handel“ Saatgut nach und bezahle im Fachmarkt.",v=>v.PendingPurchase!=null||v.HasBought||v.Established),
+            new("pickup","Hole den Einkauf ab, bis er am Haus abgeladen ist.",v=>v.HasBought||v.Established),
+            new("sale","Ernte, verkaufe und säe neu, bis vier Stück verkauft sind.",v=>v.Established)),
         ["shop"]=new("Erster Einkauf",
             new("shopping_walk","Besuche den Markt und gehe zur Wagenstation.",v=>v.Hall.Indoors(v.Player.At)||v.Cart!=null||v.PendingPurchase is {InHall:true}),
             new("shopping_walk","Leihe an der Station einen Handkorb oder Wagen.",v=>v.Cart!=null||v.PendingPurchase is {InHall:true}),
