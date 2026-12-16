@@ -67,6 +67,14 @@ internal partial class CentreView:Node3D
             EmissionEnabled=true,Emission=new("fff3df"),EmissionEnergyMultiplier=1.65f};
         envelope.AddChild(strips);
         fixtures.AddChild(Part("bay"));
+        Haven.Place(fixtures,Haven.Prop.Can,new(43.48f,.8965f,10.31f),-.84f);
+        // The first bay remains reserved for live order stacks.
+        for(int i=1;i<4;i++){
+            float x=47+i*3.93f;
+            Haven.Place(fixtures,Haven.Prop.Crate,new(x-.93f,.155f,9.12f),i*.08f);
+            Haven.Place(fixtures,Haven.Prop.Crate,new(x+.72f,1.313f,9.29f),-.117f*i);
+            if(i!=2)Haven.Place(fixtures,Haven.Prop.Barrel,new(x+.66f,.155f,9.47f),i*2.35f);
+        }
         Board(shell,"W E I T E N T A L    /    G A R T E N   +   B A U",new(43.14f,4.14f,-1.62f),.47f,true);
         Board(shell,"AUSGABE   01",new(43.14f,4.14f,9.34f),.37f,true);
         Board(this,"EINGANG",new(43.37f,2.77f,2),.193f);
@@ -105,6 +113,7 @@ internal partial class CentreView:Node3D
                 float deck=living?.185f:.1825f+column%3*.445f;
                 var pos=living?new Vector3(.261f+i%2*.477f,deck,.674f-i/2*.34f):
                     new Vector3(.159f+column%4*.227f,deck,(i==0||i>1&&i%2==1)?.671f:.345f);
+                if(product.Key=="werk.spaten"){pos.X=.5f;pos.Z=.257f;turn=shift=0;deck=.2055f;}
                 var basis=new Basis(Vector3.Up,turn*(living?4.6f:.087f));
                 if(living)basis=basis.Scaled(Vector3.One*(.932f+turn*.09f));
                 var extent=new Transform3D(basis,Vector3.Zero)*bounds;

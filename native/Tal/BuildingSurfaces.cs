@@ -281,6 +281,7 @@ public static partial class Architecture
     static Material Material(Coat type)
     {
         if(materials.TryGetValue(type,out var saved))return saved;
+        if(type==Coat.Terracotta)return materials[type]=Haven.Model(Haven.Prop.Pot).Parts.Single().Mesh.SurfaceGetMaterial(0);
         if(coatings.TryGetValue(type,out var finish)){
             bool wood=type==Coat.Timber||type==Coat.Joinery;
             var shared=wood?(woodFinish??=new Shader{Code="#define TIMBER\n"+CladdingCode}):type is Coat.Flagstone or Coat.Brick

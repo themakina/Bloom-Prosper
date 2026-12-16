@@ -75,9 +75,56 @@ public partial class Landscape
         layers[2]=(g.Bake(),mulch);
     }
 
+    readonly Cohort?[] ferns=new Cohort?[4];
+    internal int FernCount=>ferns.Sum(s=>s?.Count??0);
+
+    // Sample the damp fringe of shaded sites, independent of order in the save.
+    // The clearance mask is shared with the meadow. Mowing, a path or a new
+    // building therefore clears the same cells in both layers.
+    void RefreshFerns(Valley v){
+        foreach(var group in ferns)group?.Poses.Clear();
+        var seen=new HashSet<int>();
+        foreach(var site in v.S.Sites){
+            if(site.Kind is not ("wood" or "apple" or "pond" or "lake" or "border"))continue;
+            int range=site.Kind=="border"?1:2;
+            for(int z=site.At.Z-range;z<site.At.Z+site.D+range;z++)
+            for(int x=site.At.X-range;x<site.At.X+site.W+range;x++){
+                var p=new Cell(x,z);
+                if(!p.Inside)continue;
+                int k=Index(x,z);
+                if((nextMask[k]|nextMask[k+1]|nextMask[k+2])!=0||!seen.Add(k))continue;
+                var turf=v.FloraAt(p);
+                if(turf.Height<49||turf.Shrubs>=44||turf.Tracks>=80)continue;
+                float chance=Hash(x,z,landscapeSeed+71);
+                if(chance>.295f+.186f*Hash(x/3,z/3,landscapeSeed+23))continue;
+                int variant=Math.Min(3,(int)(Hash(x,z,landscapeSeed+72)*4));
+                float a=Hash(x,z,landscapeSeed+73);
+                float b=Hash(x,z,landscapeSeed+74);
+                var position=new Vector3(x+.38f+.24f*a,0,z+.38f+.24f*b);
+                position.Y=(float)v.Elevation(position.X,position.Z)-.005f;
+                float width=(.59f+.296f*a)*Min(1,turf.Cover*1.41f);
+                float height=(.84f+.52f*b)*Min(1,turf.Cover*1.16f);
+                var basis=new Basis(Up,Tau*Hash(x,z,landscapeSeed+75)).Scaled(new(width,height,width));
+                if(ferns[variant]==null){
+                    var mesh=Haven.Model(Haven.Prop.Fern).Parts[variant].Mesh;
+                    var batch=new MultiMesh{Mesh=mesh,TransformFormat=MultiMesh.TransformFormatEnum.Transform3D};
+                    AddChild(new MultiMeshInstance3D{
+                        Multimesh=batch,Name="Wurmfarn"+variant,ExtraCullMargin=.21f,
+                        VisibilityRangeEnd=38,VisibilityRangeEndMargin=3,
+                        CastShadow=GeometryInstance3D.ShadowCastingSetting.DoubleSided
+                    });
+                    ferns[variant]=new(batch);
+                }
+                ferns[variant]!.Poses.Add(new(basis,position));
+            }
+        }
+        foreach(var group in ferns)group?.Upload();
+    }
+
     void RefreshBrush(Valley v)
     {
         coverDay=v.CoverRevision;
+        RefreshFerns(v);
         foreach(var group in thickets.Values)group.Poses.Clear();
         if(v.Diary.Nature?.Land is {} field){
             for(int i=0;i<Span*Span;i++){

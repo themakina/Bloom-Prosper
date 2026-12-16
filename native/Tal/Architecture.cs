@@ -57,6 +57,10 @@ public static partial class Architecture
         var model=new MeshInstance3D{ Name=kind, Mesh=mesh };
         bases.Add(model,soles[mesh]);
         if(kind=="glass")SlidingDoor(model);
+        if(kind=="shed"){
+            int bays=1+(variation-1)%3,rows=1+(variation-1)%9/3;
+            Haven.Place(model,Haven.Prop.Hose,new(2*bays-.279f,.94f,1.5f*rows-1.511f),Mathf.Pi*.5f);
+        }
         if(kind is "pump" or "well")SightGauge(model,kind=="well");
         if(kind is "lamp" or "lantern"){
             var lamp=new OmniLight3D{
@@ -77,7 +81,7 @@ public static partial class Architecture
         return model;
     }
 
-    enum Coat { Lime, Timber, Iron, Glass, Mineral, Pane, Linen, Brick, Tile, Joinery, Flagstone, Canvas, Stoneware, Herb, RiverStone }
+    enum Coat { Lime, Timber, Iron, Glass, Mineral, Pane, Linen, Brick, Tile, Joinery, Flagstone, Canvas, Stoneware, Herb, RiverStone, Terracotta }
     sealed class Batch
     {
         public readonly List<Vector3> position=[],normal=[];
@@ -95,7 +99,7 @@ public static partial class Architecture
             a[(int)Mesh.ArrayType.Color]=color.ToArray();
             a[(int)Mesh.ArrayType.TexUV]=uv.ToArray();
             a[(int)Mesh.ArrayType.Index]=indices.ToArray();
-            if(coatings.ContainsKey(coat)||coat is Coat.Glass or Coat.Pane)
+            if(coatings.ContainsKey(coat)||coat is Coat.Glass or Coat.Pane or Coat.Terracotta)
                 a[(int)Mesh.ArrayType.Tangent]=SurfaceSet.Frames(position,normal,uv,indices);
             using var lods=new Godot.Collections.Dictionary();
             if(far.Count>0&&far.Count<indices.Count)lods[.011f]=far.ToArray();

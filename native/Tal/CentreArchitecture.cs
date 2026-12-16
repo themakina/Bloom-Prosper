@@ -20,7 +20,8 @@ public static partial class Architecture
             float rim=Math.Min(radius*1.41f,height*.41f);
             string form=p?.Form??"Baum";
             Color paint=form switch{"Baum" or "Nadel"=>graphite,"Fächer"=>silver,"Strauch"=>fir,_=>new("b56746")};
-            Crock(Vector3.Zero,radius,rim,paint,18);
+            if(form is "Baum" or "Nadel" or "Fächer" or "Strauch")Crock(Vector3.Zero,radius,rim,paint,18);
+            else Pottery(radius,rim);
             float span=height-rim;
             var root=Y*(rim*.91f);
             bool tree=form is "Baum" or "Nadel";
@@ -43,7 +44,7 @@ public static partial class Architecture
                     var bud=start.Lerp(tip,.3f+.21f*j);
                     var spreader=(dir*.4f+dir.Cross(Y)*(j%2==0?1:-1)).Normalized();
                     var end=bud+spreader*(leafy?.118f:.057f)+Y*(conifer?-.044f:.04f);
-                    Leaf(bud,end,conifer?.019f:leafy?.048f:.031f,Vary(green,.19f));
+                    Lamina(bud,end,Y+dir*.41f,conifer?.019f:leafy?.048f:.031f,Vary(green,.19f),false);
                 }
                 if(season!=3&&p!=null&&p.Blossom!="89a754"&&i%2==0){
                     Coneflower(tip,(Y+dir*.82f).Normalized(),.048f,flower,6,angle);
@@ -73,6 +74,7 @@ public static partial class Architecture
     }
     internal static ArrayMesh DisplayProduct(DisplayBay bay){
         if(assortment.TryGetValue(bay.Product,out var mesh))return mesh;
+        if(bay.Product=="werk.spaten")return assortment[bay.Product]=Haven.Model(Haven.Prop.Spade).Parts.Single().Mesh;
         var b=new Builder();b.StockModel(bay);
         var product=Valley.RangeGoods[bay.Product];
         var model=b.Finish();
@@ -221,6 +223,7 @@ public static partial class Architecture
                 for(int k=-2;k<=2;k++)Box(x+k*.171f,.68f,z-.352f,.018f,1.36f,.016f,iron,Coat.Iron);
                 for(int j=-1;j<=1;j+=2)Box(x+j*.475f,.72f,z,.047f,1.44f,.784f,graphite,Coat.Iron);
                 for(int i=0;i<3;i++){
+                    if(d.Product=="werk.spaten"&&i>0)break;
                     Box(x,.155f+.445f*i,z,.956f,.055f,.77f,oak);
                     Box(x,.163f+.445f*i,z+.392f,.99f,.087f,.038f,i==0?saffron:silver,Coat.Iron);
                     Box(x,.163f+.445f*i,z+.414f,.235f,.071f,.009f,paper,Coat.Linen);
@@ -229,6 +232,12 @@ public static partial class Architecture
                     Box(x+.003f,.153f+.445f*i,z+.42f,.087f,.006f,.004f,graphite,Coat.Linen);
                     // Thin shelf lip keeps the standing packs on the deck.
                     Box(x,.217f+.445f*i,z+.345f,.916f,.009f,.019f,aluminium,Coat.Iron);
+                }
+                if(d.Product=="werk.spaten"){
+                    // Floor socket and two clips grip the shaft below the D-handle.
+                    Box(x,.194f,z-.243f,.311f,.023f,.115f,graphite,Coat.Iron);
+                    foreach(int side in new[]{-1,1})
+                        Box(x+side*.031f,1.033f,z-.281f,.016f,.038f,.192f,brass,Coat.Iron);
                 }
                 // Clip-on channel at eye level, vertical steel uprights and
                 // anti-lift pins. Readable from the same aisle as the stock.

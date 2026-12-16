@@ -83,6 +83,21 @@ public partial class Main
             }finally{building.Free();}
         }
         GD.Print("OK DACHHAUT · Hütte, Haus, Glas und Gasthaus mit Fenstern, Beschlägen und Tonpfannen");
+        int pieces=0;
+        foreach(var prop in Enum.GetValues<Haven.Prop>()){
+            var set=Haven.Model(prop);
+            Must(set==Haven.Model(prop)&&set.Bounds.Size.Y>.18f&&set.Bounds.Size.Y<1.12f,"Maßstab und Instanzen "+prop);
+            foreach(var part in set.Parts){
+                var mesh=part.Mesh;
+                Must(mesh.SurfaceGetMaterial(0) is ShaderMaterial finish&&finish.ResourceName==Haven.ModelName(prop)
+                    &&finish.GetShaderParameter("diff").As<Texture2D>().GetWidth()==1024
+                    &&finish.GetShaderParameter("nor_gl").As<Texture2D>().GetHeight()==1024
+                    &&finish.GetShaderParameter("arm").As<Texture2D>()!=null,"Drei Objektkarten "+prop);
+                pieces++;
+            }
+        }
+        Must(World.Ferns>0&&Haven.Model(Haven.Prop.Fern).Parts.Length==4,"Farnsaum im Tal");
+        GD.Print($"OK PH-MODELLE · sieben Modelle, {pieces} Teile, Maßstab, drei Karten pro Modell, {World.Ferns} Farne");
         HashSet<string> files=[];
         foreach(string name in Skins){
             var set=SurfaceSet.Load(name);
