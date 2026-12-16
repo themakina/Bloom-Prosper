@@ -78,20 +78,18 @@ Auf dem Entwicklungsstand 0.2.0.31 findest du **Rasen mähen** unter **Mehr**. M
 
 Öffne **Hofbuch → Wirkungskette**. Zwölf Felder zeigen in fester Reihenfolge, was die Trockenheit heute bewirkt. Jedes Feld nennt den heutigen Wert und eine Einstufung von **ruhig** bis **stark**. Klicke ein Feld an. Daneben stehen die Ursache und ein Rat. Die Schaltfläche darunter führt an die passende Stelle im Spiel, zum Beispiel zum durstigsten Beet oder zu den Haushalten.
 
-| Glied | Was geschieht |
-| --- | --- |
-| Trockenperiode | Die Tage ohne Niederschlag werden gezählt. |
-| Wasservorrat | Das Grundwasser sinkt. Der Brunnen füllt sich am Morgen auf weniger als 72 Liter. |
-| Verdunstung | Beete im Freiland verlieren mehr Wasser. Flach wurzelnde Kulturen wie Radieschen und Kopfsalat trifft es doppelt so stark wie tiefer wurzelnde. |
-| Bewässerungskosten | Fehlendes Wasser kannst du liefern lassen. Der Liter kostet 0,30 €, in der Trockenperiode 0,45 € und in der Dürre 0,60 €. |
-| Pflanzenstress | Bleibt ein Beet über Nacht zu trocken, wächst die Pflanze an diesem Tag nicht. Das Spiel zählt diese Nächte je Beet. |
-| Erntequalität | Nach mehreren solchen Nächten sinkt die Güte um eine Klasse. |
-| Erntemenge | Bei anhaltendem Stress fehlen Stücke. Ein Stück bleibt immer. |
-| Marktangebot | Ab der Trockenperiode ernten auch die anderen Höfe im Tal weniger. |
-| Marktpreise | Knappe Ware wird teurer, flach wurzelndes Gemüse am stärksten. |
-| Kundenzufriedenheit | Die Haushalte fragen mehr nach. Wer nichts bekommt, wartet auf Ware. |
-| Rentabilität | Das Fenster vergleicht dein Tagesergebnis während der Trockenheit mit der Woche davor. |
-| Geschäftsbeziehungen | Haushalte, die du in der Knappheit belieferst, bieten dir danach bis zu 10 % mehr. Daneben steht die Stufe aus dem [Kundenbuch der Hofchronik](#hofchronik-ansehen-und-stammkunden), zum Beispiel „Stammkunde +4 %“. Beide Aufschläge gelten nebeneinander. |
+1. **Trockenperiode** · Die Tage ohne Niederschlag werden gezählt.
+2. **Wasservorrat** · Das Grundwasser sinkt. Der Brunnen füllt sich am Morgen auf weniger als 72 Liter.
+3. **Verdunstung** · Beete im Freiland verlieren mehr Wasser. Flach wurzelnde Kulturen wie Radieschen und Kopfsalat trifft es doppelt so stark wie tiefer wurzelnde.
+4. **Bewässerungskosten** · Fehlendes Wasser kannst du liefern lassen. Der Liter kostet 0,30 €, in der Trockenperiode 0,45 € und in der Dürre 0,60 €.
+5. **Pflanzenstress** · Bleibt ein Beet über Nacht zu trocken, wächst die Pflanze an diesem Tag nicht. Das Spiel zählt diese Nächte je Beet.
+6. **Erntequalität** · Nach mehreren solchen Nächten sinkt die Güte um eine Klasse.
+7. **Erntemenge** · Bei anhaltendem Stress fehlen Stücke. Ein Stück bleibt immer.
+8. **Marktangebot** · Ab der Trockenperiode ernten auch die anderen Höfe im Tal weniger.
+9. **Marktpreise** · Knappe Ware wird teurer, flach wurzelndes Gemüse am stärksten.
+10. **Kundenzufriedenheit** · Die Haushalte fragen mehr nach. Wer nichts bekommt, wartet auf Ware.
+11. **Rentabilität** · Das Fenster vergleicht dein Tagesergebnis während der Trockenheit mit der Woche davor.
+12. **Geschäftsbeziehungen** · Haushalte, die du in der Knappheit belieferst, bieten dir danach bis zu 10 % mehr. Daneben steht die Stufe aus dem [Kundenbuch der Hofchronik](#hofchronik-ansehen-und-stammkunden), zum Beispiel „Stammkunde +4 %“. Beide Aufschläge gelten nebeneinander.
 
 So kommst du gut durch eine Trockenperiode:
 
