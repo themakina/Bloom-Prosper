@@ -208,6 +208,10 @@ public partial class Main
         RoofChecks(glass);
         GlassSight(glass);
         GroundChecks(glass);
+        var mark=World.OnGround(WorldView.Locate(glass))+Vector3.Up*3.07f;
+        var label=Hud.BedLabel(World.Eye.UnprojectPosition(mark));
+        Must(!label.Intersects(new(24,236,395,107))&&!label.Intersects(new(24,115,540,113)),
+            "Beetanzeige verdeckt Schnellzugriff oder Kartenebene");
         Hit("Feuchte am Beet");yield return 0;
         Must(Frozen&&Panel=="nature"&&Ui.MeasuredSite==glass.Id&&Ui.HasAction("Gießen bestätigen")&&!V.Busy,
             "Aus der normalen Kamera direkt zum richtigen Beet");
@@ -232,6 +236,10 @@ public partial class Main
             var field=V.F.Tiles.First(t=>t.Ready&&t.Crop==plant&&V.By(t.Id)!.Kind=="bed");
             var site=V.By(field.Id)!;
             Inspect(site.Id,true);World.Camera(V,0,true);Frame(site);
+            if(plant=="lettuce"){
+                World.Zoom(new(800,450),.22f);World.Camera(V,0,true);
+                Must(World.Distance is >1 and <1.3f&&World.Eye.Position.Y>.27f,"Detailansicht Kopfsalat");
+            }
         }
         Open("");World.MorningView(V);yield return 0;
         Must(door.GetSurfaceOverrideMaterial(0)==doorSkin,"Tür nach der Untersuchung");

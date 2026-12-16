@@ -103,6 +103,15 @@ public partial class Hud
 
     // A single, clickable reading at the actual roof. During watering the same
     // space follows the worker's projected amount, then shows the booked result.
+    internal static Rect2 BedLabel(Vector2 p){
+        const int width=277;
+        float y=p.Y-76;
+        // Leave the two quick-access rows, map layers, compass and minimap
+        // clickable even when the projected roof is just behind them.
+        float left=y<232?574:y<355?433:24;
+        float right=y+64>625?1384:1576;
+        return new Rect2(Math.Clamp(p.X-width*.5f,left,right-width),y,width,64);
+    }
     bool BedReading(Site place,bool working){
         if(F.Find(place.Id) is not {Crop.Length:>0} bed)return false;
         var point=View.OnGround(WorldView.Locate(place))+Vector3.Up*(place.Kind=="glass"?3.07f:.94f);
@@ -110,13 +119,13 @@ public partial class Hud
         var p=View.Eye.UnprojectPosition(point);
         const int width=277;
         if(p.Y<179||p.Y>754||p.X<width/2||p.X>1600-width/2)return false;
-        float x=p.X-width/2,y=p.Y-76;
-        var box=new Rect2(x,y,width,64);
+        var box=BedLabel(p);
+        float x=box.Position.X,y=box.Position.Y;
         bool interact=!working&&V.CanPlanMorning;
         bool hot=interact&&Hot(box);
         var bg=hot?Green:Pine;
         Box(x,y,width,64,bg,12,true);
-        DrawLine(p+new Vector2(0,-12),p,bg,2,true);
+        DrawLine(new(Math.Clamp(p.X,x+12,x+width-12),box.End.Y-1),p,bg,2,true);
         DrawCircle(p,3,Ochre,true,-1,true);
         string name=Valley.Content.Goods[bed.Crop].Name;
         int wet=V.Game.Moisture(bed);

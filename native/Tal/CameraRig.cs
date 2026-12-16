@@ -4,7 +4,7 @@ namespace Tal;
 
 public partial class WorldView
 {
-    const float NearOrbit=4, FarOrbit=110;
+    const float NearOrbit=1.15f, FarOrbit=110;
     Vector3 focusVelocity;
     float zoomVelocity,followHeight,clearance;
     bool flight;
@@ -29,10 +29,10 @@ public partial class WorldView
         bool glass=site.Kind=="glass";
         float crown=specimens.TryGetValue(site.Id,out var crop)?crop.Mesh.GetAabb().End.Y:0;
         float tall=Mathf.SmoothStep(.32f,1.42f,crown);
-        Focus(Locate(site),4.48f+.62f*tall);
+        Focus(Locate(site),3.12f+.94f*tall+(glass?.45f:0));
         closeBed=site.Id;
         Yaw=-Mathf.DegToRad(site.Degrees)+.35f;
-        Pitch=.79f-.32f*tall;
+        Pitch=.66f-.21f*tall;
         facadeHeight=(glass?.28f:0)+Math.Clamp(crown*.45f,.13f,.82f);
     }
 
@@ -151,11 +151,16 @@ public partial class WorldView
         var aim=Look+Vector3.Up*followHeight;
         float reach=radius*MathF.Cos(elevation);
         var eye=aim+new Vector3(MathF.Sin(angle)*reach,MathF.Sin(elevation)*radius,MathF.Cos(angle)*reach);
-        float floor=Math.Max(0,Landscape.Height(eye.X,eye.Z,v.S.Seed))+Rise(eye.X,eye.Z)+1.5f;
+        float minimum=Follow?1.5f:Mathf.Lerp(.29f,1.5f,Mathf.SmoothStep(1.35f,4f,radius));
+        float floor=Math.Max(0,Landscape.Height(eye.X,eye.Z,v.S.Seed))+Rise(eye.X,eye.Z)+minimum;
         // Roof clearance is a constraint on the eye only. It never writes back into
         // the desired orbit or pans the farm sideways when passing a chimney.
         foreach(var site in v.S.Sites){
             if(!site.Solid)continue;
+            // A greenhouse faded for inspection no longer forces the camera
+            // above its ridge. The other roofs still constrain the orbit.
+            if(site.Id==closeBed&&site.Kind=="glass"&&radius<8.5f&&
+                Look.DistanceSquaredTo(Locate(site) with {Y=Look.Y})<=3.61f)continue;
             float x=Math.Max(0,Math.Abs(eye.X-(float)site.X)-site.W*.5f-.55f);
             float z=Math.Max(0,Math.Abs(eye.Z-(float)site.Z)-site.D*.5f-.55f);
             if(site.Angled){
@@ -178,7 +183,7 @@ public partial class WorldView
             float width=Math.Clamp((top-eye.Y)*.88f,1.8f,6f);
             if(d>=width*width)continue;
             float t=1-MathF.Sqrt(d)/width;
-            float baseY=Math.Max(1.5f,eye.Y);
+            float baseY=Math.Max(minimum,eye.Y);
             floor=Math.Max(floor,Mathf.Lerp(baseY,top,t*t*(3-2*t)));
         }
         float lift=Math.Max(0,floor-eye.Y);
