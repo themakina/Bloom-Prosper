@@ -105,12 +105,28 @@
       "supplement": [
         "Betrieb-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "526f124ad33c994addc5c7432e7efde66429d8788832a7db7319d95aefb8e73f",
+      "results": "67c309e9a65c8fdb1b027f0bbea7db601d70a371a4073ab77ea10adcd1cecd2f",
+      "supplement": [
+        "Dorfschau-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "441b14eb4d67a1c005e48188ec5e7145f4e224d15f73a556f60322eda0bbc9e8",
+      "results": "cf999742f77d9327a21868fb78cbbcebea075dc62b1c3ee42afcf4cbffccea87",
+      "supplement": [
+        "Personal-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "526f124ad33c994addc5c7432e7efde66429d8788832a7db7319d95aefb8e73f",
-  "results": "67c309e9a65c8fdb1b027f0bbea7db601d70a371a4073ab77ea10adcd1cecd2f",
+  "code": "cbead7c235d8c639e89a1862ab6f1773e1eaaaee0163211ce93d17b3ab0a4081",
+  "results": "771274e1971e2fee3152e8f5bc04b42fb323a9f645f3aa1f3a283dc4fc4790ff",
   "supplement": [
-    "Dorfschau-Linux.txt"
+    "Kaufmenge-Linux.txt"
   ]
 }

@@ -359,10 +359,9 @@ public partial class Person : Node3D
     internal bool HandlingSample=>previousAction=="water_sample"&&implement.Visible;
     internal bool FillingCan=>previousAction=="fill"&&can.Visible;
     internal bool HandlingCrop=>previousAction=="harvest"&&implement.Visible;
-    internal void HarvestCargo(Valley v){
-        var ids=v.S.Payload;
+    internal void HarvestCargo(Valley v)=>MixedCargo(v,v.S.Payload,v.LoadLimit>Valley.HandLimit);
+    internal void MixedCargo(Valley v,List<int>? ids,bool big){
         int n=ids?.Count??0,id=n>0?ids![^1]:0;
-        bool big=v.LoadLimit>Valley.HandLimit;
         basketScale=big?1.19f:1;
         if(loadedKind=="mixed"&&lotCount==n&&lastLot==id)return;
         lotCount=n;lastLot=id;
