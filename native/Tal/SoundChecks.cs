@@ -3,7 +3,8 @@ using Godot;
 namespace Tal;
 
 // Game check for music, ambience, work and signal sounds: `--tal-check --tal-klang`.
-// It runs without a sound card. It checks what is started, where and how loud.
+// It runs without a sound card. It checks what is started, where and how loud, and measures at the mixer
+// that a placed source keeps its high tones.
 // How it sounds to a person stays a matter of listening.
 public partial class Main
 {
@@ -133,7 +134,14 @@ public partial class Main
         Must(Audio.Heard!.Storm>.4f&&Audio.HeardThunder>thunder,"Donner im Gewitter");
         Moment(1,12,"sun");thunder=Audio.HeardThunder;Hear(70);
         Must(Audio.HeardThunder==thunder&&Audio.Heard!.Storm==0,"Kein Donner bei Sonne");
-        GD.Print($"OK KLANGKULISSE · Sommernacht am Teich, Abstand, Regen am Gewächshaus und in der Regentonne, Bienen, {dawn} Rufe von {kinds} Vogelarten im Morgenchor gegen {winter} am verschneiten Wintermittag, Donner nur im Gewitter, Pause und Stummschaltung");
+        // Nobody listens in a check run, so the mixer is asked what a place hands over.
+        float[] arrived=new float[2];
+        foreach(int f in PlacedTones(arrived))yield return f;
+        Must(Mathf.Abs(arrived[0])<1&&Mathf.Abs(arrived[1])<1,$"Orte erreichen das Mischpult unverfälscht {arrived[0]:0.0}/{arrived[1]:0.0} dB");
+        var spots=Audio.GetChildren().OfType<AudioStreamPlayer3D>().Where(spot=>!spot.Name.ToString().StartsWith("Dorfweg",StringComparison.Ordinal)).ToArray();
+        Must(spots.Length==13&&spots.All(spot=>spot.AttenuationFilterDb==0&&spot.AttenuationFilterCutoffHz>=20500&&
+            spot.AttenuationModel==AudioStreamPlayer3D.AttenuationModelEnum.Disabled),"Alle Orte und Rufe ohne Entfernungsfilter");
+        GD.Print($"OK KLANGKULISSE · Sommernacht am Teich, Abstand, Regen am Gewächshaus und in der Regentonne, Bienen, {dawn} Rufe von {kinds} Vogelarten im Morgenchor gegen {winter} am verschneiten Wintermittag, Donner nur im Gewitter, Pause und Stummschaltung, tiefer und hoher Ton eines Ortes am Mischpult gemessen ({arrived[0]:+0.0;-0.0;0.0} und {arrived[1]:+0.0;-0.0;0.0} dB zum Soll)");
 
         // Work and signals.
         signals=Audio.HeardSignals;
@@ -187,5 +195,44 @@ public partial class Main
         Must(Audio.Played==2,"Zwei Stücke");
         LoadWorld(Example());yield return 0;
         GD.Print($"OK SAISONMUSIK · „{titles[0]}“ am Frühlingstag und „{titles[1]}“ am Herbstabend im Nebel erzeugt und abgespielt, Pause bei Fenster im Hintergrund, keine Musik bei ausgeschaltetem Schalter");
+    }
+
+    // A low and a high tone go through a perch to a bus of their own. Both must arrive at the level that
+    // was set. The engine treats a quiet placed source as a distant one and would take most of the high
+    // tone away, and with it nearly all birdsong. Each entry is the distance to the set level in decibels.
+    IEnumerable<int> PlacedTones(float[] arrived)
+    {
+        const int rate=44100;
+        const float volume=-28;
+        var perch=Audio.GetNode<AudioStreamPlayer3D>("Ruf0");
+        var eye=GetViewport().GetCamera3D();
+        AudioServer.AddBus();
+        int bus=AudioServer.BusCount-1;
+        AudioServer.SetBusName(bus,"Messung");AudioServer.SetBusSend(bus,"Master");
+        var tap=new AudioEffectCapture{BufferLength=1};
+        AudioServer.AddBusEffect(bus,tap);
+        int[] tones=[500,6000];
+        for(int n=0;n<tones.Length;n++){
+            var bytes=new byte[rate*2];
+            for(int i=0;i<rate;i++)
+                System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(i*2),(short)(MathF.Sin(MathF.Tau*tones[n]*i/rate)*.5f*32767));
+            perch.Stop();
+            perch.Stream=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=rate,Data=bytes,
+                LoopMode=AudioStreamWav.LoopModeEnum.Forward,LoopEnd=rate};
+            perch.Bus="Messung";perch.PitchScale=1;perch.VolumeDb=volume;
+            if(eye!=null)perch.GlobalPosition=eye.GlobalPosition-eye.GlobalBasis.Z*10;
+            perch.Play();
+            // The mixer runs in real time, the check does not. The tone settles, then a fifth of a second is taken.
+            for(int i=0;i<30;i++){OS.DelayMsec(5);yield return 0;}
+            tap.ClearBuffer();
+            for(int i=0;i<400&&tap.GetFramesAvailable()<8192;i++){OS.DelayMsec(5);yield return 0;}
+            var frames=tap.GetBuffer(tap.GetFramesAvailable());
+            double power=0;
+            foreach(var frame in frames)power+=frame.X*frame.X+frame.Y*frame.Y;
+            // Both ears together carry the power of the tone, wherever the place lies.
+            arrived[n]=frames.Length==0?-99:(float)(10*Math.Log10(power/frames.Length+1e-12)-(20*Math.Log10(.5/Math.Sqrt(2))+volume));
+        }
+        perch.Stop();perch.Stream=null;perch.Bus=FarmAudio.NatureBus;
+        AudioServer.RemoveBus(bus);
     }
 }
