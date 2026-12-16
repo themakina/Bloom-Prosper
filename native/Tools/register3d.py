@@ -50,6 +50,10 @@ EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux
 LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
 EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
+# Local wind field, plant mechanics and wind load: the complete core and client runs share their own
+# Linux log, written anew with the plant mechanics. Wind-Linux.txt stays as the record of the earlier code.
+LOG.update(Windkern='Pflanzenwind-Linux',Windkarte='Pflanzenwind-Linux')
+EVIDENCE.update(Windkern='Ortswind und Windlast im Linux-Kern')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):
