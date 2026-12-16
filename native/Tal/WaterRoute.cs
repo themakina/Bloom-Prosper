@@ -27,10 +27,10 @@ public partial class Hud
         T(invalid?"Menge ungültig":note,Left+13,269,Span-26,16,Ice);
         T(invalid?"Korrigieren oder mit + / − anpassen":after,Left+13,293,Span-26,15,Sub);
         void Legacy(int n){App.IrrigationLitres=null;App.IrrigationGoal=n;}
-        Button(Left,326,166,35,"Nach Bedarf",()=>Legacy(0),!fine&&target==0,size:16);
-        Button(Left+175,326,172,35,"Voll gießen",()=>Legacy(100),!fine&&target==100,size:16);
-        Button(Left,369,166,35,"Exakt bis Bedarf",()=>App.IrrigationLitres=0,dose==0,size:16);
-        Button(Left+175,369,172,35,"Liter je Beet",()=>App.IrrigationLitres=1,dose>0,size:16);
+        ChoiceButton(Left,326,166,35,"Nach Bedarf",()=>Legacy(0),!fine&&target==0,size:16);
+        ChoiceButton(Left+175,326,172,35,"Voll gießen",()=>Legacy(100),!fine&&target==100,size:16);
+        ChoiceButton(Left,369,166,35,"Exakt bis Bedarf",()=>App.IrrigationLitres=0,dose==0,size:16);
+        ChoiceButton(Left+175,369,172,35,"Liter je Beet",()=>App.IrrigationLitres=1,dose>0,size:16);
         if(fine){
             bool valid=MeasureField("water.litres",Left,416,Span,dose!.Value,0,10,Unit.Litre,n=>App.IrrigationLitres=n,
                 "0 passt die Menge am Beet an. Maximal bis zur Sättigung.");
@@ -40,7 +40,7 @@ public partial class Hud
                 hint:"Gilt für neue Aufträge mit der Kanne. Bäume behalten ihre eigene Wurzelgabe.");
             T("0 % = Bedarf. Auf ganze Liter aufgerundet.",Left,475,Span,15,Green);
         }
-        Button(Left,488,Span,32,App.Overlay=="water"?"Bodenfeuchte ausblenden":"Alle Beete vergleichen",()=>App.Overlay=App.Overlay=="water"?"":"water",App.Overlay=="water",size:16,control:"Gießvergleich",advice:"Zeigt Feuchte und geplante Liter je Beet. Bäume erhalten ihre eigene Wurzelgabe.");
+        SwitchButton(Left,488,Span,32,App.Overlay=="water"?"Bodenfeuchte ausblenden":"Alle Beete vergleichen",()=>App.Overlay=App.Overlay=="water"?"":"water",App.Overlay=="water",size:16,control:"Gießvergleich",advice:"Zeigt Feuchte und geplante Liter je Beet. Bäume erhalten ihre eigene Wurzelgabe.");
         if(GardenRun.Suitable(V))Button(Left,528,Span,43,"Gartenroute prüfen",PlanGarden,true,size:17);
         else Button(Left,528,Span,43,"Morgenrunde planen",()=>OpenMorning(),true,size:17,
             advice:"Prüfe den Wasserbedarf aller Beete. Die Runde hat ein eigenes Gießziel.");
@@ -70,10 +70,10 @@ public partial class Hud
             Meter(Left,356,Span,after*.01,Green);
             T($"Bedarf {Planting.For(tile).Water} %   ·   {Litres(leg.Applied)} geplant   ·   mind. {Litres(run.MinimumLitres(stop))}",Left,380,Span,16,Green);
         }else T("Wähle ein Beet auf der Route.",Left,352,Span,17,Ink);
-        Button(Left,400,166,35,"Offene Beete",()=>individual=false,
-            blocked:(count>1)?null:"Keine weiteren offenen Beete in diesem Auftrag.",primary:!one,size:16);
-        Button(Left+175,400,172,35,"Nur dieses Beet",()=>individual=true,
-            blocked:(edit&&count>1)?null:"Wähle ein einzelnes Beet in einem Auftrag mit mehreren Beeten.",primary:one,size:16);
+        ChoiceButton(Left,400,166,35,"Offene Beete",()=>individual=false,
+            blocked:(count>1)?null:"Keine weiteren offenen Beete in diesem Auftrag.",selected:!one,size:16);
+        ChoiceButton(Left+175,400,172,35,"Nur dieses Beet",()=>individual=true,
+            blocked:(edit&&count>1)?null:"Wähle ein einzelnes Beet in einem Auftrag mit mehreren Beeten.",selected:one,size:16);
         void Set(int n){
             if(!run.SetWaterTarget(n,one?stop:null))return;
             advice="";
@@ -85,10 +85,10 @@ public partial class Hud
             int target=targets.Length==1&&targets[0].DoseLitres==null?targets[0].WaterTarget??100:-1;
             decimal? fine=targets.Length==1?targets[0].DoseLitres:null;
             void Exact(decimal n){if(run.SetLitres(n,one?stop:null))advice="";}
-            Button(Left,442,166,32,"Nach Bedarf",()=>Set(0),target==0,size:16);
-            Button(Left+175,442,172,32,"Voll gießen",()=>Set(100),target==100,size:16);
-            Button(Left,480,166,32,"Exakt bis Bedarf",()=>Exact(0),fine==0,size:16);
-            Button(Left+175,480,172,32,"Liter je Beet",()=>Exact(1),fine>0,size:16);
+            ChoiceButton(Left,442,166,32,"Nach Bedarf",()=>Set(0),target==0,size:16);
+            ChoiceButton(Left+175,442,172,32,"Voll gießen",()=>Set(100),target==100,size:16);
+            ChoiceButton(Left,480,166,32,"Exakt bis Bedarf",()=>Exact(0),fine==0,size:16);
+            ChoiceButton(Left+175,480,172,32,"Liter je Beet",()=>Exact(1),fine>0,size:16);
             if(fine!=null)valid=MeasureField("route.litres",Left,519,Span,fine.Value,0,10,Unit.Litre,Exact,"0 = bis zum Bedarf.");
             else if(target<0)T("Verschiedene Ziele · Vorgabe wählen",Left,537,Span,16,Ink);
             else RangeField("water.target","Ziel ab",Left,519,Span,target,0,100,Set,"%",
@@ -100,11 +100,11 @@ public partial class Hud
                 stop=0;individual=false;
                 advice=$"Bedarf gedeckt · {old-run.Stops.Count} ausgelassen";
             }else advice="Zu wenig Wasser für ein ganzes Beet.";
-        },true,size:16);
+        },false,size:16);
         else T($"Kanne {Litres(S.Water.Can)}   ·   Brunnen {Litres(S.Water.Well)}",Left,585,Span,16,Ink,true);
         T(!valid?"Bitte 0 bis 10 l mit bis zu zwei Dezimalstellen.":advice!=""?advice:ready<count?"Ein Teil bleibt unter dem Pflanzenbedarf.":"Erst Übernehmen ändert den Auftrag.",Left,623,Span,15,!valid||ready<count?Rust:Green);
         Button(Left,641,133,44,"Zur Route",()=>dosing=false,size:16);
-        Button(Left+143,641,204,44,"Übernehmen",()=>{
+        ConfirmButton(Left+143,641,204,44,"Übernehmen",()=>{
             if(App.Act(run.Apply(V)))App.Open("jobs");
         },
             blocked:(run.Changed&&valid)?null:!valid?"Prüfe die Wassermenge.":"Die Menge entspricht schon dem Auftrag.",primary:true);

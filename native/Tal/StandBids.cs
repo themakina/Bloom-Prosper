@@ -65,6 +65,11 @@ public partial class Hud
             T("Zu- und Abschläge in Prozentpunkten",1020,204,394,16,Fade,false,false,true);
         T(valid?auto?"Ohne Vorgabe bietet jeder Haushalt seinen individuellen Preis.":"Jede Zusage gilt für die gesamte Menge. Preise in Euro je Stück.":"Gib einen positiven Preis mit höchstens zwei Nachkommastellen ein.",620,241,780,17,valid?Fade:Rust);
         if(standBids.Count==0)Hint("Diese Charge ist für eine andere Arbeit vorgemerkt. Wähle im Handel eine andere Ware.",623,305,692,Fade,20,29);
+        // Mehrere Gebote, eine Haupthandlung: Es führt dasselbe Gebot wie unter „Bestes Angebot“.
+        int leadBuyer=0;decimal top=-1;double quick=0;
+        foreach(var bid in standBids)if(personal.GetValueOrDefault(bid.Person) is {} o&&(o.Price>top||o.Price==top&&o.Minutes<quick)){
+            top=o.Price;quick=o.Minutes;leadBuyer=bid.Person;
+        }
         int row=0;
         foreach(var bid in standBids){
             int y=272+128*row++;
@@ -83,7 +88,7 @@ public partial class Hud
                 if(offer!=null&&App.Act(V.Ship(offer))){App.Open("");View.Track(offer.Staff?V.Helper:V.Player);}
                 else stallSignature=null;
             },
-                blocked:(offer!=null)?null:"Derzeit kein gültiges Gebot. Prüfe Menge, Preis und Käuferbudget.",primary:true,size:17,control:"Zusage "+bid.Person);
+                blocked:(offer!=null)?null:"Derzeit kein gültiges Gebot. Prüfe Menge, Preis und Käuferbudget.",primary:bid.Person==leadBuyer,size:17,control:"Zusage "+bid.Person);
             Button(1180,y+61,228,43,"Verhandeln",()=>BeginTalk(stall.Id,bid.Person,unit),
                 blocked:!valid?"Preis prüfen. Leer lassen oder einen gültigen Stückpreis eingeben.":
                     !V.Policy("market").CanRead?"Spielmenü → Bloom Intelligence → Bloom Market einschalten.":null,

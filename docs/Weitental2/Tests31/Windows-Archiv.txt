@@ -1,7 +1,9 @@
+Bloom & Prosper 1.0.0.0 · 16.12.2026 · Windows-Paket unter Linux x64 mit Godot 4.5.1 .NET exportiert · unter Windows nicht gestartet
+Spielcode 057ed1408dbe568fd14b2a5439ac661bc55f19f0b1fd4eb58606904d780dff1d
 OK Materialquellen · 30 CC0-Sätze mit Import, Kanalbelegung und eindeutigen Daten
 OK Poly Haven · 7 glTF-Modelle mit LOD und 3 HDR-Panoramen
 OK Oberflächen · 124 Texturen samt S3TC-Import im Windows-Paket
 OK Windows x64 · PE32+ · PCK · drei Spielassemblies · .NET · Lizenzen
-OK ZIP · 202 Einträge · CRC · 278436158 Bytes
+OK ZIP · 202 Einträge · CRC · 275788520 Bytes
 OK Inhalt bytegleich mit Exportverzeichnis
-SHA256 9bbec59eccdddfc7765217b4cb8e1517f48e482393f23ee2d206815215da7c7d Bloom-Prosper-0.2.0.31-Windows-x64.zip
+SHA256 cc317430083d7812f9a7b52da07ce9fda7d380a8bb6de543deb5d2c001c9ee70 Bloom-Prosper-1.0.0.0-Windows-x64.zip

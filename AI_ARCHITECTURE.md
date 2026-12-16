@@ -21,7 +21,7 @@ Bei Erweiterungen zuerst die zulässigen Aktionen im [gemeinsamen Rahmen](native
 
 ## Acht Bereiche mit eigenen Entscheidungen
 
-In Entwicklung auf main. Jeder der acht Bereiche hat eine eigene Entscheidung, die das Spiel verändert. Überall gilt derselbe Ablauf: Der Kern stellt die erlaubten Alternativen zusammen und wählt selbst eine davon. Ein lokales Sprachmodell darf diese Wahl nur durch eine andere erlaubte Alternative ersetzen. Gebucht wird ausschließlich über den Fachbefehl des Kerns, der Besitz, Zeit, Vorrat und den aktuellen Zustand erneut prüft. Ohne Modell, bei Überlast, Zeitlimit oder ungültiger Antwort bleibt der Vorschlag des Kerns stehen.
+Seit 1.0.0.0. Jeder der acht Bereiche hat eine eigene Entscheidung, die das Spiel verändert. Überall gilt derselbe Ablauf: Der Kern stellt die erlaubten Alternativen zusammen und wählt selbst eine davon. Ein lokales Sprachmodell darf diese Wahl nur durch eine andere erlaubte Alternative ersetzen. Gebucht wird ausschließlich über den Fachbefehl des Kerns, der Besitz, Zeit, Vorrat und den aktuellen Zustand erneut prüft. Ohne Modell, bei Überlast, Zeitlimit oder ungültiger Antwort bleibt der Vorschlag des Kerns stehen.
 
 | Bereich | Entscheidung | Aktion | Was der Kern festhält |
 | --- | --- | --- | --- |

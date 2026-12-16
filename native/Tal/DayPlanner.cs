@@ -70,7 +70,8 @@ public partial class Hud
         T(V.DayPlan?.Caption??"Üblicher Tagesablauf",181,336,380,19,Sub);
         for(int i=0;i<Desk.Length;i++){
             var entry=Desk[i];
-            Button(181,372+i*68,406,54,entry.Label,()=>PlanDecision(entry.Action),dayProposal!=null&&deskAction==entry.Action,advice:entry.Tip);
+            // Der geöffnete Vergleich ist eine Auswahl. Die Haupthandlung bleibt das Bestätigen rechts.
+            ChoiceButton(181,372+i*68,406,54,entry.Label,()=>PlanDecision(entry.Action),dayProposal!=null&&deskAction==entry.Action,advice:entry.Tip);
         }
         if(dayProposal is not {} t){
             T("Eine Entscheidung auswählen",658,290,758,25,Ink,false,true);
@@ -83,8 +84,9 @@ public partial class Hud
         var policy=V.Policy(t.Spec.Module);
         bool tour=t.Spec.Id==DispatchPlanner.Key;
         T(desk.Title??DecisionNames.Title(t.Spec.Id),658,283,tour?480:718,27,Ink,false,true);
-        if(tour)Button(1160,261,270,42,t.Ask.Helper?"Mira liefert":"Du lieferst selbst",()=>{App.Staff=!t.Ask.Helper;PlanDecision(DispatchPlanner.Key);},
-            blocked:V.Shift||t.Ask.Helper?null:"Mira hat heute keine Schicht.",size:16,control:"Tour Person",advice:"Wechselt, wer die Tour übernimmt, und vergleicht neu.");
+        if(tour)SwitchButton(1160,261,270,42,"Mira liefert",()=>{App.Staff=!t.Ask.Helper;PlanDecision(DispatchPlanner.Key);},
+            blocked:V.Shift||t.Ask.Helper?null:"Mira hat heute keine Schicht.",on:t.Ask.Helper,size:16,control:"Tour Person",
+            advice:t.Ask.Helper?"Mira übernimmt die Tour. Ausgeschaltet lieferst du selbst, der Vergleich wird neu gerechnet.":"Du lieferst selbst. Eingeschaltet übernimmt Mira die Tour, der Vergleich wird neu gerechnet.");
         Hint(t.Available?t.State.Condition:t.State.Block+" "+t.State.Next,658,332,760,t.Available?Green:Rust,17,23);
         if(!t.Available)return;
         bool waiting=suggestion!=null;
@@ -92,8 +94,9 @@ public partial class Hud
         foreach(var option in t.State.Options){
             bool pick=option.Id==t.Selected,own=t.Spec.Own&&!pick&&!waiting;
             string head=Head(option.Label),detail=head.Length<option.Label.Length?option.Label[(head.Length+3)..]:"";
-            Box(655,y,774,step-6,pick?Pine:new Color("e4eee7"),10);
-            if(pick)Frame(new(655,y,774,step-6),Ochre,10,2);
+            // Auswahl wie in allen Listen: hellere Platte und Messingmarke.
+            Box(655,y,774,step-6,pick?Botanical.Hover:new Color("e4eee7"),10);
+            if(pick)Box(657,y+(step-30)*.5f,3,24,Botanical.Brass,2);
             if(detail=="")T(head,670,y+(step-6)*.5f,580,17,pick?Milk:Ink);
             else{
                 T(head,670,y+16,580,17,pick?Milk:Ink);
@@ -115,7 +118,7 @@ public partial class Hud
         Hint(t.State.Reason+" "+t.Spec.Risk+".",662,703,757,Fade,15,20);
         string? block=!policy.CanOrder?"Unter Bereiche den Modus und die Auftragsfreigabe prüfen.":
             StartsWork(t)&&!V.Policy("logistics").CanOrder?"Bloom Logistics erlaubt keine Aufträge.":null;
-        Button(662,752,430,49,ConfirmLabel(t),()=>ConfirmDecision(t),blocked:block,primary:true,advice:t.Spec.Cost);
+        ConfirmButton(662,752,430,49,ConfirmLabel(t),()=>ConfirmDecision(t),blocked:block,primary:true,advice:t.Spec.Cost);
         Button(1113,752,315,49,"Freigabe prüfen",()=>{ClearPlanner();mindTab=0;mindQuery="";SelectModule(t.Spec.Module);});
     }
 }

@@ -91,18 +91,17 @@ public partial class Hud
             int y=281+row++*51,id=l.Trade?0:l.Id;
             bool selected=id==bankLine;
             var rect=new Rect2(169,y,438,47);
-            Box(169,y,438,47,selected?Pine:Hot(rect)?Mint:bankRow,10);
+            RowCard(rect,"Saatposten "+id,()=>SelectLine(id),selected);
             Icon(bankCrop,197,y+24,36);
             T(V.StrainName(l),224,y+15,236,17,selected?Milk:Ink,false,true);
             T(Valley.Standing(l)+$"   ·   {l.Stability} %",224,y+35,250,14,selected?Sub:Fade);
             int stock=l.Trade?V.TradeStock(bankCrop):l.Seeds;
             T("× "+stock,470,y+15,122,17,selected?Ochre:stock>0?Ink:Fade,false,false,true);
             T(chosen==id?(l.Trade?"Nach Vorrat":"Aussaat gewählt"):l.Trade?"":Valley.RarityName(l.Rarity),478,y+35,114,14,selected?Ochre:Green,false,false,true);
-            hits.Add((rect,()=>SelectLine(id),"Saatposten "+id));
         }
-        Button(169,741,130,42,"Zurück",()=>bankPage--,blocked:bankPage>0?null:"Du bist am Anfang der Liste.",control:"Linien zurück");
+        PageButton(169,741,130,42,"Zurück",()=>bankPage--,blocked:bankPage>0?null:"Du bist am Anfang der Liste.",control:"Linien zurück");
         T($"{bankPage+1} / {Math.Max(1,(rows.Count+BankRows-1)/BankRows)}",308,761,151,17,Ink,true);
-        Button(477,741,130,42,"Weiter",()=>bankPage++,blocked:(bankPage+1)*BankRows<rows.Count?null:"Es gibt keine weiteren Linien.",control:"Linien weiter");
+        PageButton(477,741,130,42,"Weiter",()=>bankPage++,blocked:(bankPage+1)*BankRows<rows.Count?null:"Es gibt keine weiteren Linien.",control:"Linien weiter");
 
         Box(639,187,788,137,Pine,19);
         Icon(bankCrop,701,254,89);
@@ -111,16 +110,17 @@ public partial class Hud
         T("Herkunft   ·   "+V.Origin(line),760,293,641,15,Ochre);
         bool active=chosen==bankLine;
         int free=V.FreeOf(bankCrop,bankLine);
-        Button(1204,205,197,40,active?(line.Trade?"Aussaat nach Vorrat":"Für Aussaat gewählt"):line.Trade?"Nach Vorrat säen":"Für Aussaat wählen",
+        // Der gewählte Saatposten ist eine dauerhafte Auswahl und trägt deshalb die Auswahlmarke, nicht die Farbe der Haupthandlung.
+        ChoiceButton(1204,205,197,40,active?(line.Trade?"Aussaat nach Vorrat":"Für Aussaat gewählt"):line.Trade?"Nach Vorrat säen":"Für Aussaat wählen",
             ()=>App.Act(V.ChooseSeed(bankCrop,active?0:bankLine)),
             blocked:!line.Trade&&line.Seeds==0?$"Von {V.StrainName(line)} liegt keine Saat in der Saatgutbank. Saat gewinnst du an einem samenreifen Beet dieser Linie.":null,
-            primary:active,dark:true,size:16,control:"Saat wählen",
+            selected:active,dark:true,size:16,control:"Saat wählen",
             advice:line.Trade?"Ohne Wahl nimmt die Aussaat zuerst Handelssaat, danach den ältesten eigenen Saatposten.":
                 active?"Ein weiterer Klick hebt die Wahl auf. Dann folgt die Aussaat wieder dem Vorrat.":"Das nächste Beet dieser Kultur wird mit diesem Saatposten bestellt.");
         T(Portions(free)+" frei",1204,262,197,15,Sub,true);
         for(int i=0;i<bankTabs.Length;i++){
             int tab=i;
-            Button(639+i*199,336,191,40,bankTabs[i],()=>bankTab=tab,bankTab==i,size:17,control:"Zucht "+bankTabs[i]);
+            TabButton(639+i*199,336,191,40,bankTabs[i],()=>bankTab=tab,bankTab==i,size:17,control:"Zucht "+bankTabs[i]);
         }
         switch(bankTab){
             case 1:PedigreeTab(line);break;
@@ -173,10 +173,9 @@ public partial class Hud
             foreach(var t in beds.Take(2)){
                 int y=668+n++*24,id=t.Id;
                 var rect=new Rect2(1043,y,384,22);
-                Box(1043,y,384,22,Hot(rect)?Mint:bankRow,6);
+                RowCard(rect,"Beet der Linie "+id,()=>App.Inspect(id,true),radius:6);
                 T($"Beet {id}   ·   {Spacing(t.Density)}   ·   Feuchte {V.Game.Moisture(t)} %   ·   "+(t.Weed?"Unkraut   ·   ":"")+
                     (t.Exposure>0?$"Stress {t.Exposure}/2   ·   ":"")+"Güte "+Valley.Content.Quality[V.Game.Grade(t)],1051,y+11,368,14,Ink);
-                hits.Add((rect,()=>App.Inspect(id,true),"Beet der Linie "+id));
             }
             // In a dry spell the line shows here how its hardiness counts the stress days of its hardest hit bed.
             var dry=beds.OrderByDescending(t=>V.History(t)?.Thirst??0).ThenBy(t=>t.Id).First();
@@ -221,7 +220,8 @@ public partial class Hud
             float h=two?46:Math.Min(32,span-4),y=mid-h/2;
             var rect=new Rect2(x,y,185,h);
             bool link=!root&&!gone;
-            Box(x,y,185,h,root?Pine:gone?new("e2e6df"):link&&Hot(rect)?Mint:bankRow,8);
+            if(link)RowCard(rect,"Ahn "+id,()=>SelectLine(s!.Trade?0:s.Id),radius:8);
+            else Box(x,y,185,h,root?Botanical.Hover:new("e2e6df"),8);
             Box(x+5,y+5,4,h-10,role==2?Ochre:Green,2);
             string name=gone?$"Linie {id}":V.StrainName(s!);
             if(two){
@@ -230,10 +230,6 @@ public partial class Hud
                 T(gone?"ausgetragen":s!.Trade?"":$"{s.Stability} %",x+100,y+14,79,13,root?Sub:Fade,false,false,true);
                 T(name,x+16,y+33,163,16,root?Milk:Ink,false,true);
             }else T(name,x+16,mid,163,15,root?Milk:gone?Fade:Ink,false,true);
-            if(link){
-                int target=s!.Trade?0:s.Id;
-                hits.Add((rect,()=>SelectLine(target),"Ahn "+id));
-            }
             if(gone||depth==SeedBank.Ancestors||s!.Dam==0)return;
             var dam=V.Line(s.Dam);
             var sire=s.Sire>0?V.Line(s.Sire):null;
@@ -278,14 +274,14 @@ public partial class Hud
             bankLogFits&=Body.GetStringSize(note.Text,fontSize:13).X<=458;
             var rect=new Rect2(639,y,788,30);
             var target=V.Line(note.Line) is {Founder:false} known&&known.Id!=bankLine?known:null;
-            Box(639,y,788,30,target!=null&&Hot(rect)?Mint:bankRow,7);
+            if(target!=null)RowCard(rect,"Zuchtnotiz "+note.Line,()=>{bankCrop=target.Crop;SelectLine(target.Id);},radius:7);
+            else Box(639,y,788,30,bankRow,7);
             T($"Tag {note.Day}",653,y+15,74,15,Green);
             T((note.Crop==""?"":Valley.Content.Goods[note.Crop].Name+" ")+note.Name,735,y+15,215,15,Ink,false,true);
             T(note.Text,960,y+15,458,14,Ink);
-            if(target!=null)hits.Add((rect,()=>{bankCrop=target.Crop;SelectLine(target.Id);},"Zuchtnotiz "+note.Line));
         }
-        Button(645,741,150,42,"Neuere",()=>bankLogPage--,blocked:bankLogPage>0?null:"Das sind die neuesten Einträge.",size:16,control:"Zuchtnotizen neuer");
-        Button(805,741,150,42,"Ältere",()=>bankLogPage++,blocked:bankLogPage+1<pages?null:"Es gibt keine älteren Einträge.",size:16,control:"Zuchtnotizen älter");
+        PageButton(645,741,150,42,"Neuere",()=>bankLogPage--,blocked:bankLogPage>0?null:"Das sind die neuesten Einträge.",size:16,control:"Zuchtnotizen neuer");
+        PageButton(805,741,150,42,"Ältere",()=>bankLogPage++,blocked:bankLogPage+1<pages?null:"Es gibt keine älteren Einträge.",size:16,control:"Zuchtnotizen älter");
         T($"Seite {bankLogPage+1} von {pages}   ·   {(notes.Count==1?"1 Eintrag":notes.Count+" Einträge")}   ·   das Buch behält die letzten {SeedBank.History}",969,762,452,15,Fade,false,false,true);
     }
 
@@ -308,8 +304,8 @@ public partial class Hud
         if(donors.All(d=>d.Bed.Id!=bankFather))bankFather=0;
         void Pager(int x,int page,int count,Action<int> turn,string label){
             if(count<=CrossRows)return;
-            Button(x,414,34,30,"‹",()=>turn(page-1),blocked:page>0?null:"Du bist am Anfang der Liste.",size:19,control:label+" zurück");
-            Button(x+42,414,34,30,"›",()=>turn(page+1),blocked:(page+1)*CrossRows<count?null:"Es gibt keine weiteren Beete.",size:19,control:label+" weiter");
+            PageButton(x,414,34,30,"‹",()=>turn(page-1),blocked:page>0?null:"Du bist am Anfang der Liste.",size:19,control:label+" zurück");
+            PageButton(x+42,414,34,30,"›",()=>turn(page+1),blocked:(page+1)*CrossRows<count?null:"Es gibt keine weiteren Beete.",size:19,control:label+" weiter");
         }
         bankMotherPage=Math.Clamp(bankMotherPage,0,(mothers.Count-1)/CrossRows);
         bankFatherPage=Math.Clamp(bankFatherPage,0,Math.Max(0,(donors.Count-1)/CrossRows));
@@ -320,10 +316,9 @@ public partial class Hud
             int y=448+row++*49,id=t.Id;
             bool selected=id==bankMother,bloom=V.CanMother(t).Ok;
             var rect=new Rect2(639,y,384,45);
-            Box(639,y,384,45,selected?Pine:Hot(rect)?Mint:bankRow,10);
+            RowCard(rect,"Mutterbeet "+id,()=>{bankMother=id;bankFather=bankFatherPage=0;},selected);
             T($"Beet {id}   ·   {V.StrainName(V.StrainOf(t))}",653,y+14,356,16,selected?Milk:Ink,false,true);
             T(V.BloomState(t),653,y+33,356,14,selected?(bloom?Ochre:Sub):bloom?Green:Fade);
-            hits.Add((rect,()=>{bankMother=id;bankFather=bankFatherPage=0;},"Mutterbeet "+id));
         }
         T("Pollenspender   ·   zweites Beet derselben Art",1049,430,296,16,Ink,false,true);
         Pager(1351,bankFatherPage,donors.Count,p=>bankFatherPage=p,"Pollenspender");
@@ -334,13 +329,12 @@ public partial class Hud
             bool selected=id==bankFather;
             var sire=V.StrainOf(bed);
             var rect=new Rect2(1043,y,384,45);
-            Box(1043,y,384,45,selected?Pine:Hot(rect)?Mint:bankRow,10);
+            RowCard(rect,"Pollenbeet "+id,()=>bankFather=id,selected);
             T($"Beet {id}   ·   {Valley.Content.Goods[bed.Crop].Name} {V.StrainName(sire)}",1057,y+14,356,16,selected?Milk:Ink,false,true);
             // While the mother is not in flower every pair fails for her reason. Show what the donor itself would allow.
             string note=seed.Ok?(check.Ok?"Blüht heute   ·   als Pollenspender möglich":check.Message):
                 bed.Crop!=bankCrop?"Andere Art   ·   kreuzt sich nicht":sire.Trade==dam.Trade&&(sire.Trade||sire.Id==dam.Id)?"Dieselbe Linie wie die Mutter":V.BloomState(bed);
             T(note,1057,y+33,356,14,seed.Ok&&check.Ok?(selected?Ochre:Green):selected?Sub:seed.Ok?Rust:Fade);
-            hits.Add((rect,()=>bankFather=id,"Pollenbeet "+id));
         }
         var pair=bankFather==0?default:V.CanCross(mother,bankFather);
         string? blocked=!seed.Ok?seed.Message:bankFather==0?"Wähle rechts einen Pollenspender, der heute blüht.":pair.Ok?null:pair.Message;

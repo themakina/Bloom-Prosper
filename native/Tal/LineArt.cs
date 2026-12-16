@@ -1,22 +1,25 @@
 using Godot;
 namespace Tal;
 
-// Original 48-unit pen drawings. Rasterise the alpha mask once per size class,
-// then share the same texture between every state, tint, panel and resolution.
+// Eigene Federzeichnungen auf einem 48er-Raster. Jede Zeichnung besteht aus
+// einer Linie und, wo es eine geschlossene Form gibt, aus einem zarten Körper
+// für eine klare Silhouette. Kleine Größen nutzen kräftigere Striche und bei
+// den Werkzeugen eine vereinfachte Fassung. Je Größenstufe entsteht die Maske
+// einmal und wird danach für jeden Zustand, jede Farbe und Auflösung geteilt.
 internal sealed class LineArt
 {
     internal static readonly Dictionary<string,string> Paths=new(){
         ["leaf"]="M5 45Q23 29 30 12 M13 37C4 34 4 25 4 22Q14 25 13 37 M19 30Q17 17 10 5Q25 12 19 30 M26 20Q27 8 41 2Q39 16 26 20 M20 30Q30 18 44 24Q35 33 20 30 M13 38Q24 31 34 39Q22 43 13 38",
-        ["look"]="M13 34L5 25C2 21 6 18 10 20L16 25V6C16 1 23 1 23 6V20V16C23 11 30 12 30 17V21V18C30 14 36 15 36 19V23V21C36 17 42 19 42 23V32C41 37 38 39 36 43Q35 45 32 45H23Q20 45 19 43Z",
-        ["hoe"]="M17 31L36 5C39 1 44 5 41 9L22 32M31 12L35 15M6 29L28 36Q30 37 29 41L28 44L3 36L4 31Q4 29 6 29ZM14 31L16 27L23 29L22 34",
-        ["sow"]="M13 3L43 12L42 16L12 7ZM14 8L6 34L35 43L42 16M5 34L36 43L35 46L4 38ZM15 29Q17 16 32 19Q28 33 18 28M14 31L26 22M13 13L23 16",
-        ["water"]="M14 18Q24 15 36 18L38 39Q38 43 14 40ZM18 17C17 1 32 1 32 17M36 21C48 11 50 30 38 34M14 27L6 17L9 14L15 21M3 19L10 11M14 37Q26 39 38 37",
-        ["weed"]="M10 44C10 35 6 31 2 28Q11 28 16 36Q14 21 6 10Q18 16 22 32Q24 12 36 3Q29 16 29 28Q35 17 46 16Q34 25 32 37Q37 31 45 32Q39 36 37 44M19 11L17 4M39 10L43 6M2 19L6 22",
-        ["feed"]="M11 8Q23 4 38 8L35 12Q33 22 40 37C42 43 37 45 27 42Q22 41 15 44Q6 46 8 39Q14 24 11 8ZM11 9C10 3 35 2 38 8Q26 14 11 9M12 14Q23 18 35 13M16 35Q19 27 28 23M19 31Q18 21 32 20Q32 31 22 32",
-        ["harvest"]="M4 23H44L40 41Q25 46 8 41ZM3 19H45V23H3ZM11 24L14 41M20 24L21 43M28 24L27 43M37 24L34 42M6 32H42M10 18C3 11 13 4 18 11Q18 2 26 4Q33 5 31 12C38 5 47 13 39 19M17 18Q21 11 27 18M12 4L15 9M36 9L39 4",
-        ["build"]="M3 39L25 17L31 23L10 44Q7 46 3 41ZM20 8Q28 1 36 8L45 17L40 23L35 19L32 23L21 12L15 14L12 11ZM36 20L42 14M21 21L26 26M7 39L9 37",
-        ["land"]="M2 22L15 13L22 16L33 10L46 18M2 28Q11 21 19 22Q30 23 44 19M4 37L15 29L22 28L34 22M11 44L24 32M23 44L35 30M35 44L42 31L47 37",
-        ["shop"]="M4 16L10 6H38L44 16Q44 24 36 20Q32 25 28 20Q24 25 20 20Q16 25 12 20Q4 24 4 16ZM11 19L15 6M20 19L21 6M28 19L27 6M37 19L33 6M7 22V42H41V22M11 26H23V35H11ZM29 42V27H37V42M4 42H44",
+        ["look"]="M10 4L10 38.5L19 30.5L25.3 44.5L31 42L24.9 28.3L37 28.3Z",
+        ["hoe"]="M31 5L39.9 11.5M35.5 8.2L22.2 26.4M15.4 21.4L29.1 31.4L24.4 37.9Q19.7 44.4 11.1 41.8Q6 34.4 10.7 27.9Z",
+        ["sow"]="M10 8.6L33.8 5.7L38.2 41.4L14.4 44.3ZM10.9 15.5L34.7 12.6M25.7 37.9L24.5 28M24.7 30Q16.9 31.4 15.4 23.5Q23.3 22.1 24.7 30M24.5 28Q32.5 27.5 32 19.5Q24 20 24.5 28",
+        ["water"]="M17 19L35 19L35 38Q35 41 32 41L20 41Q17 41 17 38ZM17 35L7 21M3.5 23.5L10.5 18.5M35 23C45 23 45 37 35 37M21 19C21 10 31 10 31 19M4.5 29L4.5 31.5M9.5 31.5L9.5 34",
+        ["weed"]="M24 25Q18.5 14 24 4Q29.5 14 24 25M24 25Q13 24 6 13Q17.5 12.5 24 25M24 25Q35 24 42 13Q30.5 12.5 24 25M24 25Q26.5 31 23.5 36Q21.5 40.5 24.5 45M24.8 31L29 34M23 37L19 40M5 30L17 30M31 30L43 30",
+        ["feed"]="M18 7L30 7L28.5 13.5Q38 20.5 37 36Q36.5 43 24 43Q11.5 43 11 36Q10 20.5 19.5 13.5ZM19.5 13.5L28.5 13.5M24 37C17.5 34 17.5 27.5 20.5 23C27.5 25.5 29.5 31.5 24 37M24 37L22 28.5",
+        ["harvest"]="M5 22L43 22M8 22L11.5 38.5Q12.3 42 16 42L32 42Q35.7 42 36.5 38.5L40 22M13 22C13 3 35 3 35 22M9.8 30.5L38.2 30.5M18 22L18.6 42M24 22L24 42M30 22L29.4 42M18.5 22Q17 15.5 22 16Q24 12 27 15.5Q31.5 15 30 22",
+        ["build"]="M5 32L24 32L24 42L5 42ZM24 32L43 32L43 42L24 42M14.5 22L33.5 22L33.5 32L14.5 32ZM6.5 15.5L36.5 5L38.5 10.5L8.5 21Z",
+        ["land"]="M3 32L24 20.5L45 32L24 43.5ZM24 32L24 4M24 5L38 10.5L24 16.5",
+        ["shop"]="M5 18L10 7L38 7L43 18Q43 23.5 36.7 23.5Q30.4 23.5 30.4 18Q30.4 23.5 24 23.5Q17.6 23.5 17.6 18Q17.6 23.5 11.3 23.5Q5 23.5 5 18ZM9 24L9 42M39 24L39 42M9 33L39 33M5 42L43 42M17.6 18L19 7M30.4 18L29 7",
         ["home"]="M2 23L24 5L46 23M8 20V42H40V20M14 25H21V32H14ZM27 42V26H35V42M33 12V8H38V16",
         ["map"]="M3 13L16 7L31 14L45 7V35L31 42L16 35L3 42ZM16 7V35M31 14V42",
         ["supply"]="M4 14L21 6L44 11L28 20ZM4 14V36L28 42L44 33V11M28 20V42M4 22L28 28L44 20M11 11L35 16M10 29L21 32",
@@ -58,17 +61,73 @@ internal sealed class LineArt
         ["pin"]="M19 4L41 13L35 16L30 29L33 36L7 25L16 23L22 8ZM20 31L13 45",
         ["crop"]="M24 44V19M5 43H44M24 29Q2 33 4 13Q21 10 24 29M24 22Q23 3 44 4Q43 24 24 22M24 29L12 19M24 21L36 11",
         ["grade"]="M24 3L42 17L24 45L6 17ZM6 17H42M24 3L16 17L24 45L32 17Z",
-        ["compare"]="M4 13H40L31 4M44 35H8L17 44M4 19V29M44 19V29"
+        ["compare"]="M4 13H40L31 4M44 35H8L17 44M4 19V29M44 19V29",
+        ["arrow"]="M8 24L40 24M28 12L40 24L28 36",
+        ["arrowleft"]="M40 24L8 24M20 12L8 24L20 36",
+        ["up"]="M24 40L24 8M12 20L24 8L36 20",
+        ["down"]="M24 8L24 40M12 28L24 40L36 28",
+        ["open"]="M13 35L35 13M18 13L35 13L35 30",
+        ["shift"]="M24 6L42 25L32 25L32 41L16 41L16 25L6 25Z",
+        ["busy"]="M24 6A18 18 0 1 1 6 24",
+        ["dot"]="M24 14A10 10 0 1 1 23.9 14Z"
     };
-    readonly Dictionary<(string key,bool small),ImageTexture> masks=[];
-    internal Texture2D Get(string key,bool small){
-        if(masks.TryGetValue((key,small),out var mask))return mask;
-        var weight=small?"2.75":"2.04";
-        var fill=key is "more" or "leaf" or "drop"?"white":"none";
-        var svg=$"<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><path stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='{weight}' fill='{fill}' d='{Paths[key]}'/></svg>";
+    // Körper, die sich nicht aus geschlossenen Teilpfaden der Linie ergeben.
+    internal static readonly Dictionary<string,string> Bodies=new(){
+        ["look"]="M10 4L10 38.5L19 30.5L25.3 44.5L31 42L24.9 28.3L37 28.3Z",
+        ["hoe"]="M15.4 21.4L29.1 31.4L24.4 37.9Q19.7 44.4 11.1 41.8Q6 34.4 10.7 27.9Z",
+        ["sow"]="M10 8.6L33.8 5.7L38.2 41.4L14.4 44.3Z",
+        ["water"]="M17 19L35 19L35 38Q35 41 32 41L20 41Q17 41 17 38Z",
+        ["weed"]="M24 25Q18.5 14 24 4Q29.5 14 24 25M24 25Q13 24 6 13Q17.5 12.5 24 25M24 25Q35 24 42 13Q30.5 12.5 24 25",
+        ["feed"]="M18 7L30 7L28.5 13.5Q38 20.5 37 36Q36.5 43 24 43Q11.5 43 11 36Q10 20.5 19.5 13.5Z",
+        ["harvest"]="M8 22L11.5 38.5Q12.3 42 16 42L32 42Q35.7 42 36.5 38.5L40 22Z",
+        ["build"]="M5 32L43 32L43 42L5 42ZM14.5 22L33.5 22L33.5 32L14.5 32ZM6.5 15.5L36.5 5L38.5 10.5L8.5 21Z",
+        ["land"]="M3 32L24 20.5L45 32L24 43.5ZM24 5L38 10.5L24 16.5",
+        ["shop"]="M5 18L10 7L38 7L43 18Q43 23.5 36.7 23.5Q30.4 23.5 30.4 18Q30.4 23.5 24 23.5Q17.6 23.5 17.6 18Q17.6 23.5 11.3 23.5Q5 23.5 5 18Z",
+        ["home"]="M8 20L24 7L40 20V42H8Z",
+        ["jobs"]="M8 9H40V44H8Z",
+        ["cash"]="M5 25C5 18 25 18 25 25V38C25 45 5 45 5 38ZM20 10C20 3 43 3 43 10V31Q43 36 25 36V25Q25 20 20 19Z",
+        ["supply"]="M4 14L21 6L44 11V33L28 42L4 36Z",
+        ["find"]="M34 19A15 15 0 1 1 4 19A15 15 0 1 1 34 19Z",
+        ["truck"]="M2 33V10H28V18H39L46 27V34H2Z",
+        ["book"]="M24 12Q14 5 3 9V39Q14 35 24 42Q34 35 45 39V9Q34 5 24 12Z",
+        ["study"]="M15 27Q22 23 27 27L36 29L42 39Q44 44 38 44H11Q4 44 5 40Z",
+        ["sun"]="M35 24A11 11 0 1 1 13 24A11 11 0 1 1 35 24Z"
+    };
+    // Vereinfachte Fassungen für Größen bis 22 Punkt.
+    internal static readonly Dictionary<string,string> Simple=new(){
+        ["sow"]="M10 8.6L33.8 5.7L38.2 41.4L14.4 44.3ZM10.9 16L34.8 13.1M25.7 37.9L24.4 27M24.7 30Q15.9 31.5 14.3 22.7Q23.1 21.1 24.7 30M24.4 27.5Q33.4 26.9 32.8 17.9Q23.8 18.5 24.4 27.5",
+        ["water"]="M17 19L35 19L35 38Q35 41 32 41L20 41Q17 41 17 38ZM17 35L7 21M3.5 23.5L10.5 18.5M35 23C45 23 45 37 35 37M21 19C21 10 31 10 31 19",
+        ["weed"]="M24 25Q18.5 14 24 4Q29.5 14 24 25M24 25Q13 24 6 13Q17.5 12.5 24 25M24 25Q35 24 42 13Q30.5 12.5 24 25M24 25Q26.5 31 23.5 36Q21.5 40.5 24.5 45M5 30L16 30M32 30L43 30",
+        ["feed"]="M18 7L30 7L28.5 13.5Q38 20.5 37 36Q36.5 43 24 43Q11.5 43 11 36Q10 20.5 19.5 13.5ZM19.5 13.5L28.5 13.5M24 37C17 34 17 27 20.5 22.5C28 25 30 32 24 37",
+        ["harvest"]="M5 22L43 22M8 22L11.5 38.5Q12.3 42 16 42L32 42Q35.7 42 36.5 38.5L40 22M13 22C13 3 35 3 35 22M9.8 31L38.2 31",
+        ["build"]="M5 32L24 32L24 42L5 42ZM24 32L43 32L43 42L24 42M14.5 21L33.5 21L33.5 32L14.5 32ZM7 14L37 5",
+        ["shop"]="M5 18L10 7L38 7L43 18Q43 23.5 36.7 23.5Q30.4 23.5 30.4 18Q30.4 23.5 24 23.5Q17.6 23.5 17.6 18Q17.6 23.5 11.3 23.5Q5 23.5 5 18ZM9 24L9 42M39 24L39 42M5 42L43 42"
+    };
+    static readonly HashSet<string> Solid=["more","leaf","drop","dot","star"];
+    internal static int Grade(float size)=>size<=22?0:size<=34?1:2;
+    static readonly string[] Weights=["3.5","2.8","2.3"];
+    readonly Dictionary<(string key,int grade),ImageTexture> masks=[];
+    internal static string Body(string key){
+        if(Solid.Contains(key))return "";
+        if(Bodies.TryGetValue(key,out var body))return body;
+        // Ohne eigene Angabe füllen die geschlossenen Teilpfade der Linie.
+        var parts=Paths[key].Split('M',StringSplitOptions.RemoveEmptyEntries);
+        return string.Concat(parts.Where(p=>p.TrimEnd().EndsWith('Z')).Select(p=>"M"+p));
+    }
+    internal static string Svg(string key,int grade){
+        string line=grade==0&&Simple.TryGetValue(key,out var plain)?plain:Paths[key];
+        string body=Body(key);
+        string fill=Solid.Contains(key)?"white":"none";
+        return "<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'>"+
+            (body==""?"":$"<path fill='white' fill-opacity='.2' stroke='none' d='{body}'/>")+
+            $"<path stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='{Weights[grade]}' fill='{fill}' d='{line}'/></svg>";
+    }
+    internal Texture2D Get(string key,float size){
+        int grade=Grade(size);
+        if(masks.TryGetValue((key,grade),out var mask))return mask;
         using var img=new Image();
-        if(img.LoadSvgFromString(svg,small?2:4)!=Error.Ok)throw new System.IO.InvalidDataException("Linienzeichen "+key);
+        if(img.LoadSvgFromString(Svg(key,grade),grade==0?2:4)!=Error.Ok)throw new System.IO.InvalidDataException("Linienzeichen "+key);
         img.FixAlphaEdges();img.GenerateMipmaps();
-        return masks[(key,small)]=ImageTexture.CreateFromImage(img);
+        return masks[(key,grade)]=ImageTexture.CreateFromImage(img);
     }
 }
