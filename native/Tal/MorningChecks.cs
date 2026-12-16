@@ -20,6 +20,8 @@ public partial class Main
         var keep=Ui.Widget<LineEdit>("care.keep.number");
         void Type(string amount){keep.Text=amount;keep.EmitSignal(LineEdit.SignalName.TextChanged,amount);}
         Type("2,22");yield return 0;
+        Must(Ui.HasAction("Profil merken")&&V.S.Water.Total==0&&!V.Busy,"Zentiliter als Vorschau ohne Auftrag");
+        Type("2,222");yield return 0;
         Must(!Ui.HasAction("Runde starten")&&!Ui.HasAction("Profil merken"),"ungültige Reserve");
         Type("1,5");yield return 0;
         Hit("Profil merken");yield return 0;

@@ -73,7 +73,7 @@ public partial class Main
         Hit("Versetzen");yield return 0;
         Must(Proposed(b.Anchor)==(b with{Id=0}),"Maße und Lage übernommen");
         Hit("Platzieren");yield return 0;
-        Must(V.F.Money==cash-340&&V.Capacity==cap+160,"Keine erneute Buchung");
+        Must(V.By(id)==b&&V.F.Money==cash-340&&V.Capacity==cap+160,"Bautag bleibt erhalten, keine erneute Buchung");
         Hit("Zuweg planen");yield return 0;yield return 0;
         Must(Nodes&&RoadOK&&RoadPreview.Contains(V.Home.Door)&&RoadPreview.Contains(b.Door)&&
             RoadPreview.All(p=>V.At(p)==null)&&V.F.Money==cash-340,"Zuweg um alle Beete "+RoadHint);

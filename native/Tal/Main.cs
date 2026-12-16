@@ -405,11 +405,13 @@ public partial class Main:Node3D
         return cell.Inside?cell:null;
     }
     internal Site Proposed(Cell cell){
-        if(Plan=="pot")return new(0,Plan,cell,PlanTurn,0){Display=PotKey};
-        if(Plan=="apple")return new(0,Plan,cell,0,0){Cultivar=Sapling};
+        var original=Moving>0?V.By(Moving):null;
+        int built=original?.BuiltDay??0;
+        if(Plan=="pot")return new(0,Plan,cell,PlanTurn,0){Display=PotKey,BuiltDay=built};
+        if(Plan=="apple")return new(0,Plan,cell,0,0){Cultivar=Sapling,BuiltDay=built};
         return new Site(0,Plan,cell,PlanTurn,0){
             Extension=Plan is "shed" or "pond"?Bays-1:0,ExtraRows=Plan=="shed"?DepthRows-1:0,
-            Skew=Site.Rotatable(Plan)?Fine:0,Pavers=Moving>0&&V.By(Moving)?.Pavers==true
+            Skew=Site.Rotatable(Plan)?Fine:0,Pavers=original?.Pavers==true,BuiltDay=built
         }.Centred(cell);
     }
     internal void Place(){
