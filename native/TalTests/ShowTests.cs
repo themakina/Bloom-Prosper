@@ -143,6 +143,9 @@ static class ShowTests
         Check(note!=null&&Notes(v,$"Dorfschau · {title} · {points} von 100 Punkten in der Klasse Wurzeln und Knollen. Güte {Valley.Content.Quality[lot.Q]} (").Single() is {Read:false,Path:"chronicle",Day:7}&&
             Notes(v,"Auszeichnung · Erste Medaille · ").Length==1,"Meldungen zur Wertung und zur ersten Medaille");
         Check(v.SealOf("radish")==null&&v.Seal("radish")==0&&v.ShowSeals().Count==0&&v.SealBound("radish")==medal,"Am Schautag gilt noch kein Siegel");
+        // The harvested piece left the store through the show: the cost books of the farm still add up.
+        Check(v.ProductResultOf("radish") is {Own:1,Lost:0,Sold:0,Stored:0},"Schaustück als Eigenverbrauch");
+        EnterpriseTests.Audit(v);
         var line=v.ChronicleLines("Dorfschau").Single(l=>l.Kind=="Dorfschau");
         Check(line is {Day:7,Year:1,Points:0}&&line.Title==$"{title} · {points} Punkte"&&
             line.Text==$"Frühjahrsschau · Güte {Valley.Content.Quality[lot.Q]}, Frische 100 %, Saisonware · Charge #{lot.Id}."&&v.ClassMedal("wurzel")==medal&&v.ClassMedal("blatt")==0&&
@@ -215,6 +218,7 @@ static class ShowTests
         // Carrot 95, lettuce 72, tomato 55, lavender 44, apple 75, egg 95, jam 95.
         var scores=v.ShowEntries.Select(e=>v.ShowScoreOf(e).Total).ToArray();
         Check(scores.SequenceEqual(new[]{95,72,55,44,75,95,95})&&sum==531&&v.ShowMedals()==new MedalCount(3,2,1,7),"Punkte und Medaillenspiegel");
+        EnterpriseTests.Audit(v);
         // The entry keeps what the jury found. A later change of a growing calendar cannot rewrite a medal.
         Check(v.ShowEntries.All(e=>e.Season==ShowBook.InSeason(e.Item,0))&&v.ShowScoreOf(v.ShowEntries[2] with{Season=true}).Total==65&&
             v.ShowScoreOf(v.ShowEntries[0] with{Season=false}).Total==85,"Saisonbefund steht im Eintrag");
@@ -360,11 +364,41 @@ static class ShowTests
         Console.WriteLine($"OK Schutz der Dorfschau · {n} veränderte Spielstände abgewiesen · Schautag, Klasse, Erzeugnis, Güte, Frische, Saison, Charge, Sorte, Rekord und Stufen gegen die Einträge geprüft");
     }
 
+    // Betriebsrechnung: the piece takes its share of the lot's cost out of the stock. It counts
+    // as used by the farm itself, never as spoilage, and the rest of the lot keeps its own cost.
+    static void Costs(){
+        var v=Farm(7);
+        int jar=Supply(v,"jam",2),crate=Supply(v,"tomato",1);
+        var tomato=v.FindLot(crate)!;
+        v.S.Lots[v.S.Lots.IndexOf(tomato)]=tomato with{N=3};v.F.Bag["tomato"][1]+=2;
+        // Cost placed in the books without a booking, the way the audit expects money a test paid in.
+        const decimal placed=1.8m;
+        v.Books.Lots[jar]=new CostPool{K="jam",Parts={[Valley.InputPart]=.5m,[Valley.PackPart]=.3m}};
+        v.Books.Lots[crate]=new CostPool{K="tomato",Parts={[Valley.SeedPart]=1m}};
+        v=Reload(v);
+        EnterpriseTests.Audit(v,placed);
+        decimal cash=v.F.Money,goods=v.Balance().Goods,earned=v.Balance().Earned;
+        Yes(v.EnterShow("glas",jar));Yes(v.EnterShow("frucht",crate));
+        Check(v.ProductResultOf("jam") is {Own:1,OwnCost:.8m,Lost:0,Loss:0,Sold:0,Stored:0}&&!v.Books.Lots.ContainsKey(jar),"Einzelstück mit seinen ganzen Kosten");
+        Check(v.ProductResultOf("tomato") is {Own:1,OwnCost:.33m,Lost:0,Loss:0,Sold:0,Stored:2,StoredCost:.67m}&&v.Books.Lots[crate].Value==.67m,"Ein Stück von dreien mit seinem Anteil");
+        Check(v.F.Money==cash&&v.Balance().Goods==goods-1.13m&&v.Balance().Earned==earned-1.13m&&
+            v.ExplainProduct("jam").Any(x=>x.Contains("zur Dorfschau gegeben: 1 Stück mit 0,80 €"))&&!v.ExplainProduct("jam").Any(x=>x.Contains("Verdorben")),"Bilanz und Erklärung");
+        // Assets minus debt equal the opening balance plus the result, on the day of the show and after its night.
+        EnterpriseTests.Audit(v,placed);
+        v=Reload(v);
+        Yes(v.Finish());
+        Check(v.ProductResultOf("jam") is {Own:1,OwnCost:.8m,Lost:0,Loss:0}&&v.ProductResultOf("tomato") is {Own:1,OwnCost:.33m,Loss:0,Stored:2,StoredCost:.67m},"Nach der Nacht unverändert");
+        EnterpriseTests.Audit(v,placed);
+        Reload(v);
+        Console.WriteLine("OK Schaustück in der Betriebsrechnung · Glas mit 0,80 € und eine Tomate von dreien mit 0,33 € als Eigenverbrauch · kein Verderb · Rest der Charge behält 0,67 € · Kasse unverändert · Bilanz ohne Differenz am Schautag und nach der Nacht");
+    }
+
     public static void Run(){
         Rules();
         FirstShow();
         var v=Judging();
         Seals();
+        Costs();
         Tampering(v);
     }
 }

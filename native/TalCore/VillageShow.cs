@@ -180,6 +180,7 @@ public sealed partial class Valley
         // The piece stays with the village. It leaves the stock like any other consumed unit.
         int bag=Math.Min(F.Bag[lot.K][lot.Q],1);
         F.Bag[lot.K][lot.Q]-=bag;F.House[lot.K][lot.Q]-=1-bag;
+        ShowCost(lot);
         Consume([lot.Id]);
         (book.Shows??=[]).Add(entry);
         int total=ShowBook.Sum(book,F.Day);
@@ -190,6 +191,17 @@ public sealed partial class Valley
         Chronicle.Award(S);
         Revision++;
         return Yes($"{result}   ·   {score.Total} Punkte"+(score.Medal>0?$"   ·   Schausiegel ab morgen bis Tag {F.Day+4*F.Options.Length}":""));
+    }
+    // Betriebsrechnung: the piece takes its share of the lot's cost out of the stock. It is
+    // shown with the units the farm used itself, since no household paid for it.
+    void ShowCost(Lot lot){
+        int origin=lot.Origin,of=S.Lots.Where(l=>l.Origin==origin).Sum(l=>l.N);
+        var given=new CostPool();
+        if(Books.Lots.TryGetValue(origin,out var pool)){
+            MoveCost(pool,1,of,()=>given);
+            if(pool.Parts.Count==0)Books.Lots.Remove(origin);
+        }
+        foreach(var line in BookLines(lot.K)){line.Own++;line.OwnCost+=given.Value;}
     }
     // What the notices say about one judged piece.
     internal string ShowResult(ShowEntry e){

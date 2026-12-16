@@ -294,6 +294,7 @@ ersteschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Erste D
 schauwertung31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Wertung der Jury ·|Judging
 schausiegel31|TalCore/BuyerChoice.cs|TalTests/ShowTests.cs|Chronikkern|OK Schausiegel ·|Seals
 schauschutz31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Schutz der Dorfschau ·|Tampering
+schaukosten31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Schaustück in der Betriebsrechnung ·|Costs
 schauseite31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU SEITE ·|ShowChecks
 schauspiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU SPIEL ·|ShowChecks
 schaulager31|Tal/StandBids.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU LAGER ·|ShowChecks
