@@ -42,14 +42,13 @@ public readonly record struct Wind(float X,float Z,float Speed,float Gust)
 
     // Air travels along (X,Z). The compass names its origin, clockwise from north.
     public int FromDegrees=>((int)Round(Atan2(-X,Z)*180/PI)+360)%360;
-    public string FromCompass=>((FromDegrees+22)/45%8) switch{
+    public string FromCompass=>Compass(FromDegrees);
+    public static string Compass(int degrees)=>((degrees+22)/45%8) switch{
         0=>"N",1=>"NO",2=>"O",3=>"SO",4=>"S",5=>"SW",6=>"W",_=>"NW"};
 
     public int Sector=>((int)Round(Atan2(Z,X)*8/PI)+16)%16;
     public static Wind InSector(int sector)=>new(Cos(sector*PI/8),Sin(sector*PI/8),1,1);
 }
-
-public readonly record struct LocalWind(float Speed,float Gust,float Shelter);
 
 public enum SoilKind { Lehm, Sand, Humus, Ton }
 
@@ -62,7 +61,7 @@ public readonly record struct LocalClimate(float SunHours,float DayLength,float 
 
 // The scene, the field inspector and the daily simulation sample one and the
 // same obstacle grid. Only the small footprint around a parcel is inspected.
-public sealed class ClimateGrid
+public sealed partial class ClimateGrid
 {
     const int Side=72;
     readonly float[] baseHeight=new float[Side*Side],top=new float[Side*Side];
@@ -86,7 +85,7 @@ public sealed class ClimateGrid
             for(int i=0;i<top.Length;i++){
                 if(cover.Wood[i]<10)continue;
                 top[i]+=Vegetation.BrushHeight(cover.Wood[i]);
-                owner[i]=-1;
+                owner[i]=-1;dense[i]=Brush;
             }
         }
         var crops=v.F.Tiles.ToDictionary(t=>t.Id);
@@ -102,36 +101,17 @@ public sealed class ClimateGrid
                 h*=.78f+after*.036f;
             if(site.Kind=="bed"&&crops.GetValueOrDefault(site.Id) is {Crop.Length:>0} t)
                 h=Valley.Atlas.Profiles[t.Crop].Height*.01f*t.Age/Max(1,t.Definition.Days);
+            byte density=site.Kind=="bed"?Crop:Density(site.Kind);
             foreach(var c in site.Cells()){
                 if(!c.Inside)continue;
                 int i=c.Index;
-                top[i]=baseHeight[i]+h;owner[i]=site.Id;
+                top[i]=baseHeight[i]+h;owner[i]=site.Id;dense[i]=density;
                 if(site.Kind is "lake" or "pond")water[i]=1;
                 if(site.Pavers||site.Kind is "house" or "hut" or "inn" or "shed" or "kitchen" or "market")
                     sealedGround[i]=1;
             }
         }
-    }
-
-    public float Shelter(Cell p,Wind wind,int ignore=0)
-    {
-        if(!p.Inside)return 0;
-        float low=baseHeight[p.Index],shield=0;
-        for(int step=1;step<=9;step++){
-            var q=p.Offset(-(int)Round(wind.X*step),-(int)Round(wind.Z*step));
-            if(!q.Inside)break;
-            int i=q.Index;
-            float h=(owner[i]==ignore?baseHeight[i]:top[i])-low;
-            shield=Max(shield,(h-.18f)/(h>0?h+step*.5f:.5f)*(1-.04f*step));
-        }
-        return Math.Clamp(shield,0,.91f);
-    }
-
-    public LocalWind WindAt(Cell p,Wind wind,int ignore=0,bool glass=false)
-    {
-        if(!p.Inside)throw new ArgumentOutOfRangeException(nameof(p));
-        float shield=glass?.95f:Shelter(p,wind,ignore);
-        return new(wind.Speed*(1-shield),wind.Gust*(1-shield),shield);
+        Crowns(v);
     }
 
     // Every tested spot on the farm shares one solar path. A new grid is
