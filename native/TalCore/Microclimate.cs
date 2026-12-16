@@ -120,11 +120,34 @@ public sealed class ClimateGrid
         return Math.Clamp(shield,0,.91f);
     }
 
-    public bool Shaded(Cell p,SunPosition sun,int ignore=0)
+    // Every tested spot on the farm shares one solar path. A new grid is
+    // created on day change, and a change of calendar invalidates the path.
+    readonly record struct Ray(float X,float Z,float Rise,bool Low)
     {
-        if(!p.Inside||sun.Height<.02f)return true;
-        float dx=Sin(sun.Azimuth),dz=Cos(sun.Azimuth),h=baseHeight[p.Index]+.18f;
-        float rise=sun.Height/MathF.Sqrt(Max(.001f,1-sun.Height*sun.Height));
+        public Ray(SunPosition sun):this(Sin(sun.Azimuth),Cos(sun.Azimuth),
+            sun.Height/Sqrt(Max(.001f,1-sun.Height*sun.Height)),sun.Height<.02f){}
+    }
+    const int Steps=9;
+    readonly Ray[] sunlight=new Ray[Steps];
+    SunPosition noon;
+    (int Season,int Date,int Length) sampled;
+    void SampleSun(int season,int date,int length)
+    {
+        if(sampled==(season,date,length))return;
+        sampled=(season,date,length);
+        noon=SunPosition.At(season,date,length,12);
+        for(int i=0;i<Steps;i++){
+            float at=12.05f+((i+.5f)/Steps-.5f)*noon.Hours;
+            sunlight[i]=new(SunPosition.At(season,date,length,at));
+        }
+    }
+
+    public bool Shaded(Cell p,SunPosition sun,int ignore=0)=>Shaded(p,new Ray(sun),ignore);
+
+    bool Shaded(Cell p,Ray ray,int ignore)
+    {
+        if(!p.Inside||ray.Low)return true;
+        float dx=ray.X,dz=ray.Z,h=baseHeight[p.Index]+.18f,rise=ray.Rise;
         for(int i=1;i<=19;i++){
             var c=p.Offset((int)Round(dx*i),(int)Round(dz*i));
             if(!c.Inside)break;
@@ -144,7 +167,7 @@ public sealed class ClimateGrid
         uint seed=farm.S.Seed;
         var wind=Wind.At(seed,f.Day,f.Weather,14);
         float shelter=glass?.95f:Shelter(p,wind,ignore);
-        var noon=SunPosition.At(f.Season,f.Date,f.Options.Length,12);
+        SampleSun(f.Season,f.Date,f.Options.Length);
         float h=baseHeight[p.Index],incline=0,damp=0,paving=0;
         for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++){
             var q=p.Offset(x,z);
@@ -156,13 +179,10 @@ public sealed class ClimateGrid
             paving=Max(paving,sealedGround[i]*(1-Sqrt(r)*.21f));
         }
         float hours=0,xLight=0,zLight=0;
-        const int steps=9;
-        for(int i=0;i<steps;i++){
-            float at=12.05f+((i+.5f)/steps-.5f)*noon.Hours;
-            var sun=SunPosition.At(f.Season,f.Date,f.Options.Length,at);
-            if(Shaded(p,sun,ignore))continue;
-            hours+=noon.Hours/steps;
-            xLight+=Sin(sun.Azimuth)/steps;zLight+=Cos(sun.Azimuth)/steps;
+        foreach(var ray in sunlight){
+            if(Shaded(p,ray,ignore))continue;
+            hours+=noon.Hours/Steps;
+            xLight+=ray.X/Steps;zLight+=ray.Z/Steps;
         }
         float shade=1-hours/noon.Hours;
         float flux=f.Weather switch{"sun"=>1,"cloud"=>.66f,"rain"=>.39f,"mist"=>.48f,_=>.32f};

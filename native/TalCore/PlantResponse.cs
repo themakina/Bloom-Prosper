@@ -99,6 +99,16 @@ public sealed partial class Valley
     public int EvaporationLoss(Tile t,BedSample current)=>
         t.Ready||!F.Options.Reserve?0:Min(36,(current.Loss*Nature.Climate+1)/2);
 
+    // Persist the shoot angle response in steps of 0.01 %. Last-bit differences
+    // in the native trigonometry and in older saves should not accumulate.
+    internal static float LeanToLight(float previous,float light)
+    {
+        const int scale=10_000;
+        int Units(float x)=>(int)Round(Clamp((double)x,-1,1)*scale);
+        int weighted=71*Units(previous)+29*Units(light);
+        return (weighted+Sign(weighted)*50)/100/(float)scale;
+    }
+
     internal void VegetationNight()
     {
         // Fruit growth has just been booked. A previous inspection of the
@@ -118,8 +128,8 @@ public sealed partial class Valley
             r.WaterDeficit=dry?r.WaterDeficit+1:0;
             r.StormDays=(r.Causes&Injury.Storm)!=0?r.StormDays+1:0;
             r.MatureDays=t.Ready?r.MatureDays+1:0;
-            r.LeanX=Clamp(r.LeanX*.71f+.29f*micro.ToLightX,-1,1);
-            r.LeanZ=Clamp(r.LeanZ*.71f+.29f*micro.ToLightZ,-1,1);
+            r.LeanX=LeanToLight(r.LeanX,micro.ToLightX);
+            r.LeanZ=LeanToLight(r.LeanZ,micro.ToLightZ);
             int disease=rules.Infestation;
             bool spores=micro.Humidity>70&&micro.Temperature>8&&(t.Density>0||t.Weed||micro.Glass);
             bool pests=micro.Temperature>16&&(t.Weed||a.Neighbours>=2||micro.Humidity<43);

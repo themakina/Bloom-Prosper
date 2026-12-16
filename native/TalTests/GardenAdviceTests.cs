@@ -42,10 +42,32 @@ static class GardenAdviceTests
         Check(refused,"Zukünftige Bewässerung verwerfen");
     }
 
+    static void MorningLight(Valley v){
+        var f=v.F;
+        float hours=SunPosition.At(f.Season,f.Date,f.Options.Length,12).Hours;
+        foreach(var site in v.S.Sites.Where(b=>b.Grows)){
+            float x=0,z=0;
+            var at=Valley.CentreOf(site);
+            for(int i=0;i<9;i++){
+                var sun=SunPosition.At(f.Season,f.Date,f.Options.Length,12.05f+((i+.5f)/9-.5f)*hours);
+                if(v.Climate.Shaded(at,sun,site.Id))continue;
+                x+=MathF.Sin(sun.Azimuth)/9;z+=MathF.Cos(sun.Azimuth)/9;
+            }
+            var lit=v.ClimateAt(site);
+            Check(x==lit.ToLightX&&z==lit.ToLightZ&&hours==lit.DayLength,"Sonnenweg am Beet");
+            Check(Valley.LeanToLight(.19185378f,z)==Valley.LeanToLight(.19185376f,MathF.BitIncrement(z)),
+                "Neigung aus den beiden früheren Schaugärten");
+        }
+        Check(Valley.LeanToLight(0,1)==.29f&&Valley.LeanToLight(1,1)==1&&Valley.LeanToLight(0,-1)==-.29f,
+            "Betrag und Richtung des Lichtwuchses");
+        Console.WriteLine("OK LICHTWUCHS · neun Sonnenstände je Beet, beide historischen Neigungswerte auf derselben Stufe");
+    }
+
     static async Task Rain(){
         var v=ValleyStore.Decode(File.ReadAllBytes("native/Tal/Schaugarten.bloomtal"));
         int id=v.S.Sites.Single(b=>b.Kind=="glass").Id;
         var before=ValleyStore.Encode(v);
+        MorningLight(v);
         var a=v.ConsultBed(id)!;
         Check(a.CanPour&&a.Crop=="tomato"&&a.Missing==3.5m&&a.Water.CanAfter==.5m&&
             a.Cause.Contains("Trockenstress")&&a.LastCare.Contains("vor 2 Tagen")&&a.Observation.Contains("25 %")&&
