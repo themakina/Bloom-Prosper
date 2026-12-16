@@ -106,6 +106,69 @@ public partial class Person : Node3D
                 indices.Add(c);indices.Add(b);indices.Add(d);
             }
         }
+        // Shape the entire skull as one smooth surface. Features use millimetres,
+        // matching eyelids and spectacle rims even with different jaw profiles.
+        public void Face(bool male,int variant,string tone){
+            const int columns=40;
+            float jaw=(male?58:51)+variant%4-2;
+            float lift=variant%3-1;
+            float chin=(variant/3)%5-2;
+            Ring[] rings=[
+                new(1,19,23,48+chin),new(7,32,41,40+chin),new(15,42,52,32+chin),
+                new(23,jaw,62,20),new(34,.5f*(jaw+63),71,14),new(43,64,76,11),
+                new(57,69,82,6),new(68,73,84,5),new(77,74,85,4),new(87,75,83,4),
+                new(95,75,83,3),new(104,76,87,3),new(114,76,89,3),
+                new(131,79,91,2),new(151,78,90),new(179,67,73),
+                new(193,48,54),new(203,23,36),new(207,4,8)];
+            int offset=coords.Count;
+            var c=Paint(tone);
+            static float Falloff(float a,float b)=>MathF.Exp(-a*a-b*b);
+            for(int j=0;j<rings.Length;j++){
+                var row=rings[j];
+                for(int i=0;i<columns;i++){
+                    // Keep more of the vertex budget in the front hemisphere.
+                    float a=MathF.Tau*i/columns;
+                    a-=.388f*MathF.Sin(a);
+                    float x=row.XRadius*MathF.Sin(a),y=row.Y;
+                    float z=row.Z+row.Depth*MathF.Cos(a),side=Math.Abs(x);
+                    float shadow=.99f;
+                    if(z>0){
+                        float socket=Falloff((side-29)/16,(y-90)/9);
+                        float brow=Falloff((side-28)/21,(y-106-lift)/9);
+                        float cheek=Falloff((side-41)/21,(y-69)/13);
+                        float lip=Falloff(side/22,(y-42)/7);
+                        float bridge=Falloff(side/11,(y-83)/23);
+                        z+=4.2f*cheek+1.9f*brow-5.7f*socket+1.7f*lip+6*bridge;
+                        z-=2.2f*Falloff((side-20)/5,(y-49)/12);
+                        shadow-=.17f*socket+.12f*Falloff(side/20,(y-57)/5)+.08f*Falloff(side/22,(y-27)/6);
+                    }
+                    coords.Add(new Vector3(x,y,z)*.001f);
+                    normals.Add(Vector3.Zero);
+                    colors.Add(new Color(c.R*shadow,c.G*shadow,c.B*shadow,c.A));
+                    if(j==0)continue;
+                    int k=offset+(j-1)*columns+i;
+                    int m=k+(i==columns-1?1-columns:1);
+                    indices.AddRange([k,k+columns,m,m,k+columns,m+columns]);
+                }
+            }
+            for(int j=0;j<rings.Length;j++)for(int i=0;i<columns;i++){
+                int idx=offset+j*columns+i;
+                var tangent=coords[i==columns-1?idx-columns+1:idx+1]-coords[i==0?idx+columns-1:idx-1];
+                var up=coords[j==rings.Length-1?idx:idx+columns]-coords[j==0?idx:idx-columns];
+                normals[idx]=tangent.Cross(up).Normalized();
+            }
+            for(int k=2;k<columns;k++)indices.AddRange([offset,offset+k-1,offset+k]);
+        }
+
+        public void Lock(string color,float radius,Vector3 start,Vector3 bend,Vector3 tip){
+            var a=start;
+            for(int i=1;i<=4;i++){
+                float t=i*.25f;
+                var b=start.Lerp(bend,t).Lerp(bend.Lerp(tip,t),t);
+                Rod(color,a,b,radius*(1.13f-t+.25f),radius*(1.13f-t));
+                a=b;
+            }
+        }
         public void Apple(float x,float y,float z,int variant)
         {
             var at=new Vector3(x,y,z);
@@ -175,32 +238,50 @@ public partial class Person : Node3D
     float basketScale=1;
     readonly MeshInstance3D[] drops=new MeshInstance3D[5];
     float width,phaseBias,priorTime=-1;
+    internal float HeadHeight=>Math.Clamp(head.Position.Y+.069f,.77f,1.62f);
     const string Leather="67432c", Sole="302c2a", Copper="d5a866", Thread="b99c6b", Steel="676a68";
 
     static Skin Head(bool male,int variant,string complexion,string hair,string cloth)
     {
         var h=new Skin();
         h.Form(complexion,new(-47,53,50),new(-15,44,47),new(38,43,46,-7));
-        h.Form(complexion,new(1,19,23,48),new(11,38,47,37),new(23,male?59:51,63,20),
-            new(45,64,76,11),new(66,72,85,5),
-            new(85,75,83,5),new(97,74,82,3),new(112,76,89,3),new(147,79,91,1),
-            new(182,65,68),new(202,23,36));
-        h.Form(complexion,new(59,7,7,91),new(67,12,13,95),new(74,10,13,93),new(93,7,10,87),new(111,6,6,86));
-        h.Dot(male?"92584b":"a95850",0,39,86,18,4,4);
-        h.Curve("7d4139",1.3f,new(-18,42,84),new(0,41,90),new(18,42,84));
+        h.Face(male,variant,complexion);
+        float nose=variant%3-1;
+        h.Form(complexion,new(59,6,6,94),new(66,10+nose,13,96+nose),new(73,9,13,94),
+            new(85,7,10,89),new(95,7,9,87),new(107,8,7,86));
+        string lip=male?"92584b":"a95850";
+        h.Dot(lip,0,38.5f,87,17,3.8f,4.2f,14);
         foreach(int s in new[]{-1,1}){
-            h.Dot(complexion,73*s,78,-5,12,23,12);
-            h.Dot("aa6f57",80*s,79,1,6,12,7);
-            h.Dot("804e43",8*s,63,100,3,1.8f,2);
-            h.Dot("e8dace",30*s,90,80,13.4f,5.9f,5);
-            h.Dot(male?"506150":"67472f",29*s,90,84,5.5f,5.5f,3);
-            h.Dot("272524",29*s,90,86,3.1f,4.2f,2);
-            h.Dot("fff8eb",29*s-1.6f,92,88,1.35f,1.35f,1);
-            h.Curve(hair,1.5f,new(17*s,91,86),new(30*s,96,83),new(44*s,92,74));
-            h.Curve(hair,male?3.1f:2.4f,new(17*s,107,89),new(34*s,109,84),new(50*s,104,69));
+            h.Lock(lip,2.4f,new(0,43,90),new(6*s,45,91),new(s*19,43.3f,84));
+            h.Curve("683832",.94f,new(0,41,91),new(s*8,41.4f,90),new(s*19,43.3f,84));
+            h.Dot(complexion,73*s,78,-3,13,24,14);
+            h.Dot("aa6f57",80*s,79,3,6,13,7);
+            h.Lock(complexion,3,new(77*s,96,10),new(92*s,97,5),new(81*s,67,12));
+            h.Dot(complexion,9*s,66,95,6+nose,5.3f,7);
+            h.Dot("683e37",8*s,63,100,2.8f,1.52f,2);
+            // Upper and lower lids with a recessed tear line and glint.
+            h.Dot("e8dace",30*s,90,79,13,5.8f,5.6f,12);
+            h.Dot("393229",29*s,90,84,5.55f,5.42f,2,12);
+            h.Dot(male?"506150":"67472f",29*s,90,85,4.94f,4.96f,1.51f,12);
+            h.Dot("272524",29*s,90,86,2.9f,3.55f,1.4f,12);
+            h.Dot("fff8eb",29*s-1.6f,92,87.6f,1.15f,1.1f,.5f);
+            h.Curve(complexion,2,new(16*s,91,86),new(24*s,96,85),new(35*s,95,81),new(45*s,91,73));
+            h.Curve(complexion,1.9f,new(17*s,89,86),new(27*s,84,85),new(37*s,85,81),new(45*s,91,73));
+            h.Curve(hair,1.04f,new(17*s,91,86),new(25*s,95,86),new(35*s,94,83),new(44*s,91,75));
+            float arch=variant%3-1+(s>0?.6f:0);
+            h.Lock(hair,male?3.25f:2.18f,new(16*s,107+arch,89),new(33*s,111+arch,89),new(51*s,103+arch,69));
+            h.Lock(hair,1.05f,new(18*s,108+arch,90),new(34*s,112+arch,88),new(50*s,104+arch,71));
             h.Dot(hair,71*s,111,-6,9,31,37);
+            // Soft temple wisps break up the hairline below the hat.
+            for(int i=0;i<5;i++){
+                float q=MathF.Sin(i*2.7f+variant*3.1f);
+                h.Lock(hair,2.07f+.37f*q,new((57+3*i)*s,137,71-i*12),
+                    new((76+6*q)*s,114+q*7,57-i*9),new((68+5*q)*s,82+16*q,32-8*i));
+            }
             if(male&&variant!=3){
-                h.Curve(hair,8,new(70*s,88,16),new(62*s,48,37),new(45*s,23,60),new(22*s,12,73),new(0,10,75));
+                h.Curve(hair,7,new(70*s,88,16),new(62*s,48,37),new(45*s,23,60),new(22*s,12,73),new(0,10,82));
+                for(int k=0;k<6;k++)
+                    h.Lock(hair,2.6f,new(s*(65-k*4),42-k*3,45+k*5),new(s*(42-k*5),9,68+k*3),new(s*(24-k*4),4-k%2,76+k));
                 h.Rod(hair,new(3*s,51,88),new(23*s,46,83),4,2);
             }else if(!male){
                 h.Dot(Copper,78*s,61,3,5,6,5);

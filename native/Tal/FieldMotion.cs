@@ -54,6 +54,7 @@ public partial class Person
     {
         bool inHall=v.Hall.Indoors(a.At);
         Rainwear(!inHall&&v.F.Weather is "rain" or "snow");
+        Stain(a.SoilMarks);
         shopping=inHall&&a==v.Player?v.Cart?.Size:null;
         float desired=0;
         if(shopping is {} kind&&v.Cart is {} purchase){
@@ -61,6 +62,8 @@ public partial class Person
             desired=Math.Min(1,load.Grams/(load.MaxKg*1000f));
         }else if(a.Action=="carry"||loadedUnits>0&&a.Jobs.FirstOrDefault()?.Tool is "load" or "harvest" or "deliver"){
             desired=Math.Min(1,loadedUnits/(barrow?16f:6));
+        }else if(a.Jobs.FirstOrDefault()?.Tool is "fill" or "draw_well" or "draw_tank" or "purify" or "store" or "water" or "roots" or "hen_water"){
+            desired=.84f*(float)v.S.Water.Can/v.S.Water.LitresPerCan;
         }
         if(paused&&dt>0)return;
         effort=dt==0?desired:Mathf.MoveToward(effort,desired,dt*3);

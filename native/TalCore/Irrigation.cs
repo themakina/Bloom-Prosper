@@ -227,6 +227,7 @@ public sealed partial class Valley
     void NewMorning(){
         bool rain=F.Weather=="rain";
         S.Water.Dawn(rain&&Pump is {} station&&Connected(station.Id));
+        foreach(var worker in S.People)worker.SoilMarks=0;
         if(rain){
             RainOnSoil();
             if(S.Water.Quality is {} q){

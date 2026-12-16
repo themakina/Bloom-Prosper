@@ -29,6 +29,18 @@ public sealed class Agent
     public Cell At;
     public Cell? Next;
     public double Alpha,Metres,Rest,Work;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SoilMarks;
+    // Accumulate on successful work only, never per frame or queued action.
+    internal void Stain(TaskOrder job,int moisture){
+        int exposure=job.Tool switch{
+            "earth" or "hoe" or "sift"=>24,
+            "plant" or "weed" or "blend" or "fish_filter"=>16,
+            "harvest" or "sow" or "feed" or "fish_clean"=>10,
+            "water" or "roots" or "mow" or "hen_care"=>6,
+            _=>0
+        };
+        SoilMarks=Math.Min(100,SoilMarks+exposure*(100+moisture)/100);
+    }
     public List<TaskOrder> Jobs=[];
     [JsonIgnore] public Queue<Cell> Road=new();
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Dispatch;
@@ -521,6 +533,7 @@ public sealed partial class Valley
         if(a.Work+1e-8<Length(j))return;
         int previous=S.Lots.Count;
         var result=Complete(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;
+        if(result.Ok)a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);
         if(j.Tool=="sell")ResolveTalk(a,j,result.Ok);
         if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool);
         if(!result.Ok&&(WaterWork(j.Tool)||ShelfJob(j.Tool)))a.Jobs.Clear();

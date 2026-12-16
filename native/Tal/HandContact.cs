@@ -24,11 +24,23 @@ public partial class Person
                 arm.Rod("935e39",end,new(s*24,-321,z),10,8);
                 arm.Dot("c29564",-s*15,-325,z,9,9,9);
             }else{
-                arm.Rod(leather,new(0,-313,z),new(s*6,-312-len,z),13,10);
-                arm.Dot("955d37",s*7,-312-len,z,9,10,9);
+                // Resting fingers have a slight curl and splay. Keep the
+                // fitted grip above independent of this relaxed pose.
+                var knuckle=new Vector3(-3*s,-313,z);
+                var joint=new Vector3(1*s,-313-len*.55f,z*1.14f);
+                var tip=new Vector3((11-f)*s,-310-len,z*1.19f);
+                arm.Rod(leather,knuckle,joint,11.8f,9.3f);
+                arm.Rod(leather,joint,tip,9.8f,8.7f);
+                arm.Dot("955d37",tip.X,tip.Y,tip.Z,8.6f,9,8.6f);
+                arm.Trim("cf9b61",new(0,0,.98f),new(-s,0,0),
+                    knuckle-Vector3.Right*(s*11.83f),joint-Vector3.Right*(s*9.88f),tip-Vector3.Right*(s*8.81f));
             }
         }
-        arm.Dot("bd8e66",s*22,-301,27,15,closed?27:38,19);
+        arm.Form("935e39",new(-286,28,40),new(-291,29,41));
+        arm.Trim("c98c5d",new(0,0,2.1f),new(-s,0,0),new(-35*s,-239,2),
+            new(-33*s,-259,3),new(-29*s,-279,4),new(-29*s,-310,1));
+        arm.Dot("bd8e66",s*22,-301,27,15,closed?27:34,16);
+        if(!closed)arm.Rod("b88550",new(s*23,-314,27),new(s*34,-328,19),13,10);
         if(closed)arm.Rod("b88550",new(s*28,-293,25),new(s*32,-318,7),13,11);
         arm.Form(Leather,new(-207,39,40),new(-233,39,39));
         arm.Form(Copper,new(-225,40,41),new(-230,40,40));

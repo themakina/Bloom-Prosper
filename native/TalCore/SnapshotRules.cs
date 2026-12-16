@@ -216,7 +216,7 @@ internal static class SnapshotRules
                     (a.LastPay==null||i>=2&&a.LastPay.Valid(v.F.Day,a.Wallet)&&
                         a.LastPay==Valley.Income(i,v.F.Day-1,a.LastPay.Before,v.F.Reports[^1].Log.Expense.GetValueOrDefault("Hofausbau"))) &&
                     (i >= 2 || a.Wallet == 0 && a.Visits == 0) &&
-                    a.Visits >= 0 && a.Rest is >= 0 and <= 8 && a.Metres >= 0 && double.IsFinite(a.Metres) &&
+                    a.SoilMarks is >=0 and <=100 && a.Visits >= 0 && a.Rest is >= 0 and <= 8 && a.Metres >= 0 && double.IsFinite(a.Metres) &&
                     a.Work >= 0 && double.IsFinite(a.Work) && a.Alpha is >= 0 and < 1, "Person");
             if(a.Shopping is {} purchase)
                 Require(i>=2&&a.Visits>0&&purchase.Units is >=1 and <=24&&purchase.K!=null&&

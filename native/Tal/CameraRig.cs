@@ -147,7 +147,12 @@ public partial class WorldView
         Target.Z=Math.Clamp(Target.Z,turn==3?-63:turn==0?limit:-35,turn==1?63:turn==2?-limit:35);Target.Y=Rise(Target.X,Target.Z);
         Pitch=Math.Clamp(Pitch,.19f,1.53f);Distance=Math.Clamp(Distance,NearOrbit,FarOrbit);
         Ease(dt,instant);
-        followHeight=Mathf.Lerp(followHeight,Follow?.83f:facadeHeight,instant?1:1-MathF.Exp(-12*dt));
+        float height=facadeHeight;
+        if(Follow){
+            float aimHeight=tracked is int id&&id<people.Count?people[id].HeadHeight:1.55f;
+            height=Mathf.Lerp(aimHeight,.855f,Mathf.SmoothStep(1.15f,3.54f,radius));
+        }
+        followHeight=Mathf.Lerp(followHeight,height,instant?1:1-MathF.Exp(-12*dt));
         var aim=Look+Vector3.Up*followHeight;
         float reach=radius*MathF.Cos(elevation);
         var eye=aim+new Vector3(MathF.Sin(angle)*reach,MathF.Sin(elevation)*radius,MathF.Cos(angle)*reach);
@@ -180,7 +185,8 @@ public partial class WorldView
                 top=shape.GetAabb().End.Y+.34f;
             top+=Rise((float)site.X,(float)site.Z);
             if(top<=floor||top<=eye.Y)continue;
-            float width=Math.Clamp((top-eye.Y)*.88f,1.8f,6f);
+            float buffer=Follow?Mathf.Lerp(.48f,1.8f,Mathf.SmoothStep(1.15f,3.6f,radius)):1.8f;
+            float width=Math.Clamp((top-eye.Y)*.88f,buffer,6f);
             if(d>=width*width)continue;
             float t=1-MathF.Sqrt(d)/width;
             float baseY=Math.Max(minimum,eye.Y);

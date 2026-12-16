@@ -7,6 +7,26 @@ public partial class Person
     static readonly Dictionary<(bool,int),Dictionary<string,ArrayMesh>> clothes=[];
     static readonly Dictionary<string,ArrayMesh> sharedTools=[];
     static Material? wool;
+    int residue=-1;
+    ShaderMaterial? overalls;
+    internal int Marks=>residue;
+    void Stain(int amount)
+    {
+        if(residue==amount)return;
+        residue=amount;
+        if(overalls==null){
+            if(amount==0)return;
+            // Keep the scans and meshes shared. Only workers who touch
+            // soil need an individual material parameter.
+            overalls=(ShaderMaterial)fabric.Duplicate();
+            ((MeshInstance3D)shirt).MaterialOverride=overalls;
+            foreach(var pair in sides)
+                foreach(var part in new[]{pair.Boot,pair.Shin,pair.Thigh,pair.Arm})
+                    ((MeshInstance3D)part).MaterialOverride=overalls;
+            foreach(var cuff in cuffs)cuff.MaterialOverride=overalls;
+        }
+        overalls.SetShaderParameter("soil_load",amount*.01f);
+    }
     Dictionary<string,ArrayMesh> outfit=null!;
     bool weatherproof;
 
@@ -15,6 +35,34 @@ public partial class Person
     enum Finish { Plain, Cotton, Denim, Hide, Rubber, Wax, Enamel, CopperAlloy, Steelwork, Skin, Hair, Eye, Willow }
     sealed partial class Skin
     {
+        // A continuous double-thickness strap. The normal turns around the
+        // shoulder, from the front buckle to the diagonally braced back.
+        public void Strap(string color,float sign){
+            Vector3[] spine=[new(94,352,126),new(101,395,116),new(113,439,95),
+                new(117,463,69),new(120,481,26),new(119,480,-25),new(114,463,-73),
+                new(97,428,-98),new(48,313,-125),new(12,129,-108)];
+            const int steps=12;
+            int first=coords.Count;
+            var c=Paint(color);
+            for(int j=0;j<spine.Length;j++){
+                var centre=spine[j] with{X=spine[j].X*sign};
+                var tangent=spine[Math.Min(j+1,spine.Length-1)]-spine[Math.Max(j-1,0)];
+                tangent.X*=sign;tangent=tangent.Normalized();
+                var outwards=Vector3.Right.Cross(tangent).Normalized();
+                var horizontal=tangent.Cross(outwards);
+                for(int i=0;i<steps;i++){
+                    float a=MathF.Tau*i/steps;
+                    float x=MathF.Sin(a),z=MathF.Cos(a);
+                    var position=centre+horizontal*(21*x)+outwards*(8*z);
+                    var shade=MathF.Abs(x)>.84f&&z>0?Paint(Thread):c;
+                    coords.Add(position*.001f);colors.Add(shade);
+                    normals.Add((horizontal*x*8+outwards*z*21).Normalized());
+                    if(j==0)continue;
+                    int k=first+(j-1)*steps+i,m=k+(i==steps-1?1-steps:1);
+                    indices.AddRange([k,k+steps,m,m,k+steps,m+steps]);
+                }
+            }
+        }
         public Finish Surface=Finish.Plain;
         Color Paint(string code){
             var kind=code switch {
@@ -23,8 +71,8 @@ public partial class Person
                 "118678" or "153e39" or "28766b" or "3c5653" or "1a6466"=>Finish.Enamel,
                 "ac7048" or "ce906e" or "864f38" or "e0ac85" or "aa6f57"=>Finish.Skin,
                 "362519" or "9a6840" or "281f1b" or "5d3c27"=>Finish.Hair,
-                "e8dace" or "506150" or "67472f" or "272524" or "fff8eb"=>Finish.Eye,
-                Leather or "ac7949" or "b47f50" or "a77548" or "996142" or "553b2b"=>Finish.Hide,
+                "393229" or "e8dace" or "506150" or "67472f" or "272524" or "fff8eb"=>Finish.Eye,
+                Leather or "ac7949" or "955d37" or "935e39" or "bd8e66" or "b88550" or "b47f50" or "a77548" or "996142" or "553b2b"=>Finish.Hide,
                 Sole=>Finish.Rubber,
                 "605247" or "354958" or "84725b" or "567084"=>Finish.Denim,
                 "d6a039" or "37736a" or "446675" or "b76439" or "2b474c"=>Finish.Wax,
@@ -41,6 +89,9 @@ public partial class Person
         shader_type spatial;
         render_mode diffuse_burley, specular_schlick_ggx;
         global uniform vec4 bp_weather;
+            global uniform vec4 bp_wind;
+            uniform float soil_load=0.;
+            uniform sampler2D earth_colour : repeat_enable,filter_linear_mipmap;
         uniform sampler2D denim_colour : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D denim_normal : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D denim_rough : repeat_enable,filter_linear_mipmap;
@@ -53,6 +104,12 @@ public partial class Person
         void vertex(){
             local=VERTEX;
             grade=round(COLOR.a*255.);
+                if(grade==11.&&VERTEX.z>.081&&COLOR.g<.57){
+                    // Iris motion precedes the broader turns of the neck.
+                    float g=bp_wind.w;
+                    VERTEX.x+=.00134*clamp(3.1*sin(g*1.14+.7*sin(.73*g)),-1.,1.);
+                    VERTEX.y+=.00049*sin(g*.71);
+                }
         }
         void fragment(){
             vec3 ink=COLOR.rgb;
@@ -70,17 +127,17 @@ public partial class Person
             float texture_grain=sin(dot(uv,vec2(736.,37.)))*sin(dot(uv,vec2(71.,683.)));
             if(type==1||type==2||type==5){
                 float weave=sin(dot(uv,vec2(543.,type==1?17.:614.)));
-                float tuck=cos(113.*uv.y+sin(uv.x*27.)+.65*sin(uv.y*57.));
+                float tuck=cos(137.*uv.y+2.42*sin(uv.x*37.)+1.63*sin(uv.y*57.+uv.x*34.));
                 float lint=(.055*weave+.023*texture_grain)*fine;
                 float bends=tuck*smoothstep(-.37,.82,sin(uv.x*61.+uv.y*93.));
-                ink*=1.+lint+.07*close*bends;
+                ink*=1.+lint+.042*close*bends;
                 ink*=1.-(type==5?.084:.26)*drops;
                 ink+=vec3(.064,.061,.057)*rim*rim*(1.-drops);
                 rough=(type==5?.54:.861)+lint-(type==5?.31:.11)*drops;
                 coat=type==5?.23+.21*drops:.127;
-                NORMAL=normalize(NORMAL+VIEW_MATRIX[1].xyz*(lint+.103*bends*close));
+                NORMAL=normalize(NORMAL+VIEW_MATRIX[1].xyz*(lint+.068*bends*close));
                 if(micro>.01){
-                    vec2 weave_uv=uv*3.1+vec2(.04*local.z,.019*bends*close);
+                    vec2 weave_uv=uv*1.35+vec2(.11*local.z,.009*bends*close);
                     vec3 fibre=texture(denim_colour,weave_uv).rgb;
                     float yarn=(dot(fibre,vec3(.29,.57,.14))-.421)*micro;
                     ink*=1.+clamp(yarn*(type==2?1.17:.66),-.26,.22);
@@ -113,25 +170,46 @@ public partial class Person
             }else if(type==9){
                 float cheek=1.-smoothstep(.003,.043,length(vec2(abs(local.x)-.048,local.y-.063)));
                 ink*=mix(vec3(1.),vec3(1.09,.92,.905),cheek);
-                ink*=1.+.017*texture_grain*fine;
+                float socket=length(vec2(abs(local.x)-.03,local.y-.089));
+                    float pore=sin(uv.x*1932.+texture_grain)*cos(uv.y*2101.);
+                    float root=1.-smoothstep(.004,.028,socket);
+                    float freckles=smoothstep(.72,.93,pore+texture_grain*.26)*cheek;
+                    ink*=1.-.065*root+(.033*pore-.137*freckles)*fine;
+                    ink*=mix(vec3(1.),vec3(1.04,.91,.89),.37*root);
+                    ink*=1.-.14*smoothstep(.12,.153,local.y)*step(.047,local.z);
                 ink+=vec3(.067,.029,.016)*rim*rim;
                 scatter=.143;
                 rough=.596+.022*texture_grain*fine-.112*drops;
                 coat=.231;
             }else if(type==10){
                 float lock=sin(593.*uv.x+2.31*sin(34.*local.y));
-                ink*=.93+(.19*lock+.06*texture_grain)*fine-.146*drops;
+                float band=sin(318.*uv.x+.57*sin(53.*local.y));
+                    ink*=.99+(.19*lock+.09*texture_grain)*fine+.1*band*close-.206*drops;
                 ink+=vec3(.059,.043,.028)*rim*rim;
                 coat=.21;
                 rough=.47+.12*lock*fine-.12*drops;
             }else if(type==11){
-                coat=.36;rough=.23;
+                coat=.41;rough=.193;
             }else if(type==12){
                 float cane=cos(339.*uv.x+3.*sin(197.*uv.y));
                 ink*=1.+.11*cane*fine-.21*drops;
                 rough=.762-.22*drops;
             }
-            ALBEDO=OUTPUT_IS_SRGB?ink:pow(max(ink,vec3(0.)),vec3(2.2));
+            if(soil_load>.001 && micro>.001 && type>=1 && type<=5){
+                    float ankle=type==4?1.:1.-smoothstep(-.075,.064,local.y);
+                    float exposure=(type==3||type==4)?.94:.49;
+                    float stop_y=.38*soil_load-.037;
+                    vec2 at=vec2(local.x+.57*local.z,local.y+.17*local.z);
+                    vec3 grit=texture(earth_colour,at*3.51+local.zz*.26).rgb;
+                    float spray=texture(earth_colour,at*8.9).g;
+                    float mud=smoothstep(.35,.68,(grit.r+spray)*.63+soil_load*.314);
+                    float wet=mix(.78,.57,bp_weather.x);
+                    float zone=1.-smoothstep(stop_y-.16,stop_y+.07,local.y);
+                    float mask=exposure*max(ankle,zone)*micro*clamp(soil_load*3.61,0.,1.)*(.146+mud*.79);
+                    ink=mix(ink,grit*wet,mask);
+                    rough=mix(rough,.81-.46*bp_weather.x,mask);
+                }
+                ALBEDO=OUTPUT_IS_SRGB?ink:pow(max(ink,vec3(0.)),vec3(2.2));
             BACKLIGHT=ALBEDO*vec3(1.,.616,.483)*scatter;
             ROUGHNESS=rough;
             METALLIC=metal;
@@ -139,6 +217,7 @@ public partial class Person
         }
         """}};
         SurfaceSet.Load("denim_fabric").Bind(cloth,"denim");
+        cloth.SetShaderParameter("earth_colour",SurfaceSet.Load("farm_soil").Colour);
         SurfaceSet.Load("metal_plate").Bind(cloth,"steel");
         return cloth;
     }
@@ -146,6 +225,7 @@ public partial class Person
     void Assemble(bool male,int variant)
     {
         fabric=wool??=Tailoring();
+        overalls=null;residue=-1;
         int identity=variant%60;
         if(!clothes.TryGetValue((male,identity),out var chosen)){
             clothes[(male,identity)]=chosen=Tailor(male,identity,width,fabric);
@@ -230,10 +310,7 @@ public partial class Person
         chest.Rod(cloth,new(0,387,128),new(0,468,75),7);
         chest.Dot("d4bd9b",0,414,119,6,6,6);
         foreach(float side in new[]{-1f,1f}){
-            chest.Curve(denim,20,new(94*side,349,115),new(113*side,441,85),new(119*side,492,9),
-                         new(115*side,464,-74),new(48*side,313,-120),new(12*side,129,-94));
-            chest.Trim(Thread,new(1.7f,0,0),Front,new(93*side,353,136),new(100*side,386,126),new(113*side,443,106),new(119*side,497,38));
-            chest.Trim(stitch,new(2.5f,0,0),-Front,new(115*side,474,-92),new(48*side,316,-140),new(12*side,130,-114));
+            chest.Strap(denim,side);
             chest.Curve(Copper,4,new(79*side,400,123),new(107*side,400,124),new(123*side,398,117));
             chest.Dot(Copper,99*side,375,132,11,11,6);
             chest.Dot(Leather,99*side,375,138,4,4,2);
@@ -286,6 +363,16 @@ public partial class Person
         boot.Curve("a97048",2.3f,new(-48,-34,141),new(-30,-18,129),new(0,-11,126),
             new(30,-18,129),new(48,-34,141));
         boot.Form(Sole,new(-91,58,51,-25),new(-67,57,50,-25));
+        for(int i=0;i<8;i++){
+            float z=-35+i*28;
+            float radius=61*MathF.Sqrt(1-Mathf.Pow((z-61)/142,2));
+            boot.Rod("4b433a",new(-radius,-83,z),new(radius,-83,z),6.9f);
+        }
+        foreach(int s in new[]{-1,1}){
+            boot.Trim("c0986e",new(0,1.54f,0),new(s,0,0),
+                new(s*48,-53,-31),new(s*61,-53,7),new(s*63,-53,63),
+                new(s*59,-53,105),new(s*46,-53,151),new(s*32,-53,175));
+        }
         var upper=new Skin();
         upper.Form(cloth,new(37,18,28),new(31,35,48),new(13,54,60),new(-24,63,70),new(-82,60,65),
                    new(-131,52,57),new(-150,59,62),new(-161,55,57),new(-180,58,63),new(-209,51,52));

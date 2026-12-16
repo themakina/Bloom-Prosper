@@ -404,7 +404,9 @@ public partial class Main
         Must(tracks>0&&World.Impressions==tracks,"Aufgesetzte Stiefel "+tracks);
         GD.Print($"OK TRITTSPUREN · {tracks} Bodenkontakte auf dem Weg zum Gewächshaus, unverändert in Pause");
         Must(footprint==World.WetRadius&&paused.IsEqualApprox(station.FirstDrop),"Pausierter Strahl");
+        int clean=V.Player.SoilMarks;
         V.Cancel();World.Display(V,.01f,false);
+        Must(V.Player.SoilMarks==clean,"Kein Arbeitsfleck beim Abbruch");
         Must(w.Can==can&&w.Total==total&&station.Specks==0&&World.WetOpacity==0&&tile.Soil.Moisture==25,"Abbruch");
         Must(V.Irrigate(glass.At,glass.At,required).Ok,"Zweiter Anlauf");
         Midway();
@@ -430,6 +432,10 @@ public partial class Main
         Must(w.Total==total+required&&w.Can==can-required&&tile.Soil.Moisture==60&&
              World.SoilBand(tile.Id)>band&&World.Droop(glass)>0,"Einmalige Buchung und feuchte Erde");
         Must(World.WetOpacity>.8f&&World.WetStart==25&&World.Applied,"Sickerstelle bei Buchung");
+        var uniform=ValleyStore.Decode(ValleyStore.Encode(V));
+        Must(uniform.Player.SoilMarks>clean&&World.Actor(V.Player).Marks==uniform.Player.SoilMarks&&
+            uniform.Finish().Ok&&uniform.Player.SoilMarks==0,"Arbeitskleidung nach Pflege, Laden und neuem Morgen");
+        GD.Print("OK ARBEITSSPUREN · Abbruch, Bodenkontakt, Laden und Kleiderwechsel am Morgen");
         for(int i=0;i<35;i++)World.Display(V,.1f,false);
         Must(World.Droop(glass)==0&&World.WetOpacity==0&&World.Slide(glass.Id)==0&&World.Actor(V.Player).Specks==0&&
              !V.Irrigate(glass.At,glass.At,required).Ok&&w.Total==total+required,"Erholung oder Doppelbuchung");
