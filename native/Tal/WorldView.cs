@@ -423,6 +423,7 @@ public partial class WorldView : Node3D
             person.Dose=job==null?0:job.Tool=="empty_can"?v.S.Water.Can:job.Tool=="hen_water"&&v.S.Flocks.Find(f=>f.Id==job.Id) is {} pen?Math.Min(v.S.Water.Can,pen.Need-pen.Water):Math.Min(v.S.Water.Can,v.WaterRequired(job));
             person.WaterMotion(v,job);
             person.Pose(clock,(float)a.Metres,pose,d>0?(float)(digging?a.Work/d%1:a.Work/d):0,gathering?v.F.Find(job!.Id)?.Crop??"":job?.K??"");
+            if(mine)ShowPour(person,a.Action=="water"&&job is {Tool:"water"}?job.Id:0);
         }
         windMap.End();
     }

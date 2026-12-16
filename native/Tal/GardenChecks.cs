@@ -60,25 +60,30 @@ public partial class Main
             station.RenderedLitres<(float)can&&w.Total==total,"Tür, Kanne und Strahl");
         var splash=station.Impact-WorldView.Locate(glass);
         Must(Math.Abs(splash.X)<.97f&&Math.Abs(splash.Z)<.97f&&splash.Y>.29f,"Strahl außerhalb der Erde "+splash);
+        Must(World.WetRadius is >.22f and <.64f&&World.WetOpacity>.8f&&
+            Math.Abs(World.PourAt.X)<.98f&&Math.Abs(World.PourAt.Y)<.98f,"Sickerstelle unter Glas");
+        float footprint=World.WetRadius;
         var paused=station.FirstDrop;
         World.Display(V,.3f,true);
-        Must(paused.IsEqualApprox(station.FirstDrop),"Pausierter Strahl");
+        Must(footprint==World.WetRadius&&paused.IsEqualApprox(station.FirstDrop),"Pausierter Strahl");
         V.Cancel();World.Display(V,.01f,false);
-        Must(w.Can==can&&w.Total==total&&station.Specks==0&&tile.Soil.Moisture==25,"Abbruch");
+        Must(w.Can==can&&w.Total==total&&station.Specks==0&&World.WetOpacity==0&&tile.Soil.Moisture==25,"Abbruch");
         Must(V.Irrigate(glass.At,glass.At,required).Ok,"Zweiter Anlauf");
         Midway();
         var mid=ValleyStore.Encode(V);
         LoadWorld(ValleyStore.Decode(mid));World.MorningView(V);World.Display(V,.01f,false);
-        Must(World.Slide(glass.Id)>.95f&&World.Actor(V.Player).Specks>0,"Tür und Strahl nach Laden");
+        Must(World.Slide(glass.Id)>.95f&&World.Actor(V.Player).Specks>0&&Math.Abs(World.WetRadius-footprint)<.014f,"Tür und Strahl nach Laden");
         Drain();World.Display(V,.02f,false);
         w=V.S.Water;tile=V.F.Find(glass.Id)!;
         Must(w.Total==total+required&&w.Can==can-required&&tile.Soil.Moisture==60&&
              World.SoilBand(tile.Id)>band&&World.Droop(glass)>0,"Einmalige Buchung und feuchte Erde");
+        Must(World.WetOpacity>.8f,"Sickerstelle bei Buchung");
         for(int i=0;i<35;i++)World.Display(V,.1f,false);
-        Must(World.Droop(glass)==0&&World.Slide(glass.Id)==0&&World.Actor(V.Player).Specks==0&&
+        Must(World.Droop(glass)==0&&World.WetOpacity==0&&World.Slide(glass.Id)==0&&World.Actor(V.Player).Specks==0&&
              !V.Irrigate(glass.At,glass.At,required).Ok&&w.Total==total+required,"Erholung oder Doppelbuchung");
         Must(V.ConsultBed(tile.Id) is {CanPour:false} advice&&advice.Next.Contains("Nicht gießen")&&
             V.History(tile)?.Care is {Litres:3.5m},"Pflanzenrat nach dem Gießen");
+        GD.Print("OK VERSICKERN · Strahlkontakt, Teilmenge, Pause, Abbruch, Laden und Einziehen am selben Boden");
         GD.Print("OK PFLANZENRAT · Standort, Offline-Auswahl, Menge, Abbruch, Bestätigung und Nässe");
         GD.Print("OK REGENMORGEN · Wiese 75 %, Glas 25 → 60 %, 3,5 l einmalig, Zoom, Tür, Auftreffpunkt, Abbruch, Laden und Aufrichtung");
         CropVariantChecks();
@@ -110,7 +115,16 @@ public partial class Main
         Hit("Lokale Empfehlung für Schritt 1");yield return 0;Hit("Vorziehen 1");yield return 0;
         Hit("Heute starten");yield return 0;
         Must(V.Player.Jobs.Count==1&&"bed"+V.Player.Jobs[0].Id==ideas[1].Key,"Nur geänderter erster Schritt");
-        Drain();
+        var outside=V.By(V.Player.Jobs[0].Id)!;
+        World.Focus(WorldView.Locate(outside),10);World.Camera(V,0,true);
+        Midway();
+        var mouth=World.Actor(V.Player);
+        var ground=mouth.Impact;
+        Must(World.WetRadius>.11f&&Math.Abs(ground.X-outside.X)<.98f&&Math.Abs(ground.Z-outside.Z)<.98f&&
+            Math.Abs(ground.Y-World.Contact(ground.X,ground.Z))<.035f,"Strahlkontakt im Freiland "+ground);
+        Drain();World.Display(V,.02f,false);
+        Must(V.History(V.F.Find(outside.Id)!)?.Care is {Tool:"water",Litres:>0}&&World.WetOpacity>0,"Wirkung auf dem eigenen Hof");
+        GD.Print("OK FREILAND · Gießstrahl und nasse Erde auf dem eigenen Hof");
         GD.Print("OK HEUTE · maximal drei Schritte, Wegpriorität, umsortiert und einzeln gestartet");
         yield return 0;
     }

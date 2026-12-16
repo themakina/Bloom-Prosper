@@ -25,6 +25,7 @@ public partial class Person
     static bool Flowing(float p,bool filling)=>FlowPhase(p,filling) is >0 and <1;
     Vector3 source;
     internal float RenderedLitres {get;private set;}
+    internal float AppliedLitres=>Math.Max(0,startingLitres-RenderedLitres);
 
     // Doses are projections only. The farm debits water once the task finishes.
     internal void WaterMotion(Valley v,TaskOrder? job)
