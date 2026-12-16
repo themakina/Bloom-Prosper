@@ -321,7 +321,7 @@ public static partial class Crops
             }
         }
         void Bulb(V p,V axis,float radius,float height,Color c,int slices=8,int rings=4,
-                  float taper=0,float lobes=0,bool detail=false)
+                  float taper=0,float lobes=0,bool detail=false,int organ=2)
         {
             var (u,v)=Basis(axis);
             int start=positions.Count;
@@ -334,7 +334,7 @@ public static partial class Crops
                     var n=(direction*(rad*height)+axis*((h-taper*rad*rad)*radius)
                             -(v*Cos(a)-u*Sin(a))*(8*Cos(8*a)*lobes*rad*height)).Normalized();
                     var pos=p+axis*(height*h)+direction*(radius*rad*(1+g));
-                    Add(pos,n,Tint(c,(.88f+.14f*h)*(1+g)),new(pos.X-p.X,pos.Z-p.Z),2);
+                    Add(pos,n,Tint(c,(.88f+.14f*h)*(1+g)),new(pos.X-p.X,pos.Z-p.Z),organ);
                 }
             }
             for(int j=1;j<=rings;j++)for(int i=0;i<slices;i++){
@@ -367,7 +367,7 @@ public static partial class Crops
         {
             var (u,v)=Basis(axis);
             float disk=size*(count>=16?.49f:.33f);
-            Bulb(center,axis,disk,disk*.32f,heart,count>=16?16:8,4);
+            Bulb(center,axis,disk,disk*.32f,heart,count>=16?16:8,4,organ:0);
             for(int i=0;i<count;i++){
                 float a=i*Tau/count;
                 var d=u*Cos(a)+v*Sin(a);
@@ -415,7 +415,7 @@ public static partial class Crops
             if(count>=16)for(int j=0;j<61;j++){
                 float r=Sqrt(j/61f);
                 var seed=center+(u*Cos(j*Step)+v*Sin(j*Step))*(disk*.91f*r)+axis*(disk*.315f*Sqrt(1-r*r));
-                Bulb(seed,axis,.056f*disk,.06f*disk,new("ac752f"),4,2,detail:true);
+                Bulb(seed,axis,.056f*disk,.06f*disk,new("ac752f"),4,2,detail:true,organ:0);
             }
         }
 
@@ -583,34 +583,56 @@ public static partial class Crops
         }
         void Strawberry(V p,float s,float angle,int stage)
         {
-            for(int j=0;j<6;j++){
-                var a=angle+j*Step;
+            int leafCount=random.Next(5,8);
+            float arch=Rand(.88f,1.08f);
+            var petiole=new Color("7d9031").Lerp(new("975036"),Rand(.09f,.64f));
+            var leafInk=new Color("387336").Lerp(new("699738"),Rand(.09f,.71f));
+            for(int j=0;j<leafCount;j++){
+                float age=j/(leafCount-1f),a=angle+j*Step+Rand(-.19f,.19f);
                 var d=Dir(a);
-                var center=p+(d*Rand(.07f,.145f)+Up*Rand(.128f,.25f))*s;
-                Stalk(p,center,.005f*s,.003f*s,new("68802b"));
+                float rise=(.129f+.113f*age)*Rand(.93f,1.19f)*arch;
+                var centre=p+(d*((.178f-.109f*age)*Rand(.81f,1.09f))+Up*rise)*s;
+                var bend=p.Lerp(centre,.51f)+Up*(.018f*s);
+                int start=positions.Count;
+                Stalk(p,bend,.0051f*s,.0041f*s,petiole);
+                Stalk(bend,centre,.0041f*s,.0033f*s,petiole.Lerp(leafInk,.65f));
+                float spread=Rand(.97f,1.35f),fan=Rand(.89f,1.1f)*(1.08f-.22f*age);
                 for(int k=-1;k<=1;k++){
-                    var green=Tint(new("427936"),Rand(.9f,1.12f));
-                    float length=k==0?.127f:.101f;
-                    Leaf(center,Dir(a+k*1.22f),length*s,.055f*s,.014f*s,.032f*s,-.31f,green,.12f,12);
+                    var green=Tint(leafInk,Rand(.83f,1.08f)+age*.1f);
+                    float length=(k==0?.131f:.101f)*fan*Rand(.96f,1.08f);
+                    Leaf(centre,Dir(a+k*spread+Rand(-.08f,.08f)),length*s,.055f*fan*s,
+                        (.004f+.042f*age)*s,Rand(.022f,.038f)*s,-.31f,green,.12f,12);
                 }
+                Hinge(start,p,d,.327f-.157f*age);
             }
             if(stage<3)return;
-            for(int j=0;j<3;j++){
-                var d=Dir(angle+1.23f+j*Tau/3);
-                var fork=p+(d*.12f+Up*(.16f+.026f*j))*s;
-                Stalk(p,fork,.005f*s,.0037f*s,new("68802b"));
-                for(int k=0;k<2;k++){
-                    var side=d.Cross(Up)*(k==0?-1:1);
-                    var top=fork+(d*.093f+side*.082f+Up*.089f)*s;
-                    bool fruit=stage==4?j<2:j==0&&k==0;
-                    if(!fruit){
+            int trusses=random.Next(2,5);
+            float turn=Rand(1.02f,1.53f);
+            for(int j=0;j<trusses;j++){
+                var d=Dir(angle+turn+j*Step+Rand(-.29f,.29f));
+                int arms=random.Next(2,4);
+                float height=Rand(.161f,.203f);
+                var fork=p+(d*Rand(.11f,.153f)+Up*height)*s;
+                var shoulder=p.Lerp(fork,.56f)+Up*(.026f*s);
+                Stalk(p,shoulder,.005f*s,.0042f*s,petiole);
+                Stalk(shoulder,fork,.0042f*s,.0037f*s,new("68802b"));
+                for(int k=0;k<arms;k++){
+                    float age=Math.Clamp(1-.15f*j-.195f*k+.071f*Sin(angle+2*j),0,1);
+                    float load=(stage==4?.74f+.3f*age:.49f)*Rand(.9f,1.04f);
+                    float side=k switch{0=>-.085f,1=>.079f,_=>0};
+                    var ray=d*(k==2?.172f:.092f)+d.Cross(Up)*side;
+                    var top=fork+(ray+Up*Rand(.069f,.11f))*s;
+                    if(stage==3?age<.89f:age<.53f){
                         Stalk(fork,top,.0037f*s,.002f*s,new("62812c"));
                         Flower(top,(d*.58f+Up).Normalized(),s*.044f,5,new("fffbed"),new("fcc945"));
                         continue;
                     }
-                    var end=top+(d*.046f-Up*(stage==4?.072f:.033f))*s;
+                    var end=top+(d*.045f-Up*(.09f*load))*s;
                     FruitStem(fork,top,end,s);
-                    Berry(end,s*(stage==4?1-.1f*k:.59f),stage==3?new("bfd179"):k==0?new("bd1720"):new("e84425"));
+                    var ink=stage==3?new Color("bfd179"):age<.69f?
+                        new Color("efcd7b").Lerp(new("ee5336"),(age-.53f)/.16f):
+                        new Color("ee5336").Lerp(new("9f1323"),(age-.69f)/.31f);
+                    Berry(end,s*load,ink);
                 }
             }
         }

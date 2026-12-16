@@ -102,14 +102,19 @@ public partial class Main
                     Must(mesh==copy.GetNode<MeshInstance3D>("Kultur").Mesh,
                         "Feuchte oder Beikraut ändert die Modellvariante "+key+" "+v);
                     if(key is "tomato" or "berry" or "pea" or "bean")FoliageChecks(key,v,mesh);
-                    if(key is "tomato" or "lettuce" or "pumpkin" or "pea" or "bean" or "carrot" or "radish")PivotChecks(key,v);
+                    if(key is "tomato" or "lettuce" or "pumpkin" or "pea" or "bean" or "carrot" or "radish" or "berry")PivotChecks(key,v);
+                    if(key is "berry" or "tomato"){
+                        Crops.CheckSockets(key,v,3);
+                        Crops.CheckSockets(key,v,4);
+                    }
                     samples++;
                 }finally{copy.Free();bed.Free();}
             }
         }
+        GD.Print("OK FRUCHTSTIELE · Kelch, Frucht und Stiel von Tomate und Erdbeere in 16 Nah- und Fernpaaren");
         GD.Print("OK WURZELGEMÜSE · Möhrenfiedern, Radieschenrosetten und Bodenschluss in vier Varianten");
         GD.Print("OK FRUCHTAUFLAGE · Kürbisse in vier Beetformen und je 13 Winkeln an der Furche");
-        GD.Print("OK WURZELPUNKTE · sieben Kulturen, 28 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss");
+        GD.Print("OK WURZELPUNKTE · acht Kulturen, 32 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss");
         GD.Print($"OK BEETVARIANTEN · {samples} Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle");
         GD.Print("OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife");
     }
@@ -127,7 +132,7 @@ public partial class Main
                 var halves=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(
                     a[(int)Mesh.ArrayType.Custom0].AsByteArray().AsSpan());
                 Must(halves.Length==vertices.Length*2,"Drehpunkte "+key);
-                if(key is "tomato" or "lettuce" or "pumpkin" or "carrot" or "radish"){
+                if(key is "tomato" or "lettuce" or "pumpkin" or "carrot" or "radish" or "berry"){
                     var joints=a[(int)Mesh.ArrayType.Custom1].AsByteArray();
                     Must(joints.Length==vertices.Length*4,"Blattgelenke "+key);
                     int branches=0,anchored=0;
@@ -162,7 +167,7 @@ public partial class Main
                         branches++;
                     }
                     if(key=="pumpkin"&&stage==4)Must(supported.Count==points.Count,"Frucht ohne Auflage");
-                    Must(branches>30&&anchored>2&&drop>(key=="lettuce"?.013f:key is "carrot" or "radish"?.019f:.041f),
+                    Must(branches>30&&anchored>2&&drop>(key=="lettuce"?.013f:key is "carrot" or "radish" or "berry"?.019f:.041f),
                         $"Bewegung der Blattstiele {key} {stage} {drop}");
                 }
                 if(key is "carrot" or "radish"){
@@ -318,5 +323,45 @@ public partial class Main
         Must(Crops.Condition(valley,t,true)==(LeafState.Seed|LeafState.Glass|LeafState.Hungry),"Reife unter Glas");
         Must(ValleyStore.Encode(V).SequenceEqual(before),"Darstellung änderte den Hof");
         GD.Print($"OK BLATTPROBE · {forms.Count} Kulturen · {stages} Wuchsformen · Modellteilung, Saat, Trockenheit, Nährstoffe, Glas und EC-Grenze");
+    }
+}
+
+public static partial class Crops
+{
+    internal static int CheckSockets(string crop,int variant,int stage)=>
+        new Geometry(variant).CheckSockets(crop,stage);
+
+    sealed partial class Geometry
+    {
+        public int CheckSockets(string crop,int stage){
+            using var mesh=Grow(crop,stage,2,2);
+            // Recover each attachment independently from the uploaded offsets.
+            // Skin and sepals must both reach a retained stalk end in either LOD.
+            HashSet<Vector3> Count(List<int> indices){
+                var stems=new HashSet<Vector3>();
+                var skins=new HashSet<Vector3>();
+                var caps=new HashSet<Vector3>();
+                foreach(int i in indices){
+                    float kind=MathF.Round(surfaceType[i].X);
+                    if(kind==0){stems.Add(positions[i]);continue;}
+                    if(kind is not (2 or 5))continue;
+                    var uv=bladeCoordinates[i];
+                    var d=new Vector3(uv.X,surfaceType[i].X-kind,uv.Y);
+                    var centre=(positions[i]-d).Snapped(Vector3.One*.001f);
+                    if(d.LengthSquared()<.012f*.012f)(kind==2?skins:caps).Add(centre);
+                }
+                foreach(var centre in skins){
+                    if(!caps.Any(p=>p.DistanceSquaredTo(centre)<.003f*.003f)||
+                        !stems.Any(p=>p.DistanceSquaredTo(centre)<.007f*.007f))
+                        throw new InvalidOperationException($"Fruchtstiel {crop}/{variant}/{stage} {centre}");
+                }
+                return skins;
+            }
+            var close=Count(near);
+            var far=Count(distant);
+            if(close.Count<4||close.Any(c=>!far.Any(p=>p.DistanceSquaredTo(c)<.003f*.003f)))
+                throw new InvalidOperationException($"Fruchtwechsel {crop}/{variant}/{stage} {close.Count}/{far.Count}");
+            return far.Count;
+        }
     }
 }

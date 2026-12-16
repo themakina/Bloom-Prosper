@@ -86,7 +86,7 @@ public static partial class Crops
                 float y=-.74f+k*.084f;
                 float r=.040f*Sqrt(1-y*y)*(1+y*.37f);
                 var seed=berry+Dir(k*Step)*(r*s)+Up*(y*.059f*s);
-                Bulb(seed,Up,.0023f*s,.0039f*s,new("f8ce6d"),4,2,detail:true);
+                Bulb(seed,Up,.0023f*s,.0039f*s,new("f8ce6d"),4,2,detail:true,organ:5);
             }
             LinkFruit(first,tip);
         }
