@@ -6,7 +6,9 @@
 
 ## Nächste Version · In Entwicklung
 
-**In Entwicklung auf main** · Noch keine Änderungen seit 1.0.0.0. Neue Teile werden hier eingetragen. Die Versionsnummer und der neue Prüfstand folgen mit dem nächsten geprüften Windows-Paket.
+**In Entwicklung auf main** · Neue Teile seit 1.0.0.0. Die Versionsnummer und der neue Prüfstand folgen mit dem nächsten geprüften Windows-Paket.
+
+- Die **Betriebsrechnung** hat die neue Seite **Prognose** (**J → Betrieb → Prognose**). Sie zeigt für die nächsten sieben Tage die festen Zahlungen für Löhne, Kredit und Kühlstrom, die früheste Ernte jedes Beets zum heutigen Marktpreis und die Kasse mit und ohne Verkauf. Reicht das Geld an einem Abend nicht für Schicht oder Rate, nennt sie diesen Tag. Nach jeder Nacht vergleicht sie den Abend mit ihrer Vorhersage und nennt Einnahmen, feste Zahlungen und ungeplante Ausgaben. [Was verdient der Hof?](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof)
 
 ## 1.0.0.0 · Vom Wetter bis zum Hofverkauf
 
