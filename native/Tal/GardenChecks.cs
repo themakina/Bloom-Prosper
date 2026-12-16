@@ -3,6 +3,31 @@ namespace Tal;
 
 public partial class Main
 {
+    void VolumeChecks()
+    {
+        float worst=0;
+        foreach(float pitch in new[]{0,.07f,.34f,.51f,.72f})foreach(float roll in new[]{-.05f,.04f}){
+            var n=Vector3.Up.Rotated(Vector3.Right,pitch).Rotated(Vector3.Back,roll);
+            float last=-1;
+            foreach(float f in new[]{.01f,.06f,.19f,.32f,.5f,.77f,.94f,1f}){
+                float plane=Person.WaterPlane(n,f);
+                Must(plane>last,"Pegel muss mit der Menge steigen");
+                last=plane;
+                // Independent sum of uniformly spaced vertical columns.
+                int points=0;
+                double amount=0;
+                for(int i=-60;i<=60;i++)for(int j=-60;j<=60;j++){
+                    if(i*i+j*j>3600)continue;
+                    float h=(plane-n.X*i*(.119f/60)-n.Z*j*(.138f/60))/n.Y;
+                    points++;amount+=Math.Clamp((h+.124f)/.235f,0,1);
+                }
+                worst=Math.Max(worst,Math.Abs((float)(amount/points)/.85f-f));
+            }
+        }
+        Must(worst<.001f,"Füllstand in der gekippten Kanne "+worst);
+        GD.Print("OK KANNENVOLUMEN · 80 Füllstände mit Neigung und Seitwärtsbewegung, Abweichung unter 0,1 Prozentpunkten");
+    }
+
     void RoofChecks(Site glass)
     {
         const int half=WeatherView.MapSide/2;
@@ -80,6 +105,7 @@ public partial class Main
         World.MorningView(V);
         yield return 0;
         var glass=V.S.Sites.Single(b=>b.Kind=="glass");
+        VolumeChecks();
         RoofChecks(glass);
         GroundChecks(glass);
         Hit("Feuchte am Beet");yield return 0;
@@ -183,6 +209,8 @@ public partial class Main
         void Midway(){
             for(int i=0;i<2400;i++){
                 V.Advance(.0125);World.Display(V,.0125f,false);
+                if(V.Player.Action=="water"&&V.Player.Jobs[0].Id==glass.Id&&World.Actor(V.Player).Phase<.274f)
+                    Must(World.Actor(V.Player).Specks==0&&World.WetOpacity==0,"Erst nach dem Eintreten gießen");
                 if(V.Player.Action=="water"&&V.Player.Work>=.48*Valley.Length(V.Player.Jobs[0]))return;
             }
             throw new InvalidOperationException("Gießphase nicht erreicht");
@@ -190,6 +218,8 @@ public partial class Main
         Midway();
         Must(World.Slide(glass.Id)>.95f&&station.Specks>0&&station.RenderedLitres>0&&
             station.RenderedLitres<(float)can&&w.Total==total,"Tür, Kanne und Strahl");
+        Must(station.Splashes>4&&station.SplashHeight is >.018f and <.19f,
+            "Tropfen an den Furchen "+station.SplashHeight);
         var splash=station.Impact-WorldView.Locate(glass);
         Must(Math.Abs(splash.X)<.97f&&Math.Abs(splash.Z)<.97f&&splash.Y>.29f,"Strahl außerhalb der Erde "+splash);
         Must(World.WetRadius is >.22f and <.64f&&World.WetOpacity>.8f&&
@@ -209,6 +239,19 @@ public partial class Main
         var previousField=World.GetChildren().OfType<Landscape>().Single().Field;
         LoadWorld(ValleyStore.Decode(mid));World.MorningView(V);World.Display(V,.01f,false);
         Must(World.Slide(glass.Id)>.95f&&World.Actor(V.Player).Specks>0&&Math.Abs(World.WetRadius-footprint)<.014f,"Tür und Strahl nach Laden");
+        for(int i=0;i<200&&World.Actor(V.Player).Phase<.82f;i++){
+            V.Advance(.0125);World.Display(V,.0125f,false);
+        }
+        Must(World.Actor(V.Player).Specks==0&&World.Actor(V.Player).Poured==1&&World.WetOpacity==1&&
+            V.S.Water.Can==can&&V.Busy,"Rückweg vor Buchung");
+        float finalRadius=World.WetRadius;
+        var retreat=ValleyStore.Encode(V);
+        LoadWorld(ValleyStore.Decode(retreat));
+        World.Focus(WorldView.Locate(glass),59);World.Camera(V,0,true);World.Display(V,.01f,false);
+        Must(World.Actor(V.Player).Specks==0&&World.WetOpacity==1&&Math.Abs(finalRadius-World.WetRadius)<.001f&&
+            World.PourAt.Length()<.001f,"Nasse Erde beim Laden auf dem Rückweg");
+        World.MorningView(V);
+        GD.Print("OK RÜCKWEG · Spritzhöhe, trockene Türschwelle und nasse Erde auch nach Laden ohne sichtbaren Strahl");
         Drain();World.Display(V,.02f,false);
         w=V.S.Water;tile=V.F.Find(glass.Id)!;
         Must(w.Total==total+required&&w.Can==can-required&&tile.Soil.Moisture==60&&
@@ -411,6 +454,8 @@ public partial class Main
                 Must(worker.GripError(hand)<.001f&&worker.Specks>0&&worker.Fixture.HasValue,"Griffe und Strahl "+action);
                 Vector3 tap=worker.Fixture!.Value;
                 if(take){
+                    Must(worker.PlaneError<.0001f&&worker.Impact.DistanceTo(worker.Position+worker.Basis*worker.FillSurface)<.0001f,
+                        "Zulauf endet am steigenden Wasser");
                     var first=worker.Position+worker.Basis*worker.FirstDrop;
                     var aim=worker.Inlet-tap;
                     offset=Math.Max(offset,new Vector2(aim.X,aim.Z).Length());

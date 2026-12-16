@@ -709,7 +709,7 @@ public partial class Person : Node3D
                 if(atTap)position=position.Lerp(source-new Vector3(0,.315f,.044f),stepIn);
             }
             if(action=="hen_water")position.Y+=.318f*envelope;
-            can.Transform=new(Pitch(action=="fill"?.015f:.08f+(action=="hen_water"?.72f:1.01f)*envelope),position);
+            can.Transform=new(Pitch(action=="fill"?.015f:PourAngle(p,envelope)),position);
         }
         if(tending)Tend(action,p,envelope);
         bool held=tending||dig||watering;

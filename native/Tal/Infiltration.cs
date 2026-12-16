@@ -25,6 +25,7 @@ public partial class WorldView
             uniform sampler2D soil_rough : repeat_enable, filter_linear_mipmap;
             uniform vec4 pour;
             uniform float absorbed;
+            uniform vec3 contact;
             varying vec3 local;
             void vertex(){
                 local=VERTEX;
@@ -38,14 +39,16 @@ public partial class WorldView
                 float radius=length(d*vec2(1.11,.86));
                 float crest=clamp((local.y-.086)*10.,-.24,.4);
                 float edge=radius+crest*.063+.115*(coarse-.53)+.057*(pores-.58);
-                float pooled=1.-smoothstep(.0,.13,edge);
+                float radius_hit=distance(local.xz,contact.xy);
+                float pooled=(1.-smoothstep(.02,.171,radius_hit))*step(.0001,contact.z);
+                float ripple=pooled*max(0.,sin(radius_hit*118.-contact.z*96.+pores*3.));
                 float wet=(1.-smoothstep(pour.z*.68,pour.z+.033,edge))*pour.w;
                 float shine=clamp(.65+.25*pooled-crest-.38*absorbed,.04,1.);
                 NORMAL_MAP=texture(soil_normal,UV).rgb;
-                NORMAL_MAP_DEPTH=.79-.34*shine;
+                NORMAL_MAP_DEPTH=.79-.34*shine+.16*ripple;
                 ALBEDO=texture(soil_colour,UV).rgb*vec3(.30,.34,.36)*clamp(COLOR.r,.25,1.);
-                ROUGHNESS=clamp(coarse*.65+.26-.42*shine,.10,.65);
-                SPECULAR=.29+.21*shine;
+                ROUGHNESS=clamp(coarse*.65+.26-.42*shine-.11*ripple,.10,.65);
+                SPECULAR=.29+.21*shine+.36*ripple;
                 ALPHA=wet*(.66+.16*pooled);
             }
             """};
@@ -61,9 +64,16 @@ public partial class WorldView
     void ShowPour(Person actor,int id){
         if(wetBed!=0&&(wetBed!=id&&id!=0||!IsInstanceValid(wetGround)||
             !topsoils.TryGetValue(wetBed,out var old)||old.node!=wetGround))ClearPour();
-        if(id!=0&&actor.Dose>0&&actor.Specks>0&&topsoils.TryGetValue(id,out var cover)){
-            var local=cover.node.ToLocal(actor.Impact);
-            var point=new Vector2(local.X,local.Z);
+        var hit=Vector3.Zero;
+        if(id!=0&&actor.Dose>0&&actor.AppliedLitres>0&&topsoils.TryGetValue(id,out var cover)){
+            // At the end the soil has taken up the dose. The final footprint
+            // remains reconstructible when the stream is culled or after load.
+            var point=Vector2.Zero;
+            if(actor.Specks>0&&actor.Poured<1){
+                var local=cover.node.ToLocal(actor.Impact);
+                hit=new(local.X,local.Z,actor.Poured);
+                point=new Vector2(hit.X,hit.Y)*(1-Mathf.SmoothStep(.49f,1,actor.Poured));
+            }
             if(Math.Abs(point.X)>.98f||Math.Abs(point.Y)>.98f)return;
             if(wetBed!=id){
                 wetBed=id;wetBefore=cover.level;wetGround=cover.node;
@@ -84,5 +94,6 @@ public partial class WorldView
         float absorbed=1-WetOpacity;
         film!.SetShaderParameter("pour",new Vector4(PourAt.X,PourAt.Y,WetRadius+.21f*absorbed,WetOpacity));
         film.SetShaderParameter("absorbed",absorbed);
+        film.SetShaderParameter("contact",hit);
     }
 }

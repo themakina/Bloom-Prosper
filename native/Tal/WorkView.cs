@@ -110,6 +110,8 @@ public partial class Person
     internal decimal Dose;
     internal float Phase {get;private set;}
     internal int Specks=>spray?.VisibleInstanceCount??0;
+    internal int Splashes {get;private set;}
+    internal float SplashHeight {get;private set;}
     internal Vector3 FirstDrop {get;private set;}
     MultiMesh? spray;
     // At most one extra draw per active worker. No simulated time, random state,
@@ -126,7 +128,7 @@ public partial class Person
     }
 
     void SurfaceAction(string action,float p,float envelope){
-        Phase=p;
+        Phase=p;Splashes=0;SplashHeight=0;
         bool pour=(action is "water" or "hen_water" or "store")&&change<0;
         bool fill=action=="fill"&&change>0&&atTap;
         bool earth=action=="hoe",seed=action=="sow",compost=action=="feed";
@@ -144,7 +146,7 @@ public partial class Person
             spray.SetInstanceColor(count++,tint);
         }
         if(fill&&Flowing(p,true)){
-            var end=can.Transform*new Vector3(0,.093f,.044f);
+            var end=FillSurface;
             // Even while taking a step the water starts at the fixed brass lip.
             Impact=Position+Basis*end;
             for(int n=0;n<29;n++){
@@ -174,6 +176,7 @@ public partial class Person
             }
         }else if(pour&&Flowing(p,false)){
             var outlet=can.Transform*new Vector3(0,.131f,.486f);
+            Vector3 centre=default;
             int jets=Math.Min(17,7+(int)decimal.Ceiling(Dose));
             for(int i=0;i<jets;i++){
                 float angle=i*2.399963f,r=MathF.Sqrt((i+.5f)/jets);
@@ -189,7 +192,7 @@ public partial class Person
                 duration=TimeTo(LocalFloor(target)+.009f);
                 target=source+velocity*duration;
                 target.Y=LocalFloor(target)+.009f;
-                if(i==0)Impact=Position+Basis*target;
+                centre+=target;
                 float age=(p*5.62f+.618f*i)%1;
                 for(int j=0;j<7;j++){
                     float u=(j+age)/7;
@@ -198,8 +201,23 @@ public partial class Person
                     var dir=velocity-Up*(9.81f*seconds);
                     Bead(point,dir,.44f+.18f*r,1.92f-.74f*u,(i+j)%3==0?Sparkle:Stream);
                 }
-                Bead(target+fan*(age*.084f)+Up*(.059f*MathF.Sin(age*MathF.PI)),Up,.69f*(1-age),.77f*(1-age),Splash);
+                // The rebound inherits part of the incident speed. The second
+                // ground sample drops the bead as soon as it meets a ridge.
+                float incident=9.81f*duration-velocity.Y;
+                float lift=incident*(.14f+.134f*r);
+                var rebound=fan*(.21f+.14f*incident)+Up*lift;
+                float time=age*(lift/4.905f);
+                var sprayAt=target+rebound*time-Up*(4.905f*time*time);
+                float above=sprayAt.Y-LocalFloor(sprayAt);
+                if(above>.003f){
+                    float size=(.78f-.28f*r)*(1-.56f*age);
+                    Bead(sprayAt,rebound-Up*(9.81f*time),size,size*(1.22f+.24f*age),Splash);
+                    Splashes++;
+                    SplashHeight=Math.Max(SplashHeight,above);
+                }
             }
+            centre/=jets;centre.Y=LocalFloor(centre)+.009f;
+            Impact=Position+Basis*centre;
         }else if(!pour&&!fill){
             // Two contacts a stroke cycle. In sowing, wait for the fingers to leave the packet.
             float cycle=(2*p)%1;

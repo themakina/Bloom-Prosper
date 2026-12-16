@@ -41,7 +41,9 @@ public partial class Person
         var normal=Vector3.Back.Rotated(Up,Mathf.DegToRad(-house.Degrees));
         return at.Lerp(WorldView.Locate(house)+normal*1.41f,stepIn);
     }
-    float FlowPhase(float p,bool filling)=>atTap?(p-.22f)/.56f:filling?(p-.09f)/.82f:(p-.155f)/.69f;
+    float FlowPhase(float p,bool filling)=>atTap?(p-.22f)/.56f:filling?(p-.09f)/.82f:
+        glassVisit?(p-.275f)/.45f:(p-.155f)/.69f;
+    internal float Poured=>Math.Clamp(FlowPhase(Phase,false),0,1);
     bool Flowing(float p,bool filling)=>FlowPhase(p,filling) is >0 and <1;
     Vector3 source;
     internal float RenderedLitres {get;private set;}
@@ -62,18 +64,84 @@ public partial class Person
         };
         if(Fixture is {} tap)source=Basis.Inverse()*(tap-Position);
     }
+    // The projected full mark leaves headroom under the rolled lip. Solve the
+    // horizontal section of the elliptical body in can coordinates. Integrating
+    // a circular segment at each end also handles a partly dry bottom.
+    const float Low=-.124f,High=.111f,Full=.85f;
+    static float Segment(float z,float width){
+        if(z<=-width)return 0;
+        if(z>=width)return z;
+        float u=z/width,s=MathF.Sqrt(Math.Max(0,1-u*u));
+        return z*(.5f+(MathF.Asin(u)+u*s)/MathF.PI)+width*(2/(3*MathF.PI))*s*s*s;
+    }
+
+    internal static float WaterPlane(Vector3 n,float fraction){
+        float width=new Vector2(n.X*.119f,n.Z*.138f).Length();
+        float bottom=Low*n.Y,top=High*n.Y;
+        float area=(top-bottom)*Full*fraction;
+        if(area>=width&&area<=top-bottom-width)return bottom+area;
+        float lo=bottom-width,hi=top+width;
+        for(int i=0;i<16;i++){
+            float mid=(lo+hi)*.5f;
+            float volume=Segment(mid-bottom,width)-Segment(mid-top,width);
+            if(volume<area)lo=mid;else hi=mid;
+        }
+        return (lo+hi)*.5f;
+    }
+
+    static Shader? surfaceShader;
+    ShaderMaterial pool=null!;
+    MeshInstance3D WaterSurface(){
+        surfaceShader??=new(){Code="""
+            shader_type spatial;
+            render_mode cull_disabled, specular_schlick_ggx;
+            uniform vec4 plane;
+            uniform float pulse;
+            varying vec3 local;
+            void vertex(){
+                VERTEX.y=(plane.w-dot(plane.xz,VERTEX.xz))/plane.y;
+                local=VERTEX;
+                NORMAL=plane.xyz;
+            }
+            void fragment(){
+                float r=length(local.xz/vec2(.119,.138));
+                if(r>1.||local.y<-.124||local.y>.111)discard;
+                float dst=distance(local.xz,vec2(0.,.044));
+                float crest=sin(dst*185.-pulse*116.)*step(.00001,pulse)*(1.-smoothstep(.0,.121,dst));
+                float rim=smoothstep(.924,1.,r);
+                float fleck=pow(max(0.,crest),4.)*.52;
+                ALBEDO=mix(vec3(.026,.135,.172),vec3(.39,.73,.77),rim*.45+fleck);
+                ROUGHNESS=.14+.083*crest;
+                SPECULAR=.69;
+            }
+            """};
+        pool=new(){Shader=surfaceShader};
+        var lake=new MeshInstance3D{Name="Wasserstand",Mesh=new PlaneMesh{Size=new(.24f,.28f)},
+            MaterialOverride=pool,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,
+            CustomAabb=new Aabb(-.12f,Low,-.14f,.24f,High-Low,.28f)};
+        can.AddChild(lake);
+        return lake;
+    }
+
+    float Projection(float p)=>Math.Clamp(startingLitres+change*Smooth(Math.Clamp(FlowPhase(p,change>0),0,1)),0,capacity);
+    float PourAngle(float p,float envelope){
+        float remaining=Projection(p)/Math.Max(.1f,capacity);
+        return Mathf.Lerp(.035f,.188f+.53f*MathF.Pow(1-remaining,1.16f),envelope);
+    }
+    internal Vector3 FillSurface {get;private set;}
+    internal float PlaneError {get;private set;}
     void ShowLevel(float progress)
     {
         if(!can.Visible)return;
-        float open=Smooth(Math.Clamp(FlowPhase(progress,change>0),0,1));
-        RenderedLitres=Math.Clamp(startingLitres+change*open,0,capacity);
+        RenderedLitres=Projection(progress);
         level.Visible=RenderedLitres>.01f;
+        var normal=can.Basis.Inverse()*Up;
+        float cut=WaterPlane(normal,RenderedLitres/Math.Max(.1f,capacity));
+        float y=Math.Clamp((cut-normal.Z*.044f)/normal.Y,Low,High);
+        FillSurface=can.Transform*new Vector3(0,y,.044f);
+        PlaneError=Math.Abs(FillSurface.Y-can.Position.Y-cut);
         if(!level.Visible)return;
-        float fraction=RenderedLitres/Math.Max(.1f,capacity);
-        var gravity=can.Basis.Inverse()*Up;
-        float slope=1-gravity.Y;
-        float amount=Math.Clamp(1-.72f*slope,.53f,1);
-        level.Transform=new(Upright(gravity)*Basis.FromScale(new Vector3(amount,1,amount)),
-            new(0,Mathf.Lerp(-.112f,.103f,fraction)-slope*.034f,.022f*slope));
+        pool.SetShaderParameter("plane",new Vector4(normal.X,normal.Y,normal.Z,cut));
+        pool.SetShaderParameter("pulse",change>0&&Flowing(progress,true)?progress:0);
     }
 }

@@ -40,7 +40,7 @@ public partial class Person
         weatherproof=false;
         packet=Attach("Saattüte");seedling=Attach("Jungbaum");pickedFruit=Attach("Pflückapfel");
         hoe=Attach("Hacke");mallet=Attach("Holzhammer");can=Attach("Gießkanne");
-        level=Attach("Wasserstand",parent:can);
+        level=WaterSurface();
         waterMesh=sharedTools["Wasser"];grainMesh=sharedTools["Korn"];
         for(int n=0;n<drops.Length;n++)drops[n]=Attach("Streugut"+n,waterMesh);
         equipment.Clear();
@@ -231,10 +231,6 @@ public partial class Person
             new(110,186,7),new(113,90,7));
         jug.Curve("3c5653",12,new(0,-32,-132),new(0,28,-236),new(0,147,-209),new(0,163,-110));
         Add("Gießkanne",jug.Bake(material));
-        var level=new Skin();
-        level.Form("548ca0",new(-6,109,123),new(0,108,124));
-        level.Curve("c6efee",2.7f,new(-66,1,57),new(-44,1,73),new(21,1,79),new(34,1,69));
-        Add("Wasserstand",level.Bake(material));
         var water=new Skin();
         for(int i=-2;i<=2;i++)water.Dot("a7dbdf",i*14,i%2*28,(i*i%3)*15,7,19,7,6);
         Add("Wasser",water.Bake(material));
