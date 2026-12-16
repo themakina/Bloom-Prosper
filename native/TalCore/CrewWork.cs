@@ -4,8 +4,9 @@ namespace Tal;
 
 // An open piece of farm work and who holds it. Holder is empty while it is free.
 public sealed record StaffTask(string Tool,int Site,string Title,int Units,string Holder){
-    // False while the care settings leave this work to the player.
-    public bool Wanted {get;init;}=true;
+    // Why employees leave this work to the player, in a few words for the task list. Empty while they take it on their own.
+    public string Kept {get;init;}="";
+    public bool Wanted=>Kept=="";
 }
 // The answer to "who can do this, when, and at what cost". Minutes are minutes of the day.
 public sealed record StaffQuote(string Who,bool Ok,string Reason,double Start,double End,decimal Cost,string Kit){
@@ -85,23 +86,29 @@ public sealed partial class Valley
             "feed"=>!bed.Feed&&!bed.Ready&&F.Items["compost"]>0,
             _=>false};
     }
-    // What employees take on their own. Watering, compost and seed pods follow the care settings of the morning round.
-    bool Wanted(string tool,Site site){
+    // What employees leave alone until the player assigns it. Watering, compost and seed pods follow the care
+    // settings of the morning round. A pollinated bed keeps its pods, because a fresh harvest discards the cross.
+    public const string CrossKept="Kreuzung reift";
+    string Kept(string tool,Site site){
         var care=MorningSettings;
-        if(site.Kind=="apple")return tool=="pick"||Fruit(site.Id)!.Moisture<=1;
+        if(site.Kind=="apple")return tool=="pick"||Fruit(site.Id)!.Moisture<=1?"":"Baum feucht genug";
         var bed=F.Find(site.Id)!;
         return tool switch{
-            "harvest"=>!(care.Harvest==CareHarvest.HülsenSchonen&&SeedCrop(bed.Crop)),
-            "water"=>care.Water!=CareWater.Aus&&S.Water.Can+S.Water.Well-S.Water.Required(bed,null,care.Water==CareWater.Bedarf?0:null)>=care.Keep,
-            "feed"=>care.Compost==CareCompost.Alle||care.Compost==CareCompost.Mangel&&ShortOfNutrients(bed),
-            _=>true};
+            "harvest"=>PollenOf(bed)!=null?CrossKept:care.Harvest==CareHarvest.HülsenSchonen&&SeedCrop(bed.Crop)?"Saat reift":"",
+            "water"=>care.Water==CareWater.Aus?"Pflegeplan ohne Gießen":
+                S.Water.Can+S.Water.Well-S.Water.Required(bed,null,care.Water==CareWater.Bedarf?0:null)>=care.Keep?"":"Wasserrücklage",
+            "feed"=>care.Compost==CareCompost.Alle||care.Compost==CareCompost.Mangel&&ShortOfNutrients(bed)?"":
+                care.Compost==CareCompost.Aus?"Pflegeplan ohne Kompost":"kein Nährstoffmangel",
+            _=>""};
     }
+    bool Wanted(string tool,Site site)=>Kept(tool,site)=="";
     TaskOrder StaffJob(string tool,Site site)=>new(tool,site.Door,site.Id){
         DoseLitres=tool=="water"&&MorningSettings.Water!=CareWater.Auffüllen?0:null};
     bool StaffJobOpen(TaskOrder j)=>By(j.Id) is {} site&&site.Door==j.Goal&&TaskOpen(j.Tool,site);
+    Worker? AssignedWorker(int site)=>S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>j.Id==site&&StaffTools.Contains(j.Tool)));
     string Claimant(int site){
         if(Player.Jobs.Any(j=>j.Id==site&&j.Tool!="walk"))return "Du";
-        return S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>j.Id==site&&StaffTools.Contains(j.Tool)))?.Name??"";
+        return AssignedWorker(site)?.Name??"";
     }
     public IReadOnlyList<StaffTask> OpenStaffTasks(){
         List<StaffTask> list=[];
@@ -109,7 +116,7 @@ public sealed partial class Valley
             foreach(var site in S.Sites.Where(s=>s.Owner==0&&(s.Grows||s.Kind=="apple")).OrderBy(s=>s.Id)){
                 if(!TaskOpen(tool,site))continue;
                 var job=StaffJob(tool,site);
-                list.Add(new(tool,site.Id,StaffJobTitle(job),CropJob(tool)?ReadyLoad(job).units:0,Claimant(site.Id)){Wanted=Wanted(tool,site)});
+                list.Add(new(tool,site.Id,StaffJobTitle(job),CropJob(tool)?ReadyLoad(job).units:0,Claimant(site.Id)){Kept=Kept(tool,site)});
             }
         return list;
     }
@@ -392,11 +399,13 @@ public sealed partial class Valley
         if(a.Work+1e-8<Length(j))return;
         int previous=S.Lots.Count,health=F.Health;
         var sources=j.Tool=="deliver"&&w.Load!=null?w.Load.Select(id=>FindLot(id)?.Source??0).ToArray():[];
+        bool crossed=j.Tool=="harvest"&&F.Find(j.Id) is {} pods&&PollenOf(pods)!=null;
         Result result;
         if(j.Tool=="deliver"){
             int n=LoadUnits(w);w.Load=null;
             result=Yes($"{w.Name} hat {n} Stück am Haus eingelagert.");
         }else result=Complete(a,j);
+        if(result.Ok&&crossed)AddNotice($"{w.Name} hat das bestäubte Beet {j.Id} frisch geerntet. Die Kreuzung ist verworfen.",BulletinKind.Farm,j.Id,"crew");
         // The farm keeps the experience. The owner's own strength is not spent by employees.
         F.Health=health;
         a.Jobs.RemoveAt(0);a.Work=0;w.Way.Clear();Revision++;

@@ -42,6 +42,7 @@ public partial class Hud
         Site? site=V.By(choice.Site);
         if(site!=null)App.Focus(site);
         switch(choice.Go){
+            case Destination.Chain:OpenChain();break;
             case Destination.ShowNight:OpenReview(2);break;
             case Destination.ShowHistory:OpenReview(1);break;
             case Destination.ShowChronicle:OpenChronicle();break;
@@ -93,6 +94,7 @@ public partial class Hud
             case Destination.WaterBook:OpenWater();break;
             case Destination.Morning:OpenMorning();break;
             case Destination.Nature:OpenNature();break;
+            case Destination.ShowSeedBank:OpenSeedBank(bed:choice.Site);break;
             case Destination.Jobs:App.Open("jobs");break;
             case Destination.Station:App.Open("station");break;
             case Destination.Farm:App.Open("farm");break;

@@ -5,10 +5,17 @@ public sealed partial class Valley
 {
     // Use the Core's existing bulletin. Opening or filtering it cannot draw a new price.
     public IEnumerable<string> Edition(){
+        string dry=DryHeadline();
+        if(dry!="")yield return dry;
         if(F.World.News.Count==0){
             yield return "Die erste Marktausgabe erscheint nach deinem ersten Tagesabschluss.";
             yield return $"Heute · {Valley.Content.Weather[F.Weather]}   /   Morgen · {Valley.Content.Weather[F.Forecast]}";
-        }else foreach(string s in F.World.News.Take(4)) yield return s.Replace("Münzen","€");
+        }else{
+            // Vier Zeilen passen auf die Seite. Preis und Wetter bleiben, die Erntezeile weicht der Trockenheit.
+            var news=F.World.News.Take(4).ToList();
+            if(dry!=""&&news.Count==4)news.RemoveAt(2);
+            foreach(string s in news) yield return s.Replace("Münzen","€");
+        }
     }
     public (string Text,int Site,string Menu) FarmAdvice(){
         if(CreditWarning(true) is {} warning)return (warning+" Öffne die Hofkasse für deinen Ratenplan und Alternativen.",0,"finance");

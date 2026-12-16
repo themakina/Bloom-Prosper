@@ -2,7 +2,8 @@ using Tal;
 if(args.Contains("--regen")){GardenAdviceTests.Run().GetAwaiter().GetResult();return;}
 if(args is ["--summer-garden",var sourceGarden,var targetGarden]){ShowGarden.Extend(sourceGarden,targetGarden);return;}
 if(args is ["--local-model",var modelName,var port]){ReasoningTests.External(modelName,int.Parse(port)).GetAwaiter().GetResult();return;}
-if(args.Contains("--mind")){IntelligenceTests.Run();WorldMindTests.Run();ReasoningTests.Run().GetAwaiter().GetResult();return;}
+if(args is ["--real-model",var realName,var realPort,..var realRest]){RealModelTests.Run(realName,int.Parse(realPort),realRest.Length>0?int.Parse(realRest[0]):3).GetAwaiter().GetResult();return;}
+if(args.Contains("--mind")){IntelligenceTests.Run();WorldMindTests.Run();ReasoningTests.Run().GetAwaiter().GetResult();WorldDecisionTests.Run().GetAwaiter().GetResult();return;}
 if(args.Contains("--habitat")){HabitatTests.Run();return;}
 if(args is ["--habitat-years",var horizon]){HabitatTests.Years(int.Parse(horizon));return;}
 if(args is ["--save-bench"]){SaveTrial.Run();return;}
@@ -30,8 +31,15 @@ if(args.Length==2&&args[0]=="--orchard-years"){ContentTests.Years(int.Parse(args
 if(args.Contains("--content")){ContentTests.Run();return;}
 if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}
 if(args.Contains("--flora")){BotanyTests.Run();return;}
+if(args.Contains("--breeding")){BreedingTests.Run();return;}
 if(args.Contains("--pond")){FishingTests.Run();return;}
+if(args.Contains("--brunnen")){WellSupplyTests.Run();return;}
+if(args.Contains("--verbund")){TradeLinkTests.Run();return;}
+if(args.Contains("--chain")){ChainTests.Run();return;}
+if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}
 if(args.Contains("--start")){StartTests.Run();return;}
+if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}
+if(args.Contains("--sound")){SoundTests.Run();return;}
 CounselTests.Run();
 PrecisionTests.Run();
 FinanceTests.Run();
@@ -45,18 +53,23 @@ WorkforceTests.Run();
 HabitatTests.Run();
 IntelligenceTests.Run();WorldMindTests.Run();
 ReasoningTests.Run().GetAwaiter().GetResult();
+WorldDecisionTests.Run().GetAwaiter().GetResult();
 LogisticsTests.Run();
 ContentTests.Run();
 BotanyTests.Run();
+BreedingTests.Run();
 ClockTests.Run();
 VillageTests.Run();
 PriceTests.Run();
+TradeLinkTests.Run();
 RequestTests.Run();
+ChainTests.Run();
 GardenTrials.Run();
 ContinuityTests.Run();
 WayTests.Run();
 Console.WriteLine("OK Wege, Kollisionen und schnellere Strecken");
 WaterTests.Run();
+WellSupplyTests.Run();
 Console.WriteLine("OK Boden, Vorrat und Automatik");
 StoreTests.Run();
 IntegrityTests.Run();
@@ -81,3 +94,5 @@ DispatchTests.Run();
 RouteTrials.Run();
 FishingTests.Run();
 ChronicleTests.Run();
+WorldActionTests.Run();
+SoundTests.Run();

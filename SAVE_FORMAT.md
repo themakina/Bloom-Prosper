@@ -2,11 +2,25 @@
 
 ## Aktuelles 3D-Spiel
 
+**Entwicklungsstand 0.2.0.31** · Ältere Höfe ohne Trockenverlauf und Nachfrage starten ohne rückwirkende Zuschläge. Das optionale Trockenbuch enthält Grundwasser, Knappheit, Verbrauch und Vertrauen pro Haushalt. Das Gedächtnis von Bloom Intelligence hält die Tageswahl und ihre einmalige Korrektur fest. Ein laufender Direktverkauf behält die gewählte Menge, den Käufer, die reservierten Chargen und den zugesagten Stückpreis. Bei neuen Direktzusagen speichern beide Seiten den Gebotsfaktor. Das Laden prüft Übereinstimmung, Preisgrenze, Etat und Vorratsplatz. Ältere Zusagen ohne Faktor erhalten keine zusätzlichen Spielräume für Knappheit und Vertrauen.
+
+Wechselt die Trockenstufe bei gesunkenem Grundwasser, hält das Trockenbuch die Stufe der Morgenfüllung bis zum nächsten Tageswechsel fest. Bezahlte Lieferliter bleiben beim Umschalten und Laden erhalten. Eine laufende Bestellungsvorschau ist keine Buchung.
+
+Personalbuch, gebuchte Schichten, Lohnzettel und mitgeführte Erntekisten sind optional. Frühere Höfe brauchen keinen Personalbestand. Aufträge belegen Beet und Gerät bis zur Ausführung oder zum Abbruch. Ware unterwegs zählt schon zum Lagerplatz und ist noch gesperrt.
+
+Die Saatgutbank bindet die gewählte Linie bereits beim Aussäen an den Auftrag. Ernteposten behalten ihre Herkunft. Bei Altständen bedeutet die fehlende Linie Handelssaat. Verwaiste Verweise oder unpassende Kreuzungspartner werden abgewiesen.
+
+Die Zusage am Stand und die Haustürtour lösen den offenen Kassenvorgang des Haushalts sofort auf. Nur ein unbezahlter Korb gibt die Packung frei. Die bereits gebuchte Kasse bleibt auch nach dem Laden erhalten.
+
+Die Hofchronik übernimmt bei älteren Höfen nur belegbare Jahresberichte, Verkaufsbelege und Zähler. Die Treuestufe zählt Kauftage und Tage mit Premiumware. Eine selbst gewählte Absage und ein automatischer Abbruch wegen Verderbs werden getrennt behandelt.
+
 [ValleyStore](native/TalCore/ValleyStore.cs) schreibt das Format **BPTAL02** und erkennt den Vorgänger BPTAL01. [Main](native/Tal/Main.cs) verwendet `user://Welten`. Unter Windows liegt dieser Ordner bei der aktuellen [Projektkonfiguration](native/Tal/project.godot) unter `%APPDATA%\BloomAndProsper_Weitental_2\Welten`.
 
 Der Ortsvergleich der Windkarte auf main ist temporär. Beim erneuten Öffnen verschwindet die Markierung. Das [örtliche Windfeld](native/TalCore/Airflow.cs) wird nicht gespeichert. Es entsteht beim Laden aus Gebäuden, Hecken, Bäumen und Gelände neu und liefert dieselben Werte. Das Speicherformat bleibt unverändert.
 
 Auf main führt der Spielstand zusätzlich die [Hofchronik](native/TalCore/Chronicle.cs) im optionalen Zusatzobjekt `Chronicle`. Es enthält die Auszeichnungen mit Tag und Belegwert, die Jahresseiten, sechs Rekorde, das Kundenbuch der Haushalte, den ersten Tag der Chronik und zwei Zähler für Premiumernte und Gläser. Fehlt das Objekt in einem älteren Spielstand, entsteht es beim Laden still aus Hofbuch, Tagesberichten und den letzten 64 Belegen. Das Laden prüft jede Auszeichnung gegen ihre Schwelle im [Auszeichnungskatalog](native/TalCore/Ehrungen.psv) und gegen die Bücher des Hofs. Deshalb neue Stufen nur anhängen und bestehende Schwellen nicht erhöhen. Das Format BPTAL02 bleibt unverändert.
+
+Auf main kann die Arbeitsliste der Hofperson den Auftrag `sit` für die [Pause am Sitzplatz](native/TalCore/WorldActions.cs) enthalten. Er steht allein in der Liste und zeigt auf den Zugang der eigenen Gartenterrasse. Jede andere Form weist das Laden zurück. Nach dem Laden läuft die Pause dort weiter, wo sie gespeichert wurde. Ältere Programmversionen kennen diesen Auftrag nicht. Das Speicherformat bleibt unverändert.
 
 Seit 0.2.0.30 enthält der [Pflanzenverlauf](native/TalCore/Habitat.cs) optional den letzten erfolgreichen Pflegeschritt pro Bestand. Gespeichert werden Tag, Tätigkeit und bei einer Wassergabe die tatsächlich verabreichten Liter. Bei einer manuellen Gabe kann die Spielminute in `CareNote.Minute` stehen. Ohne Minute bleibt der alte Tagesvermerk erhalten. Folgt eine andere Pflege, bewahrt `EarlierWater` die letzte Wassergabe dieser Kultur. Bei älteren Spielständen bleibt eine Lücke, bis die Handlung stattgefunden hat. Das Laden prüft Tätigkeit, Tag und Menge. Der tägliche Lichtwuchs schreibt die Neigung in Schritten von 0,01 % fort.
 

@@ -68,6 +68,27 @@ public partial class Hud
     }
 
     // Ending a contract is confirmed on a sheet of its own, with the severance named.
+    // The name plate of an employee on duty. Like every plate it is a control only in selection mode,
+    // outside the garden centre and without another window. Then it opens the staff window at that person.
+    void CrewMark(Worker w){
+        string title=FirstName(w),key=w.Key;
+        int width=Math.Clamp(34+title.Length*9,68,128);
+        var point=View.OnGround(WorldView.Locate(w.Body)+Vector3.Up*2.08f);
+        if(View.Eye.IsPositionBehind(point))return;
+        var p=View.Eye.UnprojectPosition(point);
+        if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;
+        var r=new Rect2(p.X-width/2,p.Y-39,width,30);
+        bool reach=!V.Hall.Contains(w.Body.At)&&Touch(r);
+        Box(r.Position.X,r.Position.Y,width,30,Deep,9);
+        if(reach&&Hot(r))Frame(r,Edge,9);
+        T(title,r.Position.X+5,p.Y-24,width-10,15,Ochre,true);
+        DrawLine(p+new Vector2(0,-10),p,Deep,2);
+        if(!reach)return;
+        string id="Personal "+key;
+        hits.Add((r,()=>OpenStaff(0,key),id));
+        hints.Add((r,id,true,$"Zeigt Schicht, Aufgaben und Lohn von {w.Name} im Fenster Personal."));
+        Uncover(r);
+    }
     void DismissPrompt(Worker w){
         string key=w.Key;
         decimal pay=V.Severance(w);
@@ -301,7 +322,7 @@ public partial class Hud
             Box(530,y,915,50,n++%2==0?StaffRow:StaffRowAlt,11);
             T(task.Title,546,y+17,246,16,Ink);
             T((task.Units>0?$"{task.Units} Stück   ·   ":"")+(task.Holder=="Du"?"von dir eingeplant":task.Holder!=""?"vom Personal übernommen":
-                !task.Wanted?"laut Pflegeplan nur auf Zuteilung":crew.Any(w=>w.Auto)?"Personal übernimmt selbstständig":"wartet auf Zuteilung"),546,y+37,246,14,Fade);
+                !task.Wanted?task.Kept+"   ·   zuteilbar":crew.Any(w=>w.Auto)?"Personal übernimmt selbstständig":"wartet auf Zuteilung"),546,y+37,246,14,Fade);
             if(task.Holder!="")T(task.Holder=="Du"?"bei dir":"bei "+task.Holder.Split(' ')[0],800,y+25,124,15,Green);
             else if(site!=null)Button(800,y+7,120,36,"Selbst",()=>App.Act(V.Order(task.Tool switch{"pick"=>"harvest","roots"=>"water",_=>task.Tool},site.At),true),
                 size:15,control:$"Selbst {task.Tool} {task.Site}",advice:"Plant die Arbeit für deine eigene Figur ein.");
@@ -312,7 +333,7 @@ public partial class Hud
                 string cell=StaffCellText(task,q,who);
                 if(task.Holder==who.Name){T(cell,x,y+25,166,15,Green,true);continue;}
                 if(q.Ok)Button(x,y+7,166,36,cell,()=>App.Act(V.AssignStaff(who.Key,task.Tool,task.Site),true),size:14,control:id,
-                    advice:$"{q.Kit}. Lohnanteil {Euro.Show(q.Cost)}, mit der Schicht bereits bezahlt.");
+                    advice:$"{q.Kit}. Lohnanteil {Euro.Show(q.Cost)}, mit der Schicht bereits bezahlt."+(task.Kept==Valley.CrossKept?" Die Frischernte verwirft die Kreuzung.":""));
                 else Button(x,y+7,166,36,cell,()=>{},blocked:q.Reason,size:14,control:id);
             }
             y+=54;

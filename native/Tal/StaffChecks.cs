@@ -81,6 +81,11 @@ public partial class Main
         World.Camera(V,0,true);yield return 0;
         Must(World.CrewShown("tomke")&&Ui.HasAction("Personal im Dienst"),"Figur und Anzeige im Dienst");
         Shot("personal-hof");
+        // Her name plate is a way into the window, like the plates of the other people on the farm.
+        Must(Tool=="look"&&Ui.HasAction("Personal tomke"),"Namensschild im Dienst");
+        Hit("Personal tomke");yield return 0;
+        Must(Panel=="staff"&&Ui.StaffView is {Tab:0,Person:"tomke"}&&!Ui.HasAction("Personal tomke"),"Namensschild öffnet das Personal");
+        Open("");yield return 0;
 
         // The owner takes the one watering can. The table says so and offers nothing it cannot keep.
         Must(Act(V.Order("water",beds[0])),"Eigener Gießauftrag");
@@ -115,7 +120,7 @@ public partial class Main
         foreach(int id in ids.Skip(1)){Hit($"Zuteilen tomke water {id}");yield return 0;}
         Must(tomke.Body.Jobs.Count==3&&V.CanUse=="bei Tomke","Erneut zugeteilt");
         Open("");yield return 0;
-        GD.Print("OK PERSONAL SPIEL · Tomke Harms als Aushilfe eingestellt, Schicht 08:00–10:00 gebucht, Lohn ",Euro.Show(wage)," einmal beim Schichtbeginn · Gießkanne erst beim Spieler („Kanne belegt“), danach Zuteilung mit Zeit und Lohnanteil ",Euro.Show(quote.Cost)," · Abbruch gibt die Gießkanne frei · ",controls," Bedienflächen ohne Überlagerung");
+        GD.Print("OK PERSONAL SPIEL · Tomke Harms als Aushilfe eingestellt, Schicht 08:00–10:00 gebucht, Lohn ",Euro.Show(wage)," einmal beim Schichtbeginn · Namensschild führt ins Fenster · Gießkanne erst beim Spieler („Kanne belegt“), danach Zuteilung mit Zeit und Lohnanteil ",Euro.Show(quote.Cost)," · Abbruch gibt die Gießkanne frei · ",controls," Bedienflächen ohne Überlagerung");
 
         // Save while she is on her way. Loading continues the same three jobs and books nothing twice.
         Until(()=>tomke.Body.Next!=null||tomke.Body.Work>0,"Tomke unterwegs");

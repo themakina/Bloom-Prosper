@@ -4,7 +4,7 @@ namespace Tal;
 // Each entry describes an entrance into a live workflow. Navigation never grants or reserves anything.
 public enum GuideArea { Garten, Handel, Ausbau, Betrieb }
 public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Jobs, Market, Quality, WaterBook, Study,
-    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature, ShowChronicle, Staff }
+    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature, ShowChronicle, Chain, ShowSeedBank, Staff }
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)
 {
@@ -41,6 +41,7 @@ internal static class GuideCatalog
             v.Busy?"Prüfe zuerst die laufenden Arbeiten.":"",v.Busy?"Aufträge prüfen":"Aufstehzeit wählen",v.Busy?Destination.Jobs:Destination.Sleep);
         yield return Harvest(v);
         yield return SeedCollection(v);
+        yield return Breeding(v);
 
         bool sale=v.S.Lots.Any(l=>v.Uncommitted(l)>0&&!v.IngredientHeld(l.K,l.Q));
         string gap=v.Stock==0?"Noch keine Ernte im Lager.":sale?"":"Alle Chargen sind gesperrt, unterwegs oder verplant.";
@@ -108,6 +109,7 @@ internal static class GuideCatalog
         yield return new("saving",business,"Spielstände","Fortsetzen und sichern","Prüfe den aktiven Platz vor einem Wechsel.","","Spielstände öffnen",Destination.Save);
         yield return new("night",business,"Heute Nacht","Vor dem Ausruhen",
             "Prüfe, welche Ware ausläuft und wie viel Strom die Kühlung kostet.","","Nacht prüfen",Destination.ShowNight);
+        yield return Chain(v);
         yield return new("history",business,"Einnahmen und Ausgaben","Abgerechnete Tage",
             "Beurteile die Entwicklung deines Betriebs über mehrere Tage.","","Zeitraum wählen",Destination.ShowHistory);
         var fame=v.Standing();
@@ -149,6 +151,16 @@ internal static class GuideCatalog
             "Gestalte deinen Hof mit beweglichen Pflanzen.","","Fachmarkt öffnen",Destination.ShowPots);
     }
 
+    // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.
+    static Opportunity Chain(Valley v){
+        string headline=v.DryHeadline();
+        return new("chain",business,"Wirkungskette Trockenheit","Wetter, Wasser, Ernte, Markt und Kundschaft",
+            v.DryRule==0?"Die Regel „Trockenperioden“ ist aus. Das Hofbuch zeigt den Verlauf, er hat aber keine Folgen.":
+            headline!=""?headline+". Das Hofbuch zeigt alle zwölf Glieder mit ihren heutigen Werten.":
+            "Zwölf Glieder von der Trockenperiode bis zu den Geschäftsbeziehungen. Zurzeit wirkt keine Trockenheit.",
+            "","Wirkungskette öffnen",Destination.Chain);
+    }
+
     static Opportunity Sowing(Valley v,Tile? empty,bool hasSeed){
         return new("sow",garden,"Aussäen","Freies Beet und Saatgut","Pflanzenart und Abstand wählen. Der Saatbedarf hängt vom Abstand ab. Erst der Arbeitsgang verbraucht die Saat.",
             empty==null?"Lege ein Beet an oder schließe die laufende Ernte ab.":!hasSeed?"Kaufe zuerst eine Saatportion im Handel.":"",
@@ -180,6 +192,19 @@ internal static class GuideCatalog
         var pod=v.F.Tiles.FirstOrDefault(v.SeedReady);
         return new("seed",garden,"Eigenes Saatgut","Samenreife Hülsen","Reife Erbsen oder Bohnen zwei Nächte stehen lassen. Entscheide zwischen Frischverkauf und eigener Saat.",
             pod==null?"Noch keine samenreifen Hülsen.":"",pod==null?"Anbau nachlesen":"Zum Beet",pod==null?Destination.Library:Destination.Inspect,pod?.Id??0,Discover:true);
+    }
+
+    // Opens with the first own seed. The window itself stays readable before that.
+    static Opportunity Breeding(Valley v){
+        var book=v.BreedingRecord();
+        var flower=v.F.Tiles.FirstOrDefault(t=>Valley.SeedCrop(t.Crop)&&v.InBloom(t)&&v.PollenDonors(t).Any(d=>d.Check.Ok));
+        int lots=v.SeedLines().Count(l=>l.Seeds>0);
+        return new("breeding",garden,"Züchten und Saatgutbank","Eigene Saat von Erbse oder Buschbohne",
+            book.Lines==0?"Handelssaat ist Hybridsaat: Ihre Nachkommen fallen verschieden aus. Lies die besten Linien aus, bis eine Sorte stabil ist und einen Namen tragen darf.":
+            $"{book.Lines} Linien im Zuchtbuch, {lots} Saatposten mit Vorrat, {book.Named} Hofsorten."+
+            (flower!=null?$" Beet {flower.Id} blüht heute und lässt sich kreuzen.":" Wähle den Saatposten für die nächste Aussaat, verfolge Merkmale und Stammbaum."),
+            book.Lines==0?"Gewinne zuerst eigenes Saatgut: reife Erbsen oder Buschbohnen zwei Nächte stehen lassen und am Beet die Saat nehmen.":"",
+            "Saatgutbank öffnen",Destination.ShowSeedBank,flower?.Id??0,Discover:true);
     }
 
     static Opportunity Assistant(Valley v){

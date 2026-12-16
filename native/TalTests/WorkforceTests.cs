@@ -61,6 +61,11 @@ static class WorkforceTests
             enno.Body.Jobs.Single().Tool=="weed"&&!v.StaffKit(enno).Any(),"Gießkanne und Ausweichaufgabe");
         Check(!refusal.Ok&&refusal.Reason.Contains("Gießkanne ist für Tomke Harms reserviert")&&refusal.Reason.Contains("bis")&&
             !mine.Ok&&mine.Message.Contains("Gießkanne ist für Tomke Harms reserviert")&&v.Player.Jobs.Count==0,"Gerätekonflikt erklärt");
+        var hand=v.ActionsAt(other).Single(x=>x.Key=="water");
+        var step=v.NextStep();
+        Check(!hand.Ready&&hand.Reason==mine.Message&&step.Stage==StartStage.WaterWork&&step.Waiting&&
+            step.Title.Contains(tomke.Name)&&!v.Perform(other,"water").Ok&&v.CanHolder==tomke,
+            "Wegweiser und Handgriff dürfen die reservierte Kanne nicht erneut vergeben");
         var weeding=v.Order("weed",v.By(enno.Body.Jobs[0].Id)!.At);
         Check(!weeding.Ok&&weeding.Message.Contains("Enno Brandt ist hier bereits eingeteilt"),"Doppelte Vergabe am Beet");
         var open=v.OpenStaffTasks();
@@ -536,6 +541,54 @@ static class WorkforceTests
         Console.WriteLine("OK PERSONAL Hinweise · Lernweg in 3 Schritten aus Einstellung, Schichtbeginn und erster Arbeit · unbezahlte Schicht beginnt nicht, Warnung genau einmal, nach dem Laden still");
     }
 
+    // Peas kept for seed. A pollinated bed carries a cross that a fresh harvest would discard:
+    // employees leave it alone on their own and take it only when the owner assigns it.
+    static void SeedBeds(){
+        var v=Valley.Create(263);v.F.Money=200;v.F.Seeds["radish"]=40;
+        int need=Planting.For(Valley.Content.Goods["pea"],0).Portions;
+        var bank=v.Diary.Bank??=new();
+        var line=new Strain{Id=bank.Next+1,Crop="pea",Genes=Genome.Founder(v.S.Seed,"pea"),Dam=bank.Next,Generation=1,Filial=2,
+            Born=v.F.Day,Last=v.F.Day,Seeds=need,Grade=need,Saved=need};
+        bank.Next+=2;bank.Lines.Add(line);bank.Bred++;bank.Top=Math.Max(bank.Top,1);
+        v.F.Seeds["pea"]+=need;
+        Cell mother=new(0,0),father=new(2,0),plain=new(4,0);
+        foreach(var at in new[]{mother,father,plain})Accept(v.Order("hoe",at));
+        Drain(v);
+        Accept(v.ChooseSeed("pea",line.Id));Accept(v.Order("sow",father,"pea"));Drain(v);
+        Accept(v.ChooseSeed("pea",0));Accept(v.Buy("pea",need));Accept(v.Order("sow",mother,"pea"));Drain(v);
+        Accept(v.Order("sow",plain,"radish"));Drain(v);
+        Tile Bed(Cell at)=>v.F.Find(v.At(at)!.Id)!;
+        Check(v.StrainOf(Bed(father)).Id==line.Id&&v.StrainOf(Bed(mother)).Trade&&Bed(plain).Crop=="radish","Aussaat aus Linie und Handelssaat");
+        foreach(var t in v.F.Tiles){t.Age=t.Definition.Days-1;t.Soil.Moisture=100;}
+        Check(v.InBloom(Bed(mother))&&v.InBloom(Bed(father)),"Blühtag");
+        Accept(v.Cross(mother,Bed(father).Id));Drain(v);
+        Check(v.PollenOf(Bed(mother))?.Id==line.Id,"Bestäubung");
+        Ripen(v);
+        int dam=Bed(mother).Id,sire=Bed(father).Id,rows=Bed(plain).Id;
+        StaffTask Task(int bed)=>v.OpenStaffTasks().Single(t=>t.Tool=="harvest"&&t.Site==bed);
+        Check(Task(dam) is {Wanted:false,Kept:Valley.CrossKept}&&Task(sire).Wanted&&Task(rows).Wanted,"Bestäubtes Beet nur auf Zuteilung");
+        // The care plan of the morning round protects seed pods for employees as well.
+        Accept(v.SaveMorningSettings(new CareSettings(Harvest:CareHarvest.HülsenSchonen)));
+        Check(Task(dam).Kept==Valley.CrossKept&&Task(sire) is {Wanted:false,Kept:"Saat reift"}&&Task(rows).Wanted,"Hülsen schonen gilt für das Personal");
+        Accept(v.SaveMorningSettings(null));
+        Accept(v.Engage("enno",Contract.Aushilfe));
+        Accept(v.BookShift("enno",v.F.Day,300,180));
+        Until(v,()=>v.Employee("enno")!.OnDuty,"Schichtbeginn");
+        Until(v,()=>v.LoadUnits(v.Employee("enno")!)>0,"Erste Ernte in der Kiste");
+        v=Reload(v);
+        Until(v,()=>v.Employee("enno") is {} e&&e.Body.Jobs.Count==0&&e.Load==null&&e.Body.Next==null&&!Bed(father).Ready&&!Bed(plain).Ready,"Freie Beete geerntet");
+        var enno=v.Employee("enno")!;
+        Check(Bed(mother).Ready&&v.PollenOf(Bed(mother))?.Id==line.Id&&v.StaffTotals.Tasks==2&&enno.OnDuty&&Task(dam).Holder=="","Kreuzung bleibt stehen");
+        // Assigned by the owner, the bed is harvested like any other. The cross is lost with the fresh harvest.
+        var quote=v.QuoteStaff("enno","harvest",dam);
+        Check(quote.Ok,"Zuteilung möglich · "+quote.Reason);
+        Accept(v.AssignStaff("enno","harvest",dam));
+        Until(v,()=>!Bed(mother).Ready&&enno.Body.Jobs.Count==0&&enno.Load==null,"Zugeteilte Ernte");
+        v.FlushNotes();
+        Check(v.PollenOf(Bed(mother))==null&&v.StaffTotals.Tasks==3&&Told(v,"Die Kreuzung ist verworfen"),"Zuteilung erntet auch das bestäubte Beet");
+        Console.WriteLine("OK PERSONAL Saatbeete · bestäubtes Beet bleibt für die Kreuzung stehen, „Hülsen schonen“ gilt auch für das Personal, 2 freie Beete selbstständig geerntet, Zuteilung bleibt möglich, Neuladen dazwischen");
+    }
+
     public static void Run(){
         FirstShift();
         HarvestRun();
@@ -544,6 +597,7 @@ static class WorkforceTests
         Training();
         Handover();
         TwoWeeks();
+        SeedBeds();
         Guidance();
     }
 }

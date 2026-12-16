@@ -14,9 +14,12 @@ public partial class Main
     }
     internal void GuidanceChanged()=>dirty=true;
     internal void UpdateGuidance(Action edit){edit();GuidanceChanged();}
-    void Chime(){
-        if(Sound&&!Desk.Quiet&&!Testing&&V.S.Guide?.Chime!=false)Audio.Click();
+    // A refused action, a warning, a discovery or distinction and plain news each have their own short signal.
+    void Chime(BulletinKind kind,bool refused=false){
+        if(Sound&&!Desk.Quiet&&!Testing&&V.S.Guide?.Chime!=false)Audio.Signal(Tone(kind,refused));
     }
+    internal static string Tone(BulletinKind kind,bool refused=false)=>refused?"deny":kind switch{
+        BulletinKind.Warning=>"warn",BulletinKind.Discovery or BulletinKind.Honour=>"done",_=>"notice"};
     internal void Report(string text,bool warning,int id){
         if(!loaded)return;
         if(!warning&&(text.StartsWith("Bezahlt ·")||text.Contains("am Fachmarkt.")||text.StartsWith("Einkauf eingelagert")||text.Contains("Stück verladen ·")||
@@ -25,14 +28,14 @@ public partial class Main
             V.AddNotice(text,BulletinKind.Market,V.Market.Id,"supplies");return;
         }
         // Eigene Aufträge und abgelehnte Klicks standen schon in der Einblendung. Ungelesen bleibt nur, was neu dazukommt.
-        if(V.AddNotice(text,warning?BulletinKind.Warning:BulletinKind.Farm,id,read:true)&&warning)Chime();
+        if(V.AddNotice(text,warning?BulletinKind.Warning:BulletinKind.Farm,id,read:true)&&warning)Chime(BulletinKind.Warning,true);
     }
     void ObserveHof(){
         var item=V.Observe();
         if(item!=null)Ui.Announce(item);
         var staff=V.NewStaffWarnings();
         foreach(var note in staff)Ui.Present(note);
-        if(item!=null||staff.Count>0)Chime();
+        if(item!=null)Chime(item.Kind);else if(staff.Count>0)Chime(BulletinKind.Warning);
     }
     internal void Inspect(int id,bool focus){
         if(V.By(id) is not {} b){Tell("Dieses Objekt ist nicht mehr vorhanden.");return;}
@@ -195,6 +198,9 @@ public partial class Hud
         Button(Left,607,95,43,"Hofbuch",()=>App.Open("ledger"));
         Button(Left+102,607,145,43,F.World.Open==null?"Dorfhandel":$"Anfrage   ·   {Euro.Show(F.World.Open.Reward)}",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
         Button(Left+254,607,93,43,"Handel",()=>App.Open("shop"));
+        int dry=V.DryStage;
+        Button(Left,655,Span,37,dry>0?"Wirkungskette   ·   "+Valley.DryStageName(dry):V.DryAftermath?"Wirkungskette   ·   Erholung":"Wirkungskette Trockenheit",
+            ()=>OpenChain(),dry>0,size:16,control:"Wirkungskette",advice:"Zeigt, wie Trockenheit auf Wasser, Ernte, Markt und Kundschaft wirkt.");
     }
     void Inbox(){
         Side($"{App.News.Count(n=>!n.Read)} ungelesen   ·   letzte 80 Einträge","Meldungen",581);

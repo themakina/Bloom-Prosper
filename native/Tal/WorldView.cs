@@ -165,7 +165,8 @@ public partial class WorldView : Node3D
         closest=near;return true;
     }
     // Pick the closest building face or trunk, even when the pointer is over the roof.
-    public Cell? Pick(Valley v,Vector2 cursor){
+    public Cell? Pick(Valley v,Vector2 cursor)=>Pick(v,cursor,out _);
+    internal Cell? Pick(Valley v,Vector2 cursor,out float distance){
         var origin=Eye.ProjectRayOrigin(cursor);var dir=Eye.ProjectRayNormal(cursor);
         float closest=Ground(cursor) is {} p?origin.DistanceTo(p):float.PositiveInfinity;
         Cell? hit=null;
@@ -199,6 +200,7 @@ public partial class WorldView : Node3D
             }
             Consider(box,b.At);
         }
+        distance=closest;
         return hit;
     }
     static readonly (int dx,int dz)[] LaneOffsets=[(0,-1),(1,0),(0,1),(-1,0),(1,-1),(1,1),(-1,1),(-1,-1)];
@@ -411,7 +413,7 @@ public partial class WorldView : Node3D
                 "take_pack"=>"load","give_back"=>"deliver","mount" or "unbolt"=>"build",
                 "collect_goods"=>"load","receive_goods"=>"deliver","switch_site"=>"hen_feed",
                 "blend"=>"cook","sift"=>"hen_feed","packrun"=>"load","handout"=>"sell","unload" or "recall"=>"deliver",
-                "save_seed"=>"weed","roots"=>"water","fish_filter"=>"plant","fish_feed"=>"hen_feed","fish_clean"=>"hoe",
+                "save_seed" or "cross"=>"weed","roots"=>"water","fish_filter"=>"plant","fish_feed"=>"hen_feed","fish_clean"=>"hoe",
                 "fish_stock" or "fish_give"=>"fish_pail",_=>a.Action
             };
             var job=a.Jobs.FirstOrDefault();

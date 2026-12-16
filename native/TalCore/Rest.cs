@@ -52,7 +52,8 @@ public sealed partial class Valley
     public Lot? Snack()=>S.Lots.Where(l=>l.K is "apple" or "radish" or "tomato" or "carrot" or "berry" or "lettuce"
             &&Free(l)>0).OrderBy(l=>l.Until).ThenBy(l=>l.Q).ThenBy(l=>l.Id).FirstOrDefault();
     public Result Refresh(string action){
-        if(Player.Jobs.Count!=0||Player.Next!=null)return No("Erst die aktuelle Arbeit beenden.");
+        // A footstep in progress is finished first. Only queued work blocks a break.
+        if(Player.Jobs.Count!=0)return No("Erst die aktuelle Arbeit beenden.");
         var target=action=="drink"?Well:Home;
         if(action=="drink"){
             if(S.Body.Thirst<1||S.Water.Well<1)return No("Kein Durst oder Brunnen leer.");
@@ -62,7 +63,7 @@ public sealed partial class Valley
         }else return No("Unbekannte Verpflegung.");
         var lot=action=="snack"?Snack():null;
         if(action=="snack"&&lot==null)return No("Kein frisches Obst oder Gemüse im Lager.");
-        if(Map.Find(Player.At,target.Door)==null)return No("Kein Zugang.");
+        if(Map.Find(Player.Next??Player.At,target.Door)==null)return No("Kein Zugang.");
         Player.Jobs.Add(new(action,target.Door,target.Id,lot?.K??"",lot?.Q??0));
         Revision++;
         return Yes(Label(action)+" vorgemerkt");

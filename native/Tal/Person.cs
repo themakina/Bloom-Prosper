@@ -603,6 +603,7 @@ public partial class Person : Node3D
             walking=MathF.Sin(stepIn*MathF.PI);
             workProgress=Math.Clamp((workProgress-.22f)/.56f,0,1);
         }
+        SeatHeading(ref walkMetres,ref walking);
         if(reset)blendTime=1;
         else if(action!=previousAction){
             // Crossfade the body and IK goals, never interpolate the limb lengths.
@@ -661,12 +662,13 @@ public partial class Person : Node3D
         var origin=new Vector3(-sway*.029f+.025f*rest,.966f-gait*(.042f+(.015f-.006f*effort)*MathF.Cos(beat*2))-crouch-.009f*load-.019f*effort,
                                 -.13f*bend+lean-.014f*load);
         var waist=Twist(-.085f*MathF.Cos(beat)*gait-.041f*rest)*Roll(.037f*sway-.032f*rest)*Pitch(.54f*bend);
+        SeatHips(ref origin,ref waist,breath);
         if(blend<1){
             origin=fromHips.Origin.Lerp(origin,blend);
             waist=fromHips.Basis.Slerp(waist,blend);
         }
         hips.Transform=new(waist,origin);
-        float pitch=.044f+.052f*gait-.011f*breath+bend*(low?1.17f:1.04f)-.048f*load+.103f*effort+(shopping is not null and not CartSize.Handkorb?.106f:0);
+        float pitch=.044f+.052f*gait-.011f*breath+bend*(low?1.17f:1.04f)-.048f*load+.103f*effort+(shopping is not null and not CartSize.Handkorb?.106f:0)-.1f*seat;
         float twist=(.128f-.075f*load)*MathF.Cos(beat)*gait+(low?.155f*MathF.Sin(p*MathF.Tau):0)-.14f*stretch+.057f*rest;
         var shoulder=Twist(twist+.106f*gesture+.14f*headLead)*Pitch(pitch)*Roll(-.042f*sway+.039f*rest);
         if(blend<1)shoulder=fromShoulder.Slerp(shoulder,blend);
@@ -824,6 +826,7 @@ public partial class Person : Node3D
             float yaw=side*(.109f+.245f*bend-.035f*gait);
             var ankle=new Vector3(side*(.11f-.031f*gait+.061f*bend),.091f+step,
                 gait*strideZ+(1-gait)*side*(.05f+.082f*bend))+Twist(yaw)*RollContact(toe);
+            ankle=SeatFoot(side,ankle);
             if(planting&&i==1)ankle+=new Vector3(0,.066f*MathF.Sin(envelope*MathF.PI),lean*.91f);
             if(footBlend<1){
                 // Lift the settling foot, rather than dragging it over the ground.
@@ -918,6 +921,7 @@ public partial class Person : Node3D
                 if(action!="harvest")palm=palm.Lerp(reach,envelope);
                 if(action=="sow"&&i==1)palm=packet.Position;
             }
+            palm=SeatHand(side,origin,palm);
             if(held)palm=WorkGrip(action,side);
             if(shopping is {} push&&action is "walk" or "idle")palm=CartContact(push,side,palm);
             var grasp=pair.Grip=!held&&blend<1?pair.FromGrip.Lerp(palm,blend):palm;

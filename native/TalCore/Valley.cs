@@ -74,6 +74,8 @@ public sealed record Lot(int Id,string K,int Q,int N,int Day,int Until){
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cooling {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Ingredient>? Inputs {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int HeldSince {get;init;}
+    // Seed line of a harvested lot (0 = trade seed). Heritable traits are read from the breeding book.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Line {get;init;}
     [JsonIgnore] public int Origin=>Parent==0?Id:Parent;
 }
 public sealed class State
@@ -115,6 +117,7 @@ public sealed class State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Payload;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Relief? Terrain;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public EarthPlan? Earth;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DryLedger? Dry;
 }
 public sealed partial class Valley
 {
@@ -211,7 +214,7 @@ public sealed partial class Valley
     internal Valley(State s, bool applyWeather)
     {
         S = s;
-        Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, Deliveries = this, Conditions = Response };
+        Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = DryDawn };
         Hall=new(Market.Dir);
         Map = MapFor(S.Sites);
         if (applyWeather) RainOnSoil();
