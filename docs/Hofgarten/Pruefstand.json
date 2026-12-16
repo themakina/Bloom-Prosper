@@ -49,6 +49,14 @@
       "supplement": [
         "Marken-Windows.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "f8aa01925faf4d4d83ae5336318a441d2d37c22cfb5e21cec87e0f55fd6acbbe",
+      "results": "65a676aa297b038e9ea3fa018c5c0fa4fe6444f82e4c9f3937167b022efb47e1",
+      "supplement": [
+        "Klangmessung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
