@@ -1,0 +1,8 @@
+Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 617.14 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
+
+OK FRUCHTANSÄTZE · Erdbeere, Tomate, vier Apfelstiele an den Astspitzen
+OK AUSTRIEB · Wassergabe, graduelle Aufrichtung, Rückschnitt, Dickenzuwachs, Laubfall, Blüte und Fruchtzahl
+OK BLATTPROBE · 18 Kulturen · 72 Wuchsformen · Modellteilung, Saat, Trockenheit, Nährstoffe, Glas und EC-Grenze
+OK SOMMERLICHT · Schaugarten, sechs Kameras, Morgen bis Abend, Sonne, Regen, Wolken, Dunst und Schnee
+OK DETAILANSICHT · gl_compatibility · NVIDIA GeForce RTX 3060 Laptop GPU · Sonne, Regen, Schnee, Früchte und Laub

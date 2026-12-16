@@ -1,0 +1,6 @@
+OK BEETSTAND · 7 Kulturen im Schaugarten mit gespeichertem Hof verglichen, Bodenhöhe im Freiland
+OK SCHAUGARTEN · über Menü gestartet, erster Tageswechsel, gespeichert, ursprünglicher Hof intakt
+OK SOMMERHOF · Tag 74 · sun · 439,8000000000045 · 57,44 €
+Nachgespielt ab Tests29/Referenz28/Schaugarten.bloomtal unter Windows x64, .NET SDK 8.0.428.
+Neue und alte Windows-Simulation bytegleich · SHA256 85c6813695dccc30356a98160a4374dc583cf226b8c1de0c1cf8f83d3ba938a6
+Abweichung zur mitgelieferten Linux-Datei im dekodierten JSON ausschließlich world.diary.nature.beds.184.leanZ · 0,19185378 (Linux) gegenüber 0,19185376 (Windows).

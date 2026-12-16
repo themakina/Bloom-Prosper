@@ -1,0 +1,43 @@
+Windows 11 x64 · Legion 5 82JU · Godot 4.5.1 .NET · Grafikprofil Mittel
+Alle Fenster außerhalb des sichtbaren Desktops, Ton aus, keine Medien. Eigene Prüfplätze.
+Standard Compatibility und Grafikgerät siehe ../Grafik-Windows.txt. Detailprüfung regulär beendet.
+
+forward_plus-1 · 0.2.0.30 EXE · --rendering-method forward_plus --rendering-driver vulkan -- --tal-bench --tal-details --darstellung=1
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
+OK SOMMERLICHT · Schaugarten, sechs Kameras, Morgen bis Abend, Sonne, Regen, Wolken, Dunst und Schnee
+OK DETAILANSICHT · forward_plus · NVIDIA GeForce RTX 3060 Laptop GPU · Sonne, Regen, Schnee, Früchte und Laub
+Prozessende 0
+
+forward_plus-2 · 0.2.0.30 EXE · --rendering-method forward_plus --rendering-driver vulkan -- --tal-bench --tal-details --darstellung=1
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
+OK SOMMERLICHT · Schaugarten, sechs Kameras, Morgen bis Abend, Sonne, Regen, Wolken, Dunst und Schnee
+OK DETAILANSICHT · forward_plus · NVIDIA GeForce RTX 3060 Laptop GPU · Sonne, Regen, Schnee, Früchte und Laub
+Prozessende 0
+
+mobile-1 · 0.2.0.30 EXE · --rendering-method mobile --rendering-driver vulkan -- --tal-bench --tal-details --darstellung=1
+Vulkan 1.4.351 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
+OK SOMMERLICHT · Schaugarten, sechs Kameras, Morgen bis Abend, Sonne, Regen, Wolken, Dunst und Schnee
+OK DETAILANSICHT · mobile · NVIDIA GeForce RTX 3060 Laptop GPU · Sonne, Regen, Schnee, Früchte und Laub
+Keine Rückkehr nach 360 Sekunden, Testprozess beendet.
+
+mobile-warm · 0.2.0.30 EXE · --rendering-method mobile --rendering-driver vulkan -- --tal-bench --tal-details --darstellung=1
+Vulkan 1.4.351 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
+OK SOMMERLICHT · Schaugarten, sechs Kameras, Morgen bis Abend, Sonne, Regen, Wolken, Dunst und Schnee
+OK DETAILANSICHT · mobile · NVIDIA GeForce RTX 3060 Laptop GPU · Sonne, Regen, Schnee, Früchte und Laub
+Keine Rückkehr nach 360 Sekunden, Testprozess beendet.
+
+mobile-basis · 0.2.0.29 Debug mit Prüfcode · --rendering-method mobile --rendering-driver vulkan -- --tal-bench --tal-details --darstellung=1
+Vulkan 1.4.351 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
+OK SOMMERLICHT · Schaugarten, sechs Kameras, Morgen bis Abend, Sonne, Regen, Wolken, Dunst und Schnee
+OK DETAILANSICHT · mobile · NVIDIA GeForce RTX 3060 Laptop GPU · Sonne, Regen, Schnee, Früchte und Laub
+Keine Rückkehr nach 85 Sekunden, Testprozess beendet.
+
+mobile-licht · 0.2.0.30 EXE · --rendering-method mobile --rendering-driver vulkan -- --tal-bench --tal-licht --tal-1080p --short --darstellung=1
+Vulkan 1.4.351 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
+OK Ansicht Start · 106,21 FPS · 222 Aufrufe · mobile
+OK Ansicht Garten · 259,89 FPS · 322 Aufrufe · mobile
+OK Ansicht Ufer · 376,50 FPS · 240 Aufrufe · mobile
+OK Ansicht Abend · 204,02 FPS · 323 Aufrufe · mobile
+OK Ansicht Dorf · 81,57 FPS · 218 Aufrufe · mobile
+OK Ansicht Region · 315,49 FPS · 333 Aufrufe · mobile
+Prozessende 0

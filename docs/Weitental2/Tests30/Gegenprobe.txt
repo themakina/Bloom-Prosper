@@ -1,0 +1,5 @@
+Ausgangsstand ac918f609bdd · neue Modellprobe im isolierten Client vor der Änderung an der Pflanzendarstellung
+Erste verletzte Bedingung · Doppelte Wuchsform radish 3
+Entwicklungsstand c20e5f18cf3d · identische Unterscheidung der vier Modelle und gesonderte Prüfung des Fruchtansatzes
+OK BEETVARIANTEN · 72 Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle
+OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife
