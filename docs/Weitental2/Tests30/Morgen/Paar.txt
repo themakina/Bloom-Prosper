@@ -1,0 +1,4 @@
+Windows · identische Spielstände aus ad6ef55 · Debug-Client · 1920 × 1080 · 12 Bilder pro Kamera · --short
+Vergleich mit fdd19ef · Spielszene vor der Apfelernte im Schaugarten · keine Langzeitmessung
+Mittel 5.1 ms · P95 23.1 ms · 577 Aufrufe · bis 674 MiB RSS · → · 5.9 ms · P95 23.0 ms · 579 Aufrufe · bis 660 MiB RSS
+OK Paarvergleich · 6 gleiche Kameras, Umgebungen und Zustandsprüfsummen

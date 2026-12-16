@@ -1,0 +1,12 @@
+Windows x64 · entpackte EXE · --tal-bench --tal-regen · 16.12.2026
+Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 617.14 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
+OK GARTENTERRASSE · 12 Varianten, Fußabdruck, Zugang, Materialteilung, Abbau, Bauen, Preis und Ladeprobe
+OK BEETSTAND · 7 Kulturen im Schaugarten mit gespeichertem Hof verglichen, Bodenhöhe im Freiland
+OK GLASHAUS · Tür am Arbeitsziel, Pause und Rücklauf, halbvolle und leere Pegelsäule
+OK PFLANZENRAT · Standort, Offline-Auswahl, Menge, Abbruch, Bestätigung und Nässe
+OK REGENMORGEN · Wiese 75 %, Glas 25 → 60 %, 3,5 l einmalig, Zoom, Tür, Auftreffpunkt, Abbruch, Laden und Aufrichtung
+OK BEETVARIANTEN · 72 Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle
+OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife
+OK SITZPLATZ · drei geprüfte 3D-Entwürfe, Texteingabe, Abbruch, Bau und Laden
+OK HEUTE · maximal drei Schritte, Wegpriorität, umsortiert und einzeln gestartet
