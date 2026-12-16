@@ -60,6 +60,13 @@ internal static class ShowGarden
                 if(!t.Ready)Sow(key,t);
             }
             Tend();
+            if(d==2){
+                // Finance a choice of new seating groups from yesterday's fruit.
+                var tree=v.S.Trees.First(x=>x.Fruit>0);
+                Act(v.Order("pick",v.By(tree.Id)!.At));
+                var apples=v.S.Lots.First(l=>l.K=="apple");
+                Act(v.Ship(v.Offer(v.Market.Id,apples.K,apples.Q,apples.N)!));
+            }
             Act(v.Finish());
         }
         // Leave the covered crop for the player. The exposed beds get a measured top-up.
@@ -73,7 +80,8 @@ internal static class ShowGarden
         Act(v.Poultry(pen,"feed"));
         Act(v.Poultry(pen,"water"));
         var tomato=v.F.Tiles.Single(t=>v.By(t.Id)!.Kind=="glass");
-        if(v.F.Season!=1||v.S.Water.OpenGround!=75||tomato.Crop!="tomato"||
+        if(v.F.Money<62||v.S.Water.Can!=4||!v.F.Tiles.Any(t=>t.Crop=="lettuce")||
+           !v.F.Tiles.Any(t=>t.Crop=="pumpkin")||v.F.Season!=1||v.S.Water.OpenGround!=75||tomato.Crop!="tomato"||
            v.S.Water.Required(tomato,null,0)!=3.5m||v.F.Tiles.Count(t=>v.S.Water.Need(t)>0)!=1)
             throw new InvalidDataException("Der Sommermorgen braucht feuchte Wiesen und eine trockene Tomate unter Glas.");
         var data=ValleyStore.Encode(v);

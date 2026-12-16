@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$true)][string]$Godot,
-    [string]$Output
+    [string]$Output,
+    [switch]$Gezielt
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -23,21 +24,30 @@ Push-Location $root
 try {
     if ((& $engine --version | Out-String) -notmatch '4\.5\.1\.stable\.mono') { throw 'Godot 4.5.1 .NET required' }
     Invoke-Verified 'dotnet' @('build','native/TalTests','-c','Release','-m:1','-p:UseSharedCompilation=false')
-    Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net8.0/Tal.Tests.dll')
-    Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net8.0/Tal.Tests.dll','--habitat-years','20')
+    if ($Gezielt) {
+        Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net8.0/Tal.Tests.dll','--regen')
+    } else {
+        Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net8.0/Tal.Tests.dll')
+        Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net8.0/Tal.Tests.dll','--habitat-years','20')
+    }
     Invoke-Verified 'dotnet' @('build','native/Tal/BloomAndProsper.csproj','-m:1','-p:UseSharedCompilation=false')
     $client=Join-Path $root 'native/Tal'
     Invoke-Verified $engine @('--headless','--path',$client,'--import')
     $old=$env:BLOOM_TAL_QA
     $launch=@('--headless','--path',$client,'--fixed-fps','60','--','--tal-check')
     try {
-        $env:BLOOM_TAL_QA=Join-Path $stage 'Probe'
-        Invoke-Verified $engine $launch
-        Invoke-Verified $engine ($launch + @('--resume'))
-        $env:BLOOM_TAL_QA=Join-Path $stage 'Hilfeziele'
-        Invoke-Verified $engine ($launch + @('--tal-hilfeziele'))
-        $env:BLOOM_TAL_QA=Join-Path $stage 'Vegetation'
-        Invoke-Verified $engine ($launch + @('--tal-grafik'))
+        if ($Gezielt) {
+            $env:BLOOM_TAL_QA=Join-Path $stage 'Sommermorgen'
+            Invoke-Verified $engine @('--headless','--path',$client,'--fixed-fps','60','--','--tal-bench','--tal-regen')
+        } else {
+            $env:BLOOM_TAL_QA=Join-Path $stage 'Probe'
+            Invoke-Verified $engine $launch
+            Invoke-Verified $engine ($launch + @('--resume'))
+            $env:BLOOM_TAL_QA=Join-Path $stage 'Hilfeziele'
+            Invoke-Verified $engine ($launch + @('--tal-hilfeziele'))
+            $env:BLOOM_TAL_QA=Join-Path $stage 'Vegetation'
+            Invoke-Verified $engine ($launch + @('--tal-grafik'))
+        }
     } finally { $env:BLOOM_TAL_QA=$old }
     $exe=Join-Path $folder 'BloomAndProsper.exe'
     # Godot runs dotnet publish itself. Persistent build workers can inherit

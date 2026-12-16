@@ -237,7 +237,7 @@ public partial class WorldView : Node3D
             if(!IndividualSquare&&b.Owner==1&&b.Kind is "path" or "border")continue;
             var bed=b.Grows?crops.GetValueOrDefault(b.Id):null;
             if(bed is {Crop.Length:>0})signals.Sample(v,bed,b);
-            int moisture=bed==null?0:(v.Game.Moisture(bed)+5)/10;
+            int moisture=bed==null?0:v.Game.Moisture(bed);
             int stage=PhaseOf(bed);
             bool home=b.Kind is "hut" or "house" or "inn";
             int stock=home?v.AddressOf(b).ModelKey:b.Kind is "border" or "terrace"?v.F.Season*3+b.Id%3:b.Id==sale?.Id?sale.Units:0;
@@ -263,7 +263,7 @@ public partial class WorldView : Node3D
                 if(old.state==key){
                     if(bed!=null&&stage>0)Tissue(v,bed,b.Kind=="glass");
                     if(bed!=null&&topsoils.TryGetValue(b.Id,out var cover)&&cover.level!=moisture){
-                        cover.node.MaterialOverride=Crops.Topcoat(moisture);
+                        cover.node.MaterialOverride=Crops.SoilMoisture(moisture);
                         topsoils[b.Id]=(cover.node,moisture);
                     }
                     continue;
@@ -296,7 +296,7 @@ public partial class WorldView : Node3D
             if(bed!=null){
                 var crop=Crops.Model(bed.Crop,stage,false,bed.Weed,Crops.Variant(v.S.Seed,b.At),bed.Density);model.AddChild(crop);
                 var soil=crop.GetNode<MeshInstance3D>("Krume");
-                soil.MaterialOverride=Crops.Topcoat(moisture);
+                soil.MaterialOverride=Crops.SoilMoisture(moisture);
                 topsoils[b.Id]=(soil,moisture);
                 if(stage>0)Tissue(v,bed,b.Kind=="glass",crop.GetNode<MeshInstance3D>("Kultur"));
                 else RemovePlant(b.Id);

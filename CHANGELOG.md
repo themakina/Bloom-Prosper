@@ -10,6 +10,8 @@
 
 - Im Schaugarten beginnt ein Sommermorgen nach Regen. Die Wiese ist feucht, unter Glas braucht die Tomate noch 3,5 Liter. Beim Gießen tritt deine Figur durch die Schiebetür. Du siehst, wie der Pegel in der Kanne sinkt, die Erde nachdunkelt und sich die Blätter nach und nach aufrichten.
 - Kopfsalat bildet einen geschlossenen Kopf, Kürbisse wachsen an Ranken und die Tomaten an einer Rispe reifen unterschiedlich. Nach Regen glänzen die Grashalme. Holz, Stein, Keramik und Glas reagieren unterschiedlich auf die Feuchtigkeit.
+- Der Pflanzenrat erklärt die Messwerte und nennt die letzte Pflege. Du siehst vor dem Gießen, wie viel in Kanne und Brunnen bleibt. Teilgaben verändern Feuchte und Blattstellung abgestuft.
+- Mit **Sitzplatz gestalten** probierst du freie Plätze am Haus aus. **Morgenrunde → Heute** zeigt bis zu drei Schritte mit Weg und Lieferfrist. Für alle drei Hilfen bleibt ein lokales Modell optional.
 - Möhren tragen feiner verzweigtes Laub. Bei Radieschen erkennst du die breiten Blattenden. An Tomaten und Erdbeeren kannst du verfolgen, wie aus Blüten Früchte werden. Die Blätter behalten dabei ihre Ausrichtung.
 - In einem Quadrat aus vier benachbarten Beeten derselben Kultur siehst du vier verschiedene Wuchsformen. Auch ältere Höfe erhalten diese Darstellung beim Laden. Pflanzplätze, Pflege und Ertrag bleiben erhalten.
 - Der [Bildvergleich](docs/Weitental2/GRAFIK.md#reproduzierbarer-vergleich) prüft seine Fenstergröße vor dem ersten Messwert. Die Titelleiste konnte unter Windows einen Teil der vorgesehenen Bildhöhe belegen.

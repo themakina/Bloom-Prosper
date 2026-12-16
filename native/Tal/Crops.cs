@@ -79,15 +79,16 @@ public static partial class Crops
         return bed;
     }
 
-    // Shared dry geometry. Eleven bounded material steps replace the per-crop
-    // watering threshold for appearance only. No soil or plant state is mutated.
-    static readonly StandardMaterial3D?[] moisture = new StandardMaterial3D?[11];
-    internal static StandardMaterial3D Topcoat(int level)
+    // The metered can changes one percentage point per tenth of a litre.
+    // Share materials across all beds and only create the exact levels used.
+    static readonly StandardMaterial3D?[] moisture = new StandardMaterial3D?[101];
+    internal static StandardMaterial3D Topcoat(int level)=>SoilMoisture(Math.Clamp(level,0,10)*10);
+    internal static StandardMaterial3D SoilMoisture(int percent)
     {
-        int band=Math.Clamp(level,0,10);
+        int band=Math.Clamp(percent,0,100);
         if(moisture[band] is {} found)return found;
         var surface=(StandardMaterial3D)Soil(false).Duplicate();
-        float saturation=band*.1f;
+        float saturation=band*.01f;
         surface.AlbedoColor=Colors.White.Lerp(new Color(.46f,.49f,.543f),saturation*(1.26f-.26f*saturation));
         surface.Roughness=.97f-.51f*saturation;
         surface.MetallicSpecular=.12f+.19f*saturation;

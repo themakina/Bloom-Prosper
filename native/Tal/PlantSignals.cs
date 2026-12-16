@@ -38,7 +38,7 @@ internal sealed class PlantSignals
             changed=true;
         }
     }
-    readonly byte[] values=new byte[Stride*4];
+    readonly byte[] values=new byte[Stride*4],wiltGoal=new byte[Size*Size];
     readonly HashSet<int> recovering=[];
     readonly List<int> done=[];
     readonly HashSet<int> current=[];
@@ -67,10 +67,15 @@ internal sealed class PlantSignals
             byte sample=(byte)Math.Clamp(number,0,255);
             if(values[p+offset]!=sample){values[p+offset]=sample;dirty=true;}
         }
-        if(dry){
+        // A partial dose can ease the wilt even before reaching the crop's threshold.
+        int goal=dry?Math.Max(1,Planting.For(t).Water):1;
+        int lack=dry?Math.Max(0,goal-v.Game.Moisture(t)):0;
+        byte target=(byte)(dry?Math.Clamp(72+320*lack/goal,0,255):0);
+        wiltGoal[p/4]=target;
+        if(target>=values[p]){
             recovering.Remove(p);
-            Write(0,255);
-        }else if(values[p]!=0)recovering.Add(p);
+            Write(0,target);
+        }else recovering.Add(p);
         Write(1,(a?.Stress??0)*255/100);
         Write(2,(a?.Scar??0)*255/100);
         Write(3,Math.Max(0,100-(a?.Vigor??100))*255/100);
@@ -107,8 +112,9 @@ internal sealed class PlantSignals
     {
         if(clock>=next&&recovering.Count!=0){
             foreach(int p in recovering){
-                values[p]=(byte)Math.Max(0,values[p]-10);
-                if(values[p]==0)done.Add(p);
+                int target=wiltGoal[p/4];
+                values[p]=(byte)Math.Max(target,values[p]-10);
+                if(values[p]==target)done.Add(p);
             }
             foreach(int p in done)recovering.Remove(p);
             done.Clear();

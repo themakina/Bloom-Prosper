@@ -19,7 +19,20 @@ public partial class Main
         var skin=World.CropLayer(tile.Id);
         int band=World.SoilBand(tile.Id);
         Must(World.Droop(glass)>0,"Trockenstress sichtbar");
-        BedPlacementChecks(ValleyStore.Decode(ValleyStore.Encode(V)));
+        var copy=ValleyStore.Decode(ValleyStore.Encode(V));
+        GardenChecks(copy);
+        BedPlacementChecks(copy);
+        var leaf=new PlantSignals();
+        var sample=copy.F.Find(glass.Id)!;
+        leaf.Start();leaf.Sample(copy,sample,glass);leaf.Finish();
+        int wilt=leaf.Wilt(glass);
+        Must(copy.ConfirmPour(copy.ConsultBed(sample.Id,1.1m)!).Ok,"Teilgabe");
+        for(int i=0;i<6000&&copy.Busy;i++)copy.Advance(.05);
+        leaf.Start();leaf.Sample(copy,sample,glass);leaf.Finish();
+        Must(sample.Soil.Moisture==36&&leaf.Wilt(glass)==wilt&&
+            Crops.SoilMoisture(36).Roughness<Crops.SoilMoisture(35).Roughness,"Boden bei Teilgabe");
+        for(int i=0;i<35;i++)leaf.Animate(.1f*i);
+        Must(leaf.Wilt(glass)>0&&leaf.Wilt(glass)<wilt,"Allmähliche Entlastung nach Teilgabe");
         foreach(float distance in new[]{5f,31f,16f}){
             World.Focus(WorldView.Locate(glass),distance);World.Camera(V,0,true);
             Must(World.CropLayer(tile.Id)==skin,"Wuchsform nach Zoom");
@@ -80,7 +93,13 @@ public partial class Main
         Hit("Sitzplatz paved");yield return 0;Must(World.SeatModels==3,"Pflasterzugang");
         Hit("Entwurf verwerfen");yield return 0;
         Must(World.SeatModels==0&&original.SequenceEqual(ValleyStore.Encode(V)),"Abbruch ohne Kosten");
-        GD.Print("OK SITZPLATZ · drei geprüfte 3D-Entwürfe, Texteingabe und Abbruch ohne Buchung");
+        decimal cash=V.F.Money;
+        SwitchTool("build");yield return 0;Hit("Gartenterrasse");yield return 0;
+        Hit("Sitzplatz gestalten");yield return 0;Hit("Sitzplatz light");yield return 0;
+        Hit("Sitzplatz bauen");yield return 0;
+        Must(Panel==""&&World.SeatModels==0&&V.F.Money==cash-62&&
+            ValleyStore.Decode(ValleyStore.Encode(V)).S.Sites.Count(x=>x.Kind=="terrace")==2,"Entwurf übernommen");
+        GD.Print("OK SITZPLATZ · drei geprüfte 3D-Entwürfe, Texteingabe, Abbruch, Bau und Laden");
         LoadWorld(Valley.Create(263));yield return 0;
         Must(V.Area("hoe",new(0,0),new(4,0)).Ok,"Drei Beete");Drain();
         Must(V.Area("sow",new(0,0),new(4,0),"radish").Ok,"Drei Aussaaten");Drain();yield return 0;

@@ -16,6 +16,8 @@ Im Projektverzeichnis in PowerShell mit dem Pfad zur Godot-.NET-Anwendung in `$e
 pwsh -NoProfile -File native/TalTests/Build-Weitental.ps1 -Godot $env:GODOT -Output ../Pruefung
 ```
 
+Für einen gezielten Entwicklungsbuild des Sommermorgens `-Gezielt` anfügen. Der Schalter prüft den Spielkern mit `--regen` und den Client mit `--tal-bench --tal-regen`. Die vollständige Testfolge samt Mehrjahreslauf bleibt dem Standardaufruf vorbehalten. Archivprüfung, Entpacken und Spielstart sind in beiden Fällen eigene Schritte.
+
 Der Ablauf baut die Tests und das [3D-Spiel](native/Tal/project.godot), importiert Ressourcen und exportiert das Windows-Paket. Während des Exports deaktiviert das Skript die Wiederverwendung von MSBuild-Prozessen und den gemeinsamen Compiler, damit sie den Ausgabekanal nach dem Export freigeben. Die bisherigen Werte werden auch nach einem Fehler wiederhergestellt. Bei Erfolg erscheint der genaue Archivpfad hinter `ZIP=`. Diesen Pfad in der folgenden Abfrage eingeben, solange der zugehörige Exportordner daneben liegt.
 
 ```powershell

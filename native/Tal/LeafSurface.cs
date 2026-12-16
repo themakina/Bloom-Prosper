@@ -134,7 +134,7 @@ public static partial class Crops
             VERTEX.y-=leaf*UV.y*UV.y*(.008*damp+.012*(1.-growth.z));
             VERTEX.xz+=leaf*UV.y*vec2(sin(origin_phase),cos(origin_phase))*.007*unfold;
             vec4 stress=dry_salt_food_cold;
-            float wilt=max(max(stress.x,health.x),max(.57*health.y,.52*damage_seed_shelter.x));
+            float wilt=max(max(.27*stress.x,health.x),max(.57*health.y,.52*damage_seed_shelter.x));
             float live=1.-.73*wounds.z;
             float age=1.-smoothstep(.13,.78,height);
             VERTEX.y-=height*(.27*health.w+.38*wounds.z+.17*wounds.w);
