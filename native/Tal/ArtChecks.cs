@@ -132,7 +132,7 @@ public partial class Main
             &&Haven.Get("Stein","Boden","Halle")!=Haven.Get("Stein","Boden","Dorf")
             &&Haven.Get("Metall","Regal")==Haven.Get("Metall"),"Witterung, Standort und Rückfall");
         GD.Print("OK MATERIALKATALOG · 29 Textursätze, sieben Modelle, drei Himmelskarten und kontextabhängige Auswahl");
-        Must(files.Count==109&&files.Count(x=>x.EndsWith("_2k.jpg"))==24&&
+        Must(files.Count==113&&files.Count(x=>x.EndsWith("_2k.jpg"))==26&&
             files.Count(x=>x.EndsWith("_4k.jpg"))==1,"Nahmaterialien und Fugen");
         var plot=new Site(1,"bed",new(0,0),0,0);
         var sidePlot=new Site(2,"bed",new(2,0),0,0);

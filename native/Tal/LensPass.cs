@@ -174,7 +174,8 @@ internal sealed class LensPass
             float gap=smoothstep(.32,.68,.52*branch.g+.48*branch.r);
             float filters=smoothstep(.31,.77,.71*twigs.g+.29*twigs.r);
             float edge=1.-smoothstep(.48,1.05,abs(u));
-            float profile=(.12+.88*gap)*(.23+.77*filters);
+            float fine=textureLod(haze_map,sample_uv*vec2(12.4,1.1)+vec2(.127*bend,.82),0.).r;
+            float profile=(.09+.91*gap)*(.13+.87*filters)*(.43+.83*smoothstep(.32,.68,fine));
             float falloff=smoothstep(-.2,.92,travel)*(1.-smoothstep(4.,17.,travel));
             return profile*column*edge*crossing*falloff*smoothstep(.25,1.67,at)
                  *(1.-smoothstep(16.,33.,reach))*(.49+.43*field.r+.34*field.b);
@@ -350,7 +351,7 @@ internal sealed class LensPass
                     +sunbreak(eye,ray,reach,crown_d,side,cosine,denom);
                 float sun_fraction=smoothstep(.06,.68,sunlit/max(.03,fog));
                 float glow=1.-exp(-streaks*aerosol.x*shafts*(.28+sun_fraction)*2.46);
-                c+=vec3(1.,.806,.491)*glow*gain*(OUTPUT_IS_SRGB?.68:.58);
+                c+=vec3(1.,.739,.273)*glow*gain*(OUTPUT_IS_SRGB?.56:.494);
             }
                 float scatter=(.17*sunlit+.94*filtered+2.37*columns)*len*(.014+.077*shafts);
                 c+=vec3(1.,.752,.413)*min(.29,(.34*filtered+2.67*columns)*len*.052)*shafts*gain;

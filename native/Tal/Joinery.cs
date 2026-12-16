@@ -164,7 +164,7 @@ public static partial class Architecture
             var colour=new Color(new[]{"32786f","a45639","4e647e"}[variant%3]);
             var frame=new Color("304947");
             Box(0,-.015f,0,3.97f,.116f,2.96f,new("766751"),Coat.Mineral);
-            Box(0,.059f,0,3.958f,.034f,2.947f,new("cab79a"),Coat.Flagstone);
+            PatioFlags();
             origin=new(.14f,.076f,.073f);
             BistroTable(frame);
             BistroSeat(-.792f,.055f,1.77f,frame);
@@ -172,6 +172,8 @@ public static partial class Architecture
             Parasol(colour);
             Face();
             TerraceFlowers(season,colour);
+            Hortensia(new(1.603f,.076f,.878f),season,true);
+            Hortensia(new(-1.164f,.076f,-1.053f),season,false);
         }
     }
 }

@@ -109,12 +109,12 @@ public static partial class Architecture
                 float split=.41*(1.-substrate)+.16*rough+.39*joint+.19*(1.-shade);
                 float spores=texture(layer_relief,place.xz*1.1+patch_uv.yx*.37).r;
                 float residue=.21*(sin(place.x*12.7+place.z*19.68)+sin(place.x*14.1-place.y*13.85))*.5;
-                    float moss=smoothstep(.741,.948,split+worn+.35*(speck-.5)+.29*(spores-.5)+residue);
+                    float moss=smoothstep(.807,.974,split+worn+.35*(speck-.5)+.29*(spores-.5)+residue);
                     moss*=.61+.39*smoothstep(.3,.78,spores);
                 float lace=abs(.31*substrate+.18*rough+.24*speck+.22*grain.r+.12*height-.65);
                 float lichen=(1.-smoothstep(.008,.046,lace))*smoothstep(.12,.33,worn+.16*(1.-substrate));
                 lichen=max(lichen,smoothstep(.81,.914,.47*substrate+.23*grain.g+.47*spores)*smoothstep(.41,.66,speck));
-                body=mix(body,vec3(.859,.772,.424)*(.73+.52*speck),lichen*.79);
+                body=mix(body,vec3(.859,.772,.424)*(.73+.52*speck),lichen*.665);
                 body=mix(body,vec3(.254,.284,.107)*(.54+1.06*grain.g),moss*.84);
                 wet=clamp(wet+.21*film_water*moss,0.,1.);
                 // Local slope and splitting interrupt the low-angle wet reflection.

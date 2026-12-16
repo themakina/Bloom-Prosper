@@ -21,17 +21,16 @@ public static class Lanes
         };
         if(b.Owner==1){
             if(cobbles==null){
-                cobbles=(ShaderMaterial)stone!.Duplicate();
+                cobbles=PavedSurface();
                 Haven.Get("Stein","Boden","Dorf").Bind(cobbles,"flags");
-                WorldView.MirrorSky(cobbles);
                 cobbles.SetShaderParameter("square",true);
                 cobbles.ResourceName="Dorfpflaster";
             }
             lane.MaterialOverride=cobbles;
         }else if(b.Pavers){
             if(paving==null){
-                paving=(ShaderMaterial)stone!.Duplicate();
-                WorldView.MirrorSky(paving);
+                paving=PavedSurface();
+                Haven.Get("Stein","Boden").Bind(paving,"flags");
                 paving.SetShaderParameter("paving",true);
             }
             lane.MaterialOverride=paving;
@@ -267,17 +266,22 @@ public static class Lanes
         render_mode diffuse_burley;
         """+WindField.Imprint+"\n"+BloomAtmosphere.Code+"\n"+WaterLight.Code+"\n"+GardenReflection.Cast+"""
         uniform sampler2D pebbles : repeat_enable, filter_linear_mipmap_anisotropic;
-        uniform sampler2D living_soil : filter_linear,repeat_disable;
         uniform bool paving = false;
         uniform bool square = false;
+        #ifdef SEALED
         uniform sampler2D flags_colour : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D flags_normal : repeat_enable,filter_linear_mipmap;
         uniform sampler2D flags_rough : repeat_enable,filter_linear_mipmap;
         uniform sampler2D flags_occlusion : repeat_enable,filter_linear_mipmap;
         uniform sampler2D flags_relief : repeat_enable,filter_linear_mipmap;
+        #else
+        uniform sampler2D living_soil : filter_linear,repeat_disable;
+        uniform sampler2D road_relief : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D road_occlusion : repeat_enable,filter_linear_mipmap;
         uniform sampler2D road_colour : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D road_normal : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D road_rough : repeat_enable, filter_linear_mipmap;
+        #endif
         varying vec2 ground;
         float depression(vec2 p){
             vec2 grid=floor(p);
@@ -302,11 +306,12 @@ public static class Lanes
             vec3 c=mix(vec3(.39,.306,.209),vec3(.61,.529,.421),
                        smoothstep(.01,.95,UV.x+fleck));
             c *= light*(1.+.65*(gravel.r-.5)+.18*(dust.r-.5));
-            vec2 uv=ground*.503+.017*(dust.rg-.5);
-            vec3 soil=texture(road_colour,uv).rgb;
-            c*=mix(vec3(1.),clamp(soil*vec3(2.1,2.89,4.),vec3(.23),vec3(1.73)),paving?.27:.78);
-            vec2 slope=texture(road_normal,uv).rg*2.-1.;
-            float grit=texture(road_rough,uv).r;
+            float groove=0.;
+            float hollows=0.;
+            float pore=1.;
+            vec2 slope=vec2(0.);
+            float grit=gravel.g;
+            #ifdef SEALED
             if(paving){
                 vec2 row=ground*vec2(3.,6.);
                 row.x+=.5*mod(floor(row.y),2.);
@@ -330,7 +335,6 @@ public static class Lanes
                 vec2 rim=smoothstep(vec2(.39),vec2(.45),edge)*(vec2(1.)-smoothstep(vec2(.45),vec2(.49),edge));
                 slope=slope*.68+rim*sign(fract(row)-.5)*vec2(.48,-.55);
             }
-            float groove=0.;
             if(square){
                 // One two-metre scan across all public tiles, including the batch.
                 // Water gathers between rounded stones, leaving the crowns exposed.
@@ -347,13 +351,34 @@ public static class Lanes
                 slope=mix(slope,texture(flags_normal,st).rg*2.-1.,cover);
                 grit=mix(grit,texture(flags_rough,st).r,cover);
             }
-            if(!paving&&!square&&max(abs(ground.x),abs(ground.y))<36.){
+            #else
+            // The scan continues over tile boundaries. Use a gentle domain
+            // warp at pasture scale, never a fresh rotation on each segment.
+            vec2 uv=ground*.473+.018*sin(ground.yx*1.73+sin(ground*1.217))+.006*(dust.rg-.5);
+            vec3 sight=mat3(INV_VIEW_MATRIX)*VIEW;
+            float reach=1.-smoothstep(4.,24.,length(VERTEX));
+            float crest=texture(road_relief,uv).r;
+            uv+=sight.xz*(crest-.423)*.024*reach;
+            float height=texture(road_relief,uv).r;
+            vec3 soil=texture(road_colour,uv).rgb;
+            slope=texture(road_normal,uv).rg*2.-1.;
+            grit=texture(road_rough,uv).r;
+            pore=texture(road_occlusion,uv).r;
+            float shoulder_weight=1.-smoothstep(.055,.81,UV.x+fleck+.39*(height-.43));
+            hollows=clamp((.423-height)*.41+(.937-pore)*.21,-.117,.125);
+            float grit_light=light*(.866+.27*dust.r+.18*(gravel.r-.5));
+            vec3 clay=soil*vec3(1.039,1.128,1.207)*grit_light;
+            clay*=clamp(.97+.62*(pore-.9)+.55*(height-.428),.41,1.28);
+            c=mix(clay,c,.097);
+            c*=mix(vec3(1.),vec3(.69,.66,.59),shoulder_weight);
+            if(max(abs(ground.x),abs(ground.y))<36.){
                 vec4 age=texture(living_soil,ground/72.+.5);
                 float shoulder=1.-smoothstep(.32,.96,UV.x);
                 float green=age.r*(.36+.64*shoulder)*(1.-age.a);
                 c=mix(c,vec3(.161,.262,.09)*(.57+.83*gravel.g),smoothstep(.08,.79,green+gravel.r*.12));
                 c*=1.-age.a*.16;
             }
+            #endif
             float chip=step(UV.y,-.5);
             c*=mix(vec3(1.),COLOR.rgb,chip);
             // Water fills shallow hollows before covering the crowns. The same
@@ -376,8 +401,8 @@ public static class Lanes
                     // Inlaid stone drains along the seams before the raised faces.
                     float compact=smoothstep(.35,.76,moisture)*smoothstep(.11,.61,UV.x);
                     float seams=paving?1.-smoothstep(.11,.91,UV.y):groove;
-                    depth=basin-(1.042-.681*moisture)+.088*seams+.052*(gravel.g-gravel.r)
-                        +compact*(square?.014:paving?.042:.069);
+                    depth=basin-(1.042-.681*moisture)+.088*seams+hollows+.052*(gravel.g-gravel.r)
+                        +compact*(square?.014:paving?.042:.047);
                 float fill=smoothstep(.34,.69,moisture);
                 pool=fill*smoothstep(-.008,.029,depth);
                 edge_wet=fill*(1.-smoothstep(.005,.074,abs(depth)));
@@ -411,14 +436,15 @@ public static class Lanes
                 vec3 ray=reflect(-look,n);
                 float fresnel=pow(1.-clamp(dot(n,look),0.,1.),4.);
                 vec3 sky=atmosphere(ray);
-                sky*=mix(vec3(.68,.929,1.18),vec3(1.),bp_weather.w);
+                sky*=mix(vec3(.773,.913,1.023),vec3(1.),bp_weather.w);
                 if(length(VERTEX)<39.)sky=garden_mirror(surface,ray,sky);
-                float reflection=pool*min(.974,.434+.297*fresnel+.532*smoothstep(.012,.158,depth))*(1.-.65*bp_air.z);
+                float reflection=pool*min(.917,.208+.407*fresnel+.574*smoothstep(.012,.221,depth))*(1.-.65*bp_air.z);
                 EMISSION=(OUTPUT_IS_SRGB?sky:pow(sky,vec3(2.2)))*reflection;
                 c*=1.-.89*reflection;
-                c+=vec3(.367,.237,.104)*edge_wet*moisture*max(0.,dot(n,bp_light.xyz));
+                c+=vec3(.186,.134,.067)*edge_wet*moisture*max(0.,dot(n,bp_light.xyz));
             }
             ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
+            AO=mix(pore,1.,pool);
             SPECULAR=.125+.12*moisture+.22*pool;
             ROUGHNESS=mix(.48+.43*grit-.14*moisture-.13*edge_wet,.084+.33*bp_air.z,pool);
             NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(slope.x,0.,-slope.y,0.)).xyz*.62*(1.-pool*.84));
@@ -429,6 +455,26 @@ public static class Lanes
         using var img=Image.CreateFromData(size,size,false,Image.Format.Rgba8,pixels);
         img.GenerateMipmaps();
         return ImageTexture.CreateFromImage(img);
+    }
+    // Keep the sampler sets for aggregate and dressed stone disjoint.
+    // Even Compatibility has room for both occlusion and height this way.
+    static Shader? pavement;
+    static ShaderMaterial PavedSurface()
+    {
+        var mat=new ShaderMaterial{Shader=pavement??=new Shader{Code="#define SEALED\n"+RoadShader}};
+        WindField.BindGround(mat);
+        GardenReflection.Bind(mat);
+        WorldView.MirrorSky(mat);
+        BloomAtmosphere.Bind(mat);
+        mat.SetShaderParameter("pebbles",stone!.GetShaderParameter("pebbles"));
+        return mat;
+    }
+    internal static bool GravelDetail(int size){
+        var mat=stone??=GravelMaterial();
+        return mat.GetShaderParameter("road_colour").As<Texture2D>()?.GetWidth()==size&&
+            mat.GetShaderParameter("road_normal").As<Texture2D>()?.GetWidth()==size&&
+            mat.GetShaderParameter("road_occlusion").As<Texture2D>()?.GetWidth()==1024&&
+            mat.GetShaderParameter("road_relief").As<Texture2D>()?.GetWidth()==1024;
     }
     static ShaderMaterial GravelMaterial()
     {
@@ -457,8 +503,7 @@ public static class Lanes
         WindField.BindGround(mat);
         GardenReflection.Bind(mat);
         WorldView.MirrorSky(mat);
-        Haven.Get("Stein","Kies").Bind(mat,"road");
-        Haven.Get("Stein","Boden").Bind(mat,"flags");
+        Haven.Road(mat);
         BloomAtmosphere.Bind(mat);
         mat.SetShaderParameter("living_soil",WindField.Soil());
         mat.SetShaderParameter("pebbles",Repeat(data,n));

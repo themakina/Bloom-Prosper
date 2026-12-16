@@ -761,7 +761,7 @@ public static partial class Architecture
         // The flock, nest contents and troughs are attached separately by the world view.
         public void Coop()
         {
-            const float x=2.515f, rear=-2.251f, front=-.804f, eave=1.87f;
+            const float x=2.515f, rear=-2.251f, front=-.804f, eave=CoopEave;
             var red=new Color("c95032");
             var trim=new Color("e6dac1");
             var slate=new Color("555f61");
@@ -779,17 +779,22 @@ public static partial class Architecture
                 for(int row=0;row<5;row++)
                     Prism(new(0,.977f+row*.102f,.121f),X*.269f,new(0,.051f,-.023f),new(0,.011f,.023f),old,Coat.Timber);
                 Face(0,side>0?front:rear,side>0?0:2);
-                for(int j=-13;j<=13;j++)
-                    Box(j*.185f,1.048f,.025f,.18f,1.614f,.056f,Vary(red));
+                Weatherboards(x,red);
                 foreach(int dir in new[]{-1,1}){
                     Box(dir*x,1.052f,.05f,.114f,1.624f,.105f,trim);
-                    Window(dir*1.526f,1.093f,1.072f,.589f,red,false);
+                    float pane=dir*1.526f;
+                    Window(pane,1.034f,1.079f,.772f,red,false);
+                    foreach(float jamb in new[]{-.519f,.519f}){
+                        Box(pane+jamb,1.034f,.141f,.059f,.858f,.054f,Vary(chalk,.13f));
+                        for(int j=0;j<2;j++)Box(pane+jamb,.797f+.452f*j,.171f,.048f,.058f,.024f,iron,Coat.Iron);
+                    }
                     if(side>0&&dir<0){
                         Climber(-2.246f,1.72f,1,new("f9d8bd"));
                         Climber(-1.961f,.89f,1,new("ffc4b7"));
                     }
                 }
                 Box(0,1.795f,.067f,5.17f,.11f,.083f,trim);
+                if(side>0)ZincPail(new(-1.414f,0,.343f));
                 Box(0,.266f,.081f,5.195f,.143f,.111f,old);
                 if(side<0){
                     Box(0,.958f,.064f,1.097f,1.276f,.045f,trim);
@@ -798,8 +803,8 @@ public static partial class Architecture
                     Box(.344f,.947f,.137f,.178f,.077f,.033f,brass,Coat.Iron);
                 }
             }
-            Face(0,-1.527f);
-            Roof(5.606f,1.73f,eave,.647f,slate,true,true,true);
+            Face(0,CoopRidge);
+            Roof(CoopSpan,1.73f,eave,CoopRise,slate,true,true,true);
             // Raised sliding pop door, open hatch and a cleated ramp.
             Face(0,front);
             Box(0,.66f,.075f,.603f,.664f,.077f,new Color("211a14"));

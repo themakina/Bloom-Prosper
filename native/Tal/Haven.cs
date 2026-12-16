@@ -75,17 +75,19 @@ internal static partial class Haven
         public void Update(){if(maps.Poll()&&maps.Ready)Refresh();}
         public bool Ready=>maps.Ready;
     }
-    static DetailPair? lawn,bark;
+    static DetailPair? lawn,bark,road;
     static DetailPair Turf=>lawn??=new(Select("Textur","Gras"));
     static DetailPair Trunk=>bark??=new(Select("Textur","Holz","Rinde"));
+    static DetailPair Gravel=>road??=new(Select("Textur","Stein","Kies"));
+    internal static void Road(ShaderMaterial target)=>Gravel.Bind(target,"road");
     internal static void Ground(ShaderMaterial target)=>Turf.Bind(target,"sod");
     internal static void Bark(ShaderMaterial target)=>Trunk.Bind(target,"bark");
-    internal static bool Fine=>Turf.Ready&&Trunk.Ready;
+    internal static bool Fine=>Turf.Ready&&Trunk.Ready&&Gravel.Ready;
     internal static void Quality(int texture,int detail){
         var adapter=RenderingServer.GetVideoAdapterType();
         bool shared=adapter==RenderingDevice.DeviceType.IntegratedGpu||adapter==RenderingDevice.DeviceType.Cpu;
         bool enabled=texture>=(shared?3:2)&&detail>0;
-        Turf.Quality(enabled);Trunk.Quality(enabled);
+        Turf.Quality(enabled);Trunk.Quality(enabled);Gravel.Quality(enabled);
     }
-    internal static void Poll(){lawn?.Update();bark?.Update();}
+    internal static void Poll(){lawn?.Update();bark?.Update();road?.Update();}
 }

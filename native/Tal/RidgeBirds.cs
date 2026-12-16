@@ -22,7 +22,7 @@ public static partial class Architecture
 internal sealed class RidgeBirds
 {
     static ArrayMesh? sparrow;
-    readonly record struct Roost(Transform3D Roof,bool Inn,float Seed,int Side);
+    readonly record struct Roost(Transform3D Roof,bool Inn,float Seed,int Side,bool Coop);
     readonly List<Roost> places=[];
     MultiMeshInstance3D flock=null!;
     internal int Count=>flock.Visible?flock.Multimesh.VisibleInstanceCount:0;
@@ -37,11 +37,11 @@ internal sealed class RidgeBirds
     internal void Place(Valley v,Dictionary<int,(Node3D model,string state)> view){
         places.Clear();
         foreach(var site in v.S.Sites){
-            if(site.Kind is not ("hut" or "inn")||!view.TryGetValue(site.Id,out var house))continue;
+            if(site.Kind is not ("hut" or "inn" or "coop")||!view.TryGetValue(site.Id,out var house))continue;
             if(places.Count+2>flock.Multimesh.InstanceCount)break;
             float seed=Wind.Noise(v.S.Seed,site.Id,217);
-            places.Add(new(house.model.Transform,site.Kind=="inn",seed,-1));
-            places.Add(new(house.model.Transform,site.Kind=="inn",1-seed,1));
+            places.Add(new(house.model.Transform,site.Kind=="inn",seed,-1,site.Kind=="coop"));
+            places.Add(new(house.model.Transform,site.Kind=="inn",1-seed,1,site.Kind=="coop"));
         }
     }
     internal static Transform3D Pose(bool inn,int side,float seed,float time,out float wings){
@@ -65,12 +65,22 @@ internal sealed class RidgeBirds
         return new(basis,at);
     }
 
+    internal static Transform3D OverRun(Transform3D pose){
+        // Share the bird's takeoff, pitch, feet and wing phase. A coop
+        // has a lower ridge and it is offset from the middle of the site.
+        var foot=pose.Origin;
+        float x=-1.071f+.58f*foot.X;
+        pose.Origin=Architecture.CoopPerch(x)+(foot-Architecture.Perch(false,foot.X));
+        return pose;
+    }
+
     internal void Show(int quality,int season,string weather,float daylight,float time){
         bool awake=quality>0&&daylight>.59f&&weather is "sun" or "cloud" or "mist";
         int count=0;
         if(awake)foreach(var site in places){
             if(site.Side>0&&(quality==1||season==3||weather=="mist"))continue;
             var pose=Pose(site.Inn,site.Side,site.Seed,time,out float wings);
+            if(site.Coop)pose=OverRun(pose);
             flock.Multimesh.SetInstanceTransform(count,site.Roof*pose);
             flock.Multimesh.SetInstanceCustomData(count++,new(site.Seed,wings,site.Side>0?1:0,1));
         }

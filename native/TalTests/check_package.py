@@ -39,13 +39,13 @@ def surface_inventory():
         roles = {m.rsplit("_",1)[0] for m in maps}
         require({"col" if key=="fine_grained_wood" else "diff","nor_gl","rough"}<=roles, "PBR-Kanäle "+key)
         if key in {"mixed_stone_tiles","farm_soil","red_bricks_04","cobblestone_floor_05",
-                   "hangar_concrete_floor","roof_slates_02","weathered_plank_siding"}:
+                   "hangar_concrete_floor","roof_slates_02","weathered_plank_siding","gravel_road"}:
             require({"ao","disp"}<=roles, "Höhe und Umgebungsverdeckung "+key)
         for channel in maps:
             require(re.fullmatch(r"(diff|col|nor_gl|rough|ao|disp|alpha)_[1248]k", channel), "Kanal "+key)
             expected.add(f"{key}_{channel}.jpg")
     require({"grass_bermuda_01_alpha_1k.jpg", "farm_soil_diff_2k.jpg", "farm_soil_nor_gl_2k.jpg",
-             "farm_soil_disp_4k.jpg"}<=expected, "Feine Karten")
+             "farm_soil_disp_4k.jpg", "gravel_road_diff_2k.jpg", "gravel_road_nor_gl_2k.jpg"}<=expected, "Feine Karten")
     folder = root/"Tal/Surfaces"
     textures = sorted(folder.glob("*.jpg"))
     require({p.name for p in textures} == expected, "Fehlende oder verwaiste Oberflächen")

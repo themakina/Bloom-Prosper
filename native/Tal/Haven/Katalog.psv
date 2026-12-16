@@ -17,9 +17,9 @@ Textur|Holz|Schalung|*|weathered_plank_siding|ao_1k diff_2k disp_1k nor_gl_2k ro
 Textur|Stein|*|*|grey_plaster|diff_1k nor_gl_1k rough_1k|Putz und Fundamente|CC0-1.0|https://polyhaven.com/a/grey_plaster
 Textur|Stein|Mauer|*|red_bricks_04|ao_1k diff_2k disp_1k nor_gl_2k rough_1k|Klinkerwände und Giebel|CC0-1.0|https://polyhaven.com/a/red_bricks_04
 Textur|Stein|Dach|*|clay_roof_tiles_02|diff_1k nor_gl_1k rough_1k|Gebrannte Dachziegel|CC0-1.0|https://polyhaven.com/a/clay_roof_tiles_02
-Textur|Stein|Dach|bewittert|roof_slates_02|ao_1k diff_2k disp_1k nor_gl_2k rough_1k|Schieferdeckung der Hütte|CC0-1.0|https://polyhaven.com/a/roof_slates_02
+Textur|Stein|Dach|bewittert|roof_slates_02|ao_1k diff_2k disp_1k nor_gl_2k rough_1k|Schieferdeckung von Hütte und Hühnerstall|CC0-1.0|https://polyhaven.com/a/roof_slates_02
 Textur|Stein|Fels|*|mossy_rock|diff_1k nor_gl_1k rough_1k|Findlinge und Ufersteine|CC0-1.0|https://polyhaven.com/a/mossy_rock
-Textur|Stein|Kies|*|gravel_road|diff_1k nor_gl_1k rough_1k|Schotterwege und Teichgrund|CC0-1.0|https://polyhaven.com/a/gravel_road
+Textur|Stein|Kies|*|gravel_road|ao_1k diff_1k diff_2k disp_1k nor_gl_1k nor_gl_2k rough_1k|Schotterwege mit 2K-Nahstufe und Regensenkungen, Teichgrund|CC0-1.0|https://polyhaven.com/a/gravel_road
 Textur|Stein|Boden|*|mixed_stone_tiles|ao_1k diff_2k disp_1k nor_gl_1k rough_1k|Pflaster, Terrassen und Stufen|CC0-1.0|https://polyhaven.com/a/mixed_stone_tiles
 Textur|Stein|Boden|Dorf|cobblestone_floor_05|ao_1k diff_2k disp_1k nor_gl_2k rough_1k|Dorfplatz und öffentliche Wege|CC0-1.0|https://polyhaven.com/a/cobblestone_floor_05
 Textur|Stein|Boden|Halle|hangar_concrete_floor|ao_1k diff_2k disp_1k nor_gl_2k rough_1k|Verkaufsraum, Lager und Außenregale|CC0-1.0|https://polyhaven.com/a/hangar_concrete_floor

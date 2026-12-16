@@ -129,9 +129,14 @@ public partial class Main
                 var tile=Architecture.Perch(inn,pose.Origin.X);
                 Must(pose.IsFinite()&&pose.Origin.Y>=tile.Y-.0001f&&flap is >=0 and <=1,"Firstkontakt");
                 if(flap==0)Must(pose.Origin.DistanceTo(tile)<.001f,"Sperling schwebt");
+                if(!inn){
+                    var bird=RidgeBirds.OverRun(pose).Origin;
+                    var roof=Architecture.CoopPerch(bird.X);
+                    Must(bird.Y>=roof.Y-.0001f&&(flap>0||bird.DistanceTo(roof)<.001f),"Firstkontakt am Stall");
+                }
             }
         }
-        GD.Print("OK SPERLINGE · Hof und Gasthaus, Firstkontakt, Flug und Regenpause");
+        GD.Print("OK SPERLINGE · Hof, Hühnerstall und Gasthaus, Firstkontakt, Flug und Regenpause");
         float maxError=0;
         int gestures=0;
         foreach(var name in new[]{"mow","prune","nurse","hoe","fill","water","store","hen_water"}){
