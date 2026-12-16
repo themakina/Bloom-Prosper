@@ -185,11 +185,11 @@ public partial class Main
             var hall=V.Hall;
             var (who,wanted)=V.VillageVisit(0);
             var guest=V.S.People[who];string key=wanted[0];
-            Act(V.Order("walk",hall.Service));Drain();Act(V.TakeCart(CartSize.Handkorb));
+            Act(V.Order("walk",hall.Service));Drain();Act(V.TakeCart(CartSize.Einkaufswagen));
             yield return 0;Hit("Markthalle");yield return 0;
             PressObject(hall.Bay("pea").Shelf,1.08f);yield return 0;
             Hit("Einpacken");Drain();yield return 0;
-            Must(V.InCart("pea")==1&&V.F.Minutes<620&&V.HallGuests.Count==0,"Ware im Korb vor dem Dorfeinkauf");
+            Must(V.InCart("pea")==1&&V.F.Minutes<620&&V.HallGuests.Count==0,"Ware im Wagen vor dem Dorfeinkauf");
             V.F.Minutes=629.5;
             // The household arrives at the till with its pack in the basket.
             for(int i=0;i<8000&&V.TillPlace(who)!=0;i++)V.Advance(.05);
@@ -206,6 +206,12 @@ public partial class Main
                 !Ui.HasAction("An der Kasse bezahlen")&&!Ui.HasAction("Kassenweg"),"Platz in der Schlange");
             Report(V.Message,false,0);
             Must(V.Notices[0] is {Kind:BulletinKind.Market} queued&&queued.Text==V.Message,"Wartemeldung im Marktpostfach");
+            // The trolley waits beside the line, on free floor and clear of the customer ahead.
+            World.Display(V,0,true);
+            var trolley=World.Centre.TrolleyAt;
+            Must(V.Map.Free(new(Mathf.FloorToInt(trolley.X),Mathf.FloorToInt(trolley.Z)))&&
+                new Vector2(trolley.X,trolley.Z).DistanceTo(new((float)guest.X,(float)guest.Z))>.95f&&
+                new Vector2(trolley.X,trolley.Z).DistanceTo(new((float)V.Player.X,(float)V.Player.Z))<.8f,"Einkaufswagen neben der Schlange");
             Hit("Schlange verlassen");yield return 0;
             Must(!V.Busy&&V.InCart("pea")==1&&V.TillPlace(0)<0&&V.TillLine.Single()==who&&Ui.HasAction("Kassenweg")&&
                 !Ui.HasAction("Schlange verlassen"),"Schlange verlassen");
@@ -233,7 +239,7 @@ public partial class Main
             World.Display(V,0,true);
             Must(V.Indoors(guest)&&!World.Outdoors(who)&&V.HallGuests.Count==0&&World.Centre.Aperture<.05f,"Dorfkunde mit Einkauf zu Hause");
         }
-        GD.Print("OK KASSE 3D · Schiebetür für Dorfkunden, Korb mit Packung, Kunde an der Kasse, Anstellen, Platz in der Schlange, Verlassen, Laden in der Schlange, Aufrücken und Bezahlen");
+        GD.Print("OK KASSE 3D · Schiebetür für Dorfkunden, Korb mit Packung, Kunde an der Kasse, Anstellen, Platz in der Schlange, Wagen neben der Reihe, Verlassen, Laden in der Schlange, Aufrücken und Bezahlen");
         phase="Begehbarer Fachmarkt";
         LoadWorld(Valley.Create(263));Open("");yield return 0;
         var h=V.Hall;

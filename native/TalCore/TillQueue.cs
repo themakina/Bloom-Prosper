@@ -28,6 +28,8 @@ public sealed partial class Valley
     public HallGuest? GuestOf(int id)=>S.Retail?.Guests?.Find(g=>g.Who==id);
     public int TillPlace(int id)=>S.Retail?.Line?.IndexOf(id)??-1;
     public double TillTime(HallGuest g)=>TillSeconds+TillSecondsPerPack*g.Basket.Count;
+    // The household that is on its way to this rack right now.
+    public Agent? ShopperFor(string key)=>S.Retail?.Guests?.Find(g=>!g.Paying&&!g.Leaving&&g.Wanted[g.Stop]==key) is {} g?S.People[g.Who]:null;
     // Packs in household baskets on the way to the till.
     public int VillageHeld(string key)=>InBaskets(key);
     int InBaskets(string key){

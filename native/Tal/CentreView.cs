@@ -44,6 +44,7 @@ internal partial class CentreView:Node3D
     public bool Supported {get;private set;}=true;
     public int Facing(string key)=>stock[key].Multimesh.VisibleInstanceCount;
     public int InTrolley {get;private set;}
+    internal Vector3 TrolleyAt=>trolley.GlobalPosition;
     string loadKey="",dispatchKey="",reserveKey="";
     int revision=-1;
 
@@ -262,8 +263,17 @@ internal partial class CentreView:Node3D
         if(!v.Hall.Indoors(v.Player.At)){
             trolley.Position=new(44.38f,.013f,.45f);trolley.Rotation=Vector3.Zero;Roll(cart.Size);return;
         }
-        trolley.GlobalBasis=actor.GlobalBasis;
         bool hand=cart.Size==CartSize.Handkorb;
+        // In the line at the till the trolley stands at the right hand of the line, clear of the customer ahead.
+        // The line gives the direction. The figure may still be turning towards it.
+        int place=v.TillPlace(0);
+        if(!hand&&place>0&&v.Player.Next==null&&v.Player.At==v.TillSpot(place)){
+            var ahead=(WorldView.Grid(v.TillSpot(place-1))-WorldView.Grid(v.TillSpot(place))).Normalized();
+            trolley.GlobalBasis=new Basis(Vector3.Up.Cross(ahead),Vector3.Up,ahead);
+            trolley.GlobalPosition=WorldView.Locate(v.Player)+ahead.Cross(Vector3.Up)*.64f+ahead*.12f+Vector3.Up*.013f;
+            Roll(cart.Size);return;
+        }
+        trolley.GlobalBasis=actor.GlobalBasis;
         var offset=actor.GlobalBasis*(hand?new Vector3(.39f,.444f,.155f):new Vector3(0,.013f,.665f));
         var lead=WorldView.Locate(v.Player)+offset;
         if(!hand&&!v.Map.Free(new(Mathf.FloorToInt(lead.X),Mathf.FloorToInt(lead.Z)))){

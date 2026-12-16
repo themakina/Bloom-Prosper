@@ -299,13 +299,14 @@ static class HallTests
         var rack=v.Hall.Bay(key).Access;
         v.F.Minutes=629.5;
         Wait(v,()=>v.GuestOf(who)!=null);
-        Check(v.Whereabouts(v.S.People[who])=="Zum Regal im Fachmarkt"&&v.OnShelf(key)==1,"Haushalt bricht zum Fachmarkt auf");
+        Check(v.Whereabouts(v.S.People[who])=="Zum Regal im Fachmarkt"&&v.OnShelf(key)==1&&v.ShopperFor(key)==v.S.People[who]&&
+              v.ShopperFor("pea")==null,"Haushalt bricht zum Fachmarkt auf");
         // The household has almost reached the rack when the farm sends its own person.
         Wait(v,()=>Near(v.S.People[who],rack,3));
         Accept(v.FetchItem(key,1));
         Wait(v,()=>v.VillageHeld(key)==1);
         Check(!v.Busy&&v.Message.Contains("war zuerst am Regal")&&v.Message.Contains("endet hier")&&v.InCart(key)==0&&
-              v.OnShelf(key)==0&&v.VillageBought(key)==0,"Regalweg endet beim Dorfeinkauf");
+              v.OnShelf(key)==0&&v.VillageBought(key)==0&&v.ShopperFor(key)==null,"Regalweg endet beim Dorfeinkauf");
         v=Reload(v);
         // The pack lies in the household's basket. It counts as sold only at the till.
         Invalid(v,x=>x.S.Retail!.Guests![0].Basket.Add("compost"));

@@ -129,6 +129,8 @@ public partial class Hud
             Button(Left+177,461,170,40,"Zurückstellen",()=>Fetch(true),false,V.ShelfBlock(rackKey,rackCount,true)=="",size:16,control:"Rückgabe",advice:V.ShelfBlock(rackKey,rackCount,true) is {Length:>0} block?block:"Gibt die Menge am Regal wieder zum Verkauf frei.");
         }
         string status=why==""?$"Im Wagen {inside} · am Hof {V.InStore(rackKey)} · Zahlung erst an der Kasse.":why;
+        // Someone from the village is heading for this rack. With little stock the first one there gets the pack.
+        if(why==""&&V.ShopperFor(rackKey) is {} rival)status=$"{rival.Name} ist auf dem Weg zu diesem Regal. Wer zuerst dort ist, bekommt die Packung.";
         Hint(status,Left,522,Span,why!=""?Rust:Fade,15,17);
         if(compareRack!=""&&compareRack!=rackKey){
             var other=Valley.RangeGoods[compareRack];
