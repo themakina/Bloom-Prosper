@@ -253,7 +253,7 @@ Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. 
 
 ## Bedienung und Kamera
 
-**Was ist der nächste Schritt?** · Bis zum ersten Verkauf steht über der Werkzeugleiste die Zeile **Nächster Schritt**. Die Schaltfläche daneben wählt das passende Werkzeug oder öffnet das Fenster. Gesät, gegossen, geerntet und verkauft wird erst mit deinem Klick. **Weg zeigen** markiert zusätzlich das nächste Ziel. Klickst du das Wohnhaus an, findest du dort **Ausruhen** und **Ernte verkaufen**. *(In Entwicklung auf main.)*
+**Was ist der nächste Schritt?** · Bis dein Hof läuft, steht über der Werkzeugleiste der nächste Schritt. Die Schaltfläche daneben wählt das passende Werkzeug oder öffnet das Fenster. Gesät, gegossen, geerntet, bezahlt und verkauft wird erst mit deinem Klick. **Weg zeigen** markiert zusätzlich das nächste Ziel. Nach dem ersten Verkauf nennt die Zeile [drei Ziele für den Hofaufbau](../../WEITENTAL.md#nach-dem-ersten-verkauf). Mit **×** blendest du sie aus. Klickst du das Wohnhaus an, findest du dort **Ausruhen** und **Ernte verkaufen**. *(In Entwicklung auf main.)*
 
 **F6** setzt den Tastaturfokus. **Tab** wechselt die Aktion, **Eingabe** führt sie aus. **F8** wählt gesperrte Aktionen an, **Eingabe** erklärt den Grund. Mit **Umschalt + F1** fixierst du eine Kurzinfo. **Rücktaste** führt aus einer Detailseite zurück, **Esc** schließt die Hilfe. Im Wissen kannst du auch zwei Artikel vergleichen.
 
