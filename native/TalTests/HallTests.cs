@@ -42,6 +42,7 @@ static class HallTests
         MarketTours();
         ResumePurchase();
         SeasonalRange();
+        VillageShoppers();
         MixedBasket();
         FullAssortment();
         var reference=Valley.Create(83);
@@ -270,6 +271,37 @@ static class HallTests
         Check(v.PendingPurchase!.Lines.Single() is {Units:1}&&v.PendingPurchase.Lines[0].Key==herb,"Wagen bezahlt");
         Console.WriteLine($"OK SAISONSORTIMENT · {Valley.RangeGoods[herb].Name} im Winter nicht im Regal · bezahlte Ware und Wageninhalt bleiben · Rundgang meldet den Saisongrund");
     }
+    // BP-065.10 · Dorfbewohner kaufen freie Packungen. Wer zuerst am Regal ist, bekommt den letzten Posten.
+    static (Valley v,string key) LastPack(){
+        var v=Valley.Create(263);v.F.Money=1000;
+        var (who,wanted)=v.VillageVisit(0);
+        Check(who>=2&&wanted.Length>0,"Dorfeinkauf geplant");
+        string key=wanted[0];
+        Accept(v.Checkout(v.QuoteBasket([new(key,v.OnShelf(key)-1)])));
+        Accept(v.SaveBasket([new(key,1)]));
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));
+        Check(v.F.Minutes<620&&v.OnShelf(key)==1&&v.VillageTakings==0,"letzter Posten vor dem Dorfeinkauf");
+        return (v,key);
+    }
+    static void VillageShoppers(){
+        var (v,key)=LastPack();
+        v.F.Minutes=629.5;
+        Accept(v.FetchItem(key,1));Drain(v);v=Reload(v);
+        decimal unit=v.ShelfPrice(key,1);
+        Check(v.InCart(key)==0&&v.OnShelf(key)==0&&v.VillageBought(key)==1&&v.VillageTakings>=unit&&
+              v.S.Retail!.Capital==240+v.S.Retail.Shelves.Values.Sum(s=>s.Income)+v.VillageTakings,"Dorfbewohner war zuerst am Regal");
+        Invalid(v,x=>x.S.Retail!.Shelves[key].Village++);
+        Invalid(v,x=>{x.S.Retail!.Shelves[key].VillageIncome+=1;x.S.Retail.Capital+=1;});
+        Check(!v.FetchItem(key,1).Ok,"leeres Regal");
+        var (w,same)=LastPack();
+        Accept(w.FetchItem(same,1));Drain(w);
+        Check(w.InCart(same)==1&&w.F.Minutes<630,"Spieler war zuerst am Regal");
+        while(w.F.Minutes<=631)w.Advance(5);w=Reload(w);
+        Check(w.F.Minutes>630&&w.InCart(same)==1&&w.VillageBought(same)==0&&w.OnShelf(same)==0,"Wageninhalt geschützt");
+        Accept(v.Finish());v=Reload(v);
+        Check(v.OnShelf(key)>0&&v.S.Retail!.Shelves[key].Restocked>0,"Nachschub am Morgen");
+        Console.WriteLine($"OK DORFEINKAUF · {Valley.RangeGoods[key].Name} · letzter Posten an den Haushalt, Wageninhalt geschützt, Nachschub am Morgen");
+    }
     static void MixedBasket(){
         var v=Valley.Create(263);
         string[] jars=Valley.RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Küche).Select(p=>p.Key).Take(2).ToArray();
@@ -385,9 +417,9 @@ static class HallTests
                 var shop=v.S.Retail!;
                 decimal cost=paid?price:0;
                 Check(!store.Recovered&&ValleyStore.Encode(v).SequenceEqual(before),"Abweichender Ladestand "+restarts);
-                Check(v.F.Money==32-cost&&shop.Capital==240+cost&&shop.List.Single()==new BasketLine(key,paid?1:4),
+                Check(v.F.Money==32-cost&&shop.Capital==240+cost+v.VillageTakings&&shop.List.Single()==new BasketLine(key,paid?1:4),
                     "Kassensaldo oder Restliste "+restarts);
-                Check(v.InCart(key)==held&&v.OnShelf(key)==shelf-held-(paid?3:0)&&
+                Check(v.InCart(key)==held&&v.OnShelf(key)==shelf-held-(paid?3:0)-v.VillageBought(key)&&
                     v.InStore(key)==stock+received,"Besitz nach Neustart "+restarts);
                 if(paid){
                     var item=shop.Shelves[key];
