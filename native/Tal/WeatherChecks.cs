@@ -118,9 +118,12 @@ public partial class Main
         V.Advance(.43*Valley.Length(V.Player.Jobs[0]));
         World.CloseUp(V.Player);World.Camera(V,0,true);World.Display(V,.2f,false);
         Must(worker.FillingCan&&worker.RenderedLitres>0&&worker.RenderedLitres<V.S.Water.LitresPerCan&&
+            Math.Abs((1-World.WellHeight)*V.S.Water.WellCapacity-worker.RenderedLitres)<.0001f&&
             V.S.Water.Can==0&&worker.Specks>0,"Wasserstand und Strahl vor Buchung");
         V.Cancel();V.Advance(.4);
-        Must(V.S.Water.Can==0&&V.S.Water.Well==V.S.Water.WellCapacity,"Verbrauch bei Abbruch");
+        World.Display(V,.2f,false);
+        Must(V.S.Water.Can==0&&V.S.Water.Well==V.S.Water.WellCapacity&&World.WellHeight==1,"Verbrauch bei Abbruch");
+        GD.Print("OK BRUNNENGLAS · Tagesvorrat folgt Teilfüllung und kehrt bei Abbruch zurück");
         GD.Print("OK FÜLLSTAND · Teilfüllung am Brunnen, Strahl und Abbruch ohne Entnahme");
     }
 }

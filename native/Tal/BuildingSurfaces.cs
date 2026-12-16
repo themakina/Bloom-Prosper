@@ -8,6 +8,7 @@ public static partial class Architecture
     // survive the material change. Rain darkens unsealed surfaces preferentially.
     static readonly Dictionary<Coat,(string Scan,Vector3 Mean,float Amount,float Strength)> coatings=new(){
         [Coat.Lime]=("grey_plaster",new(.549f,.527f,.457f),.53f,.37f),
+        [Coat.RiverStone]=("mossy_rock",new(.397f,.365f,.272f),.83f,.86f),
         [Coat.Mineral]=("grey_plaster",new(.549f,.527f,.457f),.97f,.96f),
         [Coat.Timber]=("rough_wood",new(.417f,.383f,.341f),.57f,.56f),
         [Coat.Joinery]=("fine_grained_wood",new(.258f,.189f,.129f),.61f,.4f),

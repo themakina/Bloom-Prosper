@@ -5,7 +5,7 @@ public static partial class Architecture
 {
     // Riparian bank, deck, boulders, reeds and fish share the town's material library.
     internal static ArrayMesh Bank(Site b,bool filter){
-        var mesh=new Builder();
+        var mesh=new Builder(unchecked(7313+1459*b.Id));
         mesh.Shore(b.Width,b.Depth,filter,b.Kind=="lake");
         return mesh.Finish();
     }
@@ -40,25 +40,93 @@ public static partial class Architecture
                 Panel(Coat.Lime,back,side*Z,new(.04f,.084f,0),new(-.046f,.108f,0),new(-.093f,.055f,0));
             }
         }
+        // Curved leaves are anchored at the waterline. The last third bends
+        // outwards independently of the direction of the submerged stem.
+        void Reed(Vector3 root,float height,float angle,Color green){
+            if(!surfaces.TryGetValue(Coat.Herb,out var s))surfaces[Coat.Herb]=s=new();
+            int first=s.position.Count;
+            var outwards=X.Rotated(Y,angle);
+            float width=Rand(.007f,.015f),bend=Rand(.17f,.81f);
+            const int steps=5;
+            for(int k=0;k<=steps;k++){
+                float t=k/(float)steps;
+                var centre=root+height*(Y*(t-.43f*bend*t*t*t)+outwards*(t*t*bend+.077f*t));
+                var across=Z.Rotated(Y,angle+t*.84f);
+                var normal=across.Cross(Y*(1-1.29f*bend*t*t)+outwards*(.077f+2*t*bend)).Normalized();
+                var side=width*(.03f+.97f*MathF.Sqrt(1-t))*across;
+                var c=Tone(green,.57f+.56f*t);
+                s.Add(centre-side,normal,new(-1,t),c);
+                s.Add(centre+side,normal,new(1,t),c);
+                if(k==0)continue;
+                int n=first+(k-1)*2;
+                s.indices.AddRange([n,n+2,n+1,n+1,n+2,n+3]);
+            }
+            int mid=first+4,tip=first+steps*2;
+            s.far.AddRange([first,mid,first+1,first+1,mid,mid+1,mid,tip,mid+1]);
+        }
+        void Lily(Vector3 centre,float size,bool flower){
+            float angle=Rand(0,Mathf.Tau);
+            Color leaf=Vary(new("4f7934"),.22f);
+            const int count=21;
+            Vector3 Rim(int i){
+                float theta=i*(Mathf.Tau-.39f)/count;
+                float radius=size*(.81f+.21f*MathF.Sin(theta*.54f)+.037f*MathF.Sin(theta*5));
+                return centre+X.Rotated(Y,angle+theta)*radius+Y*(.004f+.0033f*MathF.Cos(theta*6));
+            }
+            for(int i=0;i<count;i++){
+                var rim=Rim(i);var next=Rim(i+1);
+                Panel(Coat.Stoneware,Tone(leaf,.91f+.08f*MathF.Sin(i*2.7f)),Y,centre,rim,next);
+                if(i%3==0)
+                    Panel(Coat.Stoneware,Tone(leaf,1.3f),Y,centre+Y*.0003f,rim+Y*.0003f,rim.Lerp(next,.079f)+Y*.0003f);
+            }
+            if(!flower)return;
+            var cup=centre+Y*.006f;
+            for(int ring=0;ring<2;ring++)
+                for(int i=0;i<9;i++){
+                    var ray=X.Rotated(Y,angle+.42f*ring+i*Mathf.Tau/9);
+                    Lamina(cup,cup+size*(ray*(.49f-.22f*ring)+Y*(.31f+.22f*ring)),Y,
+                        .124f*size,Vary(ring==1?new("fae3c3"):new("fffaf3"),.05f),true);
+                }
+            Turn(cup,cup+Y*(size*.298f),size*.145f,size*.106f,new("e7b141"),Coat.Stoneware);
+        }
+        void Pebble(Vector3 root,float radius,float height,Color stone){
+            float phase=Rand(-1,1);
+            var top=root+Y*height+X*phase*.23f*radius;
+            const int n=9;
+            Vector3 Side(int i,float band){
+                float a=i*Mathf.Tau/n;
+                var dir=X.Rotated(Y,a+phase);
+                dir.Z*=.77f;
+                return root+dir*(radius*(1-.27f*band+.08f*MathF.Cos(a*3+phase)))+
+                    Y*(height*(-.58f+band*(1.3f+.08f*MathF.Sin(a*4))));
+            }
+            for(int i=0;i<n;i++){
+                var a=Side(i,1);var b=Side(i+1,1);
+                Panel(Coat.RiverStone,stone,Y,a,b,top);
+                Panel(Coat.RiverStone,Tone(stone,.71f),a+b-2*root-Y*height,a,Side(i,0),Side(i+1,0),b);
+            }
+        }
         public void Shore(float w,float d,bool planted,bool publicWater){
             Vector3 Edge(float t,float scale,float h)=>PoolView.Coast(t,w,d)*scale+Y*h;
             for(int i=0;i<PoolView.Segments;i++){
                 float a=i*Mathf.Tau/PoolView.Segments,b=(i+1)*Mathf.Tau/PoolView.Segments;
                 var bank=Vary(new("524e38"),.12f);
-                Panel(Coat.Mineral,bank,Y,Edge(a,.938f,.05f),Edge(b,.938f,.05f),Edge(b,1.02f,.153f),Edge(a,1.02f,.153f));
-                Panel(Coat.Mineral,Vary(new("544c32"),.12f),Y,Edge(a,1.02f,.153f),Edge(b,1.02f,.153f),Edge(b,1.085f+.025f*MathF.Sin(13*b),-.044f),Edge(a,1.085f+.025f*MathF.Sin(13*a),-.044f));
+                Panel(Coat.RiverStone,bank,Y,Edge(a,.938f,.05f),Edge(b,.938f,.05f),Edge(b,1.02f,.153f),Edge(a,1.02f,.153f));
+                Panel(Coat.RiverStone,Vary(new("625846"),.12f),Y,Edge(a,1.02f,.153f),Edge(b,1.02f,.153f),Edge(b,1.139f+.045f*MathF.Sin(13*b),-.04f),Edge(a,1.139f+.045f*MathF.Sin(13*a),-.04f));
                 var p=Edge(a,1,.117f);
                 if(p.Z>0&&Math.Abs(p.X)<.81f)continue;
                 if(rnd.NextDouble()<.55f)
-                    Round(p,Rand(.061f,.17f),Rand(.038f,.108f),Vary(stone.Darkened(.19f),.32f));
+                    Pebble(p,Rand(.061f,.17f),Rand(.038f,.108f),Vary(stone.Darkened(.19f),.32f));
                 bool dense=planted&&p.Z<0;
-                if(!dense&&MathF.Cos(4*a)<.35f&&i%5!=0)continue;
-                float high=dense?.91f:.36f;
-                for(int j=0;j<(dense?18:8);j++){
+                float cover=.55f*MathF.Sin(a*5+w)+.36f*MathF.Cos(a*11);
+                if(!dense&&cover+Rand(-.66f,.66f)<.14f)continue;
+                float high=(dense?.93f:.41f)*Rand(.64f,1.24f);
+                int count=rnd.Next(dense?12:5,dense?23:14);
+                for(int j=0;j<count;j++){
                     var root=p+new Vector3(Rand(-.098f,.098f),0,Rand(-.098f,.098f));
                     var tip=root+new Vector3(Rand(-.14f,.14f),Rand(high*.35f,high),Rand(-.14f,.14f));
-                    var color=Vary(new("819543"),.26f);
-                    Leaf(root,tip,.019f,color);
+                    var color=Vary(j==0?new("938143"):new("687c35"),.32f);
+                    Reed(root,tip.Y-root.Y,Rand(0,Mathf.Tau),color);
                     if(dense&&j%6==0){
                         Turn(root,tip,.008f,.005f,color,Coat.Lime,5,false);
                         Turn(tip,tip+(tip-root)*.18f,.021f,.014f,Vary(new("79532e")),Coat.Lime,6);
@@ -73,31 +141,45 @@ public static partial class Architecture
                 if(MathF.Sin(17*t)+MathF.Cos(5*t)>.68f)continue;
                 for(int k=0;k<3;k++){
                     var root=Edge(t+k*.014f,1.023f+.011f*k,.137f-k*.02f);
-                    Round(root,Rand(.024f,.059f),Rand(.018f,.041f),Vary(new Color("756453"),.33f));
+                    Pebble(root,Rand(.024f,.059f),Rand(.018f,.041f),Vary(new Color("756453"),.33f));
                 }
             }
             // Larch landing, galvanized caps and anti-slip treads at the real access side.
             float inset=publicWater&&d>4?1.39f:1.04f;
             for(int side=-1;side<=1;side+=2){
-                Box(.49f*side,.088f,(d-inset)*.5f,.081f,.094f,inset,old);
+                Box(.49f*side,.068f,(d-inset)*.5f,.081f,.13f,inset,old);
+                Box(.49f*side,.011f,d*.5f-.092f,.153f,.16f,.176f,stone,Coat.RiverStone);
                 float z=d*.5f-inset+.115f;
                 Turn(new(.547f*side,0,z),new(.547f*side,.32f,z),.072f,.071f,old,Coat.Timber);
                 Turn(new(.547f*side,.32f,z),new(.547f*side,.34f,z),.074f,.075f,zinc);
             }
+            Box(0,.068f,d*.5f-.036f,1.18f,.128f,.059f,old);
             int boards=publicWater?11:8;
-            for(int k=0;k<boards;k++)
-                Box(0,.154f,d*.5f-(k+.5f)*inset/boards,1.23f,.044f,inset/boards-.009f,Vary(new("ad8864")));
+            for(int k=0;k<boards;k++){
+                float mid=d*.5f-(k+.5f)*inset/boards;
+                Box(0,.154f,mid,1.23f,.044f,inset/boards-.009f,Vary(new("ad8864")));
+                for(int s=-1;s<=1;s+=2){
+                    var screw=new Vector3(.49f*s,.176f,mid);
+                    Turn(screw,screw+Y*.002f,.011f,.0095f,zinc,Coat.Iron,6);
+                }
+            }
             if(publicWater){
                 float z=d*.5f-.25f;
                 foreach(float x in new[]{-.89f,-1.47f})Box(x,.57f,z,.053f,1.16f,.053f,zinc,Coat.Iron);
                 Box(-1.18f,1.03f,z,.743f,.417f,.056f,reflect,Coat.Iron);
                 Box(-1.18f,1.03f,z+.028f,.705f,.375f,.004f,chalk,Coat.Lime);
             }
-            for(int j=0;j<15;j++){
-                float x=(.54f+Rand(-.125f,.14f))*.5f*w,z=Rand(-.22f,.17f)*d;
-                float r=Rand(.046f,.113f);
-                Turn(new(x,.114f,z),new(x,.121f,z),r,r,Vary(new("5b813e"),.2f),Coat.Lime,10);
-                if(j%5==1)Round(new(x,.146f,z),.033f,.037f,new("fff2e1"));
+            // Place pads in loose colonies. Leave space for the landing and
+            // for fish to surface. The two sides of the pond need not match.
+            var pads=new List<(Vector3 centre,float radius)>();
+            int goal=Math.Min(33,(int)(w*d*1.76f));
+            for(int j=0;j<goal*4&&pads.Count<goal;j++){
+                float sign=j%4==0?-1:1;
+                var pos=new Vector3(sign*Rand(.135f,.32f)*w,.117f+Rand(0,.004f),Rand(-.265f,.075f)*d);
+                float r=Rand(.044f,.122f);
+                if(pads.Any(p=>p.centre.DistanceSquaredTo(pos)<Mathf.Pow((p.radius+r)*.91f,2)))continue;
+                Lily(pos,r,r>.078f&&(pads.Count==0||rnd.Next(4)==0));
+                pads.Add((pos,r));
             }
         }
     }
@@ -117,11 +199,43 @@ public partial class PoolView : Node3D
     }
     // A material-local clock freezes ripples at the same moment as the school of fish.
     static Shader? wave;
+    // Flex the caudal fin about its root in model space. The school is drawn
+    // in the same two batches even for large lakes and mixed ages.
+    static ShaderMaterial? scales;
+    const string Scales="""
+        shader_type spatial;
+        render_mode cull_disabled;
+        global uniform vec4 bp_wind;
+        varying vec3 local;
+        void vertex(){
+            local=VERTEX;
+            float body=smoothstep(.02,.208,-VERTEX.x);
+            float phase=float(INSTANCE_ID)*1.37+10.4*bp_wind.w+VERTEX.x*15.;
+            VERTEX.z+=.051*body*sin(phase);
+            NORMAL=normalize(NORMAL+vec3(.39*body*cos(phase)*NORMAL.z,0.,0.));
+        }
+        void fragment(){
+            if(!FRONT_FACING)NORMAL=-NORMAL;
+            float rim=1.-clamp(dot(NORMAL,VIEW),0.,1.);
+            float scale=cos(local.x*731.+sin(local.z*401.));
+            float close=1.-smoothstep(1.7,4.2,length(VERTEX));
+            vec3 c=COLOR.rgb*(1.+.098*scale*close)+rim*vec3(.145,.147,.106);
+            ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
+            METALLIC=.13;
+            ROUGHNESS=.29;
+            SPECULAR=.44;
+        }
+        """;
     const string WaveCode="""
         shader_type spatial;
         render_mode cull_disabled;
         """+WaterLight.Code+"\n"+GardenReflection.Cast+"""
         uniform vec4 shoal;
+        uniform sampler2D gravel : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D mud : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
+        uniform float max_depth;
+        uniform float filter_bed;
         uniform vec2 landing;
         uniform float clock;
         uniform float clarity;
@@ -158,11 +272,31 @@ public partial class PoolView : Node3D
             float facing=1.-clamp(abs(dot(NORMAL,VIEW)),0.,1.);
             float shore=smoothstep(.58,.99,radial+.024*a);
             float shade=1.-.51*smoothstep(.86,1.,radial+.014*b);
-            vec3 deep=mix(vec3(.169,.178,.087),vec3(.049,.154,.153),clarity);
-            vec3 bottom=mix(vec3(.32,.25,.139),vec3(.183,.276,.189),clarity);
-            vec3 tint=mix(deep,bottom,shore)*shade;
-            float fresnel=.056+.59*pow(facing,2.45);
-            vec3 ray=reflect(-(INV_VIEW_MATRIX*vec4(VIEW,0.)).xyz,n);
+            // Intersect a refracted ray with a sloping bed in metres. The two
+            // media are blended by optical path length, independent of zoom.
+            vec3 eye=(INV_VIEW_MATRIX*vec4(VIEW,0.)).xyz;
+            vec3 under=refract(-eye,n,.7502);
+            float depth=mix(max_depth,.034,smoothstep(.285,1.,radial));
+            float path=depth/max(.39,-under.y);
+            vec2 bed_uv=(world.xz+path*under.xz)*.74;
+            vec3 sediment=texture(mud,bed_uv).rgb;
+            float murk=1.-clarity;
+            float bloom=smoothstep(.32,.89,murk)*smoothstep(.20,.53,sediment.g+.28*shore-.14*filter_bed);
+            vec3 scattering=mix(vec3(.092,.235,.201),vec3(.269,.238,.126),murk);
+            vec3 bottom=sediment*vec3(.85,.96,.74);
+            if(detail>0){
+                vec3 pebble=texture(gravel,bed_uv*.87).rgb;
+                bottom=mix(bottom,pebble,smoothstep(.19,.62,shore+.42*sediment.r));
+                vec2 h=(texture(grain,bed_uv).rg-.5)*.24;
+                float wave=sin(49.*h.x+7.*a+5.1*c)+sin(41.*h.y+5.*b+4.*c);
+                float sun=day*(1.-bp_weather.w)*clamp(bp_light.y*3.,0.,1.);
+                bottom*=1.+sun*.51*smoothstep(1.37,2.,wave)*clarity;
+            }
+            vec3 transmission=exp(-path*mix(vec3(1.86,.97,.88),vec3(3.9,3.8,5.4),murk));
+            vec3 tint=mix(scattering,bottom,transmission)*shade;
+            tint=mix(tint,vec3(.25,.316,.106)*(.74+sediment.r),.72*bloom);
+            float fresnel=.026+.81*pow(facing,3.7);
+            vec3 ray=reflect(-eye,n);
             vec3 sky=atmosphere(ray);
             if(bp_reflections>1.5){
                 float reed=sin(7.7*coord.x-13.7*coord.y+ray.x*13.8);
@@ -178,9 +312,9 @@ public partial class PoolView : Node3D
             vec3 col=mix(tint,sky,(fresnel+sheen)*shade)+vec3(.067,.093,.103)*crest;
             col+=vec3(.123,.151,.151)*impact;
             ALBEDO=OUTPUT_IS_SRGB ? col : pow(max(col,vec3(0.)),vec3(2.2));
-            ALPHA=clamp(.94-clarity*.34+.08*shore+.17*fresnel,.53,.98);
+            ALPHA=clamp(.96-clarity*.264+.062*shore+.21*fresnel+.13*bloom,.56,.991);
             METALLIC=0.;
-            ROUGHNESS=.32+.14*rain-.044*c;
+            ROUGHNESS=.197+.147*rain+.115*bloom-.027*c;
             SPECULAR=bp_reflections>.5?.48:.11;
         }
         """;
@@ -202,6 +336,13 @@ public partial class PoolView : Node3D
         }
         water.surface=new ShaderMaterial{Shader=wave??=new Shader{Code=WaveCode},RenderPriority=-7};
         GardenReflection.Bind(water.surface);
+        water.surface.SetShaderParameter("mud",SurfaceSet.Load("brown_mud_leaves_01").Colour);
+        var stones=SurfaceSet.Load("gravel_road");
+        water.surface.SetShaderParameter("gravel",stones.Colour);
+        water.surface.SetShaderParameter("grain",stones.Normal);
+        water.surface.SetShaderParameter("max_depth",Math.Clamp(Math.Min(b.Width,b.Depth)*.291f,.64f,1.86f));
+        water.surface.SetShaderParameter("filter_bed",planted?1f:0f);
+        water.surface.SetShaderParameter("clarity",.86f);
         water.surface.SetShaderParameter("shoal",new Vector4(100,100,100,100));
         water.surface.SetShaderParameter("landing",new Vector2(100,100));
         water.AddChild(new MeshInstance3D{Name="Wasser",Mesh=shape.Commit(),MaterialOverride=water.surface,
@@ -212,10 +353,14 @@ public partial class PoolView : Node3D
                 InstanceCount=Pool.Limit(b),VisibleInstanceCount=0};
             water.groups.Add(batch);
             water.AddChild(new MultiMeshInstance3D{Name=f.Name,Multimesh=batch,
+                MaterialOverride=scales??=new ShaderMaterial{Shader=new Shader{Code=Scales}},
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
         }
         return water;
     }
+    internal float Clarity=>surface.GetShaderParameter("clarity").AsSingle();
+    internal float WaterDepth=>surface.GetShaderParameter("max_depth").AsSingle();
+    internal bool Filtered=>surface.GetShaderParameter("filter_bed").AsSingle()>0;
     internal int Drawn=>groups.Sum(m=>m.VisibleInstanceCount);
     int lastDetail=-1;
     float lastRain=-1,lastDay=-1;
@@ -240,7 +385,7 @@ public partial class PoolView : Node3D
                 float t=.09f*Mathf.Sin(2.4f*time+slot);
                 float scale=i<species.Adults?1: .37f+.4f*species.Young[i-species.Adults]/Fishery.Species[n].Growth;
                 var dir=new Basis(Vector3.Up,MathF.Atan2(-rz*MathF.Cos(a),-rx*MathF.Sin(a))+t);
-                var at=new Vector3(rx*MathF.Cos(a),.027f+t*.071f,rz*MathF.Sin(a));
+                var at=new Vector3(rx*MathF.Cos(a),.015f+t*.044f,rz*MathF.Sin(a));
                 if(slot==0){shoal.X=at.X;shoal.Y=at.Z;}
                 if(slot==1){shoal.Z=at.X;shoal.W=at.Z;}
                 group.SetInstanceTransform(i,new(dir.Scaled(Vector3.One*scale),at));

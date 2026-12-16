@@ -66,6 +66,8 @@ public partial class Person
     Node3D level=null!;
     float startingLitres,change,capacity;
     bool atTap,glassVisit,transferring;
+    float wellFactor;
+    internal float WellChange=>can.Visible?(startingLitres-RenderedLitres)*wellFactor:0;
     float stepIn,approach;
     internal Vector3? Fixture {get;private set;}
     internal bool CarryingCan=>previousAction is "carry_can" or "hold_can"&&can.Visible;
@@ -123,6 +125,9 @@ public partial class Person
         startingLitres=(float)water.Can;
         capacity=water.LitresPerCan;
         transferring=job?.Tool is "draw_tank" or "store";
+        wellFactor=job?.Tool switch{
+            "fill" or "draw_well"=>1,"purify"=>(float)new WaterRecipe(1,0,true).Input,_=>0
+        };
         change=carry?0:job?.Tool switch{
             "fill"=>(float)Math.Min(water.Well,water.LitresPerCan-water.Can),
             "draw_well" or "draw_tank" or "purify"=>job.Units*.1f,

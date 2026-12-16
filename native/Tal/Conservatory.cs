@@ -73,14 +73,15 @@ public static partial class Architecture
         model.AddChild(new MeshInstance3D{Name="Schiebetür",Mesh=slider,Position=new(0,0,1.942f)});
     }
 
-    static void SightGauge(Node3D model)
+    static readonly Vector3 WellTube=new(-.207f,.538f,-.322f);
+    static void SightGauge(Node3D model,bool well)
     {
         if(indicator==null){
             var b=new Builder();
             b.FloatLevel();
             indicator=b.Finish();
         }
-        model.AddChild(new MeshInstance3D{Name="Pegel",Mesh=indicator,Position=new(-.605f,.484f,.451f)});
+        model.AddChild(new MeshInstance3D{Name="Pegel",Mesh=indicator,Position=well?WellTube:new(-.605f,.484f,.451f)});
     }
 
     internal static Vector3 Outlet(int sign)=>new(sign*(GlassWidth*.5f+.036f),.154f,
@@ -232,20 +233,29 @@ public static partial class Architecture
 public partial class WorldView
 {
     readonly Dictionary<int,(MeshInstance3D Door,Architecture.RoofVent Vent)> panes=[];
-    MeshInstance3D? gauge;
+    MeshInstance3D? gauge,wellGauge;
+    internal float WellHeight=>wellGauge is {Visible:true}?wellGauge.Scale.Y:0;
     internal float WaterHeight=>gauge is {Visible:true}?gauge.Scale.Y:0;
     internal float Slide(int id)=>-panes[id].Door.Position.X;
     internal Architecture.RoofVent Vent(int id)=>panes[id].Vent;
 
     void GardenHardware(Valley v,float dt,bool paused)
     {
-        if(gauge!=null){
-            float litres=(float)v.S.Water.Reserve;
-            foreach(var a in v.S.People)if(people[a.Id].Visible)litres+=people[a.Id].ReserveChange;
-            float fraction=Math.Clamp(litres/(float)v.S.Water.TankCapacity,0,1);
-            gauge.Visible=fraction>.0001f;
-            if(gauge.Visible)gauge.Scale=new(1,fraction,1);
+        static void Level(MeshInstance3D? tube,float fraction){
+            if(tube==null)return;
+            tube.Visible=fraction>.0001f;
+            if(tube.Visible)tube.Scale=new(1,Math.Min(1,fraction),1);
         }
+        var water=v.S.Water;
+        float reserve=(float)water.Reserve,well=(float)water.Well;
+        foreach(var a in v.S.People){
+            var worker=people[a.Id];
+            if(!worker.Visible)continue;
+            reserve+=worker.ReserveChange;
+            well+=worker.WellChange;
+        }
+        Level(gauge,reserve/water.TankCapacity);
+        Level(wellGauge,well/water.WellCapacity);
         if(paused)return;
         foreach(var (id,(door,vent)) in panes){
             vent.Update(v);

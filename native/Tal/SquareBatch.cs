@@ -56,5 +56,6 @@ public partial class WorldView
             AddChild(part);planting.Add(part);
         }
     }
+    internal PoolView WaterBody(int id)=>(PoolView)view[id].model;
     internal int VisibleFish(int id)=>view.TryGetValue(id,out var pair)&&pair.model is PoolView pond?pond.Drawn:0;
 }

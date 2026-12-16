@@ -714,6 +714,9 @@ public partial class Main
                 float change=worker.RenderedLitres-(float)w.Can;
                 Must((take?change>0:change<0)&&Math.Abs(World.WaterHeight*(float)w.TankCapacity-
                     ((float)w.Reserve-(site==pump?change:0)))<.001f,"Pegel während "+action);
+                float fromWell=site==pump?0:change*(action=="purify"?2:1);
+                Must(Math.Abs(World.WellHeight*w.WellCapacity-((float)w.Well-fromWell))<.001f,
+                    "Tageskontingent einschließlich Filterverlust "+action);
                 if(V.Player.Work>=.53*Valley.Length(V.Player.Jobs[0]))return;
             }
             throw new InvalidOperationException("Kein Transfer "+action);

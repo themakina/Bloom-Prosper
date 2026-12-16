@@ -93,6 +93,10 @@ public partial class Main
         Water();yield return 0;
         Hit("Ufer ansehen");yield return 0;yield return 0;
         Must(World.VisibleFish(pond.Id)==4&&pool.Adults==4,"Größe und Sichtbarkeit");
+        var water=World.WaterBody(pond.Id);
+        Must(water.Filtered&&Mathf.IsEqualApprox(water.Clarity,pool.Quality*.01f)&&
+            water.WaterDepth is >=.64f and <=1.86f,"Wasseroptik folgt Uferfilter, Grundfläche und Güte");
+        GD.Print("OK TEICHGRUND · Filter, Wasserqualität und optische Tiefe am bepflanzten Teich");
         Shot("teich-reif");
         Water();yield return 0;Hit("Angel kaufen");yield return 0;
         Hit("Uferauftrag");Drain();yield return 0;

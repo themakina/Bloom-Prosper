@@ -57,7 +57,7 @@ public static partial class Architecture
         var model=new MeshInstance3D{ Name=kind, Mesh=mesh };
         bases.Add(model,soles[mesh]);
         if(kind=="glass")SlidingDoor(model);
-        if(kind=="pump")SightGauge(model);
+        if(kind is "pump" or "well")SightGauge(model,kind=="well");
         if(kind is "lamp" or "lantern"){
             var lamp=new OmniLight3D{
                 Name="Light", Position=new(.28f,2.52f,0), OmniRange=7.8f,
@@ -77,7 +77,7 @@ public static partial class Architecture
         return model;
     }
 
-    enum Coat { Lime, Timber, Iron, Glass, Mineral, Pane, Linen, Brick, Tile, Joinery, Flagstone, Canvas, Stoneware, Herb }
+    enum Coat { Lime, Timber, Iron, Glass, Mineral, Pane, Linen, Brick, Tile, Joinery, Flagstone, Canvas, Stoneware, Herb, RiverStone }
     sealed class Batch
     {
         public readonly List<Vector3> position=[],normal=[];
@@ -112,7 +112,8 @@ public static partial class Architecture
     static Color Tone(Color c,float s)=>new(c.R*s,c.G*s,c.B*s);
     sealed partial class Builder
     {
-        readonly Random rnd=new(7313);
+        readonly Random rnd;
+        public Builder(int seed=7313){rnd=new(seed);}
         readonly Dictionary<Coat,Batch> surfaces=[];
         Basis basis=Basis.Identity;
         Vector3 origin;
@@ -882,13 +883,29 @@ public static partial class Architecture
         }
         void WellRing()
         {
-            Box(0,.044f,.017f,1.725f,.098f,1.756f,concrete,Coat.Mineral);
+            // The damp plinth extends below the graded terrain, including the downhill lip.
+            Box(0,-.076f,.017f,1.708f,.222f,1.738f,new("5f6055"),Coat.Mineral);
+            Box(0,.053f,.017f,1.725f,.08f,1.756f,concrete,Coat.Mineral);
+            for(int i=-1;i<=1;i+=2){
+                Box(.841f*i,.095f,.017f,.04f,.008f,1.70f,new("9e9989"),Coat.Mineral);
+                Box(0,.095f,.878f*i+.017f,1.71f,.008f,.025f,new("9e9989"),Coat.Mineral);
+            }
             Box(0,.11f,.097f,1.148f,.072f,1.251f,graphite,Coat.Iron);
             Box(0,.257f,.291f,.94f,.207f,1.069f,new("3f5659"),Coat.Iron);
             for(int i=-1;i<=1;i+=2){
                 Box(.498f*i,.322f,.29f,.112f,.397f,1.148f,concrete,Coat.Mineral);
                 Box(0,.322f,.29f+.537f*i,.906f,.397f,.079f,concrete,Coat.Mineral);
             }
+            // A rolled rim, short rails and a trapped drain under the strainer.
+            var edge=new Color("565040");
+            for(int i=-1;i<=1;i+=2){
+                Box(i*.482f,.522f,.29f,.119f,.024f,1.161f,edge,Coat.Flagstone);
+                Box(0,.522f,.29f+.537f*i,.863f,.024f,.086f,edge,Coat.Flagstone);
+                Box(0,.368f,.304f+.418f*i,.911f,.023f,.039f,iron,Coat.Iron);
+                Box(i*.44f,.414f,.292f,.007f,.105f,1.001f,new("666251"),Coat.Mineral);
+            }
+            Turn(new(0,.358f,.32f),new(0,.369f,.32f),.181f,.172f,graphite,Coat.Iron,24);
+            Turn(new(0,.369f,.32f),new(0,.37f,.32f),.149f,.149f,new("151f1d"),Coat.Iron,24);
             // Drain grate, no water is taken from the player's stock to dress the model.
             for(int j=-7;j<=7;j++)
                 Box(j*.057f,.379f,.304f,.033f,.021f,.948f,aluminium,Coat.Iron);
@@ -896,15 +913,34 @@ public static partial class Architecture
         public void Well()
         {
             WellRing();
-            var enamel=new Color("128d8e");
+            var enamel=new Color("2c6058");
             var stem=new Vector3(0,0,-.469f);
-            Turn(stem+Y*.133f,stem+Y*.285f,.266f,.179f,graphite);
-            Turn(stem+Y*.271f,stem+Y*1.49f,.165f,.137f,enamel,Coat.Lime,20);
+            Turn(stem+Y*.085f,stem+Y*.182f,.287f,.283f,graphite,Coat.Iron,24);
+            Turn(stem+Y*.18f,stem+Y*.285f,.228f,.179f,enamel,Coat.Iron,24);
+            for(int i=0;i<8;i++){
+                var foot=stem+Y*.181f+X.Rotated(Y,i*Mathf.Tau/8)*.248f;
+                Turn(foot,foot+Y*.022f,.021f,.02f,brass,Coat.Iron,6);
+                Turn(foot+Y*.022f,foot+Y*.032f,.012f,.011f,graphite);
+            }
+            var tube=WellTube;
+            var one=Y*.88f;
+            Box(tube.X,tube.Y+.44f,tube.Z-.026f,.126f,.932f,.018f,chalk,Coat.Iron);
+            for(int i=0;i<=12;i++)
+                Box(tube.X-.042f,tube.Y+i*.88f/12,tube.Z-.014f,i%2==0?.038f:.019f,.006f,.006f,graphite,Coat.Iron);
+            foreach(var end in new[]{tube,tube+one}){
+                Turn(new(0,end.Y,-.469f),end,.032f,.032f,enamel);
+                Turn(end-Y*.031f,end+Y*.031f,.034f,.034f,brass,Coat.Iron,12);
+            }
+            Turn(tube,tube+one,.023f,.023f,reflect,Coat.Glass,12,false);
+            Turn(stem+Y*.271f,stem+Y*1.49f,.165f,.137f,enamel,Coat.Iron,24);
             foreach(float y in new[]{.288f,1.091f,1.381f,1.491f})
                 Turn(stem+Y*y,stem+Y*(y+.047f),.181f,.181f,aluminium,Coat.Iron,16);
             var head=stem+Y*1.54f;
-            Turn(head,head+Y*.158f,.14f,.086f,enamel,Coat.Lime,18);
-            Turn(head-X*.101f,head+X*.104f,.081f,.081f,aluminium);
+            Turn(head,head+Y*.158f,.14f,.086f,enamel,Coat.Iron,20);
+            Turn(head-Z*.151f,head+Z*.151f,.081f,.081f,graphite,Coat.Iron,16);
+            Turn(head+Z*.151f,head+Z*.174f,.056f,.048f,brass,Coat.Iron,6);
+            Turn(head+Z*.174f,head+Z*.186f,.029f,.029f,graphite);
+            Turn(head+Y*.158f,head+Y*.198f,.094f,.072f,graphite,Coat.Iron,20);
             var elbow=WellLip+Y*.151f;
             Turn(stem+Y*1.278f,elbow,.084f,.054f,aluminium);
             Turn(elbow+Y*.036f,WellLip,.057f,.057f,aluminium);
@@ -914,7 +950,11 @@ public static partial class Architecture
             var lever=head+new Vector3(.384f,-.176f,0);
             Turn(head,lever,.058f,.044f,graphite);
             Turn(lever,lever+new Vector3(.32f,-.358f,0),.044f,.031f,graphite);
-            Turn(new(.675f,1.034f,-.469f),new(.84f,.847f,-.469f),.051f,.048f,new("e5a749"),Coat.Lime);
+            var grip=new Vector3(.675f,1.034f,-.469f);
+            var axis=new Vector3(.165f,-.187f,0);
+            Turn(grip,grip+axis,.044f,.044f,new("a37545"),Coat.Joinery,16);
+            foreach(var tip in new[]{grip,grip+axis})
+                Turn(tip-axis*.048f,tip+axis*.048f,.047f,.047f,brass,Coat.Iron,16);
         }
         public void Glasshouse()
         {
