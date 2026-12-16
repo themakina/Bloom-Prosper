@@ -103,6 +103,23 @@ static class GardenAdviceTests
         var ask=new Intention("creative.seat",0,Grade:(int)SeatWish.Evening);
         v.ConfigureMind("creative",new(Assistance.Decision));
         var ticket=v.Brain.Prepare(ask)!;
+        Check(SeatRequest.TryRead("Schattiger Sitzplatz bis 53,99 €",out var cap)&&cap.Wish==SeatWish.Shady&&
+            cap.Limit==53.99m&&!SeatRequest.TryRead("Beleuchtung bis 55,001 €",out _)&&
+            !SeatRequest.TryRead("Terrasse bis -3 €",out _)&&!SeatRequest.TryRead("Sitzplatz 20 bis 48 €",out _)&&
+            !SeatRequest.TryRead("Sitzplatz bis €",out _),"Preisgrenze mit Centbetrag");
+        var shade=v.SeatOptions(cap);
+        var sun=v.SeatOptions(cap with{Wish=SeatWish.Sunny});
+        var other=v.SeatOptions(cap with{Variant=1});
+        var simple=shade.First(d=>d.Key=="plain");
+        Check(other.First(d=>d.Key=="plain").Parts[0].At!=simple.Parts[0].At&&
+            simple.Shade>=sun.First(d=>d.Key=="plain").Shade&&simple.Metres>0&&
+            shade.Where(d=>d.Price>53.99m).All(d=>d.Block.Contains("Preisgrenze")&&!v.BuildSeat(d).Ok),
+            "Lichtverhältnisse, anderer Standort und Preisgrenze");
+        var limited=v.Brain.Prepare(ask with{Ask=53.99m,Round=1})!;
+        Check(limited.State.Options is [{Id:"plain",Total:48m,Metres:>0}]&&
+            v.Brain.Prepare(ask with{Ask=47.99m}) is {Available:false}&&v.Brain.Prepare(ask with{Round=9}) is {Available:false},
+            "Lokales Modell bekommt nur finanzierbare Entwürfe");
+        Console.WriteLine($"OK SITZLAGE · Freie Wege, Preisgrenze und Alternativen · Schatten {simple.Shade} % gegenüber {sun.First(d=>d.Key=="plain").Shade} %");
         Check(ticket.State.Native=="light"&&ticket.State.Options.Count==3,"Geprüfte Ideen");
         var answer=await v.Brain.AskLocal(ticket,new(true),new(.1,4096,512,.1),service:new MindService(new ReasoningTests.Echo()));
         Check(answer.FromModel&&v.Brain.ApplyAnswer(ticket,answer).Ok&&!v.Brain.Commit(ticket,ticket.Selected).Ok,

@@ -1,16 +1,51 @@
 using Bloom;
 namespace Tal;
 
-public enum SeatWish { Easy, ShortWalk, Evening }
+public enum SeatWish { Easy, ShortWalk, Evening, Sunny, Shady }
+
+public readonly record struct SeatRequest(SeatWish Wish,decimal? Limit=null,int Variant=0)
+{
+    internal bool Valid=>Enum.IsDefined(Wish)&&Variant is >=0 and <3&&
+        (Limit==null||Limit>0&&Euro.Valid(Limit.Value));
+    public string Goal=>Wish switch{SeatWish.Evening=>"Abendlicht",SeatWish.ShortWalk=>"Kurzer Hausweg",
+        SeatWish.Sunny=>"Sonnige Lage",SeatWish.Shady=>"Schattige Lage",_=>"Pflegeleichter Sitzplatz"};
+    public string Budget=>Limit is {} max?"bis "+Euro.Show(max):"ohne Preisgrenze";
+
+    // A money constraint is binding even if the preferred kind is more expensive.
+    // Unknown or ambiguous amounts must not turn into an unlimited request.
+    public static bool TryRead(string request,out SeatRequest result){
+        result=default;
+        if(string.IsNullOrWhiteSpace(request)||request.Length>96)return false;
+        string text=request.Trim().ToLowerInvariant();
+        bool Has(params string[] parts)=>parts.Any(text.Contains);
+        if(!Has("sitz","terrasse","stuhl","bank","garten","schatten","schattig","sonne","sonnig","platz","pflegeleicht",
+            "beleucht","abend","licht","pflaster","haus","kurz","nah","schirm","leuchte"))return false;
+        decimal? limit=null;
+        int start=text.IndexOfAny("0123456789".ToCharArray());
+        if(start>=0){
+            int end=start+1;
+            while(end<text.Length&&(char.IsAsciiDigit(text[end])||text[end] is '.' or ','))end++;
+            if(text[..start].TrimEnd().EndsWith('-')||text[end..].Any(char.IsDigit)||
+                !Euro.TryUnit(text[start..end],out decimal cap))return false;
+            limit=cap;
+        }else if(Has("€","euro","bis ","max.","maximal","budget"))return false;
+        result=new(Valley.SeatingWish(text),limit);
+        return true;
+    }
+}
 
 public sealed class SeatDesign
 {
     internal SeatDesign(string key,string name,string seal,Site[] parts,List<Cell> walk,decimal price,
-        int lamps,string block){
+        int lamps,string block,SeatRequest request,int shade,double metres){
+        Request=request;Shade=shade;Metres=metres;
         Key=key;Name=name;Seal=seal;Parts=Array.AsReadOnly(parts);Walk=walk.AsReadOnly();
         Price=price;Lamps=lamps;Block=block;
     }
     internal string Seal {get;}
+    public SeatRequest Request {get;}
+    public int Shade {get;}
+    public double Metres {get;}
     public string Key {get;}
     public string Name {get;}
     public IReadOnlyList<Site> Parts {get;}
@@ -30,53 +65,86 @@ public sealed partial class Valley
 {
     public static SeatWish SeatingWish(string request){
         string text=request.ToLowerInvariant();
-        if(text.Contains("abend")||text.Contains("licht")||text.Contains("beleucht"))return SeatWish.Evening;
-        if(text.Contains("nah")||text.Contains("kurz")||text.Contains("haus")||text.Contains("weg"))return SeatWish.ShortWalk;
+        if(text.Contains("schatten")||text.Contains("schattig"))return SeatWish.Shady;
+        if(text.Contains("sonnig")||text.Contains("sonne")&&!text.Contains("sonnenschirm"))return SeatWish.Sunny;
+        if(text.Contains("ohne licht")||text.Contains("ohne leuchte"))return SeatWish.Easy;
+        if(text.Contains("abend")||text.Contains("licht")||text.Contains("beleucht")||text.Contains("leuchte"))return SeatWish.Evening;
+        if(text.Contains("nah")||text.Contains("kurz")||text.Contains("haus")||text.Contains("weg")||text.Contains("pflaster"))return SeatWish.ShortWalk;
         return SeatWish.Easy;
     }
 
-    // Only the engine supplies coordinates. Search outwards from the house, skipping
-    // occupied cells before calculating a route on the complete proposed map.
-    public IReadOnlyList<SeatDesign> SeatChoices(SeatWish wish){
-        if(!Enum.IsDefined(wish))return [];
+    // The farm evaluates geometry, sunlight, route and payment. The model only
+    // receives the approved variant names, never the freedom to place geometry.
+    public IReadOnlyList<SeatDesign> SeatChoices(SeatWish wish)=>SeatOptions(new(wish));
+    public IReadOnlyList<SeatDesign> SeatOptions(SeatRequest request){
+        if(!request.Valid)return [];
         var centre=Home.Door;
         var occupied=S.Sites.SelectMany(b=>b.Cells()).ToHashSet();
         var entrances=S.Sites.Where(b=>b.Entrance).Select(b=>b.Door).ToHashSet();
-        var seeds=new List<(Site seat,int distance)>();
+        var people=S.People.Select(a=>a.At).ToHashSet();
+        foreach(var a in S.People)if(a.Next is {} next)people.Add(next);
+        var seeds=new List<(Site seat,int distance,int light)>();
+        var sun=new Dictionary<Cell,int>();
+        var wish=request.Wish;
+        bool Free(Cell at)=>!occupied.Contains(at)&&Land(at)?.Owner==0;
+        bool Fits(Site seat){
+            for(int z=0;z<seat.D;z++)for(int x=0;x<seat.W;x++){
+                var at=seat.At.Offset(x,z);
+                if(!Free(at)||entrances.Contains(at)||people.Contains(at))return false;
+            }
+            return Level(seat);
+        }
+        // Opposite orientations share a footprint. Check it once for each pair.
         for(int z=-16;z<=16;z++)for(int x=-16;x<=16;x++){
             var at=centre.Offset(x,z);
-            if(!at.Inside||Land(at)?.Owner!=0||occupied.Contains(at))continue;
-            for(int i=0;i<4;i++){
-                var seat=new Site(F.Next,"terrace",at,i,0);
-                if(Land(seat.Door)?.Owner!=0||occupied.Contains(seat.Door)||
-                    seat.Cells().Any(p=>occupied.Contains(p)||entrances.Contains(p)||Land(p)?.Owner!=0))continue;
-                int distance=Math.Abs(seat.Door.X-centre.X)+Math.Abs(seat.Door.Z-centre.Z);
-                if(distance>0)seeds.Add((seat,distance));
+            if(!Free(at))continue;
+            for(int turn=0;turn<2;turn++){
+                var shape=new Site(F.Next,"terrace",at,turn,0);
+                if(!Fits(shape))continue;
+                int light=0;
+                if(wish is SeatWish.Sunny or SeatWish.Shady){
+                    var point=CentreOf(shape);
+                    if(!sun.TryGetValue(point,out light)){
+                        var climate=ClimateAt(shape);
+                        light=(int)Math.Round(climate.Shade*100);
+                        sun.Add(point,light);
+                    }
+                    if(wish==SeatWish.Shady)light=100-light;
+                }
+                for(int i=turn;i<4;i+=2){
+                    var seat=i==turn?shape:shape with{Dir=i};
+                    if(!Free(seat.Door))continue;
+                    int distance=Math.Abs(seat.Door.X-centre.X)+Math.Abs(seat.Door.Z-centre.Z);
+                    if(distance>0)seeds.Add((seat,distance,light));
+                }
             }
         }
         List<SeatDesign> choices=[];
         foreach(string key in new[]{"paved","plain","light"}){
-            int ideal=key=="paved"?1:key=="light"?6:9;
-            foreach(var (seat,_) in seeds.OrderBy(row=>Math.Abs(row.distance-ideal))){
-                if(choices.Any(c=>c.Parts[0].At==seat.At&&c.Parts[0].Dir==seat.Dir))continue;
-                if(QuoteSeat(key,seat,out _) is not {} plan)continue;
+            int ideal=wish==SeatWish.ShortWalk||key=="paved"?1:key=="light"?6:9;
+            List<Site> shown=[];
+            foreach(var (seat,_,_) in seeds.OrderBy(row=>row.light).ThenBy(row=>Math.Abs(row.distance-ideal))){
+                if(choices.Any(c=>c.Parts[0].At==seat.At&&c.Parts[0].Dir==seat.Dir)||
+                    shown.Any(prev=>Math.Abs(prev.X-seat.X)+Math.Abs(prev.Z-seat.Z)<4))continue;
+                if(QuoteSeat(key,seat,request,out _) is not {} plan)continue;
+                if(shown.Count<request.Variant){shown.Add(seat);continue;}
                 choices.Add(plan);break;
             }
         }
         string preferred=wish switch{SeatWish.Evening=>"light",SeatWish.ShortWalk=>"paved",_=>"plain"};
-        return choices.OrderByDescending(c=>c.Key==preferred).ThenBy(c=>c.Price).ToArray();
+        return choices.OrderBy(c=>c.Block!="").ThenByDescending(c=>c.Key==preferred).ThenBy(c=>c.Price).ToArray();
     }
 
-    SeatDesign? QuoteSeat(string key,Site seat,out WayMap? roads){
+    SeatDesign? QuoteSeat(string key,Site seat,SeatRequest request,out WayMap? roads){
         roads=null;
-        if(seat.Kind!="terrace"||seat.Owner!=0||seat.Id!=F.Next||!seat.ValidBays||seat.Angled)return null;
+        if(!request.Valid||seat.Kind!="terrace"||seat.Owner!=0||seat.Id!=F.Next||!seat.ValidBays||seat.Angled)return null;
         Cell door=seat.Door;
         (int dx,int dz)=seat.Dir switch{0=>(0,1),1=>(-1,0),2=>(0,-1),_=>(1,0)};
         List<Site> parts=[seat];
         string name;
         switch(key){
             case "paved":
-                name="Am Haus · Pflasterzugang";
+                name="Sitzgruppe · Pflasterzugang";
                 parts.Add(new(F.Next+1,"path",door,0,0){Pavers=true});
                 parts.Add(new(F.Next+2,"path",door.Offset(dx,dz),0,0){Pavers=true});
                 break;
@@ -100,15 +168,19 @@ public sealed partial class Valley
         decimal price=parts.Sum(p=>BuildCost(p,0));
         bool collecting=key=="light"&&lamps==0&&PendingPurchase is {} order&&
             order.Slice(order.Delivered,order.Total()).Any(x=>x.Line.Key=="lamp");
-        string block=Busy?"Erst laufende Arbeiten abschließen.":collecting?"Bezahlte Leuchte zuerst abholen.":
+        string block=request.Limit is {} cap&&price>cap?$"Preisgrenze um {Euro.Show(price-cap)} überschritten.":
+            Busy?"Erst laufende Arbeiten abschließen.":collecting?"Bezahlte Leuchte zuerst abholen.":
             !Euro.Valid(F.Log.Cost+price)?"Buchungsrahmen ausgeschöpft.":
             price>F.Money?$"Es fehlen {Euro.Show(price-F.Money)}.":"";
-        string seal=FormattableString.Invariant($"{Brain.Session}/{Revision}/{F.Day}/{F.Minutes:R}/{F.Next}/{F.Money}/{key}/{seat.At}/{seat.Dir}/{price}/{lamps}/{block}");
-        return new(key,name,seal,parts.ToArray(),walk,price,lamps,block);
+        int shade=(int)Math.Round(ClimateAt(seat).Shade*100);
+        double metres=0;var from=Home.Door;
+        foreach(var next in walk){metres+=roads.Distance(from,next);from=next;}
+        string seal=FormattableString.Invariant($"{Brain.Session}/{Revision}/{F.Day}/{F.Minutes:R}/{F.Next}/{F.Money}/{key}/{seat.At}/{seat.Dir}/{price}/{lamps}/{block}/{request.Wish}/{request.Limit}/{request.Variant}/{shade}/{metres:R}");
+        return new(key,name,seal,parts.ToArray(),walk,price,lamps,block,request,shade,metres);
     }
 
     public Result BuildSeat(SeatDesign plan){
-        if(plan.Block!=""||QuoteSeat(plan.Key,plan.Parts[0],out var roads) is not {} checkedPlan||
+        if(plan.Block!=""||QuoteSeat(plan.Key,plan.Parts[0],plan.Request,out var roads) is not {} checkedPlan||
             checkedPlan.Block!=""||checkedPlan.Seal!=plan.Seal||!checkedPlan.Parts.SequenceEqual(plan.Parts)||
             !checkedPlan.Walk.SequenceEqual(plan.Walk))
             return Result.No("Die Planung ist nicht mehr verfügbar. Erneut prüfen.");
@@ -127,13 +199,13 @@ internal sealed class CreativeSeat:IBloomAdapter
         "Eigener Hof mit freier Fläche","Vorschau kostenlos","Sitzplatz passend zum Wunsch auswählen",
         "Kosten und Material vor dem Bau prüfen","Kein Bau durch das Modell",["space"],Priority:4);
     public Snapshot Read(Valley v,Intention i){
-        var wish=(SeatWish)i.Grade;
-        if(i.Actor!=0||!Enum.IsDefined(wish))return Snapshot.Refuse("Unbekannter Gartenwunsch.","Manuell auswählen.");
-        var plans=v.SeatChoices(wish);
-        if(plans.Count==0)return Snapshot.Refuse("Kein freier Platz in Hausnähe.","Bauplanung verwenden.");
-        var options=plans.Select(p=>new OptionNote(p.Key,p.Name+" · "+p.Material+" · "+p.Walk.Count+" Wegfelder",
-            Total:p.Price)).ToArray();
-        string goal=wish switch{SeatWish.Evening=>"Abendlicht",SeatWish.ShortWalk=>"Kurzer Hausweg",_=>"Pflegeleichter Sitzplatz"};
+        var request=new SeatRequest((SeatWish)i.Grade,i.Ask==0?null:i.Ask,i.Round);
+        if(i.Actor!=0||!request.Valid)return Snapshot.Refuse("Unbekannter Gartenwunsch.","Manuell auswählen.");
+        var plans=v.SeatOptions(request).Where(p=>p.Block=="").ToArray();
+        if(plans.Length==0)return Snapshot.Refuse("Keine freie und bezahlbare Auswahl.","Kostenlose Vorschau oder Bauplanung verwenden.");
+        var options=plans.Select(p=>new OptionNote(p.Key,p.Name+" · "+p.Material+" · Schatten "+p.Shade+" %",
+            Total:p.Price,Metres:p.Metres)).ToArray();
+        string goal=request.Goal+" · "+request.Budget;
         return new(goal+" · freie Zugänge · Kasse "+Euro.Show(v.F.Money),"",goal+string.Join(';',plans.Select(p=>p.Seal)),
             options,options[0].Id,goal,"Vorschau ansehen, Kosten prüfen und selbst entscheiden.");
     }

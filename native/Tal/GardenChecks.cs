@@ -128,7 +128,17 @@ public partial class Main
         SwitchTool("build");yield return 0;Hit("Gartenterrasse");yield return 0;
         Hit("Sitzplatz gestalten");yield return 0;
         Must(Frozen&&World.SeatModels==1,"3D-Sitzplatzvorschau");
-        var wish=Ui.Widget<LineEdit>("seat.wish");wish.Text="Sitzplatz mit Abendlicht";
+        var wish=Ui.Widget<LineEdit>("seat.wish");
+        wish.Text="Schattiger Sitzplatz bis 53,99 €";
+        wish.EmitSignal(LineEdit.SignalName.TextChanged,wish.Text);yield return 0;
+        Must(World.SeatModels==0,"Alten Entwurf beim Bearbeiten verwerfen");
+        Hit("Wunsch prüfen");yield return 0;
+        var firstSeat=World.Target;
+        Hit("Weitere Lage");yield return 0;
+        Must(World.SeatModels==1&&firstSeat.DistanceTo(World.Target)>2,"Andere Lage im Gelände");
+        Hit("Vorige Lage");yield return 0;
+        Must(World.Target.IsEqualApprox(firstSeat),"Vorherige Lage wiederfinden");
+        wish.Text="Sitzplatz mit Abendlicht";
         wish.EmitSignal(LineEdit.SignalName.TextChanged,wish.Text);yield return 0;Hit("Wunsch prüfen");yield return 0;
         Must(World.SeatModels==2,"Hofleuchte am Sitzplatz");
         Hit("Sitzplatz paved");yield return 0;Must(World.SeatModels==3,"Pflasterzugang");
@@ -140,7 +150,7 @@ public partial class Main
         Hit("Sitzplatz bauen");yield return 0;
         Must(Panel==""&&World.SeatModels==0&&V.F.Money==cash-62&&
             ValleyStore.Decode(ValleyStore.Encode(V)).S.Sites.Count(x=>x.Kind=="terrace")==2,"Entwurf übernommen");
-        GD.Print("OK SITZPLATZ · drei geprüfte 3D-Entwürfe, Texteingabe, Abbruch, Bau und Laden");
+        GD.Print("OK SITZPLATZ · drei geprüfte 3D-Entwürfe, Preisgrenze, Lagewechsel, Abbruch, Bau und Laden");
         LoadWorld(Valley.Create(263));yield return 0;
         Must(V.Area("hoe",new(0,0),new(4,0)).Ok,"Drei Beete");Drain();
         Must(V.Area("sow",new(0,0),new(4,0),"radish").Ok,"Drei Aussaaten");Drain();yield return 0;

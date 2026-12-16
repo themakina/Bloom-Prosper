@@ -25,7 +25,13 @@ public partial class Hud
 {
     IReadOnlyList<SeatDesign> designs=[];
     SeatDesign? seat;
-    string seatRequest="";
+    string seatRequest="",seatHint="";
+    void ChangeSeatWish(string text){
+        ForgetOpinion();
+        seatRequest=text;
+        designs=[];ChooseSeat(null);
+        seatHint="Prüfe den neuen Wunsch vor dem Bau. Beispiele sind „sonniger Sitzplatz bis 55 €“, „schattig“ oder „Abendlicht“.";
+    }
     (Vector3 target,float distance,float pitch,float yaw,bool follow)? formerView;
 
     void OpenSeats(){
@@ -47,12 +53,24 @@ public partial class Hud
         View.Focus(WorldView.Locate(b),11.5f);View.Pitch=.91f;
         View.Yaw=-Mathf.DegToRad(b.Degrees)+.35f;
     }
-    void SeatSearch(bool local){
+    void SeatSearch(bool local,int variant=0){
         ForgetOpinion();
-        var wish=Valley.SeatingWish(seatRequest);
-        designs=V.SeatChoices(wish);
-        ChooseSeat(designs.FirstOrDefault());
-        if(local&&seat!=null)RequestOpinion(new("creative.seat",0,Grade:(int)wish),choice=>{
+        if(!SeatRequest.TryRead(seatRequest,out var request)){
+            designs=[];ChooseSeat(null);
+            seatHint="Nenne einen Sitzplatzwunsch, zum Beispiel „Schatten bis 55,50 €“. Eine Preisgrenze ist freiwillig.";
+            return;
+        }
+        request=request with{Variant=variant};
+        var fresh=V.SeatOptions(request);
+        if(variant>0&&fresh.Count==0){
+            seatHint="Keine weitere passende Lage gefunden.";
+            return;
+        }
+        seatHint=fresh.Count==0?"Hier fehlt eine freie Fläche mit Zugang. Prüfe Grundstück und Bauplätze.":"";
+        string? direct=variant!=0||!local?seat?.Key:null;
+        designs=fresh;
+        ChooseSeat(designs.FirstOrDefault(p=>p.Key==direct)??designs.FirstOrDefault());
+        if(local&&seat is {Block:""})RequestOpinion(new("creative.seat",0,Grade:(int)request.Wish,Ask:request.Limit??0,Round:variant),choice=>{
             if(designs.FirstOrDefault(p=>p.Key==choice.Id) is {} selected)ChooseSeat(selected);
         });
     }
@@ -63,29 +81,34 @@ public partial class Hud
         Boundary(b.Door.X,b.Door.Z,1,1,Ochre,.52f);
     }
     void SeatPanel(){
-        Side("Kostenlose Vorschau","Sitzplatz",592);
-        SearchField("seat.wish",Left,223,Span,seatRequest,text=>{ForgetOpinion();seatRequest=text;},
-            "Pflegeleicht, kurzer Weg oder Abendlicht");
+        Side("Kostenlose Vorschau","Sitzplatz",657);
+        SearchField("seat.wish",Left,223,Span,seatRequest,ChangeSeatWish,
+            "z. B. Schatten bis 55,50 €");
         Button(Left,273,Span,39,"Wunsch prüfen",()=>SeatSearch(true),true,
-            advice:"Pflegeleicht, kurzer Hausweg oder Abendlicht. Optional mit lokalem Modell.");
-        T(opinionText.StartsWith("Lokale Empfehlung")?"Lokale Empfehlung ausgewählt":
-            opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText==""?"Pflegeleicht, hausnah oder mit Licht":"Manuelle Wahl · lokaler Rat fehlt",
+            advice:"Pflegeleicht, kurzer Weg, Sonne, Schatten oder Licht. Optional mit Preisgrenze und lokalem Modell.");
+        T(seatHint!=""&&seat!=null?seatHint:opinionText.StartsWith("Lokale Empfehlung")?"Lokale Empfehlung ausgewählt":
+            opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText==""?"Auch Sonne, Schatten oder „bis 55 €“":"Manuelle Wahl · lokaler Rat fehlt",
             Left,335,Span,16,Fade);
         if(seat is not {} plan){
-            Hint("In Hausnähe ist keine passende Fläche mit freiem Zugang verfügbar. Prüfe Grundstück und Bauplätze.",Left,396,Span,Ink);
-            Button(Left,632,Span,42,"Abbrechen",()=>App.Open(""));return;
+            Hint(seatHint,Left,396,Span,Ink);
+            Button(Left,598,Span,42,"Pflegeleicht vorschlagen",()=>{seatRequest="Pflegeleichter Sitzplatz";SeatSearch(false);});
+            Button(Left,698,Span,42,"Abbrechen",()=>App.Open(""),control:"Entwurf verwerfen");return;
         }
         int i=0;
         foreach(var option in designs){
-            Button(Left,355+i++*43,Span,38,option.Name,()=>{ForgetOpinion();ChooseSeat(option);},
+            Button(Left,355+i++*43,Span,38,option.Name+" · "+Euro.Show(option.Price),()=>{ForgetOpinion();seatHint="";ChooseSeat(option);},
                 option==seat,size:16,control:"Sitzplatz "+option.Key);
         }
-        T($"Zugänge frei · {plan.Walk.Count} Felder vom Haus",Left,505,Span,17,Green);
-        T(plan.Material,Left,537,Span,16,Ink);
-        T($"Bau {Euro.Show(plan.Price)} · Kasse {Euro.Show(F.Money)}",Left,570,Span,17,Ink,false,true);
-        T(plan.Block==""?"Erst der Bau kostet Geld.":plan.Block,Left,602,Span,16,plan.Block==""?Green:Rust);
-        Button(Left,633,143,45,"Abbrechen",()=>App.Open(""),size:16,control:"Entwurf verwerfen");
-        Button(Left+151,633,196,45,"Jetzt bauen",()=>{
+        int page=plan.Request.Variant;
+        Button(Left,490,Span*.48f,37,"Vorige Lage",()=>SeatSearch(false,page-1),enabled:page>0,size:16);
+        Button(Left+Span*.52f,490,Span*.48f,37,"Weitere Lage",()=>SeatSearch(false,page+1),enabled:page<2,size:16);
+        T($"Lage {page+1}   ·   Zugänge frei   ·   {plan.Metres:0.#} m vom Haus",Left,549,Span,17,Green);
+        T($"Schatten vor Bau {plan.Shade} %   ·   {plan.Request.Budget}",Left,578,Span,16,Fade);
+        T(plan.Material,Left,606,Span,16,Ink);
+        T($"Bau {Euro.Show(plan.Price)} · Kasse {Euro.Show(F.Money)}",Left,637,Span,17,Ink,false,true);
+        T(plan.Block==""?"Erst der Bau kostet Geld.":plan.Block,Left,666,Span,16,plan.Block==""?Green:Rust);
+        Button(Left,699,143,45,"Abbrechen",()=>App.Open(""),size:16,control:"Entwurf verwerfen");
+        Button(Left+151,699,196,45,"Jetzt bauen",()=>{
             if(plan!=seat)return;
             if(App.Act(V.BuildSeat(plan),true)){
                 formerView=null;View.PreviewSeat(null);seat=null;designs=[];App.Open("");
