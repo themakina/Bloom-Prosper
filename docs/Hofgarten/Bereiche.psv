@@ -71,6 +71,7 @@
 014|Clienttest|native/Tal|BuildingChecks
 100|Clienttest|native/Tal|CameraChecks
 090 094|Clienttest|native/Tal|ChronicleChecks
+038 032|Clienttest|native/Tal|BreedingChecks
 139|Clienttest|native/Tal|ContentChecks
 013|Clienttest|native/Tal|EarthChecks
 047|Clienttest|native/Tal|FishingChecks
@@ -179,7 +180,7 @@
 136 137|Clienttest|native/Tal|GuidanceChecks
 136 137|Client|native/Tal|StartGuide
 136 137|Clienttest|native/Tal|StartChecks
-136 137|Kern|native/TalCore|FirstSale
+136 137|Kern|native/TalCore|FirstSale FarmGrowth
 136 137|Kerntest|native/TalTests|StartTests
 103 042 032 066 091|Kern|native/TalCore|DrySpell
 103 042 032 066 091|Kerntest|native/TalTests|ChainTests

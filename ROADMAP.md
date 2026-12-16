@@ -27,7 +27,9 @@ Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.
 
 ## Was hält einen Hof auf lange Sicht spannend?
 
-In Entwicklung auf main führt das Hofbuch eine [Hofchronik](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden) mit 67 Auszeichnungen, Ansehen in sechs Rängen, Jahresseiten und Hofrekorden. Haushalte werden über ihre Einkaufstage zu Stammkunden und zahlen dann etwas mehr. Als Nächstes sollen Wettbewerbe auf einer Dorfschau und ein Gütesiegel für nachgewiesene Qualität folgen. Danach sind eine Spezialisierung des Betriebs, größere Gemeinschaftsvorhaben im Dorf und Wetterereignisse mit Vorsorge geplant. Eigene Züchtungen, längerfristige Lieferverträge und Personal entstehen getrennt davon und sollen ihre Erfolge später in dieselbe Chronik eintragen. Diese weiteren Teile sind noch nicht spielbar.
+In Entwicklung auf main führt das Hofbuch eine [Hofchronik](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden) mit 67 Auszeichnungen, Ansehen in sechs Rängen, Jahresseiten und Hofrekorden. Haushalte werden über ihre Einkaufstage zu Stammkunden und zahlen dann etwas mehr. Als Nächstes sollen Wettbewerbe auf einer Dorfschau und ein Gütesiegel für nachgewiesene Qualität folgen. Danach sind eine Spezialisierung des Betriebs, größere Gemeinschaftsvorhaben im Dorf und Wetterereignisse mit Vorsorge geplant. Längerfristige Lieferverträge und Personal entstehen getrennt davon und sollen ihre Erfolge später in dieselbe Chronik eintragen. Diese weiteren Teile sind noch nicht spielbar.
+
+In Entwicklung auf main lassen sich aus Erbse und Buschbohne [eigene Sorten züchten](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte): mit Saatposten, Kreuzung am Blühtag, Stammbaum und Sortenname. Als Nächstes soll der Geschmack einer Sorte den Preis und die Wünsche der Haushalte beeinflussen, und Linien, Kreuzungen und Hofsorten sollen als Wertungen in der Hofchronik zählen. Danach folgen weitere Kulturen, ein Sortenversuch mit Kontrollbeet und der Tausch eigener Sorten im Dorf.
 
 ## Welche Wirkungsketten kommen als Nächstes?
 
@@ -42,7 +44,7 @@ Offen bleibt bei der Trockenperiode die persönliche Probe unter Windows: Verste
 
 ## Weitere offene Prüfungen
 
-- Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung. In Entwicklung auf main führt **Weg zeigen** bis zum ersten Verkauf. Ob eine Person ohne Vorwissen damit ohne Stocken zurechtkommt, ist noch nicht beobachtet.
+- Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung. In Entwicklung auf main führt **Weg zeigen** bis zum ersten Verkauf und danach durch Einkauf und Abholung bis zum laufenden Hof. Ob eine Person ohne Vorwissen damit ohne Stocken zurechtkommt, ist noch nicht beobachtet.
 - Bei mehreren Baustellen den gemeinsamen Vorrat vergleichen und prüfen, ob der Einfluss von Lieferungen und Vorrang auf die Rücklage verständlich ist.
 - Lokales Modell, Hardware und Windows-Start gemäß den [dokumentierten Prüfgrenzen](docs/Weitental2/TESTING.md).
 - [Musik und Geräuschkulisse auf main](docs/Weitental2/SPIELTIPPS.md#ton-und-musik) unter Windows mit Lautsprechern und Kopfhörern anhören. Bisher sind sie nur gemessen. Passen Musik, Umgebung, Arbeit und Hinweise in der Lautstärke zueinander? Bleiben die acht Stücke über mehrere Spieltage angenehm?

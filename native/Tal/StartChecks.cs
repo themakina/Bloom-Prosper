@@ -174,15 +174,161 @@ public partial class Main
         NoteTime=0;yield return 0;yield return 0;
         var done=V.HelpState;
         Must(V.Lesson==null&&done.Steps["start"]==Valley.Courses["start"].Steps.Length&&done.Progress("start").Skipped==0,"Lernweg endet nicht mit dem Erlös");
-        Must(Ui.Celebrating&&Ui.HasAction("Erfolg Beete")&&Ui.HasAction("Erfolg Möglichkeiten")&&Ui.HasAction("Erfolg Lernwege")&&Ui.HasAction("Erfolg schließen")&&
+        // Die Karte nennt das nächste Ziel selbst. Solange sie steht, schweigt die Zeile darunter.
+        Must(Ui.Celebrating&&Ui.HasAction("Erfolg Weg")&&Ui.HasAction("Erfolg Beete")&&Ui.HasAction("Erfolg Möglichkeiten")&&Ui.HasAction("Erfolg schließen")&&
             Ui.Pointer.Kind==Hud.AimKind.None&&!Ui.HasAction("Nächster Schritt")&&Ui.CardPath is not ("sow" or "water" or "stock"),"Erfolgskarte nach dem ersten Verkauf · "+Ui.CardPath);
         regions+=Ui.AuditPremium();
         decimal earned=V.F.Money-32;
-        Hit("Erfolg Beete");yield return 0;yield return 0;
-        Must(Tool=="hoe"&&!Ui.Celebrating&&!Ui.HasAction("Erfolg Beete")&&!V.Busy&&V.F.Money==32+earned,"Erfolgskarte führt zum Beetwerkzeug");
-        Open("");yield return 0;yield return 0;
-        Must(!Ui.HasAction("Erfolg Beete")&&!Ui.HasAction("Nächster Schritt")&&Ui.StartLine=="","Nach dem ersten Verkauf endet die Führung");
         GD.Print($"OK ERSTVERKAUF 3D · {clicks} Klicks nur auf markierte Ziele · {string.Join(" › ",path)} · Erlös {Euro.Show(earned)} · {regions} Bedienziele ohne Überlagerung · {unread} ungelesene Meldungen · ",
             "Begrüßung, freier Einstieg, Sperrgründe, Kurzinfos, erledigte Karten und Erfolgskarte");
+        foreach(var frame in GrowthChecks())yield return frame;
+    }
+
+    // Spielt ohne Oberfläche weiter: führt wie ein Spieler den Befehl aus, den die Auskunft nennt, und wartet die Arbeit ab.
+    void Obey(StartStep step){
+        Trade Sale(){
+            var lot=V.S.Lots.Where(l=>V.Uncommitted(l)>0).OrderBy(l=>l.Until).First();
+            return V.Offer(V.Market.Id,lot.K,lot.Q,Math.Min(V.AvailableStock(lot.K,lot.Q),V.TransportLimit(false))) ?? throw new InvalidOperationException("Kein Angebot am Dorfmarkt");
+        }
+        var result=step.Tool switch{
+            "hoe"=>V.Order("hoe",V.BedSpot() ?? throw new InvalidOperationException("Keine freie Wiese am Haus")),
+            "sow"=>V.Order("sow",V.By(step.Site)!.At,V.F.Seeds.Keys.First(k=>Valley.Content.Crop(k)&&V.FreeSeed(k)>0)),
+            "water" or "harvest"=>V.Order(step.Tool,V.By(step.Site)!.At),
+            "rest"=>V.Finish(),
+            "shop" when step.Stage==StartStage.Stock=>V.Ship(Sale()),
+            "shop" when step is {Stage:StartStage.SeedShop,Item:""}=>V.Game.Gift(),
+            ""=>Bloom.Result.Yes(""),
+            _=>throw new InvalidOperationException("Die Probe kennt den Schritt nicht · "+step.Stage)
+        };
+        Must(result.Ok,"Befehl abgelehnt · "+step.Stage+" · "+result.Message);
+        PassTime();
+    }
+
+    // Zweiter Abschnitt: Vom ersten Verkauf zum laufenden Hof. Geführt klickt die Probe wieder nur, was das Spiel markiert.
+    // Geld bewegt sich dabei allein durch den eigenen Klick auf „Direkt bestellen“ und durch den Verkauf.
+    IEnumerable<int> GrowthChecks(){
+        phase="Hofaufbau";
+        decimal start=V.F.Money;
+        Must(Ui.Celebrating&&V.HasSold&&!V.Established&&V.HelpState.Course=="start","Ausgangslage nach dem ersten Verkauf");
+        Hit("Erfolg Weg");yield return 0;yield return 0;
+        Must(Ui.StartGuided&&!Ui.FirstSaleGuided&&V.HelpState.Course=="grow"&&!Ui.Celebrating&&!Ui.HasAction("Erfolg Weg")&&Ui.Pointer is {Kind:Hud.AimKind.Control,Label:"Beete"}&&
+            V.F.Money==start&&!V.Busy&&V.F.Tiles.Count==1,"Erfolgskarte startet den zweiten Lernweg");
+        int regions=Ui.AuditPremium();
+        int clicks=0,waits=0,shown=0;
+        decimal spent=0;
+        bool fetched=false,away=false;
+        var path=new List<string>();
+        for(int guard=0;guard<400&&!V.Established;guard++){
+            var step=V.NextStep();
+            var aim=Ui.Pointer;
+            if(aim.Kind==Hud.AimKind.None||!Ui.PointerBounds.HasArea()){
+                // Ein Beet außerhalb des Bildes oder unter der Hinweiszeile: Die Zeile bietet an, es zu zeigen.
+                if(Ui.PointerHidden){
+                    // Eine frische Rückmeldung steht kurz an derselben Stelle. Danach folgt das Angebot.
+                    NoteTime=0;yield return 0;yield return 0;
+                    Must(Ui.HasAction("Ziel zeigen")&&Ui.StartLine==step.Title,"Verdecktes Ziel ohne Angebot · "+step.Stage);
+                    Hit("Ziel zeigen");shown++;
+                    for(int i=0;i<240&&(Ui.PointerHidden||!Ui.PointerBounds.HasArea());i++)yield return 0;
+                    Must(!Ui.PointerHidden&&Ui.PointerBounds.HasArea(),"Ziel bleibt außerhalb des Bildes · "+step.Stage);
+                    continue;
+                }
+                Must(V.Busy||V.Resting,"Kein Ziel ohne laufende Arbeit · "+step.Stage+" · "+Panel);
+                NoteTime=0;yield return 0;yield return 0;
+                Must(V.Resting||Ui.StartLine==V.NextStep().Title,"Wartezeit ohne Erklärung · "+V.NextStep().Stage+" · "+Ui.StartLine);
+                if(step.Stage==StartStage.PickupWork){fetched=true;Must(V.PendingPurchase is {Carrier:0}&&!V.HasBought,"Abholung läuft nicht");}
+                waits++;PassTime();NoteTime=0;yield return 0;yield return 0;
+                continue;
+            }
+            // Einmal schaut die Probe weg: Das markierte Beet liegt dann außerhalb des Bildes.
+            if(!away&&aim.Kind==Hud.AimKind.Bed){
+                away=true;
+                World.Focus(WorldView.Locate(V.Market),25);
+                for(int i=0;i<240&&!Ui.PointerHidden;i++)yield return 0;
+                Must(Ui.PointerHidden&&!Ui.PointerBounds.HasArea(),"Beet außerhalb des Bildes bleibt markiert");
+                continue;
+            }
+            var box=Ui.PointerBounds;
+            string name=aim.Kind switch{Hud.AimKind.Control=>aim.Label,Hud.AimKind.Bed=>"Beet",_=>"Wiese"};
+            Must(aim.Caption!="","Ziel ohne Beschriftung · "+name);
+            decimal cash=V.F.Money;
+            if(aim.Kind==Hud.AimKind.Control)Must(Ui.Click(box.GetCenter()),"Markierte Schaltfläche reagiert nicht · "+name);
+            else Tap(box.GetCenter());
+            clicks++;
+            if(path.Count==0||path[^1]!=name)path.Add(name);
+            yield return 0;yield return 0;
+            if(name=="Fachmarkt bezahlen"){
+                spent+=cash-V.F.Money;
+                Must(spent>0&&V.PendingPurchase is {FromShop:true,Carrier:<0}&&!V.HasBought,"Bezahlung im Fachmarkt");
+                regions+=Ui.AuditPremium();
+            }else Must(V.F.Money==cash,"Die Führung hat gebucht · "+name);
+            if(name=="Einkauf radish")Must(Panel=="shop"&&V.PendingPurchase==null&&Ui.Pointer.Label=="Fachmarkt bezahlen","Der Preis öffnet nur den Fachmarkt");
+        }
+        Must(V.Established&&spent>0&&fetched&&shown>0&&V.HasBought&&V.F.Tiles.Count>=Valley.StarterBeds&&V.F.Stats["sold"]>=Valley.StarterSales&&waits>=5,"Kein laufender Hof über die markierten Ziele");
+        foreach(string must in new[]{"Beete","Wiese","Beete anlegen","Saatgut","Beet","Handel","Einkauf radish","Fachmarkt bezahlen","Abholung starten","Ausruhen","Ernten","Zum Markt bringen"})
+            Must(path.Contains(must),"Weg ohne "+must+" · "+string.Join(" › ",path));
+        for(int i=0;i<12&&V.Lesson!=null;i++)yield return 0;
+        NoteTime=0;yield return 0;yield return 0;
+        var done=V.HelpState;
+        Must(V.Lesson==null&&done.Steps["grow"]==Valley.Courses["grow"].Steps.Length&&done.Progress("grow").Skipped==0,"Zweiter Lernweg endet nicht mit dem laufenden Hof");
+        Must(Ui.Celebrating&&Ui.HasAction("Aufbau Chronik")&&Ui.HasAction("Aufbau Möglichkeiten")&&Ui.HasAction("Aufbau Lernwege")&&Ui.HasAction("Aufbau schließen")&&
+            !Ui.HasAction("Erfolg Weg")&&Ui.Pointer.Kind==Hud.AimKind.None&&!Ui.HasAction("Nächster Schritt"),"Karte zum laufenden Hof");
+        regions+=Ui.AuditPremium();
+        decimal settled=V.F.Money;
+        int day=V.F.Day;
+        Hit("Aufbau Chronik");yield return 0;yield return 0;
+        Must(Panel=="ledger"&&!Ui.Celebrating&&V.F.Money==settled,"Karte öffnet die Hofchronik");
+        Open("");yield return 0;yield return 0;
+        Must(!Ui.Celebrating&&!Ui.HasAction("Aufbau Chronik")&&!Ui.HasAction("Nächster Schritt")&&Ui.StartLine==""&&Ui.Pointer.Kind==Hud.AimKind.None,"Nach dem Hofaufbau endet die Führung");
+        // Gespeichert und geladen: Der Hof gilt weiter als eingespielt, die Karte kehrt nicht zurück.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;yield return 0;
+        Must(V.Established&&!Ui.Celebrating&&!Ui.HasAction("Nächster Schritt")&&Ui.StartLine=="","Laufender Hof nach dem Laden");
+
+        // Frei gespielt: Ohne Lernweg führt die Zeile durch denselben Abschnitt. Sie wählt Werkzeuge und öffnet Fenster, mehr nicht.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;
+        Hit("Einstieg frei");yield return 0;yield return 0;
+        for(int guard=0;guard<60&&!V.HasSold;guard++)Obey(V.NextStep());
+        Must(V.HasSold&&V.HelpState.Course=="","Freier Hof ohne ersten Verkauf");
+        NoteTime=0;yield return 0;yield return 0;
+        Must(Ui.Celebrating&&!Ui.HasAction("Nächster Schritt")&&Ui.StartLine=="","Erfolgskarte im freien Spiel");
+        Hit("Erfolg schließen");yield return 0;yield return 0;
+        Must(!Ui.Celebrating&&Ui.StartLine=="Lege 2 weitere Beete an"&&Ui.StartHead=="BEETE 1/3   ·   EINKAUF 0/1   ·   VERKAUFT 1/4"&&
+            Ui.HasAction("Nächster Schritt")&&Ui.HasAction("Einstieg zeigen")&&Ui.HasAction("Schritt ausblenden")&&Ui.Pointer.Kind==Hud.AimKind.None,
+            "Zeile nach dem ersten Verkauf · "+Ui.StartLine+" · "+Ui.StartHead);
+        regions+=Ui.AuditPremium();
+        decimal free=V.F.Money;
+        Hit("Nächster Schritt");yield return 0;yield return 0;
+        Must(Tool=="hoe"&&Draft==null&&!V.Busy&&V.F.Tiles.Count==1&&V.F.Money==free,"Die Zeile legt kein Beet an");
+        Open("");SwitchTool("look");yield return 0;yield return 0;
+        for(int guard=0;guard<60&&V.NextStep().Stage!=StartStage.Buy;guard++)Obey(V.NextStep());
+        var buy=V.NextStep();
+        NoteTime=0;Open("");SwitchTool("look");yield return 0;yield return 0;
+        Must(buy is {Stage:StartStage.Buy,Item:"radish"}&&Ui.StartLine=="Kaufe Saatgut nach"&&Ui.StartHead=="✓ BEETE   ·   EINKAUF 0/1   ·   VERKAUFT 1/4"&&Ui.HasAction("Nächster Schritt"),
+            "Zeile zum Einkauf · "+buy.Stage+" · "+Ui.StartLine+" · "+Ui.StartHead);
+        free=V.F.Money;
+        Hit("Nächster Schritt");yield return 0;yield return 0;
+        Must(Panel=="shop"&&Ui.HasAction("Fachmarkt bezahlen")&&Ui.HasAction("Position radish")&&V.PendingPurchase==null&&V.F.Money==free&&!V.Busy,"Die Zeile kauft nicht selbst");
+        regions+=Ui.AuditPremium();
+        Hit("Fachmarkt bezahlen");yield return 0;yield return 0;
+        Must(V.PendingPurchase is {FromShop:true,Carrier:<0} order&&order.Total()==buy.Units&&V.F.Money<free&&Ui.HasAction("Abholung starten"),"Bezahlen mit dem eigenen Klick");
+        // Mit bezahlter Ware gespeichert und geladen: Die Zeile führt weiter zur Abholung.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;yield return 0;
+        Must(V.PendingPurchase!=null&&!Ui.Celebrating&&Ui.StartLine=="Hole deinen Einkauf ab"&&Ui.HasAction("Nächster Schritt"),"Abholung nach dem Laden · "+Ui.StartLine);
+        Hit("Nächster Schritt");yield return 0;yield return 0;
+        Must(Panel=="shop"&&Ui.HasAction("Abholung starten")&&V.PendingPurchase is {Carrier:<0}&&!V.Busy,"Die Zeile startet keine Abholung");
+        Hit("Abholung starten");yield return 0;
+        NoteTime=0;yield return 0;yield return 0;
+        Must(V.Busy&&Panel==""&&Ui.StartLine==V.Player.Name+" holt den Einkauf"&&!Ui.HasAction("Nächster Schritt"),"Abholung ohne Wartehinweis · "+Ui.StartLine);
+        PassTime();NoteTime=0;yield return 0;yield return 0;
+        Must(V.HasBought&&V.PendingPurchase==null&&Ui.StartHead.StartsWith("✓ BEETE   ·   ✓ EINKAUF"),"Einkauf am Haus · "+Ui.StartHead);
+        // Die Zeile lässt sich abschalten. Der Hinweis nennt, wo sie wieder eingeschaltet wird, und die Wahl bleibt im Spielstand.
+        Hit("Schritt ausblenden");yield return 0;
+        Must(!V.HelpState.Prompt&&Note.Contains("Unterstützung")&&ValleyStore.Decode(ValleyStore.Encode(V)).HelpState is {Prompt:false,Level:HelpLevel.Individuell},"Zeile abschalten");
+        NoteTime=0;yield return 0;yield return 0;
+        Must(Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt")&&!Ui.HasAction("Schritt ausblenden"),"Abgeschaltete Zeile bleibt stehen");
+        UpdateGuidance(()=>V.ConfigureGuide(V.HelpState with{Prompt=true}));yield return 0;yield return 0;
+        Must(Ui.HasAction("Nächster Schritt")&&Ui.StartLine==V.NextStep().Title,"Zeile wieder eingeschaltet");
+        GD.Print($"OK HOFAUFBAU 3D · {clicks} Klicks nur auf markierte Ziele · {string.Join(" › ",path)} · verdecktes Beet {shown}-mal gezeigt · Einkauf {Euro.Show(spent)} · ",
+            $"Kasse {Euro.Show(start)} → {Euro.Show(settled)} an Tag {day} · {regions} Bedienziele ohne Überlagerung · ",
+            "zweiter Lernweg, Karte zum laufenden Hof, freie Zeile mit Zielen, Fachmarkt und Abholung nur als Fenster, Speichern und Laden, Zeile abschaltbar");
     }
 }
