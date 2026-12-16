@@ -50,6 +50,10 @@ EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux
 LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
 EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
+# Cost accounting: the complete core run and the complete client run share their own Linux log.
+LOG.update(Betriebkern='Betrieb-Linux',Betriebspiel='Betrieb-Linux')
+PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
+EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):
