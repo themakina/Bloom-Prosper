@@ -11,9 +11,9 @@ public partial class Hud:Control
     WorldView View=>App.World;
     public Font Body=null!;
     Font display=null!;
-    public static readonly Color Ink=new("133137"),Pine=new("102b30"),Milk=new("f9fcfb"),White=new("ffffff"),
-        Mint=new("c1eee0"),Sub=new("b1ccce"),Fade=new("597269"),Ochre=new("ffc76b"),Rust=new("994222"),
-        Coral=new("fe927a"),Line=new("dae2d9"),Deep=new("1c4248"),Green=new("196c65"),Slate=new("25474e"),Ice=new("77dfef");
+    public static readonly Color Ink=Botanical.Ink,Pine=Botanical.Pine,Milk=Botanical.Ivory,White=Colors.White,
+        Mint=Botanical.Sage,Sub=Botanical.Soft,Fade=new("597269"),Ochre=Botanical.Gold,Rust=new("994222"),
+        Coral=Botanical.Error,Line=Botanical.Rule,Deep=Botanical.Deep,Green=new("2a7155"),Slate=new("204736"),Ice=Botanical.Info;
     static readonly string[] Tools=["look","hoe","sow","water","weed","feed","harvest","build","land","shop"];
     static readonly string[] Captions=["Auswahl","Beete","Saatgut","Gießen","Jäten","Düngen","Ernten","Bauen","Land","Handel"];
     static readonly string[] Pictures=["hand","hoe","seed","water","weed","compost","basket","build","sign","shop"];
@@ -24,15 +24,15 @@ public partial class Hud:Control
     public static StyleBoxFlat Style(Color c,int r,bool shadow=false){
         var box=new StyleBoxFlat{BgColor=c,CornerDetail=8,AntiAliasing=true};
         box.SetCornerRadiusAll(r);
-        if(shadow){box.ShadowColor=new Color(0,.045f,.03f,.28f);box.ShadowSize=10;box.ShadowOffset=new(0,5);}
+        if(shadow){box.ShadowColor=new Color(Botanical.Shade,.38f);box.ShadowSize=Botanical.Shadow;box.ShadowOffset=new(0,5);}
         return box;
     }
     public override void _Ready(){
-        Body=GD.Load<Font>("res://Art/Nunito.ttf");
-        display=new FontVariation{BaseFont=Body,VariationEmbolden=.52f};MakeTheme();
+        Body=GD.Load<Font>(Botanical.BodyFont);
+        display=GD.Load<Font>(Botanical.HeadFont);TextureFilter=TextureFilterEnum.LinearWithMipmaps;MakeTheme();
     }
     internal bool Click(Vector2 p){
-        for(int i=hits.Count-1;i>=0;i--)if(!(InPanel&&panelRect.HasPoint(p)&&i<hitStart)&&hits[i].rect.HasPoint(p)){var run=hits[i].handler;hits.Clear();run();QueueRedraw();return true;}
+        for(int i=hits.Count-1;i>=0;i--)if(!(InPanel&&panelRect.HasPoint(p)&&i<hitStart)&&hits[i].rect.HasPoint(p)){Acknowledge(hits[i].rect);var run=hits[i].handler;hits.Clear();run();QueueRedraw();return true;}
         if(!Explaining&&hints.LastOrDefault(t=>t.bounds.HasPoint(p)) is {allowed:false,label:not null} stop){
             Explain(TopicFor(stop.label),6,stop.tip??FallbackTip(stop.label));return true;
         }
@@ -45,12 +45,23 @@ public partial class Hud:Control
     }
     internal bool Covered(Vector2 p)=>FieldAt(p)||dead.Any(r=>r.HasPoint(p))||hits.Any(h=>h.rect.HasPoint(p));
     void Box(float x,float y,float w,float h,Color c,int r=10,bool shadow=false){
+        if(w<=0||h<=0)return;
+        if(h>=16&&w>=14&&c.A>.55f){
+            c=Botanical.Surface(c);
+            paper.Add((ScreenRect(new(x,y,w,h)),c));
+        }
+        if(styles.Count>768)styles.Clear();
         var key=(c,r,shadow);
         if(!styles.TryGetValue(key,out var box))styles[key]=box=Style(c,r,shadow);
         DrawStyleBox(box,new(x,y,w,h));
     }
     void Card(float x,float y,float w,float h,Color c,int r=17){
-        dead.Add(new(x,y,w,h));Box(x,y,w,h,side&&!StylePrefs.Contrast?new Color(c,StylePrefs.Opacity*.01f):c,r,true);
+        var panel=new Rect2(x,y,w,h);
+        dead.Add(panel);
+        var tone=Botanical.Surface(c);
+        float alpha=StylePrefs.Contrast?1:StylePrefs.Opacity*.01f*Botanical.Opacity;
+        Box(x,y,w,h,new Color(tone,alpha),r,true);
+        Frame(panel,Edge,r);
     }
     void Icon(string key,float x,float y,float size){
         if(key is "lake" or "pond" or "carp" or "tench"){FishIcon(key,x,y,size);return;}
@@ -70,12 +81,12 @@ public partial class Hud:Control
         DrawTextureRect(t,new(new Vector2(x,y)-rect*.5f,rect),false);
     }
     void T(string text,float x,float y,float w,int size,Color c,bool center=false,bool serif=false,bool right=false){
-        if(!Explaining&&hoverAge>=.45f&&w>=18&&text.Length>0){
+        if(!Explaining&&hoverAge>=Botanical.TipTime&&w>=18&&text.Length>0){
             var area=new Rect2(x,y-size*.65f,w,size*1.3f);
-            if((side?Project(area):area).HasPoint(hoverPoint)&&text.Any(char.IsDigit))valueAtPointer=text;
+            if(ScreenRect(area).HasPoint(hoverPoint)&&text.Any(char.IsDigit))valueAtPointer=text;
         }
         var font=serif?display:Body;
-        if(StylePrefs.Contrast)c=c==Fade||c==Green?new Color("071d14"):c==Sub?Milk:c;
+        c=TextOn(ScreenRect(new Rect2(x,y,w,0)).GetCenter(),c);
         size=Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f));
         while(size>13&&font.GetStringSize(text,fontSize:size).X>w)size--;
         DrawString(font,new(x,y+size*.35f),text,right?HorizontalAlignment.Right:center?HorizontalAlignment.Center:HorizontalAlignment.Left,w,size,c);
@@ -87,19 +98,12 @@ public partial class Hud:Control
             else s=next;
         }T(s,x,y,width,size,c);
     }
-    bool Hot(Rect2 r)=>(side?Project(r):r).HasPoint(GetLocalMousePosition());
+    bool Hot(Rect2 r)=>ScreenRect(r).HasPoint(GetLocalMousePosition());
     // A single condition controls availability and the explanation, including keyboard navigation.
     void Button(float x,float y,float w,float h,string title,Action handler,string? blocked,bool primary=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         Button(x,y,w,h,title,handler,primary,blocked==null,dark,size,control,blocked??advice);
     void Button(float x,float y,float w,float h,string title,Action handler,bool primary=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null){
-        Rect2 r=new(x,y,w,h);bool hover=Hot(r)&&enabled;
-        Color back=!enabled?(dark?Deep:new("e4e6df")):primary?(hover?new("ffd68c"):Ochre):dark?(hover?Green:Slate):(hover?new("c4e8d7"):new("e2ece5"));
-        Box(x,y,w,h,back,Math.Min(9,(int)h/3));
-        bool explainable=!enabled&&w>112&&Body.GetStringSize(title,fontSize:size).X<w-43;
-        if(explainable)T("?",x+w-30,y+h/2,24,16,dark?Ochre:Ink,true,true);
-        T(title,x+6,y+h/2,w-(explainable?35:12),size,!enabled?(dark?Sub:Fade):!primary&&dark?Milk:Ink,true);
-        if(enabled)hits.Add((r,handler,control??title));
-        hints.Add((side?Project(r):r,control??title,enabled,advice));
+        FaceButton(new(x,y,w,h),title,handler,primary,enabled,size,control,advice);
     }
     void Header(){
         Card(24,22,386,76,Pine);
@@ -286,7 +290,7 @@ public partial class Hud:Control
     }
     public override void _Draw(){
         if(App==null||App.V==null||Body==null)return;
-        hits.Clear();dead.Clear();live.Clear();hints.Clear();valueAtPointer="";
+        paper.Clear();hits.Clear();dead.Clear();live.Clear();hints.Clear();valueAtPointer="";
         if(Explaining){GuideSheet();HideUnused();GuideTip();DrawCursor();return;}
         if(V.Resting){Night();HideUnused();return;}
         Marks();DrawSeatAccess();DrawGardenRun();DrawShopPath();Header();Dock();Navigation();Mini();Compass();Status();QuickBar();PhaseTray();

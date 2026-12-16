@@ -103,7 +103,7 @@ def haven_inventory(pck=None):
 
 
 def verify(file, compare=False):
-    base = "Bloom-Prosper-0.2.0.30-Windows-x64/"
+    base = "Bloom-Prosper-0.2.0.31-Windows-x64/"
     runtime = "data_BloomAndProsper_windows_x86_64/"
     with zipfile.ZipFile(file) as package:
         members = package.infolist()
@@ -134,7 +134,7 @@ def verify(file, compare=False):
         require(exe[:2] == b"MZ" and exe[start:start+4] == b"PE\0\0", "Kein PE")
         require(struct.unpack_from("<H", exe, start + 4)[0] == 0x8664, "Kein AMD64")
         require(struct.unpack_from("<H", exe, start + 24)[0] == 0x20b, "Kein PE32+")
-        for text in ("Bloom & Prosper", "0.2.0.30"):
+        for text in ("Bloom & Prosper", "0.2.0.31"):
             require(text.encode("utf-16le") in exe, "Versionsressource fehlt " + text)
         pck = package.read(base+"BloomAndProsper.pck")
         require(pck.startswith(b"GDPC"), "Godot Pack")

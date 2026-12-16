@@ -5,6 +5,9 @@ namespace Tal;
 public sealed class Desk
 {
     public int Size{get;set;}=100;
+    public bool ColourAssist{get;set;}
+    public bool CompactNav{get;set;}
+    public int HudSize{get;set;}=100;
     public int Text{get;set;}=100;
     public int Opacity{get;set;}=100;
     public int Overlay{get;set;}=100;
@@ -24,6 +27,7 @@ public sealed class Desk
     public string Favourite{get;set;}="terrain";
     public Dictionary<string,long> Keys{get;set;}=new();
     public void Clamp(){
+        HudSize=Math.Clamp(HudSize,80,100);
         Size=Math.Clamp(Size,80,113);Text=Math.Clamp(Text,90,120);
         Opacity=Math.Clamp(Opacity,75,100);Overlay=Math.Clamp(Overlay,20,100);
         Travel=Math.Clamp(Travel,30,180);ZoomRate=Math.Clamp(ZoomRate,25,200);
@@ -77,17 +81,17 @@ public partial class Hud
     Rect2 Project(Rect2 r)=>new(ToScreen(r.Position),r.Size*panelScale);
     internal void TickUi(float dt){
         if(App.Panel!=lastPanel){folded=false;fade=0;lastPanel=App.Panel;grab=resize=false;}
-        fade=StylePrefs.Still?1:Math.Min(1,fade+dt*6.5f);
-        UpdateHover(dt);LessonTick();
+        fade=StylePrefs.Still?1:Math.Min(1,fade+dt/Botanical.EnterTime);
+        AdvanceInk(dt);UpdateHover(dt);LessonTick();
     }
     bool StartPanel(){
         if(!InPanel)return false;
         side=true;hitStart=hits.Count;deadStart=dead.Count;
         var s=StylePrefs;
         panelScale=s.Size*.01f;
-        float x=s.Dock==1?1574-388*panelScale:s.Dock==-1?24:s.X;
+        float x=s.Dock==1?ScreenSize.X-26-388*panelScale:s.Dock==-1?24:s.X;
         float y=s.Dock!=0?116:s.Y;
-        panelOrigin=new(Math.Clamp(x,10,1590-388*panelScale),Math.Clamp(y,102,770-590*panelScale));
+        panelOrigin=new(Math.Clamp(x,10,ScreenSize.X-10-388*panelScale),Math.Clamp(y,102,ScreenSize.Y-130-590*panelScale));
         DrawSetTransform(panelOrigin-new Vector2(Right,116)*panelScale,0,Vector2.One*panelScale);
         if(folded){
             Card(Right,116,388,67,Pine);
@@ -116,7 +120,7 @@ public partial class Hud
             if(!folded){
                 var corner=dead[deadStart].End;
                 for(int i=6;i<18;i+=5)DrawLine(corner-new Vector2(i+6,6),corner-new Vector2(6,i+6),Fade,1.6f,true);
-                if(fade<1)Box(Right,116,388,dead[deadStart].Size.Y,new Color(Milk,(1-fade)*.48f),15);
+                if(fade<1)Box(Right,116,388,dead[deadStart].Size.Y,new Color(Ink,(1-fade)*.34f),15);
             }
         }
         for(int i=hitStart;i<hits.Count;i++)hits[i]=(Project(hits[i].rect),hits[i].handler,hits[i].label);
@@ -136,7 +140,7 @@ public partial class Hud
         if(!m.Pressed){
             if(!grab&&!resize)return false;
             if(grab&&panelOrigin.X<36)StylePrefs.Dock=-1;
-            if(grab&&panelOrigin.X+388*panelScale>1564)StylePrefs.Dock=1;
+            if(grab&&panelOrigin.X+388*panelScale>ScreenSize.X-36)StylePrefs.Dock=1;
             grab=resize=false;App.PersistDesk();return true;
         }
         if(!panelRect.HasPoint(m.Position)||StylePrefs.Pinned||FieldAt(m.Position)||hits.Any(h=>h.rect.HasPoint(m.Position)))return false;

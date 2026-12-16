@@ -99,7 +99,7 @@ public partial class Hud
         return fields.Values.FirstOrDefault(f=>f.Visible&&(f==focus||focus!=null&&f.IsAncestorOf(focus)))?.TooltipText??"";
     }
     void GuideTip(){
-        if(!V.HelpState.Tips||!HasCursor&&hoverAge<.45f)return;
+        if(!V.HelpState.Tips||!HasCursor&&hoverAge<Botanical.TipTime)return;
         var point=HasCursor&&cursor<hits.Count?hits[cursor].rect.GetCenter():hoverPoint;
         var note=hints.LastOrDefault(x=>x.bounds.HasPoint(point));
         if(note.label==null||note.allowed&&string.IsNullOrEmpty(note.tip))return;
@@ -222,7 +222,7 @@ public partial class Hud
         if(key.Keycode==Key.Escape){ClearCursor();return true;}
         if(key.Keycode is Key.Enter or Key.Space){
             if(cursor>=0&&cursor<n){
-                var run=hits[cursor].handler;ClearCursor();hits.Clear();
+                Acknowledge(hits[cursor].rect);var run=hits[cursor].handler;ClearCursor();hits.Clear();
                 run();QueueRedraw();
             }
             return true;

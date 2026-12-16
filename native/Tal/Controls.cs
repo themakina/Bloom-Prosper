@@ -19,28 +19,28 @@ public partial class Hud
 
     internal void OnMenuChanged(){ClearSeats();CloseMind();detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();}
     void MakeTheme(){
-        fieldTheme=new Theme{DefaultFont=Body,DefaultFontSize=17};
+        fieldTheme=new Theme{DefaultFont=Body,DefaultFontSize=Botanical.BodySize};
         StyleBoxFlat Surface(Color c,int r,int edge=0){
             var box=Style(c,r);
-            box.ContentMarginLeft=8;box.ContentMarginRight=8;box.BorderColor=Green;
+            box.ContentMarginLeft=8;box.ContentMarginRight=8;box.BorderColor=Mint;
             box.SetBorderWidthAll(edge);return box;
         }
         foreach(string cls in new[]{"LineEdit","OptionButton","CheckButton","Button"}){
-            fieldTheme.SetStylebox("normal",cls,Surface(new("e5ede6"),9));
-            fieldTheme.SetStylebox("hover",cls,Surface(new("c8e8d3"),9));
-            fieldTheme.SetStylebox("pressed",cls,Surface(new("ffcf81"),9));
+            fieldTheme.SetStylebox("normal",cls,Surface(Ink,9,1));
+            fieldTheme.SetStylebox("hover",cls,Surface(Botanical.Hover,9,1));
+            fieldTheme.SetStylebox("pressed",cls,Surface(Slate,9,1));
             fieldTheme.SetStylebox("focus",cls,Surface(Colors.Transparent,9,2));
             foreach(string k in new[]{"font_color","font_hover_color","font_pressed_color","font_focus_color","caret_color"})
-                fieldTheme.SetColor(k,cls,Ink);
-            fieldTheme.SetColor("font_placeholder_color",cls,new("526961"));
-            fieldTheme.SetColor("selection_color",cls,new("96c8b1"));
+                fieldTheme.SetColor(k,cls,Milk);
+            fieldTheme.SetColor("font_placeholder_color",cls,Sub);
+            fieldTheme.SetColor("selection_color",cls,Green);
         }
-        fieldTheme.SetStylebox("panel","PopupMenu",Surface(Milk,12,1));
-        fieldTheme.SetStylebox("hover","PopupMenu",Surface(Mint,8));
-        fieldTheme.SetColor("font_color","PopupMenu",Ink);fieldTheme.SetColor("font_hover_color","PopupMenu",Green);
+        fieldTheme.SetStylebox("panel","PopupMenu",Surface(Pine,12,1));
+        fieldTheme.SetStylebox("hover","PopupMenu",Surface(Botanical.Hover,8));
+        fieldTheme.SetColor("font_color","PopupMenu",Milk);fieldTheme.SetColor("font_hover_color","PopupMenu",Mint);
         fieldTheme.SetConstant("v_separation","PopupMenu",12);
         foreach(string kind in new[]{"slider","grabber_area","grabber_area_highlight"}){
-            var box=Style(kind=="slider"?new("a4b8aa"):kind=="grabber_area"?Green:new("317e5d"),4);
+            var box=Style(kind=="slider"?Slate:kind=="grabber_area"?Mint:Milk,4);
             box.ContentMarginTop=4;box.ContentMarginBottom=4;fieldTheme.SetStylebox(kind,"HSlider",box);
         }
         foreach(string key in new[]{"grabber","grabber_highlight"}){
@@ -61,9 +61,9 @@ public partial class Hud
             fields.Add(id,field);AddChild(field);
         }
         live.Add(id);field.Visible=true;
-        float scale=side?panelScale:1;
+        float scale=side?panelScale:zoom;
         field.Scale=Vector2.One*scale;
-        field.Position=side?ToScreen(r.Position):r.Position;field.Size=r.Size;
+        field.Position=ScreenRect(r).Position;field.Size=r.Size;
         field.TooltipText=hint;
         return (C)field;
     }

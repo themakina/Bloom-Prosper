@@ -1,7 +1,7 @@
 config_version=5
 [application]
 config/name="Bloom & Prosper – Deine Welt, dein Hof"
-config/version="0.2.0.30"
+config/version="0.2.0.31"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="BloomAndProsper_Weitental_2"
 run/main_scene="res://Main.tscn"
@@ -14,7 +14,7 @@ window/size/window_width_override=1280
 window/size/window_height_override=720
 window/size/resizable=true
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
+window/stretch/aspect="expand"
 [dotnet]
 project/assembly_name="BloomAndProsper"
 [editor]
