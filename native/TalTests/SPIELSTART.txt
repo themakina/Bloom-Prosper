@@ -111,7 +111,7 @@ Für eine erste Ernte kannst du direkt Beete anlegen und Radieschen säen.
 Zwei Beete vergleichen
 Säe dieselbe Kultur zweimal aus. Öffne im Hofbuch den Beetvergleich,
 wähle die beiden Beete und starte vor der Reife. Unter Gießen kannst
-du die Menge in 0,1 l ändern. Punkt und Komma funktionieren beide.
+du z. B. 0,25 oder 5,75 l eingeben. Punkt und Komma funktionieren beide.
 Das freiwillige Wasserbuch am Brunnen erfasst neue Füllungen und Proben.
 Nach der Ernte siehst du einen geschätzten Wert, verkauft ist noch nichts.
 
@@ -129,7 +129,7 @@ Beet und Sitzgruppe lassen sich gemeinsam drehen und versetzen.
 Die Möbel sind Dekoration. Die Regenstation zeigt den Vorrat am Pegel.
 
 Bild und Leistung
-Im Menü öffnet Grafik und Leistung vier Profile. Ändere die Details einzeln
+Im Menü öffnet Grafik und Leistung sechs Profile. Ändere die Details einzeln
 oder wähle das Profil erneut, um seine Vorgaben wiederherzustellen. F3
 startet den Monitor. Nach 100 Bildern gibt es einen 1 %-Tiefwert. Mit F7
 speicherst du bis zu 600 Bildzeiten. Messordner öffnen findest du im
@@ -331,8 +331,8 @@ Bei enger Saat kann Nährstoffmangel den Mehrertrag kosten. Prüfe ein
 bepflanztes Beet vor der Reife. Kompost hilft bei knappen Vorräten.
 Weite Abstände sparen Wasser, lassen aber mehr Raum für Unkraut.
 
-Die optionale Gießstation hat eine Feindosierung in Schritten von 0,1 l.
-Die Handkanne arbeitet weiterhin in ganzen Litern.
+Die optionale Station dosiert fein bis zur fehlenden Bodenfeuchte.
+Die Handkanne unterstützt ganze Liter und Gaben auf 0,01 l genau.
 
 Ausruhen und aufstehen
 ----------------------
@@ -569,7 +569,8 @@ Das Skript misst Mittel und Hoch bei 1920 × 1080 ohne VSync und Bildlimit.
 Der Lauf arbeitet in einem neuen Ordner unter Dokumente. Du erhältst
 Vergleich.csv, isolierte Teststände und je 100 Bildzeiten pro Ort und Profil.
 Die Messung speichert keine Fotos oder Videos.
-Mit -Profile Niedrig,Mittel,Hoch,Ultra lassen sich alle vier vergleichen.
+Alle sechs Profile in PowerShell mit dem folgenden Parameter wählen
+-Profile Niedrig,Mittel,Hoch,'Sehr hoch',Ultra,'Ultra+'
 Ein Grafiktreiber-Rückfall bricht den Vergleich ab. Bei Problemen zuerst
 die Auflösung und die Protokolle im angegebenen Verzeichnis prüfen.
 
