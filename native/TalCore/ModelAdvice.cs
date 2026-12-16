@@ -35,7 +35,8 @@ public sealed partial class BloomHub
         if(policy.Mode<Assistance.Analysis||policy.Permission<Authority.Propose||ticket.Spec.Right==Authority.Read)return Fallback(ReplyKind.Native);
         if(!device.Enabled||!device.Valid()||OperatingSystem.IsBrowser())return Fallback(ReplyKind.Inactive);
         int budget=load.Budget(device,policy.Tier);
-        if(budget==0||token.IsCancellationRequested)return Fallback(ReplyKind.Budget);
+        if(budget==0)return Task.FromResult(native with{Kind=ReplyKind.Budget,Reason=load.Limit(device)});
+        if(token.IsCancellationRequested)return Fallback(ReplyKind.Budget);
         var ids=ticket.State.Options.Select(o=>o.Id).ToArray();
         var input=ticket.Ask;
         string context;
@@ -52,7 +53,8 @@ public sealed partial class BloomHub
             context=JsonSerializer.Serialize(data);
         }
         // Conservative bound on payload bytes in addition to the server's context limit.
-        if(Encoding.UTF8.GetByteCount(context)>budget*2)return Fallback(ReplyKind.Budget);
+        if(Encoding.UTF8.GetByteCount(context)>budget*2)
+            return Task.FromResult(native with{Kind=ReplyKind.Budget,Reason="Auftrag größer als das Rechenbudget"});
         return (service??MindService.Shared).Enqueue(new(context,ids,budget,ticket.Spec.Priority,device){Action=ticket.Spec.Id,Brief=ticket.Spec.Brief},
             Session,input.Actor,native,token);
     }

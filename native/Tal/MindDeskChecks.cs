@@ -17,6 +17,8 @@ public partial class Hud
     internal BloomTicket? Proposal=>dayProposal;
     internal string PlanNote=>planInfo;
     internal ModelEndpoint Endpoint=>Device;
+    internal string GateText=>GateNote(true);
+    internal void UseLoad(MachineLoad load)=>probeLoad=load;
     internal string ConfirmText=>dayProposal is {Available:true} ticket?ConfirmLabel(ticket):"";
 }
 
@@ -70,6 +72,10 @@ public partial class Main
 
         // Settings: a world module offers Aus, Klassisch and Täglich automatisch only.
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;
+        // The device tab says whether a request would leave now.
+        Hit("Lokales Modell");yield return 0;
+        Must(Ui.GateText.StartsWith("Jetzt möglich   ·   4096 MiB Arbeitsspeicher frei",StringComparison.Ordinal),"Lastprüfung frei · "+Ui.GateText);
+        Hit("Bereiche");yield return 0;
         foreach(string id in new[]{"economy","world"}){
             foreach(int frame in Module(BloomDirectory.Modules[id].Name,id))yield return frame;
             Must(Ui.Widget<OptionButton>("mind.mode").ItemCount==3&&V.Policy(id).Mode==Assistance.Classic,"Drei Modi "+id);
@@ -138,6 +144,15 @@ public partial class Main
         // In the mode Entscheidung the model selects among the verified tours. The player confirms.
         Must(V.ConfigureMind("logistics",new(Assistance.Decision)).Ok,"Logistik mit Modellwahl");
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;
+        // Too little free memory: the request stays on the machine, the kernel's proposal remains and the window names the limit.
+        Ui.UseLoad(new MachineLoad(.1,300));
+        foreach(int frame in Plan("Verkaufstour planen"))yield return frame;
+        Must(mind.Calls==2&&Ui.Proposal!.Selected==Ui.Proposal.State.Native&&
+            Ui.PlanNote=="Arbeitsspeicher knapp · 300 MiB frei, Reserve 512 MiB · klassische Auswertung","Gesperrte Anfrage nennt die Grenze · "+Ui.PlanNote);
+        Hit("Lokales Modell");yield return 0;
+        Must(Ui.GateText=="Jetzt gesperrt   ·   Arbeitsspeicher knapp · 300 MiB frei, Reserve 512 MiB","Lastprüfung gesperrt · "+Ui.GateText);
+        Ui.UseLoad(new MachineLoad(.1,4096,512,.1));
+        Hit("Tagesplanung");yield return 0;
         var cash=V.F.Money;int stock=V.Stock;
         foreach(int frame in Plan("Verkaufstour planen"))yield return frame;
         var tour=Ui.Proposal!;
@@ -183,6 +198,6 @@ public partial class Main
         Must(V.Habit(PlantTriage.Key)==null&&V.Habits.Count==3&&!Ui.HasAction("Gewohnheiten blättern")&&
             Ui.HasAction("Gewohnheit vergessen "+DispatchPlanner.Key),"Eine Gewohnheit vergessen");
         Hit("Zum Spielmenü");yield return 0;Open("");Ui.EndProbe();
-        GD.Print($"OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Kernentscheid am Morgen, {mind.Calls} Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour {Euro.Show(quoted)} nach Laden, Hofrat, Aussprache vertagt, Gewohnheit vergessen");
+        GD.Print($"OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Lastprüfung im Gerätefenster mit Sperrgrund, Kernentscheid am Morgen, {mind.Calls} Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour {Euro.Show(quoted)} nach Laden, Hofrat, Aussprache vertagt, Gewohnheit vergessen");
     }
 }

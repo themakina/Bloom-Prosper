@@ -46,6 +46,10 @@ public partial class Main
         Hit("Geräteprofil speichern");yield return 0;
         string file=System.IO.Path.Combine(QaDir,"KI.json");
         Must(Ui.Endpoint is {Enabled:true,Seconds:60} saved&&saved.Port==port&&saved.Name==name&&System.IO.File.Exists(file),"Geräteprofil gespeichert");
+        // What the load guard of the game measures on this machine while the model is loaded.
+        yield return 0;
+        string gate=Ui.GateText;
+        Must(gate.StartsWith("Jetzt möglich",StringComparison.Ordinal)||gate.StartsWith("Jetzt gesperrt",StringComparison.Ordinal),"Lastprüfung im Gerätefenster · "+gate);
 
         // Modes: the valley decides every day by itself, the farm's comparisons and the household let the model choose.
         Hit("Bereiche");yield return 0;
@@ -75,9 +79,9 @@ public partial class Main
             seconds.Add(watch.Elapsed.TotalSeconds);asked++;
             yield return 0;
         }
-        void Count(Decision line,bool model,string what){
+        void Count(Decision line,bool model,string what,string why=""){
             Must(model==(line.Source==ReplyKind.Local),what+" · Quelle im Protokoll "+line.Source);
-            if(!model){fallen.Add(what);return;}
+            if(!model){fallen.Add(why==""?what:what+": "+why);return;}
             local++;
             if(line.Changed)changed++;
         }
@@ -110,7 +114,7 @@ public partial class Main
                 "Nachbarbetrieb folgt der Antwort");
         }
         Must(revised.Select(d=>d.Action).Distinct().Count()==revised.Length,"Je Entscheidung höchstens eine Revision");
-        for(int i=revised.Length;i<2;i++)fallen.Add("Tagesentscheid");
+        for(int i=revised.Length;i<2;i++)fallen.Add("Tagesentscheid: "+Ui.DailyNote.Split("   ·   ")[^1]);
         for(int i=0;i<30;i++)yield return 0;
         Must(!Ui.DailyPending&&V.Brain.Trail.Count==2+revised.Length,"Nur eine Rückfrage je Entscheidung und Tag");
 
@@ -139,14 +143,15 @@ public partial class Main
             Must(Ui.Proposal is {Available:true} offer&&offer.Spec.Id==key&&offer.State.Options.Count(o=>o.Id==offer.Selected)==1,
                 label+" · "+Ui.Proposal?.State.Block+" · "+Ui.PlanNote);
             ticket=Ui.Proposal!;picked=ticket.Selected;
-            bool model=Ui.PlanNote.StartsWith("Lokales Modell wählt",StringComparison.Ordinal);
+            string note=Ui.PlanNote;
+            bool model=note.StartsWith("Lokales Modell wählt",StringComparison.Ordinal);
             Must(model||picked==ticket.State.Native,label+" · ohne Modell bleibt der Kernvorschlag · "+Ui.PlanNote);
             Must(V.F.Money==cash&&V.Stock==stock&&V.Brain.Trail.Count==lines,label+" · Vergleich bucht nichts");
             string go=Ui.ConfirmText;
             Must(go!=""&&Ui.HasAction(go),label+" · Bestätigung fehlt");
             Hit(go);yield return 0;
             Must(V.Brain.Trail.Count==lines+1&&V.Brain.Trail[^1] is {} line&&line.Action==key&&line.Choice==picked,label+" · Protokoll");
-            Count(V.Brain.Trail[^1],model,label);
+            Count(V.Brain.Trail[^1],model,label,note.Split(" · ")[0]);
             if(habit)Must(V.Habit(key) is {Total:1,Followed:1},label+" · Gewohnheit");
         }
         foreach(int frame in Decide("Pflanzensprechstunde",PlantTriage.Key))yield return frame;
@@ -194,10 +199,11 @@ public partial class Main
         var world=ValleyStore.Decode(ValleyStore.Encode(V));
         Must(world.F.Money==V.F.Money&&world.Brain.Trail.Count==0&&world.Habits.Count==V.Habits.Count,"Spielstand gültig, Protokoll gehört zur Sitzung");
         Ui.EndProbe();
-        Must(local>=1&&local+fallen.Count==asked,$"Mindestens eine Antwort des Modells · {local} von {asked}");
+        Must(local+fallen.Count==asked,$"Zählung · {local} + {fallen.Count} von {asked}");
+        Must(local>=1,$"Keine der {asked} Anfragen hat das Modell beantwortet · {gate} · {string.Join(" | ",fallen.Distinct())}");
         var sorted=seconds.Order().ToArray();
         string F(double s)=>s.ToString("0.0",System.Globalization.CultureInfo.InvariantCulture);
-        GD.Print($"OK ECHTMODELL 3D · {name} · Port {port} · Geräteprofil im Fenster gespeichert und zurückgenommen · {asked} Anfragen aus den Spielfenstern, "+
+        GD.Print($"OK ECHTMODELL 3D · {name} · Port {port} · Geräteprofil im Fenster gespeichert und zurückgenommen · {gate.Replace("   ·   "," · ")} · {asked} Anfragen aus den Spielfenstern, "+
             $"{local} vom Modell beantwortet, {changed} anders als die Kernregel, {fallen.Count} Rückfall{(fallen.Count>0?" ("+string.Join(", ",fallen)+")":"")} · "+
             $"zwei Tagesentscheide in {F(dawnSeconds)} s neben dem laufenden Spiel · Vergleiche und Gespräch Median {F(sorted[sorted.Length/2])} s, Maximum {F(sorted[^1])} s · "+
             $"Beetprognose {care}, Verkaufstour {Euro.Show(quoted)} nach Laden, Aussprache {answer.Choice} · Kasse, Lager, Protokoll und Spielstand stimmen");

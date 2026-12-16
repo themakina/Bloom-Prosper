@@ -26,9 +26,15 @@ public readonly record struct MachineLoad(double Cpu,long SpareMb,long? VideoMb=
             available=Math.Min(available,m.HighMemoryLoadThresholdBytes-m.MemoryLoadBytes);
         return new(cpu,Math.Max(0,available>>20),video,graphics);
     }
+    // Why this load admits no local request right now, in the player's words. Empty if it does.
+    public string Limit(ModelEndpoint ep)=>!ep.Valid()||!double.IsFinite(Cpu)?"Geräteprofil ungültig":
+        SpareMb<ep.ReserveMb?$"Arbeitsspeicher knapp · {SpareMb} MiB frei, Reserve {ep.ReserveMb} MiB":
+        Cpu>=.96?"Prozessor ausgelastet":
+        ep.Profile==InferenceProfile.Cpu?"":
+        VideoMb>=ep.VideoLimitMb?$"Grafikspeicher des Spiels über {ep.VideoLimitMb} MiB":
+        Graphics>=.93?"Grafikkarte ausgelastet":"";
     public int Budget(ModelEndpoint ep,ModelTier level){
-        if(!ep.Valid()||!double.IsFinite(Cpu)||SpareMb<ep.ReserveMb||Cpu>=.96||
-            ep.Profile!=InferenceProfile.Cpu&&(Graphics>=.93||VideoMb>=ep.VideoLimitMb))return 0;
+        if(Limit(ep)!="")return 0;
         int tokens=level switch{ModelTier.Small=>320,ModelTier.Balanced=>512,_=>768};
         if(Cpu>.75||SpareMb<ep.ReserveMb*2||Graphics>.75||VideoMb>ep.VideoLimitMb*.8)tokens=Math.Min(tokens,320);
         return tokens;
@@ -40,11 +46,13 @@ public sealed record MindAnswer(long Ticket,string Choice,string Tone,ReplyKind 
     public bool FromModel=>Kind is ReplyKind.Local or ReplyKind.Cached;
     public string Status=>Kind switch{
         ReplyKind.Local=>"Lokales Modell · geprüft",ReplyKind.Cached=>"Geprüfte lokale Antwort erneut verwendet",
-        ReplyKind.Budget=>"Rechenbudget erreicht · klassische Auswertung",
+        ReplyKind.Budget=>(Reason==""?"Rechenbudget erreicht":Reason)+" · klassische Auswertung",
         ReplyKind.TimedOut=>"Zeitlimit · klassische Auswertung",ReplyKind.Busy=>"Warteschlange voll · klassische Auswertung",
         ReplyKind.Error=>"Lokaler Dienst nicht erreichbar · klassische Auswertung",
         ReplyKind.Invalid=>"Antwort unzulässig · klassische Auswertung",ReplyKind.Stale=>"Angebot abgelaufen · bitte neu anfragen",
         ReplyKind.Inactive=>"Modell aus · klassische Auswertung",_=>"Klassische Auswertung"};
+    // Which limit of the device kept the request from the model.
+    public string Reason {get;init;}="";
     internal Guid Session {get;init;}
     internal string State {get;init;}="";
     internal string Canonical {get;init;}="";
