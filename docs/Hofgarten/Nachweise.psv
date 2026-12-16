@@ -268,6 +268,7 @@ hof31|Tal/FarmHud.cs|Tal/PremiumChecks.cs|Spiel|OK HOFANSICHT ·|AuditPremium
 botanik31|Tal/Botany.cs|Tal/ArtChecks.cs|Spiel|OK BOTANIK ·|CheckOrgans
 narbe31|Tal/Sod.cs|Tal/WeatherChecks.cs|Spiel|OK GRASNARBE ·|SceneryChecks
 windkern31|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Windkern|OK ORTSWIND ·|WindReadings
+stroemung31|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Windkern|OK STRÖMUNG ·|AirflowReadings
 windkarte31|Tal/NatureInspector.cs|Tal/PremiumChecks.cs|Windkarte|OK WINDKARTE ·|PremiumChecks
 saison31|TalCore/Provision.cs|TalTests/HallTests.cs|Marktkern|OK SAISONSORTIMENT ·|SeasonalRange
 dorfkauf31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Marktkern|OK DORFEINKAUF ·|VillageShoppers

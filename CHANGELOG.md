@@ -9,6 +9,7 @@
 **In Entwicklung** auf main · [Prüfnachweise](docs/Weitental2/Tests31)
 
 - Unter **Karte → Vegetation → Standort → Wind** siehst du die Windrichtung und Böen zur aktuellen Spielzeit. Mit **Ort merken** vergleichst du den Windschutz zweier Felder, auch auf verschiedenen Flächen.
+- Der Wind hat jetzt an jedem Ort eine eigene Richtung. Er weicht Häusern, Hecken und Bäumen aus, wird in Lücken schneller, staut sich vor Wänden und verwirbelt dahinter. Gras, Blätter und Zweige bewegen sich nach dieser Strömung. Die Windkarte zeigt dieselben Werte mit Pfeilen in Strömungsrichtung, goldenen Pfeilen in Düsen, Kringeln in Wirbeln und dem Wind in drei Höhen. [So liest du die Karte](docs/Weitental2/SPIELTIPPS.md#wo-steht-ein-beet-windgeschützt).
 - Auf jedem freien Wiesenmeter wächst jetzt eine kurze Grasnarbe. Mähen, Tritte und ablaufendes Wasser verändern die Halme. Kleinere Grafikstufen vereinfachen die Triebe.
 - Tomaten, Kopfsalat und Kürbisse tragen neue Blatt- und Fruchtformen aus Blender. An den Wegen, am Hühnerhaus und unter Glas sind Feuchtigkeit und Sonnenlicht besser zu erkennen.
 - An hellen Morgen und späten Nachmittagen liegt goldenes Licht über Wiese und Beeten. Pfützen spiegeln bei tiefer Sonne einen hellen, warmen Himmel. Im Dunst ist das Licht der tiefen Sonne deutlicher zu sehen. Die Schieferdächer an Hühnerhaus und Gartenhütte liegen in ruhigeren Reihen mit Moos und Flechten. Am Hühnerhaus ist der Schiefer dunkler.

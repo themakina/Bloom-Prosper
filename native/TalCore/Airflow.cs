@@ -15,8 +15,10 @@ public readonly record struct LocalWind(float Speed,float Gust,float Shelter,
     public string FromCompass=>Wind.Compass(FromDegrees);
     // Signed turn of the local flow against the regional wind, clockwise on the map.
     public int Deflection(Wind regional)=>(int)Round(Atan2(regional.X*Z-regional.Z*X,regional.X*X+regional.Z*Z)*180/PI);
-    // A stall is calm without an obstacle upwind: the wall ahead holds the air back.
-    public AirCharacter Character=>Turbulence>=.5f&&Shelter>=.2f?AirCharacter.Eddy:
+    // Eddies rule the calm, restless air close behind a wall. Further out
+    // the wake is merely gusty. A stall is calm without an obstacle upwind:
+    // the wall ahead holds the air back.
+    public AirCharacter Character=>Turbulence>=.5f&&Shelter>=.35f?AirCharacter.Eddy:
         Gain>=1.12f&&Shelter<.05f?AirCharacter.Jet:
         Shelter>=.35f?(Gain<=.75f&&Shelter+.8f*Gain<1?AirCharacter.Stall:AirCharacter.Lee):
         Turbulence>=.5f?AirCharacter.Gusty:AirCharacter.Open;
@@ -126,9 +128,9 @@ public sealed partial class ClimateGrid
     // Share of an obstacle's face that stops air, in percent. Slatted and
     // leafy structures bleed. They calm the air behind them without a vortex.
     readonly byte[] dense=new byte[Side*Side];
-    internal static byte Density(string kind)=>kind switch{
-        "house" or "inn" or "hut" or "shed" or "kitchen" or "glass"=>100,
-        "coop"=>90,"market"=>70,"stand"=>60,"well"=>80,"pump"=>70,
+    public static byte Density(string kind)=>kind switch{
+        "house" or "inn" or "hut" or "shed" or "kitchen" or "glass" or "coop"=>100,
+        "market"=>70,"stand"=>60,"well"=>80,"pump"=>70,
         "border"=>60,"fence"=>45,"pot"=>50,"yard"=>40,"terrace"=>25,
         _=>0
     };
@@ -322,14 +324,6 @@ public sealed partial class ClimateGrid
             *Max(pace,.15f*shield)*lift*rate;
         if(mean<.0001f){x=wind.X;z=wind.Z;mean=1;}
         return new(speed,speed+Max(0,burst),Math.Clamp(1-ratio,0,GlassShelter),x/mean,z/mean,pace*lift,churn);
-    }
-
-    // Share of the regional flow that crosses this cell near the ground,
-    // before wake and shelter. Over a full row across the wind it averages 1.
-    internal float Passage(Cell p,Wind wind)
-    {
-        var (x,z)=Flow.Along(p.Index,wind.X,wind.Z);
-        return x*wind.X+z*wind.Z;
     }
 }
 
