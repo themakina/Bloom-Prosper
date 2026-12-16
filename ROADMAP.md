@@ -23,7 +23,7 @@ In Entwicklung auf main zeigt ein [Rechtsklick auf ein eigenes Objekt](docs/Weit
 
 ## Wie kann das Dorf lebendiger werden?
 
-Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) und am Hofstand verhandeln. Das geht auch ohne Sprachmodell. In Entwicklung auf main kaufen die Haushalte zusätzlich im Fachmarkt ein. Sie gehen sichtbar durch die Halle, stellen sich an der Kasse an und bezahlen aus ihrem Einkaufsetat. Das Pflanzensortiment folgt der Jahreszeit. Als Nächstes sollen Lieferzeiten und Lieferengpässe den Einkauf beeinflussen. Weitere Ziele sind längerfristige Pläne für die Haushalte, mehr jahreszeitliche Anlässe und eigenständig wirtschaftende Nachbarbetriebe. Diese Betriebe sind noch nicht spielbar.
+Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) und am Hofstand verhandeln. Das geht auch ohne Sprachmodell. In Entwicklung auf main kaufen die Haushalte zusätzlich im Fachmarkt ein. Sie gehen sichtbar durch die Halle, stellen sich an der Kasse an und bezahlen aus ihrem Einkaufsetat. Das Pflanzensortiment folgt der Jahreszeit. Nachschub braucht je nach Lieferant einen bis drei Tage, Schnee und Lieferengpässe verzögern ihn. Als Nächstes sollen unterschiedliche Verpackungsgrößen, Rückgaben und wechselnde Angebote den Einkauf abwechslungsreicher machen. Weitere Ziele sind längerfristige Pläne für die Haushalte, mehr jahreszeitliche Anlässe und eigenständig wirtschaftende Nachbarbetriebe. Diese Betriebe sind noch nicht spielbar.
 
 ## Was hält einen Hof auf lange Sicht spannend?
 
@@ -44,7 +44,7 @@ Offen bleibt bei der Trockenperiode die persönliche Probe unter Windows: Verste
 
 ## Weitere offene Prüfungen
 
-- Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung. In Entwicklung auf main führt **Weg zeigen** bis zum ersten Verkauf. Ob eine Person ohne Vorwissen damit ohne Stocken zurechtkommt, ist noch nicht beobachtet.
+- Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung. In Entwicklung auf main führt **Weg zeigen** bis zum ersten Verkauf und danach durch Einkauf und Abholung bis zum laufenden Hof. Ob eine Person ohne Vorwissen damit ohne Stocken zurechtkommt, ist noch nicht beobachtet.
 - Bei mehreren Baustellen den gemeinsamen Vorrat vergleichen und prüfen, ob der Einfluss von Lieferungen und Vorrang auf die Rücklage verständlich ist.
 - Lokales Modell, Hardware und Windows-Start gemäß den [dokumentierten Prüfgrenzen](docs/Weitental2/TESTING.md).
 - [Musik und Geräuschkulisse auf main](docs/Weitental2/SPIELTIPPS.md#ton-und-musik) unter Windows mit Lautsprechern und Kopfhörern anhören. Bisher sind sie nur gemessen. Passen Musik, Umgebung, Arbeit und Hinweise in der Lautstärke zueinander? Bleiben die acht Stücke über mehrere Spieltage angenehm?

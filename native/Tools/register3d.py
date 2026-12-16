@@ -33,10 +33,12 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
 LOG.update(Chronikkern='Chronik-Linux',Chronikspiel='Chronik-Linux')
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
 EVIDENCE.update(Chronikkern='Hofchronik im Linux-Kern',Chronikspiel='Linux-Client ohne Bildausgabe')
-# Guided first sale: core and client run share their own Linux log.
-LOG.update(Einstiegkern='Einstieg-Linux',Einstiegspiel='Einstieg-Linux')
+# Guided first sale and the farm build-up after it: the full core run, the full client run and all
+# help destinations share their own Linux log. It was written anew with the build-up.
+# Einstieg-Linux.txt stays as the record of the earlier code.
+LOG.update(Einstiegkern='Hofaufbau-Linux',Einstiegspiel='Hofaufbau-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
-EVIDENCE.update(Einstiegkern='Erster Verkauf im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
+EVIDENCE.update(Einstiegkern='Einstieg und Hofaufbau im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
 # Cause-effect chain drought: the complete core and client runs share their own Linux log.
 LOG.update(Kettenkern='Wirkungskette-Linux',Kettenspiel='Wirkungskette-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
@@ -85,6 +87,11 @@ def rows(text):
         if line.strip() and not line.startswith('#'):
             yield line.split('|')
 
+# Delivery chain of the garden centre: lead times change the restock of every shelf, so the
+# complete core and client runs share their own Linux log.
+LOG.update(Lieferkern='Lieferkette-Linux',Lieferspiel='Lieferkette-Linux')
+PROBE_TYPES.update(Lieferkern='Kern',Lieferspiel='Spiel')
+EVIDENCE.update(Lieferkern='Lieferkette im vollständigen Linux-Kernlauf',Lieferspiel='Vollständiger Linux-Client ohne Bildausgabe')
 LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
 PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel')
 EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')

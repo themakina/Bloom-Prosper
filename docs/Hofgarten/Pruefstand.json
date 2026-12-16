@@ -57,6 +57,22 @@
       "supplement": [
         "Klangmessung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "d29fbbc132a52fc53f13ff97f540146e86295a2a47c2fbb84f1de5d136a03906",
+      "results": "aca66b7a234a6ce8f23cb284c1806eac2f993a84b1fb85b4ae107e5295f9714a",
+      "supplement": [
+        "Lieferkette-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "4394bb94b5ef743a2028072fb6a0edc1a9fcee9432676e2564c73325a40f1597",
+      "results": "f35583210c6193def1981bc2600660082510e5e30816cb2d0baffbf3d806fe5a",
+      "supplement": [
+        "Hofaufbau-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",

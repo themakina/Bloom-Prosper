@@ -204,7 +204,7 @@ BP-064.02	Verhandelte Ware bis zur Ankunft verfolgen	logistics	Bloom Logistics	T
 BP-064.03	Verkaufstour vergleichen und starten	logistics	Bloom Logistics	Aktion mit Modellwahl	logistics.dispatch
 BP-065.01	Hofverkauf	market	Bloom Market	Kein Modellauftrag	–
 BP-065.02	Individuelle Preisgestaltung	market	Bloom Market	Kein Modellauftrag	–
-BP-065.03	Händlerbestand und Nachkauf	market	Bloom Market	Kein Modellauftrag	–
+BP-065.03	Händlerbestand, Lieferzeiten und Lieferengpässe	market	Bloom Market	Kein Modellauftrag	–
 BP-065.04	Begehbare Markthalle	market	Bloom Market	Kein Modellauftrag	–
 BP-065.05	Warenregale	market	Bloom Market	Kein Modellauftrag	–
 BP-065.06	Einkaufswagen	market	Bloom Market	Kein Modellauftrag	–
@@ -302,6 +302,7 @@ BP-136.05	Automatik in Betrieb nehmen	knowledge	Bloom Knowledge	Kein Modellauftr
 BP-136.06	Transport und Kühlung lernen	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-136.07	Geführter erster Verkauf	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-136.08	Nächster Schritt aus der Spiellage	knowledge	Bloom Knowledge	Kein Modellauftrag	–
+BP-136.09	Hofaufbau nach dem ersten Verkauf	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-137.01	Entdeckungen und Hofpost	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-138.01	Fachbegriffe suchen	interaction	Bedienung	Kein Modellauftrag	–
 BP-138.02	Wissen suchen und vergleichen	interaction	Bedienung	Kein Modellauftrag	–
