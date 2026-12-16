@@ -466,7 +466,7 @@ static class HallTests
         Check(v.F.Money==134&&v.By(site.Id)?.Kind=="shed"&&v.S.Retail!.List.Single()==new BasketLine("pea",1),"Bau und eigene Liste");
         Console.WriteLine("OK RUNDGANG · Vorschau, Regalfolge, Manipulation, Abbruch, Restmenge, Teilladung, Wagenlimit, Rabatt, Kasse und Schuppen für 66 €");
     }
-    static void MaterialChecks(){
+    internal static void MaterialChecks(){
         var v=Valley.Create(884);
         Accept(v.SaveBasket([new("pea",1)]));
         Accept(v.Stake(new(0,"shed",new(0,3),0,0)));

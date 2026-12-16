@@ -367,8 +367,34 @@ public partial class Main
         TransferChecks();
         foreach(int tick in SwitchAtDock())yield return tick;
         foreach(int tick in DeliveryMorning())yield return tick;
+        foreach(int tick in SharedMaterials())yield return tick;
         GD.Print("OK HEUTE · maximal drei Schritte, Wegpriorität, umsortiert und einzeln gestartet");
         yield return 0;
+    }
+
+    IEnumerable<int> SharedMaterials(){
+        LoadWorld(Valley.Create(884));
+        foreach(int z in new[]{3,8})foreach(int x in new[]{0,-6,6})
+            Must(V.Stake(new(0,"shed",new(x,z),0,0)).Ok,"Bauplatz");
+        var yards=V.S.Sites.Where(s=>s.Kind=="yard").ToArray();
+        var before=ValleyStore.Encode(V);
+        Inspect(yards[0].Id,true);yield return 0;
+        Hit("Material prüfen");yield return 0;
+        Hit("Schritt prüfen");yield return 0;
+        Hit("Baustellen vergleichen");yield return 0;
+        var cash=Ui.Widget<LineEdit>("build.reserve.number");
+        cash.Text="26,01";cash.EmitSignal(LineEdit.SignalName.TextChanged,cash.Text);yield return 0;
+        Hit("Weitere");yield return 0;
+        Hit("Vorrang "+yards[5].Id);yield return 0;
+        Must(Ui.HasAction("Vorrang "+yards[0].Id)&&!Ui.HasAction("Vorrang "+yards[5].Id),"Vorrang von Seite zwei");
+        Hit("Vorrang prüfen");yield return 0;
+        Must(!Ui.HasAction("Materialentwurf")&&cash.Text=="26,01","Rücklage über Seiten hinweg");
+        cash.Text="26,00";cash.EmitSignal(LineEdit.SignalName.TextChanged,cash.Text);yield return 0;
+        Must(Ui.HasAction("Materialentwurf"),"Ein Paket ist bezahlbar");
+        Hit("Materialentwurf");yield return 0;
+        Open("");yield return 0;
+        Must(before.SequenceEqual(ValleyStore.Encode(V)),"Kein Kauf durch Umverteilung");
+        GD.Print("OK BAUVERGLEICH · sechs Baustellen, Vorrang auf Seite zwei, gemeinsame Rücklage, Entwurf verworfen");
     }
 
     IEnumerable<int> DeliveryMorning(){

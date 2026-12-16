@@ -5,14 +5,61 @@ public partial class Hud
 {
     int materialSite;
     decimal reserveCash,orderReserve;
+    bool shareView;
+    int sharePage;
+    void MaterialShares(Site yard){
+        Modal(90,54,1420,750,"Eigenbau   /   Gemeinsame Vorräte","Baustellen vergleichen");
+        Button(778,91,191,44,"Nächster Schritt",()=>justPhase=true,justPhase,control:"Schritt prüfen");
+        Button(981,91,162,44,"Gesamtbau",()=>justPhase=false,!justPhase);
+        Button(1155,91,237,44,"Einzelbedarf",()=>shareView=false);
+        T("Rücklage",126,209,120,18,Ink,false,true);
+        bool valid=MeasureField("build.reserve",255,190,430,reserveCash,0,Math.Min(20_000_000m,F.Money),Unit.Euro,
+            x=>reserveCash=x,"Gilt für alle Entwürfe zusammen.");
+        var plans=V.CompareMaterials(yard.Id,justPhase,reserveCash);
+        decimal sum=plans.Sum(p=>p.Plan.Draft);
+        T(valid?$"Entwürfe {Euro.Show(sum)}   ·   danach in der Hofkasse {Euro.Show(F.Money-sum)}":
+            "Bitte eine gültige Rücklage eingeben.",717,209,739,20,valid?Green:Rust,false,true);
+        T("Zuerst die gewählte Baustelle, dann in Nummernfolge. Jeder Bestand und jeder Euro zählt nur einmal.",126,259,1290,18,Ink);
+        string[] labels=["Baustelle","Am Bau","Zulauf","Vom Hof","Fehlen","Bestellen","Entwurf","Schritte"];
+        int[] columns=[139,394,489,578,675,772,896,1034,1151];
+        for(int i=0;i<labels.Length;i++)T(labels[i],columns[i],307,columns[i+1]-columns[i]-6,16,Fade,i>0);
+        int page=Math.Max(0,(plans.Count-1)/5);
+        sharePage=Math.Clamp(sharePage,0,page);
+        int y=330;
+        foreach(var row in plans.Skip(sharePage*5).Take(5)){
+            var draft=row.Plan;
+            bool first=row.Site==yard.Id;
+            Box(122,y,1338,56,first?Mint:new("e7ede5"),10);
+            T(row.Name+"  "+row.Site,139,y+28,241,17,Ink,false,true);
+            int[] counts=[draft.Lines.Sum(r=>r.Local),draft.Lines.Sum(r=>r.Delivery),draft.Lines.Sum(r=>r.Home),
+                draft.Lines.Sum(r=>r.Buy),draft.Lines.Sum(r=>r.Proposed)];
+            for(int i=0;i<counts.Length;i++)
+                T(valid?counts[i].ToString():"–",columns[i+1],y+28,columns[i+2]-columns[i+1]-6,18,Ink,true);
+            T(valid?Euro.Show(draft.Draft):"–",896,y+28,132,17,Green,true,true);
+            T(valid?$"{draft.Covered} / {draft.Steps}":"–",1034,y+28,111,17,Ink,true);
+            Button(1165,y+7,280,42,first?"Material prüfen":"Zuerst versorgen",()=>{
+                if(first){shareView=false;return;}
+                materialSite=row.Site;sharePage=0;
+            },first,size:17,control:first?"Vorrang prüfen":"Vorrang "+row.Site,
+                advice:first?"Einzelbedarf prüfen, dann im Fachmarkt bestätigen.":draft.Block!=""?draft.Block:"Nur die Vorschau neu aufteilen.");
+            y+=63;
+        }
+        string warning=plans.FirstOrDefault(p=>p.Plan.Block!="")?.Plan.Block??"";
+        T(warning!=""?warning:"Entwürfe reservieren keine Teile. Bestätige jeden Einkauf und Transport einzeln.",126,669,1308,17,warning!=""?Rust:Green);
+        Button(121,711,190,50,"Vorherige",()=>sharePage--,enabled:sharePage>0);
+        T($"{sharePage+1} / {page+1}",326,736,83,18,Ink,true);
+        Button(417,711,190,50,"Weitere",()=>sharePage++,enabled:sharePage<page);
+        Button(984,711,476,50,"Baustelle "+yard.Id+" einzeln prüfen",()=>shareView=false,true);
+    }
     void OpenMaterials(int id){
-        App.Open("shop");shopping=false;materialSite=id;reserveCash=0;
+        App.Open("shop");shopping=false;materialSite=id;reserveCash=0;shareView=false;sharePage=0;
     }
     void OrderParts(int id,BasketLine[] lines,decimal reserve=0){
         OpenStore();deliverySite=id;orderReserve=reserve;
         shoppingList=[..lines];product=lines[0].Key;storeQty=lines[0].Units;RefreshCart();
     }
     void MaterialWindow(Site yard){
+        if(shareView){MaterialShares(yard);return;}
         int id=yard.Id;
         var q=V.ConstructionPlan(yard);
         Modal(90,54,1420,750,$"Eigenbau   /   Baustelle {id}   /   {q.Name}","Material prüfen");
@@ -45,7 +92,9 @@ public partial class Hud
             }
             y+=46;
         }
-        T("Stückzahlen für den gewählten Umfang",144,584,791,18,Ink,false,true);
+        T("Stückzahlen für den gewählten Umfang",144,584,455,18,Ink,false,true);
+        if(S.Sites.Any(b=>b.Kind=="yard"&&b.Owner==0&&b.Id!=id))
+            Button(624,560,311,42,"Baustellen vergleichen",()=>{shareView=true;sharePage=0;},true,size:17);
         Hint("Am Bau, im Zulauf und am Hof zählt nur, was noch gebraucht wird. Zulauf umfasst offene Lieferungen. Ware im Marktwagen ist noch unbezahlt. Erst vor Ort kannst du montieren.",144,620,794,Fade,17,22);
         T("Gesamter Zukauf",1011,366,218,18,Sub);
         T(Euro.Show(plan.Cost),1225,366,226,19,Milk,false,false,true);

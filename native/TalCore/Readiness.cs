@@ -9,11 +9,41 @@ public sealed record MaterialPlan(MaterialLine[] Lines,int Steps,int Covered,dec
     public BasketLine[] Order=>Lines.Where(l=>l.Proposed>0).Select(l=>new BasketLine(l.Key,l.Proposed)).ToArray();
 }
 
+public sealed record YardShare(int Site,string Name,MaterialPlan Plan);
+
 public sealed partial class Valley
 {
+    // A comparison allocates only a preview. Each yard keeps its delivered
+    // parts and direct shipment. Household stock, a paid delivery to the house,
+    // free shelf space and the cash budget are shared across the ordered list.
+    sealed class SupplyPool{
+        public readonly Dictionary<string,int> Home=[],Incoming=[],Shelf=[];
+        public decimal Spent;
+        public static int Take(Dictionary<string,int> used,string key,int need,int stock){
+            if(need<=0||stock<=0)return 0;
+            int already=used.GetValueOrDefault(key);
+            int take=Math.Clamp(stock-already,0,need);
+            used[key]=already+take;
+            return take;
+        }
+    }
+
+    public IReadOnlyList<YardShare> CompareMaterials(int first,bool nextOnly,decimal reserve){
+        if(By(first) is not {Kind:"yard",Owner:0}||!Euro.Valid(reserve)||reserve<0||reserve>F.Money)return [];
+        var pool=new SupplyPool();
+        List<YardShare> result=[];
+        foreach(var site in S.Sites.Where(s=>s.Kind=="yard"&&s.Owner==0)
+            .OrderByDescending(s=>s.Id==first).ThenBy(s=>s.Id)){
+            var quote=AllocateMaterials(site.Id,nextOnly,reserve,pool);
+            result.Add(new(site.Id,site.Spec.Name,quote));
+        }
+        return result.AsReadOnly();
+    }
+
     // Allocate each source once. Count whole build steps (including each shed module)
     // and stop at the first incomplete step. An unfinished step may have a part delivery.
-    public MaterialPlan PlanMaterials(int id,bool nextOnly,decimal reserve){
+    public MaterialPlan PlanMaterials(int id,bool nextOnly,decimal reserve)=>AllocateMaterials(id,nextOnly,reserve,null);
+    MaterialPlan AllocateMaterials(int id,bool nextOnly,decimal reserve,SupplyPool? pool){
         if(By(id) is not {Kind:"yard",Owner:0} site||WorkAt(id)==null)
             return new([],0,0,0,0,0,"Baustelle fehlt.");
         var q=ConstructionPlan(site);
@@ -24,15 +54,20 @@ public sealed partial class Valley
         var rows=q.Parts.Select(p=>{
             int required=nextOnly?p.Next:p.Need-p.Installed;
             int local=Math.Min(required,p.Staged);
-            int delivery=Math.Min(required-local,p.Held+p.OnRoute+p.Purchased);
-            int home=Math.Min(required-local-delivery,p.Home);
+            int delivery=Math.Min(required-local,p.Held+p.OnRoute);
+            int remaining=required-local-delivery;
+            delivery+=pool==null?Math.Min(remaining,p.Purchased):SupplyPool.Take(pool.Incoming,p.Key,remaining,p.Purchased);
+            remaining=required-local-delivery;
+            int home=pool==null?Math.Min(remaining,p.Home):SupplyPool.Take(pool.Home,p.Key,remaining,p.Home);
             return new MaterialLine(p.Key,required,local,delivery,home,required-local-delivery-home,
-                OnShelf(p.Key),InCart(p.Key),0,ShelfPrice(p.Key,1));
+                Math.Max(0,OnShelf(p.Key)-(pool?.Shelf.GetValueOrDefault(p.Key)??0)),InCart(p.Key),0,ShelfPrice(p.Key,1));
         }).Where(l=>l.Required>0).ToArray();
         decimal cost=rows.Sum(l=>l.Buy*l.UnitPrice),draft=0;
         var available=rows.ToDictionary(l=>l.Key,l=>l.Required-l.Buy);
         string block=PendingPurchase!=null?"Erst die offene Lieferung abschließen.":
             Cart is {Lines.Count:>0}?"Erst den Marktwagen prüfen. Sein Inhalt ist noch unbezahlt.":"";
+        decimal availableCash=F.Money-reserve-(pool?.Spent??0);
+        if(pool!=null&&Player.Jobs.Any(j=>j.Id==id&&AssemblyJob(j.Tool)))block="Die Montage läuft noch.";
         int covered=0;
         for(int i=0;i<steps;i++){
             var stage=plan.Steps[(q.Step+i)/site.Modules];
@@ -44,7 +79,7 @@ public sealed partial class Valley
                 int index=Array.FindIndex(rows,l=>l.Key==key);
                 var row=rows[index];
                 int supply=Math.Min(gap,row.Shelf-row.Proposed);
-                int take=block==""?(int)Math.Min(supply,decimal.Floor((F.Money-reserve-draft)/row.UnitPrice)):0;
+                int take=block==""?(int)Math.Min(supply,decimal.Floor((availableCash-draft)/row.UnitPrice)):0;
                 draft+=take*row.UnitPrice;
                 rows[index]=row with{Proposed=row.Proposed+take};
                 if(take<gap)complete=false;
@@ -52,7 +87,25 @@ public sealed partial class Valley
             if(!complete)break;
             covered++;
         }
-        return new(rows,steps,covered,cost,draft,reserve,block);
+        var result=new MaterialPlan(rows,steps,covered,cost,draft,reserve,block);
+        if(pool==null||draft==0)return result;
+        var offer=QuoteForSite(id,result.Order,reserve+pool.Spent);
+        if(offer.Block!=""||offer.Cost!=draft){
+            // Still count the steps covered by parts already owned.
+            var stock=rows.ToDictionary(l=>l.Key,l=>l.Required-l.Buy);
+            int ready=0;
+            while(ready<steps){
+                var stage=plan.Steps[(q.Step+ready)/site.Modules];
+                if(stage.Parts.Any(p=>stock[p.Key]<p.Value))break;
+                foreach(var (key,count) in stage.Parts)stock[key]-=count;
+                ready++;
+            }
+            return result with{Draft=0,Covered=ready,Lines=rows.Select(l=>l with{Proposed=0}).ToArray(),
+                Block=offer.Block!=""?offer.Block:"Preis beim Fachmarkt prüfen."};
+        }
+        pool.Spent+=draft;
+        foreach(var line in rows)pool.Shelf[line.Key]=pool.Shelf.GetValueOrDefault(line.Key)+line.Proposed;
+        return result;
     }
 }
 

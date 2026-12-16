@@ -354,7 +354,52 @@ static class GardenAdviceTests
         Console.WriteLine("OK TAGESWAHL · Lieferung, Wetterwechsel, Pflegeprofil, Wege, Freigabe und Folgeauftrag");
     }
 
+    static void SharedStock(){
+        var v=Valley.Create(884);
+        foreach(int x in new[]{0,-6,6})Check(v.Stake(new(0,"shed",new(x,3),0,0)).Ok,"Bauplatz "+x);
+        var ids=v.S.Sites.Where(b=>b.Kind=="yard").Select(b=>b.Id).ToArray();
+        const string stone="stoff.stein";
+        var price=v.ShelfPrice(stone,1);
+        Check(v.Checkout(v.QuoteBasket([new(stone,3)])).Ok,"Drei Steine für alle Baustellen");
+        var before=ValleyStore.Encode(v);
+        var pending=v.CompareMaterials(ids[1],true,0);
+        Check(pending.Select(r=>r.Plan.Lines.Single().Delivery).SequenceEqual(new[]{2,1,0})&&
+            pending.All(r=>r.Plan.Draft==0&&r.Plan.Block!="")&&before.SequenceEqual(ValleyStore.Encode(v)),
+            "Bezahlte Hoflieferung einmal einplanen");
+        Check(v.CollectGoods().Ok,"Hoflieferung");Drain(v);
+        decimal reserve=v.F.Money-price;
+        var cash=v.F.Money;
+        before=ValleyStore.Encode(v);
+        var priority=v.CompareMaterials(ids[2],true,reserve);
+        Check(priority[0].Site==ids[2]&&priority.Select(r=>r.Plan.Lines.Single().Home).SequenceEqual(new[]{2,1,0})&&
+            priority.Sum(r=>r.Plan.Draft)==price&&priority.Sum(r=>r.Plan.Covered)==2&&
+            priority[1].Plan.Lines.Single().Proposed==1&&priority[2].Plan.Lines.Single().Shelf==v.OnShelf(stone)-1&&
+            priority.Sum(r=>r.Plan.Cost)==price*3&&v.CompareMaterials(ids[1],true,reserve+.01m).Sum(r=>r.Plan.Draft)==0&&
+            v.CompareMaterials(ids[0],true,-1).Count==0&&v.CompareMaterials(-1,true,0).Count==0,
+            "Geteiltes Hauslager, Marktregal und Centgrenze");
+        var all=v.CompareMaterials(ids[0],false,0);
+        Check(all.Sum(s=>s.Plan.Draft)<=cash&&all.SelectMany(s=>s.Plan.Lines).Sum(l=>l.Home)==3&&
+            before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau reserviert nichts");
+        var stale=v.QuoteTransfer(ids[0],nextOnly:true);
+        Check(v.MoveParts(v.QuoteTransfer(ids[2],nextOnly:true),nextOnly:true).Ok,"Transport für Vorrangbaustelle");
+        var travel=v.CompareMaterials(ids[0],true,reserve);
+        Check(travel.Sum(y=>y.Plan.Lines.Single().Home)==1&&travel[2].Plan.Lines.Single().Delivery==2&&
+            !v.MoveParts(stale,nextOnly:true).Ok,"Laufenden Transport einmal zählen");
+        v=ValleyStore.Decode(ValleyStore.Encode(v));Drain(v);
+        Check(!v.MoveParts(stale,nextOnly:true).Ok,"Angebot über zwei Steine inzwischen zu groß");
+        var purchase=v.CompareMaterials(ids[0],true,reserve);
+        var single=purchase[0].Plan;
+        Check(single.Draft==price&&single.Order.Single()==new BasketLine(stone,1)&&
+            v.Checkout(v.QuoteForSite(ids[0],single.Order,reserve)).Ok&&v.F.Money==reserve,
+            "Einzelbestellung mit gemeinsamer Rücklage");
+        var assigned=v.CompareMaterials(ids[1],true,0);
+        Check(assigned[0].Plan.Lines.Single().Delivery==0&&assigned[1].Plan.Lines.Single().Delivery==1&&
+            assigned[2].Plan.Lines.Single().Local==2,"Direktlieferung nicht umverteilt");
+        Console.WriteLine("OK BAUVORRAT · drei konkurrierende Fundamente, Lager und Zulauf einmalig, Regal, Rücklage, Vorrang, Transport und Laden");
+    }
+
     internal static async Task Run(){
+        HallTests.MaterialChecks();SharedStock();
         OwnFarm();await Rain();
         Console.WriteLine("OK BEETFRAGEN · fünf Themen, Kulturwechsel und unklare Frage, letzte Wassergabe nach dem Jäten");
         await Seats();await Today();
