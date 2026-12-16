@@ -114,6 +114,7 @@ public partial class Hud
             bool active=i==honourChoice;
             var bounds=new Rect2(x,y,216,50);
             Box(x,y,216,50,active?Pine:Hot(bounds)?Mint:Leaf,11);
+            if(active)Frame(bounds,Ochre,11,2);
             T(t.Track.Name,x+13,y+17,138,16,active?Milk:Ink,false,true);
             T($"{t.Earned} / {t.Tiers.Length}",x+150,y+17,54,15,active?Ochre:Green,false,false,true);
             Meter(x+13,y+34,190,t.Progress,t.Next==null?Ochre:active?Mint:Green,active);
@@ -250,7 +251,7 @@ public partial class Hud
         T(Product(item),1060,y+20,244,17,Ink,false,true);
         T($"{score.Total} Punkte",1312,y+20,106,16,counted?Ink:Fade,false,true,true);
         T($"Güte {Valley.Content.Quality[score.Grade]} ({score.Quality}) · Frische {score.Fresh} % ({score.Freshness})",1060,y+40,244,13,Fade);
-        T(MedalText(score),1312,y+40,106,14,counted?MedalTone(score.Medal):Fade,false,false,true);
+        if(counted)T(MedalText(score),1312,y+40,106,14,MedalTone(score.Medal),false,false,true);
     }
     static string ShowBonus(ShowScore score)=>(score.Season?$"Saisonware ({ShowScore.SeasonBonus})":"außer Saison (0)")+" · "+
         (score.Named?$"benannte Sorte ({ShowScore.NameBonus})":"ohne Sorte (0)");
@@ -271,13 +272,15 @@ public partial class Hud
             bool active=i==showChoice;
             var bounds=new Rect2(546,y,440,54);
             Box(546,y,440,54,active?Pine:Hot(bounds)?Mint:Leaf,11);
+            if(active)Frame(bounds,Ochre,11,2);
             T(c.Name,562,y+18,290,17,active?Milk:Ink,false,true);
             string state;
             if(V.EnteredToday(c.Key) is {} entered){
                 var score=V.ShowScoreOf(entered);
                 state=$"Eingereicht   ·   {Product(entered.Item)}   ·   {score.Total} Punkte";
             }else if(V.ShowCandidates(c.Key).FirstOrDefault() is {} best)
-                state=best.Ready?$"{Product(best.Lot.K)}   ·   {(today?"heute":"voraussichtlich")} {best.Score.Total} Punkte":$"{Product(best.Lot.K)}   ·   derzeit nicht frei";
+                state=best.Ready?$"{Product(best.Lot.K)}   ·   {(today?"heute":"voraussichtlich")} {best.Score.Total} Punkte":
+                    $"{Product(best.Lot.K)}   ·   {(best.Lot.Until<day?"hält nicht bis zur Schau":"derzeit nicht frei")}";
             else state="Keine Ware dieser Klasse im Lager";
             T(state,562,y+39,408,14,active?Sub:Fade);
             // The best medal so far tells which classes still lack their gold.
@@ -295,7 +298,7 @@ public partial class Hud
         var chosen=classes[showChoice];
         var seasonal=chosen.Items.Where(k=>ShowBook.InSeason(k,season)).Select(Product).ToArray();
         T(chosen.Name,1002,250,438,19,Ink,false,true);
-        T(seasonal.Length==0?$"Zur {V.ShowName(day)} hat in dieser Klasse nichts Saison.":$"Saison zur {V.ShowName(day)}   ·   {string.Join(", ",seasonal)}",1002,274,438,14,Fade);
+        T(seasonal.Length==0?$"Zur {V.ShowName(day)} hat in dieser Klasse nichts Saison.":$"In Saison   ·   {string.Join(", ",seasonal)}",1002,274,438,14,Fade);
         if(V.EnteredToday(chosen.Key) is {} done){
             var score=V.ShowScoreOf(done);
             ShowCard(292,done.Item,score,true);

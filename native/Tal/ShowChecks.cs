@@ -38,6 +38,7 @@ public partial class Main
         Hit("Dorfschau");yield return 0;
         Must(Panel=="ledger"&&Frozen&&Ui.ChronicleView.Tab==4,"Seite Dorfschau");
         Must(ShowBook.Classes.All(c=>Ui.HasAction("Schauklasse "+c.Key))&&!Ui.HasAction("Einreichen radish"),"Sieben Klassen, keine Ware");
+        Shot("dorfschau");
         foreach(var c in ShowBook.Classes){
             Hit("Schauklasse "+c.Key);yield return 0;
             Must(Ui.ShowView.Class==c.Key,"Klasse "+c.Name);controls+=Ui.AuditPremium();
@@ -77,6 +78,7 @@ public partial class Main
         foreach(int frame in Page())yield return frame;
         Hit("Schauklasse wurzel");yield return 0;
         Must(Ui.HasAction("Einreichen radish"),"Einreichen am Schautag");Ui.AuditPremium();
+        Shot("schautag");
         decimal cash=V.F.Money;
         byte[] look=ValleyStore.Encode(V);
         foreach(var c in ShowBook.Classes){Hit("Schauklasse "+c.Key);yield return 0;Ui.AuditPremium();}
@@ -97,14 +99,14 @@ public partial class Main
         Must(Panel=="ledger"&&(Ui.ChronicleView.Tab==4||Ui.ChronicleView is {Tab:0,Track:"schau" or "gold"}&&Ui.ShowView.Page==1),"Karte führt zum Eintrag");
         Ui.OpenChronicle(Notes("Auszeichnung · Erste Medaille · ").Single());yield return 0;
         Must(Ui.ChronicleView is {Tab:0,Track:"schau"}&&Ui.ShowView.Page==1&&Ui.HasAction("Wertung schau"),"Auszeichnung öffnet ihre Wertung auf Seite 2");
-        Ui.AuditPremium();
+        Ui.AuditPremium();Shot("schauwertung");
         Ui.OpenChronicle(Notes("Dorfschau · "+title+" · ").Single());yield return 0;
         Must(Ui.ChronicleView.Tab==4,"Wertung öffnet die Dorfschau");
         Hit("Chronik");yield return 0;
         var field=Ui.Widget<LineEdit>("chronicle.find");
         field.GrabFocus();field.Text="Dorfschau";field.EmitSignal(LineEdit.SignalName.TextChanged,field.Text);yield return 0;
         Must(Ui.ChronicleView.Lines==V.ChronicleLines("Dorfschau").Count&&V.ChronicleLines("Dorfschau").Count(l=>l.Kind=="Dorfschau")==1,"Eintrag in der Chronik");
-        Ui.AuditPremium();
+        Ui.AuditPremium();Shot("schauchronik");
         Hit("Jahre");yield return 0;Ui.AuditPremium();
 
         // The seal counts from the next morning and survives saving and loading.
@@ -120,6 +122,84 @@ public partial class Main
         foreach(int frame in Page())yield return frame;
         Must(ShowBook.Classes.All(c=>Ui.HasAction("Schauklasse "+c.Key)),"Seite nach dem Laden");
         GD.Print("OK DORFSCHAU SPIEL · Radieschen an Tag 5 gesät, am Schautag 7 geerntet und eingereicht · ",title," mit ",points," Punkten · Karte am Schautag und zur Wertung · Schausiegel ab Tag 8 bis Tag 35 · nach Speichern und Laden unverändert");
+
+        // A full store on the next show day: every class has its candidates, a lot without
+        // provenance says why it stays out, and seven seals need a second page.
+        Open("");yield return 0;
+        while(V.F.Day<14)Night();
+        Must(V.ShowToday&&V.ShowName(14)=="Sommerschau","Zweiter Schautag");
+        string variety=Valley.Library.Varieties.First(e=>e.Value.Orchard!=null).Key;
+        // One piece as a harvest, a nest or the kitchen would have stored it.
+        int Put(string k,int grade,int age=0,bool traced=true,string? sort=null){
+            int id=V.F.Next++,born=V.F.Day-age;
+            int keep=sort!=null?Valley.Library.Varieties[sort].Orchard!.Keep:Valley.ShelfLife(k);
+            List<Ingredient>? inputs=null;
+            if(Valley.Content.Recipe(k)){
+                var g=Valley.Content.Goods[k];
+                inputs=Enumerable.Range(0,g.Count).Select(_=>new Ingredient(id-1,1,g.Input,grade,1,born,null)).ToList();
+            }
+            V.F.Bag[k][grade]++;
+            V.S.Lots.Add(new Lot(id,k,grade,1,born,born+keep-1){Source=traced?1:0,Cultivar=sort,Inputs=inputs});
+            return id;
+        }
+        Put("carrot",2);Put("beet",1,2);Put("kohlrabi",0);Put("radish",1);
+        Put("lettuce",1,1);Put("spinach",2);
+        Put("tomato",2);Put("bean",0);int unproven=Put("pumpkin",1,traced:false);
+        Put("lavender",0,6);
+        Put("apple",1,sort:variety);Put("berry",1);
+        Put("egg",2);
+        Put("jam",2);
+        int stocked=V.S.Lots.Count,goldBefore=V.ShowMedals().Gold;
+        cash=V.F.Money;
+        foreach(int frame in Page())yield return frame;
+        int handed=0,total=0;
+        foreach(var c in ShowBook.Classes){
+            Hit("Schauklasse "+c.Key);yield return 0;Ui.AuditPremium();
+            if(c.Key=="frucht"){
+                var held=V.ShowCandidates(c.Key);
+                Must(held.Count==3&&held[^1] is {Ready:false,Lot.Id:var blocked}&&blocked==unproven&&held[^1].Blocked.StartsWith("Herkunft nicht lückenlos")&&
+                    !Ui.HasAction("Einreichen pumpkin")&&Ui.HasAction("Einreichen tomato")&&Ui.HasAction("Einreichen bean"),"Charge ohne Herkunft bleibt außen vor");
+                Shot("schaulager");
+            }
+            var best=V.ShowCandidates(c.Key)[0];
+            Must(best.Ready,"Freie Ware in "+c.Name);
+            Hit("Einreichen "+best.Lot.K);yield return 0;
+            Must(V.EnteredToday(c.Key) is {} judged&&judged.Item==best.Lot.K&&V.ShowScoreOf(judged)==best.Score&&
+                !V.ShowCandidates(c.Key).Any(p=>Ui.HasAction("Einreichen "+p.Lot.K)),"Einreichung in "+c.Name);
+            Ui.AuditPremium();
+            handed++;total+=best.Score.Total;
+        }
+        var tally=V.ShowMedals();
+        Must(handed==7&&V.S.Lots.Count==stocked-7&&V.F.Money==cash&&V.Annals.Records["schau"]==new Mark(total,14)&&tally.Entries==8&&tally.Gold==goldBefore+6&&
+            ShowBook.Classes.Count(c=>V.ClassMedal(c.Key)==3)>=6&&V.ClassMedal("kraut")==0,"Sieben Einreichungen, sechsmal Gold");
+        Shot("eingereicht");
+        Open("");yield return 0;
+        Night();
+        var seals=V.ShowSeals();
+        Must(seals.Count==7&&seals.Count(x=>x.Until==42)==6&&V.Seal("carrot")==3&&V.Seal("lavender")==0&&
+            V.HonourTracks().Single(t=>t.Track.Key=="siegel") is {Value:7,Earned:2},"Sieben Schausiegel");
+        foreach(int frame in Page())yield return frame;
+        Must(Ui.HasAction("7 Schausiegel weiter"),"Siegelliste blättert");Ui.AuditPremium();
+        Hit("7 Schausiegel weiter");yield return 0;Hit("7 Schausiegel weiter");yield return 0;
+        Must(!Ui.HasAction("7 Schausiegel weiter")&&Ui.HasAction("7 Schausiegel zurück"),"Letzte Seite der Siegel");Ui.AuditPremium();
+        Shot("schausiegel");
+        // The seal is part of every household's bid at the farm stand.
+        Open("");yield return 0;
+        V.F.Money=350;
+        Must(V.Build("stand",new(0,5)).Ok,"Hofstand");
+        Put("carrot",2);
+        int stall=V.S.Sites.Single(x=>x.Kind=="stand").Id;
+        Open("shop");yield return 0;
+        for(int i=0;i<4&&!Ui.HasAction("Charge carrot 2");i++){Hit("Weiter");yield return 0;}
+        Hit("Charge carrot 2");yield return 0;Hit("Kundengebote");yield return 0;
+        var bids=V.Bids(stall,"carrot",2,1,0);
+        Must(bids.Count==V.Buyers.Count()&&bids.All(b=>b.Seal==3)&&V.Bids(stall,"radish",1,1,0).All(b=>b.Seal==2),"Siegelanteil in den Geboten");
+        Ui.AuditPremium();Shot("siegelgebot");
+        Open("");yield return 0;
+        Slot=3;Must(Save(false),"Speichern mit Siegeln");
+        farm=V;Load(3);yield return 0;ObserveHof();
+        Must(V!=farm&&!Store.Recovered&&V.ShowEntries.Count==8&&V.ShowSeals().Count==7&&ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(farm)),"Siegel nach dem Laden");
+        GD.Print("OK DORFSCHAU LAGER · Sommerschau an Tag 14 mit ",stocked," Chargen in 7 Klassen · 7 Einreichungen über die Seite, ",total," Punkte, sechsmal Gold · Charge ohne Herkunft bleibt außen vor · 7 Schausiegel auf 3 Seiten · Siegelanteil in ",bids.Count," Kundengeboten · gespeichert und geladen");
         Open("");Store=primary;Slot=slot;
     }
 }
