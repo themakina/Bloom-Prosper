@@ -195,8 +195,18 @@ public partial class Main
         Hit("Wasser");yield return 0;
         Must(question.Text=="Muss ich heute gießen?","Wasserfrage");
         var dose=Ui.Widget<LineEdit>("bed.dose.number");
+        void EnterQuestion(string value){
+            question.Text=value;
+            question.EmitSignal(LineEdit.SignalName.TextChanged,value);
+        }
+        EnterQuestion("Reichen 700 ml?");yield return 0;
+        Must(dose.Text=="0,7"&&Ui.HasAction("Gießen bestätigen")&&w.Total==total&&!V.Busy,"Menge im Fragetext");
+        EnterQuestion("700 ml oder 1,2 l?");yield return 0;
+        Must(!Ui.HasAction("Gießen bestätigen")&&!Ui.HasAction("Lokalen Rat fragen")&&!V.Busy,"Unklare Dosis sperrt Bestätigung");
         dose.Text="1,2";dose.EmitSignal(LineEdit.SignalName.TextChanged,dose.Text);yield return 0;
-        Must(Math.Abs(Ui.Widget<HSlider>("bed.dose").Value-12)<.001,"Liter mit Komma");
+        Must(Math.Abs(Ui.Widget<HSlider>("bed.dose").Value-12)<.001&&Ui.HasAction("Gießen bestätigen")&&
+            question.Text=="Muss ich heute gießen?","Manuelle Korrektur mit Dezimalkomma");
+        GD.Print("OK MENGENVORSCHAU · 700 ml im Fragetext, Doppeldeutigkeit gesperrt, manuell auf 1,2 l geändert");
         dose.Text="1,23";dose.EmitSignal(LineEdit.SignalName.TextChanged,dose.Text);yield return 0;
         Must(Ui.InvalidAmount("bed.dose")&&!V.Busy,"Keine ungenaue Eingabe übernehmen");
         GD.Print("OK BEETGESPRÄCH · Texteingabe, Themenwechsel, Dezimalkomma und ungültige Dosis");
