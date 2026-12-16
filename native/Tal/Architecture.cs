@@ -14,6 +14,7 @@ public static partial class Architecture
     // One instance per building, one draw surface per material. The stock belongs to
     // the simulation. A stall only displays the number of items that fit on its table.
     static readonly Dictionary<(string,int),ArrayMesh> cache = new();
+    static readonly Dictionary<ArrayMesh,Vector2[]> soles=[];
     static Mesh? lantern;
     public static Node3D Model(string kind,int stock=0,string crop="")
     {
@@ -51,8 +52,10 @@ public static partial class Architecture
             }
             mesh=b.Finish();
             cache[(kind,variation)]=mesh;
+            soles[mesh]=b.Sole();
         }
         var model=new MeshInstance3D{ Name=kind, Mesh=mesh };
+        bases.Add(model,soles[mesh]);
         if(kind=="glass")SlidingDoor(model);
         if(kind=="pump")SightGauge(model);
         if(kind is "lamp" or "lantern"){

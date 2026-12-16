@@ -25,6 +25,37 @@ public partial class Main
         GD.Print("OK REGENDACH · 24 Drehungen, First und beide Traufen, freier Vorplatz");
     }
 
+    void GroundChecks(Site glass)
+    {
+        var scene=World.GetChildren().OfType<Landscape>().Single().Contacts;
+        var front=glass.Shape.World(0,Architecture.GlassDepth*.5+.32);
+        Must(scene.At(new((float)front.Item1,0,(float)front.Item2))>100,"Kontakt an der Eingangsstufe");
+
+        using var field=new GroundContact();
+        using var material=new ShaderMaterial();
+        var model=Architecture.Model("glass");
+        try{
+            var dict=new Dictionary<int,(Node3D,string)>{{glass.Id,(model,"")}};
+            model.Position=new(2,0,3);
+            model.RotationDegrees=new(0,-45,0);
+            field.Update(dict,material);
+            Vector3 At(float x,float z)=>model.Transform*new Vector3(x,0,z);
+            int baseShadow=field.At(At(0,2.21f));
+            int threshold=field.At(At(0,2.42f));
+            Must(baseShadow>100&&threshold<baseShadow&&threshold>0&&field.At(At(0,2.92f))==0&&
+                field.At(At(-2.39f,0))>100,"Schräger Sockel und auslaufender Schatten");
+            field.Update(dict,material);
+            Must(field.Revision==1,"Unveränderte Grundrisse erneut gezeichnet");
+            var old=At(-2.39f,0);
+            model.Position+=new Vector3(12,0,0);
+            field.Update(dict,material);
+            Must(field.At(old)==0&&field.At(At(-2.39f,0))>100,"Schatten nach dem Versetzen");
+            dict.Clear();field.Update(dict,material);
+            Must(field.At(At(-2.39f,0))==0,"Schatten nach dem Entfernen");
+        }finally{model.Free();}
+        GD.Print("OK SOCKEL · Stufe und Fundament am gedrehten Gewächshaus, Auslauf, Versetzen und Entfernen");
+    }
+
     IEnumerable<int> RainMorningChecks()
     {
         LoadWorld(Example());
@@ -32,6 +63,7 @@ public partial class Main
         yield return 0;
         var glass=V.S.Sites.Single(b=>b.Kind=="glass");
         RoofChecks(glass);
+        GroundChecks(glass);
         Hit("Feuchte am Beet");yield return 0;
         Must(Frozen&&Panel=="nature"&&Ui.MeasuredSite==glass.Id&&Ui.HasAction("Gießen bestätigen")&&!V.Busy,
             "Aus der normalen Kamera direkt zum richtigen Beet");

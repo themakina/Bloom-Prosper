@@ -13,6 +13,7 @@ public partial class Landscape
         uniform sampler2D fibres : repeat_enable,filter_linear_mipmap;
         uniform sampler2D living_soil : filter_linear,repeat_disable;
         uniform sampler2D cover : repeat_disable,filter_linear;
+        uniform sampler2D footing : repeat_disable,filter_linear;
         uniform sampler2D sod_colour : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D sod_normal : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D sod_rough : repeat_enable,filter_linear_mipmap;
@@ -121,6 +122,11 @@ public partial class Landscape
                 NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(impact.x,0.,impact.y,0.)).xyz*(film*bp_weather.y));
             }
             c=mix(c,vec3(.285,.391,.453),film*(.18+.56*glint));
+            if(max(abs(p.x),abs(p.y))<36.){
+                float base=texture(footing,p/72.+.5).r;
+                c*=1.-base*(.34+.08*water);
+                film*=1.-.56*base;
+            }
             ALBEDO=OUTPUT_IS_SRGB?c:pow(max(c,vec3(0.)),vec3(2.2));
             SPECULAR=.092+.084*water+.26*film;
             ROUGHNESS=mix(.59+.39*rough-.14*water,.146,film);

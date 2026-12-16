@@ -308,6 +308,7 @@ public partial class WorldView : Node3D
             if(b.Kind is not ("path" or "fence"))model.RotationDegrees=new(0,-b.Degrees,0);
             AddChild(model);view[b.Id]=(model,key);
         }
+        land.GroundShadows(view);
         if(v.Pump is {} station){
             intakeId=station.Id;
             gauge=view[station.Id].model.GetNode<MeshInstance3D>("Pegel");

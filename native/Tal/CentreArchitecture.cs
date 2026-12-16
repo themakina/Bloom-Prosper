@@ -6,7 +6,9 @@ public static partial class Architecture
 {
     internal static Node3D Tub(Site b,int season){
         var m=new Builder();m.GardenStock(b.Display!,season);
-        return new MeshInstance3D{Mesh=m.Finish(),Name="Kübel"};
+        var model=new MeshInstance3D{Mesh=m.Finish(),Name="Kübel"};
+        bases.Add(model,m.Sole());
+        return model;
     }
     sealed partial class Builder
     {

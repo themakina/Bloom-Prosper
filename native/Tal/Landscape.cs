@@ -363,6 +363,7 @@ public partial class Landscape : Node3D
         foreach(var material in finishes)material.Dispose();
         finishes.Clear();
         cover?.Dispose();
+        Contacts.Dispose();
     }
 
     ShaderMaterial Finish(string code,Texture2D? texture=null)
@@ -768,7 +769,9 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
     // planting restrictions still come from the simulation. No per-frame rebuild.
     readonly MeshInstance3D garden=new(){Name="Hofboden",CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
     Relief? shown;
-    Material groundFinish=null!;
+    internal readonly GroundContact Contacts=new();
+    ShaderMaterial groundFinish=null!;
+    internal void GroundShadows(Dictionary<int,(Node3D model,string state)> view)=>Contacts.Update(view,groundFinish);
 
     // Matching edge positions, texture coordinates and triangle winding keep the
     // permanent surroundings joined to the independently replaceable inner mesh.
