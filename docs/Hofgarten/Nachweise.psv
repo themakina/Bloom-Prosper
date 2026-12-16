@@ -262,3 +262,5 @@ rasen7|TalCore/GroundCare.cs|TalTests/HabitatTests.cs|Kern|OK RASEN ·|LawnTests
 schein7|Tal/VillageArchitecture.cs|Tal/GardenChecks.cs|Mobilspiel|OK FENSTERSCHEIN ·|GardenViews
 speicher9|Tal/PlantCounsel.cs|Tal/ResponseChecks.cs|Morgenspiel|OK RESERVE ·|ResponseChecks
 ende7|Tal/Main.cs|Tal/Main.cs|Mobilspiel|OK GRAFIKENDE ·|FinishExit
+luft11|Tal/BloomAtmosphere.cs|Tal/WeatherChecks.cs|Spiel|OK BLOOM ATMOSPHERE ·|WeatherChecks
+vogel11|Tal/RidgeBirds.cs|Tal/WeatherChecks.cs|Spiel|OK SPERLINGE ·|WeatherChecks

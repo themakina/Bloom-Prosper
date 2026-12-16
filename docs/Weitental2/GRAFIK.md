@@ -10,13 +10,17 @@ Im Vordergrund erkennt man im Gegenlicht einzelne feuchte Glasscheiben, hellere 
 
 **Vergleich im Spiel.** Dieselbe Perspektive und Uhrzeit zuerst unter gleichen Bedingungen prüfen. Anschließend Kamera drehen, an eine nasse Stelle herangehen, den Hof wechseln und zusätzlich einen Weg im Dorf, eine Warenauslage und ein bewachsenes Ufer betrachten. Auf wandernden Schatten, Durchlicht, Lufttiefe, Kontakt am Boden, Materialunterschiede und Lesbarkeit achten. Die Wirkung soll auch im Regen, bei flacher Abendsonne, bei bedecktem Himmel und im Winter zur jeweiligen Situation passen. Abweichende Blickrichtungen, Bepflanzung, Bebauung und Kontostände sind Teil der Simulation.
 
+**Bloom Atmosphere.** Das [Mikroklima](../../native/Tal/BloomAtmosphere.cs) liefert je drei Meter Höhe, Verdunstung, Windschutz und Feuchte. Morgens kühlen Oberflächen ab. Bei ausreichend feuchter Luft entsteht Tau, bei Kälte Reif. Auf den Wegen bleiben Pfützen in Vertiefungen länger sichtbar. Der Wasserfilm und die Feuchte im Beet sind getrennt. Das Modell verändert den Vorrat nicht.
+
+Für die [Lichtstrahlen](../../native/Tal/LensPass.cs) wird die Luft über dem Gelände bis zum sichtbaren Objekt abgetastet. Das [Höhenfeld](../../native/Tal/WaterLight.cs) unterscheidet Dächer und luftdurchlässige Kronen. Auf Ultra+ prüfen bis zu elf Schritte die Lichtwege mit dem Wind der Blätter. Die Spiegelbilder sind eine Näherung aus der Nachbarschaft und dem Himmel. [Vergleich und offene Sichtprüfung](TESTING.md#windows-und-offene-abnahmen).
+
 ## Spielstand und Vergleichsszene
 
 Bei **Neues Spiel** beginnst du mit 576 m², einer einfachen Unterkunft, Brunnen, Handwerkzeug, vier Radieschen- und zwei Möhrensamen sowie 32 €. Der [Sommergarten](../../native/Tal/Schaugarten.bloomtal) ist ein eigener Hof. Er wurde mit regulären Aufträgen, Ernteverkäufen und Pflege in Welt 263 erspielt. **F2 → Schaugarten testen** speichert den bisherigen Hof und verlangt einen freien Platz. Bei einem Schreibfehler bleibt der Wechsel gesperrt.
 
 [ShowGarden](../../native/TalTests/ShowGarden.cs) entwickelt den Garten von Tag 38 bis zum Sommer weiter. [VisualBenchmark](../../native/Tal/VisualBenchmark.cs) verwendet für wiederholbare Messungen weiterhin die kleinere Referenzanlage. Wetter, Blick und Uhrzeit sind dort fest vorgegeben. Die gesonderte Sommerprobe lädt den mitgelieferten Spielstand.
 
-Im Entwicklungsstand öffnet sich die Kamera über dem nassen Freiland und dem trockenen Gewächshaus. Die [Startkamera](../../native/Tal/ReferenceFarm.cs) steht 14,85 m vom Blickziel entfernt. **Pflanze ansehen** rückt die Pflanze in die Mitte. [Die Nahsicht](../../native/Tal/CameraRig.cs) blendet davorliegende Teile des Gewächshauses vorübergehend aus. Prüfe bei der Tomate den Wasserbedarf am Standort, gib eine Teilmenge und vergleiche dann mit dem vollständigen Bedarf. Für jeden Prozentpunkt Bodenfeuchte gibt es eine gemeinsam genutzte Materialstufe. [Pflanzensignale](../../native/Tal/PlantSignals.cs) steuern die allmähliche Entlastung der Blätter. [Hand und Kanne](../../native/Tal/WaterMotion.cs) zeigen den laufenden Vorgang, während der Kern das Wasser bei Abschluss einmal verbucht.
+Im Schaugarten öffnet sich die Kamera über dem nassen Freiland und dem trockenen Gewächshaus. Die [Startkamera](../../native/Tal/ReferenceFarm.cs) steht 14,85 m vom Blickziel entfernt. **Pflanze ansehen** rückt die Pflanze in die Mitte. [Die Nahsicht](../../native/Tal/CameraRig.cs) blendet davorliegende Teile des Gewächshauses vorübergehend aus. Prüfe bei der Tomate den Wasserbedarf am Standort, gib eine Teilmenge und vergleiche dann mit dem vollständigen Bedarf. Für jeden Prozentpunkt Bodenfeuchte gibt es eine gemeinsam genutzte Materialstufe. [Pflanzensignale](../../native/Tal/PlantSignals.cs) steuern die allmähliche Entlastung der Blätter. [Hand und Kanne](../../native/Tal/WaterMotion.cs) zeigen den laufenden Vorgang, während der Kern das Wasser bei Abschluss einmal verbucht.
 
 [Auftreffen und Versickern](../../native/Tal/Infiltration.cs) richten sich nach dem Wasserstrahl. Nach einem Abbruch vor dem Ausgießen bleibt die Bodenreserve erhalten. Auch beim Nachfüllen und Zurückgeben von Wasser folgen Handgriffe, Strahlrichtung und Pegelsäule dem laufenden Auftrag. Die Wasserfläche in der geneigten Kanne bleibt waagerecht. Die [Brause](../../native/Tal/WaterMotion.cs) hat 17 Öffnungen. Strahl, Spritzer und nasse Stelle folgen dem Relief am Auftreffpunkt.
 
@@ -85,7 +89,7 @@ Mipmaps und GPU-Kompression gehören zum Import. Hochauflösende Paare für Rind
 | Hoch | Regenringe | 100 % · 2× |
 | Sehr hoch | Feinwellen | 100 % · 4× |
 | Ultra | Feinwellen | 100 % · 4× |
-| Ultra+ | Feinwellen | 120 % · 4× |
+| Ultra+ | Feinwellen | 100 % unter Compatibility, 120 % unter Vulkan · 4× |
 
 Die Dichte ist ein Budget nach den Geländemasken. Die konkreten Werte sind einstellbare Ausgangspunkte. Die Richtung der Schatten folgt der Uhr. Am Abend sinkt die direkte Lichtenergie. Wolken dämpfen das Licht. Die Beetoberfläche unterscheidet 101 Feuchtestufen. Der letzte Gießfleck trocknet mit der Spielzeit ab. Der Kern bilanziert auch Zentiliter. Die artspezifische Gießentscheidung bleibt unabhängig von Farbe und Rauheit. Flächen für Wege und Bauten verdrängen dekorative Grasbüschel. Ufersteine, Wellen und flache Zonen liegen an der tatsächlichen Uferkontur. Die Tiefenwirkung ist eine Annäherung. Die Spiegelung des gesamten Dorfes wird nicht berechnet.
 

@@ -6,13 +6,13 @@
 
 - **Quellcode.** Verwende den [aktuellen Stand von main](https://github.com/themakina/Bloom-Prosper/commits/main/). Das [Godot-Projekt](native/Tal/project.godot) nutzt [TalCore](native/TalCore) und [Bloom.Core](native/Core). Die [Architekturübersicht](ARCHITECTURE.md) führt zu den zuständigen Dateien.
 - **Spielbare Version.** [Windows-Download und Prüfsumme](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Änderungen je Version](CHANGELOG.md). Der Quell-Tag bezeichnet die freigegebenen Dateien. `main` kann bereits weitere Änderungen enthalten.
-- **Prüfstand 0.2.0.30.** Der [Sommermorgen](docs/Weitental2/TESTING.md) ist Entwicklungsstand. Die [Windows-Veröffentlichung](https://github.com/themakina/Bloom-Prosper/releases/latest) bleibt bei 0.2.0.29. Der neue Export ist für die lokale Abnahme bestimmt.
+- **0.2.0.30** · Zum [Windows-Paket](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) gehören die [Prüfnachweise](docs/Weitental2/TESTING.md) und die SHA-256 im Release.
 
 ## Wo weiterarbeiten?
 
 **Sommermorgen nach Regen** · Über **F2 → Schaugarten testen** an Tag 74 die Feuchteanzeige am Gewächshaus öffnen. Die Wiese hat 75 % Feuchte, die Tomate unter Glas 25 %. **Pflanze ansehen** bringt das Beet in Nahsicht. Die volle Gabe von 3,5 l hebt die Feuchte auf 60 % und lässt 0,5 l in der Kanne. Pflanzenrat, Sitzplatzwahl und Morgenrunde sind ohne Modell spielbar.
 
-Die [Windows-Proben](docs/Weitental2/TESTING.md) umfassen Gießen, Mähen, Abbruch, Neustart am Markt, zwei Originalspielstände aus 0.2.0.29 und die Bedienung bei ausbleibender Modellantwort. Das neue Fensterlicht verwendet unter Compatibility dieselbe Lichtart wie die Straßenlampen. Vulkan Mobile beendet beide Starts regulär. Compatibility bleibt Standard.
+Die [Windows-Proben](docs/Weitental2/TESTING.md) umfassen Gießen, Mähen, Abbruch, Neustart am Markt, zwei Originalspielstände aus 0.2.0.29 und die Bedienung bei ausbleibender Modellantwort. Das neue Fensterlicht verwendet unter Compatibility dieselbe Lichtart wie die Straßenlampen. Vulkan Mobile beendet beide Starts regulär. Compatibility bleibt Standard. Mit `Spieltest.ps1 -Grafik` lassen sich alle sechs Profile im entpackten Spiel prüfen.
 
 Im [Materialkatalog](native/Tal/Haven/Katalog.psv) stehen die 29 Textursätze, sieben Modelle und drei Himmelskarten. Die [Abdeckung je Objektgruppe](docs/Weitental2/GRAFIK.md#poly-haven-in-der-spielwelt) nennt die verbleibenden Unterschiede. Für die persönliche Abnahme [Schaugarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) und eigenen Hof bei gleichem Wetter vergleichen. Besonders auf Blattlicht, Lesbarkeit unter Glas, Arbeitshaltung und Fernübergänge achten. [Offene Prüfungen](TECHNICAL_DEBT.md) · [Roadmap](ROADMAP.md)
 

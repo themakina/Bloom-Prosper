@@ -29,7 +29,7 @@ TQ-27|121|Freigabe von Fachlogik, Speicherung, Integration, Bedienung, Darstellu
 TQ-28|113|Technische Verbesserungen mit sichtbarer Weiterentwicklung koppeln.|Spielbarer Schaugarten verbindet Anzeige, Speicherung und Spielablauf.
 TQ-29|115|Geprüfte Funktionsgruppen als gemeinsame Entwicklungsstände ausliefern.|Spielbare Pakete bündeln. Gezielte Nachweise, knapper Bericht und risikogerechte Regression. Keine Medienpakete.
 TQ-30|121|Qualität, Spielbarkeit und Erweiterbarkeit über mehrere Jahrzehnte priorisieren.|Langzeitbeispiele sind Teilnachweise. Große Vollwelt offen.
-GQ-01|101|Realistische zeitgenössische 3D-Grafik mit Spielmechaniken weiterentwickeln.|Erster Verbund aus Landschaft, Profilen und Spielstand.
+GQ-01|101|Realistische zeitgenössische 3D-Grafik mit Spielmechaniken weiterentwickeln. Auf Ultra+ mit der Konzeptvisualisierung Sommermorgen und weiteren regulären Orten vergleichen. Messdaten und Sichtprüfung getrennt ausweisen.|Erster Verbund aus Landschaft, Profilen und Spielstand.
 GQ-02|101|Eigenständige Gegenwart mit gewachsenem und neuem deutschem Ortsbild bewahren.|Eigene vorhandene Architektur erhalten. Keine fremden Spielressourcen.
 GQ-03|120|Szenen, Renderer, Bildqualität, Schatten, CPU, Speicher und sichtbare Schwächen vergleichen.|Sechs echte Perspektiven. GPU und VRAM unbekannt.
 GQ-04|120|Compatibility, Forward+ und Mobile am gleichen Hof untersuchen. Rückfälle erkennen.|OpenGL mit sechs Ortsvergleichen und 24 Wechseln geprüft. Forward+ erreichte mit Lavapipe die sechs Gartenperspektiven, blieb beim Beenden hängen. Mobile und Zielhardware offen.

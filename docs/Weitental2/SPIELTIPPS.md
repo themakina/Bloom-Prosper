@@ -22,7 +22,7 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 
 [Eigene Terrasse bauen](#eine-terrasse-anlegen) · [Wann muss ich trotz Regen gießen?](#wann-muss-ich-trotz-regen-gießen)
 
-**In Entwicklung** · Am Morgen nach dem Regen steht die Tomate unter Glas trocken. Klicke über dem Gewächshaus auf **Prüfen**. Die Wiese hat 75 % Feuchte, die Tomate 25 %. Das Dach hält den Regen ab. Bis zur Mindestfeuchte von 60 % fehlen ihr 3,5 l.
+Am Morgen nach dem Regen steht die Tomate unter Glas trocken. Klicke über dem Gewächshaus auf **Prüfen**. Die Wiese hat 75 % Feuchte, die Tomate 25 %. Das Dach hält den Regen ab. Bis zur Mindestfeuchte von 60 % fehlen ihr 3,5 l.
 
 Klicke alternativ auf die Pflanze und wähle **Rat & Gießen**. Frage „Warum hängt meine Tomate?“ oder „Wann habe ich zuletzt gegossen?“. Mit **Pflanze ansehen** kommst du bis ans Beet. Störende Scheiben und Rahmen geben beim Heranzoomen die Sicht frei.
 
@@ -94,7 +94,7 @@ Entwürfe bleiben nach dem Loslassen bearbeitbar. Bei einem Menüwechsel lässt 
 
 ### Eine Terrasse anlegen
 
-**In Entwicklung** · Über **B → Gartenterrasse → Sitzplatz gestalten** probierst du in 3D aus, was auf deinen Hof passt. Gib zum Beispiel „pflegeleichter Sitzplatz“, „schattiger Sitzplatz mit Pflaster und Licht“ oder „Sitzplatz für 2 Personen ohne Pflaster und Licht“ ein. **Wunsch prüfen** zeigt dir passende Entwürfe. **Weitere Lage** wechselt den Standort. Der Hausweg berücksichtigt Umwege um Zäune. Der Schattenanteil gilt vor dem Bau. Schau dir den Preis, den restlichen Kassenstand und das Material an. Für den Abendplatz zählt eine gelagerte Hofleuchte mit. Erst **Jetzt bauen** verbraucht Geld und Material.
+Über **B → Gartenterrasse → Sitzplatz gestalten** probierst du in 3D aus, was auf deinen Hof passt. Gib zum Beispiel „pflegeleichter Sitzplatz“, „schattiger Sitzplatz mit Pflaster und Licht“ oder „Sitzplatz für 2 Personen ohne Pflaster und Licht“ ein. **Wunsch prüfen** zeigt dir passende Entwürfe. **Weitere Lage** wechselt den Standort. Der Hausweg berücksichtigt Umwege um Zäune. Der Schattenanteil gilt vor dem Bau. Schau dir den Preis, den restlichen Kassenstand und das Material an. Für den Abendplatz zählt eine gelagerte Hofleuchte mit. Erst **Jetzt bauen** verbraucht Geld und Material.
 
 Wähle **B → Gartenterrasse** und klicke auf eine freie Fläche von **4 × 3 m**. Halte den markierten Zugang frei. Mit **R** drehst du die Vorschau um 90°. Für eine genauere Ausrichtung ziehst du den goldenen Griff oder gibst den Winkel ein.
 
@@ -110,7 +110,7 @@ Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerk
 
 **Selbst bauen** · Wähle beim Schuppen **Eigenbau** und stecke den Standort ab. Öffne an der Baustelle „Material prüfen“. Wechsle zwischen „Nächster Schritt“ und „Gesamtbau“. Gib unter „Rücklage“ ein, wie viel Geld nach der Bestellung bleiben soll. Bei 32 € Guthaben und 12 € Rücklage werden höchstens 20 € verplant. Der Vorschlag folgt der Montagefolge bis zum ersten unvollständigen Schritt. Ein Teilkauf ist möglich.
 
-**In Entwicklung** · Hast du mehrere Baustellen, öffne **Material prüfen → Baustellen vergleichen**. Mit **Zuerst versorgen** änderst du die Reihenfolge der Vorschau. Lagerteile, Lieferungen, Regalbestand und Rücklage zählen jeweils einmal. Wechsle zurück zum **Einzelbedarf**, bevor du die Bestellung bestätigst.
+Hast du mehrere Baustellen, öffne **Material prüfen → Baustellen vergleichen**. Mit **Zuerst versorgen** änderst du die Reihenfolge der Vorschau. Lagerteile, Lieferungen, Regalbestand und Rücklage zählen jeweils einmal. Wechsle zurück zum **Einzelbedarf**, bevor du die Bestellung bestätigst.
 
 Mit „Bestellung prüfen“ öffnest du den Fachmarkt. Dort lassen sich die Mengen ändern. Erst „Direkt bestellen“ bucht Geld. Die Rücklage gilt für diese Bestellung. Transport, weitere Käufe und der eigene Marktwagen haben getrennte Kosten und Grenzen. Deine persönliche Liste bleibt erhalten. Hole die Ware ab, bringe vorhandene Teile vom Hof und montiere am Bauplatz.
 
@@ -142,7 +142,7 @@ Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kosten
 
 **Morgenrunde** · Öffne im Arbeitsplan **Morgenrunde** und vergleiche den Pflegebedarf mit dem Vorrat. Prüfe den Weg und die Rücklage, bevor du den Auftrag erteilst. Für eine Auswahl kannst du mit **Z** mehrere Beete als Zone speichern. Mit dem Speichern allein beginnt keine Arbeit.
 
-**In Entwicklung** · Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Auswahl berücksichtigt Pflegeprofil, Wetter, Frist und Haltbarkeit der Ware. Wähle **Dringend**, **Pflege** oder **Kurzer Weg**. Bei einer Ernte zählt der Rückweg zum Lager mit. Klicke auf eine Zeile, um den Weg und die erwartete Ankunft zu sehen. Die Pfeile ändern die Reihenfolge. Eine lokale Empfehlung ist beim gespeicherten Hofprofil optional. **Schritt 1 starten** gibt nur die erste Zeile frei. Nach einer Lieferung bringt dich **Heute fortsetzen** zur aktualisierten Auswahl. Diese Reihenfolge gilt für den laufenden Tag bis zum Neuladen.
+Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Auswahl berücksichtigt Pflegeprofil, Wetter, Frist und Haltbarkeit der Ware. Wähle **Dringend**, **Pflege** oder **Kurzer Weg**. Bei einer Ernte zählt der Rückweg zum Lager mit. Klicke auf eine Zeile, um den Weg und die erwartete Ankunft zu sehen. Die Pfeile ändern die Reihenfolge. Eine lokale Empfehlung ist beim gespeicherten Hofprofil optional. **Schritt 1 starten** gibt nur die erste Zeile frei. Nach einer Lieferung bringt dich **Heute fortsetzen** zur aktualisierten Auswahl. Diese Reihenfolge gilt für den laufenden Tag bis zum Neuladen.
 
 **Gartenroute** · Gib mehrere Gartenarbeiten in Auftrag und öffne mit **U → Gartenroute** die Karte. Die Uhr hält an. Wähle eine Nummer im Gelände. Mit „Früher“ oder „Später“ tauschst du gleichartige Arbeiten. Ein begonnenes Ziel bleibt fest. „Auslassen“ entfernt den ausgewählten Auftrag aus dem Entwurf. Die Vorschau zeigt Brunnenstopps, Liter, Weg und geschätzte Zeit. **Kürzere Route suchen** schlägt nur eine schnellere Folge vor. Du kannst sie übernehmen oder mit Esc verwerfen.
 

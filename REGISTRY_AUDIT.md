@@ -1,17 +1,17 @@
 # Registerprüfung · 0.2.0.30 · 2026-12-16
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/ac918f609bdd9a8e11df75063bb6a1bd4c9b826b818d2ee0fd61a8575c08b743...b22ca5513167ade99224906bcce23bd19fe0406ecbb237752b08641060b1f07b) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/fe4fa8a9c60d2cc8cccc2c62db986ff8367b6aefc3f6bb470d194ee47cbf618b) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-0.2.0.30.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/ac918f609bdd9a8e11df75063bb6a1bd4c9b826b818d2ee0fd61a8575c08b743...be486e7a7892327d62b0f25e1285cb43854dedf7db418ddb48f400d6afce3838) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/78f2def1db69895cdc4647386179c0dca13eb057b346abaf090df0152479a130) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-0.2.0.30.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 326 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 328 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.29 | 0.2.0.30 |
 |---|---:|---:|
-| Roslyn-Einträge | 3691 | 4210 |
+| Roslyn-Einträge | 3691 | 4231 |
 | Eigene Unterfunktions-IDs | 164 | 168 |
 | Themen mit eigener Untergliederung | 58 | 59 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · Verschiebung 9, geändert 236, neu 519, verschoben und geändert 1, Überarbeitet 15. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · Verschiebung 9, geändert 236, neu 540, verschoben und geändert 1, Überarbeitet 16. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 

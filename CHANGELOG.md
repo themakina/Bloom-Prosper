@@ -6,11 +6,11 @@
 
 ## 0.2.0.30 · Vom ersten Blatt zur Frucht
 
-**In Entwicklung** · Der [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/latest) enthält weiterhin den Sommergarten aus 0.2.0.29.
+[Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) · [Spielanleitung](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.30/WEITENTAL.md) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.30/docs/Weitental2/TESTING.md)
 
 - Im Schaugarten beginnt ein Sommermorgen nach Regen. Die Wiese ist feucht, unter Glas braucht die Tomate noch 3,5 Liter. Beim Gießen tritt deine Figur durch die Schiebetür. Du siehst, wie der Pegel in der Kanne sinkt, die Erde nachdunkelt und sich die Blätter nach und nach aufrichten.
 - Tomatenrispen hängen an gebundenen Trieben, Kopfsalat bildet gefaltete Herzen und Kürbisse liegen mit gerippter Schale auf den Furchen. **Pflanze ansehen** bringt dich auch durch das Gewächshaus an die Blätter heran.
-- Morgendunst liegt über Gras, Klee und Wiesenblüten. Sonnenlicht fällt zwischen Blättern hindurch und betont die Wölbung der Dachziegel. Im Teich spiegelt sich die Bebauung. Nach Regen tropfen die Rinnen und auf nassen Wegen bleiben kurz Fußspuren zurück.
+- Morgendunst liegt über Gras, Klee und Wiesenblüten. Wolken und bewegte Baumkronen brechen das Licht. Auf Hof und Gasthaus landen Sperlinge. Nach Regen spiegeln sich Gebäude und Himmel im Wasser. Schatten und Wind beeinflussen, wie schnell die Wege wieder trocknen.
 - Wähle **Rasen mähen**. Klicke für einen Quadratmeter oder ziehe eine Fläche auf der eigenen Wiese auf. Die Figur arbeitet in Bahnen. Schnittgut bleibt als Mulch liegen. Bereits gemähte Bereiche bleiben beim Abbrechen und Laden erhalten.
 - An der roten Gartenhütte erkennst du einzelne Schieferreihen. Glasscheiben, nasse Wege und Wasser spiegeln den Morgenhimmel. Im Dorf haben Balkone, Markisen und Fenster mehr Tiefe. Im Fachmarkt stehen Tonkübel, Spaten und Pflanzgut mit Artmotiven.
 - Im Grafikmenü gibt es sechs Profile bis **Ultra+** und 30 Einzelwerte. **Forward-Plus.cmd** startet das Spiel optional mit Vulkan. Der normale Start verwendet weiterhin Compatibility.

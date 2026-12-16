@@ -4,7 +4,7 @@
 
 ## Nächste Ziele für Grafik und Spielgefühl
 
-Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist spielbar. Im Entwicklungsstand gibt es vier Wuchsvarianten je Beetkultur. Im Schaugarten lassen sich Wiese und Beet unter Glas nach Regen direkt vergleichen. Im Freiland stehen alle drei Leitkulturen erntereif im Blickfeld.
+Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist spielbar. Es gibt vier Wuchsvarianten je Beetkultur. Im Schaugarten lassen sich Wiese und Beet unter Glas nach Regen direkt vergleichen. Im Freiland stehen alle drei Leitkulturen erntereif im Blickfeld.
 
 1. **Formen und Maßstab.** Kopfsalat, Kürbis und Tomate aus normaler Kamerahöhe und nach erneutem Laden beurteilen. Aus Arbeitsabstand Möhren und Radieschen am Laub unterscheiden. Bei Tomaten und Erdbeeren die Fruchtstiele und den Wechsel in die Fernansicht prüfen. Danach Hülsenfrüchte, Geräte und Gebäude vergleichen.
 2. **Oberflächen und Licht.** Den Morgendunst über dem Gras und das Blattlicht unter Glas aus der normalen Kamera beurteilen. Nach dem Gießen auf den Rand der feuchten Furche, Abdrücke im Pflaster und die Schatten an der Tür achten. Im Gegenlicht Dachpfannen, Fenster und Spiegelbild am Teich prüfen.
