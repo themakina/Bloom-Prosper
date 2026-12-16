@@ -307,3 +307,14 @@ weltmenue31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMENÜ ·|Audit
 weltmarke31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMARKE ·|WorldChecks
 personen31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK PERSONEN ·|AuditPerson
 pause31|Tal/SeatMotion.cs|Tal/WorldChecks.cs|Griffspiel|OK PAUSE ·|WorldChecks
+nachfrage31|TalCore/DemandPulse.cs|TalTests/WorldDecisionTests.cs|KIkern|OK TAGESNACHFRAGE ·|Economy
+nachbarn31|TalCore/NeighbourFarms.cs|TalTests/WorldDecisionTests.cs|KIkern|OK NACHBARBETRIEBE ·|World
+tour31|TalCore/DispatchPlanner.cs|TalTests/WorldDecisionTests.cs|KIkern|OK VERKAUFSTOUR ·|Logistics
+prognose31|TalCore/SiteOutlook.cs|TalTests/WorldDecisionTests.cs|KIkern|OK BEETPROGNOSE ·|Atmosphere
+aussprache31|TalCore/Reconciliation.cs|TalTests/WorldDecisionTests.cs|KIkern|OK AUSSPRACHE ·|Social
+sprechstunde31|TalCore/PlantTriage.cs|TalTests/WorldDecisionTests.cs|KIkern|OK PFLANZENSPRECHSTUNDE ·|Botany
+hofrat31|TalCore/SituationAdvice.cs|TalTests/WorldDecisionTests.cs|KIkern|OK HOFRAT-AUSWAHL ·|Advisor
+gewohnheit31|TalCore/DecisionMemory.cs|TalTests/WorldDecisionTests.cs|KIkern|OK ENTSCHEIDUNGSGEDÄCHTNIS ·|Memory
+auftrag31|TalCore/ModelAdvice.cs|TalTests/WorldDecisionTests.cs|KIkern|OK MODELLAUFTRÄGE ·|Protocol
+module31|TalCore/BloomFramework.cs|TalTests/IntelligenceTests.cs|KIkern|OK MODULREGISTER ·|Run
+kimodule3d31|Tal/DayPlanner.cs|Tal/MindDeskChecks.cs|KIspiel|OK KI-MODULE 3D ·|MindDeskChecks

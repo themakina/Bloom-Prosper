@@ -97,6 +97,8 @@ public sealed partial class Valley
     public int WellYield=>DryRule==0?100:S.Dry?.Yield??100;
     public int WellAtDawn=>S.Dry?.Well??DryLedger.Quota;
     public int RegionalShortage=>S.Dry?.Gap??0;
+    // Ab dieser Lücke zählt eine Übergabe an einen Haushalt als Lieferung in der Knappheit.
+    public bool TightSupply=>RegionalShortage>=DryLedger.Tight;
     public bool DryAftermath=>S.Dry is {Rule:>0} d&&d.Stage==0&&(d.Yield<100||d.Gap>0);
     public IReadOnlyList<DryEpisode> DryHistory=>S.Dry?.Past??(IReadOnlyList<DryEpisode>)Array.Empty<DryEpisode>();
     public decimal WaterPaid=>S.Dry?.Paid??0;
@@ -149,6 +151,8 @@ public sealed partial class Valley
     public static string TrustName(int trust)=>trust switch{
         <=-5=>"verstimmt",<0=>"abgekühlt",<3=>"neutral",<7=>"verbunden",_=>"eng verbunden"};
     public int StandCeiling(int buyer,string good)=>StandPricing.AgreementCap(Favorite(buyer,good))+LoyaltyBound(buyer);
+    // Stufe und Treueaufschlag aus dem Kundenbuch der Hofchronik, leer bei Laufkundschaft.
+    string Patronage(int id)=>PatronOf(id)?.Tier(F.Day) is int tier and >0?$", {Patron.Names[tier]} +{Loyalty(id)} %":"";
     // Stimmung eines Haushalts am heutigen Tag. Sie erklärt, wohin sich das Vertrauen bewegt.
     public string Mood(int id)
     {
@@ -403,9 +407,11 @@ public sealed partial class Valley
 
         int best=people.Count==0?0:people.Max(p=>Trust(p.Id)),worst=people.Count==0?0:people.Min(p=>Trust(p.Id));
         links.Add(new("relations","Veränderte Geschäftsbeziehungen",
-            !on?"Vertrauen ohne Wirkung":string.Join(" · ",people.Select(p=>$"{p.Name} {TrustName(Trust(p.Id))}{(TrustBonus(p.Id)!=0?$" {TrustBonus(p.Id):+0;-0} %":"")}")),
+            on?string.Join(" · ",people.Select(p=>$"{p.Name} {TrustName(Trust(p.Id))}{(TrustBonus(p.Id)!=0?$" {TrustBonus(p.Id):+0;-0} %":"")}{Patronage(p.Id)}")):
+                string.Join(" · ",people.Where(p=>Patronage(p.Id)!="").Select(p=>p.Name+" "+Patronage(p.Id)[2..]).Prepend("Vertrauen ohne Wirkung")),
             !on?0:worst<=-5?3:worst<0?2:best>=3?1:0,
-            on?"Vertrauen verändert, wie viel ein Haushalt am Hofstand und an der Haustür zu zahlen bereit ist, um bis zu 10 % nach oben oder unten. Ohne neue Knappheit klingt es alle fünf Tage um einen Punkt ab.":off,
+            (on?"Vertrauen verändert, wie viel ein Haushalt am Hofstand und an der Haustür zu zahlen bereit ist, um bis zu 10 % nach oben oder unten. Ohne neue Knappheit klingt es alle fünf Tage um einen Punkt ab.":off)+
+                " Die Treue der Stammkunden aus der Hofchronik kommt hinzu.",
             "Beliefere in der nächsten Knappheit zuerst die Haushalte, die dir wichtig sind. Wer dir vertraut, bietet auch danach mehr.",
             "buyers",!on?"ohne Wirkung":best==0&&worst==0?"neutral":worst==best?$"{best:+0;-0} %":$"{worst:+0;-0} bis {best:+0;-0} %"));
 

@@ -208,7 +208,9 @@ public partial class Main
         Must(Panel=="build"&&Plan=="shed"&&V.F.Money==32&&V.S.Sites.All(t=>t.Kind!="shed"),"Schuppen planen ohne Kapital");
         Hit("Mehr");yield return 0;Hit("Möglichkeiten");yield return 0;
         Choose("journey.filter",4);yield return 0;
-        Must(Ui.HasAction("Ziel tractor")&&!Ui.HasAction("Ziel garden"),"Studien von Freischaltungen getrennt");
+        Must(Ui.HasAction("Möglichkeit tractor")&&!Ui.HasAction("Möglichkeit garden"),"Studien von Freischaltungen getrennt");
+        Hit("Möglichkeit tractor");yield return 0;
+        Must(Ui.HasAction("Ziel tractor"),"Studie im gefilterten Verzeichnis öffnen");
         Hit("Hinweise anpassen");yield return 0;Ui.Widget<CheckButton>("post.Supply").ButtonPressed=false;
         Ui.Widget<CheckButton>("post.chime").ButtonPressed=false;yield return 0;
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;

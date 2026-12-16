@@ -49,6 +49,10 @@ EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux
 LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
 EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
+# Bloom Intelligence with eight modules: the core run and the client run share their own Linux log.
+LOG.update(KIkern='KI-Linux',KIspiel='KI-Linux')
+PROBE_TYPES.update(KIkern='Kern',KIspiel='Spiel')
+EVIDENCE.update(KIkern='Bloom Intelligence im Linux-Kern',KIspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):

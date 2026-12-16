@@ -22,6 +22,9 @@ public partial class Main
         Must(Panel=="ledger"&&Frozen&&Ui.ChainFocus=="weather"&&Enumerable.Range(1,12).All(i=>Ui.HasAction("Glied "+i))&&
             Ui.HasAction("Kette handeln")&&!Ui.HasAction("Wasser liefern")&&!Ui.HasAction("Lieferung mehr"),"Ruhige Kette im Hofbuch");
         int regions=Ui.AuditPremium();
+        // Kein Abschnitt wird gekürzt, auch nicht mit vier eng verbundenen treuen Stammkunden.
+        var widest=V.DroughtChain().Links[^1] with{Value=string.Join(" · ",V.Buyers.Select(a=>$"{a.Name} {Valley.TrustName(DryLedger.TrustLimit)} +{DryLedger.TrustLimit} %, {Patron.Names[^1]} +{Patron.Step*Patron.Steps.Length} %"))};
+        Must(V.DroughtChain().Links.All(Ui.ChainFits)&&Ui.ChainFits(widest),"Ruhige Kette ungekürzt");
         Shot("kette-ruhig");
         KeyPress(Key.F1);yield return 0;
         Must(Ui.Explaining&&Ui.GuideTopic=="chain","Hilfe zum Fenster");
@@ -87,7 +90,7 @@ public partial class Main
         // Jedes Glied wählen. Jedes hat einen Ort zum Eingreifen.
         for(int i=0;i<12;i++){
             Hit("Glied "+(i+1));yield return 0;
-            Must(Ui.ChainFocus==chain.Links[i].Key&&Ui.HasAction("Kette handeln"),"Glied "+(i+1));
+            Must(Ui.ChainFocus==chain.Links[i].Key&&Ui.HasAction("Kette handeln")&&Ui.ChainFits(chain.Links[i]),"Glied "+(i+1));
             regions+=Ui.AuditPremium();
         }
 
@@ -189,7 +192,7 @@ public partial class Main
         Must(V.DryHistory.Count==1&&V.DryDays==0&&V.DryHistory[0] is {} past&&past.Start+past.Days==V.F.Day&&past.Days==longest&&
             past.Water==paid&&past.Peak>=2&&past.Thirst>=stress,"Abgeschlossene Trockenperiode im Hofbuch");
         Ui.OpenChain();yield return 0;
-        Must(Panel=="ledger"&&V.DroughtChain().State!="",$"Kette nach dem Regen");
+        Must(Panel=="ledger"&&V.DroughtChain().State!=""&&V.DroughtChain().Links.All(Ui.ChainFits),$"Kette nach dem Regen");
         regions+=Ui.AuditPremium();
         Shot("kette-danach");
         Open("");yield return 0;

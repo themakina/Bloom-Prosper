@@ -13,15 +13,15 @@ public partial class Hud
     // How a module with a decision of its own appears under "Bereiche".
     sealed record ModuleFace(Assistance[] Modes,bool Rights,bool Budget,string Go="",string Action="",int Tab=-1);
     static readonly Assistance[] Linked=[Assistance.Off,Assistance.Classic],Informed=[..Linked,Assistance.Analysis],
-        Guided=[..Informed,Assistance.Decision],Complete=[..Guided,Assistance.Autonomous],EveryDay=[..Linked,Assistance.Autonomous];
+        Choosing=[..Informed,Assistance.Decision],Complete=[..Choosing,Assistance.Autonomous],EveryDay=[..Linked,Assistance.Autonomous];
     static ModuleFace Face(string id)=>id switch{
         "market"=>new(Complete,true,true,"Zum Handel"),
         "dynamics"=>new(Complete,true,true,"Zur Tagesplanung","dynamics.outing",3),
-        "botany"=>new(Guided,true,true,"Zur Tagesplanung","botany.route",3),
-        "logistics"=>new(Guided,true,true,"Zur Tagesplanung",DispatchPlanner.Key,3),
-        "climate"=>new(Guided,true,true,"Zur Tagesplanung",SiteOutlook.Key,3),
-        "advisor"=>new(Guided,false,true,"Zur Tagesplanung",SituationAdvice.Key,3),
-        "relations"=>new(Guided,false,true,"Zu den Gesprächen",Tab:2),
+        "botany"=>new(Choosing,true,true,"Zur Tagesplanung","botany.route",3),
+        "logistics"=>new(Choosing,true,true,"Zur Tagesplanung",DispatchPlanner.Key,3),
+        "climate"=>new(Choosing,true,true,"Zur Tagesplanung",SiteOutlook.Key,3),
+        "advisor"=>new(Choosing,false,true,"Zur Tagesplanung",SituationAdvice.Key,3),
+        "relations"=>new(Choosing,false,true,"Zu den Gesprächen",Tab:2),
         "economy" or "world"=>new(EveryDay,true,true,"Zum Talgeschehen",Tab:4),
         "memory"=>new(Informed,false,false,"Zum Gedächtnis",Tab:4),
         "households"=>new(Linked,false,false),

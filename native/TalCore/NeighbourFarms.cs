@@ -89,7 +89,7 @@ public sealed class NeighbourSeason:IBloomAdapter
         "Modus Autonom, ein Nachbarbetrieb ohne Kultur","Keine Hofkosten","Nachbarbetriebe wählen ihre nächste Kultur selbst",
         "Ihre Lieferung senkt den Regionalpreis dieser Ware für kurze Zeit","Eigene Saisonkulturen, feste Reifezeit, höchstens fünf Stück je Lieferung",
         ["market","climate","enterprise"],Priority:6){Daily=true,
-        Brief="Du führst einen Nachbarhof und wählst seine nächste Kultur. Nimm, was sich nach Preis und Reifezeit am meisten lohnt, und wechsle nach einer Lieferung die Kultur. Ruhen bringt keinen Erlös."};
+        Brief="Du führst einen Nachbarhof und wählst seine nächste Kultur. Ziel: guter Erlös in kurzer Zeit. Vergleiche Preis und Reifezeit. Dieselbe Kultur zweimal nacheinander ist erlaubt, Abwechslung schont den Boden. Ruhen bringt keinen Erlös."};
     public Snapshot Read(Valley v,Intention i){
         if(i.Actor!=0)return Snapshot.Refuse("Kein Zugriff.","Hofleitung erforderlich.");
         var farms=v.S.Intelligence?.Farms;
