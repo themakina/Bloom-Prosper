@@ -1,0 +1,225 @@
+using Godot;
+using Bloom;
+namespace Tal;
+
+// Client probe for the Betriebsrechnung (BP-069, BP-071, BP-122). An honest new farm goes from
+// the purchase through growing, storage and wage to the sale. After every stage the Betrieb pages
+// of the ledger must show what the statements of the core say. Looking never changes the farm.
+public partial class Main
+{
+    IEnumerable<int> EnterpriseChecks(){
+        phase="Betrieb";
+        var primary=Store;int slot=Slot;Store=new(System.IO.Path.Combine(QaDir,"betrieb"));
+        LoadWorld(Valley.Create(263));Open("");yield return 0;
+        byte[] untouched=ValleyStore.Encode(V);
+        string[] spans=["Heute","7 Tage","28 Tage",Valley.BookWindow+" Tage"];
+        void Page(string name,int tab){
+            Hit(name);Must(Panel=="ledger"&&Ui.EnterpriseView.Tab==tab,"Seite "+name);
+        }
+        void Balanced(string when){
+            var b=V.Balance();
+            Must(b.Unexplained==0&&b.Equity==b.Opening+b.Earned&&b.Total==b.Cash+b.Supplies+b.Growing+b.Goods+b.Assets,"Bilanz "+when);
+            foreach(int days in new[]{1,7,Valley.BookWindow}){
+                var e=V.Earnings(days);
+                Must(e.CashChange==e.Result+e.Depreciation+e.Disposal-e.Invested-e.StockChange+e.Funding,$"Kassenbrücke {days} Tage "+when);
+            }
+        }
+        string Statements()=>System.Text.Json.JsonSerializer.Serialize(new object[]{
+            V.ProductResults(),V.ProductResults(7),V.Earnings(1),V.Earnings(7),V.Balance(),V.AssetRegister(),V.SaleNotes(),V.SupplyCosts(),V.GrowingCosts()},Data.Json);
+
+        // The ledger leads to the Betrieb pages and back. A new farm shows its opening balance.
+        Open("ledger");yield return 0;
+        Must(Ui.HasAction("Zeitvergleich")&&Ui.HasAction("Heute Nacht")&&Ui.HasAction("Hofkasse")&&Ui.HasAction("Hofchronik"),"Hofbuch behält seine Ansichten");
+        int controls=Ui.AuditPremium();Shot("betrieb-hofbuch");
+        Hit("Betrieb");yield return 0;
+        Must(Panel=="ledger"&&Frozen&&Ui.EnterpriseView is {Tab:0,Span:7,Rows:0,Product:""}&&spans.All(s=>Ui.HasAction("Betrieb "+s)),"Leere Produktseite mit vier Zeiträumen");
+        controls+=Ui.AuditPremium();Shot("betrieb-leer");
+        Page("Ergebnis",1);yield return 0;controls+=Ui.AuditPremium();
+        Page("Bilanz",2);yield return 0;controls+=Ui.AuditPremium();Shot("betrieb-eroeffnung");
+        var open=V.Balance();
+        decimal seeds=V.SupplyCosts().Sum(x=>x.Amount);
+        Must(open is {Cash:32,Growing:0,Goods:0,Debt:0,Earned:0,Unexplained:0,Since:1}&&seeds==30&&open.Supplies==seeds&&open.Equity==62,"Eröffnungsbilanz");
+        Page("Anlagen",3);yield return 0;controls+=Ui.AuditPremium();
+        Must(Ui.EnterpriseView.Rows==0,"Noch keine Anlagen");
+        KeyPress(Key.F1);yield return 0;
+        Must(Ui.Explaining&&Ui.GuideTopic=="enterprise","Kontexthilfe des Betriebs");Ui.AuditSheet();
+        KeyPress(Key.Escape);yield return 0;
+        Hit("Hofkasse");yield return 0;
+        Must(Panel=="ledger"&&Ui.HasAction("Kühlkosten")&&!Ui.HasAction("Anlagen"),"Weg zur Hofkasse");
+        Hit("Zum Hofbuch");yield return 0;Hit("Betrieb");yield return 0;
+        Hit("Zeitvergleich");yield return 0;
+        Must(Panel=="ledger"&&Ui.HasAction("Tagesbuch")&&!Ui.HasAction("Anlagen"),"Weg zum Zeitvergleich");
+        Hit("Tagesbuch");yield return 0;Hit("Betrieb");yield return 0;
+        Hit("Zum Hofbuch");yield return 0;
+        Must(Panel=="ledger"&&Ui.HasAction("Betrieb")&&!Ui.HasAction("Betrieb Heute"),"Zurück im Tagesbuch");
+        Open("");yield return 0;
+        Ui.Explain("enterprise");yield return 0;Hit("Folgen prüfen");yield return 0;Hit("Entscheidung öffnen");yield return 0;
+        Must(Panel=="ledger"&&Ui.EnterpriseView.Tab==0&&Ui.HasAction("Betrieb Heute"),"Hofrat führt zum Betrieb");
+        (string Hit,int Tab)[] finds=[("Deckungsbeitrag",0),("Ergebnisrechnung",1),("Bilanz",2),("Anlagen und Abschreibung",3)];
+        foreach(var (word,tab) in finds){
+            Open("find");yield return 0;
+            var global=Ui.Widget<LineEdit>("global");
+            global.GrabFocus();global.Text=word;global.EmitSignal(LineEdit.SignalName.TextChanged,global.Text);yield return 0;
+            Hit("Treffer "+word);yield return 0;
+            Must(Panel=="ledger"&&Ui.EnterpriseView.Tab==tab,"Hofsuche führt zu "+word);
+        }
+        Open("");yield return 0;
+        Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Lesen ändert den Hof nicht");
+        GD.Print("OK BETRIEB FENSTER · Hofbuch, Hofrat, Hofsuche und Kontexthilfe führen hinein · 4 Seiten, 4 Zeiträume, Wege zu Hofkasse und Zeitvergleich · Eröffnungsbilanz ",
+            Euro.Show(open.Equity)," aus ",Euro.Show(open.Cash)," Kasse und ",Euro.Show(seeds)," Saatgut · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");
+
+        // Purchase. One radish seed at the counter and compost from the garden centre become supplies, not costs.
+        phase="Betrieb Einkauf";
+        Must(Act(V.Buy("radish")),"Saatkauf");
+        var basket=V.QuoteBasket([new("compost",1)]);
+        Must(Act(V.Checkout(basket)),"Kasse im Fachmarkt");
+        Must(Act(V.CollectGoods()),"Abholung");Drain();
+        decimal seed=Valley.Content.Goods["radish"].Seed,bought=seed+basket.Cost;
+        var stocked=V.Balance();
+        Must(stocked.Cash==32-bought&&stocked.Supplies==seeds+bought&&stocked.Earned==0&&V.Earnings(1) is {Result:0,Running.Length:0}&&
+            stocked.Equity==open.Equity,"Einkauf ist Vorrat und noch kein Aufwand");
+        Balanced("nach dem Einkauf");
+
+        // Growing. Seed and compost move from the supplies onto the beds.
+        phase="Betrieb Anbau";
+        Cell[] beds=[new(0,0),new(-2,0),new(-4,0)];
+        foreach(var p in beds){
+            Must(Act(V.Order("hoe",p)),"Beet");Drain();
+            Must(Act(V.Order("sow",p,"radish")),"Saat");Drain();
+            if(!V.Game.Wet(V.F.Find(V.At(p)!.Id)!)){Must(Act(V.Order("water",p)),"Gießen");Drain();}
+        }
+        Must(Act(V.Order("feed",beds[0])),"Düngen");Drain();
+        decimal growing=3*seed+basket.Cost;
+        var sown=V.Balance();
+        Must(sown.Growing==growing&&sown.Supplies==seeds+bought-growing&&sown.Earned==0&&sown.Equity==open.Equity&&
+            V.GrowingCosts().Single()==new AmountLine("Radieschen",growing),"Saat und Kompost liegen auf den Beeten");
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Page("Bilanz",2);yield return 0;Ui.AuditPremium();Shot("betrieb-anbau");
+        Open("");yield return 0;
+        for(int i=0;i<6&&!V.F.Tiles.All(t=>t.Ready);i++){
+            foreach(var p in beds)
+                if(V.F.Find(V.At(p)!.Id) is {Ready:false} bed&&!V.Game.Wet(bed)){Must(Act(V.Order("water",p)),"Gießen");Drain();}
+            var night=V.Finish();Must(night.Ok,night.Message);ObserveHof();
+            Balanced("in der Nacht zu Tag "+V.F.Day);
+        }
+        Must(V.F.Tiles.Count==3&&V.F.Tiles.All(t=>t.Ready),"Beete werden reif");
+        foreach(var p in beds){Must(Act(V.Order("harvest",p)),"Ernte");Drain();}
+        var lots=V.S.Lots.Where(l=>l.K=="radish").OrderBy(l=>l.Id).ToArray();
+        var reaped=V.Balance();
+        Must(lots.Length==3&&reaped.Growing==0&&reaped.Goods==growing&&lots.Sum(V.CostOf)==growing&&V.CostOf(lots[0])==seed+basket.Cost&&
+            V.ProductResultOf("radish") is {Sold:0,Stored:>0} stored&&stored.StoredCost==growing,"Ernte trägt Saat und Kompost als Herstellkosten");
+        int harvestDay=V.F.Day;
+
+        // Sale by hand. Two lots go to the market on the day of the harvest, the fed one stays in the store.
+        phase="Betrieb Verkauf";
+        decimal own=0,ownCost=0;int ownUnits=0;
+        foreach(var lot in lots.Skip(1)){
+            if(V.Offer(V.Market.Id,lot.K,lot.Q,lot.N) is not {} offer||offer.Units!=lot.N)throw new InvalidOperationException(phase+" · kein Marktangebot");
+            ownCost+=V.CostOf(lot);ownUnits+=lot.N;
+            Must(Act(V.Ship(offer)),"Verkauf");Drain();ObserveHof();own+=offer.Price;
+        }
+        var byHand=V.ProductResultOf("radish",1)!;
+        Must(byHand.Sold==ownUnits&&byHand.Revenue==own&&byHand.Cost==ownCost&&byHand.Wage==0&&byHand.Margin==own-ownCost&&byHand.Margin>0&&
+            byHand.Stored==lots[0].N&&byHand.StoredCost==seed+basket.Cost&&V.ExplainProduct("radish",1)[0].Contains("bringt Gewinn"),"Deckungsbeitrag der eigenen Verkäufe");
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;
+        Must(Ui.EnterpriseView is {Tab:0,Span:7,Rows:1,Product:"radish"}&&Ui.HasAction("Warum Radieschen")&&
+            Ui.EnterpriseView.Reasons==V.ExplainProduct("radish",7).Count,"Produktseite nennt jeden Grund");
+        Ui.AuditPremium();Shot("betrieb-gewinn");
+        Open("");yield return 0;
+
+        // Storage and wage. The stored radish spends a night in the farm store. Mira carries it to the market, her shift costs more than it earns.
+        phase="Betrieb Lager und Lohn";
+        var over=V.Finish();Must(over.Ok,over.Message);ObserveHof();
+        Balanced("nach der Nacht im Lager");
+        var kept=V.S.Lots.Single(l=>l.K=="radish");
+        Must(V.F.Day==harvestDay+1&&V.CostOf(kept)==seed+basket.Cost&&V.Balance().Goods==seed+basket.Cost,"Ware behält ihre Herstellkosten über Nacht");
+        Must(Act(V.Hire()),"Mira einstellen");
+        if(V.Offer(V.Market.Id,kept.K,kept.Q,kept.N,true) is not {} carried||carried.Units!=kept.N)throw new InvalidOperationException(phase+" · kein Marktangebot für Mira");
+        Must(Act(V.Ship(carried)),"Mira verkauft");Drain();ObserveHof();
+        var today=V.ProductResultOf("radish",1)!;
+        var reason=V.ExplainProduct("radish",1);
+        Must(today.Sold==kept.N&&today.Revenue==carried.Price&&today.Cost==seed+basket.Cost&&today.Wage==Valley.ShiftCost&&
+            today.Margin==carried.Price-seed-basket.Cost-Valley.ShiftCost&&today.Margin<0&&reason[0].Contains("bringt Verlust")&&
+            reason[0].Contains("Größter Posten ist der Verkaufslohn"),"Miras Schicht macht das Stück zum Verlust");
+        var week=V.Earnings(7);
+        var total=V.ProductResultOf("radish")!;
+        Must(total.Revenue==own+carried.Price&&total.Cost==growing&&total.Wage==Valley.ShiftCost&&week.Revenue==total.Revenue&&week.Goods==growing&&
+            week.Wage==Valley.ShiftCost&&week.IdleLabour==0&&week.Running.Length==0&&week.Contribution==total.Margin&&week.Result==total.Margin&&
+            week.CashChange==V.F.Money-32,"Ergebnis seit dem ersten Tag");
+        Balanced("nach dem Verkauf");
+
+        // The window shows today's loss, the week and the balance from the same bookings.
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;
+        Hit("Betrieb Heute");yield return 0;
+        Must(Ui.EnterpriseView is {Tab:0,Span:1,Rows:1,Product:"radish"}&&Ui.EnterpriseView.Reasons==reason.Count,"Heute mit Verlust und allen Gründen");
+        Ui.AuditPremium();Shot("betrieb-verlust");
+        Hit("Betrieb 7 Tage");yield return 0;
+        Must(Ui.EnterpriseView is {Span:7,Rows:1}&&Ui.EnterpriseView.Reasons==V.ExplainProduct("radish",7).Count,"Woche");
+        Hit("Warum Radieschen");yield return 0;
+        Must(Ui.EnterpriseView.Product=="radish","Warum bleibt beim Produkt");
+        Page("Ergebnis",1);yield return 0;Ui.AuditPremium();Shot("betrieb-ergebnis");
+        Page("Bilanz",2);yield return 0;Ui.AuditPremium();Shot("betrieb-bilanz");
+        Open("");yield return 0;
+
+        // An investment is no expense. The lamp appears among the assets and leaves the result untouched.
+        phase="Betrieb Anlage";
+        decimal result=V.Balance().Earned,lamp=Spec.All["lamp"].Price;
+        Must(Act(V.Build("lamp",new(-6,5))),"Leuchte");Drain();
+        var built=V.Balance();
+        Must(built.Earned==result&&built.Assets==lamp&&V.Earnings(1).Invested==lamp&&V.AssetRegister().Single() is {Kind:"wege",Worn:0} card&&card.Cost==lamp,"Leuchte steht unter den Anlagen");
+        Balanced("nach dem Bau");
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Page("Anlagen",3);yield return 0;
+        Must(Ui.EnterpriseView.Rows==1,"Anlagenliste");Ui.AuditPremium();Shot("betrieb-anlagen");
+
+        // Save and load keep every figure.
+        phase="Betrieb Speichern";
+        Open("");yield return 0;
+        string before=Statements();
+        Slot=3;Must(Save(false),"Speichern");
+        var farm=V;Load(3);yield return 0;ObserveHof();
+        Must(V!=farm&&!Store.Recovered&&Statements()==before&&ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(farm)),"Betriebsrechnung nach dem Laden");
+        Balanced("nach dem Laden");
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;
+        Must(Ui.EnterpriseView is {Tab:0,Rows:1,Product:"radish"}&&Ui.HasAction("Warum Radieschen"),"Betrieb nach dem Laden öffnen");
+        Open("");yield return 0;
+        GD.Print("OK BETRIEB SPIEL · Einkauf ",Euro.Show(bought)," als Vorrat · 3 Beete mit ",Euro.Show(growing)," Herstellkosten · eigene Verkäufe ",Euro.Show(byHand.Margin,true),
+            " · eine Nacht im Lager · Miras Schicht ",Euro.Show(Valley.ShiftCost)," macht ihr Radieschen zu ",Euro.Show(today.Margin,true)," · Ergebnis ",Euro.Show(week.Result,true),
+            " · Leuchte ",Euro.Show(lamp)," als Anlage · Bilanz ohne Differenz an ",V.F.Day," Tagen · gespeichert und geladen");
+
+        // The show garden predates the books. It receives an opening balance and keeps its accounts in play.
+        phase="Betrieb Altstand";
+        LoadWorld(Example());Open("");yield return 0;
+        var first=V.Balance();
+        var register=V.AssetRegister();
+        decimal morning=V.F.Log.Gain-V.F.Log.Cost;
+        Must(V.BooksSince==V.F.Day&&first.Unexplained==0&&first.Earned==morning&&first.Cash==V.F.Money&&first.Assets>0&&register.Count>8&&
+            first.Equity==first.Opening+morning&&V.ProductResults().All(r=>!r.Active),"Stille Eröffnungsbilanz im Schaugarten");
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Ui.AuditPremium();
+        foreach(string span in spans){Hit("Betrieb "+span);yield return 0;Ui.AuditPremium();}
+        Page("Ergebnis",1);yield return 0;Ui.AuditPremium();
+        Page("Bilanz",2);yield return 0;Ui.AuditPremium();Shot("betrieb-schaugarten-bilanz");
+        Page("Anlagen",3);yield return 0;Ui.AuditPremium();Shot("betrieb-schaugarten-anlagen");
+        int pages=(register.Count+7)/8;
+        Must(Ui.EnterpriseView.Rows==register.Count&&Ui.HasAction("Anlagen und Abschreibung weiter"),"Mehrseitige Anlagenliste");
+        for(int i=1;i<pages;i++){Hit("Anlagen und Abschreibung weiter");yield return 0;Ui.AuditPremium();}
+        Open("");yield return 0;
+        int start=V.F.Day;
+        for(int i=0;i<3;i++){
+            Drain();
+            var night=V.Finish();Must(night.Ok,night.Message);ObserveHof();
+            Balanced("im Schaugarten an Tag "+V.F.Day);
+        }
+        var run=V.Earnings(4);
+        var later=V.Balance();
+        Must(V.F.Day==start+3&&run.Depreciation>0&&later.Assets<first.Assets+run.Invested&&later.Earned==run.Result&&later.Equity==first.Opening+run.Result,"Abschreibung und Ergebnis im laufenden Schaugarten");
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Ui.AuditPremium();
+        Page("Ergebnis",1);yield return 0;Ui.AuditPremium();Shot("betrieb-schaugarten-ergebnis");
+        Open("");yield return 0;
+        string kept2=Statements();
+        Slot=2;Must(Save(false),"Schaugarten speichern");
+        var garden=V;Load(2);yield return 0;
+        Must(V!=garden&&!Store.Recovered&&Statements()==kept2&&ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(garden)),"Schaugarten nach dem Laden");
+        GD.Print("OK BETRIEB ALTSTAND · Schaugarten erhält am Morgen von Tag ",start," eine Eröffnungsbilanz über ",Euro.Show(first.Opening)," · ",register.Count," Anlagen auf ",pages," Seiten · 3 Tage im Spiel · Abschreibung ",
+            Euro.Show(run.Depreciation)," · Ergebnis ",Euro.Show(run.Result,true)," · Bilanz ohne Differenz · gespeichert und geladen");
+        Open("");Store=primary;Slot=slot;
+    }
+}

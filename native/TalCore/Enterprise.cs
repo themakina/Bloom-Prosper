@@ -165,6 +165,8 @@ public sealed partial class Valley
     }
     // An older farm receives an opening balance. Supplies count at list price, standing buildings at
     // their price less the wear of their age. Goods already in store keep no production cost.
+    // The books begin with the morning of the open day: what its daybook already holds stays the
+    // income and expense of that day, exactly as the ledger shows it.
     internal static CostBook AdoptBooks(State s){
         var book=OpenBooks(s);
         var f=s.Farm;
@@ -195,7 +197,7 @@ public sealed partial class Valley
             foreach(var parcel in s.Land.Where(p=>p.Owner==0&&p.Key!=default))
                 if(first.Find(p=>p.Key==parcel.Key) is {Owner:-1} offer)AddAsset(book,f.Day,year,"land","Grundstück",offer.Price,0);
         }
-        book.Opening+=book.Assets.Sum(a=>a.Worth(book.Closed));
+        book.Opening+=book.Assets.Sum(a=>a.Worth(book.Closed))-(f.Log.Gain-f.Log.Cost);
         return book;
     }
 

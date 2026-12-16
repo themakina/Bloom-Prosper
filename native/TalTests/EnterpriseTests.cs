@@ -237,14 +237,18 @@ public static class EnterpriseTests
 
     // A farm saved before the books existed receives an opening balance.
     static void Adoption(Valley v){
+        // The old farm has already bought seed on the day it is loaded. The books begin with that morning.
+        decimal seed=Valley.Content.Goods["radish"].Seed;
+        Do(v.Buy("radish"));
         decimal cash=v.F.Money;
         int day=v.F.Day,year=4*v.F.Options.Length;
         v.S.Books=null;
         v=ValleyStore.Decode(ValleyStore.Encode(v));
         var b=v.Balance();
         var cards=v.AssetRegister();
-        Check(b is {Unexplained:0,Earned:0,Growing:0,Goods:0}&&b.Since==day&&b.Cash==cash&&b.Opening==b.Equity&&
-            v.ProductResults().Count==0,"Eröffnungsbilanz eines älteren Hofs");
+        Check(b is {Unexplained:0,Growing:0,Goods:0}&&b.Since==day&&b.Cash==cash&&b.Earned==-seed&&b.Opening==b.Equity+seed&&
+            v.Earnings(1) is {Revenue:0} morning&&morning.Result==-seed&&morning.Running.Single()==new AmountLine("Saatgut",seed)&&
+            v.ProductResults().Count==0,"Eröffnungsbilanz eines älteren Hofs am Morgen des Ladetags");
         Check(cards.Single(a=>a.Kind=="bau") is {Day:1} shed&&shed.Cost==Spec.All["shed"].Price&&
             shed.Worn==Euro.Round(shed.Cost*(day-2)/(10*year))&&cards.Any(a=>a.Kind=="technik"&&a.Cost==Valley.Cooler.Price)&&
             cards.Any(a=>a is {Kind:"geraet",Name:"Erntekorb"})&&cards.Single(a=>a.Kind=="land").Cost>0&&

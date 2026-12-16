@@ -6,22 +6,23 @@ namespace Tal;
 // of the core. Nothing in this window books, moves goods or changes a price.
 public partial class Hud
 {
-    int enterpriseTab,enterpriseSpan=7,productPage,assetPage,enterpriseShown;
+    int enterpriseTab,enterpriseSpan=7,productPage,assetPage,enterpriseShown,enterpriseReasons;
     string productChoice="";
-    // Read by the client probe.
-    internal (int Tab,int Span,string Product,int Rows) EnterpriseView=>(enterpriseTab,enterpriseSpan,productChoice,enterpriseShown);
+    // Read by the client probe. Rows are the listed products or assets, Reasons the sentences shown for the chosen product.
+    internal (int Tab,int Span,string Product,int Rows,int Reasons) EnterpriseView=>
+        (enterpriseTab,enterpriseSpan,productChoice,enterpriseShown,enterpriseReasons);
     static readonly string[] enterpriseTabs=["Produkte","Ergebnis","Bilanz","Anlagen"];
     static readonly int[] enterpriseSpans=[1,7,28,Valley.BookWindow];
 
     void ResetEnterprise(){
-        enterpriseTab=productPage=assetPage=enterpriseShown=0;enterpriseSpan=7;productChoice="";
+        enterpriseTab=productPage=assetPage=enterpriseShown=enterpriseReasons=0;enterpriseSpan=7;productChoice="";
     }
     internal void OpenEnterprise(int tab=0,string product=""){
         OpenReview(6);
         enterpriseTab=Math.Clamp(tab,0,enterpriseTabs.Length-1);productChoice=product;
     }
     void EnterpriseSection(int tab){
-        enterpriseTab=tab;productPage=assetPage=0;
+        enterpriseTab=tab;productPage=assetPage=enterpriseShown=enterpriseReasons=0;
     }
     static string SpanName(int days)=>days==1?"Heute":days+" Tage";
     // Wrapped text that reports where the next line starts.
@@ -83,7 +84,7 @@ public partial class Hud
 
     void ProductBoard(){
         var rows=V.ProductResults(enterpriseSpan).Where(r=>r.Active||r.Stored>0).ToList();
-        enterpriseShown=rows.Count;
+        enterpriseShown=rows.Count;enterpriseReasons=0;
         PageBar("Deckungsbeitrag je Produkt",546,192,440,rows.Count,productPage,5,n=>productPage=n);
         SpanButtons();
         if(rows.Count==0){
@@ -119,6 +120,7 @@ public partial class Hud
         foreach(string sentence in V.ExplainProduct(pick.K,enterpriseSpan)){
             if(line>752)break;
             line=Paragraph(sentence,566,line,540,sentence.Contains("bringt Verlust")?Rust:sentence.Contains("bringt Gewinn")?Green:Ink,15,20)+3;
+            enterpriseReasons++;
         }
         T("LETZTE VERKÄUFE",1136,528,290,14,Green);
         var notes=V.SaleNotes(pick.K).Take(4).ToArray();

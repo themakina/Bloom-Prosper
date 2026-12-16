@@ -153,11 +153,7 @@ public sealed partial class Valley
         }
         string name=r.Name;
         if(r.Sold>0){
-            text.Add($"Erlös {Euro.Show(r.Revenue)} für {r.Sold} Stück, das sind {Euro.Show(r.UnitRevenue)} je Stück.");
-            text.Add(r.Costs.Length==0?"Herstellkosten 0,00 €: Für diese Ware wurde nichts Zugekauftes verbraucht.":
-                $"Herstellkosten {Euro.Show(r.Cost)}: "+string.Join(", ",r.Costs.Select(c=>$"{c.Name} {Euro.Show(c.Amount)}"))+".");
-            if(r.Wage>0)text.Add($"Verkaufslohn {Euro.Show(r.Wage)}: Miras Schicht, verteilt auf die von ihr verkauften Stücke.");
-            text.Add($"Deckungsbeitrag {Euro.Show(r.Margin,true)}, das sind {Euro.Show(r.UnitMargin,true)} je Stück oder {r.Percent} % vom Erlös.");
+            // The answer to "Warum?" comes first, the figures behind it follow.
             decimal largest=r.Costs.Length==0?0:r.Costs[0].Amount;
             string block=r.Wage>largest?"der Verkaufslohn":r.Costs.Length==0?"":r.Costs[0].Name;
             if(r.Margin<0)text.Add($"{name} bringt Verlust, weil ein Stück {Euro.Show(r.UnitCost)} kostet und nur {Euro.Show(r.UnitRevenue)} einbringt."+
@@ -165,6 +161,11 @@ public sealed partial class Valley
             else if(r.Margin>0)text.Add($"{name} bringt Gewinn, weil ein Stück {Euro.Show(r.UnitRevenue)} einbringt und {Euro.Show(r.UnitCost)} kostet."+
                 (block==""?"":$" Größter Posten ist {block}."));
             else text.Add($"{name} trägt gerade die eigenen Kosten.");
+            text.Add($"Erlös {Euro.Show(r.Revenue)} für {r.Sold} Stück, das sind {Euro.Show(r.UnitRevenue)} je Stück.");
+            text.Add(r.Costs.Length==0?"Herstellkosten 0,00 €: Für diese Ware wurde nichts Zugekauftes verbraucht.":
+                $"Herstellkosten {Euro.Show(r.Cost)}: "+string.Join(", ",r.Costs.Select(c=>$"{c.Name} {Euro.Show(c.Amount)}"))+".");
+            if(r.Wage>0)text.Add($"Verkaufslohn {Euro.Show(r.Wage)}: Miras Schicht, verteilt auf die von ihr verkauften Stücke.");
+            text.Add($"Deckungsbeitrag {Euro.Show(r.Margin,true)}, das sind {Euro.Show(r.UnitMargin,true)} je Stück oder {r.Percent} % vom Erlös.");
         }else text.Add("Im Zeitraum wurde nichts verkauft.");
         if(r.Lost>0||r.Loss>0)text.Add($"Verdorben oder ausgefallen: {r.Lost} Stück mit {Euro.Show(r.Loss)} Herstellkosten."+
             (r.Loss>0&&r.Margin>0&&r.Loss>=r.Margin?" Der Verderb zehrt den Deckungsbeitrag auf.":""));
