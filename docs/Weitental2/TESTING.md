@@ -16,7 +16,9 @@
 
 Auf dem Lenovo Legion 5 82JU mit Ryzen 5 5600H und RTX 3060 Laptop liefen die Messfenster außerhalb des sichtbaren Desktops. Compatibility, 1.920 × 1.080 Pixel, ohne Ton, VSync oder feste Bildrate. Je Profil dieselben sechs Ansichten mit je sechs Aufwärmbildern und 100 Messwerten. Kamera, Wetter, Anfangs- und Endzustand stimmten pro Ort überein. Der Tiefwert je Ort ergibt sich hier aus dem langsamsten Einzelbild. Die 2.400 Bildzeiten der Windows-EXE belegen keine dauerhafte Bildrate im sichtbaren Spiel.
 
-| Profil | Mittel in ms | Kleinster Tiefwert in FPS | Höchster Prozessspeicher in MiB |
+Pro Profil sind die mittlere Bildzeit in Millisekunden, der niedrigste FPS-Tiefwert der sechs Orte und der höchste gemessene Prozessspeicher in MiB angegeben.
+
+| Profil | ms | FPS | MiB |
 |---|---:|---:|---:|
 | Niedrig | 2,880 | 68,9 | 616 |
 | Mittel | 3,419 | 73,7 | 569 |

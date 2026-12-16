@@ -20,12 +20,23 @@ Bei den veröffentlichten Bildern von [Garden Simulator](https://store.steampowe
 
 **Menü → Grafik und Leistung** wechselt die Voreinstellung sofort. Die rechte Schaltfläche jedes Felds setzt nur diesen Wert zurück. Das Profil lässt sich ganz zurücksetzen. Der Zusatz „angepasst“ kennzeichnet Abweichungen. Die Einstellungen liegen lokal in Grafik.cfg außerhalb der Spielstände. F11 wechselt den Fenstermodus.
 
-| Vorgabe | Wiesengruppen je Sektor | Ausblenden ab | Schattenatlas und Reichweite | Wasser | 3D-Auflösung und MSAA |
-|---|---:|---:|---|---|---|
-| Niedrig | 13 % | 26 m | 1.024 / 38 m | einfache Welle | 85 % / aus |
-| Mittel | 46 % | 40 m | 2.048 / 72 m | überlagerte Wellen | 100 % / 2× |
-| Hoch | 75 % | 52 m | 4.096 / 105 m | Regenringe | 100 % / 2× |
-| Ultra | 100 % | 68 m | 8.192 / 145 m | zusätzliche Feinwellen | 100 % / 4× |
+**Wie weit siehst du Gras und Schatten?** Die Spalte „Wiese“ zeigt, wie viele Grasbüschel pro Sektor sichtbar sind und wie weit die Wiese reicht. „Schatten“ nennt die Kantenlänge der Schattenkarte in Pixeln und die Schattenweite.
+
+| Profil | Wiese | Schatten |
+|---|---:|---:|
+| Niedrig | 13 % · 26 m | 1.024 · 38 m |
+| Mittel | 46 % · 40 m | 2.048 · 72 m |
+| Hoch | 75 % · 52 m | 4.096 · 105 m |
+| Ultra | 100 % · 68 m | 8.192 · 145 m |
+
+**Wie fein ist das Bild?** Die Wasserstufen heißen wie im Grafikmenü. Die letzte Spalte zeigt die 3D-Auflösung und die Kantenglättung (MSAA).
+
+| Profil | Wasser | 3D · MSAA |
+|---|---|---:|
+| Niedrig | Ruhig | 85 % · Aus |
+| Mittel | Wellen | 100 % · 2× |
+| Hoch | Regenringe | 100 % · 2× |
+| Ultra | Feinwellen | 100 % · 4× |
 
 Die Dichte ist ein Budget nach den Geländemasken. Die konkreten Werte sind einstellbare Ausgangspunkte. Die Richtung der Schatten folgt der Uhr. Am Abend sinkt die direkte Lichtenergie. Wolken dämpfen das Licht. Die Erde nutzt elf Stufen aus dem Feuchtezustand des Beets. Die artspezifische Gießentscheidung bleibt unabhängig von Farbe und Rauheit. Flächen für Wege und Bauten verdrängen dekorative Grasbüschel. Ufersteine, Wellen und flache Zonen liegen an der tatsächlichen Uferkontur. Die Tiefenwirkung ist eine Annäherung. Die Spiegelung des gesamten Dorfes wird nicht berechnet.
 
