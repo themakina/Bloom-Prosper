@@ -34,6 +34,7 @@ public partial class FarmAudio
     internal bool Unattended {get;set;}
     /// <summary>How often a sound has been started since the game began.</summary>
     internal int Count(string key)=>heard.GetValueOrDefault(key);
+    internal bool Knows(string key)=>bank.ContainsKey(key);
     internal int HeardCalls {get;private set;}
     internal int HeardThunder {get;private set;}
     internal int HeardSignals {get;private set;}
