@@ -82,7 +82,7 @@ Auf dem Entwicklungsstand 0.2.0.31 findest du **Rasen mähen** unter **Mehr**. M
 | Marktpreise | Knappe Ware wird teurer, flach wurzelndes Gemüse am stärksten. |
 | Kundenzufriedenheit | Die Haushalte fragen mehr nach. Wer nichts bekommt, wartet auf Ware. |
 | Rentabilität | Das Fenster vergleicht dein Tagesergebnis während der Trockenheit mit der Woche davor. |
-| Geschäftsbeziehungen | Haushalte, die du in der Knappheit belieferst, bieten dir danach bis zu 10 % mehr. |
+| Geschäftsbeziehungen | Haushalte, die du in der Knappheit belieferst, bieten dir danach bis zu 10 % mehr. Daneben steht die Stufe aus dem [Kundenbuch der Hofchronik](#hofchronik-ansehen-und-stammkunden), zum Beispiel „Stammkunde +4 %“. Beide Aufschläge gelten nebeneinander. |
 
 So kommst du gut durch eine Trockenperiode:
 
