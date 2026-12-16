@@ -40,6 +40,11 @@ Norden ist oben. Bei Wind **aus NO** zeigen die Pfeile nach Südwesten. Helle Fe
 
 ## Pflanzen und Wasser
 
+**In Entwicklung · Wasser in trockenen Wochen**
+Öffne den Brunnen und wähle **Wasserlieferung**. Die Differenz zwischen 72 Litern und der tatsächlichen Morgenfüllung bestimmt das Tageskontingent. Zeigt die Anzeige morgens 64 Liter, kannst du insgesamt acht Liter bestellen. Auch wenn du danach die Gießkanne füllst, bleiben es acht.
+
+Wähle ganze Liter und drücke **Lieferung prüfen**. Du siehst Preis, Füllstand nach der Lieferung und Restkasse. **Abbrechen** ist kostenlos. Erst die Bestellung füllt den Brunnen auf. Bei aktivierter Wasserbilanz erfasst die nächste Entnahme das Wasser wie gewohnt. Eine Änderung der Trockenstufe beeinflusst die Brunnenfüllung ab dem nächsten Morgen.
+
 ### Welche Pflanzdichte passt zum Beet?
 
 Im Menü **Saatgut** unter den Arten steht die Auswahl **Weit**, **Normal** oder **Eng**. Sie betrifft neue Aufträge. Ein größeres Raster beim Beetbau verändert nur die freien Wege zwischen Beeten. Das Saatmuster im Beet verändert dagegen Verbrauch, Arbeitsdauer, Güte und Ertrag. Bei zu wenig Saat kannst du die Dichte zurücknehmen oder im Handel nachkaufen. Im Zonenwerkzeug gilt dieselbe Dichte. Im Beetinspektor erkennst du, wenn der Nährstoffvorrat für enge Reihen knapp wird.

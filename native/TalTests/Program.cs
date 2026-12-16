@@ -30,6 +30,7 @@ if(args.Contains("--content")){ContentTests.Run();return;}
 if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}
 if(args.Contains("--flora")){BotanyTests.Run();return;}
 if(args.Contains("--pond")){FishingTests.Run();return;}
+if(args.Contains("--brunnen")){WellSupplyTests.Run();return;}
 if(args.Contains("--verbund")){TradeLinkTests.Run();return;}
 if(args.Contains("--chain")){ChainTests.Run();return;}
 if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}
@@ -59,6 +60,7 @@ ContinuityTests.Run();
 WayTests.Run();
 Console.WriteLine("OK Wege, Kollisionen und schnellere Strecken");
 WaterTests.Run();
+WellSupplyTests.Run();
 Console.WriteLine("OK Boden, Vorrat und Automatik");
 StoreTests.Run();
 IntegrityTests.Run();

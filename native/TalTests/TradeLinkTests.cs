@@ -35,6 +35,8 @@ internal static class TradeLinkTests
             "Tagesnachfrage nur am Stand, Vertrauen und Treue je einmal auf beiden Wegen");
         var deal=v.PersonalOffer(stand,item,1,1,false,bid.Limit,person)!;
         Check(v.Ship(deal).Ok,"Kauf der Tagesware");
+        var held=ValleyStore.Encode(v);
+        Check(!v.SetDryRule(0).Ok&&held.SequenceEqual(ValleyStore.Encode(v)),"Preisbindung während der Zusage");
         var broken=Reload(v);
         int index=broken.Player.Jobs.FindIndex(j=>j.Tool=="sell");
         var sale=broken.Player.Jobs[index];

@@ -469,8 +469,10 @@ public partial class Hud
         }else if(b.Kind=="well"){
             T($"Brunnen   ·   {Measures.Number(S.Water.Well,Unit.Litre)} / {S.Water.WellCapacity} l",Left,320,Span,22,Ink);
             T($"Gießkanne   ·   {Measures.Number(S.Water.Can,Unit.Litre)} / {S.Water.LitresPerCan} l",Left,362,Span,22,Ink);
-            Button(Left,413,Span,46,"Wasser holen",()=>App.Act(V.Order("fill",b.At)),true);
-            Button(Left,471,Span,44,"Wasserbuch · Mischen & Prüfen",()=>OpenWater(),size:17,control:"Wasserbuch");
+            Button(Left,394,Span,44,"Wasser holen",()=>App.Act(V.Order("fill",b.At)),true);
+            Button(Left,445,Span,44,"Wasserbuch · Mischen & Prüfen",()=>OpenWater(),size:17,control:"Wasserbuch");
+            Button(Left,496,Span,44,"Wasserlieferung",OpenWellSupply,size:17,
+                advice:"Prüfe den Morgenvorrat, die Trockenperiode und die heute lieferbare Wassermenge.");
         }else if(b.Kind=="pump"){
             var w=S.Water;
             T($"Tonne   {Measures.Number(w.Reserve,Unit.Litre)} / {w.TankCapacity} l   ·   Radius {w.Settings().Radius} m",Left,314,Span,20,Ink);
