@@ -99,6 +99,7 @@ public static partial class OrchardTree
         uniform int season;
         uniform vec4 air;
         varying float coverage;
+        varying float leaf_u;
         varying vec3 local;
         void vertex(){
             if(season==-1)VERTEX+=NORMAL*girth*UV.x;
@@ -110,7 +111,9 @@ public static partial class OrchardTree
             float level=pendant?INSTANCE_CUSTOM.r*8.:max(0.,world.y-tree.y);
             vec4 zone=surroundings(joint.xz);
             vec3 phase=phenology(tree.xz);
-            float free_end=season==-1||pendant?clamp(level*.024,0.,.23):clamp(COLOR.a,0.,1.);
+            leaf_u=COLOR.a;
+            float anchor=clamp(level*.024,0.,.23);
+            float free_end=season==-1||pendant?anchor:mix(anchor,.89,leaf_u*leaf_u);
             float turn=sin(3.35*bp_wind.w+joint.z*1.7+joint.y*4.2);
             vec2 stem=breeze(joint,.54,zone.r)*level*.009;
             vec2 branch=breeze(joint,.43-.33*free_end,zone.r);
@@ -170,7 +173,12 @@ public static partial class OrchardTree
                 float vein=pow(max(1.-abs(UV.y),0.),9.);
                 float rib=sin(36.*local.y+64.*local.z+24.*local.x+abs(UV.y)*4.);
                 ink*=.96+.19*vein+.057*rib;
-                BACKLIGHT=ink*.18;
+                float bow=leaf_u*6.2-abs(UV.y)*(.74+.41*leaf_u);
+                float riblet=(1.-smoothstep(.0,.13,abs(fract(bow)-.5)))*(1.-smoothstep(.18,.51,fwidth(bow)));
+                float sky=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
+                float sun=max(0.,dot(-NORMAL,mat3(VIEW_MATRIX)*bp_light.xyz))*bp_light.w;
+                ink*=.94+.08*sky+.13*riblet+.16*sun;
+                BACKLIGHT=ink*(.18+.16*sun)*(1.-.33*vein);
                 ink+=vec3(.043,.061,.019)*pow(1.-clamp(abs(dot(VIEW,NORMAL)),0.,1.),3.);
             }
             if(fruit&&length(VERTEX)<10.){
@@ -300,17 +308,27 @@ sealed class Nursery
             var normal=(near+Up*.75f).Normalized();
             var side=normal.Cross(Abs(normal.Z)>.91f?V.Right:V.Back).Normalized();
             var tilt=normal.Cross(side);
-            var centre=Light(new("f2bb68"),1,.58f);
-            var edge=Light(new("ffe6db"),1,.77f);
+            var centre=Light(new("f4b863"),1,0);
+            float blush=.5f+.5f*Sin(29*at.X+12*at.Z);
+            var edge=Light(new Color("fff7ec").Lerp(new("f9b9be"),blush*.68f),1,.86f);
             int mid=bloom.Add(at,normal,centre);
             for(int j=0;j<5;j++) {
-                float a=j*Tau/5;
+                float a=j*Tau/5+blush;
                 var rad=side*Cos(a)+tilt*Sin(a);
-                var w=normal.Cross(rad)*.042f;
-                var p=at+rad*.079f+normal*.026f;
-                int v=bloom.Add(p-w,normal,edge);
-                bloom.Add(p+w,normal,edge);
-                bloom.Face(mid,v,v+1);
+                float r=.052f+.009f*Sin(a*3+at.Y);
+                var w=normal.Cross(rad)*(.48f*r);
+                var p=at+rad*r+normal*(.017f+.009f*Cos(a));
+                var shoulder=at.Lerp(p,.73f);
+                int v=bloom.Add(shoulder-w,(normal+rad*.31f).Normalized(),edge);
+                bloom.Add(shoulder+w,(normal-rad*.33f).Normalized(),edge);
+                bloom.Add(p+normal*.003f,normal,edge);
+                bloom.Add(at+rad*.018f+normal*.011f,normal,Light(new("ffe0d3"),.97f,.38f));
+                bloom.Face(mid,v,v+3,true);bloom.Face(mid,v+3,v+1,true);
+                bloom.Face(v,v+2,v+3,true);bloom.Face(v+3,v+2,v+1,true);
+                bloom.Coarse(mid,v,v+1);
+                int u=bloom.Add(at+rad*.009f+normal*.023f,normal,Light(new("ffce56"),1,.39f));
+                bloom.Add(at+rad*.009f+normal*.024f+w*.12f,normal,centre);
+                bloom.Face(mid,u,u+1,true);
             }
         }
 
@@ -318,45 +336,58 @@ sealed class Nursery
         {
             var lateral=ray.Cross(Up).Normalized();
             var normal=(Up*.79f+outward*.52f+lateral*Range(-.49f,.49f)).Normalized();
-            var width=lateral*ray.Length()*(birch?.31f:.235f);
+            float size=ray.Length();
+            var width=lateral*size*(birch?.39f:.26f);
             var fold=Up*Range(.012f,.056f);
-            var middle=start+ray*.48f;
-            int leaf=leaves.Add(start,normal,Light(tint,.71f,.34f),warmth);
-            leaves.Add(middle+width-ray*.18f,normal+width,Light(tint,.83f,.48f),warmth,1);
-            leaves.Add(middle+fold,normal,Light(tint,1.03f,.6f),warmth);
-            leaves.Add(middle-width-ray*.18f,normal-width,Light(tint,.87f,.48f),warmth,-1);
-            leaves.Add(start+ray,normal,Light(tint,1.13f,.94f),warmth);
-            leaves.Add(middle+width*.91f+ray*.17f,normal+width,Light(tint,.99f,.71f),warmth,1);
-            leaves.Add(middle-width*.91f+ray*.17f,normal-width,Light(tint,1.01f,.71f),warmth,-1);
-            leaves.Face(leaf,leaf+1,leaf+2,true);
-            leaves.Face(leaf,leaf+2,leaf+3,true);
-            leaves.Face(leaf+1,leaf+5,leaf+2,true);
-            leaves.Face(leaf+2,leaf+6,leaf+3,true);
-            leaves.Face(leaf+5,leaf+4,leaf+2,true);
-            leaves.Face(leaf+2,leaf+4,leaf+6,true);
-            leaves.Coarse(leaf,leaf+1,leaf+6);
-            leaves.Coarse(leaf+1,leaf+4,leaf+6);
+            float tilt=Sin(73.31f*start.Y+18.19f*start.Z);
+            float shade=.74f+.22f*Math.Clamp(start.Y*.23f,0,1)+.09f*normal.Y;
+            // Keep the petiole pivot and the broadest part of the blade in
+            // both index buffers. Recess the midrib between rolled shoulders.
+            int leaf=leaves.Add(start,normal,Light(tint,.54f*shade,0),warmth);
+            for(int i=1;i<=3;i++){
+                float t=.244f*i;
+                float spread=birch?(i==1?1.17f:i==2?.82f:.49f):i==1?.76f:i==2?1:.73f;
+                var centre=start+ray*t+fold*Sin(PI*t);
+                var side=width*spread+Up*(size*.074f*tilt*(2*t-.44f));
+                var roll=fold*(i==2?.35f:.23f);
+                var vein=Light(tint,(.87f+.37f*t)*shade,t);
+                int v=leaves.Add(centre+side+roll,(normal-lateral*.34f).Normalized(),Light(tint,(.69f+.47f*t)*shade,t),warmth,1);
+                leaves.Add(centre,normal,vein,warmth);
+                leaves.Add(centre-side+roll,(normal+lateral*.28f).Normalized(),Light(tint,(.78f+.37f*t)*shade,t),warmth,-1);
+                if(i==1){
+                    leaves.Face(leaf,v,v+1,true);
+                    leaves.Face(leaf,v+1,v+2,true);
+                }else for(int k=0;k<2;k++){
+                    leaves.Face(v+k-3,v+k,v+k+1,true);
+                    leaves.Face(v+k+1,v+k-2,v+k-3,true);
+                }
+            }
+            int tip=leaves.Add(start+ray,normal,Light(tint,1.21f*shade,1),warmth);
+            leaves.Face(tip-3,tip,tip-2,true);leaves.Face(tip-2,tip,tip-1,true);
+            leaves.Coarse(leaf,leaf+4,leaf+6);
+            leaves.Coarse(leaf+4,tip,leaf+6);
         }
 
         void Spray(V basePoint,V tip,float warmth)
         {
             var outward=(tip-basePoint).Normalized();
-            Branch(basePoint,tip,.016f,.004f,3,true);
+            Branch(basePoint,tip,.013f,.004f,3);
             float shade=Range(.78f,1.15f)*(.95f+.12f*outward.Y);
-            for(int i=0;i<13;i++){
-                float t=.11f+.89f*i/12f;
+            int blades=10+(int)(4.95f*Abs(Sin(13*tip.Y+11*tip.X)));
+            for(int i=0;i<blades;i++){
+                float t=.1f+.9f*i/(blades-1);
                 float a=i*Golden+warmth*Tau;
                 var side=Radial(a);
                 var start=basePoint.Lerp(tip,t);
-                var ray=side*Range(.205f,.365f)+outward*.116f+Up*Range(birch?-.25f:-.15f,.145f);
-                if(i%3!=1)ray*=1.23f;
+                var ray=side*Range(.154f,.318f)+outward*.093f+Up*Range(birch?-.239f:-.127f,.142f);
+                ray*=1.09f+.17f*Sin(3.43f*i+warmth*Tau);
                 Leaf(start,ray,(outward+side*.4f).Normalized(),Light(green,shade*Range(.81f,1.11f)),warmth);
             }
             if(rng.NextSingle()<.61f){
                 var a=tip+outward*.147f;
                 var b=a+outward*.038f+Up*.089f;
-                Branch(tip,a,.006f,.003f,3,true);
-                Branch(a,b,.003f,.002f,3,true);
+                Branch(tip,a,.006f,.003f,3);
+                Branch(a,b,.003f,.002f,3);
                 Petals(a,outward);
                 Petals(b,outward);
             }

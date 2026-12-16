@@ -115,8 +115,8 @@ public partial class Main
         var forms=land.GetChildren().OfType<MultiMeshInstance3D>()
             .Where(n=>n.Name.ToString().StartsWith("Wiese",StringComparison.Ordinal)&&n.Name!="Wiesenrand")
             .Select(n=>n.Multimesh.Mesh).Distinct().Count();
-        Must(forms>=4&&land.VergeCount>100&&land.RootedFringe()&&updates==land.FringeUpdates,
-            $"Wiesensaum {forms} · {land.VergeCount} · {land.RootedFringe()} · {updates}/{land.FringeUpdates}");
+        Must(forms>=4&&land.VergeCount>100&&land.RootedFringe&&updates==land.FringeUpdates,
+            $"Wiesensaum {forms} · {land.VergeCount} · {land.RootedFringe} · {updates}/{land.FringeUpdates}");
         GD.Print($"OK WIESENSAUM · {forms} Grasformen, {land.VergeCount} verwurzelte Büschel, stabil beim Gießen");
         var front=glass.Shape.World(0,Architecture.GlassDepth*.5+.32);
         Must(scene.At(new((float)front.Item1,0,(float)front.Item2))>100,"Kontakt an der Eingangsstufe");

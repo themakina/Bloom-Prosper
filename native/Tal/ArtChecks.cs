@@ -360,6 +360,13 @@ public partial class Main
         MeshInstance3D Wood(Node3D tree)=>tree.GetNode<MeshInstance3D>("Äste");
         Must(!winter.HasNode("Laub")&&summer.HasNode("Laub")&&spring.HasNode("Blüte"),"Jahreszeit am Baum");
         Must(cut.HasNode("Schnittstellen")&&Wood(cut).Scale.Y<Wood(summer).Scale.Y,"Schnittkrone");
+        using var foliage=summer.GetNode<MeshInstance3D>("Laub").Mesh.SurfaceGetArrays(0);
+        var blade=foliage[(int)Mesh.ArrayType.Color].AsColorArray();
+        var normals=foliage[(int)Mesh.ArrayType.Normal].AsVector3Array();
+        int anchors=blade.Count(c=>c.A<.001f);
+        Must(anchors>1500&&anchors==blade.Count(c=>c.A>.999f)&&
+            normals.All(n=>n.IsFinite()&&n.LengthSquared()>.95f),"Apfelblätter mit verankertem Ansatz");
+        GD.Print($"OK LAUBKRONE · {anchors} Blattansätze mit biegsamen Spitzen, Frühjahr bis Winter");
         var apples=autumn.GetNode<MultiMeshInstance3D>("Äpfel").Multimesh;
         Must(apples.InstanceCount==4&&apples.UseCustomData,"Fruchtbehang");
         using var limbs=Wood(autumn).Mesh.SurfaceGetArrays(0);

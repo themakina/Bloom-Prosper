@@ -12,14 +12,7 @@ public partial class Landscape
     MultiMeshInstance3D fringeNode=null!;
     internal int FringeUpdates {get;private set;}
     internal int VergeCount=>fringeMesh.VisibleInstanceCount;
-    internal bool RootedFringe(){
-        for(int i=0;i<VergeCount;i++){
-            var p=fringeMesh.GetInstanceTransform(i).Origin;
-            if(!OpenCell((int)Floor(p.X),(int)Floor(p.Z))||
-                Abs((float)(shown?.Sample(p.X,p.Z)??0)-p.Y)>.001f)return false;
-        }
-        return true;
-    }
+    internal bool RootedFringe {get;private set;}
     void EdgeLayer(uint seed)
     {
         borderSeed=seed;
@@ -65,7 +58,12 @@ public partial class Landscape
             Run(x,z,-1,0);Run(x,z,1,0);Run(x,z,0,-1);Run(x,z,0,1);
         }
         if(fringeMesh.InstanceCount<tufts.Count)fringeMesh.InstanceCount=tufts.Count+128;
-        for(int i=0;i<tufts.Count;i++)fringeMesh.SetInstanceTransform(i,tufts[i]);
+        RootedFringe=true;
+        for(int i=0;i<tufts.Count;i++){
+            var p=tufts[i].Origin;
+            RootedFringe&=OpenCell((int)Floor(p.X),(int)Floor(p.Z))&&p.IsFinite();
+            fringeMesh.SetInstanceTransform(i,tufts[i]);
+        }
         fringeMesh.VisibleInstanceCount=tufts.Count;
         fringeNode.Visible=tufts.Count>0;
         FringeUpdates++;
