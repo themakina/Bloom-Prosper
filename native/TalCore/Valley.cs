@@ -74,6 +74,8 @@ public sealed record Lot(int Id,string K,int Q,int N,int Day,int Until){
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cooling {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Ingredient>? Inputs {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int HeldSince {get;init;}
+    // Seed line of a harvested lot (0 = trade seed). Heritable traits are read from the breeding book.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Line {get;init;}
     [JsonIgnore] public int Origin=>Parent==0?Id:Parent;
 }
 public sealed class State

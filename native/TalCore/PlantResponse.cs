@@ -27,8 +27,9 @@ public sealed partial class Valley
         if(History(tile) is not {} r)return default;
         var settings=Nature;
         bool yield=settings.Damage>0;
-        return new(yield?r.Missing:0,yield?r.GradeChange:0,
-            settings.Climate>0?r.Consumption:0,settings.Climate>0&&r.Delayed&&r.Last==F.Day);
+        // The line's yield and its growth pause are heritable and apply at every nature level.
+        return new((yield?r.Missing:0)-BredYield(tile,r),yield?r.GradeChange:0,
+            settings.Climate>0?r.Consumption:0,r.Last==F.Day&&(settings.Climate>0&&r.Delayed||r.Held==F.Day));
     }
 
     public static Cell CentreOf(Site b)=>new((int)Floor(b.X),(int)Floor(b.Z));
@@ -140,7 +141,8 @@ public sealed partial class Valley
                 r.Pollination+=a.Pollination;r.SetDays++;
             }
             int recovery=a.Burden==0?18+(t.Feed?5:0)+a.Soil.Humus/55:6;
-            r.Stress=Clamp(r.Stress+a.Burden-recovery,0,100);
+            int burden=Bred(t) is {} line?Genome.Burden(a.Burden,line.Score(Trait.Hardiness)):a.Burden;
+            r.Stress=Clamp(r.Stress+burden-recovery,0,100);
             // A healed plant keeps its older scars. Only new tissue regains
             // vigour. Damage never deletes a bed or the last harvestable unit.
             bool chronic=r.Stress>=48&&a.Burden>0;
@@ -164,6 +166,7 @@ public sealed partial class Valley
                 r.Deferred+=load*(r.Stress-32);
                 if(r.Deferred>=135){r.Deferred-=135;r.Delayed=true;delayed++;}
             }
+            if(SlowNight(t,r))r.Held=F.Day;
             if(!t.Ready){
                 int poll=r.SetDays==0?60:(int)(r.Pollination/r.SetDays);
                 int factor=r.Stress+r.Scar+(a.Range.Flowers&&poll<33?20:0);

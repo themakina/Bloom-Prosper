@@ -16,6 +16,9 @@ public sealed class GardenDiary
     public Dictionary<string,string> Notes=[];
     public Dictionary<string,Picking> Picks=[];
     public Dictionary<string,int> OwnSeeds=[];
+    // Breeding book and seed lots of own lines. Null until the first own seed or cross.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SeedBank? Bank;
 }
 // Scenario, not a reservation. The same declining marginal prices as a
 // single village sale apply. Quality, buyer, travel and later days remain open.
@@ -47,6 +50,7 @@ public sealed partial class Valley
         if(d.Nature!=null&&!d.Nature.Valid(s))throw new InvalidDataException("Vegetationsdaten beschädigt.");
         if(d.Morning is {Valid:false})throw new InvalidDataException("Ungültiges Profil für die Morgenrunde.");
         if(d.Trials!=null&&!d.Trials.Valid(s))throw new InvalidDataException("Versuchsarchiv ungültig.");
+        if(d.Bank==null?!SeedBank.Unused(s):!d.Bank.Valid(s))throw new InvalidDataException("Zuchtbuch oder Saatgutbank beschädigt.");
         if(d.Since<1||d.Since>s.Farm.Day||d.Stars.Count!=d.Stars.Distinct().Count()||
             !d.Stars.All(Atlas.Names.ContainsKey)||d.Notes.Any(n=>!Atlas.Names.ContainsKey(n.Key)||n.Value!=SafeNote(n.Value)||n.Value.Length==0)||
             d.Picks.Any(x=>!Atlas.Profiles.ContainsKey(x.Key)||x.Value.Last<d.Since||x.Value.Last>s.Farm.Day||
@@ -119,7 +123,9 @@ public sealed partial class Valley
             foreach(var t in F.Tiles)
                 if(!t.Ready&&WaterValues.CropLimit(t.Crop) is {} limit&&q.SoilEc(t.Id)>limit)stressed.Add(t.Id);
         if(stressed.Count>0)foreach(var t in F.Tiles)
-            if(stressed.Contains(t.Id)&&t.Exposure<2&&Game.Wet(t)){t.Exposure++;warnings++;}
+            if(stressed.Contains(t.Id)&&t.Exposure<2&&Game.Wet(t)&&SiteStress(t) is >0 and var days){
+                t.Exposure=Math.Min(2,t.Exposure+days);warnings++;
+            }
         StudyNight(stressed);
         if(warnings>0)F.Log.Events.Add($"Standortstress auf {warnings} Beeten. Ab zwei belasteten Wachstumstagen sinkt die Güte.");
     }
@@ -137,19 +143,33 @@ public sealed partial class Valley
 
     public static bool SeedCrop(string key)=>key is "pea" or "bean";
     internal bool SeedReady(Tile t)=>SeedCrop(t.Crop)&&t.Ready&&t.Ripening==2&&F.Seeds[t.Crop]<100_000_000;
+    // The seed carrier gives as many portions as it would have borne units.
+    // Each run is one family: a new line, or more seed of a line that breeds true.
     Result TakeSeed(Tile t){
         if(!SeedReady(t))return No("Kein ausgereiftes Saatgut.");
+        if(!BookRoom())return No(BookFull);
         string key=t.Crop;
+        int portions=Math.Min(Game.HarvestUnits(t),100_000_000-F.Seeds[key]);
         if(Diary.Trials?.OpenAt(t.Id) is {} trial){
             EndTrial(trial.Number);
             AddNotice("Saatgut statt Ernte · Vergleich ohne Frischergebnis archiviert.",BulletinKind.Harvest,t.Id,"trial");
         }
-        RememberSeed(t);
-        F.Seeds[key]++;
-        Diary.OwnSeeds[key]=Diary.OwnSeeds.GetValueOrDefault(key)+1;
+        int mother=History(t)?.Line??0;
+        var line=Progeny(t,out bool fresh);
+        int grade=RememberSeed(t);
+        F.Seeds[key]+=portions;
+        SeedIn(line,portions,grade,t);
+        Diary.OwnSeeds[key]=Diary.OwnSeeds.GetValueOrDefault(key)+portions;
+        Note(fresh?BreedingEvent.Line:BreedingEvent.Seed,line.Id,t.Id,portions);
+        if(fresh&&line.Mutant){
+            Note(BreedingEvent.Mutation,line.Id);
+            AddNotice($"{StrainTitle(line)} · spontane Mutation im Saatgut. Merkmale in der Saatgutbank prüfen.",BulletinKind.Discovery,t.Id,"seedbank");
+        }
         t.Last=key;t.Crop="";t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;
         t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;
         Revision++;
-        return Yes($"{Content.Goods[key].Name} · 1 Saatportion gewonnen, Beet geräumt.");
+        string family=fresh?$"Neue {StrainName(line)} aus {(line.Crossbred?"Kreuzung":"Selbstung")} · {Brief(line)}":
+            line.Id==mother?$"Sortenecht nachgezogen · {StrainName(line)}":$"Weitere Saat für {StrainName(line)}";
+        return Yes($"{Content.Goods[key].Name} · {Portions(portions)} gewonnen, Beet geräumt. {family}.");
     }
 }
