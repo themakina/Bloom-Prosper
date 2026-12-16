@@ -176,7 +176,8 @@ public partial class Hud
             "Bauen"=>"Standort wählen, Maße prüfen, dann bestätigen.",
             "Gießen"=>"Auf trockene Beete ziehen. Wasser wird am Brunnen geholt.",
             "Handel"=>"Prüfe Mengen, Käufer, Wege und Erlöse vor dem Verkauf.",
-            _=>null
+            null=>null,
+            _=>HudTip(h.label)
         };
         if(extra.tip is {Length:>0})text=extra.tip;
         if(locked&&string.IsNullOrEmpty(extra.tip)){
@@ -236,7 +237,12 @@ public partial class Hud
     }
     void DrawCursor(){
         if(!HasCursor||cursor>=hits.Count){cursor=-1;return;}
+        // Fokus liegt als heller Ring außen um die Form. Die Auswahl bleibt innen als
+        // Platte und Messingmarke sichtbar, beide Zustände sind zugleich lesbar.
         var r=hits[cursor].rect;
-        DrawRect(r.Grow(3),Ink,false,5);DrawRect(r.Grow(3),new("fff2a1"),false,2.4f);
+        int radius=Botanical.Control;
+        for(int i=faces.Count-1;i>=0;i--)if(faces[i].Hit==cursor){radius=faces[i].Radius;break;}
+        Ring(r.Grow(5),new Color(Ink,.92f),radius+5,5);
+        Ring(r.Grow(4),StylePrefs.Contrast?White:Milk,radius+4,2);
     }
 }

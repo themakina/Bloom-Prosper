@@ -213,7 +213,8 @@ public partial class Main:Node3D
         Tool=t;PlanTurn=Fine=0;Moving=0;
     }
     internal bool NoteFailed;
-    internal void Tell(string value){NoteFailed=false;Note=value.Replace("Münzen","€");NoteTime=4.3f;}
+    internal int NoteSerial;
+    internal void Tell(string value){NoteFailed=false;NoteSerial++;Note=value.Replace("Münzen","€");NoteTime=4.3f;}
     internal bool Act(Result r,bool log=false){V.Say(r.Message,r.Ok&&log);Tell(V.Message);NoteFailed=!r.Ok;Report(V.Message,!r.Ok,Selected);previousSignal=V.Signals;if(r.Ok){V.FlushNotes();dirty=true;ObserveHof();}return r.Ok;}
     internal void Focus(Site b){
         if(b.Kind is "pond" or "lake"){
@@ -553,7 +554,7 @@ public partial class Main:Node3D
             return;
         }
         if(!m.Pressed)return;
-        if(m.ButtonIndex==MouseButton.Left&&Ui.Click(m.Position)){if(Sound)Audio.Click();GetViewport().SetInputAsHandled();return;}
+        if(m.ButtonIndex==MouseButton.Left&&Ui.Click(m.Position,m.DoubleClick)){if(Sound)Audio.Click();GetViewport().SetInputAsHandled();return;}
         if(Ui.Covered(m.Position)||Panel is "nature" or "retreat" or "morning" or "route" or "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "catalog" or "freight" or "farm" or "desk")return;
         if(Panel=="context"){Open("");return;}
         if(m.ButtonIndex==MouseButton.Left&&m.DoubleClick&&Tool=="look"&&ToCell(m.Position) is Cell p&&V.At(p) is {} focus){Inspect(focus.Id,true);return;}

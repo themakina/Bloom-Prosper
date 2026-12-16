@@ -1,0 +1,487 @@
+using Godot;
+namespace Tal;
+
+// Die Rolle sagt, was eine Schaltfläche bedeutet. Aussehen, Zustand und
+// Rückmeldung entstehen daraus an einer Stelle. Salbei gehört der einen
+// Haupthandlung eines Dialogs, Gold und Messing der dauerhaften Auswahl.
+internal enum FaceRole:byte
+{
+    Secondary,  // Nebenaktion
+    Primary,    // Haupthandlung, höchstens eine je Karte
+    Confirm,    // Bestätigen einer Buchung oder Entscheidung
+    Cancel,     // Abbrechen, Zurück, Schließen
+    Critical,   // Löschen, Abreißen, Überschreiben
+    Tool,       // Werkzeug der Leiste, bleibt ausgewählt
+    Navigation, // Zeile der seitlichen Navigation und ihrer Listen
+    Tab,        // Reiter
+    Option,     // eine Wahl aus mehreren
+    Switch,     // Umschalter an oder aus
+    Symbol,     // reine Symbolschaltfläche
+    Stepper,    // Mengensteuerung und Blättern
+    Context,    // Aktion eines Kontextmenüs
+    Flat        // flache Fläche in Kopfzeile, Liste oder Karte
+}
+
+[Flags]
+internal enum FaceMode:ushort
+{
+    None=0,Hover=1,Down=2,Selected=4,Disabled=8,Locked=16,Busy=32,Success=64,Error=128,Fresh=256,Attention=512
+}
+
+internal readonly record struct FaceInfo(Rect2 Bounds,string Id,FaceRole FaceRole,FaceMode FaceMode,int Radius,int Hit);
+
+// Was eine Aktion bewirkt und was ihr fehlt. Alle Angaben stammen aus dem Spielstand.
+internal readonly record struct ActionBrief(string? For=null,string? Cost=null,string? Effect=null,string? Needs=null,string? Block=null,string? Way=null)
+{
+    internal bool Empty=>For==null&&Cost==null&&Effect==null&&Needs==null&&Block==null&&Way==null;
+}
+
+public partial class Hud
+{
+    static readonly Color Clear=new(0,0,0,0);
+    readonly List<FaceInfo> faces=[];
+    readonly List<string> clipped=[];
+    readonly Dictionary<(Color fill,Color line,int radius,int weight,bool lip),StyleBoxFlat> plates=[];
+    readonly HashSet<string> attendNow=[],attendLast=[],busyNow=[],busyLast=[],freshNow=[],freshLast=[],
+        lockedNow=[],lockedLast=[],openNow=[],openLast=[];
+    readonly Dictionary<string,float> freshLife=[];
+    readonly Dictionary<string,ActionBrief> briefs=[];
+    readonly Dictionary<string,string> tight=[];
+    readonly List<string> spent=[];
+    Font strong=null!;
+    Rect2 lastPress;
+    float pressLife,elapsed,clock,echoLife;
+    string echoId="",lastLabel="";
+    bool echoFail;
+    readonly Dictionary<Rect2,float> warm=[];
+    readonly List<Rect2> coldFrames=[];
+    // Die Proben setzen Zeiger und Taste selbst. Im Spiel gilt die Maus.
+    internal Vector2? TestPointer;
+    internal bool TestDown;
+    Vector2 Pointer=>TestPointer??GetLocalMousePosition();
+    bool Pressing=>TestPointer!=null?TestDown:Input.IsMouseButtonPressed(MouseButton.Left);
+    internal IReadOnlyList<FaceInfo> Faces=>faces;
+
+    void AdvanceInk(float dt){
+        elapsed=dt;
+        clock=(clock+dt)%3600;
+        pressLife=Math.Max(0,pressLife-dt);
+        echoLife=Math.Max(0,echoLife-dt);
+        coldFrames.Clear();
+        var mouse=Pointer;
+        foreach(var (rect,value) in warm){
+            if(rect.HasPoint(mouse))continue;
+            if(value<=dt||StylePrefs.Still)coldFrames.Add(rect);
+            else warm[rect]=value-dt;
+        }
+        foreach(var key in coldFrames)warm.Remove(key);
+        if(freshLife.Count>0){
+            spent.Clear();
+            foreach(var (id,life) in freshLife)if(life<=dt)spent.Add(id);else freshLife[id]=life-dt;
+            foreach(var id in spent)freshLife.Remove(id);
+        }
+    }
+    Vector2 DrawOrigin=>side?panelOrigin-new Vector2(Right,116)*panelScale:shift;
+    float DrawScale=>side?panelScale:zoom;
+    void Spin(string key,float x,float y,float size,Color tint,float angle){
+        DrawSetTransform(DrawOrigin+new Vector2(x,y)*DrawScale,angle,Vector2.One*DrawScale);
+        Sign(key,0,0,size,tint);
+        DrawSetTransform(DrawOrigin,0,Vector2.One*DrawScale);
+    }
+    void Acknowledge(Rect2 r){
+        lastPress=r;pressLife=StylePrefs.Still?0:Botanical.ClickTime;
+    }
+    // Einmal je Bild. Marken des letzten Bildes gelten weiter, damit die
+    // Reihenfolge von Markieren und Zeichnen keine Rolle spielt.
+    void BeginFaces(){
+        faces.Clear();clipped.Clear();briefs.Clear();
+        Carry(attendNow,attendLast);Carry(busyNow,busyLast);Carry(freshNow,freshLast);Carry(lockedNow,lockedLast);Carry(openNow,openLast);
+    }
+    static void Carry(HashSet<string> now,HashSet<string> last){
+        if(last.Count>0)last.Clear();
+        if(now.Count==0)return;
+        foreach(var id in now)last.Add(id);
+        now.Clear();
+    }
+    // Aufmerksamkeit: Die genannte Schaltfläche wird ruhig hervorgehoben, solange der Aufruf je Bild erfolgt.
+    internal void Attend(string label)=>attendNow.Add(label);
+    // Neu freigeschaltet: bleibt markiert, solange der Aufruf je Bild erfolgt.
+    internal void Fresh(string label)=>freshNow.Add(label);
+    // Verarbeitung: Die Schaltfläche nimmt bis zum Ende keine weitere Eingabe an.
+    internal void Busy(string label)=>busyNow.Add(label);
+    // Kosten, Wirkung, Voraussetzung und Ausweg zu einer Schaltfläche dieses Bildes.
+    internal void Brief(string label,in ActionBrief brief){if(!brief.Empty)briefs[label]=brief;}
+    void Echo(string label,bool failure){
+        echoId=label;echoFail=failure;echoLife=Botanical.EchoTime;
+    }
+    internal FaceMode ModeOf(string label){
+        for(int i=faces.Count-1;i>=0;i--)if(faces[i].Id==label)return faces[i].FaceMode;
+        return FaceMode.None;
+    }
+    internal FaceRole? RoleOf(string label){
+        for(int i=faces.Count-1;i>=0;i--)if(faces[i].Id==label)return faces[i].FaceRole;
+        return null;
+    }
+    FaceRole? RoleAt(int hit){
+        for(int i=faces.Count-1;i>=0;i--)if(faces[i].Hit==hit)return faces[i].FaceRole;
+        return null;
+    }
+    // Ein Doppelklick löst dieselbe Schaltfläche nur einmal aus. Mengentasten und
+    // einfache Nebenaktionen bleiben schnell wiederholbar.
+    static bool Guarded(FaceRole? role)=>role is FaceRole.Primary or FaceRole.Confirm or FaceRole.Critical or FaceRole.Switch or FaceRole.Option
+        or FaceRole.Tab or FaceRole.Navigation or FaceRole.Tool;
+
+    StyleBoxFlat Plate(Color fill,Color line,int radius,int weight,bool lip){
+        var key=(fill,line,radius,weight,lip);
+        if(plates.TryGetValue(key,out var box))return box;
+        if(plates.Count>1024)plates.Clear();
+        box=new StyleBoxFlat{BgColor=fill,CornerDetail=6,AntiAliasing=true,DrawCenter=fill.A>0};
+        box.SetCornerRadiusAll(radius);
+        if(line.A>0){box.BorderColor=line;box.SetBorderWidthAll(weight);}
+        if(lip){box.ShadowColor=new Color(Botanical.Shade,.44f);box.ShadowSize=2;box.ShadowOffset=new(0,1.5f);}
+        return plates[key]=box;
+    }
+    static bool Bare(FaceRole role)=>role is FaceRole.Tool or FaceRole.Navigation or FaceRole.Context or FaceRole.Flat or FaceRole.Tab or FaceRole.Cancel;
+    (Color fill,Color line,int weight,Color fg,bool lip) Skin(FaceRole role,FaceMode m,float heat){
+        bool hc=StylePrefs.Contrast,on=(m&FaceMode.Selected)!=0;
+        Color fill,hot,line,fg;int weight=1;bool lip=false;
+        if((m&(FaceMode.Disabled|FaceMode.Locked))!=0){
+            // Nicht verfügbar: matt und ohne Tiefe. Die Auswahlmarke bleibt sichtbar.
+            bool bare=Bare(role);
+            fill=bare?on?new Color(Ink,.5f):Clear:new Color(Ink,hc?1:.66f);
+            line=bare?Clear:new Color(hc?Sub:Line,hc?1:.36f);
+            return (fill,line,1,hc?Sub:Botanical.Dim,false);
+        }
+        switch(role){
+            case FaceRole.Primary:case FaceRole.Confirm:
+                fill=Mint;hot=Botanical.SageHigh;line=Botanical.SageHigh;fg=Ink;lip=true;break;
+            case FaceRole.Critical:
+                if(on){fill=Botanical.Clay;hot=Botanical.ClayHigh;line=Fault;fg=White;weight=2;lip=true;}
+                else{fill=Botanical.Ember;hot=Botanical.Ember.Lerp(Botanical.Clay,.5f);line=new Color(Fault,.9f);fg=Fault;}
+                break;
+            case FaceRole.Cancel:
+                fill=Clear;hot=new Color(Botanical.Hover,.66f);line=new Color(Sub,.5f);fg=Milk;break;
+            case FaceRole.Tool:
+                if(on){fill=Ochre;hot=Botanical.GoldHigh;line=Botanical.GoldHigh;fg=Ink;lip=true;}
+                else{fill=Clear;hot=Botanical.Hover;line=Clear;fg=Milk;}
+                break;
+            case FaceRole.Navigation:case FaceRole.Context:case FaceRole.Flat:
+                fill=on?new Color(Botanical.Hover,.82f):Clear;hot=on?Botanical.Hover.Lightened(.09f):Botanical.Hover;line=Clear;fg=Milk;break;
+            case FaceRole.Tab:
+                fill=on?Deep:Clear;hot=on?Botanical.Hover:new Color(Botanical.Hover,.62f);line=Clear;fg=on?Milk:Sub;break;
+            case FaceRole.Option:case FaceRole.Switch:
+                if(on){fill=Botanical.Olive;hot=Botanical.OliveHigh;line=Botanical.Brass;fg=Milk;weight=2;lip=true;break;}
+                goto default;
+            default:
+                fill=Botanical.Petrol;hot=Botanical.PetrolHigh;line=new Color(Botanical.Trim,.62f);fg=Milk;lip=true;break;
+        }
+        if(heat>0){
+            fill=fill.A==0?new Color(hot.R,hot.G,hot.B,hot.A*heat):fill.Lerp(hot,heat);
+            line=line.A==0?Bare(role)?new Color(Botanical.Edge,.5f*heat):line:line.Lerp(role is FaceRole.Primary or FaceRole.Confirm||on?line.Lightened(.2f):Botanical.Edge,heat);
+            if(role==FaceRole.Tab&&!on)fg=Sub.Lerp(Milk,heat);
+        }
+        if((m&FaceMode.Down)!=0&&fill.A>0)fill=fill.Darkened(.15f);
+        if(hc){
+            // Hoher Kontrast: deckende Flächen, helle Kontur, Auswahl mit breitem Rahmen.
+            if(fill.A>0)fill=new Color(fill,1);
+            if(line.A>0||on)line=on?White:Milk;
+            if(on)weight=3;
+            fg=fill.A>.5f&&Botanical.Luma(fill)>.45f?Ink:White;
+        }
+        return (fill,line,weight,fg,lip);
+    }
+
+    // Zeichnet und registriert genau ein Bedienelement. Die projizierten Maße
+    // gelten zugleich für Fokus, Hinweis und Animation. Befehle laufen auf der
+    // ursprünglichen Eingabekante und werden nie verzögert.
+    Color Face(FaceRole role,Rect2 r,string id,Action run,bool selected=false,bool enabled=true,string? tip=null,int radius=-1){
+        var rr=ScreenRect(r);
+        bool marked=attendNow.Count+attendLast.Count+busyNow.Count+busyLast.Count+freshNow.Count+freshLast.Count+freshLife.Count>0;
+        bool busy=enabled&&marked&&(busyNow.Contains(id)||busyLast.Contains(id));
+        bool live=enabled&&!busy;
+        bool over=live&&Hot(r);
+        float amt=warm.GetValueOrDefault(rr);
+        if(over)warm[rr]=amt=StylePrefs.Still?Botanical.HoverTime:Math.Min(Botanical.HoverTime,amt+elapsed);
+        bool down=live&&(pressLife>0&&rr==lastPress||over&&Pressing);
+        var mode=selected?FaceMode.Selected:FaceMode.None;
+        if(!enabled){
+            // Eine Sperre nennt ihren Grund. Reiter, Mengentasten und Symbole am
+            // Anschlag sind nur gerade nicht anwendbar.
+            bool locked=tip!=null&&role is not (FaceRole.Stepper or FaceRole.Tab or FaceRole.Symbol);
+            mode|=locked?FaceMode.Locked:FaceMode.Disabled;
+            if(locked)lockedNow.Add(id);
+        }else{
+            // Eben noch gesperrt, jetzt frei: kurz als neu verfügbar zeigen.
+            if(lockedLast.Count>0&&lockedLast.Contains(id)&&!openLast.Contains(id)&&!lockedNow.Contains(id)&&!freshLife.ContainsKey(id))
+                freshLife[id]=Botanical.UnlockTime;
+            openNow.Add(id);
+            if(busy)mode|=FaceMode.Busy;
+            if(marked){
+                if(attendNow.Contains(id)||attendLast.Contains(id))mode|=FaceMode.Attention;
+                if(freshNow.Contains(id)||freshLast.Contains(id)||freshLife.ContainsKey(id))mode|=FaceMode.Fresh;
+            }
+        }
+        if(echoLife>0&&id==echoId)mode|=echoFail?FaceMode.Error:FaceMode.Success;
+        if(over)mode|=FaceMode.Hover;
+        if(down)mode|=FaceMode.Down;
+        float heat=amt<=0?0:MathF.Round(5*amt/Botanical.HoverTime)*.2f;
+        float px=r.Position.X,py=r.Position.Y,w=r.Size.X,h=r.Size.Y;
+        int rad=radius>=0?Botanical.Corner(radius,w,h):role==FaceRole.Tool?Botanical.Panel:Botanical.Control;
+        rad=Math.Min(rad,(int)(Math.Min(w,h)/3));
+        var (fill,line,weight,fg,lip)=Skin(role,mode,heat);
+        float sink=down?1:0;
+        if(fill.A>0||line.A>0){
+            DrawStyleBox(Plate(fill,line,rad,weight,lip&&!down),new(px,py+sink,w,h-sink));
+            if(fill.A>.55f){
+                if(h>=16&&w>=14)paper.Add((rr,fill));
+                if(h>=24&&!StylePrefs.Contrast&&!Bare(role)){
+                    // Innenkante: oben ein feines Licht, gedrückt ein Schatten.
+                    var rim=down?new Color(Ink,.3f):new Color(1,1,1,Botanical.Luma(fill)>.45f?.36f:.09f);
+                    DrawLine(new(px+rad,py+sink+1.5f),new(px+w-rad,py+sink+1.5f),rim,1);
+                }
+            }
+        }
+        if(fill.A<.55f)fg=TextOn(rr.GetCenter(),fg);
+        if(selected){
+            // Auswahl zeigt sich zusätzlich zur Farbe über eine Messingmarke.
+            var mark=StylePrefs.Contrast?White:Botanical.Brass;
+            switch(role){
+                case FaceRole.Navigation:case FaceRole.Context:case FaceRole.Flat:
+                    float bar=Math.Min(24,h*.56f);Box(px+2,py+(h-bar)*.5f,3,bar,mark,2);break;
+                case FaceRole.Tab:Box(px+7,py+h-3,w-14,3,mark,2);break;
+                case FaceRole.Option:case FaceRole.Switch:if(h>=24)Box(px+w*.5f-9,py+h-5,18,2,mark,1);break;
+                case FaceRole.Tool:Box(px+w*.5f-12,py+h-6,24,3,new Color(Ink,.78f),2);break;
+            }
+        }
+        if((mode&(FaceMode.Attention|FaceMode.Fresh))!=0){
+            // Ruhiger Puls. Bei reduzierter Bewegung steht der Ring still.
+            float pulse=StylePrefs.Still?1:MathF.Round((.58f+.42f*MathF.Sin(clock*Botanical.PulseRate))*8)*.125f;
+            if((mode&FaceMode.Fresh)!=0&&freshLife.TryGetValue(id,out float life)&&!StylePrefs.Still)
+                pulse=MathF.Round(MathF.Sin(MathF.PI*Math.Clamp(life/Botanical.UnlockTime,0,1))*8)*.125f;
+            if(pulse>0)Ring(new(px-3,py-3,w+6,h+6),new Color(Botanical.Brass,pulse),rad+3,2);
+            var pip=new Vector2(px+w-4,py+4);
+            DrawCircle(pip,5,Ink,true,-1,true);DrawCircle(pip,3.4f,Botanical.Gold,true,-1,true);
+        }
+        if((mode&(FaceMode.Success|FaceMode.Error))!=0){
+            // Rückmeldung am Auslöser: Rahmen und Zeichen, nicht nur Farbe.
+            bool bad=(mode&FaceMode.Error)!=0;
+            var tone=bad?Fault:Positive;
+            Ring(new(px-1,py-1,w+2,h+2),tone,rad+1,2);
+            var pip=new Vector2(px+w-5,py+5);
+            DrawCircle(pip,8,Ink,true,-1,true);DrawCircle(pip,6.6f,tone,true,-1,true);
+            Sign(bad?"close":"check",pip.X,pip.Y,9,Ink);
+        }
+        if(live)hits.Add((r,run,id));
+        hints.Add((rr,id,enabled,tip));
+        faces.Add(new(rr,id,role,mode,(int)MathF.Round(rad*DrawScale),live?hits.Count-1:-1));
+        return fg;
+    }
+    // Ältere Aufrufe: flach = Fläche ohne Platte, aktiv = ausgewählt.
+    Color ActionFace(Rect2 r,string id,Action run,bool active=false,bool enabled=true,string? tip=null,
+        int radius=10,bool flat=false,bool sage=false)=>
+        Face(sage&&active?FaceRole.Primary:flat?FaceRole.Flat:active?FaceRole.Option:FaceRole.Secondary,r,id,run,active&&!sage,enabled,tip,radius);
+
+    static string? SymbolOf(string title)=>title switch{"×"=>"close","‹"=>"prev","›"=>"next","+"=>"plus","−" or "–"=>"minus",_=>null};
+    void FaceButton(Rect2 rect,string title,Action handler,bool primary,bool enabled,int size,string? control,string? advice)=>
+        FaceButton(primary?FaceRole.Primary:FaceRole.Secondary,rect,title,handler,false,enabled,size,control,advice);
+    void FaceButton(FaceRole role,Rect2 rect,string title,Action handler,bool selected,bool enabled,int size,string? control,string? advice){
+        var id=control??title;
+        string? symbol=SymbolOf(title);
+        if(symbol!=null&&role==FaceRole.Secondary)role=title is "×" or "–"?FaceRole.Symbol:FaceRole.Stepper;
+        var fg=Face(role,rect,id,handler,selected,enabled,advice);
+        var mode=faces[^1].FaceMode;
+        float w=rect.Size.X,h=rect.Size.Y,x=rect.Position.X,y=rect.GetCenter().Y+((mode&FaceMode.Down)!=0?.5f:0);
+        if(symbol!=null){Sign(symbol,x+w/2,y,Math.Min(22,Math.Min(w,h)-11),fg);return;}
+        // Ein Zeichen vor dem Text trägt die Bedeutung zusätzlich zur Farbe.
+        string? lead=(mode&FaceMode.Busy)!=0?"busy":(mode&FaceMode.Locked)!=0?"lock":role==FaceRole.Critical?"warn":role==FaceRole.Confirm?"check":null;
+        float left=8,right=8;
+        if(role==FaceRole.Switch&&w>=112){
+            // Schieber: Die Lage des Knopfs zeigt den Zustand unabhängig von der Farbe.
+            float tx=x+10,ty=y-8;
+            Box(tx,ty,28,16,selected?Botanical.Brass:new Color(Ink,.72f),8);
+            Ring(new(tx,ty,28,16),selected?Botanical.GoldHigh:new Color(Sub,.6f),8);
+            DrawCircle(new(tx+(selected?20:8),y),5,selected?Ink:Sub,true,-1,true);
+            left=44;lead=(mode&FaceMode.Locked)!=0?lead:null;
+        }
+        int step=Botanical.LabelStep(size);
+        if(lead!=null){
+            bool room=w>84&&strong.GetStringSize(title,fontSize:Math.Max(13,step-2)).X<w-left-33;
+            if(room){
+                if(lead=="busy"&&!StylePrefs.Still)Spin("busy",x+left+9,y,17,fg,clock*5.2f);
+                else Sign(lead,x+left+9,y,17,fg);
+                left+=21;
+            }else if(h>=26)Sign(lead,x+w-9,rect.Position.Y+9,11,fg);
+        }
+        Label(title,x+left,y,w-left-right,h,step,fg,id);
+    }
+
+    // Beschriftung einer Schaltfläche in festen Schriftgraden. Reicht der Platz
+    // nicht, werden erst die Trenner enger, dann der Grad kleiner, dann zwei
+    // Zeilen genutzt. Gekürzt wird nur als letzter Ausweg und dann gemeldet.
+    void Label(string text,float x,float y,float w,float h,int step,Color c,string id){
+        int size=Math.Min(step+3,(int)Math.Round(step*StylePrefs.Text*.01f));
+        float width=strong.GetStringSize(text,fontSize:size).X;
+        if(width>w&&text.Contains("  ")){
+            if(!tight.TryGetValue(text,out var close)){
+                if(tight.Count>256)tight.Clear();
+                tight[text]=close=System.Text.RegularExpressions.Regex.Replace(text,@"\s{2,}"," ");
+            }
+            text=close;width=strong.GetStringSize(text,fontSize:size).X;
+        }
+        int floor=Math.Min(size,14);
+        while(size>floor&&width>w){size--;width=strong.GetStringSize(text,fontSize:size).X;}
+        if(width>w&&h>=38&&text.Length>7){
+            // Zwei Zeilen: am Trenner oder Leerzeichen nahe der Mitte teilen.
+            int mid=text.Length/2,cut=-1;
+            for(int d=0;d<mid&&cut<0;d++){
+                if(text[mid-d]==' ')cut=mid-d;
+                else if(mid+d<text.Length&&text[mid+d]==' ')cut=mid+d;
+            }
+            if(cut>0){
+                string a=text[..cut].TrimEnd(' ','·'),b=text[(cut+1)..].TrimStart(' ','·');
+                int small=Math.Min(size,Math.Max(13,(int)((h-8)*.42f)));
+                while(small>13&&Math.Max(strong.GetStringSize(a,fontSize:small).X,strong.GetStringSize(b,fontSize:small).X)>w)small--;
+                if(Math.Max(strong.GetStringSize(a,fontSize:small).X,strong.GetStringSize(b,fontSize:small).X)<=w){
+                    WriteSized(strong,a,x,y-small*.58f,w,small,c,HorizontalAlignment.Center,true);
+                    WriteSized(strong,b,x,y+small*.58f,w,small,c,HorizontalAlignment.Center,true);
+                    return;
+                }
+            }
+        }
+        if(WriteSized(strong,text,x,y,w,size,c,HorizontalAlignment.Center,true))clipped.Add(id);
+    }
+
+    static readonly System.Buffers.SearchValues<char> PenMarks=System.Buffers.SearchValues.Create("→←↑↓↗✓★●⇧");
+    static string PenKey(char c)=>c switch{'→'=>"arrow",'←'=>"arrowleft",'↑'=>"up",'↓'=>"down",'↗'=>"open",'✓'=>"check",'★'=>"star",'●'=>"dot",_=>"shift"};
+    bool Write(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align)=>
+        WriteSized(font,text,x,y,w,Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f)),TextOn(ScreenRect(new Rect2(x,y,w,0)).GetCenter(),c),align,true);
+    // Schreibt eine Zeile. Pfeile, Haken, Sterne und Punkte sind eigene
+    // Federzeichen und keine Ersatzglyphen einer Systemschrift.
+    bool WriteSized(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align,bool toned=false){
+        if(!toned)c=TextOn(ScreenRect(new Rect2(x,y,w,0)).GetCenter(),c);
+        if(text.AsSpan().IndexOfAny(PenMarks)>=0){WriteMarked(font,text,x,y,w,size,c,align);return false;}
+        while(size>13&&font.GetStringSize(text,fontSize:size).X>w)size--;
+        bool cut=size<=13&&text.Length>1&&font.GetStringSize(text,fontSize:size).X>w;
+        if(cut){
+            if(ScreenRect(new Rect2(x,y-size*.72f,w,size*1.44f)).HasPoint(hoverPoint))clippedAtPointer=text;
+            int lo=0,hi=text.Length;
+            while(lo+1<hi){
+                int mid=(lo+hi)/2;
+                if(font.GetStringSize(text[..mid]+"…",fontSize:size).X>w)hi=mid;
+                else lo=mid;
+            }
+            if(lo>0&&char.IsHighSurrogate(text[lo-1]))lo--;
+            text=text[..lo].TrimEnd()+"…";
+        }
+        DrawString(font,new(x,y+size*.35f),text,align,w,size,c);
+        return cut;
+    }
+    void WriteMarked(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align){
+        float Measure(int s){
+            float total=0;int from=0;
+            for(int i=0;i<=text.Length;i++){
+                if(i<text.Length&&!PenMarks.Contains(text[i]))continue;
+                if(i>from)total+=font.GetStringSize(text[from..i],fontSize:s).X;
+                if(i<text.Length)total+=s*.94f;
+                from=i+1;
+            }
+            return total;
+        }
+        float width=Measure(size);
+        while(size>13&&width>w){size--;width=Measure(size);}
+        float px=Math.Max(x,align==HorizontalAlignment.Center?x+(w-width)*.5f:align==HorizontalAlignment.Right?x+w-width:x);
+        int start=0;
+        for(int i=0;i<=text.Length;i++){
+            if(i<text.Length&&!PenMarks.Contains(text[i]))continue;
+            if(i>start){
+                string part=text[start..i];
+                DrawString(font,new(px,y+size*.35f),part,HorizontalAlignment.Left,-1,size,c);
+                px+=font.GetStringSize(part,fontSize:size).X;
+            }
+            if(i<text.Length){Sign(PenKey(text[i]),px+size*.47f,y,size*.84f,c);px+=size*.94f;}
+            start=i+1;
+        }
+    }
+
+    // Rollen mit derselben Parameterfolge wie Button. Das Wahrheitsfeld nach dem
+    // Befehl bedeutet hier „ausgewählt“, „an“ oder „scharf geschaltet“.
+    void TabButton(float x,float y,float w,float h,string title,Action handler,bool selected=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Tab,new(x,y,w,h),title,handler,selected,enabled,size,control,advice);
+    void ChoiceButton(float x,float y,float w,float h,string title,Action handler,bool selected=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Option,new(x,y,w,h),title,handler,selected,enabled,size,control,advice);
+    void ChoiceButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool selected=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Option,new(x,y,w,h),title,handler,selected,blocked==null,size,control,blocked??advice);
+    void SwitchButton(float x,float y,float w,float h,string title,Action handler,bool on=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Switch,new(x,y,w,h),title,handler,on,enabled,size,control,advice);
+    void SwitchButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool on=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Switch,new(x,y,w,h),title,handler,on,blocked==null,size,control,blocked??advice);
+    void ConfirmButton(float x,float y,float w,float h,string title,Action handler,bool enabled=true,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Confirm,new(x,y,w,h),title,handler,false,enabled,size,control,advice);
+    void ConfirmButton(float x,float y,float w,float h,string title,Action handler,string? blocked,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Confirm,new(x,y,w,h),title,handler,false,blocked==null,size,control,blocked??advice);
+    void CancelButton(float x,float y,float w,float h,string title,Action handler,bool enabled=true,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Cancel,new(x,y,w,h),title,handler,false,enabled,size,control,advice);
+    void CancelButton(float x,float y,float w,float h,string title,Action handler,string? blocked,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Cancel,new(x,y,w,h),title,handler,false,blocked==null,size,control,blocked??advice);
+    // Kritische Aktion. „armed“ zeigt die zweite Stufe einer Sicherheitsabfrage.
+    void RiskButton(float x,float y,float w,float h,string title,Action handler,bool armed=false,bool enabled=true,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Critical,new(x,y,w,h),title,handler,armed,enabled,size,control,advice);
+    void RiskButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool armed=false,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Critical,new(x,y,w,h),title,handler,armed,blocked==null,size,control,blocked??advice);
+    void ContextButton(float x,float y,float w,float h,string title,Action handler,bool selected=false,bool enabled=true,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Context,new(x,y,w,h),title,handler,selected,enabled,size,control,advice);
+    // Symbolschaltfläche mit eigenem Zeichen. Der Name erscheint im Hinweis und im Tastaturfokus.
+    void SymbolButton(float x,float y,float w,float h,string icon,string id,Action handler,bool selected=false,bool enabled=true,string? advice=null){
+        var fg=Face(selected?FaceRole.Option:FaceRole.Symbol,new(x,y,w,h),id,handler,selected,enabled,advice);
+        Sign(icon,x+w/2,y+h/2,Math.Min(24,Math.Min(w,h)-10),fg);
+    }
+    // Auswählbare Zeile einer Liste. Zeichnet nur Fläche und Marke, der Inhalt folgt vom Aufrufer.
+    Color RowFace(Rect2 r,string id,Action run,bool selected=false,bool enabled=true,string? tip=null)=>
+        Face(FaceRole.Flat,r,id,run,selected,enabled,tip,Botanical.Control);
+
+    // Tastenkürzel: klein, ruhig und rechtsbündig an der Kante „right“.
+    void Keycap(float right,float cy,string binding,Color fg,bool shift=false){
+        if(binding==""){Sign("next",right-9,cy,15,new Color(fg,.72f));return;}
+        float text=strong.GetStringSize(binding,fontSize:Botanical.KeySize).X;
+        float w=Math.Max(22,text+12+(shift?13:0));
+        Box(right-w,cy-10,w,20,new Color(Ink,.5f),5);
+        Ring(new(right-w,cy-10,w,20),new Color(fg,.4f),5);
+        if(shift)Sign("shift",right-w+11,cy,11,new Color(fg,.9f));
+        WriteSized(strong,binding,right-w+(shift?17:3),cy,w-(shift?20:6),Botanical.KeySize,new Color(fg,.92f),HorizontalAlignment.Center,true);
+    }
+    // Zähler an einer Schaltfläche, etwa ungelesene Nachrichten.
+    void Badge(float cx,float cy,int count){
+        string text=count>99?"99+":count.ToString();
+        float w=count>9?27:20;
+        Box(cx-w*.5f,cy-10,w,20,Ochre,10);
+        Ring(new(cx-w*.5f,cy-10,w,20),new Color(Ink,.55f),10);
+        WriteSized(strong,text,cx-w*.5f,cy,w,13,Ink,HorizontalAlignment.Center,true);
+    }
+    void Toast(Rect2 r,string text,bool failure=false){
+        Card(r.Position.X,r.Position.Y,r.Size.X,r.Size.Y,Pine,Botanical.Panel);
+        var tint=failure?Fault:Mint;
+        Sign(failure?"error":"leaf",r.Position.X+28,r.GetCenter().Y,26,tint);
+        if(failure)Frame(r,Fault,Botanical.Panel,2);
+        T(text,r.Position.X+51,r.GetCenter().Y,r.Size.X-67,18,failure?Fault:Milk,true);
+    }
+
+    // Kurzangaben zu einer Aktion als Zeilen: wofür, Kosten, Wirkung, Bedarf, Sperre, Ausweg.
+    static int BriefRows(in ActionBrief b)=>(b.For!=null?1:0)+(b.Cost!=null?1:0)+(b.Effect!=null?1:0)+(b.Needs!=null?1:0)+(b.Block!=null?1:0)+(b.Way!=null?1:0);
+    float BriefLines(in ActionBrief b,float x,float y,float w,int size=15,int line=21){
+        float top=y;
+        void Row(string icon,string head,string? value,Color tone){
+            if(value==null)return;
+            Sign(icon,x+8,y,15,tone);
+            WriteSized(strong,head,x+22,y,74,13,tone,HorizontalAlignment.Left);
+            Write(Body,value,x+98,y,w-98,size,tone==Sub?Milk:tone,HorizontalAlignment.Left);
+            y+=line;
+        }
+        Row("pin","Gilt für",b.For,Sub);
+        Row("cash","Kosten",b.Cost,Sub);
+        Row("leaf","Wirkung",b.Effect,Sub);
+        Row("check","Braucht",b.Needs,Sub);
+        Row("lock","Gesperrt",b.Block,Fault);
+        Row("arrow","Ausweg",b.Way,Warning);
+        return y-top;
+    }
+}
