@@ -90,6 +90,7 @@ public sealed class State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public IntelligenceBook? Intelligence;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Chronicle? Chronicle;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public StaffBook? Staff;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CostBook? Books;
     public int Version=2;
     public uint Seed;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int VillageEdition;
@@ -207,6 +208,7 @@ public sealed partial class Valley
         Grove(s,Draw);
         s.VillageEdition=edition;
         if(edition==1)Square(s,Rotate,turn);
+        s.Books=OpenBooks(s);
         return new(s);
     }
     public static string Clean(string name)=>string.Concat(name.Trim().Where(c=>!char.IsControl(c)&&!char.IsSurrogate(c)).Take(22)).Trim() is {Length:>0} n?n:"Mila";
@@ -218,6 +220,7 @@ public sealed partial class Valley
         Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = DryDawn };
         Hall=new(Market.Dir);
         Map = MapFor(S.Sites);
+        Game.Posted = PostEntry;
         if (applyWeather) RainOnSoil();
     }
 
@@ -253,11 +256,6 @@ public sealed partial class Valley
         for(int i=0;i<S.Sites.Count;i++)if(S.Sites[i] is {Kind:"wood"} b&&Plot(b.At)==p.Key)S.Sites[i]=b with{Owner=0};
         Revision++;
         return Yes($"576 m² hinzugekauft   ·   −{Euro.Show(p.Price)}");
-    }
-    void Pay(string account,decimal cost){
-        if(!Euro.Valid(cost)||F.Money<cost)throw new InvalidOperationException("Ungültige Zahlung");
-        if(cost==0)return;
-        Game.BookMoney(account, -cost);
     }
     public Result CheckSite(Site proposed,int moving=0,bool occupied=true)=>
         Survey(proposed,moving,occupied,false,out _);
@@ -325,7 +323,7 @@ public sealed partial class Valley
         if(!assembly&&kind=="lamp"&&moving==0&&PendingPurchase is {} pending&&
             pending.Slice(pending.Delivered,pending.Total()).Any(x=>x.Line.Key=="lamp"))
             return No("Der bezahlte Bausatz ist noch nicht am Haus. Schließe die Abholung ab.");
-        Pay(ConstructionAccount,cost);
+        Pay(ConstructionAccount,cost,kind,site:obj.Id);
         if(assembly)S.Retail!.Installed++;
         if(old!=null)S.Sites.Remove(old);else F.Next++;
         Install(obj,old);

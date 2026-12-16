@@ -194,7 +194,9 @@ public sealed partial class Valley
         }){Lead=true};
         yield return new("feed",Label("feed"),()=>Order("feed",b.At),()=>"Kompost einarbeiten. Gleicht fehlende Nährstoffe aus."){Needs="1 × Kompost"};
         if(SeedCrop(bed.Crop))
-            yield return new("save_seed",Label("save_seed"),()=>Order("save_seed",b.At),()=>CanSaveSeed(bed).Message+". Das Beet wird geräumt.");
+            // The bed gives as many portions as it would give harvest units. A pollinated bed gives the seed of the cross.
+            yield return new("save_seed",Label("save_seed"),()=>Order("save_seed",b.At),
+                ()=>$"{Portions(Game.HarvestUnits(bed))} {(History(bed) is {Sire:>0}?"der Kreuzung ":"")}statt Ernte. Das Beet wird geräumt.");
         if(CanTend("nurse",b.At) is {Ok:true} care)
             yield return new("nurse",Label("nurse"),()=>Order("nurse",b.At),()=>care.Message);
     }

@@ -75,6 +75,7 @@ public static class PlayTests
                 Check(f.Stock(group.Key.K,group.Key.Q)==group.Sum(l => l.N), "falsche Charge");
             water.Validate();
             Check(source == water.Well + water.Can + water.Reserve + water.Total, "Wasserbilanz");
+            EnterpriseTests.Audit(v);
         }
         void Charge(Result r,decimal price)
         {

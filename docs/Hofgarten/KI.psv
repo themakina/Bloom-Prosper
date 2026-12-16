@@ -254,8 +254,9 @@
 094.01|relations|Kein Modellauftrag|–
 094.02|relations|Kein Modellauftrag|–
 094.03|relations|Kein Modellauftrag|–
-094.04|relations|Geplant|–
+094.04|relations|Kein Modellauftrag|–
 094.05|relations|Geplant|–
+094.06|relations|Kein Modellauftrag|–
 100.01|interaction|Kein Modellauftrag|–
 101.01|experience|Kein Modellauftrag|–
 101.02|experience|Kein Modellauftrag|–
@@ -302,6 +303,7 @@
 136.06|knowledge|Kein Modellauftrag|–
 136.07|knowledge|Kein Modellauftrag|–
 136.08|knowledge|Kein Modellauftrag|–
+136.09|knowledge|Kein Modellauftrag|–
 137.01|knowledge|Kein Modellauftrag|–
 138.01|interaction|Kein Modellauftrag|–
 138.02|interaction|Kein Modellauftrag|–
@@ -323,8 +325,30 @@
 091.03|risk|Kein Modellauftrag|–
 103.07|climate|Kein Modellauftrag|–
 032.14|botany|Kein Modellauftrag|–
+032.15|botany|Kein Modellauftrag|–
 134.03|interaction|Kein Modellauftrag|–
 134.04|interaction|Kein Modellauftrag|–
 021.09|engine|Kein Modellauftrag|–
 038.01|genetics|Kein Modellauftrag|–
 038.02|genetics|Kein Modellauftrag|–
+038.03|genetics|Kein Modellauftrag|–
+038.04|genetics|Kein Modellauftrag|–
+038.05|genetics|Kein Modellauftrag|–
+038.06|genetics|Kein Modellauftrag|–
+038.07|genetics|Kein Modellauftrag|–
+038.08|genetics|Kein Modellauftrag|–
+038.09|genetics|Geplant|–
+038.10|genetics|Geplant|–
+038.11|genetics|Geplant|–
+071.01|analytics|Kein Modellauftrag|–
+071.02|analytics|Kein Modellauftrag|–
+071.03|finance|Kein Modellauftrag|–
+071.04|aging|Kein Modellauftrag|–
+071.05|validation|Kein Modellauftrag|–
+071.06|workforce|Kein Modellauftrag|–
+071.07|aging|Geplant|–
+071.08|analytics|Geplant|–
+072.05|risk|Geplant|–
+072.06|finance|Geplant|–
+066.03|households|Geplant|–
+086.02|enterprise|Geplant|–

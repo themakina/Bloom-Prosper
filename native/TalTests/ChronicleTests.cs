@@ -62,8 +62,8 @@ static class ChronicleTests
 
     static void Catalogue(){
         var all=HonourBook.All;
-        Check(all.Count==67&&HonourBook.Tracks.Count==18&&HonourBook.Total==232&&all.Sum(h=>h.Points)==232&&
-            all.Select(h=>h.Id).Distinct().Count()==67&&all.Select(h=>h.Title).Distinct().Count()==67,"Umfang");
+        Check(all.Count==82&&HonourBook.Tracks.Count==22&&HonourBook.Total==296&&all.Sum(h=>h.Points)==296&&
+            all.Select(h=>h.Id).Distinct().Count()==82&&all.Select(h=>h.Title).Distinct().Count()==82,"Umfang");
         foreach(var (key,tiers) in HonourBook.ByTrack){
             Check(tiers.Length is >=2 and <=5,"Stufenzahl "+key);
             for(int i=0;i<tiers.Length;i++)
@@ -92,7 +92,7 @@ static class ChronicleTests
             v.HonourTracks().All(t=>t.Earned==0&&t.Progress==0)&&v.ChronicleLines().Single() is {Kind:"Hof",Day:1,Title:"Hof gegründet"}&&
             v.RunningYear() is {Year:1,Harvest:0,Sold:0}&&fresh.SequenceEqual(ValleyStore.Encode(v)),"Leere Chronik");
         var way=v.Possibilities().Single(o=>o.Key=="chronicle");
-        Check(way.Go==Destination.ShowChronicle&&way.Ready&&way.Detail.StartsWith("Ansehen 0 · Neuer Hof. 0 von 67 Auszeichnungen")&&way.Detail.Contains("keine Pflichtaufgaben"),"Wegweiser");
+        Check(way.Go==Destination.ShowChronicle&&way.Ready&&way.Detail.StartsWith("Ansehen 0 · Neuer Hof. 0 von 82 Auszeichnungen")&&way.Detail.Contains("keine Pflichtaufgaben"),"Wegweiser");
         Console.WriteLine($"OK Auszeichnungskatalog · {all.Count} Auszeichnungen in {HonourBook.Tracks.Count} Wertungen · {HonourBook.Total} Punkte Ansehen · {ranks.Length} Ränge · Höchststufen gegen Erzeugnisse, Flurkarte, Haushalte und Baupläne geprüft");
     }
 

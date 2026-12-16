@@ -10,10 +10,10 @@ public partial class Hud
     static readonly string[] aisles=["Alle Abteilungen",..Enum.GetNames<SupplyKind>()];
     SupplyOffer? checkout;
     HaulEstimate? haul;
-    bool storedOnly;
+    bool storedOnly,supplyBoard;
     int deliverySite;
     void OpenStore(string key="",int quantity=1){
-        materialSite=0;orderReserve=0;deliverySite=0;storedOnly=false;
+        materialSite=0;orderReserve=0;deliverySite=0;storedOnly=supplyBoard=false;
         App.Open("shop");shopping=true;staffPickup=oneLoad=listedOnly=starsOnly=false;
         storeSearch="";storePage=storeGroup=basketPage=storeOrder=0;
         shoppingList=[..S.Retail?.List??[]];
@@ -42,12 +42,19 @@ public partial class Hud
         var active=order?.Carrier>=0;
         var paid=order!=null;
         Modal(90,50,1420,800,$"{S.Village}     /     Dorfplatz     /     {Euro.Show(F.Money)}",paid?"Transport & Ausgabe":deliverySite>0?"Material für Baustelle "+deliverySite:"Garten & Hof   ·   Fachmarkt");
+        Button(616,85,166,42,"Lieferplan",()=>supplyBoard=!supplyBoard,supplyBoard,size:16,control:"Lieferplan",
+            advice:"Wer beliefert welche Abteilung, wie lange dauert es und was ist unterwegs?");
         Button(799,85,166,42,"Am Hof",()=>{storedOnly=!storedOnly;storePage=0;},storedOnly,size:16,control:"Auf Lager");
         Button(982,85,191,42,"Zum Regal   ↗",()=>{
             if(!paid&&deliverySite==0&&!App.Act(V.SaveBasket(shoppingList)))return;
             shopping=false;BeginVisit();cartTarget=deliverySite;tourPhase=false;guideTour=false;EnterHall(product,deliverySite);
         },size:16,advice:deliverySite==0?"Merkt deine Liste und zeigt das Regal in der Welt. Nimmt nichts aus dem Regal.":"Sieh dir das Regal zu deinem Bauprojekt an.");
         Button(1189,85,191,42,"Handel & Vorräte",()=>shopping=false,size:16);
+        if(supplyBoard){
+            SupplyBoardView();
+            StoreReceipt(order,active,key=>{supplyBoard=false;Select(key);});
+            return;
+        }
         SearchField("retail.search",125,171,234,storeSearch,s=>{storeSearch=s;storePage=0;},"Artikel oder Verwendung");
         Choice("retail.section",368,171,202,aisles,storeGroup,n=>{storeGroup=n;storePage=0;},"Artikel nach Einsatzbereich auswählen.");
         Choice("retail.order",580,171,164,["Name","Preis ↑","Preis ↓","Bestand","Zuletzt"],storeOrder,n=>{storeOrder=n;storePage=0;},"Produktliste sortieren.");
@@ -100,6 +107,10 @@ public partial class Hud
         T(item.Name,743,277,267,21,Milk,false,true);
         T(V.InSeason(product)?$"{V.OnShelf(product)} im Regal   ·   {V.InStore(product)} am Hof":
             $"Außerhalb der Saison   ·   {V.InStore(product)} am Hof",743,306,267,16,Sub);
+        if(V.InSeason(product)){
+            var outlook=V.Outlook(product);
+            T(V.SupplyLine(product),743,328,267,15,outlook.Gap!=null||outlook.Snow?Ochre:Sub);
+        }
         Hint(V.InSeason(product)?item.Use:V.SeasonBlock(product),654,350,346,Milk,17,23);
         T($"{Metric(item.Grams/1000d)} kg   ·   {Metric(item.Millilitres/1000d)} l je Packung",654,425,355,17,Sub);
         RangeField("retail.count","Stück",654,451,347,storeQty,1,item.Shelf,n=>storeQty=n,dark:true);
@@ -119,6 +130,34 @@ public partial class Hud
         Button(847,731,179,41,"Liste leeren",()=>{shoppingList.Clear();basketPage=0;RefreshCart();},
             blocked:(!paid&&shoppingList.Count>0)?null:paid?"Der Einkauf ist bereits bezahlt.":"Deine Einkaufsliste ist leer.",size:16);
         StoreReceipt(order,active,Select);
+    }
+    // BP-065.03 · The delivery board: who supplies which department, how long it takes and what is on the road.
+    internal string[] SupplyBoardLines()=>[..V.SupplyBoard().Select(r=>$"{r.Supplier.Name} · {r.Supplier.Range} · {r.Status} · {SupplyBoardNext(r)}")];
+    string SupplyBoardNext(SupplyRow row)=>row.Next==0?"Regale voll":V.DayName(row.Next)+(row.OnOrder>0?$"   ·   {row.OnOrder} unterwegs":"");
+    internal string SupplyBoardRoad(){
+        var loads=V.Arrivals().GroupBy(a=>a.Day).Take(3).Select(day=>
+            V.DayName(day.Key)+": "+string.Join(", ",day.Take(3).Select(a=>$"{a.Load.Units} × {Valley.RangeGoods[a.Load.Key].Name}"))+(day.Count()>3?" …":"")).ToArray();
+        return loads.Length==0?"Nichts unterwegs. Der Händler bestellt jede Nacht nach, was in den Regalen fehlt.":string.Join("     ·     ",loads);
+    }
+    void SupplyBoardView(){
+        T("LIEFERANT",145,245,200,14,Fade);
+        T("ABTEILUNGEN",352,245,280,14,Fade);
+        T("STAND",640,245,196,14,Fade);
+        T("NACHSCHUB",806,245,206,14,Fade,false,false,true);
+        int y=262;
+        foreach(var row in V.SupplyBoard()){
+            var from=row.Supplier;
+            Button(125,y,901,52,"",()=>{supplyBoard=false;storeGroup=(int)from.Kinds[0]+1;storePage=0;},control:"Lieferant "+from.Key,
+                advice:$"Zeigt die Abteilung {from.Kinds[0]} im Katalog.");
+            T(from.Name,145,y+26,200,17,Ink,false,true);
+            T(from.Range,352,y+26,280,15,Fade);
+            T(row.Status,640,y+26,196,16,row.Gap!=null||row.Snow?Rust:Green);
+            T(SupplyBoardNext(row),806,y+26,206,16,Ink,false,false,true);
+            y+=58;
+        }
+        T("UNTERWEGS",127,688,300,14,Fade);
+        T(SupplyBoardRoad(),127,711,890,16,Ink);
+        Hint("Schnee hält jede Lieferung einen Tag auf. Ab der zweiten Jahreszeit hat in jeder Jahreszeit ein Lieferant für einige Tage einen Engpass. Das Postfach kündigt ihn zwei Tage vorher an.",127,740,890,Fade,15,19);
     }
     void PlantFromShelf(string key){
         if(V.InStore(key)<1){App.Tell("Erst die Ware am Haus abladen.");return;}

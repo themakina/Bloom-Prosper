@@ -45,6 +45,7 @@ static class HallTests
         VillageShoppers();
         TillQueue();
         VillageDays();
+        Deliveries();
         MixedBasket();
         FullAssortment();
         var reference=Valley.Create(83);
@@ -336,8 +337,13 @@ static class HallTests
         Invalid(v,x=>x.S.Retail!.Shelves["pea"]=new(){Village=1,VillageIncome=x.ShelfPrice("pea",1)});
         Wait(v,()=>v.GuestOf(who)==null);
         Check(v.Indoors(v.S.People[who])&&v.HallGuests.Count==0,"Haushalt mit Einkauf zu Hause");
+        // Herbs come from the perennial nursery, which needs two days. One pack is ordered each night.
         Accept(v.Finish());v=Reload(v);
-        Check(v.S.Retail!.Shelves[key].Restocked>0&&v.OnShelf(key)==v.S.Retail.Shelves[key].Restocked,"Nachschub am Morgen");
+        Check(v.S.Retail!.Shelves[key].Restocked==0&&v.OnShelf(key)==0&&v.OnOrder(key)==1&&
+              v.Outlook(key) is {Units:1,Snow:false,Gap:null} first&&first.Next==v.F.Day+1&&
+              v.RestockNote(key)=="Nachschub morgen früh · 1 Stück.","Bestellung unterwegs");
+        Accept(v.Finish());v=Reload(v);
+        Check(v.S.Retail!.Shelves[key].Restocked==1&&v.OnShelf(key)==1&&v.OnOrder(key)==1,"Nachschub nach zwei Tagen");
         // The day ends while the pack is still in the basket. It is back on the rack in the morning.
         Drain(day);
         Check(day.VillageHeld(key)==1&&day.OnShelf(key)==0,"Packung im Korb am Abend");
@@ -386,7 +392,7 @@ static class HallTests
               t.Message.Contains("geht ohne diesen Artikel weiter"),"Rundgang ohne den genommenen Artikel");
         t=Reload(t);Drain(t);t=Reload(t);
         Check(t.Player.At==t.Hall.Checkout&&t.InCart("pea")==1&&t.InCart(key)==0&&t.OnShelf(key)==1&&t.S.Retail!.List.Count==2,"Rundgang endet an der Kasse");
-        Console.WriteLine($"OK DORFEINKAUF · {Valley.RangeGoods[key].Name} · Haushalt geht zum Regal, letzter Posten, Regalweg endet, Rundgang geht weiter, Wageninhalt geschützt, Kasse aus der Haushaltskasse, {Valley.VillageReserve:0} € Rücklage, Tagesende, Nachschub am Morgen");
+        Console.WriteLine($"OK DORFEINKAUF · {Valley.RangeGoods[key].Name} · Haushalt geht zum Regal, letzter Posten, Regalweg endet, Rundgang geht weiter, Wageninhalt geschützt, Kasse aus der Haushaltskasse, {Valley.VillageReserve:0} € Rücklage, Tagesende, Nachschub nach zwei Tagen");
     }
     // BP-065.11 · One till, one line. First come, first served. Whoever leaves gives up the place.
     static Valley WithGoods(){
@@ -500,7 +506,7 @@ static class HallTests
     static void VillageDays(){
         var random=new Random(263);
         var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=5000;
-        int tours=0,overtaken=0,waits=0,lost=0,closed=0;
+        int tours=0,overtaken=0,waits=0,lost=0,closed=0,snowed=0,scarce=0;
         void Note(){
             if(v.Message.Contains("war zuerst am Regal"))overtaken++;
             else if(v.Message.Contains("Kasse besetzt"))waits++;
@@ -543,11 +549,124 @@ static class HallTests
             else if(v.HallGuests.Count>0)closed++;
             Accept(v.Finish());v=Reload(v);
             Check(Valley.RangeGoods.Keys.All(k=>v.OnShelf(k)>=0)&&v.HallGuests.Count==0&&v.TillLine.Count==0,"Regal überzogen oder Halle nicht geschlossen");
+            // Deliveries on the road: held back by snow or by the shortage of the season.
+            if(v.F.Weather=="snow"&&v.OnTheRoad.Count>0)snowed++;
+            if(v.ShortageOn(v.F.Day) is {} gap&&v.OnTheRoad.Any(load=>Valley.SupplierOf(load.Key)==gap.Supplier))scarce++;
         }
         int packs=Valley.RangeGoods.Keys.Sum(v.VillageBought);
-        Check(tours>=days/2&&packs>=days/3&&overtaken>=1&&waits>=1&&lost>=1&&closed>=1&&v.VillageTakings>0,
-            $"Dorfalltag ohne Wettbewerb · {tours} Rundgänge · {packs} Käufe · {overtaken} überholt · {waits} angestellt · {lost} aufgegeben · {closed} geschlossen");
-        Console.WriteLine($"OK DORFALLTAG · {days} Tage · {tours} Rundgänge · {packs} Haushaltskäufe · {overtaken} überholte Regalwege · {waits}-mal angestellt · {lost}-mal gab ein Haushalt das Warten auf · {closed}-mal schloss die Halle mit Kundschaft · jeder Zwischenstand gültig");
+        Check(tours>=days/2&&packs>=days/3&&overtaken>=1&&waits>=1&&lost>=1&&closed>=1&&snowed>=1&&scarce>=1&&v.VillageTakings>0,
+            $"Dorfalltag ohne Wettbewerb · {tours} Rundgänge · {packs} Käufe · {overtaken} überholt · {waits} angestellt · {lost} aufgegeben · {closed} geschlossen · {snowed} Schnee · {scarce} Engpass");
+        Console.WriteLine($"OK DORFALLTAG · {days} Tage · {tours} Rundgänge · {packs} Haushaltskäufe · {overtaken} überholte Regalwege · {waits}-mal angestellt · {lost}-mal gab ein Haushalt das Warten auf · {closed}-mal schloss die Halle mit Kundschaft · {snowed} Schneemorgen und {scarce} Engpassmorgen mit Ware unterwegs · jeder Zwischenstand gültig");
+    }
+    // BP-065.03 · Every supplier needs its own time. Snow and a shortage hold deliveries back.
+    static void Deliveries(){
+        string[] busy=["saat","stauden","bau","glas","baumschule","land"];
+        foreach(int length in new[]{7,14,28}){
+            var probe=Valley.Create(263);probe.F.Options.Length=length;
+            Check(probe.ShortageOfSeason(0)==null&&probe.ShortageAhead==null&&probe.ShortageOn(probe.F.Day+3)==null,"erste Jahreszeit ohne Engpass");
+            HashSet<string> seen=[];
+            for(int quarter=1;quarter<=80;quarter++){
+                var gap=probe.ShortageOfSeason(quarter)!;
+                int first=probe.F.Day-probe.F.Calendar+quarter*length;
+                Check(gap.Supplier.Rush==quarter%4&&gap.From>=first+2&&gap.Until==gap.From+Valley.ShortageDays(length)-1&&
+                      gap.Until<=first+length-2&&gap.Until-gap.From+1<=Valley.MaxSupplyDelay,"Engpass in der Hochsaison "+quarter);
+                Check(Enumerable.Range(gap.From,gap.Until-gap.From+1).All(day=>probe.ShortageOn(day)==gap)&&
+                      probe.ShortageOn(gap.From-1)==null&&probe.ShortageOn(gap.Until+1)==null,"Grenzen des Engpasses "+quarter);
+                seen.Add(gap.Supplier.Key);
+            }
+            Check(seen.SetEquals(busy),"jeder Lieferant mit Hochsaison");
+        }
+        var v=Valley.Create(263);v.F.Money=2000;
+        Accept(v.Build("kitchen",new(0,4)));
+        string jar=Valley.Library.Recipes["apfelmus"].Pack;
+        string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;
+        string tree=Valley.Library.Varieties.Keys.First();
+        string[] wares=["pea","compost",jar,"lamp",herb,tree];
+        Check(wares.Select(key=>Valley.SupplierOf(key).Days).SequenceEqual([1,1,2,2,2,3])&&Valley.Suppliers.Length==7&&
+              Valley.Suppliers.SelectMany(s=>s.Kinds).Order().SequenceEqual(Enum.GetValues<SupplyKind>().Order()),"jede Abteilung hat genau einen Lieferanten");
+        Check(v.SupplyNews()==null&&v.OnTheRoad.Count==0&&wares.All(key=>v.RestockNote(key)==""&&v.Outlook(key).Next==0)&&
+              v.SupplyBoard().Count()==7&&v.SupplyBoard().All(r=>r is {OnOrder:0,Next:0,Gap:null,Snow:false}),"voller Markt ohne Bestellung");
+        Accept(v.Checkout(v.QuoteBasket(wares.Select(key=>new BasketLine(key,key==tree?3:1)))));
+        int day=v.F.Day;
+        decimal Wholesale(string key)=>Euro.Round(v.ShelfPrice(key,1)*.65m);
+        decimal income=v.S.Retail!.Shelves.Values.Sum(s=>s.Income);
+        Check(v.S.Retail.Capital==240+income&&v.OnTheRoad.Count==0&&
+              v.RestockNote("pea")=="Nachschub morgen früh · 1 Stück."&&v.RestockNote(jar)=="Nachschub übermorgen · 1 Stück."&&
+              v.RestockNote(tree)=="Nachschub in 3 Tagen · 1 Stück."&&v.Outlook(tree) is {OnOrder:0,Units:1} ahead&&ahead.Next==day+3&&
+              v.QuoteBasket([new("pea",24)]).Block=="Erst die bezahlte Bestellung abholen."&&
+              v.SupplyBoard().Single(r=>r.Supplier.Key=="baumschule") is {OnOrder:0,Status:"liefert in 3 Tagen"} nursery&&nursery.Next==day+3,"Ausblick am Tag des Kaufs");
+        var start=ValleyStore.Encode(v);
+        // Seed and compost are back the next morning. Jars, lamp and herb take two days, a tree three.
+        Accept(v.Finish());v=Reload(v);
+        Check(v.F.Day==day+1&&v.OnShelf("pea")==24&&v.OnShelf("compost")==16&&v.OnShelf(jar)==23&&v.OnShelf("lamp")==11&&v.OnShelf(herb)==1&&v.OnShelf(tree)==1&&
+              v.S.Retail!.Capital==240+income-Wholesale("pea")-Wholesale("compost")&&
+              v.OnTheRoad.Select(s=>(s.Key,s.Units,s.Due)).SequenceEqual(new[]{jar,"lamp",herb}.Order(StringComparer.Ordinal).Select(key=>(key,1,day+2)).Append((tree,1,day+3)))&&
+              v.RestockNote(jar)=="Nachschub morgen früh · 1 Stück."&&v.RestockNote(tree)=="Nachschub übermorgen · 1 Stück."&&v.RestockNote("pea")==""&&
+              v.SupplyNews()==null,"Saat über Nacht, Gläser unterwegs");
+        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Due=x.F.Day});
+        Invalid(v,x=>x.S.Retail!.Incoming![^1]=x.S.Retail.Incoming[^1] with{Due=x.F.Day+Valley.MaxSupplyDelay+1});
+        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Units=0});
+        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Units=2});
+        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Key="radish"});
+        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Key="keine Ware"});
+        Invalid(v,x=>x.S.Retail!.Incoming!.Reverse());
+        Invalid(v,x=>x.S.Retail!.Incoming!.Add(x.S.Retail.Incoming[^1]));
+        Invalid(v,x=>x.S.Retail!.Incoming=[]);
+        Accept(v.Finish());v=Reload(v);
+        Check(v.OnShelf(jar)==24&&v.OnShelf("lamp")==12&&v.OnShelf(herb)==2&&v.OnShelf(tree)==1&&
+              v.OnTheRoad.Select(s=>(s.Key,s.Units,s.Due)).SequenceEqual([(tree,1,day+3),(tree,1,day+4)])&&
+              v.SupplyBoard().Single(r=>r.Supplier.Key=="baumschule") is {OnOrder:2} row&&row.Next==day+3&&
+              v.SupplyBoard().Where(r=>r.Supplier.Key!="baumschule").All(r=>r is {OnOrder:0,Next:0}),"Gläser, Lampe und Kraut nach zwei Tagen");
+        // Three trees were sold. One is ordered each night, so two loads at most are on the road.
+        Accept(v.Finish());v=Reload(v);
+        Check(v.OnShelf(tree)==2&&v.OnOrder(tree)==2&&v.Arrivals().Select(a=>a.Day).SequenceEqual([day+4,day+5]),"erster Baum nach drei Tagen");
+        Accept(v.Finish());Accept(v.Finish());v=Reload(v);
+        Check(v.OnShelf(tree)==4&&v.OnTheRoad.Count==0&&v.S.Retail!.Incoming==null&&
+              v.S.Retail.Capital==240+income-wares.Sum(key=>Wholesale(key)*(key==tree?3:1))&&v.RestockNote(tree)=="","Händler zahlt bei Lieferung");
+        // Snow in the forecast: nothing arrives the next morning, everything comes a day later.
+        var white=ValleyStore.Decode(start);
+        white.F.Forecast="snow";
+        Check(white.RestockNote("pea")=="Schnee hält die Lieferung auf. Nachschub übermorgen."&&white.Outlook("pea") is {Snow:true} late&&late.Next==day+2&&
+              white.Outlook(jar) is {Snow:false} glass&&glass.Next==day+2&&
+              white.SupplyBoard().Single(r=>r.Supplier.Key=="saat").Status=="Schnee · einen Tag später","Schnee in der Vorhersage");
+        Accept(white.Finish());white=Reload(white);
+        Check(white.F.Weather=="snow"&&white.OnShelf("pea")==23&&white.OnShelf("compost")==15&&white.S.Retail!.Capital==240+income&&
+              white.OnTheRoad.Count==6&&white.OnTheRoad.Take(5).All(s=>s.Due==day+2)&&white.OnTheRoad[5]==new Inbound(tree,1,day+3)&&
+              white.SupplyNews()=="Schnee · Die Lieferwagen kommen heute nicht ins Tal. Nachschub für den Fachmarkt frühestens morgen früh.","Schnee hält alle Lieferungen auf");
+        white.F.Forecast="sun";
+        Check(white.RestockNote("pea")=="Nachschub morgen früh · 1 Stück.","Ausblick nach dem Schnee");
+        Accept(white.Finish());white=Reload(white);
+        Check(white.OnShelf("pea")==24&&white.OnShelf("compost")==16&&white.OnShelf(jar)==24&&white.OnShelf("lamp")==12&&white.OnShelf(herb)==2&&
+              white.OnOrder(tree)==2&&white.SupplyNews()==null,"Lieferung einen Tag später");
+        // A shortage in summer: the building supplier delivers nothing until it is over, the tree nursery carries on.
+        var s=Valley.Create(263);s.F.Options.Length=7;s.F.Money=2000;
+        var hole=s.ShortageOfSeason(1)!;
+        Check(hole.Supplier.Key=="bau"&&hole.Until==hole.From+1,"Baustoffhandel im Sommer");
+        while(s.F.Day<hole.From-2)Accept(s.Finish());
+        Check(s.SupplyNews()==null&&s.ShortageAhead==hole,"ohne Einkauf keine Meldung");
+        Accept(s.Checkout(s.QuoteBasket([new("lamp",1),new(tree,1)])));
+        string range=string.Join(", ",hole.Supplier.Kinds);
+        Check(s.SupplyNews()==$"Lieferengpass von Tag {hole.From} bis Tag {hole.Until} · Der Baustoffhandel ({range}) liefert dann nicht. Was im Regal steht, bleibt zu kaufen."&&
+              s.RestockNote("lamp")==$"Lieferengpass bis Tag {hole.Until} · Nachschub in 4 Tagen."&&
+              s.Outlook("lamp") is {Gap:not null,Snow:false} wait&&wait.Gap==hole&&wait.Next==hole.Until+1&&
+              s.RestockNote(tree)=="Nachschub in 3 Tagen · 1 Stück."&&s.Outlook(tree).Gap==null&&
+              s.SupplyBoard().Single(r=>r.Supplier.Key=="bau").Status==$"Engpass ab Tag {hole.From}","Engpass zwei Tage vorher angekündigt");
+        Accept(s.Finish());s=Reload(s);
+        Check(s.SupplyNews()==null&&s.OnTheRoad.SequenceEqual([new Inbound("lamp",1,hole.From),new Inbound(tree,1,hole.From+1)])&&
+              s.Outlook("lamp").Next==hole.Until+1,"Bestellung vor dem Engpass");
+        Accept(s.Finish());s=Reload(s);
+        Check(s.F.Day==hole.From&&s.ShortageOn(s.F.Day)==hole&&s.OnShelf("lamp")==11&&
+              s.OnTheRoad.SequenceEqual([new Inbound(tree,1,hole.From+1),new Inbound("lamp",1,hole.Until+1)])&&
+              s.SupplyNews()==$"Lieferengpass bis Tag {hole.Until} · Der Baustoffhandel ({range}) liefert nicht. Was im Regal steht, bleibt zu kaufen."&&
+              s.RestockNote("lamp")==$"Lieferengpass bis Tag {hole.Until} · Nachschub übermorgen."&&
+              s.SupplyBoard().Single(r=>r.Supplier.Key=="bau") is {Status:var status,OnOrder:1}&&status==$"Engpass bis Tag {hole.Until}","Lampe wartet im Engpass");
+        Accept(s.Finish());s=Reload(s);
+        Check(s.F.Day==hole.Until&&s.OnShelf(tree)==4&&s.OnShelf("lamp")==11&&s.OnOrder("lamp")==1&&s.SupplyNews()==null&&
+              s.RestockNote("lamp")==$"Lieferengpass bis Tag {hole.Until} · Nachschub morgen früh.","Baum kommt trotz Engpass");
+        Accept(s.Finish());s=Reload(s);
+        Check(s.OnShelf("lamp")==12&&s.OnTheRoad.Count==0&&s.ShortageAhead==null&&s.ShortageOn(s.F.Day)==null&&s.SupplyNews()==null&&
+              s.SupplyBoard().Single(r=>r.Supplier.Key=="bau").Status=="liefert in 2 Tagen","Lieferung am Morgen nach dem Engpass");
+        Console.WriteLine($"OK LIEFERKETTE · {Valley.Suppliers.Length} Lieferanten · Saat über Nacht, Gläser nach 2 und Bäume nach 3 Tagen, Schnee hält einen Tag auf, Engpass im Sommer von Tag {hole.From} bis {hole.Until} mit Ankündigung, Zahlung bei Lieferung, jeder Morgen geladen");
     }
     static void MixedBasket(){
         var v=Valley.Create(263);

@@ -16,6 +16,7 @@ if(args.Contains("--morning")){MorningTests.Run();return;}
 if(args.Contains("--workforce")){WorkforceTests.Run();return;}
 if(args.Contains("--centre")){HallTests.Run();return;}
 if(args.Contains("--chronicle")){ChronicleTests.Run();return;}
+if(args.Contains("--show")){ShowTests.Run();return;}
 if(args.Contains("--market-run")){ProvisionTests.Run();return;}
 if(args.Contains("--quality")){PrecisionTests.Run();FinanceTests.Run();LogisticsTests.LotChecks();GuideTests.Run();WaterBookTests.Run();TrialTests.Run();ProvisionTests.Run();HallTests.Run();return;}
 if(args.Contains("--logistics")){LogisticsTests.Run();return;}
@@ -41,9 +42,11 @@ if(args.Contains("--wet")){WetTests.Run();return;}
 if(args.Contains("--start")){StartTests.Run();return;}
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}
 if(args.Contains("--sound")){SoundTests.Run();return;}
+if(args.Contains("--enterprise")){EnterpriseTests.Run();return;}
 CounselTests.Run();
 PrecisionTests.Run();
 FinanceTests.Run();
+EnterpriseTests.Run();
 GuideTests.Run();
 StartTests.Run();
 WaterBookTests.Run();
@@ -96,5 +99,6 @@ DispatchTests.Run();
 RouteTrials.Run();
 FishingTests.Run();
 ChronicleTests.Run();
+ShowTests.Run();
 WorldActionTests.Run();
 SoundTests.Run();

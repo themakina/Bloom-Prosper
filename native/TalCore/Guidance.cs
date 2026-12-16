@@ -76,12 +76,12 @@ public sealed partial class Valley
     }
 
     // Only first access is celebrated. Losing a building or spending stock never grants an entitlement.
-    sealed record Milestones(HashSet<string> Access,int Ripe,int Dry,int Spoiled,int Due,int Honours,int Pages);
+    sealed record Milestones(HashSet<string> Access,int Ripe,int Dry,int Spoiled,int Due,int Honours,int Pages,int Shows);
     Milestones? previousAccess;
     (int day,int revision,int signal,int sites,int shift) observed;
     Milestones MilestoneState()=>new(Possibilities().Where(x=>x.Ready&&x.Discover).Select(x=>x.Key).ToHashSet(),
         F.Tiles.Count(t=>t.Ready),F.Tiles.Count(t=>S.Water.Need(t)>0),S.Spoiled,S.Lots.Where(l=>l.Until==F.Day).Sum(l=>l.N),
-        S.Chronicle?.Honours.Count??0,S.Chronicle?.Years.Count??0);
+        S.Chronicle?.Honours.Count??0,S.Chronicle?.Years.Count??0,S.Chronicle?.Shows?.Count??0);
     public void BeginObserving(){
         // An older farm receives its chronicle before the first comparison and therefore starts quietly.
         _=Annals;
@@ -124,8 +124,11 @@ public sealed partial class Valley
             Note("Schnee auf dem Hof. Prüfe Kälte und Standort deiner Kulturen.",BulletinKind.Warning,"nature");
         if(tomorrow&&DryNotice() is {} drought)Note(drought,BulletinKind.Supply,"chain");
         if(tomorrow&&WetNotice() is {} soaked)Note(soaked,BulletinKind.Supply,"chain");
+        if(tomorrow&&SupplyNews() is {} supply)Note(supply,BulletinKind.Market,"supplies",Market.Id);
         if(tomorrow&&CreditWarning() is {} credit)Note(credit,BulletinKind.Warning,"bank");
+        if(tomorrow&&ShowNotice() is {} show)Note(show,BulletinKind.Honour,"chronicle");
         if(S.Chronicle is {} annals){
+            foreach(var entry in annals.Judged.Skip(before.Shows))Note(ShowResult(entry),BulletinKind.Honour,"chronicle");
             if(now.Pages>before.Pages&&annals.Years.Count>0)
                 Note($"Jahr {annals.Years[^1].Year} abgeschlossen · {PageText(annals.Years[^1])} Die Jahresseite steht in der Hofchronik.",BulletinKind.Honour,"chronicle");
             if(now.Honours>before.Honours){

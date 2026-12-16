@@ -133,6 +133,7 @@ internal static class SnapshotRules
         ValidateBooks(f, s);
         Require(Financing.Valid(s),"Hofkasse, Ratenplan oder Gegenbuchung");
         Require(Chronicle.Valid(s),"Hofchronik, Auszeichnungen oder Stammkunden");
+        Require(Valley.ValidCostBook(s),"Betriebsrechnung");
         var beds = f.Tiles.ToDictionary(b => b.Id);
         Require(beds.Count == s.Sites.Count(x => x.Grows), "Beetanzahl");
         foreach (var t in f.Tiles)

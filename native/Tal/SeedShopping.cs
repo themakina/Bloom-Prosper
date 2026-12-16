@@ -21,7 +21,7 @@ public partial class Hud
             T($"{mix}   ·   {Euro.Show(d.Price)}",Left,414,Span,17,Green);
             T(d.LoosePrice is decimal only?$"Ohne neue Großpackung   ·   {Euro.Show(only)}":"Zu wenige Einzelportionen am Regal.",Left,441,Span,15,Fade);
         }else T(d.Ordered>0?"Bereits bezahlt. Erst entladen.":d.Missing==0?"Vorrat reicht aus.":"Noch keine passende Packung.",Left,418,Span,16,Green);
-        string detail=d.Uncovered>0?$"{d.Uncovered} Portionen bleiben offen. Nachschub am Morgen prüfen.":
+        string detail=d.Uncovered>0?$"{d.Uncovered} Portionen bleiben offen. {V.RestockNote(key)}".TrimEnd():
             d.Beds>d.OpenBeds?$"Für diesen Plan fehlen noch {d.Beds-d.OpenBeds} freie Beete. Du kannst im Voraus einkaufen.":
             d.Price>F.Money?$"Dir fehlen {Euro.Show(d.Price-F.Money)} allein für diese Sorte. Du kannst die Liste trotzdem planen.":
             "Die Liste übernimmt die Menge für diese Sorte samt Wageninhalt. Andere Artikel bleiben erhalten.";

@@ -161,16 +161,31 @@ public static partial class Crops
             #endif
             float flex=UV2.y;
             float shelter=1.-damage_seed_shelter.z;
-            float lag=clamp(.034+height*(.29-flex*4.),.012,.41);
-            float flutter=sin(bp_wind.w*3.59+dot(world.xz,vec2(1.61,1.03))+height*1.5);
-            vec2 flow=breeze(world,lag,zone.r);
+            // Every species swings with its own period, comes to rest in its
+            // own time and lets its leaves play more or less freely. Geometry
+            // without these readings keeps a common habit.
+            float known=step(.001,CUSTOM2.b);
+            float temper=floor(CUSTOM2.a*255.+.5);
+            float beat=mix(.7,CUSTOM2.b*4.,known)*(1.+.09*sin(origin_phase*1.7));
+            float spring=mix(.5,floor(temper/16.)/15.,known);
+            float foliage=mix(.6,mod(temper,16.)/15.,known);
+            // The tip answers later than the base, a slow stalk later than a quick blade.
+            float lag=clamp(.03+height*.12*beat,.012,.45);
+            float flutter=sin(bp_wind.w*3.59*(.7+.6*foliage)+dot(world.xz,vec2(1.61,1.03))+height*1.5);
+            vec2 heading;
+            vec3 gust;
+            vec2 flow=breeze_front(world,lag,zone.r,heading,gust);
+            // Once the crest has passed, the shoot swings back through its rest.
+            flow-=heading*rebound(gust,beat,beat*(.6+2.6*spring))*spring*gust.x*.34;
+            float lively=(.4+foliage)*clamp(.35+.65*gust.x,0.,1.6);
             vec2 flexion=flow*height*flex*shelter*(1.-.21*air.y);
             vec2 push=(vec2(.36,.67)+flow*.13)*zone.g*min(.151,height*.28);
             VERTEX+=transpose(mat3(MODEL_MATRIX))*vec3(flexion.x+push.x,0.,flexion.y+push.y);
             VERTEX.y-=zone.g*min(.09,height*.16);
             damp=max(air.y*shelter,growth.x*(.41+.35*growth.z)*(1.-bp_light.w*.36));
             // The same plant keeps its own phase while swaying.
-            flutter+=.63*sin(bp_wind.w*5.17+origin_phase+local.z*17.26+local.y*13.);
+            flutter+=.63*sin(bp_wind.w*5.17*(.7+.6*foliage)+origin_phase+local.z*17.26+local.y*13.);
+            flutter*=lively;
             float unfold=1.-smoothstep(.1,.88,growth.y);
             // Keep the entire leaf attached at UV.y = 0, even when it droops.
             float character=sin(origin_phase+local.y*.28);
@@ -188,8 +203,26 @@ public static partial class Crops
             float age=1.-smoothstep(.13,.78,height);
             VERTEX.y-=height*(.27*health.w+.38*wounds.z+.17*wounds.w);
             // A long-term change in stem orientation uses the daily light samples.
-            VERTEX+=transpose(mat3(MODEL_MATRIX))*vec3(spots.z-.502,0.,spots.w-.502)*height*.35;
-            VERTEX.xz+=vec2(-.043,.083)*height*wounds.w;
+            vec3 lean=transpose(mat3(MODEL_MATRIX))*vec3(spots.z-.502,0.,spots.w-.502);
+            VERTEX+=lean*height*.35;
+            // A storm lays the shoot over about its root, along the air that
+            // pushed it. Each plant of the bed goes down a little differently
+            // and comes to rest on the soil, not in it.
+            float laid=length(lean.xz)*2.;
+            float tip=laid*.6*wounds.w*(.78+.44*fract(sin(origin_phase*12.9898)*43758.5453));
+            if(tip>.002){
+                vec2 way=lean.xz/max(length(lean.xz),.0001);
+                float reach=dot(VERTEX.xz-CUSTOM0.xy,way);
+                float rise=VERTEX.y-.112;
+                float rest=min(VERTEX.y,.125);
+                float sn=sin(tip),cs=cos(tip);
+                VERTEX.xz+=way*(reach*cs+rise*sn-reach);
+                VERTEX.y=max(rest,.112+rise*cs-reach*sn);
+                float across=dot(NORMAL.xz,way),upright=NORMAL.y;
+                NORMAL.xz+=way*(across*cs+upright*sn-across);
+                NORMAL.y=upright*cs-across*sn;
+            }
+            VERTEX.xz+=vec2(-.043,.083)*height*wounds.w*(1.-smoothstep(.4,.7,laid));
             VERTEX.y+=leaf*taper*UV.y*abs(UV.x)*abs(UV.x)*(.019*wilt+.011*health.z);
             VERTEX.y-=leaf*UV.y*(.04*wounds.z+.031*health.z*age);
             VERTEX.y-=height*(wilt*.063+stress.w*.055);

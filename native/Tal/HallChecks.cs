@@ -240,6 +240,65 @@ public partial class Main
             Must(V.Indoors(guest)&&!World.Outdoors(who)&&V.HallGuests.Count==0&&World.Centre.Aperture<.05f,"Dorfkunde mit Einkauf zu Hause");
         }
         GD.Print("OK KASSE 3D · Schiebetür für Dorfkunden, Korb mit Packung, Kunde an der Kasse, Anstellen, Platz in der Schlange, Wagen neben der Reihe, Verlassen, Laden in der Schlange, Aufrücken und Bezahlen");
+        phase="Lieferplan und Lieferzeiten";
+        {
+            // Summer, three days before the building supplier runs short.
+            var farm=Valley.Create(263);farm.F.Options.Length=7;farm.F.Money=2000;
+            var early=farm.ShortageOfSeason(1)!;
+            while(farm.F.Day<early.From-3)Must(farm.Finish().Ok,"Tageswechsel");
+            LoadWorld(farm);Open("");yield return 0;
+        }
+        {
+            var hole=V.ShortageAhead!;
+            string tree=Valley.Library.Varieties.Keys.First(),treeName=Valley.RangeGoods[tree].Name;
+            Inspect(V.Market.Id,true);yield return 0;
+            Hit("Fachmarkt");yield return 0;
+            var find=Ui.Widget<LineEdit>("retail.search");
+            find.Text=treeName;find.EmitSignal(LineEdit.SignalName.TextChanged,treeName);yield return 0;
+            Hit("Artikel "+tree);yield return 0;Hit("Auf die Liste");yield return 0;
+            var untouched=ValleyStore.Encode(V);
+            Hit("Lieferplan");yield return 0;
+            var board=Ui.SupplyBoardLines();
+            Must(Valley.Suppliers.All(s=>Ui.HasAction("Lieferant "+s.Key))&&!Ui.HasAction("Artikel "+tree)&&board.Length==7&&
+                board.All(l=>l.EndsWith("Regale voll",StringComparison.Ordinal))&&
+                board[0]=="Saatguthaus · Saatgut, Großpackungen · liefert über Nacht · Regale voll"&&
+                board[3]=="Baustoffhandel · Bauteile · liefert in 2 Tagen · Regale voll"&&
+                Ui.SupplyBoardRoad().StartsWith("Nichts unterwegs",StringComparison.Ordinal)&&
+                ValleyStore.Encode(V).SequenceEqual(untouched),"Lieferplan ohne Bestellung");
+            // A row of the board opens the department of that supplier in the catalogue.
+            Hit("Lieferant bau");yield return 0;
+            find=Ui.Widget<LineEdit>("retail.search");
+            find.Text="Leuchtenbausatz";find.EmitSignal(LineEdit.SignalName.TextChanged,find.Text);yield return 0;
+            Must(Ui.HasAction("Artikel lamp")&&!Ui.HasAction("Lieferant bau")&&!Ui.HasAction("Artikel "+tree),"Abteilung aus dem Lieferplan");
+            Hit("Artikel lamp");yield return 0;Hit("Auf die Liste");yield return 0;
+            Must(V.SupplyLine("lamp")=="Baustoffhandel · liefert in 2 Tagen"&&V.SupplyLine(tree)=="Baumschule · liefert in 3 Tagen","Lieferant am Artikel");
+            Hit("Fachmarkt bezahlen");yield return 0;
+            Must(V.OnShelf("lamp")==11&&V.OnShelf(tree)==3&&V.SupplyLine("lamp")=="Nachschub übermorgen · 1 Stück"&&
+                V.SupplyLine(tree)=="Nachschub in 3 Tagen · 1 Stück"&&V.SupplyLine("pea")=="Saatguthaus · liefert über Nacht","Lieferzeit am Artikel");
+            Hit("Abholung starten");Drain();yield return 0;
+            Must(V.PendingPurchase==null&&V.InStore("lamp")==1,"Ware am Hof");
+            // The next morning the mailbox announces the shortage two days ahead.
+            Must(V.Finish().Ok,"Tageswechsel");ObserveHof();yield return 0;
+            Must(V.F.Day==hole.From-2&&V.Notices.First(n=>n.Kind==BulletinKind.Market) is {} post&&post.Site==V.Market.Id&&post.Text==V.SupplyNews()&&
+                post.Text.StartsWith($"Lieferengpass von Tag {hole.From} bis Tag {hole.Until} · Der Baustoffhandel (Bauteile) liefert dann nicht.",StringComparison.Ordinal),"Ankündigung im Marktpostfach");
+            Open("");yield return 0;
+            Inspect(V.Market.Id,true);yield return 0;
+            Hit("Fachmarkt");yield return 0;Hit("Lieferplan");yield return 0;
+            board=Ui.SupplyBoardLines();
+            Must(board[3]==$"Baustoffhandel · Bauteile · Engpass ab Tag {hole.From} · morgen früh   ·   1 unterwegs"&&
+                board[5]=="Baumschule · Obstbäume, Gehölze, Sträucher · liefert in 3 Tagen · übermorgen   ·   1 unterwegs"&&
+                Ui.SupplyBoardRoad()==$"morgen früh: 1 × Leuchtenbausatz     ·     übermorgen: 1 × {treeName}","Bestellungen im Lieferplan");
+            // At the rack the panel says when the missing pack arrives.
+            Open("");yield return 0;
+            Hit("Markthalle");yield return 0;
+            for(int i=0;i<1000&&V.Player.At!=V.Hall.Door&&!V.Hall.Indoors(V.Player.At);i++)V.Advance(.1);
+            Drain();yield return 0;
+            Hit("Wagen Handkorb");yield return 0;
+            World.Display(V,0,true);
+            PressObject(V.Hall.Bay("lamp").Shelf,1.08f);yield return 0;
+            Must(Ui.HasAction("Einpacken")&&Ui.RackStatus()=="Im Wagen 0 · am Hof 1. Nachschub morgen früh · 1 Stück.","Nachschub am Regal");
+        }
+        GD.Print("OK LIEFERPLAN 3D · sieben Lieferanten, Abteilung aus dem Lieferplan, Lieferzeit am Artikel, Bestellung unterwegs, Ankündigung des Engpasses im Marktpostfach, Nachschub am Regal");
         phase="Begehbarer Fachmarkt";
         LoadWorld(Valley.Create(263));Open("");yield return 0;
         var h=V.Hall;
