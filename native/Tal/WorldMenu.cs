@@ -136,17 +136,23 @@ public partial class Hud
         menuCard=dead.Count-1;worldMenu=dead[menuCard];menuEnd=hints.Count;
     }
     const int MenuWidth=348;
+    // Windows that belong to one object and came with the drought chain and the seed bank.
+    internal const string WellLink="Wasserlieferung",CrossLink="Kreuzung planen";
+    // The seed parent of a cross: the rule of the core, the same day the details offer it.
+    internal bool CrossOpen(Site b)=>b is {Grows:true,Owner:0}&&F.Find(b.Id) is {Crop.Length:>0} bed&&V.CanMother(bed).Ok;
     void ContextMenu(){
         if(App.Met is {} someone){PersonCard(someone);return;}
         if(App.Target is not {} b)return;
         var rows=Handgriffe(b);
         string state=ObjectState(b);
         bool foreign=b.Owner!=0&&b.Kind is not ("market" or "stand" or "pond" or "lake");
+        bool cross=CrossOpen(b);
         string? link=b.Kind switch{
             "market"=>"Markt besuchen","stand"=>"Verkauf vorbereiten","pond" or "lake"=>"Fischerei öffnen",
             _ when b.Owner!=0=>null,
             "pump"=>"Bewässerung planen","coop"=>"Hühner versorgen","kitchen"=>"Einkochen","hut" or "shed"=>"Vorräte ansehen",
-            _ when b.Grows=>F.Find(b.Id) is {Crop:""}?"Saatgut auswählen":null,
+            "well"=>WellLink,
+            _ when b.Grows=>F.Find(b.Id) is {Crop:""}?"Saatgut auswählen":cross?CrossLink:null,
             _=>V.Player.Jobs.Count>0?"Arbeitsplan öffnen":null
         };
         const float w=MenuWidth;
@@ -198,9 +204,15 @@ public partial class Hud
                 "pond" or "lake"=>()=>App.Open("fishery"),
                 "pump"=>()=>App.Open("station"),"coop"=>()=>App.Open("flock"),"kitchen"=>()=>App.Open("preserves"),
                 "hut" or "shed"=>()=>App.Open("supply"),
+                "well"=>OpenWellSupply,
+                _ when cross=>()=>OpenSeedBank(bed:b.Id),
                 _ when b.Grows=>()=>App.SwitchTool("sow"),
                 _=>()=>App.Open("jobs")
-            },size:16,control:link);
+            },size:16,control:link,advice:link switch{
+                WellLink=>"Prüfe den Morgenvorrat, die Trockenperiode und die heute lieferbare Wassermenge.",
+                CrossLink=>"Öffnet die Saatgutbank mit diesem Beet als Mutter. Dort wählst du den Pollenspender.",
+                _=>null
+            });
             y+=44;
         }
         Button(12,y,w-24,38,"Objekthilfe   ·   Folgen   F1",()=>Explain("",6),size:16,control:"Objekthilfe");

@@ -320,6 +320,7 @@ weltmenue31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMENÜ ·|Audit
 weltmarke31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMARKE ·|WorldChecks
 personen31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK PERSONEN ·|AuditPerson
 pause31|Tal/SeatMotion.cs|Tal/WorldChecks.cs|Griffspiel|OK PAUSE ·|WorldChecks
+objektfenster31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK OBJEKTFENSTER ·|WorldChecks
 nachfrage31|TalCore/DemandPulse.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK TAGESNACHFRAGE ·|Economy
 nachbarn31|TalCore/NeighbourFarms.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK NACHBARBETRIEBE ·|World
 tour31|TalCore/DispatchPlanner.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK VERKAUFSTOUR ·|Logistics

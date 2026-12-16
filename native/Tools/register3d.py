@@ -51,7 +51,7 @@ LOG.update(Klangkern='Klangmessung-Linux',Klangspiel='Klangmessung-Linux')
 PROBE_TYPES.update(Klangkern='Kern',Klangspiel='Spiel')
 EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux-Client ohne Bild- und Tonausgabe')
 # Direct actions at objects: catalogue in the core, world menu, markers and the break in the client.
-LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
+LOG.update(Griffkern='Objektfenster-Linux',Griffspiel='Objektfenster-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
 EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
 # Breeding: heredity, seed lots, crossing and the breeding book in the core, seed bank and bed panel in the client.
