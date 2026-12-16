@@ -41,12 +41,20 @@
           "results": "2d1b7c2da1ed9da51748586624d37b9148d7bdbe47875aad8665f2b8b526b7e3"
         }
       }
+    },
+    {
+      "platform": "Windows",
+      "code": "520b70a3eef94e7580185c5e761e0120e6a17381dc76e9f89f779e87d11c8925",
+      "results": "0ee9242d0d14f24e8aab6129e60150ffa8287aff72eab203b2ba489cc80ba76b",
+      "supplement": [
+        "Marken-Windows.txt"
+      ]
     }
   ],
-  "platform": "Windows",
-  "code": "520b70a3eef94e7580185c5e761e0120e6a17381dc76e9f89f779e87d11c8925",
-  "results": "0ee9242d0d14f24e8aab6129e60150ffa8287aff72eab203b2ba489cc80ba76b",
+  "platform": "Linux",
+  "code": "7408b4857b1a7a73d41fd7b9c9482d8883eb9d22f76d8499695234cf5abae766",
+  "results": "25d9571e0d326b30031f2f77e091210b19e6f5e4c729466e6cd51b079fc42e29",
   "supplement": [
-    "Marken-Windows.txt"
+    "Zucht-Linux.txt"
   ]
 }

@@ -328,3 +328,12 @@ BP-134.04	Marken und Figuren anklicken	interaction	Bedienung	Kein Modellauftrag	
 BP-021.09	Pause am Sitzplatz	engine	Bloom Engine	Kein Modellauftrag	–
 BP-038.01	Saatgutbank und Zuchtbuch	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.02	Linienertrag bei Trockenstress	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.03	Erbanlagen und Erbgang	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.04	Merkmale wirken im Anbau	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.05	Erbanlagen getrennt von Pflege und Erntegüte	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.06	Kreuzen am Blühtag	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.07	Linien, Stammbaum und Zuchthistorie	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.08	Sortenstabilität, Sortenname und Seltenheit	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.09	Wirtschaftliche Bewertung eigener Sorten	genetics	Bloom Genetics	Geplant	–
+BP-038.10	Wertungen und Freischaltungen der Züchtung	genetics	Bloom Genetics	Geplant	–
+BP-038.11	Weitere Kulturen, Sortenversuch und Lizenzen	genetics	Bloom Genetics	Geplant	–
