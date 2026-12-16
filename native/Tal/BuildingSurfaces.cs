@@ -152,7 +152,7 @@ public static partial class Architecture
         global uniform vec4 bp_weather;
         global uniform vec4 bp_light;
         global uniform float bp_reflections;
-        """+GardenReflection.Cast+"\n"+SurfaceHistory.Coat+"""
+        """+GardenReflection.Cast+"\n"+SurfaceHistory.Coat+"\n"+WorldView.Panorama+"""
         uniform float lamp = 0.;
         global uniform vec4 bp_wind;
         varying vec3 point;
@@ -173,7 +173,11 @@ public static partial class Architecture
         void fragment(){
             if(!FRONT_FACING)NORMAL=-NORMAL;
             float falling=bp_weather.y;
-            float rain=max(falling,.47*smoothstep(.43,.92,bp_weather.x))*(1.-smoothstep(6.,25.,length(VERTEX)));
+            float rain=max(falling,.78*smoothstep(.43,.91,bp_weather.x))*(1.-smoothstep(8.,27.,length(VERTEX)));
+            vec2 curvature=UV*2.-1.;
+            float slope=grain(floor(MODEL_MATRIX[3].xz));
+            vec2 bow=curvature*(.021+.019*slope);
+            NORMAL=normalize(NORMAL+TANGENT*bow.x+BINORMAL*bow.y);
             float drop=0.;
             if(rain>.01){
                 vec2 cell=pane*vec2(14.,10.);
@@ -204,6 +208,10 @@ public static partial class Architecture
             vec3 glass=mix(vec3(.154,.268,.254),mix(vec3(.365,.616,.789),vec3(.689,.755,.761),tint),sky);
             glass=mix(glass,vec3(.587,.635,.674),bp_weather.w*.39);
             float solar=max(0.,dot(ray,bp_light.xyz));
+            if(panoramas&&bp_reflections>.5&&ray.y>.01){
+                vec3 real_sky=read_dome(ray,bp_light.xyz,bp_weather.w,0.);
+                glass=mix(glass,real_sky,.91*smoothstep(.024,.23,ray.y)*bp_light.w);
+            }
             vec3 gleam=vec3(1.,.836,.564)*(.41*pow(solar,89.)+.22*pow(solar,17.));
             glass+=gleam*bp_light.w*(1.-.87*bp_weather.w)*step(.5,bp_reflections);
             if(FRONT_FACING&&length(VERTEX)<36.)glass=garden_mirror(point,ray,glass);
@@ -244,10 +252,17 @@ public static partial class Architecture
             float marks=grain(floor(pane*73.));
             float stain=clamp(history.r*(.115+.28*seal)*marks+.081*history.g,0.,.39)*(1.-.76*falling);
             vec3 ink=mix(wall,glass,reflectance);
+            #ifndef INTERIOR
+            // The leaf canopy is seen through the sheet. Use reflection and dew
+            // for the pane itself, independent of the interior light in a house.
+            float streak=sin(pane.y*33.+sin(pane.x*58.))*.038;
+            ink=mix(glass,vec3(.31,.433,.369),.21+streak);
+            lit=vec3(0.);
+            #endif
             ink=mix(ink,vec3(.366,.299,.202),stain);
             ink=mix(ink,vec3(.66,.728,.712),.34*condensation);
             ALBEDO=OUTPUT_IS_SRGB?ink:pow(max(ink,vec3(.002)),vec3(2.2));
-            EMISSION=lit+glass*(.04+.09*drop)*bp_light.w;
+            EMISSION=lit+glass*(.041+.26*drop)*bp_light.w+gleam*(.13+.92*drop)*bp_light.w;
             SPECULAR=.385;
             ROUGHNESS=.127+.072*drop+.24*condensation+.41*stain;
             // THROUGH
@@ -341,10 +356,11 @@ public static partial class Architecture
         }
         if(type is Coat.Glass or Coat.Pane){
             var shader=type==Coat.Pane?(glazing??=new Shader{Code="#define INTERIOR\n"+WindowCode}):
-                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=.112+.29*f+.135*drop+.13*condensation+.11*stain;")};
+                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=.102+.34*f+.25*drop+.16*condensation+.18*stain+.083*seal+.22*gleam.r*bp_light.w;")};
             var pane=new ShaderMaterial{Shader=shader,ResourceName=type==Coat.Glass?"Klarglas":"Fenster"};
             SurfaceHistory.Bind(pane);
             GardenReflection.Bind(pane);
+            WorldView.MirrorSky(pane);
             return materials[type]=pane;
         }
         if(type is Coat.Herb or Coat.Canvas){

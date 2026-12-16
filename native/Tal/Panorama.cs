@@ -51,20 +51,35 @@ public partial class WorldView
         daylightMaps.Request(active&&PanoramaSupport);
         PollPanorama();
     }
+    static readonly List<WeakReference<ShaderMaterial>> mirrors=[];
+    static bool reflected;
+    static void BindSky(ShaderMaterial target,bool use){
+        for(int i=0;i<skies.Length;i++)
+            target.SetShaderParameter(skies[i],use?daylightMaps[i]:default(Variant));
+        target.SetShaderParameter("panoramas",use);
+    }
+    internal static void MirrorSky(ShaderMaterial target){
+        mirrors.RemoveAll(w=>!w.TryGetTarget(out var old)||!GodotObject.IsInstanceValid(old));
+        mirrors.Add(new(target));
+        BindSky(target,daylightMaps.Ready);
+    }
     void PollPanorama(){
         daylightMaps.Poll();
         bool use=daylightMaps.Ready&&dome!=null;
+        if(reflected!=use){
+            reflected=use;
+            foreach(var item in mirrors)
+                if(item.TryGetTarget(out var target)&&GodotObject.IsInstanceValid(target))BindSky(target,use);
+        }
         if(use==PanoramaActive||dome==null)return;
-        for(int i=0;i<skies.Length;i++)
-            dome.SetShaderParameter(skies[i],use?daylightMaps[i]:default(Variant));
-        dome.SetShaderParameter("panoramas",use);
+        BindSky(dome,use);
         PanoramaActive=use;
     }
 
     // UV peaks measured in the original RGBE panoramas. Align the captured
     // azimuth with the simulated sun, suppress the static solar disc and
     // leave the energy and direction of the hard shadow to the orbit.
-    const string Panorama="""
+    internal const string Panorama="""
         uniform sampler2D high_sun : filter_linear_mipmap,repeat_enable;
         uniform sampler2D grey_sky : filter_linear_mipmap,repeat_enable;
         uniform sampler2D low_sun : filter_linear_mipmap,repeat_enable;

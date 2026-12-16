@@ -94,6 +94,7 @@ internal sealed class LensPass
         uniform vec3 aerosol;
         uniform int ao_level;
         uniform int grade;
+        global uniform float bp_detail;
         uniform float focal_distance = -1.;
         uniform vec2 motion;
         void vertex(){POSITION=vec4(VERTEX.xy,1.,1.);}
@@ -108,6 +109,18 @@ internal sealed class LensPass
         void fragment(){
             vec2 uv=SCREEN_UV;
             vec3 c=textureLod(scene,uv,0.).rgb;
+            // Recover fine stems and grain after MSAA and render scaling. Limit the
+            // luminance correction near silhouettes, moving edges and bright glass.
+            if(grade>0&&bp_detail>.5&&dot(motion,motion)<.0000019){
+                vec2 dx=vec2(1./VIEWPORT_SIZE.x,0.);
+                vec2 dy=vec2(0.,1./VIEWPORT_SIZE.y);
+                vec3 around=.25*(textureLod(scene,uv+dx,0.).rgb+textureLod(scene,uv-dx,0.).rgb+
+                    textureLod(scene,uv+dy,0.).rgb+textureLod(scene,uv-dy,0.).rgb);
+                float y=dot(c,vec3(.21,.72,.07));
+                float diff=y-dot(around,vec3(.21,.72,.07));
+                float gain=(.29+.113*bp_detail)*(1.-smoothstep(.064,.31,abs(diff)));
+                c*=1.+clamp(diff*gain/max(.105,y),-.113,.134);
+            }
             #ifndef COLOUR_ONLY
             vec3 p=unproject(uv,textureLod(zbuffer,uv,0.).x,INV_PROJECTION_MATRIX);
             float depth=-p.z;
@@ -142,7 +155,7 @@ internal sealed class LensPass
                     }
                 }
                 float range=1.-smoothstep(42.,92.,depth);
-                float shade=min(.46,sum*(1.85/float(count)));
+                float shade=min(.54,sum*(2.18/float(count)));
                 vec3 lit=c*(1.-shade*range*(OUTPUT_IS_SRGB?.83:1.26));
                 c=lit+c*returned*(range*bp_light.w*.92/float(count));
                 // Trace just the missing last few centimetres of a shadow.
@@ -205,11 +218,13 @@ internal sealed class LensPass
                     }
                     vec3 cool=vec3(.586,.672,.736)*mix(.19,1.,bp_light.w);
                     float glint=pow(max(0.,dot(ray,bp_light.xyz)),4.);
-                    float gain=bp_light.w*(1.-bp_weather.w)*(.36+.83*glint);
+                    float gain=bp_light.w*(1.-bp_weather.w)*(.43+.83*glint);
                     vec3 gold=vec3(.991,.773,.531)*gain;
                     float len=reach*aerosol.x/float(steps);
                     if(!OUTPUT_IS_SRGB){cool*=cool;gold*=gold;}
-                    c=mix(c,cool,min(.25,fog*len*.019))+gold*(sunlit*len*.011);
+                    float scattered=sunlit*len;
+                float shafts=smoothstep(.04,.44,1.-bp_light.y)*smoothstep(.02,.18,bp_light.y);
+                c=mix(c,cool,min(.24,fog*len*.016))+gold*min(.32,scattered*(.011+.031*shafts));
                 }
             }
             if(focal_distance>0. && depth>focal_distance*1.22){
@@ -238,7 +253,13 @@ internal sealed class LensPass
                 float sunlit=bp_light.w*(1.-bp_weather.w*.65);
                 float mid=smoothstep(.031,.37,luminance)*(1.-smoothstep(.37,.84,luminance));
                 film+=film*(1.-clamp(film,vec3(0.),vec3(1.)))*(.077-.263*sunlit*(1.-smoothstep(.21,.56,luminance)));
+                float warm=sunlit*(1.-smoothstep(.23,.72,bp_light.y))*smoothstep(.06,.22,bp_light.y);
+                float plant=smoothstep(.015,.178,c.g-c.b)*smoothstep(.002,.102,c.g-c.r);
+                film*=mix(vec3(1.),vec3(.931,.924,.776),warm);
+                film*=mix(vec3(1.),vec3(.937,.928,.803),plant*sunlit);
                 film+=vec3(.021,.017,.007)*mid*sunlit;
+                film+=vec3(.072,.048,.019)*smoothstep(.38,.72,luminance)*warm;
+                film+=sunlit*(luminance-.43)*.109*smoothstep(.014,.22,luminance);
                 film-=max(film-.77,vec3(0.))*.19;
                 film+=vec3(.005,.008,.013)*(1.-smoothstep(.03,.27,luminance));
                 c=mix(c,film,grade==1?.76:1.);

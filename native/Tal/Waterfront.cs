@@ -363,6 +363,7 @@ public partial class PoolView : Node3D
         }
         water.surface=new ShaderMaterial{Shader=wave??=new Shader{Code=WaveCode},RenderPriority=-7};
         GardenReflection.Bind(water.surface);
+        WorldView.MirrorSky(water.surface);
         water.surface.SetShaderParameter("mud",Haven.Get("Erde","Laub","feucht").Colour);
         Haven.Get("Erde","Ufer").Bind(water.surface,"beach");
         var stones=Haven.Get("Stein","Kies");

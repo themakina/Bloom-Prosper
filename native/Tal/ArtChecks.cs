@@ -70,6 +70,10 @@ public partial class Main
                     var vertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                     var frames=arrays[(int)Mesh.ArrayType.Tangent].AsFloat32Array();
                     Must(frames.Length==4*vertices.Length&&frames.All(float.IsFinite),"Tangenten "+kind);
+                    if(kind=="glass"&&material.ResourceName=="Klarglas"){
+                        Must(vertices.Length>=4*(32+20+30)+3*4&&material is ShaderMaterial sheet&&
+                            sheet.GetShaderParameter("neighbours").As<Texture2D>()!=null,"Einzelglas im Rahmen");
+                    }
                     if(clay)roof=vertices.Length;
                     else panes++;
                 }

@@ -101,7 +101,7 @@ public partial class WorldView
         float day=sky.Day;
         IlluminateSky(sky,overcast,v.F.Season==3?1:0);
         float shoulder=1-Mathf.SmoothStep(.17f,.71f,sky.Height);
-        float gold=Math.Max(sky.Amber,.42f*shoulder*sky.Day)*(1-.79f*overcast);
+        float gold=Math.Max(sky.Amber,.69f*shoulder*sky.Day)*(1-.79f*overcast);
         sun.Rotation=sky.Angles;
         float moisture=weather.Wet(v.S.Water.OpenGround*.01f);
         float evaporation=Mathf.SmoothStep(.47f,.9f,moisture)*Mathf.SmoothStep(4.5f,6.8f,hour)*
@@ -112,13 +112,13 @@ public partial class WorldView
         env.TonemapMode=Godot.Environment.ToneMapper.Filmic;
         env.TonemapWhite=4.4f;
         env.TonemapExposure=1.085f+.137f*overcast+.113f*sky.BlueHour+.068f*gold;
-        sun.LightEnergy=sky.Beam(overcast)*(1-.1f*haze)*(1+.39f*day*(1-overcast));
-        sun.LightColor=new Color("ffefd8").Lerp(new Color("ffbe84"),gold)
+        sun.LightEnergy=sky.Beam(overcast)*(1-.1f*haze)*(1+(.435f+.144f*gold)*day*(1-overcast));
+        sun.LightColor=new Color("ffefd8").Lerp(new Color("ffba71"),gold)
             .Lerp(new Color("e2ecff"),overcast*.74f).Lerp(new Color("91b9ff"),sky.Moon);
         sun.ShadowEnabled=sun.LightEnergy>.022f&&(lightQuality!=0||sky.Moon<.2f);
         sun.ShadowOpacity=.96f-.34f*overcast;
         // A cool hemispherical fill preserves the difference between lit and shaded walls.
-        env.AmbientLightEnergy=.24f+.163f*day+.037f*gold+.288f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
+        env.AmbientLightEnergy=.24f+.137f*day-.005f*gold+.324f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
         env.AmbientLightColor=new Color("819fcd").Lerp(new Color("c7dcf3"),day)
             .Lerp(new Color("b0b3d3"),sky.BlueHour*.6f).Lerp(new Color("dfd0c3"),.34f*gold);
         env.BackgroundColor=new Color("0d1c39").Lerp(new Color("72b6da"),day)

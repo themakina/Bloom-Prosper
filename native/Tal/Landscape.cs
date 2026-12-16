@@ -192,7 +192,11 @@ public partial class Landscape : Node3D
                 float gust=length(flow);
                 // Wet blades lean together, with rooted bases and slower tips.
                 float rain_load=climate.w*height*(.73+.27*toss);
-                fade*=petals?zone.a:1.;
+                if(petals&&max(abs(anchor.x),abs(anchor.z))<35.99){
+                    vec4 root=texelFetch(habitat,ivec2(floor(anchor.xz+36.)),0);
+                    zone.ba=root.ba*1.4285714;
+                }
+                fade*=petals?smoothstep(.087,.84,zone.a):1.;
                 vec2 displacement=height*(flow*(.245+height*.29)+zone.g*vec2(.71,.37));
                 if(!petals&&max(abs(anchor.x),abs(anchor.z))<35.99){
                     // The cut line belongs to the root, not to a leaning tip.
@@ -216,7 +220,8 @@ public partial class Landscape : Node3D
                     c=mix(c,vec3(.61,.55,1.),smoothstep(.58,.93,-hue));
                 }
                 shade=c*(.822+.047*gust+.058*toss)*(1.-.23*climate.w);
-                shade*=mix(.572,1.08,smoothstep(.0,.135,height));
+                if(petals&&COLOR.a>.5)shade*=1.24;
+                shade*=mix(.39,1.11,smoothstep(.0,.159,height));
                 if(!petals)shade*=mix(vec3(.82,.92,.78),vec3(1.09,1.07,.91),growth);
                 dewdrop=smoothstep(.08,.255,height)*smoothstep(.52,.96,growth);
             }
@@ -239,12 +244,12 @@ public partial class Landscape : Node3D
                 NORMAL=surface_normal(VERTEX,NORMAL,UV,patch_normal,near_view*.88);
                 wax=near_view*(texture(sward_rough,UV).r-.8);
             }
-            BACKLIGHT=fibre*(.27+.231*dewdrop);
+            BACKLIGHT=fibre*vec3(1.,.992,.71)*(.221+.245*dewdrop);
             EMISSION=OUTPUT_IS_SRGB?shade*.09:shade*shade*.033;
             ALBEDO=OUTPUT_IS_SRGB?fibre:pow(max(fibre,vec3(0.)),vec3(2.2));
             float film=clamp(max(climate.w,bp_weather.y)*(1.-climate.z),0.,1.);
             float rim=1.-abs(dot(NORMAL,VIEW));
-            ALBEDO+=vec3(.044,.067,.078)*rim*rim*film*bp_light.w;
+            ALBEDO+=vec3(.025,.037,.036)*rim*rim*film*bp_light.w;
             float glint=film*dewdrop;
             ROUGHNESS=clamp(.84+.44*wax-.29*film-.32*glint,.17,.97);
             SPECULAR=.08+.18*film+.29*glint;
@@ -444,6 +449,7 @@ public partial class Landscape : Node3D
             Haven.Get("Gras","Halme").Bind(material,"sward");
             material.SetShaderParameter("sward_mask",GD.Load<Texture2D>("res://Surfaces/grass_bermuda_01_alpha_1k.jpg"));
         }
+        if(code==Ripple)WorldView.MirrorSky(material);
         if(code==Rock)Haven.Get("Stein","Fels").Bind(material,"rock");
         if(code==Wind){TreeFinish.Bind(material);material.SetShaderParameter("twigs",Thicket());}
         return material;

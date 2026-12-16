@@ -1012,23 +1012,33 @@ public static partial class Architecture
                     Box(x,top/2,u,.057f,top,.046f,frame,Coat.Iron);
                 }
                 Box(0,(h+ridge)/2,z*.5f,w,.054f,.062f,frame,Coat.Iron);
-                if(side<0)Panel(Coat.Glass,glazing,-Z,new(-a,.336f,z),new(a,.336f,z),new(a,h,z),new(-a,h,z));
-                else foreach(int k in new[]{-1,1}){
-                    float l=k*.47f,r=k*a;
-                    Panel(Coat.Glass,glazing,Z,new(l,.336f,z),new(r,.336f,z),new(r,h,z),new(l,h,z));
+                // Individually bowed panes between actual rails. The two missing
+                // upper bays are occupied only by the hinged sash in Conservatory.
+                for(int i=0;i<8;i++){
+                    float l=-a+i*Bay,r=l+Bay;
+                    if(side>0&&i==3)r=-.47f;
+                    if(side>0&&i==4)l=.47f;
+                    for(int tier=0;tier<2;tier++){
+                        float bottom=tier==0?.336f:1.212f,top=tier==0?1.212f:h;
+                        Panel(Coat.Glass,glazing,Z*side,new(l,bottom,z),new(r,bottom,z),new(r,top,z),new(l,top,z));
+                        if(tier==1&&side>0&&i is 1 or 2)continue;
+                        float start=tier*.5f,end=start+.5f;
+                        Vector3 RoofPoint(float dx,float t)=>new(dx,h+GlassRise*t,z*(1-t));
+                        float first=-a+i*Bay;
+                        Panel(Coat.Glass,glazing,Y,RoofPoint(first,start),RoofPoint(first+Bay,start),
+                            RoofPoint(first+Bay,end),RoofPoint(first,end));
+                    }
                 }
-                Panel(Coat.Glass,glazing,X*side,new(x,.336f,-b),new(x,.336f,b),new(x,h,b),new(x,h,-b));
-                Panel(Coat.Glass,glazing,X*side,new(x,h,-b),new(x,h,b),new(x,ridge,0));
-                if(side<0)Panel(Coat.Glass,glazing,Y,new(-a,h,z),new(a,h,z),new(a,ridge,0),new(-a,ridge,0));
-                else{
-                    // The moving pane occupies the two upper bays on the left.
-                    float y=h+GlassRise*.5f;
-                    Panel(Coat.Glass,glazing,Y,new(-a,h,z),new(a,h,z),new(a,y,z*.5f),new(-a,y,z*.5f));
-                    void Fixed(float l,float r)=>Panel(Coat.Glass,glazing,Y,
-                        new(l,y,z*.5f),new(r,y,z*.5f),new(r,ridge,0),new(l,ridge,0));
-                    Fixed(-a,-3*Bay);Fixed(-Bay,a);
-                    Box(-2*Bay+.364f,y-.037f,z*.5f,.054f,.062f,.052f,aluminium,Coat.Iron);
+                for(int j=-3;j<3;j++){
+                    float lo=b*j/3f,hi=b*(j+1)/3f;
+                    Panel(Coat.Glass,glazing,X*side,new(x,.336f,lo),new(x,.336f,hi),new(x,h,hi),new(x,h,lo));
+                    var topLo=new Vector3(x,h+GlassRise*(1-Math.Abs(j)/3f),lo);
+                    var topHi=new Vector3(x,h+GlassRise*(1-Math.Abs(j+1)/3f),hi);
+                    if(j==-3||j==2)
+                        Panel(Coat.Glass,glazing,X*side,new(x,h,lo),new(x,h,hi),j==-3?topHi:topLo);
+                    else Panel(Coat.Glass,glazing,X*side,new(x,h,lo),new(x,h,hi),topHi,topLo);
                 }
+                if(side>0)Box(-2*Bay+.364f,h+GlassRise*.5f-.037f,z*.5f,.054f,.062f,.052f,aluminium,Coat.Iron);
                 Bench(1.546f*side,b,frame);
                 GlassDrain((int)side,frame);
             }

@@ -10,6 +10,7 @@ internal static class WaterLight
         global uniform vec4 bp_wind;
         global uniform vec4 bp_weather;
         global uniform float bp_reflections;
+        """+WorldView.Panorama+"""
         float rings(vec2 pos,float off){
             vec2 patch=floor(pos);
             float rnd=fract(sin(dot(patch,vec2(12.37,77.4)))*2975.91);
@@ -25,6 +26,10 @@ internal static class WaterLight
             vec3 zenith=mix(vec3(.039,.068,.137),vec3(.19,.447,.638),bp_light.w);
             vec3 sky=mix(horizon,zenith,clamp(.11+ray.y*.97,0.,1.));
             sky=mix(sky,horizon*vec3(.82,.88,.946),bp_weather.w*.87);
+            if(panoramas&&bp_reflections>.5&&bp_light.w>.05&&ray.y>0.){
+                vec3 dome=read_dome(ray,bp_light.xyz,bp_weather.w,0.);
+                sky=mix(sky,dome,.81*smoothstep(.03,.24,ray.y)*bp_light.w);
+            }
             float line=clamp(dot(ray,normalize(bp_light.xyz+vec3(0.,.0001,0.))),0.,1.);
             return sky+vec3(1.,.87,.57)*clear*bp_light.w*(.23*pow(line,26.)+.61*pow(line,210.));
         }

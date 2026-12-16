@@ -23,6 +23,7 @@ public static class Lanes
             if(cobbles==null){
                 cobbles=(ShaderMaterial)stone!.Duplicate();
                 Haven.Get("Stein","Boden","Dorf").Bind(cobbles,"flags");
+                WorldView.MirrorSky(cobbles);
                 cobbles.SetShaderParameter("square",true);
                 cobbles.ResourceName="Dorfpflaster";
             }
@@ -30,6 +31,7 @@ public static class Lanes
         }else if(b.Pavers){
             if(paving==null){
                 paving=(ShaderMaterial)stone!.Duplicate();
+                WorldView.MirrorSky(paving);
                 paving.SetShaderParameter("paving",true);
             }
             lane.MaterialOverride=paving;
@@ -441,6 +443,7 @@ public static class Lanes
         var mat=new ShaderMaterial{Shader=new Shader{Code=RoadShader}};
         WindField.BindGround(mat);
         GardenReflection.Bind(mat);
+        WorldView.MirrorSky(mat);
         Haven.Get("Stein","Kies").Bind(mat,"road");
         Haven.Get("Stein","Boden").Bind(mat,"flags");
         mat.SetShaderParameter("moisture",wet);

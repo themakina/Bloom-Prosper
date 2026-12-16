@@ -159,7 +159,7 @@ public partial class Main
                 chips[(int)Mesh.ArrayType.TexUV].AsVector2Array().Any(v=>v.Y<-.5f),"Fugen und Kiesweg");
         }finally{gravel.Free();pavement.Free();}
         GD.Print("OK PFLASTERRELIEF · versetzte Steinreihen, sechs bündige Randpunkte und Kies am Wegrand");
-        int updates=land.FringeUpdates;
+        int updates=land.FringeUpdates,flowers=land.WaysideBlooms;
         var soil=V.F.Find(glass.Id)!.Soil;
         int last=soil.Moisture;
         soil.Moisture=(last+1)%101;land.Sync(V);
@@ -169,7 +169,8 @@ public partial class Main
             .Select(n=>n.Multimesh.Mesh).Distinct().Count();
         Must(forms>=4&&land.VergeCount>100&&land.RootedFringe&&updates==land.FringeUpdates,
             $"Wiesensaum {forms} · {land.VergeCount} · {land.RootedFringe} · {updates}/{land.FringeUpdates}");
-        GD.Print($"OK WIESENSAUM · {forms} Grasformen, {land.VergeCount} verwurzelte Büschel, stabil beim Gießen");
+        Must(flowers>0&&land.WaysideBlooms==flowers,"Blütensaum bleibt verwurzelt");
+        GD.Print($"OK WIESENSAUM · {flowers} Gruppen aus Mohn, Margeriten und Salbei, {forms} Grasformen, {land.VergeCount} verwurzelte Büschel, stabil beim Gießen");
         var front=glass.Shape.World(0,Architecture.GlassDepth*.5+.32);
         Must(scene.At(new((float)front.Item1,0,(float)front.Item2))>100,"Kontakt an der Eingangsstufe");
 

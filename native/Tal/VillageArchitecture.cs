@@ -23,6 +23,7 @@ public static partial class Architecture
             for(int i=0;i<house.Mesh.GetSurfaceCount();i++){
                 if(house.Mesh.SurfaceGetMaterial(i) is ShaderMaterial window&&window.ResourceName=="Fenster"){
                     var pane=(ShaderMaterial)window.Duplicate();
+                    WorldView.MirrorSky(pane);
                     pane.SetShaderParameter("lamp",0f);
                     house.SetSurfaceOverrideMaterial(i,pane);glass.Add(pane);
                     continue;
