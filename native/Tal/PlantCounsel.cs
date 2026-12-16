@@ -73,18 +73,24 @@ public partial class Hud
     // Vorschau des Beets: Bedarf, Vorrat in Kanne und Brunnen, Fehlmenge und Teilgabe.
     BedAdvice? pourFor;
     string? pourBlock;
-    (decimal can,decimal well) pourStock;
+    (decimal can,decimal well,int morning,int bought,decimal cash) pourStock;
     ActionBrief pourBrief;
     ActionBrief PourBrief(BedAdvice a,string? blocked){
         var w=S.Water;
-        if(ReferenceEquals(pourFor,a)&&pourBlock==blocked&&pourStock==(w.Can,w.Well))return pourBrief;
-        pourFor=a;pourBlock=blocked;pourStock=(w.Can,w.Well);
+        // In einer Trockenperiode füllt sich der Brunnen am Morgen nur bis zu seiner Ergiebigkeit.
+        var spell=S.Dry is {Rule:>0,Yield:<100} dry?dry:null;
+        var now=(w.Can,w.Well,spell?.Well??-1,spell?.Bought??0,F.Money);
+        if(ReferenceEquals(pourFor,a)&&pourBlock==blocked&&pourStock==now)return pourBrief;
+        pourFor=a;pourBlock=blocked;pourStock=now;
         string L(decimal litres)=>Measures.Entry(litres,Unit.Litre)+" "+Measures.Symbol(Unit.Litre);
         decimal stock=w.Can+w.Well,lack=Math.Max(0,a.Missing-stock);
         var p=a.Water;
         bool pour=blocked==null;
         string need=$"Bedarf {L(a.Missing)} · Vorrat {L(stock)}"+(lack>0?$" · es fehlen {L(lack)}":"");
-        string? way=lack>0?(stock>0?$"Heute {L(stock)} als Teilgabe. ":"")+$"„Ausruhen“ bringt dich zum Morgen. Dann stehen wieder {w.WellCapacity} l im Brunnen.":
+        string? way=lack>0?
+            spell==null?(stock>0?$"Heute {L(stock)} als Teilgabe. ":"")+$"„Ausruhen“ bringt dich zum Morgen. Dann stehen wieder {w.WellCapacity} l im Brunnen.":
+            $"„Ausruhen“ bringt am Morgen zurzeit {spell.Well} l."+(V.WaterOffer(1).Ok?" Sofort hilft „Brunnen → Wasserlieferung“.":
+                stock>0?$" Heute reichen {L(stock)} für eine Teilgabe.":""):
             blocked!=null&&a.Dose>stock?$"Menge auf höchstens {L(stock)} verringern.":null;
         return pourBrief=new(
             For:Valley.Content.Goods[a.Crop].Name+" · dieses Beet",

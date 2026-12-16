@@ -217,6 +217,18 @@ public partial class Main
         Must(!Ui.HasAction("Gießen bestätigen")&&(Ui.ModeOf("Gießen bestätigen")&FaceMode.Locked)!=0,"Ohne Wasser gesperrt");
         Must(brief is {Block:not null,Way:not null}&&brief.Value.Way!.Contains(V.S.Water.WellCapacity.ToString())&&
             brief.Value.Needs!.Contains(Measures.Entry(need,Unit.Litre)),"Fehlmenge und Nachfüllen · "+brief);
+        // Trockenperiode: Der Ausweg nennt die heutige Ergiebigkeit des Brunnens und die Wasserlieferung.
+        bool ledger=V.S.Dry!=null;
+        var spell=V.S.Dry??=new();
+        int table=spell.Table;
+        spell.Table=60;
+        Ui.OpenCounsel(bed);yield return 0;yield return 0;
+        brief=Ui.BriefOf("Gießen bestätigen");
+        Must(V.WellYield<100&&V.WaterOffer(1).Ok&&brief is {Way:{} supply}&&supply.Contains(spell.Well+" l")&&
+            supply.Contains("Wasserlieferung")&&!supply.Contains(V.S.Water.WellCapacity+" l"),$"Ausweg in der Trockenperiode · Brunnen {V.WellYield} % · "+brief);
+        spell.Table=table;
+        if(!ledger)V.S.Dry=null;
+        Ui.OpenCounsel(bed);yield return 0;yield return 0;
         int moisture=tile.Soil.Moisture;
         V.S.Water.Can=V.S.Water.LitresPerCan;V.S.Water.Well=V.S.Water.WellCapacity;
         Ui.OpenCounsel(bed);yield return 0;yield return 0;
@@ -227,7 +239,7 @@ public partial class Main
         Ui.OpenCounsel(bed);yield return 0;yield return 0;
         Hit("Gießen bestätigen");Drain();yield return 0;
         Must(tile.Soil.Moisture>moisture&&V.S.Water.Can+V.S.Water.Well<V.S.Water.LitresPerCan+V.S.Water.WellCapacity,"Gegossen");
-        GD.Print($"OK GIESSEN AM AUSLÖSER · Bedarf {Measures.Show(need,Unit.Litre)} · Teilgabe bei 1 l · Sperre und Nachfüllweg ohne Wasser · Abbruch · Bestätigen");
+        GD.Print($"OK GIESSEN AM AUSLÖSER · Bedarf {Measures.Show(need,Unit.Litre)} · Teilgabe bei 1 l · Sperre und Nachfüllweg ohne Wasser · Wasserlieferung in der Trockenperiode · Abbruch · Bestätigen");
 
         // 4 · Kauf: eine Haupthandlung, Kosten und Ausweg am Auslöser, Abbruch ohne Buchung, kein Durchklicken.
         LoadWorld(Valley.Create(263));yield return 0;
