@@ -237,3 +237,28 @@ hausweg6|TalCore/SeatDesign.cs|TalTests/GardenAdviceTests.cs|Morgenkern|OK HAUSW
 dienst6|TalCore/LocalReasoning.cs|TalTests/GardenLoopback.cs|Morgenkern|OK LOKALDIENST · botany.bed · 507/|Probe
 alt6|Tal/Playthrough.cs|TalTests/Test-Weitental.ps1|EXE|OK WEITENTAL ALTSTAND ·|
 paket6|Tal/Playthrough.cs|TalTests/Test-Weitental.ps1|EXE|OK PAKETLAUFZEIT ·|
+beetrand7|Tal/Conservatory.cs|Tal/ArtChecks.cs|Spiel|OK BEETRAND ·|SurfaceChecks
+adern7|Tal/Venation.cs|Tal/ArtChecks.cs|Spiel|OK BLATTADERN ·|SurfaceChecks
+blatt7|Tal/LeafPrint.cs|Tal/ArtChecks.cs|Spiel|OK BLATTLICHT ·|SurfaceChecks
+katalog7|Tal/Haven.cs|Tal/ArtChecks.cs|Spiel|OK MATERIALKATALOG ·|SurfaceChecks
+modelle7|Tal/HavenModels.cs|Tal/ArtChecks.cs|Spiel|OK PH-MODELLE ·|SurfaceChecks
+teich7|Tal/Waterfront.cs|Tal/FishingChecks.cs|Spiel|OK TEICHGRUND ·|FishingChecks
+lilie7|Tal/Waterfront.cs|Tal/FishingChecks.cs|Spiel|OK SEEROSEN ·|FishingChecks
+spuren7|TalCore/Activity.cs|Tal/GardenChecks.cs|Morgenspiel|OK ARBEITSSPUREN ·|RainMorningChecks
+alter7|Tal/SurfaceHistory.cs|Tal/GardenChecks.cs|Morgenspiel|OK BAUALTER ·|MaterialAgeChecks
+strahl7|Tal/WaterMotion.cs|Tal/GardenChecks.cs|Morgenspiel|OK GIESSSTRAHL ·|MeasuredFlowChecks
+fleck7|Tal/Infiltration.cs|Tal/GardenChecks.cs|Morgenspiel|OK GIESSFLECK ·|RainMorningChecks
+spiegel7|Tal/WaterLight.cs|Tal/GardenChecks.cs|Mobilspiel|OK SPIEGELPROFIL ·|GardenViews
+dach7|Tal/CentreView.cs|Tal/HallChecks.cs|Spiel|OK HALLENDACH ·|HallChecks
+boden7|Tal/Infiltration.cs|Tal/VisualChecks.cs|Spiel|OK BODENKARTEN ·|GraphicsChecks
+tiefe7|Tal/LensPass.cs|Tal/VisualChecks.cs|Spiel|OK TIEFENPUFFER ·|GraphicsChecks
+himmel7|Tal/Panorama.cs|Tal/VisualChecks.cs|Spiel|OK HIMMELSKARTEN ·|GraphicsChecks
+tau7|TalCore/Microclimate.cs|Tal/WeatherChecks.cs|Spiel|OK TAUWETTER ·|WeatherChecks
+rohr7|Tal/Conservatory.cs|Tal/WeatherChecks.cs|Spiel|OK BRUNNENGLAS ·|WeatherChecks
+mahd7|Tal/Access.cs|Tal/WeatherChecks.cs|Spiel|OK RASENPFLEGE ·|WeatherChecks
+zeit7|TalCore/Habitat.cs|TalTests/PrecisionTests.cs|Kern|OK GIESSZEIT ·|Run
+liter7|TalCore/Irrigation.cs|TalTests/PrecisionTests.cs|Kern|OK CENTILITER ·|Run
+rasen7|TalCore/GroundCare.cs|TalTests/HabitatTests.cs|Kern|OK RASEN ·|LawnTests
+schein7|Tal/VillageArchitecture.cs|Tal/GardenChecks.cs|Mobilspiel|OK FENSTERSCHEIN ·|GardenViews
+speicher9|Tal/PlantCounsel.cs|Tal/ResponseChecks.cs|Morgenspiel|OK RESERVE ·|ResponseChecks
+ende7|Tal/Main.cs|Tal/Main.cs|Mobilspiel|OK GRAFIKENDE ·|FinishExit

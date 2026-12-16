@@ -191,11 +191,24 @@ def check_download():
     notes = set(md for md, _ in LINK.findall(release["body"]))
     raw = f"https://raw.githubusercontent.com/{REPO}/refs/tags/{package}/"
     blob = f"https://github.com/{REPO}/blob/{package}/"
-    options = [raw + name, f"https://github.com/{REPO}/releases/download/{tag}/{name}"]
+    assets = f"https://github.com/{REPO}/releases/download/{tag}/"
+    # Large archives and their checksum can both live on the release.
+    # Older releases point to a separate, immutable package tag.
+    options = [raw + name, assets + name]
     download = next((url for url in options if url in notes), None)
-    if not download or not notes.intersection({prefix + "SHA256SUMS.txt" for prefix in (blob, raw)}):
+    checksum = "SHA256SUMS.txt"
+    if assets + checksum in notes:
+        source = assets + checksum
+        attached = {a["browser_download_url"] for a in release.get("assets", []) if a.get("state") == "uploaded"}
+        if download != assets + name or not {download, source} <= attached:
+            raise ValueError("Windows-Archiv oder Prüfsumme fehlt am Release-Tag")
+    elif notes.intersection({prefix + checksum for prefix in (blob, raw)}):
+        source = raw + checksum
+    else:
+        source = None
+    if not download or not source:
         raise ValueError("Windows-Link oder Prüfsummenlink fehlt in den Versionshinweisen")
-    with open_public(raw + "SHA256SUMS.txt") as response:
+    with open_public(source) as response:
         checksums = response.read().decode().splitlines()
     local = (ROOT / proof["report"] / "Windows-Archiv.txt").read_text(encoding="utf-8")
     digest = hashlib.sha256()

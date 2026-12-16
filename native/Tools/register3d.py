@@ -15,8 +15,8 @@ if PLATFORM not in ('Linux','Windows'):
     raise ValueError('Unbekannte Prüfplattform')
 LOG = {'Szenario':'Schaugarten','Spiel':'Spielablauf-'+PLATFORM, 'Kern':'Build-und-Spieltests', 'Alt':'Bloom-Core',
        'Bild':'Grafik-'+PLATFORM, 'Register':'Register', 'Paket':'Windows-Archiv', 'EXE':'Windows-Start',
-       'Messung':'Messung/Vergleich', 'Morgenkern':'Blick/Kern', 'Morgenspiel':'Blick/Spiel',
-       'Morgenvergleich':'Blick/Paar', 'Mobilspiel':'Blick/Mobile'}
+       'Messung':'Messung/Vergleich', 'Morgenkern':'Natur/Kern', 'Morgenspiel':'Natur/Spiel',
+       'Morgenvergleich':'Natur/Paar', 'Mobilspiel':'Natur/Mobile'}
 # Independent, targeted runs keep their own logs and the same verification criteria.
 PROBE_TYPES={'Morgenkern':'Kern','Morgenspiel':'Spiel','Morgenvergleich':'Messung','Mobilspiel':'Spiel'}
 EVIDENCE = {'Szenario':PLATFORM+'-Client mit Tageswechsel','Spiel':'Ablauf unter '+PLATFORM,

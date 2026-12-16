@@ -19,10 +19,39 @@ Bei den veröffentlichten Bildern von [Garden Simulator](https://store.steampowe
 - [Möbel und Stauden](../../native/Tal/Joinery.cs) teilen Geometrie und Materialien nach Variante. [Tür und Pegel](../../native/Tal/Conservatory.cs) folgen den laufenden Arbeiten und dem tatsächlichen Wasservorrat. Zwei Dachflügel reagieren auf Temperatur, Sonne und Niederschlag. Das Regenwasser läuft an den Auslässen der Rinnen nach.
 - Die [Wuchsformen](../../native/Tal/Crops.cs) drehen sich um feste Wurzelpunkte. Die Triebe der Tomate, die Blätter des Kopfsalats und die Kürbisstiele reagieren mit ihren eigenen Gelenken auf Wassermangel. Die Früchte liegen an der Furche oder hängen am Fruchtstand. Erbsen und Bohnen tragen geformte Hülsen. [Tomaten](../../native/Tal/PlantForms.cs) sind an Bambusstäbe gebunden. Kopfsalat hat einen geschichteten Kopf und Kürbisse bilden Ranken und gerippte Früchte.
 - Zwischen gekrümmten Halmen stehen [Klee, Blüten und Samenstände](../../native/Tal/MeadowForms.cs). Steine und Stroh sitzen auf der Furche. Im [Pflaster](../../native/Tal/Lanes.cs) wechseln die Fugen von Reihe zu Reihe. Auf nassem Grund hinterlassen die Schuhe vorübergehend Abdrücke.
-- [Kontaktschatten](../../native/Tal/GroundContact.cs) folgen den unteren Modellkanten von Stufen, Kübeln und Fundamenten. Ein gemeinsames Feld wird beim Aufstellen, Versetzen und Entfernen erneuert. Die [Niederschlagsprobe](Tests30/Blick/Spiel.txt) prüft 24 Drehungen des Glasdachs.
-- [Zehn CC0-Materialien](../../native/Licenses/Poly-Haven.txt) liefern 32 Karten, davon vier mit 2.048 und 28 mit 1.024 Pixeln Kantenlänge. [Materialbibliothek](../../native/Tal/SurfaceSet.cs) und Importprüfung verwenden die Quelldateien im [Projekt](../../native/Tal/Surfaces).
+- [Kontaktschatten](../../native/Tal/GroundContact.cs) folgen den unteren Modellkanten von Stufen, Kübeln und Fundamenten. Ein gemeinsames Feld wird beim Aufstellen, Versetzen und Entfernen erneuert. Die [Niederschlagsprobe](Tests30/Natur/Spiel.txt) prüft 24 Drehungen des Glasdachs.
+- [29 CC0-Materialien](../../native/Licenses/Poly-Haven.txt) liefern 109 Oberflächenkarten, davon 84 in 1K, 24 in 2K und eine in 4K. Zusätzlich enthält das Paket sieben glTF-Modelle mit 22 Bildkarten und drei HDR-Panoramen. Die Zuordnung gilt für eigene Höfe, Schaugarten, Markt und Dorf.
 - [Licht und Schatten](../../native/Tal/Daylight.cs) reagieren auf Tageszeit und Wetter. Filmische Tonwertkurve, Bewölkung und gestaffelte Sonnenschatten wirken auf die Darstellung. Die Schattenkarte bestimmt die Auflösung, die Lichtqualität die Anzahl der Schattenbereiche.
 - Das [Himmelslicht](../../native/Tal/SkyLight.cs) nutzt dieselbe Wolkenverteilung für die direkte Ansicht und die Umgebungsbeleuchtung. [Wasser und Glas](../../native/Tal/WaterLight.cs) spiegeln die Umgebung über eine vereinfachte Höhen- und Farbkarte der Gebäude und Bäume. Der [Morgendunst](../../native/Tal/LensPass.cs) wird über feuchtem Boden dichter. Die Effekte hängen vom Grafikprofil ab. Compatibility bleibt Standard.
+
+## Poly Haven in der Spielwelt
+
+Der [Katalog](../../native/Tal/Haven/Katalog.psv) enthält die Originalquelle, CC0-Lizenz, Auflösungen, Kanäle und Einsatzorte aller 39 Einträge. [Haven](../../native/Tal/Haven.cs) sucht zuerst die genaue Kombination aus Objektart, Material, Zweck und Umgebung. Bei fehlender Spezialregel folgen Zweck, Umgebung und Grundmaterial. Fehlt auch das Grundmaterial, meldet der Client die Kombination. So kann etwa dieselbe Bauform eine Ton- oder Schieferdeckung tragen. Die [Paketprüfung](../../native/TalTests/check_package.py) gleicht Quellen, Importdaten und Windows-Paket ab.
+
+| Bereich | Im Spiel | Noch offen |
+|---|---|---|
+| Beetpflanzen und Stauden | Zwei fotografierte Blattoberflächen, vier Aderprofile und gebogene Blätter auf artspezifischen Modellen. Wuchs, Mangel und Krankheit beeinflussen die Erscheinung. | Eigene Blattaufnahmen für jede Art. |
+| Bäume | Rinde an Stamm und Ästen, belaubte Kronen und Schatten am Fuß. | Feinere Übergänge an Wurzeln und Schnittflächen. |
+| Wiese und Unterwuchs | Grasnarbe, einzelne Halme, Klee, Mohn, Salbei, Margeriten und vier Farnformen. Mahd verändert den Bestand. | Weitere Wildkräuter nach Standort. |
+| Erde, Kompost, Mulch und Sand | Bodenrelief, dunkle Gießstelle, Laub, Humus, Schnittgut und sandiges Ufer. | Eigene Fotosätze für Kompost und Mulch. |
+| Stein und Kies | Moosiger Fels, Schotter, Ufersteine und Teichgrund. | Kleine Steine sind teilweise modelliert und eingefärbt. |
+| Straßen, Wege und Plätze | Asphalt an der Anlieferung, Kopfsteinpflaster im Dorf, Kies und Platten auf dem Hof. Pfützen reagieren auf die Nässe. | Kein dauerhaft ausgefahrener Straßenbelag. |
+| Holz und Beete | Holzmaserung, verwitterte Bretter, Schalung, Pfosten und offene Innenkanten zwischen Beeten. | Abnutzung einzelner Zaunfelder. |
+| Gebäude | Klinker, Putz, rotes Holz, Stein, gewölbte Ziegel, Schiefer und Metall. Bautag und Feuchte prägen Alterung und Bewuchs. | Keine getrennte Geschichte für jedes Bauteil. |
+| Gewächshaus | Metallprofile, bewegliche Tür und Dachflügel. Die eigene Glasberechnung kombiniert Tau, Regen, Innenansicht und Spiegelung. | Brechung und Umgebungsspiegelung bleiben Näherungen. |
+| Markt und Innenräume | Beton, Regale, Verpackungsmotive, Spaten, Kisten, Fässer und Kanne. Schutz durch das Hallendach. | Wohnhäuser haben begrenzte Raumtiefe. |
+| Möbel und Dekoration | Beschläge, Holz, Markisenstoff, Pflanzkübel und Rankpflanzen. | Weitere Keramik- und Polstervarianten. |
+| Fahrzeuge und Maschinen | Metall, Holz und Korrosion an Wagen, Haltern und Pumpen. | Eigene Fahrzeuglacke, Reifen und Anhänger beim Ausbau des Fuhrparks. |
+| Werkzeuge | Auslagen und Schlauchhalter aus glTF. Die Arbeitskanne nutzt eigene Geometrie für Griffe, Wasserstand und Brause. | Kontakt aller Griffe in Bewegung sichten. |
+| Figuren und Stoffe | Denim an Arbeitskleidung, Handschuhe und abwaschbare Arbeitsspuren. Baumwolle an Schirmen und Markisen. | Gesichter, Haare und Faltenwurf weiter verfeinern. |
+| Wasser und Ufer | Gekachelter Grund aus Sand und Kies, Uferbewuchs, Trübung, Wellen, Eis und Spiegellicht. | Dynamische Strömung und vollständige Unterwasseroptik. |
+| Ferne und Himmel | Luftaufnahme für entfernten Bewuchs. Drei HDR-Panoramen folgen Sonnenstand und Wetter. | Übergänge im Fernbereich auf weiteren Geräten prüfen. |
+
+Die [Modelle](../../native/Tal/HavenModels.cs) werden über ihre Begrenzungen am Aufstandspunkt ausgerichtet. Regalplätze, Begehbarkeit, Besitz, Preise und Bedienung bleiben beim jeweiligen Spielobjekt. Farne und Blumen am Rand wachsen auf freien Flächen und belegen keine Bauplätze. Ein Verkaufsobjekt und sein animiertes Arbeitsmodell können unterschiedliche Geometrien nutzen.
+
+Farbe, Normalen und Rauheit bilden den Grundsatz. Verdeckung und Höhe ergänzen geeignete Flächen. Das Feinrelief der Erde nutzt tiefenabhängigen UV-Versatz und Eigenverschattung. Beetkanten, Furchen, Steine, Dachpfannen und Blätter erhalten räumliche Konturen. Versetzte Muster, lokale Masken, gedrehte Flächen und Bewuchs brechen die Wiederholung. Eine flächendeckende geometrische Verschiebung der Oberflächen ist nicht aktiv.
+
+Mipmaps und GPU-Kompression gehören zum Import. Hochauflösende Paare für Rinde, Wiese und Boden werden im Hintergrund geladen. Auf integrierter Grafik und CPU-Geräten schalten Rinde und Wiese erst mit Texturstufe 3 um. Die 4K-Höhenkarte setzt Texturen und Details auf Stufe 3 voraus. Bei Rücknahme wechseln die gemeinsam verwendeten Materialien auf die Grundkarten. Offene Ladeaufträge dürfen danach keine veralteten Karten einblenden. Ohne BPTC bleibt der berechnete Himmel erhalten. Für 8K-Karten fehlt bislang ein belegter Vorteil in der Spielkamera.
 
 ## Eigene Messung
 
@@ -35,7 +64,9 @@ Bei den veröffentlichten Bildern von [Garden Simulator](https://store.steampowe
 | Niedrig | 13 % · 26 m | 1.024 · 38 m |
 | Mittel | 46 % · 40 m | 2.048 · 72 m |
 | Hoch | 75 % · 52 m | 4.096 · 105 m |
+| Sehr hoch | 75 % · 52 m | 4.096 · 105 m |
 | Ultra | 100 % · 68 m | 8.192 · 145 m |
+| Ultra+ | 100 % · 68 m | 8.192 · 145 m |
 
 **Wie fein ist das Bild?** Die Wasserstufen heißen wie im Grafikmenü. Die letzte Spalte zeigt die 3D-Auflösung und die Kantenglättung (MSAA).
 
@@ -44,9 +75,11 @@ Bei den veröffentlichten Bildern von [Garden Simulator](https://store.steampowe
 | Niedrig | Ruhig | 85 % · Aus |
 | Mittel | Wellen | 100 % · 2× |
 | Hoch | Regenringe | 100 % · 2× |
+| Sehr hoch | Feinwellen | 100 % · 4× |
 | Ultra | Feinwellen | 100 % · 4× |
+| Ultra+ | Feinwellen | 120 % · 4× |
 
-Die Dichte ist ein Budget nach den Geländemasken. Die konkreten Werte sind einstellbare Ausgangspunkte. Die Richtung der Schatten folgt der Uhr. Am Abend sinkt die direkte Lichtenergie. Wolken dämpfen das Licht. Die Erde nutzt elf Stufen aus dem Feuchtezustand des Beets. Die artspezifische Gießentscheidung bleibt unabhängig von Farbe und Rauheit. Flächen für Wege und Bauten verdrängen dekorative Grasbüschel. Ufersteine, Wellen und flache Zonen liegen an der tatsächlichen Uferkontur. Die Tiefenwirkung ist eine Annäherung. Die Spiegelung des gesamten Dorfes wird nicht berechnet.
+Die Dichte ist ein Budget nach den Geländemasken. Die konkreten Werte sind einstellbare Ausgangspunkte. Die Richtung der Schatten folgt der Uhr. Am Abend sinkt die direkte Lichtenergie. Wolken dämpfen das Licht. Die Beetoberfläche unterscheidet 101 Feuchtestufen. Der letzte Gießfleck trocknet mit der Spielzeit ab. Der Kern bilanziert auch Zentiliter. Die artspezifische Gießentscheidung bleibt unabhängig von Farbe und Rauheit. Flächen für Wege und Bauten verdrängen dekorative Grasbüschel. Ufersteine, Wellen und flache Zonen liegen an der tatsächlichen Uferkontur. Die Tiefenwirkung ist eine Annäherung. Die Spiegelung des gesamten Dorfes wird nicht berechnet.
 
 **F3** aktiviert oder beendet die Aufzeichnung. Mit **F7** speicherst du die jüngsten bis zu 600 Bildzeiten im lokalen Ordner „Messungen“. Öffne den Ordner über das Grafikmenü. Die sechs wichtigsten Livewerte sind Bildrate, aktuelle und mittlere Bildzeit, langsames Prozent, Renderaufrufe und belegter Prozessspeicher. Die JSON-Datei enthält zudem Kamera, Wetter, Uhrzeit, Einstellungen, Primitiven- und Ressourcenzähler. Ein Renderobjekt kann viele Instanzen enthalten. Die Besuchszahl des Dorfes lässt sich daraus nicht ableiten. GPU-Last und VRAM bleiben ohne verlässlichen Zähler leer.
 
@@ -54,13 +87,13 @@ Bei einem Profilwechsel beginnt die Probe neu. Für eine manuelle Vergleichsprob
 
 ## Reproduzierbarer Vergleich
 
-Die mitgelieferte **Bildvergleich.ps1** startet standardmäßig Mittel und Hoch in getrennten Prozessen mit 1920 × 1080 und deaktivierter VSync. Auf Wunsch alle vier über `./Bildvergleich.ps1 -Profile Niedrig,Mittel,Hoch,Ultra`. Die sechs Prüfstände werden je 100 Bilder ohne feste Bildrate vermessen. Das Skript nutzt einen neuen Ordner unter Dokumente, prüft Profil, Auflösung, Renderverfahren, Kamerapose und Spieldaten und speichert JSON und CSV. Die regulären Läufe erstellen keine Bilddateien. Kein Hochladen. Im Entwicklungsstand schaltet die Messung zuerst auf ein randloses Fenster und prüft die tatsächliche Größe. So belegt die Windows-Titelleiste keine Messfläche mehr. Eine isolierte Windows-Probe mit Mittel und Hoch lieferte zwölf CSV-Zeilen. Ein abweichender Renderer wird abgewiesen. Das normale Spiel behält Compatibility.
+Die mitgelieferte **Bildvergleich.ps1** startet standardmäßig Mittel und Hoch in getrennten Prozessen mit 1920 × 1080 und deaktivierter VSync. Auf Wunsch alle sechs über `./Bildvergleich.ps1 -Profile Niedrig,Mittel,Hoch,'Sehr hoch',Ultra,'Ultra+'`. Die sechs Prüfstände werden je 100 Bilder ohne feste Bildrate vermessen. Das Skript nutzt einen neuen Ordner unter Dokumente, prüft Profil, Auflösung, Renderverfahren, Kamerapose und Spieldaten und speichert JSON und CSV. Die regulären Läufe erstellen keine Bilddateien. Kein Hochladen. Im Entwicklungsstand schaltet die Messung zuerst auf ein randloses Fenster und prüft die tatsächliche Größe. So belegt die Windows-Titelleiste keine Messfläche mehr. Eine isolierte Windows-Probe mit Mittel und Hoch lieferte zwölf CSV-Zeilen. Ein abweichender Renderer wird abgewiesen. Das normale Spiel behält Compatibility.
 
 Bei der [automatischen Prüfung](../../native/Tools/bildvergleich.py) vergleichen wir Spielzustand, Kameraposition und Messbedingungen. Der Kurzlauf umfasst je sechs Aufwärmbilder und zwölf gemessene Bildzeiten. Die Wechselprobe beobachtet Speicher, Knoten und Ressourcen über vier Runden mit je sechs Orten. [Ergebnisse und Grenzen](TESTING.md)
 
 ## Rendererentscheidung
 
-Compatibility bleibt die Voreinstellung. Im [früheren Windows-Detailtest](Tests30/Messung/Renderpfade.txt) endete Forward+ zweimal regulär. Mobile blieb nach der letzten Ansicht offen. Die [aktuelle Mobile-Probe](Tests30/Blick/Mobile.txt) erreichte die letzte Ansicht. Das Beenden blieb beim ersten Start hängen, bei zwei weiteren Versuchen lief es durch. Für die [Bildzeiten](Tests30/Blick/Paar.txt) lief die entpackte EXE mit Compatibility. Die kurzen Läufe erlauben keine Aussage über längere Sitzungen. [Renderverfahren in Godot 4.5](https://docs.godotengine.org/en/4.5/tutorials/rendering/renderers.html) unterscheiden sich bei Effekten und Hardwareanforderungen. Kontaktverdunkelung und Uferspiegelung sind eigene Näherungen.
+Compatibility bleibt die Voreinstellung. Bei einer 3D-Auflösung ungleich 100 % verzichtet der Farbpass unter OpenGL auf die Tiefenkopie. Zusätzliche Kontaktschatten, lokale Lichtstrahlen und Tiefenschärfe benötigen dort 100 %. Sonnenlicht, Schattenkarten, Nebel und Tonwerte bleiben aktiv. Fenster nutzen in Compatibility eine kleine Lichtquelle an der Brüstung. [Forward+](Tests30/Natur/Forward.txt) und [Vulkan Mobile](Tests30/Natur/Mobile.txt) nutzen gerichtete Lichtkegel. Der optionale Start über **Forward-Plus.cmd** ermöglicht zusätzlich indirektes Licht, Spiegelungen im Bildraum und räumlichen Nebel je nach Einstellung.
 
 Für die Abnahme auf dem Lenovo Legion 5 82JU mit Ryzen 5 5600H, RTX 3060 Laptop 6 GB, 16 GB RAM und Windows 11 sind 60 FPS im normalen Betrieb und 30 FPS im Lastfall Ziele. 120 Hz ist die Bildwiederholrate des Monitors. Auf der geplanten RTX 5080 mit 16 GB VRAM zusätzlich Speicherreserven mit und ohne lokales Modell prüfen. Die [ersten Messungen auf dem Legion](TESTING.md#grafik-und-leistung) liefen außerhalb des sichtbaren Desktops. Große Szenarien, aktive Animationen, Threadlaufzeiten, Eingabelatenzen und die zweite Grafikkarte bleiben offen.
 

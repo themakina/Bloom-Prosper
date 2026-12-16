@@ -6,9 +6,9 @@
 
 [Modulschnittstellen](native/TalTests/IntelligenceTests.cs), [Weltentscheidungen](native/TalTests/WorldMindTests.cs) und [Bedienwege](native/Tal/MindChecks.cs) prüfen. Bei Änderungen an Aufträgen und Verhandlungen auch Abbruch, veraltete Angebote, Laden während der Lieferung und doppelte Übergaben testen.
 
-Für die [drei Gartenhilfen](native/TalTests/GardenAdviceTests.cs) prüft `Tal.Tests.dll --regen` die Modellanfragen über einen [lokalen HTTP-Prüfdienst](native/TalTests/GardenLoopback.cs). Der [Kernlauf](docs/Weitental2/Tests30/Blick/Kern.txt) deckt Trockenheit, Nässe, Sitzplatzwünsche, Tageswahl, Umleitung, doppelte Nachricht, Abbruch und unvollständige Ausgabe ab.
+Für die [drei Gartenhilfen](native/TalTests/GardenAdviceTests.cs) prüft `Tal.Tests.dll --regen` die Modellanfragen über einen [lokalen HTTP-Prüfdienst](native/TalTests/GardenLoopback.cs). Der [Kernlauf](docs/Weitental2/Tests30/Natur/Kern.txt) deckt Trockenheit, Nässe, Sitzplatzwünsche, Tageswahl, Umleitung, doppelte Nachricht, Abbruch und unvollständige Ausgabe ab.
 
-Die [entpackte EXE](docs/Weitental2/Tests30/Blick/Spiel.txt) verarbeitete im Test `--tal-bench --tal-reaktion` zehn synthetische Klicks. Während die Prüfantwort ausblieb, stellte das Spiel 160 Bilder dar. Nach dem Zeitlimit ließ sich die Dosis manuell ändern. Die Probe erfasst auch verspätete und ungültige Antworten. Sprachqualität und Rechenlast eines echten Modells bleiben offen.
+Die [entpackte EXE](docs/Weitental2/Tests30/Natur/Spiel.txt) verarbeitete im Test `--tal-bench --tal-reaktion` zehn synthetische Klicks. Während die Prüfantwort ausblieb, stellte das Spiel 130 Bilder dar. Nach dem Zeitlimit ließ sich die Dosis manuell ändern. Die Probe erfasst auch verspätete und ungültige Antworten. Sprachqualität und Rechenlast eines echten Modells bleiben offen. Bei absichtlich erschöpfter Speicherreserve wurde die lokale Anfrage abgewiesen. Die manuelle Bestätigung blieb erreichbar.
 
 Die [Modellproben aus 0.2.0.28](docs/Weitental2/Tests28/Lokalmodell.txt) dokumentieren Ergebnisse unter Linux. Das bevorzugte Profil **Qwen4-35B-A3B** ist im [Windows-Starter](native/TalTests/Start-Modell.ps1) vorgesehen. Seine Ausführung unter Windows sowie CPU-, GPU- und Mischbetrieb zusammen mit dem Spiel sind offen. Bei fehlendem Modell, Zeitüberschreitung und ungültiger Auswahl die klassische Auswertung mitprüfen.
 

@@ -8,19 +8,19 @@ native/Client/Menus.cs	Altclient	BP-008	12	–
 native/Client/Music.cs	Altclient	BP-008	3	–
 native/Client/Smoke.cs	Altclient	BP-008	6	–
 native/Client/View.cs	Altclient	BP-008	16	–
-native/Core/Cultivation.cs	Kern	BP-032 BP-040	26	–
+native/Core/Cultivation.cs	Kern	BP-032 BP-040	27	–
 native/Core/Director.cs	Kern	BP-080 BP-083	13	–
 native/Core/Euro.cs	Kern	BP-069 BP-122	4	–
 native/Core/Geometry.cs	Kern	BP-013	16	–
 native/Core/Measures.cs	Kern	BP-069 BP-122	8	–
-native/Core/Models.cs	Kern	BP-113	32	–
+native/Core/Models.cs	Kern	BP-113	35	–
 native/Core/Planting.cs	Kern	BP-031	8	–
 native/Core/Profiles.cs	Altkern	BP-112	16	–
 native/Core/Trading.cs	Altkern	BP-065 BP-050	33	–
 native/Core/Work.cs	Kern	BP-024	15	–
 native/Core/catalog.json	Kern	BP-113	0	–
 native/Tal/Access.cs	Client	BP-133 BP-134	13	–
-native/Tal/Architecture.cs	Client	BP-021	62	–
+native/Tal/Architecture.cs	Client	BP-021	63	–
 native/Tal/Art/Fraunces.ttf	Asset	BP-105	0	–
 native/Tal/Art/Nunito.ttf	Asset	BP-105	0	–
 native/Tal/Art/bag.webp	Asset	BP-105	0	–
@@ -70,20 +70,20 @@ native/Tal/BuildingChecks.cs	Clienttest	BP-014	1	–
 native/Tal/BuildingSurfaces.cs	Client	BP-021	2	–
 native/Tal/CameraChecks.cs	Clienttest	BP-100	4	–
 native/Tal/CameraRig.cs	Client	BP-100	29	–
-native/Tal/CentreArchitecture.cs	Client	BP-065 BP-062 BP-018	14	–
+native/Tal/CentreArchitecture.cs	Client	BP-065 BP-062 BP-018	15	–
 native/Tal/CentrePanel.cs	Client	BP-065 BP-062 BP-018	14	–
-native/Tal/CentreView.cs	Client	BP-065 BP-062 BP-018	19	–
+native/Tal/CentreView.cs	Client	BP-065 BP-062 BP-018	22	–
 native/Tal/ColdWindow.cs	Client	BP-068	5	–
 native/Tal/CompostWindow.cs	Client	BP-041	1	–
-native/Tal/Conservatory.cs	Client	BP-021	26	–
+native/Tal/Conservatory.cs	Client	BP-021	31	–
 native/Tal/ConstructionPanel.cs	Client	BP-017 BP-021	1	–
 native/Tal/ContentChecks.cs	Clienttest	BP-139	1	–
 native/Tal/ContentWindow.cs	Client	BP-139 BP-114	12	–
 native/Tal/Controls.cs	Client	BP-130 BP-105	18	–
 native/Tal/CoolingComparison.cs	Client	BP-068	2	–
-native/Tal/Crops.cs	Client	BP-032 BP-031 BP-035 BP-101	45	–
+native/Tal/Crops.cs	Client	BP-032 BP-031 BP-035 BP-101	48	–
 native/Tal/DayPlanner.cs	Client	BP-085 BP-065 BP-080	4	–
-native/Tal/Daylight.cs	Client	BP-103	4	–
+native/Tal/Daylight.cs	Client	BP-103	6	–
 native/Tal/DecisionGuide.cs	Client	BP-136 BP-138	10	–
 native/Tal/DetailReturn.cs	Client	BP-136 BP-138	4	–
 native/Tal/DeviceWindow.cs	Client	BP-081 BP-132	2	–
@@ -104,7 +104,7 @@ native/Tal/FlockWindow.cs	Client	BP-050 BP-051	7	–
 native/Tal/FreightChecks.cs	Clienttest	BP-064 BP-068	1	–
 native/Tal/FreightWindow.cs	Client	BP-064	10	–
 native/Tal/FruitFinish.cs	Client	BP-034	1	–
-native/Tal/GardenChecks.cs	Clienttest	BP-101 BP-035 BP-032 BP-006	25	–
+native/Tal/GardenChecks.cs	Clienttest	BP-101 BP-035 BP-032 BP-006	28	–
 native/Tal/GardenPanelRoute.cs	Client	BP-024 BP-042	12	–
 native/Tal/GeometryBudget.cs	Clienttest	BP-101 BP-103 BP-120	3	–
 native/Tal/GroundContact.cs	Client	BP-021 BP-101 BP-103	10	–
@@ -115,9 +115,11 @@ native/Tal/HandContact.cs	Client	BP-102	5	–
 native/Tal/Handles.cs	Client	BP-140 BP-017	21	–
 native/Tal/HarvestChecks.cs	Clienttest	BP-060	2	–
 native/Tal/HarvestPanel.cs	Client	BP-060 BP-061	6	–
+native/Tal/Haven.cs	Client	BP-101 BP-021 BP-065	23	–
+native/Tal/HavenModels.cs	Client	BP-101 BP-021 BP-065	7	–
 native/Tal/Herbaceous.cs	Client	BP-021	4	–
 native/Tal/Hud.cs	Client	BP-105 BP-132	28	–
-native/Tal/Infiltration.cs	Client	BP-032 BP-042 BP-101	13	–
+native/Tal/Infiltration.cs	Client	BP-032 BP-042 BP-101	18	–
 native/Tal/InspectionWindow.cs	Client	BP-063	7	–
 native/Tal/IntelligenceWindow.cs	Client	BP-081 BP-132	10	–
 native/Tal/Interaction.cs	Client	BP-133 BP-134	15	–
@@ -126,22 +128,23 @@ native/Tal/Joinery.cs	Client	BP-021	11	–
 native/Tal/Journey.cs	Client	BP-137 BP-136	8	–
 native/Tal/KitchenWindow.cs	Client	BP-070	3	–
 native/Tal/Knowledge.cs	Client	BP-136 BP-138	9	–
-native/Tal/Landscape.cs	Client	BP-101 BP-011	48	–
+native/Tal/Landscape.cs	Client	BP-101 BP-011	49	–
 native/Tal/Lanes.cs	Client	BP-015	25	–
 native/Tal/Layout.cs	Client	BP-105 BP-132	56	–
 native/Tal/LeafGeometry.cs	Client	BP-035 BP-032 BP-101	3	–
+native/Tal/LeafPrint.cs	Client	BP-035 BP-032 BP-101	1	–
 native/Tal/LeafSurface.cs	Client	BP-035 BP-032 BP-101	6	–
-native/Tal/LensPass.cs	Client	BP-103 BP-101	4	–
+native/Tal/LensPass.cs	Client	BP-103 BP-101	5	–
 native/Tal/LivingAir.cs	Client	BP-103	9	–
 native/Tal/LoadComparison.cs	Client	BP-064	3	–
 native/Tal/LotWindow.cs	Client	BP-063	7	–
-native/Tal/Main.cs	Client	BP-003 BP-105	46	–
+native/Tal/Main.cs	Client	BP-003 BP-105	47	–
 native/Tal/Main.tscn	Client	BP-003 BP-105	0	–
 native/Tal/MarketMotion.cs	Client	BP-065 BP-062 BP-018	4	–
 native/Tal/MarketProfile.cs	Messwerkzeug	BP-117	1	–
 native/Tal/MaterialWindow.cs	Client	BP-065 BP-021	4	–
-native/Tal/MeadowForms.cs	Client	BP-101 BP-011	15	–
-native/Tal/Merchandise.cs	Client	BP-065 BP-062 BP-018	8	–
+native/Tal/MeadowForms.cs	Client	BP-101 BP-011	16	–
+native/Tal/Merchandise.cs	Client	BP-065 BP-062 BP-018	10	–
 native/Tal/MindChecks.cs	Clienttest	BP-085 BP-132	1	–
 native/Tal/MorningChecks.cs	Clienttest	BP-024	2	–
 native/Tal/MorningPanel.cs	Client	BP-024 BP-042	8	–
@@ -149,9 +152,10 @@ native/Tal/NatureInspector.cs	Client	BP-106	8	–
 native/Tal/NatureRules.cs	Client	BP-106	4	–
 native/Tal/Operations.cs	Client	BP-091 BP-087	17	–
 native/Tal/OrchardTree.cs	Client	BP-034	24	–
+native/Tal/Panorama.cs	Client	BP-103 BP-101	12	–
 native/Tal/Pavilion.cs	Client	BP-065 BP-062 BP-018	2	–
-native/Tal/Person.cs	Client	BP-102	36	–
-native/Tal/Planner.cs	Client	BP-031 BP-024	22	–
+native/Tal/Person.cs	Client	BP-102	40	–
+native/Tal/Planner.cs	Client	BP-031 BP-024	24	–
 native/Tal/PlantBook.cs	Client	BP-037	13	–
 native/Tal/PlantCounsel.cs	Client	BP-032 BP-042 BP-080 BP-134	11	–
 native/Tal/PlantDisplay.cs	Client	BP-035 BP-032 BP-101	9	–
@@ -179,44 +183,47 @@ native/Tal/SketchPanel.cs	Client	BP-140 BP-017	5	–
 native/Tal/SkyLight.cs	Client	BP-103 BP-101	7	–
 native/Tal/SolarCycle.cs	Client	BP-103 BP-101	4	–
 native/Tal/SpecimenPage.cs	Client	BP-106	1	–
-native/Tal/SquareBatch.cs	Client	BP-120	4	–
+native/Tal/SquareBatch.cs	Client	BP-120	5	–
 native/Tal/StandBids.cs	Client	BP-065 BP-067	2	–
 native/Tal/StorageHall.cs	Client	BP-021	1	–
 native/Tal/StoreWindow.cs	Client	BP-065 BP-139	9	–
 native/Tal/Storefront.cs	Client	BP-065 BP-062 BP-018	14	–
 native/Tal/StudyWindow.cs	Client	BP-039	12	–
-native/Tal/SurfaceSet.cs	Client	BP-101 BP-011	8	–
+native/Tal/SurfaceHistory.cs	Client	BP-101 BP-021 BP-065	4	–
+native/Tal/SurfaceSet.cs	Client	BP-101 BP-011	9	–
 native/Tal/TalkWindow.cs	Client	BP-085 BP-065 BP-080	8	–
 native/Tal/TerrainSkin.cs	Client	BP-101 BP-011	2	–
 native/Tal/Thicket.cs	Client	BP-101 BP-011	4	–
 native/Tal/TodayPanel.cs	Client	BP-024 BP-080	13	–
+native/Tal/TownDetail.cs	Client	BP-101 BP-021 BP-065	9	–
 native/Tal/TreeFinish.cs	Client	BP-034	1	–
 native/Tal/TrialView.cs	Client	BP-039	4	–
 native/Tal/ValleyScenery.cs	Client	BP-101 BP-011	11	–
-native/Tal/VillageArchitecture.cs	Client	BP-101 BP-011	15	–
+native/Tal/Venation.cs	Client	BP-035 BP-032 BP-101	7	–
+native/Tal/VillageArchitecture.cs	Client	BP-101 BP-011	13	–
 native/Tal/VillageChecks.cs	Clienttest	BP-058	3	–
 native/Tal/VillageMarket.cs	Client	BP-065 BP-067	6	–
 native/Tal/VisualBenchmark.cs	Messwerkzeug	BP-117	3	–
 native/Tal/VisualChecks.cs	Clienttest	BP-120	1	–
-native/Tal/VisualSettings.cs	Client	BP-120	13	–
+native/Tal/VisualSettings.cs	Client	BP-120	15	–
 native/Tal/VisualWindow.cs	Client	BP-120	7	–
-native/Tal/Wardrobe.cs	Client	BP-102	8	–
+native/Tal/Wardrobe.cs	Client	BP-102	11	–
 native/Tal/WaterBook.cs	Client	BP-042 BP-043	14	–
-native/Tal/WaterLight.cs	Client	BP-047	11	–
-native/Tal/WaterMotion.cs	Client	BP-102	31	–
+native/Tal/WaterLight.cs	Client	BP-047	13	–
+native/Tal/WaterMotion.cs	Client	BP-102	33	–
 native/Tal/WaterRoute.cs	Client	BP-042 BP-043	7	–
-native/Tal/Waterfront.cs	Client	BP-047	12	–
-native/Tal/WeatherChecks.cs	Clienttest	BP-101 BP-103 BP-120	9	–
-native/Tal/WeatherView.cs	Client	BP-103	27	–
-native/Tal/WildGrowth.cs	Client	BP-101 BP-011	8	–
-native/Tal/WindField.cs	Client	BP-103	13	–
+native/Tal/Waterfront.cs	Client	BP-047	24	–
+native/Tal/WeatherChecks.cs	Clienttest	BP-101 BP-103 BP-120	10	–
+native/Tal/WeatherView.cs	Client	BP-103	28	–
+native/Tal/WildGrowth.cs	Client	BP-101 BP-011	10	–
+native/Tal/WindField.cs	Client	BP-103	17	–
 native/Tal/Windows.cs	Client	BP-139 BP-105	9	–
 native/Tal/WorkChecks.cs	Clienttest	BP-102	2	–
 native/Tal/WorkView.cs	Client	BP-102 BP-035	24	–
 native/Tal/WorldView.cs	Client	BP-101 BP-011	32	–
 native/Tal/export_presets.cfg	Konfiguration	BP-118	0	–
 native/Tal/project.godot	Konfiguration	BP-118	0	–
-native/TalCore/Activity.cs	Kern	BP-024 BP-032 BP-065	81	–
+native/TalCore/Activity.cs	Kern	BP-024 BP-032 BP-065	84	–
 native/TalCore/Assembly.cs	Kern	BP-021 BP-017	26	–
 native/TalCore/Ausschluss.regex	Katalog	BP-114 BP-123	0	–
 native/TalCore/Bauphasen.json	Kern	BP-021 BP-017	0	–
@@ -251,9 +258,9 @@ native/TalCore/GardenDiary.cs	Kern	BP-032	22	–
 native/TalCore/GardenRun.cs	Kern	BP-024 BP-042	64	–
 native/TalCore/Gartencenter.json	Kern	BP-018 BP-065	0	–
 native/TalCore/Glossary.cs	Kern	BP-136 BP-138	6	–
-native/TalCore/GroundCare.cs	Kern	BP-032	5	–
+native/TalCore/GroundCare.cs	Kern	BP-032	10	–
 native/TalCore/Guidance.cs	Kern	BP-137	16	–
-native/TalCore/Habitat.cs	Kern	BP-032	22	–
+native/TalCore/Habitat.cs	Kern	BP-032	25	–
 native/TalCore/Hauling.cs	Kern	BP-060 BP-061	19	–
 native/TalCore/Households.cs	Kern	BP-066	6	–
 native/TalCore/Individuals.cs	Kern	BP-032	11	–
@@ -290,13 +297,13 @@ native/TalCore/Inhalte/tier.json	Katalog	BP-114 BP-123	0	–
 native/TalCore/Inhalte/ware.json	Katalog	BP-114 BP-123	0	–
 native/TalCore/Inhalte/werk.json	Katalog	BP-114 BP-123	0	–
 native/TalCore/Inhalte/wild.json	Katalog	BP-114 BP-123	0	–
-native/TalCore/Irrigation.cs	Kern	BP-042	47	–
+native/TalCore/Irrigation.cs	Kern	BP-042	48	–
 native/TalCore/LinearBuild.cs	Kern	BP-015 BP-016	8	–
 native/TalCore/LivingWorld.cs	Kern	BP-080 BP-032 BP-022	14	–
 native/TalCore/LocalReasoning.cs	Kern	BP-081 BP-084	29	–
 native/TalCore/LotReview.cs	Kern	BP-063	20	–
 native/TalCore/MarketHall.cs	Kern	BP-065 BP-062	28	–
-native/TalCore/Microclimate.cs	Kern	BP-032	23	–
+native/TalCore/Microclimate.cs	Kern	BP-032	26	–
 native/TalCore/Midnight.cs	Kern	BP-004 BP-069	3	–
 native/TalCore/ModelAdvice.cs	Kern	BP-081 BP-084	4	–
 native/TalCore/MorningIdeas.cs	Kern	BP-024 BP-032 BP-080	23	–
@@ -326,10 +333,10 @@ native/TalCore/Shapes.cs	Kern	BP-030	11	–
 native/TalCore/ShopFloor.cs	Kern	BP-065 BP-062	26	–
 native/TalCore/ShoppingRoute.cs	Kern	BP-065 BP-062	13	–
 native/TalCore/SnapshotRules.cs	Kern	BP-111 BP-110	6	–
-native/TalCore/Succession.cs	Kern	BP-032	19	–
+native/TalCore/Succession.cs	Kern	BP-032	20	–
 native/TalCore/Terrain.cs	Kern	BP-013	23	–
 native/TalCore/Trials.cs	Kern	BP-039	23	–
-native/TalCore/Valley.cs	Kern	BP-003 BP-010 BP-014	100	–
+native/TalCore/Valley.cs	Kern	BP-003 BP-010 BP-014	104	–
 native/TalCore/ValleyStore.cs	Kern	BP-111 BP-110	29	–
 native/TalCore/Walkthrough.cs	Kern	BP-136 BP-138	49	–
 native/TalCore/WaterQuality.cs	Kern	BP-043 BP-042	36	–
@@ -356,13 +363,14 @@ native/TalTests/FishingTests.cs	Kerntest	BP-047	15	–
 native/TalTests/Fixtures/Markt029.bloomtal	Kerntest	BP-111 BP-118	0	–
 native/TalTests/Fixtures/Schaugarten029.bloomtal	Kerntest	BP-111 BP-118	0	–
 native/TalTests/FlockTests.cs	Kerntest	BP-050	14	–
+native/TalTests/Forward-Plus.cmd	Paketprüfung	BP-118	0	–
 native/TalTests/GardenAdviceTests.cs	Kerntest	BP-032 BP-021 BP-024 BP-080	11	–
 native/TalTests/GardenLoopback.cs	Kerntest	BP-081 BP-032 BP-021 BP-024	2	–
 native/TalTests/GardenRunTests.cs	Kerntest	BP-024	6	–
 native/TalTests/GardenTrials.cs	Kerntest	BP-040	6	–
 native/TalTests/GardenYears.cs	Kerntest	BP-117	3	–
 native/TalTests/GuideTests.cs	Kerntest	BP-137	7	–
-native/TalTests/HabitatTests.cs	Kerntest	BP-034	9	–
+native/TalTests/HabitatTests.cs	Kerntest	BP-034	10	–
 native/TalTests/HallTests.cs	Kerntest	BP-065 BP-062 BP-111	21	–
 native/TalTests/HaulTests.cs	Kerntest	BP-060 BP-061	12	–
 native/TalTests/IntegrityTests.cs	Kerntest	BP-110	6	–

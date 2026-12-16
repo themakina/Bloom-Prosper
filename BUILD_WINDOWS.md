@@ -4,7 +4,7 @@
 
 ## Spiel starten
 
-Auf der Release-Seite den Windows-Download wählen. Prüfsumme mit der beim Paket verlinkten Datei vergleichen, die ZIP vollständig entpacken und **BloomAndProsper.exe** neben der PCK-Datei starten. [Bedienung und optionales lokales Modell](native/TalTests/SPIELSTART.txt)
+Auf der Release-Seite den Windows-Download wählen. Prüfsumme mit der beim Paket verlinkten Datei vergleichen, die ZIP vollständig entpacken und **BloomAndProsper.exe** neben der PCK-Datei starten. [Bedienung und optionales lokales Modell](native/TalTests/SPIELSTART.txt) Für den optionalen Vulkan-Start liegt **Forward-Plus.cmd** bei. Die normale EXE startet weiterhin im Compatibility-Modus.
 
 ## Aus dem Quellstand bauen
 
@@ -16,7 +16,7 @@ Im Projektverzeichnis in PowerShell mit dem Pfad zur Godot-.NET-Anwendung in `$e
 pwsh -NoProfile -File native/TalTests/Build-Weitental.ps1 -Godot $env:GODOT -Output ../Pruefung
 ```
 
-Für einen gezielten Entwicklungsbuild des Sommermorgens `-Gezielt` anfügen. Der Schalter prüft den Spielkern mit `--regen` und den Client mit `--tal-bench --tal-regen`. Die vollständige Testfolge samt Mehrjahreslauf bleibt dem Standardaufruf vorbehalten. Archivprüfung, Entpacken und Spielstart sind in beiden Fällen eigene Schritte.
+Für einen gezielten Entwicklungsbuild des Sommermorgens `-Gezielt` anfügen. Beide Varianten prüfen den Spielkern mit `--regen` und den Client mit `--tal-bench --tal-regen`. Die vollständige Testfolge samt Mehrjahreslauf bleibt dem Standardaufruf vorbehalten. Archivprüfung, Entpacken und Spielstart sind in beiden Fällen eigene Schritte.
 
 Der Ablauf baut die Tests und das [3D-Spiel](native/Tal/project.godot), importiert Ressourcen und exportiert das Windows-Paket. Während des Exports deaktiviert das Skript die Wiederverwendung von MSBuild-Prozessen und den gemeinsamen Compiler, damit sie den Ausgabekanal nach dem Export freigeben. Die bisherigen Werte werden auch nach einem Fehler wiederhergestellt. Bei Erfolg erscheint der genaue Archivpfad hinter `ZIP=`. Diesen Pfad in der folgenden Abfrage eingeben, solange der zugehörige Exportordner daneben liegt.
 
@@ -28,6 +28,6 @@ Get-FileHash -LiteralPath $zip -Algorithm SHA256
 
 Im entpackten Spielordner prüft `./Spieltest.ps1` den Start mit der mitgelieferten Laufzeit und den Verkauf über zwei Prozesse. Für die zusätzliche Ladeprobe den Pfad zum Ordner [Fixtures](native/TalTests/Fixtures) aus dem Checkout an `-Referenz29` übergeben. Das Skript verifiziert beide Dateien per SHA-256 und arbeitet mit Kopien im Testordner. Der isolierte Suchpfad schließt ein installiertes SDK aus der Laufzeitsuche aus. Die Prüfung auf einem frischen Windows-Rechner bleibt separat.
 
-Bei Fehlern den Export vor Veröffentlichung korrigieren. Paketprüfung, tatsächlicher Start unter Windows und manuelle Spielprüfung jeweils mit dem geprüften Stand dokumentieren.
+Bei Fehlern den Export vor Veröffentlichung korrigieren. Paketprüfung, tatsächlicher Start unter Windows und manuelle Spielprüfung jeweils mit dem geprüften Stand dokumentieren. Die ZIP und **SHA256SUMS.txt** können als zwei Anhänge am selben GitHub-Release stehen. Beide direkten Downloadlinks in den Versionshinweisen angeben. Der Prüflauf in [TESTING.md](TESTING.md) vergleicht den veröffentlichten Download mit dem Archivprotokoll und der Prüfsummendatei.
 
 [Frühere Fassung im Archiv](Historie/Dokumentation/BUILD_WINDOWS.md)

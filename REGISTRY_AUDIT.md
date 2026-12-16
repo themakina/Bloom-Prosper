@@ -1,17 +1,17 @@
 # Registerprüfung · 0.2.0.30 · 2026-12-16
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/ac918f609bdd9a8e11df75063bb6a1bd4c9b826b818d2ee0fd61a8575c08b743...ab0e08b8f161cb0456e4daeecb0ad6a9c8af30e9d19a7cb07d4e9066be85fedc) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/89b818ab4c873361c992402f33903287a1e563e18621cf28b47f29762458a3e0) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-0.2.0.30.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/ac918f609bdd9a8e11df75063bb6a1bd4c9b826b818d2ee0fd61a8575c08b743...b22ca5513167ade99224906bcce23bd19fe0406ecbb237752b08641060b1f07b) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/fe4fa8a9c60d2cc8cccc2c62db986ff8367b6aefc3f6bb470d194ee47cbf618b) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-0.2.0.30.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 319 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 326 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.29 | 0.2.0.30 |
 |---|---:|---:|
-| Roslyn-Einträge | 3691 | 4058 |
+| Roslyn-Einträge | 3691 | 4210 |
 | Eigene Unterfunktions-IDs | 164 | 168 |
 | Themen mit eigener Untergliederung | 58 | 59 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · Verschiebung 8, geändert 142, neu 367, Überarbeitet 7. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · Verschiebung 9, geändert 236, neu 519, verschoben und geändert 1, Überarbeitet 15. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,9 +19,9 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 368 / 394 | 65 | 123 / 123 | [Tal.Hud.PoultryWindow(Site)](native/Tal/FlockWindow.cs) |
-| Valley | 522 / 543 | 62 | 95 / 95 | [Tal.Valley.LandscapeNight()](native/TalCore/Succession.cs) |
-| Main | 111 / 112 | 16 | 45 / 45 | [Tal.Main.HandleKey(InputEventKey)](native/Tal/Main.cs) |
+| Hud | 368 / 396 | 65 | 123 / 123 | [Tal.Hud.PoultryWindow(Site)](native/Tal/FlockWindow.cs) |
+| Valley | 522 / 551 | 62 | 95 / 95 | [Tal.Valley.LandscapeNight()](native/TalCore/Succession.cs) |
+| Main | 111 / 113 | 16 | 45 / 45 | [Tal.Main.HandleKey(InputEventKey)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
 

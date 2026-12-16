@@ -35,7 +35,7 @@ GQ-03|120|Szenen, Renderer, Bildqualität, Schatten, CPU, Speicher und sichtbare
 GQ-04|120|Compatibility, Forward+ und Mobile am gleichen Hof untersuchen. Rückfälle erkennen.|OpenGL mit sechs Ortsvergleichen und 24 Wechseln geprüft. Forward+ erreichte mit Lavapipe die sechs Gartenperspektiven, blieb beim Beenden hängen. Mobile und Zielhardware offen.
 GQ-05|006|Eine weiter spielbare Referenz mit Garten, Brunnen, Stall- oder Wirtschaftsgebäude, Teich und Dorf bereitstellen.|Spielbarer Sommergarten auf Platz 1–3. Einstieg, Tageswechsel, Speichern und Abgrenzung zum frischen Hof geprüft. Persönliche Abnahme offen.
 GQ-06|013|Organische Geländeübergänge, Bewirtschaftung, Ufer, Feuchte und Höhen nachvollziehbar machen.|Wiese, Ufer und Beetboden überarbeitet. Erosion offen.
-GQ-07|040|Materialfamilien für Erde, Gras, Holz, Stein, Wege, Bau und Wasser auf Nutzung und Regen abstimmen.|Zehn CC0-Materialien in 1K und 2K, elf Feuchtestufen, Fugenrelief und Nässe. Objektalterung und weitere Materialfamilien offen.
+GQ-07|040|Materialfamilien für Erde, Gras, Holz, Stein, Wege, Bau und Wasser auf Nutzung und Regen abstimmen. Poly Haven nach Objektklasse, Zweck und Umgebung auswählen. Abdeckung und Lücken je Kategorie ausweisen.|Zehn CC0-Materialien in 1K und 2K, elf Feuchtestufen, Fugenrelief und Nässe. Objektalterung und weitere Materialfamilien offen.
 GQ-08|101|Dichte, Höhe, Farbe, Wind und saisonale Vielfalt der Wiesen ohne Eingriff in Nutzpflanzen skalieren.|Sektoren, MultiMesh und vier Dichten. Mahd und Trampelpfade offen.
 GQ-09|035|Wuchsformen, Blätter, Organe, Sorten und Familien botanisch unterscheidbar darstellen.|Bestand geprüft. Kein vollständiger neuer Artensatz.
 GQ-10|032|Saat, Keimung, Wachstum, Blüte, Reife, Ernte, Nachwuchs, Ruhe sowie Stress sicht- und prüfbar machen.|Bestandsstadien erhalten. Vollständige Folge je Art offen.
@@ -55,7 +55,7 @@ GQ-23|103|Wettereffekte, Feuchtigkeit, Schnee, Nebel, Wind und Übergänge an We
 GQ-24|103|Austrieb, Blüte, Fruchtreife, Herbstlaub, Winterruhe und Frost artspezifisch darstellen.|Saisonaler Bestand. Weitere regionale Varianten offen.
 GQ-25|046|Atmosphäre durch passende Tiere, Partikel, Bewohner und Betrieb beleben, Dekoration kenntlich halten.|Vorhandene Vögel und neue Wiesen. Ausbaubedarf bei Insekten und Verkehr.
 GQ-26|114|Assets über Godot, Blender, glTF, Metadaten, LOD, Kollisionskörper und Lizenznachweise prüfen.|Keine neuen externen Modelle. Importvalidierung ausbauen.
-GQ-27|120|Vier wirksame, unterscheidbare Grafikprofile mit realen Messdaten anbieten.|Alle vier auf identischem Hof durchlaufen. Geräteabstimmung offen.
+GQ-27|120|Sechs wirksame, unterscheidbare Grafikprofile mit realen Messdaten anbieten.|Alle vier auf identischem Hof durchlaufen. Geräteabstimmung offen.
 GQ-28|132|Einzeloptionen, Rücknahme, Neustart und gültige Werte für Bildschirm, Material, Licht und Effekte unterstützen.|Zwölf Einzelwerte und Profilladen geprüft. Weitere Optionen offen.
 GQ-29|120|Instancing, Culling, Distanzen, Ressourcenfreigabe, Streaming und LOD mit gleichem Simulationsergebnis nutzen.|Sektoren, Distanz und Revisionen. HLOD und Streaming offen.
 GQ-30|119|Legion 5 und RTX 5080 samt gemeinsamem KI-Speicherbudget berücksichtigen.|Hardwaremessungen offen.

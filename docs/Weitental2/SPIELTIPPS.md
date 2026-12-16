@@ -28,7 +28,7 @@ Klicke alternativ auf die Pflanze und wähle **Rat & Gießen**. Frage „Warum h
 
 „Reichen 1,2 l?“ und „700 ml?“ stellen die Menge in der Vorschau ein. Ändere sie unter **Wasser** per Regler, Tasten oder Eingabe. Prüfe, wie viel in Kanne und Brunnen bleibt. **Abbrechen** verwirft den Entwurf. Erst **Gießen bestätigen** schickt deine Figur los.
 
-Bei der vollen Gabe von 3,5 l bleiben 0,5 l in der Kanne. Beobachte, wie der Strahl die Erde dunkel färbt und die Blätter sich allmählich aufrichten. Klicke noch einmal auf **Pflanzenrat**. Wenn genug Wasser im Boden ist, kannst du je nach Zustand Jäten, Pflanzenpflege oder Ernte einzeln bestätigen. **Lokalen Rat fragen** bietet bei eingerichtetem Modell eine zweite Einschätzung. Du kannst jederzeit selbst wählen.
+Bei der vollen Gabe von 3,5 l bleiben 0,5 l in der Kanne. Beobachte, wie der Strahl die Erde dunkel färbt und die Blätter sich allmählich aufrichten. Klicke noch einmal auf **Pflanzenrat**. Wenn genug Wasser im Boden ist, kannst du je nach Zustand Jäten, Pflanzenpflege oder Ernte einzeln bestätigen. **Lokalen Rat fragen** bietet bei eingerichtetem Modell eine zweite Einschätzung. Du kannst jederzeit selbst wählen. Du kannst auch „250 ml“ eingeben. Die Vorschau zeigt 0,25 l. Ein dunkler Fleck nach einer kleinen Gabe bedeutet noch keine volle Versorgung.
 
 Im Freiland sind Tomaten, Kopfsalat und Kürbisse schon erntereif. Zoome zu den Beeten. Die Triebe hängen an kleinen Schlaufen am Stab. Die Früchte einer Rispe färben sich nach und nach. Beim Salat rollen sich die inneren Blätter zum Kopf. Folge den Kürbisranken bis zur Frucht. Ob du ernten kannst, zeigt die Aktion am Beet. Die sichtbaren Früchte lassen sich nicht einzeln pflücken.
 
@@ -48,7 +48,7 @@ Mit **Wasser** prüfst du die Bodenreserve der Wiese und deiner Beete. Im Freila
 
 Im **Wasserbuch** kannst du Gießwasser mischen und prüfen. Unter **Hofbuch → Beetvergleich** vergleichst du Ernte und anteilige Kosten zweier Beete derselben Kultur. [So untersuchst du hängende Blätter](../../WEITENTAL.md#hängende-blätter-untersuchen).
 
-Zum Mähen wählst du eine Stelle auf der eigenen Wiese. Die Arbeit kürzt bis zu neun Quadratmeter. Lässt du einen Streifen mit Blüten neben den Beeten stehen, hilft das der Bestäubung. Nach der Ernte kannst du am Apfelbaum einen Rückschnitt beauftragen. Der Baum braucht sechs Tage für den neuen Austrieb.
+Wähle **Rasen mähen** oder suche mit **L** danach. Klicke für einen Quadratmeter oder ziehe mit gedrückter Taste ein Rechteck auf. Die Vorschau zählt nur freie eigene Wiese mit hohem Gras. Die Figur mäht in Bahnen mit bis zu neun Quadratmetern pro Halt. Nach einem Stopp bleiben fertige Abschnitte kurz. Das Schnittgut bleibt als Mulch liegen. Lässt du einen Streifen mit Blüten neben den Beeten stehen, hilft das der Bestäubung. Nach der Ernte kannst du am Apfelbaum einen Rückschnitt beauftragen. Der Baum braucht sechs Tage für den neuen Austrieb.
 
 ## Obstwiese und Einkochküche
 
@@ -222,6 +222,6 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 
 **Bessere Sicht** · Der Zoom hält den Bodenpunkt unter dem Mauszeiger. Beim Folgen werden verdeckende Gebäude durchsichtig.
 
-Unter **Menü → Grafik und Leistung** kannst du zwischen vier Profilen wechseln und 24 Werte einzeln ändern. Wenn das Spiel ruckelt, senke zuerst **Schattenkarte** oder **Wiesendichte**. Wachstum und Ernte bleiben gleich. **F3** zeigt Messwerte an. Mit **F7** speicherst du sie lokal.
+Unter **Menü → Grafik und Leistung** kannst du zwischen sechs Profilen bis **Ultra+** wechseln und 30 Werte einzeln ändern. Wenn das Spiel ruckelt, senke zuerst **Schattenkarte** oder **Wiesendichte**. Wachstum und Ernte bleiben gleich. **F3** zeigt Messwerte an. Mit **F7** speicherst du sie lokal. Für zusätzliche Kontaktschatten und Tiefenschärfe stelle unter Compatibility die 3D-Auflösung auf 100 %.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten) · [Zur Startseite](../../README.md)

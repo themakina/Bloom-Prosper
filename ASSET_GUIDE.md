@@ -4,7 +4,7 @@
 
 [Gestaltungsziele](ROADMAP.md) · [Schaugarten und Messverfahren](docs/Weitental2/GRAFIK.md) · [Prüfaufträge](docs/Hofgarten/Qualitaet.psv)
 
-Für neue Modelle die [Materialbibliothek](native/Tal/SurfaceSet.cs) und die [vorhandenen Oberflächen](native/Tal/Surfaces) prüfen. Herkunft und Rechte in den [Lizenzangaben](native/Licenses) pflegen. Beim Windows-Export prüft die [Paketkontrolle](native/TalTests/check_package.py) die Zuordnung der Materialdateien.
+Für neue Modelle zuerst den [Poly-Haven-Katalog](native/Tal/Haven/Katalog.psv) und die [Abdeckung](docs/Weitental2/GRAFIK.md#poly-haven-in-der-spielwelt) prüfen. Die [Auswahl](native/Tal/Haven.cs) nutzt die Tabelle unmittelbar im Spiel. Die [Importe](native/Tal/Haven) und [Oberflächen](native/Tal/Surfaces) bleiben offline verfügbar. [Materialstandard](DEVELOPMENT_STANDARDS.md#materialstandard-für-die-gesamte-spielwelt) · [Herkunft und Rechte](native/Licenses/Poly-Haven.txt) · [Paketkontrolle](native/TalTests/check_package.py)
 
 [Sechs Referenzansichten](docs/Weitental2/GRAFIK.md) zeigen Handstart, Gemüse, Teich, Abend, Dorf und Region. Vorher-Nachher-Vergleiche benötigen identische Eingabedaten, Kamerapose, Uhr und Wetter. Keine fremden Spielinhalte. Für künftige externe Modelle Herkunft, Rechte, Maßstab, Drehpunkt, LOD, Rig und Arbeitskontakt einzeln prüfen.
 

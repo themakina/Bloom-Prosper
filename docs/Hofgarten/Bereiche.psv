@@ -175,7 +175,7 @@
 103 101|Client|native/Tal|SolarCycle SkyLight LensPass
 101 103 120|Clienttest|native/Tal|WeatherChecks GeometryBudget
 101 035 032 006|Clienttest|native/Tal|ArtChecks GardenChecks
-118|Paketprüfung|native/TalTests|Build-Weitental.ps1 Test-Weitental.ps1 SPIELSTART.txt check_package.py
+118|Paketprüfung|native/TalTests|Build-Weitental.ps1 Test-Weitental.ps1 SPIELSTART.txt check_package.py Forward-Plus.cmd
 117 119 120|Messwerkzeug|native/TalTests|Bildvergleich.ps1
 117 119 120|Prüfwerkzeug|native/Tools|bildvergleich.py
 035 032 101|Client|native/Tal|LeafSurface LeafGeometry PlantDisplay
@@ -201,3 +201,6 @@
 117 032 081|Clienttest|native/Tal|ResponseChecks
 081 032 021 024|Kerntest|native/TalTests|GardenLoopback
 111 118|Kerntest|native/TalTests/Fixtures|Markt029.bloomtal Schaugarten029.bloomtal
+035 032 101|Client|native/Tal|Venation LeafPrint
+101 021 065|Client|native/Tal|Haven HavenModels SurfaceHistory TownDetail
+103 101|Client|native/Tal|Panorama
