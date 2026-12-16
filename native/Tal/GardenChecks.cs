@@ -107,6 +107,19 @@ public partial class Main
     {
         var land=World.GetChildren().OfType<Landscape>().Single();
         var scene=land.Contacts;
+        var lane=V.S.Sites.First(b=>b.Kind=="path");
+        var gravel=(MeshInstance3D)Lanes.Model(lane with{Pavers=false},5);
+        var pavement=(MeshInstance3D)Lanes.Model(lane with{Pavers=true},15);
+        try{
+            using var chips=gravel.Mesh.SurfaceGetArrays(0);
+            using var flags=pavement.Mesh.SurfaceGetArrays(0);
+            var vertices=flags[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var marks=flags[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+            var edge=vertices.Where((v,i)=>marks[i].Y>.9f&&Math.Abs(v.X+.5f)<.00001f).ToArray();
+            Must(edge.Length==6&&edge.All(v=>vertices.Any(p=>p.IsEqualApprox(v+Vector3.Right)))&&
+                chips[(int)Mesh.ArrayType.TexUV].AsVector2Array().Any(v=>v.Y<-.5f),"Fugen und Kiesweg");
+        }finally{gravel.Free();pavement.Free();}
+        GD.Print("OK PFLASTERRELIEF · versetzte Steinreihen, sechs bündige Randpunkte und Kies am Wegrand");
         int updates=land.FringeUpdates;
         var soil=V.F.Find(glass.Id)!.Soil;
         int last=soil.Moisture;
