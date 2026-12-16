@@ -232,6 +232,7 @@ public sealed partial class Valley
     void NewMorning(){
         bool rain=F.Weather=="rain";
         S.Water.Dawn(rain&&Pump is {} station&&Connected(station.Id));
+        DryWell();
         foreach(var worker in S.People)worker.SoilMarks=0;
         if(rain){
             RainOnSoil();
@@ -239,7 +240,7 @@ public sealed partial class Valley
                 foreach(var b in S.Sites)if(b.Kind=="bed")q.Leach(b.Id,.55m);
             }
         }
-        else S.Water.OpenGround=Math.Max(0,S.Water.OpenGround-25);
+        else S.Water.OpenGround=Math.Max(0,S.Water.OpenGround-25-(DryRule>0?5*DryStage:0));
     }
     public const decimal ServiceFee=8;
     public StationDraft? CurrentStation()
