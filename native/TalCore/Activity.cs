@@ -162,10 +162,11 @@ public sealed partial class Valley
                         if(free<Planting.For(Valley.Content.Goods[key],density).Portions)return No("Zu wenig Saatgut. Im Handel nachkaufen.");
                         break;
                     case "water":
+                        if(bed.Crop=="")return No("Hier ist noch nichts gesät. Gieße nach der Aussaat.");
                         if(Game.Wet(bed)||S.Water.Need(bed)==0)return No(F.Weather=="rain"&&obj.Kind=="bed"?"Der Regen hat dieses Beet bewässert.":"Keine Bewässerung nötig.");
                         if(S.Water.Can+S.Water.Well==0)return No("Der Brunnen füllt sich über Nacht.");
                         break;
-                    case "harvest":if(!bed.Ready)return No("Noch nicht erntereif.");break;
+                    case "harvest":if(!bed.Ready)return No(Unripe(bed));break;
                     case "weed":if(jobs.Any(j=>j.Id==obj.Id&&j.Tool=="harvest"))return No("Ernte bereits vorgemerkt.");if(!bed.Weed)return No("Kein Unkraut.");break;
                     case "feed":
                         if(F.Items["compost"]<=jobs.Count(j=>j.Tool=="feed"))return No("Kompost fehlt. Im Handel nachkaufen.");
@@ -206,7 +207,7 @@ public sealed partial class Valley
             cells=S.Sites.Where(b=>(b.Grows||b.Kind=="apple"&&tool is "water" or "harvest")&&b.Cells().Any(p=>p.X>=left&&p.X<=right&&p.Z>=top&&p.Z<=bottom))
                 .OrderBy(x=>x.At.Z).ThenBy(x=>x.At.X).Select(x=>x.At).ToList();
         }
-        if(cells.Count==0)return No("In der Auswahl liegen keine Beete.");
+        if(cells.Count==0)return No(F.Tiles.Count>0?"In der Auswahl liegen keine Beete.":"Hier gibt es noch kein Beet. Lege zuerst über „Beete“ eines an.");
         int n=0;string detail="";
         foreach(var c in cells){
             var r=QueueTask(tool,c,key,density,target,dose);
@@ -233,6 +234,8 @@ public sealed partial class Valley
             if(staff&&Shift)S.Trips--;
         }
         a.Work=0;a.Jobs.Clear();a.Road.Clear();Revision++;
+        // Whoever stops on the way to the till gives up the place in the line at once.
+        if(!staff&&!PlayerQueues)LeaveLine(0);
         // Keep a half-finished footstep. Snapping back would change the distance on every cancellation.
         if(outbound is {Tool:"sell"}){
             a.Jobs.Add(new("return",Home.Door,Home.Id,outbound.K,outbound.Q,outbound.Units));
@@ -456,6 +459,7 @@ public sealed partial class Valley
             double clock=F.Minutes;
             F.Minutes+=dt*ClockRate;F.Played+=dt;
             VillageShoppingBetween(clock,F.Minutes);
+            HallTick(dt);
             S.Body=S.Body.After(dt*ClockRate,asleep);
             if(F.Minutes>=1440-1e-8){
                 var result=CloseDate(true);
@@ -515,9 +519,13 @@ public sealed partial class Valley
         if(S.Water.Well>0&&S.Water.Can<WaterRequired(j)){
             a.Jobs.Insert(0,new("fill",Well.Door,Well.Id));a.Road.Clear();a.Work=0;return;
         }
-        if(a.At!=j.Goal){
+        // At a busy till the walk ends at the free place of the line.
+        bool lining=a==Player&&TillWalk(j);
+        Cell goal=lining?TillGoal(j):j.Goal;
+        if(lining&&a.Road.Count>0&&a.Road.Last()!=goal)a.Road.Clear();
+        if(a.At!=goal){
             if(a.Road.Count==0){
-                var route=Map.Find(a.At,j.Goal);
+                var route=Map.Find(a.At,goal);
                 if(route==null){
                     if(a.Id<2)Cancel(a==Helper);else a.Jobs.Clear();
                     Say("Kein Zugang. Auftrag ohne Abbuchung beendet.");return;
@@ -528,6 +536,7 @@ public sealed partial class Valley
             if(dt>1e-8)Step(a,dt);
             return;
         }
+        if(goal!=j.Goal)return;
         if(j.Tool is "meet" or "rest")return;
         if(j.Tool=="visit"){
             a.Rest=.5;a.Jobs.Clear();
@@ -583,6 +592,7 @@ public sealed partial class Valley
         Ripen(wasteAtHome,season);
         NewMorning();
         FundHouseholds(report);
+        CloseHall();
         RestockRetail();
         S.Trips=0;
         if(!HelperPresent)Helper.At=Home.Door;

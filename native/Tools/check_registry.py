@@ -123,11 +123,11 @@ for key,expected in [('007','Teilumfang'),('062','Teilumfang'),('065','Teilumfan
     require(by[key]['state']==expected,'Fachstatus '+key)
 for key in ('010','050','060','062'):
     require(by[key]['type']=='Spiel' and by[key]['line'] and 'Offen' not in by[key]['integration'],'Clientprobe '+key)
-for key in ('065.11','117.04'):
+for key in ('062.04','117.04'):
     leaf=next(c for c in by[key[:3]]['children'] if c['id']=='BP-'+key)
     require(leaf['state']=='Geplant' and not leaf['tests'],'Keine Freigabe über Elternstatus')
-# Saisonsortiment und Dorfeinkauf nur mit eigenem Kernnachweis und Markthallenprobe.
-for key in ('065.10','065.12'):
+# Saisonsortiment, Dorfeinkauf und Kassenschlange nur mit eigenem Kernnachweis und Markthallenprobe.
+for key in ('065.10','065.11','065.12'):
     leaf=next(c for c in by[key[:3]]['children'] if c['id']=='BP-'+key)
     require(leaf['state']!='Geplant' and leaf['tests'],'Nachweis fehlt '+key)
 children=[c for t in main for c in t['children']]

@@ -61,7 +61,24 @@ public partial class Main
         var shifted=new Rect2(418,223,480,480);
         Must(Hud.MapIndex(shifted,new(419,224))==0&&Hud.MapIndex(shifted,new(897,702))==575&&
             Hud.MapIndex(shifted,new(513,279))==52,"Kartenränder und Versatz");
-        GD.Print("OK WINDKARTE · Navigation, Ortswind, Feldwechsel, Vergleich, Lösen und Kartenversatz");
+        // The map, its readings and the moving meadow share one local air.
+        var regional=V.Airflow;
+        var meadow=Enumerable.Range(0,576).Select(i=>new Cell(i%24-12,i/24-12)).Where(c=>V.At(c)==null)
+            .Select(c=>(Cell:c,Air:V.Climate.WindAt(c,regional))).ToArray();
+        var eddy=meadow.FirstOrDefault(m=>m.Air.Character==AirCharacter.Eddy);
+        var open=meadow.FirstOrDefault(m=>m.Air.Character==AirCharacter.Open&&m.Air.Shelter<.02f);
+        Must(eddy.Air.Speed>0&&open.Air.Speed>0,"Wirbel und freies Feld im Schaugarten");
+        Ui.OpenNature(eddy.Cell);yield return 0;
+        Must(Ui.SelectedWind==eddy.Air&&Ui.MapFlow is {Turned:>0,Eddies:>0},"Wirbel auf der Karte");
+        Ui.OpenNature(open.Cell);yield return 0;
+        var aloft=Ui.WindAloft;
+        Must(Ui.SelectedWind==open.Air&&aloft.Length==3&&aloft[0].Speed<aloft[1].Speed&&aloft[1].Speed<aloft[2].Speed
+            &&aloft[1].Speed==open.Air.Speed,"Höhenwerte");
+        float angle=WindField.Heading(regional)*MathF.Tau/WindField.Headings;
+        var sampled=new Wind(MathF.Cos(angle),MathF.Sin(angle),1,1);
+        int whirls=Enumerable.Range(0,72*72).Count(i=>V.Climate.WindAt(new(i%72-36,i/72-36),sampled).Character==AirCharacter.Eddy);
+        Must(whirls>0&&World.AirPattern.Eddies==whirls&&World.AirPattern.Turned>0,"Pflanzenbewegung aus dem Kartenmodell");
+        GD.Print($"OK WINDKARTE · Navigation, Ortswind, lokale Pfeile ({Ui.MapFlow.Turned} gedreht, {Ui.MapFlow.Eddies} Wirbel, {Ui.MapFlow.Jets} Düsen), Höhenwerte, Pflanzenfeld, Feldwechsel, Vergleich, Lösen und Kartenversatz");
         Hit("Klima Sonne");yield return 0;
         Open("");yield return 0;
         Hit("Gießen");yield return 0;

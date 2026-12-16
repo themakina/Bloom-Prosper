@@ -15,8 +15,20 @@ public partial class Hud
     internal LocalWind SelectedWind {get;private set;}
     Cell? windReference;
     internal LocalWind? ComparedWind {get;private set;}
+    internal LocalWind[] WindAloft {get;private set;}=[];
     readonly Site?[] occupants=new Site?[24*24];
     (ClimateGrid? Climate,Cell District,string Weather) climateSource;
+    // Whatever grows is asked how exposed it stands, so it is left out as
+    // an obstacle. Walls stay: a house shows its calm interior.
+    static int Exposed(Site? site)=>site is {Grows:true} or {Kind:"apple" or "wood" or "pot"}?site.Id:0;
+    LocalWind WindOn(Cell p,Wind wind,float height=0)
+    {
+        var site=V.At(p);
+        return V.Climate.WindAt(p,wind,Exposed(site),site?.Kind=="glass",height);
+    }
+    // Number of arrows that leave the regional heading by ten degrees or
+    // more, of eddy marks and of jet arrows on the wind map as drawn last.
+    internal (int Turned,int Eddies,int Jets) MapFlow {get;private set;}
     static readonly string[] layers=["Sonne","Wind","Wärme","Bewuchs","Boden"];
     static readonly string[] captions=["wirksame Sonnenstunden","Wind jetzt in m/s","Lufttemperatur","Wuchshöhe","Verdichtung"];
     internal void OpenNature(Site? site=null)
@@ -26,6 +38,12 @@ public partial class Hud
         windReference=null;
         ComparedWind=null;
         App.Open("nature");
+    }
+
+    internal void OpenNature(Cell at)
+    {
+        OpenNature();
+        sampleCell=at;
     }
 
     void NatureWindow()
@@ -72,7 +90,7 @@ public partial class Hud
             mapWind=wind;
             for(int i=0;i<air.Length;i++){
                 var site=occupants[i];
-                air[i]=grid.WindAt(new(x0+i%24,z0+i/24),wind,site?.Id??0,site?.Kind=="glass");
+                air[i]=grid.WindAt(new(x0+i%24,z0+i/24),wind,Exposed(site),site?.Kind=="glass");
             }
         }
         Card(left-6,top-6,492,492,Pine,10);
@@ -96,18 +114,44 @@ public partial class Hud
                 if(site?.Kind is "pond" or "lake")tint=new("327ea4");
                 else if(site!=null&&!site.Grows)tint=tint.Lerp(Pine,.52f);
             }
+            // Walls and hedges explain the detours of the air.
+            else if(site!=null&&ClimateGrid.Density(site.Kind)>0)tint=tint.Lerp(Pine,ClimateGrid.Density(site.Kind)*.0052f);
             DrawRect(new(x,y,19,19),tint);
             if(site?.Grows==true)DrawCircle(new(x+9,y+9),3,Milk);
             else if(site?.Kind is "wood" or "apple")DrawCircle(new(x+9,y+9),5,Mint,false,1.6f);
-            if(site==null&&green.Tracks>94)DrawLine(new(x+4,y+5),new(x+14,y+14),Pine,2);
+            if(site==null&&green.Tracks>94&&climateLayer!=1)DrawLine(new(x+4,y+5),new(x+14,y+14),Pine,2);
         }
         if(climateLayer==1){
-            // Sparse arrows between cell centres leave the site symbols legible.
-            for(int row=2;row<24;row+=4)for(int col=2;col<24;col+=4){
-                var speed=air[row*24+col].Speed;
+            // One mark per four fields between the cell centres leaves the site
+            // symbols legible. It follows the air of these fields: an arrow
+            // along the mean motion, gold in a jet, a curl where eddies rule.
+            int turned=0,eddies=0,jets=0;
+            for(int row=1;row<24;row+=2)for(int col=1;col<24;col+=2){
+                var drift=Vector2.Zero;
+                float churn=0,gain=0,shelter=0;
+                int outdoors=0;
+                for(int k=0;k<4;k++){
+                    int i=(row-k/2)*24+col-k%2;
+                    // Rooms and glasshouses stay blank.
+                    if(occupants[i] is {} room&&ClimateGrid.Density(room.Kind)>=100)continue;
+                    var w=air[i];
+                    drift+=new Vector2(w.X,w.Z)*w.Speed;
+                    churn+=w.Turbulence;gain+=w.Gain;shelter+=w.Shelter;
+                    outdoors++;
+                }
+                if(outdoors==0)continue;
+                drift/=outdoors;churn/=outdoors;gain/=outdoors;shelter/=outdoors;
+                var centre=new Vector2(left+col*size,top+row*size);
+                float speed=drift.Length();
+                if(churn>=.5f&&shelter>=.35f){WindCurl(centre);eddies++;continue;}
                 if(speed<.1f)continue;
-                WindArrow(new(left+col*size,top+row*size),flow,Math.Min(16,6+speed));
+                var heading=drift/speed;
+                bool jet=gain>=1.12f&&shelter<.05f;
+                if(jet)jets++;
+                if(heading.Dot(flow)<.985f)turned++;
+                WindArrow(centre,heading,Math.Clamp(5+speed*1.2f,6,15),jet?Botanical.Gold:Milk);
             }
+            MapFlow=(turned,eddies,jets);
         }
         if(climateLayer==1&&windReference is {} pin&&Valley.Plot(pin)==district&&pin!=sampleCell){
             var mark=new Rect2(left+(pin.X-x0)*size,top+(pin.Z-z0)*size,19,19);
@@ -126,12 +170,12 @@ public partial class Hud
             var ground=V.FloraAt(new(x0+i%24,z0+i/24));
             string name=occupants[i]?.Spec.Name??"Wiese";
             valueAtPointer=climateLayer==1
-                ? $"{name}   ·   aus {wind.FromCompass} ({wind.FromDegrees}°)   ·   {Speed(air[i].Speed)}   ·   Böen bis {Speed(air[i].Gust)}   ·   Schutz {air[i].Shelter:P0}"
+                ? $"{name}   ·   aus {air[i].FromCompass} ({air[i].FromDegrees}°)   ·   {Speed(air[i].Speed)}   ·   Böen bis {Speed(air[i].Gust)}   ·   {AirNote(air[i])}"
                 : $"{name}   ·   {metric.SunHours:0.0} h   ·   {Speed(air[i].Speed)}   ·   {metric.Temperature:0.0} °C   ·   Höhe {ground.Height*100/168} %";
         }
         if(climateLayer==1){
-            T("Norden oben   ·   Pfeile zeigen, wohin der Wind weht",140,733,492,16,Ink);
-            T("Wind jetzt   ·   Dunkel 0 bis hell ≥ 10 m/s   ·   1 m je Feld",140,761,492,16,Fade);
+            T("Norden oben   ·   Pfeile folgen der Luft am Ort   ·   Gold = Düse",140,733,492,16,Ink);
+            T("Kringel = Wirbel   ·   Dunkel 0 bis hell ≥ 10 m/s   ·   1 m je Feld",140,761,492,16,Fade);
         }else{
             T("● Beet     ○ Baum     ╲ Trittspur     □ Auswahl",140,733,492,16,Ink);
             T("Dunkel → hell    ·    "+captions[climateLayer]+"    ·    1 m je Feld",140,761,492,16,Fade);
@@ -153,18 +197,42 @@ public partial class Hud
         return Math.Clamp((int)pos.X,0,23)+24*Math.Clamp((int)pos.Y,0,23);
     }
 
-    void WindArrow(Vector2 centre,Vector2 flow,float reach){
+    void WindArrow(Vector2 centre,Vector2 flow,float reach,Color colour){
         var end=centre+flow*reach;
-        var wing=new Vector2(-flow.Y,flow.X)*4;
-        var basePoint=end-flow*6;
-        void Stroke(Color colour,float width){
-            DrawLine(centre-flow*reach,end,colour,width,true);
-            DrawLine(end,basePoint-wing,colour,width,true);
-            DrawLine(end,basePoint+wing,colour,width,true);
+        float head=Math.Min(6,reach*.7f);
+        var wing=new Vector2(-flow.Y,flow.X)*head*.67f;
+        var basePoint=end-flow*head;
+        void Stroke(Color tone,float width){
+            DrawLine(centre-flow*reach,end,tone,width,true);
+            DrawLine(end,basePoint-wing,tone,width,true);
+            DrawLine(end,basePoint+wing,tone,width,true);
+        }
+        Stroke(Pine,4);
+        Stroke(colour,1.8f);
+    }
+
+    // An open ring with a head: air that turns in place.
+    void WindCurl(Vector2 centre){
+        const float radius=6,start=-.4f,end=4.5f;
+        var tip=centre+new Vector2(MathF.Cos(end),MathF.Sin(end))*radius;
+        var along=new Vector2(-MathF.Sin(end),MathF.Cos(end));
+        var wing=new Vector2(-along.Y,along.X)*3.4f;
+        void Stroke(Color tone,float width){
+            DrawArc(centre,radius,start,end,14,tone,width,true);
+            DrawLine(tip+along*1.5f,tip-along*4-wing,tone,width,true);
+            DrawLine(tip+along*1.5f,tip-along*4+wing,tone,width,true);
         }
         Stroke(Pine,4);
         Stroke(Milk,1.8f);
     }
+
+    static string AirNote(LocalWind w)=>w.Character switch{
+        AirCharacter.Jet=>$"Düse +{w.Gain-1:P0}",
+        AirCharacter.Eddy=>$"Wirbel · Schutz {w.Shelter:P0}",
+        AirCharacter.Stall=>$"Stau · Schutz {w.Shelter:P0}",
+        AirCharacter.Gusty=>$"böig · Schutz {w.Shelter:P0}",
+        _=>$"Windschutz {w.Shelter:P0}"
+    };
 
     void ClimatePage(Site? site,Tile? bed)
     {
@@ -194,23 +262,27 @@ public partial class Hud
         }
         Measure(0,"Licht pro Tag",$"{s.SunHours:0.0} h",$"{s.DayLength:0.0} h Tageslänge");
         Measure(1,"Luft",$"{s.Temperature:0.0} °C",$"Boden {s.GroundTemperature:0.0} °C");
-        Measure(2,$"Wind aus {mapWind.FromCompass} · {mapWind.FromDegrees}°",Speed(SelectedWind.Speed),$"Windschutz {SelectedWind.Shelter:P0}");
+        Measure(2,$"Wind aus {SelectedWind.FromCompass} · {SelectedWind.FromDegrees}°",Speed(SelectedWind.Speed),AirNote(SelectedWind));
         Measure(3,"Verdunstung",$"{s.Evaporation:0.0} PP",$"Feuchte Luft {s.Humidity:0} %");
         string light=sky.Height<0?"Nacht":shade?"Schatten":"direkte Sonne möglich";
         ComparedWind=null;
         if(showWind){
             var minutes=(int)F.Minutes;
             string kmh=(SelectedWind.Speed*3.6f).ToString("0.0",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
-            T($"Modell {minutes/60:00}:{minutes%60:00} Uhr   ·   Hier {kmh} km/h   ·   Böen bis {Speed(SelectedWind.Gust)}   ·   Ungeschützt {Speed(mapWind.Speed)}",671,399,775,16,Ink);
+            T($"Modell {minutes/60:00}:{minutes%60:00} Uhr   ·   Hier {kmh} km/h   ·   Böen bis {Speed(SelectedWind.Gust)}   ·   Talwind {Speed(mapWind.Speed)} aus {mapWind.FromCompass} ({mapWind.FromDegrees}°)",671,399,775,16,Ink);
             if(windReference is {} pin){
-                var target=V.At(pin);
-                var other=V.Climate.WindAt(pin,mapWind,target?.Id??0,target?.Kind=="glass");
+                var other=WindOn(pin,mapWind);
                 ComparedWind=other;
                 var diff=SelectedWind.Speed-other.Speed;
                 string result=pin==sampleCell?"Zweites Feld wählen":Math.Abs(diff)<.005f?"gleich stark":
                     $"hier {Speed(Math.Abs(diff))} "+(diff>0?"stärker":"schwächer");
                 T($"Vergleich {pin.X} / {pin.Z}   ·   {Speed(other.Speed)}   ·   Schutz {other.Shelter:P0}   ·   {result}",671,427,775,16,Ink);
-            }else T("Ort merken und ein zweites Feld wählen, um den Windschutz zu vergleichen.",671,427,775,16,Fade);
+            }else if(site?.Kind=="glass")T("Unter Glas steht die Luft. Ort merken und ein zweites Feld wählen, um den Windschutz zu vergleichen.",671,427,775,16,Fade);
+            else{
+                // The same place at three heights above the ground.
+                WindAloft=[WindOn(sampleCell,mapWind,.5f),WindOn(sampleCell,mapWind,2),WindOn(sampleCell,mapWind,6)];
+                T($"Über diesem Feld   ·   in 0,5 m {Speed(WindAloft[0].Speed)}   ·   in 2 m {Speed(WindAloft[1].Speed)}   ·   in 6 m {Speed(WindAloft[2].Speed)}",671,427,775,16,Fade);
+            }
         }else{
             T($"Modellwerte   ·   {light}    /    {s.SoilName}    /    {s.Rain:0.0} mm Regen    /    Gefälle {s.Slope:P0}",671,399,777,17,Fade);
             T($"Hanghöhe {s.Height:0.0} m   ·   Böen bis {Speed(SelectedWind.Gust)}   ·   {s.Shade:P0} der Sonnenbahn beschattet",671,427,775,16,Fade);

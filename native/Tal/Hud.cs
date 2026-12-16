@@ -149,6 +149,7 @@ public partial class Hud:Control
                 string status=units>0?(j.Tool=="load"?"Abholung":!staff&&V.HasBarrow?"Schubkarre":"Korb")+$"   ·   {units} / {V.TransportLimit(staff)} Stück":
                     $"{a.Jobs.Count} Auftrag"+(a.Jobs.Count==1?"":"e")+(a.Next!=null?"   ·   unterwegs":a.Work>0?"   ·   in Arbeit":"   ·   wartet");
                 if(j.Tool=="earth"&&a.Work>0)status=$"Erdarbeiten   ·   {100*a.Work/j.Units:0} %";
+                if(!staff&&V.TillPlace(0)>0)status=$"Kassenschlange   ·   Platz {V.TillPlace(0)+1}";
                 if(a.Work>0&&Valley.Length(j)>0){
                     double done=Math.Clamp(a.Work/Valley.Length(j),0,1);
                     Box(42,y+56,232,3,Slate,1);
@@ -172,7 +173,8 @@ public partial class Hud:Control
         if(App.NoteTime>0&&App.Note!=""){
             int top=View.InCloseUp&&ScreenSize.Y<940?116:704;
             Toast(new(421,top,763,54),App.Note,App.NoteFailed);
-        }else if(App.Drawing){SketchStatus();}
+        }else if(StartTip()){}
+        else if(App.Drawing){SketchStatus();}
         else if(App.Panel is not ("land" or "build" or "waterplan")&&(App.Tool!="look"||App.Panel!=""||MissingCare+DueToday>0||F.Tiles.Count==0)){
             string tip=App.Tool switch{
                 "mow"=>"Klick für 1 m²   ·   Fläche ziehen zum Mähen   ·   Schnittgut wird Mulch   ·   Esc",
@@ -212,7 +214,7 @@ public partial class Hud:Control
         }
         if(V.Resting){BeginBlock(CentreOffset);Night();EndBlock();HideUnused();return;}
         if(App.Panel is "" or "context"||InPanel){
-            Marks();DrawSeatAccess();DrawGardenRun();DrawShopPath();FarmHud();MapLegend();
+            Marks();StartMarks();DrawSeatAccess();DrawGardenRun();DrawShopPath();FarmHud();MapLegend();
             float z=HudZoom;
             BeginBlock(new((ScreenSize.X-1600*z)*.5f,ScreenSize.Y-900*z),z);
             Status();PhaseTray();
@@ -262,7 +264,7 @@ public partial class Hud:Control
         FinishPanel();HideUnused();LiveMeter();
         if(App.Panel!=""&&!InPanel&&App.Panel!="context"){BeginBlock(CentreOffset);GuideRibbon();EndBlock();}
         else {GuideRibbon();BulletinCard();ObjectReading();SecondaryNavigation();}
-        HoverTip();DrawCursor();
+        StartPointer();HoverTip();DrawCursor();
     }
 }
 
