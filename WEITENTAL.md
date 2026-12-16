@@ -4,6 +4,8 @@
 
 Du startest mit 32 €, einem Haus, einem Brunnen und Saatgut. Für die erste Ernte kannst du direkt auf dem Hof bleiben. Alternativ führt dich der [Rundgang im Schaugarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) auf einen bereits ausgebauten Hof.
 
+**In Entwicklung** · Wähle auf dem neuen Hof **Weg zeigen**, um die nächste Schaltfläche oder das passende Beet zu finden. Du führst jede Arbeit selbst aus. Mit **Frei spielen** startest du ohne Zeiger. Nach dem Verkauf zeigt dir der Hof drei Möglichkeiten zum Weiterspielen.
+
 [Beet anlegen](#das-erste-beet-anlegen) · [Einkaufen](#im-fachmarkt-einkaufen) · [Pflanzen pflegen](#hängende-blätter-untersuchen) · [Verkaufen](#die-erste-ernte-verkaufen) · [Hilfe](#hilfe-und-tastenkürzel)
 
 ## Das erste Beet anlegen

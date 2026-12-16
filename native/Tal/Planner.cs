@@ -267,9 +267,12 @@ public partial class Hud
             Box(Left,y,Span,32,selected?Pine:Hot(r)?Mint:new("edf0e7"),7);
             Icon(k,Left+18,y+16,27);
             T(good.Name,Left+38,y+16,139,17,selected?Milk:Ink);
-            T($"{good.Days} T · {Planting.For(good,App.Density).Water} %",Left+177,y+16,101,15,selected?Sub:Fade);
-            T("× "+V.FreeSeed(k),Left+277,y+16,60,17,selected?Ochre:Ink,false,false,true);
+            int moist=Planting.For(good,App.Density).Water,stock=V.FreeSeed(k);
+            T($"{good.Days} {(good.Days==1?"Tag":"Tage")} · {moist} %",Left+177,y+16,101,15,selected?Sub:Fade);
+            T("× "+stock,Left+277,y+16,60,17,selected?Ochre:Ink,false,false,true);
             hits.Add((r,()=>{App.Crop=k;App.Tool="sow";},good.Name));
+            hints.Add((ScreenRect(r),good.Name,true,$"{good.Name}   ·   reif nach {good.Days} {(good.Days==1?"Nacht":"Nächten")}   ·   braucht {moist} % Bodenfeuchte   ·   "+
+                (stock==1?"1 Saatportion frei":stock>0?$"{stock} Saatportionen frei":"kein Saatgut, Nachschub über „Bedarf & Einkauf“")));
         }
         var p=Planting.For(Valley.Content.Goods[App.Crop],App.Density);
         DensityChoice(Left,503,Span);
@@ -513,6 +516,11 @@ public partial class Hud
             Button(Left,390,Span,42,"Im Pflanzenbuch nachsehen",()=>OpenPlant(label));
             Button(Left,443,Span,42,"Zum Gartencenter",()=>EnterHall(label));
         }else if(b.Kind=="hut"){
+            int ware=S.Lots.Where(l=>!V.IngredientHeld(l.K,l.Q)).Sum(V.Uncommitted);
+            T($"Vorrat   {V.Stock} / {V.Capacity}   ·   "+(ware>0?$"{ware} Stück verkaufsbereit":"keine Ernte im Haus"),Left,312,Span,18,Ink);
+            Button(Left,602,169,40,"Ausruhen",()=>App.Open("day"),size:16,control:"Haus Ausruhen",advice:"Aufstehzeit wählen. Über Nacht wachsen versorgte Pflanzen.");
+            Button(Left+177,602,170,40,"Ernte verkaufen",()=>App.Open("shop"),
+                blocked:ware>0?null:"Im Haus liegt noch keine Ernte. Ernte zuerst ein reifes Beet.",primary:true,size:16,control:"Haus Verkauf",advice:"Öffnet den Handel mit Käufern, Wegen und Erlösen.");
             Button(Left,341,Span,46,"Figur und Spielstände",()=>App.Open("profiles"),true);
             Button(Left,459,Span,43,V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},true,control:"Marktlager");
             Button(Left,399,Span,46,V.Bin==null?"Komposter planen":V.Bin.Ready?"Kompost sieben":"Komposter am Haus",()=>OpenFreight(5),control:"Komposter am Haus");

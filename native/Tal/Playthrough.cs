@@ -149,6 +149,7 @@ public partial class Main
         }
         Must(V.S.Land.Count(p=>p.Owner==0)==1&&V.F.Money==32&&V.F.Tiles.Count==0&&V.S.Sites.Count(x=>x.Owner==0)==2,"Start");
         Shot("start");
+        if(OS.GetCmdlineUserArgs().Contains("--tal-einstieg")){foreach(var frame in StartChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-morgen")){foreach(var frame in MorningChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-hilfeziele")){foreach(var frame in FullHelp())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-ux")){foreach(var frame in GuidanceChecks())yield return frame;yield break;}
@@ -296,6 +297,7 @@ public partial class Main
         foreach(var frame in MindDeskChecks())yield return frame;
         foreach(var frame in MorningChecks())yield return frame;
         foreach(var frame in GuidanceChecks())yield return frame;
+        foreach(var frame in StartChecks())yield return frame;
         foreach(var frame in WorkChecks())yield return frame;
         foreach(var frame in ChronicleChecks())yield return frame;
         CameraChecks();

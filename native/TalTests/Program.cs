@@ -34,10 +34,12 @@ if(args.Contains("--brunnen")){WellSupplyTests.Run();return;}
 if(args.Contains("--verbund")){TradeLinkTests.Run();return;}
 if(args.Contains("--chain")){ChainTests.Run();return;}
 if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}
+if(args.Contains("--start")){StartTests.Run();return;}
 CounselTests.Run();
 PrecisionTests.Run();
 FinanceTests.Run();
 GuideTests.Run();
+StartTests.Run();
 WaterBookTests.Run();
 TrialTests.Run();ProvisionTests.Run();HallTests.Run();
 GardenRunTests.Run();

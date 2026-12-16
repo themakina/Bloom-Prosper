@@ -23,7 +23,8 @@ public partial class Main
             text.Contains(" war zuerst am Regal ·")||text.Contains(" hat im Fachmarkt "))){
             V.AddNotice(text,BulletinKind.Market,V.Market.Id,"supplies");return;
         }
-        if(V.AddNotice(text,warning?BulletinKind.Warning:BulletinKind.Farm,id)&&warning)Chime();
+        // Eigene Aufträge und abgelehnte Klicks standen schon in der Einblendung. Ungelesen bleibt nur, was neu dazukommt.
+        if(V.AddNotice(text,warning?BulletinKind.Warning:BulletinKind.Farm,id,read:true)&&warning)Chime();
     }
     void ObserveHof(){
         if(V.Observe() is not {} item)return;
