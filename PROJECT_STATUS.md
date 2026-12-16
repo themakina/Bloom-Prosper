@@ -6,7 +6,7 @@
 
 - **Quellcode.** Verwende den [aktuellen Stand von main](https://github.com/themakina/Bloom-Prosper/commits/main/). Das [Godot-Projekt](native/Tal/project.godot) nutzt [TalCore](native/TalCore) und [Bloom.Core](native/Core). Die [Architekturübersicht](ARCHITECTURE.md) führt zu den zuständigen Dateien.
 - **Spielbare Version.** [Windows-Download und Prüfsumme](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Änderungen je Version](CHANGELOG.md). Der Quell-Tag bezeichnet die freigegebenen Dateien. `main` kann bereits weitere Änderungen enthalten.
-- **Prüfstand 0.2.0.31.** Die [Prüfungen](docs/Weitental2/TESTING.md) unterscheiden den Windows-Stand 770a043 und die späteren Linux-Ergänzungen für Windkarte, Fachmarkt, Gartenlicht und Einstieg. Deren Spielcode steht im [Prüfstand](docs/Hofgarten/Pruefstand.json). Der [öffentliche Download mit SHA-256](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) bleibt 0.2.0.30.
+- **Prüfstand 0.2.0.31.** Die [Prüfungen](docs/Weitental2/TESTING.md) unterscheiden den Windows-Stand 770a043 und die späteren Linux-Ergänzungen für Windkarte, Fachmarkt, Gartenlicht, Einstieg und Klang. Deren Spielcode steht im [Prüfstand](docs/Hofgarten/Pruefstand.json). Der [öffentliche Download mit SHA-256](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) bleibt 0.2.0.30.
 
 ## Wo weiterarbeiten?
 
@@ -18,13 +18,15 @@
 
 **Einstieg bis zum ersten Verkauf** · [Begrüßung, Zeiger und nächster Schritt](WEITENTAL.md#das-erste-beet-anlegen) (BP-136.07 und BP-136.08) sind im Kern und im Linux-Client geprüft. Die Probe erreicht den ersten Erlös mit Klicks ausschließlich auf markierte Ziele. Als Nächstes eine Person ohne Vorwissen unter Windows spielen lassen und jede Stockung festhalten. Danach die Zeile **Nächster Schritt** über den ersten Verkauf hinaus an Kasse, Lager und Wetter anschließen und der hofweiten Suche einen sichtbaren Einstieg in der Hofansicht geben.
 
+**Musik und Geräuschkulisse** · [Ton und Musik einstellen](docs/Weitental2/SPIELTIPPS.md#ton-und-musik). BP-104.01 bis BP-104.05 beschreiben acht berechnete Stücke zur Jahreszeit, die Geräuschkulisse nach Ort, Wetter, Tageszeit und Jahreszeit, Arbeits- und Hinweistöne und die fünf Lautstärkeregler. Alles ist im Kern und im Linux-Client geprüft und gemessen, aber noch nicht angehört. Als Nächstes unter Windows mit Lautsprechern und Kopfhörern einen Frühlingsmorgen, eine Sommernacht am Teich, einen Regentag am Gewächshaus und einen Wintertag anhören und Lautstärken und Klangfarben festlegen. Das Werkzeug [Klangprobe](native/Tools/Klangprobe/Program.cs) schreibt dafür alle Stücke und Klänge als WAV-Dateien in einen Ordner außerhalb des Repositorys. Danach folgen weitere Stücke je Jahreszeit, das Pfeifen des Windes in Düsen und Töne für Düngen, Jäten, Bauen und Kochen.
+
 **Goldlicht und Schieferdächer** · [Grenzen und Vergleich](docs/Weitental2/GRAFIK.md#verbindliches-bildziel). BP-103.06, BP-103.03 und BP-021.03 beschreiben Goldton, warme Pfützen und ruhigere Schieferreihen. Als Nächstes auf Windows mit Grafikkarte am Referenzmotiv, am Abend, bei Regen und im Winter sichten. Die weitere Annäherung an das Bildziel mit Rahmenbeeten, Plattenweg, dichterer Bepflanzung, Laubrahmen und sichtbaren Lichtstrahlen ist zurückgestellt.
 
 Das [Zielbild für die Hofansicht](docs/vision/Bloom-Prosper-Premium-UI-Target.png) dient als Referenz. Im Spiel führt **Karte** zu den Ebenen und **Mehr** zur Rasenpflege. Die [Windows-Proben](docs/Weitental2/TESTING.md) umfassen Gießen, Mähen, Abbruch, Neustart, Laden alter Höfe, Vorschau, Meldungen, sechs Grafikprofile und die Bedienung bei ausbleibender Modellantwort. Compatibility bleibt Standard. Vor einer neuen Veröffentlichung stehen die vollständige Freigabe und die visuelle Abnahme aus.
 
 Im [Materialkatalog](native/Tal/Haven/Katalog.psv) stehen die 30 Textursätze, sieben Modelle und drei Himmelskarten. Die [Abdeckung je Objektgruppe](docs/Weitental2/GRAFIK.md#poly-haven-in-der-spielwelt) nennt die verbleibenden Unterschiede. Für die persönliche Abnahme [Schaugarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) und eigenen Hof bei gleichem Wetter vergleichen. Besonders auf Blattlicht, Lesbarkeit unter Glas, Arbeitshaltung und Fernübergänge achten. [Offene Prüfungen](TECHNICAL_DEBT.md) · [Roadmap](ROADMAP.md)
 
-- **Garten, Pflanzen und Atmosphäre** · BP-006, BP-101 bis BP-103 · [Grafikleitfaden](ASSET_GUIDE.md)
+- **Garten, Pflanzen und Atmosphäre** · BP-006, BP-101 bis BP-104 · [Grafikleitfaden](ASSET_GUIDE.md)
 - **Spielwelt und lokale KI** · BP-080 bis BP-087 · [Bloom Intelligence](AI_ARCHITECTURE.md)
 - **Hilfe und Bedienung** · BP-105 und BP-130 bis BP-142 · [Bedienproben](docs/Hofgarten/Bedienproben.psv)
 - **Windows und Leistung** · BP-118 bis BP-120 · [Export](BUILD_WINDOWS.md)

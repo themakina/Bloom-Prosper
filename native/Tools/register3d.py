@@ -33,6 +33,10 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
 LOG.update(Einstiegkern='Einstieg-Linux',Einstiegspiel='Einstieg-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
 EVIDENCE.update(Einstiegkern='Erster Verkauf im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
+# Music and soundscape: the full core run and the full client run share their own Linux log.
+LOG.update(Klangkern='Klang-Linux',Klangspiel='Klang-Linux')
+PROBE_TYPES.update(Klangkern='Kern',Klangspiel='Spiel')
+EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux-Client ohne Bild- und Tonausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):
