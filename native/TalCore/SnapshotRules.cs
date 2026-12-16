@@ -94,6 +94,7 @@ internal static class SnapshotRules
         Require(s.Disconnected==null||s.Disconnected.All(i=>valley.By(i) is {} site&&Valley.ControlFor(site)!=null),"Schaltzustände");
         Require(valley.ValidRetail(),"Fachmarkt, Ladung oder Einkaufsbeleg");
         Require(s.Intelligence==null||s.Intelligence.Valid(s),"Bloom Intelligence, Rechte oder Verhandlungsverlauf");
+        Require(s.Dry==null||s.Dry.Valid(s.Farm.Day),"Trockenperiode, Grundwasser oder Kundenvertrauen");
         ValidatePeople(valley, original, sites);
         return valley;
     }

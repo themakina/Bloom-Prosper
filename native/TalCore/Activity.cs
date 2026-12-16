@@ -356,7 +356,7 @@ public sealed partial class Valley
             decimal agreed=F.World.Open?.Reward??0;
             var receipt=Game.Accept(job.Request);
             buyer.Jobs.Clear();buyer.Road.Clear();buyer.Rest=3;
-            if(receipt.Ok){SaleReceipt(seller,job,agreed);Consume(seller.Dispatch!);seller.Dispatch=null;buyer.Visits++;buyer.Shopping=new(job.K,job.Units);}
+            if(receipt.Ok){SaleReceipt(seller,job,agreed);NoteServed(job.Buyer,job.Units,job.Q);Consume(seller.Dispatch!);seller.Dispatch=null;buyer.Visits++;buyer.Shopping=new(job.K,job.Units);}
             return receipt;
         }
         buyer.Jobs.Clear();buyer.Road.Clear();buyer.Rest=3;
@@ -446,6 +446,7 @@ public sealed partial class Valley
         var crop=b.Crop;
         int exposure=b.Exposure;bool fed=b.Feed;
         int harvested=j.Tool=="harvest"?Game.HarvestUnits(b):0;
+        int parched=j.Tool=="harvest"?DryLoss(b):0;
         int quality=j.Tool=="harvest"&&crop!=""?Game.Grade(b):0;
         // The stand keeps its line while it regrows. The cleared bed forgets it.
         var strain=j.Tool=="harvest"?Bred(b):null;
@@ -459,6 +460,7 @@ public sealed partial class Valley
         if(j.Tool=="sow")Quicken(b,false);
         if(j.Tool=="harvest"){
             Quicken(b,true);
+            if(parched>0&&S.Dry is {} dry)dry.Lost=Math.Min(DryLedger.Counter,dry.Lost+parched);
             Stubble(b);
             RecordHarvest(crop,quality,harvested);
             int days=ShelfLife(crop);

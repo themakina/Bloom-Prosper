@@ -4,6 +4,31 @@
 
 Die Abschnitte dokumentieren Entscheidungen im jeweiligen Entwicklungsstand. Frühere Ausbauschritte und Vorschläge dienen der Nachverfolgung. Den aktuellen Funktionsumfang zeigt das Register.
 
+## 0.2.0.31 · Wirkungsketten zwischen den Mechaniken
+
+Im Entwicklungsstand auf main greifen Wetter, Wasser, Pflanzen, Markt und Kundschaft erstmals als geschlossene Kette ineinander. Auslöser ist eine längere Zeit ohne Niederschlag. Die zwölf Glieder stehen in fester Reihenfolge: Trockenperiode, Wasservorrat, Verdunstung, Bewässerungskosten, Pflanzenstress, Erntequalität, Erntemenge, Marktangebot, Marktpreise, Kundenzufriedenheit, Rentabilität und Geschäftsbeziehungen. [So spielt sich die Kette](SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet).
+
+**Grundsätze.** Eine Kette nutzt vorhandene Mechaniken, wo es sie gibt: Brunnen, Bodenreserve, Wachstumspause, Güteklassen, Tagespreise, Nachfrage der Haushalte und den Tagesbericht. Neu sind nur die fehlenden Glieder: Grundwasser, zusätzliche Verdunstung, Wasserlieferung, Folgen von Trockenstress, Knappheit im Tal und das Vertrauen der Haushalte. Jedes Glied nennt Wert, Einstufung, Ursache, Rat und ein Ziel im Spiel. Vorschau und Buchung der Wasserlieferung rechnen mit derselben Funktion, gebucht wird über die Hofkasse. Lesen verändert den Spielstand nicht. Mit der Stufe **Aus** läuft die Wirtschaft wie vor der Kette. Das belegt der Vergleich aller Kernprüfungen mit abgeschalteter Regel.
+
+**Stufen.** Vier Tage ohne Regen oder Schnee gelten als trockene Tage, sieben als Trockenperiode, zwölf als Dürre. Das Grundwasser beginnt bei 100 und sinkt je trockenem Tag um 2, 4 oder 6 Punkte, im Sommer um einen Punkt mehr, im Winter um einen weniger, höchstens bis 20. Ein Regentag bringt 12 Punkte zurück, ein Schneetag 6. Die Knappheit im Tal wächst ab der Trockenperiode täglich um Regelstufe mal Wetterstufe und klingt danach um 3 Punkte je Tag ab. Eine Wasserlieferung kostet je Liter 0,30 €, in der Trockenperiode 0,45 € und in der Dürre 0,60 €. Lieferbar ist die Menge, die dem Brunnen an diesem Tag gegenüber 72 Litern fehlt.
+
+| Wert der Spielbalance | Leicht | Mittel | Stark |
+| --- | ---: | ---: | ---: |
+| Brunnen am Morgen bei tiefstem Grundwasser | 43 l | 28 l | 21 l |
+| Zusätzliche Verdunstung je Tag bei Flachwurzlern, je Wetterstufe | 0,2 l | 0,3 l | 0,4 l |
+| Güte sinkt um eine Klasse ab | 3 Stressnächten | 2 Stressnächten | 1 Stressnacht |
+| Erstes Stück fehlt ab | 5 Stressnächten | 3 Stressnächten | 2 Stressnächten |
+| Höchstens fehlende Stücke je Ernte | 1 | 2 | 3 |
+| Knappheit im Tal höchstens | 18 % | 30 % | 45 % |
+| Preisaufschlag höchstens bei flacher, mittlerer und tiefer Wurzel | 27, 18 und 9 % | 45, 30 und 15 % | 67, 45 und 22 % |
+| Vertrauen eines Haushalts, der leer ausgeht, sinkt bis | kein Verlust | −5 | −10 |
+
+Tiefer wurzelnde Kulturen verlieren die Hälfte der zusätzlichen Verdunstung. Beete unter Glas sind ausgenommen. Ein Stück je Ernte bleibt immer. Verarbeitete Ware folgt dem Preisaufschlag ihrer Zutat zur Hälfte. Ab 10 % Knappheit fragt jeder Haushalt ein Stück mehr nach. Ein Haushalt, der in der Knappheit Ware bekommt, gewinnt je Tag einen Vertrauenspunkt, bei guter Güte zwei, höchstens 10. Jeder Punkt hebt oder senkt sein Gebot um ein Prozent. Ohne Knappheit nähert sich das Vertrauen alle fünf Tage um einen Punkt der Mitte. Voreingestellt ist **Leicht**, auch für ältere Spielstände.
+
+**Beobachtung aus zwei Spieljahren.** Ein Hof, der täglich gießt, erntet, verkauft und fehlendes Wasser zukauft, erlöst mit **Leicht** rund 1 % weniger als ohne Regel und zahlt etwa 174 € für Wasserlieferungen. Mit **Mittel** und **Stark** erlöst er 2 bis 3 % mehr, weil die Preisaufschläge die Einbußen übersteigen. Bei **Stark** kosten die Lieferungen dafür rund 436 €. Die Werte stammen aus der [Mehrjahresprüfung](TESTING.md#wirkungskette-trockenheit-unter-linux) mit zwei Startwerten. Wie ein nachlässig geführter Hof abschneidet, ist nicht gemessen.
+
+**Nächste Ketten.** Dieselbe Struktur soll Dauerregen und Staunässe, Spätfrost, Hitze und ein Überangebot nach guten Ernten tragen. [Geplante Schritte](../../ROADMAP.md#welche-wirkungsketten-kommen-als-nächstes)
+
 ## 0.2.0.30 · Pflanzen während des Wachstums erkennen
 
 Im Entwicklungsstand sollen sich Möhren und Radieschen schon am Laub unterscheiden lassen. Bei Tomaten und Erdbeeren bleiben die Blätter beim Übergang von der Knospe zur Frucht ausgerichtet. Vier Formen je Kultur lockern benachbarte Beete auf. Pflegebedarf, Erntemenge und Güte hängen weiterhin von der Simulation ab. Die [Abnahme aus der Spielperspektive](../../ROADMAP.md) bleibt offen.
