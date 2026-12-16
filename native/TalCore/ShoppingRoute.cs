@@ -68,7 +68,7 @@ public sealed partial class Valley
                     count<available?(ShoppingBarrier.Budget,$"Budget reicht hier für {count} weitere."):
                     off!=""?(ShoppingBarrier.Season,off):
                     count==room.Units?(room.Reason,room.Message):
-                    count==stock?(ShoppingBarrier.Stock,$"Nur {stock} am Regal. Nachschub am Morgen prüfen."):
+                    count==stock?(ShoppingBarrier.Stock,$"Nur {stock} am Regal. {RestockNote(key)}".TrimEnd()):
                     (ShoppingBarrier.Cart,$"Es passen noch {count} in den Wagen.");
                 var gap=new ShoppingGap(key,item.Units,held,count,reason,message);
                 gaps.Add(gap);left+=gap.Open;

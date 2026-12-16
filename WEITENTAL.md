@@ -30,7 +30,7 @@ Fehlt Saatgut? Öffne **Saatgut → Bedarf & Einkauf**. Prüfe den Packungsvorsc
 
 [Mehrere Regale ansteuern oder direkt bestellen](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
 
-**In Entwicklung auf main** kaufen auch die Haushalte aus dem Dorf im Fachmarkt ein. Ist die Kasse besetzt, stellt sich deine Figur hinten an und rückt von selbst auf. [Wer kauft noch im Fachmarkt?](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
+**In Entwicklung auf main** kaufen auch die Haushalte aus dem Dorf im Fachmarkt ein. Ist die Kasse besetzt, stellt sich deine Figur hinten an und rückt von selbst auf. Nachschub kommt je nach Lieferant nach einem bis drei Tagen. Der **Lieferplan** im Katalog zeigt Lieferzeiten, Engpässe und Ware unterwegs. [Wer kauft noch im Fachmarkt und wann kommt Nachschub?](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
 
 ## Hängende Blätter untersuchen
 

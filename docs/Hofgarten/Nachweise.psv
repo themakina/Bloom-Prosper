@@ -293,6 +293,9 @@ dorfalltag31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Marktkern|OK DORFA
 saison3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Marktspiel|OK SAISON 3D ·|HallChecks
 kasse31|TalCore/TillQueue.cs|TalTests/HallTests.cs|Marktkern|OK KASSENSCHLANGE ·|TillQueue
 kasse3d31|Tal/CentrePanel.cs|Tal/HallChecks.cs|Marktspiel|OK KASSE 3D ·|HallChecks
+lieferkette31|TalCore/SupplyChain.cs|TalTests/HallTests.cs|Lieferkern|OK LIEFERKETTE ·|Deliveries
+lieferalltag31|TalCore/SupplyChain.cs|TalTests/HallTests.cs|Lieferkern|OK DORFALLTAG ·|VillageDays
+lieferplan3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Lieferspiel|OK LIEFERPLAN 3D ·|HallChecks
 goldlicht31|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Lichtspiel|OK GOLDLICHT ·|GoldenLightChecks
 schiefer31|Tal/Architecture.cs|Tal/ArtChecks.cs|Lichtspiel|OK DACHHAUT ·|SurfaceChecks
 klangmusik31|TalCore/Klang/Songbook.cs|TalTests/SoundTests.cs|Klangkern|OK Saisonmusik ·|Music

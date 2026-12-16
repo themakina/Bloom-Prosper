@@ -83,6 +83,11 @@ def rows(text):
         if line.strip() and not line.startswith('#'):
             yield line.split('|')
 
+# Delivery chain of the garden centre: lead times change the restock of every shelf, so the
+# complete core and client runs share their own Linux log.
+LOG.update(Lieferkern='Lieferkette-Linux',Lieferspiel='Lieferkette-Linux')
+PROBE_TYPES.update(Lieferkern='Kern',Lieferspiel='Spiel')
+EVIDENCE.update(Lieferkern='Lieferkette im vollständigen Linux-Kernlauf',Lieferspiel='Vollständiger Linux-Client ohne Bildausgabe')
 LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
 PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel')
 EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
