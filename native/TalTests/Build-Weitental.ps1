@@ -40,7 +40,18 @@ try {
         Invoke-Verified $engine ($launch + @('--tal-grafik'))
     } finally { $env:BLOOM_TAL_QA=$old }
     $exe=Join-Path $folder 'BloomAndProsper.exe'
-    Invoke-Verified $engine @('--headless','--path',$client,'--export-release','Windows Desktop',$exe)
+    # Godot runs dotnet publish itself. Persistent build workers can inherit
+    # the Windows console wrapper's pipes and keep the export waiting at exit.
+    $reuse=$env:MSBUILDDISABLENODEREUSE
+    $shared=$env:UseSharedCompilation
+    try {
+        $env:MSBUILDDISABLENODEREUSE='1'
+        $env:UseSharedCompilation='false'
+        Invoke-Verified $engine @('--headless','--path',$client,'--export-release','Windows Desktop',$exe)
+    } finally {
+        $env:MSBUILDDISABLENODEREUSE=$reuse
+        $env:UseSharedCompilation=$shared
+    }
     $runtime=Join-Path $folder 'data_BloomAndProsper_windows_x86_64'
     foreach ($path in @($exe,(Join-Path $folder 'BloomAndProsper.pck'),(Join-Path $runtime 'Bloom.Core.dll'),
         (Join-Path $runtime 'Tal.Core.dll'),(Join-Path $runtime 'GodotSharp.dll'),(Join-Path $runtime 'BloomAndProsper.dll'),
