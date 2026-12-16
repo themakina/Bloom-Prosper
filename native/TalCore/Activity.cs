@@ -17,6 +17,10 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WaterTarget {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? DoseLitres {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cut {get;init;}
+    // Seed lot of a sowing, fixed when the order is placed (0 = trade seed),
+    // and the bed of the pollen donor of a cross.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Line {get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Mate {get;init;}
     [JsonIgnore] public int SeedCost=>Tool=="sow"?Planting.For(Valley.Content.Goods[K],Density).Portions:0;
 }
 // Visual receipt of the latest handover. Never a second, saleable stock of goods.
@@ -63,7 +67,7 @@ public sealed partial class Valley
     public static double Duration(string tool)=>tool switch{
         "collect_goods"=>1.35,"receive_goods"=>1.05,"draw_well"=>2.8,"draw_tank"=>2.3,"purify"=>6.0,"water_sample"=>3.1,"empty_can"=>1.2,
         "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,
-        "mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,
+        "mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,
         "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,
         "take_pack" or "give_back"=>.6,"pick"=>2.5,"plant"=>2.9,"roots"=>1.55,"hoe"=>1.65,"sow"=>1.05,"water"=>1.55,"harvest"=>1.25,"sell"=>1.8,"walk"=>0,_=>1
@@ -74,7 +78,7 @@ public sealed partial class Valley
         "draw_well"=>"Brunnen dosieren","draw_tank"=>"Regenwasser holen","purify"=>"Wasser aufbereiten",
         "water_sample"=>"Wasser prüfen","empty_can"=>"Kanne leeren",
         "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",
-        "mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen",
+        "mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen",
         "earth"=>"Erdarbeiten","return"=>"Rücktransport","deliver"=>"Einlagern","load"=>"Ware abholen","cook"=>"Einkochen","jar"=>"Glas abholen","hen_hen"=>"Henne einziehen lassen","hen_rooster"=>"Hahn einziehen lassen",
         "hen_water"=>"Tränke füllen","hen_feed"=>"Hühner füttern","hen_care"=>"Hühner pflegen","hen_collect"=>"Eier sammeln",
@@ -117,7 +121,7 @@ public sealed partial class Valley
 
     // A separate list is a draft. GardenRun checks its complete path, including
     // all refills and returns. Standalone commands still check their own path.
-    Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose){
+    Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0){
         if(Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||j.Tool is "rest" or "drink" or "meal" or "snack" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)))
             return No("Erst den aktuellen Besuch abschließen.");
         if(jobs.Count>=WorkLimit)return No("Erst die Auftragsliste abarbeiten.");
@@ -152,16 +156,26 @@ public sealed partial class Valley
             default:
                 if(obj==null||!obj.Grows||obj.Owner!=0||F.Find(obj.Id) is not {} bed)return No("Wähle ein Beet oder Gewächshaus.");
                 if(jobs.Any(j=>j.Id==obj.Id&&(j.Tool=="save_seed"||tool=="save_seed")))return No("Beet bereits verplant.");
+                int source=0;
                 switch(tool){
                     case "save_seed":
-                        if(!SeedReady(bed))return No("Reife Hülsen zwei Nächte stehen lassen.");
+                        var ripe=CanSaveSeed(bed);
+                        if(!ripe.Ok)return ripe;
+                        key=bed.Crop;
+                        break;
+                    case "cross":
+                        var pair=CanCross(bed,mate);
+                        if(!pair.Ok)return pair;
                         key=bed.Crop;
                         break;
                     case "sow":
                         if(!Valley.Content.Crop(key)||bed.Crop!="")return No("Wähle ein freies Beet.");
                         if(!Planting.Valid(density))return No("Ungültiger Pflanzabstand.");
-                        int free=FreeSeed(key,jobs);
-                        if(free<Planting.For(Valley.Content.Goods[key],density).Portions)return No("Zu wenig Saatgut. Im Handel nachkaufen.");
+                        int free=FreeSeed(key,jobs),portions=Planting.For(Valley.Content.Goods[key],density).Portions;
+                        if(free<portions)return No("Zu wenig Saatgut. Im Handel nachkaufen.");
+                        var seed=Source(key,portions,jobs);
+                        if(!seed.Ok)return No(seed.Reason);
+                        source=seed.Line;
                         break;
                     case "water":
                         if(bed.Crop=="")return No("Hier ist noch nichts gesät. Gieße nach der Aussaat.");
@@ -179,7 +193,8 @@ public sealed partial class Valley
                 job=new(tool,obj.Door,obj.Id,key){
                     Density=tool=="sow"?density:0,
                     WaterTarget=tool=="water"&&target<100?target:null,
-                    DoseLitres=tool=="water"?dose:null
+                    DoseLitres=tool=="water"?dose:null,
+                    Line=source,Mate=tool=="cross"?mate:0
                 };break;
         }
         if(jobs.Any(j=>j.Id==job.Id&&j.Goal==job.Goal&&j.Tool==tool))return No("Schon vorgemerkt.");
@@ -421,6 +436,7 @@ public sealed partial class Valley
         }
         if(F.Find(j.Id) is not {} b)return No("Beet fehlt.");
         if(j.Tool=="save_seed")return TakeSeed(b);
+        if(j.Tool=="cross")return Pollinate(b,j.Mate);
         if(j.Tool=="water"){
             decimal litres=S.Water.Give(b,j.WaterTarget,j.DoseLitres,Diary.Trials);
             if(litres>0)PlantState(b).Record(new(F.Day,"water",litres){Minute=Math.Min(1439,(int)F.Minutes)});
@@ -428,24 +444,32 @@ public sealed partial class Valley
         }
         if(j.Tool=="weed"&&!b.Weed)return No("Kein Unkraut mehr vorhanden.");
         if(j.Tool=="harvest"&&!b.Ready)return No("Ernte nicht mehr verfügbar.");
+        if(j.Tool=="sow"&&!SeedAtHand(j))return No("Dieser Saatposten ist nicht mehr vorrätig.");
         var crop=b.Crop;
         int exposure=b.Exposure;bool fed=b.Feed;
         int harvested=j.Tool=="harvest"?Game.HarvestUnits(b):0;
         int parched=j.Tool=="harvest"?DryLoss(b):0;
         int quality=j.Tool=="harvest"&&crop!=""?Game.Grade(b):0;
+        // The stand keeps its line while it regrows. The cleared bed forgets it.
+        var strain=j.Tool=="harvest"?Bred(b):null;
+        bool pollinated=j.Tool=="harvest"&&PollenOf(b)!=null;
         var action=j.Tool switch{"harvest"=>"basket","sow"=>"seed","weed"=>"hand","feed"=>"compost",_=>""};
         var result=Game.Apply(new(action,b.Pos,b.Id,j.K){Density=j.Density});
         if(!result.Ok)return result;
-        if(j.Tool=="sow")StartCrop(b);
+        if(j.Tool=="sow")StartCrop(b,j.Line);
         if(b.Crop!=""&&j.Tool is "sow" or "weed" or "feed")PlantState(b).Record(new(F.Day,j.Tool));
         if(j.Tool=="sow"&&By(j.Id)!.Kind=="glass")b.Age=1;
+        if(j.Tool=="sow")Quicken(b,false);
         if(j.Tool=="harvest"){
             if(parched>0&&S.Dry is {} dry)dry.Lost=Math.Min(DryLedger.Counter,dry.Lost+parched);
+            Quicken(b,true);
             Stubble(b);
             RecordHarvest(crop,quality,harvested);
             int days=ShelfLife(crop);
-            S.Lots.Add(new(F.Next++,crop,quality,harvested,F.Day,F.Day+days-1){Source=j.Id});
+            S.Lots.Add(new(F.Next++,crop,quality,harvested,F.Day,F.Day+days-1){Source=j.Id,Line=strain?.Id??0});
+            if(strain!=null)strain.Picked+=harvested;
             TrialPicking(S.Lots[^1],exposure,fed);
+            if(pollinated)return Yes(result.Message+"  ·  Kreuzung mit der Frischernte verworfen");
         }
         return result;
     }
@@ -490,7 +514,7 @@ public sealed partial class Valley
     internal double PersonalRate(TaskOrder job,Condition body)=>WorkSpeed(job,body)*(1+(WorkTool(job)?.Implement?.Percent??0)*.01);
     public double Rate(Agent actor,TaskOrder job)=>actor==Player?PersonalRate(job,S.Body):1;
     internal static double WorkSpeed(TaskOrder job,Condition body)=>job.Tool is
-        "hoe" or "sow" or "weed" or "feed" or "water" or "save_seed" or "harvest" or "pick" or "fish_catch" or "fish_clean"?body.WorkRate:1;
+        "hoe" or "sow" or "weed" or "feed" or "water" or "save_seed" or "cross" or "harvest" or "pick" or "fish_catch" or "fish_clean"?body.WorkRate:1;
     public decimal WaterRequired(TaskOrder job)=>job.Tool switch{
         "water" when F.Find(job.Id) is {} bed=>S.Water.Required(bed,job.WaterTarget,job.DoseLitres),
         "roots" when Fruit(job.Id) is {} tree=>Math.Max(0,4-tree.Moisture),
@@ -566,7 +590,7 @@ public sealed partial class Valley
         if(j.Tool=="sell"&&!result.Ok&&a.Dispatch!=null)
             a.Jobs.Insert(0,new("return",Home.Door,Home.Id,j.K,j.Q,j.Units));
         if(j.Tool is "harvest" or "jar" or "pick" or "hen_collect" or "fish_catch")AfterHarvest(j,previous,result.Ok);
-        if(result.Message!="")Say(result.Message,AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||Shipping(j.Tool)||j.Tool is "sift" or "blend" or "sell" or "harvest" or "save_seed" or "pick" or "plant" or "cook" or "jar"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
+        if(result.Message!="")Say(result.Message,AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||Shipping(j.Tool)||j.Tool is "sift" or "blend" or "sell" or "harvest" or "save_seed" or "cross" or "pick" or "plant" or "cook" or "jar"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
     }
     public Result Finish(){
         if(Busy||Player.Next!=null||Helper.Next!=null)return No("Erst Arbeiten abschließen oder abbrechen.");

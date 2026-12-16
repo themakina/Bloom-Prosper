@@ -138,7 +138,11 @@ public sealed partial class Valley
     bool DryStress(Tile t)=>S.Dry is {Rule:>0,Stage:>0}&&!t.Ready&&Outdoors(t);
     public (int Missing,int Grade) DryToll(Tile t)=>History(t) is {Thirst:>0} r&&S.Dry is {Rule:>0} d?d.Toll(r.Thirst):(0,0);
     // Tatsächlich fehlende Stück: Das letzte Stück einer Ernte bleibt immer erhalten.
-    public int DryLoss(Tile t)=>t.Crop==""?0:Math.Min(DryToll(t).Missing,Planting.For(t).Yield-1);
+    public int DryLoss(Tile t){
+        if(t.Crop==""||DryToll(t).Missing==0||History(t) is not {} r)return 0;
+        int other=Nature.Damage>0?r.Missing:0;
+        return Game.ProjectedYield(t,other-BredYield(t,r))-Game.HarvestUnits(t);
+    }
 
     public int Trust(int id)=>id is >=2 and <=5?S.Dry?.Trust[id-2]??0:0;
     public int TrustBonus(int id)=>DryRule>0?Trust(id):0;

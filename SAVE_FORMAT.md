@@ -6,6 +6,8 @@
 
 Wechselt die Trockenstufe bei gesunkenem Grundwasser, hält das Trockenbuch die Stufe der Morgenfüllung bis zum nächsten Tageswechsel fest. Bezahlte Lieferliter bleiben beim Umschalten und Laden erhalten. Eine laufende Bestellungsvorschau ist keine Buchung.
 
+Die Saatgutbank bindet die gewählte Linie bereits beim Aussäen an den Auftrag. Ernteposten behalten ihre Herkunft. Bei Altständen bedeutet die fehlende Linie Handelssaat. Verwaiste Verweise oder unpassende Kreuzungspartner werden abgewiesen.
+
 Die Zusage am Stand und die Haustürtour lösen den offenen Kassenvorgang des Haushalts sofort auf. Nur ein unbezahlter Korb gibt die Packung frei. Die bereits gebuchte Kasse bleibt auch nach dem Laden erhalten.
 
 Die Hofchronik übernimmt bei älteren Höfen nur belegbare Jahresberichte, Verkaufsbelege und Zähler. Die Treuestufe zählt Kauftage und Tage mit Premiumware. Eine selbst gewählte Absage und ein automatischer Abbruch wegen Verderbs werden getrennt behandelt.

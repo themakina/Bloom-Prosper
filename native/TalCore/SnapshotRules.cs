@@ -160,7 +160,7 @@ internal static class SnapshotRules
         foreach (var lot in s.Lots)
         {
             Require(lot.Id > 0 && lot.Id < f.Next && ids.Add(lot.Id) && Valley.Produce(lot.K) &&
-                    lot.Q is >= 0 and <= 2 && lot.N > 0 && lot.N <= (book.Crop(lot.K)?Planting.For(book.Goods[lot.K],1).Yield:Math.Max(1,book.Goods[lot.K].Yield)) &&
+                    lot.Q is >= 0 and <= 2 && lot.N > 0 && lot.N <= (book.Crop(lot.K)?Planting.For(book.Goods[lot.K],1).Yield+Valley.YieldRoom(lot.K):Math.Max(1,book.Goods[lot.K].Yield)) &&
                     lot.Day > 0 && lot.Day <= f.Day && lot.Until >= f.Day &&
                     Valley.ValidLot(s,lot), "Charge");
             var key = (lot.K, lot.Q);
@@ -231,6 +231,7 @@ internal static class SnapshotRules
             Require(a.Jobs.All(j=>j.Cut==0||i==0&&j.Tool=="mow"),"Mähbereich");
             Require(a.Jobs.All(j=>j.DoseLitres==null||i==0&&j.Tool=="water"&&j.WaterTarget==null&&Irrigation.ValidDose(j.DoseLitres)),"Wassermenge");
             Require(a.Jobs.All(j=>j.WaterTarget==null||i==0&&j.Tool=="water"&&j.WaterTarget is >=0 and <100),"Gießziel");
+            Require(a.Jobs.All(j=>(j.Line==0||i==0&&j.Tool=="sow"&&j.Line>0)&&(j.Mate==0||i==0&&j.Tool=="cross"&&j.Mate>0)),"Zuchtauftrag");
             Cell at = a.Next ?? a.At;
             if (a.Road.Count > 0)
             {
@@ -353,6 +354,10 @@ internal static class SnapshotRules
                             v.F.Find(job.Id) is {} source&&source.Crop==job.K&&v.SeedReady(source)&&
                             a.Jobs.Count(j=>j.Id==job.Id)==1,"Saatgewinnung");
                         break;
+                    case "cross":
+                        Require(i==0&&sites[job.Id] is {Grows:true,Owner:0} mother&&job.Goal==mother.Door&&
+                            v.F.Find(job.Id) is {} flower&&flower.Crop==job.K&&v.CanCross(flower,job.Mate).Ok,"Kreuzung");
+                        break;
                     case "sow": case "harvest": case "water": case "feed": case "weed":
                         var site = sites[job.Id];
                         Require(site.Grows && job.Goal == site.Door, "Pflanzziel");
@@ -373,6 +378,7 @@ internal static class SnapshotRules
         }
         foreach (var seeds in v.Player.Jobs.Where(j => j.Tool == "sow").GroupBy(j => j.K))
             Require(v.F.Seeds[seeds.Key] >= seeds.Sum(j=>j.SeedCost), "Saatvormerkung");
+        Require(v.ValidSeedOrders(),"Saatposten");
         Require(v.Player.Jobs.Count(j => j.Tool == "feed") <= v.F.Items["compost"], "Kompostvormerkung");
         var waiting = v.Buyers.Where(b => b.Jobs.FirstOrDefault()?.Tool == "meet").ToArray();
         if(v.Trip!=null){Require(sale==null,"Verkauf und Dorfrunde gleichzeitig");return;}

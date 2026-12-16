@@ -29,6 +29,7 @@ if(args.Length==2&&args[0]=="--orchard-years"){ContentTests.Years(int.Parse(args
 if(args.Contains("--content")){ContentTests.Run();return;}
 if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}
 if(args.Contains("--flora")){BotanyTests.Run();return;}
+if(args.Contains("--breeding")){BreedingTests.Run();return;}
 if(args.Contains("--pond")){FishingTests.Run();return;}
 if(args.Contains("--brunnen")){WellSupplyTests.Run();return;}
 if(args.Contains("--verbund")){TradeLinkTests.Run();return;}
@@ -51,6 +52,7 @@ WorldDecisionTests.Run().GetAwaiter().GetResult();
 LogisticsTests.Run();
 ContentTests.Run();
 BotanyTests.Run();
+BreedingTests.Run();
 ClockTests.Run();
 VillageTests.Run();
 PriceTests.Run();

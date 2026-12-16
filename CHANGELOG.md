@@ -8,6 +8,7 @@
 
 **In Entwicklung** · [Prüfnachweise](docs/Weitental2/Tests31)
 
+- Eigene Saat behält ihre Herkunft bis zur Ernte. Bei Trockenstress zählt der tatsächliche Verlust der jeweiligen Linie. Die Zuchtwerkzeuge sind noch in Arbeit.
 - Auf einem neuen Hof führt dich **Weg zeigen** vom ersten Beet bis zum Verkauf. Du kannst jederzeit frei spielen. Die Hofsuche findet auch Stammkunden und die Hofchronik.
 - Im Hofbuch zeigt die Hofchronik Verkäufe, Auszeichnungen und Jahresseiten. Regelmäßige Einkäufe bringen einen eigenen Treuebonus am Stand und auf der Dorfrunde.
 - Im **Hofbuch → Wirkungskette** lässt sich verfolgen, wie ausbleibender Regen den Brunnen, die Ernte und die Kundengebote verändert. Du kannst direkt von dort eine Lieferung prüfen und abbrechen.
