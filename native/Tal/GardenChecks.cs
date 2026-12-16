@@ -406,7 +406,7 @@ public partial class Main
         Must(footprint==World.WetRadius&&paused.IsEqualApprox(station.FirstDrop),"Pausierter Strahl");
         int clean=V.Player.SoilMarks;
         V.Cancel();World.Display(V,.01f,false);
-        Must(V.Player.SoilMarks==clean,"Kein Arbeitsfleck beim Abbruch");
+        Must(V.Player.SoilMarks==clean&&World.WaterMark(glass)==0,"Kein Arbeitsfleck beim Abbruch");
         Must(w.Can==can&&w.Total==total&&station.Specks==0&&World.WetOpacity==0&&tile.Soil.Moisture==25,"Abbruch");
         Must(V.Irrigate(glass.At,glass.At,required).Ok,"Zweiter Anlauf");
         Midway();
@@ -439,6 +439,16 @@ public partial class Main
         for(int i=0;i<35;i++)World.Display(V,.1f,false);
         Must(World.Droop(glass)==0&&World.WetOpacity==0&&World.Slide(glass.Id)==0&&World.Actor(V.Player).Specks==0&&
              !V.Irrigate(glass.At,glass.At,required).Ok&&w.Total==total+required,"Erholung oder Doppelbuchung");
+        float blot=World.WaterMark(glass);
+        Must(blot>.88f,"Sickerstelle muss nach der Oberflächenwelle sichtbar bleiben");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));World.MorningView(V);World.Display(V,0,false);
+        tile=V.F.Find(glass.Id)!;
+        Must(Mathf.IsEqualApprox(World.WaterMark(glass),blot)&&V.S.Water.Total==total+required,"Gießspur nach Laden");
+        var now=V.F.Minutes;
+        V.F.Minutes+=114;World.Display(V,0,false);
+        Must(World.WaterMark(glass)==0&&tile.Soil.Moisture==60,"Nur Oberflächenspur abtrocknen");
+        V.F.Minutes=now;World.Display(V,0,false);
+        GD.Print("OK GIESSFLECK · unter Glas nach Laden, mit der Hofzeit abgetrocknet, Vorrat und Feuchte erhalten");
         Must(V.ConsultBed(tile.Id) is {CanPour:false} advice&&advice.Next.Contains("Nicht gießen")&&
             V.History(tile)?.Care is {Litres:3.5m},"Pflanzenrat nach dem Gießen");
         GD.Print("OK VERSICKERN · Strahlkontakt, Teilmenge, Pause, Abbruch, Laden und Einziehen am selben Boden");

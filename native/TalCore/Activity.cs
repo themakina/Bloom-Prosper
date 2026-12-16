@@ -409,7 +409,7 @@ public sealed partial class Valley
         if(j.Tool=="save_seed")return TakeSeed(b);
         if(j.Tool=="water"){
             decimal litres=S.Water.Give(b,j.WaterTarget,j.DoseLitres,Diary.Trials);
-            if(litres>0)PlantState(b).Record(new(F.Day,"water",litres));
+            if(litres>0)PlantState(b).Record(new(F.Day,"water",litres){Minute=Math.Min(1439,(int)F.Minutes)});
             return litres>0?Yes($"{Measures.Show(litres,Unit.Litre)} gegossen"+(Game.Wet(b)?"":$" · noch {Measures.Show(Irrigation.Missing(b),Unit.Litre)} bis zum Bedarf")):No("Kein Wasser verfügbar oder Boden feucht.");
         }
         if(j.Tool=="weed"&&!b.Weed)return No("Kein Unkraut mehr vorhanden.");

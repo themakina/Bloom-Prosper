@@ -31,13 +31,25 @@ public sealed record Observation(int Day,int Water,int Vigor,int Stress,int Dama
 
 public sealed record CareNote(int Day,string Tool,decimal Litres=0)
 {
-    internal bool Valid(int start,int day)=>Day>=start&&Day<=day&&(Tool switch{
+    // Old entries retain their known day without guessing a time.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Minute {get;init;}
+    // Visible surface water is a projection. The storage and consumption
+    // calculations use only the measured soil reservoir.
+    public float SurfaceWater(int day,double minutes){
+        if(Tool!="water"||Day!=day||Minute is not int at||at>minutes)return 0;
+        float duration=24+32*MathF.Sqrt((float)Litres);
+        float t=Math.Clamp(((int)minutes-at)/duration,0,1);
+        return 1-t*t*(3-2*t);
+    }
+    internal bool Valid(int start,int day)=>Day>=start&&Day<=day&&
+        (Minute==null||Tool=="water"&&Minute is >=0 and <1440)&&(Tool switch{
         "water" or "tank"=>Measures.Fits(Litres,Unit.Litre,0.01m,10m),
         "sow" or "weed" or "feed" or "nurse"=>Litres==0,
         _=>false
     });
     public string Describe(int day){
         string when=Day==day?"heute":Day==day-1?"gestern":$"vor {day-Day} Tagen";
+        if(Minute is int at)when+=$" um {at/60:00}:{at%60:00}";
         string how=Tool switch{
             "water"=>"Gießkanne","tank"=>"Regenstation","sow"=>"Aussaat","weed"=>"Gejätet",
             "feed"=>"Kompost gegeben",_=>"Befall behandelt"
@@ -97,7 +109,8 @@ public sealed class Habitat
            Beds==null||Seeds==null||Pruned==null||Beds.Count>state.Farm.Tiles.Count)return false;
         foreach(var (id,r) in Beds)
             if(r==null||string.IsNullOrEmpty(r.Crop)||state.Farm.Find(id) is not {} bed||bed.Crop!=r.Crop||
-                !Valley.ValidShoots(bed,r.Shoots)||!r.Valid(state.Farm.Day))return false;
+                !Valley.ValidShoots(bed,r.Shoots)||!r.Valid(state.Farm.Day)||
+                r.LastWater is {Minute:int at} dose&&dose.Day==state.Farm.Day&&at>state.Farm.Minutes)return false;
         return Seeds.All(x=>Valley.Content.Crop(x.Key)&&x.Value!=null&&x.Value.Count>0&&x.Value.Count<=100_000_000&&
             x.Value.TotalGrade>=0&&x.Value.TotalGrade<=2*x.Value.Count)&&
             Pruned.All(x=>x.Value>=1&&x.Value<=state.Farm.Day&&state.Trees.Any(t=>t.Id==x.Key));

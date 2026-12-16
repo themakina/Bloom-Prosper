@@ -541,7 +541,9 @@ static class HallTests
         Check(v.ConstructionPlan(yard).Parts.All(p=>p.Home==p.Need&&p.Staged==0),"Rückweg");
         Accept(v.MoveParts(v.QuoteTransfer(id)));Wait(v,()=>v.PendingPurchase?.OnBoard>0);v=Reload(v);Drain(v);
         Accept(v.Assemble(id));Drain(v);v=Reload(v);
-        Check(v.By(id)==plan with{Id=id}&&v.F.Money==500-c.Materials&&rows.All(r=>v.InStore(r.Key)==0)&&
+        // A multi-day site acquires its building date on the final installation.
+        int completed=v.F.Day==1?0:v.F.Day;
+        Check(v.By(id)==plan with{Id=id,BuiltDay=completed}&&v.F.Money==500-c.Materials&&rows.All(r=>v.InStore(r.Key)==0)&&
             (kind!="shed"||v.Capacity==capacity+40),"Fertigstellung "+kind);
     }
 }

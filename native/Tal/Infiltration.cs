@@ -72,6 +72,8 @@ public static partial class Crops
             uniform sampler2D organic_normal : hint_normal, repeat_enable, filter_linear_mipmap;
             uniform sampler2D organic_rough : repeat_enable, filter_linear_mipmap;
             uniform sampler2D living_soil : repeat_disable, filter_linear;
+            uniform sampler2D treatment : repeat_disable, filter_nearest;
+            varying flat vec4 work_mark;
             """+SurfaceSet.Detail+"""
             uniform vec4 tone;
             uniform vec3 moisture;
@@ -79,6 +81,8 @@ public static partial class Crops
             varying vec2 grain;
             void vertex(){
                 local=VERTEX;
+                ivec2 root=clamp(ivec2(floor(MODEL_MATRIX[3].xz+36.0001)),ivec2(0),ivec2(71));
+                work_mark=texelFetch(treatment,root,0);
                 grain=(MODEL_MATRIX*vec4(VERTEX,1.)).xz*1.07;
             }
             void fragment(){
@@ -128,7 +132,11 @@ public static partial class Crops
                 // retains a powdery scattering layer longer than the trough.
                 float reservoir=clamp(.41*slope+.24*coarse+.19*pores+.38*(1.-height)+.09*(1.-cavities),0.,1.);
                 float litter=clay*smoothstep(.45,.86,humus+.19*shoulder+.29*mulch+.18*pores)*.72;
-                float water=moisture.x;
+                float area=work_mark.g*1.275;
+                float edge=length(local.xz*vec2(1.11,.86))+.115*(coarse-.53)+.057*(pores-.58);
+                float seep=work_mark.r*(1.-smoothstep(.59*area,.039+area,edge))*clay;
+                float water=clamp(moisture.x+.01*work_mark.a+seep*.33,0.,1.);
+                litter=mix(litter,.91,work_mark.b*clay*smoothstep(.22,.74,pores)*.72);
                 float dew=smoothstep(.19,.89,water*(.74+.66*reservoir));
                 float pool=smoothstep(.56,.96,water)*smoothstep(.65,.93,reservoir)*rim*clay;
                 float dust=(1.-smoothstep(.05,.46,water))*(.33+.67*crest)*clay;
@@ -142,6 +150,7 @@ public static partial class Crops
                 pigment=mix(pigment,texture(organic_colour,organic).rgb,litter);
                 pigment*=mix(tone.rgb,vec3(1.),.38+.24*height+.14*crest);
                 pigment*=mix(vec3(1.),vec3(.75,.74,.71),dew);
+                pigment*=1.-seep*(.38-.12*crest)-.13*work_mark.b*clay;
                 pigment*=vec3(1.09,1.015,.96)*(.87+.32*height);
                 pigment=mix(pigment,vec3(.53,.392,.267)*(OUTPUT_IS_SRGB?1.:.32),dust*.28);
                 vec3 tinted=OUTPUT_IS_SRGB?COLOR.rgb:pow(COLOR.rgb,vec3(2.2));
@@ -156,7 +165,7 @@ public static partial class Crops
                 slopes*=mix(.72,1.,smoothstep(.096,.78,grazing));
                 NORMAL_MAP=.5+.5*normalize(vec3(slopes,sqrt(max(.165,1.-dot(slopes,slopes)))));
                 NORMAL_MAP_DEPTH=mix(.25,.683,clay)*(1.-pool*.86);
-                ROUGHNESS=clamp(moisture.y*.64+.38*mix(rough,mulch,litter)+dust*.11+.18*straw,.46,.99)-pool*.21;
+                ROUGHNESS=clamp(moisture.y*.64+.38*mix(rough,mulch,litter)+dust*.11+.18*straw,.46,.99)-pool*.21-seep*.094;
                 SPECULAR=clamp(moisture.z*.75+.06*dew+.12*pool-.13*straw,.06,.42);
                 AO=clamp(.83+.16*crest+.19*pebble+.11*pores,.4,1.)*mix(1.,.43+.57*cavities,clay);
                 AO_LIGHT_AFFECT=.19;
@@ -166,6 +175,7 @@ public static partial class Crops
         Loam.Bind(skin,"soil");
         SurfaceSet.Load("brown_mud_leaves_01").Bind(skin,"organic");
         skin.SetShaderParameter("living_soil",WindField.Soil());
+        skin.SetShaderParameter("treatment",WindField.SurfaceWork());
         var c=coat.AlbedoColor;
         skin.SetShaderParameter("tone",new Vector4(c.R,c.G,c.B,1));
         skin.SetShaderParameter("moisture",new Vector3(band*.01f,coat.Roughness,coat.MetallicSpecular));
@@ -177,6 +187,7 @@ public partial class WorldView
 {
     // One transient wet edge on the existing furrow mesh. The simulation owns
     // moisture and the can. Only the completed dose changes the shared topcoat.
+    internal float WaterMark(Site site)=>windMap.Stain(site);
     int wetBed;
     decimal wetBefore;
     float soakFrom=-1;

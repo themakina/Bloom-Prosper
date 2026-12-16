@@ -45,6 +45,18 @@ static class PrecisionTests
         field=fine.F.Find(plot.Id)!;
         Check(field.Soil.Centilitres==5&&fine.ConsultBed(field.Id)!.Missing==4.25m&&
             fine.History(field)!.LastWater?.Litres==.25m,"Rest und letzte Pflege nach Laden");
+        var note=fine.History(field)!.LastWater!;
+        Check(note.Minute!=null&&note.SurfaceWater(fine.F.Day,fine.F.Minutes)>.9f&&
+            note.SurfaceWater(fine.F.Day,fine.F.Minutes+60)==0&&note.SurfaceWater(fine.F.Day+1,0)==0&&
+            fine.ConsultBed(field.Id)!.Trend.Contains("4,25"),"Gießstelle und Restbedarf");
+        var invalid=ValleyStore.Decode(saved);
+        var track=invalid.History(invalid.F.Find(field.Id)!)!;
+        track.Care=note with{Minute=(int)invalid.F.Minutes+1};Reject(invalid);
+        track.Care=note with{Minute=-1};Reject(invalid);
+        track.Care=note with{Minute=null};
+        Check(ValleyStore.Decode(ValleyStore.Encode(invalid)).History(field)!.LastWater!.SurfaceWater(fine.F.Day,fine.F.Minutes)==0,
+            "Keine erfundene Uhrzeit bei alten Gießvermerken");
+        Console.WriteLine("OK GIESSZEIT · Teilgabe, abtrocknende Oberfläche, Restbedarf, Altstand und Zukunftsprüfung");
         var route=fine.S.Water.Preview(field,null,5.75m);
         Check(route.Before==2.5m&&route.After==60&&route.CanAfter==6&&route.Runoff==0,"Zweite Vorschau");
         Good(fine.Irrigate(a,a,5.75m));fine.Cancel();

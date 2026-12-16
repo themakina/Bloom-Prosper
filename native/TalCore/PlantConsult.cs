@@ -70,7 +70,7 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
             Has("wasser","waess","giess","gegoss","gepfleg","pflege","zuletzt","verlauf","liter"," ml"," l "))return BedTopic.Care;
         if(Has("haeng","welk","schlapp","matt","blaett","krank","stress","gelb","befall","gesund"))
             return BedTopic.Symptoms;
-        if(Has("wasser","waess","giess","gegoss","regen","trocken","nass","feucht","durst","liter","kanne"))
+        if(Has("wasser","waess","giess","gegoss","regen","trocken","nass","feucht","dunkle erde","dunkel","giessstelle","pfuetze","durst","liter","kanne"))
             return BedTopic.Water;
         if(Has("braucht","fehlt"))return BedTopic.Symptoms;
         if(Has("pflege","gemacht","verlauf","behandel","zuletzt"))return BedTopic.Care;
@@ -110,7 +110,11 @@ public sealed partial class Valley
         string observation=$"Bodenfeuchte {wet} % · Bedarf ab {goal} % · Wiese {stock.OpenGround} %";
         string last=history?.Care?.Describe(F.Day)??"Keine Pflege aufgezeichnet";
         string lastWater=history?.LastWater is {} saved?"Letzte Wassergabe · "+saved.Describe(F.Day):"Keine Wassergabe für diese Kultur aufgezeichnet";
-        string trend=history?.Days.LastOrDefault() is {} prior
+        bool fresh=history?.LastWater?.SurfaceWater(F.Day,F.Minutes)>.18f;
+        string trend=fresh?gap>0
+            ?$"Trotz der dunklen Gießstelle fehlen der Wurzelzone noch {Measures.Show(gap,Unit.Litre)}."
+            :"Die Gießstelle trocknet an der Oberfläche ab. Der Boden hat noch genug Wasser.":
+            history?.Days.LastOrDefault() is {} prior
             ?$"Feuchte an Tag {prior.Day} bei der Tagesmessung {prior.Water} %, jetzt {wet} %."
             :"Für den Vergleich fehlt noch die erste Tagesmessung.";
         var flags=sample.Causes;

@@ -36,9 +36,54 @@ internal sealed class WindField
         material.SetShaderParameter("habitat",Map());
     }
 
+    // Packed once for all beds, indexed by the root of their 2 m plot.
+    // R is the remaining visible stain, G the footprint, B compost and
+    // A the sub-percent remainder. No frame-rate-dependent drying.
+    readonly byte[] work=new byte[Span*Span*4];
+    readonly byte[] previousWork=new byte[Span*Span*4];
+    int lastRevision=-1,minute=-1,day=-1;
+    static ImageTexture? treatment;
+    internal static ImageTexture SurfaceWork(){
+        if(treatment!=null)return treatment;
+        using var img=Image.CreateEmpty(Span,Span,false,Image.Format.Rgba8);
+        img.Fill(new(0,0,0,0));
+        return treatment=ImageTexture.CreateFromImage(img);
+    }
+    static int WorkIndex(Site bed){
+        int x=Math.Clamp((int)Math.Floor(bed.X+.0001)+36,0,Span-1);
+        int z=Math.Clamp((int)Math.Floor(bed.Z+.0001)+36,0,Span-1);
+        return (z*Span+x)*4;
+    }
+    internal float Stain(Site bed)=>work[WorkIndex(bed)]/255f;
+    void PlotCare(Valley v){
+        int stamp=(int)v.F.Minutes;
+        if(lastRevision==v.Revision&&stamp==minute&&day==v.F.Day)return;
+        bool first=lastRevision<0;
+        lastRevision=v.Revision;minute=stamp;day=v.F.Day;
+        Array.Clear(work);
+        foreach(var tile in v.F.Tiles){
+            var water=v.History(tile)?.LastWater;
+            float fresh=water?.SurfaceWater(day,minute)??0;
+            if(fresh==0&&!tile.Feed&&tile.Soil.Centilitres==0)continue;
+            if(v.By(tile.Id) is not {} bed)continue;
+            int k=WorkIndex(bed);
+            if(fresh>0&&water!=null){
+                float spread=.046f+.31f*MathF.Sqrt((float)water.Litres)+.13f*(1-fresh);
+                work[k]=(byte)Mathf.Round(255*fresh);
+                work[k+1]=(byte)Math.Min(255,Mathf.Round(200*spread));
+            }
+            work[k+2]=tile.Feed?(byte)255:(byte)0;
+            work[k+3]=(byte)Mathf.Round(tile.Soil.Centilitres*25.5f);
+        }
+        if(!first&&work.AsSpan().SequenceEqual(previousWork))return;
+        work.CopyTo(previousWork,0);
+        using var map=Image.CreateFromData(Span,Span,false,Image.Format.Rgba8,work);
+        SurfaceWork().Update(map);
+    }
     readonly SurfaceHistory finishes=new();
     public void Begin(Valley v,float time)
     {
+        PlotCare(v);
         var wind=v.Airflow;
         RenderingServer.GlobalShaderParameterSet("bp_wind",new Vector4(wind.X,wind.Z,wind.Speed,time));
         float fraction=(v.F.Date-1+(float)v.F.Minutes/1440)/v.F.Options.Length;
