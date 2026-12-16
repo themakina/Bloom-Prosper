@@ -75,19 +75,32 @@ internal static partial class Haven
         public void Update(){if(maps.Poll()&&maps.Ready)Refresh();}
         public bool Ready=>maps.Ready;
     }
-    static DetailPair? lawn,bark,road;
-    static DetailPair Turf=>lawn??=new(Select("Textur","Gras"));
-    static DetailPair Trunk=>bark??=new(Select("Textur","Holz","Rinde"));
-    static DetailPair Gravel=>road??=new(Select("Textur","Stein","Kies"));
-    internal static void Road(ShaderMaterial target)=>Gravel.Bind(target,"road");
-    internal static void Ground(ShaderMaterial target)=>Turf.Bind(target,"sod");
-    internal static void Bark(ShaderMaterial target)=>Trunk.Bind(target,"bark");
-    internal static bool Fine=>Turf.Ready&&Trunk.Ready&&Gravel.Ready;
+    // Each material which has both a low and high pair in the catalogue
+    // shares one streaming request, including bindings added after a profile change.
+    static readonly Dictionary<string,DetailPair> pairs=[];
+    static bool fineMaps;
+    internal static void Bind(string id,ShaderMaterial target,string slot){
+        if(!pairs.TryGetValue(id,out var pair)){
+            var entry=ById(id);
+            if(!entry.Maps.Contains("diff_1k")||!entry.Maps.Contains("nor_gl_1k")||
+               !entry.Maps.Contains("diff_2k")||!entry.Maps.Contains("nor_gl_2k")){
+                SurfaceSet.Load(id).Bind(target,slot);
+                return;
+            }
+            pairs.Add(id,pair=new DetailPair(entry));
+            pair.Quality(fineMaps);
+        }
+        pair.Bind(target,slot);
+    }
+    internal static void Road(ShaderMaterial target)=>Bind(Id("Stein","Kies"),target,"road");
+    internal static void Ground(ShaderMaterial target)=>Bind(Id("Gras"),target,"sod");
+    internal static void Bark(ShaderMaterial target)=>Bind(Id("Holz","Rinde"),target,"bark");
+    internal static bool Fine=>fineMaps&&pairs.Count>0&&pairs.Values.All(p=>p.Ready);
     internal static void Quality(int texture,int detail){
         var adapter=RenderingServer.GetVideoAdapterType();
         bool shared=adapter==RenderingDevice.DeviceType.IntegratedGpu||adapter==RenderingDevice.DeviceType.Cpu;
-        bool enabled=texture>=(shared?3:2)&&detail>0;
-        Turf.Quality(enabled);Trunk.Quality(enabled);Gravel.Quality(enabled);
+        fineMaps=texture>=(shared?3:2)&&detail>0;
+        foreach(var pair in pairs.Values)pair.Quality(fineMaps);
     }
-    internal static void Poll(){lawn?.Update();bark?.Update();road?.Update();}
+    internal static void Poll(){foreach(var pair in pairs.Values)pair.Update();}
 }

@@ -7,6 +7,7 @@ public static partial class Architecture
     // Diffuse scans are normalised to their measured mean so that paint colours
     // survive the material change. Rain darkens unsealed surfaces preferentially.
     static readonly Dictionary<Coat,(string Scan,Vector3 Mean,float Amount,float Strength)> coatings=new(){
+        [Coat.Run]=(Haven.Id("Erde","Auslauf"),new(.209f,.143f,.073f),.98f,.95f),
         [Coat.Slate]=(Haven.Id("Stein","Dach","bewittert"),new(.563f,.523f,.459f),.88f,.76f),
         [Coat.Siding]=(Haven.Id("Holz","Schalung"),new(.297f,.239f,.196f),.91f,.8f),
         [Coat.HallFloor]=(Haven.Id("Stein","Boden","Halle"),new(.201f,.188f,.176f),.67f,.66f),
@@ -44,6 +45,7 @@ public static partial class Architecture
         uniform float absorption;
         uniform bool paving_slab=false;
         uniform bool paint_peels=false;
+        uniform bool poultry=false;
         uniform bool slate=false;
         #ifdef STONE
         uniform sampler2D layer_occlusion : repeat_enable, filter_linear_mipmap;
@@ -94,6 +96,25 @@ public static partial class Architecture
                 rough=mix(rough,texture(layer_rough,other).r,blend*.71);
             }
             #ifdef STONE
+            if(poultry){
+                // Local metres keep the sheltered end and drip line under
+                // the eave, even on a turned or relocated house.
+                vec2 floor_pos=UV*2.3;
+                float gutter=1.-smoothstep(.016,.16,abs(floor_pos.y+.641+.026*(xy.g-.5)));
+                float trail=1.-smoothstep(.12,.49,abs(floor_pos.x+.13*sin(floor_pos.y*3.1)));
+                float grit=texture(layer_relief,uv.yx*1.17+.24).r;
+                float sheltered=1.-smoothstep(-.86,-.64,floor_pos.y);
+                float compaction=trail*smoothstep(-.73,.14,floor_pos.y);
+                float pool=clamp(.65-height+.21*(grit-.5)+.19*compaction+.31*gutter,0.,1.);
+                float dew=film_water*smoothstep(.07,.38,pool)*(1.-sheltered);
+                body*=.88+.23*grit+.18*shade-.17*dew;
+                body=mix(body,vec3(.194,.153,.102)*grain,.29*compaction);
+                body*=1.-.33*sheltered;
+                wet=clamp(wet*(1.-.78*sheltered)+.39*dew,0.,1.);
+                rough=mix(rough,.067,dew);
+                xy=mix(xy,vec2(.5),dew*.74);
+                film*=1.-sheltered;
+            }
             if(paint_peels){
                 float bare=smoothstep(.57,.74,.36*joint+.23*rough+.32*grain.g+.23*history.r+.23*footing);
                 body=mix(body,vec3(.645,.558,.464)*grain,.75*bare);
@@ -399,12 +420,13 @@ public static partial class Architecture
         if(type==Coat.Terracotta)return materials[type]=Haven.Model(Haven.Prop.Pot).Parts.Single().Mesh.SurfaceGetMaterial(0);
         if(coatings.TryGetValue(type,out var finish)){
             bool wood=type==Coat.Timber||type==Coat.Joinery;
-            var shared=wood?(woodFinish??=new Shader{Code="#define TIMBER\n"+CladdingCode}):type is Coat.Flagstone or Coat.Brick or Coat.HallFloor or Coat.Slate or Coat.Siding
+            var shared=wood?(woodFinish??=new Shader{Code="#define TIMBER\n"+CladdingCode}):type is Coat.Flagstone or Coat.Brick or Coat.HallFloor or Coat.Slate or Coat.Siding or Coat.Run
                 ?(paving??=new Shader{Code="#define STONE\n"+CladdingCode})
                 :(plaster??=new Shader{Code=CladdingCode});
             var paint=new ShaderMaterial{Shader=shared,ResourceName=finish.Scan};
             SurfaceHistory.Bind(paint);
-            SurfaceSet.Load(finish.Scan).Bind(paint,"layer");
+            Haven.Bind(finish.Scan,paint,"layer");
+            paint.SetShaderParameter("poultry",type==Coat.Run);
             if(wood)Haven.Get("Holz","*","bewittert").Bind(paint,"patina");
             paint.SetShaderParameter("paving_slab",type is Coat.HallFloor or Coat.Asphalt);
             paint.SetShaderParameter("paint_peels",type==Coat.Siding);
@@ -413,7 +435,7 @@ public static partial class Architecture
             paint.SetShaderParameter("strength",finish.Amount);
             paint.SetShaderParameter("relief",finish.Strength);
             paint.SetShaderParameter("absorption",type switch {
-                Coat.Timber=>.95f,Coat.Joinery=>.61f,Coat.Flagstone=>.27f,Coat.Tile=>.36f,_=>.7f });
+                Coat.Run=>.42f,Coat.Timber=>.95f,Coat.Joinery=>.61f,Coat.Flagstone=>.27f,Coat.Tile=>.36f,_=>.7f });
             return materials[type]=paint;
         }
         if(type is Coat.Glass or Coat.Pane){

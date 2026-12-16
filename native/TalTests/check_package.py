@@ -33,13 +33,13 @@ def catalogue():
 def surface_inventory():
     root = Path(__file__).parents[1]
     ids = {key:maps for key,(kind,maps) in catalogue().items() if kind=="Textur"}
-    require(len(ids)>=29, "Oberflächenquellen")
+    require(len(ids)>=30, "Oberflächenquellen")
     expected = set()
     for key,maps in ids.items():
         roles = {m.rsplit("_",1)[0] for m in maps}
         require({"col" if key=="fine_grained_wood" else "diff","nor_gl","rough"}<=roles, "PBR-Kanäle "+key)
         if key in {"mixed_stone_tiles","farm_soil","red_bricks_04","cobblestone_floor_05",
-                   "hangar_concrete_floor","roof_slates_02","weathered_plank_siding","gravel_road"}:
+                   "hangar_concrete_floor","roof_slates_02","weathered_plank_siding","gravel_road","mud_forest"}:
             require({"ao","disp"}<=roles, "Höhe und Umgebungsverdeckung "+key)
         for channel in maps:
             require(re.fullmatch(r"(diff|col|nor_gl|rough|ao|disp|alpha)_[1248]k", channel), "Kanal "+key)
@@ -56,6 +56,8 @@ def surface_inventory():
         normal = "_nor_gl_" in texture.name
         require("mipmaps/generate=true" in params and "compress/mode=2" in params
                 and f"compress/normal_map={int(normal)}" in params, "Importparameter "+texture.name)
+    for key in ("mud_forest", "rough_wood", "leafy_grass"):
+        require({"diff_1k","diff_2k","nor_gl_1k","nor_gl_2k"}<=set(ids[key]), "Nahstufen "+key)
     print("OK Materialquellen ·", len(ids), "CC0-Sätze mit Import, Kanalbelegung und eindeutigen Daten")
     return textures
 

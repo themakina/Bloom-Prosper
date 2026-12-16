@@ -60,9 +60,11 @@ public partial class Main
             var building=(MeshInstance3D)Architecture.Model(kind);
             try{
                 var mesh=building.Mesh;
-                int roof=0,panes=0,metal=0;
+                int roof=0,panes=0,metal=0,runs=0;
                 for(int i=0;i<mesh.GetSurfaceCount();i++){
                     var material=mesh.SurfaceGetMaterial(i);
+                    if(material.ResourceName=="mud_forest"&&material is ShaderMaterial loam&&
+                       loam.GetShaderParameter("poultry").AsBool()&&loam.GetShaderParameter("layer_relief").As<Texture2D>()!=null)runs++;
                     if(material.ResourceName=="Beschläge und Zink"){metal++;continue;}
                     bool clay=material.ResourceName==(kind is "hut" or "coop"?"roof_slates_02":"clay_roof_tiles_02");
                     if(!clay&&material.ResourceName is not ("Klarglas" or "Fenster"))continue;
@@ -77,7 +79,7 @@ public partial class Main
                     if(clay)roof=vertices.Length;
                     else panes++;
                 }
-                Must(panes>0&&metal==1&&(kind is "house" or "glass"||roof>=3000),
+                Must(runs==(kind=="coop"?1:0)&&panes>0&&metal==1&&(kind is "house" or "glass"||roof>=3000),
                     $"Bauteile {kind} · {panes} Glas · {metal} Metall · {roof} Dachpunkte");
             }finally{building.Free();}
         }
@@ -131,8 +133,8 @@ public partial class Main
         Must(Haven.Get("Holz","Fenster","bewittert")!=Haven.Get("Holz","Fenster")
             &&Haven.Get("Stein","Boden","Halle")!=Haven.Get("Stein","Boden","Dorf")
             &&Haven.Get("Metall","Regal")==Haven.Get("Metall"),"Witterung, Standort und Rückfall");
-        GD.Print("OK MATERIALKATALOG · 29 Textursätze, sieben Modelle, drei Himmelskarten und kontextabhängige Auswahl");
-        Must(files.Count==113&&files.Count(x=>x.EndsWith("_2k.jpg"))==26&&
+        GD.Print("OK MATERIALKATALOG · 30 Textursätze, sieben Modelle, drei Himmelskarten und kontextabhängige Auswahl");
+        Must(files.Count==124&&files.Count(x=>x.EndsWith("_2k.jpg"))==32&&
             files.Count(x=>x.EndsWith("_4k.jpg"))==1,"Nahmaterialien und Fugen");
         var plot=new Site(1,"bed",new(0,0),0,0);
         var sidePlot=new Site(2,"bed",new(2,0),0,0);

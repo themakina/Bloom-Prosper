@@ -233,7 +233,7 @@ public partial class Person
         """}};
         Haven.Get("Textil","Kleidung").Bind(cloth,"denim");
         Haven.Get("Textil").Bind(cloth,"cotton");
-        Haven.Get("Holz").Bind(cloth,"wood");
+        Haven.Bind(Haven.Id("Holz"),cloth,"wood");
         cloth.SetShaderParameter("earth_colour",Haven.Get("Erde").Colour);
         Haven.Get("Metall").Bind(cloth,"steel");
         return cloth;

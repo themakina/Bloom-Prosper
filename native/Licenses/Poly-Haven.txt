@@ -28,6 +28,8 @@ https://polyhaven.com/a/denim_fabric
 
 eye-candy.xyz
 https://polyhaven.com/a/forest_floor
+mud_forest · 1K und 2K diff, nor_gl, dazu 1K rough, ao und disp
+https://polyhaven.com/a/mud_forest
 
 Dimitrios Savva und Rico Cilliers
 https://polyhaven.com/a/weathered_brown_planks
@@ -67,7 +69,7 @@ https://polyhaven.com/a/sand_01
 colormass und Rico Cilliers · 1K diff, nor_gl und rough
 https://polyhaven.com/a/cotton_jersey
 
-grass_ground und bark_brown_02 enthalten zusätzlich diff und nor_gl in 2K.
+grass_ground, leafy_grass, rough_wood und bark_brown_02 enthalten zusätzlich diff und nor_gl in 2K.
 Die Zuordnungen stehen im in das Spiel eingebetteten Katalog.
 Himmelslicht
 Greg Zaal · Kloofendal · 2K RGBE, 360° ohne Gelände

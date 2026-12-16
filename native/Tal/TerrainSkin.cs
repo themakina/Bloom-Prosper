@@ -232,7 +232,7 @@ public partial class Landscape
         GardenReflection.Bind(material);
         material.SetShaderParameter("loam",Haven.Get("Erde").Colour);
         Haven.Ground(material);
-        Haven.Get("Gras","Wiese").Bind(material,"meadow");
+        Haven.Bind(Haven.Id("Gras","Wiese"),material,"meadow");
         Haven.Get("Erde","Laub").Bind(material,"litter");
     }
 

@@ -512,44 +512,40 @@ public static class Lanes
 
     static ShaderMaterial Oak()
     {
-        const int n=128;
-        var data=new byte[n*n*4];var rng=new Random(316);
-        for(int z=0;z<n;z++){
-            float phase=Tau*z/n;
-            for(int x=0;x<n;x++){
-                float t=Tau*x/n;
-                float ring=phase+.04f*Sin(t*2+phase*3)+.027f*Sin(t+phase);
-                byte tone=(byte)(223+14*Sin(ring*23)+8*Sin(ring*39)+rng.Next(-9,9));
-                int p=(z*n+x)*4;
-                data[p]=data[p+1]=data[p+2]=tone;data[p+3]=255;
-            }
-        }
         var oakSurface=new ShaderMaterial{Shader=new Shader{Code="""
             shader_type spatial;
             render_mode diffuse_burley, specular_schlick_ggx;
             global uniform vec4 bp_weather;
             global uniform vec4 bp_air;
-            uniform sampler2D rings : repeat_enable,filter_linear_mipmap_anisotropic;
+            uniform sampler2D wood_colour : repeat_enable,filter_linear_mipmap_anisotropic;
+            uniform sampler2D wood_normal : repeat_enable,filter_linear_mipmap_anisotropic;
+            uniform sampler2D wood_rough : repeat_enable,filter_linear_mipmap;
+            """+SurfaceSet.Detail+"""
             varying float level;
             void vertex(){
                 level=VERTEX.y;
                 UV+=fract(MODEL_MATRIX[3].xz*vec2(.738,.411));
             }
             void fragment(){
-                float grain=texture(rings,UV).r;
                 float bolt=1.-smoothstep(.018,.064,abs(COLOR.r-COLOR.b));
                 float above=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
                 float base=1.-smoothstep(.025,.25,level);
+                vec2 uv=UV*vec2(.81,.93);
+                vec3 grain=clamp(texture(wood_colour,uv).rgb/vec3(.417,.383,.341),vec3(.19),vec3(1.71));
+                float grain_rough=texture(wood_rough,uv).r;
                 float film=bp_air.y*(.36+.44*above+.17*base);
-                vec3 albedo=COLOR.rgb*mix(grain,1.,bolt)*(1.-base*.23);
+                vec3 albedo=COLOR.rgb*mix(vec3(1.),grain,.79*(1.-bolt))*(1.-base*.23);
                 albedo*=1.-(.37-.28*bolt)*film;
+                albedo=mix(albedo,vec3(.794,.822,.883),above*bp_weather.z*.86);
                 ALBEDO=OUTPUT_IS_SRGB?albedo:pow(albedo,vec3(2.2));
                 METALLIC=.61*bolt;
-                ROUGHNESS=mix(.91-.16*grain,.42,bolt)-film*(.21+.12*above);
+                ROUGHNESS=mix(.37+.52*grain_rough,.42,bolt)-film*(.21+.12*above);
                 SPECULAR=.21+.13*film+.17*bolt;
+                vec2 slope=texture(wood_normal,uv).rg*2.-1.;
+                NORMAL=surface_normal(VERTEX,NORMAL,uv,slope,(1.-bolt)*.79*detail_weight(length(VERTEX)));
             }
             """}};
-        oakSurface.SetShaderParameter("rings",Repeat(data,n));
+        Haven.Bind(Haven.Id("Holz"),oakSurface,"wood");
         return oakSurface;
     }
 

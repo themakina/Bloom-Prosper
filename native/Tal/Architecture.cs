@@ -81,7 +81,7 @@ public static partial class Architecture
         return model;
     }
 
-    enum Coat { Lime, Timber, Iron, Glass, Mineral, Pane, Linen, Brick, Tile, Joinery, Flagstone, Canvas, Stoneware, Herb, RiverStone, Terracotta, Slate, Siding, HallFloor, Asphalt }
+    enum Coat { Lime, Timber, Iron, Glass, Mineral, Pane, Linen, Brick, Tile, Joinery, Flagstone, Canvas, Stoneware, Herb, RiverStone, Terracotta, Slate, Siding, HallFloor, Asphalt, Run }
     sealed class Batch
     {
         public readonly List<Vector3> position=[],normal=[];
@@ -160,6 +160,7 @@ public static partial class Architecture
             int i=s.position.Count;
             // Mortar courses keep the same height over the triangular gable.
             Vector2 UV(Vector3 q,Vector2 flat)=>coat switch{
+                Coat.Run=>new(q.X/2.3f,q.Z/2.3f),
                 Coat.Brick=>new(q.X*.4f,-q.Y*.4f),
                 Coat.Siding=>new(q.X*.637f,-q.Y*.637f),
                 Coat.HallFloor when Math.Abs(outside.Y)>.001f=>new(q.X*.5f,q.Z*.5f),
@@ -761,6 +762,10 @@ public static partial class Architecture
         // The flock, nest contents and troughs are attached separately by the world view.
         public void Coop()
         {
+            // The litter is slightly above the foundation and follows
+            // the yard's orientation. Keep the hatch and gate clear.
+            Panel(Coat.Run,new Color("81562e"),Y,new(-2.87f,.007f,-2.36f),new(2.87f,.007f,-2.36f),
+                new(2.87f,.007f,2.36f),new(-2.87f,.007f,2.36f));
             const float x=2.515f, rear=-2.251f, front=-.804f, eave=CoopEave;
             var red=new Color("c95032");
             var trim=new Color("e6dac1");

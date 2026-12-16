@@ -1,15 +1,16 @@
 Art|Material|Zweck|Umgebung|Kennung|Karten|Einsatz|Lizenz|Quelle
 Textur|Erde|*|*|farm_soil|ao_1k diff_1k diff_2k disp_1k disp_4k nor_gl_1k nor_gl_2k rough_1k|Beete, Fehlstellen im Gras und Schmutz auf Kleidung|CC0-1.0|https://polyhaven.com/a/farm_soil
 Textur|Erde|Laub|feucht|brown_mud_leaves_01|diff_1k nor_gl_1k rough_1k|Humus, Mulch und Bodensatz im Teich|CC0-1.0|https://polyhaven.com/a/brown_mud_leaves_01
+Textur|Erde|Auslauf|*|mud_forest|ao_1k diff_1k diff_2k disp_1k nor_gl_1k nor_gl_2k rough_1k|Laub und Schlamm im Hühnerauslauf mit Regenrinnen und Trittmulden|CC0-1.0|https://polyhaven.com/a/mud_forest
 Textur|Erde|Laub|*|forest_floor|diff_1k nor_gl_1k rough_1k|Streu unter Baumkronen|CC0-1.0|https://polyhaven.com/a/forest_floor
 Textur|Erde|Ufer|*|sand_01|diff_1k nor_gl_1k rough_1k|Sand über flachen Kiesbänken|CC0-1.0|https://polyhaven.com/a/sand_01
 Textur|Gras|*|*|grass_ground|diff_1k diff_2k nor_gl_1k nor_gl_2k rough_1k|Rasen und Stoppeln|CC0-1.0|https://polyhaven.com/a/grass_ground
-Textur|Gras|Wiese|*|leafy_grass|diff_1k nor_gl_1k rough_1k|Wildwiesen und Übergänge|CC0-1.0|https://polyhaven.com/a/leafy_grass
+Textur|Gras|Wiese|*|leafy_grass|diff_1k diff_2k nor_gl_1k nor_gl_2k rough_1k|Wildwiesen und Übergänge|CC0-1.0|https://polyhaven.com/a/leafy_grass
 Textur|Gras|Halme|*|grass_bermuda_01|alpha_1k diff_1k nor_gl_1k rough_1k|Büschel zwischen einzelnen Halmen|CC0-1.0|https://polyhaven.com/a/grass_bermuda_01
 Textur|Gras|Ferne|*|aerial_grass_rock|diff_1k nor_gl_1k rough_1k|Auen und Bergland|CC0-1.0|https://polyhaven.com/a/aerial_grass_rock
 Textur|Blatt|*|*|weed_plant_02|diff_2k nor_gl_2k rough_1k|Kulturen, Obstbäume, Stauden und Kübelpflanzen|CC0-1.0|https://polyhaven.com/a/weed_plant_02
 Textur|Blatt|gezähnt|*|nettle_plant|diff_2k nor_gl_2k rough_1k|Gezähnte Kulturblätter und Laubbäume|CC0-1.0|https://polyhaven.com/a/nettle_plant
-Textur|Holz|*|*|rough_wood|diff_1k nor_gl_1k rough_1k|Balken, Zäune, Beetränder und Schubkarre|CC0-1.0|https://polyhaven.com/a/rough_wood
+Textur|Holz|*|*|rough_wood|diff_1k diff_2k nor_gl_1k nor_gl_2k rough_1k|Balken, Zäune, Beetränder und Schubkarre|CC0-1.0|https://polyhaven.com/a/rough_wood
 Textur|Holz|Rinde|*|bark_brown_02|diff_1k diff_2k nor_gl_1k nor_gl_2k rough_1k|Stämme, Wurzeln und Äste|CC0-1.0|https://polyhaven.com/a/bark_brown_02
 Textur|Holz|Beschlag|*|fine_grained_wood|col_2k nor_gl_2k rough_2k|Möbel, Fensterleisten und Regalkanten|CC0-1.0|https://polyhaven.com/a/fine_grained_wood
 Textur|Holz|*|bewittert|weathered_brown_planks|diff_1k nor_gl_1k rough_1k|Balken im Freien und Sockel|CC0-1.0|https://polyhaven.com/a/weathered_brown_planks
