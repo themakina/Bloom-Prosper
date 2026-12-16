@@ -37,6 +37,7 @@ public partial class Hud
     internal Key PadKey(InputEventJoypadButton pad)=>pad.ButtonIndex switch{
         JoyButton.B=>Key.Escape,
         JoyButton.Start=>Key.F6,
+        JoyButton.DpadLeft or JoyButton.DpadRight or JoyButton.DpadUp or JoyButton.DpadDown when !HasCursor=>Key.F6,
         JoyButton.A=>HasCursor?Key.Enter:Key.F6,
         JoyButton.DpadLeft=>Key.Left,JoyButton.DpadRight=>Key.Right,
         JoyButton.DpadUp=>Key.Up,JoyButton.DpadDown=>Key.Down,_=>Key.None
@@ -87,7 +88,8 @@ public partial class Hud
         float y=11;
         void Link(string icon,string title,string id,Action run,bool chosen=false,string key="",string? help=null){
             var tint=ActionFace(new(10,y,276,40),id,()=>{CloseList();run();},chosen,flat:true,tip:help);
-            Sign(icon,35,y+20,25,tint);
+            bool favorite=!map&&key!=""&&StylePrefs.Favourite==key;
+            Sign(favorite?"star":icon,35,y+20,25,favorite&&!chosen?Ochre:tint);
             T(title,59,y+20,key==""?211:154,18,tint,false,true);
             if(key!="")Keycap(261,y+20,App.Shortcut(key).ToString(),tint);
             y+=44;

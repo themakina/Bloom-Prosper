@@ -65,7 +65,7 @@ public sealed partial class Valley
         var entry=new Bulletin(F.Day,Math.Clamp((int)F.Minutes,0,1439),text,site,kind,path);
         int idx=notes.FindIndex(n=>n.Day==F.Day&&n.Kind==kind&&n.Site==site&&n.Text==text&&n.Path==path);
         if(idx>=0){
-            entry=entry with{Count=Math.Min(9999,notes[idx].Count+1)};
+            entry=entry with{Count=Math.Min(9999,notes[idx].Count+1),Read=notes[idx].Read};
             notes.RemoveAt(idx);
         }
         notes.Insert(0,entry);
@@ -110,6 +110,13 @@ public sealed partial class Valley
         if(now.Dry>0&&(before.Dry==0||tomorrow))Note($"{now.Dry} Beete brauchen Wasser. Prüfe die Gießmenge.",BulletinKind.Supply,"water",F.Tiles.First(t=>S.Water.Need(t)>0).Id);
         if(now.Due>0&&(before.Due==0||tomorrow))Note($"Heute verbrauchen oder verkaufen · {now.Due} Stück.",BulletinKind.Market,"stock");
         if(now.Spoiled>before.Spoiled)Note($"{now.Spoiled-before.Spoiled} Stück verdorben. Prüfe Lagerung und Kühlung.",BulletinKind.Supply,"cool");
+        if(tomorrow&&F.Weather=="rain"&&S.Water.OpenGround>=50){
+            var covered=S.Sites.FirstOrDefault(b=>b.Owner==0&&b.Kind=="glass"&&
+                F.Find(b.Id) is {Crop.Length:>0} plant&&S.Water.Need(plant)>0);
+            if(covered!=null)Note("Regen erreicht das Beet unter Glas nicht. Bodenfeuchte prüfen.",BulletinKind.Warning,"water",covered.Id);
+        }
+        if(tomorrow&&F.Weather=="snow"&&F.Tiles.Any(t=>t.Crop!=""))
+            Note("Schnee auf dem Hof. Prüfe Kälte und Standort deiner Kulturen.",BulletinKind.Warning,"nature");
         if(tomorrow&&CreditWarning() is {} credit)Note(credit,BulletinKind.Warning,"bank");
         return latest;
     }

@@ -15,7 +15,7 @@ public partial class Hud
     void OpenStore(string key="",int quantity=1){
         materialSite=0;orderReserve=0;deliverySite=0;storedOnly=false;
         App.Open("shop");shopping=true;staffPickup=oneLoad=listedOnly=starsOnly=false;
-        storeSearch="";storePage=storeGroup=basketPage=0;
+        storeSearch="";storePage=storeGroup=basketPage=storeOrder=0;
         shoppingList=[..S.Retail?.List??[]];
         product=key!=""?key:shoppingList.FirstOrDefault()?.Key??"radish";
         storeQty=key==""?shoppingList.Find(r=>r.Key==product)?.Units??1:Math.Clamp(quantity,1,Valley.RangeGoods[product].Shelf);
@@ -48,21 +48,30 @@ public partial class Hud
             shopping=false;BeginVisit();cartTarget=deliverySite;tourPhase=false;guideTour=false;EnterHall(product,deliverySite);
         },size:16,advice:deliverySite==0?"Merkt deine Liste und zeigt das Regal in der Welt. Nimmt nichts aus dem Regal.":"Sieh dir das Regal zu deinem Bauprojekt an.");
         Button(1189,85,191,42,"Handel & Vorräte",()=>shopping=false,size:16);
-        SearchField("retail.search",125,171,354,storeSearch,s=>{storeSearch=s;storePage=0;},"Artikel oder Verwendung");
-        Choice("retail.section",494,171,248,aisles,storeGroup,n=>{storeGroup=n;storePage=0;},"Artikel nach Einsatzbereich auswählen.");
+        SearchField("retail.search",125,171,234,storeSearch,s=>{storeSearch=s;storePage=0;},"Artikel oder Verwendung");
+        Choice("retail.section",368,171,202,aisles,storeGroup,n=>{storeGroup=n;storePage=0;},"Artikel nach Einsatzbereich auswählen.");
+        Choice("retail.order",580,171,164,["Name","Preis ↑","Preis ↓","Bestand","Zuletzt"],storeOrder,n=>{storeOrder=n;storePage=0;},"Produktliste sortieren.");
         Button(754,171,131,38,"Favoriten",()=>{starsOnly=!starsOnly;storePage=0;},starsOnly,size:16);
         Button(896,171,131,38,"Auf Liste",()=>{listedOnly=!listedOnly;storePage=0;},listedOnly,size:16);
         var terms=DiscoverySearch.Prepare(storeSearch);
         bool Star(string key)=>S.Retail?.Stars.Contains(key)==true;
-        var matches=Valley.RangeGoods.Values.Where(p=>
+        var found=Valley.RangeGoods.Values.Where(p=>
             (!storedOnly||V.InStore(p.Key)>0)&&(storeGroup==0||(int)p.Kind+1==storeGroup)&&(!starsOnly||Star(p.Key))&&
             (!listedOnly||shoppingList.Any(l=>l.Key==p.Key))&&
             (terms.Length==0||DiscoverySearch.Rank(DiscoverySearch.Normalize(p.Name),DiscoverySearch.Normalize(p.Name+" "+p.Kind+" "+p.Use+" "+V.ShopTerms(p)),terms)>=0))
-            .OrderBy(p=>p.Name,StringComparer.CurrentCulture).ToArray();
+            .OrderBy(p=>p.Name,StringComparer.CurrentCulture);
+        var recent=V.HelpState.Shelf.Recent;
+        var matches=(storeOrder switch{
+            1=>found.OrderBy(p=>V.ShelfPrice(p.Key,1)),
+            2=>found.OrderByDescending(p=>V.ShelfPrice(p.Key,1)),
+            3=>found.OrderByDescending(p=>V.OnShelf(p.Key)),
+            4=>found.Where(p=>recent.Contains("shop/"+p.Key)).OrderBy(p=>recent.IndexOf("shop/"+p.Key)),
+            _=>found.AsEnumerable()
+        }).ToArray();
         const int rows=7;
         int pages=Math.Max(1,(matches.Length+rows-1)/rows);
         storePage=Math.Min(storePage,pages-1);
-        void Select(string key){product=key;storeQty=shoppingList.Find(l=>l.Key==key)?.Units??1;}
+        void Select(string key){product=key;V.Remember("shop/"+key);storeQty=shoppingList.Find(l=>l.Key==key)?.Units??1;}
         T("ARTIKEL",127,245,237,14,Fade);
         T("REGAL   /   HOF",361,245,149,14,Fade);
         T("STÜCK",503,245,92,14,Fade,false,false,true);
@@ -86,7 +95,8 @@ public partial class Hud
             blocked:(storePage+1<pages)?null:"Es gibt keine weiteren Einträge.",size:16);
         var item=Valley.RangeGoods[product];
         Box(630,232,396,466,Pine,19);
-        Icon(ProductIcon(item),686,287,68);
+        Icon(ProductIcon(item),686,287,79);
+        SheetLink(new(643,243,92,87),"shop/"+product);
         T(item.Name,743,277,267,21,Milk,false,true);
         T($"{V.OnShelf(product)} im Regal   ·   {V.InStore(product)} am Hof",743,306,267,16,Sub);
         Hint(item.Use,654,350,346,Milk,17,23);

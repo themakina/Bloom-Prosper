@@ -91,7 +91,7 @@ public partial class Main:Node3D
     Vector2 last;
     int previousSignal;
     internal bool Photo;
-    internal bool Frozen=>Photo||Ui?.Explaining==true||Paused||Panel is "nature" or "retreat" or "morning" or "route" or "flock" or "fishery" or "preserves" or "flora" or "catalog" or "freight" or "farm" or "profiles" or "day" or "help" or "graphics" or "options" or "shop" or "village" or "ledger" or "desk";
+    internal bool Frozen=>Photo||Ui?.Examining==true||Ui?.Explaining==true||Paused||Panel is "nature" or "retreat" or "morning" or "route" or "flock" or "fishery" or "preserves" or "flora" or "catalog" or "freight" or "farm" or "profiles" or "day" or "help" or "graphics" or "options" or "shop" or "village" or "ledger" or "desk";
     internal Site? Target=>Selected>0?V.By(Selected):null;
     internal int Density;
     internal static string[] CropsList=>cropKeys;
@@ -151,7 +151,7 @@ public partial class Main:Node3D
         if(World!=null){Ui.OnMenuChanged();Ui.ResetToday();RemoveChild(World);World.QueueFree();}
         Ui.ResetGuide();Crop="radish";Ui.ResetBook();Selection=null;shownEarth=null;EarthQuote=null;EarthStep=2;EarthRadius=TargetLevel=0;EarthMode="raise";
         Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;Layout=PlotStyle.Rectangle;Aligned=true;Density=0;PathWidth=Bays=DepthRows=1;Fine=0;turnStart=null;Across=Pavers=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;
-        IrrigationGoal=100;IrrigationLitres=null;ResumeDraft=null;v.BeginObserving();Ui.InvalidateSearch();Station=null;Ui.Unfold();Ui.ResetPoultry();V=v;lastPreview=null;World=new(){IndividualSquare=Testing&&OS.GetCmdlineUserArgs().Contains("--tal-einzeln")};AddChild(World);World.Build(v);World.ApplyVisuals(Graphics);previousSignal=v.Signals;
+        IrrigationGoal=100;IrrigationLitres=null;ResumeDraft=null;Ui.ForgetAnnouncements();v.BeginObserving();Ui.InvalidateSearch();Station=null;Ui.Unfold();Ui.ResetPoultry();V=v;lastPreview=null;World=new(){IndividualSquare=Testing&&OS.GetCmdlineUserArgs().Contains("--tal-einzeln")};AddChild(World);World.Build(v);World.ApplyVisuals(Graphics);previousSignal=v.Signals;
         padDrag=pan=orbit=pressWorld=false;ResetDrawing();Panel="";Tool="look";Selected=Moving=0;PlotKey=null;Drag=null;Staff=false;Paused=false;Overlay="";
         GardenPreview=false;BackupPreview=null;Creating=RemovePrompt=ReloadPrompt=false;Field.Visible=Seed.Visible=false;
         WakeMinute=420;Tomorrow=true;Speed=1;sinceSave=0;loaded=true;dirty=true;NoteTime=WakeTime=0;
@@ -469,10 +469,10 @@ public partial class Main:Node3D
         if(V.Resting){RestInput(e);return;}
         if(!Photo&&e is InputEventJoypadButton {Pressed:true} pad&&Ui.PadKey(pad) is Key key&&key!=Key.None){
             using var command=new InputEventKey{Pressed=true,Keycode=key};
-            if(!Ui.NavigationEvent(command)&&!Ui.GuideInput(command))HandleKey(command);
+            if(!Ui.InspectEvent(command)&&!Ui.NavigationEvent(command)&&!Ui.GuideInput(command))HandleKey(command);
             GetViewport().SetInputAsHandled();return;
         }
-        if(!Photo&&(Ui.NavigationEvent(e)||Ui.GuideInput(e)))return;
+        if(!Photo&&(Ui.InspectEvent(e)||Ui.NavigationEvent(e)||Ui.GuideInput(e)))return;
         if(TurnInput(e)||PointInput(e)||CameraInput(e))return;
         if(Photo){
             if(e is InputEventKey {Pressed:true,Echo:false} k2&&k2.Keycode is Key.F10 or Key.Escape)SwitchPhoto();
@@ -491,9 +491,10 @@ public partial class Main:Node3D
     }
 
     void HandleKey(InputEventKey k){
+        if(k.Keycode==Key.F6&&!Listening&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}
         if(Ui.Editing&&!Field.Visible){if(k.Keycode==Key.Escape){Ui.DismissEdit();GetViewport().SetInputAsHandled();}return;}
         if(Listening&&ShortcutEvent(k))return;
-        if(!Field.Visible&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}
+        if((!Field.Visible||Ui.HasCursor)&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}
         if(Panel is "nature" or "retreat" or "morning" or "route"&&k.Keycode is Key.Space or Key.Key1 or Key.Key2 or Key.Key3)return;
         if(k.Keycode==Key.Escape){
             if(Ui.BackFromMind())return;

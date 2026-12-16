@@ -48,7 +48,8 @@ public partial class Hud
         return false;
     }
     void ObjectReading(){
-        if(App.Tool!="look"||App.Panel is not ("" or "info")||App.Overlay!=""||flyout!=""||View.Distance>=34)return;
+        if(App.Drawing||App.Tool is not ("look" or "water")||App.Panel is not ("" or "info" or "waterplan")
+            ||App.Overlay!=""||flyout!=""||View.Distance>=34)return;
         var mouse=GetLocalMousePosition();
         if(View.WetBed!=0&&V.By(View.WetBed) is {} target){BedReading(target,true);return;}
         if(App.Panel=="info"){

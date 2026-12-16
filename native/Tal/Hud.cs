@@ -79,6 +79,7 @@ public partial class Hud:Control
         var dims=t.GetSize();var rect=dims*(size/Math.Max(dims.X,dims.Y));
         DrawTextureRect(t,new(new Vector2(x,y)-rect*.5f,rect),false);
     }
+    string clippedAtPointer="";
     void T(string text,float x,float y,float w,int size,Color c,bool center=false,bool serif=false,bool right=false){
         if(!Explaining&&hoverAge>=Botanical.TipTime&&w>=18&&text.Length>0){
             var area=new Rect2(x,y-size*.65f,w,size*1.3f);
@@ -88,6 +89,17 @@ public partial class Hud:Control
         c=TextOn(ScreenRect(new Rect2(x,y,w,0)).GetCenter(),c);
         size=Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f));
         while(size>13&&font.GetStringSize(text,fontSize:size).X>w)size--;
+        if(size<=13&&text.Length>1&&font.GetStringSize(text,fontSize:size).X>w){
+            if(ScreenRect(new Rect2(x,y-size*.72f,w,size*1.44f)).HasPoint(hoverPoint))clippedAtPointer=text;
+            int lo=0,hi=text.Length;
+            while(lo+1<hi){
+                int mid=(lo+hi)/2;
+                if(font.GetStringSize(text[..mid]+"…",fontSize:size).X>w)hi=mid;
+                else lo=mid;
+            }
+            if(lo>0&&char.IsHighSurrogate(text[lo-1]))lo--;
+            text=text[..lo].TrimEnd()+"…";
+        }
         DrawString(font,new(x,y+size*.35f),text,right?HorizontalAlignment.Right:center?HorizontalAlignment.Center:HorizontalAlignment.Left,w,size,c);
     }
     void Hint(string text,float x,float y,float width,Color c,int size=18,int line=24){
@@ -190,7 +202,10 @@ public partial class Hud:Control
     }
     public override void _Draw(){
         if(App==null||App.V==null||Body==null)return;
-        paper.Clear();hits.Clear();dead.Clear();live.Clear();hints.Clear();valueAtPointer="";
+        paper.Clear();hits.Clear();dead.Clear();live.Clear();hints.Clear();clippedAtPointer=valueAtPointer="";
+        if(sheet!=null){
+            ShadeWorld();BeginBlock(CentreOffset);ProductView(sheet);EndBlock();HideUnused();HoverTip();DrawCursor();return;
+        }
         if(Explaining){
             ShadeWorld();BeginBlock(CentreOffset);GuideSheet();EndBlock();
             HideUnused();GuideTip();DrawCursor();return;
@@ -228,7 +243,7 @@ public partial class Hud:Control
             case "garden":GardenPanel();break;
             case "land":PlotPanel();break;
             case "nature":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":
-                hits.Clear();dead.Clear();live.Clear();hints.Clear();valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);
+                hits.Clear();dead.Clear();live.Clear();hints.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);
                 if(App.Panel=="nature")NatureWindow();
                 else if(App.Panel=="graphics")VisualWindow();
                 else if(App.Panel=="fishery"&&App.Target is {Kind:"pond" or "lake"} pool)FishingWindow(pool);
@@ -246,7 +261,7 @@ public partial class Hud:Control
         }
         FinishPanel();HideUnused();LiveMeter();
         if(App.Panel!=""&&!InPanel&&App.Panel!="context"){BeginBlock(CentreOffset);GuideRibbon();EndBlock();}
-        else {GuideRibbon();ObjectReading();SecondaryNavigation();}
+        else {GuideRibbon();BulletinCard();ObjectReading();SecondaryNavigation();}
         HoverTip();DrawCursor();
     }
 }

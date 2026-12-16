@@ -26,7 +26,7 @@ public partial class Main
     }
     void ObserveHof(){
         if(V.Observe() is not {} item)return;
-        Tell(item.Text);Chime();
+        Ui.Announce(item);Chime();
     }
     internal void Inspect(int id,bool focus){
         if(V.By(id) is not {} b){Tell("Dieses Objekt ist nicht mehr vorhanden.");return;}
@@ -189,11 +189,14 @@ public partial class Hud
         if(feed.Count==0)Hint("Keine passenden Meldungen. Wechsle den Filter oder öffne die Möglichkeiten am Hof.",Left,314,Span,Fade);
         int y=276;
         foreach(var n in feed.Skip(newsPage*3).Take(3)){
-            Box(Left,y,Span,102,n.Read?new("e9efe9"):Mint);
-            T($"Tag {n.Day}   {n.Minutes/60:00}:{n.Minutes%60:00}   ·   "+(n.Read?"Gelesen":n.Warning?"Prüfen":"Neu")+(n.Count>1?" × "+n.Count:""),Left+10,y+17,221,15,n.Warning?Rust:Green);
+            Box(Left,y,Span,102,n.Read?Ink:Deep);
+            var tint=n.Warning?Warning:n.Read?Sub:Ochre;
+            Sign(NoticeSymbol(n),Left+19,y+17,21,tint);
+            if(!n.Read)Frame(new(Left,y,Span,102),new Color(tint,.61f),10);
+            T($"Tag {n.Day}   {n.Minutes/60:00}:{n.Minutes%60:00}   ·   "+(n.Read?"Gelesen":n.Warning?"Prüfen":"Neu")+(n.Count>1?" × "+n.Count:""),Left+36,y+17,187,14,tint);
             void Read()=>App.UpdateGuidance(()=>V.Acknowledge(n));
             if(!n.Read)Button(Left+228,y+4,109,27,"Gelesen",Read,size:14);
-            T(n.Text,Left+10,y+49,Span-20,16,Ink);
+            Paragraph(n.Text,Left+10,y+40,Span-20,Milk,2,15,17);
             if(n.Site!=0&&V.By(n.Site)!=null)Button(Left+9,y+68,100,27,"Zum Ort",()=>{Read();App.Inspect(n.Site,true);},size:14);
             if(n.Path!="")Button(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},true,size:14);
             Button(Left+270,y+68,67,27,"Text",()=>{Read();OpenNote(n);},size:14);

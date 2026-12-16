@@ -75,7 +75,7 @@ public partial class Hud
         CloseGuide();
         if(App.Panel!="shop"||!shopping)OpenStore();
         storedOnly=starsOnly=listedOnly=false;storeGroup=storePage=0;
-        product=item.Key;storeSearch=item.Name;storeQty=shoppingList.FirstOrDefault(l=>l.Key==product)?.Units??1;
+        storeOrder=0;product=item.Key;storeSearch=item.Name;storeQty=shoppingList.FirstOrDefault(l=>l.Key==product)?.Units??1;
     }
     void Knowledge(GuidanceOptions h){
         const int rows=7;

@@ -116,7 +116,7 @@ public partial class Hud
     }
     void HoverTip(){
         visibleTip=null;tipKey="";
-        if(flyout==""&&App.ResumeDraft!=null&&App.Panel is "" or "station" or "find" or "jobs" or "supply" or "inbox" or "info"&&(!InPanel||panelRect.Position.X>370)){
+        if(!Examining&&flyout==""&&App.ResumeDraft!=null&&App.Panel is "" or "station" or "find" or "jobs" or "supply" or "inbox" or "info"&&(!InPanel||panelRect.Position.X>370)){
             Card(24,553,296,54,Pine,12);
             Button(32,561,280,38,"Entwurf fortsetzen    Strg + Y",App.ResumeDraft,false,true,true,16,"Fortsetzen");
         }
@@ -194,6 +194,7 @@ public partial class Hud
                 text=entry.Block!=""?entry.Block:entry.Reason+" · F1 für die nächsten Schritte";
             }
         }
+        if(clippedAtPointer!=""&&!focus&&reasonIndex<0)text=clippedAtPointer+(text!=null&&clippedAtPointer!=text?" · "+text:"");
         if(text==null&&h.label!=null)text=FallbackTip(h.label);
         if(text==null&&valueAtPointer!="")text=ValueTip(valueAtPointer);
         if(text==null)return;

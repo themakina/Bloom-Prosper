@@ -1,0 +1,102 @@
+using Godot;
+namespace Tal;
+
+public partial class Hud
+{
+    internal int AuditPremium(){
+        var viewport=new Rect2(Vector2.Zero,ScreenSize).Grow(.5f);
+        var bounds=hits.Select(b=>(b.rect,b.label)).Concat(fields.Where(f=>live.Contains(f.Key))
+            .Select(f=>(rect:f.Value.GetGlobalRect(),label:f.Key))).ToList();
+        if(bounds.Count==0)throw new InvalidOperationException("Bedienung fehlt · "+App.Panel);
+        for(int i=0;i<bounds.Count;i++){
+            var (rect,label)=bounds[i];
+            if(!viewport.Encloses(rect)||!rect.HasArea())
+                throw new InvalidOperationException($"Außerhalb · {App.Panel} · {label} {rect}");
+            foreach(var next in bounds.Skip(i+1)){
+                if(rect.Grow(-.5f).Intersects(next.rect))
+                    throw new InvalidOperationException($"Überlagerung · {App.Panel} · {label} {rect} / {next.label} {next.rect}");
+            }
+        }
+        return bounds.Count;
+    }
+}
+
+public partial class Main
+{
+    IEnumerable<int> PremiumChecks(){
+        phase="Hofansicht";
+        // Apply after window creation so the window manager cannot silently
+        // substitute the desktop work area for the requested test resolution.
+        if(OS.GetCmdlineUserArgs().FirstOrDefault(s=>s.StartsWith("--tal-format=")) is {} requested){
+            var parts=requested[13..].Split('x');
+            var size=new Vector2I(int.Parse(parts[0]),int.Parse(parts[1]));
+            Must(size.X is >=1280 and <=4096&&size.Y is >=720 and <=2160,"Prüfformat");
+            GetWindow().Borderless=true;
+            GetWindow().Size=size;
+            for(int i=0;i<4;i++)yield return 0;
+            Must(GetWindow().Size==size,"Fenster "+GetWindow().Size+" statt "+size);
+        }
+        var desk=Desk;
+        Desk=new();
+        int regions=0;
+        LoadWorld(Example());World.MorningView(V);
+        for(int i=0;i<7;i++)yield return 0;
+        regions+=Ui.AuditPremium();
+        Must(Ui.HasAction("Feuchte am Beet")&&Ui.HasAction("Markthalle"),"Beet und Markt erreichbar");
+        var water=V.S.Water.Can;
+        Hit("Gießen");yield return 0;
+        Must(Tool=="water"&&Panel=="waterplan","Gießkanne aktiv");
+        regions+=Ui.AuditPremium();
+        Hit("Feuchte am Beet");yield return 0;
+        Must(Panel=="nature"&&V.S.Water.Can==water,"Pflanzenrat ohne Verbrauch");
+        regions+=Ui.AuditPremium();
+        Open("");yield return 0;
+        KeyPress(Key.F6);yield return 0;Must(Ui.HasCursor,"Tastaturfokus");
+        KeyPress(Key.Escape);yield return 0;
+        Hit("Mehr");yield return 0;regions+=Ui.AuditPremium();
+        Hit("Mehr");yield return 0;
+        Desk.HudSize=80;Desk.CompactNav=Desk.Still=Desk.ColourAssist=Desk.Contrast=true;
+        Desk.Size=113;Desk.Text=115;Desk.Dock=-1;
+        Hit("Karte");yield return 0;regions+=Ui.AuditPremium();
+        Hit("Wasser");yield return 0;
+        Must(Overlay=="water","Kartenebene");
+        Overlay="";Hit("Schnell supply");yield return 0;regions+=Ui.AuditPremium();
+        Hit("Einklappen");yield return 0;regions+=Ui.AuditPremium();
+        Open("");Desk=new();yield return 0;
+        SwitchPhoto();yield return 0;Must(!Ui.Visible,"Freie Hofansicht");SwitchPhoto();yield return 0;
+        var money=V.F.Money;
+        string crop=Valley.Atlas.Profiles["tomato"].Ref;
+        Ui.OpenPlant(crop);yield return 0;regions+=Ui.AuditPremium();
+        Hit("Produkt ansehen");yield return 0;regions+=Ui.AuditPremium();
+        Must(Ui.Examining&&Ui.HasPreview&&Frozen,"Modell in eigener Ansicht");
+        Hit("Vorschau rechts");yield return 0;
+        Hit("Vorschau größer");yield return 0;
+        Hit("Vorschau merken");yield return 0;
+        Hit("Vorschau vergleichen");yield return 0;
+        Hit("Vorschau schließen");yield return 0;
+        Must(!Ui.Examining&&!Ui.HasPreview&&Panel=="flora","Rückkehr");
+        Open("shop");yield return 0;Hit("Fachmarkt");yield return 0;
+        regions+=Ui.AuditPremium();
+        Hit("Produkt ansehen");yield return 0;regions+=Ui.AuditPremium();
+        Must(Ui.HasPreview&&Ui.HasAction("Vergleich lösen"),"Zweiter Artikel");
+        Hit("Zuletzt plant/"+crop);yield return 0;
+        Must(V.HelpState.Shelf.Bookmarks.Contains("plant/"+crop),"Favorit");
+        KeyPress(Key.Escape);yield return 0;
+        Must(!Ui.Examining&&V.PendingPurchase==null&&V.F.Money==money&&V.S.Water.Can==water,"Keine Buchung beim Vergleichen");
+        Open("catalog");yield return 0;regions+=Ui.AuditPremium();
+        Hit("Atlasvorschau");yield return 0;regions+=Ui.AuditPremium();
+        Hit("Vorschau schließen");yield return 0;
+        var save=ValleyStore.Decode(ValleyStore.Encode(V));
+        Must(save.HelpState.Shelf.Bookmarks.Contains("plant/"+crop),"Gespeicherter Favorit");
+        LoadWorld(Valley.Create(263));yield return 0;
+        Hit("Beete");yield return 0;Use(new(0,0),new(0,0));yield return 0;
+        Hit("Beete anlegen");Drain();ObserveHof();Open("");yield return 0;
+        regions+=Ui.AuditPremium();
+        Hit("Meldung später");yield return 0;
+        Must(News.Any(n=>n.Path=="sow"&&!n.Read),"Zurückgestellte Freischaltung");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Must(!Ui.HasAction("Meldung später")&&News.Any(n=>n.Path=="sow"&&!n.Read),"Verlauf ohne Wiederholung");
+        Desk=desk;
+        GD.Print($"OK HOFANSICHT · {GetWindow().Size} · Fläche {GetViewport().GetVisibleRect().Size} · {regions} Ziele · Pflanzenrat, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden");
+    }
+}

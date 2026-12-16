@@ -18,6 +18,7 @@ public partial class Hud
     readonly Stack<string> atlasTrail=[];
     const int PageSize=7;
     internal void ResetCatalog(){
+        pinnedItem="";atlasOrder=plantOrder=storeOrder=0;
         materialSite=0;checkedRecipe="";justPhase=false;showPart="";
         atlasQuery=productId=lastLookup="";groupIndex=pageIndex=linkPage=fromStove=recipePage=0;
         availableOnly=false;applePage=-1;packs=1;atlasTrail.Clear();
@@ -28,7 +29,7 @@ public partial class Hud
     }
     void FocusProduct(string id,bool remember=false){
         if(remember&&productId!=id&&productId!="")atlasTrail.Push(productId);
-        atlasQuery="";groupIndex=Array.IndexOf(categories,Db.Cards[id].Category);availableOnly=false;
+        atlasOrder=0;atlasQuery="";groupIndex=Array.IndexOf(categories,Db.Cards[id].Category);availableOnly=false;
         RefreshCards();
         pageIndex=Math.Max(0,Array.FindIndex(results,e=>e.Id==id))/PageSize;
         MarkProduct(id);
@@ -39,9 +40,17 @@ public partial class Hud
         if(id!=""&&Db.Cards[id].Machine is {} m)energyCents=m.Drive=="Diesel"?175:32;
     }
     void RefreshCards(){
-        string stamp=$"{groupIndex}|{availableOnly}|{atlasQuery}";
+        string stamp=$"{groupIndex}|{availableOnly}|{atlasQuery}|{atlasOrder}";
         if(stamp==lastLookup)return;
-        results=Db.Search(atlasQuery,categories[groupIndex],availableOnly).ToArray();
+        var found=Db.Search(atlasQuery,categories[groupIndex],availableOnly);
+        var library=V.HelpState.Shelf;
+        results=(atlasOrder switch{
+            1=>found.OrderBy(c=>c.Name,StringComparer.CurrentCulture),
+            2=>found.OrderBy(c=>c.Section).ThenBy(c=>c.Name),
+            3=>found.Where(c=>library.Bookmarks.Contains("atlas/"+c.Id)),
+            4=>found.Where(c=>library.Recent.Contains("atlas/"+c.Id)).OrderBy(c=>library.Recent.IndexOf("atlas/"+c.Id)),
+            _=>found.AsEnumerable()
+        }).ToArray();
         lastLookup=stamp;pageIndex=0;
         MarkProduct(results.FirstOrDefault()?.Id??"");
     }
@@ -59,8 +68,8 @@ public partial class Hud
         SearchField("atlas.query",170,187,438,atlasQuery,s=>atlasQuery=s,"Name, Fachbegriff, ID oder Beschreibung");
         Choice("atlas.group",170,235,438,categoryLabels,groupIndex,n=>groupIndex=n,"Themengruppe auswählen. Für die Volltextsuche alle Kataloge wählen.");
         Toggle("atlas.playable",170,280,239,"Nur im Spiel",availableOnly,x=>availableOnly=x,"Nur Inhalte mit ausführbarer Spielmechanik.");
-        Button(424,282,184,34,"Alle Kataloge",()=>{groupIndex=0;availableOnly=false;atlasQuery="";},size:16);
-        T($"{results.Length} Treffer",172,340,224,17,Green,false,true);
+        Button(424,282,184,34,"Alle Kataloge",()=>{groupIndex=atlasOrder=0;availableOnly=false;atlasQuery="";},size:16);
+        Choice("atlas.order",170,322,222,[$"{results.Length} Treffer","Name A – Z","Unterkategorie","Favoriten","Zuletzt angesehen"],atlasOrder,n=>atlasOrder=n,"Treffer sortieren oder auf gemerkte und kürzlich angesehene Produkte eingrenzen.");
         int pages=Math.Max(1,(results.Length+PageSize-1)/PageSize);
         void Page(int delta){pageIndex+=delta;MarkProduct(results[pageIndex*PageSize].Id);}
         Button(402,324,52,32,"‹",()=>Page(-1),
@@ -71,25 +80,27 @@ public partial class Hud
         for(int row=0;row<PageSize&&row+pageIndex*PageSize<results.Length;row++){
             var entry=results[row+pageIndex*PageSize];
             int y=367+59*row;var rect=new Rect2(170,y,438,54);bool sel=entry.Id==productId;
-            Box(170,y,438,54,sel?Pine:Hot(rect)?Mint:new("eaf0e6"),11);
-            if(sel)Box(170,y+10,4,34,Ochre,2);
-            T(entry.Name,188,y+18,390,19,sel?Milk:Ink,false,true);
-            T(entry.Section+"   ·   "+(entry.Playable?"Im Spiel":"Katalog"),188,y+39,382,14,sel?Sub:Green);
+            ActionFace(rect,"Eintrag "+entry.Id,()=>MarkProduct(entry.Id),sel);
+            Sign(CategoryIcon(entry),196,y+27,29,sel?Ink:Mint);
+            T(entry.Name,223,y+18,351,19,sel?Milk:Ink,false,true);
+            T(entry.Section+"   ·   "+(entry.Playable?"Im Spiel":"Katalog"),223,y+39,346,14,sel?Sub:Green);
             T("›",578,y+26,22,22,sel?Ochre:Green);
-            hits.Add((rect,()=>MarkProduct(entry.Id),"Eintrag "+entry.Id));
+            if(!entry.Playable)Sign("lock",568,y+29,16,sel?Ink:Warning);
         }
         if(productId==""){
             Hint("Kein Treffer. Prüfe den Suchbegriff oder setze die Filter über „Alle Kataloge“ zurück.",685,280,616,Fade);return;
         }
         var card=Db.Cards[productId];
         Box(636,184,793,594,new("edf1e8"),17);
-        T(Db.Groups[card.Category].Name+"   /   "+card.Id,663,213,570,16,Green);
+        T(Db.Groups[card.Category].Name+"   /   "+card.Id,663,213,382,16,Green);
+        Button(1057,199,183,35,"Produktansicht",()=>Present("atlas/"+card.Id),size:16,control:"Atlasvorschau");
         Button(1251,199,151,35,"‹   Verlauf",()=>FocusProduct(atlasTrail.Pop()),
             blocked:(atlasTrail.Count>0)?null:"Noch kein vorheriger Eintrag im Hofatlas.",size:16);
         if(card.Orchard!=null)Icon("apple",697,268,67);
         else if(card.Container!=null||card.Cooking!=null)JarIcon(card.Cooking!=null?card.Key:card.Id,697,268,61);
         else if(card.Category=="ware"&&Valley.Content.Goods.ContainsKey(card.Key))Icon(card.Key,697,268,61);
-        else{DrawCircle(new(697,268),26,Pine);T(card.Name[..1],675,267,44,23,Milk,true,true);}
+        else Sign(CategoryIcon(card),697,268,54,Mint);
+        SheetLink(new(657,232,78,76),"atlas/"+card.Id);
         T(card.Name,744,255,620,27,Ink,false,true);
         T(card.Playable?"Im Spiel   ·   "+card.Section:"Katalog   ·   zur Planung, noch ohne Spielaktion",745,287,625,17,card.Playable?Green:Rust);
         Hint(card.Description,663,324,731,Ink,17,22);

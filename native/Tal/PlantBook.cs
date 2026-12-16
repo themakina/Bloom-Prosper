@@ -32,7 +32,7 @@ public partial class Hud
         ResetCatalog();ResetFilters(1);seedPage=shopSeedPage=0;compareKey="";
     }
     void ResetFilters(int mode){
-        budget=false;plantStamp=floraQuery="";floraUse=floraFamily=floraClimate=floraPage=0;floraFilter=mode;
+        budget=false;plantStamp=floraQuery="";plantOrder=0;floraUse=floraFamily=floraClimate=floraPage=0;floraFilter=mode;
     }
     internal void OpenPlant(string id){
         ResetFilters(Flora.ByName.ContainsKey(id)?1:0);
@@ -43,7 +43,7 @@ public partial class Hud
     }
     static string? Recipe(string key)=>Valley.Content.Goods.FirstOrDefault(e=>e.Value.Input==key).Key;
     void FilterPlants(){
-        string stamp=$"{V.Revision}:{F.Day}:{floraFilter}:{floraFamily}:{floraUse}:{floraClimate}:{floraQuery}";
+        string stamp=$"{V.Revision}:{F.Day}:{floraFilter}:{floraFamily}:{floraUse}:{floraClimate}:{floraQuery}:{plantOrder}";
         if(plantStamp==stamp)return;
         plantStamp=stamp;
         bool Include(FloraEntry e){
@@ -57,7 +57,14 @@ public partial class Hud
                 5=>e.Taxon.Group=="Pilz",6=>e.Taxon.Group=="Flechte",7=>p!=null&&Recipe(p.Key)!=null,_=>true
             };
         }
-        floraRows=orderedPlants.Where(Include).ToList();
+        var found=orderedPlants.Where(Include);
+        var recent=V.HelpState.Shelf.Recent;
+        floraRows=(plantOrder switch{
+            1=>found.OrderBy(e=>e.Taxon.Family).ThenBy(e=>e.Name),
+            2=>found.OrderBy(e=>Flora.ByName.TryGetValue(e.Id,out var crop)?Valley.Content.Goods[crop.Key].Days:int.MaxValue),
+            3=>found.Where(e=>recent.Contains("plant/"+e.Id)).OrderBy(e=>recent.IndexOf("plant/"+e.Id)),
+            _=>found
+        }).ToList();
         floraPage=Math.Clamp(floraPage,0,Math.Max(0,(floraRows.Count-1)/perPage));
     }
 
@@ -75,7 +82,7 @@ public partial class Hud
         Choice("plant-use",169,281,213,purposes,floraUse,i=>{floraUse=i;floraPage=0;},"Genutzter Pflanzenteil im Spiel");
         Choice("plant-weather",392,281,215,climates,floraClimate,i=>{floraClimate=i;floraPage=0;},"Bevorzugte Spielbedingungen");
         FilterPlants();
-        T($"{floraRows.Count} von {orderedPlants.Length} Einträgen",170,344,259,17,Green,false,true);
+        Choice("plant.order",169,325,254,[$"{floraRows.Count} Treffer · Name","Familie","Wachstumsdauer","Zuletzt angesehen"],plantOrder,o=>{plantOrder=o;floraPage=0;},"Liste sortieren oder zuletzt verglichene Pflanzen erneut öffnen.");
         Button(434,327,173,33,"Alle anzeigen",()=>ResetFilters(0),size:16);
         int row=0;
         var page=floraRows.Skip(perPage*floraPage).Take(perPage).ToArray();
@@ -105,11 +112,13 @@ public partial class Hud
         var entry=Flora.Names[activeEntry];
         var p=Flora.ByName.GetValueOrDefault(activeEntry);
         Box(639,187,788,137,Pine,19);
-        if(p!=null)Icon(p.Key,701,254,81);
-        int x=p==null?670:760;
+        if(p!=null)Icon(p.Key,701,254,89);
+        else Sign("leaf",701,254,65,Mint);
+        SheetLink(new(650,203,104,103),"plant/"+entry.Id);
+        int x=760;
         T(entry.Name,x,224,446,30,Milk,false,true);
         T((entry.Taxon.Latin==""?"Zuordnung offen":entry.Taxon.Latin)+"    ·    "+entry.Taxon.Family,x,260,478,18,Sub);
-        T($"{entry.Taxon.Group}    /    {entry.Rank}    /    "+(p==null?"Lexikon":p.Use+"   ·   "+p.Climate),x,293,539,16,Ochre);
+        T($"{entry.Taxon.Group}    /    {entry.Rank}    /    "+(p==null?"Lexikon":p.Use+"   ·   "+p.Climate),x,293,468,16,Ochre);
         bool liked=V.Diary.Stars.Contains(activeEntry);
         Button(1244,208,157,40,liked?"Gemerkt":"Merken",()=>{
             V.Star(entry.Id);App.RememberGarden();
