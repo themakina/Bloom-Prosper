@@ -8,6 +8,8 @@
 
 **In Entwicklung** · [Prüfnachweise](docs/Weitental2/Tests31)
 
+- **Ton und Musik** trennt Musik, Umgebungsgeräusche, Arbeit und Hinweise.
+- Der Lernweg berücksichtigt im Kern die Schichtplanung. Ist die Kanne vergeben, nennt er die Person und wartet auf die Freigabe. Die Personalverwaltung ist noch in Arbeit.
 - Ein Rechtsklick auf ein Objekt zeigt passende Handgriffe, ihre Dauer und Sperrgründe. Am Beet siehst du die tatsächliche Saatmenge. Auf der Terrasse kannst du eine Pause machen.
 - Die Beetprognose zeigt, was eine aufgeschobene Bewässerung kostet. Nachbarhöfe können zwischen Lieferungen höchstens einen Ruhetag wählen. Die Vorschläge funktionieren auch ohne Sprachmodell.
 - Eigene Saat behält ihre Herkunft bis zur Ernte. Bei Trockenstress zählt der tatsächliche Verlust der jeweiligen Linie. Die Zuchtwerkzeuge sind noch in Arbeit.
@@ -21,6 +23,10 @@
 - Auf jedem freien Wiesenmeter wächst jetzt eine kurze Grasnarbe. Mähen, Tritte und ablaufendes Wasser verändern die Halme. Kleinere Grafikstufen vereinfachen die Triebe.
 - Tomaten, Kopfsalat und Kürbisse tragen neue Blatt- und Fruchtformen aus Blender. An den Wegen, am Hühnerhaus und unter Glas sind Feuchtigkeit und Sonnenlicht besser zu erkennen.
 - An hellen Morgen und späten Nachmittagen liegt goldenes Licht über Wiese und Beeten. Pfützen spiegeln bei tiefer Sonne einen hellen, warmen Himmel. Im Dunst ist das Licht der tiefen Sonne deutlicher zu sehen. Die Schieferdächer an Hühnerhaus und Gartenhütte liegen in ruhigeren Reihen mit Moos und Flechten. Am Hühnerhaus ist der Schiefer dunkler.
+- Der Hof hat jetzt eigene Musik. Zu jeder Jahreszeit gehören zwei ruhige Stücke: eines für den hellen Tag und eines für Abend, Regen, Nebel und Schnee. Zwischen zwei Stücken bleibt es eine Weile still, damit du Wind und Vögel hörst. [Musik und Lautstärke einstellen](docs/Weitental2/SPIELTIPPS.md#ton-und-musik)
+- Du hörst, wo du stehst und wie spät es ist. Am Morgen singen Amsel, Meise und Buchfink. Im Frühling ruft der Kuckuck, an Sommerabenden zirpen Grillen, am Teich quaken Frösche und nachts ruft der Kauz. An blühenden Beeten summen Bienen. Bei Regen tropft es vom Dach, prasselt auf das Gewächshaus und läuft in die Regentonne. Hinter einer Wand wird der Wind leiser. Im Winter und unter Schnee ist es still.
+- Die Arbeit klingt nach dem, was deine Figur tut: Sense beim Mähen, Schere beim Schneiden, Erde beim Pflanzen, Laub und Korb bei der Ernte. Schritte klingen im Schnee und in Pfützen anders als auf Gras, Kies und Pflaster. Eine Einnahme hörst du als Münze. Abgelehnte Aktionen, Warnungen, Entdeckungen und Neuigkeiten haben je einen eigenen kurzen Ton.
+- Unter **Menü → Ton und Musik** regelst du Gesamtlautstärke, Musik, Umgebung, Arbeit und Hinweise einzeln. Beim Verstellen hörst du ein Beispiel. Die Auswahl bleibt auf deinem PC gespeichert. Das Spiel berechnet alle Klänge und Stücke selbst, es liegen keine Tonaufnahmen bei.
 - Die Hofansicht zeigt Vorräte, Zeit, Karte und Werkzeuge am Rand. **Prüfen** öffnet den Pflanzenrat. Die Ebenen liegen unter **Karte**, die Rasenpflege unter **Mehr**.
 - Ein neuer Hof begrüßt dich mit dem ersten Ziel. **Weg zeigen** markiert bis zum ersten Verkauf jeweils die nächste Schaltfläche, die Wiese oder das Beet. Jeden Schritt führst du selbst aus. Mit **Frei spielen** steht über der Werkzeugleiste nur der nächste Schritt. Nach dem ersten Erlös schlägt dir eine Karte drei Wege zum Weitermachen vor. [So gelingt der erste Verkauf](WEITENTAL.md#das-erste-beet-anlegen)
 - Ein abgelehnter Klick nennt jetzt, was noch fehlt, zum Beispiel ein Beet, die Aussaat oder eine weitere Nacht bis zur Reife. Die Saatliste zeigt Reifezeit, Feuchtebedarf und Vorrat. Am Wohnhaus findest du **Ausruhen** und **Ernte verkaufen**. Erledigte Hinweise verschwinden von selbst, und deine eigenen Rückmeldungen zählen nicht mehr als ungelesene Post.

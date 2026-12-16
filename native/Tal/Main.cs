@@ -126,6 +126,7 @@ public partial class Main:Node3D
         if(hasProfile||migrated!=""&&config.Load(System.IO.Path.Combine(previous,"Auswahl.cfg"))==Error.Ok){
             Slot=Math.Clamp(config.GetValue("Hof","Slot",1).AsInt32(),1,3);
             Sound=config.GetValue("Ton","aktiv",true).AsBool();
+            Audio.Mix.Load(config);Audio.ApplyMix();
             CameraSpeed=Math.Clamp(config.GetValue("Sicht","tempo",100).AsInt32(),30,180);
             QuickCamera=config.GetValue("Sicht","direkt",false).AsBool();
         }
@@ -235,6 +236,7 @@ public partial class Main:Node3D
         if(Testing)return;
         var cfg=new ConfigFile();cfg.SetValue("Hof","Slot",Slot);cfg.SetValue("Sicht","direkt",QuickCamera);
         cfg.SetValue("Ton","aktiv",Sound);cfg.SetValue("Sicht","tempo",CameraSpeed);
+        Audio.Mix.Store(cfg);
         cfg.Save("user://Auswahl.cfg");
     }
     internal bool Save(bool announce=true){

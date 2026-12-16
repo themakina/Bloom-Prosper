@@ -13,6 +13,7 @@ if(args.Length==4&&args[0]=="--farm-years"){FarmSeasons.Run(int.Parse(args[1]),i
 if(args.Length==4&&args[0]=="--plan-years"){LogisticsTests.Matrix(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]),true);return;}
 if(args.Length==4&&args[0]=="--network-years"){LogisticsTests.Matrix(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}
 if(args.Contains("--morning")){MorningTests.Run();return;}
+if(args.Contains("--workforce")){WorkforceTests.Run();return;}
 if(args.Contains("--centre")){HallTests.Run();return;}
 if(args.Contains("--chronicle")){ChronicleTests.Run();return;}
 if(args.Contains("--market-run")){ProvisionTests.Run();return;}
@@ -38,6 +39,7 @@ if(args.Contains("--chain")){ChainTests.Run();return;}
 if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}
 if(args.Contains("--start")){StartTests.Run();return;}
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}
+if(args.Contains("--sound")){SoundTests.Run();return;}
 CounselTests.Run();
 PrecisionTests.Run();
 FinanceTests.Run();
@@ -47,6 +49,7 @@ WaterBookTests.Run();
 TrialTests.Run();ProvisionTests.Run();HallTests.Run();
 GardenRunTests.Run();
 MorningTests.Run();
+WorkforceTests.Run();
 HabitatTests.Run();
 IntelligenceTests.Run();WorldMindTests.Run();
 ReasoningTests.Run().GetAwaiter().GetResult();
@@ -92,3 +95,4 @@ RouteTrials.Run();
 FishingTests.Run();
 ChronicleTests.Run();
 WorldActionTests.Run();
+SoundTests.Run();

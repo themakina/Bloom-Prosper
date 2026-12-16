@@ -4,7 +4,7 @@
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
-| Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) |
+| Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
@@ -259,6 +259,32 @@ Im Spiel ist der lokale Dienst anfangs aus. Nach dem Start des Servers die Kennu
 Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. Ein selbst gewählter Dienst muss vertrauenswürdig sein. Bei hohen Antwortzeiten kannst du klassisch fortfahren.
 
 [Zurück zur Tagesplanung](#den-tag-planen) · [Am Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
+
+## Ton und Musik
+
+Öffne in der Hofsuche **Ton und Musik**. Du kannst im Entwicklungsstand Musik, Umgebung, Arbeit und Hinweise getrennt regeln. Jahreszeit und Tageszeit bestimmen die Musik, Wetter und Standort die Geräuschkulisse. **Standardwerte** stellt die Vorgaben wieder her.
+
+**In Entwicklung** auf main
+
+Öffne **Menü → Ton und Musik** oder suche mit **Strg + F** nach „Lautstärke“. Das Tal steht still, solange das Fenster offen ist. Deshalb spielt jeder Regler beim Verstellen ein kurzes Beispiel.
+
+| Regler | Was du damit lauter oder leiser stellst |
+| --- | --- |
+| **Gesamt** | Alle Geräusche und die Musik zusammen |
+| **Musik** | Die Stücke zur Jahreszeit |
+| **Umgebung** | Wind, Regen, Donner, Tiere und Wasser |
+| **Arbeit** | Schritte, Werkzeuge und Handgriffe |
+| **Hinweise** | Klicks, Münzen und Meldungen |
+
+Der Schalter **Musik** stellt nur die Stücke ab, die Geräusche des Tals bleiben. **Ton** schaltet alles stumm. **Standardwerte** bringt alle Regler auf die Abmischung des Spiels zurück. Deine Auswahl gilt für alle Höfe auf diesem PC.
+
+**Wann spielt Musik?** · Kurz nach dem Start und nach dem Aufstehen beginnt ein Stück. Danach bleibt es ein bis zwei Minuten still, bevor das nächste folgt. An hellen Tagen hörst du das Tagesstück der Jahreszeit, am Abend sowie bei Regen, Nebel und Schnee das ruhigere. Unten im Fenster steht, welches Stück gerade läuft. Liegt das Spielfenster im Hintergrund, hält die Musik an und setzt später an derselben Stelle fort.
+
+**Was sagt dir der Ton?** · Bewege die Kamera, denn du hörst die Umgebung dort, wo du hinsiehst. Summen an einem Beet heißt, dass dort gerade Blüten offen sind. Plätschert es an der Regenstation, läuft bei Regen Wasser in die Tonne. Bleibt sie trotz Regen still, ist der Regenzulauf geschlossen. Donner gibt es nur bei Regen mit stürmischen Böen. Eine Münze bestätigt eine Einnahme. Zwei kurze, tiefe Töne bedeuten, dass eine Aktion abgelehnt wurde. Den Grund liest du in der Meldung.
+
+Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpassen** mit **Hinweiston** für den aktuellen Hof ab. Unter **F4** stellt **Hinweistöne stumm** Meldungstöne und Münzen ab. Natur und Arbeit bleiben hörbar.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
 ## Bedienung und Kamera
 

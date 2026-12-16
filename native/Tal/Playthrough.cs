@@ -156,6 +156,7 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-kette")){foreach(var frame in ChainChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-halle")){foreach(var frame in HallChecks())yield return frame;yield break;}
+        if(OS.GetCmdlineUserArgs().Contains("--tal-klang")){foreach(var frame in SoundChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-kauf")){foreach(var frame in ShopChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-qualitaet")){foreach(var frame in QualityChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-mind")){
@@ -307,6 +308,7 @@ public partial class Main
         CameraChecks();
         foreach(int frame in PremiumChecks())yield return frame;
         foreach(int frame in GraphicsChecks())yield return frame;
+        foreach(int frame in SoundChecks())yield return frame;
         GD.Print("OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg");
     }
     static int DataYield()=>Valley.Content.Goods["radish"].Yield;

@@ -39,9 +39,15 @@ public sealed partial class Valley
             return new(StartStage.Stock,"shop","Verkaufe deine Ernte",
                 (units==1?"1 Stück liegt":$"{units} Stück liegen")+" im Haus. Öffne „Handel“ und wähle „Zum Markt bringen“.");
         }
-        if(F.Tiles.FirstOrDefault(t=>t.Ready) is {} ripe)return new(StartStage.Ripe,"harvest",
+        if(F.Tiles.FirstOrDefault(t=>t.Ready&&AssignedWorker(t.Id)==null) is {} ripe)return new(StartStage.Ripe,"harvest",
             $"{Content.Goods[ripe.Crop].Name} ist erntereif","Wähle „Ernten“ und klicke das reife Beet an.",ripe.Id);
-        if(F.Tiles.FirstOrDefault(Thirsty) is {} dry){
+        if(S.Staff!=null&&Crew.FirstOrDefault(w=>w.Load!=null||w.Body.Jobs.Any(j=>j.Tool=="harvest")) is {} harvester)
+            return new(StartStage.HarvestWork,"",$"{harvester.Name} bringt die Ernte ein",
+                "Die Ware wird verfügbar, sobald sie im Haus liegt.");
+        if(F.Tiles.Any(Thirsty)&&CanHolder is {} watering)
+            return new(StartStage.WaterWork,"",$"{watering.Name} nutzt die Gießkanne",
+                "Nach diesem Auftrag ist die Kanne wieder frei.");
+        if(F.Tiles.FirstOrDefault(t=>Thirsty(t)&&AssignedWorker(t.Id)==null) is {} dry){
             if(Queued("water")||Queued("fill"))return new(StartStage.WaterWork,"",$"{name} gießt",
                 "Die Kanne wird am Brunnen gefüllt. Das Beet wird dunkel, sobald es feucht ist.",dry.Id);
             if(S.Water.Can+S.Water.Well<=0)return Busy?Working(AfterWork):new(StartStage.DryWell,"rest","Brunnen und Kanne sind leer",
@@ -50,6 +56,8 @@ public sealed partial class Valley
             return new(StartStage.Water,"water",$"{Content.Goods[dry.Crop].Name} braucht Wasser",
                 $"Wähle „Gießen“ und klicke das Beet an. {name} holt das Wasser am Brunnen.",dry.Id);
         }
+        if(S.Staff!=null&&F.Tiles.FirstOrDefault(t=>t.Ready||Thirsty(t)) is {} held&&AssignedWorker(held.Id) is {} busy)
+            return new(StartStage.Work,"",$"{busy.Name} arbeitet am Beet","Nach dem Auftrag kannst du dort weiterarbeiten.");
         bool growing=F.Tiles.Any(t=>t.Crop!="");
         if(F.Tiles.FirstOrDefault(t=>t.Crop=="") is {} empty){
             if(Queued("sow"))return new(StartStage.SowWork,"",$"{name} sät aus","Danach braucht die Saat Wasser.",empty.Id);

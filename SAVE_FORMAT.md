@@ -6,6 +6,8 @@
 
 Wechselt die Trockenstufe bei gesunkenem Grundwasser, hält das Trockenbuch die Stufe der Morgenfüllung bis zum nächsten Tageswechsel fest. Bezahlte Lieferliter bleiben beim Umschalten und Laden erhalten. Eine laufende Bestellungsvorschau ist keine Buchung.
 
+Personalbuch, gebuchte Schichten, Lohnzettel und mitgeführte Erntekisten sind optional. Frühere Höfe brauchen keinen Personalbestand. Aufträge belegen Beet und Gerät bis zur Ausführung oder zum Abbruch. Ware unterwegs zählt schon zum Lagerplatz und ist noch gesperrt.
+
 Die Saatgutbank bindet die gewählte Linie bereits beim Aussäen an den Auftrag. Ernteposten behalten ihre Herkunft. Bei Altständen bedeutet die fehlende Linie Handelssaat. Verwaiste Verweise oder unpassende Kreuzungspartner werden abgewiesen.
 
 Die Zusage am Stand und die Haustürtour lösen den offenen Kassenvorgang des Haushalts sofort auf. Nur ein unbezahlter Korb gibt die Packung frei. Die bereits gebuchte Kasse bleibt auch nach dem Laden erhalten.

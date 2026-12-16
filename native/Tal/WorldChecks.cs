@@ -50,7 +50,7 @@ public partial class Hud
 
 public partial class Main
 {
-    void TapWorldControl(Vector2 p,MouseButton button=MouseButton.Left){MouseAt(p,true,button);MouseAt(p,false,button);}
+    void Mouse(Vector2 p,MouseButton button=MouseButton.Left){MouseAt(p,true,button);MouseAt(p,false,button);}
     double Clock=>V.F.Day*1440d+V.F.Minutes;
     // Direct work on world objects with real pointer input: menu rows from the catalogue,
     // locked rows with their reason, markers, people and the break on the terrace.
@@ -126,12 +126,12 @@ public partial class Main
         var bed=V.S.Sites.First(s=>s.Owner==0&&s.Kind=="bed"&&V.F.Find(s.Id) is {Crop.Length:>0});
         World.Focus(WorldView.Locate(bed),16);World.Camera(V,0,true);yield return 0;yield return 0;
         var point=World.Eye.UnprojectPosition(World.OnGround(WorldView.Locate(bed)));
-        TapWorldControl(point,MouseButton.Right);yield return 0;
+        Mouse(point,MouseButton.Right);yield return 0;
         Must(Panel=="context"&&Target==bed,"Rechtsklick auf das Beet");
         var feed=V.ActionsAt(bed.Id,Crop,Density).Single(a=>a.Key=="feed");
         Must(!feed.Ready&&feed.Reason.Contains("Kompost"),"Düngen ohne Kompost");
         Shot("welt-beet");
-        TapWorldControl(Ui.MenuPoint(feed.Label));yield return 0;
+        Mouse(Ui.MenuPoint(feed.Label));yield return 0;
         Must(Ui.Explaining&&Panel=="context","Sperrgrund öffnet die Erklärung");
         Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;
         Must(!Ui.Explaining&&Panel=="context"&&Target==bed&&V.Player.Jobs.Count==0,"Rückkehr zum Menü ohne Auftrag");
@@ -144,7 +144,7 @@ public partial class Main
         decimal well=V.S.Water.Well;
         Must(drink.Ready&&thirst>60,"Trinken ist möglich");
         Shot("welt-brunnen");
-        TapWorldControl(Ui.MenuPoint(drink.Label));yield return 0;
+        Mouse(Ui.MenuPoint(drink.Label));yield return 0;
         Must(Panel==""&&V.Player.Jobs.Count>0&&!NoteFailed,"Klick startet den Handgriff und schließt das Menü");
         Drain();yield return 0;
         Must(V.S.Body.Thirst<thirst-40&&V.S.Water.Well<well&&Math.Abs(Clock-start-drink.Minutes)<1,
@@ -163,7 +163,7 @@ public partial class Main
         var markPoint=Ui.Spot(apples)!.Value;
         Context(trunk,markPoint+new Vector2(-150,0));yield return 0;yield return 0;
         Must(Ui.MenuBlank(markPoint)&&!Ui.HasAction(apples),"Menü liegt über der Apfelmarke");
-        TapWorldControl(markPoint);yield return 0;
+        Mouse(markPoint);yield return 0;
         Must(Panel=="context"&&Selected==trunk.Id&&V.Player.Jobs.Count==0&&tree.Fruit==fruit,"Klick auf die Menükarte erreicht die Marke darunter nicht");
         Open("");yield return 0;yield return 0;
         Must(Ui.HasAction(apples),"Marke nach dem Schließen wieder bedienbar");
@@ -196,7 +196,7 @@ public partial class Main
         var chest=World.Eye.UnprojectPosition(me.GlobalPosition+Vector3.Up*1.15f);
         var boots=World.Eye.UnprojectPosition(me.GlobalPosition+Vector3.Up*.04f);
         Must(World.PickPerson(V,chest)==V.Player&&World.PickPerson(V,boots)==null,"Körper wählt die Person, Füße den Boden");
-        TapWorldControl(chest,MouseButton.Right);yield return 0;
+        Mouse(chest,MouseButton.Right);yield return 0;
         Must(Panel=="context"&&Met==V.Player&&Target==null,"Rechtsklick auf die Figur");
         Ui.AuditPerson("Hofleitung","Person folgen","Person nah","Person ausruhen","Person Arbeitsplan");
         Shot("welt-person");
@@ -205,7 +205,7 @@ public partial class Main
         World.Follow=false;World.Focus(WorldView.Locate(V.Player),9);World.Pitch=.62f;World.Camera(V,0,true);
         yield return 0;yield return 0;
         chest=World.Eye.UnprojectPosition(me.GlobalPosition+Vector3.Up*1.15f);
-        TapWorldControl(chest);yield return 0;
+        Mouse(chest);yield return 0;
         Must(Panel=="context"&&Met==V.Player,"Linksklick auf die Figur");
         Hit("Person ausruhen");yield return 0;
         Must(Panel=="day","Ausruhen aus der Karte");
@@ -231,7 +231,7 @@ public partial class Main
         var pause=V.ActionsAt(terrace.Id,Crop,Density).Single(a=>a.Key=="sit");
         double tired=V.S.Body.Fatigue;start=Clock;
         Must(pause.Ready&&pause.Primary&&tired>20,"Pause ist möglich");
-        TapWorldControl(Ui.MenuPoint(pause.Label));yield return 0;
+        Mouse(Ui.MenuPoint(pause.Label));yield return 0;
         Must(Panel==""&&V.Player.Jobs.LastOrDefault()?.Tool=="sit","Pause geplant");
         for(int i=0;i<4000&&!(V.Player.Action=="sit"&&V.Player.Work>=Valley.Length(V.Player.Jobs[0])*.5);i++)V.Advance(.05);
         Must(V.Player.Action=="sit","Sitzplatz erreicht");
