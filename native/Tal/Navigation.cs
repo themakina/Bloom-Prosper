@@ -76,8 +76,8 @@ public partial class Hud
         float z=HudZoom;
         float x=navArea.End.X/HudZoom+11;
         bool map=flyout=="map";
-        int h=map?374:458;
-        int top=map?158:224;
+        int h=map?374:502;
+        int top=map?158:180;
         var start=new Vector2(x,top)*z;
         if(InPanel&&panelRect.Intersects(new(start,new Vector2(296,h)*z)))
             start.X=Math.Min(ScreenSize.X-303*z,panelRect.End.X+10);
@@ -113,10 +113,12 @@ public partial class Hud
             Link("land","Gelände","Gelände",()=>App.StartMenu("terrain"),App.Tool=="terrain","terrain");
             Link("rain","Regenstation","Regenstation",()=>App.StartMenu("station"),App.Panel=="station","station");
             Link("home","Betrieb","Hofverwaltung",()=>App.Open("farm"),key:"farm");
+            Link("people","Personal","Personal",()=>OpenStaff(),App.Panel=="staff","staff",
+                "Einstellen, Schichten planen und Hofarbeiten zuteilen.");
             Link("cash","Hofbuch","Hofbuch",()=>App.Open("ledger"),key:"ledger");
             Link("book","Wissen durchsuchen","Wissen suchen",()=>Explain("",4),help:"Werkzeuge und Spielmechaniken nachschlagen.   Strg + K");
             var fav=Main.Actions.FirstOrDefault(a=>a.Id==StylePrefs.Favourite);
-            if(fav.Id!=null&&fav.Id is not ("terrain" or "station" or "farm" or "ledger" or "find" or "inbox"))Link("star",fav.Title,"Favorit",()=>App.StartMenu(fav.Id),App.Panel==fav.Id,fav.Id);
+            if(fav.Id!=null&&fav.Id is not ("terrain" or "station" or "farm" or "staff" or "ledger" or "find" or "inbox"))Link("star",fav.Title,"Favorit",()=>App.StartMenu(fav.Id),App.Panel==fav.Id,fav.Id);
             else Link("settings","Bedienung","Bedienung",()=>App.Open("desk"),key:"desk");
         }
         if(!StylePrefs.Still&&menuAge<1)Box(0,0,r.Size.X,h,new Color(Ink,.39f*(1-menuAge)),17);

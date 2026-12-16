@@ -480,6 +480,41 @@ static class WorkforceTests
         Check(straight.data==loaded.data,"Speichern und Laden ändern den Verlauf");
         Console.WriteLine("OK PERSONAL Zwei Wochen · "+loaded.facts+" · Verlauf mit und ohne Laden gleich");
     }
+    // The learning path follows real events. A warning reaches the player once and never again after loading.
+    static void Guidance(){
+        var v=Farm(2);
+        v.BeginObserving();
+        var course=Valley.Courses["crew"];
+        v.StudyCourse("crew",true);
+        Check(v.Lesson==course.Steps[0]&&!v.CheckLesson()&&course.Steps.All(s=>s.Topic=="crew")&&Explanation.All.ContainsKey("crew")&&
+            v.Possibilities().Single(o=>o.Key=="crew") is {Go:Destination.Staff},"Lernweg beginnt mit der Einstellung");
+        Accept(v.Engage("tomke",Contract.Aushilfe));
+        Check(v.CheckLesson()&&v.Lesson==course.Steps[1]&&!v.CheckLesson(),"Einstellung erkannt");
+        // A shift that cannot be paid does not begin. The warning is handed out exactly once.
+        Accept(v.BookShift("tomke",v.F.Day,480,120));
+        decimal cash=v.F.Money;v.F.Money=0;
+        Clock(v,481);
+        var tomke=v.Employee("tomke")!;
+        Check(!tomke.OnDuty&&tomke.Booked==null&&v.Payroll.Count==0&&v.StaffTotals.Shifts==0&&!v.CheckLesson(),"Unbezahlte Schicht beginnt nicht");
+        var warned=v.NewStaffWarnings();
+        Check(warned.Count==1&&warned[0] is {Kind:BulletinKind.Warning,Path:"crew",Read:false}&&warned[0].Text.Contains("konnte die Schicht nicht antreten")&&
+            warned[0].Text.Contains("7,82 €")&&v.NewStaffWarnings().Count==0,"Warnung genau einmal");
+        v.FlushNotes();v=Reload(v);v.BeginObserving();
+        Check(v.NewStaffWarnings().Count==0&&Told(v,"konnte die Schicht nicht antreten"),"Geladener Hof beginnt still");
+        // The next day the shift is paid, and the first finished job completes the path.
+        v.F.Money=cash;v=Night(v);v.BeginObserving();
+        foreach(var t in v.F.Tiles)t.Soil.Moisture=10;
+        Accept(v.BookShift("tomke",v.F.Day,480,120));
+        tomke=v.Employee("tomke")!;
+        Until(v,()=>tomke.OnDuty,"Schichtbeginn");
+        Check(v.CheckLesson()&&v.Lesson==course.Steps[2]&&v.F.Money==cash-7.82m,"Schichtbeginn erkannt");
+        Until(v,()=>v.StaffTotals.Tasks>0,"Erste Arbeit");
+        Check(v.CheckLesson()&&v.Lesson==null&&v.HelpState.Steps["crew"]==3&&v.NewStaffWarnings().Count==0,"Lernweg abgeschlossen");
+        v.FlushNotes();v=Reload(v);
+        Check(v.HelpState.Steps["crew"]==3&&v.Payroll.Count==1,"Lernweg nach dem Laden");
+        Console.WriteLine("OK PERSONAL Hinweise · Lernweg in 3 Schritten aus Einstellung, Schichtbeginn und erster Arbeit · unbezahlte Schicht beginnt nicht, Warnung genau einmal, nach dem Laden still");
+    }
+
     public static void Run(){
         FirstShift();
         HarvestRun();
@@ -488,5 +523,6 @@ static class WorkforceTests
         Training();
         Handover();
         TwoWeeks();
+        Guidance();
     }
 }

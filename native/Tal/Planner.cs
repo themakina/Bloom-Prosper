@@ -194,6 +194,10 @@ public partial class Hud
             Mark(WorldView.Locate(V.Player)+Vector3.Up*2.08f,S.Name,Pine,Milk,Math.Clamp(48+S.Name.Length*6,76,151));
             if(V.Shift)Mark(WorldView.Locate(V.Helper)+Vector3.Up*2.08f,"Mira",Deep,Ochre,68);
         }
+        // Employees work on their own. Their names stay readable at every distance.
+        if(!View.InCloseUp&&App.Panel is not ("retreat" or "morning" or "route"))
+            foreach(var w in V.Crew)
+                if(w.OnDuty)Mark(WorldView.Locate(w.Body)+Vector3.Up*2.08f,FirstName(w),Deep,Ochre,Math.Clamp(34+FirstName(w).Length*9,68,128));
         foreach(var resident in V.Buyers){
             if(!View.Tracking(resident))continue;
             Mark(WorldView.Locate(resident)+Vector3.Up*2.08f,resident.Name+"  ·  "+V.Whereabouts(resident),Pine,Milk,206);

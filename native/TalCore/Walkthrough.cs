@@ -74,6 +74,7 @@ public sealed partial class Valley
         "research"=>Diary.Trials?.Serial??0,
         "flock"=>F.Stats.GetValueOrDefault("eggs"),
         "compost"=>Bin?.Made??0,
+        "crew"=>S.Staff?.Tasks??0,
         _=>0
     };
     bool Increased(string key)=>InitialValue(key)>HelpState.Progress(key).Initial;
@@ -124,6 +125,10 @@ public sealed partial class Valley
         ["staff"]=new("Unterstützung für den Markt",
             new("staff","Prüfe Miras Schichtpreis und buche nur bei Bedarf.",v=>v.Shift),
             new("staff","Lass Mira eine Marktfahrt übernehmen.",v=>v.S.Trips>0)),
+        ["crew"]=new("Personal für Garten und Ernte",
+            new("crew","Öffne „Mehr“ und „Personal“. Stelle unter „Bewerbungen“ jemanden ein.",v=>v.Crew.Any()),
+            new("crew","Buche eine Schicht oder nutze den Dienstplan. Warte auf den Schichtbeginn.",v=>v.Crew.Any(w=>w.OnDuty)||v.Increased("crew")),
+            new("crew","Lass eine Hofarbeit erledigen: selbstständig oder über „Aufgaben“.",v=>v.Increased("crew"))),
         ["kitchen"]=new("Für die Küche vorbereiten",
             new("kitchen","Richte eine Einkochküche mit Zugang ein.",v=>v.S.Sites.Any(b=>b.Owner==0&&b.Kind=="kitchen")),
             new("supplies","Besorge ein passendes leeres Glas.",v=>v.OwnsPack(true))),

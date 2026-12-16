@@ -1,0 +1,166 @@
+using Godot;
+using Bloom;
+namespace Tal;
+
+// Client probe for staff (BP-025, BP-024, BP-057). It walks the paths of a player:
+// into the window, through hiring and the first booked shift, across a conflict about
+// the one watering can to exactly one wage, and through saving and loading in mid-shift.
+public partial class Main
+{
+    IEnumerable<int> StaffChecks(){
+        phase="Personal";
+        var primary=Store;int slot=Slot;Store=new(System.IO.Path.Combine(QaDir,"personal"));
+        LoadWorld(Valley.Create(263));Open("");yield return 0;
+        byte[] untouched=ValleyStore.Encode(V);
+        void Tab(string name,int tab){
+            Hit("Personal "+name);Must(Panel=="staff"&&Ui.StaffView.Tab==tab,"Abschnitt "+name);
+        }
+        void Until(Func<bool> done,string what){
+            for(int i=0;i<9000&&!done();i++)V.Advance(.1);
+            Must(done(),what);ObserveHof();
+        }
+
+        // Every way into the window. A farm without staff starts at the applications.
+        Hit("Mehr");yield return 0;Hit("Personal");yield return 0;
+        Must(Panel=="staff"&&Frozen&&Ui.StaffView is {Tab:2,Applicant:"tomke"}&&Applicant.All.All(a=>Ui.HasAction("Bewerbung "+a.Key)),"Mehr › Personal zeigt sechs Bewerbungen");
+        int controls=Ui.AuditPremium();Shot("personal-bewerbungen");
+        Tab("Team",0);yield return 0;
+        Must(Ui.HasAction("Bewerbungen ansehen"),"Leeres Team mit Rückweg");controls+=Ui.AuditPremium();
+        Tab("Aufgaben",1);yield return 0;controls+=Ui.AuditPremium();
+        Tab("Lohnbuch",3);yield return 0;controls+=Ui.AuditPremium();
+        KeyPress(Key.F1);yield return 0;
+        Must(Ui.Explaining&&Ui.GuideTopic=="crew","Kontexthilfe im Fenster Personal");Ui.AuditSheet();
+        KeyPress(Key.Escape);yield return 0;
+        Open("");yield return 0;
+        KeyPress(Key.X);yield return 0;Must(Panel=="staff","Taste X öffnet das Personal");
+        KeyPress(Key.X);yield return 0;Must(Panel=="","Taste X schließt es wieder");
+        Open("farm");yield return 0;Hit("Personal öffnen");yield return 0;Must(Panel=="staff","Betrieb führt zum Personal");
+        Open("jobs");yield return 0;Hit("Hilfe und Lohn prüfen");yield return 0;Must(Panel=="staff","Arbeitsplan führt zum Personal");
+        Open("find");yield return 0;
+        var global=Ui.Widget<LineEdit>("global");
+        global.GrabFocus();global.Text="Dienstplan";global.EmitSignal(LineEdit.SignalName.TextChanged,global.Text);yield return 0;
+        Hit("Treffer Personal");yield return 0;Must(Panel=="staff","Hofsuche führt zum Personal");
+        Open("");yield return 0;
+        Ui.Explain("crew");yield return 0;Hit("Folgen prüfen");yield return 0;Hit("Entscheidung öffnen");yield return 0;
+        Must(Panel=="staff"&&Ui.StaffView.Tab==2,"Hofrat führt zu den Bewerbungen");
+        Open("");yield return 0;
+        Must(V.S.Staff==null&&ValleyStore.Encode(V).SequenceEqual(untouched),"Lesen ändert den Hof nicht");
+        GD.Print("OK PERSONAL FENSTER · Mehr, Taste X, Betrieb, Arbeitsplan, Hofsuche, Hofrat und Kontexthilfe führen hinein · 4 Abschnitte, 6 Bewerbungen · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");
+
+        // Four radish beds, sown by the owner and dry on the first morning.
+        Cell[] beds=[new(0,0),new(2,0),new(4,0),new(6,0)];
+        foreach(var at in beds){
+            Must(Act(V.Order("hoe",at)),"Beet");Drain();
+            Must(Act(V.Order("sow",at,"radish")),"Saat");Drain();
+        }
+        int[] ids=beds.Select(c=>V.At(c)!.Id).ToArray();
+        decimal cash=V.F.Money;
+        Must(V.OpenStaffTasks().Count(t=>t.Tool=="water")==4&&V.F.Minutes<480,"Vier trockene Beete vor acht Uhr");
+
+        // Hiring costs nothing. The wage of a booked shift is due when the shift begins.
+        Ui.OpenStaff();yield return 0;
+        Hit("Bewerbung enno");yield return 0;Must(Ui.StaffView.Applicant=="enno","Bewerbung auswählen");
+        Hit("Bewerbung tomke");yield return 0;
+        Hit("Einstellen Aushilfe auf Abruf");yield return 0;
+        var tomke=V.Employee("tomke")!;
+        Must(tomke is {Kind:Contract.Aushilfe,Rate:3.91m,OnDuty:false}&&V.F.Money==cash&&Ui.StaffView is {Tab:0,Person:"tomke"}&&
+            V.StaffTotals.Hires==1,"Einstellung ohne Kosten");
+        controls=Ui.AuditPremium();Shot("personal-team");
+        for(int i=0;i<4;i++){Hit("Dauer früher");yield return 0;}
+        Must(!Ui.HasAction("Dauer früher"),"Kürzeste Schicht sind zwei Stunden");
+        Hit("Schicht heute buchen");yield return 0;
+        Must(tomke.Booked is {Start:480,Minutes:120} booked&&booked.Day==V.F.Day&&V.F.Money==cash&&V.Payroll.Count==0&&
+            Ui.HasAction("Buchung absagen")&&!Ui.HasAction("Schicht heute buchen"),"Buchung noch ohne Lohn");
+        Hit("Selbstständig");yield return 0;
+        Must(!tomke.Auto,"Wartet auf Zuteilung");controls+=Ui.AuditPremium();
+        Open("");yield return 0;
+        Until(()=>tomke.OnDuty,"Schichtbeginn um acht");
+        const decimal wage=7.82m;
+        Must(V.F.Money==cash-wage&&V.Payroll.Count==1&&V.Payroll[0]==new WageSlip(V.F.Day,"tomke",120,wage,"Schicht")&&
+            tomke is {From:480,Until:600,Booked:null}&&V.WagesToday==wage,"Lohn beim Schichtbeginn gebucht");
+        World.Camera(V,0,true);yield return 0;
+        Must(World.CrewShown("tomke")&&Ui.HasAction("Personal im Dienst"),"Figur und Anzeige im Dienst");
+        Shot("personal-hof");
+
+        // The owner takes the one watering can. The table says so and offers nothing it cannot keep.
+        Must(Act(V.Order("water",beds[0])),"Eigener Gießauftrag");
+        Ui.OpenStaff(1);yield return 0;
+        var refused=V.QuoteStaff("tomke","water",ids[1]);
+        Must(V.CanUse=="bei dir"&&Ui.StaffView.Rows==4&&refused is {Ok:false,Code:"can"}&&refused.Reason.StartsWith("Die Gießkanne ist bei dir im Einsatz.")&&
+            Ui.StaffCell("tomke","water",ids[1])=="Kanne belegt"&&!Ui.HasAction($"Zuteilen tomke water {ids[1]}")&&
+            Ui.StaffCell("tomke","water",ids[0])=="vergeben","Gerätekonflikt in der Aufgabenliste");
+        controls+=Ui.AuditPremium();Shot("personal-konflikt");
+        Open("");Drain();yield return 0;
+        Must(V.Game.Wet(V.F.Find(ids[0])!)&&V.CanUse=="frei","Eigenes Beet gegossen, Gießkanne frei");
+
+        // Now the same job has a time and a share of the wage. One click assigns it.
+        Ui.OpenStaff(1);yield return 0;
+        var quote=V.QuoteStaff("tomke","water",ids[1]);
+        string offer=$"{Valley.Clock((int)quote.Start)}–{Valley.Clock((int)Math.Ceiling(quote.End))} · {Euro.Show(quote.Cost)}";
+        Must(quote is {Ok:true,Kit:"Gießkanne"}&&quote.Cost>0&&quote.End<=tomke.Until&&Ui.StaffView.Rows==3&&
+            Ui.StaffCell("tomke","water",ids[1])==offer,"Zeit und Lohnanteil je Aufgabe");
+        Hit($"Zuteilen tomke water {ids[1]}");yield return 0;
+        Must(tomke.Body.Jobs.Count==1&&V.CanUse=="bei Tomke"&&Ui.StaffCell("tomke","water",ids[1])=="eingeteilt"&&V.F.Money==cash-wage,"Zuteilung ohne weitere Kosten");
+        Hit($"Zuteilen tomke water {ids[2]}");yield return 0;Hit($"Zuteilen tomke water {ids[3]}");yield return 0;
+        Must(tomke.Body.Jobs.Count==3,"Drei Aufträge bei Tomke");controls+=Ui.AuditPremium();
+        Open("");yield return 0;
+        Must(!Act(V.Order("water",beds[2]))&&V.Message.StartsWith("Tomke Harms ist hier bereits eingeteilt")&&V.Player.Jobs.Count==0,"Kein zweiter Einsatz am selben Beet");
+
+        // Stopping frees the can at once. Afterwards the work is open again and can be assigned anew.
+        Ui.OpenStaff(0,"tomke");yield return 0;
+        Must(Ui.HasAction("Schicht beenden")&&Ui.HasAction("Aufträge stoppen"),"Team im Dienst");controls+=Ui.AuditPremium();
+        Hit("Aufträge stoppen");yield return 0;
+        Must(tomke.Body.Jobs.Count==0&&V.CanUse=="frei"&&V.OpenStaffTasks().Count(t=>t.Holder=="")==3,"Abbruch gibt Gießkanne und Aufträge frei");
+        Tab("Aufgaben",1);yield return 0;
+        foreach(int id in ids.Skip(1)){Hit($"Zuteilen tomke water {id}");yield return 0;}
+        Must(tomke.Body.Jobs.Count==3&&V.CanUse=="bei Tomke","Erneut zugeteilt");
+        Open("");yield return 0;
+        GD.Print("OK PERSONAL SPIEL · Tomke Harms als Aushilfe eingestellt, Schicht 08:00–10:00 gebucht, Lohn ",Euro.Show(wage)," einmal beim Schichtbeginn · Gießkanne erst beim Spieler („Kanne belegt“), danach Zuteilung mit Zeit und Lohnanteil ",Euro.Show(quote.Cost)," · Abbruch gibt die Gießkanne frei · ",controls," Bedienflächen ohne Überlagerung");
+
+        // Save while she is on her way. Loading continues the same three jobs and books nothing twice.
+        Until(()=>tomke.Body.Next!=null||tomke.Body.Work>0,"Tomke unterwegs");
+        Slot=3;Must(Save(false),"Speichern in der Schicht");
+        var farm=V;Load(3);yield return 0;
+        tomke=V.Employee("tomke")!;
+        Must(V!=farm&&!Store.Recovered&&tomke is {OnDuty:true,Body.Jobs.Count:>=3}&&V.Payroll.Count==1&&V.F.Money==cash-wage&&
+            ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(farm)),"Schicht nach dem Laden");
+        World.Camera(V,0,true);yield return 0;
+        Must(World.CrewShown("tomke"),"Figur nach dem Laden");
+        Until(()=>tomke.Body.Jobs.Count==0,"Drei Beete gegossen");
+        Must(ids.All(id=>V.Game.Wet(V.F.Find(id)!))&&V.StaffTotals.Tasks==3&&V.Payroll.Count==1&&V.F.Money==cash-wage&&V.CanUse=="frei","Drei Arbeiten je einmal, ein Lohn");
+        Until(()=>!tomke.OnDuty,"Schichtende um zehn");
+        World.Camera(V,0,true);yield return 0;
+        Must(V.Payroll.Count==1&&V.F.Money==cash-wage&&!World.CrewShown("tomke")&&!Ui.HasAction("Personal im Dienst")&&
+            V.BookingBlock("tomke",V.F.Day,720,120)=="Tomke Harms hatte heute schon eine Schicht.","Nach der Schicht");
+        Ui.OpenStaff(3);yield return 0;
+        Must(Ui.StaffView.Tab==3,"Lohnbuch");controls=Ui.AuditPremium();Shot("personal-lohnbuch");
+
+        // A fixed contract: weekly plan, then the end of the contract with the severance named before it is paid.
+        Tab("Bewerbungen",2);yield return 0;
+        Hit("Bewerbung kalle");yield return 0;Hit("Einstellen Teilzeit");yield return 0;
+        var kalle=V.Employee("kalle")!;
+        Must(kalle is {Kind:Contract.Teilzeit,Rate:2.60m,Days:0b0010101,Start:480}&&Ui.StaffView is {Tab:0,Person:"kalle"}&&V.F.Money==cash-wage,"Teilzeitvertrag");
+        controls+=Ui.AuditPremium();Shot("personal-teilzeit");
+        Hit("Diensttag Mo");yield return 0;
+        Must(!Ui.HasAction("Dienstplan speichern"),"Zwei Tage sind kein Teilzeitplan");
+        Hit("Diensttag Do");yield return 0;Hit("Dienstbeginn später");yield return 0;
+        Hit("Dienstplan speichern");yield return 0;
+        Must(kalle is {Days:0b0011100,Start:510},"Dienstplan Mi, Do und Fr ab 08:30");
+        Hit("Kündigen");yield return 0;
+        Must(Ui.HasAction("Kündigung bestätigen")&&Ui.HasAction("Kündigung abbrechen")&&!Ui.HasAction("Kündigen"),"Rückfrage vor der Kündigung");
+        Ui.AuditPremium();
+        Hit("Kündigung abbrechen");yield return 0;Must(V.Employee("kalle")!=null&&Ui.HasAction("Kündigen"),"Abbruch behält den Vertrag");
+        Hit("Kündigen");yield return 0;Hit("Kündigung bestätigen");yield return 0;
+        const decimal severance=10.40m;
+        Must(V.Employee("kalle")==null&&V.Crew.Count()==1&&V.F.Money==cash-wage-severance&&V.Payroll.Count==2&&
+            V.Payroll[^1]==new WageSlip(V.F.Day,"kalle",0,severance,"Abfindung")&&V.HireBlock("kalle").Contains("erst ab Tag"),"Abfindung einmal gebucht");
+        Slot=2;Must(Save(false),"Speichern nach der Kündigung");
+        var before=V;Load(2);yield return 0;
+        Must(V!=before&&!Store.Recovered&&V.Crew.Count()==1&&V.Payroll.Count==2&&V.F.Money==cash-wage-severance&&
+            ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(before)),"Personal nach dem Laden");
+        Ui.OpenStaff();yield return 0;
+        Must(Ui.StaffView is {Tab:0,Person:"tomke"},"Fenster nach dem Laden");
+        GD.Print("OK PERSONAL LADEN · mitten in der Schicht gespeichert, drei Gießaufträge nach dem Laden je einmal erledigt, weiter 1 Lohnzettel über ",Euro.Show(wage)," · Teilzeitvertrag mit Dienstplan, Kündigung nach Rückfrage, Abfindung ",Euro.Show(severance)," einmal · Hofkasse ",Euro.Show(V.F.Money));
+        Open("");Store=primary;Slot=slot;
+    }
+}

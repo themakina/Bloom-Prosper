@@ -333,7 +333,7 @@ public partial class Main
     float ZoomScale=>Desk.ZoomRate*.01f*(Desk.FlipZoom?-1:1);
     void RotateInput(float x,float y)=>World.Turn(x*InputScale*(Desk.FlipX?-1:1),y*InputScale*(Desk.FlipY?-1:1));
     bool BlockView(Vector2 at)=>!Photo&&(pressWorld||Ui.WindowDragging||Ui.Covered(at)||Ui.Editing||Field.Visible||MustChoose||
-        Panel is "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "catalog" or "freight" or "farm" or "desk");
+        Panel is "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "catalog" or "freight" or "farm" or "staff" or "desk");
 
     // Precision touchpads may send gestures, fractional wheels or both axes as wheel buttons.
     void ScrollView(Vector2 cursor,Vector2 steps,bool tilt,bool swivel){
