@@ -55,8 +55,8 @@ public static class Genome
         Trait.Yield=>score switch{4=>"+1 Stück bei jeder Ernte",3=>"+1 Stück bei der ersten Ernte",1=>"−1 Stück bei der Nachernte",0=>"−1 Stück bei jeder Ernte",_=>"Ertrag wie Handelssaat"},
         Trait.Taste=>score switch{4=>"Ausgezeichnet · noch ohne Preiswirkung",3=>"Fein · noch ohne Preiswirkung",1=>"Flach · noch ohne Preiswirkung",0=>"Fade · noch ohne Preiswirkung",_=>"Geschmack wie Handelssaat"},
         Trait.Pace=>score switch{4=>"Reift einen Tag früher, auch beim Nachwachsen",3=>"Reift einen Tag früher",1=>"Braucht eine Nacht länger",0=>"Braucht eine Nacht länger, auch beim Nachwachsen",_=>"Reifezeit wie Handelssaat"},
-        _=>score switch{4=>"Belastung −30 %, zwei Stresstage ohne Güteverlust",3=>"Belastung −15 %, ein Stresstag ohne Güteverlust",
-            1=>"Belastung +15 %",0=>"Belastung +30 %, schon ein Stresstag senkt die Güte",_=>"Belastbar wie Handelssaat"}
+        _=>score switch{4=>"Belastung −30 %, verträgt zwei Stresstage mehr",3=>"Belastung −15 %, verträgt einen Stresstag mehr",
+            1=>"Belastung +15 %",0=>"Belastung +30 %, leidet einen Stresstag früher",_=>"Belastbar wie Handelssaat"}
     };
     // Harvest units against the spacing forecast. Even rounds are first cuts.
     public static int YieldShift(int score,int round)=>score switch{4=>1,3=>round%2==0?1:0,1=>round%2==1?-1:0,0=>-1,_=>0};
@@ -64,6 +64,8 @@ public static class Genome
     public static int Head(int pace,bool regrowth)=>regrowth?(pace==4?1:pace==0?-1:0):(pace>=3?1:pace<=1?-1:0);
     public static int Burden(int burden,int hardiness)=>(burden*(100+15*(2-hardiness))+50)/100;
     public static int Spare(int hardiness)=>Math.Max(0,hardiness-2);
+    // Stress nights of a weather chain a line shrugs off before they count. Tender lines suffer one night early.
+    public static int Tolerance(int hardiness)=>hardiness==0?-1:Spare(hardiness);
 
     static ulong Mix(ulong x){
         unchecked{
@@ -576,6 +578,11 @@ public sealed partial class Valley
         bool served=t.Round==0?r.Held!=0:r.Held>=r.LastCut;
         return !served&&Game.Wet(t);
     }
+    // Nights a weather chain charges to this stand. Trade seed counts every night, the raw count stays with the chain.
+    public int StressNights(Tile t,int nights)=>nights<=0?0:Bred(t) is {} line?Math.Max(0,nights-Genome.Tolerance(line.Score(Trait.Hardiness))):nights;
+    // The shift of this stand in words, empty for trade seed and lines of average hardiness.
+    public string ToleranceNote(Tile t)=>Bred(t) is {} line?Genome.Tolerance(line.Score(Trait.Hardiness)) switch{
+        2=>"Linie verträgt 2 Tage mehr",1=>"Linie verträgt 1 Tag mehr",-1=>"Linie leidet 1 Tag früher",_=>""}:"";
     // Hardy lines shrug off the first stress days of a phase, tender ones lose the grade at once.
     int SiteStress(Tile t){
         if(History(t) is not {Line:>0} r||Line(r.Line) is not {} line)return 1;

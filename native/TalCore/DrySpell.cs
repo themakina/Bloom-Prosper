@@ -138,7 +138,7 @@ public sealed partial class Valley
     public int DryEvaporation(Tile t)=>S.Dry is {Rule:>0,Stage:>0} d&&t.Crop!=""&&!t.Ready&&Outdoors(t)?
         d.ExtraEvaporation(Atlas.Profiles.TryGetValue(t.Crop,out var plant)?plant.Root:1):0;
     bool DryStress(Tile t)=>S.Dry is {Rule:>0,Stage:>0}&&!t.Ready&&Outdoors(t);
-    public (int Missing,int Grade) DryToll(Tile t)=>History(t) is {Thirst:>0} r&&S.Dry is {Rule:>0} d?d.Toll(r.Thirst):(0,0);
+    public (int Missing,int Grade) DryToll(Tile t)=>History(t) is {Thirst:>0} r&&S.Dry is {Rule:>0} d?d.Toll(StressNights(t,r.Thirst)):(0,0);
     // Tatsächlich fehlende Stück: Das letzte Stück einer Ernte bleibt immer erhalten.
     public int DryLoss(Tile t){
         if(t.Crop==""||DryToll(t).Missing==0||History(t) is not {} r)return 0;

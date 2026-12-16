@@ -377,6 +377,70 @@ static class BreedingTests
         Console.WriteLine($"OK ZÜCHTUNG Pflege · Saatgüte folgt dem Bestand, Anlagen bleiben, Belastung {hard}/{plain}/{soft}, Stresstage 4/2/1 bis zum Güteverlust, sortenechter Nachbau mit Speichern und Laden");
     }
 
+    static void Drought(){
+        // Hardiness shifts the stress nights a dry spell charges to a stand. The count of the chain stays the same for every line.
+        var v=Valley.Create(61);v.F.Money=900;
+        var plain=Inject(v,"pea",Genes(2,2,2,2),1);
+        var firm=Inject(v,"pea",Genes(2,2,2,3),1);
+        var tough=Inject(v,"pea",Genes(2,2,2,4),1);
+        var tender=Inject(v,"pea",Genes(2,2,2,0),1);
+        var rich=Inject(v,"pea",Genes(4,2,2,4),1);
+        Cell c0=new(0,0),c1=new(3,0),c2=new(6,0),c3=new(9,0),c4=new(0,3),c5=new(3,3);
+        Cell[] all=[c0,c1,c2,c3,c4,c5];
+        Sow(v,c0,"pea");Sow(v,c1,"pea",plain.Id);Sow(v,c2,"pea",firm.Id);Sow(v,c3,"pea",tough.Id);Sow(v,c4,"pea",tender.Id);Sow(v,c5,"pea",rich.Id);
+        for(int night=0;all.Any(c=>!Bed(v,c).Ready);night++){Check(night<12,"Reife bleibt aus");Night(v);}
+        v=Reload(v);
+        int Units(Cell c)=>v.Game.HarvestUnits(Bed(v,c));
+        int Grade(Cell c)=>v.Game.Grade(Bed(v,c));
+        int[] units=all.Select(Units).ToArray(),grades=all.Select(Grade).ToArray();
+        Check(units.SequenceEqual(new[]{2,2,2,2,2,3})&&grades.All(g=>g>=1),"Ausgangsernte · "+string.Join(",",units)+" · Güte "+string.Join(",",grades));
+        Check(v.ToleranceNote(Bed(v,c0))==""&&v.ToleranceNote(Bed(v,c1))==""&&v.ToleranceNote(Bed(v,c2))=="Linie verträgt 1 Tag mehr"&&
+              v.ToleranceNote(Bed(v,c3))=="Linie verträgt 2 Tage mehr"&&v.ToleranceNote(Bed(v,c4))=="Linie leidet 1 Tag früher","Hinweis am Beet");
+        // First stress night that costs the grade and the first that costs a unit, per line and rule.
+        int First(Cell c,bool unit){
+            var record=v.History(Bed(v,c))!;
+            for(int n=1;n<=9;n++){
+                record.Thirst=n;
+                var toll=v.DryToll(Bed(v,c));
+                if(unit?toll.Missing>0:toll.Grade<0){record.Thirst=0;return n;}
+            }
+            record.Thirst=0;return 0;
+        }
+        string Table(bool unit)=>string.Join("/",new[]{c4,c0,c2,c3}.Select(c=>First(c,unit)));
+        var rows=new List<string>();
+        foreach(var (rule,grade,unit) in new[]{(1,"2/3/4/5","4/5/6/7"),(2,"1/2/3/4","2/3/4/5"),(3,"1/1/2/3","1/2/3/4")}){
+            Ok(v.SetDryRule(rule));
+            Check(Table(false)==grade&&Table(true)==unit&&First(c1,false)==First(c0,false)&&First(c1,true)==First(c0,true),
+                $"Schwellen Regel {rule} · Güte {Table(false)} · Stück {Table(true)}");
+            rows.Add($"{grade} und {unit}");
+        }
+        Check(all.All(c=>v.StressNights(Bed(v,c),0)==0)&&v.StressNights(Bed(v,c4),1)==2&&v.StressNights(Bed(v,c3),2)==0&&v.StressNights(Bed(v,c0),2)==2,"Keine Stressnacht, keine Folge");
+        // Four stress nights under the light rule: the same count on every bed, different consequences.
+        Ok(v.SetDryRule(1));
+        foreach(var c in all)v.History(Bed(v,c))!.Thirst=4;
+        v=Reload(v);
+        string after=string.Join(",",all.Select(Units)),fall=string.Join(",",all.Select((c,i)=>grades[i]-Grade(c)));
+        Check(after=="2,2,2,2,1,3"&&fall=="1,1,1,0,1,0"&&v.DryLoss(Bed(v,c4))==1&&all.Where(c=>c!=c4).All(c=>v.DryLoss(Bed(v,c))==0),
+            $"Vier Stressnächte · Stück {after} · Güteverlust {fall}");
+        var links=v.DroughtChain().Links.ToDictionary(l=>l.Key);
+        Check(links["stress"].Figure=="6 Beete"&&links["grade"].Figure=="4 Beete"&&links["yield"].Figure=="−1 Stück"&&
+              all.All(c=>v.History(Bed(v,c))!.Thirst==4),$"Kette zählt alle Beete · {links["stress"].Figure} · {links["grade"].Figure} · {links["yield"].Figure}");
+        int lost=v.S.Dry!.Lost,soft=Grade(c4),hard=Grade(c3);
+        Work(v,v.Order("harvest",c4));
+        v=Reload(v);
+        Work(v,v.Order("harvest",c3));
+        var weak=v.S.Lots.Single(l=>l.Line==tender.Id);var strong=v.S.Lots.Single(l=>l.Line==tough.Id);
+        Check(weak.N==1&&weak.Q==soft&&strong.N==2&&strong.Q==hard&&hard==soft+1&&v.S.Dry!.Lost==lost+1,"Ernte beider Linien nach Laden");
+        // Seven nights reach the hardiest line as well, and its yield trait still adds its unit.
+        foreach(var c in new[]{c0,c5})v.History(Bed(v,c))!.Thirst=7;
+        v=Reload(v);
+        Check(Units(c0)==1&&Units(c5)==2&&v.DryLoss(Bed(v,c5))==1&&v.DryLoss(Bed(v,c0))==1,"Sieben Stressnächte");
+        Ok(v.SetDryRule(0));
+        Check(new[]{c0,c1,c2,c5}.All(c=>v.DryToll(Bed(v,c))==(0,0))&&Units(c0)==2&&Units(c5)==3,"Ohne Regel keine Folge");
+        v=Reload(v);
+        Console.WriteLine($"OK ZÜCHTUNG Trockenheit · empfindliche Linie, Handelssaat, robuste und sehr robuste Linie · Güteverlust und erstes Stück ab Stresstag {rows[0]} bei Leicht, {rows[1]} bei Mittel, {rows[2]} bei Stark · vier Stressnächte: Stück {after}, Kette zählt alle sechs Beete, Ernte nach Laden");
+    }
+
     static void Book(){
         var v=Valley.Create(61);v.F.Money=300;
         var mixed=Inject(v,"pea",Genome.Founder(61,"pea"),1);
@@ -475,6 +539,7 @@ static class BreedingTests
         Console.WriteLine($"OK ZÜCHTUNG Kreuzung · Blühtag, Artgrenze, gleiche Linie, Handelssaat als Elter, verblühter Auftrag, verworfene Kreuzung, F1 und F2 mit Stammbaum, {family[2]} Linien, in gleicher Welt wiederholbar");
         Effects();
         Care();
+        Drought();
         Book();
         Generations();
     }
