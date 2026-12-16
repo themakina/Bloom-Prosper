@@ -175,11 +175,11 @@ public partial class Hud
         int y=352;
         foreach(var e in matches.Skip(findPage*5).Take(5)){
             var r=new Rect2(Left,y,Span,50);
-            Box(Left,y,Span,50,Hot(r)?Mint:new("e5eee7"),10);
+            RowCard(r,"Treffer "+e.Head,e.Go);
             T(e.Head,Left+12,y+15,Span-45,17,Ink);
             T(e.Sub,Left+12,y+36,Span-45,15,Fade);
             T("›",Left+310,y+24,27,24,Green,true);
-            hits.Add((r,e.Go,"Treffer "+e.Head));y+=55;
+            y+=55;
         }
         if(matches.Count==0)Hint("Kein Treffer. Probiere einen kürzeren Namen oder eine andere Kategorie.",Left,385,Span,Fade);
         Pager(matches.Count,findPage,5,i=>findPage=i);

@@ -94,8 +94,7 @@ public partial class Hud
             var r=availablePaths[pos];
             bool pick=pos==selectedPath;
             var rect=new Rect2(x,y,width,50);
-            Box(x,y,width,50,pick?Pine:Hot(rect)?Mint:new("e7eee6"),11);
-            if(pick)Box(x,y+6,5,38,Ochre,2);
+            RowCard(rect,"Absatzweg "+pos,()=>{selectedPath=pos;boxPage=0;},pick);
             Color fg=pick?Milk:Ink;
             T(Outlet(r),187,y+15,247,17,fg,false,true);
             T(BuyerChain(r),187,y+35,249,15,pick?Sub:Fade);
@@ -104,7 +103,6 @@ public partial class Hud
             T(Measures.Show((decimal)r.Metres,Unit.Metre),576,y+25,100,17,fg,false,false,true);
             T(r.Required+" Min.",684,y+25,95,17,fg,false,false,true);
             T(Euro.Show(r.Value),783,y+25,136,19,pick?Ochre:Green,false,true,true);
-            hits.Add((rect,()=>{selectedPath=pos;boxPage=0;},"Absatzweg "+pos));
         }
         Hint(sameGoods!=null?"Gleiche Ladung vergleicht dieselben Chargen und Mengen. Die Reihenfolge der Übergaben darf abweichen.":dayOffers.Note,x,752,width,Fade,16,20);
         PathContents(availablePaths[selectedPath]);

@@ -58,19 +58,17 @@ public partial class Hud
             var group=pool.Group(f.Key);
             bool on=f.Key==species;
             var rect=new Rect2(195,y,646,110);
-            Box(195,y,646,110,on?Pine:Hot(rect)?Mint:new("edf0e7"),15);
+            RowCard(rect,"Art "+f.Key,()=>{species=f.Key;Reset(fishingTask);},on,radius:Botanical.Sheet);
             FishIcon(f.Key,254,y+55,91);
             T(f.Name,318,y+31,182,23,on?Milk:Ink,false,true);
             T(f.Latin,318,y+61,188,16,on?Sub:Fade);
             T($"{group.Adults} groß   ·   {group.Young.Count} jung",500,y+31,308,19,on?Milk:Ink,false,true,true);
             T($"{pool.Catchable(f.Key,lake)} fangbar",509,y+61,300,17,on?Ochre:Green,false,true,true);
-            if(on)Box(201,y+22,4,66,Ochre,2);
             string status=group.Young.Count>0?
                 $"Größter Jungfisch   {group.Young.Max()} / {f.Growth} Wachstum   ·   heute +{pool.Growth(f,F.Season)}":
                 group.Adults<2?"Nachwuchs ab zwei großen Fischen":pool.Total==capacity?"Kein Platz für Nachwuchs":
                 $"Nachwuchs   {group.Clock} / {f.Breeding} günstige Tage";
             T(status,318,y+89,496,15,on?Sub:Fade);
-            hits.Add((rect,()=>{species=f.Key;Reset(fishingTask);},"Art "+f.Key));
             y+=120;
         }
         T("Wasserqualität",199,537,320,22,Ink,false,true);

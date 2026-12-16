@@ -76,10 +76,10 @@ public partial class Hud
             T("× "+total,836,y+18,59,18,selected?Ochre:ink,false,false,true);
         }
         if(groups.Count>5){
-            Button(554,595,92,34,"Zurück",()=>lotPage--,
+            PageButton(554,595,92,34,"Zurück",()=>lotPage--,
                 blocked:(lotPage>0)?null:"Du bist am Anfang der Liste.");
             T($"{lotPage+1} / {(groups.Count+4)/5}",652,612,145,16,Ink,true);
-            Button(810,595,92,34,"Weiter",()=>lotPage++,
+            PageButton(810,595,92,34,"Weiter",()=>lotPage++,
                 blocked:((lotPage+1)*5<groups.Count)?null:"Es gibt keine weiteren Einträge.");
         }
         if(groups.Count==0){
@@ -319,7 +319,8 @@ public partial class Hud
         // Umschalter zeigen ihren Zustand zusätzlich zum Text über Fläche und Messingmarke.
         bool wide=DisplayServer.WindowGetMode()==DisplayServer.WindowMode.Fullscreen;
         SwitchButton(808,387,349,54,"Vollbild    F11",()=>DisplayServer.WindowSetMode(wide?DisplayServer.WindowMode.Windowed:DisplayServer.WindowMode.Fullscreen),wide);
-        SwitchButton(443,458,348,54,App.QuickCamera?"Kamera direkt":"Kamera weich",()=>{App.QuickCamera=!App.QuickCamera;App.Preferences();},App.QuickCamera);
+        SwitchButton(443,458,348,54,"Kamera direkt",()=>{App.QuickCamera=!App.QuickCamera;App.Preferences();},App.QuickCamera,
+            advice:App.QuickCamera?"Die Kamera springt direkt zum Ziel. Ausgeschaltet gleitet sie weich nach.":"Die Kamera gleitet weich nach. Eingeschaltet springt sie direkt zum Ziel.");
         SwitchButton(808,458,349,54,S.Lights?"Lichtautomatik an":"Lichtautomatik aus",App.V.ToggleLights,S.Lights);
         Button(443,535,348,53,"Bedienung und Tastenkürzel",()=>App.Open("desk"),control:"Bedienung");
         Button(808,535,349,53,"Grafik und Leistung",()=>App.Open("graphics"),false,control:"Grafik");

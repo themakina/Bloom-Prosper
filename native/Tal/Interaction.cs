@@ -33,7 +33,8 @@ public partial class Hud
     Vector2 hoverPoint;
     void UpdateHover(float dt){
         int size=(int)Math.Round(17*StylePrefs.Text*.01f);
-        if(fieldTheme.DefaultFontSize!=size)fieldTheme.DefaultFontSize=size;
+        if(fieldTheme.DefaultFontSize!=size){fieldTheme.DefaultFontSize=size;fieldTheme.SetFontSize("font_size","CheckButton",ToggleSize);}
+        if(themeContrast!=StylePrefs.Contrast)MakeTheme();
         if(!App.Testing){
             var mouse=GetLocalMousePosition();
             if(mouse.DistanceTo(hoverPoint)>4){hoverPoint=mouse;hoverAge=0;}

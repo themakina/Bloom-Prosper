@@ -203,9 +203,23 @@ public partial class Hud
     }
     const int MapZoom=60;
     const int Right=1186,Left=1206,Span=347;
+    // Kopfzeile neben der Fensterleiste. Reicht der Platz nicht, entfällt der letzte
+    // Zusatz hinter einem Trenner. So endet die Zeile nie mit Auslassungspunkten.
+    readonly Dictionary<string,string> heads=[];
+    string Head(string top){
+        if(heads.TryGetValue(top,out var fit))return fit;
+        if(heads.Count>96)heads.Clear();
+        fit=top.ToUpperInvariant();
+        while(Body.GetStringSize(fit,fontSize:13).X>179){
+            int cut=Math.Max(fit.LastIndexOf('/'),fit.LastIndexOf('·'));
+            if(cut<=0)break;
+            fit=fit[..cut].TrimEnd();
+        }
+        return heads[top]=fit;
+    }
     void Side(string top,string title,int height=541){
         Card(Right,116,388,height,Milk);
-        T(top.ToUpperInvariant(),Left,149,179,15,Green);
+        T(Head(top),Left,149,179,15,Green);
         T(title,Left,181,300,29,Ink,false,true);
         Button(1516,127,38,32,"×",()=>App.Open(""),size:23);
         DrawLine(new(Left,210),new(1554,210),Line,1.5f);
@@ -260,30 +274,29 @@ public partial class Hud
         int row=0;
         Button(Left+141,169,94,34,"‹",()=>seedPage--,
             blocked:(seedPage>0)?null:"Du bist am Anfang der Liste.",size:23,control:"Saat zurück");
-        Button(Left+244,169,99,34,$"{seedPage+1} / {(Main.CropsList.Length+SeedRows-1)/SeedRows}   ›",()=>seedPage++,
+        PageButton(Left+244,169,99,34,$"{seedPage+1} / {(Main.CropsList.Length+SeedRows-1)/SeedRows}   ›",()=>seedPage++,
             blocked:((seedPage+1)*SeedRows<Main.CropsList.Length)?null:"Es gibt keine weiteren Einträge.",control:"Saat weiter");
         foreach(var k in Main.CropsList.Skip(seedPage*SeedRows).Take(SeedRows)){
             var good=Valley.Content.Goods[k];int y=217+row++*35;
             Rect2 r=new(Left,y,Span,32);bool selected=App.Crop==k;
-            Box(Left,y,Span,32,selected?Pine:Hot(r)?Mint:new("edf0e7"),7);
+            int moist=Planting.For(good,App.Density).Water,stock=V.FreeSeed(k);
+            RowCard(r,good.Name,()=>{App.Crop=k;App.Tool="sow";},selected,radius:Botanical.Control,
+                tip:$"{good.Name}   ·   reif nach {good.Days} {(good.Days==1?"Nacht":"Nächten")}   ·   braucht {moist} % Bodenfeuchte   ·   "+
+                (stock==1?"1 Saatportion frei":stock>0?$"{stock} Saatportionen frei":"kein Saatgut, Nachschub über „Bedarf & Einkauf“"));
             Icon(k,Left+18,y+16,27);
             T(good.Name,Left+38,y+16,139,17,selected?Milk:Ink);
-            int moist=Planting.For(good,App.Density).Water,stock=V.FreeSeed(k);
             T($"{good.Days} {(good.Days==1?"Tag":"Tage")} · {moist} %",Left+177,y+16,101,15,selected?Sub:Fade);
             T("× "+stock,Left+277,y+16,60,17,selected?Ochre:Ink,false,false,true);
-            hits.Add((r,()=>{App.Crop=k;App.Tool="sow";},good.Name));
-            hints.Add((ScreenRect(r),good.Name,true,$"{good.Name}   ·   reif nach {good.Days} {(good.Days==1?"Nacht":"Nächten")}   ·   braucht {moist} % Bodenfeuchte   ·   "+
-                (stock==1?"1 Saatportion frei":stock>0?$"{stock} Saatportionen frei":"kein Saatgut, Nachschub über „Bedarf & Einkauf“")));
         }
         var p=Planting.For(Valley.Content.Goods[App.Crop],App.Density);
         DensityChoice(Left,503,Span);
         T(Valley.Content.Goods[App.Crop].Name+(p.Plants==1?"   ·   Einzelpflanze":$"   ·   {p.Across} × {p.Rows}   ·   {p.PitchCm} × {p.RowCm} cm"),Left,559,Span,17,Green);
         T($"{p.Portions} × Saat   ·   max. {p.Yield}   ·   Wasser {p.Water} %",Left,584,Span,17,Ink);
         T(V.FreeSeed(App.Crop)<p.Portions?"Zu wenig Saatgut für dieses Muster":p.GradePenalty>0?"Weniger Licht. Mehrertrag braucht N, P, K.":"Bodenbedarf pro Tag   ·   N "+p.N+"   P "+p.P+"   K "+p.K,Left,609,Span,16,Fade);
-        Button(Left,631,166,38,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref),true);
+        Button(Left,631,166,38,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref));
         Button(Left+174,631,170,38,"Bedarf & Einkauf",()=>{
             planningSeed=true;desiredBeds=1;
-        },size:16,control:"Saatgut nachkaufen",advice:"Freie Saat, vorgemerkte Beete und Lieferungen prüfen. Vergleiche Einzelportionen mit Sechserpacks.");
+        },V.FreeSeed(App.Crop)<p.Portions,size:16,control:"Saatgut nachkaufen",advice:"Freie Saat, vorgemerkte Beete und Lieferungen prüfen. Vergleiche Einzelportionen mit Sechserpacks.");
     }
     void BuildPanel(){
         string Label(string k)=>k switch{"apple"=>"apple","pump"=>"sprinkler","glass"=>"sprout","stand"=>"shop","terrace"=>"build","shed"=>"build","path"=>"stone",_=>k};
@@ -296,11 +309,9 @@ public partial class Hud
             int x=Left+(i%2)*177,y=213+(i/2)*37;i++;
             var spec=Spec.All[k];var rect=new Rect2(x,y,170,34);
             bool active=k==App.Plan;
-            Box(x,y,170,34,active?Pine:Hot(rect)?Mint:new("e7ede5"),10);
+            RowCard(rect,spec.Name,()=>{App.ResetDrawing();App.Plan=k;App.Bays=App.DepthRows=1;App.Moving=0;App.PlanTurn=App.Fine=0;App.NoteTime=0;App.RefreshSite();},active);
             Icon(Label(k),x+21,y+17,28);
             T(k=="path"&&App.Pavers?"Pflasterweg":spec.Name,x+42,y+17,120,16,active?Milk:Ink);
-            if(active)Box(x+3,y+8,3,18,Ochre,1);
-            hits.Add((rect,()=>{App.ResetDrawing();App.Plan=k;App.Bays=App.DepthRows=1;App.Moving=0;App.PlanTurn=App.Fine=0;App.NoteTime=0;App.RefreshSite();},spec.Name));
         }
         if(App.Moving==0&&S.Sites.Find(x=>x.Kind=="lake") is {} lake)
             Button(Left,161,166,38,"Zum Dorfsee   ↗",()=>App.Inspect(lake.Id,true),size:16,control:"Dorfsee");

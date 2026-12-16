@@ -50,10 +50,10 @@ public partial class Hud
     string stockFilter="";
     void Pager(int count,int page,int size,Action<int> change,int y=637){
         int pages=Math.Max(1,(count+size-1)/size);
-        Button(Left,y,95,38,"Zurück",()=>change(page-1),
+        PageButton(Left,y,95,38,"Zurück",()=>change(page-1),
             blocked:(page>0)?null:"Du bist am Anfang der Liste.",size:16);
         T($"{page+1} / {pages}",Left+99,y+19,148,17,Ink,true);
-        Button(Left+252,y,95,38,"Weiter",()=>change(page+1),
+        PageButton(Left+252,y,95,38,"Weiter",()=>change(page+1),
             blocked:(page+1<pages)?null:"Es gibt keine weiteren Einträge.",size:16);
     }
     void StationPanel(){
@@ -137,7 +137,7 @@ public partial class Hud
     }
     static bool Match(string hay,string query)=>query.Split(' ',StringSplitOptions.RemoveEmptyEntries).All(t=>hay.Contains(t,StringComparison.OrdinalIgnoreCase));
     void Supply(){
-        Side("Chargen   /   Vorrat",$"Lager   {V.Stock} / {V.Capacity}",578);
+        Side("Chargen   /   Vorrat",$"Lager   {V.Stock} / {V.Capacity}",590);
         Meter(Left,218,Span,V.Stock/(double)Math.Max(V.Capacity,1),Green);
         SearchField("stock",Left,240,Span,stockFilter,s=>{stockFilter=s;stockPage=0;},"Ware, Art oder Güte suchen");
         Choice("sortStock",Left,287,Span,["Zuerst fällig","Größte Menge","Name A–Z"],stockOrder,i=>{stockOrder=i;stockPage=0;},"Sortiere die Chargen vor der Übergabe.");

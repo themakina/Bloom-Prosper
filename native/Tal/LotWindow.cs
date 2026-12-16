@@ -20,8 +20,7 @@ public partial class Hud
             int y=239+i*77,pos=detailPage*rows+i;
             bool selected=pos==detail;
             var rect=new Rect2(170,y,452,70);
-            Box(170,y,452,70,selected?Pine:Hot(rect)?Mint:new("e8efe7"),12);
-            if(selected)Box(170,y+10,4,50,Ochre,2);
+            RowCard(rect,(history?"Beleg ":"Bestand ")+pos,()=>{detail=pos;partPage=0;},selected);
             string key,top,bottom,num;
             if(history){
                 var r=entries![pos];
@@ -39,7 +38,6 @@ public partial class Hud
             T(top,238,y+22,252,18,selected?Milk:Ink,false,true);
             T(num,490,y+22,112,17,selected?Ochre:Green,false,false,true);
             T(bottom,238,y+47,361,16,selected?Sub:Fade);
-            hits.Add((rect,()=>{detail=pos;partPage=0;},(history?"Beleg ":"Bestand ")+pos));
         }
         if(history)History(entries![detail]);
         else StockDetail(stocks[detail]);

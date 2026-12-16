@@ -15,13 +15,13 @@ public partial class Hud
         int y=287;
         foreach(var row in q.Parts){
             var bounds=new Godot.Rect2(Left,y,Span,22);
-            Box(Left,y,Span,22,showPart==row.Key?Mint:Hot(bounds)?Line:Milk,4);
+            RowFace(bounds,"Material "+row.Key,()=>showPart=row.Key,showPart==row.Key);
             T(Valley.RangeGoods[row.Key].Name,Left+5,y+12,143,15,Ink);
             T(row.Home.ToString(),Left+151,y+12,38,15,Fade,true);
             T(row.Staged.ToString(),Left+196,y+12,38,15,Green,true);
             T(row.Installed.ToString(),Left+245,y+12,44,15,Ink,true);
             T(row.Need.ToString(),Left+300,y+12,40,15,Ink,true);
-            hits.Add((bounds,()=>showPart=row.Key,"Material "+row.Key));y+=22;
+            y+=22;
         }
         var focus=q.Parts.FirstOrDefault(p=>p.Key==showPart)??q.Parts[0];
         T($"{Valley.RangeGoods[focus.Key].Name} · {focus.Held+focus.Purchased} offen · {focus.OnRoute} unterwegs",Left,431,Span,16,Green);

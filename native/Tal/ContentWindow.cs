@@ -80,12 +80,12 @@ public partial class Hud
         for(int row=0;row<PageSize&&row+pageIndex*PageSize<results.Length;row++){
             var entry=results[row+pageIndex*PageSize];
             int y=367+59*row;var rect=new Rect2(170,y,438,54);bool sel=entry.Id==productId;
-            ActionFace(rect,"Eintrag "+entry.Id,()=>MarkProduct(entry.Id),sel);
-            Sign(CategoryIcon(entry),196,y+27,29,sel?Ink:Mint);
+            var ink=ActionFace(rect,"Eintrag "+entry.Id,()=>MarkProduct(entry.Id),sel);
+            Sign(CategoryIcon(entry),196,y+27,29,sel?ink:Mint);
             T(entry.Name,223,y+18,351,19,sel?Milk:Ink,false,true);
             T(entry.Section+"   ·   "+(entry.Playable?"Im Spiel":"Katalog"),223,y+39,346,14,sel?Sub:Green);
             T("›",578,y+26,22,22,sel?Ochre:Green);
-            if(!entry.Playable)Sign("lock",568,y+29,16,sel?Ink:Warning);
+            if(!entry.Playable)Sign("lock",568,y+29,16,sel?ink:Warning);
         }
         if(productId==""){
             Hint("Kein Treffer. Prüfe den Suchbegriff oder setze die Filter über „Alle Kataloge“ zurück.",685,280,616,Fade);return;

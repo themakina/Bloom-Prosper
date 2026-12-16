@@ -108,8 +108,8 @@ public partial class Hud
                 option==seat,size:16,control:"Sitzplatz "+option.Key);
         }
         int page=plan.Request.Variant;
-        Button(Left,490,Span*.48f,37,"Vorige Lage",()=>SeatSearch(false,page-1),enabled:page>0,size:16);
-        Button(Left+Span*.52f,490,Span*.48f,37,"Weitere Lage",()=>SeatSearch(false,page+1),enabled:page<2,size:16);
+        PageButton(Left,490,Span*.48f,37,"Vorige Lage",()=>SeatSearch(false,page-1),enabled:page>0,size:16);
+        PageButton(Left+Span*.52f,490,Span*.48f,37,"Weitere Lage",()=>SeatSearch(false,page+1),enabled:page<2,size:16);
         T($"Lage {page+1}   ·   Zugänge frei   ·   {plan.Metres:0.#} m vom Haus",Left,549,Span,17,Green);
         T($"Schatten vor Bau {plan.Shade} %   ·   {plan.Request.Budget}",Left,578,Span,16,Fade);
         T(plan.Material,Left,606,Span,16,Ink);

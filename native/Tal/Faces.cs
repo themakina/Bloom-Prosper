@@ -211,12 +211,15 @@ public partial class Hud
         if(!enabled){
             // Eine Sperre nennt ihren Grund. Reiter, Mengentasten und Symbole am
             // Anschlag sind nur gerade nicht anwendbar.
-            bool locked=tip!=null&&role is not (FaceRole.Stepper or FaceRole.Tab or FaceRole.Symbol);
+            bool locked=tip!=null&&!settled&&role is not (FaceRole.Stepper or FaceRole.Tab or FaceRole.Symbol);
             mode|=locked?FaceMode.Locked:FaceMode.Disabled;
             if(locked)lockedNow.Add(id);
         }else{
-            // Eben noch gesperrt, jetzt frei: kurz als neu verfügbar zeigen.
-            if(lockedLast.Count>0&&lockedLast.Contains(id)&&!openLast.Contains(id)&&!lockedNow.Contains(id)&&!freshLife.ContainsKey(id))
+            // Eben noch gesperrt, jetzt frei: kurz als neu verfügbar zeigen. Das gilt für
+            // Haupthandlung, Werkzeug und Navigation. Nebenaktionen werden still frei,
+            // sonst leuchtet nach einem Schritt die halbe Karte.
+            if(lockedLast.Count>0&&role is (FaceRole.Primary or FaceRole.Confirm or FaceRole.Tool or FaceRole.Navigation)&&
+                lockedLast.Contains(id)&&!openLast.Contains(id)&&!lockedNow.Contains(id)&&!freshLife.ContainsKey(id))
                 freshLife[id]=Botanical.UnlockTime;
             openNow.Add(id);
             if(busy)mode|=FaceMode.Busy;
@@ -261,7 +264,7 @@ public partial class Hud
                 case FaceRole.Navigation:case FaceRole.Context:case FaceRole.Flat:
                     float bar=Math.Min(24,h*.56f);Box(px+2,py+(h-bar)*.5f,3,bar,mark,2);break;
                 case FaceRole.Tab:Box(px+7,py+h-3,w-14,3,mark,2);break;
-                case FaceRole.Option:case FaceRole.Switch:if(h>=24)Box(px+w*.5f-9,py+h-5,18,2,mark,1);break;
+                case FaceRole.Option:if(h>=24)Box(px+w*.5f-9,py+h-5,18,2,mark,1);break;
                 case FaceRole.Tool:Box(px+w*.5f-12,py+h-6,24,3,new Color(Ink,.78f),2);break;
             }
         }
@@ -271,8 +274,11 @@ public partial class Hud
             if((mode&FaceMode.Fresh)!=0&&freshLife.TryGetValue(id,out float life)&&!StylePrefs.Still)
                 pulse=MathF.Round(MathF.Sin(MathF.PI*Math.Clamp(life/Botanical.UnlockTime,0,1))*8)*.125f;
             if(pulse>0)Ring(new(px-3,py-3,w+6,h+6),new Color(Botanical.Brass,pulse),rad+3,2);
+            // Die Eckmarke unterscheidet beide Zustände auch im Standbild:
+            // Punkt für Aufmerksamkeit, Stern für neu freigeschaltet.
             var pip=new Vector2(px+w-4,py+4);
-            DrawCircle(pip,5,Ink,true,-1,true);DrawCircle(pip,3.4f,Botanical.Gold,true,-1,true);
+            if((mode&FaceMode.Attention)!=0){DrawCircle(pip,5,Ink,true,-1,true);DrawCircle(pip,3.4f,Botanical.Gold,true,-1,true);}
+            else{DrawCircle(pip,7.5f,Ink,true,-1,true);Sign("star",pip.X,pip.Y,11,Botanical.Gold);}
         }
         if((mode&(FaceMode.Success|FaceMode.Error))!=0){
             // Rückmeldung am Auslöser: Rahmen und Zeichen, nicht nur Farbe.
@@ -308,14 +314,21 @@ public partial class Hud
         string? lead=(mode&FaceMode.Busy)!=0?"busy":(mode&FaceMode.Locked)!=0?"lock":role==FaceRole.Critical?"warn":role==FaceRole.Confirm?"check":null;
         float left=8,right=8;
         int step=Botanical.LabelStep(size);
-        if(role==FaceRole.Switch&&w>=112&&strong.GetStringSize(title,fontSize:Math.Min(step,14)).X<=w-52){
-            // Schieber: Die Lage des Knopfs zeigt den Zustand unabhängig von der Farbe.
-            // Fehlt der Platz für die Beschriftung, tragen Fläche und Messingmarke den Zustand.
-            float tx=x+10,ty=y-8;
-            Box(tx,ty,28,16,selected?Botanical.Brass:new Color(Ink,.72f),8);
-            Ring(new(tx,ty,28,16),selected?Botanical.GoldHigh:new Color(Sub,.6f),8);
-            DrawCircle(new(tx+(selected?20:8),y),5,selected?Ink:Sub,true,-1,true);
-            left=44;lead=(mode&FaceMode.Locked)!=0?lead:null;
+        var align=HorizontalAlignment.Center;
+        if(role==FaceRole.Switch){
+            if(w>=112&&strong.GetStringSize(title,fontSize:Math.Min(step,14)).X<=w-54){
+                // Schieber links, Beschriftung direkt daneben: Die Lage des Knopfs zeigt den
+                // Zustand unabhängig von der Farbe. Godots Umschalter tragen dieselbe Form.
+                bool hc=StylePrefs.Contrast,dim=(mode&(FaceMode.Disabled|FaceMode.Locked))!=0;
+                float tx=x+10,ty=y-SliderHeight*.5f;
+                Box(tx,ty,SliderWidth,SliderHeight,selected?new Color(Botanical.Brass,dim?.45f:1):new Color(Ink,hc?1:dim?.5f:.72f),8);
+                Ring(new(tx,ty,SliderWidth,SliderHeight),dim?new Color(Botanical.Dim,.5f):selected?Botanical.GoldHigh:hc?Milk:new Color(Sub,.6f),8);
+                DrawCircle(new(tx+(selected?SliderWidth-8:8),y),5,selected?Ink:dim?new Color(Botanical.Dim,.7f):hc?Milk:Sub,true,-1,true);
+                left=10+SliderWidth+8;align=HorizontalAlignment.Left;lead=(mode&FaceMode.Locked)!=0?lead:null;
+            }else if(selected&&h>=24){
+                // Fehlt der Platz für den Schieber, tragen Fläche, Rahmen und Messingmarke den Zustand.
+                Box(x+w*.5f-9,rect.Position.Y+h-5,18,2,StylePrefs.Contrast?White:Botanical.Brass,1);
+            }
         }
         if(lead!=null){
             bool room=w>84&&strong.GetStringSize(title,fontSize:Math.Max(13,step-2)).X<w-left-33;
@@ -325,13 +338,13 @@ public partial class Hud
                 left+=21;
             }else if(h>=26)Sign(lead,x+w-9,rect.Position.Y+9,11,fg);
         }
-        Label(title,x+left,y,w-left-right,h,step,fg,id);
+        Label(title,x+left,y,w-left-right,h,step,fg,id,align);
     }
 
     // Beschriftung einer Schaltfläche in festen Schriftgraden. Reicht der Platz
     // nicht, werden erst die Trenner enger, dann der Grad kleiner, dann zwei
     // Zeilen genutzt. Gekürzt wird nur als letzter Ausweg und dann gemeldet.
-    void Label(string text,float x,float y,float w,float h,int step,Color c,string id){
+    void Label(string text,float x,float y,float w,float h,int step,Color c,string id,HorizontalAlignment align=HorizontalAlignment.Center){
         int size=Math.Min(step+3,(int)Math.Round(step*StylePrefs.Text*.01f));
         float width=strong.GetStringSize(text,fontSize:size).X;
         if(width>w&&text.Contains("  ")){
@@ -355,13 +368,13 @@ public partial class Hud
                 int small=Math.Min(size,Math.Max(13,(int)((h-8)*.42f)));
                 while(small>13&&Math.Max(strong.GetStringSize(a,fontSize:small).X,strong.GetStringSize(b,fontSize:small).X)>w)small--;
                 if(Math.Max(strong.GetStringSize(a,fontSize:small).X,strong.GetStringSize(b,fontSize:small).X)<=w){
-                    WriteSized(strong,a,x,y-small*.58f,w,small,c,HorizontalAlignment.Center,true);
-                    WriteSized(strong,b,x,y+small*.58f,w,small,c,HorizontalAlignment.Center,true);
+                    WriteSized(strong,a,x,y-small*.58f,w,small,c,align,true);
+                    WriteSized(strong,b,x,y+small*.58f,w,small,c,align,true);
                     return;
                 }
             }
         }
-        if(WriteSized(strong,text,x,y,w,size,c,HorizontalAlignment.Center,true))clipped.Add(id);
+        if(WriteSized(strong,text,x,y,w,size,c,align,true))clipped.Add(id);
     }
 
     static readonly System.Buffers.SearchValues<char> PenMarks=System.Buffers.SearchValues.Create("→←↑↓↗✓★●⇧");
@@ -444,6 +457,34 @@ public partial class Hud
         FaceButton(FaceRole.Stepper,new(x,y,w,h),title,handler,selected,enabled,size,control,advice);
     void PageButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool selected=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         FaceButton(FaceRole.Stepper,new(x,y,w,h),title,handler,selected,blocked==null,size,control,blocked??advice);
+    // Reiterleiste in einem Schriftgrad: Die Breiten folgen den Beschriftungen, damit
+    // kein Reiter umbricht oder als einziger kleiner gesetzt wird. „titles“ muss
+    // eine feste Liste sein, ihre Maße werden einmal gemerkt.
+    readonly Dictionary<string[],float[]> tabSpans=[];
+    void TabStrip(float x,float y,float w,float h,string[] titles,int selected,Action<int> pick,int size=16,float gap=5){
+        const float pad=16;
+        if(!tabSpans.TryGetValue(titles,out var spans)){
+            spans=new float[titles.Length];
+            float sum=0;
+            for(int i=0;i<titles.Length;i++)sum+=spans[i]=strong.GetStringSize(titles[i],fontSize:Botanical.LabelStep(size)).X;
+            float free=w-gap*(titles.Length-1)-pad*titles.Length;
+            for(int i=0;i<spans.Length;i++)spans[i]=pad+spans[i]*free/sum;
+            tabSpans[titles]=spans;
+        }
+        for(int i=0;i<titles.Length;i++){
+            int tab=i;
+            TabButton(x,y,spans[i],h,titles[i],()=>pick(tab),i==selected,size:size);
+            x+=spans[i]+gap;
+        }
+    }
+    // Erledigt oder gerade ohne Wirkung: matt und ohne Schloss. Der Hinweis nennt den Zustand.
+    bool settled;
+    static readonly Action Nothing=()=>{};
+    void DoneButton(float x,float y,float w,float h,string title,string note,int size=18,string? control=null){
+        settled=true;
+        FaceButton(FaceRole.Secondary,new(x,y,w,h),title,Nothing,false,false,size,control,note);
+        settled=false;
+    }
     // Bestätigen bucht oder entscheidet, Abbrechen führt ohne Folgen zurück.
     void ConfirmButton(float x,float y,float w,float h,string title,Action handler,bool primary=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         FaceButton(FaceRole.Confirm,new(x,y,w,h),title,handler,false,enabled,size,control,advice);
@@ -471,6 +512,13 @@ public partial class Hud
     // Auswählbare Zeile einer Liste. Zeichnet nur Fläche und Marke, der Inhalt folgt vom Aufrufer.
     Color RowFace(Rect2 r,string id,Action run,bool selected=false,bool enabled=true,string? tip=null)=>
         Face(FaceRole.Flat,r,id,run,selected,enabled,tip,Botanical.Control);
+
+    // Auswählbare Zeile als ruhige Karte, etwa in Katalogen und Beständen. Die Auswahl
+    // zeigt sich wie überall über die hellere Platte und die Messingmarke am linken Rand.
+    Color RowCard(Rect2 r,string id,Action run,bool selected=false,bool enabled=true,string? tip=null,int radius=Botanical.Panel){
+        Box(r.Position.X,r.Position.Y,r.Size.X,r.Size.Y,Deep,radius);
+        return Face(FaceRole.Flat,r,id,run,selected,enabled,tip,radius);
+    }
 
     // Tastenkürzel: klein, ruhig und rechtsbündig an der Kante „right“.
     void Keycap(float right,float cy,string binding,Color fg,bool shift=false){

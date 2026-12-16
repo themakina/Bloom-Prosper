@@ -281,9 +281,9 @@ public partial class Hud
         T("Lerne im eigenen Spielstand",184,226,802,27,Ink,false,true);
         T("Vorhandene Ausstattung zählt mit. Du führst Aktionen selbst aus. Übersprungene Schritte bleiben markiert.",184,265,1210,17,Fade);
         int pages=(Valley.Courses.Count+7)/8;
-        Button(987,202,120,40,"Zurück",()=>coursePage--,false,coursePage>0,size:16,control:"Kurse zurück",advice:coursePage==0?"Das ist die erste Seite.":"Vorige Lernwege anzeigen.");
+        PageButton(987,202,120,40,"Zurück",()=>coursePage--,false,coursePage>0,size:16,control:"Kurse zurück",advice:coursePage==0?"Das ist die erste Seite.":"Vorige Lernwege anzeigen.");
         T($"{coursePage+1} / {pages}",1117,223,155,17,Ink,true);
-        Button(1287,202,129,40,"Weiter",()=>coursePage++,false,coursePage+1<pages,size:16,control:"Kurse weiter",advice:coursePage+1==pages?"Das ist die letzte Seite.":"Weitere Lernwege anzeigen.");
+        PageButton(1287,202,129,40,"Weiter",()=>coursePage++,false,coursePage+1<pages,size:16,control:"Kurse weiter",advice:coursePage+1==pages?"Das ist die letzte Seite.":"Weitere Lernwege anzeigen.");
         int i=0;
         foreach(var (key,c) in Valley.Courses.Skip(coursePage*8).Take(8)){
             int n=h.Steps.GetValueOrDefault(key);

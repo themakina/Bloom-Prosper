@@ -84,7 +84,7 @@ public partial class Hud
         var p=a.Water;
         bool pour=blocked==null;
         string need=$"Bedarf {L(a.Missing)} · Vorrat {L(stock)}"+(lack>0?$" · es fehlen {L(lack)}":"");
-        string? way=lack>0?(stock>0?$"Heute {L(stock)} als Teilgabe. ":"")+$"Der Brunnen füllt sich über Nacht auf {w.WellCapacity} l, „Ausruhen“ bringt dich zum Morgen.":
+        string? way=lack>0?(stock>0?$"Heute {L(stock)} als Teilgabe. ":"")+$"„Ausruhen“ bringt dich zum Morgen. Dann stehen wieder {w.WellCapacity} l im Brunnen.":
             blocked!=null&&a.Dose>stock?$"Menge auf höchstens {L(stock)} verringern.":null;
         return pourBrief=new(
             For:Valley.Content.Goods[a.Crop].Name+" · dieses Beet",

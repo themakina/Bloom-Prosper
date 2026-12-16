@@ -140,10 +140,10 @@ public partial class Hud
         DataArrows(q.Samples.Count,3,readingPage,n=>readingPage=n);
     }
     void DataArrows(int total,int step,int current,Action<int> change){
-        Button(544,718,162,43,"Zurück",()=>change(current-1),
+        PageButton(544,718,162,43,"Zurück",()=>change(current-1),
             blocked:(current>0)?null:"Du bist am Anfang der Liste.");
         T($"{current+1} / {Math.Max(1,(total+step-1)/step)}",719,739,177,17,Ink,true);
-        Button(910,718,162,43,"Weiter",()=>change(current+1),
+        PageButton(910,718,162,43,"Weiter",()=>change(current+1),
             blocked:((current+1)*step<total)?null:"Es gibt keine weiteren Einträge.");
     }
     void SoilPage(){

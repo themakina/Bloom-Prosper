@@ -37,14 +37,13 @@ public partial class Hud
             string name=option.Limit switch{Valley.HandLimit=>"Handkorb",Valley.BasketLimit=>"Großer Korb",_=>"Schubkarre"};
             bool on=comparing==i;
             var area=new Rect2(x+12,top,371,47);
-            Box(x+12,top,371,47,on?Mint:Hot(area)?Green:Slate,9);
-            Color fg=on?Ink:Milk,detail=on?Green:Sub;
+            RowCard(area,"Transport "+option.Limit,()=>PickEstimate(slot),on);
+            Color fg=Milk,detail=Sub;
             T($"{name}   ·   {option.Limit}",x+24,top+14,175,16,fg);
             T(i==0?"Vorhanden":"Kauf   "+Euro.Show(option.Price),x+24,top+34,164,14,detail);
             string count=option.Trips==1?"1 Tour":$"{option.Trips} Touren";
             T($"{count}   ·   {option.Quantity} Stück",x+200,top+14,170,16,fg,false,false,true);
             T($"{Meters(option.Metres)}   ·   ~ {Math.Round(option.Minutes)} min",x+174,top+34,196,14,detail,false,false,true);
-            hits.Add((area,()=>PickEstimate(slot),"Transport "+option.Limit));
         }
         int foot=y+height-62;
         int free=selected.Storage-V.Stock-selected.Quantity+V.InHand;

@@ -117,7 +117,9 @@ public partial class Hud
         // Eine Haupthandlung je Zustand: Solange Artikel oder Menge noch nicht auf der Liste
         // stehen, ist es das Übernehmen. Stimmt die Liste, ist es das Bezahlen rechts.
         unlisted=!paid&&listed!=storeQty;
-        FaceButton(unlisted?FaceRole.Primary:FaceRole.Secondary,new(654,550,346,45),replace?"Menge übernehmen":"Auf die Einkaufsliste",()=>SetLine(product,storeQty),
+        // Steht die gewählte Menge schon auf der Liste, zeigt die Schaltfläche das als erledigt.
+        if(!paid&&!unlisted)DoneButton(654,550,346,45,$"✓   {listed} Stück auf der Liste","Diese Menge steht bereits auf der Liste. Ändere die Stückzahl, um sie zu übernehmen.",17,"Auf die Liste");
+        else FaceButton(unlisted?FaceRole.Primary:FaceRole.Secondary,new(654,550,346,45),replace?"Menge übernehmen":"Auf die Einkaufsliste",()=>SetLine(product,storeQty),
             false,!paid,17,"Auf die Liste",paid?"Hole zuerst die bezahlte Bestellung ab.":
             replace?"Übernimmt die gewählte Stückzahl auf die Liste. Kein Kauf.":"Setzt den Artikel auf die Liste. Kein Kauf und keine Reservierung.");
         Button(654,609,182,41,Star(product)?"Favorit lösen":"Favorit merken",()=>App.Act(V.StarProduct(product)),false,true,true,16,"Artikel merken");
@@ -154,7 +156,8 @@ public partial class Hud
             For:empty?null:$"{q.Lines.Length} Artikel   ·   {units} Stück   ·   "+V.JourneyName(q.Leg,q.Yard),
             Cost:empty?null:Euro.Show(q.Cost)+(poor?"   ·   Kasse "+Euro.Show(F.Money):"   ·   danach "+Euro.Show(F.Money-q.Cost)),
             Effect:blocked?null:"Ware wartet bezahlt im Markt. Abholung folgt separat.",
-            Needs:poor&&!empty?$"Es fehlen {Euro.Show(q.Cost-F.Money)}":null,
+            // Die Sperre nennt den Fehlbetrag bereits. Eine eigene Zeile bleibt für den Fall ohne Sperrtext.
+            Needs:poor&&!empty&&!blocked?$"Es fehlen {Euro.Show(q.Cost-F.Money)}":null,
             Block:blocked?q.Block:null,Way:way);
     }
     void PlantFromShelf(string key){
@@ -212,14 +215,15 @@ public partial class Hud
             // Am Auslöser: Kosten und Rest in der Kasse, Wirkung, Sperre und der konkrete Ausweg.
             var brief=PayBrief(checkout!);
             Brief("Fachmarkt bezahlen",brief);
-            BriefLines(brief with{For=null},1061,606,388,15,19);
-            if(deliverySite==0)Button(1061,665,388,40,"Liste speichern & Route ansehen",()=>{
+            // Bis zu sechs Zeilen stehen frei über den beiden Schaltflächen.
+            BriefLines(brief with{For=null},1061,602,388,15,18);
+            if(deliverySite==0)Button(1061,716,388,40,"Liste speichern & Route ansehen",()=>{
                 if(!App.Act(V.SaveBasket(shoppingList)))return;
                 ProjectTour(0,false);
             },false,shoppingList.Count>0,size:17,control:"Einkaufsroute",
                 advice:shoppingList.Count==0?"Lege zuerst Artikel auf die Liste.":"Liste sichern, im Markt selbst abholen und erst an der Kasse zahlen.");
-            else T(orderReserve>0?$"Rücklage für den Materialkauf   ·   {Euro.Show(orderReserve)}":"Für den Regalweg im Bauplan „Marktroute“ wählen.",1061,684,388,15,Fade);
-            FaceButton(unlisted?FaceRole.Secondary:FaceRole.Confirm,new(1061,714,388,46),"Direkt bestellen   ·   "+Euro.Show(checkout!.Cost),()=>{
+            else T(orderReserve>0?$"Rücklage für den Materialkauf   ·   {Euro.Show(orderReserve)}":"Für den Regalweg im Bauplan „Marktroute“ wählen.",1061,736,388,15,Fade);
+            FaceButton(unlisted?FaceRole.Secondary:FaceRole.Confirm,new(1061,764,388,46),"Direkt bestellen   ·   "+Euro.Show(checkout!.Cost),()=>{
                 if(App.Act(V.Checkout(checkout),true)){if(App.Sound)App.Audio.Delivery();RefreshCart();}
             },false,checkout.Block=="",18,"Fachmarkt bezahlen",checkout.Block!=""?checkout.Block:"Du bezahlst jetzt. Abholung und Transport folgen separat.");
         }else if(staffPickup&&!V.Shift){
@@ -243,6 +247,6 @@ public partial class Hud
                 }
             },true,route.Block=="",control:"Abholung starten",advice:route.Block!=""?route.Block:"Ware wird erst am Ziel nutzbar.");
         }
-        T(V.JourneyName(order?.Leg??checkout!.Leg,order?.Yard??checkout!.Yard),1061,796,385,15,Fade);
+        T(V.JourneyName(order?.Leg??checkout!.Leg,order?.Yard??checkout!.Yard),1061,paid?796:828,385,15,Fade);
     }
 }

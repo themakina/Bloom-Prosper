@@ -51,16 +51,18 @@ public partial class Hud
     void VisualWindow()
     {
         var cfg=App.Graphics;
-        Modal(245,67,1110,752,"Einstellungen     /     Bild und Leistung",cfg.Title);
-        T(RenderingServer.GetCurrentRenderingMethod()+"   ·   "+RenderingServer.GetVideoAdapterName(),824,140,460,15,Fade,false,false,true);
+        // Kopf: Profilname links, Reiter rechts auf der Linie. Der Renderer steht in der Zeile darüber.
+        Modal(245,67,1110,752,"Einstellungen     /     Bild und Leistung","");
+        T(cfg.Title,275,139,440,33,Ink,false,true);
+        T(RenderingServer.GetCurrentRenderingMethod()+"   ·   "+RenderingServer.GetVideoAdapterName(),640,99,625,15,Fade,false,false,true);
         for(int i=0;i<VisualSettings.DisplayOrder.Length;i++)
         {
             int level=VisualSettings.DisplayOrder[i];
             ChoiceButton(281+174*i,187,164,47,VisualSettings.Names[level],()=>{cfg.Preset(level);App.ApplyGraphics();},cfg.Profile==level,control:"Grafik "+level);
         }
-        TabButton(281,139,160,36,"Grundlagen",()=>picturePage=0,picturePage==0,size:16,control:"Bildseiten 0");
-        TabButton(452,139,192,36,"Welt und Effekte",()=>picturePage=1,picturePage==1,size:16,control:"Bildseiten 1");
-        TabButton(655,139,158,36,"Feindetails",()=>picturePage=2,picturePage==2,size:16,control:"Bildseiten 2");
+        TabButton(733,127,160,36,"Grundlagen",()=>picturePage=0,picturePage==0,size:16,control:"Bildseiten 0");
+        TabButton(904,127,192,36,"Welt und Effekte",()=>picturePage=1,picturePage==1,size:16,control:"Bildseiten 1");
+        TabButton(1107,127,158,36,"Feindetails",()=>picturePage=2,picturePage==2,size:16,control:"Bildseiten 2");
         if(picturePage==2){
             Paragraph(VisualSettings.Forward?"Forward+ ist aktiv.":"Compatibility und Mobile verwenden Himmelslicht und die gewählte MSAA-Stufe.",819,277,476,Ink,3,18);
             Paragraph("Raumlicht, Licht im Nebel und Bildglättung benötigen Forward+. FSR greift unter 100 % Auflösung.",819,361,476,Fade,4);
