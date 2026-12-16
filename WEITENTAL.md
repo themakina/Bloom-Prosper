@@ -8,6 +8,8 @@ Du startest mit 32 €, einem Haus, einem Brunnen und Saatgut. Für die erste Er
 
 ## Das erste Beet anlegen
 
+**In Entwicklung auf main** begrüßt dich ein neuer Hof mit einer Karte. **Weg zeigen** markiert bis zum ersten Verkauf jeweils die nächste Schaltfläche, die Wiese oder das Beet. Du führst jeden Schritt selbst aus und kannst mit **×** pausieren. Mit **Frei spielen** entfallen die Markierungen. Über der Werkzeugleiste steht dann der nächste Schritt.
+
 1. Wähle **Beete** und ziehe auf einer ebenen, freien Fläche ein kleines Rechteck auf. Prüfe die Vorschau und bestätige mit **Beete anlegen**.
 2. Öffne **Saatgut**, wähle eine verfügbare Sorte und prüfe, ob die Menge für deine Pflanzdichte reicht. Bei knapper Saat kannst du die Abstände vergrößern.
 3. Prüfe unter **Wasser** die Bodenfeuchte. Gieße bei Bedarf. Mit **K** siehst du später, welche Beete trocken oder erntereif sind.
@@ -45,6 +47,8 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 
 1. Stelle einen Hofstand auf und bringe Ernte ins Lager. Öffne **Handel → Kundengebote → Verhandeln**. Prüfe Bedarf, Frische und Gesamtpreis. Du kannst zweimal einen anderen Stückpreis vorschlagen.
 2. Bestätige die Lieferung und beobachte den Weg. Der Haushalt bezahlt bei der Übergabe. Unter **Esc → Bloom Intelligence → Gespräche** siehst du Zahlungen, Absagen und abgebrochene Wege.
+
+**In Entwicklung auf main** trägt das Spiel deine erste Ernte und deinen ersten Verkauf als Auszeichnungen in die Hofchronik ein. Haushalte, die öfter bei dir kaufen, werden zu Stammkunden. [Was bringen Auszeichnungen und Stammkunden?](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden)
 
 [Wann lohnt sich die Kühlung?](docs/Weitental2/SPIELTIPPS.md#ernte-lagern-und-kühlen) · [Weitere Verkaufswege](docs/Weitental2/FRISCHE.md#drei-wege-zum-kunden)
 

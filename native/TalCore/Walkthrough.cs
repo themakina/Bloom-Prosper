@@ -68,7 +68,7 @@ public sealed partial class Valley
         "pump_auto"=>S.Water.Pumped,
         "move"=>S.Flow?.Transfers??0,
         "first" or "morning"=>F.Stats.GetValueOrDefault("harvests"),
-        "sale"=>F.Stats.GetValueOrDefault("revenue"),
+        "sale" or "start"=>F.Stats.GetValueOrDefault("revenue"),
         "tree"=>S.Retail?.Planted?.Values.Sum(i=>(decimal)i)??0,
         "build"=>S.Retail?.Built?.Values.Sum(i=>(decimal)i)??0,
         "research"=>Diary.Trials?.Serial??0,
@@ -89,6 +89,15 @@ public sealed partial class Valley
         return CheckLesson();
     }
     public static readonly IReadOnlyDictionary<string,Walkthrough> Courses=new Dictionary<string,Walkthrough>{
+        // Der Einstieg zählt vorhandene Beete und Vorräte mit. Nur der Erlös muss neu entstehen.
+        ["start"]=new("Dein erster Verkauf",
+            new("garden","Lege mit „Beete“ dein erstes Beet an.",v=>v.F.Tiles.Count>0||v.Harvested()),
+            new("sow","Säe über „Saatgut“ auf dem freien Beet aus.",v=>v.F.Tiles.Any(t=>t.Crop!="")||v.Harvested()),
+            new("water","Gieße die Saat mit „Gießen“.",v=>v.F.Tiles.Any(t=>t.Crop!=""&&(v.Game.Wet(t)||t.Ready||v.S.Water.Need(t)==0))||v.Harvested()),
+            new("rest","Überbrücke die Nächte mit „Ausruhen“, bis das Beet reif ist.",v=>v.F.Tiles.Any(t=>t.Ready)||v.Harvested()),
+            new("harvest","Ernte das reife Beet und warte, bis die Ware im Haus liegt.",v=>v.InHand==0&&v.S.Lots.Any(l=>v.Uncommitted(l)>0)||v.Selling||v.Increased("start")),
+            new("sale","Öffne „Handel“ und bringe die Ware zum Markt.",v=>v.Selling||v.Increased("start")),
+            new("sale","Warte auf die Übergabe, bis der Erlös in der Kasse steht.",v=>v.Increased("start"))),
         ["shop"]=new("Erster Einkauf",
             new("shopping_walk","Besuche den Markt und gehe zur Wagenstation.",v=>v.Hall.Indoors(v.Player.At)||v.Cart!=null||v.PendingPurchase is {InHall:true}),
             new("shopping_walk","Leihe an der Station einen Handkorb oder Wagen.",v=>v.Cart!=null||v.PendingPurchase is {InHall:true}),
@@ -188,6 +197,7 @@ public sealed partial class Valley
             new("breeding","Bestäube am Blühtag ein Mutterbeet mit dem Pollen einer zweiten Linie.",v=>v.BreedingRecord().Crosses>0),
             new("breeding","Lies aus, bis eine Linie 80 % Stabilität hat, und gib ihr einen Namen.",v=>v.BreedingRecord().Named>0))
     };
+    bool Harvested()=>InHand>0||S.Lots.Count>0||Selling||Increased("start");
     bool OwnsPack(bool glass)=>(glass?Library.Packaging:Library.Varieties).Keys.Any(k=>InStore(k)>0);
     GuidanceOptions? readingDraft;
     public GuidanceOptions HelpState=>readingDraft??S.Guide?.Help??DefaultHelp;

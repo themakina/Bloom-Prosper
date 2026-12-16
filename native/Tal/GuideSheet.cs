@@ -30,7 +30,7 @@ public partial class Hud
             "station"=>"pump","waterplan"=>"water","farm"=>"work","day"=>"rest","profiles"=>"saving",
             "village"=>"village","land"=>"land","terrain"=>"earth","flock"=>"coop",
             "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book","seedbank"=>"breeding",
-            "preserves"=>"kitchen","ledger"=>reviewTab switch{1=>"history",2=>"night",3=>"bank",4=>"trial",_=>"history"},
+            "preserves"=>"kitchen","ledger"=>reviewTab switch{1=>"history",2=>"night",3=>"bank",4=>"trial",5=>"chronicle",_=>"history"},
             "freight"=>routePage switch{1 or 9=>"cool",2 or 8=>"stock",3=>"slips",4=>"buyers",5=>"recycle",6=>"plans",7=>"dispatch",_=>"routes"},
             "inbox"=>"post","paper"=>"paper",
             "help"=>"basics","context" or "info"=>named switch{
@@ -173,10 +173,14 @@ public partial class Hud
         }
         if(App.NoteTime>0&&View.InCloseUp||InPanel&&panelRect.Intersects(new Rect2(576,116,553,51)))return;
         if(App.Panel=="context")return;
+        // Morgengruß und Erfolgskarte stehen an derselben Stelle wie das Band.
+        if(App.WakeTime>0&&App.Panel==""&&App.Tool=="look"&&!V.Busy||Celebrating)return;
         if(pinText!=""){
             Button(577,118,499,45,pinText,()=>Explain(pinKey,6,pinText),false,true,true,16,"Fixierte Kurzinfo");
             Button(1083,118,48,45,"×",()=>pinText="",false,true,true,19,"Kurzinfo lösen");return;
         }
+        // Auf dem leeren Hof geht die Begrüßung jedem anderen Hinweis vor.
+        if(WelcomeDue){WelcomeCard();return;}
         string caption,key;
         if(h.Course!=""){
             var c=Valley.Courses[h.Course];int n=h.Steps[h.Course];

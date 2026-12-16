@@ -170,6 +170,7 @@ public sealed partial class Valley
     List<Ingredient> Ingredients(string key,int q,int n)=>Allocate(key,q,n).GroupBy(x=>x)
         .Select(g=>OriginOf(S.Lots.First(l=>l.Id==g.Key),g.Count())).ToList();
     void Receipt(string purpose,int site,int buyer,int staff,decimal total,IEnumerable<(Lot lot,int n)> stock){
+        var annals=Annals;
         var items=stock.ToArray();
         var e=new DeliveryEntry(F.Day,site,buyer,staff,purpose,total,
             items.Select(x=>OriginOf(x.lot,x.n)).ToArray(),items.SelectMany(x=>x.lot.Inputs??[]).ToArray());
@@ -179,7 +180,11 @@ public sealed partial class Valley
         int units=items.Sum(i=>i.n);
         if(purpose=="Verlust")ledger.Lost+=units;
         else if(purpose=="Umlagerung")ledger.Transfers+=units;
-        else {ledger.Sales+=units;ledger.Turnover+=total;}
+        else{
+            ledger.Sales+=units;ledger.Turnover+=total;
+            annals.Handover(F.Day,total);
+            if(purpose!="Anfrage")annals.Serve(buyer,F.Day,units,items.Where(i=>i.lot.Q==2).Sum(i=>i.n),total);
+        }
     }
     void SaleReceipt(Agent seller,TaskOrder job,decimal price){
         if(job.Request==0){

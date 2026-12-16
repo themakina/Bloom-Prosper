@@ -11,7 +11,7 @@ public partial class Hud
     int journeyFilter,journeyGroup,journeyPage;
     const int JourneyRows=6;
     static readonly string[] groupNames=["Alle Bereiche","Garten","Handel","Hofausbau","Betrieb"];
-    static readonly string[] noticeNames=["Hof und Aufträge","Fehlermeldungen","Entdeckungen","Erntereife","Versorgung","Handel und Fristen"];
+    static readonly string[] noticeNames=["Hof und Aufträge","Fehlermeldungen","Entdeckungen","Erntereife","Versorgung","Handel und Fristen","Auszeichnungen und Chronik"];
 
     void ResetJourney(){journey=noticeSettings=false;reading=null;choices=[];}
     void OpenJourney(string key="",bool settings=false){
@@ -44,6 +44,7 @@ public partial class Hud
         switch(choice.Go){
             case Destination.ShowNight:OpenReview(2);break;
             case Destination.ShowHistory:OpenReview(1);break;
+            case Destination.ShowChronicle:OpenChronicle();break;
             case Destination.ShowInventory:App.Open("supply");break;
             case Destination.ShowPlans:OpenFreight(6);break;
             case Destination.ShowBuyers:OpenFreight(4);break;
@@ -119,7 +120,8 @@ public partial class Hud
             Hint(note.Text,208,295,1100,Ink,22,32);
             Button(208,674,288,54,"Zurück zur Post",()=>App.Open("inbox"));
             if(note.Site>0&&V.By(note.Site)!=null)Button(518,674,266,54,"Zum Ort",()=>App.Inspect(note.Site,true));
-            if(note.Path!="")Button(810,674,300,54,"Möglichkeit ansehen",()=>OpenJourney(note.Path),true);
+            if(note.Kind==BulletinKind.Honour)Button(810,674,300,54,"Zur Hofchronik",()=>OpenChronicle(note),true);
+            else if(note.Path!="")Button(810,674,300,54,"Möglichkeit ansehen",()=>OpenJourney(note.Path),true);
             return;
         }
         Button(946,103,198,45,"Post   ·   "+App.News.Count(n=>!n.Read)+" neu",()=>App.Open("inbox"));
@@ -132,7 +134,7 @@ public partial class Hud
                 Toggle("post."+kind,208+pos%2*554,358+pos/2*80,508,noticeNames[pos],V.BulletinEnabled(kind),
                     on=>App.UpdateGuidance(()=>V.SetBulletins(kind,on)),"Nur künftige Einträge dieser Kategorie.");
             }
-            Toggle("post.chime",208,623,508,"Hinweiston",S.Guide?.Chime!=false,
+            Toggle("post.chime",762,598,508,"Hinweiston",S.Guide?.Chime!=false,
                 on=>App.UpdateGuidance(()=>V.SetChime(on)),"Nur bei aktivem Ton und ohne Ruhemodus.");
             Button(928,660,390,54,"Zurück zur Hofpost",()=>App.Open("inbox"),true);
             return;
