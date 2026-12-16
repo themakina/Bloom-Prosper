@@ -23,7 +23,7 @@ public partial class Hud
             if(data.Dead)gone++;
             int slot=i;
             string label=(data.Dead?"×":data.Stress>=48?"!":"")+(i+1)+(data.Dead?"  tot":" · "+data.Height+"%");
-            Button(669+i%layout.Across*width,251+i/layout.Across*43,width-5,38,label,
+            ChoiceButton(669+i%layout.Across*width,251+i/layout.Across*43,width-5,38,label,
                 ()=>selectedShoot=slot,i==selectedShoot,size:15,control:"Pflanzplatz "+(i+1),
                 advice:$"Stress {data.Stress} / 100 · Gewebeschaden {data.Necrosis} / 100. Anklicken für Standort und Hilfe.");
         }

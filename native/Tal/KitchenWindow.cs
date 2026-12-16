@@ -45,13 +45,13 @@ public partial class Hud
         T($"Vorrat   {V.Stock} / {V.Capacity}     ·     Wasser   {Litres(S.Water.Can)} in der Kanne",672,139,513,19,Green,false,false,true);
         Button(1206,109,141,46,"Betrieb",()=>App.Open("farm"));
 
-        Button(181,199,145,40,"Klassiker",()=>{recipePage=0;applePage=-1;},applePage<0&&recipePage==0,control:"Obst und Gemüse");
-        Button(335,199,97,40,"Fisch",()=>{recipePage=1;applePage=-1;},applePage<0&&recipePage==1);
+        TabButton(181,199,145,40,"Klassiker",()=>{recipePage=0;applePage=-1;},applePage<0&&recipePage==0,control:"Obst und Gemüse");
+        TabButton(335,199,97,40,"Fisch",()=>{recipePage=1;applePage=-1;},applePage<0&&recipePage==1);
         var fresh=Flora.Profiles.Values.Where(p=>p.Process!=null).Select(p=>p.Process!.Key).ToArray();
         int pages=(fresh.Length+1)/2;
-        Button(441,199,177,40,recipePage<2?"Gartenernte  ›":$"Garten  {recipePage-1} / {pages}   ›",()=>{applePage=-1;recipePage=recipePage<2?2:2+(recipePage-1)%pages;},applePage<0&&recipePage>=2,control:"Gartenrezepte");
+        TabButton(441,199,177,40,recipePage<2?"Gartenernte  ›":$"Garten  {recipePage-1} / {pages}   ›",()=>{applePage=-1;recipePage=recipePage<2?2:2+(recipePage-1)%pages;},applePage<0&&recipePage>=2,control:"Gartenrezepte");
         int ap=(Valley.Library.Recipes.Count+1)/2;
-        Button(627,199,228,40,applePage<0?"Apfelernte   ›":$"Apfelernte   {applePage+1} / {ap}   ›",()=>applePage=(applePage+1)%ap,applePage>=0,control:"Apfelrezepte");
+        TabButton(627,199,228,40,applePage<0?"Apfelernte   ›":$"Apfelernte   {applePage+1} / {ap}   ›",()=>applePage=(applePage+1)%ap,applePage>=0,control:"Apfelrezepte");
         int offset=0;
         foreach(string key in applePage>=0?Valley.Library.Recipes.Keys.Skip(applePage*2).Take(2):recipePage==0?new[]{"jam","sauce"}:recipePage==1?new[]{"broth","aspic"}:fresh.Skip((recipePage-2)*2).Take(2)){
             var good=Valley.Content.Goods[key];
@@ -64,7 +64,7 @@ public partial class Hud
             var quote=applePage>=0?V.ForecastBatch(key,1):null;
             if(quote!=null){
                 T($"{good.Count} × Apfel   +   2 l   +   {Euro.Show(good.Cost)}",299,y+70,253,17,Fade);
-                Button(553,y+51,283,38,$"{quote.Vessel.Name}   ·   {quote.Empty}   ›",()=>OpenCatalog(quote.Vessel.Id,kitchen.Id),quote.NeedPurchase,size:16,control:"Gebinde "+key);
+                NoticeButton(553,y+51,283,38,$"{quote.Vessel.Name}   ·   {quote.Empty}   ›",()=>OpenCatalog(quote.Vessel.Id,kitchen.Id),quote.NeedPurchase,size:16,control:"Gebinde "+key);
             }else T($"{good.Count} × {good.Ingredient}   +   {Valley.PotWater} l Wasser   +   {Euro.Show(good.Cost)} je Glas",299,y+70,519,18,Fade);
             for(int q=0;q<3;q++){
                 int quality=q;
@@ -81,7 +81,7 @@ public partial class Hud
                 T($"{(quote==null?"Glas":plan!.OutputGrade>q?"★":"Ware")} {Euro.Show(price)}   ·   {delta}",x,y+140,198,16,Ink,true);
                 if(can)Button(x,y+156,198,39,"Ansetzen",()=>{
                     if(App.Act(V.Prepare(kitchen.Id,key,quality)))App.Open("");
-                },true,true,false,17,"Kochen "+key+" "+q);
+                },false,true,false,17,"Kochen "+key+" "+q);
                 else Button(x,y+156,198,39,quote?.NeedPurchase==true?"Gebinde prüfen":enough?"Grund prüfen":"Zutat prüfen",()=>{
                     checkedRecipe=key;checkedGrade=quality;
                 },size:17,control:"Sperre "+key+" "+q,advice:check.Block);
@@ -107,10 +107,10 @@ public partial class Hud
                 int left=w.Ready[id]+Valley.ShelfLife(b.K)-1-F.Day;
                 T(left==0?"Heute abholen und verkaufen":$"Haltbar bis Tag {F.Day+left}",989,y+76,226,16,left==0?Coral:Ochre);
                 if(V.Stock>=V.Capacity)Button(1225,y+29,147,44,"Lager prüfen",()=>OpenFreight(2),false,true,true,17,advice:"Für die Abholung muss ein Lagerplatz frei werden.");
-                else Button(1225,y+29,147,44,"Abholen",()=>{
+                else NoticeButton(1225,y+29,147,44,"Abholen",()=>{
                     if(App.Act(V.FetchJar(kitchen.Id,id)))App.Open("");
                 },
-                    blocked:(free&&V.Stock<V.Capacity)?null:!free?"Warte bis zum Arbeitsende.":"Schaffe Platz im Lager.",primary:true,dark:true,size:17,control:"Abholen "+id);
+                    blocked:(free&&V.Stock<V.Capacity)?null:!free?"Warte bis zum Arbeitsende.":"Schaffe Platz im Lager.",due:true,dark:true,size:17,control:"Abholen "+id);
             }else{
                 bool current=eta==0;eta+=b.Left;
                 T(current?"In Arbeit":"Wartet",1211,y+34,165,18,current?Ochre:Sub,false,false,true);

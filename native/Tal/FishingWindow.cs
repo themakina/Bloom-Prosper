@@ -58,19 +58,17 @@ public partial class Hud
             var group=pool.Group(f.Key);
             bool on=f.Key==species;
             var rect=new Rect2(195,y,646,110);
-            Box(195,y,646,110,on?Pine:Hot(rect)?Mint:new("edf0e7"),15);
+            RowCard(rect,"Art "+f.Key,()=>{species=f.Key;Reset(fishingTask);},on,radius:Botanical.Sheet);
             FishIcon(f.Key,254,y+55,91);
             T(f.Name,318,y+31,182,23,on?Milk:Ink,false,true);
             T(f.Latin,318,y+61,188,16,on?Sub:Fade);
             T($"{group.Adults} groß   ·   {group.Young.Count} jung",500,y+31,308,19,on?Milk:Ink,false,true,true);
             T($"{pool.Catchable(f.Key,lake)} fangbar",509,y+61,300,17,on?Ochre:Green,false,true,true);
-            if(on)Box(201,y+22,4,66,Ochre,2);
             string status=group.Young.Count>0?
                 $"Größter Jungfisch   {group.Young.Max()} / {f.Growth} Wachstum   ·   heute +{pool.Growth(f,F.Season)}":
                 group.Adults<2?"Nachwuchs ab zwei großen Fischen":pool.Total==capacity?"Kein Platz für Nachwuchs":
                 $"Nachwuchs   {group.Clock} / {f.Breeding} günstige Tage";
             T(status,318,y+89,496,15,on?Sub:Fade);
-            hits.Add((rect,()=>{species=f.Key;Reset(fishingTask);},"Art "+f.Key));
             y+=120;
         }
         T("Wasserqualität",199,537,320,22,Ink,false,true);
@@ -98,15 +96,15 @@ public partial class Hud
 
         Box(866,202,538,561,Pine,19);
         if(!lake){
-            Button(right,223,148,42,"Angeln",()=>Reset("fish_catch"),fishingTask=="fish_catch",true,true);
-            Button(1046,223,158,42,"Einsetzen",()=>Reset("fish_stock"),fishingTask=="fish_stock",true,true);
-            Button(1216,223,164,42,"Pflege",()=>Reset("fish_clean"),fishingTask is "fish_clean" or "fish_filter" or "fish_feed",true,true);
+            TabButton(right,223,148,42,"Angeln",()=>Reset("fish_catch"),fishingTask=="fish_catch",true,true);
+            TabButton(1046,223,158,42,"Einsetzen",()=>Reset("fish_stock"),fishingTask=="fish_stock",true,true);
+            TabButton(1216,223,164,42,"Pflege",()=>Reset("fish_clean"),fishingTask is "fish_clean" or "fish_filter" or "fish_feed",true,true);
         }
         bool angling=fishingTask=="fish_catch",stock=fishingTask=="fish_stock";
         if(fishingTask is "fish_clean" or "fish_filter" or "fish_feed"){
             void Task(string key,string label,int row){
                 var preview=V.PreviewFishing(site.Id,key,species);
-                Button(right,297+row*53,493,45,label+"    ·    "+(preview.Cost>0?Euro.Show(preview.Cost):"Handarbeit"),
+                ChoiceButton(right,297+row*53,493,45,label+"    ·    "+(preview.Cost>0?Euro.Show(preview.Cost):"Handarbeit"),
                     ()=>Reset(key),fishingTask==key,true,true,17,key);
             }
             Task("fish_clean","Ufer säubern",0);
@@ -128,7 +126,7 @@ public partial class Hud
                 Hint("Deine Angel bleibt im Inventar. Am Dorfsee kostet der erste Fang pro Tag 2,50 € für die Karte. Pro Fisch brauchst du Köder für 0,65 €.",right+4,372,458,Sub,19,28);
                 T($"Markt heute   ·   {Euro.Show(V.Game.Price(species,pool.Grade))} je Fisch",right+4,524,480,19,Ochre);
                 T(F.Money<Fishery.RodPrice?$"Es fehlen {Euro.Show(Fishery.RodPrice-F.Money)} für die Angel.":"Der Kauf startet noch keinen Angelauftrag.",right+4,616,480,17,Sub);
-                Button(right,684,493,55,"Angel kaufen   ·   "+Euro.Show(Fishery.RodPrice),()=>App.Act(V.BuyRod(),true),
+                ConfirmButton(right,684,493,55,"Angel kaufen   ·   "+Euro.Show(Fishery.RodPrice),()=>App.Act(V.BuyRod(),true),
                     blocked:(F.Money>=Fishery.RodPrice)?null:$"Es fehlen {Bloom.Euro.Show(Fishery.RodPrice-F.Money)}. Prüfe die Hofkasse.",primary:true,dark:true,size:19,control:"Angel kaufen");
                 return;
             }

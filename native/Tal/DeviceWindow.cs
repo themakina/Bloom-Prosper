@@ -89,10 +89,10 @@ public partial class Hud
                     bond.Talked==F.Day?"Heute habt ihr bereits gesprochen. Morgen ist ein neues Gespräch möglich.":null,
                 advice:"Ein Gespräch je Tag. Es kostet nichts und bucht nichts. Der Ausgang wird in der Erinnerung dieses Haushalts vermerkt.");
         }
-        if(m!=null)Button(158,742,381,51,forgetPrompt?"Endgültig vergessen":"Gespräche vergessen",()=>{
+        if(m!=null)RiskButton(158,742,381,51,forgetPrompt?"Endgültig vergessen":"Gespräche vergessen",()=>{
             if(!forgetPrompt){forgetPrompt=true;return;}
             if(App.Act(V.ForgetTalks(relative)))forgetPrompt=false;
-        },advice:"Löscht auch die Erfahrungsbilanz und das Wohlwollen dieses Haushalts. Buchungen und laufende Wege bleiben bestehen.");
+        },forgetPrompt,advice:"Löscht auch die Erfahrungsbilanz und das Wohlwollen dieses Haushalts. Buchungen und laufende Wege bleiben bestehen.");
         Box(590,270,846,529,Pine,17);
         T("Vereinbarungen",620,317,478,24,Milk,false,true);
         if(S.Intelligence?.Pending is {} pending&&pending.Actor==relative)T($"Unterwegs   ·   {Euro.Show(pending.Total)}",1032,318,374,17,Ochre,false,false,true);

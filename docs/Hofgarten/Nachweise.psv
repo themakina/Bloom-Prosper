@@ -398,3 +398,9 @@ echtmatrix31|TalCore/ModelAdvice.cs|TalTests/RealModelTests.cs|Modellkern|OK ECH
 echtrueckfall31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Modellkern|OK ECHTMODELL RÜCKFALL · gemma-4-12b-it ·|Fallbacks
 echttage31|TalCore/DecisionMemory.cs|TalTests/RealModelTests.cs|Modellkern|OK ECHTMODELL TAGESLAUF · gemma-4-12b-it ·|Days
 echtspiel31|Tal/ValleyPulse.cs|Tal/MindLiveChecks.cs|Modellspiel|OK ECHTMODELL 3D · gemma-4-12b-it ·|MindLiveChecks
+schalter31|Tal/Faces.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN MUSTER ·|FaceChecks
+werkzeug31|Tal/FarmHud.cs|Tal/FaceChecks.cs|Schalterspiel|OK WERKZEUGLEISTE ·|FaceChecks
+giessen31|Tal/PlantCounsel.cs|Tal/FaceChecks.cs|Schalterspiel|OK GIESSEN AM AUSLÖSER ·|FaceChecks
+kaufdialog31|Tal/StoreWindow.cs|Tal/FaceChecks.cs|Schalterspiel|OK KAUFDIALOG ·|FaceChecks
+format31|Tal/Faces.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN FORMAT ·|FaceChecks
+regeln31|Tal/FaceChecks.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN REGELN ·|FaceSummary

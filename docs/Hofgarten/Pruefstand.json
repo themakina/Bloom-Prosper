@@ -1,11 +1,11 @@
 {
-  "version": "0.2.0.31",
+  "version": "1.0.0.0",
   "day": "2026-12-16",
   "previous": "0.2.0.30",
   "base": "85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c",
   "repo": "https://github.com/themakina/Bloom-Prosper",
   "report": "docs/Weitental2/Tests31/",
-  "published": "0.2.0.30",
+  "published": "1.0.0.0",
   "baseline": {
     "platform": "Windows",
     "code": "770a04324a9e741a8fe4e5e516e7c18d770cf50efb14be463f2f97e25ae2f1eb",
@@ -129,20 +129,37 @@
       "supplement": [
         "Kaufmenge-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "9ea136d4f5ed5c7418df6450c9ed13bf0b5398b11b348a07c727bfa84a3cc9e9",
+      "results": "09a74f251a14c7cfbcf36fdc50a77c8b36e8a86e0dd1a0dd7d364115c3e80d7b",
+      "supplement": [
+        "KI-Linux.txt",
+        "Sprachmodell-Linux.txt"
+      ],
+      "parallel": {
+        "Sprachmodell-Linux.txt": {
+          "platform": "Linux",
+          "code": "e10c08f1cfbd74b81b0a1fa8bcce48da8febbdc9988828d74d18571c75c6b930",
+          "results": "c603dfefe647664ad4cd9267b568b6d56f19dd0820ff93db0fc6b5edd4104a68"
+        }
+      }
+    },
+    {
+      "platform": "Linux",
+      "code": "ae5474d0a742fbaeaed489377045561a8fc3f5174adbf1775924d3df34fc12f1",
+      "results": "75a45be34d8015af4bfa94c31a264b6e4f8304799ab1d11cc3df9b2ccc286ad4",
+      "supplement": [
+        "Schalter-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "9ea136d4f5ed5c7418df6450c9ed13bf0b5398b11b348a07c727bfa84a3cc9e9",
-  "results": "09a74f251a14c7cfbcf36fdc50a77c8b36e8a86e0dd1a0dd7d364115c3e80d7b",
+  "code": "057ed1408dbe568fd14b2a5439ac661bc55f19f0b1fd4eb58606904d780dff1d",
+  "results": "3eda9febf7d71ef63e235cc89ecf549de22aafd8a8f9adbdd7d8ec95b1ab97f3",
   "supplement": [
-    "KI-Linux.txt",
-    "Sprachmodell-Linux.txt"
-  ],
-  "parallel": {
-    "Sprachmodell-Linux.txt": {
-      "platform": "Linux",
-      "code": "e10c08f1cfbd74b81b0a1fa8bcce48da8febbdc9988828d74d18571c75c6b930",
-      "results": "c603dfefe647664ad4cd9267b568b6d56f19dd0820ff93db0fc6b5edd4104a68"
-    }
-  }
+    "Freigabe-Linux.txt",
+    "Windows-Archiv.txt"
+  ]
 }

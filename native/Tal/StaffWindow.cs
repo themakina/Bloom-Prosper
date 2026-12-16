@@ -13,7 +13,8 @@ public partial class Hud
     internal (int Tab,string Person,string Applicant,int Rows) StaffView=>(staffTab,staffKey,hireKey,taskRows.Count);
     static readonly string[] staffTabs=["Team","Aufgaben","Bewerbungen","Lohnbuch"];
     static readonly string[] weekdayNames=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"];
-    static readonly Color StaffRow=new("edf0e7"),StaffRowAlt=new("f4f3e9"),StaffChosen=new("dfe9d2");
+    // Tabellenzeilen im Wechsel: zwei ruhige Töne des Tannengrüns.
+    static readonly Color StaffRow=Botanical.Deep,StaffRowAlt=Botanical.Deep.Lerp(Botanical.Hover,.38f);
     (Valley? farm,int revision,int day,int minute,int page,int crew) taskStamp;
     readonly List<(StaffTask Task,StaffQuote[] Quotes)> taskRows=[];
 
@@ -41,19 +42,17 @@ public partial class Hud
     }
     void StaffPager(int count,int size,int page,Action<int> change){
         int pages=Math.Max(1,(count+size-1)/size);
-        Button(530,694,118,38,"Zurück",()=>change(page-1),blocked:page>0?null:"Du bist am Anfang der Liste.",size:16,control:"Personal zurück");
+        PageButton(530,694,118,38,"Zurück",()=>change(page-1),blocked:page>0?null:"Du bist am Anfang der Liste.",size:16,control:"Personal zurück");
         T($"{page+1} / {pages}",654,713,84,16,Ink,true);
-        Button(744,694,118,38,"Weiter",()=>change(page+1),blocked:page+1<pages?null:"Es gibt keine weiteren Einträge.",size:16,control:"Personal weiter");
+        PageButton(744,694,118,38,"Weiter",()=>change(page+1),blocked:page+1<pages?null:"Es gibt keine weiteren Einträge.",size:16,control:"Personal weiter");
     }
 
     // Who of the staff works right now, above the owner's own job cards.
     void StaffStrip(float y){
         var team=V.Crew.Where(w=>w.OnDuty).ToList();
         if(team.Count==0)return;
-        var r=new Rect2(24,y,364,40);
         Card(24,y,364,40,Pine);
-        if(Hot(r))Box(31,y+4,350,32,new Color("29433c"),10);
-        hits.Add((r,()=>OpenStaff(1),"Personal im Dienst"));
+        var ink=Face(FaceRole.Flat,new(28,y+4,356,32),"Personal im Dienst",()=>OpenStaff(1),tip:"Öffnet das Fenster Personal bei den Aufgaben.");
         string text;
         if(team.Count==1){
             var w=team[0];
@@ -63,8 +62,8 @@ public partial class Hud
             int busy=team.Count(w=>w.Body.Jobs.Count>0);
             text=$"Personal   /   {team.Count} im Dienst   ·   {busy} bei der Arbeit";
         }
-        Sign("people",48,y+20,22,Hot(r)?Mint:Milk);
-        T(text,70,y+20,306,16,Hot(r)?Mint:Milk);
+        Sign("people",48,y+20,22,ink);
+        T(text,70,y+20,306,16,ink);
     }
 
     // Ending a contract is confirmed on a sheet of its own, with the severance named.
@@ -95,10 +94,10 @@ public partial class Hud
         Modal(448,270,704,360,"Personal",w.Name+" kündigen?",false);
         Hint((pay>0?$"Die Abfindung beträgt {Euro.Show(pay)}. ":"Für Aushilfen fällt keine Abfindung an. ")+
             "Laufende Aufträge enden sofort, Gießkanne und Schubkarre sind wieder frei. Ein neues Angebot nimmt "+FirstName(w)+" frühestens nach 7 Tagen an.",482,408,631,Ink,19,26);
-        Button(482,540,277,54,"Abbrechen",()=>dismissing=false,control:"Kündigung abbrechen");
-        Button(776,540,341,54,pay>0?$"Kündigen   ·   −{Euro.Show(pay)}":"Kündigen",()=>{
+        CancelButton(482,540,277,54,"Abbrechen",()=>dismissing=false,control:"Kündigung abbrechen");
+        RiskButton(776,540,341,54,pay>0?$"Kündigen   ·   −{Euro.Show(pay)}":"Kündigen",()=>{
             dismissing=false;App.Act(V.Dismiss(key),true);
-        },blocked:F.Money>=pay?null:$"Für die Abfindung fehlen {Euro.Show(pay-F.Money)}.",primary:true,control:"Kündigung bestätigen");
+        },blocked:F.Money>=pay?null:$"Für die Abfindung fehlen {Euro.Show(pay-F.Money)}.",armed:true,control:"Kündigung bestätigen");
     }
 
     void StaffWindow(){
@@ -111,7 +110,7 @@ public partial class Hud
         Modal(123,51,1354,766,$"{S.Village}     /     {weekdayNames[Valley.Weekday(F.Day)]}, Tag {F.Day}     /     {Valley.Clock((int)F.Minutes)} Uhr     /     Pause","Personal");
         for(int i=0;i<staffTabs.Length;i++){
             int tab=i;
-            Button(530+199*i,96,189,42,staffTabs[i],()=>{staffTab=tab;dismissing=false;},staffTab==i,size:17,control:"Personal "+staffTabs[i]);
+            TabButton(530+199*i,96,189,42,staffTabs[i],()=>{staffTab=tab;dismissing=false;},staffTab==i,size:17,control:"Personal "+staffTabs[i]);
         }
         Box(155,183,347,537,Pine,18);
         T("HEUTE GEBUCHTER LOHN",178,217,294,15,Sub);
@@ -158,7 +157,7 @@ public partial class Hud
         if(crew.All(x=>x.Key!=staffKey)){staffKey=crew[0].Key;rosterFor="";}
         for(int i=0;i<crew.Count;i++){
             var person=crew[i];
-            Button(530+308*i,160,298,44,person.Name+(person.OnDuty?"   ·   im Dienst":""),()=>{staffKey=person.Key;rosterFor="";dismissing=false;},
+            ChoiceButton(530+308*i,160,298,44,person.Name+(person.OnDuty?"   ·   im Dienst":""),()=>{staffKey=person.Key;rosterFor="";dismissing=false;},
                 staffKey==person.Key,size:16,control:"Person "+person.Key);
         }
         var w=crew.First(x=>x.Key==staffKey);
@@ -191,7 +190,7 @@ public partial class Hud
         T(F.Day<=w.Sick?$"Krank bis Tag {w.Sick}   ·   "+(temp?"ohne Lohn":"Lohn läuft weiter"):leave,546,640,429,15,F.Day<=w.Sick?Rust:Fade);
         if(w.Wish>0){
             T($"Wünscht sich Tag {w.Wish} ({Valley.WeekdayNames[Valley.Weekday(w.Wish)]}) frei",546,678,429,16,Ink);
-            Button(546,700,205,40,"Genehmigen",()=>App.Act(V.DecideLeave(key,true),true),true,size:16,control:"Urlaub genehmigen",
+            ConfirmButton(546,700,205,40,"Genehmigen",()=>App.Act(V.DecideLeave(key,true),true),true,size:16,control:"Urlaub genehmigen",
                 advice:"Bezahlter Urlaubstag. Die Zufriedenheit steigt.");
             Button(761,700,205,40,"Ablehnen",()=>App.Act(V.DecideLeave(key,false),true),size:16,control:"Urlaub ablehnen",
                 advice:"Die Schicht bleibt. Die Zufriedenheit sinkt um 8 Punkte.");
@@ -232,7 +231,7 @@ public partial class Hud
                 int begin=Math.Max(shiftStart,(int)Math.Ceiling(F.Minutes));
                 string today=V.BookingBlock(key,F.Day,shiftStart,shiftLength),tomorrow=V.BookingBlock(key,F.Day+1,shiftStart,shiftLength);
                 Button(1000,352,218,42,$"Heute   ·   {Valley.Clock(begin)}–{Valley.Clock(begin+shiftLength)}",()=>App.Act(V.BookShift(key,F.Day,shiftStart,shiftLength),true),
-                    blocked:today==""?null:today,primary:true,size:15,control:"Schicht heute buchen",advice:"Der Lohn wird erst beim Schichtbeginn gebucht.");
+                    blocked:today==""?null:today,primary:w.Wish<=0,size:15,control:"Schicht heute buchen",advice:"Der Lohn wird erst beim Schichtbeginn gebucht.");
                 Button(1227,352,218,42,$"Morgen   ·   {Valley.Clock(shiftStart)}–{Valley.Clock(shiftStart+shiftLength)}",()=>App.Act(V.BookShift(key,F.Day+1,shiftStart,shiftLength),true),
                     blocked:tomorrow==""?null:tomorrow,size:15,control:"Schicht morgen buchen",advice:"Der Lohn wird erst beim Schichtbeginn gebucht.");
             }
@@ -241,7 +240,7 @@ public partial class Hud
             int need=Valley.ShiftDays(w.Kind),span=Valley.ShiftMinutes(w.Kind),chosen=System.Numerics.BitOperations.PopCount((uint)rosterDays);
             for(int d=0;d<7;d++){
                 int bit=1<<d;
-                Button(1000+64*d,262,58,36,Valley.WeekdayNames[d],()=>rosterDays^=bit,(rosterDays&bit)!=0,size:15,control:"Diensttag "+Valley.WeekdayNames[d]);
+                ToggleButton(1000+64*d,262,58,36,Valley.WeekdayNames[d],()=>rosterDays^=bit,(rosterDays&bit)!=0,size:15,control:"Diensttag "+Valley.WeekdayNames[d]);
             }
             Stepper(308,"Beginn",Valley.Clock(rosterStart),()=>rosterStart-=30,()=>rosterStart+=30,
                 rosterStart>300?null:"Schichten beginnen frühestens um 05:00 Uhr.",rosterStart+span<1320?null:"Die Schicht muss bis 22:00 Uhr enden.","Dienstbeginn");
@@ -254,15 +253,15 @@ public partial class Hud
 
         // What the person does on their own, and what happens with the orders at hand.
         T("Aufgaben",1000,428,220,22,Ink,false,true);
-        Button(1227,408,218,38,w.Auto?"Arbeitet selbstständig":"Wartet auf Zuteilung",()=>App.Act(V.SetDuties(key,w.Duties,!w.Auto),true),w.Auto,size:15,control:"Selbstständig",
+        SwitchButton(1227,408,218,38,w.Auto?"Arbeitet selbstständig":"Wartet auf Zuteilung",()=>App.Act(V.SetDuties(key,w.Duties,!w.Auto),true),w.Auto,size:15,control:"Selbstständig",
             advice:"Selbstständig: übernimmt im Dienst die nächste passende, freie Arbeit. Sonst wartet die Person auf deine Zuteilung unter Aufgaben.");
         for(int i=0;i<Valley.StaffTools.Length;i++){
             string tool=Valley.StaffTools[i];
             var (field,level)=Valley.Demand(tool);
             int bit=1<<i;
-            Button(1000+150*(i%3),456+42*(i/3),145,36,Valley.Label(tool),()=>App.Act(V.SetDuties(key,w.Duties^bit,w.Auto),true),
+            ToggleButton(1000+150*(i%3),456+42*(i/3),145,36,Valley.Label(tool),()=>App.Act(V.SetDuties(key,w.Duties^bit,w.Auto),true),
                 blocked:Valley.Level(w,field)>=level?null:$"{Valley.Label(tool)} verlangt {Valley.FieldName(field)} Stufe {level} ({Valley.LevelNames[level]}). {FirstName(w)} hat Stufe {Valley.Level(w,field)}. Eine Fortbildung hilft.",
-                primary:(w.Duties&bit)!=0&&Valley.Level(w,field)>=level,size:15,control:"Aufgabe "+tool);
+                on:(w.Duties&bit)!=0&&Valley.Level(w,field)>=level,size:15,control:"Aufgabe "+tool);
         }
         int held=w.Body.Jobs.Count(j=>Valley.StaffTools.Contains(j.Tool));
         Button(1000,546,218,40,held>0?$"{held} {(held==1?"Auftrag":"Aufträge")} stoppen":"Aufträge stoppen",()=>App.Act(V.StopStaff(key),true),
@@ -295,7 +294,7 @@ public partial class Hud
             blocked:!Valley.FieldInUse(courseField)?study:w.Focus==courseField?$"{w.Name} ist bereits auf {Valley.FieldName(courseField)} spezialisiert.":
                 Valley.Level(w,courseField)<3?$"Eine Spezialisierung verlangt Stufe 3 (erfahren) in {Valley.FieldName(courseField)}.":null,size:15,control:"Spezialisieren",
             advice:$"20 % schneller in {Valley.FieldName(courseField)}. Der Stundenlohn steigt einmalig um {Euro.Show(Valley.FocusPremium)}.");
-        Button(1302,724,143,38,"Kündigen",()=>dismissing=true,size:15,control:"Kündigen",
+        RiskButton(1302,724,143,38,"Kündigen",()=>dismissing=true,size:15,control:"Kündigen",
             advice:V.Severance(w)>0?$"Abfindung {Euro.Show(V.Severance(w))}. Du bestätigst im nächsten Schritt.":"Aushilfen gehen ohne weitere Kosten. Du bestätigst im nächsten Schritt.");
     }
 
@@ -353,11 +352,8 @@ public partial class Hud
         foreach(var a in all.Skip(applicantPage*rows).Take(rows)){
             int y=160+n++*88;
             bool chosen=a.Key==hireKey,hired=V.Employee(a.Key)!=null;
-            var r=new Rect2(530,y,445,80);
-            Box(530,y,445,80,chosen?StaffChosen:Hot(r)?StaffRowAlt:StaffRow,13);
-            if(chosen)Frame(r,Green,13,2);
             string id=a.Key;
-            hits.Add((r,()=>hireKey=id,"Bewerbung "+a.Key));
+            RowCard(new(530,y,445,80),"Bewerbung "+a.Key,()=>hireKey=id,chosen,radius:13);
             T(a.Name,546,y+21,262,20,Ink,false,true);
             T(hired?"eingestellt":$"ab {Euro.Show(Valley.ContractRate(a.Rate,Contract.Vollzeit))} je Std.",812,y+21,151,15,hired?Green:Fade,right:true);
             T($"{a.Trade}   ·   {Applicant.TraitName(a.Trait)}   ·   sucht {Valley.ContractName(a.Wish)}",546,y+44,417,15,Fade);

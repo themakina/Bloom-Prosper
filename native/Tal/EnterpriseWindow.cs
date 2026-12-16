@@ -41,7 +41,7 @@ public partial class Hud
     void SpanButtons(){
         for(int i=0;i<enterpriseSpans.Length;i++){
             int days=enterpriseSpans[i];
-            Button(1005+112*i,189,104,38,SpanName(days),()=>{enterpriseSpan=days;productPage=0;},enterpriseSpan==days,size:16,
+            ChoiceButton(1005+112*i,189,104,38,SpanName(days),()=>{enterpriseSpan=days;productPage=0;},enterpriseSpan==days,size:16,
                 control:"Betrieb "+SpanName(days));
         }
     }
@@ -54,7 +54,7 @@ public partial class Hud
         int[] xs=[530,664,798,908,1034],ws=[126,126,102,118,128];
         for(int i=0;i<enterpriseTabs.Length;i++){
             int tab=i;
-            Button(xs[i],96,ws[i],42,enterpriseTabs[i],()=>EnterpriseSection(tab),enterpriseTab==i,size:17);
+            TabButton(xs[i],96,ws[i],42,enterpriseTabs[i],()=>EnterpriseSection(tab),enterpriseTab==i,size:17);
         }
         Button(1170,96,162,42,"Zum Hofbuch",()=>OpenReview(0),size:17);
         Box(155,183,347,537,Pine,18);
@@ -113,7 +113,7 @@ public partial class Hud
             T(r.Sold==0?"–":Cash(r.Margin),hx[5],y,hw[5],17,r.Margin<0?Rust:Green,false,true,true);
             T(r.Sold==0?"–":Cash(r.UnitMargin),hx[6],y,hw[6],16,r.Margin<0?Rust:Green,false,false,true);
             string key=r.K;
-            Button(1352,y-17,89,32,"Warum?",()=>productChoice=key,chosen,size:15,control:"Warum "+r.Name);
+            ChoiceButton(1352,y-17,89,32,"Warum?",()=>productChoice=key,chosen,size:15,control:"Warum "+r.Name);
             y+=40;
         }
         var pick=rows.First(r=>r.K==productChoice);

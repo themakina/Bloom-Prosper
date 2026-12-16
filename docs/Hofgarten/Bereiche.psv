@@ -261,3 +261,5 @@
 071 069 122 025|Kerntest|native/TalTests|EnterpriseTests
 071 069|Client|native/Tal|EnterpriseWindow ForecastPage
 071 069|Clienttest|native/Tal|EnterpriseChecks
+105 130 131 133 142|Client|native/Tal|Faces
+105 141 142|Clienttest|native/Tal|FaceChecks
