@@ -43,7 +43,7 @@ public partial class Hud
         foreach(var part in new[]{"Details öffnen","Hierher zoomen","Objekthilfe","×"})
             if(inside.Count(h=>h.label==part)!=1)Refuse(name,part+" fehlt");
         if(inside.Count!=expected.Count+4+inside.Count(h=>h.label is "Markt besuchen" or "Fachmarkt und Abholung" or "Verkauf vorbereiten" or "Fischerei öffnen"
-            or "Bewässerung planen" or "Hühner versorgen" or "Einkochen" or "Vorräte ansehen" or "Saatgut auswählen" or "Arbeitsplan öffnen"))
+            or "Bewässerung planen" or "Hühner versorgen" or "Einkochen" or "Vorräte ansehen" or "Saatgut auswählen" or "Arbeitsplan öffnen" or WellLink or CrossLink))
             Refuse(name,"enthält unbekannte Schaltflächen");
     }
     internal void AuditPerson(string name,params string[] controls){
@@ -299,7 +299,90 @@ public partial class Main
         Must(!me.Seated&&me.SeatShare==0&&V.Player.At==terrace.Door,"Figur steht wieder am Zugang");
         Must(V.S.Body.Fatigue<tired-5&&Math.Abs(Clock-start-pause.Minutes)<1,
             $"Pause · Müdigkeit {tired:0.0} → {V.S.Body.Fatigue:0.0} · {Clock-start:0.0} statt {pause.Minutes:0.0} min");
-        Desk=desk;
         GD.Print($"OK PAUSE · Sitzplatz der Gartenterrasse · Hüfte {hip-deckTop:0.00} m über dem Pflaster, Stiefel auf dem Pflaster, Blick zum Tisch, Nahansicht und Namensschild am Stuhl · Müdigkeit {tired:0} → {V.S.Body.Fatigue:0} % in {Clock-start:0} min");
+
+        phase="Fenster am Objekt";
+        // The well leads to the water delivery of the drought chain.
+        Open("");yield return 0;
+        Context(V.Well,size*.5f);yield return 0;yield return 0;
+        Must(Ui.HasAction(Hud.WellLink),"Wasserlieferung am Brunnen");
+        Ui.AuditWorldMenu(V.ActionsAt(V.Well.Id,Crop,Density),"Brunnen mit Wasserlieferung");
+        Hit(Hud.WellLink);yield return 0;
+        Must(Panel=="help"&&Ui.HasAction("Zum Wasserbuch"),"Brunnen öffnet die Wasserlieferung");
+        Open("");yield return 0;
+        // Peas flower one night before they are ripe. Only an own flowering bed that is not pollinated
+        // yet leads to the cross, in the menu and in the details alike. The beds grow by real orders
+        // and nights, so every state is one a game can reach and a save can hold.
+        var nursery=Valley.Create(263);nursery.F.Money=600;
+        LoadWorld(nursery);yield return 0;
+        void Work(Result r){Must(r.Ok,r.Message);Drain();}
+        void GrowDay(){
+            foreach(var t in V.F.Tiles.Where(t=>t.Crop!=""&&!t.Ready)){
+                var c=V.By(t.Id)!.At;
+                if(t.Weed)Work(V.Order("weed",c));
+                if(V.S.Water.Can+V.S.Water.Well>0&&V.S.Water.Need(t)>0)Work(V.Order("water",c));
+            }
+            var night=V.Finish();Must(night.Ok,night.Message);
+        }
+        int offered=0,withheld=0;
+        IEnumerable<int> Pod(int bed,bool open,string state){
+            Open("");yield return 0;
+            var row=V.By(bed)!;
+            Must(V.CanMother(V.F.Find(bed)!).Ok==open&&Ui.CrossOpen(row)==open,"Regel der Kreuzung · "+state);
+            Context(row,size*.5f);yield return 0;yield return 0;
+            Must(Ui.HasAction(Hud.CrossLink)==open,(open?"Kreuzung fehlt im Menü · ":"Kreuzung steht im Menü · ")+state);
+            Ui.AuditWorldMenu(V.ActionsAt(bed,Crop,Density),"Erbsenbeet · "+state);
+            Open("");yield return 0;
+            Inspect(bed,false);yield return 0;yield return 0;
+            Must(Panel=="info"&&Ui.HasAction(Hud.CrossLink)==open,"Details und Menü sind sich uneins · "+state);
+            Open("");yield return 0;
+            if(open)offered++;else withheld++;
+        }
+        int days=Valley.Content.Goods["pea"].Days;
+        Cell first=new(-2,0),second=new(0,0);
+        Tile At(Cell c)=>V.F.Find(V.At(c)!.Id)!;
+        foreach(var c in new[]{first,second})Work(V.Order("hoe",c));
+        Work(V.Buy("pea",2));
+        Work(V.Order("sow",first,"pea",0));
+        int plot=At(first).Id;
+        for(int i=0;i<days+4&&At(first).Age<days-2;i++)GrowDay();
+        Must(At(first).Age==days-2,"Tag vor der Blüte");
+        foreach(var f in Pod(plot,false,"Tag vor der Blüte"))yield return f;
+        GrowDay();
+        Must(V.InBloom(At(first)),"Blühtag der Erbse");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        foreach(var f in Pod(plot,true,"Blühtag nach dem Laden"))yield return f;
+        Context(V.By(plot)!,size*.5f);yield return 0;yield return 0;
+        Hit(Hud.CrossLink);yield return 0;
+        var bank=Ui.SeedBankView;
+        Must(Panel=="seedbank"&&bank.Crop=="pea"&&bank.Tab==3&&bank.Mother==plot,"Saatgutbank mit dem Beet als Mutter");
+        Open("");yield return 0;
+        GrowDay();
+        Must(At(first).Ready,"Reife der Erbse");
+        foreach(var f in Pod(plot,false,"reifes Beet"))yield return f;
+        // Own seed gives the second line a cross needs. The quicker parent is sown later, so both flower on one day.
+        for(int i=0;i<3&&At(first).Ripening<2;i++)GrowDay();
+        Work(V.Order("save_seed",first));
+        var line=V.SeedLines("pea").Single();
+        int lead=Genome.Head(line.Score(Trait.Pace),false);
+        void SowOwn(){Must(V.ChooseSeed("pea",line.Id).Ok,"Eigene Saat wählen");Work(V.Order("sow",first,"pea",0));}
+        void SowTrade(){Must(V.ChooseSeed("pea",0).Ok,"Handelssaat wählen");Work(V.Order("sow",second,"pea",0));}
+        if(lead>0){SowTrade();GrowDay();SowOwn();}
+        else if(lead<0){SowOwn();GrowDay();SowTrade();}
+        else{SowOwn();SowTrade();}
+        plot=At(first).Id;
+        int donor=At(second).Id;
+        Must(V.StrainOf(At(first)).Id==line.Id&&V.StrainOf(At(second)).Trade,"Eigene Linie und Handelssaat");
+        for(int i=0;i<days+4&&!V.InBloom(At(first));i++)GrowDay();
+        Must(V.InBloom(At(first))&&V.InBloom(At(second)),"Beide Eltern blühen am selben Tag");
+        foreach(var f in Pod(plot,true,"Mutter am Blühtag"))yield return f;
+        Work(V.Cross(first,donor));
+        Must(V.PollenOf(At(first))!=null&&V.InBloom(At(first)),"Blüten bestäubt");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        foreach(var f in Pod(plot,false,"bestäubtes Beet nach dem Laden"))yield return f;
+        foreach(var f in Pod(donor,true,"Pollenspender am Blühtag"))yield return f;
+        Desk=desk;
+        GD.Print($"OK OBJEKTFENSTER · Brunnen führt zur Wasserlieferung · Erbsenbeet führt am Blühtag zur Kreuzung in der Saatgutbank, mit dem Beet als Mutter · ",
+            $"{offered} Zustände mit und {withheld} ohne Zeile (vor der Blüte, reif, bestäubt), in Details und Menü gleich · Speichern und Laden am Blühtag und nach der Bestäubung");
     }
 }
