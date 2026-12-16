@@ -29,10 +29,12 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
             'Morgenvergleich':'Kurzer Paarvergleich unter '+PLATFORM,
             'Mobilspiel':'Detailprobe und Spielende mit Vulkan Mobile unter Windows',
             'Code':'Quellstelle, gesonderter Test offen'}
-# Farm chronicle, distinctions, reputation and regular customers keep their own log with a full core and client run.
-LOG.update(Chronikkern='Chronik-Linux',Chronikspiel='Chronik-Linux')
+# Farm chronicle, distinctions, reputation, regular customers and the village show share one log with a
+# full core and client run. It was written anew with the village show, because the show adds honours,
+# a record and a part of every bid. Chronik-Linux.txt stays as the record of the earlier code.
+LOG.update(Chronikkern='Dorfschau-Linux',Chronikspiel='Dorfschau-Linux')
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
-EVIDENCE.update(Chronikkern='Hofchronik im Linux-Kern',Chronikspiel='Linux-Client ohne Bildausgabe')
+EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Kernlauf',Chronikspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Guided first sale and the farm build-up after it: the full core run, the full client run and all
 # help destinations share their own Linux log. It was written anew with the build-up.
 # Einstieg-Linux.txt stays as the record of the earlier code.
@@ -49,13 +51,21 @@ LOG.update(Klangkern='Klangmessung-Linux',Klangspiel='Klangmessung-Linux')
 PROBE_TYPES.update(Klangkern='Kern',Klangspiel='Spiel')
 EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux-Client ohne Bild- und Tonausgabe')
 # Direct actions at objects: catalogue in the core, world menu, markers and the break in the client.
-LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
+LOG.update(Griffkern='Objektfenster-Linux',Griffspiel='Objektfenster-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
 EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
 # Breeding: heredity, seed lots, crossing and the breeding book in the core, seed bank and bed panel in the client.
 LOG.update(Zuchtkern='Zucht-Linux',Zuchtspiel='Zucht-Linux')
 PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
 EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
+# Local wind field, plant mechanics and wind load: the complete core and client runs share their own
+# Linux log, written anew with the plant mechanics. Wind-Linux.txt stays as the record of the earlier code.
+LOG.update(Windkern='Pflanzenwind-Linux',Windkarte='Pflanzenwind-Linux')
+EVIDENCE.update(Windkern='Ortswind und Windlast im Linux-Kern')
+# Cost accounting: the complete core run and the complete client run share their own Linux log.
+LOG.update(Betriebkern='Betrieb-Linux',Betriebspiel='Betrieb-Linux')
+PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
+EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):
@@ -95,6 +105,10 @@ EVIDENCE.update(Lieferkern='Lieferkette im vollständigen Linux-Kernlauf',Liefer
 LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
 PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel')
 EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
+# Staff: contracts, shifts, wages and the work employees take on have their own complete Linux run.
+LOG.update(Personalkern='Personal-Linux',Personalspiel='Personal-Linux')
+PROBE_TYPES.update(Personalkern='Kern',Personalspiel='Spiel')
+EVIDENCE.update(Personalkern='Personal im vollständigen Linux-Kernlauf',Personalspiel='Vollständiger Linux-Client ohne Bildausgabe')
 
 def proof_map(root, text, strict=False):
     result={}

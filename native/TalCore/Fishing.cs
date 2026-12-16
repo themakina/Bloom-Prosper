@@ -132,7 +132,7 @@ public sealed partial class Valley
         if(Waters.Rod)return No("Du besitzt bereits eine Angel.");
         if(!Euro.Valid(F.Log.Cost+Fishery.RodPrice))return No("Heutiger Buchungsrahmen ausgeschöpft.");
         if(F.Money<Fishery.RodPrice)return No($"Es fehlen {Euro.Show(Fishery.RodPrice-F.Money)}.");
-        Pay("Ausrüstung",Fishery.RodPrice);Waters.Rod=true;Revision++;
+        Pay("Ausrüstung",Fishery.RodPrice,"rod");Waters.Rod=true;Revision++;
         return Yes($"Angel gekauft   ·   −{Euro.Show(Fishery.RodPrice)}");
     }
 

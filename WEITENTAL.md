@@ -51,9 +51,9 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 1. Stelle einen Hofstand auf und bringe Ernte ins Lager. Öffne **Handel → Kundengebote → Verhandeln**. Prüfe Bedarf, Frische und Gesamtpreis. Du kannst zweimal einen anderen Stückpreis vorschlagen.
 2. Bestätige die Lieferung und beobachte den Weg. Der Haushalt bezahlt bei der Übergabe. Unter **Esc → Bloom Intelligence → Gespräche** siehst du Zahlungen, Absagen und abgebrochene Wege.
 
-**In Entwicklung** · In den Kundengeboten siehst du Tagesnachfrage und Vertrauen in Prozentpunkten. Die besondere Nachfrage erhöht ein Gebot um höchstens acht Punkte. Danach zählen das Vertrauen bei Knappheit und der Treuebonus für regelmäßige Einkäufe. Unter **Hofbuch → Hofchronik** kannst du die Entwicklung deiner Stammkundschaft nachsehen. Der Etat des Haushalts begrenzt den Gesamtpreis. Ein bereits zugesagter Preis bleibt bei einer späteren Änderung der Nachfrage bestehen.
+**In Entwicklung** · In den Kundengeboten siehst du Tagesnachfrage und Vertrauen in Prozentpunkten. Die besondere Nachfrage erhöht ein Gebot um höchstens acht Punkte. Danach zählen das Vertrauen bei Knappheit, der Treuebonus für regelmäßige Einkäufe und das Schausiegel für prämierte Ware. Unter **Hofbuch → Hofchronik** kannst du die Entwicklung deiner Stammkundschaft nachsehen. Der Etat des Haushalts begrenzt den Gesamtpreis. Ein bereits zugesagter Preis bleibt bei einer späteren Änderung der Nachfrage bestehen.
 
-**In Entwicklung auf main** trägt das Spiel deine erste Ernte und deinen ersten Verkauf als Auszeichnungen in die Hofchronik ein. Haushalte, die öfter bei dir kaufen, werden zu Stammkunden. [Was bringen Auszeichnungen und Stammkunden?](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden)
+**In Entwicklung auf main** trägt das Spiel deine erste Ernte und deinen ersten Verkauf als Auszeichnungen in die Hofchronik ein. Haushalte, die öfter bei dir kaufen, werden zu Stammkunden. [Was bringen Auszeichnungen und Stammkunden?](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden) Am letzten Tag jeder Jahreszeit kannst du auf der Dorfschau je Schauklasse ein Stück einreichen und Medaillen gewinnen. [Wie nehme ich an der Dorfschau teil?](docs/Weitental2/SPIELTIPPS.md#dorfschau-und-schausiegel)
 
 ### Nach dem ersten Verkauf
 
@@ -88,5 +88,9 @@ Am Ziel führt dich die Karte **Dein Hof läuft** zur Hofchronik, zu den Möglic
 Mit **F5** speicherst du. Vor dem Neuladen des aktiven Hofs mit **F9** fragt das Spiel nach. Sichere deinen Spielstand vor einem Versionswechsel und lies die Hinweise zur [jeweiligen Veröffentlichung](https://github.com/themakina/Bloom-Prosper/releases).
 
 **In Entwicklung auf main** kannst du aus Erbse und Buschbohne über mehrere Generationen [eine eigene Sorte züchten](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte).
+
+**In Entwicklung auf main** kannst du mit **X** bis zu drei Angestellte einstellen, die im Dienst gießen, jäten und ernten. [Personal einstellen und einplanen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen)
+
+**In Entwicklung auf main** zeigt **J → Betrieb**, was jedes Erzeugnis gekostet und eingebracht hat, dazu Ergebnis, Bilanz und Anlagen. [Was verdient der Hof?](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof)
 
 [Zurück zur Startseite](README.md) · [Alle Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/latest)

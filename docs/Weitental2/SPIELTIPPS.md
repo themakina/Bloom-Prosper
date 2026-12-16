@@ -9,7 +9,7 @@
 | Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 ## Den Sommergarten erkunden
@@ -43,7 +43,21 @@ Norden ist oben. Der **Talwind** weht über dem ganzen Tal aus einer Richtung. A
 - **Stau** steht bei den Messwerten, wenn die Luft vor einer Wand langsamer wird.
 - **Hecken und Baumkronen** lassen Luft durch. Dahinter ist es ruhiger, ohne Wirbel. Kahle Kronen schützen im Winter kaum.
 
-Unter den Messwerten steht der Wind in 0,5 m, 2 m und 6 m Höhe über dem gewählten Feld. Ein Schuppen schützt ein niedriges Beet, aber nicht die Krone eines Baums dahinter. Gras, Blätter und Zweige im Hof bewegen sich nach denselben Werten.
+Unter den Messwerten steht der Wind in 0,5 m, 2 m und 6 m Höhe über dem gewählten Feld. Ein Schuppen schützt ein niedriges Beet, aber nicht die Krone eines Baums dahinter. Gras, Blätter und Zweige im Hof bewegen sich nach denselben Werten. Auf einem bepflanzten Beet zeigt die Karte stattdessen den [Wind an der Pflanze](#was-macht-der-wind-mit-meinen-pflanzen).
+
+## Was macht der Wind mit meinen Pflanzen?
+
+**In Entwicklung auf main.** Jede Kultur bewegt sich im Wind auf ihre Art. Sonnenblumen schwingen langsam und weit aus. Schnittlauch und das Laub der Karotte geben stark nach und federn lange nach. Kopfsalat und Kohlrabi bleiben fast ruhig. Am Apfelbaum bewegt sich der Stamm kaum, die Äste zum Ende hin deutlich und die Blätter am stärksten.
+
+Für eine Pflanze zählt der Wind in der Höhe ihrer Krone. Öffne **Karte → Vegetation → Standort → Wind** und wähle ein bepflanztes Beet. Unter den Messwerten steht, wie hoch die Kultur gerade ist, wie stark der Wind dort weht und ob sie ruhig steht, sich wiegt oder sich stark biegt. Die Zeile **Windlast um 14 Uhr** nennt den Tageswert, mit dem das Spiel rechnet, und die Böen, ab denen die Kultur kippt oder bricht.
+
+- **Hohe Kulturen brauchen hohen Schutz.** Ein Zaun ist 1,27 m hoch. Er beruhigt die Luft für Salat und Radieschen. Eine ausgewachsene Sonnenblume ragt mit 1,82 m darüber hinaus. Hinter einem Schuppen steht auch sie ruhiger.
+- **Dauerwind strengt an.** Steht eine Kultur am Tageswert im Dauerwind, zählt das als Windstress. Der Pflanzenrat nennt dann **Starker Wind**. Auf Menge und Güte wirkt Stress nur mit der Regel **Pflanzenschäden**.
+- **Sturm legt Pflanzen um.** Nur mit der Regel **Sturm** unter **Vegetation → Spielregeln** kippen Kulturen, wenn eine Böe über ihrer Kippgrenze liegt. Sie liegen dann in Windrichtung und richten sich in ruhigen Nächten langsam wieder auf. Böen über der Bruchgrenze reißen Triebe ab. Am Beetrand trifft es die Pflanzen stärker als in der Mitte.
+- **Empfindlicher sind** frisch gekeimte Pflanzen, flach wurzelnde Kulturen, Beete mit durchnässtem Boden und fast reife Sonnenblumen, Tomaten, Erbsen und Bohnen mit schweren Blüten- und Fruchtständen. Tief wurzelnde Kulturen halten mehr aus.
+- **Wann wird es gefährlich?** Eine ausgewachsene Sonnenblume kippt auf freier Fläche ab Böen von etwa 11 m/s, eine Tomate ab etwa 12 m/s. So starke Böen gibt es fast nur an Regentagen. Im Modell trifft es eine ungeschützte Sonnenblume an etwa vier von zehn Regentagen, Tomaten und Erbsen an etwa jedem fünften, Grünkohl, Buschbohnen und Kürbis nur selten. Niedrige Kulturen wie Kopfsalat, Spinat, Radieschen und Schnittlauch erreichen ihre Grenze im Freiland nicht, weil der Wind am Boden viel schwächer ist.
+
+In der Voreinstellung ist die Regel Sturm aus. Dann siehst du die Bewegung und die Werte in der Windkarte, aber keine Pflanze kippt oder bricht. Unter Glas steht die Luft, dort gibt es keine Windlast.
 
 ## Pflanzen und Wasser
 
@@ -263,6 +277,30 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 
 **Wenig Platz im Lager** · Ausrufezeichen markieren Ernten, die nicht mehr vollständig hineinpassen. Wähle **Nur passende Ernten** und prüfe die Folge. Erst **Übernehmen** ändert den Auftrag. Beim Auslassen der letzten Arbeit bringt die Figur bereits gesammelte Ware zum Haus.
 
+## Personal einstellen und einplanen
+
+**In Entwicklung auf main.** Neben Mira, die du im Handel weiter für Verkaufswege buchst, kannst du bis zu drei Angestellte für Garten und Ernte beschäftigen. Öffne **Mehr → Personal** oder drücke **X**. Unter **F1 → Lernwege** begleitet dich **Personal für Garten und Ernte** in drei Schritten.
+
+1. **Einstellen.** Unter **Bewerbungen** stehen sechs Personen mit Beruf, Fähigkeiten, Eigenart und Lohnerwartung. Wähle die Vertragsart und stelle die Person ein. Eine **Aushilfe auf Abruf** kostet je Stunde 15 % mehr, aber nur an gebuchten Tagen. **Teilzeit** heißt drei feste Tage zu vier Stunden. **Vollzeit** heißt fünf feste Tage zu acht Stunden bei 8 % weniger Stundenlohn. Feste Verträge laufen bei Krankheit und Urlaub weiter.
+2. **Schicht planen.** Für eine Aushilfe buchst du unter **Team** eine Schicht von zwei bis sechs Stunden für heute oder morgen. Bis zum Beginn kannst du sie kostenlos absagen. Bei festen Verträgen legst du im Dienstplan Wochentage und Beginn fest.
+3. **Arbeiten lassen.** Im Dienst übernimmt die Person passende Arbeit von selbst: Gießen, Boden lockern, Jäten, Kompost, Ernten, Äpfel pflücken und Einlagern. Unter **Aufgaben** siehst du jede offene Arbeit und für jede Person Beginn, Ende und Lohnanteil. Dort teilst du eine Arbeit auch gezielt zu.
+
+**Was kostet eine Schicht?** · Der Lohn wird einmal gebucht, wenn die Schicht beginnt, auch wenn wenig zu tun ist. Der **Lohnanteil** einer Arbeit ist der Teil dieses Lohns, den sie bindet. Eine Zuteilung kostet nichts zusätzlich. Reicht die Hofkasse beim Schichtbeginn nicht, fällt die Schicht aus, und eine Karte führt dich ins Fenster. Das **Lohnbuch** zeigt Löhne, Prämien, Kurse und Abfindungen. Die [Betriebsrechnung](#was-verdient-der-hof) trägt den Lohnanteil jeder erledigten Arbeit auf das Beet oder in die Ernte. Zeit ohne Aufgabe steht dort als **Lohn ohne Zuordnung**.
+
+**Warum übernimmt niemand diese Arbeit?** · Die Zeile unter **Aufgaben** nennt den Grund.
+
+- **Kanne belegt** · Gießkanne und Schubkarre gibt es nur einmal. Wer zuerst zugreift, behält sie, bis die Arbeit fertig oder abgebrochen ist. Mit **Meine Aufträge übergeben** gibst du deine eingeplanten Arbeiten samt Gießkanne ab. **Aufträge stoppen** gibt Geräte und Ziele sofort frei.
+- **Stufe fehlt** · Gießen, Lockern, Jäten und Ernten verlangen Stufe 1 im Fach, Kompost und Äpfelpflücken Stufe 2. Die Schubkarre verlangt Stufe 1 in Handel und Transport.
+- **Zeit reicht nicht** · Weg und Arbeit müssen vor dem Schichtende fertig werden. Am Schichtende beendet die Person den begonnenen Schritt und bringt getragene Ware noch ins Haus.
+- **Kiste voll** oder **Lager voll** · Die Ernte passt nicht mehr in die Erntekiste oder ins Lager.
+- **Kreuzung reift** oder **Saat reift** · Bestäubte Beete und geschonte Hülsen erntet das Personal nur, wenn du die Arbeit ausdrücklich zuteilst. Die Frischernte verwirft die Kreuzung. Auch Wasserrücklage und Kompostvorgabe deiner Morgenrunde gelten für das Personal.
+
+**Besser werden** · Erledigte Arbeiten bringen Erfahrung bis zur Stufe 3. Darüber und für den ersten Schritt aus „ungelernt“ hilft **Fortbilden**. Ein Kurs kostet 18 € je Zielstufe und dauert ein bis drei Tage ohne Schicht und ohne Lohn. Ab Stufe 3 macht **Spezialisieren** die Person in ihrem Fach 20 % schneller und hebt den Stundenlohn um 0,40 €. Mit jeder gewonnenen Stufe steigt die Lohnerwartung um 0,15 €.
+
+**Zufrieden halten** · Die Zufriedenheit sinkt, wenn der Lohn unter der Erwartung liegt, die Schicht kaum Arbeit hat, es regnet oder du einen Urlaubswunsch ablehnst. **Lohn + 0,20 €**, eine **Prämie** von 5 € und genehmigter Urlaub heben sie. Wer drei Nächte lang sehr unzufrieden ist, kündigt. Eine Krankheit dauert bis zu drei Tage. Kündigst du selbst, kostet das in Teilzeit einen und in Vollzeit zwei Schichtlöhne Abfindung.
+
+**Was Angestellte noch nicht tun** · Sie säen nicht, versorgen keine Ställe und übernehmen weder Verkauf noch Lieferfahrten. Das Fach Tierpflege ist deshalb mit „ohne Einsatz“ gekennzeichnet. Für Verkaufswege buchst du weiter Mira.
+
 ## Ernte lagern und kühlen
 
 **Vor der Nacht** · Öffne die Nachtvorschau beim Ausruhen. Verkaufe gefährdete Ware oder bringe sie rechtzeitig in eine bezahlte Kühlzelle. Ein Komposter gewinnt aus pflanzlichen Resten wieder Dünger. Unter **J → Zeitvergleich** siehst du die Kosten und Erlöse der abgeschlossenen Tage.
@@ -293,7 +331,7 @@ Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurück
 
 ## Einen Ausbau bezahlen
 
-**Aushilfe einplanen** · Im Handel kostet **Mira buchen** für heute **18 €**. Mira übernimmt bis zu vier Wege und nutzt den Korb. Vergleiche den Erlös mit dem Schichtlohn. Bei nur einer kleinen Lieferung kannst du selbst fahren und das Geld für den nächsten Bau zurücklegen.
+**Aushilfe einplanen** · Im Handel kostet **Mira buchen** für heute **18 €**. Mira übernimmt bis zu vier Wege und nutzt den Korb. Für Garten und Ernte stellst du [eigenes Personal](#personal-einstellen-und-einplanen) ein. Vergleiche den Erlös mit dem Schichtlohn. Bei nur einer kleinen Lieferung kannst du selbst fahren und das Geld für den nächsten Bau zurücklegen.
 
 **Erst planen, später kaufen** · Eine Terrasse kostet 48 €. Mit den 32 € vom Start fehlen dir noch 16 €. Mit **Vormerken** sicherst du die Lage, bis deine Verkäufe den Ausbau und die nächste Aussaat decken.
 
@@ -301,13 +339,33 @@ Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurück
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
+## Was verdient der Hof?
+
+**In Entwicklung auf main.** Öffne **J → Betrieb**. Das Fenster **Betriebsrechnung** rechnet aus deinen Buchungen vor, was der Hof verdient. Es hat vier Seiten und bucht selbst nichts. Preise, Kasse und Spielregeln bleiben, wie sie sind.
+
+**Warum bringt ein Produkt Gewinn oder Verlust?** · Die Seite **Produkte** führt jedes verkaufte Erzeugnis mit Menge, Erlös, Herstellkosten, Verkaufslohn und Deckungsbeitrag. Oben wählst du den Zeitraum: **Heute**, **7 Tage**, **28 Tage** oder **112 Tage**. Klicke bei einem Produkt auf **Warum?**. Du siehst, aus welchen Posten seine Kosten bestehen, welcher der größte ist und welche Verkäufe dahinterstehen.
+
+Ein Beispiel vom ersten Tag: Die Portion Saatgut für ein Radieschen hat 4,00 € gekostet. Verkaufst du das Radieschen selbst für 11,26 €, bleibt ein Deckungsbeitrag von 7,26 €. Bringt Mira dasselbe einzelne Radieschen für 18 € Schichtlohn zum Markt, macht es rund 10 € Verlust. Fährt sie in einer Schicht mehrere Lieferungen, verteilt sich ihr Lohn auf alle Stücke.
+
+**Wann wird ein Einkauf zu Kosten?** · Saatgut, Kompost, Futter und Gebinde sind nach dem Kauf Vorrat. Zu Kosten werden sie erst, wenn du sie verbrauchst. Dann wandern sie auf das Beet, in den Stall oder an den Herd und mit der Ernte in die Ware. Im Ergebnis stehen sie an dem Tag, an dem die Ware verkauft wird. Verdirbt Ware oder verbrauchst du sie selbst, steht ihr Wert unter **Verderb und Eigenverbrauch**. Geschenktes Saatgut kostet nichts und senkt den Durchschnittspreis im Vorrat. Selbst gewonnenes Saatgut trägt die Kosten seines Beets.
+
+**Was zeigt die Seite Ergebnis?** · Sie rechnet den gewählten Zeitraum von oben nach unten ab: Erlöse, Wareneinsatz, Verkaufslohn, Deckungsbeitrag, Verderb und Eigenverbrauch, Lohn ohne Zuordnung, laufende Kosten, Abschreibungen und Kreditzinsen. Rechts erklärt **Vom Ergebnis zur Kasse**, warum sich die Kasse anders verändert hat als das Ergebnis. Ein neuer Hofstand kostet sofort Geld, belastet das Ergebnis aber nur mit seiner Abschreibung. Ein Kredit füllt die Kasse und ist kein Gewinn.
+
+**Bilanz und Anlagen** · Die **Bilanz** zeigt, was der Hof heute besitzt: Kasse, Vorräte zum Einkaufswert, Kosten auf Beet, im Stall und am Herd, Ware im Lager und Anlagen. Dem stehen der Kredit und das Eigenkapital gegenüber. Das Eigenkapital beginnt mit der Eröffnungsbilanz und verändert sich um das Ergebnis jedes Tages. **Anlagen** führt Gebäude, Kühltechnik, Geräte, Obstbäume und Tiere mit Kauftag, Anschaffung, Abschreibung, Zeitwert und Restdauer. Der Kaufpreis verteilt sich gleichmäßig auf die Nutzungsdauer. Ein Gebäude hält zehn Jahre, ein Gerät fünf. Grundstücke verlieren keinen Wert.
+
+**Löhne** · Miras Schichtlohn verteilt sich als Verkaufslohn auf die Stücke, die sie an diesem Tag verkauft hat. Der Lohn von Angestellten wird je Schicht einmal gebucht. Jede erledigte Arbeit trägt ihren Anteil auf das Beet oder in die Ernte. Zeit ohne Aufgabe und Prämien bleiben **Lohn ohne Zuordnung**.
+
+**Ältere Spielstände** · Ein Spielstand aus einer älteren Version erhält beim Laden eine Eröffnungsbilanz zum Morgen dieses Tages. Vorräte stehen darin zum Listenpreis, Gebäude zum Kaufpreis abzüglich der Abschreibung für ihr Alter. Die Zeit davor kann die Betriebsrechnung nicht nachrechnen.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
 ## Hofchronik, Ansehen und Stammkunden
 
-**Wofür lohnt sich das Weiterspielen?** · Öffne **J → Hofchronik**. Dort stehen 67 Auszeichnungen in 18 Wertungen, von der ersten Ernte bis zum voll ausgebauten Hof. Jede Wertung hat mehrere Stufen. Klicke eine Wertung an. Du siehst deinen Stand, die nächste Schwelle und den Tag jeder erreichten Stufe. Eine Auszeichnung bekommst du einmal. Sie bleibt, auch wenn du später ein Gebäude abreißt oder die Ware verkaufst.
+**Wofür lohnt sich das Weiterspielen?** · Öffne **J → Hofchronik**. Dort stehen 82 Auszeichnungen in 22 Wertungen, von der ersten Ernte über den voll ausgebauten Hof bis zur Dorfschau. Jede Wertung hat mehrere Stufen. Klicke eine Wertung an. Du siehst deinen Stand, die nächste Schwelle und den Tag jeder erreichten Stufe. Eine Auszeichnung bekommst du einmal. Sie bleibt, auch wenn du später ein Gebäude abreißt oder die Ware verkaufst.
 
 Jede Auszeichnung bringt Ansehen. Bei 8, 25, 60, 110 und 170 Punkten steigt dein Hof im Rang, vom **Neuen Hof** bis zum **Aushängeschild des Tals**. Ansehen bringt kein Geld, kostet nichts und sinkt nie. Du musst keine Auszeichnung sammeln. Dein Hof läuft auch ohne sie.
 
-**Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine sechs Hofrekorde.
+**Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine Hofrekorde, vom besten Tagesergebnis bis zur besten Dorfschau.
 
 Einen Spielstand aus einer älteren Version kannst du weiterspielen. Beim Laden trägt das Spiel still ein, was Hofbuch und Belege noch zeigen. Dafür erscheint keine Meldung.
 
@@ -316,6 +374,18 @@ Einen Spielstand aus einer älteren Version kannst du weiterspielen. Beim Laden 
 Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28 Tagen ruhen zwei. Der nächste Einkauf holt sie zurück. Sagst du eine vereinbarte Übergabe selbst ab, kostet das 2 Punkte. Den Stand aller Haushalte findest du unter **J → Hofchronik → Stammkunden** und unter **Handel → Lieferungen → Haushalte → Stammkunden**.
 
 **Meldungen abschalten** · Eine neue Auszeichnung erscheint als Karte und in den Meldungen. Unter **N → Hinweise anpassen** kannst du **Auszeichnungen und Chronik** ausschalten. Die Einträge entstehen trotzdem. *(In Entwicklung auf main.)*
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Dorfschau und Schausiegel
+
+**Wann ist Dorfschau?** · Am letzten Tag jeder Jahreszeit lädt das Dorf zur Schau: Frühjahrsschau, Sommerschau, Erntedankschau und Winterschau. Am Vortag und am Schautag erinnert dich eine Meldung. Öffne **J → Hofchronik → Dorfschau**. Oben stehen die nächste Schau und deine bisherigen Medaillen.
+
+**Wie nehme ich teil?** · Es gibt sieben Schauklassen: Wurzeln und Knollen, Blattgemüse, Fruchtgemüse und Hülsen, Kräuter und Blüten, Obst und Beeren, Stall und Teich sowie Eingemachtes. Klicke eine Klasse an. Rechts siehst du schon vor der Schau, welche Ware aus deinem Lager wie viele Punkte bekäme. Am Schautag reichst du mit **Einreichen** je Klasse ein Stück ein. Es bleibt bei der Schau und bringt kein Geld. Unter [Betrieb](#was-verdient-der-hof) steht es mit seinen Herstellkosten beim Eigenverbrauch. Die Jury nimmt nur freie Ware aus dem Hoflager an, deren Herkunft lückenlos belegt ist. Bei gesperrter Ware nennt die Seite den Grund. Du musst nichts einreichen. Dein Hof läuft auch ohne Schau.
+
+**Wie wertet die Jury?** · Nach festen Punkten, ohne Zufall und ohne Mitbewerber. Güte B bringt 25 Punkte, A 40 und Premium 55. Frische bringt bis zu 30 Punkte, am meisten kurz nach Ernte oder Einkochen. Ware, die zur Jahreszeit der Schau Saison hat, bekommt 10 Punkte dazu. Trägt die Charge einen Sortennamen, zum Beispiel bei Äpfeln einer Sorte, kommen 5 Punkte dazu. Ab 55 Punkten gibt es Bronze, ab 70 Silber und ab 85 Gold.
+
+**Was bringt eine Medaille?** · Jede Einreichung steht mit Schau, Punkten und Charge in der Chronik. Medaillen zählen für vier Wertungen der Hofchronik. Ab dem Tag nach der Schau trägt das Erzeugnis ein **Schausiegel**, bis dieselbe Schau im nächsten Hofjahr wiederkehrt. Für Ware mit Siegel bieten Haushalte am Hofstand mehr und zahlen an der Haustür mehr: 1 Prozentpunkt bei Bronze, 2 bei Silber, 3 bei Gold. Hat ein Erzeugnis mehrere gültige Medaillen, zählt die höchste. Deine gültigen Siegel stehen rechts unten auf der Seite **Dorfschau**. In den Kundengeboten steht das Siegel beim Erzeugnis. *(In Entwicklung auf main.)*
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
@@ -379,7 +449,7 @@ Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpas
 
 Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen, Hinweislaut und Schnellzugriff ein. Zwei Profile lassen sich umschalten und einzeln zurücksetzen. Ziehe Fenster am Titel, docke am linken oder rechten Rand an und ändere die Größe an der Ecke. „Halten“ fixiert die Anordnung.
 
-**Strg + F** durchsucht den Hof. Probiere „Raphanus“ für Radieschen. Rechtsklick auf ein Objekt öffnet seine Aktionen, Doppelklick zentriert es. **I** zeigt das Lager. Mit **U** prüfst du Aufträge, mit **N** Hinweise und Fehler. **V** zeigt das Bewässerungsprogramm der gekauften Station oder führt zur Standortwahl. Alle genannten Buchstabenkürzel beziehen sich auf das Standardprofil.
+**Strg + F** durchsucht den Hof. Probiere „Raphanus“ für Radieschen. Rechtsklick auf ein Objekt öffnet seine Aktionen, Doppelklick zentriert es. **I** zeigt das Lager. Mit **U** prüfst du Aufträge, mit **N** Hinweise und Fehler. In Entwicklung auf main öffnet **X** das [Personal](#personal-einstellen-und-einplanen). **V** zeigt das Bewässerungsprogramm der gekauften Station oder führt zur Standortwahl. Alle genannten Buchstabenkürzel beziehen sich auf das Standardprofil.
 
 ### Handgriffe am Objekt
 
@@ -389,6 +459,7 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 - Gesperrte Handgriffe tragen ein Schloss und den Grund, zum Beispiel fehlenden Kompost. Ein Klick auf die Zeile öffnet die Erklärung.
 - **Hingehen** schickt die Figur zum Objekt. Wählst du danach einen Handgriff, ersetzt er den reinen Laufweg.
 - Auf fremden Grundstücken kannst du Objekte ansehen und hingehen. Arbeiten sind dort nicht möglich.
+- Manche Objekte führen von dort in ihr eigenes Fenster. Am eigenen Brunnen öffnet **Wasserlieferung** das Fenster mit Morgenvorrat und [Wasserlieferung](#was-tun-wenn-es-lange-nicht-regnet). Blüht ein Erbsen- oder Bohnenbeet, öffnet **Kreuzung planen** die Saatgutbank mit diesem Beet als Mutter. Die Zeile steht nur am Blühtag im Menü und fehlt, sobald das Beet bestäubt ist. [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 
 Mit **Auswahl** lassen sich auch die kleinen Marken über Apfelbaum, Hühnerstall und Einkochküche anklicken. **6 Äpfel** startet zum Beispiel das Pflücken. Ein Klick auf eine Figur oder ihr Namensschild zeigt, was sie gerade tut. Von dort erreichst du **Folgen**, **Nahansicht**, **Ausruhen** und den Arbeitsplan. Bei Nachbarn führt die Karte zum Wohnhaus und zum Dorfhandel. Mit einem anderen Werkzeug in der Hand und im Fachmarkt sind Marken und Namensschilder nur Beschriftung. So erreicht jeder Klick das Beet oder das Regal dahinter.
 

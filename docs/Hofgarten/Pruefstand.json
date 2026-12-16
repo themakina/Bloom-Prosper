@@ -73,12 +73,52 @@
       "supplement": [
         "Hofaufbau-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "cc7904e97f13a582289e57508519662de5c372848e8ec33f47e6ed52da9c15ec",
+      "results": "da3eb42d8b2ea4174f1aa6d35549b2023aefc74412a3b1e01a60cfc11045278c",
+      "supplement": [
+        "Zucht-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "9becb1775942e54cdd04788881f1d80a4675237dea6834e351f8e9bb9db78216",
+      "results": "9820beb0ba6f38e6ebdaabd0586e33241c3f8486b5e821fa9990da3250263938",
+      "supplement": [
+        "Objektfenster-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "e86c16944373a5b99352a421e8099f77445299d7b088c53244385e8cdbe4e6c7",
+      "results": "be0642b3bc25141989a4d9fd47b6c689bde443e831bd8e35a0a6ea7fa34bf2ff",
+      "supplement": [
+        "Pflanzenwind-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "5da0c1f8e0eae7e334888890d9f97329ba73cb154eee3c262d6f9eb9722e8a3e",
+      "results": "37017e5eb61db6f7efe98bf9cccf9d3545d01f59134b607e6b7d98da9850d67c",
+      "supplement": [
+        "Betrieb-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "526f124ad33c994addc5c7432e7efde66429d8788832a7db7319d95aefb8e73f",
+      "results": "67c309e9a65c8fdb1b027f0bbea7db601d70a371a4073ab77ea10adcd1cecd2f",
+      "supplement": [
+        "Dorfschau-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "cc7904e97f13a582289e57508519662de5c372848e8ec33f47e6ed52da9c15ec",
-  "results": "da3eb42d8b2ea4174f1aa6d35549b2023aefc74412a3b1e01a60cfc11045278c",
+  "code": "441b14eb4d67a1c005e48188ec5e7145f4e224d15f73a556f60322eda0bbc9e8",
+  "results": "cf999742f77d9327a21868fb78cbbcebea075dc62b1c3ee42afcf4cbffccea87",
   "supplement": [
-    "Zucht-Linux.txt"
+    "Personal-Linux.txt"
   ]
 }

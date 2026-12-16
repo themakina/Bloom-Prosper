@@ -11,12 +11,12 @@ public static class PlantGuidance
         (Injury.Insects,"Fraßspuren","Schädlinge ablesen und Unkraut entfernen."),
         (Injury.Mildew,"Pilzbefall","Befallene Blätter entfernen und beim nächsten Mal luftiger pflanzen."),
         (Injury.WetRoots,"Staunässe","Bei voller Reserve nicht nachgießen. Für die nächste Aussaat durchlässigeren Boden wählen."),
-        (Injury.Storm,"Sturmbelastung","Empfindliche Pflanzen im Windschatten anbauen."),
+        (Injury.Storm,"Sturmbelastung","Böen in Kronenhöhe haben Triebe umgelegt oder gebrochen. Hohe Kulturen hinter ein Hindernis setzen, das ihre Krone überragt."),
         (Injury.Wheel,"Radspur","Die Schubkarre über einen befestigten Weg führen."),
         (Injury.Nutrition,"Nährstoffmangel","Kompost geben und eine Anbaupause einplanen."),
         (Injury.Mineral,"Mineralreiches Wasser","Regenwasser beimischen und die letzte Wassergabe vergleichen."),
         (Injury.Shade,"Lichtmangel","Einen sonnigeren Platz oder eine schattentolerante Sorte wählen."),
-        (Injury.Wind,"Starker Wind","Hohe Triebe im Schutz eines Zauns oder einer Hecke anbauen."),
+        (Injury.Wind,"Starker Wind","Der Dauerwind in Kronenhöhe zehrt an der Pflanze. Die Windkarte zeigt ruhigere Plätze hinter Zaun, Hecke oder Gebäude."),
         (Injury.Crowding,"Konkurrenz","Jäten und mehr Abstand einplanen."),
         (Injury.Old,"Überalterung","Reife Ernte einbringen oder Saatgut gewinnen.")
     ];

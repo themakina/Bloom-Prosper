@@ -8,7 +8,7 @@ public partial class Main
         ("find","Hof durchsuchen",Key.L),("supply","Lager",Key.I),("jobs","Arbeitsplan",Key.U),
         ("inbox","Meldungen",Key.N),("station","Regenstation",Key.V),("desk","Bedienung",Key.F4),
         ("terrain","Gelände",Key.T),("build","Bauplanung",Key.B),("shop","Handel",Key.M),
-        ("zones","Zonen",Key.Z),("ledger","Hofbuch",Key.J),("farm","Betrieb",Key.K),("land","Grundstück",Key.G),("camera","Kamera",Key.C)
+        ("zones","Zonen",Key.Z),("ledger","Hofbuch",Key.J),("farm","Betrieb",Key.K),("land","Grundstück",Key.G),("camera","Kamera",Key.C),("staff","Personal",Key.X)
     ];
     internal static readonly (string Id,string Title,Key Default)[] Bindings=[..Actions,
         ("up","Kamera vor",Key.W),("down","Kamera zurück",Key.S),("left","Kamera links",Key.A),("right","Kamera rechts",Key.D),
@@ -104,7 +104,8 @@ public partial class Hud
                 string terms=a.Id switch{
                     "terrain"=>"Pinsel Erde glätten anheben", "build"=>"Wege Kies Straße Gebäude Zaun",
                     "desk"=>"Kontrast Hilfe Schrift Fenster Barrierefreiheit","station"=>"Maschine Pumpe Beregnung",
-                    "jobs"=>"Arbeit Aufgaben Mitarbeiter", "supply"=>"Inventar Ware Ernte", _=>a.Id
+                    "jobs"=>"Arbeit Aufgaben Mitarbeiter", "supply"=>"Inventar Ware Ernte",
+                    "staff"=>"Mitarbeiter Angestellte Aushilfe Teilzeit Vollzeit Bewerbung Vertrag Lohn Gehalt Schicht Dienstplan Fortbildung Urlaub Krankheit", _=>a.Id
                 };
                 index.Add(new(a.Title,"Werkzeug",terms,1,()=>App.StartMenu(a.Id)));
             }
@@ -131,6 +132,11 @@ public partial class Hud
             index.Add(new("Heute Nacht","Haltbarkeit und Kühlstrom","Kosten Prognose Kühltechnik Sammelbox Verderb Frische Nachtvorschau",1,()=>OpenReview(2)));
             index.Add(new("Hofchronik","Auszeichnungen, Jahresseiten und Rekorde","Ansehen Rang Erfolge Meilensteine Chronik Jahresrückblick Rekord Prestige Titel Urkunde Langzeitziele",1,()=>OpenChronicle()));
             index.Add(new("Stammkunden","Vertrauen und Treueaufschlag je Haushalt","Stammkundschaft Treue Kundenbindung Ruf Haushalte Kundenbuch Aufschlag Absage",1,()=>OpenChronicle(3)));
+            index.Add(new("Dorfschau","Schauklassen, Medaillen und Schausiegel","Wettbewerb Jury Medaille Gold Silber Bronze Siegel Zertifikat prämiert Schau Erntedank Wertung Punkte Einreichen",1,()=>OpenChronicle(4)));
+            index.Add(new("Deckungsbeitrag","Gewinn oder Verlust je Produkt im Hofbuch","Betrieb Betriebsrechnung Herstellkosten Stückkosten Kalkulation Marge Rentabilität Wareneinsatz Verkaufslohn Warum",1,()=>OpenEnterprise()));
+            index.Add(new("Ergebnisrechnung","Erlöse, Kosten und Ergebnis eines Zeitraums","Betrieb Gewinn Verlust Aufwand Ertrag Laufende Kosten Kassenbrücke Überschuss",1,()=>OpenEnterprise(1)));
+            index.Add(new("Bilanz","Vermögen, Schulden und Eigenkapital","Betrieb Vermögen Vorräte Kredit Eigenkapital Reinvermögen Vermögensübersicht",1,()=>OpenEnterprise(2)));
+            index.Add(new("Anlagen und Abschreibung","Anschaffungswert, Abschreibung und Zeitwert","Betrieb Anlagevermögen Verschleiß Wertverlust Nutzungsdauer Restwert Gebäude Geräte",1,()=>OpenEnterprise(3)));
             index.Add(new("Chargen prüfen","Prüfplan, Sperren und Freigaben","Qualität Chargen Prüflos Lager Herkunft Frische Resttage Qualitätssicherung Freigabe Sperre",1,()=>OpenFreight(8)));
             index.Add(new("Lieferungen","Tour mit realem Warenbestand planen","Frische Wege Fracht Kühlung Lieferplan Vorlage Tour Lager Ware Charge Logistik",1,()=>OpenFreight()));
             index.Add(new("Komposter","Pflanzliche Reste am Haus sammeln","Kompost Dünger Recycling Kreislauf Sammelbox",1,()=>OpenFreight(5)));
@@ -166,6 +172,10 @@ public partial class Hud
             foreach(var a in S.People){
                 if(a==V.Helper&&!V.Shift)continue;
                 index.Add(new(a.Name,a==V.Player?"Hofleitung":a==V.Helper?"Aushilfe":"Im Dorf","Person Bewohner",4,()=>{App.Open("");View.Track(a);}));
+            }
+            foreach(var w in V.Crew){
+                string who=w.Key;
+                index.Add(new(w.Name,"Personal   ·   "+w.Card.Trade,"Person Mitarbeiter Angestellte "+Valley.ContractName(w.Kind),4,()=>OpenStaff(0,who)));
             }
             FilterIndex();
         }

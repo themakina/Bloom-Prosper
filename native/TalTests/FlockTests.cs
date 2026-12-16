@@ -115,6 +115,7 @@ public static class FlockTests
         Work(v, id, "give", v.S.Flocks[0].Birds[0].Id);
         Ok(v.Dismantle(id));
         Check(Reload(v).S.Flocks.Count == 0 && v.F.Money == money, "Abgabe ohne Rückzahlung");
+        EnterpriseTests.Audit(v);
         Console.WriteLine($"OK Hühner · Seed 263 · Erster Stall an Tag {v.F.Day - 1} aus Gartenbau · Erstes Ei {offer.Price} €");
     }
 

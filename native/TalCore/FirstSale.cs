@@ -175,6 +175,8 @@ public sealed partial class Valley
         BulletinKind.Harvest when n.Path=="harvest"=>F.Tiles.Any(t=>t.Ready&&!Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool=="harvest")),
         BulletinKind.Supply when n.Path=="water"=>F.Tiles.Any(t=>Thirsty(t)&&!Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool=="water")),
         BulletinKind.Market when n.Path=="stock"=>S.Lots.Any(l=>l.Until==F.Day),
+        // Die Ankündigung der Dorfschau spricht von heute und morgen.
+        BulletinKind.Honour when n.Text.StartsWith("Dorfschau · Heute ist ")||n.Text.StartsWith("Dorfschau · Morgen ist ")=>n.Day==F.Day,
         _=>true
     };
 }
