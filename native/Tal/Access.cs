@@ -61,6 +61,9 @@ public partial class Hud
             string key=list[i];
             Button(31+i*97,243,92,34,names[i]+"  "+App.Shortcut(key),()=>App.StartMenu(key),App.Panel==key,true,true,15,"Schnell "+key);
         }
+        Card(425,236,138,48,Pine,12);
+        Button(432,243,124,34,"Rasen mähen",()=>App.SwitchTool(App.Tool=="mow"?"look":"mow"),
+            App.Tool=="mow",true,true,15,"Rasen mähen",advice:"Quadrat anklicken oder Fläche ziehen. Mäht nur freien eigenen Rasen. Esc beendet die Auswahl.");
         int unread=App.News.Count(n=>!n.Read);
         if(unread>0){
             Box(386,228,33,21,Ochre,8);
@@ -181,6 +184,7 @@ public partial class Hud
             index.Add(new("Ausruhen","Aufstehzeit und Verpflegung","Schlaf Essen Trinken Hunger Durst Müdigkeit Uhr Wecker",1,()=>App.Open("day")));
             index.Add(new("Wasserbuch","Mischung, Analyse und Herkunft","Wasserqualität Regenwasser Labor Wasserprobe EC Salz pH Umkehrosmose Leitfähigkeit Brunnen",1,()=>OpenWater()));
             index.Add(new("Hofkasse","Kredit, Rückzahlung und Bauteilverkauf","Kasse Geld Liquidität Finanzierung Zinsen Tilgung Raten Stundung Insolvenz Sanierung Rückbau Bauteile",1,()=>OpenFinance()));
+            index.Add(new("Rasen mähen","Wiese markieren und bahnweise kürzen","Schnittgut Mulch Gras Mahd Rasenmäher",1,()=>App.SwitchTool("mow")));
             index.Add(new("Möglichkeiten","Nächste Schritte und Voraussetzungen","Fortschritt Freischaltungen Ratgeber Tutorial Anleitung Hilfe Einstieg",1,()=>OpenJourney()));
             foreach(var term in Glossary.Terms)
                 index.Add(new(term.Name,"Begriffe  /  Im Spiel erklärt",term.Aliases,1,()=>OpenTerm(term)));

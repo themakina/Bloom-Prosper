@@ -67,6 +67,7 @@ internal static class HabitatTests
         Check(soil.At(new(0,0)).SunHours>=0&&soil.At(near,0,true).Rain==0,"Strahlung und Glas");
         var sun=SunPosition.At(1,1,14,12);
         Check(sun.Hours>SunPosition.At(3,1,14,12).Hours,"Tageslänge");
+        LawnTests();
         var g=Valley.Create(263);
         var c=new Cell(3,3);
         Accept(g.Order("mow",c));
@@ -97,6 +98,40 @@ internal static class HabitatTests
         Console.WriteLine("OK LANDSCHAFT · Windschutz, Glas, Tageslänge, Mähen, Abbruch, fremde Flächen, Humus, Spuren, Verdichtung, Baumschnitt und deterministischer Neustart");
     }
 
+    static void LawnTests()
+    {
+        var g=Valley.Create(263);
+        Work(g,g.Order("hoe",new(0,0)));
+        var from=new Cell(5,4);var to=new Cell(-4,-2);
+        var plot=g.Lawn(from,to).ToHashSet();
+        Check(plot.Count>36&&plot.All(c=>g.At(c)==null&&g.MeadowAllowed(c)),"Beete und Zugänge freihalten");
+        var cash=g.F.Money;
+        Accept(g.Area("mow",from,to));
+        var queue=g.Player.Jobs;
+        var cut=queue.SelectMany(Valley.MowingSquares).ToArray();
+        Check(plot.Count==cut.Length&&plot.SetEquals(cut)&&!g.Area("mow",from,to).Ok,"Auswahl und Doppelauftrag");
+        var first=queue[0];
+        queue[0]=first with{Cut=1024};
+        bool rejected=false;
+        try{ValleyStore.Encode(g);}catch(InvalidDataException){rejected=true;}
+        Check(rejected,"Ungültige Schnittmaske");
+        queue[0]=first;
+        int n=queue.Count;
+        for(int i=0;i<2000&&queue.Count==n;i++)g.Advance(.05);
+        Check(queue.Count==n-1,"Erste Bahn");
+        var resumed=Reload(g);
+        g.Cancel();
+        var done=Valley.MowingSquares(first).ToHashSet();
+        Check(plot.All(p=>done.Contains(p)==(g.FloraAt(p).Height==23)),"Abbruch mitten im Rasen");
+        for(int i=0;i<12000&&resumed.Busy;i++)resumed.Advance(.1);
+        Check(!resumed.Busy&&plot.All(p=>resumed.FloraAt(p).Height==23&&resumed.FloraAt(p).Litter>0)&&
+            resumed.F.Money==cash&&resumed.FloraAt(new(6,4)).Height!=23,"Schnittgut, Flächengrenze oder Geld");
+        Check(!resumed.Area("mow",from,to).Ok&&!resumed.Area("mow",g.Market.At,g.Market.At).Ok,"Doppelter oder fremder Schnitt");
+        var one=Valley.Create(263);
+        Work(one,one.Area("mow",new(3,3),new(3,3)));
+        Check(one.FloraAt(new(3,3)).Height==23&&one.FloraAt(new(4,3)).Height==168,"Ein Quadratmeter");
+        Console.WriteLine($"OK RASEN · Einzelklick und {plot.Count} m² über {n} Stopps, Beetrand, Rechte, Abbruch, Mulch, Laden und Fortsetzung");
+    }
     static void Individuals()
     {
         var a=Seed();

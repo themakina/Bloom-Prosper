@@ -70,11 +70,13 @@ public sealed partial class Valley
         }
     }
 
-    internal Result CutGrass(Cell c)
+    internal Result CutGrass(Cell c)=>CutSelection(c,511);
+    Result CutSelection(Cell c,int mask)
     {
         if(!MeadowAllowed(c))return Result.No("Nur die freie eigene Wiese mähen. Ein- und Ausgänge bleiben frei.");
         int count=0;
         foreach(var p in CuttingArea(c)){
+            if((mask&CutBit(c,p))==0)continue;
             var m=LandMemory();
             int i=p.Index;
             m.Litter[i]=ByteRange(m.Litter[i]+m.Grass[i]/8+m.Wood[i]/3);

@@ -226,6 +226,7 @@ internal static class SnapshotRules
                     a.Work < Valley.Length(a.Jobs[0]), "Arbeitszeit");
             Require(a.Jobs.Count <= (i == 0 ? 129 : i == 1 ? 2 : 1) &&
                     (i != 1 || v.Shift || !v.HelperPresent || v.PendingPurchase is {Courier:true,Carrier:1} || v.S.Shifts>0&&v.S.Shifts==v.F.Day-1), "Arbeitsliste");
+            Require(a.Jobs.All(j=>j.Cut==0||i==0&&j.Tool=="mow"),"Mähbereich");
             Require(a.Jobs.All(j=>j.DoseLitres==null||i==0&&j.Tool=="water"&&j.WaterTarget==null&&Irrigation.ValidDose(j.DoseLitres)),"Wassermenge");
             Require(a.Jobs.All(j=>j.WaterTarget==null||i==0&&j.Tool=="water"&&j.WaterTarget is >=0 and <100),"Gießziel");
             Cell at = a.Next ?? a.At;
@@ -251,7 +252,7 @@ internal static class SnapshotRules
             }
 
             if(a.Jobs.Any(j=>Valley.GardenWork(j.Tool))){
-                Require(i==0&&a.Jobs.Count==1&&v.ValidGardenWork(a.Jobs[0]),"Ungültige Vegetationspflege");
+                Require(i==0&&(a.Jobs[0].Cut>0?v.ValidMowing(a.Jobs):a.Jobs.Count==1&&v.ValidGardenWork(a.Jobs[0])),"Ungültige Vegetationspflege");
                 continue;
             }
             if(a.Jobs.Any(j=>Valley.AssemblyJob(j.Tool))){

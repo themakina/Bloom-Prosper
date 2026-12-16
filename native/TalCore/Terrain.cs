@@ -77,6 +77,7 @@ public sealed partial class Valley
     public double Elevation(double x,double z) => S.Terrain?.Sample(x,z)??0;
     bool Level(Site site) => S.Terrain?.Flat(site)??true;
     public static double Length(TaskOrder j)=>j.Tool switch{
+        "mow" when j.Cut!=0=>.64+.295*System.Numerics.BitOperations.PopCount((uint)j.Cut),
         "take_pack" or "give_back"=>.6+.14*j.Units,
         "mount" or "unbolt"=>AssemblySeconds(j),
         "switch_site"=>SwitchDuration(j.K),

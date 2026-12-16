@@ -108,7 +108,7 @@ public partial class Hud
         float y=p.Y-76;
         // Leave the two quick-access rows, map layers, compass and minimap
         // clickable even when the projected roof is just behind them.
-        float left=y<232?574:y<355?433:24;
+        float left=y<290?574:y<355?433:24;
         float right=y+64>625?1384:1576;
         return new Rect2(Math.Clamp(p.X-width*.5f,left,right-width),y,width,64);
     }
@@ -193,10 +193,30 @@ public partial class Hud
         }
     }
 
+    (Valley? world,Cell first,Cell last,int revision,int ground) lawnKey;
+    Cell[] lawn=[];
+    void LawnMark(Cell cursor){
+        if(V.Player.Jobs.Count>0)return;
+        var origin=App.Drag??cursor;
+        var key=(V,origin,cursor,V.Revision,V.GroundRevision);
+        if(lawnKey!=key){
+            lawnKey=key;
+            lawn=V.Lawn(origin,cursor).ToArray();
+        }
+        if(lawn.Length<=192)
+            foreach(var p in lawn)Boundary(p.X,p.Z,1,1,Mint,.146f,1,.195f);
+        Boundary(Math.Min(origin.X,cursor.X),Math.Min(origin.Z,cursor.Z),
+            Math.Abs(origin.X-cursor.X)+1,Math.Abs(origin.Z-cursor.Z)+1,
+            lawn.Length>0?Mint:Coral,.04f,2.4f,.195f);
+        Mark(WorldView.Grid(cursor)+Vector3.Up*.43f,lawn.Length>0?$"Mähen · {lawn.Length} m²":"Kein Schnitt",Pine,Milk,132);
+    }
+
     void PlacementMarkers(){
+        if(lawnKey.world!=null&&App.Tool!="mow"){lawnKey=default;lawn=[];}
         if(App.Drawing&&App.Draft!=null){SketchMarks();if(App.Nodes)DrawPoints();}
         if((App.Anchor!=null||!Covered(GetLocalMousePosition()))&&App.placement is Cell c&&App.Draft==null){
-            if(App.Tool=="terrain"){}
+            if(App.Tool=="mow")LawnMark(c);
+            else if(App.Tool=="terrain"){}
             else if(App.Tool=="build"){
                 var b=App.Proposed(c);
                 if(App.LaneTool){
@@ -223,6 +243,8 @@ public partial class Hud
                 Outline(at,White,.08f);
             }
         }
+        if(App.Tool=="mow"&&!View.InCloseUp&&V.Player.Jobs.FirstOrDefault() is {Tool:"mow"} next)
+            foreach(var p in Valley.MowingSquares(next))Boundary(p.X,p.Z,1,1,Ochre,.07f,1.4f,.12f);
         if((App.Tool=="hoe"||App.Tool=="look"&&!View.InCloseUp)&&App.Panel is not ("retreat" or "morning" or "route"))
             foreach(var pending in V.Player.Jobs.Where(j=>j.Tool=="hoe"))
                 Boundary(pending.Goal.X,pending.Goal.Z,2,2,Ochre,.18f,1.7f);

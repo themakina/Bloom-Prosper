@@ -35,8 +35,11 @@ Wähle „Vegetation“ und klicke in die Standortkarte. Vergleiche ein Beet
 im Schatten mit einem sonnigen Platz. „Pflanzenverlauf“ zeigt die letzten
 zwölf Tage. Unter „Bestand“ siehst du die einzelnen Pflanzen. Hängen die
 Blätter, prüfe vor dem Gießen die Bodenfeuchte und die letzte Wassergabe.
-Auf der eigenen Wiese kannst du mähen und am Apfelbaum nach der Ernte
-zurückschneiden. Unter „Spielregeln“ passt du die Umweltfolgen je Hof an.
+Wähle „Rasen mähen“ und klicke für einen Quadratmeter oder ziehe eine
+Fläche auf deiner Wiese auf. Die Figur arbeitet in Bahnen. Stopp lässt
+fertige Stücke kurz. Das Schnittgut bleibt als Mulch. Beim Speichern
+bleiben auch die übrigen Bahnen erhalten. Apfelbäume kannst du nach der
+Ernte schneiden. „Spielregeln“ passt die Umweltfolgen je Hof an.
 Die Grafikeinstellungen verändern weder den Ertrag noch das Wetter.
 
 Neu in 0.2.0.26

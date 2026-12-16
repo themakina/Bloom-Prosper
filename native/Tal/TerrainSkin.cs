@@ -53,10 +53,15 @@ public partial class Landscape
             turf=mix(turf,vec3(.392,.349,.178)*(.64+.56*patch),climate.y*(.42+.21*tuft.r));
             turf=mix(turf,vec3(.423,.39,.288),COLOR.b);
             vec4 zone=surroundings(p);
-            float track=(1.-zone.b)*.65+zone.g*.24;
+            // Short grass keeps green stubble and a light scatter of clippings.
+            // A worn route is separately driven by the traffic map below.
+            float clipped=(1.-smoothstep(.18,.69,zone.b))*(1.-smoothstep(.02,.38,wear));
+            float track=(1.-zone.b)*.65*(1.-clipped)+zone.g*.24;
             turf=mix(turf,vec3(.34,.268,.152),clamp(track,0.,1.));
             vec3 earth=mix(vec3(.238,.169,.107),vec3(.449,.351,.258),edge.r);
             turf=mix(turf,earth,wear*.91);
+            vec3 stubble=mix(vec3(.171,.243,.073),vec3(.439,.481,.196),tuft.g);
+            turf=mix(turf,stubble*(.79+.41*grain.g),clipped*.91);
             if(max(abs(p.x),abs(p.y))<36.){
                 vec4 layer=texture(living_soil,p/72.+.5);
                 turf=mix(turf,vec3(.17,.266,.11)*(.57+.94*tuft.g),layer.r*(1.-wear));

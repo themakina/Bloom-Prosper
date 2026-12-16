@@ -194,6 +194,11 @@ public partial class Landscape : Node3D
                 float rain_load=climate.w*height*(.73+.27*toss);
                 fade*=petals?zone.a:1.;
                 vec2 displacement=height*(flow*(.245+height*.29)+zone.g*vec2(.71,.37));
+                if(!petals&&max(abs(anchor.x),abs(anchor.z))<35.99){
+                    // The cut line belongs to the root, not to a leaning tip.
+                    float base_height=texelFetch(habitat,ivec2(floor(anchor.xz+36.)),0).b*1.4285714;
+                    zone.b=mix(zone.b,base_height,1.-smoothstep(.25,.68,min(base_height,zone.b)));
+                }
                 VERTEX.y*=zone.b*(1.-.88*zone.g)*(1.-.36*rain_load);
                 displacement+=rain_load*vec2(.073,.032);
                 VERTEX.xz+=vec2(dot(MODEL_MATRIX[0].xz,displacement),dot(MODEL_MATRIX[2].xz,displacement));

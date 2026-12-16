@@ -242,6 +242,10 @@ public partial class Hud:Control
                         status=$"{(int)(100*done)} %   ·   "+quantity;
                     }
                 }
+                if(j.Tool=="mow"&&j.Cut>0){
+                    int left=a.Jobs.Sum(task=>System.Numerics.BitOperations.PopCount((uint)task.Cut));
+                    status=$"Noch {left} m²   ·   "+(a.Work>0?$"{100*a.Work/Valley.Length(j):0} %":"unterwegs");
+                }
                 T(status,42,y+42,210,15,Sub);
                 if(j.Tool is "deliver" or "return" or "recall"&&a.Jobs.Count==1)T("Zum Haus",286,y+32,97,16,Mint,true);
                 else Button(291,y+10,84,43,"Stopp",()=>V.Cancel(staff),false,true,true,16);
@@ -255,6 +259,7 @@ public partial class Hud:Control
         }else if(App.Drawing){SketchStatus();}
         else if(App.Panel!="land"&&App.Panel!="build"){
             string tip=App.Tool switch{
+                "mow"=>"Klick für 1 m²   ·   Fläche ziehen zum Mähen   ·   Schnittgut wird Mulch   ·   Esc",
                 "terrain"=>"Fläche ziehen   ·   Vorschau prüfen   ·   Auftrag bestätigen   ·   Esc verwirft",
                 "zones"=>"Beete anklicken oder Auswahl ziehen. Erneut wählen entfernt sie aus der Auswahl.",
                 "hoe"=>"Auf eigener Wiese ziehen   ·   2 × 2 m je Beet   ·   Rechtsklick beendet",

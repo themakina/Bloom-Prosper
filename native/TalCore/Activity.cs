@@ -14,6 +14,7 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
     // Null retains the full reservoir for existing saves. Zero means just the crop's current demand.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WaterTarget {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? DoseLitres {get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cut {get;init;}
     [JsonIgnore] public int SeedCost=>Tool=="sow"?Planting.For(Valley.Content.Goods[K],Density).Portions:0;
 }
 // Visual receipt of the latest handover. Never a second, saleable stock of goods.
@@ -192,6 +193,7 @@ public sealed partial class Valley
         if(!Irrigation.ValidDose(dose))return No("Bitte 0 bis 10 Liter mit bis zu zwei Dezimalstellen auswählen.");
         if(target is <0 or >100||tool!="water"&&target!=100)return No("Ungültiges Gießziel.");
         if(!start.Inside||!end.Inside)return No("Ziehe die Auswahl innerhalb der Region.");
+        if(tool=="mow")return MowLawn(start,end);
         int left=Math.Min(start.X,end.X),right=Math.Max(start.X,end.X),top=Math.Min(start.Z,end.Z),bottom=Math.Max(start.Z,end.Z);
         var cells=new List<Cell>();
         if(tool=="hoe"){
