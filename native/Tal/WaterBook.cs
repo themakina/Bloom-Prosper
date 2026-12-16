@@ -29,6 +29,7 @@ public partial class Hud
             .OrderByDescending(x=>x.plot.Id==focus).ThenByDescending(x=>x.EC>x.limit).ThenByDescending(x=>x.EC).ThenBy(x=>x.plot.Id).ToArray();
     }
     void WaterWindow(){
+        if(waterPage==4){WellSupply();return;}
         var w=S.Water;
         Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Wasserbuch");
         ReturnButton(1081,58);

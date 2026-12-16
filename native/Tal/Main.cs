@@ -91,7 +91,7 @@ public partial class Main:Node3D
     Vector2 last;
     int previousSignal;
     internal bool Photo;
-    internal bool Frozen=>Photo||Ui?.Examining==true||Ui?.Explaining==true||Paused||Panel is "nature" or "retreat" or "morning" or "route" or "flock" or "fishery" or "preserves" or "flora" or "catalog" or "freight" or "farm" or "profiles" or "day" or "help" or "graphics" or "options" or "shop" or "village" or "ledger" or "desk";
+    internal bool Frozen=>Photo||Ui?.Examining==true||Ui?.Explaining==true||Paused||Panel is "nature" or "retreat" or "morning" or "route" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "profiles" or "day" or "help" or "graphics" or "options" or "shop" or "village" or "ledger" or "desk";
     internal Site? Target=>Selected>0?V.By(Selected):null;
     internal int Density;
     internal static string[] CropsList=>cropKeys;
@@ -126,6 +126,7 @@ public partial class Main:Node3D
         if(hasProfile||migrated!=""&&config.Load(System.IO.Path.Combine(previous,"Auswahl.cfg"))==Error.Ok){
             Slot=Math.Clamp(config.GetValue("Hof","Slot",1).AsInt32(),1,3);
             Sound=config.GetValue("Ton","aktiv",true).AsBool();
+            Audio.Mix.Load(config);Audio.ApplyMix();
             CameraSpeed=Math.Clamp(config.GetValue("Sicht","tempo",100).AsInt32(),30,180);
             QuickCamera=config.GetValue("Sicht","direkt",false).AsBool();
         }
@@ -236,6 +237,7 @@ public partial class Main:Node3D
         if(Testing)return;
         var cfg=new ConfigFile();cfg.SetValue("Hof","Slot",Slot);cfg.SetValue("Sicht","direkt",QuickCamera);
         cfg.SetValue("Ton","aktiv",Sound);cfg.SetValue("Sicht","tempo",CameraSpeed);
+        Audio.Mix.Store(cfg);
         cfg.Save("user://Auswahl.cfg");
     }
     internal bool Save(bool announce=true){
@@ -357,7 +359,7 @@ public partial class Main:Node3D
         if(Testing){TestFrame();return;}
         Meter.Frame();
         float dt=Math.Min(.24f,(float)delta);Ui.TickUi(dt);
-        if(!V.Resting&&!Ui.Explaining&&!Ui.CameraCaptured&&!pressWorld&&turnStart==null&&grab==null&&!Ui.HasCursor&&!Ui.Editing&&!Field.Visible&&Panel is not ("nature" or "profiles" or "help" or "graphics" or "options" or "day" or "shop" or "village" or "ledger" or "flock" or "fishery" or "preserves" or "flora" or "catalog" or "freight" or "farm" or "desk")){
+        if(!V.Resting&&!Ui.Explaining&&!Ui.CameraCaptured&&!pressWorld&&turnStart==null&&grab==null&&!Ui.HasCursor&&!Ui.Editing&&!Field.Visible&&Panel is not ("nature" or "profiles" or "help" or "graphics" or "options" or "day" or "shop" or "village" or "ledger" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "desk")){
             int Axis(Key a,Key b)=>(Input.IsKeyPressed(a)?1:0)-(Input.IsKeyPressed(b)?1:0);
             if(!Input.IsKeyPressed(Key.Ctrl)&&!Input.IsKeyPressed(Key.Alt)&&!Input.IsKeyPressed(Key.Meta)){
                 var axis=new Vector2(Axis(Shortcut("right"),Shortcut("left")),Axis(Shortcut("down"),Shortcut("up")));
@@ -556,7 +558,7 @@ public partial class Main:Node3D
         }
         if(!m.Pressed)return;
         if(m.ButtonIndex==MouseButton.Left&&Ui.Click(m.Position,m.DoubleClick)){if(Sound)Audio.Click();GetViewport().SetInputAsHandled();return;}
-        if(Ui.Covered(m.Position)||Panel is "nature" or "retreat" or "morning" or "route" or "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "catalog" or "freight" or "farm" or "desk")return;
+        if(Ui.Covered(m.Position)||Panel is "nature" or "retreat" or "morning" or "route" or "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "desk")return;
         if(Panel=="context"){Open("");return;}
         if(m.ButtonIndex==MouseButton.Left&&m.DoubleClick&&Tool=="look"&&ToCell(m.Position) is Cell p&&V.At(p) is {} focus){Inspect(focus.Id,true);return;}
         if(m.ButtonIndex==MouseButton.Left){

@@ -2,6 +2,10 @@
 
 [Startseite](README.md) · [Was ist bereits spielbar?](docs/Weitental2/SPIELTIPPS.md) · [Veröffentlichte Änderungen](CHANGELOG.md)
 
+## Vom trockenen Beet bis zur Abrechnung
+
+Vor dem nächsten Grafikschritt die vorhandene Personalplanung mit der Bedienung verbinden. Im selben Hof eine begonnene Ernte nach dem Schichtwechsel weiterführen, den Weg der Kiste bis zum Verkauf verfolgen und nach dem Laden Lohn, Bestand und Erlös abgleichen. [Offene Übergaben](TECHNICAL_DEBT.md#welche-übergaben-sind-noch-offen)
+
 ## Nächste Ziele für Grafik und Spielgefühl
 
 Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist spielbar. Es gibt vier Wuchsvarianten je Beetkultur. Im Schaugarten lassen sich Wiese und Beet unter Glas nach Regen direkt vergleichen. Im Freiland stehen alle drei Leitkulturen erntereif im Blickfeld.
@@ -25,11 +29,23 @@ Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.
 
 In Entwicklung auf main führt das Hofbuch eine [Hofchronik](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden) mit 67 Auszeichnungen, Ansehen in sechs Rängen, Jahresseiten und Hofrekorden. Haushalte werden über ihre Einkaufstage zu Stammkunden und zahlen dann etwas mehr. Als Nächstes sollen Wettbewerbe auf einer Dorfschau und ein Gütesiegel für nachgewiesene Qualität folgen. Danach sind eine Spezialisierung des Betriebs, größere Gemeinschaftsvorhaben im Dorf und Wetterereignisse mit Vorsorge geplant. Eigene Züchtungen, längerfristige Lieferverträge und Personal entstehen getrennt davon und sollen ihre Erfolge später in dieselbe Chronik eintragen. Diese weiteren Teile sind noch nicht spielbar.
 
+## Welche Wirkungsketten kommen als Nächstes?
+
+In Entwicklung auf main löst eine [Trockenperiode](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet) eine Kette aus zwölf Gliedern aus, vom sinkenden Brunnen über Ernte und Preise bis zu den Geschäftsbeziehungen. Als Nächstes sollen weitere Auslöser dieselbe Darstellung im Hofbuch nutzen:
+
+1. **Dauerregen und Staunässe.** Nasse Wurzeln, Pilzdruck, aufgeweichte Wege und Ware, die schneller verdirbt.
+2. **Spätfrost und Hitze.** Schäden an jungen Kulturen, Schutz unter Glas, Durst der Hühner und Strombedarf der Kühlung.
+3. **Überangebot nach guten Ernten.** Fallende Preise, volle Lager und der Anreiz, einzukochen oder später zu verkaufen.
+4. **Örtliche Unterschiede.** Wind, Sonne und Schatten sollen bestimmen, wie schnell ein einzelnes Beet in der Trockenperiode austrocknet.
+
+Offen bleibt bei der Trockenperiode die persönliche Probe unter Windows: Versteht ein Spieler ohne Erklärung, warum der Brunnen weniger gibt, und findet er die Wasserlieferung? Die Spielbalance der Stufen **Mittel** und **Stark** ist nur für einen täglich gepflegten Hof gemessen.
+
 ## Weitere offene Prüfungen
 
 - Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung. In Entwicklung auf main führt **Weg zeigen** bis zum ersten Verkauf. Ob eine Person ohne Vorwissen damit ohne Stocken zurechtkommt, ist noch nicht beobachtet.
 - Bei mehreren Baustellen den gemeinsamen Vorrat vergleichen und prüfen, ob der Einfluss von Lieferungen und Vorrang auf die Rücklage verständlich ist.
 - Lokales Modell, Hardware und Windows-Start gemäß den [dokumentierten Prüfgrenzen](docs/Weitental2/TESTING.md).
+- [Musik und Geräuschkulisse auf main](docs/Weitental2/SPIELTIPPS.md#ton-und-musik) unter Windows mit Lautsprechern und Kopfhörern anhören. Bisher sind sie nur gemessen. Passen Musik, Umgebung, Arbeit und Hinweise in der Lautstärke zueinander? Bleiben die acht Stücke über mehrere Spieltage angenehm?
 
 Den Stand je Funktion findest du im [Anforderungsregister](FEATURE_REGISTRY.md). Weitere Pläne stehen im [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md).
 

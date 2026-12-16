@@ -176,9 +176,10 @@ public sealed partial class Valley
         if(bed.Crop==""){
             if(Content.Crop(seed)&&Planting.Valid(density)){
                 var good=Content.Goods[seed];var pattern=Planting.For(good,density);
+                var source=SeedPlan(seed,density);
                 yield return new("sow",good.Name+" säen",()=>Order("sow",b.At,seed,density),
                     ()=>(pattern.Plants==1?"1 Platz":$"{pattern.Plants} Plätze")+$" · reif nach {good.Days} Tagen"){
-                    Needs=$"{pattern.Portions} × Saat",Lead=true};
+                    Needs=source.Line>0?$"{pattern.Portions} × {source.Name}":$"{pattern.Portions} × Saat",Lead=true};
             }
             yield break;
         }
@@ -193,7 +194,7 @@ public sealed partial class Valley
         }){Lead=true};
         yield return new("feed",Label("feed"),()=>Order("feed",b.At),()=>"Kompost einarbeiten. Gleicht fehlende Nährstoffe aus."){Needs="1 × Kompost"};
         if(SeedCrop(bed.Crop))
-            yield return new("save_seed",Label("save_seed"),()=>Order("save_seed",b.At),()=>"1 Saatportion statt Ernte. Das Beet wird geräumt.");
+            yield return new("save_seed",Label("save_seed"),()=>Order("save_seed",b.At),()=>CanSaveSeed(bed).Message+". Das Beet wird geräumt.");
         if(CanTend("nurse",b.At) is {Ok:true} care)
             yield return new("nurse",Label("nurse"),()=>Order("nurse",b.At),()=>care.Message);
     }

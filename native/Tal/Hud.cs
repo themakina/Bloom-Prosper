@@ -257,7 +257,7 @@ public partial class Hud:Control
             case "terrain":EarthPanel();break;
             case "garden":GardenPanel();break;
             case "land":PlotPanel();break;
-            case "nature":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":
+            case "nature":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":
                 hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);
                 if(App.Panel=="nature")NatureWindow();
                 else if(App.Panel=="graphics")VisualWindow();
@@ -265,6 +265,7 @@ public partial class Hud:Control
                 else if(App.Panel=="flock"&&App.Target is {Kind:"coop"} flock)PoultryWindow(flock);
                 else if(App.Panel=="preserves"&&App.Target is {Kind:"kitchen"} kitchen)KitchenWindow(kitchen);
                 else if(App.Panel=="flora")PlantBook();
+                else if(App.Panel=="seedbank")SeedBankWindow();
                 else if(App.Panel=="catalog")CatalogWindow();
                 else if(App.Panel=="freight")FreightWindow();
                 else if(App.Panel=="farm")FarmWindow();

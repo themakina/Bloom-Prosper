@@ -58,7 +58,9 @@ public partial class Hud
                 T($"Differenz zum Markt   {Cash(diff)}",171,757,418,18,diff<0?Rust:Green);
             }
         }else Hint("Frische, Bedarf, Vorrat, Vorlieben und Weg beeinflussen den Preis. Versuche eine kleinere Menge oder einen anderen Absatzweg.",171,680,403,Fade,17,23);
-        T("Direkter Verkauf an einen Haushalt",620,205,727,23,Ink,false,true);
+        T(V.DemandToday?.Item==chosen?"Direktverkauf · heute gefragt":"Direkter Verkauf an einen Haushalt",620,205,727,23,Ink,false,true);
+        if(standBids.Any(b=>b.Trust!=0||b.DemandBoost!=0||b.Loyal!=0))
+            T("Zu- und Abschläge in Prozentpunkten",1020,204,394,16,Fade,false,false,true);
         T(valid?auto?"Ohne Vorgabe bietet jeder Haushalt seinen individuellen Preis.":"Jede Zusage gilt für die gesamte Menge. Preise in Euro je Stück.":"Gib einen positiven Preis mit höchstens zwei Nachkommastellen ein.",620,241,780,17,valid?Fade:Rust);
         if(standBids.Count==0)Hint("Diese Charge ist für eine andere Arbeit vorgemerkt. Wähle im Handel eine andere Ware.",623,305,692,Fade,20,29);
         // Mehrere Gebote, eine Haupthandlung: Es führt dasselbe Gebot wie unter „Bestes Angebot“.
@@ -75,9 +77,10 @@ public partial class Hud
             Box(619,y,808,116,new("e4eee7"),15);
             T($"{a.Name}   ·   {Valley.Occupation(a.Id)}",638,y+25,326,21,Ink,false,true);
             T($"Gebot {Euro.Show(bid.Limit)} / St.",970,y+26,193,17,Green,false,true,true);
-            T($"{Euro.Show(a.Wallet)} Etat   ·   {bid.Units} Bedarf   ·   {bid.Supplies} dieser Ware im Haus",638,y+59,530,17,Ink);
+            string effect=bid.Trust==0&&bid.DemandBoost==0?"":$"   ·   Nachfrage +{bid.DemandBoost}   ·   Vertrauen {bid.Trust:+0;-0;0}";
+            T($"{Euro.Show(a.Wallet)} Etat   ·   Bedarf {bid.Units}   ·   Vorrat {bid.Supplies}{effect}",638,y+59,532,16,Ink);
             T($"{bid.Fresh} % Frische   ·   {(bid.Likes>0?"Lieblingsware":"Standardware")}   ·   {Measures.Show((decimal)bid.Metres,Unit.Metre)} Fußweg"+
-                (bid.Loyal>0?$"   ·   {Patron.Names[bid.Loyal/Patron.Step]} +{bid.Loyal} %":""),638,y+90,534,16,Fade);
+                (bid.Loyal>0?$"   ·   {Patron.Names[bid.Loyal/Patron.Step]} +{bid.Loyal}":""),638,y+90,534,16,Fade);
             string label=offer!=null?Euro.Show(offer.Price)+" zusagen":!valid?"Eingabe prüfen":bid.Reason!=""?bid.Reason:price==0?"Kein Budget":"Weg belegt";
             Button(1180,y+9,228,45,label,()=>{
                 if(offer!=null&&App.Act(V.Ship(offer))){App.Open("");View.Track(offer.Staff?V.Helper:V.Player);}

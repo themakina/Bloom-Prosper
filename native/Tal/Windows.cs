@@ -174,8 +174,9 @@ public partial class Hud
     }
     void Day()=>RestWindow();
     void Ledger(){
-        if(reviewTab==5){ChronicleWindow();return;}
+        if(reviewTab==ChronicleTab){ChronicleWindow();return;}
         if(reviewTab==4){StudyWindow();return;}
+        if(reviewTab==ChainTab){ChainWindow();return;}
         if(reviewTab==3){FinanceWindow();return;}
         if(reviewTab!=0){FarmReviewWindow();return;}
         Modal(340,120,920,636,$"Jahr {F.Year}   /   {S.Village}","Hofbuch");
@@ -202,10 +203,12 @@ public partial class Hud
         if(V.Bank.Drawn>0)T($"Heute   ·   Kredit {Euro.Show(F.Log.Borrowed)}   ·   Tilgung {Euro.Show(F.Log.Repaid)}   ·   nur Zinsen zählen im Ergebnis",376,498,843,16,Green);
         T($"Seit Beginn    ·    {F.Stats["sold"]} verkauft    ·    {S.Spoiled} verdorben    ·    {Measures.Show(S.Water.Total,Unit.Litre)} verbraucht    ·    {S.Distance:0} m zu Fuß",376,526,843,18,Green);
         DrawLine(new(375,556),new(1224,556),Line,2);
-        Button(376,566,315,44,"Beetvergleich",()=>OpenStudies(),false);
+        NoticeButton(376,566,190,44,"Beetvergleich",()=>OpenStudies(),V.Diary.Trials?.Runs.Any(t=>t.Running)==true,size:17);
         T("Letzte Ereignisse",376,627,216,16,Green);
-        NoticeButton(705,566,257,44,F.World.Open==null?"Dorfhandel":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
-        Button(976,566,246,44,"Der Talbote",()=>App.Open("paper"),false);
+        NoticeButton(578,566,236,44,F.World.Open==null?"Dorfhandel":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,size:17,control:"Dorfhandel");
+        Button(826,566,180,44,"Der Talbote",()=>App.Open("paper"),false,size:17);
+        NoticeButton(1018,566,204,44,"Wirkungskette",()=>OpenChain(),V.DryStage>0,size:17,
+            advice:"Zeigt, wie Trockenheit auf Wasser, Ernte, Markt und Kundschaft wirkt.");
         if(S.Journal.Count==0)T("Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.",375,666,833,18,Fade);
         int n=0;foreach(string text in S.Journal.Take(4))T(text,375,650+23*n++,843,16,Fade);
     }
@@ -302,6 +305,7 @@ public partial class Hud
     }
     void Help(){
         if(mindOpen&&App.Panel=="options"){IntelligenceWindow();return;}
+        if(soundOpen&&App.Panel=="options"){SoundWindow();return;}
         if(App.Panel=="help"&&waterBook){WaterWindow();return;}
         if(App.Panel=="help"&&journey){JourneyWindow();return;}
         Modal(405,104,790,684,"Bloom & Prosper    /    Dein Hof",App.Panel=="help"?"Spielhilfe":"Spielmenü");
@@ -326,7 +330,8 @@ public partial class Hud
         Button(808,535,349,53,"Grafik und Leistung",()=>App.Open("graphics"),false,control:"Grafik");
         Button(443,600,348,44,"Hof durchsuchen",()=>App.Open("find"));
         Button(808,600,349,44,"Regenstation",()=>App.Open("station"));
-        SwitchButton(443,670,224,58,App.Sound?"Ton an":"Ton aus",()=>{App.Sound=!App.Sound;App.Preferences();},App.Sound);
-        Button(682,670,475,58,"Speichern und beenden",App.Exit);
+        SwitchButton(443,670,170,58,App.Sound?"Ton an":"Ton aus",()=>{App.Sound=!App.Sound;App.Preferences();},App.Sound);
+        Button(625,670,200,58,"Ton und Musik",()=>soundOpen=true,advice:"Lautstärke für Musik, Umgebung, Arbeit und Hinweise.");
+        Button(837,670,320,58,"Speichern und beenden",App.Exit);
     }
 }

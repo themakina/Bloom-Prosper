@@ -11,6 +11,11 @@ public sealed partial class Game
     // retains its weather shortcut and sprinkler rules.
     public bool RainStoredInSoil {get;init;}
     public Func<Tile,GrowthImpact>? Conditions {get;init;}
+    // Optional regional chain for spatial clients. Daybreak runs once per closed day, after the
+    // weather has changed and before the price change is recorded. Scarcity is a surcharge in
+    // percent. Neither hook may draw from the farm's random sequence.
+    public Action<Report>? Daybreak {get;init;}
+    public Func<string,int>? Scarcity {get;init;}
     GrowthImpact Impact(Tile t)=>Conditions?.Invoke(t)??default;
     public int Moisture(Tile t)=>t.Water||!RainStoredInSoil&&(S.Weather=="rain"||S.Tiles.Any(o=>o.Kind=="sprinkler"&&(o.Pos-t.Pos).Cells<=1.55))
         ?100:S.Options.Reserve?t.Soil.Moisture:0;
@@ -22,10 +27,13 @@ public sealed partial class Game
     public bool Rotation(Tile t,string crop)=>t.Last!=""&&Book.Goods[t.Last].Family!=Book.Goods[crop].Family;
     // Estimate through the next harvest assuming no further fertiliser. At maturity
     // only the real deficit recorded by Grow matters. Never lose the basic harvest.
-    public int HarvestUnits(Tile t){
+    public int HarvestUnits(Tile t)=>t.Crop==""?0:ProjectedYield(t,Impact(t).Missing);
+
+    // Gleiche Pflanzdichte, Nährstoffgrenze und Mindesternte auch für den
+    // Vergleich mit einem anderen Standortverlust. Keine Bestandsänderung.
+    public int ProjectedYield(Tile t,int local){
         if(t.Crop=="")return 0;
         var pattern=Planting.For(Book.Goods[t.Crop],t.Density);
-        int local=Impact(t).Missing;
         if(t.Density<=0||!S.Options.Nutrients)return Math.Max(1,pattern.Yield-local);
         var s=t.Soil;
         int left=Math.Max(0,Book.Goods[t.Crop].Days-t.Age);
@@ -206,6 +214,7 @@ public sealed partial class Game
         S.Day++;S.Calendar++;S.Minutes=420;S.Weather=S.Forecast;S.DailySeed=false;
         var w=Rand();bool winter=(S.Calendar+1)/S.Options.Length%4==3;
         S.Forecast=w<.26?(winter?"snow":"rain"):w<.48?"cloud":w<.55?"mist":winter&&w>.83?"snow":"sun";
+        Daybreak?.Invoke(r);
         foreach(var k in Book.Goods.Keys)r.Delta[k]=Price(k)-S.Market[k].History[^1];
         if(S.Season!=r.Season)l.Events.Add("Die neue Jahreszeit hat begonnen.");
         S.Health=Math.Min(100,S.Health+60);S.Log=new();S.Undo.Clear();

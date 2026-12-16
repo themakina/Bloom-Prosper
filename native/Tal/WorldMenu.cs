@@ -268,10 +268,53 @@ public partial class Hud
     // the racks of the garden centre every click belongs to the world behind it.
     bool Touch(Rect2 r){
         if(!coverHook){coverHook=true;Draw+=KeepCovers;}
-        return App.Tool=="look"&&!App.Drawing&&App.Panel is "" or "info" or "context"&&
-            !Racks(r.GetCenter())&&!Racks(r.Position+new Vector2(0,r.Size.Y/2))&&!Racks(r.End-new Vector2(0,r.Size.Y/2));
+        if(App.Tool!="look"||App.Drawing||App.Panel is not ("" or "info" or "context"))return false;
+        if(HallOutline() is not {} hall||!hall.Intersects(r))return true;
+        if(!Racks(r.GetCenter())&&!Racks(r.Position+new Vector2(0,r.Size.Y/2))&&!Racks(r.End-new Vector2(0,r.Size.Y/2)))return true;
+        rackPlates++;
+        return false;
     }
-    bool Racks(Vector2 p)=>App.ToCell(p) is {} under&&V.Hall.Contains(under);
+    bool Racks(Vector2 p){
+        rackProbes++;
+        return App.ToCell(p) is {} under&&V.Hall.Contains(under);
+    }
+    // A pick through the world costs about as much as thirty buttons. Only a plate over the outline
+    // of the garden centre needs one, and in most views the outline is nowhere near a plate.
+    int rackProbes,rackPlates;
+    (Valley world,Transform3D eye,float fov,Vector2 size) hallView;
+    Rect2? hallOutline;
+    readonly Vector3[] hallCorners=new Vector3[8];
+    Rect2? HallOutline(){
+        var eye=View.Eye;
+        var frame=eye.GlobalTransform;
+        var key=(V,frame,eye.Fov,ScreenSize);
+        if(key==hallView)return hallOutline;
+        hallView=key;
+        var hall=V.Hall;
+        Cell a=hall.World(36,hall.LimitZ),b=hall.World(63,13);
+        float x0=Math.Min(a.X,b.X)-2,x1=Math.Max(a.X,b.X)+3,z0=Math.Min(a.Z,b.Z)-2,z1=Math.Max(a.Z,b.Z)+3;
+        // The box around hall and yard in camera space. The camera looks along −Z.
+        var inverse=frame.AffineInverse();
+        for(int i=0;i<8;i++)hallCorners[i]=inverse*View.OnGround(new Vector3((i&1)==0?x0:x1,(i&2)==0?-1:14,(i&4)==0?z0:z1));
+        float front=-(eye.Near+.05f);
+        bool seen=false;
+        Vector2 low=new(float.MaxValue,float.MaxValue),high=new(float.MinValue,float.MinValue);
+        void Add(Vector3 local){
+            var point=eye.UnprojectPosition(frame*local);
+            low=new(Math.Min(low.X,point.X),Math.Min(low.Y,point.Y));high=new(Math.Max(high.X,point.X),Math.Max(high.Y,point.Y));
+            seen=true;
+        }
+        // Every edge is cut at the near plane, so a box beside or below the camera keeps a true outline.
+        for(int i=0;i<8;i++)for(int bit=1;bit<8;bit<<=1){
+            if((i&bit)!=0)continue;
+            Vector3 from=hallCorners[i],to=hallCorners[i|bit];
+            bool first=from.Z<front,second=to.Z<front;
+            if(!first&&!second)continue;
+            var cut=first&&second?from:from.Lerp(to,(front-from.Z)/(to.Z-from.Z));
+            Add(first?from:cut);Add(second?to:cut);
+        }
+        return hallOutline=seen?new Rect2(low,high-low).Grow(24):null;
+    }
     void HandMark(Site b,float lift,string title,string key,Color fore,int width){
         var point=View.OnGround(WorldView.Locate(b)+Vector3.Up*lift);
         if(View.Eye.IsPositionBehind(point))return;
