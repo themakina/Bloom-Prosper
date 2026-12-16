@@ -118,6 +118,32 @@ public partial class Main
         Hit("Rest prüfen");yield return 0;Hit("Restlösung");yield return 0;
         Must(Plan=="kitchen"&&V.Cart!.Lines.Count==0&&V.F.Money==32&&V.S.Retail!.List.Count==2,"Zur Küchenplanung ohne Kauf");
         GD.Print("OK REST 3D · fehlende Küche aus der Restliste planen, Einkauf und Guthaben unverändert");
+        phase="Saisonregal und Dorfeinkauf";
+        {
+            var winter=Valley.Create(263);winter.F.Options.Length=7;winter.F.Money=500;
+            while(winter.F.Season<3)Must(winter.Finish().Ok,"Tageswechsel");
+            LoadWorld(winter);Open("");yield return 0;
+        }
+        {
+            var hall=V.Hall;
+            string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;
+            Hit("Markthalle");yield return 0;
+            for(int i=0;i<1000&&V.Player.At!=hall.Door&&!hall.Indoors(V.Player.At);i++)V.Advance(.1);
+            Drain();yield return 0;
+            Hit("Wagen Handkorb");yield return 0;
+            World.Display(V,0,true);
+            Must(V.Cart!=null&&!V.InSeason(herb)&&V.OnShelf(herb)>0&&World.Centre.Facing(herb)==0,"Winterregal leer");
+            PressObject(hall.Bay(herb).Shelf,1.08f);yield return 0;
+            Must(!Ui.HasAction("Einpacken")&&V.ShelfBlock(herb,1).Contains("Frühling")&&V.InCart(herb)==0,"Saisongrund am Regal");
+            string want=Enumerable.Range(0,Valley.VillageShoppingTimes.Length).SelectMany(i=>V.VillageVisit(i).Wanted).First(V.InSeason);
+            Must(V.F.Minutes<630,"Dorfeinkauf noch offen");
+            int stocked=V.OnDisplay(want),seen=World.Centre.Facing(want);
+            while(V.F.Minutes<=961&&V.VillageBought(want)==0)V.Advance(1);
+            World.Display(V,0,true);yield return 0;
+            Must(V.VillageBought(want)>=1&&V.OnDisplay(want)==stocked-V.VillageBought(want)&&
+                World.Centre.Facing(want)<=Math.Min(seen,V.OnDisplay(want)),"Dorfeinkauf am Regal");
+        }
+        GD.Print("OK SAISON 3D · Winterregal ohne Kräuter, Saisongrund am Regal, Dorfeinkauf leert das Regal sichtbar");
         phase="Begehbarer Fachmarkt";
         LoadWorld(Valley.Create(263));Open("");yield return 0;
         var h=V.Hall;
