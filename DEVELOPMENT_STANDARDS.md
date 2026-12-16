@@ -41,6 +41,14 @@ Diese Regeln gelten für jeden Entwicklungsschritt und nach einer Wiederherstell
 - Inkrementell bauen, betroffene Proben zuerst ausführen. Unabhängige Läufe nur mit getrennten Arbeits- und Speicherpfaden parallelisieren. Ergebnisse nur bei nachweislich gleichen Voraussetzungen weiterverwenden. Vor einer Versionsfreigabe vollständige Regression aus frischem Checkout und risikogerechte Langzeitläufe durchführen.
 - Vor und nach größeren Architekturarbeiten gleiche Eingaben, Werkzeugstände und Messbedingungen festhalten. Build- und Testzeit, betroffene Dateien, Methodenkomplexität, Abhängigkeiten, Duplikate, Warnungen, Speicher und Simulationszeiten vergleichen. Erweiterungsaufwand anhand realer neuer Inhalte, Interaktionen und Menüs mit vergleichbarem Umfang messen. Fehlende Zeitreihen ausdrücklich offen lassen.
 
+### Verbindliche visuelle Zielreferenz
+
+Die [Konzeptvisualisierung „Sommermorgen nach Regen“](docs/Weitental2/Konzept-Sommermorgen.png) und die [Kriterien für den Vergleich](docs/Weitental2/GRAFIK.md#verbindliches-bildziel) gelten für die gesamte Welt, alle neuen Objekte und künftigen Erweiterungen. Ultra+ ist der Maßstab für Detail und natürliche Beleuchtung. Niedrigere Profile reduzieren den Aufwand und erhalten Spiellogik, Nutzbarkeit und räumliche Orientierung.
+
+Die Wirkung entsteht im regulären 3D-Spiel. Bloom Atmosphere muss Licht, Schatten, Luftfeuchte, Wind, Tau und Nässe an die bestehende Simulation und den Ort koppeln. Kein Einblenden der Vorlage, keine vorgerenderten Szenen, keine kamerafeste Dekoration, keine Sonderdarstellung nur im Schaugarten und keine Kaschierung fehlender Geometrie durch Nachschärfen.
+
+Vor grafischer Bestätigung die tatsächliche Ausgabe intern am Referenzmotiv und an weiteren regulären Orten prüfen. Vergleichsumstände, Abweichungen und offen gebliebene Sichtprüfungen im bestehenden Register kennzeichnen. Messwerte und bestandene Funktionstests belegen für sich keine visuelle Gleichwertigkeit.
+
 ### Materialstandard für die gesamte Spielwelt
 
 - Bei neuen und überarbeiteten Objekten zuerst passende CC0-Ressourcen von Poly Haven prüfen. Vor der Übernahme die Herkunft und Nutzungsrechte jeder Ressource verifizieren. Lizenztext, unveränderte Quelladresse, Auflösung, Kanäle und den tatsächlichen Einsatz im [Materialkatalog](native/Tal/Haven/Katalog.psv) und in den [Lizenzangaben](native/Licenses/Poly-Haven.txt) nachführen. Kundendaten, Dienste und Downloads sind für das Spiel entbehrlich.

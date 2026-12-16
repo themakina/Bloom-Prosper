@@ -2,6 +2,14 @@
 
 [Spielanleitung](SPIELTIPPS.md#den-sommergarten-erkunden) · [Grafikprofile](../../native/Tal/VisualSettings.cs) · [Aktueller Prüfstand](TESTING.md) · [Offene Prüfaufträge](../Hofgarten/Qualitaet.psv)
 
+## Verbindliches Bildziel
+
+[Sommermorgen nach Regen · Konzeptvisualisierung](Konzept-Sommermorgen.png) · Vom Auftraggeber am 16. Dezember 2026 bereitgestelltes Original, 1.672 × 941 Pixel. Das Bild ist die Zielreferenz für Ultra+ und die weitere Gestaltung. Es zeigt keinen nachgewiesenen Spielstand der veröffentlichten Version. Die Datei liegt außerhalb des Spielprojekts.
+
+Im Vordergrund erkennt man im Gegenlicht einzelne feuchte Glasscheiben, hellere Tropfen und die Tomaten dahinter. Auf dem Dach wechseln dunkle Schieferplatten mit trockeneren Stellen, Moos und kleinen Flechten. Zwischen den Gebäuden spiegelt der nasse Weg helle Himmelslücken und dunkle Blätter. Der Garten dahinter bleibt lesbar. Verschieden hohe Blütenränder und einzelne Halme verbinden Wege und Beete. Die Sonne fällt schräg durch bewegte Kronen. Helles Blattlicht, kühler Schatten und feuchte Luft trennen die Entfernungen ohne harten Farbfilter.
+
+**Vergleich im Spiel.** Dieselbe Perspektive und Uhrzeit zuerst unter gleichen Bedingungen prüfen. Anschließend Kamera drehen, an eine nasse Stelle herangehen, den Hof wechseln und zusätzlich einen Weg im Dorf, eine Warenauslage und ein bewachsenes Ufer betrachten. Auf wandernden Schatten, Durchlicht, Lufttiefe, Kontakt am Boden, Materialunterschiede und Lesbarkeit achten. Die Wirkung soll auch im Regen, bei flacher Abendsonne, bei bedecktem Himmel und im Winter zur jeweiligen Situation passen. Abweichende Blickrichtungen, Bepflanzung, Bebauung und Kontostände sind Teil der Simulation.
+
 ## Spielstand und Vergleichsszene
 
 Bei **Neues Spiel** beginnst du mit 576 m², einer einfachen Unterkunft, Brunnen, Handwerkzeug, vier Radieschen- und zwei Möhrensamen sowie 32 €. Der [Sommergarten](../../native/Tal/Schaugarten.bloomtal) ist ein eigener Hof. Er wurde mit regulären Aufträgen, Ernteverkäufen und Pflege in Welt 263 erspielt. **F2 → Schaugarten testen** speichert den bisherigen Hof und verlangt einen freien Platz. Bei einem Schreibfehler bleibt der Wechsel gesperrt.
