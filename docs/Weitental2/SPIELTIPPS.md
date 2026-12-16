@@ -48,7 +48,9 @@ Unter den Messwerten steht der Wind in 0,5 m, 2 m und 6 m Höhe über dem gewäh
 ## Pflanzen und Wasser
 
 **In Entwicklung · Wasser in trockenen Wochen**
-Öffne den Brunnen und wähle **Wasserlieferung**. Die Differenz zwischen 72 Litern und der tatsächlichen Morgenfüllung bestimmt das Tageskontingent. Zeigt die Anzeige morgens 64 Liter, kannst du insgesamt acht Liter bestellen. Auch wenn du danach die Gießkanne füllst, bleiben es acht.
+Im **Hofbuch → Wirkungskette** siehst du, wie fehlender Niederschlag über Grundwasser und Ernte bis zu den Marktpreisen wirkt. Wähle eine Menge und **Prüfen**. Erst wenn du den angezeigten Preis bestätigst, kommt das Wasser. **Abbrechen** bringt dich zur Wirkungskette zurück.
+
+Für eine genaue Literzahl öffne den Brunnen und wähle **Wasserlieferung**. Die Differenz zwischen 72 Litern und der tatsächlichen Morgenfüllung bestimmt das Tageskontingent. Zeigt die Anzeige morgens 64 Liter, kannst du insgesamt acht Liter bestellen. Auch wenn du danach die Gießkanne füllst, bleiben es acht.
 
 Wähle ganze Liter und drücke **Lieferung prüfen**. Du siehst Preis, Füllstand nach der Lieferung und Restkasse. **Abbrechen** ist kostenlos. Erst die Bestellung füllt den Brunnen auf. Bei aktivierter Wasserbilanz erfasst die nächste Entnahme das Wasser wie gewohnt. Eine Änderung der Trockenstufe beeinflusst die Brunnenfüllung ab dem nächsten Morgen.
 

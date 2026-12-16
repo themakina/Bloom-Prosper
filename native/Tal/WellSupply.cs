@@ -8,7 +8,25 @@ public partial class Hud
     int deliveryLitres;
     WaterDelivery? deliveryReview;
 
+    bool deliveryFromChain;
+    void CheckChainDelivery(WaterDelivery quote){
+        OpenWellSupply();
+        deliveryLitres=quote.Litres;
+        deliveryReview=quote;
+        deliveryFromChain=true;
+    }
+    void CloseDeliveryReview(bool paid){
+        deliveryReview=null;
+        if(deliveryFromChain){
+            deliveryFromChain=false;
+            int previous=deliveryLitres;
+            OpenChain(chainKey);
+            chainLitres=Math.Clamp(previous,1,Math.Max(1,V.WaterOffer(1).Room));
+        }else if(paid)OpenWellSupply();
+    }
+
     void OpenWellSupply(){
+        deliveryFromChain=false;
         deliveryLitres=Math.Clamp(V.WaterOffer(1).Room,1,12);
         deliveryReview=null;
         invalidMeasures.Remove(DeliveryField);
@@ -43,10 +61,9 @@ public partial class Hud
                 T($"Danach im Brunnen   {Litres(w.Well+order.Litres)}",600,431,795,20,Green);
                 T($"Restkasse   {Euro.Show(F.Money-order.Cost)}",600,472,795,20,Green);
             }else T("Vorrat oder Preis geändert. Wähle die Menge erneut.",600,433,798,19,Rust);
-            Button(600,524,265,50,"Abbrechen",()=>deliveryReview=null,control:"Lieferung abbrechen");
+            Button(600,524,265,50,"Abbrechen",()=>CloseDeliveryReview(false),control:"Lieferung abbrechen");
             Button(887,524,493,50,"Für "+Euro.Show(order.Cost)+" bestellen",()=>{
-                deliveryReview=null;
-                if(App.Act(V.ConfirmWaterDelivery(order),true))OpenWellSupply();
+                CloseDeliveryReview(App.Act(V.ConfirmWaterDelivery(order),true));
             },true,current,control:"Lieferung bestätigen");
             return;
         }

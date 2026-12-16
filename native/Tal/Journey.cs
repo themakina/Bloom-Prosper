@@ -42,6 +42,7 @@ public partial class Hud
         Site? site=V.By(choice.Site);
         if(site!=null)App.Focus(site);
         switch(choice.Go){
+            case Destination.Chain:OpenChain();break;
             case Destination.ShowNight:OpenReview(2);break;
             case Destination.ShowHistory:OpenReview(1);break;
             case Destination.ShowChronicle:OpenChronicle();break;

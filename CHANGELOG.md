@@ -10,6 +10,7 @@
 
 - Auf einem neuen Hof führt dich **Weg zeigen** vom ersten Beet bis zum Verkauf. Du kannst jederzeit frei spielen. Die Hofsuche findet auch Stammkunden und die Hofchronik.
 - Im Hofbuch zeigt die Hofchronik Verkäufe, Auszeichnungen und Jahresseiten. Regelmäßige Einkäufe bringen einen eigenen Treuebonus am Stand und auf der Dorfrunde.
+- Im **Hofbuch → Wirkungskette** lässt sich verfolgen, wie ausbleibender Regen den Brunnen, die Ernte und die Kundengebote verändert. Du kannst direkt von dort eine Lieferung prüfen und abbrechen.
 - Unter **Brunnen → Wasserlieferung** kannst du die fehlende Morgenmenge in ganzen Litern nachkaufen. Vor der Bestätigung siehst du den Preis, den neuen Vorrat und die Restkasse. Ein Wechsel der Trockenstufe erneuert das Tageskontingent nicht.
 - Längere Trockenperioden drücken den Grundwasserstand und können die Ernte im Tal verknappen. Am Hofstand siehst du, wie Tagesnachfrage und Vertrauen zusammen auf das Gebot wirken. Der vereinbarte Stückpreis bleibt beim Laden erhalten.
 - Bloom Intelligence kann ohne Sprachmodell Saisonware, Nachbarlieferungen und Verkaufswege auswerten. Vor Ort berücksichtigen Wind und Verdunstung den Schutz durch Gebäude und Bewuchs.
