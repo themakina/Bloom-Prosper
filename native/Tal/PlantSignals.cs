@@ -55,6 +55,12 @@ internal sealed class PlantSignals
 
     internal int FruitLoss(Site site)=>values[4*Stride+4*((int)Math.Floor(site.X+36)+(int)Math.Floor(site.Z+36)*Size)];
     internal int Wilt(Site site)=>values[4*((int)Math.Floor(site.X+36)+(int)Math.Floor(site.Z+36)*Size)];
+    // The lean and the storm mark exactly as the leaf shader reads them.
+    internal (float X,float Z,float Storm) Lodged(Site site)
+    {
+        int p=4*((int)Math.Floor(site.X+36)+(int)Math.Floor(site.Z+36)*Size);
+        return ((values[p+Stride+2]-128)/127f,(values[p+Stride+3]-128)/127f,values[p+2*Stride+3]/255f);
+    }
     internal void Start()=>current.Clear();
     internal void Sample(Valley v,Tile t,Site site)
     {

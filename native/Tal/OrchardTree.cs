@@ -47,13 +47,18 @@ public static partial class OrchardTree
         if(count>0) {
             string hue=orchard?.Color??"c01c19";
             if(!skins.TryGetValue(hue,out var apple))skins.Add(hue,apple=Fruit(hue));
+            // The compatibility renderer packs instance colour and custom
+            // data together. Without a colour of its own the fruit turns black.
             var bunch=new MultiMesh {
-                TransformFormat=MultiMesh.TransformFormatEnum.Transform3D, Mesh=apple, UseCustomData=true, InstanceCount=count
+                TransformFormat=MultiMesh.TransformFormatEnum.Transform3D, Mesh=apple, UseColors=true, UseCustomData=true, InstanceCount=count
             };
             for(int i=0;i<count;i++){
                 var stem=Socket(kind,i,shape,wild);
                 bunch.SetInstanceTransform(i,stem);
-                bunch.SetInstanceCustomData(i,new(stem.Origin.Y/8,Wind.Noise(91,i,kind),0,0));
+                bunch.SetInstanceColor(i,Colors.White);
+                // Height and distance from the trunk of the bough that carries the fruit.
+                bunch.SetInstanceCustomData(i,new(stem.Origin.Y/8,Wind.Noise(91,i,kind),
+                    Sqrt(stem.Origin.X*stem.Origin.X+stem.Origin.Z*stem.Origin.Z)/8,0));
             }
             result.AddChild(new MultiMeshInstance3D {
                 Name="Äpfel", Multimesh=bunch, MaterialOverride=Material(-3,0,count), ExtraCullMargin=.13f
@@ -79,7 +84,8 @@ public static partial class OrchardTree
     static ShaderMaterial Material(int season,int rings,int fruit)
     {
         if(Materials.TryGetValue((season,rings,fruit),out var material))return material;
-        material=new ShaderMaterial { Shader=canopyShader??=new Shader { Code=Canopy } };
+        material=new ShaderMaterial { Shader=canopyShader??=new Shader {
+            Code=Canopy.Replace("render_mode cull_disabled, diffuse_burley;","render_mode cull_disabled, diffuse_burley;\n"+Elasticity()) } };
         WindField.Bind(material);
         TreeFinish.Bind(material);
         LeafPrint.Bind(material);
@@ -90,6 +96,25 @@ public static partial class OrchardTree
         material.SetShaderParameter("air",air);
         Materials[(season,rings,fruit)]=material;
         return material;
+    }
+
+    // One wood, three bodies: the trunk barely gives and swings slowly, a
+    // bough gives more towards its end and swings faster, a leaf follows at
+    // once. All from the same table that describes the crops in the beds.
+    internal static (float Trunk,float Bough,float Leaf,float TrunkPeriod,float TrunkSettle,float BoughPeriod,float Ring,float Spring) Limbs()
+    {
+        var wood=PlantMechanics.Of("apple");
+        return (.18f*(1-wood.Stem),1.2f*(1-wood.Stem),.0717f*(.4f+wood.Leaf),wood.Period,wood.Settle,
+            .45f*wood.Period,.6f+2.6f*wood.Spring,wood.Spring);
+    }
+    static string Elasticity()
+    {
+        var limbs=Limbs();
+        static string N(float v)=>v.ToString("0.0#####",System.Globalization.CultureInfo.InvariantCulture);
+        return $"const float trunk_give={N(limbs.Trunk)};\nconst float bough_give={N(limbs.Bough)};\n"+
+            $"const float leaf_give={N(limbs.Leaf)};\nconst float trunk_period={N(limbs.TrunkPeriod)};\n"+
+            $"const float trunk_settle={N(limbs.TrunkSettle)};\nconst float bough_period={N(limbs.BoughPeriod)};\n"+
+            $"const float bough_ring={N(limbs.Ring)};\nconst float wood_spring={N(limbs.Spring)};\n";
     }
 
     const string Canopy="""
@@ -120,11 +145,25 @@ public static partial class OrchardTree
             float anchor=clamp(level*.024,0.,.23);
             float free_end=season==-1||pendant?anchor:mix(anchor,.89,leaf_u*leaf_u);
             float turn=sin(3.35*bp_wind.w+joint.z*1.7+joint.y*4.2);
-            vec2 stem=breeze(joint,.54,zone.r)*level*.009;
+            // Trunk, boughs and leaves answer the same gust in their own
+            // time. The trunk swings back slowly once the crest has passed.
+            vec2 heading;
+            vec3 gust;
+            vec2 sway=breeze_front(joint,.54,zone.r,heading,gust);
+            vec2 stem=(sway-heading*rebound(gust,trunk_period,trunk_settle)*wood_spring*gust.x*.34)*level*trunk_give;
+            // A bough gives more the further it reaches from the trunk. It
+            // answers a little earlier and springs back up and down faster.
+            float limb=smoothstep(.35,2.4,pendant?INSTANCE_CUSTOM.b*8.:length(world.xz-tree.xz));
+            limb*=limb*bough_give;
+            float own=bough_period*(1.+.1*sin(dot(joint.xz,vec2(.9,.7))+joint.y*.6));
+            float spring_back=rebound(vec3(gust.x,mod(gust.y+.23,gust.z),gust.z),own,own*bough_ring)*wood_spring*gust.x;
             vec2 branch=breeze(joint,.43-.33*free_end,zone.r);
-            vec2 move=stem+branch*free_end*.086;
+            vec2 move=stem+(sway*.6-heading*spring_back*.5)*limb+branch*free_end*leaf_give;
+            // Free leaf ends also tremble across the air.
+            move+=vec2(-heading.y,heading.x)*turn*free_end*free_end*.011*length(branch);
             move+=vec2(.121,.081)*zone.g*free_end*(1.-smoothstep(.97,2.38,level));
             float fall=free_end*free_end*(turn*.013*length(branch)-.039*air.y-.168*air.w);
+            fall+=limb*.6*spring_back;
             fall-=load_bend*smoothstep(.64,2.96,level);
             if(pendant){
                 vec2 swing=branch*.134+vec2(.042,-.033)*sin(4.61*bp_wind.w+19.*INSTANCE_CUSTOM.g);
