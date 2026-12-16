@@ -1,6 +1,6 @@
 OK Materialquellen · 10 CC0-Sätze mit Import, Kanalbelegung und eindeutigen Daten
 OK Oberflächen · 32 Texturen samt S3TC-Import im Windows-Paket
 OK Windows x64 · PE32+ · PCK · drei Spielassemblies · .NET · Lizenzen
-OK ZIP · 201 Einträge · CRC · 106305159 Bytes
+OK ZIP · 201 Einträge · CRC · 106373243 Bytes
 OK Inhalt bytegleich mit Exportverzeichnis
-SHA256 f562cf050d9a0e276352fdb728590da4a6ad53cde958dab4ba6bfb7f2bc0d069 Bloom-Prosper-0.2.0.30-Windows-x64.zip
+SHA256 38104a0dbcd2c002b2438a4c984453ed92b7c98309d83a6bb5f0312f4d0741a7 Bloom-Prosper-0.2.0.30-Windows-x64.zip

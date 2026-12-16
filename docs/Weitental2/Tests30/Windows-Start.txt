@@ -1,4 +1,10 @@
+Windows x64 · ab0e08b · entpackte EXE · 16.12.2026
+Spieltest.ps1 -Referenz29 · isolierter Suchpfad ohne SDK · drei getrennte Prozesse
+Beide Referenzstände aus 0.2.0.29 (b940d88) per SHA256 geprüft.
 Sechs Liefer- und Lagertests erfolgreich.
+OK PAKETLAUFZEIT · CoreCLR, Kernbibliothek und Spiel aus Paketordner · .NET 8.0.34
 OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg
 OK WEITENTAL NEUSTART · Übergabe einmal · 43,26 €
+OK ALTGARTEN · Tag 74, 228 Orte, Pflege von 40 auf 52 %, 1,8 l Rest und Verlauf erneut geladen
+OK WEITENTAL ALTSTAND · 0.2.0.29 · Garten gepflegt und Marktauftrag einmal abgerechnet
 Beide Funktionstests erfolgreich.

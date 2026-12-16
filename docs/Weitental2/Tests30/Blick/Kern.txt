@@ -1,0 +1,26 @@
+Windows x64 · Godot 4.5.1 .NET · Build-Weitental.ps1 -Gezielt · 16.12.2026
+Tal.Tests.dll --regen · Release · lokaler Prüfdienst ohne Modellabruf · ab0e08b
+OK BAUVORRAT · drei konkurrierende Fundamente, Lager und Zulauf einmalig, Regal, Rücklage, Vorrang, Transport und Laden
+OK LICHTWUCHS · neun Sonnenstände je Beet, beide historischen Neigungswerte auf derselben Stufe
+OK LITERFRAGE · 1,2 l, Milliliter, frühere Pflege, falsche Kultur und uneindeutige Mengen
+OK LOKALDIENST · botany.bed · 507/640 Byte, 3 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK LOKALAUSFALL · Abbruch, Umleitung, doppelte Nachricht und unvollständige Ausgabe ohne Auftrag
+OK LOKALDIENST · botany.bed · 442/640 Byte, 3 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK BEETARBEIT · Jäten statt Wasser, Ernte ins Lager, Befall behandelt, geänderte und doppelte Aufträge abgewiesen
+OK BEETFRAGEN · fünf Themen, Kulturwechsel und unklare Frage, letzte Wassergabe nach dem Jäten
+OK HAUSWEG · Zaun mit einziger Öffnung, vier Meter bis zum Zugang, Umweg auf Seite drei und Laden
+OK LOKALDIENST · creative.seat · 257/640 Byte, 1 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK ABENDWEG · Schatten, Pflaster und Leuchte für 68 € oder 54 € mit Lagerware, Preisgrenze und einmalige Buchung
+OK SITZLAGE · Freie Wege, Preisgrenze, Ausstattung, drei Lagen je Entwurf · Schatten 56 % gegenüber 0 %
+OK LOKALDIENST · creative.seat · 472/640 Byte, 3 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK GESTALTUNG · KI-Auswahl, Rechte, Sitzung, Budget, freie Zugänge, Lampenbestand und Laden
+OK MORGENWEG · Haus und Markt, Ernte mit Rückweg, Haltbarkeit, Reihenfolge und Wasser für weitere Beete
+OK LOKALDIENST · priority.morning · 344/640 Byte, 3 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK TAGESWAHL · Lieferung, Wetterwechsel, Pflegeprofil, Wege, Freigabe und Folgeauftrag
+OK RAMPENWECHSEL · vor Verladung an Mira, Nachlauf gesichert, Rest selbst entladen und Beleg nur einmal bezahlt
+OK LAGERFACH · letzter Ernteplatz neben Miras Lieferung, Rückweg geladen, zweites Beet bleibt stehen
+OK BEETRAT · eigener Hof und Schaugarten, Nachfüllen, Schutz vor Doppelbuchung, Pflege laden, Nässe, Modellfehler, Zeitlimit und veraltete Antwort
+    0 Warnung(en)
+    0 Fehler
+    0 Warnung(en)
+    0 Fehler

@@ -1,0 +1,57 @@
+Windows x64 · entpackte EXE · ab0e08b · --tal-bench --tal-regen · 16.12.2026
+Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 617.14 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
+OK GIESSBRAUSE · 17 Bohrungen am bewegten Brausekopf, Emaille, Stahl und Messing
+OK KANNENVOLUMEN · 80 Füllstände mit Neigung und Seitwärtsbewegung, Abweichung unter 0,1 Prozentpunkten
+OK REGENRINNE · zwei Ausläufe in 24 Drehungen, Pause, Nachlauf und Versiegen
+OK DACHFLÜGEL · Standorttemperatur, Sonnenhöhe, Niederschlag und zwölf Scherenstellungen
+OK REGENDACH · 24 Drehungen, First und beide Traufen, freier Vorplatz
+OK GLASBLICK · Beetbreite 141,2 px, freie Strahlen zum Boden 54/81 und zum Laub 61/81 durch den Baukörper
+OK PFLASTERRELIEF · versetzte Steinreihen, sechs bündige Randpunkte und Kies am Wegrand
+OK WIESENSAUM · 6 Grasformen, 835 verwurzelte Büschel, stabil beim Gießen
+OK SOCKEL · Stufe und Fundament am gedrehten Gewächshaus, Auslauf, Versetzen und Entfernen
+OK NAHSICHT · Tomate unter Glas, drei Freilandkulturen, freie Sicht und wiederhergestellte Tür
+OK MESSPUNKT · Direkte Untersuchung aus der Startkamera ohne Auftrag
+OK REIFE · Kopfsalat, Tomaten und Kürbis erntereif im Sichtfeld der Startkamera
+OK GARTENTERRASSE · 12 Varianten, Fußabdruck, Zugang, Materialteilung, Abbau, Bauen, Preis und Ladeprobe
+OK BEETSTAND · 7 Kulturen im Schaugarten mit gespeichertem Hof verglichen, Bodenhöhe im Freiland
+OK FRUCHTLAST · Ansatz und tatsächliche Ertragsminderung am Tomatenbeet
+OK GLASHAUS · Tür am Arbeitsziel, Pause und Rücklauf, halbvolle und leere Pegelsäule
+OK MENGENVORSCHAU · 700 ml im Fragetext, Doppeldeutigkeit gesperrt, manuell auf 1,2 l geändert
+OK BEETGESPRÄCH · Texteingabe, Themenwechsel, Dezimalkomma und ungültige Dosis
+OK TRITTSPUREN · 14 Bodenkontakte auf dem Weg zum Gewächshaus, unverändert in Pause
+OK RÜCKWEG · Spritzhöhe, trockene Türschwelle und nasse Erde auch nach Laden ohne sichtbaren Strahl
+OK VERSICKERN · Strahlkontakt, Teilmenge, Pause, Abbruch, Laden und Einziehen am selben Boden
+OK PFLANZENRAT · Standort, Offline-Auswahl, Menge, Abbruch, Bestätigung und Nässe
+OK REGENMORGEN · Wiese 75 %, Glas 25 → 60 %, 3,5 l einmalig, Zoom, Tür, Auftreffpunkt, Abbruch, Laden und Aufrichtung
+OK PFLEGEWAHL · bei feuchter Tomate Jäten statt Gießen, einzeln bestätigt und abgebrochen
+OK DACHHAUT · Hütte, Haus, Glas und Gasthaus mit Fenstern, Beschlägen und Tonpfannen
+OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu
+OK OBERFLÄCHEN · 10 Sätze · 32 eindeutige 1K/2K-Texturen mit Farbe, Normalen und Rauheit
+OK BLATTFALTEN · Kopfsalat und Kürbis, Blattrelief beider Wuchsstufen und gerippte Frucht
+OK STABTOMATE · unverrückte Stützen, Jutebindung und frei hängende Rispen
+OK FRUCHTSTIELE · Kelch, Frucht und Stiel von Tomate und Erdbeere in 16 Nah- und Fernpaaren
+OK WURZELGEMÜSE · Möhrenfiedern, Radieschenrosetten und Bodenschluss in vier Varianten
+OK FRUCHTAUFLAGE · Kürbisse in vier Beetformen und je 13 Winkeln an der Furche
+OK WURZELPUNKTE · acht Kulturen, 32 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss
+OK BEETVARIANTEN · 72 Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle
+OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife
+OK HOFWECHSEL · altes Bodenmaterial freigegeben, neue Bodenmaske aktiv
+OK ABENDPLATZ · vier Vorschauobjekte unter gemeinsamer Preisgrenze mit freiem Zugang
+OK SITZPLATZ · drei geprüfte 3D-Entwürfe, Preisgrenze, Lagewechsel, Abbruch, Bau und Laden
+OK FREILAND · Gießstrahl und nasse Erde auf dem eigenen Hof
+OK FOLGEWEG · nach jedem Schritt neu geprüft, selbst umsortiert, abgebrochen, fortgesetzt und geladen
+OK UMFÜLLEN · Tragen, Auslauf, beide Griffe, Rücklauf, Pegel, Abbruch, Aufbereitung und Laden · Versatz 2,0 mm
+OK ABHOLUNG · Schicht an der Rampe, Ware verschwindet beim Verladen, Spielstand und Hoflager
+OK LIEFERMORGEN · Ernte und Dorfanfrage, Wegvergleich, Verkauf, vom Hof zur nächsten Pflege und Ausblenden
+OK BAUVERGLEICH · sechs Baustellen, Vorrang auf Seite zwei, gemeinsame Rücklage, Entwurf verworfen
+OK HEUTE · maximal drei Schritte, Wegpriorität, umsortiert und einzeln gestartet
+
+Kameravergleich vor dem neuen Bildausschnitt im Entwicklungsprojekt, gleiche Rahmengeometrie
+Bisher · Beetbreite 117,9 px, freie Strahlen zum Boden 46/81 und zum Laub 59/81 durch den Baukörper
+Beetbreite bei 1600 × 900 logischen Pixeln. Je 81 Strahlen durch den Baukörper ohne Blattverdeckung. Keine Sichtabnahme.
+
+Entpackte EXE · --tal-bench --tal-reaktion
+OK BEDIENUNG · 160 dargestellte Bilder während der Zeitgrenze, lokale Prüfantwort, Abbruch, ungültige und verspätete Auswahl
+OK EINGABE · 10 synthetische Klicks, Median bis Rückkehr 0,80 ms, bis FramePostDraw 8,74 ms, Maximum 39,86 ms
+Zeitmessung ab Viewport.PushInput. Eingabegerät und Anzeige außerhalb der Engine sind nicht erfasst.
