@@ -15,6 +15,7 @@ internal sealed record SurfaceSet(Texture2D Colour, Texture2D Normal, Texture2D 
         return cache[id]=id switch {
             "weed_plant_02" or "nettle_plant"=>new(Read("diff",2),Read("nor_gl",2),Read("rough")),
             "fine_grained_wood"=>new(Read("col",2),Read("nor_gl",2),Read("rough",2)),
+            "red_bricks_04" or "cobblestone_floor_05"=>new(Read("diff",2),Read("nor_gl",2),Read("rough"),Read("ao"),Read("disp")),
             "mixed_stone_tiles"=>new(Read("diff",2),Read("nor_gl"),Read("rough"),Read("ao"),Read("disp")),
             "farm_soil"=>new(Read("diff"),Read("nor_gl"),Read("rough"),Read("ao"),Read("disp")),
             _=>new(Read("diff"),Read("nor_gl"),Read("rough"))

@@ -16,12 +16,12 @@ def surface_inventory():
     root = Path(__file__).parents[1]
     licence = (root/"Licenses/Poly-Haven.txt").read_text(encoding="utf-8")
     ids = re.findall(r"^https://polyhaven.com/a/(\w+)$", licence, re.M)
-    require(len(ids) == len(set(ids)) >= 19 and "CC0 1.0" in licence, "Oberflächenquellen")
+    require(len(ids) == len(set(ids)) >= 21 and "CC0 1.0" in licence, "Oberflächenquellen")
     expected = set()
     for key in ids:
-        for role in ["diff", "nor_gl", "rough"] + (["ao", "disp"] if key in {"mixed_stone_tiles", "farm_soil"} else []):
+        for role in ["diff", "nor_gl", "rough"] + (["ao", "disp"] if key in {"mixed_stone_tiles", "farm_soil", "red_bricks_04", "cobblestone_floor_05"} else []):
             large = (key == "fine_grained_wood" or key == "mixed_stone_tiles" and role == "diff"
-                     or key in {"weed_plant_02", "nettle_plant"} and role in {"diff", "nor_gl"})
+                     or key in {"weed_plant_02", "nettle_plant", "red_bricks_04", "cobblestone_floor_05"} and role in {"diff", "nor_gl"})
             name = "col" if role == "diff" and key == "fine_grained_wood" else role
             expected.add(f"{key}_{name}_{2 if large else 1}k.jpg")
     expected.update({"grass_bermuda_01_alpha_1k.jpg", "farm_soil_diff_2k.jpg", "farm_soil_nor_gl_2k.jpg", "farm_soil_disp_4k.jpg"})

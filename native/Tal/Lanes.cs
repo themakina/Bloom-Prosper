@@ -7,7 +7,7 @@ namespace Tal;
 public static class Lanes
 {
     static readonly ArrayMesh?[] gravel = new ArrayMesh?[256], flags=new ArrayMesh?[256], timber = new ArrayMesh?[258];
-    static ShaderMaterial? stone,paving;
+    static ShaderMaterial? stone,paving,cobbles;
     static ShaderMaterial? oak;
     static readonly Vector3 X=Vector3.Right, Y=Vector3.Up, Z=Vector3.Back;
     const int N=1,E=2,S=4,W=8,NE=16,SE=32,SW=64,NW=128;
@@ -19,7 +19,15 @@ public static class Lanes
         if(b.Kind=="path"){var lane=new MeshInstance3D{
             Mesh=OnSlope((b.Pavers?flags:gravel)[mask]??=Road(mask,b.Pavers),terrain,b),CastShadow=GeometryInstance3D.ShadowCastingSetting.Off
         };
-        if(b.Pavers){
+        if(b.Owner==1){
+            if(cobbles==null){
+                cobbles=(ShaderMaterial)stone!.Duplicate();
+                SurfaceSet.Load("cobblestone_floor_05").Bind(cobbles,"flags");
+                cobbles.SetShaderParameter("square",true);
+                cobbles.ResourceName="Dorfpflaster";
+            }
+            lane.MaterialOverride=cobbles;
+        }else if(b.Pavers){
             if(paving==null){
                 paving=(ShaderMaterial)stone!.Duplicate();
                 paving.SetShaderParameter("paving",true);
@@ -259,6 +267,7 @@ public static class Lanes
         uniform sampler2D pebbles : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D living_soil : filter_linear,repeat_disable;
         uniform bool paving = false;
+        uniform bool square = false;
         uniform sampler2D flags_colour : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D flags_normal : repeat_enable,filter_linear_mipmap;
         uniform sampler2D flags_rough : repeat_enable,filter_linear_mipmap;
@@ -313,7 +322,24 @@ public static class Lanes
                 vec2 rim=smoothstep(vec2(.39),vec2(.45),edge)*(vec2(1.)-smoothstep(vec2(.45),vec2(.49),edge));
                 slope=slope*.68+rim*sign(fract(row)-.5)*vec2(.48,-.55);
             }
-            if(!paving&&max(abs(ground.x),abs(ground.y))<36.){
+            float groove=0.;
+            if(square){
+                // One two-metre scan across all public tiles, including the batch.
+                // Water gathers between rounded stones, leaving the crowns exposed.
+                vec2 st=ground*.5;
+                float height=texture(flags_relief,st).r;
+                vec3 ray=mat3(INV_VIEW_MATRIX)*VIEW;
+                st+=ray.xz*(height-.48)*.011*(1.-smoothstep(4.,24.,length(VERTEX)));
+                float cover=smoothstep(.04,.64,UV.x+.051*fleck);
+                groove=(1.-smoothstep(.26,.65,texture(flags_relief,st).r))*cover;
+                vec3 stone=texture(flags_colour,st).rgb*vec3(1.082,1.043,.997);
+                stone*=light*(.63+.37*texture(flags_occlusion,st).r);
+                stone*=1.-groove*(.12+moisture*.22);
+                c=mix(c,stone,cover);
+                slope=mix(slope,texture(flags_normal,st).rg*2.-1.,cover);
+                grit=mix(grit,texture(flags_rough,st).r,cover);
+            }
+            if(!paving&&!square&&max(abs(ground.x),abs(ground.y))<36.){
                 vec4 age=texture(living_soil,ground/72.+.5);
                 float shoulder=1.-smoothstep(.32,.96,UV.x);
                 float green=age.r*(.36+.64*shoulder)*(1.-age.a);
@@ -326,13 +352,14 @@ public static class Lanes
             float incline=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
             pool*=smoothstep(.96,.998,incline)*(1.-bp_weather.z)*(1.-chip);
             if(paving)pool*=1.-.77*max(0.,UV.y);
+            if(square)pool*=.15+.85*groove;
             if(pool>.01&&bp_weather.y>.01){
                 vec2 d=fract(ground*2.76)-.5;
                 float age=fract(bp_wind.w*1.53+dust.g*4.17);
                 float ring=length(d)-.39*age;
                 slope+=d*(cos(97.*ring)*(1.-smoothstep(.01,.076,abs(ring))))*(1.-age)*pool*bp_weather.y;
             }
-            c*=1.-moisture*(paving?.17:.29);
+            c*=1.-moisture*((paving||square)?.17:.29);
             c=mix(c,vec3(.786,.813,.84),bp_weather.z*smoothstep(.32,.61,dust.r+.15*gravel.r)*.86);
             c=mix(c,vec3(.239,.34,.385),pool*.42);
             if(length(VERTEX)<22.&&(moisture>.35||bp_weather.z>.01)){
@@ -360,6 +387,7 @@ public static class Lanes
         wet=value;
         stone?.SetShaderParameter("moisture",wet);
         paving?.SetShaderParameter("moisture",wet);
+        cobbles?.SetShaderParameter("moisture",wet);
     }
 
     static ShaderMaterial GravelMaterial()

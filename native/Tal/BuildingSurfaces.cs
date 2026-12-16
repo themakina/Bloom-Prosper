@@ -12,6 +12,7 @@ public static partial class Architecture
         [Coat.Mineral]=("grey_plaster",new(.549f,.527f,.457f),.97f,.96f),
         [Coat.Timber]=("rough_wood",new(.417f,.383f,.341f),.57f,.56f),
         [Coat.Joinery]=("fine_grained_wood",new(.258f,.189f,.129f),.61f,.4f),
+        [Coat.Brick]=("red_bricks_04",new(.94f,.94f,.94f),1f,.98f),
         [Coat.Flagstone]=("mixed_stone_tiles",new(.53f,.46f,.363f),.92f,.81f),
         [Coat.Tile]=("clay_roof_tiles_02",new(.57f,.313f,.168f),.37f,.31f)
     };
@@ -67,7 +68,7 @@ public static partial class Architecture
             AO=shade;
             #endif
             vec3 texel=texture(layer_colour,uv).rgb;
-            vec3 grain=clamp(texel/mean,vec3(.33),vec3(1.68));
+            vec3 grain=clamp(texel/mean,vec3(.14),vec3(1.68));
             float rough=texture(layer_rough,uv).r;
             vec2 xy=texture(layer_normal,uv).rg;
             vec3 body=COLOR.rgb*mix(vec3(1.),grain,strength);
@@ -282,7 +283,7 @@ public static partial class Architecture
         if(materials.TryGetValue(type,out var saved))return saved;
         if(coatings.TryGetValue(type,out var finish)){
             bool wood=type==Coat.Timber||type==Coat.Joinery;
-            var shared=wood?(woodFinish??=new Shader{Code="#define TIMBER\n"+CladdingCode}):type==Coat.Flagstone
+            var shared=wood?(woodFinish??=new Shader{Code="#define TIMBER\n"+CladdingCode}):type is Coat.Flagstone or Coat.Brick
                 ?(paving??=new Shader{Code="#define STONE\n"+CladdingCode})
                 :(plaster??=new Shader{Code=CladdingCode});
             var paint=new ShaderMaterial{Shader=shared,ResourceName=finish.Scan};
@@ -306,7 +307,7 @@ public static partial class Architecture
         }
         if(type is Coat.Herb or Coat.Canvas){
             var sheet=new ShaderMaterial{Shader=new Shader{Code=type==Coat.Herb?BorderCode:WovenCode}};
-            if(type==Coat.Herb)WindField.Bind(sheet);
+            if(type==Coat.Herb){WindField.Bind(sheet);LeafPrint.Bind(sheet);}
             return materials[type]=sheet;
         }
         if(type==Coat.Stoneware)return materials[type]=new ShaderMaterial{
@@ -335,11 +336,6 @@ public static partial class Architecture
             VertexColorUseAsAlbedo=true, VertexColorIsSrgb=true,
             Roughness=.75f
         };
-        if(type==Coat.Brick){
-            mat.AlbedoTexture=Brickwork();
-            mat.TextureFilter=BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
-            mat.Roughness=.91f;
-        }
         if(type==Coat.Linen){
             mat.EmissionEnabled=true;
             mat.Emission=new Color("f3bf85");

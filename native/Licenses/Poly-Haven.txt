@@ -45,3 +45,7 @@ https://polyhaven.com/a/nettle_plant
 
 Rob Tuytel und Rico Cilliers · 1K diff, nor_gl, rough und alpha (Deckung)
 https://polyhaven.com/a/grass_bermuda_01
+
+Rob Tuytel · 2K diff und nor_gl, 1K rough, ao und disp
+https://polyhaven.com/a/red_bricks_04
+https://polyhaven.com/a/cobblestone_floor_05

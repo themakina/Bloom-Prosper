@@ -56,7 +56,7 @@ public partial class Main
         "farm_soil","grass_ground","leafy_grass","gravel_road",
         "rough_wood","grey_plaster","bark_brown_02","clay_roof_tiles_02","fine_grained_wood","mixed_stone_tiles",
         "metal_plate","denim_fabric","forest_floor","weathered_brown_planks","brown_mud_leaves_01","mossy_rock",
-        "weed_plant_02","nettle_plant","grass_bermuda_01"
+        "weed_plant_02","nettle_plant","grass_bermuda_01","red_bricks_04","cobblestone_floor_05"
     ];
 
     void SurfaceChecks()
@@ -101,7 +101,7 @@ public partial class Main
         }
         var mask=GD.Load<Texture2D>("res://Surfaces/grass_bermuda_01_alpha_1k.jpg");
         Must(mask.GetWidth()==1024&&mask.GetHeight()==1024&&files.Add(mask.ResourcePath),"Wiesenmaske");
-        Must(files.Count==65&&files.Count(x=>x.EndsWith("_2k.jpg"))==10&&
+        Must(files.Count==75&&files.Count(x=>x.EndsWith("_2k.jpg"))==14&&
             files.Count(x=>x.EndsWith("_4k.jpg"))==1,"Nahmaterialien und Fugen");
         var plot=new Site(1,"bed",new(0,0),0,0);
         var sidePlot=new Site(2,"bed",new(2,0),0,0);

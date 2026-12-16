@@ -8,7 +8,7 @@ public static partial class Architecture
     const string BorderCode="""
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
-        """+WindField.Code+"""
+        """+WindField.Code+SurfaceSet.Detail+LeafPrint.Code+"""
         varying vec3 point;
         void vertex(){
             point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -30,10 +30,15 @@ public static partial class Architecture
             float frost=bp_weather.z*smoothstep(.25,.93,dot(NORMAL,VIEW_MATRIX[1].xyz));
             vec3 c=COLOR.rgb*(.79+.23*t+.045*rim);
             c*=1.+closeup*mix(.14*spine+.062*vein,.052*warp,petal);
-            c=mix(c,vec3(.79,.84,.85),frost*.84);
+            float wax=0.;
+        float thickness=0.;
+        if(petal<.5&&bp_detail>.5){
+            leaf_tissue(vec2(UV.x,t),1.,VERTEX,FRONT_FACING?1.:-1.,detail_weight(length(VERTEX)),NORMAL,c,wax,thickness);
+        }
+        c=mix(c,vec3(.79,.84,.85),frost*.84);
             ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
-            ROUGHNESS=.67-.27*bp_weather.x;
-            BACKLIGHT=ALBEDO*(.27+.23*petal);
+            ROUGHNESS=.67+.46*wax-.27*bp_weather.x;
+            BACKLIGHT=ALBEDO*(.27+.23*petal+.119*thickness);
         }
         """;
     const string WovenCode="""
