@@ -3,7 +3,7 @@ engine|02|Bloom Engine|Entscheidungen zeitlich einordnen|Spieltag und Uhrzeit|Ze
 objects|03|Bloom Objects|Erreichbare Geräte ermitteln|eigene Anlagen und Typen|passendes Objekt empfehlen|Keine Eigentumswechsel
 interaction|04|Bedienung|Nächsten Arbeitsschritt erklären|Auswahl und Werkzeug|Anleitung öffnen|Keine Eingabe simulieren
 lifecycle|05|Bloom Lifecycle|Erntefenster erkennen|Alter und Reife|erntereife Beete anzeigen|Kein Überspringen von Phasen
-botany|06|Bloom Botany|Pflanzen schützen|sichtbarer Stress und Feuchte|Pflege priorisieren|Keine Änderung am Wachstum
+botany|06|Bloom Botany|Pflanzenberatung und Problemdiagnosen|sichtbarer Stress, Feuchte und Befunde je Beet|Pflege und Behandlung priorisieren|Keine Änderung am Wachstum
 genetics|07|Bloom Genetics|Elternpflanzen vergleichen|freigegebene Sorten und Eigenschaften|Kreuzung vorschlagen|Züchtung geplant
 space|08|Bloom Space|Umwege erkennen|Wege und freie Türen|Standort vorschlagen|Wegprüfung bleibt verbindlich
 resources|09|Bloom Resources|Reichweite einer Wasserreserve prüfen|Brunnen und Gießkanne|Vorrat melden|Keine Entnahme
@@ -18,14 +18,14 @@ finance|17|Bloom Finance|Zahlungsrisiko erkennen|eigene Rücklage und Raten|vor 
 analytics|17|Bloom Analytics|Tagesbilanz verstehen|abgeschlossene Berichte und Lager|Verlauf erklären|Keine rückwirkende Buchung
 workforce|18|Bloom Workforce|Transportbesetzung prüfen|Schicht und Tourenzahl|freie Arbeitskraft anzeigen|Kein Schichtwechsel
 priority|19|Arbeitsplanung|Belegte Aufträge erkennen|Auftragsliste und Ladung|Engpass melden|Kein Abbruch
-logistics|20|Bloom Logistics|Übergabe organisieren|freier Bestand, Person und Weg|geprüfte Lieferung nach Zusage|Kein Transport ohne Auftrag
+logistics|20|Bloom Logistics|Eigenständige Liefer- und Routenplanung|freier Bestand, Person, Weg und Haltbarkeit|geprüfte Tour nach Erlös, Zeit oder Weg wählen|Kein Transport ohne Auftrag
 networks|21|Bloom Networks|Gießversorgung abgleichen|Station, Speicher und Anschlüsse|Versorgungslücke erklären|Kein Schalten
-climate|22|Bloom Climate|Pflege ans Wetter anpassen|Wetter und Vorhersage|Regen einplanen|Keine Wetteränderung
+climate|22|Bloom Atmosphere|Wetterentwicklung und lokale Umweltprognosen|Wetter, Vorhersage und Bodenfeuchte je Beet|Vorsorge für Nacht und Morgen wählen|Keine Wetteränderung
 ecology|23|Bloom Ecology|Blühstreifen erhalten|Blütenangebot und Beete|Pflegezeit vorschlagen|Keine Mahd
 population|23|Bloom Population|Tierbestand beobachten|eigene Ställe und Besatz|Versorgungsbedarf melden|Keine Tiererzeugung
 health|24|Pflanzengesundheit|Krankheiten erkennen|sichtbare Symptome und Messungen|Untersuchung empfehlen|Keine Ferndiagnose
 machines|25|Geräte|Ladung abstimmen|Traglast, Korb und Karren|Transportmittel vergleichen|Keine freie Maschine
-relations|26|Beziehungen|Vorerfahrungen berücksichtigen|eigene Verhandlungen und Übergaben|vorsichtig oder verbindlich bieten|Keine fremden Erinnerungen
+relations|26|Bloom Social|Beziehungen, Vertrauen und Konflikte|eigene Verhandlungen, Übergaben und Aussprachen|vorsichtig bieten, verzeihen oder einen Beweis verlangen|Keine fremden Erinnerungen
 knowledge|27|Bloom Knowledge|Nachschlagen erleichtern|bekannte Begriffe und Hilfethemen|Lernweg empfehlen|Keine Fremddaten
 research|28|Bloom Research|Versuchsbeete vergleichen|eigene Proben und Ertrag|Vergleich vorschlagen|Keine erfundenen Versuche
 dynamics|29|Bloom Dynamics|Dorfleben und Begegnungen planen|Wetter, Ausflüge und öffentliche Wege|Tagesziel je nach Wetter wählen|Keine fiktiven Käufe oder Zahlungen
@@ -35,7 +35,7 @@ risk|32|Bloom Risk|Verluste begrenzen|Haltbarkeit, Liquidität und Kapazität|dr
 automation|33|Bloom Automation|Regeln erklären|automatische Bewässerung und Freigaben|Regelprüfung vorschlagen|Keine stillen Änderungen
 intelligence|34|Bloom Intelligence|Vorschläge koordinieren|Berechtigung, Warteschlange und Budget|native oder lokale Auswertung|Kein Systemzugriff
 validation|34|Bloom Validation|Vorschläge verifizieren|aktuelles Angebot, Regel und Auftrag|zulassen oder ablehnen|Prüfung kann nie abgeschaltet werden
-memory|35|Bloom Memory|Erfahrung gezielt abrufen|eigene Handelsereignisse|Erinnerung gewichten|Pro Hof und Haushalt getrennt
+memory|35|Bloom Memory|Langfristige Erinnerungen an Spielerentscheidungen|eigene Handelsereignisse und gewählte Varianten|Erinnerung und Gewohnheit gewichten|Pro Hof getrennt, je Haushalt und Entscheidung löschbar
 clock|36|Zeit und Buchung|Doppelaktionen verhindern|Vorgangsnummer und Zeitpunkt|abgelaufene Vorschläge verwerfen|Kein Rückdatieren
 scale|37|Simulationslast|Last begrenzen|Warteschlange, RAM und Grafikbudget|Anfrage reduzieren oder auslassen|Simulation hat Vorrang
 difficulty|38|Spielregeln|Hilfe auf Spielstil abstimmen|gewählte Regeln|Risiken erklären|Schwierigkeit bleibt Spielersache
@@ -50,3 +50,6 @@ development|44|Bloom Development Center|Erweiterungen verfolgen|Teilfunktionen u
 archive|45|Projektarchiv|Kompatibilität nachvollziehen|Versionsnummern und Prüfsummen|Lücken markieren|Keine Dateioperation im Spiel
 register|01|Funktionsregister|Abhängigkeiten finden|BP-Kennungen und Testbezüge|fehlende Einträge melden|Geplantes bleibt gesperrt
 encyclopedia|27|Bloom Encyclopedia|Pflanzenwissen verknüpfen|bekannte Arten und Begriffe|Erklärung auswählen|Nur bekannte Eigenschaften
+economy|14|Bloom Economy|Dynamische Nachfrage und regionale Marktreaktionen|Saison, Wetter, Vortagespreise und Lieferungen der Nachbarhöfe|gefragte Ware des Tages wählen|Aufschlag nur innerhalb der Standgrenze
+world|16|Bloom World|Eigenständig wirtschaftende Nachbarbetriebe|Saisonkulturen, Vortagespreise und Fruchtwechsel|nächste Kultur eines Nachbarhofs wählen|Feste Reifezeit und höchstens fünf Stück je Lieferung
+advisor|39|Bloom Advisor|Situationsabhängige Hilfestellungen|Hinweise des Hofrats, Uhrzeit und Wetter|wichtigsten Hinweis auswählen|Kein Auftrag ohne eigene Bestätigung

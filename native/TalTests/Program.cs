@@ -2,7 +2,7 @@ using Tal;
 if(args.Contains("--regen")){GardenAdviceTests.Run().GetAwaiter().GetResult();return;}
 if(args is ["--summer-garden",var sourceGarden,var targetGarden]){ShowGarden.Extend(sourceGarden,targetGarden);return;}
 if(args is ["--local-model",var modelName,var port]){ReasoningTests.External(modelName,int.Parse(port)).GetAwaiter().GetResult();return;}
-if(args.Contains("--mind")){IntelligenceTests.Run();WorldMindTests.Run();ReasoningTests.Run().GetAwaiter().GetResult();return;}
+if(args.Contains("--mind")){IntelligenceTests.Run();WorldMindTests.Run();ReasoningTests.Run().GetAwaiter().GetResult();WorldDecisionTests.Run().GetAwaiter().GetResult();return;}
 if(args.Contains("--habitat")){HabitatTests.Run();return;}
 if(args is ["--habitat-years",var horizon]){HabitatTests.Years(int.Parse(horizon));return;}
 if(args is ["--save-bench"]){SaveTrial.Run();return;}
@@ -40,6 +40,7 @@ MorningTests.Run();
 HabitatTests.Run();
 IntelligenceTests.Run();WorldMindTests.Run();
 ReasoningTests.Run().GetAwaiter().GetResult();
+WorldDecisionTests.Run().GetAwaiter().GetResult();
 LogisticsTests.Run();
 ContentTests.Run();
 BotanyTests.Run();

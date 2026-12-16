@@ -61,14 +61,14 @@ internal sealed class VillageDay:IBloomAdapter
 {
     public ActionSpec Spec {get;}=new("dynamics.outing","dynamics",Pulse.NewDay,Authority.Dispatch,
         "Freigabe der Dorfplanung","Keine Hofkosten","Ausflüge an Wetter und öffentliche Wege anpassen",
-        "Treffpunkte ändern sich bis Mitternacht","Öffentlicher Weg, Tagesgrenze, keine Käufe",["climate","households","ecology","space"]);
+        "Treffpunkte ändern sich bis Mitternacht","Öffentlicher Weg, Tagesgrenze, keine Käufe",["climate","households","ecology","space"]){Daily=true};
     public Snapshot Read(Valley v,Intention i){
         if(i.Actor!=0)return Snapshot.Refuse("Kein Zugriff.","Hofleitung erforderlich.");
         string facts=v.PublicWeather+" · Tagesplan "+(v.DayPlan?.Caption??"ortsüblicher Ablauf");
         var choices=new List<OptionNote>{new("shelter","Kurze Wege bei Regen")};
         if(v.F.Weather!="rain")choices.AddRange([new("garden","Blütenrunde am öffentlichen Wegrand"),
             new("social","Nachmittagstreffen am Gasthof"),new("fair","Längerer Marktbesuch")]);
-        return new(facts,"",facts,choices,v.LocalFocus,"Jeder Haushalt berücksichtigt seinen Vorrat und seine Termine.","Gilt bis Mitternacht.");
+        return new(facts,"",facts,choices,v.LocalFocus,"Jeder Haushalt berücksichtigt seinen Vorrat und seine Termine.","Gilt bis Mitternacht."){Settled=v.DayPlan!=null};
     }
     public Result Check(Valley v,Intention i,OptionNote o)=>new VillagePlan(v.F.Day,o.Id).Valid(v.F.Day)&&i.Actor==0?
         Result.Yes("Tagesplan geprüft."):Result.No("Unbekannter Plan.");

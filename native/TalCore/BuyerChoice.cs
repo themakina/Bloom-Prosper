@@ -66,6 +66,8 @@ public sealed partial class Valley
             var route=CustomerPath(a,stand);
             double distance=route?.Metres??0;
             int factors=97+like+age*12/100+3*demand-4*same-(int)Math.Min(14,distance*.25);
+            // Bloom Economy. The day's demand lifts a bid within the stand's ceiling only.
+            factors+=DemandPull(k,like>0,factors);
             decimal value=Euro.Round(market*factors/100);
             decimal budget=Math.Min(value,a.Wallet);
             string reason=route==null?"Kein Zugang":demand<n?"Vorrat reicht":a.Wallet<ask*n?"Etat zu klein":

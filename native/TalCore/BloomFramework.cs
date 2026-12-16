@@ -42,15 +42,30 @@ public static class BloomDirectory
 
 // An adapter is trusted game code. The text model receives only the selected facts and choice IDs.
 public sealed record ActionSpec(string Id,string Module,Pulse Trigger,Authority Right,string Requirement,string Cost,
-    string Benefit,string Risk,string Validation,IReadOnlyList<string> Depends,int Version=BloomDirectory.Protocol,int Priority=1);
+    string Benefit,string Risk,string Validation,IReadOnlyList<string> Depends,int Version=BloomDirectory.Protocol,int Priority=1)
+{
+    // The task for a local model. Without one the general instruction applies.
+    public string Brief {get;init;}="";
+    // A decision of the world for one day. It outlives the clock and binds to its own facts only.
+    public bool Daily {get;init;}
+    // The alternatives belong to the player, who may select any verified one. Offers of another party stay fixed.
+    public bool Own {get;init;}
+}
 public sealed record WorldEvent(Pulse Kind,int Actor,int Site,int Day,long Cause);
 public sealed record Intention(string Action,int Actor,int Site=0,string Item="",int Grade=0,int Count=0,
     decimal Ask=0,bool Helper=false,int Round=0,decimal Previous=0);
-public sealed record OptionNote(string Id,string Label,decimal Unit=0,decimal Total=0,double Minutes=0,double Metres=0);
+public sealed record OptionNote(string Id,string Label,decimal Unit=0,decimal Total=0,double Minutes=0,double Metres=0)
+{
+    // Stable category of an alternative for the decision memory. Empty means the id itself.
+    public string Kind {get;init;}="";
+}
 public sealed record Snapshot(string Condition,string Block,string Fingerprint,IReadOnlyList<OptionNote> Options,
     string Native,string Reason,string Next)
 {
+    // Compact verified facts for a local model, without identifiers of people or lots.
     internal string? GardenFacts {get;init;}
+    // A daily decision that already stands. Native then names the current choice.
+    internal bool Settled {get;init;}
     public static Snapshot Refuse(string reason,string next)=>new("",reason,"",[],"","",next);
 }
 public interface IBloomAdapter
@@ -78,7 +93,8 @@ public sealed class ActionDirectory
            s.Version!=BloomDirectory.Protocol||!Enum.IsDefined(s.Right)||s.Priority is <0 or >9||
            new[]{s.Requirement,s.Cost,s.Benefit,s.Risk,s.Validation}.Any(string.IsNullOrWhiteSpace)||
            s.Depends is not {Count:<=32}||s.Depends.Any(d=>d==s.Module||!BloomDirectory.Modules.ContainsKey(d))||
-           s.Depends.Distinct().Count()!=s.Depends.Count||!actions.TryAdd(s.Id,adapter))
+           s.Depends.Distinct().Count()!=s.Depends.Count||s.Brief is not {Length:<=320}||s.Brief.Any(char.IsControl)||
+           s.Daily&&(s.Right!=Authority.Dispatch||s.Trigger!=Pulse.NewDay||s.Own)||!actions.TryAdd(s.Id,adapter))
             throw new InvalidDataException("Ungültige KI-Funktion "+s.Id);
         if(!events.TryGetValue((s.Module,s.Trigger),out var entries))events[(s.Module,s.Trigger)]=entries=[];
         entries.Add(s);
@@ -87,11 +103,15 @@ public sealed class ActionDirectory
     }
     public ActionDirectory Seal(){
         foreach(var list in events.Values)list.Sort((a,b)=>a.Priority!=b.Priority?b.Priority.CompareTo(a.Priority):string.CompareOrdinal(a.Id,b.Id));
+        Daily=actions.Values.Select(a=>a.Spec).Where(s=>s.Daily).OrderByDescending(s=>s.Priority)
+            .ThenBy(s=>s.Id,StringComparer.Ordinal).ToArray();
         sealedRegistry=true;return this;
     }
+    // Decisions the world takes once per day, most important first.
+    public IReadOnlyList<ActionSpec> Daily {get;private set;}=[];
     public IEnumerable<ActionSpec> Select(string module,Pulse cause,int max=8)=>events.TryGetValue((module,cause),out var e)?
         e.Take(Math.Clamp(max,0,32)):[];
-    public IReadOnlyList<ActionSpec> In(string module)=>byModule.TryGetValue(module,out var list)?list.AsReadOnly():[];
+    public IReadOnlyList<ActionSpec> In(string module)=>byModule.TryGetValue(module,out var list)?list.AsReadOnly():(IReadOnlyList<ActionSpec>)[];
     internal IBloomAdapter? Find(string id)=>actions.GetValueOrDefault(id);
     public static ActionDirectory Standard {get;}=Build();
     static ActionDirectory Build(){
@@ -100,6 +120,8 @@ public sealed class ActionDirectory
         catalog.Register(new VillageDay());
         catalog.Register(new CarePlanner());
         FieldAdvisor.Register(catalog);
+        foreach(var adapter in new IBloomAdapter[]{new DemandPulse(),new NeighbourSeason(),new DispatchPlanner(),
+            new SiteOutlook(),new Reconciliation(),new PlantTriage(),new SituationAdvice()})catalog.Register(adapter);
         return catalog.Seal();
     }
 }
@@ -109,6 +131,8 @@ public sealed class BloomTicket
     internal readonly BloomHub Owner;
     internal readonly string Seal;
     internal bool Consumed;
+    internal ReplyKind Source=ReplyKind.Native;
+    internal string Proposal;
     public Intention Ask {get;}
     public Snapshot State {get;}
     public long Code {get;}
@@ -116,7 +140,7 @@ public sealed class BloomTicket
     public OptionNote? Pick=>State.Options.FirstOrDefault(x=>x.Id==Selected);
     public ActionSpec Spec {get;}
     internal BloomTicket(BloomHub owner,string seal,Intention ask,Snapshot snapshot,long code,ActionSpec spec){
-        Owner=owner;Seal=seal;Ask=ask;State=snapshot;Code=code;Spec=spec;Selected=snapshot.Native;
+        Owner=owner;Seal=seal;Ask=ask;State=snapshot;Code=code;Spec=spec;Selected=Proposal=snapshot.Native;
     }
     public bool Available=>!Consumed&&State.Block.Length==0;
 }
@@ -155,7 +179,10 @@ public sealed partial class BloomHub
     }
     string Stamp(ActionSpec spec,Snapshot snapshot){
         var s=world.S;
-        string raw=FormattableString.Invariant($"{world.F.Day}/{world.F.Minutes:R}/{world.Revision}/{Change}/{s.Intelligence?.Serial??0}/{s.Intelligence?.SettingsRevision??0}/{spec.Id}/{snapshot.Fingerprint}");
+        // A daily decision is asked while the day goes on. Its adapter lists every fact that binds it.
+        string raw=spec.Daily?
+            FormattableString.Invariant($"{world.F.Day}/{s.Intelligence?.SettingsRevision??0}/{spec.Id}/{snapshot.Fingerprint}"):
+            FormattableString.Invariant($"{world.F.Day}/{world.F.Minutes:R}/{world.Revision}/{Change}/{s.Intelligence?.Serial??0}/{s.Intelligence?.SettingsRevision??0}/{spec.Id}/{snapshot.Fingerprint}");
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(raw)));
     }
     public BloomTicket? Prepare(Intention ask){
@@ -163,7 +190,8 @@ public sealed partial class BloomHub
         var spec=adapter.Spec;
         var policy=world.Policy(spec.Module);
         var view=policy.CanRead?adapter.Read(world,ask):Snapshot.Refuse("Dieser Bereich ist ausgeschaltet.","Unter Bloom Intelligence den Bereich wieder einschalten.");
-        if(view.Options.Count>16||view.Options.Any(x=>!BloomDirectory.Key(x.Id))||view.Options.Select(x=>x.Id).Distinct().Count()!=view.Options.Count||
+        if(view.Options.Count>16||view.Options.Any(x=>!BloomDirectory.Key(x.Id)||x.Kind!=""&&!BloomDirectory.Key(x.Kind))||
+            view.Options.Select(x=>x.Id).Distinct().Count()!=view.Options.Count||
             view.Block==""&&view.Options.All(x=>x.Id!=view.Native))throw new InvalidDataException("Ungültige Aktionsauswahl "+spec.Id);
         view=view with{Options=Array.AsReadOnly(view.Options.ToArray())};
         long code=++serial;
@@ -190,7 +218,18 @@ public sealed partial class BloomHub
         if(!status.Ok)return status;
         var choice=ticket.State.Options.First(a=>a.Id==decision);
         var result=catalog.Find(ticket.Spec.Id)!.Execute(world,ticket.Ask,choice);
-        if(result.Ok){ticket.Consumed=true;valid.Remove(ticket.Code);}
+        if(result.Ok){
+            ticket.Consumed=true;valid.Remove(ticket.Code);
+            Record(ticket,choice);
+        }
         return result;
+    }
+    // An own decision offers alternatives. The selection is checked like the proposal itself.
+    public Result Choose(BloomTicket ticket,string decision){
+        if(!ticket.Spec.Own)return Result.No("Diese Auswahl trifft die Gegenseite.");
+        var status=Validate(ticket,decision,false);
+        if(!status.Ok)return status;
+        ticket.Selected=decision;
+        return status;
     }
 }

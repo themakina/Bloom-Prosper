@@ -39,7 +39,7 @@ public sealed partial class BloomHub
         var ids=ticket.State.Options.Select(o=>o.Id).ToArray();
         var input=ticket.Ask;
         string context;
-        if(ticket.Spec.Id is "botany.bed" or "creative.seat" or "priority.morning")context=GardenContext(ticket);
+        if(ticket.Spec.Id is "botany.bed" or "creative.seat" or "priority.morning"||ticket.Spec.Brief!="")context=GardenContext(ticket);
         else{
             var memory=input.Actor>=2&&world.Policy("relations").CanRead?world.Experience(input.Actor):null;
             var last=memory?.Recall(input.Item,world.F.Day);
@@ -53,7 +53,7 @@ public sealed partial class BloomHub
         }
         // Conservative bound on payload bytes in addition to the server's context limit.
         if(Encoding.UTF8.GetByteCount(context)>budget*2)return Fallback(ReplyKind.Budget);
-        return (service??MindService.Shared).Enqueue(new(context,ids,budget,ticket.Spec.Priority,device){Action=ticket.Spec.Id},
+        return (service??MindService.Shared).Enqueue(new(context,ids,budget,ticket.Spec.Priority,device){Action=ticket.Spec.Id,Brief=ticket.Spec.Brief},
             Session,input.Actor,native,token);
     }
     public Result ApplyAnswer(BloomTicket ticket,MindAnswer answer){
@@ -65,7 +65,8 @@ public sealed partial class BloomHub
         var policy=world.Policy(ticket.Spec.Module);
         if(answer.FromModel&&(policy.Mode<Assistance.Analysis||policy.Permission<Authority.Propose))
             return Result.No("Keine Modellfreigabe für dieses Angebot.");
-        if(policy.Mode>=Assistance.Decision&&policy.Permission==Authority.Dispatch)ticket.Selected=answer.Choice;
+        ticket.Source=answer.Kind;
+        if(policy.Mode>=Assistance.Decision&&policy.Permission==Authority.Dispatch)ticket.Selected=ticket.Proposal=answer.Choice;
         return Result.Yes(answer.Status);
     }
 }
