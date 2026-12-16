@@ -37,6 +37,10 @@ EVIDENCE.update(Chronikkern='Hofchronik im Linux-Kern',Chronikspiel='Linux-Clien
 LOG.update(Einstiegkern='Einstieg-Linux',Einstiegspiel='Einstieg-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
 EVIDENCE.update(Einstiegkern='Erster Verkauf im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
+# Cause-effect chain drought: the complete core and client runs share their own Linux log.
+LOG.update(Kettenkern='Wirkungskette-Linux',Kettenspiel='Wirkungskette-Linux')
+PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
+EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):

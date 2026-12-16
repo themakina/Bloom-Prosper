@@ -107,13 +107,13 @@ internal static class GuideCatalog
         yield return new("saving",business,"Spielstände","Fortsetzen und sichern","Prüfe den aktiven Platz vor einem Wechsel.","","Spielstände öffnen",Destination.Save);
         yield return new("night",business,"Heute Nacht","Vor dem Ausruhen",
             "Prüfe, welche Ware ausläuft und wie viel Strom die Kühlung kostet.","","Nacht prüfen",Destination.ShowNight);
+        yield return Chain(v);
         yield return new("history",business,"Einnahmen und Ausgaben","Abgerechnete Tage",
             "Beurteile die Entwicklung deines Betriebs über mehrere Tage.","","Zeitraum wählen",Destination.ShowHistory);
         var fame=v.Standing();
         yield return new("chronicle",business,"Hofchronik und Ansehen","Auszeichnungen, Jahresseiten und Stammkunden",
             $"Ansehen {fame.Points} · {fame.Title}. {fame.Honours} von {fame.Total} Auszeichnungen eingetragen. Jede Auszeichnung steht einmal mit Tag und Beleg in der Chronik. Es gibt keine Pflichtaufgaben.",
             "","Hofchronik öffnen",Destination.ShowChronicle);
-        yield return Chain(v);
         yield return new("inventory",trade,"Vorräte finden","Lagerorte und Reservierungen",
             "Suche eine Ware und prüfe, welche Menge noch frei ist.","","Vorräte öffnen",Destination.ShowInventory);
         yield return new("plans",trade,"Touren wiederholen","Liefervorlagen",
@@ -155,7 +155,7 @@ internal static class GuideCatalog
         return new("chain",business,"Wirkungskette Trockenheit","Wetter, Wasser, Ernte, Markt und Kundschaft",
             v.DryRule==0?"Die Regel „Trockenperioden“ ist aus. Das Hofbuch zeigt den Verlauf, er hat aber keine Folgen.":
             headline!=""?headline+". Das Hofbuch zeigt alle zwölf Glieder mit ihren heutigen Werten.":
-            "Zwölf Glieder von der Trockenperiode bis zur Stammkundschaft. Zurzeit wirkt keine Trockenheit.",
+            "Zwölf Glieder von der Trockenperiode bis zu den Geschäftsbeziehungen. Zurzeit wirkt keine Trockenheit.",
             "","Wirkungskette öffnen",Destination.Chain);
     }
 

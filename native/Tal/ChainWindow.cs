@@ -22,6 +22,8 @@ public partial class Hud
     ];
     string chainKey="weather";
     int chainLitres=1;
+    // Eigene Seite im Hofbuch. Die Nummern 1 bis 5 gehören Zeitvergleich, Nacht, Hofkasse, Beetvergleich und Chronik.
+    internal const int ChainTab=6;
     internal string ChainFocus=>chainKey;
     internal int ChainLitres=>chainLitres;
 
