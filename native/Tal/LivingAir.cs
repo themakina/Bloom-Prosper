@@ -78,6 +78,7 @@ internal sealed class LivingAir
         return shape.Commit();
     }
 
+    internal int Quality=>quality;
     internal void Configure(int density)=>quality=density;
     ClimateGrid? habitat;
     public void Place(Valley v)

@@ -23,6 +23,8 @@ public partial class WorldView : Node3D
     }
     Node3D? parked;
     readonly WeatherView weather=new();
+    readonly RidgeBirds sparrows=new();
+    internal int Perched=>sparrows.Count;
     readonly Landscape land=new();
     readonly DirectionalLight3D sun=new(){LightColor=new("fff0d4"),LightEnergy=1.07f,ShadowEnabled=true,DirectionalShadowMaxDistance=135};
     readonly Godot.Environment env=new(){
@@ -50,7 +52,7 @@ public partial class WorldView : Node3D
     public void Build(Valley v){
         valley=v;
         AddChild(sun);AddChild(new WorldEnvironment{Environment=env});AddChild(Eye);Eye.Current=true;
-        AddChild(land);land.Build(v.S.Seed);AddChild(centre);centre.Build(v);AddChild(weather);weather.Build(Eye);weather.MakeSwifts();life.Build(this);
+        AddChild(land);land.Build(v.S.Seed);AddChild(centre);centre.Build(v);AddChild(weather);weather.Build(Eye);weather.MakeSwifts();life.Build(this);sparrows.Build(this);
         foreach(var a in v.S.People){
             var person=new Person();AddChild(person);person.Build(a.Id==0?v.S.Male:a.Id is 3 or 5,a.Id);
             people.Add(person);
@@ -325,7 +327,7 @@ public partial class WorldView : Node3D
             if(lamp.Kind is "lamp" or "lantern" && view[lamp.Id].model.GetNodeOrNull<OmniLight3D>("Light") is {} light)
                 streetLights.Add((light,lamp.Owner==1,lamp.Id));
         lightsDirty=true;
-        life.Place(v);
+        life.Place(v);sparrows.Place(v,view);
         signals.Finish();
         seen=v.Revision;
     }
@@ -346,6 +348,7 @@ public partial class WorldView : Node3D
         PollPanorama();
         float colour=Illuminate(v,day,paused?0:dt);
         life.Show(v.F.Season,v.F.Weather,colour);
+        sparrows.Show(life.Quality,v.F.Season,v.F.Weather,colour,clock);
         weather.Fly(paused?0:dt,v.F.Weather,v.F.Season,colour);
         Architecture.CottageDaylight(colour);
         centre.ShowHall(v,Eye.Position,Look,colour,dt,people[0]);

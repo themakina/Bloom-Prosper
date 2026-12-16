@@ -76,8 +76,8 @@ public static partial class Architecture
             bool brick=form==HouseForm.BrickGable,solar=form==HouseForm.Retrofit;
             float w=inn?7.04f:small?5.03f:brick?4.92f:5.12f;
             float d=small?3.51f:inn?4.19f:4.49f;
-            float eave=inn?5.39f:brick?3.86f:solar?3.43f:2.79f;
-            float rise=inn?2.36f:brick?2.61f:solar?1.84f:1.75f;
+            float eave=inn?InnEave:brick?3.86f:solar?3.43f:HutEave;
+            float rise=inn?InnRise:brick?2.61f:solar?1.84f:HutRise;
             Color wall=new(new[]{"e9dfc9","ede3d6","d9d3ba","f0e2b9","dde1db"}[k]);
             Color accent=new(new[]{"31544d","554b40","3e5261","7a3d37","516049"}[k]);
             Color clay=new((solar?new[]{"474a4a","673b30","414041","815242","545557"}:
@@ -194,7 +194,7 @@ public static partial class Architecture
                 }
             }
             Face(0,0,brick?1:0);
-            float roofW=brick?5.61f:inn?7.738f:5.747f,roofD=small?4.455f:5.468f;
+            float roofW=brick?5.61f:inn?InnSpan:HutSpan,roofD=small?4.455f:5.468f;
             Roof(roofW,roofD,eave,rise,clay,patina:small||brick,slate:small);
             if(solar)Collector(eave,rise,roofD/2);
             if(inn){

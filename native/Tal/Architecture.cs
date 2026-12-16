@@ -259,11 +259,11 @@ public static partial class Architecture
                 }
             }
             int beginning=surfaces[shell].indices.Count;
-            int caps=(int)Math.Ceiling(w/.43f);
-            float top=eave+rise+.035f;
+            int caps=(int)Math.Ceiling(w/CapLength);
+            float top=eave+rise+CapLift;
             for(int i=0;i<caps;i++){
                 float x=-a+i*w/caps;
-                Turn(new(x,top,0),new(x+w/caps,top,0),.109f,.091f,Vary(colour),shell,10);
+                Turn(new(x,top,0),new(x+w/caps,top,0),CapStart,CapEnd,Vary(colour),shell,10);
             }
             var roof=surfaces[shell];
             // The ridge stays intact across both roof pitches at every distance.

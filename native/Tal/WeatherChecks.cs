@@ -112,16 +112,26 @@ public partial class Main
             preferences.Select((int)VisualSettings.Key.Particles,i);
             World.ApplyVisuals(preferences);World.Display(V,.1f,false);
             measures[i]=World.AirDetails;
+            Must(i==0?World.Perched==0:World.Perched>0,"Sperlinge am Dachfirst");
             Must(i==0?measures[i]==0:measures[i]>measures[i-1],"Dichte der Umgebungsdetails");
         }
         Must(before.SequenceEqual(ValleyStore.Encode(V)),"Partikeldichte veränderte Verlauf");
         V.F.Weather="rain";
         World.Display(V,.4f,false);
         var worker=World.Actor(V.Player);
-        Must(worker.WetJacket&&World.AirDetails==0,"Wetterschutz und Insektenflug");
+        Must(worker.WetJacket&&World.AirDetails==0&&World.Perched==0,"Wetterschutz und Insektenflug");
         V.F.Weather="sun";
         World.ApplyVisuals(Graphics);World.Display(V,.2f,false);
         Must(!worker.WetJacket,"Regenjacke bei Sonne");
+        foreach(bool inn in new[]{true,false})foreach(int side in new[]{1,-1}){
+            for(int i=0;i<600;i++){
+                var pose=RidgeBirds.Pose(inn,side,.37f,i*.079f,out float flap);
+                var tile=Architecture.Perch(inn,pose.Origin.X);
+                Must(pose.IsFinite()&&pose.Origin.Y>=tile.Y-.0001f&&flap is >=0 and <=1,"Firstkontakt");
+                if(flap==0)Must(pose.Origin.DistanceTo(tile)<.001f,"Sperling schwebt");
+            }
+        }
+        GD.Print("OK SPERLINGE · Hof und Gasthaus, Firstkontakt, Flug und Regenpause");
         float maxError=0;
         int gestures=0;
         foreach(var name in new[]{"mow","prune","nurse","hoe","fill","water","store","hen_water"}){
