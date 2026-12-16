@@ -263,7 +263,7 @@ public static class Lanes
     const string RoadShader = """
         shader_type spatial;
         render_mode diffuse_burley;
-        """+WindField.Imprint+"""
+        """+WindField.Imprint+"\n"+WaterLight.Code+"\n"+GardenReflection.Cast+"""
         uniform sampler2D pebbles : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D living_soil : filter_linear,repeat_disable;
         uniform bool paving = false;
@@ -273,13 +273,18 @@ public static class Lanes
         uniform sampler2D flags_rough : repeat_enable,filter_linear_mipmap;
         uniform sampler2D flags_occlusion : repeat_enable,filter_linear_mipmap;
         uniform sampler2D flags_relief : repeat_enable,filter_linear_mipmap;
-        global uniform vec4 bp_weather;
-        global uniform vec4 bp_wind;
         uniform float moisture = 0.;
         uniform sampler2D road_colour : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D road_normal : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D road_rough : repeat_enable, filter_linear_mipmap;
         varying vec2 ground;
+        float depression(vec2 p){
+            vec2 grid=floor(p);
+            vec2 t=fract(p);
+            t=t*t*(3.-2.*t);
+            vec4 bed=fract(sin(dot(grid,vec2(57.21,86.33))+vec4(0.,57.21,86.33,143.54))*7541.71);
+            return mix(mix(bed.x,bed.y,t.x),mix(bed.z,bed.w,t.x),t.y);
+        }
         void vertex() {
             vec2 p=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;
             vec2 drift=.014*sin(p.yx*6.8+p*3.1)+.009*sin(p*16.1-p.yx*8.6);
@@ -348,11 +353,19 @@ public static class Lanes
             }
             float chip=step(UV.y,-.5);
             c*=mix(vec3(1.),COLOR.rgb,chip);
-            float pool=smoothstep(.65,1.,moisture)*smoothstep(.44,.62,dust.r+sin(ground.y*4.6+sin(ground.x*5.8))*.082);
+            // Water fills shallow hollows before covering the crowns. The same
+            // surface remains visible as it drains, even when the camera moves.
+            float pool=0.;
+            float depth=0.;
+            if(moisture>.39){
+                float basin=.69*depression(ground*1.72)+.23*depression(ground*4.43)+.08*gravel.r;
+                depth=basin-(.945-.45*moisture)+.046*groove;
+                pool=smoothstep(.39,.73,moisture)*smoothstep(-.013,.064,depth);
+            }
             float incline=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
             pool*=smoothstep(.96,.998,incline)*(1.-bp_weather.z)*(1.-chip);
-            if(paving)pool*=1.-.77*max(0.,UV.y);
-            if(square)pool*=.15+.85*groove;
+            if(paving)pool*=1.-.55*max(0.,UV.y);
+            if(square)pool*=.35+.65*groove;
             if(pool>.01&&bp_weather.y>.01){
                 vec2 d=fract(ground*2.76)-.5;
                 float age=fract(bp_wind.w*1.53+dust.g*4.17);
@@ -361,12 +374,24 @@ public static class Lanes
             }
             c*=1.-moisture*((paving||square)?.17:.29);
             c=mix(c,vec3(.786,.813,.84),bp_weather.z*smoothstep(.32,.61,dust.r+.15*gravel.r)*.86);
-            c=mix(c,vec3(.239,.34,.385),pool*.42);
+            c*=1.-.19*pool;
             if(length(VERTEX)<22.&&(moisture>.35||bp_weather.z>.01)){
                 float mark=print_mask(ground,bp_wind.w)*(1.-smoothstep(13.,22.,length(VERTEX)));
                 c*=1.-mark*max(smoothstep(.35,.78,moisture)*.39,bp_weather.z*.49);
                 pool*=1.-.86*mark;
                 grit=mix(grit,.44,mark);
+            }
+            if(pool>.004&&bp_reflections>.5){
+                vec3 surface=(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz;
+                vec3 look=mat3(INV_VIEW_MATRIX)*VIEW;
+                vec3 n=normalize(vec3(.066*slope.x,1.,-.066*slope.y));
+                vec3 ray=reflect(-look,n);
+                float fresnel=pow(1.-clamp(dot(n,look),0.,1.),4.);
+                vec3 sky=atmosphere(ray);
+                if(length(VERTEX)<39.)sky=garden_mirror(surface,ray,sky);
+                float reflection=pool*(.21+.53*fresnel+.25*smoothstep(.02,.24,depth));
+                EMISSION=(OUTPUT_IS_SRGB?sky:pow(sky,vec3(2.2)))*reflection;
+                c*=1.-.69*reflection;
             }
             ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
             SPECULAR=.125+.12*moisture+.22*pool;
@@ -415,6 +440,7 @@ public static class Lanes
         }
         var mat=new ShaderMaterial{Shader=new Shader{Code=RoadShader}};
         WindField.BindGround(mat);
+        GardenReflection.Bind(mat);
         Haven.Get("Stein","Kies").Bind(mat,"road");
         Haven.Get("Stein","Boden").Bind(mat,"flags");
         mat.SetShaderParameter("moisture",wet);

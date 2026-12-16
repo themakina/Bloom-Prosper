@@ -32,7 +32,7 @@ public partial class Person
 
     // A material index in vertex alpha keeps one surface per articulated
     // body part. Local coordinates hold the weave still when the arms swing.
-    enum Finish { Plain, Cotton, Denim, Hide, Rubber, Wax, Enamel, CopperAlloy, Steelwork, Skin, Hair, Eye, Willow }
+    enum Finish { Plain, Cotton, Denim, Hide, Rubber, Wax, Enamel, CopperAlloy, Steelwork, Skin, Hair, Eye, Willow, Wood }
     sealed partial class Skin
     {
         // A continuous double-thickness strap. The normal turns around the
@@ -67,13 +67,13 @@ public partial class Person
         Color Paint(string code){
             var kind=code switch {
                 Copper or "d2a158" or "8d602b" or "966130" or "b38853"=>Finish.CopperAlloy,
-                Steel or "95aaa1" or "55595a" or "c4cbc6" or "9faeb0" or "898e8e"=>Finish.Steelwork,
+                Steel or "34534d" or "6f8980" or "95aaa1" or "55595a" or "c4cbc6" or "9faeb0" or "898e8e"=>Finish.Steelwork,
                 "118678" or "153e39" or "28766b" or "3c5653" or "1a6466"=>Finish.Enamel,
                 "ac7048" or "ce906e" or "864f38" or "e0ac85" or "aa6f57"=>Finish.Skin,
                 "362519" or "9a6840" or "281f1b" or "5d3c27"=>Finish.Hair,
                 "393229" or "e8dace" or "506150" or "67472f" or "272524" or "fff8eb"=>Finish.Eye,
                 Leather or "ac7949" or "955d37" or "935e39" or "bd8e66" or "b88550" or "b47f50" or "a77548" or "996142" or "553b2b"=>Finish.Hide,
-                Sole=>Finish.Rubber,
+                Sole or "282c29"=>Finish.Rubber,
                 "605247" or "354958" or "84725b" or "567084"=>Finish.Denim,
                 "d6a039" or "37736a" or "446675" or "b76439" or "2b474c"=>Finish.Wax,
                 Thread or "234452" or "19786f" or "437589" or "df6243" or "246561" or
@@ -95,6 +95,12 @@ public partial class Person
         uniform sampler2D denim_colour : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D denim_normal : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D denim_rough : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D wood_colour : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D wood_normal : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D wood_rough : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D cotton_colour : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D cotton_normal : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D cotton_rough : repeat_enable,filter_linear_mipmap;
         uniform sampler2D steel_colour : repeat_enable,filter_linear_mipmap;
         uniform sampler2D steel_normal : repeat_enable,filter_linear_mipmap;
         uniform sampler2D steel_rough : repeat_enable,filter_linear_mipmap;
@@ -138,11 +144,11 @@ public partial class Person
                 NORMAL=normalize(NORMAL+VIEW_MATRIX[1].xyz*(lint+.068*bends*close));
                 if(micro>.01){
                     vec2 weave_uv=uv*1.35+vec2(.11*local.z,.009*bends*close);
-                    vec3 fibre=texture(denim_colour,weave_uv).rgb;
+                    vec3 fibre=type==1?texture(cotton_colour,weave_uv*3.1).rgb*.642:texture(denim_colour,weave_uv).rgb;
                     float yarn=(dot(fibre,vec3(.29,.57,.14))-.421)*micro;
                     ink*=1.+clamp(yarn*(type==2?1.17:.66),-.26,.22);
-                    rough=clamp(rough+.14*micro*(texture(denim_rough,weave_uv).r-.65),.23,.99);
-                    NORMAL=surface_normal(VERTEX,NORMAL,weave_uv,texture(denim_normal,weave_uv).rg*2.-1.,micro*(type==5?.16:.47));
+                    rough=clamp(rough+.14*micro*((type==1?texture(cotton_rough,weave_uv*3.1).r:texture(denim_rough,weave_uv).r)-.65),.23,.99);
+                    NORMAL=surface_normal(VERTEX,NORMAL,weave_uv,(type==1?texture(cotton_normal,weave_uv*3.1).rg:texture(denim_normal,weave_uv).rg)*2.-1.,micro*(type==5?.16:.47));
                 }
                 scatter=.038;
             }else if(type==3||type==4){
@@ -194,6 +200,14 @@ public partial class Person
                 float cane=cos(339.*uv.x+3.*sin(197.*uv.y));
                 ink*=1.+.11*cane*fine-.21*drops;
                 rough=.762-.22*drops;
+                }else if(type==13){
+                    vec2 board=vec2(local.z+.819*local.x,local.y+.193*local.x)*1.41;
+                    vec3 grain=texture(wood_colour,board).rgb;
+                    float water=bp_weather.x*(.47+.53*top);
+                    ink*=mix(vec3(1.),clamp(grain/vec3(.417,.383,.341),vec3(.36),vec3(1.43)),.87*micro);
+                    ink*=1.-.221*water;
+                    rough=.46+.44*texture(wood_rough,board).r-.27*water;
+                    NORMAL=surface_normal(VERTEX,NORMAL,board,texture(wood_normal,board).rg*2.-1.,.61*micro);
             }
             if(soil_load>.001 && micro>.001 && type>=1 && type<=5){
                     float ankle=type==4?1.:1.-smoothstep(-.075,.064,local.y);
@@ -217,6 +231,8 @@ public partial class Person
         }
         """}};
         Haven.Get("Textil","Kleidung").Bind(cloth,"denim");
+        Haven.Get("Textil").Bind(cloth,"cotton");
+        Haven.Get("Holz").Bind(cloth,"wood");
         cloth.SetShaderParameter("earth_colour",Haven.Get("Erde").Colour);
         Haven.Get("Metall").Bind(cloth,"steel");
         return cloth;

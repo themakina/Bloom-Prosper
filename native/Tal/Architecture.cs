@@ -88,6 +88,7 @@ public static partial class Architecture
         public readonly List<Vector2> uv=[];
         public readonly List<Color> color=[];
         public readonly List<int> indices=[],far=[],silhouette=[];
+        public readonly List<(int Start,int End)> closeOnly=[];
         public void Add(Vector3 p,Vector3 n,Vector2 u,Color c){
             position.Add(p);normal.Add(n);uv.Add(u);color.Add(c);
         }
@@ -101,6 +102,14 @@ public static partial class Architecture
             a[(int)Mesh.ArrayType.Index]=indices.ToArray();
             if(coatings.ContainsKey(coat)||coat is Coat.Glass or Coat.Pane or Coat.Terracotta)
                 a[(int)Mesh.ArrayType.Tangent]=SurfaceSet.Frames(position,normal,uv,indices);
+            if(closeOnly.Count>0&&far.Count==0){
+                int i=0;
+                foreach(var (start,end) in closeOnly){
+                    for(;i<start;i++)far.Add(indices[i]);
+                    i=end;
+                }
+                for(;i<indices.Count;i++)far.Add(indices[i]);
+            }
             using var lods=new Godot.Collections.Dictionary();
             if(far.Count>0&&far.Count<indices.Count)lods[.011f]=far.ToArray();
             if(silhouette.Count>0&&silhouette.Count<far.Count)lods[.024f]=silhouette.ToArray();
@@ -422,7 +431,7 @@ public static partial class Architecture
                 float angle=i*2.39f;
                 var p=new Vector3(x,.334f,z);
                 var dir=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle));
-                Leaf(p,p+dir*Rand(.135f,.208f)+Y*Rand(.063f,.29f),.049f,Vary(new Color("596f37")));
+                Lamina(p,p+dir*Rand(.135f,.208f)+Y*Rand(.063f,.29f),Y+dir*.43f,.049f,Vary(new Color("596f37")),false);
                 if(i%2==0){
                     var tip=p+dir*.125f+Y*Rand(.168f,.351f);
                     Beam(p,tip,.009f,.009f,new Color("688140"));
@@ -445,11 +454,12 @@ public static partial class Architecture
                     Beam(last,p,.011f,.011f,baseColour);
                     for(int side=-1;side<=1;side+=2){
                         var tint=Vary(i==1?new Color("799144"):baseColour,.19f);
-                        Leaf(p,p+new Vector3(side*Rand(.046f,.119f),Rand(-.101f,.056f),Rand(.023f,.047f)),.043f,tint);
+                        Lamina(p,p+new Vector3(side*Rand(.046f,.119f),Rand(-.101f,.056f),Rand(.023f,.047f)),Z+Y*.42f,.043f,tint,false);
                     }
                     if(i==1||i==3&&j%2==0){
                         var flower=p+new Vector3(.027f*MathF.Cos(j),.061f*MathF.Sin(j*5.13f),.063f);
-                        Blossom(flower,.052f,Vary(petals),j*1.56f+i);
+                        Beam(p,flower,.005f,.005f,baseColour);
+                        Coneflower(flower,(Z+Y*.317f).Normalized(),.052f,Vary(petals),7,j*1.56f+i);
                     }
                     last=p;
                 }

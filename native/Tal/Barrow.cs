@@ -114,9 +114,9 @@ public partial class Person
     public static Node3D ParkedBarrow()
     {
         if(cartMesh==null||rimMesh==null){
-            var surface=new StandardMaterial3D{VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,Roughness=.86f};
-            var timber=new Skin();timber.Tub();cartMesh=timber.Bake(surface);
-            var tyreSkin=new Skin();tyreSkin.Tyre();rimMesh=tyreSkin.Bake(surface);
+            var surface=wool??=Tailoring();
+            var timber=new Skin{Surface=Finish.Wood};timber.Tub();cartMesh=timber.Bake(surface);
+            var tyreSkin=new Skin{Surface=Finish.Steelwork};tyreSkin.Tyre();rimMesh=tyreSkin.Bake(surface);
         }
         var model=new Node3D{Name="Schubkarre"};
         model.AddChild(new MeshInstance3D{Name="Mulde",Mesh=cartMesh});

@@ -85,7 +85,18 @@ public static partial class Architecture
                 float a=wide?ex:ez;
                 Face(wide?0:i==1?ex:-ex,wide?front?ez:-ez:0,i);
                 float y=eave+(gable?rise*(1-a/(small?2.2275f:2.734f))-.023f:.35f);
-                Panel(coat,wall,Z,new(-a,.31f,0),new(a,.31f,0),new(a,y,0),new(-a,y,0),.82f);
+                if(small){
+                    int rows=(int)Math.Ceiling((y-.31f)/.167f);
+                    float h=(y-.31f)/rows;
+                    for(int row=0;row<rows;row++){
+                        float baseY=.31f+row*h;
+                        var timber=Tone(wall,.892f+.085f*MathF.Sin(row*2.813f+i));
+                        Panel(coat,timber,Z,new(-a,baseY,.027f),new(a,baseY,.027f),
+                            new(a,baseY+h,0),new(-a,baseY+h,0),.97f);
+                        Panel(coat,Tone(timber,.46f),-Y,new(-a,baseY,0),new(a,baseY,0),
+                            new(a,baseY,.027f),new(-a,baseY,.027f));
+                    }
+                }else Panel(coat,wall,Z,new(-a,.31f,0),new(a,.31f,0),new(a,y,0),new(-a,y,0),.82f);
                 if(gable){
                     Panel(coat,wall,Z,new(-a,y,0),new(a,y,0),new(0,eave+rise-.02f,0));
                     if(brick){
@@ -101,9 +112,11 @@ public static partial class Architecture
                     foreach(float m in new[]{-1f,1f}){
                         float x=a*.555f*m;
                         Glazing(x,3.54f,1.025f,1.337f,2);
-                        Box(x,4.997f,.045f,1.254f,.122f,.157f,chalk,Coat.Lime);
+                        Reveal(x,3.54f,1.025f,1.337f,accent,front);
                         Glazing(x,.622f,wide?1.94f:1.384f,1.697f,3);
                         if(front){
+                            Reveal(x,.622f,1.94f,1.697f,accent,false);
+                            Balcony(x,flowers);
                             Awning(x,accent);
                             Box(x,.563f,.219f,1.922f,.215f,.376f,graphite,Coat.Iron);
                             Garland(x,.732f,.388f,1.91f,.414f,flowers);
@@ -120,7 +133,10 @@ public static partial class Architecture
                             float x=at*m;
                             if(small){
                                 Glazing(x,.924f,1.085f,1.262f,2);
-                                Box(x,1.845f,.14f,1.089f,.036f,.056f,graphite,Coat.Iron);
+                                Box(x,1.845f,.14f,1.089f,.036f,.056f,chalk,Coat.Joinery);
+                                Box(x,1.559f,.14f,.041f,1.292f,.051f,chalk,Coat.Joinery);
+                                foreach(int side in new[]{-1,1})
+                                    Box(x+.579f*side,1.553f,.082f,.094f,1.337f,.139f,chalk,Coat.Joinery);
                                 foreach(int j in new[]{-1,1}){
                                     Box(x+.791f*j,1.562f,.048f,.31f,1.335f,.079f,accent);
                                     for(int slat=0;slat<13;slat++)Box(x+.791f*j,1.022f+slat*.09f,.087f,.264f,.06f,.045f,Vary(accent));
@@ -129,7 +145,8 @@ public static partial class Architecture
                                 Glazing(x,.946f,.984f,1.241f,2);
                                 Box(x,1.813f,.137f,.974f,.036f,.054f,concrete,Coat.Iron);
                             }else Glazing(x,.692f,1.327f,1.493f,3);
-                            if(brick)Box(x,2.319f,.035f,1.23f,.16f,.127f,new("e4cdaf"),Coat.Mineral);
+                            if(brick)Reveal(x,.946f,.984f,1.241f,accent,true);
+                            else if(!small)Reveal(x,.692f,1.327f,1.493f,accent,false);
                             if(small||brick){
                                 Box(x,.821f,.215f,1.149f,.161f,.28f,accent,Coat.Iron);
                                 Garland(x,.931f,.333f,1.095f,.314f,flowers);
@@ -155,7 +172,11 @@ public static partial class Architecture
                 if(inn&&i==3)Trellis(0,4.611f,.134f);
                 if(front){
                     if(small||inn)Mouldings(2*a,eave,accent,small);
-                    Entry(accent,inn,small);
+                    Entry(small?new("634737"):accent,inn,small);
+                    if(small||inn||brick){
+                        Climber(a-.234f,inn?4.94f:eave-.13f,-1,small?new("fff2e4"):flowers);
+                        if(inn)Climber(-a+.24f,4.01f,1,new("d77b89"));
+                    }
                     if(!inn)GardenPot(-a+.434f,.41f,flowers);
                 }
             }
@@ -197,13 +218,6 @@ public static partial class Architecture
                 }
             }
             Box(-.779f,1.78f,.036f,.27f,.239f,.064f,new("244865"),Coat.Iron);
-        }
-        void Awning(float x,Color stripe){
-            for(int j=-7;j<=7;j++){
-                var c=j%2==0?stripe:chalk;
-                Prism(new(x+j*.154f,2.442f,.432f),X*.077f,new(0,-.139f,.404f),new(0,.019f,.007f),c,Coat.Lime);
-                Box(x+j*.154f,2.246f,.827f,.154f,.133f,.045f,c,Coat.Lime);
-            }
         }
         // Flush roof panels are an architectural detail of a neighbour's home.
         void Collector(float h,float rise,float edge){
