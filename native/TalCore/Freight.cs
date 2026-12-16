@@ -46,7 +46,7 @@ public sealed partial class Valley
     };
     public int DoorPremium(int id,string k)=>Favorite(id,k)?18:4;
     public int Uncommitted(Lot l){
-        if(l.HeldSince>0||Carried(l.Id))return 0;
+        if(l.HeldSince>0||Carried(l.Id)||CrewCarries(l.Id))return 0;
         int inUse=Trip?.Lines.Where(x=>x.Lot==l.Id).Sum(x=>x.N)??0;
         return l.N-inUse-(Player.Dispatch?.Count(x=>x==l.Id)??0)-(Helper.Dispatch?.Count(x=>x==l.Id)??0);
     }

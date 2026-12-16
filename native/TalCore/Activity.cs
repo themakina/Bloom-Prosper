@@ -121,6 +121,7 @@ public sealed partial class Valley
         if(!at.Inside&&(tool!="walk"||!Hall.Contains(at)))return No("Außerhalb der Region.");
         var obj=At(at);
         if(obj?.Kind=="apple")tool=tool switch{"harvest"=>"pick","water"=>"roots",_=>tool};
+        if(StaffClaim(tool,obj,jobs) is {} claim)return No(claim);
         TaskOrder job;
         switch(tool){
             case "mow":case "prune":case "nurse":
@@ -451,6 +452,7 @@ public sealed partial class Valley
                 if(person==Helper&&!HelperPresent||person==Player&&asleep)continue;
                 Step(person,dt);
             }
+            StepCrew(dt);
             double clock=F.Minutes;
             F.Minutes+=dt*ClockRate;F.Played+=dt;
             VillageShoppingBetween(clock,F.Minutes);
@@ -551,6 +553,7 @@ public sealed partial class Valley
         return CloseDate(false);
     }
     Result CloseDate(bool midnight){
+        StaffNight();
         int season=F.Season;
         var wasteAtHome=GatherWaste();
         CoolAtDusk();

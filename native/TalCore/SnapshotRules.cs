@@ -93,6 +93,7 @@ internal static class SnapshotRules
                 a.Dispatch=valley.Allocate(sale.K,sale.Q,sale.Units);
         Require(s.Disconnected==null||s.Disconnected.All(i=>valley.By(i) is {} site&&Valley.ControlFor(site)!=null),"Schaltzustände");
         Require(valley.ValidRetail(),"Fachmarkt, Ladung oder Einkaufsbeleg");
+        Require(valley.ValidStaff(),"Personal, Schicht oder Lohnzettel");
         Require(s.Intelligence==null||s.Intelligence.Valid(s),"Bloom Intelligence, Rechte oder Verhandlungsverlauf");
         ValidatePeople(valley, original, sites);
         return valley;
