@@ -36,6 +36,7 @@ internal sealed class WindField
         material.SetShaderParameter("habitat",Map());
     }
 
+    readonly SurfaceHistory finishes=new();
     public void Begin(Valley v,float time)
     {
         var wind=v.Airflow;
@@ -48,6 +49,7 @@ internal sealed class WindField
         sampling=rebuild||time>=next;
         if(!sampling)return;
         next=time+.108f;
+        finishes.Observe(v);
         if(rebuild){
             direction=wind.Sector;
             var flow=Wind.InSector(direction);

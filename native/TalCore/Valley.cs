@@ -34,6 +34,10 @@ public sealed record Spec(string Name,int Width,int Depth,decimal Price,string B
 }
 public sealed partial record Site(int Id,string Kind,Cell At,int Dir,int Owner)
 {
+    // Zero denotes a legacy site or the founding day. New work is
+    // stamped by the simulation, never by a draft supplied by the UI.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int BuiltDay {get;init;}
+    public int StandingDays(int day)=>Math.Max(0,day-Math.Max(1,BuiltDay));
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Extension {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Pavers {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Cultivar {get;init;}
@@ -324,9 +328,10 @@ public sealed partial class Valley
         return Yes(moving!=0?$"{obj.Spec.Name} versetzt":$"{obj.Spec.Name} aufgebaut   ·   −{Euro.Show(cost)}");
     }
     // Turnkey construction and the last manual operation activate the same facilities.
+    int ConstructionDay=>F.Day>1?F.Day:0;
     void Install(Site obj,Site? old){
         string kind=obj.Kind;
-        S.Sites.Add(obj);
+        S.Sites.Add(obj with{BuiltDay=old?.BuiltDay??ConstructionDay});
         if(kind=="pump"&&old==null)S.Water.Program=new(ServicedAt:S.Water.Pumped);
         if(kind=="pond"&&old==null)Waters.Pools.Add(new(){Id=obj.Id});
         if(kind=="coop"&&old==null)S.Flocks.Add(new(){Id=obj.Id});

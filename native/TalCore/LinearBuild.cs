@@ -71,7 +71,7 @@ public sealed partial class Valley
         if (!Euro.Valid(F.Log.Cost + price)) return No("Der heutige Buchungsrahmen ist ausgeschöpft.");
 
         added = stroke.Where(fresh.Contains)
-            .Select((c, i) => new Site(F.Next + i, kind, c, dir, 0){Pavers=pavers}).ToArray();
+            .Select((c, i) => new Site(F.Next + i, kind, c, dir, 0){Pavers=pavers,BuiltDay=ConstructionDay}).ToArray();
         if (fence)
         {
             // Validate a single prospective map. Several individually legal pieces

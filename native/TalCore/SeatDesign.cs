@@ -242,6 +242,7 @@ public sealed partial class Valley
             default:return null;
         }
         if(F.Next<1||(long)F.Next+parts.Count>=1_000_000_000)return null;
+        for(int i=0;i<parts.Count;i++)parts[i]=parts[i] with{BuiltDay=ConstructionDay};
         var footprint=new HashSet<Cell>();
         foreach(var part in parts){
             if(part.Cells().Any(p=>!footprint.Add(p))||!CheckSite(part).Ok)return null;

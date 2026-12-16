@@ -198,6 +198,23 @@ public partial class Main
         GD.Print("OK SOCKEL · Stufe und Fundament am gedrehten Gewächshaus, Auslauf, Versetzen und Entfernen");
     }
 
+    void MaterialAgeChecks(){
+        var copy=ValleyStore.Decode(ValleyStore.Encode(V));
+        var added=copy.S.Sites.Where(t=>t.Kind=="terrace").MaxBy(t=>t.Id)!;
+        Must(added.BuiltDay==copy.F.Day&&SurfaceHistory.Trace(copy,added).R==0&&
+            SurfaceHistory.Trace(copy,copy.Home).R>.11f,"Baualter bei Bestand und neuem Sitzplatz");
+        Must(copy.Finish().Ok&&SurfaceHistory.Trace(copy,added).R>0,"Alter nach Tageswechsel");
+        var lamp=copy.S.Sites.MaxBy(t=>t.Id)!;
+        Must(lamp.Kind=="lamp"&&copy.Build("lamp",lamp.At,lamp.Dir,lamp.Id).Ok&&
+            copy.By(lamp.Id)!.StandingDays(copy.F.Day)==1,"Standzeit beim Versetzen");
+        int idx=copy.S.Sites.FindIndex(t=>t.Id==added.Id);
+        copy.S.Sites[idx]=added with{BuiltDay=copy.F.Day+1};
+        bool rejected=false;
+        try{ValleyStore.Encode(copy);}catch(InvalidDataException){rejected=true;}
+        Must(rejected,"Baujahr in der Zukunft");
+        GD.Print("OK BAUALTER · Bestand, Neubau, Tageswechsel, Versetzen und Prüfung des Bautages");
+    }
+
     // Identical farm, starting level and work phase. Only the player's
     // requested volume changes. Both previews must survive cancellation.
     void MeasuredFlowChecks(){
@@ -469,6 +486,7 @@ public partial class Main
         Hit("Sitzplatz bauen");yield return 0;
         Must(Panel==""&&World.SeatModels==0&&V.F.Money==cash-62&&
             ValleyStore.Decode(ValleyStore.Encode(V)).S.Sites.Count(x=>x.Kind=="terrace")==2,"Entwurf übernommen");
+        MaterialAgeChecks();
         GD.Print("OK SITZPLATZ · drei geprüfte 3D-Entwürfe, Preisgrenze, Lagewechsel, Abbruch, Bau und Laden");
         LoadWorld(Valley.Create(263));yield return 0;
         Must(V.Area("hoe",new(0,0),new(4,0)).Ok,"Drei Beete");Drain();

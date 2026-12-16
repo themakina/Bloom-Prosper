@@ -136,7 +136,7 @@ public sealed partial class Valley
         var check=CheckSite(design);
         if(!check.Ok)return check;
         if(F.Next>=999_999_999)return Result.No("Keine freien Objektnummern mehr.");
-        var yard=design with{Id=F.Next++,Kind="yard",BuildAs=design.Kind};
+        var yard=design with{Id=F.Next++,Kind="yard",BuildAs=design.Kind,BuiltDay=ConstructionDay};
         S.Sites.Add(yard);
         (Retail().Works??=[]).Add(yard.Id,new());
         Rebuild();

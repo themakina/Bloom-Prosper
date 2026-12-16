@@ -66,7 +66,8 @@ internal static class SnapshotRules
         var occupied = new HashSet<Cell>();
         foreach (var site in s.Sites)
         {
-            Require(site.At.Inside && site.ValidBays && site.Id > 0 && site.Id < f.Next && site.Dir is >= 0 and <= 3 &&
+            Require(site.BuiltDay>=0&&site.BuiltDay<=f.Day&&(site.BuiltDay==0||site.Owner==0)&&
+                site.At.Inside && site.ValidBays && site.Id > 0 && site.Id < f.Next && site.Dir is >= 0 and <= 3 &&
                     (site.Id < original.F.Next || site==extra || site.Owner == 0 &&
                     (site.Kind is "bed" or "yard" or "pot" || Spec.Buildable.Contains(site.Kind))), "Bauobjekt");
             if(site.Angled||site.Rows>1||site.Kind=="yard")
