@@ -15,6 +15,7 @@ public partial class Hud
     static readonly string[] guideTabs=["Anleitung","Lernwege","Begriffe","Unterstützung","Wissen","Hofrat"];
     string ContextTopic(){
         string? named=App.Target?.Kind;
+        if(App.Panel=="ledger"&&reviewTab==ChainTab)return "chain";
         if(App.Panel is "info" or "context"&&F.Tiles.Find(t=>t.Id==App.Selected) is {} plot)
             return plot.Crop==""?"sow":plot.Ready?"harvest":S.Water.Need(plot)>0?"water":plot.Weed?"weed":"book";
         return App.Panel switch{

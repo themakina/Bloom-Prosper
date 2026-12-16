@@ -34,7 +34,7 @@ public sealed partial class Valley
     public int Demand(int id){
         if(id is <2 or >5)return 0;
         int n=id-2;
-        int target=3+(int)(Mix(S.Seed,F.Day*7+id)%3);
+        int target=3+(int)(Mix(S.Seed,F.Day*7+id)%3)+(ScarceDemand?1:0);
         return Math.Max(0,Math.Min(CupboardSize-Pantry(id),target-(S.Flow?.Bought[n]??0)));
     }
     public bool Favorite(int id,string k)=>id switch{
@@ -44,7 +44,7 @@ public sealed partial class Valley
         5=>Content.Buyers["market"].Wants.Contains(k)||Content.Recipe(k),
         _=>false
     };
-    public int DoorPremium(int id,string k)=>(Favorite(id,k)?18:4)+Loyalty(id);
+    public int DoorPremium(int id,string k)=>Math.Max(0,(Favorite(id,k)?18:4)+Loyalty(id)+TrustBonus(id));
     public int Uncommitted(Lot l){
         if(l.HeldSince>0||Carried(l.Id))return 0;
         int inUse=Trip?.Lines.Where(x=>x.Lot==l.Id).Sum(x=>x.N)??0;

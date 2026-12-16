@@ -128,8 +128,10 @@ public partial class Main
         int capacity=V.Capacity;
         Hit("Platzieren");yield return 0;
         Must(V.Capacity==capacity+80&&Target is {Bays:2},"Erweiterung");
-        // Natural rain from the regular weather sequence for the earned garden.
+        // Natural rain from the regular weather sequence for the earned garden. Dry spells raise
+        // prices, so the garden may be paid off on a dry day. Then the next rain is awaited.
         phase="Regen auf dem Hof";
+        for(int i=0;i<21&&V.F.Weather!="rain";i++)Must(V.Finish().Ok,"Warten auf Regen");
         Must(V.F.Weather=="rain"&&V.F.Tiles.Count==6&&V.F.Tiles.All(t=>t.Soil.Moisture==100),"Nasse Erde an Tag "+V.F.Day);
         Inspect(V.At(new(0,0))!.Id,false);yield return 0;Hit("Karte");yield return 0;Hit("Wasser");
         foreach(var f in Hold(14))yield return f;

@@ -306,3 +306,9 @@ BP-105.01	Hofansicht und Bedienung	interaction	Bedienung	Kein Modellauftrag	–
 BP-134.03	Handgriffe am Objekt	interaction	Bedienung	Kein Modellauftrag	–
 BP-134.04	Marken und Figuren anklicken	interaction	Bedienung	Kein Modellauftrag	–
 BP-021.09	Pause am Sitzplatz	engine	Bloom Engine	Kein Modellauftrag	–
+BP-103.07	Trockenperioden mit Ankündigung und Regelstufen	climate	Bloom Climate	Kein Modellauftrag	–
+BP-042.04	Grundwasser, Brunnenmenge und Wasserlieferung	resources	Bloom Resources	Kein Modellauftrag	–
+BP-032.14	Trockenstress mit Folgen für Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
+BP-066.01	Knappheit im Tal mit Preisaufschlag und Mehrbedarf	market	Bloom Market	Kein Modellauftrag	–
+BP-066.02	Vertrauen der Haushalte aus der Knappheit	relations	Beziehungen	Kein Modellauftrag	–
+BP-091.03	Wirkungskette im Hofbuch	risk	Bloom Risk	Kein Modellauftrag	–
