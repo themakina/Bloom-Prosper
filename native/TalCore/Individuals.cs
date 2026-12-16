@@ -61,8 +61,12 @@ public sealed partial class Valley
         int hardy=Min(count-1,(int)(Wind.Noise(S.Seed,t.Id,history.Started)*count));
         int added=0;
         Span<LocalClimate> air=stackalloc LocalClimate[9];
+        Span<LocalWind> blow=stackalloc LocalWind[9];
         Span<Cell> roots=stackalloc Cell[9];
         int found=0;
+        // Every plant meets the air of its own square metre at crown height.
+        var gale=WindLoadOn(t);
+        bool storm=(history.Causes&Injury.Storm)!=0;
         for(int i=0;i<count;i++){
             var root=RootLocation(t,i);
             if(!root.Inside)root=CentreOf(site);
@@ -70,6 +74,7 @@ public sealed partial class Valley
             while(k<found&&roots[k]!=root)k++;
             if(k==found){
                 roots[found]=root;
+                blow[found]=Climate.WindAt(root,DayWind,t.Id,site.Kind=="glass",gale.Crown);
                 air[found++]=Climate.At(root,t.Id,site.Kind=="glass");
             }
             var micro=air[k];
@@ -84,9 +89,12 @@ public sealed partial class Valley
             var ground=FloraAt(root);
             bool edge=i%layout.Across==0||i%layout.Across==layout.Across-1||i<layout.Across||i>=count-layout.Across;
             float pressure=Max(0,input.Range.Hours-micro.SunHours)*1.26f+ground.Compaction*.034f;
-            pressure+=Max(0,micro.Breeze-4)*.63f+(edge?0:Max(0,t.Density)*4);
+            pressure+=Max(0,blow[k].Speed-.7f*gale.Plant.Strain)*.63f+(edge?0:Max(0,t.Density)*4);
             int stress=Clamp((int)Round(old.Stress*.51f+history.Stress*(.59f-.15f*gene)+pressure),0,100);
-            int injured=Min(100,old.Necrosis+(int)Round(damage*(.68f+.62f*tendency)));
+            // The further a gust goes beyond what the species bears, the more
+            // tissue it tears. The outer rows take it, the stand behind is calmer.
+            float exposed=storm?Clamp(blow[k].Gust/gale.Plant.Lodge,.6f,1.6f)*(edge?1.12f:.94f):1;
+            int injured=Min(100,old.Necrosis+(int)Round(damage*(.68f+.62f*tendency)*exposed));
             float target=91+19*gene+Min(6,micro.SunHours*.43f)+ground.Humus*.02f+(edge?1.7f:0)
                 -stress*.21f-injured*.21f-.74f*pressure+(history.SeedGrade-1)*2;
             int growth=Clamp((int)Round(old.Height*.61f+target*.39f),42,124);

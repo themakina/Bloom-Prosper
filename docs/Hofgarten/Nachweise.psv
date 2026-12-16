@@ -277,6 +277,8 @@ kette3d31|Tal/ChainWindow.cs|Tal/ChainChecks.cs|Kettenspiel|OK WIRKUNGSKETTE 3D 
 windkern31|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Windkern|OK ORTSWIND ·|WindReadings
 stroemung31|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Windkern|OK STRÖMUNG ·|AirflowReadings
 windkarte31|Tal/NatureInspector.cs|Tal/PremiumChecks.cs|Windkarte|OK WINDKARTE ·|PremiumChecks
+windlast31|TalCore/PlantMechanics.cs|TalTests/HabitatTests.cs|Windkern|OK WINDLAST ·|WindLoadReadings
+pflanzenwind31|Tal/LeafSurface.cs|Tal/PremiumChecks.cs|Windkarte|OK PFLANZENWIND ·|PremiumChecks
 ehrungen31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Auszeichnungskatalog ·|Catalogue
 ersteintrag31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Erste Einträge ·|FirstSeason
 ehrzeit31|TalCore/Guidance.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Meldungen und Zeitpunkt ·|Silence
@@ -287,6 +289,15 @@ chronikschutz31|TalCore/SnapshotRules.cs|TalTests/ChronicleTests.cs|Chronikkern|
 chronikfenster31|Tal/ChronicleWindow.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK FENSTER ·|ChronicleChecks
 chronikspiel31|Tal/BulletinCard.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK SPIEL ·|ChronicleChecks
 chronikgarten31|Tal/ChronicleWindow.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK ALTSTAND ·|ChronicleChecks
+schauordnung31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Schauordnung ·|Rules
+ersteschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Erste Dorfschau ·|FirstShow
+schauwertung31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Wertung der Jury ·|Judging
+schausiegel31|TalCore/BuyerChoice.cs|TalTests/ShowTests.cs|Chronikkern|OK Schausiegel ·|Seals
+schauschutz31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Schutz der Dorfschau ·|Tampering
+schaukosten31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Schaustück in der Betriebsrechnung ·|Costs
+schauseite31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU SEITE ·|ShowChecks
+schauspiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU SPIEL ·|ShowChecks
+schaulager31|Tal/StandBids.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU LAGER ·|ShowChecks
 saison31|TalCore/Provision.cs|TalTests/HallTests.cs|Marktkern|OK SAISONSORTIMENT ·|SeasonalRange
 dorfkauf31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Marktkern|OK DORFEINKAUF ·|VillageShoppers
 dorfalltag31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Marktkern|OK DORFALLTAG ·|VillageDays
@@ -350,3 +361,18 @@ zuchtgeneration31|TalCore/SnapshotRules.cs|TalTests/BreedingTests.cs|Zuchtkern|O
 zuchtbank3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK ZUCHTBANK 3D ·|BreedingChecks
 zuchtkreuz3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK KREUZUNG 3D ·|BreedingChecks
 zuchtsorte3d31|Tal/Planner.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK HOFSORTE 3D ·|BreedingChecks
+deckung31|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ERSTER VERKAUF ·|FirstRadish
+buchzwilling31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ZWILLING ·|Twin
+vorratswert31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG VORRAT ·|Supplies
+anlagenbuch31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ANLAGEN ·|Assets
+bilanzalt31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ÜBERNAHME ·|Adoption
+verkaufslohn31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG LOHN ·|Labour
+arbeitslohn31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ANGESTELLTE ·|Staff
+lohnzehntage31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ZEHN TAGE ·|StaffDays
+lagerkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG LAGER ·|Storage
+kuechenkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG KÜCHE ·|Kitchen
+stallkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG STALL ·|Eggs
+kreislauf31|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG KREISLAUF ·|Cycle
+betriebfenster31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG FENSTER ·|EnterpriseChecks
+betriebspiel31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG SPIEL ·|EnterpriseChecks
+betriebalt31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG ALTSTAND ·|EnterpriseChecks

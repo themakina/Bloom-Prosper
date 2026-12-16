@@ -131,6 +131,11 @@ public partial class Hud
             index.Add(new("Heute Nacht","Haltbarkeit und Kühlstrom","Kosten Prognose Kühltechnik Sammelbox Verderb Frische Nachtvorschau",1,()=>OpenReview(2)));
             index.Add(new("Hofchronik","Auszeichnungen, Jahresseiten und Rekorde","Ansehen Rang Erfolge Meilensteine Chronik Jahresrückblick Rekord Prestige Titel Urkunde Langzeitziele",1,()=>OpenChronicle()));
             index.Add(new("Stammkunden","Vertrauen und Treueaufschlag je Haushalt","Stammkundschaft Treue Kundenbindung Ruf Haushalte Kundenbuch Aufschlag Absage",1,()=>OpenChronicle(3)));
+            index.Add(new("Dorfschau","Schauklassen, Medaillen und Schausiegel","Wettbewerb Jury Medaille Gold Silber Bronze Siegel Zertifikat prämiert Schau Erntedank Wertung Punkte Einreichen",1,()=>OpenChronicle(4)));
+            index.Add(new("Deckungsbeitrag","Gewinn oder Verlust je Produkt im Hofbuch","Betrieb Betriebsrechnung Herstellkosten Stückkosten Kalkulation Marge Rentabilität Wareneinsatz Verkaufslohn Warum",1,()=>OpenEnterprise()));
+            index.Add(new("Ergebnisrechnung","Erlöse, Kosten und Ergebnis eines Zeitraums","Betrieb Gewinn Verlust Aufwand Ertrag Laufende Kosten Kassenbrücke Überschuss",1,()=>OpenEnterprise(1)));
+            index.Add(new("Bilanz","Vermögen, Schulden und Eigenkapital","Betrieb Vermögen Vorräte Kredit Eigenkapital Reinvermögen Vermögensübersicht",1,()=>OpenEnterprise(2)));
+            index.Add(new("Anlagen und Abschreibung","Anschaffungswert, Abschreibung und Zeitwert","Betrieb Anlagevermögen Verschleiß Wertverlust Nutzungsdauer Restwert Gebäude Geräte",1,()=>OpenEnterprise(3)));
             index.Add(new("Chargen prüfen","Prüfplan, Sperren und Freigaben","Qualität Chargen Prüflos Lager Herkunft Frische Resttage Qualitätssicherung Freigabe Sperre",1,()=>OpenFreight(8)));
             index.Add(new("Lieferungen","Tour mit realem Warenbestand planen","Frische Wege Fracht Kühlung Lieferplan Vorlage Tour Lager Ware Charge Logistik",1,()=>OpenFreight()));
             index.Add(new("Komposter","Pflanzliche Reste am Haus sammeln","Kompost Dünger Recycling Kreislauf Sammelbox",1,()=>OpenFreight(5)));

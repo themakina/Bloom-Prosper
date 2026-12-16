@@ -29,10 +29,12 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
             'Morgenvergleich':'Kurzer Paarvergleich unter '+PLATFORM,
             'Mobilspiel':'Detailprobe und Spielende mit Vulkan Mobile unter Windows',
             'Code':'Quellstelle, gesonderter Test offen'}
-# Farm chronicle, distinctions, reputation and regular customers keep their own log with a full core and client run.
-LOG.update(Chronikkern='Chronik-Linux',Chronikspiel='Chronik-Linux')
+# Farm chronicle, distinctions, reputation, regular customers and the village show share one log with a
+# full core and client run. It was written anew with the village show, because the show adds honours,
+# a record and a part of every bid. Chronik-Linux.txt stays as the record of the earlier code.
+LOG.update(Chronikkern='Dorfschau-Linux',Chronikspiel='Dorfschau-Linux')
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
-EVIDENCE.update(Chronikkern='Hofchronik im Linux-Kern',Chronikspiel='Linux-Client ohne Bildausgabe')
+EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Kernlauf',Chronikspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Guided first sale and the farm build-up after it: the full core run, the full client run and all
 # help destinations share their own Linux log. It was written anew with the build-up.
 # Einstieg-Linux.txt stays as the record of the earlier code.
@@ -56,6 +58,14 @@ EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client oh
 LOG.update(Zuchtkern='Zucht-Linux',Zuchtspiel='Zucht-Linux')
 PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
 EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
+# Local wind field, plant mechanics and wind load: the complete core and client runs share their own
+# Linux log, written anew with the plant mechanics. Wind-Linux.txt stays as the record of the earlier code.
+LOG.update(Windkern='Pflanzenwind-Linux',Windkarte='Pflanzenwind-Linux')
+EVIDENCE.update(Windkern='Ortswind und Windlast im Linux-Kern')
+# Cost accounting: the complete core run and the complete client run share their own Linux log.
+LOG.update(Betriebkern='Betrieb-Linux',Betriebspiel='Betrieb-Linux')
+PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
+EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):

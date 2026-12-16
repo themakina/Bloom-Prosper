@@ -274,13 +274,17 @@ internal sealed class WindField
         // its own air: around corners, faster in gaps, restless and without
         // a lasting heading in the eddies behind walls. Crowns reach above
         // the lee into faster air.
-        vec2 breeze(vec3 p,float delay,float shelter){
+        // An elastic body also needs to know what it answers: heading is
+        // the air at its place, gust holds the strength of the front, the
+        // seconds since its crest passed and the seconds between two crests.
+        vec2 breeze_front(vec3 p,float delay,float shelter,out vec2 heading,out vec3 gust){
             vec2 along=bp_wind.xy;
             vec2 side=vec2(-along.y,along.x);
             float rate=bp_wind.z;
             float t=bp_wind.w-delay;
             float u=dot(along,p.xz),v=dot(side,p.xz);
-            float phase=u-t*(1.53+.53*rate);
+            float pace=1.53+.53*rate;
+            float phase=u-t*pace;
             float wave=sin(phase*.59+.61*sin(v*.4-t*.71));
             float front=smoothstep(-.71,.79,sin(phase*.247+v*.164+.77*wave));
             float return_sway=sin(1.71*t-.33*u+.71*v-p.y*.47);
@@ -295,8 +299,22 @@ internal sealed class WindField
             float drive=(1.-lee)*max(1.,mix(air.z,1.,aloft))*(1.+.26*aloft);
             float whirl=sin(2.9*t+2.3*p.x-1.7*p.z)*sin(1.3*t-1.1*p.x-2.1*p.z+1.9);
             float twist=sin(3.7*t-1.9*p.x+2.6*p.z+.7)*cos(1.7*t+.8*p.x+1.3*p.z);
+            float force=clamp(rate*.196,0.,2.25);
+            heading=here;
+            gust=vec3(drive*force,mod(1.5707963-phase*.247-v*.164,6.2831853)*4.048583/pace,25.437988/pace);
             return ((here*(.155+.67*front+.29*wave+.12*return_sway)*(1.-.4*churn)+across*crosswind)*drive
-                +(along*whirl+side*twist)*.3*churn)*clamp(rate*.196,0.,2.25);
+                +(along*whirl+side*twist)*.3*churn)*force;
+        }
+        vec2 breeze(vec3 p,float delay,float shelter){
+            vec2 heading;
+            vec3 gust;
+            return breeze_front(p,delay,shelter,heading,gust);
+        }
+        // What is left of a swing: it starts at the crest, runs with the
+        // body's own period, dies away within its settling time and has
+        // gone before the next crest arrives.
+        float rebound(vec3 gust,float period,float settle){
+            return exp(-gust.y/settle)*sin(6.2831853*gust.y/period)*(1.-smoothstep(.72,1.,gust.y/gust.z));
         }
         """;
 }

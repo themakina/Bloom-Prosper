@@ -105,7 +105,7 @@ public sealed partial class Valley
     public Result Upgrade(){
         if(F.Up["bag"]>0)return No("Du hast bereits den großen Erntekorb.");
         if(F.Money<BasketCost)return No($"Ein großer Erntekorb kostet {Euro.Show(BasketCost)}.");
-        Pay("Ausrüstung",BasketCost);F.Up["bag"]=1;Revision++;return Yes($"Erntekorb   ·   bis zu 14 Stück je Verkauf   ·   −{Euro.Show(BasketCost)}");
+        Pay("Ausrüstung",BasketCost,"bag");F.Up["bag"]=1;Revision++;return Yes($"Erntekorb   ·   bis zu 14 Stück je Verkauf   ·   −{Euro.Show(BasketCost)}");
     }
     public Result Buy(string key,int units=1){
         if(!Valley.Content.Crop(key)&&key!="compost")return No("Kein Angebot.");
@@ -380,7 +380,7 @@ public sealed partial class Valley
         var r=Game.BookSale(job.K,job.Q,job.Units,sum);
         if(!r.Ok)return r;
         if(bonus>0){
-            Game.BookMoney("Direktverkauf", bonus);
+            Game.BookMoney("Direktverkauf", bonus, job.K);
             F.Stats["revenue"]+=bonus;
         }
         buyer.Wallet-=sum+bonus;buyer.Visits++;buyer.Shopping=new(job.K,job.Units);
@@ -584,7 +584,7 @@ public sealed partial class Valley
         a.Work+=dt*Rate(a,j);
         if(a.Work+1e-8<Length(j))return;
         int previous=S.Lots.Count;
-        var result=Complete(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;
+        var result=CostedStep(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;
         if(result.Ok)ReviewHonours();
         if(result.Ok)a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);
         if(j.Tool=="sell")ResolveTalk(a,j,result.Ok);
@@ -630,6 +630,7 @@ public sealed partial class Valley
             S.Lots.Remove(lot);
         }
         S.Spoiled+=waste;
+        CloseBooks(report);
         Ripen(wasteAtHome,season);
         NewMorning();
         FundHouseholds(report);

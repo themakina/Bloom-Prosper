@@ -70,7 +70,7 @@
 037|Clienttest|native/Tal|BotanyChecks
 014|Clienttest|native/Tal|BuildingChecks
 100|Clienttest|native/Tal|CameraChecks
-090 094|Clienttest|native/Tal|ChronicleChecks
+090 094|Clienttest|native/Tal|ChronicleChecks ShowChecks
 038 032|Clienttest|native/Tal|BreedingChecks
 139|Clienttest|native/Tal|ContentChecks
 013|Clienttest|native/Tal|EarthChecks
@@ -93,7 +93,7 @@
 017|Kern|native/TalCore|Blueprints
 072 007|Kern|native/TalCore|Buyback Financing
 065 066|Kern|native/TalCore|BuyerChoice SalesRoutes
-090 094|Kern|native/TalCore|Chronicle Ehrungen.psv
+090 094|Kern|native/TalCore|Chronicle Ehrungen.psv VillageShow
 068 044|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
 014|Kern|native/TalCore|Doorway Footprint
@@ -105,6 +105,7 @@
 064|Kern|native/TalCore|Freight
 032|Kern|native/TalCore|GardenDiary Habitat Succession PlantResponse Individuals GroundCare PlantGuidance
 032 103 106|Kern|native/TalCore|Microclimate Airflow
+032 046 103|Kern|native/TalCore|PlantMechanics
 024 042|Kern|native/TalCore|GardenRun MorningRound RepeatedRoutes
 136 138|Kern|native/TalCore|Glossary Walkthrough Begriffe.psv Wegweiser.psv
 137|Kern|native/TalCore|Guidance Opportunities
@@ -135,7 +136,7 @@
 033|Kern|native/TalCore|Zone
 014|Kerntest|native/TalTests|BearingTests
 035 036|Kerntest|native/TalTests|BotanyTests
-090 094 111|Kerntest|native/TalTests|ChronicleTests
+090 094 111|Kerntest|native/TalTests|ChronicleTests ShowTests
 004|Kerntest|native/TalTests|ClockTests
 114|Kerntest|native/TalTests|ContentTests
 111|Kerntest|native/TalTests|ContinuityTests MigrationTests
@@ -253,3 +254,7 @@
 089 042 066|Kerntest|native/TalTests|WellSupplyTests
 065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
 038 032|Client|native/Tal|SeedBankWindow
+071 069 122 072|Kern|native/TalCore|Enterprise Statements
+071 069 122 025|Kerntest|native/TalTests|EnterpriseTests
+071 069|Client|native/Tal|EnterpriseWindow
+071 069|Clienttest|native/Tal|EnterpriseChecks
