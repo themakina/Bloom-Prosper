@@ -102,11 +102,15 @@ public sealed partial class Game
     decimal Unit(string k,int q,int extra,bool cents)
     {
         var g=Book.Goods[k];var m=S.Market[k];
+        // A regional shortage raises the daily price. Without the hook the factor is exactly one.
+        int scarce=S.Options.Market?Math.Clamp(Scarcity?.Invoke(k)??0,0,100):0;
         double d=!S.Options.Market?1:m.Interest*(g.Season.Contains(S.Season)?1.12:1)*(S.Weather=="rain"&&k is "lettuce" or "berry"?1.12:1);
+        if(scarce>0)d*=1+scarce*.01;
         double factor=!S.Options.Market?1:Math.Max(.55,1-(m.Supply+extra)*.032);
         if(!cents)return Math.Max(1,(int)Math.Floor(.5+(double)g.Base*d*factor*(q==0?.8:q==1?1:1.35)));
         decimal demand=S.Options.Market?(decimal)m.Interest*(g.Season.Contains(S.Season)?1.12m:1)*
             (S.Weather=="rain"&&k is "lettuce" or "berry"?1.12m:1):1;
+        if(scarce>0)demand=demand*(100+scarce)/100;
         decimal supply=S.Options.Market?Math.Max(.55m,1-(m.Supply+extra)*.032m):1;
         return Math.Max(.01m,Euro.Round(g.Base*demand*supply*(q==0?.8m:q==1?1:1.35m)));
     }

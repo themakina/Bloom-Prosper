@@ -249,7 +249,7 @@ public static class PlayTests
             decimal unused=water.Well,oldBarrel=water.Reserve,oldPumped=water.Pumped;
             Check(f.Minutes<1439 && f.Log.Gain==income-earn && f.Log.Cost==expense-spend,"Tagesbuch");
             Do(v.Finish());
-            source+=water.WellCapacity-unused;
+            source+=v.WellAtDawn-unused;
             if (v.Pump!=null && f.Weather=="rain")
                 source+=Math.Min(water.TankCapacity-oldBarrel+(water.Pumped-oldPumped),water.RainCollection);
             var report=f.Reports[^1];

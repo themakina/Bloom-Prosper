@@ -11,6 +11,8 @@ public partial class Hud
     // Read by the client probe. Rows are the listed products or assets, Reasons the sentences shown for the chosen product.
     internal (int Tab,int Span,string Product,int Rows,int Reasons) EnterpriseView=>
         (enterpriseTab,enterpriseSpan,productChoice,enterpriseShown,enterpriseReasons);
+    // Page of the ledger. 5 is the chronicle and 6 the cause-effect chain.
+    internal const int EnterpriseTab=7;
     static readonly string[] enterpriseTabs=["Produkte","Ergebnis","Bilanz","Anlagen"];
     static readonly int[] enterpriseSpans=[1,7,28,Valley.BookWindow];
 
@@ -18,7 +20,7 @@ public partial class Hud
         enterpriseTab=productPage=assetPage=enterpriseShown=enterpriseReasons=0;enterpriseSpan=7;productChoice="";
     }
     internal void OpenEnterprise(int tab=0,string product=""){
-        OpenReview(6);
+        OpenReview(EnterpriseTab);
         enterpriseTab=Math.Clamp(tab,0,enterpriseTabs.Length-1);productChoice=product;
     }
     void EnterpriseSection(int tab){

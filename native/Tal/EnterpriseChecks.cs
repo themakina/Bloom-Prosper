@@ -65,7 +65,7 @@ public partial class Main
         }
         Open("");yield return 0;
         Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Lesen ändert den Hof nicht");
-        GD.Print("OK BETRIEB FENSTER · Hofbuch, Hofrat, Hofsuche und Kontexthilfe führen hinein · 4 Seiten, 4 Zeiträume, Wege zu Hofkasse und Zeitvergleich · Eröffnungsbilanz ",
+        GD.Print("OK KOSTENRECHNUNG FENSTER · Hofbuch, Hofrat, Hofsuche und Kontexthilfe führen hinein · 4 Seiten, 4 Zeiträume, Wege zu Hofkasse und Zeitvergleich · Eröffnungsbilanz ",
             Euro.Show(open.Equity)," aus ",Euro.Show(open.Cash)," Kasse und ",Euro.Show(seeds)," Saatgut · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");
 
         // Purchase. One radish seed at the counter and compost from the garden centre become supplies, not costs.
@@ -181,7 +181,7 @@ public partial class Main
         Open("ledger");yield return 0;Hit("Betrieb");yield return 0;
         Must(Ui.EnterpriseView is {Tab:0,Rows:1,Product:"radish"}&&Ui.HasAction("Warum Radieschen"),"Betrieb nach dem Laden öffnen");
         Open("");yield return 0;
-        GD.Print("OK BETRIEB SPIEL · Einkauf ",Euro.Show(bought)," als Vorrat · 3 Beete mit ",Euro.Show(growing)," Herstellkosten · eigene Verkäufe ",Euro.Show(byHand.Margin,true),
+        GD.Print("OK KOSTENRECHNUNG SPIEL · Einkauf ",Euro.Show(bought)," als Vorrat · 3 Beete mit ",Euro.Show(growing)," Herstellkosten · eigene Verkäufe ",Euro.Show(byHand.Margin,true),
             " · eine Nacht im Lager · Miras Schicht ",Euro.Show(Valley.ShiftCost)," macht ihr Radieschen zu ",Euro.Show(today.Margin,true)," · Ergebnis ",Euro.Show(week.Result,true),
             " · Leuchte ",Euro.Show(lamp)," als Anlage · Bilanz ohne Differenz an ",V.F.Day," Tagen · gespeichert und geladen");
 
@@ -218,7 +218,7 @@ public partial class Main
         Slot=2;Must(Save(false),"Schaugarten speichern");
         var garden=V;Load(2);yield return 0;
         Must(V!=garden&&!Store.Recovered&&Statements()==kept2&&ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(garden)),"Schaugarten nach dem Laden");
-        GD.Print("OK BETRIEB ALTSTAND · Schaugarten erhält am Morgen von Tag ",start," eine Eröffnungsbilanz über ",Euro.Show(first.Opening)," · ",register.Count," Anlagen auf ",pages," Seiten · 3 Tage im Spiel · Abschreibung ",
+        GD.Print("OK KOSTENRECHNUNG ALTSTAND · Schaugarten erhält am Morgen von Tag ",start," eine Eröffnungsbilanz über ",Euro.Show(first.Opening)," · ",register.Count," Anlagen auf ",pages," Seiten · 3 Tage im Spiel · Abschreibung ",
             Euro.Show(run.Depreciation)," · Ergebnis ",Euro.Show(run.Result,true)," · Bilanz ohne Differenz · gespeichert und geladen");
         Open("");Store=primary;Slot=slot;
     }

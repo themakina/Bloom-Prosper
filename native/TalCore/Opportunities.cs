@@ -4,7 +4,7 @@ namespace Tal;
 // Each entry describes an entrance into a live workflow. Navigation never grants or reserves anything.
 public enum GuideArea { Garten, Handel, Ausbau, Betrieb }
 public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Jobs, Market, Quality, WaterBook, Study,
-    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature, ShowChronicle, ShowEnterprise }
+    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature, ShowChronicle, Chain, ShowEnterprise }
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)
 {
@@ -107,6 +107,7 @@ internal static class GuideCatalog
         yield return new("saving",business,"Spielstände","Fortsetzen und sichern","Prüfe den aktiven Platz vor einem Wechsel.","","Spielstände öffnen",Destination.Save);
         yield return new("night",business,"Heute Nacht","Vor dem Ausruhen",
             "Prüfe, welche Ware ausläuft und wie viel Strom die Kühlung kostet.","","Nacht prüfen",Destination.ShowNight);
+        yield return Chain(v);
         yield return new("history",business,"Einnahmen und Ausgaben","Abgerechnete Tage",
             "Beurteile die Entwicklung deines Betriebs über mehrere Tage.","","Zeitraum wählen",Destination.ShowHistory);
         var fame=v.Standing();
@@ -150,6 +151,16 @@ internal static class GuideCatalog
             "Hofleuchten helfen bei der Orientierung in der Dämmerung.","","Leuchte planen",Destination.Build,Plan:"lamp");
         yield return new("pots",projects,"Pflanzkübel aufstellen","Kübel aus dem Fachmarkt",
             "Gestalte deinen Hof mit beweglichen Pflanzen.","","Fachmarkt öffnen",Destination.ShowPots);
+    }
+
+    // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.
+    static Opportunity Chain(Valley v){
+        string headline=v.DryHeadline();
+        return new("chain",business,"Wirkungskette Trockenheit","Wetter, Wasser, Ernte, Markt und Kundschaft",
+            v.DryRule==0?"Die Regel „Trockenperioden“ ist aus. Das Hofbuch zeigt den Verlauf, er hat aber keine Folgen.":
+            headline!=""?headline+". Das Hofbuch zeigt alle zwölf Glieder mit ihren heutigen Werten.":
+            "Zwölf Glieder von der Trockenperiode bis zu den Geschäftsbeziehungen. Zurzeit wirkt keine Trockenheit.",
+            "","Wirkungskette öffnen",Destination.Chain);
     }
 
     static Opportunity Sowing(Valley v,Tile? empty,bool hasSeed){

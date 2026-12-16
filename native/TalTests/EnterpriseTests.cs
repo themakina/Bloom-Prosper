@@ -126,7 +126,7 @@ public static class EnterpriseTests
         Audit(v);
         Check(v.Balance().Earned==price-seed&&v.ProductResultOf("radish")!.Margin==price-seed&&
             v.ProductResultOf("radish",1) is null or {Sold:0},"Abschluss der Nacht");
-        Console.WriteLine($"OK BETRIEB ERSTER VERKAUF · Saatgut {Euro.Show(seed)} wandert vom Vorrat über das Beet in die Ernte · Erlös {Euro.Show(price)} · Deckungsbeitrag {Euro.Show(price-seed)} · Bilanz geht auf · Speichern und Laden");
+        Console.WriteLine($"OK KOSTENRECHNUNG ERSTER VERKAUF · Saatgut {Euro.Show(seed)} wandert vom Vorrat über das Beet in die Ernte · Erlös {Euro.Show(price)} · Deckungsbeitrag {Euro.Show(price-seed)} · Bilanz geht auf · Speichern und Laden");
     }
 
     // Purchases are supplies until they are used. Free seed dilutes the average.
@@ -176,7 +176,7 @@ public static class EnterpriseTests
             v.ExplainProduct("radish").Any(x=>x.Contains("Selbst gegessen")),"Eigenverbrauch");
         Audit(v,paidIn);
         v=Reload(v);
-        Console.WriteLine($"OK BETRIEB VORRAT · 10 Saatportionen {Euro.Show(ten)} statt {Euro.Show(10*list)} · Geschenk verdünnt auf {Euro.Show(first)} je Aussaat · Fachmarkt {Euro.Show(q.Cost)} erst Vorrat, dann Beet · Eigenverbrauch {Euro.Show(eaten.OwnCost)}");
+        Console.WriteLine($"OK KOSTENRECHNUNG VORRAT · 10 Saatportionen {Euro.Show(ten)} statt {Euro.Show(10*list)} · Geschenk verdünnt auf {Euro.Show(first)} je Aussaat · Fachmarkt {Euro.Show(q.Cost)} erst Vorrat, dann Beet · Eigenverbrauch {Euro.Show(eaten.OwnCost)}");
     }
 
     // Buildings and equipment are assets. They wear day by day and leave the books when removed.
@@ -231,7 +231,7 @@ public static class EnterpriseTests
         v=Reload(v);
         Audit(v,paidIn);
         Check(v.F.Money==cash&&v.AssetRegister().All(a=>a.Site!=id)&&v.Earnings(2).Disposal==rest,"Restwert beim Abbau");
-        Console.WriteLine($"OK BETRIEB ANLAGEN · {cards.Count} Anlagen für {Euro.Show(cost)} sind kein Aufwand · {Euro.Show(worn)} Abschreibung in 9 Tagen · Grund ohne Verschleiß · Strecke zurückgenommen · Abbau bucht {Euro.Show(rest)} Restwert aus");
+        Console.WriteLine($"OK KOSTENRECHNUNG ANLAGEN · {cards.Count} Anlagen für {Euro.Show(cost)} sind kein Aufwand · {Euro.Show(worn)} Abschreibung in 9 Tagen · Grund ohne Verschleiß · Strecke zurückgenommen · Abbau bucht {Euro.Show(rest)} Restwert aus");
         return v;
     }
 
@@ -271,7 +271,7 @@ public static class EnterpriseTests
         var forged=ValleyStore.Decode(ValleyStore.Encode(v));
         forged.S.Books!.Earned+=5;
         Check(ValleyStore.Decode(ValleyStore.Encode(forged)).Balance().Unexplained==-5,"geänderte Summe bleibt sichtbar");
-        Console.WriteLine($"OK BETRIEB ÜBERNAHME · älterer Spielstand erhält an Tag {day} eine Eröffnungsbilanz mit {cards.Count} Anlagen zum Zeitwert · 8 beschädigte Bücher abgelehnt · geänderte Summe steht als ungeklärt in der Bilanz");
+        Console.WriteLine($"OK KOSTENRECHNUNG ÜBERNAHME · älterer Spielstand erhält an Tag {day} eine Eröffnungsbilanz mit {cards.Count} Anlagen zum Zeitwert · 8 beschädigte Bücher abgelehnt · geänderte Summe steht als ungeklärt in der Bilanz");
     }
 
     // Mira's shift belongs to what she sold. A shift without a sale stays unassigned.
@@ -320,7 +320,7 @@ public static class EnterpriseTests
         Check(made.Costs[0]==new AmountLine(Valley.LabourPart,shift)&&made.Cost==sown+shift&&made.Wage==0&&made.Margin==price-sown-shift,"Lohn im Wareneinsatz");
         Audit(v,paidIn);
         v=Reload(v);
-        Console.WriteLine($"OK BETRIEB LOHN · Miras Schicht {Euro.Show(shift)} auf ihr Radieschen: Deckungsbeitrag {Euro.Show(r.Margin,true)} · Schicht ohne Verkauf bleibt Lohn ohne Zuordnung · Lohn am Beet höchstens einmal und in den Herstellkosten");
+        Console.WriteLine($"OK KOSTENRECHNUNG LOHN · Miras Schicht {Euro.Show(shift)} auf ihr Radieschen: Deckungsbeitrag {Euro.Show(r.Margin,true)} · Schicht ohne Verkauf bleibt Lohn ohne Zuordnung · Lohn am Beet höchstens einmal und in den Herstellkosten");
     }
 
     // Fees and cooling power follow the goods. Spoilage shows what the lost piece had cost.
@@ -367,7 +367,7 @@ public static class EnterpriseTests
             v.SaleNotes("carp").Single() is {Via:"Dorfrunde"} note&&note.Cost==ticket+chill,"Verkauf aus dem Kühllager");
         Audit(v,paidIn);
         v=Reload(v);
-        Console.WriteLine($"OK BETRIEB LAGER · Karpfen trägt Tageskarte {Euro.Show(ticket)} und Kühlstrom {Euro.Show(chill)} · ungekühlte Schleie verdirbt mit {Euro.Show(Fishery.Bait)} · Umlagerung ohne Beleg · Dorfrunde {Euro.Show(round.Value)}");
+        Console.WriteLine($"OK KOSTENRECHNUNG LAGER · Karpfen trägt Tageskarte {Euro.Show(ticket)} und Kühlstrom {Euro.Show(chill)} · ungekühlte Schleie verdirbt mit {Euro.Show(Fishery.Bait)} · Umlagerung ohne Beleg · Dorfrunde {Euro.Show(round.Value)}");
     }
 
     // The kitchen folds ingredients, cooking cost and the jar into the product.
@@ -417,7 +417,7 @@ public static class EnterpriseTests
             v.ProductResultOf("carp") is null or {Sold:0,Loss:0},"Deckungsbeitrag des Karpfenfonds");
         Audit(v,paidIn);
         v=Reload(v);
-        Console.WriteLine($"OK BETRIEB KÜCHE · Karpfenfond: Zutaten {Euro.Show(ticket)} + Verarbeitung {Euro.Show(fuel)} · Erlös {Euro.Show(price)} · Deckungsbeitrag {Euro.Show(r.Margin,true)} · {jam.Name} bindet Herd {Euro.Show(jam.Cost)} und Gebinde {Euro.Show(jar)}");
+        Console.WriteLine($"OK KOSTENRECHNUNG KÜCHE · Karpfenfond: Zutaten {Euro.Show(ticket)} + Verarbeitung {Euro.Show(fuel)} · Erlös {Euro.Show(price)} · Deckungsbeitrag {Euro.Show(r.Margin,true)} · {jam.Name} bindet Herd {Euro.Show(jam.Cost)} und Gebinde {Euro.Show(jar)}");
     }
 
     // Feed becomes the cost of the egg. The hen is an asset, the coop a building.
@@ -449,7 +449,7 @@ public static class EnterpriseTests
         Check(r.Costs.Single()==new AmountLine(Valley.FodderPart,wheat)&&r.Margin==price-wheat,"Deckungsbeitrag des Eis");
         Audit(v,paidIn);
         v=Reload(v);
-        Console.WriteLine($"OK BETRIEB STALL · Futter {Euro.Show(wheat)} wird zum Ei · Erlös {Euro.Show(price)} · Deckungsbeitrag {Euro.Show(r.Margin,true)} · Huhn {Euro.Show(Flock.HenPrice)} und Stall {Euro.Show(Spec.All["coop"].Price)} als Anlage");
+        Console.WriteLine($"OK KOSTENRECHNUNG STALL · Futter {Euro.Show(wheat)} wird zum Ei · Erlös {Euro.Show(price)} · Deckungsbeitrag {Euro.Show(r.Margin,true)} · Huhn {Euro.Show(Flock.HenPrice)} und Stall {Euro.Show(Spec.All["coop"].Price)} als Anlage");
     }
 
     // From purchase to balance sheet on an honest farm with 32 €: seed with discount, compost from the
@@ -516,7 +516,7 @@ public static class EnterpriseTests
         var paid=v.Earnings(Valley.BookWindow+1);
         Check(v.Balance().Debt==10&&paid.Funding==10&&paid.Interest>0&&paid.Result==total.Margin-paid.Interest&&
             v.Balance().Earned==paid.Result,"Rate und Zins");
-        Console.WriteLine($"OK BETRIEB KREISLAUF · 32,00 € und 20,00 € Kredit · Saat mit Rabatt {Euro.Show(five)} und Fachmarkt {Euro.Show(q.Cost)} · 3 Beete · Miras Radieschen {Euro.Show(first.Margin,true)}, eigene Verkäufe {Euro.Show(second.Margin,true)} · Ergebnis {Euro.Show(paid.Result,true)} · Zins {Euro.Show(paid.Interest)} · Bilanz ohne Differenz an {v.F.Day} Tagen");
+        Console.WriteLine($"OK KOSTENRECHNUNG KREISLAUF · 32,00 € und 20,00 € Kredit · Saat mit Rabatt {Euro.Show(five)} und Fachmarkt {Euro.Show(q.Cost)} · 3 Beete · Miras Radieschen {Euro.Show(first.Margin,true)}, eigene Verkäufe {Euro.Show(second.Margin,true)} · Ergebnis {Euro.Show(paid.Result,true)} · Zins {Euro.Show(paid.Interest)} · Bilanz ohne Differenz an {v.F.Day} Tagen");
     }
 
     // A farm that was saved and loaded on the way keeps exactly the same books as one that kept running,
@@ -549,7 +549,7 @@ public static class EnterpriseTests
         }
         string straight=Play(false),loaded=Play(true);
         Check(straight==loaded,"Zwischenladen verändert das Betriebsbuch");
-        Console.WriteLine("OK BETRIEB ZWILLING · Hof mit drei Ladevorgängen führt Zeichen für Zeichen dasselbe Betriebsbuch wie der durchgespielte Hof · Vorrat und Kostenstelle verschwinden und kehren zurück");
+        Console.WriteLine("OK KOSTENRECHNUNG ZWILLING · Hof mit drei Ladevorgängen führt Zeichen für Zeichen dasselbe Betriebsbuch wie der durchgespielte Hof · Vorrat und Kostenstelle verschwinden und kehren zurück");
     }
 
     public static void Run(){

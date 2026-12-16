@@ -336,7 +336,8 @@ static class ChronicleTests
         var limit=Reload(v);
         var site=limit.By(stand)!;
         decimal market=limit.Game.Value("radish",1,1);
-        int cap=(limit.Favorite(plain,"radish")?145:124)+limit.LoyaltyBound(plain);
+        // StandCeiling holds the base limit plus the margin for trust and extra demand in a dry spell.
+        int cap=limit.StandCeiling(plain,"radish")+limit.LoyaltyBound(plain);
         TaskOrder Sale(decimal price)=>new("sell",site.Door,stand,"radish",1,1,plain){Cents=true,Direct=true,UnitPrice=price};
         decimal top=Euro.Round(market*cap/100);
         Check(limit.LoyaltyBound(plain)==2*limit.PatronOf(plain)!.Earned&&limit.AgreedAtStand(Sale(top),site,market)&&!limit.AgreedAtStand(Sale(top+.01m),site,market),"Preisgrenze der Zusage");
