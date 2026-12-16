@@ -27,10 +27,13 @@ public sealed partial class Game
     public bool Rotation(Tile t,string crop)=>t.Last!=""&&Book.Goods[t.Last].Family!=Book.Goods[crop].Family;
     // Estimate through the next harvest assuming no further fertiliser. At maturity
     // only the real deficit recorded by Grow matters. Never lose the basic harvest.
-    public int HarvestUnits(Tile t){
+    public int HarvestUnits(Tile t)=>t.Crop==""?0:ProjectedYield(t,Impact(t).Missing);
+
+    // Gleiche Pflanzdichte, Nährstoffgrenze und Mindesternte auch für den
+    // Vergleich mit einem anderen Standortverlust. Keine Bestandsänderung.
+    public int ProjectedYield(Tile t,int local){
         if(t.Crop=="")return 0;
         var pattern=Planting.For(Book.Goods[t.Crop],t.Density);
-        int local=Impact(t).Missing;
         if(t.Density<=0||!S.Options.Nutrients)return Math.Max(1,pattern.Yield-local);
         var s=t.Soil;
         int left=Math.Max(0,Book.Goods[t.Crop].Days-t.Age);

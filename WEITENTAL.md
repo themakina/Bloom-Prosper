@@ -4,6 +4,9 @@
 
 Du startest mit 32 €, einem Haus, einem Brunnen und Saatgut. Für die erste Ernte kannst du direkt auf dem Hof bleiben. Alternativ führt dich der [Rundgang im Schaugarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) auf einen bereits ausgebauten Hof.
 
+
+**In Entwicklung** · Klicke ein Objekt mit der rechten Maustaste an. Vor der Arbeit siehst du Weg, Zeit und Bedarf. Ein gesperrter Handgriff erklärt, was dir fehlt.
+
 [Beet anlegen](#das-erste-beet-anlegen) · [Einkaufen](#im-fachmarkt-einkaufen) · [Pflanzen pflegen](#hängende-blätter-untersuchen) · [Verkaufen](#die-erste-ernte-verkaufen) · [Hilfe](#hilfe-und-tastenkürzel)
 
 ## Das erste Beet anlegen
@@ -47,6 +50,8 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 
 1. Stelle einen Hofstand auf und bringe Ernte ins Lager. Öffne **Handel → Kundengebote → Verhandeln**. Prüfe Bedarf, Frische und Gesamtpreis. Du kannst zweimal einen anderen Stückpreis vorschlagen.
 2. Bestätige die Lieferung und beobachte den Weg. Der Haushalt bezahlt bei der Übergabe. Unter **Esc → Bloom Intelligence → Gespräche** siehst du Zahlungen, Absagen und abgebrochene Wege.
+
+**In Entwicklung** · In den Kundengeboten siehst du Tagesnachfrage und Vertrauen in Prozentpunkten. Die besondere Nachfrage erhöht ein Gebot um höchstens acht Punkte. Danach zählen das Vertrauen bei Knappheit und der Treuebonus für regelmäßige Einkäufe. Unter **Hofbuch → Hofchronik** kannst du die Entwicklung deiner Stammkundschaft nachsehen. Der Etat des Haushalts begrenzt den Gesamtpreis. Ein bereits zugesagter Preis bleibt bei einer späteren Änderung der Nachfrage bestehen.
 
 **In Entwicklung auf main** trägt das Spiel deine erste Ernte und deinen ersten Verkauf als Auszeichnungen in die Hofchronik ein. Haushalte, die öfter bei dir kaufen, werden zu Stammkunden. [Was bringen Auszeichnungen und Stammkunden?](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden)
 

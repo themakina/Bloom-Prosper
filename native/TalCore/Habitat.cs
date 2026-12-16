@@ -79,6 +79,9 @@ public sealed class PlantHistory
     public float LeanX,LeanZ;
     public Injury Causes,Scars;
     public bool Delayed;
+    // Breeding: seed line of this stand (0 = trade seed), pending pollen donor,
+    // day of the last genetic growth pause and stress days a hardy line absorbed.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Line,Sire,Held,Spared;
     public List<Observation> Days=[];
 
     internal bool Valid(int day)=>Started>=1&&Started<=day&&(Care==null||Care.Valid(Started,day))&&
@@ -90,6 +93,7 @@ public sealed class PlantHistory
         Vigor is >=0 and <=115&&MatureDays>=0&&LastCut>=0&&LastCut<=day&&Deferred>=0&&
         Thirst is >=0 and <=99&&Consumption is >=0 and <=36&&Bonus is >=0 and <=1&&Missing is >=0 and <=100&&GradeChange is >=-1 and <=1&&
         Math.Abs(LeanX)<=1&&Math.Abs(LeanZ)<=1&&(int)Causes is >=0 and <=32767&&(int)Scars is >=0 and <=32767&&
+        Line>=0&&Sire>=0&&Held>=0&&Held<=day&&(Held==0||Held>=Started)&&Spared is >=0 and <=2&&
         Days is {Count:<=12}&&Days.All(o=>o!=null)&&Days.Select(o=>o.Day).SequenceEqual(Days.Select(o=>o.Day).Distinct().Order())&&
         Days.All(o=>o.Day>=Started&&o.Day<=Last&&o.Water is >=0 and <=100&&o.Vigor is >=0 and <=115&&
             o.Stress is >=0 and <=100&&o.Damage is >=0 and <=100&&o.Light is >=0 and <=240&&
@@ -147,20 +151,26 @@ public sealed partial class Valley
     public int SeedGrade(string key)=>Diary.Nature?.Seeds.GetValueOrDefault(key) is {} lot?
         Math.Clamp((lot.TotalGrade+lot.Count/2)/lot.Count,0,2):1;
 
-    void RememberSeed(Tile t)
+    // Vitality of the saved seed is a state of this stand, not a heritable
+    // trait. It travels with the seed lot of the line in the seed bank.
+    int RememberSeed(Tile t)
     {
-        if(History(t) is not {} state)return;
-        var grades=EnvironmentBook().Seeds;
-        var lot=grades.GetValueOrDefault(t.Crop)??new(0,0);
+        if(History(t) is not {} state)return 1;
         int grade=state.Vigor<65||state.Scar>=35?0:state.Vigor>=93&&state.Stress<15?2:1;
-        grades[t.Crop]=new(lot.Count+1,lot.TotalGrade+grade);
         Diary.Nature!.Beds.Remove(t.Id);
+        return grade;
     }
 
-    void StartCrop(Tile t)
+    // Own lines bring their line and seed vitality. Trade seed keeps the
+    // pooled grade that saves from before the seed bank may still hold.
+    void StartCrop(Tile t,int line=0)
     {
         var record=PlantState(t);
-        if(Diary.Nature!.Seeds.TryGetValue(t.Crop,out var lot)){
+        if(Line(line) is {} strain){
+            record.Line=line;
+            record.SeedGrade=strain.SeedGrade;
+            SeedOut(t.Crop,line,Planting.For(t).Portions);
+        }else if(Diary.Nature!.Seeds.TryGetValue(t.Crop,out var lot)){
             record.SeedGrade=SeedGrade(t.Crop);
             int used=Math.Min(Planting.For(t).Portions,lot.Count);
             int left=lot.Count-used;
@@ -177,5 +187,7 @@ public sealed partial class Valley
         r.LastCut=F.Day;r.MatureDays=r.SetDays=r.Missing=r.Bonus=r.GradeChange=r.Thirst=0;r.Pollination=0;
         r.Stress/=2;r.Infection/=2;r.Insects/=2;
         r.Delayed=false;
+        // A fresh harvest takes the pollinated pods with it.
+        r.Sire=r.Spared=0;
     }
 }

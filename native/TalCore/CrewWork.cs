@@ -1,0 +1,533 @@
+using Bloom;
+using static Bloom.Result;
+namespace Tal;
+
+// An open piece of farm work and who holds it. Holder is empty while it is free.
+public sealed record StaffTask(string Tool,int Site,string Title,int Units,string Holder){
+    // False while the care settings leave this work to the player.
+    public bool Wanted {get;init;}=true;
+}
+// The answer to "who can do this, when, and at what cost". Minutes are minutes of the day.
+public sealed record StaffQuote(string Who,bool Ok,string Reason,double Start,double End,decimal Cost,string Kit){
+    // Why not, in one word for a table: task, skill, duty, taken, can, compost, load, store, path or time.
+    public string Code {get;init;}="";
+}
+
+// Employees finish ordinary farm jobs through the same Complete as the player.
+// Reservations are read from their job lists, so a stopped job can never keep a tool.
+public sealed partial class Valley
+{
+    static readonly string[] StaffOrder=["harvest","pick","water","roots","weed","feed"];
+    static bool CanJob(string tool)=>tool is "water" or "roots" or "fill";
+    static bool CropJob(string tool)=>tool is "harvest" or "pick";
+    TaskOrder HomeRun()=>new("deliver",Home.Door,Home.Id);
+    public Worker? CanHolder=>S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>CanJob(j.Tool)));
+    public Worker? WheelHolder=>S.Staff?.Crew.Find(w=>w.Wheel);
+    bool PlayerUsesCan=>Player.Jobs.Any(j=>j.Tool is "water" or "roots" or "fill" or "store"||WaterWork(j.Tool));
+    // Who has the one watering can and the one barrow right now, in words for the owner.
+    public string CanUse=>CanHolder is {} w?"bei "+w.Name.Split(' ')[0]:PlayerUsesCan?"bei dir":"frei";
+    public string WheelUse=>!HasBarrow?"nicht vorhanden":WheelHolder is {} w?"bei "+w.Name.Split(' ')[0]:WheelFree?"frei":"bei dir";
+    public static int PracticeGoal(int level)=>level switch{1=>12,2=>30,_=>0};
+    // Every limit the player's own loads were planned with still holds while the barrow is away.
+    bool WheelFree=>HasBarrow&&WheelHolder==null&&Player.Jobs.Count==0&&Player.Next==null&&S.Payload==null&&
+        Player.Dispatch==null&&Trip?.Actor!=0;
+    internal bool CrewCarries(int lot)=>S.Staff?.Crew.Any(w=>w.Load?.Contains(lot)==true)==true;
+    public static int StaffHand(Worker w)=>w.Card.Trait=="kraeftig"?8:HandLimit;
+    public int StaffLimit(Worker w)=>w.Wheel?BarrowLimit:StaffHand(w);
+    public int LoadUnits(Worker w)=>w.Load==null?0:S.Lots.Where(l=>w.Load.Contains(l.Id)).Sum(l=>l.N);
+    IEnumerable<Cell> CrewCells()=>S.Staff==null?[]:S.Staff.Crew.Where(w=>w.OnDuty)
+        .SelectMany(w=>w.Body.Jobs.Select(j=>j.Goal).Append(w.Body.At));
+    bool CrewStands(Site proposed)=>S.Staff?.Crew.Any(w=>w.OnDuty&&(proposed.Has(w.Body.At)||
+        w.Body.Next is Cell next&&proposed.Has(next)))==true;
+
+    public string StaffJobTitle(TaskOrder j)=>j.Tool switch{
+        "deliver"=>"Ernte einlagern","fill"=>"Wasser holen",
+        "pick" or "roots"=>$"{Label(j.Tool)} · {FruitName(By(j.Id)?.Cultivar)}",
+        _=>$"{Label(j.Tool)} · {(F.Find(j.Id) is {Crop.Length:>0} bed?Content.Goods[bed.Crop].Name+" · ":"")}Beet {j.Id}"};
+    public IEnumerable<string> StaffKit(Worker w){
+        if(w.Body.Jobs.Any(j=>CanJob(j.Tool)))yield return "Gießkanne";
+        if(w.Wheel)yield return "Schubkarre";
+        if(w.Body.Jobs.FirstOrDefault() is {} head&&StaffImplement(w,head) is {} card)yield return card.Name;
+    }
+
+    // The player always keeps an owned implement. The first employee who needs a free one uses it.
+    ContentCard? StaffImplement(Worker w,TaskOrder job){
+        if(!StaffTools.Contains(job.Tool)||WorkTool(job) is not {} card||Player.Jobs.Any(j=>j.Tool==job.Tool))return null;
+        foreach(var other in S.Staff!.Crew){
+            if(other==w)return card;
+            if(other.OnDuty&&other.Body.Jobs.FirstOrDefault()?.Tool==job.Tool)return null;
+        }
+        return card;
+    }
+    internal double StaffRate(Worker w,TaskOrder j){
+        if(!StaffTools.Contains(j.Tool))return 1;
+        string field=Demand(j.Tool).Field;
+        double skill=Level(w,field) switch{<=1=>.8,2=>.95,3=>1.1,4=>1.25,_=>1.4};
+        return (skill+(w.Focus==field?.2:0))*(.9+.002*w.Mood)*(1+(StaffImplement(w,j)?.Implement?.Percent??0)*.01);
+    }
+
+    bool InTrial(int bed)=>Diary.Trials?.Runs.Any(t=>t.Running&&(t.A.Id==bed&&t.A.Harvest==null||t.B.Id==bed&&t.B.Harvest==null))==true;
+    // The same conditions the player's own orders are held to. A running bed comparison stays with the player.
+    bool TaskOpen(string tool,Site site){
+        if(site.Owner!=0)return false;
+        if(site.Kind=="apple"&&Fruit(site.Id) is {} tree)
+            return tool=="pick"?tree.Fruit>0:tool=="roots"&&tree.Moisture<4&&F.Weather!="rain"&&S.Water.Can+S.Water.Well>0;
+        if(!site.Grows||F.Find(site.Id) is not {Crop.Length:>0} bed||InTrial(bed.Id))return false;
+        return tool switch{
+            "harvest"=>bed.Ready,
+            "water"=>!bed.Ready&&!Game.Wet(bed)&&S.Water.Need(bed)>0&&S.Water.Can+S.Water.Well>0,
+            "weed"=>bed.Weed&&!bed.Ready,
+            "feed"=>!bed.Feed&&!bed.Ready&&F.Items["compost"]>0,
+            _=>false};
+    }
+    // What employees take on their own. Watering, compost and seed pods follow the care settings of the morning round.
+    bool Wanted(string tool,Site site){
+        var care=MorningSettings;
+        if(site.Kind=="apple")return tool=="pick"||Fruit(site.Id)!.Moisture<=1;
+        var bed=F.Find(site.Id)!;
+        return tool switch{
+            "harvest"=>!(care.Harvest==CareHarvest.HülsenSchonen&&SeedCrop(bed.Crop)),
+            "water"=>care.Water!=CareWater.Aus&&S.Water.Can+S.Water.Well-S.Water.Required(bed,null,care.Water==CareWater.Bedarf?0:null)>=care.Keep,
+            "feed"=>care.Compost==CareCompost.Alle||care.Compost==CareCompost.Mangel&&ShortOfNutrients(bed),
+            _=>true};
+    }
+    TaskOrder StaffJob(string tool,Site site)=>new(tool,site.Door,site.Id){
+        DoseLitres=tool=="water"&&MorningSettings.Water!=CareWater.Auffüllen?0:null};
+    bool StaffJobOpen(TaskOrder j)=>By(j.Id) is {} site&&site.Door==j.Goal&&TaskOpen(j.Tool,site);
+    Worker? AssignedWorker(int site)=>S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>j.Id==site&&StaffTools.Contains(j.Tool)));
+    string Claimant(int site){
+        if(Player.Jobs.Any(j=>j.Id==site&&j.Tool!="walk"))return "Du";
+        return AssignedWorker(site)?.Name??"";
+    }
+    public IReadOnlyList<StaffTask> OpenStaffTasks(){
+        List<StaffTask> list=[];
+        foreach(string tool in StaffOrder)
+            foreach(var site in S.Sites.Where(s=>s.Owner==0&&(s.Grows||s.Kind=="apple")).OrderBy(s=>s.Id)){
+                if(!TaskOpen(tool,site))continue;
+                var job=StaffJob(tool,site);
+                list.Add(new(tool,site.Id,StaffJobTitle(job),CropJob(tool)?ReadyLoad(job).units:0,Claimant(site.Id)){Wanted=Wanted(tool,site)});
+            }
+        return list;
+    }
+
+    // One actor per bed or tree, one user of the watering can, and no bag of compost promised twice.
+    string? StaffClaim(string tool,Site? obj,List<TaskOrder> jobs){
+        if(S.Staff is not {} book||tool=="walk")return null;
+        foreach(var w in book.Crew){
+            var list=w.Body.Jobs;
+            if(list.Count==0)continue;
+            if(obj!=null&&list.Find(j=>j.Id==obj.Id&&StaffTools.Contains(j.Tool)) is {} claim)
+                return $"{w.Name} ist hier bereits eingeteilt ({Label(claim.Tool)}). Stoppe den Auftrag im Fenster Personal oder wähle ein anderes Ziel.";
+            if(tool is "water" or "roots" or "fill" or "store"&&list.Find(j=>CanJob(j.Tool)) is {} watering)
+                return $"Die Gießkanne ist für {w.Name} reserviert ({StaffJobTitle(watering)}). Stoppe den Auftrag im Fenster Personal oder warte, bis er erledigt ist.";
+        }
+        if(tool=="feed"){
+            int held=book.Crew.Sum(w=>w.Body.Jobs.Count(j=>j.Tool=="feed")),mine=jobs.Count(j=>j.Tool=="feed");
+            if(held>0&&F.Items["compost"]>mine&&F.Items["compost"]-held<=mine)
+                return "Der letzte Kompost ist für das Personal vorgemerkt. Kaufe nach oder stoppe den Auftrag im Fenster Personal.";
+        }
+        return null;
+    }
+
+    double PathSeconds(Cell from,List<Cell> path){
+        double t=0;
+        foreach(var p in path){t+=Map.Cost(from,p);from=p;}
+        return t;
+    }
+    // Where and when the present list of jobs ends. Goods always go home before other work.
+    (Cell At,double Minute,int Carried) Projection(Worker w){
+        var a=w.Body;var at=a.Next??a.At;
+        double t=F.Minutes+(a.Next is Cell step?(1-a.Alpha)*Map.Cost(a.At,step)*ClockRate:0);
+        int carried=LoadUnits(w);
+        void Walk(Cell goal){
+            if(Map.Find(at,goal) is {} path){t+=PathSeconds(at,path)*ClockRate;at=goal;}
+        }
+        for(int i=0;i<a.Jobs.Count;i++){
+            var j=a.Jobs[i];
+            if(carried>0&&!CropJob(j.Tool)&&j.Tool!="deliver"){Walk(Home.Door);t+=Duration("deliver")*ClockRate;carried=0;}
+            Walk(j.Goal);
+            t+=Math.Max(0,Length(j)-(i==0?a.Work:0))/StaffRate(w,j)*ClockRate;
+            if(CropJob(j.Tool))carried+=ReadyLoad(j).units;
+            if(j.Tool=="deliver")carried=0;
+        }
+        return (at,t,carried);
+    }
+
+    // Qualification, availability, double assignment, equipment, vehicle, path and time, in this order.
+    public StaffQuote QuoteStaff(string key,string tool,int siteId)=>Employee(key) is not {} w?
+        new("",false,"Diese Person arbeitet nicht auf deinem Hof.",0,0,0,""){Code="duty"}:
+        !StaffTools.Contains(tool)||By(siteId) is not {} site?new(w.Name,false,"Diese Aufgabe ist erledigt oder nicht mehr offen.",0,0,0,""){Code="task"}:
+        QuoteStaff(w,StaffJob(tool,site));
+    StaffQuote QuoteStaff(Worker w,TaskOrder job){
+        string first=w.Name.Split(' ')[0],tool=job.Tool;
+        int siteId=job.Id;
+        StaffQuote Refuse(string why,string code)=>new(w.Name,false,why,0,0,0,""){Code=code};
+        if(!StaffJobOpen(job))return Refuse("Diese Aufgabe ist erledigt oder nicht mehr offen.","task");
+        var need=Demand(tool);
+        int level=Level(w,need.Field);
+        if(level<need.Level)
+            return Refuse($"{Label(tool)} verlangt {FieldName(need.Field)} Stufe {need.Level} ({LevelNames[need.Level]}). {first} hat Stufe {level} ({LevelNames[level]}). Eine Fortbildung hilft.","skill");
+        if(!w.OnDuty)return Refuse($"{first} ist nicht im Dienst · {StaffStatus(w)}.","duty");
+        if(F.Minutes>=w.Until)return Refuse($"Die Schicht von {first} endet gerade.","time");
+        if(Player.Jobs.Any(j=>j.Id==siteId&&j.Tool!="walk"))return Refuse("Dieses Ziel hast du selbst eingeplant.","taken");
+        foreach(var other in Crew)
+            if(other.Body.Jobs.Any(j=>j.Id==siteId&&StaffTools.Contains(j.Tool)))
+                return Refuse(other==w?"Bereits vorgemerkt.":$"{other.Name} ist hier bereits eingeteilt.","taken");
+        var (at,start,carried)=Projection(w);
+        string kit="von Hand";
+        if(CanJob(tool)){
+            if(PlayerUsesCan)return Refuse("Die Gießkanne ist bei dir im Einsatz. Schließe deine Wasseraufträge ab oder brich sie ab.","can");
+            if(CanHolder is {} holder&&holder!=w)
+                return Refuse($"Die Gießkanne ist für {holder.Name} reserviert, voraussichtlich bis {Clock((int)Math.Ceiling(Projection(holder).Minute))} Uhr.","can");
+            kit="Gießkanne";
+        }
+        if(tool=="feed"){
+            int free=F.Items["compost"]-Player.Jobs.Count(j=>j.Tool=="feed")-Crew.Sum(c=>c.Body.Jobs.Count(j=>j.Tool=="feed"));
+            if(free<1)return Refuse("Kein freier Kompost. Deine eigenen Aufträge haben Vorrang.","compost");
+            kit="Kompost";
+        }
+        if(CropJob(tool)){
+            int units=ReadyLoad(job).units;
+            bool wheel=w.Wheel||WheelFree;
+            int limit=wheel?BarrowLimit:StaffHand(w);
+            if(units>limit)
+                return Refuse($"{units} Stück passen nicht in die Erntekiste ({limit} Stück). "+
+                    (!HasBarrow?$"Eine Schubkarre fasst {BarrowLimit}.":WheelHolder is {} user?$"Die Schubkarre ist bei {user.Name}.":"Die Schubkarre ist bei dir im Einsatz."),"load");
+            if(units-(Capacity-Stock) is >0 and var missing)return Refuse(missing==1?"Im Lager fehlt 1 Platz.":$"Im Lager fehlen {missing} Plätze.","store");
+            if(carried+units>limit)return Refuse($"Die Erntekiste von {first} ist dann voll. Erst wird eingelagert.","load");
+            kit=wheel?"Schubkarre":"Erntekiste";
+        }else if(carried>0){
+            if(Map.Find(at,Home.Door) is not {} drop)return Refuse("Kein Zugang zum Haus.","path");
+            start+=(PathSeconds(at,drop)+Duration("deliver"))*ClockRate;at=Home.Door;
+        }
+        if(Map.Find(at,job.Goal) is not {} path)return Refuse("Kein Zugang zu diesem Ziel.","path");
+        double seconds=PathSeconds(at,path);
+        if(CanJob(tool)&&S.Water.Can<WaterRequired(job)&&S.Water.Well>0){
+            if(Map.Find(at,Well.Door) is not {} there||Map.Find(Well.Door,job.Goal) is not {} back)return Refuse("Kein Zugang zum Brunnen.","path");
+            seconds=PathSeconds(at,there)+1+PathSeconds(Well.Door,back);
+        }
+        double end=start+(seconds+Length(job)/StaffRate(w,job))*ClockRate,home=0;
+        if(CropJob(tool)){
+            if(Map.Find(job.Goal,Home.Door) is not {} way)return Refuse("Kein Zugang vom Ziel zum Haus.","path");
+            home=(PathSeconds(job.Goal,way)+Duration("deliver"))*ClockRate;
+        }
+        if(end+home>w.Until)
+            return Refuse($"Das dauert bis etwa {Clock((int)Math.Ceiling(end+home))} Uhr. Die Schicht von {first} endet um {Clock(w.Until)} Uhr.","time");
+        if(StaffImplement(w,job) is {} card)kit+=$" · {card.Name} +{card.Implement!.Percent} %";
+        return new(w.Name,true,"",start,end,Euro.Round(w.Rate*(decimal)((end-start)/60)),kit);
+    }
+    public Result AssignStaff(string key,string tool,int siteId){
+        var q=QuoteStaff(key,tool,siteId);
+        if(!q.Ok)return No(q.Reason);
+        var w=Employee(key)!;
+        var job=StaffJob(tool,By(siteId)!);
+        Enlist(w,job);
+        return Yes($"{w.Name}   ·   {StaffJobTitle(job)}   ·   etwa {Clock((int)q.Start)} bis {Clock((int)Math.Ceiling(q.End))} Uhr   ·   Lohnanteil {Euro.Show(q.Cost)}   ·   {q.Kit}");
+    }
+    // The player's own list is the farm's order book. Suitable open orders change hands exactly as they were placed.
+    public Result HandOver(string key){
+        if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf deinem Hof.");
+        if(!w.OnDuty||F.Minutes>=w.Until)return No($"{w.Name} ist nicht im Dienst · {StaffStatus(w)}.");
+        var mine=Player.Jobs;
+        var original=mine.ToList();
+        var head=original.FirstOrDefault();
+        bool begun=Player.Work>0;
+        var offered=original.Skip(begun?1:0).Where(j=>StaffTools.Contains(j.Tool)).ToList();
+        if(offered.Count==0)return No("In deiner Auftragsliste steht keine Arbeit, die Personal übernehmen kann.");
+        bool Spare(TaskOrder j)=>j.Tool=="fill"&&!(begun&&j==head);
+        // Take them out first, so that the watering can and the claim on each bed can change hands.
+        mine.RemoveAll(offered.Contains);
+        if(!mine.Any(j=>j.Tool is "water" or "roots"))mine.RemoveAll(Spare);
+        List<TaskOrder> taken=[];
+        string why="";
+        void Refuse(string reason){if(why=="")why=reason;}
+        // A bed or tree with several orders stays in one hand.
+        var single=offered.GroupBy(j=>j.Id).Where(g=>g.Count()==1).Select(g=>g.First()).ToList();
+        if(single.Count<offered.Count)Refuse("Mehrere Aufträge am selben Ziel bleiben bei dir.");
+        // The watering can changes hands for all watering or not at all.
+        var watering=single.Where(j=>CanJob(j.Tool)).ToList();
+        if(watering.Count<offered.Count(j=>CanJob(j.Tool)))watering.Clear();
+        foreach(var job in watering){
+            var q=QuoteStaff(w,job);
+            if(q.Ok){Enlist(w,job);taken.Add(job);continue;}
+            Refuse(q.Reason);
+            w.Body.Jobs.RemoveAll(taken.Contains);taken.Clear();
+            break;
+        }
+        foreach(var job in single.Where(j=>!CanJob(j.Tool))){
+            var q=QuoteStaff(w,job);
+            if(q.Ok){Enlist(w,job);taken.Add(job);}else Refuse(q.Reason);
+        }
+        var rest=original.Where(j=>!taken.Contains(j)).ToList();
+        if(taken.Any(j=>CanJob(j.Tool)))rest.RemoveAll(Spare);
+        mine.Clear();mine.AddRange(rest);
+        if(head!=mine.FirstOrDefault()){Player.Road.Clear();Player.Work=0;}
+        SecureLoad();Settle(w);Revision++;
+        if(taken.Count==0)return No(why);
+        int left=offered.Count-taken.Count;
+        return Yes($"{taken.Count} {(taken.Count==1?"Auftrag":"Aufträge")} an {w.Name} übergeben"+
+            (left>0?$"   ·   {left} {(left==1?"bleibt":"bleiben")} bei dir: {why}":""));
+    }
+    void Enlist(Worker w,TaskOrder job){
+        if(w.Body.Jobs.Count==0)w.Began=F.Minutes;
+        if(CropJob(job.Tool)&&!w.Wheel&&WheelFree)w.Wheel=true;
+        w.Body.Jobs.Add(job);Revision++;
+    }
+    void Dispatch(Worker w){
+        var a=w.Body;
+        if(!w.Auto||!w.OnDuty||F.Minutes>=w.Until||a.Jobs.Count>0)return;
+        var at=a.Next??a.At;
+        var open=OpenStaffTasks();
+        foreach(string tool in StaffOrder){
+            if(w.Load!=null&&!CropJob(tool))break;
+            var need=Demand(tool);
+            if((w.Duties>>Array.IndexOf(StaffTools,tool)&1)==0||Level(w,need.Field)<need.Level)continue;
+            foreach(var task in open.Where(t=>t.Tool==tool&&t.Holder==""&&t.Wanted)
+                .OrderBy(t=>By(t.Site)!.Door is var d?Math.Max(Math.Abs(d.X-at.X),Math.Abs(d.Z-at.Z)):0).ThenBy(t=>t.Site)){
+                var job=StaffJob(tool,By(task.Site)!);
+                if(!QuoteStaff(w,job).Ok)continue;
+                Enlist(w,job);
+                return;
+            }
+        }
+    }
+    // All jobs end here. The harvest already in the crate still goes home.
+    void StandDown(Worker w){
+        var a=w.Body;
+        a.Jobs.Clear();a.Work=0;w.Way.Clear();
+        if(w.Load!=null)a.Jobs.Add(HomeRun());
+        w.Began=F.Minutes;
+        Settle(w);Revision++;
+    }
+    void Settle(Worker w){
+        if(w.Wheel&&w.Load==null&&!w.Body.Jobs.Any(j=>CropJob(j.Tool)||j.Tool=="deliver"))w.Wheel=false;
+    }
+    public Result StopStaff(string key){
+        if(Employee(key) is not {} w||!w.Body.Jobs.Any(j=>StaffTools.Contains(j.Tool)))return No("Keine offenen Aufträge.");
+        int n=w.Body.Jobs.Count(j=>StaffTools.Contains(j.Tool));
+        StandDown(w);w.Auto=false;
+        w.Mood=Math.Max(0,w.Mood-(w.Card.Trait=="gelassen"?1:3));
+        return Yes($"{n} {(n==1?"Auftrag":"Aufträge")} von {w.Name} gestoppt. Gießkanne und Geräte sind wieder frei."+
+            (w.Load!=null?" Die Ernte wird noch eingelagert.":"")+" Schalte die selbstständige Arbeit wieder ein, wenn es weitergehen soll.");
+    }
+
+    // A newly reached qualification is switched on at once. The owner may switch it off again.
+    static void Qualify(Worker w,string field,int before){
+        for(int i=0;i<StaffTools.Length;i++){
+            var need=Demand(StaffTools[i]);
+            if(need.Field==field&&before<need.Level&&Level(w,field)>=need.Level)w.Duties|=1<<i;
+        }
+    }
+    void Train(Worker w,string field){
+        int level=Level(w,field);
+        int points=w.Practice[field]=w.Practice.GetValueOrDefault(field)+(w.Card.Trait=="lernfreudig"?2:1);
+        // Practice leads to "erfahren". Beyond that a course is needed.
+        if(PracticeGoal(level)==0||points<PracticeGoal(level))return;
+        w.Skill[field]=level+1;w.Practice[field]=0;Qualify(w,field,level);
+        AddNotice($"{w.Name} ist jetzt {LevelNames[level+1]} in {FieldName(field)}.",BulletinKind.Farm,0,"crew");
+    }
+
+    void StepCrew(double dt){
+        if(S.Staff is not {} book||book.Crew.Count==0)return;
+        bool look=(int)(F.Minutes/5)!=(int)((F.Minutes+dt*ClockRate)/5);
+        foreach(var w in book.Crew){
+            if(w.Left)continue;
+            if(!w.OnDuty&&w.Seen<F.Day&&PlannedShift(w,F.Day) is {} plan&&F.Minutes>=plan.Start)BeginShift(w,plan);
+            if(!w.OnDuty)continue;
+            bool closing=F.Minutes>=w.Until;
+            if(closing)CloseShift(w);
+            if(!w.OnDuty)continue;
+            if(!closing&&look&&w.Body.Jobs.Count==0&&w.Body.Next==null)Dispatch(w);
+            StepWorker(w,dt);
+            Settle(w);
+        }
+    }
+    void Drop(Worker w){
+        w.Body.Jobs.RemoveAt(0);w.Body.Work=0;w.Way.Clear();w.Began=F.Minutes;Revision++;
+    }
+    void StepWorker(Worker w,double dt){
+        var a=w.Body;
+        if(a.Next is Cell next){
+            double t=Map.Cost(a.At,next),used=Math.Min(dt,(1-a.Alpha)*t);
+            a.Alpha+=used/t;a.Metres+=used/t*Map.Distance(a.At,next);
+            if(a.Alpha<1-1e-8)return;
+            a.At=next;a.Next=null;a.Alpha=0;
+            Traffic(a,next);
+            dt-=used;
+        }
+        if(a.Jobs.Count==0)return;
+        var j=a.Jobs[0];
+        if(w.Load!=null&&!CropJob(j.Tool)&&j.Tool!="deliver"){
+            a.Jobs.Insert(0,HomeRun());w.Way.Clear();a.Work=0;return;
+        }
+        if(StaffTools.Contains(j.Tool)&&a.Work==0){
+            // Checked on the way and once more before the first move of the hand.
+            bool open=StaffJobOpen(j)&&(j.Tool!="feed"||F.Items["compost"]>Player.Jobs.Count(p=>p.Tool=="feed"));
+            if(open&&CropJob(j.Tool)&&ReadyLoad(j).units is var units&&(units>Capacity-Stock||LoadUnits(w)+units>StaffLimit(w)))open=false;
+            if(!open){Drop(w);return;}
+        }
+        if(j.Tool is "water" or "roots"&&S.Water.Well>0&&S.Water.Can<WaterRequired(j)){
+            a.Jobs.Insert(0,new("fill",Well.Door,Well.Id));w.Way.Clear();a.Work=0;return;
+        }
+        if(a.At!=j.Goal){
+            if(w.Way.Count==0){
+                if(Map.Find(a.At,j.Goal) is not {} route){
+                    StandDown(w);
+                    AddNotice($"{w.Name} findet keinen Zugang. Die Aufträge sind wieder offen.",BulletinKind.Warning,j.Id,"crew");
+                    return;
+                }
+                w.Way=route;
+            }
+            a.Next=w.Way[0];w.Way.RemoveAt(0);
+            if(dt>1e-8)StepWorker(w,dt);
+            return;
+        }
+        a.Work+=dt*StaffRate(w,j);
+        if(a.Work+1e-8<Length(j))return;
+        int previous=S.Lots.Count,health=F.Health;
+        var sources=j.Tool=="deliver"&&w.Load!=null?w.Load.Select(id=>FindLot(id)?.Source??0).ToArray():[];
+        Result result;
+        if(j.Tool=="deliver"){
+            int n=LoadUnits(w);w.Load=null;
+            result=Yes($"{w.Name} hat {n} Stück am Haus eingelagert.");
+        }else result=Complete(a,j);
+        // The farm keeps the experience. The owner's own strength is not spent by employees.
+        F.Health=health;
+        a.Jobs.RemoveAt(0);a.Work=0;w.Way.Clear();Revision++;
+        if(result.Ok&&StaffTools.Contains(j.Tool)){
+            a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);
+            if(CropJob(j.Tool)&&S.Lots.Count>previous){
+                w.Load??=[];
+                for(int i=previous;i<S.Lots.Count;i++)w.Load.Add(S.Lots[i].Id);
+            }
+            S.Staff!.Tasks++;
+            Train(w,Demand(j.Tool).Field);
+        }
+        if(j.Tool!="fill"){
+            // Fetching water belongs to the watering that follows.
+            double minutes=Math.Max(0,F.Minutes-w.Began);
+            w.Busy+=minutes;w.Began=F.Minutes;
+            decimal amount=Euro.Round(w.Rate*(decimal)minutes/60m);
+            if(amount>0&&j.Tool!="deliver")LabourDone(j.Id,amount);
+            else if(amount>0&&sources.Length>0)
+                foreach(var part in sources.GroupBy(x=>x))LabourDone(part.Key,Euro.Round(amount*part.Count()/sources.Length));
+        }
+        if(!result.Ok&&CanJob(j.Tool))a.Jobs.RemoveAll(x=>CanJob(x.Tool));
+        if(a.Jobs.Count>0)return;
+        if(F.Minutes<w.Until)Dispatch(w);
+        if(a.Jobs.Count==0&&w.Load!=null)a.Jobs.Add(HomeRun());
+    }
+    // After the end of the shift a step that has begun may end and goods still go home.
+    void CloseShift(Worker w){
+        var a=w.Body;
+        int keep=a.Jobs.Count>0&&(a.Work>0||a.Jobs[0].Tool=="deliver")?1:0;
+        if(a.Jobs.Count>keep){
+            a.Jobs.RemoveRange(keep,a.Jobs.Count-keep);
+            if(keep==0){a.Work=0;w.Way.Clear();}
+            Revision++;
+        }
+        if(a.Jobs.Count==0){
+            if(w.Load!=null)a.Jobs.Add(HomeRun());
+            else if(a.Next==null){
+                w.Until=w.From=0;w.Began=0;a.At=Home.Door;Settle(w);Revision++;
+                AddNotice($"{w.Name} hat die Schicht beendet.",BulletinKind.Farm,0,"crew");
+            }
+        }
+    }
+    // Night, dismissal and resignation end everything at once. Goods in the crate already count in the store.
+    void Recall(Worker w){
+        var a=w.Body;
+        if(!w.OnDuty&&a.Jobs.Count==0&&w.Load==null&&!w.Wheel)return;
+        a.Jobs.Clear();a.Work=0;a.At=Home.Door;a.Next=null;a.Alpha=0;w.Way.Clear();w.Load=null;w.Wheel=false;
+        w.Until=w.From=0;w.Began=0;Revision++;
+    }
+
+    // A changed map never leaves an employee inside a wall or with a job at a site that is gone.
+    void StaffRerouted(){
+        if(S.Staff is not {} book)return;
+        foreach(var w in book.Crew){
+            var a=w.Body;var head=a.Jobs.FirstOrDefault();
+            w.Way.Clear();
+            a.Jobs.RemoveAll(j=>StaffTools.Contains(j.Tool)&&(By(j.Id) is not {} site||site.Door!=j.Goal));
+            if(head!=a.Jobs.FirstOrDefault())a.Work=0;
+            if(a.Next is Cell step&&!Map.Edge(a.At,step)){a.Next=null;a.Alpha=0;}
+            if(!Map.Free(a.At)){a.At=Home.Door;a.Next=null;a.Alpha=0;a.Work=0;}
+            Settle(w);
+        }
+    }
+
+    // Structure only. A condition that the day may change is checked when the work begins, never here.
+    internal bool ValidStaff(){
+        if(S.Staff is not {} book)return true;
+        if(book.Crew==null||book.Payroll==null||book.Crew.Count>Applicant.All.Count||book.Payroll.Count>PayrollLimit||
+           book.Hires<book.Crew.Count||book.Shifts<0||book.Tasks<0||book.Courses<0||Crew.Count()>CrewLimit)return false;
+        int last=0;
+        foreach(var p in book.Payroll){
+            if(p==null||p.Day<Math.Max(1,last)||p.Day>F.Day||Applicant.Find(p.Who)==null||p.Minutes is <0 or >480||
+               !Euro.Valid(p.Amount)||p.Amount<=0||p.Amount>1000||
+               p.Kind is not ("Schicht" or "Krank" or "Urlaub" or "Abfindung" or "Prämie" or "Fortbildung"))return false;
+            last=p.Day;
+        }
+        HashSet<string> keys=[];HashSet<int> sites=[],carried=[];
+        int wheels=0,cans=0;
+        foreach(var w in book.Crew){
+            if(w==null||w.Key==null||Applicant.Find(w.Key) is not {} card||!keys.Add(w.Key)||w.Body is not {} a||w.Way==null||
+               w.Skill==null||w.Practice==null||a.Jobs==null)return false;
+            if(a.Id!=10+card.Number||a.Name!=card.Name||a.Wallet!=0||a.Visits!=0||a.Shopping!=null||a.LastPay!=null||
+               a.Dispatch!=null||a.Rest!=0||a.SoilMarks is <0 or >100||!double.IsFinite(a.Metres)||a.Metres<0||
+               !double.IsFinite(a.Work)||a.Work<0||!double.IsFinite(a.Alpha)||!a.At.Inside||!Map.Free(a.At))return false;
+            if(!Enum.IsDefined(w.Kind)||!Euro.Valid(w.Rate)||w.Rate<1||w.Rate>RateCeiling||w.Since<1||w.Since>F.Day||
+               w.Raises is <0 or >40||w.Duties<0||w.Duties>=1<<StaffTools.Length||w.Mood is <0 or >100||
+               w.Content is <0 or >100||w.Sour is <0 or >3||w.Paid<0||w.Paid>F.Day||w.Seen<0||w.Seen>F.Day||
+               w.Holidays is <0 or >6||w.Sick<0||w.Sick>F.Day+3||!double.IsFinite(w.Busy)||w.Busy is <0 or >1440||
+               !double.IsFinite(w.Began)||w.Began is <0 or >1440)return false;
+            if(w.Skill.Count!=StaffFields.Length||!StaffFields.All(f=>w.Skill.TryGetValue(f,out int n)&&n is >=0 and <=5)||
+               !w.Practice.All(e=>StaffFields.Contains(e.Key)&&e.Value is >=0 and <=1000)||
+               w.Focus!=null&&(!StaffFields.Contains(w.Focus)||Level(w,w.Focus)<3))return false;
+            if(w.Left){
+                if(w.Gone<1||w.Gone>F.Day||w.Days!=0||w.Start!=0||w.Booked!=null||w.Off!=null||w.Wish!=0||w.Study!=null||
+                   w.OnDuty||a.Jobs.Count!=0||w.Load!=null||w.Wheel)return false;
+            }else if(w.Gone!=0||!ValidPlan(w.Kind,w.Days,w.Start))return false;
+            if(w.Booked is {} b&&(w.Kind!=Contract.Aushilfe||b.Day<F.Day||b.Day>F.Day+1||b.Start is <300 or >1200||b.Start%5!=0&&b.Day!=F.Day||
+               b.Minutes is <120 or >360||b.Minutes%30!=0||b.Start+b.Minutes>1320))return false;
+            if(w.Study is {} c&&(!StaffFields.Contains(c.Field)||c.Until<F.Day||c.Until>F.Day+3||Level(w,c.Field)>=5))return false;
+            if(w.Wish!=0&&(w.Wish<=F.Day||w.Wish>F.Day+10||w.Kind==Contract.Aushilfe))return false;
+            if(w.Off is {} off&&(off.Count is <1 or >6||off.Distinct().Count()!=off.Count||off.Any(d=>d<F.Day||d>F.Day+14)||w.Kind==Contract.Aushilfe))return false;
+            if(w.Until is <0 or >1320||w.From<0||w.From>w.Until)return false;
+            if(!w.OnDuty){
+                if(w.From!=0||a.Jobs.Count!=0||w.Load!=null||w.Wheel||w.Way.Count!=0||a.Next!=null||a.Alpha!=0||a.Work!=0)return false;
+                continue;
+            }
+            if(w.Paid!=F.Day||w.Seen!=F.Day||a.Jobs.Count>WorkLimit)return false;
+            if(a.Next is Cell p?!Map.Edge(a.At,p)||a.Alpha is <0 or >=1:a.Alpha!=0)return false;
+            if(a.Work!=0&&(a.Next!=null||a.Jobs.Count==0||a.Jobs[0].Goal!=a.At||a.Work>=Length(a.Jobs[0])))return false;
+            foreach(var j in a.Jobs){
+                if(j.Tool=="fill"){if(j!=new TaskOrder("fill",Well.Door,Well.Id))return false;continue;}
+                if(j.Tool=="deliver"){if(j!=HomeRun())return false;continue;}
+                if(!StaffTools.Contains(j.Tool)||By(j.Id) is not {Owner:0} site||
+                   j with{WaterTarget=null,DoseLitres=null}!=new TaskOrder(j.Tool,site.Door,site.Id)||
+                   j.Tool!="water"&&(j.WaterTarget!=null||j.DoseLitres!=null)||j.WaterTarget is <0 or >=100||
+                   j.DoseLitres!=null&&(j.WaterTarget!=null||!Irrigation.ValidDose(j.DoseLitres))||
+                   !sites.Add(j.Id)||(site.Kind=="apple"?j.Tool is not ("pick" or "roots")||Fruit(j.Id)==null:
+                   !site.Grows||j.Tool is "pick" or "roots"||F.Find(j.Id)==null))return false;
+            }
+            if(a.Jobs.Any(j=>CanJob(j.Tool))&&++cans>1)return false;
+            if(w.Way.Count>0){
+                if(a.Jobs.Count==0||w.Way.Count>Cell.Count)return false;
+                Cell at=a.Next??a.At;HashSet<Cell> seen=[at];
+                foreach(var step in w.Way){
+                    if(!seen.Add(step)||!Map.Edge(at,step))return false;
+                    at=step;
+                }
+                if(at!=a.Jobs[0].Goal)return false;
+            }
+            if(w.Load is {} load){
+                if(load.Count is <1 or >BarrowLimit||LoadUnits(w)>BarrowLimit)return false;
+                foreach(int id in load)
+                    if(!carried.Add(id)||FindLot(id) is not {Store:0,HeldSince:0}||Carried(id))return false;
+            }
+            if(w.Wheel&&(!HasBarrow||++wheels>1||w.Load==null&&!a.Jobs.Any(j=>CropJob(j.Tool)||j.Tool=="deliver")))return false;
+        }
+        return true;
+    }
+}

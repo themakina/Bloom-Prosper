@@ -172,7 +172,7 @@ public partial class Hud
     }
     void Day()=>RestWindow();
     void Ledger(){
-        if(reviewTab==5){ChronicleWindow();return;}
+        if(reviewTab==ChronicleTab){ChronicleWindow();return;}
         if(reviewTab==4){StudyWindow();return;}
         if(reviewTab==ChainTab){ChainWindow();return;}
         if(reviewTab==3){FinanceWindow();return;}
@@ -295,6 +295,7 @@ public partial class Hud
     }
     void Help(){
         if(mindOpen&&App.Panel=="options"){IntelligenceWindow();return;}
+        if(soundOpen&&App.Panel=="options"){SoundWindow();return;}
         if(App.Panel=="help"&&waterBook){WaterWindow();return;}
         if(App.Panel=="help"&&journey){JourneyWindow();return;}
         Modal(405,104,790,684,"Bloom & Prosper    /    Dein Hof",App.Panel=="help"?"Spielhilfe":"Spielmenü");
@@ -316,7 +317,8 @@ public partial class Hud
         Button(808,535,349,53,"Grafik und Leistung",()=>App.Open("graphics"),true,control:"Grafik");
         Button(443,600,348,44,"Hof durchsuchen",()=>App.Open("find"));
         Button(808,600,349,44,"Regenstation",()=>App.Open("station"));
-        Button(443,670,224,58,App.Sound?"Ton an":"Ton aus",()=>{App.Sound=!App.Sound;App.Preferences();});
-        Button(682,670,475,58,"Speichern und beenden",App.Exit);
+        Button(443,670,170,58,App.Sound?"Ton an":"Ton aus",()=>{App.Sound=!App.Sound;App.Preferences();});
+        Button(625,670,200,58,"Ton und Musik",()=>soundOpen=true,advice:"Lautstärke für Musik, Umgebung, Arbeit und Hinweise.");
+        Button(837,670,320,58,"Speichern und beenden",App.Exit);
     }
 }

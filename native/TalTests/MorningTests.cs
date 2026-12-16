@@ -166,7 +166,7 @@ static class MorningTests
         var seed=Reload(v);
         for(int n=0;n<2;n++)Accept(seed.Finish());
         Accept(seed.Order("save_seed",new(0,0)));Drain(seed);
-        Check(seed.FreeSeed("pea")==1&&seed.Stock==0,"Saat und Ware gleichzeitig");
+        Check(seed.FreeSeed("pea")==2&&seed.SeedLines("pea").Single().Seeds==2&&seed.Stock==0,"Saat und Ware gleichzeitig");
         var pick=v.PlanMorning(settings with{Harvest=CareHarvest.Alles});
         Check(pick.Trips>0&&pick.Harvest>0&&v.Stock==0,"Rückweg");
         Accept(v.StartMorning(pick));

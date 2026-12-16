@@ -295,6 +295,13 @@ lieferkette31|TalCore/SupplyChain.cs|TalTests/HallTests.cs|Marktkern|OK LIEFERKE
 lieferplan3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Marktspiel|OK LIEFERPLAN 3D ·|HallChecks
 goldlicht31|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Lichtspiel|OK GOLDLICHT ·|GoldenLightChecks
 schiefer31|Tal/Architecture.cs|Tal/ArtChecks.cs|Lichtspiel|OK DACHHAUT ·|SurfaceChecks
+klangmusik31|TalCore/Klang/Songbook.cs|TalTests/SoundTests.cs|Klangkern|OK Saisonmusik ·|Music
+klangsynth31|TalCore/Klang/Foley.cs|TalTests/SoundTests.cs|Klangkern|OK Klangerzeugung ·|Clips
+hoermodell31|TalCore/Soundscape.cs|TalTests/SoundTests.cs|Klangkern|OK Hörmodell ·|Hearing
+tonregler31|Tal/SoundWindow.cs|Tal/SoundChecks.cs|Klangspiel|OK TONREGLER ·|SoundChecks
+klangkulisse31|Tal/FarmAmbience.cs|Tal/SoundChecks.cs|Klangspiel|OK KLANGKULISSE ·|SoundChecks
+arbeitston31|Tal/FarmAudio.cs|Tal/SoundChecks.cs|Klangspiel|OK ARBEITSTON ·|SoundChecks
+saisonmusik31|Tal/FarmMusic.cs|Tal/SoundChecks.cs|Klangspiel|OK SAISONMUSIK ·|SoundChecks
 handgriff31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFBILANZ ·|Outcome
 vorrang31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFVORRANG ·|Leads
 pausekern31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK PAUSENKERN ·|Pause
@@ -302,3 +309,30 @@ weltmenue31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMENÜ ·|Audit
 weltmarke31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMARKE ·|WorldChecks
 personen31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK PERSONEN ·|AuditPerson
 pause31|Tal/SeatMotion.cs|Tal/WorldChecks.cs|Griffspiel|OK PAUSE ·|WorldChecks
+nachfrage31|TalCore/DemandPulse.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK TAGESNACHFRAGE ·|Economy
+nachbarn31|TalCore/NeighbourFarms.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK NACHBARBETRIEBE ·|World
+tour31|TalCore/DispatchPlanner.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK VERKAUFSTOUR ·|Logistics
+prognose31|TalCore/SiteOutlook.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK BEETPROGNOSE ·|Atmosphere
+aussprache31|TalCore/Reconciliation.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK AUSSPRACHE ·|Social
+sprechstunde31|TalCore/PlantTriage.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK PFLANZENSPRECHSTUNDE ·|Botany
+hofrat31|TalCore/SituationAdvice.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK HOFRAT-AUSWAHL ·|Advisor
+gewohnheit31|TalCore/DecisionMemory.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK ENTSCHEIDUNGSGEDÄCHTNIS ·|Memory
+auftrag31|TalCore/ModelAdvice.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK MODELLAUFTRÄGE ·|Protocol
+module31|TalCore/BloomFramework.cs|TalTests/IntelligenceTests.cs|Verbundkern|OK MODULREGISTER ·|Run
+kimodule3d31|Tal/DayPlanner.cs|Tal/MindDeskChecks.cs|Verbundspiel|OK KI-MODULE 3D ·|MindDeskChecks
+handpreis31|TalCore/BuyerChoice.cs|TalTests/TradeLinkTests.cs|Verbundkern|OK PREISVERBUND ·|Run
+stammgebot31|TalCore/Freight.cs|TalTests/TradeLinkTests.cs|Verbundkern|OK STAMMGEBOT ·|RepeatCustomer
+kassenwechsel31|TalCore/TillQueue.cs|TalTests/TradeLinkTests.cs|Verbundkern|OK KASSENWECHSEL ·|MarketHandover
+morgenwasser31|TalCore/DrySpell.cs|TalTests/WellSupplyTests.cs|Verbundkern|OK TAGESMENGE ·|Run
+wasserbezug31|Tal/WellSupply.cs|Tal/QualityChecks.cs|Verbundspiel|OK BRUNNENLIEFERUNG ·|WellDeliveryChecks
+linienertrag31|TalCore/PlantResponse.cs|TalTests/BreedingTests.cs|Verbundkern|OK LINIENERTRAG ·|Effects
+saatposten31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Verbundkern|OK ZÜCHTUNG Saatgutbank ·|SeedLots
+erbgang31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Verbundkern|OK ZÜCHTUNG Erbgang ·|Heredity
+schicht31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Verbundkern|OK PERSONAL Erste Schicht ·|FirstShift
+kiste31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Verbundkern|OK PERSONAL Ernte ·|HarvestRun
+lohn31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Verbundkern|OK PERSONAL Zwei Wochen ·|TwoWeeks
+fortbildung31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Verbundkern|OK PERSONAL Fortbildung ·|Training
+bankspiel31|Tal/SeedBankWindow.cs|Tal/StartChecks.cs|Verbundspiel|OK SAATGUTBANK 3D ·|StartChecks
+weg31|TalCore/Wegweiser.psv|TalTests/HallTests.cs|Verbundkern|OK WEGWEISER ·|Run
+anleitung31|Tal/DecisionGuide.cs|Tal/GuidanceChecks.cs|Verbundspiel|OK ANLEITUNGEN 3D ·|GuidanceChecks
+vorhalle31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Markenspiel|OK PERSONEN ·|AuditPerson

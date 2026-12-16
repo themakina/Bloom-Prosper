@@ -74,6 +74,8 @@ public sealed record Lot(int Id,string K,int Q,int N,int Day,int Until){
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cooling {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Ingredient>? Inputs {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int HeldSince {get;init;}
+    // Seed line of a harvested lot (0 = trade seed). Heritable traits are read from the breeding book.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Line {get;init;}
     [JsonIgnore] public int Origin=>Parent==0?Id:Parent;
 }
 public sealed class State
@@ -87,6 +89,7 @@ public sealed class State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Guidance? Guide;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public IntelligenceBook? Intelligence;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Chronicle? Chronicle;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public StaffBook? Staff;
     public int Version=2;
     public uint Seed;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int VillageEdition;
@@ -228,13 +231,14 @@ public sealed partial class Valley
     bool Accessible(WayMap map,IEnumerable<Site> all){
         var goals=all.Where(x=>x.Entrance).Select(x=>x.Door)
             .Concat(S.People.Select(x=>x.At))
-            .Concat(S.People.SelectMany(x=>x.Jobs.Select(j=>j.Goal)));
+            .Concat(S.People.SelectMany(x=>x.Jobs.Select(j=>j.Goal))).Concat(CrewCells());
         return map.Connected(Home.Door,goals)&&
             S.People.All(a=>a.Next is not Cell step||map.Edge(a.At,step));
     }
     void Rebuild(WayMap? checkedMap=null){
         Map=checkedMap??MapFor(S.Sites);
         foreach(var a in S.People)a.Road.Clear();
+        StaffRerouted();
         Revision++;
     }
     public bool Adjacent(Parcel p)=>S.Land.Any(x=>x.Owner==0&&Math.Abs(x.Key.X-p.Key.X)+Math.Abs(x.Key.Z-p.Key.Z)==1);
@@ -284,7 +288,7 @@ public sealed partial class Valley
         if(proposed.Kind!="path"&&rest.Any(x=>x.Entrance&&proposed.Has(x.Door)))return No("Eingang freihalten.");
         if(proposed.Entrance&&(!proposed.Door.Inside||rest.Any(x=>x.Kind!="path"&&x.Has(proposed.Door))))return No("Der Eingang wäre blockiert.");
         if(proposed.Solid){
-            if(occupied&&S.People.Any(a=>proposed.Has(a.At)||a.Next is Cell next&&proposed.Has(next)))return No("Person im Baugebiet. Bitte Platz lassen.");
+            if(occupied&&(S.People.Any(a=>proposed.Has(a.At)||a.Next is Cell next&&proposed.Has(next))||CrewStands(proposed)))return No("Person im Baugebiet. Bitte Platz lassen.");
             var all=rest.Append(proposed).ToList();var map=MapFor(all);
             if(!Accessible(map,all))return No("Der Bau versperrt einen Zugang oder laufenden Weg.");
             if(showRoute&&proposed.Entrance)path=map.Find(Home.Door,proposed.Door);
