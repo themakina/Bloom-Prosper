@@ -60,7 +60,7 @@ public sealed partial class Valley
     public static double Duration(string tool)=>tool switch{
         "collect_goods"=>1.35,"receive_goods"=>1.05,"draw_well"=>2.8,"draw_tank"=>2.3,"purify"=>6.0,"water_sample"=>3.1,"empty_can"=>1.2,
         "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,
-        "mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,
+        "mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"sit"=>PauseMinutes/ClockRate,
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,
         "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,
         "take_pack" or "give_back"=>.6,"pick"=>2.5,"plant"=>2.9,"roots"=>1.55,"hoe"=>1.65,"sow"=>1.05,"water"=>1.55,"harvest"=>1.25,"sell"=>1.8,"walk"=>0,_=>1
@@ -72,7 +72,7 @@ public sealed partial class Valley
         "water_sample"=>"Wasser prüfen","empty_can"=>"Kanne leeren",
         "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",
         "mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen",
-        "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen",
+        "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",
         "earth"=>"Erdarbeiten","return"=>"Rücktransport","deliver"=>"Einlagern","load"=>"Ware abholen","cook"=>"Einkochen","jar"=>"Glas abholen","hen_hen"=>"Henne einziehen lassen","hen_rooster"=>"Hahn einziehen lassen",
         "hen_water"=>"Tränke füllen","hen_feed"=>"Hühner füttern","hen_care"=>"Hühner pflegen","hen_collect"=>"Eier sammeln",
         "hen_breed"=>"Brut beginnen","hen_give"=>"Huhn abgeben","fish_filter"=>"Schilf setzen","fish_catch"=>"Angeln","fish_stock"=>"Fische einsetzen","fish_clean"=>"Teich pflegen","fish_feed"=>"Zufüttern","fish_give"=>"Fische abgeben",
@@ -115,7 +115,7 @@ public sealed partial class Valley
     // A separate list is a draft. GardenRun checks its complete path, including
     // all refills and returns. Standalone commands still check their own path.
     Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose){
-        if(Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||j.Tool is "rest" or "drink" or "meal" or "snack" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)))
+        if(Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||j.Tool is "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)))
             return No("Erst den aktuellen Besuch abschließen.");
         if(jobs.Count>=WorkLimit)return No("Erst die Auftragsliste abarbeiten.");
         if(!at.Inside&&(tool!="walk"||!Hall.Contains(at)))return No("Außerhalb der Region.");
@@ -378,6 +378,7 @@ public sealed partial class Valley
         if(j.Tool is "blend" or "sift")return WorkBin(j);
         if(Shipping(j.Tool))return FreightStep(actor,j);
         if(j.Tool is "meal" or "drink" or "snack")return CompleteBreak(j);
+        if(j.Tool=="sit")return FinishPause(j);
         if(j.Tool=="earth")return FinishEarth(j);
         if(j.Tool.StartsWith("fish_",StringComparison.Ordinal))return FinishFishing(j);
         if(j.Tool is "cook" or "jar")return DoKitchen(j);

@@ -18,6 +18,7 @@
 - Die Haushalte im Dorf kaufen jetzt auch im Fachmarkt ein. Du siehst sie durch die Halle gehen, am Regal zugreifen und mit dem Korb zur Kasse laufen. Bei knapper Ware kann die letzte Packung schon weg sein, bevor du am Regal bist. Dann meldet das Spiel, wer schneller war, und dein Rundgang geht ohne diesen Artikel weiter. Die Haushalte bezahlen aus ihrem Einkaufsetat und behalten 80 € für Lebensmittel zurück.
 - An der Kasse im Fachmarkt gibt es jetzt eine Warteschlange. Deine Figur stellt sich hinten an und rückt von selbst auf. Das Kassenfenster zeigt deinen Platz. Mit **Schlange verlassen** gibst du ihn wieder frei. Lässt du andere zu lange warten, gehen sie ohne Einkauf. [Was tun, wenn die Kasse besetzt ist?](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
 - Im Pflanzenbuch, Hofatlas und Fachmarkt lassen sich Produkte drehen, vergrößern, merken und vergleichen. Neue Hinweise können direkt zum passenden Ziel führen.
+- Ein Rechtsklick auf ein eigenes Beet, den Brunnen, einen Apfelbaum, den Hühnerstall oder die Terrasse zeigt alle Handgriffe, die dort gerade möglich sind. Jede Zeile nennt Dauer, Weg und Kosten. Gesperrte Handgriffe nennen den Grund. Mit dem Werkzeug Auswahl lassen sich die Marken über Apfelbaum, Hühnerstall und Einkochküche und die Figuren selbst anklicken. Auf der Terrasse setzt sich deine Figur für eine Pause an den Tisch. [Objekte direkt bedienen](docs/Weitental2/SPIELTIPPS.md#handgriffe-am-objekt)
 
 ## 0.2.0.30 · Vom ersten Blatt zur Frucht
 
