@@ -5,10 +5,12 @@ namespace Tal;
 public partial class Hud
 {
     MindService? probeService;
-    internal void UseProbe(ILocalInference service){
+    MachineLoad? probeLoad;
+    internal void UseProbe(ILocalInference service,bool exhausted=false){
         if(!App.Testing)throw new InvalidOperationException();
         device=new(true,Seconds:5);
         probeService=new(service);
+        probeLoad=exhausted?new MachineLoad(0,0):null;
     }
     internal Vector2 ButtonCentre(string name)=>hits.Last(x=>x.label==name).rect.GetCenter();
     internal bool WaitingForOpinion=>opinionJob!=null;
@@ -74,9 +76,15 @@ public partial class Main
         try{
             Press("Feuchte am Beet");yield return 0;
             Must(Panel=="nature"&&Ui.HasAction("Gießen bestätigen")&&Frozen,"Beetrat in der Eingabeschleife");
+            var blocked=new AnswerProbe(System.Environment.CurrentManagedThreadId);
+            Ui.UseProbe(blocked,true);
+            Hit("Lokalen Rat fragen");yield return 0;
+            Must(!blocked.Started&&!Ui.WaitingForOpinion&&Ui.Response.Contains("Rechenbudget")&&
+                Ui.HasAction("Gießen bestätigen")&&!V.Busy,"Manuelle Wahl ohne Speicherreserve");
+            GD.Print("OK RESERVE · Kein Modellaufruf ohne freien Speicher, Gießen bleibt manuell verfügbar");
             var late=Ask();yield return 0;
             for(int i=0;i<45&&!late.Started;i++)yield return 0;
-            Must(late.Started&&Ui.WaitingForOpinion&&Ui.HasAction("Gießen bestätigen"),"Manueller Weg während der Anfrage");
+            Must(late.Started&&Ui.WaitingForOpinion&&Ui.HasAction("Gießen bestätigen"),"Manueller Weg während der Anfrage · "+Ui.Response);
             Press("Wasser");yield return 0;
             late.Choose("history");
             for(int i=0;i<3;i++)yield return 0;

@@ -277,6 +277,7 @@ public partial class Main:Node3D
     ulong quitAt;
     long firstEmptyFrame=-1;
     int bufferedFrames;
+    long workerFence=-1;
     int exitCode;
     internal void Exit(){
         if(leaving||loaded&&!Save(false))return;
@@ -312,9 +313,18 @@ public partial class Main:Node3D
             // A minimized window can stop drawing. In either case flush once on
             // the main thread while the rendering server can still service work.
             if(drawn-firstEmptyFrame<bufferedFrames&&now-quitAt<900)return;
-            RenderingServer.ForceSync();
+            if(workerFence<0){
+                RenderingServer.ForceSync();
+                // ForceSync only drains the rendering server. A new light can
+                // still have low-priority pipeline jobs in Godot's worker pool.
+                // Queue behind them and keep processing frames in the meantime.
+                workerFence=WorkerThreadPool.AddTask(Callable.From(static ()=>{}),false,"Grafik abschließen");
+                return;
+            }
+            if(!WorkerThreadPool.IsTaskCompleted(workerFence))return;
+            WorkerThreadPool.WaitForTaskCompletion(workerFence);
             if(Testing&&profiling)
-                GD.Print($"OK GRAFIKENDE · Szene entladen, {bufferedFrames} gepufferte Bilder, {drawn-firstEmptyFrame} weitere Bilder, Grafik synchronisiert");
+                GD.Print($"OK GRAFIKENDE · Szene entladen, {bufferedFrames} gepufferte Bilder, {drawn-firstEmptyFrame} weitere Bilder, Grafik und Arbeitswarteschlange synchronisiert");
         }
         GetTree().Quit(exitCode);
     }
