@@ -4,6 +4,8 @@
 
 [ValleyStore](native/TalCore/ValleyStore.cs) schreibt das Format **BPTAL02** und erkennt den Vorgänger BPTAL01. [Main](native/Tal/Main.cs) verwendet `user://Welten`. Unter Windows liegt dieser Ordner bei der aktuellen [Projektkonfiguration](native/Tal/project.godot) unter `%APPDATA%\BloomAndProsper_Weitental_2\Welten`.
 
+Im Entwicklungsstand 0.2.0.30 enthält der [Pflanzenverlauf](native/TalCore/Habitat.cs) optional den letzten erfolgreichen Pflegeschritt pro Bestand. Gespeichert werden Tag, Tätigkeit und bei einer Wassergabe die tatsächlich verabreichten Liter. Ohne Eintrag bleibt die letzte Pflege unbekannt. Die laufende Arbeit wird wie bisher getrennt gespeichert. Anfragen, Modellantworten, Vorschau und unbestätigte Reihenfolgen werden verworfen.
+
 Die drei Plätze heißen `Tal-1.bloomtal` bis `Tal-3.bloomtal`. Vor dem Versionswechsel das Spiel schließen und den ganzen Ordner einschließlich der Sicherungen kopieren. Persönliche Spielstände gehören niemals ins Repository. Für Tests die [Referenzstände](native/TalTests/Fixtures) und den [Schaugarten](native/Tal/Schaugarten.bloomtal) verwenden.
 
 [Bedienung der Speicherplätze](WEITENTAL.md#den-hof-später-weiterspielen) · [Migrationsstand](MIGRATION_MATRIX.md) · [Sicherung des Quellstands](BESTANDSSCHUTZ.md)

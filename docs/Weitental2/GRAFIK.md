@@ -8,6 +8,8 @@ Bei **Neues Spiel** beginnst du mit 576 m², einer einfachen Unterkunft, Brunnen
 
 [ShowGarden](../../native/TalTests/ShowGarden.cs) entwickelt den Garten von Tag 38 bis zum Sommer weiter. [VisualBenchmark](../../native/Tal/VisualBenchmark.cs) verwendet für wiederholbare Messungen weiterhin die kleinere Referenzanlage. Wetter, Blick und Uhrzeit sind dort fest vorgegeben. Die gesonderte Sommerprobe lädt den mitgelieferten Spielstand.
 
+Im Entwicklungsstand öffnet sich die Kamera über dem nassen Freiland und dem trockenen Gewächshaus. Prüfe bei der Tomate den Wasserbedarf am Standort, gib eine Teilmenge und vergleiche dann mit dem vollständigen Bedarf. Für jeden Prozentpunkt Bodenfeuchte gibt es eine gemeinsam genutzte Materialstufe. [Pflanzensignale](../../native/Tal/PlantSignals.cs) steuern die allmähliche Entlastung der Blätter. [Hand und Kanne](../../native/Tal/WaterMotion.cs) zeigen den laufenden Vorgang, während der Kern das Wasser bei Abschluss einmal verbucht.
+
 ## Modelle, Oberflächen und Licht
 
 Bei den veröffentlichten Bildern von [Garden Simulator](https://store.steampowered.com/app/1403310/Garden_Simulator/) fallen die unterschiedlichen Steinkanten, das dichte Gras zwischen den Wegen, klar erkennbare Nutzpflanzen und gestaffelte Baumkulissen auf. Für Bloom & Prosper verbinden wir warmes Holz und helle Stoffbahnen mit glasierter Keramik, Terrakotta und Stauden. Ein direkter visueller Qualitätsvergleich im Spiel steht aus.

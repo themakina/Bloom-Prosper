@@ -4,12 +4,14 @@
 
 ## Nächste Ziele für Grafik und Spielgefühl
 
-Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist spielbar. Im Entwicklungsstand gibt es vier Wuchsvarianten je Beetkultur. Als Nächstes wollen wir ihre Wirkung aus der Nähe und in der Übersicht prüfen.
+Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist spielbar. Im Entwicklungsstand gibt es vier Wuchsvarianten je Beetkultur. Im Schaugarten lassen sich Wiese und Beet unter Glas nach Regen direkt vergleichen.
 
-1. **Formen und Maßstab.** Aus Arbeitsabstand Möhren und Radieschen am Laub unterscheiden. Bei Tomaten und Erdbeeren die Fruchtstiele und den Wechsel in die Fernansicht prüfen. Danach Hülsenfrüchte, Geräte und Gebäude vergleichen.
+1. **Formen und Maßstab.** Kopfsalat, Kürbis und Tomate aus normaler Kamerahöhe und nach erneutem Laden beurteilen. Aus Arbeitsabstand Möhren und Radieschen am Laub unterscheiden. Bei Tomaten und Erdbeeren die Fruchtstiele und den Wechsel in die Fernansicht prüfen. Danach Hülsenfrüchte, Geräte und Gebäude vergleichen.
 2. **Oberflächen und Licht.** Übergänge zwischen Gras, Erde, Kies, Holz und Stein ausarbeiten. Bodenhaftung, Schatten, Feuchte und Beleuchtung bei Sonne und Regen prüfen.
 3. **Veränderung im Spiel.** Standort, Wind, Pflege und Jahreszeit sichtbar mit der Simulation verknüpfen. Nach dem Laden sollen Pflanzen wiedererkennbar bleiben.
 4. **Übertragung.** Bewährte Modelle und Materialregeln auf Hof, Fachmarkt und weitere Grundstücke übertragen. Bedienwege, Speicherverbrauch bei Ortswechseln und Bildzeiten unter vergleichbaren Bedingungen prüfen.
+
+Im Pflanzenrat, bei der Sitzplatzplanung und in der Morgenrunde als Nächstes die Bedienung mit und ohne eingerichtetes Modell vergleichen. Bei der Morgenrunde besonders prüfen, wie gut sich die restlichen Schritte nach einer Lieferung wiederfinden lassen.
 
 ## Wie kann das Dorf lebendiger werden?
 

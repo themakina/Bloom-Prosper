@@ -172,3 +172,11 @@ talk28|Tal/TalkWindow.cs|Tal/MindChecks.cs|Spiel|OK GESPRÄCH 3D ·|MindChecks
 seat29|Tal/Joinery.cs|Tal/GardenChecks.cs|Spiel|OK GARTENTERRASSE ·|GardenChecks
 door29|Tal/Conservatory.cs|Tal/GardenChecks.cs|Spiel|OK GLASHAUS ·|FixtureMotion
 lic29|Licenses/Poly-Haven.txt|TalTests/check_package.py|Paket|OK Materialquellen ·|
+beetrat30|TalCore/PlantConsult.cs|TalTests/GardenAdviceTests.cs|Morgenkern|OK BEETRAT ·|Rain
+gestaltung30|TalCore/SeatDesign.cs|TalTests/GardenAdviceTests.cs|Morgenkern|OK GESTALTUNG ·|Seats
+tageswahl30|TalCore/MorningIdeas.cs|TalTests/GardenAdviceTests.cs|Morgenkern|OK TAGESWAHL ·|Today
+regen30|Tal/WaterMotion.cs|Tal/GardenChecks.cs|Morgenspiel|OK REGENMORGEN ·|RainMorningChecks
+rat30|Tal/PlantCounsel.cs|Tal/GardenChecks.cs|Morgenspiel|OK PFLANZENRAT ·|RainMorningChecks
+sitz30|Tal/SeatPanel.cs|Tal/GardenChecks.cs|Morgenspiel|OK SITZPLATZ ·|RainMorningChecks
+heute30|Tal/TodayPanel.cs|Tal/GardenChecks.cs|Morgenspiel|OK HEUTE ·|RainMorningChecks
+paar30|Tal/VisualBenchmark.cs|Tools/bildvergleich.py|Morgenvergleich|OK Paarvergleich ·|compare_runs

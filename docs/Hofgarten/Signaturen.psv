@@ -1,2 +1,3 @@
 # Pfad alt|Symbol alt|Hash alt|Pfad neu|Symbol neu|Hash neu|Prüfentscheidung
 # Die zuletzt geprüften SurfaceSet-Paare gehören zum Vergleich 0.2.0.28 auf 0.2.0.29 und bleiben in release-0.2.0.29 erhalten.
+native/Tal/Crops.cs|Tal.Crops.Geometry.Lettuce(V,float,float)|EB422319B58114FC3E699D4B1C74BD50558BD020AEE7253CC79BF00A638CDEEB|native/Tal/Crops.cs|Tal.Crops.Geometry.Lettuce(V,float,float,int)|5722FC249EF343275AB6C0710632AC400ABAF8302D83625C036900018F4AAEDD|Das Wachstumsstadium steuert zusätzlich die Zahl und Krümmung der Kopfblätter.

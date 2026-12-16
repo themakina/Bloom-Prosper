@@ -9,6 +9,11 @@
 - [Bloom Market](native/TalCore/NeighbourBid.cs) verknüpft Gegenangebote mit Haushalten, Preisen und der späteren Übergabe.
 - [Bloom Dynamics](native/TalCore/LivingWorld.cs) bezieht Wetter und erreichbare Ziele in die Tagesplanung ein. Die Wegprüfung bleibt im Spielkern.
 - [Bloom Botany](native/TalCore/FieldAdvisor.cs) priorisiert Pflege anhand des Bestands. Wasserverbrauch, Wachstum und Ertrag folgen weiter den Simulationsregeln.
+- [Pflanzenrat](native/TalCore/PlantConsult.cs) berechnet Feuchtebedarf und letzte Pflege direkt am Beet. `botany.bed` darf Gießen nur bei geprüfter Unterversorgung empfehlen. Die Literwahl bleibt beim Spieler.
+- [Bloom Creative](native/TalCore/SeatDesign.cs) erhält für `creative.seat` die geprüften Sitzplätze mit Kosten, Material und Weg. Freitext wird lokal einer der drei Vorlieben zugeordnet. Koordinaten und Bauvorgang bleiben im Spielkern.
+- [Morgenrunde](native/TalCore/MorningIdeas.cs) bietet unter `priority.morning` bis zu drei mögliche Schritte aus dem gespeicherten Pflegeprofil und einer erfüllbaren Dorfanfrage an.
+
+Die drei neuen Befehle geben Empfehlungen. Die [Bedienung](native/Tal/PlantCounsel.cs) wartet auf keine Antwort. Nach 1,4 Sekunden verwirft sie eine ausstehende Wahl. Änderungen von Hand und das Schließen des Fensters brechen die Anfrage ab. Vor jeder Buchung prüft der zugehörige Spielbefehl den Entwurf erneut.
 
 Bei Erweiterungen zuerst die zulässigen Aktionen im [gemeinsamen Rahmen](native/TalCore/BloomFramework.cs) prüfen. Die [Modellanbindung](native/TalCore/ModelAdvice.cs) verarbeitet begrenzte Antworten. Die Fachbefehle prüfen die Ausführung erneut. [Gesprächsverlauf](native/TalCore/BloomMemory.cs) und Geräteeinstellungen bleiben getrennt.
 

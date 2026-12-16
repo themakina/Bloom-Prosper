@@ -288,3 +288,6 @@ BP-101.05	Möbel, Beschläge und Keramik	experience	Bloom Experience	Kein Modell
 BP-101.06	Staffelung von Stauden und Waldrändern	experience	Bloom Experience	Kein Modellauftrag	–
 BP-101.07	Pegelrohr und Schlauch der Regenstation	experience	Bloom Experience	Kein Modellauftrag	–
 BP-101.08	Nahmaterialien und Export kontrollieren	experience	Bloom Experience	Kein Modellauftrag	–
+BP-021.08	Sitzplatz aus geprüften Entwürfen wählen	creative	Bloom Creative	Aktion mit Modellwahl	creative.seat
+BP-024.05	Bis zu drei Schritte für heute ordnen	priority	Arbeitsplanung	Aktion mit Modellwahl	priority.morning
+BP-032.13	Pflanzenrat und dosierte Hilfe am Beet	botany	Bloom Botany	Aktion mit Modellwahl	botany.bed

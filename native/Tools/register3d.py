@@ -15,11 +15,16 @@ if PLATFORM not in ('Linux','Windows'):
     raise ValueError('Unbekannte Prüfplattform')
 LOG = {'Szenario':'Schaugarten','Spiel':'Spielablauf-'+PLATFORM, 'Kern':'Build-und-Spieltests', 'Alt':'Bloom-Core',
        'Bild':'Grafik-'+PLATFORM, 'Register':'Register', 'Paket':'Windows-Archiv', 'EXE':'Windows-Start',
-       'Messung':'Messung/Vergleich'}
+       'Messung':'Messung/Vergleich', 'Morgenkern':'Morgen/Kern', 'Morgenspiel':'Morgen/Spiel',
+       'Morgenvergleich':'Morgen/Paar'}
+# Independent, targeted runs keep their own logs and the same verification criteria.
+PROBE_TYPES={'Morgenkern':'Kern','Morgenspiel':'Spiel','Morgenvergleich':'Messung'}
 EVIDENCE = {'Szenario':PLATFORM+'-Client mit Tageswechsel','Spiel':'Ablauf unter '+PLATFORM,
             'Kern':'Kernlauf unter '+PLATFORM,'Alt':'Früherer Kern unter '+PLATFORM,
             'Bild':'3D-Ansicht im '+PLATFORM+'-Client','Register':'Registertest','Paket':'Archivprüfung unter '+PLATFORM,
             'EXE':'Windows-Start und Neustart','Messung':'Bildzeiten unter '+PLATFORM,
+            'Morgenkern':'Sommermorgen im Kern unter '+PLATFORM,'Morgenspiel':'Sommermorgen in der entpackten EXE',
+            'Morgenvergleich':'Kurzer Paarvergleich unter '+PLATFORM,
             'Code':'Quellstelle, gesonderter Test offen'}
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -63,9 +68,9 @@ def proof_map(root, text, strict=False):
             result[code]=dict(result[marker],src='native/'+src)
             continue
         require(code and code not in result and kind in EVIDENCE,'Ungültiger Beleg '+code)
-        require(kind!='EXE' or PLATFORM=='Windows','Windows-Start ohne Windows-Prüfstand')
+        require(kind not in ('EXE','Morgenspiel') or PLATFORM=='Windows','Windows-Start ohne Windows-Prüfstand')
         require(bool(src) and ((test!='' and marker!='') if kind!='Code' else (not test and not marker)),'Belegart '+code)
-        record=dict(method=method,alias=code,src='native/'+src,check='native/'+test if test else '',type=kind,proof=EVIDENCE[kind],log='',line='')
+        record=dict(method=method,alias=code,src='native/'+src,check='native/'+test if test else '',type=PROBE_TYPES.get(kind,kind),proof=EVIDENCE[kind],log='',line='')
         for path in [record['src'],record['check']]:
             if path:
                 require((root/path).is_file() and (root/path).resolve().is_relative_to(root.resolve()),'Quellpfad '+path)
