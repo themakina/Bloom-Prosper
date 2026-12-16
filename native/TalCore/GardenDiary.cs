@@ -163,7 +163,7 @@ public sealed partial class Valley
         Note(fresh?BreedingEvent.Line:BreedingEvent.Seed,line.Id,t.Id,portions);
         if(fresh&&line.Mutant){
             Note(BreedingEvent.Mutation,line.Id);
-            AddNotice($"{StrainTitle(line)} · spontane Mutation im Saatgut. Merkmale in der Saatgutbank prüfen.",BulletinKind.Harvest,t.Id,"seedbank");
+            AddNotice($"{StrainTitle(line)} · spontane Mutation im Saatgut. Merkmale in der Saatgutbank prüfen.",BulletinKind.Harvest,t.Id,"breeding");
         }
         t.Last=key;t.Crop="";t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;
         t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;

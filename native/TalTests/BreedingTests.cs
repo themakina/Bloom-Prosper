@@ -98,7 +98,14 @@ static class BreedingTests
             draws++;
             if(mutant){mutants++;continue;}
             for(int i=0;i<Genome.TraitLoci;i++)split[Genome.At(child,i)]++;
+            // The forecast shown before a cross never promises less or more than the draw can give.
+            var (next,odd)=Genome.Offspring(seed,"pea",child,hybrid,n);
+            if(!odd)foreach(var trait in Enum.GetValues<Trait>()){
+                var (low,high)=Genome.Range(child,hybrid,trait);
+                Check(Genome.Score(next,trait)>=low&&Genome.Score(next,trait)<=high,"Aussicht der Nachkommen");
+            }
         }
+        Check(Genome.Range(hybrid,hybrid,Trait.Yield)==(0,4),"Aussicht der Hybridsaat");
         double total=split.Sum();
         Check(Math.Abs(split[1]/total-.5)<.02&&Math.Abs(split[0]/total-.25)<.02&&Math.Abs(split[2]/total-.25)<.02,"Spaltung 1:2:1");
         Check(mutants*Genome.MutationOdds>draws/2&&mutants*Genome.MutationOdds<draws*2,"Mutationsrate");
@@ -116,6 +123,8 @@ static class BreedingTests
             }else Check(self==rich,"Reine Linie bleibt sortenecht");
             if(!rare)Check(cross==f1,"Einheitliche F1");
         }
+        Check(Genome.Range(rich,rich,Trait.Yield)==(4,4)&&Genome.Range(rich,hardy,Trait.Pace)==(2,2)&&
+            Valley.Prospect(new Strain{Genes=rich},new Strain{Genes=rich})=="Ertrag 5   ·   Geschmack 5   ·   Wuchstempo 1   ·   Widerstandskraft 1","Aussicht reiner Linien");
         Check(changed>0&&Genome.Stability(rich)==100&&Genome.Stability(f1)==0&&
             Enum.GetValues<Trait>().All(t=>Genome.Score(f1,t)==2)&&!Genome.Recessive(f1,0)&&!Genome.Recessive(f1,1),"Uniformität");
         Check(Genome.YieldShift(4,0)==1&&Genome.YieldShift(4,1)==1&&Genome.YieldShift(3,0)==1&&Genome.YieldShift(3,1)==0&&

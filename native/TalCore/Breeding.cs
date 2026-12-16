@@ -53,10 +53,10 @@ public static class Genome
     public static string Level(int score)=>score switch{0=>"sehr gering",1=>"gering",2=>"mittel",3=>"hoch",_=>"sehr hoch"};
     public static string Effect(Trait trait,int score)=>trait switch{
         Trait.Yield=>score switch{4=>"+1 Stück bei jeder Ernte",3=>"+1 Stück bei der ersten Ernte",1=>"−1 Stück bei der Nachernte",0=>"−1 Stück bei jeder Ernte",_=>"Ertrag wie Handelssaat"},
-        Trait.Taste=>score switch{4=>"Ausgezeichnet. Stärkster Sortenwert",3=>"Fein. Erhöhter Sortenwert",1=>"Flach. Geringer Sortenwert",0=>"Fade. Kein Sortenwert",_=>"Geschmack wie Handelssaat"},
+        Trait.Taste=>score switch{4=>"Ausgezeichnet · noch ohne Preiswirkung",3=>"Fein · noch ohne Preiswirkung",1=>"Flach · noch ohne Preiswirkung",0=>"Fade · noch ohne Preiswirkung",_=>"Geschmack wie Handelssaat"},
         Trait.Pace=>score switch{4=>"Reift einen Tag früher, auch beim Nachwachsen",3=>"Reift einen Tag früher",1=>"Braucht eine Nacht länger",0=>"Braucht eine Nacht länger, auch beim Nachwachsen",_=>"Reifezeit wie Handelssaat"},
-        _=>score switch{4=>"Belastung wirkt 30 % schwächer, zwei Stresstage mehr ohne Güteverlust",3=>"Belastung wirkt 15 % schwächer, ein Stresstag mehr ohne Güteverlust",
-            1=>"Belastung wirkt 15 % stärker",0=>"Belastung wirkt 30 % stärker, schon ein Stresstag senkt die Güte",_=>"Belastbar wie Handelssaat"}
+        _=>score switch{4=>"Belastung −30 %, zwei Stresstage ohne Güteverlust",3=>"Belastung −15 %, ein Stresstag ohne Güteverlust",
+            1=>"Belastung +15 %",0=>"Belastung +30 %, schon ein Stresstag senkt die Güte",_=>"Belastbar wie Handelssaat"}
     };
     // Harvest units against the spacing forecast. Even rounds are first cuts.
     public static int YieldShift(int score,int round)=>score switch{4=>1,3=>round%2==0?1:0,1=>round%2==1?-1:0,0=>-1,_=>0};
@@ -88,6 +88,15 @@ public static class Genome
         int genes=0;
         for(int i=0;i<=TraitLoci;i++)genes=With(genes,i,1);
         return With(genes,TraitLoci+1,(Mix(seed^Text(crop))&1)==0?2:1);
+    }
+    // Lowest and highest level a child of these parents can show without a mutation.
+    public static (int Low,int High) Range(int dam,int sire,Trait trait){
+        int low=0,high=0;
+        for(int i=2*(int)trait;i<2*(int)trait+2;i++){
+            int a=At(dam,i),b=At(sire,i);
+            low+=(a==2?1:0)+(b==2?1:0);high+=(a==0?0:1)+(b==0?0:1);
+        }
+        return (low,high);
     }
     static int Gamete(int alleles,bool pick)=>alleles==2?1:alleles==0?0:pick?1:0;
     // Same parents, same world and same brood number always give the same
@@ -478,13 +487,20 @@ public sealed partial class Valley
         int nights=Content.Goods[t.Crop].Days-1-t.Age;
         return $"{who} blüht noch nicht. Bei ausreichend Wasser in {(nights==1?"einer Nacht":nights+" Nächten")}.";
     }
-    public Result CanCross(Tile mother,int fatherBed){
+    // The seed parent: an own flowering bed of a breedable crop that is not pollinated yet.
+    public Result CanMother(Tile mother){
         if(By(mother.Id) is not {Grows:true,Owner:0})return No("Wähle ein eigenes Beet als Mutter.");
         if(mother.Crop=="")return No("Auf dem Mutterbeet wächst nichts.");
         string name=Content.Goods[mother.Crop].Name;
         if(!SeedCrop(mother.Crop))return No($"{name} lässt sich noch nicht züchten. Bisher gelingt das mit Erbse und Buschbohne.");
         if(!InBloom(mother))return No(BloomHint(mother,"Die Mutterpflanze"));
         if(History(mother) is {Sire:>0})return No("Dieses Beet ist bereits bestäubt. Hülsen ausreifen lassen und Saat gewinnen.");
+        return Yes($"{name} · blüht heute");
+    }
+    public Result CanCross(Tile mother,int fatherBed){
+        var seed=CanMother(mother);
+        if(!seed.Ok)return seed;
+        string name=Content.Goods[mother.Crop].Name;
         if(fatherBed==mother.Id||F.Find(fatherBed) is not {} father||By(fatherBed) is not {Grows:true,Owner:0})
             return No("Wähle ein zweites eigenes Beet als Pollenspender.");
         if(father.Crop=="")return No("Auf dem Beet des Pollenspenders wächst nichts.");
@@ -512,6 +528,37 @@ public sealed partial class Valley
         Note(BreedingEvent.Cross,dam.Id,sire.Id,mother.Id);
         return Yes($"{Content.Goods[mother.Crop].Name} · Blüten mit Pollen von {StrainName(sire)} bestäubt. Hülsen ausreifen lassen und Saat gewinnen, eine Frischernte verwirft die Kreuzung.");
     }
+
+    // ---- Readings for the bed panel and the seed bank --------------------
+    // Yield of the line against the spacing forecast in the current growth phase.
+    public int LineYield(Tile t)=>History(t) is {} r?BredYield(t,r):0;
+    // Own beds that carry a lot. Line 0 is trade seed.
+    public IEnumerable<Tile> BedsOf(string crop,int line)=>F.Tiles.Where(t=>t.Crop==crop&&
+        By(t.Id) is {Grows:true,Owner:0}&&(History(t)?.Line??0)==line);
+    public string BloomState(Tile t){
+        if(t.Crop==""||!SeedCrop(t.Crop))return "";
+        if(History(t) is {Sire:>0} r)return $"Bestäubt mit Pollen von {StrainName(r.Sire)}";
+        if(InBloom(t))return "Blüht heute";
+        if(t.Ready)return "Verblüht";
+        int nights=Content.Goods[t.Crop].Days-1-t.Age;
+        return nights==1?"Blüht frühestens nach einer Nacht":$"Blüht frühestens nach {nights} Nächten";
+    }
+    // Why a line is rare: looks and top levels that trade seed never shows.
+    public static string RarityNote(Strain line){
+        var notes=new List<string>();
+        for(int m=0;m<Genome.Loci-Genome.TraitLoci;m++)if(Genome.Recessive(line.Genes,m))notes.Add(Genome.Look(line.Crop,line.Genes,m));
+        foreach(var trait in Enum.GetValues<Trait>())if(line.Score(trait)==4)notes.Add("Höchststufe "+Genome.Traits[(int)trait]);
+        if(line.Mutant)notes.Add("spontane Mutation");
+        return notes.Count==0?"keine Besonderheit gegenüber Handelssaat":string.Join(" · ",notes);
+    }
+    // What seed of these parents can become. For a selfing both parents are the same line.
+    public static string Prospect(Strain dam,Strain sire)=>string.Join("   ·   ",Enum.GetValues<Trait>().Select(t=>{
+        var (low,high)=Genome.Range(dam.Genes,sire.Genes,t);
+        return Genome.Traits[(int)t]+" "+(low==high?$"{low+1}":$"{low+1}–{high+1}");
+    }));
+    // Looks of the plant with a hidden rare variant named, as a breeder would note it.
+    public static string Looks(Strain line)=>string.Join("   ·   ",Enumerable.Range(0,Genome.Loci-Genome.TraitLoci).Select(m=>
+        Genome.Look(line.Crop,line.Genes,m)+(Genome.Carrier(line.Genes,m)?$" (trägt {Genome.Marker(line.Crop,m).Rare} verdeckt)":"")));
 
     // ---- Trait effects ----------------------------------------------------
     internal static int YieldRoom(string crop)=>SeedCrop(crop)?1:0;

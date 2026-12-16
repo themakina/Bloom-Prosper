@@ -209,7 +209,7 @@ public partial class FarmAudio : Node
             case "water_sample" when Hit(.27): Sound(tools,"pail",.047f);break;
             case "fill" or "store" or "draw_well" or "purify" or "draw_tank" when Hit(.12): Sound(tools,"pail",.125f);break;
             case "sow" when Hit(.36)||Hit(.86):
-            case "feed" or "harvest" or "save_seed" or "weed" when Hit(.37):
+            case "feed" or "harvest" or "save_seed" or "cross" or "weed" when Hit(.37):
                 Sound(tools,"leaves",tool=="sow"?.083f:.124f,.13f);break;
             case "hen_feed" or "sift" when Hit(.19): Sound(tools,"grain",.081f);break;
             case "hen_give" or "hen_hen" or "hen_rooster" or "hen_care" when Hit(.33):

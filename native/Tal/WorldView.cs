@@ -410,7 +410,7 @@ public partial class WorldView : Node3D
                 "take_pack"=>"load","give_back"=>"deliver","mount" or "unbolt"=>"build",
                 "collect_goods"=>"load","receive_goods"=>"deliver","switch_site"=>"hen_feed",
                 "blend"=>"cook","sift"=>"hen_feed","packrun"=>"load","handout"=>"sell","unload" or "recall"=>"deliver",
-                "save_seed"=>"weed","roots"=>"water","fish_filter"=>"plant","fish_feed"=>"hen_feed","fish_clean"=>"hoe",
+                "save_seed" or "cross"=>"weed","roots"=>"water","fish_filter"=>"plant","fish_feed"=>"hen_feed","fish_clean"=>"hoe",
                 "fish_stock" or "fish_give"=>"fish_pail",_=>a.Action
             };
             var job=a.Jobs.FirstOrDefault();
