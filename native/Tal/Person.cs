@@ -31,7 +31,7 @@ public partial class Person : Node3D
         public void Hollow(string colour,params Ring[] rings) => Loft(colour,24,Basis.Identity,Vector3.Zero,rings,false);
         void Loft(string colour,int sides,Basis axes,Vector3 offset,Ring[] rings,bool capped=true)
         {
-            var c=new Color(colour);
+            var c=Paint(colour);
             if(rings[0].Y>rings[^1].Y) Array.Reverse(rings);
             var first=rings[0];
             var last=rings[^1];
@@ -53,7 +53,7 @@ public partial class Person : Node3D
                     // Soft occlusion beneath cuffs, overlapping panels and the hat brim.
                     // A slight variation of the fibres keeps shadowed cloth from reading as a flat colour.
                     float shade=.947f+.05f*b+.024f*MathF.Sin(i*2.7f+j*1.1f)+.21f*MathF.Min(0,normal.Y);
-                    colors.Add(new Color(c.R*shade,c.G*shade,c.B*shade));
+                    colors.Add(new Color(c.R*shade,c.G*shade,c.B*shade,c.A));
                     if(j==0)continue;
                     int l=begin+sides*(j-1)+i, rnext=begin+sides*(j-1)+(i+1)%sides;
                     indices.Add(l);indices.Add(l+sides);indices.Add(rnext);
@@ -92,7 +92,7 @@ public partial class Person : Node3D
         // per segment, avoiding a separate mesh or material per detail.
         public void Trim(string colour,Vector3 halfWidth,Vector3 face,params Vector3[] path)
         {
-            var pigment=new Color(colour);
+            var pigment=Paint(colour);
             for(int i=0;i<path.Length;i++){
                 int k=coords.Count;
                 coords.Add((path[i]-halfWidth)*.001f);
@@ -721,7 +721,7 @@ public partial class Person : Node3D
             if(!drop.Visible)continue;
             var mesh=grain?grainMesh:waterMesh;
             if(drop.Mesh!=mesh)drop.Mesh=mesh;
-            var spout=grain?implement.Transform*new Vector3(0,.089f,0):can.Transform*new Vector3(0,.131f,.486f);
+            var spout=grain?implement.Transform*new Vector3(0,.089f,0):can.Transform*RoseTip;
             float f=(p*5+j/(float)drops.Length)%1;
             var landing=spout+Front*(grain?.48f:glassVisit?.38f:.24f);
             float endY=grain?.044f:LocalFloor(landing)+.009f;

@@ -10,10 +10,113 @@ public partial class Person
     Dictionary<string,ArrayMesh> outfit=null!;
     bool weatherproof;
 
+    // A material index in vertex alpha keeps one surface per articulated
+    // body part. Local coordinates hold the weave still when the arms swing.
+    enum Finish { Plain, Cotton, Denim, Hide, Rubber, Wax, Enamel, CopperAlloy, Steelwork, Skin, Hair, Eye, Willow }
+    sealed partial class Skin
+    {
+        public Finish Surface=Finish.Plain;
+        Color Paint(string code){
+            var kind=code switch {
+                Copper or "d2a158" or "8d602b" or "966130" or "b38853"=>Finish.CopperAlloy,
+                Steel or "95aaa1" or "55595a" or "c4cbc6" or "9faeb0" or "898e8e"=>Finish.Steelwork,
+                "118678" or "153e39" or "28766b" or "3c5653" or "1a6466"=>Finish.Enamel,
+                "ac7048" or "ce906e" or "864f38" or "e0ac85" or "aa6f57"=>Finish.Skin,
+                "362519" or "9a6840" or "281f1b" or "5d3c27"=>Finish.Hair,
+                "e8dace" or "506150" or "67472f" or "272524" or "fff8eb"=>Finish.Eye,
+                Leather or "ac7949" or "b47f50" or "a77548" or "996142" or "553b2b"=>Finish.Hide,
+                Sole=>Finish.Rubber,
+                "605247" or "354958" or "84725b" or "567084"=>Finish.Denim,
+                "d6a039" or "37736a" or "446675" or "b76439" or "2b474c"=>Finish.Wax,
+                Thread or "234452" or "19786f" or "437589" or "df6243" or "246561" or
+                    "ba7538" or "655378" or "53604b" or "884542"=>Finish.Cotton,
+                _=>Surface
+            };
+            return new Color(new Color(code),(int)kind/255f);
+        }
+    }
+
+    static ShaderMaterial Tailoring()=>new(){ResourceName="Arbeitskleidung und Geräte",Shader=new Shader{Code="""
+        shader_type spatial;
+        render_mode diffuse_burley, specular_schlick_ggx;
+        global uniform vec4 bp_weather;
+        varying vec3 local;
+        varying float grade;
+        void vertex(){
+            local=VERTEX;
+            grade=round(COLOR.a*255.);
+        }
+        void fragment(){
+            vec3 ink=COLOR.rgb;
+            float top=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
+            float drops=bp_weather.y*(.23+.77*top);
+            float rim=1.-clamp(dot(NORMAL,VIEW),0.,1.);
+            float close=1.-smoothstep(4.,14.,length(VERTEX));
+            vec2 uv=vec2(dot(local,vec3(.817,.067,.577)),local.y);
+            float rough=.78,metal=0.,coat=.15;
+            float scatter=0.;
+            int type=int(grade+.5);
+            float blur=max(length(dFdx(uv)),length(dFdy(uv)));
+            float fine=1.-smoothstep(.0012,.0048,blur);
+            float texture_grain=sin(dot(uv,vec2(736.,37.)))*sin(dot(uv,vec2(71.,683.)));
+            if(type==1||type==2||type==5){
+                float weave=sin(dot(uv,vec2(543.,type==1?17.:614.)));
+                float tuck=cos(113.*uv.y+sin(uv.x*27.)+.65*sin(uv.y*57.));
+                float lint=(.055*weave+.023*texture_grain)*fine;
+                float bends=tuck*smoothstep(-.37,.82,sin(uv.x*61.+uv.y*93.));
+                ink*=1.+lint+.07*close*bends;
+                ink*=1.-(type==5?.084:.26)*drops;
+                ink+=vec3(.064,.061,.057)*rim*rim*(1.-drops);
+                rough=(type==5?.54:.861)+lint-(type==5?.31:.11)*drops;
+                coat=type==5?.23+.21*drops:.127;
+                NORMAL=normalize(NORMAL+VIEW_MATRIX[1].xyz*(lint+.103*bends*close));
+                scatter=.038;
+            }else if(type==3||type==4){
+                float seam=sin(125.*uv.y+sin(41.*uv.x)+.31*texture_grain);
+                float clay=1.-smoothstep(-.097,-.039,local.y+.008*seam);
+                ink*=.97+.052*texture_grain*fine+.056*seam*close-.21*drops;
+                if(type==4)ink=mix(ink,vec3(.235,.162,.109),clay*(.24+.38*bp_weather.x));
+                rough=(type==3?.612:.821)-.242*drops+.061*seam*close;
+                coat=.22;
+            }else if(type>=6&&type<=8){
+                float roll=sin(127.*local.y+.58*sin(uv.x*31.));
+                float brush=texture_grain*fine;
+                ink*=.98+.028*roll*close+.026*brush;
+                metal=type==6?.184:type==7?.77:.668;
+                rough=(type==6?.272:.383)+.037*brush+.037*roll*close-.115*drops;
+                coat=.43;
+            }else if(type==9){
+                float cheek=1.-smoothstep(.003,.043,length(vec2(abs(local.x)-.048,local.y-.063)));
+                ink*=mix(vec3(1.),vec3(1.09,.92,.905),cheek);
+                ink*=1.+.017*texture_grain*fine;
+                ink+=vec3(.067,.029,.016)*rim*rim;
+                scatter=.143;
+                rough=.596+.022*texture_grain*fine-.112*drops;
+                coat=.231;
+            }else if(type==10){
+                float lock=sin(593.*uv.x+2.31*sin(34.*local.y));
+                ink*=.93+(.19*lock+.06*texture_grain)*fine-.146*drops;
+                ink+=vec3(.059,.043,.028)*rim*rim;
+                coat=.21;
+                rough=.47+.12*lock*fine-.12*drops;
+            }else if(type==11){
+                coat=.36;rough=.23;
+            }else if(type==12){
+                float cane=cos(339.*uv.x+3.*sin(197.*uv.y));
+                ink*=1.+.11*cane*fine-.21*drops;
+                rough=.762-.22*drops;
+            }
+            ALBEDO=OUTPUT_IS_SRGB?ink:pow(max(ink,vec3(0.)),vec3(2.2));
+            BACKLIGHT=ALBEDO*vec3(1.,.616,.483)*scatter;
+            ROUGHNESS=rough;
+            METALLIC=metal;
+            SPECULAR=coat;
+        }
+        """}};
+
     void Assemble(bool male,int variant)
     {
-        fabric=wool??=new StandardMaterial3D{VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,
-            Roughness=.79f,CullMode=BaseMaterial3D.CullModeEnum.Back};
+        fabric=wool??=Tailoring();
         int identity=variant%60;
         if(!clothes.TryGetValue((male,identity),out var chosen)){
             clothes[(male,identity)]=chosen=Tailor(male,identity,width,fabric);
@@ -146,7 +249,7 @@ public partial class Person
                 calf.Curve("b38350",2.4f,new(s*27,y,68),new(0,y-14,77),new(-s*27,y-30,68));
             }
         }
-        var boot=new Skin();
+        var boot=new Skin{Surface=Finish.Hide};
         boot.Form(Leather,new(-73,56,136,59),new(-46,62,134,60),new(-12,57,115,48),new(17,52,74,10),new(48,51,58));
         boot.Form(Sole,new(-91,58,137,61),new(-65,64,141,61));
         boot.Form("a17a4f",new(-65,63,140,61),new(-60,63,140,61));
@@ -226,7 +329,17 @@ public partial class Person
         jug.Form("153e39",new(-146,116,141),new(-129,113,132));
         foreach(int y in new[]{-131,81,129})jug.Hollow("95aaa1",new(y,134,154),new(y+7,134,154),new(y+7,113,129));
         jug.Rod("28766b",new(0,-89,110),new(0,109,451),44,17);
-        jug.Rod(Copper,new(0,102,437),new(0,131,484),19,59);
+        jug.ShowerHead();
+        for(int s=-1;s<=1;s+=2){
+            for(int j=0;j<=6;j++){
+                float h=-107+j*26;
+                float x=(130.7f-.004f*h)*s;
+                jug.Rod("95aaa1",new(x,h,-9),new(x,h,j%2==0?25:9),1.6f);
+            }
+            jug.Dot(Copper,131*s,91,7,5,11,11);
+            jug.Dot("95aaa1",134*s,91,7,3,7,7);
+        }
+        jug.Rod("95aaa1",new(0,96,124),new(0,52,332),4.6f);
         jug.Curve("3c5653",13,new(-113,90,7),new(-110,186,7),new(-66,230,7),new(66,230,7),
             new(110,186,7),new(113,90,7));
         jug.Curve("3c5653",12,new(0,-32,-132),new(0,28,-236),new(0,147,-209),new(0,163,-110));
@@ -237,7 +350,7 @@ public partial class Person
         var grains=new Skin();
         for(int i=-2;i<=2;i++)grains.Dot(i%2==0?"eab550":"ffc974",i*12,i%2*13,(i*i%3)*13,5,6,5,5);
         Add("Korn",grains.Bake(material));
-        var weave=new Skin();
+        var weave=new Skin{Surface=Finish.Willow};
         weave.Hollow("9c6935",new(-139,171,113),new(26,228,153),
                      new(32,218,148),new(-47,184,114));
         weave.Form("84613e",new(-139,171,113),new(-45,200,133));

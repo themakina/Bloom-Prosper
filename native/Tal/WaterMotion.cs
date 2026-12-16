@@ -3,6 +3,66 @@ namespace Tal;
 
 public partial class Person
 {
+    internal static readonly Vector3 RoseTip=new(0,.131f,.486f);
+    internal static readonly Vector3 RoseAxis=new Vector3(0,29,49).Normalized();
+    static readonly Vector3 acrossRose=RoseAxis.Cross(Vector3.Right);
+    static Vector2 Port(int i){
+        if(i==0)return Vector2.Zero;
+        // Opposing sectors alternate to keep a small dose centred, too.
+        int n=i<=6?6:10,j=i<=6?i-1:i-7;
+        float a=(j/2+(j%2)*(n/2)+.5f)*MathF.Tau/n;
+        return new Vector2(MathF.Cos(a),MathF.Sin(a))*(i<=6?.021f:.0435f);
+    }
+    static Vector3 RoseOffset(Vector2 p)=>Vector3.Right*p.X+acrossRose*p.Y;
+    internal static Vector3 Nozzle(int i)=>RoseTip+RoseOffset(Port(i));
+
+    sealed partial class Skin
+    {
+        public void ShowerHead(){
+            var basePoint=new Vector3(0,102,437);
+            float length=(RoseTip*1000-basePoint).Length();
+            var basis=Upright(RoseAxis);
+            Loft(Copper,30,basis,basePoint,[
+                new(0,19,19),new(14,24,24),new(length-6,57,57),new(length,56,56)],false);
+            Loft("966130",30,basis,basePoint,[new(length-7,58,58),new(length-3,58,58),
+                new(length,56,56),new(length,54,54)],false);
+            // Recessed back plate stays behind all seventeen real apertures.
+            Loft("422d1f",30,basis,basePoint,[new(length-6,54,54),new(length-4,54,54)]);
+            var face=Paint("d2a158");
+            var edge=Paint("8d602b");
+            void Piece(Vector2 a,Vector2 b,Vector2 centre){
+                var inner=centre+(a-centre).Normalized()*.0037f;
+                var next=centre+(b-centre).Normalized()*.0037f;
+                int first=coords.Count;
+                foreach(var p in new[]{a,b,next,inner}){
+                    coords.Add(RoseTip+RoseOffset(p));normals.Add(RoseAxis);
+                    colors.Add(colors.Count-first<2?face:edge);
+                }
+                bool reverse=(b-a).Cross(next-a)>0;
+                int i=first,j=i+1,k=i+2,l=i+3;
+                if(reverse){(i,k)=(k,i);}
+                indices.AddRange([i,j,k,i,k,l]);
+            }
+            Vector2 Point(int t,float r)=>Vector2.Right.Rotated(MathF.Tau*t/60)*r;
+            for(int j=0;j<60;j++)Piece(Point(j,.011f),Point(j+1,.011f),Vector2.Zero);
+            for(int i=1;i<17;i++){
+                var centre=Port(i);
+                float low=i<=6?.011f:.031f,high=i<=6?.031f:.055f;
+                int steps=i<=6?10:6;
+                int start=(int)MathF.Floor(centre.Angle()*60/MathF.Tau/steps)*steps;
+                for(int j=start;j<start+steps;j++){
+                    Piece(Point(j,low),Point(j+1,low),centre);
+                    Piece(Point(j+1,high),Point(j,high),centre);
+                }
+                for(int j=0;j<4;j++){
+                    float a=Mathf.Lerp(low,high,j*.25f),b=Mathf.Lerp(low,high,(j+1)*.25f);
+                    Piece(Point(start,b),Point(start,a),centre);
+                    Piece(Point(start+steps,a),Point(start+steps,b),centre);
+                }
+            }
+        }
+    }
+
     Node3D level=null!;
     float startingLitres,change,capacity;
     bool atTap,glassVisit,transferring;

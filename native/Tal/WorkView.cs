@@ -159,29 +159,29 @@ public partial class Person
         }else if(pour&&Flowing(p,false)&&action=="store"&&atTap){
             // The bowl's strainer sits below the rim. Solve a falling arc from
             // the tilted rose to it, independently of the direction of the door.
-            var start=can.Transform*new Vector3(0,.131f,.486f);
+            var start=can.Transform*RoseTip;
             var end=source-Up*.024f;
             float duration=MathF.Sqrt(Math.Max(.01f,start.Y-end.Y)/4.905f);
-            var velocity=(end-start)/duration+Up*(4.905f*duration);
             Impact=Position+Basis*end;
             for(int i=0;i<8;i++){
-                float angle=i*2.399963f;
-                var fan=new Vector3(MathF.Cos(angle),0,MathF.Sin(angle))*.042f;
+                var hole=can.Transform*Nozzle(i);
+                var fan=new Vector3(Port(i).X,0,Port(i).Y)*1.21f;
+                var velocity=(end+fan-hole)/duration+Up*(4.905f*duration);
                 for(int j=0;j<10;j++){
                     float u=(j+(p*6.79f+.37f*i)%1)/10;
                     float t=u*duration;
-                    var point=start+velocity*t-Up*(4.905f*t*t)+fan*(.68f+.93f*u);
+                    var point=hole+velocity*t-Up*(4.905f*t*t);
                     Bead(point,velocity-Up*(9.81f*t),.65f,1.81f,(i+j)%3==0?Sparkle:Stream);
                 }
             }
         }else if(pour&&Flowing(p,false)){
-            var outlet=can.Transform*new Vector3(0,.131f,.486f);
             Vector3 centre=default;
             int jets=Math.Min(17,7+(int)decimal.Ceiling(Dose));
             for(int i=0;i<jets;i++){
-                float angle=i*2.399963f,r=MathF.Sqrt((i+.5f)/jets);
-                var fan=new Vector3(MathF.Cos(angle),0,MathF.Sin(angle))*r;
-                var source=outlet+can.Basis*(Vector3.Right*fan.X+new Vector3(0,.85f,-.52f)*fan.Z)*.043f;
+                var port=Port(i);
+                float r=port.Length()/.0435f;
+                var fan=new Vector3(port.X,0,port.Y)/.0435f;
+                var source=can.Transform*Nozzle(i);
                 // Ballistic arcs start at holes of the moving rose. Use the
                 // terrain height at impact to solve flight time twice on slopes.
                 var velocity=Front*((glassVisit?1.35f:.91f)+MathF.Min(.28f,(float)Dose*.02f))+fan*.51f-Up*.47f;

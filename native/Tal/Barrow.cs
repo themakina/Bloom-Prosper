@@ -10,7 +10,7 @@ public partial class Person
     {
         void Panel(string paint,Vector3 a,Vector3 b,Vector3 c,Vector3 d)
         {
-            Color colour=new(paint);
+            var colour=Paint(paint);
             Vector3 normal=(b-a).Cross(c-a).Normalized();
             int j=coords.Count;
             coords.Add(a*.001f);coords.Add(b*.001f);coords.Add(c*.001f);coords.Add(d*.001f);

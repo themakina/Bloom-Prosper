@@ -25,6 +25,20 @@ public partial class Main
             }
         }
         Must(worst<.001f,"Füllstand in der gekippten Kanne "+worst);
+        var player=World.Actor(V.Player);
+        var jug=player.GetNode<MeshInstance3D>("Gießkanne").Mesh;
+        using var data=jug.SurfaceGetArrays(0);
+        var pointsOnFace=data[(int)Mesh.ArrayType.Vertex].AsVector3Array()
+            .Where(p=>Math.Abs((p-Person.RoseTip).Dot(Person.RoseAxis))<.00005f).ToArray();
+        var holes=new HashSet<Vector3>();
+        for(int i=0;i<17;i++){
+            var mouth=Person.Nozzle(i);
+            Must(holes.Add(mouth)&&Math.Abs(pointsOnFace.Min(p=>p.DistanceTo(mouth))-.0037f)<.00001f&&
+                pointsOnFace.Count(p=>p.DistanceTo(mouth)<.00372f)>=12,"Messingbrause "+i);
+        }
+        Must(data[(int)Mesh.ArrayType.Color].AsColorArray().Select(c=>c.A).Distinct().Count()>=3,
+            "Emaille, Stahlreifen und Messing");
+        GD.Print("OK GIESSBRAUSE · 17 Bohrungen am bewegten Brausekopf, Emaille, Stahl und Messing");
         GD.Print("OK KANNENVOLUMEN · 80 Füllstände mit Neigung und Seitwärtsbewegung, Abweichung unter 0,1 Prozentpunkten");
     }
 
