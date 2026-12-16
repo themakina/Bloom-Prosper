@@ -41,6 +41,10 @@ EVIDENCE.update(Einstiegkern='Erster Verkauf im Linux-Kern',Einstiegspiel='Linux
 LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
 EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
+# Breeding: heredity, seed lots, crossing and the breeding book in the core, seed bank and bed panel in the client.
+LOG.update(Zuchtkern='Zucht-Linux',Zuchtspiel='Zucht-Linux')
+PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
+EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):

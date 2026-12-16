@@ -297,3 +297,13 @@ weltmenue31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMENÜ ·|Audit
 weltmarke31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMARKE ·|WorldChecks
 personen31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK PERSONEN ·|AuditPerson
 pause31|Tal/SeatMotion.cs|Tal/WorldChecks.cs|Griffspiel|OK PAUSE ·|WorldChecks
+zuchterbgang31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Erbgang ·|Heredity
+zuchtposten31|TalCore/GardenDiary.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Saatgutbank ·|SeedLots
+zuchtkreuzung31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Kreuzung ·|Crossing
+zuchtmerkmal31|TalCore/PlantResponse.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Merkmale ·|Effects
+zuchtpflege31|TalCore/Habitat.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Pflege ·|Care
+zuchtbuch31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Zuchtbuch ·|Book
+zuchtgeneration31|TalCore/SnapshotRules.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Generationen ·|Generations
+zuchtbank3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK ZUCHTBANK 3D ·|BreedingChecks
+zuchtkreuz3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK KREUZUNG 3D ·|BreedingChecks
+zuchtsorte3d31|Tal/Planner.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK HOFSORTE 3D ·|BreedingChecks

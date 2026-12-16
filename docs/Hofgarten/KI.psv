@@ -32,7 +32,7 @@
 035|lifecycle|Kein Modellauftrag|–
 036|botany|Kein Modellauftrag|–
 037|encyclopedia|Kein Modellauftrag|–
-038|genetics|Geplant|–
+038|genetics|Kein Modellauftrag|–
 039|research|Kein Modellauftrag|–
 040|resources|Kein Modellauftrag|–
 041|resources|Kein Modellauftrag|–
@@ -165,6 +165,16 @@
 034.01|lifecycle|Indirekter Bezug|–
 034.02|lifecycle|Indirekter Bezug|–
 035.01|lifecycle|Kein Modellauftrag|–
+038.01|genetics|Kein Modellauftrag|–
+038.02|genetics|Kein Modellauftrag|–
+038.03|genetics|Kein Modellauftrag|–
+038.04|genetics|Kein Modellauftrag|–
+038.05|genetics|Kein Modellauftrag|–
+038.06|genetics|Kein Modellauftrag|–
+038.07|genetics|Kein Modellauftrag|–
+038.08|genetics|Geplant|–
+038.09|genetics|Geplant|–
+038.10|genetics|Geplant|–
 039.01|research|Kein Modellauftrag|–
 039.02|research|Kein Modellauftrag|–
 040.01|resources|Kein Modellauftrag|–
