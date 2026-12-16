@@ -447,6 +447,96 @@ static class BreedingTests
         Console.WriteLine($"OK ZÜCHTUNG Trockenheit · empfindliche Linie, Handelssaat, robuste und sehr robuste Linie · Güteverlust und erstes Stück ab Stresstag {rows[0]} bei Leicht, {rows[1]} bei Mittel, {rows[2]} bei Stark · vier Stressnächte: Stück {after}, Kette zählt alle sechs Beete, Ernte nach Laden");
     }
 
+    // The bed comparison of the farm book asks its fourth question: two seed lots under the same care.
+    static void Varieties(){
+        var v=Valley.Create(61);v.F.Money=900;
+        var rich=Inject(v,"pea",Genes(4,2,4,2),4);
+        var slow=Inject(v,"pea",Genes(2,2,0,2),4);
+        Cell c0=new(0,0),c1=new(3,0),c2=new(6,0),c3=new(9,0),c4=new(0,3),c5=new(3,3),c6=new(6,3),c7=new(9,3);
+        Sow(v,c0,"pea");Sow(v,c1,"pea",rich.Id);Sow(v,c2,"pea");Sow(v,c3,"pea",slow.Id);
+        Sow(v,c6,"pea",rich.Id);Sow(v,c7,"pea",slow.Id);Sow(v,c4,"radish");Sow(v,c5,"radish");
+        int Id(Cell c)=>Bed(v,c).Id;
+        FieldTrial Run(int number)=>v.Diary.Trials!.Runs.Single(t=>t.Number==number);
+        void Ship(){if(v.Stock>=6){var lot=v.S.Lots[0];Work(v,v.Ship(v.Offer(v.Market.Id,lot.K,lot.Q,lot.N)!));}}
+        byte[] start=ValleyStore.Encode(v);
+        Check(v.StudyBlock(Id(c0),Id(c2),TrialQuestion.Variety).StartsWith("Beide Beete tragen Handelssaat.")&&
+              v.StudyBlock(Id(c1),Id(c6),TrialQuestion.Variety).StartsWith($"Beide Beete tragen Linie {rich.Id}.")&&
+              v.StudyBlock(Id(c4),Id(c5),TrialQuestion.Variety).StartsWith("Von Radieschen gibt es nur Handelssaat.")&&
+              v.StudyBlock(Id(c0),Id(c1),TrialQuestion.Variety)==""&&v.StudyBlock(Id(c0),Id(c2))==""&&v.StudyBlock(Id(c1),Id(c6),TrialQuestion.Spacing)=="","Sperrgründe");
+        No(v.BeginTrial(Id(c0),Id(c2),TrialQuestion.Variety),"zwei verschiedene Saatposten","Gleiche Saat");
+        No(v.BeginTrial(Id(c4),Id(c5),TrialQuestion.Variety),"nur Handelssaat","Kultur ohne eigene Linien");
+        Check(start.SequenceEqual(ValleyStore.Encode(v)),"Abgelehnter Versuch ändert nichts");
+        Ok(v.BeginTrial(Id(c0),Id(c1),TrialQuestion.Variety));
+        Ok(v.BeginTrial(Id(c2),Id(c3),TrialQuestion.Irrigation));
+        Ok(v.BeginTrial(Id(c6),Id(c7),TrialQuestion.Variety));
+        Ok(v.BeginTrial(Id(c4),Id(c5),TrialQuestion.Spacing));
+        var first=Run(1);var water=Run(2);var duel=Run(3);var plain=Run(4);
+        Check(first.A.Line==0&&first.B.Line==rich.Id&&first.A.Lead==0&&first.B.Lead==1&&first.B.Age==1&&first.SameStart&&!first.SameSeed&&
+              water.B.Line==slow.Id&&water.B.Lead==0&&!water.SameStart&&duel.SameStart&&plain.SameStart&&plain.SameSeed&&plain.A.Line==0&&
+              v.TrialSeed(first,first.A)=="Handelssaat"&&v.TrialSeed(first,first.B)==$"Linie {rich.Id}"&&v.TrialSeed(plain,plain.A)=="","Saat je Versuchsbeet");
+        v=Reload(v);
+        int before=rejected;
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==1).A.Line=rich.Id,"Sortenversuch mit gleicher Saat");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==1).B.Line=x.Diary.Bank!.Next,"Unbekannte Linie am Versuchsbeet");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==1).B.Line=-1,"Negative Linie");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==1).B.Lead=2,"Vorsprung über einen Tag");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==1).A.Lead=1,"Vorsprung ohne Linie");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==2).A.Ripe=1,"Reife vor der ersten Nacht");
+        Check(first.A.Ripe==-1&&plain.B.Ripe==-1,"Reife noch offen");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==4).A.Line=rich.Id,"Linie an einer Kultur ohne Linien");
+        Ok(v.EndTrial(4));
+        int days=Valley.Content.Goods["pea"].Days,regrow=Valley.Content.Goods["pea"].Regrow;
+        Cell[] peas=[c0,c1,c2,c3,c6,c7];
+        for(int night=0;peas.Any(c=>!Bed(v,c).Ready);night++){Check(night<14,"Reife bleibt aus");Night(v);}
+        v=Reload(v);
+        first=Run(1);water=Run(2);duel=Run(3);
+        // The slow line ripened in the night that just ended. Its entry follows with the next night or with the harvest.
+        Check(first.A.Ripe==days&&first.B.Ripe==days-1&&water.A.Ripe==days&&water.B.Ripe==-1&&duel.A.Ripe==days-1&&duel.B.Ripe==-1&&first.A.Nights==days+1,
+            $"Nächte bis zur Reife · {first.A.Ripe}/{first.B.Ripe}/{water.B.Ripe} · Tage {days} · Nächte {first.A.Nights} · Duell {duel.A.Ripe}/{duel.B.Ripe}");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==1).A.Ripe=days+2,"Reife nach der letzten Nacht");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==1).A.Ripe=-2,"Reife unter dem Startwert");
+        Work(v,v.Order("harvest",c1));
+        Check(v.BreedingRecord().Trials==0&&v.BreedingLog().All(n=>n.Kind!=BreedingEvent.Trial),"Halbes Ergebnis ohne Notiz");
+        v=Reload(v);
+        decimal cash=v.F.Money;
+        Work(v,v.Order("harvest",c0));
+        first=Run(1);
+        var won=v.BreedingLog(rich.Id).Single(n=>n.Kind==BreedingEvent.Trial);
+        Check(first.Completed&&first.A.Harvest!.Units==2&&first.B.Harvest!.Units==3&&first.A.Harvest.Grade==first.B.Harvest.Grade&&v.F.Money==cash&&
+              won.Text=="Versuch gegen Handelssaat: +1 Stück, 1 Nacht früher reif"&&won.Day==v.F.Day&&v.BreedingRecord().Trials==1,"Ergebnis im Zuchtbuch · "+won.Text);
+        Ship();
+        // Another question between two different seed lots is flagged, counted nowhere and leaves the book alone.
+        Work(v,v.Order("harvest",c2));Ship();Work(v,v.Order("harvest",c3));Ship();
+        water=Run(2);
+        Check(water.Completed&&!water.SameStart&&water.B.Ripe==days+1&&v.BreedingRecord().Trials==1&&v.BreedingLog(slow.Id).All(n=>n.Kind!=BreedingEvent.Trial),"Andere Frage ohne Zuchtnotiz");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==2).B.Ripe=-1,"Ernte ohne Reife");
+        // Two own lines against each other: each book gets its own side of the result.
+        Work(v,v.Order("harvest",c6));Ship();
+        v=Reload(v);
+        Work(v,v.Order("harvest",c7));Ship();
+        string mine=v.BreedingLog(rich.Id).Last(n=>n.Kind==BreedingEvent.Trial).Text,theirs=v.BreedingLog(slow.Id).Single(n=>n.Kind==BreedingEvent.Trial).Text;
+        Check(mine==$"Versuch gegen Linie {slow.Id}: +1 Stück, 2 Nächte früher reif"&&theirs==$"Versuch gegen Linie {rich.Id}: −1 Stück, 2 Nächte später reif"&&
+              v.BreedingRecord().Trials==2&&v.BreedingLog().Count(n=>n.Kind==BreedingEvent.Trial)==3,"Zwei Linien im Vergleich · "+mine+" · "+theirs);
+        v=Reload(v);
+        Rejected(v,x=>x.Diary.Bank!.Trials=1,"Mehr Versuchsnotizen als Versuche");
+        Rejected(v,x=>{var log=x.Diary.Bank!.Log;int i=log.FindIndex(e=>e.Kind==BreedingEvent.Trial);log[i]=log[i] with{Other=log[i].Line};},"Versuch gegen sich selbst");
+        Rejected(v,x=>{var log=x.Diary.Bank!.Log;int i=log.FindIndex(e=>e.Kind==BreedingEvent.Trial);log[i]=log[i] with{Count=3<<12|65};},"Güte außerhalb der Stufen");
+        Rejected(v,x=>{var log=x.Diary.Bank!.Log;int i=log.FindIndex(e=>e.Kind==BreedingEvent.Trial);log[i]=log[i] with{Count=1<<28|65};},"Ergebnis außerhalb des Felds");
+        // Second growth phase: seed instead of the fresh harvest ends the comparison without a result.
+        Check(!Bed(v,c0).Ready&&!Bed(v,c3).Ready&&Bed(v,c1).Age==days-regrow+1,"Nachwuchs");
+        Ok(v.BeginTrial(Id(c0),Id(c3),TrialQuestion.Variety));
+        var seed=Run(5);
+        Check(seed.A.Round==1&&seed.B.Round==1&&seed.B.Line==slow.Id&&seed.A.Age==seed.B.Age,$"Versuch in der zweiten Wachstumsphase · Runde {seed.A.Round}/{seed.B.Round} · Alter {seed.A.Age}/{seed.B.Age}");
+        for(int night=0;!v.SeedReady(Bed(v,c3));night++){Check(night<14,"Samenreife bleibt aus");Night(v);}
+        Work(v,v.Order("save_seed",c3));
+        v=Reload(v);
+        seed=Run(5);
+        Check(!seed.Running&&!seed.Completed&&seed.A.Ripe==regrow&&seed.B.Ripe==regrow+1&&v.BreedingRecord().Trials==2&&
+              v.BreedingLog().Count(n=>n.Kind==BreedingEvent.Trial)==3,"Saatgewinnung beendet den Versuch ohne Ergebnis");
+        Console.WriteLine($"OK ZÜCHTUNG Sortenversuch · Beetvergleich mit der Frage Sorte, Sperrgründe bei gleicher Saat und bei Radieschen, Linie gegen Handelssaat „{won.Text}“, "+
+            $"zwei Linien gegeneinander, andere Frage mit verschiedener Saat als abweichender Start, Saatgewinnung ohne Ergebnis, {rejected-before} beschädigte Stände abgewiesen, Speichern und Laden in jeder Phase");
+    }
+
     static void Book(){
         var v=Valley.Create(61);v.F.Money=300;
         var mixed=Inject(v,"pea",Genome.Founder(61,"pea"),1);
@@ -546,6 +636,7 @@ static class BreedingTests
         Effects();
         Care();
         Drought();
+        Varieties();
         Book();
         Generations();
     }

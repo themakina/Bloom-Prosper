@@ -227,6 +227,64 @@ public partial class Main
         Must(poor.N==pieces&&good.N==pieces&&poor.Q==fair-1&&good.Q==sturdy,"Ernte beider Beete");
         GD.Print("OK TROCKENSORTE 3D · zwei Beete mit je vier Stresstagen, Handelssaat verliert eine Güteklasse, die sehr robuste Linie hält sie, ",
             "Zählung der Linie in der Saatgutbank, Speichern und Laden, Ernte in Güte ",Valley.Content.Quality[poor.Q]," neben Güte ",Valley.Content.Quality[good.Q]," · ",regions," Bedienflächen ohne Überlagerung");
+        regions=0;
+
+        phase="Sortenversuch";
+        // Two beds with trade seed and one with a prepared line of top yield and pace. The bed comparison
+        // of the farm book asks for the variety and writes its result into the breeding history of the line.
+        LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;
+        foreach(var c in cells)Work(V.Order("hoe",c));
+        for(int i=0;i<2;i++)Work(V.Buy("pea"));
+        var shelf=V.Diary.Bank??=new();
+        int swift=0;
+        int[] best=[2,2,1,1,2,2,1,1,1,1];
+        for(int i=0;i<Genome.Loci;i++)swift=Genome.With(swift,i,best[i]);
+        var champion=new Strain{Id=shelf.Next+1,Crop="pea",Genes=swift,Dam=shelf.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Seeds=1,Grade=1,Saved=1};
+        shelf.Next+=2;shelf.Lines.Add(champion);shelf.Bred++;shelf.Top=Math.Max(shelf.Top,1);V.F.Seeds["pea"]+=1;
+        int championId=champion.Id;
+        Must(champion.Score(Trait.Yield)==4&&champion.Score(Trait.Pace)==4&&champion.Score(Trait.Hardiness)==2,"Vorbereitete ertragreiche und schnelle Linie");
+        foreach(var f in Sow(0,0))yield return f;
+        foreach(var f in Sow(1,0))yield return f;
+        foreach(var f in Sow(2,championId))yield return f;
+        Open("ledger");yield return 0;Hit("Beetvergleich");yield return 0;
+        Must(Ui.HasAction("Beobachtung starten")&&V.VarietyPair() is {} offer&&offer.A.Id==Bed(0).Id&&offer.B.Id==Bed(2).Id,"Beetvergleich offen, Paar mit verschiedener Saat erkannt");
+        Choose("trial.topic",3);yield return 0;
+        Must(Ui.HasAction("Beobachtung starten"),"Frage Sorte wählt die Linie neben Handelssaat vor");
+        regions+=Ui.AuditPremium();
+        Choose("trial.B",0);yield return 0;
+        Must(!Ui.HasAction("Beobachtung starten")&&Ui.BlockReason("Beobachtung starten").Contains("zwei verschiedene Saatposten"),
+            "Sperrgrund bei gleicher Saat · "+Ui.BlockReason("Beobachtung starten"));
+        regions+=Ui.AuditPremium();
+        Choose("trial.B",1);yield return 0;
+        Must(Ui.HasAction("Beobachtung starten"),"Linie neben Handelssaat wählbar");
+        var idle=ValleyStore.Encode(V);
+        Hit("Beobachtung starten");yield return 0;
+        var study=V.Diary.Trials!.Runs.Single();
+        Must(study.Question==TrialQuestion.Variety&&study.A.Id==Bed(0).Id&&study.B.Id==Bed(2).Id&&study.A.Line==0&&study.B.Line==championId&&
+            study.B.Lead==1&&study.SameStart&&V.F.Money==500-2*V.Game.PurchasePrice("pea",1)&&!idle.SequenceEqual(ValleyStore.Encode(V)),"Sortenversuch gestartet, ohne Buchung");
+        Must(Ui.HasAction("Zuchtbuch")&&Ui.HasAction("Beide auf Karte")&&!Ui.HasAction("Wasserbuch"),"Laufender Versuch führt ins Zuchtbuch");
+        regions+=Ui.AuditPremium();
+        Open("");yield return 0;
+        for(int i=0;i<days+6&&!(Bed(0).Ready&&Bed(2).Ready);i++)GrowDay();
+        Must(Bed(0).Ready&&Bed(2).Ready,"Beide Versuchsbeete erntereif");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Open("");yield return 0;
+        Hit("Ernten");yield return 0;
+        Plot(cells[2].X,cells[2].Z);Drain();yield return 0;
+        Plot(cells[0].X,cells[0].Z);Drain();yield return 0;
+        study=V.Diary.Trials!.Runs.Single();
+        Must(study.Completed&&study.B.Harvest!.Units==study.A.Harvest!.Units+1&&study.A.Ripe==days&&study.B.Ripe==days-1,
+            $"Ergebnis nach dem Laden · {study.A.Harvest?.Units}/{study.B.Harvest?.Units} Stück · reif nach {study.A.Ripe}/{study.B.Ripe}");
+        Open("ledger");yield return 0;Hit("Beetvergleich");yield return 0;
+        Must(Ui.HasAction("Kosten vergleichen")&&Ui.HasAction("Zuchtbuch"),"Abgeschlossener Versuch im Hofbuch");
+        regions+=Ui.AuditPremium();
+        Hit("Zuchtbuch");yield return 0;
+        var verdict=V.BreedingLog(championId).Single(n=>n.Kind==BreedingEvent.Trial);
+        Must(Panel=="seedbank"&&Ui.SeedBankView is {Tab:2} history&&history.Line==championId&&Ui.SeedBankLogFits,"Vom Versuch in die Zuchthistorie der Linie");
+        Must(verdict.Text=="Versuch gegen Handelssaat: +1 Stück, 1 Nacht früher reif"&&V.BreedingRecord().Trials==1,"Ergebnis in der Zuchthistorie · "+verdict.Text);
+        regions+=Ui.AuditPremium();
+        GD.Print("OK SORTENVERSUCH 3D · Beetvergleich mit der Frage Sorte, Sperrgrund bei gleicher Saat, Linie neben Handelssaat, Speichern und Laden, Ernte ",
+            study.B.Harvest!.Units," statt ",study.A.Harvest!.Units," Stück, reif nach ",study.B.Ripe," statt ",study.A.Ripe," Nächten, Ergebnis in der Zuchthistorie · ",regions," Bedienflächen ohne Überlagerung");
         LoadWorld(Valley.Create(263));yield return 0;
     }
 }
