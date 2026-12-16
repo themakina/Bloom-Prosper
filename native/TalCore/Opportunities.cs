@@ -4,7 +4,7 @@ namespace Tal;
 // Each entry describes an entrance into a live workflow. Navigation never grants or reserves anything.
 public enum GuideArea { Garten, Handel, Ausbau, Betrieb }
 public enum Destination { Bed, Seeds, Water, Harvest, Build, Inspect, Sleep, Jobs, Market, Quality, WaterBook, Study,
-    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature }
+    Goods, Shipment, Station, Farm, Kitchen, Fish, Flock, Cold, Recycling, Village, Finance, Atlas, Map, Library, Store, Hall, Till, Dock, BuildList, Compost, Weed, Camera, Overview, Land, Settings, Mail, Save, Ground, SeedPlan, ShoppingTour, Receipt, ShowPots, ShowGraphics, ShowPaper, ShowSearch, ShowBalance, ShowSoil, ShowProbe, ShowZones, ShowSlips, ShowDispatch, ShowBuyers, ShowPlans, ShowInventory, ShowHistory, ShowNight, Morning, Nature, ShowChronicle }
 public sealed record Opportunity(string Key,GuideArea Area,string Title,string Reason,string Detail,
     string Block,string Link,Destination Go,int Site=0,string Plan="",bool Discover=false,bool Planned=false)
 {
@@ -109,6 +109,10 @@ internal static class GuideCatalog
             "Prüfe, welche Ware ausläuft und wie viel Strom die Kühlung kostet.","","Nacht prüfen",Destination.ShowNight);
         yield return new("history",business,"Einnahmen und Ausgaben","Abgerechnete Tage",
             "Beurteile die Entwicklung deines Betriebs über mehrere Tage.","","Zeitraum wählen",Destination.ShowHistory);
+        var fame=v.Standing();
+        yield return new("chronicle",business,"Hofchronik und Ansehen","Auszeichnungen, Jahresseiten und Stammkunden",
+            $"Ansehen {fame.Points} · {fame.Title}. {fame.Honours} von {fame.Total} Auszeichnungen eingetragen. Jede Auszeichnung steht einmal mit Tag und Beleg in der Chronik. Es gibt keine Pflichtaufgaben.",
+            "","Hofchronik öffnen",Destination.ShowChronicle);
         yield return new("inventory",trade,"Vorräte finden","Lagerorte und Reservierungen",
             "Suche eine Ware und prüfe, welche Menge noch frei ist.","","Vorräte öffnen",Destination.ShowInventory);
         yield return new("plans",trade,"Touren wiederholen","Liefervorlagen",

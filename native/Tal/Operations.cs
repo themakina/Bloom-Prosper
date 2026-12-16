@@ -181,10 +181,10 @@ public partial class Hud
     }
     void Inbox(){
         Side($"{App.News.Count(n=>!n.Read)} ungelesen   ·   letzte 80 Einträge","Meldungen",581);
-        Choice("notice",Left,226,Span,["Alle Meldungen","Ungelesen","Neu entdeckt","Ernte","Versorgung","Handel","Rückfragen und Fehler","Hof"],notices,n=>{notices=n;newsPage=0;},"Gleichartige Ereignisse eines Tages werden zusammengefasst.");
+        Choice("notice",Left,226,Span,["Alle Meldungen","Ungelesen","Neu entdeckt","Ernte","Versorgung","Handel","Rückfragen und Fehler","Hof","Auszeichnungen"],notices,n=>{notices=n;newsPage=0;},"Gleichartige Ereignisse eines Tages werden zusammengefasst.");
         var feed=App.News.Where(n=>notices switch{
             0=>true,1=>!n.Read,2=>n.Kind==BulletinKind.Discovery,3=>n.Kind==BulletinKind.Harvest,
-            4=>n.Kind==BulletinKind.Supply,5=>n.Kind==BulletinKind.Market,6=>n.Kind==BulletinKind.Warning,_=>n.Kind==BulletinKind.Farm
+            4=>n.Kind==BulletinKind.Supply,5=>n.Kind==BulletinKind.Market,6=>n.Kind==BulletinKind.Warning,7=>n.Kind==BulletinKind.Farm,_=>n.Kind==BulletinKind.Honour
         }).ToList();
         newsPage=Math.Min(newsPage,Math.Max(0,(feed.Count-1)/3));
         if(feed.Count==0)Hint("Keine passenden Meldungen. Wechsle den Filter oder öffne die Möglichkeiten am Hof.",Left,314,Span,Fade);
@@ -199,7 +199,8 @@ public partial class Hud
             if(!n.Read)Button(Left+228,y+4,109,27,"Gelesen",Read,size:14);
             Paragraph(n.Text,Left+10,y+40,Span-20,Milk,2,15,17);
             if(n.Site!=0&&V.By(n.Site)!=null)Button(Left+9,y+68,100,27,"Zum Ort",()=>{Read();App.Inspect(n.Site,true);},size:14);
-            if(n.Path!="")Button(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},true,size:14);
+            if(n.Kind==BulletinKind.Honour)Button(Left+114,y+68,151,27,"Zur Hofchronik",()=>{Read();OpenChronicle(n);},true,size:14);
+            else if(n.Path!="")Button(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},true,size:14);
             Button(Left+270,y+68,67,27,"Text",()=>{Read();OpenNote(n);},size:14);
             y+=109;
         }

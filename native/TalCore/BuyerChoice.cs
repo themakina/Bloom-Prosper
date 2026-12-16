@@ -8,7 +8,9 @@ public sealed record StandBid(int Person,int Units,decimal Limit,double Metres,i
     // Aufschlag oder Abschlag in Prozent aus dem Vertrauen des Haushalts.
     public int Trust {get;init;}
     public int DemandBoost {get;init;}
+    internal int BidPoints {get;init;}
     internal double Wait {get;init;}
+    public int Loyal {get;init;}
 }
 
 public sealed record StandSheet(IReadOnlyList<StandBid> Bids,IReadOnlyDictionary<int,Trade> Deals,Trade? Preferred);
@@ -18,6 +20,7 @@ public sealed record StandSheet(IReadOnlyList<StandBid> Bids,IReadOnlyDictionary
 internal static class StandPricing
 {
     internal const int Preference=21, Need=3;
+    internal const decimal MaxUnit=200m;
     internal static int NormalCap(bool liked)=>124+(liked?Preference:0);
     internal static int AgreementCap(bool liked)=>NormalCap(liked)+Need+DryLedger.TrustLimit;
 
@@ -85,12 +88,14 @@ public sealed partial class Valley
             // Do not let a negative relationship create more headroom for the
             // daily focus, or a positive one displace an earned demand bonus.
             int boost=DemandPull(k,like>0,basic);
-            int trust=TrustBonus(a.Id);
-            decimal value=Euro.Round(market*(basic+boost+trust)/100);
+            int trust=TrustBonus(a.Id),loyal=Loyalty(a.Id);
+            int points=basic+boost+trust+loyal;
+            decimal value=Euro.Round(market*points/100);
             decimal budget=Math.Min(value,a.Wallet);
+            decimal limit=Math.Min(StandPricing.MaxUnit,decimal.Floor(budget*100/n)/100);
             string reason=route==null?"Kein Zugang":demand<n?"Vorrat reicht":a.Wallet<ask*n?"Etat zu klein":
-                value<ask*n?"Preis zu hoch":"";
-            offers.Add(new(a.Id,demand,decimal.Floor(budget*100/n)/100,distance,age,like,same,reason){Wait=route?.Seconds??0,Trust=trust,DemandBoost=boost});
+                limit<ask?"Preis zu hoch":"";
+            offers.Add(new(a.Id,demand,limit,distance,age,like,same,reason){Wait=route?.Seconds??0,Trust=trust,DemandBoost=boost,Loyal=loyal,BidPoints=points});
         }
         return offers.OrderByDescending(x=>x.Accepts).ThenByDescending(x=>x.Limit).ThenBy(x=>x.Metres).ThenBy(x=>x.Person).ToArray();
     }
@@ -108,7 +113,7 @@ public sealed partial class Valley
                 if(!bid.Accepts||price<=0||price>bid.Limit)continue;
                 double minutes=(Math.Max(walk.Seconds,bid.Wait)+Duration("sell"))*ClockRate;
                 var deal=new Trade(id,bid.Person,key,q,units,price*units,walk.Metres,minutes,staff)
-                    {UnitPrice=price,SelectedBuyer=bid.Person};
+                    {UnitPrice=price,SelectedBuyer=bid.Person,BidPoints=bid.BidPoints};
                 deals.Add(bid.Person,deal);
                 if(preferred==null&&ask>0)preferred=deal with{SelectedBuyer=0};
             }
@@ -121,8 +126,13 @@ public sealed partial class Valley
     internal bool AgreedAtStand(TaskOrder sale,Site stand,decimal market){
         if(stand.Kind!="stand"||stand.Owner!=0||sale.Buyer is <2 or >5||!Euro.Valid(sale.UnitPrice))return false;
         decimal due=sale.UnitPrice*sale.Units;
-        if(!sale.Direct)return due<=market+Bonus(sale,market);
+        if(!sale.Direct)return sale.BidPoints==0&&due<=market+Bonus(sale,market);
+        // Legacy tasks predate the two weather-related modifiers. Never give
+        // such a task new price headroom just because the format was extended.
+        int limit=sale.BidPoints==0?
+            StandPricing.NormalCap(Favorite(sale.Buyer,sale.K))+LoyaltyBound(sale.Buyer):sale.BidPoints;
+        if(limit<=0||limit>StandCeiling(sale.Buyer,sale.K)||sale.UnitPrice>StandPricing.MaxUnit)return false;
         return sale.Request==0&&sale.Cents&&sale.Units<=CupboardSize-Pantry(sale.Buyer)&&
-            due<=Euro.Round(market*StandCeiling(sale.Buyer,sale.K)/100);
+            due<=Euro.Round(market*limit/100);
     }
 }

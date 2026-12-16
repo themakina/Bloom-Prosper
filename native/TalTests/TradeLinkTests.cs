@@ -8,7 +8,48 @@ internal static class TradeLinkTests
         if(!ok)throw new Exception("Kundengebot · "+what);
     }
 
+    static void RepeatCustomer(){
+        var v=Valley.Create(263);
+        v.F.Money=350;
+        Check(v.Build("stand",new(0,5)).Ok&&v.SetDryRule(2).Ok,"Stammkundschaft vorbereiten");
+        int stand=v.S.Sites.Single(x=>x.Kind=="stand").Id;
+        v.ConfigureMind("economy",new(Assistance.Autonomous));
+        const int person=2;
+        for(int i=0;i<9;i++){
+            Stock(v,"radish",1);
+            var offer=v.PersonalOffer(stand,"radish",1,1,false,.50m,person);
+            Check(offer!=null&&v.Ship(offer).Ok,"Täglicher Kauf");
+            Drain(v);
+            v.F.Forecast="sun";
+            Check(v.Finish().Ok,"Tagesabschluss");
+        }
+        v=Reload(v);
+        int trust=v.TrustBonus(person);
+        Check(v.PatronOf(person) is {Days:9,Units:9,Paid:4.50m}&&trust>0&&v.Loyalty(person)==2,"Zwei getrennte Kaufhistorien");
+        string item=v.DemandToday!.Item;
+        Stock(v,item,1);
+        var bid=v.Bids(stand,item,1,1,0).Single(x=>x.Person==person);
+        int basic=97+bid.Likes+bid.Fresh*12/100+3*bid.Units-4*bid.Supplies-(int)Math.Min(14,bid.Metres*.25);
+        int pull=Math.Clamp((bid.Likes>0?145:124)-basic,0,8);
+        Check(bid.Loyal==2&&bid.BidPoints==basic+pull+trust+2&&v.DoorPremium(person,item)==(bid.Likes>0?18:4)+trust+2,
+            "Tagesnachfrage nur am Stand, Vertrauen und Treue je einmal auf beiden Wegen");
+        var deal=v.PersonalOffer(stand,item,1,1,false,bid.Limit,person)!;
+        Check(v.Ship(deal).Ok,"Kauf der Tagesware");
+        var broken=Reload(v);
+        int index=broken.Player.Jobs.FindIndex(j=>j.Tool=="sell");
+        var sale=broken.Player.Jobs[index];
+        broken.Player.Jobs[index]=sale with{BidPoints=sale.BidPoints+1};
+        bool rejected=false;
+        try{ValleyStore.Encode(broken);}catch(InvalidDataException){rejected=true;}
+        Check(rejected,"Widerspruch zwischen beiden Zusagen");
+        v=Reload(v);
+        v.Cancel();
+        Check(v.PatronOf(person) is {Days:9,Letdowns:1}&&v.S.Dry!.Served[0]==0&&v.Stock==1,"Absage ist keine Übergabe");
+        Console.WriteLine("OK STAMMGEBOT · 9 tägliche Verkäufe, Tagesware, Vertrauen und Treue am Stand und an der Haustür, abweichende Zusage abgewiesen, Absage ohne Buchung");
+    }
+
     public static void Run(){
+        RepeatCustomer();
         var v=Valley.Create(263);
         v.F.Money=200;
         Check(v.Build("stand",new(0,5)).Ok,"Stand");

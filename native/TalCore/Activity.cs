@@ -9,6 +9,8 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int WakeDay {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal Agreed {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Direct {get;init;}
+    // Total quoted percentage on both sides of the agreement. Zero denotes a legacy price.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int BidPoints {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Cents {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal UnitPrice {get;init;}
     // Null retains the full reservoir for existing saves. Zero means just the crop's current demand.
@@ -54,6 +56,7 @@ public sealed record Trade(int Stall,int Buyer,string K,int Q,int Units,decimal 
     public int Request {get;init;}
     public decimal UnitPrice {get;init;}
     public int SelectedBuyer {get;init;}
+    internal int BidPoints {get;init;}
 }
 public sealed partial class Valley
 {
@@ -214,7 +217,10 @@ public sealed partial class Valley
         if(n==0)return No(detail);
         return Yes($"{Label(tool)}   ·   {n} von {cells.Count}"+(detail!=""?"   ·   "+detail:""));
     }
-    public void Cancel(bool staff=false){
+    public void Cancel(bool staff=false)=>Halt(staff,true);
+    // The simulation also stops work on its own, at midnight or when a path is lost.
+    // Only a cancellation the player chose costs a household's trust.
+    void Halt(bool staff,bool chosen){
         if(!staff)S.Earth=null;
         var a=staff?Helper:Player;
         if(StopCollection(a))return;
@@ -226,23 +232,26 @@ public sealed partial class Valley
             Say("Die laufende Einlagerung wird beendet. Folgeaufträge gestoppt.");return;
         }
         var outbound=a.Jobs.FirstOrDefault();
+        string letdown="";
         foreach(var job in a.Jobs.Where(j=>j.Tool=="sell")){
             ResolveTalk(a,job,false);
             var b=S.People[job.Buyer];b.Jobs.Clear();b.Road.Clear();b.Rest=0;
+            // The household was already called to the counter. A request is a business matter.
+            if(chosen&&job.Request==0&&S.Chronicle?.Letdown(job.Buyer)==true)letdown=$" {b.Name} merkt sich die Absage.";
             if(staff&&Shift)S.Trips--;
         }
         a.Work=0;a.Jobs.Clear();a.Road.Clear();Revision++;
         // Keep a half-finished footstep. Snapping back would change the distance on every cancellation.
         if(outbound is {Tool:"sell"}){
             a.Jobs.Add(new("return",Home.Door,Home.Id,outbound.K,outbound.Q,outbound.Units));
-            Say("Verkauf abgesagt. Die Ware wird zum Haus zurückgebracht.");
+            Say("Verkauf abgesagt. Die Ware wird zum Haus zurückgebracht."+letdown);
             return;
         }
         a.Dispatch=null;
         if(!staff&&S.Payload!=null){
             Player.Jobs.Add(ReturnToStore());
             Say("Weitere Arbeiten gestoppt. Deine Ernte wird noch eingelagert.");
-        }else Say("Warteschlange geleert. Offene Verkäufe wurden nicht gebucht.");
+        }else Say("Warteschlange geleert. Offene Verkäufe wurden nicht gebucht."+letdown);
     }
     public Trade? Offer(int stallId,string key,int quality,int wanted,bool staff=false)=>
         Quote(stallId,key,quality,wanted,staff,null);
@@ -308,7 +317,7 @@ public sealed partial class Valley
     }
     List<TaskOrder> DeliveryJobs(Trade t)=>[
         new("load",Home.Door,Home.Id,t.K,t.Q,t.Units,t.Buyer){Request=t.Request},
-        new("sell",By(t.Stall)!.Door,t.Stall,t.K,t.Q,t.Units,t.Buyer){Request=t.Request,Cents=t.Request==0,UnitPrice=t.UnitPrice,Direct=t.UnitPrice>0}
+        new("sell",By(t.Stall)!.Door,t.Stall,t.K,t.Q,t.Units,t.Buyer){Request=t.Request,Cents=t.Request==0,UnitPrice=t.UnitPrice,Direct=t.UnitPrice>0,BidPoints=t.BidPoints}
     ];
     public Result Ship(Trade offer){
         var t=offer.SelectedBuyer!=0?PersonalOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice,offer.SelectedBuyer):offer.UnitPrice!=0?StandOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice):offer.Request==0?Offer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff):RequestQuote(offer.Staff);
@@ -320,7 +329,7 @@ public sealed partial class Valley
         seller.Dispatch=dispatch;
         var shop=By(t.Stall)!;
         var buyer=S.People[t.Buyer];buyer.Road.Clear();buyer.Jobs.Clear();
-        buyer.Jobs.Add(new("meet",Counter(shop),shop.Id){Request=t.Request,UnitPrice=t.UnitPrice});buyer.Rest=0;
+        buyer.Jobs.Add(new("meet",Counter(shop),shop.Id){Request=t.Request,UnitPrice=t.UnitPrice,BidPoints=t.BidPoints});buyer.Rest=0;
         seller.Jobs.AddRange(DeliveryJobs(t));
         if(t.Staff)S.Trips++;
         Revision++;return Yes($"{buyer.Name} erwartet {t.Units} × {Valley.Content.Goods[t.K].Name} für {Euro.Show(t.Price)}.");
@@ -444,6 +453,7 @@ public sealed partial class Valley
     internal static double Turnaround(int stops)=>(1+2*stops)*AwakeStep*ClockRate;
     public void Advance(double seconds){
         if(!double.IsFinite(seconds)||seconds<0||seconds>3600)throw new ArgumentOutOfRangeException(nameof(seconds));
+        ReviewChanges();
         while(seconds>1e-8){
             bool asleep=Sleeping;
             double remaining=Resting?Remaining:double.PositiveInfinity;
@@ -519,7 +529,7 @@ public sealed partial class Valley
             if(a.Road.Count==0){
                 var route=Map.Find(a.At,j.Goal);
                 if(route==null){
-                    if(a.Id<2)Cancel(a==Helper);else a.Jobs.Clear();
+                    if(a.Id<2)Halt(a==Helper,false);else a.Jobs.Clear();
                     Say("Kein Zugang. Auftrag ohne Abbuchung beendet.");return;
                 }
                 a.Road=new(route);
@@ -539,6 +549,7 @@ public sealed partial class Valley
         if(a.Work+1e-8<Length(j))return;
         int previous=S.Lots.Count;
         var result=Complete(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;
+        if(result.Ok)ReviewHonours();
         if(result.Ok)a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);
         if(j.Tool=="sell")ResolveTalk(a,j,result.Ok);
         if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool);
@@ -554,6 +565,9 @@ public sealed partial class Valley
     }
     Result CloseDate(bool midnight){
         int season=F.Season;
+        // Whatever the day has earned is entered under its own date before the books turn.
+        ReviewHonours();
+        var annals=Annals;
         var wasteAtHome=GatherWaste();
         CoolAtDusk();
         if(midnight){FreightMidnight();PrepareMidnight();}
@@ -587,6 +601,7 @@ public sealed partial class Valley
         if(!HelperPresent)Helper.At=Home.Door;
         int skipped=midnight?RecheckJobs():0;
         NewDayInMind();
+        ChronicleNight(annals,report);
         Revision++;
         string extra=(waste>0?$"   ·   {waste} verdorben":"")+(irrigation>0?$"   ·   {Measures.Show(irrigation,Unit.Litre)} automatisch":"");
         if(F.World.Open is {} o&&o.Until==F.Day+2)extra+=$"   ·   Neue Anfrage im Hofbuch ({Euro.Show(o.Reward,true)})";

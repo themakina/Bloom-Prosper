@@ -100,7 +100,7 @@ public partial class Hud
     }
     void Customers(){
         T("Wer kauft heute ein?",170,212,513,25,Ink,false,true);
-        T("Bevorzugte Ware bringt bei der Zustellung 18 % Aufschlag, andere Ware 4 %.",658,211,757,18,Green,false,false,true);
+        T($"Zustellung: bevorzugte Ware 18 % Aufschlag, andere 4 %. Stammkunden zahlen bis zu {3*Patron.Step} % mehr.",658,211,757,18,Green,false,false,true);
         foreach(var a in V.Buyers){
             int x=170+636*(a.Id%2),y=254+(a.Id-2)/2*213;
             int units=V.Pantry(a.Id);
@@ -109,7 +109,9 @@ public partial class Hud
             Box(x,y,617,197,new("e6eee6"),15);
             T(a.Name+"   /   "+Valley.Occupation(a.Id),x+21,y+30,362,22,Ink,false,true);
             T(Euro.Show(a.Wallet),x+403,y+30,183,20,Green,false,true,true);
-            T($"Vorrat   {units} / {Valley.CupboardSize}      ·      Verbrauch bis {V.Consumption(a.Id)} Stück am Tag",x+22,y+70,570,17,Ink);
+            int loyal=V.Loyalty(a.Id);
+            T($"Vorrat   {units} / {Valley.CupboardSize}      ·      Verbrauch bis {V.Consumption(a.Id)} Stück am Tag"+
+                (loyal>0?$"      ·      {Patron.Names[loyal/Patron.Step]} +{loyal} %":""),x+22,y+70,570,17,Ink);
             T(list,x+22,y+100,564,16,Green);
             int mask=1<<(a.Id-2);
             Button(x+22,y+133,277,43,$"Planen   ·   {V.Demand(a.Id)} Bedarf",()=>{draft=draft with{Mask=mask,Target=Valley.Village};FreightTab(0);},

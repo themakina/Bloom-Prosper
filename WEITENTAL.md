@@ -44,7 +44,7 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 1. Stelle einen Hofstand auf und bringe Ernte ins Lager. Öffne **Handel → Kundengebote → Verhandeln**. Prüfe Bedarf, Frische und Gesamtpreis. Du kannst zweimal einen anderen Stückpreis vorschlagen.
 2. Bestätige die Lieferung und beobachte den Weg. Der Haushalt bezahlt bei der Übergabe. Unter **Esc → Bloom Intelligence → Gespräche** siehst du Zahlungen, Absagen und abgebrochene Wege.
 
-**In Entwicklung** · In den Kundengeboten siehst du Tagesnachfrage und Vertrauen in Prozentpunkten. Die besondere Nachfrage erhöht ein Gebot um höchstens acht Punkte. Danach zählt das Vertrauen des Haushalts. Sein Etat begrenzt den Gesamtpreis. Ein bereits zugesagter Preis bleibt bei einer späteren Änderung der Nachfrage bestehen.
+**In Entwicklung** · In den Kundengeboten siehst du Tagesnachfrage und Vertrauen in Prozentpunkten. Die besondere Nachfrage erhöht ein Gebot um höchstens acht Punkte. Danach zählen das Vertrauen bei Knappheit und der Treuebonus für regelmäßige Einkäufe. Unter **Hofbuch → Hofchronik** kannst du die Entwicklung deiner Stammkundschaft nachsehen. Der Etat des Haushalts begrenzt den Gesamtpreis. Ein bereits zugesagter Preis bleibt bei einer späteren Änderung der Nachfrage bestehen.
 
 [Wann lohnt sich die Kühlung?](docs/Weitental2/SPIELTIPPS.md#ernte-lagern-und-kühlen) · [Weitere Verkaufswege](docs/Weitental2/FRISCHE.md#drei-wege-zum-kunden)
 
