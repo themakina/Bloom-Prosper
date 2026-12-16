@@ -325,6 +325,7 @@ public partial class Main
         regions+=Ui.AuditPremium();
         Hit("Fachmarkt bezahlen");yield return 0;yield return 0;
         Must(V.PendingPurchase is {FromShop:true,Carrier:<0} order&&order.Total()==buy.Units&&V.F.Money<free&&Ui.HasAction("Abholung starten"),"Bezahlen mit dem eigenen Klick");
+        Must(News.First(n=>n.Text.StartsWith("Bezahlt ·")) is {Kind:BulletinKind.Market,Read:true},"Eigene Bezahlung zählt als ungelesene Meldung");
         // Mit bezahlter Ware gespeichert und geladen: Die Zeile führt weiter zur Abholung.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;yield return 0;
         Must(V.PendingPurchase!=null&&!Ui.Celebrating&&Ui.StartLine=="Hole deinen Einkauf ab"&&Ui.HasAction("Nächster Schritt"),"Abholung nach dem Laden · "+Ui.StartLine);

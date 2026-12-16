@@ -170,7 +170,9 @@ public sealed partial class Valley
     }
 
     // Eine Karte, die erst später gezeigt wird, muss noch zum Hof passen.
+    // Wer schon gesät hat, braucht die Karte zur ersten Aussaat nicht mehr, auch wenn wieder ein Beet frei ist.
     public bool StillCurrent(Bulletin n)=>n.Kind switch{
+        BulletinKind.Discovery when n.Path=="sow"&&F.Stats.GetValueOrDefault("sown")>0=>false,
         BulletinKind.Discovery=>Possibilities().Any(e=>e.Key==n.Path&&e.Ready),
         BulletinKind.Harvest when n.Path=="harvest"=>F.Tiles.Any(t=>t.Ready&&!Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool=="harvest")),
         BulletinKind.Supply when n.Path=="water"=>F.Tiles.Any(t=>Thirsty(t)&&!Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool=="water")),

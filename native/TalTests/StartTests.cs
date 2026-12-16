@@ -60,6 +60,9 @@ static class StartTests
         Work(v);
         var seed=v.NextStep();
         Check(seed is {Stage:StartStage.Seed,Tool:"sow"}&&seed.Site==v.F.Tiles.Single().Id,"Freies Beet");
+        // Die Karte zur Aussaat gilt, bis zum ersten Mal gesät ist.
+        var sowing=v.Notices.First(n=>n is {Kind:BulletinKind.Discovery,Path:"sow"});
+        Check(!sowing.Read&&v.StillCurrent(sowing),"Karte zur ersten Aussaat");
         Check(v.Order("harvest",p) is {Ok:false} bare&&bare.Message.Contains("„Saatgut“")&&
             v.Order("water",p) is {Ok:false} idle&&idle.Message.Contains("Aussaat"),"Leeres Beet erklärt die Reihenfolge");
         Accept(v.Order("sow",p,"radish"));
@@ -113,6 +116,9 @@ static class StartTests
         Check(v.NextStep() is {Stage:StartStage.Selling,Waiting:true}&&!v.HasSold,"Verkaufsweg");
         Work(v);
         Check(v.HasSold&&v.F.Money>32&&v.NextStep() is {Stage:StartStage.Expand,Tool:"hoe"},"Erlös und nächster Abschnitt");
+        // Das Beet ist wieder frei und Saat ist da. Die Karte zur ersten Aussaat kehrt trotzdem nicht zurück.
+        Check(v.Possibilities().Any(e=>e.Key=="sow"&&e.Ready)&&!v.StillCurrent(sowing)&&v.StillCurrent(new(1,0,"Neu",0,BulletinKind.Discovery,"sale"))==v.Possibilities().Any(e=>e.Key=="sale"&&e.Ready),
+            "Karte zur Aussaat nach der ersten Aussaat");
         // Rückmeldungen eigener Handgriffe bleiben im Verlauf, zählen aber nicht als ungelesen.
         var log=Farm();
         Check(log.AddNotice("4 m² Garten geplant",BulletinKind.Farm,read:true)&&log.Notices[0].Read&&
