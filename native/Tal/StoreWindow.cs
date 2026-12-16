@@ -64,7 +64,7 @@ public partial class Hud
         var matches=(storeOrder switch{
             1=>found.OrderBy(p=>V.ShelfPrice(p.Key,1)),
             2=>found.OrderByDescending(p=>V.ShelfPrice(p.Key,1)),
-            3=>found.OrderByDescending(p=>V.OnShelf(p.Key)),
+            3=>found.OrderByDescending(p=>V.OnDisplay(p.Key)),
             4=>found.Where(p=>recent.Contains("shop/"+p.Key)).OrderBy(p=>recent.IndexOf("shop/"+p.Key)),
             _=>found.AsEnumerable()
         }).ToArray();
@@ -83,7 +83,7 @@ public partial class Hud
             Icon(ProductIcon(p),152,y+27,36);
             T((Star(p.Key)?"●  ":"")+p.Name,182,y+18,172,16,col,false,true);
             T(p.Kind.ToString(),182,y+39,172,14,selected?Sub:Fade);
-            T($"{V.OnShelf(p.Key)}    /    {V.InStore(p.Key)}",365,y+28,127,17,col);
+            T($"{(V.InSeason(p.Key)?V.OnShelf(p.Key):"–")}    /    {V.InStore(p.Key)}",365,y+28,127,17,col);
             T(Euro.Show(V.ShelfPrice(p.Key,1)),488,y+28,105,17,col,false,false,true);
             y+=64;
         }
@@ -98,8 +98,9 @@ public partial class Hud
         Icon(ProductIcon(item),686,287,79);
         SheetLink(new(643,243,92,87),"shop/"+product);
         T(item.Name,743,277,267,21,Milk,false,true);
-        T($"{V.OnShelf(product)} im Regal   ·   {V.InStore(product)} am Hof",743,306,267,16,Sub);
-        Hint(item.Use,654,350,346,Milk,17,23);
+        T(V.InSeason(product)?$"{V.OnShelf(product)} im Regal   ·   {V.InStore(product)} am Hof":
+            $"Außerhalb der Saison   ·   {V.InStore(product)} am Hof",743,306,267,16,Sub);
+        Hint(V.InSeason(product)?item.Use:V.SeasonBlock(product),654,350,346,Milk,17,23);
         T($"{Metric(item.Grams/1000d)} kg   ·   {Metric(item.Millilitres/1000d)} l je Packung",654,425,355,17,Sub);
         RangeField("retail.count","Stück",654,451,347,storeQty,1,item.Shelf,n=>storeQty=n,dark:true);
         decimal price=V.ShelfPrice(product,storeQty);

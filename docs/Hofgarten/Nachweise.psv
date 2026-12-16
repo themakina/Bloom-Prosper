@@ -269,3 +269,9 @@ botanik31|Tal/Botany.cs|Tal/ArtChecks.cs|Spiel|OK BOTANIK ·|CheckOrgans
 narbe31|Tal/Sod.cs|Tal/WeatherChecks.cs|Spiel|OK GRASNARBE ·|SceneryChecks
 windkern31|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Windkern|OK ORTSWIND ·|WindReadings
 windkarte31|Tal/NatureInspector.cs|Tal/PremiumChecks.cs|Windkarte|OK WINDKARTE ·|PremiumChecks
+saison31|TalCore/Provision.cs|TalTests/HallTests.cs|Marktkern|OK SAISONSORTIMENT ·|SeasonalRange
+dorfkauf31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Marktkern|OK DORFEINKAUF ·|VillageShoppers
+dorfalltag31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Marktkern|OK DORFALLTAG ·|VillageDays
+saison3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Marktspiel|OK SAISON 3D ·|HallChecks
+goldlicht31|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Lichtspiel|OK GOLDLICHT ·|GoldenLightChecks
+schiefer31|Tal/Architecture.cs|Tal/ArtChecks.cs|Lichtspiel|OK DACHHAUT ·|SurfaceChecks

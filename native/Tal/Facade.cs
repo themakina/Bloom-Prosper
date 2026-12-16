@@ -99,12 +99,12 @@ public static partial class Architecture
                 var edge=origin+basis*(nose+wave+along*(chip+(slate&&(j==0||j==count-1)?.012f:0)));
                 var ridge=origin+basis*(shoulder+wave);
                 var n=basis*(normal+X*slope).Normalized();
-                var finish=Tone(tone,slate?.82f+.39f*v:.92f+.12f*v);
+                var finish=Tone(tone,slate?.95f+.13f*v:.92f+.12f*v);
                 // Sample stone within a single shingle. The mesh itself owns
                 // the overlapping lower lip and the staggered end joints.
                 var a=uv+Vector2.Right*(u*(slate?.024f:.045f));
                 s.Add(edge,n,a,finish);
-                s.Add(ridge,n,a+Vector2.Down*(slate?.034f:.098f),slate?Tone(clay,.66f):clay);
+                s.Add(ridge,n,a+Vector2.Down*(slate?.034f:.098f),slate?Tone(clay,.8f):clay);
                 s.Add(edge,basis*-along,a,finish);
                 s.Add(edge-basis*normal*(.019f+.009f*v),basis*-along,a-Vector2.Down*.007f,Tone(tone,.48f));
             }

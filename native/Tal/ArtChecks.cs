@@ -54,6 +54,38 @@ public partial class Main
 {
     static readonly string[] Skins=Haven.Library.Where(e=>e.Type=="Textur").Select(e=>e.Id).ToArray();
 
+    // Golden light belongs to bright mornings and late afternoons. The highest
+    // sun of the day, dusk, a low winter arc, rain and snow stay neutral.
+    IEnumerable<int> GoldenLightChecks()
+    {
+        int count=0;
+        foreach(int length in new[]{1,7,14,28,365})
+        for(int q=0;q<4;q++){
+            float peak=SolarCycle.At(q,1,length,12.05f).Height,early=0,late=0;
+            for(int minute=0;minute<1440;minute+=3){
+                var sun=SolarCycle.At(q,1,length,minute/60f);
+                float share=sun.Golden(peak,.06f,0);
+                Must(share is >=0 and <=1&&(share==0||sun.Height>.2599f&&sun.Height<.901f*peak)
+                    &&sun.Golden(peak,.7f,0)==0&&sun.Golden(peak,.06f,1)==0,"Goldanteil im Tageslauf");
+                if(minute<723)early=Math.Max(early,share);else late=Math.Max(late,share);
+                count++;
+            }
+            Must(SolarCycle.At(q,1,length,12.05f).Golden(peak,.06f,0)==0,"Neutraler Tageshöchststand");
+            if(length>1)Must(q switch{1=>early>.99f&&late>.99f,3=>early==0&&late==0,
+                _=>early is >.5f and <.85f&&late is >.5f and <.85f},$"Goldanteil nach Jahreszeit {length} {q} {early} {late}");
+        }
+        // The scene hands the same share to the lens as the weather changes.
+        LoadWorld(Example());World.MorningView(V);
+        var seen=new List<float>();
+        foreach(var (hour,sky) in new[]{(7.63f,"sun"),(12.05f,"sun"),(17.5f,"sun"),(20.5f,"sun"),(7.63f,"rain")}){
+            V.F.Minutes=hour*60;V.F.Weather=sky;
+            for(int i=0;i<4;i++){World.Display(V,.84f,false);yield return 0;}
+            seen.Add(World.GoldenLight);
+        }
+        Must(seen[0]>.99f&&seen[1]==0&&seen[2] is >.2f and <.7f&&seen[3]==0&&seen[4]==0,"Goldlicht im Schaugarten "+string.Join(" ",seen));
+        GD.Print($"OK GOLDLICHT · {count} Zeiten, vier Jahreszeiten, Schaugarten am Morgen und späten Nachmittag golden, Tageshöchststand, Dämmerung, Winter, Regen und Schnee neutral");
+    }
+
     void SurfaceChecks()
     {
         foreach(string kind in new[]{"hut","house","glass","inn","coop"}){

@@ -118,6 +118,53 @@ public partial class Main
         Hit("Rest prüfen");yield return 0;Hit("Restlösung");yield return 0;
         Must(Plan=="kitchen"&&V.Cart!.Lines.Count==0&&V.F.Money==32&&V.S.Retail!.List.Count==2,"Zur Küchenplanung ohne Kauf");
         GD.Print("OK REST 3D · fehlende Küche aus der Restliste planen, Einkauf und Guthaben unverändert");
+        phase="Saisonregal und Dorfeinkauf";
+        {
+            var winter=Valley.Create(263);winter.F.Options.Length=7;winter.F.Money=500;
+            while(winter.F.Season<3)Must(winter.Finish().Ok,"Tageswechsel");
+            LoadWorld(winter);Open("");yield return 0;
+        }
+        {
+            var hall=V.Hall;
+            string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;
+            Hit("Markthalle");yield return 0;
+            for(int i=0;i<1000&&V.Player.At!=hall.Door&&!hall.Indoors(V.Player.At);i++)V.Advance(.1);
+            Drain();yield return 0;
+            Hit("Wagen Handkorb");yield return 0;
+            World.Display(V,0,true);
+            Must(V.Cart!=null&&!V.InSeason(herb)&&V.OnShelf(herb)>0&&World.Centre.Facing(herb)==0,"Winterregal leer");
+            PressObject(hall.Bay(herb).Shelf,1.08f);yield return 0;
+            Must(!Ui.HasAction("Einpacken")&&V.ShelfBlock(herb,1).Contains("Frühling")&&V.InCart(herb)==0,"Saisongrund am Regal");
+            string want=Enumerable.Range(0,Valley.VillageShoppingTimes.Length).SelectMany(i=>V.VillageVisit(i).Wanted).First(V.InSeason);
+            Must(V.F.Minutes<630,"Dorfeinkauf noch offen");
+            int stocked=V.OnDisplay(want),seen=World.Centre.Facing(want);
+            while(V.F.Minutes<=961&&V.VillageBought(want)==0)V.Advance(1);
+            World.Display(V,0,true);yield return 0;
+            Must(V.VillageBought(want)>=1&&V.OnDisplay(want)==stocked-V.VillageBought(want)&&
+                World.Centre.Facing(want)<=Math.Min(seen,V.OnDisplay(want)),"Dorfeinkauf am Regal");
+        }
+        {
+            // A household buys one of the two packs this round was planned for. The round drops that rack and goes on.
+            var spring=Valley.Create(263);spring.F.Money=1000;
+            string key=spring.VillageVisit(0).Wanted[0];
+            Must(spring.SaveBasket([new(key,2),new("pea",1)]).Ok,"Liste für zwei Regale");
+            LoadWorld(spring);Open("");yield return 0;
+            Act(V.Order("walk",V.Hall.Service));Drain();Act(V.TakeCart(CartSize.Einkaufswagen));
+            yield return 0;Hit("Markthalle");Drain();yield return 0;
+            Must(V.OnShelf(key)==2&&V.F.Minutes<620&&Ui.HasAction("Routenstopp "+key)&&Ui.HasAction("Routenstopp pea"),"Rundgang mit zwei Regalen");
+            V.F.Minutes=629.5;
+            Hit("Rundgang starten");yield return 0;
+            for(int i=0;i<2000&&V.VillageBought(key)==0;i++)V.Advance(.05);
+            yield return 0;
+            Must(V.VillageBought(key)==1&&V.Player.Jobs.Count==2&&V.Player.Jobs[0].K=="pea"&&V.Message.Contains("war zuerst am Regal")&&
+                Ui.HasAction("Rundgang stoppen"),"Rundgang ohne den verkauften Artikel");
+            Report(V.Message,false,0);
+            Must(V.Notices[0] is {Kind:BulletinKind.Market} post&&post.Site==V.Market.Id&&post.Text==V.Message,"Meldung im Marktpostfach");
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;
+            Drain();yield return 0;
+            Must(V.Player.At==V.Hall.Checkout&&V.InCart("pea")==1&&V.InCart(key)==0&&V.OnShelf(key)==1,"Rundgang endet an der Kasse");
+        }
+        GD.Print("OK SAISON 3D · Winterregal ohne Kräuter, Saisongrund am Regal, Dorfeinkauf leert das Regal sichtbar, Rundgang geht ohne den verkauften Artikel weiter, Meldung im Marktpostfach");
         phase="Begehbarer Fachmarkt";
         LoadWorld(Valley.Create(263));Open("");yield return 0;
         var h=V.Hall;
@@ -137,7 +184,7 @@ public partial class Main
         foreach(string key in new[]{"pea","compost"}){
             var bay=h.Bay(key);PressObject(bay.Shelf,1.08f);yield return 0;
             Hit("Einpacken");Drain();yield return 0;
-            Must(V.InCart(key)==1&&World.Centre.Facing(key)==V.OnShelf(key)&&V.Player.At==bay.Access,"Regalbestand "+key);
+            Must(V.InCart(key)==1&&World.Centre.Facing(key)==V.OnDisplay(key)&&V.Player.At==bay.Access,"Regalbestand "+key);
         }
         Hit("Rückgabe");Drain();yield return 0;
         Must(World.Centre.InTrolley==1&&V.OnShelf("compost")==16,"Rückgabe");

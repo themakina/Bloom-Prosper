@@ -2,7 +2,7 @@ using Bloom;
 using static Bloom.Result;
 namespace Tal;
 
-public enum ShoppingBarrier { None, Budget, Cart, Stock, Queue, Kitchen, Rack, Owned }
+public enum ShoppingBarrier { None, Budget, Cart, Stock, Queue, Kitchen, Rack, Owned, Season }
 public sealed record ShoppingGap(string Key,int Wanted,int Held,int Selected,ShoppingBarrier Reason,string Message){
     public int Open=>Wanted-Held-Selected;
 }
@@ -53,7 +53,8 @@ public sealed partial class Valley
             int missing=item.Units-InCart(key);
             if(missing<=0)continue;
             var p=RangeGoods[key];
-            int stock=OnShelf(key);
+            string off=SeasonBlock(key);
+            int stock=off==""?OnShelf(key):0;
             int fit=Math.Min(grams/p.Grams,ml/p.Millilitres);
             var room=ReceivingSpace(p,jars);
             int count=picks.Count>=WorkLimit-1?0:Math.Min(Math.Min(missing,room.Units),Math.Min(fit,stock));
@@ -65,6 +66,7 @@ public sealed partial class Valley
             if(count<missing){
                 var (reason,message)=picks.Count>=WorkLimit-1?(ShoppingBarrier.Queue,"Weitere Regale in der nächsten Runde."):
                     count<available?(ShoppingBarrier.Budget,$"Budget reicht hier für {count} weitere."):
+                    off!=""?(ShoppingBarrier.Season,off):
                     count==room.Units?(room.Reason,room.Message):
                     count==stock?(ShoppingBarrier.Stock,$"Nur {stock} am Regal. Nachschub am Morgen prüfen."):
                     (ShoppingBarrier.Cart,$"Es passen noch {count} in den Wagen.");

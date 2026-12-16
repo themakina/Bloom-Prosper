@@ -19,7 +19,8 @@ public partial class Main
     }
     internal void Report(string text,bool warning,int id){
         if(!loaded)return;
-        if(!warning&&(text.StartsWith("Bezahlt ·")||text.Contains("am Fachmarkt.")||text.StartsWith("Einkauf eingelagert")||text.Contains("Stück verladen ·"))){
+        if(!warning&&(text.StartsWith("Bezahlt ·")||text.Contains("am Fachmarkt.")||text.StartsWith("Einkauf eingelagert")||text.Contains("Stück verladen ·")||
+            text.Contains(" war zuerst am Regal ·")||text.Contains(" hat im Fachmarkt "))){
             V.AddNotice(text,BulletinKind.Market,V.Market.Id,"supplies");return;
         }
         if(V.AddNotice(text,warning?BulletinKind.Warning:BulletinKind.Farm,id)&&warning)Chime();
