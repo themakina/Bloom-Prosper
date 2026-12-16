@@ -8,6 +8,7 @@
 
 **In Entwicklung** auf main · [Prüfnachweise](docs/Weitental2/Tests31)
 
+- Unter **Karte → Vegetation → Standort → Wind** siehst du die Windrichtung und Böen zur aktuellen Spielzeit. Mit **Ort merken** vergleichst du den Windschutz zweier Felder, auch auf verschiedenen Flächen.
 - Auf jedem freien Wiesenmeter wächst jetzt eine kurze Grasnarbe. Mähen, Tritte und ablaufendes Wasser verändern die Halme. Kleinere Grafikstufen vereinfachen die Triebe.
 - Tomaten, Kopfsalat und Kürbisse tragen neue Blatt- und Fruchtformen aus Blender. An den Wegen, am Hühnerhaus und unter Glas sind Feuchtigkeit und Sonnenlicht besser zu erkennen.
 - Die Hofansicht zeigt Vorräte, Zeit, Karte und Werkzeuge am Rand. **Prüfen** öffnet den Pflanzenrat. Die Ebenen liegen unter **Karte**, die Rasenpflege unter **Mehr**.

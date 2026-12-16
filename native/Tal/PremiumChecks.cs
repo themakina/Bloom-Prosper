@@ -44,6 +44,26 @@ public partial class Main
         regions+=Ui.AuditPremium();
         Must(Ui.HasAction("Feuchte am Beet")&&Ui.HasAction("Markthalle"),"Beet und Markt erreichbar");
         var water=V.S.Water.Can;
+        Hit("Karte");yield return 0;
+        Hit("Vegetation");yield return 0;
+        Hit("Klima Wind");yield return 0;
+        var glass=V.S.Sites.First(x=>x.Kind=="glass"&&x.Owner==0);
+        Ui.OpenNature(glass);yield return 0;
+        Must(Frozen&&Ui.HasAction("Windvergleich")&&Ui.SelectedWind.Shelter==.95f,"Unter Glas");
+        var reference=Ui.SelectedWind;
+        Must(reference.Speed==V.Airflow.Speed*(1-.95f),"Wind zur Spielzeit");
+        Hit("Windvergleich");yield return 0;
+        Hit("Nächste Fläche");yield return 0;
+        Must(Ui.ComparedWind==reference&&Ui.SelectedWind!=reference,"Vergleich über Flächengrenze");
+        Hit("Vorige Fläche");yield return 0;
+        Hit("Windvergleich");yield return 0;
+        Must(Ui.ComparedWind==null&&V.S.Water.Can==water,"Vergleich lösen");
+        var shifted=new Rect2(418,223,480,480);
+        Must(Hud.MapIndex(shifted,new(419,224))==0&&Hud.MapIndex(shifted,new(897,702))==575&&
+            Hud.MapIndex(shifted,new(513,279))==52,"Kartenränder und Versatz");
+        GD.Print("OK WINDKARTE · Navigation, Ortswind, Feldwechsel, Vergleich, Lösen und Kartenversatz");
+        Hit("Klima Sonne");yield return 0;
+        Open("");yield return 0;
         Hit("Gießen");yield return 0;
         Must(Tool=="water"&&Panel=="waterplan","Gießkanne aktiv");
         regions+=Ui.AuditPremium();

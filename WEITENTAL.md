@@ -27,6 +27,8 @@ Fehlt Saatgut? Öffne **Saatgut → Bedarf & Einkauf**. Prüfe den Packungsvorsc
 
 ## Hängende Blätter untersuchen
 
+**In Entwicklung auf main** kannst du [den Windschutz an zwei Standorten vergleichen](docs/Weitental2/SPIELTIPPS.md#wo-steht-ein-beet-windgeschützt).
+
 Öffne **Vegetation → Standort** und wähle das Beet auf der Karte. Vergleiche die Feuchte mit dem Bedarf. Steht der Boden schon unter Wasser, hilft weiteres Gießen wenig. Prüfe auch die letzte Wasserprobe, den Windschutz und die Sonnenstunden.
 
 Unter **Pflanzenverlauf** siehst du, wann die Belastung begann. Wähle **Bestand**, um einzelne Pflanzen zu vergleichen. Nach dem Gießen kann die Haltung zurückkehren, während geschädigte Blätter sichtbar bleiben. Vergleiche am nächsten Tag die neuen Werte.

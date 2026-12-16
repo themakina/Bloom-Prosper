@@ -40,9 +40,16 @@ public readonly record struct Wind(float X,float Z,float Speed,float Gust)
         return new(Cos(angle),Sin(angle),speed,speed*(1.22f+.65f*Noise(seed,day,3)));
     }
 
+    // Air travels along (X,Z). The compass names its origin, clockwise from north.
+    public int FromDegrees=>((int)Round(Atan2(-X,Z)*180/PI)+360)%360;
+    public string FromCompass=>((FromDegrees+22)/45%8) switch{
+        0=>"N",1=>"NO",2=>"O",3=>"SO",4=>"S",5=>"SW",6=>"W",_=>"NW"};
+
     public int Sector=>((int)Round(Atan2(Z,X)*8/PI)+16)%16;
     public static Wind InSector(int sector)=>new(Cos(sector*PI/8),Sin(sector*PI/8),1,1);
 }
+
+public readonly record struct LocalWind(float Speed,float Gust,float Shelter);
 
 public enum SoilKind { Lehm, Sand, Humus, Ton }
 
@@ -120,6 +127,13 @@ public sealed class ClimateGrid
         return Math.Clamp(shield,0,.91f);
     }
 
+    public LocalWind WindAt(Cell p,Wind wind,int ignore=0,bool glass=false)
+    {
+        if(!p.Inside)throw new ArgumentOutOfRangeException(nameof(p));
+        float shield=glass?.95f:Shelter(p,wind,ignore);
+        return new(wind.Speed*(1-shield),wind.Gust*(1-shield),shield);
+    }
+
     // Every tested spot on the farm shares one solar path. A new grid is
     // created on day change, and a change of calendar invalidates the path.
     readonly record struct Ray(float X,float Z,float Rise,bool Low)
@@ -165,8 +179,8 @@ public sealed class ClimateGrid
         if(!p.Inside)throw new ArgumentOutOfRangeException(nameof(p));
         var f=farm.F;
         uint seed=farm.S.Seed;
-        var wind=Wind.At(seed,f.Day,f.Weather,14);
-        float shelter=glass?.95f:Shelter(p,wind,ignore);
+        // Preserve the fixed reference hour for growth, even if a map is open.
+        var wind=WindAt(p,Wind.At(seed,f.Day,f.Weather,14),ignore,glass);
         SampleSun(f.Season,f.Date,f.Options.Length);
         float h=baseHeight[p.Index],incline=0,damp=0,paving=0;
         for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++){
@@ -188,7 +202,7 @@ public sealed class ClimateGrid
         float flux=f.Weather switch{"sun"=>1,"cloud"=>.66f,"rain"=>.39f,"mist"=>.48f,_=>.32f};
         float light=flux*hours*(glass?.87f:1f);
         float rain=f.Weather=="rain"?4+16*Wind.Noise(seed,day,87):0;
-        float breeze=wind.Speed*(1-shelter);
+        float breeze=wind.Speed;
         float air=11.75f+12.8f*Sin((noon.Year-.125f)*Tau)+6*(Wind.Noise(seed,day,42)-.5f)
             +3.6f*(flux-.64f)-.11f*h+1.84f*paving-1.61f*damp-2.12f*shade;
         if(f.Weather=="snow")air=Min(-1,air);
@@ -202,8 +216,8 @@ public sealed class ClimateGrid
         float ground=air*.81f+1.2f+light*.32f+1.1f*paving-1.84f*damp;
         float evaporation=Math.Clamp((light*.54f+Max(0,air)*.32f+breeze*.72f)*(1.23f-humidity*.01f)
             *(soil==SoilKind.Sand?1.33f:soil==SoilKind.Ton?.73f:1)*(1+.21f*incline),0,28);
-        return new(light,noon.Hours,air,ground,humidity,evaporation,breeze,wind.Gust*(1-shelter),
-            shelter,incline,glass,soil,Math.Clamp(shade,0,1),glass?0:rain,h,xLight,zLight);
+        return new(light,noon.Hours,air,ground,humidity,evaporation,breeze,wind.Gust,
+            wind.Shelter,incline,glass,soil,Math.Clamp(shade,0,1),glass?0:rain,h,xLight,zLight);
     }
 }
 
