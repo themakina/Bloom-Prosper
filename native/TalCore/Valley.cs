@@ -86,6 +86,7 @@ public sealed class State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public InspectionBook? Inspections;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Guidance? Guide;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public IntelligenceBook? Intelligence;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Chronicle? Chronicle;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public StaffBook? Staff;
     public int Version=2;
     public uint Seed;
@@ -159,6 +160,7 @@ public sealed partial class Valley
         InitFishery(s,lake);
         StartGarden(s);
         StartPacks(s);
+        s.Chronicle=new(){Since=f.Day};
         f.Market["apple"]=new();f.Bag["apple"]=new int[3];f.House["apple"]=new int[3];
         f.Name="Mein Hof";f.Next=1;f.Money=32;f.Minutes=420;f.Orders.Clear();f.Tiles.Clear();f.Chickens=new();
         foreach(var k in f.Seeds.Keys)f.Seeds[k]=k switch{"radish"=>4,"carrot"=>2,_=>0};
