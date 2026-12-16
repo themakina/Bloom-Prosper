@@ -74,6 +74,8 @@ static class GardenAdviceTests
             a.Observation.Contains(Valley.Content.Weather[v.F.Weather]),"Beobachtung · "+a.LastCare);
         var answers=new[]{("Warum hängt meine Tomate?",BedTopic.Symptoms,"Trockenstress"),
             ("Wieviel Wasser trotz Regen?",BedTopic.Water,"Glasdach"),
+            ("Wann soll ich gießen?",BedTopic.Water,"Glasdach"),
+            ("Braucht die Tomate Wasser?",BedTopic.Water,"Glasdach"),
             ("Wann habe ich zuletzt gegossen?",BedTopic.Care,"Wassergabe"),
             ("Genug Licht?",BedTopic.Site,"Sonnenlicht"),("Kann ich ernten?",BedTopic.Harvest,"reif"),
             ("Warum hängt mein Kürbis?",BedTopic.OtherCrop,"Tomate"),
@@ -113,6 +115,31 @@ static class GardenAdviceTests
         bed.Soil.Moisture=96;
         Check(!v.ConfirmPour(a).Ok&&!v.ConsultBed(id)!.CanPour&&v.ConsultBed(id)!.Next.Contains("Nicht gießen")&&
             v.Brain.Prepare(ask)!.State.Options.All(x=>x.Id!="water"),"Bei Nässe kein Gießen");
+        var wet=v.ConsultBed(id)!;
+        Check(wet.FollowUp is {Tool:"weed",Block:""}&&v.Brain.Prepare(ask)!.State.Options.Any(x=>x.Id=="weed")&&
+            !v.ConfirmBedWork(wet with{FollowUp=new("harvest","","")}).Ok&&!v.Busy,"Nur passende Beetarbeit");
+        bed.Weed=false;
+        Check(!v.ConfirmBedWork(wet).Ok,"Unkraut bereits entfernt");
+        bed.Weed=true;
+        var paid=v.S.Water.Total;
+        Check(v.ConfirmBedWork(wet).Ok&&!v.ConfirmBedWork(wet).Ok&&v.Player.Jobs.Count==1,"Jäten einmal bestätigen");
+        Drain(v);
+        Check(!bed.Weed&&v.S.Water.Total==paid&&v.History(bed)?.Care?.Tool=="weed","Jäten ohne neue Wassergabe");
+        var ripe=v.F.Tiles.First(b=>b.Ready&&b.Crop=="lettuce");
+        var pick=v.ConsultBed(ripe.Id)!;
+        int n=v.Game.HarvestUnits(ripe),stock=v.Stock;
+        Check(pick.FollowUp is {Tool:"harvest",Block:""}&&!pick.CanPour&&v.ConfirmBedWork(pick).Ok,
+            "Salat ernten · "+pick.FollowUp?.Block);
+        Drain(v);
+        Check(ripe.Crop==""&&v.Stock==stock+n&&!v.ConfirmBedWork(pick).Ok,"Ernte genau einmal ins Lager");
+        var notes=v.History(bed)!;
+        v.Diary.Nature!.Settings=HabitatSettings.Active;
+        notes.Insects=51;
+        var remedy=v.ConsultBed(id)!;
+        Check(remedy.FollowUp is {Tool:"nurse",Block:""}&&v.ConfirmBedWork(remedy).Ok,"Befall behandeln");
+        Drain(v);
+        Check(notes.Insects==0&&notes.Care?.Tool=="nurse"&&v.S.Water.Total==paid,"Triebe gepflegt");
+        Console.WriteLine("OK BEETARBEIT · Jäten statt Wasser, Ernte ins Lager, Befall behandelt, geänderte und doppelte Aufträge abgewiesen");
     }
     static async Task Seats(){
         var v=Valley.Create(263);

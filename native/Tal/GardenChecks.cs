@@ -180,6 +180,14 @@ public partial class Main
         GD.Print("OK VERSICKERN · Strahlkontakt, Teilmenge, Pause, Abbruch, Laden und Einziehen am selben Boden");
         GD.Print("OK PFLANZENRAT · Standort, Offline-Auswahl, Menge, Abbruch, Bestätigung und Nässe");
         GD.Print("OK REGENMORGEN · Wiese 75 %, Glas 25 → 60 %, 3,5 l einmalig, Zoom, Tür, Auftreffpunkt, Abbruch, Laden und Aufrichtung");
+        Inspect(glass.Id,false);yield return 0;Hit("Pflanzenrat");yield return 0;
+        Must(!Ui.HasAction("Gießen bestätigen")&&Ui.HasAction("Beetarbeit bestätigen")&&V.Player.Jobs.Count==0,
+            "Bei ausreichender Feuchte nur die andere Pflege anbieten");
+        Hit("Beetarbeit bestätigen");yield return 0;
+        Must(V.Player.Jobs is [{Tool:"weed"}]&&Panel==""&&w.Total==total+required,"Unkraut statt Wasser");
+        V.Cancel();
+        Must(tile.Weed&&w.Total==total+required,"Pflege abbrechen");
+        GD.Print("OK PFLEGEWAHL · bei feuchter Tomate Jäten statt Gießen, einzeln bestätigt und abgebrochen");
         CropVariantChecks();
         Paused=true;
         var original=ValleyStore.Encode(V);

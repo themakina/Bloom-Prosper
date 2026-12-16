@@ -84,7 +84,7 @@ public partial class Hud
         Hint(reply.Action,225,557,532,Green,19,27);
         DrawLine(new(795,190),new(795,645),Line,1.5f);
         var p=a.Water;
-        T("Wasser dosieren",831,203,537,23,Green,false,true);
+        T(a.Missing>0?"Wasser dosieren":"Wasser und nächste Arbeit",831,203,537,23,Green,false,true);
         T($"Kanne {L(S.Water.Can)}   ·   Brunnen {L(S.Water.Well)}   ·   Tonne {L(S.Water.Reserve)}",831,250,532,19,Ink);
         string? blocked=a.CanPour?null:a.Block;
         if(a.Missing>0){
@@ -106,7 +106,15 @@ public partial class Hud
         }else{
             T(a.Block,831,318,520,22,Green,false,true);
             Meter(831,358,510,p.Before/100d,Green);
-            Hint("Kanne und Brunnen bleiben unverändert. Im Pflanzenverlauf kannst du frühere Belastungen und die Blattgesundheit prüfen.",831,414,500,Ink,19,27);
+            if(a.FollowUp is {} work&&topic!=BedTopic.OtherCrop){
+                T(Valley.Label(work.Tool)+"   ·   keine Kaufkosten",831,405,518,19,Green,false,true);
+                Hint(work.Description,831,448,512,Ink,19,26);
+                if(work.Block!="")Hint(work.Block,831,552,514,Rust,17,22);
+                Button(831,594,519,48,Valley.Label(work.Tool)+" bestätigen",()=>{
+                    if(a!=bedDraft||topic==BedTopic.OtherCrop)return;
+                    if(App.Act(V.ConfirmBedWork(a)))App.Open("");else OpenCounsel(place);
+                },primary:careFocus==work.Tool,blocked:work.Block==""?null:work.Block,control:"Beetarbeit bestätigen");
+            }else Hint("Kanne und Brunnen bleiben unverändert. Im Pflanzenverlauf kannst du frühere Belastungen und die Blattgesundheit prüfen.",831,414,500,Ink,19,27);
         }
         DrawLine(new(225,671),new(1370,671),Line,1.5f);
         T(opinionText==""?"Direkt am Beet berechnet · der lokale Modellrat ist optional.":opinionText,225,706,1130,18,Fade);

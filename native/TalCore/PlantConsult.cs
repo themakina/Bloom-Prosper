@@ -5,6 +5,8 @@ public enum BedTopic { Symptoms, Water, Care, Site, Harvest, Unknown, OtherCrop 
 
 public readonly record struct BedReply(string Heading,string Finding,string Action);
 
+public sealed record BedWork(string Tool,string Description,string Block);
+
 public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observation,string LastCare,
     string Cause,string Next,decimal Missing,decimal Dose,WaterPreview Water,string Block)
 {
@@ -13,6 +15,7 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
     public string Outlook {get;init;}="";
     public string Exposure {get;init;}="";
     public string Ripeness {get;init;}="";
+    public BedWork? FollowUp {get;init;}
     public bool CanPour=>Block==""&&Dose>0;
 
     // Free text stays in the client. A model sees only the selected topic and verified facts.
@@ -24,12 +27,13 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
         bool Has(params string[] words)=>words.Any(w=>q.Contains(w,StringComparison.Ordinal));
         if(Crop!="tomato"&&Has("tomat")||Crop!="lettuce"&&Has("kopfsalat")||Crop!="pumpkin"&&Has("kuerbis"))
             return BedTopic.OtherCrop;
-        if(Has("zuletzt","letzte","schon","wann","gestern","verlauf","bisher")&&
+        if((Has("zuletzt","letzte","schon","gestern","verlauf","bisher")||Has("wann")&&Has("gegoss","gepfleg","gewaess"))&&
             Has("wasser","waess","giess","gegoss","gepfleg","pflege","zuletzt","verlauf"))return BedTopic.Care;
-        if(Has("haeng","welk","schlapp","matt","blaett","krank","stress","gelb","befall","braucht","fehlt","gesund"))
+        if(Has("haeng","welk","schlapp","matt","blaett","krank","stress","gelb","befall","gesund"))
             return BedTopic.Symptoms;
         if(Has("wasser","waess","giess","gegoss","regen","trocken","nass","feucht","durst","liter","kanne"))
             return BedTopic.Water;
+        if(Has("braucht","fehlt"))return BedTopic.Symptoms;
         if(Has("pflege","gemacht","verlauf","behandel","zuletzt"))return BedTopic.Care;
         if(Has("licht","sonne","schatten","standort","hitze","kalt","warm","temperatur","wind"))return BedTopic.Site;
         if(Has("reif","ernte","pflueck","wachsen","wuchs"))return BedTopic.Harvest;
@@ -101,6 +105,7 @@ public sealed partial class Valley
         string sun=sample.Site.SunHours.ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
         return new(id,bed.Crop,stamp,facts+"\n"+observation,last,why,next,gap,dose,water,block){
             LastWater=lastWater,Trend=trend,
+            FollowUp=gap==0?BedWorkAt(place,bed,flags):null,
             Outlook=$"Morgen voraussichtlich {Content.Weather[F.Forecast]}. "+(place.Kind=="glass"?
                 "Das Glasdach hält Regen ab.":"Niederschlag erreicht die Erde hier direkt."),
             Exposure=$"Sonnenlicht {sun} h, Bedarf {sample.Range.Hours} h. Boden {sample.Site.GroundTemperature:0} °C, Luft {sample.Site.Temperature:0} °C. "+
@@ -109,6 +114,40 @@ public sealed partial class Valley
             Ripeness=bed.Ready?"Erntereif.":$"Noch nicht reif. Wachstum {bed.Age} von {bed.Definition.Days} Tagen."+
                 (history is {Delayed:true}?" Der letzte Wachstumstag ist ausgefallen.":"")
         };
+    }
+
+    // Never queue an alternative implicitly. The quoted job reuses the same
+    // checks and work queue as a direct order from the selected site.
+    BedWork? BedWorkAt(Site place,Tile bed,Injury flags)
+    {
+        bool pests=(flags&(Injury.Insects|Injury.Mildew))!=0;
+        string tool=bed.Ready?"harvest":pests?"nurse":bed.Weed?"weed":"";
+        if(tool=="")return null;
+        int n=bed.Ready?Game.HarvestUnits(bed):0;
+        string detail=tool switch{
+            "harvest"=>$"{n} Stück · {Content.Quality[Game.Grade(bed)]} · {Capacity-Stock} Lagerplätze frei. "+
+                (SeedCrop(bed.Crop)?"Für Saatgut die Pflanzen stehen lassen.":"Die Ernte räumt das Beet."),
+            "weed"=>"Unkraut entfernen. Deine Kultur bleibt stehen.",
+            _=>"Schädlinge ablesen und befallene Triebe entfernen. Alte Schäden bleiben sichtbar."
+        };
+        string blocked=place.Owner!=0?"Nur auf dem eigenen Hof möglich.":
+            !CanPlanMorning?"Beende zuerst den laufenden Auftrag.":
+            n>Capacity-Stock?"Erst Platz im Lager schaffen.":
+            n>LoadLimit?"Die Ernte passt nicht in den Transportbehälter.":
+            Map.Find(Player.At,place.Door)==null||bed.Ready&&Map.Find(place.Door,Home.Door)==null?
+                "Der Arbeitsweg ist versperrt.":"";
+        if(blocked==""){
+            var status=StageTask([],tool,place.At,"",0,100,null);
+            if(!status.Ok)blocked=status.Message;
+        }
+        return new(tool,detail,blocked);
+    }
+
+    public Result ConfirmBedWork(BedAdvice draft)
+    {
+        if(draft.FollowUp is not {Block:""} job||ConsultBed(draft.Id,draft.Dose)!=draft)
+            return Result.No("Die Pflege ist nicht mehr verfügbar. Bitte erneut prüfen.");
+        return Order(job.Tool,By(draft.Id)!.At);
     }
 
     public Result ConfirmPour(BedAdvice draft)
@@ -130,12 +169,14 @@ internal sealed class PlantConsult:IBloomAdapter
             return Snapshot.Refuse("Kein bepflanztes Beet gewählt.","Pflanze untersuchen.");
         List<OptionNote> steps=[];
         if(a.CanPour)steps.Add(new("water","Wurzeln gießen · "+Measures.Show(a.Dose,Unit.Litre)));
+        if(a.FollowUp is {Block:""} work)steps.Add(new(work.Tool,Valley.Label(work.Tool)));
         steps.Add(new("history","Verlauf und letzte Pflege prüfen"));
         steps.Add(new("site","Licht, Temperatur und Boden prüfen"));
         var topic=(BedTopic)i.Grade;
         var response=a.Explain(topic);
         string facts=$"{response.Heading} · {Valley.Content.Goods[a.Crop].Name} · {a.Observation} · {a.LastCare} · {response.Finding} · {a.Next}";
-        string pick=topic==BedTopic.Site?"site":topic is BedTopic.Care or BedTopic.Harvest?"history":steps[0].Id;
+        if(a.FollowUp is {} alt)facts+=" "+alt.Description+" "+alt.Block;
+        string pick=topic==BedTopic.Site?"site":topic==BedTopic.Care||topic==BedTopic.Harvest&&steps[0].Id!="harvest"?"history":steps[0].Id;
         return new(facts,"",a.Stamp+facts,steps,pick,response.Finding,a.Next);
     }
     public Result Check(Valley v,Intention i,OptionNote choice)=>Result.Yes(choice.Label);
