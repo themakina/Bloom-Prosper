@@ -34,7 +34,7 @@ Im Freiland sind Tomaten, Kopfsalat und Kürbisse schon erntereif. Zoome zu den 
 
 ## Wo steht ein Beet windgeschützt?
 
-**In Entwicklung auf main.** Öffne **Karte → Vegetation → Standort → Wind**. Wähle ein freies Feld, zum Beispiel neben einer Hecke. Klicke **Ort merken** und wähle ein zweites Feld auf der offenen Wiese. Mit den Pfeilen unter der Karte kannst du die Fläche wechseln. Du siehst direkt, um wie viel stärker oder schwächer der Wind am zweiten Ort ist. **Vergleich lösen** entfernt die Markierung.
+**Seit 1.0.0.0.** Öffne **Karte → Vegetation → Standort → Wind**. Wähle ein freies Feld, zum Beispiel neben einer Hecke. Klicke **Ort merken** und wähle ein zweites Feld auf der offenen Wiese. Mit den Pfeilen unter der Karte kannst du die Fläche wechseln. Du siehst direkt, um wie viel stärker oder schwächer der Wind am zweiten Ort ist. **Vergleich lösen** entfernt die Markierung.
 
 Norden ist oben. Der **Talwind** weht über dem ganzen Tal aus einer Richtung. Am Boden lenken ihn Häuser, Hecken und Bäume ab. Jeder Pfeil zeigt, wohin die Luft an dieser Stelle strömt. Bei Talwind **aus NO** zeigen die Pfeile auf der freien Wiese nach Südwesten. Helle Felder haben stärkeren Wind, dunkle liegen ruhiger. Die Anzeige zeigt den Wind und mögliche Böen zum Zeitpunkt des Öffnens. Die Pflanzenberechnung verwendet weiterhin den Wind um 14 Uhr als Tageswert.
 
@@ -47,7 +47,7 @@ Unter den Messwerten steht der Wind in 0,5 m, 2 m und 6 m Höhe über dem gewäh
 
 ## Was macht der Wind mit meinen Pflanzen?
 
-**In Entwicklung auf main.** Jede Kultur bewegt sich im Wind auf ihre Art. Sonnenblumen schwingen langsam und weit aus. Schnittlauch und das Laub der Karotte geben stark nach und federn lange nach. Kopfsalat und Kohlrabi bleiben fast ruhig. Am Apfelbaum bewegt sich der Stamm kaum, die Äste zum Ende hin deutlich und die Blätter am stärksten.
+**Seit 1.0.0.0.** Jede Kultur bewegt sich im Wind auf ihre Art. Sonnenblumen schwingen langsam und weit aus. Schnittlauch und das Laub der Karotte geben stark nach und federn lange nach. Kopfsalat und Kohlrabi bleiben fast ruhig. Am Apfelbaum bewegt sich der Stamm kaum, die Äste zum Ende hin deutlich und die Blätter am stärksten.
 
 Für eine Pflanze zählt der Wind in der Höhe ihrer Krone. Öffne **Karte → Vegetation → Standort → Wind** und wähle ein bepflanztes Beet. Unter den Messwerten steht, wie hoch die Kultur gerade ist, wie stark der Wind dort weht und ob sie ruhig steht, sich wiegt oder sich stark biegt. Die Zeile **Windlast um 14 Uhr** nennt den Tageswert, mit dem das Spiel rechnet, und die Böen, ab denen die Kultur kippt oder bricht.
 
@@ -61,9 +61,9 @@ In der Voreinstellung ist die Regel Sturm aus. Dann siehst du die Bewegung und d
 
 ## Pflanzen und Wasser
 
-**In Entwicklung** · In der **Saatgutbank** unter **Saatgut** vergleichst du Erbsen und Buschbohnen nach **Merkmalen**, **Stammbaum** und **Zuchthistorie** und wählst den Saatposten für das nächste Beet. Für eigene Saat lässt du reife Hülsen zwei Nächte stehen und gewinnst Saat statt einer Frischernte. Unter **Kreuzen** wählst du zwei blühende Beete derselben Art. Mit **Aussaat** kommst du zur Saatliste zurück. [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
+**Seit 1.0.0.0** · In der **Saatgutbank** unter **Saatgut** vergleichst du Erbsen und Buschbohnen nach **Merkmalen**, **Stammbaum** und **Zuchthistorie** und wählst den Saatposten für das nächste Beet. Für eigene Saat lässt du reife Hülsen zwei Nächte stehen und gewinnst Saat statt einer Frischernte. Unter **Kreuzen** wählst du zwei blühende Beete derselben Art. Mit **Aussaat** kommst du zur Saatliste zurück. [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 
-**In Entwicklung · Wasser in trockenen Wochen**
+**Seit 1.0.0.0 · Wasser in trockenen Wochen**
 Im **Hofbuch → Wirkungskette** siehst du, wie fehlender Niederschlag über Grundwasser und Ernte bis zu den Marktpreisen wirkt. Wähle eine Menge und **Prüfen**. Erst wenn du den angezeigten Preis bestätigst, kommt das Wasser. **Abbrechen** bringt dich zur Wirkungskette zurück.
 
 Für eine genaue Literzahl öffne den Brunnen und wähle **Wasserlieferung**. Die Differenz zwischen 72 Litern und der tatsächlichen Morgenfüllung bestimmt das Tageskontingent. Zeigt die Anzeige morgens 64 Liter, kannst du insgesamt acht Liter bestellen. Auch wenn du danach die Gießkanne füllst, bleiben es acht.
@@ -84,11 +84,11 @@ Mit **Wasser** prüfst du die Bodenreserve der Wiese und deiner Beete. Im Freila
 
 Im **Wasserbuch** kannst du Gießwasser mischen und prüfen. Unter **Hofbuch → Beetvergleich** vergleichst du Ernte und anteilige Kosten zweier Beete derselben Kultur. [So untersuchst du hängende Blätter](../../WEITENTAL.md#hängende-blätter-untersuchen).
 
-Auf dem Entwicklungsstand 0.2.0.31 findest du **Rasen mähen** unter **Mehr**. Mit **L** kannst du die Aktion auch in 0.2.0.30 suchen. Klicke für einen Quadratmeter oder ziehe mit gedrückter Taste ein Rechteck auf. Die Vorschau zählt nur freie eigene Wiese mit hohem Gras. Die Figur mäht in Bahnen mit bis zu neun Quadratmetern pro Halt. Nach einem Stopp bleiben fertige Abschnitte kurz. Das Schnittgut bleibt als Mulch liegen. Lässt du einen Streifen mit Blüten neben den Beeten stehen, hilft das der Bestäubung. Nach der Ernte kannst du am Apfelbaum einen Rückschnitt beauftragen. Der Baum braucht sechs Tage für den neuen Austrieb.
+In Version 1.0.0.0 findest du **Rasen mähen** unter **Mehr**. Mit **L** kannst du die Aktion auch in 0.2.0.30 suchen. Klicke für einen Quadratmeter oder ziehe mit gedrückter Taste ein Rechteck auf. Die Vorschau zählt nur freie eigene Wiese mit hohem Gras. Die Figur mäht in Bahnen mit bis zu neun Quadratmetern pro Halt. Nach einem Stopp bleiben fertige Abschnitte kurz. Das Schnittgut bleibt als Mulch liegen. Lässt du einen Streifen mit Blüten neben den Beeten stehen, hilft das der Bestäubung. Nach der Ernte kannst du am Apfelbaum einen Rückschnitt beauftragen. Der Baum braucht sechs Tage für den neuen Austrieb.
 
 ### Wie züchte ich eine eigene Sorte?
 
-**In Entwicklung auf main.** Züchten kannst du bisher Erbse und Buschbohne. Du gewinnst Saat von deinen besten Beeten, säst sie wieder aus und liest über mehrere Generationen aus, bis eine Linie stabil ist und einen Namen bekommt. Unter **F1 → Lernwege** begleitet dich **Eine eigene Sorte züchten** in fünf Schritten.
+**Seit 1.0.0.0.** Züchten kannst du bisher Erbse und Buschbohne. Du gewinnst Saat von deinen besten Beeten, säst sie wieder aus und liest über mehrere Generationen aus, bis eine Linie stabil ist und einen Namen bekommt. Unter **F1 → Lernwege** begleitet dich **Eine eigene Sorte züchten** in fünf Schritten.
 
 1. **Saat gewinnen.** Lass reife Hülsen zwei Nächte stehen. Klicke das Beet an und wähle **Statt Ernte · Saat nehmen und räumen**. Du bekommst so viele Saatportionen, wie das Beet Stück getragen hätte. Die Saat liegt danach als eigener Saatposten in der Saatgutbank, zum Beispiel „Linie 3“.
 2. **Saatposten wählen.** Öffne **Saatgut → Erbse → Saatgutbank**. Links stehen die Handelssaat und deine Linien mit Vorrat. Wähle eine Linie und klicke **Für Aussaat wählen**. Das nächste Beet dieser Kultur wird mit diesem Posten bestellt. Ohne Wahl nimmt die Aussaat zuerst Handelssaat, danach den ältesten eigenen Posten.
@@ -119,7 +119,7 @@ Das Zuchtbuch fasst 240 Linien. Verbrauchte Linien ohne Namen trägt es von selb
 
 ## Was tun, wenn es lange nicht regnet?
 
-**In Entwicklung auf main.** Das Spiel zählt die Tage ohne Regen und Schnee. Ab dem vierten Tag meldet die Hofpost **trockene Tage**, ab dem siebten eine **Trockenperiode**, ab dem zwölften eine **Dürre**. Der Talbote nennt die Lage in seiner ersten Zeile. Der nächste Regen oder Schnee beendet die Zählung.
+**Seit 1.0.0.0.** Das Spiel zählt die Tage ohne Regen und Schnee. Ab dem vierten Tag meldet die Hofpost **trockene Tage**, ab dem siebten eine **Trockenperiode**, ab dem zwölften eine **Dürre**. Der Talbote nennt die Lage in seiner ersten Zeile. Der nächste Regen oder Schnee beendet die Zählung.
 
 Öffne **Hofbuch → Wirkungskette**. Zwölf Felder zeigen in fester Reihenfolge, was die Trockenheit heute bewirkt. Jedes Feld nennt den heutigen Wert und eine Einstufung von **ruhig** bis **stark**. Klicke ein Feld an. Daneben stehen die Ursache und ein Rat. Die Schaltfläche darunter führt an die passende Stelle im Spiel, zum Beispiel zum durstigsten Beet oder zu den Haushalten.
 
@@ -207,7 +207,7 @@ Wähle **B → Gartenterrasse** und klicke auf eine freie Fläche von **4 × 3 m
 
 Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerken**, wenn du erst noch etwas verkaufen möchtest. Über **Versetzen** ziehst du später mit der ganzen Terrasse um. Sitzgruppe, Sonnenschirm und Stauden gehören zusammen. Einzelne Möbel lassen sich nicht verschieben.
 
-**In Entwicklung auf main.** Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**. Deine Figur geht zum Tisch, setzt sich für 30 Minuten und ist danach um bis zu 10 Prozentpunkte weniger müde. Bei Regen und Schnee und wenn die Figur ausgeruht ist, bleibt der Handgriff gesperrt. Ein anderer Auftrag beendet die Pause vorzeitig. [Weitere Handgriffe](#handgriffe-am-objekt)
+**Seit 1.0.0.0.** Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**. Deine Figur geht zum Tisch, setzt sich für 30 Minuten und ist danach um bis zu 10 Prozentpunkte weniger müde. Bei Regen und Schnee und wenn die Figur ausgeruht ist, bleibt der Handgriff gesperrt. Ein anderer Auftrag beendet die Pause vorzeitig. [Weitere Handgriffe](#handgriffe-am-objekt)
 
 ## Bauen und Material einkaufen
 
@@ -245,21 +245,21 @@ Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kosten
 
 **Alternativen** · Über **Handel → Fachmarkt** kannst du weiterhin direkt bestellen. Die Ware wartet dann am Dorfplatz. Für einen Kübel oder Apfeljungbaum wählst du nach der Lieferung **Am Hof → Aus Lager im Garten platzieren**. Für Baumaterialien findest du die Bedarfsliste unter **Bauen → Eigenbau**.
 
-**Welche Pflanzen gibt es gerade?** · Der Fachmarkt richtet sein Pflanzensortiment nach der Pflanzzeit. Kräuter, Blütenstauden und Kübelpflanzen gibt es von Frühling bis Herbst. Gehölze und Sträucher bekommst du im Frühling, Herbst und Winter. Obstbäume, Saat, Gartenbedarf, Werkzeuge und Bauteile stehen das ganze Jahr im Regal. Bei einem Artikel außerhalb der Saison nennt dir der Katalog die nächste Saison. Was du schon bezahlt hast oder im Wagen liegt, behältst du auch nach dem Wechsel. *(In Entwicklung auf main.)*
+**Welche Pflanzen gibt es gerade?** · Der Fachmarkt richtet sein Pflanzensortiment nach der Pflanzzeit. Kräuter, Blütenstauden und Kübelpflanzen gibt es von Frühling bis Herbst. Gehölze und Sträucher bekommst du im Frühling, Herbst und Winter. Obstbäume, Saat, Gartenbedarf, Werkzeuge und Bauteile stehen das ganze Jahr im Regal. Bei einem Artikel außerhalb der Saison nennt dir der Katalog die nächste Saison. Was du schon bezahlt hast oder im Wagen liegt, behältst du auch nach dem Wechsel. *(Seit 1.0.0.0.)*
 
 **Wer kauft noch im Fachmarkt?** · Auch die Haushalte im Dorf kaufen Saat, Gartenbedarf und Pflanzen. Gegen 10:30 und 16:00 Uhr macht sich jemand auf den Weg. Du siehst die Person durch die Halle gehen, am Regal zugreifen und die Packung im Korb zur Kasse tragen. Ein Klick auf den Dorfmarkt zeigt bei jedem Haushalt, wo er gerade ist, zum Beispiel „Zum Regal im Fachmarkt“ oder „An der Kasse“. Mit **Folgen** geht die Kamera mit.
 
 Vereinbarst du in diesem Moment eine Übergabe am Stand oder an der Haustür, verlässt der Haushalt die Schlange. Seine unbezahlten Packungen sind sofort wieder im Regal verfügbar. Das gilt auch, wenn du direkt nach der Zusage speicherst.
 
-Ist nur noch eine Packung da, bekommt sie, wer zuerst am Regal ist. Warst du gerade auf dem Weg dorthin, meldet das Spiel, wer schneller war, und dein Rundgang geht ohne diesen Artikel weiter. Was schon in deinem Wagen liegt, nimmt dir niemand weg. Die Haushalte bezahlen an der Kasse aus ihrem Einkaufsetat und behalten 80 € für Lebensmittel zurück. Ein Verkauf an deinem Hof geht vor. In der Nacht bestellt der Händler nach. Wie lange das dauert, hängt vom Lieferanten ab. *(In Entwicklung auf main.)*
+Ist nur noch eine Packung da, bekommt sie, wer zuerst am Regal ist. Warst du gerade auf dem Weg dorthin, meldet das Spiel, wer schneller war, und dein Rundgang geht ohne diesen Artikel weiter. Was schon in deinem Wagen liegt, nimmt dir niemand weg. Die Haushalte bezahlen an der Kasse aus ihrem Einkaufsetat und behalten 80 € für Lebensmittel zurück. Ein Verkauf an deinem Hof geht vor. In der Nacht bestellt der Händler nach. Wie lange das dauert, hängt vom Lieferanten ab. *(Seit 1.0.0.0.)*
 
 **Wann kommt Nachschub?** · Sieben Lieferanten beliefern den Fachmarkt. Jede Nacht bestellt der Händler nach, was in den Regalen fehlt. Saatgut, Großpackungen, Garten- und Tierbedarf sind am nächsten Morgen wieder da. Küchenbedarf wie Gläser, Bauteile, Kräuter, Blütenstauden und Kübelpflanzen brauchen zwei Tage. Obstbäume, Gehölze, Sträucher und Werkzeuge brauchen drei. Im Katalog des Fachmarkts öffnet **Lieferplan** die Übersicht. Dort siehst du für jeden Lieferanten die Lieferzeit, einen Engpass und was gerade unterwegs ist. Ein Klick auf einen Lieferanten zeigt seine Abteilung. Fehlt Ware im Regal, nennen Artikel und Regal den nächsten Nachschub, zum Beispiel „Nachschub übermorgen · 1 Stück“.
 
-Zwei Dinge halten Lieferungen auf. Bei Schnee kommen die Lieferwagen einen Tag später ins Tal. Außerdem hat ab der zweiten Jahreszeit in jeder Jahreszeit ein Lieferant einen Engpass. Er dauert je nach Länge der Jahreszeit zwei bis vier Tage und trifft den Lieferanten, dessen Ware gerade besonders gefragt ist: im Frühling das Saatguthaus oder die Staudengärtnerei, im Sommer den Baustoffhandel, im Herbst die Glashütte oder die Baumschule, im Winter den Landhandel. Das Marktpostfach kündigt den Engpass zwei Tage vorher an. Was im Regal steht, kannst du weiter kaufen. Für ein Bauvorhaben oder eine große Aussaat kaufst du am besten vor dem Engpass ein. *(In Entwicklung auf main.)*
+Zwei Dinge halten Lieferungen auf. Bei Schnee kommen die Lieferwagen einen Tag später ins Tal. Außerdem hat ab der zweiten Jahreszeit in jeder Jahreszeit ein Lieferant einen Engpass. Er dauert je nach Länge der Jahreszeit zwei bis vier Tage und trifft den Lieferanten, dessen Ware gerade besonders gefragt ist: im Frühling das Saatguthaus oder die Staudengärtnerei, im Sommer den Baustoffhandel, im Herbst die Glashütte oder die Baumschule, im Winter den Landhandel. Das Marktpostfach kündigt den Engpass zwei Tage vorher an. Was im Regal steht, kannst du weiter kaufen. Für ein Bauvorhaben oder eine große Aussaat kaufst du am besten vor dem Engpass ein. *(Seit 1.0.0.0.)*
 
 **Was tun, wenn die Kasse besetzt ist?** · Der Fachmarkt hat eine Kasse. Steht dort schon jemand, stellt sich deine Figur an den gelben Bodenmarken hinten an und rückt von selbst auf. Das Kassenfenster und die Arbeitsleiste zeigen deinen Platz, zum Beispiel „Platz 2 in der Schlange“. Mit **Schlange verlassen** gibst du den Platz frei. Deine Ware bleibt im Wagen.
 
-Stehst du selbst mit Ware an der Kasse, warten die anderen hinter dir. Nach einer Stunde Spielzeit, das sind 30 Sekunden bei einfacher Geschwindigkeit, gibt ein wartender Haushalt auf und stellt seine Ware zurück ins Regal. Die Meldung dazu findest du im Marktpostfach. *(In Entwicklung auf main.)*
+Stehst du selbst mit Ware an der Kasse, warten die anderen hinter dir. Nach einer Stunde Spielzeit, das sind 30 Sekunden bei einfacher Geschwindigkeit, gibt ein wartender Haushalt auf und stellt seine Ware zurück ins Regal. Die Meldung dazu findest du im Marktpostfach. *(Seit 1.0.0.0.)*
 
 - **Lieferungen verfolgen.** Wähle im Handel Ware, Menge, Person und Stand. Die Lieferung beginnt mit der Abholung am Wohnhaus. Ein Klick auf eine Auftragskarte folgt der Person. Nach einem Abbruch unterwegs wird die Ware zurückgebracht. Umsatz entsteht erst bei der Übergabe.
 
@@ -276,6 +276,30 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 - **Ernte einlagern.** Der kleine Korb fasst 6 Stück. Im Handel gibt es den großen Korb für 45 € mit 14 Plätzen und die Schubkarre für 135 € mit 24 Plätzen. Die Schubkarre lässt sich direkt kaufen. Für Mira gilt die Korbgröße.
 
 **Wenig Platz im Lager** · Ausrufezeichen markieren Ernten, die nicht mehr vollständig hineinpassen. Wähle **Nur passende Ernten** und prüfe die Folge. Erst **Übernehmen** ändert den Auftrag. Beim Auslassen der letzten Arbeit bringt die Figur bereits gesammelte Ware zum Haus.
+
+## Personal einstellen und einplanen
+
+**Seit 1.0.0.0.** Neben Mira, die du im Handel weiter für Verkaufswege buchst, kannst du bis zu drei Angestellte für Garten und Ernte beschäftigen. Öffne **Mehr → Personal** oder drücke **X**. Unter **F1 → Lernwege** begleitet dich **Personal für Garten und Ernte** in drei Schritten.
+
+1. **Einstellen.** Unter **Bewerbungen** stehen sechs Personen mit Beruf, Fähigkeiten, Eigenart und Lohnerwartung. Wähle die Vertragsart und stelle die Person ein. Eine **Aushilfe auf Abruf** kostet je Stunde 15 % mehr, aber nur an gebuchten Tagen. **Teilzeit** heißt drei feste Tage zu vier Stunden. **Vollzeit** heißt fünf feste Tage zu acht Stunden bei 8 % weniger Stundenlohn. Feste Verträge laufen bei Krankheit und Urlaub weiter.
+2. **Schicht planen.** Für eine Aushilfe buchst du unter **Team** eine Schicht von zwei bis sechs Stunden für heute oder morgen. Bis zum Beginn kannst du sie kostenlos absagen. Bei festen Verträgen legst du im Dienstplan Wochentage und Beginn fest.
+3. **Arbeiten lassen.** Im Dienst übernimmt die Person passende Arbeit von selbst: Gießen, Boden lockern, Jäten, Kompost, Ernten, Äpfel pflücken und Einlagern. Unter **Aufgaben** siehst du jede offene Arbeit und für jede Person Beginn, Ende und Lohnanteil. Dort teilst du eine Arbeit auch gezielt zu.
+
+**Was kostet eine Schicht?** · Der Lohn wird einmal gebucht, wenn die Schicht beginnt, auch wenn wenig zu tun ist. Der **Lohnanteil** einer Arbeit ist der Teil dieses Lohns, den sie bindet. Eine Zuteilung kostet nichts zusätzlich. Reicht die Hofkasse beim Schichtbeginn nicht, fällt die Schicht aus, und eine Karte führt dich ins Fenster. Das **Lohnbuch** zeigt Löhne, Prämien, Kurse und Abfindungen. Die [Betriebsrechnung](#was-verdient-der-hof) trägt den Lohnanteil jeder erledigten Arbeit auf das Beet oder in die Ernte. Zeit ohne Aufgabe steht dort als **Lohn ohne Zuordnung**.
+
+**Warum übernimmt niemand diese Arbeit?** · Die Zeile unter **Aufgaben** nennt den Grund.
+
+- **Kanne belegt** · Gießkanne und Schubkarre gibt es nur einmal. Wer zuerst zugreift, behält sie, bis die Arbeit fertig oder abgebrochen ist. Mit **Meine Aufträge übergeben** gibst du deine eingeplanten Arbeiten samt Gießkanne ab. **Aufträge stoppen** gibt Geräte und Ziele sofort frei.
+- **Stufe fehlt** · Gießen, Lockern, Jäten und Ernten verlangen Stufe 1 im Fach, Kompost und Äpfelpflücken Stufe 2. Die Schubkarre verlangt Stufe 1 in Handel und Transport.
+- **Zeit reicht nicht** · Weg und Arbeit müssen vor dem Schichtende fertig werden. Am Schichtende beendet die Person den begonnenen Schritt und bringt getragene Ware noch ins Haus.
+- **Kiste voll** oder **Lager voll** · Die Ernte passt nicht mehr in die Erntekiste oder ins Lager.
+- **Kreuzung reift** oder **Saat reift** · Bestäubte Beete und geschonte Hülsen erntet das Personal nur, wenn du die Arbeit ausdrücklich zuteilst. Die Frischernte verwirft die Kreuzung. Auch Wasserrücklage und Kompostvorgabe deiner Morgenrunde gelten für das Personal.
+
+**Besser werden** · Erledigte Arbeiten bringen Erfahrung bis zur Stufe 3. Darüber und für den ersten Schritt aus „ungelernt“ hilft **Fortbilden**. Ein Kurs kostet 18 € je Zielstufe und dauert ein bis drei Tage ohne Schicht und ohne Lohn. Ab Stufe 3 macht **Spezialisieren** die Person in ihrem Fach 20 % schneller und hebt den Stundenlohn um 0,40 €. Mit jeder gewonnenen Stufe steigt die Lohnerwartung um 0,15 €.
+
+**Zufrieden halten** · Die Zufriedenheit sinkt, wenn der Lohn unter der Erwartung liegt, die Schicht kaum Arbeit hat, es regnet oder du einen Urlaubswunsch ablehnst. **Lohn + 0,20 €**, eine **Prämie** von 5 € und genehmigter Urlaub heben sie. Wer drei Nächte lang sehr unzufrieden ist, kündigt. Eine Krankheit dauert bis zu drei Tage. Kündigst du selbst, kostet das in Teilzeit einen und in Vollzeit zwei Schichtlöhne Abfindung.
+
+**Was Angestellte noch nicht tun** · Sie säen nicht, versorgen keine Ställe und übernehmen weder Verkauf noch Lieferfahrten. Das Fach Tierpflege ist deshalb mit „ohne Einsatz“ gekennzeichnet. Für Verkaufswege buchst du weiter Mira.
 
 ## Ernte lagern und kühlen
 
@@ -303,11 +327,11 @@ In einem neuen Spielstand ist der Dorfplatz gepflastert und bepflanzt. Ältere S
 
 Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurückhalten. [Am eigenen Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
 
-**Nach Ärger wieder ins Gespräch kommen** · Brichst du eine zugesagte Lieferung ab, sinkt das Vertrauen dieses Haushalts. Unter **Esc → Bloom Intelligence → Gespräche** siehst du den Stand und kannst einmal am Tag **Um Aussprache bitten**. Der Haushalt nimmt an, verlangt zuerst eine verlässliche Lieferung oder vertagt auf morgen. Verlangt er einen Beweis, zählt deine nächste pünktliche Übergabe doppelt. Eine Aussprache kostet weder Geld noch Ware. *(In Entwicklung auf main.)*
+**Nach Ärger wieder ins Gespräch kommen** · Brichst du eine zugesagte Lieferung ab, sinkt das Vertrauen dieses Haushalts. Unter **Esc → Bloom Intelligence → Gespräche** siehst du den Stand und kannst einmal am Tag **Um Aussprache bitten**. Der Haushalt nimmt an, verlangt zuerst eine verlässliche Lieferung oder vertagt auf morgen. Verlangt er einen Beweis, zählt deine nächste pünktliche Übergabe doppelt. Eine Aussprache kostet weder Geld noch Ware. *(Seit 1.0.0.0.)*
 
 ## Einen Ausbau bezahlen
 
-**Aushilfe einplanen** · Im Handel kostet **Mira buchen** für heute **18 €**. Mira übernimmt bis zu vier Wege und nutzt den Korb. Vergleiche den Erlös mit dem Schichtlohn. Bei nur einer kleinen Lieferung kannst du selbst fahren und das Geld für den nächsten Bau zurücklegen.
+**Aushilfe einplanen** · Im Handel kostet **Mira buchen** für heute **18 €**. Mira übernimmt bis zu vier Wege und nutzt den Korb. Für Garten und Ernte stellst du [eigenes Personal](#personal-einstellen-und-einplanen) ein. Vergleiche den Erlös mit dem Schichtlohn. Bei nur einer kleinen Lieferung kannst du selbst fahren und das Geld für den nächsten Bau zurücklegen.
 
 **Erst planen, später kaufen** · Eine Terrasse kostet 48 €. Mit den 32 € vom Start fehlen dir noch 16 €. Mit **Vormerken** sicherst du die Lage, bis deine Verkäufe den Ausbau und die nächste Aussaat decken.
 
@@ -317,7 +341,7 @@ Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurück
 
 ## Was verdient der Hof?
 
-**In Entwicklung auf main.** Öffne **J → Betrieb**. Das Fenster **Betriebsrechnung** rechnet aus deinen Buchungen vor, was der Hof verdient. Es hat vier Seiten und bucht selbst nichts. Preise, Kasse und Spielregeln bleiben, wie sie sind.
+**Seit 1.0.0.0.** Öffne **J → Betrieb**. Das Fenster **Betriebsrechnung** rechnet aus deinen Buchungen vor, was der Hof verdient. Es hat vier Seiten und bucht selbst nichts. Preise, Kasse und Spielregeln bleiben, wie sie sind.
 
 **Warum bringt ein Produkt Gewinn oder Verlust?** · Die Seite **Produkte** führt jedes verkaufte Erzeugnis mit Menge, Erlös, Herstellkosten, Verkaufslohn und Deckungsbeitrag. Oben wählst du den Zeitraum: **Heute**, **7 Tage**, **28 Tage** oder **112 Tage**. Klicke bei einem Produkt auf **Warum?**. Du siehst, aus welchen Posten seine Kosten bestehen, welcher der größte ist und welche Verkäufe dahinterstehen.
 
@@ -349,7 +373,7 @@ Einen Spielstand aus einer älteren Version kannst du weiterspielen. Beim Laden 
 
 Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28 Tagen ruhen zwei. Der nächste Einkauf holt sie zurück. Sagst du eine vereinbarte Übergabe selbst ab, kostet das 2 Punkte. Den Stand aller Haushalte findest du unter **J → Hofchronik → Stammkunden** und unter **Handel → Lieferungen → Haushalte → Stammkunden**.
 
-**Meldungen abschalten** · Eine neue Auszeichnung erscheint als Karte und in den Meldungen. Unter **N → Hinweise anpassen** kannst du **Auszeichnungen und Chronik** ausschalten. Die Einträge entstehen trotzdem. *(In Entwicklung auf main.)*
+**Meldungen abschalten** · Eine neue Auszeichnung erscheint als Karte und in den Meldungen. Unter **N → Hinweise anpassen** kannst du **Auszeichnungen und Chronik** ausschalten. Die Einträge entstehen trotzdem. *(Seit 1.0.0.0.)*
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
@@ -361,7 +385,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 **Wie wertet die Jury?** · Nach festen Punkten, ohne Zufall und ohne Mitbewerber. Güte B bringt 25 Punkte, A 40 und Premium 55. Frische bringt bis zu 30 Punkte, am meisten kurz nach Ernte oder Einkochen. Ware, die zur Jahreszeit der Schau Saison hat, bekommt 10 Punkte dazu. Trägt die Charge einen Sortennamen, zum Beispiel bei Äpfeln einer Sorte, kommen 5 Punkte dazu. Ab 55 Punkten gibt es Bronze, ab 70 Silber und ab 85 Gold.
 
-**Was bringt eine Medaille?** · Jede Einreichung steht mit Schau, Punkten und Charge in der Chronik. Medaillen zählen für vier Wertungen der Hofchronik. Ab dem Tag nach der Schau trägt das Erzeugnis ein **Schausiegel**, bis dieselbe Schau im nächsten Hofjahr wiederkehrt. Für Ware mit Siegel bieten Haushalte am Hofstand mehr und zahlen an der Haustür mehr: 1 Prozentpunkt bei Bronze, 2 bei Silber, 3 bei Gold. Hat ein Erzeugnis mehrere gültige Medaillen, zählt die höchste. Deine gültigen Siegel stehen rechts unten auf der Seite **Dorfschau**. In den Kundengeboten steht das Siegel beim Erzeugnis. *(In Entwicklung auf main.)*
+**Was bringt eine Medaille?** · Jede Einreichung steht mit Schau, Punkten und Charge in der Chronik. Medaillen zählen für vier Wertungen der Hofchronik. Ab dem Tag nach der Schau trägt das Erzeugnis ein **Schausiegel**, bis dieselbe Schau im nächsten Hofjahr wiederkehrt. Für Ware mit Siegel bieten Haushalte am Hofstand mehr und zahlen an der Haustür mehr: 1 Prozentpunkt bei Bronze, 2 bei Silber, 3 bei Gold. Hat ein Erzeugnis mehrere gültige Medaillen, zählt die höchste. Deine gültigen Siegel stehen rechts unten auf der Seite **Dorfschau**. In den Kundengeboten steht das Siegel beim Erzeugnis. *(Seit 1.0.0.0.)*
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
@@ -369,13 +393,13 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 Öffne **Esc → Bloom Intelligence → Tagesplanung**. Wähle eine Pflegerunde oder ein Ziel für das Dorf. Die Bewohner kehren nachts heim. Eine laufende Abholung hat Vorrang. Mit **Bloom Dynamics → Täglich automatisch** wählt die Simulation bei Mitternacht ein neues Tagesziel.
 
-**Sechs Entscheidungen für den Tag** · Die Tagesplanung bietet dir **Dorfleben planen**, **Pflegewege vergleichen**, **Verkaufstour planen**, **Beetprognose prüfen**, **Pflanzensprechstunde** und **Hofrat fragen** an. Du siehst jeweils den Vorschlag des Spiels und die Alternativen mit Erlös, Weg und Zeit. Mit **Wählen** nimmst du eine andere Alternative. Gearbeitet wird erst, wenn du bestätigst, zum Beispiel mit **Tour starten** oder **Gießrunde starten**. Steht bei einer Behandlung **derzeit nicht möglich**, nennt die Zeile den Grund. *(In Entwicklung auf main.)*
+**Sechs Entscheidungen für den Tag** · Die Tagesplanung bietet dir **Dorfleben planen**, **Pflegewege vergleichen**, **Verkaufstour planen**, **Beetprognose prüfen**, **Pflanzensprechstunde** und **Hofrat fragen** an. Du siehst jeweils den Vorschlag des Spiels und die Alternativen mit Erlös, Weg und Zeit. Mit **Wählen** nimmst du eine andere Alternative. Gearbeitet wird erst, wenn du bestätigst, zum Beispiel mit **Tour starten** oder **Gießrunde starten**. Steht bei einer Behandlung **derzeit nicht möglich**, nennt die Zeile den Grund. *(Seit 1.0.0.0.)*
 
-**Was passiert heute Nacht mit den Beeten?** · **Beetprognose prüfen** zeigt, welche Beete bis morgen früh unter ihrem Wasserbedarf bleiben. Solche Beete wachsen in der Nacht nicht. Zieht Regen auf, kannst du Wasser sparen oder reife Beete vorher ernten. Auch Nichtstun nennt seinen Preis, etwa **3 Beete wachsen heute Nacht nicht**. *(In Entwicklung auf main.)*
+**Was passiert heute Nacht mit den Beeten?** · **Beetprognose prüfen** zeigt, welche Beete bis morgen früh unter ihrem Wasserbedarf bleiben. Solche Beete wachsen in der Nacht nicht. Zieht Regen auf, kannst du Wasser sparen oder reife Beete vorher ernten. Auch Nichtstun nennt seinen Preis, etwa **3 Beete wachsen heute Nacht nicht**. *(Seit 1.0.0.0.)*
 
-**Was tut das Tal von selbst?** · Wähle unter **Bereiche** bei **Bloom Economy** und **Bloom World** den Modus **Täglich automatisch**. Dann fragt das Dorf jeden Morgen eine Ware besonders nach, und drei Nachbarbetriebe bauen eigene Kulturen an. Für die gefragte Ware bieten Haushalte am Hofstand etwas mehr. Du erkennst sie am Hinweis **heute gefragt**. Liefert ein Nachbarbetrieb an den Regionalmarkt, gibt der Preis dieser Ware kurz nach. Der Talbote kündigt die Lieferung am Vortag an. Der Reiter **Talgeschehen** zeigt die gefragte Ware, die Kulturen der Nachbarn und die letzten Entscheidungen mit ihrer Quelle. *(In Entwicklung auf main.)*
+**Was tut das Tal von selbst?** · Wähle unter **Bereiche** bei **Bloom Economy** und **Bloom World** den Modus **Täglich automatisch**. Dann fragt das Dorf jeden Morgen eine Ware besonders nach, und drei Nachbarbetriebe bauen eigene Kulturen an. Für die gefragte Ware bieten Haushalte am Hofstand etwas mehr. Du erkennst sie am Hinweis **heute gefragt**. Liefert ein Nachbarbetrieb an den Regionalmarkt, gibt der Preis dieser Ware kurz nach. Der Talbote kündigt die Lieferung am Vortag an. Der Reiter **Talgeschehen** zeigt die gefragte Ware, die Kulturen der Nachbarn und die letzten Entscheidungen mit ihrer Quelle. *(Seit 1.0.0.0.)*
 
-**Was merkt sich der Hof?** · Entscheidest du dich in der Tagesplanung dreimal überwiegend gleich, etwa für die schnellste Rückkehr, schlägt das Spiel diese Art künftig zuerst vor. Ablaufende Ware geht trotzdem vor. Unter **Talgeschehen → Gewohnheiten des Hofes** löschst du eine Gewohnheit mit **Vergessen**. Gemerkt wird nur die Art der Wahl, kein Betrag und keine Person. *(In Entwicklung auf main.)*
+**Was merkt sich der Hof?** · Entscheidest du dich in der Tagesplanung dreimal überwiegend gleich, etwa für die schnellste Rückkehr, schlägt das Spiel diese Art künftig zuerst vor. Ablaufende Ware geht trotzdem vor. Unter **Talgeschehen → Gewohnheiten des Hofes** löschst du eine Gewohnheit mit **Vergessen**. Gemerkt wird nur die Art der Wahl, kein Betrag und keine Person. *(Seit 1.0.0.0.)*
 
 **J → Der Talbote** öffnet aktuelle Meldungen über Markt, Wetter und gegebenenfalls die Ernte. Der Hofrat führt zu einem passenden Beet, zum Vorrat oder zur Planung. Er führt keine Arbeiten eigenständig aus. Das erste Marktblatt erscheint nach dem ersten Tageswechsel.
 
@@ -385,9 +409,15 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 ## Lokales Sprachmodell einrichten
 
-Du kannst auch ohne Sprachmodell verhandeln, Ausflüge planen und Pflegewege vergleichen. Wenn du das Modell nutzen möchtest, findest du die Installationsschritte unter [Start und Download](../../native/TalTests/SPIELSTART.txt).
+Du kannst auch ohne Sprachmodell verhandeln, Ausflüge planen und Pflegewege vergleichen. Dann schlägt das Spiel selbst vor. Wenn du das Modell nutzen möchtest, findest du die Installationsschritte unter [Start und Download](../../native/TalTests/SPIELSTART.txt).
 
 Im Spiel ist der lokale Dienst anfangs aus. Nach dem Start des Servers die Kennung und den Port im Reiter **Lokales Modell** abgleichen und speichern. Unter **Bereiche** bei **Bloom Market**, **Bloom Dynamics** oder **Bloom Botany** die gewünschte Freigabe wählen. Analyse zeigt eine Empfehlung. Entscheidung lässt das Modell eine geprüfte Option wählen. Die Zusage bleibt bei dir. Die Freigabegrenze am Markt gilt für ein einzelnes Gebot.
+
+**Wobei darf das Modell mitentscheiden?** · Mit **Entscheidung** wählt das Modell bei **Bloom Logistics** die Verkaufstour, bei **Bloom Atmosphere** die Vorsorge aus der Beetprognose, bei **Bloom Botany** die Reihenfolge der Pflanzensprechstunde und bei **Bloom Advisor** den wichtigsten Hinweis des Hofrats. Bei **Bloom Social** antwortet es für einen Haushalt auf deine Bitte um Aussprache. Mit **Täglich automatisch** darf es bei **Bloom Economy** und **Bloom World** die Tagesnachfrage und die Kulturen der Nachbarbetriebe einmal am Tag ändern. Es wählt immer unter Vorschlägen, die das Spiel vorher geprüft hat. Preise, Mengen, Wetter und Spielstand rechnet weiterhin das Spiel. *(Seit 1.0.0.0.)*
+
+**Warum antwortet das Modell gerade nicht?** · Nach dem Speichern steht im Reiter **Lokales Modell** die Zeile **Jetzt möglich** oder **Jetzt gesperrt**. Eine Sperre nennt ihre Grenze, zum Beispiel **Arbeitsspeicher knapp** oder **Prozessor ausgelastet**. Dieselbe Begründung steht an einer Anfrage, die das Spiel deshalb selbst beantwortet hat. Bleibt eine Antwort länger aus als das Zeitlimit, gilt der Vorschlag des Spiels. Du verlierst dadurch nichts. *(Seit 1.0.0.0.)*
+
+**Welches Modell passt zu meinem Rechner?** · Gemessen ist bisher ein Linux-Rechner mit vier Prozessorkernen und 16 GB Arbeitsspeicher ohne Grafikkarte. **Gemma 4 12B** beantwortete dort neben dem laufenden Spiel jede Anfrage, meist nach etwa 36 Sekunden. **Qwen4-35B-A3B** braucht mehr Arbeitsspeicher, als dieser Rechner hat. Das Spiel sperrte deshalb jede Anfrage an dieses Modell und entschied selbst. Ein kleines Modell wie Gemma 4 E2B antwortete nach etwa 4 Sekunden. Das Startskript bietet es noch nicht an, du brauchst dafür einen eigenen Dienst. Alle drei Modelle wählten nur unter den erlaubten Vorschlägen, etwa jede vierte Wahl wich vom Vorschlag des Spiels ab. Startest du den Dienst ohne das Startskript, gib `--cache-ram 0` mit. Sonst wächst sein Speicherbedarf mit jeder Anfrage, bis das Spiel Anfragen sperrt. Unter Windows und mit Grafikkarte ist noch nichts gemessen. *(Seit 1.0.0.0.)*
 
 Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. Ein selbst gewählter Dienst muss vertrauenswürdig sein. Bei hohen Antwortzeiten kannst du klassisch fortfahren.
 
@@ -395,7 +425,7 @@ Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. 
 
 ## Ton und Musik
 
-**In Entwicklung** auf main
+**Seit 1.0.0.0**
 
 Öffne **Menü → Ton und Musik** oder suche mit **Strg + F** nach „Lautstärke“. Das Tal steht still, solange das Fenster offen ist. Deshalb spielt jeder Regler beim Verstellen ein kurzes Beispiel.
 
@@ -419,17 +449,41 @@ Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpas
 
 ## Bedienung und Kamera
 
-**Was ist der nächste Schritt?** · Bis dein Hof läuft, steht über der Werkzeugleiste der nächste Schritt. Die Schaltfläche daneben wählt das passende Werkzeug oder öffnet das Fenster. Gesät, gegossen, geerntet, bezahlt und verkauft wird erst mit deinem Klick. **Weg zeigen** markiert zusätzlich das nächste Ziel. Nach dem ersten Verkauf nennt die Zeile [drei Ziele für den Hofaufbau](../../WEITENTAL.md#nach-dem-ersten-verkauf). Mit **×** blendest du sie aus. Klickst du das Wohnhaus an, findest du dort **Ausruhen** und **Ernte verkaufen**. *(In Entwicklung auf main.)*
+**Was ist der nächste Schritt?** · Bis dein Hof läuft, steht über der Werkzeugleiste der nächste Schritt. Die Schaltfläche daneben wählt das passende Werkzeug oder öffnet das Fenster. Fehlt Saatgut, legt **Fachmarkt** die fehlenden Portionen auf deine Liste, höchstens so viele, wie am Regal liegen und deine Kasse bezahlen kann. Gesät, gegossen, geerntet, bezahlt und verkauft wird erst mit deinem Klick. **Weg zeigen** markiert zusätzlich das nächste Ziel. Nach dem ersten Verkauf nennt die Zeile [drei Ziele für den Hofaufbau](../../WEITENTAL.md#nach-dem-ersten-verkauf). Mit **×** blendest du sie aus. Klickst du das Wohnhaus an, findest du dort **Ausruhen** und **Ernte verkaufen**. *(Seit 1.0.0.0.)*
 
 **F6** setzt den Tastaturfokus. **Tab** wechselt die Aktion, **Eingabe** führt sie aus. **F8** wählt gesperrte Aktionen an, **Eingabe** erklärt den Grund. Mit **Umschalt + F1** fixierst du eine Kurzinfo. **Rücktaste** führt aus einer Detailseite zurück, **Esc** schließt die Hilfe. Im Wissen kannst du auch zwei Artikel vergleichen.
 
 Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen, Hinweislaut und Schnellzugriff ein. Zwei Profile lassen sich umschalten und einzeln zurücksetzen. Ziehe Fenster am Titel, docke am linken oder rechten Rand an und ändere die Größe an der Ecke. „Halten“ fixiert die Anordnung.
 
-**Strg + F** durchsucht den Hof. Probiere „Raphanus“ für Radieschen. Rechtsklick auf ein Objekt öffnet seine Aktionen, Doppelklick zentriert es. **I** zeigt das Lager. Mit **U** prüfst du Aufträge, mit **N** Hinweise und Fehler. **V** zeigt das Bewässerungsprogramm der gekauften Station oder führt zur Standortwahl. Alle genannten Buchstabenkürzel beziehen sich auf das Standardprofil.
+**Strg + F** durchsucht den Hof. Probiere „Raphanus“ für Radieschen. Rechtsklick auf ein Objekt öffnet seine Aktionen, Doppelklick zentriert es. **I** zeigt das Lager. Mit **U** prüfst du Aufträge, mit **N** Hinweise und Fehler. Seit 1.0.0.0 öffnet **X** das [Personal](#personal-einstellen-und-einplanen). **V** zeigt das Bewässerungsprogramm der gekauften Station oder führt zur Standortwahl. Alle genannten Buchstabenkürzel beziehen sich auf das Standardprofil.
+
+### Schaltflächen lesen
+
+**Seit 1.0.0.0.** Alle Schaltflächen sind nach derselben Regel gestaltet. So erkennst du, was eine Schaltfläche tut, bevor du klickst.
+
+| So sieht sie aus | Das bedeutet es |
+| --- | --- |
+| Hellgrüne Fläche | Der naheliegende nächste Schritt. Je Fenster oder Karte gibt es höchstens einen |
+| Hellgrün mit Haken | Bestätigen. Erst dieser Klick bucht, kauft oder erteilt den Auftrag |
+| Rahmen ohne Fläche | Abbrechen oder zurück. Es passiert nichts |
+| Petrolfarbene Fläche | Alles Weitere |
+| Goldene Fläche in der Werkzeugleiste | Das Werkzeug, mit dem du gerade arbeitest |
+| Messingrahmen mit kleiner Marke | Deine aktuelle Auswahl, zum Beispiel eine Regelstufe oder ein Profil |
+| Schieber links neben dem Text | An oder aus. Steht der Knopf rechts, ist die Einstellung an |
+| Rotbraun mit Warndreieck | Löschen, abbauen oder vergessen |
+| Schloss | Gerade nicht möglich. Ein Klick nennt den Grund, **F8** springt von Sperre zu Sperre |
+| Punkt oder Stern an der Ecke | Hier steht etwas an, oder die Schaltfläche ist neu freigeschaltet |
+
+- Der Tastaturfokus ist ein heller Ring außen um die Schaltfläche. Er bleibt auch an einer Auswahl sichtbar.
+- Meldet das Spiel nach einem Klick ein Ergebnis, zeigt die Schaltfläche kurz einen Haken oder ein Kreuz an der Ecke. Die Meldung am unteren Rand nennt den Grund.
+- Beim **Gießen** steht neben **Gießen bestätigen**, wie viele Liter das Beet braucht und wie viele du hast. Reicht das Wasser nicht, siehst du die Fehlmenge, ob eine Teilgabe möglich ist und wie der Brunnen wieder voll wird. In einer Trockenperiode steht dort auch die [Wasserlieferung](#was-tun-wenn-es-lange-nicht-regnet).
+- Im **Fachmarkt** steht neben **Direkt bestellen**, was der Einkauf kostet und was danach in der Kasse bleibt. Fehlt Geld oder ist eine Ware knapp, nennt die Zeile **Ausweg** den nächsten Schritt.
+- Tastenkürzel stehen als kleine Taste an der Schaltfläche oder leichter gesetzt hinter der Beschriftung.
+- Unter **F4** macht **Hoher Kontrast und deckende Fenster** Rahmen und Schrift kräftiger. **Weniger Bewegung** schaltet die Übergänge ab.
 
 ### Handgriffe am Objekt
 
-**In Entwicklung auf main.** Ist das Werkzeug **Auswahl** aktiv, zeigt ein Rechtsklick auf ein eigenes Objekt, was du dort gerade tun kannst. Mit einem anderen Werkzeug führt der erste Rechtsklick zurück zur Auswahl. Am Beet sind das zum Beispiel **Ernten**, **Gießen**, **Jäten** und **Düngen**, am Brunnen **Kanne füllen** und **Trinken**, am Apfelbaum **Äpfel pflücken**, am Hühnerstall **Eier sammeln** und auf der Terrasse **Pause machen**.
+**Seit 1.0.0.0.** Ist das Werkzeug **Auswahl** aktiv, zeigt ein Rechtsklick auf ein eigenes Objekt, was du dort gerade tun kannst. Mit einem anderen Werkzeug führt der erste Rechtsklick zurück zur Auswahl. Am Beet sind das zum Beispiel **Ernten**, **Gießen**, **Jäten** und **Düngen**, am Brunnen **Kanne füllen** und **Trinken**, am Apfelbaum **Äpfel pflücken**, am Hühnerstall **Eier sammeln** und auf der Terrasse **Pause machen**.
 
 - Jede Zeile nennt die Dauer einschließlich Weg, die Wegstrecke und was der Handgriff kostet oder bringt. Der hervorgehobene Handgriff ist der naheliegende nächste Schritt.
 - Gesperrte Handgriffe tragen ein Schloss und den Grund, zum Beispiel fehlenden Kompost. Ein Klick auf die Zeile öffnet die Erklärung.

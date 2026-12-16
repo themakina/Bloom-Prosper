@@ -87,7 +87,7 @@ public partial class Hud
         Side("Kostenlose Vorschau","Sitzplatz",657);
         SearchField("seat.wish",Left,223,Span,seatRequest,ChangeSeatWish,
             "z. B. Schatten bis 55,50 €");
-        Button(Left,273,Span,39,"Wunsch prüfen",()=>SeatSearch(true),true,
+        Button(Left,273,Span,39,"Wunsch prüfen",()=>SeatSearch(true),false,
             advice:"Pflegeleicht, kurzer Weg, Sonne, Schatten oder Licht. Optional mit Preisgrenze und lokalem Modell.");
         T(seatHint!=""&&seat!=null?seatHint:opinionText.StartsWith("Lokale Empfehlung")?"Lokale Empfehlung ausgewählt":
             opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText!=""?ManualNotice:
@@ -98,26 +98,26 @@ public partial class Hud
         if(seat is not {} plan){
             Hint(seatHint,Left,396,Span,Ink);
             Button(Left,598,Span,42,"Pflegeleicht vorschlagen",()=>{seatRequest="Pflegeleichter Sitzplatz";SeatSearch(false);});
-            Button(Left,698,Span,42,"Abbrechen",()=>App.Open(""),control:"Entwurf verwerfen");return;
+            CancelButton(Left,698,Span,42,"Abbrechen",()=>App.Open(""),control:"Entwurf verwerfen");return;
         }
         int i=0;
         foreach(var option in designs){
             string label=option.Request.Matches(option.Key)?option.Name:
                 option.Key=="paved"?"Nur Pflaster":option.Key=="light"?"Nur Leuchte":"Ohne Extras";
-            Button(Left,355+i++*43,Span,38,label+" · "+Euro.Show(option.Price),()=>{ForgetOpinion();seatHint="";ChooseSeat(option);},
+            ChoiceButton(Left,355+i++*43,Span,38,label+" · "+Euro.Show(option.Price),()=>{ForgetOpinion();seatHint="";ChooseSeat(option);},
                 option==seat,size:16,control:"Sitzplatz "+option.Key);
         }
         int page=plan.Request.Variant;
-        Button(Left,490,Span*.48f,37,"Vorige Lage",()=>SeatSearch(false,page-1),enabled:page>0,size:16);
-        Button(Left+Span*.52f,490,Span*.48f,37,"Weitere Lage",()=>SeatSearch(false,page+1),enabled:page<2,size:16);
+        PageButton(Left,490,Span*.48f,37,"Vorige Lage",()=>SeatSearch(false,page-1),enabled:page>0,size:16);
+        PageButton(Left+Span*.52f,490,Span*.48f,37,"Weitere Lage",()=>SeatSearch(false,page+1),enabled:page<2,size:16);
         T($"Lage {page+1}   ·   Zugänge frei   ·   {plan.Metres:0.#} m vom Haus",Left,549,Span,17,Green);
         T($"Schatten vor Bau {plan.Shade} %   ·   {plan.Request.Budget}",Left,578,Span,16,Fade);
         T(plan.Material,Left,606,Span,16,Ink);
         T(plan.Price>F.Money?$"Bau {Euro.Show(plan.Price)} · Kasse {Euro.Show(F.Money)}":
             $"Kasse {Euro.Show(F.Money)} → {Euro.Show(F.Money-plan.Price)}",Left,637,Span,17,Ink,false,true);
         T(plan.Block==""?"Erst der Bau kostet Geld.":plan.Block,Left,666,Span,16,plan.Block==""?Green:Rust);
-        Button(Left,699,143,45,"Abbrechen",()=>App.Open(""),size:16,control:"Entwurf verwerfen");
-        Button(Left+151,699,196,45,"Jetzt bauen",()=>{
+        CancelButton(Left,699,143,45,"Abbrechen",()=>App.Open(""),size:16,control:"Entwurf verwerfen");
+        ConfirmButton(Left+151,699,196,45,"Jetzt bauen",()=>{
             if(plan!=seat)return;
             if(App.Act(V.BuildSeat(plan),true)){
                 formerView=null;View.PreviewSeat(null);seat=null;designs=[];App.Open("");

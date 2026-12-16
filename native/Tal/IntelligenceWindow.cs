@@ -58,6 +58,17 @@ public partial class Hud
         long vram=(long)(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.VideoMemUsed)/1048576);
         return MachineLoad.Local(loadCpu,vram>0?vram:null);
     }
+    // What the load guard measures right now. The window reads it once a second.
+    double gateAt=-1;
+    MachineLoad gateLoad;
+    string GateNote(bool fresh=false){
+        double now=Time.GetTicksMsec()*.001;
+        if(fresh||gateAt<0||now-gateAt>=1){gateAt=now;gateLoad=probeLoad??LocalLoad();}
+        string limit=gateLoad.Limit(Device);
+        if(limit!="")return "Jetzt gesperrt   ·   "+limit;
+        string spare=gateLoad.SpareMb>=10240?$"{gateLoad.SpareMb/1024} GiB":$"{gateLoad.SpareMb} MiB";
+        return $"Jetzt möglich   ·   {spare} Arbeitsspeicher frei   ·   Spiel nutzt {gateLoad.Cpu*100:0} % des Prozessors";
+    }
     void OpenMind(){
         mindOpen=true;mindTab=0;forgetPrompt=false;mindQuery="";deviceStatus="";
         draftDevice=Device;SelectModule("market");
@@ -86,7 +97,7 @@ public partial class Hud
         string[] tabs=["Bereiche","Lokales Modell","Gespräche","Tagesplanung","Talgeschehen"];
         for(int i=0;i<tabs.Length;i++){
             int tab=i;
-            Button(151+i*180,174,170,46,tabs[i],()=>OpenMindTab(tab),mindTab==tab);
+            TabButton(151+i*180,174,170,46,tabs[i],()=>OpenMindTab(tab),mindTab==tab);
         }
         T(Device.Enabled?"Lokal   ·   "+Device.Name:"Klassisch   ·   lokales Modell aus",1060,195,382,17,Green,false,true,true);
         if(mindTab==1)DeviceWindow();
@@ -164,12 +175,13 @@ public partial class Hud
             m.Id=="relations"?(p.Mode>=Assistance.Decision?"Bei einer Aussprache darf ein freigegebenes lokales Modell für den Haushalt antworten.":"Bei einer Aussprache antwortet der Haushalt nach festen Regeln."):
             V.Brain.Notice(m.Id) is {} n?"Letzter Bericht · "+n:m.Decision+".";
         Hint(tip,681,664,720,Green,16,22);
-        if(market)Button(662,749,366,46,"Zum Handel",()=>App.Open("shop"),true);
+        // Liegt ein Pflegevorschlag zur Bestätigung vor, ist er die Haupthandlung.
+        if(market)Button(662,749,366,46,"Zum Handel",()=>App.Open("shop"),mindCare==null);
         else if(face.Go!="")Button(662,749,366,46,face.Go,()=>{
             OpenMindTab(face.Tab);
             if(face.Action!="")PlanDecision(face.Action);
-        },true);
-        if(mindCare is {} ticket)Button(662,493,366,46,"Beet "+ticket.Ask.Site+" pflegen",()=>{
+        },mindCare==null);
+        if(mindCare is {} ticket)ConfirmButton(662,493,366,46,"Beet "+ticket.Ask.Site+" pflegen",()=>{
             if(App.Act(V.Brain.Commit(ticket,ticket.Selected))){App.Open("");View.Track(V.Player);}
         },blocked:!p.CanOrder?"Nur Auskunft. Modus und Rechte prüfen.":ticket.Available?null:ticket.State.Block,
           advice:ticket.State.Condition+" "+ticket.Spec.Cost,primary:true);

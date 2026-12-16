@@ -146,7 +146,13 @@ BP-024.01	Arbeitsfolge ändern	priority	Arbeitsplanung	Indirekter Bezug	–
 BP-024.02	Morgenrunde planen	priority	Arbeitsplanung	Indirekter Bezug	–
 BP-024.03	Rücklage und Pflegeprofil	priority	Arbeitsplanung	Indirekter Bezug	–
 BP-024.04	Pflegeauftrag bestätigen und fortsetzen	priority	Arbeitsplanung	Indirekter Bezug	–
-BP-025.01	Personal qualifizieren und Schichten planen	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.01	Personal einstellen, Verträge und Schichten	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.02	Hofarbeiten selbstständig übernehmen und zuteilen	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.03	Qualifikation, Fortbildung und Spezialisierung	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.04	Lohn, Lohnbuch und Vertragsende	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.05	Motivation, Zufriedenheit, Krankheit und Urlaub	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.06	Stallarbeit durch Angestellte	workforce	Bloom Workforce	Geplant	–
+BP-025.07	Verkauf, Transport und Aussaat durch Angestellte	workforce	Bloom Workforce	Geplant	–
 BP-031.01	Pflanzmuster auswählen	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.02	Saatpackungen kalkulieren	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.03	Wurzelraum und Nachbarkulturen	botany	Bloom Botany	Indirekter Bezug	–
@@ -319,6 +325,10 @@ BP-021.08	Sitzplatz aus geprüften Entwürfen wählen	creative	Bloom Creative	Ak
 BP-024.05	Bis zu drei Schritte für heute ordnen	priority	Arbeitsplanung	Aktion mit Modellwahl	priority.morning
 BP-032.13	Pflanzenrat und dosierte Hilfe am Beet	botany	Bloom Botany	Aktion mit Modellwahl	botany.bed
 BP-105.01	Hofansicht und Bedienung	interaction	Bedienung	Kein Modellauftrag	–
+BP-105.02	Rollen und Zustände der Schaltflächen	interaction	Bedienung	Kein Modellauftrag	–
+BP-105.03	Werkzeugleiste, Navigation und eigene Zeichen	interaction	Bedienung	Kein Modellauftrag	–
+BP-105.04	Regelprüfung der Bedienelemente in drei Bildformaten	interaction	Bedienung	Kein Modellauftrag	–
+BP-131.02	Kosten, Wirkung, Sperre und Ausweg am Auslöser	interaction	Bedienung	Kein Modellauftrag	–
 BP-042.04	Grundwasser, Brunnenmenge und Wasserlieferung	resources	Bloom Resources	Kein Modellauftrag	–
 BP-066.01	Knappheit im Tal mit Preisaufschlag und Mehrbedarf	market	Bloom Market	Kein Modellauftrag	–
 BP-066.02	Vertrauen der Haushalte aus der Knappheit	relations	Bloom Social	Kein Modellauftrag	–

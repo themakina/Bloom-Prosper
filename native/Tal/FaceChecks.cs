@@ -1,0 +1,402 @@
+using Godot;
+using Bloom;
+namespace Tal;
+
+// Prüfungen der gemeinsamen Schaltflächen: Musterbogen aller Rollen und
+// Zustände, Kontraste, Regeln je Karte und der Speicherbedarf je Bild.
+public partial class Hud
+{
+    internal long DrawBytes;
+    internal bool Sheet;
+    internal int SheetPresses;
+    readonly SortedSet<string> faceIssues=[];
+    readonly HashSet<string> seenViews=[];
+    internal IReadOnlyCollection<string> FaceIssues=>faceIssues;
+    internal int SeenViews=>seenViews.Count;
+    internal ActionBrief? BriefOf(string label)=>briefs.TryGetValue(label,out var brief)?brief:null;
+    internal void FocusOn(string label){
+        cursor=hits.FindLastIndex(h=>h.label==label);keyboardMenu=App.Panel;
+    }
+    internal FaceInfo FaceOf(string label)=>faces.Last(f=>f.Id==label);
+    internal bool HasFace(string label)=>faces.Any(f=>f.Id==label);
+
+    static float Lightness(Color c){
+        var l=c.SrgbToLinear();
+        return .2126f*l.R+.7152f*l.G+.0722f*l.B;
+    }
+    internal static float Contrast(Color a,Color b){
+        float x=Lightness(a),y=Lightness(b);
+        return (Math.Max(x,y)+.05f)/(Math.Min(x,y)+.05f);
+    }
+    int CardIndex(Vector2 p){
+        // Die innerste Karte unter einem Punkt. Die Abdunklung der Welt zählt nicht.
+        int best=-1;float area=ScreenSize.X*ScreenSize.Y*.97f;
+        for(int i=0;i<dead.Count;i++){
+            if(!dead[i].HasPoint(p))continue;
+            float a=dead[i].Size.X*dead[i].Size.Y;
+            if(a<area){area=a;best=i;}
+        }
+        return best;
+    }
+    // Regeln, die für jede Ansicht gelten. Die Proben sammeln sie in jedem Bild,
+    // jede von einer Probe besuchte Ansicht wird so mitgeprüft.
+    void LintFaces(){
+        if(faces.Count==0||Sheet)return;
+        string view=ViewName;
+        seenViews.Add(view);
+        foreach(var id in clipped)faceIssues.Add($"Gekürzt · {view} · {id}");
+        var loud=faces.Where(f=>f.Role is FaceRole.Primary or FaceRole.Confirm&&(f.Mode&(FaceMode.Disabled|FaceMode.Locked))==0)
+            .GroupBy(f=>CardIndex(f.Bounds.GetCenter())).Where(g=>g.Count()>1);
+        foreach(var card in loud)faceIssues.Add($"Mehrere Haupthandlungen · {view} · "+string.Join(" / ",card.Select(f=>f.Id).Order()));
+        foreach(var f in faces){
+            if(f.Hit>=0&&Math.Min(f.Bounds.Size.X,f.Bounds.Size.Y)<20*Math.Min(1,HudZoom))
+                faceIssues.Add($"Kleine Trefferfläche · {view} · {f.Id} {f.Bounds.Size}");
+            bool dim=(f.Mode&(FaceMode.Disabled|FaceMode.Locked))!=0;
+            if(Contrast(f.Ink,f.Ground)<(dim?3f:4.5f))
+                faceIssues.Add($"Kontrast {Contrast(f.Ink,f.Ground):0.0} · {view} · {f.Id}");
+        }
+    }
+    string ViewName=>Explaining?"Hilfe":sheet!=null?"Produkt":App.Panel==""?"Hof":App.Panel+(App.Panel=="shop"&&shopping?"/Fachmarkt":"");
+    // Prüft die sichtbare Ansicht sofort und sammelt alle Befunde: Regeln der
+    // Schaltflächen, Trefferflächen im Bild und keine Überlagerung.
+    internal int AuditFaces(){
+        LintFaces();
+        string view=ViewName;
+        var viewport=new Rect2(Vector2.Zero,ScreenSize).Grow(.5f);
+        var bounds=hits.Select(b=>(b.rect,b.label)).Concat(fields.Where(f=>live.Contains(f.Key))
+            .Select(f=>(rect:f.Value.GetGlobalRect(),label:f.Key))).ToList();
+        if(bounds.Count==0)faceIssues.Add("Bedienung fehlt · "+view);
+        for(int i=0;i<bounds.Count;i++){
+            var (rect,label)=bounds[i];
+            if(!viewport.Encloses(rect)||!rect.HasArea())faceIssues.Add($"Außerhalb · {view} · {label} {rect}");
+            foreach(var next in bounds.Skip(i+1))
+                if(rect.Grow(-.5f).Intersects(next.rect))faceIssues.Add($"Überlagerung · {view} · {label} {rect} / {next.label} {next.rect}");
+        }
+        return bounds.Count;
+    }
+
+    static readonly FaceRole[] SheetRoles=Enum.GetValues<FaceRole>();
+    static readonly (string Name,FaceMode Mode)[] SheetModes=[
+        ("Normal",FaceMode.None),("Hover",FaceMode.Hover),("Gedrückt",FaceMode.Hover|FaceMode.Down),("Ausgewählt",FaceMode.Selected),
+        ("Deaktiviert",FaceMode.Disabled),("Gesperrt",FaceMode.Locked),("Verarbeitung",FaceMode.Busy),("Erfolg",FaceMode.Success),
+        ("Fehler",FaceMode.Error),("Neu",FaceMode.Fresh),("Achtung",FaceMode.Attention)];
+    static readonly string[] SheetLabels=["Ansehen","Kaufen","Bestätigen","Abbrechen","Löschen","Gießen","Lager","Wasser","Nach Bedarf","Favoriten","×","+","Umsetzen","Zeile"];
+    static readonly string[] SheetNames=["Nebenaktion","Hauptaktion","Bestätigen","Abbrechen","Kritisch","Werkzeug","Navigation","Reiter","Option","Umschalter","Symbol","Menge","Kontext","Fläche"];
+    static readonly string[][] SheetIds=[..SheetRoles.Select(r=>SheetModes.Select(m=>r+"/"+m.Name).ToArray())];
+    Action? sheetPress;
+    // Musterbogen: jede Rolle in jedem Zustand. Er dient den Proben und der
+    // Sichtprüfung und erscheint nie im Spiel.
+    void FaceSheet(){
+        paper.Clear();hits.Clear();dead.Clear();live.Clear();hints.Clear();clippedAtPointer=valueAtPointer="";BeginFaces();
+        sheetPress??=()=>SheetPresses++;
+        ShadeWorld();
+        BeginBlock(CentreOffset);
+        Card(16,16,1568,868,Pine,Botanical.Sheet);
+        T("Schaltflächen · Rollen und Zustände",40,48,700,24,Milk,false,true);
+        for(int m=0;m<SheetModes.Length;m++)T(SheetModes[m].Name,134+131*m,84,123,14,Sub,true);
+        for(int r=0;r<SheetRoles.Length;r++){
+            float y=104+55*r;
+            T(SheetNames[r],40,y+22,92,15,Sub);
+            for(int m=0;m<SheetModes.Length;m++){
+                var mode=SheetModes[m].Mode;
+                var role=SheetRoles[r];
+                bool selected=(mode&FaceMode.Selected)!=0,enabled=(mode&(FaceMode.Disabled|FaceMode.Locked))==0;
+                pose=mode&~(FaceMode.Selected|FaceMode.Disabled|FaceMode.Locked);
+                FaceButton(role,new(134+131*m,y,123,44),SheetLabels[r],sheetPress,selected,enabled,18,SheetIds[r][m],
+                    (mode&FaceMode.Locked)!=0?"Es fehlen 4,20 €. Verkaufe zuerst Ernte im Handel.":null);
+            }
+        }
+        pose=FaceMode.None;
+        EndBlock();
+        HideUnused();DrawCursor();
+    }
+}
+
+public partial class Main
+{
+    IEnumerable<int> FaceChecks(){
+        phase="Schaltflächen";
+        var desk=Desk;
+        Desk=new();
+        LoadWorld(Example());World.MorningView(V);
+        for(int i=0;i<4;i++)yield return 0;
+
+        // 1 · Musterbogen: alle Rollen und Zustände, Kontraste, Unterscheidbarkeit.
+        Ui.Sheet=true;
+        int cells=0;float lowest=99,edge=99;
+        foreach(var (contrast,assist) in new[]{(false,false),(true,false),(false,true)}){
+            Desk.Contrast=contrast;Desk.ColourAssist=assist;
+            for(int i=0;i<3;i++)yield return 0;
+            var all=Ui.Faces;
+            Must(all.Count==14*11,"Musterbogen "+all.Count);
+            foreach(var f in all){
+                bool dim=(f.Mode&(FaceMode.Disabled|FaceMode.Locked))!=0;
+                float ratio=Hud.Contrast(f.Ink,f.Ground);
+                Must(ratio>=(dim?3f:4.5f),$"Kontrast {f.Id} {ratio:0.00}");
+                if(!dim)lowest=Math.Min(lowest,ratio);
+                cells++;
+            }
+            foreach(var role in Enum.GetValues<FaceRole>()){
+                var plain=Ui.FaceOf(role+"/Normal");var chosen=Ui.FaceOf(role+"/Ausgewählt");
+                var off=Ui.FaceOf(role+"/Deaktiviert");var locked=Ui.FaceOf(role+"/Gesperrt");
+                Must((chosen.Mode&FaceMode.Selected)!=0&&(off.Mode&FaceMode.Disabled)!=0,"Zustand "+role);
+                // Sperre nur dort, wo ein Grund sinnvoll ist. Reiter, Mengen und Symbole sind am Anschlag nur matt.
+                bool reason=role is not (FaceRole.Tab or FaceRole.Stepper or FaceRole.Symbol);
+                Must(((locked.Mode&FaceMode.Locked)!=0)==reason,"Sperre "+role);
+                Must(Ui.FaceOf(role+"/Verarbeitung").Hit<0&&(Ui.FaceOf(role+"/Verarbeitung").Mode&FaceMode.Busy)!=0,"Verarbeitung nimmt keine Eingabe an "+role);
+                Must(off.Hit<0&&locked.Hit<0&&plain.Hit>=0,"Trefferfläche "+role);
+                // Platten mit Kontur heben sich auch ohne Farbe von der Karte ab.
+                if(role is FaceRole.Secondary or FaceRole.Option or FaceRole.Switch or FaceRole.Symbol or FaceRole.Stepper or FaceRole.Critical or FaceRole.Cancel)
+                    edge=Math.Min(edge,Hud.Contrast(plain.Line,Hud.Pine));
+            }
+            Must(edge>=3f,$"Kontur gegen Karte {edge:0.00}");
+        }
+        Desk.Contrast=Desk.ColourAssist=false;yield return 0;yield return 0;
+        // Fokus und Auswahl zugleich: Der Fokus liegt außen, die Auswahl bleibt innen sichtbar.
+        Ui.FocusOn("Tool/Ausgewählt");yield return 0;
+        Must(Ui.HasCursor&&(Ui.FaceOf("Tool/Ausgewählt").Mode&FaceMode.Selected)!=0,"Fokus auf gewähltem Werkzeug");
+        Shot("schalter");
+        Ui.ClearCursor();
+        // Doppelklick: Buchende und umschaltende Rollen lösen einmal aus, Mengentasten zweimal.
+        int presses=Ui.SheetPresses;
+        var buy=Ui.ButtonCentre("Confirm/Normal");
+        Must(Ui.Click(buy)&&Ui.SheetPresses==presses+1,"Bestätigen");yield return 0;
+        Must(Ui.Click(buy,true)&&Ui.SheetPresses==presses+1,"Doppelklick bucht nicht doppelt");yield return 0;
+        var more=Ui.ButtonCentre("Stepper/Normal");
+        Must(Ui.Click(more)&&Ui.SheetPresses==presses+2,"Menge");yield return 0;
+        Must(Ui.Click(more,true)&&Ui.SheetPresses==presses+3,"Menge schnell wiederholen");yield return 0;
+        Must(!Ui.Click(Ui.FaceOf("Primary/Gesperrt").Bounds.GetCenter())||Ui.SheetPresses==presses+3,"Gesperrt löst nicht aus");
+        // Speicher: Der Bogen zeichnet 154 Schaltflächen ohne Zuweisung je Bild.
+        for(int i=0;i<6;i++)yield return 0;
+        long sheetBytes=Ui.DrawBytes;
+        Must(sheetBytes<=2048,$"Musterbogen {sheetBytes} Bytes je Bild");
+        Ui.Sheet=false;yield return 0;
+        GD.Print($"OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · {cells} Kontraste ab {lowest:0.0} : 1 · Kontur {edge:0.0} : 1 · Fokus mit Auswahl · Doppelklick · {sheetBytes} Bytes je Bild");
+
+        // 2 · Werkzeugwechsel: genau ein gewähltes Werkzeug, Auswahl ist keine Haupthandlung.
+        LoadWorld(Example());World.MorningView(V);
+        for(int i=0;i<4;i++)yield return 0;
+        long idle=0;
+        for(int i=0;i<8;i++){yield return 0;idle=Math.Max(idle,Ui.DrawBytes);}
+        string[] tools=["Beete","Saatgut","Gießen","Jäten","Düngen","Ernten","Auswahl"];
+        foreach(var tool in tools){
+            Hit(tool);yield return 0;yield return 0;
+            var chosen=Ui.Faces.Where(f=>f.Role==FaceRole.Tool&&(f.Mode&FaceMode.Selected)!=0).Select(f=>f.Id).ToArray();
+            Must(chosen.Length==1&&chosen[0]==tool,"Gewähltes Werkzeug "+tool+" / "+string.Join(",",chosen));
+            Must(Ui.Faces.Count(f=>f.Role==FaceRole.Tool)==10,"Zehn Werkzeuge");
+        }
+        Open("");yield return 0;
+        Hit("Gießen");yield return 0;
+        Must(Tool=="water"&&Panel=="waterplan"&&Ui.RoleOf("Gießen")==FaceRole.Tool,"Gießkanne");
+        KeyPress(Key.F6);yield return 0;
+        Ui.FocusOn("Gießen");yield return 0;
+        Must(Ui.HasCursor&&(Ui.ModeOf("Gießen")&FaceMode.Selected)!=0,"Fokus und Auswahl am Werkzeug");
+        KeyPress(Key.Enter);yield return 0;
+        Must(Tool=="water","Eingabe am Werkzeug");
+        Ui.ClearCursor();Open("");yield return 0;
+        Must(Tool=="look"||Tool=="water","Werkzeug bleibt bedienbar");
+        Hit("Auswahl");yield return 0;
+        GD.Print($"OK WERKZEUGLEISTE · 7 Wechsel · je genau eine Auswahl · Fokus und Auswahl zugleich · Leerlauf {idle} Bytes je Bild");
+
+        // 3 · Gießen: benötigte und verfügbare Liter, Fehlmenge, Teilgabe und Weg zum Nachfüllen.
+        var bed=V.S.Sites.First(s=>s.Owner==0&&s.Grows&&V.F.Find(s.Id) is {Crop:not "",Ready:false});
+        var tile=V.F.Find(bed.Id)!;
+        tile.Soil.Moisture=Math.Min(tile.Soil.Moisture,12);
+        decimal need=V.ConsultBed(bed.Id)!.Missing;
+        Must(need>1,"Trockenes Beet "+need);
+        V.S.Water.Can=1;V.S.Water.Well=0;
+        Ui.OpenCounsel(bed);yield return 0;yield return 0;
+        var brief=Ui.BriefOf("Gießen bestätigen");
+        Must(brief is {Needs:not null,Effect:not null}&&brief.Value.Needs!.Contains(Measures.Entry(need,Unit.Litre))&&
+            brief.Value.Needs.Contains(Measures.Entry(1m,Unit.Litre)),"Bedarf und Vorrat am Auslöser · "+brief);
+        Must(brief is {Effect:{} effect,Way:not null}&&effect.Contains("Teilgabe"),"Teilgabe und Ausweg · "+brief);
+        Must(Ui.HasAction("Gießen bestätigen"),"Teilgabe ist möglich");
+        V.S.Water.Can=0;V.S.Water.Well=0;
+        Ui.OpenCounsel(bed);yield return 0;yield return 0;
+        brief=Ui.BriefOf("Gießen bestätigen");
+        Must(!Ui.HasAction("Gießen bestätigen")&&(Ui.ModeOf("Gießen bestätigen")&FaceMode.Locked)!=0,"Ohne Wasser gesperrt");
+        Must(brief is {Block:not null,Way:not null}&&brief.Value.Way!.Contains(V.S.Water.WellCapacity.ToString())&&
+            brief.Value.Needs!.Contains(Measures.Entry(need,Unit.Litre)),"Fehlmenge und Nachfüllen · "+brief);
+        // Trockenperiode: Der Ausweg nennt die heutige Ergiebigkeit des Brunnens und die Wasserlieferung.
+        bool ledger=V.S.Dry!=null;
+        var spell=V.S.Dry??=new();
+        int table=spell.Table;
+        spell.Table=60;
+        Ui.OpenCounsel(bed);yield return 0;yield return 0;
+        brief=Ui.BriefOf("Gießen bestätigen");
+        Must(V.WellYield<100&&V.WaterOffer(1).Ok&&brief is {Way:{} supply}&&supply.Contains(spell.Well+" l")&&
+            supply.Contains("Wasserlieferung")&&!supply.Contains(V.S.Water.WellCapacity+" l"),$"Ausweg in der Trockenperiode · Brunnen {V.WellYield} % · "+brief);
+        spell.Table=table;
+        if(!ledger)V.S.Dry=null;
+        Ui.OpenCounsel(bed);yield return 0;yield return 0;
+        int moisture=tile.Soil.Moisture;
+        V.S.Water.Can=V.S.Water.LitresPerCan;V.S.Water.Well=V.S.Water.WellCapacity;
+        Ui.OpenCounsel(bed);yield return 0;yield return 0;
+        Must(Ui.RoleOf("Gießen bestätigen")==FaceRole.Confirm&&Ui.RoleOf("Beetrat schließen")==FaceRole.Cancel,"Bestätigen und Abbrechen");
+        Ui.AuditFaces();
+        Hit("Beetrat schließen");yield return 0;
+        Must(Panel==""&&tile.Soil.Moisture==moisture&&V.S.Water.Can==V.S.Water.LitresPerCan,"Abbruch ohne Wirkung");
+        Ui.OpenCounsel(bed);yield return 0;yield return 0;
+        Hit("Gießen bestätigen");Drain();yield return 0;
+        Must(tile.Soil.Moisture>moisture&&V.S.Water.Can+V.S.Water.Well<V.S.Water.LitresPerCan+V.S.Water.WellCapacity,"Gegossen");
+        GD.Print($"OK GIESSEN AM AUSLÖSER · Bedarf {Measures.Show(need,Unit.Litre)} · Teilgabe bei 1 l · Sperre und Nachfüllweg ohne Wasser · Wasserlieferung in der Trockenperiode · Abbruch · Bestätigen");
+
+        // 4 · Kauf: eine Haupthandlung, Kosten und Ausweg am Auslöser, Abbruch ohne Buchung, kein Durchklicken.
+        LoadWorld(Valley.Create(263));yield return 0;
+        decimal money=V.F.Money;
+        Hit("Handel");yield return 0;Ui.AuditFaces();
+        Hit("Fachmarkt");yield return 0;
+        Must(Ui.Covered(new(40,460))&&!Ui.Click(new(40,460)),"Dialog deckt die Welt");
+        void Seek(){
+            var search=Ui.Widget<LineEdit>("retail.search");
+            search.Text="Erbse";search.EmitSignal(LineEdit.SignalName.TextChanged,"Erbse");
+        }
+        Seek();yield return 0;
+        Hit("Artikel pea");yield return 0;
+        Must((Ui.ModeOf("Artikel pea")&FaceMode.Selected)!=0,"Artikel gewählt");
+        Must((Ui.ModeOf("Fachmarkt bezahlen")&FaceMode.Locked)!=0&&Ui.RoleOf("Auf die Liste")==FaceRole.Primary,"Leere Liste: Hinzufügen ist die Haupthandlung");
+        Hit("Auf die Liste");yield return 0;yield return 0;
+        Must(Ui.RoleOf("Fachmarkt bezahlen")==FaceRole.Confirm&&Ui.RoleOf("Auf die Liste")==FaceRole.Secondary,"Gefüllte Liste: Bezahlen ist die Haupthandlung");
+        Must((Ui.ModeOf("Fachmarkt bezahlen")&FaceMode.Fresh)!=0,"Bezahlen eben freigeschaltet");
+        var cost=Ui.BriefOf("Fachmarkt bezahlen");
+        Must(cost is {Cost:not null,Effect:not null}&&cost.Value.Cost!.Contains(Euro.Show(V.ShelfPrice("pea",1))),"Kosten am Auslöser · "+cost);
+        Ui.AuditFaces();
+        KeyPress(Key.Escape);yield return 0;
+        Must(Panel==""&&V.F.Money==money&&V.PendingPurchase==null,"Abbruch ohne Buchung");
+        Hit("Handel");yield return 0;Hit("Fachmarkt");yield return 0;
+        Seek();yield return 0;
+        Hit("Artikel pea");yield return 0;Hit("Auf die Liste");yield return 0;
+        V.F.Money=0;yield return 0;yield return 0;yield return 0;
+        var blocked=Ui.BriefOf("Fachmarkt bezahlen");
+        Must((Ui.ModeOf("Fachmarkt bezahlen")&FaceMode.Locked)!=0&&blocked is {Block:not null,Way:not null},"Zu wenig Geld mit Ausweg · "+blocked);
+        V.F.Money=money;yield return 0;yield return 0;
+        var pay=Ui.ButtonCentre("Fachmarkt bezahlen");
+        Must(Ui.Click(pay),"Bezahlen");yield return 0;
+        decimal paid=V.F.Money;
+        Must(paid==money-V.ShelfPrice("pea",1)&&V.PendingPurchase!=null,"Einmal gebucht");
+        Must(Ui.Click(pay,true)||true,"Zweiter Druck");yield return 0;
+        Must(V.F.Money==paid,"Doppelklick bucht nicht erneut");
+        Must((Ui.ModeOf("Abholung starten")&FaceMode.Disabled)==0&&Ui.RoleOf("Abholung starten")==FaceRole.Primary,"Nächste Haupthandlung");
+        Ui.AuditFaces();
+        Open("");yield return 0;
+        GD.Print($"OK KAUFDIALOG · Liste → Bezahlen {Euro.Show(money-paid)} · eine Haupthandlung je Zustand · Kosten, Sperre und Ausweg am Auslöser · Abbruch ohne Buchung · kein Doppelkauf");
+
+        // 5 · Formate und Skalierung: Leisten, Navigation, Dialoge mit ihren Reitern, Inspektor und Seitenfenster.
+        // Ohne Vorgabe laufen kleines Fenster, Full HD und Ultrawide, jeweils normal, groß und klein skaliert.
+        int views=0;
+        var before=GetWindow().Size;
+        Vector2I[] formats=RequestedFormat() is {} only?[only]:[new(1280,720),new(1920,1080),new(2560,1080)];
+        (int hud,int size,int text,bool still)[] scales=[(100,100,100,false),(100,113,120,true),(80,80,90,false)];
+        IEnumerable<int> Look(int frames=2){
+            for(int i=0;i<frames;i++)yield return 0;
+            views+=Ui.AuditFaces();
+        }
+        // Reiter eines Fensters der Reihe nach, danach zurück zum ersten.
+        IEnumerable<int> Pages(){
+            var tabs=Ui.Faces.Where(f=>f.Role==FaceRole.Tab&&f.Hit>=0).Select(f=>f.Id).Distinct().ToArray();
+            string? home=Ui.Faces.FirstOrDefault(f=>f.Role==FaceRole.Tab&&(f.Mode&FaceMode.Selected)!=0).Id;
+            foreach(var tab in tabs){
+                if(!Ui.HasAction(tab))continue;
+                Hit(tab);foreach(int frame in Look())yield return frame;
+            }
+            if(home!=null&&Ui.HasAction(home)){Hit(home);yield return 0;}
+        }
+        foreach(var format in formats){
+            foreach(int frame in UseFormat(format))yield return frame;
+            foreach(var (hud,size,text,still) in scales){
+                Desk=new(){HudSize=hud,Size=size,Text=text,Still=still,Contrast=still,CompactNav=still};
+                LoadWorld(Example());World.MorningView(V);
+                foreach(int frame in Look(3))yield return frame;
+                Hit("Karte");foreach(int frame in Look(1))yield return frame;Hit("Karte");yield return 0;
+                Hit("Mehr");foreach(int frame in Look(1))yield return frame;Hit("Mehr");yield return 0;
+                foreach(var tool in new[]{"Gießen","Saatgut","Beete","Bauen","Land"}){
+                    Hit(tool);foreach(int frame in Look())yield return frame;Open("");yield return 0;
+                }
+                foreach(var menu in new[]{"supply","jobs","inbox","station","find","camera","zones","terrain","waterplan"}){
+                    StartMenu(menu);foreach(int frame in Look())yield return frame;
+                    foreach(int frame in Pages())yield return frame;
+                    Open("");yield return 0;
+                }
+                foreach(var window in new[]{"shop","profiles","options","desk","ledger","farm","day","help","village","catalog","flora","freight","graphics","paper"}){
+                    Open(window);foreach(int frame in Look())yield return frame;
+                    foreach(int frame in Pages())yield return frame;
+                    Open("");yield return 0;
+                }
+                // Unterseiten des Hofbuchs, der Hilfe und des Spielmenüs über ihre Verweise.
+                foreach(var (window,link) in new[]{("ledger","Hofchronik"),("ledger","Hofkasse"),("ledger","Zeitvergleich"),("ledger","Beetvergleich"),("ledger","Wirkungskette"),("ledger","Betrieb"),
+                    ("options","Bloom Intelligence"),("options","Ton und Musik"),("help","Möglichkeiten am Hof")}){
+                    Open(window);yield return 0;yield return 0;
+                    if(Ui.HasAction(link)){
+                        Hit(link);foreach(int frame in Look())yield return frame;
+                        foreach(int frame in Pages())yield return frame;
+                        // Ein geöffneter Vergleich der Tagesplanung mit Alternativen und Bestätigung.
+                        if(link=="Bloom Intelligence"&&Ui.HasAction("Tagesplanung")){
+                            Hit("Tagesplanung");yield return 0;
+                            if(Ui.HasAction("Pflegewege vergleichen")){Hit("Pflegewege vergleichen");foreach(int frame in Look(3))yield return frame;}
+                        }
+                        foreach(var back in new[]{"Zum Hofbuch","Tagesbuch","Hofbuch"})if(Ui.HasAction(back)){Hit(back);yield return 0;break;}
+                    }
+                    Open("");yield return 0;
+                }
+                // Saatgutbank mit ihren vier Reitern.
+                Ui.OpenSeedBank();foreach(int frame in Look())yield return frame;
+                foreach(int frame in Pages())yield return frame;
+                Open("");yield return 0;
+                foreach(var kind in new[]{"hut","well","pump","glass","coop","shed","lamp","stand","kitchen","pond","market"}){
+                    if(V.S.Sites.FirstOrDefault(x=>x.Kind==kind&&(x.Owner==0||kind=="market")) is not {} site)continue;
+                    Inspect(site.Id,false);foreach(int frame in Look())yield return frame;Open("");yield return 0;
+                }
+                // Handgriffe am Objekt und die Personenkarte in der Bildmitte.
+                var middle=GetViewport().GetVisibleRect().Size/2;
+                if(V.S.Sites.FirstOrDefault(x=>x.Grows&&x.Owner==0&&V.F.Find(x.Id) is {Crop.Length:>0}) is {} plot){
+                    Context(plot,middle);foreach(int frame in Look())yield return frame;Open("");yield return 0;
+                }
+                Context(V.Market,middle);foreach(int frame in Look())yield return frame;Open("");yield return 0;
+                Meet(V.Player,middle);foreach(int frame in Look())yield return frame;Open("");yield return 0;
+                Hit("Handel");yield return 0;Hit("Fachmarkt");foreach(int frame in Look())yield return frame;
+                // Lieferplan als zweite Ansicht des Katalogs.
+                if(Ui.HasAction("Lieferplan")){Hit("Lieferplan");foreach(int frame in Look())yield return frame;}
+                Open("");yield return 0;
+                // Personal: Bewerbungen ohne Team, danach mit einer Aushilfe und einem festen Vertrag alle Reiter,
+                // beide Personen im Team und die Rückfrage zur Kündigung.
+                Ui.OpenStaff();foreach(int frame in Look())yield return frame;
+                var temp=Applicant.All[0];var steady=Applicant.All[1];
+                Must(V.Engage(temp.Key,Contract.Aushilfe).Ok&&V.Engage(steady.Key,Contract.Teilzeit).Ok,"Einstellungen für die Formatprüfung");
+                Ui.OpenStaff(0);foreach(int frame in Look())yield return frame;
+                foreach(int frame in Pages())yield return frame;
+                foreach(var person in new[]{"Person "+temp.Key,"Person "+steady.Key}){
+                    Must(Ui.HasAction(person),person);
+                    Hit(person);foreach(int frame in Look())yield return frame;
+                }
+                Hit("Kündigen");foreach(int frame in Look())yield return frame;
+                Hit("Kündigung abbrechen");yield return 0;
+                Open("");yield return 0;
+            }
+        }
+        Desk=desk;
+        GetWindow().Size=before;
+        for(int i=0;i<4;i++)yield return 0;
+        Must(Ui.FaceIssues.Count==0,$"{Ui.FaceIssues.Count} Befunde\n"+string.Join("\n",Ui.FaceIssues));
+        GD.Print($"OK SCHALTFLÄCHEN FORMAT · {string.Join(", ",formats.Select(f=>f.X+" × "+f.Y))} · je {scales.Length} Skalierungen · {views} Ziele · {Ui.SeenViews} Ansichten · keine Kürzung, Überlagerung oder zweite Haupthandlung");
+    }
+    // Prüfformat aus --tal-format=BREITExHÖHE, etwa 1280x720.
+    static Vector2I? RequestedFormat(){
+        if(OS.GetCmdlineUserArgs().FirstOrDefault(s=>s.StartsWith("--tal-format=",StringComparison.Ordinal)) is not {} requested)return null;
+        var parts=requested[13..].Split('x');
+        return new(int.Parse(parts[0]),int.Parse(parts[1]));
+    }
+    // Erst nach dem Erzeugen des Fensters setzen, damit die Fensterverwaltung nicht
+    // stillschweigend die Arbeitsfläche des Desktops einsetzt.
+    IEnumerable<int> UseFormat(Vector2I size){
+        Must(size.X is >=1280 and <=4096&&size.Y is >=720 and <=2160,"Prüfformat");
+        GetWindow().Borderless=true;
+        GetWindow().Size=size;
+        for(int i=0;i<4;i++)yield return 0;
+        Must(GetWindow().Size==size,"Fenster "+GetWindow().Size+" statt "+size);
+    }
+    // Abschluss eines Probenlaufs: Regeln aus allen besuchten Ansichten.
+    void FaceSummary(){
+        Must(Ui.FaceIssues.Count==0,$"{Ui.FaceIssues.Count} Befunde\n"+string.Join("\n",Ui.FaceIssues));
+        GD.Print($"OK SCHALTFLÄCHEN REGELN · {Ui.SeenViews} Ansichten · keine gekürzte Beschriftung · je Karte höchstens eine Haupthandlung · Trefferflächen und Kontraste eingehalten");
+    }
+}

@@ -27,12 +27,6 @@ public partial class Hud
         // Dismissing a menu on the lawn must never place a building or start a job.
         return m.ButtonIndex!=MouseButton.Left||!Covered(m.Position);
     }
-    void Keycap(float cx,float cy,string binding,Color fg){
-        if(binding==""){Sign("next",cx,cy,20,fg);return;}
-        float w=Math.Clamp(Body.GetStringSize(binding,fontSize:14).X+10,24,57);
-        Frame(new(cx+12-w,cy-12,w,24),fg,4);
-        T(binding,cx+14-w,cy,w-4,14,fg,true);
-    }
     internal void VisitMarket()=>EnterHall();
     internal Key PadKey(InputEventJoypadButton pad)=>pad.ButtonIndex switch{
         JoyButton.B=>Key.Escape,
@@ -42,33 +36,37 @@ public partial class Hud
         JoyButton.DpadLeft=>Key.Left,JoyButton.DpadRight=>Key.Right,
         JoyButton.DpadUp=>Key.Up,JoyButton.DpadDown=>Key.Down,_=>Key.None
     };
+    // Seitliche Navigation: Symbol, kurze Beschriftung und leises Kürzel. Der
+    // geöffnete Bereich trägt eine getönte Fläche und links eine Messingmarke.
+    Action? goHome,openMap,openMarket,openSupply,openJobs,openMore;
     void Navigation(){
         bool small=StylePrefs.CompactNav;
         int w=small?75:224;
-        Card(18,114,w,338,Pine,21);
+        Card(18,114,w,338,Pine,Botanical.Sheet);
         navArea=ScreenRect(new(18,114,w,338));
-        void Row(int y,string icon,string label,string key,string id,Action open,bool chosen=false,string? info=null){
-            var r=new Rect2(26,y-24,w-16,48);
-            var fg=ActionFace(r,id,()=>{CloseList();open();},chosen,flat:true,
-                tip:small?label+(key!=""?"   "+key:"")+(info!=null?"   ·   "+info:""):info);
-            Sign(icon,small?55:61,y,Botanical.SideSize,fg);
+        void Row(int y,string icon,string label,Key key,string id,Action open,bool chosen=false,bool shift=false,string? info=null){
+            var fg=Face(FaceRole.Navigation,new(26,y-23,w-16,46),id,open,chosen,tip:small?null:info);
+            Sign(icon,small?55:54,y,Botanical.SideSize,fg);
             if(small)return;
-            T(label,98,y,key.Length>3?69:88,22,fg,false,true);
-            Keycap(210,y,key,fg);
+            T(label,82,y,key==Key.None?96:shift?74:92,20,fg,false,true);
+            Keycap(w+4,y,key==Key.None?"":KeyName(key),fg,shift);
         }
-        Row(153,"home","Hof",App.Shortcut("home").ToString(),"Hof  H",App.GoHome,info:"Kamera zum Hof zurückholen.");
+        goHome??=()=>{CloseList();App.GoHome();};
+        openMap??=()=>{bool open=flyout=="map";CloseList();OpenList(open?"":"map");};
+        openMarket??=()=>{CloseList();EnterHall();};
+        openSupply??=()=>{CloseList();App.StartMenu("supply");};
+        openJobs??=()=>{CloseList();App.StartMenu("jobs");};
+        openMore??=()=>{bool open=flyout=="other";CloseList();OpenList(open?"":"other");};
+        Row(153,"home","Hof",App.Shortcut("home"),"Hof  H",goHome,info:"Kamera zum Hof zurückholen.");
         bool map=flyout=="map",more=flyout=="other";
-        Row(204,"map","Karte","","Karte",()=>OpenList(map?"":"map"),map||App.Panel=="zones","Übersicht, Kartenebenen und Kameraführung.");
-        Row(253,"shop","Markt","⇧"+App.Shortcut("shop"),"Markthalle",()=>EnterHall(),App.Panel=="hall","Fachmarkt besuchen.   Umschalt + "+App.Shortcut("shop"));
-        Row(303,"supply","Lager",App.Shortcut("supply").ToString(),"Schnell supply",()=>App.StartMenu("supply"),App.Panel=="supply");
-        Row(352,"jobs","Arbeit",App.Shortcut("jobs").ToString(),"Schnell jobs",()=>App.StartMenu("jobs"),App.Panel=="jobs");
-        DrawLine(new(38,391),new(w-2,391),Edge,1);
-        Row(418,"more","Mehr","","Mehr",()=>OpenList(more?"":"other"),more||App.Tool=="mow","Suche, Nachrichten, Gelände, Rasen und weitere Werkzeuge.");
+        Row(204,"map","Karte",Key.None,"Karte",openMap,map||App.Panel=="zones",info:"Übersicht, Kartenebenen und Kameraführung.");
+        Row(253,"shop","Markt",App.Shortcut("shop"),"Markthalle",openMarket,App.Panel=="hall",true);
+        Row(303,"supply","Lager",App.Shortcut("supply"),"Schnell supply",openSupply,App.Panel=="supply");
+        Row(352,"jobs","Arbeit",App.Shortcut("jobs"),"Schnell jobs",openJobs,App.Panel=="jobs");
+        DrawLine(new(34,385),new(w+2,385),new Color(Edge,.5f),1);
+        Row(418,"more","Mehr",Key.None,"Mehr",openMore,more||App.Tool=="mow",info:"Suche, Nachrichten, Gelände, Rasen und weitere Werkzeuge.");
         int unread=App.News.Count(n=>!n.Read);
-        if(unread>0){
-            Box(small?61:154,397,27,19,Ochre,9);
-            T(unread>99?"99+":unread.ToString(),small?61:154,406,27,13,Ink,true);
-        }
+        if(unread>0)Badge(small?74:166,400,unread);
     }
     void SecondaryNavigation(){
         if(flyout=="")return;
@@ -76,8 +74,8 @@ public partial class Hud
         float z=HudZoom;
         float x=navArea.End.X/HudZoom+11;
         bool map=flyout=="map";
-        int h=map?374:458;
-        int top=map?158:224;
+        int h=map?374:502;
+        int top=map?158:180;
         var start=new Vector2(x,top)*z;
         if(InPanel&&panelRect.Intersects(new(start,new Vector2(296,h)*z)))
             start.X=Math.Min(ScreenSize.X-303*z,panelRect.End.X+10);
@@ -87,11 +85,11 @@ public partial class Hud
         Card(0,0,296,h,Pine);
         float y=11;
         void Link(string icon,string title,string id,Action run,bool chosen=false,string key="",string? help=null){
-            var tint=ActionFace(new(10,y,276,40),id,()=>{CloseList();run();},chosen,flat:true,tip:help);
+            var tint=Face(FaceRole.Navigation,new(10,y,276,40),id,()=>{CloseList();run();},chosen,tip:help);
             bool favorite=!map&&key!=""&&StylePrefs.Favourite==key;
-            Sign(favorite?"star":icon,35,y+20,25,favorite&&!chosen?Ochre:tint);
-            T(title,59,y+20,key==""?211:154,18,tint,false,true);
-            if(key!="")Keycap(261,y+20,App.Shortcut(key).ToString(),tint);
+            Sign(favorite?"star":icon,34,y+20,24,favorite&&!chosen?Ochre:tint);
+            T(title,58,y+20,key==""?212:160,18,tint,false,true);
+            if(key!="")Keycap(280,y+20,KeyName(App.Shortcut(key)),tint);
             y+=44;
         }
         void Layer(string id)=>App.Overlay=App.Overlay==id?"":id;
@@ -107,16 +105,20 @@ public partial class Hud
         }else{
             Link("find","Hof durchsuchen","Schnell find",()=>App.StartMenu("find"),App.Panel=="find","find");
             Link("post","Nachrichten","Schnell inbox",()=>App.StartMenu("inbox"),App.Panel=="inbox","inbox");
-            Link("unlock","Möglichkeiten","Möglichkeiten",()=>OpenJourney(),App.News.Any(n=>!n.Read&&n.Kind==BulletinKind.Discovery));
+            // Ungelesene Entdeckungen sind kein gewählter Bereich. Sie bitten um Aufmerksamkeit.
+            if(App.News.Any(n=>!n.Read&&n.Kind==BulletinKind.Discovery))Attend("Möglichkeiten");
+            Link("unlock","Möglichkeiten","Möglichkeiten",()=>OpenJourney());
             Link("mow","Rasen mähen","Rasen mähen",()=>App.SwitchTool(App.Tool=="mow"?"look":"mow"),App.Tool=="mow",
                 help:"Quadrat anklicken oder Fläche ziehen. Mäht nur freien eigenen Rasen. Esc beendet die Auswahl.");
             Link("land","Gelände","Gelände",()=>App.StartMenu("terrain"),App.Tool=="terrain","terrain");
             Link("rain","Regenstation","Regenstation",()=>App.StartMenu("station"),App.Panel=="station","station");
             Link("home","Betrieb","Hofverwaltung",()=>App.Open("farm"),key:"farm");
+            Link("people","Personal","Personal",()=>OpenStaff(),App.Panel=="staff","staff",
+                "Einstellen, Schichten planen und Hofarbeiten zuteilen.");
             Link("cash","Hofbuch","Hofbuch",()=>App.Open("ledger"),key:"ledger");
             Link("book","Wissen durchsuchen","Wissen suchen",()=>Explain("",4),help:"Werkzeuge und Spielmechaniken nachschlagen.   Strg + K");
             var fav=Main.Actions.FirstOrDefault(a=>a.Id==StylePrefs.Favourite);
-            if(fav.Id!=null&&fav.Id is not ("terrain" or "station" or "farm" or "ledger" or "find" or "inbox"))Link("star",fav.Title,"Favorit",()=>App.StartMenu(fav.Id),App.Panel==fav.Id,fav.Id);
+            if(fav.Id!=null&&fav.Id is not ("terrain" or "station" or "farm" or "staff" or "ledger" or "find" or "inbox"))Link("star",fav.Title,"Favorit",()=>App.StartMenu(fav.Id),App.Panel==fav.Id,fav.Id);
             else Link("settings","Bedienung","Bedienung",()=>App.Open("desk"),key:"desk");
         }
         if(!StylePrefs.Still&&menuAge<1)Box(0,0,r.Size.X,h,new Color(Ink,.39f*(1-menuAge)),17);

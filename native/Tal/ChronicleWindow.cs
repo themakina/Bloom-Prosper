@@ -69,7 +69,7 @@ public partial class Hud
         int[] xs=[452,636,756,860,1028],ws=[176,112,96,160,136];
         for(int i=0;i<chronicleTabs.Length;i++){
             int tab=i;
-            Button(xs[i],96,ws[i],42,chronicleTabs[i],()=>ChronicleSection(tab),chronicleTab==i,size:17);
+            TabButton(xs[i],96,ws[i],42,chronicleTabs[i],()=>ChronicleSection(tab),chronicleTab==i,size:17);
         }
         Button(1176,96,180,42,"Zum Hofbuch",()=>OpenReview(0),size:17);
         Box(155,183,347,537,Pine,18);
@@ -133,13 +133,11 @@ public partial class Hud
             var t=tracks[i];
             int pos=i,slot=i-honourPage*TracksPerPage,x=546+slot%2*224,y=236+slot/2*56;
             bool active=i==honourChoice;
-            var bounds=new Rect2(x,y,216,50);
-            Box(x,y,216,50,active?Pine:Hot(bounds)?Mint:Leaf,11);
-            if(active)Frame(bounds,Ochre,11,2);
-            T(t.Track.Name,x+13,y+17,TrackNameWidth,TrackNameSize,active?Milk:Ink,false,true);
-            T($"{t.Earned} / {t.Tiers.Length}",x+168,y+17,36,15,active?Ochre:Green,false,false,true);
-            Meter(x+13,y+34,190,t.Progress,t.Next==null?Ochre:active?Mint:Green,active);
-            hits.Add((bounds,()=>honourChoice=pos,"Wertung "+t.Track.Key));
+            // Wertungen sind eine Auswahl: gemeinsame Kachel mit Messingkontur für die gewählte.
+            var ink=ChoiceCard(new(x,y,216,50),"Wertung "+t.Track.Key,()=>honourChoice=pos,active,radius:11);
+            T(t.Track.Name,x+13,y+17,TrackNameWidth,TrackNameSize,ink,false,true);
+            T($"{t.Earned} / {t.Tiers.Length}",x+168,y+17,36,15,active?Ochre:Mint,false,false,true);
+            Meter(x+13,y+34,190,t.Progress,t.Next==null?Ochre:Mint,true);
         }
         var chosen=tracks[honourChoice];
         Box(1002,236,438,498,Pine,18);
@@ -263,7 +261,8 @@ public partial class Hud
         Hint($"Ein Tag mit Einkauf zählt 1, mit Premium 2, eine von dir abgesagte Übergabe kostet 2. Ab {Patron.Known} bekannt (+{Patron.Step} %), ab {Patron.Regular} Stammkunde (+{2*Patron.Step} %), ab {Patron.Loyal} treu (+{3*Patron.Step} %). Nach {Patron.Pause} Tagen Pause ruht eine Stufe, nach {Patron.Away} zwei, bis zum nächsten Einkauf.",546,752,894,Fade,15,20);
     }
 
-    Color MedalTone(int medal)=>medal switch{3=>Ochre,2=>Slate,1=>Rust,_=>Fade};
+    // Gold, Silber und Bronze aus den gemeinsamen Farbwerten. Text und Stern nennen die Medaille zusätzlich.
+    Color MedalTone(int medal)=>medal switch{3=>Ochre,2=>Botanical.Silver,1=>Botanical.Bronze,_=>Fade};
     static string MedalText(ShowScore score)=>score.Medal==0?$"{ShowScore.Bronze-score.Total} bis Bronze":ShowBook.Medals[score.Medal];
     // One judged piece: product, points and medal, and where the points come from.
     void ShowCard(int y,string item,ShowScore score,bool counted){
@@ -292,10 +291,9 @@ public partial class Hud
             var c=classes[i];
             int pos=i,y=236+i*60;
             bool active=i==showChoice;
-            var bounds=new Rect2(546,y,440,54);
-            Box(546,y,440,54,active?Pine:Hot(bounds)?Mint:Leaf,11);
-            if(active)Frame(bounds,Ochre,11,2);
-            T(c.Name,562,y+18,290,17,active?Milk:Ink,false,true);
+            // Schauklassen sind eine Auswahl wie die Wertungen: gemeinsame Kachel, Messingkontur für die gewählte.
+            var ink=ChoiceCard(new(546,y,440,54),"Schauklasse "+c.Key,()=>showChoice=pos,active,radius:11);
+            T(c.Name,562,y+18,290,17,ink,false,true);
             string state;
             if(V.EnteredToday(c.Key) is {} entered){
                 var score=V.ShowScoreOf(entered);
@@ -304,13 +302,12 @@ public partial class Hud
                 state=best.Ready?$"{Product(best.Lot.K)}   ·   {(today?"heute":"voraussichtlich")} {best.Score.Total} Punkte":
                     $"{Product(best.Lot.K)}   ·   {(best.Lot.Until<day?"hält nicht bis zur Schau":"derzeit nicht frei")}";
             else state="Keine Ware dieser Klasse im Lager";
-            T(state,562,y+39,408,14,active?Sub:Fade);
+            T(state,562,y+39,408,14,Sub);
             // The best medal so far tells which classes still lack their gold.
             if(V.ClassMedal(c.Key) is >0 and var medal){
-                Sign("star",960,y+18,19,active?Ochre:MedalTone(medal));
-                T("bisher "+ShowBook.Medals[medal],846,y+18,102,14,active?Ochre:MedalTone(medal),false,false,true);
+                Sign("star",960,y+18,19,MedalTone(medal));
+                T("bisher "+ShowBook.Medals[medal],846,y+18,102,14,MedalTone(medal),false,false,true);
             }
-            hits.Add((bounds,()=>showChoice=pos,"Schauklasse "+c.Key));
         }
         Box(546,660,440,81,Leaf,12);
         T("Güte B 25, A 40, Premium 55   ·   Frische bis 30",562,681,408,14,Ink);
@@ -331,6 +328,8 @@ public partial class Hud
             var picks=V.ShowCandidates(chosen.Key);
             if(picks.Count==0)Hint($"Keine Ware dieser Klasse im Lager. Zur Klasse gehören: {string.Join(", ",chosen.Items.Select(Product))}.",1002,310,438,Fade,16,23);
             int y=292;
+            // Das beste freie Stück trägt die Haupthandlung, weitere Erzeugnisse bleiben Nebenaktionen.
+            bool lead=true;
             foreach(var pick in picks.Take(3)){
                 var lot=pick.Lot;
                 ShowCard(y,lot.K,pick.Score,pick.Ready);
@@ -339,8 +338,9 @@ public partial class Hud
                     T(ShowBonus(pick.Score,V.ShowLine(lot)!=0),1060,y+56,244,13,Fade);
                     if(today){
                         T($"Charge #{lot.Id}   ·   ein Stück von {lot.N}",1024,y+79,270,14,Fade);
-                        Button(1312,y+58,106,30,"Einreichen",()=>App.Act(V.EnterShow(chosen.Key,lot.Id),true),true,size:15,control:"Einreichen "+lot.K,
+                        Button(1312,y+58,106,30,"Einreichen",()=>App.Act(V.EnterShow(chosen.Key,lot.Id),true),lead,size:15,control:"Einreichen "+lot.K,
                             advice:$"{Product(lot.K)} · {pick.Score.Total} Punkte · {MedalText(pick.Score)}. Das Stück bleibt bei der Dorfschau und bringt kein Geld.");
+                        lead=false;
                     }else T($"Charge #{lot.Id}   ·   Stand heute für den Schautag {day}",1024,y+79,394,14,Fade);
                 }
                 y+=102;

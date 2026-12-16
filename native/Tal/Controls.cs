@@ -21,26 +21,67 @@ public partial class Hud
         App.Seed.Visible&&App.Seed.GetGlobalRect().HasPoint(p)||fields.Values.Any(f=>f.Visible&&f.GetGlobalRect().HasPoint(p));
     internal void DismissEdit(){GetViewport().GuiReleaseFocus();}
 
-    internal void OnMenuChanged(){if(Examining)CloseSheet();CloseList();watching=0;watchLife=0;ClearSeats();CloseMind();soundOpen=false;detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();}
+    internal void OnMenuChanged(){if(Examining)CloseSheet();CloseList();watching=0;watchLife=0;ClearSeats();CloseMind();soundOpen=false;detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();ResetStaff();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();}
+    bool themeContrast;
+    int ToggleSize=>Math.Min(Botanical.LabelSmall+3,(int)Math.Round(Botanical.LabelSmall*StylePrefs.Text*.01f));
+    // Eingabefelder, Auswahllisten, Regler und Umschalter gehören Godot, weil
+    // dort Fokus, Ziehen und Texteingabe liegen. Ihr Aussehen kommt aus denselben
+    // Gestaltungswerten wie die gezeichneten Schaltflächen: Felder sind dunkle
+    // Mulden mit feiner Kontur, Umschalter tragen Platte und Schieber der Rolle
+    // „Umschalter“. Bei hohem Kontrast wird das Thema neu aufgebaut.
     void MakeTheme(){
-        fieldTheme=new Theme{DefaultFont=Body,DefaultFontSize=Botanical.BodySize};
-        StyleBoxFlat Surface(Color c,int r,int edge=0){
-            var box=Style(c,r);
-            box.ContentMarginLeft=8;box.ContentMarginRight=8;box.BorderColor=Mint;
-            box.SetBorderWidthAll(edge);return box;
+        fieldTheme??=new Theme{DefaultFont=Body,DefaultFontSize=Botanical.BodySize};
+        bool hc=themeContrast=StylePrefs.Contrast;
+        StyleBoxFlat Well(Color fill,Color line,int weight){
+            var box=Style(fill,Botanical.Control);
+            box.ContentMarginLeft=8;box.ContentMarginRight=8;box.BorderColor=line;
+            box.SetBorderWidthAll(weight);return box;
         }
-        foreach(string cls in new[]{"LineEdit","OptionButton","CheckButton","Button"}){
-            fieldTheme.SetStylebox("normal",cls,Surface(Ink,9,1));
-            fieldTheme.SetStylebox("hover",cls,Surface(Botanical.Hover,9,1));
-            fieldTheme.SetStylebox("pressed",cls,Surface(Slate,9,1));
-            fieldTheme.SetStylebox("focus",cls,Surface(Colors.Transparent,9,2));
+        // Fokus liegt wie bei den gezeichneten Schaltflächen als heller Ring außen um die Form.
+        StyleBoxFlat Halo(){
+            var box=Style(Colors.Transparent,Botanical.Control+3);
+            box.DrawCenter=false;box.BorderColor=hc?White:Milk;box.SetBorderWidthAll(2);box.SetExpandMarginAll(3);return box;
+        }
+        var contour=hc?Milk:new Color(Botanical.Edge,.82f);
+        foreach(string cls in new[]{"LineEdit","OptionButton","Button"}){
+            fieldTheme.SetStylebox("normal",cls,Well(Ink,contour,1));
+            fieldTheme.SetStylebox("hover",cls,Well(hc?Ink:Botanical.Hover,hc?White:Botanical.Edge,1));
+            fieldTheme.SetStylebox("pressed",cls,Well(Slate,hc?White:Botanical.Edge,1));
+            fieldTheme.SetStylebox("focus",cls,Halo());
             foreach(string k in new[]{"font_color","font_hover_color","font_pressed_color","font_focus_color","caret_color"})
-                fieldTheme.SetColor(k,cls,Milk);
+                fieldTheme.SetColor(k,cls,hc?White:Milk);
             fieldTheme.SetColor("font_placeholder_color",cls,Sub);
             fieldTheme.SetColor("selection_color",cls,Green);
         }
-        fieldTheme.SetStylebox("panel","PopupMenu",Surface(Pine,12,1));
-        fieldTheme.SetStylebox("hover","PopupMenu",Surface(Botanical.Hover,8));
+        // Umschalter: Platte, Kontur und Auswahlrahmen der Rolle, der Schieber als Textur.
+        StyleBoxFlat Rocker(FaceMode mode,float heat){
+            var (fill,line,weight,_,lip)=Skin(FaceRole.Switch,mode,heat);
+            var box=(StyleBoxFlat)Plate(fill,line,Botanical.Control,weight,lip).Duplicate();
+            box.ContentMarginLeft=10;box.ContentMarginRight=8;return box;
+        }
+        const string toggle="CheckButton";
+        fieldTheme.SetStylebox("normal",toggle,Rocker(FaceMode.None,0));
+        fieldTheme.SetStylebox("hover",toggle,Rocker(FaceMode.Hover,1));
+        fieldTheme.SetStylebox("pressed",toggle,Rocker(FaceMode.Selected,0));
+        fieldTheme.SetStylebox("hover_pressed",toggle,Rocker(FaceMode.Selected|FaceMode.Hover,1));
+        fieldTheme.SetStylebox("disabled",toggle,Rocker(FaceMode.Disabled,0));
+        fieldTheme.SetStylebox("focus",toggle,Halo());
+        fieldTheme.SetFont("font",toggle,strong);fieldTheme.SetFontSize("font_size",toggle,ToggleSize);
+        fieldTheme.SetConstant("h_separation",toggle,8);
+        foreach(string k in new[]{"font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"})
+            fieldTheme.SetColor(k,toggle,hc?White:Milk);
+        fieldTheme.SetColor("font_disabled_color",toggle,hc?Sub:Botanical.Dim);
+        foreach(string k in new[]{"button_checked_color","button_unchecked_color"})fieldTheme.SetColor(k,toggle,Colors.White);
+        var on=Slider(Botanical.Brass,Botanical.GoldHigh,Ink,true);
+        var off=Slider(new Color(Ink,hc?1:.72f),hc?Milk:new Color(Sub,.6f),hc?Milk:Sub,false);
+        var onDim=Slider(new Color(Botanical.Brass,.45f),new Color(Botanical.Dim,.5f),new Color(Ink,.8f),true);
+        var offDim=Slider(new Color(Ink,.5f),new Color(Botanical.Dim,.4f),new Color(Botanical.Dim,.7f),false);
+        foreach(string side in new[]{"","_mirrored"}){
+            fieldTheme.SetIcon("checked"+side,toggle,on);fieldTheme.SetIcon("unchecked"+side,toggle,off);
+            fieldTheme.SetIcon("checked_disabled"+side,toggle,onDim);fieldTheme.SetIcon("unchecked_disabled"+side,toggle,offDim);
+        }
+        fieldTheme.SetStylebox("panel","PopupMenu",Well(Pine,hc?Milk:new Color(Botanical.Edge,.62f),1));
+        fieldTheme.SetStylebox("hover","PopupMenu",Well(Botanical.Hover,Colors.Transparent,0));
         fieldTheme.SetColor("font_color","PopupMenu",Milk);fieldTheme.SetColor("font_hover_color","PopupMenu",Mint);
         fieldTheme.SetConstant("v_separation","PopupMenu",12);
         foreach(string kind in new[]{"slider","grabber_area","grabber_area_highlight"}){
@@ -56,6 +97,35 @@ public partial class Hud
             }
             fieldTheme.SetIcon(key,"HSlider",ImageTexture.CreateFromImage(pic));
         }
+    }
+    // Schieber des Umschalters in derselben Form wie am gezeichneten Schalter:
+    // Kapsel 28 × 16, Knopf links für aus und rechts für an. Dreifach
+    // abgetastet, damit die Kanten auch bei großer Skalierung ruhig bleiben.
+    const int SliderWidth=28,SliderHeight=16;
+    static ImageTexture Slider(Color track,Color ring,Color knob,bool on){
+        const int fine=3;
+        float half=SliderHeight*.5f;
+        using var pic=Image.CreateEmpty(SliderWidth*fine,SliderHeight*fine,false,Image.Format.Rgba8);
+        static float Cover(float distance)=>Math.Clamp(.5f-distance*fine,0,1);
+        static Color Over(Color under,Color top){
+            float a=top.A+under.A*(1-top.A);
+            if(a<=0)return Colors.Transparent;
+            float u=under.A*(1-top.A);
+            return new((top.R*top.A+under.R*u)/a,(top.G*top.A+under.G*u)/a,(top.B*top.A+under.B*u)/a,a);
+        }
+        for(int y=0;y<SliderHeight*fine;y++)for(int x=0;x<SliderWidth*fine;x++){
+            float px=(x+.5f)/fine,py=(y+.5f)/fine;
+            float capsule=new Vector2(px-Math.Clamp(px,half,SliderWidth-half),py-half).Length()-half;
+            float button=new Vector2(px-(on?SliderWidth-half:half),py-half).Length()-5;
+            var c=new Color(track,track.A*Cover(capsule));
+            c=Over(c,new Color(ring,ring.A*Cover(Math.Abs(capsule+.5f)-.5f)));
+            c=Over(c,new Color(knob,knob.A*Cover(button)));
+            pic.SetPixel(x,y,c);
+        }
+        pic.GenerateMipmaps();
+        var texture=ImageTexture.CreateFromImage(pic);
+        texture.SetSizeOverride(new(SliderWidth,SliderHeight));
+        return texture;
     }
 
     C Field<C>(string id,Rect2 r,string hint,Func<C> init) where C:Control{
@@ -84,13 +154,20 @@ public partial class Hud
         int gap=label==""?0:Math.Min(119,(int)width/3);
         if(label!="")T(label,x,y+18,gap-5,16,dark?Milk:Ink);
         bool hasUnit=unit!="";
-        int numeric=hasUnit?101:86;
-        var s=Field(id,new(x+gap,y,width-gap-numeric-12,36),tip,()=>{
-            var c=new HSlider{Scrollable=false};
-            c.ValueChanged+=v=>Change(id,(int)Math.Round(v));return c;
-        });
+        float numeric=hasUnit?101:86;
         var number=Field(id+".number",new(x+width-numeric,y,numeric,36),tip,()=>{
             var c=new SpinBox{Rounded=true,Alignment=HorizontalAlignment.Center,UpdateOnTextChanged=false};
+            c.ValueChanged+=v=>Change(id,(int)Math.Round(v));return c;
+        });
+        // Das Zahlenfeld braucht mit seinen Pfeilen mehr als die Vorgabe. Es bleibt
+        // trotzdem innerhalb der genannten Breite, der Regler gibt den Platz ab.
+        float need=number.GetCombinedMinimumSize().X;
+        if(need>numeric){
+            numeric=Math.Min(need,width-gap-48);
+            number.Position=ScreenRect(new(x+width-numeric,y,numeric,36)).Position;number.Size=new(numeric,36);
+        }
+        var s=Field(id,new(x+gap,y,width-gap-numeric-12,36),tip,()=>{
+            var c=new HSlider{Scrollable=false};
             c.ValueChanged+=v=>Change(id,(int)Math.Round(v));return c;
         });
         changes[id]=set;
@@ -116,7 +193,10 @@ public partial class Hud
 
     void Toggle(string id,float x,float y,float w,string label,bool value,Action<bool> set,string tip){
         var c=Field(id,new(x,y,w,36),tip,()=>{
-            var control=new CheckButton();
+            // Schieber links, Beschriftung direkt daneben, wie am gezeichneten Umschalter.
+            // Die Leserichtung des Textes bleibt unverändert.
+            var control=new CheckButton{LayoutDirection=LayoutDirectionEnum.Rtl,TextDirection=TextDirection.Ltr,
+                Alignment=HorizontalAlignment.Right,ClipText=true};
             control.Toggled+=v=>Change(id,v?1:0);return control;
         });
         c.Text=label;c.SetPressedNoSignal(value);changes[id]=i=>set(i!=0);

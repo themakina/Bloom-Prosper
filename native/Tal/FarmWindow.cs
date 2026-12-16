@@ -54,7 +54,7 @@ public partial class Hud
         T("Hoffläche   "+AreaText(FarmArea),570,157,221,20,Green,false,true,true);
         Button(809,135,191,44,"Hof erweitern",()=>{
             App.Open("land");
-        },true,control:"Hof erweitern");
+        },false,control:"Hof erweitern");
         Button(1010,135,155,44,"Hofbuch   J",()=>App.Open("ledger"));
         Button(1175,135,153,44,"Handel   M",()=>App.Open("shop"));
         var sites=S.Sites.Where(b=>b.Kind is "coop" or "kitchen" or "pond").OrderBy(b=>b.Id).ToList();
@@ -98,7 +98,7 @@ public partial class Hud
             Button(696,y+16,118,44,"Ansehen",()=>Visit(b),control:"Ansehen "+b.Id);
             Button(824,y+16,120,44,"Öffnen",()=>{
                 App.Open(pond!=null?"fishery":f==null?"preserves":"flock");App.Selected=b.Id;
-            },true,control:"Betreten "+b.Id);
+            },false,control:"Betreten "+b.Id);
         }
         Button(208,712,256,50,"Hühnerstall   ·   96,00 €",()=>Plan("coop"),control:"Hühnerstall planen   ·   96,00 €");
         Button(474,712,230,50,"Küche   ·   124,00 €",()=>Plan("kitchen"));
@@ -124,6 +124,9 @@ public partial class Hud
         T(Valley.Content.Weather[F.Forecast],1204,608,157,20,Milk,false,true,true);
         Button(1012,647,167,42,"Bewässerung",()=>{App.Open("");App.Overlay="water";App.GoHome();},false,true,true,16);
         Button(1189,647,172,42,"Reife anzeigen",()=>{App.Open("");App.Overlay="ready";App.GoHome();},false,true,true,16);
-        Button(1012,701,349,43,"Ausruhen",()=>App.Open("day"),true,true,true);
+        int hired=V.Crew.Count(),duty=V.Crew.Count(w=>w.OnDuty);
+        Button(1012,701,167,43,hired==0?"Personal":$"Personal   ·   {duty} / {hired}",()=>OpenStaff(),false,true,true,16,"Personal öffnen",
+            hired==0?"Einstellen, Schichten planen und Hofarbeiten zuteilen.":$"{duty} von {hired} im Dienst. Schichten planen und Hofarbeiten zuteilen.");
+        Button(1189,701,172,43,"Ausruhen",()=>App.Open("day"),true,true,true);
     }
 }

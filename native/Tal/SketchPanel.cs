@@ -43,12 +43,12 @@ public partial class Hud
         string[] styles=["Rechteck","Pinsel","Umriss","Punkte"];
         for(int i=0;i<styles.Length;i++){
             int index=i;
-            Button(Left+i*88,224,83,39,styles[i],()=>{
+            ChoiceButton(Left+i*88,224,83,39,styles[i],()=>{
                 App.ResetDrawing();App.Layout=(PlotStyle)index;
             },(int)App.Layout==i,size:15);
         }
-        Button(Left,275,168,37,"2-m-Raster",()=>{App.Aligned=true;App.UpdateDraft();},App.Aligned,size:16);
-        Button(Left+178,275,169,37,"Metergenau",()=>{App.Aligned=false;App.UpdateDraft();},!App.Aligned,size:16);
+        ChoiceButton(Left,275,168,37,"2-m-Raster",()=>{App.Aligned=true;App.UpdateDraft();},App.Aligned,size:16);
+        ChoiceButton(Left+178,275,169,37,"Metergenau",()=>{App.Aligned=false;App.UpdateDraft();},!App.Aligned,size:16);
         RangeField("rows","Reihenlücke",Left,330,Span,App.RowGap,0,4,n=>{App.RowGap=n;App.UpdateDraft();},"m");
         RangeField("beds","Beetlücke",Left,376,Span,App.BedGap,0,4,n=>{App.BedGap=n;App.UpdateDraft();},"m");
         Toggle("across",Left,424,214,"Reihen drehen",App.Across,v=>{App.Across=v;App.UpdateDraft();},"Abstände über die andere Achse anwenden");
@@ -74,7 +74,7 @@ public partial class Hud
         string[] styles=["Gerade","Kurve","Freihand","Punkte"];
         for(int i=0;i<styles.Length;i++){
             int index=i;
-            Button(Left+i*88,449,83,37,styles[i],()=>{
+            ChoiceButton(Left+i*88,449,83,37,styles[i],()=>{
                 App.ResetDrawing();App.Trace=(Main.TraceMode)index;
             },(int)App.Trace==i,size:15);
         }
@@ -132,9 +132,9 @@ public partial class Hud
         Card(436,619,729,59,Pine,13);
         Button(446,629,110,39,"Vormerken",App.Remember,
             blocked:(active)?null:"Zeichne einen gültigen Grundriss oder wähle einen freien Standort.",dark:true,size:16);
-        Button(563,629,90,39,App.ShiftPhase?"Ziel wählen":"Versetzen",()=>{App.ShiftPhase=!App.ShiftPhase;App.ErasePhase=false;
+        SwitchButton(563,629,90,39,App.ShiftPhase?"Ziel wählen":"Versetzen",()=>{App.ShiftPhase=!App.ShiftPhase;App.ErasePhase=false;
             if(App.ShiftPhase)App.Tell("Klicke auf den neuen Ausgangspunkt. Esc bricht ab.");},
-            blocked:(active)?null:"Zeichne einen gültigen Grundriss oder wähle einen freien Standort.",primary:App.ShiftPhase,dark:true,size:15,control:"Vorlage versetzen");
+            blocked:(active)?null:"Zeichne einen gültigen Grundriss oder wähle einen freien Standort.",on:App.ShiftPhase,dark:true,size:15,control:"Vorlage versetzen");
         Button(660,629,67,39,"+90°",()=>{if(App.ActivePhase() is {} d)App.ShiftPlan(d.Points[0],1);},
             blocked:(active)?null:"Zeichne einen gültigen Grundriss oder wähle einen freien Standort.",dark:true,size:15);
         if(b==null){T("Entwurf für später speichern   ·   kostenlos",745,649,399,16,Sub,true);return;}
@@ -143,7 +143,7 @@ public partial class Hud
         Button(791,629,202,39,$"{index+1}/{V.PhaseCount}   {Spec.All[b.Kind].Name} öffnen",()=>App.Recall(b),false,true,true,15,"Phase öffnen");
         Button(999,629,47,39,"›",()=>{App.PhaseIndex=(index+1)%V.PhaseCount;App.ErasePhase=false;},
             blocked:(V.PhaseCount>1)?null:"Erst bei mehreren gespeicherten Bauphasen kannst du wechseln.",dark:true,size:22,control:"Phase weiter");
-        Button(1052,629,103,39,App.ErasePhase?"Ja, löschen":"Löschen",()=>{
+        RiskButton(1052,629,103,39,App.ErasePhase?"Ja, löschen":"Löschen",()=>{
             if(!App.ErasePhase){App.ErasePhase=true;return;}
             App.Act(V.RemovePhase(index),true);App.ErasePhase=false;App.PhaseIndex=Math.Max(0,index-1);
         },App.ErasePhase,true,true,15,"Phase löschen");

@@ -4,9 +4,9 @@
 
 Die Abschnitte dokumentieren Entscheidungen im jeweiligen Entwicklungsstand. Frühere Ausbauschritte und Vorschläge dienen der Nachverfolgung. Den aktuellen Funktionsumfang zeigt das Register.
 
-## 0.2.0.31 · Wirkungsketten zwischen den Mechaniken
+## 1.0.0.0 · Wirkungsketten zwischen den Mechaniken
 
-Im Entwicklungsstand auf main greifen Wetter, Wasser, Pflanzen, Markt und Kundschaft erstmals als geschlossene Kette ineinander. Auslöser ist eine längere Zeit ohne Niederschlag. Die zwölf Glieder stehen in fester Reihenfolge: Trockenperiode, Wasservorrat, Verdunstung, Bewässerungskosten, Pflanzenstress, Erntequalität, Erntemenge, Marktangebot, Marktpreise, Kundenzufriedenheit, Rentabilität und Geschäftsbeziehungen. [So spielt sich die Kette](SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet).
+Seit 1.0.0.0 greifen Wetter, Wasser, Pflanzen, Markt und Kundschaft erstmals als geschlossene Kette ineinander. Auslöser ist eine längere Zeit ohne Niederschlag. Die zwölf Glieder stehen in fester Reihenfolge: Trockenperiode, Wasservorrat, Verdunstung, Bewässerungskosten, Pflanzenstress, Erntequalität, Erntemenge, Marktangebot, Marktpreise, Kundenzufriedenheit, Rentabilität und Geschäftsbeziehungen. [So spielt sich die Kette](SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet).
 
 **Grundsätze.** Eine Kette nutzt vorhandene Mechaniken, wo es sie gibt: Brunnen, Bodenreserve, Wachstumspause, Güteklassen, Tagespreise, Nachfrage der Haushalte und den Tagesbericht. Neu sind nur die fehlenden Glieder: Grundwasser, zusätzliche Verdunstung, Wasserlieferung, Folgen von Trockenstress, Knappheit im Tal und das Vertrauen der Haushalte. Jedes Glied nennt Wert, Einstufung, Ursache, Rat und ein Ziel im Spiel. Vorschau und Buchung der Wasserlieferung rechnen mit derselben Funktion, gebucht wird über die Hofkasse. Lesen verändert den Spielstand nicht. Mit der Stufe **Aus** läuft die Wirtschaft wie vor der Kette. Das belegt der Vergleich aller Kernprüfungen mit abgeschalteter Regel.
 

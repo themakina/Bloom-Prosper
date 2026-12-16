@@ -195,6 +195,10 @@ public partial class Hud
             PersonMark(V.Player,S.Name,Pine,Milk,Math.Clamp(48+S.Name.Length*6,76,151));
             if(V.Shift)PersonMark(V.Helper,"Mira",Deep,Ochre,68);
         }
+        // Employees work on their own. Their names stay readable at every distance and lead to the staff window.
+        if(!View.InCloseUp&&App.Panel is not ("retreat" or "morning" or "route"))
+            foreach(var w in V.Crew)
+                if(w.OnDuty)CrewMark(w);
         foreach(var resident in V.Buyers){
             if(!View.Tracking(resident))continue;
             PersonMark(resident,resident.Name+"  ·  "+V.Whereabouts(resident),Pine,Milk,206);
@@ -203,11 +207,25 @@ public partial class Hud
     }
     const int MapZoom=60;
     const int Right=1186,Left=1206,Span=347;
+    // Kopfzeile neben der Fensterleiste. Reicht der Platz nicht, entfällt der letzte
+    // Zusatz hinter einem Trenner. So endet die Zeile nie mit Auslassungspunkten.
+    readonly Dictionary<string,string> heads=[];
+    string SideHead(string top){
+        if(heads.TryGetValue(top,out var fit))return fit;
+        if(heads.Count>96)heads.Clear();
+        fit=top.ToUpperInvariant();
+        while(Body.GetStringSize(fit,fontSize:13).X>179){
+            int cut=Math.Max(fit.LastIndexOf('/'),fit.LastIndexOf('·'));
+            if(cut<=0)break;
+            fit=fit[..cut].TrimEnd();
+        }
+        return heads[top]=fit;
+    }
     void Side(string top,string title,int height=541){
         Card(Right,116,388,height,Milk);
-        T(top.ToUpperInvariant(),Left,149,179,15,Green);
+        T(SideHead(top),Left,149,179,15,Green);
         T(title,Left,181,300,29,Ink,false,true);
-        Button(1513,131,42,39,"×",()=>App.Open(""),size:23);
+        Button(1516,127,38,32,"×",()=>App.Open(""),size:23);
         DrawLine(new(Left,210),new(1554,210),Line,1.5f);
     }
     void Zones(){
@@ -248,7 +266,7 @@ public partial class Hud
         }
         Button(Left,602,168,34,"Alle reifen",()=>Pick(false),size:15);
         Button(Left+178,602,168,34,"Alle trockenen",()=>Pick(true),size:15);
-        Button(Left,643,168,42,"Morgenrunde",()=>OpenMorning(App.GroupIds),true,beds.Length>0,size:16,control:"Bereich pflegen",
+        Button(Left,643,168,42,"Morgenrunde",()=>OpenMorning(App.GroupIds),false,beds.Length>0,size:16,control:"Bereich pflegen",
             advice:beds.Length>0?"Nur markierte Beete prüfen. Die Zone muss nicht gespeichert sein.":"Markiere zuerst mindestens ein Beet.");
         Button(Left+178,643,168,42,"Gruppierung auflösen",()=>{groups.Remove(group!);App.SelectGroup(null);App.Tell("Die Beete bleiben erhalten.");},
             blocked:(group!=null)?null:"Wähle eine gespeicherte Gruppe.");
@@ -260,20 +278,19 @@ public partial class Hud
         int row=0;
         Button(Left+141,169,94,34,"‹",()=>seedPage--,
             blocked:(seedPage>0)?null:"Du bist am Anfang der Liste.",size:23,control:"Saat zurück");
-        Button(Left+244,169,99,34,$"{seedPage+1} / {(Main.CropsList.Length+SeedRows-1)/SeedRows}   ›",()=>seedPage++,
+        PageButton(Left+244,169,99,34,$"{seedPage+1} / {(Main.CropsList.Length+SeedRows-1)/SeedRows}   ›",()=>seedPage++,
             blocked:((seedPage+1)*SeedRows<Main.CropsList.Length)?null:"Es gibt keine weiteren Einträge.",control:"Saat weiter");
         foreach(var k in Main.CropsList.Skip(seedPage*SeedRows).Take(SeedRows)){
             var good=Valley.Content.Goods[k];int y=217+row++*35;
             Rect2 r=new(Left,y,Span,32);bool selected=App.Crop==k;
-            Box(Left,y,Span,32,selected?Pine:Hot(r)?Mint:new("edf0e7"),7);
+            int moist=Planting.For(good,App.Density).Water,stock=V.FreeSeed(k);
+            RowCard(r,good.Name,()=>{App.Crop=k;App.Tool="sow";},selected,radius:Botanical.Control,
+                tip:$"{good.Name}   ·   reif nach {good.Days} {(good.Days==1?"Nacht":"Nächten")}   ·   braucht {moist} % Bodenfeuchte   ·   "+
+                (stock==1?"1 Saatportion frei":stock>0?$"{stock} Saatportionen frei":"kein Saatgut, Nachschub über „Bedarf & Einkauf“"));
             Icon(k,Left+18,y+16,27);
             T(good.Name,Left+38,y+16,139,17,selected?Milk:Ink);
-            int moist=Planting.For(good,App.Density).Water,stock=V.FreeSeed(k);
             T($"{good.Days} {(good.Days==1?"Tag":"Tage")} · {moist} %",Left+177,y+16,101,15,selected?Sub:Fade);
             T("× "+stock,Left+277,y+16,60,17,selected?Ochre:Ink,false,false,true);
-            hits.Add((r,()=>{App.Crop=k;App.Tool="sow";},good.Name));
-            hints.Add((ScreenRect(r),good.Name,true,$"{good.Name}   ·   reif nach {good.Days} {(good.Days==1?"Nacht":"Nächten")}   ·   braucht {moist} % Bodenfeuchte   ·   "+
-                (stock==1?"1 Saatportion frei":stock>0?$"{stock} Saatportionen frei":"kein Saatgut, Nachschub über „Bedarf & Einkauf“")));
         }
         var p=Planting.For(Valley.Content.Goods[App.Crop],App.Density);
         DensityChoice(Left,503,Span);
@@ -281,14 +298,16 @@ public partial class Hud
         T($"{p.Portions} × Saat   ·   max. {p.Yield}   ·   Wasser {p.Water} %",Left,584,Span,17,Ink);
         // One bed takes its seed from one lot. Trade seed comes first unless a line was chosen in the seed bank.
         var lot=Valley.SeedCrop(App.Crop)?V.SeedPlan(App.Crop,App.Density):null;
-        T(V.FreeSeed(App.Crop)<p.Portions?"Zu wenig Saatgut für dieses Muster":lot is {Ok:false}?"Saatposten reicht nicht   ·   Saatgutbank öffnen":
+        bool short_=V.FreeSeed(App.Crop)<p.Portions;
+        T(short_?"Zu wenig Saatgut für dieses Muster":lot is {Ok:false}?"Saatposten reicht nicht   ·   Saatgutbank öffnen":
             p.GradePenalty>0?"Weniger Licht. Mehrertrag braucht N, P, K.":"Bodenbedarf pro Tag   ·   N "+p.N+"   P "+p.P+"   K "+p.K,Left,609,Span,16,Fade);
-        Button(Left,631,166,38,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref),true);
+        Button(Left,631,166,38,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref));
+        // Die naheliegende Handlung ist die, die den Mangel behebt: Saat nachkaufen oder einen anderen Saatposten wählen.
         Button(Left+174,631,170,38,"Bedarf & Einkauf",()=>{
             planningSeed=true;desiredBeds=1;
-        },size:16,control:"Saatgut nachkaufen",advice:"Freie Saat, vorgemerkte Beete und Lieferungen prüfen. Vergleiche Einzelportionen mit Sechserpacks.");
+        },short_,size:16,control:"Saatgut nachkaufen",advice:"Freie Saat, vorgemerkte Beete und Lieferungen prüfen. Vergleiche Einzelportionen mit Sechserpacks.");
         Button(Left,679,Span,38,lot==null?"Saatgutbank   ·   Zuchtbuch":$"Saatgutbank   ·   {lot.Name}   ·   {lot.Free} frei",()=>OpenSeedBank(lot==null?null:App.Crop,lot?.Line??0),
-            size:16,control:"Saatgutbank",advice:lot==null?"Eigene Linien und Sorten von Erbse und Buschbohne ansehen.":
+            !short_&&lot is {Ok:false},size:16,control:"Saatgutbank",advice:lot==null?"Eigene Linien und Sorten von Erbse und Buschbohne ansehen.":
             lot.Ok?"Mit diesem Saatposten wird das nächste Beet bestellt. In der Saatgutbank wählst du eine andere Linie.":lot.Reason);
     }
     void BuildPanel(){
@@ -302,11 +321,9 @@ public partial class Hud
             int x=Left+(i%2)*177,y=213+(i/2)*37;i++;
             var spec=Spec.All[k];var rect=new Rect2(x,y,170,34);
             bool active=k==App.Plan;
-            Box(x,y,170,34,active?Pine:Hot(rect)?Mint:new("e7ede5"),10);
+            RowCard(rect,spec.Name,()=>{App.ResetDrawing();App.Plan=k;App.Bays=App.DepthRows=1;App.Moving=0;App.PlanTurn=App.Fine=0;App.NoteTime=0;App.RefreshSite();},active);
             Icon(Label(k),x+21,y+17,28);
             T(k=="path"&&App.Pavers?"Pflasterweg":spec.Name,x+42,y+17,120,16,active?Milk:Ink);
-            if(active)Box(x+3,y+8,3,18,Ochre,1);
-            hits.Add((rect,()=>{App.ResetDrawing();App.Plan=k;App.Bays=App.DepthRows=1;App.Moving=0;App.PlanTurn=App.Fine=0;App.NoteTime=0;App.RefreshSite();},spec.Name));
         }
         if(App.Moving==0&&S.Sites.Find(x=>x.Kind=="lake") is {} lake)
             Button(Left,161,166,38,"Zum Dorfsee   ↗",()=>App.Inspect(lake.Id,true),size:16,control:"Dorfsee");
@@ -341,7 +358,7 @@ public partial class Hud
             RangeField("bearing","Winkel",Left,522,Span,App.Bearing,0,359,App.TurnTo,"°",hint:"Winkel eintippen, Regler oder goldenen Griff ziehen. R dreht um 90°. Esc verwirft den Drehzug.");
         }else if(App.Plan!="apple"){
             for(int n=0;n<4;n++){
-                int turn=n;Button(Left+n*88,502,82,35,n*90+"°",()=>App.TurnTo(turn*90),n==App.PlanTurn,size:16);
+                int turn=n;ChoiceButton(Left+n*88,502,82,35,n*90+"°",()=>App.TurnTo(turn*90),n==App.PlanTurn,size:16);
             }
         }else{
             Button(Left,513,128,34,"Hofatlas",()=>OpenCatalog(App.Sapling??"sort.discovery"),size:16);
@@ -359,7 +376,7 @@ public partial class Hud
             bool valid=placed&&status.Ok&&!V.Busy;
             Button(Left,635,62,42,"Lösen",()=>{App.Anchor=null;App.RefreshSite();},
                 blocked:(placed)?null:"Klicke zuerst einen Standort auf der Karte an.",size:15);
-            Button(Left+68,635,136,42,"Eigenbau "+Euro.Show(Valley.MaterialPrice(b)),()=>{
+            ConfirmButton(Left+68,635,136,42,"Eigenbau "+Euro.Show(Valley.MaterialPrice(b)),()=>{
                 if(App.Act(V.Stake(b),true))App.Inspect(S.Sites.Last().Id,false);
             },
                 blocked:(valid)?null:!placed?"Wähle zuerst einen Standort.":why,primary:true,size:15,control:"Eigenbau");
@@ -369,7 +386,7 @@ public partial class Hud
         }
         Button(Left,635,108,42,"Lösen",()=>{App.Anchor=null;App.RefreshSite();},
             blocked:(placed)?null:"Klicke zuerst einen Standort auf der Karte an.",size:16);
-        Button(Left+117,635,230,42,(App.Moving==0?"Auftrag":cost>0?"Ausbauen":"Versetzen")+"   ·   "+Euro.Show(cost),App.Place,
+        ConfirmButton(Left+117,635,230,42,(App.Moving==0?"Auftrag":cost>0?"Ausbauen":"Versetzen")+"   ·   "+Euro.Show(cost),App.Place,
             blocked:(placed&&status.Ok&&!V.Busy&&F.Money>=cost)?null:why,primary:true,size:17,control:"Platzieren");
     }
     const int ParcelArea=24*24;
@@ -515,7 +532,7 @@ public partial class Hud
                 Button(Left,280,169,42,"Waren anbieten",()=>{App.Open("shop");App.OfferId=b.Id;},true);
                 Button(Left+177,280,170,42,"Dorfhandel",()=>App.Open("village"));
                 Button(Left,328,169,36,V.PendingPurchase==null?"Schnellbestellung":"Abholung",()=>OpenStore(),size:16,control:"Fachmarkt");
-                Button(Left+177,328,170,36,"Markt besuchen",()=>EnterHall(),true,size:16,control:"Besuch starten");
+                Button(Left+177,328,170,36,"Markt besuchen",()=>EnterHall(),false,size:16,control:"Besuch starten");
                 int y=371;
                 foreach(var guest in V.Buyers){
                     var lot=S.Sites.First(x=>x.Owner==guest.Id);
@@ -540,8 +557,8 @@ public partial class Hud
             Button(Left,602,169,40,"Ausruhen",()=>App.Open("day"),size:16,control:"Haus Ausruhen",advice:"Aufstehzeit wählen. Über Nacht wachsen versorgte Pflanzen.");
             Button(Left+177,602,170,40,"Ernte verkaufen",()=>App.Open("shop"),
                 blocked:ware>0?null:"Im Haus liegt noch keine Ernte. Ernte zuerst ein reifes Beet.",primary:true,size:16,control:"Haus Verkauf",advice:"Öffnet den Handel mit Käufern, Wegen und Erlösen.");
-            Button(Left,341,Span,46,"Figur und Spielstände",()=>App.Open("profiles"),true);
-            Button(Left,459,Span,43,V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},true,control:"Marktlager");
+            Button(Left,341,Span,46,"Figur und Spielstände",()=>App.Open("profiles"),false);
+            Button(Left,459,Span,43,V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},false,control:"Marktlager");
             Button(Left,399,Span,46,V.Bin==null?"Komposter planen":V.Bin.Ready?"Kompost sieben":"Komposter am Haus",()=>OpenFreight(5),control:"Komposter am Haus");
         }
         else if(b.Kind=="lamp"){
@@ -576,14 +593,14 @@ public partial class Hud
             Button(Left+177,552,170,40,"Zuweg planen",()=>App.PlanWalk(b),size:16);
         }else if(tile!=null&&V.Diary.Trials?.OpenAt(tile.Id) is {} study){
             Button(Left,552,169,40,"Zentrieren",()=>App.Focus(b),size:16,control:"Kamera zentrieren");
-            Button(Left+177,552,170,40,"Vergleich "+(study.A.Id==tile.Id?"A":"B"),()=>BackToTrial(study.Number),true,size:16,control:"Versuch öffnen");
+            Button(Left+177,552,170,40,"Vergleich "+(study.A.Id==tile.Id?"A":"B"),()=>BackToTrial(study.Number),size:16,control:"Versuch öffnen");
         }else Button(Left,552,Span,40,"Kamera zentrieren",()=>App.Focus(b));
         if(b.Kind=="bed"&&S.Water.Quality is {} analysis)
             Button(Left,602,169,40,"Salz · "+Fixed(analysis.SoilEc(b.Id))+" dS/m",()=>OpenWater(2,b.Id),size:15,control:"Bodenbilanz");
         if(b.Owner==0&&b.Kind is not ("hut" or "well")){
             if(b.Kind is not ("bed" or "wood" or "apple"))Button(Left,602,169,40,b.Kind=="pond"?"Umbauen":"Versetzen",()=>App.BeginMove(b),
                 blocked:(b.Kind!="pond"||V.PoolAt(b.Id)!.Total==0)?null:"Gib vor dem Umbau die Fische ab.");
-            Button(Left+177,602,170,40,App.RemovePrompt?"Bestätigen":b.Kind=="pot"?"Einlagern":"Abbauen",()=>{
+            RiskButton(Left+177,602,170,40,App.RemovePrompt?"Bestätigen":b.Kind=="pot"?"Einlagern":"Abbauen",()=>{
                 if(!App.RemovePrompt){App.RemovePrompt=true;return;}
                 if(App.Act(V.Dismantle(b.Id),true))App.Open("");
             },App.RemovePrompt);
