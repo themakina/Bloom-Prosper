@@ -262,8 +262,6 @@ Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. 
 
 ## Ton und Musik
 
-Öffne in der Hofsuche **Ton und Musik**. Du kannst im Entwicklungsstand Musik, Umgebung, Arbeit und Hinweise getrennt regeln. Jahreszeit und Tageszeit bestimmen die Musik, Wetter und Standort die Geräuschkulisse. **Standardwerte** stellt die Vorgaben wieder her.
-
 **In Entwicklung** auf main
 
 Öffne **Menü → Ton und Musik** oder suche mit **Strg + F** nach „Lautstärke“. Das Tal steht still, solange das Fenster offen ist. Deshalb spielt jeder Regler beim Verstellen ein kurzes Beispiel.
