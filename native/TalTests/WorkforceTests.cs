@@ -591,7 +591,7 @@ static class WorkforceTests
     }
 
     // A stable with hens and a rooster, bought and supplied by the owner on the first day. The night brings the first eggs.
-    const decimal StablePaidIn=368;
+    const decimal StablePaidIn=568;
     static (Valley v,int coop) Stable(int hens=2,bool rooster=true){
         var v=Valley.Create(263);
         v.F.Money=32+StablePaidIn;
@@ -680,7 +680,68 @@ static class WorkforceTests
         Console.WriteLine($"OK PERSONAL Stallrunde · Tränke 2 l, Futter 2 Portionen und 1 Ei je einmal gebucht, Gießkanne für die Tränke reserviert, Brutei bleibt im Nest, Laden mitten in jedem der 3 Schritte, Lohn {Euro.Show(wage)} einmal");
     }
 
+    // Seven days in which nobody but the staff looks after the stable: Selma on her working days, a booked
+    // temp at the weekend and whenever she is ill. Feed, water, eggs and wages once each, with and without loading alike.
+    static void StableWeek(){
+        static (string data,string facts) Play(bool reload){
+            var random=new Random(263);
+            var (v,coop)=Stable();
+            Accept(v.Poultry(coop,"feed"));Drain(v);
+            Accept(v.Poultry(coop,"water"));Drain(v);
+            Accept(v.Engage("selma",Contract.Vollzeit));Accept(v.Engage("kalle",Contract.Aushilfe));Accept(v.Engage("frieda",Contract.Aushilfe));
+            Check(Valley.StaffTools.Skip(6).All(tool=>Duty(v.Employee("selma")!,tool)==1)&&v.PlanText(v.Employee("selma")!)=="Mo Di Mi Do Fr 08:00–16:00","Tierwirtin mit allen Stallaufgaben");
+            v=Night(v);
+            int wheat=v.F.Items["wheat"],saves=0,own=0,ill=0,rounds=0;
+            decimal cash=v.F.Money,used=v.S.Water.Total;
+            List<string> cover=[];
+            for(int day=3;day<=9;day++){
+                Check(v.F.Day==day&&v.S.Flocks.Single() is {Feed:0,Water:0,Cared:false},$"Morgen von Tag {day}");
+                // The contract decides who comes. A day off or a sick note is covered by a temp booked for two hours.
+                var plan=v.PlannedShift(v.Employee("selma")!,day);
+                string who=plan is {Kind:"Schicht"}?"selma":new[]{"kalle","frieda"}.First(key=>v.BookingBlock(key,day,480,120)=="");
+                if(who=="selma")own++;
+                else{
+                    Accept(v.BookShift(who,day,480,120));
+                    cover.Add($"{Valley.WeekdayNames[Valley.Weekday(day)]} {v.Employee(who)!.Name.Split(' ')[0]}");
+                    if(plan!=null)ill++;
+                }
+                decimal nest=v.F.Stats["eggs"];
+                while(v.F.Minutes<1020){
+                    v.Advance(1+random.Next(12));
+                    v.FlushNotes();
+                    bool save=random.Next(4)==0;
+                    if(save&&reload){v=Reload(v);saves++;}
+                }
+                var flock=v.S.Flocks.Single();
+                if(v.F.Stats["eggs"]>nest)rounds++;
+                Check(flock.Feed==flock.Need&&flock.Water==flock.Need&&(flock.Cared||who!="selma")&&flock.Eggs.Count==1&&flock.CanBreed&&
+                    v.Player.Jobs.Count==0&&v.Crew.All(w=>!w.OnDuty&&w.Load==null)&&v.CanHolder==null&&OneWageADay(v)&&
+                    v.Payroll.Single(p=>p.Day==day&&p.Kind=="Schicht").Who==who,
+                    $"Abend von Tag {day} · {who} · Trog {flock.Feed}/{flock.Water} · gepflegt {flock.Cared} · Nest {flock.Eggs.Count} · Lohnzettel {string.Join(",",v.Payroll.Where(p=>p.Day==day).Select(p=>p.Who+" "+p.Kind))}");
+                EnterpriseTests.Audit(v,StablePaidIn);
+                if(day==9)break;
+                Accept(v.Finish());v.FlushNotes();
+                if(reload)v=Reload(v);
+            }
+            var stall=v.S.Flocks.Single();
+            int laid=v.F.Reports.Sum(r=>r.Log.Eggs),collected=(int)v.F.Stats["eggs"];
+            decimal wages=v.Payroll.Sum(p=>p.Amount);
+            var eggs=v.S.Lots.Where(l=>l.K=="egg").ToArray();
+            decimal labour=eggs.Sum(l=>v.Books.Lots.TryGetValue(l.Origin,out var pool)?pool.Parts.GetValueOrDefault(Valley.LabourPart):0)+
+                v.Books.Centres.Values.Sum(c=>c.Parts.GetValueOrDefault(Valley.LabourPart));
+            Check(v.F.Items["wheat"]==wheat-14&&v.S.Water.Total==used+14&&laid==collected+1&&eggs.Sum(l=>l.N)==collected&&eggs.All(l=>l.Source==coop)&&
+                own+cover.Count==7&&own>=3&&cash-v.F.Money==wages&&v.StaffTotals.Shifts==7&&v.StaffTotals.Tasks==14+own+rounds&&stall.Joy>=85&&eggs.Any(l=>l.Q==2)&&
+                labour>0&&labour<wages&&v.Earnings(7).IdleLabour==wages-labour,
+                $"Woche · Weizen {wheat-v.F.Items["wheat"]} · Wasser {v.S.Water.Total-used} · gelegt {laid} · gesammelt {collected} · Chargen {eggs.Sum(l=>l.N)} · {v.StaffTotals} · eigene Tage {own} · Sammelgänge {rounds} · beste Güte {eggs.Where(l=>l.Q==2).Sum(l=>l.N)} · Löhne {wages} · Kasse {cash-v.F.Money} · Wohlbefinden {stall.Joy} · Lohn auf Eiern {labour} · ohne Zuordnung {v.Earnings(7).IdleLabour}");
+            return (Canon(v),$"7 Tage ohne eigene Stallarbeit · Selma Aydin an {own} Tagen, Aushilfe an {cover.Count} ({string.Join(", ",cover)}{(ill>0?$", davon {ill} wegen Krankheit":"")}) · 14 Portionen Futter, 14 l Wasser · {collected} Eier gesammelt, davon {eggs.Where(l=>l.Q==2).Sum(l=>l.N)} in bester Güte · Wohlbefinden {stall.Joy} % · {v.StaffTotals.Tasks} Arbeiten · Löhne {Euro.Show(wages)}, davon {Euro.Show(labour)} auf Eiern und Stall"+(reload?$" · {saves} Zwischenstände":""));
+        }
+        var straight=Play(false);var loaded=Play(true);
+        Check(straight.data==loaded.data,"Speichern und Laden ändern die Stallwoche");
+        Console.WriteLine("OK PERSONAL Stallwoche · "+loaded.facts+" · Verlauf mit und ohne Laden gleich");
+    }
+
     public static void Run(){
+        StableWeek();
         StableRound();
         FirstShift();
         HarvestRun();
