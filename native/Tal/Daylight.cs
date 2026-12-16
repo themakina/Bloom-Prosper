@@ -6,6 +6,7 @@ public partial class WorldView
 {
     int waterDetail;
     internal int DrawnGrass=>land.DrawnGrass;
+    internal float Haze=>lens.Density;
     float overcast=-1;
     float mist;
     int lightQuality=1;
@@ -99,6 +100,7 @@ public partial class WorldView
         float wind=v.F.Weather switch{"rain"=>1.19f,"snow"=>.76f,"cloud"=>.66f,"mist"=>.19f,_=>.44f};
         Crops.Breeze(new(wind,Mathf.Round(weather.Rain*10)*.1f,v.F.Season==3?1:0,v.F.Weather=="snow"?1:0));
         Lanes.Wetness(MathF.Round(weather.Wet(v.S.Water.OpenGround*.01f)*50)*.02f);
+        lens.Air(haze,mist);
         lens.Frame(Eye,radius,Photograph,dt);
         return day;
     }

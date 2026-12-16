@@ -42,6 +42,45 @@ public partial class Main
         GD.Print("OK KANNENVOLUMEN · 80 Füllstände mit Neigung und Seitwärtsbewegung, Abweichung unter 0,1 Prozentpunkten");
     }
 
+    // Sample sight lines against physical bars, fittings and benches. This
+    // measures the available opening through the glass, not perceived quality.
+    void GlassSight(Site glass)
+    {
+        var door=World.GlassDoor(glass.Id);
+        var house=door.GetParent<MeshInstance3D>();
+        List<Vector3> faces=[];
+        foreach(var part in house.GetChildren().OfType<MeshInstance3D>().Prepend(house)){
+            for(int i=0;i<part.Mesh.GetSurfaceCount();i++){
+                if(part.Mesh.SurfaceGetMaterial(i)?.ResourceName=="Klarglas")continue;
+                using var arrays=part.Mesh.SurfaceGetArrays(i);
+                var p=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var ix=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+                var pose=part.GlobalTransform;
+                foreach(int j in ix)faces.Add(pose*p[j]);
+            }
+        }
+        using var frame=new TriangleMesh();
+        frame.CreateFromFaces(faces.ToArray());
+        var eye=World.Eye;
+        int Open(float height){
+            int clear=0;
+            for(int i=-4;i<=4;i++)for(int j=-4;j<=4;j++){
+                var at=house.GlobalTransform*new Vector3(i*.21f,height,j*.21f);
+                using var hit=frame.IntersectSegment(eye.GlobalPosition,at);
+                if(hit.Count==0&&eye.IsPositionInFrustum(at))clear++;
+            }
+            return clear;
+        }
+        float Span(Vector3 centre){
+            var d=eye.GlobalBasis.X*.83f;
+            return (eye.UnprojectPosition(centre+d)-eye.UnprojectPosition(centre-d)).Length();
+        }
+        float width=Span(house.GlobalPosition+Vector3.Up*.41f);
+        int soil=Open(.398f),leaves=Open(.83f);
+        Must(width>=135&&soil>=50&&leaves>=57,$"Glasblick {width} · Erde {soil} · Blatt {leaves}");
+        GD.Print($"OK GLASBLICK · Beetbreite {width:F1} px, freie Strahlen zum Boden {soil}/81 und zum Laub {leaves}/81 durch den Baukörper");
+    }
+
     void RoofChecks(Site glass)
     {
         const int half=WeatherView.MapSide/2;
@@ -167,6 +206,7 @@ public partial class Main
         var glass=V.S.Sites.Single(b=>b.Kind=="glass");
         VolumeChecks();
         RoofChecks(glass);
+        GlassSight(glass);
         GroundChecks(glass);
         Hit("Feuchte am Beet");yield return 0;
         Must(Frozen&&Panel=="nature"&&Ui.MeasuredSite==glass.Id&&Ui.HasAction("Gießen bestätigen")&&!V.Busy,
@@ -673,6 +713,7 @@ public partial class Main
         LoadWorld(Example());
         int changes=World.SkyChanges;
         int stamps=World.Mirrors.Changes;
+        float dawn=0,noon=0,dusk=0;
         var hut=V.S.Sites.First(site=>site.Kind=="hut");
         float roof=World.Mirrors.TopAt(WorldView.Locate(hut));
         Must(roof>2,$"Dach im Spiegelbild {roof}");
@@ -691,6 +732,9 @@ public partial class Main
             World.Focus(at,view.Item4);World.Pitch=view.Item5;World.Yaw=view.Item6;
             World.Camera(V,0,true);
             for(int i=0;i<3;i++){World.Display(V,.84f,false);yield return 0;}
+            if(view.Item1=="terrace")dawn=World.Haze;
+            if(view.Item1=="bed")noon=World.Haze;
+            if(view.Item1=="pond")dusk=World.Haze;
             Must(World.Eye.IsPositionInFrustum(at)&&RenderingServer.GetRenderingInfo(
                 RenderingServer.RenderingInfo.TotalDrawCallsInFrame)>0,"Bildausschnitt "+view.Item1);
         }
@@ -698,6 +742,8 @@ public partial class Main
         int paused=World.SkyChanges;
         World.Display(V,0,true);
         Must(World.SkyChanges==paused,"Unveränderte Himmelsreflexion in Pause");
+        Must(dawn>.03f&&noon<.01f&&dusk>.89f,$"Dunst {dawn} {noon} {dusk}");
+        GD.Print("OK BODENDUNST · feuchter Morgen, klarer Mittag und Nebel am Teich");
         Must(World.Mirrors.Changes==stamps,"Kamera darf die Spiegelkarte nicht neu aufbauen");
         GD.Print($"OK SPIEGELBILD · Hütte bis {roof:F2} m in Glas und Wasser, dieselbe Karte in sechs Ansichten");
         GD.Print("OK HIMMELSLICHT · Sonnenstand, Wetter, Spiegelung und pausierte Strahlungskarte");

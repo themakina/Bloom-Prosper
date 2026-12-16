@@ -11,6 +11,16 @@ internal sealed class LensPass
     static Shader? filter;
     bool useFocus,useMotion;
     bool lastPhoto;
+    int airQuality;
+    Vector3 layer=new(-1,-1,-1);
+    public float Density=>Math.Max(0,layer.X);
+    public void Air(float haze,float mist){
+        if(material==null)return;
+        var next=new Vector3(airQuality==0?0:Math.Max(haze,mist),mist,airQuality);
+        if(next.DistanceSquaredTo(layer)<.00001f)return;
+        material.SetShaderParameter("aerosol",next);
+        layer=next;
+    }
     Vector3 lastAim;
     float lastDistance=-1;
 
@@ -18,10 +28,13 @@ internal sealed class LensPass
     {
         useFocus=cfg[Choice.Focus]!=0;
         useMotion=cfg[Choice.Motion]!=0;
-        bool enabled=cfg[Choice.Occlusion]>0||cfg[Choice.Grade]>0||useFocus||useMotion;
+        airQuality=cfg[Choice.Fog]==0?0:cfg[Choice.Lighting];
+        bool enabled=airQuality>0||cfg[Choice.Occlusion]>0||cfg[Choice.Grade]>0||useFocus||useMotion;
         if(!enabled&&quad==null)return;
         if(quad==null){
             material=new(){Shader=filter??=new Shader {Code=Code},RenderPriority=-126};
+            GardenReflection.Bind(material);
+            material.SetShaderParameter("haze_map",WeatherView.CloudNoise);
             quad=new(){
                 Mesh=new QuadMesh{Size=new Vector2(2,2),FlipFaces=true},
                 Position=Vector3.Forward,MaterialOverride=material,
@@ -61,6 +74,10 @@ internal sealed class LensPass
         uniform sampler2D zbuffer : hint_depth_texture, filter_nearest, repeat_disable;
         global uniform vec4 bp_light;
         global uniform vec4 bp_weather;
+        global uniform vec4 bp_wind;
+        uniform sampler2D neighbours : repeat_disable, filter_linear;
+        uniform sampler2D haze_map : repeat_enable, filter_linear;
+        uniform vec3 aerosol;
         uniform int ao_level;
         uniform int grade;
         uniform float focal_distance = -1.;
@@ -139,6 +156,45 @@ internal sealed class LensPass
                     }
                     float shadow=direct*smoothstep(.035,.41,incidence)*obstacle*(1.-smoothstep(23.,38.,depth));
                     c*=1.-vec3(.266,.244,.208)*shadow*(OUTPUT_IS_SRGB?1.:1.76);
+                }
+            }
+            // Integrate light through a shallow layer of humid air. Buildings
+            // and trees above the solar ray break it up at garden scale.
+            if(aerosol.x>.01&&depth>3.){
+                vec3 ray=mat3(INV_VIEW_MATRIX)*normalize(p);
+                vec3 eye=INV_VIEW_MATRIX[3].xyz;
+                float reach=min(length(p),41.);
+                float height=mix(3.2,6.7,aerosol.y);
+                if(min(eye.y,eye.y+ray.y*reach)<height){
+                    vec2 drift=bp_wind.xy*(.037+.013*bp_wind.z)*bp_wind.w;
+                    float fog=0.,sunlit=0.;
+                    int steps=aerosol.z>1.5?6:3;
+                    for(int i=0;i<6;i++){
+                        if(i==steps)break;
+                        vec3 at=eye+ray*(reach*(float(i)+.51)/float(steps));
+                        float layer=(1.-smoothstep(.15,height,at.y))*smoothstep(-2.,-.3,at.y);
+                        if(layer<.014)continue;
+                        vec2 field=textureLod(haze_map,(at.xz-drift)*.045,0.).rg;
+                        float particles=layer*mix(.17,1.,smoothstep(.29,.71,.67*field.x+.33*field.y));
+                        float exposed=1.;
+                        if(aerosol.z>1.5&&bp_light.y>.036&&bp_weather.w<.71){
+                            for(int j=0;j<3;j++){
+                                vec3 beam=at+bp_light.xyz*(1.12+float(j)*2.12);
+                                if(max(abs(beam.x),abs(beam.z))>=36.)break;
+                                float block=textureLod(neighbours,beam.xz/72.+.5,0.).a*20.-4.;
+                                exposed*=smoothstep(-.53,.61,beam.y-block);
+                            }
+                        }
+                        fog+=particles;
+                        sunlit+=particles*exposed;
+                    }
+                    vec3 cool=vec3(.586,.672,.736)*mix(.19,1.,bp_light.w);
+                    float glint=pow(max(0.,dot(ray,bp_light.xyz)),4.);
+                    float gain=bp_light.w*(1.-bp_weather.w)*(.36+.83*glint);
+                    vec3 gold=vec3(.991,.773,.531)*gain;
+                    float len=reach*aerosol.x/float(steps);
+                    if(!OUTPUT_IS_SRGB){cool*=cool;gold*=gold;}
+                    c=mix(c,cool,min(.25,fog*len*.019))+gold*(sunlit*len*.011);
                 }
             }
             if(focal_distance>0. && depth>focal_distance*1.22){

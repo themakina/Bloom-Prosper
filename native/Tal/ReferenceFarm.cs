@@ -42,9 +42,9 @@ public partial class WorldView
             v.F.Find(b.Id) is {} t&&v.S.Water.Need(t)>0) is not {} house)return;
         // The first view keeps the glass roof and the open beds together.
         Follow=false;closeBed=0;facadeHeight=0;
-        Yaw=angle=.33f;
-        Distance=radius=17.8f;Pitch=elevation=.659f;
-        Look=Target=Locate(house)+new Godot.Vector3(2.35f,.48f,-3.3f);
+        Yaw=angle=.34f;
+        Distance=radius=14.85f;Pitch=elevation=.704f;
+        Look=Target=Locate(house)+new Godot.Vector3(3.54f,0,-3.32f);
         Camera(v,0,true);
     }
 }
