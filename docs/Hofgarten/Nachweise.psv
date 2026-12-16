@@ -389,3 +389,9 @@ kreislauf31|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOS
 betriebfenster31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG FENSTER ·|EnterpriseChecks
 betriebspiel31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG SPIEL ·|EnterpriseChecks
 betriebalt31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG ALTSTAND ·|EnterpriseChecks
+lastgrenze31|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|KIkern|OK MODELLDIENST ·|Run
+lastfenster31|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|KIspiel|OK KI-MODULE 3D ·|MindDeskChecks
+echtmatrix31|TalCore/ModelAdvice.cs|TalTests/RealModelTests.cs|Modellkern|OK ECHTMODELL MATRIX · gemma-4-12b-it ·|Matrix
+echtrueckfall31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Modellkern|OK ECHTMODELL RÜCKFALL · gemma-4-12b-it ·|Fallbacks
+echttage31|TalCore/DecisionMemory.cs|TalTests/RealModelTests.cs|Modellkern|OK ECHTMODELL TAGESLAUF · gemma-4-12b-it ·|Days
+echtspiel31|Tal/ValleyPulse.cs|Tal/MindLiveChecks.cs|Modellspiel|OK ECHTMODELL 3D · gemma-4-12b-it ·|MindLiveChecks

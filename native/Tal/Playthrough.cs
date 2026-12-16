@@ -159,6 +159,7 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-klang")){foreach(var frame in SoundChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-kauf")){foreach(var frame in ShopChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-qualitaet")){foreach(var frame in QualityChecks())yield return frame;yield break;}
+        if(LiveModel() is {} live){foreach(var frame in MindLiveChecks(live.Port,live.Name))yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-mind")){
             foreach(var frame in MindChecks())yield return frame;
             foreach(var frame in MindDeskChecks())yield return frame;

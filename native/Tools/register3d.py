@@ -109,6 +109,11 @@ EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im
 LOG.update(Personalkern='Personal-Linux',Personalspiel='Personal-Linux')
 PROBE_TYPES.update(Personalkern='Kern',Personalspiel='Spiel')
 EVIDENCE.update(Personalkern='Personal im vollständigen Linux-Kernlauf',Personalspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# Bloom Intelligence: the complete Linux runs with scripted answers and the runs against real local language models keep separate logs.
+LOG.update(KIkern='KI-Linux', KIspiel='KI-Linux', Modellkern='Sprachmodell-Linux', Modellspiel='Sprachmodell-Linux')
+PROBE_TYPES.update(KIkern='Kern', KIspiel='Spiel', Modellkern='Kern', Modellspiel='Spiel')
+EVIDENCE.update(KIkern='Vollständiger Linux-Kernlauf', KIspiel='Vollständiger Linux-Client ohne Bildausgabe',
+                Modellkern='Echtes Sprachmodell im Linux-Kern', Modellspiel='Linux-Client mit echtem Sprachmodell')
 
 def proof_map(root, text, strict=False):
     result={}
