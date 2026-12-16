@@ -559,6 +559,7 @@ public sealed partial class Valley
         UpdateGarden();
         VegetationNight();
         LandscapeNight();
+        SettleSnow();
         string bank=CloseCredit();
         var report=Game.Finish(false,ActiveBatches());
         if(midnight)F.Minutes=0;

@@ -54,6 +54,18 @@ public partial class Main
     IEnumerable<int> WeatherChecks()
     {
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");
+        var winter=Valley.Create(263);
+        winter.F.Weather="snow";winter.F.Minutes=420;
+        float dawn=winter.SnowCover;
+        winter.F.Minutes=910;
+        float afternoon=winter.SnowCover;
+        Must(afternoon>dawn&&dawn>0&&winter.Finish().Ok,"Schnee im Tagesverlauf");
+        winter.F.Weather="sun";winter.F.Minutes=0;
+        var carry=ValleyStore.Decode(ValleyStore.Encode(winter));
+        Must(carry.SnowCover>=afternoon&&carry.SnowCover==winter.SnowCover,"Schneedecke nach Laden");
+        carry.F.Minutes=1040;
+        Must(carry.SnowCover<winter.SnowCover&&carry.S.Water.Total==0&&carry.S.Water.Reserve==0,"Tauwetter");
+        GD.Print("OK TAUWETTER · Schneedecke wächst, überdauert den Tageswechsel und taut ohne Tankgutschrift");
         LoadWorld(Valley.Create(263));Open("");yield return 0;
         Must(V.Order("hoe",new(0,0)).Ok,"Pflegetest Beet");Drain();
         if(V.F.Seeds["tomato"]==0)Must(V.Buy("tomato").Ok,"Saat fehlt");

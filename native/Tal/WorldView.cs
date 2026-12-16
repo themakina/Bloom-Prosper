@@ -438,7 +438,7 @@ public partial class WorldView : Node3D
             person.WaterMotion(v,job,carryCan);
             person.Pose(clock,(float)a.Metres,pose,d>0?(float)(digging?a.Work/d%1:a.Work/d):0,gathering?v.F.Find(job!.Id)?.Crop??"":job?.K??"");
             if(mine&&!paused&&dt>0)
-                person.LeaveTracks(windMap,clock,v.S.Water.OpenGround>35||v.F.Weather=="snow");
+                person.LeaveTracks(windMap,clock,v.S.Water.OpenGround>35||v.SnowCover>.13f);
             if(mine)ShowPour(person,a.Action=="water"&&job is {Tool:"water"}?job.Id:0);
         }
         GardenHardware(v,dt,paused);

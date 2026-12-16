@@ -75,6 +75,7 @@ public static partial class Crops
             uniform sampler2D treatment : repeat_disable, filter_nearest;
             varying flat vec4 work_mark;
             """+SurfaceSet.Detail+"""
+            global uniform vec4 bp_weather;
             uniform vec4 tone;
             uniform vec3 moisture;
             varying vec3 local;
@@ -132,11 +133,13 @@ public static partial class Crops
                 // retains a powdery scattering layer longer than the trough.
                 float reservoir=clamp(.41*slope+.24*coarse+.19*pores+.38*(1.-height)+.09*(1.-cavities),0.,1.);
                 float litter=clay*smoothstep(.45,.86,humus+.19*shoulder+.29*mulch+.18*pores)*.72;
+                float roof=step(.5,work_mark.b);
+                float compost=clamp(2.*(work_mark.b-roof*(128./255.)),0.,1.);
                 float area=work_mark.g*1.275;
                 float edge=length(local.xz*vec2(1.11,.86))+.115*(coarse-.53)+.057*(pores-.58);
                 float seep=work_mark.r*(1.-smoothstep(.59*area,.039+area,edge))*clay;
                 float water=clamp(moisture.x+.01*work_mark.a+seep*.33,0.,1.);
-                litter=mix(litter,.91,work_mark.b*clay*smoothstep(.22,.74,pores)*.72);
+                litter=mix(litter,.91,compost*clay*smoothstep(.22,.74,pores)*.72);
                 float dew=smoothstep(.19,.89,water*(.74+.66*reservoir));
                 float pool=smoothstep(.56,.96,water)*smoothstep(.65,.93,reservoir)*rim*clay;
                 float dust=(1.-smoothstep(.05,.46,water))*(.33+.67*crest)*clay;
@@ -150,7 +153,7 @@ public static partial class Crops
                 pigment=mix(pigment,texture(organic_colour,organic).rgb,litter);
                 pigment*=mix(tone.rgb,vec3(1.),.38+.24*height+.14*crest);
                 pigment*=mix(vec3(1.),vec3(.75,.74,.71),dew);
-                pigment*=1.-seep*(.38-.12*crest)-.13*work_mark.b*clay;
+                pigment*=1.-seep*(.38-.12*crest)-.13*compost*clay;
                 pigment*=vec3(1.09,1.015,.96)*(.87+.32*height);
                 pigment=mix(pigment,vec3(.53,.392,.267)*(OUTPUT_IS_SRGB?1.:.32),dust*.28);
                 vec3 tinted=OUTPUT_IS_SRGB?COLOR.rgb:pow(COLOR.rgb,vec3(2.2));
@@ -168,6 +171,12 @@ public static partial class Crops
                 ROUGHNESS=clamp(moisture.y*.64+.38*mix(rough,mulch,litter)+dust*.11+.18*straw,.46,.99)-pool*.21-seep*.094;
                 SPECULAR=clamp(moisture.z*.75+.06*dew+.12*pool-.13*straw,.06,.42);
                 AO=clamp(.83+.16*crest+.19*pebble+.11*pores,.4,1.)*mix(1.,.43+.57*cavities,clay);
+                float crystals=bp_weather.z*(1.-roof)*(1.-seep)*smoothstep(.17,.76,cavities+.22*crest);
+                float veil=crystals*smoothstep(.28,.92,dot(NORMAL,VIEW_MATRIX[1].xyz));
+                vec3 winter=vec3(.72,.778,.82)*(.89+.214*pores);
+                ALBEDO=mix(ALBEDO,OUTPUT_IS_SRGB?winter:pow(winter,vec3(2.2)),veil);
+                NORMAL_MAP_DEPTH*=1.-.73*veil;
+                ROUGHNESS=mix(ROUGHNESS,.77,veil);
                 AO_LIGHT_AFFECT=.19;
             }
             """};

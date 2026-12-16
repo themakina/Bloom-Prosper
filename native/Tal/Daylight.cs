@@ -132,10 +132,10 @@ public partial class WorldView
         var d=sky.Direction;
         RenderingServer.GlobalShaderParameterSet("bp_light",new Vector4(d.X,d.Y,d.Z,day));
         RenderingServer.GlobalShaderParameterSet("bp_weather",new Vector4(weather.Wet(v.S.Water.OpenGround*.01f),
-            weather.Rain,v.F.Weather=="snow"?1:0,overcast));
+            weather.Rain,v.SnowCover,overcast));
         // Keep cultivar, grass and tree responses aligned with the same weather.
         float wind=v.F.Weather switch{"rain"=>1.19f,"snow"=>.76f,"cloud"=>.66f,"mist"=>.19f,_=>.44f};
-        Crops.Breeze(new(wind,Mathf.Round(weather.Rain*10)*.1f,v.F.Season==3?1:0,v.F.Weather=="snow"?1:0));
+        Crops.Breeze(new(wind,Mathf.Round(weather.Rain*10)*.1f,v.F.Season==3?1:0,v.SnowCover));
         Lanes.Wetness(MathF.Round(weather.Wet(v.S.Water.OpenGround*.01f)*50)*.02f);
         lens.Air(scattering>0?haze*.42f:haze,scattering>0?mist*.42f:mist);
         lens.Frame(Eye,radius,Photograph,dt);

@@ -18,6 +18,10 @@ public sealed class Irrigation
     // exposed topsoil reservoir. Planted beds have their own daily uptake.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
     public int OpenGround;
+    // Fraction of outdoor surfaces still covered at midnight. It is not
+    // stored irrigation water and may never increase the usable supply.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]
+    public int SnowAtDawn;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WaterLedger? Quality;
     public decimal Can, Well = Quota;
     public decimal Reserve;
@@ -182,6 +186,7 @@ public sealed class Irrigation
     public void Validate()
     {
         if (Program!=null&&!Program.Valid(Pumped))throw new InvalidDataException("Ungültiges Stationsprogramm.");
+        if (SnowAtDawn is < 0 or > 100)throw new InvalidDataException("Schneedecke außerhalb von 0 bis 100 %.");
         if (OpenGround is < 0 or > 100)throw new InvalidDataException("Feuchte der Freifläche außerhalb von 0 bis 100 %.");
         if(Can%.01m!=0||Well%.01m!=0||Reserve%.01m!=0||Pumped%.01m!=0||Daily%.01m!=0||Total%.01m!=0)
             throw new InvalidDataException("Wasser in Schritten von 0,01 l messen.");

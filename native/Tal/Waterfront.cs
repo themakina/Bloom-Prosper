@@ -267,6 +267,10 @@ public partial class PoolView : Node3D
                 impact+=wake(landing,.91,8.3);
             }
             vec2 chop=capillary(coord)+vec2(a*.052+impact*.125,b*.062+c*.021-impact*.064);
+            // Thin shore ice spreads into shallow sheltered water first.
+            float flecks=texture(mud,world.xz*.87).g;
+            float ice=smoothstep(.61,.955,radial+flecks*.19)*smoothstep(.25,.88,bp_weather.z);
+            chop*=1.-ice*.92;
             vec3 n=normalize(vec3(chop.x,1.,chop.y));
             NORMAL=normalize((VIEW_MATRIX*vec4(n,0.)).xyz);
             float facing=1.-clamp(abs(dot(NORMAL,VIEW)),0.,1.);
@@ -311,10 +315,11 @@ public partial class PoolView : Node3D
             float crest=smoothstep(1.72,2.65,a+b+.65*c);
             vec3 col=mix(tint,sky,(fresnel+sheen)*shade)+vec3(.067,.093,.103)*crest;
             col+=vec3(.123,.151,.151)*impact;
+            col=mix(col,vec3(.586,.716,.767)*(.71+flecks)+.177*sky,ice*.846);
             ALBEDO=OUTPUT_IS_SRGB ? col : pow(max(col,vec3(0.)),vec3(2.2));
             ALPHA=clamp(.96-clarity*.264+.062*shore+.21*fresnel+.13*bloom,.56,.991);
             METALLIC=0.;
-            ROUGHNESS=.197+.147*rain+.115*bloom-.027*c;
+            ROUGHNESS=.197+.147*rain+.115*bloom-.027*c+.21*ice;
             SPECULAR=bp_reflections>.5?.48:.11;
         }
         """;

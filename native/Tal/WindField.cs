@@ -37,7 +37,7 @@ internal sealed class WindField
     }
 
     // Packed once for all beds, indexed by the root of their 2 m plot.
-    // R is the remaining visible stain, G the footprint, B compost and
+    // R is the remaining visible stain, G the footprint, B compost/roof and
     // A the sub-percent remainder. No frame-rate-dependent drying.
     readonly byte[] work=new byte[Span*Span*4];
     readonly byte[] previousWork=new byte[Span*Span*4];
@@ -72,9 +72,10 @@ internal sealed class WindField
                 work[k]=(byte)Mathf.Round(255*fresh);
                 work[k+1]=(byte)Math.Min(255,Mathf.Round(200*spread));
             }
-            work[k+2]=tile.Feed?(byte)255:(byte)0;
+            work[k+2]=tile.Feed?(byte)127:(byte)0;
             work[k+3]=(byte)Mathf.Round(tile.Soil.Centilitres*25.5f);
         }
+        foreach(var bed in v.S.Sites)if(bed.Kind=="glass")work[WorkIndex(bed)+2]|=128;
         if(!first&&work.AsSpan().SequenceEqual(previousWork))return;
         work.CopyTo(previousWork,0);
         using var map=Image.CreateFromData(Span,Span,false,Image.Format.Rgba8,work);
@@ -88,7 +89,7 @@ internal sealed class WindField
         RenderingServer.GlobalShaderParameterSet("bp_wind",new Vector4(wind.X,wind.Z,wind.Speed,time));
         float fraction=(v.F.Date-1+(float)v.F.Minutes/1440)/v.F.Options.Length;
         RenderingServer.GlobalShaderParameterSet("bp_season",new Vector4(v.F.Season,fraction,
-            v.F.Weather=="snow"?1:0,v.F.Weather=="rain"?1:0));
+            v.SnowCover,v.F.Weather=="rain"?1:0));
         var climate=v.Climate;
         bool rebuild=last!=climate||direction!=wind.Sector;
         sampling=rebuild||time>=next;

@@ -211,6 +211,31 @@ public sealed partial class Valley
 {
     ClimateGrid? climate;
     public ClimateGrid Climate=>climate!=null&&climate.Current(this)?climate:climate=new(this);
+    // Snow cover is continuous in farm time. Use the same daily air,
+    // shelter and incident sunlight as the crop model for melt.
+    ClimateGrid? coverGrid;
+    string coverSky="";
+    float thawRate;
+    public float SnowCover=>SnowAt(F.Minutes);
+    float SnowAt(double minute)
+    {
+        float previous=S.Water.SnowAtDawn*.01f;
+        float fraction=Math.Clamp((float)(minute/1440),0,1);
+        if(F.Weather=="snow"){
+            float snow=.72f+.6f*Wind.Noise(S.Seed,F.Day,87);
+            return Math.Min(1,previous+snow*fraction);
+        }
+        if(previous<=0)return 0;
+        var grid=Climate;
+        if(coverGrid!=grid||coverSky!=F.Weather){
+            coverGrid=grid;coverSky=F.Weather;
+            var area=ClimateAt(Home);
+            thawRate=.036f+.041f*Math.Max(0,area.Temperature)+.019f*area.SunHours+.034f*area.Rain;
+        }
+        return Math.Max(0,previous-thawRate*fraction);
+    }
+    void SettleSnow()=>S.Water.SnowAtDawn=(int)MathF.Round(100*SnowAt(1440));
+
     public Wind Airflow=>Wind.At(S.Seed,F.Day,F.Weather,(float)F.Minutes/60);
     public LocalClimate ClimateAt(Site site)=>Climate.At(new((int)Math.Floor(site.X),(int)Math.Floor(site.Z)),site.Id,site.Kind=="glass");
 }

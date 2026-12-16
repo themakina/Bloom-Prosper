@@ -75,7 +75,9 @@ public partial class Landscape
             turf*=1.-.14*smoothstep(.04,.49,contact)*(1.-smoothstep(.49,.95,contact));
             float fringe=smoothstep(.09,.52,wear)*(1.-smoothstep(.59,.88,wear));
             turf=mix(turf,vec3(.296,.241,.15)*(.83+.34*grain.r),fringe*tuft.b*.57);
-            float frost=smoothstep(.15,.55,climate.z*(.33+.46*drift.r+.22*tuft.r-.25*COLOR.b));
+            float frozen=max(climate.z,bp_weather.z);
+            float powder=clamp(.24+.44*drift.r+.29*tuft.r+.21*zone.r-.19*wear-.17*COLOR.b,0.,1.);
+            float frost=smoothstep(.135,.56,frozen*powder);
             float blend=smoothstep(.35,.75,density+.32*(tuft.r-.5)+.17*(grain.b-.36));
             blend*=1.-.68*wear;
             vec2 warp=vec2(drift.x-drift.y,tuft.g-.47)*.174;
@@ -103,7 +105,8 @@ public partial class Landscape
                 float relief=clamp(dot(cut,vec3(.78,1.53,.39)),.31,1.43);
                 turf*=mix(vec3(1.),vec3(.81,.8,.713)+vec3(.44,.49,.58)*(relief-.33)+.125*tips,undergrowth);
             }
-            turf=mix(turf,vec3(.54,.591,.612)*(.91+.16*grain.g+.088*root.g),frost*.9);
+            vec3 crust=mix(vec3(.569,.601,.612),vec3(.821,.852,.881),bp_weather.z);
+            turf=mix(turf,crust*(.86+.15*grain.g+.091*root.g),frost*.951);
             // Break the turf into islands of worn clay beside well-used paths,
             // bed shoulders and thresholds. Keep the grain fixed in metres.
             float exposed=smoothstep(.22,.72,wear+.57*track+.42*(grain.r-.5)+.28*(tuft.g-.34))*(1.-frost);

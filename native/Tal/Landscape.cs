@@ -184,13 +184,14 @@ public partial class Landscape : Node3D
                 displacement+=rain_load*vec2(.073,.032);
                 VERTEX.xz+=vec2(dot(MODEL_MATRIX[0].xz,displacement),dot(MODEL_MATRIX[2].xz,displacement));
                 VERTEX*=fade;
-                VERTEX.y*=1.-.72*climate.z;
+                VERTEX.y*=1.-.72*max(climate.z,bp_weather.z);
                 float hue = sin(anchor.x*.43+anchor.z*.91+sin(anchor.x*.97));
                 vec3 c=COLOR.rgb;
                 if(!petals || COLOR.a<.5){
                     c*=vec3(1.+hue*.12+.21*climate.x,1.+hue*.066,1.-hue*.045);
                     c=mix(c,c*vec3(1.38,.83,.62),climate.y);
                     c=mix(c,vec3(.498,.476,.384),climate.z*.8);
+            c=mix(c,vec3(.78,.804,.84),bp_weather.z*smoothstep(.22,.88,toss+height));
                 }else if(COLOR.g>.53 && COLOR.b>.57){
                     c*=mix(vec3(1.,.96,.84),vec3(1.,.74,.22),smoothstep(.05,.4,hue));
                     c=mix(c,vec3(.61,.55,1.),smoothstep(.58,.93,-hue));
@@ -838,9 +839,8 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         var colours=farm.Season switch{
             0=>new Vector4(.36f*heat,0,0,wet),
             1=>new Vector4(.36f+.64f*heat,.24f*late,0,wet),
-            2=>new Vector4(1-progress,.24f+.76f*Ramp(0,.64f,progress),.38f*late,wet),
-            _=>new Vector4(0,1-.75f*progress,Max(farm.Weather=="snow"?1:0,
-                (.42f+.43f*Ramp(0,.36f,progress))*(1-.88f*late)),wet)
+            2=>new Vector4(1-progress,.24f+.76f*Ramp(0,.64f,progress),.235f*late,wet),
+            _=>new Vector4(0,1-.75f*progress,(.235f+.112f*Ramp(0,.36f,progress))*(1-.88f*late),wet)
         };
         if(climate!=colours){
             foreach(var mat in climates)mat.SetShaderParameter("climate",colours);
