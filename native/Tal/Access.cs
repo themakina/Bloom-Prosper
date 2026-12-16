@@ -113,6 +113,7 @@ public partial class Hud
             index.Add(new("Hofkasse","Kredit, Rückzahlung und Bauteilverkauf","Kasse Geld Liquidität Finanzierung Zinsen Tilgung Raten Stundung Insolvenz Sanierung Rückbau Bauteile",1,()=>OpenFinance()));
             index.Add(new("Rasen mähen","Wiese markieren und bahnweise kürzen","Schnittgut Mulch Gras Mahd Rasenmäher",1,()=>App.SwitchTool("mow")));
             index.Add(new("Möglichkeiten","Nächste Schritte und Voraussetzungen","Fortschritt Freischaltungen Ratgeber Tutorial Anleitung Hilfe Einstieg",1,()=>OpenJourney()));
+            index.Add(new("Ton und Musik","Lautstärke für Musik, Umgebung, Arbeit und Hinweise","Sound Audio Klang Geräusche Lautstärke leiser lauter stumm Regler Vogelstimmen Hinweiston",1,()=>OpenSound()));
             foreach(var term in Glossary.Terms)
                 index.Add(new(term.Name,"Begriffe  /  Im Spiel erklärt",term.Aliases,1,()=>OpenTerm(term)));
             foreach(var tip in V.Possibilities()){

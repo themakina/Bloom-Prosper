@@ -156,9 +156,14 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-kette")){foreach(var frame in ChainChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-halle")){foreach(var frame in HallChecks())yield return frame;yield break;}
+        if(OS.GetCmdlineUserArgs().Contains("--tal-klang")){foreach(var frame in SoundChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-kauf")){foreach(var frame in ShopChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-qualitaet")){foreach(var frame in QualityChecks())yield return frame;yield break;}
-        if(OS.GetCmdlineUserArgs().Contains("--tal-mind")){foreach(var frame in MindChecks())yield return frame;yield break;}
+        if(OS.GetCmdlineUserArgs().Contains("--tal-mind")){
+            foreach(var frame in MindChecks())yield return frame;
+            foreach(var frame in MindDeskChecks())yield return frame;
+            yield break;
+        }
         if(OS.GetCmdlineUserArgs().Contains("--tal-premium")){foreach(var frame in PremiumChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-grafik")){foreach(var frame in GraphicsChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-freight")){foreach(var frame in FreightChecks())yield return frame;yield break;}
@@ -293,6 +298,7 @@ public partial class Main
         foreach(var frame in ContentChecks())yield return frame;
         foreach(var frame in FreightChecks())yield return frame;
         foreach(var frame in MindChecks())yield return frame;
+        foreach(var frame in MindDeskChecks())yield return frame;
         foreach(var frame in MorningChecks())yield return frame;
         foreach(var frame in ChainChecks())yield return frame;
         foreach(var frame in GuidanceChecks())yield return frame;
@@ -304,6 +310,7 @@ public partial class Main
         CameraChecks();
         foreach(int frame in PremiumChecks())yield return frame;
         foreach(int frame in GraphicsChecks())yield return frame;
+        foreach(int frame in SoundChecks())yield return frame;
         GD.Print("OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg");
     }
     static int DataYield()=>Valley.Content.Goods["radish"].Yield;

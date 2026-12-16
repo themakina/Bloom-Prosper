@@ -140,9 +140,14 @@ static class BotanyTests
         Check(!v.Order("save_seed",at).Ok,"zu früh");
         Ok(v.Finish());Ok(v.Order("save_seed",at));Check(!v.Order("harvest",at).Ok,"Doppelverwendung");
         v.Cancel();Done(v);Check(v.Stock==0&&t.Ready&&v.F.Seeds[key]==0,"Storno");
+        // The seed carrier gives as many portions as it would have borne units.
+        int units=v.Game.HarvestUnits(t);
         Ok(v.Order("save_seed",at));v.Advance(.4);v=Reload(v);Done(v);
-        Check(v.F.Seeds[key]==1&&v.Stock==0&&v.Diary.OwnSeeds[key]==1&&v.F.Tiles.Single().Crop==""&&!v.Order("harvest",at).Ok,"Saatbilanz");
-        Work(v,v.Order("sow",at,key));Check(Reload(v).F.Seeds[key]==0,"Wiederaussaat");
+        Check(units==2&&v.F.Seeds[key]==units&&v.Stock==0&&v.Diary.OwnSeeds[key]==units&&v.F.Tiles.Single().Crop==""&&!v.Order("harvest",at).Ok,"Saatbilanz");
+        var line=v.SeedLines(key).Single();
+        Check(line.Seeds==units&&v.TradeStock(key)==0&&line.Generation==1,"Saatposten");
+        Work(v,v.Order("sow",at,key));v=Reload(v);
+        Check(v.F.Seeds[key]==units-1&&v.SeedLines(key).Single().Seeds==units-1&&v.StrainOf(v.F.Tiles.Single()).Id==line.Id,"Wiederaussaat");
     }
     static void Exposure(){
         var v=Valley.Create(61);v.F.Money=300;

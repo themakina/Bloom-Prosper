@@ -1,0 +1,9 @@
+Bloom & Prosper 0.2.0.31 · 16.12.2026 · Windows x64 · Godot 4.5.1 Mono
+Spielcode 520b70a3eef94e7580185c5e761e0120e6a17381dc76e9f89f779e87d11c8925
+Godot-Client aus dem Projekt · --tal-check --tal-welt · 1600 × 900 · OpenGL Compatibility · Exit 0
+Automatisierte Eingabe. Eigene Ergänzung zu Verbund-Windows.txt, kein erneuter Paketexport.
+
+OK WELTMENÜ · Flächen 1600 × 900 · 21 Objektarten, 46 Handgriffe, davon 11 gesperrt mit Grund · drei Bildlagen, große Schrift, kleines HUD · Rechtsklick, Erklärung, Trinken in 27,3 min
+OK WELTMARKE · Menükarte und Navigation decken die Marke ab, mit Werkzeug bleibt sie ein Schild · 6 Äpfel über die Marke am Baum gepflückt · Lager 0 → 6
+OK PERSONEN · Figur per Rechts- und Linksklick, Namensschild nur im Auswahlmodus, am Fachmarkt aus vier Blickrichtungen 3-mal Beschriftung und 1-mal Schaltfläche, Folgen, Ausruhen und Wohnhaus von Hanna
+OK PAUSE · Sitzplatz der Gartenterrasse · Hüfte 0,54 m über dem Pflaster, Stiefel auf dem Pflaster, Blick zum Tisch, Nahansicht und Namensschild am Stuhl · Müdigkeit 100 → 90 % in 34 min

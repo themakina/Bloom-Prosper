@@ -15,7 +15,6 @@ public partial class Hud
     static readonly string[] guideTabs=["Anleitung","Lernwege","Begriffe","Unterstützung","Wissen","Hofrat"];
     string ContextTopic(){
         string? named=App.Target?.Kind;
-        if(App.Panel=="ledger"&&reviewTab==ChainTab)return "chain";
         if(App.Panel is "info" or "context"&&F.Tiles.Find(t=>t.Id==App.Selected) is {} plot)
             return plot.Crop==""?"sow":plot.Ready?"harvest":S.Water.Need(plot)>0?"water":plot.Weed?"weed":"book";
         return App.Panel switch{
@@ -30,8 +29,8 @@ public partial class Hud
             "nature"=>"nature","morning"=>"morning","jobs" or "route"=>"work","zones"=>"zones","supply"=>"inventory","garden"=>"garden","seeds"=>"sow",
             "station"=>"pump","waterplan"=>"water","farm"=>"work","day"=>"rest","profiles"=>"saving",
             "village"=>"village","land"=>"land","terrain"=>"earth","flock"=>"coop",
-            "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book",
-            "preserves"=>"kitchen","ledger"=>reviewTab switch{1=>"history",2=>"night",3=>"bank",4=>"trial",5=>"chronicle",EnterpriseTab=>"enterprise",_=>"history"},
+            "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book","seedbank"=>"breeding",
+            "preserves"=>"kitchen","ledger"=>reviewTab switch{1=>"history",2=>"night",3=>"bank",4=>"trial",ChronicleTab=>"chronicle",ChainTab=>"chain",EnterpriseTab=>"enterprise",_=>"history"},
             "freight"=>routePage switch{1 or 9=>"cool",2 or 8=>"stock",3=>"slips",4=>"buyers",5=>"recycle",6=>"plans",7=>"dispatch",_=>"routes"},
             "inbox"=>"post","paper"=>"paper",
             "help"=>"basics","context" or "info"=>named switch{
@@ -160,7 +159,7 @@ public partial class Hud
     void GuideRibbon(){
         if(App.MustChoose||App.Field.Visible||App.Photo)return;
         var h=V.HelpState;
-        if(App.Panel is "graphics" or "profiles" or "shop" or "desk" or "flock" or "fishery" or "preserves" or "catalog" or "freight" or "flora" or "farm" or "day" or "village" or "ledger" or "help" or "options"){
+        if(App.Panel is "graphics" or "profiles" or "shop" or "desk" or "flock" or "fishery" or "preserves" or "catalog" or "freight" or "flora" or "seedbank" or "farm" or "day" or "village" or "ledger" or "help" or "options"){
             var k=ContextTopic();
             if(App.NoteTime<=0){
                 string captionText=pinText!=""?pinText:ShortContext(k);

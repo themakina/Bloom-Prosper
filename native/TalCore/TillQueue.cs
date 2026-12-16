@@ -90,6 +90,21 @@ public sealed partial class Valley
         shop.Capital+=due;a.Wallet-=due;
         g.Stop++;g.Served=g.Waited=0;a.Rest=0;LeaveLine(a.Id);Revision++;
     }
+    // Erst nach der letzten Angebotsprüfung aufrufen. Ein Spielstand darf
+    // zwischen Zusage und nächstem Zeitschritt keinen zweiten Platz belegen.
+    void ArrangeHandover(Agent a,TaskOrder meeting){
+        if(GuestOf(a.Id) is {} guest)EndGuestVisit(guest);
+        a.Rest=0;a.Jobs.Clear();a.Road.Clear();
+        a.Jobs.Add(meeting);
+    }
+    void EndGuestVisit(HallGuest guest){
+        var shop=S.Retail!;
+        var guests=shop.Guests!;
+        guests.Remove(guest);
+        if(guests.Count==0)shop.Guests=null;
+        LeaveLine(guest.Who);
+        Revision++;
+    }
     void HallTick(double dt){
         if(S.Retail is not {} shop||shop.Guests==null&&shop.Line==null&&!PlayerQueues)return;
         if(shop.Guests is {} guests){
@@ -98,14 +113,13 @@ public sealed partial class Valley
                 // A handover at the farm or at the door comes first. The basket stays in the hall.
                 bool called=a.Jobs.Count>0&&a.Jobs[0].Tool!="visit";
                 if(called||g.Leaving&&a.Next==null&&a.Jobs.Count==0&&a.At==Residence(a.Id).Door){
-                    guests.RemoveAt(i);LeaveLine(g.Who);Revision++;continue;
+                    EndGuestVisit(g);continue;
                 }
                 if(g.Paying||g.Leaving||a.Next!=null||a.Jobs.Count>0||a.At!=Hall.Bay(g.Wanted[g.Stop]).Access)continue;
                 TakeFromRack(a,g,g.Wanted[g.Stop]);
                 if(++g.Stop==g.Wanted.Length&&g.Basket.Count==0)g.Stop++;
                 a.Rest=RackSeconds;Revision++;
             }
-            if(guests.Count==0)shop.Guests=null;
         }
         // Whoever walks off, pays or is called away gives up the place. The next customer moves up.
         if(shop.Line is {} leaving)

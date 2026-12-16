@@ -14,9 +14,12 @@ public partial class Main
     }
     internal void GuidanceChanged()=>dirty=true;
     internal void UpdateGuidance(Action edit){edit();GuidanceChanged();}
-    void Chime(){
-        if(Sound&&!Desk.Quiet&&!Testing&&V.S.Guide?.Chime!=false)Audio.Click();
+    // A refused action, a warning, a discovery or distinction and plain news each have their own short signal.
+    void Chime(BulletinKind kind,bool refused=false){
+        if(Sound&&!Desk.Quiet&&!Testing&&V.S.Guide?.Chime!=false)Audio.Signal(Tone(kind,refused));
     }
+    internal static string Tone(BulletinKind kind,bool refused=false)=>refused?"deny":kind switch{
+        BulletinKind.Warning=>"warn",BulletinKind.Discovery or BulletinKind.Honour=>"done",_=>"notice"};
     internal void Report(string text,bool warning,int id){
         if(!loaded)return;
         if(!warning&&(text.StartsWith("Bezahlt ·")||text.Contains("am Fachmarkt.")||text.StartsWith("Einkauf eingelagert")||text.Contains("Stück verladen ·")||
@@ -25,11 +28,11 @@ public partial class Main
             V.AddNotice(text,BulletinKind.Market,V.Market.Id,"supplies");return;
         }
         // Eigene Aufträge und abgelehnte Klicks standen schon in der Einblendung. Ungelesen bleibt nur, was neu dazukommt.
-        if(V.AddNotice(text,warning?BulletinKind.Warning:BulletinKind.Farm,id,read:true)&&warning)Chime();
+        if(V.AddNotice(text,warning?BulletinKind.Warning:BulletinKind.Farm,id,read:true)&&warning)Chime(BulletinKind.Warning,true);
     }
     void ObserveHof(){
         if(V.Observe() is not {} item)return;
-        Ui.Announce(item);Chime();
+        Ui.Announce(item);Chime(item.Kind);
     }
     internal void Inspect(int id,bool focus){
         if(V.By(id) is not {} b){Tell("Dieses Objekt ist nicht mehr vorhanden.");return;}
