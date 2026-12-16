@@ -26,8 +26,8 @@ internal static class FruitFinish
             return vec3(.81,.929,1.)*bead*(.041+.62*flash)*(.19+.81*bp_light.w);
         }
         float dew_amount(){
-            float dawn=(1.-smoothstep(.1,.39,bp_light.y))*smoothstep(-.09,.12,bp_light.y);
-            return clamp(max(bp_weather.x*.65,bp_weather.y)+.34*dawn,0.,1.);
+            float film=bp_air.y*bp_air.y;
+            return max(max(film,bp_weather.y),bp_air.x)*(1.-bp_air.z)*(1.-bp_weather.z);
         }
 
         """;

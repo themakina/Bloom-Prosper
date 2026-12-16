@@ -50,7 +50,8 @@ internal sealed class VisualSettings
         [2,2,2,2,2,2,1,2,1,1,0,1, 2,2,2,2,2,2,2,2,1,1,0,0, 3,1,0,1,1,2],
         [3,3,3,3,3,3,2,2,1,1,0,1, 3,3,3,3,3,3,3,3,1,1,0,0, 4,3,2,2,2,3],
         [2,3,2,2,3,3,2,2,1,1,0,1, 2,3,3,2,2,3,3,2,1,1,0,0, 4,2,1,2,2,3],
-        [3,3,3,3,3,3,2,3,1,1,0,1, 3,3,3,3,3,3,3,3,1,1,0,0, 4,3,2,2,2,3]
+        // Native GL depth is required for contact shadows and canopy rays.
+        [3,3,3,3,3,3,2,RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility"?2:3,1,1,0,1, 3,3,3,3,3,3,3,3,1,1,0,0, 4,3,2,2,2,3]
     ];
     internal static string Hint(Key key)=>key switch{
         Key.Scale=>"In Compatibility benötigen Tiefenschärfe, zusätzliche Kontaktschatten und lokale Lichtstrahlen 100 %.",

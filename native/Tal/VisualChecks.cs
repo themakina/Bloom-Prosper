@@ -36,6 +36,7 @@ public partial class Main
                 "Texturfilter");
             Must(World.LocalLight==(VisualSettings.Forward&&Graphics[VisualSettings.Key.Indirect]>0),"Raumlicht und Renderpfad");
             Must(GetViewport().Msaa3D==(Viewport.Msaa)Graphics[VisualSettings.Key.Samples],"Kantenglättung");
+            if(level==5)Must(World.DepthPass,"Ultra+ ohne Tiefenauswertung");
             Must(World.DepthPass==(level!=0&&!Graphics.ScaledGl),"Profil und Tiefenkopie "+level);
             Must(ValleyStore.Encode(V).SequenceEqual(before),"Grafik änderte den Hof");
         }

@@ -59,10 +59,12 @@ public static partial class Architecture
         void fragment(){
             float above=max(0.,dot(NORMAL,VIEW_MATRIX[1].xyz));
             float outdoors=open_air(place);
-            float wet=bp_weather.x*(.19+.81*above);
+            vec4 climate=climate_at(place.xz);
+            float film_water=retained_water(climate,bp_air.y);
+            float wet=film_water*(.19+.81*above);
             float run=bp_weather.y*(1.-above)*.24;
             wet=clamp(wet+run,0.,1.);
-            float film=outdoors*bp_weather.z*smoothstep(.51,.85,above);
+            float film=outdoors*max(bp_weather.z,bp_air.z*.51)*smoothstep(.51,.85,above);
             vec2 uv=UV;
             // Keep courses continuous. Break repetition only on large floor pours.
             if(paving_slab&&above>.7){
@@ -76,7 +78,7 @@ public static partial class Architecture
             uv+=view_t*(height-.49)*.0065*(1.-smoothstep(6.,15.,length(VERTEX)));
             float joint=1.-smoothstep(.14,.49,height);
             float shade=texture(layer_occlusion,uv).r;
-            wet=clamp(wet+bp_weather.x*joint*.4,0.,1.);
+            wet=clamp(wet+film_water*joint*.4,0.,1.);
             AO=shade;
             #endif
             vec3 texel=texture(layer_colour,uv).rgb;
@@ -97,10 +99,20 @@ public static partial class Architecture
                 body*=.88+.12*smoothstep(.01,.53,height);
             }
             if(slate){
-                float fleck=.47+.27*sin(place.x*19.+place.y*43.)+.26*sin(place.y*28.-place.z*25.);
-                float lichen=smoothstep(.67,.91,.34*fleck+.39*joint+.29*rough+.22*history.r);
-                body=mix(body,vec3(.579,.623,.314)*grain,.71*lichen);
-                rough+=.18*lichen;
+                // Moss persists in the actual slate relief. Offset the second
+                // mineral sample in metres so the colonies span several courses.
+                vec2 patch_uv=place.xz*.381+place.y*vec2(.09,.17)+.031*(xy-.5);
+                float substrate=texture(layer_relief,patch_uv.yx).r;
+                float speck=texture(layer_colour,patch_uv*4.3).g;
+                float worn=.24*history.r+.12*climate.r+.096*climate.b;
+                float split=.41*(1.-substrate)+.16*rough+.39*joint+.19*(1.-shade);
+                float moss=smoothstep(.65,.834,split+worn+.28*(speck-.5));
+                float lace=abs(.31*substrate+.18*rough+.24*speck+.22*grain.r+.12*height-.65);
+                float lichen=(1.-smoothstep(.008,.046,lace))*smoothstep(.12,.33,worn+.16*(1.-substrate));
+                body=mix(body,vec3(.651,.632,.372)*(.71+.49*speck),lichen*.72);
+                body=mix(body,vec3(.278,.349,.124)*(.64+.84*grain.g),moss*.87);
+                wet=clamp(wet+.21*film_water*moss,0.,1.);
+                rough+=.17*moss+.11*lichen;
             }
             #endif
             #ifdef TIMBER
@@ -115,7 +127,7 @@ public static partial class Architecture
                 body=mix(body,vec3(dot(body,vec3(.33,.51,.16)))*vec3(1.13,1.06,.96),open_grain*.41);
                 rough=mix(rough,texture(patina_rough,old_uv).r,open_grain);
                 xy=mix(xy,texture(patina_normal,old_uv).rg,open_grain);
-                wet=clamp(wet+.39*footing*bp_weather.x*(1.-fib.g),0.,1.);
+                wet=clamp(wet+.39*footing*film_water*(1.-fib.g),0.,1.);
             }
             #endif
             // Pigment fades in direct light. At ground level deposits and
@@ -173,10 +185,14 @@ public static partial class Architecture
         void fragment(){
             if(!FRONT_FACING)NORMAL=-NORMAL;
             float falling=bp_weather.y;
-            float rain=max(falling,.78*smoothstep(.43,.91,bp_weather.x))*(1.-smoothstep(8.,27.,length(VERTEX)));
+            vec4 climate=climate_at(point.xz);
+            float residue=retained_water(climate,bp_air.y);
+            float drops=max(bp_air.x,.93*smoothstep(.34,.91,residue));
+            float rain=max(falling,drops)*(1.-bp_air.z)*(1.-smoothstep(10.,31.,length(VERTEX)));
             vec2 curvature=UV*2.-1.;
             float slope=grain(floor(MODEL_MATRIX[3].xz));
-            vec2 bow=curvature*(.021+.019*slope);
+            float sheet=grain(floor(pane*vec2(.96,.57)));
+            vec2 bow=curvature*(.029+.026*slope)+vec2(.005,-.004)*(sheet-.5);
             NORMAL=normalize(NORMAL+TANGENT*bow.x+BINORMAL*bow.y);
             float drop=0.;
             if(rain>.01){
@@ -248,7 +264,8 @@ public static partial class Architecture
             // direct sunlight. Rain on the exterior washes away superficial dust.
             vec2 border=min(UV,vec2(1.)-UV);
             float seal=1.-smoothstep(.0,.117,min(border.x,border.y));
-            float condensation=seal*clamp(bp_weather.x*(1.-bp_light.w*.76)+.48*bp_weather.z,0.,1.);
+            float cooling=max(bp_air.z,bp_air.x*(.53+.47*climate.r));
+            float condensation=seal*clamp(cooling+residue*(1.-bp_light.w*.77)+.48*bp_weather.z,0.,1.);
             float marks=grain(floor(pane*73.));
             float stain=clamp(history.r*(.115+.28*seal)*marks+.081*history.g,0.,.39)*(1.-.76*falling);
             vec3 ink=mix(wall,glass,reflectance);
@@ -262,7 +279,9 @@ public static partial class Architecture
             ink=mix(ink,vec3(.366,.299,.202),stain);
             ink=mix(ink,vec3(.66,.728,.712),.34*condensation);
             ALBEDO=OUTPUT_IS_SRGB?ink:pow(max(ink,vec3(.002)),vec3(2.2));
-            EMISSION=lit+glass*(.041+.26*drop)*bp_light.w+gleam*(.13+.92*drop)*bp_light.w;
+            float sunward=bp_light.w*(1.-.91*bp_weather.w)*step(.5,bp_reflections);
+            vec3 radiance=glass*(.086+.26*drop+.24*reflectance)*bp_light.w+gleam*(.27+.92*drop)*sunward;
+            EMISSION=lit+(OUTPUT_IS_SRGB?radiance:pow(max(radiance,vec3(0.)),vec3(2.2)));
             SPECULAR=.385;
             ROUGHNESS=.127+.072*drop+.24*condensation+.41*stain;
             // THROUGH
@@ -300,8 +319,9 @@ public static partial class Architecture
             float rain=bp_weather.y;
             float trickle=sin(93.*sheet.x+1.23*sin(19.*surface_pos.y));
             float bead=smoothstep(.83,1.,trickle)*smoothstep(-.4,.51,sin(surface_pos.y*8.+bands+bp_wind.w*2.7));
-            float wet=outdoors*clamp(bp_weather.x*(.27+.73*top)+rain*(.23+bead*.51),0.,1.);
-            float frost=outdoors*bp_weather.z*smoothstep(.56,.94,top);
+            float film=retained_water(climate_at((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xz),bp_air.y);
+            float wet=outdoors*clamp(film*(.27+.73*top)+rain*(.23+bead*.51),0.,1.);
+            float frost=outdoors*max(bp_weather.z,.54*bp_air.z)*smoothstep(.56,.94,top);
             vec3 base=COLOR.rgb*(.985+scuffs+.028*bands-.14*grime-.068*wet);
             float age=detail_weight(length(VERTEX));
             float exposure=clamp(.13+.32*history.r+.76*history.a+.16*history.b,0.,1.);
@@ -356,7 +376,7 @@ public static partial class Architecture
         }
         if(type is Coat.Glass or Coat.Pane){
             var shader=type==Coat.Pane?(glazing??=new Shader{Code="#define INTERIOR\n"+WindowCode}):
-                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=.102+.34*f+.25*drop+.16*condensation+.18*stain+.083*seal+.22*gleam.r*bp_light.w;")};
+                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=clamp(.092+.38*f+.35*drop+.21*condensation+.14*stain+.091*seal+(.46*gleam.r+.136*sky)*bp_light.w*step(.5,bp_reflections),.078,.85);")};
             var pane=new ShaderMaterial{Shader=shader,ResourceName=type==Coat.Glass?"Klarglas":"Fenster"};
             SurfaceHistory.Bind(pane);
             GardenReflection.Bind(pane);
@@ -372,13 +392,13 @@ public static partial class Architecture
         if(type==Coat.Stoneware)return materials[type]=new ShaderMaterial{
             ResourceName="Glasierte Keramik",Shader=new Shader{Code="""
                 shader_type spatial;
-                global uniform vec4 bp_weather;
+                global uniform vec4 bp_air;
                 """+WeatherView.TradeRoof+"""
                 varying float rings;
                 void vertex(){ rings=sin(VERTEX.y*142.); }
                 void fragment(){
                     float top=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
-                    float film=open_air((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz)*bp_weather.x*(.22+.78*top);
+                    float film=open_air((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz)*bp_air.y*(.22+.78*top);
                     vec3 body=COLOR.rgb*(.972+.016*rings-.041*film);
                     ALBEDO=OUTPUT_IS_SRGB?body:pow(max(body,vec3(0.)),vec3(2.2));
                     SPECULAR=.34+.071*film;

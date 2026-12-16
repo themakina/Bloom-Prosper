@@ -9,13 +9,14 @@ public static partial class Architecture
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
         """+WindField.Code+SurfaceSet.Detail+LeafPrint.Code+"""
+        global uniform vec4 bp_air;
         varying vec3 point;
         void vertex(){
             point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
             float moving=smoothstep(.05,1.,mod(UV.y,2.));
             vec2 air=breeze(point,.12,surroundings(point.xz).r);
             vec3 offset=vec3(air.x,0.,air.y)*.009;
-            offset.y-=bp_weather.x*.003;
+            offset.y-=bp_air.y*.003;
             VERTEX+=transpose(mat3(MODEL_MATRIX))*offset*moving;
         }
         void fragment(){
@@ -27,7 +28,7 @@ public static partial class Architecture
             float vein=sin((t-rim*.19-rim*rim*.07)*46.);
             float warp=sin(UV.x*23./(.38+t));
             float closeup=1.-smoothstep(3.,12.,length(VERTEX));
-            float frost=bp_weather.z*smoothstep(.25,.93,dot(NORMAL,VIEW_MATRIX[1].xyz));
+            float frost=max(bp_weather.z,bp_air.z*.51)*smoothstep(.25,.93,dot(NORMAL,VIEW_MATRIX[1].xyz));
             vec3 c=COLOR.rgb*(.79+.23*t+.045*rim);
             c*=1.+closeup*mix(.14*spine+.062*vein,.052*warp,petal);
             float wax=0.;
@@ -37,7 +38,7 @@ public static partial class Architecture
         }
         c=mix(c,vec3(.79,.84,.85),frost*.84);
             ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
-            ROUGHNESS=.67+.46*wax-.27*bp_weather.x;
+            ROUGHNESS=.67+.46*wax-.27*max(bp_air.y,bp_air.x);
             BACKLIGHT=ALBEDO*(.27+.23*petal+.119*thickness);
         }
         """;
@@ -45,6 +46,7 @@ public static partial class Architecture
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
         global uniform vec4 bp_weather;
+        global uniform vec4 bp_air;
         uniform sampler2D weave_colour : filter_linear_mipmap_anisotropic, repeat_enable;
         uniform sampler2D weave_normal : filter_linear_mipmap,repeat_enable;
         uniform sampler2D weave_rough : filter_linear_mipmap,repeat_enable;
@@ -57,7 +59,7 @@ public static partial class Architecture
             float visible=1.-smoothstep(.45,2.4,length(fwidth(thread)));
             float jacquard=sin(thread.x)*cos(thread.y)*visible;
             float fade=sin(dot(p,vec3(21.,37.,23.)))*.011;
-            float wet=bp_weather.x;
+            float wet=bp_air.y;
             vec3 body=COLOR.rgb*(1.+.094*jacquard+fade-.16*wet);
             vec2 cloth=vec2(p.x+p.y*.85,p.z+p.y*.76)*3.78;
             float close=detail_weight(length(VERTEX));

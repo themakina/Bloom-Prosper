@@ -15,6 +15,7 @@ public partial class WorldView
     internal bool LocalLight=>env.SsilEnabled;
     internal bool Photograph;
     readonly LensPass lens=new();
+    readonly BloomAtmosphere gardenAir=new();
 
     internal void ApplyVisuals(VisualSettings settings)
     {
@@ -104,21 +105,22 @@ public partial class WorldView
         float gold=Math.Max(sky.Amber,.69f*shoulder*sky.Day)*(1-.79f*overcast);
         sun.Rotation=sky.Angles;
         float moisture=weather.Wet(v.S.Water.OpenGround*.01f);
-        float evaporation=Mathf.SmoothStep(.47f,.9f,moisture)*Mathf.SmoothStep(4.5f,6.8f,hour)*
+        var air=gardenAir.Update(v,hour,sky.Height,weather.Wet(0),overcast);
+        float evaporation=Math.Max(air.W,Mathf.SmoothStep(.47f,.9f,moisture))*Mathf.SmoothStep(4.5f,6.8f,hour)*
             (1-Mathf.SmoothStep(7.5f,10f,hour))*(v.F.Season==3?0:1);
-        float haze=Math.Max(sky.Morning*(.22f+.78f*moisture),evaporation*.64f)*(1-overcast);
+        float haze=Math.Max(sky.Morning*(.19f+.32f*moisture+.49f*air.W),evaporation*.76f)*(1-overcast);
         // Exposure is driven by the same sky as the lights. Keep windows and
         // wet reflections from blooming while retaining a cool fill at dusk.
         env.TonemapMode=Godot.Environment.ToneMapper.Filmic;
         env.TonemapWhite=4.4f;
         env.TonemapExposure=1.085f+.137f*overcast+.113f*sky.BlueHour+.068f*gold;
-        sun.LightEnergy=sky.Beam(overcast)*(1-.1f*haze)*(1+(.435f+.144f*gold)*day*(1-overcast));
-        sun.LightColor=new Color("ffefd8").Lerp(new Color("ffba71"),gold)
+        sun.LightEnergy=sky.Beam(overcast)*(1-.1f*haze)*(1+(.566f+.214f*gold)*day*(1-overcast));
+        sun.LightColor=new Color("ffefd8").Lerp(new Color("ffc278"),gold)
             .Lerp(new Color("e2ecff"),overcast*.74f).Lerp(new Color("91b9ff"),sky.Moon);
         sun.ShadowEnabled=sun.LightEnergy>.022f&&(lightQuality!=0||sky.Moon<.2f);
         sun.ShadowOpacity=.96f-.34f*overcast;
         // A cool hemispherical fill preserves the difference between lit and shaded walls.
-        env.AmbientLightEnergy=.24f+.137f*day-.005f*gold+.324f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
+        env.AmbientLightEnergy=.24f+.162f*day-.015f*gold+.324f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
         env.AmbientLightColor=new Color("819fcd").Lerp(new Color("c7dcf3"),day)
             .Lerp(new Color("b0b3d3"),sky.BlueHour*.6f).Lerp(new Color("dfd0c3"),.34f*gold);
         env.BackgroundColor=new Color("0d1c39").Lerp(new Color("72b6da"),day)
@@ -135,12 +137,11 @@ public partial class WorldView
         weather.SkyLight(sky,overcast,Eye.Far);
         var d=sky.Direction;
         RenderingServer.GlobalShaderParameterSet("bp_light",new Vector4(d.X,d.Y,d.Z,day));
-        RenderingServer.GlobalShaderParameterSet("bp_weather",new Vector4(weather.Wet(v.S.Water.OpenGround*.01f),
+        RenderingServer.GlobalShaderParameterSet("bp_weather",new Vector4(moisture,
             weather.Rain,v.SnowCover,overcast));
         // Keep cultivar, grass and tree responses aligned with the same weather.
         float wind=v.F.Weather switch{"rain"=>1.19f,"snow"=>.76f,"cloud"=>.66f,"mist"=>.19f,_=>.44f};
         Crops.Breeze(new(wind,Mathf.Round(weather.Rain*10)*.1f,v.F.Season==3?1:0,v.SnowCover));
-        Lanes.Wetness(MathF.Round(weather.Wet(v.S.Water.OpenGround*.01f)*50)*.02f);
         lens.Air(scattering>0?haze*.42f:haze,scattering>0?mist*.42f:mist);
         lens.Frame(Eye,radius,Photograph,dt);
         return day;

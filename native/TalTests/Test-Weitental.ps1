@@ -1,6 +1,6 @@
 ﻿# Optionaler Funktionstest für das entpackte Windows-Spiel. Keine Leistungsmessung.
 [CmdletBinding()]
-param([ValidateRange(1,3600)][int]$TimeoutSeconds = 120, [string]$Referenz29)
+param([ValidateRange(1,3600)][int]$TimeoutSeconds = 120, [string]$Referenz29, [switch]$Grafik)
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
@@ -25,7 +25,7 @@ function Stop-TestGame([Diagnostics.Process]$Game) {
     if (-not $Game.WaitForExit(5000)) { throw "Spielprozess $($Game.Id) konnte nicht beendet werden." }
 }
 
-function Invoke-ValleyCheck([string]$Stage, [string[]]$Expected, [switch]$Resume, [switch]$Altstand) {
+function Invoke-ValleyCheck([string]$Stage, [string[]]$Expected, [switch]$Resume, [switch]$Altstand, [switch]$Render) {
     $log = Join-Path $root ($Stage + '.log')
     $outPath = Join-Path $root ($Stage + '.stdout.txt')
     $errPath = Join-Path $root ($Stage + '.stderr.txt')
@@ -55,6 +55,12 @@ function Invoke-ValleyCheck([string]$Stage, [string[]]$Expected, [switch]$Resume
         $info.EnvironmentVariables['LOCALAPPDATA'] = Join-Path $root 'LocalAppData'
         $info.EnvironmentVariables['BLOOM_TAL_QA'] = $root
         $info.Arguments = '--log-file "' + $log + '" --headless --fixed-fps 60 -- --tal-check --paketlaufzeit'
+        if ($Render) {
+            $info.EnvironmentVariables['BLOOM_TAL_QA'] = Join-Path $root 'Grafikdaten'
+            [void][IO.Directory]::CreateDirectory($info.EnvironmentVariables['BLOOM_TAL_QA'])
+            $info.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden
+            $info.Arguments = '--log-file "' + $log + '" --windowed --resolution 1280x720 --position 4096,4096 --disable-vsync --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 -- --tal-check --paketlaufzeit --tal-grafik'
+        }
         if ($Altstand) { $info.Arguments += ' --alt29' }
         if ($Resume) { $info.Arguments += ' --resume' }
         $outFile = [IO.File]::Create($outPath)
@@ -83,14 +89,15 @@ function Invoke-ValleyCheck([string]$Stage, [string[]]$Expected, [switch]$Resume
     }
 
     if (-not [IO.File]::Exists($log)) { throw "Godot-Protokoll fehlt. $log" }
+    $prefix = if ($Render) { 'OK GRAFIK · ' } else { 'OK WEITENTAL' }
     $markers = 0
     $observed = $null
     foreach ($path in @($log, $outPath, $errPath)) {
         foreach ($line in [IO.File]::ReadLines($path, [Text.Encoding]::UTF8)) {
-            if ($line -match '^\s*(?:FEHLER\b|(?:SCRIPT )?ERROR:|Unhandled exception)') {
+            if ($line -match '^\s*(?:FEHLER\b|(?:(?:SCRIPT|SHADER) )?ERROR:|Unhandled exception)') {
                 throw "Fehler im Protokoll. $path"
             }
-            if ($path -eq $log -and $line.StartsWith('OK WEITENTAL', [StringComparison]::Ordinal)) {
+            if ($path -eq $log -and $line.StartsWith($prefix, [StringComparison]::Ordinal)) {
                 # Godot uses the local decimal separator when printing the amount.
                 if ([Array]::IndexOf($Expected, $line) -lt 0) {
                     throw "Unerwartete Abschlussmeldung. $log"
@@ -104,7 +111,16 @@ function Invoke-ValleyCheck([string]$Stage, [string[]]$Expected, [switch]$Resume
     $runtime = @([IO.File]::ReadAllLines($log, [Text.Encoding]::UTF8) | Where-Object { $_ -like 'OK PAKETLAUFZEIT · *' })
     if ($runtime.Count -ne 1) { throw "Paketlaufzeit nicht bestätigt. $log" }
     Write-Output $runtime[0]
-    if (-not $Resume -and -not $Altstand) {
+    if ($Render) {
+        $records = [IO.File]::ReadAllLines($log, [Text.Encoding]::UTF8)
+        foreach ($name in @('BLOOM ATMOSPHERE','TIEFENPUFFER','BODENKARTEN')) {
+            if (@($records | Where-Object { $_ -like "OK $name · *" }).Count -ne 1) {
+                throw "Grafiknachweis $name fehlt oder ist doppelt. $log"
+            }
+        }
+        if (-not ($records -match 'OpenGL .*Compatibility')) { throw "Compatibility fehlt. $log" }
+    }
+    elseif (-not $Resume -and -not $Altstand) {
         $required = @('ABSATZWEGE', 'ÜBERBLICK', 'GEBOTE', 'KOMPOST', 'PLANBUCH', 'FRISCHE')
         $lines = [IO.File]::ReadAllLines($log, [Text.Encoding]::UTF8)
         foreach ($name in $required) {
@@ -132,6 +148,9 @@ Invoke-ValleyCheck 'Neustart' @(
 ) -Resume
 Write-Output 'Beide Funktionstests erfolgreich.'
 
+if ($Grafik) {
+    Invoke-ValleyCheck 'Grafik' 'OK GRAFIK · 6 Profile · 30 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON' -Render
+}
 if ($Referenz29) {
     $old = Join-Path $root 'Altstand'
     $slots = Join-Path $old 'isolated'

@@ -33,13 +33,14 @@ internal sealed class LensPass
         bool colourOnly=cfg.ScaledGl;
         useFocus=!colourOnly&&cfg[Choice.Focus]!=0;
         useMotion=cfg[Choice.Motion]!=0;
-        airQuality=colourOnly||cfg[Choice.Fog]==0?0:cfg[Choice.Lighting];
+        airQuality=colourOnly||cfg[Choice.Fog]==0?0:cfg[Choice.Lighting]+(cfg.Profile==5&&cfg[Choice.Lighting]==3?1:0);
         bool enabled=airQuality>0||!colourOnly&&cfg[Choice.Occlusion]>0||cfg[Choice.Grade]>0||useFocus||useMotion;
         if(!enabled&&quad==null)return;
         Shader shader=colourOnly?(colourFilter??=new Shader{Code="#define COLOUR_ONLY\n"+Code}):(filter??=new Shader{Code=Code});
         if(quad==null){
             material=new(){Shader=shader,RenderPriority=-126};
-            GardenReflection.Bind(material);
+            GardenReflection.BindRays(material);
+            BloomAtmosphere.Bind(material);
             material.SetShaderParameter("haze_map",WeatherView.CloudNoise);
             quad=new(){
                 Mesh=new QuadMesh{Size=new Vector2(2,2),FlipFaces=true},
@@ -51,7 +52,8 @@ internal sealed class LensPass
         }
         if(material!.Shader!=shader){
             material.Shader=shader;
-            GardenReflection.Bind(material);
+            GardenReflection.BindRays(material);
+            BloomAtmosphere.Bind(material);
             material.SetShaderParameter("haze_map",WeatherView.CloudNoise);
             layer=new(-1,-1,-1);
         }
@@ -86,10 +88,9 @@ internal sealed class LensPass
         #ifndef COLOUR_ONLY
         uniform sampler2D zbuffer : hint_depth_texture, filter_nearest, repeat_disable;
         #endif
-        global uniform vec4 bp_light;
-        global uniform vec4 bp_weather;
-        global uniform vec4 bp_wind;
-        uniform sampler2D neighbours : repeat_disable, filter_linear;
+        """+"\n"+WindField.Code+"\n"+BloomAtmosphere.Code+"""
+        global uniform float bp_reflections;
+        uniform sampler2D light_field : repeat_disable, filter_linear;
         uniform sampler2D haze_map : repeat_enable, filter_linear;
         uniform vec3 aerosol;
         uniform int ao_level;
@@ -109,18 +110,6 @@ internal sealed class LensPass
         void fragment(){
             vec2 uv=SCREEN_UV;
             vec3 c=textureLod(scene,uv,0.).rgb;
-            // Recover fine stems and grain after MSAA and render scaling. Limit the
-            // luminance correction near silhouettes, moving edges and bright glass.
-            if(grade>0&&bp_detail>.5&&dot(motion,motion)<.0000019){
-                vec2 dx=vec2(1./VIEWPORT_SIZE.x,0.);
-                vec2 dy=vec2(0.,1./VIEWPORT_SIZE.y);
-                vec3 around=.25*(textureLod(scene,uv+dx,0.).rgb+textureLod(scene,uv-dx,0.).rgb+
-                    textureLod(scene,uv+dy,0.).rgb+textureLod(scene,uv-dy,0.).rgb);
-                float y=dot(c,vec3(.21,.72,.07));
-                float diff=y-dot(around,vec3(.21,.72,.07));
-                float gain=(.29+.113*bp_detail)*(1.-smoothstep(.064,.31,abs(diff)));
-                c*=1.+clamp(diff*gain/max(.105,y),-.113,.134);
-            }
             #ifndef COLOUR_ONLY
             vec3 p=unproject(uv,textureLod(zbuffer,uv,0.).x,INV_PROJECTION_MATRIX);
             float depth=-p.z;
@@ -186,46 +175,63 @@ internal sealed class LensPass
                     c*=1.-vec3(.266,.244,.208)*shadow*(OUTPUT_IS_SRGB?1.:1.76);
                 }
             }
-            // Integrate light through a shallow layer of humid air. Buildings
-            // and trees above the solar ray break it up at garden scale.
-            if(aerosol.x>.01&&depth>3.){
+            // Integrate through a shallow layer measured from the actual terrain.
+            if(aerosol.x>.01&&depth>1.){
                 vec3 ray=mat3(INV_VIEW_MATRIX)*normalize(p);
                 vec3 eye=INV_VIEW_MATRIX[3].xyz;
-                float reach=min(length(p),41.);
-                float height=mix(3.2,6.7,aerosol.y);
-                if(min(eye.y,eye.y+ray.y*reach)<height){
-                    vec2 drift=bp_wind.xy*(.037+.013*bp_wind.z)*bp_wind.w;
-                    float fog=0.,sunlit=0.;
-                    int steps=aerosol.z>1.5?6:3;
-                    for(int i=0;i<6;i++){
-                        if(i==steps)break;
-                        vec3 at=eye+ray*(reach*(float(i)+.51)/float(steps));
-                        float layer=(1.-smoothstep(.15,height,at.y))*smoothstep(-2.,-.3,at.y);
-                        if(layer<.014)continue;
-                        vec2 field=textureLod(haze_map,(at.xz-drift)*.045,0.).rg;
-                        float particles=layer*mix(.17,1.,smoothstep(.29,.71,.67*field.x+.33*field.y));
-                        float exposed=1.;
-                        if(aerosol.z>1.5&&bp_light.y>.036&&bp_weather.w<.71){
-                            for(int j=0;j<3;j++){
-                                vec3 beam=at+bp_light.xyz*(1.12+float(j)*2.12);
-                                if(max(abs(beam.x),abs(beam.z))>=36.)break;
-                                float block=textureLod(neighbours,beam.xz/72.+.5,0.).a*20.-4.;
-                                exposed*=smoothstep(-.53,.61,beam.y-block);
+                float reach=min(length(p),46.);
+                float height=mix(3.65,7.3,aerosol.y);
+                vec2 drift=bp_wind.xy*(.037+.013*bp_wind.z)*bp_wind.w;
+                float fog=0.,sunlit=0.;
+                bool shadowed=aerosol.z>1.5&&bp_reflections>=1.5&&bp_light.y>.036&&bp_weather.w<.71;
+                int steps=aerosol.z>3.5?11:(aerosol.z>1.5?6:3);
+                int taps=aerosol.z>3.5?6:3;
+                float cell=reach/float(steps);
+                for(int i=0;i<11;i++){
+                    if(i==steps)break;
+                    vec3 at=eye+ray*(cell*(float(i)+.51));
+                    vec4 climate=climate_at(at.xz);
+                    float above=at.y-(climate.a*20.-4.);
+                    float layer=(1.-smoothstep(.06,height,above))*smoothstep(-.54,-.02,above);
+                    if(layer<.014)continue;
+                    vec2 field=textureLod(haze_map,(at.xz-drift)*.045,0.).rg;
+                    float particles=layer*mix(.24,1.,smoothstep(.29,.71,.67*field.x+.33*field.y));
+                    particles*=.49+.58*climate.r+.44*climate.b+.25*bp_air.w;
+                    float exposed=1.;
+                    if(shadowed){
+                        // Match the travelling wind front used by the leaf vertices.
+                        vec2 swing=breeze(at,.24,.53*climate.b)*.117;
+                        for(int j=0;j<6;j++){
+                            if(j==taps)break;
+                            float t=(float(j)+.48)*7.8/float(taps);
+                            vec3 beam=at+bp_light.xyz*t;
+                            if(max(abs(beam.x),abs(beam.z))>=35.9)break;
+                            vec2 pos=beam.xz/72.+.5;
+                            float roof=textureLod(light_field,pos,0.).a*20.-4.;
+                            exposed*=smoothstep(-.24,.31,beam.y-roof);
+                            if(exposed<.02)break;
+                            vec3 leaves=textureLod(light_field,pos-swing/72.,0.).rgb;
+                            if(leaves.b>.03){
+                                vec2 bounds=leaves.rg*(20./leaves.b)-4.;
+                                float limb=smoothstep(bounds.y-.26,bounds.y+.22,beam.y)
+                                    *(1.-smoothstep(bounds.x-.14,bounds.x+.28,beam.y));
+                                float gap=textureLod(haze_map,(beam.xz-swing)*.71,0.).g;
+                                exposed*=1.-limb*leaves.b*mix(.39,.96,smoothstep(.32,.68,gap));
                             }
                         }
-                        fog+=particles;
-                        sunlit+=particles*exposed;
                     }
-                    vec3 cool=vec3(.586,.672,.736)*mix(.19,1.,bp_light.w);
-                    float glint=pow(max(0.,dot(ray,bp_light.xyz)),4.);
-                    float gain=bp_light.w*(1.-bp_weather.w)*(.43+.83*glint);
-                    vec3 gold=vec3(.991,.773,.531)*gain;
-                    float len=reach*aerosol.x/float(steps);
-                    if(!OUTPUT_IS_SRGB){cool*=cool;gold*=gold;}
-                    float scattered=sunlit*len;
-                float shafts=smoothstep(.04,.44,1.-bp_light.y)*smoothstep(.02,.18,bp_light.y);
-                c=mix(c,cool,min(.24,fog*len*.016))+gold*min(.32,scattered*(.011+.031*shafts));
+                    fog+=particles;
+                    sunlit+=particles*exposed;
                 }
+                vec3 cool=vec3(.55,.65,.733)*mix(.19,1.,bp_light.w);
+                float glint=pow(max(0.,dot(ray,bp_light.xyz)),4.);
+                float gain=bp_light.w*(1.-bp_weather.w)*(.52+.84*glint);
+                vec3 gold=vec3(1.,.809,.514)*gain;
+                float len=cell*aerosol.x;
+                if(!OUTPUT_IS_SRGB){cool*=cool;gold*=gold;}
+                float shafts=smoothstep(.04,.44,1.-bp_light.y)*smoothstep(.02,.18,bp_light.y);
+                float scatter=sunlit*len*(.009+.038*shafts);
+                c=mix(c,cool,min(.28,1.-exp(-fog*len*.018)))+gold*min(.34,1.-exp(-scatter));
             }
             if(focal_distance>0. && depth>focal_distance*1.22){
                 float blur=smoothstep(focal_distance*1.22,focal_distance*2.7,depth);
@@ -252,20 +258,19 @@ internal sealed class LensPass
                 // Roll the toe smoothly into black and keep overcast scenes diffuse.
                 float sunlit=bp_light.w*(1.-bp_weather.w*.65);
                 float mid=smoothstep(.031,.37,luminance)*(1.-smoothstep(.37,.84,luminance));
-                film+=film*(1.-clamp(film,vec3(0.),vec3(1.)))*(.077-.263*sunlit*(1.-smoothstep(.21,.56,luminance)));
+                film+=film*(1.-clamp(film,vec3(0.),vec3(1.)))*(.094-.211*sunlit*(1.-smoothstep(.21,.56,luminance)));
                 float warm=sunlit*(1.-smoothstep(.23,.72,bp_light.y))*smoothstep(.06,.22,bp_light.y);
                 float plant=smoothstep(.015,.178,c.g-c.b)*smoothstep(.002,.102,c.g-c.r);
                 film*=mix(vec3(1.),vec3(.931,.924,.776),warm);
-                film*=mix(vec3(1.),vec3(.937,.928,.803),plant*sunlit);
-                film+=vec3(.021,.017,.007)*mid*sunlit;
-                film+=vec3(.072,.048,.019)*smoothstep(.38,.72,luminance)*warm;
-                film+=sunlit*(luminance-.43)*.109*smoothstep(.014,.22,luminance);
+                film*=mix(vec3(1.),vec3(.923,.903,.779),plant*sunlit);
+                film-=vec3(.009,.018,.024)*mid*sunlit;
+                film+=vec3(.092,.065,.028)*smoothstep(.433,.739,luminance)*warm;
+                film+=sunlit*(luminance-.44)*.12*smoothstep(.014,.25,luminance);
+                film+=vec3(.066,.054,.03)*sunlit*smoothstep(.51,.714,luminance);
                 film-=max(film-.77,vec3(0.))*.19;
                 film+=vec3(.005,.008,.013)*(1.-smoothstep(.03,.27,luminance));
                 c=mix(c,film,grade==1?.76:1.);
                 if(grade==2)c=mix(vec3(luminance),c,1.075);
-                vec2 d=(uv-.5)*vec2(.96,.81);
-                c*=1.-.075*smoothstep(.07,.38,dot(d,d));
                 if(!OUTPUT_IS_SRGB)c=pow(max(c,vec3(0.)),vec3(2.2));
             }
             ALBEDO=max(c,vec3(0.));

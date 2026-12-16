@@ -55,7 +55,7 @@ internal sealed class SurfaceHistory
     }
     decimal pump,serviced;
 
-    public const string Coat="""
+    public const string Coat=BloomAtmosphere.Code+"""
         uniform sampler2D history_map : filter_nearest, repeat_disable;
         varying flat vec4 history;
         vec4 finish_at(vec2 p){
@@ -63,5 +63,8 @@ internal sealed class SurfaceHistory
             return textureLod(history_map,(p+vec2(36.001))/72.,0.);
         }
         """;
-    public static void Bind(ShaderMaterial finish)=>finish.SetShaderParameter("history_map",Layer());
+    public static void Bind(ShaderMaterial finish){
+        finish.SetShaderParameter("history_map",Layer());
+        BloomAtmosphere.Bind(finish);
+    }
 }

@@ -155,6 +155,7 @@ public partial class Landscape : Node3D
         render_mode cull_disabled;
         uniform vec4 climate;
         """+WindField.Code+"\n"+SurfaceSet.Detail+"""
+        global uniform vec4 bp_air;
         uniform sampler2D sward_colour : filter_linear_mipmap_anisotropic, repeat_disable;
         uniform sampler2D sward_normal : filter_linear_mipmap_anisotropic, repeat_disable;
         uniform sampler2D sward_rough : filter_linear_mipmap, repeat_disable;
@@ -247,7 +248,7 @@ public partial class Landscape : Node3D
             BACKLIGHT=fibre*vec3(1.,.992,.71)*(.221+.245*dewdrop);
             EMISSION=OUTPUT_IS_SRGB?shade*.09:shade*shade*.033;
             ALBEDO=OUTPUT_IS_SRGB?fibre:pow(max(fibre,vec3(0.)),vec3(2.2));
-            float film=clamp(max(climate.w,bp_weather.y)*(1.-climate.z),0.,1.);
+            float film=max(bp_air.x,bp_air.y)*(1.-climate.z)*(1.-bp_air.z);
             float rim=1.-abs(dot(NORMAL,VIEW));
             ALBEDO+=vec3(.025,.037,.036)*rim*rim*film*bp_light.w;
             float glint=film*dewdrop;
@@ -310,6 +311,7 @@ public partial class Landscape : Node3D
         uniform sampler2D rock_normal : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D rock_rough : repeat_enable,filter_linear_mipmap;
         global uniform vec4 bp_weather;
+        global uniform vec4 bp_air;
         """+SurfaceSet.Detail+"""
         varying vec3 pos;
         void vertex(){
@@ -322,7 +324,7 @@ public partial class Landscape : Node3D
             vec3 c=COLOR.rgb*(.51+.27*grain.g+.026*layer+.108*(grain.r-grain.b));
             float dry=smoothstep(-.48,-.17,pos.y+.046*grain.g);
             float upward=max(0.,dot(NORMAL,VIEW_MATRIX[1].xyz));
-            float rain=bp_weather.x*(.46+.54*upward);
+            float rain=bp_air.y*(.46+.54*upward);
             float moss=clamp(.19+.57*(1.-dry)+.36*upward+.24*rain,0.,1.);
             vec3 n=abs((INV_VIEW_MATRIX*vec4(NORMAL,0.)).xyz);
             vec2 uv=pos.xz*.78+pos.y*vec2(.19,.42);
@@ -417,7 +419,7 @@ public partial class Landscape : Node3D
                 c=mix(c,c*vec3(1.26,.86,.72),climate.y);
                 c=mix(c,vec3(.557,.496,.377),climate.z*.72);
             }
-            c*=.761*(1.-.14*climate.w);
+            c*=.761*(1.-.14*bp_air.y);
             ALBEDO=OUTPUT_IS_SRGB ? c : pow(max(vec3(0.),c),vec3(2.2));
             BACKLIGHT=ALBEDO*(COLOR.a>.01?.26:0.);
             ROUGHNESS=rough;
@@ -878,7 +880,6 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         float progress=(farm.Date-1f)/Max(1,farm.Options.Length-1);
         float heat=Ramp(.46f,1,progress),late=Ramp(.67f,1,progress);
         float wet=valley.S.Water.OpenGround*.01f;
-        Lanes.Wetness(wet);
         var colours=farm.Season switch{
             0=>new Vector4(.36f*heat,0,0,wet),
             1=>new Vector4(.36f+.64f*heat,.24f*late,0,wet),

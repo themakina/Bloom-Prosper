@@ -100,7 +100,11 @@ internal static partial class Haven
             if(!FRONT_FACING)NORMAL=-NORMAL;
             float top=smoothstep(.14,.86,dot(NORMAL,VIEW_MATRIX[1].xyz));
             float air=open_air(prop_position);
+            #ifdef FROND
             float wet=air*bp_weather.x*(.47+.53*top);
+            #else
+            float wet=air*retained_water(climate_at(prop_position.xz),bp_air.y)*(.24+.76*top);
+            #endif
             vec3 pigment=texture(diff,UV).rgb;
             vec3 surface=texture(arm,UV).rgb;
             #ifdef FROND

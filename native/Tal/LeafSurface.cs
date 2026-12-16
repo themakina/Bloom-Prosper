@@ -76,6 +76,7 @@ public static partial class Crops
     const string LeafCode="""
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
+        global uniform vec4 bp_air;
         """+WindField.Code+"\n"+FruitFinish.Water+"\n"+SurfaceSet.Detail+"\n"+LeafPrint.Code+"""
         uniform sampler2D vascular : filter_linear_mipmap_anisotropic, repeat_disable;
         varying flat vec2 bank;
@@ -311,10 +312,10 @@ public static partial class Crops
                     leaf_tissue(UV,sheet_id,VERTEX,FRONT_FACING?1.:-1.,near_detail,NORMAL,c,wax,thickness);
                 float back=max(0.,dot(-NORMAL,mat3(VIEW_MATRIX)*bp_light.xyz));
                 float transmission=(1.-ribbed*.77)*(1.-.53*overhead);
-                translucent=(.061+.237*transmission)*(1.+back*1.38*bp_light.w)*(1.-thickness*.42);
-                c*=vec3(1.043,1.043,.962);
+                translucent=(.066+.306*transmission)*(1.+back*1.39*bp_light.w)*(1.-thickness*.42);
+                c*=vec3(1.048,.993,.988);
                 c+=vec3(.143,.086,.011)*back*transmission*bp_light.w;
-                c+=vec3(.082,.133,.018)*back*(1.-spine)*bp_light.w;
+                c+=vec3(.101,.116,.033)*back*(1.-spine)*bp_light.w;
                 if(!FRONT_FACING)c=mix(c,vec3(.417,.627,.253),.165);
             }else if(abs(UV2.x-7.)<.35){
                 translucent=.21;
@@ -340,11 +341,18 @@ public static partial class Crops
                 float upwards=clamp(dot(NORMAL,skyward),0.,1.);
                 c+=near_detail*dew(local,wet*upwards,NORMAL,VIEW,mat3(VIEW_MATRIX)*bp_light.xyz,gloss);
             }
-            float snow=air.w*(1.-damage_seed_shelter.z)*smoothstep(.44,.91,dot(NORMAL,VIEW_MATRIX[1].xyz));
+            float snow=max(air.w,bp_air.z*.47)*(1.-damage_seed_shelter.z)*smoothstep(.44,.91,dot(NORMAL,VIEW_MATRIX[1].xyz));
             c=mix(c,vec3(.84,.89,.94),snow*.83);
-            c*=mix(vec3(1.),vec3(.605,.704,.711),overhead);
+            c*=mix(vec3(1.),vec3(.729,.798,.81),overhead);
             ALBEDO=OUTPUT_IS_SRGB?max(c,vec3(0.)):pow(max(c,vec3(0.)),vec3(2.2));
             BACKLIGHT=ALBEDO*translucent;
+            // Diffuse sky and ground return through a glazed shelter.
+            // Retain shadows at leaf junctions and inside a dense head.
+            float sky_side=clamp(.5+.5*dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
+            float glazed=damage_seed_shelter.z*(.126+.072*sky_side);
+            float bounce=(1.-sky_side)*(.074-.041*bp_weather.x);
+            vec3 reflected=mix(vec3(.94,.772,.518),vec3(.796,.883,1.),sky_side);
+            EMISSION=ALBEDO*reflected*(bounce+glazed)*(1.-.75*overhead)*bp_light.w;
             AO=(1.-overhead*.47)*(leaf?mix(.69,1.,smoothstep(.012,.43,UV.y)):1.);
             ROUGHNESS=gloss;
             SPECULAR=(skin?.26:.14)+.16*wet;

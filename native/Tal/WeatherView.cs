@@ -178,8 +178,7 @@ public partial class WeatherView : Node3D
         float strength=Math.Clamp(.32f+wind.Speed*.059f+.09f*Sin(.63f*elapsed)+.054f*Sin(1.07f*elapsed),.33f,1);
         shower=Mathf.MoveToward(shower,weather=="rain"?strength:0,fade);
         runoff=Mathf.MoveToward(runoff,shower,started?step*(shower>runoff?.57f:.22f):1);
-        float dew=Math.Max(0,.23f-.09f*MathF.Abs(hour-6.45f));
-        wetFilm=Mathf.MoveToward(wetFilm,Math.Max(dew,shower),started?step*(shower>=wetFilm?.82f:.035f):1);
+        wetFilm=Mathf.MoveToward(wetFilm,shower,started?step*(shower>=wetFilm?.82f:.035f):1);
         // One broad distant glow per storm pulse, with no strobing.
         float storm=weather=="rain"&&level>=2?Mathf.SmoothStep(11,17,wind.Gust):0;
         float period=elapsed%40;

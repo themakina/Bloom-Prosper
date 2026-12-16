@@ -54,6 +54,18 @@ public partial class Main
     IEnumerable<int> WeatherChecks()
     {
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");
+        var climate=V.ClimateAt(V.Home) with {
+            Temperature=16, DayLength=15, Humidity=62, Evaporation=14, Breeze=2
+        };
+        var humid=BloomAtmosphere.Evaluate(climate,6,.12f,.75f,0,0,0);
+        var dry=BloomAtmosphere.Evaluate(climate,6,.12f,0,0,0,0);
+        var late=BloomAtmosphere.Evaluate(climate,16,.47f,.75f,0,0,0);
+        var frost=BloomAtmosphere.Evaluate(climate with {Temperature=0},6,.12f,.75f,0,0,0);
+        var shower=BloomAtmosphere.Evaluate(climate,16,.47f,0,.9f,0,1);
+        Must(humid.X>.56f&&dry.X<.01f&&humid.W>dry.W&&late.X<.03f,"Tau, Luftfeuchte und Sonne");
+        Must(humid.Y>late.Y+.3f&&shower.Y>=.9f&&frost.Z>.6f&&frost.X==0,"Nässe, Verdunstung und Reif");
+        GD.Print("OK BLOOM ATMOSPHERE · Trockener und feuchter Morgen, Schauer, Abtrocknen und Reif");
+
         var winter=Valley.Create(263);
         winter.F.Weather="snow";winter.F.Minutes=420;
         float dawn=winter.SnowCover;

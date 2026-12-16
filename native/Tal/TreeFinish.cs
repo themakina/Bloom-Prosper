@@ -8,6 +8,7 @@ internal static class TreeFinish
     // or a cold autumn shifts the bud window, evergreens bypass this curve.
     public const string Code=SurfaceSet.Detail+"""
         global uniform vec4 bp_focus;
+        global uniform vec4 bp_air;
         uniform sampler2D bark_colour : filter_linear_mipmap_anisotropic,repeat_enable;
         uniform sampler2D bark_normal : filter_linear_mipmap,repeat_enable;
         uniform sampler2D bark_rough : filter_linear_mipmap,repeat_enable;
@@ -26,7 +27,7 @@ internal static class TreeFinish
             float cracks=smoothstep(.22,.71,furrows);
             float base=1.-smoothstep(.07,1.15,p.y+.13*sin(p.x*11.+p.z*9.));
             float shelter=base*smoothstep(.4,.72,furrows+.21*axis.z+.11*sin(p.y*8.+p.z*5.));
-            float wet=clamp(bp_weather.x*(.47+.41*base+.18*axis.y)+.41*bp_weather.y,0.,1.);
+            float wet=clamp(bp_air.y*(.47+.41*base+.18*axis.y)+.41*bp_weather.y,0.,1.);
             rough=clamp(.24+.78*furrows-.27*wet,.37,.98);
             if(closeup>.01){
                 vec2 x=texture(bark_normal,a).rg*2.-1.;

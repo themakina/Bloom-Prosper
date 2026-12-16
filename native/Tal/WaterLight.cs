@@ -91,6 +91,16 @@ internal sealed class GardenReflection
         }
     }
 
+    // The volume needs the *underside* of a crown as well as the top.
+    // Keep tree height premultiplied by coverage for interpolated gaps.
+    static ImageTexture? shadows;
+    static ImageTexture Shade(){
+        if(shadows!=null)return shadows;
+        using var img=Image.CreateEmpty(Side,Side,false,Image.Format.Rgba8);
+        img.Fill(new(0,0,0,0));
+        return shadows=ImageTexture.CreateFromImage(img);
+    }
+    public static void BindRays(ShaderMaterial material)=>material.SetShaderParameter("light_field",Shade());
     static ImageTexture? map;
     static ImageTexture Field(){
         if(map!=null)return map;
@@ -99,12 +109,12 @@ internal sealed class GardenReflection
         return map=ImageTexture.CreateFromImage(img);
     }
     public static void Bind(ShaderMaterial material)=>material.SetShaderParameter("neighbours",Field());
-    byte[] heights=[];
+    byte[] heights=[], blockers=[];
     readonly List<Stamp> cached=[],next=[];
     internal int Changes {get;private set;}
     internal bool Active=>heights.Length!=0;
     internal void Clear(){
-        heights=[];
+        heights=[];blockers=[];
         cached.Clear();
         next.Clear();
     }
@@ -125,22 +135,32 @@ internal sealed class GardenReflection
         }
         if(Active&&cached.SequenceEqual(next))return;
         cached.Clear();cached.AddRange(next);
-        if(Active)Array.Clear(heights);
-        else heights=new byte[Side*Side*4];
+        if(Active){Array.Clear(heights);Array.Clear(blockers);}
+        else {heights=new byte[Side*Side*4];blockers=new byte[heights.Length];}
         foreach(var (mesh,pose,tree) in next){
+            float bottom=tree?(pose*mesh.GetAabb()).Position.Y:0;
+            byte under=(byte)Math.Clamp(Mathf.RoundToInt((bottom+4)*12.75f),0,255);
             foreach(var spot in cache.GetValue(mesh,static m=>new Relief(m)).Points){
                 var p=pose*spot.Point;
                 int x=Cell(p.X),z=Cell(p.Z);
                 if((uint)x>=Side||(uint)z>=Side)continue;
                 int j=(z*Side+x)*4;
                 int y=Math.Clamp(Mathf.RoundToInt((p.Y+4)*12.75f),0,255);
+                if(tree){
+                    blockers[j]=(byte)Math.Max(y,blockers[j]);
+                    blockers[j+1]=blockers[j+2]==0?under:Math.Min(under,blockers[j+1]);
+                    blockers[j+2]=255;
+                }else blockers[j+3]=(byte)Math.Max(y,blockers[j+3]);
                 if(y<=heights[j+3])continue;
                 Color ink=spot.Tint.Lerp(tree?new("456139"):new("866949"),tree?.32f:.43f);
                 heights[j]=(byte)ink.R8;heights[j+1]=(byte)ink.G8;heights[j+2]=(byte)ink.B8;heights[j+3]=(byte)y;
             }
         }
         using var image=Image.CreateFromData(Side,Side,false,Image.Format.Rgba8,heights);
-        Field().Update(image);Changes++;
+        Field().Update(image);
+        using var light=Image.CreateFromData(Side,Side,false,Image.Format.Rgba8,blockers);
+        Shade().Update(light);
+        Changes++;
     }
 
     public const string Cast="""

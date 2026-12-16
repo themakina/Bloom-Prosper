@@ -317,7 +317,7 @@ public partial class PoolView : Node3D
             vec3 transmission=exp(-path*mix(vec3(1.86,.97,.88),vec3(3.9,3.8,5.4),murk));
             vec3 tint=mix(scattering,bottom,transmission)*shade;
             tint=mix(tint,vec3(.25,.316,.106)*(.74+sediment.r),.72*bloom);
-            float fresnel=.026+.81*pow(facing,3.7);
+            float fresnel=.022+.956*pow(facing,4.76);
             vec3 ray=reflect(-eye,n);
             vec3 sky=atmosphere(ray);
             if(bp_reflections>1.5){
@@ -326,12 +326,17 @@ public partial class PoolView : Node3D
                 float silhouettes=1.-smoothstep(horizon,horizon+.18,ray.y);
                 sky=mix(sky,vec3(.119,.213,.118),.65*silhouettes*(.41+.58*radial));
                 sky=garden_mirror(world,ray,sky);
-                if(bp_reflections>2.5)sky*=.94+.09*sin(ray.x*57.+ray.z*71.+a);
+                if(bp_reflections>2.5)sky*=.96+.04*dot(ray,n);
             }
             if(bp_reflections<.5)fresnel=0.;
             float sheen=(a+b+.53*c)*.018;
             float crest=smoothstep(1.72,2.65,a+b+.65*c);
-            vec3 col=mix(tint,sky,(fresnel+sheen)*shade)+vec3(.067,.093,.103)*crest;
+            // Reflected sky is incident radiance, not mud lit a second time.
+            float light=clamp(fresnel+sheen,.0,.98)*shade;
+            if(bp_reflections<.5)light=0.;
+            vec3 col=tint*(1.-light)+vec3(.067,.093,.103)*crest;
+            vec3 radiance=sky*sqrt(light)*(1.-ice*.81);
+            EMISSION=OUTPUT_IS_SRGB?radiance:pow(max(radiance,vec3(0.)),vec3(2.2));
             col+=vec3(.123,.151,.151)*impact;
             col=mix(col,vec3(.586,.716,.767)*(.71+flecks)+.177*sky,ice*.846);
             ALBEDO=OUTPUT_IS_SRGB ? col : pow(max(col,vec3(0.)),vec3(2.2));

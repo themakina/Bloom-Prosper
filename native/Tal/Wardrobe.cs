@@ -89,6 +89,7 @@ public partial class Person
         shader_type spatial;
         render_mode diffuse_burley, specular_schlick_ggx;
         global uniform vec4 bp_weather;
+        global uniform vec4 bp_air;
             global uniform vec4 bp_wind;
             uniform float soil_load=0.;
             uniform sampler2D earth_colour : repeat_enable,filter_linear_mipmap;
@@ -203,7 +204,7 @@ public partial class Person
                 }else if(type==13){
                     vec2 board=vec2(local.z+.819*local.x,local.y+.193*local.x)*1.41;
                     vec3 grain=texture(wood_colour,board).rgb;
-                    float water=bp_weather.x*(.47+.53*top);
+                    float water=bp_air.y*(.47+.53*top);
                     ink*=mix(vec3(1.),clamp(grain/vec3(.417,.383,.341),vec3(.36),vec3(1.43)),.87*micro);
                     ink*=1.-.221*water;
                     rough=.46+.44*texture(wood_rough,board).r-.27*water;
@@ -217,11 +218,11 @@ public partial class Person
                     vec3 grit=texture(earth_colour,at*3.51+local.zz*.26).rgb;
                     float spray=texture(earth_colour,at*8.9).g;
                     float mud=smoothstep(.35,.68,(grit.r+spray)*.63+soil_load*.314);
-                    float wet=mix(.78,.57,bp_weather.x);
+                    float wet=mix(.78,.57,bp_air.y);
                     float zone=1.-smoothstep(stop_y-.16,stop_y+.07,local.y);
                     float mask=exposure*max(ankle,zone)*micro*clamp(soil_load*3.61,0.,1.)*(.146+mud*.79);
                     ink=mix(ink,grit*wet,mask);
-                    rough=mix(rough,.81-.46*bp_weather.x,mask);
+                    rough=mix(rough,.81-.46*bp_air.y,mask);
                 }
                 ALBEDO=OUTPUT_IS_SRGB?ink:pow(max(ink,vec3(0.)),vec3(2.2));
             BACKLIGHT=ALBEDO*vec3(1.,.616,.483)*scatter;
