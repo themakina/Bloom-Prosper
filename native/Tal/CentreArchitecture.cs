@@ -72,7 +72,12 @@ public static partial class Architecture
     }
     internal static ArrayMesh DisplayProduct(DisplayBay bay){
         if(assortment.TryGetValue(bay.Product,out var mesh))return mesh;
-        var b=new Builder();b.StockModel(bay);return assortment[bay.Product]=b.Finish();
+        var b=new Builder();b.StockModel(bay);
+        var product=Valley.RangeGoods[bay.Product];
+        var model=b.Finish();
+        if(product.Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen)
+            PrintPacket(model,Valley.SeedOf(product.Key));
+        return assortment[bay.Product]=model;
     }
     internal static Node3D SiteWork(Site site,ConstructionQuote plan){
         var b=new Builder();b.Project(site,plan);
@@ -204,8 +209,23 @@ public static partial class Architecture
                     Box(x,.155f+.445f*i,z,.956f,.055f,.77f,oak);
                     Box(x,.163f+.445f*i,z+.392f,.99f,.087f,.038f,i==0?saffron:silver,Coat.Iron);
                     Box(x,.163f+.445f*i,z+.414f,.235f,.071f,.009f,paper,Coat.Linen);
+                    Box(x-.086f,.163f+.445f*i,z+.42f,.036f,.051f,.004f,fir,Coat.Linen);
+                    Box(x+.022f,.173f+.445f*i,z+.42f,.125f,.011f,.004f,graphite,Coat.Linen);
+                    Box(x+.003f,.153f+.445f*i,z+.42f,.087f,.006f,.004f,graphite,Coat.Linen);
+                    // Thin shelf lip keeps the standing packs on the deck.
+                    Box(x,.217f+.445f*i,z+.345f,.916f,.009f,.019f,aluminium,Coat.Iron);
                 }
-                Box(x,1.515f,z-.33f,.994f,.255f,.076f,fir,Coat.Iron);
+                // Clip-on channel at eye level, vertical steel uprights and
+                // anti-lift pins. Readable from the same aisle as the stock.
+                Box(x,1.527f,z+.365f,.986f,.226f,.053f,fir,Coat.Iron);
+                Box(x,1.652f,z+.369f,.995f,.021f,.078f,oak,Coat.Joinery);
+                Box(x,1.419f,z+.399f,.974f,.023f,.019f,saffron,Coat.Iron);
+                for(int j=-1;j<=1;j+=2){
+                    Box(x+j*.456f,.07f,z+.317f,.074f,.112f,.118f,iron,Coat.Iron);
+                    Box(x+j*.458f,1.504f,z+.352f,.029f,.264f,.047f,graphite,Coat.Iron);
+                    for(int i=0;i<3;i++)
+                        Turn(new(x+j*.456f,.163f+i*.445f,z+.407f),new(x+j*.456f,.163f+i*.445f,z+.421f),.016f,.014f,brass,Coat.Iron,6);
+                }
             }
         }
         public void TrolleyFrame(CartSize size){

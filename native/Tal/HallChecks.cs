@@ -117,7 +117,7 @@ public partial class Main
         Must(!Frozen&&V.Player.Jobs.Single().Goal==h.Service,"Station als Ziel");
         for(int i=0;i<1000&&V.Player.At!=h.Door&&!h.Indoors(V.Player.At);i++)V.Advance(.1);
         World.Display(V,0,true);
-        Must(World.Centre.Aperture>.95f&&World.Centre.Cutaway,"Schiebetür und Dach");
+        Must(World.Centre.Supported&&World.Centre.Aperture>.95f&&World.Centre.Cutaway,"Schiebetür und Dach");
         Drain();yield return 0;
         Hit("Wagen Handkorb");yield return 0;
         Must(V.Cart!=null&&V.Player.At==h.Service,"Korb am Eingang");

@@ -8,9 +8,10 @@ public partial class WorldView
     internal CentreView Centre=>centre;
     internal void ShelfView(Cell cell){
         var target=Grid(cell);
-        Focus(new(target.X,0,target.Z),10);
+        Focus(new(target.X,0,target.Z),6.36f);
+        facadeHeight=.89f;
         Yaw=-valley.Hall.Turn*Mathf.Pi*.5f;
-        Pitch=1.054f;
+        Pitch=.552f;
     }
     internal Cell? MarketPick(Vector2 cursor){
         var origin=Eye.ProjectRayOrigin(cursor);
@@ -40,6 +41,7 @@ internal partial class CentreView:Node3D
     public float Aperture {get;private set;}
     public bool Cutaway=>!shell.Visible;
     public int Packages {get;private set;}
+    public bool Supported {get;private set;}=true;
     public int Facing(string key)=>stock[key].Multimesh.VisibleInstanceCount;
     public int InTrolley {get;private set;}
     string loadKey="",dispatchKey="",reserveKey="";
@@ -87,22 +89,37 @@ internal partial class CentreView:Node3D
             var living=Valley.Potted(product.Key)||product.Kind==SupplyKind.Obstbäume;
             int n=Math.Min(living?4:24,product.Shelf);
             var group=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=mesh,InstanceCount=n};
+            var bounds=mesh.GetAabb();
             for(int i=0;i<n;i++){
-                var pos=new Vector3(.157f+i%4*.228f,.186f+i%3*.445f,.293f+i/12*.328f);
-                // Across x, tiers y and two depths z. Keep all 24 display cells distinct.
-                if(living)pos=new(.258f+i%2*.477f,.186f,.348f+i/2*.332f);
-                float twist=Wind.Noise(2293,slot.X,slot.Z,i)-.5f;
-                var basis=new Basis(Vector3.Up,twist*(living?4.6f:.068f));
-                if(living)basis=basis.Scaled(Vector3.One*(.92f+twist*.105f));
+                // Take two-deep facings in pairs. Spread packets over three
+                // shelves, and keep each container resting on the actual deck.
+                float turn=Wind.Noise(2293,slot.X,slot.Z,i)-.5f;
+                float shift=Wind.Noise(4817,slot.X,slot.Z,i)-.5f;
+                int column=i/2;
+                float deck=living?.185f:.1825f+column%3*.445f;
+                var pos=living?new Vector3(.261f+i%2*.477f,deck,.674f-i/2*.34f):
+                    new Vector3(.159f+column%4*.227f,deck,(i==0||i>1&&i%2==1)?.671f:.345f);
+                var basis=new Basis(Vector3.Up,turn*(living?4.6f:.087f));
+                if(living)basis=basis.Scaled(Vector3.One*(.932f+turn*.09f));
+                var extent=new Transform3D(basis,Vector3.Zero)*bounds;
+                pos.Y=deck-extent.Position.Y;
+                pos.Z+=shift*(living?.016f:.035f);
+                if(!living){
+                    // Keep deep packs behind the guard and clear of the back panel.
+                    pos.Z=Math.Clamp(pos.Z,.152f-extent.Position.Z,.826f-extent.End.Z);
+                    float slack=Math.Max(0,.222f-extent.Size.X);
+                    pos.X+=turn*slack*.61f;
+                }
                 group.SetInstanceTransform(i,new Transform3D(basis,pos));
+                Supported&=Mathf.Abs(pos.Y+extent.Position.Y-deck)<.0001f;
             }
             var facing=new MultiMeshInstance3D{Position=origin,Multimesh=group,VisibilityRangeEnd=43};
             fixtures.AddChild(facing);stock.Add(product.Key,facing);
-            racks.Add((origin+new Vector3(.5f,1.586f,.565f),product));
+            racks.Add((origin+(living?new Vector3(.5f,1.548f,.195f):new Vector3(.5f,1.546f,.936f)),product));
         }
         for(int i=0;i<24;i++){
             var label=Board(fixtures,"",Vector3.Zero,.1f);
-            label.Visible=false;label.VisibilityRangeEnd=16;
+            label.Visible=false;label.VisibilityRangeEnd=16;label.OutlineSize=4;
             prices.Add(label);
         }
         foreach(var run in hall.Bays.GroupBy(b=>b.Run)){
@@ -110,6 +127,7 @@ internal partial class CentreView:Node3D
             var legend=string.Join(" · ",run.Select(b=>Valley.RangeGoods[b.Product].Kind.ToString()).Distinct());
             var label=Board(fixtures,$"{run.Key+1:00}   {legend}",new(place.X+run.Count()*.5f,2.15f,place.Z+.45f),.199f);
             label.VisibilityRangeBegin=9;label.VisibilityRangeEnd=37;
+            aisles.Add(label);
         }
         foreach(float x in new[]{46f,56f})foreach(float z in new[]{-6f,3.8f}){
             var light=new OmniLight3D{Position=new(x,3.9f,z),LightColor=new("fff2d6"),OmniRange=10,ShadowEnabled=false,DistanceFadeEnabled=true,DistanceFadeBegin=34,DistanceFadeLength=12};
@@ -150,14 +168,21 @@ internal partial class CentreView:Node3D
         cache=key;
         foreach(Node old in owner.GetChildren())if(old!=frame){owner.RemoveChild(old);old.QueueFree();}
         int n=0;
+        var stackHeights=new float[columns*rows];
         foreach(var line in lines){
             int count=Math.Min(limit-n,line.Units);if(count<=0)continue;
             var batch=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=models[line.Key],InstanceCount=count};
             for(int i=0;i<count;i++,n++){
-                var pos=start+new Vector3((n%columns)*.232f,(n/(columns*rows))*.287f,(n/columns%rows)*.31f)*scale;
-                var shape=models[line.Key].GetAabb().Size;
-                float fit=Mathf.Min(1,Mathf.Min(.232f/Mathf.Max(.001f,shape.X),.31f/Mathf.Max(.001f,shape.Z)));
-                batch.SetInstanceTransform(i,new Transform3D(Basis.Identity.Scaled(Vector3.One*(scale*fit)),pos));
+                int slot=n%stackHeights.Length;
+                var pos=start+new Vector3((n%columns)*.232f,0,(n/columns%rows)*.31f)*scale;
+                var bounds=models[line.Key].GetAabb();
+                var shape=bounds.Size;
+                float fit=scale*Mathf.Min(1,Mathf.Min(.232f/Mathf.Max(.001f,shape.X),.31f/Mathf.Max(.001f,shape.Z)));
+                pos.Y+=stackHeights[slot]-bounds.Position.Y*fit;
+                pos.X-=bounds.GetCenter().X*fit;
+                pos.Z-=bounds.GetCenter().Z*fit;
+                batch.SetInstanceTransform(i,new Transform3D(Basis.Identity.Scaled(Vector3.One*fit),pos));
+                stackHeights[slot]+=shape.Y*fit;
             }
             owner.AddChild(new MultiMeshInstance3D{Multimesh=batch,VisibilityRangeEnd=32});
         }
@@ -170,7 +195,7 @@ internal partial class CentreView:Node3D
             view.Multimesh.VisibleInstanceCount=shown;
             if(count>shown)reserve.Add(new(key,count-shown));
         }
-        Stack(warehouse,reserve,new(45.44f,.16f,8.85f),14,5,210,1,ref reserveKey);
+        Stack(warehouse,reserve,new(45.44f,.155f,8.85f),14,5,210,1,ref reserveKey);
         trolley.Visible=v.Cart!=null;
         if(v.Cart is {} cart){
             if(cart.Size!=cartType){
@@ -179,7 +204,7 @@ internal partial class CentreView:Node3D
             }
             frame.Mesh=frames[cart.Size];
             bool hand=cart.Size==CartSize.Handkorb;
-            Stack(trolley,cart.Lines,hand?new(-.115f,.047f,-.061f):new(-.165f,.238f,-.15f),3,hand?2:3,18,hand?.43f:.63f,ref loadKey);
+            Stack(trolley,cart.Lines,hand?new(-.1f,.0485f,-.066f):new(-.146f,.2285f,-.194f),3,hand?2:3,18,hand?.43f:.63f,ref loadKey);
         }
         InTrolley=v.Cart?.Lines.Sum(l=>l.Units)??0;
         var order=v.PendingPurchase;
@@ -187,7 +212,7 @@ internal partial class CentreView:Node3D
         Packages=order is {InHall:true}?order.Total()-offset:0;
         release.Text=Packages==0?"ABHOLUNG":$"ABHOLUNG  ·  {Packages} Stk.";
         var rows=Packages==0?Array.Empty<BasketLine>():order!.Slice(offset,Packages).Select(p=>new BasketLine(p.Line.Key,p.Count)).ToArray();
-        Stack(parcels,rows,new(43.24f,.904f,8.32f),3,8,72,1,ref dispatchKey);
+        Stack(parcels,rows,new(43.24f,.8965f,8.32f),3,8,72,1,ref dispatchKey);
     }
     internal void ShowHall(Valley v,Vector3 eye,Vector3 aim,float light,float dt,Person actor){
         if(revision!=v.Revision)Sync(v);

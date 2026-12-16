@@ -18,6 +18,40 @@ public static partial class Architecture
         return caster=b.Finish();
     }
 
+    // The farm's illustrated crop cards also identify the packet in the
+    // aisle, cart and dispatch stack. One extra printed face per seed type.
+    static Shader? lithography;
+    static readonly HashSet<string> drawings=["tomato","radish","carrot","lettuce","pumpkin","berry","lavender","sunflower"];
+    static void PrintPacket(ArrayMesh mesh,string crop)
+    {
+        if(!drawings.Contains(crop))return;
+        lithography??=new Shader{Code="""
+            shader_type spatial;
+            render_mode diffuse_burley;
+            uniform sampler2D motif : source_color,filter_linear_mipmap_anisotropic,repeat_disable;
+            void fragment(){
+                vec2 page=UV*1.07-.035;
+                vec4 ink=texture(motif,page);
+                vec3 pulp=vec3(.923,.875,.763);
+                float fleck=sin(dot(UV,vec2(71.,276.)))*sin(412.*UV.x);
+                vec3 stock=OUTPUT_IS_SRGB?pulp:pow(pulp,vec3(2.2));
+                ALBEDO=mix(stock,ink.rgb,.94*ink.a)*(.984+.016*fleck);
+                ROUGHNESS=.74+.032*fleck;
+                SPECULAR=.128;
+            }
+            """};
+        var art=new ShaderMaterial{Shader=lithography,ResourceName="Saatbild "+crop};
+        art.SetShaderParameter("motif",GD.Load<Texture2D>($"res://Art/{crop}.webp"));
+        var front=new Batch();
+        front.Add(new(-.082f,.199f,.004f),Z,new(0,0),Colors.White);
+        front.Add(new(.082f,.199f,.004f),Z,new(1,0),Colors.White);
+        front.Add(new(.082f,.035f,.004f),Z,new(1,1),Colors.White);
+        front.Add(new(-.082f,.035f,.004f),Z,new(0,1),Colors.White);
+        front.indices.AddRange([0,1,2,0,2,3]);
+        front.Attach(mesh,Coat.Linen);
+        mesh.SurfaceSetMaterial(mesh.GetSurfaceCount()-1,art);
+    }
+
     sealed partial class Builder
     {
         public void Caster()
@@ -40,13 +74,15 @@ public static partial class Architecture
             bool soil=item.Kind==SupplyKind.Garten;
             Color baseTint=soil?new("276351"):new("c78443");
             float h=soil?.334f:.267f,w=soil?.102f:.091f;
+            float heft=Math.Clamp(item.Shelf/24f,.33f,1);
+            h*=.86f+.14f*heft;
             const int sides=12;
             Vector3 Point(int i,int j){
                 float a=i*Mathf.Tau/sides;
                 float r=j switch{0=>.83f,1=>1,2=>1.01f,3=>.88f,_=>.98f};
                 float depth=j switch{0=>.72f,1=>.91f,2=>.86f,3=>.58f,_=>.053f};
                 float y=j switch{0=>.001f,1=>h*.148f,2=>h*.654f,3=>h*.848f,_=>h*.96f};
-                return new Vector3(w*r*Cos(a),y+(j==3?.007f*Sin(3*a):0),depth*w*Sin(a)+.007f*Sin(j*1.8f));
+                return new Vector3(w*r*Cos(a),y+(j==3?.007f*Sin(3*a):0),depth*w*Sin(a)+.007f*Sin(j*1.8f)+.005f*Sin(4*a+j*.747f));
             }
             for(int k=0;k<4;k++)for(int i=0;i<sides;i++){
                 var a=Point(i,k);var b=Point(i+1,k);
@@ -58,12 +94,28 @@ public static partial class Architecture
                         b.Lerp(c,.87f)+offset,a.Lerp(d,.87f)+offset);
                 }
             }
+            // Folded paper sack, piping and sewn seam.
+            for(int j=1;j<=6;j++)
+                Box((j-3.5f)*w*.27f,h*.975f,.0139f,.015f,.003f,.002f,baseTint,Coat.Linen);
             Box(0,h*.973f,.005f,w*2,.018f,.016f,paper,Coat.Linen);
             Box(0,h*.985f,.014f,w*2,.004f,.002f,baseTint,Coat.Linen);
-            var root=new Vector3(0,h*.37f,w*.97f);
-            for(int k=-1;k<=1;k+=2)
-                Beam(root,root+X*(k*.039f)+Y*(k>0?.042f:.027f),.014f,.006f,baseTint,Coat.Linen);
-            Beam(root-Y*.018f,root+Y*.048f,.006f,.009f,baseTint,Coat.Linen);
+            // Print the mark on the same facets as the curved paper band.
+            Vector3 Mark(float x,float y){
+                float angle=Acos(Math.Clamp(x,-1,1))*sides/Mathf.Tau;
+                int i=(int)angle;
+                var a=Point(i,1);var b=Point(i+1,1);
+                var c=Point(i+1,2);var d=Point(i,2);
+                return a.Lerp(d,y).Lerp(b.Lerp(c,y),angle-i)+(a+b)*new Vector3(.024f,0,.024f)+Z*.0018f;
+            }
+            for(int i=-1;i<=1;i+=2){
+                Panel(Coat.Linen,baseTint,Z,Mark(0,.42f),Mark(i*.44f,.689f),Mark(i*.173f,.473f),Mark(0,.37f));
+                for(int j=0;j<2;j++){
+                    float y=.729f+.061f*j;
+                    float width=i*(.4f-.12f*j);
+                    Panel(Coat.Linen,baseTint,Z,Mark(0,y),Mark(width,y),Mark(width,y+.025f),Mark(0,y+.025f));
+                }
+            }
+            Panel(Coat.Linen,baseTint,Z,Mark(-.039f,.25f),Mark(.039f,.25f),Mark(.039f,.58f),Mark(-.039f,.58f));
         }
 
         void Packet(SupplyItem item)
@@ -81,6 +133,11 @@ public static partial class Architecture
             Box(0,.262f,-d*.5f,.18f,.024f,d+.003f,Tone(paper,.92f),Coat.Linen);
             Box(0,.231f,.002f,.176f,.049f,.004f,fir,Coat.Linen);
             Box(0,.015f,.003f,.176f,.023f,.005f,tint,Coat.Linen);
+            // A folded seal, two registration bars and a hanging slot.
+            Box(0,.259f,.005f,.036f,.009f,.004f,graphite,Coat.Linen);
+            for(int j=0;j<3;j++)
+                Box(-.013f*j,.229f+.012f*j,.005f,.115f-.026f*j,.0043f,.002f,paper,Coat.Linen);
+            if(drawings.Contains(key))return;
             // Draw the varietal vignette as coloured faces in the pack surface.
             var mid=new Vector3(0,.116f,.006f);
             for(int k=0;k<12;k++){
@@ -96,8 +153,7 @@ public static partial class Architecture
             Panel(Coat.Linen,new("518340"),Z,new(-.014f,.159f,.008f),new(.046f,.196f,.008f),new(.036f,.168f,.008f));
             Panel(Coat.Linen,new("80a94b"),Z,new(.013f,.16f,.009f),new(-.025f,.193f,.009f),new(-.041f,.189f,.009f));
             if(key=="sunflower")Turn(mid,mid+Z*.004f,.031f,.031f,old,Coat.Linen,9);
-            int rows=bulk?6:1;
-            for(int k=0;k<rows;k++)Box((k-(rows-1)*.5f)*.019f,.231f,.005f,.011f,.017f,.002f,paper,Coat.Linen);
+
         }
 
         void Jar(string name)

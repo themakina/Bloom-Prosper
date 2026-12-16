@@ -13,6 +13,7 @@ internal partial class CentreView
     int priceDay=-1,priceRevision=-1;
     Vector3 lastAim=new(31,5,24);
     bool showTags;
+    readonly List<Label3D> aisles=[];
 
     static void PutWheels(Node3D owner,MeshInstance3D[] parts)
     {
@@ -46,6 +47,7 @@ internal partial class CentreView
     void Signs(Valley v,Vector3 camera,Vector3 aim)
     {
         bool active=fixtures.Visible&&aim.X>39&&aim.X<66&&camera.Y<14.5f;
+        if(showTags!=active)foreach(var sign in aisles)sign.Visible=!active;
         if(!active){
             if(showTags)foreach(var label in prices)label.Visible=false;
             showTags=false;
@@ -60,11 +62,13 @@ internal partial class CentreView
             .OrderBy(x=>x.Pos.DistanceSquaredTo(aim)).Take(prices.Count)){
             var label=prices[n++];
             label.Position=p;
-            float h=Math.Min(.096f,1.46f/Math.Max(1,item.Name.Length));
+            float h=Math.Min(.089f,1.63f/Math.Max(1,item.Name.Length));
+            label.Billboard=BaseMaterial3D.BillboardModeEnum.Disabled;
+            label.Rotation=new Vector3(-.092f,0,0);
             label.PixelSize=h/60;
             int stock=v.OnShelf(item.Key);
             string cost=Euro.Show(v.ShelfPrice(item.Key,1));
-            label.Text=item.Name+"\n"+(stock>0?cost+$"   ·   {stock}":cost+"   ·   leer");
+            label.Text=item.Name+"\n"+(stock>0?cost+$"  ·  {stock} Stk.":cost+"  ·  leer");
             label.Modulate=stock>0?new Color("fffbec"):new Color("ffcc74");
             label.Visible=true;
         }

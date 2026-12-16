@@ -142,7 +142,7 @@ public static partial class Architecture
             var p=new Vector2((s.position.Count%571)*.027f,(s.position.Count%349)*.043f);
             if(coat==Coat.Tile){p*=.34f;u*=.169f;v*=.211f;}
             if(coat==Coat.Flagstone){u*=.53f;v*=.53f;}
-            if(coat==Coat.Pane){p=Vector2.Zero;u=Vector2.Right;v=Vector2.Down;}
+            if(coat is Coat.Pane or Coat.Glass){p=Vector2.Zero;u=Vector2.Right;v=Vector2.Down;}
             int i=s.position.Count;
             // Mortar courses keep the same height over the triangular gable.
             Vector2 UV(Vector3 q,Vector2 flat)=>coat==Coat.Brick?new(q.X*.5f,q.Y*.5f):flat;
