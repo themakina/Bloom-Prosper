@@ -58,6 +58,17 @@ public partial class Hud
         long vram=(long)(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.VideoMemUsed)/1048576);
         return MachineLoad.Local(loadCpu,vram>0?vram:null);
     }
+    // What the load guard measures right now. The window reads it once a second.
+    double gateAt=-1;
+    MachineLoad gateLoad;
+    string GateNote(bool fresh=false){
+        double now=Time.GetTicksMsec()*.001;
+        if(fresh||gateAt<0||now-gateAt>=1){gateAt=now;gateLoad=probeLoad??LocalLoad();}
+        string limit=gateLoad.Limit(Device);
+        if(limit!="")return "Jetzt gesperrt   ·   "+limit;
+        string spare=gateLoad.SpareMb>=10240?$"{gateLoad.SpareMb/1024} GiB":$"{gateLoad.SpareMb} MiB";
+        return $"Jetzt möglich   ·   {spare} Arbeitsspeicher frei   ·   Spiel nutzt {gateLoad.Cpu*100:0} % des Prozessors";
+    }
     void OpenMind(){
         mindOpen=true;mindTab=0;forgetPrompt=false;mindQuery="";deviceStatus="";
         draftDevice=Device;SelectModule("market");

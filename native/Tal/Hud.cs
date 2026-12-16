@@ -169,6 +169,7 @@ public partial class Hud:Control
                 y+=74;
             }
         }
+        StaffStrip(!V.Busy?721:(V.Player.Jobs.Count>0&&V.Helper.Jobs.Count>0?624:698)-48);
         if(TodayReturn())return;
         if(App.NoteTime>0&&App.Note!=""){
             int top=View.InCloseUp&&ScreenSize.Y<940?116:704;
@@ -244,7 +245,7 @@ public partial class Hud:Control
             case "terrain":EarthPanel();break;
             case "garden":GardenPanel();break;
             case "land":PlotPanel();break;
-            case "nature":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":
+            case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":
                 hits.Clear();dead.Clear();live.Clear();hints.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);
                 if(App.Panel=="nature")NatureWindow();
                 else if(App.Panel=="graphics")VisualWindow();
@@ -256,6 +257,7 @@ public partial class Hud:Control
                 else if(App.Panel=="catalog")CatalogWindow();
                 else if(App.Panel=="freight")FreightWindow();
                 else if(App.Panel=="farm")FarmWindow();
+                else if(App.Panel=="staff")StaffWindow();
                 else if(App.Panel=="shop")Shop();else if(App.Panel=="profiles")Profiles();else if(App.Panel=="day")Day();
                 else if(App.Panel=="village")VillageMarket();else if(App.Panel=="ledger")Ledger();else if(App.Panel=="desk")DeskWindow();else Help();
                 if(App.NoteTime>0)Toast(new(353,816,894,56),App.Note,App.NoteFailed);

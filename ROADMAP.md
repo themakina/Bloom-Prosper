@@ -4,7 +4,7 @@
 
 ## Vom trockenen Beet bis zur Abrechnung
 
-Vor dem nächsten Grafikschritt die vorhandene Personalplanung mit der Bedienung verbinden. Im selben Hof eine begonnene Ernte nach dem Schichtwechsel weiterführen, den Weg der Kiste bis zum Verkauf verfolgen und nach dem Laden Lohn, Bestand und Erlös abgleichen. [Offene Übergaben](TECHNICAL_DEBT.md#welche-übergaben-sind-noch-offen)
+In Entwicklung auf main kannst du [Personal einstellen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen), das im Dienst gießt, jätet und erntet. Als Nächstes sollen Angestellte auch die Ställe versorgen, danach Verkauf und Lieferfahrten übernehmen. Mira soll dann einen Vertrag wie alle anderen bekommen. [Offene Übergaben](TECHNICAL_DEBT.md#welche-übergaben-sind-noch-offen)
 
 ## Nächste Ziele für Grafik und Spielgefühl
 
@@ -23,7 +23,7 @@ In Entwicklung auf main zeigt ein [Rechtsklick auf ein eigenes Objekt](docs/Weit
 
 ## Wie kann das Dorf lebendiger werden?
 
-Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) und am Hofstand verhandeln. Das geht auch ohne Sprachmodell. In Entwicklung auf main kaufen die Haushalte zusätzlich im Fachmarkt ein. Sie gehen sichtbar durch die Halle, stellen sich an der Kasse an und bezahlen aus ihrem Einkaufsetat. Das Pflanzensortiment folgt der Jahreszeit. Nachschub braucht je nach Lieferant einen bis drei Tage, Schnee und Lieferengpässe verzögern ihn. Als Nächstes sollen unterschiedliche Verpackungsgrößen, Rückgaben und wechselnde Angebote den Einkauf abwechslungsreicher machen. Weitere Ziele sind längerfristige Pläne für die Haushalte, mehr jahreszeitliche Anlässe und eigenständig wirtschaftende Nachbarbetriebe. Diese Betriebe sind noch nicht spielbar.
+Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) und am Hofstand verhandeln. Das geht auch ohne Sprachmodell. In Entwicklung auf main kaufen die Haushalte zusätzlich im Fachmarkt ein. Sie gehen sichtbar durch die Halle, stellen sich an der Kasse an und bezahlen aus ihrem Einkaufsetat. Das Pflanzensortiment folgt der Jahreszeit. Nachschub braucht je nach Lieferant einen bis drei Tage, Schnee und Lieferengpässe verzögern ihn. Als Nächstes sollen unterschiedliche Verpackungsgrößen, Rückgaben und wechselnde Angebote den Einkauf abwechslungsreicher machen. In Entwicklung auf main fragt das Dorf auf Wunsch jeden Morgen eine Ware besonders nach, und [drei Nachbarbetriebe](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) liefern eigene Kulturen an den Regionalmarkt. Diese Betriebe haben noch keinen Ort auf der Karte und kein eigenes Kapital. Weitere Ziele sind längerfristige Pläne für die Haushalte, mehr jahreszeitliche Anlässe und Nachbarbetriebe, die investieren und um Kunden werben.
 
 ## Was hält einen Hof auf lange Sicht spannend?
 
@@ -50,7 +50,7 @@ Offen bleibt bei der Trockenperiode die persönliche Probe unter Windows: Verste
 
 - Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung. In Entwicklung auf main führt **Weg zeigen** bis zum ersten Verkauf und danach durch Einkauf und Abholung bis zum laufenden Hof. Ob eine Person ohne Vorwissen damit ohne Stocken zurechtkommt, ist noch nicht beobachtet.
 - Bei mehreren Baustellen den gemeinsamen Vorrat vergleichen und prüfen, ob der Einfluss von Lieferungen und Vorrang auf die Rücklage verständlich ist.
-- Lokales Modell, Hardware und Windows-Start gemäß den [dokumentierten Prüfgrenzen](docs/Weitental2/TESTING.md).
+- Das lokale Sprachmodell unter Windows starten und mit Grafikkarte messen. Unter Linux ohne Grafikkarte ist der Betrieb mit drei Modellen [geprüft](docs/Weitental2/TESTING.md#lokale-ki-mit-echten-sprachmodellen-unter-linux).
 - [Musik und Geräuschkulisse auf main](docs/Weitental2/SPIELTIPPS.md#ton-und-musik) unter Windows mit Lautsprechern und Kopfhörern anhören. Bisher sind sie nur gemessen. Passen Musik, Umgebung, Arbeit und Hinweise in der Lautstärke zueinander? Bleiben die acht Stücke über mehrere Spieltage angenehm?
 
 Den Stand je Funktion findest du im [Anforderungsregister](FEATURE_REGISTRY.md). Weitere Pläne stehen im [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md).
