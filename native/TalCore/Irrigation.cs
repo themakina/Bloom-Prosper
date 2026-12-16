@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Tal;
 
-/// <summary>One finite well, a hand can and the optional shared rain barrel. Legacy moisture goals use whole litres. Metered doses use tenths.</summary>
+/// <summary>One finite well, a hand can and the optional shared rain barrel. Legacy moisture goals use whole litres. Metered doses use centilitres.</summary>
 public sealed class Irrigation
 {
     const int Quota = 72;
@@ -67,10 +67,15 @@ public sealed class Irrigation
     internal static int Deficit(Tile bed)
     {
         if (!bed.Bed || bed.Crop == "" || bed.Water) return 0;
-        if (bed.Soil is null || bed.Crop is null || bed.Soil.Moisture is < 0 or > 100 ||
+        if (bed.Soil is null || bed.Crop is null || !bed.Soil.ValidMoisture ||
             !Valley.Content.Goods.TryGetValue(bed.Crop, out var crop) || crop.Days < 1)
             throw new InvalidDataException("Ungültige Pflanze oder Bodenfeuchte.");
         return bed.Ready ? 0 : Math.Max(0, Planting.For(bed).Water - bed.Soil.Moisture);
+    }
+
+    internal static decimal Missing(Tile bed){
+        int points=Deficit(bed);
+        return points==0?0:points/10m-bed.Soil.Centilitres*.01m;
     }
 
     // Resolve demand at the bed. Rain, growth and nightfall can invalidate a forecast.
@@ -90,9 +95,9 @@ public sealed class Irrigation
     {
         if(dose==null)return Need(bed,target);
         if(!ValidDose(dose)||target!=null)throw new ArgumentOutOfRangeException(nameof(dose));
-        int gap=Deficit(bed);
-        if(gap==0||dose==0)return gap/10m;
-        return Math.Min(dose.Value,(100-bed.Soil.Moisture)/10m);
+        decimal gap=Missing(bed);
+        if(gap==0||dose==0)return gap;
+        return Math.Min(dose.Value,(100-bed.Soil.ExactMoisture)/10m);
     }
 
     public WaterPreview Preview(Tile bed,int? target,decimal? dose)
@@ -100,9 +105,9 @@ public sealed class Irrigation
         decimal need=Required(bed,target,dose);
         decimal draw=Can<need?Math.Min(Well,LitresPerCan-Can):0;
         decimal apply=Math.Min(need,Can+draw);
-        int start=bed.Soil.Moisture;
-        int goal=start+Deficit(bed);
-        return new(start,Math.Min(100,start+(int)(apply*10)),goal,need,apply,draw,Can+draw-apply,Well-draw);
+        decimal start=bed.Soil.ExactMoisture;
+        int goal=bed.Soil.Moisture+Deficit(bed);
+        return new(start,Math.Min(100,start+apply*10),goal,need,apply,draw,Can+draw-apply,Well-draw);
     }
 
     public decimal Water(Tile bed) => Water(bed,null);
@@ -134,9 +139,9 @@ public sealed class Irrigation
         // An overlapping nozzle must not create another demand. The driest beds go first,
         // stable across reloads. A short dose that cannot enable growth stays in the barrel.
         var plan = covered.DistinctBy(b => b.Id)
-            .Select(b => (Bed: b, Dose: program.Fine?Deficit(b)/10m:Litres(Deficit(b))))
+            .Select(b => (Bed: b, Dose: program.Fine?Missing(b):Litres(Deficit(b))))
             .Where(item => item.Dose > 0 && item.Bed.Soil.Moisture < limit)
-            .OrderBy(item => item.Bed.Soil.Moisture).ThenBy(item => item.Bed.Id).ToArray();
+            .OrderBy(item => item.Bed.Soil.ExactMoisture).ThenBy(item => item.Bed.Id).ToArray();
         foreach (var (bed, litres) in plan)
         {
             if (litres > budget) continue;
@@ -153,7 +158,7 @@ public sealed class Irrigation
 
     internal Blend Consume(decimal litres,WaterOrigin source=WaterOrigin.Can,int bed=0,decimal runoff=0){
         decimal available=source switch{WaterOrigin.Well=>Well,WaterOrigin.Tank=>Reserve,_=>Can};
-        if(litres<0||litres>available||litres%.1m!=0||!Enum.IsDefined(source))
+        if(litres<0||litres>available||litres%.01m!=0||!Enum.IsDefined(source))
             throw new InvalidOperationException("Ungültige Wasserentnahme.");
         Blend part=Quality?.Consume(litres,source,bed,runoff)??default;
         if(source==WaterOrigin.Well)Well-=litres;
@@ -165,21 +170,21 @@ public sealed class Irrigation
     }
     void Apply(Tile bed,decimal litres,WaterOrigin source,TrialBook? studies)
     {
-        decimal runoff=Math.Max(0,bed.Soil.Moisture+litres*PointsPerLitre-100)/PointsPerLitre;
+        decimal runoff=Math.Max(0,bed.Soil.ExactMoisture+litres*PointsPerLitre-100)/PointsPerLitre;
         decimal before=Quality?.AppliedCost??0;
         var mix=Consume(litres,source,bed.Id,runoff);
         studies?.Watered(bed.Id,litres,source==WaterOrigin.Tank,Quality==null?null:mix,Quality?.Seed??0,
             (Quality?.AppliedCost??0)-before);
         // The normal growth step consumes this reservoir. The binary Water flag would refill it.
-        bed.Soil.Moisture = Math.Min(100, bed.Soil.Moisture + (int)(litres * PointsPerLitre));
+        bed.Soil.SetMoisture(Math.Min(100,bed.Soil.ExactMoisture+litres*PointsPerLitre));
     }
 
     public void Validate()
     {
         if (Program!=null&&!Program.Valid(Pumped))throw new InvalidDataException("Ungültiges Stationsprogramm.");
         if (OpenGround is < 0 or > 100)throw new InvalidDataException("Feuchte der Freifläche außerhalb von 0 bis 100 %.");
-        if(Can%.1m!=0||Well%.1m!=0||Reserve*10%1!=0||Pumped*10%1!=0||Daily*10%1!=0||Total*10%1!=0)
-            throw new InvalidDataException("Wasser in Schritten von 0,1 l messen.");
+        if(Can%.01m!=0||Well%.01m!=0||Reserve%.01m!=0||Pumped%.01m!=0||Daily%.01m!=0||Total%.01m!=0)
+            throw new InvalidDataException("Wasser in Schritten von 0,01 l messen.");
         if (Can < 0 || Can > LitresPerCan || Well < 0 || Well > WellCapacity ||
             Reserve < 0 || Reserve > TankCapacity || Limit is < 1 or > 100 ||
             Daily < 0 || Daily > Total || Pumped < 0 || Pumped > Total ||
@@ -189,7 +194,7 @@ public sealed class Irrigation
     }
 }
 
-public readonly record struct WaterPreview(int Before,int After,int Goal,decimal Need,
+public readonly record struct WaterPreview(decimal Before,decimal After,int Goal,decimal Need,
     decimal Given,decimal Draw,decimal CanAfter,decimal WellAfter)
 {
     public decimal Short=>Math.Max(0,Goal-After)/10m;
@@ -200,7 +205,7 @@ public sealed record StationProgram(int Radius=6,int Quota=60,decimal ServicedAt
 {
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Fine {get;init;}
     public const int Interval=240;
-    public bool Valid(decimal total)=>Radius is >=1 and <=6&&Quota is >=1 and <=60&&ServicedAt>=0&&ServicedAt<=total&&ServicedAt*10%1==0;
+    public bool Valid(decimal total)=>Radius is >=1 and <=6&&Quota is >=1 and <=60&&ServicedAt>=0&&ServicedAt<=total&&ServicedAt%.01m==0;
     public bool Due(decimal total)=>total-ServicedAt>=Interval;
     public int Flow(decimal total)=>Math.Min(Quota,Due(total)?30:60);
 }
@@ -216,7 +221,7 @@ public sealed partial class Valley
         if(F.Weather!="rain")return;
         S.Water.OpenGround=100;
         var roofs=S.Sites.Where(b=>b.Kind=="glass").Select(b=>b.Id).ToHashSet();
-        foreach(var bed in F.Tiles)if(!roofs.Contains(bed.Id))bed.Soil.Moisture=100;
+        foreach(var bed in F.Tiles)if(!roofs.Contains(bed.Id))bed.Soil.SetMoisture(100);
         foreach(var tree in S.Trees)tree.Moisture=4;
     }
     void NewMorning(){

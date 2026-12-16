@@ -102,10 +102,11 @@ public partial class WorldView
 {
     // One transient wet edge on the existing furrow mesh. The simulation owns
     // moisture and the can. Only the completed dose changes the shared topcoat.
-    int wetBed,wetBefore;
+    int wetBed;
+    decimal wetBefore;
     float soakFrom=-1;
     internal int WetBed=>wetBed;
-    internal int WetStart=>wetBefore;
+    internal decimal WetStart=>wetBefore;
     internal bool Applied=>soakFrom>=0;
     MeshInstance3D? wetGround;
     ShaderMaterial? film;
@@ -173,7 +174,7 @@ public partial class WorldView
             }
             if(Math.Abs(point.X)>.98f||Math.Abs(point.Y)>.98f)return;
             if(wetBed!=id){
-                wetBed=id;wetBefore=cover.level;wetGround=cover.node;
+                wetBed=id;wetBefore=cover.precise;wetGround=cover.node;
                 wetGround.MaterialOverlay=film??=MakeFilm();
             }
             PourAt=point;
@@ -182,7 +183,7 @@ public partial class WorldView
             WetOpacity=Math.Clamp(litres*16,0,1);soakFrom=-1;
         }else if(wetBed!=0&&id!=wetBed){
             // Cancellation releases the projection without marking the soil.
-            if(topsoils[wetBed].level<=wetBefore){ClearPour();return;}
+            if(topsoils[wetBed].precise<=wetBefore){ClearPour();return;}
             if(soakFrom<0)soakFrom=clock;
             float elapsed=(clock-soakFrom)/2.3f;
             if(elapsed>=1){ClearPour();return;}

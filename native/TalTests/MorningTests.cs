@@ -31,7 +31,7 @@ static class MorningTests
         Check(p.Block==""&&p.Water==4m&&p.Supply==72&&p.Refill==1&&p.Stops.Count==2&&
             p.Beds.Select(b=>b.Litres).SequenceEqual(new[]{0m,2.9m,1.1m}),"Wasserverteilung 2,9 + 1,1 l");
         Check(!v.StartMorning(v.PlanMorning(settings with{Keep=72})).Ok&&
-            !v.SaveMorningSettings(settings with{Keep=.01m}).Ok&&
+            !v.SaveMorningSettings(settings with{Keep=.001m}).Ok&&
             !v.StartMorning(v.PlanMorning(settings,[beds[0].Id,-1])).Ok&&
             !v.StartMorning(Reload(v).PlanMorning(settings)).Ok&&
             before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau, fremde Welt oder Ablehnung schreibt Daten");

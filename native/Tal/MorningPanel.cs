@@ -133,7 +133,7 @@ public partial class Hud
         Button(Left+49,370,249,36,$"{careIndex+1}/{p.Beds.Count}   {name}   ·   #{b.Id}",()=>Step(0),size:16,
             control:"Beet zeigen",advice:"Auf dieses Beet zoomen.");
         string condition=b.Crop==""?"Freie Erde":b.Ready?$"Reif · {Valley.Content.Quality[b.Grade]} · {V.Game.HarvestUnits(tile)} Stück":
-            $"{Flora.Profiles[b.Crop].Stage(tile)} · Feuchte {b.Moisture} % · Ziel {Planting.For(tile).Water} %";
+            $"{Flora.Profiles[b.Crop].Stage(tile)} · Feuchte {Measures.Show(b.Moisture,Unit.Percent)} · Ziel {Planting.For(tile).Water} %";
         T(condition,Left,430,Span,17,Ink);
         List<string> steps=[];
         if(b.Litres>0)steps.Add(Litres(b.Litres)+" gießen");

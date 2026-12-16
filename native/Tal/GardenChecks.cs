@@ -198,8 +198,41 @@ public partial class Main
         GD.Print("OK SOCKEL · Stufe und Fundament am gedrehten Gewächshaus, Auslauf, Versetzen und Entfernen");
     }
 
+    // Identical farm, starting level and work phase. Only the player's
+    // requested volume changes. Both previews must survive cancellation.
+    void MeasuredFlowChecks(){
+        (float radius,int drops) Sample(decimal litres){
+            LoadWorld(Example());
+            var glass=V.S.Sites.Single(site=>site.Kind=="glass");
+            var water=V.S.Water;
+            water.Fill();
+            decimal total=water.Total,can=water.Can;
+            World.Focus(WorldView.Locate(glass),6);World.Camera(V,0,true);
+            Must(V.Irrigate(glass.At,glass.At,litres).Ok,"Dosierung "+litres);
+            var worker=World.Actor(V.Player);
+            for(int i=0;i<3200;i++){
+                V.Advance(.0125);
+                if(V.Player.Action!="water")continue;
+                World.Display(V,.0125f,false);
+                if(worker.Phase<.49f)continue;
+                var sample=(World.WetRadius,worker.Specks);
+                Must(worker.Dose==litres&&sample.Specks>0&&sample.WetRadius>0&&worker.GripError("water")<.001f&&
+                    Math.Abs(worker.AppliedLitres-(float)litres*.5f)<.09f*(float)litres&&water.Total==total,
+                    $"Menge und Hand am Griff {litres} l bei {worker.Phase} · {worker.AppliedLitres} l");
+                V.Cancel();World.Display(V,.01f,false);
+                Must(water.Total==total&&water.Can==can&&World.WetBed==0,"Abbruch der Dosis "+litres);
+                return sample;
+            }
+            throw new InvalidOperationException("Gießstelle nicht erreicht");
+        }
+        var few=Sample(.25m);var many=Sample(5.75m);
+        Must(many.radius>few.radius*2.7f&&many.drops>few.drops*2,"Unterschied der Wassergaben");
+        GD.Print($"OK GIESSSTRAHL · 0,25 / 5,75 l · {few.drops} / {many.drops} Tropfen · Radius {few.radius:0.00} / {many.radius:0.00} m · beide abgebrochen");
+    }
+
     IEnumerable<int> RainMorningChecks()
     {
+        MeasuredFlowChecks();
         LoadWorld(Example());
         World.MorningView(V);
         yield return 0;
@@ -312,10 +345,12 @@ public partial class Main
         EnterQuestion("700 ml oder 1,2 l?");yield return 0;
         Must(!Ui.HasAction("Gießen bestätigen")&&!Ui.HasAction("Lokalen Rat fragen")&&!V.Busy,"Unklare Dosis sperrt Bestätigung");
         dose.Text="1,2";dose.EmitSignal(LineEdit.SignalName.TextChanged,dose.Text);yield return 0;
-        Must(Math.Abs(Ui.Widget<HSlider>("bed.dose").Value-12)<.001&&Ui.HasAction("Gießen bestätigen")&&
+        Must(Math.Abs(Ui.Widget<HSlider>("bed.dose").Value-120)<.001&&Ui.HasAction("Gießen bestätigen")&&
             question.Text=="Muss ich heute gießen?","Manuelle Korrektur mit Dezimalkomma");
         GD.Print("OK MENGENVORSCHAU · 700 ml im Fragetext, Doppeldeutigkeit gesperrt, manuell auf 1,2 l geändert");
-        dose.Text="1,23";dose.EmitSignal(LineEdit.SignalName.TextChanged,dose.Text);yield return 0;
+        EnterQuestion("Reichen 250 ml?");yield return 0;
+        Must(dose.Text=="0,25"&&Ui.HasAction("Gießen bestätigen")&&w.Total==total&&!V.Busy,"Viertelliter als Vorschau");
+        dose.Text="1,234";dose.EmitSignal(LineEdit.SignalName.TextChanged,dose.Text);yield return 0;
         Must(Ui.InvalidAmount("bed.dose")&&!V.Busy,"Keine ungenaue Eingabe übernehmen");
         GD.Print("OK BEETGESPRÄCH · Texteingabe, Themenwechsel, Dezimalkomma und ungültige Dosis");
         Hit("bed.dose.minus");yield return 0;Hit("Beetrat schließen");yield return 0;

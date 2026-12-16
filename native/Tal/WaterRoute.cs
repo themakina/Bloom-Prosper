@@ -18,7 +18,7 @@ public partial class Hud
         if(App.Hover is Cell cell&&V.At(cell) is {Grows:true,Owner:0} b&&F.Find(b.Id) is {} bed){
             var p=w.Preview(bed,fine?null:target,dose);
             note=bed.Crop==""?"Keine Aussaat":bed.Ready?"Erntereif":p.Need==0?"Schon ausreichend feucht":
-                $"{bed.Definition.Name}   ·   {p.Before} → {p.After} %   ·   {Litres(p.Given)}";
+                $"{bed.Definition.Name}   ·   {Measures.Number(p.Before,Unit.Percent)} → {Measures.Show(p.After,Unit.Percent)}   ·   {Litres(p.Given)}";
             if(p.Need>0)after=p.Short>0?$"Noch {Litres(p.Short)} bis zum Bedarf von {p.Goal} %":
                 p.Runoff>0?$"{Litres(p.Runoff)} Überschuss · Exakt spart Wasser":
                 $"Danach  {Litres(p.CanAfter)} in Kanne  ·  {Litres(p.WellAfter)} im Brunnen";
@@ -34,7 +34,7 @@ public partial class Hud
         if(fine){
             bool valid=MeasureField("water.litres",Left,416,Span,dose!.Value,0,10,Unit.Litre,n=>App.IrrigationLitres=n,
                 "0 passt die Menge am Beet an. Maximal bis zur Sättigung.");
-            T(!valid?"Zulässig sind 0 bis 10 l mit einer Dezimalstelle.":dose==0?"0 = Bedarf je Beet, auf 0,1 l genau.":"Teilmengen sind möglich. Bis 100 % Feuchte.",Left,475,Span,15,valid?Green:Rust);
+            T(!valid?"Zulässig sind 0 bis 10 l mit bis zu zwei Dezimalstellen.":dose==0?"0 = Bedarf je Beet, auf 0,01 l genau.":"Teilmengen sind möglich. Bis 100 % Feuchte.",Left,475,Span,15,valid?Green:Rust);
         }else{
             RangeField("water.can","Ziel ab",Left,416,Span,target,0,100,Legacy,"%",
                 hint:"Gilt für neue Aufträge mit der Kanne. Bäume behalten ihre eigene Wurzelgabe.");
@@ -102,7 +102,7 @@ public partial class Hud
             }else advice="Zu wenig Wasser für ein ganzes Beet.";
         },true,size:16);
         else T($"Kanne {Litres(S.Water.Can)}   ·   Brunnen {Litres(S.Water.Well)}",Left,585,Span,16,Ink,true);
-        T(!valid?"Bitte 0 bis 10 l mit einer Dezimalstelle.":advice!=""?advice:ready<count?"Ein Teil bleibt unter dem Pflanzenbedarf.":"Erst Übernehmen ändert den Auftrag.",Left,623,Span,15,!valid||ready<count?Rust:Green);
+        T(!valid?"Bitte 0 bis 10 l mit bis zu zwei Dezimalstellen.":advice!=""?advice:ready<count?"Ein Teil bleibt unter dem Pflanzenbedarf.":"Erst Übernehmen ändert den Auftrag.",Left,623,Span,15,!valid||ready<count?Rust:Green);
         Button(Left,641,133,44,"Zur Route",()=>dosing=false,size:16);
         Button(Left+143,641,204,44,"Übernehmen",()=>{
             if(App.Act(run.Apply(V)))App.Open("jobs");

@@ -177,7 +177,7 @@ public sealed partial class Valley
     public Result Irrigate(Cell start,Cell end,decimal dose)=>
         PlanArea("water",start,end,"",0,100,dose);
     Result PlanArea(string tool,Cell start,Cell end,string key,int density,int target,decimal? dose){
-        if(!Irrigation.ValidDose(dose))return No("Bitte 0 bis 10 Liter in Zehntellitern auswählen.");
+        if(!Irrigation.ValidDose(dose))return No("Bitte 0 bis 10 Liter mit bis zu zwei Dezimalstellen auswählen.");
         if(target is <0 or >100||tool!="water"&&target!=100)return No("Ungültiges Gießziel.");
         if(!start.Inside||!end.Inside)return No("Ziehe die Auswahl innerhalb der Region.");
         int left=Math.Min(start.X,end.X),right=Math.Max(start.X,end.X),top=Math.Min(start.Z,end.Z),bottom=Math.Max(start.Z,end.Z);
@@ -398,7 +398,7 @@ public sealed partial class Valley
         if(j.Tool=="water"){
             decimal litres=S.Water.Give(b,j.WaterTarget,j.DoseLitres,Diary.Trials);
             if(litres>0)PlantState(b).Record(new(F.Day,"water",litres));
-            return litres>0?Yes($"{Measures.Show(litres,Unit.Litre)} gegossen"+(Game.Wet(b)?"":$" · noch {Measures.Show(Irrigation.Deficit(b)/10m,Unit.Litre)} bis zum Bedarf")):No("Kein Wasser verfügbar oder Boden feucht.");
+            return litres>0?Yes($"{Measures.Show(litres,Unit.Litre)} gegossen"+(Game.Wet(b)?"":$" · noch {Measures.Show(Irrigation.Missing(b),Unit.Litre)} bis zum Bedarf")):No("Kein Wasser verfügbar oder Boden feucht.");
         }
         if(j.Tool=="weed"&&!b.Weed)return No("Kein Unkraut mehr vorhanden.");
         if(j.Tool=="harvest"&&!b.Ready)return No("Ernte nicht mehr verfügbar.");

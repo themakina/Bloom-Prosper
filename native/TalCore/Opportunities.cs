@@ -156,7 +156,7 @@ internal static class GuideCatalog
         bool water=v.S.Water.Can+v.S.Water.Well>0;
         return new("water",garden,"Gezielt gießen","Kanne und Brunnen",
             dry==null?"Unter freiem Himmel wirkt auch Regen. Unter Glas bleibt die Kultur auf deine Wassergabe angewiesen.":
-            $"{Valley.Content.Goods[dry.Crop].Name} braucht noch {Measures.Show(Irrigation.Deficit(dry)/10m,Unit.Litre)}. Wähle die genaue Menge oder lass die Kanne nur den Bedarf decken.",
+            $"{Valley.Content.Goods[dry.Crop].Name} braucht noch {Measures.Show(Irrigation.Missing(dry),Unit.Litre)}. Wähle die genaue Menge oder lass die Kanne nur den Bedarf decken.",
             dry==null?"Kein unversorgtes Beet ohne Auftrag.":!water?"Brunnen und Kanne sind leer. Nachts fließt Wasser nach.":"",
             dry==null?"Feuchtekarte":water?"Gießen einstellen":"Ausruhen planen",
             dry==null?Destination.Map:water?Destination.Water:Destination.Sleep,dry?.Id??0);

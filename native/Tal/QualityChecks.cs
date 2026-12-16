@@ -18,7 +18,7 @@ public partial class Main
         Must(V.Order("hoe",c).Ok,"Beet");Drain();
         Must(V.Order("sow",c,"radish").Ok,"Saat");Drain();yield return 0;
         Hit("Gießen");yield return 0;Hit("Liter je Beet");yield return 0;
-        TypeAmount("water.litres","1,74");yield return 0;
+        TypeAmount("water.litres","1,741");yield return 0;
         Use(c,c);Must(!V.Busy,"Falsche Genauigkeit");
         TypeAmount("water.litres","1.6");yield return 0;
         Ui.DismissEdit();Hit("water.litres.plus");yield return 0;

@@ -20,7 +20,7 @@ public sealed class TrialRow
             Round<0||Round>=Valley.Content.Goods[key].Cycles||StartMoisture is <0 or >100||
             N is <0 or >100||P is <0 or >100||K is <0 or >100||DryDays<0||DryDays>Nights||
             RainDays<0||RainDays>Nights||Roof&&RainDays>0||StressDays<0||StressDays>Nights||
-            Water<0||Water>144m*farm.Day||Water%.1m!=0||Automatic<0||Automatic>Water||Automatic%.1m!=0||
+            Water<0||Water>144m*farm.Day||Water%.01m!=0||Automatic<0||Automatic>Water||Automatic%.01m!=0||
             !Euro.Valid(SeedReplacement)||Treatment<0||Treatment>Water*2.7m||
             Untraced<0||Untraced>Water||Salt<0||Salt>Water*1.1m)return false;
         int last=ended==0?farm.Day:ended;

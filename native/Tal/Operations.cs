@@ -74,7 +74,7 @@ public partial class Hud
         RangeField("reach","Reichweite",Left,326,Span,plan.Radius,1,6,n=>App.Station=App.Station! with{Radius=n},"m");
         RangeField("threshold","Feuchte unter",Left,370,Span,plan.Limit,1,100,n=>App.Station=App.Station! with{Limit=n},"%");
         RangeField("quota","Tageslimit",Left,414,Span,plan.Quota,1,60,n=>App.Station=App.Station! with{Quota=n},"l");
-        Toggle("fine-dose",Left,453,Span,"Feindosierung in 0,1 l",plan.Fine,x=>App.Station=App.Station! with{Fine=x},"Deckt den Pflanzenbedarf genauer. Ohne Feindosierung wird auf ganze Liter aufgerundet.");
+        Toggle("fine-dose",Left,453,Span,"Feindosierung in 0,01 l",plan.Fine,x=>App.Station=App.Station! with{Fine=x},"Deckt den Pflanzenbedarf genauer. Ohne Feindosierung wird auf ganze Liter aufgerundet.");
         Box(Left,497,Span,63,Pine);
         T($"Heute   ·   {estimate.Covered} Beete im Kreis   ·   {Measures.Show(estimate.Litres,Unit.Litre)}",Left+14,516,Span-28,18,Milk);
         T(estimate.Message,Left+14,542,Span-28,16,Sub);

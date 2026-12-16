@@ -101,8 +101,15 @@ public partial class Person
         var normal=Vector3.Back.Rotated(Up,Mathf.DegToRad(-house.Degrees));
         return at.Lerp(WorldView.Locate(house)+normal*1.41f,stepIn);
     }
-    float FlowPhase(float p,bool filling)=>atTap?(p-.22f)/.56f:filling?(p-.09f)/.82f:
-        glassVisit?(p-.275f)/.45f:(p-.155f)/.69f;
+    float PourStrength=>MathF.Sqrt(Math.Clamp((float)Dose/5.75f,0,1));
+    float FlowPhase(float p,bool filling){
+        if(atTap)return (p-.22f)/.56f;
+        if(filling)return (p-.09f)/.82f;
+        // A small splash only opens a few holes for a short interval.
+        // Keep the entire stroke between entering and leaving the doorway.
+        float duration=(glassVisit?.45f:.69f)*Math.Min(1,.385f+.85f*PourStrength);
+        return .5f+(p-.5f)/duration;
+    }
     internal float Poured=>Math.Clamp(FlowPhase(Phase,false),0,1);
     bool Flowing(float p,bool filling)=>FlowPhase(p,filling) is >0 and <1;
     Vector3 source;
@@ -194,7 +201,7 @@ public partial class Person
     {
         if(!can.Visible)return;
         RenderedLitres=Projection(progress);
-        level.Visible=RenderedLitres>.01f;
+        level.Visible=RenderedLitres>.004f;
         var normal=can.Basis.Inverse()*Up;
         float cut=WaterPlane(normal,RenderedLitres/Math.Max(.1f,capacity));
         float y=Math.Clamp((cut-normal.Z*.044f)/normal.Y,Low,High);

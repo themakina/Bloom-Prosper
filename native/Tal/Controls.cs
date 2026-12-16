@@ -132,8 +132,11 @@ public partial class Hud
     readonly HashSet<string> invalidMeasures=[];
     internal bool InvalidAmount(string id)=>invalidMeasures.Contains(id);
     bool MeasureField(string id,float x,float y,float width,decimal value,decimal low,
-        decimal high,Unit unit,Action<decimal> set,string tip){
-        decimal step=Measures.Step(unit);
+        decimal high,Unit unit,Action<decimal> set,string tip,decimal? precision=null){
+        decimal step=precision??Measures.Step(unit);
+        // Keep the familiar tenth-litre buttons. Sliders and typed
+        // doses can resolve the smaller fraction without rounding.
+        decimal button=unit==Unit.Litre?.1m:step;
         string key=id+".number";
         string info=tip+"  "+Measures.Show(low,unit)+" – "+Measures.Show(high,unit)+". Komma oder Punkt möglich.";
         var editor=Field(key,new(x+width-159,y,93,36),info,()=>{
@@ -143,7 +146,7 @@ public partial class Hud
             return c;
         });
         edits[key]=text=>{
-            if(Measures.TryRead(text,unit,out var next)&&Measures.Fits(next,unit,low,high)){
+            if(Measures.TryRead(text,unit,out var next)&&Measures.Fits(next,unit,low,high)&&next%step==0){
                 invalidMeasures.Remove(id);set(next);
             }else invalidMeasures.Add(id);
         };
@@ -162,9 +165,9 @@ public partial class Hud
         slider.SetValueNoSignal((double)(value/step));
         if(!editor.HasFocus()&&!InvalidAmount(id))editor.Text=Measures.Entry(value,unit);
         setting=false;
-        Button(x+width-202,y,36,36,"−",()=>Choose(value-step),
+        Button(x+width-202,y,36,36,"−",()=>Choose(value-button),
             blocked:(value>low||InvalidAmount(id))?null:"Untergrenze erreicht · "+Measures.Show(low,unit),control:id+".minus");
-        Button(x+width-59,y,36,36,"+",()=>Choose(value+step),
+        Button(x+width-59,y,36,36,"+",()=>Choose(value+button),
             blocked:(value<high||InvalidAmount(id))?null:"Obergrenze erreicht · "+Measures.Show(high,unit),control:id+".plus");
         T(Measures.Symbol(unit),x+width-20,y+18,20,17,Ink,true);
         return !InvalidAmount(id);

@@ -53,7 +53,7 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
         }else if(!Measures.TryRead(raw,Unit.Litre,out value))return (BedTopic.Water,null,invalid);
         if(value>Missing)return (BedTopic.Water,null,
             $"Für dieses Beet reichen {Measures.Show(Missing,Unit.Litre)}. Wähle höchstens diese Menge.");
-        if(!Measures.Fits(value,Unit.Litre,.1m,Missing))return (BedTopic.Water,null,invalid);
+        if(!Measures.Fits(value,Unit.Litre,.01m,Missing))return (BedTopic.Water,null,invalid);
         return (BedTopic.Water,value,"");
     }
 
@@ -99,10 +99,11 @@ public sealed partial class Valley
         var sample=InspectPlant(bed);
         var history=History(bed);
         var stock=S.Water;
-        int wet=Game.Moisture(bed),goal=Planting.For(bed).Water;
-        decimal gap=Game.Wet(bed)?0:Irrigation.Deficit(bed)/10m;
+        string wet=Measures.Number(Game.ExactMoisture(bed),Unit.Percent);
+        int goal=Planting.For(bed).Water;
+        decimal gap=Game.Wet(bed)?0:Irrigation.Missing(bed);
         decimal dose=litres??Math.Min(gap,stock.Can+stock.Well);
-        bool valid=gap>0&&Measures.Fits(dose,Unit.Litre,.1m,gap);
+        bool valid=gap>0&&Measures.Fits(dose,Unit.Litre,.01m,gap);
         var water=stock.Preview(bed,null,valid?dose:0m);
         string site=place.Kind=="glass"?"Unter Glas · Regen erreicht das Beet nicht":"Im Freiland";
         string facts=$"{site} · {Content.Weather[F.Weather]} · {sample.Site.Temperature:0} °C";
@@ -131,7 +132,7 @@ public sealed partial class Valley
             "Nicht gießen. Kontrolliere die Feuchte und den Verlauf beim nächsten Tageswechsel.";
         string block=place.Owner!=0?"Nur auf dem eigenen Hof möglich.":gap==0?"Jetzt nicht gießen.":
             stock.Can+stock.Well==0?"Kein Wasser mehr. Der Brunnen füllt sich über Nacht.":
-            !valid?"Wähle die Menge in Zehntellitern bis zum Bedarf.":
+            !valid?"Wähle die Menge in Schritten von 0,01 l bis zum Bedarf.":
             water.Given!=dose?"Vorrat reicht nicht. Menge verringern.":
             Player.Jobs.Count!=0||Player.Next!=null||Trip?.Actor==0?"Beende zuerst den laufenden Auftrag.":
             water.Draw>0&&Map.Find(Player.At,Well.Door)==null||

@@ -93,7 +93,7 @@ public sealed partial class Valley
             if(bed.Weed)tools.Add("jäten");
             if(bed.Feed)tools.Add("düngen");
             if(bed.Picked>0)tools.Add(bed.Picked+" ernten");
-            string why=bed.Litres>0?$"{bed.Moisture} %{(By(b.Id)!.Kind=="glass"?" unter Glas":"")} · ":"";
+            string why=bed.Litres>0?$"{Measures.Show(bed.Moisture,Unit.Percent)}{(By(b.Id)!.Kind=="glass"?" unter Glas":"")} · ":"";
             result.Add(new(this,title,why+string.Join(", ",tools),rank,visit,null));
             if(result.Count==3)break;
         }

@@ -14,6 +14,10 @@ public sealed partial class Game
     GrowthImpact Impact(Tile t)=>Conditions?.Invoke(t)??default;
     public int Moisture(Tile t)=>t.Water||!RainStoredInSoil&&(S.Weather=="rain"||S.Tiles.Any(o=>o.Kind=="sprinkler"&&(o.Pos-t.Pos).Cells<=1.55))
         ?100:S.Options.Reserve?t.Soil.Moisture:0;
+    public decimal ExactMoisture(Tile t){
+        int wet=Moisture(t);
+        return S.Options.Reserve&&wet<100?t.Soil.ExactMoisture:wet;
+    }
     public bool Wet(Tile t)=>Moisture(t)>=(t.Crop==""?100:Planting.For(t).Water);
     public bool Rotation(Tile t,string crop)=>t.Last!=""&&Book.Goods[t.Last].Family!=Book.Goods[crop].Family;
     // Estimate through the next harvest assuming no further fertiliser. At maturity
@@ -136,7 +140,8 @@ public sealed partial class Game
             var use=g==null?default:Planting.For(t);
             var site=g!=null&&!t.Ready?Impact(t):default;
             bool grows=g!=null&&!t.Ready&&water>=use.Water&&!site.Paused;
-            d.Moisture=S.Options.Reserve?Math.Max(0,water-(grows?use.Water:g==null?25:15)-site.Evaporation):0;
+            decimal stored=water==100?100:d.ExactMoisture;
+            d.SetMoisture(S.Options.Reserve?Math.Max(0,stored-(grows?use.Water:g==null?25:15)-site.Evaporation):0);
             t.Water=false;
             if(g==null){
                 int Rest(int n)=>n<70?Math.Min(n+6,70):n;

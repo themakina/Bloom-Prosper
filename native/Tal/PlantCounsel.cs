@@ -117,14 +117,14 @@ public partial class Hud
         T($"Kanne {L(S.Water.Can)}   ·   Brunnen {L(S.Water.Well)}   ·   Tonne {L(S.Water.Reserve)}",831,250,532,19,Ink);
         string? blocked=a.CanPour?null:a.Block;
         if(a.Missing>0){
-            bool valid=MeasureField("bed.dose",831,281,522,Math.Max(.1m,a.Dose),.1m,a.Missing,
+            bool valid=MeasureField("bed.dose",831,281,522,Math.Max(.01m,a.Dose),.01m,a.Missing,
                 Unit.Litre,Set,"Wassermenge für dieses Beet.");
-            if(!valid){blocked="Bitte eine gültige Menge in Zehntellitern eingeben.";ForgetOpinion();careFocus="";}
+            if(!valid){blocked="Bitte eine gültige Menge mit bis zu zwei Dezimalstellen eingeben.";ForgetOpinion();careFocus="";}
             if(quantityError!="")blocked=quantityError+" Ändere die Frage oder stelle die Menge selbst ein.";
             if(topic==BedTopic.OtherCrop)blocked="Wähle die passende Pflanze oder klicke oben auf „Wasser“ für dieses Beet.";
             if(blocked==null){
-                T($"Feuchte   {p.Before} %   →   {p.After} %",831,371,516,21,Green,false,true);
-                Meter(831,395,512,p.After/100d,Green);
+                T($"Feuchte   {Measures.Show(p.Before,Unit.Percent)}   →   {Measures.Show(p.After,Unit.Percent)}",831,371,516,21,Green,false,true);
+                Meter(831,395,512,(double)p.After/100d,Green);
                 T(p.Draw>0?$"Am Brunnen nachfüllen   +{L(p.Draw)}":"Kein Weg zum Brunnen nötig",831,449,525,18,Fade);
                 T($"Rest   ·   Kanne {L(p.CanAfter)}   ·   Brunnen {L(p.WellAfter)}",831,492,525,19,Ink);
                 T(p.Short==0?"Mindestfeuchte erreicht · keine Kosten":$"Dann fehlen noch {L(p.Short)} bis zum Bedarf.",831,539,530,18,Green);
@@ -135,7 +135,7 @@ public partial class Hud
             },blocked:blocked,primary:true,control:"Gießen bestätigen");
         }else{
             T(a.Block,831,318,520,22,Green,false,true);
-            Meter(831,358,510,p.Before/100d,Green);
+            Meter(831,358,510,(double)p.Before/100d,Green);
             if(a.FollowUp is {} work&&topic!=BedTopic.OtherCrop){
                 T(Valley.Label(work.Tool)+"   ·   keine Kaufkosten",831,405,518,19,Green,false,true);
                 Hint(work.Description,831,448,512,Ink,19,26);

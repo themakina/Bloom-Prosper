@@ -74,9 +74,9 @@ public partial class Hud
         T("Brunnen · gewünschte Füllmenge",545,259,437,17,Green);
         T("Aus der Regenstation",1010,259,390,17,Green);
         bool valid=MeasureField("blend.well",545,285,407,formula.Well,0,12,Unit.Litre,
-            n=>formula=formula with{Well=n},"Menge in der Kanne nach einer eventuellen Aufbereitung.");
+            n=>formula=formula with{Well=n},"Menge in der Kanne nach einer eventuellen Aufbereitung.",.1m);
         valid&=MeasureField("blend.tank",1010,285,403,formula.Barrel,0,12,Unit.Litre,
-            n=>formula=formula with{Barrel=n},"Tatsächliche Mischung aus der Tonne. Maximal 12 l insgesamt.");
+            n=>formula=formula with{Barrel=n},"Tatsächliche Mischung aus der Tonne. Maximal 12 l insgesamt.",.1m);
         Toggle("blend.filter",545,341,561,"Mobile Umkehrosmose für den Brunnenanteil",formula.Filter,
             on=>formula=formula with{Filter=on},"Mobiler Dienst. Zwei Liter Brunnenwasser pro Liter in der Kanne. Energie im Preis enthalten.");
         void Apply(WaterRecipe recipe){

@@ -99,7 +99,7 @@ public static class WaterTests
         }
 
         foreach (var broken in new Irrigation[] {
-            new() { Reserve=.05m }, new() { Can = 13 }, new() { Reserve = -1 }, new() { Reserve = 61 }, new() { Well = 73 },
+            new() { Reserve=.005m }, new() { Can = 13 }, new() { Reserve = -1 }, new() { Reserve = 61 }, new() { Well = 73 },
             new() { Daily = 1 }, new() { Daily = 145, Total = 145 }, new() { Pumped = 1 },
             new() { Limit = 0 }, new() { Limit = 101 }, new() { Total = int.MaxValue }
         })

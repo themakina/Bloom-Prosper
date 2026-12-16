@@ -96,7 +96,7 @@ public static class Saves
             if(!t.Bed){Check(book.Decor.ContainsKey(t.Kind)&&t.Crop=="");return;}
             Check((t.Plan==""||book.Crop(t.Plan))&&(t.Last==""||book.Crop(t.Last)));
             Check(t.Crop==""?t.Age==0&&t.Round==0:book.Crop(t.Crop)&&t.Age>=0&&t.Age<=book.Goods[t.Crop].Days&&t.Round>=0&&t.Round<book.Goods[t.Crop].Cycles);
-            Check(t.Care is >=0 and <=6&&t.Soil.N is >=0 and <=100&&t.Soil.P is >=0 and <=100&&t.Soil.K is >=0 and <=100&&t.Soil.Moisture is >=0 and <=100);
+            Check(t.Care is >=0 and <=6&&t.Soil.N is >=0 and <=100&&t.Soil.P is >=0 and <=100&&t.Soil.K is >=0 and <=100&&t.Soil.ValidMoisture);
         }
         foreach(var t in s.Tiles){
             ValidTile(t);Check(!s.Tiles.Any(a=>a.Id<t.Id&&GardenMap.Overlap(a,t)));

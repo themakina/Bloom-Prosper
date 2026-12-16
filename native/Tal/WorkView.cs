@@ -191,7 +191,8 @@ public partial class Person
             }
         }else if(pour&&Flowing(p,false)){
             Vector3 centre=default;
-            int jets=Math.Min(17,7+(int)decimal.Ceiling(Dose));
+            float force=PourStrength;
+            int jets=Math.Clamp(2+(int)MathF.Ceiling(13*force),3,15);
             for(int i=0;i<jets;i++){
                 var port=Port(i);
                 float r=port.Length()/.0435f;
@@ -199,7 +200,7 @@ public partial class Person
                 var source=can.Transform*Nozzle(i);
                 // Ballistic arcs start at holes of the moving rose. Use the
                 // terrain height at impact to solve flight time twice on slopes.
-                var velocity=Front*((glassVisit?1.35f:.91f)+MathF.Min(.28f,(float)Dose*.02f))+fan*.51f-Up*.47f;
+                var velocity=Front*((glassVisit?1.35f:.91f)+MathF.Min(.28f,(float)Dose*.02f))+fan*(.21f+.32f*force)-Up*.47f;
                 float TimeTo(float y)=>(velocity.Y+MathF.Sqrt(velocity.Y*velocity.Y+
                     19.62f*MathF.Max(.002f,source.Y-y)))/9.81f;
                 float duration=TimeTo(LocalFloor(source)+.009f);
@@ -214,12 +215,12 @@ public partial class Person
                     float seconds=u*duration;
                     var point=source+velocity*seconds-Up*(4.905f*seconds*seconds);
                     var dir=velocity-Up*(9.81f*seconds);
-                    Bead(point,dir,.44f+.18f*r,1.92f-.74f*u,(i+j)%3==0?Sparkle:Stream);
+                    Bead(point,dir,(.31f+.17f*force)+.13f*r,(1.27f+.85f*force)-.61f*u,(i+j)%3==0?Sparkle:Stream);
                 }
                 // The rebound inherits part of the incident speed. The second
                 // ground sample drops the bead as soon as it meets a ridge.
                 float incident=9.81f*duration-velocity.Y;
-                float lift=incident*(.14f+.134f*r);
+                float lift=incident*(.089f+.071f*force+.112f*r);
                 var rebound=fan*(.21f+.14f*incident)+Up*lift;
                 float time=age*(lift/4.905f);
                 var sprayAt=target+rebound*time-Up*(4.905f*time*time);

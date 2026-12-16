@@ -128,25 +128,25 @@ public partial class Hud
         DrawLine(new(Math.Clamp(p.X,x+12,x+width-12),box.End.Y-1),p,bg,2,true);
         DrawCircle(p,3,Ochre,true,-1,true);
         string name=Valley.Content.Goods[bed.Crop].Name;
-        int wet=V.Game.Moisture(bed);
+        decimal wet=V.Game.ExactMoisture(bed);
         if(working){
             var worker=View.Actor(V.Player);
             bool applied=View.Applied;
-            decimal poured=applied?(wet-View.WetStart)*.1m:Math.Round((decimal)worker.AppliedLitres,1);
-            decimal can=applied?S.Water.Can:Math.Round((decimal)worker.RenderedLitres,1);
+            decimal poured=applied?(wet-View.WetStart)*.1m:Math.Round((decimal)worker.AppliedLitres,2);
+            decimal can=applied?S.Water.Can:Math.Round((decimal)worker.RenderedLitres,2);
             T(applied?name+" gegossen":name+" gießen",x+12,y+17,143,16,Milk,false,true);
             T("Kanne "+Litres(can),x+158,y+17,107,15,Ice,false,false,true);
-            string state=applied?$"{View.WetStart} → {wet} %   ·   +{Litres(poured)}":
+            string state=applied?$"{Measures.Number(View.WetStart,Unit.Percent)} → {Measures.Show(wet,Unit.Percent)}   ·   +{Litres(poured)}":
                 $"Im Strahl   {Litres(poured)} von {Litres(worker.Dose)}";
             T(state,x+12,y+39,252,15,Sub);
-            Meter(x+12,y+51,252,applied?wet*.01:(double)(poured/Math.Max(.1m,worker.Dose)),Ice,true);
+            Meter(x+12,y+51,252,applied?(double)wet*.01:(double)(poured/Math.Max(.01m,worker.Dose)),Ice,true);
         }else{
             T(name+" unter Glas",x+12,y+17,167,16,Milk,false,true);
             T(interact?"Prüfen  ›":"Trocken",x+182,y+17,80,16,Ochre,false,true,true);
             T($"Wiese   {S.Water.OpenGround} %",x+12,y+39,120,15,Ice);
-            T($"Beet   {wet} %",x+145,y+39,119,15,Ochre);
+            T($"Beet   {Measures.Show(wet,Unit.Percent)}",x+145,y+39,119,15,Ochre);
             Meter(x+12,y+51,119,S.Water.OpenGround*.01,Ice,true);
-            Meter(x+145,y+51,119,wet*.01,Ochre,true);
+            Meter(x+145,y+51,119,(double)wet*.01,Ochre,true);
             if(interact){
                 hits.Add((box,()=>{
                     if(V.CanPlanMorning&&V.By(place.Id) is {Grows:true,Owner:0} target)OpenCounsel(target);

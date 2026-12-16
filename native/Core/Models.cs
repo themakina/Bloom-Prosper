@@ -62,6 +62,16 @@ public sealed class Rules
 public sealed class Dirt
 {
     public int N=70, P=70, K=70, Moisture;
+    // Integer percentages still drive growth. Ten centilitres represent
+    // one point. Never lose a partial point between two measured doses.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public byte Centilitres;
+    [JsonIgnore] public decimal ExactMoisture=>Moisture+Centilitres*.1m;
+    [JsonIgnore] public bool ValidMoisture=>Moisture is >=0 and <=100&&Centilitres<10&&(Moisture<100||Centilitres==0);
+    public void SetMoisture(decimal percent){
+        if(percent is <0 or >100||percent%.1m!=0)throw new ArgumentOutOfRangeException(nameof(percent));
+        Moisture=(int)percent;
+        Centilitres=(byte)((percent-Moisture)*10);
+    }
     public bool Deficit;
 }
 public readonly record struct Point(double X, double Y)

@@ -85,9 +85,9 @@ static class GardenAdviceTests
             Check(kind==topic&&a.Explain(kind).Finding.Contains(evidence),"Frage "+text+" / "+a.Explain(kind).Finding);
         }
         foreach(var (question,litres) in new[]{("Reichen 1,2 l?",1.2m),("700 ml für die Tomaten?",.7m),
-            ("Kann ich 3.5 Liter gießen?",3.5m),("100 Milliliter",.1m)})
+            ("Kann ich 3.5 Liter gießen?",3.5m),("100 Milliliter",.1m),("0,25 l",.25m),("750 ml",.75m)})
             Check(a.ReadQuestion(question)==(BedTopic.Water,litres,""),"Dosis im Fragetext "+question);
-        foreach(var badDose in new[]{"−0,1 l","- 1,2 l","mehr als 1 l","0,01 l","750 ml","700ml oder 1l?",
+        foreach(var badDose in new[]{"−0,1 l","- 1,2 l","mehr als 1 l","0,001 l","755 ml","700ml oder 1l?",
             "3,6 Liter","Gieße 3,","0 l","-2 l","1 bis 2 Liter","1/2 l","1,3.4 l","12.00 l"})
             Check(a.ReadQuestion(badDose) is {Litres:null,Problem.Length:>0},"Keine unklare Menge "+badDose);
         Check(a.ReadQuestion("Ist 25 % Feuchte im Herbst zu wenig?") is {Topic:BedTopic.Water,Litres:null,Problem:""}&&
@@ -95,7 +95,7 @@ static class GardenAdviceTests
             a.ReadQuestion("Reichen der Erdbeere 0,7 l?") is {Topic:BedTopic.OtherCrop,Litres:null}&&
             a.ReadQuestion("1 l für die Karotten?").Topic==BedTopic.OtherCrop,"Keine Verwechslung");
         Console.WriteLine("OK LITERFRAGE · 1,2 l, Milliliter, frühere Pflege, falsche Kultur und uneindeutige Mengen");
-        foreach(decimal d in new[]{-.1m,0,.01m,3.6m,decimal.MaxValue})
+        foreach(decimal d in new[]{-.1m,0,.001m,3.6m,decimal.MaxValue})
             Check(!v.ConsultBed(id,d)!.CanPour,"Ungültige Menge");
         Check(!v.ConfirmPour(a with{Dose=2}).Ok&&ValleyStore.Encode(v).SequenceEqual(before),"Vorschau ohne Folgen");
         var old=ValleyStore.Decode(before);

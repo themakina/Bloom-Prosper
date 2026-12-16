@@ -136,7 +136,7 @@ internal static class SnapshotRules
             Require(site.Grows && t.Bed && !t.Water && t.X == site.At.X && t.Y == site.At.Z &&
                     (t.Last == "" || book.Crop(t.Last)) && t.Care >= 0 && t.Soil.N is >= 0 and <= 100 &&
                     t.Soil.P is >= 0 and <= 100 && t.Soil.K is >= 0 and <= 100 &&
-                    t.Soil.Moisture is >= 0 and <= 100, "Beet und Boden");
+                    t.Soil.ValidMoisture, "Beet und Boden");
             Require(t.Exposure is >=0 and <=2&&(t.Crop!=""||t.Exposure==0),"Standortbelastung");
             Require(Planting.Valid(t.Density) && (t.Crop!=""||t.Density==0),"Pflanzabstand");
             Require(t.Crop == "" ? t.Age == 0 && t.Round == 0 : book.Crop(t.Crop) &&

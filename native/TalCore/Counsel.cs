@@ -97,7 +97,7 @@ public sealed partial class Valley
                 "Die Tiere können nicht vollständig versorgt werden.","Prüfe beide Vorräte und fülle fehlende Mengen nach.","supplies");
         if(F.Tiles.FirstOrDefault(t=>t.Crop!=""&&!Game.Wet(t)&&S.Water.Need(t)>0) is {} dry)
             yield return new(AdviceGroup.Pflege,1,"water","Wasser für Beet "+dry.Id,
-                $"{Content.Goods[dry.Crop].Name} · mindestens {Measures.Show(Irrigation.Deficit(dry)/10m,Unit.Litre)} bis zur Mindestfeuchte.",
+                $"{Content.Goods[dry.Crop].Name} · mindestens {Measures.Show(Irrigation.Missing(dry),Unit.Litre)} bis zur Mindestfeuchte.",
                 "Trockenheit kann die Entwicklung bremsen.","Prüfe Regen und laufende Aufträge. Gieße nur die fehlende Menge.","work",dry.Id);
         foreach(var key in new[]{F.Tiles.Count==0?"garden":F.Tiles.Any(t=>t.Ready)?"harvest":"seed_plan",Stock>0?"dispatch":"shopping_walk",F.Tiles.Count>1?"zones":"camera"}){
             if(HelpState.Read.Contains(key)||HelpState.Shelf.Opened.Contains(key))continue;

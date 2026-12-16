@@ -16,7 +16,7 @@ public sealed record CareSettings(CareWater Water=CareWater.Bedarf,bool Weed=tru
         Enum.IsDefined(Harvest)&&Measures.Fits(Keep,Unit.Litre,0,84);
 }
 
-public sealed record BedCare(int Id,string Crop,int Age,int Moisture,int Grade,bool Ready,
+public sealed record BedCare(int Id,string Crop,int Age,decimal Moisture,int Grade,bool Ready,
     decimal Need,decimal Litres,bool Weed,bool Feed,int Picked,string Note,bool Skipped,bool Trial)
 {
     public bool Omitted=>Skipped||Trial;
@@ -129,7 +129,7 @@ public sealed partial class Valley
             var t=tiles[plot.Id];
             string note=omitted.Contains(t.Id)?"Manuell ausgelassen":
                 protectedIds.Contains(t.Id)?"Laufender Beetvergleich":t.Crop==""?"Frei für die Aussaat":"";
-            beds.Add(new(t.Id,t.Crop,t.Age,Game.Moisture(t),t.Crop==""?0:Game.Grade(t),t.Ready,
+            beds.Add(new(t.Id,t.Crop,t.Age,Game.ExactMoisture(t),t.Crop==""?0:Game.Grade(t),t.Ready,
                 S.Water.Required(t,null,0),0,false,false,0,note,omitted.Contains(t.Id),protectedIds.Contains(t.Id)));
         }
         var doses=Distribute(beds,settings.Water,Math.Max(0,S.Water.Well+S.Water.Can-settings.Keep));
