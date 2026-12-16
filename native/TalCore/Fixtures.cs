@@ -14,11 +14,11 @@ public sealed partial class Valley
     public Result SetFixture(int id,bool on){
         if(By(id) is not {} site||ControlFor(site) is not {} control)return No("Kein eigener bedienbarer Anschluss.");
         if(Connected(id)==on)return No("Bereits eingestellt.");
-        if(Player.Jobs.Count!=0||Player.Next!=null||Player.Dispatch!=null||Trip?.Actor==0)return No("Erst die aktuelle Tätigkeit beenden.");
+        if(Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0)return No("Erst die aktuelle Tätigkeit beenden.");
         var approaches=site.Entrance?new HashSet<Cell>{site.Door}:
             new HashSet<Cell>{site.At.Offset(1,0),site.At.Offset(-1,0),site.At.Offset(0,1),site.At.Offset(0,-1)};
         approaches.RemoveWhere(p=>!Map.Free(p));
-        if(approaches.Count==0||Map.Nearest(Player.At,approaches) is not {} goal)return No("Kein freier Platz am Anschluss.");
+        if(approaches.Count==0||Map.Nearest(Player.Next??Player.At,approaches) is not {} goal)return No("Kein freier Platz am Anschluss.");
         Player.Jobs.Add(new("switch_site",goal,id,site.Kind,Units:on?1:0));
         Revision++;return Yes((on?control.TurnOn:control.TurnOff)+" · Auftrag angenommen.");
     }

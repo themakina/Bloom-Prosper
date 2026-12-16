@@ -1,0 +1,271 @@
+using Godot;
+using Bloom;
+namespace Tal;
+
+public partial class Hud
+{
+    void Refuse(string name,string why)=>throw new InvalidOperationException($"Weltmenü {name} · {why}");
+    IEnumerable<(Rect2 bounds,string label,bool allowed,string? tip)> MenuParts=>hints.Skip(menuFirst).Take(menuEnd-menuFirst);
+    // Inside the frame, with every control inside the card and nothing drawn over it afterwards.
+    void AuditFrame(string name){
+        if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(worldMenu)||worldMenu.Size.Y<120)Refuse(name,"liegt nicht im Bild "+worldMenu);
+        var inside=MenuParts.ToList();
+        foreach(var part in inside)if(!worldMenu.Grow(1).Encloses(part.bounds))Refuse(name,part.label+" ragt aus der Karte");
+        for(int i=0;i<inside.Count;i++)for(int j=i+1;j<inside.Count;j++)
+            if(inside[i].bounds.Grow(-1).Intersects(inside[j].bounds.Grow(-1)))Refuse(name,inside[i].label+" überdeckt "+inside[j].label);
+        var core=worldMenu.Grow(-3);
+        foreach(var later in hints.Skip(menuEnd))if(later.bounds.Intersects(core))Refuse(name,"wird von "+later.label+" überdeckt");
+        foreach(var card in dead.Skip(menuCard+1))if(card.Intersects(core))Refuse(name,"wird von einer späteren Karte überdeckt "+card);
+    }
+    internal Vector2 MenuPoint(string label)=>MenuParts.Single(h=>h.label==label).bounds.GetCenter();
+    internal Vector2? Spot(string label)=>hits.Where(h=>h.label==label).Select(h=>(Vector2?)h.rect.GetCenter()).LastOrDefault();
+    // On the menu card, but on none of its controls.
+    internal bool MenuBlank(Vector2 p)=>worldMenu.HasPoint(p)&&!MenuParts.Any(h=>h.bounds.HasPoint(p));
+    internal bool CardAt(Vector2 p)=>dead.Any(r=>r.HasPoint(p));
+    internal bool Concealed(string label)=>hidden.Contains(label);
+    // The drawn menu must be the catalogue, row by row, inside the frame and without overlaps.
+    internal void AuditWorldMenu(IReadOnlyList<WorldAction> expected,string name){
+        AuditFrame(name);
+        var inside=MenuParts.ToList();
+        foreach(var a in expected){
+            var rows=inside.Where(h=>h.label==a.Label).ToList();
+            if(rows.Count!=1)Refuse(name,$"{a.Label} steht {rows.Count}-mal im Menü");
+            if(rows[0].allowed!=a.Ready)Refuse(name,a.Label+" ist anders gesperrt als im Katalog");
+            if(rows[0].tip!=HandTip(a))Refuse(name,a.Label+" nennt einen anderen Text");
+            if(a.Ready!=hits.Any(h=>h.label==a.Label&&h.rect==rows[0].bounds))Refuse(name,a.Label+" hat keine passende Klickfläche");
+        }
+        foreach(var part in new[]{"Details öffnen","Hierher zoomen","Objekthilfe","×"})
+            if(inside.Count(h=>h.label==part)!=1)Refuse(name,part+" fehlt");
+        if(inside.Count!=expected.Count+4+inside.Count(h=>h.label is "Markt besuchen" or "Fachmarkt und Abholung" or "Verkauf vorbereiten" or "Fischerei öffnen"
+            or "Bewässerung planen" or "Hühner versorgen" or "Einkochen" or "Vorräte ansehen" or "Saatgut auswählen" or "Arbeitsplan öffnen"))
+            Refuse(name,"enthält unbekannte Schaltflächen");
+    }
+    internal void AuditPerson(string name,params string[] controls){
+        AuditFrame(name);
+        var inside=MenuParts.ToList();
+        foreach(var part in controls.Append("×"))
+            if(inside.Count(h=>h.label==part)!=1)Refuse(name,part+" fehlt");
+    }
+}
+
+public partial class Main
+{
+    void Mouse(Vector2 p,MouseButton button=MouseButton.Left){MouseAt(p,true,button);MouseAt(p,false,button);}
+    double Clock=>V.F.Day*1440d+V.F.Minutes;
+    // Direct work on world objects with real pointer input: menu rows from the catalogue,
+    // locked rows with their reason, markers, people and the break on the terrace.
+    IEnumerable<int> WorldChecks(){
+        phase="Welt";
+        // Apply after window creation, like the farm view check, so every format is the requested one.
+        if(OS.GetCmdlineUserArgs().FirstOrDefault(s=>s.StartsWith("--tal-format=")) is {} requested){
+            var parts=requested[13..].Split('x');
+            var format=new Vector2I(int.Parse(parts[0]),int.Parse(parts[1]));
+            Must(format.X is >=1280 and <=4096&&format.Y is >=720 and <=2160,"Prüfformat");
+            GetWindow().Borderless=true;
+            GetWindow().Size=format;
+            for(int i=0;i<4;i++)yield return 0;
+            Must(GetWindow().Size==format,"Fenster "+GetWindow().Size+" statt "+format);
+        }
+        var desk=Desk;
+        Desk=new();
+        LoadWorld(Example());Open("");
+        World.Follow=false;World.Focus(WorldView.Locate(V.Home),30);World.Pitch=.9f;World.Yaw=0;World.Camera(V,0,true);
+        yield return 0;yield return 0;
+        var size=GetViewport().GetVisibleRect().Size;
+        var before=ValleyStore.Encode(V);
+        int objects=0,rows=0,locked=0;
+        // Stretching keeps 16:9 windows at 1600 × 900 logical pixels. Ultrawide and narrow windows
+        // widen or heighten that area. The dummy display measures all three without a renderer.
+        var window=GetWindow();
+        var (heldSize,heldAspect)=(window.ContentScaleSize,window.ContentScaleAspect);
+        Vector2I[] areas=DisplayServer.GetName()=="headless"?[new(1600,900),new(2150,900),new(1600,1280)]:[Vector2I.Zero];
+        var measured=new List<string>();
+        foreach(var area in areas){
+            if(area!=Vector2I.Zero){
+                window.ContentScaleSize=area;window.ContentScaleAspect=Window.ContentScaleAspectEnum.Keep;
+                yield return 0;yield return 0;
+                Must(GetViewport().GetVisibleRect().Size==(Vector2)area,"Messfläche "+area);
+            }
+            size=GetViewport().GetVisibleRect().Size;
+            measured.Add($"{size.X:0} × {size.Y:0}");
+            objects=rows=locked=0;
+            foreach(var b in V.S.Sites.GroupBy(s=>(s.Kind,s.Owner==0)).Select(g=>g.First()).ToList()){
+                phase=$"Weltmenü {b.Kind} auf {size.X:0} × {size.Y:0}";
+                // Rendered runs only need one position. The headless check covers the edges.
+                foreach(var corner in pictures?[size*.5f]:new[]{new Vector2(8,40),size-new Vector2(8,8),size*.5f}){
+                    Context(b,corner);yield return 0;
+                    var expected=V.ActionsAt(b.Id,Crop,Density);
+                    Must(Panel=="context"&&Target==b&&expected.Count>0,"Menü öffnet nicht");
+                    Ui.AuditWorldMenu(expected,b.Kind+" "+b.Id);
+                    if(corner==size*.5f){objects++;rows+=expected.Count;locked+=expected.Count(a=>!a.Ready);}
+                }
+                Open("");yield return 0;
+            }
+        }
+        if(areas[0]!=Vector2I.Zero){
+            window.ContentScaleSize=heldSize;window.ContentScaleAspect=heldAspect;
+            yield return 0;yield return 0;
+            size=GetViewport().GetVisibleRect().Size;
+        }
+        // Larger text, a smaller HUD and high contrast keep every control inside the card.
+        foreach(var prefs in new[]{new Desk{Text=120},new Desk{HudSize=80,Contrast=true,Still=true}}){
+            Desk=prefs;
+            foreach(var b in V.S.Sites.GroupBy(s=>(s.Kind,s.Owner==0)).Select(g=>g.First()).ToList()){
+                phase=$"Weltmenü {b.Kind} bei Schrift {prefs.Text} und HUD {prefs.HudSize}";
+                Context(b,size-new Vector2(8,8));yield return 0;
+                Ui.AuditWorldMenu(V.ActionsAt(b.Id,Crop,Density),b.Kind+" "+b.Id);
+                if(pictures)break;
+            }
+            Open("");yield return 0;
+        }
+        Desk=new();
+        Must(ValleyStore.Encode(V).AsSpan().SequenceEqual(before),"Das Menü hat den Spielstand verändert");
+        Must(objects>=14&&locked>=6&&rows>locked*2,$"Zu wenig geprüft · {objects} Objekte, {rows} Zeilen, {locked} gesperrt");
+
+        phase="Gesperrter Handgriff";
+        var bed=V.S.Sites.First(s=>s.Owner==0&&s.Kind=="bed"&&V.F.Find(s.Id) is {Crop.Length:>0});
+        World.Focus(WorldView.Locate(bed),16);World.Camera(V,0,true);yield return 0;yield return 0;
+        var point=World.Eye.UnprojectPosition(World.OnGround(WorldView.Locate(bed)));
+        Mouse(point,MouseButton.Right);yield return 0;
+        Must(Panel=="context"&&Target==bed,"Rechtsklick auf das Beet");
+        var feed=V.ActionsAt(bed.Id,Crop,Density).Single(a=>a.Key=="feed");
+        Must(!feed.Ready&&feed.Reason.Contains("Kompost"),"Düngen ohne Kompost");
+        Shot("welt-beet");
+        Mouse(Ui.MenuPoint(feed.Label));yield return 0;
+        Must(Ui.Explaining&&Panel=="context","Sperrgrund öffnet die Erklärung");
+        Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;
+        Must(!Ui.Explaining&&Panel=="context"&&Target==bed&&V.Player.Jobs.Count==0,"Rückkehr zum Menü ohne Auftrag");
+        Open("");yield return 0;
+
+        phase="Trinken am Brunnen";
+        Context(V.Well,size*.5f);yield return 0;
+        var drink=V.ActionsAt(V.Well.Id,Crop,Density).Single(a=>a.Key=="drink");
+        double thirst=V.S.Body.Thirst,start=Clock;
+        decimal well=V.S.Water.Well;
+        Must(drink.Ready&&thirst>60,"Trinken ist möglich");
+        Shot("welt-brunnen");
+        Mouse(Ui.MenuPoint(drink.Label));yield return 0;
+        Must(Panel==""&&V.Player.Jobs.Count>0&&!NoteFailed,"Klick startet den Handgriff und schließt das Menü");
+        Drain();yield return 0;
+        Must(V.S.Body.Thirst<thirst-40&&V.S.Water.Well<well&&Math.Abs(Clock-start-drink.Minutes)<1,
+            $"Trinken · Durst {thirst:0} → {V.S.Body.Thirst:0} · {Clock-start:0.0} statt {drink.Minutes:0.0} min");
+        GD.Print($"OK WELTMENÜ · Flächen {string.Join(", ",measured)} · {objects} Objektarten, {rows} Handgriffe, davon {locked} gesperrt mit Grund · drei Bildlagen, große Schrift, kleines HUD · Rechtsklick, Erklärung, Trinken in {drink.Minutes:0.0} min");
+
+        phase="Weltmarke";
+        var tree=V.S.Trees.First(t=>t.Fruit>0);
+        var trunk=V.By(tree.Id)!;
+        int fruit=tree.Fruit,stock=V.Stock;
+        World.Focus(WorldView.Locate(trunk),17);World.Pitch=.8f;World.Camera(V,0,true);yield return 0;yield return 0;
+        Shot("welt-marke");
+        string apples=$"Welt pick {trunk.Id}";
+        Must(Ui.HasAction(apples),"Apfelmarke ist keine Schaltfläche");
+        // A card above the marker takes the click. First the menu, then the navigation of the farm view.
+        var markPoint=Ui.Spot(apples)!.Value;
+        Context(trunk,markPoint+new Vector2(-150,0));yield return 0;yield return 0;
+        Must(Ui.MenuBlank(markPoint)&&!Ui.HasAction(apples),"Menü liegt über der Apfelmarke");
+        Mouse(markPoint);yield return 0;
+        Must(Panel=="context"&&Selected==trunk.Id&&V.Player.Jobs.Count==0&&tree.Fruit==fruit,"Klick auf die Menükarte erreicht die Marke darunter nicht");
+        Open("");yield return 0;yield return 0;
+        Must(Ui.HasAction(apples),"Marke nach dem Schließen wieder bedienbar");
+        // With a tool in hand the plate is only a label. The click belongs to the tool.
+        SwitchTool("weed");yield return 0;yield return 0;
+        Must(!Ui.HasAction(apples)&&!Ui.Covered(markPoint),"Marke bleibt mit Werkzeug ein Schild · "+Ui.Blocker(markPoint));
+        SwitchTool("look");yield return 0;yield return 0;
+        Must(Ui.HasAction(apples),"Marke im Auswahlmodus wieder bedienbar");
+        // The plate hangs 24 pixels above its anchor, which floats above the crown.
+        var navPoint=new Vector2(130,300);
+        Must(Ui.CardAt(navPoint)&&World.Ground(navPoint+new Vector2(0,24),Hud.AppleMark) is not null,"Navigation an der erwarteten Stelle");
+        var aside=WorldView.Locate(trunk)-World.Ground(navPoint+new Vector2(0,24),Hud.AppleMark)!.Value;
+        World.Focus(World.Target+aside with{Y=0},17);World.Pitch=.8f;World.Camera(V,0,true);
+        for(int i=0;i<3;i++)yield return 0;
+        Must(tree.Fruit==fruit&&Ui.Concealed(apples)&&!Ui.HasAction(apples),"Marke unter der Navigation ist nicht bedienbar");
+        World.Focus(WorldView.Locate(trunk),17);World.Pitch=.8f;World.Camera(V,0,true);
+        for(int i=0;i<3;i++)yield return 0;
+        Must(Ui.HasAction(apples)&&!Ui.Concealed(apples),"Marke im freien Bild wieder bedienbar");
+        Hit($"Welt pick {trunk.Id}");yield return 0;
+        Must(Panel==""&&Selected==0&&V.Player.Jobs.Any(j=>j.Tool=="pick"&&j.Id==trunk.Id)&&!NoteFailed,"Marke startet das Pflücken");
+        Drain();yield return 0;yield return 0;
+        Must(tree.Fruit==0&&V.Stock==stock+fruit&&!Ui.HasAction($"Welt pick {trunk.Id}"),"Äpfel im Lager, Marke verschwunden");
+        GD.Print($"OK WELTMARKE · Menükarte und Navigation decken die Marke ab, mit Werkzeug bleibt sie ein Schild · {fruit} Äpfel über die Marke am Baum gepflückt · Lager {stock} → {V.Stock}");
+
+        phase="Person";
+        var me=World.Actor(V.Player);
+        World.Follow=false;World.Focus(WorldView.Locate(V.Player),9);World.Pitch=.62f;World.Camera(V,0,true);
+        yield return 0;yield return 0;
+        Must(me.Visible,"Figur sichtbar");
+        var chest=World.Eye.UnprojectPosition(me.GlobalPosition+Vector3.Up*1.15f);
+        var boots=World.Eye.UnprojectPosition(me.GlobalPosition+Vector3.Up*.04f);
+        Must(World.PickPerson(V,chest)==V.Player&&World.PickPerson(V,boots)==null,"Körper wählt die Person, Füße den Boden");
+        Mouse(chest,MouseButton.Right);yield return 0;
+        Must(Panel=="context"&&Met==V.Player&&Target==null,"Rechtsklick auf die Figur");
+        Ui.AuditPerson("Hofleitung","Person folgen","Person nah","Person ausruhen","Person Arbeitsplan");
+        Shot("welt-person");
+        Hit("Person folgen");yield return 0;
+        Must(Panel==""&&World.Follow&&World.Tracking(V.Player),"Folgen");
+        World.Follow=false;World.Focus(WorldView.Locate(V.Player),9);World.Pitch=.62f;World.Camera(V,0,true);
+        yield return 0;yield return 0;
+        chest=World.Eye.UnprojectPosition(me.GlobalPosition+Vector3.Up*1.15f);
+        Mouse(chest);yield return 0;
+        Must(Panel=="context"&&Met==V.Player,"Linksklick auf die Figur");
+        Hit("Person ausruhen");yield return 0;
+        Must(Panel=="day","Ausruhen aus der Karte");
+        Open("");yield return 0;
+        World.Distance=24;World.Camera(V,0,true);yield return 0;yield return 0;
+        var plateAt=Ui.Spot("Person 0");
+        SwitchTool("weed");yield return 0;yield return 0;
+        Must(plateAt is {} label&&!Ui.HasAction("Person 0")&&!Ui.Covered(label),"Namensschild bleibt mit Werkzeug ein Schild");
+        SwitchTool("look");yield return 0;yield return 0;
+        Hit("Person 0");yield return 0;
+        Must(Panel=="context"&&Met==V.Player,"Namensschild öffnet die Karte");
+        var neighbour=V.Buyers.First();
+        Meet(neighbour,size*.5f);yield return 0;
+        Ui.AuditPerson(neighbour.Name,"Person folgen","Person nah","Person Wohnhaus","Person Dorfhandel");
+        Hit("Person Wohnhaus");yield return 0;
+        Must(Panel=="info"&&Target?.Owner==neighbour.Id,"Wohnhaus aus der Karte");
+        Open("");yield return 0;
+        GD.Print($"OK PERSONEN · Figur per Rechts- und Linksklick, Namensschild nur im Auswahlmodus, Folgen, Ausruhen und Wohnhaus von {neighbour.Name}");
+
+        phase="Pause";
+        var terrace=V.S.Sites.First(s=>s.Owner==0&&s.Kind=="terrace");
+        Context(terrace,size*.5f);yield return 0;
+        var pause=V.ActionsAt(terrace.Id,Crop,Density).Single(a=>a.Key=="sit");
+        double tired=V.S.Body.Fatigue;start=Clock;
+        Must(pause.Ready&&pause.Primary&&tired>20,"Pause ist möglich");
+        Mouse(Ui.MenuPoint(pause.Label));yield return 0;
+        Must(Panel==""&&V.Player.Jobs.LastOrDefault()?.Tool=="sit","Pause geplant");
+        for(int i=0;i<4000&&!(V.Player.Action=="sit"&&V.Player.Work>=Valley.Length(V.Player.Jobs[0])*.5);i++)V.Advance(.05);
+        Must(V.Player.Action=="sit","Sitzplatz erreicht");
+        World.Focus(WorldView.Locate(terrace),6.5f);World.Pitch=.42f;World.Yaw=Mathf.DegToRad(-terrace.Degrees)+.5f;World.Camera(V,0,true);
+        for(int i=0;i<24;i++)yield return 0;
+        float deckTop=World.Rise((float)terrace.X,(float)terrace.Z)+Architecture.TerraceTable.Y;
+        var frame=new Basis(Vector3.Up,Mathf.DegToRad(-terrace.Degrees));
+        var table=WorldView.Locate(terrace)+frame*new Vector3(Architecture.TerraceTable.X,0,Architecture.TerraceTable.Z);
+        var toTable=(table-me.Position) with{Y=0};
+        float hip=me.Position.Y+me.HipHeight;
+        Must(me.Seated&&terrace.Has(new(Mathf.FloorToInt(me.Position.X),Mathf.FloorToInt(me.Position.Z))),"Figur sitzt auf der Terrasse");
+        Must(Math.Abs(hip-(deckTop+Architecture.TerraceSeatTop+.085f))<.02f,$"Hüfte auf Sitzhöhe · {hip-deckTop:0.000} m über dem Pflaster");
+        for(int i=0;i<2;i++)Must(Math.Abs(me.BootSole(i).Y-deckTop)<.025f,$"Stiefel {i} steht auf dem Pflaster · {me.BootSole(i).Y-deckTop:0.000} m");
+        Must(toTable.Length() is >.6f and <1&&me.Basis.Z.Dot(toTable.Normalized())>.97f,"Blick zum Tisch");
+        Shot("welt-pause");
+        // The close-up, following and the name plate stay with the seated figure, not with the entrance.
+        var seated=me.Position with{Y=0};
+        World.CloseUp(V.Player);World.Camera(V,0,true);yield return 0;yield return 0;
+        var frameSize=GetViewport().GetVisibleRect().Size;
+        var middle=World.Eye.UnprojectPosition(me.GlobalPosition+Vector3.Up*.8f);
+        Must(World.InCloseUp&&(World.Target with{Y=0}).DistanceTo(seated)<.03f&&Math.Abs(middle.X-frameSize.X/2)<frameSize.X*.08f,
+            $"Nahansicht zeigt die sitzende Figur · {middle.X:0} von {frameSize.X:0}");
+        Shot("welt-pause-nah");
+        World.StopCloseUp();World.Track(V.Player);World.Distance=24;World.Camera(V,0,true);yield return 0;yield return 0;
+        var head=World.Eye.UnprojectPosition(me.GlobalPosition+Vector3.Up*2.08f);
+        Must((World.Target with{Y=0}).DistanceTo(seated)<.03f&&Ui.Spot("Person 0") is {} plate&&Math.Abs(plate.X-head.X)<6,
+            "Verfolgung und Namensschild bleiben bei der sitzenden Figur");
+        World.Follow=false;World.Focus(WorldView.Locate(terrace),6.5f);World.Camera(V,0,true);
+        Drain();
+        for(int i=0;i<16;i++)yield return 0;
+        Must(!me.Seated&&me.SeatShare==0&&V.Player.At==terrace.Door,"Figur steht wieder am Zugang");
+        Must(V.S.Body.Fatigue<tired-5&&Math.Abs(Clock-start-pause.Minutes)<1,
+            $"Pause · Müdigkeit {tired:0.0} → {V.S.Body.Fatigue:0.0} · {Clock-start:0.0} statt {pause.Minutes:0.0} min");
+        Desk=desk;
+        GD.Print($"OK PAUSE · Sitzplatz der Gartenterrasse · Hüfte {hip-deckTop:0.00} m über dem Pflaster, Stiefel auf dem Pflaster, Blick zum Tisch, Nahansicht und Namensschild am Stuhl · Müdigkeit {tired:0} → {V.S.Body.Fatigue:0} % in {Clock-start:0} min");
+    }
+}

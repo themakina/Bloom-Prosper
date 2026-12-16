@@ -19,7 +19,7 @@ native/Core/Profiles.cs	Altkern	BP-112	16	–
 native/Core/Trading.cs	Altkern	BP-065 BP-050	33	–
 native/Core/Work.cs	Kern	BP-024	15	–
 native/Core/catalog.json	Kern	BP-113	0	–
-native/Tal/Access.cs	Client	BP-133 BP-134	12	–
+native/Tal/Access.cs	Client	BP-133 BP-134	9	–
 native/Tal/Architecture.cs	Client	BP-021	63	–
 native/Tal/Art/Fraunces.ttf	Asset	BP-105	0	–
 native/Tal/Art/Gartenformen.bpm	Asset	BP-101	0	–
@@ -190,6 +190,7 @@ native/Tal/Roost.cs	Client	BP-050 BP-051	12	–
 native/Tal/RouteBookWindow.cs	Client	BP-024 BP-042	4	–
 native/Tal/SalesPathWindow.cs	Client	BP-065 BP-067	7	–
 native/Tal/Schaugarten.bloomtal	Szenario	BP-006	0	–
+native/Tal/SeatMotion.cs	Client	BP-021 BP-102	16	–
 native/Tal/SeatPanel.cs	Client	BP-021 BP-080 BP-101	9	–
 native/Tal/SeedShopping.cs	Client	BP-065 BP-139	2	–
 native/Tal/ShopChecks.cs	Clienttest	BP-065 BP-062 BP-136	2	–
@@ -240,7 +241,9 @@ native/Tal/WindField.cs	Client	BP-103	22	–
 native/Tal/Windows.cs	Client	BP-139 BP-105	9	–
 native/Tal/WorkChecks.cs	Clienttest	BP-102	2	–
 native/Tal/WorkView.cs	Client	BP-102 BP-035	24	–
-native/Tal/WorldView.cs	Client	BP-101 BP-011	33	–
+native/Tal/WorldChecks.cs	Clienttest	BP-134 BP-021	13	–
+native/Tal/WorldMenu.cs	Client	BP-134 BP-133	22	–
+native/Tal/WorldView.cs	Client	BP-101 BP-011	34	–
 native/Tal/export_presets.cfg	Konfiguration	BP-118	0	–
 native/Tal/project.godot	Konfiguration	BP-118	0	–
 native/TalCore/Activity.cs	Kern	BP-024 BP-032 BP-065	85	–
@@ -370,6 +373,7 @@ native/TalCore/WaterWorks.cs	Kern	BP-043 BP-042	19	–
 native/TalCore/WayMap.cs	Kern	BP-022	25	–
 native/TalCore/Wegweiser.psv	Kern	BP-136 BP-138	0	–
 native/TalCore/Workshop.cs	Kern	BP-070	12	–
+native/TalCore/WorldActions.cs	Kern	BP-134 BP-024 BP-021	28	–
 native/TalCore/Zone.cs	Kern	BP-033	3	–
 native/TalTests/BearingTests.cs	Kerntest	BP-014	3	–
 native/TalTests/Bildvergleich.ps1	Messwerkzeug	BP-117 BP-119 BP-120	0	–
@@ -434,6 +438,7 @@ native/TalTests/WaterBookTests.cs	Kerntest	BP-043	15	–
 native/TalTests/WaterTests.cs	Kerntest	BP-042	3	–
 native/TalTests/WayTests.cs	Kerntest	BP-022	4	–
 native/TalTests/WorkshopTests.cs	Kerntest	BP-070	11	–
+native/TalTests/WorldActionTests.cs	Kerntest	BP-134 BP-024 BP-021	18	–
 native/TalTests/WorldMindTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	12	–
 native/TalTests/ZoneTests.cs	Kerntest	BP-033	4	–
 native/TalTests/check_package.py	Paketprüfung	BP-118	0	–

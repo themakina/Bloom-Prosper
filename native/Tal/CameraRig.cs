@@ -141,7 +141,7 @@ public partial class WorldView
     public void Camera(Valley v,float dt,bool instant=false)
     {
         if(tracked==1&&!v.HelperPresent)Follow=false;
-        if(tracked is int actor)Target=Locate(v.S.People[actor]);
+        if(tracked is int actor)Target=Person.Drawn(v,v.S.People[actor]);
         int turn=v.Hall.Turn,limit=v.Hall.LimitZ;
         Target.X=Math.Clamp(Target.X,turn==2?-63:turn==3?limit:-35,turn==0?63:turn==1?-limit:35);
         Target.Z=Math.Clamp(Target.Z,turn==3?-63:turn==0?limit:-35,turn==1?63:turn==2?-limit:35);Target.Y=Rise(Target.X,Target.Z);
