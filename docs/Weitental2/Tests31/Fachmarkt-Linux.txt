@@ -1,5 +1,5 @@
 Bloom & Prosper 0.2.0.31 · 16.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode d239017021596912ac185bd28dbe209e98871a29a6f3f0b698f321d7d21d46a4
+Spielcode 97677a25b7b4980828740df3353638884da76c2a850b9ebf0c268ab6bcb87a77
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --centre
 dotnet build native/Tal -m:1 -v:q
@@ -13,8 +13,9 @@ OK LERNFORTSCHRITT · alle Kurse, markierte Lücken, Wiederaufnahme, ungültige 
 OK SAATBEDARF · 864 Vergleiche · 18 Kulturen, 4 Pflanzmuster, Rabatte, Packungen, Fracht, Reservierung
 OK RUNDGANG · Vorschau, Regalfolge, Manipulation, Abbruch, Restmenge, Teilladung, Wagenlimit, Rabatt, Kasse und Schuppen für 66 €
 OK MARKTNEUSTART · 12 Ladestände, zwei Wege, drei Beutel, ein Restposten, eine Zahlung
-OK SAISONSORTIMENT · Currykraut im Winter nicht im Regal · bezahlte Ware und Wageninhalt bleiben · Rundgang meldet den Saisongrund
-OK DORFEINKAUF · Dill · letzter Posten an den Haushalt, Wageninhalt geschützt, Nachschub am Morgen
+OK SAISONSORTIMENT · Currykraut im Winter und Aronia im Sommer nicht im Regal · Obstbäume ganzjährig · bezahlte Ware und Wageninhalt bleiben · Rundgang meldet den Saisongrund
+OK DORFEINKAUF · Dill · letzter Posten an den Haushalt, Regalweg endet, Rundgang geht weiter, Wageninhalt geschützt, Nachschub am Morgen
+OK DORFALLTAG · 14 Tage · 14 Rundgänge · 18 Haushaltskäufe · 10 überholte Regalwege · jeder Zwischenstand gültig
 OK RESTLISTE · gesperrte Küche, nutzbare Saat, Teilzahlung, 24 Plätze für zwei Glasgrößen und acht offene Gläser
 OK MARKTLISTE · 158 unterschiedliche Artikel, 2 Rundgänge, 85 Handtransporte, je ein Verkauf und Wareneingang
 OK BEGRIFFE · 41 Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste
@@ -31,7 +32,7 @@ OK HILFE 3D · Kurseinstieg, F1, Zurück, Verweise, Sperrgrund, Handkorb, Hilfep
 OK ORIENTIERUNG 3D · Begriffssuche mit Tippfehler, Querverweis, Ratenplan, Nachtkosten, Wiederholung, Überspringen und Pause
 OK LISTE 3D · Beetbedarf, Vorschau, Handkorb, Restliste, Vorrang, zwei Regale, Stopp, Neuladen, Kasse, Abholung und Aussaat vom Beleg
 OK REST 3D · fehlende Küche aus der Restliste planen, Einkauf und Guthaben unverändert
-OK SAISON 3D · Winterregal ohne Kräuter, Saisongrund am Regal, Dorfeinkauf leert das Regal sichtbar
+OK SAISON 3D · Winterregal ohne Kräuter, Saisongrund am Regal, Dorfeinkauf leert das Regal sichtbar, Rundgang geht ohne den verkauften Artikel weiter, Meldung im Marktpostfach
 OK MARKTHALLE 3D · Weg, Schiebetür, Dachschnitt, Regalprojektion, Korb, Rückgabe, Kasse, Rampe, Transport, Laden, Saat und Kompost
 OK BAURÜCKWEG 3D · ungültige Eingabe, Baustelle, Rücklage und Kaufentwurf nach Hofkasse
 OK MATERIAL 3D · Rücklage, Komma, Mengenänderung, Grenze, Umfang, Abbruch, Hofkasse und Bestätigung
