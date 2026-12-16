@@ -24,9 +24,9 @@ Push-Location $root
 try {
     if ((& $engine --version | Out-String) -notmatch '4\.5\.1\.stable\.mono') { throw 'Godot 4.5.1 .NET required' }
     Invoke-Verified 'dotnet' @('build','native/TalTests','-c','Release','-m:1','-p:UseSharedCompilation=false')
-    if ($Gezielt) {
-        Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net8.0/Tal.Tests.dll','--regen')
-    } else {
+    # The default test runner does not include the separate garden checks.
+    Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net8.0/Tal.Tests.dll','--regen')
+    if (!$Gezielt) {
         Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net8.0/Tal.Tests.dll')
         Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net8.0/Tal.Tests.dll','--habitat-years','20')
     }
@@ -36,10 +36,9 @@ try {
     $old=$env:BLOOM_TAL_QA
     $launch=@('--headless','--path',$client,'--fixed-fps','60','--','--tal-check')
     try {
-        if ($Gezielt) {
-            $env:BLOOM_TAL_QA=Join-Path $stage 'Sommermorgen'
-            Invoke-Verified $engine @('--headless','--path',$client,'--fixed-fps','60','--','--tal-bench','--tal-regen')
-        } else {
+        $env:BLOOM_TAL_QA=Join-Path $stage 'Sommermorgen'
+        Invoke-Verified $engine @('--headless','--path',$client,'--fixed-fps','60','--','--tal-bench','--tal-regen')
+        if (!$Gezielt) {
             $env:BLOOM_TAL_QA=Join-Path $stage 'Probe'
             Invoke-Verified $engine $launch
             Invoke-Verified $engine ($launch + @('--resume'))

@@ -275,6 +275,8 @@ public partial class Main:Node3D
     internal bool MustChoose=>!loaded;
     bool leaving;
     ulong quitAt;
+    long firstEmptyFrame=-1;
+    int bufferedFrames;
     int exitCode;
     internal void Exit(){
         if(leaving||loaded&&!Save(false))return;
@@ -292,6 +294,29 @@ public partial class Main:Node3D
         World.QueueFree();
         // The mixer consumes buffers in wall time even when simulated frames are accelerated.
         quitAt=Time.GetTicksMsec()+180;
+    }
+    void FinishExit()
+    {
+        // A time interval alone cannot drain frames still referencing the garden
+        // when the driver is compiling pipelines. Start counting after deletion.
+        if(IsInstanceValid(World))return;
+        long drawn=Engine.GetFramesDrawn();
+        if(firstEmptyFrame<0){
+            firstEmptyFrame=drawn;
+            if(RenderingServer.GetRenderingDevice() is {} device)
+                bufferedFrames=(int)device.GetFrameDelay();
+        }
+        ulong now=Time.GetTicksMsec();
+        if(now<quitAt)return;
+        if(bufferedFrames>0){
+            // A minimized window can stop drawing. In either case flush once on
+            // the main thread while the rendering server can still service work.
+            if(drawn-firstEmptyFrame<bufferedFrames&&now-quitAt<900)return;
+            RenderingServer.ForceSync();
+            if(Testing&&profiling)
+                GD.Print($"OK GRAFIKENDE · Szene entladen, {bufferedFrames} gepufferte Bilder, {drawn-firstEmptyFrame} weitere Bilder, Grafik synchronisiert");
+        }
+        GetTree().Quit(exitCode);
     }
     public override void _Notification(int what){
         if(what==NotificationWMCloseRequest&&!Testing)Exit();
@@ -312,8 +337,8 @@ public partial class Main:Node3D
     }
     public override void _Process(double delta){
         if(leaving){
-            if(!IsInstanceValid(World)&&Time.GetTicksMsec()>=quitAt)GetTree().Quit(exitCode);
-            else if(Testing)OS.DelayMsec(4);
+            FinishExit();
+            if(Testing)OS.DelayMsec(4);
             return;
         }
         if(V==null)return;
