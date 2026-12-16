@@ -41,6 +41,12 @@ public partial class Main
             one.Sync(trial);two.Sync(trial);
             one.Density(0);two.Density(3);
             Must(one.DrawnGrass>0&&one.DrawnGrass<two.DrawnGrass,"Instanzdaten geteilt");
+            for(int level=0;level<4;level++){
+                one.Density(level);
+                Must(one.ContinuousSod()&&two.ContinuousSod(),"Lücken in der Grasnarbe bei Stufe "+level);
+            }
+            GD.Print("OK GRASNARBE · alle freien Wiesenmeter in vier Dichten, Beete, Gebäude und Wege ausgespart");
+            one.Density(0);
             one.CullMeadow(new(0,3,0));
             int active=one.SectorCount;
             one.CullMeadow(new(0,79,0));

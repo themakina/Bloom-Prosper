@@ -95,7 +95,7 @@ public partial class Landscape : Node3D
             int i=Add(a,normal,baseColor);
             Add(b,normal,baseColor); Add(c,normal,tip); Face(i,i+1,i+2);
         }
-        public ArrayMesh Bake(Material? material=null)
+        public ArrayMesh Bake(Material? material=null,bool sward=false)
         {
             using var arrays = new Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);
@@ -109,8 +109,8 @@ public partial class Landscape : Node3D
             }
             var mesh = new ArrayMesh();
             using var lods=new Godot.Collections.Dictionary();
-            if(distant.Count>0)lods[.012f]=distant.ToArray();
-            if(skyline.Count>0)lods[.031f]=skyline.ToArray();
+            if(distant.Count>0)lods[sward?.023f:.012f]=distant.ToArray();
+            if(skyline.Count>0)lods[sward?.052f:.031f]=skyline.ToArray();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,lods);
             if(material!=null)mesh.SurfaceSetMaterial(0,material);
             return mesh;
@@ -174,7 +174,7 @@ public partial class Landscape : Node3D
             float d=distance(anchor,MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
             float toss=fract(dot(anchor.xz,vec2(51.629,23.147)));
             float bloom=petals?1.-smoothstep(.05,.62,climate.y+climate.z+toss*.17):1.;
-            float limit=understorey?min(38.,reach*.63)*(.81+.19*toss):reach*(.74+.26*toss);
+            float limit=understorey?min(42.,reach*.82)*(.89+.11*toss):reach*(.74+.26*toss);
             float fade=(1.-smoothstep(limit*.66,limit,d))*bloom;
             if(fade<.0001){
                 VERTEX=vec3(0.);
@@ -749,7 +749,8 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         public Vector3 Center;
         public float Floor,Ceiling;
         public int Rate=100;
-        public bool LowGrass;
+        public int SodIndex=-1;
+        public bool LowGrass=>SodIndex>=0;
         public MultiMeshInstance3D Node=null!;
         public void Update(byte[] cells,Relief? relief=null)
         {
@@ -797,7 +798,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
             float dx=Max(0,Abs(center.X-eye.X)-Patch/2);
             float dz=Max(0,Abs(center.Z-eye.Z)-Patch/2);
             float dy=Max(0,Max(s.Floor-eye.Y,eye.Y-s.Ceiling));
-            float reach=s.LowGrass?Min(38f,range*.63f):range;
+            float reach=s.LowGrass?Min(42f,range*.82f):range;
             bool show=s.Batch.VisibleInstanceCount>0&&dx*dx+dz*dz+dy*dy<reach*reach;
             if(s.Node.Visible!=show)s.Node.Visible=show;
         }
@@ -811,10 +812,13 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         foreach (var sector in sectors)
         {
             sector.Rate=level switch {0=>13,1=>46,2=>75,_=>100};
-            if(sector.LowGrass)sector.Rate=level switch{0=>0,1=>59,_=>100};
+            if(sector.LowGrass){
+                sector.Rate=100;
+                sector.Batch.Mesh=sodForms[level].Value[sector.SodIndex];
+            }
             sector.Node.VisibilityRangeEnd=range+10;
             sector.Node.LodBias=level switch{0=>.47f,1=>.74f,2=>1.22f,_=>1.81f};
-            if(sector.LowGrass)sector.Node.LodBias=level switch{0=>.3f,1=>.45f,2=>.94f,_=>1.51f};
+            if(sector.LowGrass)sector.Node.LodBias=level switch{0=>.3f,1=>.92f,2=>1.16f,_=>1.51f};
             sector.Update(mask,shown);
         }
         GrowEdges();

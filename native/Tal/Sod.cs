@@ -4,46 +4,65 @@ namespace Tal;
 
 public partial class Landscape
 {
-    // One rooted understorey per open metre. Four quarter-turns preserve the
-    // footprint, including along paths where a wide tuft would be rejected.
-    static readonly Lazy<ArrayMesh[]> sodForms=new(()=>Enumerable.Range(0,7).Select(SodForm).ToArray());
-    static ArrayMesh SodForm(int form){
+    // Never thin the meadow by removing whole metres. Even on the smallest
+    // profile every root keeps the same two low, spreading leaves. Additional
+    // shoots share the seed, root and cut height when detail increases.
+    static readonly Lazy<ArrayMesh[]>[] sodForms=Enumerable.Range(0,4)
+        .Select(level=>new Lazy<ArrayMesh[]>(()=>Enumerable.Range(0,7).Select(i=>SodForm(i,level)).ToArray())).ToArray();
+    static ArrayMesh SodForm(int form,int level){
         var rng=new Random(75913+37*form);
         var m=new Geometry();
         float R()=>rng.NextSingle();
-        Color dark=new("49712d"),lime=new("9daf48");
+        Color dark=new("426622"),lime=new("9caf48");
+        int count=level switch{0=>2,1=>4,2=>7,_=>10};
         for(int z=0;z<8;z++)for(int x=0;x<8;x++){
-            var centre=new Vector3((x+R())*.124f-.496f,-.009f,(z+R())*.124f-.496f);
+            var centre=new Vector3((x+.08f+.84f*R())*.125f-.5f,-.008f,(z+.08f+.84f*R())*.125f-.5f);
             float strength=R(),a=R()*Tau;
             var tone=dark.Lerp(lime,strength*.76f+.17f*R());
-            for(int j=0;j<4;j++){
+            for(int j=0;j<10;j++){
                 var d=Radial(a+2.4f*j+R()*.71f);
-                float phase=R(),h=.058f+.076f*strength+.061f*R();
-                var root=centre+d*(.026f*R());
+                float phase=R(),h=.082f+.064f*strength+.07f*R();
+                var root=centre+d*(.042f*R());
+                float width=R(),lean=R();
+                if(j>=count)continue;
                 root.X=Math.Clamp(root.X,-.482f,.482f);root.Z=Math.Clamp(root.Z,-.482f,.482f);
-                var side=d.Cross(Up)*(.006f+.008f*R());
-                var ridge=root+Up*(h*.62f)+d*h*.13f;
-                var tip=root+Up*h+d*h*(.24f+.51f*R());
-                int k=m.Add(root-side,Up,Tint(tone,.54f,phase));
+                // The first pair spans the spaces between crowns. The finer
+                // blades emerge through it at different ages and inclinations.
+                bool low=j<2;
+                float spread=low?.092f+.049f*lean:h*(.14f+.53f*lean);
+                if(low)h*=.66f;
+                var side=d.Cross(Up)*(low?.016f+.007f*width:.005f+.006f*width);
+                var ridge=root+Up*(h*.69f)+d*spread*.29f;
+                var tip=root+Up*h+d*spread;
+                int k=m.Add(root-side,Up,Tint(tone,.53f,phase));
                 m.Add(root+side,Up,Tint(tone,.61f,phase));
-                m.Add(tip,(Up-d*.74f).Normalized(),Tint(tone,1.33f,phase));
-                if(j==0){
-                    m.Add(ridge+side*.65f,(Up-d*.88f+side*25).Normalized(),Tint(tone,1.08f,phase));
+                m.Add(tip,(Up-d*.74f).Normalized(),Tint(tone,low?1.06f:1.26f,phase));
+                if(j<level){
+                    m.Add(ridge+side*.69f,(Up-d*.88f+side*25).Normalized(),Tint(tone,1.04f,phase));
                     m.Add(ridge-side*.63f,(Up-d*.88f-side*25).Normalized(),Tint(tone,.91f,phase));
                     m.Face(k,k+1,k+3);m.Face(k,k+3,k+4);m.Face(k+4,k+3,k+2);
                 }else m.Face(k,k+1,k+2);
-                if(j<2)m.Far(k,k+1,k+2);
-                if(j==0)m.Horizon(k,k+1,k+2);
+                if(level>0&&j<2+level)m.Far(k,k+1,k+2);
+                if(level>0&&low)m.Horizon(k,k+1,k+2);
             }
         }
-        return m.Bake();
+        // Retain full silhouettes at the farm camera. Coarser index buffers
+        // discard only upper shoots and never alternate whole root clusters.
+        return m.Bake(sward:true);
+    }
+
+    internal bool ContinuousSod(){
+        int open=0;
+        for(int z=-Border;z<Border;z++)for(int x=-Border;x<Border;x++)
+            if(OpenCell(x,z))open++;
+        return open>0&&sectors.Where(s=>s.LowGrass).Sum(s=>s.Batch.VisibleInstanceCount)==open;
     }
 
     void SodLayer(uint seed){
         var material=Finish(Meadow);
         material.SetShaderParameter("understorey",true);
         climates.Add(material);meadowFinishes.Add(material);
-        var forms=sodForms.Value;
+        var forms=sodForms[Math.Max(density,0)].Value;
         for(int z0=-Border;z0<Border;z0+=Patch)for(int x0=-Border;x0<Border;x0+=Patch){
             var slots=new Clump[Patch*Patch];
             int i=0;
@@ -55,7 +74,7 @@ public partial class Landscape
             }
             int pick=(int)(Hash(x0,z0,seed+100)*forms.Length);
             var mm=new MultiMesh{Mesh=forms[pick],TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,InstanceCount=slots.Length};
-            var s=new Sector{Plants=slots,Batch=mm,Center=new(x0+Patch/2,0,z0+Patch/2),LowGrass=true};
+            var s=new Sector{Plants=slots,Batch=mm,Center=new(x0+Patch/2,0,z0+Patch/2),SodIndex=pick};
             s.Node=new MultiMeshInstance3D{Name="Grasnarbe"+x0+"_"+z0,Multimesh=mm,MaterialOverride=material,
                 ExtraCullMargin=.14f,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
             s.Update(mask);sectors.Add(s);AddChild(s.Node);

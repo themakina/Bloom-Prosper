@@ -79,18 +79,19 @@ internal static partial class Haven
     // shares one streaming request, including bindings added after a profile change.
     static readonly Dictionary<string,DetailPair> pairs=[];
     static bool fineMaps;
+    static DetailPair? ResolvePair(string id){
+        if(pairs.TryGetValue(id,out var pair))return pair;
+        var entry=ById(id);
+        if(!entry.Maps.Contains("diff_1k")||!entry.Maps.Contains("nor_gl_1k")||
+           !entry.Maps.Contains("diff_2k")||!entry.Maps.Contains("nor_gl_2k"))return null;
+        pair=new DetailPair(entry);
+        pair.Quality(fineMaps);
+        pairs.Add(id,pair);
+        return pair;
+    }
     internal static void Bind(string id,ShaderMaterial target,string slot){
-        if(!pairs.TryGetValue(id,out var pair)){
-            var entry=ById(id);
-            if(!entry.Maps.Contains("diff_1k")||!entry.Maps.Contains("nor_gl_1k")||
-               !entry.Maps.Contains("diff_2k")||!entry.Maps.Contains("nor_gl_2k")){
-                SurfaceSet.Load(id).Bind(target,slot);
-                return;
-            }
-            pairs.Add(id,pair=new DetailPair(entry));
-            pair.Quality(fineMaps);
-        }
-        pair.Bind(target,slot);
+        if(ResolvePair(id) is {} pair)pair.Bind(target,slot);
+        else SurfaceSet.Load(id).Bind(target,slot);
     }
     internal static void Road(ShaderMaterial target)=>Bind(Id("Stein","Kies"),target,"road");
     internal static void Ground(ShaderMaterial target)=>Bind(Id("Gras"),target,"sod");
