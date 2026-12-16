@@ -8,6 +8,8 @@ Für neue Modelle zuerst den [Poly-Haven-Katalog](native/Tal/Haven/Katalog.psv) 
 
 [Sechs Referenzansichten](docs/Weitental2/GRAFIK.md) zeigen Handstart, Gemüse, Teich, Abend, Dorf und Region. Vorher-Nachher-Vergleiche benötigen identische Eingabedaten, Kamerapose, Uhr und Wetter. Keine fremden Spielinhalte. Für künftige externe Modelle Herkunft, Rechte, Maßstab, Drehpunkt, LOD, Rig und Arbeitskontakt einzeln prüfen.
 
+Die [Vorlage für die Bedienoberfläche](docs/vision/Bloom-Prosper-Premium-UI-Target.png) stammt aus dem Projektauftrag vom 16. Dezember 2026. Unverändertes PNG, 1672 × 941, SHA-256 `541a274a98e481b5119e2312a45eb361cf51460eec0de0b3d5de897e441bf024`. Vom Auftraggeber zur Projektdokumentation bereitgestellt. Weitere Nutzungsrechte sind nicht ausgewiesen. Die Spieloberfläche verwendet eigene Linienzeichnungen und die lokalen Schriften Fraunces und Nunito unter der SIL Open Font License.
+
 ## Frühere Gestaltungsentscheidungen
 
 [Kälteanlage und Komposter](docs/Weitental2/FRISCHE.md) entstehen aus bezahlten Einbauten. Am Schuppen folgen Zelle und Dach dem Gebäude. Der Rotor braucht aktiven Betrieb. Am Haus den Sammel- und Reifezustand zeigen. Keine zusätzlichen verkäuflichen Waren durch Dekoration. Aus der Nähe, in der Übersicht und nach Laden, Abschalten und Rückbau prüfen. Modell-, Klang- und Hardwareabnahme bleiben offen.

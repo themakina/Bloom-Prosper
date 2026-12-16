@@ -49,6 +49,12 @@ Die Wirkung entsteht im regulären 3D-Spiel. Bloom Atmosphere muss Licht, Schatt
 
 Vor grafischer Bestätigung die tatsächliche Ausgabe intern am Referenzmotiv und an weiteren regulären Orten prüfen. Vergleichsumstände, Abweichungen und offen gebliebene Sichtprüfungen im bestehenden Register kennzeichnen. Messwerte und bestandene Funktionstests belegen für sich keine visuelle Gleichwertigkeit.
 
+### Verbindliche Bedienoberfläche
+
+Die [Premium-UI-Vorlage](docs/vision/Bloom-Prosper-Premium-UI-Target.png) bestimmt die Gestaltung aller Ansichten. Waldgrün, Elfenbein, Salbei, Gold für die Auswahl, dünne Konturen, abgerundete Linienzeichen, Fraunces für Titel und Nunito für Lesetexte gemeinsam definieren. Status, faltbare Navigation, Werkzeuggruppen, Hilfe und Karte rahmen eine freie Spielfläche ein. Werte und Hinweise kommen aus der laufenden Simulation.
+
+Für neue Menüs dieselben Bausteine für Fokus, Symbol, Zustand, Erklärung, Kosten und Bestätigung verwenden. Tastaturzugang, Kontrast, Farbsehschwäche, weniger Bewegung, vergrößerte Texte und Einheiten mit Dezimalkomma mitprüfen. Die tatsächliche Darstellung einschließlich schmaler Sicht, Full HD, WQHD, 4K und Ultrawide intern an der Vorlage messen. Trefferflächen, verdeckte Inhalte, Ebenen, Rückkehr und ältere Bedienwege im Spiel prüfen.
+
 ### Materialstandard für die gesamte Spielwelt
 
 - Bei neuen und überarbeiteten Objekten zuerst passende CC0-Ressourcen von Poly Haven prüfen. Vor der Übernahme die Herkunft und Nutzungsrechte jeder Ressource verifizieren. Lizenztext, unveränderte Quelladresse, Auflösung, Kanäle und den tatsächlichen Einsatz im [Materialkatalog](native/Tal/Haven/Katalog.psv) und in den [Lizenzangaben](native/Licenses/Poly-Haven.txt) nachführen. Kundendaten, Dienste und Downloads sind für das Spiel entbehrlich.
