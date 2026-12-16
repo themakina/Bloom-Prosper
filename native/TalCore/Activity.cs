@@ -408,7 +408,7 @@ public sealed partial class Valley
         if(j.Tool=="earth")return FinishEarth(j);
         if(j.Tool.StartsWith("fish_",StringComparison.Ordinal))return FinishFishing(j);
         if(j.Tool is "cook" or "jar")return DoKitchen(j);
-        if(j.Tool.StartsWith("hen_",StringComparison.Ordinal))return DoPoultry(j);
+        if(j.Tool.StartsWith("hen_",StringComparison.Ordinal))return DoPoultry(actor,j);
         if(j.Tool=="plant")return Plant(j.Goal,j.K);
         if(j.Tool=="roots")return GiveWater(j.Id);
         if(j.Tool=="pick")return Pick(j.Id);

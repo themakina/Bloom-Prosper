@@ -95,6 +95,8 @@ public sealed class StaffBook
     public List<WageSlip> Payroll=[];
     // Lifetime totals only ever grow. Awards may rely on them.
     public int Hires,Shifts,Tasks,Courses;
+    // Which tasks this book already knows. 0 is the book before stable work, see Valley.AdoptStaff.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Rules;
 }
 
 public sealed partial class Valley
@@ -102,7 +104,9 @@ public sealed partial class Valley
     public const int CrewLimit=3,PayrollLimit=120;
     public const decimal RaiseStep=.20m,FocusPremium=.40m,BonusAmount=5m,RateCeiling=9m;
     public static readonly string[] StaffFields=["care","harvest","animals","trade"];
-    public static readonly string[] StaffTools=["water","roots","weed","feed","harvest","pick"];
+    // Duties are saved as bits in this order. New tasks are only ever appended.
+    public static readonly string[] StaffTools=["water","roots","weed","feed","harvest","pick","hen_water","hen_feed","hen_care","hen_collect"];
+    public const int StaffRules=1;
     public static readonly string[] LevelNames=["ungelernt","angelernt","geübt","erfahren","Fachkraft","meisterlich"];
     public static string FieldName(string field)=>field switch{
         "care"=>"Gartenpflege","harvest"=>"Ernte","animals"=>"Tierpflege","trade"=>"Handel und Transport",_=>field};
@@ -114,7 +118,8 @@ public sealed partial class Valley
         _=>"Einzelne Schichten von 2 bis 6 Stunden · ohne Lohnfortzahlung"};
     // Which field a task belongs to and the level it requires.
     public static (string Field,int Level) Demand(string tool)=>tool switch{
-        "water" or "roots" or "weed"=>("care",1),"feed"=>("care",2),"harvest"=>("harvest",1),"pick"=>("harvest",2),_=>("",9)};
+        "water" or "roots" or "weed"=>("care",1),"feed"=>("care",2),"harvest"=>("harvest",1),"pick"=>("harvest",2),
+        "hen_water" or "hen_feed" or "hen_collect"=>("animals",1),"hen_care"=>("animals",2),_=>("",9)};
     public static int ShiftDays(Contract kind)=>kind switch{Contract.Teilzeit=>3,Contract.Vollzeit=>5,_=>0};
     public static int ShiftMinutes(Contract kind)=>kind switch{Contract.Teilzeit=>240,Contract.Vollzeit=>480,_=>0};
     public static decimal ContractRate(decimal asked,Contract kind)=>
@@ -134,6 +139,23 @@ public sealed partial class Valley
     public decimal WagesToday=>Payroll.Where(p=>p.Day==F.Day).Sum(p=>p.Amount);
     // A cost centre may pick this up. Without one the call compiles away.
     partial void LabourDone(int site,decimal amount);
+
+    // A farm saved before employees looked after the hens: whoever is qualified takes the new tasks on,
+    // exactly as after a newly reached level. The owner may switch them off again. A loaded farm stays
+    // as it was saved until the clock moves or the owner changes the staff.
+    void AdoptStaff(){
+        if(S.Staff is not {Rules:<StaffRules} book)return;
+        book.Rules=StaffRules;Revision++;
+        bool any=false;
+        foreach(var w in book.Crew.Where(w=>!w.Left))
+            for(int i=0;i<StaffTools.Length;i++){
+                var need=Demand(StaffTools[i]);
+                if(need.Field!="animals"||Level(w,need.Field)<need.Level||(w.Duties>>i&1)!=0)continue;
+                w.Duties|=1<<i;any=true;
+            }
+        if(any)AddNotice("Angestellte mit Tierpflege versorgen jetzt auch den Hühnerstall. Einzelne Aufgaben schaltest du im Fenster Personal ab.",
+            BulletinKind.Farm,0,"crew");
+    }
 
     public decimal Expected(Worker w){
         var card=w.Card;
@@ -159,7 +181,8 @@ public sealed partial class Valley
         if(block!="")return No(block);
         if(!Enum.IsDefined(kind)||!ValidPlan(kind,days,start))return No("Bitte die Vertragsart, die Wochentage und den Schichtbeginn prüfen.");
         var card=Applicant.Find(key)!;
-        var book=S.Staff??=new();
+        var book=S.Staff??=new(){Rules=StaffRules};
+        AdoptStaff();
         var w=book.Crew.Find(x=>x.Key==key);
         if(w==null){
             w=new(){Key=key,Body=new(){Id=10+card.Number,Name=card.Name,At=Home.Door}};
@@ -275,7 +298,6 @@ public sealed partial class Valley
     public string CourseBlock(string key,string field){
         if(Employee(key) is not {} w)return "Diese Person arbeitet nicht auf deinem Hof.";
         if(!StaffFields.Contains(field))return "Dieses Fachgebiet gibt es nicht.";
-        if(!FieldInUse(field))return $"Für {FieldName(field)} gibt es noch keine Aufgaben für Angestellte. Ställe versorgst du selbst.";
         if(w.OnDuty)return $"{w.Name} ist im Dienst. Melde die Fortbildung nach der Schicht an.";
         if(w.Study!=null)return $"{w.Name} besucht bereits eine Fortbildung.";
         if(F.Day<=w.Sick)return $"{w.Name} ist krank.";
@@ -298,7 +320,6 @@ public sealed partial class Valley
     public Result Specialise(string key,string field){
         if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf deinem Hof.");
         if(!StaffFields.Contains(field))return No("Dieses Fachgebiet gibt es nicht.");
-        if(!FieldInUse(field))return No($"Für {FieldName(field)} gibt es noch keine Aufgaben für Angestellte. Ställe versorgst du selbst.");
         if(Level(w,field)<3)return No($"Eine Spezialisierung verlangt Stufe 3 (erfahren) in {FieldName(field)}.");
         if(w.Focus==field)return No($"{w.Name} ist bereits auf {FieldName(field)} spezialisiert.");
         if(w.Focus==null)w.Rate=Math.Min(RateCeiling,w.Rate+FocusPremium);
@@ -308,6 +329,7 @@ public sealed partial class Valley
     public Result SetDuties(string key,int mask,bool auto){
         if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf deinem Hof.");
         if(mask<0||mask>=1<<StaffTools.Length)return No("Unbekannte Aufgabe.");
+        AdoptStaff();
         w.Duties=mask;w.Auto=auto;Revision++;
         return Yes(auto?$"{w.Name} übernimmt passende Aufgaben selbstständig.":$"{w.Name} wartet auf deine Zuteilung.");
     }

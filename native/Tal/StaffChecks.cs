@@ -25,7 +25,7 @@ public partial class Main
         Must(Panel=="staff"&&Frozen&&Ui.StaffView is {Tab:2,Applicant:"tomke"}&&Applicant.All.All(a=>Ui.HasAction("Bewerbung "+a.Key)),"Mehr › Personal zeigt sechs Bewerbungen");
         int controls=Ui.AuditPremium();Shot("personal-bewerbungen");
         Hit("Bewerbung selma");yield return 0;
-        Must(Ui.StaffView.Applicant=="selma"&&!Valley.FieldInUse("animals"),"Bewerbung mit Tierpflege");Ui.AuditPremium();Shot("personal-tierpflege");
+        Must(Ui.StaffView.Applicant=="selma","Bewerbung mit Tierpflege");Ui.AuditPremium();Shot("personal-tierpflege");
         Hit("Bewerbung tomke");yield return 0;
         Tab("Team",0);yield return 0;
         Must(Ui.HasAction("Bewerbungen ansehen"),"Leeres Team mit Rückweg");controls+=Ui.AuditPremium();
@@ -188,7 +188,7 @@ public partial class Main
         Must(frieda is {Kind:Contract.Vollzeit,Rate:2.02m,Days:0b0011111,Start:480,Holidays:0}&&Ui.StaffView is {Tab:0,Person:"frieda"}&&
             !Ui.HasAction("Urlaub geben")&&!Ui.HasAction("Spezialisieren"),"Vollzeitvertrag ohne Urlaubstag");
         Choose("staff-course",2);yield return 0;
-        Must(!Ui.HasAction("Fortbildung buchen")&&!Ui.HasAction("Spezialisieren")&&V.CourseBlock("frieda","animals").Contains("noch keine Aufgaben"),"Tierpflege ohne Kurs");
+        Must(!Ui.HasAction("Fortbildung buchen")&&!Ui.HasAction("Spezialisieren")&&V.CourseBlock("frieda","animals")=="Die Fortbildung kostet 36,00 €.","Kurs Tierpflege übersteigt die Kasse");
         Choose("staff-course",3);yield return 0;
         Hit("Fortbildung buchen");yield return 0;
         Must(frieda.Study is {Field:"trade"} study&&study.Until==V.F.Day+1&&V.F.Money==cash-18&&V.Payroll[^1]==new WageSlip(V.F.Day,"frieda",0,18m,"Fortbildung")&&
