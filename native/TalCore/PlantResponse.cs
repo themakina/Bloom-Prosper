@@ -86,9 +86,11 @@ public sealed partial class Valley
         if(F.Options.Nutrients&&(t.Soil.Deficit||t.Soil.N<pattern.N||t.Soil.P<pattern.P||t.Soil.K<pattern.K))
             Risk(Injury.Nutrition,13);
         if((nearby>=2&&t.Density>0)||(!sky.Glass&&t.Weed&&F.Options.Weeds))Risk(Injury.Crowding,8);
-        if(sky.Breeze>6&&traits.Stem>=65)Risk(Injury.Wind,7);
-        float stable=11.9f+traits.Root*.71f-Min(3,traits.Stem*.019f)+(t.Age>1?1:-1);
-        if(rules.Storm>0&&sky.Gust>stable)Risk(Injury.Storm,8*rules.Storm);
+        // Wind counts at the height of the crown, against the limits of the species.
+        var gale=WindLoadAt(t,site,centre,DayWind);
+        if(gale.Level>=WindStrain.Strained)Risk(Injury.Wind,7);
+        if(rules.Storm>0&&gale.Level>=WindStrain.Lodging)
+            Risk(Injury.Storm,(gale.Level==WindStrain.Breaking?12:8)*rules.Storm);
         if(rules.Traffic>1&&history?.Wheel>0)Risk(Injury.Wheel,Min(30,history.Wheel));
         if(rules.Infestation>0&&history?.Infection>=26)Risk(Injury.Mildew,14);
         if(rules.Infestation>0&&history?.Insects>=26)Risk(Injury.Insects,12);
@@ -130,6 +132,7 @@ public sealed partial class Valley
             r.MatureDays=t.Ready?r.MatureDays+1:0;
             r.LeanX=LeanToLight(r.LeanX,micro.ToLightX);
             r.LeanZ=LeanToLight(r.LeanZ,micro.ToLightZ);
+            if((r.Causes&Injury.Storm)!=0)LayOver(t,r);
             int disease=rules.Infestation;
             bool spores=micro.Humidity>70&&micro.Temperature>8&&(t.Density>0||t.Weed||micro.Glass);
             bool pests=micro.Temperature>16&&(t.Weed||a.Neighbours>=2||micro.Humidity<43);

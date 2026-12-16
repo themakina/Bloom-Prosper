@@ -26,6 +26,7 @@ internal static class HabitatTests
     {
         WindReadings();
         AirflowReadings();
+        WindLoadReadings();
         Individuals();
         var original=Valley.Create(263);
         Check(original.Diary.Nature==null,"Der ältere Stand muss ohne Vegetationsblock funktionieren");
@@ -193,6 +194,123 @@ internal static class HabitatTests
         var crest=hill.Climate.WindAt(new(6,6),north);
         Check(hill.S.Terrain!=null&&crest.Speed>flat*1.03f&&crest.Gain>1.03f,$"Kuppe {flat}/{crest.Speed}");
         Console.WriteLine($"OK STRÖMUNG · Düse +{(int)MathF.Round(100*(gap.Gain-1))} % zwischen zwei Schuppen · Stau, Umlenkung {left}°/{right}°, Rückströmung, Nachlauf, Höhenprofil, Dach, Laubkrone, Kuppe, 16 Richtungen und Laden");
+    }
+
+    // One night of the storm scenario: rain on days 4 and 8 of seed 263
+    // brings gusts from the north. The crop is almost grown by the first.
+    static WindLoad StormNight(Valley v)
+    {
+        var t=v.F.Tiles.Single();
+        v.F.Weather=v.F.Day is 4 or 8?"rain":"sun";
+        t.Soil.Moisture=82;
+        if(v.F.Day==4)t.Age=t.Definition.Days-1;
+        var load=v.WindLoadOn(t);
+        Accept(v.Finish());
+        return load;
+    }
+
+    static void WindLoadReadings()
+    {
+        Check(PlantMechanics.Known.Count==Valley.Atlas.Profiles.Count,"Mechanikwerte je Kultur");
+        foreach(var key in PlantMechanics.Known){
+            var m=PlantMechanics.Of(key);
+            Check(m.Height==Valley.Atlas.Profiles[key].Height*.01f&&m.Period is >.3f and <4&&m.Settle>=.6f*m.Period
+                &&m.Give is >.01f and <.2f&&m.Strain>=2&&m.Strain<m.Lodge&&m.Lodge<m.Break&&m.HabitName!="","Mechanikwerte "+key);
+        }
+        PlantMechanics tall=PlantMechanics.Of("sunflower"),flat=PlantMechanics.Of("lettuce"),blade=PlantMechanics.Of("chive");
+        Check(tall.Habit==Habit.Stalk&&flat.Habit==Habit.Rosette&&blade.Habit==Habit.Tuft
+            &&PlantMechanics.Known.Count(k=>PlantMechanics.Of(k).Habit==Habit.Tree)==1&&PlantMechanics.Of("apple").Habit==Habit.Tree
+            &&tall.Period>2*flat.Period&&blade.Settle>3*flat.Settle&&blade.Give>tall.Give&&tall.Give>3*flat.Give
+            &&PlantMechanics.Of("carrot").Leaf>PlantMechanics.Of("kale").Leaf,"Artunterschiede");
+
+        // The same wind on the same bed: what counts is the height of the crown.
+        var north=new Wind(0,1,8,13);
+        Valley high=Seed("sunflower"),low=Seed("lettuce");
+        Tile stalk=high.F.Tiles.Single(),head=low.F.Tiles.Single();
+        var bytes=ValleyStore.Encode(high);
+        var seedling=high.WindLoadOn(stalk,north);
+        Check(ValleyStore.Encode(high).SequenceEqual(bytes),"Windlast veränderte Spielstand");
+        stalk.Age=stalk.Definition.Days;head.Age=head.Definition.Days;
+        WindLoad grown=high.WindLoadOn(stalk,north),rosette=low.WindLoadOn(head,north);
+        Check(grown.Crown==1.82f&&rosette.Crown==.22f&&grown.Air.Speed>2*rosette.Air.Speed&&grown.Air.Gust>grown.Lodge
+            &&grown.Air.Gust<grown.Break&&grown.Level==WindStrain.Lodging&&rosette.Level==WindStrain.Swaying
+            &&grown.Verdict!=rosette.Verdict,$"Windlast nach Kronenhöhe {grown.Air.Gust}/{grown.Lodge} · {rosette.Level}");
+        Check(seedling.Crown<.25f&&seedling.Air.Gust<.5f*grown.Air.Gust&&seedling.Firmness<grown.Firmness
+            &&seedling.Lodge<grown.Lodge&&seedling.Level<WindStrain.Strained,"Sämling");
+        stalk.Soil.Moisture=96;
+        var soaked=high.WindLoadOn(stalk,north);
+        stalk.Soil.Moisture=60;
+        Check(soaked.Lodge<grown.Lodge&&soaked.Break<grown.Break&&soaked.Air==grown.Air&&high.WindLoadOn(stalk,north)==grown,"Durchnässter Boden");
+        Check(high.WindLoadOn(stalk).Air==high.Climate.WindAt(Valley.CentreOf(high.By(stalk.Id)!),
+            Wind.At(high.S.Seed,high.F.Day,high.F.Weather,14),stalk.Id,height:grown.Crown),"Tageswert in Kronenhöhe");
+
+        // A fence of 1,27 m calms the lettuce behind it. The sunflower looks over it.
+        high.F.Money=low.F.Money=5000;
+        for(int x=-1;x<=2;x++){Accept(high.Build("fence",new(x,-1)));Accept(low.Build("fence",new(x,-1)));}
+        WindLoad above=high.WindLoadOn(stalk,north),behind=low.WindLoadOn(head,north);
+        Check(behind.Air.Speed<.9f*rosette.Air.Speed&&behind.Air.Shelter>rosette.Air.Shelter+.1f
+            &&above.Air.Speed>.97f*grown.Air.Speed&&above.Level==WindStrain.Lodging,
+            $"Zaun {behind.Air.Speed}/{rosette.Air.Speed} · {above.Air.Speed}/{grown.Air.Speed}");
+
+        var house=Valley.Create(263);
+        house.F.Money=5000;
+        Accept(house.Build("glass",new(4,4)));
+        Accept(house.Buy("basil",Planting.For(Valley.Content.Goods["basil"],0).Portions));
+        Work(house,house.Order("sow",new(4,4),"basil"));
+        var pot=house.F.Find(house.At(new(4,4))!.Id)!;
+        pot.Age=pot.Definition.Days;
+        var glass=house.WindLoadOn(pot,new Wind(0,1,12,20));
+        Check(glass.Level==WindStrain.Calm&&glass.Air.Shelter>=.95f&&glass.Air.Gust<1.01f,"Unter Glas");
+
+        // Storm nights. Only the storm rule turns gusts into injuries, and
+        // only the damage rule makes them last.
+        Valley gale=Seed("sunflower"),twin=Seed("sunflower"),bent=Seed("sunflower"),plain=Seed("sunflower"),salad=Seed("lettuce");
+        gale.SetNature(HabitatSettings.Active);
+        twin.SetNature(HabitatSettings.Active with{Storm=0});
+        bent.SetNature(HabitatSettings.Natural with{Storm=2});
+        salad.SetNature(HabitatSettings.Active);
+        Valley[] farms=[gale,twin,bent,plain,salad];
+        var load=new WindLoad[farms.Length];
+        void Pass(int nights){for(int n=0;n<nights;n++)for(int i=0;i<farms.Length;i++)load[i]=StormNight(farms[i]);}
+        PlantHistory Record(Valley v)=>v.History(v.F.Tiles.Single())!;
+        int[] Necrosis(Valley v){
+            var t=v.F.Tiles.Single();
+            return Enumerable.Range(0,Planting.For(t).Plants).Select(i=>v.Specimen(t,i).Necrosis).ToArray();
+        }
+        float Lean(Valley v)=>MathF.Sqrt(Record(v).LeanX*Record(v).LeanX+Record(v).LeanZ*Record(v).LeanZ);
+        Pass(4);
+        PlantHistory hit=Record(gale),spared=Record(twin),laid=Record(bent),usual=Record(plain),leaf=Record(salad);
+        Check(load[0].Level==WindStrain.Lodging&&load[0]==load[1]&&load[4].Level<WindStrain.Strained,$"Sturmtag {load[0].Air.Gust}/{load[0].Lodge}");
+        Check((hit.Causes&Injury.Storm)!=0&&(hit.Causes&Injury.Wind)!=0&&hit.StormDays==1&&hit.Scar>0&&(hit.Scars&Injury.Storm)!=0
+            &&hit.Stress>spared.Stress&&Necrosis(gale).All(n=>n>0),"Sturmschaden");
+        Check((spared.Causes&Injury.Storm)==0&&(spared.Causes&Injury.Wind)!=0&&spared.StormDays==0&&spared.Scar==0
+            &&Necrosis(twin).All(n=>n==0),"Ohne Sturmregel");
+        // The shoots went over along the air at their own place.
+        float dx=hit.LeanX-spared.LeanX,dz=hit.LeanZ-spared.LeanZ;
+        float along=dx*load[0].Air.X+dz*load[0].Air.Z,across=MathF.Abs(dx*load[0].Air.Z-dz*load[0].Air.X);
+        Check(along>.2f&&across<.01f&&laid.LeanX==hit.LeanX&&laid.LeanZ==hit.LeanZ,$"Lager in Windrichtung {along}/{across}");
+        Check((laid.Causes&Injury.Storm)!=0&&laid.Scar==0&&Necrosis(bent).All(n=>n==0),"Sturm ohne Dauerschäden");
+        Check((usual.Causes&Injury.Storm)==0&&usual.Scar==0&&usual.LeanX==spared.LeanX&&usual.LeanZ==spared.LeanZ
+            &&Necrosis(plain).All(n=>n==0),"Standardregeln");
+        Check(leaf.Causes==Injury.None&&leaf.Scar==0&&leaf.LeanX==spared.LeanX&&leaf.LeanZ==spared.LeanZ,"Salat im Sturm");
+        Check(farms.All(v=>ValleyStore.Encode(Reload(v)).SequenceEqual(ValleyStore.Encode(v))),"Sturmfolgen nach Laden");
+        float down=Lean(gale);
+        int scar=hit.Scar;
+        Pass(3);
+        Check(Record(gale).StormDays==0&&Lean(gale)<down-.1f&&Lean(gale)>Lean(twin)&&Record(gale).Scar==scar,$"Aufrichten {down}/{Lean(gale)}");
+        Pass(1);
+        Check(load[0].Level==WindStrain.Breaking&&load[3].Level==WindStrain.Breaking&&load[4].Level==WindStrain.Swaying
+            &&Record(gale).Scar>scar&&Lean(gale)>.7f&&Lean(bent)>.7f&&Necrosis(gale).All(n=>n>4)
+            &&(Record(plain).Causes&Injury.Storm)==0&&Record(plain).Scar==0&&Lean(plain)==Lean(twin)&&Necrosis(salad).All(n=>n==0),
+            $"Bruch {load[0].Air.Gust}/{load[0].Break}");
+        Check(farms.All(v=>ValleyStore.Encode(Reload(v)).SequenceEqual(ValleyStore.Encode(v))),"Bruch nach Laden");
+        bool unknown=false,empty=false;
+        try{PlantMechanics.Of("fern");}catch(ArgumentException){unknown=true;}
+        var bare=Valley.Create(263);
+        Work(bare,bare.Order("hoe",new(0,0)));
+        try{bare.WindLoadOn(bare.F.Tiles.Single());}catch(ArgumentException){empty=true;}
+        Check(unknown&&empty,"Ungültige Abfrage");
+        Console.WriteLine($"OK WINDLAST · {PlantMechanics.Known.Count} Kulturen mit Wuchsform, Schwingdauer und Grenzen · Sonnenblume kippt bei {grown.Air.Gust:0.0} m/s in {grown.Crown:0.00} m, Salat wiegt sich bei {rosette.Air.Gust:0.0} m/s · Sämling, nasser Boden, Zaun, Glas, Lager in Windrichtung, Bruch, Aufrichten, Regeln und Laden");
     }
 
     static void LawnTests()
