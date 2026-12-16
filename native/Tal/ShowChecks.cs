@@ -88,7 +88,7 @@ public partial class Main
         Hit("Einreichen radish");yield return 0;
         string title=ShowBook.Medals[medal]+" für Radieschen";
         var entry=V.ShowEntries.Single();
-        Must(entry==new ShowEntry(7,"wurzel","radish",lot.Q,100,lot.Id)&&V.ShowScoreOf(entry).Total==points&&V.Stock==0&&V.F.Money==cash&&
+        Must(entry==new ShowEntry(7,"wurzel","radish",lot.Q,100,lot.Id){Season=true}&&V.ShowScoreOf(entry).Total==points&&V.Stock==0&&V.F.Money==cash&&
             Note.StartsWith(title+"   ·   "+points+" Punkte")&&!Ui.HasAction("Einreichen radish"),"Eintrag ohne Geld");
         Must(Notes("Dorfschau · "+title+" · ").Length==1&&Notes("Auszeichnung · Erste Medaille · ").Length==1&&
             V.Annals.Records["schau"]==new Mark(points,7)&&V.ShowMedals().Medals==1&&V.Seal("radish")==0,"Meldung, Auszeichnung und Rekord");

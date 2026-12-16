@@ -155,9 +155,9 @@ public sealed class Chronicle
             "saat"=>s.Diary?.OwnSeeds.Values.Sum()??0,
             "tilgung"=>s.Finance?.Repaid??0,
             "ausbau"=>s.Sites.Where(b=>b.Owner==0&&Facility(b.Kind)).Select(b=>b.Kind).Distinct().Count(),
-            "schau"=>ShowBook.Count(s.Chronicle,f.Options.Length,1),
-            "gold"=>ShowBook.Count(s.Chronicle,f.Options.Length,3),
-            "klassen"=>ShowBook.GoldClasses(s.Chronicle,f.Options.Length),
+            "schau"=>ShowBook.Count(s.Chronicle,1),
+            "gold"=>ShowBook.Count(s.Chronicle,3),
+            "klassen"=>ShowBook.GoldClasses(s.Chronicle),
             "siegel"=>Math.Min(ShowBook.SealLimit,ShowBook.Seals(s.Chronicle,f.Day,f.Options.Length).Count()),
             _=>throw new InvalidDataException("Unbekannte Wertung "+track)
         };

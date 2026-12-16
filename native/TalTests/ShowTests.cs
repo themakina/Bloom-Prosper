@@ -134,7 +134,7 @@ static class ShowTests
         var done=v.EnterShow("wurzel",lot.Id);
         Yes(done);
         var entry=v.ShowEntries.Single();
-        Check(entry==new ShowEntry(7,"wurzel","radish",lot.Q,100,lot.Id)&&v.ShowScoreOf(entry)==pick.Score&&v.EnteredToday("wurzel")==entry&&
+        Check(entry==new ShowEntry(7,"wurzel","radish",lot.Q,100,lot.Id){Season=true}&&v.ShowScoreOf(entry)==pick.Score&&v.EnteredToday("wurzel")==entry&&
             v.Stock==0&&v.S.Lots.Count==0&&v.F.Money==cash&&done.Message.StartsWith($"{title}   ·   {points} Punkte   ·   Schausiegel ab morgen bis Tag 35"),"Eintrag mit Tag, Charge und Punkten, ohne Geld");
         Check(v.Annals.Records["schau"]==new Mark(points,7)&&v.ShowMedals()==new MedalCount(medal==3?1:0,medal==2?1:0,medal==1?1:0,1)&&
             v.F.Log.Events.Contains($"Dorfschau · {title} · {points} Punkte"),"Rekord, Medaillenspiegel und Tagesbuch");
@@ -209,12 +209,15 @@ static class ShowTests
             sum+=expected.Total;stock--;
             string name=Valley.Content.Goods[p.Item].Name;
             Check(r.Message.StartsWith(expected.Medal==0?$"Teilnahme mit {name}   ·   {expected.Total} Punkte":$"{ShowBook.Medals[expected.Medal]} für {name}   ·   {expected.Total} Punkte")&&
-                r.Message.Contains("Schausiegel")==(expected.Medal>0)&&v.ShowEntries[^1]==new ShowEntry(7,p.Class,p.Item,p.Grade,p.Fresh,lots[i]){Cultivar=p.Sort}&&
+                r.Message.Contains("Schausiegel")==(expected.Medal>0)&&v.ShowEntries[^1]==new ShowEntry(7,p.Class,p.Item,p.Grade,p.Fresh,lots[i]){Cultivar=p.Sort,Season=p.Season}&&
                 v.Stock==stock&&v.F.Money==cash&&v.Annals.Records["schau"]==new Mark(sum,7),"Einreichung "+p.Item);
         }
         // Carrot 95, lettuce 72, tomato 55, lavender 44, apple 75, egg 95, jam 95.
         var scores=v.ShowEntries.Select(e=>v.ShowScoreOf(e).Total).ToArray();
         Check(scores.SequenceEqual(new[]{95,72,55,44,75,95,95})&&sum==531&&v.ShowMedals()==new MedalCount(3,2,1,7),"Punkte und Medaillenspiegel");
+        // The entry keeps what the jury found. A later change of a growing calendar cannot rewrite a medal.
+        Check(v.ShowEntries.All(e=>e.Season==ShowBook.InSeason(e.Item,0))&&v.ShowScoreOf(v.ShowEntries[2] with{Season=true}).Total==65&&
+            v.ShowScoreOf(v.ShowEntries[0] with{Season=false}).Total==85,"Saisonbefund steht im Eintrag");
         TrackState Track(string key)=>v.HonourTracks().Single(t=>t.Track.Key==key);
         Check(Track("schau") is {Value:6,Earned:2}&&Track("gold") is {Value:3,Earned:1}&&Track("klassen") is {Value:3,Earned:1}&&Track("siegel") is {Value:0,Earned:0}&&
             new[]{"schau_1","schau_2","gold_1","klassen_1"}.All(id=>Entered(v,id))&&v.Annals.Honours.Count==4&&v.ShowSeals().Count==0,"Medaillen, Gold und Klassen am Schautag");
@@ -336,6 +339,7 @@ static class ShowTests
         Bad("Charge aus der Zukunft",b=>b.Shows![0]=first with{Lot=v.F.Next});
         Bad("erfundene Sorte",b=>b.Shows![0]=first with{Cultivar="goldrenette"});
         Bad("aufgewertete Güte ohne Rekord",b=>b.Shows![3]=b.Shows[3] with{Grade=2});
+        Bad("Saisonpunkte ohne Rekord",b=>b.Shows![3]=b.Shows[3] with{Season=!b.Shows[3].Season});
         Bad("gestrichener Eintrag",b=>b.Shows!.RemoveAt(6));
         Bad("leere Liste",b=>b.Shows!.Clear());
         Bad("Rekord über der Schau",b=>b.Records["schau"]=new(532,7));
@@ -350,7 +354,7 @@ static class ShowTests
         plain.S.Chronicle!.Shows=null;plain.S.Chronicle.Records.Remove("schau");plain.S.Chronicle.Honours.Clear();
         Reload(plain);
         Reload(v);
-        Console.WriteLine($"OK Schutz der Dorfschau · {n} veränderte Spielstände abgewiesen · Schautag, Klasse, Erzeugnis, Güte, Frische, Charge, Sorte, Rekord und Stufen gegen die Einträge geprüft");
+        Console.WriteLine($"OK Schutz der Dorfschau · {n} veränderte Spielstände abgewiesen · Schautag, Klasse, Erzeugnis, Güte, Frische, Saison, Charge, Sorte, Rekord und Stufen gegen die Einträge geprüft");
     }
 
     public static void Run(){

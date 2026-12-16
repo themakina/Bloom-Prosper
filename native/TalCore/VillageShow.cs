@@ -10,6 +10,9 @@ public sealed record ShowClass(string Key,string Name,string[] Items);
 public sealed record ShowEntry(int Day,string Class,string Item,int Grade,int Fresh,int Lot)
 {
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Cultivar {get;init;}
+    // Whether the product was in season at that show. The jury's finding is written with the
+    // entry, so a later change of a growing calendar never rewrites a medal.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Season {get;init;}
 }
 public readonly record struct ShowScore(int Grade,int Fresh,bool Season,bool Named)
 {
@@ -56,10 +59,10 @@ public static class ShowBook
     public static bool Held(int day,int length)=>day>0&&day%length==0;
     public static int Season(int day,int length)=>(day-1)/length%4;
     public static bool InSeason(string item,int season)=>Valley.Content.Goods[item].Season.Contains(season);
-    public static ShowScore Score(ShowEntry e,int length)=>new(e.Grade,e.Fresh,InSeason(e.Item,Season(e.Day,length)),e.Cultivar!=null);
-    internal static int Sum(Chronicle c,int day,int length)=>c.Judged.Where(e=>e.Day==day).Sum(e=>Score(e,length).Total);
-    internal static int Count(Chronicle? c,int length,int medal)=>c?.Judged.Count(e=>Score(e,length).Medal>=medal)??0;
-    internal static int GoldClasses(Chronicle? c,int length)=>c?.Judged.Where(e=>Score(e,length).Medal==3).Select(e=>e.Class).Distinct().Count()??0;
+    public static ShowScore Score(ShowEntry e)=>new(e.Grade,e.Fresh,e.Season,e.Cultivar!=null);
+    internal static int Sum(Chronicle c,int day)=>c.Judged.Where(e=>e.Day==day).Sum(e=>Score(e).Total);
+    internal static int Count(Chronicle? c,int medal)=>c?.Judged.Count(e=>Score(e).Medal>=medal)??0;
+    internal static int GoldClasses(Chronicle? c)=>c?.Judged.Where(e=>Score(e).Medal==3).Select(e=>e.Class).Distinct().Count()??0;
     // Newest first, so an equal medal keeps the later end.
     internal static IEnumerable<ShowSeal> Seals(Chronicle? c,int day,int length){
         if(c?.Shows is not {} shows)yield break;
@@ -68,7 +71,7 @@ public static class ShowBook
         for(int i=shows.Count-1;i>=0&&shows[i].Day+span>=day;i--){
             var e=shows[i];
             if(e.Day>=day)continue;
-            int medal=Score(e,length).Medal;
+            int medal=Score(e).Medal;
             if(medal>(best.GetValueOrDefault(e.Item)?.Medal??0))best[e.Item]=new(e.Item,medal,e.Day+span);
         }
         foreach(var seal in best.Values)yield return seal;
@@ -91,7 +94,7 @@ public static class ShowBook
         }
         // The record is the best total of one show and exists as soon as one piece was judged.
         if(c.Records.GetValueOrDefault("schau") is not {} mark)return c.Shows==null;
-        return mark.Value==Sum(c,mark.Day,length)&&c.Judged.GroupBy(e=>e.Day).All(g=>g.Sum(e=>Score(e,length).Total)<=mark.Value);
+        return mark.Value==Sum(c,mark.Day)&&c.Judged.GroupBy(e=>e.Day).All(g=>g.Sum(e=>Score(e).Total)<=mark.Value);
     }
 }
 
@@ -106,10 +109,9 @@ public sealed partial class Valley
         return wait==0?$"Heute ist {ShowName(day)}.":wait==1?$"Morgen ist {ShowName(day)}.":$"{ShowName(day)} an Tag {day}, in {wait} Tagen.";
     }
     public IReadOnlyList<ShowEntry> ShowEntries=>S.Chronicle?.Judged??Array.Empty<ShowEntry>();
-    public ShowScore ShowScoreOf(ShowEntry e)=>ShowBook.Score(e,F.Options.Length);
+    public ShowScore ShowScoreOf(ShowEntry e)=>ShowBook.Score(e);
     public MedalCount ShowMedals(){
-        int n=F.Options.Length;
-        int gold=ShowBook.Count(S.Chronicle,n,3),silver=ShowBook.Count(S.Chronicle,n,2),bronze=ShowBook.Count(S.Chronicle,n,1);
+        int gold=ShowBook.Count(S.Chronicle,3),silver=ShowBook.Count(S.Chronicle,2),bronze=ShowBook.Count(S.Chronicle,1);
         return new(gold,silver-gold,bronze-silver,ShowEntries.Count);
     }
     // What the jury sees on that day. Cooling may still add days until then.
@@ -146,7 +148,7 @@ public sealed partial class Valley
     // worth more than the best medal of that product.
     internal int SealBound(string item){
         int best=0;
-        foreach(var e in ShowEntries)if(e.Item==item)best=Math.Max(best,ShowBook.Score(e,F.Options.Length).Medal);
+        foreach(var e in ShowEntries)if(e.Item==item)best=Math.Max(best,ShowBook.Score(e).Medal);
         return best;
     }
 
@@ -170,14 +172,14 @@ public sealed partial class Valley
         if(FindLot(lotId) is not {} lot||!c.Items.Contains(lot.K))return No($"Diese Charge gehört nicht in die Klasse {c.Name}.");
         string blocked=ShowBlock(lot,F.Day);
         if(blocked!="")return No(blocked);
-        var entry=new ShowEntry(F.Day,key,lot.K,lot.Q,FreshPercent(lot),lot.Origin){Cultivar=lot.Cultivar};
+        var entry=new ShowEntry(F.Day,key,lot.K,lot.Q,FreshPercent(lot),lot.Origin){Cultivar=lot.Cultivar,Season=ShowBook.InSeason(lot.K,F.Season)};
         var score=ShowScoreOf(entry);
         // The piece stays with the village. It leaves the stock like any other consumed unit.
         int bag=Math.Min(F.Bag[lot.K][lot.Q],1);
         F.Bag[lot.K][lot.Q]-=bag;F.House[lot.K][lot.Q]-=1-bag;
         Consume([lot.Id]);
         (book.Shows??=[]).Add(entry);
-        int total=ShowBook.Sum(book,F.Day,F.Options.Length);
+        int total=ShowBook.Sum(book,F.Day);
         if(total>(book.Records.GetValueOrDefault("schau")?.Value??0))book.Records["schau"]=new(total,F.Day);
         string name=Content.Goods[lot.K].Name,medal=ShowBook.Medals[score.Medal];
         string result=score.Medal==0?$"Teilnahme mit {name}":$"{medal} für {name}";
