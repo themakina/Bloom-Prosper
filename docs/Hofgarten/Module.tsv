@@ -61,7 +61,7 @@ native/Tal/Art/tomato.webp	Asset	BP-105	0	–
 native/Tal/Art/water.webp	Asset	BP-105	0	–
 native/Tal/Art/weed.webp	Asset	BP-105	0	–
 native/Tal/Art/wheat.webp	Asset	BP-105	0	–
-native/Tal/ArtChecks.cs	Clienttest	BP-101 BP-035 BP-032 BP-006	13	–
+native/Tal/ArtChecks.cs	Clienttest	BP-101 BP-035 BP-032 BP-006	14	–
 native/Tal/Atlas.cs	Client	BP-105 BP-106 BP-130 BP-134	6	–
 native/Tal/Barrow.cs	Client	BP-061	10	–
 native/Tal/Bearings.cs	Client	BP-014	12	–
@@ -90,7 +90,7 @@ native/Tal/CoolingComparison.cs	Client	BP-068	2	–
 native/Tal/Courtyard.cs	Client	BP-101 BP-046 BP-103	5	–
 native/Tal/Crops.cs	Client	BP-032 BP-031 BP-035 BP-101	48	–
 native/Tal/DayPlanner.cs	Client	BP-085 BP-065 BP-080	4	–
-native/Tal/Daylight.cs	Client	BP-103	6	–
+native/Tal/Daylight.cs	Client	BP-103	8	–
 native/Tal/DecisionGuide.cs	Client	BP-136 BP-138	10	–
 native/Tal/DetailReturn.cs	Client	BP-136 BP-138	4	–
 native/Tal/DeviceWindow.cs	Client	BP-081 BP-132	2	–
@@ -142,7 +142,7 @@ native/Tal/Layout.cs	Client	BP-105 BP-132	62	–
 native/Tal/LeafGeometry.cs	Client	BP-035 BP-032 BP-101	3	–
 native/Tal/LeafPrint.cs	Client	BP-035 BP-032 BP-101	1	–
 native/Tal/LeafSurface.cs	Client	BP-035 BP-032 BP-101	6	–
-native/Tal/LensPass.cs	Client	BP-103 BP-101	6	–
+native/Tal/LensPass.cs	Client	BP-103 BP-101	7	–
 native/Tal/LineArt.cs	Client	BP-105 BP-106 BP-130 BP-134	1	–
 native/Tal/LivingAir.cs	Client	BP-103	10	–
 native/Tal/LoadComparison.cs	Client	BP-064	3	–
@@ -197,7 +197,7 @@ native/Tal/SketchChecks.cs	Clienttest	BP-017	6	–
 native/Tal/SketchPanel.cs	Client	BP-140 BP-017	5	–
 native/Tal/SkyLight.cs	Client	BP-103 BP-101	7	–
 native/Tal/Sod.cs	Client	BP-101 BP-046 BP-103	4	–
-native/Tal/SolarCycle.cs	Client	BP-103 BP-101	4	–
+native/Tal/SolarCycle.cs	Client	BP-103 BP-101	5	–
 native/Tal/SpecimenPage.cs	Client	BP-106	1	–
 native/Tal/SquareBatch.cs	Client	BP-120	5	–
 native/Tal/StandBids.cs	Client	BP-065 BP-067	2	–
