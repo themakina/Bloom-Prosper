@@ -63,6 +63,8 @@ public sealed class RetailLedger
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PurchaseSlip? LastSlip;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<HallGuest>? Guests;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Line;
+    // Ordered packs on the road to the garden centre (SupplyChain.cs).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Inbound>? Incoming;
 }
 
 public sealed partial class Valley
@@ -167,7 +169,7 @@ public sealed partial class Valley
         foreach(var l in lines){
             var key=l.Key;var product=RangeGoods[key];
             if(l.Units>(held?InCart(key):0))reason??=SeasonBlock(key) is {Length:>0} off?off:null;
-            if(OnShelf(key)+(held?InCart(key):0)<l.Units)reason??=$"{product.Name} · nur {OnShelf(key)} am Markt. Nachschub am Morgen.";
+            if(OnShelf(key)+(held?InCart(key):0)<l.Units)reason??=$"{product.Name} · nur {OnShelf(key)} am Markt. {RestockNote(key)}".TrimEnd();
             var room=ReceivingSpace(product,jars);
             if(l.Units>room.Units)reason??=room.Message;
             if(product.Kind==SupplyKind.Küche){jars+=l.Units;jarCost+=l.Price;}
@@ -212,19 +214,6 @@ public sealed partial class Valley
         }
         Revision++;
         return Yes($"Bezahlt · −{Euro.Show(q.Cost)} · {shop.Order.Total()} Stück warten am Fachmarkt.");
-    }
-    void RestockRetail(){
-        if(S.Retail is not {} shop)return;
-        foreach(var (key,stock) in shop.Shelves.OrderBy(p=>p.Key,StringComparer.Ordinal)){
-            var product=RangeGoods[key];
-            int need=Math.Min(stock.Sold+stock.Village-stock.Restocked,product.Refill);
-            if(need<=0)continue;
-            decimal wholesale=Euro.Round(ShelfPrice(key,1)*.65m);
-            if(wholesale<=0)continue;
-            int units=(int)Math.Min(need,decimal.Floor(shop.Capital/wholesale));
-            stock.Restocked+=units;
-            stock.Cost+=wholesale*units;shop.Capital-=wholesale*units;
-        }
     }
     internal static bool SupplyJob(string tool)=>tool is "collect_goods" or "receive_goods";
     static (int Kg,int Litres) Dimensions(int limit)=>limit switch{
@@ -379,7 +368,7 @@ public sealed partial class Valley
         if(S.People.Any(a=>a.Jobs.Any(j=>SupplyJob(j.Tool))&&shop?.Order?.Carrier!=a.Id))return false;
         if(!ValidWorks()||!ValidCart()||!ValidNursery())return false;
         if(shop==null)return true;
-        if(!ValidHall(shop))return false;
+        if(!ValidHall(shop)||!ValidSupply(shop))return false;
         if(shop.Since<1||shop.Since>F.Day||!BasketValid(shop.List)||!shop.Stars.All(RangeGoods.ContainsKey)||!Euro.Valid(shop.Capital)||shop.Installed<0)return false;
         Dictionary<string,int> waiting=[];
         if(shop.Order is {} o){

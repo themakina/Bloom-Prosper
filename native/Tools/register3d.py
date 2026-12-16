@@ -41,8 +41,9 @@ EVIDENCE.update(Einstiegkern='Erster Verkauf im Linux-Kern',Einstiegspiel='Linux
 LOG.update(Kettenkern='Wirkungskette-Linux',Kettenspiel='Wirkungskette-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
 EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
-# Music and soundscape: the full core run and the full client run share their own Linux log.
-LOG.update(Klangkern='Klang-Linux',Klangspiel='Klang-Linux')
+# Music and soundscape: the full core run and the full client run share their own Linux log. It was
+# written anew after the mixer fix. Klang-Linux.txt stays as the record of the earlier code.
+LOG.update(Klangkern='Klangmessung-Linux',Klangspiel='Klangmessung-Linux')
 PROBE_TYPES.update(Klangkern='Kern',Klangspiel='Spiel')
 EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux-Client ohne Bild- und Tonausgabe')
 # Direct actions at objects: catalogue in the core, world menu, markers and the break in the client.
@@ -80,6 +81,11 @@ def rows(text):
         if line.strip() and not line.startswith('#'):
             yield line.split('|')
 
+# Delivery chain of the garden centre: lead times change the restock of every shelf, so the
+# complete core and client runs share their own Linux log.
+LOG.update(Lieferkern='Lieferkette-Linux',Lieferspiel='Lieferkette-Linux')
+PROBE_TYPES.update(Lieferkern='Kern',Lieferspiel='Spiel')
+EVIDENCE.update(Lieferkern='Lieferkette im vollständigen Linux-Kernlauf',Lieferspiel='Vollständiger Linux-Client ohne Bildausgabe')
 LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
 PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel')
 EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
