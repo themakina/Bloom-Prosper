@@ -114,6 +114,7 @@ public sealed class State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Payload;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Relief? Terrain;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public EarthPlan? Earth;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DryLedger? Dry;
 }
 public sealed partial class Valley
 {
@@ -210,7 +211,7 @@ public sealed partial class Valley
     internal Valley(State s, bool applyWeather)
     {
         S = s;
-        Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, Deliveries = this, Conditions = Response };
+        Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = DryDawn };
         Hall=new(Market.Dir);
         Map = MapFor(S.Sites);
         if (applyWeather) RainOnSoil();

@@ -53,8 +53,15 @@ public partial class Hud
             "inventory" or "night" or "rest"=>TermContext("stock"),
             "supplies" or "checkout"=>TermContext("shopping_walk"),
             "camera"=>$"Zoom · {App.Shortcut("in")} / {App.Shortcut("out")}    Drehen · {App.Shortcut("ccw")} / {App.Shortcut("cw")}    Übersicht · {App.Shortcut("overview")}.",
+            "chain"=>ChainCosts(),
             _=>TermContext(key)
         };
+    }
+    string ChainCosts(){
+        var offer=V.WaterOffer(1);
+        return "Lesen und Regelwahl kosten nichts und pausieren die Uhr. "+(offer.Room>0?
+            $"Eine Wasserlieferung kostet heute {Euro.Show(offer.Rate)} je Liter, höchstens {offer.Room} l.":
+            "Eine Wasserlieferung ist erst möglich, wenn der Brunnen nach trockenen Tagen weniger liefert.");
     }
     string Projection(string key){
         if(key==ContextTopic()&&App.Panel is "info" or "context"&&App.Target is {} obj)return ObjectState(obj);
@@ -77,6 +84,7 @@ public partial class Hud
             if(found!=null&&V.By(found.Id) is {} bed)return $"Beispiel Nr. {found.Id} · "+ObjectState(bed);
             return SeedContext();
         }
+        if(key=="chain")return V.DroughtChain().Summary;
         return Explanation.All[key].Risk;
     }
     static string NextFor(string text,string key){

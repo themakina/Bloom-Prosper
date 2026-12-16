@@ -341,7 +341,7 @@ public sealed partial class Valley
             decimal agreed=F.World.Open?.Reward??0;
             var receipt=Game.Accept(job.Request);
             buyer.Jobs.Clear();buyer.Road.Clear();buyer.Rest=3;
-            if(receipt.Ok){SaleReceipt(seller,job,agreed);Consume(seller.Dispatch!);seller.Dispatch=null;buyer.Visits++;buyer.Shopping=new(job.K,job.Units);}
+            if(receipt.Ok){SaleReceipt(seller,job,agreed);NoteServed(job.Buyer,job.Units,job.Q);Consume(seller.Dispatch!);seller.Dispatch=null;buyer.Visits++;buyer.Shopping=new(job.K,job.Units);}
             return receipt;
         }
         buyer.Jobs.Clear();buyer.Road.Clear();buyer.Rest=3;
@@ -429,6 +429,7 @@ public sealed partial class Valley
         var crop=b.Crop;
         int exposure=b.Exposure;bool fed=b.Feed;
         int harvested=j.Tool=="harvest"?Game.HarvestUnits(b):0;
+        int parched=j.Tool=="harvest"?DryLoss(b):0;
         int quality=j.Tool=="harvest"&&crop!=""?Game.Grade(b):0;
         var action=j.Tool switch{"harvest"=>"basket","sow"=>"seed","weed"=>"hand","feed"=>"compost",_=>""};
         var result=Game.Apply(new(action,b.Pos,b.Id,j.K){Density=j.Density});
@@ -437,6 +438,7 @@ public sealed partial class Valley
         if(b.Crop!=""&&j.Tool is "sow" or "weed" or "feed")PlantState(b).Record(new(F.Day,j.Tool));
         if(j.Tool=="sow"&&By(j.Id)!.Kind=="glass")b.Age=1;
         if(j.Tool=="harvest"){
+            if(parched>0&&S.Dry is {} dry)dry.Lost=Math.Min(DryLedger.Counter,dry.Lost+parched);
             Stubble(b);
             RecordHarvest(crop,quality,harvested);
             int days=ShelfLife(crop);
