@@ -237,6 +237,36 @@ static class StartTests
         return wet;
     }
 
+    // Personal: Ein Beet in der Hand einer Angestellten bietet die Auskunft nicht noch einmal an.
+    static void Crew(){
+        var v=Farm();
+        v.F.Seeds["radish"]=6;v.F.Money=100;
+        for(int i=0;i<3;i++)Accept(v.Order("hoe",new(2*i,0)));
+        Work(v);
+        foreach(var bed in v.F.Tiles)Accept(v.Order("sow",v.By(bed.Id)!.At,"radish"));
+        Work(v);
+        foreach(var t in v.F.Tiles)t.Soil.Moisture=100;
+        var first=v.F.Tiles[0];first.Age=first.Definition.Days;
+        Check(v.NextStep() is {Stage:StartStage.Ripe,Title:"Radieschen ist erntereif"} alone&&alone.Site==first.Id,"Reifes Beet ohne Personal");
+        Accept(v.Engage("tomke",Contract.Aushilfe));
+        Accept(v.BookShift("tomke",v.F.Day,300,240));
+        var tomke=v.Employee("tomke")!;
+        for(int i=0;i<40000&&!tomke.Body.Jobs.Any(j=>j.Tool=="harvest");i++)v.Advance(.05);
+        Check(tomke.Body.Jobs.Any(j=>j.Tool=="harvest"&&j.Id==first.Id)&&v.Player.Jobs.Count==0,"Angestellte übernimmt die Ernte");
+        // Nichts mehr anzuklicken: Die Auskunft wartet auf die Angestellte und nennt sie beim Namen.
+        var theirs=v.NextStep();
+        Check(theirs is {Stage:StartStage.HarvestWork,Waiting:true}&&theirs.Title.StartsWith(tomke.Name),"Warten auf die Angestellte · "+theirs.Title);
+        // Zwei weitere Beete werden reif. Gezählt und genannt werden nur die freien.
+        foreach(var t in v.F.Tiles)t.Age=t.Definition.Days;
+        var open=v.NextStep();
+        Check(open is {Stage:StartStage.Ripe,Title:"2 Beete sind erntereif"}&&open.Site!=first.Id,"Übernommenes Beet wird erneut angeboten · "+open.Title);
+        while(v.NextStep() is {Stage:StartStage.Ripe} mine){
+            Check(mine.Site!=first.Id,"Beet der Angestellten zur Ernte genannt");
+            Accept(v.Order("harvest",v.By(mine.Site)!.At));
+        }
+        Check(v.NextStep() is {Stage:StartStage.HarvestWork,Waiting:true,Title:var own}&&own.StartsWith(v.Player.Name),"Eigene Ernte läuft");
+    }
+
     static void Course(){
         var v=Farm();
         var course=Valley.Courses["start"];
@@ -321,6 +351,7 @@ static class StartTests
         var watering=new uint[]{263,1}.Select(Growth).ToArray();
         Check(watering.Any(w=>w.Contains("2 Beete brauchen Wasser")&&w.Count(t=>t=="Radieschen braucht Wasser")>=2),"Kein Hof prüft das Gießen mehrerer Beete");
         Course();
+        Crew();
         // Alle vier Lagen des Dorfs, beide Figuren, kleine und große Startwerte.
         uint[] seeds=[1,3,6,7,12,77,263,2025,9331,182971,2357189,4294967295];
         var runs=seeds.SelectMany(seed=>new[]{Journey(seed,false),Journey(seed,true)}).ToArray();
@@ -328,6 +359,6 @@ static class StartTests
         Console.WriteLine($"OK ERSTER VERKAUF · {runs.Length} Höfe in allen vier Dorflagen folgen nur dem nächsten Schritt · Erlös spätestens an Tag {runs.Max(r=>r.days)} nach höchstens {runs.Max(r=>r.steps)} Handgriffen · "+
             "Lernweg ohne Eingriff, alter Erlös zählt nicht, Ablehnungen nennen den Weg, erledigte Karten entfallen, eigene Rückmeldungen gelten als gelesen");
         Console.WriteLine($"OK HOFAUFBAU · {runs.Length} Höfe erreichen nach dem ersten Verkauf drei Beete, einen abgeholten Einkauf und vier verkaufte Stück · spätestens an Tag {runs.Max(r=>r.settled)} nach höchstens {runs.Max(r=>r.clicks)} weiteren Handgriffen · "+
-            $"Kasse am Ziel {Euro.Show(runs.Min(r=>r.money))} bis {Euro.Show(runs.Max(r=>r.money))} · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Abholung auch durch Mira, Speichern und Laden, zweiter Lernweg, zwölf Verkäufe ohne Ausbau");
+            $"Kasse am Ziel {Euro.Show(runs.Min(r=>r.money))} bis {Euro.Show(runs.Max(r=>r.money))} · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Abholung auch durch Mira, Ernte in der Hand von Angestellten, Speichern und Laden, zweiter Lernweg, zwölf Verkäufe ohne Ausbau");
     }
 }
