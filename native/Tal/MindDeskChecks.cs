@@ -16,6 +16,8 @@ public partial class Hud
     internal bool AmendsPending=>amendsJob!=null;
     internal BloomTicket? Proposal=>dayProposal;
     internal string PlanNote=>planInfo;
+    internal ModelEndpoint Endpoint=>Device;
+    internal string ConfirmText=>dayProposal is {Available:true} ticket?ConfirmLabel(ticket):"";
 }
 
 public partial class Main
@@ -32,6 +34,23 @@ public partial class Main
         }
     }
 
+    // A cancelled way ends when the person is back, not when the order list is empty.
+    void Settle(){
+        Drain();
+        for(int i=0;i<5000&&(V.Player.Next!=null||V.Helper.Next!=null);i++)V.Advance(.1);
+        Must(V.Player.Next==null&&V.Helper.Next==null,"Rückweg hängt");
+    }
+    void Stock(string key,int units){
+        V.F.Bag[key][1]+=units;
+        for(int n=0;n<units;n++)V.S.Lots.Add(new(V.F.Next++,key,1,1,V.F.Day,V.F.Day+Valley.ShelfLife(key)-1));
+    }
+    // Under "Bereiche" the search narrows the list to one module.
+    IEnumerable<int> Module(string name,string id){
+        var query=Ui.Widget<LineEdit>("mind.query");
+        query.Text=name;query.EmitSignal(LineEdit.SignalName.TextChanged,name);yield return 0;yield return 0;
+        Must(Ui.Widget<OptionButton>("mind.module").ItemCount==1&&BloomDirectory.Modules[id].Name==name,"Bereich "+name);
+    }
+
     // The eight modules through the game's own windows: settings, the day's decisions of the
     // valley, the comparisons of the farm, a conversation after a broken promise and the memory.
     IEnumerable<int> MindDeskChecks(){
@@ -44,16 +63,6 @@ public partial class Main
         Drain();
         foreach(var bed in V.F.Tiles)Must(V.Order("sow",V.By(bed.Id)!.At,"radish").Ok,"Aussaat");
         Drain();
-        // A cancelled way ends when the person is back, not when the order list is empty.
-        void Settle(){
-            Drain();
-            for(int i=0;i<5000&&(V.Player.Next!=null||V.Helper.Next!=null);i++)V.Advance(.1);
-            Must(V.Player.Next==null&&V.Helper.Next==null,"Rückweg hängt");
-        }
-        void Stock(string key,int units){
-            V.F.Bag[key][1]+=units;
-            for(int n=0;n<units;n++)V.S.Lots.Add(new(V.F.Next++,key,1,1,V.F.Day,V.F.Day+Valley.ShelfLife(key)-1));
-        }
         Stock("apple",4);Stock("radish",3);
         var mind=new ScriptedMind(q=>q.Context.Contains(DemandPulse.Key)?DemandFocus.None:
             q.Context.Contains(Reconciliation.Key)?"later":q.Context.Contains(DispatchPlanner.Key)?"deadline":null);
@@ -61,11 +70,6 @@ public partial class Main
 
         // Settings: a world module offers Aus, Klassisch and Täglich automatisch only.
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;
-        IEnumerable<int> Module(string name,string id){
-            var query=Ui.Widget<LineEdit>("mind.query");
-            query.Text=name;query.EmitSignal(LineEdit.SignalName.TextChanged,name);yield return 0;yield return 0;
-            Must(Ui.Widget<OptionButton>("mind.module").ItemCount==1&&BloomDirectory.Modules[id].Name==name,"Bereich "+name);
-        }
         foreach(string id in new[]{"economy","world"}){
             foreach(int frame in Module(BloomDirectory.Modules[id].Name,id))yield return frame;
             Must(Ui.Widget<OptionButton>("mind.mode").ItemCount==3&&V.Policy(id).Mode==Assistance.Classic,"Drei Modi "+id);
