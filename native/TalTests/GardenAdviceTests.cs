@@ -68,8 +68,47 @@ static class GardenAdviceTests
         Check(!v.ConfirmPour(a).Ok&&!v.ConsultBed(id)!.CanPour&&v.ConsultBed(id)!.Next.Contains("Nicht gießen")&&
             v.Brain.Prepare(ask)!.State.Options.All(x=>x.Id!="water"),"Bei Nässe kein Gießen");
     }
+    static async Task Seats(){
+        var v=Valley.Create(263);
+        string wish="pflegeleichter Sitzplatz";
+        var before=ValleyStore.Encode(v);
+        var easy=v.SeatChoices(Valley.SeatingWish(wish));
+        Check(easy.Count==3&&easy.First().Key=="plain"&&easy.All(x=>x.Walk.Count>0&&x.Block!="")&&
+            !v.BuildSeat(easy[0]).Ok&&ValleyStore.Encode(v).SequenceEqual(before),"Vorschau gratis");
+        v.F.Money=180;
+        var ask=new Intention("creative.seat",0,Grade:(int)SeatWish.Evening);
+        v.ConfigureMind("creative",new(Assistance.Decision));
+        var ticket=v.Brain.Prepare(ask)!;
+        Check(ticket.State.Native=="light"&&ticket.State.Options.Count==3,"Geprüfte Ideen");
+        var answer=await v.Brain.AskLocal(ticket,new(true),new(.1,4096,512,.1),service:new MindService(new ReasoningTests.Echo()));
+        Check(answer.FromModel&&v.Brain.ApplyAnswer(ticket,answer).Ok&&!v.Brain.Commit(ticket,ticket.Selected).Ok,
+            "Modell darf nur vorschlagen");
+        var desired=v.SeatChoices(Valley.SeatingWish("kurzer Weg")).First();
+        var copy=ValleyStore.Decode(ValleyStore.Encode(v));
+        Check(!copy.BuildSeat(desired).Ok&&desired.Key=="paved","Sitzungsbindung");
+        var first=desired.Parts[0];
+        int count=v.S.Sites.Count;
+        decimal cash=v.F.Money;
+        v.F.Money-=.1m;
+        Check(!v.BuildSeat(desired).Ok&&v.S.Sites.Count==count&&!v.Brain.ApplyAnswer(ticket,answer).Ok,"Geänderte Kasse");
+        v.F.Money=cash;
+        Check(v.BuildSeat(desired).Ok&&!v.BuildSeat(desired).Ok&&v.F.Money==cash-54&&
+            v.At(first.Door) is {Pavers:true}&&v.S.Sites.Count==count+3,"Sitzplatz mit Zugang einmal bauen");
+        v=ValleyStore.Decode(ValleyStore.Encode(v));
+        Check(v.By(first.Id)==first&&v.Map.Find(v.Home.Door,first.Door)!=null,"Freier Zugang nach Laden");
+        var lamp=v.SeatChoices(SeatWish.Evening).First();
+        Check(lamp.Price==62&&v.Checkout(v.QuoteBasket([new("lamp",1)])).Ok&&!v.BuildSeat(lamp).Ok&&
+            v.CollectGoods().Ok,"Bezahlten Bausatz erst abholen");
+        Drain(v);
+        lamp=v.SeatChoices(SeatWish.Evening).First();
+        Check(lamp.Lamps==1&&lamp.Price==48&&v.BuildSeat(lamp).Ok&&v.InStore("lamp")==0,"Material einmalig eingesetzt");
+        var loaded=ValleyStore.Decode(ValleyStore.Encode(v));
+        Check(loaded.By(lamp.Parts[1].Id)?.Kind=="lamp","Hofleuchte nach Laden");
+        Console.WriteLine("OK GESTALTUNG · KI-Auswahl, Rechte, Sitzung, Budget, freie Zugänge, Lampenbestand und Laden");
+    }
+
     internal static async Task Run(){
-        OwnFarm();await Rain();
+        OwnFarm();await Rain();await Seats();
         Console.WriteLine("OK BEETRAT · eigener Hof und Schaugarten, Nachfüllen, Schutz vor Doppelbuchung, Pflege laden, Nässe, Modellfehler, Zeitlimit und veraltete Antwort");
     }
 }

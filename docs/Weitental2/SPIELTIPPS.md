@@ -90,6 +90,8 @@ Entwürfe bleiben nach dem Loslassen bearbeitbar. Bei einem Menüwechsel lässt 
 
 ### Eine Terrasse anlegen
 
+**In Entwicklung** · Über **B → Gartenterrasse → Sitzplatz gestalten** probierst du in 3D aus, was auf deinen Hof passt. Gib zum Beispiel „pflegeleichter Sitzplatz“, „kurzer Weg“ oder „Abendlicht“ ein. **Wunsch prüfen** vergleicht freie Flächen in Hausnähe. Die Linie zeigt den Weg vom Haus. Du kannst direkt zwischen den Entwürfen wechseln, auch ohne Modell. Eine gelagerte Hofleuchte wird bei der Abendvariante angerechnet. Erst **Jetzt bauen** verbraucht Geld und Material.
+
 Wähle **B → Gartenterrasse** und klicke auf eine freie Fläche von **4 × 3 m**. Halte den markierten Zugang frei. Mit **R** drehst du die Vorschau um 90°. Für eine genauere Ausrichtung ziehst du den goldenen Griff oder gibst den Winkel ein.
 
 Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerken**, wenn du erst noch etwas verkaufen möchtest. Über **Versetzen** ziehst du später mit der ganzen Terrasse um. Sitzgruppe, Sonnenschirm und Stauden gehören zusammen. Die Möbel sind Dekoration.

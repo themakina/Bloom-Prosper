@@ -170,13 +170,13 @@ public partial class Hud
                 Outline(at,White,.08f);
             }
         }
-        if((App.Tool=="hoe"||App.Tool=="look"&&!View.InCloseUp)&&App.Panel is not ("morning" or "route"))
+        if((App.Tool=="hoe"||App.Tool=="look"&&!View.InCloseUp)&&App.Panel is not ("retreat" or "morning" or "route"))
             foreach(var pending in V.Player.Jobs.Where(j=>j.Tool=="hoe"))
                 Boundary(pending.Goal.X,pending.Goal.Z,2,2,Ochre,.18f,1.7f);
     }
 
     void PersonMarkers(){
-        if(!View.InCloseUp&&App.Panel is not ("morning" or "route")&&(View.Distance>18||V.Busy)){
+        if(!View.InCloseUp&&App.Panel is not ("retreat" or "morning" or "route")&&(View.Distance>18||V.Busy)){
             Mark(WorldView.Locate(V.Player)+Vector3.Up*2.08f,S.Name,Pine,Milk,Math.Clamp(48+S.Name.Length*6,76,151));
             if(V.Shift)Mark(WorldView.Locate(V.Helper)+Vector3.Up*2.08f,"Mira",Deep,Ochre,68);
         }
@@ -301,6 +301,9 @@ public partial class Hud
                 n=>{App.Sapling=n==0?null:treeKeys[n-1];App.RefreshSite();},"Sortenpreis, Erntezeit und Lagerung im Hofatlas vergleichen.");
             var a=Valley.Variety(b);
             T($"{HarvestWindow(a)}   ·   {a?.Keep??12} Tage lagerfähig",Left,496,Span,16,Ink);
+        }else if(b.Kind=="terrace"&&App.Moving==0){
+            Button(Left,444,Span,46,"Sitzplatz gestalten",OpenSeats,true,control:"Sitzplatz gestalten");
+            T("Kostenlose Vorschau · mit oder ohne KI",Left,503,Span,15,Fade);
         }else if(b.Display is {} display){
             T($"{Valley.RangeGoods[display].Name}   ·   {V.InStore(display)} im Lager",Left,461,Span,18,Green);
             T("Topfstandort anklicken. Einlagern über den Inspektor.",Left,486,Span,15,Fade);

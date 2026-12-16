@@ -113,21 +113,22 @@ public partial class Hud
         }
         ring[4]=ring[0];DrawPolyline(ring,c,stroke,true);
     }
+    void TraceApproach(IEnumerable<Cell> path){
+        Vector2? prev=null;
+        foreach(var p in path.Prepend(V.Home.Door)){
+            var pos=View.OnGround(new(p.X+.5f,.14f,p.Z+.5f));
+            if(View.Eye.IsPositionBehind(pos)){prev=null;continue;}
+            var at=View.Eye.UnprojectPosition(pos);
+            if(prev is {} u){
+                DrawLine(u,at,new Color(Pine,.84f),5,true);
+                DrawLine(u,at,Mint,2.4f,true);
+            }
+            prev=at;
+        }
+    }
     void ShowApproach(Site b){
         if(App.Anchor==null||!Site.Rotatable(b.Kind))return;
-        if(App.Approach is {} path){
-            Vector2? prev=null;
-            foreach(var p in path.Prepend(V.Home.Door)){
-                var pos=View.OnGround(new(p.X+.5f,.14f,p.Z+.5f));
-                if(View.Eye.IsPositionBehind(pos)){prev=null;continue;}
-                var at=View.Eye.UnprojectPosition(pos);
-                if(prev is {} u){
-                    DrawLine(u,at,new Color(Pine,.84f),5,true);
-                    DrawLine(u,at,Mint,2.4f,true);
-                }
-                prev=at;
-            }
-        }
+        if(App.Approach is {} path)TraceApproach(path);
         if(App.TurnHandle() is not Vector2 h||Covered(h))return;
         var from=View.OnGround(WorldView.Locate(b));
         if(!View.Eye.IsPositionBehind(from)){

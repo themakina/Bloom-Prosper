@@ -48,6 +48,7 @@ internal sealed class FieldAdvisor : IBloomAdapter
         Add("chains",Pulse.Delivered,v=>$"{v.Stock} von {v.Capacity} Lagerplätzen belegt. Kasse {Euro.Show(v.F.Money)}. Offene Zusagen sind kein Erlös.","market","logistics","finance");
         registry.Register(new NurseAction());
         registry.Register(new PlantConsult());
+        registry.Register(new CreativeSeat());
     }
     internal static void React(Valley v,WorldEvent e){
         if(v.S.Intelligence==null)return;

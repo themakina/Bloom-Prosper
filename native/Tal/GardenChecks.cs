@@ -69,6 +69,18 @@ public partial class Main
         GD.Print("OK PFLANZENRAT · Standort, Offline-Auswahl, Menge, Abbruch, Bestätigung und Nässe");
         GD.Print("OK REGENMORGEN · Wiese 75 %, Glas 25 → 60 %, 3,5 l einmalig, Zoom, Tür, Auftreffpunkt, Abbruch, Laden und Aufrichtung");
         CropVariantChecks();
+        Paused=true;
+        var original=ValleyStore.Encode(V);
+        SwitchTool("build");yield return 0;Hit("Gartenterrasse");yield return 0;
+        Hit("Sitzplatz gestalten");yield return 0;
+        Must(Frozen&&World.SeatModels==1,"3D-Sitzplatzvorschau");
+        var wish=Ui.Widget<LineEdit>("seat.wish");wish.Text="Sitzplatz mit Abendlicht";
+        wish.EmitSignal(LineEdit.SignalName.TextChanged,wish.Text);yield return 0;Hit("Wunsch prüfen");yield return 0;
+        Must(World.SeatModels==2,"Hofleuchte am Sitzplatz");
+        Hit("Sitzplatz paved");yield return 0;Must(World.SeatModels==3,"Pflasterzugang");
+        Hit("Entwurf verwerfen");yield return 0;
+        Must(World.SeatModels==0&&original.SequenceEqual(ValleyStore.Encode(V)),"Abbruch ohne Kosten");
+        GD.Print("OK SITZPLATZ · drei geprüfte 3D-Entwürfe, Texteingabe und Abbruch ohne Buchung");
         yield return 0;
     }
 

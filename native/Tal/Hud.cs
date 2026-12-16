@@ -282,7 +282,7 @@ public partial class Hud:Control
         hits.Clear();dead.Clear();live.Clear();hints.Clear();valueAtPointer="";
         if(Explaining){GuideSheet();HideUnused();GuideTip();DrawCursor();return;}
         if(V.Resting){Night();HideUnused();return;}
-        Marks();DrawGardenRun();DrawShopPath();Header();Dock();Navigation();Mini();Compass();Status();QuickBar();PhaseTray();
+        Marks();DrawSeatAccess();DrawGardenRun();DrawShopPath();Header();Dock();Navigation();Mini();Compass();Status();QuickBar();PhaseTray();
         if(App.WakeTime>0&&App.Panel==""&&App.Tool=="look"&&!V.Busy)GoodMorning();
         if(App.Panel=="route"&&garden is {} run&&run.Current(V))ShowLoad(run);
         if(!StartPanel())switch(App.Panel){
@@ -291,6 +291,7 @@ public partial class Hud:Control
             case "graphics":case "desk":goto case "options";
             case "find":Finder();break;
             case "jobs":WorkPlan();break;
+            case "retreat":SeatPanel();break;
             case "morning":MorningPanel();break;
             case "route":GardenRoute();break;
             case "inbox":Inbox();break;
