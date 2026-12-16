@@ -161,10 +161,11 @@ public sealed partial class Valley
                         if(free<Planting.For(Valley.Content.Goods[key],density).Portions)return No("Zu wenig Saatgut. Im Handel nachkaufen.");
                         break;
                     case "water":
+                        if(bed.Crop=="")return No("Hier ist noch nichts gesät. Gieße nach der Aussaat.");
                         if(Game.Wet(bed)||S.Water.Need(bed)==0)return No(F.Weather=="rain"&&obj.Kind=="bed"?"Der Regen hat dieses Beet bewässert.":"Keine Bewässerung nötig.");
                         if(S.Water.Can+S.Water.Well==0)return No("Der Brunnen füllt sich über Nacht.");
                         break;
-                    case "harvest":if(!bed.Ready)return No("Noch nicht erntereif.");break;
+                    case "harvest":if(!bed.Ready)return No(Unripe(bed));break;
                     case "weed":if(jobs.Any(j=>j.Id==obj.Id&&j.Tool=="harvest"))return No("Ernte bereits vorgemerkt.");if(!bed.Weed)return No("Kein Unkraut.");break;
                     case "feed":
                         if(F.Items["compost"]<=jobs.Count(j=>j.Tool=="feed"))return No("Kompost fehlt. Im Handel nachkaufen.");
@@ -205,7 +206,7 @@ public sealed partial class Valley
             cells=S.Sites.Where(b=>(b.Grows||b.Kind=="apple"&&tool is "water" or "harvest")&&b.Cells().Any(p=>p.X>=left&&p.X<=right&&p.Z>=top&&p.Z<=bottom))
                 .OrderBy(x=>x.At.Z).ThenBy(x=>x.At.X).Select(x=>x.At).ToList();
         }
-        if(cells.Count==0)return No("In der Auswahl liegen keine Beete.");
+        if(cells.Count==0)return No(F.Tiles.Count>0?"In der Auswahl liegen keine Beete.":"Hier gibt es noch kein Beet. Lege zuerst über „Beete“ eines an.");
         int n=0;string detail="";
         foreach(var c in cells){
             var r=QueueTask(tool,c,key,density,target,dose);
