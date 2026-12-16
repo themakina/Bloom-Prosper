@@ -244,3 +244,11 @@
 134 133|Client|native/Tal|WorldMenu
 021 102|Client|native/Tal|SeatMotion
 134 021|Clienttest|native/Tal|WorldChecks
+025 024 057 064|Kern|native/TalCore|CrewWork Workforce Roster Personal.psv
+025 024 064|Kerntest|native/TalTests|WorkforceTests
+038 032 060|Kern|native/TalCore|Breeding
+038 032 089|Kerntest|native/TalTests|BreedingTests
+042 089|Client|native/Tal|WellSupply
+089 042 066|Kerntest|native/TalTests|WellSupplyTests
+065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
+038 032|Client|native/Tal|SeedBankWindow

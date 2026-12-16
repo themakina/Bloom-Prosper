@@ -6,9 +6,11 @@
 
 - **Quellcode.** Verwende den [aktuellen Stand von main](https://github.com/themakina/Bloom-Prosper/commits/main/). Das [Godot-Projekt](native/Tal/project.godot) nutzt [TalCore](native/TalCore) und [Bloom.Core](native/Core). Die [Architekturübersicht](ARCHITECTURE.md) führt zu den zuständigen Dateien.
 - **Spielbare Version.** [Windows-Download und Prüfsumme](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Änderungen je Version](CHANGELOG.md). Der Quell-Tag bezeichnet die freigegebenen Dateien. `main` kann bereits weitere Änderungen enthalten.
-- **Prüfstand 0.2.0.31.** Die [Prüfungen](docs/Weitental2/TESTING.md) unterscheiden den Windows-Stand 770a043 und die späteren Linux-Ergänzungen für Windkarte, Fachmarkt, Hofchronik, Gartenlicht, Einstieg und Handgriffe. Deren Spielcode steht im [Prüfstand](docs/Hofgarten/Pruefstand.json). Der [öffentliche Download mit SHA-256](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) bleibt 0.2.0.30.
+- **Prüfstand 0.2.0.31.** Der [Verbundtest unter Windows](docs/Weitental2/Tests31/Verbund-Windows.txt) belegt Kern, Paketstart, Neustart, Grafikprofile und Übernahme aus 0.2.0.29. [Spielcode und frühere Windows- und Linux-Prüfungen](docs/Hofgarten/Pruefstand.json) sind getrennt zugeordnet. Der [öffentliche Download mit SHA-256](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) bleibt 0.2.0.30.
 
 ## Wo weiterarbeiten?
+
+**Zusammenspiel am Hof** · Bei Änderungen an Geboten, Ertrag oder Kasse zuerst die [gemeinsamen Prüfungen](docs/Weitental2/TESTING.md#was-ist-im-windows-paket-geprüft) heranziehen. Die Personalverwaltung ist nur im Kern aktiv. Den laufenden Zweig für die Bedienung abgleichen, bevor neue Schaltflächen entstehen. Beim Tageswechsel die Übergabe einer beladenen Schicht prüfen. Für die neuen KI-Wege sind Modellantworten vorgegeben. Ein echter lokaler Dienst und die persönliche Spielabnahme stehen aus.
 
 **Sommermorgen nach Regen** · Über **F2 → Schaugarten testen** an Tag 74 an der Tomate unter Glas **Prüfen** wählen. Die Wiese hat 75 % Feuchte, die Tomate unter Glas 25 %. **Pflanze ansehen** bringt das Beet in Nahsicht. Die volle Gabe von 3,5 l hebt die Feuchte auf 60 % und lässt 0,5 l in der Kanne. Pflanzenrat, Sitzplatzwahl und Morgenrunde sind ohne Modell spielbar.
 

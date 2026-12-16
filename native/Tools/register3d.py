@@ -49,10 +49,6 @@ EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux
 LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
 EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
-# Bloom Intelligence with eight modules: the core run and the client run share their own Linux log.
-LOG.update(KIkern='KI-Linux',KIspiel='KI-Linux')
-PROBE_TYPES.update(KIkern='Kern',KIspiel='Spiel')
-EVIDENCE.update(KIkern='Bloom Intelligence im Linux-Kern',KIspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):
@@ -84,6 +80,10 @@ def rows(text):
         if line.strip() and not line.startswith('#'):
             yield line.split('|')
 
+LOG.update(Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
+PROBE_TYPES.update(Verbundkern='Kern', Verbundspiel='Spiel')
+EVIDENCE.update(Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
+
 def proof_map(root, text, strict=False):
     result={}
     for code,src,test,kind,marker,method in rows(text):
@@ -104,7 +104,9 @@ def proof_map(root, text, strict=False):
         if kind!='Code':
             rel=REPORT+LOG[kind]+'.txt'
             if 'baseline' in STAND and kind != 'Register':
-                run = STAND if LOG[kind]+'.txt' in STAND['supplement'] else BASELINE
+                run = next((batch for batch in (STAND, *STAND.get('archives', []))
+                            if LOG[kind]+'.txt' in batch['supplement']), BASELINE)
+                run = run.get('parallel', {}).get(LOG[kind]+'.txt', run)
                 record['results'] = run['results']
                 record['proof'] += ' · ' + run['code'][:12]
             path=root/rel

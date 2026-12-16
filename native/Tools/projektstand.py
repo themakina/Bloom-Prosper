@@ -45,9 +45,8 @@ def inspect():
 
     base, code, results = (STAND[key] for key in ("base", "code", "results"))
     chain = [base, code, results, head]
-    if "baseline" in STAND:
-        prior = STAND["baseline"]
-        chain[1:1] = [prior["code"], prior["results"]]
+    earlier = [STAND["baseline"], *STAND.get("archives", [])] if "baseline" in STAND else []
+    chain[1:1] = [run[key] for run in earlier for key in ("code", "results")]
     for ref in chain[:-1]:
         if not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", ref) or rev(ref) != ref:
             raise ValueError("Ungültiger Commit im Prüfstand")
@@ -79,13 +78,29 @@ def inspect():
         for path in delta[:8]:
             print("  ", path)
     report = STAND["report"].rstrip("/") + "/"
-    if "baseline" in STAND:
-        extra = {report + name for name in STAND["supplement"]}
-        delta = set(git("diff", "--name-only", prior["results"], results, "--", report).decode().splitlines())
+    used = set()
+    for prior, run in zip(earlier, [*earlier[1:], STAND]):
+        extra = {report + name for name in run["supplement"]}
+        if used.intersection(extra) or len(extra) != len(run["supplement"]):
+            issues.append("Nachweis mehr als einem Prüflauf zugeordnet")
+        if set(run.get("parallel", {})).difference(run["supplement"]):
+            issues.append("Fremder Nachweis ohne Zuordnung zum Prüflauf")
+        used.update(extra)
+        delta = set(git("diff", "--name-only", prior["results"], run["results"], "--", report).decode().splitlines())
         if delta != extra or not extra:
             issues.append("Abweichung zwischen ergänzenden Proben und ursprünglichen Nachweisen")
         for path in extra & delta:
-            if not (ROOT / path).is_file() or "Spielcode " + code not in read(path).splitlines():
+            origin = run.get("parallel", {}).get(path[len(report):], run)
+            if origin is not run:
+                # A sibling branch has no ordering relative to the earlier batch.
+                # Require the actual log and both commits to belong to the joint history.
+                for start, end in [(origin["code"], origin["results"]), (origin["results"], run["results"])]:
+                    if (not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", start) or rev(start) != start
+                            or git("merge-base", start, end).decode().strip() != start):
+                        issues.append("Abweichende Herkunft · " + path)
+                if git("rev-parse", origin["results"] + ":" + path) != git("rev-parse", run["results"] + ":" + path):
+                    issues.append("Abweichender Inhalt · " + path)
+            if not (ROOT / path).is_file() or "Spielcode " + origin["code"] not in read(path).splitlines():
                 issues.append("Spielcode im ergänzenden Nachweis fehlt · " + path)
     if not (ROOT / report / "Windows-Archiv.txt").is_file():
         issues.append("Paketnachweis fehlt · " + report)

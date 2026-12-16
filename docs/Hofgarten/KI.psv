@@ -23,7 +23,7 @@
 022|botany|Aktion mit Modellwahl|botany.route
 023|units|Kein Modellauftrag|–
 024|priority|Teilauskunft|priority.inspect
-025|workforce|Geplant|–
+025|workforce|Kein Modellauftrag|–
 030|botany|Kein Modellauftrag|–
 031|botany|Indirekter Bezug|–
 032|botany|Aktion mit Modellwahl|botany.route
@@ -32,7 +32,7 @@
 035|lifecycle|Kein Modellauftrag|–
 036|botany|Kein Modellauftrag|–
 037|encyclopedia|Kein Modellauftrag|–
-038|genetics|Geplant|–
+038|genetics|Kein Modellauftrag|–
 039|research|Kein Modellauftrag|–
 040|resources|Kein Modellauftrag|–
 041|resources|Kein Modellauftrag|–
@@ -146,7 +146,7 @@
 024.02|priority|Indirekter Bezug|–
 024.03|priority|Indirekter Bezug|–
 024.04|priority|Indirekter Bezug|–
-025.01|workforce|Geplant|–
+025.01|workforce|Kein Modellauftrag|–
 031.01|botany|Indirekter Bezug|–
 031.02|botany|Indirekter Bezug|–
 031.03|botany|Indirekter Bezug|–
@@ -326,3 +326,5 @@
 134.03|interaction|Kein Modellauftrag|–
 134.04|interaction|Kein Modellauftrag|–
 021.09|engine|Kein Modellauftrag|–
+038.01|genetics|Kein Modellauftrag|–
+038.02|genetics|Kein Modellauftrag|–

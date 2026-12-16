@@ -2,6 +2,10 @@
 
 [Startseite](README.md) · [Was ist bereits spielbar?](docs/Weitental2/SPIELTIPPS.md) · [Veröffentlichte Änderungen](CHANGELOG.md)
 
+## Vom trockenen Beet bis zur Abrechnung
+
+Vor dem nächsten Grafikschritt die vorhandene Personalplanung mit der Bedienung verbinden. Im selben Hof eine begonnene Ernte nach dem Schichtwechsel weiterführen, den Weg der Kiste bis zum Verkauf verfolgen und nach dem Laden Lohn, Bestand und Erlös abgleichen. [Offene Übergaben](TECHNICAL_DEBT.md#welche-übergaben-sind-noch-offen)
+
 ## Nächste Ziele für Grafik und Spielgefühl
 
 Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist spielbar. Es gibt vier Wuchsvarianten je Beetkultur. Im Schaugarten lassen sich Wiese und Beet unter Glas nach Regen direkt vergleichen. Im Freiland stehen alle drei Leitkulturen erntereif im Blickfeld.

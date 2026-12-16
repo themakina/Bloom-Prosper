@@ -4,7 +4,7 @@
 
 [Sommergarten](#02029--sommermorgen-im-schaugarten) · [Preisgespräche](#02028--preise-verhandeln-und-den-tag-planen) · [Pflanzengesundheit](#02027--lebendige-gärten) · [Alle Downloads](https://github.com/themakina/Bloom-Prosper/releases)
 
-## 0.2.0.31 · Hofansicht und Gartenlicht
+## 0.2.0.31 · Vom Wetter bis zum Hofverkauf
 
 **In Entwicklung** · [Prüfnachweise](docs/Weitental2/Tests31)
 
