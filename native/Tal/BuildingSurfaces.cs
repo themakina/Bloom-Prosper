@@ -26,6 +26,7 @@ public static partial class Architecture
         uniform sampler2D layer_rough : repeat_enable, filter_linear_mipmap;
         uniform vec3 mean;
         uniform float strength;
+        uniform float absorption;
         #ifdef STONE
         uniform sampler2D layer_occlusion : repeat_enable, filter_linear_mipmap;
         uniform sampler2D layer_relief : repeat_enable, filter_linear_mipmap;
@@ -37,7 +38,9 @@ public static partial class Architecture
         }
         void fragment(){
             float above=max(0.,dot(NORMAL,VIEW_MATRIX[1].xyz));
-            float wet=bp_weather.x*(.26+.74*above);
+            float wet=bp_weather.x*(.19+.81*above);
+            float run=bp_weather.y*(1.-above)*.24;
+            wet=clamp(wet+run,0.,1.);
             float film=bp_weather.z*smoothstep(.51,.85,above);
             vec2 uv=UV;
             #ifdef STONE
@@ -55,16 +58,18 @@ public static partial class Architecture
             float rough=texture(layer_rough,uv).r;
             vec2 xy=texture(layer_normal,uv).rg;
             vec3 body=COLOR.rgb*mix(vec3(1.),grain,strength);
-            body*=1.-.25*footing*clamp(grain.r,.4,1.)-.19*wet;
+            // Moisture gathers in open grain and in recessed stone joints.
+            float soaked=clamp(wet*(1.+absorption*(.84-grain.r)),0.,1.);
+            body*=1.-.28*footing*clamp(grain.r,.4,1.)-soaked*(.114+.17*absorption);
             #ifdef STONE
             body*=mix(.66,1.,shade)*mix(vec3(1.),vec3(.67,.78,.53),joint*.61);
             #endif
             body=mix(body,vec3(.705,.76,.809)*(.81+.19*grain.r),film*.86);
             ALBEDO=OUTPUT_IS_SRGB?body:pow(max(vec3(0.),body),vec3(2.2));
-            ROUGHNESS=mix(.41+.55*rough-.215*wet,.87,film);
+            ROUGHNESS=mix(.41+.55*rough-(.36-.18*absorption)*soaked,.87,film);
             NORMAL_MAP=vec3(xy,1.);
             NORMAL_MAP_DEPTH=relief*(1.-.28*wet);
-            SPECULAR=.15+.145*wet;
+            SPECULAR=.15+(.235-.12*absorption)*soaked;
         }
         """;
 
@@ -89,11 +94,13 @@ public static partial class Architecture
         void fragment(){
             if(!FRONT_FACING)NORMAL=-NORMAL;
             vec2 coords=vec2(point.x+point.z,point.y);
-            float rain=bp_weather.y*(1.-smoothstep(6.,25.,length(VERTEX)));
+            float falling=bp_weather.y;
+            float rain=max(falling,.47*smoothstep(.43,.92,bp_weather.x))*(1.-smoothstep(6.,25.,length(VERTEX)));
             float drop=0.;
             if(rain>.01){
                 vec2 cell=coords*vec2(16.,11.);
-                cell.y+=TIME*.42;
+                cell.y+=TIME*.42*falling;
+                cell.x+=.081*sin(cell.y*.82+cell.x);
                 float id=grain(floor(cell));
                 vec2 bead=fract(cell)-vec2(.3+.39*id,.45);
                 float h=dot(bead,bead);
@@ -136,6 +143,8 @@ public static partial class Architecture
             paint.SetShaderParameter("mean",finish.Mean);
             paint.SetShaderParameter("strength",finish.Amount);
             paint.SetShaderParameter("relief",finish.Strength);
+            paint.SetShaderParameter("absorption",type switch {
+                Coat.Timber=>.95f,Coat.Joinery=>.61f,Coat.Flagstone=>.27f,Coat.Tile=>.36f,_=>.7f });
             return materials[type]=paint;
         }
         if(type is Coat.Glass or Coat.Pane){
@@ -148,9 +157,21 @@ public static partial class Architecture
             if(type==Coat.Herb)WindField.Bind(sheet);
             return materials[type]=sheet;
         }
-        if(type==Coat.Stoneware)return materials[type]=new StandardMaterial3D{
-            VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,Roughness=.367f,
-            ClearcoatEnabled=true,Clearcoat=.21f,ClearcoatRoughness=.27f};
+        if(type==Coat.Stoneware)return materials[type]=new ShaderMaterial{
+            ResourceName="Glasierte Keramik",Shader=new Shader{Code="""
+                shader_type spatial;
+                global uniform vec4 bp_weather;
+                varying float rings;
+                void vertex(){ rings=sin(VERTEX.y*142.); }
+                void fragment(){
+                    float top=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
+                    float film=bp_weather.x*(.22+.78*top);
+                    vec3 body=COLOR.rgb*(.972+.016*rings-.041*film);
+                    ALBEDO=OUTPUT_IS_SRGB?body:pow(max(body,vec3(0.)),vec3(2.2));
+                    SPECULAR=.34+.071*film;
+                    ROUGHNESS=.32+.028*rings-.14*film;
+                }
+                """}};
         var mat=new StandardMaterial3D{
             VertexColorUseAsAlbedo=true, VertexColorIsSrgb=true,
             Roughness=type==Coat.Iron?.358f:.75f,

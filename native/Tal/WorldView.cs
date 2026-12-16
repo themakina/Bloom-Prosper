@@ -222,7 +222,10 @@ public partial class WorldView : Node3D
         signals.Start();
         var sites=v.S.Sites;
         bedSurface.Clear();
-        foreach(var site in sites)if(site.Kind=="bed")foreach(var c in site.Cells())bedSurface[c]=site;
+        foreach(var site in sites)if(site.Grows){
+            foreach(var c in site.Cells())bedSurface[c]=site;
+            if(site.Kind=="glass")bedSurface.TryAdd(site.Door,site);
+        }
         var lanes=sites.Where(b=>b.Kind is "path" or "fence").ToDictionary(b=>b.At,b=>b.Kind);
         SquareMeshes(v,lanes);
         var ids=sites.Select(x=>x.Id).ToHashSet();
@@ -357,7 +360,7 @@ public partial class WorldView : Node3D
         foreach(var a in v.S.People){
             var person=people[a.Id];
             person.Visible=(a!=v.Helper||v.HelperPresent)&&(a!=v.Player||!v.Sleeping)&&!v.Indoors(a);if(!person.Visible)continue;
-            person.Place(this,Locate(a));
+            person.Place(this,person.WorkPosition(v,a));
             var companion=v.Companion(a);
             Vector3 direction=Vector3.Zero;
             if(a.Next is Cell next)direction=Grid(next)-person.Position;

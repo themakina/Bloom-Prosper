@@ -118,7 +118,7 @@ public static partial class Crops
             float lag=clamp(.034+height*(.29-flex*4.),.012,.41);
             float flutter=sin(bp_wind.w*3.59+dot(world.xz,vec2(1.61,1.03))+height*1.5);
             vec2 flow=breeze(world,lag,zone.r);
-            vec2 flexion=flow*height*flex*shelter;
+            vec2 flexion=flow*height*flex*shelter*(1.-.21*air.y);
             vec2 push=(vec2(.36,.67)+flow*.13)*zone.g*min(.151,height*.28);
             VERTEX+=transpose(mat3(MODEL_MATRIX))*vec3(flexion.x+push.x,0.,flexion.y+push.y);
             VERTEX.y-=zone.g*min(.09,height*.16);
@@ -127,6 +127,9 @@ public static partial class Crops
             float origin_phase=dot(MODEL_MATRIX[3].xz,vec2(4.32,7.67))+COLOR.a*422.;
             flutter+=.63*sin(bp_wind.w*5.17+origin_phase+local.z*17.26+local.y*13.);
             float unfold=1.-smoothstep(.1,.88,growth.y);
+            // Keep the entire leaf attached at UV.y = 0, even when it droops.
+            float character=sin(origin_phase+local.y*.28);
+            VERTEX.y+=leaf*UV.y*UV.y*(.023*character+.012*UV.x*cos(origin_phase));
             VERTEX.y+=leaf*(abs(UV.x)*.013+.011)*UV.y*unfold;
             VERTEX.y-=leaf*UV.y*UV.y*(.008*damp+.012*(1.-growth.z));
             VERTEX.xz+=leaf*UV.y*vec2(sin(origin_phase),cos(origin_phase))*.007*unfold;
@@ -141,7 +144,7 @@ public static partial class Crops
             VERTEX.y+=leaf*UV.y*abs(UV.x)*abs(UV.x)*(.019*wilt+.011*health.z);
             VERTEX.y-=leaf*UV.y*(.04*wounds.z+.031*health.z*age);
             VERTEX.y-=height*(wilt*.063+stress.w*.055);
-            VERTEX.y+=leaf*UV.y*UV.y*(.006*flutter*air.x*shelter-.026*wilt-.011*stress.y);
+            VERTEX.y+=leaf*UV.y*UV.y*(.006*flutter*air.x*shelter-.044*wilt-.011*stress.y);
             float light=smoothstep(.08,.38,VERTEX.y);
             float response=clamp(bp_light.w*(1.-air.y*.43),.07,1.);
             VERTEX.y-=leaf*UV.y*UV.y*damp*.013;
@@ -215,7 +218,9 @@ public static partial class Crops
                 float branch=sin(arc*6.283);
                 vec3 branchSlope=normalize(vec3(.3,.7,.2));
                 NORMAL=normalize(NORMAL+branchSlope*near_detail*(.106*branch+.079*cell));
-                translucent=.118+.047*(1.-spine);
+                float back=max(0.,dot(-NORMAL,mat3(VIEW_MATRIX)*bp_light.xyz));
+                translucent=(.12+.076*(1.-spine))*(1.+back*.62*bp_light.w);
+                c+=vec3(.053,.074,.012)*back*(1.-spine)*bp_light.w;
                 if(!FRONT_FACING)c=mix(c,vec3(.437,.62,.31),.105);
             }else if(skin){
                 float fleck=sin(local.x*539.+local.z*172.)*cos(local.y*421.+local.x*156.);
@@ -235,7 +240,7 @@ public static partial class Crops
             ALBEDO=OUTPUT_IS_SRGB?max(c,vec3(0.)):pow(max(c,vec3(0.)),vec3(2.2));
             BACKLIGHT=ALBEDO*translucent;
             ROUGHNESS=gloss;
-            SPECULAR=(skin?.26:.14)+.13*damp;
+            SPECULAR=(skin?.26:.14)+.16*wet;
         }
         """;
 }

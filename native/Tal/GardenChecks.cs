@@ -3,6 +3,65 @@ namespace Tal;
 
 public partial class Main
 {
+    IEnumerable<int> RainMorningChecks()
+    {
+        LoadWorld(Example());
+        World.MorningView(V);
+        yield return 0;
+        var glass=V.S.Sites.Single(b=>b.Kind=="glass");
+        var tile=V.F.Find(glass.Id)!;
+        var station=World.Actor(V.Player);
+        var required=V.S.Water.Required(tile,null,0);
+        Must(V.S.Water.OpenGround==75&&tile.Soil.Moisture==25&&required==3.5m&&
+            V.F.Tiles.Count(t=>V.S.Water.Need(t)>0)==1,"Morgen nach Regen");
+        Must(World.Eye.IsPositionInFrustum(WorldView.Locate(glass))&&World.Eye.IsPositionInFrustum(
+            WorldView.Locate(V.By(V.F.Tiles.First(t=>t.Crop=="pumpkin").Id)!)),"Glasdach und Freiland");
+        var skin=World.CropLayer(tile.Id);
+        int band=World.SoilBand(tile.Id);
+        Must(World.Droop(glass)>0,"Trockenstress sichtbar");
+        BedPlacementChecks(ValleyStore.Decode(ValleyStore.Encode(V)));
+        foreach(float distance in new[]{5f,31f,16f}){
+            World.Focus(WorldView.Locate(glass),distance);World.Camera(V,0,true);
+            Must(World.CropLayer(tile.Id)==skin,"Wuchsform nach Zoom");
+        }
+        FixtureMotion();
+        var w=V.S.Water;
+        decimal total=w.Total,can=w.Can;
+        Must(can>=required&&V.Irrigate(glass.At,glass.At,required).Ok,"Dosierung");
+        void Midway(){
+            for(int i=0;i<2400;i++){
+                V.Advance(.0125);World.Display(V,.0125f,false);
+                if(V.Player.Action=="water"&&V.Player.Work>=.48*Valley.Length(V.Player.Jobs[0]))return;
+            }
+            throw new InvalidOperationException("Gießphase nicht erreicht");
+        }
+        Midway();
+        Must(World.Slide(glass.Id)>.95f&&station.Specks>0&&station.RenderedLitres>0&&
+            station.RenderedLitres<(float)can&&w.Total==total,"Tür, Kanne und Strahl");
+        var splash=station.Impact-WorldView.Locate(glass);
+        Must(Math.Abs(splash.X)<.97f&&Math.Abs(splash.Z)<.97f&&splash.Y>.29f,"Strahl außerhalb der Erde "+splash);
+        var paused=station.FirstDrop;
+        World.Display(V,.3f,true);
+        Must(paused.IsEqualApprox(station.FirstDrop),"Pausierter Strahl");
+        V.Cancel();World.Display(V,.01f,false);
+        Must(w.Can==can&&w.Total==total&&station.Specks==0&&tile.Soil.Moisture==25,"Abbruch");
+        Must(V.Irrigate(glass.At,glass.At,required).Ok,"Zweiter Anlauf");
+        Midway();
+        var mid=ValleyStore.Encode(V);
+        LoadWorld(ValleyStore.Decode(mid));World.MorningView(V);World.Display(V,.01f,false);
+        Must(World.Slide(glass.Id)>.95f&&World.Actor(V.Player).Specks>0,"Tür und Strahl nach Laden");
+        Drain();World.Display(V,.02f,false);
+        w=V.S.Water;tile=V.F.Find(glass.Id)!;
+        Must(w.Total==total+required&&w.Can==can-required&&tile.Soil.Moisture==60&&
+             World.SoilBand(tile.Id)>band&&World.Droop(glass)>0,"Einmalige Buchung und feuchte Erde");
+        for(int i=0;i<35;i++)World.Display(V,.1f,false);
+        Must(World.Droop(glass)==0&&World.Slide(glass.Id)==0&&World.Actor(V.Player).Specks==0&&
+             !V.Irrigate(glass.At,glass.At,required).Ok&&w.Total==total+required,"Erholung oder Doppelbuchung");
+        GD.Print("OK REGENMORGEN · Wiese 75 %, Glas 25 → 60 %, 3,5 l einmalig, Zoom, Tür, Auftreffpunkt, Abbruch, Laden und Aufrichtung");
+        CropVariantChecks();
+        yield return 0;
+    }
+
     void GardenChecks(Valley farm)
     {
         var terrace=farm.S.Sites.Single(t=>t.Kind=="terrace");
@@ -111,5 +170,7 @@ public partial class Main
 
 public partial class WorldView
 {
+    internal int Droop(Site bed)=>signals.Wilt(bed);
+    internal int SoilBand(int id)=>topsoils[id].level;
     internal Mesh CropLayer(int id)=>specimens[id].Mesh.Mesh;
 }

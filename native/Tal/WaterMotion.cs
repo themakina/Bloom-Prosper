@@ -5,7 +5,24 @@ public partial class Person
 {
     Node3D level=null!;
     float startingLitres,change,capacity;
-    bool fromWell;
+    bool fromWell,glassVisit;
+    float stepIn;
+    internal Vector3 Impact {get;private set;}
+    // The path ends at the door. A short forward and backward step belongs to
+    // the work animation only. Its phase is also reconstructed after a load.
+    internal Vector3 WorkPosition(Valley v,Agent a){
+        var at=WorldView.Locate(a);
+        glassVisit=false;stepIn=0;
+        if(a.Action!="water"||a.Jobs.FirstOrDefault() is not {Tool:"water"} job||
+            v.By(job.Id) is not {Kind:"glass"} house||a.At!=house.Door||a.Next!=null)return at;
+        glassVisit=true;
+        float phase=(float)(a.Work/Valley.Length(job));
+        stepIn=Smooth(phase/.274f)*Smooth((1-phase)/.274f);
+        var normal=Vector3.Back.Rotated(Up,Mathf.DegToRad(-house.Degrees));
+        return at.Lerp(WorldView.Locate(house)+normal*1.41f,stepIn);
+    }
+    static float FlowPhase(float p,bool filling)=>filling?(p-.09f)/.82f:(p-.155f)/.69f;
+    static bool Flowing(float p,bool filling)=>FlowPhase(p,filling) is >0 and <1;
     Vector3 source;
     internal float RenderedLitres {get;private set;}
 
@@ -32,7 +49,7 @@ public partial class Person
     void ShowLevel(float progress)
     {
         if(!can.Visible)return;
-        float open=Smooth((progress-.097f)/.806f);
+        float open=Smooth(Math.Clamp(FlowPhase(progress,change>0),0,1));
         RenderedLitres=Math.Clamp(startingLitres+change*open,0,capacity);
         level.Visible=RenderedLitres>.01f;
         if(!level.Visible)return;

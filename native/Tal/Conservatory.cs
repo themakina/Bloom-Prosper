@@ -115,13 +115,14 @@ public partial class WorldView
         }
         if(paused)return;
         foreach(var (id,door) in panes){
-            bool attend=false;
+            bool attend=false,inside=false;
             foreach(var person in v.S.People){
                 if(person.Jobs.Count==0||person.Jobs[0].Id!=id)continue;
                 var threshold=Grid(v.By(id)!.Door);
-                if(Locate(person).DistanceSquaredTo(threshold)<1.72f){attend=true;break;}
+                if(Locate(person).DistanceSquaredTo(threshold)<4.84f)attend=true;
+                if(person.Action=="water"&&person.At==person.Jobs[0].Goal&&person.Work>.09)inside=true;
             }
-            float x=Mathf.MoveToward(door.Position.X,attend?-1.039f:0,dt*1.51f);
+            float x=inside?-1.039f:Mathf.MoveToward(door.Position.X,attend?-1.039f:0,dt*1.51f);
             if(x!=door.Position.X)door.Position=new(x,0,door.Position.Z);
         }
     }

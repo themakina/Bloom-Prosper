@@ -68,21 +68,30 @@ public static partial class Crops
         void TomatoTruss(V node,float s,float angle,int level,int stage)
         {
             var d=Dir(angle);
-            var fork=node+(d*.184f+Up*.061f)*s;
-            Stalk(node,fork,.007f*s,.004f*s,new("69972f"));
-            for(int k=-1;k<=1;k++){
-                var arm=d.Cross(Up)*(.128f*k)+d*(k==0?.152f:.031f);
-                var shoulder=fork+(arm*.82f+Up*.034f)*s;
-                var tip=fork+(arm-Up*(.085f+.023f*(k+1)))*s;
-                if(stage==3&&k!=0||level==3&&k==1){
+            float bearing=.5f+.5f*Sin(angle*2.7f+level*4.06f);
+            int count=bearing<.36f?2:bearing<.8f?3:4;
+            float load=(stage==3?.28f:1)*(.46f+.13f*count);
+            var fork=node+(d*.172f+Up*(.079f-.091f*load))*s;
+            var arc=node.Lerp(fork,.52f)+Up*(.046f*s);
+            Stalk(node,arc,.009f*s,.007f*s,new("69972f"));
+            Stalk(arc,fork,.007f*s,.005f*s,new("79943b"));
+            for(int k=0;k<count;k++){
+                float sign=k%2==0?1:-1;
+                var arm=d.Cross(Up)*(.094f*sign)+d*(.023f+k*.082f);
+                var shoulder=fork+(arm*.82f+Up*.032f)*s;
+                float age=Math.Clamp(.92f+.22f*bearing-.116f*level-.074f*k,0,1);
+                var tip=fork+(arm-Up*(.033f+(.052f+.107f*age)*load))*s;
+                if(stage==3&&age<.82f||level==3&&k==count-1){
                     var flower=fork+(arm+Up*.011f)*s;
                     Stalk(fork,flower,.004f*s,.002f*s,new("719033"));
                     Flower(flower,(d+Up*.25f).Normalized(),.048f*s,6,new("ffc834"),new("b88012"));
                     continue;
                 }
                 FruitStem(fork,shoulder,tip,s);
-                var c=stage==3?new Color("96ab37"):k==0?new Color("dc5026"):new Color("b72b1b");
-                float r=(.063f+.007f*Sin(angle+k*Step))*s*(stage==3?.66f:1);
+                var c=stage==3?new Color("96ab37"):age<.64f?
+                    new Color("849838").Lerp(new("f39a37"),age/.64f):
+                    new Color("f39a37").Lerp(new("bb2319"),Math.Clamp((age-.64f)*3.94f,0,1));
+                float r=(.044f+.028f*age)*s*(stage==3?.61f:1);
                 int first=positions.Count;
                 Bulb(tip-Up*r*.82f,Up,r,.89f*r,c,14,8,.014f,.021f);
                 for(int q=0;q<5;q++){

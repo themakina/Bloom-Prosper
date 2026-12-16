@@ -22,7 +22,9 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 
 [Eigene Terrasse bauen](#eine-terrasse-anlegen) · [Wann muss ich trotz Regen gießen?](#wann-muss-ich-trotz-regen-gießen)
 
-**In Entwicklung** · Zoome im Sommergarten an die Tomaten und Erdbeeren heran. Die Tomaten tragen ihre Früchte an seitlichen Rispen. Bei den Erdbeeren biegen sich die Stiele zum Boden. Ob du ernten kannst, zeigt die Aktion am Beet. Die sichtbaren Früchte lassen sich nicht einzeln pflücken.
+**In Entwicklung** · Am Morgen nach dem Regen siehst du die Wiese und das Gewächshaus zusammen. Draußen beträgt die Feuchte 75 %, unter Glas nur 25 %. Das Dach hält den Regen ab. Die Tomate braucht mindestens 60 % Bodenfeuchte. Mit 3,5 l erreichst du diesen Wert. Nach der Arbeit bleiben 0,5 l in der Kanne. Die Erde wird dunkler und die Blätter richten sich allmählich auf.
+
+Zoome an Tomaten, Kopfsalat und Kürbisse heran. Die Früchte an einer Tomatenrispe färben sich nach und nach. Beim Salat rollen sich die inneren Blätter zum Kopf. Folge den Kürbisranken bis zur Frucht. Ob du ernten kannst, zeigt die Aktion am Beet. Die sichtbaren Früchte lassen sich nicht einzeln pflücken.
 
 ## Pflanzen und Wasser
 

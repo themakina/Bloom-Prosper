@@ -119,6 +119,18 @@ public partial class Hud
                 }
             }
         }
+        else if(App.Tool=="look"&&App.Panel==""&&S.Water.OpenGround>=50&&View.Distance<34){
+            // A dry bed can be hidden behind reflective glass. Keep the two
+            // readings together and never cover the screen with a label per bed.
+            foreach(var house in S.Sites){
+                if(house.Kind!="glass"||house.Owner!=0||F.Find(house.Id) is not {} crop||
+                   S.Water.Need(crop)==0)continue;
+                var point=WorldView.Locate(house)+Vector3.Up*2.85f;
+                if(!View.Eye.IsPositionInFrustum(View.OnGround(point)))continue;
+                Mark(point,$"Wiese {S.Water.OpenGround} %   ·   unter Glas {V.Game.Moisture(crop)} %",Pine,Ochre,235);
+                break;
+            }
+        }
         if(App.Tool=="build"&&App.Plan=="pump"||App.Target?.Kind=="pump"){
             var centre=App.Target?.Kind=="pump"?App.Target:(App.Anchor??App.Hover) is Cell h?App.Proposed(h):null;
             if(centre!=null){

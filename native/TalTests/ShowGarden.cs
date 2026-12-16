@@ -51,21 +51,31 @@ internal static class ShowGarden
         Act(v.Build("coop",new(-3,6)));
         Act(v.BuildLine("fence",Enumerable.Range(-10,5).Select(z=>new Cell(-10,z))));
         Act(v.BuildLine("fence",Enumerable.Range(4,6).Select(x=>new Cell(x,11))));
-        string[] species=["tomato","carrot","berry","lettuce","tomato","radish","tomato"];
+        string[] species=["tomato","lettuce","berry","carrot","pumpkin","tomato","tomato"];
         for(int d=0;d<3;d++){
             int i=0;
             foreach(var t in v.F.Tiles){
                 string key=species[i++];
+                if(d==2&&v.By(t.Id)!.Kind=="glass")continue;
                 if(!t.Ready)Sow(key,t);
             }
             Tend();
             Act(v.Finish());
+        }
+        // Leave the covered crop for the player. The exposed beds get a measured top-up.
+        foreach(var t in v.F.Tiles.Where(t=>!t.Ready&&v.By(t.Id)!.Kind=="bed"&&v.S.Water.Need(t)>0)){
+            var at=v.By(t.Id)!.At;
+            Act(v.Irrigate(at,at,0));
         }
         int pen=v.S.Flocks.Single().Id;
         Act(v.Poultry(pen,"hen"));
         Act(v.Game.Buy("wheat"));
         Act(v.Poultry(pen,"feed"));
         Act(v.Poultry(pen,"water"));
+        var tomato=v.F.Tiles.Single(t=>v.By(t.Id)!.Kind=="glass");
+        if(v.F.Season!=1||v.S.Water.OpenGround!=75||tomato.Crop!="tomato"||
+           v.S.Water.Required(tomato,null,0)!=3.5m||v.F.Tiles.Count(t=>v.S.Water.Need(t)>0)!=1)
+            throw new InvalidDataException("Der Sommermorgen braucht feuchte Wiesen und eine trockene Tomate unter Glas.");
         var data=ValleyStore.Encode(v);
         var copy=ValleyStore.Decode(data);
         using var file=new FileStream(target,FileMode.CreateNew);

@@ -911,10 +911,13 @@ public static partial class Architecture
             var glazing=new Color("9fcacc");
             Foundation(w-.082f,d-.082f,.296f);
             Box(0,.139f,0,w,.278f,d,new Color("5b4330"),Coat.Lime);
+            Box(0,.062f,b+.171f,1.067f,.154f,.348f,new Color("948577"),Coat.Flagstone);
             for(int edge=0;edge<2;edge++){
                 float side=edge==0?1:-1;
                 float z=b*side,x=a*side;
-                Box(0,.328f,z,w,.093f,.092f,frame,Coat.Iron);
+                if(side<0)Box(0,.328f,z,w,.093f,.092f,frame,Coat.Iron);
+                else foreach(int k in new[]{-1,1})
+                    Box(k*(a+.46f)/2,.328f,z,a-.46f,.093f,.092f,frame,Coat.Iron);
                 Box(0,h,z,w,.072f,.083f,frame,Coat.Iron);
                 if(side<0)Box(0,1.212f,z,w,.051f,.059f,frame,Coat.Iron);
                 else foreach(int k in new[]{-1,1})

@@ -161,9 +161,12 @@ public partial class Landscape : Node3D
                 float height=max(0.,VERTEX.y);
                 vec2 flow=breeze(p,petals?.085:.015,zone.r);
                 float gust=length(flow);
+                // Wet blades lean together, with rooted bases and slower tips.
+                float rain_load=climate.w*height*(.73+.27*toss);
                 fade*=petals?zone.a:1.;
                 vec2 displacement=height*(flow*(.245+height*.29)+zone.g*vec2(.71,.37));
-                VERTEX.y*=zone.b*(1.-.88*zone.g);
+                VERTEX.y*=zone.b*(1.-.88*zone.g)*(1.-.36*rain_load);
+                displacement+=rain_load*vec2(.073,.032);
                 VERTEX.xz+=vec2(dot(MODEL_MATRIX[0].xz,displacement),dot(MODEL_MATRIX[2].xz,displacement));
                 VERTEX*=fade;
                 VERTEX.y*=1.-.72*climate.z;
@@ -177,7 +180,8 @@ public partial class Landscape : Node3D
                     c*=mix(vec3(1.,.96,.84),vec3(1.,.74,.22),smoothstep(.05,.4,hue));
                     c=mix(c,vec3(.61,.55,1.),smoothstep(.58,.93,-hue));
                 }
-                shade=c*(.875+.038*gust+.052*toss)*(1.-.13*climate.w);
+                shade=c*(.846+.038*gust+.055*toss)*(1.-.23*climate.w);
+                shade*=mix(.71,1.,smoothstep(.0,.131,height));
             }
         }
         void fragment() {
@@ -185,8 +189,11 @@ public partial class Landscape : Node3D
             BACKLIGHT=shade*.39;
             EMISSION=OUTPUT_IS_SRGB?shade*.09:shade*shade*.033;
             ALBEDO=OUTPUT_IS_SRGB?shade:pow(max(shade,vec3(0.)),vec3(2.2));
-            ROUGHNESS=.89;
-            SPECULAR=.08;
+            float film=clamp(max(climate.w,bp_weather.y)*(1.-climate.z),0.,1.);
+            float rim=1.-abs(dot(NORMAL,VIEW));
+            ALBEDO+=vec3(.044,.067,.078)*rim*rim*film*bp_light.w;
+            ROUGHNESS=.89-.41*film;
+            SPECULAR=.08+.21*film;
         }
         """;
 

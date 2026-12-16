@@ -40,7 +40,7 @@ public static partial class Crops
             // A maturing compound leaf must not gain a different edge pattern
             // when its blade crosses the size threshold. Keep the LOD indices.
             bool compound=segments>=8&&habit is "tomato" or "berry";
-            bool tiny=!compound&&(reach<.078f||width<.022f);
+            bool tiny=!compound&&!(habit=="lettuce"&&segments>=8)&&(reach<.078f||width<.022f);
             int steps=tiny?2:4;
             int stride=steps+1;
             if(!tiny&&(ruffle>.17f||lobed))segments=Math.Max(segments,10);
@@ -50,7 +50,8 @@ public static partial class Crops
                 float shape=Pow(Max(0,Sin(PI*t)),folded?.57f:lobed?.64f:.77f);
                 if(brassica)shape*=.46f+.9f*t;
                 if(lobed)shape*=1.24f-.61f*t;
-                if(habit=="lettuce")shape=(.74f+.76f*t)*Pow(shape,.76f);
+                if(habit=="lettuce"&&segments>=8)shape=(.71f+.79f*t)*Pow(shape,.66f);
+                if(habit=="pumpkin"&&segments>=8)shape*=1-.19f*Cos(6*PI*t);
                 if(habit=="sunflower")shape*=1.33f-.79f*t;
                 // Preserve paired cotyledons. Only the true leaves carry the
                 // lobes of radishes and tomatoes or the broad, toothed berry fan.
@@ -64,6 +65,8 @@ public static partial class Crops
                 var top=side.Cross(along).Normalized();
                 var mid=basePoint+d*(t*reach)+Up*(height*t+arch*4*t*(1-t))
                     +side*(asymmetry*width*Sin(t*PI))+top*(.012f*width*Sin(t*Tau+edge));
+                if(habit=="lettuce"&&segments>=8)
+                    mid-=d*(width*curl*.76f*t*t*t);
                 var rib=Tint(color,weight*(.67f+.44f*t));
                 for(int j=0;j<=steps;j++){
                     float k=2f*j/steps-1;

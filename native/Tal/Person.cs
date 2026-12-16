@@ -512,6 +512,11 @@ public partial class Person : Node3D
         float dt=seconds-priorTime;
         bool reset=priorTime<0||dt<0;
         float walking=action is "walk" or "carry"?1:0;
+        if(glassVisit&&action=="water"){
+            walkMetres+=1.09f*stepIn;
+            walking=MathF.Sin(stepIn*MathF.PI);
+            workProgress=Math.Clamp((workProgress-.22f)/.56f,0,1);
+        }
         if(reset)blendTime=1;
         else if(action!=previousAction){
             // Crossfade the body and IK goals, never interpolate the limb lengths.
@@ -701,13 +706,15 @@ public partial class Person : Node3D
         if(held)FitHands(action,tending?implement:dig?hoe:can,spine,shoulder,blend);
         for(int j=0;j<drops.Length;j++){
             var drop=drops[j];
-            drop.Visible=(grain||!details&&Dose>0&&action is "water" or "hen_water")&&envelope>.85f;
+            drop.Visible=grain?envelope>.85f:!details&&Dose>0&&(action is "water" or "hen_water")&&Flowing(p,false);
             if(!drop.Visible)continue;
             var mesh=grain?grainMesh:waterMesh;
             if(drop.Mesh!=mesh)drop.Mesh=mesh;
             var spout=grain?implement.Transform*new Vector3(0,.089f,0):can.Transform*new Vector3(0,.131f,.486f);
             float f=(p*5+j/(float)drops.Length)%1;
-            drop.Position=new(spout.X+(grain?(j-2)*.049f*f:0),.044f+(spout.Y-.044f)*(1-f*f),spout.Z+(grain?.48f:.18f)*f);
+            var landing=spout+Front*(grain?.48f:glassVisit?.38f:.24f);
+            float endY=grain?.044f:LocalFloor(landing)+.009f;
+            drop.Position=new(spout.X+(grain?(j-2)*.049f*f:0),Mathf.Lerp(spout.Y,endY,f*f),Mathf.Lerp(spout.Z,landing.Z,f));
         }
 
         Vector3 gripShift=default;

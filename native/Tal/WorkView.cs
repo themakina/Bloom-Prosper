@@ -10,8 +10,19 @@ public partial class WorldView
         int i=Mathf.FloorToInt(x),j=Mathf.FloorToInt(z);
         if(valley.Hall.Contains(new(i,j)))return .014f;
         float terrain=Rise(x,z),dx=x-i-.5f,dz=z-j-.5f;
-        if(bedSurface.TryGetValue(new(i,j),out var bed))
-            return Math.Max(terrain,Rise((float)bed.X,(float)bed.Z)+Crops.Topsoil(x-(float)bed.X,z-(float)bed.Z,Crops.Variant(valley.S.Seed,bed.At)));
+        if(bedSurface.TryGetValue(new(i,j),out var bed)){
+            var local=new Vector3(x-(float)bed.X,0,z-(float)bed.Z);
+            float baseY=Rise((float)bed.X,(float)bed.Z);
+            if(bed.Kind=="glass"){
+                local=local.Rotated(Vector3.Up,Mathf.DegToRad(bed.Degrees));
+                if(Math.Abs(local.X)>.96f||Math.Abs(local.Z)>.96f){
+                    if(Math.Abs(local.X)<.53f&&local.Z is >1.88f and <2.23f)return baseY+.139f;
+                    return Math.Abs(local.X)<2.39f&&Math.Abs(local.Z)<=1.88f?baseY+.278f:terrain;
+                }
+                baseY+=.28f;
+            }
+            return Math.Max(terrain,baseY+Crops.Topsoil(local.X,local.Z,Crops.Variant(valley.S.Seed,bed.At)));
+        }
         float P(int a,int b)=>valley.Map.Speed(new(a,b))>1.5?.075f:0;
         float here=P(i,j);
         float u=Mathf.SmoothStep(.32f,.68f,Math.Abs(dx));
@@ -129,7 +140,7 @@ public partial class Person
             spray.SetInstanceTransform(count,new Transform3D(new Basis(axes.X*size,axes.Y*stretch,axes.Z*size),at));
             spray.SetInstanceColor(count++,tint);
         }
-        if(fill&&envelope>.52f){
+        if(fill&&Flowing(p,true)){
             var end=can.Transform*new Vector3(0,.091f,.03f);
             // Interpolate a stream from the actual outlet to the moving can.
             if(!fromWell||source.Y<end.Y+.016f||source.DistanceTo(end)>1.51f)
@@ -141,7 +152,7 @@ public partial class Person
                 float r=1.39f-u*.31f;
                 Bead(flow,(end-source).Normalized(),r,1.47f,n%7==0?Sparkle:Stream);
             }
-        }else if(pour&&envelope>.80f){
+        }else if(pour&&Flowing(p,false)){
             var outlet=can.Transform*new Vector3(0,.131f,.486f);
             int jets=Math.Min(17,7+(int)decimal.Ceiling(Dose));
             for(int i=0;i<jets;i++){
@@ -150,7 +161,7 @@ public partial class Person
                 var source=outlet+can.Basis*(Vector3.Right*fan.X+new Vector3(0,.85f,-.52f)*fan.Z)*.043f;
                 // Ballistic arcs start at holes of the moving rose. Use the
                 // terrain height at impact to solve flight time twice on slopes.
-                var velocity=Front*(.91f+MathF.Min(.28f,(float)Dose*.02f))+fan*.531f-Up*.47f;
+                var velocity=Front*((glassVisit?1.35f:.91f)+MathF.Min(.28f,(float)Dose*.02f))+fan*.51f-Up*.47f;
                 float TimeTo(float y)=>(velocity.Y+MathF.Sqrt(velocity.Y*velocity.Y+
                     19.62f*MathF.Max(.002f,source.Y-y)))/9.81f;
                 float duration=TimeTo(LocalFloor(source)+.009f);
@@ -158,6 +169,7 @@ public partial class Person
                 duration=TimeTo(LocalFloor(target)+.009f);
                 target=source+velocity*duration;
                 target.Y=LocalFloor(target)+.009f;
+                if(i==0)Impact=Position+Basis*target;
                 float age=(p*5.62f+.618f*i)%1;
                 for(int j=0;j<7;j++){
                     float u=(j+age)/7;
