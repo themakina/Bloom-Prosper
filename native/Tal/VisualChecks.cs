@@ -44,6 +44,11 @@ public partial class Main
             Crops.FieldSkin(76).GetShaderParameter("soil_relief").As<Texture2D>().GetWidth()==4096,"Ultra+ Bodenauflösung");
         Hit("Grafik 1");yield return 0;
         Must(Crops.Loam==SurfaceSet.Load("farm_soil"),"Standardkarten nach Profilwechsel");
+        if(WorldView.PanoramaSupport){
+            for(int i=0;i<90&&!World.PanoramaActive;i++)yield return 0;
+            Must(World.PanoramaActive,"Drei Tageslichter im Himmelsmaterial");
+            GD.Print("OK HIMMELSKARTEN · BPTC, drei HDR-Karten, gemeinsames Licht und Spiegelungen");
+        }
         GD.Print("OK BODENKARTEN · 2K Farbe und Normalen, 4K Höhenprofil, zurück zu 1K");
         var defaults=Graphics.Copy();
         for(int i=0;i<defaults.Length;i++)

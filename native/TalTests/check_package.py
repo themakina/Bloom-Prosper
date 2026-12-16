@@ -2,6 +2,7 @@
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
 import re
+import json
 import struct
 import sys
 import zipfile
@@ -15,7 +16,7 @@ def require(value, detail):
 def surface_inventory():
     root = Path(__file__).parents[1]
     licence = (root/"Licenses/Poly-Haven.txt").read_text(encoding="utf-8")
-    ids = re.findall(r"^https://polyhaven.com/a/(\w+)$", licence, re.M)
+    ids = re.findall(r"^https://polyhaven.com/a/(\w+)$", licence.split("\nHimmelslicht\n")[0], re.M)
     require(len(ids) == len(set(ids)) >= 21 and "CC0 1.0" in licence, "Oberflächenquellen")
     expected = set()
     for key in ids:
@@ -37,6 +38,45 @@ def surface_inventory():
                 and f"compress/normal_map={int(normal)}" in params, "Importparameter "+texture.name)
     print("OK Materialquellen ·", len(ids), "CC0-Sätze mit Import, Kanalbelegung und eindeutigen Daten")
     return textures
+
+
+def haven_inventory(pck=None):
+    root = Path(__file__).parents[1]
+    terrain, more = (root/"Licenses/Poly-Haven.txt").read_text(encoding="utf-8").split("\nHimmelslicht\n")
+    sky, models = more.split("\nModelle\n")
+    folder = root/"Tal/Haven"
+    def ids(text):
+        return re.findall(r"^https://polyhaven.com/a/(\w+)$", text, re.M)
+
+    def packed(asset, remap):
+        settings = Path(str(asset)+".import").read_text(encoding="utf-8").splitlines()
+        coded = next((line.split('"')[1] for line in settings if line.startswith(remap+"=")), "")
+        require(coded and (pck is None or (PurePosixPath(coded).name.encode() in pck
+                and asset.relative_to(root/"Tal").as_posix().encode() in pck)), "Packdatei fehlt "+asset.name)
+        return settings
+
+    require(len(ids(sky)) >= 3 and len(ids(models)) >= 7, "Modell- und Lichtquellen")
+    require(len(set(ids(terrain)+ids(more))) == len(ids(terrain)+ids(more)), "Doppelte Quelle")
+    hdr = list((folder/"Sky").glob("*.hdr"))
+    require(sorted(p.stem[:-3] for p in hdr)==sorted(ids(sky)), "Zuordnung HDR")
+    for p in hdr:
+        require("mipmaps/generate=true" in packed(p, "path.bptc"), "Mipmap "+p.name)
+    files = sorted(folder.rglob("*.gltf"))
+    require([p.stem for p in files]==sorted(ids(models)), "Zuordnung Modelle")
+    for p in files:
+        desc = json.loads(p.read_bytes())
+        require("meshes/generate_lods=true" in packed(p, "path"), "LOD "+p.name)
+        for block in desc["buffers"]:
+            require((p.parent/block["uri"]).stat().st_size==block["byteLength"], "Geometrie "+p.name)
+        textures = [p.parent/item["uri"] for item in desc["images"]]
+        if p.stem=="fern_02":
+            textures.append(p.parent/"textures/fern_02_alpha_1k.jpg")
+        require(set(p.parent.rglob("*.jpg")) == set(textures), "Material "+p.name)
+        for tex in textures:
+            settings = packed(tex, "path.s3tc")
+            require("mipmaps/generate=true" in settings and "compress/mode=2" in settings,
+                    "Texturimport "+tex.name)
+    print("OK Poly Haven ·", len(files), "glTF-Modelle mit LOD und", len(hdr), "HDR-Panoramen")
 
 
 def verify(file, compare=False):
@@ -76,6 +116,7 @@ def verify(file, compare=False):
         pck = package.read(base+"BloomAndProsper.pck")
         require(pck.startswith(b"GDPC"), "Godot Pack")
         textures = surface_inventory()
+        haven_inventory(pck)
         require(package.read(base+"Licenses/Poly-Haven.txt") ==
                 (Path(__file__).parents[1]/"Licenses/Poly-Haven.txt").read_bytes(), "Lizenzstand")
         for texture in textures:

@@ -49,3 +49,28 @@ https://polyhaven.com/a/grass_bermuda_01
 Rob Tuytel · 2K diff und nor_gl, 1K rough, ao und disp
 https://polyhaven.com/a/red_bricks_04
 https://polyhaven.com/a/cobblestone_floor_05
+
+Himmelslicht
+Greg Zaal · Kloofendal · 2K RGBE, 360° ohne Gelände
+https://polyhaven.com/a/kloofendal_overcast_puresky
+Greg Zaal und Jarod Guest · Kloofendal 2K und Syferfontein 1K, RGBE
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+https://polyhaven.com/a/syferfontein_6d_clear_puresky
+
+Modelle
+Die folgenden glTF-Modelle enthalten Geometrie und 1K-Fotokarten.
+ARM enthält Umgebungsverdeckung, Rauheit und Metallanteil.
+Rob Tuytel und Rico Cilliers · vier Wuchsformen mit zusätzlicher Alpha-Maske
+https://polyhaven.com/a/fern_02
+Kuutti Siitonen
+https://polyhaven.com/a/garden_hose_wall_mounted_01
+Charles Nderitu
+https://polyhaven.com/a/watering_can_metal_01
+Amal Kumar
+https://polyhaven.com/a/planter_pot_clay
+James Ray Cock
+https://polyhaven.com/a/wooden_crate_01
+Serhii Khromov
+https://polyhaven.com/a/barrel_03
+Blemonade
+https://polyhaven.com/a/rusted_spade_01

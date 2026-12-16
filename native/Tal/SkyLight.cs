@@ -37,13 +37,15 @@ public partial class WorldView
         env.ReflectedLightSource=reflections==0?Godot.Environment.ReflectionSource.Disabled:Godot.Environment.ReflectionSource.Sky;
         env.AmbientLightSkyContribution=light==0?0:light==1?.46f:.61f;
         showClouds=clouds;
-        if(!use)return;
+        if(!use){PanoramaQuality(false);return;}
         if(dome==null){
             dome=new(){Shader=atmosphere??=new Shader{Code=Atmosphere}};
             dome.SetShaderParameter("density_map",WeatherView.CloudNoise);
             env.Sky=new Sky{SkyMaterial=dome,ProcessMode=Sky.ProcessModeEnum.Incremental};
         }
-        env.Sky.RadianceSize=Math.Max(light,reflections)>=2?Sky.RadianceSizeEnum.Size128:Sky.RadianceSizeEnum.Size64;
+        PanoramaQuality(clouds&&Math.Max(light,reflections)>0);
+        env.Sky.RadianceSize=Math.Max(light,reflections) switch{
+            3=>Sky.RadianceSizeEnum.Size256,2=>Sky.RadianceSizeEnum.Size128,_=>Sky.RadianceSizeEnum.Size64 };
     }
 
     void IlluminateSky(SolarCycle sun,float clouds,float winter){
@@ -60,6 +62,7 @@ public partial class WorldView
 
     const string Atmosphere="""
         shader_type sky;
+        """+Panorama+"""
         uniform sampler2D density_map : repeat_enable, filter_linear_mipmap;
         uniform vec4 solar;
         uniform vec4 season;
@@ -88,6 +91,11 @@ public partial class WorldView
                 float lining=clamp(.48+.71*(patch.y-.5)+.57*(limit-mass)+towards*.38,0.,1.);
                 vec3 bank=mix(mist*.79,mix(vec3(.214,.262,.376),vec3(1.,.985,.968),day),lining);
                 radiance=mix(radiance,bank,opacity*smoothstep(.03,.32,elev));
+            }
+            if(panoramas&&day>.01&&season.w>.5){
+                vec3 dome=read_dome(ray,solar.xyz,cloud,amber);
+                float blend=smoothstep(.02,.63,day)*smoothstep(-.03,.22,elev);
+                radiance=mix(radiance,dome,blend*(.79-.087*season.z));
             }
             vec3 beam=mix(vec3(1.,.96,.863),vec3(1.,.576,.25),amber);
             float energy=(.11+.89*day)*(1.-.86*cloud);
