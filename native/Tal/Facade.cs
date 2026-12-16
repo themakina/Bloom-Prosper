@@ -69,6 +69,47 @@ public static partial class Architecture
             Turn(new(-.775f,2.027f,.158f),new(-.775f,2.049f,.158f),.078f,.085f,graphite,Coat.Iron,8);
         }
 
+        // Interlocking clay pantiles. The roll, central channel and lower
+        // return share UVs across the whole tile. The distance buffer joins
+        // the same drip points with fewer edges, keeping the roof closed.
+        void Pantile(Vector3 low,Vector3 high,Vector3 normal,float x,float size,Color clay,bool patina,int row,int piece)
+        {
+            if(!surfaces.TryGetValue(Coat.Tile,out var s)){s=new Batch();surfaces.Add(Coat.Tile,s);}
+            var along=(high-low).Normalized();
+            float t=MathF.Sin(17.37f*piece+31.71f*row+.71f*x);
+            var nose=low-along*(.009f+.004f*t)+normal*(.003f*t);
+            var shoulder=high+along*.011f;
+            float rise=.031f+.0035f*t;
+            var tone=Tone(clay,patina?.81f:.92f);
+            var uv=new Vector2(piece*.167f+row*.069f,row*.187f+piece*.017f);
+            int start=s.position.Count;
+            const int count=6;
+            for(int j=0;j<count;j++){
+                (float u,float v,float slope)=j switch{
+                    0=>(.008f,.51f,-.5f),1=>(.13f,1f,0f),2=>(.26f,.58f,.78f),
+                    3=>(.41f,.07f,.25f),4=>(.72f,0f,-.06f),_=>(.992f,.41f,-.37f)};
+                var wave=X*(x+u*size)+normal*(v*rise);
+                var edge=origin+basis*(nose+wave);
+                var ridge=origin+basis*(shoulder+wave);
+                var n=basis*(normal+X*slope).Normalized();
+                var finish=Tone(tone,.92f+.12f*v);
+                var a=uv+Vector2.Right*(u*.045f);
+                s.Add(edge,n,a,finish);
+                s.Add(ridge,n,a+Vector2.Down*.098f,clay);
+                s.Add(edge,basis*-along,a,finish);
+                s.Add(edge-basis*normal*(.019f+.009f*v),basis*-along,a-Vector2.Down*.007f,Tone(tone,.48f));
+            }
+            bool forward=X.Cross(along).Dot(normal)<0;
+            void Strip(List<int> list,int from,int to){
+                int a=start+4*from,b=start+4*to;
+                if(!forward)(a,b)=(b,a);
+                list.AddRange([a,b,b+1,a,b+1,a+1]);
+                list.AddRange([a+2,a+3,b+3,a+2,b+3,b+2]);
+            }
+            for(int j=0;j<count-1;j++)Strip(s.indices,j,j+1);
+            Strip(s.far,0,1);Strip(s.far,1,4);Strip(s.far,4,5);
+        }
+
         void Drainage(float a,float eave,float z,float side,Vector3 knee)
         {
             var start=new Vector3(knee.X,.157f,knee.Z);

@@ -95,7 +95,7 @@ public static partial class Architecture
             a[(int)Mesh.ArrayType.Color]=color.ToArray();
             a[(int)Mesh.ArrayType.TexUV]=uv.ToArray();
             a[(int)Mesh.ArrayType.Index]=indices.ToArray();
-            if(coatings.ContainsKey(coat))
+            if(coatings.ContainsKey(coat)||coat is Coat.Glass or Coat.Pane)
                 a[(int)Mesh.ArrayType.Tangent]=SurfaceSet.Frames(position,normal,uv,indices);
             using var lods=new Godot.Collections.Dictionary();
             if(far.Count>0&&far.Count<indices.Count)lods[.011f]=far.ToArray();
@@ -206,7 +206,6 @@ public static partial class Architecture
             float spacing=w/count;
             foreach(int side in new[]{-1,1}){
                 Vector3 ridge=Y*(eave+rise),edge=new(0,eave,b*side);
-                var along=(ridge-edge).Normalized();
                 var n=new Vector3(0,b,rise*side).Normalized();
                 Prism((edge+ridge)*.5f-n*.048f,X*a,(ridge-edge)*.5f,n*.055f,old,Coat.Timber);
                 Box(0,eave-.07f,b*side,w,.16f,.098f,timber);
@@ -215,17 +214,13 @@ public static partial class Architecture
                     var hi=edge.Lerp(ridge,(float)(row+1)/rows)+n*.014f;
                     for(int i=0;i<count;i++){
                         float x=-a+i*spacing;
-                        var l=X*(x+.0025f);var r=X*(x+spacing-.0025f);var crown=(l+r)*.5f+n*.022f;
                         Color clay=Vary(colour,.12f);
                         if(patina){
                             // Mineral staining along the drip edge and at overlaps.
                             float wear=.35f+.29f*MathF.Sin(i*.51f+row*.89f)+.22f*MathF.Cos(i*.87f-row*.94f);
                             clay=clay.Lerp(new Color("645440"),Math.Max(0,wear)*(row==0?.79f:.38f));
                         }
-                        var finish=Coat.Tile;
-                        Panel(finish,clay,n,lo+l,lo+crown,hi+crown,hi+l,patina?.79f:.91f);
-                        Panel(finish,clay,n,lo+crown,lo+r,hi+r,hi+crown,patina?.84f:.96f);
-                        Panel(Coat.Lime,Tone(clay,.7f),-along,lo+l,lo+r,lo+crown);
+                        Pantile(lo,hi,n,x,spacing,clay,patina,row,i);
                     }
                 }
                 foreach(int dir in new[]{-1,1})
@@ -241,12 +236,15 @@ public static partial class Architecture
                     for(float y=.58f;y<eave-.33f;y+=1.24f)Turn(new(px,y,knee.Z),new(px,y+.055f,knee.Z),.059f,.059f,iron);
                 }
             }
+            int beginning=surfaces[Coat.Tile].indices.Count;
             int caps=(int)Math.Ceiling(w/.43f);
             float top=eave+rise+.035f;
             for(int i=0;i<caps;i++){
                 float x=-a+i*w/caps;
                 Turn(new(x,top,0),new(x+w/caps,top,0),.109f,.091f,Vary(colour),Coat.Tile,10);
             }
+            var roof=surfaces[Coat.Tile];
+            roof.far.AddRange(roof.indices.GetRange(beginning,roof.indices.Count-beginning));
         }
         void Window(float x,float y,float width,float height,Color paint,bool shutters,bool flowers=false)
         {

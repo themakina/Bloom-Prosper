@@ -118,7 +118,8 @@ public static partial class Architecture
                 vec2 front=vec2(bend,(head-.20)*3.1);
                 float run=(1.-smoothstep(.0008,.009,dot(front,front))+.36*tail)*step(.39,seed)*falling;
                 drop=min(1.,rain*speck+run);
-                NORMAL=normalize(NORMAL+vec3((bead*speck*rain+front*run)*3.2,0.));
+                vec2 lens=(bead*speck*rain+front*run)*3.2;
+                NORMAL=normalize(NORMAL+TANGENT*lens.x+BINORMAL*lens.y);
             }
             float f=pow(1.-clamp(dot(VIEW,NORMAL),0.,1.),4.);
             vec3 ray=normalize((INV_VIEW_MATRIX*vec4(reflect(-VIEW,NORMAL),0.)).xyz);
@@ -129,18 +130,79 @@ public static partial class Architecture
             float tint=1.-smoothstep(-.21,.58,ray.y);
             vec3 glass=mix(vec3(.154,.268,.254),mix(vec3(.365,.616,.789),vec3(.689,.755,.761),tint),sky);
             glass=mix(glass,vec3(.587,.635,.674),bp_weather.w*.39);
+            float solar=max(0.,dot(ray,bp_light.xyz));
+            vec3 gleam=vec3(1.,.836,.564)*(.41*pow(solar,89.)+.22*pow(solar,17.));
+            glass+=gleam*bp_light.w*(1.-.87*bp_weather.w)*step(.5,bp_reflections);
             float reflectance=(.22+.64*f)*bp_light.w;
             reflectance*=bp_reflections>0.?1.:0.;
             float edge=1.-smoothstep(.22,.5,abs(UV.x-.5));
             float depth=1.-smoothstep(.01,.69,length((UV-.5)*vec2(.81,.95)));
             vec3 wall=mix(COLOR.rgb*.69,vec3(.201,.192,.156),depth*.73);
             vec3 lit=vec3(1.,.612,.269)*(.29+.58*depth+.13*edge)*lamp;
+            // A shallow reveal projects the viewer into the recess behind
+            // the pane. Side walls, a sill and pleated linen resolve at
+            // different depths. The sun and the room lamp remain independent.
+            #ifdef INTERIOR
+            vec2 sight=vec2(dot(VIEW,TANGENT),dot(VIEW,BINORMAL))/max(.24,abs(dot(VIEW,NORMAL)));
+            vec2 room=UV-sight*vec2(.24,.16);
+            vec2 corner=min(room,1.-room);
+            float inside=smoothstep(-.014,.042,min(corner.x,corner.y));
+            vec3 casing=mix(vec3(.176,.144,.123),vec3(.318,.27,.198),step(room.y,.0));
+            float seed=grain(floor(MODEL_MATRIX[3].xz));
+            float line=1.-smoothstep(.018,.056,abs(room.y-.61));
+            vec3 recess=mix(vec3(.187,.163,.132),vec3(.337,.264,.198),room.y*.67+.28*depth);
+            recess*=1.-.41*line;
+            wall=mix(casing,recess,inside);
+            vec2 cloth=UV-sight*vec2(.066,.043);
+            float part=abs(cloth.x-.5);
+            float pleat=sin(94.*cloth.x+1.46*sin(cloth.y*3.1)+.26*seed);
+            float hem=.051+.008*pleat;
+            float curtain=smoothstep(.251,.28,part-.109*sin(cloth.y*3.03))*smoothstep(hem,hem+.018,cloth.y);
+            vec3 linen=vec3(.559,.478,.362)*(.832+.168*pleat);
+            wall=mix(wall,linen,curtain);
+            lit*=mix(.67,1.,inside)*mix(1.,.51+.16*pleat,curtain);
+            #endif
             vec3 ink=mix(wall,glass,reflectance);
-            ALBEDO=OUTPUT_IS_SRGB?ink:pow(ink,vec3(2.2));
+            ALBEDO=OUTPUT_IS_SRGB?ink:pow(max(ink,vec3(.002)),vec3(2.2));
             EMISSION=lit+glass*(.04+.09*drop)*bp_light.w;
             SPECULAR=.385;
-            ROUGHNESS=.167+.057*drop;
+            ROUGHNESS=.127+.072*drop;
             // THROUGH
+        }
+        """;
+
+    const string MetalCode="""
+        shader_type spatial;
+        render_mode diffuse_burley, specular_schlick_ggx;
+        global uniform vec4 bp_weather;
+        global uniform vec4 bp_wind;
+        varying vec3 surface_pos;
+        void vertex(){
+            surface_pos=VERTEX;
+        }
+        void fragment(){
+            vec3 up=VIEW_MATRIX[1].xyz;
+            float top=clamp(dot(up,NORMAL),0.,1.);
+            float near_view=1.-smoothstep(8.,39.,length(VERTEX));
+            float zinc=1.-smoothstep(.043,.16,max(COLOR.r,COLOR.g)-min(COLOR.r,COLOR.b));
+            vec2 sheet=vec2(dot(surface_pos,vec3(.774,.074,.633)),dot(surface_pos,vec3(.18,1.,-.21)));
+            float bands=sin(dot(sheet,vec2(23.,5.8))+1.063*sin(sheet.y*13.));
+            float flakes=sin(sheet.y*139.+bands*1.41)*sin(sheet.x*148.-bands);
+            float scuffs=(.028*flakes+.014*sin(217.*sheet.x+bands))*near_view;
+            float grime=1.-smoothstep(.01,.21,surface_pos.y+.016*bands);
+            float rain=bp_weather.y;
+            float trickle=sin(93.*sheet.x+1.23*sin(19.*surface_pos.y));
+            float bead=smoothstep(.83,1.,trickle)*smoothstep(-.4,.51,sin(surface_pos.y*8.+bands+bp_wind.w*2.7));
+            float wet=clamp(bp_weather.x*(.27+.73*top)+rain*(.23+bead*.51),0.,1.);
+            float frost=bp_weather.z*smoothstep(.56,.94,top);
+            vec3 base=COLOR.rgb*(.985+scuffs+.028*bands-.14*grime-.068*wet);
+            base=mix(base,vec3(.695,.761,.819),.83*frost);
+            ALBEDO=OUTPUT_IS_SRGB?base:pow(max(vec3(.001),base),vec3(2.2));
+            float rolled=.438+scuffs*1.74+.031*bands+.041*grime;
+            ROUGHNESS=mix(clamp(rolled-.073*zinc-.182*wet,.117,.59),.78,frost);
+            METALLIC=(.23+.466*zinc)*(1.-frost);
+            SPECULAR=.31+.12*wet;
+            NORMAL=normalize(NORMAL+up*(scuffs*.51+rain*bead*.034));
         }
         """;
 
@@ -161,7 +223,7 @@ public static partial class Architecture
             return materials[type]=paint;
         }
         if(type is Coat.Glass or Coat.Pane){
-            var shader=type==Coat.Pane?(glazing??=new Shader{Code=WindowCode}):
+            var shader=type==Coat.Pane?(glazing??=new Shader{Code="#define INTERIOR\n"+WindowCode}):
                 new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=.132+.28*f+.135*drop;")};
             return materials[type]=new ShaderMaterial{Shader=shader,ResourceName=type==Coat.Glass?"Klarglas":"Fenster"};
         }
@@ -185,10 +247,11 @@ public static partial class Architecture
                     ROUGHNESS=.32+.028*rings-.14*film;
                 }
                 """}};
+        if(type==Coat.Iron)return materials[type]=new ShaderMaterial{
+            ResourceName="Beschläge und Zink",Shader=new Shader{Code=MetalCode}};
         var mat=new StandardMaterial3D{
             VertexColorUseAsAlbedo=true, VertexColorIsSrgb=true,
-            Roughness=type==Coat.Iron?.358f:.75f,
-            Metallic=type==Coat.Iron?.62f:0
+            Roughness=.75f
         };
         if(type==Coat.Brick){
             mat.AlbedoTexture=Brickwork();

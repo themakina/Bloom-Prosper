@@ -59,6 +59,28 @@ public partial class Main
 
     void SurfaceChecks()
     {
+        foreach(string kind in new[]{"hut","house","glass","inn"}){
+            var building=(MeshInstance3D)Architecture.Model(kind);
+            try{
+                var mesh=building.Mesh;
+                int roof=0,panes=0,metal=0;
+                for(int i=0;i<mesh.GetSurfaceCount();i++){
+                    var material=mesh.SurfaceGetMaterial(i);
+                    if(material.ResourceName=="Beschläge und Zink"){metal++;continue;}
+                    bool clay=material.ResourceName=="clay_roof_tiles_02";
+                    if(!clay&&material.ResourceName is not ("Klarglas" or "Fenster"))continue;
+                    using var arrays=mesh.SurfaceGetArrays(i);
+                    var vertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                    var frames=arrays[(int)Mesh.ArrayType.Tangent].AsFloat32Array();
+                    Must(frames.Length==4*vertices.Length&&frames.All(float.IsFinite),"Tangenten "+kind);
+                    if(clay)roof=vertices.Length;
+                    else panes++;
+                }
+                Must(panes>0&&metal==1&&(kind is "house" or "glass"||roof>=3000),
+                    $"Bauteile {kind} · {panes} Glas · {metal} Metall · {roof} Dachpunkte");
+            }finally{building.Free();}
+        }
+        GD.Print("OK DACHHAUT · Hütte, Haus, Glas und Gasthaus mit Fenstern, Beschlägen und Tonpfannen");
         HashSet<string> files=[];
         foreach(string name in Skins){
             var set=SurfaceSet.Load(name);

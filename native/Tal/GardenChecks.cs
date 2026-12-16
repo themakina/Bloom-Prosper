@@ -295,7 +295,7 @@ public partial class Main
         V.Cancel();
         Must(tile.Weed&&w.Total==total+required,"Pflege abbrechen");
         GD.Print("OK PFLEGEWAHL · bei feuchter Tomate Jäten statt Gießen, einzeln bestätigt und abgebrochen");
-        CropVariantChecks();
+        SurfaceChecks();CropVariantChecks();
         Paused=true;
         var original=ValleyStore.Encode(V);
         SwitchTool("build");yield return 0;Hit("Gartenterrasse");yield return 0;
