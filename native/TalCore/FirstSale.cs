@@ -1,12 +1,14 @@
 using Bloom;
 namespace Tal;
 
-// Der Weg vom leeren Hof zum ersten Verkauf als reine Ableitung aus dem Spielstand.
+// Der Weg vom leeren Hof zum ersten Verkauf und weiter zum laufenden Hof als reine Ableitung aus dem Spielstand.
 // Die Auskunft löst keinen Auftrag aus, reserviert nichts und verändert keinen Wert.
-public enum StartStage { Bed, BedWork, Seed, SeedShop, SowWork, Water, WaterWork, DryWell, Grow, Ripe, HarvestWork, Stock, Selling, Work }
+public enum StartStage { Bed, BedWork, Seed, SeedShop, SowWork, Water, WaterWork, DryWell, Grow, Ripe, HarvestWork, Stock, Selling, Work,
+    Expand, Buy, Pickup, PickupWork, Tomorrow }
 
 // Tool nennt das Werkzeug der Leiste, mit dem es weitergeht. Leer heißt warten.
-public sealed record StartStep(StartStage Stage,string Tool,string Title,string Detail,int Site=0)
+// Item nennt beim Einkauf die empfohlene Saat, Units die fehlenden Portionen oder die wartenden Stück.
+public sealed record StartStep(StartStage Stage,string Tool,string Title,string Detail,int Site=0,string Item="",int Units=0)
 {
     public bool Waiting=>Tool=="";
 }
@@ -15,7 +17,11 @@ public sealed partial class Valley
 {
     public bool HasSold=>F.Stats.GetValueOrDefault("revenue")>0||F.Stats.GetValueOrDefault("sold")>0;
     bool Queued(string tool)=>Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Tool==tool);
+    // Ein vorgemerktes Beet braucht keinen zweiten Klick. So lassen sich mehrere Beete nacheinander vormerken.
+    bool Planned(Tile t,string tool)=>Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Id==t.Id&&j.Tool==tool);
     bool Thirsty(Tile t)=>t.Crop!=""&&!t.Ready&&!Game.Wet(t)&&S.Water.Need(t)>0;
+    bool Pickable(Tile t)=>t.Ready&&!Planned(t,"harvest")&&!Planned(t,"save_seed");
+    bool Sowable(Tile t)=>t.Crop==""&&!Planned(t,"sow");
     static string Nights(int n)=>n<=1?"nach der nächsten Nacht":$"in {n} Nächten";
     // Ein abgelehnter Ernteauftrag nennt den Grund und die Wartezeit.
     static string Unripe(Tile bed)=>bed.Crop==""?"Hier wächst noch nichts. Säe zuerst über „Saatgut“ aus.":
@@ -23,12 +29,23 @@ public sealed partial class Valley
 
     // Ruhen und Verkaufen warten auf laufende Arbeit. Bis dahin gibt es nichts anzuklicken.
     const string AfterWork="Sobald die Arbeit fertig ist, vergeht die Wartezeit über „Ausruhen“.";
+    const string HowToBuy="Im Fachmarkt bezahlst du mit „Direkt bestellen“ und startest danach die Abholung.";
     StartStep Working(string then)=>new(StartStage.Work,"",$"{Player.Name} arbeitet noch",then);
+    // Günstigste Saat, die im Regal liegt. Auf einem neuen Hof sind das Radieschen.
+    string? SeedOnOffer()=>Content.Goods.Keys.Where(k=>Content.Crop(k)&&OnDisplay(k)>0).OrderBy(k=>ShelfPrice(k,1)).ThenBy(k=>k,StringComparer.Ordinal).FirstOrDefault();
+    int SpareSeed=>F.Seeds.Keys.Where(Content.Crop).Sum(k=>Math.Max(0,FreeSeed(k)));
 
     public StartStep NextStep(){
         string name=Player.Name;
         if(Selling)return new(StartStage.Selling,"","Die Ware ist unterwegs",
             "Bezahlt wird bei der Übergabe. Danach steht der Erlös in der Kasse.");
+        if(PendingPurchase is {Carrier:0,FromShop:true})return Fetching(Player);
+        // Erst alle reifen Beete vormerken. Dann kommt die Ernte in einem Gang ins Haus.
+        if(Stock<Capacity&&F.Tiles.FirstOrDefault(Pickable) is {} ripe){
+            int open=F.Tiles.Count(Pickable);
+            return new(StartStage.Ripe,"harvest",open==1?$"{Content.Goods[ripe.Crop].Name} ist erntereif":$"{open} Beete sind erntereif",
+                open==1?"Wähle „Ernten“ und klicke das reife Beet an.":"Wähle „Ernten“ und klicke die reifen Beete nacheinander an. Du kannst auch über die Reihe ziehen.",ripe.Id);
+        }
         if(InHand>0||Queued("harvest")||Queued("deliver"))return new(StartStage.HarvestWork,"",$"{name} bringt die Ernte ins Haus",
             "Erst am Haus eingelagerte Ware kannst du verkaufen. Mit 2× oder 4× geht es schneller.");
         var free=S.Lots.Where(l=>Uncommitted(l)>0&&!IngredientHeld(l.K,l.Q)).ToList();
@@ -37,25 +54,48 @@ public sealed partial class Valley
             // Der Weg zum Markt beginnt erst, wenn keine andere Arbeit mehr ansteht.
             if(Player.Jobs.Count>0)return Working("Sobald die Arbeit fertig ist, verkaufst du die Ernte über „Handel“.");
             return new(StartStage.Stock,"shop","Verkaufe deine Ernte",
-                (units==1?"1 Stück liegt":$"{units} Stück liegen")+" im Haus. Öffne „Handel“ und wähle „Zum Markt bringen“.");
+                (units==1?"1 Stück liegt":$"{units} Stück liegen")+" im Haus. Öffne „Handel“ und wähle „Zum Markt bringen“."+
+                (free.Select(l=>(l.K,l.Q)).Distinct().Count()>1?" Jede Sorte und Güte ist ein eigener Gang.":units>LoadLimit?$" Du trägst {LoadLimit} Stück je Gang.":""));
         }
-        if(F.Tiles.FirstOrDefault(t=>t.Ready) is {} ripe)return new(StartStage.Ripe,"harvest",
-            $"{Content.Goods[ripe.Crop].Name} ist erntereif","Wähle „Ernten“ und klicke das reife Beet an.",ripe.Id);
-        if(F.Tiles.FirstOrDefault(Thirsty) is {} dry){
-            if(Queued("water")||Queued("fill"))return new(StartStage.WaterWork,"",$"{name} gießt",
-                "Die Kanne wird am Brunnen gefüllt. Das Beet wird dunkel, sobald es feucht ist.",dry.Id);
-            if(S.Water.Can+S.Water.Well<=0)return Busy?Working(AfterWork):new(StartStage.DryWell,"rest","Brunnen und Kanne sind leer",
+        if(F.Tiles.FirstOrDefault(t=>Thirsty(t)&&!Planned(t,"water")) is {} dry){
+            int open=F.Tiles.Count(t=>Thirsty(t)&&!Planned(t,"water"));
+            decimal promised=Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool=="water").Sum(WaterRequired);
+            if(S.Water.Can+S.Water.Well-promised>0)return new(StartStage.Water,"water",
+                open==1?$"{Content.Goods[dry.Crop].Name} braucht Wasser":$"{open} Beete brauchen Wasser",
+                open==1?$"Wähle „Gießen“ und klicke das Beet an. {name} holt das Wasser am Brunnen.":
+                    $"Wähle „Gießen“ und klicke die Beete nacheinander an. {name} holt das Wasser am Brunnen.",dry.Id);
+            if(!Queued("water")&&!Queued("fill"))return Busy?Working(AfterWork):new(StartStage.DryWell,"rest","Brunnen und Kanne sind leer",
                 "Über Nacht fließt Wasser nach. Plane die Nacht über „Ausruhen“.",dry.Id);
-            return new(StartStage.Water,"water",$"{Content.Goods[dry.Crop].Name} braucht Wasser",
-                $"Wähle „Gießen“ und klicke das Beet an. {name} holt das Wasser am Brunnen.",dry.Id);
+        }
+        if(F.Tiles.FirstOrDefault(Thirsty) is {} soaking&&(Queued("water")||Queued("fill")))return new(StartStage.WaterWork,"",$"{name} gießt",
+            "Die Kanne wird am Brunnen gefüllt. Das Beet wird dunkel, sobald es feucht ist.",soaking.Id);
+        // Zweiter Abschnitt: Nach dem ersten Verkauf wächst der Hof auf drei Beete.
+        bool growth=HasSold&&!Established;
+        int laid=F.Tiles.Count+Player.Jobs.Concat(Helper.Jobs).Count(j=>j.Tool=="hoe");
+        if(growth&&laid<StarterBeds){
+            int missing=StarterBeds-laid;
+            return new(StartStage.Expand,"hoe",missing==1?"Lege ein weiteres Beet an":$"Lege {missing} weitere Beete an",
+                "Jedes Beet bringt eine eigene Ernte. Wähle „Beete“, klicke auf die Wiese oder ziehe ein größeres Feld auf und bestätige mit „Beete anlegen“.");
         }
         bool growing=F.Tiles.Any(t=>t.Crop!="");
-        if(F.Tiles.FirstOrDefault(t=>t.Crop=="") is {} empty){
-            if(Queued("sow"))return new(StartStage.SowWork,"",$"{name} sät aus","Danach braucht die Saat Wasser.",empty.Id);
-            if(F.Seeds.Keys.Any(k=>Content.Crop(k)&&FreeSeed(k)>0))return new(StartStage.Seed,"sow","Säe auf dem freien Beet aus",
-                "Wähle „Saatgut“, dann eine Art mit Vorrat und klicke das Beet an.",empty.Id);
-            if(!growing)return new(StartStage.SeedShop,"shop","Dir fehlt Saatgut",
-                "Öffne „Handel“. Dort gibt es Saatportionen und einmal täglich zwei Radieschensamen geschenkt.",empty.Id);
+        if(F.Tiles.FirstOrDefault(Sowable) is {} empty){
+            int open=F.Tiles.Count(Sowable);
+            if(F.Seeds.Keys.Any(k=>Content.Crop(k)&&FreeSeed(k)>0))return new(StartStage.Seed,"sow",
+                open==1?"Säe auf dem freien Beet aus":$"Säe auf {open} freien Beeten aus",
+                open==1?"Wähle „Saatgut“, dann eine Art mit Vorrat und klicke das Beet an.":
+                    "Wähle „Saatgut“, dann eine Art mit Vorrat und klicke die freien Beete nacheinander an.",empty.Id);
+            if(Waiting() is {} fetch)return fetch;
+            if(!Queued("sow")&&(growth||!growing)&&Supply(empty) is {} supply)return supply;
+        }
+        // Solange noch gehackt wird, steht das Beet vor der Aussaat.
+        if(Queued("sow"))return Player.Jobs.FirstOrDefault()?.Tool=="hoe"?Digging():
+            new(StartStage.SowWork,"",$"{name} sät aus","Danach braucht die Saat Wasser.",F.Tiles.FirstOrDefault(t=>t.Crop=="")?.Id??0);
+        if(Waiting() is {} order)return order;
+        if(growth&&!HasBought&&PendingPurchase==null&&SeedOnOffer() is {} crop&&F.Money>=ShelfPrice(crop,1)){
+            if(Busy)return Working("Sobald die Arbeit fertig ist, geht es mit dem Einkauf weiter.");
+            int need=Math.Max(1,F.Tiles.Count-SpareSeed);
+            return new(StartStage.Buy,"shop","Kaufe Saatgut nach",
+                $"Jede Aussaat braucht eine Portion je Beet. Öffne „Handel“ und klicke auf den Preis neben {Content.Goods[crop].Name}. {HowToBuy}",0,crop,need);
         }
         if(growing){
             if(Busy)return Working(AfterWork);
@@ -64,10 +104,38 @@ public sealed partial class Valley
             return new(StartStage.Grow,"rest",$"{Content.Goods[next.Crop].Name} wächst",
                 $"Reif {Nights(nights)}{(nights>1?", wenn das Beet feucht bleibt":"")}. Über „Ausruhen“ vergeht die Wartezeit. Vorher kannst du weitere Beete anlegen.",next.Id);
         }
-        if(Queued("hoe"))return new(StartStage.BedWork,"",$"{name} legt das Beet an",
-            "Danach kannst du aussäen. Mit 2× oder 4× vergeht die Zeit schneller.");
+        if(Queued("hoe"))return Digging();
+        if(F.Tiles.Count>0)return Busy?Working(AfterWork):new(StartStage.Tomorrow,"rest","Kein Saatgut mehr für heute",
+            "Das Saatgeschenk gibt es morgen wieder. Über „Ausruhen“ vergeht die Nacht.");
         return new(StartStage.Bed,"hoe","Lege dein erstes Beet an",
             "Wähle „Beete“, ziehe ein Feld auf deiner Wiese auf und bestätige mit „Beete anlegen“.");
+    }
+
+    StartStep Digging()=>new(StartStage.BedWork,"",
+        Player.Jobs.Concat(Helper.Jobs).Count(j=>j.Tool=="hoe")>1?$"{Player.Name} legt die Beete an":$"{Player.Name} legt das Beet an",
+        "Danach kannst du aussäen. Mit 2× oder 4× vergeht die Zeit schneller.");
+
+    StartStep Fetching(Agent carrier)=>new(StartStage.PickupWork,"",$"{carrier.Name} holt den Einkauf",
+        "Saatgut und Material sind nutzbar, sobald sie am Haus abgeladen sind. Mit 2× oder 4× geht es schneller.");
+
+    // Bezahlte Ware wartet am Fachmarkt, bis jemand sie holt.
+    StartStep? Waiting(){
+        if(PendingPurchase is not {FromShop:true} order)return null;
+        if(order.Carrier>=0)return Fetching(S.People[order.Carrier]);
+        int units=order.Total()-order.Delivered;
+        if(Player.Jobs.Count>0)return Working("Sobald die Arbeit fertig ist, holst du deinen Einkauf am Fachmarkt ab.");
+        return new(StartStage.Pickup,"shop","Hole deinen Einkauf ab",
+            (units==1?"1 Stück wartet":$"{units} Stück warten")+" bezahlt am Fachmarkt. Öffne „Handel“, wähle „Abholung“ und starte die Abholung. Erst am Haus ist die Ware nutzbar.",0,"",units);
+    }
+
+    // Ohne Saat für ein freies Beet: erst das tägliche Geschenk, sonst der Einkauf.
+    StartStep? Supply(Tile empty){
+        if(!F.DailySeed)return new(StartStage.SeedShop,"shop","Dir fehlt Saatgut",
+            "Öffne „Handel“. Dort gibt es Saatportionen und einmal täglich zwei Radieschensamen geschenkt.",empty.Id);
+        if(SeedOnOffer() is not {} crop||F.Money<ShelfPrice(crop,1))return null;
+        return new(StartStage.SeedShop,"shop","Dir fehlt Saatgut",
+            $"Das Saatgeschenk ist für heute abgeholt. Öffne „Handel“ und klicke auf den Preis neben {Content.Goods[crop].Name}. {HowToBuy}",
+            empty.Id,crop,Math.Max(1,F.Tiles.Count(t=>t.Crop=="")-SpareSeed));
     }
 
     // Nächste freie Stelle im 2-m-Raster, die vom Haus aus erreichbar ist. Nur für die Vorschau des ersten Beets.
