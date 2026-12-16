@@ -70,6 +70,7 @@ static class StartTests
         Work(v);
         Check(v.NextStep() is {Stage:StartStage.Water,Tool:"water"}&&
             v.Order("harvest",p) is {Ok:false} early&&early.Message.Contains("mindestens 2 Nächte"),"Durstige Saat und Wartezeit");
+        Check(v.Order("sow",p,"radish") is {Ok:false} taken&&taken.Message=="Hier wächst schon Radieschen. Wähle ein freies Beet.","Belegtes Beet nennt die Kultur");
         Check(v.Notices.First(n=>n.Kind==BulletinKind.Supply) is {Text:var one}&&one.StartsWith("1 Beet braucht Wasser"),"Einzahl in der Meldung");
         var thirsty=v.Notices.First(n=>n.Kind==BulletinKind.Supply);
         var unlocked=v.Notices.First(n=>n is {Kind:BulletinKind.Discovery,Path:"sow"});
