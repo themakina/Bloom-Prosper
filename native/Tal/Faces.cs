@@ -211,7 +211,7 @@ public partial class Hud
         if(!enabled){
             // Eine Sperre nennt ihren Grund. Reiter, Mengentasten und Symbole am
             // Anschlag sind nur gerade nicht anwendbar.
-            bool locked=tip!=null&&!settled&&role is not (FaceRole.Stepper or FaceRole.Tab or FaceRole.Symbol);
+            bool locked=tip!=null&&!doneFace&&role is not (FaceRole.Stepper or FaceRole.Tab or FaceRole.Symbol);
             mode|=locked?FaceMode.Locked:FaceMode.Disabled;
             if(locked)lockedNow.Add(id);
         }else{
@@ -478,12 +478,12 @@ public partial class Hud
         }
     }
     // Erledigt oder gerade ohne Wirkung: matt und ohne Schloss. Der Hinweis nennt den Zustand.
-    bool settled;
+    bool doneFace;
     static readonly Action Nothing=()=>{};
     void DoneButton(float x,float y,float w,float h,string title,string note,int size=18,string? control=null){
-        settled=true;
+        doneFace=true;
         FaceButton(FaceRole.Secondary,new(x,y,w,h),title,Nothing,false,false,size,control,note);
-        settled=false;
+        doneFace=false;
     }
     // Bestätigen bucht oder entscheidet, Abbrechen führt ohne Folgen zurück.
     void ConfirmButton(float x,float y,float w,float h,string title,Action handler,bool primary=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null)=>
