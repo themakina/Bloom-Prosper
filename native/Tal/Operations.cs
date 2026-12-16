@@ -201,8 +201,9 @@ public partial class Hud
             if(!n.Read)Button(Left+228,y+4,109,27,"Gelesen",Read,size:14);
             Paragraph(n.Text,Left+10,y+40,Span-20,Milk,2,15,17);
             if(n.Site!=0&&V.By(n.Site)!=null)Button(Left+9,y+68,100,27,"Zum Ort",()=>{Read();App.Inspect(n.Site,true);},size:14);
-            if(n.Kind==BulletinKind.Honour)Button(Left+114,y+68,151,27,"Zur Hofchronik",()=>{Read();OpenChronicle(n);},true,size:14);
-            else if(n.Path!="")Button(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},true,size:14);
+            // Zeilenaktionen bleiben leise. Ungelesenes zeigen Rahmen und Farbton der Zeile.
+            if(n.Kind==BulletinKind.Honour)Button(Left+114,y+68,151,27,"Zur Hofchronik",()=>{Read();OpenChronicle(n);},size:14);
+            else if(n.Path!="")Button(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},size:14);
             Button(Left+270,y+68,67,27,"Text",()=>{Read();OpenNote(n);},size:14);
             y+=109;
         }

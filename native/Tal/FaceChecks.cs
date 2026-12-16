@@ -310,10 +310,27 @@ public partial class Main
                     foreach(int frame in Pages())yield return frame;
                     Open("");yield return 0;
                 }
+                // Unterseiten des Hofbuchs, der Hilfe und des Spielmenüs über ihre Verweise.
+                foreach(var (window,link) in new[]{("ledger","Hofchronik"),("ledger","Hofkasse"),("ledger","Zeitvergleich"),("ledger","Beetvergleich"),("options","Bloom Intelligence"),("help","Möglichkeiten am Hof")}){
+                    Open(window);yield return 0;yield return 0;
+                    if(Ui.HasAction(link)){
+                        Hit(link);foreach(int frame in Look())yield return frame;
+                        foreach(int frame in Pages())yield return frame;
+                        foreach(var back in new[]{"Zum Hofbuch","Tagesbuch","Hofbuch"})if(Ui.HasAction(back)){Hit(back);yield return 0;break;}
+                    }
+                    Open("");yield return 0;
+                }
                 foreach(var kind in new[]{"hut","well","pump","glass","coop","shed","lamp","stand","kitchen","pond","market"}){
                     if(V.S.Sites.FirstOrDefault(x=>x.Kind==kind&&(x.Owner==0||kind=="market")) is not {} site)continue;
                     Inspect(site.Id,false);foreach(int frame in Look())yield return frame;Open("");yield return 0;
                 }
+                // Handgriffe am Objekt und die Personenkarte in der Bildmitte.
+                var middle=GetViewport().GetVisibleRect().Size/2;
+                if(V.S.Sites.FirstOrDefault(x=>x.Grows&&x.Owner==0&&V.F.Find(x.Id) is {Crop.Length:>0}) is {} plot){
+                    Context(plot,middle);foreach(int frame in Look())yield return frame;Open("");yield return 0;
+                }
+                Context(V.Market,middle);foreach(int frame in Look())yield return frame;Open("");yield return 0;
+                Meet(V.Player,middle);foreach(int frame in Look())yield return frame;Open("");yield return 0;
                 Hit("Handel");yield return 0;Hit("Fachmarkt");foreach(int frame in Look())yield return frame;Open("");yield return 0;
             }
         }

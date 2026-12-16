@@ -59,7 +59,7 @@ public partial class Hud
         int[] xs=[452,648,798,936],ws=[186,140,128,181];
         for(int i=0;i<chronicleTabs.Length;i++){
             int tab=i;
-            Button(xs[i],96,ws[i],42,chronicleTabs[i],()=>ChronicleSection(tab),chronicleTab==i,size:17);
+            TabButton(xs[i],96,ws[i],42,chronicleTabs[i],()=>ChronicleSection(tab),chronicleTab==i,size:17);
         }
         Button(1127,96,205,42,"Zum Hofbuch",()=>OpenReview(0),size:17);
         Box(155,183,347,537,Pine,18);
@@ -101,12 +101,11 @@ public partial class Hud
             var t=tracks[i];
             int pos=i,x=546+i%2*224,y=236+i/2*56;
             bool active=i==honourChoice;
-            var bounds=new Rect2(x,y,216,50);
-            Box(x,y,216,50,active?Pine:Hot(bounds)?Mint:Leaf,11);
-            T(t.Track.Name,x+13,y+17,138,16,active?Milk:Ink,false,true);
-            T($"{t.Earned} / {t.Tiers.Length}",x+150,y+17,54,15,active?Ochre:Green,false,false,true);
-            Meter(x+13,y+34,190,t.Progress,t.Next==null?Ochre:active?Mint:Green,active);
-            hits.Add((bounds,()=>honourChoice=pos,"Wertung "+t.Track.Key));
+            // Wertungen sind eine Auswahl: gemeinsame Optionsfläche mit Messingkontur für die gewählte.
+            var ink=Face(FaceRole.Option,new(x,y,216,50),"Wertung "+t.Track.Key,()=>honourChoice=pos,active,radius:11);
+            T(t.Track.Name,x+13,y+17,138,16,ink,false,true);
+            T($"{t.Earned} / {t.Tiers.Length}",x+150,y+17,54,15,active?Ochre:Mint,false,false,true);
+            Meter(x+13,y+34,190,t.Progress,t.Next==null?Ochre:Mint,true);
         }
         var chosen=tracks[honourChoice];
         Box(1002,236,438,498,Pine,18);
