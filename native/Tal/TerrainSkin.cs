@@ -46,7 +46,7 @@ public partial class Landscape
             float patch=smoothstep(.17,.83,density+.12*(tuft.g-grain.g));
             float wear=smoothstep(.04,.68,edge.r+.72*edge.b+.78*edge.g);
             // Moss, straw and young blades grow through a common root layer.
-            vec3 turf=mix(vec3(.158,.241,.115),vec3(.351,.443,.183),patch);
+            vec3 turf=mix(vec3(.129,.222,.102),vec3(.328,.424,.154),patch);
             float dry=smoothstep(.56,.79,density+.17*(drift.g-.3)+climate.x*.113);
             turf=mix(turf,vec3(.47,.392,.192),dry*.44);
             turf*=mix(vec3(1.),vec3(1.11,.98,.91),climate.x);
@@ -79,14 +79,30 @@ public partial class Landscape
             float blend=smoothstep(.35,.75,density+.32*(tuft.r-.5)+.17*(grain.b-.36));
             blend*=1.-.68*wear;
             vec2 warp=vec2(drift.x-drift.y,tuft.g-.47)*.174;
-            vec2 uv=p*.393+offset*.123+warp;
-            vec2 uv2=vec2(-p.y,p.x)*.539+offset*.108-warp.yx;
+            vec2 uv=p*.434+offset*.044+warp;
+            vec2 uv2=vec2(-p.y,p.x)*.629+offset*.042-warp.yx;
             vec3 a=texture(sod_colour,uv).rgb;
             vec3 b=texture(meadow_colour,uv2).rgb;
             vec3 fibres_rgb=mix(a*vec3(2.32,2.64,4.1),b*vec3(1.69,1.94,2.85),blend);
             float nearby=1.-smoothstep(29.,102.,d);
+            // The same photographed blades as the base colour, at a
+            // shorter scale and with a shallow view-dependent parallax.
+            float close=1.-smoothstep(3.+bp_detail,10.+6.*bp_detail,d);
+            vec2 straw=texture(fibres,p*.212+warp*.13).gb;
+            vec3 cut=vec3(0.);
+            if(detail>0&&close>.001){
+                vec3 ray=(INV_VIEW_MATRIX*vec4(VIEW,0.)).xyz;
+                vec2 flow=p*.841+warp.yx*.57+ray.xz*(.031*(straw.x-straw.y));
+                cut=texture(sod_colour,flow).rgb;
+            }
             vec3 root=mix(vec3(dot(fibres_rgb,vec3(.26,.64,.1))),fibres_rgb,.43);
             turf*=mix(vec3(1.),clamp(root,vec3(.16),vec3(2.1)),.61+.25*nearby);
+            float tips=smoothstep(.15,.83,straw.x+.32*straw.y);
+            float undergrowth=close*(1.-wear)*(1.-frost)*zone.b;
+            if(detail>0){
+                float relief=clamp(dot(cut,vec3(.78,1.53,.39)),.31,1.43);
+                turf*=mix(vec3(1.),vec3(.81,.8,.713)+vec3(.44,.49,.58)*(relief-.33)+.125*tips,undergrowth);
+            }
             turf=mix(turf,vec3(.54,.591,.612)*(.91+.16*grain.g+.088*root.g),frost*.9);
             // Break the turf into islands of worn clay beside well-used paths,
             // bed shoulders and thresholds. Keep the grain fixed in metres.
@@ -107,7 +123,8 @@ public partial class Landscape
                 if(detail>2){
                     slope+=(texture(sod_normal,uv*3.1).rg-.5)*.25;
                 }
-                slope*=nearby*(.62-.33*frost);
+                slope*=nearby*(.646-.33*frost);
+                slope+=(straw-.357)*(.28*undergrowth);
             }
             // A dry covered bed interrupts the film even when the meadow
             // outside still reflects the sky. A watered bed darkens its own rim.

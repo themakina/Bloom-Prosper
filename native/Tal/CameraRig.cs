@@ -44,7 +44,7 @@ public partial class WorldView
         float best=float.PositiveInfinity;
         float length=square?24:inn?16:13.6f;
         Focus(Locate(b)+new Vector3(0,0,square?1.64f:.33f).Rotated(Vector3.Up,turn),length);
-        facadeHeight=square?1.72f:inn?3.43f:2.16f;
+        facadeHeight=square?1.72f:inn?3.43f:b.Kind is "wood" or "apple"?3.27f:2.16f;
         var aim=OnGround(Target)+Vector3.Up*facadeHeight;
         var blockers=new List<Aabb>();
         foreach(var (id,entry) in view){
@@ -156,7 +156,7 @@ public partial class WorldView
         // Roof clearance is a constraint on the eye only. It never writes back into
         // the desired orbit or pans the farm sideways when passing a chimney.
         foreach(var site in v.S.Sites){
-            if(!site.Solid)continue;
+            if(!site.Solid||site.Kind is "wood" or "apple")continue;
             // A greenhouse faded for inspection no longer forces the camera
             // above its ridge. The other roofs still constrain the orbit.
             if(site.Id==closeBed&&site.Kind=="glass"&&radius<8.5f&&
@@ -192,6 +192,7 @@ public partial class WorldView
         Eye.Position=eye;
         land.CullMeadow(eye);
         Eye.LookAt(aim);
+        RenderingServer.GlobalShaderParameterSet("bp_focus",new Vector4(aim.X,aim.Y,aim.Z,eye.DistanceTo(aim)));
         RevealPlayer(v,eye,dt,instant);
     }
 

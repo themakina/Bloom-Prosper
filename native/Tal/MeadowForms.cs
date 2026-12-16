@@ -169,10 +169,10 @@ public partial class Landscape
             int count=margin?6:10+form%4;
             for(int i=0;i<count;i++){
                 float a=i*turn+Next(-.29f,.29f),phase=Next(0,.99f);
-                var foot=Radial(a)*((margin?.044f:.076f)*Sqrt(i))-Up*(margin?.012f:.009f);
+                var foot=Radial(a)*((margin?.044f:.096f)*Sqrt(i))-Up*(margin?.012f:.009f);
                 var ink=new Color((i+form)%4==0?"97a750":form%2==0?"708f41":"628847");
                 var hue=Tint(ink,Next(.74f,1.09f));
-                float h=Next(.079f,.207f)*(i==1?1.32f:1);
+                float h=Next(.081f,.228f)*(i==1?1.32f:1);
                 int blades=3+(i+form)%3;
                 for(int j=0;j<blades;j++){
                     var dir=Radial(j*turn+a*.67f);
@@ -189,6 +189,27 @@ public partial class Landscape
                         var seed=p+d*(form%2==0?.005f:.007f+.003f*j)+Up*Next(.012f,.026f);
                         Blade(p,d*(seed-p).Dot(d),seed.Y-p.Y,.004f,husk,j%2==0,false,phase);
                     }
+                }
+            }
+            // A low, irregular second cohort links the taller tussocks. These
+            // fine blades only belong to the closest index buffer. Giving
+            // each form its own stream preserves all established roots.
+            if(!margin){
+                var shortBlades=new Random(6517+form*733);
+                for(int i=0;i<38;i++){
+                    float a=turn*i+.72f*shortBlades.NextSingle();
+                    var root=Radial(a)*(.416f*Sqrt(shortBlades.NextSingle()))-Up*.007f;
+                    var dir=Radial(6.28f*shortBlades.NextSingle());
+                    var side=dir.Cross(Up)*(.0038f+.0067f*shortBlades.NextSingle());
+                    float h=.041f+.069f*shortBlades.NextSingle();
+                    float t=shortBlades.NextSingle();
+                    var tip=root+Up*h+dir*(h*(.35f+t*.42f));
+                    var n=(Up*.63f-dir).Normalized();
+                    var green=new Color("426933").Lerp(new Color("91a548"),t);
+                    int k=m.Add(root-side,n,Tint(green,.42f,t));
+                    m.Add(root+side,n,Tint(green,.53f,t));
+                    m.Add(tip,(Up-dir*.54f).Normalized(),Tint(green,1.21f,t));
+                    m.Face(k,k+1,k+2);
                 }
             }
             for(int i=0;i<(margin?1:2+form%3);i++)

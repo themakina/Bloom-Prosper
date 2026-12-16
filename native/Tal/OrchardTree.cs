@@ -82,6 +82,7 @@ public static partial class OrchardTree
         material=new ShaderMaterial { Shader=canopyShader??=new Shader { Code=Canopy } };
         WindField.Bind(material);
         TreeFinish.Bind(material);
+        material.SetShaderParameter("vascular",Venation.Atlas());
         material.SetShaderParameter("girth",Math.Clamp(rings,0,14)*.029f);
         material.SetShaderParameter("load_bend",fruit*.015f);
         material.SetShaderParameter("season",season);
@@ -94,6 +95,8 @@ public static partial class OrchardTree
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
         """+WindField.Code+"\n"+TreeFinish.Code+"\n"+FruitFinish.Water+"""
+        uniform sampler2D vascular : filter_linear_mipmap_anisotropic, repeat_disable;
+        varying vec3 local_axis;
         uniform float girth;
         uniform float load_bend;
         uniform int season;
@@ -102,6 +105,7 @@ public static partial class OrchardTree
         varying float leaf_u;
         varying vec3 local;
         void vertex(){
+            local_axis=NORMAL;
             if(season==-1)VERTEX+=NORMAL*girth*UV.x;
             local=VERTEX;
             vec3 tree=MODEL_MATRIX[3].xyz;
@@ -137,8 +141,8 @@ public static partial class OrchardTree
             // under inspection remains visible. No per-tree per-frame scripts.
             vec3 eye=MAIN_CAM_INV_VIEW_MATRIX[3].xyz;
             vec3 forward=-MAIN_CAM_INV_VIEW_MATRIX[2].xyz;
-            float focus=max(eye.y,0.)/max(-forward.y,.02);
-            float selected=length((eye+forward*focus-tree).xz);
+            float focus=bp_focus.w;
+            float selected=distance(bp_focus.xz,tree.xz);
             vec3 offset=world-eye;
             float depth=max(dot(forward,offset),0.);
             float target_gap=focus-depth;
@@ -148,6 +152,14 @@ public static partial class OrchardTree
             coverage=min(1.-hide,smoothstep(.25,1.13,length(offset)));
             if(season>=0){
                 float leaf_age=fract(UV.x*13.17);
+                float light=smoothstep(.31,2.77,length(local.xz)+.26*local.y);
+                COLOR.rgb*=mix(vec3(.48,.53,.49),vec3(1.04,1.08,.97),light);
+                COLOR.rgb*=vec3(.78+.18*leaf_age,.89+.12*leaf_age,.91+.19*leaf_age);
+                NORMAL.xz+=.057*(move+branch*.38)*leaf_u;
+                NORMAL=normalize(NORMAL);
+                // Shed whole leaves and clear foliage by twig, not by
+                // alternating pixels in the middle of the sight line.
+                coverage=smoothstep(.86*leaf_age,.14+.86*leaf_age,coverage);
                 coverage*=smoothstep(leaf_age*.91,.09+leaf_age*.91,phase.x);
             }
             if(season==-2)coverage*=phase.z;
@@ -166,20 +178,26 @@ public static partial class OrchardTree
             bool fruit=season<0 && UV.y>1.5;
             float rough=fruit?.39:season<0?.84:.77;
             if(season==-1){
-                vec3 grain=bark(local,VIEW_MATRIX[1].xyz,NORMAL,rough);
+                vec3 grain=bark(local,normalize(local_axis),VERTEX,NORMAL,rough);
                 ink*=OUTPUT_IS_SRGB?grain:grain*grain;
             }
             if(season>=0) {
-                float vein=pow(max(1.-abs(UV.y),0.),9.);
-                float rib=sin(36.*local.y+64.*local.z+24.*local.x+abs(UV.y)*4.);
-                ink*=.96+.19*vein+.057*rib;
-                float bow=leaf_u*6.2-abs(UV.y)*(.74+.41*leaf_u);
-                float riblet=(1.-smoothstep(.0,.13,abs(fract(bow)-.5)))*(1.-smoothstep(.18,.51,fwidth(bow)));
+                float closeup=detail_weight(length(VERTEX));
+                float rim=abs(UV.y);
+                vec2 leaf=vec2(.5+UV.y*.486,.013+.974*leaf_u);
+                float key=floor(fract(UV.x*17.159)*4.);
+                vec2 sheet=vec2(mod(key,2.),floor(.5*key));
+                vec4 v=texture(vascular,(sheet+leaf)*.5);
+                float teeth=.042+.035*sin(leaf_u*113.+UV.y*5.+key);
+                if(rim>1.-teeth*closeup*(1.-smoothstep(.04,.19,fwidth(rim))))discard;
+                float vein=max(.44*pow(max(1.-rim,0.),9.),v.r)*closeup;
+                NORMAL=surface_normal(VERTEX,NORMAL,leaf,v.gb*2.-1.,(FRONT_FACING?.58:-.58)*closeup);
                 float sky=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
                 float sun=max(0.,dot(-NORMAL,mat3(VIEW_MATRIX)*bp_light.xyz))*bp_light.w;
-                ink*=.94+.08*sky+.13*riblet+.16*sun;
-                BACKLIGHT=ink*(.18+.16*sun)*(1.-.33*vein);
-                ink+=vec3(.043,.061,.019)*pow(1.-clamp(abs(dot(VIEW,NORMAL)),0.,1.),3.);
+                ink*=.81+.16*sky+.17*sun+.29*vein+closeup*(v.a-.5)*.24;
+                BACKLIGHT=ink*(.16+.31*sun)*(1.-.56*vein);
+                ink+=ink*.155*pow(1.-clamp(abs(dot(VIEW,NORMAL)),0.,1.),3.);
+                rough=.645+.117*v.r;
             }
             if(fruit&&length(VERTEX)<10.){
                 float spots=sin(local.x*821.+local.z*603.)*cos(local.y*953.-local.z*517.);
@@ -233,7 +251,7 @@ public static partial class OrchardTree
             arrays[(int)Mesh.ArrayType.Index]=indices.ToArray();
             var mesh=new ArrayMesh();
             using var lods=new Godot.Collections.Dictionary();
-            if(indices.Count>far.Count && far.Count>0)lods[.017f]=far.ToArray();
+            if(indices.Count>far.Count && far.Count>0)lods[.011f]=far.ToArray();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,lods);
             return mesh;
         }
@@ -296,8 +314,9 @@ sealed class Nursery
                 float a=i*Tau/sides;
                 var dir=tangent*Cos(a)+bitangent*Sin(a);
                 float hue=shading*Range(.78f,1.08f);
-                int v=wood.Add(from+dir*r,dir,Light(bark,hue,from.Y*.025f),r);
-                wood.Add(to+dir*end,dir,Light(bark,hue*.95f,to.Y*.025f),end);
+                float ridge=1+.088f*Sin(a*5+from.Y*1.13f)+.037f*Sin(a*9+to.X);
+                int v=wood.Add(from+dir*(r*ridge),dir,Light(bark,hue,from.Y*.025f),r);
+                wood.Add(to+dir*(end*ridge),dir,Light(bark,hue*.95f,to.Y*.025f),end);
                 int next=i==sides-1?start:v+2;
                 wood.Face(v,v+1,next+1,detail);wood.Face(v,next+1,next,detail);
             }
@@ -337,19 +356,19 @@ sealed class Nursery
             var lateral=ray.Cross(Up).Normalized();
             var normal=(Up*.79f+outward*.52f+lateral*Range(-.49f,.49f)).Normalized();
             float size=ray.Length();
-            var width=lateral*size*(birch?.39f:.26f);
+            var width=lateral*size*(birch?.344f:.253f);
             var fold=Up*Range(.012f,.056f);
             float tilt=Sin(73.31f*start.Y+18.19f*start.Z);
-            float shade=.74f+.22f*Math.Clamp(start.Y*.23f,0,1)+.09f*normal.Y;
+            float shade=.67f+.24f*Math.Clamp(start.Y*.23f,0,1)+.09f*normal.Y;
             // Keep the petiole pivot and the broadest part of the blade in
             // both index buffers. Recess the midrib between rolled shoulders.
             int leaf=leaves.Add(start,normal,Light(tint,.54f*shade,0),warmth);
             for(int i=1;i<=3;i++){
                 float t=.244f*i;
                 float spread=birch?(i==1?1.17f:i==2?.82f:.49f):i==1?.76f:i==2?1:.73f;
-                var centre=start+ray*t+fold*Sin(PI*t);
+                var centre=start+ray*t+fold*(.79f*Sin(PI*t))+lateral*(.084f*size*tilt*Sin(PI*t));
                 var side=width*spread+Up*(size*.074f*tilt*(2*t-.44f));
-                var roll=fold*(i==2?.35f:.23f);
+                var roll=fold*(i==2?.28f:.19f)+Up*(tilt*.027f*size*Cos(13*t));
                 var vein=Light(tint,(.87f+.37f*t)*shade,t);
                 int v=leaves.Add(centre+side+roll,(normal-lateral*.34f).Normalized(),Light(tint,(.69f+.47f*t)*shade,t),warmth,1);
                 leaves.Add(centre,normal,vein,warmth);
@@ -373,14 +392,14 @@ sealed class Nursery
             var outward=(tip-basePoint).Normalized();
             Branch(basePoint,tip,.013f,.004f,3);
             float shade=Range(.78f,1.15f)*(.95f+.12f*outward.Y);
-            int blades=10+(int)(4.95f*Abs(Sin(13*tip.Y+11*tip.X)));
+            int blades=12+(int)(5.95f*Abs(Sin(13*tip.Y+11*tip.X)));
             for(int i=0;i<blades;i++){
                 float t=.1f+.9f*i/(blades-1);
                 float a=i*Golden+warmth*Tau;
                 var side=Radial(a);
                 var start=basePoint.Lerp(tip,t);
-                var ray=side*Range(.154f,.318f)+outward*.093f+Up*Range(birch?-.239f:-.127f,.142f);
-                ray*=1.09f+.17f*Sin(3.43f*i+warmth*Tau);
+                var ray=side*Range(.123f,.248f)+outward*.073f+Up*Range(birch?-.192f:-.098f,.116f);
+                ray*=1.05f+.185f*Sin(3.43f*i+warmth*Tau);
                 Leaf(start,ray,(outward+side*.4f).Normalized(),Light(green,shade*Range(.81f,1.11f)),warmth);
             }
             if(rng.NextSingle()<.61f){
@@ -462,7 +481,7 @@ sealed class Nursery
                     stems[i]=stem;
                     for(int j=0;j<12;j++){
                         var start=end.Lerp(stem,(j+.3f)/12);
-                        var ray=Radial(j*Golden)*.273f+Up*.113f;
+                        var ray=Radial(j*Golden)*.216f+Up*.093f;
                         Leaf(start,ray,outward,green,.51f);
                     }
                 }

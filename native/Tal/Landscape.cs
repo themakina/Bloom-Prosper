@@ -166,7 +166,13 @@ public partial class Landscape : Node3D
                 // Shared root phase bends a stem together with its attached
                 // seeds. Vary neighbouring blades even on repeated meshes.
                 float growth=fract(5.173*COLOR.a+2.331*toss);
-                if(!petals)VERTEX.y*=.77+.46*growth;
+                if(!petals){
+                    VERTEX.y*=.67+.61*growth;
+                    // Independent, coherent lean per root. Colour.a encodes
+                    // the tuft, including the stalk supporting its seed.
+                    vec2 lean=vec2(sin(29.3*growth),cos(31.7*growth));
+                    VERTEX.xz+=lean*(.147*max(VERTEX.y,0.));
+                }
                 float height=max(0.,VERTEX.y);
                 vec2 flow=breeze(p,petals?.085:.015,zone.r);
                 float gust=length(flow);
@@ -189,8 +195,9 @@ public partial class Landscape : Node3D
                     c*=mix(vec3(1.,.96,.84),vec3(1.,.74,.22),smoothstep(.05,.4,hue));
                     c=mix(c,vec3(.61,.55,1.),smoothstep(.58,.93,-hue));
                 }
-                shade=c*(.846+.038*gust+.055*toss)*(1.-.23*climate.w);
-                shade*=mix(.61,1.,smoothstep(.0,.131,height));
+                shade=c*(.822+.047*gust+.058*toss)*(1.-.23*climate.w);
+                shade*=mix(.572,1.08,smoothstep(.0,.135,height));
+                if(!petals)shade*=mix(vec3(.82,.92,.78),vec3(1.09,1.07,.91),growth);
                 dewdrop=smoothstep(.08,.255,height)*smoothstep(.52,.96,growth);
             }
         }
@@ -198,7 +205,7 @@ public partial class Landscape : Node3D
             vec3 up=VIEW_MATRIX[1].xyz;
             vec3 face=dot(NORMAL,up)<0.?-NORMAL:NORMAL;
             NORMAL=normalize(face+up*.48);
-            BACKLIGHT=shade*(.31+.21*dewdrop);
+            BACKLIGHT=shade*(.21+.215*dewdrop);
             EMISSION=OUTPUT_IS_SRGB?shade*.09:shade*shade*.033;
             ALBEDO=OUTPUT_IS_SRGB?shade:pow(max(shade,vec3(0.)),vec3(2.2));
             float film=clamp(max(climate.w,bp_weather.y)*(1.-climate.z),0.,1.);
@@ -304,9 +311,11 @@ public partial class Landscape : Node3D
         varying vec3 local;
         varying vec3 pigment;
         varying float coverage;
+        varying vec3 local_axis;
         varying float foliage_density;
         void vertex(){
             local = VERTEX;
+            local_axis=NORMAL;
             vec3 tree = MODEL_MATRIX[3].xyz;
             float hue = sin(tree.x*5.31+tree.z*7.7);
             pigment=vec3(1.+hue*.14,1.+hue*.083,1.-hue*.115);
@@ -331,7 +340,7 @@ public partial class Landscape : Node3D
                 vec3 forward=-MAIN_CAM_INV_VIEW_MATRIX[2].xyz;
                 vec3 offset=p-eye;
                 float depth=max(dot(forward,offset),0.);
-                float target=max(eye.y,0.)/max(-forward.y,.02);
+                float target=bp_focus.w;
                 float lateral=length(offset-depth*forward);
                 float along=1.-smoothstep(target-3.,target,depth);
                 float centre=1.-smoothstep(1.85+.071*depth,2.52+.103*depth,lateral);
@@ -356,15 +365,15 @@ public partial class Landscape : Node3D
                 if(!evergreen){
                     vec3 spray=texture(twigs,uv*.482+coarse.rg*.016,-.28).rgb;
                     float canopy_lod=1.-smoothstep(29.,95.,length(VERTEX));
-                    silhouette=mix(field,.57*field+.43*spray.r,canopy_lod);
+                    silhouette=mix(field,.43*field+.57*spray.r,canopy_lod);
                     c*=1.+canopy_lod*(.48*(spray.g-.48)+.24*(spray.b-.42));
                 }
                 if(silhouette<.397+bare) discard;
-                c*=pigment*(.48+.71*field+.33*(n.b-coarse.g));
+                c*=vec3(.751,.89,.82)*pigment*(.39+.81*field+.343*(n.b-coarse.g));
                 c=mix(c,vec3(.615,.635,.643),climate.z*smoothstep(.45,.87,field)*.82);
                 NORMAL=normalize(NORMAL + (VIEW_MATRIX*vec4(n.r-.5,n.g-.4,n.b-.4,0.)).xyz*1.18);
             } else if(foliage){
-                c*=bark(local,VIEW_MATRIX[1].xyz,NORMAL,rough);
+                c*=bark(local,normalize(local_axis),VERTEX,NORMAL,rough);
             } else {
                 c=mix(c,c*vec3(1.26,.86,.72),climate.y);
                 c=mix(c,vec3(.557,.496,.377),climate.z*.72);
@@ -751,12 +760,12 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
                 float chance=flowers?Ramp(.47f,.78f,drift*.61f+habitat*.39f)*.64f
                     :.23f+.71f*Ramp(.21f,.66f,habitat*.43f+drift*.57f);
                 if(Hash(x,z,seed+33)>chance)continue;
-                float size=.59f+.61f*Hash(x,z,seed+19);
+                float size=.63f+.57f*Hash(x,z,seed+19);
                 float height=(.61f+.43f*drift+.67f*habitat)*size;
                 if(!flowers)height*=band>=2?.71f:.94f;
                 var at=new Vector3(x+Hash(x,z,seed+18),0,z+Hash(x,z,seed+6));
                 var rot=new Basis(Up,Hash(x,z,seed+8)*Tau).Scaled(new(size,height,size));
-                float margin=(flowers?.49f:.41f)*size;
+                float margin=(flowers?.49f:.518f)*size;
                 int left=(int)Floor(at.X-margin),right=(int)Floor(at.X+margin);
                 int top=(int)Floor(at.Z-margin),bottom=(int)Floor(at.Z+margin);
                 clumps.Add(new(Index(left,top),Index(right,top),Index(left,bottom),
