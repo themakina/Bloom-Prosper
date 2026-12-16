@@ -137,7 +137,7 @@ public partial class Main
         foreach(string key in new[]{"pea","compost"}){
             var bay=h.Bay(key);PressObject(bay.Shelf,1.08f);yield return 0;
             Hit("Einpacken");Drain();yield return 0;
-            Must(V.InCart(key)==1&&World.Centre.Facing(key)==V.OnShelf(key)&&V.Player.At==bay.Access,"Regalbestand "+key);
+            Must(V.InCart(key)==1&&World.Centre.Facing(key)==V.OnDisplay(key)&&V.Player.At==bay.Access,"Regalbestand "+key);
         }
         Hit("Rückgabe");Drain();yield return 0;
         Must(World.Centre.InTrolley==1&&V.OnShelf("compost")==16,"Rückgabe");

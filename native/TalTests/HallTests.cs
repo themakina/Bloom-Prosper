@@ -41,6 +41,7 @@ static class HallTests
         SeedPlans();
         MarketTours();
         ResumePurchase();
+        SeasonalRange();
         MixedBasket();
         FullAssortment();
         var reference=Valley.Create(83);
@@ -234,6 +235,40 @@ static class HallTests
         Drain(v);Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));Accept(v.FetchItem("pea",2));Drain(v);
         Check(v.PlanSeed("pea",0,15) is {Free:11,Basket:2,Missing:2} d2&&d2.Target.Single()==new BasketLine("pea",4),"Wageninhalt");
         Console.WriteLine($"OK SAATBEDARF · {n} Vergleiche · {crops.Count} Kulturen, 4 Pflanzmuster, Rabatte, Packungen, Fracht, Reservierung");
+    }
+    // BP-065.12 · Topfpflanzen und Gehölze wechseln mit der Pflanzzeit. Bezahlte Ware und der Wageninhalt bleiben.
+    static Valley Autumn(){
+        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=500;
+        while(v.F.Season<2||v.F.Date<7)Accept(v.Finish());
+        return Reload(v);
+    }
+    static void SeasonalRange(){
+        string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;
+        Check(Valley.OfferSeasons(SupplyKind.Saatgut).Length==4&&Valley.OfferSeasons(SupplyKind.Bauteile).Length==4&&
+              !Valley.OfferSeasons(SupplyKind.Kräuter).Contains(3)&&!Valley.OfferSeasons(SupplyKind.Obstbäume).Contains(1),"Sortimentsplan");
+        var v=Autumn();
+        Check(v.F.Season==2&&v.InSeason(herb)&&v.InSeason("sort.discovery")&&v.OnDisplay(herb)==v.OnShelf(herb),"Herbstsortiment");
+        var paid=v.QuoteBasket([new(herb,1),new("pea",1)]);
+        Accept(v.Checkout(paid));Accept(v.Finish());v=Reload(v);
+        string off=v.SeasonBlock(herb);
+        Check(v.F.Season==3&&!v.InSeason(herb)&&v.InSeason("sort.discovery")&&v.InSeason("pea")&&v.OnDisplay(herb)==0&&v.OnShelf(herb)>0&&
+              off.Contains("Winter")&&off.Contains("Frühling")&&v.QuoteBasket([new(herb,1)]).Block!=""&&
+              v.PendingPurchase!.Lines.Any(l=>l.Key==herb),"Winter entzieht bezahlte Ware");
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);
+        Check(v.PendingPurchase==null&&v.InStore(herb)==1,"Bezahlte Topfpflanze geliefert");
+        v=Autumn();
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));Accept(v.FetchItem(herb,1));Drain(v);
+        Check(v.InCart(herb)==1,"Wagen im Herbst");
+        Accept(v.Finish());v=Reload(v);
+        var take=v.FetchItem(herb,1);
+        Check(v.F.Season==3&&v.InCart(herb)==1&&!take.Ok&&take.Message==v.SeasonBlock(herb)&&
+              v.TillQuote().Block==""&&v.QuoteBasket([new(herb,2)]).Block==v.SeasonBlock(herb),"Wageninhalt bleibt, Regal geschlossen");
+        Accept(v.SaveBasket([new(herb,2),new("pea",1)]));
+        var tour=v.PlanShopping(split:true);
+        Check(tour.Gaps.Single() is {Reason:ShoppingBarrier.Season,Held:1,Selected:0,Open:1}&&tour.Picks.Single().Key=="pea","Rundgang ohne Saisonware");
+        Walk(v,v.Hall.Checkout);Accept(v.PayAtTill(v.TillQuote()));
+        Check(v.PendingPurchase!.Lines.Single() is {Units:1}&&v.PendingPurchase.Lines[0].Key==herb,"Wagen bezahlt");
+        Console.WriteLine($"OK SAISONSORTIMENT · {Valley.RangeGoods[herb].Name} im Winter nicht im Regal · bezahlte Ware und Wageninhalt bleiben · Rundgang meldet den Saisongrund");
     }
     static void MixedBasket(){
         var v=Valley.Create(263);

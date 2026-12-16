@@ -206,7 +206,7 @@ internal partial class CentreView:Node3D
         revision=v.Revision;
         List<BasketLine> reserve=[];
         foreach(var (key,view) in stock){
-            int count=v.OnShelf(key),shown=Math.Min(count,view.Multimesh.InstanceCount);
+            int count=v.OnDisplay(key),shown=Math.Min(count,view.Multimesh.InstanceCount);
             view.Multimesh.VisibleInstanceCount=shown;
             if(count>shown)reserve.Add(new(key,count-shown));
         }

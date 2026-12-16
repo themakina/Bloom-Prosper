@@ -83,6 +83,22 @@ public sealed partial class Valley
         yield return new("lamp","Leuchtenbausatz",SupplyKind.Bauteile,3600,6800,12,2,"Hofleuchte · beim Einzelbau automatisch verwenden");
     }
     RetailLedger Retail()=>S.Retail??=new(){Since=F.Day};
+    // The garden centre follows the planting season with its plant range. Seed, supplies, technology and
+    // building parts stay on sale all year. Paid goods and packs already in the cart are never withdrawn.
+    public static int[] OfferSeasons(SupplyKind kind)=>kind switch{
+        SupplyKind.Kräuter or SupplyKind.Blütenstauden or SupplyKind.Kübelpflanzen=>[0,1,2],
+        SupplyKind.Obstbäume or SupplyKind.Gehölze or SupplyKind.Sträucher=>[0,2,3],
+        _=>[0,1,2,3]
+    };
+    // What the hall shows on the rack. Off-season stock waits in the back room and is restocked as usual.
+    public int OnDisplay(string key)=>InSeason(key)?OnShelf(key):0;
+    public bool InSeason(string key)=>OfferSeasons(RangeGoods[key].Kind).Contains(F.Season);
+    public string SeasonBlock(string key){
+        if(InSeason(key))return "";
+        var seasons=OfferSeasons(RangeGoods[key].Kind);
+        int next=Enumerable.Range(1,3).Select(i=>(F.Season+i)%4).First(seasons.Contains);
+        return $"{RangeGoods[key].Name} · im {Data.Book.Seasons[F.Season]} nicht im Sortiment. Wieder ab {Data.Book.Seasons[next]}.";
+    }
     public CollectOrder? PendingPurchase=>S.Retail?.Order;
     public int OnShelf(string key){
         var stock=S.Retail?.Shelves.GetValueOrDefault(key);
@@ -143,6 +159,7 @@ public sealed partial class Valley
         string? reason=PendingPurchase!=null?"Erst die bezahlte Bestellung abholen.":null;
         foreach(var l in lines){
             var key=l.Key;var product=RangeGoods[key];
+            if(l.Units>(held?InCart(key):0))reason??=SeasonBlock(key) is {Length:>0} off?off:null;
             if(OnShelf(key)+(held?InCart(key):0)<l.Units)reason??=$"{product.Name} · nur {OnShelf(key)} am Markt. Nachschub am Morgen.";
             var room=ReceivingSpace(product,jars);
             if(l.Units>room.Units)reason??=room.Message;

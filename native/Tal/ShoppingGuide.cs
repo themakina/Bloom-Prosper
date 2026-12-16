@@ -84,7 +84,7 @@ public partial class Hud
                 "Ändert die gespeicherte Reihenfolge. Die nächste Teilmenge berücksichtigt diesen Artikel zuerst.":
                 "Der Artikel steht bereits an erster Stelle.");
         }else Button(Left,499,Span,37,"Baustelle ansehen",()=>App.Inspect(cartTarget,true),size:16);
-        if(reason is ShoppingBarrier.Stock or ShoppingBarrier.Owned or ShoppingBarrier.Queue)
+        if(reason is ShoppingBarrier.Stock or ShoppingBarrier.Owned or ShoppingBarrier.Queue or ShoppingBarrier.Season)
             T($"Am Hof  {V.InStore(gap.Key)} Stück",Left,564,167,16,Green);
         else Button(Left,545,167,37,"Regal ansehen",()=>ShowBay(gap.Key),size:15);
         Button(Left+177,545,170,37,cartTarget==0?"Liste ändern":"Wagen wechseln",()=>{
