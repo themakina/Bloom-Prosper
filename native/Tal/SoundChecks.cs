@@ -202,7 +202,8 @@ public partial class Main
     // tone away, and with it nearly all birdsong. Each entry is the distance to the set level in decibels.
     IEnumerable<int> PlacedTones(float[] arrived)
     {
-        const int rate=44100;
+        // At the mixer's own rate nothing is converted on the way, so the tones arrive exactly.
+        int rate=(int)AudioServer.GetMixRate();
         const float volume=-28;
         var perch=Audio.GetNode<AudioStreamPlayer3D>("Ruf0");
         var eye=GetViewport().GetCamera3D();
