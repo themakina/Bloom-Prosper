@@ -2,7 +2,7 @@
 
 ## Aktuelles 3D-Spiel
 
-**Entwicklungsstand 0.2.0.31** · Ältere Höfe ohne Trockenverlauf und Nachfrage starten ohne rückwirkende Zuschläge. Das optionale Trockenbuch enthält Grundwasser, Knappheit, Verbrauch und Vertrauen pro Haushalt. Das Gedächtnis von Bloom Intelligence hält die Tageswahl und ihre einmalige Korrektur fest. Ein laufender Direktverkauf behält die gewählte Menge, den Käufer, die reservierten Chargen und den zugesagten Stückpreis. Bei neuen Direktzusagen speichern beide Seiten den Gebotsfaktor. Das Laden prüft Übereinstimmung, Preisgrenze, Etat und Vorratsplatz. Ältere Zusagen ohne Faktor erhalten keine zusätzlichen Spielräume für Knappheit und Vertrauen.
+**Version 1.0.0.0** · Ältere Höfe ohne Trockenverlauf und Nachfrage starten ohne rückwirkende Zuschläge. Das optionale Trockenbuch enthält Grundwasser, Knappheit, Verbrauch und Vertrauen pro Haushalt. Das Gedächtnis von Bloom Intelligence hält die Tageswahl und ihre einmalige Korrektur fest. Ein laufender Direktverkauf behält die gewählte Menge, den Käufer, die reservierten Chargen und den zugesagten Stückpreis. Bei neuen Direktzusagen speichern beide Seiten den Gebotsfaktor. Das Laden prüft Übereinstimmung, Preisgrenze, Etat und Vorratsplatz. Ältere Zusagen ohne Faktor erhalten keine zusätzlichen Spielräume für Knappheit und Vertrauen.
 
 Wechselt die Trockenstufe bei gesunkenem Grundwasser, hält das Trockenbuch die Stufe der Morgenfüllung bis zum nächsten Tageswechsel fest. Bezahlte Lieferliter bleiben beim Umschalten und Laden erhalten. Eine laufende Bestellungsvorschau ist keine Buchung.
 

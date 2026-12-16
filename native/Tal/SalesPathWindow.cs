@@ -59,7 +59,7 @@ public partial class Hud
             pathPage=n;selectedPath=n*perPage;boxPage=0;
         });
         if(sameGoods!=null||availablePaths.Length!=0)
-            Button(513,312,250,36,sameGoods==null?"Nur diese Ladung":"Alle Ladungen",()=>{
+            SwitchButton(513,312,250,36,sameGoods==null?"Nur diese Ladung":"Alle Ladungen",()=>{
                 sameGoods=sameGoods==null?availablePaths[selectedPath]:null;FilterPaths();
             },sameGoods!=null,size:17,control:"Ladung eingrenzen");
         if(fitting is {} suggestion){
@@ -68,10 +68,10 @@ public partial class Hud
             Hint($"{cargo} gibt es bei {timeLimit} Min. und mindestens {minimumUnits} Stück keine passende Übergabe.",x,467,635,Fade,20,30);
             int y=567;
             if(suggestion.MoreTime is {} t){
-                Button(x,y,512,48,$"Zeit auf {t} Min. erhöhen",()=>{timeLimit=t;FilterPaths();},true,control:"Zeit anpassen");y+=58;
+                Button(x,y,512,48,$"Zeit auf {t} Min. erhöhen",()=>{timeLimit=t;FilterPaths();},false,control:"Zeit anpassen");y+=58;
             }
             if(suggestion.FewerUnits is {} n){
-                Button(x,y,512,48,$"Mindestmenge auf {n} Stück senken",()=>{minimumUnits=n;FilterPaths();},true,control:"Menge anpassen");y+=58;
+                Button(x,y,512,48,$"Mindestmenge auf {n} Stück senken",()=>{minimumUnits=n;FilterPaths();},false,control:"Menge anpassen");y+=58;
             }
             Button(x,707,512,48,"Beide Grenzen zurücksetzen",()=>{minimumUnits=1;timeLimit=longest;FilterPaths();});
             Box(899,368,529,386,Pine,17);
@@ -94,8 +94,7 @@ public partial class Hud
             var r=availablePaths[pos];
             bool pick=pos==selectedPath;
             var rect=new Rect2(x,y,width,50);
-            Box(x,y,width,50,pick?Pine:Hot(rect)?Mint:new("e7eee6"),11);
-            if(pick)Box(x,y+6,5,38,Ochre,2);
+            RowCard(rect,"Absatzweg "+pos,()=>{selectedPath=pos;boxPage=0;},pick);
             Color fg=pick?Milk:Ink;
             T(Outlet(r),187,y+15,247,17,fg,false,true);
             T(BuyerChain(r),187,y+35,249,15,pick?Sub:Fade);
@@ -104,7 +103,6 @@ public partial class Hud
             T(Measures.Show((decimal)r.Metres,Unit.Metre),576,y+25,100,17,fg,false,false,true);
             T(r.Required+" Min.",684,y+25,95,17,fg,false,false,true);
             T(Euro.Show(r.Value),783,y+25,136,19,pick?Ochre:Green,false,true,true);
-            hits.Add((rect,()=>{selectedPath=pos;boxPage=0;},"Absatzweg "+pos));
         }
         Hint(sameGoods!=null?"Gleiche Ladung vergleicht dieselben Chargen und Mengen. Die Reihenfolge der Übergaben darf abweichen.":dayOffers.Note,x,752,width,Fade,16,20);
         PathContents(availablePaths[selectedPath]);

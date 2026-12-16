@@ -29,7 +29,7 @@ public partial class Hud
     }
     void StudyWindow(){
         Modal(123,51,1354,766,"Hofbuch    /    Tag "+F.Day+"    /    Beobachtungen","Beetvergleich");
-        Button(568,94,189,45,"Neuer Versuch",()=>OpenStudies(true),activeStudy<0,size:17);
+        ChoiceButton(568,94,189,45,"Neuer Versuch",()=>OpenStudies(true),activeStudy<0,size:17);
         if(studies.Length>0)Choice("trial.list",773,99,406,runNames,activeStudy,n=>{activeStudy=n;endStudy=showInputs=false;},"Laufende Vergleiche und die letzten 24 abgeschlossenen Versuche.");
         Button(1192,94,159,45,"Hofbuch",()=>OpenReview(0),size:17);
         if(activeStudy<0)NewStudy();else ShowTrial(studies[activeStudy]);
@@ -140,7 +140,7 @@ public partial class Hud
         if(trial.Completed)Button(977,720,446,47,"Kosten vergleichen",()=>showInputs=true,true);
         if(trial.Running)Button(716,720,240,47,"Beide auf Karte",()=>CompareOnMap(trial),
             blocked:(V.By(trial.A.Id)!=null&&V.By(trial.B.Id)!=null)?null:"Mindestens eines der beiden Beete existiert nicht mehr.",primary:true,size:17);
-        if(trial.Running)Button(977,720,446,47,endStudy?"Ja, Vergleich beenden":"Beobachtung beenden",()=>{
+        if(trial.Running)RiskButton(977,720,446,47,endStudy?"Ja, Vergleich beenden":"Beobachtung beenden",()=>{
             if(!endStudy){endStudy=true;return;}
             if(App.Act(V.EndTrial(trial.Number)))OpenStudies();
         },endStudy);

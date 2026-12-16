@@ -66,8 +66,8 @@ public partial class Hud
         var plan=V.PlanRest(day,App.WakeMinute);
         Modal(274,85,1052,720,$"{S.Name}    /    Tag {F.Day}    /    {Clock(F.Minutes)} Uhr","Ausruhen");
         T("Aufstehen",309,231,173,23,Ink,false,true);
-        Button(515,207,155,47,"Heute",()=>App.Tomorrow=false,!App.Tomorrow);
-        Button(682,207,160,47,"Morgen",()=>App.Tomorrow=true,App.Tomorrow);
+        ChoiceButton(515,207,155,47,"Heute",()=>App.Tomorrow=false,!App.Tomorrow);
+        ChoiceButton(682,207,160,47,"Morgen",()=>App.Tomorrow=true,App.Tomorrow);
         Box(309,270,533,83,Pine,15);
         T(Clock(App.WakeMinute),330,311,203,42,Milk,false,true);
         T(plan==null?"Zeitraum prüfen":Period(plan.Sleep)+" Ruhe",511,297,303,19,Ochre,false,false,true);
@@ -102,7 +102,7 @@ public partial class Hud
         Button(917,666,372,44,$"Trinken   ·   1 l von {Litres(S.Water.Well)} im Brunnen",()=>App.Provision("drink"),
             blocked:(!busy&&S.Water.Well>=1&&S.Body.Thirst>=1)?null:busy?"Warte bis zum Arbeitsende.":S.Body.Thirst<1?"Du hast keinen Durst.":"Im Brunnen fehlt ein Liter Wasser.",control:"Trinken");
         if(forecast.Items.Length>0||forecast.Demand>0||forecast.Denied>0)
-            Button(917,719,372,44,"Nachtvorschau im Hofbuch",()=>OpenReview(2,true),due>0,control:"Nachtvorschau");
+            NoticeButton(917,719,372,44,"Nachtvorschau im Hofbuch",()=>OpenReview(2,true),due>0,control:"Nachtvorschau");
         else T("Essen und Trinken sind eigene Aufträge.",917,743,375,16,Fade);
     }
 

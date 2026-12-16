@@ -216,6 +216,7 @@
 080 083 086|Client|native/Tal|ValleyPulse
 085 132|Clienttest|native/Tal|MindChecks
 080 083 091|Clienttest|native/Tal|MindDeskChecks
+081 080 083 091|Clienttest|native/Tal|MindLiveChecks
 082 080 081 083 084 085|Kerntest|native/TalTests|IntelligenceTests ReasoningTests WorldMindTests
 080 081 083 086 091|Kerntest|native/TalTests|WorldDecisionTests RealModelTests
 101|Kerntest|native/TalTests|ShowGarden
@@ -261,3 +262,5 @@
 071 069 122 025|Kerntest|native/TalTests|EnterpriseTests
 071 069|Client|native/Tal|EnterpriseWindow
 071 069|Clienttest|native/Tal|EnterpriseChecks
+105 130 131 133 142|Client|native/Tal|Faces
+105 141 142|Clienttest|native/Tal|FaceChecks

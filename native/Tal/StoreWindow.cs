@@ -1,4 +1,5 @@
 using Bloom;
+using Godot;
 namespace Tal;
 
 public partial class Hud
@@ -22,7 +23,9 @@ public partial class Hud
         if(key!=""&&V.PendingPurchase==null)SetLine(key,storeQty);
         else RefreshCart();
     }
+    decimal quotedMoney=-1;
     void RefreshCart(){
+        quotedMoney=F.Money;
         checkout=V.PendingPurchase!=null?null:deliverySite>0?V.QuoteForSite(deliverySite,shoppingList,orderReserve):V.QuoteBasket(shoppingList);
         haul=V.EstimateHaul(checkout,staffPickup);
     }
@@ -41,15 +44,18 @@ public partial class Hud
         var order=V.PendingPurchase;
         var active=order?.Carrier>=0;
         var paid=order!=null;
+        // Das Angebot folgt der Kasse, damit Sperre, Kosten und Ausweg am Auslöser stimmen.
+        if(quotedMoney!=F.Money){quotedMoney=F.Money;RefreshCart();}
         Modal(90,50,1420,800,$"{S.Village}     /     Dorfplatz     /     {Euro.Show(F.Money)}",paid?"Transport & Ausgabe":deliverySite>0?"Material für Baustelle "+deliverySite:"Garten & Hof   ·   Fachmarkt");
-        Button(616,85,166,42,"Lieferplan",()=>supplyBoard=!supplyBoard,supplyBoard,size:16,control:"Lieferplan",
+        // Der Lieferplan ist eine zweite Ansicht des Katalogs und deshalb ein Umschalter wie „Am Hof“.
+        SwitchButton(616,85,166,42,"Lieferplan",()=>supplyBoard=!supplyBoard,supplyBoard,size:16,control:"Lieferplan",
             advice:"Wer beliefert welche Abteilung, wie lange dauert es und was ist unterwegs?");
-        Button(799,85,166,42,"Am Hof",()=>{storedOnly=!storedOnly;storePage=0;},storedOnly,size:16,control:"Auf Lager");
+        SwitchButton(799,85,166,42,"Am Hof",()=>{storedOnly=!storedOnly;storePage=0;},storedOnly,size:16,control:"Auf Lager");
         Button(982,85,191,42,"Zum Regal   ↗",()=>{
             if(!paid&&deliverySite==0&&!App.Act(V.SaveBasket(shoppingList)))return;
             shopping=false;BeginVisit();cartTarget=deliverySite;tourPhase=false;guideTour=false;EnterHall(product,deliverySite);
         },size:16,advice:deliverySite==0?"Merkt deine Liste und zeigt das Regal in der Welt. Nimmt nichts aus dem Regal.":"Sieh dir das Regal zu deinem Bauprojekt an.");
-        Button(1189,85,191,42,"Handel & Vorräte",()=>shopping=false,size:16);
+        CancelButton(1189,85,191,42,"Handel & Vorräte",()=>shopping=false,size:16);
         if(supplyBoard){
             SupplyBoardView();
             StoreReceipt(order,active,key=>{supplyBoard=false;Select(key);});
@@ -58,8 +64,8 @@ public partial class Hud
         SearchField("retail.search",125,171,234,storeSearch,s=>{storeSearch=s;storePage=0;},"Artikel oder Verwendung");
         Choice("retail.section",368,171,202,aisles,storeGroup,n=>{storeGroup=n;storePage=0;},"Artikel nach Einsatzbereich auswählen.");
         Choice("retail.order",580,171,164,["Name","Preis ↑","Preis ↓","Bestand","Zuletzt"],storeOrder,n=>{storeOrder=n;storePage=0;},"Produktliste sortieren.");
-        Button(754,171,131,38,"Favoriten",()=>{starsOnly=!starsOnly;storePage=0;},starsOnly,size:16);
-        Button(896,171,131,38,"Auf Liste",()=>{listedOnly=!listedOnly;storePage=0;},listedOnly,size:16);
+        SwitchButton(754,171,131,38,"Favoriten",()=>{starsOnly=!starsOnly;storePage=0;},starsOnly,size:16);
+        SwitchButton(896,171,131,38,"Auf Liste",()=>{listedOnly=!listedOnly;storePage=0;},listedOnly,size:16);
         var terms=DiscoverySearch.Prepare(storeSearch);
         bool Star(string key)=>S.Retail?.Stars.Contains(key)==true;
         var found=Valley.RangeGoods.Values.Where(p=>
@@ -85,20 +91,21 @@ public partial class Hud
         int y=267;
         foreach(var p in matches.Skip(storePage*rows).Take(rows)){
             bool selected=p.Key==product;
-            Button(125,y,480,56,"",()=>Select(p.Key),selected,control:"Artikel "+p.Key);
-            var col=selected?Milk:Ink;
+            // Zeilen einer Liste: flach, die Auswahl trägt Fläche und Messingmarke.
+            if(y>267)DrawLine(new(137,y-4),new(593,y-4),new Color(Edge,.34f),1);
+            var col=RowFace(new(125,y,480,56),"Artikel "+p.Key,()=>Select(p.Key),selected);
             Icon(ProductIcon(p),152,y+27,36);
             T((Star(p.Key)?"●  ":"")+p.Name,182,y+18,172,16,col,false,true);
-            T(p.Kind.ToString(),182,y+39,172,14,selected?Sub:Fade);
+            T(p.Kind.ToString(),182,y+39,172,14,Sub);
             T($"{(V.InSeason(p.Key)?V.OnShelf(p.Key):"–")}    /    {V.InStore(p.Key)}",365,y+28,127,17,col);
             T(Euro.Show(V.ShelfPrice(p.Key,1)),488,y+28,105,17,col,false,false,true);
             y+=64;
         }
         if(matches.Length==0)Hint("Keine passenden Artikel. Entferne einen Filter oder wähle eine andere Abteilung.",132,301,411,Fade,19);
-        Button(125,731,87,41,"Zurück",()=>storePage--,
+        PageButton(125,731,87,41,"Zurück",()=>storePage--,
             blocked:(storePage>0)?null:"Du bist am Anfang der Liste.",size:16);
         T($"{storePage+1} / {pages}    ·    {matches.Length} Artikel",217,752,284,17,Ink,true);
-        Button(510,731,95,41,"Weiter",()=>storePage++,
+        PageButton(510,731,95,41,"Weiter",()=>storePage++,
             blocked:(storePage+1<pages)?null:"Es gibt keine weiteren Einträge.",size:16);
         var item=Valley.RangeGoods[product];
         Box(630,232,396,466,Pine,19);
@@ -117,9 +124,16 @@ public partial class Hud
         decimal price=V.ShelfPrice(product,storeQty);
         decimal saved=V.ShelfPrice(product,1)*storeQty-price;
         T($"{Euro.Show(price)}   ·   "+(saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),654,520,352,17,Milk);
-        bool replace=shoppingList.Any(l=>l.Key==product);
-        Button(654,550,346,45,replace?"Menge übernehmen":"Auf die Einkaufsliste",()=>SetLine(product,storeQty),
-            blocked:(!paid)?null:"Hole zuerst die bezahlte Bestellung ab.",primary:true,dark:true,size:17,control:"Auf die Liste");
+        int listed=shoppingList.Find(l=>l.Key==product)?.Units??0;
+        bool replace=listed>0;
+        // Eine Haupthandlung je Zustand: Solange Artikel oder Menge noch nicht auf der Liste
+        // stehen, ist es das Übernehmen. Stimmt die Liste, ist es das Bezahlen rechts.
+        unlisted=!paid&&listed!=storeQty;
+        // Steht die gewählte Menge schon auf der Liste, zeigt die Schaltfläche das als erledigt.
+        if(!paid&&!unlisted)DoneButton(654,550,346,45,$"✓   {listed} Stück auf der Liste","Diese Menge steht bereits auf der Liste. Ändere die Stückzahl, um sie zu übernehmen.",17,"Auf die Liste");
+        else FaceButton(unlisted?FaceRole.Primary:FaceRole.Secondary,new(654,550,346,45),replace?"Menge übernehmen":"Auf die Einkaufsliste",()=>SetLine(product,storeQty),
+            false,!paid,17,"Auf die Liste",paid?"Hole zuerst die bezahlte Bestellung ab.":
+            replace?"Übernimmt die gewählte Stückzahl auf die Liste. Kein Kauf.":"Setzt den Artikel auf die Liste. Kein Kauf und keine Reservierung.");
         Button(654,609,182,41,Star(product)?"Favorit lösen":"Favorit merken",()=>App.Act(V.StarProduct(product)),false,true,true,16,"Artikel merken");
         Button(846,609,154,41,"Entfernen",()=>SetLine(product,0),
             blocked:(replace&&!paid)?null:paid?"Der Einkauf ist bereits bezahlt.":"Der Artikel steht nicht auf der Liste.",dark:true,size:16,control:"Artikel entfernen");
@@ -127,9 +141,37 @@ public partial class Hud
         SupplyLink(product,650,693,354,true);
         if(deliverySite==0)Button(630,731,204,41,"Liste speichern",()=>App.Act(V.SaveBasket(shoppingList)),false,!paid,size:16,advice:paid?"Schließe die Lieferung zuerst ab.":"Merkt die Liste im Hof. Kein Kauf und keine Reservierung.");
         else Button(630,731,204,41,"Zum Bauplan",()=>App.Inspect(deliverySite,true),size:16,advice:"Die persönliche Liste bleibt unverändert.");
-        Button(847,731,179,41,"Liste leeren",()=>{shoppingList.Clear();basketPage=0;RefreshCart();},
+        RiskButton(847,731,179,41,"Liste leeren",()=>{shoppingList.Clear();basketPage=0;RefreshCart();},
             blocked:(!paid&&shoppingList.Count>0)?null:paid?"Der Einkauf ist bereits bezahlt.":"Deine Einkaufsliste ist leer.",size:16);
         StoreReceipt(order,active,Select);
+    }
+    // Kurzangaben am Auslöser „Direkt bestellen“ aus dem geprüften Angebot und der Kasse.
+    bool unlisted;
+    SupplyOffer? payFor;
+    decimal payMoney;
+    ActionBrief payBrief;
+    ActionBrief PayBrief(SupplyOffer q){
+        if(ReferenceEquals(payFor,q)&&payMoney==F.Money)return payBrief;
+        payFor=q;payMoney=F.Money;
+        int units=0;
+        foreach(var l in q.Lines)units+=l.Units;
+        bool empty=q.Lines.Length==0,poor=F.Money<q.Cost,blocked=q.Block!="";
+        string? way=null;
+        if(empty)way="Links einen Artikel wählen und auf die Einkaufsliste setzen.";
+        else if(blocked){
+            var scarce=q.Lines.FirstOrDefault(l=>V.InSeason(l.Key)&&V.OnShelf(l.Key)<l.Units);
+            // Der Ausweg nennt den echten Liefertermin des Händlers statt einer festen Zeit.
+            way=scarce!=null?($"{Valley.RangeGoods[scarce.Key].Name} auf {V.OnShelf(scarce.Key)} Stück senken. "+V.RestockNote(scarce.Key)).TrimEnd():
+                poor?"Menge verringern oder zuerst Ernte über „Handel & Vorräte“ verkaufen.":
+                "Den genannten Artikel anpassen oder von der Liste nehmen.";
+        }
+        return payBrief=new(
+            For:empty?null:$"{q.Lines.Length} Artikel   ·   {units} Stück   ·   "+V.JourneyName(q.Leg,q.Yard),
+            Cost:empty?null:Euro.Show(q.Cost)+(poor?"   ·   Kasse "+Euro.Show(F.Money):"   ·   danach "+Euro.Show(F.Money-q.Cost)),
+            Effect:blocked?null:"Ware wartet bezahlt im Markt. Abholung folgt separat.",
+            // Die Sperre nennt den Fehlbetrag bereits. Eine eigene Zeile bleibt für den Fall ohne Sperrtext.
+            Needs:poor&&!empty&&!blocked?$"Es fehlen {Euro.Show(q.Cost-F.Money)}":null,
+            Block:blocked?q.Block:null,Way:way);
     }
     // BP-065.03 · The delivery board: who supplies which department, how long it takes and what is on the road.
     internal string[] SupplyBoardLines()=>[..V.SupplyBoard().Select(r=>$"{r.Supplier.Name} · {r.Supplier.Range} · {r.Status} · {SupplyBoardNext(r)}")];
@@ -147,8 +189,8 @@ public partial class Hud
         int y=262;
         foreach(var row in V.SupplyBoard()){
             var from=row.Supplier;
-            Button(125,y,901,52,"",()=>{supplyBoard=false;storeGroup=(int)from.Kinds[0]+1;storePage=0;},control:"Lieferant "+from.Key,
-                advice:$"Zeigt die Abteilung {from.Kinds[0]} im Katalog.");
+            RowCard(new(125,y,901,52),"Lieferant "+from.Key,()=>{supplyBoard=false;storeGroup=(int)from.Kinds[0]+1;storePage=0;},
+                tip:$"Zeigt die Abteilung {from.Kinds[0]} im Katalog.");
             T(from.Name,145,y+26,200,17,Ink,false,true);
             T(from.Range,352,y+26,280,15,Fade);
             T(row.Status,640,y+26,196,16,row.Gap!=null||row.Snow?Rust:Green);
@@ -180,9 +222,10 @@ public partial class Hud
             blocked:(basketPage+1<pages)?null:"Es gibt keine weiteren Einträge.");
         int y=225;
         foreach(var l in receipt.Skip(4*basketPage).Take(4)){
-            Button(1060,y,390,37,"",()=>select(l.Key),control:"Position "+l.Key);
-            T($"{l.Units} × {Valley.RangeGoods[l.Key].Name}",1070,y+19,250,16,Ink);
-            T(Euro.Show(l.Price),1311,y+19,128,16,Ink,false,true,true);
+            if(y>225)DrawLine(new(1068,y-3),new(1442,y-3),new Color(Edge,.34f),1);
+            var ink=RowFace(new(1060,y,390,37),"Position "+l.Key,()=>select(l.Key),l.Key==product);
+            T($"{l.Units} × {Valley.RangeGoods[l.Key].Name}",1074,y+19,246,16,ink);
+            T(Euro.Show(l.Price),1311,y+19,128,16,ink,false,true,true);
             y+=42;
         }
         if(receipt.Length==0)Hint("Wähle links einen Artikel aus und setze ihn mit der gewünschten Stückzahl auf deine Liste.",1062,258,379,Fade,18,24);
@@ -196,11 +239,12 @@ public partial class Hud
             T(person.Name+"   /   "+Valley.Label(person.Jobs[0].Tool),1061,472,389,18,Ink);
             Hint(order.OnBoard>0?"Beim Stoppen wird die aktuelle Ladung noch bis ans Haus gebracht.":"Ein Stopp lässt die Ware bezahlt am Markt.",1061,523,385,Fade,17,23);
             Button(1061,613,388,45,"Tour verfolgen",()=>{App.Open("");View.Track(person);},true);
-            Button(1061,676,388,45,"Weitere Wege stoppen",()=>{V.Cancel(person==V.Helper);App.Act(Bloom.Result.Yes(V.Message));RefreshCart();},control:"Einkauf stoppen");
+            CancelButton(1061,676,388,45,"Weitere Wege stoppen",()=>{V.Cancel(person==V.Helper);App.Act(Bloom.Result.Yes(V.Message));RefreshCart();},control:"Einkauf stoppen",
+                advice:order.OnBoard>0?"Die aktuelle Ladung kommt noch ans Haus. Der Rest bleibt bezahlt am Markt.":"Die Ware bleibt bezahlt am Markt. Du kannst die Abholung später neu starten.");
             return;
         }
-        Button(1061,447,182,41,"Selbst abholen",()=>{staffPickup=false;RefreshCart();},!staffPickup,size:16);
-        Button(1254,447,195,41,"Mira beauftragen",()=>{staffPickup=true;RefreshCart();},staffPickup,size:16);
+        ChoiceButton(1061,447,182,41,"Selbst abholen",()=>{staffPickup=false;RefreshCart();},!staffPickup,size:16);
+        ChoiceButton(1254,447,195,41,"Mira beauftragen",()=>{staffPickup=true;RefreshCart();},staffPickup,size:16);
         string capacity=route.Capacity switch{Valley.HandLimit=>"Hand",Valley.BasketLimit=>"Korb",_=>"Schubkarre"};
         T($"{capacity}    ·    {route.Capacity} Stück   /   {route.Kg} kg   /   {route.Litres} l",1061,516,391,16,Ink);
         if(route.Loads.Length>0){
@@ -208,33 +252,42 @@ public partial class Hud
             var load=route.Loads[0];
             T($"Erste Ladung   {load.Units} Stück   ·   {Metric(load.Grams/1000d)} kg",1061,574,390,16,Ink);
         }
-        string message=!paid&&checkout!.Block!=""?checkout.Block:route.Block!=""?route.Block:
-            !paid?$"Danach {Euro.Show(F.Money-checkout!.Cost)}. Die Ware wartet bezahlt im Markt.":
-            staffPickup?$"Noch {4-S.Trips} Wege in Miras Schicht. Rest bleibt im Markt.":"Erst nach Entladung am Ziel ist die Ware nutzbar.";
-        Hint(message,1061,612,386,Ink,17,22);
         if(!paid){
-            if(deliverySite==0)Button(1061,665,388,40,"Liste speichern & Route ansehen",()=>{
+            // Am Auslöser: Kosten und Rest in der Kasse, Wirkung, Sperre und der konkrete Ausweg.
+            var brief=PayBrief(checkout!);
+            Brief("Fachmarkt bezahlen",brief);
+            // Bis zu sechs Zeilen stehen frei über den beiden Schaltflächen.
+            BriefLines(brief with{For=null},1061,602,388,15,18);
+            if(deliverySite==0)Button(1061,716,388,40,"Liste speichern & Route ansehen",()=>{
                 if(!App.Act(V.SaveBasket(shoppingList)))return;
                 ProjectTour(0,false);
-            },true,shoppingList.Count>0,size:17,control:"Einkaufsroute",
+            },false,shoppingList.Count>0,size:17,control:"Einkaufsroute",
                 advice:shoppingList.Count==0?"Lege zuerst Artikel auf die Liste.":"Liste sichern, im Markt selbst abholen und erst an der Kasse zahlen.");
-            else T(orderReserve>0?$"Rücklage für den Materialkauf   ·   {Euro.Show(orderReserve)}":"Für den Regalweg im Bauplan „Marktroute“ wählen.",1061,684,388,15,Fade);
-            Button(1061,714,388,46,"Direkt bestellen   ·   "+Euro.Show(checkout!.Cost),()=>{
+            else T(orderReserve>0?$"Rücklage für den Materialkauf   ·   {Euro.Show(orderReserve)}":"Für den Regalweg im Bauplan „Marktroute“ wählen.",1061,736,388,15,Fade);
+            FaceButton(unlisted?FaceRole.Secondary:FaceRole.Confirm,new(1061,764,388,46),"Direkt bestellen   ·   "+Euro.Show(checkout!.Cost),()=>{
                 if(App.Act(V.Checkout(checkout),true)){if(App.Sound)App.Audio.Delivery();RefreshCart();}
-            },true,checkout.Block=="",size:18,control:"Fachmarkt bezahlen",advice:checkout.Block!=""?checkout.Block:"Du bezahlst jetzt. Abholung und Transport folgen separat.");
+            },false,checkout.Block=="",18,"Fachmarkt bezahlen",checkout.Block!=""?checkout.Block:"Du bezahlst jetzt. Abholung und Transport folgen separat.");
         }else if(staffPickup&&!V.Shift){
-            Button(1061,688,388,48,"Mira buchen   ·   "+Euro.Show(Valley.ShiftCost),()=>{
+            Hint(route.Block!=""?route.Block:$"Noch {4-S.Trips} Wege in Miras Schicht. Rest bleibt im Markt.",1061,612,386,Ink,17,22);
+            bool afford=F.Money>=Valley.ShiftCost;
+            Brief("Schicht buchen",new(For:"Mira · heute bis zu vier Marktwege",
+                Cost:Euro.Show(Valley.ShiftCost)+(afford?"   ·   danach "+Euro.Show(F.Money-Valley.ShiftCost):""),
+                Needs:afford?null:$"Kasse {Euro.Show(F.Money)}   ·   es fehlen {Euro.Show(Valley.ShiftCost-F.Money)}",
+                Way:afford?null:"Selbst abholen kostet nichts. Oder zuerst Ernte verkaufen."));
+            ConfirmButton(1061,688,388,48,"Mira buchen   ·   "+Euro.Show(Valley.ShiftCost),()=>{
                 if(App.Act(V.Hire(),true))RefreshCart();
             },
-                blocked:(F.Money>=Valley.ShiftCost)?null:$"Es fehlen {Bloom.Euro.Show(Valley.ShiftCost-F.Money)}. Prüfe die Hofkasse.",primary:true,control:"Schicht buchen");
+                blocked:afford?null:$"Es fehlen {Bloom.Euro.Show(Valley.ShiftCost-F.Money)}. Prüfe die Hofkasse.",control:"Schicht buchen");
         }else{
-            if(route.Loads.Length>1)Button(1061,665,388,38,oneLoad?"Nur eine Fahrt":"Alle möglichen Wege",()=>oneLoad=!oneLoad,false,true,size:16,control:"Teilabholung");
+            Hint(route.Block!=""?route.Block:staffPickup?$"Noch {4-S.Trips} Wege in Miras Schicht. Rest bleibt im Markt.":"Erst nach Entladung am Ziel ist die Ware nutzbar.",1061,612,386,Ink,17,22);
+            if(route.Loads.Length>1)SwitchButton(1061,665,388,38,"Nur eine Fahrt",()=>oneLoad=!oneLoad,oneLoad,size:16,control:"Teilabholung",
+                advice:oneLoad?"Es wird nur die erste Ladung geholt. Der Rest bleibt bezahlt am Markt.":"Alle Ladungen werden nacheinander geholt.");
             Button(1061,718,388,48,"Abholung starten",()=>{
                 if(App.Act(V.CollectGoods(staffPickup,!oneLoad),true)){
                     App.Open("");View.Track(staffPickup?V.Helper:V.Player);
                 }
             },true,route.Block=="",control:"Abholung starten",advice:route.Block!=""?route.Block:"Ware wird erst am Ziel nutzbar.");
         }
-        T(V.JourneyName(order?.Leg??checkout!.Leg,order?.Yard??checkout!.Yard),1061,796,385,15,Fade);
+        T(V.JourneyName(order?.Leg??checkout!.Leg,order?.Yard??checkout!.Yard),1061,paid?796:828,385,15,Fade);
     }
 }

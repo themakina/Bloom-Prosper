@@ -81,7 +81,7 @@ public partial class Hud
             T(row.Detail,151,top+40,779,16,Fade);
             for(int k=0;k<4;k++){
                 int level=k;
-                Button(949+123*k,top+8,115,40,scale[k],()=>{
+                ChoiceButton(949+123*k,top+8,115,40,scale[k],()=>{
                     if(chain){Set(options,level);return;}
                     Set(key switch{
                         NatureRule.Fallow=>options with{Fallow=level},NatureRule.Spread=>options with{Spread=level},
@@ -93,9 +93,9 @@ public partial class Hud
             }
         }
         T("Änderungen gelten sofort. Narben bleiben dokumentiert. Ausgeschaltete Erntefolgen mindern den Ertrag nicht.",142,729,1302,17,Green);
-        Button(142,765,296,49,"Entspannt   ·   alles aus",()=>Set(HabitatSettings.Relaxed,0),options==HabitatSettings.Relaxed&&dry==0,size:17);
-        Button(450,765,268,49,"Standard   ·   sichtbar",()=>Set(HabitatSettings.Natural,DryLedger.DefaultRule),options==HabitatSettings.Natural&&dry==DryLedger.DefaultRule,size:17);
-        Button(730,765,318,49,"Mit Folgen   ·   alles mittel",()=>Set(HabitatSettings.Active,2),options==HabitatSettings.Active&&dry==2,size:17);
+        ChoiceButton(142,765,296,49,"Entspannt   ·   alles aus",()=>Set(HabitatSettings.Relaxed,0),options==HabitatSettings.Relaxed&&dry==0,size:17);
+        ChoiceButton(450,765,268,49,"Standard   ·   sichtbar",()=>Set(HabitatSettings.Natural,DryLedger.DefaultRule),options==HabitatSettings.Natural&&dry==DryLedger.DefaultRule,size:17);
+        ChoiceButton(730,765,318,49,"Mit Folgen   ·   alles mittel",()=>Set(HabitatSettings.Active,2),options==HabitatSettings.Active&&dry==2,size:17);
         Button(1060,765,214,49,"Wirkungskette",()=>OpenChain(),size:17,advice:"Zeigt, wie Trockenheit auf Wasser, Ernte, Markt und Kundschaft wirkt.");
         Button(1286,765,168,49,"Zur Karte",()=>climateTab=0,size:17);
     }

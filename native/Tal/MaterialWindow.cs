@@ -9,8 +9,8 @@ public partial class Hud
     int sharePage;
     void MaterialShares(Site yard){
         Modal(90,54,1420,750,"Eigenbau   /   Gemeinsame Vorräte","Baustellen vergleichen");
-        Button(778,91,191,44,"Nächster Schritt",()=>justPhase=true,justPhase,control:"Schritt prüfen");
-        Button(981,91,162,44,"Gesamtbau",()=>justPhase=false,!justPhase);
+        ChoiceButton(778,91,191,44,"Nächster Schritt",()=>justPhase=true,justPhase,control:"Schritt prüfen");
+        ChoiceButton(981,91,162,44,"Gesamtbau",()=>justPhase=false,!justPhase);
         Button(1155,91,237,44,"Einzelbedarf",()=>shareView=false);
         T("Rücklage",126,209,120,18,Ink,false,true);
         bool valid=MeasureField("build.reserve",255,190,430,reserveCash,0,Math.Min(20_000_000m,F.Money),Unit.Euro,
@@ -46,10 +46,10 @@ public partial class Hud
         }
         string warning=plans.FirstOrDefault(p=>p.Plan.Block!="")?.Plan.Block??"";
         T(warning!=""?warning:"Entwürfe reservieren keine Teile. Bestätige jeden Einkauf und Transport einzeln.",126,669,1308,17,warning!=""?Rust:Green);
-        Button(121,711,190,50,"Vorherige",()=>sharePage--,enabled:sharePage>0);
+        PageButton(121,711,190,50,"Vorherige",()=>sharePage--,enabled:sharePage>0);
         T($"{sharePage+1} / {page+1}",326,736,83,18,Ink,true);
-        Button(417,711,190,50,"Weitere",()=>sharePage++,enabled:sharePage<page);
-        Button(984,711,476,50,"Baustelle "+yard.Id+" einzeln prüfen",()=>shareView=false,true);
+        PageButton(417,711,190,50,"Weitere",()=>sharePage++,enabled:sharePage<page);
+        Button(984,711,476,50,"Baustelle "+yard.Id+" einzeln prüfen",()=>shareView=false,false);
     }
     void OpenMaterials(int id){
         App.Open("shop");shopping=false;materialSite=id;reserveCash=0;shareView=false;sharePage=0;
@@ -63,8 +63,8 @@ public partial class Hud
         int id=yard.Id;
         var q=V.ConstructionPlan(yard);
         Modal(90,54,1420,750,$"Eigenbau   /   Baustelle {id}   /   {q.Name}","Material prüfen");
-        Button(778,91,191,44,"Nächster Schritt",()=>justPhase=true,justPhase,control:"Schritt prüfen");
-        Button(981,91,162,44,"Gesamtbau",()=>justPhase=false,!justPhase);
+        ChoiceButton(778,91,191,44,"Nächster Schritt",()=>justPhase=true,justPhase,control:"Schritt prüfen");
+        ChoiceButton(981,91,162,44,"Gesamtbau",()=>justPhase=false,!justPhase);
         Button(1155,91,237,44,"Zur Baustelle",()=>App.Inspect(id,true));
         Box(121,179,846,509,new("edf0e7"),16);
         T($"Als Nächstes   ·   {q.Phase}",143,212,571,23,Ink,false,true);
@@ -94,7 +94,7 @@ public partial class Hud
         }
         T("Stückzahlen für den gewählten Umfang",144,584,455,18,Ink,false,true);
         if(S.Sites.Any(b=>b.Kind=="yard"&&b.Owner==0&&b.Id!=id))
-            Button(624,560,311,42,"Baustellen vergleichen",()=>{shareView=true;sharePage=0;},true,size:17);
+            Button(624,560,311,42,"Baustellen vergleichen",()=>{shareView=true;sharePage=0;},false,size:17);
         Hint("Am Bau, im Zulauf und am Hof zählt nur, was noch gebraucht wird. Zulauf umfasst offene Lieferungen. Ware im Marktwagen ist noch unbezahlt. Erst vor Ort kannst du montieren.",144,620,794,Fade,17,22);
         T("Gesamter Zukauf",1011,366,218,18,Sub);
         T(Euro.Show(plan.Cost),1225,366,226,19,Milk,false,false,true);
@@ -115,14 +115,14 @@ public partial class Hud
         var move=V.QuoteTransfer(id,false,justPhase);
         bool canMove=move.Block==""&&!Walking;
         if(V.PendingPurchase!=null)
-            Button(122,712,268,51,"Transport ansehen",()=>{EnterHall();SelectHall(3);},true);
+            Button(122,712,268,51,"Transport ansehen",()=>{EnterHall();SelectHall(3);},false);
         else if(V.Cart is {Lines.Count:>0}||plan.Cost>0)
             Button(122,712,268,51,V.Cart is {Lines.Count:>0}?"Marktwagen prüfen":"Marktroute ansehen",
                 ()=>ProjectTour(id,justPhase),advice:"Eigener Regalweg mit separatem Wagenlimit. Die Rücklage gilt nur im Bestellentwurf.");
         else Button(122,712,268,51,"Zur Montage",()=>App.Inspect(id,true));
         Button(403,712,268,51,"Vom Hof bringen",()=>{
             if(App.Act(V.MoveParts(move,nextOnly:justPhase),true)){App.Open("");View.Track(V.Player);}
-        },canMove,canMove,control:"Material bringen",advice:Walking?"Laufende Arbeit abschließen.":move.Block!=""?move.Block:"Startet den Transport der fehlenden Teile aus dem Hauslager.");
+        },canMove&&!(valid&&plan.Draft>0),canMove,control:"Material bringen",advice:Walking?"Laufende Arbeit abschließen.":move.Block!=""?move.Block:"Startet den Transport der fehlenden Teile aus dem Hauslager.");
         Button(684,712,281,51,"Hofkasse prüfen",FromMaterials);
         Button(986,712,490,51,Walking?"Arbeitsplan ansehen":"Bauhilfe öffnen",()=>{
             if(Walking)App.Open("jobs");else Explain("construction");
