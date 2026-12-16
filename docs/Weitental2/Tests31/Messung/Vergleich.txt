@@ -1,0 +1,3 @@
+Historischer Nachweis aus Tests30 · kein erneuter Langzeitlauf für die Darstellung
+OK Messvergleich · 6 Orte · 24 Läufe · 2400 Bildzeiten · gleiche Kameras und Spielzustände je Ort
+OK Rückkehr · 24 Wechsel · gleiche Zustände und Node-Anzahlen je Ort · Prozessbytes am Start 575053824 614289408 609509376 620859392

@@ -1,0 +1,14 @@
+Windows x64 · 16.12.2026 · 770a043 · entpackte EXE
+Spieltest.ps1 -Grafik -Referenz29 · isolierter Suchpfad ohne SDK · vier getrennte Prozesse
+Sechs Liefer- und Lagertests erfolgreich.
+OK PAKETLAUFZEIT · CoreCLR, Kernbibliothek und Spiel aus Paketordner · .NET 8.0.34
+OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg
+OK WEITENTAL NEUSTART · Übergabe einmal · 43,26 €
+OK ALTGARTEN · Tag 74, 228 Orte, Pflege von 40 auf 52 %, 1,8 l Rest und Verlauf erneut geladen
+OK WEITENTAL ALTSTAND · 0.2.0.29 · Garten gepflegt und Marktauftrag einmal abgerechnet
+OpenGL API 3.3.0 NVIDIA 617.14 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
+OK TIEFENPUFFER · aktive Bildgröße, Glättung und Rückkehr zur nativen Auflösung
+OK BLOOM ATMOSPHERE · Trockener und feuchter Morgen, Schauer, Abtrocknen und Reif
+OK SPERLINGE · Hof, Hühnerstall und Gasthaus, Firstkontakt, Flug und Regenpause
+OK GRAFIK · 6 Profile · 30 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON
+Beide Funktionstests erfolgreich.

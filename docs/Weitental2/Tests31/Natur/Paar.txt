@@ -1,0 +1,5 @@
+Windows x64 · 16.12.2026 · 770a043 · entpackte EXE · RTX 3060 Laptop · GL Compatibility · Mittel · 1920 × 1080
+be486e7 → 770a043 · Tests30/Natur/Nachher.jsonl und Tests31/Natur/Nachher.jsonl · --tal-licht --tal-1080p --short · 12 Bilder pro Kamera
+Mittel 6.6 ms · P95 8.6 ms · 592 Aufrufe · bis 777 MiB RSS · → · 6.0 ms · P95 8.5 ms · 617 Aufrufe · bis 818 MiB RSS
+OK Paarvergleich · 6 gleiche Kameras, Umgebungen und Zustandsprüfsummen
+Kurze Stichprobe ohne Kontrolle von GPU-Takt und Treibercache. Keine Aussage zu Ultra+, zu anderen Geräten oder zur Dauerleistung.
