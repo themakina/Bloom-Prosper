@@ -339,3 +339,13 @@ bankspiel31|Tal/SeedBankWindow.cs|Tal/StartChecks.cs|Verbundspiel|OK SAATGUTBANK
 weg31|TalCore/Wegweiser.psv|TalTests/HallTests.cs|Verbundkern|OK WEGWEISER ·|Run
 anleitung31|Tal/DecisionGuide.cs|Tal/GuidanceChecks.cs|Verbundspiel|OK ANLEITUNGEN 3D ·|GuidanceChecks
 vorhalle31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Markenspiel|OK PERSONEN ·|AuditPerson
+zuchterbgang31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Erbgang ·|Heredity
+zuchtposten31|TalCore/GardenDiary.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Saatgutbank ·|SeedLots
+zuchtkreuzung31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Kreuzung ·|Crossing
+zuchtmerkmal31|TalCore/PlantResponse.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Merkmale ·|Effects
+zuchtpflege31|TalCore/Habitat.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Pflege ·|Care
+zuchtbuch31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Zuchtbuch ·|Book
+zuchtgeneration31|TalCore/SnapshotRules.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Generationen ·|Generations
+zuchtbank3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK ZUCHTBANK 3D ·|BreedingChecks
+zuchtkreuz3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK KREUZUNG 3D ·|BreedingChecks
+zuchtsorte3d31|Tal/Planner.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK HOFSORTE 3D ·|BreedingChecks

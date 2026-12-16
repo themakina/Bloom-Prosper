@@ -87,4 +87,6 @@ Am Ziel führt dich die Karte **Dein Hof läuft** zur Hofchronik, zu den Möglic
 
 Mit **F5** speicherst du. Vor dem Neuladen des aktiven Hofs mit **F9** fragt das Spiel nach. Sichere deinen Spielstand vor einem Versionswechsel und lies die Hinweise zur [jeweiligen Veröffentlichung](https://github.com/themakina/Bloom-Prosper/releases).
 
+**In Entwicklung auf main** kannst du aus Erbse und Buschbohne über mehrere Generationen [eine eigene Sorte züchten](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte).
+
 [Zurück zur Startseite](README.md) · [Alle Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/latest)
