@@ -1,17 +1,17 @@
 # Registerprüfung · 0.2.0.31 · 2026-12-16
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...a1a9cb7f2cf89fcce5c8727a061b1d87681f214c8a8676e0fa23291944012822) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/2c1fd5c5cb55baf13c00cfd0411752ce69d9c8e5efe0d6ebf8815ba9588874d7) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-0.2.0.31.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...520b70a3eef94e7580185c5e761e0120e6a17381dc76e9f89f779e87d11c8925) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/0ee9242d0d14f24e8aab6129e60150ffa8287aff72eab203b2ba489cc80ba76b) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-0.2.0.31.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 393 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 0.2.0.31 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 5558 |
+| Roslyn-Einträge | 4231 | 5561 |
 | Eigene Unterfunktions-IDs | 168 | 205 |
 | Themen mit eigener Untergliederung | 59 | 66 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · Verschiebung 2, geändert 281, neu 1327, verschoben und geändert 9, Überarbeitet 23. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · Verschiebung 2, geändert 281, neu 1330, verschoben und geändert 9, Überarbeitet 23. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,7 +19,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 525 | 80 | 123 / 133 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Hud | 396 / 526 | 80 | 123 / 133 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
 | Valley | 551 / 820 | 79 | 95 / 185 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 117 | 17 | 45 / 48 | [Tal.Main.HandleKey(InputEventKey)](native/Tal/Main.cs) |
 

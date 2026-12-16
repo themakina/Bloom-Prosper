@@ -6,7 +6,7 @@
 
 - **Quellcode.** Verwende den [aktuellen Stand von main](https://github.com/themakina/Bloom-Prosper/commits/main/). Das [Godot-Projekt](native/Tal/project.godot) nutzt [TalCore](native/TalCore) und [Bloom.Core](native/Core). Die [Architekturübersicht](ARCHITECTURE.md) führt zu den zuständigen Dateien.
 - **Spielbare Version.** [Windows-Download und Prüfsumme](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Änderungen je Version](CHANGELOG.md). Der Quell-Tag bezeichnet die freigegebenen Dateien. `main` kann bereits weitere Änderungen enthalten.
-- **Prüfstand 0.2.0.31.** Der [Verbundtest unter Windows](docs/Weitental2/Tests31/Verbund-Windows.txt) belegt Kern, Paketstart, Neustart, Grafikprofile und Übernahme aus 0.2.0.29. [Spielcode und frühere Windows- und Linux-Prüfungen](docs/Hofgarten/Pruefstand.json) sind getrennt zugeordnet. Der [öffentliche Download mit SHA-256](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) bleibt 0.2.0.30.
+- **Prüfstand 0.2.0.31.** Der [Verbundtest unter Windows](docs/Weitental2/Tests31/Verbund-Windows.txt) belegt Kern, Paketstart, Neustart, Grafikprofile und Übernahme aus 0.2.0.29. Danach wurden [Namensschilder am Fachmarkt](docs/Weitental2/Tests31/Marken-Windows.txt) im Windows-Client geprüft. [Spielcode und frühere Windows- und Linux-Prüfungen](docs/Hofgarten/Pruefstand.json) sind getrennt zugeordnet. Der [öffentliche Download mit SHA-256](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) bleibt 0.2.0.30.
 
 ## Wo weiterarbeiten?
 

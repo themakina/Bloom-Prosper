@@ -251,8 +251,8 @@ native/Tal/WindField.cs	Client	BP-103	22	–
 native/Tal/Windows.cs	Client	BP-139 BP-105	9	–
 native/Tal/WorkChecks.cs	Clienttest	BP-102	2	–
 native/Tal/WorkView.cs	Client	BP-102 BP-035	24	–
-native/Tal/WorldChecks.cs	Clienttest	BP-134 BP-021	13	–
-native/Tal/WorldMenu.cs	Client	BP-134 BP-133	22	–
+native/Tal/WorldChecks.cs	Clienttest	BP-134 BP-021	14	–
+native/Tal/WorldMenu.cs	Client	BP-134 BP-133	24	–
 native/Tal/WorldView.cs	Client	BP-101 BP-011	34	–
 native/Tal/export_presets.cfg	Konfiguration	BP-118	0	–
 native/Tal/project.godot	Konfiguration	BP-118	0	–

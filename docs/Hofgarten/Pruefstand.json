@@ -3,21 +3,14 @@
   "day": "2026-12-16",
   "previous": "0.2.0.30",
   "base": "85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c",
-  "code": "a1a9cb7f2cf89fcce5c8727a061b1d87681f214c8a8676e0fa23291944012822",
-  "results": "2c1fd5c5cb55baf13c00cfd0411752ce69d9c8e5efe0d6ebf8815ba9588874d7",
   "repo": "https://github.com/themakina/Bloom-Prosper",
   "report": "docs/Weitental2/Tests31/",
-  "platform": "Windows",
   "published": "0.2.0.30",
   "baseline": {
     "platform": "Windows",
     "code": "770a04324a9e741a8fe4e5e516e7c18d770cf50efb14be463f2f97e25ae2f1eb",
     "results": "6036e24b15b582f077f1aafe525c8428f5b0e12e343d12a4f33ad071e0c71ba0"
   },
-  "supplement": [
-    "Klang-Linux.txt",
-    "Verbund-Windows.txt"
-  ],
   "archives": [
     {
       "platform": "Linux",
@@ -32,13 +25,28 @@
         "Handgriffe-Linux.txt",
         "Wirkungskette-Linux.txt"
       ]
+    },
+    {
+      "platform": "Windows",
+      "code": "a1a9cb7f2cf89fcce5c8727a061b1d87681f214c8a8676e0fa23291944012822",
+      "results": "2c1fd5c5cb55baf13c00cfd0411752ce69d9c8e5efe0d6ebf8815ba9588874d7",
+      "supplement": [
+        "Klang-Linux.txt",
+        "Verbund-Windows.txt"
+      ],
+      "parallel": {
+        "Klang-Linux.txt": {
+          "platform": "Linux",
+          "code": "96dca9a13def54ca925b52830d683f31644a7aefc0e94f07a4deb8b45b241dca",
+          "results": "2d1b7c2da1ed9da51748586624d37b9148d7bdbe47875aad8665f2b8b526b7e3"
+        }
+      }
     }
   ],
-  "parallel": {
-    "Klang-Linux.txt": {
-      "platform": "Linux",
-      "code": "96dca9a13def54ca925b52830d683f31644a7aefc0e94f07a4deb8b45b241dca",
-      "results": "2d1b7c2da1ed9da51748586624d37b9148d7bdbe47875aad8665f2b8b526b7e3"
-    }
-  }
+  "platform": "Windows",
+  "code": "520b70a3eef94e7580185c5e761e0120e6a17381dc76e9f89f779e87d11c8925",
+  "results": "0ee9242d0d14f24e8aab6129e60150ffa8287aff72eab203b2ba489cc80ba76b",
+  "supplement": [
+    "Marken-Windows.txt"
+  ]
 }

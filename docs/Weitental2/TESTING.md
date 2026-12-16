@@ -10,6 +10,8 @@ Der [Windows-Verbundtest](Tests31/Verbund-Windows.txt) gehört zum [integrierten
 - **Entpacktes Spiel** · Der automatisierte Spielbeginn umfasst beide Lieferwege für Wasser, die Saatgutbank, den ersten Verkauf und die lokalen Entscheidungsmodule. Auf den Neustart folgt eine einzige Übergabe. Der Altstand aus 0.2.0.29 lässt sich fortsetzen. Die Grafikprobe lief in Compatibility mit sechs Profilen.
 - **Offen** · Die lokale KI wurde mit vorgegebenen Antworten und Ausfällen geprüft. Ein Lauf mit echten Modellgewichten, die Bedienung der Personalverwaltung, eine Hörprobe und die persönliche Spielabnahme fehlen.
 
+Nach dem Pakettest kamen die [Namensschilder am Fachmarkt](Tests31/Marken-Windows.txt) hinzu. Der Windows-Client prüfte mit OpenGL aus vier Blickrichtungen eine anklickbare Marke und drei reine Beschriftungen. Dieser Nachtrag wurde direkt im Projekt geprüft. Der Paketnachweis bleibt beim vorherigen Spielcode.
+
 Die folgenden Linux-Proben und der frühere Windows-Lauf behalten ihren jeweiligen Code-Stand im [Nachweisverzeichnis](../Hofgarten/Pruefstand.json).
 
 ## Windkarte und Ortsvergleich unter Linux

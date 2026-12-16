@@ -80,9 +80,9 @@ def rows(text):
         if line.strip() and not line.startswith('#'):
             yield line.split('|')
 
-LOG.update(Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
-PROBE_TYPES.update(Verbundkern='Kern', Verbundspiel='Spiel')
-EVIDENCE.update(Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
+LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
+PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel')
+EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
 
 def proof_map(root, text, strict=False):
     result={}
