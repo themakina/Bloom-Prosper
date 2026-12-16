@@ -384,6 +384,7 @@ public partial class WorldView : Node3D
             foreach(var (light,publicLamp,id) in streetLights) light.Visible=lit&&(publicLamp||v.S.Lights&&v.Connected(id));
             lastLit=lit;lastSwitch=v.S.Lights;lightsDirty=false;
         }
+        var pouring=Pouring(v);
         foreach(var a in v.S.People){
             var person=people[a.Id];
             person.Visible=(a!=v.Helper||v.HelperPresent)&&(a!=v.Player||!v.Sleeping)&&!v.Indoors(a);if(!person.Visible)continue;
@@ -432,7 +433,7 @@ public partial class WorldView : Node3D
             bool basket=guest is {Basket.Count:>0};
             if(a.Shopping!=null||basket)pose=a.Next==null?"holding":"carry";
             bool loaded=pose is "carry" or "load" or "sell" or "deliver" or "holding";
-            bool pushing=mine&&v.HasBarrow&&(loaded||gathering);
+            bool pushing=mine&&v.HasBarrow&&v.WheelHolder==null&&(loaded||gathering);
             person.gatherAtBed=gathering&&pose=="harvest";
             windMap.Touch(person.Position,.83f);
             if(pushing)windMap.Touch(person.Position+person.Basis.Z*.86f,1);
@@ -452,7 +453,7 @@ public partial class WorldView : Node3D
                     parked.Position=OnGround(Locate(v.Home)+new Vector3(-1.65f,.015f,2.38f));
                     parked.Rotation=new(0,Mathf.Pi/2,0);
                 }
-                parked.Visible=!pushing&&incoming==null;
+                parked.Visible=!pushing&&incoming==null&&v.WheelHolder==null;
             }
             bool digging=pose=="earth";
             if(digging)pose="hoe";
@@ -465,8 +466,9 @@ public partial class WorldView : Node3D
             person.Pose(clock,(float)a.Metres,pose,d>0?(float)(digging?a.Work/d%1:a.Work/d):0,gathering?v.F.Find(job!.Id)?.Crop??"":job?.K??"");
             if(mine&&!paused&&dt>0)
                 person.LeaveTracks(windMap,clock,v.S.Water.OpenGround>35||v.SnowCover>.13f);
-            if(mine)ShowPour(person,a.Action=="water"&&job is {Tool:"water"}?job.Id:0);
+            if(mine&&pouring==null)ShowPour(person,a.Action=="water"&&job is {Tool:"water"}?job.Id:0);
         }
+        ShowCrew(v,dt,paused,pouring);
         GardenHardware(v,dt,paused);
         windMap.End();
     }
