@@ -227,6 +227,9 @@ public partial class Landscape
                 vec3 ripple=normalize(base+vec3(slope.x,0.,-slope.y)*.055);
                 vec3 ray=reflect(-(mat3(INV_VIEW_MATRIX)*VIEW),ripple);
                 vec3 sky=mix(vec3(.717,.784,.85),vec3(.121,.406,.673),max(0.,ray.y));
+                // A low sun fills standing water with pale gold instead of zenith blue.
+                float low_sun=(1.-smoothstep(.252,.828,bp_light.y))*(1.-bp_weather.w);
+                sky=mix(sky,vec3(.79,.742,.61),.62*low_sun);
                 sky=mix(sky,vec3(.559,.61,.65),bp_weather.w)*bp_light.w;
                 sky=garden_mirror(pos,ray,sky);
                 float image=film*(.725+.237*glint)*(1.-smoothstep(24.,38.,d))*(1.-bp_air.z);

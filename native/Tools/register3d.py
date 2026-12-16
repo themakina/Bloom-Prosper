@@ -14,13 +14,13 @@ BASELINE = STAND.get('baseline', STAND)
 PLATFORM = BASELINE.get('platform','Linux')
 if PLATFORM not in ('Linux','Windows'):
     raise ValueError('Unbekannte Prüfplattform')
-LOG = {'Windkern':'Wind-Linux', 'Marktkern':'Fachmarkt-Linux', 'Marktspiel':'Fachmarkt-Linux', 'Windkarte':'Wind-Linux', 'Szenario':'Schaugarten','Spiel':'Spielablauf-'+PLATFORM, 'Kern':'Build-und-Spieltests', 'Alt':'Bloom-Core',
+LOG = {'Windkern':'Wind-Linux', 'Marktkern':'Fachmarkt-Linux', 'Marktspiel':'Fachmarkt-Linux', 'Windkarte':'Wind-Linux', 'Lichtspiel':'Gartenlicht-Linux', 'Szenario':'Schaugarten','Spiel':'Spielablauf-'+PLATFORM, 'Kern':'Build-und-Spieltests', 'Alt':'Bloom-Core',
        'Bild':'Grafik-'+PLATFORM, 'Register':'Register', 'Paket':'Windows-Archiv', 'EXE':'Windows-Start',
        'Messung':'Messung/Vergleich', 'Morgenkern':'Natur/Kern', 'Morgenspiel':'Natur/Spiel',
        'Morgenvergleich':'Natur/Paar', 'Mobilspiel':'Natur/Mobile'}
 # Independent, targeted runs keep their own logs and the same verification criteria.
-PROBE_TYPES={'Windkern':'Kern','Marktkern':'Kern','Marktspiel':'Spiel','Windkarte':'Spiel','Morgenkern':'Kern','Morgenspiel':'Spiel','Morgenvergleich':'Messung','Mobilspiel':'Spiel'}
-EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-Kern','Marktspiel':'Linux-Client ohne Bildausgabe','Windkarte':'Linux-Client ohne Bildausgabe',
+PROBE_TYPES={'Windkern':'Kern','Marktkern':'Kern','Marktspiel':'Spiel','Windkarte':'Spiel','Lichtspiel':'Spiel','Morgenkern':'Kern','Morgenspiel':'Spiel','Morgenvergleich':'Messung','Mobilspiel':'Spiel'}
+EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-Kern','Marktspiel':'Linux-Client ohne Bildausgabe','Windkarte':'Linux-Client ohne Bildausgabe','Lichtspiel':'Linux-Client ohne Bildausgabe',
             'Szenario':PLATFORM+'-Client mit Tageswechsel','Spiel':'Ablauf unter '+PLATFORM,
             'Kern':'Kernlauf unter '+PLATFORM,'Alt':'Früherer Kern unter '+PLATFORM,
             'Bild':'3D-Ansicht im '+PLATFORM+'-Client','Register':'Registertest','Paket':'Archivprüfung unter '+PLATFORM,

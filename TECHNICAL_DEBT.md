@@ -4,6 +4,8 @@
 
 ## Vor der nächsten Grafikfreigabe
 
+- **BP-021 und BP-103.** Die [Linux-Probe zu Goldlicht und Schieferdächern](docs/Weitental2/Tests31/Gartenlicht-Linux.txt) deckt den Goldanteil im Tages- und Jahreslauf, die Dachhaut und einen Darstellungslauf ohne Grafikkarte ab. Die Sichtprüfung unter Windows fehlt. Prüfen, ob der Goldton am Morgen als Farbfilter auffällt, ob Pfützen bei tiefer Sonne zu hell wirken und ob die Schieferreihen aus der Nähe zu gleichmäßig sind. Mit **Farbkorrektur → Neutral** entfällt der Goldton.
+
 - **BP-103 und BP-106.** Die [Linux-Probe der Windkarte](docs/Weitental2/Tests31/Wind-Linux.txt) deckt Rechenwerte und Menüaktionen ab. Die Prüfung unter Windows mit breitem und schmalem Fenster, echter Eingabe und Sichtkontrolle der Pfeile fehlt. Die folgenden Windows-Nachweise beziehen sich auf den Stand vor der Windkarte.
 
 - **BP-101 bis BP-103.** [Breite und freie Sicht durch den Gewächshausrahmen](docs/Weitental2/Tests31/Natur/Spiel.txt) sind geometrisch geprüft. Aus normaler Spielperspektive beurteilen, ob die trockene Erde unter Glas neben der nassen Wiese auffällt. Blattkonturen, Spiegelungen, Begegnung von Hand und Kanne und den Wechsel der Detailstufen in Bewegung sichten. Eigene Arttexturen, Stofffalten und Übergänge am Stamm bleiben Schwerpunkte der [Materialabdeckung](docs/Weitental2/GRAFIK.md#poly-haven-in-der-spielwelt).
