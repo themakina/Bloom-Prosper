@@ -116,7 +116,7 @@ public sealed partial class Valley
         if(!FreeToShop||Player.At!=Hall.Checkout)return No("Gehe zuerst zur Kasse.");
         if(quote is not {InHall:true})return No("Warenkorb erneut prüfen.");
         var result=BookPurchase(TillQuote(quote.Yard),quote);
-        if(result.Ok)Retail().Cart=null;
+        if(result.Ok){Retail().Cart=null;LeaveLine(0);}
         return result;
     }
     bool ValidCart(){

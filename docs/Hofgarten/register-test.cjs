@@ -64,7 +64,7 @@ search('Absatzwege');assert.ok(count()>=4);
 fields.old.onclick();search('XXX-ungültiger-Begriff');assert.equal(count(),0);
 console.log('OK Filterlogik · Node mit simulierten DOM-Elementen · Suche, Alt-ID, Rückverweis, Priorität, Status, Archiv, HF-IDs und Quellvergleich, Art, Geltung, Dichte, Konflikt, Umlaute, Seitenwechsel und alle 45 Abschnitte des Systemauftrags');
 fields.parts.onclick();
-search("BP-065.11");assert.equal(count(),1);assert.match(fields.list.text,/Geplant/);
+search("BP-062.04");assert.equal(count(),1);assert.match(fields.list.text,/Geplant/);
 assert.equal(fields.list.querySelector("a"),undefined);
 fields.clear.onclick();set("dep","BP-062");set("state","Spielbar integriert");
 assert.ok(count()>1);assert.match(fields.list.text,/BP-065.09/);
