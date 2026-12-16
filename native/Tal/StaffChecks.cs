@@ -98,8 +98,14 @@ public partial class Main
             Ui.StaffCell("tomke","water",ids[1])=="Kanne belegt"&&!Ui.HasAction($"Zuteilen tomke water {ids[1]}")&&
             Ui.StaffCell("tomke","water",ids[0])=="vergeben","Gerätekonflikt in der Aufgabenliste");
         controls+=Ui.AuditPremium();Shot("personal-konflikt");
-        Open("");Drain();yield return 0;
-        Must(V.Game.Wet(V.F.Find(ids[0])!)&&V.CanUse=="frei","Eigenes Beet gegossen, Gießkanne frei");
+        // Handing over moves the owner's own order to her unchanged, together with the watering can.
+        Tab("Team",0);yield return 0;
+        Hit("Aufträge übergeben");yield return 0;
+        Must(V.Player.Jobs.Count==0&&tomke.Body.Jobs.Count==1&&tomke.Body.Jobs[0] is {Tool:"water"} handed&&handed.Id==ids[0]&&
+            V.CanUse=="bei Tomke"&&!Ui.HasAction("Aufträge übergeben"),"Übergabe mit Gießkanne");
+        Open("");yield return 0;
+        Until(()=>tomke.Body.Jobs.Count==0,"Übergebenes Beet gegossen");
+        Must(V.Game.Wet(V.F.Find(ids[0])!)&&V.CanUse=="frei"&&V.StaffTotals.Tasks==1&&V.F.Money==cash-wage,"Übergebener Auftrag erledigt, Gießkanne frei");
 
         // Now the same job has a time and a share of the wage. One click assigns it.
         Ui.OpenStaff(1);yield return 0;
@@ -118,24 +124,26 @@ public partial class Main
         Ui.OpenStaff(0,"tomke");yield return 0;
         Must(Ui.HasAction("Schicht beenden")&&Ui.HasAction("Aufträge stoppen"),"Team im Dienst");controls+=Ui.AuditPremium();
         Hit("Aufträge stoppen");yield return 0;
-        Must(tomke.Body.Jobs.Count==0&&V.CanUse=="frei"&&V.OpenStaffTasks().Count(t=>t.Holder=="")==3,"Abbruch gibt Gießkanne und Aufträge frei");
-        Tab("Aufgaben",1);yield return 0;
-        foreach(int id in ids.Skip(1)){Hit($"Zuteilen tomke water {id}");yield return 0;}
-        Must(tomke.Body.Jobs.Count==3&&V.CanUse=="bei Tomke","Erneut zugeteilt");
+        Must(tomke.Body.Jobs.Count==0&&!tomke.Auto&&V.CanUse=="frei"&&V.OpenStaffTasks().Count(t=>t.Holder=="")==3,"Abbruch gibt Gießkanne und Aufträge frei");
+        // Set to work on her own again, she takes the nearest open job without a click.
+        Hit("Selbstständig");yield return 0;
+        Must(tomke.Auto,"Arbeitet wieder selbstständig");
         Open("");yield return 0;
-        GD.Print("OK PERSONAL SPIEL · Tomke Harms als Aushilfe eingestellt, Schicht 08:00–10:00 gebucht, Lohn ",Euro.Show(wage)," einmal beim Schichtbeginn · Namensschild führt ins Fenster · Gießkanne erst beim Spieler („Kanne belegt“), danach Zuteilung mit Zeit und Lohnanteil ",Euro.Show(quote.Cost)," · Abbruch gibt die Gießkanne frei · ",controls," Bedienflächen ohne Überlagerung");
+        Until(()=>tomke.Body.Jobs.Count>0,"Tomke greift selbst zu");
+        Must(tomke.Body.Jobs.Any(j=>j.Tool=="water")&&tomke.Body.Jobs.Count(j=>j.Tool=="water")==1&&V.CanUse=="bei Tomke"&&V.Player.Jobs.Count==0,"Selbstständige Übernahme");
+        GD.Print("OK PERSONAL SPIEL · Tomke Harms als Aushilfe eingestellt, Schicht 08:00–10:00 gebucht, Lohn ",Euro.Show(wage)," einmal beim Schichtbeginn · Namensschild führt ins Fenster · Gießkanne erst beim Spieler („Kanne belegt“), eigener Auftrag samt Gießkanne übergeben und erledigt · Zuteilung mit Zeit und Lohnanteil ",Euro.Show(quote.Cost)," · Abbruch gibt die Gießkanne frei, danach greift sie selbstständig zu · ",controls," Bedienflächen ohne Überlagerung");
 
-        // Save while she is on her way. Loading continues the same three jobs and books nothing twice.
+        // Save while she is on her way. After loading she finishes the three beds on her own and nothing is booked twice.
         Until(()=>tomke.Body.Next!=null||tomke.Body.Work>0,"Tomke unterwegs");
         Slot=3;Must(Save(false),"Speichern in der Schicht");
         var farm=V;Load(3);yield return 0;
         tomke=V.Employee("tomke")!;
-        Must(V!=farm&&!Store.Recovered&&tomke is {OnDuty:true,Body.Jobs.Count:>=3}&&V.Payroll.Count==1&&V.F.Money==cash-wage&&
+        Must(V!=farm&&!Store.Recovered&&tomke is {OnDuty:true,Auto:true,Body.Jobs.Count:>=1}&&V.Payroll.Count==1&&V.F.Money==cash-wage&&
             ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(farm)),"Schicht nach dem Laden");
         World.Camera(V,0,true);yield return 0;
         Must(World.CrewShown("tomke"),"Figur nach dem Laden");
         Until(()=>tomke.Body.Jobs.Count==0,"Drei Beete gegossen");
-        Must(ids.All(id=>V.Game.Wet(V.F.Find(id)!))&&V.StaffTotals.Tasks==3&&V.Payroll.Count==1&&V.F.Money==cash-wage&&V.CanUse=="frei","Drei Arbeiten je einmal, ein Lohn");
+        Must(ids.All(id=>V.Game.Wet(V.F.Find(id)!))&&V.StaffTotals.Tasks==4&&V.Payroll.Count==1&&V.F.Money==cash-wage&&V.CanUse=="frei","Vier Arbeiten je einmal, ein Lohn");
         Until(()=>!tomke.OnDuty,"Schichtende um zehn");
         World.Camera(V,0,true);yield return 0;
         Must(V.Payroll.Count==1&&V.F.Money==cash-wage&&!World.CrewShown("tomke")&&!Ui.HasAction("Personal im Dienst")&&
@@ -168,7 +176,7 @@ public partial class Main
             ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(before)),"Personal nach dem Laden");
         Ui.OpenStaff();yield return 0;
         Must(Ui.StaffView is {Tab:0,Person:"tomke"},"Fenster nach dem Laden");
-        GD.Print("OK PERSONAL LADEN · mitten in der Schicht gespeichert, drei Gießaufträge nach dem Laden je einmal erledigt, weiter 1 Lohnzettel über ",Euro.Show(wage)," · Teilzeitvertrag mit Dienstplan, Kündigung nach Rückfrage, Abfindung ",Euro.Show(severance)," einmal · Hofkasse ",Euro.Show(V.F.Money));
+        GD.Print("OK PERSONAL LADEN · mitten in der Schicht gespeichert, drei Beete nach dem Laden selbstständig und je einmal gegossen, weiter 1 Lohnzettel über ",Euro.Show(wage)," · Teilzeitvertrag mit Dienstplan, Kündigung nach Rückfrage, Abfindung ",Euro.Show(severance)," einmal · Hofkasse ",Euro.Show(V.F.Money));
 
         // Development of a fixed contract on a new farm with 32 €: course, raise, bonus,
         // a shift the farm cannot pay and a wish for leave.
