@@ -1209,13 +1209,14 @@ neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.Unripe(Tile)	29	–	BP-136 BP
 neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.Working(string)	35	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.SeedOnOffer()	37	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.SpareSeed	38	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.NextStep()	40	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.Digging()	125	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.Fetching(Agent)	129	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.Waiting()	133	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.Supply(Tile)	143	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.BedSpot()	153	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.StillCurrent(Bulletin)	167	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.Portions(string,int)	40	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.NextStep()	46	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.Digging()	131	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.Fetching(Agent)	135	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.Waiting()	139	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.Supply(Tile)	149	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.BedSpot()	159	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.StillCurrent(Bulletin)	173	–	BP-136 BP-137	Fachvergleich offen
 geändert	native/TalCore/Fishing.cs	Tal.Valley.BuyRod()	native/TalCore/Fishing.cs	Tal.Valley.BuyRod()	131	–	BP-047	Fachvergleich offen
 geändert	native/TalCore/Fixtures.cs	Tal.Valley.SetFixture(int,bool)	native/TalCore/Fixtures.cs	Tal.Valley.SetFixture(int,bool)	14	–	BP-044 BP-134	Fachvergleich offen
 geändert	native/TalCore/Freight.cs	Tal.Valley.Demand(int)	native/TalCore/Freight.cs	Tal.Valley.Demand(int)	34	–	BP-064	Fachvergleich offen
@@ -1987,10 +1988,14 @@ neu	–	–	native/TalTests/StartTests.cs	StartTests.Stages()	49	–	BP-136 BP-1
 neu	–	–	native/TalTests/StartTests.cs	StartTests.Growth(uint)	138	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalTests/StartTests.cs	StartTests.Growth(uint).Soak()	143	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalTests/StartTests.cs	StartTests.Growth(uint).Goals()	153	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/TalTests/StartTests.cs	StartTests.Crew()	241	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/TalTests/StartTests.cs	StartTests.Course()	270	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/TalTests/StartTests.cs	StartTests.Journey(uint,bool)	329	–	BP-136 BP-137	Fachvergleich offen
-neu	–	–	native/TalTests/StartTests.cs	StartTests.Run()	348	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/StartTests.cs	StartTests.Portions(Valley)	243	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/StartTests.cs	StartTests.Portions(Valley).Bare()	244	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/StartTests.cs	StartTests.Portions(Valley).Advice(Valley,string,int,string)	249	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/StartTests.cs	StartTests.Portions(Valley).Village(string,int)	276	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/StartTests.cs	StartTests.Crew()	320	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/StartTests.cs	StartTests.Course()	349	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/StartTests.cs	StartTests.Journey(uint,bool)	408	–	BP-136 BP-137	Fachvergleich offen
+neu	–	–	native/TalTests/StartTests.cs	StartTests.Run()	427	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalTests/TradeLinkTests.cs	TradeLinkTests.Check(bool,string)	7	–	BP-065 BP-066 BP-064 BP-094	Fachvergleich offen
 neu	–	–	native/TalTests/TradeLinkTests.cs	TradeLinkTests.RepeatCustomer()	11	–	BP-065 BP-066 BP-064 BP-094	Fachvergleich offen
 neu	–	–	native/TalTests/TradeLinkTests.cs	TradeLinkTests.MarketHandover()	53	–	BP-065 BP-066 BP-064 BP-094	Fachvergleich offen

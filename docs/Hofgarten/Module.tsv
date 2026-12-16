@@ -296,7 +296,7 @@ native/TalCore/FarmGrowth.cs	Kern	BP-136 BP-137	7	–
 native/TalCore/FarmReview.cs	Kern	BP-071 BP-005	23	–
 native/TalCore/FieldAdvisor.cs	Kern	BP-080 BP-032 BP-022	19	–
 native/TalCore/Financing.cs	Kern	BP-072 BP-007	29	–
-native/TalCore/FirstSale.cs	Kern	BP-136 BP-137	21	–
+native/TalCore/FirstSale.cs	Kern	BP-136 BP-137	22	–
 native/TalCore/Fishing.cs	Kern	BP-047	37	–
 native/TalCore/Fixtures.cs	Kern	BP-044 BP-134	7	–
 native/TalCore/Flock.cs	Kern	BP-050 BP-051	22	–
@@ -476,7 +476,7 @@ native/TalTests/ShapeTests.cs	Kerntest	BP-030	2	–
 native/TalTests/ShowGarden.cs	Kerntest	BP-101	4	–
 native/TalTests/ShowTests.cs	Kerntest	BP-090 BP-094 BP-111	24	–
 native/TalTests/SoundTests.cs	Kerntest	BP-104	11	–
-native/TalTests/StartTests.cs	Kerntest	BP-136 BP-137	14	–
+native/TalTests/StartTests.cs	Kerntest	BP-136 BP-137	18	–
 native/TalTests/StoreTests.cs	Kerntest	BP-110	8	–
 native/TalTests/TerrainTests.cs	Kerntest	BP-013	5	–
 native/TalTests/Test-Weitental.ps1	Paketprüfung	BP-118	0	–
