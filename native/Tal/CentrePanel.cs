@@ -209,11 +209,20 @@ public partial class Hud
         T($"Beleg   ·   Tag {o.Day}   ·   {Euro.Show(o.Lines.Sum(l=>l.Price))}",Left,310,Span,16,Green);
         LinesPanel(o.Lines,325);
         T($"{o.Total()-o.Delivered-o.OnBoard} bereit   ·   {o.OnBoard} unterwegs   ·   {o.Delivered} entladen",Left,469,Span,16,Ink);
+        int delivered=o.Delivered;
         if(o.Carrier>=0){
-            Hint(o.Courier?"Mira liefert die bezahlte Handladung. Die Fahrt endet am Ziel.":o.Repeat?"Weitere Fahrten folgen automatisch.":"Nur diese Fahrt. Restliche Ware bleibt sicher am Abholort.",Left,501,Span,Fade,16,19);
-            Button(Left,553,Span,39,"Weitere Fahrten stoppen",()=>V.Cancel(o.Carrier==1),
-                blocked:(o.Repeat)?null:"Diese Fahrt wird nicht automatisch wiederholt.",size:16,control:"Fahrten pausieren");
-            Button(Left,598,Span,35,"Zum Transport",()=>View.Track(S.People[o.Carrier]),true,size:16);
+            int who=o.Carrier,onBoard=o.OnBoard;
+            string name=who==0?"Du":V.Helper.Name;
+            bool waiting=onBoard==0;
+            Hint(o.Courier?"Mira liefert die bezahlte Handladung. Die Fahrt endet am Ziel.":
+                waiting?name+" · Bis zur Verladung kann die Fahrt neu zugeteilt werden.":
+                name+(o.Repeat?" · Weitere Fahrten folgen automatisch.":" · Die Ladung wird noch entladen. Der Rest wartet hier."),
+                Left,501,Span,Fade,16,19);
+            Button(Left,553,Span,39,waiting&&!o.Courier?"Abholung freigeben":"Weitere Fahrten stoppen",
+                ()=>App.Act(V.PausePickup(o,delivered,who,onBoard)),
+                blocked:!o.Courier&&(waiting||o.Repeat)?null:"Die laufende Ladung wird noch entladen.",
+                size:16,control:"Fahrten pausieren");
+            Button(Left,598,Span,35,"Zum Transport",()=>View.Track(S.People[who]),true,size:16);
             return;
         }
         var route=CachedRoute(o);
@@ -226,13 +235,19 @@ public partial class Hud
         Button(Left,543,168,37,singleJourney?"Nur eine Fahrt":"Alle Fahrten",()=>singleJourney=!singleJourney,
             blocked:(route.Loads.Length>1)?null:"Alles passt in eine einzige Fahrt.",primary:singleJourney,size:16);
         Button(Left+177,543,170,37,"Transport planen",()=>OpenStore(),size:16);
-        int delivered=o.Delivered;
         int n=V.CourierUnits;
         if(n>0)Button(Left+172,590,175,42,$"Mira · {n} Stk. · 3,50 €",()=>{
             if(App.Act(V.BookCourier(o,delivered),true))View.Track(V.Helper);
         },false,F.Money>=Valley.CourierFee,size:15,control:"Einzellieferung",advice:F.Money<Valley.CourierFee?"Das Geld für die Einzelfahrt fehlt. Selbst abholen kostet nichts.":"Mira liefert eine Handladung. Restmengen bleiben abholbereit.");
-        Button(Left,590,n>0?165:Span,42,"Selbst verladen",()=>{
-            if(App.Act(V.CollectGoods(false,!singleJourney),true))View.Track(V.Player);
+        else if(V.Shift){
+            bool free=S.Trips<4&&V.Helper.Jobs.Count==0&&V.Helper.Next==null;
+            Button(Left+172,590,175,42,$"Mira · {4-S.Trips} Wege",()=>{
+                if(App.Act(V.AssignPickup(o,delivered,true,!singleJourney),true))View.Track(V.Helper);
+            },enabled:free,size:15,control:"Mira ab Rampe",
+                advice:free?"In der gebuchten Schicht abholen lassen.":"Kein Weg in dieser Schicht frei.");
+        }
+        Button(Left,590,n>0||V.Shift?165:Span,42,"Selbst verladen",()=>{
+            if(App.Act(V.AssignPickup(o,delivered,false,!singleJourney),true))View.Track(V.Player);
         },true,route.Block=="",size:17,control:"Ab Rampe",advice:route.Block!=""?route.Block:"Arbeitszeit für Hinweg, Verladung, Heimweg und Entladung einplanen.");
     }
     (CollectOrder Order,int Rev,Cell At,Cell? Next,bool Busy,HaulEstimate Path)? dockRoute;

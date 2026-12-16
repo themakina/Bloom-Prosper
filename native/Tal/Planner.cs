@@ -112,7 +112,7 @@ public partial class Hud
         if(p.Y<179||p.Y>754||p.X<width/2||p.X>1600-width/2)return false;
         float x=p.X-width/2,y=p.Y-76;
         var box=new Rect2(x,y,width,64);
-        bool interact=!working&&!V.Busy;
+        bool interact=!working&&V.CanPlanMorning;
         bool hot=interact&&Hot(box);
         var bg=hot?Green:Pine;
         Box(x,y,width,64,bg,12,true);
@@ -140,7 +140,7 @@ public partial class Hud
             Meter(x+145,y+51,119,wet*.01,Ochre,true);
             if(interact){
                 hits.Add((box,()=>{
-                    if(!V.Busy&&V.By(place.Id) is {Grows:true,Owner:0} target)OpenCounsel(target);
+                    if(V.CanPlanMorning&&V.By(place.Id) is {Grows:true,Owner:0} target)OpenCounsel(target);
                 },"Feuchte am Beet"));
                 hints.Add((box,"Feuchte am Beet",true,"Standort und Pflege prüfen. Die Menge bestätigst du selbst."));
             }

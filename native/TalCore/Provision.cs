@@ -268,6 +268,20 @@ public sealed partial class Valley
         StartLoad(Helper,o);Revision++;
         return Yes($"Mira liefert eine Handladung für {Euro.Show(CourierFee)}. Dieser Weg wird zu Ende geführt.");
     }
+    // A dock button can outlive a load or a change of carrier by a frame.
+    // Bind it to this receipt and stage before touching either person's queue.
+    public Result AssignPickup(CollectOrder expected,int delivered,bool staff,bool repeat){
+        if(PendingPurchase is not {Carrier:-1,OnBoard:0} order||order!=expected||order.Delivered!=delivered)
+            return No("Die Abholung hat sich geändert. Prüfe die Warenausgabe.");
+        return CollectGoods(staff,repeat);
+    }
+    public Result PausePickup(CollectOrder expected,int delivered,int carrier,int onBoard){
+        if(PendingPurchase is not {Courier:false} order||order!=expected||carrier is <0 or >1||
+            order.Delivered!=delivered||order.Carrier!=carrier||order.OnBoard!=onBoard||onBoard>0&&!order.Repeat||
+            !ValidCollection(S.People[carrier],order))return No("Die Fahrt hat sich geändert. Prüfe die Warenausgabe.");
+        StopCollection(S.People[carrier]);
+        return Yes(onBoard>0?"Laufende Ladung wird noch entladen.":"Ware kann neu zugeteilt werden.");
+    }
     public Result CollectGoods(bool staff=false,bool repeat=true){
         var route=EstimateHaul(null,staff);
         if(route.Block!="")return No(route.Block);

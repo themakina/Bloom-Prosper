@@ -293,6 +293,37 @@ static class HallTests
             v.S.Retail.Shelves.Values.All(l=>l.Sold==1&&l.Received==1)&&v.S.Retail.Shelves.Values.Sum(l=>l.Income)==total,"Saldo der gesamten Liste");
         Console.WriteLine($"OK MARKTLISTE · {paid.Count} unterschiedliche Artikel, {tours} Rundgänge, {trips} Handtransporte, je ein Verkauf und Wareneingang");
     }
+    internal static void DockShift(){
+        var v=Valley.Create(263);
+        const string product="compost";
+        int stock=v.InStore(product);
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));
+        Accept(v.FetchItem(product,3));Drain(v);
+        Walk(v,v.Hall.Checkout);Accept(v.PayAtTill(v.TillQuote()));Accept(v.Hire());
+        var paid=v.PendingPurchase!;
+        decimal cash=v.F.Money;
+        Accept(v.AssignPickup(paid,0,false,false));
+        Wait(v,()=>v.Player.At==v.Hall.Dock&&v.Player.Work>.1);
+        Check(!v.AssignPickup(paid,0,true,true).Ok,"Keine zweite Person am selben Auftrag");
+        v=Reload(v);
+        Check(!v.PausePickup(paid,0,0,0).Ok,"Alter Beleg nach Laden");
+        var order=v.PendingPurchase!;
+        Accept(v.PausePickup(order,0,0,0));Accept(v.AssignPickup(order,0,true,true));
+        Check(!v.PausePickup(order,0,0,0).Ok&&v.S.Trips==1,"Früherer Träger kann Fahrt nicht stoppen");
+        Wait(v,()=>order.OnBoard>0);
+        Check(!v.PausePickup(order,0,1,0).Ok&&!v.AssignPickup(order,0,false,true).Ok,"Verladung vor altem Klick");
+        int first=order.OnBoard;
+        Accept(v.PausePickup(order,0,1,first));
+        v=Reload(v);Drain(v);
+        var second=v.PendingPurchase!;
+        Check(first is >0 and <3&&second.Delivered==first&&v.InStore(product)==stock+first&&
+            !v.AssignPickup(second,0,false,true).Ok,"Rest am richtigen Abholort");
+        Accept(v.AssignPickup(second,first,false,true));Drain(v);v=Reload(v);
+        Check(v.InStore(product)==stock+3&&v.PendingPurchase==null&&v.F.Money==cash&&v.S.Trips==1,
+            "Ein Einkauf, zwei Träger und eine gebuchte Schichtfahrt");
+        Console.WriteLine("OK RAMPENWECHSEL · vor Verladung an Mira, Nachlauf gesichert, Rest selbst entladen und Beleg nur einmal bezahlt");
+    }
+
     static void ResumePurchase(){
         // A cart fits the three paid bags. Only two fit on the first walk home.
         var v=Valley.Create(263);

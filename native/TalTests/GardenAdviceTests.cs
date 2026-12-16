@@ -212,6 +212,7 @@ static class GardenAdviceTests
         OwnFarm();await Rain();
         Console.WriteLine("OK BEETFRAGEN · fünf Themen, Kulturwechsel und unklare Frage, letzte Wassergabe nach dem Jäten");
         await Seats();await Today();
+        HallTests.DockShift();MorningTests.LastSlot();
         Console.WriteLine("OK BEETRAT · eigener Hof und Schaugarten, Nachfüllen, Schutz vor Doppelbuchung, Pflege laden, Nässe, Modellfehler, Zeitlimit und veraltete Antwort");
     }
 }

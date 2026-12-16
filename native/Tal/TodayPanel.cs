@@ -11,7 +11,7 @@ public partial class Hud
     bool HasContinuation=>continuing!=null&&preferred.world==V&&preferred.day==F.Day;
 
     void ContinueToday(){
-        if(!HasContinuation||continuing is not {} saved||V.Busy)return;
+        if(!HasContinuation||continuing is not {} saved||!V.CanPlanMorning)return;
         bool Own(int id)=>V.By(id) is {Grows:true,Owner:0};
         OpenMorning(saved.area?.Where(Own));
         excludedBeds.UnionWith(saved.skip.Where(Own));

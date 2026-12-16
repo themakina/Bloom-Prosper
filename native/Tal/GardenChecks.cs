@@ -195,6 +195,7 @@ public partial class Main
             "Nur eine Ausführung nach Laden");
         GD.Print("OK FOLGEWEG · nach jedem Schritt neu geprüft, selbst umsortiert, abgebrochen, fortgesetzt und geladen");
         TransferChecks();
+        foreach(int tick in SwitchAtDock())yield return tick;
         GD.Print("OK HEUTE · maximal drei Schritte, Wegpriorität, umsortiert und einzeln gestartet");
         yield return 0;
     }
@@ -255,6 +256,30 @@ public partial class Main
         }
         Must(count>=2,"Pflanzen im Sommergarten");
         GD.Print($"OK BEETSTAND · {count} Kulturen im Schaugarten mit gespeichertem Hof verglichen, Bodenhöhe im Freiland");
+    }
+
+    IEnumerable<int> SwitchAtDock()
+    {
+        LoadWorld(Valley.Create(263));
+        Must(V.Order("walk",V.Hall.Service).Ok,"Marktweg");Drain();
+        Must(V.TakeCart(CartSize.Handkorb).Ok&&V.FetchItem("pea",1).Ok,"Erbsensaat");Drain();
+        Must(V.Order("walk",V.Hall.Checkout).Ok,"Kassenweg");Drain();
+        Must(V.PayAtTill(V.TillQuote()).Ok&&V.Hire().Ok,"Bezahlung und Schicht");
+        decimal cash=V.F.Money;
+        Ui.MarketObject(V.Hall.Dock,true);yield return 0;
+        Hit("Ab Rampe");yield return 0;
+        for(int i=0;i<1000&&V.Player.Work<.12;i++)V.Advance(.02);
+        World.Display(V,.02f,false);yield return 0;
+        Must(V.Player.At==V.Hall.Dock&&World.Centre.Packages==1,"Ware an der Rampe");
+        Hit("Fahrten pausieren");yield return 0;
+        Hit("Mira ab Rampe");yield return 0;
+        Must(V.PendingPurchase is {Carrier:1}&&V.Player.Jobs.Count==0&&V.InStore("pea")==0,"Eindeutiger Träger");
+        for(int i=0;i<5000&&V.PendingPurchase is {OnBoard:0};i++)V.Advance(.02);
+        World.Display(V,0,true);
+        Must(V.PendingPurchase is {Carrier:1,OnBoard:1}&&World.Centre.Packages==0,"Verladung mit Mira");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;
+        Must(V.PendingPurchase==null&&V.InStore("pea")==1&&V.F.Money==cash&&V.S.Trips==1,"Entladung der Schicht");
+        GD.Print("OK ABHOLUNG · Schicht an der Rampe, Ware verschwindet beim Verladen, Spielstand und Hoflager");
     }
 
     void TransferChecks()

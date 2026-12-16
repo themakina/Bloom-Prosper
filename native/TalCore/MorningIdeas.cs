@@ -43,7 +43,7 @@ public sealed partial class Valley
     public IReadOnlyList<MorningStep> MorningIdeas(MorningRound draft,MorningPriority priority,
         IReadOnlyList<string>? preferred=null){
         if(!Enum.IsDefined(priority)||!draft.BelongsTo(this)||draft.Roads!=Map||draft.Day!=F.Day||
-           draft.Start!=F.Minutes||Busy||Player.Next!=null||Trip?.Actor==0)return [];
+           draft.Start!=F.Minutes||!CanPlanMorning)return [];
         int RankOf(string key){
             if(preferred!=null)for(int i=0;i<Math.Min(3,preferred.Count);i++)if(key==preferred[i])return i;
             return 3;
@@ -111,7 +111,7 @@ public sealed partial class Valley
     }
 
     public Result StartStep(MorningStep step){
-        if(Busy||step.Stamp!=MorningStep.State(this)||Player.Next!=null||Trip?.Actor==0)
+        if(!CanPlanMorning||step.Stamp!=MorningStep.State(this))
             return Result.No("Die Lage hat sich geändert. Bitte neu planen.");
         if(step.Care is {} visit)return StartMorning(visit);
         if(step.Offer is {} quote&&F.World.Open is {} request&&

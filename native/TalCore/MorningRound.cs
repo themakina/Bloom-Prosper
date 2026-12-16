@@ -63,6 +63,8 @@ public sealed class MorningRound
 
 public sealed partial class Valley
 {
+    // Mira can finish her own delivery while the player tends a bed.
+    public bool CanPlanMorning=>Player.Jobs.Count==0&&Player.Next==null&&Trip?.Actor!=0;
     public CareSettings MorningSettings=>Diary.Morning??new();
 
     public Result SaveMorningSettings(CareSettings? settings){
@@ -103,7 +105,7 @@ public sealed partial class Valley
         IEnumerable<int>? skip=null){
         MorningRound Blocked(string why)=>new(this,settings,[],[],why);
         if(!settings.Valid)return Blocked("Einstellungen oder Wasserrücklage ungültig.");
-        if(Player.Jobs.Count!=0||Player.Next!=null||Trip?.Actor==0)
+        if(!CanPlanMorning)
             return Blocked("Schließe deinen laufenden Auftrag zuerst ab.");
         var ids=selection?.ToHashSet();
         var omitted=skip?.ToHashSet()??[];

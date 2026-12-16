@@ -82,6 +82,40 @@ static class MorningTests
         Console.WriteLine("OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde");
     }
 
+    internal static void LastSlot(){
+        var v=Sow(2);
+        for(int i=0;i<6&&v.F.Tiles.Any(b=>!b.Ready);i++){
+            foreach(var b in v.F.Tiles.Where(b=>!v.Game.Wet(b)&&!b.Ready))
+                Accept(v.Order("water",v.By(b.Id)!.At));
+            Drain(v);Accept(v.Finish());
+        }
+        Check(v.F.Tiles.All(t=>t.Ready&&v.Game.HarvestUnits(t)==1),"Zwei einzelne erntereife Radieschen");
+        // Use the ordinary two stores. Produce in the basket occupies a slot
+        // immediately, whereas a paid bag of compost never uses a produce slot.
+        int n=v.Capacity-v.Stock-1,bag=v.F.Free(true);
+        v.F.Bag["apple"][1]+=bag;v.F.House["apple"][1]+=n-bag;
+        for(int i=0;i<n;i++)v.S.Lots.Add(new(v.F.Next++,"apple",1,1,v.F.Day,v.F.Day+Valley.ShelfLife("apple")-1));
+        v=Reload(v);
+        int stock=v.InStore("compost");
+        Accept(v.Hire());Accept(v.Checkout(v.QuoteBasket([new("compost",1)])));
+        Accept(v.CollectGoods(staff:true));
+        var settings=new CareSettings(Harvest:CareHarvest.Alles);
+        var plan=v.PlanMorning(settings);
+        var ideas=v.MorningIdeas(plan,MorningPriority.Garden);
+        Check(v.Helper.Jobs.Count==2&&plan.Space==1&&plan.Harvest==1&&ideas.Count==1,"Letzter Lagerplatz");
+        Accept(v.StartStep(ideas[0]));
+        for(int i=0;i<2000&&v.InHand==0;i++)v.Advance(.0125);
+        Check(v.InHand==1&&v.Stock==v.Capacity&&v.Player.Jobs.First().Tool=="deliver","Letzte Lieferung im Korb");
+        v=Reload(v);
+        var frozen=ValleyStore.Encode(v);
+        Check(!v.StartStep(ideas[0]).Ok&&!v.StartMorning(plan).Ok&&frozen.SequenceEqual(ValleyStore.Encode(v)),
+            "Keine weitere Annahme mit voller Rückladung");
+        Drain(v);v=Reload(v);
+        Check(v.InHand==0&&v.InStore("compost")==stock+1&&v.PendingPurchase==null&&v.Stock==v.Capacity&&
+            v.F.Tiles.Count(b=>b.Ready)==1&&v.PlanMorning(settings).Harvest==0,"Ware und Ernte am Ziel");
+        Console.WriteLine("OK LAGERFACH · letzter Ernteplatz neben Miras Lieferung, Rückweg geladen, zweites Beet bleibt stehen");
+    }
+
     static void Preferences(){
         var v=Sow();var beds=v.F.Tiles;
         var first=beds[0];var second=beds[1];
