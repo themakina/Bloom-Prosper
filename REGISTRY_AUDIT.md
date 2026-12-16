@@ -1,17 +1,17 @@
 # Registerprüfung · 0.2.0.31 · 2026-12-16
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...cc7904e97f13a582289e57508519662de5c372848e8ec33f47e6ed52da9c15ec) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/da3eb42d8b2ea4174f1aa6d35549b2023aefc74412a3b1e01a60cfc11045278c) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-0.2.0.31.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...7dee59b6e94ba3adce555539b1bbe48ca05719b0eddca587cdb18b1476e047fa) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/17479f9306f352761bcb76eaa0a5d99a3b4e2f8ca3430bfcf701c295e681257c) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-0.2.0.31.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 396 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 399 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 0.2.0.31 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 5641 |
-| Eigene Unterfunktions-IDs | 168 | 215 |
+| Roslyn-Einträge | 4231 | 5686 |
+| Eigene Unterfunktions-IDs | 168 | 221 |
 | Themen mit eigener Untergliederung | 59 | 66 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · Verschiebung 2, geändert 283, neu 1410, verschoben und geändert 10, Überarbeitet 23. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · Verschiebung 2, geändert 288, neu 1455, verschoben und geändert 10, Überarbeitet 23. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,8 +19,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 537 | 80 | 123 / 133 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 846 | 81 | 95 / 185 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Hud | 396 / 555 | 81 | 123 / 133 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 853 | 81 | 95 / 186 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 117 | 17 | 45 / 48 | [Tal.Main.HandleKey(InputEventKey)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -34,15 +34,16 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 5. **BP-133 · Eingabe, Fokus und Belegung** · Ereignispriorität in Main isolieren. Menü, Textfeld und Kamera dürfen denselben Klick nur einmal verarbeiten.
 6. **BP-134 · Kontextmenüs und Inspektoren** · Hud.Markierungen und Inspektor fachlich trennen. Lesbarkeit, Fokus und Weltbezug mit echten Spielern prüfen.
 7. **BP-043.03 · Salzbilanz und Pflanzenstress** · Gleiche Saat unter zwei Wasserprofilen bis zum Verkauf begleiten. Kosten und Güte über mehrere Ernten bilanzieren.
-8. **BP-025.01 · Personal qualifizieren und Schichten planen** · Qualifikation, Arbeitszeit und Gerät vor Vergabe eines zweiten Auftrags zusammen prüfen.
+8. **BP-025.02 · Hofarbeiten selbstständig übernehmen und zuteilen** · Einen Hoftag mit zwei Angestellten unter Windows persönlich spielen. Einstellung, Schicht, Gerätekonflikt und Lohnzettel ohne Einweisung finden. Danach die Stallarbeit als nächstes Aufgabenfeld anschließen.
 9. **BP-117.06 · Szenen- und Wechselmessung** · Dieselben sechs Kamerawege länger im sichtbaren Spiel auf dem Legion und auf der RTX 5080 vergleichen. Beenden unter Vulkan wiederholt prüfen.
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
 
-- Der [Windows-Verbundtest](https://github.com/themakina/Bloom-Prosper/blob/2c1fd5c5cb55baf13c00cfd0411752ce69d9c8e5efe0d6ebf8815ba9588874d7/docs/Weitental2/Tests31/Verbund-Windows.txt) verbindet BP-025, BP-038, BP-042, BP-065, BP-066, BP-081 und BP-094. Geprüft sind Gebotsgrenzen, Wasserlieferung, Kassenwechsel, Schichten, Saatgutlinien, der Paketstart und die Wiederaufnahme. Für Personal ist nur der Kern belegt. Die lokalen Modellwege verwenden vorgegebene Antworten. Die früheren Nachweise bleiben ihrem jeweiligen Code zugeordnet.
+- Der [Windows-Verbundtest](https://github.com/themakina/Bloom-Prosper/blob/2c1fd5c5cb55baf13c00cfd0411752ce69d9c8e5efe0d6ebf8815ba9588874d7/docs/Weitental2/Tests31/Verbund-Windows.txt) verbindet BP-025, BP-038, BP-042, BP-065, BP-066, BP-081 und BP-094. Geprüft sind Gebotsgrenzen, Wasserlieferung, Kassenwechsel, Schichten, Saatgutlinien, der Paketstart und die Wiederaufnahme. Für Personal belegt dieser Lauf nur den Kern. Das Fenster Personal ist seither unter Linux geprüft. Die lokalen Modellwege verwenden vorgegebene Antworten. Die früheren Nachweise bleiben ihrem jeweiligen Code zugeordnet.
 
-- BP-038.01 bis BP-038.08 und BP-032.02 sind für [Züchtung und Saatgutbank unter Linux](https://github.com/themakina/Bloom-Prosper/blob/da3eb42d8b2ea4174f1aa6d35549b2023aefc74412a3b1e01a60cfc11045278c/docs/Weitental2/Tests31/Zucht-Linux.txt) geprüft, im Kern und im Client ohne Bildausgabe. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem aktuellen Spielcode. Die Proben belegen Erbgang, Saatposten, Kreuzung, Merkmalswirkung, Stammbaum und Sortennamen als Zustände und Rechenwerte mit Speichern und Laden, nicht die Verständlichkeit des Fensters. Die Sortenstabilität für den Namen erreicht die Clientprobe über eine vorbereitete Linie, die Auslese über sechs Runden läuft im Kern. Der Geschmack hat noch keine Preiswirkung. Die Windows-Läufe stammen von früheren Spielcodes. Die persönliche Probe der Zuchtfolge steht aus.
+- BP-025.01 bis BP-025.05 sind für [Personal unter Linux](https://github.com/themakina/Bloom-Prosper/blob/17479f9306f352761bcb76eaa0a5d99a3b4e2f8ca3430bfcf701c295e681257c/docs/Weitental2/Tests31/Personal-Linux.txt) geprüft, im Kern und im Client ohne Bildausgabe. Das Protokoll enthält den vollständigen Kern- und Clientlauf auf dem aktuellen Spielcode, weil Angestellte Aufträge, Wege, Geräte, Lager und Hofkasse der Hofperson nutzen. Die Proben belegen Einstellung, Schichten, Lohnbuchung, Vergabe, Gerätekonflikt, Übergabe, Schichtwechsel, Fortbildung, Kündigung und Urlaub als Zustände und Rechenwerte mit Speichern und Laden, nicht die Verständlichkeit des Fensters oder das Bild der Figuren. Krankheit und Urlaubswunsch entstehen durch Zufall und sind nur im Kern belegt. Die Clientprobe setzt Urlaubstag und Wunsch von Hand. Löhne, Kursgebühren und Lernschwellen sind Spielannahmen. Die Windows-Läufe stammen von früheren Spielcodes und enthalten sieben Kernproben des Personals. Die persönliche Probe eines Hoftags mit Angestellten steht aus.
+- BP-038.01 bis BP-038.08 und BP-032.02 sind für [Züchtung und Saatgutbank unter Linux](https://github.com/themakina/Bloom-Prosper/blob/da3eb42d8b2ea4174f1aa6d35549b2023aefc74412a3b1e01a60cfc11045278c/docs/Weitental2/Tests31/Zucht-Linux.txt) geprüft, im Kern und im Client ohne Bildausgabe. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf demselben Spielcode. Die Proben belegen Erbgang, Saatposten, Kreuzung, Merkmalswirkung, Stammbaum und Sortennamen als Zustände und Rechenwerte mit Speichern und Laden, nicht die Verständlichkeit des Fensters. Die Sortenstabilität für den Namen erreicht die Clientprobe über eine vorbereitete Linie, die Auslese über sechs Runden läuft im Kern. Der Geschmack hat noch keine Preiswirkung. Die Windows-Läufe stammen von früheren Spielcodes. Die persönliche Probe der Zuchtfolge steht aus.
 - BP-024.04 prüft Weg, Wasser und Lager getrennt mit wiederholtem Startversuch. BP-111.02 umfasst zwölf Wiederaufnahmen desselben Einkaufs. [Kernproben](https://github.com/themakina/Bloom-Prosper/blob/6036e24b15b582f077f1aafe525c8428f5b0e12e343d12a4f33ad071e0c71ba0/docs/Weitental2/Tests31/Natur/Kern.txt) decken das letzte Lagerfach neben Miras Lieferung und die Übergabe der Restmenge ab. Gemischte Bestellungen am Schalter und schnelles Umplanen am Hof bleiben als Bedienproben offen.
 - BP-046.01, BP-103.02 und BP-106.01 sind für das [lokale Windfeld und die Windkarte unter Linux](https://github.com/themakina/Bloom-Prosper/blob/2a50c0462df63cd284407edda775dcb701c96eb7adc1c63897fcbb6b3ee60c69/docs/Weitental2/Tests31/Wind-Linux.txt) ergänzend geprüft. Die Kernprobe belegt Düse, Stau, Umlenkung, Rückströmung, Nachlauf und Höhenprofil als Rechenwerte. Die Clientprobe belegt, dass Karte und Pflanzenfeld dieselben Werte lesen, nicht ihr Erscheinungsbild. Eine persönliche Sichtprüfung von Windkarte und Pflanzenbewegung steht aus.
 - BP-065.10 bis BP-065.12 sind für [Saisonsortiment, Dorfeinkauf und Kassenschlange unter Linux](https://github.com/themakina/Bloom-Prosper/blob/fe7747ebfb61151988b68cbb1775dfdcec8dea8e8e925ebedbf8c786b50f607e/docs/Weitental2/Tests31/Fachmarkt-Linux.txt) ergänzend geprüft, im Kern und im Client ohne Bildausgabe. Die Proben belegen Wege, Körbe, Reihenfolge und Zahlung als Zustände, nicht ihr Erscheinungsbild. Eine persönliche Sichtprüfung von Kundschaft, Schlange und Winterregal steht aus.
@@ -66,7 +67,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 |---|---|---|
 | Wasserbuch, Salz, Ernte, Preis | BP-043.01–03 und BP-039.02 prüfen Teilmengen, Belastung, Güte und Erlös in getrennten Versuchen. | Kosten und Folgeernten auf derselben Fläche mit wechselnden Käufern verbinden. |
 | Regal, Kasse, Rampe, Lager, Beet | BP-065.04–09, BP-062.01 und BP-032.01 führen von der Warenaufnahme bis zur Nutzung. LISTE 3D enthält Zwischenstopp und Laden. | Die Lagerkonkurrenz mit einem weiteren Fachmarktkunden fehlt. |
-| Ausbildung, Auftrag, Werkzeug und Lohn | Die Verkaufshilfe BP-057 und die Aufträge BP-024 sind Teilstrecken. | BP-025.01 hat noch keinen allgemeinen Prüfpfad für Qualifikation und Reservierung. |
+| Ausbildung, Auftrag, Werkzeug und Lohn | BP-025.01 bis BP-025.05 führen von der Einstellung über Schicht, Qualifikation und Gerätereservierung bis zur einmaligen Lohnbuchung. Die Verkaufshilfe BP-057 bleibt eine eigene Teilstrecke. | Stallarbeit, Verkauf und Transport durch Angestellte fehlen (BP-025.06 und BP-025.07). Lohnkosten je Kultur stehen noch nicht in der Betriebsrechnung. |
 | Raten und Wiederaufbau | Hofkasse, Rückstand, Stundung und Bauteilverkauf greifen ineinander. | BP-072.04 und die regionale Übernahme bleiben offen. |
 
 ## 47 gleichlautende Texte mit verschiedenem Altstatus

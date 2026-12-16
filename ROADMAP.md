@@ -4,7 +4,7 @@
 
 ## Vom trockenen Beet bis zur Abrechnung
 
-Vor dem nächsten Grafikschritt die vorhandene Personalplanung mit der Bedienung verbinden. Im selben Hof eine begonnene Ernte nach dem Schichtwechsel weiterführen, den Weg der Kiste bis zum Verkauf verfolgen und nach dem Laden Lohn, Bestand und Erlös abgleichen. [Offene Übergaben](TECHNICAL_DEBT.md#welche-übergaben-sind-noch-offen)
+In Entwicklung auf main kannst du [Personal einstellen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen), das im Dienst gießt, jätet und erntet. Als Nächstes sollen Angestellte auch die Ställe versorgen, danach Verkauf und Lieferfahrten übernehmen. Mira soll dann einen Vertrag wie alle anderen bekommen. Offen ist außerdem, den Weg einer Kiste vom Schichtwechsel bis zum Verkauf zu verfolgen und danach Lohn, Bestand und Erlös in der Betriebsrechnung je Kultur abzugleichen. [Offene Übergaben](TECHNICAL_DEBT.md#welche-übergaben-sind-noch-offen)
 
 ## Nächste Ziele für Grafik und Spielgefühl
 
