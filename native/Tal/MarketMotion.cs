@@ -66,9 +66,9 @@ internal partial class CentreView
             label.Billboard=BaseMaterial3D.BillboardModeEnum.Disabled;
             label.Rotation=new Vector3(-.092f,0,0);
             label.PixelSize=h/60;
-            int stock=v.OnShelf(item.Key);
+            int stock=v.OnDisplay(item.Key);
             string cost=Euro.Show(v.ShelfPrice(item.Key,1));
-            label.Text=item.Name+"\n"+(stock>0?cost+$"  ·  {stock} Stk.":cost+"  ·  leer");
+            label.Text=item.Name+"\n"+(stock>0?cost+$"  ·  {stock} Stk.":v.InSeason(item.Key)?cost+"  ·  leer":"Außerhalb der Saison");
             label.Modulate=stock>0?new Color("fffbec"):new Color("ffcc74");
             label.Visible=true;
         }

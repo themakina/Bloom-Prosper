@@ -111,7 +111,7 @@ public partial class Hud
     }
     void RackPanel(bool atHall){
         var product=Valley.RangeGoods[rackKey];var slot=V.Hall.Bay(rackKey);
-        int stock=V.OnShelf(rackKey),inside=V.InCart(rackKey);
+        int stock=V.OnDisplay(rackKey),inside=V.InCart(rackKey);
         Icon(ProductIcon(product),Left+24,296,44);
         T(product.Name,Left+57,282,Span-58,21,Ink,false,true);
         T($"Gang {slot.Run+1:00}   ·   {product.Kind}   ·   {stock} vorrätig",Left+57,310,Span-58,16,Green);

@@ -50,8 +50,8 @@ public partial class Hud
         if(parts.Length!=2)return null;
         string key=parts[1];
         if(parts[0]=="shop"&&Valley.RangeGoods.TryGetValue(key,out var item)){
-            int left=V.OnShelf(key);
-            string state=left==0?"Ausverkauft":left*5<=item.Shelf?"Knapper Vorrat":"Vorrätig";
+            int left=V.OnDisplay(key);
+            string state=!V.InSeason(key)?"Außerhalb der Saison":left==0?"Ausverkauft":left*5<=item.Shelf?"Knapper Vorrat":"Vorrätig";
             string cost=Euro.Show(V.ShelfPrice(key,1))+" je Stück";
             string quality=$"{item.Grams} g   ·   {item.Millilitres} ml";
             string later=$"Am Hof {V.InStore(key)} Stück. Die Lieferung wird bei der Abholung getrennt berechnet.";

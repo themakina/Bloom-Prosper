@@ -13,6 +13,8 @@
 - Tomaten, Kopfsalat und Kürbisse tragen neue Blatt- und Fruchtformen aus Blender. An den Wegen, am Hühnerhaus und unter Glas sind Feuchtigkeit und Sonnenlicht besser zu erkennen.
 - An hellen Morgen und späten Nachmittagen liegt goldenes Licht über Wiese und Beeten. Pfützen spiegeln bei tiefer Sonne einen hellen, warmen Himmel. Die Schieferdächer an Hühnerhaus und Gartenhütte liegen in ruhigeren Reihen mit Moos und Flechten. Am Hühnerhaus ist der Schiefer dunkler.
 - Die Hofansicht zeigt Vorräte, Zeit, Karte und Werkzeuge am Rand. **Prüfen** öffnet den Pflanzenrat. Die Ebenen liegen unter **Karte**, die Rasenpflege unter **Mehr**.
+- Der Fachmarkt wechselt sein Pflanzensortiment mit den Jahreszeiten. Im Winter fehlen Kräuter und Stauden, im Sommer Gehölze und Sträucher. Obstbäume gibt es das ganze Jahr. Bezahlte Ware und dein Wageninhalt bleiben erhalten. [Welche Pflanzen gibt es gerade?](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
+- Die Haushalte im Dorf kaufen jetzt auch im Fachmarkt ein. Bei knapper Ware kann die letzte Packung schon weg sein, bevor du am Regal bist. Dann meldet das Spiel den Kauf, und dein Rundgang geht ohne diesen Artikel weiter.
 - Im Pflanzenbuch, Hofatlas und Fachmarkt lassen sich Produkte drehen, vergrößern, merken und vergleichen. Neue Hinweise können direkt zum passenden Ziel führen.
 
 ## 0.2.0.30 · Vom ersten Blatt zur Frucht
