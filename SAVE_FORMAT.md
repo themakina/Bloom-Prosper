@@ -10,7 +10,7 @@ Die Hofchronik übernimmt bei älteren Höfen nur belegbare Jahresberichte, Verk
 
 [ValleyStore](native/TalCore/ValleyStore.cs) schreibt das Format **BPTAL02** und erkennt den Vorgänger BPTAL01. [Main](native/Tal/Main.cs) verwendet `user://Welten`. Unter Windows liegt dieser Ordner bei der aktuellen [Projektkonfiguration](native/Tal/project.godot) unter `%APPDATA%\BloomAndProsper_Weitental_2\Welten`.
 
-Der Ortsvergleich der Windkarte auf main ist temporär. Beim erneuten Öffnen verschwindet die Markierung. Das Speicherformat bleibt unverändert.
+Der Ortsvergleich der Windkarte auf main ist temporär. Beim erneuten Öffnen verschwindet die Markierung. Das [örtliche Windfeld](native/TalCore/Airflow.cs) wird nicht gespeichert. Es entsteht beim Laden aus Gebäuden, Hecken, Bäumen und Gelände neu und liefert dieselben Werte. Das Speicherformat bleibt unverändert.
 
 Seit 0.2.0.30 enthält der [Pflanzenverlauf](native/TalCore/Habitat.cs) optional den letzten erfolgreichen Pflegeschritt pro Bestand. Gespeichert werden Tag, Tätigkeit und bei einer Wassergabe die tatsächlich verabreichten Liter. Bei einer manuellen Gabe kann die Spielminute in `CareNote.Minute` stehen. Ohne Minute bleibt der alte Tagesvermerk erhalten. Folgt eine andere Pflege, bewahrt `EarlierWater` die letzte Wassergabe dieser Kultur. Bei älteren Spielständen bleibt eine Lücke, bis die Handlung stattgefunden hat. Das Laden prüft Tätigkeit, Tag und Menge. Der tägliche Lichtwuchs schreibt die Neigung in Schritten von 0,01 % fort.
 

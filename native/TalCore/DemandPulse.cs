@@ -60,9 +60,10 @@ public sealed partial class Valley
     }
 }
 
-internal sealed class DemandPulse:IBloomAdapter
+public sealed class DemandPulse:IBloomAdapter
 {
-    public ActionSpec Spec {get;}=new("economy.demand","economy",Pulse.NewDay,Authority.Dispatch,
+    public const string Key="economy.demand";
+    public ActionSpec Spec {get;}=new(Key,"economy",Pulse.NewDay,Authority.Dispatch,
         "Modus Autonom, Saisonware mit Marktpreis","Keine Hofkosten","Tagesnachfrage aus Saison, Wetter und Vortagespreisen wählen",
         "Gilt bis Mitternacht, höchstens eine Änderung","Kandidaten aus Dorfdaten, Aufschlag innerhalb der Standgrenze",
         ["market","households","climate","world"],Priority:5){Daily=true,

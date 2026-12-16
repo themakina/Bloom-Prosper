@@ -42,6 +42,8 @@ public sealed record HonourTrack(string Key,string Name,string Unit,string One="
     public bool Lasting=>Limit==0;
     public string Show(decimal value)=>Money?Euro.Show(value):$"{value:0} {(value==1&&One!=""?One:Unit)}";
     public string Ratio(decimal value,decimal need)=>Money?$"{Euro.Show(value)} von {Euro.Show(need)}":$"{value:0} / {Show(need)}";
+    // The measured value with the name of its track, unless the unit already names it.
+    public string Proof(decimal value)=>Show(value) is var shown&&shown.Contains(Name,StringComparison.OrdinalIgnoreCase)?shown:$"{Name} {shown}";
 }
 public sealed record HonourDef(string Id,HonourTrack Track,int Tier,decimal Need,int Points,string Title,string Text);
 
@@ -52,7 +54,7 @@ public static class HonourBook
         new("absatz","Absatz","Stück verkauft"),
         new("umsatz","Warenumsatz","€",Money:true),
         new("vielfalt","Vielfalt","Erzeugnisse","Erzeugnis"),
-        new("guete","Güte Premium","Stück Premium"),
+        new("guete","Güte Premium","Stück"),
         new("auftrag","Dorfanfragen","Anfragen","Anfrage"),
         new("stamm","Stammkunden","Haushalte","Haushalt",Limit:4),
         new("treue","Treue Stammkunden","Haushalte","Haushalt",Limit:4),
@@ -354,7 +356,7 @@ public sealed partial class Valley
             lines.Add(new(m.Day,Year(m.Day),"Rekord",Chronicle.RecordNames[key],RecordText(key,m),0));
         foreach(var h in book.Honours){
             var def=HonourBook.ById[h.Id];
-            lines.Add(new(h.Day,Year(h.Day),"Auszeichnung",def.Title,$"{def.Text} Beleg · {def.Track.Name} {def.Track.Show(h.Proof)}.",def.Points));
+            lines.Add(new(h.Day,Year(h.Day),"Auszeichnung",def.Title,$"{def.Text} Beleg · {def.Track.Proof(h.Proof)}.",def.Points));
         }
         var tokens=DiscoverySearch.Prepare(query);
         return lines.Select((line,index)=>(line,index))

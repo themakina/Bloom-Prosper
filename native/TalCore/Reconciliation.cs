@@ -34,7 +34,7 @@ public sealed partial class Valley
     }
 }
 
-internal sealed class Reconciliation:IBloomAdapter
+public sealed class Reconciliation:IBloomAdapter
 {
     public const string Key="relations.talk";
     public ActionSpec Spec {get;}=new(Key,"relations",Pulse.Cancelled,Authority.Dispatch,

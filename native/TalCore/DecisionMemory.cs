@@ -20,8 +20,23 @@ public sealed class HabitMemory
         Followed>=0&&Changed>=0&&Followed+(long)Changed==Picks.Values.Sum(n=>(long)n)&&Last>=1&&Last<=day;
 }
 
-// One line of the session log. It explains who selected what. It is not part of a save.
+// One line of the session log. Source names who made the committed proposal, Changed marks
+// an alternative the player picked instead. It is not part of a save.
 public sealed record Decision(int Day,int Minute,string Action,string Native,string Choice,string Label,ReplyKind Source,bool Changed);
+
+// The words a window shows for a decision and for the kinds of its alternatives.
+public static class DecisionNames
+{
+    public static string Title(string action)=>action switch{
+        DemandPulse.Key=>"Tagesnachfrage",NeighbourSeason.Key=>"Nachbarbetrieb",DispatchPlanner.Key=>"Verkaufstour",
+        SiteOutlook.Key=>"Beetprognose",Reconciliation.Key=>"Aussprache",PlantTriage.Key=>"Pflanzensprechstunde",
+        SituationAdvice.Key=>"Hofrat",NeighbourBid.Key=>"Verhandlung","dynamics.outing"=>"Dorfleben","botany.route"=>"Pflegeweg",
+        "botany.nurse"=>"Beetpflege",_=>BloomDirectory.Modules.GetValueOrDefault(action.Split('.')[0])?.Name??action};
+    public static string Kind(string action,string kind)=>action switch{
+        DispatchPlanner.Key=>DispatchPlanner.GoalName(kind),SiteOutlook.Key=>SiteOutlook.Name(kind),
+        PlantTriage.Key=>PlantTriage.Name(kind),SituationAdvice.Key=>SituationAdvice.Name(kind),_=>kind};
+    public static string Source(Decision d)=>d.Changed?"Eigene Wahl":d.Source is ReplyKind.Local or ReplyKind.Cached?"Lokales Modell":"Kernregel";
+}
 
 public sealed partial class Valley
 {

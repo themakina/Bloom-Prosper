@@ -59,8 +59,9 @@ public partial class Hud
         var entry=honour?HonourNote(n):default;
         T(fresh?"NEU FREIGESCHALTET":n.Warning?"AM HOF PRÜFEN":honour?entry.Head.ToUpperInvariant():"NACHRICHT",64,21,317,14,tone);
         T(honour?entry.Title:unlocked?.Title??noticeNames[(int)n.Kind],64,46,325,21,Milk,false,true);
-        string reason=fresh&&unlocked!=null?unlocked.Reason:honour?entry.Body:n.Text;
-        string why=honour?StandingLine():unlocked?.Detail??"";
+        var page=honour?HonourCard(entry):default;
+        string reason=fresh&&unlocked!=null?unlocked.Reason:honour?page.Body:n.Text;
+        string why=honour?page.Line:unlocked?.Detail??"";
         Paragraph(reason,21,80,368,Milk,2,16,19);
         T(why.Split(". ")[0],21,121,368,15,Sub);
         Button(20,142,221,36,"Ansehen",()=>{

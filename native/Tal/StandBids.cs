@@ -58,7 +58,7 @@ public partial class Hud
                 T($"Differenz zum Markt   {Cash(diff)}",171,757,418,18,diff<0?Rust:Green);
             }
         }else Hint("Frische, Bedarf, Vorrat, Vorlieben und Weg beeinflussen den Preis. Versuche eine kleinere Menge oder einen anderen Absatzweg.",171,680,403,Fade,17,23);
-        T("Direkter Verkauf an einen Haushalt",620,205,727,23,Ink,false,true);
+        T(V.DemandToday?.Item==chosen?"Direktverkauf · heute gefragt":"Direkter Verkauf an einen Haushalt",620,205,727,23,Ink,false,true);
         if(standBids.Any(b=>b.Trust!=0||b.DemandBoost!=0||b.Loyal!=0))
             T("Zu- und Abschläge in Prozentpunkten",1020,204,394,16,Fade,false,false,true);
         T(valid?auto?"Ohne Vorgabe bietet jeder Haushalt seinen individuellen Preis.":"Jede Zusage gilt für die gesamte Menge. Preise in Euro je Stück.":"Gib einen positiven Preis mit höchstens zwei Nachkommastellen ein.",620,241,780,17,valid?Fade:Rust);

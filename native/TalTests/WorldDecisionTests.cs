@@ -82,6 +82,8 @@ internal static class WorldDecisionTests
         Require(answer.Kind==ReplyKind.Local&&echo.Last.Contains("economy.demand")&&!echo.Last.Contains(v.S.People[2].Name),"Modellkontext");
         v.Advance(2);
         Require(v.Brain.Revise(ask,answer).Ok&&v.DemandToday==null&&v.S.Intelligence!.Demand is {Final:true,Item:DemandFocus.None},"Revision im laufenden Tag");
+        Require(v.Brain.Trail[^1] is {Action:DemandPulse.Key,Source:ReplyKind.Local,Changed:false} line&&DecisionNames.Source(line)=="Lokales Modell"&&
+            DecisionNames.Title(line.Action)=="Tagesnachfrage","Protokoll nennt das Modell");
         Require(!v.Brain.Revise(ask,answer).Ok&&v.Brain.NextDaily()==null&&!v.Brain.Prepare(new("economy.demand",0))!.Available,"Nur eine Revision");
         v=Reload(v);
         Require(v.S.Intelligence!.Demand is {Final:true},"Entscheid gespeichert");
@@ -157,6 +159,8 @@ internal static class WorldDecisionTests
         var cash=v.F.Money;int stock=v.Stock;
         decimal quoted=t.Pick!.Total;
         Require(v.Brain.Commit(t,t.Selected).Ok&&v.Busy&&!v.Brain.Commit(t,t.Selected).Ok,"Tour genau einmal");
+        Require(v.Brain.Trail[^1] is {Action:DispatchPlanner.Key,Native:"revenue",Choice:"deadline",Source:ReplyKind.Native,Changed:true} own&&
+            DecisionNames.Source(own)=="Eigene Wahl"&&DecisionNames.Kind(own.Action,own.Choice)=="Schnellste Rückkehr","Protokoll nennt die eigene Wahl");
         v.Advance(.3);v=Reload(v);Drain(v);
         Require(v.F.Money==cash+quoted&&v.Stock<stock&&v.Habit(DispatchPlanner.Key) is {Changed:1,Followed:0},"Erlös nach Laden und Gewohnheit");
         // Abort: the load returns, nothing is paid.
@@ -264,9 +268,21 @@ internal static class WorldDecisionTests
         Require(v.Game.ExactMoisture(v.F.Find(second.Id)!)>wet&&v.Game.Wet(v.F.Find(second.Id)!)&&
             v.Habit(PlantTriage.Key) is {Changed:1} habit&&habit.Picks["water"]==1,"Gewähltes Beet gegossen");
         Require(v.PlantCases().All(c=>c.Id!=second.Id||c.Tool!="water"),"Befund aktualisiert");
+        // While another job runs, the needed treatment is named with its obstacle and cannot start.
+        var busy=Garden();
+        Require(busy.Order("hoe",new(6,0)).Ok,"Laufender Auftrag");
+        var held=busy.Brain.Prepare(new(PlantTriage.Key,0))!;
+        var stock=ValleyStore.Encode(busy);
+        Require(held.Available&&busy.PlantCases().All(c=>c.Tool=="water"&&c.Block!="")&&held.Pick!.Label.EndsWith("derzeit nicht möglich")&&
+            !busy.Brain.Commit(held,held.Selected).Ok&&stock.SequenceEqual(ValleyStore.Encode(busy)),"Behandlung benannt, aber gesperrt");
+        var ahead=busy.Brain.Prepare(new(SiteOutlook.Key,0))!;
+        Require(ahead.Available&&ahead.Selected=="wait"&&!busy.Brain.Commit(ahead,ahead.Selected).Ok&&busy.Brain.Choose(ahead,"calm").Ok,"Vorsorge benannt, aber gesperrt");
+        Drain(busy);
+        held=busy.Brain.Prepare(new(PlantTriage.Key,0))!;
+        Require(busy.PlantCases().All(c=>c.Block=="")&&busy.Brain.Commit(held,held.Selected).Ok,"Nach dem Auftrag wieder möglich");
         v.ConfigureMind("health",new(Assistance.Off));
         Require(!v.Brain.Prepare(new(PlantTriage.Key,0))!.Available&&v.ConsultBed(cases[0].Id)!=null,"Aus lässt den Pflanzenrat unberührt");
-        Console.WriteLine($"OK PFLANZENSPRECHSTUNDE · {cases.Count} Befunde · {PlantGuidance.DamageNames(second.Causes)} · eigene Wahl, Auftrag über den Pflanzenrat, Laden, Feuchte {wet:0.#} → {v.Game.ExactMoisture(v.F.Find(second.Id)!):0.#} % und Abschaltung");
+        Console.WriteLine($"OK PFLANZENSPRECHSTUNDE · {cases.Count} Befunde · {PlantGuidance.DamageNames(second.Causes)} · eigene Wahl, Auftrag über den Pflanzenrat, Laden, gesperrte Behandlung mit Grund, Feuchte {wet:0.#} → {v.Game.ExactMoisture(v.F.Find(second.Id)!):0.#} % und Abschaltung");
     }
 
     static void Advisor(){

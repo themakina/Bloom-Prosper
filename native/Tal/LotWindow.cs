@@ -110,9 +110,9 @@ public partial class Hud
             T(a.Name+"   /   "+Valley.Occupation(a.Id),x+21,y+30,362,22,Ink,false,true);
             T(Euro.Show(a.Wallet),x+403,y+30,183,20,Green,false,true,true);
             int loyal=V.Loyalty(a.Id);
-            T($"Vorrat   {units} / {Valley.CupboardSize}      ·      Verbrauch bis {V.Consumption(a.Id)} Stück am Tag"+
-                (loyal>0?$"      ·      {Patron.Names[loyal/Patron.Step]} +{loyal} %":""),x+22,y+70,570,17,Ink);
-            T(list,x+22,y+100,564,16,Green);
+            T($"Vorrat   {units} / {Valley.CupboardSize}      ·      Verbrauch bis {V.Consumption(a.Id)} Stück am Tag",x+22,y+70,570,17,Ink);
+            T(list,x+22,y+100,loyal>0?372:564,16,Green);
+            if(loyal>0)T($"{Patron.Names[loyal/Patron.Step]} +{loyal} %",x+403,y+100,183,16,Ochre,false,false,true);
             int mask=1<<(a.Id-2);
             Button(x+22,y+133,277,43,$"Planen   ·   {V.Demand(a.Id)} Bedarf",()=>{draft=draft with{Mask=mask,Target=Valley.Village};FreightTab(0);},
                 blocked:(V.Demand(a.Id)>0)?null:"Dieser Haushalt hat heute keinen weiteren Bedarf.",primary:true,control:"Liefern "+a.Id);
@@ -120,6 +120,7 @@ public partial class Hud
         }
         var p=S.Flow;
         T($"Dorf gesamt   ·   {p?.Purchases??0} eingekauft   /   {p?.Used??0} verbraucht   /   {p?.Discarded??0} verdorben   /   {p?.Forwarded??0} regional weitergegeben",170,719,1244,18,Green);
-        T("Überschüsse der Regionalabnahme verlassen das Dorf. Direkte Käufe sind durch Kaufkraft und Platz begrenzt.",170,756,1240,17,Fade);
+        T("Überschüsse der Regionalabnahme verlassen das Dorf. Direkte Käufe sind durch Kaufkraft und Platz begrenzt.",170,756,1000,17,Fade);
+        Button(1186,737,228,40,"Stammkunden",()=>OpenChronicle(3),size:16,advice:"Kauftage, Vertrauen und Treueaufschlag je Haushalt in der Hofchronik.");
     }
 }
