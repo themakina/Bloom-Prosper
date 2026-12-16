@@ -6,33 +6,39 @@ namespace Tal;
 // core. Nothing in this window books, awards or changes an entry.
 public partial class Hud
 {
-    int chronicleTab,honourChoice,chroniclePage,chronicleYear,yearPage,chronicleShown;
+    int chronicleTab,honourChoice,honourPage,chroniclePage,chronicleYear,yearPage,chronicleShown,showChoice,sealPage;
     string chronicleQuery="";
     // Read by the client probe.
     internal (int Tab,string Track,int Lines,int Year) ChronicleView=>
         (chronicleTab,HonourBook.Tracks[Math.Clamp(honourChoice,0,HonourBook.Tracks.Count-1)].Key,chronicleShown,chronicleYear);
-    static readonly string[] chronicleTabs=["Auszeichnungen","Chronik","Jahre","Stammkunden"];
+    internal (int Page,string Class) ShowView=>(honourPage,ShowBook.Classes[Math.Clamp(showChoice,0,ShowBook.Classes.Count-1)].Key);
+    static readonly string[] chronicleTabs=["Auszeichnungen","Chronik","Jahre","Stammkunden","Dorfschau"];
     static readonly Color Leaf=new("e6eee7");
+    // Two columns of nine fit beside the tiers of the chosen track.
+    const int TracksPerPage=18,ShowTab=4;
 
     void ResetChronicle(){
-        chronicleTab=honourChoice=chroniclePage=chronicleYear=yearPage=chronicleShown=0;chronicleQuery="";
+        chronicleTab=honourChoice=honourPage=chroniclePage=chronicleYear=yearPage=chronicleShown=showChoice=sealPage=0;chronicleQuery="";
     }
     void OpenChronicle(int tab=0,string honour=""){
         OpenReview(ChronicleTab);
         chronicleTab=tab;
-        if(HonourBook.ById.TryGetValue(honour,out var def))
+        if(HonourBook.ById.TryGetValue(honour,out var def)){
             honourChoice=Math.Max(0,HonourBook.Tracks.ToList().IndexOf(def.Track));
+            honourPage=honourChoice/TracksPerPage;
+        }
     }
     // A notice leads to the page that holds its entry.
     internal void OpenChronicle(Bulletin note){
         var (head,title,_)=HonourNote(note);
-        if(head=="Auszeichnung"&&HonourBook.All.FirstOrDefault(h=>h.Title==title) is {} def)OpenChronicle(0,def.Id);
+        if(head=="Dorfschau")OpenChronicle(ShowTab);
+        else if(head=="Auszeichnung"&&HonourBook.All.FirstOrDefault(h=>h.Title==title) is {} def)OpenChronicle(0,def.Id);
         else OpenChronicle(title.StartsWith("Jahr ")?2:0);
     }
     // Headline, title and body of a chronicle notice. The catalogue guarantees titles without separators.
     static (string Head,string Title,string Body) HonourNote(Bulletin note){
         var part=note.Text.Split(" · ",3);
-        if(part.Length==3&&part[0] is "Auszeichnung" or "Neuer Rang")return (part[0],part[1],part[2]);
+        if(part.Length==3&&part[0] is "Auszeichnung" or "Neuer Rang" or "Dorfschau")return (part[0],part[1],part[2]);
         return part.Length>1?("Hofchronik",part[0],note.Text[(part[0].Length+3)..]):("Hofchronik",noticeNames[(int)note.Kind],note.Text);
     }
     // What a chronicle card shows below its title: the entry and where the farm stands with it.
@@ -42,13 +48,15 @@ public partial class Hud
             return (def.Text,$"+{def.Points} Ansehen   ·   {fame.Title}   ·   {fame.Points} von {HonourBook.Total}");
         if(entry.Head=="Neuer Rang")
             return (entry.Body,fame.Ceiling==0?"Höchster Rang im Tal":$"Nächster Rang   ·   {fame.Next} ab {fame.Ceiling} Ansehen");
+        if(entry.Head=="Dorfschau")
+            return (entry.Body,V.ShowMedals() is {Entries:>0} won?$"{won.Gold} Gold   ·   {won.Silver} Silber   ·   {won.Bronze} Bronze":"Bronze ab 55, Silber ab 70, Gold ab 85 Punkten");
         if(entry.Title.Split(' ') is ["Jahr",var number,..]&&int.TryParse(number,out int year)&&V.Annals.Years.Find(y=>y.Year==year) is {} p)
             return ($"{p.Harvest} Stück geerntet   ·   {p.Sold} verkauft   ·   Ergebnis {Cash(p.Result)}",
                 p.Crop==""?"Die Jahresseite steht in der Hofchronik":$"Kultur des Jahres   ·   {Product(p.Crop)} mit {p.CropUnits} Stück");
         return (entry.Body,$"{fame.Title}   ·   Ansehen {fame.Points} von {HonourBook.Total}");
     }
     void ChronicleSection(int tab){
-        chronicleTab=tab;chroniclePage=yearPage=0;
+        chronicleTab=tab;chroniclePage=yearPage=sealPage=0;
     }
     void ChronicleWindow(){
         var fame=V.Standing();
@@ -56,12 +64,12 @@ public partial class Hud
         var tracks=V.HonourTracks();
         Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     Jahr {F.Year}","Hofchronik");
         ReturnButton(1081,58);
-        int[] xs=[452,648,798,936],ws=[186,140,128,181];
+        int[] xs=[452,636,756,860,1028],ws=[176,112,96,160,136];
         for(int i=0;i<chronicleTabs.Length;i++){
             int tab=i;
             Button(xs[i],96,ws[i],42,chronicleTabs[i],()=>ChronicleSection(tab),chronicleTab==i,size:17);
         }
-        Button(1127,96,205,42,"Zum Hofbuch",()=>OpenReview(0),size:17);
+        Button(1176,96,180,42,"Zum Hofbuch",()=>OpenReview(0),size:17);
         Box(155,183,347,537,Pine,18);
         T("ANSEHEN",178,217,294,16,Sub);
         T(fame.Points.ToString(),178,263,150,38,Milk,false,true);
@@ -72,10 +80,11 @@ public partial class Hud
         void Row(int y,string label,string value){
             T(label,178,y,190,17,Sub);T(value,341,y,139,17,Milk,false,false,true);
         }
-        Row(410,"Auszeichnungen",$"{fame.Honours} von {fame.Total}");
-        Row(443,"Abgeschlossene Jahre",book.Years.Count.ToString());
-        Row(476,"Stammkunden",$"{V.Buyers.Count(a=>V.PatronOf(a.Id)?.Tier(F.Day)>=2)} von {V.Buyers.Count()}");
-        Row(509,"Chronik seit",$"Tag {book.Since}");
+        Row(402,"Auszeichnungen",$"{fame.Honours} von {fame.Total}");
+        Row(432,"Abgeschlossene Jahre",book.Years.Count.ToString());
+        Row(462,"Stammkunden",$"{V.Buyers.Count(a=>V.PatronOf(a.Id)?.Tier(F.Day)>=2)} von {V.Buyers.Count()}");
+        Row(492,"Medaillen der Dorfschau",V.ShowMedals().Medals.ToString());
+        Row(522,"Chronik seit",$"Tag {book.Since}");
         T("NÄCHSTES ZIEL",178,562,302,15,Ochre);
         if(tracks.Where(t=>t.Next!=null).MaxBy(t=>t.Progress) is {Next:{} next} goal){
             T(next.Title,178,593,302,19,Milk,false,true);
@@ -89,20 +98,23 @@ public partial class Hud
             case 1:ChronicleList();break;
             case 2:YearBook(book);break;
             case 3:PatronBoard();break;
+            case ShowTab:ShowBoard();break;
             default:HonourBoard(tracks,book);break;
         }
     }
 
     void HonourBoard(IReadOnlyList<TrackState> tracks,Chronicle book){
-        T("Wertungen",546,208,300,23,Ink,false,true);
-        T($"{tracks.Sum(t=>t.Earned)} von {HonourBook.All.Count} Stufen eingetragen",850,210,590,16,Green,false,false,true);
         honourChoice=Math.Clamp(honourChoice,0,tracks.Count-1);
-        for(int i=0;i<tracks.Count;i++){
+        honourPage=Math.Clamp(honourPage,0,(tracks.Count-1)/TracksPerPage);
+        PageBar("Wertungen",546,196,440,tracks.Count,honourPage,TracksPerPage,n=>honourPage=n);
+        T($"{tracks.Sum(t=>t.Earned)} von {HonourBook.All.Count} Stufen eingetragen",1002,210,438,16,Green,false,false,true);
+        for(int i=honourPage*TracksPerPage;i<Math.Min(tracks.Count,(honourPage+1)*TracksPerPage);i++){
             var t=tracks[i];
-            int pos=i,x=546+i%2*224,y=236+i/2*56;
+            int pos=i,slot=i-honourPage*TracksPerPage,x=546+slot%2*224,y=236+slot/2*56;
             bool active=i==honourChoice;
             var bounds=new Rect2(x,y,216,50);
             Box(x,y,216,50,active?Pine:Hot(bounds)?Mint:Leaf,11);
+            if(active)Frame(bounds,Ochre,11,2);
             T(t.Track.Name,x+13,y+17,138,16,active?Milk:Ink,false,true);
             T($"{t.Earned} / {t.Tiers.Length}",x+150,y+17,54,15,active?Ochre:Green,false,false,true);
             Meter(x+13,y+34,190,t.Progress,t.Next==null?Ochre:active?Mint:Green,active);
@@ -149,7 +161,7 @@ public partial class Hud
             Box(546,y,894,62,Leaf,12);
             T($"Tag {line.Day}",568,y+21,96,17,Ink,false,true);
             T($"Jahr {line.Year}",568,y+44,96,14,Fade);
-            Sign(line.Kind switch{"Auszeichnung"=>"star","Jahresseite"=>"book","Rekord"=>"grade",_=>"home"},690,y+31,25,Green);
+            Sign(line.Kind switch{"Auszeichnung" or "Dorfschau"=>"star","Jahresseite"=>"book","Rekord"=>"grade",_=>"home"},690,y+31,25,line.Kind=="Dorfschau"?Ochre:Green);
             T(line.Title,718,y+21,470,17,Ink,false,true);
             T(line.Text,718,y+44,702,14,Fade);
             T(line.Points>0?$"{line.Kind}   ·   +{line.Points} Ansehen":line.Kind,1196,y+21,224,14,Green,false,false,true);
@@ -179,9 +191,9 @@ public partial class Hud
         int row=0;
         foreach(var (key,name) in Chronicle.RecordNames){
             if(!book.Records.TryGetValue(key,out var mark))continue;
-            int y=549+34*row++;
+            int y=546+30*row++;
             T(name,568,y,188,16,Fade);
-            T(key switch{"ernte" or "absatz"=>$"{mark.Value:0} Stück","gewinn" or "jahr"=>Cash(mark.Value),_=>Euro.Show(mark.Value)},748,y,122,16,Ink,false,true,true);
+            T(key switch{"ernte" or "absatz"=>$"{mark.Value:0} Stück","schau"=>$"{mark.Value:0} Punkte","gewinn" or "jahr"=>Cash(mark.Value),_=>Euro.Show(mark.Value)},748,y,122,16,Ink,false,true,true);
             T(key=="jahr"?$"Jahr {mark.Day/span}":$"Tag {mark.Day}",876,y,80,14,Fade,false,false,true);
         }
         PageBar("Abgeschlossene Jahre",1000,206,440,book.Years.Count,yearPage,3,n=>yearPage=n);
@@ -228,5 +240,103 @@ public partial class Hud
             if(p.Letdowns>0)T(p.Letdowns==1?"Eine Übergabe von dir abgesagt":$"{p.Letdowns} Übergaben von dir abgesagt",x+22,y+229,398,15,Rust);
         }
         Hint($"Ein Tag mit Einkauf zählt 1, mit Premium 2, eine von dir abgesagte Übergabe kostet 2. Ab {Patron.Known} bekannt (+{Patron.Step} %), ab {Patron.Regular} Stammkunde (+{2*Patron.Step} %), ab {Patron.Loyal} treu (+{3*Patron.Step} %). Nach {Patron.Pause} Tagen Pause ruht eine Stufe, nach {Patron.Away} zwei, bis zum nächsten Einkauf.",546,752,894,Fade,15,20);
+    }
+
+    Color MedalTone(int medal)=>medal switch{3=>Ochre,2=>Slate,1=>Rust,_=>Fade};
+    static string MedalText(ShowScore score)=>score.Medal==0?$"{ShowScore.Bronze-score.Total} bis Bronze":ShowBook.Medals[score.Medal];
+    // One judged piece: product, points and medal, and where the points come from.
+    void ShowCard(int y,string item,ShowScore score,bool counted){
+        Box(1002,y,438,96,Leaf,12);
+        Icon(item,1032,y+31,40);
+        T(Product(item),1060,y+20,244,17,Ink,false,true);
+        T($"{score.Total} Punkte",1312,y+20,106,16,counted?Ink:Fade,false,true,true);
+        T($"Güte {Valley.Content.Quality[score.Grade]} ({score.Quality}) · Frische {score.Fresh} % ({score.Freshness})",1060,y+40,244,13,Fade);
+        if(counted)T(MedalText(score),1312,y+40,106,14,MedalTone(score.Medal),false,false,true);
+    }
+    static string ShowBonus(ShowScore score)=>(score.Season?$"Saisonware ({ShowScore.SeasonBonus})":"außer Saison (0)")+" · "+
+        (score.Named?$"benannte Sorte ({ShowScore.NameBonus})":"ohne Sorte (0)");
+    // The village show: classes on the left, the chosen class with its best lots on the
+    // right. Only the button books anything, and only on the day of the show.
+    void ShowBoard(){
+        var classes=ShowBook.Classes;
+        showChoice=Math.Clamp(showChoice,0,classes.Count-1);
+        int day=V.NextShow,wait=day-F.Day,season=ShowBook.Season(day,F.Options.Length);
+        bool today=wait==0;
+        var won=V.ShowMedals();
+        T(V.ShowName(day),546,208,250,23,Ink,false,true);
+        T(today?$"Heute   ·   Tag {day}":wait==1?$"Morgen   ·   Tag {day}":$"Tag {day}   ·   in {wait} Tagen",800,210,186,16,today?Green:Fade,false,false,true);
+        T(won.Entries==0?"Noch keine Wertung":$"{won.Gold} Gold   ·   {won.Silver} Silber   ·   {won.Bronze} Bronze",1002,210,438,16,Green,false,false,true);
+        for(int i=0;i<classes.Count;i++){
+            var c=classes[i];
+            int pos=i,y=236+i*60;
+            bool active=i==showChoice;
+            var bounds=new Rect2(546,y,440,54);
+            Box(546,y,440,54,active?Pine:Hot(bounds)?Mint:Leaf,11);
+            if(active)Frame(bounds,Ochre,11,2);
+            T(c.Name,562,y+18,290,17,active?Milk:Ink,false,true);
+            string state;
+            if(V.EnteredToday(c.Key) is {} entered){
+                var score=V.ShowScoreOf(entered);
+                state=$"Eingereicht   ·   {Product(entered.Item)}   ·   {score.Total} Punkte";
+            }else if(V.ShowCandidates(c.Key).FirstOrDefault() is {} best)
+                state=best.Ready?$"{Product(best.Lot.K)}   ·   {(today?"heute":"voraussichtlich")} {best.Score.Total} Punkte":
+                    $"{Product(best.Lot.K)}   ·   {(best.Lot.Until<day?"hält nicht bis zur Schau":"derzeit nicht frei")}";
+            else state="Keine Ware dieser Klasse im Lager";
+            T(state,562,y+39,408,14,active?Sub:Fade);
+            // The best medal so far tells which classes still lack their gold.
+            if(V.ClassMedal(c.Key) is >0 and var medal){
+                Sign("star",960,y+18,19,active?Ochre:MedalTone(medal));
+                T("bisher "+ShowBook.Medals[medal],846,y+18,102,14,active?Ochre:MedalTone(medal),false,false,true);
+            }
+            hits.Add((bounds,()=>showChoice=pos,"Schauklasse "+c.Key));
+        }
+        Box(546,660,440,81,Leaf,12);
+        T("Güte B 25, A 40, Premium 55 Punkte",562,681,408,14,Ink);
+        T("Frische bis 30   ·   Saisonware 10   ·   benannte Sorte 5",562,703,408,14,Ink);
+        T("Bronze ab 55 Punkten   ·   Silber ab 70   ·   Gold ab 85",562,725,408,14,Green);
+
+        var chosen=classes[showChoice];
+        var seasonal=chosen.Items.Where(k=>ShowBook.InSeason(k,season)).Select(Product).ToArray();
+        T(chosen.Name,1002,250,438,19,Ink,false,true);
+        T(seasonal.Length==0?$"Zur {V.ShowName(day)} hat in dieser Klasse nichts Saison.":$"In Saison   ·   {string.Join(", ",seasonal)}",1002,274,438,14,Fade);
+        if(V.EnteredToday(chosen.Key) is {} done){
+            var score=V.ShowScoreOf(done);
+            ShowCard(292,done.Item,score,true);
+            T(ShowBonus(score),1060,348,358,13,Fade);
+            T(score.Medal>0?$"Eingereicht   ·   Schausiegel ab morgen bis Tag {done.Day+4*F.Options.Length}":"Eingereicht   ·   ohne Medaille kein Schausiegel",1024,371,394,14,Green);
+            Hint("In dieser Klasse ist heute eingereicht. Jede Klasse nimmt je Schau ein Stück an.",1002,418,438,Fade,15,21);
+        }else{
+            var picks=V.ShowCandidates(chosen.Key);
+            if(picks.Count==0)Hint($"Keine Ware dieser Klasse im Lager. Zur Klasse gehören: {string.Join(", ",chosen.Items.Select(Product))}.",1002,310,438,Fade,16,23);
+            int y=292;
+            foreach(var pick in picks.Take(3)){
+                var lot=pick.Lot;
+                ShowCard(y,lot.K,pick.Score,pick.Ready);
+                if(!pick.Ready)Hint(pick.Blocked,1060,y+59,358,Rust,13,15);
+                else{
+                    T(ShowBonus(pick.Score),1060,y+56,244,13,Fade);
+                    if(today){
+                        T($"Charge #{lot.Id}   ·   ein Stück von {lot.N}",1024,y+79,270,14,Fade);
+                        Button(1312,y+58,106,30,"Einreichen",()=>App.Act(V.EnterShow(chosen.Key,lot.Id),true),true,size:15,control:"Einreichen "+lot.K,
+                            advice:$"{Product(lot.K)} · {pick.Score.Total} Punkte · {MedalText(pick.Score)}. Das Stück bleibt bei der Dorfschau und bringt kein Geld.");
+                    }else T($"Charge #{lot.Id}   ·   Stand heute für den Schautag {day}",1024,y+79,394,14,Fade);
+                }
+                y+=102;
+            }
+            if(picks.Count>3)T(picks.Count==4?"und 1 weiteres Erzeugnis dieser Klasse im Lager":$"und {picks.Count-3} weitere Erzeugnisse dieser Klasse im Lager",1002,y-1,438,14,Fade);
+        }
+        var seals=V.ShowSeals();
+        Box(1002,606,438,135,Leaf,14);
+        sealPage=Math.Clamp(sealPage,0,Math.Max(0,(seals.Count-1)/3));
+        PageBar(seals.Count==0?"Schausiegel":seals.Count==1?"1 Schausiegel":$"{seals.Count} Schausiegel",1024,612,394,seals.Count,sealPage,3,n=>sealPage=n);
+        if(seals.Count==0)Hint("Eine Medaille gilt ab dem Tag nach der Schau ein Hofjahr lang als Schausiegel des Erzeugnisses.",1024,664,394,Fade,15,21);
+        int row=0;
+        foreach(var seal in seals.Skip(sealPage*3).Take(3)){
+            int y=662+26*row++;
+            T(Product(seal.Item),1024,y,170,15,Ink,false,true);
+            T($"{ShowBook.Medals[seal.Medal]}   ·   +{seal.Medal} %",1200,y,110,15,MedalTone(seal.Medal));
+            T($"bis Tag {seal.Until}",1316,y,102,14,Fade,false,false,true);
+        }
+        Hint("Je Klasse ein Stück aus dem Hoflager, mit lückenloser Herkunft. Es bleibt bei der Dorfschau und bringt kein Geld. Für prämierte Ware zahlen Haushalte am Hofstand und an der Haustür 1, 2 oder 3 % mehr.",546,752,894,Fade,15,20);
     }
 }

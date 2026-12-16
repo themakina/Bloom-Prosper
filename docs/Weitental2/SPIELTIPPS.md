@@ -9,7 +9,7 @@
 | Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 ## Den Sommergarten erkunden
@@ -337,11 +337,11 @@ Ein Beispiel vom ersten Tag: Die Portion Saatgut für ein Radieschen hat 4,00 �
 
 ## Hofchronik, Ansehen und Stammkunden
 
-**Wofür lohnt sich das Weiterspielen?** · Öffne **J → Hofchronik**. Dort stehen 67 Auszeichnungen in 18 Wertungen, von der ersten Ernte bis zum voll ausgebauten Hof. Jede Wertung hat mehrere Stufen. Klicke eine Wertung an. Du siehst deinen Stand, die nächste Schwelle und den Tag jeder erreichten Stufe. Eine Auszeichnung bekommst du einmal. Sie bleibt, auch wenn du später ein Gebäude abreißt oder die Ware verkaufst.
+**Wofür lohnt sich das Weiterspielen?** · Öffne **J → Hofchronik**. Dort stehen 82 Auszeichnungen in 22 Wertungen, von der ersten Ernte über den voll ausgebauten Hof bis zur Dorfschau. Jede Wertung hat mehrere Stufen. Klicke eine Wertung an. Du siehst deinen Stand, die nächste Schwelle und den Tag jeder erreichten Stufe. Eine Auszeichnung bekommst du einmal. Sie bleibt, auch wenn du später ein Gebäude abreißt oder die Ware verkaufst.
 
 Jede Auszeichnung bringt Ansehen. Bei 8, 25, 60, 110 und 170 Punkten steigt dein Hof im Rang, vom **Neuen Hof** bis zum **Aushängeschild des Tals**. Ansehen bringt kein Geld, kostet nichts und sinkt nie. Du musst keine Auszeichnung sammeln. Dein Hof läuft auch ohne sie.
 
-**Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine sechs Hofrekorde.
+**Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine Hofrekorde, vom besten Tagesergebnis bis zur besten Dorfschau.
 
 Einen Spielstand aus einer älteren Version kannst du weiterspielen. Beim Laden trägt das Spiel still ein, was Hofbuch und Belege noch zeigen. Dafür erscheint keine Meldung.
 
@@ -350,6 +350,18 @@ Einen Spielstand aus einer älteren Version kannst du weiterspielen. Beim Laden 
 Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28 Tagen ruhen zwei. Der nächste Einkauf holt sie zurück. Sagst du eine vereinbarte Übergabe selbst ab, kostet das 2 Punkte. Den Stand aller Haushalte findest du unter **J → Hofchronik → Stammkunden** und unter **Handel → Lieferungen → Haushalte → Stammkunden**.
 
 **Meldungen abschalten** · Eine neue Auszeichnung erscheint als Karte und in den Meldungen. Unter **N → Hinweise anpassen** kannst du **Auszeichnungen und Chronik** ausschalten. Die Einträge entstehen trotzdem. *(In Entwicklung auf main.)*
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Dorfschau und Schausiegel
+
+**Wann ist Dorfschau?** · Am letzten Tag jeder Jahreszeit lädt das Dorf zur Schau: Frühjahrsschau, Sommerschau, Erntedankschau und Winterschau. Am Vortag und am Schautag erinnert dich eine Meldung. Öffne **J → Hofchronik → Dorfschau**. Oben stehen die nächste Schau und deine bisherigen Medaillen.
+
+**Wie nehme ich teil?** · Es gibt sieben Schauklassen: Wurzeln und Knollen, Blattgemüse, Fruchtgemüse und Hülsen, Kräuter und Blüten, Obst und Beeren, Stall und Teich sowie Eingemachtes. Klicke eine Klasse an. Rechts siehst du schon vor der Schau, welche Ware aus deinem Lager wie viele Punkte bekäme. Am Schautag reichst du mit **Einreichen** je Klasse ein Stück ein. Es bleibt bei der Schau und bringt kein Geld. Unter [Betrieb](#was-verdient-der-hof) steht es mit seinen Herstellkosten beim Eigenverbrauch. Die Jury nimmt nur freie Ware aus dem Hoflager an, deren Herkunft lückenlos belegt ist. Bei gesperrter Ware nennt die Seite den Grund. Du musst nichts einreichen. Dein Hof läuft auch ohne Schau.
+
+**Wie wertet die Jury?** · Nach festen Punkten, ohne Zufall und ohne Mitbewerber. Güte B bringt 25 Punkte, A 40 und Premium 55. Frische bringt bis zu 30 Punkte, am meisten kurz nach Ernte oder Einkochen. Ware, die zur Jahreszeit der Schau Saison hat, bekommt 10 Punkte dazu. Trägt die Charge einen Sortennamen, zum Beispiel bei Äpfeln einer Sorte, kommen 5 Punkte dazu. Ab 55 Punkten gibt es Bronze, ab 70 Silber und ab 85 Gold.
+
+**Was bringt eine Medaille?** · Jede Einreichung steht mit Schau, Punkten und Charge in der Chronik. Medaillen zählen für vier Wertungen der Hofchronik. Ab dem Tag nach der Schau trägt das Erzeugnis ein **Schausiegel**, bis dieselbe Schau im nächsten Hofjahr wiederkehrt. Für Ware mit Siegel bieten Haushalte am Hofstand mehr und zahlen an der Haustür mehr: 1 Prozentpunkt bei Bronze, 2 bei Silber, 3 bei Gold. Hat ein Erzeugnis mehrere gültige Medaillen, zählt die höchste. Deine gültigen Siegel stehen rechts unten auf der Seite **Dorfschau**. In den Kundengeboten steht das Siegel beim Erzeugnis. *(In Entwicklung auf main.)*
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 

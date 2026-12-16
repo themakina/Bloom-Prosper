@@ -173,7 +173,7 @@ public static class EnterpriseTests
         Work(v,v.Refresh("snack"));
         var eaten=v.ProductResultOf("radish")!;
         Check(v.S.Lots.Sum(l=>l.N)==lot.N-1&&eaten.Own==1&&eaten.OwnCost==Euro.Round(first/lot.N)&&eaten.Sold==0&&
-            v.ExplainProduct("radish").Any(x=>x.Contains("Selbst gegessen")),"Eigenverbrauch");
+            v.ExplainProduct("radish").Any(x=>x.Contains("Selbst verbraucht")),"Eigenverbrauch");
         Audit(v,paidIn);
         v=Reload(v);
         Console.WriteLine($"OK KOSTENRECHNUNG VORRAT · 10 Saatportionen {Euro.Show(ten)} statt {Euro.Show(10*list)} · Geschenk verdünnt auf {Euro.Show(first)} je Aussaat · Fachmarkt {Euro.Show(q.Cost)} erst Vorrat, dann Beet · Eigenverbrauch {Euro.Show(eaten.OwnCost)}");

@@ -100,7 +100,7 @@ public partial class Hud
     }
     void Customers(){
         T("Wer kauft heute ein?",170,212,513,25,Ink,false,true);
-        T($"Zustellung: bevorzugte Ware 18 % Aufschlag, andere 4 %. Stammkunden zahlen bis zu {3*Patron.Step} % mehr.",658,211,757,18,Green,false,false,true);
+        T($"Zustellung: bevorzugte Ware +18 %, andere +4 %, Stammkunden bis +{3*Patron.Step} %, Schausiegel bis +{ShowBook.Medals.Length-1} %.",658,211,757,18,Green,false,false,true);
         foreach(var a in V.Buyers){
             int x=170+636*(a.Id%2),y=254+(a.Id-2)/2*213;
             int units=V.Pantry(a.Id);

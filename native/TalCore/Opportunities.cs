@@ -114,7 +114,7 @@ internal static class GuideCatalog
             "Beurteile die Entwicklung deines Betriebs über mehrere Tage.","","Zeitraum wählen",Destination.ShowHistory);
         var fame=v.Standing();
         yield return new("chronicle",business,"Hofchronik und Ansehen","Auszeichnungen, Jahresseiten und Stammkunden",
-            $"Ansehen {fame.Points} · {fame.Title}. {fame.Honours} von {fame.Total} Auszeichnungen eingetragen. Jede Auszeichnung steht einmal mit Tag und Beleg in der Chronik. Es gibt keine Pflichtaufgaben.",
+            $"Ansehen {fame.Points} · {fame.Title}. {fame.Honours} von {fame.Total} Auszeichnungen eingetragen. Jede Auszeichnung steht einmal mit Tag und Beleg in der Chronik. Es gibt keine Pflichtaufgaben. {v.ShowDate()}",
             "","Hofchronik öffnen",Destination.ShowChronicle);
         var week=v.Earnings(7);
         yield return new("enterprise",business,"Betriebsrechnung","Deckungsbeitrag, Ergebnis und Bilanz",
