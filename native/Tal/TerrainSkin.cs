@@ -7,6 +7,22 @@ public partial class Landscape
     // Two different scales and a quarter turn break repeated patches. The
     // normal axes turn with the second scan. The outer bank falls back to the
     // same pigments as the floodplain when individual blades become subpixel.
+    // Grass and soil query the same gutters. Only the terrain receives the
+    // sub-centimetre rim. A whole clump bends at its roots in the vertex pass.
+    const string Drainage = """
+        vec2 gutter_flow(vec2 p,float water,float d){
+            if(water<=.42||d>=34.||max(abs(p.x),abs(p.y))>=34.9)return vec2(0.);
+            vec2 gutter=vec2(.947,0.)/74.;
+            vec2 site=(p+vec2(37.))/74.;
+            vec3 walls=textureLod(cover,site+gutter,0.).rgb+textureLod(cover,site-gutter,0.).rgb+
+                       textureLod(cover,site+gutter.yx,0.).rgb+textureLod(cover,site-gutter.yx,0.).rgb;
+            float flow=clamp(.65*walls.b+.94*walls.g+.51*walls.r,0.,1.);
+            flow*=smoothstep(.48,.82,water)*(1.-smoothstep(27.,34.,d));
+            float depression=.427+.179*sin(3.21*p.x+sin(4.06*p.y))+.196*cos(4.82*p.y+.91*p.x);
+            depression+=.095*cos(10.36*p.x-7.11*p.y)+.08*sin(4.38*p.x+12.65*p.y);
+            return vec2(flow,flow*smoothstep(.33,.69,depression+.15*(water-.74)));
+        }
+        """;
     const string Grass = """
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
@@ -22,7 +38,7 @@ public partial class Landscape
         uniform sampler2D meadow_colour : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D meadow_normal : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D meadow_rough : repeat_enable,filter_linear_mipmap;
-        """+WindField.Code+"\n"+WindField.Imprint+"""
+        """+Drainage+"\n"+WindField.Code+"\n"+WindField.Imprint+"""
         global uniform float bp_reflections;
         """+GardenReflection.Cast+"""
         uniform int detail = 1;
@@ -150,18 +166,15 @@ public partial class Landscape
             basin+=exposed*(.194-.24*lumps);
             // Runoff collects along a foundation and around the actual entrance.
             // Sample neighbouring occupancy without adding persistent terrain.
-            float runoff=0.;
-            if(d<34.&&water>.42&&max(abs(p.x),abs(p.y))<34.9){
-                vec2 gutter=vec2(.95,0.)/74.;
-                vec2 site=(p+vec2(37.))/74.;
-                vec3 nearby=textureLod(cover,site+gutter,0.).rgb+textureLod(cover,site-gutter,0.).rgb+
-                    textureLod(cover,site+gutter.yx,0.).rgb+textureLod(cover,site-gutter.yx,0.).rgb;
-                runoff=clamp(.65*nearby.b+.94*nearby.g+.51*nearby.r,0.,1.)*(1.-smoothstep(27.,34.,d));
-                runoff*=smoothstep(.48,.82,water)*(1.-edge.b)*(1.-edge.g);
-                basin+=runoff*(.099+.153*tuft.g)+.081*zone.g;
-            }
+            vec2 drain=gutter_flow(p,water,d)*(1.-edge.b)*(1.-edge.g);
+            float runoff=drain.x;
+            float channel=smoothstep(.237,.677,drain.y+.119*(lumps-.5));
+            basin+=runoff*(.099+.153*tuft.g)+.081*zone.g;
+            basin+=.19*channel+.123*(.53-lumps)*runoff;
+            turf=mix(turf,clay*vec3(.946,1.05,1.13),channel*(1.-frost)*.96);
             float film=evenness*level*smoothstep(.81-.26*level,.869-.244*level,basin)*(1.-frost);
             film*=max(.28,max(.89*runoff,wear))*(1.-edge.b)*(1.-edge.g);
+            film=max(film,channel*evenness*(1.-frost)*smoothstep(.42,.745,water));
             // Fallen leaves collect below actual crown silhouettes. The autumn
             // layer spreads further over open ground but never covers a path.
             float shadow=1.-smoothstep(.59,.986,COLOR.a);
@@ -180,6 +193,7 @@ public partial class Landscape
             c*=1.-water*(.105+.155*wear+.135*exposed);
             c*=1.-.17*exposed*(1.-lumps);
             slope*=1.-.39*exposed;
+            slope*=1.-.709*channel;
             c*=1.-.19*border.a*fringe;
             c*=1.-runoff*(.24+.116*grain.g);
             float glint=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
@@ -215,7 +229,7 @@ public partial class Landscape
                 vec3 sky=mix(vec3(.717,.784,.85),vec3(.121,.406,.673),max(0.,ray.y));
                 sky=mix(sky,vec3(.559,.61,.65),bp_weather.w)*bp_light.w;
                 sky=garden_mirror(pos,ray,sky);
-                float image=film*(.77+.22*glint)*(1.-smoothstep(24.,38.,d))*(1.-bp_air.z);
+                float image=film*(.725+.237*glint)*(1.-smoothstep(24.,38.,d))*(1.-bp_air.z);
                 EMISSION=(OUTPUT_IS_SRGB?sky:sky*sky)*image;
                 c*=1.-image;
             }

@@ -34,12 +34,19 @@ public partial class Hud
         void Fill(Rect2 box,Color tint){
             if(limits.Intersects(box))DrawRect(limits.Intersection(box),tint);
         }
-        void MarkTree(Vector2 at,float radius){
-            if(!limits.Grow(-radius*1.35f).HasPoint(at))return;
-            DrawCircle(at+new Vector2(.9f,1.6f),radius*1.09f,new("344d2e"),true,-1,true);
-            DrawCircle(at,radius,new("5e7938"),true,-1,true);
-            DrawCircle(at+new Vector2(-.26f,-.37f)*radius,radius*.79f,new("82964c"),true,-1,true);
-            DrawCircle(at+new Vector2(.54f,-.08f)*radius,radius*.48f,new("90a255"),true,-1,true);
+        void MarkTree(Vector2 at,float radius,int id){
+            if(!limits.Grow(-radius*1.3f).HasPoint(at))return;
+            Color leaf=F.Season switch{0=>new("8da550"),2=>new("ae7d37"),3=>new("939781"),_=>new("79913b")};
+            DrawCircle(at+new Vector2(.64f,1.05f),radius*.88f,new("364a21"),true,-1,true);
+            DrawCircle(at,radius*.79f,leaf.Darkened(.22f),true,-1,true);
+            for(int i=0;i<6;i++){
+                float angle=i*(Mathf.Tau/6)+id*2.399963f;
+                var dir=new Vector2(Mathf.Sin(angle),Mathf.Cos(angle));
+                float size=.36f+.09f*Mathf.Sin(3.2f*i+id);
+                var tone=dir.Y<0?leaf.Lightened(.056f):leaf.Darkened(.128f);
+                DrawCircle(at+dir*radius*.63f,size*radius,tone,true,-1,true);
+            }
+            DrawCircle(at-new Vector2(.21f,.19f)*radius,radius*.44f,leaf,true,-1,true);
         }
         Box(r.Position.X,r.Position.Y,r.Size.X,r.Size.Y,new("364e37"),10);
         foreach(var p in S.Land){
@@ -62,7 +69,7 @@ public partial class Hud
             };
             var box=new Rect2(P(b.At.X,b.At.Z),new Vector2(b.W,b.D)*scale);
             if(!limits.Intersects(box))continue;
-            if(b.Kind is "wood" or "apple"){MarkTree(box.GetCenter(),Math.Clamp(scale*1.5f,2,13));continue;}
+            if(b.Kind is "wood" or "apple"){MarkTree(box.GetCenter(),Math.Clamp(scale*(b.Kind=="wood"?2.56f:1.75f),2,13),b.Id);continue;}
             if(b.Grows&&F.Find(b.Id) is {} bed){
                 if(App.Overlay=="water")tint=V.Game.Wet(bed)?Ice:Warning;
                 else if(App.Overlay=="ready")tint=bed.Ready?Ochre:Mint;
@@ -76,6 +83,7 @@ public partial class Hud
             Fill(box,tint);
             if(b.Kind is "house" or "hut" or "coop" or "shed"){
                 Fill(new(box.Position+new Vector2(0,box.Size.Y*.54f),box.Size*new Vector2(1,.46f)),new("99513a"));
+                Fill(new(box.Position+new Vector2(0,box.Size.Y*.53f),new Vector2(box.Size.X,.93f)),new("685034"));
             }else if(b.Grows&&scale>2){
                 for(float dx=2;dx<box.Size.X;dx+=3)Fill(new(box.Position+new Vector2(dx,0),new(.68f,box.Size.Y)),new Color(Milk,.32f));
             }

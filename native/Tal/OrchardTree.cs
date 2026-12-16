@@ -150,7 +150,20 @@ public static partial class OrchardTree
             float sight=length(offset-depth*forward);
             float gate=smoothstep(1.7,2.4,selected)*smoothstep(1.,2.,target_gap);
             float hide=gate*(1.-smoothstep(.41+.022*depth,.56+.026*depth,sight));
-            coverage=min(1.-hide,smoothstep(.25,1.13,length(offset)));
+            // A close branch should frame a distant work site. Measure
+            // its apparent extent in the camera, so zooming or using a
+            // wider screen does not push a twig across the active bed.
+            // Keep its real silhouette in orthographic shadow passes.
+            if(PROJECTION_MATRIX[3].w<.5&&gate>.001&&depth>.001){
+                vec2 local_eye=abs(vec2(dot(offset,MAIN_CAM_INV_VIEW_MATRIX[0].xyz),
+                                         dot(offset,MAIN_CAM_INV_VIEW_MATRIX[1].xyz)));
+                vec2 screen=local_eye*abs(vec2(PROJECTION_MATRIX[0][0],PROJECTION_MATRIX[1][1]))/depth;
+                float edge=length(screen*vec2(.987,.871));
+                float near_eye=1.-smoothstep(.2,.48,depth/max(focus,.1));
+                float clear=1.-smoothstep(.905,1.07,edge);
+                hide=max(hide,gate*near_eye*clear);
+            }
+            coverage=min(1.-hide,smoothstep(.57,1.43,length(offset)));
             if(season>=0){
                 float leaf_age=fract(UV.x*13.17);
                 float light=smoothstep(.31,2.77,length(local.xz)+.26*local.y);
@@ -199,7 +212,19 @@ public static partial class OrchardTree
                 float sky=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
                 float sun=max(0.,dot(-NORMAL,mat3(VIEW_MATRIX)*bp_light.xyz))*bp_light.w;
                 ink*=.81+.16*sky+.17*sun+.29*vein+closeup*(v.a-.5)*.24;
-                BACKLIGHT=ink*(.26+.41*sun)*(1.-.56*vein)*(1.-.4*thickness);
+                // With back lighting, the edges and the thin mesophyll
+                // transmit more light than the midrib. Flash is strongest
+                // at the wet, rolled edge and varies with the actual eye.
+                float thin=(1.-.6*vein)*(1.-.41*thickness);
+                float cuticle=smoothstep(.31,.97,rim)*closeup;
+                float outdoor=bp_light.w*(1.-.93*bp_weather.w);
+                vec3 sheen=mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
+                float glint=pow(max(0.,dot(sheen,bp_light.xyz)),46.);
+                float trace=pow(1.-clamp(abs(dot(NORMAL,VIEW)),0.,1.),3.);
+                vec3 sap=ink*vec3(1.48,1.27,.68)*thin*(.24*sun+.17*trace);
+                vec3 flash=vec3(1.,.876,.52)*((.123+.32*air.y)*glint+.096*cuticle*sun);
+                EMISSION=(sap+(OUTPUT_IS_SRGB?flash:flash*flash))*outdoor;
+                BACKLIGHT=ink*vec3(1.18,1.07,.69)*(.31+.51*sun)*thin;
                 ink+=ink*.228*pow(1.-clamp(abs(dot(VIEW,NORMAL)),0.,1.),3.);
                 rough=.614+.117*v.r+.57*wax;
             }
@@ -466,7 +491,7 @@ sealed class Nursery
                 float angle=phase+i*Golden;
                 var outward=Radial(angle);
                 var tangent=outward.Cross(Up);
-                float radius=(1.68f-.66f*Pow(t,2))*Range(.92f,1.08f);
+                float radius=(1.68f-(wild?.32f:.66f)*Pow(t,2))*Range(.92f,1.08f);
                 var joint=centre+outward*(radius*.52f)+tangent*Range(-.29f,.29f)+Up*Range(.23f,.58f);
                 var end=joint+outward*(radius*.42f)+Up*Range(.28f,.62f);
                 float branch=width*(.64f-.4f*t);
@@ -496,8 +521,8 @@ sealed class Nursery
             Tuft(tip,Up,.94f);
 
             // Tight radial bounds keep neighbouring trees and roofs predictable.
-            float radiusTarget=wild?(birch?2.36f:3.14f+kind*.091f):2.53f+kind*.075f;
-            float top=wild?(birch?7.94f:6.48f+kind*.28f):5.19f+kind*.13f;
+            float radiusTarget=wild?(birch?2.79f:3.4f+kind*.103f):2.53f+kind*.075f;
+            float top=wild?(birch?8.34f:7.46f+kind*.235f):5.19f+kind*.13f;
             float maximum=0,height=0;
             foreach(var p in leaves.Vertices){
                 maximum=Max(maximum,p.X*p.X+p.Z*p.Z);

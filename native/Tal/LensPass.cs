@@ -71,7 +71,7 @@ internal sealed class LensPass
     {
         if(quad?.Visible!=true)return;
         if(useFocus&&(photo!=lastPhoto||Mathf.Abs(lastDistance-distance)>.02f)){
-            material!.SetShaderParameter("focal_distance",photo?distance:-1f);
+            material!.SetShaderParameter("focal_distance",photo?distance:-distance);
             lastPhoto=photo;lastDistance=distance;
         }
         if(!useMotion)return;
@@ -350,12 +350,25 @@ internal sealed class LensPass
                     +sunbreak(eye,ray,reach,crown_c,side,cosine,denom)
                     +sunbreak(eye,ray,reach,crown_d,side,cosine,denom);
                 float sun_fraction=smoothstep(.06,.68,sunlit/max(.03,fog));
-                float glow=1.-exp(-streaks*aerosol.x*shafts*(.28+sun_fraction)*2.46);
+                float glow=1.-exp(-streaks*aerosol.x*shafts*(.28+sun_fraction)*3.11);
                 c+=vec3(1.,.739,.273)*glow*gain*(OUTPUT_IS_SRGB?.56:.494);
             }
                 float scatter=(.17*sunlit+.94*filtered+2.37*columns)*len*(.014+.077*shafts);
                 c+=vec3(1.,.752,.413)*min(.29,(.34*filtered+2.67*columns)*len*.052)*shafts*gain;
                 c=mix(c,cool,min(.28,1.-exp(-fog*len*.018)))+gold*min(.34,1.-exp(-scatter));
+            }
+            // Only extremely close foreground, when depth focus is enabled.
+            // Stop before reaching anything around the character or the bed.
+            if(focal_distance< -6. && depth< -focal_distance*.29){
+                float soft=(1.-smoothstep(.075,.29,depth/(-focal_distance)))*
+                    smoothstep(.61,.97,length((uv-.5)*vec2(1.94,1.77)));
+                vec2 ring=vec2(2.4,.51)*soft;
+                vec3 foreground=vec3(0.);
+                for(int i=0;i<8;i++){
+                    foreground+=textureLod(scene,uv+ring*px,0.).rgb;
+                    ring=mat2(vec2(-.791,.716),vec2(-.716,-.791))*ring;
+                }
+                c=mix(c,foreground*.125,.85*soft);
             }
             if(focal_distance>0. && depth>focal_distance*1.22){
                 float blur=smoothstep(focal_distance*1.22,focal_distance*2.7,depth);
@@ -414,16 +427,16 @@ internal sealed class LensPass
                 film+=film*(1.-clamp(film,vec3(0.),vec3(1.)))*(.072-.241*sunlit*(1.-smoothstep(.21,.56,luminance)));
                 float warm=sunlit*(1.-smoothstep(.252,.828,bp_light.y))*smoothstep(.06,.22,bp_light.y);
                 float plant=smoothstep(.015,.178,c.g-c.b)*smoothstep(.002,.102,c.g-c.r);
-                film*=mix(vec3(1.),vec3(1.009,.99,.847),warm);
-                film*=mix(vec3(1.),vec3(.978,.961,.741),plant*sunlit);
-                film-=vec3(.029,.033,.048)*mid*sunlit;
+                film*=mix(vec3(1.),vec3(1.017,.992,.886),warm);
+                film*=mix(vec3(1.),vec3(.966,.965,.843),plant*sunlit);
+                film-=vec3(.023,.026,.031)*mid*sunlit;
                 film+=vec3(.141,.091,.029)*smoothstep(.402,.762,luminance)*warm;
                 film+=sunlit*(luminance-.432)*.172*smoothstep(.014,.25,luminance);
-                film+=vec3(.124,.087,.042)*sunlit*smoothstep(.51,.714,luminance);
+                film+=vec3(.111,.083,.045)*sunlit*smoothstep(.51,.714,luminance);
                 film-=max(film-.77,vec3(0.))*.19;
                 film+=vec3(.005,.008,.013)*(1.-smoothstep(.03,.27,luminance));
                 c=mix(c,film,grade==1?.76:1.);
-                if(grade==2)c=mix(vec3(luminance),c,1.118);
+                if(grade==2)c=mix(vec3(luminance),c,1.076);
                 if(!OUTPUT_IS_SRGB)c=pow(max(c,vec3(0.)),vec3(2.2));
             }
             ALBEDO=max(c,vec3(0.));

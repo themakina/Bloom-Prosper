@@ -116,7 +116,7 @@ public static partial class Architecture
                 film*=1.-sheltered;
             }
             if(paint_peels){
-                float bare=smoothstep(.57,.74,.36*joint+.23*rough+.32*grain.g+.23*history.r+.23*footing);
+                float bare=smoothstep(.635,.798,.36*joint+.23*rough+.32*grain.g+.23*history.r+.23*footing);
                 body=mix(body,vec3(.645,.558,.464)*grain,.75*bare);
                 body*=.88+.12*smoothstep(.01,.53,height);
             }
@@ -336,10 +336,14 @@ public static partial class Architecture
             ALBEDO=OUTPUT_IS_SRGB?ink:pow(max(ink,vec3(.002)),vec3(2.2));
             float sunward=bp_light.w*(1.-.91*bp_weather.w)*step(.5,bp_reflections);
             vec3 radiance=glass*(.086+.26*drop+.24*reflectance)*bp_light.w+gleam*(.27+.92*drop)*sunward;
-            #ifndef INTERIOR
+            #ifdef INTERIOR
+            // A shaded pane still receives the diffuse courtyard light.
+            float opening=smoothstep(.24,.83,bp_light.y);
+            radiance+=(wall*(.139+.123*opening)+glass*(.15+.372*f)+.069*drop)*bp_light.w*(1.-.56*stain);
+            #else
             vec3 caustic=vec3(1.,.855,.566)*sunward;
             radiance+=caustic*((.082+.22*residue)*glimmer+sparkle*.85+.52*drop+.24*rim_light);
-            radiance+=glass*(fleeting*.194+sheen*.73);
+            radiance+=glass*(fleeting*.167+sheen*.62);
             radiance+=caustic*residue*fleeting*(.35*facet+.62*drop+rim_light*.91+.51*caulk);
             radiance+=caustic*fleeting*face_sun*residue*(.087+.54*rim_light+.27*drop);
             radiance+=caustic*.16*face_sun*smoothstep(.71,.96,marks)*residue;

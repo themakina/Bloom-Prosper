@@ -160,6 +160,8 @@ public partial class Landscape : Node3D
         uniform sampler2D sward_normal : filter_linear_mipmap_anisotropic, repeat_disable;
         uniform sampler2D sward_rough : filter_linear_mipmap, repeat_disable;
         uniform sampler2D sward_mask : filter_linear_mipmap_anisotropic, repeat_disable;
+        uniform sampler2D cover : repeat_disable,filter_linear;
+        """+Drainage+"""
         uniform bool petals;
         uniform bool understorey=false;
         uniform float reach = 48.;
@@ -206,11 +208,18 @@ public partial class Landscape : Node3D
                     zone.b=mix(zone.b,base_height,1.-smoothstep(.25,.68,min(base_height,zone.b)));
                 }
                 VERTEX.y*=zone.b*(1.-.88*zone.g)*(1.-.36*rain_load);
+                if(!petals&&d<34.&&climate.w>.42){
+                    float flow=gutter_flow(understorey?p.xz:anchor.xz,climate.w,d).y;
+                    float pressed=smoothstep(.19,.664,flow);
+                    VERTEX.y*=1.-.991*pressed;
+                    displacement*=1.-.823*pressed;
+                }
                 displacement+=rain_load*vec2(.073,.032);
                 VERTEX.xz+=vec2(dot(MODEL_MATRIX[0].xz,displacement),dot(MODEL_MATRIX[2].xz,displacement));
                 if(understorey)VERTEX.y*=fade;else VERTEX*=fade;
                 VERTEX.y*=1.-.72*max(climate.z,bp_weather.z);
-                float hue = sin(anchor.x*.43+anchor.z*.91+sin(anchor.x*.97));
+                vec2 soil=understorey?p.xz:anchor.xz;
+                float hue=sin(soil.x*.43+soil.y*.91+sin(soil.x*.97));
                 vec3 c=COLOR.rgb;
                 if(!petals || COLOR.a<.5){
                     c*=vec3(1.+hue*.12+.21*climate.x,1.+hue*.066,1.-hue*.045);
@@ -225,15 +234,15 @@ public partial class Landscape : Node3D
                 if(petals&&COLOR.a>.5)shade*=1.18;
                 if(!petals){
                     // Slow colour fields bind young and old shoots into swathes.
-                    float stand=sin(anchor.x*.78+sin(anchor.z*.59))+sin(anchor.z*1.34+.31*anchor.x);
-                    float moss=sin(anchor.x*3.1+sin(anchor.z*4.73))+.62*cos(anchor.z*2.15+.81*anchor.x);
+                    float stand=sin(soil.x*.78+sin(soil.y*.59))+sin(soil.y*1.34+.31*soil.x);
+                    float moss=sin(soil.x*3.1+sin(soil.y*4.73))+.62*cos(soil.y*2.15+.81*soil.x);
             stand+=moss*.62;
-            shade*=mix(vec3(.608,.714,.697),vec3(1.134,1.065,.817),smoothstep(-1.4,1.72,stand));
+            shade*=mix(vec3(.562,.672,.787),vec3(1.112,1.041,.891),smoothstep(-1.4,1.72,stand));
                 }
                 shade*=mix(.574,1.138,smoothstep(.0,understorey?.112:.159,height));
                 if(!petals)shade*=mix(vec3(.82,.92,.78),vec3(1.09,1.07,.91),growth);
                 dewdrop=smoothstep(.06,.206,height)*smoothstep(.51,.96,growth);
-                if(understorey)shade*=vec3(.86,.95,.8);
+                if(understorey)shade*=vec3(.817,.879,.924);
             }
         }
         void fragment() {
@@ -462,6 +471,7 @@ public partial class Landscape : Node3D
         if (texture!=null) material.SetShaderParameter("fibres",texture);
         if(code==Meadow||code==Wind||code==Grass)WindField.Bind(material);
         if(code==Meadow){
+            material.SetShaderParameter("cover",cover??throw new InvalidOperationException("Geländemaske fehlt"));
             Haven.Get("Gras","Halme").Bind(material,"sward");
             material.SetShaderParameter("sward_mask",GD.Load<Texture2D>("res://Surfaces/grass_bermuda_01_alpha_1k.jpg"));
         }
@@ -831,12 +841,13 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
             for(int z=z0;z<z0+Patch;z++)for(int x=x0;x<x0+Patch;x++){
                 float drift=Noise(x*.21f,z*.21f,seed+7);
                 float habitat=Noise(x*.089f,z*.089f,seed+1);
-                float chance=flowers?Ramp(.47f,.78f,drift*.61f+habitat*.39f)*.64f
+                float chance=flowers?Ramp(.47f,.78f,drift*.61f+habitat*.39f)*.76f
                     :.39f+.60f*Ramp(.21f,.66f,habitat*.43f+drift*.57f);
                 if(Hash(x,z,seed+33)>chance)continue;
                 float size=.63f+.57f*Hash(x,z,seed+19);
                 float height=(.61f+.43f*drift+.67f*habitat)*size;
-                if(!flowers)height*=band>=2?.89f:1.13f;
+                if(!flowers)height*=band>=2?.93f:1.17f;
+                    else height*=.86f+.48f*drift;
                 var at=new Vector3(x+Hash(x,z,seed+18),0,z+Hash(x,z,seed+6));
                 var rot=new Basis(Up,Hash(x,z,seed+8)*Tau).Scaled(new(size,height,size));
                 float margin=(flowers?.49f:.518f)*size;

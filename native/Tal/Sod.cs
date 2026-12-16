@@ -13,13 +13,14 @@ public partial class Landscape
         float R()=>rng.NextSingle();
         Color dark=new("49712d"),lime=new("9daf48");
         for(int z=0;z<8;z++)for(int x=0;x<8;x++){
-            var centre=new Vector3((x+R())*.112f-.45f,-.009f,(z+R())*.112f-.45f);
+            var centre=new Vector3((x+R())*.124f-.496f,-.009f,(z+R())*.124f-.496f);
             float strength=R(),a=R()*Tau;
             var tone=dark.Lerp(lime,strength*.76f+.17f*R());
             for(int j=0;j<4;j++){
                 var d=Radial(a+2.4f*j+R()*.71f);
                 float phase=R(),h=.058f+.076f*strength+.061f*R();
                 var root=centre+d*(.026f*R());
+                root.X=Math.Clamp(root.X,-.482f,.482f);root.Z=Math.Clamp(root.Z,-.482f,.482f);
                 var side=d.Cross(Up)*(.006f+.008f*R());
                 var ridge=root+Up*(h*.62f)+d*h*.13f;
                 var tip=root+Up*h+d*h*(.24f+.51f*R());

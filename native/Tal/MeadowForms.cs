@@ -313,6 +313,54 @@ public partial class Landscape
                     }
                 }
             }
+            // Ribwort grows as scattered basal rosettes between grass
+            // clumps. The petiole, lamina and flower stems use one motion
+            // phase and the same cut height as the neighbouring sward.
+            if(!margin&&form is 1 or 3 or 5){
+                var herbs=new Random(4073+form*811);
+                float H()=>herbs.NextSingle();
+                int plants=form==1?3:1;
+                for(int p=0;p<plants;p++){
+                    var centre=Radial(turn*p+.39f)*(.127f+.093f*H())-Up*.009f;
+                    var green=new Color("376238").Lerp(new Color("709434"),H()*.82f);
+                    float phase=H(),angle=H()*Tau;
+                    for(int j=0;j<8;j++){
+                        var d=Radial(j*turn+angle+.69f*H());
+                        var side=d.Cross(Up);
+                        float spread=.073f+H()*.103f;
+                        float length=.067f+H()*.123f;
+                        float w=.011f+H()*.018f;
+                        float droop=j*.004f+H()*.03f;
+                        var n=(Up*.83f-d*.41f).Normalized();
+                        int root=m.Add(centre,n,Tint(green,.42f,phase));
+                        for(int k=0;k<4;k++){
+                            float t=.19f+.217f*k;
+                            float width=w*(k switch{0=>.33f,1=>.87f,2=>1f,_=>.57f});
+                            var mid=centre+d*(spread*t)+Up*(length*t+Sin(PI*t)*droop);
+                            var edge=mid+Up*(width*.24f);
+                            int v=m.Add(edge-side*width,(n+side*.317f).Normalized(),Tint(green,.61f+.47f*t,phase));
+                            m.Add(mid,n,Tint(green,.764f+.55f*t,phase));
+                            m.Add(edge+side*width,(n-side*.29f).Normalized(),Tint(green,.54f+.59f*t,phase));
+                            if(k==0){m.Face(root,v,v+1);m.Face(root,v+1,v+2);}
+                            else{m.Quad(v-3,v-2,v+1,v);m.Quad(v-2,v-1,v+2,v+1);}
+                        }
+                        int tip=m.Add(centre+d*spread+Up*length,n,Tint(green,1.08f,phase));
+                        m.Face(tip-3,tip-2,tip);m.Face(tip-2,tip-1,tip);
+                        if(j<5){
+                            m.Far(root,root+7,root+9);
+                            m.Far(root+7,tip,root+9);
+                        }
+                    }
+                    if(form==3){
+                        for(int i=0;i<3;i++){
+                            var stalk=centre+Up*(.264f+.112f*H())+Radial(i*turn+angle)*.067f;
+                            Stem(centre,stalk,.0021f,green,phase,true,false);
+                            Stem(stalk-Up*.004f,stalk+Up*.051f,.008f,new("815c37"),phase,true,false);
+                            Stem(stalk+Up*.009f,stalk+Up*.021f,.011f,new("ebd5a5"),phase,false,false);
+                        }
+                    }
+                }
+            }
             // A low, irregular second cohort links the taller tussocks. These
             // fine blades only belong to the closest index buffer. Giving
             // each form its own stream preserves all established roots.

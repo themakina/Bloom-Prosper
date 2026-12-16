@@ -150,6 +150,7 @@ internal sealed class RidgeBirds
         render_mode diffuse_burley;
         global uniform vec4 bp_wind;
         global uniform vec4 bp_air;
+        global uniform vec4 bp_light;
         mat2 spin(float v){return mat2(vec2(cos(v),sin(v)),vec2(-sin(v),cos(v)));}
         void vertex(){
             float seconds=bp_wind.w;
@@ -184,6 +185,10 @@ internal sealed class RidgeBirds
         void fragment(){
             vec3 c=COLOR.rgb*(1.-.076*bp_air.y);
             ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
+            float edge=pow(1.-abs(dot(NORMAL,VIEW)),2.);
+            float rim=max(.0,dot(NORMAL,mat3(VIEW_MATRIX)*bp_light.xyz));
+            vec3 vane=(vec3(.926,.681,.391)*edge*(.23+.46*rim)+c*.14)*bp_light.w;
+            EMISSION=OUTPUT_IS_SRGB?vane:vane*vane;
             ROUGHNESS=.836-.136*bp_air.y;
             SPECULAR=.127;
         }
