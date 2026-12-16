@@ -172,13 +172,15 @@ public partial class Hud
     }
     void Day()=>RestWindow();
     void Ledger(){
+        if(reviewTab==5){ChronicleWindow();return;}
         if(reviewTab==4){StudyWindow();return;}
         if(reviewTab==3){FinanceWindow();return;}
         if(reviewTab!=0){FarmReviewWindow();return;}
         Modal(340,120,920,636,$"Jahr {F.Year}   /   {S.Village}","Hofbuch");
-        Button(569,163,183,43,"Zeitvergleich",()=>reviewTab=1,size:17);
-        Button(763,163,180,43,"Heute Nacht",()=>reviewTab=2,true,size:17);
-        Button(954,163,211,43,"Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null);
+        Button(548,163,164,43,"Zeitvergleich",()=>reviewTab=1,size:17);
+        Button(722,163,150,43,"Heute Nacht",()=>reviewTab=2,true,size:17);
+        Button(882,163,128,43,"Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null,size:17);
+        Button(1020,163,152,43,"Hofchronik",()=>OpenChronicle(),size:17);
         int days=Math.Min(6,F.Reports.Count+1);
         decimal limit=Math.Max(1,Enumerable.Range(0,days).Max(i=>{
             var day=i==0?F.Log:F.Reports[^i].Log;

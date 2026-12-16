@@ -1,5 +1,5 @@
 Bloom & Prosper 0.2.0.31 · 16.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode 96dca9a13def54ca925b52830d683f31644a7aefc0e94f07a4deb8b45b241dca
+Spielcode 48bf6ec0b36f28236c314b487ed40ce674e193708027367d4cdda96008eea2a7
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --centre
 dotnet build native/Tal -m:1 -v:q
@@ -19,8 +19,8 @@ OK KASSENSCHLANGE · Leon und der Hof · Anstellen mit und ohne Ware, drei in de
 OK DORFALLTAG · 28 Tage · 28 Rundgänge · 29 Haushaltskäufe · 9 überholte Regalwege · 3-mal angestellt · 1-mal gab ein Haushalt das Warten auf · 1-mal schloss die Halle mit Kundschaft · jeder Zwischenstand gültig
 OK RESTLISTE · gesperrte Küche, nutzbare Saat, Teilzahlung, 24 Plätze für zwei Glasgrößen und acht offene Gläser
 OK MARKTLISTE · 158 unterschiedliche Artikel, 2 Rundgänge, 85 Handtransporte, je ein Verkauf und Wareneingang
-OK BEGRIFFE · 41 Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste
-OK WEGWEISER · 66 Anleitungen und Ziele · 22 Kurse · Profil, Pause, Neustart und ungültiger Fortschritt
+OK BEGRIFFE · 43 Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste
+OK WEGWEISER · 67 Anleitungen und Ziele · 22 Kurse · Profil, Pause, Neustart und ungültiger Fortschritt
 OK MARKTHALLE · 4 Ausrichtungen × 158 Regale · Hof, Schiebetür, Korb, Rückgabe, 13,50 €, Rampe, Entladung, Saat und Kompost
 OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung
 OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saatpack, Discovery · 70 Handtransporte
