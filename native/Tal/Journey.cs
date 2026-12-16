@@ -99,6 +99,7 @@ public partial class Hud
             case Destination.Jobs:App.Open("jobs");break;
             case Destination.Station:App.Open("station");break;
             case Destination.Farm:App.Open("farm");break;
+            case Destination.Staff:OpenStaff();break;
             case Destination.Finance:OpenFinance();break;
             case Destination.Village:App.Open("village");break;
             case Destination.Build:

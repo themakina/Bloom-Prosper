@@ -357,6 +357,20 @@ public partial class Main
                 // Lieferplan als zweite Ansicht des Katalogs.
                 if(Ui.HasAction("Lieferplan")){Hit("Lieferplan");foreach(int frame in Look())yield return frame;}
                 Open("");yield return 0;
+                // Personal: Bewerbungen ohne Team, danach mit einer Aushilfe und einem festen Vertrag alle Reiter,
+                // beide Personen im Team und die Rückfrage zur Kündigung.
+                Ui.OpenStaff();foreach(int frame in Look())yield return frame;
+                var temp=Applicant.All[0];var steady=Applicant.All[1];
+                Must(V.Engage(temp.Key,Contract.Aushilfe).Ok&&V.Engage(steady.Key,Contract.Teilzeit).Ok,"Einstellungen für die Formatprüfung");
+                Ui.OpenStaff(0);foreach(int frame in Look())yield return frame;
+                foreach(int frame in Pages())yield return frame;
+                foreach(var person in new[]{"Person "+temp.Key,"Person "+steady.Key}){
+                    Must(Ui.HasAction(person),person);
+                    Hit(person);foreach(int frame in Look())yield return frame;
+                }
+                Hit("Kündigen");foreach(int frame in Look())yield return frame;
+                Hit("Kündigung abbrechen");yield return 0;
+                Open("");yield return 0;
             }
         }
         Desk=desk;

@@ -110,6 +110,10 @@ EVIDENCE.update(Lieferkern='Lieferkette im vollständigen Linux-Kernlauf',Liefer
 LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
 PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel')
 EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
+# Staff: contracts, shifts, wages and the work employees take on have their own complete Linux run.
+LOG.update(Personalkern='Personal-Linux',Personalspiel='Personal-Linux')
+PROBE_TYPES.update(Personalkern='Kern',Personalspiel='Spiel')
+EVIDENCE.update(Personalkern='Personal im vollständigen Linux-Kernlauf',Personalspiel='Vollständiger Linux-Client ohne Bildausgabe')
 
 def proof_map(root, text, strict=False):
     result={}

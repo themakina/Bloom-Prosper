@@ -13,7 +13,7 @@ In Entwicklung auf main. Alle Schaltflächen des 3D-Spiels entstehen in `native/
 | Kritisch | `RiskButton(…, armed)` | Löschen, abbauen, vergessen. `armed` ist die zweite Stufe der Rückfrage | Terrakotta mit Warnzeichen |
 | Werkzeug | Werkzeugleiste | Das dauerhaft gewählte Werkzeug | Goldfläche mit Marke |
 | Auswahl | `ChoiceButton(…, selected)` | Eine von mehreren Möglichkeiten, etwa Regelstufe oder Profil | Messingrahmen und Marke unter dem Text |
-| Umschalter | `SwitchButton(…, on)` | An oder aus | Schieber links, Messing bei an |
+| Umschalter | `SwitchButton(…, on)`, im engen Raster `ToggleButton(…, on)` | An oder aus. Mehrere gleich große Umschalter nebeneinander, etwa Wochentage, nutzen `ToggleButton` | Schieber links, Messing bei an. Im Raster ohne Schieber mit Messingrahmen und Marke |
 | Reiter | `TabButton`, `TabStrip` | Seiten eines Fensters | Hellere Fläche und Messinglinie |
 | Blättern | `PageButton` | Seiten einer Liste | Am Anschlag matt, der Grund steht im Hinweis |
 | Hinweis | `NoticeButton(…, due)` | Ziel, bei dem gerade etwas ansteht | Ruhige Hervorhebung, solange `due` gilt |

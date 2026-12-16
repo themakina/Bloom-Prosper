@@ -313,7 +313,7 @@ public partial class Hud
         int step=Botanical.LabelStep(size);
         var align=HorizontalAlignment.Center;
         if(role==FaceRole.Switch){
-            if(w>=112&&strong.GetStringSize(title,fontSize:Math.Min(step,14)).X<=w-54){
+            if(!plainSwitch&&w>=112&&strong.GetStringSize(title,fontSize:Math.Min(step,14)).X<=w-54){
                 // Schieber links, Beschriftung direkt daneben: Die Lage des Knopfs zeigt den
                 // Zustand unabhängig von der Farbe. Godots Umschalter tragen dieselbe Form.
                 bool hc=StylePrefs.Contrast,dim=(mode&(FaceMode.Disabled|FaceMode.Locked))!=0;
@@ -328,7 +328,9 @@ public partial class Hud
             }
         }
         if(lead!=null){
-            bool room=w>84&&strong.GetStringSize(title,fontSize:Math.Max(13,step-2)).X<w-left-33;
+            // Das Zeichen steht nur dann vor dem Text, wenn die Beschriftung daneben in ihrem Schriftgrad
+            // Platz hat. Sonst rückt es in die Ecke und die Beschriftung behält Größe und Mitte.
+            bool room=w>84&&strong.GetStringSize(title,fontSize:step).X<=w-left-right-27;
             if(room){
                 if(lead=="busy"&&!StylePrefs.Still)Spin("busy",x+left+9,y,17,fg,clock*5.2f);
                 else Sign(lead,x+left+9,y,17,fg);
@@ -465,6 +467,16 @@ public partial class Hud
         FaceButton(FaceRole.Switch,new(x,y,w,h),title,handler,on,enabled,size,control,advice);
     void SwitchButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool on=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         FaceButton(FaceRole.Switch,new(x,y,w,h),title,handler,on,blocked==null,size,control,blocked??advice);
+    // Umschalter in einem engen Raster, etwa Wochentage oder die Aufgaben einer Person: alle ohne
+    // Schieber, damit kurze und lange Beschriftungen gleich aussehen. „An“ zeigen Fläche,
+    // Messingrahmen und Marke.
+    bool plainSwitch;
+    void ToggleButton(float x,float y,float w,float h,string title,Action handler,bool on=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null){
+        plainSwitch=true;FaceButton(FaceRole.Switch,new(x,y,w,h),title,handler,on,enabled,size,control,advice);plainSwitch=false;
+    }
+    void ToggleButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool on=false,bool dark=false,int size=18,string? control=null,string? advice=null){
+        plainSwitch=true;FaceButton(FaceRole.Switch,new(x,y,w,h),title,handler,on,blocked==null,size,control,blocked??advice);plainSwitch=false;
+    }
     void RiskButton(float x,float y,float w,float h,string title,Action handler,bool armed=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         FaceButton(FaceRole.Critical,new(x,y,w,h),title,handler,armed,enabled,size,control,advice);
     void RiskButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool armed=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>

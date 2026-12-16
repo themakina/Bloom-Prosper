@@ -21,7 +21,7 @@ public partial class Hud
         App.Seed.Visible&&App.Seed.GetGlobalRect().HasPoint(p)||fields.Values.Any(f=>f.Visible&&f.GetGlobalRect().HasPoint(p));
     internal void DismissEdit(){GetViewport().GuiReleaseFocus();}
 
-    internal void OnMenuChanged(){if(Examining)CloseSheet();CloseList();watching=0;watchLife=0;ClearSeats();CloseMind();soundOpen=false;detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();}
+    internal void OnMenuChanged(){if(Examining)CloseSheet();CloseList();watching=0;watchLife=0;ClearSeats();CloseMind();soundOpen=false;detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();ResetStaff();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();}
     bool themeContrast;
     int ToggleSize=>Math.Min(Botanical.LabelSmall+3,(int)Math.Round(Botanical.LabelSmall*StylePrefs.Text*.01f));
     // Eingabefelder, Auswahllisten, Regler und Umschalter gehören Godot, weil

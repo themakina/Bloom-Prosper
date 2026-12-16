@@ -195,6 +195,10 @@ public partial class Hud
             PersonMark(V.Player,S.Name,Pine,Milk,Math.Clamp(48+S.Name.Length*6,76,151));
             if(V.Shift)PersonMark(V.Helper,"Mira",Deep,Ochre,68);
         }
+        // Employees work on their own. Their names stay readable at every distance and lead to the staff window.
+        if(!View.InCloseUp&&App.Panel is not ("retreat" or "morning" or "route"))
+            foreach(var w in V.Crew)
+                if(w.OnDuty)CrewMark(w);
         foreach(var resident in V.Buyers){
             if(!View.Tracking(resident))continue;
             PersonMark(resident,resident.Name+"  ·  "+V.Whereabouts(resident),Pine,Milk,206);

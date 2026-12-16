@@ -31,8 +31,11 @@ public partial class Main
         if(V.AddNotice(text,warning?BulletinKind.Warning:BulletinKind.Farm,id,read:true)&&warning)Chime(BulletinKind.Warning,true);
     }
     void ObserveHof(){
-        if(V.Observe() is not {} item)return;
-        Ui.Announce(item);Chime(item.Kind);
+        var item=V.Observe();
+        if(item!=null)Ui.Announce(item);
+        var staff=V.NewStaffWarnings();
+        foreach(var note in staff)Ui.Present(note);
+        if(item!=null)Chime(item.Kind);else if(staff.Count>0)Chime(BulletinKind.Warning);
     }
     internal void Inspect(int id,bool focus){
         if(V.By(id) is not {} b){Tell("Dieses Objekt ist nicht mehr vorhanden.");return;}
@@ -43,6 +46,7 @@ public partial class Main
         if(menu==Panel){Open("");return;}
         if(menu=="build")SwitchTool("build");
         else if(menu=="garden")SwitchTool("hoe");
+        else if(menu=="staff")Ui.OpenStaff();
         else Open(menu);
     }
 }
@@ -108,8 +112,19 @@ public partial class Hud
         foreach(var a in new[]{V.Player,V.Helper}){
             bool staff=a==V.Helper;
             if(staff&&!V.Shift&&a.Jobs.Count==0){
-                T("Du arbeitest heute allein.",Left,y+22,Span,18,Green);
-                Button(Left,y+51,Span,43,"Hilfe und Lohn prüfen",()=>App.Open("farm"));
+                var team=V.Crew.Where(w=>w.OnDuty).Take(3).ToList();
+                if(team.Count==0){
+                    T("Du arbeitest heute allein.",Left,y+22,Span,18,Green);
+                    Button(Left,y+51,Span,43,"Hilfe und Lohn prüfen",()=>OpenStaff(),control:"Hilfe und Lohn prüfen");
+                    break;
+                }
+                T("Personal im Dienst",Left,y+22,Span,18,Green);
+                for(int i=0;i<team.Count;i++){
+                    var w=team[i];
+                    var first=w.Body.Jobs.FirstOrDefault();
+                    T(FirstName(w)+"   ·   "+(first!=null?V.StaffJobTitle(first):"wartet auf Arbeit"),Left,y+48+23*i,Span,16,Ink);
+                }
+                Button(Left,y+51+23*team.Count,Span,43,"Aufgaben und Kosten zeigen",()=>OpenStaff(1),control:"Personal Aufgaben zeigen");
                 break;
             }
             Box(Left,y,Span,162,Pine,13);
@@ -209,6 +224,7 @@ public partial class Hud
             if(n.Site!=0&&V.By(n.Site)!=null)Button(Left+9,y+68,100,27,"Zum Ort",()=>{Read();App.Inspect(n.Site,true);},size:14);
             // Zeilenaktionen bleiben leise. Ungelesenes zeigen Rahmen und Farbton der Zeile.
             if(n.Kind==BulletinKind.Honour)Button(Left+114,y+68,151,27,"Zur Hofchronik",()=>{Read();OpenChronicle(n);},size:14);
+            else if(n.Path=="crew")Button(Left+114,y+68,151,27,"Zum Personal",()=>{Read();OpenStaff();},size:14);
             else if(n.Path!="")Button(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},size:14);
             Button(Left+270,y+68,67,27,"Text",()=>{Read();OpenNote(n);},size:14);
             y+=109;

@@ -27,7 +27,7 @@ public partial class Hud
             "camera"=>"camera","find"=>"search","graphics"=>"graphics","options" or "desk"=>"settings",
             "build"=>App.Plan switch{"pot"=>"pots","path" or "fence"=>"paths","lamp"=>"lighting",_ when Explanation.All.ContainsKey(App.Plan)=>App.Plan,_=>"construction"},
             "nature"=>"nature","morning"=>"morning","jobs" or "route"=>"work","zones"=>"zones","supply"=>"inventory","garden"=>"garden","seeds"=>"sow",
-            "station"=>"pump","waterplan"=>"water","farm"=>"work","day"=>"rest","profiles"=>"saving",
+            "station"=>"pump","waterplan"=>"water","farm"=>"work","staff"=>"crew","day"=>"rest","profiles"=>"saving",
             "village"=>"village","land"=>"land","terrain"=>"earth","flock"=>"coop",
             "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book","seedbank"=>"breeding",
             "preserves"=>"kitchen","ledger"=>reviewTab switch{1=>"history",2=>"night",3=>"bank",4=>"trial",ChronicleTab=>"chronicle",ChainTab=>"chain",EnterpriseTab=>"enterprise",_=>"history"},
@@ -159,7 +159,7 @@ public partial class Hud
     void GuideRibbon(){
         if(App.MustChoose||App.Field.Visible||App.Photo)return;
         var h=V.HelpState;
-        if(App.Panel is "graphics" or "profiles" or "shop" or "desk" or "flock" or "fishery" or "preserves" or "catalog" or "freight" or "flora" or "seedbank" or "farm" or "day" or "village" or "ledger" or "help" or "options"){
+        if(App.Panel is "graphics" or "profiles" or "shop" or "desk" or "flock" or "fishery" or "preserves" or "catalog" or "freight" or "flora" or "seedbank" or "farm" or "staff" or "day" or "village" or "ledger" or "help" or "options"){
             var k=ContextTopic();
             if(App.NoteTime<=0){
                 string captionText=pinText!=""?pinText:ShortContext(k);
