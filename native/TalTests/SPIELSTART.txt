@@ -585,18 +585,29 @@ Ein Grafiktreiber-Rückfall bricht den Vergleich ab. Bei Problemen zuerst
 die Auflösung und die Protokolle im angegebenen Verzeichnis prüfen.
 
 Bloom Intelligence (optional, anfangs aus)
-Esc → Bloom Intelligence → Tagesplanung für Pflege und Dorfleben. Am eigenen
-Hofstand über Handel → Kundengebote → Verhandeln ein Gespräch führen.
+Esc → Bloom Intelligence → Tagesplanung vergleicht Pflege, Beetprognose,
+Verkaufstour, Pflanzensprechstunde, Hofrat und Dorfleben. Talgeschehen zeigt
+Tagesnachfrage, Nachbarbetriebe, die letzten Entscheidungen und die
+Gewohnheiten des Hofes. Unter Gespräche einen Haushalt um eine Aussprache
+bitten. Am eigenen Hofstand über Handel → Kundengebote → Verhandeln ein
+Gespräch führen. Alles ist ohne Sprachmodell spielbar. Dann schlägt der
+Spielkern selbst vor.
 Für das lokale Modell Windows PowerShell im entpackten Ordner öffnen.
 Nur der erste Aufruf mit -Herunterladen bezieht llama.cpp und Modellgewichte
 über GitHub und Hugging Face. Qwen4-35B-A3B benötigt rund 35,2 GB Download
-zuzüglich Laufzeit, die CPU-Variante braucht reichlich freien Arbeitsspeicher.
+und deutlich mehr als 16 GB Arbeitsspeicher. Auf einem Testrechner mit 16 GB
+ohne Grafikkarte lag eine Antwort am Zeitlimit von 60 Sekunden.
   .\Start-Modell.ps1 -Herunterladen
-Alternativ Gemma 4 12B (rund 7 GB) verwenden
+Für Rechner mit 16 GB Gemma 4 12B (rund 7 GB) verwenden. Auf dem Testrechner
+mit vier Prozessorkernen dauerte eine Antwort etwa eine halbe Minute. Das
+Spiel läuft währenddessen weiter.
   .\Start-Modell.ps1 -Profil Gemma4 -Herunterladen
 Später denselben Befehl ohne -Herunterladen starten. Das Fenster offen lassen.
 Ein eigener kompatibler Server ist über -Server und -Betrieb Hybrid oder GPU
 möglich. Modell und Port 8080 im Reiter Lokales Modell abgleichen, Anfragen
-erlauben, speichern. Unter Bereiche bei Bloom Market, Botany oder Dynamics
-jeweils Entscheidung wählen. Nur geprüfte Angebote sind freigabefähig.
+erlauben, speichern. Danach steht dort „Jetzt möglich“ oder „Jetzt gesperrt“
+mit der Grenze, die eine Anfrage gerade verhindert. Unter Bereiche beim
+gewünschten Bereich Entscheidung wählen, bei Bloom Economy und Bloom World
+Täglich automatisch. Das Modell wählt nur unter Vorschlägen, die der
+Spielkern geprüft hat.
 Das Spiel läuft ohne Modelldienst. Strg+C beendet den lokalen Dienst.
