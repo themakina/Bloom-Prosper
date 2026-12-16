@@ -4,7 +4,7 @@
 
 ## Windkarte und Ortsvergleich unter Linux
 
-Die [zusätzliche Prüfung](Tests31/Wind-Linux.txt) gehört zum Linux-Spielcode im [Prüfstand](../Hofgarten/Pruefstand.json). Die zweite Zeile des Protokolls nennt den Commit. Der Kern prüft die acht Himmelsrichtungen, Abschirmung, Böen, Glas, den Tageswert und erneutes Laden. Der Godot-Client prüft ohne Bildausgabe die Navigation, den Wechsel der Fläche, den Vergleich und das Lösen. Der Kartenversatz wird rechnerisch geprüft. Der Windows-Export, eine echte Maus und die Sichtprüfung der neuen Karte stehen aus.
+Die [zusätzliche Prüfung](Tests31/Wind-Linux.txt) gehört zum Linux-Spielcode im [Prüfstand](../Hofgarten/Pruefstand.json). Die zweite Zeile des Protokolls nennt den Commit. Der Kern prüft die acht Himmelsrichtungen, Abschirmung, Böen, Glas, den Tageswert und erneutes Laden. Für das örtliche Windfeld prüft er die Düse zwischen zwei Schuppen, den Stau vor der Wand, die Umlenkung an beiden Ecken, Rückströmung und Nachlauf, Innenraum und Dach, das Höhenprofil, eine Laubkrone im Sommer und im Winter, eine Kuppe, den Wertebereich aller Felder in 16 Richtungen und gleiche Werte nach dem Laden ohne Änderung des Spielstands. Der Godot-Client prüft ohne Bildausgabe die Navigation, den Wechsel der Fläche, den Vergleich und das Lösen. Dazu kommen gedrehte Pfeile und Wirbel auf der Karte, die Werte in drei Höhen und der Abgleich, dass das Feld für die Pflanzenbewegung dieselben Wirbel zählt wie das Kartenmodell. Der Kartenversatz wird rechnerisch geprüft. Der Windows-Export, eine echte Maus und die Sichtprüfung der neuen Karte stehen aus.
 
 ## Fachmarkt, Saisonsortiment und Dorfeinkauf unter Linux
 

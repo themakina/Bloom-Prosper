@@ -1,5 +1,5 @@
 Bloom & Prosper 0.2.0.31 · 16.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode 2df22f9c951af7fdeaa4b13c8aec489538a4f91676efb4e233d78af57776bbd8
+Spielcode 1a84b8cc14a714316a74ea4839d3ae4a78b9a9f79aa5d063a3eaa23678c5f8da
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --habitat
 dotnet build native/Tal -m:1 -v:q
@@ -8,6 +8,7 @@ Automatisierte Teilprüfung ohne Bildausgabe. Windows und persönliche Bedienung
     0 Warning(s)
     0 Error(s)
 OK ORTSWIND · acht Richtungen, Windschatten, Böen, Glas, Tagesmodell und Laden
+OK STRÖMUNG · Düse +22 % zwischen zwei Schuppen · Stau, Umlenkung 14°/-17°, Rückströmung, Nachlauf, Höhenprofil, Dach, Laubkrone, Kuppe, 16 Richtungen und Laden
 OK EINZELPFLANZEN · 3/4 nach Extremdürre abgestorben · Zersetzung, Mindesternte, Inspektion, Pilzpflege und drei defekte Raster geprüft
 OK PFLANZENKLIMA · Tomate gleiche Saat · Normal 2 Stück / 37.30 € · vier trockene Tage 1 Stück / 11.23 € · Preisprognose, reale Erntemenge und Regeneration geprüft
 OK RASEN · Einzelklick und 66 m² über 13 Stopps, Beetrand, Rechte, Abbruch, Mulch, Laden und Fortsetzung
@@ -15,5 +16,5 @@ OK LANDSCHAFT · Windschutz, Glas, Tageslänge, Mähen, Abbruch, fremde Flächen
     0 Warning(s)
     0 Error(s)
 Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
-OK WINDKARTE · Navigation, Ortswind, Feldwechsel, Vergleich, Lösen und Kartenversatz
+OK WINDKARTE · Navigation, Ortswind, lokale Pfeile (17 gedreht, 45 Wirbel, 4 Düsen), Höhenwerte, Pflanzenfeld, Feldwechsel, Vergleich, Lösen und Kartenversatz
 OK HOFANSICHT · (64, 64) · Fläche (1600, 1600) · 406 Ziele · Pflanzenrat, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden
