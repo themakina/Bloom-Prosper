@@ -11,7 +11,7 @@ public partial class Landscape
     {
         if(branchAtlas!=null)return branchAtlas;
         const int size=512;
-        var data=new byte[size*size*3];
+        var data=new byte[size*size*4];
         var random=new Random(634279);
         float Range(float a,float b)=>a+(b-a)*random.NextSingle();
         Vector2 Aim(float a)=>new(Cos(a),Sin(a));
@@ -29,8 +29,8 @@ public partial class Landscape
                 float rib=a-.13f*Sin(PI*t);
                 float outline=stem?1:Sin(PI*t)*(.96f+.07f*Cos(31*t));
                 if(Abs(rib)>outline)continue;
-                int k=3*((u&511)+(v&511)*size);
-                data[k]=255;
+                int k=4*((u&511)+(v&511)*size);
+                data[k]=data[k+3]=255;
                 data[k+1]=(byte)(255*Math.Clamp(tint+t*.2f-.12f*Abs(rib),.05f,1));
                 data[k+2]=(byte)(Abs(rib)<.095f?229:rib<0?79:142);
             }
@@ -48,7 +48,7 @@ public partial class Landscape
                 Draw(leaf,Aim(b),Range(16,29),Range(5.5f,9.5f),hue,false);
             }
         }
-        using var image=Image.CreateFromData(size,size,false,Image.Format.Rgb8,data);
+        using var image=Image.CreateFromData(size,size,false,Image.Format.Rgba8,data);
         image.GenerateMipmaps();
         return branchAtlas=ImageTexture.CreateFromImage(image);
     }

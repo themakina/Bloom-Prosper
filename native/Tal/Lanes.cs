@@ -8,7 +8,7 @@ public static class Lanes
 {
     static readonly ArrayMesh?[] gravel = new ArrayMesh?[256], timber = new ArrayMesh?[258];
     static ShaderMaterial? stone,paving;
-    static StandardMaterial3D? oak;
+    static ShaderMaterial? oak;
     static readonly Vector3 X=Vector3.Right, Y=Vector3.Up, Z=Vector3.Back;
     const int N=1,E=2,S=4,W=8,NE=16,SE=32,SW=64,NW=128;
     const float HalfRoot=.707106781187f;
@@ -265,7 +265,7 @@ public static class Lanes
         """;
     static Texture2D Repeat(byte[] pixels,int size)
     {
-        using var img=Image.CreateFromData(size,size,false,Image.Format.Rgb8,pixels);
+        using var img=Image.CreateFromData(size,size,false,Image.Format.Rgba8,pixels);
         img.GenerateMipmaps();
         return ImageTexture.CreateFromImage(img);
     }
@@ -282,8 +282,11 @@ public static class Lanes
     {
         const int n=512;
         var rng=new Random(5119);
-        byte[] data=new byte[n*n*3];
-        for(int p=0;p<data.Length;p++)data[p]=(byte)rng.Next(101,155);
+        byte[] data=new byte[n*n*4];
+        for(int p=0;p<data.Length;p+=4){
+            for(int j=0;j<3;j++)data[p+j]=(byte)rng.Next(101,155);
+            data[p+3]=255;
+        }
         // Rounded pebbles with gently tilted normals and darker, partially buried rims.
         for(int k=0;k<11000;k++){
             int x=rng.Next(n),y=rng.Next(n);
@@ -292,7 +295,7 @@ public static class Lanes
             for(int j=-5;j<=5;j++)for(int i=-5;i<=5;i++){
                 float a=(i+j*tilt)/radius,b=1.33f*j/radius,r=a*a+b*b;
                 if(r>1)continue;
-                int p=(((y+j)&(n-1))*n+((x+i)&(n-1)))*3;
+                int p=(((y+j)&(n-1))*n+((x+i)&(n-1)))*4;
                 data[p]=(byte)(value-22*b-26*r);
                 data[p+1]=(byte)(128+85*a);
                 data[p+2]=(byte)(128+85*b);
@@ -307,25 +310,46 @@ public static class Lanes
         return mat;
     }
 
-    static StandardMaterial3D Oak()
+    static ShaderMaterial Oak()
     {
         const int n=128;
-        var data=new byte[n*n*3];var rng=new Random(316);
+        var data=new byte[n*n*4];var rng=new Random(316);
         for(int z=0;z<n;z++){
             float phase=Tau*z/n;
             for(int x=0;x<n;x++){
                 float t=Tau*x/n;
                 float ring=phase+.04f*Sin(t*2+phase*3)+.027f*Sin(t+phase);
                 byte tone=(byte)(223+14*Sin(ring*23)+8*Sin(ring*39)+rng.Next(-9,9));
-                int p=(z*n+x)*3;
-                data[p]=data[p+1]=data[p+2]=tone;
+                int p=(z*n+x)*4;
+                data[p]=data[p+1]=data[p+2]=tone;data[p+3]=255;
             }
         }
-        return new StandardMaterial3D{
-            VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true,
-            AlbedoTexture=Repeat(data,n),Roughness=.8f,
-            TextureFilter=BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic
-        };
+        var oakSurface=new ShaderMaterial{Shader=new Shader{Code="""
+            shader_type spatial;
+            render_mode diffuse_burley, specular_schlick_ggx;
+            global uniform vec4 bp_weather;
+            uniform sampler2D rings : repeat_enable,filter_linear_mipmap_anisotropic;
+            varying float level;
+            void vertex(){
+                level=VERTEX.y;
+                UV+=fract(MODEL_MATRIX[3].xz*vec2(.738,.411));
+            }
+            void fragment(){
+                float grain=texture(rings,UV).r;
+                float bolt=1.-smoothstep(.018,.064,abs(COLOR.r-COLOR.b));
+                float above=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
+                float base=1.-smoothstep(.025,.25,level);
+                float film=bp_weather.x*(.36+.44*above+.17*base);
+                vec3 albedo=COLOR.rgb*mix(grain,1.,bolt)*(1.-base*.23);
+                albedo*=1.-(.37-.28*bolt)*film;
+                ALBEDO=OUTPUT_IS_SRGB?albedo:pow(albedo,vec3(2.2));
+                METALLIC=.61*bolt;
+                ROUGHNESS=mix(.91-.16*grain,.42,bolt)-film*(.21+.12*above);
+                SPECULAR=.21+.13*film+.17*bolt;
+            }
+            """}};
+        oakSurface.SetShaderParameter("rings",Repeat(data,n));
+        return oakSurface;
     }
 
     static ArrayMesh Rail(int mask,int dir)

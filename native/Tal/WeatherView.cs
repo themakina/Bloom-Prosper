@@ -270,7 +270,7 @@ public partial class WeatherView : Node3D
             }
             amp*=.54f;
         }
-        using var field=Image.CreateEmpty(size,size,false,Image.Format.Rgb8);
+        using var field=Image.CreateEmpty(size,size,false,Image.Format.Rgba8);
         for(int y=0;y<size;y++)for(int x=0;x<size;x++){
             float v=cloud[y*size+x];
             float height=cloud[((y+4)%size)*size+x];

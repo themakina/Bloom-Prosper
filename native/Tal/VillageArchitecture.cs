@@ -7,7 +7,7 @@ public static partial class Architecture
     // Two metres of stretcher bond. Per-brick firing variation, mortar, bevel and pores.
     static Texture2D Brickwork(){
         const int res=768;
-        byte[] rgb=new byte[res*res*3];
+        byte[] rgb=new byte[res*res*4];
         var rng=new Random(2184);
         for(int y=0;y<res;y++){
             int row=y/32,v=y%32;
@@ -20,11 +20,11 @@ public static partial class Architecture
                 float grain=a*.15f+.041f*MathF.Sin(x*.28f+y*.39f)-.09f;
                 var c=edge<1+a*1.35f?new Color("d2c8bc")* (1+grain):
                     new Color("a74e39")*(1+tint+grain+(v==28?.19f:v==3?-.17f:0));
-                int i=(y*res+x)*3;
-                rgb[i]=(byte)c.R8;rgb[i+1]=(byte)c.G8;rgb[i+2]=(byte)c.B8;
+                int i=(y*res+x)*4;
+                rgb[i]=(byte)c.R8;rgb[i+1]=(byte)c.G8;rgb[i+2]=(byte)c.B8;rgb[i+3]=255;
             }
         }
-        using var img=Image.CreateFromData(res,res,false,Image.Format.Rgb8,rgb);
+        using var img=Image.CreateFromData(res,res,false,Image.Format.Rgba8,rgb);
         img.GenerateMipmaps();
         return ImageTexture.CreateFromImage(img);
     }

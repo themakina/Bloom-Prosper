@@ -112,13 +112,16 @@ public partial class Landscape : Node3D
     static Texture2D Turf(uint seed)
     {
         const int size=512;
-        var pixels = new byte[size*size*3];
-        int At(int x,int y) => ((x&(size-1)) + (y&(size-1))*size)*3;
+        var pixels = new byte[size*size*4];
+        int At(int x,int y) => ((x&(size-1)) + (y&(size-1))*size)*4;
         for(int y=0;y<size;y++) for(int x=0;x<size;x++) {
             int i=At(x,y);
             pixels[i] = (byte)(Hash(x,y,seed)*255);
             pixels[i+1] = (byte)(Hash(x,y,seed+6)*135);
             pixels[i+2] = (byte)(Hash(x,y,seed+21)*135);
+            // Smooth, seamless variation in the water film between tufts.
+            float a=Tau*x/size,b=Tau*y/size;
+            pixels[i+3]=(byte)(126+43*Sin(7*a+4*b)+35*Cos(13*b-6*a)+31*Sin(17*a+11*b));
         }
         var rng = new Random(unchecked((int)seed));
         for(int k=0;k<71000;k++) {
@@ -129,7 +132,7 @@ public partial class Landscape : Node3D
             for (int j=0;j<length;j++)
                 pixels[At(x+(int)(j*Cos(a)), y+(int)(j*Sin(a)))+channel] = (byte)(shade+11*j);
         }
-        using var img = Image.CreateFromData(size,size,false,Image.Format.Rgb8,pixels);
+        using var img = Image.CreateFromData(size,size,false,Image.Format.Rgba8,pixels);
         img.GenerateMipmaps();
         return ImageTexture.CreateFromImage(img);
     }
@@ -653,10 +656,10 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
 
     readonly List<Sector> sectors=[];
     readonly List<ShaderMaterial> climates=[];
-    readonly byte[] mask=new byte[MaskWidth*MaskWidth*3], nextMask=new byte[MaskWidth*MaskWidth*3];
+    readonly byte[] mask=new byte[MaskWidth*MaskWidth*4], nextMask=new byte[MaskWidth*MaskWidth*4];
     ImageTexture? cover;
     Vector4 climate;
-    static int Index(int x,int z)=>((z+Border+1)*MaskWidth+x+Border+1)*3;
+    static int Index(int x,int z)=>((z+Border+1)*MaskWidth+x+Border+1)*4;
     int density=-1,range=48;
     internal void CullMeadow(Vector3 eye)
     {
@@ -794,7 +797,14 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         Array.Clear(nextMask);
         foreach(var site in valley.S.Sites){
             int channel=site.Kind=="path"?0:site.Grows?2:1;
-            foreach(var p in site.Cells())nextMask[Index(p.X,p.Z)+channel]=255;
+            // The fourth channel lets the damp margin of a plot meet the turf
+            // without treating the glasshouse as exposed ground.
+            int moisture=site.Grows?(valley.F.Find(site.Id)?.Soil.Moisture??0):0;
+            foreach(var p in site.Cells()){
+                int i=Index(p.X,p.Z);
+                nextMask[i+channel]=255;
+                if(site.Grows)nextMask[i+3]=(byte)(moisture*255/100);
+            }
             if(site.Entrance&&site.Solid&&site.Door.Inside){
                 int door=Index(site.Door.X,site.Door.Z);
                 nextMask[door]=Math.Max(nextMask[door],(byte)180);
@@ -817,7 +827,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
             }
         }
         nextMask.CopyTo(mask,0);
-        using var img=Image.CreateFromData(MaskWidth,MaskWidth,false,Image.Format.Rgb8,mask);
+        using var img=Image.CreateFromData(MaskWidth,MaskWidth,false,Image.Format.Rgba8,mask);
         cover!.Update(img);
     }
 
@@ -872,7 +882,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         pineWind.SetShaderParameter("foliage",true);
         pineWind.SetShaderParameter("evergreen",true);
         var soil=Finish(Grass,fibres);groundFinish=soil;PrepareGround(soil);AddChild(garden);
-        using var empty=Image.CreateFromData(MaskWidth,MaskWidth,false,Image.Format.Rgb8,mask);
+        using var empty=Image.CreateFromData(MaskWidth,MaskWidth,false,Image.Format.Rgba8,mask);
         cover=ImageTexture.CreateFromImage(empty);
         soil.SetShaderParameter("cover",cover);
         soil.SetShaderParameter("living_soil",WindField.Soil());

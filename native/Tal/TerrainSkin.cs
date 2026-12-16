@@ -30,11 +30,13 @@ public partial class Landscape
             vec2 p=pos.xz;
             vec2 drift=texture(fibres,p*.00032).rg;
             vec3 tuft=texture(fibres,p*.0043).rgb;
-            vec3 grain=texture(fibres,p*.051).rgb;
+            vec4 grass=texture(fibres,p*.051);
+            vec3 grain=grass.rgb;
             float d=length(VERTEX);
             float density=.41*COLOR.r+.21*COLOR.g+.23*drift.r+.15*tuft.r;
             vec2 offset=(tuft.rg-vec2(.5,.3))*.36+(grain.gb-grain.bg)*.15;
-            vec3 edge=texture(cover,(p+offset+vec2(37.))/74.).rgb;
+            vec4 border=texture(cover,(p+offset+vec2(37.))/74.);
+            vec3 edge=border.rgb;
             float patch=smoothstep(.17,.83,density+.12*(tuft.g-grain.g));
             float wear=smoothstep(.04,.68,edge.r+.72*edge.b+.78*edge.g);
             // Moss, straw and young blades grow through a common root layer.
@@ -95,23 +97,33 @@ public partial class Landscape
                 }
                 slope*=nearby*(.62-.33*frost);
             }
-            float level=clamp(max(climate.w,bp_weather.x)*1.9-1.,0.,1.);
+            // A dry covered bed interrupts the film even when the meadow
+            // outside still reflects the sky. A watered bed darkens its own rim.
+            float water=max(climate.w,bp_weather.x)*(1.-edge.b)+border.a;
+            float level=smoothstep(.48,.95,water);
             float evenness=smoothstep(.94,.997,dot(NORMAL,VIEW_MATRIX[1].xyz));
-            float film=evenness*smoothstep(.55,.87,level)*smoothstep(.46,.61,tuft.r*.74+grain.r*.26+.09*wear);
+            float basin=grass.a*.48+tuft.r*.34+grain.r*.18+.075*wear;
+            float film=evenness*level*smoothstep(.74-.22*level,.86-.19*level,basin)*(1.-frost);
             vec3 c=turf*COLOR.a*light*(1.-.33*edge.g-.14*edge.b);
-            c*=1.-max(climate.w,bp_weather.x)*(.105+.155*wear);
+            c*=1.-water*(.105+.155*wear);
+            c*=1.-.19*border.a*fringe;
             float glint=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
             if(film>.05&&bp_weather.y>.03&&d<19.){
-                vec2 wave=fract(p*2.18)-.5;
-                float age=fract(bp_wind.w*1.7+floor(p.x*2.18)*.672+floor(p.y*2.18)*.427);
-                float crest=length(wave)-age*.42;
-                vec2 impact=wave*cos(93.*crest)*(1.-smoothstep(.0,.11,abs(crest)))*(1.-age);
+                // One short-lived impact per patch with independent timing and centre.
+                vec2 rain=mat2(vec2(1.69,1.26),vec2(-1.26,1.69))*p;
+                vec3 seed=fract(floor(rain).xyx*vec3(.1031,.11369,.13787));
+                seed+=dot(seed,seed.yzx+19.19);
+                seed=fract((seed.xxy+seed.yzz)*seed.zyx);
+                float age=fract(bp_wind.w*(1.09+1.23*seed.y)+seed.z);
+                vec2 wave=fract(rain)-.5-(seed.xy-.5)*.294;
+                float crest=length(wave)-age*.29;
+                vec2 impact=wave*cos(109.*crest)*(1.-smoothstep(.0,.065,abs(crest)))*(1.-age)*1.73;
                 NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(impact.x,0.,impact.y,0.)).xyz*(film*bp_weather.y));
             }
             c=mix(c,vec3(.285,.391,.453),film*(.18+.56*glint));
             ALBEDO=OUTPUT_IS_SRGB?c:pow(max(c,vec3(0.)),vec3(2.2));
-            SPECULAR=.092+.084*max(climate.w,bp_weather.x)+.26*film;
-            ROUGHNESS=mix(.59+.39*rough-.14*max(climate.w,bp_weather.x),.146,film);
+            SPECULAR=.092+.084*water+.26*film;
+            ROUGHNESS=mix(.59+.39*rough-.14*water,.146,film);
             NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(slope.x,0.,-slope.y,0.)).xyz*(1.-film));
         }
         """;
