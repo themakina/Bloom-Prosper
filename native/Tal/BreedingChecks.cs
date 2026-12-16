@@ -182,6 +182,49 @@ public partial class Main
         Must(V.Stock==held+units&&V.S.Lots.Any(l=>l.K=="pea"&&l.Line==named.Id)&&named.Picked==units,"Ernte der Hofsorte mit Mehrertrag im Lager");
         GD.Print("OK HOFSORTE 3D · Namensvorschlag, Umbenennen ohne Doppelzählung, Postenwahl, Speichern und Laden, Hofsorte erneut im Beet, vom Beet ins Zuchtbuch, ",
             "Stammbaum bis zu den Eltern der Kreuzung, Ernte ",units," statt ",plain," Stück durch die Erbanlage Ertrag, Lernweg in fünf Schritten erfüllt · ",regions," Bedienflächen ohne Überlagerung");
+        regions=0;
+
+        phase="Trockensorte";
+        // Two beds carry the same four stress days of a dry spell: trade seed and a very hardy line.
+        // The check sets the stress days itself. Counting them in real weather belongs to the drought chain.
+        LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;
+        foreach(var c in cells.Take(2))Work(V.Order("hoe",c));
+        Work(V.Buy("pea"));
+        var book=V.Diary.Bank??=new();
+        int hardy=0;
+        int[] robust=[1,1,1,1,1,1,2,2,1,1];
+        for(int i=0;i<Genome.Loci;i++)hardy=Genome.With(hardy,i,robust[i]);
+        var tough=new Strain{Id=book.Next+1,Crop="pea",Genes=hardy,Dam=book.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Seeds=1,Grade=1,Saved=1};
+        book.Next+=2;book.Lines.Add(tough);book.Bred++;book.Top=Math.Max(book.Top,1);V.F.Seeds["pea"]+=1;
+        int toughId=tough.Id;
+        Must(tough.Score(Trait.Hardiness)==4&&tough.Score(Trait.Yield)==2&&tough.Score(Trait.Pace)==2,"Vorbereitete sehr robuste Linie");
+        foreach(var f in Sow(0,0))yield return f;
+        foreach(var f in Sow(1,toughId))yield return f;
+        Open("");yield return 0;
+        for(int i=0;i<days+6&&!(Bed(0).Ready&&Bed(1).Ready);i++)GrowDay();
+        int fair=V.Game.Grade(Bed(0)),sturdy=V.Game.Grade(Bed(1)),pieces=V.Game.HarvestUnits(Bed(0));
+        Must(Bed(0).Ready&&Bed(1).Ready&&fair==sturdy&&fair>=1&&pieces==V.Game.HarvestUnits(Bed(1))&&V.S.Dry is {Rule:1},"Gleiche Ausgangslage unter der Regel Leicht");
+        foreach(int n in new[]{0,1})V.History(Bed(n))!.Thirst=4;
+        Must(V.DryToll(Bed(0))==(0,-1)&&V.DryToll(Bed(1))==(0,0)&&V.Game.Grade(Bed(0))==fair-1&&V.Game.Grade(Bed(1))==sturdy,
+            "Vier Stresstage: Handelssaat verliert die Güte, die robuste Linie nicht");
+        Inspect(Bed(1).Id,false);yield return 0;
+        Hit("Zuchtbuch");yield return 0;
+        Must(Panel=="seedbank"&&Ui.SeedBankView is {Tab:0} view&&view.Line==toughId&&Ui.HasAction("Beet der Linie "+Bed(1).Id),"Vom Beet zur Linie");
+        Must(Ui.SeedBankNote==$"Beet {Bed(1).Id}: Trockenstress 4 Tage, zählt bei dieser Linie wie 2."&&Ui.SeedBankNoteFits,"Zählung der Linie in der Saatgutbank · "+Ui.SeedBankNote);
+        regions+=Ui.AuditPremium();
+        Hit("Saatposten 0");yield return 0;
+        Must(Ui.SeedBankNote==$"Beet {Bed(0).Id}: Trockenstress 4 Tage."&&Ui.SeedBankNoteFits,"Handelssaat zählt jeden Tag · "+Ui.SeedBankNote);
+        regions+=Ui.AuditPremium();
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Must(V.DryRule==1&&V.History(Bed(1))!.Thirst==4&&V.DryToll(Bed(1))==(0,0)&&V.DryToll(Bed(0))==(0,-1),"Stresstage und Folgen nach dem Laden");
+        Open("");yield return 0;
+        Hit("Ernten");yield return 0;
+        Plot(cells[0].X,cells[0].Z);Drain();yield return 0;
+        Plot(cells[1].X,cells[1].Z);Drain();yield return 0;
+        var poor=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==0);var good=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==toughId);
+        Must(poor.N==pieces&&good.N==pieces&&poor.Q==fair-1&&good.Q==sturdy,"Ernte beider Beete");
+        GD.Print("OK TROCKENSORTE 3D · zwei Beete mit je vier Stresstagen, Handelssaat verliert eine Güteklasse, die sehr robuste Linie hält sie, ",
+            "Zählung der Linie in der Saatgutbank, Speichern und Laden, Ernte in Güte ",Valley.Content.Quality[poor.Q]," neben Güte ",Valley.Content.Quality[good.Q]," · ",regions," Bedienflächen ohne Überlagerung");
         LoadWorld(Valley.Create(263));yield return 0;
     }
 }

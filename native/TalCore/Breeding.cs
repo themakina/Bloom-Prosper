@@ -580,9 +580,18 @@ public sealed partial class Valley
     }
     // Nights a weather chain charges to this stand. Trade seed counts every night, the raw count stays with the chain.
     public int StressNights(Tile t,int nights)=>nights<=0?0:Bred(t) is {} line?Math.Max(0,nights-Genome.Tolerance(line.Score(Trait.Hardiness))):nights;
-    // The shift of this stand in words, empty for trade seed and lines of average hardiness.
-    public string ToleranceNote(Tile t)=>Bred(t) is {} line?Genome.Tolerance(line.Score(Trait.Hardiness)) switch{
-        2=>"Linie verträgt 2 Tage mehr",1=>"Linie verträgt 1 Tag mehr",-1=>"Linie leidet 1 Tag früher",_=>""}:"";
+    // The same nights in words where the line counts them differently. Empty for trade seed and lines of average hardiness.
+    public string StressNote(Tile t,int nights){
+        int counted=StressNights(t,nights);
+        return counted==nights?"":counted==0?"zählt bei dieser Linie nicht":$"zählt bei dieser Linie wie {counted}";
+    }
+    // Dry stress of a stand as the chain counts it and as its line carries it, for the plant page and the seed bank.
+    public string DryStressNote(Tile t){
+        int nights=History(t)?.Thirst??0;
+        if(nights==0)return "";
+        string line=StressNote(t,nights);
+        return $"Trockenstress {nights} {(nights==1?"Tag":"Tage")}"+(line==""?"":", "+line);
+    }
     // Hardy lines shrug off the first stress days of a phase, tender ones lose the grade at once.
     int SiteStress(Tile t){
         if(History(t) is not {Line:>0} r||Line(r.Line) is not {} line)return 1;

@@ -394,8 +394,9 @@ static class BreedingTests
         int Grade(Cell c)=>v.Game.Grade(Bed(v,c));
         int[] units=all.Select(Units).ToArray(),grades=all.Select(Grade).ToArray();
         Check(units.SequenceEqual(new[]{2,2,2,2,2,3})&&grades.All(g=>g>=1),"Ausgangsernte · "+string.Join(",",units)+" · Güte "+string.Join(",",grades));
-        Check(v.ToleranceNote(Bed(v,c0))==""&&v.ToleranceNote(Bed(v,c1))==""&&v.ToleranceNote(Bed(v,c2))=="Linie verträgt 1 Tag mehr"&&
-              v.ToleranceNote(Bed(v,c3))=="Linie verträgt 2 Tage mehr"&&v.ToleranceNote(Bed(v,c4))=="Linie leidet 1 Tag früher","Hinweis am Beet");
+        Check(v.StressNote(Bed(v,c0),4)==""&&v.StressNote(Bed(v,c1),4)==""&&v.StressNote(Bed(v,c2),4)=="zählt bei dieser Linie wie 3"&&
+              v.StressNote(Bed(v,c3),2)=="zählt bei dieser Linie nicht"&&v.StressNote(Bed(v,c4),1)=="zählt bei dieser Linie wie 2"&&
+              v.DryStressNote(Bed(v,c3))=="","Hinweis zur Zählung");
         // First stress night that costs the grade and the first that costs a unit, per line and rule.
         int First(Cell c,bool unit){
             var record=v.History(Bed(v,c))!;
@@ -422,6 +423,8 @@ static class BreedingTests
         string after=string.Join(",",all.Select(Units)),fall=string.Join(",",all.Select((c,i)=>grades[i]-Grade(c)));
         Check(after=="2,2,2,2,1,3"&&fall=="1,1,1,0,1,0"&&v.DryLoss(Bed(v,c4))==1&&all.Where(c=>c!=c4).All(c=>v.DryLoss(Bed(v,c))==0),
             $"Vier Stressnächte · Stück {after} · Güteverlust {fall}");
+        Check(v.DryStressNote(Bed(v,c0))=="Trockenstress 4 Tage"&&v.DryStressNote(Bed(v,c3))=="Trockenstress 4 Tage, zählt bei dieser Linie wie 2"&&
+              v.DryStressNote(Bed(v,c4))=="Trockenstress 4 Tage, zählt bei dieser Linie wie 5","Hinweis am Beet");
         var links=v.DroughtChain().Links.ToDictionary(l=>l.Key);
         Check(links["stress"].Figure=="6 Beete"&&links["grade"].Figure=="4 Beete"&&links["yield"].Figure=="−1 Stück"&&
               all.All(c=>v.History(Bed(v,c))!.Thirst==4),$"Kette zählt alle Beete · {links["stress"].Figure} · {links["grade"].Figure} · {links["yield"].Figure}");

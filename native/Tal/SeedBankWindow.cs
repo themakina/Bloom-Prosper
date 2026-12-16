@@ -13,7 +13,7 @@ public partial class Hud
     static readonly string[] bankTabs=["Merkmale","Stammbaum","Zuchthistorie","Kreuzen"];
     static readonly Color bankRow=new("edf2ec");
     const int BankRows=9,LogRows=8,CrossRows=4;
-    string bankCrop="pea",bankName="";
+    string bankCrop="pea",bankName="",bankNote="";
     int bankLine,bankTab,bankPage,bankFilter,bankOrder,bankLogPage,bankScope,bankMother,bankFather,bankMotherPage,bankFatherPage,bankDraft=-1;
 
     internal void ResetSeedBank(){
@@ -35,6 +35,9 @@ public partial class Hud
         bankPage=Math.Max(0,BankList().FindIndex(l=>!l.Trade&&l.Id==bankLine))/BankRows;
     }
     internal (string Crop,int Line,int Tab,int Mother,int Father) SeedBankView=>(bankCrop,bankLine,bankTab,bankMother,bankFather);
+    // The weather stress line of the care block as drawn, and whether it fits its place without being cut.
+    internal string SeedBankNote=>bankNote;
+    internal bool SeedBankNoteFits=>Body.GetStringSize(bankNote,fontSize:13).X<=378;
     // The reason shown at a locked control, for checks of the visible blocking reasons.
     internal string BlockReason(string control)=>hints.LastOrDefault(h=>h.label==control&&!h.allowed).tip??"";
     void SelectLine(int id){bankLine=id;bankLogPage=0;bankDraft=-1;}
@@ -125,6 +128,7 @@ public partial class Hud
     }
 
     void TraitsTab(Strain line,int free){
+        bankNote="";
         T("ERBANLAGEN   ·   WERDEN VERERBT",645,402,330,15,Green);
         T("Seltenheit   ·   "+Valley.RarityName(line.Rarity)+"   ·   "+Valley.RarityNote(line),985,402,436,14,line.Rarity>=2?Rust:Fade,false,false,true);
         int row=0;
@@ -171,7 +175,12 @@ public partial class Hud
                     (t.Exposure>0?$"Stress {t.Exposure}/2   ·   ":"")+"Güte "+Valley.Content.Quality[V.Game.Grade(t)],1051,y+11,368,14,Ink);
                 hits.Add((rect,()=>App.Inspect(id,true),"Beet der Linie "+id));
             }
-            T((beds.Count>2?$"und {beds.Count-2} weitere Beete. ":"")+"Pflege, Abstand und Standort ändern die Erbanlagen nicht.",1049,724,378,13,Fade);
+            // In a dry spell the line shows here how its hardiness counts the stress days of its hardest hit bed.
+            var dry=beds.OrderByDescending(t=>V.History(t)?.Thirst??0).ThenBy(t=>t.Id).First();
+            int nights=V.History(dry)?.Thirst??0,counted=V.StressNights(dry,nights);
+            if(nights>0)bankNote=$"Beet {dry.Id}: {V.DryStressNote(dry)}.";
+            if(bankNote!="")T(bankNote,1049,724,378,13,counted<nights?Green:counted>nights?Rust:Ink);
+            else T((beds.Count>2?$"und {beds.Count-2} weitere Beete. ":"")+"Pflege, Abstand und Standort ändern die Erbanlagen nicht.",1049,724,378,13,Fade);
         }
 
         var naming=V.CanName(line);
