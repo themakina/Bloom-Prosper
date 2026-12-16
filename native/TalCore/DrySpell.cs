@@ -131,7 +131,7 @@ public sealed partial class Valley
     public int Trust(int id)=>id is >=2 and <=5?S.Dry?.Trust[id-2]??0:0;
     public int TrustBonus(int id)=>DryRule>0?Trust(id):0;
     public static string TrustName(int trust)=>trust switch{
-        <=-5=>"verstimmt",<0=>"abgekühlt",<3=>"neutral",<7=>"verbunden",_=>"Stammkundschaft"};
+        <=-5=>"verstimmt",<0=>"abgekühlt",<3=>"neutral",<7=>"verbunden",_=>"eng verbunden"};
     public int StandCeiling(int buyer,string good)=>(Favorite(buyer,good)?145:124)+DryLedger.TrustLimit+3;
     // Stimmung eines Haushalts am heutigen Tag. Sie erklärt, wohin sich das Vertrauen bewegt.
     public string Mood(int id)
@@ -383,7 +383,7 @@ public sealed partial class Valley
             !on?"Vertrauen ohne Wirkung":string.Join(" · ",people.Select(p=>$"{p.Name} {TrustName(Trust(p.Id))}{(TrustBonus(p.Id)!=0?$" {TrustBonus(p.Id):+0;-0} %":"")}")),
             !on?0:worst<=-5?3:worst<0?2:best>=3?1:0,
             on?"Vertrauen verändert, wie viel ein Haushalt am Hofstand und an der Haustür zu zahlen bereit ist, um bis zu 10 % nach oben oder unten. Ohne neue Knappheit klingt es alle fünf Tage um einen Punkt ab.":off,
-            "Beliefere in der nächsten Knappheit zuerst die Haushalte, die dir wichtig sind. Stammkundschaft zahlt auch danach mehr.",
+            "Beliefere in der nächsten Knappheit zuerst die Haushalte, die dir wichtig sind. Wer dir vertraut, bietet auch danach mehr.",
             "buyers",!on?"ohne Wirkung":best==0&&worst==0?"neutral":worst==best?$"{best:+0;-0} %":$"{worst:+0;-0} bis {best:+0;-0} %"));
 
         string state=!on?"Regel aus · Verlauf ohne Folgen":stage>0?$"{DryStageName(stage)} · Tag {days}":DryAftermath?"Erholung nach der Trockenheit":"Normale Witterung";

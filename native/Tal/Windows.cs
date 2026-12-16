@@ -172,16 +172,14 @@ public partial class Hud
     }
     void Day()=>RestWindow();
     void Ledger(){
-        if(reviewTab==5){ChainWindow();return;}
         if(reviewTab==4){StudyWindow();return;}
+        if(reviewTab==ChainTab){ChainWindow();return;}
         if(reviewTab==3){FinanceWindow();return;}
         if(reviewTab!=0){FarmReviewWindow();return;}
         Modal(340,120,920,636,$"Jahr {F.Year}   /   {S.Village}","Hofbuch");
-        Button(528,163,160,43,"Zeitvergleich",()=>reviewTab=1,size:17);
-        Button(698,163,150,43,"Heute Nacht",()=>reviewTab=2,true,size:17);
-        Button(858,163,130,43,"Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null,size:17);
-        Button(998,163,170,43,"Wirkungskette",()=>OpenChain(),V.DryStage>0,size:17,
-            advice:"Zeigt, wie Trockenheit auf Wasser, Ernte, Markt und Kundschaft wirkt.");
+        Button(569,163,183,43,"Zeitvergleich",()=>reviewTab=1,size:17);
+        Button(763,163,180,43,"Heute Nacht",()=>reviewTab=2,true,size:17);
+        Button(954,163,211,43,"Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null);
         int days=Math.Min(6,F.Reports.Count+1);
         decimal limit=Math.Max(1,Enumerable.Range(0,days).Max(i=>{
             var day=i==0?F.Log:F.Reports[^i].Log;
@@ -200,10 +198,12 @@ public partial class Hud
         if(V.Bank.Drawn>0)T($"Heute   ·   Kredit {Euro.Show(F.Log.Borrowed)}   ·   Tilgung {Euro.Show(F.Log.Repaid)}   ·   nur Zinsen zählen im Ergebnis",376,498,843,16,Green);
         T($"Seit Beginn    ·    {F.Stats["sold"]} verkauft    ·    {S.Spoiled} verdorben    ·    {Measures.Show(S.Water.Total,Unit.Litre)} verbraucht    ·    {S.Distance:0} m zu Fuß",376,526,843,18,Green);
         DrawLine(new(375,556),new(1224,556),Line,2);
-        Button(376,566,315,44,"Beetvergleich",()=>OpenStudies(),V.Diary.Trials?.Runs.Any(t=>t.Running)==true);
+        Button(376,566,190,44,"Beetvergleich",()=>OpenStudies(),V.Diary.Trials?.Runs.Any(t=>t.Running)==true,size:17);
         T("Letzte Ereignisse",376,627,216,16,Green);
-        Button(705,566,257,44,F.World.Open==null?"Dorfhandel":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
-        Button(976,566,246,44,"Der Talbote",()=>App.Open("paper"),true);
+        Button(578,566,236,44,F.World.Open==null?"Dorfhandel":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,size:17,control:"Dorfhandel");
+        Button(826,566,180,44,"Der Talbote",()=>App.Open("paper"),true,size:17);
+        Button(1018,566,204,44,"Wirkungskette",()=>OpenChain(),V.DryStage>0,size:17,
+            advice:"Zeigt, wie Trockenheit auf Wasser, Ernte, Markt und Kundschaft wirkt.");
         if(S.Journal.Count==0)T("Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.",375,666,833,18,Fade);
         int n=0;foreach(string text in S.Journal.Take(4))T(text,375,650+23*n++,843,16,Fade);
     }

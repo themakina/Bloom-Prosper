@@ -5,7 +5,7 @@
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) |
-| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -62,6 +62,48 @@ Mit **Wasser** prüfst du die Bodenreserve der Wiese und deiner Beete. Im Freila
 Im **Wasserbuch** kannst du Gießwasser mischen und prüfen. Unter **Hofbuch → Beetvergleich** vergleichst du Ernte und anteilige Kosten zweier Beete derselben Kultur. [So untersuchst du hängende Blätter](../../WEITENTAL.md#hängende-blätter-untersuchen).
 
 Auf dem Entwicklungsstand 0.2.0.31 findest du **Rasen mähen** unter **Mehr**. Mit **L** kannst du die Aktion auch in 0.2.0.30 suchen. Klicke für einen Quadratmeter oder ziehe mit gedrückter Taste ein Rechteck auf. Die Vorschau zählt nur freie eigene Wiese mit hohem Gras. Die Figur mäht in Bahnen mit bis zu neun Quadratmetern pro Halt. Nach einem Stopp bleiben fertige Abschnitte kurz. Das Schnittgut bleibt als Mulch liegen. Lässt du einen Streifen mit Blüten neben den Beeten stehen, hilft das der Bestäubung. Nach der Ernte kannst du am Apfelbaum einen Rückschnitt beauftragen. Der Baum braucht sechs Tage für den neuen Austrieb.
+
+## Was tun, wenn es lange nicht regnet?
+
+**In Entwicklung auf main.** Das Spiel zählt die Tage ohne Regen und Schnee. Ab dem vierten Tag meldet die Hofpost **trockene Tage**, ab dem siebten eine **Trockenperiode**, ab dem zwölften eine **Dürre**. Der Talbote nennt die Lage in seiner ersten Zeile. Der nächste Regen oder Schnee beendet die Zählung.
+
+Öffne **Hofbuch → Wirkungskette**. Zwölf Felder zeigen in fester Reihenfolge, was die Trockenheit heute bewirkt. Jedes Feld nennt den heutigen Wert und eine Einstufung von **ruhig** bis **stark**. Klicke ein Feld an. Daneben stehen die Ursache und ein Rat. Die Schaltfläche darunter führt an die passende Stelle im Spiel, zum Beispiel zum durstigsten Beet oder zu den Haushalten.
+
+| Glied | Was geschieht |
+| --- | --- |
+| Trockenperiode | Die Tage ohne Niederschlag werden gezählt. |
+| Wasservorrat | Das Grundwasser sinkt. Der Brunnen füllt sich am Morgen auf weniger als 72 Liter. |
+| Verdunstung | Beete im Freiland verlieren mehr Wasser. Flach wurzelnde Kulturen wie Radieschen und Kopfsalat trifft es doppelt so stark wie tiefer wurzelnde. |
+| Bewässerungskosten | Fehlendes Wasser kannst du liefern lassen. Der Liter kostet 0,30 €, in der Trockenperiode 0,45 € und in der Dürre 0,60 €. |
+| Pflanzenstress | Bleibt ein Beet über Nacht zu trocken, wächst die Pflanze an diesem Tag nicht. Das Spiel zählt diese Nächte je Beet. |
+| Erntequalität | Nach mehreren solchen Nächten sinkt die Güte um eine Klasse. |
+| Erntemenge | Bei anhaltendem Stress fehlen Stücke. Ein Stück bleibt immer. |
+| Marktangebot | Ab der Trockenperiode ernten auch die anderen Höfe im Tal weniger. |
+| Marktpreise | Knappe Ware wird teurer, flach wurzelndes Gemüse am stärksten. |
+| Kundenzufriedenheit | Die Haushalte fragen mehr nach. Wer nichts bekommt, wartet auf Ware. |
+| Rentabilität | Das Fenster vergleicht dein Tagesergebnis während der Trockenheit mit der Woche davor. |
+| Geschäftsbeziehungen | Haushalte, die du in der Knappheit belieferst, bieten dir danach bis zu 10 % mehr. |
+
+So kommst du gut durch eine Trockenperiode:
+
+- **Früh hinsehen.** Die Hofpost meldet sich am vierten, siebten und zwölften Tag. Der Hinweis öffnet die Wirkungskette beim wichtigsten Glied.
+- **Wasser einteilen.** Reicht der Brunnen nicht für alle Beete, gieße zuerst die Kulturen mit dem höchsten Erlös. Ein Beet unter Glas verliert kein zusätzliches Wasser.
+- **Wasser liefern lassen.** Stelle im Fenster mit **−** und **+** die Liter ein und klicke **Wasser liefern**. Lieferbar ist nur die Menge, die dem Brunnen heute gegenüber einem normalen Tag fehlt. Den Betrag findest du in der Hofkasse unter „Wasserlieferung“.
+- **Regen sammeln.** Eine Regenstation fängt an jedem Regentag 24 Liter auf. Ihr Tank ist vom Brunnen unabhängig.
+- **Knappheit nutzen.** Wer in der Trockenperiode ernten kann, verkauft zu höheren Preisen. Haushalte, die du jetzt belieferst, vertrauen dir danach mehr und bieten höhere Preise.
+
+Nach dem ersten Regen erholt sich das Grundwasser mit jedem weiteren Regentag, bei Schnee halb so schnell. Das Angebot im Tal braucht ebenfalls einige Tage. Unten im Fenster steht danach, wie lange die letzte Trockenperiode gedauert hat, wie tief der Brunnen gesunken ist und was sie dich gekostet oder eingebracht hat.
+
+**Wie stark sollen die Folgen sein?** Wähle unten im Fenster oder unter **Karte → Vegetation → Spielregeln → Trockenperioden** eine Stufe. Sie gilt sofort.
+
+| Stufe | Wirkung |
+| --- | --- |
+| Aus | Die Tage werden gezählt, haben aber keine Folgen. |
+| Leicht | Voreinstellung, auch für ältere Spielstände. Milde Folgen. Kein Haushalt verliert Vertrauen. |
+| Mittel | Deutliche Folgen. Haushalte, die in der Knappheit leer ausgehen, werden zurückhaltender. |
+| Stark | Harte Folgen für Brunnen, Ernte und Vertrauen. |
+
+Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** auf der Seite **Spielregeln** setzen diese Regel mit: auf Aus, Leicht und Mittel. Mit **F1** im Fenster öffnest du die passende Hilfe.
 
 ## Obstwiese und Einkochküche
 

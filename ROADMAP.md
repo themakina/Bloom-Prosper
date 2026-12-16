@@ -17,6 +17,17 @@ Bei Pflanzenrat, Sitzplatzwahl und Morgenrunde die Bedienung mit und ohne einger
 
 Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) und am Hofstand verhandeln. Das geht auch ohne Sprachmodell. In Entwicklung auf main kaufen die Haushalte zusätzlich im Fachmarkt ein. Sie gehen sichtbar durch die Halle, stellen sich an der Kasse an und bezahlen aus ihrem Einkaufsetat. Das Pflanzensortiment folgt der Jahreszeit. Als Nächstes sollen Lieferzeiten und Lieferengpässe den Einkauf beeinflussen. Weitere Ziele sind längerfristige Pläne für die Haushalte, mehr jahreszeitliche Anlässe und eigenständig wirtschaftende Nachbarbetriebe. Diese Betriebe sind noch nicht spielbar.
 
+## Welche Wirkungsketten kommen als Nächstes?
+
+In Entwicklung auf main löst eine [Trockenperiode](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet) eine Kette aus zwölf Gliedern aus, vom sinkenden Brunnen über Ernte und Preise bis zu den Geschäftsbeziehungen. Als Nächstes sollen weitere Auslöser dieselbe Darstellung im Hofbuch nutzen:
+
+1. **Dauerregen und Staunässe.** Nasse Wurzeln, Pilzdruck, aufgeweichte Wege und Ware, die schneller verdirbt.
+2. **Spätfrost und Hitze.** Schäden an jungen Kulturen, Schutz unter Glas, Durst der Hühner und Strombedarf der Kühlung.
+3. **Überangebot nach guten Ernten.** Fallende Preise, volle Lager und der Anreiz, einzukochen oder später zu verkaufen.
+4. **Örtliche Unterschiede.** Wind, Sonne und Schatten sollen bestimmen, wie schnell ein einzelnes Beet in der Trockenperiode austrocknet.
+
+Offen bleibt bei der Trockenperiode die persönliche Probe unter Windows: Versteht ein Spieler ohne Erklärung, warum der Brunnen weniger gibt, und findet er die Wasserlieferung? Die Spielbalance der Stufen **Mittel** und **Stark** ist nur für einen täglich gepflegten Hof gemessen.
+
 ## Weitere offene Prüfungen
 
 - Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung.
