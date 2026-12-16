@@ -2,7 +2,7 @@ Bloom & Prosper · Oberflächen
 
 Poly Haven · https://polyhaven.com/license
 CC0 1.0 Universal · https://creativecommons.org/publicdomain/zero/1.0/
-Die folgenden JPG-Texturen stammen aus den veröffentlichten 1K- und 2K-Sätzen.
+Die folgenden JPG-Texturen stammen aus den veröffentlichten 1K-, 2K- und 4K-Sätzen.
 diff steht für Farbwerte, nor_gl für die OpenGL-Normalen und rough für Rauheit.
 Godot erzeugt beim Import Mipmaps und komprimiert die Texturen für die Grafikkarte.
 
@@ -11,6 +11,7 @@ https://polyhaven.com/a/grass_ground
 https://polyhaven.com/a/leafy_grass
 
 Amal Kumar · farm_soil mit zusätzlichen 1K-Karten für Höhe und Umgebungsverdeckung
+Nahaufnahmen von farm_soil verwenden zusätzlich 2K diff, 2K nor_gl und 4K disp.
 https://polyhaven.com/a/farm_soil
 https://polyhaven.com/a/gravel_road
 https://polyhaven.com/a/clay_roof_tiles_02

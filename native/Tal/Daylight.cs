@@ -19,6 +19,7 @@ public partial class WorldView
     internal void ApplyVisuals(VisualSettings settings)
     {
         waterDetail=settings[Choice.Water];
+        Crops.SoilQuality(settings[Choice.Textures],settings[Choice.Detail]);
         life.Configure(settings[Choice.Particles]);
         int reflections=settings[Choice.Reflections];
         // The shader samples the neighbourhood only from High upwards. Building

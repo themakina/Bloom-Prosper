@@ -39,7 +39,12 @@ public partial class Main
             Must(World.DepthPass==(level!=0&&!Graphics.ScaledGl),"Profil und Tiefenkopie "+level);
             Must(ValleyStore.Encode(V).SequenceEqual(before),"Grafik änderte den Hof");
         }
+        for(int i=0;i<60&&Crops.Loam.Height?.GetWidth()!=4096;i++)yield return 0;
+        Must(Crops.Loam.Colour.GetWidth()==2048&&Crops.Loam.Normal.GetWidth()==2048&&
+            Crops.FieldSkin(76).GetShaderParameter("soil_relief").As<Texture2D>().GetWidth()==4096,"Ultra+ Bodenauflösung");
         Hit("Grafik 1");yield return 0;
+        Must(Crops.Loam==SurfaceSet.Load("farm_soil"),"Standardkarten nach Profilwechsel");
+        GD.Print("OK BODENKARTEN · 2K Farbe und Normalen, 4K Höhenprofil, zurück zu 1K");
         var defaults=Graphics.Copy();
         for(int i=0;i<defaults.Length;i++)
         {

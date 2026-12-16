@@ -340,6 +340,7 @@ public partial class WorldView : Node3D
         windMap.Begin(v,clock);
         signals.Animate(clock);
         float day=(float)v.F.Minutes/60;weather.UpdateWeather(dt,v.F.Weather,day,paused,v.Airflow);
+        Crops.PollSoil();
         float colour=Illuminate(v,day,paused?0:dt);
         life.Show(v.F.Season,v.F.Weather,colour);
         weather.Fly(paused?0:dt,v.F.Weather,v.F.Season,colour);

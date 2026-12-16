@@ -7,6 +7,54 @@ public static partial class Crops
     // nor meadow humidity can wet the surface through a closed glass roof.
     static readonly ShaderMaterial?[] crusts=new ShaderMaterial?[101];
     static Shader? furrows;
+    // The standard maps stay live until the entire requested level is ready.
+    // Profile changes in flight select from the completed maps, never from an
+    // earlier request. No material or texture is created per plot or per frame.
+    internal static readonly string[] NearSoil=["res://Surfaces/farm_soil_diff_2k.jpg",
+        "res://Surfaces/farm_soil_nor_gl_2k.jpg","res://Surfaces/farm_soil_disp_4k.jpg"];
+    static int requested=-1;
+    static readonly Texture2D?[] fineSoil=new Texture2D?[3];
+    static readonly bool[] waiting=new bool[3];
+    static SurfaceSet? soilSet;
+    internal static SurfaceSet Loam=>soilSet??=SurfaceSet.Load("farm_soil");
+    internal static void SoilQuality(int texture,int detail)
+    {
+        int quality=texture>=2?detail>=3&&texture==3?3:2:0;
+        if(requested==quality)return;
+        requested=quality;
+        for(int i=0;i<quality;i++){
+            if(fineSoil[i]!=null||waiting[i])continue;
+            waiting[i]=ResourceLoader.LoadThreadedRequest(NearSoil[i],"Texture2D")==Error.Ok;
+            if(!waiting[i])GD.PushWarning("Feines Bodenrelief nicht verfügbar. Verwende die Grundtextur.");
+        }
+        Retile();
+    }
+    internal static void PollSoil()
+    {
+        bool changed=false;
+        for(int i=0;i<waiting.Length;i++){
+            if(!waiting[i])continue;
+            var state=ResourceLoader.LoadThreadedGetStatus(NearSoil[i]);
+            if(state==ResourceLoader.ThreadLoadStatus.InProgress)continue;
+            waiting[i]=false;
+            if(state==ResourceLoader.ThreadLoadStatus.Loaded){
+                fineSoil[i]=ResourceLoader.LoadThreadedGet(NearSoil[i]) as Texture2D;
+                changed=true;
+            }else GD.PushWarning("Die große Bodenkarte konnte nicht geladen werden. Die Grundtextur bleibt aktiv.");
+        }
+        if(changed)Retile();
+    }
+    static void Retile()
+    {
+        var next=SurfaceSet.Load("farm_soil");
+        if(requested>=2&&fineSoil[0] is {} pigment&&fineSoil[1] is {} relief){
+            next=next with{Colour=pigment,Normal=relief};
+            if(requested==3&&fineSoil[2]!=null)next=next with{Height=fineSoil[2]};
+        }
+        if(next==soilSet)return;
+        soilSet=next;
+        foreach(var skin in crusts)if(skin!=null)next.Bind(skin,"soil");
+    }
     internal static ShaderMaterial FieldSkin(int moisture)
     {
         int band=Math.Clamp(moisture,0,100);
@@ -35,11 +83,33 @@ public static partial class Crops
             }
             void fragment(){
                 float close=detail_weight(length(VERTEX));
-                vec2 shift=vec2(dot(TANGENT,VIEW),dot(BINORMAL,VIEW))*close*.014;
+                vec2 sight=vec2(dot(TANGENT,VIEW),dot(BINORMAL,VIEW));
+                float grazing=clamp(dot(NORMAL,VIEW),.39,1.);
+                vec2 shift=sight*(close*.012/grazing);
                 float height=texture(soil_relief,UV).r;
                 vec2 coord=UV+shift*(height-.48);
+                if(bp_detail>1.5&&close>.03){
+                    // Find the intersection with the photographed clods. Use explicit
+                    // gradients while neighbouring pixels exit at different levels.
+                    vec2 dx=dFdx(UV),dy=dFdy(UV);
+                    float layers=bp_detail>2.5?9.:5.;
+                    float t=.88;
+                    float step_height=.76/layers;
+                    float previous=-.18;
+                    for(int i=0;i<=9;i++){
+                        if(float(i)>layers)break;
+                        vec2 at=UV+shift*(t-.48);
+                        float delta=textureGrad(soil_relief,at,dx,dy).r-t;
+                        if(delta>=0.){
+                            t+=step_height*clamp(delta/max(delta-previous,.0001),0.,1.);
+                            break;
+                        }
+                        previous=delta;
+                        t-=step_height;
+                    }
+                    coord=UV+shift*(t-.48);
+                }
                 height=texture(soil_relief,coord).r;
-                coord=UV+shift*(height-.48);
                 float cavities=texture(soil_occlusion,coord).r;
                 float rough=texture(soil_rough,coord).r;
                 float humus=texture(living_soil,grain/(1.07*72.)+.5).b;
@@ -64,7 +134,11 @@ public static partial class Crops
                 float dust=(1.-smoothstep(.05,.46,water))*(.33+.67*crest)*clay;
                 vec3 soil=texture(soil_colour,coord).rgb;
                 vec3 grains=texture(soil_colour,grain).rgb;
-                vec3 pigment=mix(soil,grains,.12+.17*shoulder);
+                vec3 pigment=mix(soil,grains,.09+.18*shoulder);
+                // Soil is darker after saturation. Retain the local colour of
+                // dried mineral fragments and the warmer husk inclusions.
+                float fleck=smoothstep(.43,.64,pores*.49+coarse*.34+cavities*.17);
+                pigment*=mix(vec3(.94,.91,.89),vec3(1.11,1.12,1.1),fleck);
                 pigment=mix(pigment,texture(organic_colour,organic).rgb,litter);
                 pigment*=mix(tone.rgb,vec3(1.),.38+.24*height+.14*crest);
                 pigment*=mix(vec3(1.),vec3(.75,.74,.71),dew);
@@ -78,17 +152,18 @@ public static partial class Crops
                 vec2 broad=texture(soil_normal,coord).rg*2.-1.;
                 broad=mix(broad,texture(organic_normal,organic).rg*2.-1.,litter);
                 vec2 detail=(texture(soil_normal,coord*3.1).rg*2.-1.)*close;
-                vec2 slopes=broad+.285*detail;
+                vec2 slopes=broad+.195*detail;
+                slopes*=mix(.72,1.,smoothstep(.096,.78,grazing));
                 NORMAL_MAP=.5+.5*normalize(vec3(slopes,sqrt(max(.165,1.-dot(slopes,slopes)))));
-                NORMAL_MAP_DEPTH=mix(.28,.86,clay)*(1.-pool*.86);
+                NORMAL_MAP_DEPTH=mix(.25,.683,clay)*(1.-pool*.86);
                 ROUGHNESS=clamp(moisture.y*.64+.38*mix(rough,mulch,litter)+dust*.11+.18*straw,.46,.99)-pool*.21;
                 SPECULAR=clamp(moisture.z*.75+.06*dew+.12*pool-.13*straw,.06,.42);
-                AO=clamp(.83+.16*crest+.19*pebble+.11*pores,.4,1.)*mix(1.,.34+.66*cavities,clay);
+                AO=clamp(.83+.16*crest+.19*pebble+.11*pores,.4,1.)*mix(1.,.43+.57*cavities,clay);
                 AO_LIGHT_AFFECT=.19;
             }
             """};
         var skin=new ShaderMaterial{Shader=shader};
-        SurfaceSet.Load("farm_soil").Bind(skin,"soil");
+        Loam.Bind(skin,"soil");
         SurfaceSet.Load("brown_mud_leaves_01").Bind(skin,"organic");
         skin.SetShaderParameter("living_soil",WindField.Soil());
         var c=coat.AlbedoColor;

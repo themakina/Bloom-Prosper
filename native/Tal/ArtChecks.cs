@@ -93,7 +93,13 @@ public partial class Main
                     "Textur fehlt oder doppelt "+name);
             }
         }
-        Must(files.Count==52&&files.Count(x=>x.EndsWith("_2k.jpg"))==4,"Nahmaterialien und Fugen");
+        foreach(string path in Crops.NearSoil){
+            var texture=GD.Load<Texture2D>(path);
+            int size=path.EndsWith("_4k.jpg")?4096:2048;
+            Must(texture.GetWidth()==size&&texture.GetHeight()==size&&files.Add(path),"Feine Bodenkarte "+path);
+        }
+        Must(files.Count==55&&files.Count(x=>x.EndsWith("_2k.jpg"))==6&&
+            files.Count(x=>x.EndsWith("_4k.jpg"))==1,"Nahmaterialien und Fugen");
         var clean=Crops.Model("",0,false,false,0);
         var rough=Crops.Model("",0,false,true,0);
         Must(clean.GetNode<MeshInstance3D>("Krume").Mesh==rough.GetNode<MeshInstance3D>("Krume").Mesh
@@ -111,12 +117,12 @@ public partial class Main
             var mat=Crops.FieldSkin(i);
             var data=mat.GetShaderParameter("moisture").AsVector3();
             Must(mat==Crops.FieldSkin(i)&&Math.Abs(data.X*100-i)<.0001f&&
-                data.Y==Crops.SoilMoisture(i).Roughness&&mat.GetShaderParameter("soil_colour").As<Texture2D>()==field.AlbedoTexture,
+                data.Y==Crops.SoilMoisture(i).Roughness&&mat.GetShaderParameter("soil_colour").As<Texture2D>()==Crops.Loam.Colour,
                 "Feuchtestufe der Beeterde "+i);
         }
         var ground=Crops.FieldSkin(76);
         Must(ground.GetShaderParameter("organic_normal").As<Texture2D>()==SurfaceSet.Load("brown_mud_leaves_01").Normal&&
-            ground.GetShaderParameter("soil_relief").As<Texture2D>()==SurfaceSet.Load("farm_soil").Height&&
+            ground.GetShaderParameter("soil_relief").As<Texture2D>()==Crops.Loam.Height&&
             ground.GetShaderParameter("soil_occlusion").As<Texture2D>()==SurfaceSet.Load("farm_soil").Occlusion&&
             ground.GetShaderParameter("living_soil").As<ImageTexture>()==WindField.Soil(),"Bodenrelief und Humus");
         using(var veins=Venation.Atlas().GetImage()){
@@ -132,7 +138,7 @@ public partial class Main
         }
         GD.Print("OK BLATTADERN · vier verzweigte Blattreliefs mit Mittelrippe, Seitenadern und Mipmaps");
         GD.Print("OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu");
-        GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K/2K-Texturen mit Farbe, Normalen und Rauheit");
+        GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K/2K/4K-Texturen mit Farbe, Normalen und Rauheit");
     }
 
     void CropVariantChecks()

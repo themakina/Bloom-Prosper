@@ -23,6 +23,7 @@ def surface_inventory():
             large = key == "fine_grained_wood" or key == "mixed_stone_tiles" and role == "diff"
             name = "col" if role == "diff" and key == "fine_grained_wood" else role
             expected.add(f"{key}_{name}_{2 if large else 1}k.jpg")
+    expected.update({"farm_soil_diff_2k.jpg", "farm_soil_nor_gl_2k.jpg", "farm_soil_disp_4k.jpg"})
     folder = root/"Tal/Surfaces"
     textures = sorted(folder.glob("*.jpg"))
     require({p.name for p in textures} == expected, "Fehlende oder verwaiste Oberflächen")
