@@ -50,9 +50,14 @@ public partial class Main
         Open("");yield return 0;
         Ui.Explain("chronicle");yield return 0;Hit("Folgen prüfen");yield return 0;Hit("Entscheidung öffnen");yield return 0;
         Must(Panel=="ledger"&&Ui.ChronicleView.Tab==0&&Ui.HasAction("Wertung ernte"),"Hofrat führt zur Chronik");
+        Open("find");yield return 0;
+        var global=Ui.Widget<LineEdit>("global");
+        global.GrabFocus();global.Text="Stammkunden";global.EmitSignal(LineEdit.SignalName.TextChanged,global.Text);yield return 0;
+        Hit("Treffer Stammkunden");yield return 0;
+        Must(Panel=="ledger"&&Ui.ChronicleView.Tab==3,"Hofsuche führt zu den Stammkunden");
         Open("");yield return 0;
         Must(V.Standing() is {Points:0,Honours:0}&&ValleyStore.Encode(V).SequenceEqual(untouched),"Lesen ändert den Hof nicht");
-        GD.Print("OK HOFCHRONIK FENSTER · Hofbuch, Hofrat, Kontexthilfe und Haushalte führen hinein · 4 Abschnitte, 18 Wertungen, Suche und Jahresfilter · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");
+        GD.Print("OK HOFCHRONIK FENSTER · Hofbuch, Hofrat, Hofsuche, Kontexthilfe und Haushalte führen hinein · 4 Abschnitte, 18 Wertungen, Suche und Jahresfilter · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");
 
         // First harvest: the entry arrives as a card and the card opens its track.
         var at=new Cell(0,0);
