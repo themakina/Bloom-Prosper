@@ -162,6 +162,7 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-freight")){foreach(var frame in FreightChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-content")){foreach(var frame in ContentChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-chronik")){foreach(var frame in ChronicleChecks())yield return frame;yield break;}
+        if(OS.GetCmdlineUserArgs().Contains("--tal-zucht")){foreach(var frame in BreedingChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-flora")){
             foreach(var frame in BotanyChecks())yield return frame;
             yield break;
@@ -286,6 +287,7 @@ public partial class Main
         foreach(var frame in HarvestChecks())yield return frame;
         foreach(var frame in FishingChecks())yield return frame;
         foreach(var frame in BotanyChecks())yield return frame;
+        foreach(var frame in BreedingChecks())yield return frame;
         foreach(var frame in QualityChecks())yield return frame;
         foreach(var frame in ContentChecks())yield return frame;
         foreach(var frame in FreightChecks())yield return frame;
