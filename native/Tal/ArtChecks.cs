@@ -56,7 +56,7 @@ public partial class Main
 
     void SurfaceChecks()
     {
-        foreach(string kind in new[]{"hut","house","glass","inn"}){
+        foreach(string kind in new[]{"hut","house","glass","inn","coop"}){
             var building=(MeshInstance3D)Architecture.Model(kind);
             try{
                 var mesh=building.Mesh;
@@ -64,7 +64,7 @@ public partial class Main
                 for(int i=0;i<mesh.GetSurfaceCount();i++){
                     var material=mesh.SurfaceGetMaterial(i);
                     if(material.ResourceName=="Beschläge und Zink"){metal++;continue;}
-                    bool clay=material.ResourceName==(kind=="hut"?"roof_slates_02":"clay_roof_tiles_02");
+                    bool clay=material.ResourceName==(kind is "hut" or "coop"?"roof_slates_02":"clay_roof_tiles_02");
                     if(!clay&&material.ResourceName is not ("Klarglas" or "Fenster"))continue;
                     using var arrays=mesh.SurfaceGetArrays(i);
                     var vertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -81,7 +81,7 @@ public partial class Main
                     $"Bauteile {kind} · {panes} Glas · {metal} Metall · {roof} Dachpunkte");
             }finally{building.Free();}
         }
-        GD.Print("OK DACHHAUT · Hütte, Haus, Glas und Gasthaus mit Fenstern, Beschlägen und Dachdeckung");
+        GD.Print("OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung");
         int pieces=0;
         foreach(var prop in Enum.GetValues<Haven.Prop>()){
             var set=Haven.Model(prop);

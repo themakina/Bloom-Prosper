@@ -161,6 +161,7 @@ public partial class Landscape : Node3D
         uniform sampler2D sward_rough : filter_linear_mipmap, repeat_disable;
         uniform sampler2D sward_mask : filter_linear_mipmap_anisotropic, repeat_disable;
         uniform bool petals;
+        uniform bool understorey=false;
         uniform float reach = 48.;
         varying float dewdrop;
         varying vec3 shade;
@@ -171,7 +172,7 @@ public partial class Landscape : Node3D
             float d=distance(anchor,MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
             float toss=fract(dot(anchor.xz,vec2(51.629,23.147)));
             float bloom=petals?1.-smoothstep(.05,.62,climate.y+climate.z+toss*.17):1.;
-            float limit=reach*(.65+.35*toss);
+            float limit=understorey?min(38.,reach*.63)*(.81+.19*toss):reach*(.74+.26*toss);
             float fade=(1.-smoothstep(limit*.66,limit,d))*bloom;
             if(fade<.0001){
                 VERTEX=vec3(0.);
@@ -207,7 +208,7 @@ public partial class Landscape : Node3D
                 VERTEX.y*=zone.b*(1.-.88*zone.g)*(1.-.36*rain_load);
                 displacement+=rain_load*vec2(.073,.032);
                 VERTEX.xz+=vec2(dot(MODEL_MATRIX[0].xz,displacement),dot(MODEL_MATRIX[2].xz,displacement));
-                VERTEX*=fade;
+                if(understorey)VERTEX.y*=fade;else VERTEX*=fade;
                 VERTEX.y*=1.-.72*max(climate.z,bp_weather.z);
                 float hue = sin(anchor.x*.43+anchor.z*.91+sin(anchor.x*.97));
                 vec3 c=COLOR.rgb;
@@ -220,11 +221,12 @@ public partial class Landscape : Node3D
                     c*=mix(vec3(1.,.96,.84),vec3(1.,.74,.22),smoothstep(.05,.4,hue));
                     c=mix(c,vec3(.61,.55,1.),smoothstep(.58,.93,-hue));
                 }
-                shade=c*(.822+.047*gust+.058*toss)*(1.-.23*climate.w);
+                shade=c*(.871+.055*gust+.093*toss)*(1.-.185*climate.w);
                 if(petals&&COLOR.a>.5)shade*=1.24;
-                shade*=mix(.39,1.11,smoothstep(.0,.159,height));
+                shade*=mix(.53,1.17,smoothstep(.0,understorey?.112:.159,height));
                 if(!petals)shade*=mix(vec3(.82,.92,.78),vec3(1.09,1.07,.91),growth);
-                dewdrop=smoothstep(.08,.255,height)*smoothstep(.52,.96,growth);
+                dewdrop=smoothstep(.06,.206,height)*smoothstep(.51,.96,growth);
+                if(understorey)shade*=vec3(.86,.95,.8);
             }
         }
         void fragment() {
@@ -246,7 +248,10 @@ public partial class Landscape : Node3D
                 wax=near_view*(texture(sward_rough,UV).r-.8);
             }
             BACKLIGHT=fibre*vec3(1.,.992,.71)*(.221+.245*dewdrop);
-            EMISSION=OUTPUT_IS_SRGB?shade*.09:shade*shade*.033;
+            float dew=dewdrop*max(bp_air.x,climate.w*.61)*bp_light.w*(1.-bp_weather.w);
+            vec3 ray=mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
+            vec3 sparkle=vec3(1.,.89,.62)*dew*pow(max(0.,dot(ray,bp_light.xyz)),22.);
+            EMISSION=OUTPUT_IS_SRGB?shade*.099+sparkle:shade*shade*.033+sparkle*sparkle;
             ALBEDO=OUTPUT_IS_SRGB?fibre:pow(max(fibre,vec3(0.)),vec3(2.2));
             float film=max(bp_air.x,bp_air.y)*(1.-climate.z)*(1.-bp_air.z);
             float rim=1.-abs(dot(NORMAL,VIEW));
@@ -725,6 +730,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         public Vector3 Center;
         public float Floor,Ceiling;
         public int Rate=100;
+        public bool LowGrass;
         public MultiMeshInstance3D Node=null!;
         public void Update(byte[] cells,Relief? relief=null)
         {
@@ -734,7 +740,17 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
                 if(plant.Visible(cells) && (Rate==100 ||
                     (int)(MathF.Abs(plant.Pose.Origin.X*239.7f+plant.Pose.Origin.Z*151.3f)*100)%100<Rate)){
                     var pose=plant.Pose;
-                    if(relief!=null)pose.Origin.Y=(float)relief.Sample(pose.Origin.X,pose.Origin.Z);
+                    if(relief!=null){
+                    float x=pose.Origin.X,z=pose.Origin.Z;
+                    pose.Origin.Y=(float)relief.Sample(x,z);
+                    if(LowGrass){
+                        // Tilt the sward with graded land, maintaining its mowing cell.
+                        float dx=(float)(relief.Sample(x+.5f,z)-relief.Sample(x-.5f,z));
+                        float dz=(float)(relief.Sample(x,z+.5f)-relief.Sample(x,z-.5f));
+                        var tilt=new Basis(new Vector3(1,dx,0),Up,new Vector3(0,dz,1));
+                        pose.Basis=tilt*pose.Basis;
+                    }
+                }
                     Floor=Min(Floor,pose.Origin.Y);Ceiling=Max(Ceiling,pose.Origin.Y);
                     Batch.SetInstanceTransform(count++,pose);
                 }
@@ -762,7 +778,8 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
             float dx=Max(0,Abs(center.X-eye.X)-Patch/2);
             float dz=Max(0,Abs(center.Z-eye.Z)-Patch/2);
             float dy=Max(0,Max(s.Floor-eye.Y,eye.Y-s.Ceiling));
-            bool show=s.Batch.VisibleInstanceCount>0&&dx*dx+dz*dz+dy*dy<range*range;
+            float reach=s.LowGrass?Min(38f,range*.63f):range;
+            bool show=s.Batch.VisibleInstanceCount>0&&dx*dx+dz*dz+dy*dy<reach*reach;
             if(s.Node.Visible!=show)s.Node.Visible=show;
         }
     }
@@ -775,8 +792,10 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         foreach (var sector in sectors)
         {
             sector.Rate=level switch {0=>13,1=>46,2=>75,_=>100};
+            if(sector.LowGrass)sector.Rate=level switch{0=>0,1=>59,_=>100};
             sector.Node.VisibilityRangeEnd=range+10;
             sector.Node.LodBias=level switch{0=>.47f,1=>.74f,2=>1.22f,_=>1.81f};
+            if(sector.LowGrass)sector.Node.LodBias=level switch{0=>.3f,1=>.45f,2=>.94f,_=>1.51f};
             sector.Update(mask,shown);
         }
         GrowEdges();
@@ -804,11 +823,11 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
                 float drift=Noise(x*.21f,z*.21f,seed+7);
                 float habitat=Noise(x*.089f,z*.089f,seed+1);
                 float chance=flowers?Ramp(.47f,.78f,drift*.61f+habitat*.39f)*.64f
-                    :.23f+.71f*Ramp(.21f,.66f,habitat*.43f+drift*.57f);
+                    :.39f+.60f*Ramp(.21f,.66f,habitat*.43f+drift*.57f);
                 if(Hash(x,z,seed+33)>chance)continue;
                 float size=.63f+.57f*Hash(x,z,seed+19);
                 float height=(.61f+.43f*drift+.67f*habitat)*size;
-                if(!flowers)height*=band>=2?.71f:.94f;
+                if(!flowers)height*=band>=2?.89f:1.13f;
                 var at=new Vector3(x+Hash(x,z,seed+18),0,z+Hash(x,z,seed+6));
                 var rot=new Basis(Up,Hash(x,z,seed+8)*Tau).Scaled(new(size,height,size));
                 float margin=(flowers?.49f:.518f)*size;
@@ -988,6 +1007,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         climates.AddRange([wind,leafWind,pineWind,soil]);
         MeadowLayer(seed+43,false);
         MeadowLayer(seed+102,true);
+        SodLayer(seed+371);
         EdgeLayer(seed+233);
         Mount(vista,soil,leafWind,pineWind,wind);
     }

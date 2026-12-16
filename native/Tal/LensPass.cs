@@ -60,6 +60,7 @@ internal sealed class LensPass
         quad.Visible=enabled;
         material!.SetShaderParameter("ao_level",cfg[Choice.Occlusion]);
         material.SetShaderParameter("grade",cfg[Choice.Grade]);
+        material.SetShaderParameter("bloom_amount",VisualSettings.Forward?0f:cfg[Choice.Glow]*.5f);
         material.SetShaderParameter("motion",Vector2.Zero);
         material.SetShaderParameter("focal_distance",-1f);
         lastDistance=-1;lastAim=camera.GlobalBasis.Z;
@@ -95,6 +96,7 @@ internal sealed class LensPass
         uniform vec3 aerosol;
         uniform int ao_level;
         uniform int grade;
+        uniform float bloom_amount;
         global uniform float bp_detail;
         uniform float focal_distance = -1.;
         uniform vec2 motion;
@@ -182,7 +184,7 @@ internal sealed class LensPass
                 float reach=min(length(p),46.);
                 float height=mix(3.65,7.3,aerosol.y);
                 vec2 drift=bp_wind.xy*(.037+.013*bp_wind.z)*bp_wind.w;
-                float fog=0.,sunlit=0.;
+                float fog=0.,sunlit=0.,filtered=0.;
                 bool shadowed=aerosol.z>1.5&&bp_reflections>=1.5&&bp_light.y>.036&&bp_weather.w<.71;
                 int steps=aerosol.z>3.5?11:(aerosol.z>1.5?6:3);
                 int taps=aerosol.z>3.5?6:3;
@@ -222,6 +224,7 @@ internal sealed class LensPass
                     }
                     fog+=particles;
                     sunlit+=particles*exposed;
+                    filtered+=particles*exposed*exposed*clamp(1.6*field.y+.42*climate.b-.53,0.,1.);
                 }
                 vec3 cool=vec3(.55,.65,.733)*mix(.19,1.,bp_light.w);
                 float glint=pow(max(0.,dot(ray,bp_light.xyz)),4.);
@@ -230,7 +233,8 @@ internal sealed class LensPass
                 float len=cell*aerosol.x;
                 if(!OUTPUT_IS_SRGB){cool*=cool;gold*=gold;}
                 float shafts=smoothstep(.04,.44,1.-bp_light.y)*smoothstep(.02,.18,bp_light.y);
-                float scatter=sunlit*len*(.009+.038*shafts);
+                float scatter=(.67*sunlit+1.79*filtered)*len*(.009+.059*shafts);
+                c+=vec3(1.,.752,.413)*min(.18,filtered*len*.046)*shafts*gain;
                 c=mix(c,cool,min(.28,1.-exp(-fog*len*.018)))+gold*min(.34,1.-exp(-scatter));
             }
             if(focal_distance>0. && depth>focal_distance*1.22){
@@ -244,6 +248,19 @@ internal sealed class LensPass
             #endif
             if(dot(motion,motion)>.00000008){
                 c=mix(c,.5*(textureLod(scene,uv-motion,0.).rgb+textureLod(scene,uv+motion,0.).rgb),.36);
+            }
+            // Short optical falloff around existing highlights in Compatibility.
+            // Sample the 3D colour buffer only. Text and controls stay untouched.
+            if(bloom_amount>.0){
+                vec3 spill=vec3(0.);
+                vec2 ring=vec2(1.54,.72);
+                for(int i=0;i<9;i++){
+                    vec3 tap=textureLod(scene,uv+ring/VIEWPORT_SIZE,0.).rgb;
+                    float bright=dot(tap,vec3(.23,.66,.11));
+                    spill+=tap*smoothstep(.61,.97,bright);
+                    ring=mat2(vec2(-.844,.759),vec2(-.759,-.844))*ring;
+                }
+                c+=spill*vec3(1.,.884,.68)*bloom_amount*.027;
             }
             if(grade!=0){
                 if(!OUTPUT_IS_SRGB)c=pow(max(c,vec3(0.)),vec3(.4545));
@@ -262,11 +279,11 @@ internal sealed class LensPass
                 float warm=sunlit*(1.-smoothstep(.23,.72,bp_light.y))*smoothstep(.06,.22,bp_light.y);
                 float plant=smoothstep(.015,.178,c.g-c.b)*smoothstep(.002,.102,c.g-c.r);
                 film*=mix(vec3(1.),vec3(.931,.924,.776),warm);
-                film*=mix(vec3(1.),vec3(.923,.903,.779),plant*sunlit);
+                film*=mix(vec3(1.),vec3(.963,.974,.789),plant*sunlit);
                 film-=vec3(.009,.018,.024)*mid*sunlit;
                 film+=vec3(.092,.065,.028)*smoothstep(.433,.739,luminance)*warm;
                 film+=sunlit*(luminance-.44)*.12*smoothstep(.014,.25,luminance);
-                film+=vec3(.066,.054,.03)*sunlit*smoothstep(.51,.714,luminance);
+                film+=vec3(.084,.073,.042)*sunlit*smoothstep(.51,.714,luminance);
                 film-=max(film-.77,vec3(0.))*.19;
                 film+=vec3(.005,.008,.013)*(1.-smoothstep(.03,.27,luminance));
                 c=mix(c,film,grade==1?.76:1.);

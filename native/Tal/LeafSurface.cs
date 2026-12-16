@@ -312,7 +312,7 @@ public static partial class Crops
                     leaf_tissue(UV,sheet_id,VERTEX,FRONT_FACING?1.:-1.,near_detail,NORMAL,c,wax,thickness);
                 float back=max(0.,dot(-NORMAL,mat3(VIEW_MATRIX)*bp_light.xyz));
                 float transmission=(1.-ribbed*.77)*(1.-.53*overhead);
-                translucent=(.066+.306*transmission)*(1.+back*1.39*bp_light.w)*(1.-thickness*.42);
+                translucent=(.081+.367*transmission)*(1.+back*1.39*bp_light.w)*(1.-thickness*.42);
                 c*=vec3(1.048,.993,.988);
                 c+=vec3(.143,.086,.011)*back*transmission*bp_light.w;
                 c+=vec3(.101,.116,.033)*back*(1.-spine)*bp_light.w;
@@ -343,7 +343,11 @@ public static partial class Crops
             }
             float snow=max(air.w,bp_air.z*.47)*(1.-damage_seed_shelter.z)*smoothstep(.44,.91,dot(NORMAL,VIEW_MATRIX[1].xyz));
             c=mix(c,vec3(.84,.89,.94),snow*.83);
-            c*=mix(vec3(1.),vec3(.729,.798,.81),overhead);
+            c*=mix(vec3(1.),vec3(.807,.883,.828),overhead);
+            // A thin warm edge transmits light without bleaching the leaf face.
+            float lit_margin=pow(1.-clamp(abs(dot(VIEW,NORMAL)),0.,1.),3.);
+            float transmission_sun=bp_light.w*(1.-bp_weather.w)*lit_margin;
+            if(leaf)c+=vec3(.108,.129,.027)*transmission_sun;
             ALBEDO=OUTPUT_IS_SRGB?max(c,vec3(0.)):pow(max(c,vec3(0.)),vec3(2.2));
             BACKLIGHT=ALBEDO*translucent;
             // Diffuse sky and ground return through a glazed shelter.

@@ -23,7 +23,10 @@ public partial class Landscape
         uniform sampler2D meadow_normal : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D meadow_rough : repeat_enable,filter_linear_mipmap;
         """+WindField.Code+"\n"+WindField.Imprint+"""
+        global uniform float bp_reflections;
+        """+GardenReflection.Cast+"""
         uniform int detail = 1;
+        global uniform vec4 bp_air;
         global uniform float bp_detail;
         uniform sampler2D litter_colour : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D litter_normal : repeat_enable,filter_linear_mipmap_anisotropic;
@@ -142,9 +145,11 @@ public partial class Landscape
             float water=max(climate.w,bp_weather.x)*(1.-edge.b)+border.a;
             float level=smoothstep(.48,.95,water);
             float evenness=smoothstep(.94,.997,dot(NORMAL,VIEW_MATRIX[1].xyz));
-            float basin=grass.a*.48+tuft.r*.34+grain.r*.18+.075*wear;
+            float basin=grass.a*.44+tuft.r*.33+grain.r*.23+.146*wear;
+            basin+=.094*sin(p.x*3.71+tuft.g*3.4)*cos(p.y*3.12+grass.r*2.7);
             basin+=exposed*(.194-.24*lumps);
-            float film=evenness*level*smoothstep(.74-.22*level,.86-.19*level,basin)*(1.-frost);
+            float film=evenness*level*smoothstep(.81-.26*level,.869-.244*level,basin)*(1.-frost);
+            film*=max(.33,wear)*(1.-edge.b)*(1.-edge.g);
             // Fallen leaves collect below actual crown silhouettes. The autumn
             // layer spreads further over open ground but never covers a path.
             float shadow=1.-smoothstep(.59,.986,COLOR.a);
@@ -190,6 +195,17 @@ public partial class Landscape
                 film*=1.-step_mark*.91;
                 rough=mix(rough,.47,step_mark);
             }
+            if(film>.023&&bp_reflections>1.5&&d<38.){
+                vec3 base=mat3(INV_VIEW_MATRIX)*NORMAL;
+                vec3 ripple=normalize(base+vec3(slope.x,0.,-slope.y)*.055);
+                vec3 ray=reflect(-(mat3(INV_VIEW_MATRIX)*VIEW),ripple);
+                vec3 sky=mix(vec3(.717,.784,.85),vec3(.121,.406,.673),max(0.,ray.y));
+                sky=mix(sky,vec3(.559,.61,.65),bp_weather.w)*bp_light.w;
+                sky=garden_mirror(pos,ray,sky);
+                float image=film*(.52+.42*glint)*(1.-smoothstep(24.,38.,d))*(1.-bp_air.z);
+                EMISSION=(OUTPUT_IS_SRGB?sky:sky*sky)*image;
+                c*=1.-image;
+            }
             ALBEDO=OUTPUT_IS_SRGB?c:pow(max(c,vec3(0.)),vec3(2.2));
             SPECULAR=.092+.084*water+.26*film;
             ROUGHNESS=mix(.59+.39*rough-.14*water,.146,film);
@@ -200,6 +216,7 @@ public partial class Landscape
     void PrepareGround(ShaderMaterial material)
     {
         WindField.BindGround(material);
+        GardenReflection.Bind(material);
         material.SetShaderParameter("loam",Haven.Get("Erde").Colour);
         Haven.Ground(material);
         Haven.Get("Gras","Wiese").Bind(material,"meadow");

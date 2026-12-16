@@ -366,7 +366,7 @@ public static class Lanes
                 vec2 patch=ground+(dust.gb-.5)*.24;
                 float basin=.54*depression(patch*1.16)+.28*depression(ground*3.23)
                            +.115*depression(ground*9.3)+.065*gravel.r;
-                depth=basin-(.914-.472*moisture)+.064*groove;
+                depth=basin-(.932-.584*moisture)+.081*groove+.034*(gravel.g-gravel.r);
                 float fill=smoothstep(.34,.69,moisture);
                 pool=fill*smoothstep(-.008,.029,depth);
                 edge_wet=fill*(1.-smoothstep(.005,.074,abs(depth)));
@@ -401,9 +401,9 @@ public static class Lanes
                 float fresnel=pow(1.-clamp(dot(n,look),0.,1.),4.);
                 vec3 sky=atmosphere(ray);
                 if(length(VERTEX)<39.)sky=garden_mirror(surface,ray,sky);
-                float reflection=pool*(.34+.42*fresnel+.22*smoothstep(.01,.17,depth))*(1.-.65*bp_air.z);
+                float reflection=pool*(.51+.23*fresnel+.34*smoothstep(.008,.139,depth))*(1.-.65*bp_air.z);
                 EMISSION=(OUTPUT_IS_SRGB?sky:pow(sky,vec3(2.2)))*reflection;
-                c*=1.-.88*reflection;
+                c*=1.-.93*reflection;
             }
             ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
             SPECULAR=.125+.12*moisture+.22*pool;

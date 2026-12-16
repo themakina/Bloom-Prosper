@@ -234,15 +234,17 @@ public static partial class Architecture
                 for(int row=0;row<rows;row++){
                     var lo=edge.Lerp(ridge,(float)row/rows)+n*.035f;
                     var hi=edge.Lerp(ridge,(float)(row+1)/rows)+n*.014f;
-                    for(int i=0;i<count;i++){
-                        float x=-a+i*spacing;
+                    bool shifted=slate&&(row&1)!=0;
+                    for(int i=0;i<count+(shifted?1:0);i++){
+                        float x=-a+(i-(shifted?.5f:0))*spacing;
                         Color clay=Vary(colour,.12f);
                         if(patina){
                             // Mineral staining along the drip edge and at overlaps.
                             float wear=.35f+.29f*MathF.Sin(i*.51f+row*.89f)+.22f*MathF.Cos(i*.87f-row*.94f);
                             clay=clay.Lerp(new Color("645440"),Math.Max(0,wear)*(row==0?.79f:.38f));
                         }
-                        Pantile(lo,hi,n,x,spacing,clay,patina,row,i,shell);
+                        float start=Math.Max(x,-a),finish=Math.Min(x+spacing,a);
+                        Pantile(lo,hi,n,start,finish-start,clay,patina,row,i,shell);
                     }
                 }
                 foreach(int dir in new[]{-1,1})
@@ -759,9 +761,9 @@ public static partial class Architecture
         public void Coop()
         {
             const float x=2.515f, rear=-2.251f, front=-.804f, eave=1.87f;
-            var red=new Color("a04534");
+            var red=new Color("bd513a");
             var trim=new Color("e6dac1");
-            var slate=new Color("5b6261");
+            var slate=new Color("696c69");
             Box(0,1.04f,-1.527f,2*x,1.65f,front-rear,shadow);
             foreach(int side in new[]{-1,1}){
                 float end=side*x;
@@ -781,6 +783,10 @@ public static partial class Architecture
                 foreach(int dir in new[]{-1,1}){
                     Box(dir*x,1.052f,.05f,.114f,1.624f,.105f,trim);
                     Window(dir*1.526f,1.093f,1.072f,.589f,red,false);
+                    if(side>0&&dir<0){
+                        Climber(-2.246f,1.72f,1,new("f9d8bd"));
+                        Climber(-1.961f,.89f,1,new("ffc4b7"));
+                    }
                 }
                 Box(0,1.795f,.067f,5.17f,.11f,.083f,trim);
                 Box(0,.266f,.081f,5.195f,.143f,.111f,old);
@@ -792,7 +798,7 @@ public static partial class Architecture
                 }
             }
             Face(0,-1.527f);
-            Roof(5.606f,1.73f,eave,.647f,slate,false);
+            Roof(5.606f,1.73f,eave,.647f,slate,true,true,true);
             // Raised sliding pop door, open hatch and a cleated ramp.
             Face(0,front);
             Box(0,.66f,.075f,.603f,.664f,.077f,new Color("211a14"));

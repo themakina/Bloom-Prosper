@@ -55,16 +55,16 @@ public partial class Landscape
             // Follow the open side of existing beds and walls. The path mask
             // has priority at every doorway. Denser profiles add smaller companions.
             int neighbour=Index(x+dx,z+dz);
-            if(nextMask[neighbour]==0&&strength>.28f&&density>0){
+            if(nextMask[neighbour]==0&&strength>.19f&&density>0){
                 float tint=Noise(x*.194f,z*.194f,key+53)+.13f*(Hash(x,z,key+29)-.5f);
                 int form=tint<.346f?0:tint<.587f?1:2;
-                int groups=1+(density>=2&&strength>.62f?1:0);
+                int groups=1+(density>=2&&strength>.45f?1:0);
                 for(int j=0;j<groups;j++){
                     float along=(Hash(x,z,key+(uint)j+19)*.41f-.29f)+j*.237f;
                     float offset=.113f+Hash(x,z,key+(uint)j+27)*.178f;
                     float px=x+.5f+dx*offset+dz*along,pz=z+.5f+dz*offset-dx*along;
-                    float size=(.6f+.42f*Hash(x,z,key+(uint)j+29))*(j==0?1:.73f);
-                    float rise=(.84f+.42f*strength)*size;
+                    float size=(.76f+.48f*Hash(x,z,key+(uint)j+29))*(j==0?1:.73f);
+                    float rise=(.93f+.47f*strength)*size;
                     var spin=new Basis(Up,Hash(x,z,key+(uint)j+31)*Tau).Scaled(new(size,rise,size));
                     wildflowers[form].Poses.Add(new(spin,new(px,(float)(shown?.Sample(px,pz)??0),pz)));
                 }
@@ -76,7 +76,7 @@ public partial class Landscape
                 // The first tuft has the same location in all detail profiles.
                 float across=(.24f*i+Hash(x,z,k+1)*.84f)%1f-.5f;
                 float scale=.43f+.41f*Hash(x,z,k+2);
-                float rise=.22f+.36f*strength+.14f*Hash(x,z,k+3);
+                float rise=.31f+.46f*strength+.15f*Hash(x,z,k+3);
                 float offset=.5f-.112f*scale-.164f*Hash(x,z,k+4);
                 float px=x+.5f+dx*offset+dz*across,pz=z+.5f+dz*offset-dx*across;
                 var rotation=new Basis(Up,Hash(x,z,k+5)*Tau).Scaled(new(scale,rise,scale));
@@ -210,7 +210,7 @@ public partial class Landscape
                 var petal=new Color(type==3?i%2==0?"e1371a":"ed4d26":type==0?"fff9ec":type==1?"ffca36":"8892e4");
                 var pollen=new Color(type==3?"4b252a":type==2?"514e80":"d88422");
                 int count=type==3?5:type==0?13:type==1?5:9;
-                float r=Next(.033f,.052f)*(type==3?1.32f:type==1?.77f:1);
+                float r=Next(.036f,.062f)*(type==3?1.32f:type==1?.77f:1);
                 int disc=m.Add(stalk+n*.009f,n,new(type==3?"32191b":type==2?"47375d":"ffb637"));
                 for(int j=0;j<count;j++){
                     float t=(j+Next(-.056f,.056f))*Tau/count;
@@ -237,12 +237,12 @@ public partial class Landscape
                 var foot=Radial(a)*((margin?.044f:.096f)*Sqrt(i))-Up*(margin?.012f:.009f);
                 var ink=new Color((i+form)%4==0?"97a750":form%2==0?"708f41":"628847");
                 var hue=Tint(ink,Next(.74f,1.09f));
-                float h=Next(.081f,.228f)*(i==1?1.32f:1);
+                float h=Next(.095f,.263f)*(i==1?1.32f:1);
                 int blades=3+(i+form)%3;
                 for(int j=0;j<blades;j++){
                     var dir=Radial(j*turn+a*.67f);
                     var p=foot+dir*.012f;
-                    Blade(p,dir*Next(.035f,.101f),h*Next(.45f,1.14f),Next(.005f,.013f),hue,j<2,j==0,phase);
+                    Blade(p,dir*Next(.035f,.101f),h*Next(.45f,1.14f),Next(.006f,.015f),hue,j<2,j==0,phase);
                 }
                 if(!margin&&i==1&&form!=2){
                     var end=foot+Up*(h*1.23f)+Radial(a)*.042f;

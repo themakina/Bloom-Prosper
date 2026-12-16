@@ -667,8 +667,8 @@ public static partial class Crops
             for(int i=0;i<visible;i++){
                 float age=i/(float)(shoots-1);
                 var d=Dir(angle+Step*i+Rand(-.19f,.19f));
-                float h=(carrot?Rand(.294f,.437f):Rand(.187f,.291f))*s*erect;
-                float reach=s*spread*(carrot?Rand(.148f,.217f):Rand(.109f,.17f))*(1-.74f*age);
+                float h=(carrot?Rand(.326f,.501f):Rand(.21f,.339f))*s*erect;
+                float reach=s*spread*(carrot?Rand(.161f,.241f):Rand(.132f,.196f))*(1-.74f*age);
                 var stem=d*reach+Up*(h*(.69f+.47f*age));
                 var c=Tint(carrot?new("709337"):new("478230"),Rand(.88f,1.09f));
                 c=c.Lerp(new Color("a4be54"),age*.29f);
@@ -680,7 +680,7 @@ public static partial class Crops
                     var blush=new Color("a9af54").Lerp(new("a04c51"),petiole*(1-age*.66f));
                     Stalk(p,middle,.0058f*s,.0046f*s,blush);
                     Stalk(middle,tip,.0046f*s,.0033f*s,blush.Lerp(c,.68f));
-                    Leaf(tip,d,s*(.164f-.086f*age),s*Rand(.064f,.084f),h*(.314f+.393f*age),
+                    Leaf(tip,d,s*(.18f-.087f*age),s*Rand(.071f,.098f),h*(.314f+.393f*age),
                          (.051f-.023f*age)*s,Rand(-.25f,.21f),c,.129f,24);
                 }
                 Hinge(first,p,d,(carrot?.322f:.371f)-.151f*age);
@@ -689,7 +689,7 @@ public static partial class Crops
         void Lettuce(V p,float s,float angle,int stage)
         {
             // The outside leaves spread while the youngest leaves close over the heart.
-            int wrappers=random.Next(6,10), head=random.Next(9,14);
+            int wrappers=random.Next(8,12), head=random.Next(11,16);
             float cup=Rand(.69f,1.22f),rim=Rand(.79f,1.24f),turn=Step+Rand(-.138f,.138f);
             float rimFlush=Math.Clamp((.98f-rim)*5.45f,0,.79f);
             float close=stage==2?.18f:stage==3?.62f:1;
@@ -702,10 +702,10 @@ public static partial class Crops
                 float fold=t*close, spread=Rand(.89f,1.09f);
                 var color=shade.Lerp(new("b4cb3e"),Math.Clamp(.128f*i/wrappers+.59f*t,0,1));
                 var from=p+Up*s*(.028f+.052f*t)+d*(.019f*s*t);
-                float rise=i<wrappers?Rand(.071f,.146f):.141f+.084f*cup*t;
+                float rise=i<wrappers?Rand(.082f,.154f):.167f+.099f*cup*t;
                 int start=positions.Count;
-                Leaf(from,d,s*spread*(.211f-.049f*t-.115f*fold),
-                    (.119f-.048f*t)*s*spread,s*rise,s*(.073f+.034f*fold),
+                Leaf(from,d,s*spread*(.252f-.064f*t-.125f*fold),
+                    (.139f-.053f*t)*s*spread,s*rise,s*(.073f+.034f*fold),
                     .25f+.57f*t*cup,Tint(color,Rand(.91f,1.065f)),.197f*rim,18);
                 if(rimFlush>0)for(int k=start;k<positions.Count;k++){
                     var at=bladeCoordinates[k];
@@ -794,7 +794,7 @@ public static partial class Crops
             Span<V> joints=stackalloc V[4];
             float turn=Step+Rand(-.14f,.14f), arch=Rand(-.26f,.34f);
             int pairs=random.Next(3,5);
-            float internode=Rand(.117f,.146f);
+            float internode=Rand(.143f,.17f);
             for(int j=0;j<9;j++){
                 var d=Dir(angle+j*turn);
                 var next=p+(Up*(j+1)*internode+Dir(angle+arch*j)*(.013f*(j+1))+d*Rand(.007f,.019f))*s;
@@ -802,7 +802,7 @@ public static partial class Crops
                 main=next;
                 if(j==0)continue;
                 if(j is 3 or 4 or 6 or 8)joints[j/2-1]=main;
-                var branch=main+(d*((.336f-.016f*j)*Rand(.8f,1.16f))+Up*Rand(.089f,.216f))*s;
+                var branch=main+(d*((.361f-.016f*j)*Rand(.8f,1.16f))+Up*Rand(.089f,.216f))*s;
                 var bend=main.Lerp(branch,.55f)+Up*(.048f*s);
                 int first=positions.Count;
                 Stalk(main,bend,.009f*s,.006f*s,green);
@@ -814,12 +814,12 @@ public static partial class Crops
                     var bud=along<.55f?main.Lerp(bend,along/.55f):bend.Lerp(branch,(along-.55f)/.45f);
                     for(int sign=-1;sign<=1;sign+=2){
                         var e=(side*sign+d*(.22f+.26f*k)).Normalized();
-                        float size=s*(.76f+.12f*k)*Rand(.87f,1.135f);
-                        Leaf(bud,e,.128f*size,.058f*size,-.052f*size,.05f*size,-.33f,
+                        float size=s*(.84f+.12f*k)*Rand(.87f,1.135f);
+                        Leaf(bud,e,.143f*size,.062f*size,-.052f*size,.05f*size,-.33f,
                             Tint(green,Rand(.83f,1.26f)),.19f,10);
                     }
                 }
-                Leaf(branch,d,.139f*s,.057f*s,-.084f*s,.042f*s,-.31f,new("5f8c36"),.22f,10);
+                Leaf(branch,d,.166f*s,.066f*s,-.084f*s,.042f*s,-.31f,new("5f8c36"),.22f,10);
                 Hinge(first,main,d,.376f-.015f*j);
             }
             Cane(p,joints[0],joints[2],angle,internode);
@@ -844,13 +844,13 @@ public static partial class Crops
                     joint=next;
                     var outwards=Dir(angle+side*2.83f+bend*i*.41f+(i%2==0?1:-1)*Rand(.83f,1.68f));
                     float size=s*(1-.076f*i)*Rand(.89f,1.11f);
-                    var petiole=joint+(outwards*.126f+Up*Rand(.185f,.38f))*size;
+                    var petiole=joint+(outwards*.142f+Up*Rand(.237f,.49f))*size;
                     var elbow=joint.Lerp(petiole,.57f)+Up*(.032f*size);
                     int first=positions.Count;
                     Stalk(joint,elbow,.014f*size,.010f*size,stem);
                     Stalk(elbow,petiole,.010f*size,.007f*size,stem);
                     var green=Tint(new("4f7934"),Rand(.84f,1.15f));
-                    Leaf(petiole,outwards,.269f*size,.207f*size,-.089f*size,.108f*size,-.37f,green,.14f,12);
+                    Leaf(petiole,outwards,.314f*size,.247f*size,-.089f*size,.108f*size,-.37f,green,.14f,12);
                     Hinge(first,joint,outwards,.276f-.017f*i);
                     if(i==nodes-2||i==1)Tendril(joint,outwards,size,side==0?1:-1);
                     if(i==nodes-2&&side==0)socket=joint;
@@ -859,7 +859,7 @@ public static partial class Crops
             }
             if(stage<3)return;
             var axis=Dir(angle+bend*1.54f);
-            float radius=Rand(.158f,.214f)*s*(stage==4?1:.56f),h=radius*Rand(.67f,.86f);
+            float radius=Rand(.179f,.242f)*s*(stage==4?1:.56f),h=radius*Rand(.67f,.86f);
             var center=socket+axis*(radius+.056f*s);
             var basePoint=p+(center-p)*spanScale;
             center.Y=p.Y+(Topsoil(basePoint.X,basePoint.Z,variant)-p.Y)/riseScale+h*.94f;

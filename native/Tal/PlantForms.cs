@@ -236,13 +236,13 @@ public static partial class Crops
             float bearing=.5f+.5f*Sin(angle*2.7f+level*4.06f);
             int count=bearing<.36f?2:bearing<.8f?3:4;
             float load=(stage==3?.28f:1)*(.46f+.13f*count);
-            var fork=node+(d*.172f+Up*(.079f-.091f*load))*s;
+            var fork=node+(d*.21f+Up*(.096f-.102f*load))*s;
             var arc=node.Lerp(fork,.52f)+Up*(.046f*s);
             Stalk(node,arc,.009f*s,.007f*s,new("69972f"));
             Stalk(arc,fork,.007f*s,.005f*s,new("79943b"));
             for(int k=0;k<count;k++){
                 float sign=k%2==0?1:-1;
-                var arm=d.Cross(Up)*(.094f*sign)+d*(.023f+k*.082f);
+                var arm=d.Cross(Up)*(.094f*sign)+d*(.026f+k*.091f);
                 var shoulder=fork+(arm*.82f+Up*.032f)*s;
                 float age=Math.Clamp(.92f+.22f*bearing-.116f*level-.074f*k,0,1);
                 var tip=fork+(arm-Up*(.033f+(.052f+.107f*age)*load)*(level==0?.62f:1))*s;
@@ -255,8 +255,8 @@ public static partial class Crops
                 FruitStem(fork,shoulder,tip,s);
                 var c=stage==3?new Color("96ab37"):age<.64f?
                     new Color("849838").Lerp(new("f39a37"),age/.64f):
-                    new Color("f39a37").Lerp(new("bb2319"),Math.Clamp((age-.64f)*3.94f,0,1));
-                float r=(.044f+.028f*age)*s*(stage==3?.61f:1);
+                    new Color("f39a37").Lerp(new("d63218"),Math.Clamp((age-.64f)*3.94f,0,1));
+                float r=(.049f+.032f*age)*s*(stage==3?.61f:1);
                 int first=positions.Count;
                 TomatoSkin(tip,r,c,.5f+.47f*Sin(angle*1.63f+k*2.9f),age);
                 for(int q=0;q<5;q++){

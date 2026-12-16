@@ -178,11 +178,11 @@ internal sealed class GardenReflection
                 if(max(abs(at.x),abs(at.z))>=35.9)break;
                 vec4 hit=textureLod(neighbours,at.xz/72.+.5,0.);
                 float roof=hit.a*20.-4.;
-                float cover=smoothstep(-.19,.28,roof-at.y)*smoothstep(.082,.18,hit.a);
-                if(cover<=light)continue;
+                float mirror_mask=smoothstep(-.19,.28,roof-at.y)*smoothstep(.082,.18,hit.a);
+                if(mirror_mask<=light)continue;
                 float shade=.441+.174*smoothstep(-.1,1.56,at.y)+.123*smoothstep(-1.,0.,at.y-roof);
-                tint=mix(tint,hit.rgb*shade,(cover-light)*.89*(1.-smoothstep(10.,25.,t)));
-                light=cover;
+                tint=mix(tint,hit.rgb*shade,(mirror_mask-light)*.89*(1.-smoothstep(10.,25.,t)));
+                light=mirror_mask;
                 if(light>.976)break;
             }
             return tint;

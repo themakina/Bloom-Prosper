@@ -114,13 +114,13 @@ public partial class WorldView
         env.TonemapMode=Godot.Environment.ToneMapper.Filmic;
         env.TonemapWhite=4.4f;
         env.TonemapExposure=1.085f+.137f*overcast+.113f*sky.BlueHour+.068f*gold;
-        sun.LightEnergy=sky.Beam(overcast)*(1-.1f*haze)*(1+(.566f+.214f*gold)*day*(1-overcast));
+        sun.LightEnergy=sky.Beam(overcast)*(1-.1f*haze)*(1+(.833f+.276f*gold)*day*(1-overcast));
         sun.LightColor=new Color("ffefd8").Lerp(new Color("ffc278"),gold)
             .Lerp(new Color("e2ecff"),overcast*.74f).Lerp(new Color("91b9ff"),sky.Moon);
         sun.ShadowEnabled=sun.LightEnergy>.022f&&(lightQuality!=0||sky.Moon<.2f);
         sun.ShadowOpacity=.96f-.34f*overcast;
         // A cool hemispherical fill preserves the difference between lit and shaded walls.
-        env.AmbientLightEnergy=.24f+.162f*day-.015f*gold+.324f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
+        env.AmbientLightEnergy=.229f+.15f*day-.028f*gold+.324f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
         env.AmbientLightColor=new Color("819fcd").Lerp(new Color("c7dcf3"),day)
             .Lerp(new Color("b0b3d3"),sky.BlueHour*.6f).Lerp(new Color("dfd0c3"),.34f*gold);
         env.BackgroundColor=new Color("0d1c39").Lerp(new Color("72b6da"),day)
