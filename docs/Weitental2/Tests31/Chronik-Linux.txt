@@ -1,5 +1,5 @@
 Bloom & Prosper 0.2.0.31 · 16.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode 48bf6ec0b36f28236c314b487ed40ce674e193708027367d4cdda96008eea2a7
+Spielcode dbe4646b28180fc6ed8fda4d047217db3caaf4e1a02dc1ec5875c0e42e865357
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll
 dotnet build native/Tal -m:1 -v:q
@@ -55,7 +55,7 @@ OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saa
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
 OK Gartenroute · vier Beete · 62.04 m / 96.10 min → 29.66 m / 52.90 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.55 ms
+OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.48 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen
 OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde
@@ -72,9 +72,9 @@ OK BLOOM VALIDATION · Freigabegrenze, Regelwechsel, fremder Hof, Abbruch, Duble
 OK MODULREGISTER · 51 Bereiche, 45 Systeme, 30 Adapter, Ereignissperre, Intervall und Leserechte
 OK PFLEGEPLAN · 3 Wege · 15.7 m · 9.60 l · drei Beete, Aufträge, Laden und Verbrauch
 OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
-OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 2 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 7 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 84 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 4 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 9 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 147 ms · 8 Einträge je Vorauswahl
 OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
 OK Chargenprüfung · 5 Äpfel, 2 gesperrt, 3 verkauft, 1 teilfreigegeben, 2 fällige Stück verloren · Beleg und Gegenprüfung
 OK Prüflos · Sammelsperre mit Nachprüfung, Kühlung, Lagerkapazität, Fristen, Transport und Teilfreigabe
@@ -184,6 +184,11 @@ OK Jahresseiten · Schaugarten von Tag 74 bis Tag 225 · 4 Seiten gegen unabhän
 OK Ältere Spielstände · 10 Stände ab 0.2.0.6 erhalten ihre Chronik aus Hofbuch und Belegen · 20 Auszeichnungen nachgetragen · stiller Beginn, kein zweiter Nachtrag · 95 Nächte nach einem Beginn mit unstimmigen Altbüchern speicherbar
 OK Stammkunden · 32 Verkaufstage am Hofstand · Bekannt ab Tag 5, Stammkunde ab Tag 14, treu ab Tag 32 · Premium zählt doppelt · Treueanteil in Gebot und Haustürpreis nachgerechnet · Pause, Rückkehr und Absage
 OK Schutz der Chronik · 36 veränderte Spielstände abgewiesen · Auszeichnungen, Belege, Jahresseiten, Rekorde und Kundenbuch gegen Hofbuch und Belege
+OK HANDGRIFFE Schaugarten · 34 Objekte · drink, feed, fill, harvest, hen_care, hen_collect, hen_feed, hen_water, meal, nurse, pick, prune, roots, sit, snack, store, switch, valve, walk, water, weed
+OK HANDGRIFFE Werkhof · 22 Objekte · drink, feed, fill, harvest, hen_care, hen_collect, hen_feed, hen_water, jar, meal, nurse, sit, snack, sow, store, switch, valve, walk, water, weed
+OK HANDGRIFFBILANZ · 56 Objekte, 127 Handgriffe, 94 ausgeführt · Vorschau ändert keinen Spielstand, Sperrgrund gleich Befehl, Dauer ±0,5 min, Weg ±0,5 m, Geld und Wasser exakt
+OK HANDGRIFFVORRANG · naheliegender Schritt je Objekt, ein Handgriff ersetzt den reinen Laufweg
+OK PAUSENKERN · Pause am Sitzplatz mit Wetter, Abbruch, Neustart und abgelehnter Fälschung
     0 Warning(s)
     0 Error(s)
 Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
@@ -268,6 +273,10 @@ OK HANDARBEIT · Nahansicht, Rückkehr, Hacke, dichte Saat, Gießstrahl, Pause, 
 OK HOFCHRONIK FENSTER · Hofbuch, Hofrat, Hofsuche, Kontexthilfe und Haushalte führen hinein · 4 Abschnitte, 18 Wertungen, Suche und Jahresfilter · 134 Bedienflächen ohne Überlagerung · unveränderter Hof
 OK HOFCHRONIK SPIEL · erste Ernte an Tag 3 als Karte mit Sprung zur Wertung · erster Verkauf im Kundenbuch · Hofpost, Suche und Jahresfilter · 2 Auszeichnungen und 2 Ansehen nach Speichern und Laden unverändert
 OK HOFCHRONIK ALTSTAND · Schaugarten ab Tag 74 mit stillem Nachtrag · Jahr 2 im Spiel abgeschlossen, Seite 2 gebunden und gemeldet · 14 Auszeichnungen, Rang Bekannter Garten · gespeichert und geladen
+OK WELTMENÜ · Flächen 1600 × 900, 2150 × 900, 1600 × 1280 · 21 Objektarten, 46 Handgriffe, davon 11 gesperrt mit Grund · drei Bildlagen, große Schrift, kleines HUD · Rechtsklick, Erklärung, Trinken in 27.3 min
+OK WELTMARKE · Menükarte und Navigation decken die Marke ab, mit Werkzeug bleibt sie ein Schild · 6 Äpfel über die Marke am Baum gepflückt · Lager 0 → 6
+OK PERSONEN · Figur per Rechts- und Linksklick, Namensschild nur im Auswahlmodus, Folgen, Ausruhen und Wohnhaus von Hanna
+OK PAUSE · Sitzplatz der Gartenterrasse · Hüfte 0.54 m über dem Pflaster, Stiefel auf dem Pflaster, Blick zum Tisch, Nahansicht und Namensschild am Stuhl · Müdigkeit 100 → 90 % in 34 min
 OK Landhaus · Grundrisse, Flugbewegung, Pause, Regen, Nacht und Winter
 OK Touchpad · invertierte Achsen, Zoomtempo, Tastenwechsel und Profil
 OK Orbit · Teilimpuls, Alt, Umschalt, Radziehen, Gesten, Eingabeschutz und Fotomodus

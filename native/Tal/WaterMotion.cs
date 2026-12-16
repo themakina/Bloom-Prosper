@@ -79,6 +79,7 @@ public partial class Person
     internal Vector3 WorkPosition(Valley v,Agent a){
         var at=WorldView.Locate(a);
         atTap=glassVisit=false;stepIn=approach=0;Fixture=null;
+        if(SeatStep(v,a,ref at))return at;
         if(a.Next!=null||a.Jobs.FirstOrDefault() is not {} job||job.Tool!=a.Action||
             job.Tool is not ("water" or "fill" or "draw_well" or "purify" or "draw_tank" or "store")||
             v.By(job.Id) is not {} house||a.At!=house.Door)return at;

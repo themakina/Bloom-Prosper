@@ -6,6 +6,8 @@
 
 [Botanical](../../native/Tal/Botanical.cs) teilt Gestaltung, Schrift und Skalierung zwischen Hofansicht und Dialogen. [Navigation](../../native/Tal/Navigation.cs) und [Objektkarte](../../native/Tal/ObjectCard.cs) führen zu bestehenden Befehlen. Die [Produktvorschau](../../native/Tal/ModelPreview.cs) zeichnet ein eigenes Modell nur bei Änderungen. Sie bucht weder Artikel noch Geld.
 
+[WorldActions](../../native/TalCore/WorldActions.cs) nennt je Objekt die Handgriffe mit Dauer, Weg, Geld, Wasser und Sperrgrund. Ob ein Handgriff möglich ist, entscheidet der jeweilige Planungsbefehl. Der Katalog führt ihn zur Probe aus und nimmt ihn zurück. Die Vorschau rechnet mit denselben Wegen und Arbeitszeiten wie der Tagesablauf. Das [Weltmenü](../../native/Tal/WorldMenu.cs) zeichnet daraus das Rechtsklick-Menü, die anklickbaren Marken und die Personenkarte. Es bucht nichts selbst. Während einer Pause führt [SeatMotion](../../native/Tal/SeatMotion.cs) die Figur vom Zugang zum Stuhl. Kamera und Namensschild nutzen denselben Weg.
+
 [Botany](../../native/Tal/Botany.cs) liest die eingebetteten Blatt- und Fruchtdaten. [Sod](../../native/Tal/Sod.cs) verwendet dieselben Belegungsdaten wie die übrige Wiese und gruppiert die Halme in MultiMeshes. Die Grafikstufe wählt das Netz, die Simulation liefert Schnitthöhe und Trittspuren.
 
 ## 0.2.0.30 · Beetgeometrie und Mikroklima
