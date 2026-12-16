@@ -54,7 +54,9 @@ public sealed partial class Valley
         int pos=inbox.Notes.IndexOf(item);
         if(pos>=0)inbox.Notes[pos]=item with{Read=true};
     }
-    public bool AddNotice(string text,BulletinKind kind,int site=0,string path=""){
+    // read kennzeichnet eine Rückmeldung, die der Spieler schon als Einblendung gesehen hat.
+    // Sie bleibt im Verlauf, zählt aber nicht als ungelesen.
+    public bool AddNotice(string text,BulletinKind kind,int site=0,string path="",bool read=false){
         if(!BulletinEnabled(kind)||string.IsNullOrWhiteSpace(text)||site<0||!Enum.IsDefined(kind)||
             path!=""&&!Guidance.Key(path)||kind==BulletinKind.Discovery&&S.Guide?.Learned.Contains(path)!=true)return false;
         text=string.Concat(text.Take(512).Select(c=>char.IsControl(c)?' ':c)).Trim();
@@ -62,10 +64,10 @@ public sealed partial class Valley
         if(kind==BulletinKind.Warning)pendingNotes??=[..Notices];
         else FlushNotes();
         var notes=pendingNotes??(S.Guide??=new()).Notes;
-        var entry=new Bulletin(F.Day,Math.Clamp((int)F.Minutes,0,1439),text,site,kind,path);
+        var entry=new Bulletin(F.Day,Math.Clamp((int)F.Minutes,0,1439),text,site,kind,path,Read:read);
         int idx=notes.FindIndex(n=>n.Day==F.Day&&n.Kind==kind&&n.Site==site&&n.Text==text&&n.Path==path);
         if(idx>=0){
-            entry=entry with{Count=Math.Min(9999,notes[idx].Count+1),Read=notes[idx].Read};
+            entry=entry with{Count=Math.Min(9999,notes[idx].Count+1),Read=read||notes[idx].Read};
             notes.RemoveAt(idx);
         }
         notes.Insert(0,entry);
@@ -106,8 +108,8 @@ public sealed partial class Valley
                 Note($"Neu · {x.Title} · {x.Reason}",BulletinKind.Discovery,x.Key,x.Site);
             }
         }
-        if(now.Ripe>before.Ripe)Note($"{now.Ripe} Beete erntereif. Prüfe den freien Lagerplatz.",BulletinKind.Harvest,"harvest",F.Tiles.First(t=>t.Ready).Id);
-        if(now.Dry>0&&(before.Dry==0||tomorrow))Note($"{now.Dry} Beete brauchen Wasser. Prüfe die Gießmenge.",BulletinKind.Supply,"water",F.Tiles.First(t=>S.Water.Need(t)>0).Id);
+        if(now.Ripe>before.Ripe)Note((now.Ripe==1?"1 Beet ist":$"{now.Ripe} Beete sind")+" erntereif. Prüfe den freien Lagerplatz.",BulletinKind.Harvest,"harvest",F.Tiles.First(t=>t.Ready).Id);
+        if(now.Dry>0&&(before.Dry==0||tomorrow))Note((now.Dry==1?"1 Beet braucht":$"{now.Dry} Beete brauchen")+" Wasser. Prüfe die Gießmenge.",BulletinKind.Supply,"water",F.Tiles.First(t=>S.Water.Need(t)>0).Id);
         if(now.Due>0&&(before.Due==0||tomorrow))Note($"Heute verbrauchen oder verkaufen · {now.Due} Stück.",BulletinKind.Market,"stock");
         if(now.Spoiled>before.Spoiled)Note($"{now.Spoiled-before.Spoiled} Stück verdorben. Prüfe Lagerung und Kühlung.",BulletinKind.Supply,"cool");
         if(tomorrow&&F.Weather=="rain"&&S.Water.OpenGround>=50){

@@ -10,6 +10,7 @@ public partial class Hud
     Bulletin? announcement;
     Opportunity? unlocked;
     float cardAge;
+    (Valley? world,int day,int revision,int signals,int jobs) cardStamp;
     internal void ForgetAnnouncements(){
         pendingCards.Clear();presented.Clear();announcement=null;unlocked=null;
     }
@@ -33,10 +34,22 @@ public partial class Hud
         },_=>"post"
     };
     void BulletinCard(){
+        // Karten warten hinter Werkzeug, Fenster und Arbeit. Was sich in der Wartezeit erledigt, entfällt
+        // und kehrt nicht zurück. Der Verlauf unter Mehr › Nachrichten behält jede Meldung.
+        var stamp=(V,F.Day,V.Revision,V.Signals,V.Player.Jobs.Count);
+        if(stamp!=cardStamp){
+            cardStamp=stamp;
+            if(announcement is {} waiting&&!V.StillCurrent(waiting))announcement=null;
+            if(pendingCards.Any(card=>!V.StillCurrent(card))){
+                var valid=pendingCards.Where(V.StillCurrent).ToArray();
+                pendingCards.Clear();
+                foreach(var card in valid)pendingCards.Enqueue(card);
+            }
+        }
         if(App.Panel!=""||App.Tool!="look"||App.Drawing||V.Busy||App.WakeTime>0||flyout!=""||App.ResumeDraft!=null)return;
         if(announcement is {} prior&&(!App.News.Contains(prior)||!V.BulletinEnabled(prior.Kind)))announcement=null;
         while(announcement==null&&pendingCards.TryDequeue(out var next)){
-            if(!App.News.Contains(next)||!V.BulletinEnabled(next.Kind))continue;
+            if(!App.News.Contains(next)||!V.BulletinEnabled(next.Kind)||!V.StillCurrent(next))continue;
             announcement=next;
             unlocked=V.Possibilities().FirstOrDefault(e=>e.Key==next.Path);
             cardAge=0;
