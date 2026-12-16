@@ -143,7 +143,28 @@ public partial class Main
             Must(V.VillageBought(want)>=1&&V.OnDisplay(want)==stocked-V.VillageBought(want)&&
                 World.Centre.Facing(want)<=Math.Min(seen,V.OnDisplay(want)),"Dorfeinkauf am Regal");
         }
-        GD.Print("OK SAISON 3D · Winterregal ohne Kräuter, Saisongrund am Regal, Dorfeinkauf leert das Regal sichtbar");
+        {
+            // A household buys one of the two packs this round was planned for. The round drops that rack and goes on.
+            var spring=Valley.Create(263);spring.F.Money=1000;
+            string key=spring.VillageVisit(0).Wanted[0];
+            Must(spring.SaveBasket([new(key,2),new("pea",1)]).Ok,"Liste für zwei Regale");
+            LoadWorld(spring);Open("");yield return 0;
+            Act(V.Order("walk",V.Hall.Service));Drain();Act(V.TakeCart(CartSize.Einkaufswagen));
+            yield return 0;Hit("Markthalle");Drain();yield return 0;
+            Must(V.OnShelf(key)==2&&V.F.Minutes<620&&Ui.HasAction("Routenstopp "+key)&&Ui.HasAction("Routenstopp pea"),"Rundgang mit zwei Regalen");
+            V.F.Minutes=629.5;
+            Hit("Rundgang starten");yield return 0;
+            for(int i=0;i<2000&&V.VillageBought(key)==0;i++)V.Advance(.05);
+            yield return 0;
+            Must(V.VillageBought(key)==1&&V.Player.Jobs.Count==2&&V.Player.Jobs[0].K=="pea"&&V.Message.Contains("war zuerst am Regal")&&
+                Ui.HasAction("Rundgang stoppen"),"Rundgang ohne den verkauften Artikel");
+            Report(V.Message,false,0);
+            Must(V.Notices[0] is {Kind:BulletinKind.Market} post&&post.Site==V.Market.Id&&post.Text==V.Message,"Meldung im Marktpostfach");
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;
+            Drain();yield return 0;
+            Must(V.Player.At==V.Hall.Checkout&&V.InCart("pea")==1&&V.InCart(key)==0&&V.OnShelf(key)==1,"Rundgang endet an der Kasse");
+        }
+        GD.Print("OK SAISON 3D · Winterregal ohne Kräuter, Saisongrund am Regal, Dorfeinkauf leert das Regal sichtbar, Rundgang geht ohne den verkauften Artikel weiter, Meldung im Marktpostfach");
         phase="Begehbarer Fachmarkt";
         LoadWorld(Valley.Create(263));Open("");yield return 0;
         var h=V.Hall;

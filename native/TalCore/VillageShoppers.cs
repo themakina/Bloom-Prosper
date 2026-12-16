@@ -23,13 +23,14 @@ public sealed partial class Valley
     }
     public decimal VillageTakings=>S.Retail?.Shelves.Values.Sum(s=>s.VillageIncome)??0;
     public int VillageBought(string key)=>S.Retail?.Shelves.GetValueOrDefault(key)?.Village??0;
+    // Without a ledger the farm has not used the market yet and the range stays as delivered.
     internal void VillageShopping(int slot){
         if(S.Retail is not {} shop)return;
         var (who,wanted)=VillageVisit(slot);
         if(who<0)return;
-        List<string> bought=[],missed=[];
+        List<string> bought=[];
         foreach(var key in wanted){
-            if(!InSeason(key)||OnShelf(key)<1){missed.Add(key);continue;}
+            if(!InSeason(key)||OnShelf(key)<1)continue;
             decimal price=ShelfPrice(key,1);
             if(price<=0||!Euro.Valid(shop.Capital+price))continue;
             if(!shop.Shelves.TryGetValue(key,out var stock))shop.Shelves[key]=stock=new();
@@ -38,9 +39,27 @@ public sealed partial class Valley
         }
         if(bought.Count==0)return;
         Revision++;
-        var listed=ShoppingTarget(0).Select(l=>l.Key).ToHashSet();
-        if(bought.FirstOrDefault(k=>listed.Contains(k)&&OnShelf(k)<ShoppingTarget(0).First(l=>l.Key==k).Units-InCart(k)) is {} taken)
-            Say($"{S.People[who].Name} hat im Fachmarkt {RangeGoods[taken].Name} gekauft · noch {OnShelf(taken)} im Regal.");
+        string name=S.People[who].Name;
+        if(ReleasePicks(name))return;
+        if(ShoppingTarget(0).FirstOrDefault(l=>bought.Contains(l.Key)&&OnShelf(l.Key)<l.Units-InCart(l.Key)) is {} line)
+            Say($"{name} hat im Fachmarkt {RangeGoods[line.Key].Name} gekauft · noch {OnShelf(line.Key)} im Regal.");
+    }
+    // A queued pick reserves nothing: packs are reserved at the rack. When a household gets there first,
+    // drop the pick at once. The check on arrival would refuse it, and a stored queue has to match the rack.
+    bool ReleasePicks(string buyer){
+        var jobs=Player.Jobs;
+        var gone=jobs.Where(j=>j.Tool=="take_pack"&&OnShelf(j.K)<j.Units).ToList();
+        if(gone.Count==0)return false;
+        bool current=gone.Contains(jobs[0]);
+        jobs.RemoveAll(gone.Contains);
+        // Nothing left to fetch ends the round. The walk to the till belonged to those picks.
+        bool ended=!jobs.Any(j=>j.Tool=="take_pack");
+        if(ended)jobs.Clear();
+        if(current||ended){Player.Road.Clear();Player.Work=0;}
+        var item=RangeGoods[gone[0].K];
+        Say($"{buyer} war zuerst am Regal · {item.Name} · noch {OnShelf(item.Key)} im Regal. "+
+            (ended?"Der Regalweg endet hier.":"Der Rundgang geht ohne diesen Artikel weiter."));
+        return true;
     }
     void VillageShoppingBetween(double before,double after){
         for(int slot=0;slot<VillageShoppingTimes.Length;slot++)

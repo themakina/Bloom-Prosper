@@ -43,6 +43,7 @@ static class HallTests
         ResumePurchase();
         SeasonalRange();
         VillageShoppers();
+        VillageDays();
         MixedBasket();
         FullAssortment();
         var reference=Valley.Create(83);
@@ -237,27 +238,35 @@ static class HallTests
         Check(v.PlanSeed("pea",0,15) is {Free:11,Basket:2,Missing:2} d2&&d2.Target.Single()==new BasketLine("pea",4),"Wageninhalt");
         Console.WriteLine($"OK SAATBEDARF · {n} Vergleiche · {crops.Count} Kulturen, 4 Pflanzmuster, Rabatte, Packungen, Fracht, Reservierung");
     }
-    // BP-065.12 · Topfpflanzen und Gehölze wechseln mit der Pflanzzeit. Bezahlte Ware und der Wageninhalt bleiben.
-    static Valley Autumn(){
+    // BP-065.12 · Zierpflanzen wechseln mit der Pflanzzeit. Bezahlte Ware und der Wageninhalt bleiben.
+    static Valley OnDate(int season,int date){
         var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=500;
-        while(v.F.Season<2||v.F.Date<7)Accept(v.Finish());
+        while(v.F.Season!=season||v.F.Date<date)Accept(v.Finish());
         return Reload(v);
     }
     static void SeasonalRange(){
         string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;
-        Check(Valley.OfferSeasons(SupplyKind.Saatgut).Length==4&&Valley.OfferSeasons(SupplyKind.Bauteile).Length==4&&
-              !Valley.OfferSeasons(SupplyKind.Kräuter).Contains(3)&&!Valley.OfferSeasons(SupplyKind.Obstbäume).Contains(1),"Sortimentsplan");
-        var v=Autumn();
-        Check(v.F.Season==2&&v.InSeason(herb)&&v.InSeason("sort.discovery")&&v.OnDisplay(herb)==v.OnShelf(herb),"Herbstsortiment");
+        string shrub=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Sträucher).Key;
+        Check(Valley.OfferSeasons(SupplyKind.Saatgut).Count==4&&Valley.OfferSeasons(SupplyKind.Bauteile).Count==4&&
+              Valley.OfferSeasons(SupplyKind.Obstbäume).Count==4&&
+              !Valley.OfferSeasons(SupplyKind.Kräuter).Contains(3)&&!Valley.OfferSeasons(SupplyKind.Gehölze).Contains(1)&&
+              Enumerable.Range(0,4).All(season=>Valley.Pots.Values.Any(p=>Valley.OfferSeasons(p.Section).Contains(season))),"Sortimentsplan");
+        var v=OnDate(1,1);
+        string summer=v.SeasonBlock(shrub);
+        Check(v.F.Season==1&&v.InSeason(herb)&&v.InSeason("sort.discovery")&&!v.InSeason(shrub)&&v.OnDisplay(shrub)==0&&
+              summer.Contains("Sommer")&&summer.Contains("Herbst")&&v.QuoteBasket([new(shrub,1)]).Block==summer&&
+              v.QuoteBasket([new("sort.discovery",1)]).Block=="","Sommersortiment mit Obstbaum");
+        v=OnDate(2,7);
+        Check(v.F.Season==2&&v.InSeason(herb)&&v.InSeason(shrub)&&v.OnDisplay(herb)==v.OnShelf(herb),"Herbstsortiment");
         var paid=v.QuoteBasket([new(herb,1),new("pea",1)]);
         Accept(v.Checkout(paid));Accept(v.Finish());v=Reload(v);
         string off=v.SeasonBlock(herb);
-        Check(v.F.Season==3&&!v.InSeason(herb)&&v.InSeason("sort.discovery")&&v.InSeason("pea")&&v.OnDisplay(herb)==0&&v.OnShelf(herb)>0&&
-              off.Contains("Winter")&&off.Contains("Frühling")&&v.QuoteBasket([new(herb,1)]).Block!=""&&
-              v.PendingPurchase!.Lines.Any(l=>l.Key==herb),"Winter entzieht bezahlte Ware");
+        Check(v.F.Season==3&&!v.InSeason(herb)&&v.InSeason(shrub)&&v.InSeason("sort.discovery")&&v.InSeason("pea")&&
+              v.OnDisplay(herb)==0&&v.OnShelf(herb)>0&&off.Contains("Winter")&&off.Contains("Frühling")&&
+              v.QuoteBasket([new(herb,1)]).Block!=""&&v.PendingPurchase!.Lines.Any(l=>l.Key==herb),"Winter entzieht bezahlte Ware");
         Accept(v.CollectGoods());Drain(v);v=Reload(v);
         Check(v.PendingPurchase==null&&v.InStore(herb)==1,"Bezahlte Topfpflanze geliefert");
-        v=Autumn();
+        v=OnDate(2,7);
         Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));Accept(v.FetchItem(herb,1));Drain(v);
         Check(v.InCart(herb)==1,"Wagen im Herbst");
         Accept(v.Finish());v=Reload(v);
@@ -269,7 +278,7 @@ static class HallTests
         Check(tour.Gaps.Single() is {Reason:ShoppingBarrier.Season,Held:1,Selected:0,Open:1}&&tour.Picks.Single().Key=="pea","Rundgang ohne Saisonware");
         Walk(v,v.Hall.Checkout);Accept(v.PayAtTill(v.TillQuote()));
         Check(v.PendingPurchase!.Lines.Single() is {Units:1}&&v.PendingPurchase.Lines[0].Key==herb,"Wagen bezahlt");
-        Console.WriteLine($"OK SAISONSORTIMENT · {Valley.RangeGoods[herb].Name} im Winter nicht im Regal · bezahlte Ware und Wageninhalt bleiben · Rundgang meldet den Saisongrund");
+        Console.WriteLine($"OK SAISONSORTIMENT · {Valley.RangeGoods[herb].Name} im Winter und {Valley.RangeGoods[shrub].Name} im Sommer nicht im Regal · Obstbäume ganzjährig · bezahlte Ware und Wageninhalt bleiben · Rundgang meldet den Saisongrund");
     }
     // BP-065.10 · Dorfbewohner kaufen freie Packungen. Wer zuerst am Regal ist, bekommt den letzten Posten.
     static (Valley v,string key) LastPack(){
@@ -286,7 +295,11 @@ static class HallTests
     static void VillageShoppers(){
         var (v,key)=LastPack();
         v.F.Minutes=629.5;
-        Accept(v.FetchItem(key,1));Drain(v);v=Reload(v);
+        Accept(v.FetchItem(key,1));
+        Wait(v,()=>v.VillageBought(key)==1);
+        // Der Haushalt ist zuerst da. Der Regalweg endet sofort und der Hof lässt sich in diesem Moment speichern.
+        Check(!v.Busy&&v.Message.Contains("war zuerst am Regal")&&v.Message.Contains("endet hier"),"Regalweg endet beim Dorfeinkauf");
+        v=Reload(v);Drain(v);v=Reload(v);
         decimal unit=v.ShelfPrice(key,1);
         Check(v.InCart(key)==0&&v.OnShelf(key)==0&&v.VillageBought(key)==1&&v.VillageTakings>=unit&&
               v.S.Retail!.Capital==240+v.S.Retail.Shelves.Values.Sum(s=>s.Income)+v.VillageTakings,"Dorfbewohner war zuerst am Regal");
@@ -298,9 +311,58 @@ static class HallTests
         Check(w.InCart(same)==1&&w.F.Minutes<630,"Spieler war zuerst am Regal");
         while(w.F.Minutes<=631)w.Advance(5);w=Reload(w);
         Check(w.F.Minutes>630&&w.InCart(same)==1&&w.VillageBought(same)==0&&w.OnShelf(same)==0,"Wageninhalt geschützt");
+        // Zwei Regale auf dem Rundgang. Der Haushalt kauft eine der beiden gewünschten Packungen, der Rest bleibt geplant.
+        var t=Valley.Create(263);t.F.Money=1000;
+        Accept(t.SaveBasket([new(key,2),new("pea",1)]));
+        Walk(t,t.Hall.Service);Accept(t.TakeCart(CartSize.Einkaufswagen));
+        var route=t.PlanShopping();
+        Check(route.Block==""&&route.Picks.Length==2&&t.OnShelf(key)==2&&t.F.Minutes<620,"Rundgang mit zwei Regalen");
+        t.F.Minutes=629.5;
+        Accept(t.StartShopping(route));
+        Wait(t,()=>t.VillageBought(key)==1);
+        Check(t.Player.Jobs.Count==2&&t.Player.Jobs[0].K=="pea"&&t.InCart(key)==0&&
+              t.Message.Contains("geht ohne diesen Artikel weiter"),"Rundgang ohne den verkauften Artikel");
+        t=Reload(t);Drain(t);t=Reload(t);
+        Check(t.Player.At==t.Hall.Checkout&&t.InCart("pea")==1&&t.InCart(key)==0&&t.OnShelf(key)==1&&t.S.Retail!.List.Count==2,"Rundgang endet an der Kasse");
         Accept(v.Finish());v=Reload(v);
         Check(v.OnShelf(key)>0&&v.S.Retail!.Shelves[key].Restocked>0,"Nachschub am Morgen");
-        Console.WriteLine($"OK DORFEINKAUF · {Valley.RangeGoods[key].Name} · letzter Posten an den Haushalt, Wageninhalt geschützt, Nachschub am Morgen");
+        Console.WriteLine($"OK DORFEINKAUF · {Valley.RangeGoods[key].Name} · letzter Posten an den Haushalt, Regalweg endet, Rundgang geht weiter, Wageninhalt geschützt, Nachschub am Morgen");
+    }
+    // Zufällige Listen und Rundgänge rund um die Haushaltseinkäufe. Jeder Zwischenstand muss sich speichern lassen.
+    static void VillageDays(){
+        var random=new Random(263);
+        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=5000;
+        int tours=0,overtaken=0;
+        void Run(int saves){
+            for(int i=0;i<40000&&(v.Busy||v.Player.Next!=null);i++){
+                v.Advance(.05+random.NextDouble()*.4);
+                if(v.Message.Contains("war zuerst am Regal")){overtaken++;v.Say("");}
+                if(random.Next(saves)==0)v=Reload(v);
+            }
+            Check(!v.Busy&&v.Player.Next==null,"Dorfalltag hängt · "+v.Message);
+        }
+        for(int day=0;day<14;day++){
+            int slot=day%Valley.VillageShoppingTimes.Length;
+            var list=v.VillageVisit(slot).Wanted.Append("compost").Distinct()
+                .Select(k=>new BasketLine(k,Math.Min(2,Valley.RangeGoods[k].Shelf))).ToList();
+            Accept(v.SaveBasket(list));
+            Walk(v,v.Hall.Service);
+            if(v.Cart==null)Accept(v.TakeCart(CartSize.Plattformwagen));
+            Check(v.F.Minutes<Valley.VillageShoppingTimes[slot]-3,"Rundgang zu spät");
+            v.F.Minutes=Valley.VillageShoppingTimes[slot]-random.NextDouble()*3;
+            var route=v.PlanShopping(split:true);
+            if(route.Block==""){Accept(v.StartShopping(route));tours++;Run(5);}
+            if(v.Cart!.Lines.Count>0){
+                if(v.Player.At!=v.Hall.Checkout)Walk(v,v.Hall.Checkout);
+                Accept(v.PayAtTill(v.TillQuote()));v=Reload(v);
+                Accept(v.CollectGoods());Run(40);
+            }
+            Accept(v.Finish());v=Reload(v);
+            Check(Valley.RangeGoods.Keys.All(k=>v.OnShelf(k)>=0),"Regal überzogen");
+        }
+        int packs=Valley.RangeGoods.Keys.Sum(v.VillageBought);
+        Check(tours>=10&&packs>=10&&overtaken>=1&&v.VillageTakings>0,"Dorfalltag ohne Wettbewerb");
+        Console.WriteLine($"OK DORFALLTAG · 14 Tage · {tours} Rundgänge · {packs} Haushaltskäufe · {overtaken} überholte Regalwege · jeder Zwischenstand gültig");
     }
     static void MixedBasket(){
         var v=Valley.Create(263);

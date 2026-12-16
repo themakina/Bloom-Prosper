@@ -64,7 +64,7 @@ public partial class Hud
         var matches=(storeOrder switch{
             1=>found.OrderBy(p=>V.ShelfPrice(p.Key,1)),
             2=>found.OrderByDescending(p=>V.ShelfPrice(p.Key,1)),
-            3=>found.OrderByDescending(p=>V.OnShelf(p.Key)),
+            3=>found.OrderByDescending(p=>V.OnDisplay(p.Key)),
             4=>found.Where(p=>recent.Contains("shop/"+p.Key)).OrderBy(p=>recent.IndexOf("shop/"+p.Key)),
             _=>found.AsEnumerable()
         }).ToArray();

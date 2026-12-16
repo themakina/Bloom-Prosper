@@ -98,7 +98,8 @@ public sealed partial class Valley
         string why=ChangeCart(job.K,job.Units,back,out var lines);
         if(why!="")return No(why);
         Retail().Cart=Cart! with{Lines=lines};
-        return Yes($"{job.Units} × {RangeGoods[job.K].Name} {(back?"zurückgestellt":"im Wagen")} · {OnShelf(job.K)} im Regal.");
+        return Yes($"{job.Units} × {RangeGoods[job.K].Name} {(back?"zurückgestellt":"im Wagen")} · "+
+            (InSeason(job.K)?$"{OnShelf(job.K)} im Regal.":"außerhalb der Saison nicht mehr im Regal."));
     }
     public SupplyOffer TillQuote(int yard=0)=>AtCounter(Cart?.Lines??[],yard);
     SupplyOffer AtCounter(List<BasketLine> items,int yard){

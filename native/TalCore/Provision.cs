@@ -86,12 +86,14 @@ public sealed partial class Valley
         yield return new("lamp","Leuchtenbausatz",SupplyKind.Bauteile,3600,6800,12,2,"Hofleuchte · beim Einzelbau automatisch verwenden");
     }
     RetailLedger Retail()=>S.Retail??=new(){Since=F.Day};
-    // The garden centre follows the planting season with its plant range. Seed, supplies, technology and
-    // building parts stay on sale all year. Paid goods and packs already in the cart are never withdrawn.
-    public static int[] OfferSeasons(SupplyKind kind)=>kind switch{
-        SupplyKind.Kräuter or SupplyKind.Blütenstauden or SupplyKind.Kübelpflanzen=>[0,1,2],
-        SupplyKind.Obstbäume or SupplyKind.Gehölze or SupplyKind.Sträucher=>[0,2,3],
-        _=>[0,1,2,3]
+    // The garden centre follows the planting season with its ornamental plants. Seed, supplies, technology,
+    // building parts and the fruit trees of the orchard course stay on sale all year. Every season offers
+    // some pots. Paid goods and packs already in the cart are never withdrawn.
+    static readonly int[] AllYear=[0,1,2,3],MildSeasons=[0,1,2],PlantingSeasons=[0,2,3];
+    public static IReadOnlyList<int> OfferSeasons(SupplyKind kind)=>kind switch{
+        SupplyKind.Kräuter or SupplyKind.Blütenstauden or SupplyKind.Kübelpflanzen=>MildSeasons,
+        SupplyKind.Gehölze or SupplyKind.Sträucher=>PlantingSeasons,
+        _=>AllYear
     };
     // What the hall shows on the rack. Off-season stock waits in the back room and is restocked as usual.
     public int OnDisplay(string key)=>InSeason(key)?OnShelf(key):0;
