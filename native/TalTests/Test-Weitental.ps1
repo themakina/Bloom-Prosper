@@ -1,6 +1,6 @@
 ﻿# Optionaler Funktionstest für das entpackte Windows-Spiel. Keine Leistungsmessung.
 [CmdletBinding()]
-param([ValidateRange(1,3600)][int]$TimeoutSeconds = 120)
+param([ValidateRange(1,3600)][int]$TimeoutSeconds = 120, [string]$Referenz29)
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
@@ -25,7 +25,7 @@ function Stop-TestGame([Diagnostics.Process]$Game) {
     if (-not $Game.WaitForExit(5000)) { throw "Spielprozess $($Game.Id) konnte nicht beendet werden." }
 }
 
-function Invoke-ValleyCheck([string]$Stage, [string[]]$Expected, [switch]$Resume) {
+function Invoke-ValleyCheck([string]$Stage, [string[]]$Expected, [switch]$Resume, [switch]$Altstand) {
     $log = Join-Path $root ($Stage + '.log')
     $outPath = Join-Path $root ($Stage + '.stdout.txt')
     $errPath = Join-Path $root ($Stage + '.stderr.txt')
@@ -41,8 +41,21 @@ function Invoke-ValleyCheck([string]$Stage, [string[]]$Expected, [switch]$Resume
         $info.CreateNoWindow = $true
         $info.RedirectStandardOutput = $true
         $info.RedirectStandardError = $true
+        # Only the test child sees this environment. No SDK, package cache or
+        # model preferences are needed to run the extracted game.
+        foreach ($key in @($info.EnvironmentVariables.Keys)) {
+            if ($key -match '^(DOTNET|MSBUILD|NUGET|CORECLR|COMPlus|GODOT|BLOOM_)') {
+                $info.EnvironmentVariables.Remove($key)
+            }
+        }
+        $info.EnvironmentVariables['PATH'] = "$env:SystemRoot\System32;$env:SystemRoot"
+        $info.EnvironmentVariables['DOTNET_ROOT'] = Join-Path $root 'KeinSDK'
+        $info.EnvironmentVariables['DOTNET_MULTILEVEL_LOOKUP'] = '0'
+        $info.EnvironmentVariables['APPDATA'] = Join-Path $root 'AppData'
+        $info.EnvironmentVariables['LOCALAPPDATA'] = Join-Path $root 'LocalAppData'
         $info.EnvironmentVariables['BLOOM_TAL_QA'] = $root
-        $info.Arguments = '--log-file "' + $log + '" --headless --fixed-fps 60 -- --tal-check'
+        $info.Arguments = '--log-file "' + $log + '" --headless --fixed-fps 60 -- --tal-check --paketlaufzeit'
+        if ($Altstand) { $info.Arguments += ' --alt29' }
         if ($Resume) { $info.Arguments += ' --resume' }
         $outFile = [IO.File]::Create($outPath)
         $errFile = [IO.File]::Create($errPath)
@@ -88,7 +101,10 @@ function Invoke-ValleyCheck([string]$Stage, [string[]]$Expected, [switch]$Resume
         }
     }
     if ($markers -ne 1) { throw "Genau eine passende Abschlussmeldung erwartet. $log" }
-    if (-not $Resume) {
+    $runtime = @([IO.File]::ReadAllLines($log, [Text.Encoding]::UTF8) | Where-Object { $_ -like 'OK PAKETLAUFZEIT · *' })
+    if ($runtime.Count -ne 1) { throw "Paketlaufzeit nicht bestätigt. $log" }
+    Write-Output $runtime[0]
+    if (-not $Resume -and -not $Altstand) {
         $required = @('ABSATZWEGE', 'ÜBERBLICK', 'GEBOTE', 'KOMPOST', 'PLANBUCH', 'FRISCHE')
         $lines = [IO.File]::ReadAllLines($log, [Text.Encoding]::UTF8)
         foreach ($name in $required) {
@@ -115,3 +131,23 @@ Invoke-ValleyCheck 'Neustart' @(
     'OK WEITENTAL NEUSTART · Übergabe einmal · 43,26 €'
 ) -Resume
 Write-Output 'Beide Funktionstests erfolgreich.'
+
+if ($Referenz29) {
+    $old = Join-Path $root 'Altstand'
+    $slots = Join-Path $old 'isolated'
+    [void][IO.Directory]::CreateDirectory($slots)
+    $known = @(
+        @('Schaugarten029.bloomtal', 'Tal-1.bloomtal', '3ed5f84a6df2b8b7bfc433eae59a4ddf8838826f40f6931f4ce2d38e3603ae9c'),
+        @('Markt029.bloomtal', 'Tal-2.bloomtal', '32bf57a54f89853680ea6f0a1ed6088959438f9703df4ead90abf40399b7adf3')
+    )
+    foreach ($row in $known) {
+        $source = Join-Path $Referenz29 $row[0]
+        $destination = Join-Path $slots $row[1]
+        Copy-Item -LiteralPath $source -Destination $destination -ErrorAction Stop
+        if ((Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -ne $row[2]) {
+            throw "Die Kopie der Referenzdatei ist unbekannt. $destination"
+        }
+    }
+    $root = $old
+    Invoke-ValleyCheck 'Altstand' 'OK WEITENTAL ALTSTAND · 0.2.0.29 · Garten gepflegt und Marktauftrag einmal abgerechnet' -Altstand
+}

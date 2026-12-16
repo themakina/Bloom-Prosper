@@ -40,7 +40,53 @@ public partial class Main
         }
         GD.Print("OK VIEW ",name);
     }
+    void BundledRuntime(){
+        using var process=System.Diagnostics.Process.GetCurrentProcess();
+        string root=System.IO.Path.GetDirectoryName(System.Environment.ProcessPath!)!;
+        string folder=System.IO.Path.Combine(root,"data_BloomAndProsper_windows_x86_64");
+        bool Local(string path)=>string.Equals(System.IO.Path.GetDirectoryName(path),folder,StringComparison.OrdinalIgnoreCase);
+        var runtime=process.Modules.Cast<System.Diagnostics.ProcessModule>().Single(m=>
+            string.Equals(m.ModuleName,"coreclr.dll",StringComparison.OrdinalIgnoreCase));
+        Must(System.Environment.Version.Major==8&&Local(typeof(object).Assembly.Location)&&
+             Local(typeof(Valley).Assembly.Location)&&Local(runtime.FileName),"Laufzeit außerhalb des Spielpakets");
+        Must(System.Environment.GetEnvironmentVariable("DOTNET_MULTILEVEL_LOOKUP")=="0"&&
+            !System.IO.Directory.Exists(System.Environment.GetEnvironmentVariable("DOTNET_ROOT")),
+            "Prüfumgebung mit freiem Zugriff auf das SDK");
+        GD.Print("OK PAKETLAUFZEIT · CoreCLR, Kernbibliothek und Spiel aus Paketordner · .NET ",System.Environment.Version);
+    }
+
+    IEnumerator<int> LoadRelease29(){
+        // The script copies two known release saves to a new, empty QA directory.
+        Load(1);yield return 0;
+        Must(Slot==1&&!Store.Recovered&&V.F.Day==74&&V.S.Sites.Count==228&&V.F.Money==57.44m&&
+            V.S.Water.Can==3&&V.S.Water.OpenGround==75&&V.ConsultBed(407) is {Crop:"tomato",CanPour:false}&&
+            V.ConsultBed(188) is {Crop:"tomato",Missing:2m},
+            "Schaugarten aus 0.2.0.29");
+        var glass=V.By(407)!;
+        World.FrameBed(glass);World.Camera(V,0,true);
+        Must(V.ConfirmPour(V.ConsultBed(188,1.2m)!).Ok,"Altstand pflegen");Drain();yield return 0;
+        Slot=3;Must(Save(false),"Altstand separat speichern");
+        var farm=V;
+        Load(3);yield return 0;
+        Must(V!=farm&&!Store.Recovered&&V.F.Money==57.44m&&V.S.Water.Can==1.8m&&V.F.Find(188)!.Soil.Moisture==52&&
+            V.History(V.F.Find(188)!)?.LastWater?.Litres==1.2m,"Pflege nach Formatwechsel");
+        GD.Print("OK ALTGARTEN · Tag 74, 228 Orte, Pflege von 40 auf 52 %, 1,8 l Rest und Verlauf erneut geladen");
+        Load(2);yield return 0;
+        Must(Slot==2&&!Store.Recovered&&V.Selling&&V.F.Money==32&&V.Stock==1,"Marktweg aus 0.2.0.29");
+        Drain();yield return 0;
+        Must(!V.Selling&&V.Stock==0&&V.F.Money==43.26m&&Save(false),"Altverkauf und Speicherung");
+        var sold=V;Load(2);V.Advance(20);yield return 0;
+        Must(sold!=V&&!Store.Recovered&&!V.Selling&&V.Stock==0&&V.F.Money==43.26m,"Altverkauf doppelt");
+        GD.Print("OK WEITENTAL ALTSTAND · 0.2.0.29 · Garten gepflegt und Marktauftrag einmal abgerechnet");
+    }
+
     IEnumerator<int> Play(){
+        if(OS.GetCmdlineUserArgs().Contains("--paketlaufzeit"))BundledRuntime();
+        if(OS.GetCmdlineUserArgs().Contains("--alt29")){
+            using var archived=LoadRelease29();
+            while(archived.MoveNext())yield return archived.Current;
+            yield break;
+        }
         yield return 0;yield return 0;yield return 0;
         if(OS.GetCmdlineUserArgs().Contains("--resume")){
             Load(3);yield return 0;
