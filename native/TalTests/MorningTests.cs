@@ -54,6 +54,34 @@ static class MorningTests
         try{ValleyStore.Encode(bad);Check(false,"ungültiges Profil gespeichert");}catch(InvalidDataException){}
         Console.WriteLine("OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen");
     }
+    static void StaleRound(){
+        var start=ValleyStore.Encode(Sow());
+        void Reject(string reason,Action<Valley> change){
+            var v=ValleyStore.Decode(start);
+            var settings=new CareSettings();
+            var plan=v.PlanMorning(settings);
+            Check(plan.Block==""&&plan.Water>0&&plan.Stops.Count>1,"Ausgangsrunde");
+            double time=v.F.Minutes;
+            change(v);
+            var before=ValleyStore.Encode(v);
+            Check(v.F.Minutes==time&&!v.Busy,"Prüfung ohne Zeitfortschritt oder Fremdauftrag");
+            for(int i=0;i<2;i++)
+                Check(!v.StartMorning(plan).Ok&&!v.Busy&&v.Player.Jobs.Count==0&&
+                    ValleyStore.Encode(v).SequenceEqual(before),"Veraltete Runde bucht Arbeit · "+reason);
+            var fresh=v.PlanMorning(settings);
+            decimal water=v.S.Water.Total;
+            Accept(v.StartMorning(fresh));Drain(v);
+            Check(Reload(v).S.Water.Total==water+fresh.Water,"Neue Runde · "+reason);
+        }
+        Reject("Wegenetz",v=>Accept(v.Build("path",new(0,3))));
+        Reject("Brunnen",v=>v.S.Water.Well-=1);
+        Reject("Lagerplatz",v=>{
+            v.F.Bag["apple"][1]++;
+            v.S.Lots.Add(new(v.F.Next++,"apple",1,1,v.F.Day,v.F.Day+Valley.ShelfLife("apple")-1));
+        });
+        Console.WriteLine("OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde");
+    }
+
     static void Preferences(){
         var v=Sow();var beds=v.F.Tiles;
         var first=beds[0];var second=beds[1];
@@ -122,6 +150,6 @@ static class MorningTests
         Console.WriteLine($"OK MORGEN Weg · 32,00 € → 18,50 € → {Euro.Show(v.F.Money)}, Erbse nach {days} Nächten, alternativ eigene Saat, Einzelzahlung");
     }
     public static void Run(){
-        ExactWater();Preferences();Market();
+        ExactWater();StaleRound();Preferences();Market();
     }
 }

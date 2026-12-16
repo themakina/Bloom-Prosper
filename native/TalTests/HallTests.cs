@@ -40,6 +40,7 @@ static class HallTests
         Lessons();
         SeedPlans();
         MarketTours();
+        ResumePurchase();
         MixedBasket();
         FullAssortment();
         var reference=Valley.Create(83);
@@ -292,6 +293,72 @@ static class HallTests
             v.S.Retail.Shelves.Values.All(l=>l.Sold==1&&l.Received==1)&&v.S.Retail.Shelves.Values.Sum(l=>l.Income)==total,"Saldo der gesamten Liste");
         Console.WriteLine($"OK MARKTLISTE · {paid.Count} unterschiedliche Artikel, {tours} Rundgänge, {trips} Handtransporte, je ein Verkauf und Wareneingang");
     }
+    static void ResumePurchase(){
+        // A cart fits the three paid bags. Only two fit on the first walk home.
+        var v=Valley.Create(263);
+        const string key="compost";
+        int shelf=v.OnShelf(key),stock=v.InStore(key);
+        decimal price=3*v.ShelfPrice(key,1);
+        Accept(v.SaveBasket([new(key,4)]));
+        Walk(v,v.Hall.Service);
+        Accept(v.TakeCart(CartSize.Einkaufswagen));
+        Accept(v.SetCartLimit(price));
+        var route=v.PlanShopping(split:true);
+        Check(route.Left==1&&route.Picks.Single()==new BasketLine(key,3),"Einkaufsgrenze");
+        var temp=Directory.CreateTempSubdirectory("Bloom-Markt-");
+        try{
+            var store=new ValleyStore(temp.FullName);
+            store.Create(1,v);
+            int restarts=0;
+            void Resume(int held,bool paid,int carried=0,int received=0){
+                var before=ValleyStore.Encode(v);
+                store.Save(1,v);
+                store=new ValleyStore(temp.FullName);
+                v=store.Load(1);
+                restarts++;
+                var shop=v.S.Retail!;
+                decimal cost=paid?price:0;
+                Check(!store.Recovered&&ValleyStore.Encode(v).SequenceEqual(before),"Abweichender Ladestand "+restarts);
+                Check(v.F.Money==32-cost&&shop.Capital==240+cost&&shop.List.Single()==new BasketLine(key,paid?1:4),
+                    "Kassensaldo oder Restliste "+restarts);
+                Check(v.InCart(key)==held&&v.OnShelf(key)==shelf-held-(paid?3:0)&&
+                    v.InStore(key)==stock+received,"Besitz nach Neustart "+restarts);
+                if(paid){
+                    var item=shop.Shelves[key];
+                    Check(item.Sold==3&&item.Income==price&&item.Received==received&&
+                        shop.LastSlip!.Lines.Single()==new ReceiptLine(key,3,price),"Beleg "+restarts);
+                }
+                if(paid&&received<3)
+                    Check(v.PendingPurchase is {InHall:true} order&&order.Total()==3&&
+                        order.OnBoard==carried&&order.Delivered==received,"Teilübergabe "+restarts);
+                else Check(v.PendingPurchase==null,"Unerwarteter Abholauftrag "+restarts);
+            }
+            Accept(v.StartShopping(route));
+            Wait(v,()=>v.Player.Work>0);Resume(0,false);
+            Wait(v,()=>v.InCart(key)==3);Resume(3,false);
+            Drain(v);Resume(3,false);
+            var quote=v.TillQuote();
+            Accept(v.PayAtTill(quote));Resume(0,true);
+            var paidState=ValleyStore.Encode(v);
+            Check(!v.PayAtTill(quote).Ok&&!v.StartShopping(route).Ok&&paidState.SequenceEqual(ValleyStore.Encode(v)),
+                "Wiederholte Bestätigung nach dem Bezahlen");
+            Accept(v.CollectGoods());
+            Wait(v,()=>v.Player.At==v.Hall.Dock&&v.Player.Work>0);Resume(0,true);
+            v.Cancel();Drain(v);Resume(0,true);
+            Accept(v.CollectGoods());
+            Wait(v,()=>v.PendingPurchase?.OnBoard==2);Resume(0,true,2);
+            v.Cancel();
+            Wait(v,()=>v.Player.At==v.Home.Door&&v.Player.Work>0);Resume(0,true,2);
+            Drain(v);Resume(0,true,0,2);
+            Accept(v.CollectGoods());
+            Wait(v,()=>v.PendingPurchase?.OnBoard==1);Resume(0,true,1,2);
+            Drain(v);Resume(0,true,0,3);
+            Check(!v.CollectGoods().Ok&&!v.PayAtTill(quote).Ok,"Doppelter Bezug nach Entladung");
+            Resume(0,true,0,3);
+            Console.WriteLine($"OK MARKTNEUSTART · {restarts} Ladestände, zwei Wege, drei Beutel, ein Restposten, eine Zahlung");
+        }finally{temp.Delete(true);}
+    }
+
     static void MarketTours(){
         var v=Valley.Create(263);
         Accept(v.SaveBasket([new("compost",1),new("pea",1)]));
