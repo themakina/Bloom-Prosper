@@ -8,4 +8,4 @@ Letzte Taktprobe vor jeder Dorfdatei per nvidia-smi im 100-ms-Raster. Gerätespe
 Gegenprobe wegen des Dorfwerts mit umgekehrter Startfolge. Ausgabe jeweils alter → neuer Code.
 Dorf 3,64 → 4,58 ms bei jeweils 1425 MHz. 1,51 → 1,96 Millionen Primitive. Die Streuung erlaubt keine gesicherte Zuordnung zum Takt.
 Mittel 5.0 ms · P95 12.6 ms · 590 Aufrufe · bis 615 MiB RSS · → · 5.8 ms · P95 25.3 ms · 595 Aufrufe · bis 636 MiB RSS
-OK Paarvergleich · 6 gleiche Kameras, Umgebungen und Zustandsprüfsummen
+Gegenprobe · OK Paarvergleich · 6 gleiche Kameras, Umgebungen und Zustandsprüfsummen
