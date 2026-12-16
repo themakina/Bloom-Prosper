@@ -156,7 +156,59 @@ static class GardenAdviceTests
         Check(notes.Insects==0&&notes.Care?.Tool=="nurse"&&v.S.Water.Total==paid,"Triebe gepflegt");
         Console.WriteLine("OK BEETARBEIT · Jäten statt Wasser, Ernte ins Lager, Befall behandelt, geänderte und doppelte Aufträge abgewiesen");
     }
+    static void NarrowYard(){
+        var v=Valley.Create(263);
+        var home=v.Home.Door;
+        v.F.Money=180;
+        // A single gate to the left of the door. The square in front of
+        // the house looks close, but reaching it takes a considerable detour.
+        var barrier=Enumerable.Range(-3,7).Where(i=>i!=-2).Select(i=>home.Offset(i,1))
+            .Concat(new[]{home.Offset(-3,0),home.Offset(3,0)});
+        foreach(var c in barrier)Check(v.Build("fence",c).Ok,"Zaun");
+        var before=ValleyStore.Encode(v);
+        var paths=v.SeatOptions(new(SeatWish.ShortWalk));
+        var last=v.SeatOptions(new(SeatWish.ShortWalk,Variant:2));
+        var opening=home.Offset(-2,1);
+        Check(paths.Count==3&&last.Count==3&&paths[0].Parts[0].Door==opening.Offset(0,1)&&paths[0].Metres==4&&
+            paths.Concat(last).All(plan=>plan.Walk.Contains(opening)&&plan.Walk[^1]==plan.Parts[0].Door)&&
+            last[0].Metres>6&&ValleyStore.Encode(v).SequenceEqual(before),"Zugang über die einzige Lücke");
+        Check(v.BuildSeat(paths[0]).Ok&&!v.BuildSeat(last[0]).Ok,"Belegte Stellfläche");
+        var copy=ValleyStore.Decode(ValleyStore.Encode(v));
+        Check(copy.Map.Find(copy.Home.Door,paths[0].Parts[0].Door) is {Count:4},"Zugang nach Laden");
+        Console.WriteLine("OK HAUSWEG · Zaun mit einziger Öffnung, vier Meter bis zum Zugang, Umweg auf Seite drei und Laden");
+    }
+
+    static async Task Evening(){
+        var v=Valley.Create(263);
+        v.F.Money=180;
+        v.ConfigureMind("creative",new(Assistance.Analysis));
+        Check(SeatRequest.TryRead("Schattiger Sitzplatz mit Leuchte und Pflaster bis 68 €",out var both)&&
+            both.Wish==SeatWish.Shady&&both.Wanted=="litpath"&&
+            !SeatRequest.TryRead("Sitzplatz mit Lampe ohne Licht",out _)&&
+            SeatRequest.TryRead("Sitzplatz mit Sonnenlicht ohne Lampe",out var day)&&day.Wanted==""&&day.Wish==SeatWish.Sunny&&
+            !SeatRequest.TryRead("Sonniger Sitzplatz im Schatten",out _),"Kombination oder Widerspruch");
+        var ask=new Intention("creative.seat",0,Item:both.Wanted,Grade:(int)both.Wish,Ask:68);
+        var ticket=v.Brain.Prepare(ask)!;
+        Check(ticket.State.Options is [{Id:"litpath",Total:68}]&&
+            !v.Brain.Prepare(ask with{Ask=67.99m})!.Available&&
+            !v.Brain.Prepare(ask with{Count=(int)SeatOmit.Lamp})!.Available&&
+            !v.Brain.Prepare(ask with{Item="sonstiges"})!.Available,"Nur vollständiger Entwurf");
+        await GardenLoopback.Probe(v,ticket,"Sitzplatz","Leuchte und Pflaster");
+        var paid=v.SeatOptions(both)[0];
+        Check(paid is {Key:"litpath",Price:68,Parts.Count:4}&&paid.Shade>0&&
+            v.Checkout(v.QuoteBasket([new("lamp",1)])).Ok&&!v.BuildSeat(paid).Ok&&v.CollectGoods().Ok,"Geänderte Verfügbarkeit");
+        Drain(v);
+        var stored=v.SeatOptions(both with{Limit=54})[0];
+        decimal cash=v.F.Money;
+        Check(stored is {Price:54,Lamps:1,Block:""}&&v.BuildSeat(stored).Ok&&!v.BuildSeat(stored).Ok&&
+            v.InStore("lamp")==0&&v.F.Money==cash-54,"Pflaster, Leuchte und Kasse");
+        var copy=ValleyStore.Decode(ValleyStore.Encode(v));
+        Check(stored.Parts.All(b=>copy.By(b.Id)==b)&&copy.Map.Find(copy.Home.Door,stored.Parts[0].Door)!=null,
+            "Beleuchteter Pflasterweg nach Laden");
+        Console.WriteLine("OK ABENDWEG · Schatten, Pflaster und Leuchte für 68 € oder 54 € mit Lagerware, Preisgrenze und einmalige Buchung");
+    }
     static async Task Seats(){
+        NarrowYard();await Evening();
         var v=Valley.Create(263);
         string wish="pflegeleichter Sitzplatz";
         var before=ValleyStore.Encode(v);

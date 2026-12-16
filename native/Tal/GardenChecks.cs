@@ -306,6 +306,11 @@ public partial class Main
         wish.EmitSignal(LineEdit.SignalName.TextChanged,wish.Text);yield return 0;Hit("Wunsch prüfen");yield return 0;
         Must(World.SeatModels==1&&!Ui.HasAction("Sitzplatz light")&&!Ui.HasAction("Sitzplatz paved")&&
             Ui.HasAction("Sitzplatz plain"),"Ausgeschlossene Extras in der Vorschau");
+        wish.Text="Schattiger Sitzplatz mit Leuchte und Pflaster bis 68 €";
+        wish.EmitSignal(LineEdit.SignalName.TextChanged,wish.Text);yield return 0;Hit("Wunsch prüfen");yield return 0;
+        Must(World.SeatModels==4&&Ui.HasAction("Sitzplatz litpath")&&Ui.HasAction("Sitzplatz bauen")&&
+            !Ui.HasAction("Sitzplatz plain"),"Schatten mit Leuchte und Pflaster");
+        GD.Print("OK ABENDPLATZ · vier Vorschauobjekte unter gemeinsamer Preisgrenze mit freiem Zugang");
         wish.Text="Sitzplatz mit Abendlicht";
         wish.EmitSignal(LineEdit.SignalName.TextChanged,wish.Text);yield return 0;Hit("Wunsch prüfen");yield return 0;
         Must(World.SeatModels==2,"Hofleuchte am Sitzplatz");

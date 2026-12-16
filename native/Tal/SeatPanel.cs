@@ -57,7 +57,7 @@ public partial class Hud
         ForgetOpinion();
         if(!SeatRequest.TryRead(seatRequest,out var request)){
             designs=[];ChooseSeat(null);
-            seatHint="Alle Plätze sind für zwei. Nenne zum Beispiel „Schatten ohne Leuchte bis 55,50 €“. Für eine Preisgrenze gib einen Eurobetrag an.";
+            seatHint="Bitte prüfe Preis, Licht und Ausstattung. Beispiel für zwei Personen ist „Schatten mit Leuchte und Pflaster bis 70 €“.";
             return;
         }
         request=request with{Variant=variant};
@@ -70,9 +70,12 @@ public partial class Hud
         string? direct=variant!=0||!local?seat?.Key:null;
         designs=fresh;
         ChooseSeat(designs.FirstOrDefault(p=>p.Key==direct)??designs.FirstOrDefault());
-        if(local&&seat is {Block:""})RequestOpinion(new("creative.seat",0,Grade:(int)request.Wish,Count:(int)request.Omit,Ask:request.Limit??0,Round:variant),choice=>{
-            if(designs.FirstOrDefault(p=>p.Key==choice.Id) is {} selected)ChooseSeat(selected);
-        });
+        if(request.Wanted!=""&&!designs.Any(d=>request.Matches(d.Key)&&d.Block==""))
+            seatHint="Wunsch nicht machbar · Alternativen prüfen";
+        if(local&&designs.Count(d=>request.Matches(d.Key)&&d.Block=="")>1)
+            RequestOpinion(new("creative.seat",0,Item:request.Wanted,Grade:(int)request.Wish,Count:(int)request.Omit,Ask:request.Limit??0,Round:variant),choice=>{
+                if(designs.FirstOrDefault(p=>p.Key==choice.Id) is {} selected)ChooseSeat(selected);
+            });
     }
     void DrawSeatAccess(){
         if(App.Panel!="retreat"||seat==null)return;
@@ -88,6 +91,8 @@ public partial class Hud
             advice:"Pflegeleicht, kurzer Weg, Sonne, Schatten oder Licht. Optional mit Preisgrenze und lokalem Modell.");
         T(seatHint!=""&&seat!=null?seatHint:opinionText.StartsWith("Lokale Empfehlung")?"Lokale Empfehlung ausgewählt":
             opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText!=""?ManualNotice:
+            seat is not null&&seat.Request.Wanted!=""?
+                (seat.Request.Matches(seat.Key)?"Mit ":"Alternative zu ")+seat.Request.Extras:
             seat is not null&&seat.Request.Omit!=0?seat.Request.Restrictions:"Auch Sonne, Schatten oder „bis 55 €“",
             Left,335,Span,16,Fade);
         if(seat is not {} plan){
@@ -97,7 +102,9 @@ public partial class Hud
         }
         int i=0;
         foreach(var option in designs){
-            Button(Left,355+i++*43,Span,38,option.Name+" · "+Euro.Show(option.Price),()=>{ForgetOpinion();seatHint="";ChooseSeat(option);},
+            string label=option.Request.Matches(option.Key)?option.Name:
+                option.Key=="paved"?"Nur Pflaster":option.Key=="light"?"Nur Leuchte":"Ohne Extras";
+            Button(Left,355+i++*43,Span,38,label+" · "+Euro.Show(option.Price),()=>{ForgetOpinion();seatHint="";ChooseSeat(option);},
                 option==seat,size:16,control:"Sitzplatz "+option.Key);
         }
         int page=plan.Request.Variant;
