@@ -123,7 +123,7 @@ public sealed partial class Valley
         if(S.Retail?.LastSlip is {} r){
             if(r.Day<S.Retail.Since||r.Day>F.Day||r.Yard<0||r.Lines is not {Length:>0}||
                 !BasketValid(r.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList())||
-                r.Lines.Any(l=>l.Price!=ShelfPrice(l.Key,l.Units)||S.Retail.Shelves.GetValueOrDefault(l.Key)?.Sold>=l.Units!=true))
+                r.Lines.Any(l=>!PriceAllowed(l.Key,l.Units,l.Price)||S.Retail.Shelves.GetValueOrDefault(l.Key)?.Sold>=l.Units!=true))
                 return false;
         }
         return Cart==null||(Cart.Limit==null||Euro.Valid(Cart.Limit.Value))&&Cart.Yard>=0&&Cart.Yard<F.Next&&(!Cart.NextOnly||Cart.Yard!=0)&&Enum.IsDefined(Cart.Size)&&Cart.Lines!=null&&BasketValid(Cart.Lines)&&

@@ -46,6 +46,7 @@ static class HallTests
         TillQueue();
         VillageDays();
         Deliveries();
+        Offers();
         MixedBasket();
         FullAssortment();
         var reference=Valley.Create(83);
@@ -504,9 +505,10 @@ static class HallTests
     }
     // Random lists and rounds around the household visits. Every state in between has to save.
     static void VillageDays(){
-        var random=new Random(263);
+        // The sequence of chance decisions is chosen so that every case below occurs at least once.
+        var random=new Random(298);
         var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=5000;
-        int tours=0,overtaken=0,waits=0,lost=0,closed=0,snowed=0,scarce=0;
+        int tours=0,overtaken=0,waits=0,lost=0,closed=0,snowed=0,scarce=0,cheaper=0;
         void Note(){
             if(v.Message.Contains("war zuerst am Regal"))overtaken++;
             else if(v.Message.Contains("Kasse besetzt"))waits++;
@@ -541,7 +543,10 @@ static class HallTests
                 if(v.Player.At!=v.Hall.Checkout){Accept(v.Order("walk",v.Hall.Checkout));Run(5,Moving);}
                 // Sometimes the farm stays undecided at the till.
                 Run(6,()=>(idle-=.25)>0);
-                Accept(v.PayAtTill(v.TillQuote()));v=Reload(v);
+                // On offer days the till charges less than the list price.
+                var bill=v.TillQuote();
+                if(bill.Lines.Any(l=>l.Price<v.ListPrice(l.Key,l.Units)))cheaper++;
+                Accept(v.PayAtTill(bill));v=Reload(v);
                 Accept(v.CollectGoods());Run(40,Moving);
             }
             // On most days the household walks home in peace. Otherwise the hall closes with customers inside.
@@ -554,9 +559,9 @@ static class HallTests
             if(v.ShortageOn(v.F.Day) is {} gap&&v.OnTheRoad.Any(load=>Valley.SupplierOf(load.Key)==gap.Supplier))scarce++;
         }
         int packs=Valley.RangeGoods.Keys.Sum(v.VillageBought);
-        Check(tours>=days/2&&packs>=days/3&&overtaken>=1&&waits>=1&&lost>=1&&closed>=1&&snowed>=1&&scarce>=1&&v.VillageTakings>0,
-            $"Dorfalltag ohne Wettbewerb · {tours} Rundgänge · {packs} Käufe · {overtaken} überholt · {waits} angestellt · {lost} aufgegeben · {closed} geschlossen · {snowed} Schnee · {scarce} Engpass");
-        Console.WriteLine($"OK DORFALLTAG · {days} Tage · {tours} Rundgänge · {packs} Haushaltskäufe · {overtaken} überholte Regalwege · {waits}-mal angestellt · {lost}-mal gab ein Haushalt das Warten auf · {closed}-mal schloss die Halle mit Kundschaft · {snowed} Schneemorgen und {scarce} Engpassmorgen mit Ware unterwegs · jeder Zwischenstand gültig");
+        Check(tours>=days/2&&packs>=days/3&&overtaken>=1&&waits>=1&&lost>=1&&closed>=1&&snowed>=1&&scarce>=1&&cheaper>=1&&v.VillageTakings>0,
+            $"Dorfalltag ohne Wettbewerb · {tours} Rundgänge · {packs} Käufe · {overtaken} überholt · {waits} angestellt · {lost} aufgegeben · {closed} geschlossen · {snowed} Schnee · {scarce} Engpass · {cheaper} Angebot");
+        Console.WriteLine($"OK DORFALLTAG · {days} Tage · {tours} Rundgänge · {packs} Haushaltskäufe · {overtaken} überholte Regalwege · {waits}-mal angestellt · {lost}-mal gab ein Haushalt das Warten auf · {closed}-mal schloss die Halle mit Kundschaft · {snowed} Schneemorgen und {scarce} Engpassmorgen mit Ware unterwegs · {cheaper} Einkäufe zum Angebotspreis · jeder Zwischenstand gültig");
     }
     // BP-065.03 · Every supplier needs its own time. Snow and a shortage hold deliveries back.
     static void Deliveries(){
@@ -588,7 +593,7 @@ static class HallTests
               v.SupplyBoard().Count()==7&&v.SupplyBoard().All(r=>r is {OnOrder:0,Next:0,Gap:null,Snow:false}),"voller Markt ohne Bestellung");
         Accept(v.Checkout(v.QuoteBasket(wares.Select(key=>new BasketLine(key,key==tree?3:1)))));
         int day=v.F.Day;
-        decimal Wholesale(string key)=>Euro.Round(v.ShelfPrice(key,1)*.65m);
+        decimal Wholesale(string key)=>Euro.Round(v.ListPrice(key,1)*.65m);
         decimal income=v.S.Retail!.Shelves.Values.Sum(s=>s.Income);
         Check(v.S.Retail.Capital==240+income&&v.OnTheRoad.Count==0&&
               v.RestockNote("pea")=="Nachschub morgen früh · 1 Stück."&&v.RestockNote(jar)=="Nachschub übermorgen · 1 Stück."&&
@@ -668,6 +673,156 @@ static class HallTests
               s.SupplyBoard().Single(r=>r.Supplier.Key=="bau").Status=="liefert in 2 Tagen","Lieferung am Morgen nach dem Engpass");
         Console.WriteLine($"OK LIEFERKETTE · {Valley.Suppliers.Length} Lieferanten · Saat über Nacht, Gläser nach 2 und Bäume nach 3 Tagen, Schnee hält einen Tag auf, Engpass im Sommer von Tag {hole.From} bis {hole.Until} mit Ankündigung, Zahlung bei Lieferung, jeder Morgen geladen");
     }
+    // BP-065.20 · Offer days of the suppliers and the clearance before a plant range leaves the shelves.
+    static void Offers(){
+        static int Season(Valley w,int day)=>(w.F.Calendar+day-w.F.Day)/w.F.Options.Length%4;
+        SupplyKind[] leavingInSummer=[SupplyKind.Gehölze,SupplyKind.Sträucher],leavingInWinter=[SupplyKind.Kräuter,SupplyKind.Blütenstauden,SupplyKind.Kübelpflanzen];
+        int windows=0;
+        foreach(uint seed in new uint[]{263,83})foreach(int length in new[]{7,14,28}){
+            var probe=Valley.Create(seed);probe.F.Options.Length=length;
+            // Offer days begin in the second week, so that a new farm starts at list prices.
+            Check(probe.OfferOfWindow(0)==null&&Enumerable.Range(1,Valley.OfferWindow).All(day=>!probe.BargainsOn(day).Any(b=>!b.Clearance)),"erste Woche ohne Angebotstage");
+            HashSet<string> seen=[];
+            int offers=0;
+            for(int round=0;round<40;round++){
+                HashSet<string> turn=[];
+                for(int i=0;i<Valley.Suppliers.Length;i++){
+                    int window=round*Valley.Suppliers.Length+i,first=window*Valley.OfferWindow+1;
+                    if(probe.OfferOfWindow(window) is not {} deal)continue;
+                    Check(!deal.Clearance&&deal.From is var from&&(from==first+1||from==first+2)&&deal.Until==from+Valley.OfferDays-1&&
+                          Valley.OfferSteps.Contains(deal.Percent)&&turn.Add(deal.Supplier.Key),"Angebotsfenster "+window);
+                    // Every department on sale during all offer days takes part, and no other.
+                    Check(deal.Kinds.Any()&&deal.Kinds.SequenceEqual(deal.Supplier.Kinds.Where(kind=>
+                          Valley.OfferSeasons(kind).Contains(Season(probe,deal.From))&&Valley.OfferSeasons(kind).Contains(Season(probe,deal.Until)))),"Abteilungen im Angebot "+window);
+                    Check(Enumerable.Range(deal.From,Valley.OfferDays+2).All(day=>probe.ShortageOn(day)?.Supplier!=deal.Supplier),"Angebot trifft Engpass "+window);
+                    Check(Enumerable.Range(deal.From,Valley.OfferDays).All(day=>probe.BargainsOn(day).Contains(deal))&&
+                          !probe.BargainsOn(deal.From-1).Contains(deal)&&!probe.BargainsOn(deal.Until+1).Contains(deal),"Grenzen des Angebots "+window);
+                    offers++;seen.Add(deal.Supplier.Key);
+                }
+            }
+            Check(seen.Count==Valley.Suppliers.Length&&offers>=210,$"jeder Lieferant mit Angebotstagen · {offers} von 280 Fenstern");
+            windows+=offers;
+            // Clearance: the last two days before woody plants leave in summer and pot plants in winter.
+            int origin=probe.F.Day-probe.F.Calendar;
+            for(int year=0;year<3;year++){
+                (int First,string Key,SupplyKind[] Kinds)[] ends=[(origin+(year*4+1)*length,"baumschule",leavingInSummer),(origin+(year*4+3)*length,"stauden",leavingInWinter)];
+                foreach(var (first,key,kinds) in ends){
+                    for(int day=first-Valley.ClearanceDays;day<first;day++)
+                        Check(probe.BargainsOn(day).Single(b=>b.Clearance) is {Percent:Valley.ClearancePercent} closing&&closing.Supplier.Key==key&&
+                              closing.From==first-Valley.ClearanceDays&&closing.Until==first-1&&closing.Kinds.SequenceEqual(kinds),$"Saisonschluss an Tag {day}");
+                    Check(!probe.BargainsOn(first-Valley.ClearanceDays-1).Any(b=>b.Clearance)&&!probe.BargainsOn(first).Any(b=>b.Clearance),"Grenzen des Saisonschlusses");
+                }
+                int autumn=origin+(year*4+2)*length,spring=origin+(year*4+4)*length;
+                Check(!probe.BargainsOn(autumn-1).Any(b=>b.Clearance)&&!probe.BargainsOn(spring-1).Any(b=>b.Clearance),"kein Saisonschluss vor Herbst und Frühling");
+            }
+        }
+        // Offer days of the farm supplier: compost is cheaper, seed keeps its price.
+        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=500;
+        Accept(v.SaveBasket([new("compost",2)]));
+        var deal15=Enumerable.Range(1,40).Select(v.OfferOfWindow).First(o=>o?.Supplier.Key=="land")!;
+        int percent=deal15.Percent;
+        BasketLine[] basket=[new("compost",2),new("pea",5)];
+        while(v.F.Day<deal15.From-1)Accept(v.Finish());
+        v=Reload(v);v.Observe();
+        var early=v.QuoteBasket(basket);
+        Check(v.Bargains.Count==0&&v.Off("compost")==0&&v.OfferTag("compost")==""&&v.OfferNote("compost")==""&&
+              v.ShelfPrice("compost",2)==v.ListPrice("compost",2)&&early.Block==""&&early.Cost==v.ListPrice("compost",2)+v.ListPrice("pea",5)&&
+              v.BargainsAhead.Single()==deal15&&v.BargainBoard().Single()==$"Ab morgen · Landhandel · {percent} % auf Garten, Tierbedarf"&&
+              v.SupplyBoard().Single(r=>r.Supplier.Key=="land") is {Status:"Angebot ab morgen"} soon&&soon.Deal==deal15&&!v.OfferNews().Any(),"Vortag des Angebots");
+        Accept(v.Finish());v.Observe();
+        string news=$"Angebot bis Tag {deal15.Until} · Der Landhandel gibt {percent} % auf Garten, Tierbedarf.";
+        Check(v.Notices.Count(n=>n.Text==news)==1&&v.Notices.First(n=>n.Path=="supplies") is {Kind:BulletinKind.Market} post&&
+              post.Day==deal15.From&&post.Site==v.Market.Id&&post.Text==news,"Angebot im Marktpostfach");
+        v=Reload(v);
+        decimal list=v.ListPrice("compost",2),reduced=Euro.Round(list*(100-percent)/100);
+        Check(v.F.Day==deal15.From&&v.Bargains.Single()==deal15&&v.BargainFor("compost")==deal15&&v.BargainFor("pea")==null&&
+              v.Off("compost")==percent&&v.Off("pea")==0&&v.OfferTag("compost")==$"−{percent} %"&&v.OfferNote("compost")==$"Angebot bis Tag {deal15.Until}"&&
+              v.ShelfPrice("compost",2)==reduced&&reduced<list&&v.ShelfPrice("pea",5)==v.ListPrice("pea",5)&&
+              v.OfferNews().Single()==news&&
+              v.BargainBoard().Single()==$"Landhandel · {percent} % auf Garten, Tierbedarf · bis Tag {deal15.Until}"&&
+              v.SupplyBoard().Single(r=>r.Supplier.Key=="land") is {Deal:not null} row&&row.Status==$"Angebot {percent} %","erster Angebotstag");
+        // Yesterday's quote names the old price. The till wants a fresh one, and nothing is booked.
+        var untouched=ValleyStore.Encode(v);
+        var stale=v.Checkout(early);
+        Check(!stale.Ok&&stale.Message=="Bestellung hat sich geändert. Angebot erneut prüfen."&&ValleyStore.Encode(v).SequenceEqual(untouched),"alter Preis an der Kasse");
+        var today=v.QuoteBasket(basket);
+        decimal money=v.F.Money,capital=v.S.Retail!.Capital;
+        Check(today.Block==""&&today.Cost==reduced+v.ListPrice("pea",5)&&today.Cost<early.Cost&&today.Lines[0].Price==reduced,"Angebotspreis im Warenkorb");
+        Accept(v.Checkout(today));v=Reload(v);
+        Check(v.F.Money==money-today.Cost&&v.S.Retail!.Capital==capital+today.Cost&&v.S.Retail.Shelves["compost"].Income==reduced&&
+              v.PendingPurchase!.Lines[0]==new ReceiptLine("compost",2,reduced)&&v.S.Retail.LastSlip!.Lines[0].Price==reduced,"zum Angebotspreis bezahlt");
+        // A receipt carries the list price or one of the offer steps, nothing in between.
+        Invalid(v,x=>x.S.Retail!.Order!.Lines[0]=x.S.Retail.Order.Lines[0] with{Price=Euro.Round(list*.88m)});
+        Invalid(v,x=>x.S.Retail!.Order!.Lines[0]=x.S.Retail.Order.Lines[0] with{Price=Euro.Round(list*.70m)});
+        Invalid(v,x=>x.S.Retail!.LastSlip!.Lines[0]=x.S.Retail.LastSlip.Lines[0] with{Price=Euro.Round(list*.88m)});
+        Invalid(v,x=>x.S.Retail!.Shelves["compost"].Income=Euro.Round(list*.60m));
+        // The offer ends, the paid order waits at the market. Receipt and ledger stay valid.
+        while(v.F.Day<=deal15.Until)Accept(v.Finish());
+        v=Reload(v);
+        var late=v.QuoteBasket([new("compost",2)]);
+        Check(v.Bargains.Count==0&&v.Off("compost")==0&&v.ShelfPrice("compost",2)==list&&late.Block=="Erst die bezahlte Bestellung abholen."&&late.Cost==list&&
+              v.PendingPurchase!.Lines[0].Price==reduced&&v.SupplyBoard().Single(r=>r.Supplier.Key=="land") is {Deal:null,Status:"liefert über Nacht"},"nach dem Angebot");
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);
+        Check(v.PendingPurchase==null&&v.InStore("compost")==2&&v.S.Retail!.LastSlip!.Lines[0].Price==reduced,"Abholung nach dem Angebot");
+        // Offer days of the seed house: the quantity discount stays, the offer comes on top. Paid at the till in the hall.
+        var seedDays=Enumerable.Range(1,40).Select(v.OfferOfWindow).First(o=>o?.Supplier.Key=="saat"&&o.From>v.F.Day)!;
+        while(v.F.Day<seedDays.From)Accept(v.Finish());
+        v=Reload(v);
+        string bulk=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Großpackungen).Key;
+        decimal five=v.ListPrice("pea",5),fiveNow=Euro.Round(five*(100-seedDays.Percent)/100);
+        Check(five<5*v.ListPrice("pea",1)&&v.ShelfPrice("pea",5)==fiveNow&&fiveNow<five&&v.Off(bulk)==seedDays.Percent&&v.Off("compost")==0&&
+              v.ShelfPrice(bulk,1)==Euro.Round(v.ListPrice(bulk,1)*(100-seedDays.Percent)/100),"Mengenrabatt und Angebot");
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));Accept(v.FetchItem("pea",5));Drain(v);
+        Walk(v,v.Hall.Checkout);
+        var bill=v.TillQuote();
+        Check(v.F.Minutes<Valley.VillageShoppingTimes[0]&&bill.Block==""&&bill.Lines.Single()==new ReceiptLine("pea",5,fiveNow),"Angebotspreis an der Kasse");
+        Accept(v.PayAtTill(bill));v=Reload(v);
+        Check(v.PendingPurchase!.Lines.Single().Price==fiveNow,"Beleg der Kasse");
+        // A household takes the offer too and pays today's price from its own purse.
+        var village=Valley.Create(263);village.F.Options.Length=7;
+        // Households only shop once the farm has used the market: a saved list opens the ledger.
+        Accept(village.SaveBasket([new("compost",1)]));
+        while(village.F.Day<deal15.From)Accept(village.Finish());
+        (int Slot,int Who,string Key) visit=(-1,-1,"");
+        for(;village.F.Day<=deal15.Until&&visit.Slot<0;){
+            for(int slot=0;slot<Valley.VillageShoppingTimes.Length&&visit.Slot<0;slot++){
+                var (who,wanted)=village.VillageVisit(slot);
+                if(who>=0&&wanted.Length>0&&village.Off(wanted[0])>0&&village.OnShelf(wanted[0])>0)visit=(slot,who,wanted[0]);
+            }
+            if(visit.Slot<0)Accept(village.Finish());
+        }
+        Check(visit.Slot>=0,"kein Haushalt greift zum Angebot");
+        village=Reload(village);
+        var buyer=village.S.People[visit.Who];
+        decimal purse=buyer.Wallet,takings=village.VillageTakings,pack=village.ShelfPrice(visit.Key,1);
+        int had=village.VillageBought(visit.Key);
+        village.F.Minutes=Valley.VillageShoppingTimes[visit.Slot]-.5;
+        Wait(village,()=>village.VillageBought(visit.Key)==had+1);
+        village=Reload(village);
+        decimal paid=purse-village.S.People[visit.Who].Wallet;
+        Check(pack<village.ListPrice(visit.Key,1)&&paid>=pack&&village.VillageTakings-takings==paid&&
+              village.S.Retail!.Shelves[visit.Key].VillageIncome<village.ListPrice(visit.Key,1)*village.S.Retail.Shelves[visit.Key].Village,"Haushalt zahlt den Angebotspreis");
+        // Offer days and a clearance of the same nursery meet: each department once, with the larger reduction.
+        var both=Valley.Create(263);both.F.Options.Length=7;
+        Accept(both.SaveBasket([new("compost",1)]));
+        int meet=Enumerable.Range(1,700).First(day=>both.BargainsOn(day) is {Count:2} pair&&pair[0].Supplier==pair[1].Supplier&&pair[0].Kinds.Intersect(pair[1].Kinds).Any());
+        var small=both.BargainsOn(meet).Single(b=>!b.Clearance);
+        var sale=both.BargainsOn(meet).Single(b=>b.Clearance);
+        string plant=Valley.RangeGoods.Values.First(p=>p.Kind==sale.Kinds.First()).Key;
+        while(both.F.Day<meet-1)Accept(both.Finish());
+        both.Observe();Accept(both.Finish());both.Observe();
+        Check(both.Notices.First(n=>n.Path=="supplies") is {} last&&last.Day==sale.From&&last.Text==
+              $"Saisonschluss bis Tag {sale.Until} · {sale.Supplier.The} gibt {Valley.ClearancePercent} % auf {sale.Range}. Im {Data.Book.Seasons[Season(both,sale.Until+1)]} sind sie nicht im Sortiment.","Saisonschluss im Marktpostfach");
+        both=Reload(both);
+        Check(small.Percent<sale.Percent&&both.Bargains.Count==2&&both.BargainFor(plant)==sale&&both.Off(plant)==Valley.ClearancePercent&&
+              both.OfferNote(plant)==$"Saisonschluss bis Tag {sale.Until}"&&both.ShelfPrice(plant,1)==Euro.Round(both.ListPrice(plant,1)*.75m)&&
+              both.BargainBoard().Count(line=>line.StartsWith(sale.Supplier.Name,StringComparison.Ordinal))==(small.Kinds.Except(sale.Kinds).Any()?2:1)&&
+              both.SupplyBoard().Single(r=>r.Supplier==sale.Supplier) is {Deal:{Clearance:true}} shown&&shown.Status==$"Saisonschluss {Valley.ClearancePercent} %",
+              "Saisonschluss vor Angebot");
+        while(both.F.Day<=sale.Until)Accept(both.Finish());
+        Check(!both.InSeason(plant)&&both.Off(plant)==0&&both.Bargains.All(b=>!b.Clearance),"nach dem Saisonschluss außerhalb der Saison");
+        Console.WriteLine($"OK ANGEBOTE · {windows} Angebotsfenster in sechs Kalendern, Saisonschluss von Baumschule und Staudengärtnerei · {percent} % auf Kompost von Tag {deal15.From} bis {deal15.Until}, alter Preis an der Kasse abgewiesen, Beleg nach dem Angebot gültig · Mengenrabatt und {seedDays.Percent} % auf Saat an der Kasse · {village.S.People[visit.Who].Name} zahlt den Angebotspreis · an Tag {meet} gilt {sale.Percent} % Saisonschluss vor {small.Percent} % Angebot");
+    }
     static void MixedBasket(){
         var v=Valley.Create(263);
         string[] jars=Valley.RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Küche).Select(p=>p.Key).Take(2).ToArray();
@@ -706,12 +861,14 @@ static class HallTests
             Check(tours++<all.Length,"Markttour macht keinen Fortschritt");
             Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));
             var tour=v.PlanShopping(split:true);
-            int open=v.S.Retail.List.Count;
+            int open=v.S.Retail.List.Count,planned=v.F.Day;
             Check(tour.Block==""&&tour.Picks.Length>0&&tour.Left+tour.Picks.Length==open&&
                 tour.Receipt.Grams<=180000&&tour.Receipt.Millilitres<=300000,"großer Rundgang "+tour.Block);
             Accept(v.StartShopping(tour));v.Advance(.4);v=Reload(v);Drain(v);
             var receipt=v.TillQuote();
-            Check(receipt.Lines.SequenceEqual(tour.Receipt.Lines)&&receipt.Lines.All(l=>paid.Add(l.Key)),"Kasse oder doppelte Ware");
+            // A round that ends after midnight pays the prices of the new day: offer days may begin or end.
+            Check(receipt.Lines.Select(l=>(l.Key,l.Units)).SequenceEqual(tour.Receipt.Lines.Select(l=>(l.Key,l.Units)))&&
+                (v.F.Day!=planned||receipt.Lines.SequenceEqual(tour.Receipt.Lines))&&receipt.Lines.All(l=>paid.Add(l.Key)),"Kasse oder doppelte Ware");
             decimal cash=v.F.Money;Accept(v.PayAtTill(receipt));
             Check(v.F.Money==cash-receipt.Cost&&v.S.Retail!.List.Count==tour.Left,"Rest oder Geldfluss");
             total+=receipt.Cost;

@@ -16,7 +16,11 @@ public sealed record Inbound(string Key,int Units,int Due);
 public sealed record Shortage(Supplier Supplier,int From,int Until);
 // What a rack can expect. Next is the morning of the earliest delivery, 0 when nothing is missing.
 public sealed record SupplyOutlook(Supplier Supplier,int OnOrder,int Next,int Units,Shortage? Gap,bool Snow);
-public sealed record SupplyRow(Supplier Supplier,int OnOrder,int Next,Shortage? Gap,bool Snow,string Status);
+public sealed record SupplyRow(Supplier Supplier,int OnOrder,int Next,Shortage? Gap,bool Snow,string Status)
+{
+    // Offer days or a clearance of this supplier, running today or starting tomorrow (Bargains.cs).
+    public Bargain? Deal {get;init;}
+}
 
 public sealed partial class Valley
 {
@@ -109,9 +113,12 @@ public sealed partial class Valley
             var own=racks.Where(o=>o.Supplier==from).ToArray();
             var gap=ahead!=null&&ahead.Supplier==from&&ahead.From<=F.Day+2?ahead:null;
             bool snow=own.Any(o=>o.Snow);
+            var deal=Bargains.Where(b=>b.Supplier==from).MaxBy(b=>b.Percent)??BargainsAhead.FirstOrDefault(b=>b.Supplier==from);
             string status=gap!=null&&gap.From<=F.Day?$"Engpass bis Tag {gap.Until}":gap!=null?$"Engpass ab Tag {gap.From}":
-                snow?"Schnee · einen Tag später":from.Days==1?"liefert über Nacht":$"liefert in {from.Days} Tagen";
-            yield return new(from,own.Sum(o=>o.OnOrder),own.Length==0?0:own.Min(o=>o.Next),gap,snow,status);
+                snow?"Schnee · einen Tag später":deal!=null&&deal.From>F.Day?deal.Clearance?"Saisonschluss ab morgen":"Angebot ab morgen":
+                deal!=null?$"{(deal.Clearance?"Saisonschluss":"Angebot")} {deal.Percent} %":
+                from.Days==1?"liefert über Nacht":$"liefert in {from.Days} Tagen";
+            yield return new(from,own.Sum(o=>o.OnOrder),own.Length==0?0:own.Min(o=>o.Next),gap,snow,status){Deal=deal};
         }
     }
     // The loads on the road with the morning they are expected, earliest first.
@@ -146,7 +153,7 @@ public sealed partial class Valley
             if(load.Due>F.Day){waiting.Add(load);continue;}
             if(snow){waiting.Add(load with{Due=F.Day+1});continue;}
             if(gap!=null&&gap.Supplier==SupplierOf(load.Key)){waiting.Add(load with{Due=gap.Until+1});continue;}
-            decimal wholesale=Euro.Round(ShelfPrice(load.Key,1)*.65m);
+            decimal wholesale=Euro.Round(ListPrice(load.Key,1)*.65m);
             if(wholesale<=0)continue;
             // The retailer pays on delivery. What the till cannot cover goes back and is ordered again.
             int units=(int)Math.Min(load.Units,decimal.Floor(shop.Capital/wholesale));
