@@ -65,6 +65,7 @@ public sealed partial class Valley
     Stop Routine(Agent a){
         int i=a.Id-2;
         var home=new Stop(Residence(a.Id).Door,"Zu Hause");
+        if(GuestOf(a.Id) is {} guest)return GuestStop(a,guest);
         if(a.Shopping!=null)return home;
         if(F.Minutes<360||F.Minutes>=1220)return home;
         var day=Mix(S.Seed,unchecked(1009*F.Day+a.Id));
@@ -101,9 +102,9 @@ public sealed partial class Valley
     // A greeting is possible only when both neighbours have actually arrived.
     // Sales and walking take priority. There are no simulated sales or wages for a chat.
     public Agent? Companion(Agent a){
-        if(a.Id<2||a.Shopping!=null||a.Next!=null||a.Jobs.Count!=0||Indoors(a))return null;
+        if(a.Id<2||a.Shopping!=null||a.Next!=null||a.Jobs.Count!=0||Indoors(a)||GuestOf(a.Id)!=null)return null;
         var other=S.People[a.Id^1];
-        if(other.Shopping!=null||other.Next!=null||other.Jobs.Count!=0||Indoors(other))return null;
+        if(other.Shopping!=null||other.Next!=null||other.Jobs.Count!=0||Indoors(other)||GuestOf(other.Id)!=null)return null;
         var dist=(a.X-other.X)*(a.X-other.X)+(a.Z-other.Z)*(a.Z-other.Z);
         return dist is >=1 and <=4?other:null;
     }
@@ -111,6 +112,10 @@ public sealed partial class Valley
         if(a.Id<2)throw new ArgumentException("Kein Dorfhaushalt.",nameof(a));
         if(a.Jobs.FirstOrDefault()?.Tool=="meet")return a.Next==null&&a.At==a.Jobs[0].Goal?"Bei der Übergabe":"Zur Abholung";
         if(Indoors(a))return "Zu Hause";
+        if(GuestOf(a.Id) is {} guest){
+            var spot=GuestStop(a,guest);
+            return guest.Leaving||a.Next==null&&a.At==spot.At?spot.Reason:guest.Paying?"Zur Kasse":"Zum Regal im Fachmarkt";
+        }
         if(a.Shopping!=null)return "Mit Einkauf heim";
         var stop=Routine(a);
         if(a.Next!=null||a.At!=stop.At)return stop.At==Residence(a.Id).Door?"Auf dem Heimweg":"Unterwegs";

@@ -50,7 +50,39 @@ internal static class TradeLinkTests
         Console.WriteLine("OK STAMMGEBOT · 9 tägliche Verkäufe, Tagesware, Vertrauen und Treue am Stand und an der Haustür, abweichende Zusage abgewiesen, Absage ohne Buchung");
     }
 
+    static void MarketHandover(){
+        var v=Valley.Create(263);
+        v.F.Money=350;
+        var (person,wanted)=v.VillageVisit(0);
+        string key=wanted.Single();
+        Check(v.Build("stand",new(0,5)).Ok&&v.SaveBasket([new(key,1)]).Ok,"Fachmarkt aktivieren");
+        int stand=v.S.Sites.Single(x=>x.Kind=="stand").Id;
+        Stock(v,"radish",1);
+        int packs=v.OnShelf(key);
+        v.F.Minutes=629.5;
+        for(int i=0;i<12000&&v.TillPlace(person)<0;i++)v.Advance(.05);
+        Check(v.TillPlace(person)>=0&&v.OnShelf(key)==packs-1&&v.VillageHeld(key)==1,"Korb an der Kasse");
+        decimal budget=v.S.People[person].Wallet,cash=v.F.Money;
+        foreach(bool door in new[]{false,true}){
+            var x=Reload(v);
+            var offer=x.PersonalOffer(stand,"radish",1,1,false,.50m,person)!;
+            var run=x.PlanFreight(new(0,Valley.Village,1,Mask:1<<(person-2)));
+            Check(offer!=null&&run.CanStart,"Beide Wege verfügbar");
+            Check(!x.Ship(offer! with{Price=99}).Ok&&x.TillPlace(person)>=0&&x.VillageHeld(key)==1,"Ungültiges Angebot lässt Korb bestehen");
+            Check(door?x.Send(run).Ok:x.Ship(offer!).Ok,"Auftrag annehmen");
+            Check(x.TillPlace(person)<0&&x.GuestOf(person)==null&&x.OnShelf(key)==packs&&x.VillageHeld(key)==0,
+                "Hofauftrag gibt Kassenplatz und Packung im selben Schritt frei");
+            x=Reload(x);
+            Drain(x);
+            decimal price=door?run.Lines.Single().Value:.50m;
+            Check(x.S.People[person].Wallet==budget-price&&x.F.Money==cash+price&&x.VillageTakings==0&&x.OnShelf(key)==packs,
+                "Einmal zahlen, kein Kassenumsatz");
+        }
+        Console.WriteLine("OK KASSENWECHSEL · Hofstand und Haustür geben Kassenplatz und Packung sofort frei, ungültiges Angebot bleibt folgenlos, nach Laden nur ein Umsatz");
+    }
+
     public static void Run(){
+        MarketHandover();
         RepeatCustomer();
         var v=Valley.Create(263);
         v.F.Money=200;

@@ -190,8 +190,7 @@ public sealed partial class Valley
         var courier=S.People[f.Actor];
         foreach(int id in f.Lines.Select(x=>x.Person).Where(i=>i>0).Distinct()){
             var a=S.People[id];var dest=Residence(id);
-            a.Rest=0;a.Jobs.Clear();a.Road.Clear();
-            a.Jobs.Add(new("meet",Counter(dest),dest.Id));
+            ArrangeHandover(a,new("meet",Counter(dest),dest.Id));
         }
         if(c.Staff)S.Trips++;
         courier.Jobs.Add(FreightJob(f));Revision++;

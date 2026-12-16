@@ -120,6 +120,15 @@ public partial class Person
             for(int i=0;i<count;i++)contents[n++]="pack."+line.Key;
         FillBaskets(n);
     }
+    // A household carries the packs it took from the racks of the garden centre.
+    internal void MarketBasket(IReadOnlyList<string> packs){
+        string kind="hall."+string.Join('+',packs);
+        basketScale=1;
+        if(loadedKind==kind&&loadedUnits==packs.Count)return;
+        loadedKind=kind;parcelOrder=null;
+        for(int i=0;i<packs.Count;i++)contents[i]="pack."+packs[i];
+        FillBaskets(packs.Count);
+    }
     static void PackageShape(Skin batch,string good,int i){
         var kind=Valley.RangeGoods[good[5..]].Kind;
         float x=(i%3-1)*87,z=(i/3%2-.5f)*86,y=10+(i/6)*120;
