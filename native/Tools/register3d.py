@@ -37,6 +37,10 @@ EVIDENCE.update(Chronikkern='Hofchronik im Linux-Kern',Chronikspiel='Linux-Clien
 LOG.update(Einstiegkern='Einstieg-Linux',Einstiegspiel='Einstieg-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
 EVIDENCE.update(Einstiegkern='Erster Verkauf im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
+# Direct actions at objects: catalogue in the core, world menu, markers and the break in the client.
+LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
+PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
+EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
 # Bloom Intelligence with eight modules: the core run and the client run share their own Linux log.
 LOG.update(KIkern='KI-Linux',KIspiel='KI-Linux')
 PROBE_TYPES.update(KIkern='Kern',KIspiel='Spiel')

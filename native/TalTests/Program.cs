@@ -32,6 +32,7 @@ if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]))
 if(args.Contains("--flora")){BotanyTests.Run();return;}
 if(args.Contains("--pond")){FishingTests.Run();return;}
 if(args.Contains("--start")){StartTests.Run();return;}
+if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}
 CounselTests.Run();
 PrecisionTests.Run();
 FinanceTests.Run();
@@ -81,3 +82,4 @@ DispatchTests.Run();
 RouteTrials.Run();
 FishingTests.Run();
 ChronicleTests.Run();
+WorldActionTests.Run();

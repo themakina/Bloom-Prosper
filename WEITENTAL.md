@@ -59,6 +59,7 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 | **F1** | Hilfe zum aktuellen Menü öffnen |
 | **Strg + K** | Begriffe, Gegenstände und Aktionen suchen |
 | **F8**, dann **Eingabe** | Eine gesperrte Aktion auswählen und den Grund lesen |
+| **Rechtsklick** | Ein Objekt direkt bedienen. In Entwicklung auf main zeigt das Menü [alle Handgriffe mit Dauer und Sperrgrund](docs/Weitental2/SPIELTIPPS.md#handgriffe-am-objekt) |
 | **K** | Den Betrieb überblicken und zu Gebäuden springen |
 | **M** und **J** | Handel oder Hofbuch öffnen |
 | **B** | Gebäude und [Gartenterrasse](docs/Weitental2/SPIELTIPPS.md#eine-terrasse-anlegen) planen |

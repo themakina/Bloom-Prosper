@@ -22,6 +22,7 @@
 - Das Hofbuch führt jetzt eine **Hofchronik**. 67 Auszeichnungen in 18 Wertungen halten fest, was dein Hof erreicht hat, von der ersten Ernte bis zum voll ausgebauten Betrieb. Jede bringt Ansehen, und mit dem Ansehen steigt dein Hof über sechs Ränge. Nach jedem Hofjahr entsteht eine Jahresseite mit Ernte, Verkauf und Ergebnis. Ältere Spielstände erhalten ihre Chronik beim Laden. [Wofür lohnt sich das Weiterspielen?](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden)
 - Haushalte, die regelmäßig bei dir kaufen, werden zu Stammkunden. Je Stufe bieten sie am Hofstand 2 Prozentpunkte mehr und zahlen an der Haustür 2 Prozentpunkte mehr. Nach einer langen Pause ruht der Status, bis der Haushalt wieder kauft. [Wie werden Haushalte zu Stammkunden?](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden)
 - Im Pflanzenbuch, Hofatlas und Fachmarkt lassen sich Produkte drehen, vergrößern, merken und vergleichen. Neue Hinweise können direkt zum passenden Ziel führen.
+- Ein Rechtsklick auf ein eigenes Beet, den Brunnen, einen Apfelbaum, den Hühnerstall oder die Terrasse zeigt alle Handgriffe, die dort gerade möglich sind. Jede Zeile nennt Dauer, Weg und Kosten. Gesperrte Handgriffe nennen den Grund. Mit dem Werkzeug Auswahl lassen sich die Marken über Apfelbaum, Hühnerstall und Einkochküche und die Figuren selbst anklicken. Auf der Terrasse setzt sich deine Figur für eine Pause an den Tisch. [Objekte direkt bedienen](docs/Weitental2/SPIELTIPPS.md#handgriffe-am-objekt)
 
 ## 0.2.0.30 · Vom ersten Blatt zur Frucht
 

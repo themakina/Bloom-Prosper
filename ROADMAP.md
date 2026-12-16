@@ -13,6 +13,10 @@ Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist 
 
 Bei Pflanzenrat, Sitzplatzwahl und Morgenrunde die Bedienung mit und ohne eingerichtetes Modell vergleichen. Finden Spieler **Heute fortsetzen** nach einer Lieferung? Erkennen sie bei einem eingezäunten Sitzplatz den Weg zum Eingang und die Kosten vor dem Bau?
 
+## Was lässt sich in der Welt direkt bedienen?
+
+In Entwicklung auf main zeigt ein [Rechtsklick auf ein eigenes Objekt](docs/Weitental2/SPIELTIPPS.md#handgriffe-am-objekt) alle Handgriffe mit Dauer, Weg und Sperrgrund. Marken und Figuren lassen sich anklicken, und auf der Terrasse macht die Figur Pause. Als Nächstes sollen Lüftung und Tür des Gewächshauses, Tore und einzelne Möbel eigene Handgriffe erhalten. Geplante Arbeiten sollen am Objekt selbst zu sehen sein, bevor die Figur dort ankommt.
+
 ## Wie kann das Dorf lebendiger werden?
 
 Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) und am Hofstand verhandeln. Das geht auch ohne Sprachmodell. In Entwicklung auf main kaufen die Haushalte zusätzlich im Fachmarkt ein. Sie gehen sichtbar durch die Halle, stellen sich an der Kasse an und bezahlen aus ihrem Einkaufsetat. Das Pflanzensortiment folgt der Jahreszeit. Als Nächstes sollen Lieferzeiten und Lieferengpässe den Einkauf beeinflussen. Weitere Ziele sind längerfristige Pläne für die Haushalte, mehr jahreszeitliche Anlässe und eigenständig wirtschaftende Nachbarbetriebe. Diese Betriebe sind noch nicht spielbar.
