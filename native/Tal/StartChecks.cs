@@ -160,6 +160,8 @@ public partial class Main
             var box=Ui.PointerBounds;
             string name=aim.Kind switch{Hud.AimKind.Control=>aim.Label,Hud.AimKind.Bed=>"Beet",_=>"Wiese"};
             Must(box.HasArea()&&aim.Caption!="","Ziel ohne Lage · "+name);
+            // Die Schaltfläche trägt dieselbe Aufmerksamkeitsmarke wie in jedem anderen Fenster.
+            if(aim.Kind==Hud.AimKind.Control&&Ui.HasAction(aim.Label))Must((Ui.ModeOf(aim.Label)&FaceMode.Attention)!=0,"Markierte Schaltfläche ohne Aufmerksamkeitsmarke · "+name);
             if(aim.Kind==Hud.AimKind.Control)Must(Ui.Click(box.GetCenter()),"Markierte Schaltfläche reagiert nicht · "+name);
             else Tap(box.GetCenter());
             clicks++;path.Add(name);kinds.Add(aim.Kind);
@@ -251,6 +253,7 @@ public partial class Main
             string name=aim.Kind switch{Hud.AimKind.Control=>aim.Label,Hud.AimKind.Bed=>"Beet",_=>"Wiese"};
             Must(aim.Caption!="","Ziel ohne Beschriftung · "+name);
             decimal cash=V.F.Money;
+            if(aim.Kind==Hud.AimKind.Control&&Ui.HasAction(aim.Label))Must((Ui.ModeOf(aim.Label)&FaceMode.Attention)!=0,"Markierte Schaltfläche ohne Aufmerksamkeitsmarke · "+name);
             if(aim.Kind==Hud.AimKind.Control)Must(Ui.Click(box.GetCenter()),"Markierte Schaltfläche reagiert nicht · "+name);
             else Tap(box.GetCenter());
             clicks++;

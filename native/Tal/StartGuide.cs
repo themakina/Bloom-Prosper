@@ -246,13 +246,6 @@ public partial class Hud
         Box(x,y,w,h,Ochre,12,true);
         T(text,x+12,y+h/2,w-24,size,Ink,true);
     }
-    void PointAt(Rect2 r,string caption,bool below){
-        float wave=Wave;
-        if(!StylePrefs.Still)Frame(r.Grow(3+6*wave),new Color(Ochre,Mathf.Round((1-wave)*6)/6*.7f),14,3);
-        Frame(r.Grow(2),Ochre,12,3);
-        Bubble(r,caption,below);
-    }
-
     // Schaltflächen sind erst am Ende des Bildes bekannt. Darum liegt ihr Zeiger ganz oben.
     void StartPointer(){
         aimPulse=(aimPulse+elapsed)%1000;
@@ -270,7 +263,11 @@ public partial class Hud
             return;
         }
         aimBounds=hits[at].rect;
-        PointAt(aimBounds,caption,aim.Below&&caption==aim.Caption);
+        // Die Schaltfläche trägt die gemeinsame Aufmerksamkeitsmarke aller Fenster, hier kommt nur die Sprechblase dazu.
+        // Das Schließen-Kreuz gibt es in manchen Bildern mehrfach. Darum bekommt dort nur dieses eine den Ring.
+        if(hits[at].label==aim.Label)Attend(aim.Label);
+        else Ring(aimBounds.Grow(3),Botanical.Brass,12,2);
+        Bubble(aimBounds,caption,aim.Below&&caption==aim.Caption);
     }
 
     void WelcomeCard(){
