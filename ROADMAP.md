@@ -31,6 +31,10 @@ In Entwicklung auf main führt das Hofbuch eine [Hofchronik](docs/Weitental2/SPI
 
 In Entwicklung auf main lassen sich aus Erbse und Buschbohne [eigene Sorten züchten](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte): mit Saatposten, Kreuzung am Blühtag, Stammbaum und Sortenname. Als Nächstes soll der Geschmack einer Sorte den Preis und die Wünsche der Haushalte beeinflussen, und Linien, Kreuzungen und Hofsorten sollen als Wertungen in der Hofchronik zählen. Danach folgen weitere Kulturen, ein Sortenversuch mit Kontrollbeet und der Tausch eigener Sorten im Dorf.
 
+## Was verdient der Hof wirklich?
+
+In Entwicklung auf main rechnet die [Betriebsrechnung im Hofbuch](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof) aus den tatsächlichen Buchungen vor, was jedes Erzeugnis gekostet und eingebracht hat. Dazu kommen Ergebnisrechnung, Bilanz und Anlagen mit Abschreibung. Als Nächstes folgen freiwillige Regeln für Verschleiß und Instandhaltung, Versicherungen gegen Ernte- und Lagerschäden, eine Vorschau auf Ergebnis und Kasse der nächsten Tage und die Betriebsaufgabe bei dauerhafter Zahlungsunfähigkeit. Ohne diese Regeln bleibt der Hof wie bisher. Danach sollen die Budgets der Haushalte und ihre Nachfrage sichtbar werden, Nachbarbetriebe um Kunden und Preise konkurrieren, Lieferverträge feste Mengen und Preise sichern und der Geschmack eigener Sorten in den Preis eingehen. Diese Teile sind noch nicht spielbar.
+
 ## Welche Wirkungsketten kommen als Nächstes?
 
 In Entwicklung auf main löst eine [Trockenperiode](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet) eine Kette aus zwölf Gliedern aus, vom sinkenden Brunnen über Ernte und Preise bis zu den Geschäftsbeziehungen. Als Nächstes sollen weitere Auslöser dieselbe Darstellung im Hofbuch nutzen:

@@ -272,7 +272,7 @@ public sealed partial class Valley
             !checkedPlan.Walk.SequenceEqual(plan.Walk))
             return Result.No("Die Planung ist nicht mehr verfügbar. Erneut prüfen.");
         // As with BuildLine, pay once and install the checked group with one navigation update.
-        Pay(ConstructionAccount,checkedPlan.Price);
+        Pay(ConstructionAccount,checkedPlan.Price,"seat");
         if((checkedPlan.Key is "light" or "litpath")&&checkedPlan.Lamps>0)S.Retail!.Installed++;
         S.Sites.AddRange(checkedPlan.Parts);F.Next+=checkedPlan.Parts.Count;
         Rebuild(roads);

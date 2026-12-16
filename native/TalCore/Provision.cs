@@ -197,6 +197,7 @@ public sealed partial class Valley
         if(!SameManifest(q,quote))return No("Bestellung hat sich geändert. Angebot erneut prüfen.");
         var shop=Retail();
         Pay("Fachmarkt",q.Cost);
+        KeepPurchase(q.Lines);
         shop.Capital+=q.Cost;
         foreach(var l in q.Lines){
             if(!shop.Shelves.TryGetValue(l.Key,out var stock))shop.Shelves[l.Key]=stock=new();

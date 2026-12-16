@@ -323,7 +323,7 @@ public partial class Main
                     Open("");yield return 0;
                 }
                 // Unterseiten des Hofbuchs, der Hilfe und des Spielmenüs über ihre Verweise.
-                foreach(var (window,link) in new[]{("ledger","Hofchronik"),("ledger","Hofkasse"),("ledger","Zeitvergleich"),("ledger","Beetvergleich"),("ledger","Wirkungskette"),
+                foreach(var (window,link) in new[]{("ledger","Hofchronik"),("ledger","Hofkasse"),("ledger","Zeitvergleich"),("ledger","Beetvergleich"),("ledger","Wirkungskette"),("ledger","Betrieb"),
                     ("options","Bloom Intelligence"),("options","Ton und Musik"),("help","Möglichkeiten am Hof")}){
                     Open(window);yield return 0;yield return 0;
                     if(Ui.HasAction(link)){

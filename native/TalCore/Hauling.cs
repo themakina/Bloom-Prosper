@@ -62,7 +62,7 @@ public sealed partial class Valley
         if(HasBarrow)return No("Du hast bereits eine Schubkarre.");
         if(Busy||Player.Next!=null)return No("Beende zuerst den laufenden Auftrag.");
         if(F.Money<BarrowPrice)return No($"Es fehlen {Euro.Show(BarrowPrice-F.Money)} für die Schubkarre.");
-        Pay("Ausrüstung",BarrowPrice);
+        Pay("Ausrüstung",BarrowPrice,"barrow");
         S.Barrow=true;Revision++;
         return Yes($"Schubkarre   ·   bis zu 24 Stück je Weg   ·   −{Euro.Show(BarrowPrice)}");
     }
