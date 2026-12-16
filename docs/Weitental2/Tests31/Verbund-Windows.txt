@@ -1,0 +1,126 @@
+Bloom & Prosper 0.2.0.31 · 16.12.2026 · Windows x64 · .NET SDK 8.0.428 · Godot 4.5.1 Mono
+Spielcode a1a9cb7f2cf89fcce5c8727a061b1d87681f214c8a8676e0fa23291944012822
+Ausführung aus 40749b223a7b48a85c355f543ce97e6a8b76913cf3eb1a1a381beaa478377b3e mit identischem Verzeichnis native.
+Der Baum entspricht dem abgeglichenen Integrationsstand 45cf281d57d346aafd59b90a3f17fd619696846bf8c4193f963d57b673909aaa aus PR #7.
+Gezielte automatische Prüfung des Entwicklungsstands. Kein öffentlicher Download und keine persönliche Abnahme.
+KI über vorgegebene Antworten, Fehlerfälle und Regeln ohne geladene Modellgewichte.
+
+Tal.Tests.dll · Release · Konsolenausgabe in UTF-8 übertragen, Eurozeichen und Pfeile wiederhergestellt.
+
+--chain
+OK WIRKUNGSKETTE · 12 Glieder in Reihenfolge · 12 trockene Tage, Dürre und Erholung · Brunnen bis 54 l · 2.70 € Wasserlieferung · Angebot bis -26 % · Tomate 1 statt 2 Stück, Güte B statt A · Vertrauen -4/-4/-4/-4 · Vergleichshof ohne Regel unverändert
+OK WIRKUNGSKETTE JAHRE · 2 Startwerte × 4 Regelstufen × 2 Spieljahre · 896 Tage · 125 Speicherproben · Erholung nach höchstens 14 Tagen · Aus 8 Trockenperioden, 2 Dürren, Brunnen ab 72 l, Angebot bis -0 %, 0 Stressnächte, 0 Stück Einbuße, 1359 Stück verkauft, 16942.69 € Erlös, 0.00 € Wasserlieferung, Vertrauen 0 bis +0 · Leicht 7 Trockenperioden, 2 Dürren, Brunnen ab 56 l, Angebot bis -18 %, 113 Stressnächte, 2 Stück Einbuße, 1330 Stück verkauft, 16733.64 € Erlös, 173.85 € Wasserlieferung, Vertrauen 0 bis +4 · Mittel 6 Trockenperioden, 2 Dürren, Brunnen ab 48 l, Angebot bis -30 %, 105 Stressnächte, 6 Stück Einbuße, 1350 Stück verkauft, 17293.43 € Erlös, 184.80 € Wasserlieferung, Vertrauen -5 bis +2 · Stark 6 Trockenperioden, 2 Dürren, Brunnen ab 33 l, Angebot bis -45 %, 140 Stressnächte, 17 Stück Einbuße, 1321 Stück verkauft, 17507.17 € Erlös, 436.35 € Wasserlieferung, Vertrauen -7 bis +8
+
+--verbund
+OK KASSENWECHSEL · Hofstand und Haustür geben Kassenplatz und Packung sofort frei, ungültiges Angebot bleibt folgenlos, nach Laden nur ein Umsatz
+OK STAMMGEBOT · 9 tägliche Verkäufe, Tagesware, Vertrauen und Treue am Stand und an der Haustür, abweichende Zusage abgewiesen, Absage ohne Buchung
+OK PREISVERBUND · 80 Gebote, 30 begrenzte Nachfrageaufschläge, Vertrauen -10 bis +10, Centgrenze, Etat, Konkurrenz und Gegenbuchung nach Laden
+
+--chronicle
+OK Auszeichnungskatalog · 67 Auszeichnungen in 18 Wertungen · 232 Punkte Ansehen · 6 Ränge · Höchststufen gegen Erzeugnisse, Flurkarte, Haushalte und Baupläne geprüft
+OK Erste Einträge · Ernte an Tag 3 und Verkauf an Tag 3 je einmal mit Tag und Beleg · 2 Meldungen · keine Gutschrift, keine Wiederholung nach dem Laden
+OK Meldungen und Zeitpunkt · stumm geschaltete Auszeichnungen bleiben eingetragen · Bau und Flurkauf ohne Arbeitsschritt am selben Tag · Rückbau nimmt nichts zurück
+OK Jahresseiten · Schaugarten von Tag 74 bis Tag 225 · 4 Seiten gegen unabhängige Tagessummen · 3 Ladeproben ohne zweite Meldung · Suche und Jahresfilter über 25 Einträge
+OK Ältere Spielstände · 10 Stände ab 0.2.0.6 erhalten ihre Chronik aus Hofbuch und Belegen · 20 Auszeichnungen nachgetragen · stiller Beginn, kein zweiter Nachtrag · 95 Nächte nach einem Beginn mit unstimmigen Altbüchern speicherbar
+OK Stammkunden · 32 Verkaufstage am Hofstand · Bekannt ab Tag 5, Stammkunde ab Tag 14, treu ab Tag 32 · Premium zählt doppelt · Treueanteil in Gebot und Haustürpreis nachgerechnet · Pause, Rückkehr und Absage
+OK Schutz der Chronik · 36 veränderte Spielstände abgewiesen · Auszeichnungen, Belege, Jahresseiten, Rekorde und Kundenbuch gegen Hofbuch und Belege
+
+--mind
+OK VERHANDLUNG · 2 Runden · 8,37 € · Reservierung, unterwegs laden, beide Geldbestände, Vorrat, Übergabe und Haushaltserinnerung
+OK BLOOM VALIDATION · Freigabegrenze, Regelwechsel, fremder Hof, Abbruch, Dublette, 18 Absagen, 12 Erinnerungen, Löschung und 3 defekte Zustände
+OK MODULREGISTER · 54 Bereiche, 45 Systeme, 37 Adapter, Ereignissperre, Intervall und Leserechte
+OK PFLEGEPLAN · 3 Wege · 15,7 m · 9,60 l · drei Beete, Aufträge, Laden und Verbrauch
+OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
+OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 1 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 9 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 104 ms · 8 Einträge je Vorauswahl
+OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
+OK TAGESNACHFRAGE · Erdbeere · Gebote 89,00 → 94,22 € · Standgrenze, Verkauf nach Laden, eine Modellrevision im laufenden Tag, Rückfall, Abschaltung und 2 defekte Zustände
+OK NACHBARBETRIEBE · 9 Lieferungen in 24 Tagen · Hof Lindenau · Möhre 19,90 → 17,99 € · Wetter und Anfragen unverändert, Laden, Ankündigung, Modellrevision, höchstens ein Ruhetag je Lieferung, Ruhe und 4 defekte Zustände
+OK VERKAUFSTOUR · 2 Wege · eigene Wahl, Reservierung, Laden, +37,21 € wie zugesagt, Abbruch, Ablaufware, Gewohnheit, Analyse und Abschaltung
+OK BEETPROGNOSE · 3 Beete · Nachtwert vor und nach der Pflege exakt getroffen · morgen Sonnig · Vorsorge einmalig, Laden, am Folgetag "Heute noch gießen", eigene Wahl und Abschaltung
+OK AUSSPRACHE · Abbruch, kein Fremdwissen, Beweis verlangt, verlässliche Lieferung zählt doppelt, Modell vertagt für den Haushalt, keine Buchung, Vergessen und 2 defekte Zustände
+OK PFLANZENSPRECHSTUNDE · 3 Befunde · Trockenstress · eigene Wahl, Auftrag über den Pflanzenrat, Laden, gesperrte Behandlung mit Grund, Feuchte 13 → 45 % und Abschaltung
+OK HOFRAT-AUSWAHL · 2 Hinweise · Wasser für Beet 184 · Auswahl ohne Buchung, Gewohnheit, Protokoll und Abschaltung
+OK ENTSCHEIDUNGSGEDÄCHTNIS · Mehrheit ab drei Entscheidungen, 8 Arten, 32 Entscheidungen, Laden, selektives Vergessen, Abschaltung, autonome Läufe ohne Lerneffekt und 3 defekte Zustände
+OK MODELLAUFTRÄGE · 7 neue Entscheidungen · eigener Auftrag je Aktion, größter Kontext 398 Byte im kleinsten Budget, keine Namen, geprüfte Antwort
+
+--brunnen
+OK TAGESMENGE · Teilmenge, Doppelklick, Etat, Fehlmenge, Wasserbuch, Regelwechsel mit Laden, kein zweiter Bezug, neuer Tag
+
+--breeding
+OK ZÜCHTUNG Erbgang · 4000 Nachkommen aus 40 Welten, Spaltung 7548:15350:7630, 184 Mutationen, reine Linien sortenecht, einheitliche F1, gleiche Eltern und Welt ergeben gleiche Kinder
+OK ZÜCHTUNG Saatgutbank · Handelssaat, erste Linie mit 2 Portionen, Herkunft, Postenwahl, Vormerkung, Storno, Aufbrauchen, Sorte der Erntecharge, 6 beschädigte Stände abgewiesen, Speichern und Laden in jedem Schritt
+OK ZÜCHTUNG Kreuzung · Blühtag, Artgrenze, gleiche Linie, Handelssaat als Elter, verblühter Auftrag, verworfene Kreuzung, F1 und F2 mit Stammbaum, 4 Linien, in gleicher Welt wiederholbar
+OK LINIENERTRAG · Sechs Stressnächte, zwei Linien, Mindesternte je ein Stück, tatsächlicher Verlust zwei und null, Herkunft nach Laden
+OK ZÜCHTUNG Merkmale · Ertrag 1/2/3 Stück, Dichtsaat 4, Einzelpflanze unverändert, Reife 3/4/5 Nächte, Nachreife 1/2/3, Chargen über der Abstandsprognose speicherbar
+OK ZÜCHTUNG Pflege · Saatgüte folgt dem Bestand, Anlagen bleiben, Belastung 14/23/32, Stresstage 4/2/1 bis zum Güteverlust, sortenechter Nachbau mit Speichern und Laden
+OK ZÜCHTUNG Zuchtbuch · Rang, Seltenheit, Sortenname ab 80 % Stabilität, Vorschlag "Reiche Butterbohne", Dublette, Länge, 239 → 121 Linien beim Aufräumen, volles Buch mit Sperrgrund
+OK ZÜCHTUNG Generationen · 6 Runden auf 4 Beeten, 18 Linien, 4 Kreuzungen, Generation 5, Stabilität 10 → 100 %, 52 Zwischenstände gespeichert und geladen
+
+--workforce
+OK PERSONAL Erste Schicht · Einstellung, Buchung, 22,32 € Lohn einmal, Gießkanne reserviert, Abbruch, Neuladen, 7 Arbeiten
+OK PERSONAL Ernte · Erntekiste 8 Stück mit 2 Wegen, Schubkarre 10 Stück mit 1 Weg, Ware erst am Haus verkäuflich, Schichtende mit Ladung, Neuladen gleich
+OK PERSONAL Schichtwechsel · begonnener Schritt endet, 3 Aufträge wieder offen, Enno übernimmt Gießkanne, 16 Arbeiten je einmal, 2 Lohnzettel
+OK PERSONAL Verträge · Wochenplan Voll- und Teilzeit, Lohnfortzahlung Krankheit und Urlaub, ungedeckter Lohn, Abfindung 47,04 €, Kündigung, Lohnsumme 181,92 €
+OK PERSONAL Fortbildung · Qualifikation vor Vergabe, Aufstieg nach 6 Arbeiten, 2 Kurse für 90 €, Spezialisierung +20 % Tempo, Lohnerhöhung, Prämie
+OK PERSONAL Übergabe · 4 eigene Aufträge unverändert an Tomke, Gießkanne wechselt geschlossen, Doppelziel und begonnener Schritt bleiben beim Spieler
+OK PERSONAL Zwei Wochen · 22 Schichten · 65 Arbeiten · 1 Abbrüche · 5 Übergaben · 5 vorzeitige Schichtenden · 11 Umbauten · 22 Lohnzettel · 250 Zwischenstände · Verlauf mit und ohne Laden gleich
+
+--centre
+OK ANBAU · 158 feste Regalorte und 372 zusätzliche Produkte in vier Drehungen
+OK MATERIALPLAN · 3.201 Budgets, Centgrenze, Teilkauf, Hauslager, offene Fahrt, Laden und Montage
+OK LERNFORTSCHRITT · alle Kurse, markierte Lücken, Wiederaufnahme, ungültige Daten, alter Umsatz und Wasserprobe mit Abbruch
+OK SAATBEDARF · 864 Vergleiche · 18 Kulturen, 4 Pflanzmuster, Rabatte, Packungen, Fracht, Reservierung
+OK RUNDGANG · Vorschau, Regalfolge, Manipulation, Abbruch, Restmenge, Teilladung, Wagenlimit, Rabatt, Kasse und Schuppen für 66 €
+OK MARKTNEUSTART · 12 Ladestände, zwei Wege, drei Beutel, ein Restposten, eine Zahlung
+OK SAISONSORTIMENT · Currykraut im Winter und Aronia im Sommer nicht im Regal · Obstbäume ganzjährig · bezahlte Ware und Wageninhalt bleiben · Rundgang meldet den Saisongrund
+OK DORFEINKAUF · Dill · Haushalt geht zum Regal, letzter Posten, Regalweg endet, Rundgang geht weiter, Wageninhalt geschützt, Kasse aus der Haushaltskasse, 80 € Rücklage, Tagesende, Nachschub am Morgen
+OK KASSENSCHLANGE · Leon und der Hof · Anstellen mit und ohne Ware, drei in der Reihe, Aufrücken, Abbruch ruft den Nächsten auf, Geduld endet nach 30 s, Bedienung am Band, jeder Zwischenstand geladen
+OK DORFALLTAG · 28 Tage · 28 Rundgänge · 29 Haushaltskäufe · 9 überholte Regalwege · 3-mal angestellt · 1-mal gab ein Haushalt das Warten auf · 1-mal schloss die Halle mit Kundschaft · jeder Zwischenstand gültig
+OK RESTLISTE · gesperrte Küche, nutzbare Saat, Teilzahlung, 24 Plätze für zwei Glasgrößen und acht offene Gläser
+OK MARKTLISTE · 158 unterschiedliche Artikel, 2 Rundgänge, 85 Handtransporte, je ein Verkauf und Wareneingang
+OK BEGRIFFE · 56 Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste
+OK WEGWEISER · 70 Anleitungen und Ziele · 23 Kurse · Profil, Pause, Neustart und ungültiger Fortschritt
+OK MARKTHALLE · 4 Ausrichtungen × 158 Regale · Hof, Schiebetür, Korb, Rückgabe, 13,50 €, Rampe, Entladung, Saat und Kompost
+OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung
+OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saatpack, Discovery · 70 Handtransporte
+OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
+
+Build-Weitental.ps1 -Gezielt · frische Arbeitskopie · check_package.py --compare
+OK ZIP · 202 Einträge · CRC · 278760162 Bytes
+OK Inhalt bytegleich mit Exportverzeichnis
+SHA256 765ee30b7f1faa764da0f7b5d580e28d1c5a8876bdd0954f571d578d76ec4bdc Bloom-Prosper-0.2.0.31-Windows-x64.zip
+
+Entpacktes Windows-Paket · Spieltest.ps1 -Grafik -Referenz29 · Exit 0 · Auszüge
+
+Spielbeginn · 127 Erfolgsmeldungen
+OK PAKETLAUFZEIT · CoreCLR, Kernbibliothek und Spiel aus Paketordner · .NET 8.0.34
+OK DOSIERUNG · 1.6 + 0,1 · Grenzwert · Entwurf · 2,3 + 2,2 l · Weltauftrag
+OK HOFKASSE · 24,00 € · Vorwarnung · Rückstand · Stundung · 6,48 € · Rückbau · 1,92 € Restkasse
+OK BRUNNENLIEFERUNG · Info am Brunnen, Dezimalgrenze, Prüfung, Abbruch, 2 l für 0,90 €, Rückkehr ohne Aktivierung der Wasserbilanz
+OK HILFE 3D · Kurseinstieg, F1, Zurück, Verweise, Sperrgrund, Handkorb, Hilfeprofil und Rückkehr
+OK MARKTHALLE 3D · Weg, Schiebetür, Dachschnitt, Regalprojektion, Korb, Rückgabe, Kasse, Rampe, Transport, Laden, Saat und Kompost
+OK GESPRÄCH 3D · Geräteauswahl, Freigabe, Rückkehr, Gegenangebot, Lieferung, Laden unterwegs, Haushalt, selektives Vergessen
+OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Kernentscheid am Morgen, 4 Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour 46,66 € nach Laden, Hofrat, Aussprache vertagt, Gewohnheit vergessen
+OK WIRKUNGSKETTE 3D · echtes Wetter ab Tag 2 · 7 trockene Tage, Trockenperiode · Hofbuch, Talbote, Hofpost, Hilfe und Regelseite · 12 Glieder gewählt · 6 l Lieferung für 2,70 € über die Schaltfläche · Regel Aus, Mittel, Stark und drei Vorgaben · Laden unverändert · 495 Bedienfelder ohne Überlagerung
+OK ANLEITUNGEN 3D · 70 Themen mit Voraussetzungen, Kosten, Wirkung und Alternative · unveränderter Hof
+OK SAATGUTBANK 3D · Saatmenü, Merkmale, Stammbaum, Historie, Kreuzen und Rückkehr · unveränderter Hof
+OK ERSTVERKAUF 3D · 15 Klicks nur auf markierte Ziele · Beete › Wiese › Beete anlegen › Saatgut › Beet › Gießen › Beet › Ausruhen › Ruhe beginnen › Ausruhen › Ruhe beginnen › Ernten › Beet › Handel › Zum Markt bringen · Erlös 11,26 € · 328 Bedienziele ohne Überlagerung · 7 ungelesene Meldungen · Begrüßung, freier Einstieg, Sperrgründe, Kurzinfos, erledigte Karten und Erfolgskarte
+OK WELTMARKE · Menükarte und Navigation decken die Marke ab, mit Werkzeug bleibt sie ein Schild · 6 Äpfel über die Marke am Baum gepflückt · Lager 0 → 6
+OK WINDKARTE · Navigation, Ortswind, lokale Pfeile (17 gedreht, 45 Wirbel, 4 Düsen), Höhenwerte, Pflanzenfeld, Feldwechsel, Vergleich, Lösen und Kartenversatz
+OK KLANGKULISSE · Sommernacht am Teich, Abstand, Regen am Gewächshaus und in der Regentonne, Bienen, 42 Rufe von 9 Vogelarten im Morgenchor gegen 3 am verschneiten Wintermittag, Donner nur im Gewitter, Pause und Stummschaltung
+OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg
+
+Neustart · 6 Erfolgsmeldungen
+OK PAKETLAUFZEIT · CoreCLR, Kernbibliothek und Spiel aus Paketordner · .NET 8.0.34
+OK WEITENTAL NEUSTART · Übergabe einmal · 43,26 €
+
+Grafik · 46 Erfolgsmeldungen
+OK PAKETLAUFZEIT · CoreCLR, Kernbibliothek und Spiel aus Paketordner · .NET 8.0.34
+OK GRAFIK · 6 Profile · 30 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON
+OpenGL 3.3 · Compatibility · GeForce RTX 3060 Laptop
+
+Altstand/Altstand · 3 Erfolgsmeldungen
+OK PAKETLAUFZEIT · CoreCLR, Kernbibliothek und Spiel aus Paketordner · .NET 8.0.34
+OK WEITENTAL ALTSTAND · 0.2.0.29 · Garten gepflegt und Marktauftrag einmal abgerechnet

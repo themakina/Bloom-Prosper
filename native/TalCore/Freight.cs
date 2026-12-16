@@ -44,9 +44,9 @@ public sealed partial class Valley
         5=>Content.Buyers["market"].Wants.Contains(k)||Content.Recipe(k),
         _=>false
     };
-    public int DoorPremium(int id,string k)=>Math.Max(0,(Favorite(id,k)?18:4)+Loyalty(id)+TrustBonus(id)+Seal(k));
+    public int DoorPremium(int id,string k)=>Math.Max(0,(Favorite(id,k)?18:4)+TrustBonus(id)+Loyalty(id)+Seal(k));
     public int Uncommitted(Lot l){
-        if(l.HeldSince>0||Carried(l.Id))return 0;
+        if(l.HeldSince>0||Carried(l.Id)||CrewCarries(l.Id))return 0;
         int inUse=Trip?.Lines.Where(x=>x.Lot==l.Id).Sum(x=>x.N)??0;
         return l.N-inUse-(Player.Dispatch?.Count(x=>x==l.Id)??0)-(Helper.Dispatch?.Count(x=>x==l.Id)??0);
     }
@@ -190,8 +190,7 @@ public sealed partial class Valley
         var courier=S.People[f.Actor];
         foreach(int id in f.Lines.Select(x=>x.Person).Where(i=>i>0).Distinct()){
             var a=S.People[id];var dest=Residence(id);
-            a.Rest=0;a.Jobs.Clear();a.Road.Clear();
-            a.Jobs.Add(new("meet",Counter(dest),dest.Id));
+            ArrangeHandover(a,new("meet",Counter(dest),dest.Id));
         }
         if(c.Staff)S.Trips++;
         courier.Jobs.Add(FreightJob(f));Revision++;

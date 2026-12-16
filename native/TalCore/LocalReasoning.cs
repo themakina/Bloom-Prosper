@@ -52,6 +52,7 @@ public sealed record MindAnswer(long Ticket,string Choice,string Tone,ReplyKind 
 public sealed record ModelQuery(string Context,string[] Ids,int Tokens,int Priority,ModelEndpoint Device)
 {
     internal string Action {get;init;}="";
+    internal string Brief {get;init;}="";
 }
 public interface ILocalInference
 {
@@ -63,8 +64,9 @@ public sealed class LoopbackChat : ILocalInference
     static readonly HttpClient http=new(new HttpClientHandler{AllowAutoRedirect=false,UseProxy=false,UseCookies=false}){
         Timeout=Timeout.InfiniteTimeSpan,MaxResponseContentBufferSize=Limit
     };
-    static string Instruction(string action){
+    static string Instruction(string action,string brief){
         const string output=" Wähle genau einen Schlüssel aus choices. Antworte nur als JSON mit choice und tone.";
+        if(brief!="")return brief+output;
         return action switch{
             "botany.bed"=>"Berate am Beet passend zur Frage. Prüfe Standort, Feuchte und letzte Pflege. Bei Nässe kein Wasser. Ändere keine Mengen."+output,
             "creative.seat"=>"Wähle die passendste geprüfte Sitzplatzvorschau nach Wunsch, Schatten, Preis, Material und Weg."+output,
@@ -82,7 +84,7 @@ public sealed class LoopbackChat : ILocalInference
         var payload=new{
             model=q.Device.Name,stream=false,temperature=0,max_tokens=Math.Clamp(q.Tokens/8,40,96),
             messages=new[]{
-                new {role="system",content=Instruction(q.Action)},
+                new {role="system",content=Instruction(q.Action,q.Brief)},
                 new {role="user",content=q.Context}},
             chat_template_kwargs=new {enable_thinking=false},
             response_format=new{type="json_schema",json_schema=new{name="bloom_choice",strict=true,schema}}};

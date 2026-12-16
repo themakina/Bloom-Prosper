@@ -336,13 +336,25 @@ static class ChronicleTests
         var limit=Reload(v);
         var site=limit.By(stand)!;
         decimal market=limit.Game.Value("radish",1,1);
-        // StandCeiling holds the base limit plus the margin for trust and extra demand in a dry spell.
-        int cap=limit.StandCeiling(plain,"radish")+limit.LoyaltyBound(plain);
+        // Altzusagen ohne Gebotsfaktor behalten die ursprüngliche Grenze.
+        int cap=(limit.Favorite(plain,"radish")?145:124)+limit.LoyaltyBound(plain);
         TaskOrder Sale(decimal price)=>new("sell",site.Door,stand,"radish",1,1,plain){Cents=true,Direct=true,UnitPrice=price};
+        void CheckBoundOffer(){
+            // Genau ein zusätzlicher Bedarf (+3), Vertrauen (+10) und die verdiente Treue einmal.
+            int ceiling=cap+3+10;
+            decimal agreed=Euro.Round(market*ceiling/100);
+            Check(limit.StandCeiling(plain,"radish")==ceiling&&
+                limit.AgreedAtStand(Sale(agreed) with{BidPoints=ceiling},site,market)&&
+                !limit.AgreedAtStand(Sale(agreed+.01m) with{BidPoints=ceiling},site,market)&&
+                !limit.AgreedAtStand(Sale(agreed) with{BidPoints=ceiling+1},site,market),
+                "Gebundener Preis mit einmaliger Treue, Bedarf und Vertrauen");
+        }
+        CheckBoundOffer();
         decimal top=Euro.Round(market*cap/100);
         Check(limit.LoyaltyBound(plain)==2*limit.PatronOf(plain)!.Earned&&limit.AgreedAtStand(Sale(top),site,market)&&!limit.AgreedAtStand(Sale(top+.01m),site,market),"Preisgrenze der Zusage");
         for(int i=0;i<=Patron.Pause;i++)Yes(limit.Finish());
         market=limit.Game.Value("radish",1,1);top=Euro.Round(market*cap/100);
+        CheckBoundOffer();
         Check(limit.Loyalty(plain)<limit.LoyaltyBound(plain)&&limit.AgreedAtStand(Sale(top),site,market)&&!limit.AgreedAtStand(Sale(top+.01m),site,market),"Preisgrenze nach der Pause");
         Console.WriteLine($"OK Stammkunden · 32 Verkaufstage am Hofstand · Bekannt ab Tag {known}, Stammkunde ab Tag {regular}, treu ab Tag {loyal} · Premium zählt doppelt · Treueanteil in Gebot und Haustürpreis nachgerechnet · Pause, Rückkehr und Absage");
     }

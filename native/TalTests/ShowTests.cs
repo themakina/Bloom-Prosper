@@ -256,8 +256,8 @@ static class ShowTests
             decimal market=with.Game.Value(item,grade,1);
             foreach(var bid in with.Bids(stand,item,grade,1,0)){
                 var plain=bare.Bids(stand,item,grade,1,0).Single(b=>b.Person==bid.Person);
-                int[] factors=Enumerable.Range(1,300).Where(f=>Euro.Round(market*f/100)==plain.Limit).ToArray();
-                Check(plain.Seal==0&&bid.Seal==seal&&bid.Seal==with.Seal(item)&&factors.Length==1&&bid.Limit==Euro.Round(market*(factors[0]+seal)/100)&&
+                Check(plain.Seal==0&&bid.Seal==seal&&bid.Seal==with.Seal(item)&&bid.BidPoints==plain.BidPoints+seal&&
+                    plain.Limit==Euro.Round(market*plain.BidPoints/100)&&bid.Limit==Euro.Round(market*bid.BidPoints/100)&&
                     bid.Limit<with.S.People[bid.Person].Wallet&&bid.Accepts==plain.Accepts,$"Siegelanteil im Gebot · {item} · Haushalt {bid.Person}");
                 Check(with.DoorPremium(bid.Person,item)==bare.DoorPremium(bid.Person,item)+seal,"Siegelanteil an der Haustür");
                 compared++;
@@ -301,14 +301,17 @@ static class ShowTests
         // An agreed price may outlive the night in which the gold seal ended.
         foreach(var a in v.Buyers){
             decimal market=v.Game.Value("carrot",2,1);
-            int cap=v.StandCeiling(a.Id,"carrot")+v.LoyaltyBound(a.Id);
-            TaskOrder Sale(string item,decimal price)=>new("sell",site.Door,stand,item,2,1,a.Id){Cents=true,Direct=true,UnitPrice=price};
-            decimal top=Euro.Round(market*(cap+3)/100);
-            Check(v.AgreedAtStand(Sale("carrot",top),site,market)&&!v.AgreedAtStand(Sale("carrot",top+.01m),site,market),"Preisgrenze der Zusage mit Siegel");
+            // Usual ceiling of an agreement, earned loyalty and the best medal the product ever had.
+            int ceiling=StandPricing.AgreementCap(v.Favorite(a.Id,"carrot"))+v.LoyaltyBound(a.Id)+3;
+            TaskOrder Sale(string item,decimal price,int points)=>new("sell",site.Door,stand,item,2,1,a.Id){Cents=true,Direct=true,UnitPrice=price,BidPoints=points};
+            decimal top=Euro.Round(market*ceiling/100);
+            Check(v.StandCeiling(a.Id,"carrot")==ceiling&&v.AgreedAtStand(Sale("carrot",top,ceiling),site,market)&&
+                !v.AgreedAtStand(Sale("carrot",top+.01m,ceiling),site,market)&&!v.AgreedAtStand(Sale("carrot",top,ceiling+1),site,market),"Preisgrenze der Zusage mit Siegel");
             market=v.Game.Value("radish",2,1);
-            cap=v.StandCeiling(a.Id,"radish")+v.LoyaltyBound(a.Id);
-            top=Euro.Round(market*cap/100);
-            Check(v.AgreedAtStand(Sale("radish",top),site,market)&&!v.AgreedAtStand(Sale("radish",top+.01m),site,market),"Preisgrenze ohne Siegel");
+            ceiling=StandPricing.AgreementCap(v.Favorite(a.Id,"radish"))+v.LoyaltyBound(a.Id);
+            top=Euro.Round(market*ceiling/100);
+            Check(v.StandCeiling(a.Id,"radish")==ceiling&&v.AgreedAtStand(Sale("radish",top,ceiling),site,market)&&
+                !v.AgreedAtStand(Sale("radish",top,ceiling+1),site,market),"Preisgrenze ohne Siegel");
         }
         while(v.F.Day<64)Yes(v.Finish());
         Check(v.Seal("carrot")==0&&v.ShowSeals().Count==0&&v.ShowEntries.Count==2&&v.ShowMedals()==new MedalCount(1,0,1,2),"Nach einem Hofjahr ohne neue Medaille endet das Siegel, die Medaillen bleiben");

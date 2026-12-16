@@ -65,8 +65,8 @@ public partial class Hud
         var options=V.Nature;
         int dry=V.DryRule;
         void Set(HabitatSettings chosen,int? drought=null){
+            if(drought is int level&&!App.Act(V.SetDryRule(level)))return;
             if(chosen!=options)V.SetNature(chosen);
-            if(drought is int level)V.SetDryRule(level);
             App.RememberGarden();
         }
         string[] scale=["Aus","Leicht","Mittel","Stark"];

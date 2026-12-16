@@ -23,6 +23,12 @@ public partial class Hud
     internal bool MenuBlank(Vector2 p)=>worldMenu.HasPoint(p)&&!MenuParts.Any(h=>h.bounds.HasPoint(p));
     internal bool CardAt(Vector2 p)=>dead.Any(r=>r.HasPoint(p));
     internal bool Concealed(string label)=>hidden.Contains(label);
+    // Exact probes through the world and plates that stayed labels because of the garden centre, since the last reset.
+    internal (int Probes,int Plates) Racked(bool reset=false){
+        var tally=(rackProbes,rackPlates);
+        if(reset)rackProbes=rackPlates=0;
+        return tally;
+    }
     // The drawn menu must be the catalogue, row by row, inside the frame and without overlaps.
     internal void AuditWorldMenu(IReadOnlyList<WorldAction> expected,string name){
         AuditFrame(name);
@@ -159,6 +165,9 @@ public partial class Main
         Shot("welt-marke");
         string apples=$"Welt pick {trunk.Id}";
         Must(Ui.HasAction(apples),"Apfelmarke ist keine Schaltfläche");
+        // Far from the garden centre no plate asks the world what lies behind it.
+        Ui.Racked(true);yield return 0;yield return 0;
+        Must(Ui.HasAction(apples)&&Ui.Racked().Probes==0,$"Hofbild ohne Regalprobe · {Ui.Racked().Probes} Proben");
         // A card above the marker takes the click. First the menu, then the navigation of the farm view.
         var markPoint=Ui.Spot(apples)!.Value;
         Context(trunk,markPoint+new Vector2(-150,0));yield return 0;yield return 0;
@@ -217,13 +226,38 @@ public partial class Main
         SwitchTool("look");yield return 0;yield return 0;
         Hit("Person 0");yield return 0;
         Must(Panel=="context"&&Met==V.Player,"Namensschild öffnet die Karte");
+        Open("");yield return 0;
+        // Next to the garden centre the plate stays a label whenever the hall or its yard lies behind it.
+        phase="Namensschild am Fachmarkt";
+        var homeAt=V.Player.At;
+        var outside=V.Hall.World(35,1);
+        Must(outside.Inside&&!V.Hall.Contains(outside),"Platz vor dem Fachmarkt");
+        V.Player.At=outside;
+        int labels=0,controls=0;
+        for(int turn=0;turn<4;turn++){
+            World.Focus(WorldView.Locate(V.Player),24);World.Pitch=.62f;World.Yaw=turn*Mathf.Pi/2;World.Camera(V,0,true);
+            yield return 0;
+            Ui.Racked(true);
+            yield return 0;yield return 0;
+            var centre=World.Eye.UnprojectPosition(World.OnGround(Person.Drawn(V,V.Player)+Vector3.Up*2.08f))+new Vector2(0,-24);
+            bool behind=ToCell(centre) is {} under&&V.Hall.Contains(under);
+            bool control=Ui.HasAction("Person 0");
+            Must(!(behind&&control),"Namensschild über dem Fachmarkt bleibt Beschriftung · Blick "+turn);
+            Must(control||Ui.Racked().Plates>0,"Namensschild abseits des Fachmarkts ist bedienbar · Blick "+turn);
+            if(control)controls++;else labels++;
+        }
+        Must(labels>0&&controls>0,$"Namensschild am Fachmarkt · {labels} Beschriftungen, {controls} Schaltflächen");
+        V.Player.At=homeAt;
+        World.Focus(WorldView.Locate(V.Player),9);World.Pitch=.62f;World.Yaw=0;World.Camera(V,0,true);
+        yield return 0;yield return 0;
+        phase="Person";
         var neighbour=V.Buyers.First();
         Meet(neighbour,size*.5f);yield return 0;
         Ui.AuditPerson(neighbour.Name,"Person folgen","Person nah","Person Wohnhaus","Person Dorfhandel");
         Hit("Person Wohnhaus");yield return 0;
         Must(Panel=="info"&&Target?.Owner==neighbour.Id,"Wohnhaus aus der Karte");
         Open("");yield return 0;
-        GD.Print($"OK PERSONEN · Figur per Rechts- und Linksklick, Namensschild nur im Auswahlmodus, Folgen, Ausruhen und Wohnhaus von {neighbour.Name}");
+        GD.Print($"OK PERSONEN · Figur per Rechts- und Linksklick, Namensschild nur im Auswahlmodus, am Fachmarkt aus vier Blickrichtungen {labels}-mal Beschriftung und {controls}-mal Schaltfläche, Folgen, Ausruhen und Wohnhaus von {neighbour.Name}");
 
         phase="Pause";
         var terrace=V.S.Sites.First(s=>s.Owner==0&&s.Kind=="terrace");

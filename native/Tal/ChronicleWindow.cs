@@ -21,7 +21,7 @@ public partial class Hud
         chronicleTab=honourChoice=honourPage=chroniclePage=chronicleYear=yearPage=chronicleShown=showChoice=sealPage=0;chronicleQuery="";
     }
     void OpenChronicle(int tab=0,string honour=""){
-        OpenReview(5);
+        OpenReview(ChronicleTab);
         chronicleTab=tab;
         if(HonourBook.ById.TryGetValue(honour,out var def)){
             honourChoice=Math.Max(0,HonourBook.Tracks.ToList().IndexOf(def.Track));
