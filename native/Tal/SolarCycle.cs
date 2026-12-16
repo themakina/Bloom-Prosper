@@ -27,4 +27,10 @@ internal readonly record struct SolarCycle(Vector3 Angles, float Height, float D
         =>(.27f+.89f*Sqrt(Max(0,Height)))*Mathf.SmoothStep(-.036f,.059f,Height)*(1-.89f*cloud)
             +Moon*(.125f-.095f*cloud);
     internal Vector3 Direction=>Basis.FromEuler(Angles).Z;
+    // Share of the golden grade on a bright morning or late afternoon. It fades
+    // towards the highest sun of the day and under clouds and snow, so noon,
+    // dusk and a low winter arc keep their neutral light.
+    internal float Golden(float peak,float overcast,float snow)
+        =>Mathf.SmoothStep(.26f,.5f,Height)*(1-Mathf.SmoothStep(.62f,.9f,Height/Max(.05f,peak)))
+            *(1-Mathf.SmoothStep(.06f,.7f,overcast))*(1-Math.Clamp(snow,0,1));
 }
