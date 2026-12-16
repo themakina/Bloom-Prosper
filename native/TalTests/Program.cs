@@ -29,6 +29,8 @@ if(args.Contains("--content")){ContentTests.Run();return;}
 if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}
 if(args.Contains("--flora")){BotanyTests.Run();return;}
 if(args.Contains("--pond")){FishingTests.Run();return;}
+if(args.Contains("--chain")){ChainTests.Run();return;}
+if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}
 CounselTests.Run();
 PrecisionTests.Run();
 FinanceTests.Run();
@@ -47,6 +49,7 @@ ClockTests.Run();
 VillageTests.Run();
 PriceTests.Run();
 RequestTests.Run();
+ChainTests.Run();
 GardenTrials.Run();
 ContinuityTests.Run();
 WayTests.Run();
