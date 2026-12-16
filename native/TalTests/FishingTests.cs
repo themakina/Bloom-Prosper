@@ -58,6 +58,7 @@ static class FishingTests
         }
         Check(v.Stock==0&&v.S.Lots.Count==0&&v.F.Stats["sold"]==2,"Verkauf");
         Do(v.Finish());
+        EnterpriseTests.Audit(v);
         Check(v.PoolAt(site.Id)!.Taken==0&&v.F.Reports.Single().Profit==revenue-20.30m,"Tagesabschluss");
         var s=Reload(v);Work(s,site.Id,"catch","carp");
         Do(s.Finish());Check(s.Stock==1,"zweiter Tag frisch");Do(s.Finish());

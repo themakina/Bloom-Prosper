@@ -176,16 +176,18 @@ public partial class Hud
     }
     void Day()=>RestWindow();
     void Ledger(){
+        if(reviewTab==EnterpriseTab){EnterpriseWindow();return;}
         if(reviewTab==ChronicleTab){ChronicleWindow();return;}
         if(reviewTab==4){StudyWindow();return;}
         if(reviewTab==ChainTab){ChainWindow();return;}
         if(reviewTab==3){FinanceWindow();return;}
         if(reviewTab!=0){FarmReviewWindow();return;}
         Modal(340,120,920,636,$"Jahr {F.Year}   /   {S.Village}","Hofbuch");
-        Button(548,163,164,43,"Zeitvergleich",()=>reviewTab=1,size:17);
-        Button(722,163,150,43,"Heute Nacht",()=>reviewTab=2,true,size:17);
-        Button(882,163,128,43,"Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null,size:17);
-        Button(1020,163,152,43,"Hofchronik",()=>OpenChronicle(),size:17);
+        Button(520,163,150,43,"Zeitvergleich",()=>reviewTab=1,size:17);
+        Button(678,163,134,43,"Heute Nacht",()=>reviewTab=2,true,size:17);
+        Button(820,163,110,43,"Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null,size:17);
+        Button(938,163,96,43,"Betrieb",()=>OpenEnterprise(),size:17,advice:"Deckungsbeitrag je Produkt, Ergebnis, Bilanz und Anlagen aus deinen Buchungen.");
+        Button(1042,163,134,43,"Hofchronik",()=>OpenChronicle(),size:17);
         int days=Math.Min(6,F.Reports.Count+1);
         decimal limit=Math.Max(1,Enumerable.Range(0,days).Max(i=>{
             var day=i==0?F.Log:F.Reports[^i].Log;

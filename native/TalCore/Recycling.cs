@@ -27,7 +27,7 @@ public sealed partial class Valley
         if(Busy)return No("Erst die laufende Arbeit abschließen.");
         if(F.Money<Composting.Price||!Euro.Valid(F.Log.Cost+Composting.Price))
             return No($"Ein Komposter kostet {Euro.Show(Composting.Price)}.");
-        Pay(ConstructionAccount,Composting.Price);
+        Pay(ConstructionAccount,Composting.Price,"bin");
         Ledger.Bin=new(){Id=F.Next++,Day=F.Day};Revision++;
         return Yes("Komposter am Haus aufgestellt   ·   −"+Euro.Show(Composting.Price));
     }
