@@ -393,11 +393,22 @@ public sealed partial class Valley
             if(gone.Contains(int.Parse(key.AsSpan(0,cut)))||gone.Contains(int.Parse(key.AsSpan(cut+1))))bank.Broods.Remove(key);
         }
     }
-    // A family needs at most the registered hybrid and one new line.
-    bool BookRoom(){
+    // A family needs at most the registered hybrid and one new line. Asking
+    // changes nothing: only seed saving and crossing tidy the book.
+    bool BookRoom(bool tidy=false){
         if(Diary.Bank is not {} bank||bank.Lines.Count+2<=SeedBank.Room)return true;
-        TidyBook(SeedBank.Tidy);
-        return bank.Lines.Count+2<=SeedBank.Room;
+        if(tidy){TidyBook(SeedBank.Tidy);return bank.Lines.Count+2<=SeedBank.Room;}
+        var keep=LinesInUse();
+        return bank.Lines.Any(l=>!keep.Contains(l.Id));
+    }
+    public Result CanSaveSeed(Tile t){
+        if(t.Crop=="")return No("Auf diesem Beet wächst nichts.");
+        if(!SeedCrop(t.Crop))return No($"{Content.Goods[t.Crop].Name} bildet hier kein Saatgut. Eigene Saat gewinnst du bisher von Erbse und Buschbohne.");
+        if(!t.Ready)return No("Erst reifen lassen. Danach bleiben die Hülsen zwei Nächte für die Saat stehen.");
+        if(t.Ripening<2)return No(t.Ripening==1?"Reife Hülsen noch eine Nacht stehen lassen.":"Reife Hülsen zwei Nächte stehen lassen.");
+        if(!SeedReady(t))return No("Das Saatlager ist voll.");
+        if(!BookRoom())return No(BookFull);
+        return Yes($"{Portions(Game.HarvestUnits(t))} statt Frischernte");
     }
     Strain Progeny(Tile t,out bool fresh){
         var record=History(t);
@@ -409,6 +420,7 @@ public sealed partial class Valley
         bank.Broods[pair]=brood+1;
         var (genes,mutant)=Genome.Offspring(S.Seed,t.Crop,dam.Genes,(sire??dam).Genes,brood);
         fresh=false;
+        if(bank.Lines.Count>SeedBank.Tidy)TidyBook(SeedBank.Tidy);
         // A selfed child with the mother's genes is the mother's line: it breeds true.
         if(sire==null&&!dam.Founder&&genes==dam.Genes)return dam;
         if(bank.Lines.Find(l=>l.Dam==dam.Id&&l.Sire==(sire?.Id??0)&&l.Genes==genes) is {} sibling)return sibling;
@@ -491,7 +503,7 @@ public sealed partial class Valley
     Result Pollinate(Tile mother,int fatherBed){
         var check=CanCross(mother,fatherBed);
         if(!check.Ok)return check;
-        if(!BookRoom())return No(BookFull);
+        if(!BookRoom(true))return No(BookFull);
         var father=F.Find(fatherBed)!;
         var dam=Bred(mother)??Founder(mother.Crop);
         var sire=Bred(father)??Founder(father.Crop);

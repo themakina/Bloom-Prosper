@@ -147,7 +147,7 @@ public sealed partial class Valley
     // Each run is one family: a new line, or more seed of a line that breeds true.
     Result TakeSeed(Tile t){
         if(!SeedReady(t))return No("Kein ausgereiftes Saatgut.");
-        if(!BookRoom())return No(BookFull);
+        if(!BookRoom(true))return No(BookFull);
         string key=t.Crop;
         int portions=Math.Min(Game.HarvestUnits(t),100_000_000-F.Seeds[key]);
         if(Diary.Trials?.OpenAt(t.Id) is {} trial){
@@ -163,7 +163,7 @@ public sealed partial class Valley
         Note(fresh?BreedingEvent.Line:BreedingEvent.Seed,line.Id,t.Id,portions);
         if(fresh&&line.Mutant){
             Note(BreedingEvent.Mutation,line.Id);
-            AddNotice($"{StrainTitle(line)} · spontane Mutation im Saatgut. Merkmale in der Saatgutbank prüfen.",BulletinKind.Discovery,t.Id,"seedbank");
+            AddNotice($"{StrainTitle(line)} · spontane Mutation im Saatgut. Merkmale in der Saatgutbank prüfen.",BulletinKind.Harvest,t.Id,"seedbank");
         }
         t.Last=key;t.Crop="";t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;
         t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;

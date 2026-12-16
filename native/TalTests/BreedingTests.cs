@@ -1,0 +1,445 @@
+using Bloom;
+using Tal;
+
+// Breeding (BP-038) on top of seed saving (BP-032): heredity, seed lots,
+// crossing, trait effects and the breeding book, each with save and reload.
+static class BreedingTests
+{
+    static void Check(bool ok,string label){
+        if(!ok)throw new InvalidOperationException("Züchtung · "+label);
+    }
+    static void Ok(Result r)=>Check(r.Ok,r.Message);
+    static void No(Result r,string part,string label)=>Check(!r.Ok&&r.Message.Contains(part),label+" · "+r.Message);
+    static void Done(Valley v){
+        int steps=0;
+        while(v.Busy||v.Player.Next!=null||v.Helper.Next!=null){
+            Check(steps++<900,"Arbeit hängt");
+            v.Advance(.25);
+        }
+    }
+    static void Work(Valley v,Result r){Ok(r);Done(v);}
+    static Valley Reload(Valley v){
+        byte[] file=ValleyStore.Encode(v);
+        var other=ValleyStore.Decode(file);
+        Check(file.SequenceEqual(ValleyStore.Encode(other)),"Wiedereinlesen nicht identisch");
+        return other;
+    }
+    static int rejected;
+    static void Rejected(Valley v,Action<Valley> damage,string label){
+        rejected++;
+        var copy=Reload(v);
+        damage(copy);
+        try{ValleyStore.Encode(copy);}
+        catch(InvalidDataException){return;}
+        throw new InvalidOperationException("Züchtung · beschädigter Stand gespeichert · "+label);
+    }
+    static int Genes(int yield,int taste,int pace,int hardiness,int first=2,int second=2){
+        int genes=0;
+        int[] levels=[yield,taste,pace,hardiness];
+        for(int i=0;i<4;i++){
+            genes=Genome.With(genes,2*i,Math.Min(2,levels[i]));
+            genes=Genome.With(genes,2*i+1,levels[i]-Math.Min(2,levels[i]));
+        }
+        return Genome.With(Genome.With(genes,Genome.TraitLoci,first),Genome.TraitLoci+1,second);
+    }
+    // A line as an earlier game would have left it: its parent is no longer in the book.
+    static Strain Inject(Valley v,string crop,int genes,int seeds,int grade=1){
+        var bank=v.Diary.Bank??=new();
+        var line=new Strain{Id=bank.Next+1,Crop=crop,Genes=genes,Dam=bank.Next,Generation=1,Filial=2,Born=v.F.Day,Last=v.F.Day,
+            Seeds=seeds,Grade=seeds*grade,Saved=Math.Max(1,seeds)};
+        bank.Next+=2;bank.Lines.Add(line);bank.Bred++;bank.Top=Math.Max(bank.Top,1);
+        v.F.Seeds[crop]+=seeds;
+        return line;
+    }
+    static Tile Bed(Valley v,Cell at)=>v.F.Find(v.At(at)!.Id)!;
+    static Tile Sow(Valley v,Cell at,string crop,int line=0,int density=0){
+        if(v.At(at)==null)Work(v,v.Order("hoe",at));
+        Ok(v.ChooseSeed(crop,line));
+        if(line==0){
+            int missing=Planting.For(Valley.Content.Goods[crop],density).Portions-v.TradeStock(crop);
+            if(missing>0)Ok(v.Buy(crop,missing));
+        }
+        Work(v,v.Order("sow",at,crop,density));
+        var bed=Bed(v,at);
+        Check(bed.Crop==crop&&(line==0?v.StrainOf(bed).Trade:v.StrainOf(bed).Id==line),"Aussaat "+crop);
+        return bed;
+    }
+    static void Night(Valley v,Func<Tile,bool>? dry=null,bool sun=false){
+        foreach(var t in v.F.Tiles){
+            t.Weed=false;t.Care=0;
+            if(t.Crop!="")t.Soil.Moisture=dry?.Invoke(t)==true?0:100;
+        }
+        if(sun)v.F.Weather="sun";
+        Ok(v.Finish());
+    }
+    static int Ripen(Valley v,Cell at,int extra=0){
+        int nights=0;
+        while(!Bed(v,at).Ready){Check(nights++<12,"Reife bleibt aus");Night(v);}
+        for(int i=0;i<extra;i++)Night(v);
+        return nights;
+    }
+
+    static void Heredity(){
+        foreach(string crop in new[]{"pea","bean"})foreach(uint seed in new uint[]{1,61,263,90210}){
+            int trade=Genome.Founder(seed,crop);
+            Check(Genome.Valid(trade)&&Enum.GetValues<Trait>().All(t=>Genome.Score(trade,t)==2)&&Genome.Stability(trade)<=10&&
+                Genome.Rarity(trade,false)==0&&!Genome.Recessive(trade,0)&&!Genome.Recessive(trade,1)&&Genome.Carrier(trade,0),"Handelssaat");
+        }
+        int hybrid=Genome.Founder(61,"pea");
+        (int,bool)[] Family(uint seed,string crop)=>Enumerable.Range(0,12).Select(n=>Genome.Offspring(seed,crop,hybrid,hybrid,n)).ToArray();
+        var family=Family(61,"pea");
+        Check(family.SequenceEqual(Family(61,"pea"))&&family.Distinct().Count()>=8&&
+            !family.SequenceEqual(Family(62,"pea"))&&!family.SequenceEqual(Family(61,"bean")),"Gleiche Eltern und Welt");
+        int[] split=new int[3];
+        int mutants=0,draws=0;
+        for(uint seed=1;seed<=40;seed++)for(int n=0;n<100;n++){
+            var (child,mutant)=Genome.Offspring(seed,"pea",hybrid,hybrid,n);
+            Check(Genome.Valid(child),"Erbgang");
+            draws++;
+            if(mutant){mutants++;continue;}
+            for(int i=0;i<Genome.TraitLoci;i++)split[Genome.At(child,i)]++;
+        }
+        double total=split.Sum();
+        Check(Math.Abs(split[1]/total-.5)<.02&&Math.Abs(split[0]/total-.25)<.02&&Math.Abs(split[2]/total-.25)<.02,"Spaltung 1:2:1");
+        Check(mutants*Genome.MutationOdds>draws/2&&mutants*Genome.MutationOdds<draws*2,"Mutationsrate");
+        // Pure lines breed true, their cross is uniform and mixed exactly where the parents differ.
+        int rich=Genes(4,4,0,0,2,0),hardy=Genes(0,0,4,4,0,2),f1=0;
+        for(int i=0;i<Genome.Loci;i++)f1=Genome.With(f1,i,Genome.At(rich,i)/2+Genome.At(hardy,i)/2);
+        int changed=0;
+        for(int n=0;n<240;n++){
+            var (self,odd)=Genome.Offspring(61,"pea",rich,rich,n);
+            var (cross,rare)=Genome.Offspring(61,"pea",rich,hardy,n);
+            if(odd){
+                changed++;
+                Check(Enumerable.Range(0,Genome.Loci).Count(i=>Genome.At(self,i)!=Genome.At(rich,i))==1&&
+                    Enumerable.Range(0,Genome.Loci).Sum(i=>Math.Abs(Genome.At(self,i)-Genome.At(rich,i)))==1,"Mutation ändert eine Anlage");
+            }else Check(self==rich,"Reine Linie bleibt sortenecht");
+            if(!rare)Check(cross==f1,"Einheitliche F1");
+        }
+        Check(changed>0&&Genome.Stability(rich)==100&&Genome.Stability(f1)==0&&
+            Enum.GetValues<Trait>().All(t=>Genome.Score(f1,t)==2)&&!Genome.Recessive(f1,0)&&!Genome.Recessive(f1,1),"Uniformität");
+        Check(Genome.YieldShift(4,0)==1&&Genome.YieldShift(4,1)==1&&Genome.YieldShift(3,0)==1&&Genome.YieldShift(3,1)==0&&
+            Genome.YieldShift(2,1)==0&&Genome.YieldShift(1,0)==0&&Genome.YieldShift(1,1)==-1&&Genome.YieldShift(0,0)==-1,"Ertragsstufen");
+        Check(Genome.Head(4,false)==1&&Genome.Head(3,false)==1&&Genome.Head(3,true)==0&&Genome.Head(4,true)==1&&Genome.Head(2,false)==0&&
+            Genome.Head(1,false)==-1&&Genome.Head(1,true)==0&&Genome.Head(0,true)==-1,"Reifestufen");
+        Check(Genome.Burden(20,4)==14&&Genome.Burden(20,2)==20&&Genome.Burden(20,0)==26&&Genome.Spare(4)==2&&Genome.Spare(2)==0,"Belastbarkeit");
+        Check(Genome.Rarity(Genes(2,2,2,2,0,2),false)==1&&Genome.Rarity(Genes(4,2,2,2,0,0),false)==3&&
+            Genome.Rarity(Genes(2,2,2,2),true)==1&&Genome.Rarity(Genes(4,4,2,2),false)==1&&Genome.Rarity(Genes(4,4,4,2),false)==2,"Seltenheit");
+        Console.WriteLine($"OK ZÜCHTUNG Erbgang · {draws} Nachkommen aus 40 Welten, Spaltung {split[0]}:{split[1]}:{split[2]}, {mutants} Mutationen, reine Linien sortenecht, einheitliche F1, gleiche Eltern und Welt ergeben gleiche Kinder");
+    }
+
+    static void SeedLots(){
+        var v=Valley.Create(61);v.F.Money=400;
+        Cell a=new(0,0),b=new(3,0),c=new(6,0);
+        var bed=Sow(v,a,"pea");
+        Check(v.Diary.Bank==null&&v.StrainOf(bed) is {Trade:true,Id:0}&&v.TraitsOf("pea") is {Yield:2,Own:false,Line:0}&&
+            v.TraitsOf("radish") is {Taste:2,Own:false}&&v.BreedingRecord().Lines==0,"Handelssaat ohne Zuchtbuch");
+        Ripen(v,a,2);
+        int units=v.Game.HarvestUnits(Bed(v,a)),source=Bed(v,a).Id;
+        Work(v,v.Order("save_seed",a));
+        Check(v.Message.Contains("2 Saatportionen")&&v.Message.Contains("Neue Linie")&&v.Message.Contains("Selbstung"),"Meldung · "+v.Message);
+        v=Reload(v);
+        var line=v.SeedLines("pea").Single();
+        var hybrid=v.TradeSeed("pea");
+        var (genes,mutant)=Genome.Offspring(v.S.Seed,"pea",hybrid.Genes,hybrid.Genes,0);
+        Check(units==2&&line.Seeds==2&&line.Saved==2&&line.Generation==1&&line.Filial==2&&hybrid.Id>0&&line.Dam==hybrid.Id&&line.Sire==0&&
+            line.Genes==genes&&line.Mutant==mutant&&line.Born==v.F.Day&&line.Bed==source&&v.TradeStock("pea")==0&&v.F.Seeds["pea"]==2&&
+            v.Diary.OwnSeeds["pea"]==2&&v.BreedingRecord().Lines==1&&v.BreedingLog().Any(n=>n.Kind==BreedingEvent.Line&&n.Line==line.Id),"Erste eigene Linie");
+        Check(v.Origin(line).Contains("Selbstung")&&v.Origin(line).Contains("Handelssaat")&&v.Origin(line).Contains($"Beet {source}")&&
+            v.Origin(hybrid).Contains("Handel")&&v.Pedigree(line.Id) is [{Depth:0},{Depth:1,Line.Founder:true}],"Herkunft und Stammbaum");
+        Check(v.SeedPlan("pea",0) is {Ok:true,Free:2} own&&own.Line==line.Id,"Eigene Saat ohne Handelssaat");
+        Ok(v.Buy("pea",1));
+        Check(v.SeedPlan("pea",0).Line==0&&v.TradeStock("pea")==1&&v.SeedPlan("pea",1) is {Ok:true} dense&&dense.Line==line.Id,
+            "Handelssaat zuerst, Dichtsaat aus einem Posten");
+        No(v.ChooseSeed("pea",999),"Zuchtbuch","Fremde Linie");
+        No(v.ChooseSeed("bean",line.Id),"Zuchtbuch","Falsche Kultur");
+        Work(v,v.Order("hoe",b));Work(v,v.Order("hoe",c));
+        Ok(v.ChooseSeed("pea",line.Id));v=Reload(v);
+        Ok(v.Order("sow",a,"pea"));Ok(v.Order("sow",b,"pea"));
+        Check(v.Player.Jobs.Where(j=>j.Tool=="sow").All(j=>j.Line==line.Id)&&v.FreeOf("pea",line.Id)==0&&v.FreeSeed("pea")==1,"Vormerkung je Posten");
+        No(v.Order("sow",c,"pea"),"andere Saat","Gewählter Posten wird nie still ersetzt");
+        v=Reload(v);v.Cancel();Done(v);
+        Check(v.FreeOf("pea",line.Id)==2&&v.F.Seeds["pea"]==3,"Storno gibt den Posten frei");
+        Work(v,v.Order("sow",a,"pea"));v=Reload(v);
+        Check(v.StrainOf(Bed(v,a)).Id==line.Id&&v.Line(line.Id) is {Seeds:1,Sown:1}&&v.F.Seeds["pea"]==2&&v.ChosenSeed("pea")==line.Id,"Aussaat aus dem Posten");
+        Work(v,v.Order("sow",b,"pea"));
+        Check(v.Line(line.Id)!.Seeds==0&&v.ChosenSeed("pea")==0&&v.SeedPlan("pea",0).Line==0,"Aufgebrauchter Posten gibt die Wahl frei");
+        Work(v,v.Order("sow",c,"pea"));
+        Check(v.StrainOf(Bed(v,c)).Trade&&v.F.Seeds["pea"]==0,"Handelssaat daneben");
+        Ripen(v,a);Ripen(v,c);
+        int own1=v.Game.HarvestUnits(Bed(v,a));
+        Work(v,v.Order("harvest",a));Work(v,v.Order("harvest",c));v=Reload(v);
+        var bred=v.S.Lots.Single(l=>l.Source==Bed(v,a).Id);
+        var plain=v.S.Lots.Single(l=>l.Source==Bed(v,c).Id);
+        var traits=v.TraitsOf(bred)!;
+        line=v.Line(line.Id)!;
+        Check(bred.Line==line.Id&&bred.N==own1&&traits.Line==line.Id&&traits.Own&&traits.Yield==line.Score(Trait.Yield)&&
+            traits.Taste==line.Score(Trait.Taste)&&traits.TasteScore==25*traits.Taste&&traits.Stability==line.Stability&&
+            plain.Line==0&&v.TraitsOf(plain) is {Own:false,Line:0}&&line.Picked==own1&&v.StrainOf(Bed(v,a)).Id==line.Id,"Sorte der Charge");
+        Rejected(v,x=>x.Diary.Bank!.Lines.First(l=>!l.Founder).Seeds+=1,"Bestand ohne Saat");
+        Rejected(v,x=>x.Diary.Bank!.Lines[^1].Genes|=3,"Unmögliche Anlage");
+        Rejected(v,x=>x.S.Lots[x.S.Lots.IndexOf(x.S.Lots.Single(l=>l.Line!=0))]=x.S.Lots.Single(l=>l.Line!=0) with{Line=999},"Charge fremder Linie");
+        Rejected(v,x=>x.Diary.Nature!.Beds[Bed(x,a).Id].Line=999,"Beet fremder Linie");
+        Rejected(v,x=>x.Diary.Bank!.Sow["pea"]=999,"Wahl fremder Linie");
+        Rejected(v,x=>x.Diary.Bank=null,"Verweise ohne Zuchtbuch");
+        Rejected(v,x=>x.Diary.Bank!.Lines[^1].Name="Zu früh",x=>x.Diary.Bank!.Lines[^1].Stability<SeedBank.NameStability,"Name ohne Stabilität");
+        Console.WriteLine($"OK ZÜCHTUNG Saatgutbank · Handelssaat, erste Linie mit {units} Portionen, Herkunft, Postenwahl, Vormerkung, Storno, Aufbrauchen, Sorte der Erntecharge, {rejected} beschädigte Stände abgewiesen, Speichern und Laden in jedem Schritt");
+    }
+    static void Rejected(Valley v,Action<Valley> damage,Func<Valley,bool> applies,string label){
+        if(applies(v))Rejected(v,damage,label);
+    }
+
+    static int[] Crossing(uint seed){
+        var v=Valley.Create(seed);v.F.Money=600;
+        var rich=Inject(v,"pea",Genes(4,0,2,2,2,2),4);
+        var fine=Inject(v,"pea",Genes(0,4,2,2,0,2),4);
+        Cell m=new(0,0),f=new(3,0),same=new(6,0),plain=new(0,3),second=new(3,3),bean=new(6,3);
+        Sow(v,m,"pea",rich.Id);Sow(v,same,"pea",rich.Id);Sow(v,f,"pea",fine.Id);
+        Sow(v,plain,"pea");Sow(v,second,"pea");Sow(v,bean,"bean");
+        v=Reload(v);
+        int father=Bed(v,f).Id;
+        No(v.Cross(m,father),"blüht noch nicht","Vor der Blüte");
+        for(int i=0;i<3;i++)Night(v);
+        Check(v.InBloom(Bed(v,m))&&v.InBloom(Bed(v,f))&&v.InBloom(Bed(v,bean)),"Blühtag");
+        No(v.Cross(m,Bed(v,bean).Id),"kreuzen sich nicht","Artgrenze");
+        No(v.Cross(m,Bed(v,same).Id),"dieselbe Linie","Gleiche Linie");
+        No(v.Cross(plain,Bed(v,second).Id),"Handelssaat","Zwei Beete Handelssaat");
+        No(v.Cross(m,Bed(v,m).Id),"zweites","Eigener Pollen");
+        No(v.Cross(m,999),"zweites","Unbekanntes Beet");
+        No(v.Cross(new(9,9),father),"Beet","Kein Beet");
+        Check(v.PollenDonors(Bed(v,m)).Count()==5&&v.PollenDonors(Bed(v,m)).Count(x=>x.Check.Ok)==3,"Elternliste mit Sperrgründen");
+        Ok(v.Cross(m,father));
+        Check(v.Player.Jobs.Single() is {Tool:"cross"} job&&job.Mate==father&&job.K=="pea","Auftrag");
+        No(v.Cross(m,father),"vorgemerkt","Doppelauftrag");
+        v.Advance(.4);v=Reload(v);Done(v);
+        Check(v.PollenOf(Bed(v,m))?.Id==fine.Id&&v.BreedingRecord().Crosses==1&&v.Message.Contains("bestäubt"),"Bestäubung · "+v.Message);
+        No(v.Cross(m,Bed(v,plain).Id),"bereits bestäubt","Zweite Bestäubung");
+        // Trade seed may be a parent. A cross left in the queue is void after the night.
+        Work(v,v.Cross(plain,father));
+        var trade=v.TradeSeed("pea");
+        Check(trade.Id>0&&v.PollenOf(Bed(v,plain))?.Id==fine.Id&&v.BreedingRecord().Crosses==2,"Handelssaat als Mutter");
+        v.F.Minutes=1439.6;
+        Ok(v.Cross(second,father));
+        v.Advance(1);
+        Check(v.F.Minutes<1439&&!v.Player.Jobs.Any(j=>j.Tool=="cross")&&v.PollenOf(Bed(v,second))==null,"Verblühter Auftrag");
+        v=Reload(v);Done(v);
+        Ripen(v,m,2);
+        Work(v,v.Order("harvest",plain));
+        Check(v.S.Journal.Any(x=>x.Contains("verworfen"))&&v.PollenOf(Bed(v,plain))==null&&v.S.Lots.Single().Line==0,"Frischernte verwirft die Kreuzung · "+v.S.Journal[0]);
+        Work(v,v.Order("save_seed",m));v=Reload(v);
+        var f1=v.SeedLines("pea").First();
+        var expected=Genome.Offspring(v.S.Seed,"pea",rich.Genes,fine.Genes,0);
+        Check(f1.Dam==rich.Id&&f1.Sire==fine.Id&&f1.Crossbred&&f1.Filial==1&&f1.Generation==2&&f1.Genes==expected.Genes&&
+            f1.Mutant==expected.Mutant&&f1.Seeds>=2&&v.Origin(f1).Contains("Kreuzung")&&
+            v.BreedingLog(f1.Id).Any(n=>n.Kind==BreedingEvent.Line)&&v.BreedingLog(rich.Id).Any(n=>n.Kind==BreedingEvent.Cross),"F1 · "+v.Origin(f1));
+        var tree=v.Pedigree(f1.Id);
+        Check(tree.Count==5&&tree[1] is {Role:"Mutter",Line:not null}&&tree[1].Id==rich.Id&&tree[2].Line==null&&
+            tree[3] is {Role:"Vater"}&&tree[3].Id==fine.Id,"Stammbaum");
+        // Second generation: the selfed F1 segregates, same parents and world give the same family again.
+        Cell g=new(9,0);
+        Sow(v,g,"pea",f1.Id);
+        Ripen(v,g,2);
+        Work(v,v.Order("save_seed",g));v=Reload(v);
+        var f2=v.SeedLines("pea").First();
+        f1=v.Line(f1.Id)!;
+        var again=Genome.Offspring(v.S.Seed,"pea",f1.Genes,f1.Genes,0);
+        Check(f2.Genes==again.Genes&&f2.Mutant==again.Mutant&&(f2.Id==f1.Id||f2.Dam==f1.Id&&f2.Sire==0&&f2.Filial==2&&f2.Generation==3)&&
+            v.BreedingRecord().TopGeneration>=f2.Generation,"F2");
+        return [f1.Genes,f2.Genes,v.BreedingRecord().Lines,v.BreedingRecord().Crosses];
+    }
+
+    static void Effects(){
+        var v=Valley.Create(61);v.F.Money=900;
+        var rich=Inject(v,"pea",Genes(4,2,2,2),5);
+        var early=Inject(v,"pea",Genes(3,2,2,2),1);
+        var poor=Inject(v,"pea",Genes(0,2,2,2),1);
+        var quick=Inject(v,"pea",Genes(2,2,4,2),1);
+        var slow=Inject(v,"pea",Genes(2,2,0,2),1);
+        Cell c0=new(0,0),c1=new(3,0),c2=new(6,0),c3=new(9,0),c4=new(0,3),c5=new(3,3),c6=new(6,3),c7=new(9,3);
+        Sow(v,c0,"pea");Sow(v,c1,"pea",rich.Id);Sow(v,c2,"pea",early.Id);Sow(v,c3,"pea",poor.Id);
+        Sow(v,c4,"pea",quick.Id);Sow(v,c5,"pea",slow.Id);Sow(v,c6,"pea",rich.Id,1);Sow(v,c7,"pea",rich.Id,-2);
+        int days=Valley.Content.Goods["pea"].Days,regrow=Valley.Content.Goods["pea"].Regrow;
+        Check(Bed(v,c0).Age==0&&Bed(v,c4).Age==1&&Bed(v,c5).Age==0,"Vorsprung schneller Linien");
+        v=Reload(v);
+        var first=new Dictionary<Cell,int>();
+        Cell[] all=[c0,c1,c2,c3,c4,c5,c6,c7];
+        for(int night=1;night<=days+2&&first.Count<all.Length;night++){
+            Night(v);
+            foreach(var c in all)if(Bed(v,c).Ready)first.TryAdd(c,night);
+        }
+        Check(first[c0]==days&&first[c4]==days-1&&first[c5]==days+1&&first[c1]==days,"Reifezeit · "+string.Join(",",all.Select(c=>first.GetValueOrDefault(c))));
+        int Units(Cell c)=>v.Game.HarvestUnits(Bed(v,c));
+        Check(Units(c0)==2&&Units(c1)==3&&Units(c2)==3&&Units(c3)==1&&Units(c4)==2&&Units(c7)==1,"Ertrag der ersten Ernte");
+        int dense=Units(c6);
+        Check(dense==Planting.For(Bed(v,c6)).Yield+1-(Bed(v,c6).Soil.Deficit?1:0)&&dense>=3,"Dichtsaat");
+        foreach(var c in new[]{c0,c1,c2,c3,c4,c5,c6}){
+            Work(v,v.Order("harvest",c));
+            if(v.Stock>=6){var lot=v.S.Lots[0];Work(v,v.Ship(v.Offer(v.Market.Id,lot.K,lot.Q,lot.N)!));}
+        }
+        v=Reload(v);
+        Check(Bed(v,c0).Age==days-regrow&&Bed(v,c4).Age==days-regrow+1&&v.InBloom(Bed(v,c4)),"Nachwuchs mit Vorsprung");
+        var second=new Dictionary<Cell,int>();
+        for(int night=1;night<=regrow+2&&second.Count<6;night++){
+            Night(v);
+            foreach(var c in new[]{c0,c1,c2,c3,c4,c5})if(Bed(v,c).Ready)second.TryAdd(c,night);
+        }
+        Check(second[c0]==regrow&&second[c4]==regrow-1&&second[c5]==regrow+1,"Nachreife");
+        Check(Units(c0)==2&&Units(c1)==3&&Units(c2)==2&&Units(c3)==1,"Ertrag der Nachernte");
+        v=Reload(v);
+        Console.WriteLine($"OK ZÜCHTUNG Merkmale · Ertrag {Units(c3)}/{Units(c0)}/{Units(c1)} Stück, Dichtsaat {dense}, Einzelpflanze unverändert, Reife {first[c4]}/{first[c0]}/{first[c5]} Nächte, Nachreife {second[c4]}/{second[c0]}/{second[c5]}, Chargen über der Abstandsprognose speicherbar");
+    }
+
+    static void Care(){
+        // Vitality of the seed follows the care of the stand, the genes do not.
+        int pure=Genes(2,2,2,2);
+        uint seed=Enumerable.Range(1,400).Select(i=>(uint)i).First(s=>
+            !Genome.Offspring(s,"pea",pure,pure,0).Mutant&&!Genome.Offspring(s,"pea",pure,pure,1).Mutant);
+        var v=Valley.Create(seed);v.F.Money=600;v.F.Options.Length=7;
+        for(int i=0;i<7;i++)Ok(v.Finish());
+        var line=Inject(v,"pea",pure,2,2);
+        var tough=Inject(v,"pea",Genes(2,2,2,4),2);
+        var tender=Inject(v,"pea",Genes(2,2,2,0),2);
+        Cell a=new(0,0),b=new(3,0),c=new(6,0),d=new(9,0),e=new(0,3),f=new(3,3),g=new(6,3),h=new(9,3);
+        Sow(v,a,"pea",line.Id);Sow(v,b,"pea",line.Id);
+        Sow(v,c,"pea");Sow(v,d,"pea",tough.Id);Sow(v,e,"pea",tender.Id);
+        Sow(v,f,"pea");Sow(v,g,"pea",tough.Id);Sow(v,h,"pea",tender.Id);
+        Check(v.History(Bed(v,a))!.SeedGrade==2&&v.History(Bed(v,c))!.SeedGrade==1&&v.Line(line.Id)!.Seeds==0,"Saatgüte des Postens");
+        // Summer sun on a cool-season crop: two stress days cost the grade.
+        var dry=new HashSet<int>{Bed(v,f).Id,Bed(v,g).Id,Bed(v,h).Id};
+        int load=v.InspectPlant(Bed(v,f)) is var sample&&sample.Water>=0?0:0;
+        v.F.Weather="sun";
+        foreach(var t in v.F.Tiles)t.Soil.Moisture=dry.Contains(t.Id)?0:100;
+        Check(v.Outlook(Bed(v,c),"pea",0).Heat,"Sommerhitze");
+        load=v.InspectPlant(Bed(v,f)).Burden;
+        Night(v,t=>dry.Contains(t.Id),true);
+        Check(Bed(v,c).Exposure==1&&Bed(v,d).Exposure==0&&Bed(v,e).Exposure==2,"Erster Stresstag");
+        int plain=v.History(Bed(v,f))!.Stress,hard=v.History(Bed(v,g))!.Stress,soft=v.History(Bed(v,h))!.Stress;
+        Check(load>0&&plain==Math.Max(0,load-6)&&hard==Math.Max(0,Genome.Burden(load,4)-6)&&soft==Math.Max(0,Genome.Burden(load,0)-6)&&hard<plain&&plain<soft,
+            $"Belastung {hard}/{plain}/{soft} aus {load}");
+        v=Reload(v);
+        Night(v,t=>dry.Contains(t.Id),true);
+        Check(Bed(v,c).Exposure==2&&Bed(v,d).Exposure==0&&v.History(Bed(v,d))!.Spared==2,"Zweiter Stresstag");
+        Check(v.Game.Grade(Bed(v,d))==v.Game.Grade(Bed(v,c))+1,"Güte bleibt bei robuster Linie");
+        Night(v,t=>dry.Contains(t.Id),true);
+        Check(Bed(v,d).Exposure==1,"Dritter Stresstag");
+        v=Reload(v);
+        Night(v,t=>dry.Contains(t.Id),true);
+        Check(Bed(v,d).Exposure==2&&Bed(v,d).Ready,"Vierter Stresstag");
+        // Two stands of the same pure line: one weakened, one in best condition.
+        Ripen(v,a,2);Ripen(v,b,2);
+        var weak=v.History(Bed(v,a))!;var best=v.History(Bed(v,b))!;
+        weak.Vigor=50;weak.Stress=80;best.Vigor=100;best.Stress=0;best.Scar=0;
+        Work(v,v.Order("save_seed",a));
+        line=v.Line(line.Id)!;
+        Check(line.Seeds==2&&line.SeedGrade==0&&line.Generation==1&&v.Message.Contains("Sortenecht"),"Schwache Saat, gleiche Anlagen · "+v.Message);
+        Work(v,v.Order("save_seed",b));v=Reload(v);
+        line=v.Line(line.Id)!;
+        Check(line.Seeds==4&&line.Grade==4&&line.SeedGrade==1&&line.Genes==pure&&v.SeedLines("pea").Count()==3&&
+            v.BreedingLog(line.Id).Count(n=>n.Kind==BreedingEvent.Seed)==2&&v.BreedingRecord().Lines==3,"Sortenecht nachgezogen");
+        Sow(v,a,"pea",line.Id);
+        Check(v.History(Bed(v,a))!.SeedGrade==1&&v.Line(line.Id)!.Seeds==3,"Folgekultur");
+        Console.WriteLine($"OK ZÜCHTUNG Pflege · Saatgüte folgt dem Bestand, Anlagen bleiben, Belastung {hard}/{plain}/{soft}, Stresstage 4/2/1 bis zum Güteverlust, sortenechter Nachbau mit Speichern und Laden");
+    }
+
+    static void Book(){
+        var v=Valley.Create(61);v.F.Money=300;
+        var mixed=Inject(v,"pea",Genome.Founder(61,"pea"),1);
+        var steady=Inject(v,"pea",Genome.With(Genome.With(Genes(4,2,2,2),1,1),3,1),1);
+        var pure=Inject(v,"bean",Genes(4,4,4,2,0,0),2);
+        Check(Valley.Standing(mixed)=="Zuchtlinie"&&Valley.Standing(steady)=="Stabile Linie"&&Valley.Standing(pure)=="Samenfeste Linie"&&
+            Valley.Standing(v.TradeSeed("pea")).Contains("Handel")&&steady.Stability==80&&pure.Rarity==3&&Valley.RarityName(pure.Rarity)=="Rarität","Rang und Seltenheit");
+        No(v.NameLine(mixed.Id,"Zu früh"),"80 %","Name ohne Stabilität");
+        No(v.CanName(v.TradeSeed("pea")),"Handelssaat","Handelssaat benennen");
+        No(v.NameLine(999,"Niemand"),"Zuchtbuch","Unbekannte Linie");
+        No(v.NameLine(pure.Id," \u0007 "),"zwei Zeichen","Leerer Name");
+        string idea=v.SuggestName(pure);
+        Ok(v.NameLine(pure.Id,"  „"+idea+"“  \n"));
+        Check(pure.Name==idea&&pure.NamedOn==v.F.Day&&Valley.Standing(pure)=="Samenfeste Hofsorte"&&v.StrainTitle(pure)==$"Buschbohne „{idea}“"&&
+            v.BreedingRecord().Named==1&&v.BreedingLog(pure.Id).Any(n=>n.Kind==BreedingEvent.Name),"Sortenname · "+idea);
+        No(v.NameLine(steady.Id,idea.ToUpperInvariant()),"andere Sorte","Doppelter Name");
+        Check(v.SuggestName(steady)!=idea&&v.SuggestName(steady).Length is >=5 and <=SeedBank.NameLength,"Namensvorschlag");
+        Ok(v.NameLine(steady.Id,new string('x',60)));
+        Check(steady.Name!.Length==SeedBank.NameLength&&Valley.Standing(steady)=="Hofsorte","Namenslänge");
+        Ok(v.NameLine(pure.Id,"Talgold"));
+        Check(v.BreedingRecord().Named==2&&v.TraitsOf(pure.Id) is {Named:true,Name:"„Talgold“",Rarity:3,Appeal:3},"Umbenennen zählt nicht doppelt");
+        v=Reload(v);
+        // Used-up lines leave a full book, living ones stay. A book full of stock blocks with a reason.
+        Cell a=new(0,0);
+        var mother=Sow(v,a,"pea",mixed.Id);
+        Ripen(v,a,2);
+        var bank=v.Diary.Bank!;
+        int before=bank.Bred;
+        while(bank.Lines.Count<SeedBank.Room-1)Inject(v,"pea",Genes(1,1,1,1),0);
+        int crowd=bank.Lines.Count;
+        v=Reload(v);
+        Work(v,v.Order("save_seed",a));v=Reload(v);
+        bank=v.Diary.Bank!;
+        Check(crowd==SeedBank.Room-1&&bank.Lines.Count==SeedBank.Tidy+1&&bank.Bred==before+crowd-3+1&&
+            v.Line(pure.Id)!=null&&v.Line(steady.Id)!=null&&v.Line(mixed.Id)!=null&&v.SeedLines("pea").First().Dam==mixed.Id,
+            $"Aufräumen · {bank.Lines.Count} von {crowd} Linien");
+        var full=Valley.Create(61);full.F.Money=300;
+        var parent=Inject(full,"pea",Genome.Founder(61,"pea"),1);
+        Sow(full,a,"pea",parent.Id);
+        Ripen(full,a,2);
+        while(full.Diary.Bank!.Lines.Count<SeedBank.Room-1)Inject(full,"pea",Genes(1,1,1,1),1);
+        No(full.Order("save_seed",a),"Zuchtbuch ist voll","Volles Zuchtbuch");
+        full=Reload(full);
+        Work(full,full.Order("harvest",a));
+        Check(full.Stock>0&&full.Diary.Bank!.Lines.Count==SeedBank.Room-1,"Ernte bleibt möglich");
+        Console.WriteLine($"OK ZÜCHTUNG Zuchtbuch · Rang, Seltenheit, Sortenname ab {SeedBank.NameStability} % Stabilität, Vorschlag „{idea}“, Dublette, Länge, {crowd} → {bank.Lines.Count} Linien beim Aufräumen, volles Buch mit Sperrgrund");
+    }
+
+    // Four beds over several generations: select, self, cross, reload after every step.
+    static void Generations(){
+        var v=Valley.Create(263);v.F.Money=2000;
+        Cell[] beds=[new(0,0),new(3,0),new(6,0),new(9,0)];
+        foreach(var at in beds)Sow(v,at,"bean");
+        int crosses=0,steps=0,start=v.TradeSeed("bean").Stability;
+        for(int round=1;round<=6;round++){
+            bool bloom=false;
+            for(int night=0;night<14&&!beds.All(at=>v.SeedReady(Bed(v,at)));night++){
+                // Cross the first bed with the first compatible neighbour on the day both flower.
+                if(!bloom&&round>1&&v.PollenDonors(Bed(v,beds[0])).FirstOrDefault(x=>x.Check.Ok) is {Bed:not null} donor){
+                    Work(v,v.Cross(beds[0],donor.Bed.Id));bloom=true;crosses++;
+                    v=Reload(v);steps++;
+                }
+                Night(v);
+            }
+            Check(beds.All(at=>v.SeedReady(Bed(v,at))),"Samenreife in Runde "+round);
+            foreach(var at in beds){Work(v,v.Order("save_seed",at));v=Reload(v);steps++;}
+            var bank=v.Diary.Bank!;
+            Check(bank.Lines.Where(l=>l.Crop=="bean").Sum(l=>l.Seeds)==v.OwnSeed("bean")&&v.OwnSeed("bean")<=v.F.Seeds["bean"]&&
+                v.TradeStock("bean")>=0&&bank.Top>=Math.Min(round,2),"Bilanz in Runde "+round);
+            // Selection: the most stable lines with seed, best trait sum first.
+            var chosen=v.SeedLines("bean").Where(l=>l.Seeds>0).OrderByDescending(l=>l.Stability)
+                .ThenByDescending(l=>Enum.GetValues<Trait>().Sum(t=>l.Score(t))).ThenBy(l=>l.Id).ToList();
+            int next=0;
+            foreach(var at in beds){
+                while(next<chosen.Count-1&&v.Line(chosen[next].Id)!.Seeds==0)next++;
+                var line=v.Line(chosen[next].Id)!;
+                if(line.Seeds==0){Sow(v,at,"bean");continue;}
+                Sow(v,at,"bean",line.Id);
+                if(next<chosen.Count-1)next++;
+                v=Reload(v);steps++;
+            }
+        }
+        var book=v.BreedingRecord();
+        var top=v.SeedLines("bean").OrderByDescending(l=>l.Stability).ThenByDescending(l=>l.Generation).First();
+        Check(book.TopGeneration>=4&&book.Lines>=8&&crosses>=1&&book.Crosses==crosses&&top.Stability>start+30&&
+            v.Pedigree(top.Id).Count>=3&&v.BreedingLog().Count<=SeedBank.History,
+            $"Mehrere Generationen · {book} · {top.Stability} % · {crosses} Kreuzungen");
+        Console.WriteLine($"OK ZÜCHTUNG Generationen · 6 Runden auf 4 Beeten, {book.Lines} Linien, {book.Crosses} Kreuzungen, Generation {book.TopGeneration}, Stabilität {start} → {top.Stability} %, {steps} Zwischenstände gespeichert und geladen");
+    }
+
+    public static void Run(){
+        Heredity();
+        SeedLots();
+        var family=Crossing(263);
+        Check(family.SequenceEqual(Crossing(263)),"Gleiche Welt, gleiche Kreuzung");
+        Console.WriteLine($"OK ZÜCHTUNG Kreuzung · Blühtag, Artgrenze, gleiche Linie, Handelssaat als Elter, verblühter Auftrag, verworfene Kreuzung, F1 und F2 mit Stammbaum, {family[2]} Linien, in gleicher Welt wiederholbar");
+        Effects();
+        Care();
+        Book();
+        Generations();
+    }
+}

@@ -156,8 +156,8 @@ public sealed partial class Valley
                 int source=0;
                 switch(tool){
                     case "save_seed":
-                        if(!SeedReady(bed))return No("Reife Hülsen zwei Nächte stehen lassen.");
-                        if(!BookRoom())return No(BookFull);
+                        var ripe=CanSaveSeed(bed);
+                        if(!ripe.Ok)return ripe;
                         key=bed.Crop;
                         break;
                     case "cross":
