@@ -62,7 +62,7 @@ public partial class Hud
         if(selected.Trips>1||selected.Trips==1&&stops.Any(x=>x.Tour==0)){
             Button(x+14,foot+19,50,33,"‹",()=>Jump(-1),
                 blocked:(selected.Trips>1||trip==0)?null:"Es gibt keine weitere Fahrt in dieser Auswahl.",dark:true,size:20,control:"Tour zurück");
-            Button(x+71,foot+19,253,33,singleTour?"Alle Touren zeigen":trip>0?$"Nur Tour {trip} zeigen":"Erste Tour zeigen",
+            SwitchButton(x+71,foot+19,253,33,singleTour?"Alle Touren zeigen":trip>0?$"Nur Tour {trip} zeigen":"Erste Tour zeigen",
                 ()=>{if(trip==0)Jump(1);singleTour=!singleTour;},singleTour,true,true,15,"Tour filtern");
             Button(x+331,foot+19,50,33,"›",()=>Jump(1),
                 blocked:(selected.Trips>1||trip==0)?null:"Es gibt keine weitere Fahrt in dieser Auswahl.",dark:true,size:20,control:"Tour weiter");

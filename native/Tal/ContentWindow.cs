@@ -60,9 +60,9 @@ public partial class Hud
     void CatalogWindow(){
         RefreshCards();
         Modal(139,65,1322,745,$"Bloom Content    /    {Db.Groups.Count} Kataloge    /    {Db.Cards.Count} Einträge    /    {Euro.Show(F.Money)}","Hofatlas");
-        Button(511,104,144,43,"Obstsorten",()=>FocusProduct("sort.discovery"),categories[groupIndex]=="sort");
-        Button(666,104,152,43,"Gebinde",()=>FocusProduct("pack.weit"),categories[groupIndex]=="pack");
-        Button(829,104,153,43,"Maschinen",()=>FocusProduct("motor.a42"),categories[groupIndex]=="motor");
+        TabButton(511,104,144,43,"Obstsorten",()=>FocusProduct("sort.discovery"),categories[groupIndex]=="sort");
+        TabButton(666,104,152,43,"Gebinde",()=>FocusProduct("pack.weit"),categories[groupIndex]=="pack");
+        TabButton(829,104,153,43,"Maschinen",()=>FocusProduct("motor.a42"),categories[groupIndex]=="motor");
         Button(993,104,174,43,"Pflanzenbuch",()=>OpenPlant(productId.StartsWith("FL-")?productId:"FL-004"));
         Button(1178,104,169,43,fromStove>0?"Zur Küche":"Zum Handel",()=>{if(fromStove>0)BackToStove(fromStove);else App.Open("shop");},true);
         SearchField("atlas.query",170,187,438,atlasQuery,s=>atlasQuery=s,"Name, Fachbegriff, ID oder Beschreibung");

@@ -60,7 +60,7 @@ public partial class Hud
         T("Fensterprofil",313,220,281,22,Ink,false,true);
         for(int i=0;i<2;i++){
             int profile=i;
-            Button(550+103*i,199,94,39,"Profil "+(i+1),()=>{App.PersistDesk();App.GetDesk(profile);App.PersistDesk();App.Listening=false;},App.DeskSlot==i);
+            ChoiceButton(550+103*i,199,94,39,"Profil "+(i+1),()=>{App.PersistDesk();App.GetDesk(profile);App.PersistDesk();App.Listening=false;},App.DeskSlot==i);
         }
         RangeField("scale","Seitenfenster",312,263,448,p.Size,80,113,x=>p.Size=x,"%");
         RangeField("fontsize","Schrift",312,315,448,p.Text,90,120,x=>p.Text=x,"%",5);
@@ -76,7 +76,7 @@ public partial class Hud
         Choice("favourite",823,252,455,actions.Select(a=>a.Title).ToArray(),Math.Max(0,Array.FindIndex(actions,a=>a.Id==p.Favourite)),x=>p.Favourite=actions[x].Id,"Mit dem Stern unter „Mehr“ aufrufen.");
         T("Tastenbelegung",823,339,448,22,Ink,false,true);
         Choice("binding",823,373,455,Main.Bindings.Select(a=>a.Title+"    ·    "+App.Shortcut(a.Id)).ToArray(),App.Mapping,x=>{App.Mapping=x;App.Listening=false;App.BindingHelp="";},"Buchstaben, Pfeile, Bild auf/ab, Pos1, Ende, Tab, F4 oder Nummernblock +/−.");
-        Button(823,426,455,42,App.Listening?"Taste drücken   ·   Esc bricht ab":"Taste ändern",()=>{App.Listening=!App.Listening;App.BindingHelp="";},App.Listening);
+        SwitchButton(823,426,455,42,App.Listening?"Taste drücken   ·   Esc bricht ab":"Taste ändern",()=>{App.Listening=!App.Listening;App.BindingHelp="";},App.Listening);
         T(App.BindingHelp,823,492,455,17,Rust);
         RangeField("hud-size","HUD-Größe",823,521,455,p.HudSize,80,100,x=>p.HudSize=x,"%",5);
         Toggle("color-assist",823,574,455,"Blau und Bernstein statt Rot und Grün",p.ColourAssist,x=>p.ColourAssist=x,"Statussymbole und Kontrast für Farbsehschwächen.");

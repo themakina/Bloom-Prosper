@@ -86,7 +86,7 @@ public partial class Hud
         string[] labels=["Dringend","Pflege","Kurzer Weg"];
         for(int i=0;i<labels.Length;i++){
             int k=i;
-            Button(Left+117*i,264,111,36,labels[i],()=>{focusToday=(MorningPriority)k;TodayList(p,true);},
+            TabButton(Left+117*i,264,111,36,labels[i],()=>{focusToday=(MorningPriority)k;TodayList(p,true);},
                 (int)focusToday==i,size:15,control:"Priorität "+labels[i]);
         }
         if(stepsToday.Count==0)Hint("Keine ausführbaren Schritte. Prüfe Pflegeprofil, Frist, freie Ware und Wege.",Left,354,Span,Ink);

@@ -45,13 +45,13 @@ public partial class Hud
         T($"Vorrat   {V.Stock} / {V.Capacity}     ·     Wasser   {Litres(S.Water.Can)} in der Kanne",672,139,513,19,Green,false,false,true);
         Button(1206,109,141,46,"Betrieb",()=>App.Open("farm"));
 
-        Button(181,199,145,40,"Klassiker",()=>{recipePage=0;applePage=-1;},applePage<0&&recipePage==0,control:"Obst und Gemüse");
-        Button(335,199,97,40,"Fisch",()=>{recipePage=1;applePage=-1;},applePage<0&&recipePage==1);
+        TabButton(181,199,145,40,"Klassiker",()=>{recipePage=0;applePage=-1;},applePage<0&&recipePage==0,control:"Obst und Gemüse");
+        TabButton(335,199,97,40,"Fisch",()=>{recipePage=1;applePage=-1;},applePage<0&&recipePage==1);
         var fresh=Flora.Profiles.Values.Where(p=>p.Process!=null).Select(p=>p.Process!.Key).ToArray();
         int pages=(fresh.Length+1)/2;
-        Button(441,199,177,40,recipePage<2?"Gartenernte  ›":$"Garten  {recipePage-1} / {pages}   ›",()=>{applePage=-1;recipePage=recipePage<2?2:2+(recipePage-1)%pages;},applePage<0&&recipePage>=2,control:"Gartenrezepte");
+        TabButton(441,199,177,40,recipePage<2?"Gartenernte  ›":$"Garten  {recipePage-1} / {pages}   ›",()=>{applePage=-1;recipePage=recipePage<2?2:2+(recipePage-1)%pages;},applePage<0&&recipePage>=2,control:"Gartenrezepte");
         int ap=(Valley.Library.Recipes.Count+1)/2;
-        Button(627,199,228,40,applePage<0?"Apfelernte   ›":$"Apfelernte   {applePage+1} / {ap}   ›",()=>applePage=(applePage+1)%ap,applePage>=0,control:"Apfelrezepte");
+        TabButton(627,199,228,40,applePage<0?"Apfelernte   ›":$"Apfelernte   {applePage+1} / {ap}   ›",()=>applePage=(applePage+1)%ap,applePage>=0,control:"Apfelrezepte");
         int offset=0;
         foreach(string key in applePage>=0?Valley.Library.Recipes.Keys.Skip(applePage*2).Take(2):recipePage==0?new[]{"jam","sauce"}:recipePage==1?new[]{"broth","aspic"}:fresh.Skip((recipePage-2)*2).Take(2)){
             var good=Valley.Content.Goods[key];

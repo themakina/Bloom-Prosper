@@ -133,7 +133,7 @@ public partial class Hud
             foreach(var group in Enum.GetValues<AdviceGroup>()){
                 int y=323+i++*60;
                 bool off=library.Silent.Contains(group);
-                Button(184,y,430,45,group+(off?"   ·   Aus":"   ·   An"),()=>{
+                SwitchButton(184,y,430,45,group+(off?"   ·   Aus":"   ·   An"),()=>{
                     var list=library.Copy();if(!list.Silent.Remove(group))list.Silent.Add(group);Save(list);
                 },!off,control:"Hinweise "+group);
                 T(group switch{

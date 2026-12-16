@@ -72,7 +72,7 @@ public partial class Hud
             T(row.Detail,151,top+45,779,16,Fade);
             for(int k=0;k<4;k++){
                 int level=k;
-                Button(949+123*k,top+10,115,43,scale[k],()=>Set(key switch{
+                ChoiceButton(949+123*k,top+10,115,43,scale[k],()=>Set(key switch{
                     NatureRule.Fallow=>options with{Fallow=level},NatureRule.Spread=>options with{Spread=level},
                     NatureRule.Traffic=>options with{Traffic=level},NatureRule.Climate=>options with{Climate=level},
                     NatureRule.Damage=>options with{Damage=level},NatureRule.Storm=>options with{Storm=level},
@@ -81,9 +81,9 @@ public partial class Hud
             }
         }
         T("Änderungen gelten sofort. Narben bleiben dokumentiert. Ausgeschaltete Erntefolgen mindern den Ertrag nicht.",142,729,1302,17,Green);
-        Button(142,765,349,49,"Entspannt   ·   alles aus",()=>Set(HabitatSettings.Relaxed),options==HabitatSettings.Relaxed);
-        Button(506,765,355,49,"Standard   ·   sichtbar",()=>Set(HabitatSettings.Natural),options==HabitatSettings.Natural);
-        Button(875,765,345,49,"Mit Folgen   ·   alles mittel",()=>Set(HabitatSettings.Active),options==HabitatSettings.Active);
+        ChoiceButton(142,765,349,49,"Entspannt   ·   alles aus",()=>Set(HabitatSettings.Relaxed),options==HabitatSettings.Relaxed);
+        ChoiceButton(506,765,355,49,"Standard   ·   sichtbar",()=>Set(HabitatSettings.Natural),options==HabitatSettings.Natural);
+        ChoiceButton(875,765,345,49,"Mit Folgen   ·   alles mittel",()=>Set(HabitatSettings.Active),options==HabitatSettings.Active);
         Button(1233,765,221,49,"Zur Karte",()=>climateTab=0);
     }
 }

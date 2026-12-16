@@ -102,7 +102,7 @@ public partial class Hud
         var chosen=page.FirstOrDefault(r=>r.Id==selectionId)??page[0];
         int y=305;
         foreach(var r in page){
-            Button(184,y,558,53,(Star(r)?"★  ":"")+r.Title+"    ·    "+shelves[r.Kind],()=>selectionId=r.Id,r==chosen,size:17,control:"Wissen "+r.Id,advice:r.Subtitle);
+            ChoiceButton(184,y,558,53,(Star(r)?"★  ":"")+r.Title+"    ·    "+shelves[r.Kind],()=>selectionId=r.Id,r==chosen,size:17,control:"Wissen "+r.Id,advice:r.Subtitle);
             y+=61;
         }
         Button(184,749,163,43,"‹   Zurück",()=>knowledgePage--,enabled:knowledgePage>0,advice:knowledgePage==0?"Das ist die erste Seite.":"Zur vorherigen Seite.");
@@ -121,7 +121,7 @@ public partial class Hud
             T("ZWEI EINTRÄGE VERGLEICHEN",797,556,587,15,Mint);
             Hint("Wähle „Vergleichen“ und dann einen zweiten Eintrag. Der erste bleibt auch beim Wechsel der Kategorie sichtbar.",797,603,581,Milk,17,23);
         }
-        Button(770,749,161,43,Star(chosen)?"Stern lösen":"Favorit",()=>{
+        SwitchButton(770,749,161,43,Star(chosen)?"Stern lösen":"Favorit",()=>{
             App.UpdateGuidance(()=>V.Remember(chosen.Id,true));filtered=null;
         },Star(chosen),size:16,control:"Wissen merken");
         Button(941,749,181,43,compareReading==null?"Vergleichen":"Vergleich lösen",()=>compareReading=compareReading==null?chosen:null,size:16,control:"Wissen vergleichen");

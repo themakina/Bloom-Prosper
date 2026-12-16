@@ -110,7 +110,7 @@ public partial class Hud
         if(!side)return;
         if(!folded){
             Button(1467,132,36,32,"–",()=>folded=true,size:21,control:"Einklappen");
-            Button(1391,132,70,32,StylePrefs.Pinned?"Fixiert":"Halten",()=>{
+            SwitchButton(1391,132,70,32,StylePrefs.Pinned?"Fixiert":"Halten",()=>{
                 StylePrefs.Pinned=!StylePrefs.Pinned;App.PersistDesk();
             },StylePrefs.Pinned,size:13,control:"Anheften");
             for(int i=0;i<3;i++)DrawLine(new(Left+i*6,124),new(Left+i*6,130),Fade,2,true);

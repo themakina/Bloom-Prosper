@@ -59,7 +59,7 @@ public partial class Hud
             pathPage=n;selectedPath=n*perPage;boxPage=0;
         });
         if(sameGoods!=null||availablePaths.Length!=0)
-            Button(513,312,250,36,sameGoods==null?"Nur diese Ladung":"Alle Ladungen",()=>{
+            SwitchButton(513,312,250,36,sameGoods==null?"Nur diese Ladung":"Alle Ladungen",()=>{
                 sameGoods=sameGoods==null?availablePaths[selectedPath]:null;FilterPaths();
             },sameGoods!=null,size:17,control:"Ladung eingrenzen");
         if(fitting is {} suggestion){

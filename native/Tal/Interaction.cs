@@ -200,13 +200,20 @@ public partial class Hud
         if(text==null&&valueAtPointer!="")text=ValueTip(valueAtPointer);
         if(text==null)return;
         visibleTip=text;
-        float x=Math.Clamp(point.X-245,16,ScreenSize.X-540),y=point.Y>ScreenSize.Y-155?point.Y-146:point.Y+27;
-        if(fields.Values.Any(f=>f.Visible&&f.GetGlobalRect().Intersects(new Rect2(x,y,520,114)))){
-            x=point.X>800?18:1062;y=point.Y>465?113:650;
+        // Mit Kurzangaben zeigt der Hinweis Ziel, Kosten, Wirkung, Bedarf, Sperre und Ausweg als Zeilen.
+        ActionBrief brief=default;
+        bool detailed=(extra.label??h.label) is {} name&&briefs.TryGetValue(name,out brief);
+        if(detailed&&locked&&brief.Block==null)brief=brief with{Block=text};
+        float height=detailed?Math.Max(74,38+20*BriefRows(brief,496,15)):114;
+        float x=Math.Clamp(point.X-245,16,ScreenSize.X-540),y=point.Y>ScreenSize.Y-height-41?point.Y-height-32:point.Y+27;
+        if(fields.Values.Any(f=>f.Visible&&f.GetGlobalRect().Intersects(new Rect2(x,y,520,height)))){
+            x=point.X>800?18:1062;y=point.Y>465?113:Math.Min(650,ScreenSize.Y-height-16);
         }
-        Box(x,y,520,114,Pine,9,true);
+        Box(x,y,520,height,Pine,9,true);
+        Frame(new(x,y,520,height),new Color(Edge,.62f),9);
         T(locked?"GESPERRT    /    F1 Hilfe    ·    F8 nächste Sperre":"F1 Details    /    Umschalt + F1 fixieren",x+14,y+16,489,13,locked?Ochre:Mint);
-        Paragraph(text,x+14,y+39,490,Milk,4,15,18);
+        if(detailed)BriefLines(brief,x+12,y+41,496,15,20);
+        else Paragraph(text,x+14,y+39,490,Milk,4,15,18);
     }
 }
 

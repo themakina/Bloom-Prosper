@@ -60,7 +60,7 @@ public partial class Hud
         string[] tabs=["Bereiche","Lokales Modell","Gespräche","Tagesplanung"];
         for(int i=0;i<4;i++){
             int tab=i;
-            Button(151+i*224,174,209,46,tabs[i],()=>{ClearPlanner();mindTab=tab;forgetPrompt=false;},mindTab==tab);
+            TabButton(151+i*224,174,209,46,tabs[i],()=>{ClearPlanner();mindTab=tab;forgetPrompt=false;},mindTab==tab);
         }
         T(Device.Enabled?"Lokal   ·   "+Device.Name:"Klassisch   ·   lokales Modell aus",1024,195,418,17,Green,false,true,true);
         if(mindTab==1)DeviceWindow();

@@ -47,7 +47,7 @@ public partial class Hud
             if(V.Busy)T("Zuerst laufende Aufträge beenden.",743,754,618,16,Rust);
             return;
         }
-        void Tab(int x,int n,string name)=>Button(x,94,186,45,name,()=>WaterPage(n),waterPage==n,size:17);
+        void Tab(int x,int n,string name)=>TabButton(x,94,186,45,name,()=>WaterPage(n),waterPage==n,size:17);
         Tab(543,0,"Mischen");Tab(741,1,"Proben");Tab(939,2,"Boden");Tab(1137,3,"Bilanz");
         Box(155,182,345,551,Pine,17);
         T("VORRÄTE",181,217,291,16,Sub);
@@ -104,11 +104,11 @@ public partial class Hud
             }else T("Qualität unbekannt · zuerst die alte Füllung verbrauchen.",567,564,811,17,Rust);
         }
         T("Bei Abbruch bleiben bereits abgeholtes Wasser und bezahlte Leistungen erhalten.",545,654,865,16,Fade);
-        Button(544,695,249,51,confirmDrain?"Wirklich ablassen?":"Kanne leeren",()=>{
+        RiskButton(544,695,249,51,confirmDrain?"Wirklich ablassen?":"Kanne leeren",()=>{
             if(!confirmDrain){confirmDrain=true;App.Tell($"{Litres(S.Water.Can)} gehen verloren. Nochmals bestätigen.");return;}
             if(App.Act(V.EmptyCan()))App.Open("jobs");
         },
-            blocked:(S.Water.Can>0&&!V.Busy)?null:V.Busy?"Warte bis zum Arbeitsende.":"Die Kanne ist leer.",primary:confirmDrain,size:17);
+            blocked:(S.Water.Can>0&&!V.Busy)?null:V.Busy?"Warte bis zum Arbeitsende.":"Die Kanne ist leer.",armed:confirmDrain,size:17);
         Button(804,695,229,51,"Zurücksetzen",()=>Apply(new(0,0,false)),size:17);
         Button(1052,695,359,51,"Mischung beauftragen",()=>{
             if(App.Act(V.CommissionBlend(p)))App.Open("jobs");

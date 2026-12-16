@@ -66,7 +66,7 @@ public partial class Hud
         string[] labels=["Arbeiten","Beete","Profil","Heute"];
         for(int i=0;i<labels.Length;i++){
             int tab=i;
-            Button(Left+88*i,322,83,35,labels[i],()=>{
+            TabButton(Left+88*i,322,83,35,labels[i],()=>{
                 if(tab==3){TodayList(p);return;}
                 careTab=tab;
                 if(tab==1)ShowMorningBed(p.Beds[careIndex].Id);

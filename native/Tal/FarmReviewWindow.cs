@@ -20,8 +20,8 @@ public partial class Hud
     }
     void FarmReviewWindow(){
         Modal(133,65,1334,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Hofbuch");
-        Button(491,111,209,43,"Zeitvergleich",()=>reviewTab=1,reviewTab==1);
-        Button(713,111,209,43,"Heute Nacht",()=>reviewTab=2,reviewTab==2);
+        TabButton(491,111,209,43,"Zeitvergleich",()=>reviewTab=1,reviewTab==1);
+        TabButton(713,111,209,43,"Heute Nacht",()=>reviewTab=2,reviewTab==2);
         Button(935,111,194,43,"Tagesbuch",()=>reviewTab=0);
         if(reviewBack)Button(1142,111,201,43,"Zum Ausruhen",()=>App.Open("day"));
         if(reviewTab==1)CashChart();else Dusk();
@@ -34,7 +34,7 @@ public partial class Hud
         int count=r.Days.Length;
         int x=169;
         foreach(int value in new[]{7,14,28,56}){
-            Button(x,187,123,40,value+" Tage",()=>ChangeWindow(value,0),reviewSpan==value,control:"Zeitraum "+value);
+            ChoiceButton(x,187,123,40,value+" Tage",()=>ChangeWindow(value,0),reviewSpan==value,control:"Zeitraum "+value);
             x+=132;
         }
         Button(1124,187,141,40,"‹  Früher",()=>ChangeWindow(reviewSpan,reviewOffset+reviewSpan),

@@ -104,7 +104,7 @@ public partial class Hud
         foreach(var option in designs){
             string label=option.Request.Matches(option.Key)?option.Name:
                 option.Key=="paved"?"Nur Pflaster":option.Key=="light"?"Nur Leuchte":"Ohne Extras";
-            Button(Left,355+i++*43,Span,38,label+" · "+Euro.Show(option.Price),()=>{ForgetOpinion();seatHint="";ChooseSeat(option);},
+            ChoiceButton(Left,355+i++*43,Span,38,label+" · "+Euro.Show(option.Price),()=>{ForgetOpinion();seatHint="";ChooseSeat(option);},
                 option==seat,size:16,control:"Sitzplatz "+option.Key);
         }
         int page=plan.Request.Variant;

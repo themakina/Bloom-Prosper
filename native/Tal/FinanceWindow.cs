@@ -28,7 +28,7 @@ public partial class Hud
         Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     Pause","Hofkasse");
         ReturnButton(1081,58);
         void Tab(int x,string name,FinanceView section)=>
-            Button(x,96,189,42,name,()=>FinanceSection(section),section==financeView,size:17);
+            TabButton(x,96,189,42,name,()=>FinanceSection(section),section==financeView,size:17);
         Tab(530,"Ratenplan",FinanceView.Plan);
         Tab(729,"Bauteilverkauf",FinanceView.Sell);
         Tab(928,"Kreditregeln",FinanceView.Rules);
@@ -75,7 +75,7 @@ public partial class Hud
         }else{
             for(int i=0;i<4;i++){
                 var risk=(CreditRisk)i;
-                Button(546+219*i,327,208,46,riskNames[i],()=>terms=terms with{Risk=risk},terms.Risk==risk);
+                ChoiceButton(546+219*i,327,208,46,riskNames[i],()=>terms=terms with{Risk=risk},terms.Risk==risk);
             }
             if(terms.Risk==CreditRisk.Off)T("Endlose Sandbox. Kein Kredit und kein Verfahren.",546,407,844,19,Green);
             else{
@@ -108,7 +108,7 @@ public partial class Hud
                 value=>{creditAmount=value;contract=null;},"Auszahlung. Eine offene Finanzierung je Hof.");
             for(int i=0;i<3;i++){
                 int n=2<<i;
-                Button(1024+134*i,281,126,37,n+" Wochen",()=>{creditWeeks=n;contract=null;},creditWeeks==n,size:16);
+                ChoiceButton(1024+134*i,281,126,37,n+" Wochen",()=>{creditWeeks=n;contract=null;},creditWeeks==n,size:16);
             }
             if(!valid){T("Bitte 5,00 € bis "+Euro.Show(limit)+" mit maximal zwei Nachkommastellen eingeben.",546,395,854,18,Rust);return;}
             var draft=V.FinancePlan(CreditAction.Borrow,creditAmount,creditWeeks);
@@ -127,7 +127,7 @@ public partial class Hud
         string[] labels=["Rate prüfen","Ablösen","Stunden","Strecken"];
         for(int i=0;i<actions.Length;i++){
             var a=actions[i];
-            Button(546+i*219,244,208,46,labels[i],()=>{contract=V.FinancePlan(a);repayPage=0;},contract?.Action==a,size:17);
+            ChoiceButton(546+i*219,244,208,46,labels[i],()=>{contract=V.FinancePlan(a);repayPage=0;},contract?.Action==a,size:17);
         }
         var preview=contract is {Ok:true}?contract.After.Loan:loan;
         if(preview is {Crisis:0})ScheduleRows(preview);
@@ -171,7 +171,7 @@ public partial class Hud
             T(b.Spec.Name+"  № "+b.Id,546,y+22,243,18,Ink);
             Button(797,y,138,41,"Ansehen",()=>App.Inspect(b.Id,true),size:16,control:"Aufbau "+b.Id);
             if(!offer.Ok)Hint(offer.Reason,950,y+10,455,Rust,16,19);
-            else Button(949,y,461,41,$"{V.Owner(offer.Buyer)} bietet {Euro.Show(offer.Price)}",()=>chosenOffer=offer,
+            else ChoiceButton(949,y,461,41,$"{V.Owner(offer.Buyer)} bietet {Euro.Show(offer.Price)}",()=>chosenOffer=offer,
                 chosenOffer==offer,size:17,control:"Restwert "+b.Id);
             y+=54;
         }

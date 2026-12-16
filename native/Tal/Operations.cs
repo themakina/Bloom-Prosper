@@ -117,8 +117,8 @@ public partial class Hud
                 T(Valley.Label(j.Tool)+"   ·   "+step,Left+14,y+54,Span-26,17,Ochre);
                 T(a.Jobs.Count>1?"Danach    "+Valley.Label(a.Jobs[1].Tool):$"Ziel   ·   {j.Goal.X} m / {j.Goal.Z} m",Left+14,y+83,Span-26,16,Sub);
             }
-            if(j!=null)Button(Left+12,y+108,154,40,"Nahansicht",()=>{App.Open("");View.CloseUp(a);},View.Tracking(a),true,true,16,control:"Nahansicht "+a.Id);
-            else Button(Left+12,y+108,154,40,"Verfolgen",()=>View.Track(a),View.Tracking(a),true,true,16);
+            if(j!=null)SwitchButton(Left+12,y+108,154,40,"Nahansicht",()=>{App.Open("");View.CloseUp(a);},View.Tracking(a),true,true,16,control:"Nahansicht "+a.Id);
+            else SwitchButton(Left+12,y+108,154,40,"Verfolgen",()=>View.Track(a),View.Tracking(a),true,true,16);
             bool can=j!=null&&(a.Jobs.Count>1||j.Tool is not ("deliver" or "return"));
             Button(Left+176,y+108,157,40,"Abbrechen",()=>V.Cancel(staff),
                 blocked:(can)?null:"Hier gibt es keine abbrechbare Arbeit mehr. Prüfe laufende Rückwege.",dark:true,size:16);

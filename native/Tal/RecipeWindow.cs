@@ -39,7 +39,7 @@ public partial class Hud
         for(int i=0;i<3;i++){
             int q=i;
             int n=V.FreeIngredient(g.Input,q);
-            Button(190+212*i,305,201,48,$"{Valley.Content.Quality[q]}   ·   {n} / {g.Count}",()=>checkedGrade=q,
+            ChoiceButton(190+212*i,305,201,48,$"{Valley.Content.Quality[q]}   ·   {n} / {g.Count}",()=>checkedGrade=q,
                 grade==q,size:17,control:"Rezeptgüte "+q,advice:"Freie Menge am Haus im Verhältnis zum Bedarf je Ansatz.");
         }
         T(missing>0?$"Am Haus fehlen {missing} × {g.Ingredient}.":"Genug freie Ware am Haus",192,395,620,20,missing>0?Rust:Green,false,true);

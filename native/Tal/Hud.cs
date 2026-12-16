@@ -30,19 +30,24 @@ public partial class Hud:Control
         Body=Botanical.Reading(Botanical.TextWeight);strong=Botanical.Reading(Botanical.LabelWeight);
         display=Botanical.Heading();TextureFilter=TextureFilterEnum.LinearWithMipmaps;MakeTheme();
     }
-    // „repeat“ ist der zweite Druck eines Doppelklicks. Buchende und umschaltende
-    // Schaltflächen lösen dabei nicht noch einmal aus.
+    // „repeat“ ist der zweite Druck eines Doppelklicks. Traf der erste die
+    // Oberfläche, löst der zweite höchstens dieselbe, wiederholbare Schaltfläche
+    // noch einmal aus. Er bucht nicht doppelt und erreicht weder eine Schaltfläche,
+    // die inzwischen an dieselbe Stelle gerückt ist, noch die Welt dahinter.
+    bool pressOnHud;
     internal bool Click(Vector2 p,bool repeat=false){
         for(int i=hits.Count-1;i>=0;i--)if(!(InPanel&&panelRect.HasPoint(p)&&i<hitStart)&&hits[i].rect.HasPoint(p)){
             var hit=hits[i];var role=RoleAt(i);
-            if(repeat&&hit.label==lastLabel&&Guarded(role)){Acknowledge(hit.rect);return true;}
-            Acknowledge(hit.rect);lastLabel=hit.label;
+            if(repeat&&pressOnHud&&(hit.label!=lastLabel||Guarded(role))){Acknowledge(hit.rect);return true;}
+            Acknowledge(hit.rect);lastLabel=hit.label;pressOnHud=true;
             int serial=App.NoteSerial;
             hits.Clear();hit.handler();
             if(App.NoteSerial!=serial&&role!=null&&(App.NoteFailed||role is not (FaceRole.Tool or FaceRole.Navigation or FaceRole.Tab or FaceRole.Flat)))
                 Echo(hit.label,App.NoteFailed);
             QueueRedraw();return true;
         }
+        if(repeat&&pressOnHud)return true;
+        pressOnHud=false;
         if(!Explaining&&hints.LastOrDefault(t=>t.bounds.HasPoint(p)) is {allowed:false,label:not null} stop){
             Explain(TopicFor(stop.label),6,stop.tip??FallbackTip(stop.label));return true;
         }
@@ -201,7 +206,15 @@ public partial class Hud:Control
             if(!V.Busy){Card(447,712,706,46,Pine,14);T(tip,464,735,672,18,Milk,true);}
         }
     }
+    // Jedes Bild misst seinen Speicherbedarf. Die Proben lesen daraus, ob die
+    // Oberfläche im Leerlauf ohne unnötige Zuweisungen auskommt.
     public override void _Draw(){
+        long start=GC.GetAllocatedBytesForCurrentThread();
+        if(Sheet)FaceSheet();else Paint();
+        DrawBytes=GC.GetAllocatedBytesForCurrentThread()-start;
+        if(App is {Testing:true,V:not null}&&Body!=null)LintFaces();
+    }
+    void Paint(){
         if(App==null||App.V==null||Body==null)return;
         paper.Clear();hits.Clear();dead.Clear();live.Clear();hints.Clear();clippedAtPointer=valueAtPointer="";BeginFaces();
         if(sheet!=null){

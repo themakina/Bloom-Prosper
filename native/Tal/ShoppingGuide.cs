@@ -129,7 +129,7 @@ public partial class Hud
         gapPage=-1;
         var bill=route.Receipt;
         T(cartTarget==0?"Liste · "+V.Cart?.Size:$"Bau {cartTarget} · "+(tourPhase?"Phase":"Gesamt"),Left,280,202,16,Green,false,true);
-        Button(Left+207,262,140,33,V.Cart?.Limit is {} limit?Euro.Show(limit):"Limit setzen",ChooseLimit,V.Cart?.Limit!=null,size:15,control:"Routenbudget",advice:"Begrenze die Gesamtkosten an der Kasse. Kein Kauf und keine Reservierung.");
+        SwitchButton(Left+207,262,140,33,V.Cart?.Limit is {} limit?Euro.Show(limit):"Limit setzen",ChooseLimit,V.Cart?.Limit!=null,size:15,control:"Routenbudget",advice:"Begrenze die Gesamtkosten an der Kasse. Kein Kauf und keine Reservierung.");
         T($"{route.Picks.Length} Stopps   ·   {Metric(route.Metres)} m   ·   ca. {Math.Ceiling(route.Minutes)} Min.",Left,309,Span,16,Ink);
         int pages=Math.Max(1,(route.Picks.Length+2)/3);
         cartPage=Math.Clamp(cartPage,0,pages-1);
@@ -152,7 +152,7 @@ public partial class Hud
         string info=!ready?route.Block:shortLoad?$"{route.Left} Stück bleiben offen. "+route.Shortage:
             $"Nach Zahlung {Euro.Show(F.Money-bill.Cost)}. Du bestätigst den Kauf selbst an der Kasse.";
         Hint(info,Left,488,Span,ready&&!shortLoad?Fade:Rust,15,17);
-        if(shortLoad)Button(Left,539,169,38,splitTour?"Teilkauf erlaubt":"Teilkauf prüfen",()=>{
+        if(shortLoad)SwitchButton(Left,539,169,38,splitTour?"Teilkauf erlaubt":"Teilkauf prüfen",()=>{
             splitTour=!splitTour;cartPage=0;
         },splitTour,size:15,control:"Teileinkauf",advice:"Nimmt nach Listenreihenfolge, Gewicht, Vorrat und Budget mit. Der Rest bleibt auf der Liste.");
         else Button(Left,539,169,38,cartTarget==0?"Liste ändern":"Einkaufsziel",()=>{

@@ -206,7 +206,7 @@ public partial class Hud
         Card(Right,116,388,height,Milk);
         T(top.ToUpperInvariant(),Left,149,179,15,Green);
         T(title,Left,181,300,29,Ink,false,true);
-        Button(1513,131,42,39,"×",()=>App.Open(""),size:23);
+        Button(1513,131,42,36,"×",()=>App.Open(""),size:23);
         DrawLine(new(Left,210),new(1554,210),Line,1.5f);
     }
     void Zones(){
@@ -331,7 +331,7 @@ public partial class Hud
             RangeField("bearing","Winkel",Left,522,Span,App.Bearing,0,359,App.TurnTo,"°",hint:"Winkel eintippen, Regler oder goldenen Griff ziehen. R dreht um 90°. Esc verwirft den Drehzug.");
         }else if(App.Plan!="apple"){
             for(int n=0;n<4;n++){
-                int turn=n;Button(Left+n*88,502,82,35,n*90+"°",()=>App.TurnTo(turn*90),n==App.PlanTurn,size:16);
+                int turn=n;ChoiceButton(Left+n*88,502,82,35,n*90+"°",()=>App.TurnTo(turn*90),n==App.PlanTurn,size:16);
             }
         }else{
             Button(Left,513,128,34,"Hofatlas",()=>OpenCatalog(App.Sapling??"sort.discovery"),size:16);
@@ -554,7 +554,7 @@ public partial class Hud
         if(b.Owner==0&&b.Kind is not ("hut" or "well")){
             if(b.Kind is not ("bed" or "wood" or "apple"))Button(Left,602,169,40,b.Kind=="pond"?"Umbauen":"Versetzen",()=>App.BeginMove(b),
                 blocked:(b.Kind!="pond"||V.PoolAt(b.Id)!.Total==0)?null:"Gib vor dem Umbau die Fische ab.");
-            Button(Left+177,602,170,40,App.RemovePrompt?"Bestätigen":b.Kind=="pot"?"Einlagern":"Abbauen",()=>{
+            RiskButton(Left+177,602,170,40,App.RemovePrompt?"Bestätigen":b.Kind=="pot"?"Einlagern":"Abbauen",()=>{
                 if(!App.RemovePrompt){App.RemovePrompt=true;return;}
                 if(App.Act(V.Dismantle(b.Id),true))App.Open("");
             },App.RemovePrompt);

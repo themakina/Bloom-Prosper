@@ -72,7 +72,7 @@ public partial class Hud
         int x=Left;
         for(int i=0;i<hallSteps.Length;i++){
             int tab=i,width=i==3?77:i==0?66:62;
-            Button(x,220,width,35,hallSteps[i],()=>SelectHall(tab),tab==hallTab,size:15,control:"Gang "+tab,
+            TabButton(x,220,width,35,hallSteps[i],()=>SelectHall(tab),tab==hallTab,size:15,control:"Gang "+tab,
                 advice:i==4?"Liste, Weg und Gewicht prüfen. Auf Wunsch mehrere Regale in einem Gang besuchen.":null);
             x+=width+4;
         }
@@ -84,7 +84,7 @@ public partial class Hud
             int y=305;
             foreach(var size in Enum.GetValues<CartSize>()){
                 var q=Valley.LoadOf(size,cart?.Lines??[]);
-                Button(Left,y,Span,41,$"{size}    ·    {q.MaxKg} kg   /   {q.MaxLitres} l",()=>{
+                ChoiceButton(Left,y,Span,41,$"{size}    ·    {q.MaxKg} kg   /   {q.MaxLitres} l",()=>{
                     if(!App.Act(V.TakeCart(size)))return;
                     if(withList&&guideTour)ShowTour();else ShowBay(rackKey);
                 },cart?.Size==size,V.Player.At==V.Hall.Service&&!Walking&&q.Fits,size:17,control:"Wagen "+size,
@@ -137,7 +137,7 @@ public partial class Hud
             T($"Vergleich   {other.Name}   ·   {Euro.Show(V.ShelfPrice(compareRack,1))} / Stk.",Left,569,Span,16,Ink);
         }else T($"Einzelpreis   {Euro.Show(V.ShelfPrice(rackKey,1))}    ·    {inside} im Wagen",Left,569,Span,16,Ink);
         string? need=V.ShoppingTarget(cartTarget,tourPhase).FirstOrDefault(l=>V.InCart(l.Key)<l.Units)?.Key;
-        Button(Left,590,129,39,compareRack==rackKey?"Lösen":"Vergleichen",()=>compareRack=compareRack==rackKey?"":rackKey,compareRack==rackKey,size:15);
+        SwitchButton(Left,590,129,39,compareRack==rackKey?"Lösen":"Vergleichen",()=>compareRack=compareRack==rackKey?"":rackKey,compareRack==rackKey,size:15);
         Button(Left+136,590,211,39,need==null?"Wagen & Kasse":"Liste   ›   "+Valley.RangeGoods[need].Name,()=>{
             if(need==null)SelectHall(2);else ShowBay(need);
         },size:16,control:"Liste weiter");
@@ -168,7 +168,7 @@ public partial class Hud
             1+sites.FindIndex(b=>b.Id==cartTarget),i=>{cartTarget=i==0?0:sites[i-1].Id;tourPhase=false;},"Nur passende Materialien direkt zur Baustelle liefern.");
         else T("Ziel    ·    Hauslager",Left,472,Span,16,Fade);
         T($"{Euro.Show(q.Cost)}    ·    Rest {Euro.Show(F.Money-q.Cost)}",Left,517,cart==null?Span:232,16,Ink);
-        if(cart!=null)Button(Left+237,499,110,33,cart.Limit is {} cap?Euro.Show(cap):"Limit",ChooseLimit,cart.Limit!=null,!Walking,size:14,control:"Kassenlimit",advice:Walking?"Beende den Weg zuerst.":"Betrag für den Wagen festlegen oder lösen.");
+        if(cart!=null)SwitchButton(Left+237,499,110,33,cart.Limit is {} cap?Euro.Show(cap):"Limit",ChooseLimit,cart.Limit!=null,!Walking,size:14,control:"Kassenlimit",advice:Walking?"Beende den Weg zuerst.":"Betrag für den Wagen festlegen oder lösen.");
         bool here=V.Player.At==V.Hall.Checkout&&!Walking;
         string line=TillLineNote();
         bool waiting=V.TillPlace(0)>0;
@@ -192,7 +192,7 @@ public partial class Hud
         foreach(var l in lines.Skip(cartPage*3).Take(3)){
             int width=pages>1?289:Span;
             bool delivered=hallTab==3&&V.PendingPurchase==null;
-            Button(Left,y,width,35,$"{l.Units} × {Valley.RangeGoods[l.Key].Name}     {Euro.Show(l.Price)}",()=>{
+            ChoiceButton(Left,y,width,35,$"{l.Units} × {Valley.RangeGoods[l.Key].Name}     {Euro.Show(l.Price)}",()=>{
                 if(delivered)useItem=l.Key;else ShowBay(l.Key);
             },delivered&&l.Key==useItem,size:15,control:"Wagenposten "+l.Key,advice:delivered?"Zeigt die Verwendung der Ware am Hof.":"Zeigt das Regal im Markt.");
             y+=40;
@@ -250,8 +250,8 @@ public partial class Hud
             T($"{route.Loads.Length} Fahrten · {Metric(route.Metres)} m · ca. {Math.Ceiling(route.Minutes)} Min.",Left,497,Span,16,Green);
             T($"Zuerst {load.Units} Stk.   {Metric(load.Grams/1000d)} / {route.Kg} kg   {Metric(load.Millilitres/1000d)} / {route.Litres} l",Left,520,Span,16,Fade);
         }
-        Button(Left,543,168,37,singleJourney?"Nur eine Fahrt":"Alle Fahrten",()=>singleJourney=!singleJourney,
-            blocked:(route.Loads.Length>1)?null:"Alles passt in eine einzige Fahrt.",primary:singleJourney,size:16);
+        SwitchButton(Left,543,168,37,singleJourney?"Nur eine Fahrt":"Alle Fahrten",()=>singleJourney=!singleJourney,
+            blocked:(route.Loads.Length>1)?null:"Alles passt in eine einzige Fahrt.",on:singleJourney,size:16);
         Button(Left+177,543,170,37,"Transport planen",()=>OpenStore(),size:16);
         int n=V.CourierUnits;
         if(n>0)Button(Left+172,590,175,42,$"Mira · {n} Stk. · 3,50 €",()=>{

@@ -56,7 +56,7 @@ public partial class Hud
         string[] labels=["Alle","Abweichung","Gesperrt","Passend"];
         for(int i=0;i<4;i++){
             int t=i;
-            Button(584+i*213,188,203,39,labels[t],()=>{filterLot=t;reviewLot=lotOffset=0;},t==filterLot,size:16);
+            ChoiceButton(584+i*213,188,203,39,labels[t],()=>{filterLot=t;reviewLot=lotOffset=0;},t==filterLot,size:16);
         }
         var visible=filterLot switch{
             1=>all.Where(a=>!a.Meets&&!a.Hold).ToArray(),2=>all.Where(a=>a.Hold).ToArray(),
@@ -76,7 +76,7 @@ public partial class Hud
         foreach(var row in rows){
             var lot=row.Lot;
             string state=row.Hold?"Gesperrt":!row.CanChange?"Gebunden":row.Meets?"Passend":"Prüfen";
-            Button(585,y,237,39,$"#{lot.Id}   {Product(lot.K)}",()=>Select(lot),lot.Id==reviewLot,size:17,control:"Prüflos "+lot.Id);
+            ChoiceButton(585,y,237,39,$"#{lot.Id}   {Product(lot.K)}",()=>Select(lot),lot.Id==reviewLot,size:17,control:"Prüflos "+lot.Id);
             T($"{lot.N} Stück   ·   {Valley.Content.Quality[lot.Q]}   ·   {row.DaysLeft} Resttage",843,y+20,410,17,Ink);
             T(state,1238,y+20,171,17,state=="Passend"?Green:Rust,false,true,true);
             y+=45;

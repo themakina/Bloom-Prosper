@@ -32,7 +32,7 @@ public partial class Hud
         string[] tabs=["Tour planen","Kühltechnik","Chargen","Belege","Haushalte","Kompost","Pläne","Absatz","Prüfen"];
         for(int i=0;i<tabs.Length;i++){
             int t=i;
-            Button(434+i*94,111,89,42,tabs[t],()=>FreightTab(t),t==routePage,size:16);
+            TabButton(434+i*94,111,89,42,tabs[t],()=>FreightTab(t),t==routePage,size:16);
         }
         Button(1283,111,96,42,"Handel",()=>App.Open("shop"),size:16,control:"Zum Handel");
         switch(routePage){

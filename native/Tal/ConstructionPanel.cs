@@ -36,7 +36,7 @@ public partial class Hud
             var here=V.QuoteTransfer(id,false,justPhase);var back=V.QuoteTransfer(id,true);
             bool cart=V.Cart is {Lines.Count:>0};
             var price=buy.Sum(l=>V.ShelfPrice(l.Key,l.Units));
-            Button(Left,468,113,36,justPhase?"Nur Phase":"Gesamt",()=>justPhase=!justPhase,justPhase,size:15,control:"Bauumfang");
+            SwitchButton(Left,468,113,36,justPhase?"Nur Phase":"Gesamt",()=>justPhase=!justPhase,justPhase,size:15,control:"Bauumfang");
             Button(Left+119,468,228,36,cart?"Marktwagen prüfen":"Bestellliste   ·   "+Euro.Show(price),()=>{
                 if(cart)ProjectTour(id,justPhase);else OrderParts(id,buy);
             },false,cart||buy.Length!=0,size:16,control:"Baubestellung",advice:cart?"Erst den unbezahlten Wagen prüfen.":buy.Length==0?"Der Bedarf ist bereits gedeckt. Prüfe Teile im Lager und an der Baustelle.":"Übernimmt nur noch fehlende Materialien in die Einkaufsliste.");
@@ -50,10 +50,10 @@ public partial class Hud
         T($"Vorteil {Euro.Show(q.Saving)}",Left,616,163,15,Green);
         Button(Left+177,600,170,34,"Material prüfen",()=>OpenMaterials(id),q.Block!="",size:16,advice:"Bedarf, Zulauf und Budget prüfen. Erst die Kasse löst einen Kauf aus.");
         Button(Left,641,169,38,"Zentrieren",()=>App.Focus(site),size:16);
-        Button(Left+177,641,170,38,App.RemovePrompt?"Ja, auflösen":"Plan auflösen",()=>{
+        RiskButton(Left+177,641,170,38,App.RemovePrompt?"Ja, auflösen":"Plan auflösen",()=>{
             if(!App.RemovePrompt){App.RemovePrompt=true;return;}
             if(App.Act(V.Dismantle(id),true))App.Open("");
         },
-            blocked:(V.CanRemoveSite(id).Ok)?null:V.CanRemoveSite(id).Message,primary:App.RemovePrompt,size:15);
+            blocked:(V.CanRemoveSite(id).Ok)?null:V.CanRemoveSite(id).Message,armed:App.RemovePrompt,size:15);
     }
 }

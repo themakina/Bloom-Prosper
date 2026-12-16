@@ -98,15 +98,15 @@ public partial class Hud
 
         Box(866,202,538,561,Pine,19);
         if(!lake){
-            Button(right,223,148,42,"Angeln",()=>Reset("fish_catch"),fishingTask=="fish_catch",true,true);
-            Button(1046,223,158,42,"Einsetzen",()=>Reset("fish_stock"),fishingTask=="fish_stock",true,true);
-            Button(1216,223,164,42,"Pflege",()=>Reset("fish_clean"),fishingTask is "fish_clean" or "fish_filter" or "fish_feed",true,true);
+            TabButton(right,223,148,42,"Angeln",()=>Reset("fish_catch"),fishingTask=="fish_catch",true,true);
+            TabButton(1046,223,158,42,"Einsetzen",()=>Reset("fish_stock"),fishingTask=="fish_stock",true,true);
+            TabButton(1216,223,164,42,"Pflege",()=>Reset("fish_clean"),fishingTask is "fish_clean" or "fish_filter" or "fish_feed",true,true);
         }
         bool angling=fishingTask=="fish_catch",stock=fishingTask=="fish_stock";
         if(fishingTask is "fish_clean" or "fish_filter" or "fish_feed"){
             void Task(string key,string label,int row){
                 var preview=V.PreviewFishing(site.Id,key,species);
-                Button(right,297+row*53,493,45,label+"    ·    "+(preview.Cost>0?Euro.Show(preview.Cost):"Handarbeit"),
+                ChoiceButton(right,297+row*53,493,45,label+"    ·    "+(preview.Cost>0?Euro.Show(preview.Cost):"Handarbeit"),
                     ()=>Reset(key),fishingTask==key,true,true,17,key);
             }
             Task("fish_clean","Ufer säubern",0);

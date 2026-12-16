@@ -222,7 +222,7 @@ public partial class Hud
         T("Hilfe am Hof",184,147,211,29,Ink,false,true);
         for(int i=0;i<guideTabs.Length;i++){
             int tab=i;
-            Button(406+136*i,102,129,45,guideTabs[i],()=>{guideTab=tab;ClearCursor();DismissEdit();},guideTab==tab,size:16);
+            TabButton(406+136*i,102,129,45,guideTabs[i],()=>{guideTab=tab;ClearCursor();DismissEdit();},guideTab==tab,size:16);
         }
         Button(1231,102,185,45,"Zurück ins Spiel   Esc",CloseGuide,false,true,true,16,"Hilfe schließen");
         DrawLine(new(184,184),new(1416,184),Line,2);
@@ -267,9 +267,9 @@ public partial class Hud
         if(guideTrail.Count>0)Button(930,684,223,42,"‹   Voriges Thema",()=>{guideTopic=guideTrail.Pop();ClearCursor();},size:16,control:"Voriges Thema");
         Button(1165,684,251,42,"Alle Themen durchsuchen",()=>{CloseGuide();OpenJourney(e.Key);},size:16,control:"Themen durchsuchen");
         bool pinned=h.Pinned==e.Key,star=h.Stars.Contains(e.Key);
-        Button(184,748,232,48,pinned?"Hinweis lösen":"Hinweis anheften",()=>Prefs(h with{Pinned=pinned?"":e.Key}),pinned,control:"Text anheften");
-        Button(430,748,210,48,star?"Favorit lösen":"Favorit merken",()=>App.UpdateGuidance(()=>V.StudyTopic(e.Key,true)),star,control:"Thema merken");
-        Button(654,748,237,48,h.Read.Contains(e.Key)?"Als gelesen markiert":"Als gelesen merken",()=>App.UpdateGuidance(()=>V.StudyTopic(e.Key)),h.Read.Contains(e.Key),control:"Gelesen");
+        SwitchButton(184,748,232,48,pinned?"Hinweis lösen":"Hinweis anheften",()=>Prefs(h with{Pinned=pinned?"":e.Key}),pinned,control:"Text anheften");
+        SwitchButton(430,748,210,48,star?"Favorit lösen":"Favorit merken",()=>App.UpdateGuidance(()=>V.StudyTopic(e.Key,true)),star,control:"Thema merken");
+        SwitchButton(654,748,237,48,h.Read.Contains(e.Key)?"Als gelesen markiert":"Als gelesen merken",()=>App.UpdateGuidance(()=>V.StudyTopic(e.Key)),h.Read.Contains(e.Key),control:"Gelesen");
         Button(929,748,219,48,"Pflanzenbuch",()=>GoToTopic("book"));
         Button(1162,748,254,48,"Hofatlas",()=>GoToTopic("atlas"));
     }
@@ -305,13 +305,13 @@ public partial class Hud
         T("Wie viel Hilfe möchtest du?",184,226,900,27,Ink,false,true);
         T("Diese Auswahl gilt nur für die Bedienung dieses Hofs. Zeit, Preise und Spielregeln bleiben gleich.",184,267,1199,18,Fade);
         foreach(var level in Enum.GetValues<HelpLevel>()){
-            Button(184+310*(int)level,306,295,49,level.ToString(),()=>Prefs(level==HelpLevel.Individuell?h with{Level=level}:
+            ChoiceButton(184+310*(int)level,306,295,49,level.ToString(),()=>Prefs(level==HelpLevel.Individuell?h with{Level=level}:
                 h with{Level=level,Tips=level!=HelpLevel.Experte,Advice=level!=HelpLevel.Experte,Prompt=level!=HelpLevel.Experte}),h.Level==level);
         }
         T("Einsteiger sehen zusätzliche Schritte. Standard zeigt wichtige Hinweise. Experten fragen mit F1 nach.",184,394,1207,18,Ink);
         void Option(int row,string title,string hint,bool enabled,GuidanceOptions next){
             int y=437+row*72;
-            Button(184,y,385,46,title+(enabled?"   ·   An":"   ·   Aus"),()=>Prefs(next with{Level=HelpLevel.Individuell}),enabled,size:17,control:title);
+            SwitchButton(184,y,385,46,title+(enabled?"   ·   An":"   ·   Aus"),()=>Prefs(next with{Level=HelpLevel.Individuell}),enabled,size:17,control:title);
             T(hint,598,y+22,812,17,Ink);
         }
         Option(0,"Kurzinfos","Hinweise für Maus und Tastaturfokus. Sperrgründe bleiben sichtbar.",h.Tips,h with{Tips=!h.Tips});

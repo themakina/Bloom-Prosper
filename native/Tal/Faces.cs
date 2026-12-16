@@ -28,7 +28,9 @@ internal enum FaceMode:ushort
     None=0,Hover=1,Down=2,Selected=4,Disabled=8,Locked=16,Busy=32,Success=64,Error=128,Fresh=256,Attention=512
 }
 
-internal readonly record struct FaceInfo(Rect2 Bounds,string Id,FaceRole FaceRole,FaceMode FaceMode,int Radius,int Hit);
+// Ein gezeichnetes Bedienelement dieses Bildes: Lage, Rolle, Zustand, Schrift-
+// und Flächenfarbe. Fokus, Prüfungen und Rückmeldung lesen daraus.
+internal readonly record struct FaceInfo(Rect2 Bounds,string Id,FaceRole Role,FaceMode Mode,int Radius,int Hit,Color Ink,Color Ground,Color Line);
 
 // Was eine Aktion bewirkt und was ihr fehlt. Alle Angaben stammen aus dem Spielstand.
 internal readonly record struct ActionBrief(string? For=null,string? Cost=null,string? Effect=null,string? Needs=null,string? Block=null,string? Way=null)
@@ -56,6 +58,8 @@ public partial class Hud
     readonly Dictionary<Rect2,float> warm=[];
     readonly List<Rect2> coldFrames=[];
     // Die Proben setzen Zeiger und Taste selbst. Im Spiel gilt die Maus.
+    // Erzwungener Zustand für den Musterbogen der Proben.
+    FaceMode pose;
     internal Vector2? TestPointer;
     internal bool TestDown;
     Vector2 Pointer=>TestPointer??GetLocalMousePosition();
@@ -115,15 +119,15 @@ public partial class Hud
         echoId=label;echoFail=failure;echoLife=Botanical.EchoTime;
     }
     internal FaceMode ModeOf(string label){
-        for(int i=faces.Count-1;i>=0;i--)if(faces[i].Id==label)return faces[i].FaceMode;
+        for(int i=faces.Count-1;i>=0;i--)if(faces[i].Id==label)return faces[i].Mode;
         return FaceMode.None;
     }
     internal FaceRole? RoleOf(string label){
-        for(int i=faces.Count-1;i>=0;i--)if(faces[i].Id==label)return faces[i].FaceRole;
+        for(int i=faces.Count-1;i>=0;i--)if(faces[i].Id==label)return faces[i].Role;
         return null;
     }
     FaceRole? RoleAt(int hit){
-        for(int i=faces.Count-1;i>=0;i--)if(faces[i].Hit==hit)return faces[i].FaceRole;
+        for(int i=faces.Count-1;i>=0;i--)if(faces[i].Hit==hit)return faces[i].Role;
         return null;
     }
     // Ein Doppelklick löst dieselbe Schaltfläche nur einmal aus. Mengentasten und
@@ -197,12 +201,12 @@ public partial class Hud
     Color Face(FaceRole role,Rect2 r,string id,Action run,bool selected=false,bool enabled=true,string? tip=null,int radius=-1){
         var rr=ScreenRect(r);
         bool marked=attendNow.Count+attendLast.Count+busyNow.Count+busyLast.Count+freshNow.Count+freshLast.Count+freshLife.Count>0;
-        bool busy=enabled&&marked&&(busyNow.Contains(id)||busyLast.Contains(id));
+        bool busy=enabled&&(marked&&(busyNow.Contains(id)||busyLast.Contains(id))||(pose&FaceMode.Busy)!=0);
         bool live=enabled&&!busy;
-        bool over=live&&Hot(r);
+        bool over=live&&(Hot(r)||(pose&FaceMode.Hover)!=0);
         float amt=warm.GetValueOrDefault(rr);
-        if(over)warm[rr]=amt=StylePrefs.Still?Botanical.HoverTime:Math.Min(Botanical.HoverTime,amt+elapsed);
-        bool down=live&&(pressLife>0&&rr==lastPress||over&&Pressing);
+        if(over)warm[rr]=amt=StylePrefs.Still||pose!=0?Botanical.HoverTime:Math.Min(Botanical.HoverTime,amt+elapsed);
+        bool down=live&&(pressLife>0&&rr==lastPress||over&&Pressing||(pose&FaceMode.Down)!=0);
         var mode=selected?FaceMode.Selected:FaceMode.None;
         if(!enabled){
             // Eine Sperre nennt ihren Grund. Reiter, Mengentasten und Symbole am
@@ -222,6 +226,7 @@ public partial class Hud
             }
         }
         if(echoLife>0&&id==echoId)mode|=echoFail?FaceMode.Error:FaceMode.Success;
+        if(enabled)mode|=pose&(FaceMode.Success|FaceMode.Error|FaceMode.Fresh|FaceMode.Attention);
         if(over)mode|=FaceMode.Hover;
         if(down)mode|=FaceMode.Down;
         float heat=amt<=0?0:MathF.Round(5*amt/Botanical.HoverTime)*.2f;
@@ -241,7 +246,14 @@ public partial class Hud
                 }
             }
         }
-        if(fill.A<.55f)fg=TextOn(rr.GetCenter(),fg);
+        var ground=fill;
+        if(fill.A<.55f){
+            // Flache Elemente stehen auf der Karte darunter. Deren Farbe bestimmt die Schrift.
+            fg=TextOn(rr.GetCenter(),fg);
+            var under=Pine;
+            for(int i=paper.Count-1;i>=0;i--)if(paper[i].rect.HasPoint(rr.GetCenter())){under=paper[i].color;break;}
+            ground=under.Lerp(new Color(fill,1),fill.A);
+        }
         if(selected){
             // Auswahl zeigt sich zusätzlich zur Farbe über eine Messingmarke.
             var mark=StylePrefs.Contrast?White:Botanical.Brass;
@@ -273,7 +285,7 @@ public partial class Hud
         }
         if(live)hits.Add((r,run,id));
         hints.Add((rr,id,enabled,tip));
-        faces.Add(new(rr,id,role,mode,(int)MathF.Round(rad*DrawScale),live?hits.Count-1:-1));
+        faces.Add(new(rr,id,role,mode,(int)MathF.Round(rad*DrawScale),live?hits.Count-1:-1,fg,ground,line.A>0?ground.Lerp(new Color(line,1),line.A):ground));
         return fg;
     }
     // Ältere Aufrufe: flach = Fläche ohne Platte, aktiv = ausgewählt.
@@ -289,7 +301,7 @@ public partial class Hud
         string? symbol=SymbolOf(title);
         if(symbol!=null&&role==FaceRole.Secondary)role=title is "×" or "–"?FaceRole.Symbol:FaceRole.Stepper;
         var fg=Face(role,rect,id,handler,selected,enabled,advice);
-        var mode=faces[^1].FaceMode;
+        var mode=faces[^1].Mode;
         float w=rect.Size.X,h=rect.Size.Y,x=rect.Position.X,y=rect.GetCenter().Y+((mode&FaceMode.Down)!=0?.5f:0);
         if(symbol!=null){Sign(symbol,x+w/2,y,Math.Min(22,Math.Min(w,h)-11),fg);return;}
         // Ein Zeichen vor dem Text trägt die Bedeutung zusätzlich zur Farbe.
@@ -404,9 +416,13 @@ public partial class Hud
     }
 
     // Rollen mit derselben Parameterfolge wie Button. Das Wahrheitsfeld nach dem
-    // Befehl bedeutet hier „ausgewählt“, „an“ oder „scharf geschaltet“.
+    // Befehl bedeutet hier „ausgewählt“, „an“ oder bei kritischen Aktionen „scharf
+    // geschaltet“, also die zweite Stufe einer Sicherheitsabfrage. PageButton
+    // blättert und zählt: Am Anschlag ist er matt, aber nicht gesperrt.
     void TabButton(float x,float y,float w,float h,string title,Action handler,bool selected=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         FaceButton(FaceRole.Tab,new(x,y,w,h),title,handler,selected,enabled,size,control,advice);
+    void TabButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool selected=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Tab,new(x,y,w,h),title,handler,selected,blocked==null,size,control,blocked??advice);
     void ChoiceButton(float x,float y,float w,float h,string title,Action handler,bool selected=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         FaceButton(FaceRole.Option,new(x,y,w,h),title,handler,selected,enabled,size,control,advice);
     void ChoiceButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool selected=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
@@ -415,21 +431,27 @@ public partial class Hud
         FaceButton(FaceRole.Switch,new(x,y,w,h),title,handler,on,enabled,size,control,advice);
     void SwitchButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool on=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         FaceButton(FaceRole.Switch,new(x,y,w,h),title,handler,on,blocked==null,size,control,blocked??advice);
-    void ConfirmButton(float x,float y,float w,float h,string title,Action handler,bool enabled=true,int size=18,string? control=null,string? advice=null)=>
-        FaceButton(FaceRole.Confirm,new(x,y,w,h),title,handler,false,enabled,size,control,advice);
-    void ConfirmButton(float x,float y,float w,float h,string title,Action handler,string? blocked,int size=18,string? control=null,string? advice=null)=>
-        FaceButton(FaceRole.Confirm,new(x,y,w,h),title,handler,false,blocked==null,size,control,blocked??advice);
-    void CancelButton(float x,float y,float w,float h,string title,Action handler,bool enabled=true,int size=18,string? control=null,string? advice=null)=>
-        FaceButton(FaceRole.Cancel,new(x,y,w,h),title,handler,false,enabled,size,control,advice);
-    void CancelButton(float x,float y,float w,float h,string title,Action handler,string? blocked,int size=18,string? control=null,string? advice=null)=>
-        FaceButton(FaceRole.Cancel,new(x,y,w,h),title,handler,false,blocked==null,size,control,blocked??advice);
-    // Kritische Aktion. „armed“ zeigt die zweite Stufe einer Sicherheitsabfrage.
-    void RiskButton(float x,float y,float w,float h,string title,Action handler,bool armed=false,bool enabled=true,int size=18,string? control=null,string? advice=null)=>
+    void RiskButton(float x,float y,float w,float h,string title,Action handler,bool armed=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         FaceButton(FaceRole.Critical,new(x,y,w,h),title,handler,armed,enabled,size,control,advice);
-    void RiskButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool armed=false,int size=18,string? control=null,string? advice=null)=>
+    void RiskButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool armed=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         FaceButton(FaceRole.Critical,new(x,y,w,h),title,handler,armed,blocked==null,size,control,blocked??advice);
-    void ContextButton(float x,float y,float w,float h,string title,Action handler,bool selected=false,bool enabled=true,int size=18,string? control=null,string? advice=null)=>
+    void ContextButton(float x,float y,float w,float h,string title,Action handler,bool selected=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         FaceButton(FaceRole.Context,new(x,y,w,h),title,handler,selected,enabled,size,control,advice);
+    void ContextButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool selected=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Context,new(x,y,w,h),title,handler,selected,blocked==null,size,control,blocked??advice);
+    void PageButton(float x,float y,float w,float h,string title,Action handler,bool selected=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Stepper,new(x,y,w,h),title,handler,selected,enabled,size,control,advice);
+    void PageButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool selected=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Stepper,new(x,y,w,h),title,handler,selected,blocked==null,size,control,blocked??advice);
+    // Bestätigen bucht oder entscheidet, Abbrechen führt ohne Folgen zurück.
+    void ConfirmButton(float x,float y,float w,float h,string title,Action handler,bool primary=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Confirm,new(x,y,w,h),title,handler,false,enabled,size,control,advice);
+    void ConfirmButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool primary=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Confirm,new(x,y,w,h),title,handler,false,blocked==null,size,control,blocked??advice);
+    void CancelButton(float x,float y,float w,float h,string title,Action handler,bool primary=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Cancel,new(x,y,w,h),title,handler,false,enabled,size,control,advice);
+    void CancelButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool primary=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
+        FaceButton(FaceRole.Cancel,new(x,y,w,h),title,handler,false,blocked==null,size,control,blocked??advice);
     // Symbolschaltfläche mit eigenem Zeichen. Der Name erscheint im Hinweis und im Tastaturfokus.
     void SymbolButton(float x,float y,float w,float h,string icon,string id,Action handler,bool selected=false,bool enabled=true,string? advice=null){
         var fg=Face(selected?FaceRole.Option:FaceRole.Symbol,new(x,y,w,h),id,handler,selected,enabled,advice);
@@ -466,14 +488,39 @@ public partial class Hud
     }
 
     // Kurzangaben zu einer Aktion als Zeilen: wofür, Kosten, Wirkung, Bedarf, Sperre, Ausweg.
-    static int BriefRows(in ActionBrief b)=>(b.For!=null?1:0)+(b.Cost!=null?1:0)+(b.Effect!=null?1:0)+(b.Needs!=null?1:0)+(b.Block!=null?1:0)+(b.Way!=null?1:0);
+    // Lange Angaben brechen einmal um. Die Trennstelle wird je Text gemerkt.
+    readonly Dictionary<(string text,int width,int size),(string first,string? rest)> wraps=[];
+    const int BriefHead=92;
+    (string first,string? rest) Wrapped(string text,float w,int size){
+        var key=(text,(int)w,size);
+        if(wraps.TryGetValue(key,out var parts))return parts;
+        if(wraps.Count>192)wraps.Clear();
+        parts=(text,null);
+        if(Body.GetStringSize(text,fontSize:size).X>w)
+            for(int i=text.Length-1;i>0;i--){
+                if(text[i]!=' '||Body.GetStringSize(text[..i],fontSize:size).X>w)continue;
+                parts=(text[..i].TrimEnd(' ','·'),text[(i+1)..].TrimStart(' ','·'));break;
+            }
+        return wraps[key]=parts;
+    }
+    int BriefSize(int size)=>Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f));
+    int BriefRows(in ActionBrief b,float w,int size){
+        int real=BriefSize(size),rows=0;
+        void Count(string? value){if(value!=null)rows+=Wrapped(value,w-BriefHead,real).rest==null?1:2;}
+        Count(b.For);Count(b.Cost);Count(b.Effect);Count(b.Needs);Count(b.Block);Count(b.Way);
+        return rows;
+    }
     float BriefLines(in ActionBrief b,float x,float y,float w,int size=15,int line=21){
         float top=y;
+        int real=BriefSize(size);
         void Row(string icon,string head,string? value,Color tone){
             if(value==null)return;
             Sign(icon,x+8,y,15,tone);
-            WriteSized(strong,head,x+22,y,74,13,tone,HorizontalAlignment.Left);
-            Write(Body,value,x+98,y,w-98,size,tone==Sub?Milk:tone,HorizontalAlignment.Left);
+            WriteSized(strong,head,x+22,y,BriefHead-26,13,tone,HorizontalAlignment.Left);
+            var ink=tone==Sub?Milk:tone;
+            var (first,rest)=Wrapped(value,w-BriefHead,real);
+            WriteSized(Body,first,x+BriefHead,y,w-BriefHead,real,ink,HorizontalAlignment.Left);
+            if(rest!=null){y+=line;WriteSized(Body,rest,x+BriefHead,y,w-BriefHead,real,ink,HorizontalAlignment.Left);}
             y+=line;
         }
         Row("pin","Gilt für",b.For,Sub);

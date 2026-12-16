@@ -9,8 +9,8 @@ public partial class Hud
     int sharePage;
     void MaterialShares(Site yard){
         Modal(90,54,1420,750,"Eigenbau   /   Gemeinsame Vorräte","Baustellen vergleichen");
-        Button(778,91,191,44,"Nächster Schritt",()=>justPhase=true,justPhase,control:"Schritt prüfen");
-        Button(981,91,162,44,"Gesamtbau",()=>justPhase=false,!justPhase);
+        ChoiceButton(778,91,191,44,"Nächster Schritt",()=>justPhase=true,justPhase,control:"Schritt prüfen");
+        ChoiceButton(981,91,162,44,"Gesamtbau",()=>justPhase=false,!justPhase);
         Button(1155,91,237,44,"Einzelbedarf",()=>shareView=false);
         T("Rücklage",126,209,120,18,Ink,false,true);
         bool valid=MeasureField("build.reserve",255,190,430,reserveCash,0,Math.Min(20_000_000m,F.Money),Unit.Euro,
@@ -63,8 +63,8 @@ public partial class Hud
         int id=yard.Id;
         var q=V.ConstructionPlan(yard);
         Modal(90,54,1420,750,$"Eigenbau   /   Baustelle {id}   /   {q.Name}","Material prüfen");
-        Button(778,91,191,44,"Nächster Schritt",()=>justPhase=true,justPhase,control:"Schritt prüfen");
-        Button(981,91,162,44,"Gesamtbau",()=>justPhase=false,!justPhase);
+        ChoiceButton(778,91,191,44,"Nächster Schritt",()=>justPhase=true,justPhase,control:"Schritt prüfen");
+        ChoiceButton(981,91,162,44,"Gesamtbau",()=>justPhase=false,!justPhase);
         Button(1155,91,237,44,"Zur Baustelle",()=>App.Inspect(id,true));
         Box(121,179,846,509,new("edf0e7"),16);
         T($"Als Nächstes   ·   {q.Phase}",143,212,571,23,Ink,false,true);

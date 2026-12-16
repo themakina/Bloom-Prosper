@@ -120,7 +120,7 @@ public partial class Hud
         T((entry.Taxon.Latin==""?"Zuordnung offen":entry.Taxon.Latin)+"    ·    "+entry.Taxon.Family,x,260,478,18,Sub);
         T($"{entry.Taxon.Group}    /    {entry.Rank}    /    "+(p==null?"Lexikon":p.Use+"   ·   "+p.Climate),x,293,468,16,Ochre);
         bool liked=V.Diary.Stars.Contains(activeEntry);
-        Button(1244,208,157,40,liked?"Gemerkt":"Merken",()=>{
+        SwitchButton(1244,208,157,40,liked?"Gemerkt":"Merken",()=>{
             V.Star(entry.Id);App.RememberGarden();
         },liked,true,true,17,"Pflanze merken");
         T(entry.Warning!=""?entry.Warning:entry.Id,1246,275,154,17,entry.Warning!=""?Coral:Sub,true);
@@ -189,7 +189,7 @@ public partial class Hud
         string caption=entry.Aliases!=""?entry.Aliases.Replace(",",", "):"Spielwerte";
         T($"{g.Family}    /    {caption}",652,347,bed?512:744,16,Green);
         if(bed){
-            Button(1188,330,218,34,budget?"Anbaudaten":"Kosten und Erlös",()=>budget=!budget,budget,size:16,control:"Erntevergleich");
+            SwitchButton(1188,330,218,34,budget?"Anbaudaten":"Kosten und Erlös",()=>budget=!budget,budget,size:16,control:"Erntevergleich");
             DensityChoice(651,370,333);
             var pattern=Planting.For(g,App.Density);
             T(pattern.Plants==1?"Ein Platz im Beet":$"{pattern.Plants} Plätze    ·    {pattern.PitchCm} × {pattern.RowCm} cm",996,389,402,18,Ink,true,true);
@@ -214,7 +214,7 @@ public partial class Hud
                 Valley.SeedCrop(key)?"   ·   eigene Saat nach 2 Nächten":p.Shade?"   ·   halbschattig möglich":"   ·   sonnig";
             T(price+relation,658,592,750,18,Green,false,true);
             }
-            Button(650,624,204,44,compareKey==key?"Vergleich lösen":"Vergleich merken",()=>compareKey=compareKey==key?"":key,compareKey==key,size:16);
+            SwitchButton(650,624,204,44,compareKey==key?"Vergleich lösen":"Vergleich merken",()=>compareKey=compareKey==key?"":key,compareKey==key,size:16);
             decimal cost=V.Game.PurchasePrice(key,pattern.Portions);
             Button(865,624,274,44,$"{pattern.Portions} × Saat kaufen   {Euro.Show(cost)}",()=>OpenStore(key,pattern.Portions),false,true,size:17,control:"Buchsaat "+key);
             Button(1150,624,261,44,$"Aussaat   ·   {V.FreeSeed(key)} frei",()=>{

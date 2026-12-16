@@ -27,7 +27,7 @@ public partial class Hud
             int mode=i,y=323+i*65;var line=trialRows[i];var r=line.Room;
             bool selected=i==trialMode;
             Box(170,y,1260,58,selected?Pine:new("e8efe7"),12);
-            Button(181,y+7,189,44,coolingModes[i],()=>trialMode=mode,selected,true,selected,18,"Kühlstufe "+i);
+            ChoiceButton(181,y+7,189,44,coolingModes[i],()=>trialMode=mode,selected,true,selected,18,"Kühlstufe "+i);
             string[] values=[Kwh(r.Grid),Euro.Show(r.Cost),r.Extra+" Stk.",r.Saved+" Stk.",Euro.Show(line.Total)];
             for(int j=0;j<5;j++)T(values[j],384+j*163,y+29,158,19,selected?Milk:Ink,true);
             T(r.Reason,1207,y+29,208,17,selected?Ochre:r.Enabled?Green:Fade,true,true);
