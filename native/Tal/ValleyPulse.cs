@@ -64,8 +64,8 @@ public partial class Hud
             var farm=farms[i];
             int y=516+i*96;
             T(Valley.EstateName(farm.Id),181,y,395,19,Milk,false,true);
-            T(farm.Plan is {} plan?$"{Product(plan.Crop)}   ·   {plan.Units} Stück   ·   Lieferung an Tag {plan.Due}":"Die Fläche ruht",181,y+27,395,17,Sub);
-            T(farm.Deliveries==0?"Noch keine Lieferung":$"{farm.Deliveries} Lieferungen   ·   {farm.Units} Stück   ·   {Euro.Show(farm.Earned)}",181,y+52,395,16,Mint);
+            T(farm.Plan is {} plan?$"{Product(plan.Crop)}   ·   {plan.Units} Stück   ·   Lieferung an Tag {plan.Due}":farm.Rest==V.F.Day?"Die Fläche ruht heute   ·   morgen wird wieder angebaut":"Die Fläche ruht",181,y+27,395,17,Sub);
+            T(farm.Deliveries==0?"Noch keine Lieferung":$"{(farm.Deliveries==1?"1 Lieferung":farm.Deliveries+" Lieferungen")}   ·   {farm.Units} Stück   ·   {Euro.Show(farm.Earned)}",181,y+52,395,16,Mint);
         }
 
         T("Zuletzt entschieden",658,283,420,25,Ink,false,true);

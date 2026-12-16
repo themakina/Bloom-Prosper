@@ -16,9 +16,19 @@ internal static class WorldDecisionTests
         throw new Exception("Bloom Intelligence · beschädigter Zustand akzeptiert · "+what);
     }
     internal static void Stock(Valley v,string key,int units,int days=0){
-        // One unit per lot stays below every crop's harvest size.
+        // One unit per lot stays below every crop's harvest size. Ware with days left was
+        // harvested earlier, so that the lot stays a valid one in a save.
+        int life=Valley.ShelfLife(key),made=days>0?v.F.Day-(life-days):v.F.Day;
+        Require(made>=1,"Charge älter als der Hof");
         v.F.Bag[key][1]+=units;
-        for(int n=0;n<units;n++)v.S.Lots.Add(new(v.F.Next++,key,1,1,v.F.Day,v.F.Day+(days>0?days:Valley.ShelfLife(key))-1));
+        for(int n=0;n<units;n++)v.S.Lots.Add(new(v.F.Next++,key,1,1,made,made+life-1));
+    }
+    // A yard on its third day with berries that expire today.
+    internal static Valley Expiring(){
+        var v=Yard();
+        Require(v.Finish().Ok&&v.Finish().Ok,"Zwei Tage später");
+        Stock(v,"berry",2,1);
+        return v;
     }
     internal static Valley Garden(){
         var v=Valley.Create(263);
@@ -133,17 +143,33 @@ internal static class WorldDecisionTests
         Require(ask is {State.Settled:true}&&ask.Spec.Id=="world.season","Rückfrage zum Anbau");
         var planner=v.Planner!;
         var answer=await v.Brain.AskLocal(ask!,Device,Free,service:service);
-        Require(answer.Kind==ReplyKind.Local&&v.Brain.Revise(ask!,answer).Ok&&planner.Plan==null,"Brache nach Modellwahl");
-        var broken=Reload(v);broken.S.Intelligence!.Farms![0].Units+=99;Reject(broken,"Liefermenge");
+        Require(answer.Kind==ReplyKind.Local&&v.Brain.Revise(ask!,answer).Ok&&planner.Plan==null&&planner.Rest==v.F.Day,"Brache nach Modellwahl");
+        // The kernel bounds the rest: nothing more today, and tomorrow the farm has to grow whatever a model says.
+        int rested=planner.Id;
+        Require(v.Planner!=planner&&!v.PlanNeighbour(planner,"carrot").Ok,"Ruhetag gilt für den ganzen Tag");
+        v=Reload(v);
+        Require(v.Neighbours[rested].Rest==v.F.Day&&v.Neighbours[rested].Rested&&v.Brain.NextDaily()==null,"Ruhetag überlebt das Laden");
+        // Farms take turns. When the rested one decides again, resting is no longer on offer.
+        for(int day=0;day<6&&v.Planner?.Id!=rested;day++)Require(v.Finish().Ok,"Reihum");
+        planner=v.Neighbours[rested];
+        Require(planner.Plan is {Final:false} sown&&sown.Sown==v.F.Day&&v.Planner==planner,"Nach dem Ruhetag wird angebaut");
+        ask=v.Brain.NextDaily();
+        Require(ask is {State.Settled:true}&&ask.State.Options.All(o=>o.Id!=NeighbourSeason.Fallow)&&!v.Brain.Validate(ask,NeighbourSeason.Fallow,false).Ok&&
+            !v.PlanNeighbour(planner,NeighbourSeason.Fallow).Ok,"Kein zweiter Ruhetag vor der nächsten Lieferung");
+        answer=await v.Brain.AskLocal(ask!,Device,Free,service:service);
+        Require(answer.Kind==ReplyKind.Local&&v.Brain.Revise(ask!,answer).Ok&&planner.Plan is {Final:true} grown&&grown.Crop==answer.Choice,"Modell wählt nur noch unter Kulturen");
+        var broken=Reload(v);broken.S.Intelligence!.Farms![rested].Rest=v.F.Day+1;Reject(broken,"Ruhetag in der Zukunft");
+        broken=Reload(v);broken.S.Intelligence!.Farms![rested].Rest=v.F.Day;Reject(broken,"Anbau am Ruhetag");
+        broken=Reload(v);broken.S.Intelligence!.Farms![0].Units+=99;Reject(broken,"Liefermenge");
         broken=Reload(v);broken.S.Intelligence!.Farms!.RemoveAt(2);Reject(broken,"Fehlender Betrieb");
         v.ConfigureMind("world",new(Assistance.Classic));
         long total=v.Neighbours.Sum(f=>f.Units);
         for(int day=0;day<8;day++)Require(v.Finish().Ok,"Ruhe");
         Require(v.Neighbours.Sum(f=>f.Units)==total,"Klassisch ruhen die Betriebe");
-        Console.WriteLine($"OK NACHBARBETRIEBE · {deliveries} Lieferungen in 24 Tagen · {story} · Wetter und Anfragen unverändert, Laden, Ankündigung, Modellrevision, Ruhe und 2 defekte Zustände");
+        Console.WriteLine($"OK NACHBARBETRIEBE · {deliveries} Lieferungen in 24 Tagen · {story} · Wetter und Anfragen unverändert, Laden, Ankündigung, Modellrevision, höchstens ein Ruhetag je Lieferung, Ruhe und 4 defekte Zustände");
     }
 
-    static Valley Yard(){
+    internal static Valley Yard(){
         var v=Valley.Create(263);v.F.Money=200;
         Require(v.Build("stand",new(0,5)).Ok,"Stand");
         Stock(v,"apple",3);Stock(v,"radish",3);
@@ -171,10 +197,10 @@ internal static class WorldDecisionTests
         w.Advance(.2);w.Cancel();Drain(w);
         Require(w.F.Money==cash&&w.Stock==6,"Abbruch ohne Erlös");
         // Ware that expires today comes first, whatever the habit says.
-        var due=Yard();Stock(due,"berry",2,1);
+        var due=Expiring();
         for(int n=0;n<3;n++)due.RememberChoice(DispatchPlanner.Key,"deadline",false);
         t=due.Brain.Prepare(new(DispatchPlanner.Key,0))!;
-        Require(t.Selected=="expiry"&&t.State.Condition.Contains("Gewohnt"),"Ablaufende Ware zuerst");
+        Require(t.Selected=="expiry"&&t.State.Condition.Contains("Gewohnt")&&Reload(due).Stock==due.Stock,"Ablaufende Ware zuerst");
         var calm=Yard();
         for(int n=0;n<3;n++)calm.RememberChoice(DispatchPlanner.Key,"deadline",false);
         t=calm.Brain.Prepare(new(DispatchPlanner.Key,0))!;
