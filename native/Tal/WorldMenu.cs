@@ -14,7 +14,7 @@ public partial class Main
     internal void Meet(Agent a,Vector2 at){
         Open("context");Selected=0;Who=a.Id;Popup=at;
     }
-    internal Agent? Met=>Panel=="context"&&Who>=0&&Who<V.S.People.Count?V.S.People[Who]:null;
+    internal Agent? Met=>Panel=="context"&&Who>=0?WorldView.Someone(V,Who):null;
     // Runs one handgriff. Messages and the bulletin name the object even without an open menu.
     internal bool DoAt(Site b,string key){
         int before=Selected;
@@ -141,7 +141,11 @@ public partial class Hud
     // The seed parent of a cross: the rule of the core, the same day the details offer it.
     internal bool CrossOpen(Site b)=>b is {Grows:true,Owner:0}&&F.Find(b.Id) is {Crop.Length:>0} bed&&V.CanMother(bed).Ok;
     void ContextMenu(){
-        if(App.Met is {} someone){PersonCard(someone);return;}
+        if(App.Who>=0){
+            // An employee leaves the farm at the end of the shift, and the card goes with the figure.
+            if(App.Met is {} someone)PersonCard(someone);else App.Open("");
+            return;
+        }
         if(App.Target is not {} b)return;
         var rows=Handgriffe(b);
         string state=ObjectState(b);
@@ -221,6 +225,7 @@ public partial class Hud
     }
 
     void PersonCard(Agent a){
+        if(V.Crew.FirstOrDefault(w=>w.Body==a) is {} hand){CrewCard(hand);return;}
         bool mine=a==V.Player,staff=a==V.Helper;
         var job=a.Jobs.FirstOrDefault();
         string role=mine?"Hofleitung":staff?"Aushilfe":"Im Dorf   ·   "+Valley.Occupation(a.Id);
@@ -271,6 +276,48 @@ public partial class Hud
         if((mine||staff)&&job!=null)
             CancelButton(12,y,w-24,38,"Arbeit abbrechen",()=>{V.Cancel(staff);App.Open("");},
                 blocked:stoppable?null:"Hier gibt es keine abbrechbare Arbeit mehr. Prüfe laufende Rückwege.",size:16,control:"Person Stopp");
+        EndPopup();
+    }
+
+    // An employee on duty: the order at hand, the end of the shift and how the person feels.
+    // Contract, duties and wage stay in the staff window, which the card opens at this person.
+    void CrewCard(Worker w){
+        var a=w.Body;
+        var job=a.Jobs.FirstOrDefault();
+        string key=w.Key,first=FirstName(w);
+        string role=$"{Valley.ContractName(w.Kind)}   ·   im Dienst bis {Valley.Clock(w.Until)} Uhr";
+        string doing=job!=null?V.StaffJobTitle(job):F.Minutes>=w.Until?"Beendet die Schicht":"Wartet auf Arbeit";
+        string progress=job!=null?(a.Next!=null?"auf dem Weg":a.Work>0?"in Arbeit":"vorbereitet")+(a.Jobs.Count>1?$"   ·   danach {a.Jobs.Count-1} weitere":""):
+            w.Auto?"Übernimmt offene Hofarbeiten selbst":"Selbstständige Arbeit ist ausgeschaltet";
+        int held=a.Jobs.Count(j=>Valley.StaffTools.Contains(j.Tool));
+        const float width=MenuWidth;
+        float h=156+44+44+(job!=null?44:0)+8;
+        BeginPopup(width,h);
+        Card(0,0,width,h,Milk);
+        Sign("people",30,30,30,Mint);
+        T(w.Name,54,27,width-114,22,Ink,false,true);
+        Button(width-52,10,40,36,"×",()=>App.Open(""));
+        T(role,16,62,width-32,15,Fade);
+        T(doing,16,90,width-32,17,Ink);
+        T(progress,16,114,width-32,14,Fade);
+        T($"Motivation {w.Mood} %   ·   Zufriedenheit {w.Content} %",16,138,width-32,14,w.Mood<30||w.Content<30?Rust:Fade);
+        float y=156,half=(width-30)/2;
+        bool tracked=View.Tracking(a)&&View.Follow;
+        Button(12,y,half,38,tracked?"Kamera lösen":"Folgen",()=>{
+            if(tracked){View.Follow=false;App.Open("");}else{App.Open("");View.Track(a);}
+        },!tracked,size:16,control:"Person folgen",advice:$"Die Kamera begleitet {first} bis zum Schichtende. F löst die Verfolgung.");
+        Button(18+half,y,half,38,"Nahansicht",()=>{App.Open("");View.CloseUp(a);},size:16,control:"Person nah",
+            advice:"Aus der Nähe zusehen. Zurück über die Kamerataste.");
+        y+=44;
+        Button(12,y,half,38,"Personal",()=>OpenStaff(0,key),size:16,control:"Person Personal",
+            advice:$"Vertrag, Schichten, Fähigkeiten und Lohn von {first}.");
+        Button(18+half,y,half,38,"Aufgaben",()=>OpenStaff(1,key),size:16,control:"Person Aufgaben",
+            advice:"Offene Hofarbeiten, wer sie übernehmen kann und was sie kosten.");
+        y+=44;
+        if(job!=null)
+            CancelButton(12,y,width-24,38,held>0?$"{held} {(held==1?"Auftrag":"Aufträge")} stoppen":"Aufträge stoppen",()=>{App.Act(V.StopStaff(key),true);App.Open("");},
+                blocked:held>0?null:$"Keine offenen Aufträge. {first} lagert nur noch die Ernte ein.",size:16,control:"Person Stopp",
+                advice:$"Gibt Gießkanne und Schubkarre sofort frei. Ernte in der Kiste wird noch eingelagert. Danach wartet {first} auf deine Zuteilung.");
         EndPopup();
     }
 
@@ -370,29 +417,37 @@ public partial class Hud
 
 public partial class WorldView
 {
+    // Village people and Mira keep one figure each. Employees have theirs only while their shift runs.
+    internal static Agent? Someone(Valley v,int id)=>id>=0&&id<v.S.People.Count?v.S.People[id]:v.Crew.FirstOrDefault(w=>w.OnDuty&&w.Body.Id==id)?.Body;
+    internal Person? FigureOf(Valley v,Agent a){
+        if(a.Id>=0&&a.Id<v.S.People.Count)return people[a.Id];
+        return v.Crew.FirstOrDefault(w=>w.Body==a) is {} w?crew.GetValueOrDefault(w.Key):null;
+    }
     // People are picked in front of the nearest wall or ground point. A minimum
-    // pointer radius keeps distant figures reachable.
+    // pointer radius keeps distant figures reachable. Employees on duty count like everyone else.
     internal Agent? PickPerson(Valley v,Vector2 cursor){
         var origin=Eye.ProjectRayOrigin(cursor);
         Pick(v,cursor,out float wall);
         Agent? found=null;
         float best=float.PositiveInfinity;
-        foreach(var a in v.S.People){
-            var figure=people[a.Id];
-            if(!figure.Visible)continue;
+        void Consider(Agent a,Person figure){
+            if(!figure.Visible)return;
             var feet=figure.GlobalPosition;
             var low=feet+Vector3.Up*.45f;
             var high=feet+Vector3.Up*(figure.HeadHeight+.14f);
-            if(Eye.IsPositionBehind(low)||Eye.IsPositionBehind(high))continue;
+            if(Eye.IsPositionBehind(low)||Eye.IsPositionBehind(high))return;
             float depth=origin.DistanceTo(low.Lerp(high,.5f));
-            if(depth>wall+2.2f||depth>=best)continue;
+            if(depth>wall+2.2f||depth>=best)return;
             Vector2 from=Eye.UnprojectPosition(low),to=Eye.UnprojectPosition(high);
             float reach=Math.Max(9,(to-from).Length()*.19f);
             var along=to-from;
             float t=along.LengthSquared()<.01f?0:Math.Clamp((cursor-from).Dot(along)/along.LengthSquared(),0,1);
-            if(cursor.DistanceTo(from+along*t)>reach)continue;
+            if(cursor.DistanceTo(from+along*t)>reach)return;
             found=a;best=depth;
         }
+        foreach(var a in v.S.People)Consider(a,people[a.Id]);
+        foreach(var w in v.Crew)
+            if(w.OnDuty&&crew.TryGetValue(w.Key,out var figure))Consider(w.Body,figure);
         return found;
     }
 }

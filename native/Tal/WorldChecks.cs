@@ -384,5 +384,70 @@ public partial class Main
         Desk=desk;
         GD.Print($"OK OBJEKTFENSTER · Brunnen führt zur Wasserlieferung · Erbsenbeet führt am Blühtag zur Kreuzung in der Saatgutbank, mit dem Beet als Mutter · ",
             $"{offered} Zustände mit und {withheld} ohne Zeile (vor der Blüte, reif, bestäubt), in Details und Menü gleich · Speichern und Laden am Blühtag und nach der Bestäubung");
+
+        // Employees on duty are figures of the farm like everyone else. The body opens their card, the card
+        // leads to the camera, the close-up and the staff window, and the end of the shift closes it again.
+        phase="Angestellte";
+        var team=Valley.Create(263);team.F.Money=600;
+        LoadWorld(team);Open("");yield return 0;
+        foreach(var c in new Cell[]{new(0,0),new(2,0),new(4,0),new(6,0)}){Work(V.Order("hoe",c));Work(V.Order("sow",c,"radish",0));}
+        Must(V.F.Minutes<480,"Vier Beete vor acht Uhr");
+        Must(V.Engage("tomke",Contract.Aushilfe).Ok&&V.BookShift("tomke",V.F.Day,480,120).Ok,"Aushilfe mit Schicht");
+        var hand=V.Employee("tomke")!;
+        for(int i=0;i<9000&&!(hand.OnDuty&&hand.Body.Next==null&&hand.Body.Work>0);i++)V.Advance(.1);
+        Must(hand.OnDuty&&hand.Body.Jobs.Count>0&&hand.Body.Next==null,"Aushilfe arbeitet am Beet");
+        IEnumerable<int> Frame(){
+            World.Follow=false;World.Focus(WorldView.Locate(hand.Body),9);World.Pitch=.62f;World.Yaw=0;World.Camera(V,0,true);
+            yield return 0;yield return 0;
+        }
+        // The middle of the body, where the pick runs along the figure from hip to head.
+        Vector2 Torso(Person f)=>World.Eye.UnprojectPosition(f.GlobalPosition+Vector3.Up*((.45f+f.HeadHeight+.14f)/2));
+        foreach(var f in Frame())yield return f;
+        var figure=World.CrewFigure("tomke")!;
+        Must(figure.Visible,"Figur der Aushilfe sichtbar");
+        var torso=Torso(figure);
+        var soles=World.Eye.UnprojectPosition(figure.GlobalPosition+Vector3.Up*.04f);
+        Must(World.PickPerson(V,torso)==hand.Body&&World.PickPerson(V,soles)!=hand.Body,"Körper wählt die Aushilfe, Füße den Boden");
+        Mouse(torso,MouseButton.Right);yield return 0;
+        Must(Panel=="context"&&Met==hand.Body&&Target==null,"Rechtsklick auf die Aushilfe");
+        Must(Ui.HasAction("Person Stopp"),"Laufende Aufträge lassen sich stoppen");
+        Ui.AuditPerson("Aushilfe","Person folgen","Person nah","Person Personal","Person Aufgaben","Person Stopp");
+        Shot("welt-personal");
+        Hit("Person folgen");yield return 0;yield return 0;
+        Must(Panel==""&&World.Follow&&World.Tracking(hand.Body),"Folgen");
+        Must(new Vector2(World.Target.X-(float)hand.Body.X,World.Target.Z-(float)hand.Body.Z).Length()<.05f,"Kamera bei der Aushilfe");
+        Mouse(Torso(figure));yield return 0;
+        Must(Panel=="context"&&Met==hand.Body,"Linksklick auf die Aushilfe");
+        Hit("Person nah");yield return 0;yield return 0;
+        Must(World.InCloseUp&&World.Tracking(hand.Body),"Nahansicht der Aushilfe");
+        foreach(var f in Frame())yield return f;
+        foreach(var (control,tab) in new[]{("Person Personal",0),("Person Aufgaben",1)}){
+            Mouse(Torso(figure));yield return 0;
+            Must(Met==hand.Body,"Karte für "+control);
+            Hit(control);yield return 0;
+            Must(Panel=="staff"&&Ui.StaffView.Tab==tab&&Ui.StaffView.Person=="tomke",control+" öffnet das Personal");
+            Open("");yield return 0;
+        }
+        Mouse(Torso(figure));yield return 0;
+        int held=hand.Body.Jobs.Count(j=>Valley.StaffTools.Contains(j.Tool));
+        Hit("Person Stopp");yield return 0;
+        Must(Panel==""&&!hand.Auto&&!hand.Body.Jobs.Any(j=>Valley.StaffTools.Contains(j.Tool))&&V.Message.Contains("gestoppt"),$"{held} Aufträge gestoppt");
+        // After loading, the figure is built again and answers the same way.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;
+        hand=V.Employee("tomke")!;
+        foreach(var f in Frame())yield return f;
+        figure=World.CrewFigure("tomke")!;
+        Mouse(Torso(figure),MouseButton.Right);yield return 0;
+        Must(Panel=="context"&&Met==hand.Body&&!Ui.HasAction("Person Stopp"),"Karte nach dem Laden ohne Aufträge");
+        Ui.AuditPerson("Aushilfe nach dem Laden","Person folgen","Person nah","Person Personal","Person Aufgaben");
+        Hit("Person folgen");yield return 0;
+        Meet(hand.Body,size*.5f);yield return 0;
+        Must(Met==hand.Body&&World.Tracking(hand.Body),"Karte und Kamera bis zum Schichtende");
+        for(int i=0;i<9000&&hand.OnDuty;i++)V.Advance(.1);
+        yield return 0;yield return 0;
+        Must(!hand.OnDuty&&Panel==""&&!World.Follow&&!World.CrewShown("tomke"),"Schichtende schließt die Karte und löst die Kamera");
+        Open("");yield return 0;
+        GD.Print("OK ANGESTELLTE · Körper der Aushilfe per Rechts- und Linksklick, Füße bleiben Boden · Karte mit Auftrag, Schicht, Motivation und Zufriedenheit · ",
+            $"Folgen, Nahansicht, Personal, Aufgaben und {held} {(held==1?"Auftrag":"Aufträge")} gestoppt · nach dem Laden wieder anklickbar · Schichtende schließt die Karte und löst die Kamera");
     }
 }
