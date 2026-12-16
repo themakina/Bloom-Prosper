@@ -100,7 +100,8 @@ public partial class Hud
             bool chosen=i==index;
             string key=link.Key;
             var fg=ActionFace(new(x,y,207,122),"Glied "+(i+1),()=>chainKey=key,chosen,tip:link.Value,radius:12);
-            var tint=chosen?Ink:ChainTint(link.Level);
+            // Auf der gewählten Karte trägt die Auswahlmarke die Farbe, die Stufe steht dort in der Schriftfarbe der Karte.
+            var tint=chosen?fg:ChainTint(link.Level);
             Box(x+9,y+12,5,98,tint,2);
             T((i+1).ToString(),x+24,y+19,40,15,fg);
             T(chainLevels[link.Level],x+70,y+19,125,14,tint,false,false,true);
@@ -127,13 +128,17 @@ public partial class Hud
         Section(null,focus.Value,Milk,valueLines);
         Section("WARUM",focus.Cause,Sub,causeLines);
         Section("WAS DU TUN KANNST",focus.Advice,Sub,adviceLines);
-        if(ChainAction(focus) is {} go)Button(1062,741,353,44,go.Label+"   ›",go.Run,true,size:17,control:"Kette handeln");
 
         // Eingreifen: Wasser liefern lassen und die Stärke der Folgen wählen.
         int room=V.WaterOffer(1).Room,most=Math.Max(1,room);
         chainLitres=Math.Clamp(chainLitres,1,most);
         var offer=V.WaterOffer(chainLitres);
         bool marked=focus.Action=="delivery";
+        // Eine Haupthandlung je Fenster: der Weg des gewählten Glieds. Zeigt das Glied auf die
+        // Lieferung und ist sie möglich, führt stattdessen „Prüfen“.
+        var go=ChainAction(focus);
+        bool deliver=offer.Ok&&(marked||go==null);
+        if(go is {} way)Button(1062,741,353,44,way.Label+"   ›",way.Run,!deliver,size:17,control:"Kette handeln");
         Box(163,612,858,56,Deep,10);
         if(marked)Frame(new(163,612,858,56),Ochre,10,2);
         T("WASSERLIEFERUNG",181,630,440,14,Mint);
@@ -145,7 +150,7 @@ public partial class Hud
         Button(816,620,40,40,"+",()=>chainLitres=Math.Min(most,(chainLitres/5+1)*5),
             blocked:room==0?offer.Reason:chainLitres<most?null:$"Heute sind höchstens {room} l lieferbar.",control:"Lieferung mehr");
         Button(866,620,145,40,"Prüfen",()=>CheckChainDelivery(offer),
-            blocked:offer.Ok?null:offer.Reason,primary:true,size:16,control:"Wasser liefern");
+            blocked:offer.Ok?null:offer.Reason,primary:deliver,size:16,control:"Wasser liefern");
 
         int rule=V.DryRule;
         Box(163,676,858,56,Deep,10);
@@ -153,7 +158,7 @@ public partial class Hud
         T(dryRuleBriefs[rule],181,716,395,16,Milk);
         for(int k=0;k<4;k++){
             int level=k;
-            Button(591+105*k,684,100,40,Valley.DryRuleNames[k],()=>App.Act(V.SetDryRule(level)),level==rule,size:16,
+            ChoiceButton(591+105*k,684,100,40,Valley.DryRuleNames[k],()=>App.Act(V.SetDryRule(level)),level==rule,size:16,
                 control:"Trockenperioden "+Valley.DryRuleNames[k],advice:dryRuleNotes[k]);
         }
 
