@@ -42,7 +42,7 @@ public sealed class SiteOutlook:IBloomAdapter
         "Eigene bepflanzte Beete, freie Hände für eine Pflegerunde","Wasser, Wege und Arbeitszeit",
         "Vorsorge für Nacht und Morgen aus der Beetprognose wählen","Die Prognose gilt, solange niemand gießt und das Wetter hält",
         "Nachtregel des Wachstums, PlanMorning und StartMorning",["botany","resources","logistics","memory"],Priority:6){Own=true,
-        Brief="Wähle die wichtigste Vorsorge für die Beete bis morgen früh. Ein Beet unter Bedarf wächst heute Nacht nicht. Regen füllt nur Freilandbeete. Vor Regen oder Schnee lohnt die Ernte reifer Beete."};
+        Brief="Du bist Gärtner und entscheidest, was heute für die Beete getan wird. Ziel: Kein Beet soll eine Nacht ohne Wachstum verlieren. Gießen hilft Beeten unter Bedarf sofort. Regen hilft erst morgen und nur im Freiland. Vor Regen oder Schnee reife Beete ernten."};
     // A round that can start now, or the reason why the needed round cannot.
     static (MorningRound? Plan,string Block) Round(Valley v,string kind,IReadOnlyList<BedOutlook> beds){
         var ids=kind=="water"?beds.Where(b=>b.Stalls).Select(b=>b.Id).ToArray():
@@ -68,8 +68,12 @@ public sealed class SiteOutlook:IBloomAdapter
         int frost=beds.Count(b=>b.Frost);
         if(frost>0)list.Add(new("frost",$"Kälte beachten · {frost} Kulturen sind bei Schnee gefährdet"));
         int filled=beds.Count(b=>!b.Glass&&!b.Ready&&b.Dawn>=100&&b.Now<b.Goal);
-        if(filled>0)list.Add(new("save",$"Wasser sparen · Regen füllt morgen {filled} Freilandbeete"));
-        list.Add(new("calm",beds.Any(b=>b.Stalls||b.Dry)?"Heute nichts unternehmen":"Keine Vorsorge nötig"));
+        // Doing nothing names its price, for the player and for a model alike.
+        int stalls=beds.Count(b=>b.Stalls),dry=beds.Count(b=>b.Dry&&!b.Stalls);
+        string cost=stalls==1?" · 1 Beet wächst heute Nacht nicht":stalls>1?$" · {stalls} Beete wachsen heute Nacht nicht":"";
+        if(filled>0)list.Add(new("save",$"Wasser sparen · Regen füllt morgen {(filled==1?"1 Freilandbeet":filled+" Freilandbeete")}{cost}"));
+        list.Add(new("calm",stalls>0?"Heute nichts unternehmen"+cost:
+            dry>0?$"Heute nichts unternehmen · {(dry==1?"1 Beet ist":dry+" Beete sind")} morgen zu trocken":"Keine Vorsorge nötig"));
         return list;
     }
     public Snapshot Read(Valley v,Intention i){

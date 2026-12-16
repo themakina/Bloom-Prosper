@@ -8,6 +8,7 @@
 
 **In Entwicklung** · [Prüfnachweise](docs/Weitental2/Tests31)
 
+- Die Beetprognose zeigt, was eine aufgeschobene Bewässerung kostet. Nachbarhöfe können zwischen Lieferungen höchstens einen Ruhetag wählen. Die Vorschläge funktionieren auch ohne Sprachmodell.
 - Eigene Saat behält ihre Herkunft bis zur Ernte. Bei Trockenstress zählt der tatsächliche Verlust der jeweiligen Linie. Die Zuchtwerkzeuge sind noch in Arbeit.
 - Auf einem neuen Hof führt dich **Weg zeigen** vom ersten Beet bis zum Verkauf. Du kannst jederzeit frei spielen. Die Hofsuche findet auch Stammkunden und die Hofchronik.
 - Im Hofbuch zeigt die Hofchronik Verkäufe, Auszeichnungen und Jahresseiten. Regelmäßige Einkäufe bringen einen eigenen Treuebonus am Stand und auf der Dorfrunde.
