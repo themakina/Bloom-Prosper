@@ -74,7 +74,7 @@ native/Tal/BotanyChecks.cs	Clienttest	BP-037	4	–
 native/Tal/BreedingChecks.cs	Clienttest	BP-038 BP-032	8	–
 native/Tal/BuildingChecks.cs	Clienttest	BP-014	1	–
 native/Tal/BuildingSurfaces.cs	Client	BP-021	2	–
-native/Tal/BulletinCard.cs	Client	BP-137 BP-105	4	–
+native/Tal/BulletinCard.cs	Client	BP-137 BP-105	5	–
 native/Tal/CameraChecks.cs	Clienttest	BP-100	4	–
 native/Tal/CameraRig.cs	Client	BP-100	28	–
 native/Tal/CentreArchitecture.cs	Client	BP-065 BP-062 BP-018	15	–
@@ -93,6 +93,7 @@ native/Tal/ContentWindow.cs	Client	BP-139 BP-114	12	–
 native/Tal/Controls.cs	Client	BP-130 BP-105	20	–
 native/Tal/CoolingComparison.cs	Client	BP-068	2	–
 native/Tal/Courtyard.cs	Client	BP-101 BP-046 BP-103	5	–
+native/Tal/CrewView.cs	Client	BP-025 BP-024 BP-057 BP-137	5	–
 native/Tal/Crops.cs	Client	BP-032 BP-031 BP-035 BP-101	49	–
 native/Tal/DayPlanner.cs	Client	BP-085 BP-065 BP-080	9	–
 native/Tal/Daylight.cs	Client	BP-103	8	–
@@ -176,7 +177,7 @@ native/Tal/Operations.cs	Client	BP-091 BP-087	18	–
 native/Tal/OrchardTree.cs	Client	BP-034	27	–
 native/Tal/Panorama.cs	Client	BP-103 BP-101	12	–
 native/Tal/Pavilion.cs	Client	BP-065 BP-062 BP-018	2	–
-native/Tal/Person.cs	Client	BP-102	40	–
+native/Tal/Person.cs	Client	BP-102	41	–
 native/Tal/Planner.cs	Client	BP-031 BP-024	22	–
 native/Tal/PlantBook.cs	Client	BP-037	13	–
 native/Tal/PlantCounsel.cs	Client	BP-032 BP-042 BP-080 BP-134	11	–
@@ -215,6 +216,8 @@ native/Tal/SoundChecks.cs	Clienttest	BP-104	6	–
 native/Tal/SoundWindow.cs	Client	BP-104	3	–
 native/Tal/SpecimenPage.cs	Client	BP-106	1	–
 native/Tal/SquareBatch.cs	Client	BP-120	5	–
+native/Tal/StaffChecks.cs	Clienttest	BP-025 BP-024 BP-136	3	–
+native/Tal/StaffWindow.cs	Client	BP-025 BP-024 BP-057 BP-137	21	–
 native/Tal/StandBids.cs	Client	BP-065 BP-067	2	–
 native/Tal/StartChecks.cs	Clienttest	BP-136 BP-137	11	–
 native/Tal/StartGuide.cs	Client	BP-136 BP-137	38	–
@@ -278,7 +281,7 @@ native/TalCore/CarePlanner.cs	Kern	BP-080 BP-032 BP-022	6	–
 native/TalCore/Chronicle.cs	Kern	BP-090 BP-094	56	–
 native/TalCore/ColdChain.cs	Kern	BP-068 BP-044	39	–
 native/TalCore/Counsel.cs	Kern	BP-137 BP-136	21	–
-native/TalCore/CrewWork.cs	Kern	BP-025 BP-024 BP-057 BP-064	59	–
+native/TalCore/CrewWork.cs	Kern	BP-025 BP-024 BP-057 BP-064	64	–
 native/TalCore/DecisionMemory.cs	Kern	BP-083 BP-085 BP-058	17	–
 native/TalCore/DemandPulse.cs	Kern	BP-080 BP-086 BP-065	13	–
 native/TalCore/DiscoverySearch.cs	Kern	BP-138	11	–
@@ -384,7 +387,7 @@ native/TalCore/Regalplan.psv	Kern	BP-065 BP-062	0	–
 native/TalCore/RepeatedRoutes.cs	Kern	BP-024 BP-042	13	–
 native/TalCore/Requests.cs	Kern	BP-067 BP-088	8	–
 native/TalCore/Rest.cs	Kern	BP-004 BP-056	16	–
-native/TalCore/Roster.cs	Kern	BP-025 BP-024 BP-057 BP-064	8	–
+native/TalCore/Roster.cs	Kern	BP-025 BP-024 BP-057 BP-064	11	–
 native/TalCore/SalesRoutes.cs	Kern	BP-065 BP-066	17	–
 native/TalCore/SeatDesign.cs	Kern	BP-021 BP-080	36	–
 native/TalCore/SeedDemand.cs	Kern	BP-031 BP-065	3	–
@@ -410,7 +413,7 @@ native/TalCore/WaterQuality.cs	Kern	BP-043 BP-042	36	–
 native/TalCore/WaterWorks.cs	Kern	BP-043 BP-042	19	–
 native/TalCore/WayMap.cs	Kern	BP-022	25	–
 native/TalCore/Wegweiser.psv	Kern	BP-136 BP-138	0	–
-native/TalCore/Workforce.cs	Kern	BP-025 BP-024 BP-057 BP-064	55	–
+native/TalCore/Workforce.cs	Kern	BP-025 BP-024 BP-057 BP-064	57	–
 native/TalCore/Workshop.cs	Kern	BP-070	12	–
 native/TalCore/WorldActions.cs	Kern	BP-134 BP-024 BP-021	28	–
 native/TalCore/Zone.cs	Kern	BP-033	3	–
@@ -484,7 +487,7 @@ native/TalTests/WaterBookTests.cs	Kerntest	BP-043	15	–
 native/TalTests/WaterTests.cs	Kerntest	BP-042	3	–
 native/TalTests/WayTests.cs	Kerntest	BP-022	4	–
 native/TalTests/WellSupplyTests.cs	Kerntest	BP-089 BP-042 BP-066	3	–
-native/TalTests/WorkforceTests.cs	Kerntest	BP-025 BP-024 BP-064	27	–
+native/TalTests/WorkforceTests.cs	Kerntest	BP-025 BP-024 BP-064	31	–
 native/TalTests/WorkshopTests.cs	Kerntest	BP-070	11	–
 native/TalTests/WorldActionTests.cs	Kerntest	BP-134 BP-024 BP-021	18	–
 native/TalTests/WorldDecisionTests.cs	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	18	–
