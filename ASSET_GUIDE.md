@@ -12,6 +12,10 @@ Die [Vorlage für die Bedienoberfläche](docs/vision/Bloom-Prosper-Premium-UI-Ta
 
 Für die Überschriften verwendet der 3D-Client ab 0.2.0.31 die variable [Fraunces von Undercase Type](https://github.com/google/fonts/tree/main/ofl/fraunces). `native/Tal/Art/Fraunces.ttf` ist die unveränderte aufrechte Schriftdatei mit vier Achsen, SHA-256 `177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb`. `Botanical.Heading` stellt den Schnitt lokal ein. Die [Lizenz](native/Licenses/Fraunces-Lizenz.txt) liegt dem Windows-Paket bei. `LineArt.cs` enthält die selbst gezeichneten, im Spiel gerasterten SVG-Pfade.
 
+Für Lesetext und Beschriftungen verwendet der 3D-Client ab 0.2.0.31 die variable [Nunito der Nunito-Projektautoren](https://github.com/googlefonts/nunito). `native/Tal/Art/Nunito.ttf` ist eine Teilmenge von `Nunito-wght.ttf` in Version 3.602 mit 360 Zeichen für Deutsch und weitere lateinische Schriftsprachen und einer Gewichtsachse von 500 bis 900. 99.464 Bytes, SHA-256 `495417b10c1bdb6c95d5fd155977792aa0f06feb4e73c09091163e7e6f77bc38`. `Botanical.Reading` stellt Lesetext auf 640 und Beschriftungen auf 790. Die [Lizenz](native/Licenses/Nunito-Lizenz.txt) liegt dem Windows-Paket bei. In Entwicklung auf main.
+
+Die Zeichen der Werkzeugleiste, der Navigation und der Schaltflächenzustände sind eigene Zeichnungen für Bloom & Prosper in einem gemeinsamen Strich. Öffentlich gezeigte Oberflächen von Anno 1800, Cities: Skylines II, Farming Simulator 25 und Planet Zoo dienten nur als Anschauung für Hierarchie, Gruppierung und Zustände. Es wurden keine Symbole, Schriften, Bilder oder Maße daraus übernommen.
+
 Die 20 [Gartenformen](native/Tools/Blender/Gartenformen.blend) entstanden für Bloom & Prosper in Blender 4.5 LTS. Das [Erzeugungsskript](native/Tools/Blender/pflanzen.py) schreibt die bearbeitbare Vorlage und die [Formbibliothek](native/Tal/Art/Gartenformen.bpm) gemeinsam. Vor einem erneuten Lauf Änderungen an den Käfigen sichern. Das Spiel bindet nur die Bibliothek mit den beiden Indexstufen ein. Die Nutzpflanzen behalten ihre individuellen Wurzeln, Stiele, Blattgelenke und Reifezustände.
 
 ## Frühere Gestaltungsentscheidungen
