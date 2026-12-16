@@ -45,6 +45,10 @@ EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollstä
 LOG.update(Klangkern='Klang-Linux',Klangspiel='Klang-Linux')
 PROBE_TYPES.update(Klangkern='Kern',Klangspiel='Spiel')
 EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux-Client ohne Bild- und Tonausgabe')
+# Direct actions at objects: catalogue in the core, world menu, markers and the break in the client.
+LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
+PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
+EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):

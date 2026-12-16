@@ -300,3 +300,10 @@ tonregler31|Tal/SoundWindow.cs|Tal/SoundChecks.cs|Klangspiel|OK TONREGLER ·|Sou
 klangkulisse31|Tal/FarmAmbience.cs|Tal/SoundChecks.cs|Klangspiel|OK KLANGKULISSE ·|SoundChecks
 arbeitston31|Tal/FarmAudio.cs|Tal/SoundChecks.cs|Klangspiel|OK ARBEITSTON ·|SoundChecks
 saisonmusik31|Tal/FarmMusic.cs|Tal/SoundChecks.cs|Klangspiel|OK SAISONMUSIK ·|SoundChecks
+handgriff31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFBILANZ ·|Outcome
+vorrang31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK HANDGRIFFVORRANG ·|Leads
+pausekern31|TalCore/WorldActions.cs|TalTests/WorldActionTests.cs|Griffkern|OK PAUSENKERN ·|Pause
+weltmenue31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMENÜ ·|AuditWorldMenu
+weltmarke31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMARKE ·|WorldChecks
+personen31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK PERSONEN ·|AuditPerson
+pause31|Tal/SeatMotion.cs|Tal/WorldChecks.cs|Griffspiel|OK PAUSE ·|WorldChecks
