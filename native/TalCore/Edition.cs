@@ -5,6 +5,7 @@ public sealed partial class Valley
 {
     // Use the Core's existing bulletin. Opening or filtering it cannot draw a new price.
     public IEnumerable<string> Edition(){
+        if(DryHeadline() is {Length:>0} dry)yield return dry;
         if(F.World.News.Count==0){
             yield return "Die erste Marktausgabe erscheint nach deinem ersten Tagesabschluss.";
             yield return $"Heute · {Valley.Content.Weather[F.Weather]}   /   Morgen · {Valley.Content.Weather[F.Forecast]}";

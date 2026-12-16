@@ -2,6 +2,8 @@
 
 ## Aktuelles 3D-Spiel
 
+**Entwicklungsstand 0.2.0.31** · Ältere Höfe ohne Trockenverlauf und Nachfrage starten ohne rückwirkende Zuschläge. Das optionale Trockenbuch enthält Grundwasser, Knappheit, Verbrauch und Vertrauen pro Haushalt. Das Gedächtnis von Bloom Intelligence hält die Tageswahl und ihre einmalige Korrektur fest. Ein laufender Direktverkauf behält die gewählte Menge, den Käufer, die reservierten Chargen und den zugesagten Stückpreis. Beim Laden gelten die Obergrenze des Hofstands, Käuferetat und Vorratsplatz.
+
 [ValleyStore](native/TalCore/ValleyStore.cs) schreibt das Format **BPTAL02** und erkennt den Vorgänger BPTAL01. [Main](native/Tal/Main.cs) verwendet `user://Welten`. Unter Windows liegt dieser Ordner bei der aktuellen [Projektkonfiguration](native/Tal/project.godot) unter `%APPDATA%\BloomAndProsper_Weitental_2\Welten`.
 
 Der Ortsvergleich der Windkarte auf main ist temporär. Beim erneuten Öffnen verschwindet die Markierung. Das Speicherformat bleibt unverändert.

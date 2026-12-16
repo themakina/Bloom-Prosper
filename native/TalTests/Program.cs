@@ -2,7 +2,7 @@ using Tal;
 if(args.Contains("--regen")){GardenAdviceTests.Run().GetAwaiter().GetResult();return;}
 if(args is ["--summer-garden",var sourceGarden,var targetGarden]){ShowGarden.Extend(sourceGarden,targetGarden);return;}
 if(args is ["--local-model",var modelName,var port]){ReasoningTests.External(modelName,int.Parse(port)).GetAwaiter().GetResult();return;}
-if(args.Contains("--mind")){IntelligenceTests.Run();WorldMindTests.Run();ReasoningTests.Run().GetAwaiter().GetResult();return;}
+if(args.Contains("--mind")){IntelligenceTests.Run();WorldMindTests.Run();ReasoningTests.Run().GetAwaiter().GetResult();WorldDecisionTests.Run().GetAwaiter().GetResult();return;}
 if(args.Contains("--habitat")){HabitatTests.Run();return;}
 if(args is ["--habitat-years",var horizon]){HabitatTests.Years(int.Parse(horizon));return;}
 if(args is ["--save-bench"]){SaveTrial.Run();return;}
@@ -29,6 +29,9 @@ if(args.Contains("--content")){ContentTests.Run();return;}
 if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}
 if(args.Contains("--flora")){BotanyTests.Run();return;}
 if(args.Contains("--pond")){FishingTests.Run();return;}
+if(args.Contains("--verbund")){TradeLinkTests.Run();return;}
+if(args.Contains("--chain")){ChainTests.Run();return;}
+if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}
 CounselTests.Run();
 PrecisionTests.Run();
 FinanceTests.Run();
@@ -40,13 +43,16 @@ MorningTests.Run();
 HabitatTests.Run();
 IntelligenceTests.Run();WorldMindTests.Run();
 ReasoningTests.Run().GetAwaiter().GetResult();
+WorldDecisionTests.Run().GetAwaiter().GetResult();
 LogisticsTests.Run();
 ContentTests.Run();
 BotanyTests.Run();
 ClockTests.Run();
 VillageTests.Run();
 PriceTests.Run();
+TradeLinkTests.Run();
 RequestTests.Run();
+ChainTests.Run();
 GardenTrials.Run();
 ContinuityTests.Run();
 WayTests.Run();

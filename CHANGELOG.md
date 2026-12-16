@@ -6,7 +6,10 @@
 
 ## 0.2.0.31 · Hofansicht und Gartenlicht
 
-**In Entwicklung** auf main · [Prüfnachweise](docs/Weitental2/Tests31)
+**In Entwicklung** · [Prüfnachweise](docs/Weitental2/Tests31)
+
+- Längere Trockenperioden drücken den Grundwasserstand und können die Ernte im Tal verknappen. Am Hofstand siehst du, wie Tagesnachfrage und Vertrauen zusammen auf das Gebot wirken. Der vereinbarte Stückpreis bleibt beim Laden erhalten.
+- Bloom Intelligence kann ohne Sprachmodell Saisonware, Nachbarlieferungen und Verkaufswege auswerten. Vor Ort berücksichtigen Wind und Verdunstung den Schutz durch Gebäude und Bewuchs.
 
 - Unter **Karte → Vegetation → Standort → Wind** siehst du die Windrichtung und Böen zur aktuellen Spielzeit. Mit **Ort merken** vergleichst du den Windschutz zweier Felder, auch auf verschiedenen Flächen.
 - Auf jedem freien Wiesenmeter wächst jetzt eine kurze Grasnarbe. Mähen, Tritte und ablaufendes Wasser verändern die Halme. Kleinere Grafikstufen vereinfachen die Triebe.

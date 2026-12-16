@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Bloom;
 using static Bloom.Result;
 
@@ -22,7 +23,10 @@ public sealed class ActorMemory
     public int Last;
     public decimal Paid;
     public List<Exchange> Recent=[];
-    public int Confidence=>Math.Clamp((int)Math.Clamp(Sales-Interrupted*2-Refusals/2,-6,6),-6,6);
+    // Bloom Social. A conversation after broken promises leaves a bounded trace per household.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Goodwill,Talked;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Promise;
+    public int Confidence=>(int)Math.Clamp(Sales-Interrupted*2-Refusals/2+Goodwill,-6,6);
 
     public Exchange? Recall(string item,int day)=>Recent.MaxBy(x=>(x.Item==item?40:0)+
         (x.Outcome==ConversationEnd.Delivered?12:0)+Math.Min(8,x.Count)+Math.Max(0,28-(day-x.Day)));
@@ -30,6 +34,11 @@ public sealed class ActorMemory
         if(note.Outcome==ConversationEnd.Delivered){Sales++;Paid+=note.Total;}
         else if(note.Outcome==ConversationEnd.Declined)Refusals++;
         else Interrupted++;
+        // A requested reliable delivery is settled by the very next handover or cancellation.
+        if(Promise&&note.Outcome!=ConversationEnd.Declined){
+            Promise=false;
+            Goodwill=note.Outcome==ConversationEnd.Delivered?Math.Min(3,Goodwill+2):Math.Max(-3,Goodwill-1);
+        }
         Last=note.Day;
         Recent.Insert(0,note);
         if(Recent.Count>12)Recent.RemoveAt(12);
@@ -37,6 +46,7 @@ public sealed class ActorMemory
     internal bool Valid(int owner,int day,long max){
         if(Sales<0||Refusals<0||Interrupted<0||Sales>max||Refusals>max||Interrupted>max||
             Sales+Refusals+Interrupted>max||Paid<0||Paid>Sales*200m||Paid!=Euro.Round(Paid)||
+            Goodwill is <-3 or >3||Talked<0||Talked>day||Talked==0&&(Goodwill!=0||Promise)||
             Recent is not {Count:>0 and <=12}||Recent.Count!=Math.Min(12,Sales+Refusals+Interrupted))return false;
         long previous=max+1;int stamp=day;
         foreach(var e in Recent){
@@ -58,7 +68,13 @@ public sealed class IntelligenceBook
     public Dictionary<int,ActorMemory> Actors=[];
     public Exchange? Pending;
     public VillagePlan? Village;
+    // Later additions are optional, so an older farm keeps its exact bytes until they are used.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DemandFocus? Demand;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<NeighbourFarm>? Farms;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,HabitMemory>? Habits;
     internal bool Valid(State s){
+        if(Demand!=null&&!Demand.Valid(s.Farm.Day)||Farms!=null&&!NeighbourFarm.Valid(Farms,s.Farm.Day)||
+           Habits!=null&&(Habits.Count is 0 or >32||Habits.Any(h=>!BloomDirectory.Key(h.Key)||h.Value==null||!h.Value.Valid(s.Farm.Day))))return false;
         if(Village!=null&&!Village.Valid(s.Farm.Day)||Version!=BloomDirectory.Protocol||Serial is <0 or >1_000_000_000||SettingsRevision<0||
            Policies==null||Policies.Count>BloomDirectory.Modules.Count||Actors is not {Count:<=4}||
            Policies.Any(x=>!BloomDirectory.Modules.ContainsKey(x.Key)||x.Value==null||!x.Value.Valid())||
@@ -120,11 +136,10 @@ public sealed partial class Valley
     }
     void NewDayInMind(){
         if(S.Intelligence==null)return;
-        S.Intelligence.Village=null;scenic.Clear();
-        if(Policy("dynamics") is {Mode:Assistance.Autonomous,CanOrder:true}){
-            var next=Brain.Prepare(new("dynamics.outing",0));
-            if(next is {Available:true})Brain.Commit(next,next.Selected);
-        }
+        S.Intelligence.Village=null;S.Intelligence.Demand=null;scenic.Clear();
+        // Arrivals first, so that the decisions of the new day already know them.
+        NeighbourDawn();
+        Brain.Dawn();
         Brain.Publish(new(Pulse.NewDay,0,0,F.Day,-(long)F.Day));
     }
 }

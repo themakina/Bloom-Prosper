@@ -5,10 +5,25 @@ public sealed record Grocery(int Household,int Lot,string K,int Q,int N,int Boug
 public sealed record StandBid(int Person,int Units,decimal Limit,double Metres,int Fresh,int Likes,int Supplies,string Reason)
 {
     public bool Accepts=>Reason=="";
+    // Aufschlag oder Abschlag in Prozent aus dem Vertrauen des Haushalts.
+    public int Trust {get;init;}
+    public int DemandBoost {get;init;}
     internal double Wait {get;init;}
 }
 
 public sealed record StandSheet(IReadOnlyList<StandBid> Bids,IReadOnlyDictionary<int,Trade> Deals,Trade? Preferred);
+
+// Percentage points relative to the market value of the complete lot.
+// A sixth unit of household need is possible only during regional scarcity.
+internal static class StandPricing
+{
+    internal const int Preference=21, Need=3;
+    internal static int NormalCap(bool liked)=>124+(liked?Preference:0);
+    internal static int AgreementCap(bool liked)=>NormalCap(liked)+Need+DryLedger.TrustLimit;
+
+    internal static int Basic(int fresh,int preference,int needed,int stored,double metres)=>
+        97+preference+fresh*12/100+Need*needed-4*stored-(int)Math.Min(14,metres*.25);
+}
 
 public sealed partial class Valley
 {
@@ -22,6 +37,7 @@ public sealed partial class Valley
         foreach(var (l,n) in stock){
             int stored=Math.Min(space,n);
             if(stored>0)Ledger.Food.Add(new(id,l.Origin,l.K,l.Q,stored,F.Day,l.Until));
+            NoteServed(id,n,l.Q);
             Ledger.Purchases+=n;
             if(regional)Ledger.Forwarded+=n-stored;
             else if(n>stored)throw new InvalidOperationException("Vorratsplatz fehlt.");
@@ -62,15 +78,19 @@ public sealed partial class Valley
         var offers=new List<StandBid>();
         foreach(var a in Buyers){
             int same=S.Flow?.Food.Where(x=>x.Household==a.Id&&x.K==k).Sum(x=>x.N)??0;
-            int demand=Demand(a.Id),like=Favorite(a.Id,k)?21:0;
+            int demand=Demand(a.Id),like=Favorite(a.Id,k)?StandPricing.Preference:0;
             var route=CustomerPath(a,stand);
             double distance=route?.Metres??0;
-            int factors=97+like+age*12/100+3*demand-4*same-(int)Math.Min(14,distance*.25);
-            decimal value=Euro.Round(market*factors/100);
+            int basic=StandPricing.Basic(age,like,demand,same,distance);
+            // Do not let a negative relationship create more headroom for the
+            // daily focus, or a positive one displace an earned demand bonus.
+            int boost=DemandPull(k,like>0,basic);
+            int trust=TrustBonus(a.Id);
+            decimal value=Euro.Round(market*(basic+boost+trust)/100);
             decimal budget=Math.Min(value,a.Wallet);
             string reason=route==null?"Kein Zugang":demand<n?"Vorrat reicht":a.Wallet<ask*n?"Etat zu klein":
                 value<ask*n?"Preis zu hoch":"";
-            offers.Add(new(a.Id,demand,decimal.Floor(budget*100/n)/100,distance,age,like,same,reason){Wait=route?.Seconds??0});
+            offers.Add(new(a.Id,demand,decimal.Floor(budget*100/n)/100,distance,age,like,same,reason){Wait=route?.Seconds??0,Trust=trust,DemandBoost=boost});
         }
         return offers.OrderByDescending(x=>x.Accepts).ThenByDescending(x=>x.Limit).ThenBy(x=>x.Metres).ThenBy(x=>x.Person).ToArray();
     }
@@ -103,6 +123,6 @@ public sealed partial class Valley
         decimal due=sale.UnitPrice*sale.Units;
         if(!sale.Direct)return due<=market+Bonus(sale,market);
         return sale.Request==0&&sale.Cents&&sale.Units<=CupboardSize-Pantry(sale.Buyer)&&
-            due<=Euro.Round(market*(Favorite(sale.Buyer,sale.K)?145:124)/100);
+            due<=Euro.Round(market*StandCeiling(sale.Buyer,sale.K)/100);
     }
 }
