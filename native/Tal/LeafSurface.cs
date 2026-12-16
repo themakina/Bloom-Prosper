@@ -343,7 +343,23 @@ public static partial class Crops
             }
             float snow=max(air.w,bp_air.z*.47)*(1.-damage_seed_shelter.z)*smoothstep(.44,.91,dot(NORMAL,VIEW_MATRIX[1].xyz));
             c=mix(c,vec3(.84,.89,.94),snow*.83);
-            c*=mix(vec3(1.),vec3(.807,.883,.828),overhead);
+            // Thin tissue transmits warm light on the sun-facing rim. Thick,
+        // smooth skins reflect a compact window of sky between the leaves.
+        float clear=bp_light.w*(1.-bp_weather.w);
+        vec3 sun=mat3(VIEW_MATRIX)*bp_light.xyz;
+        float up_light=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
+        if(leaf){
+            c*=mix(vec3(.77,.84,.708),vec3(1.11,1.14,.904),smoothstep(.0,.86,UV.y));
+            c+=vec3(.13,.135,.022)*clear*up_light*smoothstep(.35,.91,abs(UV.x));
+        }else if(skin){
+            c*=vec3(1.141,1.027,.894);
+            vec3 sky=reflect(-VIEW,NORMAL);
+            float highlight=pow(max(0.,dot(sky,sun)),54.);
+            float wax_rim=pow(max(0.,dot(sky,VIEW_MATRIX[1].xyz)),6.);
+            c+=clear*vec3(1.,.877,.593)*(.314*highlight+.129*wax_rim);
+            gloss=min(gloss,.412-.097*wet);
+        }
+        c*=mix(vec3(1.),vec3(.794,.852,.782),overhead);
             // A thin warm edge transmits light without bleaching the leaf face.
             float lit_margin=pow(1.-clamp(abs(dot(VIEW,NORMAL)),0.,1.),3.);
             float transmission_sun=bp_light.w*(1.-bp_weather.w)*lit_margin;
@@ -353,13 +369,13 @@ public static partial class Crops
             // Diffuse sky and ground return through a glazed shelter.
             // Retain shadows at leaf junctions and inside a dense head.
             float sky_side=clamp(.5+.5*dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
-            float glazed=damage_seed_shelter.z*(.126+.072*sky_side);
+            float glazed=damage_seed_shelter.z*(.178+.095*sky_side+(skin?.19:0.));
             float bounce=(1.-sky_side)*(.074-.041*bp_weather.x);
             vec3 reflected=mix(vec3(.94,.772,.518),vec3(.796,.883,1.),sky_side);
             EMISSION=ALBEDO*reflected*(bounce+glazed)*(1.-.75*overhead)*bp_light.w;
             AO=(1.-overhead*.47)*(leaf?mix(.69,1.,smoothstep(.012,.43,UV.y)):1.);
             ROUGHNESS=gloss;
-            SPECULAR=(skin?.26:.14)+.16*wet;
+            SPECULAR=(skin?.37:.143)+.16*wet;
         }
         """;
 }

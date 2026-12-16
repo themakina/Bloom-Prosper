@@ -102,7 +102,7 @@ public partial class WorldView
         float day=sky.Day;
         IlluminateSky(sky,overcast,v.F.Season==3?1:0);
         float shoulder=1-Mathf.SmoothStep(.17f,.71f,sky.Height);
-        float gold=Math.Max(sky.Amber,.69f*shoulder*sky.Day)*(1-.79f*overcast);
+        float gold=Math.Max(sky.Amber,.89f*shoulder*sky.Day)*(1-.79f*overcast);
         sun.Rotation=sky.Angles;
         float moisture=weather.Wet(v.S.Water.OpenGround*.01f);
         var air=gardenAir.Update(v,hour,sky.Height,weather.Wet(0),overcast);
@@ -114,20 +114,20 @@ public partial class WorldView
         env.TonemapMode=Godot.Environment.ToneMapper.Filmic;
         env.TonemapWhite=4.4f;
         env.TonemapExposure=1.085f+.137f*overcast+.113f*sky.BlueHour+.068f*gold;
-        sun.LightEnergy=sky.Beam(overcast)*(1-.1f*haze)*(1+(.833f+.276f*gold)*day*(1-overcast));
+        sun.LightEnergy=sky.Beam(overcast)*(1-.1f*haze)*(1+(1.068f+.458f*gold)*day*(1-overcast));
         sun.LightColor=new Color("ffefd8").Lerp(new Color("ffc278"),gold)
             .Lerp(new Color("e2ecff"),overcast*.74f).Lerp(new Color("91b9ff"),sky.Moon);
         sun.ShadowEnabled=sun.LightEnergy>.022f&&(lightQuality!=0||sky.Moon<.2f);
         sun.ShadowOpacity=.96f-.34f*overcast;
         // A cool hemispherical fill preserves the difference between lit and shaded walls.
-        env.AmbientLightEnergy=.229f+.15f*day-.028f*gold+.324f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
+        env.AmbientLightEnergy=.224f+.102f*day-.041f*gold+.324f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
         env.AmbientLightColor=new Color("819fcd").Lerp(new Color("c7dcf3"),day)
             .Lerp(new Color("b0b3d3"),sky.BlueHour*.6f).Lerp(new Color("dfd0c3"),.34f*gold);
         env.BackgroundColor=new Color("0d1c39").Lerp(new Color("72b6da"),day)
             .Lerp(new Color("ffb584"),.64f*gold).Lerp(new Color("a6b5c3"),overcast*.82f*day);
         env.FogLightColor=new Color("253c60").Lerp(new Color("bfd8e1"),day)
             .Lerp(new Color("efb083"),.7f*gold).Lerp(new Color("afbec8"),day*.72f*overcast);
-        env.FogDensity=.00156f+.00154f*overcast+.0068f*mist+.00063f*gold+.0019f*haze;
+        env.FogDensity=.00093f+.00216f*overcast+.0068f*mist+.00048f*gold+.00135f*haze;
         env.FogHeightDensity=.0085f*mist+sky.Morning*.00085f*(1-.6f*overcast)+.0038f*haze;
         if(scattering>0){
             env.VolumetricFogDensity=(.00014f+.00175f*haze+.0033f*mist+.00041f*overcast)*scattering;

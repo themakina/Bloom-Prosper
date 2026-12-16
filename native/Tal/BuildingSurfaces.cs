@@ -108,12 +108,14 @@ public static partial class Architecture
                 float worn=.24*history.r+.12*climate.r+.096*climate.b;
                 float split=.41*(1.-substrate)+.16*rough+.39*joint+.19*(1.-shade);
                 float spores=texture(layer_relief,place.xz*1.1+patch_uv.yx*.37).r;
-                float moss=smoothstep(.735,.958,split+worn+.28*(speck-.5)+.22*(spores-.5));
+                float residue=.21*(sin(place.x*12.7+place.z*19.68)+sin(place.x*14.1-place.y*13.85))*.5;
+                    float moss=smoothstep(.741,.948,split+worn+.35*(speck-.5)+.29*(spores-.5)+residue);
+                    moss*=.61+.39*smoothstep(.3,.78,spores);
                 float lace=abs(.31*substrate+.18*rough+.24*speck+.22*grain.r+.12*height-.65);
                 float lichen=(1.-smoothstep(.008,.046,lace))*smoothstep(.12,.33,worn+.16*(1.-substrate));
                 lichen=max(lichen,smoothstep(.81,.914,.47*substrate+.23*grain.g+.47*spores)*smoothstep(.41,.66,speck));
-                body=mix(body,vec3(.819,.793,.591)*(.71+.49*speck),lichen*.85);
-                body=mix(body,vec3(.303,.338,.145)*(.64+.84*grain.g),moss*.76);
+                body=mix(body,vec3(.859,.772,.424)*(.73+.52*speck),lichen*.79);
+                body=mix(body,vec3(.254,.284,.107)*(.54+1.06*grain.g),moss*.84);
                 wet=clamp(wet+.21*film_water*moss,0.,1.);
                 // Local slope and splitting interrupt the low-angle wet reflection.
                 vec3 facet=normalize(NORMAL+.68*(TANGENT*(xy.x-.5)+BINORMAL*(xy.y-.5)));
@@ -121,7 +123,8 @@ public static partial class Architecture
                 float low=clamp(dot(mirror,bp_light.xyz),0.,1.);
                 float shine=above*wet*bp_light.w*(1.-bp_weather.w)*(1.-moss)*(1.-film);
                 vec3 sheen=vec3(1.,.809,.57)*(.43*pow(low,23.)+.55*pow(low,102.));
-                sheen+=vec3(.126,.172,.234)*smoothstep(.08,.81,mirror.y);
+                sheen+=vec3(.091,.126,.159)*smoothstep(.08,.81,mirror.y);
+                    sheen+=vec3(.654,.456,.172)*pow(low,7.)*smoothstep(.22,.74,grain.r);
                 EMISSION=(OUTPUT_IS_SRGB?sheen:sheen*sheen)*shine;
                 rough+=.17*moss+.11*lichen;
             }
@@ -204,7 +207,7 @@ public static partial class Architecture
             vec2 curvature=UV*2.-1.;
             float slope=grain(floor(MODEL_MATRIX[3].xz));
             float sheet=grain(floor(pane*vec2(.96,.57)));
-            vec2 bow=curvature*(.029+.026*slope)+vec2(.005,-.004)*(sheet-.5);
+            vec2 bow=curvature*(.019+.023*slope)+vec2(.005,-.004)*(sheet-.5);
             NORMAL=normalize(NORMAL+TANGENT*bow.x+BINORMAL*bow.y);
             float drop=0.;
             if(rain>.01){
@@ -291,6 +294,13 @@ public static partial class Architecture
             // The leaf canopy is seen through the sheet. Use reflection and dew
             // for the pane itself, independent of the interior light in a house.
             float streak=sin(pane.y*33.+sin(pane.x*58.))*.038;
+            // Thin ripples in old rolled glass break the straight, uniformly
+            // bright reflection into bands which move with the eye.
+            float arch=sin(21.*pane.x+2.6*sin(pane.y*2.9)+point.z*2.1);
+            float flash=smoothstep(.142,1.017,dot(ray,vec3(.16,.83,.47)));
+            float facet=pow(clamp(.47+.25*arch+.28*sheet,0.,1.),5.);
+            glass*=mix(vec3(.72,.79,.69),vec3(1.11,1.162,1.358),sky)*(.824+.31*sheet);
+            float sheen=flash*(.24+.56*facet)*fleeting;
             ink=mix(glass,vec3(.19,.328,.277),.11+streak);
             ink*=mix(.79,1.08,smoothstep(.07,.49,glass.g));
             lit=vec3(0.);
@@ -303,7 +313,8 @@ public static partial class Architecture
             #ifndef INTERIOR
             vec3 caustic=vec3(1.,.855,.566)*sunward;
             radiance+=caustic*((.082+.22*residue)*glimmer+sparkle*.85+.52*drop+.24*rim_light);
-            radiance+=glass*fleeting*.35;
+            radiance+=glass*(fleeting*.194+sheen*.73);
+            radiance+=caustic*residue*fleeting*(.48*facet+.69*drop+rim_light*.91);
             radiance+=caustic*fleeting*face_sun*residue*(.087+.54*rim_light+.27*drop);
             radiance+=caustic*.16*face_sun*smoothstep(.71,.96,marks)*residue;
             #endif
@@ -402,7 +413,7 @@ public static partial class Architecture
         }
         if(type is Coat.Glass or Coat.Pane){
             var shader=type==Coat.Pane?(glazing??=new Shader{Code="#define INTERIOR\n"+WindowCode}):
-                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=clamp(.042+.372*f+.69*drop+.24*condensation+.14*stain+.112*seal+.076*rim_light+(.61*gleam.r+.044*sky)*bp_light.w*step(.5,bp_reflections)+fleeting*(.095+.23*glimmer+.084*sheet),.053,.88);")};
+                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=clamp(.026+.35*f+.624*drop+.23*condensation+.14*stain+.105*seal+.102*rim_light+(.66*gleam.r+.035*sky)*bp_light.w*step(.5,bp_reflections)+fleeting*(.048+.34*glimmer+.068*sheet)+.46*sheen,.034,.89);")};
             var pane=new ShaderMaterial{Shader=shader,ResourceName=type==Coat.Glass?"Klarglas":"Fenster"};
             SurfaceHistory.Bind(pane);
             GardenReflection.Bind(pane);

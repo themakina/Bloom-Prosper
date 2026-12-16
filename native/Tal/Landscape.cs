@@ -221,12 +221,14 @@ public partial class Landscape : Node3D
                     c*=mix(vec3(1.,.96,.84),vec3(1.,.74,.22),smoothstep(.05,.4,hue));
                     c=mix(c,vec3(.61,.55,1.),smoothstep(.58,.93,-hue));
                 }
-                shade=c*(.871+.055*gust+.093*toss)*(1.-.185*climate.w);
+                shade=c*(.845+.046*gust+.084*toss)*(1.-.208*climate.w);
                 if(petals&&COLOR.a>.5)shade*=1.18;
                 if(!petals){
                     // Slow colour fields bind young and old shoots into swathes.
                     float stand=sin(anchor.x*.78+sin(anchor.z*.59))+sin(anchor.z*1.34+.31*anchor.x);
-                    shade*=mix(vec3(.71,.81,.76),vec3(1.09,1.05,.82),smoothstep(-1.6,1.1,stand));
+                    float moss=sin(anchor.x*3.1+sin(anchor.z*4.73))+.62*cos(anchor.z*2.15+.81*anchor.x);
+            stand+=moss*.62;
+            shade*=mix(vec3(.608,.714,.697),vec3(1.134,1.065,.817),smoothstep(-1.4,1.72,stand));
                 }
                 shade*=mix(.53,1.17,smoothstep(.0,understorey?.112:.159,height));
                 if(!petals)shade*=mix(vec3(.82,.92,.78),vec3(1.09,1.07,.91),growth);
@@ -255,8 +257,10 @@ public partial class Landscape : Node3D
             BACKLIGHT=fibre*vec3(1.,.992,.71)*(.221+.245*dewdrop);
             float dew=.61*dewdrop*max(bp_air.x,climate.w*.61)*bp_light.w*(1.-bp_weather.w);
             vec3 ray=mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
-            vec3 sparkle=vec3(1.,.89,.62)*dew*pow(max(0.,dot(ray,bp_light.xyz)),22.);
-            EMISSION=OUTPUT_IS_SRGB?shade*.099+sparkle:shade*shade*.033+sparkle*sparkle;
+            vec3 sparkle=vec3(1.,.89,.62)*dew*pow(max(0.,dot(ray,bp_light.xyz)),38.);
+        float sparkle_tip=pow(clamp(dot(ray,bp_light.xyz),0.,1.),102.);
+        sparkle+=vec3(1.,.873,.527)*sparkle_tip*min(1.,dewdrop*1.35)*dew*2.1;
+            EMISSION=OUTPUT_IS_SRGB?shade*.064+sparkle:shade*shade*.022+sparkle*sparkle;
             ALBEDO=OUTPUT_IS_SRGB?fibre:pow(max(fibre,vec3(0.)),vec3(2.2));
             float film=max(bp_air.x,bp_air.y)*(1.-climate.z)*(1.-bp_air.z);
             float rim=1.-abs(dot(NORMAL,VIEW));

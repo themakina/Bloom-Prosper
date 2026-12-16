@@ -148,7 +148,7 @@ internal sealed class LensPass
                     }
                 }
                 float range=1.-smoothstep(42.,92.,depth);
-                float shade=min(.54,sum*(2.18/float(count)));
+                float shade=min(.61,sum*(2.72/float(count)));
                 vec3 lit=c*(1.-shade*range*(OUTPUT_IS_SRGB?.83:1.26));
                 c=lit+c*returned*(range*bp_light.w*.92/float(count));
                 // Trace just the missing last few centimetres of a shadow.
@@ -176,7 +176,7 @@ internal sealed class LensPass
                         obstacle=max(obstacle,hit*(1.-t*.52));
                     }
                     float shadow=direct*smoothstep(.035,.41,incidence)*obstacle*(1.-smoothstep(23.,38.,depth));
-                    c*=1.-vec3(.266,.244,.208)*shadow*(OUTPUT_IS_SRGB?1.:1.76);
+                    c*=1.-vec3(.332,.307,.261)*shadow*(OUTPUT_IS_SRGB?1.:1.76);
                 }
             }
             // Integrate through a shallow layer measured from the actual terrain.
@@ -184,9 +184,9 @@ internal sealed class LensPass
                 vec3 ray=mat3(INV_VIEW_MATRIX)*normalize(p);
                 vec3 eye=INV_VIEW_MATRIX[3].xyz;
                 float reach=min(length(p),46.);
-                float height=mix(3.65,7.3,aerosol.y);
+                float height=mix(4.62,7.3,aerosol.y);
                 vec2 drift=bp_wind.xy*(.037+.013*bp_wind.z)*bp_wind.w;
-                float fog=0.,sunlit=0.,filtered=0.;
+                float fog=0.,sunlit=0.,filtered=0.,columns=0.;
                 bool shadowed=aerosol.z>1.5&&bp_reflections>=1.5&&bp_light.y>.036&&bp_weather.w<.71;
                 int steps=aerosol.z>3.5?11:(aerosol.z>1.5?6:3);
                 int taps=aerosol.z>3.5?6:3;
@@ -202,6 +202,7 @@ internal sealed class LensPass
                     float particles=layer*mix(.24,1.,smoothstep(.29,.71,.67*field.x+.33*field.y));
                     particles*=.49+.58*climate.r+.44*climate.b+.25*bp_air.w;
                     float exposed=1.;
+                float rim=0.;
                     if(shadowed){
                         // Match the travelling wind front used by the leaf vertices.
                         vec2 swing=breeze(at,.24,.53*climate.b)*.117;
@@ -212,7 +213,11 @@ internal sealed class LensPass
                             if(max(abs(beam.x),abs(beam.z))>=35.9)break;
                             vec2 pos=beam.xz/72.+.5;
                             float roof=textureLod(light_field,pos,0.).a*20.-4.;
-                            exposed*=smoothstep(-.24,.31,beam.y-roof);
+                            float delta=beam.y-roof;
+                        // Accumulate narrow shafts along the lit silhouette of real
+                        // eaves and branches. Height data also masks light indoors.
+                        rim=max(rim,smoothstep(-.04,.26,delta)*(1.-smoothstep(.26,1.34,delta)));
+                        exposed*=smoothstep(-.18,.27,delta);
                             if(exposed<.02)break;
                             vec3 leaves=textureLod(light_field,pos-swing/72.,0.).rgb;
                             if(leaves.b>.03){
@@ -220,12 +225,24 @@ internal sealed class LensPass
                                 float limb=smoothstep(bounds.y-.26,bounds.y+.22,beam.y)
                                     *(1.-smoothstep(bounds.x-.14,bounds.x+.28,beam.y));
                                 float gap=textureLod(haze_map,(beam.xz-swing)*.71,0.).g;
-                                exposed*=1.-limb*leaves.b*mix(.39,.96,smoothstep(.32,.68,gap));
+                                float density=limb*leaves.b;
+                            rim=max(rim,density*smoothstep(.29,.64,1.-gap));
+                            exposed*=1.-density*mix(.19,.984,smoothstep(.28,.65,gap));
                             }
                         }
                     }
                     fog+=particles;
                     sunlit+=particles*exposed;
+                if(shadowed&&exposed>.04){
+                    vec2 intercept=at.xz+bp_light.xz*((3.87-at.y)/max(.14,bp_light.y));
+                    vec2 drift_field=textureLod(haze_map,intercept*.14-drift*.058,0.).rg;
+                    vec2 line_field=textureLod(haze_map,intercept*.553-drift*.068,0.).rg;
+                    // Sample the sun's footprint through moving gaps. Mottling is
+                    // coherent along light rays, stationary when the clock stops.
+                    float gap=smoothstep(.48,.657,drift_field.g+.12*(drift_field.r-.5));
+                    float beam=smoothstep(.36,.7,.76*line_field.g+.24*line_field.r);
+                    columns+=particles*exposed*(gap*.51+rim*1.78)*(.21+.79*beam);
+                }
                     filtered+=particles*exposed*exposed*clamp(1.6*field.y+.42*climate.b-.53,0.,1.);
                 }
                 vec3 cool=vec3(.55,.65,.733)*mix(.19,1.,bp_light.w);
@@ -254,8 +271,8 @@ internal sealed class LensPass
                         filtered+=beam*(1.-sky_open)*min(sunlit*1.65,5.);
                     }
                 }
-                float scatter=(.44*sunlit+1.92*filtered)*len*(.009+.059*shafts);
-                c+=vec3(1.,.752,.413)*min(.18,filtered*len*.046)*shafts*gain;
+                float scatter=(.135*sunlit+.72*filtered+2.15*columns)*len*(.013+.069*shafts);
+                c+=vec3(1.,.752,.413)*min(.29,(.34*filtered+2.67*columns)*len*.052)*shafts*gain;
                 c=mix(c,cool,min(.28,1.-exp(-fog*len*.018)))+gold*min(.34,1.-exp(-scatter));
             }
             if(focal_distance>0. && depth>focal_distance*1.22){
@@ -284,7 +301,7 @@ internal sealed class LensPass
                 vec3 median=mix(horizontal,vertical,(dx+.031)/(dx+dy+.062));
                 vec3 spike=abs(c-median);
                 float fleck=smoothstep(.058,.271,max(spike.g,max(spike.r,spike.b)));
-                c=mix(c,median,(.08+.46*fleck)*foliage_filter);
+                c=mix(c,median,(.031+.43*fleck)*foliage_filter);
             }
             // Short optical falloff around existing highlights in Compatibility.
             // Sample the 3D colour buffer only. Text and controls stay untouched.
@@ -294,10 +311,10 @@ internal sealed class LensPass
                 for(int i=0;i<9;i++){
                     vec3 tap=textureLod(scene,uv+ring/VIEWPORT_SIZE,0.).rgb;
                     float bright=dot(tap,vec3(.23,.66,.11));
-                    spill+=tap*smoothstep(.61,.97,bright);
+                    spill+=tap*smoothstep(.67,.935,bright);
                     ring=mat2(vec2(-.844,.759),vec2(-.759,-.844))*ring;
                 }
-                c+=spill*vec3(1.,.884,.68)*bloom_amount*.027;
+                c+=spill*vec3(1.,.884,.68)*bloom_amount*.034;
             }
             if(grade!=0){
                 if(!OUTPUT_IS_SRGB)c=pow(max(c,vec3(0.)),vec3(.4545));
@@ -315,16 +332,16 @@ internal sealed class LensPass
                 film+=film*(1.-clamp(film,vec3(0.),vec3(1.)))*(.072-.241*sunlit*(1.-smoothstep(.21,.56,luminance)));
                 float warm=sunlit*(1.-smoothstep(.23,.72,bp_light.y))*smoothstep(.06,.22,bp_light.y);
                 float plant=smoothstep(.015,.178,c.g-c.b)*smoothstep(.002,.102,c.g-c.r);
-                film*=mix(vec3(1.),vec3(.931,.924,.776),warm);
-                film*=mix(vec3(1.),vec3(.963,.974,.789),plant*sunlit);
-                film-=vec3(.009,.018,.024)*mid*sunlit;
-                film+=vec3(.092,.065,.028)*smoothstep(.433,.739,luminance)*warm;
-                film+=sunlit*(luminance-.445)*.16*smoothstep(.014,.25,luminance);
+                film*=mix(vec3(1.),vec3(1.009,.99,.847),warm);
+                film*=mix(vec3(1.),vec3(.946,.972,.698),plant*sunlit);
+                film-=vec3(.029,.033,.048)*mid*sunlit;
+                film+=vec3(.134,.084,.025)*smoothstep(.402,.762,luminance)*warm;
+                film+=sunlit*(luminance-.432)*.212*smoothstep(.014,.25,luminance);
                 film+=vec3(.124,.087,.042)*sunlit*smoothstep(.51,.714,luminance);
                 film-=max(film-.77,vec3(0.))*.19;
                 film+=vec3(.005,.008,.013)*(1.-smoothstep(.03,.27,luminance));
                 c=mix(c,film,grade==1?.76:1.);
-                if(grade==2)c=mix(vec3(luminance),c,1.075);
+                if(grade==2)c=mix(vec3(luminance),c,1.118);
                 if(!OUTPUT_IS_SRGB)c=pow(max(c,vec3(0.)),vec3(2.2));
             }
             ALBEDO=max(c,vec3(0.));

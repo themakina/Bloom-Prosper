@@ -9,7 +9,7 @@ public partial class Landscape
     // occupied cells or the terrain change. The alpha channel is water only.
     uint borderSeed;
     MultiMesh fringeMesh=null!;
-    readonly Cohort[] wildflowers=new Cohort[3];
+    readonly Cohort[] wildflowers=new Cohort[4];
     internal int WaysideBlooms=>wildflowers.Sum(c=>c.Count);
     MultiMeshInstance3D fringeNode=null!;
     internal int FringeUpdates {get;private set;}
@@ -56,17 +56,19 @@ public partial class Landscape
             // has priority at every doorway. Denser profiles add smaller companions.
             int neighbour=Index(x+dx,z+dz);
             if((nextMask[neighbour]==0||strength>.68f)&&strength>.15f&&density>0){
-                float tint=Noise(x*.194f,z*.194f,key+53)+.13f*(Hash(x,z,key+29)-.5f);
-                int form=tint<.346f?0:tint<.587f?1:2;
+                float tint=Noise(x*.274f,z*.274f,key+53)+.29f*(Hash(x,z,key+29)-.5f);
+                int form=tint<.302f?0:tint<.582f?1:2;
                 int groups=1+(density>=2&&strength>.39f?1:0)+(density==3&&strength>.64f?1:0);
                 for(int j=0;j<groups;j++){
                     float along=(Hash(x,z,key+(uint)j+19)*.33f-.31f)+j*.186f;
                     float offset=.113f+Hash(x,z,key+(uint)j+27)*.178f;
                     float px=x+.5f+dx*offset+dz*along,pz=z+.5f+dz*offset-dx*along;
                     float size=(.76f+.48f*Hash(x,z,key+(uint)j+29))*(j==0?1:.73f);
-                    float rise=(.93f+.47f*strength)*size;
+                    float rise=(.791f+.87f*strength)*size;
                     var spin=new Basis(Up,Hash(x,z,key+(uint)j+31)*Tau).Scaled(new(size,rise,size));
-                    wildflowers[form].Poses.Add(new(spin,new(px,(float)(shown?.Sample(px,pz)??0),pz)));
+                    int group=j>0&&strength>.57f?(form+1)%3:form;
+                    if(group==1&&Hash(x,z,key+59)>.49f)group=3;
+                    wildflowers[group].Poses.Add(new(spin,new(px,(float)(shown?.Sample(px,pz)??0),pz)));
                 }
             }
             int steps=density switch{0=>1,1=>2,2=>3,_=>4};
@@ -166,13 +168,68 @@ public partial class Landscape
                 for(int k=b+1;k<=b+4;k+=3){m.Quad(k,k+1,k+4,k+3);m.Quad(k+1,k+2,k+5,k+4);}
             }
         }
-        if(flowers&&margin&&form==2){
+        // Cow parsley. The small heads sit on separate spokes of the same
+        // umbel. Keep the primary rays and the outer silhouette in the LODs.
+        void Umbel(Vector3 foot,float a,int index){
+            var lean=Radial(a)*Next(.047f,.144f);
+            var elbow=foot+Up*Next(.22f,.39f)+lean*.39f;
+            var crown=elbow+Up*Next(.079f,.202f)+lean;
+            var green=new Color("547338");
+            Stem(foot,elbow,.0056f,green,0,true,index==0);
+            Stem(elbow,crown,.0041f,green,0,true,index==0);
+            for(int j=0;j<4;j++){
+                var start=foot.Lerp(elbow,.18f+.227f*j);
+                var d=Radial(a+j*turn);
+                var axis=d*Next(.109f,.196f)+Up*Next(.04f,.147f);
+                Stem(start,start+axis,.0028f,green,0,j==1,false);
+                var side=d.Cross(Up);
+                for(int pair=0;pair<5;pair++){
+                    var stem=start+axis*(.14f+pair*.149f);
+                    for(int sign=-1;sign<=1;sign+=2){
+                        var end=stem+(side*sign+d*.59f)*(.053f-.006f*pair)+Up*.016f;
+                        var tone=Tint(green,Next(.74f,1.31f),0);
+                        var width=d*(.012f-pair*.0014f);
+                        int b=m.Add(stem,Up,Tint(green,.52f,0));
+                        var mid=stem.Lerp(end,.61f)+Up*.014f;
+                        m.Add(mid-width,Up,tone);
+                        m.Add(mid+width,Up,tone);
+                        m.Add(end,(Up+d*.48f).Normalized(),Tint(tone,1.23f,0));
+                        m.Face(b,b+1,b+2);m.Face(b+1,b+3,b+2);
+                        if(pair%2==0)m.Far(b,b+1,b+3);
+                    }
+                }
+            }
+            float radius=Next(.061f,.097f);
+            var skew=Radial(Next(0,Tau));
+            for(int j=0;j<11;j++){
+                var ray=Radial(a+j*turn);
+                float r=radius*Sqrt((j+.36f)/11);
+                var head=crown+ray*r+Up*(.059f+.013f*ray.Dot(skew)-r*r*2.7f);
+                Stem(crown,head,.0018f,green,0,j%3==0,false);
+                float spread=Next(.016f,.03f);
+                int eye=m.Add(head,Up,new("eee1b6"));
+                for(int q=0;q<7;q++){
+                    var axis=Radial(a+q*Tau/7);
+                    float h=Next(.002f,.011f);
+                    var tip=head+axis*spread+Up*h;
+                    var width=axis.Cross(Up)*(.46f*spread);
+                    var ink=new Color(q%3==1?"eee9db":"fffcec");
+                    m.Add(tip-width,Up,ink);m.Add(tip+width,Up,ink);
+                    m.Face(eye,eye+1+2*q,eye+2+2*q);
+                }
+                m.Far(eye+1,eye+5,eye+9);m.Far(eye+1,eye+9,eye+12);
+                if(index==0||j%2==1)m.Horizon(eye+1,eye+5,eye+10);
+            }
+        }
+        if(flowers&&margin&&form==3){
+            for(int i=0;i<4;i++)Umbel(Radial(turn*i)*Next(.037f,.188f)-Up*.008f,Next(0,Tau),i);
+        }else if(flowers&&margin&&form==2){
             // Slender whorls on arching meadow sage. Build each flower lip
             // around its calyx and preserve the individual spikes at distance.
             for(int i=0;i<9;i++){
                 var direction=Radial(i*turn+Next(-.28f,.28f));
                 var foot=direction*Next(.012f,.114f)-Up*.008f;
-                var tip=foot+Up*Next(.327f,.61f)+direction*Next(.026f,.124f);
+                var tip=foot+Up*Next(.339f,.704f)+direction*Next(.056f,.163f);
                 Stem(foot,tip,.0043f,leaf,0,true,i%2==0);
                 for(int j=0;j<5;j++)
                     Blade(foot.Lerp(tip,.058f*j),Radial(j*turn+i)*Next(.064f,.123f),Next(.051f,.146f),Next(.009f,.019f),new("687541"),false,false,0);
@@ -183,7 +240,7 @@ public partial class Landscape
                         var d=Radial(k*Tau/3+j*1.029f+i);
                         var w=d.Cross(Up)*r*.38f;
                         var lip=at+Up*(.009f+j*.00081f)+d*r;
-                        var ink=Tint(new Color(k==1?"9576bf":"8663b9"),Next(.86f,1.22f),1);
+                        var ink=Tint(new Color(k==1?"8852b2":"67469c"),Next(.86f,1.22f),1);
                         int b=m.Add(at-Up*.007f,d,new("553457"));
                         m.Add(lip-w,(Up+d*.11f).Normalized(),ink);
                         m.Add(lip+Up*.016f,d,new("c0a3ed"));
@@ -200,7 +257,7 @@ public partial class Landscape
                 float a=i*turn+Next(-.51f,.51f);
                 int type=margin?form==0?3:0:(form+(i==2?1:0))%3;
                 var foot=Radial(a)*Next(.06f,.261f)-Up*.009f;
-                var stalk=foot+Up*(margin?Next(.241f,.526f):Next(.167f,.307f))+Radial(a)*.047f;
+                var stalk=foot+Up*(margin?Next(.193f,.604f):Next(.169f,.313f))+Radial(a)*.073f;
                 Stem(foot,stalk,.0032f,leaf,0,true,i<2);
                 for(int j=0;j<3;j++)
                     Blade(foot.Lerp(stalk,.17f*j),Radial(a+j*turn)*Next(.043f,.082f),Next(.03f,.08f),.012f,leaf,false,false,0);
@@ -210,7 +267,7 @@ public partial class Landscape
                 var petal=new Color(type==3?i%2==0?"e1371a":"ed4d26":type==0?"fff9ec":type==1?"ffca36":"8892e4");
                 var pollen=new Color(type==3?"4b252a":type==2?"514e80":"d88422");
                 int count=type==3?5:type==0?13:type==1?5:9;
-                float r=Next(.036f,.062f)*(type==3?1.32f:type==1?.77f:1);
+                float r=Next(.029f,.058f)*(type==3?1.36f:type==1?.77f:1);
                 int disc=m.Add(stalk+n*.009f,n,new(type==3?"32191b":type==2?"47375d":"ffb637"));
                 for(int j=0;j<count;j++){
                     float t=(j+Next(-.056f,.056f))*Tau/count;

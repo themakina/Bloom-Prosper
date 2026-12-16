@@ -80,7 +80,7 @@ public static partial class Architecture
             float t=MathF.Sin(17.37f*piece+31.71f*row+.71f*x);
             var nose=low-along*(.009f+.004f*t)+normal*(.003f*t);
             var shoulder=high+along*.011f;
-            float rise=slate?.012f+.0026f*t:.031f+.0035f*t;
+            float rise=slate?.010f+.0037f*t:.031f+.0035f*t;
             var tone=Tone(clay,patina?.81f:.92f);
             var uv=new Vector2(piece*.167f+row*.069f,row*.187f+piece*.017f);
             int start=s.position.Count;
@@ -95,14 +95,16 @@ public static partial class Architecture
                     slope=j==0?-.44f:j==count-1?.44f:.037f*t;
                 }
                 var wave=X*(x+u*size)+normal*(v*rise);
-                float chip=slate?.004f+.0035f*MathF.Sin(12.81f*j+piece*7.37f+row*4.19f):0;
+                float chip=slate?.005f+.0053f*MathF.Sin(12.81f*j+piece*7.37f+row*4.19f):0;
                 var edge=origin+basis*(nose+wave+along*(chip+(slate&&(j==0||j==count-1)?.012f:0)));
                 var ridge=origin+basis*(shoulder+wave);
                 var n=basis*(normal+X*slope).Normalized();
                 var finish=Tone(tone,slate?.82f+.39f*v:.92f+.12f*v);
-                var a=uv+Vector2.Right*(u*.045f);
+                // Sample stone within a single shingle. The mesh itself owns
+                // the overlapping lower lip and the staggered end joints.
+                var a=uv+Vector2.Right*(u*(slate?.024f:.045f));
                 s.Add(edge,n,a,finish);
-                s.Add(ridge,n,a+Vector2.Down*.098f,slate?Tone(clay,.81f):clay);
+                s.Add(ridge,n,a+Vector2.Down*(slate?.034f:.098f),slate?Tone(clay,.66f):clay);
                 s.Add(edge,basis*-along,a,finish);
                 s.Add(edge-basis*normal*(.019f+.009f*v),basis*-along,a-Vector2.Down*.007f,Tone(tone,.48f));
             }

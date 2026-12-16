@@ -145,11 +145,23 @@ public partial class Landscape
             float water=max(climate.w,bp_weather.x)*(1.-edge.b)+border.a;
             float level=smoothstep(.48,.95,water);
             float evenness=smoothstep(.94,.997,dot(NORMAL,VIEW_MATRIX[1].xyz));
-            float basin=grass.a*.44+tuft.r*.33+grain.r*.23+.146*wear;
+            float basin=grass.a*.42+tuft.r*.33+grain.r*.25+.186*wear;
             basin+=.094*sin(p.x*3.71+tuft.g*3.4)*cos(p.y*3.12+grass.r*2.7);
             basin+=exposed*(.194-.24*lumps);
+            // Runoff collects along a foundation and around the actual entrance.
+            // Sample neighbouring occupancy without adding persistent terrain.
+            float runoff=0.;
+            if(d<34.&&water>.42&&max(abs(p.x),abs(p.y))<34.9){
+                vec2 gutter=vec2(.95,0.)/74.;
+                vec2 site=(p+vec2(37.))/74.;
+                vec3 nearby=textureLod(cover,site+gutter,0.).rgb+textureLod(cover,site-gutter,0.).rgb+
+                    textureLod(cover,site+gutter.yx,0.).rgb+textureLod(cover,site-gutter.yx,0.).rgb;
+                runoff=clamp(.65*nearby.b+.94*nearby.g+.51*nearby.r,0.,1.)*(1.-smoothstep(27.,34.,d));
+                runoff*=smoothstep(.48,.82,water)*(1.-edge.b)*(1.-edge.g);
+                basin+=runoff*(.099+.153*tuft.g)+.081*zone.g;
+            }
             float film=evenness*level*smoothstep(.81-.26*level,.869-.244*level,basin)*(1.-frost);
-            film*=max(.33,wear)*(1.-edge.b)*(1.-edge.g);
+            film*=max(.28,max(.89*runoff,wear))*(1.-edge.b)*(1.-edge.g);
             // Fallen leaves collect below actual crown silhouettes. The autumn
             // layer spreads further over open ground but never covers a path.
             float shadow=1.-smoothstep(.59,.986,COLOR.a);
@@ -169,6 +181,7 @@ public partial class Landscape
             c*=1.-.17*exposed*(1.-lumps);
             slope*=1.-.39*exposed;
             c*=1.-.19*border.a*fringe;
+            c*=1.-runoff*(.24+.116*grain.g);
             float glint=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
             if(film>.05&&bp_weather.y>.03&&d<19.){
                 // One short-lived impact per patch with independent timing and centre.
@@ -202,7 +215,7 @@ public partial class Landscape
                 vec3 sky=mix(vec3(.717,.784,.85),vec3(.121,.406,.673),max(0.,ray.y));
                 sky=mix(sky,vec3(.559,.61,.65),bp_weather.w)*bp_light.w;
                 sky=garden_mirror(pos,ray,sky);
-                float image=film*(.52+.42*glint)*(1.-smoothstep(24.,38.,d))*(1.-bp_air.z);
+                float image=film*(.77+.22*glint)*(1.-smoothstep(24.,38.,d))*(1.-bp_air.z);
                 EMISSION=(OUTPUT_IS_SRGB?sky:sky*sky)*image;
                 c*=1.-image;
             }

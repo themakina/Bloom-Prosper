@@ -236,27 +236,28 @@ public static partial class Crops
             float bearing=.5f+.5f*Sin(angle*2.7f+level*4.06f);
             int count=bearing<.36f?2:bearing<.8f?3:4;
             float load=(stage==3?.28f:1)*(.46f+.13f*count);
-            var fork=node+(d*.21f+Up*(.096f-.102f*load))*s;
+            var fork=node+(d*.227f+Up*(.096f-.102f*load))*s;
             var arc=node.Lerp(fork,.52f)+Up*(.046f*s);
             Stalk(node,arc,.009f*s,.007f*s,new("69972f"));
             Stalk(arc,fork,.007f*s,.005f*s,new("79943b"));
             for(int k=0;k<count;k++){
                 float sign=k%2==0?1:-1;
-                var arm=d.Cross(Up)*(.094f*sign)+d*(.026f+k*.091f);
+                var arm=d.Cross(Up)*(.098f*sign)+d*(.026f+k*.094f);
                 var shoulder=fork+(arm*.82f+Up*.032f)*s;
                 float age=Math.Clamp(.92f+.22f*bearing-.116f*level-.074f*k,0,1);
                 var tip=fork+(arm-Up*(.033f+(.052f+.107f*age)*load)*(level==0?.62f:1))*s;
-                if(stage==3&&age<.82f||level==3&&k==count-1){
+                if(stage==3&&age<.736f||level==3&&k==count-1){
                     var flower=fork+(arm+Up*.011f)*s;
                     Stalk(fork,flower,.004f*s,.002f*s,new("719033"));
                     Flower(flower,(d+Up*.25f).Normalized(),.048f*s,6,new("ffc834"),new("b88012"));
                     continue;
                 }
                 FruitStem(fork,shoulder,tip,s);
-                var c=stage==3?new Color("96ab37"):age<.64f?
+                // Lower trusses turn first. Unripe plants retain green fruit at the tip.
+                var c=stage==3?new Color("7ea23a").Lerp(new("ec882f"),Mathf.SmoothStep(.84f,1f,age)):age<.64f?
                     new Color("849838").Lerp(new("f39a37"),age/.64f):
-                    new Color("f39a37").Lerp(new("d63218"),Math.Clamp((age-.64f)*3.94f,0,1));
-                float r=(.049f+.032f*age)*s*(stage==3?.61f:1);
+                    new Color("f39a37").Lerp(new("ec2a0b"),Math.Clamp((age-.64f)*4.84f,0,1));
+                float r=(.049f+.034f*age)*s*(stage==3?.88f:1);
                 int first=positions.Count;
                 TomatoSkin(tip,r,c,.5f+.47f*Sin(angle*1.63f+k*2.9f),age);
                 for(int q=0;q<5;q++){

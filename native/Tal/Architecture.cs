@@ -224,7 +224,8 @@ public static partial class Architecture
         {
             float a=w*.5f,b=d*.5f;
             var shell=slate?Coat.Slate:Coat.Tile;
-            int rows=(int)Math.Ceiling(Math.Sqrt(b*b+rise*rise)/.34), count=(int)Math.Ceiling(w/.206);
+            int rows=(int)Math.Ceiling(Math.Sqrt(b*b+rise*rise)/(slate?.256:.34));
+            int count=(int)Math.Ceiling(w/(slate?.264:.206));
             float spacing=w/count;
             foreach(int side in new[]{-1,1}){
                 Vector3 ridge=Y*(eave+rise),edge=new(0,eave,b*side);
@@ -761,9 +762,9 @@ public static partial class Architecture
         public void Coop()
         {
             const float x=2.515f, rear=-2.251f, front=-.804f, eave=1.87f;
-            var red=new Color("bd513a");
+            var red=new Color("c95032");
             var trim=new Color("e6dac1");
-            var slate=new Color("696c69");
+            var slate=new Color("555f61");
             Box(0,1.04f,-1.527f,2*x,1.65f,front-rear,shadow);
             foreach(int side in new[]{-1,1}){
                 float end=side*x;
@@ -806,6 +807,8 @@ public static partial class Architecture
             foreach(int side in new[]{-1,1}){
                 Box(side*.327f,.991f,.125f,.081f,1.386f,.076f,trim);
                 Box(0,1.344f+side*.237f,.144f,.545f,.073f,.05f,timber);
+                Box(side*.197f,1.344f+side*.237f,.183f,.131f,.052f,.026f,iron,Coat.Iron);
+                Turn(new(side*.392f,1.531f,.182f),new(side*.392f,1.64f,.182f),.019f,.019f,zinc,Coat.Iron,8);
             }
             Vector3 slope=new(0,-.303f,.568f),normal=new Vector3(0,.568f,.303f).Normalized();
             Vector3 start=new(0,.309f,.123f);
@@ -987,7 +990,7 @@ public static partial class Architecture
         {
             float w=GlassWidth,d=GlassDepth,h=GlassEave;
             float a=w*.5f,b=d*.5f,ridge=h+GlassRise;
-            var frame=new Color("507062");
+            var frame=new Color("38574b");
             var glazing=new Color("9fcacc");
             Foundation(w-.082f,d-.082f,.296f);
             Box(0,.139f,0,w,.278f,d,new Color("5b4330"),Coat.Lime);
