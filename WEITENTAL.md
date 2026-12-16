@@ -8,6 +8,8 @@ Du startest mit 32 €, einem Haus, einem Brunnen und Saatgut. Für die erste Er
 
 ## Das erste Beet anlegen
 
+**In Entwicklung auf main** begrüßt dich ein neuer Hof mit einer Karte. **Weg zeigen** markiert bis zum ersten Verkauf jeweils die nächste Schaltfläche, die Wiese oder das Beet. Du führst jeden Schritt selbst aus und kannst mit **×** pausieren. Mit **Frei spielen** entfallen die Markierungen. Über der Werkzeugleiste steht dann der nächste Schritt.
+
 1. Wähle **Beete** und ziehe auf einer ebenen, freien Fläche ein kleines Rechteck auf. Prüfe die Vorschau und bestätige mit **Beete anlegen**.
 2. Öffne **Saatgut**, wähle eine verfügbare Sorte und prüfe, ob die Menge für deine Pflanzdichte reicht. Bei knapper Saat kannst du die Abstände vergrößern.
 3. Prüfe unter **Wasser** die Bodenfeuchte. Gieße bei Bedarf. Mit **K** siehst du später, welche Beete trocken oder erntereif sind.

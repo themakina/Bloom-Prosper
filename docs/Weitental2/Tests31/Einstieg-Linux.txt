@@ -1,0 +1,14 @@
+Bloom & Prosper 0.2.0.31 · 16.12.2026 · Linux x64 · .NET SDK 8.0.134
+Spielcode 9fe6e34746b8aad3efc7b6fabb6ed933be5a8308a2c760bc75318a2e56c334cd
+dotnet build native/TalTests -m:1 -c Release -v:q
+dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --start
+dotnet build native/Tal -m:1 -v:q
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-einstieg
+Automatisierte Teilprüfung des Einstiegs bis zum ersten Verkauf ohne Bildausgabe. Windows und die persönliche Probe mit einem neuen Spieler offen.
+    0 Warning(s)
+    0 Error(s)
+OK ERSTER VERKAUF · 24 Höfe in allen vier Dorflagen folgen nur dem nächsten Schritt · Erlös spätestens an Tag 3 nach höchstens 7 Handgriffen · Lernweg ohne Eingriff, alter Erlös zählt nicht, Ablehnungen nennen den Weg, erledigte Karten entfallen, eigene Rückmeldungen gelten als gelesen
+    0 Warning(s)
+    0 Error(s)
+Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+OK ERSTVERKAUF 3D · 15 Klicks nur auf markierte Ziele · Beete › Wiese › Beete anlegen › Saatgut › Beet › Gießen › Beet › Ausruhen › Ruhe beginnen › Ausruhen › Ruhe beginnen › Ernten › Beet › Handel › Zum Markt bringen · Erlös 11,26 € · 326 Bedienziele ohne Überlagerung · 5 ungelesene Meldungen · Begrüßung, freier Einstieg, Sperrgründe, Kurzinfos, erledigte Karten und Erfolgskarte
