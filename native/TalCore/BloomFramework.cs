@@ -50,6 +50,7 @@ public sealed record OptionNote(string Id,string Label,decimal Unit=0,decimal To
 public sealed record Snapshot(string Condition,string Block,string Fingerprint,IReadOnlyList<OptionNote> Options,
     string Native,string Reason,string Next)
 {
+    internal string? GardenFacts {get;init;}
     public static Snapshot Refuse(string reason,string next)=>new("",reason,"",[],"","",next);
 }
 public interface IBloomAdapter

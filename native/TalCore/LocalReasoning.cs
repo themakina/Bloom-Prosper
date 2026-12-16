@@ -49,7 +49,10 @@ public sealed record MindAnswer(long Ticket,string Choice,string Tone,ReplyKind 
     internal string State {get;init;}="";
     internal string Canonical {get;init;}="";
 }
-public sealed record ModelQuery(string Context,string[] Ids,int Tokens,int Priority,ModelEndpoint Device);
+public sealed record ModelQuery(string Context,string[] Ids,int Tokens,int Priority,ModelEndpoint Device)
+{
+    internal string Action {get;init;}="";
+}
 public interface ILocalInference
 {
     Task<string> Complete(ModelQuery request,CancellationToken cancellation);
@@ -60,6 +63,15 @@ public sealed class LoopbackChat : ILocalInference
     static readonly HttpClient http=new(new HttpClientHandler{AllowAutoRedirect=false,UseProxy=false,UseCookies=false}){
         Timeout=Timeout.InfiniteTimeSpan,MaxResponseContentBufferSize=Limit
     };
+    static string Instruction(string action){
+        const string output=" Wähle genau einen Schlüssel aus choices. Antworte nur als JSON mit choice und tone.";
+        return action switch{
+            "botany.bed"=>"Berate am Beet passend zur Frage. Prüfe Standort, Feuchte und letzte Pflege. Bei Nässe kein Wasser. Ändere keine Mengen."+output,
+            "creative.seat"=>"Wähle die passendste geprüfte Sitzplatzvorschau nach Wunsch, Schatten, Preis, Material und Weg."+output,
+            "priority.morning"=>"Welcher erste Schritt passt zur Priorität? Beachte Fristen, Verderb, Trockenheit, Wetter und Wege."+output,
+            _=>"Wähle genau eine erlaubte Option passend zum Ziel. Bei market.counter vertrittst du den Haushalt und schonst dessen Budget. Bei botany.route beachte Trockenheit und Wegzeit. Bei dynamics.outing beachte Wetter und Abwechslung. Antworte nur mit JSON mit choice und tone."
+        };
+    }
     public async Task<string> Complete(ModelQuery q,CancellationToken token){
         if(!q.Device.Enabled||!q.Device.Valid()||OperatingSystem.IsBrowser())throw new InvalidOperationException();
         var url=new Uri($"http://127.0.0.1:{q.Device.Port}/v1/chat/completions");
@@ -70,7 +82,7 @@ public sealed class LoopbackChat : ILocalInference
         var payload=new{
             model=q.Device.Name,stream=false,temperature=0,max_tokens=Math.Clamp(q.Tokens/8,40,96),
             messages=new[]{
-                new {role="system",content="Wähle genau eine erlaubte Option passend zum Ziel. Bei market.counter vertrittst du den Haushalt und schonst dessen Budget. Bei botany.route beachte Trockenheit und Wegzeit. Bei dynamics.outing beachte Wetter und Abwechslung. Antworte nur mit JSON mit choice und tone."},
+                new {role="system",content=Instruction(q.Action)},
                 new {role="user",content=q.Context}},
             chat_template_kwargs=new {enable_thinking=false},
             response_format=new{type="json_schema",json_schema=new{name="bloom_choice",strict=true,schema}}};
@@ -87,15 +99,32 @@ public sealed class LoopbackChat : ILocalInference
         }
         if(size>Limit)throw new InvalidDataException();
         using var doc=JsonDocument.Parse(buffer.AsMemory(0,size),new(){MaxDepth=12});
-        var list=doc.RootElement.GetProperty("choices");
-        if(list.GetArrayLength()!=1)throw new InvalidDataException();
-        var message=list[0].GetProperty("message");
-        if(message.TryGetProperty("tool_calls",out var calls)){
-            if(calls.GetArrayLength()!=1)throw new InvalidDataException();
-            var fn=calls[0].GetProperty("function");
+        static JsonElement Object(JsonElement entry){
+            if(entry.ValueKind!=JsonValueKind.Object)throw new InvalidDataException();
+            var fields=new HashSet<string>();
+            foreach(var field in entry.EnumerateObject())if(!fields.Add(field.Name))throw new InvalidDataException();
+            return entry;
+        }
+        var list=Object(doc.RootElement).GetProperty("choices");
+        if(list.ValueKind!=JsonValueKind.Array||list.GetArrayLength()!=1)throw new InvalidDataException();
+        var item=Object(list[0]);
+        if(item.TryGetProperty("finish_reason",out var finish)&&
+            (finish.ValueKind!=JsonValueKind.String||finish.GetString() is not ("stop" or "tool_calls")))
+            throw new InvalidDataException();
+        var message=Object(item.GetProperty("message"));
+        if(message.TryGetProperty("role",out var role)&&
+            (role.ValueKind!=JsonValueKind.String||role.GetString()!="assistant"))throw new InvalidDataException();
+        if(message.TryGetProperty("refusal",out var refusal)&&refusal.ValueKind!=JsonValueKind.Null)
+            throw new InvalidDataException();
+        if(message.TryGetProperty("tool_calls",out var calls)&&calls.ValueKind!=JsonValueKind.Null){
+            if(calls.ValueKind!=JsonValueKind.Array||calls.GetArrayLength()!=1||
+                message.TryGetProperty("content",out var other)&&other.ValueKind!=JsonValueKind.Null&&
+                (other.ValueKind!=JsonValueKind.String||!string.IsNullOrWhiteSpace(other.GetString())))throw new InvalidDataException();
+            var fn=Object(Object(calls[0]).GetProperty("function"));
             if(fn.GetProperty("name").GetString()!="bloom_choice")throw new InvalidDataException();
             return fn.GetProperty("arguments").GetString()??"";
         }
+        if(finish.ValueKind==JsonValueKind.String&&finish.GetString()=="tool_calls")throw new InvalidDataException();
         return message.GetProperty("content").GetString()??"";
     }
 }

@@ -216,7 +216,14 @@ internal sealed class PlantConsult:IBloomAdapter
         string facts=$"{response.Heading} · {Valley.Content.Goods[a.Crop].Name} · {a.Observation} · {a.LastCare} · {response.Finding} · {a.Next}";
         if(a.FollowUp is {} alt)facts+=" "+alt.Description+" "+alt.Block;
         string pick=topic==BedTopic.Site?"site":topic==BedTopic.Care||topic==BedTopic.Harvest&&steps[0].Id!="harvest"?"history":steps[0].Id;
-        return new(facts,"",a.Stamp+facts,steps,pick,response.Finding,a.Next);
+        var finding=topic switch{
+            BedTopic.Site=>a.Exposure,BedTopic.Harvest=>a.Ripeness,
+            BedTopic.Care=>a.LastWater,BedTopic.Water=>a.Outlook,_=>a.Cause
+        };
+        var evidence=$"{response.Heading} · {Valley.Content.Goods[a.Crop].Name} · {a.Observation} · {a.LastCare} · {finding}";
+        if(a.Missing==0)evidence+=" · Nicht gießen";
+        else evidence+=" · Bedarf "+Measures.Show(a.Missing,Unit.Litre)+" · Vorrat "+Measures.Show(v.S.Water.Can+v.S.Water.Well,Unit.Litre);
+        return new(facts,"",a.Stamp+facts+evidence,steps,pick,response.Finding,a.Next){GardenFacts=evidence};
     }
     public Result Check(Valley v,Intention i,OptionNote choice)=>Result.Yes(choice.Label);
     public Result Execute(Valley v,Intention i,OptionNote choice)=>Result.No("Pflanzenrat ist nur eine Auskunft.");

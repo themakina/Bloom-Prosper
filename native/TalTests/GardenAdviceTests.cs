@@ -110,6 +110,9 @@ static class GardenAdviceTests
             v.Brain.Prepare(ask with{Actor=1}) is {Available:false},"Keine Ausführung per Modell");
         var load=new MachineLoad(.11,4096,512,.1);
         var ep=new ModelEndpoint(true);
+        foreach(var mode in new[]{"ok","cut","duplicate","redirect","cancel"})
+            await GardenLoopback.Probe(v,ticket,"Beet","Bodenfeuchte 25",mode);
+        Console.WriteLine("OK LOKALAUSFALL · Abbruch, Umleitung, doppelte Nachricht und unvollständige Ausgabe ohne Auftrag");
         var fake=new ReasoningTests.Echo{Wrong=true};
         var bad=await v.Brain.AskLocal(ticket,ep,load,service:new MindService(fake));
         Check(bad.Kind==ReplyKind.Invalid&&v.Player.Jobs.Count==0,"Ungültig · "+bad.Kind);
@@ -127,6 +130,7 @@ static class GardenAdviceTests
         Check(!v.ConfirmPour(a).Ok&&!v.ConsultBed(id)!.CanPour&&v.ConsultBed(id)!.Next.Contains("Nicht gießen")&&
             v.Brain.Prepare(ask)!.State.Options.All(x=>x.Id!="water"),"Bei Nässe kein Gießen");
         var wet=v.ConsultBed(id)!;
+        await GardenLoopback.Probe(v,v.Brain.Prepare(ask)!,"Beet","Nicht gießen");
         Check(wet.FollowUp is {Tool:"weed",Block:""}&&v.Brain.Prepare(ask)!.State.Options.Any(x=>x.Id=="weed")&&
             !v.ConfirmBedWork(wet with{FollowUp=new("harvest","","")}).Ok&&!v.Busy,"Nur passende Beetarbeit");
         bed.Weed=false;
@@ -191,6 +195,7 @@ static class GardenAdviceTests
             "Lokales Modell bekommt nur finanzierbare Entwürfe");
         Console.WriteLine($"OK SITZLAGE · Freie Wege, Preisgrenze, Ausstattung, drei Lagen je Entwurf · Schatten {simple.Shade} % gegenüber {sun.First(d=>d.Key=="plain").Shade} %");
         Check(ticket.State.Native=="light"&&ticket.State.Options.Count==3,"Geprüfte Ideen");
+        await GardenLoopback.Probe(v,ticket,"Sitzplatz","Abendlicht");
         var answer=await v.Brain.AskLocal(ticket,new(true),new(.1,4096,512,.1),service:new MindService(new ReasoningTests.Echo()));
         Check(answer.FromModel&&v.Brain.ApplyAnswer(ticket,answer).Ok&&!v.Brain.Commit(ticket,ticket.Selected).Ok,
             "Modell darf nur vorschlagen");
@@ -280,6 +285,7 @@ static class GardenAdviceTests
         Check(v.Brain.Prepare(new("priority.morning",0,Item:string.Join(',',preferred)))!.State.Native==preferred[0]&&
             v.Brain.Prepare(new("priority.morning",0,Item:"bed9999999")) is {Available:false},"Nur gezeigte Schritte");
         var ticket=v.Brain.Prepare(new("priority.morning",0))!;
+        await GardenLoopback.Probe(v,ticket,"Fristen","Dringlichkeit");
         var reply=await v.Brain.AskLocal(ticket,new(true),new(.1,4096,512,.1),service:new MindService(new ReasoningTests.Echo()));
         Check(reply.FromModel&&v.Brain.ApplyAnswer(ticket,reply).Ok&&!v.Busy,"Morgenrat");
         v.F.Forecast=v.F.Forecast=="sun"?"rain":"sun";

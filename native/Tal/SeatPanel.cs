@@ -87,7 +87,7 @@ public partial class Hud
         Button(Left,273,Span,39,"Wunsch prüfen",()=>SeatSearch(true),true,
             advice:"Pflegeleicht, kurzer Weg, Sonne, Schatten oder Licht. Optional mit Preisgrenze und lokalem Modell.");
         T(seatHint!=""&&seat!=null?seatHint:opinionText.StartsWith("Lokale Empfehlung")?"Lokale Empfehlung ausgewählt":
-            opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText!=""?"Manuelle Wahl · lokaler Rat fehlt":
+            opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText!=""?ManualNotice:
             seat is not null&&seat.Request.Omit!=0?seat.Request.Restrictions:"Auch Sonne, Schatten oder „bis 55 €“",
             Left,335,Span,16,Fade);
         if(seat is not {} plan){

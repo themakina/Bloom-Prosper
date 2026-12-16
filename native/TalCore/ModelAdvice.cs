@@ -5,6 +5,23 @@ namespace Tal;
 
 public sealed partial class BloomHub
 {
+    // Garden tickets already have a bounded vocabulary. Keep the labels paired
+    // with the allowed identifiers, without personal or commercial history.
+    static readonly JsonSerializerOptions GardenJson=new(){
+        Encoder=System.Text.Encodings.Web.JavaScriptEncoder.Create(
+            System.Text.Unicode.UnicodeRanges.BasicLatin,System.Text.Unicode.UnicodeRanges.Latin1Supplement,
+            System.Text.Unicode.UnicodeRanges.GeneralPunctuation,System.Text.Unicode.UnicodeRanges.CurrencySymbols)
+    };
+    static string GardenContext(BloomTicket ticket){
+        var state=ticket.State;
+        bool design=ticket.Spec.Id=="creative.seat";
+        return JsonSerializer.Serialize(new{
+            action=ticket.Spec.Id,
+            facts=state.GardenFacts??state.Condition,
+            choices=state.Options.ToDictionary(x=>x.Id,x=>design?
+                $"{x.Label} · {Euro.Show(x.Total)} · Weg {x.Metres:0.#} m":x.Label)
+        },GardenJson);
+    }
     // The game thread snapshots the permitted facts, then releases the world. The model
     // cannot address other actors or propose a new amount, target, route or action.
     public Task<MindAnswer> AskLocal(BloomTicket ticket,ModelEndpoint device,MachineLoad load,
@@ -21,18 +38,22 @@ public sealed partial class BloomHub
         if(budget==0||token.IsCancellationRequested)return Fallback(ReplyKind.Budget);
         var ids=ticket.State.Options.Select(o=>o.Id).ToArray();
         var input=ticket.Ask;
-        var memory=input.Actor>=2&&world.Policy("relations").CanRead?world.Experience(input.Actor):null;
-        var last=memory?.Recall(input.Item,world.F.Day);
-        var data=new{
-            version=ticket.Spec.Version,action=ticket.Spec.Id,goal=ticket.Spec.Benefit,
-            facts=ticket.State.Condition,product=input.Item,grade=input.Grade,count=input.Count,round=input.Round,
-            requested=input.Ask,lastOffer=input.Previous,success=memory?.Sales,aborted=memory?.Interrupted,
-            history=last==null?null:new{last.Item,last.Unit,last.Count,result=last.Outcome.ToString(),daysAgo=world.F.Day-last.Day},
-            options=ticket.State.Options.Select(o=>new{choice=o.Id,price=o.Total,detail=o.Label}),native=ticket.State.Native};
-        string context=JsonSerializer.Serialize(data);
+        string context;
+        if(ticket.Spec.Id is "botany.bed" or "creative.seat" or "priority.morning")context=GardenContext(ticket);
+        else{
+            var memory=input.Actor>=2&&world.Policy("relations").CanRead?world.Experience(input.Actor):null;
+            var last=memory?.Recall(input.Item,world.F.Day);
+            var data=new{
+                version=ticket.Spec.Version,action=ticket.Spec.Id,goal=ticket.Spec.Benefit,
+                facts=ticket.State.Condition,product=input.Item,grade=input.Grade,count=input.Count,round=input.Round,
+                requested=input.Ask,lastOffer=input.Previous,success=memory?.Sales,aborted=memory?.Interrupted,
+                history=last==null?null:new{last.Item,last.Unit,last.Count,result=last.Outcome.ToString(),daysAgo=world.F.Day-last.Day},
+                options=ticket.State.Options.Select(o=>new{choice=o.Id,price=o.Total,detail=o.Label}),native=ticket.State.Native};
+            context=JsonSerializer.Serialize(data);
+        }
         // Conservative bound on payload bytes in addition to the server's context limit.
         if(Encoding.UTF8.GetByteCount(context)>budget*2)return Fallback(ReplyKind.Budget);
-        return (service??MindService.Shared).Enqueue(new(context,ids,budget,ticket.Spec.Priority,device),
+        return (service??MindService.Shared).Enqueue(new(context,ids,budget,ticket.Spec.Priority,device){Action=ticket.Spec.Id},
             Session,input.Actor,native,token);
     }
     public Result ApplyAnswer(BloomTicket ticket,MindAnswer answer){

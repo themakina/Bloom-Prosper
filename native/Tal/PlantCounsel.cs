@@ -11,6 +11,14 @@ public partial class Hud
     Action<OptionNote>? showOpinion;
     string opinionText="";
     long opinionDeadline;
+    string ManualNotice{
+        get{
+            int separator=opinionText.IndexOf('·');
+            string reason=separator>0?opinionText[..separator].Trim():opinionText;
+            if(reason.Length>29)reason="Keine gültige Empfehlung";
+            return reason+" · freie Wahl";
+        }
+    }
 
     void ForgetOpinion(){
         opinionStop?.Cancel();opinionStop?.Dispose();opinionStop=null;
@@ -33,7 +41,9 @@ public partial class Hud
         if(!late&&!job.IsCompleted)return;
         var show=showOpinion;
         ForgetOpinion();
-        opinionText="Klassische Auswahl · keine lokale Empfehlung verfügbar";
+        opinionText=late?"Zeitlimit erreicht · wähle selbst.":
+            !job.IsCompletedSuccessfully?"Anfrage abgebrochen · wähle selbst.":
+            job.Result.FromModel?"Die Auswahl hat sich geändert · prüfe die aktuellen Möglichkeiten.":job.Result.Status;
         if(!late&&job.IsCompletedSuccessfully&&job.Result is {FromModel:true} answer&&
            V.Brain.ApplyAnswer(ticket,answer).Ok&&ticket.State.Options.FirstOrDefault(x=>x.Id==answer.Choice) is {} choice){
             opinionText="Lokale Empfehlung · "+choice.Label;

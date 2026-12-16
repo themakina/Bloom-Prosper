@@ -73,7 +73,7 @@ public partial class Hud
         },enabled:whole&&stepsToday.Count>1&&opinionJob==null,size:16,
             advice:"Für mehrere Schritte des gespeicherten Hofprofils. Deine Auswahl kannst du jederzeit selbst sortieren.");
         T(opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText.StartsWith("Lokale Empfehlung")?
-            "Empfehlung vorn · Reihenfolge anpassbar":opinionText!=""?"Manuelle Wahl · lokaler Rat fehlt":
+            "Empfehlung vorn · Reihenfolge anpassbar":opinionText!=""?ManualNotice:
             "Der Weg zeigt Schritt 1. Nur dieser startet.",Left,609,Span,16,Green);
         Button(Left,633,131,43,"Zur Runde",()=>{ForgetOpinion();careTab=0;FrameStops(p.Stops);},size:16);
         Button(Left+140,633,207,43,"Schritt 1 starten",()=>{
