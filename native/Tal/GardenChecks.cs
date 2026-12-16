@@ -608,6 +608,7 @@ public partial class Main
     IEnumerable<int> GardenViews()
     {
         LoadWorld(Example());
+        int changes=World.SkyChanges;
         foreach(var view in new[]{
             ("terrace",6.8f,"sun",4.45f,.3f,.48f),
             ("bed",12f,"sun",3.3f,.59f,-.18f),
@@ -626,6 +627,11 @@ public partial class Main
             Must(World.Eye.IsPositionInFrustum(at)&&RenderingServer.GetRenderingInfo(
                 RenderingServer.RenderingInfo.TotalDrawCallsInFrame)>0,"Bildausschnitt "+view.Item1);
         }
+        Must(World.SkyChanges>=changes+5&&World.ReflectedSky,"Umgebungslicht folgt dem Himmel");
+        int paused=World.SkyChanges;
+        World.Display(V,0,true);
+        Must(World.SkyChanges==paused,"Unveränderte Himmelsreflexion in Pause");
+        GD.Print("OK HIMMELSLICHT · Sonnenstand, Wetter, Spiegelung und pausierte Strahlungskarte");
         GD.Print("OK SOMMERLICHT · Schaugarten, sechs Kameras, Morgen bis Abend, Sonne, Regen, Wolken, Dunst und Schnee");
     }
 }

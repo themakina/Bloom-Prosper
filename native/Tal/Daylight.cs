@@ -18,6 +18,7 @@ public partial class WorldView
         life.Configure(settings[Choice.Particles]);
         RenderingServer.GlobalShaderParameterSet("bp_reflections",(float)settings[Choice.Reflections]);
         lightQuality=settings[Choice.Lighting];
+        SkyQuality(lightQuality,settings[Choice.Reflections],settings[Choice.Clouds]!=0);
         sun.DirectionalShadowMaxDistance=settings[Choice.Distance] switch{0=>38,1=>72,2=>105,_=>145};
         // Resolve the useful garden range with two cascades at medium.
         // Distant scenery need not enter four shadow maps at every quality.
@@ -61,21 +62,26 @@ public partial class WorldView
         mist=first?amount:Mathf.MoveToward(mist,amount,dt*.4f);
         var sky=SolarCycle.At(v.F.Season,v.F.Date,v.F.Options.Length,hour);
         float day=sky.Day;
-        float gold=sky.Amber*(1-.79f*overcast);
+        IlluminateSky(sky,overcast,v.F.Season==3?1:0);
+        float shoulder=1-Mathf.SmoothStep(.17f,.71f,sky.Height);
+        float gold=Math.Max(sky.Amber,.42f*shoulder*sky.Day)*(1-.79f*overcast);
         sun.Rotation=sky.Angles;
-        float haze=sky.Morning*(1-overcast)*(.22f+.78f*weather.Wet(v.S.Water.OpenGround*.01f));
+        float moisture=weather.Wet(v.S.Water.OpenGround*.01f);
+        float evaporation=Mathf.SmoothStep(.47f,.9f,moisture)*Mathf.SmoothStep(4.5f,6.8f,hour)*
+            (1-Mathf.SmoothStep(7.5f,10f,hour))*(v.F.Season==3?0:1);
+        float haze=Math.Max(sky.Morning*(.22f+.78f*moisture),evaporation*.64f)*(1-overcast);
         // Exposure is driven by the same sky as the lights. Keep windows and
         // wet reflections from blooming while retaining a cool fill at dusk.
         env.TonemapMode=Godot.Environment.ToneMapper.Filmic;
         env.TonemapWhite=4.4f;
         env.TonemapExposure=1.085f+.137f*overcast+.113f*sky.BlueHour+.068f*gold;
-        sun.LightEnergy=sky.Beam(overcast)*(1-.12f*haze);
+        sun.LightEnergy=sky.Beam(overcast)*(1-.1f*haze)*(1+.083f*day*(1-overcast));
         sun.LightColor=new Color("ffefd8").Lerp(new Color("ffbe84"),gold)
             .Lerp(new Color("e2ecff"),overcast*.74f).Lerp(new Color("91b9ff"),sky.Moon);
         sun.ShadowEnabled=sun.LightEnergy>.022f&&(lightQuality!=0||sky.Moon<.2f);
-        sun.ShadowOpacity=.84f-.28f*overcast;
+        sun.ShadowOpacity=.87f-.31f*overcast;
         // A cool hemispherical fill preserves the difference between lit and shaded walls.
-        env.AmbientLightEnergy=.235f+.345f*day+.105f*gold+.142f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
+        env.AmbientLightEnergy=.253f+.362f*day+.105f*gold+.142f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
         env.AmbientLightColor=new Color("819fcd").Lerp(new Color("c7dcf3"),day)
             .Lerp(new Color("b0b3d3"),sky.BlueHour*.6f).Lerp(new Color("dfd0c3"),.34f*gold);
         env.BackgroundColor=new Color("0d1c39").Lerp(new Color("72b6da"),day)
