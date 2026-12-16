@@ -16,6 +16,13 @@ public partial class Hud
     Cell? windReference;
     internal LocalWind? ComparedWind {get;private set;}
     internal LocalWind[] WindAloft {get;private set;}=[];
+    // What the selected crop feels at the height of its crown: now, and at
+    // the reference hour that decides about strain and storm damage.
+    internal WindLoad? CropWind {get;private set;}
+    internal WindLoad? CropDay {get;private set;}
+    static string Motion(WindLoad load)=>load.Air.Gust>=load.Break?"über der Bruchgrenze":
+        load.Air.Gust>=load.Lodge?"über der Kippgrenze":load.Level switch{
+            WindStrain.Strained=>"biegt sich stark",WindStrain.Swaying=>"wiegt sich",_=>"steht ruhig"};
     readonly Site?[] occupants=new Site?[24*24];
     (ClimateGrid? Climate,Cell District,string Weather) climateSource;
     // Whatever grows is asked how exposed it stands, so it is left out as
@@ -266,6 +273,7 @@ public partial class Hud
         Measure(3,"Verdunstung",$"{s.Evaporation:0.0} PP",$"Feuchte Luft {s.Humidity:0} %");
         string light=sky.Height<0?"Nacht":shade?"Schatten":"direkte Sonne möglich";
         ComparedWind=null;
+        CropWind=CropDay=null;
         if(showWind){
             var minutes=(int)F.Minutes;
             string kmh=(SelectedWind.Speed*3.6f).ToString("0.0",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
@@ -278,7 +286,12 @@ public partial class Hud
                     $"hier {Speed(Math.Abs(diff))} "+(diff>0?"stärker":"schwächer");
                 T($"Vergleich {pin.X} / {pin.Z}   ·   {Speed(other.Speed)}   ·   Schutz {other.Shelter:P0}   ·   {result}",671,427,775,16,Ink);
             }else if(site?.Kind=="glass")T("Unter Glas steht die Luft. Ort merken und ein zweites Feld wählen, um den Windschutz zu vergleichen.",671,427,775,16,Fade);
-            else{
+            else if(planted){
+                // A crop meets the air at the height of its own crown.
+                var now=V.WindLoadOn(bed!,mapWind);
+                CropWind=now;
+                T($"{name} in {now.Crown:0.00} m Höhe   ·   {Speed(now.Air.Speed)}   ·   Böen bis {Speed(now.Air.Gust)}   ·   {Motion(now)}",671,427,775,16,Fade);
+            }else{
                 // The same place at three heights above the ground.
                 WindAloft=[WindOn(sampleCell,mapWind,.5f),WindOn(sampleCell,mapWind,2),WindOn(sampleCell,mapWind,6)];
                 T($"Über diesem Feld   ·   in 0,5 m {Speed(WindAloft[0].Speed)}   ·   in 2 m {Speed(WindAloft[1].Speed)}   ·   in 6 m {Speed(WindAloft[2].Speed)}",671,427,775,16,Fade);
@@ -294,7 +307,13 @@ public partial class Hud
             T($"Bedarf   ·   ab {Planting.For(bed!).Water} % Bodenfeuchte   /   {profile.Hours} h Licht   /   {profile.Low} bis {profile.High} °C",671,477,778,19,Green,false,true);
             T($"{source}   ·   "+(S.Water.Quality is {} q?$"ECe {q.SoilEc(bed!.Id):0.00} dS/m":"ECe unbekannt"),671,511,771,17,Ink);
             T($"Bestäubung {reading.Pollination} / 100   ·   Wurzelnachbarn {reading.Neighbours}   ·   Dichte {bed!.Density:+0;-0;0}",671,542,773,17,Ink);
-            T($"Auswirkung   ·   zusätzlich {V.EvaporationLoss(bed!,reading)} Prozentpunkte Bodenfeuchte beim Tageswechsel",671,578,778,17,Fade);
+            if(showWind){
+                // Strain and storm are decided by the day's value at 14:00.
+                var day=V.WindLoadOn(bed!);
+                CropDay=day;
+                string verdict=day.Level>=WindStrain.Lodging&&V.Nature.Storm==0?"Regel Sturm ist aus":day.Verdict;
+                T($"Windlast um 14 Uhr   ·   Böen bis {Speed(day.Air.Gust)}   ·   kippt ab {Speed(day.Lodge)}   ·   bricht ab {Speed(day.Break)}   ·   {verdict}",671,578,778,17,Fade);
+            }else T($"Auswirkung   ·   zusätzlich {V.EvaporationLoss(bed!,reading)} Prozentpunkte Bodenfeuchte beim Tageswechsel",671,578,778,17,Fade);
             Hint(Diagnosis(reading.Causes,r),671,626,777,Ink,18,25);
             Button(669,711,791,47,BedQuestion(bed.Crop),()=>OpenCounsel(V.By(bed.Id)!),true,control:"Pflanzenrat");
             Button(669,781,238,43,"Verlauf & Pflege",()=>climateTab=1,true);

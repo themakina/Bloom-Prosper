@@ -5,11 +5,11 @@
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 ## Den Sommergarten erkunden
@@ -43,11 +43,25 @@ Norden ist oben. Der **Talwind** weht über dem ganzen Tal aus einer Richtung. A
 - **Stau** steht bei den Messwerten, wenn die Luft vor einer Wand langsamer wird.
 - **Hecken und Baumkronen** lassen Luft durch. Dahinter ist es ruhiger, ohne Wirbel. Kahle Kronen schützen im Winter kaum.
 
-Unter den Messwerten steht der Wind in 0,5 m, 2 m und 6 m Höhe über dem gewählten Feld. Ein Schuppen schützt ein niedriges Beet, aber nicht die Krone eines Baums dahinter. Gras, Blätter und Zweige im Hof bewegen sich nach denselben Werten.
+Unter den Messwerten steht der Wind in 0,5 m, 2 m und 6 m Höhe über dem gewählten Feld. Ein Schuppen schützt ein niedriges Beet, aber nicht die Krone eines Baums dahinter. Gras, Blätter und Zweige im Hof bewegen sich nach denselben Werten. Auf einem bepflanzten Beet zeigt die Karte stattdessen den [Wind an der Pflanze](#was-macht-der-wind-mit-meinen-pflanzen).
+
+## Was macht der Wind mit meinen Pflanzen?
+
+**In Entwicklung auf main.** Jede Kultur bewegt sich im Wind auf ihre Art. Sonnenblumen schwingen langsam und weit aus. Schnittlauch und das Laub der Karotte geben stark nach und federn lange nach. Kopfsalat und Kohlrabi bleiben fast ruhig. Am Apfelbaum bewegt sich der Stamm kaum, die Äste zum Ende hin deutlich und die Blätter am stärksten.
+
+Für eine Pflanze zählt der Wind in der Höhe ihrer Krone. Öffne **Karte → Vegetation → Standort → Wind** und wähle ein bepflanztes Beet. Unter den Messwerten steht, wie hoch die Kultur gerade ist, wie stark der Wind dort weht und ob sie ruhig steht, sich wiegt oder sich stark biegt. Die Zeile **Windlast um 14 Uhr** nennt den Tageswert, mit dem das Spiel rechnet, und die Böen, ab denen die Kultur kippt oder bricht.
+
+- **Hohe Kulturen brauchen hohen Schutz.** Ein Zaun ist 1,27 m hoch. Er beruhigt die Luft für Salat und Radieschen. Eine ausgewachsene Sonnenblume ragt mit 1,82 m darüber hinaus. Hinter einem Schuppen steht auch sie ruhiger.
+- **Dauerwind strengt an.** Steht eine Kultur am Tageswert im Dauerwind, zählt das als Windstress. Der Pflanzenrat nennt dann **Starker Wind**. Auf Menge und Güte wirkt Stress nur mit der Regel **Pflanzenschäden**.
+- **Sturm legt Pflanzen um.** Nur mit der Regel **Sturm** unter **Vegetation → Spielregeln** kippen Kulturen, wenn eine Böe über ihrer Kippgrenze liegt. Sie liegen dann in Windrichtung und richten sich in ruhigen Nächten langsam wieder auf. Böen über der Bruchgrenze reißen Triebe ab. Am Beetrand trifft es die Pflanzen stärker als in der Mitte.
+- **Empfindlicher sind** frisch gekeimte Pflanzen, flach wurzelnde Kulturen, Beete mit durchnässtem Boden und fast reife Sonnenblumen, Tomaten, Erbsen und Bohnen mit schweren Blüten- und Fruchtständen. Tief wurzelnde Kulturen halten mehr aus.
+- **Wann wird es gefährlich?** Eine ausgewachsene Sonnenblume kippt auf freier Fläche ab Böen von etwa 11 m/s, eine Tomate ab etwa 12 m/s. So starke Böen gibt es fast nur an Regentagen. Im Modell trifft es eine ungeschützte Sonnenblume an etwa vier von zehn Regentagen, Tomaten und Erbsen an etwa jedem fünften, Grünkohl, Buschbohnen und Kürbis nur selten. Niedrige Kulturen wie Kopfsalat, Spinat, Radieschen und Schnittlauch erreichen ihre Grenze im Freiland nicht, weil der Wind am Boden viel schwächer ist.
+
+In der Voreinstellung ist die Regel Sturm aus. Dann siehst du die Bewegung und die Werte in der Windkarte, aber keine Pflanze kippt oder bricht. Unter Glas steht die Luft, dort gibt es keine Windlast.
 
 ## Pflanzen und Wasser
 
-**In Entwicklung** · In der **Saatgutbank** unter **Saatgut** vergleichst du Erbsen und Buschbohnen. Öffne **Merkmale**, **Stammbaum** oder **Zuchthistorie**. Für eigene Saat lässt du reife Hülsen zwei Nächte stehen und gewinnst Saat statt einer Frischernte. Unter **Kreuzen** wählst du zwei passende blühende Bestände derselben Art. Mit **Aussaat** kommst du zur Saatliste zurück.
+**In Entwicklung** · In der **Saatgutbank** unter **Saatgut** vergleichst du Erbsen und Buschbohnen nach **Merkmalen**, **Stammbaum** und **Zuchthistorie** und wählst den Saatposten für das nächste Beet. Für eigene Saat lässt du reife Hülsen zwei Nächte stehen und gewinnst Saat statt einer Frischernte. Unter **Kreuzen** wählst du zwei blühende Beete derselben Art. Mit **Aussaat** kommst du zur Saatliste zurück. [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 
 **In Entwicklung · Wasser in trockenen Wochen**
 Im **Hofbuch → Wirkungskette** siehst du, wie fehlender Niederschlag über Grundwasser und Ernte bis zu den Marktpreisen wirkt. Wähle eine Menge und **Prüfen**. Erst wenn du den angezeigten Preis bestätigst, kommt das Wasser. **Abbrechen** bringt dich zur Wirkungskette zurück.
@@ -62,7 +76,7 @@ Im Menü **Saatgut** unter den Arten steht die Auswahl **Weit**, **Normal** oder
 
 **Das Pflanzenbuch** · Wähle **Saatgut → Pflanzenbuch**. Suche „Mangold“, merke ihn zum Vergleich und öffne „Rote Bete“. Ändere das Pflanzmuster und wechsle zu **Kosten und Erlös**. Das Buch berücksichtigt Kosten, Güte und die heute voraussichtlich erzielbaren Preise. Über **Alle anzeigen** findest du auch die reinen Nachschlageeinträge.
 
-**Eigene Saat** · Lass Erbsen oder Buschbohnen nach der Reife zwei Nächte stehen. Klicke das Beet an und nimm Saat für den nächsten Durchgang oder ernte die Ware. Unter **Einkochküche → Gartenernte** kannst du vier neue Rezepte ausprobieren. [Pflanzen, Quellen und Spielregeln](BOTANIK.md)
+**Eigene Saat** · Lass Erbsen oder Buschbohnen nach der Reife zwei Nächte stehen. Klicke das Beet an und nimm Saat für den nächsten Durchgang oder ernte die Ware. Die Saat liegt danach als eigener Posten in der [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte). Unter **Einkochküche → Gartenernte** kannst du vier neue Rezepte ausprobieren. [Pflanzen, Quellen und Spielregeln](BOTANIK.md)
 
 ### Wann muss ich trotz Regen gießen?
 
@@ -71,6 +85,37 @@ Mit **Wasser** prüfst du die Bodenreserve der Wiese und deiner Beete. Im Freila
 Im **Wasserbuch** kannst du Gießwasser mischen und prüfen. Unter **Hofbuch → Beetvergleich** vergleichst du Ernte und anteilige Kosten zweier Beete derselben Kultur. [So untersuchst du hängende Blätter](../../WEITENTAL.md#hängende-blätter-untersuchen).
 
 Auf dem Entwicklungsstand 0.2.0.31 findest du **Rasen mähen** unter **Mehr**. Mit **L** kannst du die Aktion auch in 0.2.0.30 suchen. Klicke für einen Quadratmeter oder ziehe mit gedrückter Taste ein Rechteck auf. Die Vorschau zählt nur freie eigene Wiese mit hohem Gras. Die Figur mäht in Bahnen mit bis zu neun Quadratmetern pro Halt. Nach einem Stopp bleiben fertige Abschnitte kurz. Das Schnittgut bleibt als Mulch liegen. Lässt du einen Streifen mit Blüten neben den Beeten stehen, hilft das der Bestäubung. Nach der Ernte kannst du am Apfelbaum einen Rückschnitt beauftragen. Der Baum braucht sechs Tage für den neuen Austrieb.
+
+### Wie züchte ich eine eigene Sorte?
+
+**In Entwicklung auf main.** Züchten kannst du bisher Erbse und Buschbohne. Du gewinnst Saat von deinen besten Beeten, säst sie wieder aus und liest über mehrere Generationen aus, bis eine Linie stabil ist und einen Namen bekommt. Unter **F1 → Lernwege** begleitet dich **Eine eigene Sorte züchten** in fünf Schritten.
+
+1. **Saat gewinnen.** Lass reife Hülsen zwei Nächte stehen. Klicke das Beet an und wähle **Statt Ernte · Saat nehmen und räumen**. Du bekommst so viele Saatportionen, wie das Beet Stück getragen hätte. Die Saat liegt danach als eigener Saatposten in der Saatgutbank, zum Beispiel „Linie 3“.
+2. **Saatposten wählen.** Öffne **Saatgut → Erbse → Saatgutbank**. Links stehen die Handelssaat und deine Linien mit Vorrat. Wähle eine Linie und klicke **Für Aussaat wählen**. Das nächste Beet dieser Kultur wird mit diesem Posten bestellt. Ohne Wahl nimmt die Aussaat zuerst Handelssaat, danach den ältesten eigenen Posten.
+3. **Vergleichen und auslesen.** Jede Saatgewinnung ergibt eine neue Linie. Die Seite **Merkmale** zeigt, was sie geerbt hat. Säe die besten Linien wieder aus und gewinne erneut Saat. Mit jeder Generation wird der Nachbau einheitlicher.
+4. **Kreuzen.** Einen Tag vor der Reife blühen Erbse und Buschbohne. Klicke an diesem Tag das Beet an, das die Saat tragen soll, und wähle **Blüht heute · Kreuzung planen**. Auf der Seite **Kreuzen** wählst du ein zweites blühendes Beet derselben Art mit einer anderen Linie als Pollenspender. Darunter stehen die Stufen beider Eltern und die möglichen Stufen der Nachkommen. **Blüten kreuzen** schickt deine Figur los. Lass die Hülsen danach ausreifen und gewinne die Saat. Eine Frischernte verwirft die Kreuzung.
+5. **Benennen.** Ab 80 % Stabilität kannst du der Linie unter **Merkmale → Sorte benennen** einen Namen geben. **Vorschlag** bildet einen aus dem stärksten Merkmal und dem Aussehen. Die Linie heißt dann Hofsorte.
+
+**Was wird vererbt?** · Vier Merkmale haben je fünf Stufen von „sehr gering“ bis „sehr hoch“. Handelssaat steht überall auf „mittel“.
+
+| Merkmal | Wirkung |
+| --- | --- |
+| Ertrag | Die höchste Stufe bringt bei jeder Ernte ein Stück mehr, die zweithöchste bei der ersten Ernte. Die beiden niedrigen Stufen kosten ein Stück. Eine Einzelpflanze bleibt unverändert. |
+| Geschmack | Wird vererbt und angezeigt. Auf den Preis wirkt er noch nicht. |
+| Wuchstempo | Schnelle Linien reifen einen Tag früher, langsame brauchen eine Nacht länger. |
+| Widerstandskraft | Robuste Linien geraten langsamer unter Stress und überstehen ein bis zwei Stresstage ohne Güteverlust. Empfindliche verlieren die Güte schneller. |
+
+Dazu kommen zwei sichtbare Merkmale je Art: bei der Erbse Blütenfarbe und Hülsenfarbe, bei der Buschbohne Hülsenfarbe und Kornfarbe. Die seltene Variante zeigt sich nur, wenn beide Eltern sie weitergeben. Eine Linie kann sie verdeckt tragen.
+
+**Warum fällt eigene Saat anders aus als die Eltern?** · Handelssaat ist eine Hybride. Ihre Nachkommen spalten in allen Merkmalen auf: Manche werden besser, manche schlechter. Die **Stabilität** nennt den Anteil der Erbanlagen, die eine Linie sicher weitergibt. Bei 100 % ist sie samenfest, ihr Nachbau fällt aus wie sie selbst. Gleiche Eltern ergeben in deinem Spielstand bei derselben Saatgewinnung dieselben Nachkommen. Erneutes Laden würfelt nicht neu. Etwa jede 24. neue Linie trägt eine spontane Mutation.
+
+**Was gehört nicht zu den Erbanlagen?** · Pflege, Abstand, Standort und Erntegüte. Eine schlecht gepflegte Mutterpflanze gibt schwächere Saat, die Saatgüte gilt aber nur für diesen einen Posten. Die Erbanlagen der Linie bleiben gleich. Die Seite **Merkmale** zeigt beides getrennt und führt zu den Beeten, auf denen die Linie gerade wächst.
+
+**Woher stammt ein Saatposten?** · Die Kopfzeile nennt Mutter, Vater, Tag und Beet. **Stammbaum** zeigt drei Generationen, ein Klick öffnet den Vorfahren. **Zuchthistorie** führt die letzten 80 Einträge des Hofs zu neuen Linien, Kreuzungen, Namen und Mutationen. Die Seltenheit einer Linie reicht von **Verbreitet** bis **Rarität**. Sie steigt mit seltenem Aussehen, Höchststufen und Mutationen.
+
+**Warum ist eine Schaltfläche gesperrt?** · Fahre mit der Maus darüber, dort steht der Grund. Häufige Fälle: Die Hülsen stehen noch keine zwei Nächte, das Beet blüht noch nicht oder ist schon verblüht, beide Beete tragen dieselbe Linie oder beide Handelssaat, die Linie hat noch keine 80 % Stabilität, oder von der Linie liegt keine Saat mehr in der Saatgutbank.
+
+Das Zuchtbuch fasst 240 Linien. Verbrauchte Linien ohne Namen trägt es von selbst aus, die ältesten zuerst. Linien mit Saat, auf einem Beet, mit Namen oder im Stammbaum einer jüngeren Linie bleiben. Saat aus einem älteren Spielstand gilt als Handelssaat. Unter Trockenstress zählt die Erbanlage Ertrag weiter: Der Durst nimmt sein Stück, die Linie gibt ihres dazu. Mit **F1** in der Saatgutbank öffnest du die passende Hilfe.
 
 ## Was tun, wenn es lange nicht regnet?
 
@@ -206,7 +251,11 @@ Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kosten
 
 Vereinbarst du in diesem Moment eine Übergabe am Stand oder an der Haustür, verlässt der Haushalt die Schlange. Seine unbezahlten Packungen sind sofort wieder im Regal verfügbar. Das gilt auch, wenn du direkt nach der Zusage speicherst.
 
-Ist nur noch eine Packung da, bekommt sie, wer zuerst am Regal ist. Warst du gerade auf dem Weg dorthin, meldet das Spiel, wer schneller war, und dein Rundgang geht ohne diesen Artikel weiter. Was schon in deinem Wagen liegt, nimmt dir niemand weg. Die Haushalte bezahlen an der Kasse aus ihrem Einkaufsetat und behalten 80 € für Lebensmittel zurück. Ein Verkauf an deinem Hof geht vor. Am nächsten Morgen füllt der Lieferant die Regale wieder auf. *(In Entwicklung auf main.)*
+Ist nur noch eine Packung da, bekommt sie, wer zuerst am Regal ist. Warst du gerade auf dem Weg dorthin, meldet das Spiel, wer schneller war, und dein Rundgang geht ohne diesen Artikel weiter. Was schon in deinem Wagen liegt, nimmt dir niemand weg. Die Haushalte bezahlen an der Kasse aus ihrem Einkaufsetat und behalten 80 € für Lebensmittel zurück. Ein Verkauf an deinem Hof geht vor. In der Nacht bestellt der Händler nach. Wie lange das dauert, hängt vom Lieferanten ab. *(In Entwicklung auf main.)*
+
+**Wann kommt Nachschub?** · Sieben Lieferanten beliefern den Fachmarkt. Jede Nacht bestellt der Händler nach, was in den Regalen fehlt. Saatgut, Großpackungen, Garten- und Tierbedarf sind am nächsten Morgen wieder da. Küchenbedarf wie Gläser, Bauteile, Kräuter, Blütenstauden und Kübelpflanzen brauchen zwei Tage. Obstbäume, Gehölze, Sträucher und Werkzeuge brauchen drei. Im Katalog des Fachmarkts öffnet **Lieferplan** die Übersicht. Dort siehst du für jeden Lieferanten die Lieferzeit, einen Engpass und was gerade unterwegs ist. Ein Klick auf einen Lieferanten zeigt seine Abteilung. Fehlt Ware im Regal, nennen Artikel und Regal den nächsten Nachschub, zum Beispiel „Nachschub übermorgen · 1 Stück“.
+
+Zwei Dinge halten Lieferungen auf. Bei Schnee kommen die Lieferwagen einen Tag später ins Tal. Außerdem hat ab der zweiten Jahreszeit in jeder Jahreszeit ein Lieferant einen Engpass. Er dauert je nach Länge der Jahreszeit zwei bis vier Tage und trifft den Lieferanten, dessen Ware gerade besonders gefragt ist: im Frühling das Saatguthaus oder die Staudengärtnerei, im Sommer den Baustoffhandel, im Herbst die Glashütte oder die Baumschule, im Winter den Landhandel. Das Marktpostfach kündigt den Engpass zwei Tage vorher an. Was im Regal steht, kannst du weiter kaufen. Für ein Bauvorhaben oder eine große Aussaat kaufst du am besten vor dem Engpass ein. *(In Entwicklung auf main.)*
 
 **Was tun, wenn die Kasse besetzt ist?** · Der Fachmarkt hat eine Kasse. Steht dort schon jemand, stellt sich deine Figur an den gelben Bodenmarken hinten an und rückt von selbst auf. Das Kassenfenster und die Arbeitsleiste zeigen deinen Platz, zum Beispiel „Platz 2 in der Schlange“. Mit **Schlange verlassen** gibst du den Platz frei. Deine Ware bleibt im Wagen.
 
@@ -263,6 +312,26 @@ Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurück
 **Erst planen, später kaufen** · Eine Terrasse kostet 48 €. Mit den 32 € vom Start fehlen dir noch 16 €. Mit **Vormerken** sicherst du die Lage, bis deine Verkäufe den Ausbau und die nächste Aussaat decken.
 
 **Einen Kredit prüfen** · Die Kreditfunktion ist anfangs ausgeschaltet. Öffne **J → Hofkasse → Kreditregeln**. Wenn du Kredite aktivierst, vergleiche im **Ratenplan** die Fälligkeiten mit der erwarteten Ernte. **Angebot prüfen** zeigt den Vertrag. Erst **Kredit verbindlich aufnehmen** schließt ihn ab. Die Raten werden automatisch abgebucht.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Was verdient der Hof?
+
+**In Entwicklung auf main.** Öffne **J → Betrieb**. Das Fenster **Betriebsrechnung** rechnet aus deinen Buchungen vor, was der Hof verdient. Es hat vier Seiten und bucht selbst nichts. Preise, Kasse und Spielregeln bleiben, wie sie sind.
+
+**Warum bringt ein Produkt Gewinn oder Verlust?** · Die Seite **Produkte** führt jedes verkaufte Erzeugnis mit Menge, Erlös, Herstellkosten, Verkaufslohn und Deckungsbeitrag. Oben wählst du den Zeitraum: **Heute**, **7 Tage**, **28 Tage** oder **112 Tage**. Klicke bei einem Produkt auf **Warum?**. Du siehst, aus welchen Posten seine Kosten bestehen, welcher der größte ist und welche Verkäufe dahinterstehen.
+
+Ein Beispiel vom ersten Tag: Die Portion Saatgut für ein Radieschen hat 4,00 € gekostet. Verkaufst du das Radieschen selbst für 11,26 €, bleibt ein Deckungsbeitrag von 7,26 €. Bringt Mira dasselbe einzelne Radieschen für 18 € Schichtlohn zum Markt, macht es rund 10 € Verlust. Fährt sie in einer Schicht mehrere Lieferungen, verteilt sich ihr Lohn auf alle Stücke.
+
+**Wann wird ein Einkauf zu Kosten?** · Saatgut, Kompost, Futter und Gebinde sind nach dem Kauf Vorrat. Zu Kosten werden sie erst, wenn du sie verbrauchst. Dann wandern sie auf das Beet, in den Stall oder an den Herd und mit der Ernte in die Ware. Im Ergebnis stehen sie an dem Tag, an dem die Ware verkauft wird. Verdirbt Ware oder verbrauchst du sie selbst, steht ihr Wert unter **Verderb und Eigenverbrauch**. Geschenktes Saatgut kostet nichts und senkt den Durchschnittspreis im Vorrat. Selbst gewonnenes Saatgut trägt die Kosten seines Beets.
+
+**Was zeigt die Seite Ergebnis?** · Sie rechnet den gewählten Zeitraum von oben nach unten ab: Erlöse, Wareneinsatz, Verkaufslohn, Deckungsbeitrag, Verderb und Eigenverbrauch, Lohn ohne Zuordnung, laufende Kosten, Abschreibungen und Kreditzinsen. Rechts erklärt **Vom Ergebnis zur Kasse**, warum sich die Kasse anders verändert hat als das Ergebnis. Ein neuer Hofstand kostet sofort Geld, belastet das Ergebnis aber nur mit seiner Abschreibung. Ein Kredit füllt die Kasse und ist kein Gewinn.
+
+**Bilanz und Anlagen** · Die **Bilanz** zeigt, was der Hof heute besitzt: Kasse, Vorräte zum Einkaufswert, Kosten auf Beet, im Stall und am Herd, Ware im Lager und Anlagen. Dem stehen der Kredit und das Eigenkapital gegenüber. Das Eigenkapital beginnt mit der Eröffnungsbilanz und verändert sich um das Ergebnis jedes Tages. **Anlagen** führt Gebäude, Kühltechnik, Geräte, Obstbäume und Tiere mit Kauftag, Anschaffung, Abschreibung, Zeitwert und Restdauer. Der Kaufpreis verteilt sich gleichmäßig auf die Nutzungsdauer. Ein Gebäude hält zehn Jahre, ein Gerät fünf. Grundstücke verlieren keinen Wert.
+
+**Löhne** · Miras Schichtlohn verteilt sich als Verkaufslohn auf die Stücke, die sie an diesem Tag verkauft hat. Der Lohn von Angestellten wird je Schicht einmal gebucht. Jede erledigte Arbeit trägt ihren Anteil auf das Beet oder in die Ernte. Zeit ohne Aufgabe und Prämien bleiben **Lohn ohne Zuordnung**.
+
+**Ältere Spielstände** · Ein Spielstand aus einer älteren Version erhält beim Laden eine Eröffnungsbilanz zum Morgen dieses Tages. Vorräte stehen darin zum Listenpreis, Gebäude zum Kaufpreis abzüglich der Abschreibung für ihr Alter. Die Zeit davor kann die Betriebsrechnung nicht nachrechnen.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
@@ -344,7 +413,7 @@ Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpas
 
 ## Bedienung und Kamera
 
-**Was ist der nächste Schritt?** · Bis zum ersten Verkauf steht über der Werkzeugleiste die Zeile **Nächster Schritt**. Die Schaltfläche daneben wählt das passende Werkzeug oder öffnet das Fenster. Gesät, gegossen, geerntet und verkauft wird erst mit deinem Klick. **Weg zeigen** markiert zusätzlich das nächste Ziel. Klickst du das Wohnhaus an, findest du dort **Ausruhen** und **Ernte verkaufen**. *(In Entwicklung auf main.)*
+**Was ist der nächste Schritt?** · Bis dein Hof läuft, steht über der Werkzeugleiste der nächste Schritt. Die Schaltfläche daneben wählt das passende Werkzeug oder öffnet das Fenster. Gesät, gegossen, geerntet, bezahlt und verkauft wird erst mit deinem Klick. **Weg zeigen** markiert zusätzlich das nächste Ziel. Nach dem ersten Verkauf nennt die Zeile [drei Ziele für den Hofaufbau](../../WEITENTAL.md#nach-dem-ersten-verkauf). Mit **×** blendest du sie aus. Klickst du das Wohnhaus an, findest du dort **Ausruhen** und **Ernte verkaufen**. *(In Entwicklung auf main.)*
 
 **F6** setzt den Tastaturfokus. **Tab** wechselt die Aktion, **Eingabe** führt sie aus. **F8** wählt gesperrte Aktionen an, **Eingabe** erklärt den Grund. Mit **Umschalt + F1** fixierst du eine Kurzinfo. **Rücktaste** führt aus einer Detailseite zurück, **Esc** schließt die Hilfe. Im Wissen kannst du auch zwei Artikel vergleichen.
 
@@ -360,6 +429,7 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 - Gesperrte Handgriffe tragen ein Schloss und den Grund, zum Beispiel fehlenden Kompost. Ein Klick auf die Zeile öffnet die Erklärung.
 - **Hingehen** schickt die Figur zum Objekt. Wählst du danach einen Handgriff, ersetzt er den reinen Laufweg.
 - Auf fremden Grundstücken kannst du Objekte ansehen und hingehen. Arbeiten sind dort nicht möglich.
+- Manche Objekte führen von dort in ihr eigenes Fenster. Am eigenen Brunnen öffnet **Wasserlieferung** das Fenster mit Morgenvorrat und [Wasserlieferung](#was-tun-wenn-es-lange-nicht-regnet). Blüht ein Erbsen- oder Bohnenbeet, öffnet **Kreuzung planen** die Saatgutbank mit diesem Beet als Mutter. Die Zeile steht nur am Blühtag im Menü und fehlt, sobald das Beet bestäubt ist. [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 
 Mit **Auswahl** lassen sich auch die kleinen Marken über Apfelbaum, Hühnerstall und Einkochküche anklicken. **6 Äpfel** startet zum Beispiel das Pflücken. Ein Klick auf eine Figur oder ihr Namensschild zeigt, was sie gerade tut. Von dort erreichst du **Folgen**, **Nahansicht**, **Ausruhen** und den Arbeitsplan. Bei Nachbarn führt die Karte zum Wohnhaus und zum Dorfhandel. Mit einem anderen Werkzeug in der Hand und im Fachmarkt sind Marken und Namensschilder nur Beschriftung. So erreicht jeder Klick das Beet oder das Regal dahinter.
 

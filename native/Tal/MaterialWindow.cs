@@ -105,7 +105,7 @@ public partial class Hud
         decimal gap=plan.Cost+reserveCash-F.Money;
         string why=!valid?"Gültige Rücklage mit höchstens zwei Nachkommastellen eingeben.":
             plan.Block!=""?plan.Block:plan.Cost==0?plan.Lines.Any(l=>l.Home>0)?"Kein Kauf nötig. Bringe die Teile vom Hof zur Baustelle.":"Alles vor Ort. Montiere die Teile an der Baustelle.":
-            plan.Lines.Any(l=>l.Buy>l.Shelf)?"Regalbestand zu klein. Am Morgen kommt Nachschub.":
+            plan.Lines.FirstOrDefault(l=>l.Buy>l.Shelf) is {} lacking?("Regalbestand zu klein. "+V.RestockNote(lacking.Key)).TrimEnd():
             gap>0?$"Für den ganzen Zukauf fehlen mit Rücklage {Euro.Show(gap)}. Der Entwurf enthält nur bezahlbare Teile.":
             "Der Zukauf passt ins Budget. Erst im Fachmarkt bestätigst du die Zahlung.";
         T(valid?$"Gedeckte Schritte   ·   {plan.Covered} / {plan.Steps}":"Entwurf pausiert",1011,494,438,19,Milk,false,true);

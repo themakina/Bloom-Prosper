@@ -33,22 +33,37 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
 LOG.update(Chronikkern='Chronik-Linux',Chronikspiel='Chronik-Linux')
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
 EVIDENCE.update(Chronikkern='Hofchronik im Linux-Kern',Chronikspiel='Linux-Client ohne Bildausgabe')
-# Guided first sale: core and client run share their own Linux log.
-LOG.update(Einstiegkern='Einstieg-Linux',Einstiegspiel='Einstieg-Linux')
+# Guided first sale and the farm build-up after it: the full core run, the full client run and all
+# help destinations share their own Linux log. It was written anew with the build-up.
+# Einstieg-Linux.txt stays as the record of the earlier code.
+LOG.update(Einstiegkern='Hofaufbau-Linux',Einstiegspiel='Hofaufbau-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
-EVIDENCE.update(Einstiegkern='Erster Verkauf im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
+EVIDENCE.update(Einstiegkern='Einstieg und Hofaufbau im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
 # Cause-effect chain drought: the complete core and client runs share their own Linux log.
 LOG.update(Kettenkern='Wirkungskette-Linux',Kettenspiel='Wirkungskette-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
 EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
-# Music and soundscape: the full core run and the full client run share their own Linux log.
-LOG.update(Klangkern='Klang-Linux',Klangspiel='Klang-Linux')
+# Music and soundscape: the full core run and the full client run share their own Linux log. It was
+# written anew after the mixer fix. Klang-Linux.txt stays as the record of the earlier code.
+LOG.update(Klangkern='Klangmessung-Linux',Klangspiel='Klangmessung-Linux')
 PROBE_TYPES.update(Klangkern='Kern',Klangspiel='Spiel')
 EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux-Client ohne Bild- und Tonausgabe')
 # Direct actions at objects: catalogue in the core, world menu, markers and the break in the client.
-LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
+LOG.update(Griffkern='Objektfenster-Linux',Griffspiel='Objektfenster-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
 EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
+# Breeding: heredity, seed lots, crossing and the breeding book in the core, seed bank and bed panel in the client.
+LOG.update(Zuchtkern='Zucht-Linux',Zuchtspiel='Zucht-Linux')
+PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
+EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
+# Local wind field, plant mechanics and wind load: the complete core and client runs share their own
+# Linux log, written anew with the plant mechanics. Wind-Linux.txt stays as the record of the earlier code.
+LOG.update(Windkern='Pflanzenwind-Linux',Windkarte='Pflanzenwind-Linux')
+EVIDENCE.update(Windkern='Ortswind und Windlast im Linux-Kern')
+# Cost accounting: the complete core run and the complete client run share their own Linux log.
+LOG.update(Betriebkern='Betrieb-Linux',Betriebspiel='Betrieb-Linux')
+PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
+EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):
@@ -80,6 +95,11 @@ def rows(text):
         if line.strip() and not line.startswith('#'):
             yield line.split('|')
 
+# Delivery chain of the garden centre: lead times change the restock of every shelf, so the
+# complete core and client runs share their own Linux log.
+LOG.update(Lieferkern='Lieferkette-Linux',Lieferspiel='Lieferkette-Linux')
+PROBE_TYPES.update(Lieferkern='Kern',Lieferspiel='Spiel')
+EVIDENCE.update(Lieferkern='Lieferkette im vollständigen Linux-Kernlauf',Lieferspiel='Vollständiger Linux-Client ohne Bildausgabe')
 LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
 PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel')
 EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')

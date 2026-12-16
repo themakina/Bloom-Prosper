@@ -76,7 +76,7 @@ public sealed partial class Valley
             used[variant]=used.GetValueOrDefault(variant)+1;
         }else{
             if(variant!=""&&InDelivery(variant))return No("Der bezahlte Baum ist noch unterwegs.");
-            Pay("Baumschule",price);
+            Pay("Baumschule",price,variant,site:b.Id);
         }
         S.Sites.Add(b);F.Next++;S.Trees.Add(new(){Id=b.Id,Moisture=F.Weather=="rain"?4:3});Rebuild();
         return Yes($"{FruitName(b.Cultivar)} gepflanzt   ·   "+(price==0?"aus dem Lager":"−"+Euro.Show(price)));

@@ -71,6 +71,7 @@
 014|Clienttest|native/Tal|BuildingChecks
 100|Clienttest|native/Tal|CameraChecks
 090 094|Clienttest|native/Tal|ChronicleChecks
+038 032|Clienttest|native/Tal|BreedingChecks
 139|Clienttest|native/Tal|ContentChecks
 013|Clienttest|native/Tal|EarthChecks
 047|Clienttest|native/Tal|FishingChecks
@@ -104,6 +105,7 @@
 064|Kern|native/TalCore|Freight
 032|Kern|native/TalCore|GardenDiary Habitat Succession PlantResponse Individuals GroundCare PlantGuidance
 032 103 106|Kern|native/TalCore|Microclimate Airflow
+032 046 103|Kern|native/TalCore|PlantMechanics
 024 042|Kern|native/TalCore|GardenRun MorningRound RepeatedRoutes
 136 138|Kern|native/TalCore|Glossary Walkthrough Begriffe.psv Wegweiser.psv
 137|Kern|native/TalCore|Guidance Opportunities
@@ -112,7 +114,7 @@
 042|Kern|native/TalCore|Irrigation
 015 016|Kern|native/TalCore|LinearBuild
 063|Kern|native/TalCore|LotReview
-065 062|Kern|native/TalCore|MarketHall Regalplan.psv Provision ShopFloor ShoppingRoute TillQueue VillageShoppers
+065 062|Kern|native/TalCore|MarketHall Regalplan.psv Provision ShopFloor ShoppingRoute SupplyChain TillQueue VillageShoppers
 004 069|Kern|native/TalCore|Midnight
 058 080|Kern|native/TalCore|Neighbourhood
 018 065|Kern|native/TalCore|Nursery Gartencenter.json
@@ -178,7 +180,7 @@
 136 137|Clienttest|native/Tal|GuidanceChecks
 136 137|Client|native/Tal|StartGuide
 136 137|Clienttest|native/Tal|StartChecks
-136 137|Kern|native/TalCore|FirstSale
+136 137|Kern|native/TalCore|FirstSale FarmGrowth
 136 137|Kerntest|native/TalTests|StartTests
 103 042 032 066 091|Kern|native/TalCore|DrySpell
 103 042 032 066 091|Kerntest|native/TalTests|ChainTests
@@ -253,3 +255,7 @@
 089 042 066|Kerntest|native/TalTests|WellSupplyTests
 065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
 038 032|Client|native/Tal|SeedBankWindow
+071 069 122 072|Kern|native/TalCore|Enterprise Statements
+071 069 122 025|Kerntest|native/TalTests|EnterpriseTests
+071 069|Client|native/Tal|EnterpriseWindow
+071 069|Clienttest|native/Tal|EnterpriseChecks

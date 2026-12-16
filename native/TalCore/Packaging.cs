@@ -55,7 +55,7 @@ public sealed partial class Valley
         if(Packs.Stored+quantity>Rack)return No($"Nur noch {Rack-Packs.Stored} Plätze im Gebinderegal.");
         if(due>F.Money)return No($"Es fehlen {Euro.Show(due-F.Money)}.");
         if(!Euro.Valid(Packs.Paid+due)||Packs.Bought.GetValueOrDefault(id)>100_000_000-quantity)return No("Einkaufsgrenze erreicht.");
-        Pay("Gebinde",due);
+        Pay("Gebinde",due,id,quantity);
         Packs.Bought[id]=Packs.Bought.GetValueOrDefault(id)+quantity;
         Packs.Paid+=due;
         return Yes($"{quantity} × {Library.Packaging[id].Name} geliefert   ·   −{Euro.Show(due)}");

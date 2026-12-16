@@ -9,6 +9,9 @@ public static partial class Crops
     {
         readonly List<Vector2> bladeCoordinates=[],surfaceType=[];
         float flexibility;
+        // Swing period in steps of 4/255 s and the packed shares for rebound
+        // and leaf freedom. Zero leaves the common habit to the shader.
+        byte swing,temper;
         string habit="";
         const int Pod=3;
 

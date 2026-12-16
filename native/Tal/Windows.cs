@@ -84,8 +84,12 @@ public partial class Hud
         }
         if(groups.Count==0){
             Icon("basket",724,395,102);
-            T("Dein erster Verkauf",562,488,333,23,Ink,true,true);
-            Hint("Säe und gieße Radieschen. Ernte nach zwei Wachstumstagen. Sobald die Ware am Haus ist, kannst du sie verkaufen.",570,524,320,Fade);
+            // Der leere Vorrat nennt, was zum Spielstand passt: erster Verkauf, wartender Einkauf oder die nächste Ernte.
+            bool waiting=V.PendingPurchase is {FromShop:true,Carrier:<0};
+            T(!V.HasSold?"Dein erster Verkauf":waiting?"Dein Einkauf wartet":"Noch keine Ware im Haus",562,488,333,23,Ink,true,true);
+            Hint(!V.HasSold?"Säe und gieße Radieschen. Ernte nach zwei Wachstumstagen. Sobald die Ware am Haus ist, kannst du sie verkaufen.":
+                waiting?"Die bezahlte Ware liegt am Fachmarkt. Oben über „Abholung“ startest du den Weg. Erst am Haus ist sie nutzbar.":
+                "Geerntete Ware erscheint hier, sobald sie am Haus liegt. Saatgut kaufst du links über den Preis nach.",570,524,320,Fade);
         }
         bool free=!V.Busy&&V.Player.Next==null;
         bool largeBasket=F.Up["bag"]>0;
@@ -172,16 +176,18 @@ public partial class Hud
     }
     void Day()=>RestWindow();
     void Ledger(){
+        if(reviewTab==EnterpriseTab){EnterpriseWindow();return;}
         if(reviewTab==ChronicleTab){ChronicleWindow();return;}
         if(reviewTab==4){StudyWindow();return;}
         if(reviewTab==ChainTab){ChainWindow();return;}
         if(reviewTab==3){FinanceWindow();return;}
         if(reviewTab!=0){FarmReviewWindow();return;}
         Modal(340,120,920,636,$"Jahr {F.Year}   /   {S.Village}","Hofbuch");
-        Button(548,163,164,43,"Zeitvergleich",()=>reviewTab=1,size:17);
-        Button(722,163,150,43,"Heute Nacht",()=>reviewTab=2,true,size:17);
-        Button(882,163,128,43,"Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null,size:17);
-        Button(1020,163,152,43,"Hofchronik",()=>OpenChronicle(),size:17);
+        Button(520,163,150,43,"Zeitvergleich",()=>reviewTab=1,size:17);
+        Button(678,163,134,43,"Heute Nacht",()=>reviewTab=2,true,size:17);
+        Button(820,163,110,43,"Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null,size:17);
+        Button(938,163,96,43,"Betrieb",()=>OpenEnterprise(),size:17,advice:"Deckungsbeitrag je Produkt, Ergebnis, Bilanz und Anlagen aus deinen Buchungen.");
+        Button(1042,163,134,43,"Hofchronik",()=>OpenChronicle(),size:17);
         int days=Math.Min(6,F.Reports.Count+1);
         decimal limit=Math.Max(1,Enumerable.Range(0,days).Max(i=>{
             var day=i==0?F.Log:F.Reports[^i].Log;

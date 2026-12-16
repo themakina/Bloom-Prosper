@@ -1,0 +1,688 @@
+using Bloom;
+namespace Tal;
+
+// Betriebsrechnung. Every figure of the statements is traced back to a real booking
+// or to a real movement of goods. Injected money must show up as an unbooked change.
+public static class EnterpriseTests
+{
+    static void Check(bool ok,string detail){
+        if(!ok)throw new InvalidOperationException("Betriebsrechnung · "+detail);
+    }
+    static void Do(Result r)=>Check(r.Ok,r.Message);
+    static void Wait(Valley v){
+        for(int i=0;i<9000&&(v.Busy||v.Player.Next!=null||v.Helper.Next!=null);i++)v.Advance(.1);
+        Check(!v.Busy&&v.Player.Next==null&&v.Helper.Next==null,"Arbeit hängt · "+v.Message);
+    }
+    static void Work(Valley v,Result r){Do(r);Wait(v);}
+    static string Print(Valley v)=>System.Text.Json.JsonSerializer.Serialize(new object[]{
+        v.ProductResults(),v.ProductResults(7),v.Earnings(1),v.Earnings(Valley.BookWindow+1),v.Balance(),
+        v.AssetRegister(),v.SaleNotes(),v.GrowingCosts(),v.SupplyCosts()},Data.Json);
+    static Valley Reload(Valley v){
+        byte[] raw=ValleyStore.Encode(v);
+        Check(raw.SequenceEqual(ValleyStore.Encode(v)),"Lesen der Rechnung verändert den Spielstand");
+        var w=ValleyStore.Decode(raw);
+        Check(raw.SequenceEqual(ValleyStore.Encode(w)),"Speicherprobe");
+        Check(Print(v)==Print(w),"Rechnung nach dem Laden");
+        return w;
+    }
+    static void Reject(Valley v,Action<Valley> damage,string what){
+        var w=ValleyStore.Decode(ValleyStore.Encode(v));
+        damage(w);
+        try{ValleyStore.Encode(w);}catch(InvalidDataException){return;}
+        throw new InvalidOperationException("Betriebsrechnung · beschädigtes Buch angenommen · "+what);
+    }
+
+    // Identities that hold between two tasks of every farm. `paidIn` is money a test placed
+    // in the till without a booking. An honest farm never has such a difference.
+    public static void Audit(Valley v,decimal paidIn=0){
+        Check(Valley.ValidCostBook(v.S),"Form des Betriebsbuchs");
+        var b=v.Balance();
+        Check(b.Unexplained==paidIn,$"Tag {v.F.Day} · nicht gebuchte Änderung {b.Unexplained} statt {paidIn}");
+        Check(b.Equity==b.Opening+b.Earned+b.Unexplained&&b.Total==b.Cash+b.Supplies+b.Growing+b.Goods+b.Assets,"Bilanzgleichung");
+        Check(b.Supplies>=0&&b.Growing>=0&&b.Goods>=0&&b.Fixed.All(x=>x.Amount>=0),"negativer Bestandswert");
+        if(!v.Busy){
+            var origins=v.S.Lots.Select(l=>l.Origin).ToHashSet();
+            Check(v.Books.Lots.Keys.All(origins.Contains),"Herstellkosten ohne Ware im Lager");
+        }
+        foreach(int days in new[]{1,7,Valley.BookWindow+1}){
+            var e=v.Earnings(days);
+            Check(e.CashChange==e.Result+e.Depreciation+e.Disposal-e.Invested-e.StockChange+e.Funding,$"Kassenbrücke über {days} Tage");
+            Check(e.IdleLabour>=0&&e.Losses>=0&&e.Wage>=0&&e.Depreciation>=0&&e.Disposal>=0,"negative Zeile im Ergebnis");
+        }
+        if(v.BooksSince!=1)return;
+        var all=v.ProductResults();
+        Check(all.Sum(r=>r.Revenue)==v.F.Stats["revenue"]&&all.Sum(r=>r.Sold)==v.F.Stats["sold"],"Erlöse und Stückzahlen gegen die Hofstatistik");
+        Check(all.Sum(r=>r.Lost)<=v.S.Spoiled,"Verderb gegen die Lagerstatistik");
+    }
+
+    static void Sow(Valley v,Cell p,string crop="radish"){
+        if(v.At(p)==null)Work(v,v.Order("hoe",p));
+        Work(v,v.Order("sow",p,crop));
+        if(!v.Game.Wet(v.F.Find(v.At(p)!.Id)!))Work(v,v.Order("water",p));
+    }
+    static void Ripen(ref Valley v,Cell p,decimal paidIn){
+        for(int night=0;night<9&&!v.F.Find(v.At(p)!.Id)!.Ready;night++){
+            Do(v.Finish());
+            v=Reload(v);
+            Audit(v,paidIn);
+            var bed=v.F.Find(v.At(p)!.Id)!;
+            if(!bed.Ready&&!v.Game.Wet(bed))Work(v,v.Order("water",p));
+        }
+        Check(v.F.Find(v.At(p)!.Id)!.Ready,"Beet wird nicht reif");
+    }
+    static Lot Reap(Valley v,Cell p){
+        int next=v.F.Next;
+        Work(v,v.Order("harvest",p));
+        return v.S.Lots.Single(l=>l.Id>=next);
+    }
+    static decimal Sell(Valley v,Lot lot,int stall=0,bool staff=false){
+        var t=v.Offer(stall==0?v.Market.Id:stall,lot.K,lot.Q,lot.N,staff);
+        Check(t!=null&&t.Units==lot.N,"kein Angebot für "+lot.K);
+        Work(v,v.Ship(t!));
+        return t!.Price;
+    }
+
+    // The first sale of a new farm, exactly as a new player reaches it.
+    static void FirstRadish(){
+        var v=Valley.Create(263);
+        var goods=Valley.Content.Goods;
+        decimal seeds=4*goods["radish"].Seed+2*goods["carrot"].Seed;
+        var open=v.Balance();
+        Check(open is {Cash:32,Growing:0,Goods:0,Debt:0,Unexplained:0,Earned:0,Since:1}&&open.Supplies==seeds&&
+            open.Opening==32+seeds&&open.Fixed.Length==0&&v.ProductResults().Count==0,"Eröffnungsbilanz");
+        Audit(v);
+        Cell p=new(0,0);
+        int held=v.F.Seeds["radish"];
+        Sow(v,p);
+        decimal seed=goods["radish"].Seed*(held-v.F.Seeds["radish"]);
+        var sown=v.Balance();
+        Check(seed>0&&sown.Supplies==seeds-seed&&sown.Growing==seed&&sown.Earned==0&&
+            v.GrowingCosts().Single()==new AmountLine(goods["radish"].Name,seed),"Saatgut liegt auf dem Beet");
+        Ripen(ref v,p,0);
+        var lot=Reap(v,p);
+        var reaped=v.Balance();
+        Check(v.CostOf(lot)==seed&&reaped.Growing==0&&reaped.Goods==seed&&v.GrowingCosts().Count==0&&
+            v.ProductResultOf("radish") is {Sold:0,Stored:>0} stored&&stored.StoredCost==seed,"Ernte trägt die Saatkosten");
+        v=Reload(v);
+        Audit(v);
+        lot=v.S.Lots.Single();
+        decimal price=Sell(v,lot);
+        var r=v.ProductResultOf("radish",1)!;
+        Check(r.Sold==lot.N&&r.Revenue==price&&r.Cost==seed&&r.Costs.Single()==new AmountLine(Valley.SeedPart,seed)&&
+            r.Wage==0&&r.Margin==price-seed&&r.Margin>0&&r.Stored==0&&r.StoredCost==0,"Deckungsbeitrag des ersten Radieschens");
+        var note=v.SaleNotes("radish").Single();
+        Check(note.Via=="Markt"&&note.Units==lot.N&&note.Value==price&&note.Cost==seed&&note.Day==v.F.Day,"Verkaufsbeleg");
+        string why=string.Join(" ",v.ExplainProduct("radish",1));
+        Check(why.Contains("Saatgut")&&why.Contains("bringt Gewinn")&&why.Contains(Euro.Show(price)),"Erklärung des Gewinns");
+        var day=v.Earnings(1);
+        Check(day.Revenue==price&&day.Goods==seed&&day.Contribution==price-seed&&day.Result==price-seed&&
+            day.CashChange==price&&day.StockChange==-seed&&day.Running.Length==0,"Ergebnis des Verkaufstags");
+        var end=v.Balance();
+        Check(end.Cash==32+price&&end.Goods==0&&end.Earned==price-seed&&end.Equity==open.Equity+price-seed,"Bilanz nach dem Verkauf");
+        Audit(v);
+        v=Reload(v);
+        Do(v.Finish());
+        v=Reload(v);
+        Audit(v);
+        Check(v.Balance().Earned==price-seed&&v.ProductResultOf("radish")!.Margin==price-seed&&
+            v.ProductResultOf("radish",1) is null or {Sold:0},"Abschluss der Nacht");
+        Console.WriteLine($"OK KOSTENRECHNUNG ERSTER VERKAUF · Saatgut {Euro.Show(seed)} wandert vom Vorrat über das Beet in die Ernte · Erlös {Euro.Show(price)} · Deckungsbeitrag {Euro.Show(price-seed)} · Bilanz geht auf · Speichern und Laden");
+    }
+
+    // Purchases are supplies until they are used. Free seed dilutes the average.
+    static void Supplies(){
+        var v=Valley.Create(263);
+        v.F.Money=200;
+        const decimal paidIn=168;
+        Audit(v,paidIn);
+        var goods=Valley.Content.Goods;
+        decimal start=v.Balance().Supplies,list=goods["radish"].Seed,ten=v.Game.PurchasePrice("radish",10);
+        Check(ten<10*list,"Mengenrabatt");
+        Do(v.Buy("radish",10));
+        var bought=v.Earnings(1);
+        Check(v.Balance().Supplies==start+ten&&bought.Running.Length==0&&bought.Result==0&&bought.StockChange==ten&&bought.CashChange==-ten,
+            "Saatkauf ist Vorrat, kein Aufwand");
+        Do(v.Game.Gift());
+        Check(v.Balance().Supplies==start+ten&&v.F.Seeds["radish"]==16,"geschenktes Saatgut kostet nichts");
+        decimal pool=4*list+ten;
+        Cell p=new(0,0),second=new(-2,0);
+        Sow(v,p);
+        int used=16-v.F.Seeds["radish"];
+        decimal first=Euro.Round(pool*used/16);
+        Check(v.Balance().Growing==first&&first<list*used,"gleitender Durchschnitt mit Rabatt und Geschenk");
+        // Fachmarkt: paid at the till, at home only after the walk.
+        var q=v.QuoteBasket([new("pea",1),new("compost",1)]);
+        decimal before=v.Balance().Supplies;
+        Do(v.Checkout(q));
+        Check(v.Balance().Supplies==before+q.Cost&&v.Earnings(1).Running.Length==0,"bezahlte Ware auf dem Weg zählt zum Vorrat");
+        Audit(v,paidIn);
+        v=Reload(v);
+        Work(v,v.CollectGoods());
+        Check(v.PendingPurchase==null&&v.Balance().Supplies==before+q.Cost,"Lieferung ändert den Wert nicht");
+        decimal pea=q.Lines.Single(l=>l.Key=="pea").Price,compost=q.Lines.Single(l=>l.Key=="compost").Price;
+        Sow(v,second,"pea");
+        Work(v,v.Order("feed",second));
+        var costs=v.Books.Centres[v.At(second)!.Id];
+        Check(costs.K=="pea"&&costs.Parts[Valley.SeedPart]==pea&&costs.Parts[Valley.FeedPart]==compost&&
+            v.Balance().Supplies==before&&v.Balance().Growing==first+pea+compost,"Fachmarktware auf dem Beet");
+        Audit(v,paidIn);
+        // One radish is eaten, not sold.
+        Ripen(ref v,p,paidIn);
+        var lot=Reap(v,p);
+        v.S.Body=v.S.Body with{Hunger=60};
+        Work(v,v.Refresh("snack"));
+        var eaten=v.ProductResultOf("radish")!;
+        Check(v.S.Lots.Sum(l=>l.N)==lot.N-1&&eaten.Own==1&&eaten.OwnCost==Euro.Round(first/lot.N)&&eaten.Sold==0&&
+            v.ExplainProduct("radish").Any(x=>x.Contains("Selbst gegessen")),"Eigenverbrauch");
+        Audit(v,paidIn);
+        v=Reload(v);
+        Console.WriteLine($"OK KOSTENRECHNUNG VORRAT · 10 Saatportionen {Euro.Show(ten)} statt {Euro.Show(10*list)} · Geschenk verdünnt auf {Euro.Show(first)} je Aussaat · Fachmarkt {Euro.Show(q.Cost)} erst Vorrat, dann Beet · Eigenverbrauch {Euro.Show(eaten.OwnCost)}");
+    }
+
+    // Buildings and equipment are assets. They wear day by day and leave the books when removed.
+    static Valley Assets(){
+        var v=Valley.Create(263);
+        v.F.Money=900;
+        const decimal paidIn=868;
+        int year=4*v.F.Options.Length;
+        decimal stand=Spec.All["stand"].Price,shed=Spec.All["shed"].Price,lamp=Spec.All["lamp"].Price;
+        Do(v.Build("stand",new(7,7)));
+        int id=v.At(new(7,7))!.Id;
+        var built=v.Earnings(1);
+        Check(built.Invested==stand&&built.Running.Length==0&&built.Result==0&&built.CashChange==-stand,"Bau ist Anlage, kein Aufwand");
+        Check(v.AssetRegister().Single() is {Kind:"bau",Worn:0,Day:1} card&&card.Cost==stand&&card.Life==10*year&&
+            card.Site==id&&card.Name==Spec.All["stand"].Name&&card.Left==card.Life,"Anlagenkarte");
+        Do(v.Upgrade());
+        Do(v.Build("shed",new(4,3)));
+        int room=v.At(new(4,3))!.Id;
+        Do(v.Install(room));
+        for(int i=0;i<3;i++)Do(v.Build("lamp",new(i-6,5)));
+        var parcel=v.S.Land.Where(x=>x.Owner==-1).First(v.Adjacent);
+        decimal land=parcel.Price;
+        Do(v.BuyLand(parcel.Key));
+        // A line taken back on the same day leaves no trace.
+        string state=Print(v);
+        Do(v.BuildLine("path",[new(-1,0),new(0,0),new(1,0)]));
+        Check(Print(v)!=state&&v.CanUndoLine,"Streckenbau");
+        Do(v.UndoLine());
+        Check(Print(v)==state,"Rücknahme der Strecke");
+        var cards=v.AssetRegister();
+        decimal cost=stand+Valley.BasketCost+shed+Valley.Cooler.Price+3*lamp+land;
+        Check(cards.Sum(a=>a.Cost)==cost&&cards.Count==6&&v.Earnings(1) is {Result:0,Running.Length:0} e&&e.Invested==cost&&
+            cards.Single(a=>a.Kind=="land") is {Life:0,Left:0}&&cards.Single(a=>a.Kind=="wege") is {Day:7,Site:0} ways&&ways.Cost==3*lamp&&
+            cards.Single(a=>a.Kind=="technik").Site==room&&cards.Single(a=>a.Kind=="geraet").Name=="Erntekorb","Anlagenverzeichnis");
+        Audit(v,paidIn);
+        decimal worn=0;
+        for(int night=1;night<=9;night++){
+            Do(v.Finish());
+            v=Reload(v);
+            Audit(v,paidIn);
+            worn+=v.Earnings(2).Depreciation-v.Earnings(1).Depreciation;
+            Check(v.AssetRegister().Sum(a=>a.Worn)==worn,"Summe der Tagesabschreibungen");
+        }
+        var old=v.AssetRegister();
+        Check(old.Single(a=>a.Kind=="land").Worn==0&&old.Single(a=>a.Kind=="wege").Worn==Euro.Round(3*lamp*2/(6*year))&&
+            old.Single(a=>a.Site==id).Worn==Euro.Round(stand*8/(10*year))&&worn>0,"lineare Abschreibung, Sammelposten erst ab der Folgewoche");
+        Check(v.Earnings(10).Depreciation==worn&&v.Balance().Earned==-worn,"Abschreibung mindert das Ergebnis, nicht die Kasse");
+        // Dismantling writes off what is left.
+        decimal rest=old.Single(a=>a.Site==id).Worth,cash=v.F.Money;
+        Do(v.Dismantle(id));
+        Do(v.Finish());
+        v=Reload(v);
+        Audit(v,paidIn);
+        Check(v.F.Money==cash&&v.AssetRegister().All(a=>a.Site!=id)&&v.Earnings(2).Disposal==rest,"Restwert beim Abbau");
+        Console.WriteLine($"OK KOSTENRECHNUNG ANLAGEN · {cards.Count} Anlagen für {Euro.Show(cost)} sind kein Aufwand · {Euro.Show(worn)} Abschreibung in 9 Tagen · Grund ohne Verschleiß · Strecke zurückgenommen · Abbau bucht {Euro.Show(rest)} Restwert aus");
+        return v;
+    }
+
+    // A farm saved before the books existed receives an opening balance.
+    static void Adoption(Valley v){
+        // The old farm has already bought seed on the day it is loaded. The books begin with that morning.
+        decimal seed=Valley.Content.Goods["radish"].Seed;
+        Do(v.Buy("radish"));
+        decimal cash=v.F.Money;
+        int day=v.F.Day,year=4*v.F.Options.Length;
+        v.S.Books=null;
+        v=ValleyStore.Decode(ValleyStore.Encode(v));
+        var b=v.Balance();
+        var cards=v.AssetRegister();
+        Check(b is {Unexplained:0,Growing:0,Goods:0}&&b.Since==day&&b.Cash==cash&&b.Earned==-seed&&b.Opening==b.Equity+seed&&
+            v.Earnings(1) is {Revenue:0} morning&&morning.Result==-seed&&morning.Running.Single()==new AmountLine("Saatgut",seed)&&
+            v.ProductResults().Count==0,"Eröffnungsbilanz eines älteren Hofs am Morgen des Ladetags");
+        Check(cards.Single(a=>a.Kind=="bau") is {Day:1} shed&&shed.Cost==Spec.All["shed"].Price&&
+            shed.Worn==Euro.Round(shed.Cost*(day-2)/(10*year))&&cards.Any(a=>a.Kind=="technik"&&a.Cost==Valley.Cooler.Price)&&
+            cards.Any(a=>a is {Kind:"geraet",Name:"Erntekorb"})&&cards.Single(a=>a.Kind=="land").Cost>0&&
+            cards.Single(a=>a.Kind=="wege").Cost==3*Spec.All["lamp"].Price,"übernommene Anlagen");
+        Audit(v);
+        v=Reload(v);
+        Do(v.Finish());
+        v=Reload(v);
+        Audit(v);
+        Check(v.Balance().Earned<0&&v.BooksSince==day,"Abschreibung läuft nach der Übernahme weiter");
+        Reject(v,w=>w.S.Books!.Opening+=.001m,"Bruchteil");
+        Reject(v,w=>w.S.Books!.Closed=w.F.Day,"Abschluss in der Zukunft");
+        Reject(v,w=>w.S.Books!.Assets.Add(new(1,"zauber","Trank",5,10)),"unbekannte Anlage");
+        Reject(v,w=>w.S.Books!.Assets.Add(new(1,"bau","Scheune",-5,10)),"negativer Wert");
+        Reject(v,w=>w.S.Books!.Inputs["gold"]=5,"unbekannter Vorrat");
+        Reject(v,w=>w.S.Books!.Lots[w.F.Next+5]=new(){K="radish"},"Kosten für künftige Ware");
+        Reject(v,w=>w.S.Books!.Days.Add(new(){Day=w.F.Day+1}),"Tag in der Zukunft");
+        Reject(v,w=>w.S.Books!.Totals["radish"]=new(){Sold=-1},"negative Stückzahl");
+        // A changed total is accepted as data, and the balance sheet shows the difference.
+        var forged=ValleyStore.Decode(ValleyStore.Encode(v));
+        forged.S.Books!.Earned+=5;
+        Check(ValleyStore.Decode(ValleyStore.Encode(forged)).Balance().Unexplained==-5,"geänderte Summe bleibt sichtbar");
+        Console.WriteLine($"OK KOSTENRECHNUNG ÜBERNAHME · älterer Spielstand erhält an Tag {day} eine Eröffnungsbilanz mit {cards.Count} Anlagen zum Zeitwert · 8 beschädigte Bücher abgelehnt · geänderte Summe steht als ungeklärt in der Bilanz");
+    }
+
+    // Mira's shift belongs to what she sold. A shift without a sale stays unassigned.
+    static void Labour(){
+        var v=Valley.Create(263);
+        v.F.Money=300;
+        const decimal paidIn=268,shift=Valley.ShiftCost;
+        Do(v.Build("stand",new(7,7)));
+        int stand=v.At(new(7,7))!.Id;
+        Cell p=new(0,0);
+        Sow(v,p);
+        Ripen(ref v,p,paidIn);
+        var lot=Reap(v,p);
+        decimal seed=v.CostOf(lot);
+        Do(v.Hire());
+        decimal price=Sell(v,lot,stand,true);
+        var r=v.ProductResultOf("radish",1)!;
+        Check(r.Wage==shift&&r.Revenue==price&&r.Cost==seed&&r.Margin==price-seed-shift&&r.Margin<0,"Schichtlohn am offenen Tag");
+        string why=string.Join(" ",v.ExplainProduct("radish",1));
+        Check(why.Contains("bringt Verlust")&&why.Contains("Verkaufslohn")&&why.Contains("Größter Posten ist der Verkaufslohn"),"Erklärung des Verlusts");
+        var open=v.Earnings(1);
+        Check(open.Wage==shift&&open.IdleLabour==0&&open.Contribution==r.Margin&&v.SaleNotes().First().Via=="Hofstand","Lohn im Ergebnis des Tages");
+        Audit(v,paidIn);
+        Do(v.Finish());
+        v=Reload(v);
+        Audit(v,paidIn);
+        Check(v.ProductResultOf("radish",2)!.Wage==shift&&v.Earnings(2) is {IdleLabour:0} closed&&closed.Wage==shift,"Schichtlohn nach der Nacht");
+        Do(v.Hire());
+        Check(v.Earnings(1) is {Wage:0} idle&&idle.IdleLabour==shift,"Schicht ohne Verkauf");
+        Audit(v,paidIn);
+        v=Reload(v);
+        Console.WriteLine($"OK KOSTENRECHNUNG LOHN · Miras Schicht {Euro.Show(shift)} auf ihr Radieschen: Deckungsbeitrag {Euro.Show(r.Margin,true)} · Schicht ohne Verkauf bleibt Lohn ohne Zuordnung");
+    }
+
+    static void Until(Valley v,Func<bool> done,string what){
+        for(int i=0;i<60000&&!done();i++)v.Advance(.05);
+        Check(done(),what);
+    }
+    // An employee is paid once when the shift begins. Every finished task carries the wage of its
+    // minutes to the bed and from there into the harvest. Minutes without a task stay unassigned.
+    static void Staff(){
+        var v=Valley.Create(263);
+        v.F.Money=100;
+        const decimal paidIn=68;
+        Cell[] beds=[new(0,0),new(2,0),new(4,0)];
+        foreach(var p in beds){Work(v,v.Order("hoe",p));Work(v,v.Order("sow",p,"radish"));}
+        foreach(var t in v.F.Tiles)t.Soil.Moisture=10;
+        decimal seed=v.Balance().Growing;
+        Do(v.Engage("enno",Contract.Aushilfe));
+        Do(v.BookShift("enno",v.F.Day,300,120));
+        Check(v.Earnings(1) is {IdleLabour:0,Wage:0}&&v.Balance().Growing==seed,"Buchung einer Schicht kostet noch nichts");
+        Until(v,()=>v.Employee("enno")!.OnDuty,"Schichtbeginn");
+        decimal wage=v.F.Log.Expense["Löhne"];
+        Check(wage==Valley.ShiftWage(v.Employee("enno")!.Rate,120)&&v.Earnings(1).IdleLabour==wage&&v.Balance().Growing==seed,"Lohn beim Schichtbeginn ohne Zuordnung");
+        Audit(v,paidIn);
+        Until(v,()=>v.Employee("enno")!.Body.Work>0,"erste Arbeit");
+        v=Reload(v);
+        Until(v,()=>!v.Employee("enno")!.OnDuty,"Schichtende");
+        decimal care=v.Books.Centres.Values.Sum(c=>c.Parts.GetValueOrDefault(Valley.LabourPart));
+        Check(v.F.Tiles.All(t=>v.Game.Wet(t))&&care>0&&care<wage&&v.Books.Centres.Count==3&&
+            v.Books.Centres.Values.All(c=>c.Parts.GetValueOrDefault(Valley.LabourPart)>0)&&v.Balance().Growing==seed+care&&
+            v.Earnings(1) is {Wage:0} first&&first.IdleLabour==wage-care&&v.F.Log.Expense["Löhne"]==wage,"Gießlohn liegt auf den Beeten");
+        Audit(v,paidIn);
+        for(int night=0;night<9&&!v.F.Tiles.All(t=>t.Ready);night++){
+            Do(v.Finish());
+            v=Reload(v);
+            Audit(v,paidIn);
+            foreach(var t in v.F.Tiles.Where(t=>!t.Ready&&!v.Game.Wet(t)).ToArray())Work(v,v.Order("water",v.By(t.Id)!.At));
+        }
+        Check(v.F.Tiles.All(t=>t.Ready)&&v.Balance().Growing==seed+care,"Beete reif");
+        Do(v.BookShift("enno",v.F.Day,300,120));
+        Until(v,()=>v.LoadUnits(v.Employee("enno")!)>0,"Ernte in der Kiste");
+        v=Reload(v);
+        Until(v,()=>!v.Employee("enno")!.OnDuty,"zweites Schichtende");
+        decimal second=v.F.Log.Expense["Löhne"];
+        var lots=v.S.Lots.Where(l=>l.K=="radish").ToArray();
+        decimal made=lots.Sum(l=>v.CostOf(l)),reaping=made-seed-care;
+        var stored=v.Balance();
+        Check(lots.Length==3&&v.F.Tiles.All(t=>t.Crop=="")&&stored.Growing==0&&stored.Goods==made&&reaping>0&&reaping<second&&
+            lots.All(l=>v.CostOf(l)>seed/3)&&v.Earnings(1) is {Wage:0} day&&day.IdleLabour==second-reaping,"Ernte trägt Saat, Gießlohn und Erntelohn");
+        Audit(v,paidIn);
+        // A bonus is wage without a task. It never joins the cost of a product.
+        Do(v.PayBonus("enno"));
+        Check(v.Earnings(1).IdleLabour==second-reaping+Valley.BonusAmount&&v.Balance().Goods==made,"Prämie bleibt Lohn ohne Zuordnung");
+        decimal price=0;
+        foreach(var lot in lots)price+=Sell(v,lot);
+        var r=v.ProductResultOf("radish",1)!;
+        decimal labour=r.Costs.Single(c=>c.Name==Valley.LabourPart).Amount;
+        Check(labour==care+reaping&&r.Cost==made&&r.Wage==0&&r.Revenue==price&&r.Margin==price-made&&v.Balance().Goods==0,"Lohn der Angestellten im Wareneinsatz");
+        var all=v.Earnings(Valley.BookWindow+1);
+        Check(all.Wage==0&&all.IdleLabour==wage+second+Valley.BonusAmount-labour&&all.CostOfSales.Single(c=>c.Name==Valley.LabourPart).Amount==labour&&
+            all.Result==price-made-all.IdleLabour,"jeder Lohn genau einmal im Ergebnis");
+        // A course is a cost of the period.
+        Do(v.Finish());
+        Do(v.StartCourse("enno","harvest"));
+        decimal fee=Valley.CourseFee(Valley.Level(v.Employee("enno")!,"harvest")+1);
+        Check(v.Earnings(1).Running.Single()==new AmountLine("Fortbildung",fee)&&v.Earnings(1).IdleLabour==0,"Fortbildung als laufende Kosten");
+        Audit(v,paidIn);
+        v=Reload(v);
+        Console.WriteLine($"OK KOSTENRECHNUNG ANGESTELLTE · Enno Brandt: zwei Schichten {Euro.Show(wage+second)} einmal gebucht · Gießlohn {Euro.Show(care)} auf drei Beeten · Erntelohn {Euro.Show(reaping)} in der Ware · {Euro.Show(labour)} Lohn im Wareneinsatz · Deckungsbeitrag {Euro.Show(r.Margin,true)} · Leerlauf und Prämie {Euro.Show(all.IdleLabour)} ohne Zuordnung · Fortbildung {Euro.Show(fee)} als laufende Kosten");
+    }
+
+    // Ten days with a full-time gardener and a helper on call while the owner sells, sows and feeds.
+    // The books balance after every stretch of the day, with and without loading in between.
+    static void StaffDays(){
+        static (string Books,string Facts) Play(bool load){
+            var random=new Random(182971);
+            var v=Valley.Create(263);
+            v.F.Money=900;
+            const decimal paidIn=868;
+            Do(v.Buy("radish",12));
+            Do(v.Buy("compost",4));
+            Cell[] beds=[new(0,0),new(2,0),new(4,0),new(6,0),new(8,0),new(10,0)];
+            foreach(var p in beds){Work(v,v.Order("hoe",p));Work(v,v.Order("sow",p,"radish"));}
+            Do(v.Engage("frieda",Contract.Vollzeit));
+            Do(v.Engage("enno",Contract.Aushilfe));
+            int loads=0;
+            for(int day=0;day<10;day++){
+                foreach(var t in v.F.Tiles){
+                    // Rain keeps every bed wet. A dry bed under rain is no state a saved farm can hold.
+                    if(random.Next(2)==0&&v.F.Weather!="rain")t.Soil.Moisture=10;
+                    if(t.Crop!=""&&!t.Ready&&random.Next(4)==0)t.Weed=true;
+                }
+                if(day%2==0)v.BookShift("enno",v.F.Day,300+5*random.Next(30),120+30*random.Next(5));
+                while(v.F.Minutes<1020){
+                    double until=v.F.Minutes+20+random.Next(40);
+                    for(int i=0;i<4000&&v.F.Minutes<until;i++)v.Advance(.05);
+                    Audit(v,paidIn);
+                    var tile=v.F.Tiles[random.Next(v.F.Tiles.Count)];
+                    var at=v.By(tile.Id)!.At;
+                    switch(random.Next(6)){
+                        case 0:
+                            if(tile.Crop==""&&v.F.Seeds["radish"]==0&&v.F.Money>=10)v.Buy("radish",2);
+                            v.Order("sow",at,"radish");break;
+                        case 1:v.Order("feed",at);break;
+                        case 2:v.Order("harvest",at);break;
+                        case 3:
+                            if(v.Busy||v.S.Lots.FirstOrDefault(l=>l.K=="radish"&&v.Employee("frieda")!.Load?.Contains(l.Id)!=true&&
+                                v.Employee("enno")!.Load?.Contains(l.Id)!=true) is not {} lot)break;
+                            if(v.Offer(v.Market.Id,lot.K,lot.Q,lot.N,false) is {} offer&&offer.Units==lot.N)v.Ship(offer);
+                            break;
+                        case 4:v.Cancel();break;
+                    }
+                    bool save=random.Next(3)==0;
+                    if(save&&load){v=Reload(v);loads++;}
+                }
+                v.Cancel();
+                Wait(v);
+                Do(v.Finish());
+                if(load)v=Reload(v);
+                Audit(v,paidIn);
+            }
+            var all=v.Earnings(Valley.BookWindow+1);
+            var radish=v.ProductResultOf("radish")!;
+            decimal wages=v.Payroll.Sum(p=>p.Amount);
+            decimal inGoods=radish.Costs.Where(c=>c.Name==Valley.LabourPart).Sum(c=>c.Amount);
+            decimal bound=v.Books.Centres.Values.Concat(v.Books.Lots.Values).Sum(c=>c.Parts.GetValueOrDefault(Valley.LabourPart));
+            Check(v.StaffTotals.Shifts>=10&&v.StaffTotals.Tasks>=30&&radish.Sold>=6&&radish.Sold==v.F.Stats["sold"]&&radish.Revenue==v.F.Stats["revenue"]&&
+                inGoods>0&&bound>0&&all.Wage==0&&all.IdleLabour>0&&wages==inGoods+bound+all.IdleLabour&&radish.Lost==0&&
+                radish.Costs.Any(c=>c.Name==Valley.FeedPart)&&all.CashChange==v.F.Money-900,
+                $"Zehn Tage · {v.StaffTotals.Shifts} Schichten · {v.StaffTotals.Tasks} Arbeiten · {radish.Sold} verkauft · Löhne {wages} · in der Ware {inGoods} · gebunden {bound} · Leerlauf {all.IdleLabour}");
+            return (System.Text.Json.JsonSerializer.Serialize(v.S.Books,Data.Json)+Print(v),
+                $"{v.StaffTotals.Shifts} Schichten · {v.StaffTotals.Tasks} Arbeiten · Löhne {Euro.Show(wages)} genau einmal · davon {Euro.Show(inGoods)} in verkaufter Ware, "+
+                $"{Euro.Show(bound)} auf Beet und im Lager, {Euro.Show(all.IdleLabour)} ohne Zuordnung · {radish.Sold} Radieschen für {Euro.Show(radish.Revenue)} · "+
+                $"Deckungsbeitrag {Euro.Show(radish.Margin,true)} · Ergebnis {Euro.Show(all.Result,true)}"+(load?$" · {loads} Zwischenstände":""));
+        }
+        var straight=Play(false);var loaded=Play(true);
+        Check(straight.Books==loaded.Books,"Zwischenladen verändert das Betriebsbuch mit Angestellten");
+        Console.WriteLine("OK KOSTENRECHNUNG ZEHN TAGE · "+loaded.Facts+" · Bilanz nach jedem Abschnitt ohne Differenz · Buch mit und ohne Laden gleich");
+    }
+
+    // Fees and cooling power follow the goods. Spoilage shows what the lost piece had cost.
+    static void Storage(){
+        var v=Valley.Create(263);
+        v.F.Money=600;
+        const decimal paidIn=568;
+        var lake=v.S.Sites.Single(b=>b.Kind=="lake");
+        Do(v.Build("shed",new(4,3)));
+        int room=v.At(new(4,3))!.Id;
+        Do(v.Install(room));
+        Do(v.ConfigureCold(room,2,200));
+        Do(v.BuyRod());
+        Work(v,v.Fish(v.PreviewFishing(lake.Id,"fish_catch","carp")));
+        Work(v,v.Fish(v.PreviewFishing(lake.Id,"fish_catch","tench")));
+        var carp=v.S.Lots.Single(l=>l.K=="carp");
+        var tench=v.S.Lots.Single(l=>l.K=="tench");
+        decimal ticket=Fishery.Bait+Fishery.Permit;
+        Check(v.CostOf(carp)==ticket&&v.CostOf(tench)==Fishery.Bait&&v.Balance().Goods==ticket+Fishery.Bait&&
+            v.Earnings(1).Running.All(x=>x.Name!="Angeln"),"Tageskarte und Köder liegen auf dem Fang");
+        var move=v.PlanFreight(new(0,room,1,Lot:carp.Id));
+        Check(move.CanStart,move.Reason);
+        Work(v,v.Send(move));
+        Check(v.CostOf(v.S.Lots.Single(l=>l.K=="carp"))==ticket&&v.SaleNotes().Count==0,"Umlagerung ist kein Verkauf");
+        Audit(v,paidIn);
+        for(int night=0;night<2;night++){
+            Do(v.Finish());
+            v=Reload(v);
+            Audit(v,paidIn);
+        }
+        carp=v.S.Lots.Single();
+        var lost=v.ProductResultOf("tench")!;
+        Check(carp.K=="carp"&&lost is {Lost:1,Sold:0,Stored:0}&&lost.Loss==Fishery.Bait&&
+            v.ExplainProduct("tench").Any(x=>x.Contains("Verdorben")),"Verderb im Hoflager");
+        decimal chill=v.CostOf(carp)-ticket;
+        var days=v.Earnings(3);
+        Check(chill>0&&days.Running.All(x=>x.Name!="Kühlstrom")&&days.Losses==Fishery.Bait,"Kühlstrom liegt auf der gekühlten Ware");
+        var round=v.PlanFreight(new(room,-1,1));
+        Check(round.CanStart,round.Reason);
+        Work(v,v.Send(round));
+        var sold=v.ProductResultOf("carp",1)!;
+        Check(sold.Sold==1&&sold.Revenue==round.Value&&sold.Cost==ticket+chill&&
+            sold.Costs.Contains(new AmountLine(Valley.FeePart,ticket))&&sold.Costs.Contains(new AmountLine(Valley.CoolingPart,chill))&&
+            v.SaleNotes("carp").Single() is {Via:"Dorfrunde"} note&&note.Cost==ticket+chill,"Verkauf aus dem Kühllager");
+        Audit(v,paidIn);
+        v=Reload(v);
+        Console.WriteLine($"OK KOSTENRECHNUNG LAGER · Karpfen trägt Tageskarte {Euro.Show(ticket)} und Kühlstrom {Euro.Show(chill)} · ungekühlte Schleie verdirbt mit {Euro.Show(Fishery.Bait)} · Umlagerung ohne Beleg · Dorfrunde {Euro.Show(round.Value)}");
+    }
+
+    // The kitchen folds ingredients, cooking cost and the jar into the product.
+    static void Kitchen(){
+        var v=Valley.Create(263);
+        v.F.Money=600;
+        const decimal paidIn=568;
+        var lake=v.S.Sites.Single(b=>b.Kind=="lake");
+        var goods=Valley.Content.Goods;
+        Do(v.Build("kitchen",new(4,1)));
+        int k=v.S.Workshops.Single().Id;
+        Do(v.BuyRod());
+        Work(v,v.Fish(v.PreviewFishing(lake.Id,"fish_catch","carp")));
+        var carp=v.S.Lots.Single();
+        decimal ticket=Fishery.Bait+Fishery.Permit,fuel=goods["broth"].Cost;
+        Work(v,v.Prepare(k,"broth",carp.Q));
+        Check(v.S.Lots.Count==0&&v.Balance() is {Goods:0} cooking&&cooking.Growing==ticket+fuel&&
+            v.GrowingCosts().Single()==new AmountLine(goods["broth"].Name,ticket+fuel)&&
+            v.Earnings(1).Running.All(x=>x.Name!="Verarbeitung"),"Fang und Herd liegen auf dem Kochgang");
+        // A recipe with a container. Two are bought, one is used.
+        string preserve=goods.First(x=>Valley.Content.Recipe(x.Key)&&x.Value.RequiresContainer).Key;
+        string pack=Valley.Library.Recipes[preserve].Pack;
+        decimal jars=Valley.PackQuote(pack,2);
+        Do(v.BuyPacks(pack,2));
+        Check(v.Books.Inputs[pack]==jars&&v.Earnings(1).Running.All(x=>x.Name!="Gebinde"),"Gebinde sind Vorrat");
+        var jam=goods[preserve];
+        for(int i=0;i<jam.Count;i++){
+            v.F.House[jam.Input][1]++;
+            v.S.Lots.Add(new(v.F.Next++,jam.Input,1,1,v.F.Day,v.F.Day+Valley.ShelfLife(jam.Input)-1));
+        }
+        Work(v,v.Prepare(k,preserve,1));
+        int pot=v.F.Kitchen.Single(b=>b.K==preserve).Id;
+        decimal jar=Euro.Round(jars/2);
+        Check(v.Books.Centres[pot].Parts.Count==2&&v.Books.Centres[pot].Parts[Valley.ProcessPart]==jam.Cost&&
+            v.Books.Centres[pot].Parts[Valley.PackPart]==jar&&v.Books.Inputs[pack]==jars-jar,"zugekaufte Zutat ohne Kosten, Herd und Glas mit Kosten");
+        Audit(v,paidIn);
+        Do(v.Finish());
+        v=Reload(v);
+        Audit(v,paidIn);
+        Work(v,v.FetchJar(k,v.F.Kitchen.Single(b=>b.K=="broth").Id));
+        var glass=v.S.Lots.Single();
+        Check(glass.K=="broth"&&v.CostOf(glass)==ticket+fuel&&v.GrowingCosts().Count==1,"Glas trägt Zutaten und Verarbeitung");
+        decimal price=Sell(v,glass);
+        var r=v.ProductResultOf("broth",1)!;
+        Check(r.Costs.Length==2&&r.Costs.Contains(new AmountLine(Valley.InputPart,ticket))&&
+            r.Costs.Contains(new AmountLine(Valley.ProcessPart,fuel))&&r.Margin==price-ticket-fuel&&
+            v.ProductResultOf("carp") is null or {Sold:0,Loss:0},"Deckungsbeitrag des Karpfenfonds");
+        Audit(v,paidIn);
+        v=Reload(v);
+        Console.WriteLine($"OK KOSTENRECHNUNG KÜCHE · Karpfenfond: Zutaten {Euro.Show(ticket)} + Verarbeitung {Euro.Show(fuel)} · Erlös {Euro.Show(price)} · Deckungsbeitrag {Euro.Show(r.Margin,true)} · {jam.Name} bindet Herd {Euro.Show(jam.Cost)} und Gebinde {Euro.Show(jar)}");
+    }
+
+    // Feed becomes the cost of the egg. The hen is an asset, the coop a building.
+    static void Eggs(){
+        var v=Valley.Create(263);
+        v.F.Money=400;
+        const decimal paidIn=368;
+        Do(v.Build("coop",new(4,1)));
+        int coop=v.S.Flocks.Single().Id;
+        Work(v,v.Poultry(coop,"hen"));
+        decimal wheat=v.Game.Cost("wheat"),start=v.Balance().Supplies;
+        Do(v.Game.Buy("wheat"));
+        Check(v.Balance().Supplies==start+wheat&&v.Earnings(1).Running.Length==0,"Futterkauf ist Vorrat");
+        Work(v,v.Poultry(coop,"feed"));
+        Work(v,v.Poultry(coop,"water"));
+        Check(v.Balance().Supplies==start&&v.GrowingCosts().Single()==new AmountLine(Valley.Content.Goods["egg"].Name,wheat),"Futter liegt auf dem Stall");
+        var cards=v.AssetRegister();
+        Check(cards.Count==2&&cards.Single(a=>a.Kind=="tier").Cost==Flock.HenPrice&&
+            cards.Single(a=>a.Kind=="bau") is {} house&&house.Cost==Spec.All["coop"].Price&&house.Site==coop,"Stall und Huhn sind Anlagen");
+        Audit(v,paidIn);
+        Do(v.Finish());
+        v=Reload(v);
+        Audit(v,paidIn);
+        Work(v,v.Poultry(coop,"collect"));
+        var egg=v.S.Lots.Single();
+        Check(egg.K=="egg"&&v.CostOf(egg)==wheat&&v.GrowingCosts().Count==0,"Ei trägt das Futter");
+        decimal price=Sell(v,egg);
+        var r=v.ProductResultOf("egg",1)!;
+        Check(r.Costs.Single()==new AmountLine(Valley.FodderPart,wheat)&&r.Margin==price-wheat,"Deckungsbeitrag des Eis");
+        Audit(v,paidIn);
+        v=Reload(v);
+        Console.WriteLine($"OK KOSTENRECHNUNG STALL · Futter {Euro.Show(wheat)} wird zum Ei · Erlös {Euro.Show(price)} · Deckungsbeitrag {Euro.Show(r.Margin,true)} · Huhn {Euro.Show(Flock.HenPrice)} und Stall {Euro.Show(Spec.All["coop"].Price)} als Anlage");
+    }
+
+    // From purchase to balance sheet on an honest farm with 32 €: seed with discount, compost from the
+    // garden centre, a loan, three beds, Mira's shift, one night in store and the sale by hand.
+    static void Cycle(){
+        var v=Valley.Create(263);
+        var goods=Valley.Content.Goods;
+        Do(v.SetMoneyRules(new(CreditRisk.Normal,true,false)));
+        Do(v.AcceptFinance(v.FinancePlan(CreditAction.Borrow,20,2)));
+        var funded=v.Balance();
+        Check(funded is {Debt:20,Cash:52,Unexplained:0,Earned:0}&&v.Earnings(1) is {Funding:20,Result:0,CashChange:20},"Kredit ist Geld und Schuld, kein Ertrag");
+        decimal five=v.Game.PurchasePrice("radish",5);
+        Do(v.Buy("radish",5));
+        var q=v.QuoteBasket([new("compost",1)]);
+        Do(v.Checkout(q));
+        Work(v,v.CollectGoods());
+        Audit(v);
+        Cell[] beds=[new(0,0),new(-2,0),new(-4,0)];
+        foreach(var p in beds)Sow(v,p);
+        Work(v,v.Order("feed",beds[0]));
+        decimal growing=v.Balance().Growing;
+        Check(growing>q.Cost&&v.Balance().Earned==0&&v.Earnings(1) is {Running.Length:0,Result:0},"Einkauf und Anbau sind noch kein Aufwand");
+        Audit(v);
+        Ripen(ref v,beds[0],0);
+        foreach(var p in beds.Skip(1))Check(v.F.Find(v.At(p)!.Id)!.Ready,"Nachbarbeet");
+        var lots=beds.Select(p=>Reap(v,p)).ToArray();
+        Check(v.Balance() is {Growing:0} reaped&&reaped.Goods==growing&&lots.Sum(v.CostOf)==growing&&
+            v.CostOf(lots[0])>v.CostOf(lots[1]),"gedüngtes Beet trägt den Kompost");
+        // Mira carries one radish to the market. Her shift makes this piece a loss.
+        Do(v.Hire());
+        decimal hired=Sell(v,lots[1],0,true);
+        var first=v.ProductResultOf("radish",1)!;
+        Check(first.Margin==hired-v.SaleNotes().First().Cost-Valley.ShiftCost&&first.Margin<0&&first.Stored==lots[0].N+lots[2].N,"Verkauf mit Schichtlohn");
+        string loss=string.Join(" ",v.ExplainProduct("radish",1));
+        Check(loss.Contains("bringt Verlust")&&loss.Contains("Im Lager"),"Erklärung mit Lagerbestand");
+        Audit(v);
+        Do(v.Finish());
+        v=Reload(v);
+        Audit(v);
+        // The stored radishes are sold by hand on the next day.
+        decimal own=0,cost=0;
+        foreach(var lot in v.S.Lots.OrderBy(l=>l.Id).ToArray()){
+            cost+=v.CostOf(lot);
+            own+=Sell(v,lot);
+        }
+        var second=v.ProductResultOf("radish",1)!;
+        Check(second.Margin==own-cost&&second.Margin>0&&second.Wage==0&&second.Stored==0,"Verkauf von Hand nach einer Nacht im Lager");
+        Check(string.Join(" ",v.ExplainProduct("radish",1)).Contains("bringt Gewinn"),"Erklärung des Gewinns");
+        var total=v.ProductResultOf("radish")!;
+        var run=v.Earnings(Valley.BookWindow+1);
+        Check(total.Revenue==hired+own&&total.Cost==growing&&total.Wage==Valley.ShiftCost&&total.Margin==hired+own-growing-Valley.ShiftCost&&
+            run.Revenue==total.Revenue&&run.Goods==growing&&run.Wage==Valley.ShiftCost&&run.IdleLabour==0&&run.Contribution==total.Margin&&
+            run.Result==total.Margin&&run.Funding==20,"Ergebnis seit Eröffnung");
+        var b=v.Balance();
+        Check(b.Debt==20&&b.Goods==0&&b.Growing==0&&b.Earned==total.Margin&&b.Cash==32+20-five-q.Cost-Valley.ShiftCost+hired+own&&
+            b.Equity==32+funded.Supplies+total.Margin&&b.Unexplained==0,"Bilanz");
+        Audit(v);
+        // The first instalment is due on day 8. Interest is a cost, repayment is not.
+        while(v.F.Day<9){
+            Do(v.Finish());
+            v=Reload(v);
+            Audit(v);
+        }
+        var paid=v.Earnings(Valley.BookWindow+1);
+        Check(v.Balance().Debt==10&&paid.Funding==10&&paid.Interest>0&&paid.Result==total.Margin-paid.Interest&&
+            v.Balance().Earned==paid.Result,"Rate und Zins");
+        Console.WriteLine($"OK KOSTENRECHNUNG KREISLAUF · 32,00 € und 20,00 € Kredit · Saat mit Rabatt {Euro.Show(five)} und Fachmarkt {Euro.Show(q.Cost)} · 3 Beete · Miras Radieschen {Euro.Show(first.Margin,true)}, eigene Verkäufe {Euro.Show(second.Margin,true)} · Ergebnis {Euro.Show(paid.Result,true)} · Zins {Euro.Show(paid.Interest)} · Bilanz ohne Differenz an {v.F.Day} Tagen");
+    }
+
+    // A farm that was saved and loaded on the way keeps exactly the same books as one that kept running,
+    // although supplies and cost centres disappear and return in between.
+    static void Twin(){
+        string Play(bool load){
+            var v=Valley.Create(263);
+            void Load(){if(load)v=ValleyStore.Decode(ValleyStore.Encode(v));}
+            Cell[] beds=[new(0,0),new(-2,0),new(-4,0),new(-6,0)];
+            foreach(var p in beds)Sow(v,p);
+            Check(v.F.Seeds["radish"]==0&&!v.Books.Inputs.ContainsKey("radish"),"Saatvorrat aufgebraucht");
+            Load();
+            Do(v.Buy("compost"));
+            Do(v.Buy("radish"));
+            for(int night=0;night<9&&!v.F.Find(v.At(beds[0])!.Id)!.Ready;night++){
+                Do(v.Finish());
+                foreach(var p in beds)
+                    if(v.F.Find(v.At(p)!.Id) is {Ready:false} bed&&!v.Game.Wet(bed))Work(v,v.Order("water",p));
+            }
+            var lot=Reap(v,beds[0]);
+            Check(!v.Books.Centres.ContainsKey(v.At(beds[0])!.Id),"Kostenstelle des Beets geleert");
+            Load();
+            Sow(v,beds[0]);
+            Work(v,v.Order("feed",beds[0]));
+            Sell(v,lot);
+            Load();
+            Do(v.Finish());
+            Audit(v);
+            return System.Text.Json.JsonSerializer.Serialize(v.S.Books,Data.Json)+Print(v);
+        }
+        string straight=Play(false),loaded=Play(true);
+        Check(straight==loaded,"Zwischenladen verändert das Betriebsbuch");
+        Console.WriteLine("OK KOSTENRECHNUNG ZWILLING · Hof mit drei Ladevorgängen führt Zeichen für Zeichen dasselbe Betriebsbuch wie der durchgespielte Hof · Vorrat und Kostenstelle verschwinden und kehren zurück");
+    }
+
+    public static void Run(){
+        FirstRadish();
+        Twin();
+        Supplies();
+        Adoption(Assets());
+        Labour();
+        Staff();
+        StaffDays();
+        Storage();
+        Kitchen();
+        Eggs();
+        Cycle();
+    }
+}
