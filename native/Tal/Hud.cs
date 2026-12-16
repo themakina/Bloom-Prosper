@@ -173,7 +173,8 @@ public partial class Hud:Control
         if(App.NoteTime>0&&App.Note!=""){
             int top=View.InCloseUp&&ScreenSize.Y<940?116:704;
             Toast(new(421,top,763,54),App.Note,App.NoteFailed);
-        }else if(App.Drawing){SketchStatus();}
+        }else if(StartTip()){}
+        else if(App.Drawing){SketchStatus();}
         else if(App.Panel is not ("land" or "build" or "waterplan")&&(App.Tool!="look"||App.Panel!=""||MissingCare+DueToday>0||F.Tiles.Count==0)){
             string tip=App.Tool switch{
                 "mow"=>"Klick für 1 m²   ·   Fläche ziehen zum Mähen   ·   Schnittgut wird Mulch   ·   Esc",
@@ -213,7 +214,7 @@ public partial class Hud:Control
         }
         if(V.Resting){BeginBlock(CentreOffset);Night();EndBlock();HideUnused();return;}
         if(App.Panel is "" or "context"||InPanel){
-            Marks();DrawSeatAccess();DrawGardenRun();DrawShopPath();FarmHud();MapLegend();
+            Marks();StartMarks();DrawSeatAccess();DrawGardenRun();DrawShopPath();FarmHud();MapLegend();
             float z=HudZoom;
             BeginBlock(new((ScreenSize.X-1600*z)*.5f,ScreenSize.Y-900*z),z);
             Status();PhaseTray();
@@ -263,7 +264,7 @@ public partial class Hud:Control
         FinishPanel();HideUnused();LiveMeter();
         if(App.Panel!=""&&!InPanel&&App.Panel!="context"){BeginBlock(CentreOffset);GuideRibbon();EndBlock();}
         else {GuideRibbon();BulletinCard();ObjectReading();SecondaryNavigation();}
-        HoverTip();DrawCursor();
+        StartPointer();HoverTip();DrawCursor();
     }
 }
 

@@ -23,7 +23,7 @@ Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.
 
 ## Weitere offene Prüfungen
 
-- Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung.
+- Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung. In Entwicklung auf main führt **Weg zeigen** bis zum ersten Verkauf. Ob eine Person ohne Vorwissen damit ohne Stocken zurechtkommt, ist noch nicht beobachtet.
 - Bei mehreren Baustellen den gemeinsamen Vorrat vergleichen und prüfen, ob der Einfluss von Lieferungen und Vorrang auf die Rücklage verständlich ist.
 - Lokales Modell, Hardware und Windows-Start gemäß den [dokumentierten Prüfgrenzen](docs/Weitental2/TESTING.md).
 
