@@ -15,13 +15,23 @@ public partial class WorldView
             float baseY=Rise((float)bed.X,(float)bed.Z);
             if(bed.Kind=="glass"){
                 local=local.Rotated(Vector3.Up,Mathf.DegToRad(bed.Degrees));
-                if(Math.Abs(local.X)>.96f||Math.Abs(local.Z)>.96f){
+                if(Math.Abs(local.X)>1||Math.Abs(local.Z)>1){
                     if(Math.Abs(local.X)<.53f&&local.Z is >1.88f and <2.23f)return baseY+.139f;
                     return Math.Abs(local.X)<2.39f&&Math.Abs(local.Z)<=1.88f?baseY+.278f:terrain;
                 }
                 baseY+=.28f;
             }
-            return Math.Max(terrain,baseY+Crops.Topsoil(local.X,local.Z,Crops.Variant(valley.S.Seed,bed.At)));
+            // At an outer board the boot rests on the board, not in the gap
+            // between the last soil sample and the meadow.
+            var plot=local.Rotated(Vector3.Up,bed.Kind=="glass"?0:Mathf.DegToRad(bed.Degrees));
+            float rim=Math.Max(Math.Abs(plot.X),Math.Abs(plot.Z));
+            if(rim>=.908f){
+                int side=Math.Abs(plot.X)>Math.Abs(plot.Z)?plot.X>0?1:3:plot.Z>0?0:2;
+                float along=side switch{0=>plot.X,1=>-plot.Z,2=>-plot.X,_=>plot.Z};
+                if((Architecture.BedEdges(bed,bedSurface)&(1<<(side*2+(along>0?1:0))))!=0)
+                    terrain=Math.Max(terrain,baseY+.118f*Mathf.SmoothStep(.908f,.961f,rim));
+            }
+            return Math.Max(terrain,baseY+Crops.Topsoil(plot.X,plot.Z,Crops.Variant(valley.S.Seed,bed.At)));
         }
         float P(int a,int b)=>valley.Map.Speed(new(a,b))>1.5?.075f:0;
         float here=P(i,j);

@@ -100,7 +100,20 @@ public partial class Main
         }
         Must(files.Count==55&&files.Count(x=>x.EndsWith("_2k.jpg"))==6&&
             files.Count(x=>x.EndsWith("_4k.jpg"))==1,"Nahmaterialien und Fugen");
+        var plot=new Site(1,"bed",new(0,0),0,0);
+        var sidePlot=new Site(2,"bed",new(2,0),0,0);
+        var garden=sidePlot.Cells().ToDictionary(c=>c,c=>sidePlot);
+        int exposed=Architecture.BedEdges(plot,garden);
+        Must(exposed==243&&Architecture.BedEdges(plot with {Dir=1},garden)==207,
+            "Benachbarte Beete ohne Querbrett");
+        garden.Remove(new(2,1));
+        Must(Architecture.BedEdges(plot,garden)==247,"Versetzte Beete");
         var clean=Crops.Model("",0,false,false,0);
+        Architecture.EdgeBoards(clean,exposed,1);
+        var dimensions=clean.GetNode<MeshInstance3D>("Beetrand").GetAabb();
+        Must(dimensions.Position.X>=-1.0001f&&dimensions.End.X<=1.0001f&&dimensions.Position.Z>=-1.0001f&&
+            dimensions.End.Z<=1.0001f&&dimensions.Size.Y is >.17f and <.26f,"Einfassung im Beet");
+        GD.Print("OK BEETRAND · offene Innenkanten, Versatz und Drehung innerhalb der Beetfläche");
         var rough=Crops.Model("",0,false,true,0);
         Must(clean.GetNode<MeshInstance3D>("Krume").Mesh==rough.GetNode<MeshInstance3D>("Krume").Mesh
             &&rough.HasNode("Beikraut")&&!clean.HasNode("Beikraut"),"Jäten ohne Neuaufbau der Erde");

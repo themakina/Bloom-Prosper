@@ -101,7 +101,7 @@ public static partial class Crops
             float edge=clamp((rim-max(abs(p.x),abs(p.y)))*8.5,0.,1.);
             float ridge=.025*cos((p.x+.012*sin(p.y*6.+form))*14.28);
             float uneven=.009*sin(p.x*31.+p.y*13.+form)+.006*cos(p.y*39.-p.x*9.);
-            return -.012+edge*(.113-ridge+uneven);
+            return mix(max(.049,-.012+edge*(.113-ridge+uneven)),.061,smoothstep(.884,1.,max(abs(p.x),abs(p.y))));
         }
         void vertex(){
             // Rotate all organs around the plant's own root. Neither camera nor

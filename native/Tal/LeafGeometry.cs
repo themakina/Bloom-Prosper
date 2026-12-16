@@ -40,14 +40,14 @@ public static partial class Crops
             // A maturing compound leaf must not gain a different edge pattern
             // when its blade crosses the size threshold. Keep the LOD indices.
             bool compound=segments>=8&&habit is "tomato" or "berry" or "pea" or "bean";
-            bool tiny=!compound&&!(habit=="lettuce"&&segments>=8)&&(reach<.078f||width<.022f);
+            bool tiny=!compound&&!(habit is "lettuce" or "radish"&&segments>=8)&&(reach<.078f||width<.022f);
             bool heart=habit=="lettuce"&&segments>=8;
             bool fan=habit=="pumpkin"&&segments>=8;
             bool rosette=habit=="radish"&&segments>=8;
             int steps=tiny?2:heart||fan||rosette?6:4;
             int stride=steps+1;
             if(!tiny&&(ruffle>.17f||lobed))segments=Math.Max(segments,10);
-            if(heart)segments=segments>=16?24:16;
+            if(heart)segments=segments>=16?32:20;
             int start=positions.Count;
             for(int i=0;i<=segments;i++){
                 float t=i/(float)segments;
@@ -66,9 +66,9 @@ public static partial class Crops
                     if(habit=="berry")shape=Pow(shape,.72f)*(.66f+.72f*t);
                     if(habit=="tomato")shape*=(1.28f-.64f*t)*(.82f-.18f*Cos(6*PI*t));
                     if(habit=="radish"){
-                        float lobes=.69f-.27f*Cos(10*PI*t+.52f*edge);
+                        float lobes=.62f-.33f*Cos(10*PI*t+.52f*edge);
                         float terminal=Math.Clamp((t-.4f)*5,0,1);
-                        float end=(.75f+.41f*t)*Pow(Max(0,Sin(PI*t)),.44f);
+                        float end=(.74f+.46f*t)*Pow(Max(0,Sin(PI*t)),.38f);
                         shape=shape*lobes*(1-terminal)+end*terminal;
                     }
                 }
@@ -80,9 +80,9 @@ public static partial class Crops
                 if(heart){
                     // Use the derivative of the curled midrib as the frame for the
                     // lamina. On an inrolled wrapper the tip faces back into the head.
-                    float extent=reach*t+width*curl*(.887f*Sin(t*PI)-.335f*t*t*t);
+                    float extent=reach*t+width*curl*(.861f*Sin(t*PI)-.224f*t*t*t);
                     float raise=height*t+arch*3.13f*t*(1-t);
-                    float run=reach+width*curl*(.887f*PI*Cos(t*PI)-1.005f*t*t);
+                    float run=reach+width*curl*(.861f*PI*Cos(t*PI)-.672f*t*t);
                     float lift=height+arch*3.13f*(1-2*t);
                     mid=basePoint+d*extent+Up*raise+side*(width*.173f*edge*t*t);
                     along=(d*run+Up*lift).Normalized();
@@ -100,13 +100,13 @@ public static partial class Crops
                     float reachSide=k*span*(1+wing*(teeth+ruffle*(.48f*flutter-.22f))+asymmetry*signed);
                     float twist=tilt+t*tipTwist+edge*.11f*Sin(4*t);
                     float curve=k*(twist+k*curl)+wing*wing*ruffle*flutter*(folded?.86f:.58f);
-                    if(heart)curve=k*twist*.42f+wing*wing*(.18f+.36f*curl+.165f*flutter);
+                    if(heart)curve=k*twist*.51f+wing*wing*(.204f+.29f*curl+.148f*flutter);
                     float bump=wing==0?.038f:wing<1?-.021f:0;
                     var p=mid+side*reachSide+top*(span*(curve+bump));
                     if(heart){
                         float crinkle=Sin(14.3f*t+edge+6*k)*Cos(8.7f*t-k*5+tilt);
                         float ridge=Pow(wing,2)*Sin(37*t+2.35f*edge+k*3);
-                        p+=top*span*(.065f*ridge+.093f*crinkle*wing-.101f*wing*wing*wing*wing);
+                        p+=top*span*(.088f*ridge+.144f*crinkle*wing-.11f*wing*wing*wing*wing);
                         p-=along*(span*(.137f+.153f*curl)*wing*wing);
                         p+=along*span*wing*wing*(.056f*ridge+.031f*crinkle);
                     }

@@ -73,6 +73,64 @@ public static partial class Architecture
         model.AddChild(new MeshInstance3D{Name="Schiebetür",Mesh=slider,Position=new(0,0,1.942f)});
     }
 
+    // A visual low edging follows a continuous cultivated strip. Each bit
+    // represents one metre, so staggered neighbours also leave their common
+    // edge open. The greenhouse contains a separate tray on its raised floor.
+    static readonly Dictionary<(int Edges,int Grain),ArrayMesh> edging=[];
+    internal static int BedEdges(Site bed,Dictionary<Cell,Site> map)
+    {
+        if(bed.Kind=="glass")return 255;
+        int mask=0;
+        for(int side=0;side<4;side++)for(int half=0;half<2;half++){
+            int dx=2*half-1,dz=3;
+            for(int i=0;i<((side-bed.Dir)&3);i++)(dx,dz)=(dz,-dx);
+            var outside=bed.At.Offset((dx+1)/2,(dz+1)/2);
+            if(map.GetValueOrDefault(outside)?.Kind!="bed")mask|=1<<(side*2+half);
+        }
+        return mask;
+    }
+    internal static void EdgeBoards(Node3D bed,int mask,int variant){
+        if(mask==0)return;
+        if(!edging.TryGetValue((mask,variant),out var mesh)){
+            var b=new Builder(317+variant*269);
+            b.BedBoards(mask);
+            edging[(mask,variant)]=mesh=b.Finish();
+        }
+        bed.AddChild(new MeshInstance3D{Mesh=mesh,Name="Beetrand"});
+    }
+
+    sealed partial class Builder
+    {
+        public void BedBoards(int mask){
+            for(int side=0;side<4;side++){
+                int flags=(mask>>(side*2))&3;
+                if(flags==0)continue;
+                Face(0,0,side);
+                bool cornerA=(mask&(2<<(((side+3)&3)*2)))!=0;
+                bool cornerB=(mask&(1<<(((side+1)&3)*2)))!=0;
+                float a=(flags&1)==0?0:cornerA?-.954f:-.999f;
+                float b=(flags&2)==0?0:cornerB?.954f:.999f;
+                var board=Vary(new("9f7652"),.174f);
+                float mid=(a+b)*.5f,h=Rand(.111f,.12f);
+                Box(mid,(h-.044f)*.5f,.973f,b-a,h+.044f,.044f,board);
+                Box(mid,h+.003f,.973f,b-a,.008f,.034f,Tone(board,1.18f));
+                Box(mid,.021f,.996f,b-a,.042f,.002f,Tone(board,.64f));
+                foreach(float x in new[]{a+.069f,b-.069f}){
+                    foreach(float y in new[]{.042f,.089f}){
+                        var pin=new Vector3(x,y,.994f);
+                        Turn(pin,pin+Z*.0035f,.0062f,.0057f,zinc,Coat.Iron,7);
+                    }
+                    float peg=x<a+.12f?a+.036f:b-.036f;
+                    float high=Rand(.143f,.196f);
+                    Box(peg,(high-.035f)*.5f,.924f,.048f,high+.035f,.055f,Tone(board,.84f),Coat.Timber);
+                    Box(peg,high,.924f,.041f,.005f,.048f,Tone(board,1.08f));
+                }
+                if(cornerB&&(flags&2)!=0)
+                    Box(.974f,.047f,.974f,.042f,.19f,.042f,Tone(board,.73f));
+            }
+            Face();
+        }
+    }
     static readonly Vector3 WellTube=new(-.207f,.538f,-.322f);
     static void SightGauge(Node3D model,bool well)
     {

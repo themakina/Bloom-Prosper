@@ -36,10 +36,10 @@ public static partial class Crops
             var side=d.Cross(Up);
             var bend=root+stem*.48f-d*(.024f*s)+side*(Rand(-.026f,.026f)*s);
             var tip=root+stem;
-            Stalk(root,bend,.0053f*s,.0033f*s,new("69972e"));
+            Stalk(root,bend,.0053f*s,.0033f*s,new("7b9d3e"));
             Stalk(bend,tip,.0033f*s,.0016f*s,green);
             float roll=Rand(-.71f,.71f);
-            float fan=Rand(.82f,1.06f)*s;
+            float fan=Rand(.91f,1.19f)*s;
             int pairs=random.Next(5,9);
             for(int i=0;i<pairs;i++){
                 float level=i/(float)(pairs-1);
@@ -51,11 +51,11 @@ public static partial class Crops
                 for(int sign=-1;sign<=1;sign+=2){
                     float t=i<2?.61f+.23f*i:.079f+.77f*(i-2)/(pairs-3);
                     var start=(i<2?root:bend)+axis*(t+sign*.017f);
-                    float length=fan*(.094f-.054f*level)*Rand(.88f,1.06f);
+                    float length=fan*(.112f-.071f*level)*Rand(.88f,1.06f);
                     var pinna=(flank*(sign*(1-.39f*level))+up*(.38f+.52f*level))*length;
-                    Pinna(start,pinna,facing,.0074f*s,green);
+                    Pinna(start,pinna,facing,.0057f*s,green);
                     var fork=start+pinna*.46f+facing*(.0028f*s);
-                    Pinna(fork,pinna*.34f+up*(length*.42f),facing,.0045f*s,green,true);
+                    Pinna(fork,pinna*.34f+up*(length*.42f),facing,.0039f*s,green,true);
                     Pinna(fork,pinna*.38f-up*(length*.24f),facing,.004f*s,green,true);
                     if(level<.87f){
                         var rootlet=start+pinna*.23f+facing*(.0013f*s);

@@ -250,7 +250,7 @@ public partial class WorldView : Node3D
             int rings=orchard==null?0:Math.Clamp((orchard.Days-9)*2/(v.F.Options.Length*3),0,14);
             int cut=orchard==null?-1:v.SincePruning(b.Id);
             if(cut>=6)cut=-1;
-            int mask=LinkMask(b,lanes);
+            int mask=b.Grows?Architecture.BedEdges(b,bedSurface):LinkMask(b,lanes);
             string key=$"{(b.Kind=="hut"?v.Bin==null?0:v.Bin.Ready?3:v.Bin.Running?2:1:0)}:{(b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true)}:{b.Extension}:{b.ExtraRows}:{b.Skew}:{b.Pavers}:{mask}:{(b.Kind is "wood" or "apple" or "pot"?v.F.Season:0)}:{b.Cultivar}:{orchard?.Stage}:{orchard?.Fruit}:{b.At}:{b.Dir}:{bed?.Crop}:{bed?.Density}:{stage}:{bed?.Weed}:{stock}:{(b.Id==sale?.Id?sale.K:"")}";
             if(orchard!=null)key+=$":{rings}:{cut}";
             if(b.Kind=="yard"){
@@ -299,6 +299,7 @@ public partial class WorldView : Node3D
             if(b.Kind is "wood" or "apple")TreeQuality(model);
             if(bed!=null){
                 var crop=Crops.Model(bed.Crop,stage,false,bed.Weed,Crops.Variant(v.S.Seed,b.At),bed.Density);model.AddChild(crop);
+                Architecture.EdgeBoards(crop,mask,Crops.Variant(v.S.Seed,b.At));
                 var soil=crop.GetNode<MeshInstance3D>("Krume");
                 soil.MaterialOverride=Crops.FieldSkin(moisture);
                 topsoils[b.Id]=(soil,moisture,precise);

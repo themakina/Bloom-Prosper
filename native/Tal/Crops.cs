@@ -102,7 +102,8 @@ public static partial class Crops
         float edge=Math.Clamp((rim-Max(Abs(x),Abs(z)))*8.5f,0,1);
         float ridge=.025f*Cos((x+.012f*Sin(z*6+variant))*14.28f);
         float uneven=.009f*Sin(x*31+z*13+variant)+.006f*Cos(z*39-x*9);
-        return -.012f+edge*(.113f-ridge+uneven);
+        float meeting=Mathf.SmoothStep(.884f,1,Max(Abs(x),Abs(z)));
+        return Mathf.Lerp(MathF.Max(.049f,-.012f+edge*(.113f-ridge+uneven)),.061f,meeting);
     }
 
     static StandardMaterial3D Soil(bool wet)
@@ -257,24 +258,24 @@ public static partial class Crops
             var earth = new Color(wet?"f0ebe9":"fffaf1");
             const int count=32, stride=count+1;
             for(int j=0;j<=count;j++)for(int i=0;i<=count;i++){
-                float u=i*1.94f/count-.97f, v=j*1.94f/count-.97f;
+                float u=i*2f/count-1, v=j*2f/count-1;
                 float x=u+Rand(-.012f,.012f)*(i==0||i==count?0:1);
                 float z=v+Rand(-.012f,.012f)*(j==0||j==count?0:1);
                 var p=SoilPoint(x,z);
                 float pocket=Occlusion(x,z,across,deep);
-                p.Y-=pocket*.022f;
+                p.Y-=pocket*(.016f-.005f*pocket)*(1-Mathf.SmoothStep(.83f,1,Max(Abs(x),Abs(z))));
                 V n=new V(Height(x-.03f,z)-Height(x+.03f,z),.063f,Height(x,z-.03f)-Height(x,z+.03f)).Normalized();
                 float rim=Math.Clamp((Max(Abs(x),Abs(z))-.80f)*6.25f,0,1);
                 var edge=earth.Lerp(new Color("bdaf83"),rim*(.6f+.28f*Sin(31*x-18*z)));
-                int a=Add(p,n,Tint(edge,Rand(.94f,1.04f)*(.76f+p.Y*2.05f)*(1-.49f*pocket)));
+                int a=Add(p,n,Tint(edge,Rand(.94f,1.04f)*(.76f+p.Y*2.05f)*(1-.55f*pocket)));
                 if(i>0&&j>0)Quad(a,a-1,a-1-stride,a-stride,true,false);
                 if(i>=2&&j>=2&&i%2==0&&j%2==0)Quad(a,a-2,a-2-2*stride,a-2*stride,false,true);
             }
             // The roots of each stone or piece of litter sample the actual
             // triangulated soil including planting hollows and vertex jitter.
             V Surface(float x,float z){
-                int column=Math.Clamp((int)((x+.97f)*count/1.94f),1,count-2);
-                int row=Math.Clamp((int)((z+.97f)*count/1.94f),1,count-2);
+                int column=Math.Clamp((int)((x+1)*count*.5f),1,count-2);
+                int row=Math.Clamp((int)((z+1)*count*.5f),1,count-2);
                 for(int j=row-1;j<=row+1;j++)for(int i=column-1;i<=column+1;i++){
                     int k=j*stride+i;
                     var a=positions[k];
@@ -313,6 +314,32 @@ public static partial class Crops
                     int a=start+2*j,b=start+2*((j+1)%countSides);
                     Quad(a,b,b+1,a+1,true,false);
                     Face(a+1,b+1,peak,true,false);
+                }
+            }
+            // Smaller loose crumbs are grouped near stone pockets and furrow breaks.
+            // One mesh contains both the near scatter and the clear distant ridges.
+            for(int j=0;j<93;j++){
+                float sx=Rand(-.914f,.914f),sz=Rand(-.914f,.914f);
+                int nearby=random.Next(2,7);
+                for(int i=0;i<nearby;i++){
+                    var centre=Surface(sx+Rand(-.052f,.052f),sz+Rand(-.052f,.052f));
+                    float r=Rand(.0024f,.014f),length=Rand(.56f,1.96f);
+                    var x=Dir(Rand(0,Tau));var z=x.Cross(Up);
+                    var dust=earth.Lerp(new("9a886a"),Rand(.07f,.45f));
+                    bool grit=Rand(0,1)<.27f;
+                    if(grit)dust=new Color("5b5146").Lerp(new("baa684"),Rand(.02f,.86f));
+                    var tint=Tint(dust,Rand(.71f,1.11f));
+                    float layer=grit?.48f:1;
+                    int first=positions.Count;
+                    for(int k=0;k<4;k++){
+                        float a=k*Tau/4;
+                        var side=x*(length*Cos(a))+z*Sin(a);
+                        var at=centre+side*r;
+                        var p=Surface(at.X,at.Z);
+                        Add(p-Up*.0018f,(side+Up*.44f).Normalized(),new Color(Tint(tint,.61f),layer));
+                    }
+                    Add(centre+Up*(r*Rand(.56f,.92f)),Up,new Color(tint,layer));
+                    for(int k=0;k<4;k++)Face(first+k,first+(k+1)%4,first+4,true,false);
                 }
             }
             for(int i=0;i<32;i++){
@@ -544,19 +571,19 @@ public static partial class Crops
         V Shoulder(V p,float s,float angle,bool carrot,int stage)
         {
             float fullness=Rand(.87f,1.08f),rib=Rand(.029f,.083f),narrow=Rand(.83f,1);
-            float emerge=Rand(.81f,1.15f);
+            float emerge=Rand(.79f,1.12f);
             var body=carrot?new Color("d86d22").Lerp(new("ea9134"),Rand(0,1)):
                 new Color("97222e").Lerp(new("da233b"),Rand(.07f,.88f));
             var bud=carrot?body.Lerp(new("77823a"),Rand(.18f,.71f)):new Color("d9655c");
             if(stage==2)return p+Up*.023f;
             float radius=(carrot?.039f:.057f)*s*fullness*(stage==3?.76f:1);
             float depth=(carrot?.115f:.073f)*s;
-            float exposed=radius*emerge*(carrot?.68f:1.04f);
+            float exposed=radius*emerge*(carrot?.58f:.91f);
             var x=Dir(angle);
             var z=x.Cross(Up);
             // The root sits in the planting hollow. Even a small young
             // carrot still needs its green collar above the surrounding soil.
-            var centre=p+Up*Max((carrot?.017f:.001f)/riseScale,.046f/riseScale-exposed);
+            var centre=p+Up*Max((carrot?.011f:-.006f)/riseScale,.043f/riseScale-exposed);
             ReadOnlySpan<float> profile=carrot?[.43f,.68f,.9f,.99f,1,.92f,.67f,.32f,0]:
                 [.085f,.38f,.76f,.91f,1,.93f,.73f,.37f,0];
             float HeightAt(int row)=>row<=4?depth*(row*.25f-1):exposed*Sin((row-4)*PI/8);
@@ -590,8 +617,8 @@ public static partial class Crops
         void Roots(V p,float s,float angle,bool carrot,int stage)
         {
             p=Shoulder(p,s,angle,carrot,stage);
-            int shoots=carrot?random.Next(6,9):random.Next(7,11);
-            float spread=Rand(.82f,1.14f),erect=Rand(.84f,1.1f);
+            int shoots=carrot?random.Next(7,10):random.Next(8,12);
+            float spread=Rand(.86f,1.21f),erect=Rand(.83f,1.09f);
             float petiole=Rand(0,1);
             // Outer leaves emerge first. A new stage adds inner shoots without
             // changing the compass bearing or curvature of the established ones.
@@ -600,9 +627,9 @@ public static partial class Crops
                 float age=i/(float)(shoots-1);
                 var d=Dir(angle+Step*i+Rand(-.19f,.19f));
                 float h=(carrot?Rand(.294f,.437f):Rand(.187f,.291f))*s*erect;
-                float reach=s*spread*Rand(.108f,.154f)*(1-.74f*age);
+                float reach=s*spread*(carrot?Rand(.148f,.217f):Rand(.109f,.17f))*(1-.74f*age);
                 var stem=d*reach+Up*(h*(.69f+.47f*age));
-                var c=Tint(carrot?new("679434"):new("518c32"),Rand(.88f,1.09f));
+                var c=Tint(carrot?new("709337"):new("478230"),Rand(.88f,1.09f));
                 c=c.Lerp(new Color("a4be54"),age*.29f);
                 int first=positions.Count;
                 if(carrot)CarrotFrond(p,stem,d,s,c);
@@ -612,8 +639,8 @@ public static partial class Crops
                     var blush=new Color("a9af54").Lerp(new("a04c51"),petiole*(1-age*.66f));
                     Stalk(p,middle,.0058f*s,.0046f*s,blush);
                     Stalk(middle,tip,.0046f*s,.0033f*s,blush.Lerp(c,.68f));
-                    Leaf(tip,d,s*(.145f-.077f*age),s*Rand(.055f,.078f),h*(.31f+.38f*age),
-                         (.061f-.029f*age)*s,Rand(-.22f,.19f),c,.12f,16);
+                    Leaf(tip,d,s*(.164f-.086f*age),s*Rand(.064f,.084f),h*(.314f+.393f*age),
+                         (.051f-.023f*age)*s,Rand(-.25f,.21f),c,.129f,24);
                 }
                 Hinge(first,p,d,(carrot?.322f:.371f)-.151f*age);
             }
@@ -622,22 +649,28 @@ public static partial class Crops
         {
             // The outside leaves spread while the youngest leaves close over the heart.
             int wrappers=random.Next(6,10), head=random.Next(9,14);
-            float cup=Rand(.68f,1.14f),rim=Rand(.82f,1.16f),turn=Step+Rand(-.11f,.11f);
+            float cup=Rand(.69f,1.22f),rim=Rand(.79f,1.24f),turn=Step+Rand(-.138f,.138f);
+            float rimFlush=Math.Clamp((.98f-rim)*5.45f,0,.79f);
             float close=stage==2?.18f:stage==3?.62f:1;
-            var shade=new Color("41771f").Lerp(new("76a437"),Rand(0,1));
+            var shade=new Color("38732c").Lerp(new("6a9832"),Rand(0,1));
             int grown=wrappers+(int)(head*(.47f+.53f*close));
             Stalk(p,p+Up*.129f*s,.023f*s,.015f*s,new("abcd66"));
             for(int i=0;i<grown;i++){
                 float t=Math.Clamp((i-wrappers+2f)/(head+1),0,1);
                 var d=Dir(angle+i*turn+Rand(-.14f,.14f));
                 float fold=t*close, spread=Rand(.89f,1.09f);
-                var color=shade.Lerp(new("b9d23f"),Math.Clamp(.128f*i/wrappers+.59f*t,0,1));
-                var from=p+Up*s*(.029f+.043f*t)+d*(.012f*s*t);
-                float rise=i<wrappers?Rand(.049f,.119f):.128f+.074f*cup*t;
+                var color=shade.Lerp(new("b4cb3e"),Math.Clamp(.128f*i/wrappers+.59f*t,0,1));
+                var from=p+Up*s*(.028f+.052f*t)+d*(.019f*s*t);
+                float rise=i<wrappers?Rand(.071f,.146f):.141f+.084f*cup*t;
                 int start=positions.Count;
                 Leaf(from,d,s*spread*(.211f-.049f*t-.115f*fold),
                     (.119f-.048f*t)*s*spread,s*rise,s*(.073f+.034f*fold),
-                    .26f+.51f*t*cup,Tint(color,Rand(.91f,1.065f)),.195f*rim,18);
+                    .25f+.57f*t*cup,Tint(color,Rand(.91f,1.065f)),.197f*rim,18);
+                if(rimFlush>0)for(int k=start;k<positions.Count;k++){
+                    var at=bladeCoordinates[k];
+                    float red=rimFlush*(1-.85f*t)*Mathf.SmoothStep(.49f,1,at.Y+.27f*Abs(at.X));
+                    colors[k]=colors[k].Lerp(new("893834"),red);
+                }
                 Hinge(start,from,d,.079f+.11f*(1-t)*cup);
             }
             if(stage>=3){
