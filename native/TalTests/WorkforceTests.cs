@@ -740,9 +740,84 @@ static class WorkforceTests
         Console.WriteLine("OK PERSONAL Stallwoche · "+loaded.facts+" · Verlauf mit und ohne Laden gleich");
     }
 
+    // An older staff book takes the stable on with the first step of the clock. Missing feed is said once a day.
+    // Two stables share the grain and nothing is promised twice. The owner's own stable order changes hands.
+    static void StableRules(){
+        var (v,coop)=Stable();
+        Accept(v.Engage("selma",Contract.Aushilfe));Accept(v.Engage("kalle",Contract.Aushilfe));
+        int stable=Valley.StaffTools.Skip(6).Sum(tool=>1<<Array.IndexOf(Valley.StaffTools,tool));
+        foreach(var w in v.Crew)w.Duties&=~stable;
+        v.S.Staff!.Rules=0;
+        var old=ValleyStore.Encode(v);
+        v=ValleyStore.Decode(old);
+        Check(ValleyStore.Encode(v).SequenceEqual(old)&&v.S.Staff!.Rules==0&&v.Crew.All(w=>(w.Duties&stable)==0),"Älteres Personalbuch lädt unverändert");
+        v.Advance(.05);
+        var selma=v.Employee("selma")!;var kalle=v.Employee("kalle")!;
+        Check(v.S.Staff!.Rules==Valley.StaffRules&&(selma.Duties&stable)==stable&&Duty(kalle,"hen_care")==0&&Duty(kalle,"hen_feed")==1&&
+            v.Notices.Count(n=>n.Text.StartsWith("Angestellte mit Tierpflege versorgen jetzt auch den Hühnerstall."))==1,"Stallaufgaben nach dem ersten Schritt");
+        Accept(v.SetDuties("kalle",kalle.Duties&~(1<<Array.IndexOf(Valley.StaffTools,"hen_feed")),true));
+        v=Reload(v);v.Advance(.05);
+        Check(Duty(v.Employee("kalle")!,"hen_feed")==0&&v.Notices.Count(n=>n.Text.StartsWith("Angestellte mit Tierpflege"))==1,"Abgeschaltete Aufgabe bleibt aus");
+        var damaged=Reload(v);damaged.S.Staff!.Rules=Valley.StaffRules+1;
+        try{ValleyStore.Encode(damaged);Check(false,"Unbekannter Regelstand angenommen");}catch(InvalidDataException){}
+        // Not enough grain: Selma does the rest of the round and says it once. Bought feed is taken at once.
+        v.F.Items["wheat"]=1;v.F.Money+=50;
+        Accept(v.BookShift("selma",v.F.Day,v.F.Minutes>=480?(int)Math.Ceiling(v.F.Minutes/5)*5:480,240));
+        selma=v.Employee("selma")!;
+        var flock=v.S.Flocks.Single();
+        Until(v,()=>selma.OnDuty&&flock.Water==flock.Need&&flock.Cared&&selma.Load==null&&selma.Body.Jobs.Count==0&&selma.Body.Next==null,"Stallrunde ohne Futter");
+        v.Advance(30);
+        string shortText="Für den Hühnerstall fehlt Hühnerfutter. Das Personal kann erst füttern, wenn du nachgekauft hast.";
+        var warned=v.NewStaffWarnings();
+        Check(flock.Feed==0&&v.F.Items["wheat"]==1&&warned.Count(n=>n.Text==shortText)==1&&v.Notices.Single(n=>n.Text==shortText) is {Count:1,Site:var site}&&site==coop&&
+            !v.OpenStaffTasks().Any(t=>t.Tool=="hen_feed")&&v.NewStaffWarnings().Count==0,"Fehlendes Futter einmal gemeldet");
+        v.FlushNotes();v=Reload(v);v.BeginObserving();
+        selma=v.Employee("selma")!;flock=v.S.Flocks.Single();
+        v.Advance(30);
+        Check(v.Notices.Single(n=>n.Text==shortText).Count==1&&v.NewStaffWarnings().Count==0,"Nach dem Laden keine zweite Meldung");
+        Accept(v.Game.Buy("wheat",5));
+        Until(v,()=>flock.Feed==flock.Need,"Fütterung nach dem Kauf");
+        Check(v.F.Items["wheat"]==4&&v.Notices.Single(n=>n.Text==shortText).Count==1,"Gekauftes Futter genutzt");
+        // A second stable with one hen. Kalle has promised the last two portions to the first one.
+        Accept(v.SendHome("selma"));
+        Until(v,()=>!selma.OnDuty,"Schichtende");
+        Check(v.Build("coop",new(4,1)).Ok,"Zweiter Stall");
+        int second=v.S.Flocks.Single(f=>f.Id!=coop).Id;
+        Accept(v.Poultry(second,"hen"));Drain(v);
+        v=Night(v);
+        kalle=v.Employee("kalle")!;selma=v.Employee("selma")!;
+        v.F.Items["wheat"]=2;
+        Accept(v.SetDuties("kalle",kalle.Duties|stable&~(1<<Array.IndexOf(Valley.StaffTools,"hen_care")),false));
+        Accept(v.SetDuties("selma",selma.Duties,false));
+        Accept(v.BookShift("kalle",v.F.Day,480,180));Accept(v.BookShift("selma",v.F.Day,480,180));
+        Until(v,()=>kalle.OnDuty&&selma.OnDuty,"Schichtbeginn zu zweit");
+        var first=v.S.Flocks.Single(f=>f.Id==coop);var other=v.S.Flocks.Single(f=>f.Id==second);
+        Check(first is {Need:2,Feed:0}&&other is {Need:1,Feed:0}&&v.OpenStaffTasks().Count(t=>t.Tool=="hen_feed")==2,"Zwei hungrige Ställe");
+        Accept(v.AssignStaff("kalle","hen_feed",coop));
+        var refused=v.QuoteStaff("selma","hen_feed",second);
+        var mine=v.Poultry(second,"feed");
+        Check(refused is {Ok:false,Code:"fodder"}&&!mine.Ok&&mine.Message.StartsWith("Das letzte Hühnerfutter ist für das Personal vorgemerkt.")&&v.Player.Jobs.Count==0,
+            "Futter nicht doppelt versprochen · "+refused.Reason+" · "+mine.Message);
+        Until(v,()=>first.Feed==2,"Fütterung im ersten Stall");
+        Check(v.F.Items["wheat"]==0&&other.Feed==0,"Futter einmal verbraucht");
+        // The owner's own order changes hands as it was placed. Grooming stays where the level is missing.
+        Accept(v.Game.Buy("wheat",2));
+        Accept(v.Poultry(second,"feed"));
+        var planned=v.Player.Jobs.ToList();
+        var passed=v.HandOver("selma");
+        Check(passed.Ok&&passed.Message=="1 Auftrag an Selma Aydin übergeben"&&v.Player.Jobs.Count==0&&selma.Body.Jobs.SequenceEqual(planned),"Eigener Stallauftrag übergeben · "+passed.Message);
+        v=Reload(v);
+        Until(v,()=>v.S.Flocks.Single(f=>f.Id==second).Feed==1,"Übergebene Fütterung");
+        Accept(v.Poultry(coop,"care"));
+        var kept=v.HandOver("kalle");
+        Check(!kept.Ok&&kept.Message.StartsWith("Hühner pflegen verlangt Tierpflege Stufe 2")&&v.Player.Jobs.Single().Tool=="hen_care","Pflege bleibt beim Besitzer · "+kept.Message);
+        Drain(v);
+        Check(v.F.Items["wheat"]==1&&OneWageADay(v),"Futter und Lohn je einmal");
+        EnterpriseTests.Audit(v,StablePaidIn+50);
+        Console.WriteLine("OK PERSONAL Stallregeln · älteres Personalbuch übernimmt die Stallarbeit beim ersten Schritt, fehlendes Futter einmal gemeldet und nach dem Kauf genutzt, zwei Ställe ohne doppelt versprochenes Futter, eigener Stallauftrag übergeben, Pflege bleibt ohne Stufe 2 beim Besitzer");
+    }
+
     public static void Run(){
-        StableWeek();
-        StableRound();
         FirstShift();
         HarvestRun();
         ShiftChange();
@@ -752,5 +827,8 @@ static class WorkforceTests
         TwoWeeks();
         SeedBeds();
         Guidance();
+        StableRound();
+        StableWeek();
+        StableRules();
     }
 }

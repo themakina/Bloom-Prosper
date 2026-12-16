@@ -29,7 +29,7 @@ public partial class Hud
     static string Hours(int minutes)=>minutes%60==0?$"{minutes/60} Std.":$"{minutes/60}:{minutes%60:00} Std.";
     static string StaffShort(string code)=>code switch{
         "task"=>"erledigt","skill"=>"Stufe fehlt","duty"=>"nicht im Dienst","taken"=>"vergeben","can"=>"Kanne belegt",
-        "compost"=>"kein Kompost","load"=>"Kiste voll","store"=>"Lager voll","path"=>"kein Weg","time"=>"Zeit reicht nicht",_=>"nicht möglich"};
+        "compost"=>"kein Kompost","fodder"=>"Futter vorgemerkt","load"=>"Kiste voll","store"=>"Lager voll","path"=>"kein Weg","time"=>"Zeit reicht nicht",_=>"nicht möglich"};
     static string StaffCellText(StaffTask task,StaffQuote q,Worker who)=>task.Holder==who.Name?"eingeteilt":
         q.Ok?$"{Valley.Clock((int)q.Start)}–{Valley.Clock((int)Math.Ceiling(q.End))} · {Euro.Show(q.Cost)}":StaffShort(q.Code);
     // What the task table shows for one person and one job. Read by the client probe.
@@ -150,7 +150,7 @@ public partial class Hud
             Sign("people",987,330,84,Green);
             T("Noch niemand eingestellt",561,420,853,30,Ink,true,true);
             T("Sechs Menschen aus dem Tal haben sich beworben.",561,466,853,19,Green,true);
-            T("Angestellte gießen, jäten, düngen und ernten selbstständig, solange sie im Dienst sind.",561,499,853,17,Fade,true);
+            T("Angestellte gießen, jäten, düngen, ernten und versorgen den Hühnerstall selbstständig, solange sie im Dienst sind.",561,499,853,17,Fade,true);
             Button(820,560,335,54,"Bewerbungen ansehen",()=>staffTab=2,true,control:"Bewerbungen ansehen");
             return;
         }
@@ -178,7 +178,7 @@ public partial class Hud
             int level=Valley.Level(w,field),goal=Valley.PracticeGoal(level),y=382+31*i;
             T(Valley.FieldName(field)+(w.Focus==field?"   ★":""),546,y,176,16,Ink);
             Meter(726,y-3,96,level/5.0,w.Focus==field?Ochre:Green);
-            T(!Valley.FieldInUse(field)?"ohne Einsatz":Valley.LevelNames[level]+(goal>0&&level>0?$"   ·   {w.Practice.GetValueOrDefault(field)}/{goal}":""),830,y,145,15,Fade,right:true);
+            T(Valley.LevelNames[level]+(goal>0&&level>0?$"   ·   {w.Practice.GetValueOrDefault(field)}/{goal}":""),830,y,145,15,Fade,right:true);
         }
         T("Motivation",546,516,176,16,Ink);Meter(726,513,96,w.Mood/100.0,w.Mood<30?Rust:Green);T(w.Mood+" %",830,516,145,15,Fade,right:true);
         T("Zufriedenheit",546,547,176,16,Ink);Meter(726,544,96,w.Content/100.0,w.Content<30?Rust:Green);T(w.Content+" %",830,547,145,15,Fade,right:true);
@@ -255,46 +255,47 @@ public partial class Hud
         T("Aufgaben",1000,428,220,22,Ink,false,true);
         SwitchButton(1227,408,218,38,w.Auto?"Arbeitet selbstständig":"Wartet auf Zuteilung",()=>App.Act(V.SetDuties(key,w.Duties,!w.Auto),true),w.Auto,size:15,control:"Selbstständig",
             advice:"Selbstständig: übernimmt im Dienst die nächste passende, freie Arbeit. Sonst wartet die Person auf deine Zuteilung unter Aufgaben.");
+        // Garden and orchard in the first two rows, the stable below.
         for(int i=0;i<Valley.StaffTools.Length;i++){
             string tool=Valley.StaffTools[i];
             var (field,level)=Valley.Demand(tool);
             int bit=1<<i;
-            ToggleButton(1000+150*(i%3),456+42*(i/3),145,36,Valley.Label(tool),()=>App.Act(V.SetDuties(key,w.Duties^bit,w.Auto),true),
+            ToggleButton(1000+150*(i%3),452+34*(i/3),145,31,Valley.Label(tool),()=>App.Act(V.SetDuties(key,w.Duties^bit,w.Auto),true),
                 blocked:Valley.Level(w,field)>=level?null:$"{Valley.Label(tool)} verlangt {Valley.FieldName(field)} Stufe {level} ({Valley.LevelNames[level]}). {FirstName(w)} hat Stufe {Valley.Level(w,field)}. Eine Fortbildung hilft.",
                 on:(w.Duties&bit)!=0&&Valley.Level(w,field)>=level,size:15,control:"Aufgabe "+tool);
         }
         int held=w.Body.Jobs.Count(j=>Valley.StaffTools.Contains(j.Tool));
-        Button(1000,546,218,40,held>0?$"{held} {(held==1?"Auftrag":"Aufträge")} stoppen":"Aufträge stoppen",()=>App.Act(V.StopStaff(key),true),
+        Button(1000,593,218,36,held>0?$"{held} {(held==1?"Auftrag":"Aufträge")} stoppen":"Aufträge stoppen",()=>App.Act(V.StopStaff(key),true),
             blocked:held>0?null:"Keine offenen Aufträge.",size:15,control:"Aufträge stoppen",advice:"Gibt Gießkanne und Schubkarre sofort frei. Ernte in der Kiste wird noch eingelagert.");
         int mine=V.Player.Jobs.Count(j=>Valley.StaffTools.Contains(j.Tool));
-        Button(1227,546,218,40,"Meine Aufträge übergeben",()=>App.Act(V.HandOver(key),true),
+        Button(1227,593,218,36,"Meine Aufträge übergeben",()=>App.Act(V.HandOver(key),true),
             blocked:!w.OnDuty?$"{FirstName(w)} ist nicht im Dienst.":mine==0?"In deiner Auftragsliste steht keine Arbeit, die Personal übernehmen kann.":null,size:15,control:"Aufträge übergeben",
             advice:"Passende Aufträge aus deinem Arbeitsplan wechseln unverändert. Die Gießkanne wechselt nur für alle Gießaufträge zusammen.");
 
         // Wage, training and the end of the contract.
-        T("Lohn und Entwicklung",1000,614,445,22,Ink,false,true);
-        Button(1000,632,218,38,$"Lohn + {Euro.Show(Valley.RaiseStep)}",()=>App.Act(V.GiveRaise(key),true),
+        T("Lohn und Entwicklung",1000,650,445,22,Ink,false,true);
+        Button(1000,664,218,36,$"Lohn + {Euro.Show(Valley.RaiseStep)}",()=>App.Act(V.GiveRaise(key),true),
             blocked:w.Rate+Valley.RaiseStep<=Valley.RateCeiling?null:"Mehr Lohn ist in diesem Tal nicht üblich.",size:15,control:"Lohn erhöhen",
             advice:"Gilt dauerhaft je Stunde. Zufriedenheit +8, Motivation +5.");
         bool rewarded=V.Payroll.Any(p=>p.Day==F.Day&&p.Who==key&&p.Kind=="Prämie");
-        Button(1227,632,218,38,$"Prämie   ·   {Euro.Show(Valley.BonusAmount)}",()=>App.Act(V.PayBonus(key),true),
+        Button(1227,664,218,36,$"Prämie   ·   {Euro.Show(Valley.BonusAmount)}",()=>App.Act(V.PayBonus(key),true),
             blocked:rewarded?$"{w.Name} hat heute schon eine Prämie erhalten.":F.Money<Valley.BonusAmount?$"Es fehlen {Euro.Show(Valley.BonusAmount-F.Money)}.":null,size:15,control:"Prämie zahlen",
             advice:"Einmal am Tag. Motivation +15, das Arbeitstempo steigt mit der Motivation.");
         var fields=Valley.StaffFields;
         int at=Math.Max(0,Array.IndexOf(fields,courseField));
-        Choice("staff-course",1000,678,445,fields.Select(f=>Valley.Level(w,f)>=5?$"{Valley.FieldName(f)}   ·   meisterlich":
+        Choice("staff-course",1000,706,445,fields.Select(f=>Valley.Level(w,f)>=5?$"{Valley.FieldName(f)}   ·   meisterlich":
             $"{Valley.FieldName(f)}   ·   Kurs zu Stufe {Valley.Level(w,f)+1}   ·   {Euro.Show(Valley.CourseFee(Valley.Level(w,f)+1))}").ToArray(),at,
             n=>courseField=fields[n],"Fach für Fortbildung und Spezialisierung wählen.");
         string study=V.CourseBlock(key,courseField);
         int target=Valley.Level(w,courseField)+1;
-        Button(1000,724,143,38,"Fortbilden",()=>App.Act(V.StartCourse(key,courseField),true),
+        Button(1000,749,143,36,"Fortbilden",()=>App.Act(V.StartCourse(key,courseField),true),
             blocked:study==""?null:study,size:15,control:"Fortbildung buchen",
             advice:target<=5?$"{Valley.FieldName(courseField)} bis Stufe {target} ({Valley.LevelNames[target]}) für {Euro.Show(Valley.CourseFee(target))}. {Valley.CourseDays(target,card.Trait)} {(Valley.CourseDays(target,card.Trait)==1?"Tag":"Tage")} nach heute abwesend. Danach steigt die Lohnerwartung um 0,15 €.":null);
-        Button(1151,724,143,38,"Spezialisieren",()=>App.Act(V.Specialise(key,courseField),true),
-            blocked:!Valley.FieldInUse(courseField)?study:w.Focus==courseField?$"{w.Name} ist bereits auf {Valley.FieldName(courseField)} spezialisiert.":
+        Button(1151,749,143,36,"Spezialisieren",()=>App.Act(V.Specialise(key,courseField),true),
+            blocked:w.Focus==courseField?$"{w.Name} ist bereits auf {Valley.FieldName(courseField)} spezialisiert.":
                 Valley.Level(w,courseField)<3?$"Eine Spezialisierung verlangt Stufe 3 (erfahren) in {Valley.FieldName(courseField)}.":null,size:15,control:"Spezialisieren",
             advice:$"20 % schneller in {Valley.FieldName(courseField)}. Der Stundenlohn steigt einmalig um {Euro.Show(Valley.FocusPremium)}.");
-        RiskButton(1302,724,143,38,"Kündigen",()=>dismissing=true,size:15,control:"Kündigen",
+        RiskButton(1302,749,143,36,"Kündigen",()=>dismissing=true,size:15,control:"Kündigen",
             advice:V.Severance(w)>0?$"Abfindung {Euro.Show(V.Severance(w))}. Du bestätigst im nächsten Schritt.":"Aushilfen gehen ohne weitere Kosten. Du bestätigst im nächsten Schritt.");
     }
 
@@ -313,7 +314,7 @@ public partial class Hud
         if(open.Count==0){
             Box(530,194,915,486,Leaf,18);
             T("Keine offene Hofarbeit",561,400,853,28,Ink,true,true);
-            T("Gießen, Jäten, Düngen und Ernten erscheinen hier, sobald ein Beet oder Baum sie braucht.",561,444,853,17,Fade,true);
+            T("Gießen, Jäten, Düngen, Ernten und die Stallarbeit erscheinen hier, sobald ein Beet, ein Baum oder ein Stall sie braucht.",561,444,853,17,Fade,true);
         }
         int y=194,n=0;
         foreach(var (task,quotes) in taskRows){
@@ -323,7 +324,8 @@ public partial class Hud
             T((task.Units>0?$"{task.Units} Stück   ·   ":"")+(task.Holder=="Du"?"von dir eingeplant":task.Holder!=""?"vom Personal übernommen":
                 !task.Wanted?task.Kept+"   ·   zuteilbar":crew.Any(w=>w.Auto)?"Personal übernimmt selbstständig":"wartet auf Zuteilung"),546,y+37,246,14,Fade);
             if(task.Holder!="")T(task.Holder=="Du"?"bei dir":"bei "+task.Holder.Split(' ')[0],800,y+25,124,15,Green);
-            else if(site!=null)Button(800,y+7,120,36,"Selbst",()=>App.Act(V.Order(task.Tool switch{"pick"=>"harvest","roots"=>"water",_=>task.Tool},site.At),true),
+            else if(site!=null)Button(800,y+7,120,36,"Selbst",()=>App.Act(task.Tool.StartsWith("hen_",StringComparison.Ordinal)?V.Poultry(site.Id,task.Tool[4..]):
+                    V.Order(task.Tool switch{"pick"=>"harvest","roots"=>"water",_=>task.Tool},site.At),true),
                 size:15,control:$"Selbst {task.Tool} {task.Site}",advice:"Plant die Arbeit für deine eigene Figur ein.");
             for(int c=0;c<crew.Count&&c<quotes.Length;c++){
                 var q=quotes[c];var who=crew[c];
@@ -363,14 +365,12 @@ public partial class Hud
         var card=all.First(a=>a.Key==hireKey);
         T(card.Name,1000,188,445,27,Ink,false,true);
         T($"{card.Trade}   ·   Lohnwunsch {Euro.Show(card.Rate)} je Stunde",1000,218,445,16,Fade);
-        // An applicant whose best subject has no work for employees yet says so before the contract.
-        string best=Valley.StaffFields[Array.IndexOf(card.Skills,card.Skills.Max())];
-        Paragraph(card.Story+(Valley.FieldInUse(best)?"":$" {Valley.FieldName(best)} übernehmen Angestellte noch nicht."),1000,250,440,Ink,3,16,22);
+        Paragraph(card.Story,1000,250,440,Ink,3,16,22);
         for(int i=0;i<Valley.StaffFields.Length;i++){
             int y=336+29*i,level=card.Skills[i];
             T(Valley.FieldName(Valley.StaffFields[i]),1000,y,190,16,Ink);
             Meter(1194,y-3,110,level/5.0,Green);
-            T(Valley.FieldInUse(Valley.StaffFields[i])?Valley.LevelNames[level]:"ohne Einsatz",1312,y,133,15,Fade,right:true);
+            T(Valley.LevelNames[level],1312,y,133,15,Fade,right:true);
         }
         T(Applicant.TraitName(card.Trait),1000,464,445,17,Ink,false,true);
         T(Applicant.TraitEffect(card.Trait),1000,488,445,15,Fade);

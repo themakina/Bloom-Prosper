@@ -48,8 +48,6 @@ public sealed partial class Valley
     public static int StaffHand(Worker w)=>w.Card.Trait=="kraeftig"?8:HandLimit;
     // The barrow is the farm's vehicle. It takes a first level in trade and transport.
     public static bool MayWheel(Worker w)=>Level(w,"trade")>=1;
-    // Fields with work for employees.
-    public static bool FieldInUse(string field)=>field=="trade"||StaffTools.Any(t=>Demand(t).Field==field);
     public int StaffLimit(Worker w)=>w.Wheel?BarrowLimit:StaffHand(w);
     public int LoadUnits(Worker w)=>w.Load==null?0:S.Lots.Where(l=>w.Load.Contains(l.Id)).Sum(l=>l.N);
     IEnumerable<Cell> CrewCells()=>S.Staff==null?[]:S.Staff.Crew.Where(w=>w.OnDuty)
@@ -129,7 +127,7 @@ public sealed partial class Valley
     static bool SameWork(TaskOrder j,string tool,int site)=>j.Id==site&&(CoopJob(tool)||CoopJob(j.Tool)?j.Tool==tool:j.Tool!="walk");
     string Claimant(string tool,int site){
         if(Player.Jobs.Any(j=>SameWork(j,tool,site)))return "Du";
-        return S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>StaffTools.Contains(j.Tool)&&SameWork(j,tool,site)))?.Name??"";
+        return StaffHolder(tool,site)?.Name??"";
     }
     public IReadOnlyList<StaffTask> OpenStaffTasks(){
         List<StaffTask> list=[];
@@ -143,6 +141,11 @@ public sealed partial class Valley
         return list;
     }
 
+    // Why the owner cannot take this work at this place right now because of the staff. Null while nothing stands in the way.
+    public string? StaffBlock(string tool,int site)=>StaffClaim(tool,By(site),Player.Jobs);
+    // Who of the staff holds this piece of work.
+    public Worker? StaffHolder(string tool,int site)=>
+        S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>StaffTools.Contains(j.Tool)&&SameWork(j,tool,site)));
     // One actor per bed or tree, one user of the watering can, and no bag of compost promised twice.
     string? StaffClaim(string tool,Site? obj,List<TaskOrder> jobs){
         if(S.Staff is not {} book||tool=="walk")return null;
