@@ -323,6 +323,13 @@ public partial class Main
             yield break;
         }
         if(OS.GetCmdlineUserArgs().Contains("--tal-regen")){
+            // The dummy driver reports a square display. This camera probe
+            // measures the authored 1600 × 900 frame in logical pixels.
+            if(DisplayServer.GetName()=="headless"){
+                GetWindow().ContentScaleAspect=Window.ContentScaleAspectEnum.Keep;
+                yield return 0;
+                Must(GetViewport().GetVisibleRect().Size==new Vector2(1600,900),"Messfläche 1600 × 900");
+            }
             foreach(var frame in RainMorningChecks())yield return frame;
             yield break;
         }

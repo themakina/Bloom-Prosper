@@ -7,4 +7,5 @@
  <ItemGroup><ProjectReference Include="../TalCore/Tal.Core.csproj"/></ItemGroup>
  <ItemGroup><EmbeddedResource Include="Schaugarten.bloomtal" LogicalName="Tal.Schaugarten" /></ItemGroup>
  <ItemGroup><EmbeddedResource Include="Haven/Katalog.psv" LogicalName="Tal.Haven" /></ItemGroup>
+ <ItemGroup><EmbeddedResource Include="Art/Gartenformen.bpm" LogicalName="Tal.Gartenformen" /></ItemGroup>
 </Project>

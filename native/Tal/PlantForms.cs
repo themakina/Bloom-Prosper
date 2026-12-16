@@ -140,39 +140,12 @@ public static partial class Crops
             Loop(low,.016f);Loop(high,.009f);
         }
 
-        // A shallow stem cavity, broad shoulders and a warmer blossom end.
-        // The socket stays at the same vertex in both index buffers.
+        // The socket on the subdivided fruit is also a vertex in the
+        // control cage. Picking it in both LODs keeps the pedicel connected.
         void TomatoSkin(V stem,float r,Color color,float shape,float age)
         {
-            const int slices=16,rings=10;
-            int first=positions.Count;
-            float h=r*(.84f+.21f*shape);
-            float flutes=.012f+.057f*shape;
-            float green=Math.Clamp((.87f-age)*1.6f,.035f,.43f);
-            for(int j=0;j<=rings;j++){
-                float latitude=PI*j/rings,y=Cos(latitude),span=Sin(latitude);
-                float rise=h*(y-.88f-.12f*Pow(Max(y,0),18)+.039f*Pow(Max(-y,0),18));
-                for(int k=0;k<slices;k++){
-                    float a=Tau*k/slices,t=5*a+.63f*shape;
-                    float lobe=flutes*(1+.37f*y);
-                    float radius=r*span*(1+.076f*y)*(1+lobe*Cos(t));
-                    var d=Dir(a);
-                    var n=(d*span+Up*(y-.72f*Pow(Max(y,0),11))+
-                        d.Cross(Up)*(5*lobe*Sin(t)*span)).Normalized();
-                    var c=color.Lerp(new("789135"),green*Pow(Max(0,y),3));
-                    var pos=stem+Up*rise+d*radius;
-                    Add(pos,n,Tint(c,(.89f+.13f*y)*(1+.047f*Cos(t))),default,2);
-                }
-                if(j==0)continue;
-                for(int k=0;k<slices;k++){
-                    int u=first+j*slices+k,v=first+j*slices+(k+1)%slices;
-                    Quad(u,v,v-slices,u-slices,true,false);
-                    if(j%2==0&&k%2==0){
-                        v=first+j*slices+(k+2)%slices;
-                        Quad(u,v,v-slices*2,u-slices*2,false,true);
-                    }
-                }
-            }
+            int id=(variant+(int)(shape*3.999f))&3;
+            FruitBody(stem,r,r*(.987f+.145f*shape),color,shape*Tau,id,age);
         }
 
         // Each curling tendril grows out of a runner node. It shares the
@@ -195,39 +168,9 @@ public static partial class Crops
             }
         }
 
-        // Rib grooves follow the meridians, easing into a flattened base
-        // and a recessed calyx. The lowest vertex is the furrow attachment.
         void Rind(V center,float radius,float height,Color amber,float angle,int ribs)
         {
-            int steps=ribs*4,first=positions.Count;
-            const int bands=14;
-            for(int j=0;j<=bands;j++){
-                float t=PI*j/bands,reach=Sin(t),rise=-Cos(t);
-                if(j==0||j==bands)reach=0;
-                for(int k=0;k<steps;k++){
-                    float a=Tau*k/steps;
-                    float lobe=a*ribs+.39f*rise+.06f*Sin(3*a+angle);
-                    float furrow=.5f+.5f*Cos(lobe);
-                    float flute=furrow*furrow;
-                    float r=reach*(1.096f-.169f*flute+.017f*Sin(3*a+angle))*(1-.043f*rise);
-                    var d=Dir(a+angle);
-                    var pt=center+d*(r*radius)+Up*((rise-.19f*Pow(Max(rise,0),9))*height);
-                    var n=(d*reach*height+Up*rise*radius-
-                        d.Cross(Up)*(.169f*ribs*furrow*Sin(lobe)*reach*height)).Normalized();
-                    var c=Tint(amber,(.93f+.13f*rise)*(1-.18f*flute+.061f*Cos(a*3+angle)));
-                    c=c.Lerp(new Color("775025"),.23f*Pow(Abs(rise),4));
-                    Add(pt,n,c,new(r*Cos(a)*radius,r*Sin(a)*radius),2);
-                }
-                if(j==0)continue;
-                for(int k=0;k<steps;k++){
-                    int u=first+j*steps+k,v=first+j*steps+(k+1)%steps;
-                    Quad(u,v,v-steps,u-steps,true,false);
-                    if(k%2==0&&j%2==0){
-                        v=first+j*steps+(k+2)%steps;
-                        Quad(u,v,v-2*steps,u-2*steps,false,true);
-                    }
-                }
-            }
+            FruitBody(center,radius,height,amber,angle,4+Math.Clamp(ribs-9,0,3),1f);
         }
 
         void TomatoTruss(V node,float s,float angle,int level,int stage,bool trained)
@@ -236,13 +179,13 @@ public static partial class Crops
             float bearing=.5f+.5f*Sin(angle*2.7f+level*4.06f);
             int count=bearing<.36f?2:bearing<.8f?3:4;
             float load=(stage==3?.28f:1)*(.46f+.13f*count);
-            var fork=node+(d*(trained?.296f:.227f)+Up*(.096f-.102f*load))*s;
+            var fork=node+(d*(trained?.217f:.187f)+Up*(.096f-.102f*load))*s;
             var arc=node.Lerp(fork,.52f)+Up*(.046f*s);
             Stalk(node,arc,.009f*s,.007f*s,new("69972f"));
             Stalk(arc,fork,.007f*s,.005f*s,new("79943b"));
             for(int k=0;k<count;k++){
                 float sign=k%2==0?1:-1;
-                var arm=d.Cross(Up)*(.098f*sign)+d*(.026f+k*.094f);
+                var arm=d.Cross(Up)*((.081f+.014f*Sin(angle+2.4f*k))*sign)+d*(.017f+k*.082f);
                 var shoulder=fork+(arm*.82f+Up*.032f)*s;
                 float age=Math.Clamp(.92f+.22f*bearing-.116f*level-.074f*k,0,1);
                 var tip=fork+(arm-Up*(.033f+(.052f+.107f*age)*load)*(level==0?.62f:1))*s;
@@ -260,14 +203,16 @@ public static partial class Crops
                     new Color("f39a37").Lerp(new("ec2a0b"),Math.Clamp((age-.64f)*4.84f,0,1));
                 if(trained&&stage==3&&level<=1)
                     c=c.Lerp(new("ee4013"),Mathf.SmoothStep(.789f,.971f,age)*.84f);
-                float r=(.049f+.034f*age)*s*(stage==3?(trained?.954f:.88f):1);
+                float r=(.039f+.029f*age)*(.944f+.102f*Sin(.77f*angle+k*3.91f))*s*(stage==3?(trained?.954f:.88f):1);
                 int first=positions.Count;
                 TomatoSkin(tip,r,c,.5f+.47f*Sin(angle*1.63f+k*2.9f),age);
                 for(int q=0;q<5;q++){
                     var ray=Dir(q*Tau/5+angle);
-                    var bend=tip+(ray*.32f+Up*.19f)*r;
+                    var bend=tip+(ray*.31f+Up*.179f)*r;
                     Blade(tip,bend-tip,.153f*r,new("4b6728"));
-                    Blade(bend,(ray*.52f-Up*(.17f+.055f*(q%3)))*r,.112f*r,new("688835"));
+                    var tiplet=(ray*.36f-Up*(.079f+.041f*(q%3)))*r;
+                    Blade(bend,tiplet,.108f*r,new("688835"));
+                    Blade(bend+tiplet,(ray*.219f+Up*(.071f+.108f*Sin(q*2.7f)))*r,.046f*r,new("879737"));
                 }
                 LinkFruit(first,tip);
             }

@@ -7,7 +7,7 @@ internal sealed class MapFamily(params string[] paths)
 {
     readonly Texture2D?[] maps=new Texture2D?[paths.Length];
     readonly bool[] pending=new bool[paths.Length];
-    bool wanted;
+    bool wanted,changedOnMain;
     public bool Ready=>wanted&&maps.All(t=>t!=null);
     public Texture2D this[int i]=>maps[i]!;
     public void Request(bool enabled){
@@ -16,12 +16,19 @@ internal sealed class MapFamily(params string[] paths)
         if(!enabled){Array.Clear(maps);return;}
         for(int i=0;i<paths.Length;i++){
             if(pending[i])continue;
+            // The verification renderer has no GPU upload queue. Concurrent
+            // texture creation can race its dummy texture storage.
+            if(DisplayServer.GetName()=="headless"){
+                maps[i]=GD.Load<Texture2D>(paths[i]);
+                changedOnMain=true;
+                continue;
+            }
             pending[i]=ResourceLoader.LoadThreadedRequest(paths[i],"Texture2D")==Error.Ok;
             if(!pending[i])GD.PushWarning("Grundmaterial bleibt aktiv. Karte fehlt "+paths[i]);
         }
     }
     public bool Poll(){
-        bool changed=false;
+        bool changed=changedOnMain;changedOnMain=false;
         for(int i=0;i<paths.Length;i++){
             if(!pending[i])continue;
             var state=ResourceLoader.LoadThreadedGetStatus(paths[i]);

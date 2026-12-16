@@ -694,19 +694,19 @@ public static partial class Crops
             float cup=Rand(.69f,1.22f),rim=Rand(.79f,1.24f),turn=Step+Rand(-.138f,.138f);
             float rimFlush=Math.Clamp((1.014f-rim)*5.76f,0,.90f);
             float close=stage==2?.18f:stage==3?.62f:1;
-            var shade=new Color("38732c").Lerp(new("6a9832"),Rand(0,1));
+            var shade=new Color("316c30").Lerp(new("608e35"),Rand(0,1));
             int grown=wrappers+(int)(head*(.47f+.53f*close));
             Stalk(p,p+Up*.129f*s,.023f*s,.015f*s,new("abcd66"));
             for(int i=0;i<grown;i++){
                 float t=Math.Clamp((i-wrappers+2f)/(head+1),0,1);
                 var d=Dir(angle+i*turn+Rand(-.14f,.14f));
                 float fold=t*close, spread=Rand(.89f,1.09f);
-                var color=shade.Lerp(new("b4cb3e"),Math.Clamp(.128f*i/wrappers+.59f*t,0,1));
+                var color=shade.Lerp(new("a7c44e"),Math.Clamp(.128f*i/wrappers+.59f*t,0,1));
                 var from=p+Up*s*(.028f+.052f*t)+d*(.019f*s*t);
                 float rise=i<wrappers?Rand(.082f,.154f):.167f+.099f*cup*t;
                 int start=positions.Count;
-                Leaf(from,d,s*spread*(.277f-.068f*t-.136f*fold),
-                    (.151f-.053f*t)*s*spread,s*rise*(1.09f+.15f*t),s*(.087f+.034f*fold),
+                Leaf(from,d,s*spread*(.307f-.081f*t-.147f*fold),
+                    (.169f-.064f*t)*s*spread,s*rise*(1.09f+.15f*t),s*(.087f+.034f*fold),
                     .25f+.57f*t*cup,Tint(color,Rand(.91f,1.065f)),.197f*rim,18);
                 if(rimFlush>0)for(int k=start;k<positions.Count;k++){
                     var at=bladeCoordinates[k];
@@ -789,7 +789,7 @@ public static partial class Crops
         void Tomatoes(V p,float s,float angle,int stage,bool trained)
         {
             V main=p;
-            Color green=new("447633");
+            Color green=new("35682d");
             // Draw all foliage first. Flower petals and fruit consume different
             // random samples and must never reposition a later branch.
             Span<V> joints=stackalloc V[4];
@@ -825,11 +825,11 @@ public static partial class Crops
                     for(int sign=-1;sign<=1;sign+=2){
                         var e=(side*sign+d*(.22f+.26f*k)).Normalized();
                         float size=s*(.84f+.12f*k)*Rand(.87f,1.135f);
-                        Leaf(bud,e,.151f*size,.068f*size,-.033f*size,.059f*size,-.33f,
+                        Leaf(bud,e,.174f*size,.078f*size,-.039f*size,.065f*size,-.33f,
                             Tint(green,Rand(.83f,1.26f)),.19f,10);
                     }
                 }
-                Leaf(branch,d,.193f*s,.073f*s,-.071f*s,.057f*s,-.31f,new("618e36"),.22f,10);
+                Leaf(branch,d,.209f*s,.081f*s,-.082f*s,.061f*s,-.31f,new("618e36"),.22f,10);
                 Hinge(first,main,d,.376f-.015f*j);
             }
             Cane(p,joints[0],joints[2],angle,internode);

@@ -248,6 +248,7 @@ public partial class Main
                 }finally{copy.Free();bed.Free();}
             }
         }
+        Crops.CheckOrgans();
         GD.Print("OK BLATTFALTEN · Kopfsalat und Kürbis, Blattrelief beider Wuchsstufen und gerippte Frucht");
         GD.Print("OK STABTOMATE · Dachabstand, Fruchtstiele unter Glas, unverrückte Stützen, Jutebindung und freie Rispen");
         GD.Print("OK FRUCHTSTIELE · Kelch, Frucht und Stiel von Tomate und Erdbeere in 16 Nah- und Fernpaaren");
@@ -499,6 +500,20 @@ public partial class Main
 
 public static partial class Crops
 {
+    internal static void CheckOrgans()
+    {
+        var forms=Botany.Library;
+        for(int i=0;i<forms.Length;i++){
+            var form=forms[i];
+            var socket=i<4?Vector3.Zero:i<8?Vector3.Down:form.Points[form.Columns/2].Position;
+            if(form.Far.Length>=form.Near.Length||!form.Near.Any(v=>form.Points[v].Position.DistanceTo(socket)<.00001f)
+                ||!form.Far.Any(v=>form.Points[v].Position.DistanceTo(socket)<.00001f))
+                throw new InvalidOperationException("Blender-Anschluss "+i);
+            if(i>=8&&form.Points.Any(v=>MathF.Abs(v.U)>1||v.T<0||v.T>1))
+                throw new InvalidOperationException("Blattkoordinaten "+i);
+        }
+        GD.Print($"OK BOTANIK · {forms.Length} Blender-Formen · zwei Indexstufen mit Fruchtansatz, Auflage und Mittelrippe");
+    }
     internal static int CheckSockets(string crop,int variant,int stage,bool trained=false)=>
         new Geometry(variant).CheckSockets(crop,stage,trained);
 

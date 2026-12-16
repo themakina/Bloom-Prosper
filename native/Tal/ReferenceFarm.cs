@@ -43,9 +43,9 @@ public partial class WorldView
         // The first view keeps the glass roof and the open beds together.
         Follow=false;closeBed=0;facadeHeight=0;
         Yaw=angle=.34f;
-        Distance=radius=14.85f;Pitch=elevation=.704f;
+        Distance=radius=14.96f;Pitch=elevation=.704f;
         var anchor=Locate(house);
-        Look=Target=anchor+new Godot.Vector3(anchor.X>30?-3.54f:3.54f,0,anchor.Z< -30?3.32f:-3.32f);
+        Look=Target=anchor+new Godot.Vector3(anchor.X>30?-3.048f:3.048f,0,anchor.Z< -30?3.73f:-3.73f);
         Camera(v,0,true);
     }
 }

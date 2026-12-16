@@ -314,8 +314,8 @@ public static partial class Crops
                 float transmission=(1.-ribbed*.77)*(1.-.53*overhead);
                 translucent=(.081+.367*transmission)*(1.+back*1.39*bp_light.w)*(1.-thickness*.42);
                 c*=vec3(1.048,.993,.988);
-                c+=vec3(.143,.086,.011)*back*transmission*bp_light.w;
-                c+=vec3(.101,.116,.033)*back*(1.-spine)*bp_light.w;
+                c+=vec3(.115,.073,.012)*back*transmission*bp_light.w;
+                c+=vec3(.071,.077,.028)*back*(1.-spine)*bp_light.w;
                 if(!FRONT_FACING)c=mix(c,vec3(.417,.627,.253),.165);
             }else if(abs(UV2.x-7.)<.35){
                 translucent=.21;
@@ -352,7 +352,7 @@ public static partial class Crops
             c*=mix(vec3(.77,.84,.708),vec3(1.11,1.14,.904),smoothstep(.0,.86,UV.y));
             c+=vec3(.13,.135,.022)*clear*up_light*smoothstep(.35,.91,abs(UV.x));
         }else if(skin){
-            c*=vec3(1.141,1.027,.894);
+            c*=vec3(1.105,.986,.886);
             vec3 sky=reflect(-VIEW,NORMAL);
             float highlight=pow(max(0.,dot(sky,sun)),54.);
             float wax_rim=pow(max(0.,dot(sky,VIEW_MATRIX[1].xyz)),6.);
@@ -369,7 +369,7 @@ public static partial class Crops
             // Diffuse sky and ground return through a glazed shelter.
             // Retain shadows at leaf junctions and inside a dense head.
             float sky_side=clamp(.5+.5*dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
-            float glazed=damage_seed_shelter.z*(.22+.128*sky_side+(skin?.28:0.));
+            float glazed=damage_seed_shelter.z*(.174+.091*sky_side+(skin?.206:0.));
             float bounce=(1.-sky_side)*(.074-.041*bp_weather.x);
             vec3 reflected=mix(vec3(.94,.772,.518),vec3(.796,.883,1.),sky_side);
             EMISSION=ALBEDO*reflected*(bounce+glazed)*(1.-.75*overhead)*bp_light.w;

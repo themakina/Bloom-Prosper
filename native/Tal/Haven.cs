@@ -63,7 +63,7 @@ internal static partial class Haven
         }
         public void Quality(bool enabled){
             maps.Request(enabled);
-            if(!enabled)Refresh();
+            if(!enabled||maps.Ready)Refresh();
         }
         void Refresh(){
             for(int i=bindings.Count-1;i>=0;i--){
