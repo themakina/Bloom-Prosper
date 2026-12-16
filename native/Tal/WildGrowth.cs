@@ -19,7 +19,7 @@ public partial class Landscape
         }
     }
     readonly Dictionary<(int Type,int X,int Z),Cohort> thickets=[];
-    readonly ArrayMesh[] layers=new ArrayMesh[3];
+    readonly (ArrayMesh Model,Material Finish)[] layers=new (ArrayMesh,Material)[3];
     uint landscapeSeed;
     int coverDay=-1;
     internal int Thickets=>thickets.Where(x=>x.Key.Type!=2).Sum(x=>x.Value.Count);
@@ -57,8 +57,8 @@ public partial class Landscape
     void GrowWild(uint seed,Material foliage,Material mulch)
     {
         landscapeSeed=seed;
-        layers[0]=Sucker(false).Bake(foliage);
-        layers[1]=Sucker(true).Bake(foliage);
+        layers[0]=(Sucker(false).Bake(),foliage);
+        layers[1]=(Sucker(true).Bake(),foliage);
         var g=new Geometry();
         for(int k=1;k<=13;k++){
             var dir=Radial(k*2.4f);
@@ -72,7 +72,7 @@ public partial class Landscape
             g.Add(mid-w,Up,Tint(c,.85f));g.Quad(a,a+1,a+2,a+3);
         }
         Limb(g,new(.16f,.015f,-.14f),new(-.21f,.021f,.11f),.014f,.006f,4);
-        layers[2]=g.Bake(mulch);
+        layers[2]=(g.Bake(),mulch);
     }
 
     void RefreshBrush(Valley v)
@@ -93,9 +93,9 @@ public partial class Landscape
                 {
                     var key=(type,(x+Border)/Patch,(z+Border)/Patch);
                     if(!thickets.TryGetValue(key,out var group)){
-                        var batch=new MultiMesh{Mesh=layers[type],TransformFormat=MultiMesh.TransformFormatEnum.Transform3D};
+                        var batch=new MultiMesh{Mesh=layers[type].Model,TransformFormat=MultiMesh.TransformFormatEnum.Transform3D};
                         AddChild(new MultiMeshInstance3D{
-                            Name=$"Aufwuchs_{type}_{key.Item2}_{key.Item3}",Multimesh=batch,
+                            Name=$"Aufwuchs_{type}_{key.Item2}_{key.Item3}",Multimesh=batch,MaterialOverride=layers[type].Finish,
                             CastShadow=type==2?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On,
                             VisibilityRangeEnd=type==2?28:type==0?56:103,ExtraCullMargin=.43f
                         });

@@ -354,10 +354,22 @@ public partial class Landscape : Node3D
         """;
 
     static readonly Dictionary<string,Shader> programs=[];
-    static ShaderMaterial Finish(string code,Texture2D? texture=null)
+    // Programs and surface scans survive a farm change. Their per-farm bindings
+    // must be released while the render server can still free the texture RIDs.
+    readonly List<ShaderMaterial> finishes=[];
+    public override void _Notification(int what)
+    {
+        if(what!=NotificationPredelete)return;
+        foreach(var material in finishes)material.Dispose();
+        finishes.Clear();
+        cover?.Dispose();
+    }
+
+    ShaderMaterial Finish(string code,Texture2D? texture=null)
     {
         if(!programs.TryGetValue(code,out var shader))programs[code]=shader=new Shader{Code=code};
         var material=new ShaderMaterial { Shader=shader };
+        finishes.Add(material);
         if (texture!=null) material.SetShaderParameter("fibres",texture);
         if(code==Meadow||code==Wind||code==Grass)WindField.Bind(material);
         if(code==Wind){TreeFinish.Bind(material);material.SetShaderParameter("twigs",Thicket());}
@@ -812,7 +824,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         }
         bool terrainChanged=garden.Mesh==null||shown!=valley.S.Terrain;
         if(terrainChanged){
-            garden.Mesh=Garden(valley).Bake(groundFinish);
+            garden.Mesh=Garden(valley).Bake();
             shown=valley.S.Terrain;
         }
         bool unchanged=!terrainChanged&&mask.AsSpan().SequenceEqual(nextMask);
@@ -881,7 +893,8 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         var pineWind=Finish(Wind,fibres);
         pineWind.SetShaderParameter("foliage",true);
         pineWind.SetShaderParameter("evergreen",true);
-        var soil=Finish(Grass,fibres);groundFinish=soil;PrepareGround(soil);AddChild(garden);
+        var soil=Finish(Grass,fibres);groundFinish=soil;PrepareGround(soil);
+        garden.MaterialOverride=soil;AddChild(garden);
         using var empty=Image.CreateFromData(MaskWidth,MaskWidth,false,Image.Format.Rgba8,mask);
         cover=ImageTexture.CreateFromImage(empty);
         soil.SetShaderParameter("cover",cover);

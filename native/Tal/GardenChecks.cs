@@ -132,6 +132,7 @@ public partial class Main
         Must(V.Irrigate(glass.At,glass.At,required).Ok,"Zweiter Anlauf");
         Midway();
         var mid=ValleyStore.Encode(V);
+        var previousField=World.GetChildren().OfType<Landscape>().Single().Field;
         LoadWorld(ValleyStore.Decode(mid));World.MorningView(V);World.Display(V,.01f,false);
         Must(World.Slide(glass.Id)>.95f&&World.Actor(V.Player).Specks>0&&Math.Abs(World.WetRadius-footprint)<.014f,"Tür und Strahl nach Laden");
         Drain();World.Display(V,.02f,false);
@@ -151,6 +152,9 @@ public partial class Main
         Paused=true;
         var original=ValleyStore.Encode(V);
         SwitchTool("build");yield return 0;Hit("Gartenterrasse");yield return 0;
+        Must(!IsInstanceValid(previousField)&&IsInstanceValid(World.GetChildren().OfType<Landscape>().Single().Field),
+            "Bodenmaterial über den Hofwechsel hinaus behalten");
+        GD.Print("OK HOFWECHSEL · altes Bodenmaterial freigegeben, neue Bodenmaske aktiv");
         Hit("Sitzplatz gestalten");yield return 0;
         Must(Frozen&&World.SeatModels==1,"3D-Sitzplatzvorschau");
         var wish=Ui.Widget<LineEdit>("seat.wish");
