@@ -5,7 +5,7 @@ namespace Tal;
 // Bloom Advisor. The counsel already lists every current hint in the kernel's order.
 // Here one of them is singled out for the moment. Accepting it books nothing. It only
 // opens the matching place in the client and teaches the decision memory.
-internal sealed class SituationAdvice:IBloomAdapter
+public sealed class SituationAdvice:IBloomAdapter
 {
     public const string Key="advisor.next";
     public static string Name(string kind)=>Enum.GetNames<AdviceGroup>().FirstOrDefault(n=>n.ToLowerInvariant()==kind)??kind;

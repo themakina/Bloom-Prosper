@@ -32,39 +32,44 @@ public sealed partial class Valley
     }
 }
 
-internal sealed class SiteOutlook:IBloomAdapter
+public sealed class SiteOutlook:IBloomAdapter
 {
     public const string Key="climate.outlook";
     public static string Name(string kind)=>kind switch{
         "water"=>"Heute noch gießen","harvest"=>"Vor dem Wetterwechsel ernten","frost"=>"Kälte beachten",
-        "save"=>"Wasser sparen",_=>"Keine Vorsorge"};
+        "save"=>"Wasser sparen","wait"=>"Gießen nötig",_=>"Keine Vorsorge"};
     public ActionSpec Spec {get;}=new(Key,"climate",Pulse.NewDay,Authority.Dispatch,
         "Eigene bepflanzte Beete, freie Hände für eine Pflegerunde","Wasser, Wege und Arbeitszeit",
         "Vorsorge für Nacht und Morgen aus der Beetprognose wählen","Die Prognose gilt, solange niemand gießt und das Wetter hält",
         "Nachtregel des Wachstums, PlanMorning und StartMorning",["botany","resources","logistics","memory"],Priority:6){Own=true,
         Brief="Wähle die wichtigste Vorsorge für die Beete bis morgen früh. Ein Beet unter Bedarf wächst heute Nacht nicht. Regen füllt nur Freilandbeete. Vor Regen oder Schnee lohnt die Ernte reifer Beete."};
-    static MorningRound? Round(Valley v,string kind,IReadOnlyList<BedOutlook> beds){
+    // A round that can start now, or the reason why the needed round cannot.
+    static (MorningRound? Plan,string Block) Round(Valley v,string kind,IReadOnlyList<BedOutlook> beds){
         var ids=kind=="water"?beds.Where(b=>b.Stalls).Select(b=>b.Id).ToArray():
             kind=="harvest"?beds.Where(b=>b.Ready).Select(b=>b.Id).ToArray():[];
-        if(ids.Length==0)return null;
+        if(ids.Length==0)return (null,"");
         // Trial beds keep their controlled care and stay out of a precaution.
         var settings=kind=="water"?new CareSettings(CareWater.Bedarf,false):
             new CareSettings(CareWater.Aus,false,CareCompost.Aus,CareHarvest.Alles);
         var plan=v.PlanMorning(settings,ids);
-        return plan.Block==""&&!plan.Overnight&&plan.Beds.Any(b=>b.Active)?plan:null;
+        if(plan.Block!="")return (null,plan.Block);
+        if(plan.Overnight)return (null,"Die Runde wäre erst nach Mitternacht fertig.");
+        return plan.Beds.Any(b=>b.Active)?(plan,""):(null,"");
     }
     static List<OptionNote> Choices(Valley v,IReadOnlyList<BedOutlook> beds){
         var list=new List<OptionNote>();
         bool change=v.F.Forecast is "rain" or "snow";
-        if(Round(v,"water",beds) is {} pour)
+        var (pour,held)=Round(v,"water",beds);
+        if(pour!=null)
             list.Add(new("water",$"Heute noch gießen · {pour.Beds.Count(b=>b.Active)} Beete unter Bedarf · {Measures.Show(pour.Water,Unit.Litre)} · {pour.Minutes:0} Min.",Minutes:pour.Minutes,Metres:pour.Metres));
-        if(change&&Round(v,"harvest",beds) is {} pick)
+        else if(held!="")list.Add(new("wait",$"Gießen nötig · derzeit nicht möglich · {(held.Length>72?held[..71]+"…":held)}"));
+        if(change&&Round(v,"harvest",beds).Plan is {} pick)
             list.Add(new("harvest",$"Vor dem Wetterwechsel ernten · {pick.Harvest} Stück von {pick.Beds.Count(b=>b.Active)} Beeten · {pick.Minutes:0} Min.",Minutes:pick.Minutes,Metres:pick.Metres));
         int frost=beds.Count(b=>b.Frost);
         if(frost>0)list.Add(new("frost",$"Kälte beachten · {frost} Kulturen sind bei Schnee gefährdet"));
         int filled=beds.Count(b=>!b.Glass&&!b.Ready&&b.Dawn>=100&&b.Now<b.Goal);
         if(filled>0)list.Add(new("save",$"Wasser sparen · Regen füllt morgen {filled} Freilandbeete"));
-        list.Add(new("calm","Keine Vorsorge nötig"));
+        list.Add(new("calm",beds.Any(b=>b.Stalls||b.Dry)?"Heute nichts unternehmen":"Keine Vorsorge nötig"));
         return list;
     }
     public Snapshot Read(Valley v,Intention i){
@@ -81,8 +86,9 @@ internal sealed class SiteOutlook:IBloomAdapter
     }
     public Result Check(Valley v,Intention i,OptionNote o)=>i.Actor==0?Yes("Vorsorge geprüft."):No("Hofleitung erforderlich.");
     public Result Execute(Valley v,Intention i,OptionNote o){
+        if(o.Id=="wait")return No(Round(v,"water",v.Outlook()).Block is {Length:>0} why?why:"Die Lage hat sich geändert. Bitte neu prüfen.");
         if(o.Id is not ("water" or "harvest"))return Yes(o.Label+". Kein Auftrag nötig.");
         if(!v.Policy("logistics").CanOrder)return No("Bloom Logistics erlaubt keine Aufträge.");
-        return Round(v,o.Id,v.Outlook()) is {} plan?v.StartMorning(plan):No("Die Runde hat sich geändert. Bitte neu prüfen.");
+        return Round(v,o.Id,v.Outlook()).Plan is {} plan?v.StartMorning(plan):No("Die Runde hat sich geändert. Bitte neu prüfen.");
     }
 }

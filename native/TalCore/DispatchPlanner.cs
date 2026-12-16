@@ -4,7 +4,7 @@ namespace Tal;
 
 // Bloom Logistics. One comparison of all executable sales paths from the farm store, reduced
 // to the best path per goal. Every alternative is an ordinary quote that TakeSale checks again.
-internal sealed class DispatchPlanner:IBloomAdapter
+public sealed class DispatchPlanner:IBloomAdapter
 {
     public const string Key="logistics.dispatch";
     static readonly (PathPriority Goal,string Id,string Name)[] Goals=[
@@ -25,7 +25,7 @@ internal sealed class DispatchPlanner:IBloomAdapter
             // Without ware that expires today the expiry goal would only repeat another path.
             if(path==null||goal==PathPriority.Expiry&&path.Due==0||seen.Contains(path))continue;
             seen.Add(path);
-            string where=path.Delivery!=null?$"Dorfrunde zu {path.Buyers.Length} Haushalten":
+            string where=path.Delivery!=null?(path.Buyers.Length==1?"Dorfrunde zu 1 Haushalt":$"Dorfrunde zu {path.Buyers.Length} Haushalten"):
                 path.CounterSale!.Stall==v.Market.Id?"Regionalmarkt":"Eigener Hofstand";
             string due=path.Due>0?$" · {path.Due} laufen heute ab":"";
             yield return (new(id,$"{name} · {where} · {path.Count} Stück · {Euro.Show(path.Value)} · {path.Metres:0} m · {path.Minutes:0} Min.{due}",

@@ -65,8 +65,10 @@ public sealed partial class BloomHub
         var policy=world.Policy(ticket.Spec.Module);
         if(answer.FromModel&&(policy.Mode<Assistance.Analysis||policy.Permission<Authority.Propose))
             return Result.No("Keine Modellfreigabe für dieses Angebot.");
-        ticket.Source=answer.Kind;
-        if(policy.Mode>=Assistance.Decision&&policy.Permission==Authority.Dispatch)ticket.Selected=ticket.Proposal=answer.Choice;
+        // Only a proposal that the model may replace counts as the model's decision.
+        if(policy.Mode>=Assistance.Decision&&policy.Permission==Authority.Dispatch){
+            ticket.Selected=ticket.Proposal=answer.Choice;ticket.Source=answer.Kind;
+        }
         return Result.Yes(answer.Status);
     }
 }

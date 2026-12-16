@@ -71,7 +71,7 @@ public partial class Hud
             T($"{a.Name}   ·   {Valley.Occupation(a.Id)}",638,y+25,326,21,Ink,false,true);
             T($"Gebot {Euro.Show(bid.Limit)} / St.",970,y+26,193,17,Green,false,true,true);
             T($"{Euro.Show(a.Wallet)} Etat   ·   {bid.Units} Bedarf   ·   {bid.Supplies} dieser Ware im Haus",638,y+59,530,17,Ink);
-            T($"{bid.Fresh} % Frische   ·   {(bid.Likes>0?"Lieblingsware":"Standardware")}   ·   {Measures.Show((decimal)bid.Metres,Unit.Metre)} Fußweg",638,y+90,534,16,Fade);
+            T($"{bid.Fresh} % Frische   ·   {(bid.Likes>0?"Lieblingsware":"Standardware")}{(V.DemandToday?.Item==chosen?"   ·   heute gefragt":"")}   ·   {Measures.Show((decimal)bid.Metres,Unit.Metre)} Fußweg",638,y+90,534,16,Fade);
             string label=offer!=null?Euro.Show(offer.Price)+" zusagen":!valid?"Eingabe prüfen":bid.Reason!=""?bid.Reason:price==0?"Kein Budget":"Weg belegt";
             Button(1180,y+9,228,45,label,()=>{
                 if(offer!=null&&App.Act(V.Ship(offer))){App.Open("");View.Track(offer.Staff?V.Helper:V.Player);}

@@ -75,10 +75,10 @@ public sealed partial class Valley
     }
 }
 
-internal sealed class NeighbourSeason:IBloomAdapter
+public sealed class NeighbourSeason:IBloomAdapter
 {
-    public const string Fallow="fallow";
-    public ActionSpec Spec {get;}=new("world.season","world",Pulse.NewDay,Authority.Dispatch,
+    public const string Key="world.season",Fallow="fallow";
+    public ActionSpec Spec {get;}=new(Key,"world",Pulse.NewDay,Authority.Dispatch,
         "Modus Autonom, ein Nachbarbetrieb ohne Kultur","Keine Hofkosten","Nachbarbetriebe wählen ihre nächste Kultur selbst",
         "Ihre Lieferung senkt den Regionalpreis dieser Ware für kurze Zeit","Eigene Saisonkulturen, feste Reifezeit, höchstens fünf Stück je Lieferung",
         ["market","climate","enterprise"],Priority:6){Daily=true,
