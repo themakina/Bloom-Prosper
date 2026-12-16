@@ -339,3 +339,15 @@ BP-038.08	Sortenstabilität, Sortenname und Seltenheit	genetics	Bloom Genetics	K
 BP-038.09	Wirtschaftliche Bewertung eigener Sorten	genetics	Bloom Genetics	Geplant	–
 BP-038.10	Wertungen und Freischaltungen der Züchtung	genetics	Bloom Genetics	Geplant	–
 BP-038.11	Weitere Kulturen, Sortenversuch und Lizenzen	genetics	Bloom Genetics	Geplant	–
+BP-071.01	Herstellkosten und Deckungsbeitrag je Produkt	analytics	Bloom Analytics	Kein Modellauftrag	–
+BP-071.02	Ergebnisrechnung mit Brücke zur Kasse	analytics	Bloom Analytics	Kein Modellauftrag	–
+BP-071.03	Bilanz mit Eigenkapital und Eröffnungsbilanz	finance	Bloom Finance	Kein Modellauftrag	–
+BP-071.04	Anlagen und lineare Abschreibung	aging	Alterung	Kein Modellauftrag	–
+BP-071.05	Kostenträger an der gemeinsamen Buchungsstelle	validation	Bloom Validation	Kein Modellauftrag	–
+BP-071.06	Lohn je Produkt und Lohn ohne Zuordnung	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-071.07	Verschleiß und Instandhaltung als freiwillige Regel	aging	Alterung	Geplant	–
+BP-071.08	Prognose für Ergebnis und Liquidität	analytics	Bloom Analytics	Geplant	–
+BP-072.05	Versicherung gegen Ernte- und Lagerschäden	risk	Bloom Risk	Geplant	–
+BP-072.06	Betriebsaufgabe als freiwillige Regel	finance	Bloom Finance	Geplant	–
+BP-066.03	Haushaltsbudgets und Nachfrage je Haushalt sichtbar machen	households	Haushalte	Geplant	–
+BP-086.02	Konkurrenz um Kunden und Preise	enterprise	Bloom Enterprise	Geplant	–

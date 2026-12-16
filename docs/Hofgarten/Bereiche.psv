@@ -254,3 +254,7 @@
 089 042 066|Kerntest|native/TalTests|WellSupplyTests
 065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
 038 032|Client|native/Tal|SeedBankWindow
+071 069 122 072|Kern|native/TalCore|Enterprise Statements
+071 069 122 025|Kerntest|native/TalTests|EnterpriseTests
+071 069|Client|native/Tal|EnterpriseWindow
+071 069|Clienttest|native/Tal|EnterpriseChecks

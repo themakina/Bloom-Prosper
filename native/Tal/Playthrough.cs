@@ -170,6 +170,7 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-content")){foreach(var frame in ContentChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-chronik")){foreach(var frame in ChronicleChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-zucht")){foreach(var frame in BreedingChecks())yield return frame;yield break;}
+        if(OS.GetCmdlineUserArgs().Contains("--tal-betrieb")){foreach(var frame in EnterpriseChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-flora")){
             foreach(var frame in BotanyChecks())yield return frame;
             yield break;
@@ -306,6 +307,7 @@ public partial class Main
         foreach(var frame in StartChecks())yield return frame;
         foreach(var frame in WorkChecks())yield return frame;
         foreach(var frame in ChronicleChecks())yield return frame;
+        foreach(var frame in EnterpriseChecks())yield return frame;
         foreach(var frame in WorldChecks())yield return frame;
         CameraChecks();
         foreach(int frame in PremiumChecks())yield return frame;
