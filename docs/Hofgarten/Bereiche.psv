@@ -223,3 +223,8 @@
 103 105 106 142|Clienttest|native/Tal|PremiumChecks
 101|Asset|native/Tal/Art|Gartenformen.bpm
 101 114|Asset|native/Tools/Blender|pflanzen.py Gartenformen.blend
+134 024 021|Kern|native/TalCore|WorldActions
+134 024 021|Kerntest|native/TalTests|WorldActionTests
+134 133|Client|native/Tal|WorldMenu
+021 102|Client|native/Tal|SeatMotion
+134 021|Clienttest|native/Tal|WorldChecks
