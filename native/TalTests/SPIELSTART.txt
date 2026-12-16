@@ -5,6 +5,13 @@ Entpacke den ganzen Ordner. Starte BloomAndProsper.exe neben der PCK-Datei
 und dem Datenordner. Du bewirtschaftest einen Hof. Alles, was du anbaust,
 baust und kaufst, bleibt in deiner zusammenhängenden Welt.
 
+Grafik und Leistung
+Die EXE startet mit Compatibility. Für eine leistungsfähige Grafikkarte
+mit Vulkan kannst du stattdessen Forward-Plus.cmd starten. Dann stehen
+zusätzlich Raumlicht, Licht im Nebel und FSR zur Verfügung. Der nächste
+Start über die EXE nutzt wieder Compatibility. Wähle im Grafikmenü
+zunächst „Mittel“. „Ultra+“ zeichnet die 3D-Welt mit 120 % Auflösung.
+
 Blätter und Früchte im Sommergarten
 Mit F2 und „Schaugarten testen“ kannst du auf einem freien Platz die
 Tomaten und Erdbeeren aus der Nähe ansehen. Mit F10 hältst du die Zeit

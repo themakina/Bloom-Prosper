@@ -61,7 +61,7 @@ def verify(file, compare=False):
                      ("BloomAndProsper", "Tal.Core", "Bloom.Core", "GodotSharp", "hostfxr", "coreclr")]
         for item in expected:
             require(base + item in names, item)
-        for source, entry in (("Start-Modell.ps1","Start-Modell.ps1"),("Bildvergleich.ps1","Bildvergleich.ps1"),("Test-Weitental.ps1","Spieltest.ps1"),("SPIELSTART.txt","SPIELSTART.txt")):
+        for source, entry in (("Start-Modell.ps1","Start-Modell.ps1"),("Forward-Plus.cmd","Forward-Plus.cmd"),("Bildvergleich.ps1","Bildvergleich.ps1"),("Test-Weitental.ps1","Spieltest.ps1"),("SPIELSTART.txt","SPIELSTART.txt")):
             require(package.read(base+entry)==Path(__file__).with_name(source).read_bytes(),
                     "Abweichende Begleitdatei "+entry)
         exe = package.read(base + "BloomAndProsper.exe")

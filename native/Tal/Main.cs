@@ -109,7 +109,7 @@ public partial class Main:Node3D
         Store=new(folder);
         if (!Testing) Graphics.Load(GraphicsPath);
         else if (args.FirstOrDefault(x=>x.StartsWith("--darstellung=",StringComparison.Ordinal)) is {} token &&
-            int.TryParse(token.Split('=')[1],out int level) && level is >=0 and <=3) Graphics.Preset(level);
+            int.TryParse(token.Split('=')[1],out int level) && (uint)level<VisualSettings.Names.Length) Graphics.Preset(level);
         Graphics.Apply(GetViewport(),Testing);
         AddChild(Audio);
         if(Testing||DisplayServer.GetName()!="headless")Audio.Build();

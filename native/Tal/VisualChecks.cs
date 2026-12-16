@@ -22,14 +22,19 @@ public partial class Main
             previous=wetter;
         }
         int grass=0;
-        for(int level=0;level<4;level++)
+        foreach(int level in VisualSettings.DisplayOrder)
         {
             Hit("Grafik "+level);yield return 0;
             var loadedSettings=new VisualSettings();
             loadedSettings.Load(GraphicsPath);
             Must(loadedSettings.Profile==level && loadedSettings.Copy().SequenceEqual(Graphics.Copy()),"Profil nach Neustart");
-            Must(World.DrawnGrass>grass,"Wiesendichte");
-            grass=World.DrawnGrass;
+            if(level<=3){
+                Must(World.DrawnGrass>grass,"Wiesendichte");
+                grass=World.DrawnGrass;
+            }else Must(World.DrawnGrass==grass,"Gleiche Wiesen bei gleicher Dichte");
+            Must(GetViewport().AnisotropicFilteringLevel==(Viewport.AnisotropicFiltering)Graphics[VisualSettings.Key.Anisotropy],
+                "Texturfilter");
+            Must(World.LocalLight==(VisualSettings.Forward&&Graphics[VisualSettings.Key.Indirect]>0),"Raumlicht und Renderpfad");
             Must(GetViewport().Msaa3D==(Viewport.Msaa)Graphics[VisualSettings.Key.Samples],"Kantenglättung");
             Must(ValleyStore.Encode(V).SequenceEqual(before),"Grafik änderte den Hof");
         }
@@ -124,6 +129,6 @@ public partial class Main
             GD.Print("OK SCHAUGARTEN · über Menü gestartet, erster Tageswechsel, gespeichert, ursprünglicher Hof intakt");
             foreach(var step in WeatherChecks())yield return step;
         }
-        GD.Print("OK GRAFIK · 4 Profile · 24 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON");
+        GD.Print($"OK GRAFIK · {VisualSettings.Names.Length} Profile · {VisualSettings.Choices.Length} Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON");
     }
 }

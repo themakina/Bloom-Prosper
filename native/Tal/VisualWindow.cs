@@ -52,14 +52,20 @@ public partial class Hud
     {
         var cfg=App.Graphics;
         Modal(245,67,1110,752,"Einstellungen     /     Bild und Leistung",cfg.Title);
-        T(RenderingServer.GetCurrentRenderingMethod()+"   ·   "+RenderingServer.GetVideoAdapterName(),660,140,577,16,Fade,false,false,true);
-        for(int i=0;i<4;i++)
+        T(RenderingServer.GetCurrentRenderingMethod()+"   ·   "+RenderingServer.GetVideoAdapterName(),824,140,460,15,Fade,false,false,true);
+        for(int i=0;i<VisualSettings.DisplayOrder.Length;i++)
         {
-            int level=i;
-            Button(281+262*i,187,250,47,VisualSettings.Names[i],()=>{cfg.Preset(level);App.ApplyGraphics();},cfg.Profile==i,control:"Grafik "+i);
+            int level=VisualSettings.DisplayOrder[i];
+            Button(281+174*i,187,164,47,VisualSettings.Names[level],()=>{cfg.Preset(level);App.ApplyGraphics();},cfg.Profile==level,control:"Grafik "+level);
         }
         Button(281,139,160,36,"Grundlagen",()=>picturePage=0,picturePage==0,size:16,control:"Bildseiten 0");
         Button(452,139,192,36,"Welt und Effekte",()=>picturePage=1,picturePage==1,size:16,control:"Bildseiten 1");
+        Button(655,139,158,36,"Feindetails",()=>picturePage=2,picturePage==2,size:16,control:"Bildseiten 2");
+        if(picturePage==2){
+            Paragraph(VisualSettings.Forward?"Forward+ ist aktiv.":"Compatibility und Mobile verwenden Himmelslicht und die gewählte MSAA-Stufe.",819,277,476,Ink,3,18);
+            Paragraph("Raumlicht, Licht im Nebel und Bildglättung benötigen Forward+. FSR greift unter 100 % Auflösung.",819,361,476,Fade,4);
+            Paragraph("Ultra+ rendert die Welt mit 120 % Auflösung. Menüs und Spielstand bleiben unverändert.",819,481,476,Fade,4);
+        }
         for(int i=picturePage*12;i<Math.Min(VisualSettings.Choices.Length,(picturePage+1)*12);i++)
         {
             var (caption,labels)=VisualSettings.Choices[i];

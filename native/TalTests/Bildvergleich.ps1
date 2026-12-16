@@ -1,7 +1,7 @@
 ﻿# Isolated, uncapped real-time scene measurement. No personal save directory is used.
 [CmdletBinding()]
 param(
-    [ValidateSet('Niedrig','Mittel','Hoch','Ultra')][string[]]$Profile=@('Mittel','Hoch'),
+    [ValidateSet('Niedrig','Mittel','Hoch','Ultra','Sehr hoch','Ultra+')][string[]]$Profile=@('Mittel','Hoch'),
     [ValidateSet('gl_compatibility','forward_plus','mobile')][string]$Renderer='gl_compatibility',
     [ValidateRange(30,3600)][int]$TimeoutSeconds=600
 )
@@ -11,7 +11,7 @@ $exe=Join-Path $PSScriptRoot 'BloomAndProsper.exe'
 if (-not [IO.File]::Exists($exe)) {throw 'Bildvergleich.ps1 neben BloomAndProsper.exe ausführen.'}
 $root=Join-Path ([Environment]::GetFolderPath('MyDocuments')) ('Bloom-Messung-'+[guid]::NewGuid().ToString('N'))
 Write-Output "Lokale Messwerte  $root"
-$names=@('Niedrig','Mittel','Hoch','Ultra')
+$names=@('Niedrig','Mittel','Hoch','Ultra','Sehr hoch','Ultra+')
 $poses=@('Start','Garten','Ufer','Abend','Dorf','Region')
 # Separate the timing proof from visual acceptance. No image readback.
 function Test-BloomMeasurement($Row) {

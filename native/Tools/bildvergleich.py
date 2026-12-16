@@ -116,7 +116,7 @@ def check_single(rows):
     """The short final run has one profile and each of the six cameras once."""
     require([r['name'] for r in rows] == list(VIEWS), 'Reihenfolge der sechs Ansichten')
     first = rows[0]
-    require(first['profile'] in PROFILES, 'Falsches Profil')
+    require(first['profile'] in (*PROFILES, 'Sehr hoch', 'Ultra+'), 'Falsches Profil')
     for r in rows:
         require(all(r[k] == first[k] for k in ('profile', 'frames', 'method', 'renderer', 'width', 'height'))
                 and r['round'] == 1, 'Abweichende Messumgebung')

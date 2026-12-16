@@ -5,8 +5,12 @@ namespace Tal;
 internal sealed class VisualSettings
 {
     internal enum Key { Grass, Water, Shadows, Distance, Weather, Geometry, Samples, Scale, Fog, Clouds, Limit, Sync,
-        View, Plants, Terrain, Textures, Reflections, Lighting, Particles, Occlusion, Grade, Glow, Focus, Motion }
-    internal static readonly string[] Names = ["Niedrig","Mittel","Hoch","Ultra"];
+        View, Plants, Terrain, Textures, Reflections, Lighting, Particles, Occlusion, Grade, Glow, Focus, Motion,
+        Anisotropy, Indirect, Atmosphere, ScreenAA, Upscale, Detail }
+    // Profile numbers 0–3 are part of existing local configurations.
+    internal static readonly string[] Names = ["Niedrig","Mittel","Hoch","Ultra","Sehr hoch","Ultra+"];
+    internal static readonly int[] DisplayOrder = [0,1,2,4,3,5];
+    internal static bool Forward=>RenderingServer.GetCurrentRenderingMethod()=="forward_plus";
     internal static readonly (string Caption, string[] Labels)[] Choices = [
         ("Wiesendichte", ["Licht","Natürlich","Dicht","Üppig"]),
         ("Wasser", ["Ruhig","Wellen","Regenringe","Feinwellen"]),
@@ -15,7 +19,7 @@ internal sealed class VisualSettings
         ("Niederschlag", ["Sparsam","Normal","Dicht","Sehr dicht"]),
         ("Modelldetails", ["Gering","Mittel","Hoch","Sehr hoch"]),
         ("Kantenglättung", ["Aus","2× MSAA","4× MSAA","8× MSAA"]),
-        ("3D-Auflösung", ["70 %","85 %","100 %"]),
+        ("3D-Auflösung", ["70 %","85 %","100 %","120 %"]),
         ("Luftperspektive", ["Aus","An"]),
         ("Wolkenband", ["Aus","An"]),
         ("Bildlimit", ["Offen","30 FPS","60 FPS","90 FPS","120 FPS","144 FPS"]),
@@ -31,13 +35,21 @@ internal sealed class VisualSettings
         ("Farbkorrektur", ["Neutral","Natürlich","Kräftig"]),
         ("Leuchtschein", ["Aus","Dezent","Stärker"]),
         ("Tiefenschärfe", ["Aus","Nur mit F10"]),
-        ("Kameraschwenk", ["Scharf","Leicht verwischt"])
+        ("Kameraschwenk", ["Scharf","Leicht verwischt"]),
+        ("Anisotropie", ["Aus","2×","4×","8×","16×"]),
+        ("Indirektes Licht", ["Himmel","Raumlicht","Fein","Weiträumig"]),
+        ("Licht im Nebel", ["Aus","Sanft","Dicht"]),
+        ("Bildglättung", ["Aus","FXAA","SMAA","TAA"]),
+        ("Hochskalierung", ["Bilinear","FSR","FSR 2"]),
+        ("Oberflächendetail", ["Einfach","Normal","Fein","Sehr fein"])
     ];
     static readonly int[][] Defaults = [
-        [0,0,0,0,0,0,0,1,1,0,0,1, 0,0,0,0,0,0,0,0,0,0,0,0],
-        [1,1,1,1,1,1,1,2,1,1,0,1, 1,1,1,1,1,1,1,1,1,0,0,0],
-        [2,2,2,2,2,2,1,2,1,1,0,1, 2,2,2,2,2,2,2,2,1,1,0,0],
-        [3,3,3,3,3,3,2,2,1,1,0,1, 3,3,3,3,3,3,3,3,1,1,0,0]
+        [0,0,0,0,0,0,0,1,1,0,0,1, 0,0,0,0,0,0,0,0,0,0,0,0, 1,0,0,0,0,0],
+        [1,1,1,1,1,1,1,2,1,1,0,1, 1,1,1,1,1,1,1,1,1,0,0,0, 2,0,0,0,0,1],
+        [2,2,2,2,2,2,1,2,1,1,0,1, 2,2,2,2,2,2,2,2,1,1,0,0, 3,1,0,1,1,2],
+        [3,3,3,3,3,3,2,2,1,1,0,1, 3,3,3,3,3,3,3,3,1,1,0,0, 4,3,2,2,2,3],
+        [2,3,2,2,3,3,2,2,1,1,0,1, 2,3,3,2,2,3,3,2,1,1,0,0, 4,2,1,2,2,3],
+        [3,3,3,3,3,3,2,3,1,1,0,1, 3,3,3,3,3,3,3,3,1,1,0,0, 4,3,2,2,2,3]
     ];
     internal static string Hint(Key key)=>key switch{
         Key.View=>"Ab welcher Entfernung die Kamera nichts mehr zeichnet. Eine kurze Sichtweite spart Rechenzeit.",
@@ -52,6 +64,12 @@ internal sealed class VisualSettings
         Key.Particles=>"Dekorative Blätter, Blütenstaub und Insekten. Ohne Einfluss auf Ernte und Bestäubung.",
         Key.Grade=>"Kontraste und Farbtöne der Spielwelt. Die Schrift und die Menüs behalten ihre Farben.",
         Key.Terrain=>"Relief von Wiesen und nassen Flächen. Ändert weder die Höhe noch die Bebaubarkeit.",
+        Key.Anisotropy=>"Erhält die Schärfe schräg betrachteter Oberflächen auf Wegen, Dächern und Beeten.",
+        Key.Indirect=>"Forward+ ergänzt das Himmelslicht durch Reflexe benachbarter Flächen im Bild.",
+        Key.Atmosphere=>"Räumliches Streulicht im Nebel benötigt Forward+ und die eingeschaltete Luftperspektive.",
+        Key.ScreenAA=>"Zusätzliche Glättung in Forward+. FSR 2 übernimmt bei reduzierter Auflösung die zeitliche Glättung.",
+        Key.Upscale=>"FSR und FSR 2 greifen in Forward+ bei weniger als 100 % 3D-Auflösung.",
+        Key.Detail=>"Feine Blattstrukturen, Feuchtigkeitsränder und Höhenversatz auf Beeten und Bauteilen.",
         _=>Choices[(int)key].Caption+" ändern. Die Auswahl wird sofort angewendet."
     };
 
@@ -100,7 +118,16 @@ internal sealed class VisualSettings
     internal void Apply(Viewport viewport,bool benchmark)
     {
         viewport.Msaa3D=(Viewport.Msaa)this[Key.Samples];
-        viewport.Scaling3DScale=this[Key.Scale] switch {0=>.7f,1=>.85f,_=>1};
+        viewport.AnisotropicFilteringLevel=(Viewport.AnisotropicFiltering)this[Key.Anisotropy];
+        bool forward=Forward;
+        int upscale=forward&&this[Key.Scale]<2?this[Key.Upscale]:0;
+        int aa=forward&&upscale!=2?this[Key.ScreenAA]:0;
+        viewport.UseTaa=aa==3;
+        viewport.ScreenSpaceAA=aa is 1 or 2?(Viewport.ScreenSpaceAAEnum)aa:Viewport.ScreenSpaceAAEnum.Disabled;
+        viewport.Scaling3DMode=upscale switch{
+            2=>Viewport.Scaling3DModeEnum.Fsr2,1=>Viewport.Scaling3DModeEnum.Fsr,
+            _=>Viewport.Scaling3DModeEnum.Bilinear};
+        viewport.Scaling3DScale=this[Key.Scale] switch {0=>.7f,1=>.85f,3=>1.2f,_=>1};
         viewport.MeshLodThreshold=this[Key.Geometry] switch {0=>2.4f,1=>1.35f,2=>.85f,_=>.5f};
         RenderingServer.DirectionalShadowAtlasSetSize(1024 << this[Key.Shadows], false);
         if(benchmark||DisplayServer.GetName()=="headless")return;

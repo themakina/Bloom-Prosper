@@ -10,6 +10,8 @@ public partial class WorldView
     float overcast=-1;
     float mist;
     int lightQuality=1;
+    int scattering;
+    internal bool LocalLight=>env.SsilEnabled;
     internal bool Photograph;
     readonly LensPass lens=new();
 
@@ -28,6 +30,25 @@ public partial class WorldView
         }
         RenderingServer.GlobalShaderParameterSet("bp_reflections",(float)reflections);
         lightQuality=settings[Choice.Lighting];
+        RenderingServer.GlobalShaderParameterSet("bp_detail",(float)settings[Choice.Detail]);
+        if(VisualSettings.Forward){
+            int indirect=settings[Choice.Indirect];
+            env.SsilEnabled=indirect!=0;
+            env.SsilIntensity=.52f+indirect*.16f;
+            env.SsilRadius=.57f+.38f*indirect;
+            env.SsilSharpness=.82f;
+            env.SsilNormalRejection=1.1f;
+            env.SsrEnabled=reflections>=2;
+            env.SsrMaxSteps=reflections==3?88:48;
+            env.SsrDepthTolerance=.12f;
+            scattering=settings[Choice.Fog]==0?0:settings[Choice.Atmosphere];
+            env.VolumetricFogEnabled=scattering>0;
+            env.VolumetricFogLength=68;
+            env.VolumetricFogSkyAffect=.06f;
+            env.VolumetricFogAnisotropy=.53f;
+            env.VolumetricFogAmbientInject=.22f;
+            env.VolumetricFogTemporalReprojectionAmount=.74f;
+        }
         SkyQuality(lightQuality,settings[Choice.Reflections],settings[Choice.Clouds]!=0);
         sun.DirectionalShadowMaxDistance=settings[Choice.Distance] switch{0=>38,1=>72,2=>105,_=>145};
         // Resolve the useful garden range with two cascades at medium.
@@ -42,7 +63,7 @@ public partial class WorldView
         sun.DirectionalShadowSplit3=.55f;
         sun.DirectionalShadowFadeStart=.81f;
         sun.ShadowBias=.031f;
-        sun.ShadowNormalBias=.93f;
+        sun.ShadowNormalBias=lightQuality>=2?.58f:.79f;
         sun.ShadowBlur=lightQuality switch{0=>.85f,1=>1f,2=>1.15f,_=>1.24f};
         if(RenderingServer.GetCurrentRenderingMethod()!="gl_compatibility")
             RenderingServer.DirectionalSoftShadowFilterSetQuality((RenderingServer.ShadowQuality)(lightQuality+2));
@@ -85,13 +106,13 @@ public partial class WorldView
         env.TonemapMode=Godot.Environment.ToneMapper.Filmic;
         env.TonemapWhite=4.4f;
         env.TonemapExposure=1.085f+.137f*overcast+.113f*sky.BlueHour+.068f*gold;
-        sun.LightEnergy=sky.Beam(overcast)*(1-.1f*haze)*(1+.083f*day*(1-overcast));
+        sun.LightEnergy=sky.Beam(overcast)*(1-.1f*haze)*(1+.218f*day*(1-overcast));
         sun.LightColor=new Color("ffefd8").Lerp(new Color("ffbe84"),gold)
             .Lerp(new Color("e2ecff"),overcast*.74f).Lerp(new Color("91b9ff"),sky.Moon);
         sun.ShadowEnabled=sun.LightEnergy>.022f&&(lightQuality!=0||sky.Moon<.2f);
-        sun.ShadowOpacity=.87f-.31f*overcast;
+        sun.ShadowOpacity=.96f-.34f*overcast;
         // A cool hemispherical fill preserves the difference between lit and shaded walls.
-        env.AmbientLightEnergy=.253f+.362f*day+.105f*gold+.142f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
+        env.AmbientLightEnergy=.253f+.241f*day+.052f*gold+.208f*overcast*day+.048f*sky.BlueHour+.167f*weather.Flash;
         env.AmbientLightColor=new Color("819fcd").Lerp(new Color("c7dcf3"),day)
             .Lerp(new Color("b0b3d3"),sky.BlueHour*.6f).Lerp(new Color("dfd0c3"),.34f*gold);
         env.BackgroundColor=new Color("0d1c39").Lerp(new Color("72b6da"),day)
@@ -100,6 +121,11 @@ public partial class WorldView
             .Lerp(new Color("efb083"),.7f*gold).Lerp(new Color("afbec8"),day*.72f*overcast);
         env.FogDensity=.00156f+.00154f*overcast+.0068f*mist+.00063f*gold+.0019f*haze;
         env.FogHeightDensity=.0085f*mist+sky.Morning*.00085f*(1-.6f*overcast)+.0038f*haze;
+        if(scattering>0){
+            env.VolumetricFogDensity=(.00014f+.00175f*haze+.0033f*mist+.00041f*overcast)*scattering;
+            env.VolumetricFogAlbedo=new Color("a6c4df").Lerp(new Color("ffe6b4"),gold);
+            env.FogDensity*=.74f;
+        }
         weather.SkyLight(sky,overcast,Eye.Far);
         var d=sky.Direction;
         RenderingServer.GlobalShaderParameterSet("bp_light",new Vector4(d.X,d.Y,d.Z,day));
@@ -109,7 +135,7 @@ public partial class WorldView
         float wind=v.F.Weather switch{"rain"=>1.19f,"snow"=>.76f,"cloud"=>.66f,"mist"=>.19f,_=>.44f};
         Crops.Breeze(new(wind,Mathf.Round(weather.Rain*10)*.1f,v.F.Season==3?1:0,v.F.Weather=="snow"?1:0));
         Lanes.Wetness(MathF.Round(weather.Wet(v.S.Water.OpenGround*.01f)*50)*.02f);
-        lens.Air(haze,mist);
+        lens.Air(scattering>0?haze*.42f:haze,scattering>0?mist*.42f:mist);
         lens.Frame(Eye,radius,Photograph,dt);
         return day;
     }
