@@ -1,3 +1,5 @@
+Windows x64 · 16.12.2026 · b22ca55 · Build-Weitental.ps1 · vollständiger Lauf aus frischem Checkout
+Godot 4.5.1 .NET · --tal-check · getrennte Prozesse für Neustart, Hilfe und Grafik
 OK Perspektiven · drei Ansichten, Richtungsregler, Norden und Rückkehr
 OK GARTEN · Tag 37 · 576,93 € aus dem manuellen Spielbeginn
 OK HOF · 576 → 1152 m² · gleiche Unterkunft, gleicher Brunnen, gemeinsames Guthaben
@@ -28,6 +30,8 @@ OK ERNTEKORB · Mischware am Beet, Karre, Handgriff, Rückweg nach Laden, Entlad
 OK LAGERAUSWAHL · Platzwarnung, vier Beete bestätigt, vier reif geblieben
 OK ALTUFER · 0.2.0.14 geöffnet, Abbruch, Bestätigung, Gemeindegewässer und Rücklesen
 OK DORFSEE · Betriebsübersicht, Angelkauf, Auswahl, Menge, Schulteransicht, Speicherprobe, Heimweg, Dorfmarkt und Gemeindeflächen
+OK SEEROSEN · Sommerlicht, Nachtruhe und Winter am selben Teich
+OK TEICHGRUND · Filter, Wasserqualität und optische Tiefe am bepflanzten Teich
 OK TEICHBAU · Breite, 19 Grad, Kosten, Besatz, Filter, Futter, vier Alttiere, Entnahme und Fischrezept
 OK PFLANZENBUCH · Suche, Vergleich, Pilzwarnung, Favorit, Notiz, Kauf, Einzelexemplar, Durchreifen, Laden, eigene Saat
 OK GARTENKÜCHE · Preiskurve, Ernteprotokoll, Rezeptwechsel und Bete im Glas
@@ -42,6 +46,7 @@ OK VERSUCHSKARTE · zwei 3D-Schilder → Doppelansicht → Inspektor → eine Ma
 OK BEETVERGLEICH · Einstieg ohne Beete → Aussaat → Versuchsfrage → Beet B → erste Ernte → Laden → zweite Ernte → Kostenvergleich → zwei Chargen, 32,00 €
 OK FACHMARKT 3D · Dorfplatz → Suche → Merken → gespeicherte Liste → Kasse → Paket am Schalter → Heimweg → Neuladen → Hauslager
 OK OBJEKTE · Lampenbausatz 11,20 € · nach Laden einzeln ausgeschaltet · Ventil geschlossen 0 l, offen 24 l bei Regen
+OK HALLENDACH · Drehung, Regalgasse, Trennwand und Aufsicht
 OK HILFE 3D · Kurseinstieg, F1, Zurück, Verweise, Sperrgrund, Handkorb, Hilfeprofil und Rückkehr
 OK ORIENTIERUNG 3D · Begriffssuche mit Tippfehler, Querverweis, Ratenplan, Nachtkosten, Wiederholung, Überspringen und Pause
 OK LISTE 3D · Beetbedarf, Vorschau, Handkorb, Restliste, Vorrang, zwei Regale, Stopp, Neuladen, Kasse, Abholung und Aussaat vom Beleg
@@ -75,27 +80,49 @@ OK Touchpad · invertierte Achsen, Zoomtempo, Tastenwechsel und Profil
 OK Orbit · Teilimpuls, Alt, Umschalt, Radziehen, Gesten, Eingabeschutz und Fotomodus
 OK KAMERA · Zoomanker · Ziehen · 30/60/144 Hz · Dach · 144 Geländeproben · Durchsicht
 OK SONNENBOGEN · 9600 Zeiten, vier Jahreszeiten, fünf Kalenderlängen und Übergang am Jahresende
-OK OBERFLÄCHEN · 10 Sätze · 32 eindeutige 1K/2K-Texturen mit Farbe, Normalen und Rauheit
+OK DACHHAUT · Hütte, Haus, Glas und Gasthaus mit Fenstern, Beschlägen und Dachdeckung
+OK PH-MODELLE · sieben Modelle, 13 Teile, Maßstab, drei Karten pro Modell, 325 Farne
+OK MATERIALKATALOG · 29 Textursätze, sieben Modelle, drei Himmelskarten und kontextabhängige Auswahl
+OK BEETRAND · offene Innenkanten, Versatz und Drehung innerhalb der Beetfläche
+OK BLATTLICHT · 2K Blattfotos auf gebogenen Flächen, freie und verdeckte Blattseiten
+OK BLATTADERN · vier verzweigte Blattreliefs mit Mittelrippe, Seitenadern und Mipmaps
+OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu
+OK OBERFLÄCHEN · 29 Sätze · 109 eindeutige 1K/2K/4K-Texturen mit Farbe, Normalen und Rauheit
+OK BLATTFALTEN · Kopfsalat und Kürbis, Blattrelief beider Wuchsstufen und gerippte Frucht
+OK STABTOMATE · unverrückte Stützen, Jutebindung und frei hängende Rispen
+OK FRUCHTSTIELE · Kelch, Frucht und Stiel von Tomate und Erdbeere in 16 Nah- und Fernpaaren
+OK WURZELGEMÜSE · Möhrenfiedern, Radieschenrosetten und Bodenschluss in vier Varianten
+OK FRUCHTAUFLAGE · Kürbisse in vier Beetformen und je 13 Winkeln an der Furche
+OK WURZELPUNKTE · acht Kulturen, 32 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss
 OK BEETVARIANTEN · 72 Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle
 OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife
+OK LAUBKRONE · 3028 Blattansätze mit biegsamen Spitzen, Frühjahr bis Winter
 OK FRUCHTANSÄTZE · Erdbeere, Tomate, vier Apfelstiele an den Astspitzen
 OK AUSTRIEB · Wassergabe, graduelle Aufrichtung, Rückschnitt, Dickenzuwachs, Laubfall, Blüte und Fruchtzahl
 OK BLATTPROBE · 18 Kulturen · 72 Wuchsformen · Modellteilung, Saat, Trockenheit, Nährstoffe, Glas und EC-Grenze
+OK HIMMELSKARTEN · BPTC, drei HDR-Karten, gemeinsames Licht und Spiegelungen
+OK BODENKARTEN · 2K Farbe und Normalen, 4K Höhenprofil, zurück zu 1K
+OK TIEFENPUFFER · aktive Bildgröße, Glättung und Rückkehr zur nativen Auflösung
 OK GARTENTERRASSE · 12 Varianten, Fußabdruck, Zugang, Materialteilung, Abbau, Bauen, Preis und Ladeprobe
-OK GRAFIK · 4 Profile · 24 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON
+OK GRAFIK · 6 Profile · 30 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON
 OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg
 OK LADEN · F9 · Tastenschutz · Abbruch · bestätigtes Neuladen
 OK HOFKOPIE · Vorschau, Sicherung, freier Platz, Original und Rückkehr
 OK BEENDEN · Ton · Speichern · Beenden
 OK ZONEN UND PROFILE · Zone · Baum · Name · Neustart · Löschen
 OK WEITENTAL NEUSTART · Übergabe einmal · 43,26 €
-OK HILFEZIELE · 132 Einstiege · 238 gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen
+OK HILFEZIELE · 132 Einstiege · 239 gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen
+OK BEETSTAND · 7 Kulturen im Schaugarten mit gespeichertem Hof verglichen, Bodenhöhe im Freiland
 OK GLASHAUS · Tür am Arbeitsziel, Pause und Rücklauf, halbvolle und leere Pegelsäule
-OK GEWEBE · 81 Pflanzplätze im Grafikfeld gegen Wachstumsdaten geprüft
+OK GEWEBE · 69 Pflanzplätze im Grafikfeld gegen Wachstumsdaten geprüft
 OK VEGETATION · F1, fünf Karten, Beetverlauf, Einzelpflanze, Regeln pro Hof, zurück
+OK SCHAUGARTEN · über Menü gestartet, erster Tageswechsel, gespeichert, ursprünglicher Hof intakt
+OK TAUWETTER · Schneedecke wächst, überdauert den Tageswechsel und taut ohne Tankgutschrift
 OK PFLANZENRAT · Trockenstress, Ort im Verlauf, Pflegeauftrag und bleibende Gewebeschäden
 OK TALRAND · Welt 263 zweimal, 264 getrennt, Wiesenabschnitte 46 → 0 → 46
 OK AUSLAUF · sechs Tiere, 175 Kontaktphasen am Trog, belegte und leere Tröge, Regen, Ruhe und Aufwachen ohne Bestandsänderung
 OK GRIFFE · 392 Arbeitshaltungen · beide Hände · größte Abweichung 0,001 mm
 OK NACHWUCHS · drei Jahre · 55 Gehölze · Luftdetails 0/116/281/499 · Wetterschutz und 147 Pflegehaltungen
+OK RASENPFLEGE · Werkzeugleiste, acht Quadratmeter, Haltung, erste Bahn und Stopp
+OK BRUNNENGLAS · Tagesvorrat folgt Teilfüllung und kehrt bei Abbruch zurück
 OK FÜLLSTAND · Teilfüllung am Brunnen, Strahl und Abbruch ohne Entnahme

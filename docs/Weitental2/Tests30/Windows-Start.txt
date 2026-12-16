@@ -1,4 +1,4 @@
-Windows x64 · ab0e08b · entpackte EXE · 16.12.2026
+Windows x64 · b22ca55 · entpackte EXE · 16.12.2026
 Spieltest.ps1 -Referenz29 · isolierter Suchpfad ohne SDK · drei getrennte Prozesse
 Beide Referenzstände aus 0.2.0.29 (b940d88) per SHA256 geprüft.
 Sechs Liefer- und Lagertests erfolgreich.

@@ -1,8 +1,14 @@
+Windows x64 · 16.12.2026 · b22ca55 · entpackte EXE · 1920 × 1080 · --tal-bench --tal-details · Compatibility · Mittel
 Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
 OpenGL API 3.3.0 NVIDIA 617.14 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
-
+OK LAUBKRONE · 3028 Blattansätze mit biegsamen Spitzen, Frühjahr bis Winter
 OK FRUCHTANSÄTZE · Erdbeere, Tomate, vier Apfelstiele an den Astspitzen
 OK AUSTRIEB · Wassergabe, graduelle Aufrichtung, Rückschnitt, Dickenzuwachs, Laubfall, Blüte und Fruchtzahl
 OK BLATTPROBE · 18 Kulturen · 72 Wuchsformen · Modellteilung, Saat, Trockenheit, Nährstoffe, Glas und EC-Grenze
+OK BODENDUNST · feuchter Morgen, klarer Mittag und Nebel am Teich
+OK FENSTERSCHEIN · Dorf bei Nacht, Lichttyp und Ausschalten am Tag
+OK SPIEGELPROFIL · Mittel ohne Geländekopie, Hoch mit lokaler Karte, Rückkehr mit unveränderter Dachhöhe
+OK SPIEGELBILD · Hütte bis 4,39 m in Glas und Wasser, dieselbe Karte in sechs Ansichten
+OK HIMMELSLICHT · Sonnenstand, Wetter, Spiegelung und pausierte Strahlungskarte
 OK SOMMERLICHT · Schaugarten, sechs Kameras, Morgen bis Abend, Sonne, Regen, Wolken, Dunst und Schnee
 OK DETAILANSICHT · gl_compatibility · NVIDIA GeForce RTX 3060 Laptop GPU · Sonne, Regen, Schnee, Früchte und Laub
