@@ -1,3 +1,4 @@
+using Godot;
 namespace Tal;
 
 // The same winds, skylight, clock and precipitation drive both the large
@@ -32,6 +33,127 @@ internal static class WaterLight
             float a=dot(d,p)*13.-bp_wind.w*3.;
             float b=dot(vec2(-d.y,d.x),p)*6.+bp_wind.w*2.74;
             return vec2(sin(a+.73*sin(b)),cos(.61*a+1.17*b))*min(.08,bp_wind.z*.0061);
+        }
+        """;
+}
+
+// Bake small plan views of real opaque meshes once, in local space. The
+// active map follows their placement and rotation. No camera readback or
+// second scene render. A live tree may lose its crown in winter.
+internal sealed class GardenReflection
+{
+    const int Density=4,Side=72*Density;
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Mesh,Relief> cache=new();
+    readonly record struct Stamp(Mesh Mesh,Transform3D Pose,bool Tree);
+    readonly record struct Spot(Vector3 Point,Color Tint);
+    sealed class Relief
+    {
+        public readonly List<Spot> Points=[];
+        public Relief(Mesh mesh)
+        {
+            var box=mesh.GetAabb();
+            int w=Math.Max(1,Mathf.CeilToInt(box.Size.X*Density));
+            int h=Math.Max(1,Mathf.CeilToInt(box.Size.Z*Density));
+            var grid=new Spot[w*h];
+            Vector2 Grid(Vector3 at)=>new((at.X-box.Position.X)*Density,(at.Z-box.Position.Z)*Density);
+            for(int i=0;i<mesh.GetSurfaceCount();i++){
+                if(mesh.SurfaceGetMaterial(i)?.ResourceName is "Klarglas" or "Fenster")continue;
+                using var arrays=mesh.SurfaceGetArrays(i);
+                var p=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var colours=arrays[(int)Mesh.ArrayType.Color].AsColorArray();
+                var indices=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+                for(int k=0;k<indices.Length;k+=3){
+                    int j=indices[k];
+                    var a=p[j];var b=p[indices[k+1]];var c=p[indices[k+2]];
+                    var o=Grid(a);var u=Grid(b)-o;var v=Grid(c)-o;
+                    float det=u.Cross(v);
+                    if(Math.Abs(det)<.00001f)continue;
+                    int x0=Math.Max(0,Mathf.CeilToInt(o.X+Math.Min(0,Math.Min(u.X,v.X))-.5f));
+                    int x1=Math.Min(w-1,Mathf.FloorToInt(o.X+Math.Max(0,Math.Max(u.X,v.X))-.5f));
+                    int z0=Math.Max(0,Mathf.CeilToInt(o.Y+Math.Min(0,Math.Min(u.Y,v.Y))-.5f));
+                    int z1=Math.Min(h-1,Mathf.FloorToInt(o.Y+Math.Max(0,Math.Max(u.Y,v.Y))-.5f));
+                    for(int z=z0;z<=z1;z++)for(int x=x0;x<=x1;x++){
+                        var d=new Vector2(x+.5f,z+.5f)-o;
+                        float s=d.Cross(v)/det,t=u.Cross(d)/det;
+                        if(s<0||t<0||s+t>1)continue;
+                        var at=a+(b-a)*s+(c-a)*t;
+                        if(at.Y<=grid[z*w+x].Point.Y)continue;
+                        grid[z*w+x]=new(at,colours.Length>j?colours[j]:new Color("594b3d"));
+                    }
+                }
+            }
+            foreach(var spot in grid)if(spot.Point.Y>.13f)Points.Add(spot);
+        }
+    }
+
+    static ImageTexture? map;
+    static ImageTexture Field(){
+        if(map!=null)return map;
+        using var img=Image.CreateEmpty(Side,Side,false,Image.Format.Rgba8);
+        img.Fill(new(0,0,0,0));
+        return map=ImageTexture.CreateFromImage(img);
+    }
+    public static void Bind(ShaderMaterial material)=>material.SetShaderParameter("neighbours",Field());
+    readonly byte[] heights=new byte[Side*Side*4];
+    readonly List<Stamp> cached=[],next=[];
+    internal int Changes {get;private set;}
+    static int Cell(float p)=>Mathf.FloorToInt((p+36)*Density);
+    internal float TopAt(Vector3 at)=>heights[(Cell(at.Z)*Side+Cell(at.X))*4+3]*20f/255-4;
+    public void Update(Valley v,Dictionary<int,(Node3D model,string state)> view)
+    {
+        next.Clear();
+        foreach(var site in v.S.Sites){
+            bool tree=site.Kind is "wood" or "apple";
+            if(!tree&&site.Kind is not ("hut" or "house" or "inn" or "shed" or "coop" or "kitchen" or "market" or "stand" or "well" or "terrace"))continue;
+            if(!view.TryGetValue(site.Id,out var entry))continue;
+            var model=entry.model;
+            if(tree){
+                if(model.GetNodeOrNull<MeshInstance3D>("Laub") is {} crown)
+                    next.Add(new(crown.Mesh,model.Transform*crown.Transform,true));
+            }else if(model is MeshInstance3D building)next.Add(new(building.Mesh,model.Transform,false));
+        }
+        if(Changes!=0&&cached.SequenceEqual(next))return;
+        cached.Clear();cached.AddRange(next);
+        Array.Clear(heights);
+        foreach(var (mesh,pose,tree) in next){
+            foreach(var spot in cache.GetValue(mesh,static m=>new Relief(m)).Points){
+                var p=pose*spot.Point;
+                int x=Cell(p.X),z=Cell(p.Z);
+                if((uint)x>=Side||(uint)z>=Side)continue;
+                int j=(z*Side+x)*4;
+                int y=Math.Clamp(Mathf.RoundToInt((p.Y+4)*12.75f),0,255);
+                if(y<=heights[j+3])continue;
+                Color ink=spot.Tint.Lerp(tree?new("456139"):new("866949"),tree?.32f:.43f);
+                heights[j]=(byte)ink.R8;heights[j+1]=(byte)ink.G8;heights[j+2]=(byte)ink.B8;heights[j+3]=(byte)y;
+            }
+        }
+        using var image=Image.CreateFromData(Side,Side,false,Image.Format.Rgba8,heights);
+        Field().Update(image);Changes++;
+    }
+
+    public const string Cast="""
+        uniform sampler2D neighbours : repeat_disable, filter_linear;
+        vec3 garden_mirror(vec3 p,vec3 ray,vec3 sky){
+            if(bp_reflections<1.5||ray.y>.87||ray.y<-.79)return sky;
+            float quality=step(2.5,bp_reflections);
+            vec3 tint=sky;
+            float light=0.;
+            for(int i=0;i<12;i++){
+                if(i==7&&quality<.5)break;
+                float r=float(i)*mix(1.63,1.,quality);
+                float t=.87+r*(.523+.129*r);
+                vec3 at=p+ray*t;
+                if(max(abs(at.x),abs(at.z))>=35.9)break;
+                vec4 hit=textureLod(neighbours,at.xz/72.+.5,0.);
+                float roof=hit.a*20.-4.;
+                float cover=smoothstep(-.19,.28,roof-at.y)*smoothstep(.082,.18,hit.a);
+                if(cover<=light)continue;
+                float shade=.441+.174*smoothstep(-.1,1.56,at.y)+.123*smoothstep(-1.,0.,at.y-roof);
+                tint=mix(tint,hit.rgb*shade,(cover-light)*.89*(1.-smoothstep(10.,25.,t)));
+                light=cover;
+                if(light>.976)break;
+            }
+            return tint;
         }
         """;
 }

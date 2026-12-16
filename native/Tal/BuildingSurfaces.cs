@@ -81,6 +81,7 @@ public static partial class Architecture
         global uniform vec4 bp_weather;
         global uniform vec4 bp_light;
         global uniform float bp_reflections;
+        """+GardenReflection.Cast+"""
         uniform float lamp = 0.;
         global uniform vec4 bp_wind;
         varying vec3 point;
@@ -133,6 +134,7 @@ public static partial class Architecture
             float solar=max(0.,dot(ray,bp_light.xyz));
             vec3 gleam=vec3(1.,.836,.564)*(.41*pow(solar,89.)+.22*pow(solar,17.));
             glass+=gleam*bp_light.w*(1.-.87*bp_weather.w)*step(.5,bp_reflections);
+            if(FRONT_FACING&&length(VERTEX)<36.)glass=garden_mirror(point,ray,glass);
             float reflectance=(.22+.64*f)*bp_light.w;
             reflectance*=bp_reflections>0.?1.:0.;
             float edge=1.-smoothstep(.22,.5,abs(UV.x-.5));
@@ -225,7 +227,9 @@ public static partial class Architecture
         if(type is Coat.Glass or Coat.Pane){
             var shader=type==Coat.Pane?(glazing??=new Shader{Code="#define INTERIOR\n"+WindowCode}):
                 new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=.132+.28*f+.135*drop;")};
-            return materials[type]=new ShaderMaterial{Shader=shader,ResourceName=type==Coat.Glass?"Klarglas":"Fenster"};
+            var pane=new ShaderMaterial{Shader=shader,ResourceName=type==Coat.Glass?"Klarglas":"Fenster"};
+            GardenReflection.Bind(pane);
+            return materials[type]=pane;
         }
         if(type is Coat.Herb or Coat.Canvas){
             var sheet=new ShaderMaterial{Shader=new Shader{Code=type==Coat.Herb?BorderCode:WovenCode}};

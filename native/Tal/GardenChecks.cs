@@ -672,6 +672,10 @@ public partial class Main
     {
         LoadWorld(Example());
         int changes=World.SkyChanges;
+        int stamps=World.Mirrors.Changes;
+        var hut=V.S.Sites.First(site=>site.Kind=="hut");
+        float roof=World.Mirrors.TopAt(WorldView.Locate(hut));
+        Must(roof>2,$"Dach im Spiegelbild {roof}");
         foreach(var view in new[]{
             ("terrace",6.8f,"sun",4.45f,.3f,.48f),
             ("bed",12f,"sun",3.3f,.59f,-.18f),
@@ -694,6 +698,8 @@ public partial class Main
         int paused=World.SkyChanges;
         World.Display(V,0,true);
         Must(World.SkyChanges==paused,"Unveränderte Himmelsreflexion in Pause");
+        Must(World.Mirrors.Changes==stamps,"Kamera darf die Spiegelkarte nicht neu aufbauen");
+        GD.Print($"OK SPIEGELBILD · Hütte bis {roof:F2} m in Glas und Wasser, dieselbe Karte in sechs Ansichten");
         GD.Print("OK HIMMELSLICHT · Sonnenstand, Wetter, Spiegelung und pausierte Strahlungskarte");
         GD.Print("OK SOMMERLICHT · Schaugarten, sechs Kameras, Morgen bis Abend, Sonne, Regen, Wolken, Dunst und Schnee");
     }

@@ -120,7 +120,7 @@ public partial class PoolView : Node3D
     const string WaveCode="""
         shader_type spatial;
         render_mode cull_disabled;
-        """+WaterLight.Code+"""
+        """+WaterLight.Code+"\n"+GardenReflection.Cast+"""
         uniform vec4 shoal;
         uniform vec2 landing;
         uniform float clock;
@@ -130,7 +130,8 @@ public partial class PoolView : Node3D
         uniform int detail = 1;
         varying vec2 coord;
         varying float radial;
-        void vertex(){coord=VERTEX.xz;radial=UV.x;}
+        varying vec3 world;
+        void vertex(){coord=VERTEX.xz;radial=UV.x;world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
         float wake(vec2 at,float radius,float pace){
             float d=distance(at,coord);
             return sin(d*33.-clock*pace)*(1.-smoothstep(.015,radius,d))*.58;
@@ -168,6 +169,7 @@ public partial class PoolView : Node3D
                 float horizon=clamp(.16+.102*reed+.076*b,0.,.55);
                 float silhouettes=1.-smoothstep(horizon,horizon+.18,ray.y);
                 sky=mix(sky,vec3(.119,.213,.118),.65*silhouettes*(.41+.58*radial));
+                sky=garden_mirror(world,ray,sky);
                 if(bp_reflections>2.5)sky*=.94+.09*sin(ray.x*57.+ray.z*71.+a);
             }
             if(bp_reflections<.5)fresnel=0.;
@@ -199,6 +201,7 @@ public partial class PoolView : Node3D
             shape.AddVertex(centre+Coast((i+1)*Mathf.Tau/Segments,b.Width,b.Depth));
         }
         water.surface=new ShaderMaterial{Shader=wave??=new Shader{Code=WaveCode},RenderPriority=-7};
+        GardenReflection.Bind(water.surface);
         water.surface.SetShaderParameter("shoal",new Vector4(100,100,100,100));
         water.surface.SetShaderParameter("landing",new Vector2(100,100));
         water.AddChild(new MeshInstance3D{Name="Wasser",Mesh=shape.Commit(),MaterialOverride=water.surface,
