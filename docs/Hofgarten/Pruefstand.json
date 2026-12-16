@@ -41,12 +41,20 @@
           "results": "2d1b7c2da1ed9da51748586624d37b9148d7bdbe47875aad8665f2b8b526b7e3"
         }
       }
+    },
+    {
+      "platform": "Windows",
+      "code": "520b70a3eef94e7580185c5e761e0120e6a17381dc76e9f89f779e87d11c8925",
+      "results": "0ee9242d0d14f24e8aab6129e60150ffa8287aff72eab203b2ba489cc80ba76b",
+      "supplement": [
+        "Marken-Windows.txt"
+      ]
     }
   ],
-  "platform": "Windows",
-  "code": "520b70a3eef94e7580185c5e761e0120e6a17381dc76e9f89f779e87d11c8925",
-  "results": "0ee9242d0d14f24e8aab6129e60150ffa8287aff72eab203b2ba489cc80ba76b",
+  "platform": "Linux",
+  "code": "f8aa01925faf4d4d83ae5336318a441d2d37c22cfb5e21cec87e0f55fd6acbbe",
+  "results": "65a676aa297b038e9ea3fa018c5c0fa4fe6444f82e4c9f3937167b022efb47e1",
   "supplement": [
-    "Marken-Windows.txt"
+    "Klangmessung-Linux.txt"
   ]
 }
