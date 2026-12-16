@@ -274,12 +274,21 @@ public partial class Main:Node3D
     internal bool MustChoose=>!loaded;
     bool leaving;
     ulong quitAt;
+    int exitCode;
     internal void Exit(){
         if(leaving||loaded&&!Save(false))return;
-        loaded=false;
-        leaving=true;
-        Audio.Shutdown();
+        CloseScene(0);
+    }
+    void CloseScene(int code){
+        if(leaving)return;
+        loaded=false;leaving=true;exitCode=code;
         SetProcessInput(false);
+        Ui.Hide();
+        Ui.OnMenuChanged();
+        Audio.Shutdown();
+        // Drain the 3D scene while the rendering server is still processing frames.
+        // On Mobile, disposing a full garden during SceneTree teardown can stall exit.
+        World.QueueFree();
         // The mixer consumes buffers in wall time even when simulated frames are accelerated.
         quitAt=Time.GetTicksMsec()+180;
     }
@@ -302,7 +311,7 @@ public partial class Main:Node3D
     }
     public override void _Process(double delta){
         if(leaving){
-            if(Time.GetTicksMsec()>=quitAt)GetTree().Quit();
+            if(!IsInstanceValid(World)&&Time.GetTicksMsec()>=quitAt)GetTree().Quit(exitCode);
             else if(Testing)OS.DelayMsec(4);
             return;
         }

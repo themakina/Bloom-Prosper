@@ -256,13 +256,13 @@ public partial class Main
                 Must(frame.SaveJpg(System.IO.Path.Combine(QaDir,$"{filmFrame++:D4}.jpg"),.95f)==Error.Ok,"Aufnahme speichern");
             }
             probe??=profiling?ProfileGame().GetEnumerator():Filming?InteractionChecks().GetEnumerator():Play();
-            if(!probe.MoveNext()){World.Visible=false;loaded=false;Exit();return;}
+            if(!probe.MoveNext()){CloseScene(0);return;}
             Ui.TickUi(Filming?.1f:.2f);
             if(Draft!=null||Anchor!=null)ShowPlan();
             World.Camera(V,Filming?.1f:1f/60,!profiling&&(!Filming||filmFrame<2));
             if(marketView is {} pose)World.Eye.GlobalTransform=pose;
             World.Display(V,Filming?.1f:1f/60,false);Ui.QueueRedraw();
-        }catch(Exception e){GD.PrintErr("FEHLER ",e.ToString());World.Visible=false;GetTree().Quit(1);}
+        }catch(Exception e){GD.PrintErr("FEHLER ",e.ToString());CloseScene(1);}
     }
 }
 
