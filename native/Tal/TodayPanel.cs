@@ -19,13 +19,47 @@ public partial class Hud
         TodayList(morning!);
     }
 
-    void FrameFirst(){
-        stop=0;singleTour=false;
-        if(stepsToday.Count>0)FrameStops(stepsToday[0].Stops);
+    int readingToday;
+    bool stopDetail;
+    MorningStep? ViewedStep=>stepsToday.ElementAtOrDefault(readingToday);
+    internal string PreviewKey=>ViewedStep?.Key??"";
+    void FrameToday(int index=0){
+        readingToday=index;stop=0;singleTour=false;stopDetail=false;
+        if(ViewedStep is {} step)FrameStops(step.Stops);
+    }
+    void ShowToday(int index){
+        if(index<0||index>=stepsToday.Count)return;
+        ForgetOpinion();
+        FrameToday(index);
+    }
+    void TodayStatus(MorningStep step){
+        string eta=Clock((F.Minutes+Math.Ceiling(step.Minutes))%1440);
+        if(F.Minutes+Math.Ceiling(step.Minutes)>=1440)eta="morgen "+eta;
+        Card(421,688,763,70,Pine,15);
+        T($"Vorschau {readingToday+1}   ·   {step.Title}   ·   ab jetzt bis etwa {eta} Uhr",436,709,733,18,Milk,true,true);
+        string info=step.Reason;
+        if(stopDetail&&step.Stops.ElementAtOrDefault(stop) is {} leg){
+            var action=Valley.Label(leg.Job.Tool);
+            string goods=leg.Draw>0?" · "+Measures.Show(leg.Draw,Unit.Litre)+" nachfüllen":
+                leg.Applied>0?" · "+Measures.Show(leg.Applied,Unit.Litre)+" an die Wurzeln":
+                leg.Picked>0?" · "+leg.Picked+" Stück":"";
+            info=$"Halt {stop+1} von {step.Stops.Count}   ·   {action}{goods}   ·   {Meters(leg.Metres)}   ·   ca. {Math.Ceiling(leg.Minutes)} Min.";
+        }
+        T(info,436,737,733,17,Mint,true);
+    }
+    bool TodayReturn(){
+        if(App.Panel!=""||App.Tool!="look"||App.Drawing||!HasContinuation||!V.CanPlanMorning||V.Busy)return false;
+        Card(421,701,763,57,Pine,15);
+        T(App.NoteTime>0&&App.Note!=""?App.Note:"Nächsten Weg prüfen und bei Bedarf neu ordnen",436,730,455,17,Milk,true);
+        Button(901,709,213,41,"Heute fortsetzen",ContinueToday,true,size:17,control:"Heute fortsetzen",
+            advice:"Die Vorschau prüft Bedarf und Wege neu. Du startest nur einen Schritt.");
+        Button(1123,709,49,41,"×",ResetToday,false,true,true,22,control:"Runde ausblenden",
+            advice:"Die Reihenfolge für heute vergessen. Laufende Aufträge bleiben erhalten.");
+        return true;
     }
 
     internal void ResetToday(){
-        preferred=default;continuing=null;stepsToday.Clear();
+        preferred=default;continuing=null;stepsToday.Clear();readingToday=0;stopDetail=false;
     }
     void TodayList(MorningRound p,bool reset=false){
         ForgetOpinion();careTab=3;
@@ -36,7 +70,7 @@ public partial class Hud
         if(reset)preferred.keys=null;
         stepsToday.Clear();stepsToday.AddRange(V.MorningIdeas(p,focusToday,preferred.keys));
         if(stepsToday.Count==0&&HasContinuation)continuing=null;
-        FrameFirst();
+        FrameToday();
     }
     void MoveIdea(int from,int to,bool manual){
         if(from<0||to<0||from>=stepsToday.Count||to>=stepsToday.Count)return;
@@ -44,7 +78,7 @@ public partial class Hud
         var step=stepsToday[from];
         stepsToday.RemoveAt(from);stepsToday.Insert(to,step);
         preferred=(V,F.Day,stepsToday.Select(x=>x.Key).ToArray());
-        if(from==0||to==0)FrameFirst();
+        FrameToday();
         QueueRedraw();
     }
     void TodayPanel(MorningRound p){
@@ -59,9 +93,17 @@ public partial class Hud
         for(int i=0;i<stepsToday.Count;i++){
             int n=i,y=310+i*78;
             var step=stepsToday[i];
-            Box(Left,y,Span,72,i==0?Mint:new("e7ede5"),10);
+            var pick=new Godot.Rect2(Left,y,260,72);
+            Box(Left,y,Span,72,i==readingToday?Mint:Hot(pick)?new("d6ecdf"):new("e7ede5"),10);
+            hits.Add((pick,()=>ShowToday(n),"Weg ansehen "+i));
+            hints.Add((side?Project(pick):pick,"Weg ansehen "+i,true,step.Reason+" · Weg zeigen, ohne die Reihenfolge zu ändern."));
             T($"{i+1}   {step.Title}",Left+9,y+15,244,16,Ink,false,true);
-            T(step.Reason,Left+9,y+37,253,15,Green);
+            var why=step.Reason;
+            if(Body.GetStringSize(why,fontSize:13).X>253){
+                int end=why.IndexOf(',');
+                why=(end>0&&end<35?why[..end]:why[..Math.Min(26,why.Length)])+" …";
+            }
+            T(why,Left+9,y+37,253,15,Green);
             T($"{Meters(step.Metres)}   ·   ca. {Math.Ceiling(step.Minutes)} Min.",Left+9,y+57,253,15,Fade);
             Button(Left+266,y+14,35,43,"↑",()=>MoveIdea(n,n-1,true),enabled:n>0,control:"Vorziehen "+i);
             Button(Left+305,y+14,35,43,"↓",()=>MoveIdea(n,n+1,true),enabled:n+1<stepsToday.Count,control:"Später "+i);
@@ -74,8 +116,12 @@ public partial class Hud
             advice:"Für mehrere Schritte des gespeicherten Hofprofils. Deine Auswahl kannst du jederzeit selbst sortieren.");
         T(opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText.StartsWith("Lokale Empfehlung")?
             "Empfehlung vorn · Reihenfolge anpassbar":opinionText!=""?ManualNotice:
-            "Der Weg zeigt Schritt 1. Nur dieser startet.",Left,609,Span,16,Green);
+            "Zeile zeigt Weg · Nummer zeigt Halt",Left,609,Span,16,Green);
         Button(Left,633,131,43,"Zur Runde",()=>{ForgetOpinion();careTab=0;FrameStops(p.Stops);},size:16);
+        if(readingToday>0&&ViewedStep!=null){
+            Button(Left+140,633,207,43,"An die erste Stelle",()=>MoveIdea(readingToday,0,true),true,size:16,control:"Als Erstes wählen");
+            return;
+        }
         Button(Left+140,633,207,43,"Schritt 1 starten",()=>{
             if(stepsToday.Count==0)return;
             if(!App.Act(V.StartStep(stepsToday[0]))){

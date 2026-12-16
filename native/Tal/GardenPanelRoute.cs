@@ -33,7 +33,7 @@ public partial class Hud
     void DrawGardenRun(){
         if(App.Panel=="morning"&&morning is {} preview){
             if(careTab==3){
-                if(stepsToday.Count>0)DrawStops(stepsToday[0].Stops,null,true);
+                if(ViewedStep is {} step)DrawStops(step.Stops,null,true);
             }else DrawStops(preview.Stops,null,true);
             return;
         }
@@ -63,7 +63,12 @@ public partial class Hud
                 DrawCircle(badge,9,Pine);T("!",badge.X-8,badge.Y,16,14,Milk,true);
             }
             T((index+1).ToString(),p.X-r,p.Y,r*2,16,Ink,true);
-            if(care&&careTab==3)return;
+            if(care&&careTab==3){
+                hits.Add((rect,()=>{
+                    stopDetail=!stopDetail||stop!=index;stop=index;
+                },"Morgenhalt "+(index+1)));
+                return;
+            }
             hits.Add((rect,()=>{
                 stop=index;
                 if(care)ShowMorningBed(stops[index].Job.Id);

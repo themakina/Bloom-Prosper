@@ -331,6 +331,11 @@ public partial class Main
         Hit("Runde Heute");yield return 0;Hit("Priorität Kurzer Weg");yield return 0;
         var ideas=V.MorningIdeas(V.PlanMorning(V.MorningSettings),MorningPriority.Near);
         Must(ideas.Count==3,"Drei Vorschläge");
+        Hit("Weg ansehen 2");yield return 0;
+        Must(Ui.PreviewKey==ideas[2].Key&&!Ui.HasAction("Heute starten")&&Ui.HasAction("Als Erstes wählen")&&!V.Busy,
+            "Anderen Weg ohne Ausführung ansehen");
+        Hit("Weg ansehen 0");yield return 0;
+        Must(Ui.PreviewKey==ideas[0].Key&&Ui.HasAction("Heute starten"),"Reihenfolge beim Wegvergleich behalten");
         Hit("Lokale Empfehlung für Schritt 1");yield return 0;Hit("Vorziehen 1");yield return 0;
         Hit("Heute starten");yield return 0;
         Must(V.Player.Jobs.Count==1&&"bed"+V.Player.Jobs[0].Id==ideas[1].Key,"Nur geänderter erster Schritt");
@@ -361,8 +366,48 @@ public partial class Main
         GD.Print("OK FOLGEWEG · nach jedem Schritt neu geprüft, selbst umsortiert, abgebrochen, fortgesetzt und geladen");
         TransferChecks();
         foreach(int tick in SwitchAtDock())yield return tick;
+        foreach(int tick in DeliveryMorning())yield return tick;
         GD.Print("OK HEUTE · maximal drei Schritte, Wegpriorität, umsortiert und einzeln gestartet");
         yield return 0;
+    }
+
+    IEnumerable<int> DeliveryMorning(){
+        LoadWorld(Valley.Create(263));
+        var at=new Cell(0,0);
+        void Do(Bloom.Result result){
+            Must(result.Ok,result.Message);Drain();
+        }
+        Do(V.Area("hoe",at,new(2,0)));Do(V.Area("sow",at,new(2,0),"radish"));
+        for(int i=0;i<6&&!V.F.Tiles.First().Ready;i++){
+            if(!V.Game.Wet(V.F.Tiles.First()))Do(V.Area("water",at,new(2,0)));
+            Do(V.Finish());
+        }
+        Do(V.Order("harvest",at));Do(V.Finish());
+        Do(V.SaveMorningSettings(new(Harvest:CareHarvest.Alles)));
+        var request=V.F.World.Open!;
+        Must(V.RequestQuote()!=null&&request.K=="radish","Lieferbare Dorfanfrage");
+        decimal cash=V.F.Money;
+        yield return 0;
+        Hit("Schnell jobs");yield return 0;Hit("Morgenrunde");yield return 0;
+        Hit("Runde Heute");yield return 0;
+        var ideas=V.MorningIdeas(V.PlanMorning(V.MorningSettings),MorningPriority.Urgent);
+        int delivery=ideas.ToList().FindIndex(s=>s.Delivery);
+        Must(delivery>=0&&ideas.Count>1,"Anfrage und Pflege");
+        Hit("Weg ansehen "+delivery);yield return 0;
+        Must(Ui.PreviewKey==ideas[delivery].Key&&V.F.Money==cash&&!V.Busy,"Lieferroute ansehen");
+        if(delivery!=0){Hit("Als Erstes wählen");yield return 0;}
+        Hit("Heute starten");yield return 0;
+        Must(V.Busy,"Lieferung starten");
+        Open("");Drain();yield return 0;
+        Must(V.F.Money==cash+request.Reward&&V.F.World.Open==null&&Ui.HasAction("Heute fortsetzen"),
+            "Heute fortsetzen direkt am Hof nach dem Verkauf");
+        Hit("Heute fortsetzen");yield return 0;
+        Must(Panel=="morning"&&Frozen&&!V.Busy&&Ui.PreviewKey.StartsWith("bed")&&V.F.Money==cash+request.Reward,
+            "Neue Pflegevorschau ohne zweite Lieferung");
+        Open("");yield return 0;
+        Hit("Runde ausblenden");yield return 0;
+        Must(!Ui.HasAction("Heute fortsetzen")&&!V.Busy,"Runde ausblenden");
+        GD.Print("OK LIEFERMORGEN · Ernte und Dorfanfrage, Wegvergleich, Verkauf, vom Hof zur nächsten Pflege und Ausblenden");
     }
 
     void GardenChecks(Valley farm)

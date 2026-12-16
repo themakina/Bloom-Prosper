@@ -202,6 +202,7 @@ public partial class Hud:Control
     }
     void Status(){
         if(App.Panel=="morning"){
+            if(careTab==3&&App.NoteTime<=0&&ViewedStep is {} step){TodayStatus(step);return;}
             Card(421,704,763,54,Pine,15);
             T(App.NoteTime>0?App.Note:"Planung pausiert die Uhr   ·   Nummer anklicken für Beetdetails",438,731,729,18,Milk,true);
             return;
@@ -247,6 +248,7 @@ public partial class Hud:Control
                 y+=74;
             }
         }
+        if(TodayReturn())return;
         if(App.NoteTime>0&&App.Note!=""){
             int top=View.InCloseUp?116:704;
             Card(421,top,763,54,Pine,15);T(App.Note,438,top+27,729,20,Milk,true);
