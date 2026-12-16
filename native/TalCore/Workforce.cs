@@ -275,6 +275,7 @@ public sealed partial class Valley
     public string CourseBlock(string key,string field){
         if(Employee(key) is not {} w)return "Diese Person arbeitet nicht auf deinem Hof.";
         if(!StaffFields.Contains(field))return "Dieses Fachgebiet gibt es nicht.";
+        if(!FieldInUse(field))return $"Für {FieldName(field)} gibt es noch keine Aufgaben für Angestellte. Ställe versorgst du selbst.";
         if(w.OnDuty)return $"{w.Name} ist im Dienst. Melde die Fortbildung nach der Schicht an.";
         if(w.Study!=null)return $"{w.Name} besucht bereits eine Fortbildung.";
         if(F.Day<=w.Sick)return $"{w.Name} ist krank.";
@@ -297,6 +298,7 @@ public sealed partial class Valley
     public Result Specialise(string key,string field){
         if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf deinem Hof.");
         if(!StaffFields.Contains(field))return No("Dieses Fachgebiet gibt es nicht.");
+        if(!FieldInUse(field))return No($"Für {FieldName(field)} gibt es noch keine Aufgaben für Angestellte. Ställe versorgst du selbst.");
         if(Level(w,field)<3)return No($"Eine Spezialisierung verlangt Stufe 3 (erfahren) in {FieldName(field)}.");
         if(w.Focus==field)return No($"{w.Name} ist bereits auf {FieldName(field)} spezialisiert.");
         if(w.Focus==null)w.Rate=Math.Min(RateCeiling,w.Rate+FocusPremium);

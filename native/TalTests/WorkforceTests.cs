@@ -314,6 +314,27 @@ static class WorkforceTests
 
     // Qualification before the assignment, experience from work, courses, specialisation, raise and bonus.
     static void Training(){
+        // The barrow is the farm's vehicle: Enno may push it, Tomke needs a first course in transport.
+        var yard=Farm(8,false);
+        Ripen(yard);yard.S.Barrow=true;yard.F.Money=300;
+        Accept(yard.Engage("tomke",Contract.Aushilfe));Accept(yard.Engage("enno",Contract.Aushilfe));
+        foreach(var person in yard.Crew.ToList())Accept(yard.SetDuties(person.Key,person.Duties,false));
+        Check(!yard.StartCourse("tomke","animals").Ok&&yard.CourseBlock("tomke","animals").Contains("noch keine Aufgaben")&&
+            !yard.Specialise("tomke","animals").Ok&&Valley.FieldInUse("care")&&Valley.FieldInUse("harvest")&&Valley.FieldInUse("trade")&&!Valley.FieldInUse("animals"),"Tierpflege ohne Kurs");
+        Accept(yard.BookShift("tomke",yard.F.Day,300,240));Accept(yard.BookShift("enno",yard.F.Day,300,240));
+        Until(yard,()=>yard.Crew.All(p=>p.OnDuty),"Schichtbeginn");
+        int ripe=yard.F.Tiles[0].Id;
+        Check(yard.QuoteStaff("tomke","harvest",ripe) is {Ok:true,Kit:"Erntekiste"}&&yard.QuoteStaff("enno","harvest",ripe) is {Ok:true,Kit:"Schubkarre"}&&
+            !Valley.MayWheel(yard.Employee("tomke")!)&&Valley.MayWheel(yard.Employee("enno")!),"Schubkarre verlangt Transport Stufe 1");
+        Accept(yard.AssignStaff("tomke","harvest",ripe));
+        Check(yard.WheelHolder==null&&yard.StaffLimit(yard.Employee("tomke")!)==Valley.HandLimit,"Tomke trägt die Erntekiste");
+        Accept(yard.StopStaff("tomke"));
+        yard=Night(yard);
+        Accept(yard.StartCourse("tomke","trade"));
+        Check(yard.F.Money==300-7.82m*2-6.68m*2-18&&yard.Employee("tomke")!.Study is {Field:"trade"},"Kurs Transport für 18 €");
+        yard=Night(yard);yard=Night(yard);
+        Check(Valley.MayWheel(yard.Employee("tomke")!)&&yard.Employee("tomke")!.Study==null,"Tomke darf die Schubkarre schieben");
+
         var v=Farm(4);
         v.F.Tiles[0].Weed=v.F.Tiles[1].Weed=true;
         v.F.Items["compost"]=3;v.F.Money=300;
@@ -372,7 +393,7 @@ static class WorkforceTests
         v=Reload(v);
         frieda=v.Employee("frieda")!;
         Check(frieda.Rate is >8.8m and <=9m&&frieda.Focus=="care"&&v.Payroll.Sum(p=>p.Amount)==300-v.F.Money,"Lohnobergrenze und Lohnbuch");
-        Console.WriteLine("OK PERSONAL Fortbildung · Qualifikation vor Vergabe, Aufstieg nach 6 Arbeiten, 2 Kurse für 90 €, Spezialisierung +20 % Tempo, Lohnerhöhung, Prämie");
+        Console.WriteLine("OK PERSONAL Fortbildung · Schubkarre erst ab Transport Stufe 1, Tierpflege ohne Kurs, Qualifikation vor Vergabe, Aufstieg nach 6 Arbeiten, 2 Kurse für 90 €, Spezialisierung +20 % Tempo, Lohnerhöhung, Prämie");
     }
 
     // The owner's own list is the order book. Suitable orders change hands as they were placed.

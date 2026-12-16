@@ -158,7 +158,7 @@ public partial class Hud
             int level=Valley.Level(w,field),goal=Valley.PracticeGoal(level),y=382+31*i;
             T(Valley.FieldName(field)+(w.Focus==field?"   ★":""),546,y,176,16,Ink);
             Meter(726,y-3,96,level/5.0,w.Focus==field?Ochre:Green);
-            T(Valley.LevelNames[level]+(goal>0&&level>0?$"   ·   {w.Practice.GetValueOrDefault(field)}/{goal}":""),830,y,145,15,Fade,right:true);
+            T(!Valley.FieldInUse(field)?"ohne Einsatz":Valley.LevelNames[level]+(goal>0&&level>0?$"   ·   {w.Practice.GetValueOrDefault(field)}/{goal}":""),830,y,145,15,Fade,right:true);
         }
         T("Motivation",546,516,176,16,Ink);Meter(726,513,96,w.Mood/100.0,w.Mood<30?Rust:Green);T(w.Mood+" %",830,516,145,15,Fade,right:true);
         T("Zufriedenheit",546,547,176,16,Ink);Meter(726,544,96,w.Content/100.0,w.Content<30?Rust:Green);T(w.Content+" %",830,547,145,15,Fade,right:true);
@@ -300,8 +300,8 @@ public partial class Hud
             var site=V.By(task.Site);
             Box(530,y,915,50,n++%2==0?StaffRow:StaffRowAlt,11);
             T(task.Title,546,y+17,246,16,Ink);
-            T((task.Units>0?$"{task.Units} Stück   ·   ":"")+(!task.Wanted?"laut Pflegeplan nur auf Zuteilung":
-                crew.Any(w=>w.Auto)?"Personal übernimmt selbstständig":"wartet auf Zuteilung"),546,y+37,246,14,Fade);
+            T((task.Units>0?$"{task.Units} Stück   ·   ":"")+(task.Holder=="Du"?"von dir eingeplant":task.Holder!=""?"vom Personal übernommen":
+                !task.Wanted?"laut Pflegeplan nur auf Zuteilung":crew.Any(w=>w.Auto)?"Personal übernimmt selbstständig":"wartet auf Zuteilung"),546,y+37,246,14,Fade);
             if(task.Holder!="")T(task.Holder=="Du"?"bei dir":"bei "+task.Holder.Split(' ')[0],800,y+25,124,15,Green);
             else if(site!=null)Button(800,y+7,120,36,"Selbst",()=>App.Act(V.Order(task.Tool switch{"pick"=>"harvest","roots"=>"water",_=>task.Tool},site.At),true),
                 size:15,control:$"Selbst {task.Tool} {task.Site}",advice:"Plant die Arbeit für deine eigene Figur ein.");
@@ -351,7 +351,7 @@ public partial class Hud
             int y=336+29*i,level=card.Skills[i];
             T(Valley.FieldName(Valley.StaffFields[i]),1000,y,190,16,Ink);
             Meter(1194,y-3,110,level/5.0,Green);
-            T(Valley.LevelNames[level],1312,y,133,15,Fade,right:true);
+            T(Valley.FieldInUse(Valley.StaffFields[i])?Valley.LevelNames[level]:"ohne Einsatz",1312,y,133,15,Fade,right:true);
         }
         T(Applicant.TraitName(card.Trait),1000,464,445,17,Ink,false,true);
         T(Applicant.TraitEffect(card.Trait),1000,488,445,15,Fade);

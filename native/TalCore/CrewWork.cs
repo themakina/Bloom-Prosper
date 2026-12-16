@@ -33,6 +33,10 @@ public sealed partial class Valley
         Player.Dispatch==null&&Trip?.Actor!=0;
     internal bool CrewCarries(int lot)=>S.Staff?.Crew.Any(w=>w.Load?.Contains(lot)==true)==true;
     public static int StaffHand(Worker w)=>w.Card.Trait=="kraeftig"?8:HandLimit;
+    // The barrow is the farm's vehicle. It takes a first level in trade and transport.
+    public static bool MayWheel(Worker w)=>Level(w,"trade")>=1;
+    // Fields with work for employees. Animal care has none yet: stables stay with the owner.
+    public static bool FieldInUse(string field)=>field=="trade"||StaffTools.Any(t=>Demand(t).Field==field);
     public int StaffLimit(Worker w)=>w.Wheel?BarrowLimit:StaffHand(w);
     public int LoadUnits(Worker w)=>w.Load==null?0:S.Lots.Where(l=>w.Load.Contains(l.Id)).Sum(l=>l.N);
     IEnumerable<Cell> CrewCells()=>S.Staff==null?[]:S.Staff.Crew.Where(w=>w.OnDuty)
@@ -60,6 +64,7 @@ public sealed partial class Valley
         return card;
     }
     internal double StaffRate(Worker w,TaskOrder j){
+        if(j.Tool=="deliver")return 1+.1*Level(w,"trade")+(w.Focus=="trade"?.2:0);
         if(!StaffTools.Contains(j.Tool))return 1;
         string field=Demand(j.Tool).Field;
         double skill=Level(w,field) switch{<=1=>.8,2=>.95,3=>1.1,4=>1.25,_=>1.4};
@@ -128,6 +133,7 @@ public sealed partial class Valley
         return null;
     }
 
+    double StoreSeconds(Worker w)=>Duration("deliver")/StaffRate(w,HomeRun());
     double PathSeconds(Cell from,List<Cell> path){
         double t=0;
         foreach(var p in path){t+=Map.Cost(from,p);from=p;}
@@ -143,7 +149,7 @@ public sealed partial class Valley
         }
         for(int i=0;i<a.Jobs.Count;i++){
             var j=a.Jobs[i];
-            if(carried>0&&!CropJob(j.Tool)&&j.Tool!="deliver"){Walk(Home.Door);t+=Duration("deliver")*ClockRate;carried=0;}
+            if(carried>0&&!CropJob(j.Tool)&&j.Tool!="deliver"){Walk(Home.Door);t+=StoreSeconds(w)*ClockRate;carried=0;}
             Walk(j.Goal);
             t+=Math.Max(0,Length(j)-(i==0?a.Work:0))/StaffRate(w,j)*ClockRate;
             if(CropJob(j.Tool))carried+=ReadyLoad(j).units;
@@ -187,17 +193,18 @@ public sealed partial class Valley
         }
         if(CropJob(tool)){
             int units=ReadyLoad(job).units;
-            bool wheel=w.Wheel||WheelFree;
+            bool wheel=w.Wheel||WheelFree&&MayWheel(w);
             int limit=wheel?BarrowLimit:StaffHand(w);
             if(units>limit)
                 return Refuse($"{units} Stück passen nicht in die Erntekiste ({limit} Stück). "+
-                    (!HasBarrow?$"Eine Schubkarre fasst {BarrowLimit}.":WheelHolder is {} user?$"Die Schubkarre ist bei {user.Name}.":"Die Schubkarre ist bei dir im Einsatz."),"load");
+                    (!HasBarrow?$"Eine Schubkarre fasst {BarrowLimit}.":!MayWheel(w)?$"Die Schubkarre verlangt {FieldName("trade")} Stufe 1. Eine Fortbildung hilft.":
+                        WheelHolder is {} user?$"Die Schubkarre ist bei {user.Name}.":"Die Schubkarre ist bei dir im Einsatz."),"load");
             if(units-(Capacity-Stock) is >0 and var missing)return Refuse(missing==1?"Im Lager fehlt 1 Platz.":$"Im Lager fehlen {missing} Plätze.","store");
             if(carried+units>limit)return Refuse($"Die Erntekiste von {first} ist dann voll. Erst wird eingelagert.","load");
             kit=wheel?"Schubkarre":"Erntekiste";
         }else if(carried>0){
             if(Map.Find(at,Home.Door) is not {} drop)return Refuse("Kein Zugang zum Haus.","path");
-            start+=(PathSeconds(at,drop)+Duration("deliver"))*ClockRate;at=Home.Door;
+            start+=(PathSeconds(at,drop)+StoreSeconds(w))*ClockRate;at=Home.Door;
         }
         if(Map.Find(at,job.Goal) is not {} path)return Refuse("Kein Zugang zu diesem Ziel.","path");
         double seconds=PathSeconds(at,path);
@@ -208,7 +215,7 @@ public sealed partial class Valley
         double end=start+(seconds+Length(job)/StaffRate(w,job))*ClockRate,home=0;
         if(CropJob(tool)){
             if(Map.Find(job.Goal,Home.Door) is not {} way)return Refuse("Kein Zugang vom Ziel zum Haus.","path");
-            home=(PathSeconds(job.Goal,way)+Duration("deliver"))*ClockRate;
+            home=(PathSeconds(job.Goal,way)+StoreSeconds(w))*ClockRate;
         }
         if(end+home>w.Until)
             return Refuse($"Das dauert bis etwa {Clock((int)Math.Ceiling(end+home))} Uhr. Die Schicht von {first} endet um {Clock(w.Until)} Uhr.","time");
@@ -269,7 +276,7 @@ public sealed partial class Valley
     }
     void Enlist(Worker w,TaskOrder job){
         if(w.Body.Jobs.Count==0)w.Began=F.Minutes;
-        if(CropJob(job.Tool)&&!w.Wheel&&WheelFree)w.Wheel=true;
+        if(CropJob(job.Tool)&&!w.Wheel&&WheelFree&&MayWheel(w))w.Wheel=true;
         w.Body.Jobs.Add(job);Revision++;
     }
     void Dispatch(Worker w){
@@ -401,7 +408,7 @@ public sealed partial class Valley
             }
             S.Staff!.Tasks++;
             Train(w,Demand(j.Tool).Field);
-        }
+        }else if(j.Tool=="deliver"&&MayWheel(w))Train(w,"trade");
         if(j.Tool!="fill"){
             // Fetching water belongs to the watering that follows.
             double minutes=Math.Max(0,F.Minutes-w.Began);
@@ -525,7 +532,7 @@ public sealed partial class Valley
                 foreach(int id in load)
                     if(!carried.Add(id)||FindLot(id) is not {Store:0,HeldSince:0}||Carried(id))return false;
             }
-            if(w.Wheel&&(!HasBarrow||++wheels>1||w.Load==null&&!a.Jobs.Any(j=>CropJob(j.Tool)||j.Tool=="deliver")))return false;
+            if(w.Wheel&&(!HasBarrow||!MayWheel(w)||++wheels>1||w.Load==null&&!a.Jobs.Any(j=>CropJob(j.Tool)||j.Tool=="deliver")))return false;
         }
         return true;
     }

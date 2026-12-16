@@ -161,6 +161,8 @@ public partial class Main
         Ui.OpenStaff();yield return 0;
         Must(Ui.StaffView is {Tab:0,Person:"tomke"},"Fenster nach dem Laden");
         GD.Print("OK PERSONAL LADEN · mitten in der Schicht gespeichert, drei Gießaufträge nach dem Laden je einmal erledigt, weiter 1 Lohnzettel über ",Euro.Show(wage)," · Teilzeitvertrag mit Dienstplan, Kündigung nach Rückfrage, Abfindung ",Euro.Show(severance)," einmal · Hofkasse ",Euro.Show(V.F.Money));
-        Open("");Store=primary;Slot=slot;
+        // The camera probe follows without a frame of its own. Leave no window behind.
+        Open("");yield return 0;
+        Store=primary;Slot=slot;
     }
 }
