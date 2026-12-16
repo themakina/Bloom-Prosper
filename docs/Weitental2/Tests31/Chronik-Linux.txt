@@ -1,5 +1,5 @@
 Bloom & Prosper 0.2.0.31 · 16.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode 2c056db37296bd572a12c8f1cee7619b9c3756811b9e295a4f66f1df06270c86
+Spielcode 48bf6ec0b36f28236c314b487ed40ce674e193708027367d4cdda96008eea2a7
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll
 dotnet build native/Tal -m:1 -v:q
@@ -21,6 +21,7 @@ OK Sanierung · Schonfrist, 120 Tage ohne Verfahren, Zinsstopp, 8,00 € geschü
 OK Möglichkeiten · 67 Einträge · freies Beet, Saat, Feuchte, Reife, Lager, Verkauf, Rückbau und erneuter Aufbau
 OK Hofpost · 80 Einträge, Bündelung, Lesen, Stummschaltung, Neuladen und vier unzulässige Änderungen
 OK Suche · Umlaute, ß, Wortfolge, Buchstabendreher, Löschung und Treffergewichtung
+OK ERSTER VERKAUF · 24 Höfe in allen vier Dorflagen folgen nur dem nächsten Schritt · Erlös spätestens an Tag 3 nach höchstens 7 Handgriffen · Lernweg ohne Eingriff, alter Erlös zählt nicht, Ablehnungen nennen den Weg, erledigte Karten entfallen, eigene Rückmeldungen gelten als gelesen
 OK Wassermischung · 12.000 Teilungen · 4 + 4 l · pH 7,70 und 5,80 → 7,46 · Salz 4,528 g
 OK Wasserweg · 4,6 l Brunnen → 2,3 l aufbereitet + 2,3 l Konzentrat · 1,8 l Regen · 0,53 € einmalig · Abbruch und Laden
 OK Wasserproben · Altbestand ohne erfundene Herkunft · 26 Messungen · 24 archiviert · Menge und Laborgebühr
@@ -47,14 +48,14 @@ OK DORFALLTAG · 28 Tage · 28 Rundgänge · 29 Haushaltskäufe · 9 überholte 
 OK RESTLISTE · gesperrte Küche, nutzbare Saat, Teilzahlung, 24 Plätze für zwei Glasgrößen und acht offene Gläser
 OK MARKTLISTE · 158 unterschiedliche Artikel, 2 Rundgänge, 85 Handtransporte, je ein Verkauf und Wareneingang
 OK BEGRIFFE · 43 Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste
-OK WEGWEISER · 67 Anleitungen und Ziele · 21 Kurse · Profil, Pause, Neustart und ungültiger Fortschritt
+OK WEGWEISER · 67 Anleitungen und Ziele · 22 Kurse · Profil, Pause, Neustart und ungültiger Fortschritt
 OK MARKTHALLE · 4 Ausrichtungen × 158 Regale · Hof, Schiebetür, Korb, Rückgabe, 13,50 €, Rampe, Entladung, Saat und Kompost
 OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung
 OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saatpack, Discovery · 70 Handtransporte
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
 OK Gartenroute · vier Beete · 62.04 m / 96.10 min → 29.66 m / 52.90 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.12 ms
+OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.55 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen
 OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde
@@ -72,8 +73,8 @@ OK MODULREGISTER · 51 Bereiche, 45 Systeme, 30 Adapter, Ereignissperre, Interva
 OK PFLEGEPLAN · 3 Wege · 15.7 m · 9.60 l · drei Beete, Aufträge, Laden und Verbrauch
 OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
 OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 2 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 9 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 112 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 7 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 84 ms · 8 Einträge je Vorauswahl
 OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
 OK Chargenprüfung · 5 Äpfel, 2 gesperrt, 3 verkauft, 1 teilfreigegeben, 2 fällige Stück verloren · Beleg und Gegenprüfung
 OK Prüflos · Sammelsperre mit Nachprüfung, Kühlung, Lagerkapazität, Fristen, Transport und Teilfreigabe
@@ -258,9 +259,10 @@ OK FRISCHE · Startschutz, Kauf, Solardach, Kühlregler, Umlagern, Fisch, Herkun
 OK GESPRÄCH 3D · Geräteauswahl, Freigabe, Rückkehr, Gegenangebot, Lieferung, Laden unterwegs, Haushalt, selektives Vergessen
 OK MORGENRUNDE 3D · Arbeitsplan, F1, Eingabefehler, 1,5 l Rücklage, Profil, Auswahl und Restarbeit
 OK ANLEITUNGEN 3D · 67 Themen mit Voraussetzungen, Kosten, Wirkung und Alternative · unveränderter Hof
-OK WISSEN 3D · 1257 Ziele · zehn Filter, Schreibfehler, Vergleich, Favorit, Verlauf, Tasten und Fachmarkt
+OK WISSEN 3D · 1258 Ziele · zehn Filter, Schreibfehler, Vergleich, Favorit, Verlauf, Tasten und Fachmarkt
 OK SPERRGRÜNDE 3D · Marktziele getrennt, Objekt, F8, Fixieren, Enter ohne Kauf, Hofrat, Ausblenden, Laden und Zurücksetzen
 OK EINSTIEG 3D · freiwilliger Kamerakurs erkennt Zoom und Drehung
+OK ERSTVERKAUF 3D · 15 Klicks nur auf markierte Ziele · Beete › Wiese › Beete anlegen › Saatgut › Beet › Gießen › Beet › Ausruhen › Ruhe beginnen › Ausruhen › Ruhe beginnen › Ernten › Beet › Handel › Zum Markt bringen · Erlös 11,26 € · 328 Bedienziele ohne Überlagerung · 7 ungelesene Meldungen · Begrüßung, freier Einstieg, Sperrgründe, Kurzinfos, erledigte Karten und Erfolgskarte
 OK GARTENROUTE · Pause, Kartenziel, Umstellen, Auslassen, Zurücksetzen, Verwerfen, Übernehmen
 OK HANDARBEIT · Nahansicht, Rückkehr, Hacke, dichte Saat, Gießstrahl, Pause, Laden und 100 Wegproben
 OK HOFCHRONIK FENSTER · Hofbuch, Hofrat, Hofsuche, Kontexthilfe und Haushalte führen hinein · 4 Abschnitte, 18 Wertungen, Suche und Jahresfilter · 134 Bedienflächen ohne Überlagerung · unveränderter Hof
