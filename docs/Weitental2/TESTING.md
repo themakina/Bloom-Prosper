@@ -12,6 +12,8 @@ Der [Windows-Verbundtest](Tests31/Verbund-Windows.txt) gehört zum [integrierten
 
 Nach dem Pakettest kamen die [Namensschilder am Fachmarkt](Tests31/Marken-Windows.txt) hinzu. Der Windows-Client prüfte mit OpenGL aus vier Blickrichtungen eine anklickbare Marke und drei reine Beschriftungen. Dieser Nachtrag wurde direkt im Projekt geprüft. Der Paketnachweis bleibt beim vorherigen Spielcode.
 
+**Wiederherstellung** · Der [übernommene Stand](https://github.com/themakina/Bloom-Prosper/commit/4f3803e265974044a0a21e59470fd52975946c717043512530a6254023359553) ließ sich aus der vollständigen Git-Sicherung wiederherstellen. Alle 32 Referenzen und der Dateibaum stimmten überein. Die Objektprüfung und beide Release-Builds für Client und Kerntests liefen ohne Fehler oder Warnungen. Der veröffentlichte Windows-Download von 0.2.0.30 stimmte mit der SHA-256 auf GitHub und dem Paketnachweis überein.
+
 Die folgenden Linux-Proben und der frühere Windows-Lauf behalten ihren jeweiligen Code-Stand im [Nachweisverzeichnis](../Hofgarten/Pruefstand.json).
 
 ## Windkarte und Ortsvergleich unter Linux
