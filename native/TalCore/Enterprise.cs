@@ -98,7 +98,7 @@ public sealed class CostBook
 public sealed partial class Valley
 {
     public const string SeedPart="Saatgut",FeedPart="Dünger",FodderPart="Futter",StockPart="Besatz",InputPart="Zutaten",
-        ProcessPart="Verarbeitung",PackPart="Gebinde",CoolingPart="Kühlung",LabourPart="Lohn",FeePart="Gebühr";
+        ProcessPart="Verarbeitung",PackPart="Gebinde",CoolingPart="Kühlung",LabourPart="Arbeitslohn",FeePart="Gebühr";
     const int BookDays=112,NoteLimit=40;
     internal CostBook Books=>S.Books??=AdoptBooks(S);
 
@@ -408,16 +408,26 @@ public sealed partial class Valley
     }
 
     // Wages already booked are assigned to the place of the work. Nothing is booked a second time.
+    // Work at a place whose harvest of today is still on the farm belongs to that harvest: picking it
+    // and carrying it home. Other work joins the cost of what grows there. Work without a product
+    // stays wage without assignment. The choice reads saved state only, so a loaded farm decides alike.
     internal void LabourAt(int site,decimal amount){
         if(amount<=0||amount!=Euro.Round(amount))return;
-        var day=CostToday();
-        decimal open=F.Log.Expense.GetValueOrDefault("Löhne")+F.Log.Expense.GetValueOrDefault("Aushilfe")-day.Labour;
+        decimal open=F.Log.Expense.GetValueOrDefault("Löhne")-(CostRow(F.Day,false)?.Labour??0);
         amount=Math.Min(amount,open);
         if(amount<=0)return;
-        string k=F.Find(site) is {Crop:not ""} bed?bed.Crop:S.Flocks.Any(f=>f.Id==site)?"egg":S.Trees.Any(t=>t.Id==site)?"apple":"";
-        Tally(CostCentre(site,k).Parts,LabourPart,amount);
-        day.Labour+=amount;
+        var bed=F.Find(site);
+        var reaped=S.Lots.Where(l=>l.Source==site&&l.Day==F.Day).MaxBy(l=>l.Origin);
+        CostPool pool;
+        if(reaped!=null&&(bed==null||bed.Crop==""||bed.Crop==reaped.K))pool=LotCost(reaped);
+        else if(CentreAlive(site))
+            pool=CostCentre(site,bed is {Crop:not ""}?bed.Crop:S.Flocks.Any(f=>f.Id==site)?"egg":S.Trees.Any(t=>t.Id==site)?"apple":"");
+        else return;
+        Tally(pool.Parts,LabourPart,amount);
+        CostToday().Labour+=amount;
     }
+    // Bloom Workforce reports every finished task of an employee with the wage of its minutes.
+    partial void LabourDone(int site,decimal amount)=>LabourAt(site,amount);
 
     // Every finished task passes through here. Costs follow what the task really used and produced.
     Result CostedStep(Agent actor,TaskOrder j){
@@ -614,8 +624,8 @@ public sealed partial class Valley
     static Dictionary<string,decimal> WageShares(CostDay? row,Daybook log){
         Dictionary<string,decimal> shares=[];
         if(row==null)return shares;
-        decimal shift=log.Expense.GetValueOrDefault("Aushilfe");
-        decimal pay=Math.Min(shift,shift+log.Expense.GetValueOrDefault("Löhne")-row.Labour);
+        // Assigned work of employees never exceeds their own wages, so Mira's shift stays whole.
+        decimal pay=log.Expense.GetValueOrDefault("Aushilfe");
         int total=row.Products.Values.Sum(p=>p.Helper);
         if(pay<=0||total==0)return shares;
         int seen=0;decimal given=0;

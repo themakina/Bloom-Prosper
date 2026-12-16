@@ -301,26 +301,146 @@ public static class EnterpriseTests
         Check(v.ProductResultOf("radish",2)!.Wage==shift&&v.Earnings(2) is {IdleLabour:0} closed&&closed.Wage==shift,"Schichtlohn nach der Nacht");
         Do(v.Hire());
         Check(v.Earnings(1) is {Wage:0} idle&&idle.IdleLabour==shift,"Schicht ohne Verkauf");
-        // Wages assigned to a place of work are part of the cost of its harvest.
-        Sow(v,p);
-        int bed=v.At(p)!.Id;
-        decimal sown=v.Books.Centres[bed].Value;
-        v.LabourAt(bed,5);
-        v.LabourAt(bed,20);
-        v.LabourAt(bed,1);
-        Check(v.Books.Centres[bed].Parts[Valley.LabourPart]==shift&&v.Balance().Growing==sown+shift&&
-            v.Earnings(1) is {IdleLabour:0,Wage:0},"Lohn am Beet höchstens einmal");
-        Audit(v,paidIn);
-        Ripen(ref v,p,paidIn);
-        Check(v.ProductResultOf("radish")!.Wage==shift,"kein zweiter Lohnanteil in der Nacht");
-        lot=Reap(v,p);
-        Check(v.CostOf(lot)==sown+shift,"Lohn in den Herstellkosten");
-        price=Sell(v,lot);
-        var made=v.ProductResultOf("radish",1)!;
-        Check(made.Costs[0]==new AmountLine(Valley.LabourPart,shift)&&made.Cost==sown+shift&&made.Wage==0&&made.Margin==price-sown-shift,"Lohn im Wareneinsatz");
         Audit(v,paidIn);
         v=Reload(v);
-        Console.WriteLine($"OK KOSTENRECHNUNG LOHN · Miras Schicht {Euro.Show(shift)} auf ihr Radieschen: Deckungsbeitrag {Euro.Show(r.Margin,true)} · Schicht ohne Verkauf bleibt Lohn ohne Zuordnung · Lohn am Beet höchstens einmal und in den Herstellkosten");
+        Console.WriteLine($"OK KOSTENRECHNUNG LOHN · Miras Schicht {Euro.Show(shift)} auf ihr Radieschen: Deckungsbeitrag {Euro.Show(r.Margin,true)} · Schicht ohne Verkauf bleibt Lohn ohne Zuordnung");
+    }
+
+    static void Until(Valley v,Func<bool> done,string what){
+        for(int i=0;i<60000&&!done();i++)v.Advance(.05);
+        Check(done(),what);
+    }
+    // An employee is paid once when the shift begins. Every finished task carries the wage of its
+    // minutes to the bed and from there into the harvest. Minutes without a task stay unassigned.
+    static void Staff(){
+        var v=Valley.Create(263);
+        v.F.Money=100;
+        const decimal paidIn=68;
+        Cell[] beds=[new(0,0),new(2,0),new(4,0)];
+        foreach(var p in beds){Work(v,v.Order("hoe",p));Work(v,v.Order("sow",p,"radish"));}
+        foreach(var t in v.F.Tiles)t.Soil.Moisture=10;
+        decimal seed=v.Balance().Growing;
+        Do(v.Engage("enno",Contract.Aushilfe));
+        Do(v.BookShift("enno",v.F.Day,300,120));
+        Check(v.Earnings(1) is {IdleLabour:0,Wage:0}&&v.Balance().Growing==seed,"Buchung einer Schicht kostet noch nichts");
+        Until(v,()=>v.Employee("enno")!.OnDuty,"Schichtbeginn");
+        decimal wage=v.F.Log.Expense["Löhne"];
+        Check(wage==Valley.ShiftWage(v.Employee("enno")!.Rate,120)&&v.Earnings(1).IdleLabour==wage&&v.Balance().Growing==seed,"Lohn beim Schichtbeginn ohne Zuordnung");
+        Audit(v,paidIn);
+        Until(v,()=>v.Employee("enno")!.Body.Work>0,"erste Arbeit");
+        v=Reload(v);
+        Until(v,()=>!v.Employee("enno")!.OnDuty,"Schichtende");
+        decimal care=v.Books.Centres.Values.Sum(c=>c.Parts.GetValueOrDefault(Valley.LabourPart));
+        Check(v.F.Tiles.All(t=>v.Game.Wet(t))&&care>0&&care<wage&&v.Books.Centres.Count==3&&
+            v.Books.Centres.Values.All(c=>c.Parts.GetValueOrDefault(Valley.LabourPart)>0)&&v.Balance().Growing==seed+care&&
+            v.Earnings(1) is {Wage:0} first&&first.IdleLabour==wage-care&&v.F.Log.Expense["Löhne"]==wage,"Gießlohn liegt auf den Beeten");
+        Audit(v,paidIn);
+        for(int night=0;night<9&&!v.F.Tiles.All(t=>t.Ready);night++){
+            Do(v.Finish());
+            v=Reload(v);
+            Audit(v,paidIn);
+            foreach(var t in v.F.Tiles.Where(t=>!t.Ready&&!v.Game.Wet(t)).ToArray())Work(v,v.Order("water",v.By(t.Id)!.At));
+        }
+        Check(v.F.Tiles.All(t=>t.Ready)&&v.Balance().Growing==seed+care,"Beete reif");
+        Do(v.BookShift("enno",v.F.Day,300,120));
+        Until(v,()=>v.LoadUnits(v.Employee("enno")!)>0,"Ernte in der Kiste");
+        v=Reload(v);
+        Until(v,()=>!v.Employee("enno")!.OnDuty,"zweites Schichtende");
+        decimal second=v.F.Log.Expense["Löhne"];
+        var lots=v.S.Lots.Where(l=>l.K=="radish").ToArray();
+        decimal made=lots.Sum(l=>v.CostOf(l)),reaping=made-seed-care;
+        var stored=v.Balance();
+        Check(lots.Length==3&&v.F.Tiles.All(t=>t.Crop=="")&&stored.Growing==0&&stored.Goods==made&&reaping>0&&reaping<second&&
+            lots.All(l=>v.CostOf(l)>seed/3)&&v.Earnings(1) is {Wage:0} day&&day.IdleLabour==second-reaping,"Ernte trägt Saat, Gießlohn und Erntelohn");
+        Audit(v,paidIn);
+        // A bonus is wage without a task. It never joins the cost of a product.
+        Do(v.PayBonus("enno"));
+        Check(v.Earnings(1).IdleLabour==second-reaping+Valley.BonusAmount&&v.Balance().Goods==made,"Prämie bleibt Lohn ohne Zuordnung");
+        decimal price=0;
+        foreach(var lot in lots)price+=Sell(v,lot);
+        var r=v.ProductResultOf("radish",1)!;
+        decimal labour=r.Costs.Single(c=>c.Name==Valley.LabourPart).Amount;
+        Check(labour==care+reaping&&r.Cost==made&&r.Wage==0&&r.Revenue==price&&r.Margin==price-made&&v.Balance().Goods==0,"Lohn der Angestellten im Wareneinsatz");
+        var all=v.Earnings(Valley.BookWindow+1);
+        Check(all.Wage==0&&all.IdleLabour==wage+second+Valley.BonusAmount-labour&&all.CostOfSales.Single(c=>c.Name==Valley.LabourPart).Amount==labour&&
+            all.Result==price-made-all.IdleLabour,"jeder Lohn genau einmal im Ergebnis");
+        // A course is a cost of the period.
+        Do(v.Finish());
+        Do(v.StartCourse("enno","harvest"));
+        decimal fee=Valley.CourseFee(Valley.Level(v.Employee("enno")!,"harvest")+1);
+        Check(v.Earnings(1).Running.Single()==new AmountLine("Fortbildung",fee)&&v.Earnings(1).IdleLabour==0,"Fortbildung als laufende Kosten");
+        Audit(v,paidIn);
+        v=Reload(v);
+        Console.WriteLine($"OK KOSTENRECHNUNG ANGESTELLTE · Enno Brandt: zwei Schichten {Euro.Show(wage+second)} einmal gebucht · Gießlohn {Euro.Show(care)} auf drei Beeten · Erntelohn {Euro.Show(reaping)} in der Ware · {Euro.Show(labour)} Lohn im Wareneinsatz · Deckungsbeitrag {Euro.Show(r.Margin,true)} · Leerlauf und Prämie {Euro.Show(all.IdleLabour)} ohne Zuordnung · Fortbildung {Euro.Show(fee)} als laufende Kosten");
+    }
+
+    // Ten days with a full-time gardener and a helper on call while the owner sells, sows and feeds.
+    // The books balance after every stretch of the day, with and without loading in between.
+    static void StaffDays(){
+        static (string Books,string Facts) Play(bool load){
+            var random=new Random(182971);
+            var v=Valley.Create(263);
+            v.F.Money=900;
+            const decimal paidIn=868;
+            Do(v.Buy("radish",12));
+            Do(v.Buy("compost",4));
+            Cell[] beds=[new(0,0),new(2,0),new(4,0),new(6,0),new(8,0),new(10,0)];
+            foreach(var p in beds){Work(v,v.Order("hoe",p));Work(v,v.Order("sow",p,"radish"));}
+            Do(v.Engage("frieda",Contract.Vollzeit));
+            Do(v.Engage("enno",Contract.Aushilfe));
+            int loads=0;
+            for(int day=0;day<10;day++){
+                foreach(var t in v.F.Tiles){
+                    // Rain keeps every bed wet. A dry bed under rain is no state a saved farm can hold.
+                    if(random.Next(2)==0&&v.F.Weather!="rain")t.Soil.Moisture=10;
+                    if(t.Crop!=""&&!t.Ready&&random.Next(4)==0)t.Weed=true;
+                }
+                if(day%2==0)v.BookShift("enno",v.F.Day,300+5*random.Next(30),120+30*random.Next(5));
+                while(v.F.Minutes<1020){
+                    double until=v.F.Minutes+20+random.Next(40);
+                    for(int i=0;i<4000&&v.F.Minutes<until;i++)v.Advance(.05);
+                    Audit(v,paidIn);
+                    var tile=v.F.Tiles[random.Next(v.F.Tiles.Count)];
+                    var at=v.By(tile.Id)!.At;
+                    switch(random.Next(6)){
+                        case 0:
+                            if(tile.Crop==""&&v.F.Seeds["radish"]==0&&v.F.Money>=10)v.Buy("radish",2);
+                            v.Order("sow",at,"radish");break;
+                        case 1:v.Order("feed",at);break;
+                        case 2:v.Order("harvest",at);break;
+                        case 3:
+                            if(v.Busy||v.S.Lots.FirstOrDefault(l=>l.K=="radish"&&v.Employee("frieda")!.Load?.Contains(l.Id)!=true&&
+                                v.Employee("enno")!.Load?.Contains(l.Id)!=true) is not {} lot)break;
+                            if(v.Offer(v.Market.Id,lot.K,lot.Q,lot.N,false) is {} offer&&offer.Units==lot.N)v.Ship(offer);
+                            break;
+                        case 4:v.Cancel();break;
+                    }
+                    bool save=random.Next(3)==0;
+                    if(save&&load){v=Reload(v);loads++;}
+                }
+                v.Cancel();
+                Wait(v);
+                Do(v.Finish());
+                if(load)v=Reload(v);
+                Audit(v,paidIn);
+            }
+            var all=v.Earnings(Valley.BookWindow+1);
+            var radish=v.ProductResultOf("radish")!;
+            decimal wages=v.Payroll.Sum(p=>p.Amount);
+            decimal inGoods=radish.Costs.Where(c=>c.Name==Valley.LabourPart).Sum(c=>c.Amount);
+            decimal bound=v.Books.Centres.Values.Concat(v.Books.Lots.Values).Sum(c=>c.Parts.GetValueOrDefault(Valley.LabourPart));
+            Check(v.StaffTotals.Shifts>=10&&v.StaffTotals.Tasks>=30&&radish.Sold>=6&&radish.Sold==v.F.Stats["sold"]&&radish.Revenue==v.F.Stats["revenue"]&&
+                inGoods>0&&bound>0&&all.Wage==0&&all.IdleLabour>0&&wages==inGoods+bound+all.IdleLabour&&radish.Lost==0&&
+                radish.Costs.Any(c=>c.Name==Valley.FeedPart)&&all.CashChange==v.F.Money-900,
+                $"Zehn Tage · {v.StaffTotals.Shifts} Schichten · {v.StaffTotals.Tasks} Arbeiten · {radish.Sold} verkauft · Löhne {wages} · in der Ware {inGoods} · gebunden {bound} · Leerlauf {all.IdleLabour}");
+            return (System.Text.Json.JsonSerializer.Serialize(v.S.Books,Data.Json)+Print(v),
+                $"{v.StaffTotals.Shifts} Schichten · {v.StaffTotals.Tasks} Arbeiten · Löhne {Euro.Show(wages)} genau einmal · davon {Euro.Show(inGoods)} in verkaufter Ware, "+
+                $"{Euro.Show(bound)} auf Beet und im Lager, {Euro.Show(all.IdleLabour)} ohne Zuordnung · {radish.Sold} Radieschen für {Euro.Show(radish.Revenue)} · "+
+                $"Deckungsbeitrag {Euro.Show(radish.Margin,true)} · Ergebnis {Euro.Show(all.Result,true)}"+(load?$" · {loads} Zwischenstände":""));
+        }
+        var straight=Play(false);var loaded=Play(true);
+        Check(straight.Books==loaded.Books,"Zwischenladen verändert das Betriebsbuch mit Angestellten");
+        Console.WriteLine("OK KOSTENRECHNUNG ZEHN TAGE · "+loaded.Facts+" · Bilanz nach jedem Abschnitt ohne Differenz · Buch mit und ohne Laden gleich");
     }
 
     // Fees and cooling power follow the goods. Spoilage shows what the lost piece had cost.
@@ -558,6 +678,8 @@ public static class EnterpriseTests
         Supplies();
         Adoption(Assets());
         Labour();
+        Staff();
+        StaffDays();
         Storage();
         Kitchen();
         Eggs();

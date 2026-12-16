@@ -96,8 +96,8 @@ public partial class Hud
         }
         productPage=Math.Clamp(productPage,0,(rows.Count-1)/5);
         if(rows.All(r=>r.K!=productChoice))productChoice=rows[0].K;
-        string[] heads=["Produkt","Verkauft","Erlös","Herstellkosten","Lohn","Deckungsbeitrag","je Stück"];
-        int[] hx=[556,726,798,906,1026,1116,1252],hw=[166,66,102,114,84,130,90];
+        string[] heads=["Produkt","Verkauft","Erlös","Herstellkosten","Verkaufslohn","Deckungsbeitrag","je Stück"];
+        int[] hx=[556,716,786,890,1012,1118,1252],hw=[156,64,98,114,98,128,90];
         for(int i=0;i<heads.Length;i++)T(heads[i],hx[i],258,hw[i],15,Fade,false,false,i>0);
         int y=300;
         foreach(var r in rows.Skip(productPage*5).Take(5)){
