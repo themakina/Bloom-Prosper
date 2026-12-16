@@ -324,6 +324,7 @@ BP-066.02	Vertrauen der Haushalte aus der Knappheit	relations	Bloom Social	Kein 
 BP-091.03	Wirkungskette im Hofbuch	risk	Bloom Risk	Kein Modellauftrag	–
 BP-103.07	Trockenperioden mit Ankündigung und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-032.14	Trockenstress mit Folgen für Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
+BP-032.15	Pflanzenmechanik je Art	botany	Bloom Botany	Kein Modellauftrag	–
 BP-134.03	Handgriffe am Objekt	interaction	Bedienung	Kein Modellauftrag	–
 BP-134.04	Marken und Figuren anklicken	interaction	Bedienung	Kein Modellauftrag	–
 BP-021.09	Pause am Sitzplatz	engine	Bloom Engine	Kein Modellauftrag	–
