@@ -253,3 +253,5 @@
 089 042 066|Kerntest|native/TalTests|WellSupplyTests
 065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
 038 032|Client|native/Tal|SeedBankWindow
+105 130 131 133 142|Client|native/Tal|Faces
+105 141 142|Clienttest|native/Tal|FaceChecks

@@ -381,6 +381,30 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 
 **Strg + F** durchsucht den Hof. Probiere „Raphanus“ für Radieschen. Rechtsklick auf ein Objekt öffnet seine Aktionen, Doppelklick zentriert es. **I** zeigt das Lager. Mit **U** prüfst du Aufträge, mit **N** Hinweise und Fehler. **V** zeigt das Bewässerungsprogramm der gekauften Station oder führt zur Standortwahl. Alle genannten Buchstabenkürzel beziehen sich auf das Standardprofil.
 
+### Schaltflächen lesen
+
+**In Entwicklung auf main.** Alle Schaltflächen sind nach derselben Regel gestaltet. So erkennst du, was eine Schaltfläche tut, bevor du klickst.
+
+| So sieht sie aus | Das bedeutet es |
+| --- | --- |
+| Hellgrüne Fläche | Der naheliegende nächste Schritt. Je Fenster oder Karte gibt es höchstens einen |
+| Hellgrün mit Haken | Bestätigen. Erst dieser Klick bucht, kauft oder erteilt den Auftrag |
+| Rahmen ohne Fläche | Abbrechen oder zurück. Es passiert nichts |
+| Petrolfarbene Fläche | Alles Weitere |
+| Goldene Fläche in der Werkzeugleiste | Das Werkzeug, mit dem du gerade arbeitest |
+| Messingrahmen mit kleiner Marke | Deine aktuelle Auswahl, zum Beispiel eine Regelstufe oder ein Profil |
+| Schieber links neben dem Text | An oder aus. Steht der Knopf rechts, ist die Einstellung an |
+| Rotbraun mit Warndreieck | Löschen, abbauen oder vergessen |
+| Schloss | Gerade nicht möglich. Ein Klick nennt den Grund, **F8** springt von Sperre zu Sperre |
+| Punkt oder Stern an der Ecke | Hier steht etwas an, oder die Schaltfläche ist neu freigeschaltet |
+
+- Der Tastaturfokus ist ein heller Ring außen um die Schaltfläche. Er bleibt auch an einer Auswahl sichtbar.
+- Meldet das Spiel nach einem Klick ein Ergebnis, zeigt die Schaltfläche kurz einen Haken oder ein Kreuz an der Ecke. Die Meldung am unteren Rand nennt den Grund.
+- Beim **Gießen** steht neben **Gießen bestätigen**, wie viele Liter das Beet braucht und wie viele du hast. Reicht das Wasser nicht, siehst du die Fehlmenge, ob eine Teilgabe möglich ist und wie der Brunnen wieder voll wird. In einer Trockenperiode steht dort auch die [Wasserlieferung](#was-tun-wenn-es-lange-nicht-regnet).
+- Im **Fachmarkt** steht neben **Direkt bestellen**, was der Einkauf kostet und was danach in der Kasse bleibt. Fehlt Geld oder ist eine Ware knapp, nennt die Zeile **Ausweg** den nächsten Schritt.
+- Tastenkürzel stehen als kleine Taste an der Schaltfläche oder leichter gesetzt hinter der Beschriftung.
+- Unter **F4** macht **Hoher Kontrast und deckende Fenster** Rahmen und Schrift kräftiger. **Weniger Bewegung** schaltet die Übergänge ab.
+
 ### Handgriffe am Objekt
 
 **In Entwicklung auf main.** Ist das Werkzeug **Auswahl** aktiv, zeigt ein Rechtsklick auf ein eigenes Objekt, was du dort gerade tun kannst. Mit einem anderen Werkzeug führt der erste Rechtsklick zurück zur Auswahl. Am Beet sind das zum Beispiel **Ernten**, **Gießen**, **Jäten** und **Düngen**, am Brunnen **Kanne füllen** und **Trinken**, am Apfelbaum **Äpfel pflücken**, am Hühnerstall **Eier sammeln** und auf der Terrasse **Pause machen**.

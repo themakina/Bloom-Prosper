@@ -56,6 +56,11 @@ EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client oh
 LOG.update(Zuchtkern='Zucht-Linux',Zuchtspiel='Zucht-Linux')
 PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
 EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
+# Buttons and interaction design: roles, states, tool bar, the briefs at the trigger and the format
+# check run in the full client run of their own Linux log.
+LOG.update(Schalterspiel='Schalter-Linux')
+PROBE_TYPES.update(Schalterspiel='Spiel')
+EVIDENCE.update(Schalterspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):
