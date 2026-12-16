@@ -49,7 +49,7 @@ public partial class Hud
     void EnterpriseWindow(){
         var sheet=V.Balance();
         var period=V.Earnings(enterpriseSpan);
-        Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     Pause","Betrieb");
+        Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     Pause","Betriebsrechnung");
         ReturnButton(1081,58);
         int[] xs=[530,679,828,958],ws=[141,141,122,141];
         for(int i=0;i<enterpriseTabs.Length;i++){
