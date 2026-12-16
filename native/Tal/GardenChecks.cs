@@ -171,6 +171,21 @@ public partial class Main
         Drain();World.Display(V,.02f,false);
         Must(V.History(V.F.Find(outside.Id)!)?.Care is {Tool:"water",Litres:>0}&&World.WetOpacity>0,"Wirkung auf dem eigenen Hof");
         GD.Print("OK FREILAND · Gießstrahl und nasse Erde auf dem eigenen Hof");
+        yield return 0;
+        var snapshot=ValleyStore.Encode(V);
+        Hit("Heute fortsetzen");yield return 0;
+        Must(Panel=="morning"&&Frozen&&!V.Busy,"Folgeweg nur ansehen");
+        Hit("Vorziehen 1");yield return 0;
+        Hit("Heute starten");yield return 0;
+        Must(V.Player.Jobs.Count==1&&"bed"+V.Player.Jobs[0].Id==ideas[2].Key,"Nächsten Schritt selbst wählen");
+        V.Cancel();yield return 0;
+        Must(!V.Busy,"Morgenrunde nach Abbruch");
+        Hit("Heute fortsetzen");yield return 0;Hit("Heute starten");yield return 0;
+        Must(V.Player.Jobs.Count==1&&"bed"+V.Player.Jobs[0].Id==ideas[2].Key,"Abgebrochenen Schritt erneut prüfen");
+        LoadWorld(ValleyStore.Decode(snapshot));
+        Must(!V.Busy&&V.MorningIdeas(V.PlanMorning(V.MorningSettings),MorningPriority.Near).Count==2,
+            "Nur eine Ausführung nach Laden");
+        GD.Print("OK FOLGEWEG · nach jedem Schritt neu geprüft, selbst umsortiert, abgebrochen, fortgesetzt und geladen");
         TransferChecks();
         GD.Print("OK HEUTE · maximal drei Schritte, Wegpriorität, umsortiert und einzeln gestartet");
         yield return 0;

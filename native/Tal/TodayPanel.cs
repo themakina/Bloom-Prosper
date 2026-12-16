@@ -6,31 +6,45 @@ public partial class Hud
     readonly List<MorningStep> stepsToday=[];
     MorningPriority focusToday;
     (Valley? world,int day,string[]? keys) preferred;
+    // Keep only the user's choices for this day. Never keep a quote or start a follow-up automatically.
+    (int[]? area,int[] skip,CareSettings profile)? continuing;
+    bool HasContinuation=>continuing!=null&&preferred.world==V&&preferred.day==F.Day;
+
+    void ContinueToday(){
+        if(!HasContinuation||continuing is not {} saved||V.Busy)return;
+        bool Own(int id)=>V.By(id) is {Grows:true,Owner:0};
+        OpenMorning(saved.area?.Where(Own));
+        excludedBeds.UnionWith(saved.skip.Where(Own));
+        RefreshMorning(saved.profile);
+        TodayList(morning!);
+    }
+
+    void FrameFirst(){
+        stop=0;singleTour=false;
+        if(stepsToday.Count>0)FrameStops(stepsToday[0].Stops);
+    }
 
     internal void ResetToday(){
-        preferred=default;stepsToday.Clear();
+        preferred=default;continuing=null;stepsToday.Clear();
     }
     void TodayList(MorningRound p,bool reset=false){
         ForgetOpinion();careTab=3;
         if(preferred.world!=V||preferred.day!=F.Day){
-            preferred=(V,F.Day,null);
+            preferred=(V,F.Day,null);continuing=null;
             focusToday=MorningPriority.Urgent;
         }
         if(reset)preferred.keys=null;
-        stepsToday.Clear();stepsToday.AddRange(V.MorningIdeas(p,focusToday));
-        if(preferred.keys!=null){
-            int index=0;
-            foreach(string key in preferred.keys){
-                int pos=stepsToday.FindIndex(step=>step.Key==key);
-                if(pos>=0)MoveIdea(pos,index++,false);
-            }
-        }
+        stepsToday.Clear();stepsToday.AddRange(V.MorningIdeas(p,focusToday,preferred.keys));
+        if(stepsToday.Count==0&&HasContinuation)continuing=null;
+        FrameFirst();
     }
     void MoveIdea(int from,int to,bool manual){
         if(from<0||to<0||from>=stepsToday.Count||to>=stepsToday.Count)return;
         if(manual)ForgetOpinion();
         var step=stepsToday[from];
         stepsToday.RemoveAt(from);stepsToday.Insert(to,step);
+        preferred=(V,F.Day,stepsToday.Select(x=>x.Key).ToArray());
+        if(from==0||to==0)FrameFirst();
         QueueRedraw();
     }
     void TodayPanel(MorningRound p){
@@ -54,20 +68,23 @@ public partial class Hud
         }
         bool whole=careArea==null&&excludedBeds.Count==0&&p.Settings==V.MorningSettings;
         Button(Left,551,Span,37,"Lokale Empfehlung für Schritt 1",()=>{
-            RequestOpinion(new("priority.morning",0,Grade:(int)focusToday),choice=>
+            RequestOpinion(new("priority.morning",0,Item:string.Join(',',stepsToday.Select(x=>x.Key)),Grade:(int)focusToday),choice=>
                 MoveIdea(stepsToday.FindIndex(x=>x.Key==choice.Id),0,false));
         },enabled:whole&&stepsToday.Count>1&&opinionJob==null,size:16,
             advice:"Für mehrere Schritte des gespeicherten Hofprofils. Deine Auswahl kannst du jederzeit selbst sortieren.");
         T(opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText.StartsWith("Lokale Empfehlung")?
             "Empfehlung vorn · Reihenfolge anpassbar":opinionText!=""?"Manuelle Wahl · lokaler Rat fehlt":
-            "Nur Schritt 1 startet. Danach neu prüfen.",Left,609,Span,16,Green);
-        Button(Left,633,131,43,"Zur Runde",()=>{ForgetOpinion();careTab=0;},size:16);
+            "Der Weg zeigt Schritt 1. Nur dieser startet.",Left,609,Span,16,Green);
+        Button(Left,633,131,43,"Zur Runde",()=>{ForgetOpinion();careTab=0;FrameStops(p.Stops);},size:16);
         Button(Left+140,633,207,43,"Schritt 1 starten",()=>{
             if(stepsToday.Count==0)return;
             if(!App.Act(V.StartStep(stepsToday[0]))){
                 RefreshMorning(care);TodayList(morning!);return;
             }
-            preferred=(V,F.Day,stepsToday.Skip(1).Select(x=>x.Key).ToArray());
+            // If interrupted, the unfinished stop stays first. Completed visits naturally drop out.
+            preferred=(V,F.Day,stepsToday.Select(x=>x.Key).ToArray());
+            continuing=(careArea?.ToArray(),excludedBeds.ToArray(),p.Settings);
+            stepsToday.Clear();
             App.Open("jobs");View.Track(V.Player);
         },true,stepsToday.Count>0,size:16,control:"Heute starten");
     }

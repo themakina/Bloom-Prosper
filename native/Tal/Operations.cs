@@ -94,7 +94,10 @@ public partial class Hud
         else Button(Left,625,177,42,"Zum Gerät",()=>App.Inspect(pump.Id,true));
     }
     void WorkPlan(){
-        Side("Organisation","Arbeitsplan",580);
+        Side("Organisation","Arbeitsplan",HasContinuation?633:580);
+        if(HasContinuation)
+            Button(Left,689,Span,40,"Heute fortsetzen",ContinueToday,enabled:!V.Busy,size:17,control:"Heute fortsetzen",
+                advice:V.Busy?"Zuerst die laufende Arbeit abschließen.":"Wege, Fristen und Vorräte für den nächsten Schritt neu prüfen.");
         int y=226;
         foreach(var a in new[]{V.Player,V.Helper}){
             bool staff=a==V.Helper;

@@ -166,7 +166,31 @@ static class GardenAdviceTests
             "Frist, Pflege oder kurze Wege");
         Check(v.MorningIdeas(v.PlanMorning(options with{Water=CareWater.Aus,Weed=false}),MorningPriority.Garden)
             is [{Delivery:true}],"Ausgeschaltete Aufgaben bleiben aus");
+        var dispatch=urgent[0];
+        Check(dispatch.Stops is [{Job.Tool:"load"},{Job.Tool:"sell"}]&&dispatch.Stops[1].Job.Goal==v.Market.Door&&
+            Math.Abs(dispatch.Metres-dispatch.Stops.Sum(s=>s.Metres))<.001,"Weg über Haus und Markt");
+        int stock=v.S.Lots.FindIndex(l=>l.K==request.K&&l.Q==request.Grade&&l.Store==0);
+        var original=v.S.Lots[stock];
+        request.Until=v.F.Day+2;
+        v.S.Lots[stock]=original with{Until=v.F.Day};
+        var soon=v.MorningIdeas(v.PlanMorning(options),MorningPriority.Urgent)[0];
+        Check(soon.Delivery&&soon.Reason.Contains("Ware bis heute"),"Haltbarkeit vor Lieferfrist");
+        v.S.Lots[stock]=original with{Until=v.F.Day+1};
+        Check(!v.StartStep(soon).Ok&&!v.Busy,"Warenwechsel erfordert neue Zusage");
+        v.S.Lots[stock]=original;request.Until=v.F.Day;
+        var preferred=garden.Select(x=>x.Key).Reverse().ToArray();
+        var chosen=v.MorningIdeas(all,MorningPriority.Urgent,preferred);
+        Check(chosen.Select(x=>x.Key).SequenceEqual(preferred)&&chosen.All(x=>x.Stops.Count>0),
+            "Manuelle Reihenfolge bei neuer Dringlichkeit");
+        var supply=v.S.Water.Can+v.S.Water.Well;
+        var fill=v.PlanMorning(options with{Water=CareWater.Auffüllen,Keep=supply-all.Beds.Sum(b=>b.Need)});
+        var portions=v.MorningIdeas(fill,MorningPriority.Garden);
+        Check(portions.Count>0&&portions.All(x=>x.Stops.Sum(s=>s.Applied)==
+            fill.Beds.First(b=>"bed"+b.Id==x.Key).Litres),"Mindestgaben der übrigen Beete schützen");
+        Console.WriteLine("OK MORGENWEG · Haus und Markt, Haltbarkeit, Reihenfolge und Wasser für weitere Beete");
         v.ConfigureMind("priority",new(Assistance.Analysis));
+        Check(v.Brain.Prepare(new("priority.morning",0,Item:string.Join(',',preferred)))!.State.Native==preferred[0]&&
+            v.Brain.Prepare(new("priority.morning",0,Item:"bed9999999")) is {Available:false},"Nur gezeigte Schritte");
         var ticket=v.Brain.Prepare(new("priority.morning",0))!;
         var reply=await v.Brain.AskLocal(ticket,new(true),new(.1,4096,512,.1),service:new MindService(new ReasoningTests.Echo()));
         Check(reply.FromModel&&v.Brain.ApplyAnswer(ticket,reply).Ok&&!v.Busy,"Morgenrat");

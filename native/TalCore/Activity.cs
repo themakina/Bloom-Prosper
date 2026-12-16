@@ -292,6 +292,10 @@ public sealed partial class Valley
         }
         return stall.Door;
     }
+    List<TaskOrder> DeliveryJobs(Trade t)=>[
+        new("load",Home.Door,Home.Id,t.K,t.Q,t.Units,t.Buyer){Request=t.Request},
+        new("sell",By(t.Stall)!.Door,t.Stall,t.K,t.Q,t.Units,t.Buyer){Request=t.Request,Cents=t.Request==0,UnitPrice=t.UnitPrice,Direct=t.UnitPrice>0}
+    ];
     public Result Ship(Trade offer){
         var t=offer.SelectedBuyer!=0?PersonalOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice,offer.SelectedBuyer):offer.UnitPrice!=0?StandOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice):offer.Request==0?Offer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff):RequestQuote(offer.Staff);
         if(t!=offer)
@@ -303,8 +307,7 @@ public sealed partial class Valley
         var shop=By(t.Stall)!;
         var buyer=S.People[t.Buyer];buyer.Road.Clear();buyer.Jobs.Clear();
         buyer.Jobs.Add(new("meet",Counter(shop),shop.Id){Request=t.Request,UnitPrice=t.UnitPrice});buyer.Rest=0;
-        seller.Jobs.Add(new("load",Home.Door,Home.Id,t.K,t.Q,t.Units,t.Buyer){Request=t.Request});
-        seller.Jobs.Add(new("sell",shop.Door,shop.Id,t.K,t.Q,t.Units,buyer.Id){Request=t.Request,Cents=t.Request==0,UnitPrice=t.UnitPrice,Direct=t.UnitPrice>0});
+        seller.Jobs.AddRange(DeliveryJobs(t));
         if(t.Staff)S.Trips++;
         Revision++;return Yes($"{buyer.Name} erwartet {t.Units} × {Valley.Content.Goods[t.K].Name} für {Euro.Show(t.Price)}.");
     }
