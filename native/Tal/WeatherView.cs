@@ -66,6 +66,7 @@ public partial class WeatherView : Node3D
         }
         if(!dirty&&panes.Count==count)return;
         panes.RemoveRange(count,panes.Count-count);
+        FitDrains(v);
         using var img=Image.CreateEmpty(MapSide,MapSide,false,Image.Format.Rgbaf);
         img.Fill(new(0,0,0,0));
         foreach(var (site,baseY) in panes)MarkRoof(img,site,baseY);
@@ -79,6 +80,96 @@ public partial class WeatherView : Node3D
         }
     }
 
+    MeshInstance3D? drains;
+    static Shader? drip;
+    float runoff;
+    internal int Outlets=>panes.Count*2;
+    internal bool Flowing=>drains?.Visible==true;
+    internal float Runoff=>runoff;
+    internal static (Vector3 point,Vector2 axis) Mouth(Site glass,float height,int sign){
+        var local=Architecture.Outlet(sign);
+        var (x,z)=glass.Shape.World(local.X,local.Z);
+        var (u,v)=glass.Shape.World(local.X+sign,local.Z);
+        return (new((float)x,height+local.Y,(float)z),new((float)(u-x),(float)(v-z)));
+    }
+
+    // One static batch across all greenhouse outlets. Velocity follows the
+    // rotated pipe. Every rebound starts at the end of the falling arc.
+    void FitDrains(Valley valley){
+        if(panes.Count==0){
+            if(drains!=null){drains.Visible=false;drains.Mesh=null;}
+            return;
+        }
+        if(drains==null){
+            drains=new MeshInstance3D{Name="Dachablauf",Visible=false,ExtraCullMargin=.55f,
+                MaterialOverride=new ShaderMaterial{Shader=drip??=new Shader{Code=RunoffCode}},
+                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
+            AddChild(drains);
+        }
+        const int stream=23;
+        int count=Outlets*stream,slot=0;
+        var points=new Vector3[count*4];
+        var uv=new Vector2[count*4];
+        var colors=new Color[count*4];
+        var indices=new int[count*6];
+        foreach(var (site,baseY) in panes)foreach(int side in new[]{-1,1}){
+            var (point,dir)=Mouth(site,baseY,side);
+            float floor=(float)valley.Elevation(point.X+dir.X*.085f,point.Z+dir.Y*.085f);
+            float fall=Math.Clamp(point.Y-floor,.035f,.43f);
+            for(int i=0;i<stream;i++){
+                int b=slot*4,j=slot*6;
+                for(int n=0;n<4;n++){
+                    points[b+n]=point;
+                    colors[b+n]=new(dir.X*.5f+.5f,dir.Y*.5f+.5f,fall,(i+.5f)/stream);
+                    uv[b+n]=new(n%2,n/2);
+                }
+                indices[j]=b;indices[j+1]=b+1;indices[j+2]=b+2;
+                indices[j+3]=b+2;indices[j+4]=b+1;indices[j+5]=b+3;
+                slot++;
+            }
+        }
+        drains.Mesh=Assemble(points,uv,indices,colors);
+    }
+
+    const string RunoffCode="""
+        shader_type spatial;
+        render_mode unshaded, cull_disabled, depth_draw_never;
+        uniform float clock;
+        uniform float amount;
+        uniform float daylight;
+        varying float opacity;
+        void vertex(){
+            vec3 source=VERTEX;
+            vec3 axis=normalize(vec3(COLOR.r*2.-1.,0.,COLOR.g*2.-1.));
+            float h=COLOR.b;
+            float seed=fract(COLOR.a*41.7+dot(source.xz,vec2(.237,.43)));
+            float phase=fract(clock*3.+COLOR.a+dot(source.xz,vec2(.153,.73)));
+            float secs=sqrt(2.*h/9.81);
+            float span=secs*mix(.24,.54,amount);
+            float hit=clamp(secs*3.,.22,.84);
+            float u=min(1.,phase/hit);
+            float bounce=max(0.,(phase-hit)/(1.-hit));
+            vec3 launch=axis*span;
+            vec3 fan=axis*(.051+.047*seed)+cross(axis,vec3(0.,1.,0.))*(seed-.5)*.164;
+            vec3 y=vec3(0.,1.,0.);
+            VERTEX+=launch*u-y*(h*u*u)+fan*bounce+y*(.062+.17*seed)*bounce*(1.-bounce);
+            vec3 eye=MAIN_CAM_INV_VIEW_MATRIX[3].xyz;
+            vec3 tangent=phase<hit?normalize(launch-y*2.*u*h):normalize(fan+y*.19*(1.-2.*bounce));
+            vec3 side=cross(tangent,VERTEX-eye);
+            float r=(.004+amount*.011)*(1.-.52*bounce);
+            VERTEX+=side/max(.001,length(side))*r*(UV.x-.5)+tangent*r*(phase<hit?2.45:.97)*(UV.y-.5);
+            opacity=(.31+.46*amount)*(.46+.54*daylight)*step(seed,amount*1.65)*
+                (1.-smoothstep(.72,1.,bounce))*(1.-smoothstep(8.,29.,length(eye-source)));
+        }
+        void fragment(){
+            vec2 p=2.*(UV-.5);
+            float edge=1.-smoothstep(.26,1.,dot(p,p));
+            vec3 c=mix(vec3(.39,.66,.77),vec3(.95,.976,1.),smoothstep(-.4,.51,p.x));
+            ALBEDO=OUTPUT_IS_SRGB?c:c*c;
+            ALPHA=edge*opacity;
+        }
+        """;
+
     public void UpdateWeather(float dt,string weather,float hour,bool paused,Wind wind)
     {
         float step=paused?0:Math.Max(0,dt);
@@ -86,6 +177,7 @@ public partial class WeatherView : Node3D
         float fade=started?step*.84f:1;
         float strength=Math.Clamp(.32f+wind.Speed*.059f+.09f*Sin(.63f*elapsed)+.054f*Sin(1.07f*elapsed),.33f,1);
         shower=Mathf.MoveToward(shower,weather=="rain"?strength:0,fade);
+        runoff=Mathf.MoveToward(runoff,shower,started?step*(shower>runoff?.57f:.22f):1);
         float dew=Math.Max(0,.23f-.09f*MathF.Abs(hour-6.45f));
         wetFilm=Mathf.MoveToward(wetFilm,Math.Max(dew,shower),started?step*(shower>=wetFilm?.82f:.035f):1);
         // One broad distant glow per storm pulse, with no strobing.
@@ -100,6 +192,7 @@ public partial class WeatherView : Node3D
 
         float sun=Math.Clamp(Sin((hour-5.3f)/14*PI)*1.6f,0,1);
         UpdateLayer(rain,shower,sun);
+        if(drains?.Mesh!=null)UpdateLayer(drains,level>0?runoff:0,sun);
         UpdateLayer(snow,flurry,sun);
         // Keep the translucent horizon out of the orthogonal/bird's-eye view entirely.
         var view=eye.GlobalTransform;

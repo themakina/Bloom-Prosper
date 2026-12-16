@@ -36,6 +36,11 @@ public partial class Main
             var house=glass with {At=new(-6,1),Skew=angle%90,Dir=angle/90};
             img.Fill(new(0,0,0,0));
             WeatherView.MarkRoof(img,house,.18f);
+            var (a,u)=WeatherView.Mouth(house,.18f,1);
+            var (other,w)=WeatherView.Mouth(house,.18f,-1);
+            var centre=new Vector3((float)house.X,.334f,(float)house.Z);
+            Must(((a+other)*.5f).IsEqualApprox(centre)&&u.IsEqualApprox(-w)&&Math.Abs(u.Length()-1)<.0001f&&
+                (a-centre).Dot(new(u.X,0,u.Y))>Architecture.GlassWidth*.5f,"Fallrohre "+angle);
             var (dx,dz)=house.Shape.World(0,3.8);
             Must(img.GetPixel(Mathf.FloorToInt((float)dx)+half,Mathf.FloorToInt((float)dz)+half).A==0,"Regenschutz vor der Tür");
             foreach(double x in new[]{-2.37,0,2.37})foreach(double z in new[]{-1.86,0,1.86}){
@@ -47,6 +52,22 @@ public partial class Main
                     "Regenschutz am Glasdach "+angle);
             }
         }
+        var rainfall=new WeatherView();
+        try{
+            World.AddChild(rainfall);
+            rainfall.Build(World.Eye);rainfall.Configure(1,false);
+            rainfall.UpdateRoofs(V);
+            rainfall.UpdateWeather(1,"rain",10,false,V.Airflow);
+            float wet=rainfall.Runoff;
+            Must(rainfall.Outlets==2&&rainfall.Flowing&&wet>.25f,"Regenrinne");
+            rainfall.UpdateWeather(18,"sun",10,true,V.Airflow);
+            Must(rainfall.Runoff==wet,"Dachablauf in Pause");
+            rainfall.UpdateWeather(1,"sun",10,false,V.Airflow);
+            Must(rainfall.Runoff<wet&&rainfall.Runoff>0,"Ablauf nach Schauer");
+            rainfall.UpdateWeather(6,"sun",10,false,V.Airflow);
+            Must(!rainfall.Flowing&&rainfall.Runoff==0,"Trockenes Fallrohr");
+        }finally{rainfall.Free();}
+        GD.Print("OK REGENRINNE · zwei Ausläufe in 24 Drehungen, Pause, Nachlauf und Versiegen");
         var vent=World.Vent(glass.Id);
         float actual=vent.Angle;
         var sun=SunPosition.At(V.F.Season,V.F.Date,V.F.Options.Length,(int)V.F.Minutes/60f);

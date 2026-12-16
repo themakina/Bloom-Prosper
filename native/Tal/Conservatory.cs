@@ -83,8 +83,62 @@ public static partial class Architecture
         model.AddChild(new MeshInstance3D{Name="Pegel",Mesh=indicator,Position=new(-.605f,.484f,.451f)});
     }
 
+    internal static Vector3 Outlet(int sign)=>new(sign*(GlassWidth*.5f+.036f),.154f,
+        sign*(GlassDepth*.5f+.064f));
+
     sealed partial class Builder
     {
+        void GlassDrain(int side,Color frame)
+        {
+            // The sliding rail runs under the front channel. Brackets occupy
+            // the remaining bays so that the door has a clear opening.
+            const float a=GlassWidth*.5f;
+            var nozzle=Outlet(side);
+            var centre=new Vector3(0,GlassEave+.048f,nozzle.Z);
+            var rail=centre-X*a;
+            Vector3 Arc(int j)=>Z*(.045f*side*Mathf.Cos(j*Mathf.Pi/8))-Y*(.041f*Mathf.Sin(j*Mathf.Pi/8));
+            for(int j=0;j<8;j++){
+                var p=rail+Arc(j);
+                var q=rail+Arc(j+1);
+                var n=Arc(j)+Arc(j+1);
+                Panel(Coat.Iron,aluminium,n,p,q,q+X*GlassWidth,p+X*GlassWidth);
+                var lip=n.Normalized()*.0025f;
+                Panel(Coat.Iron,zinc,-n,p-lip,q-lip,q+X*GlassWidth-lip,p+X*GlassWidth-lip);
+            }
+            foreach(int i in new[]{0,8})Turn(rail+Arc(i),rail+Arc(i)+X*GlassWidth,.006f,.006f,zinc,Coat.Iron,6);
+            for(int j=-4;j<=4;j++){
+                float x=j*Bay;
+                if(side>0&&x> -1.68f&&x<.58f)continue;
+                Beam(new(x,GlassEave-.062f,side*GlassDepth*.5f),centre+X*x-Y*.047f,.023f,.02f,frame,Coat.Iron);
+            }
+            var spout=centre+X*(side*(a-.055f));
+            var bottom=spout with {Y=.244f};
+            Turn(spout-Y*.028f,spout-Y*.141f,.056f,.036f,frame);
+            Turn(spout-Y*.137f,bottom,.036f,.036f,frame,Coat.Iron,12,false);
+            var bend=nozzle-X*side*.043f;
+            Turn(bottom,bend,.036f,.037f,frame,Coat.Iron,12,false);
+            Turn(bend,nozzle,.037f,.037f,frame,Coat.Iron,12,false);
+            Turn(nozzle-X*(side*.026f),nozzle,.041f,.042f,zinc,Coat.Iron,12,false);
+            Turn(nozzle-X*(side*.014f),nozzle-X*(side*.012f),.034f,.035f,shadow);
+            foreach(float y in new[]{.38f,1.21f,1.93f}){
+                Turn(bottom with{Y=y},bottom with{Y=y+.029f},.042f,.042f,aluminium);
+                Box(bottom.X,y+.013f,nozzle.Z-.042f*side,.027f,.034f,.071f,frame,Coat.Iron);
+            }
+        }
+        void RidgeCover(){
+            var ridge=Y*(GlassEave+GlassRise+.059f);
+            float a=GlassWidth*.5f;
+            for(int side=-1;side<=1;side+=2){
+                var edge=ridge+Z*(side*.142f)-Y*.066f;
+                Panel(Coat.Iron,aluminium,Y,ridge-X*a,ridge+X*a,edge+X*a,edge-X*a);
+                Turn(edge-X*a,edge+X*a,.012f,.012f,zinc,Coat.Iron,6);
+            }
+            for(int i=-4;i<=4;i++){
+                var p=ridge+X*(i*Bay);
+                Turn(p,p+Y*.018f,.016f,.013f,zinc,Coat.Iron,6);
+            }
+        }
+
         public void RoofWindow(){
             var frame=new Color("54796c");
             var right=X*(Bay-.025f);

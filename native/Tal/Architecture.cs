@@ -964,10 +964,10 @@ public static partial class Architecture
                     Box(-2*Bay+.364f,y-.037f,z*.5f,.054f,.062f,.052f,aluminium,Coat.Iron);
                 }
                 Bench(1.546f*side,b,frame);
-                Turn(new(-a,h-.072f,z),new(a,h-.072f,z),.041f,.041f,aluminium,Coat.Iron,8);
-                Turn(new(x,h,z),new(x,.096f,z),.046f,.046f,frame,Coat.Iron,8);
+                GlassDrain((int)side,frame);
             }
             Box(0,ridge,0,w,.105f,.131f,frame,Coat.Iron);
+            RidgeCover();
             foreach(int k in new[]{-1,1})Box(.476f*k,1.203f,b,.042f,1.816f,.068f,frame,Coat.Iron);
             Box(-.524f,2.128f,b+.033f,2.176f,.045f,.055f,aluminium,Coat.Iron);
             Box(-.524f,.304f,b+.042f,2.176f,.021f,.067f,graphite,Coat.Iron);
