@@ -47,6 +47,8 @@ Unter den Messwerten steht der Wind in 0,5 m, 2 m und 6 m Höhe über dem gewäh
 
 ## Pflanzen und Wasser
 
+**In Entwicklung** · In der **Saatgutbank** unter **Saatgut** vergleichst du Erbsen und Buschbohnen. Öffne **Merkmale**, **Stammbaum** oder **Zuchthistorie**. Für eigene Saat lässt du reife Hülsen zwei Nächte stehen und gewinnst Saat statt einer Frischernte. Unter **Kreuzen** wählst du zwei passende blühende Bestände derselben Art. Mit **Aussaat** kommst du zur Saatliste zurück.
+
 **In Entwicklung · Wasser in trockenen Wochen**
 Im **Hofbuch → Wirkungskette** siehst du, wie fehlender Niederschlag über Grundwasser und Ernte bis zu den Marktpreisen wirkt. Wähle eine Menge und **Prüfen**. Erst wenn du den angezeigten Preis bestätigst, kommt das Wasser. **Abbrechen** bringt dich zur Wirkungskette zurück.
 

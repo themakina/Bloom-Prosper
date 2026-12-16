@@ -177,7 +177,7 @@ public sealed partial class Valley
         book.Hires++;Revision++;
         string plan=kind==Contract.Aushilfe?"Schichten buchst du einzeln":
             $"{PlanText(w)} · {NextShiftText(w)}";
-        AddNotice($"{card.Name} eingestellt · {ContractName(kind)} · {Euro.Show(w.Rate)} je Stunde.",BulletinKind.Farm,0,"staff");
+        AddNotice($"{card.Name} eingestellt · {ContractName(kind)} · {Euro.Show(w.Rate)} je Stunde.",BulletinKind.Farm,0,"crew");
         return Yes($"{card.Name} eingestellt   ·   {ContractName(kind)}   ·   {Euro.Show(w.Rate)} je Stunde   ·   {plan}");
     }
     public string PlanText(Worker w)=>w.Kind==Contract.Aushilfe?"auf Abruf":

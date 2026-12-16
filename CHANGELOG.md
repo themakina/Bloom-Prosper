@@ -12,7 +12,7 @@
 - Der Lernweg berücksichtigt im Kern die Schichtplanung. Ist die Kanne vergeben, nennt er die Person und wartet auf die Freigabe. Die Personalverwaltung ist noch in Arbeit.
 - Ein Rechtsklick auf ein Objekt zeigt passende Handgriffe, ihre Dauer und Sperrgründe. Am Beet siehst du die tatsächliche Saatmenge. Auf der Terrasse kannst du eine Pause machen.
 - Die Beetprognose zeigt, was eine aufgeschobene Bewässerung kostet. Nachbarhöfe können zwischen Lieferungen höchstens einen Ruhetag wählen. Die Vorschläge funktionieren auch ohne Sprachmodell.
-- Eigene Saat behält ihre Herkunft bis zur Ernte. Bei Trockenstress zählt der tatsächliche Verlust der jeweiligen Linie. Die Zuchtwerkzeuge sind noch in Arbeit.
+- Unter **Saatgut → Saatgutbank** kannst du Erbsen und Buschbohnen nach Merkmalen, Stammbaum und Zuchthistorie vergleichen. Bei Trockenstress zählt der tatsächliche Ernteverlust jeder Linie.
 - Im **Hofbuch → Wirkungskette** lässt sich verfolgen, wie ausbleibender Regen den Brunnen, die Ernte und die Kundengebote verändert. Du kannst direkt von dort eine Lieferung prüfen und abbrechen.
 - Unter **Brunnen → Wasserlieferung** kannst du die fehlende Morgenmenge in ganzen Litern nachkaufen. Vor der Bestätigung siehst du den Preis, den neuen Vorrat und die Restkasse. Ein Wechsel der Trockenstufe erneuert das Tageskontingent nicht.
 - Längere Trockenperioden drücken den Grundwasserstand und können die Ernte im Tal verknappen. Am Hofstand siehst du, wie Tagesnachfrage und Vertrauen zusammen auf das Gebot wirken. Der vereinbarte Stückpreis bleibt beim Laden erhalten.

@@ -29,7 +29,7 @@ public partial class Hud
             i=>App.Density=i==3?-2:i-1,"Eine Portion je Beet, bei enger Saat zwei. Einzelpflanzen brauchen weniger Boden und Wasser, bleiben aber bei einer Ertragseinheit.");
     }
     internal void ResetBook(){
-        ResetCatalog();ResetFilters(1);seedPage=shopSeedPage=0;compareKey="";
+        ResetCatalog();ResetFilters(1);ResetSeedBank();seedPage=shopSeedPage=0;compareKey="";
     }
     void ResetFilters(int mode){
         budget=false;plantStamp=floraQuery="";plantOrder=0;floraUse=floraFamily=floraClimate=floraPage=0;floraFilter=mode;

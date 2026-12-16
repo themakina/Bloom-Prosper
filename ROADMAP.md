@@ -24,6 +24,7 @@ Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.
 ## Was hält einen Hof auf lange Sicht spannend?
 
 In Entwicklung auf main führt das Hofbuch eine [Hofchronik](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden) mit 67 Auszeichnungen, Ansehen in sechs Rängen, Jahresseiten und Hofrekorden. Haushalte werden über ihre Einkaufstage zu Stammkunden und zahlen dann etwas mehr. Als Nächstes sollen Wettbewerbe auf einer Dorfschau und ein Gütesiegel für nachgewiesene Qualität folgen. Danach sind eine Spezialisierung des Betriebs, größere Gemeinschaftsvorhaben im Dorf und Wetterereignisse mit Vorsorge geplant. Eigene Züchtungen, längerfristige Lieferverträge und Personal entstehen getrennt davon und sollen ihre Erfolge später in dieselbe Chronik eintragen. Diese weiteren Teile sind noch nicht spielbar.
+
 ## Welche Wirkungsketten kommen als Nächstes?
 
 In Entwicklung auf main löst eine [Trockenperiode](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet) eine Kette aus zwölf Gliedern aus, vom sinkenden Brunnen über Ernte und Preise bis zu den Geschäftsbeziehungen. Als Nächstes sollen weitere Auslöser dieselbe Darstellung im Hofbuch nutzen:

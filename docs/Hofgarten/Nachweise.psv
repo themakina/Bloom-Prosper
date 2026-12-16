@@ -293,3 +293,10 @@ kasse31|TalCore/TillQueue.cs|TalTests/HallTests.cs|Marktkern|OK KASSENSCHLANGE �
 kasse3d31|Tal/CentrePanel.cs|Tal/HallChecks.cs|Marktspiel|OK KASSE 3D ·|HallChecks
 goldlicht31|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Lichtspiel|OK GOLDLICHT ·|GoldenLightChecks
 schiefer31|Tal/Architecture.cs|Tal/ArtChecks.cs|Lichtspiel|OK DACHHAUT ·|SurfaceChecks
+klangmusik31|TalCore/Klang/Songbook.cs|TalTests/SoundTests.cs|Klangkern|OK Saisonmusik ·|Music
+klangsynth31|TalCore/Klang/Foley.cs|TalTests/SoundTests.cs|Klangkern|OK Klangerzeugung ·|Clips
+hoermodell31|TalCore/Soundscape.cs|TalTests/SoundTests.cs|Klangkern|OK Hörmodell ·|Hearing
+tonregler31|Tal/SoundWindow.cs|Tal/SoundChecks.cs|Klangspiel|OK TONREGLER ·|SoundChecks
+klangkulisse31|Tal/FarmAmbience.cs|Tal/SoundChecks.cs|Klangspiel|OK KLANGKULISSE ·|SoundChecks
+arbeitston31|Tal/FarmAudio.cs|Tal/SoundChecks.cs|Klangspiel|OK ARBEITSTON ·|SoundChecks
+saisonmusik31|Tal/FarmMusic.cs|Tal/SoundChecks.cs|Klangspiel|OK SAISONMUSIK ·|SoundChecks

@@ -27,7 +27,11 @@
 032 031 035 101|Client|native/Tal|Crops PlantForms
 103|Client|native/Tal|Daylight WeatherView WindField PlantSignals LivingAir
 013|Client|native/Tal|EarthPanel
-104|Client|native/Tal|FarmAudio
+104|Client|native/Tal|FarmAudio FarmAmbience FarmMusic SoundWindow
+104|Clienttest|native/Tal|SoundChecks
+104|Kern|native/TalCore|Soundscape Klang/Synth Klang/Songbook Klang/Foley
+104|Kerntest|native/TalTests|SoundTests
+104|Labor|native/Tools|Klangprobe/Program.cs
 071|Client|native/Tal|FarmReviewWindow
 056|Client|native/Tal|FarmWindow RestWindow
 138|Client|native/Tal|FieldGuide

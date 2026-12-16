@@ -41,6 +41,10 @@ EVIDENCE.update(Einstiegkern='Erster Verkauf im Linux-Kern',Einstiegspiel='Linux
 LOG.update(Kettenkern='Wirkungskette-Linux',Kettenspiel='Wirkungskette-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
 EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# Music and soundscape: the full core run and the full client run share their own Linux log.
+LOG.update(Klangkern='Klang-Linux',Klangspiel='Klang-Linux')
+PROBE_TYPES.update(Klangkern='Kern',Klangspiel='Spiel')
+EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux-Client ohne Bild- und Tonausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):

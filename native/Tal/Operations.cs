@@ -14,11 +14,12 @@ public partial class Main
     }
     internal void GuidanceChanged()=>dirty=true;
     internal void UpdateGuidance(Action edit){edit();GuidanceChanged();}
-    // A refused action, a warning, a discovery and plain news each have their own short signal.
+    // A refused action, a warning, a discovery or distinction and plain news each have their own short signal.
     void Chime(BulletinKind kind,bool refused=false){
-        if(Sound&&!Desk.Quiet&&!Testing&&V.S.Guide?.Chime!=false)
-            Audio.Signal(refused?"deny":kind switch{BulletinKind.Warning=>"warn",BulletinKind.Discovery=>"done",_=>"notice"});
+        if(Sound&&!Desk.Quiet&&!Testing&&V.S.Guide?.Chime!=false)Audio.Signal(Tone(kind,refused));
     }
+    internal static string Tone(BulletinKind kind,bool refused=false)=>refused?"deny":kind switch{
+        BulletinKind.Warning=>"warn",BulletinKind.Discovery or BulletinKind.Honour=>"done",_=>"notice"};
     internal void Report(string text,bool warning,int id){
         if(!loaded)return;
         if(!warning&&(text.StartsWith("Bezahlt ·")||text.Contains("am Fachmarkt.")||text.StartsWith("Einkauf eingelagert")||text.Contains("Stück verladen ·")||

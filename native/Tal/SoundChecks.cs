@@ -137,6 +137,10 @@ public partial class Main
 
         // Work and signals.
         signals=Audio.HeardSignals;
+        // Every kind of notice has a tone that exists: refusal, warning, discovery and distinction, plain news.
+        Must(Tone(BulletinKind.Warning,true)=="deny"&&Tone(BulletinKind.Warning)=="warn"&&Tone(BulletinKind.Discovery)=="done"&&
+            Tone(BulletinKind.Honour)=="done"&&Tone(BulletinKind.Farm)=="notice"&&
+            Enum.GetValues<BulletinKind>().All(kind=>Audio.Knows(Tone(kind))&&Audio.Knows(Tone(kind,true))),"Ton je Meldungsart");
         foreach(string key in new[]{"notice","warn","deny","done"})Audio.Signal(key);
         Must(Audio.HeardSignals==signals+4,"Hinweistöne");
         int coins=Audio.Count("coin");
@@ -155,7 +159,7 @@ public partial class Main
             ear=WorldView.Locate(V.Player);Hear(.1f);
         }
         Must(!V.Busy&&Audio.Count("scythe")>=2,"Sense beim Mähen");
-        GD.Print($"OK ARBEITSTON · {Audio.Count("scythe")} Sensenschwünge beim Mähen, Münze bei Einnahme, vier Hinweistöne");
+        GD.Print($"OK ARBEITSTON · {Audio.Count("scythe")} Sensenschwünge beim Mähen, Münze bei Einnahme, vier Hinweistöne, Ton je Meldungsart");
 
         // Music: nothing plays unasked in a check run. With the schedule switched on, the piece of the moment is rendered and played.
         Moment(0,10,"sun");ear=home;Hear(40);
