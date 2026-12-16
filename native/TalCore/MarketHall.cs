@@ -25,6 +25,9 @@ public sealed class MarketHall
     public Cell Counter=>World(45,4);
     public Cell Carts=>World(44,-1);
     public Cell Service=>World(45,-1);
+    // The floor marks lead south from the till. Later places follow the back partition.
+    public const int TillPlaces=5;
+    public Cell Queue(int place)=>place switch{0=>Checkout,1=>World(46,5),2=>World(46,6),_=>World(44+place,6)};
     public DisplayBay? Bay(Cell c)=>bays.GetValueOrDefault(c);
     public DisplayBay Bay(string key)=>products[key];
     static Cell Rotate(Cell c,int n){

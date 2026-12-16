@@ -96,7 +96,7 @@
 050 051|Kern|native/TalCore|Flock
 064|Kern|native/TalCore|Freight
 032|Kern|native/TalCore|GardenDiary Habitat Succession PlantResponse Individuals GroundCare PlantGuidance
-032 103 106|Kern|native/TalCore|Microclimate
+032 103 106|Kern|native/TalCore|Microclimate Airflow
 024 042|Kern|native/TalCore|GardenRun MorningRound RepeatedRoutes
 136 138|Kern|native/TalCore|Glossary Walkthrough Begriffe.psv Wegweiser.psv
 137|Kern|native/TalCore|Guidance Opportunities
@@ -105,7 +105,7 @@
 042|Kern|native/TalCore|Irrigation
 015 016|Kern|native/TalCore|LinearBuild
 063|Kern|native/TalCore|LotReview
-065 062|Kern|native/TalCore|MarketHall Regalplan.psv Provision ShopFloor ShoppingRoute VillageShoppers
+065 062|Kern|native/TalCore|MarketHall Regalplan.psv Provision ShopFloor ShoppingRoute TillQueue VillageShoppers
 004 069|Kern|native/TalCore|Midnight
 058 080|Kern|native/TalCore|Neighbourhood
 018 065|Kern|native/TalCore|Nursery Gartencenter.json

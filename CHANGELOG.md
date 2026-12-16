@@ -9,12 +9,14 @@
 **In Entwicklung** auf main · [Prüfnachweise](docs/Weitental2/Tests31)
 
 - Unter **Karte → Vegetation → Standort → Wind** siehst du die Windrichtung und Böen zur aktuellen Spielzeit. Mit **Ort merken** vergleichst du den Windschutz zweier Felder, auch auf verschiedenen Flächen.
+- Der Wind hat jetzt an jedem Ort eine eigene Richtung. Er weicht Häusern, Hecken und Bäumen aus, wird in Lücken schneller, staut sich vor Wänden und verwirbelt dahinter. Gras, Blätter und Zweige bewegen sich nach dieser Strömung. Die Windkarte zeigt dieselben Werte mit Pfeilen in Strömungsrichtung, goldenen Pfeilen in Düsen, Kringeln in Wirbeln und dem Wind in drei Höhen. [So liest du die Karte](docs/Weitental2/SPIELTIPPS.md#wo-steht-ein-beet-windgeschützt).
 - Auf jedem freien Wiesenmeter wächst jetzt eine kurze Grasnarbe. Mähen, Tritte und ablaufendes Wasser verändern die Halme. Kleinere Grafikstufen vereinfachen die Triebe.
 - Tomaten, Kopfsalat und Kürbisse tragen neue Blatt- und Fruchtformen aus Blender. An den Wegen, am Hühnerhaus und unter Glas sind Feuchtigkeit und Sonnenlicht besser zu erkennen.
 - An hellen Morgen und späten Nachmittagen liegt goldenes Licht über Wiese und Beeten. Pfützen spiegeln bei tiefer Sonne einen hellen, warmen Himmel. Im Dunst ist das Licht der tiefen Sonne deutlicher zu sehen. Die Schieferdächer an Hühnerhaus und Gartenhütte liegen in ruhigeren Reihen mit Moos und Flechten. Am Hühnerhaus ist der Schiefer dunkler.
 - Die Hofansicht zeigt Vorräte, Zeit, Karte und Werkzeuge am Rand. **Prüfen** öffnet den Pflanzenrat. Die Ebenen liegen unter **Karte**, die Rasenpflege unter **Mehr**.
 - Der Fachmarkt wechselt sein Pflanzensortiment mit den Jahreszeiten. Im Winter fehlen Kräuter und Stauden, im Sommer Gehölze und Sträucher. Obstbäume gibt es das ganze Jahr. Bezahlte Ware und dein Wageninhalt bleiben erhalten. [Welche Pflanzen gibt es gerade?](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
-- Die Haushalte im Dorf kaufen jetzt auch im Fachmarkt ein. Bei knapper Ware kann die letzte Packung schon weg sein, bevor du am Regal bist. Dann meldet das Spiel den Kauf, und dein Rundgang geht ohne diesen Artikel weiter.
+- Die Haushalte im Dorf kaufen jetzt auch im Fachmarkt ein. Du siehst sie durch die Halle gehen, am Regal zugreifen und mit dem Korb zur Kasse laufen. Bei knapper Ware kann die letzte Packung schon weg sein, bevor du am Regal bist. Dann meldet das Spiel, wer schneller war, und dein Rundgang geht ohne diesen Artikel weiter. Die Haushalte bezahlen aus ihrem Einkaufsetat und behalten 80 € für Lebensmittel zurück.
+- An der Kasse im Fachmarkt gibt es jetzt eine Warteschlange. Deine Figur stellt sich hinten an und rückt von selbst auf. Das Kassenfenster zeigt deinen Platz. Mit **Schlange verlassen** gibst du ihn wieder frei. Lässt du andere zu lange warten, gehen sie ohne Einkauf. [Was tun, wenn die Kasse besetzt ist?](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
 - Im Pflanzenbuch, Hofatlas und Fachmarkt lassen sich Produkte drehen, vergrößern, merken und vergleichen. Neue Hinweise können direkt zum passenden Ziel führen.
 
 ## 0.2.0.30 · Vom ersten Blatt zur Frucht
