@@ -219,6 +219,7 @@ public partial class WorldView : Node3D
         foreach(var q in v.CoolingPlan())if(q.Enabled)running.Add(q.Site);
         foreach(int id in rotors.Keys.Where(x=>v.Cold(x)==null).ToArray())rotors.Remove(id);
         land.Sync(v);
+        weather.UpdateRoofs(v);
         signals.Start();
         var sites=v.S.Sites;
         bedSurface.Clear();

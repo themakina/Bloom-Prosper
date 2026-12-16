@@ -7,6 +7,7 @@ namespace Tal;
 /// <summary>Metres, +Z entrance, origin at the ground under the centre. Geometry is visual only.</summary>
 public static partial class Architecture
 {
+    internal const float GlassWidth=4.783f,GlassDepth=3.76f,GlassEave=2.112f,GlassRise=.939f;
     // One instance per building, one draw surface per material. The stock belongs to
     // the simulation. A stall only displays the number of items that fit on its table.
     static readonly Dictionary<(string,int),ArrayMesh> cache = new();
@@ -905,8 +906,8 @@ public static partial class Architecture
         }
         public void Glasshouse()
         {
-            float w=4.783f,d=3.76f,h=2.112f;
-            float a=w*.5f,b=d*.5f,ridge=h+.939f;
+            float w=GlassWidth,d=GlassDepth,h=GlassEave;
+            float a=w*.5f,b=d*.5f,ridge=h+GlassRise;
             var frame=new Color("507062");
             var glazing=new Color("9fcacc");
             Foundation(w-.082f,d-.082f,.296f);
@@ -933,7 +934,7 @@ public static partial class Architecture
                 }
                 for(int j=-2;j<=2;j++){
                     float u=b*j/3f;
-                    float top=h+(1-Math.Abs(j)/3f)*.939f;
+                    float top=h+(1-Math.Abs(j)/3f)*GlassRise;
                     Box(x,top/2,u,.057f,top,.046f,frame,Coat.Iron);
                 }
                 Box(0,(h+ridge)/2,z*.5f,w,.054f,.062f,frame,Coat.Iron);

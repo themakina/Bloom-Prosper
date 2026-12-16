@@ -82,9 +82,15 @@ public static partial class Architecture
         global uniform vec4 bp_light;
         global uniform float bp_reflections;
         uniform float lamp = 0.;
+        global uniform vec4 bp_wind;
         varying vec3 point;
+        varying vec2 pane;
         void vertex(){
             point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+            vec3 n=abs(NORMAL);
+            // Across the bars and uphill, also when a pane faces diagonally into the garden.
+            pane=vec2(n.x>.65?VERTEX.z:VERTEX.x,VERTEX.y/max(.31,length(n.xz)));
+            pane+=fract(MODEL_MATRIX[3].xz*vec2(.739,.247)+NORMAL.xz*.38);
         }
         float grain(vec2 cell){
             vec3 u=fract(cell.xyx*vec3(.1325,.1273,.1668));
@@ -93,19 +99,26 @@ public static partial class Architecture
         }
         void fragment(){
             if(!FRONT_FACING)NORMAL=-NORMAL;
-            vec2 coords=vec2(point.x+point.z,point.y);
             float falling=bp_weather.y;
             float rain=max(falling,.47*smoothstep(.43,.92,bp_weather.x))*(1.-smoothstep(6.,25.,length(VERTEX)));
             float drop=0.;
             if(rain>.01){
-                vec2 cell=coords*vec2(16.,11.);
-                cell.y+=TIME*.42*falling;
-                cell.x+=.081*sin(cell.y*.82+cell.x);
+                vec2 cell=pane*vec2(14.,10.);
                 float id=grain(floor(cell));
-                vec2 bead=fract(cell)-vec2(.3+.39*id,.45);
-                float h=dot(bead,bead);
-                drop=(1.-smoothstep(.001,.015,h))*step(.41,id)*rain;
-                NORMAL=normalize(NORMAL+vec3(bead*drop*4.,0.));
+                vec2 bead=fract(cell)-vec2(.23+.54*id,.56-.25*fract(id*7.));
+                float h=dot(bead*vec2(.89,1.19),bead);
+                float speck=(1.-smoothstep(.001,.007+.009*id,h))*step(.32,id);
+                // The smaller beads cling after a shower. Only flowing water leaves a track.
+                vec2 lane=pane*vec2(6.7,1.41);
+                float seed=grain(vec2(floor(lane.x),7.));
+                float head=fract(lane.y+bp_wind.w*(.18+.41*seed)+seed*13.);
+                float bend=fract(lane.x)-(.28+.39*seed)-.027*sin(lane.y*19.+seed*21.);
+                float tail=(1.-smoothstep(.003,.031,abs(bend)))*smoothstep(.19,.22,head)
+                           *(1.-smoothstep(.24,.89,head));
+                vec2 front=vec2(bend,(head-.20)*3.1);
+                float run=(1.-smoothstep(.0008,.009,dot(front,front))+.36*tail)*step(.39,seed)*falling;
+                drop=min(1.,rain*speck+run);
+                NORMAL=normalize(NORMAL+vec3((bead*speck*rain+front*run)*3.2,0.));
             }
             float f=pow(1.-clamp(dot(VIEW,NORMAL),0.,1.),4.);
             vec3 ray=normalize((INV_VIEW_MATRIX*vec4(reflect(-VIEW,NORMAL),0.)).xyz);

@@ -3,12 +3,35 @@ namespace Tal;
 
 public partial class Main
 {
+    void RoofChecks(Site glass)
+    {
+        const int half=WeatherView.MapSide/2;
+        using var img=Image.CreateEmpty(half*2,half*2,false,Image.Format.Rgbaf);
+        for(int angle=0;angle<360;angle+=15){
+            var house=glass with {At=new(-6,1),Skew=angle%90,Dir=angle/90};
+            img.Fill(new(0,0,0,0));
+            WeatherView.MarkRoof(img,house,.18f);
+            var (dx,dz)=house.Shape.World(0,3.8);
+            Must(img.GetPixel(Mathf.FloorToInt((float)dx)+half,Mathf.FloorToInt((float)dz)+half).A==0,"Regenschutz vor der Tür");
+            foreach(double x in new[]{-2.37,0,2.37})foreach(double z in new[]{-1.86,0,1.86}){
+                var (px,pz)=house.Shape.World(x,z);
+                var r=img.GetPixel((int)Math.Floor(px)+half,(int)Math.Floor(pz)+half);
+                var p=new Vector2((float)px-r.R,(float)pz-r.G).Rotated(1-r.A);
+                float y=r.B-Math.Abs(p.Y)*2*Architecture.GlassRise/Architecture.GlassDepth;
+                Must(Math.Abs(p.X-x)+Math.Abs(p.Y-z)<.001&&Math.Abs(y-(3.231-.939*Math.Abs(z)/1.88))<.001,
+                    "Regenschutz am Glasdach "+angle);
+            }
+        }
+        GD.Print("OK REGENDACH · 24 Drehungen, First und beide Traufen, freier Vorplatz");
+    }
+
     IEnumerable<int> RainMorningChecks()
     {
         LoadWorld(Example());
         World.MorningView(V);
         yield return 0;
         var glass=V.S.Sites.Single(b=>b.Kind=="glass");
+        RoofChecks(glass);
         var tile=V.F.Find(glass.Id)!;
         var station=World.Actor(V.Player);
         var required=V.S.Water.Required(tile,null,0);

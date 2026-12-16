@@ -40,6 +40,45 @@ public partial class WeatherView : Node3D
         AddChild(snow);
     }
 
+    // Each occupied metre stores the real roof transform, including on diagonal plots.
+    // The shader tests the two slopes, not a box around the occupied cells.
+    internal const int MapSide=72;
+    readonly List<(Site Site,float Height)> panes=[];
+    ImageTexture? shelter;
+    internal static void MarkRoof(Image image,Site site,float baseY)
+    {
+        var plane=new Color((float)site.X,(float)site.Z,baseY+Architecture.GlassEave+Architecture.GlassRise,
+            1+Mathf.DegToRad(site.Degrees));
+        foreach(var c in site.Cells())if(c.Inside)
+            image.SetPixel(c.X+MapSide/2,c.Z+MapSide/2,plane);
+    }
+
+    internal void UpdateRoofs(Valley v)
+    {
+        int count=0;
+        bool dirty=shelter==null;
+        foreach(var site in v.S.Sites){
+            if(site.Kind!="glass")continue;
+            var here=(site,(float)v.Elevation(site.X,site.Z));
+            if(count==panes.Count){panes.Add(here);dirty=true;}
+            else if(panes[count]!=here){panes[count]=here;dirty=true;}
+            count++;
+        }
+        if(!dirty&&panes.Count==count)return;
+        panes.RemoveRange(count,panes.Count-count);
+        using var img=Image.CreateEmpty(MapSide,MapSide,false,Image.Format.Rgbaf);
+        img.Fill(new(0,0,0,0));
+        foreach(var (site,baseY) in panes)MarkRoof(img,site,baseY);
+        if(shelter!=null){shelter.Update(img);return;}
+        shelter=ImageTexture.CreateFromImage(img);
+        var profile=new Vector3(Architecture.GlassWidth*.5f,Architecture.GlassDepth*.5f,2*Architecture.GlassRise/Architecture.GlassDepth);
+        foreach(var layer in new[]{rain,snow}){
+            var surface=(ShaderMaterial)layer.MaterialOverride;
+            surface.SetShaderParameter("roof_map",shelter);
+            surface.SetShaderParameter("gable",profile);
+        }
+    }
+
     public void UpdateWeather(float dt,string weather,float hour,bool paused,Wind wind)
     {
         float step=paused?0:Math.Max(0,dt);
@@ -141,12 +180,25 @@ public partial class WeatherView : Node3D
         shader_type spatial;
         render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
         global uniform vec4 bp_wind;
+        uniform sampler2D roof_map : filter_nearest, repeat_disable;
+        uniform vec3 gable;
         uniform bool flakes;
         uniform float clock;
         uniform float amount;
         uniform float density=1.0;
         uniform float daylight;
         varying float opacity;
+        float outside(vec3 p,float margin) {
+            vec2 uv=p.xz/vec2(textureSize(roof_map,0))+vec2(.5);
+            if(any(lessThan(uv,vec2(0.)))||any(greaterThanEqual(uv,vec2(1.))))return 1.;
+            vec4 r=textureLod(roof_map,uv,0.);
+            if(r.a<.5)return 1.;
+            vec2 dir=vec2(cos(r.a-1.),sin(r.a-1.));
+            vec2 rel=p.xz-r.xy;
+            vec2 d=abs(vec2(dot(dir,rel),dot(vec2(-dir.y,dir.x),rel)));
+            if(any(greaterThan(d,gable.xy+vec2(.034))))return 1.;
+            return smoothstep(.0,.11,p.y-margin-r.b+d.y*gable.z);
+        }
         void vertex() {
             vec3 eye = INV_VIEW_MATRIX[3].xyz;
             vec3 anchor = eye - INV_VIEW_MATRIX[2].xyz*12.0;
@@ -167,6 +219,8 @@ public partial class WeatherView : Node3D
             float edge = max(abs(delta.x),max(abs(delta.y),abs(delta.z)));
             float visible = smoothstep(1.3,4.,range_m) * (1.-smoothstep(15.,20.,edge))
                           * smoothstep(.015,.43,point.y);
+            if(visible>0. && COLOR.g<=density)
+                visible*=outside(point,flakes?.038:.155+.165*COLOR.g);
             vec2 off = (UV - vec2(.5))*step(COLOR.g,density);
             if (flakes) {
                 float diameter = (.022 + .031*COLOR.g) + range_m * .0014;
