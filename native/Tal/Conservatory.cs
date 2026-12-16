@@ -5,6 +5,64 @@ public static partial class Architecture
 {
     static ArrayMesh? slider,indicator;
 
+    // Hinges are local to the ridge. The two equal-length levers fold in
+    // the plane between the sash and the purlin, even on a rotated house.
+    internal const float Bay=GlassWidth/8;
+    static readonly Vector3 Pivot=new(-2*Bay,GlassEave+GlassRise+.033f,0);
+    static readonly Vector3 Lip=new(0,-GlassRise*.5f,GlassDepth*.25f);
+    static ArrayMesh? sash,link;
+    internal sealed class RoofVent
+    {
+        const float Length=.393f;
+        readonly MeshInstance3D window,lower,upper;
+        readonly Site site;
+        ClimateGrid? climate;
+        int minute=-1;
+        float heat;
+        public float Angle {get;private set;}
+        internal Vector3 Base=>Pivot+Lip+new Vector3(.364f,-.076f,0);
+        internal Vector3 Tip=>window.Transform*(Lip+new Vector3(.364f,-.021f,0));
+        internal Vector3 Elbow=>lower.Transform*(Vector3.Up*Length);
+        internal Vector3 End=>upper.Transform*(Vector3.Up*Length);
+        public RoofVent(Node3D model,Site glass,Valley v){
+            site=glass;
+            if(sash==null){
+                var leaf=new Builder();
+                leaf.RoofWindow();
+                sash=leaf.Finish();
+                var arm=new Builder();
+                arm.Scissor(Length);
+                link=arm.Finish();
+            }
+            window=new(){Name="Dachflügel",Mesh=sash,Position=Pivot};
+            lower=new(){Name="Unterarm",Mesh=link};
+            upper=new(){Name="Oberarm",Mesh=link};
+            model.AddChild(window);model.AddChild(lower);model.AddChild(upper);
+            Update(v,true);
+        }
+        internal static float Opening(float temperature,float daylight,string sky)=>
+            sky is "rain" or "snow"?0:.59f*Mathf.SmoothStep(20,31,temperature)*Mathf.SmoothStep(.04f,.5f,daylight);
+
+        public void Update(Valley v,bool init=false){
+            int now=(int)v.F.Minutes;
+            if(climate!=v.Climate){climate=v.Climate;heat=v.ClimateAt(site).Temperature;}
+            else if(now==minute&&!init)return;
+            minute=now;
+            float sun=SunPosition.At(v.F.Season,v.F.Date,v.F.Options.Length,now/60f).Height;
+            float next=Opening(heat,sun,v.F.Weather);
+            if(!init&&Mathf.IsEqualApprox(next,Angle))return;
+            Pose(next);
+        }
+        internal void Pose(float angle){
+            Angle=angle;
+            window.Rotation=new(-angle,0,0);
+            var delta=Tip-Base;
+            var fold=Base+delta*.5f-Vector3.Right*Mathf.Sqrt(Length*Length-delta.LengthSquared()*.25f);
+            lower.Transform=new(new Basis(new Quaternion(Vector3.Up,(fold-Base).Normalized())),Base);
+            upper.Transform=new(new Basis(new Quaternion(Vector3.Up,(Tip-fold).Normalized())),fold);
+        }
+    }
+
     static void SlidingDoor(Node3D model)
     {
         if(slider==null){
@@ -27,6 +85,24 @@ public static partial class Architecture
 
     sealed partial class Builder
     {
+        public void RoofWindow(){
+            var frame=new Color("54796c");
+            var right=X*(Bay-.025f);
+            Panel(Coat.Glass,new("9fcacc"),Y,-right+Lip,right+Lip,right,-right);
+            foreach(int side in new[]{-1,1}){
+                var start=side*right;
+                Beam(start,start+Lip,.044f,.054f,frame,Coat.Iron);
+                Turn(start*.56f-X*.084f,start*.56f+X*.084f,.036f,.036f,brass);
+            }
+            Beam(Lip-right,Lip+right,.052f,.055f,frame,Coat.Iron);
+            Beam(-right,right,.047f,.045f,frame,Coat.Iron);
+            Beam(Vector3.Zero,Lip,.029f,.042f,frame,Coat.Iron);
+            Box(.364f,Lip.Y-.017f,Lip.Z,.056f,.056f,.047f,aluminium,Coat.Iron);
+        }
+        public void Scissor(float length){
+            Beam(Vector3.Zero,Y*length,.024f,.017f,aluminium,Coat.Iron);
+            Turn(-Z*.019f,Z*.019f,.021f,.021f,brass,Coat.Iron,8);
+        }
         public void FloatLevel(){
             Turn(Vector3.Zero,Y*.88f,.015f,.015f,new("4193a0"),Coat.Stoneware,12);
         }
@@ -101,10 +177,11 @@ public static partial class Architecture
 
 public partial class WorldView
 {
-    readonly Dictionary<int,MeshInstance3D> panes=[];
+    readonly Dictionary<int,(MeshInstance3D Door,Architecture.RoofVent Vent)> panes=[];
     MeshInstance3D? gauge;
     internal float WaterHeight=>gauge is {Visible:true}?gauge.Scale.Y:0;
-    internal float Slide(int id)=>-panes[id].Position.X;
+    internal float Slide(int id)=>-panes[id].Door.Position.X;
+    internal Architecture.RoofVent Vent(int id)=>panes[id].Vent;
 
     void GardenHardware(Valley v,float dt,bool paused)
     {
@@ -116,7 +193,8 @@ public partial class WorldView
             if(gauge.Visible)gauge.Scale=new(1,fraction,1);
         }
         if(paused)return;
-        foreach(var (id,door) in panes){
+        foreach(var (id,(door,vent)) in panes){
+            vent.Update(v);
             bool attend=false,inside=false;
             foreach(var person in v.S.People){
                 if(person.Jobs.Count==0||person.Jobs[0].Id!=id)continue;

@@ -285,7 +285,7 @@ public partial class WorldView : Node3D
             if(b.Kind=="shed"&&stock>9)rotors[b.Id]=Architecture.Fan(model,b);
             if(b.Kind=="hut"&&v.Bin is {} bin)Architecture.AddComposter(model,bin);
             if(home)Frontage((MeshInstance3D)model,b,v.AddressOf(b));
-            if(b.Kind=="glass")panes[b.Id]=model.GetNode<MeshInstance3D>("Schiebetür");
+            if(b.Kind=="glass")panes[b.Id]=(model.GetNode<MeshInstance3D>("Schiebetür"),new(model,b,v));
             if(b.Kind=="pump")Architecture.AddIntake(model,v.Connected(b.Id));
             if(b.Kind=="market"){
                 Architecture.Sign(model,"FACHMARKT   ·   "+v.S.Village.ToUpperInvariant(),new(0,2.361f,1.412f),.202f,Colors.White);

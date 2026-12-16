@@ -22,6 +22,24 @@ public partial class Main
                     "Regenschutz am Glasdach "+angle);
             }
         }
+        var vent=World.Vent(glass.Id);
+        float actual=vent.Angle;
+        var sun=SunPosition.At(V.F.Season,V.F.Date,V.F.Options.Length,(int)V.F.Minutes/60f);
+        Must(Mathf.IsEqualApprox(actual,Architecture.RoofVent.Opening(V.ClimateAt(glass).Temperature,sun.Height,V.F.Weather)),
+            "Dachflügel an Standort und Uhrzeit");
+        Must(Architecture.RoofVent.Opening(35,.9f,"rain")==0&&Architecture.RoofVent.Opening(35,.9f,"snow")==0&&
+            Architecture.RoofVent.Opening(35,-.1f,"sun")==0&&Architecture.RoofVent.Opening(14,.46f,"sun")==0,
+            "Geschlossenes Dach bei Niederschlag, nachts und im Kalten");
+        float last=-1;
+        for(int i=0;i<12;i++){
+            vent.Pose(Architecture.RoofVent.Opening(20+i,.66f,"sun"));
+            Must(vent.End.DistanceTo(vent.Tip)<.0001f&&vent.Tip.Y>last&&
+                Math.Abs(vent.Elbow.DistanceTo(vent.Base)-.393f)<.0001f,"Gelenke der Dachlüftung "+i);
+            last=vent.Tip.Y;
+        }
+        Must(vent.Tip.Y-vent.Base.Y>.55f,"Hub Dachflügel");
+        vent.Pose(actual);
+        GD.Print("OK DACHFLÜGEL · Standorttemperatur, Sonnenhöhe, Niederschlag und zwölf Scherenstellungen");
         GD.Print("OK REGENDACH · 24 Drehungen, First und beide Traufen, freier Vorplatz");
     }
 

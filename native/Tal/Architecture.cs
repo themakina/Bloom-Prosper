@@ -939,7 +939,8 @@ public static partial class Architecture
                 for(int i=0;i<=8;i++){
                     float u=-a+w*i/8f;
                     if(side<0||i!=4)Box(u,h/2,z,.046f,h,.061f,frame,Coat.Iron);
-                    Beam(new(u,h,z),new(u,ridge,0),.047f,.056f,frame,Coat.Iron);
+                    var end=side>0&&i==2?new Vector3(u,h+GlassRise*.5f,z*.5f):new Vector3(u,ridge,0);
+                    Beam(new(u,h,z),end,.047f,.056f,frame,Coat.Iron);
                 }
                 for(int j=-2;j<=2;j++){
                     float u=b*j/3f;
@@ -954,7 +955,16 @@ public static partial class Architecture
                 }
                 Panel(Coat.Glass,glazing,X*side,new(x,.336f,-b),new(x,.336f,b),new(x,h,b),new(x,h,-b));
                 Panel(Coat.Glass,glazing,X*side,new(x,h,-b),new(x,h,b),new(x,ridge,0));
-                Panel(Coat.Glass,glazing,Y,new(-a,h,z),new(a,h,z),new(a,ridge,0),new(-a,ridge,0));
+                if(side<0)Panel(Coat.Glass,glazing,Y,new(-a,h,z),new(a,h,z),new(a,ridge,0),new(-a,ridge,0));
+                else{
+                    // The moving pane occupies the two upper bays on the left.
+                    float y=h+GlassRise*.5f;
+                    Panel(Coat.Glass,glazing,Y,new(-a,h,z),new(a,h,z),new(a,y,z*.5f),new(-a,y,z*.5f));
+                    void Fixed(float l,float r)=>Panel(Coat.Glass,glazing,Y,
+                        new(l,y,z*.5f),new(r,y,z*.5f),new(r,ridge,0),new(l,ridge,0));
+                    Fixed(-a,-3*Bay);Fixed(-Bay,a);
+                    Box(-2*Bay+.364f,y-.037f,z*.5f,.054f,.062f,.052f,aluminium,Coat.Iron);
+                }
                 Bench(1.546f*side,b,frame);
                 Turn(new(-a,h-.072f,z),new(a,h-.072f,z),.041f,.041f,aluminium,Coat.Iron,8);
                 Turn(new(x,h,z),new(x,.096f,z),.046f,.046f,frame,Coat.Iron,8);
