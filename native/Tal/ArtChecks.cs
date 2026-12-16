@@ -102,13 +102,14 @@ public partial class Main
                     Must(mesh==copy.GetNode<MeshInstance3D>("Kultur").Mesh,
                         "Feuchte oder Beikraut ändert die Modellvariante "+key+" "+v);
                     if(key is "tomato" or "berry" or "pea" or "bean")FoliageChecks(key,v,mesh);
-                    if(key is "tomato" or "lettuce" or "pumpkin" or "pea" or "bean")PivotChecks(key,v);
+                    if(key is "tomato" or "lettuce" or "pumpkin" or "pea" or "bean" or "carrot" or "radish")PivotChecks(key,v);
                     samples++;
                 }finally{copy.Free();bed.Free();}
             }
         }
+        GD.Print("OK WURZELGEMÜSE · Möhrenfiedern, Radieschenrosetten und Bodenschluss in vier Varianten");
         GD.Print("OK FRUCHTAUFLAGE · Kürbisse in vier Beetformen und je 13 Winkeln an der Furche");
-        GD.Print("OK WURZELPUNKTE · fünf Kulturen, 20 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss");
+        GD.Print("OK WURZELPUNKTE · sieben Kulturen, 28 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss");
         GD.Print($"OK BEETVARIANTEN · {samples} Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle");
         GD.Print("OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife");
     }
@@ -126,7 +127,7 @@ public partial class Main
                 var halves=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(
                     a[(int)Mesh.ArrayType.Custom0].AsByteArray().AsSpan());
                 Must(halves.Length==vertices.Length*2,"Drehpunkte "+key);
-                if(key is "tomato" or "lettuce" or "pumpkin"){
+                if(key is "tomato" or "lettuce" or "pumpkin" or "carrot" or "radish"){
                     var joints=a[(int)Mesh.ArrayType.Custom1].AsByteArray();
                     Must(joints.Length==vertices.Length*4,"Blattgelenke "+key);
                     int branches=0,anchored=0;
@@ -161,8 +162,33 @@ public partial class Main
                         branches++;
                     }
                     if(key=="pumpkin"&&stage==4)Must(supported.Count==points.Count,"Frucht ohne Auflage");
-                    Must(branches>30&&anchored>2&&drop>(key=="lettuce"?.013f:.041f),
+                    Must(branches>30&&anchored>2&&drop>(key=="lettuce"?.013f:key is "carrot" or "radish"?.019f:.041f),
                         $"Bewegung der Blattstiele {key} {stage} {drop}");
+                }
+                if(key is "carrot" or "radish"){
+                    var normal=a[(int)Mesh.ArrayType.Normal].AsVector3Array();
+                    var shoots=new HashSet<int>();
+                    int crowns=0;
+                    for(int i=0;i<vertices.Length;i++){
+                        if(tags[i].X==6){
+                            if(i==0||tags[i-1].X!=6){
+                                var soil=Crops.Topsoil((float)halves[i*2],(float)halves[i*2+1],variant);
+                                float bottom=vertices[i].Y,top=bottom;
+                                for(int j=i;j<vertices.Length&&tags[j].X==6;j++){
+                                    bottom=Math.Min(bottom,vertices[j].Y);top=Math.Max(top,vertices[j].Y);
+                                }
+                                Must(bottom<soil-.032f&&top>soil+.008f,
+                                    $"Wurzelhals {key}/{variant}/{stage} · unten {bottom} oben {top} Grund {soil}");
+                                crowns++;
+                            }
+                            continue;
+                        }
+                        if(tags[i].X!=(key=="carrot"?7:1))continue;
+                        Must(normal[i].IsFinite()&&normal[i].LengthSquared()>.95f,"Blattnormale "+key);
+                        shoots.Add(Mathf.RoundToInt(colours[i].A*255));
+                    }
+                    int expected=Bloom.Planting.For(Valley.Content.Goods[key]).Plants;
+                    Must(shoots.Count==expected&&crowns==(stage==4?expected:0),"Rosette und Knolle "+key);
                 }
                 int pods=0;
                 for(int i=0;i<vertices.Length;i++){

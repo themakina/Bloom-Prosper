@@ -208,6 +208,9 @@ public static partial class Crops
                 VERTEX.y+=length(UV)*(.59*closed-.18*damp);
             }
             VERTEX.xz+=bp_light.xz*(.007*height*response);
+            // The swollen shoulder is part of the buried root, never a fruit
+            // on a flexible stalk. Its petioles bend around the crown above it.
+            if(abs(UV2.x-6.)<.35)VERTEX=local;
             if(CUSTOM1.z>.93&&CUSTOM1.z<.96){
                 float form=floor(CUSTOM1.z*255.+.5)-240.;
                 vec2 offset=(CUSTOM1.xy*255.-vec2(128.))*.00625;
@@ -218,7 +221,7 @@ public static partial class Crops
             float tint=.5+.5*sin(dot(MODEL_MATRIX[3].xz,vec2(2.39,1.13))+local.z*5.+local.x*3.);
             vec3 c=COLOR.rgb;
             if(blush>.0&&abs(UV2.x-2.)<.35)c=mix(c,vec3(.817,.188,.072),blush);
-            if(leaf>.5){
+            if(leaf>.5||abs(UV2.x-7.)<.35){
                 c*=vec3(.96+.12*tint,1.015+.05*tint,1.035-.07*tint);
                 float hunger=clamp(stress.z*.6+damage_seed_shelter.x*.21+.34*(1.-smoothstep(.02,.38,growth.w)),0.,1.);
                 c=mix(c,vec3(.75,.683,.225),hunger*(1.-light*.48));
@@ -276,6 +279,12 @@ public static partial class Crops
                 translucent=(.12+.076*(1.-spine))*(1.+back*.62*bp_light.w);
                 c+=vec3(.053,.074,.012)*back*(1.-spine)*bp_light.w;
                 if(!FRONT_FACING)c=mix(c,vec3(.437,.62,.31),.105);
+            }else if(abs(UV2.x-7.)<.35){
+                translucent=.21;
+                c+=vec3(.039,.062,.009)*spine*near_detail;
+            }else if(abs(UV2.x-6.)<.35){
+                float band=sin(49.*UV.y+3.*sin(4.2*UV.x));
+                c*=1.-near_detail*.093*smoothstep(.72,1.,band);
             }else if(skin){
                 float fleck=sin(local.x*539.+local.z*172.)*cos(local.y*421.+local.x*156.);
                 c*=1.+.051*near_detail*fleck;

@@ -12,28 +12,54 @@ public static partial class Crops
 
     sealed partial class Geometry
     {
+        // Compound fans face the sky obliquely. Each pinna folds along its
+        // rachis, so the blade still catches light from a side-on camera.
+        void Pinna(V origin,V axis,V facing,float width,Color green,bool simple=false)
+        {
+            var a=axis.Normalized();
+            var across=facing.Cross(a).Normalized();
+            var normal=a.Cross(across);
+            var mid=origin+axis*.46f;
+            int k=positions.Count;
+            Add(origin,normal,Tint(green,.67f),new(0,0),7);
+            Add(mid-across*width,(normal-across*.46f).Normalized(),green,new(-1,.46f),7);
+            Add(origin+axis,normal,Tint(green,1.08f),new(0,1),7);
+            Add(mid+across*width,(normal+across*.46f).Normalized(),green,new(1,.46f),7);
+            if(simple){Quad(k,k+1,k+2,k+3,true,false);return;}
+            int rib=Add(mid+normal*(width*.31f),normal,Tint(green,1.23f),new(0,.46f),7);
+            for(int j=0;j<4;j++)Face(rib,k+j,k+(j+1)%4,true,false);
+            Quad(k,k+1,k+2,k+3,false,true);
+        }
+
         void CarrotFrond(V root,V stem,V d,float s,Color green)
         {
-            var bend=root+stem*.48f-d*(.022f*s);
+            var side=d.Cross(Up);
+            var bend=root+stem*.48f-d*(.024f*s)+side*(Rand(-.026f,.026f)*s);
             var tip=root+stem;
             Stalk(root,bend,.0053f*s,.0033f*s,new("69972e"));
             Stalk(bend,tip,.0033f*s,.0016f*s,green);
-            var side=d.Cross(Up);
-            for(int i=0;i<6;i++){
+            float roll=Rand(-.71f,.71f);
+            float fan=Rand(.82f,1.06f)*s;
+            int pairs=random.Next(5,8);
+            for(int i=0;i<pairs;i++){
+                float level=i/(float)(pairs-1);
                 var axis=i<2?bend-root:tip-bend;
-                var start=i<2?root.Lerp(bend,.63f+.2f*i):bend.Lerp(tip,.09f+.22f*(i-2));
                 var up=axis.Normalized();
-                float length=(.099f-.01f*i)*s;
+                var flank=side.Rotated(up,roll*(level+.4f)+.21f*Sin(i));
+                var facing=up.Cross(flank).Normalized();
+                if(facing.Y<0)facing=-facing;
                 for(int sign=-1;sign<=1;sign+=2){
-                    var pinna=(side*sign+up*(.41f+.11f*i))*length;
-                    Blade(start,pinna,.009f*s,green);
-                    // The paired fine divisions disappear before the silhouette.
-                    var fork=start+pinna*.44f;
-                    Blade(fork,pinna*.34f+up*(length*.42f),.006f*s,green,true);
-                    Blade(fork,pinna*.38f-up*(length*.21f),.005f*s,green,true);
+                    float t=i<2?.61f+.23f*i:.079f+.77f*(i-2)/(pairs-3);
+                    var start=(i<2?root:bend)+axis*(t+sign*.017f);
+                    float length=fan*(.094f-.054f*level)*Rand(.88f,1.06f);
+                    var pinna=(flank*(sign*(1-.39f*level))+up*(.38f+.52f*level))*length;
+                    Pinna(start,pinna,facing,.009f*s,green);
+                    var fork=start+pinna*.46f+facing*(.0028f*s);
+                    Pinna(fork,pinna*.34f+up*(length*.42f),facing,.006f*s,green,true);
+                    Pinna(fork,pinna*.38f-up*(length*.21f),facing,.005f*s,green,true);
                 }
             }
-            Blade(tip,(tip-bend)*.24f,.008f*s,green);
+            Pinna(tip,(tip-bend)*.24f,(tip-bend).Cross(side).Normalized(),.008f*s,green);
         }
 
         // A loaded pedicel hangs from the same fork that bore the flower.

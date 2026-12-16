@@ -60,7 +60,11 @@ public static partial class Crops
                     if(habit=="pea")shape=Pow(shape,.8f)*(.87f+.22f*t);
                     if(habit=="berry")shape=Pow(shape,.72f)*(.66f+.72f*t);
                     if(habit=="tomato")shape*=(1.28f-.64f*t)*(.82f-.18f*Cos(6*PI*t));
-                    if(habit=="radish")shape*=t<.57f?.63f-.34f*Cos(10*PI*t):1.08f;
+                    if(habit=="radish"){
+                        float lobes=.68f-.38f*Cos(10*PI*t+.52f*edge);
+                        float terminal=Math.Clamp((t-.52f)*8,0,1);
+                        shape*=lobes*(1-terminal)+terminal*1.14f;
+                    }
                 }
                 float span=width*(.024f+shape);
                 var along=(d*reach+Up*(height+arch*(4-8*t))).Normalized();
@@ -76,6 +80,7 @@ public static partial class Crops
                     float wing=Abs(k);
                     float flutter=Sin((folded?31:21)*t+k*1.1f+edge);
                     float teeth=lobed?.22f*Cos(6*PI*t+signed*.6f):0;
+                    if(habit=="radish"&&segments>=8)teeth=.103f*Sin(10*PI*t+signed*1.28f);
                     if(habit=="berry"&&segments>=8)teeth=i%2==0?-.12f:.08f;
                     float reachSide=k*span*(1+wing*(teeth+ruffle*(.48f*flutter-.22f))+asymmetry*signed);
                     float twist=tilt+t*tipTwist+edge*.11f*Sin(4*t);

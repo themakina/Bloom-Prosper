@@ -481,23 +481,81 @@ public static partial class Crops
             }
             return Bake(Leaves());
         }
+        // The root stays embedded in its own furrow. A carrot has a flat,
+        // sometimes green shoulder, a radish a swollen neck with a pale heel.
+        V Shoulder(V p,float s,float angle,bool carrot,int stage)
+        {
+            float fullness=Rand(.87f,1.08f),rib=Rand(.029f,.083f),narrow=Rand(.83f,1);
+            float emerge=Rand(.81f,1.15f);
+            var body=carrot?new Color("d86d22").Lerp(new("ea9134"),Rand(0,1)):
+                new Color("982441").Lerp(new("d62951"),Rand(.07f,.88f));
+            var bud=carrot?body.Lerp(new("77823a"),Rand(.18f,.71f)):new Color("e57d81");
+            if(stage==2)return p+Up*.023f;
+            float radius=(carrot?.039f:.064f)*s*fullness*(stage==3?.76f:1);
+            float depth=(carrot?.115f:.073f)*s;
+            float exposed=radius*emerge*(carrot?.68f:1.04f);
+            var x=Dir(angle);
+            var z=x.Cross(Up);
+            var centre=p+Up*.033f;
+            ReadOnlySpan<float> profile=carrot?[.43f,.68f,.9f,.99f,1,.92f,.67f,.32f,0]:
+                [.085f,.38f,.76f,.91f,1,.93f,.73f,.37f,0];
+            float HeightAt(int row)=>row<=4?depth*(row*.25f-1):exposed*Sin((row-4)*PI/8);
+            int start=positions.Count;
+            const int columns=12;
+            for(int j=0;j<=8;j++){
+                float h=HeightAt(j);
+                int a=Math.Max(0,j-1),b=Math.Min(8,j+1);
+                float rise=HeightAt(b)-HeightAt(a),slope=radius*(profile[b]-profile[a]);
+                var ink=j<3&&!carrot?new Color("efdeb9").Lerp(body,j*.44f):j>5?body.Lerp(bud,(j-5)/3f):body;
+                for(int i=0;i<columns;i++){
+                    float t=i*Tau/columns;
+                    float groove=Cos(4*t+angle+.17f*j);
+                    var radial=x*Cos(t)+z*(narrow*Sin(t));
+                    var normal=((x*Cos(t)+z*(Sin(t)/narrow))*rise-Up*slope).Normalized();
+                    var q=centre+Up*h+radial*(radius*profile[j]*(1+rib*groove))+x*(.085f*h);
+                    Add(q,normal,Tint(ink,(.82f+.033f*j)*(1+.053f*groove)),new(i/(float)columns,j*.125f),6);
+                }
+                if(j==0)continue;
+                for(int i=0;i<columns;i++){
+                    int u=start+j*columns+i,v=start+j*columns+(i+1)%columns;
+                    Quad(u,v,v-columns,u-columns,true,false);
+                    if((j&1)!=0||(i&1)!=0)continue;
+                    v=start+j*columns+(i+2)%columns;
+                    Quad(u,v,v-2*columns,u-2*columns,false,true);
+                }
+            }
+            return centre+Up*(exposed-.009f*s)+x*(exposed*.085f);
+        }
+
         void Roots(V p,float s,float angle,bool carrot,int stage)
         {
-            float radius=(carrot?.045f:.062f)*s;
-            if(stage>=3){
-                Bulb(p+Up*radius*.14f,Up,radius,radius*1.24f,carrot?new("f48322"):new("bc2343"),10,6,.16f);
-                p+=Up*radius*1.05f;
-            }
-            for(int i=0;i<6;i++){
-                var d=Dir(angle+Step*i);
-                float h=s*(carrot?Rand(.23f,.405f):Rand(.13f,.23f));
-                var stem=(d*(s*Rand(.058f,.138f))+Up*h);
-                var c=Tint(carrot?new("59933d"):new("6d9b43"),Rand(.87f,1.12f));
-                if(!carrot){
-                    var tip=p+stem*.47f;
-                    Stalk(p,tip,.0044f*s,.0033f*s,c);
-                    Leaf(tip,d,s*.109f,s*.057f,h*.52f,.046f*s,-.22f,c,.32f,8);
-                }else CarrotFrond(p,stem,d,s,c);
+            p=Shoulder(p,s,angle,carrot,stage);
+            int shoots=carrot?random.Next(5,8):random.Next(6,10);
+            float spread=Rand(.82f,1.14f),erect=Rand(.84f,1.1f);
+            float petiole=Rand(0,1);
+            // Outer leaves emerge first. A new stage adds inner shoots without
+            // changing the compass bearing or curvature of the established ones.
+            int visible=shoots-(stage==2?2:stage==3?1:0);
+            for(int i=0;i<visible;i++){
+                float age=i/(float)(shoots-1);
+                var d=Dir(angle+Step*i+Rand(-.19f,.19f));
+                float h=(carrot?Rand(.284f,.42f):Rand(.149f,.246f))*s*erect;
+                float reach=s*spread*Rand(.108f,.154f)*(1-.74f*age);
+                var stem=d*reach+Up*(h*(.69f+.47f*age));
+                var c=Tint(carrot?new("4f893c"):new("629544"),Rand(.88f,1.09f));
+                c=c.Lerp(new Color("a4be54"),age*.29f);
+                int first=positions.Count;
+                if(carrot)CarrotFrond(p,stem,d,s,c);
+                else{
+                    var tip=p+stem*.48f;
+                    var middle=p+stem*.19f+Up*.012f*s;
+                    var blush=new Color("a9af54").Lerp(new("a04c51"),petiole*(1-age*.66f));
+                    Stalk(p,middle,.0058f*s,.0046f*s,blush);
+                    Stalk(middle,tip,.0046f*s,.0033f*s,blush.Lerp(c,.68f));
+                    Leaf(tip,d,s*(.137f-.061f*age),s*Rand(.049f,.068f),h*(.29f+.38f*age),
+                         .053f*s,-.17f,c,.17f,14);
+                }
+                Hinge(first,p,d,(carrot?.322f:.371f)-.151f*age);
             }
         }
         void Lettuce(V p,float s,float angle,int stage)
