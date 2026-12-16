@@ -26,14 +26,11 @@ public partial class Hud
         if(panel==8)StartReview();
         routePage=panel;partPage=detail=detailPage=runPage=0;removeCell=false;
     }
+    static readonly string[] freightTabs=["Tour planen","Kühltechnik","Chargen","Belege","Haushalte","Kompost","Pläne","Absatz","Prüfen"];
     void FreightWindow(){
         Modal(139,65,1322,745,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}     /     {V.Stock} Stück im Bestand","Frische & Wege");
         if(routePage==2)ReturnButton(1081,74);
-        string[] tabs=["Tour planen","Kühltechnik","Chargen","Belege","Haushalte","Kompost","Pläne","Absatz","Prüfen"];
-        for(int i=0;i<tabs.Length;i++){
-            int t=i;
-            Button(434+i*94,111,89,42,tabs[t],()=>FreightTab(t),t==routePage,size:16);
-        }
+        TabStrip(434,111,841,42,freightTabs,routePage,FreightTab);
         Button(1283,111,96,42,"Handel",()=>App.Open("shop"),size:16,control:"Zum Handel");
         switch(routePage){
             case 0:Tour();break;
@@ -110,7 +107,7 @@ public partial class Hud
             T(busy.Returning?"Rücktransport":busy.Loaded?"Lieferung läuft":"Abholung läuft",655,235,735,30,Milk,false,true);
             T($"{actor.Name}   ·   {busy.Units} Stück   ·   {V.DepotName(busy.Source)}",655,284,730,21,Sub);
             Button(655,382,280,48,"Zur Lieferung",()=>{App.Open("");View.Track(actor);},true,true,true);
-            if(!busy.Returning)Button(952,382,295,48,"Resttour abbrechen",()=>{V.Cancel(busy.Actor==1);App.Open("");},false,true,true);
+            if(!busy.Returning)CancelButton(952,382,295,48,"Resttour abbrechen",()=>{V.Cancel(busy.Actor==1);App.Open("");},false,true,true);
             Hint("Erfolgte Übergaben bleiben bezahlt. Nach dem Laden geht die restliche Ware bei einem Abbruch zurück ins Ausgangslager.",654,528,720,Fade,21,29);return;
         }
         if(originalLoad is {} initial){

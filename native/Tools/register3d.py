@@ -58,6 +58,11 @@ EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client oh
 LOG.update(Zuchtkern='Zucht-Linux',Zuchtspiel='Zucht-Linux')
 PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
 EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
+# Buttons and interaction design: roles, states, tool bar, the briefs at the trigger and the format
+# check run in the full client run of their own Linux log.
+LOG.update(Schalterspiel='Schalter-Linux')
+PROBE_TYPES.update(Schalterspiel='Spiel')
+EVIDENCE.update(Schalterspiel='Linux-Client ohne Bildausgabe')
 # Local wind field, plant mechanics and wind load: the complete core and client runs share their own
 # Linux log, written anew with the plant mechanics. Wind-Linux.txt stays as the record of the earlier code.
 LOG.update(Windkern='Pflanzenwind-Linux',Windkarte='Pflanzenwind-Linux')

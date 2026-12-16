@@ -60,7 +60,7 @@ public partial class Hud
         string[] tabs=["Standort","Pflanzenverlauf","Spielregeln","Bestand"];
         for(int i=0;i<tabs.Length;i++){
             int k=i;
-            Button(565+i*202,83,193,45,tabs[k],()=>climateTab=k,climateTab==i,control:"Natur "+tabs[k]);
+            TabButton(565+i*202,83,193,45,tabs[k],()=>climateTab=k,climateTab==i,control:"Natur "+tabs[k]);
         }
         if(climateTab==2){RulesPage();return;}
         ClimateMap();
@@ -78,7 +78,7 @@ public partial class Hud
         int x0=district.X*24-12,z0=district.Z*24-12;
         for(int i=0;i<layers.Length;i++){
             int k=i;
-            Button(137+i*100,166,94,39,layers[k],()=>climateLayer=k,i==climateLayer,size:16,
+            ChoiceButton(137+i*100,166,94,39,layers[k],()=>climateLayer=k,i==climateLayer,size:16,
                 advice:"Zeigt "+captions[k]+" auf der gewählten Fläche.",control:"Klima "+layers[k]);
         }
         var grid=V.Climate;
@@ -252,7 +252,7 @@ public partial class Hud
         bool showWind=climateLayer==1;
         T($"{name}   ·   {sampleCell.X} / {sampleCell.Z}",669,191,showWind?355:553,25,Ink,false,true);
         if(showWind){
-            Button(1035,168,190,41,windReference.HasValue?"Vergleich lösen":"Ort merken",
+            SwitchButton(1035,168,190,41,windReference.HasValue?"Vergleich lösen":"Ort merken",
                 ()=>windReference=windReference.HasValue?null:sampleCell,windReference.HasValue,
                 size:17,control:"Windvergleich",advice:"Merke ein Feld und wähle ein zweites. Mit den Pfeilen wechselst du die Fläche.");
         }
@@ -316,7 +316,7 @@ public partial class Hud
             }else T($"Auswirkung   ·   zusätzlich {V.EvaporationLoss(bed!,reading)} Prozentpunkte Bodenfeuchte beim Tageswechsel",671,578,778,17,Fade);
             Hint(Diagnosis(reading.Causes,r),671,626,777,Ink,18,25);
             Button(669,711,791,47,BedQuestion(bed.Crop),()=>OpenCounsel(V.By(bed.Id)!),true,control:"Pflanzenrat");
-            Button(669,781,238,43,"Verlauf & Pflege",()=>climateTab=1,true);
+            Button(669,781,238,43,"Verlauf & Pflege",()=>climateTab=1,false);
             Button(917,781,236,43,"Pflanzenbuch",()=>OpenPlant(Valley.Atlas.Profiles[bed.Crop].Ref));
             Button(1163,781,297,43,"Beet und Werkzeuge",()=>App.Inspect(bed.Id,true));
         }else{

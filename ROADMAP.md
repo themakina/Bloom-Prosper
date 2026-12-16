@@ -49,6 +49,7 @@ Offen bleibt bei der Trockenperiode die persönliche Probe unter Windows: Verste
 ## Weitere offene Prüfungen
 
 - Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung. In Entwicklung auf main führt **Weg zeigen** bis zum ersten Verkauf und danach durch Einkauf und Abholung bis zum laufenden Hof. Ob eine Person ohne Vorwissen damit ohne Stocken zurechtkommt, ist noch nicht beobachtet.
+- Die [gemeinsamen Schaltflächen auf main](docs/Weitental2/SPIELTIPPS.md#schaltflächen-lesen) unter Windows ansehen: auf echter Grafikkarte, in 4K, mit Controller und mit großer Schrift. Bisher sind Kontraste, Maße und Zustände gemessen und die Fenster nur in einer Softwaredarstellung gesichtet.
 - Bei mehreren Baustellen den gemeinsamen Vorrat vergleichen und prüfen, ob der Einfluss von Lieferungen und Vorrang auf die Rücklage verständlich ist.
 - Das lokale Sprachmodell unter Windows starten und mit Grafikkarte messen. Unter Linux ohne Grafikkarte ist der Betrieb mit drei Modellen [geprüft](docs/Weitental2/TESTING.md#lokale-ki-mit-echten-sprachmodellen-unter-linux).
 - [Musik und Geräuschkulisse auf main](docs/Weitental2/SPIELTIPPS.md#ton-und-musik) unter Windows mit Lautsprechern und Kopfhörern anhören. Bisher sind sie nur gemessen. Passen Musik, Umgebung, Arbeit und Hinweise in der Lautstärke zueinander? Bleiben die acht Stücke über mehrere Spieltage angenehm?

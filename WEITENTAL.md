@@ -70,6 +70,8 @@ Am Ziel führt dich die Karte **Dein Hof läuft** zur Hofchronik, zu den Möglic
 
 ## Hilfe und Tastenkürzel
 
+**In Entwicklung auf main** zeigt jede Schaltfläche an Farbe und Zeichen, was sie tut: hellgrün für den nächsten Schritt, golden für das gewählte Werkzeug, ein Schloss für gesperrte Aktionen. [Schaltflächen lesen](docs/Weitental2/SPIELTIPPS.md#schaltflächen-lesen)
+
 | Taste | Was du damit tun kannst |
 | --- | --- |
 | **F1** | Hilfe zum aktuellen Menü öffnen |

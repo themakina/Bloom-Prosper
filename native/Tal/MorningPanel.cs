@@ -66,7 +66,7 @@ public partial class Hud
         string[] labels=["Arbeiten","Beete","Profil","Heute"];
         for(int i=0;i<labels.Length;i++){
             int tab=i;
-            Button(Left+88*i,322,83,35,labels[i],()=>{
+            TabButton(Left+88*i,322,83,35,labels[i],()=>{
                 if(tab==3){TodayList(p);return;}
                 careTab=tab;
                 if(tab==1)ShowMorningBed(p.Beds[careIndex].Id);
@@ -81,7 +81,7 @@ public partial class Hud
             p.Block!=""?p.Block:open>0?$"{open} Beete mit Hinweisen · unter „Beete“ prüfen.":
             $"Übrig  {Litres(p.Supply-p.Water)} Wasser   ·   {p.Space-p.Harvest} Lagerplätze";
         T(note,Left,606,Span,16,valid&&p.Block==""&&!p.Overnight?Green:Rust);
-        Button(Left,628,110,43,"Zurück",()=>App.Open("jobs"),size:16,control:"Runde verwerfen");
+        CancelButton(Left,628,110,43,"Zurück",()=>App.Open("jobs"),size:16,control:"Runde verwerfen");
         Button(Left+118,628,229,43,App.Paused?"Im Pausenmodus planen":"Runde starten",()=>{
             if(!App.Act(V.StartMorning(p))){RefreshMorning(care);return;}
             App.Open("jobs");
@@ -114,7 +114,7 @@ public partial class Hud
             invalidMeasures.Remove("care.keep");DismissEdit();
             if(App.Act(V.SaveMorningSettings(null)))RefreshMorning(V.MorningSettings);
         },size:16,control:"Runde Standard",advice:"Setzt nur das gespeicherte Pflegeprofil zurück.");
-        Button(Left+174,548,173,36,"Profil merken",()=>App.Act(V.SaveMorningSettings(care)),true,valid,size:16,
+        Button(Left+174,548,173,36,"Profil merken",()=>App.Act(V.SaveMorningSettings(care)),false,valid,size:16,
             advice:valid?"Übernimmt die Einstellungen im Spielstand. Keine automatische Ausführung.":"Literzahl korrigieren.");
         return valid;
     }
