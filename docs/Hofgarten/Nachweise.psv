@@ -334,3 +334,9 @@ bankspiel31|Tal/SeedBankWindow.cs|Tal/StartChecks.cs|Verbundspiel|OK SAATGUTBANK
 weg31|TalCore/Wegweiser.psv|TalTests/HallTests.cs|Verbundkern|OK WEGWEISER ·|Run
 anleitung31|Tal/DecisionGuide.cs|Tal/GuidanceChecks.cs|Verbundspiel|OK ANLEITUNGEN 3D ·|GuidanceChecks
 vorhalle31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Markenspiel|OK PERSONEN ·|AuditPerson
+lastgrenze31|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|KIkern|OK MODELLDIENST ·|Run
+lastfenster31|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|KIspiel|OK KI-MODULE 3D ·|MindDeskChecks
+echtmatrix31|TalCore/ModelAdvice.cs|TalTests/RealModelTests.cs|Modellkern|OK ECHTMODELL MATRIX · gemma-4-12b-it ·|Matrix
+echtrueckfall31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Modellkern|OK ECHTMODELL RÜCKFALL · gemma-4-12b-it ·|Fallbacks
+echttage31|TalCore/DecisionMemory.cs|TalTests/RealModelTests.cs|Modellkern|OK ECHTMODELL TAGESLAUF · gemma-4-12b-it ·|Days
+echtspiel31|Tal/ValleyPulse.cs|Tal/MindLiveChecks.cs|Modellspiel|OK ECHTMODELL 3D · gemma-4-12b-it ·|MindLiveChecks
