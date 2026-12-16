@@ -36,6 +36,55 @@ public static class WetTests
         Untouched();
         Links();
         Binding();
+        Combined();
+    }
+
+    static int DrySensitivity(string good)=>Valley.Atlas.Profiles.TryGetValue(good,out var p)?(p.Root<=1?150:p.Root==2?100:50):
+        Valley.Content.Recipe(good)?DrySensitivity(Valley.Content.Goods[good].Input)/2:0;
+
+    // Fünf Regentage, eine Dürre und wieder fünf Regentage: Beide Lücken stehen nebeneinander und jede wirkt auf
+    // die Waren, die ihr zuerst fehlen.
+    static void Combined()
+    {
+        var v=Valley.Create(263);
+        Check(v.SetDryRule(3).Ok&&v.SetWetRule(3).Ok,"Regeln");
+        int dry=0,wet=0,soak=0,days=0,top=0,both=0,most=0;
+        string[] heads=new string[4];
+        for(int day=1;day<=28;day++){
+            bool wanted=day is <=5 or (>=19 and <=23);
+            v.F.Forecast=wanted?"rain":day<19?"sun":"cloud";
+            Check(v.Finish().Ok,"Tagesabschluss");
+            bool rain=v.F.Weather=="rain";
+            Check(rain==wanted,"Wetterfolge");
+            days=rain?0:days+1;
+            int stage=DryLedger.StageOf(days);
+            dry=stage>=2?Math.Min(45,dry+3*stage):Math.Max(0,dry-3);
+            soak=Math.Clamp(soak+(rain?3:-2),0,11);
+            int level=soak<5?0:soak<8?1:soak<11?2:3;
+            wet=level>=2?Math.Min(45,wet+3*level):Math.Max(0,wet-3);
+            Check(v.DryStage==stage&&v.WetStage==level&&v.S.Dry!.Gap==dry&&v.S.Wet!.Gap==wet&&v.RegionalShortage==Math.Min(45,dry+wet)&&(stage==0||level==0),
+                $"Tag {v.F.Day} · Trockenheit {v.DryStage}/{stage} mit {v.S.Dry!.Gap}/{dry} %, Nässe {v.WetStage}/{level} mit {v.S.Wet!.Gap}/{wet} %");
+            foreach(var k in Valley.Content.Goods.Keys){
+                int extra=Math.Min(67,dry*DrySensitivity(k)/100+wet*Sensitivity(k)/100);
+                Check(v.Scarcity(k)==extra,$"Tag {v.F.Day} · Aufschlag {k} {v.Scarcity(k)}/{extra}");
+                top=Math.Max(top,extra);
+            }
+            if(dry>0&&wet>0){both++;most=Math.Max(most,dry+wet);}
+            // Talbote: Eine laufende Trockenperiode oder ein laufender Dauerregen steht vorn, sonst die größere Lücke.
+            // Trockene oder nasse Tage wiegen wie eine Lücke von 10 %.
+            string head=v.ChainHeadline(),first=v.Edition().First();
+            bool dryLine=stage>0||dry>0||v.WellYield<100,wetLine=level>0||wet>0;
+            int ds=stage>=2?100+stage:stage==1?Math.Max(dry,10):Math.Max(dry,1),ws=level>=2?100+level:level==1?Math.Max(wet,10):Math.Max(wet,1);
+            string dryHead=stage>0?Valley.DryStageName(stage):"Nach der Trockenheit",wetHead=level>0?Valley.WetStageName(level):"Nach dem Dauerregen";
+            string expected=!dryLine&&!wetLine?"":!wetLine?dryHead:!dryLine?wetHead:ws>ds||ws==ds&&level>0?wetHead:dryHead;
+            Check((expected==""?head=="":head.StartsWith(expected,StringComparison.Ordinal))&&(head==""||first==head),$"Tag {v.F.Day} · Talbote {head} · erwartet {expected}");
+            int kind=head==""?-1:head.StartsWith("Nach dem Dauerregen",StringComparison.Ordinal)?2:head.StartsWith("Nach der Trockenheit",StringComparison.Ordinal)?3:level>0?0:1;
+            if(kind>=0)heads[kind]??=head;
+            if(day%9==0)v=Reload(v);
+        }
+        Check(both>=8&&most>45&&top==67&&heads.All(h=>h!=null),$"Beide Lücken zugleich an {both} Tagen, zusammen bis {most} %, Aufschlag bis {top} % · {string.Join(" / ",heads)}");
+        Console.WriteLine($"OK WETTERKETTEN ZUSAMMEN · 5 Regentage, Dürre und wieder 5 Regentage auf Stufe Stark · beide Lücken an {both} Tagen zugleich, im Tal zusammen höchstens −45 %, Aufschlag je Ware höchstens +{top} % · "+
+            $"Talbote nennt je Tag die gewichtigere Lage: {string.Join(" / ",heads.Select(h=>h.Split(" · ")[0]))}");
     }
 
     // Eine zugesagte Übergabe behält ihren Preis: Während des Verkaufs lässt sich die Regel nicht umstellen.

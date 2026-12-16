@@ -240,15 +240,16 @@ public sealed partial class Valley
         string market=w.Gap>0?$" · verderbliche Ware im Tal {100-w.Gap} %":"";
         return head+beds+market;
     }
-    // Eine Zeile für Talbote und Einstieg. Es läuft höchstens eine der beiden Wetterlagen: Sie steht vor
-    // einer abklingenden, Folgen stehen vor bloßer Zählung. Klingen beide ab, zählt die größere Lücke.
+    // Eine Zeile für Talbote und Einstieg. Eine laufende Trockenperiode oder ein laufender Dauerregen steht
+    // immer vorn. Darunter zählt die größere Lücke im Tal, trockene oder nasse Tage wiegen wie eine Lücke
+    // von 10 %. Eine Regel, die aus ist, zählt nur mit und steht hinten.
     public string ChainHeadline()
     {
         string dry=DryHeadline(),wet=WetHeadline();
         if(dry==""||wet=="")return dry+wet;
-        static int Weight(int rule,int stage)=>rule==0?0:stage>0?2:1;
-        int a=Weight(DryRule,DryStage),b=Weight(WetRule,WetStage);
-        return b>a||b==a&&WetGap>DryGap?wet:dry;
+        static int Weight(int rule,int stage,int gap)=>rule==0?0:stage>=2?100+stage:stage==1?Math.Max(gap,DryLedger.Scarce):Math.Max(gap,1);
+        int a=Weight(DryRule,DryStage,DryGap),b=Weight(WetRule,WetStage,WetGap);
+        return b>a||b==a&&WetStage>0?wet:dry;
     }
     // Nur an dem Tag, an dem in der laufenden nassen Phase eine höhere Stufe beginnt.
     string? WetNotice()
