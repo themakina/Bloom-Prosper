@@ -37,14 +37,14 @@ In Entwicklung auf main rechnet die [Betriebsrechnung im Hofbuch](docs/Weitental
 
 ## Welche Wirkungsketten kommen als Nächstes?
 
-In Entwicklung auf main löst eine [Trockenperiode](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet) eine Kette aus zwölf Gliedern aus, vom sinkenden Brunnen über Ernte und Preise bis zu den Geschäftsbeziehungen. Als Nächstes sollen weitere Auslöser dieselbe Darstellung im Hofbuch nutzen:
+In Entwicklung auf main lösen zwei Wetterlagen je eine Kette aus zwölf Gliedern aus. Eine [Trockenperiode](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet) wirkt vom sinkenden Brunnen über Ernte und Preise bis zu den Geschäftsbeziehungen. [Dauerregen](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-tagelang-regnet) staut Wasser in schweren Böden, lässt Kulturen faulen und verknappt verderbliche Ware. Beide Ketten stehen im selben Fenster des Hofbuchs und teilen sich Knappheit, Preise und das Vertrauen der Haushalte. Als Nächstes sollen weitere Auslöser dieselbe Darstellung nutzen:
 
-1. **Dauerregen und Staunässe.** Nasse Wurzeln, Pilzdruck, aufgeweichte Wege und Ware, die schneller verdirbt.
-2. **Spätfrost und Hitze.** Schäden an jungen Kulturen, Schutz unter Glas, Durst der Hühner und Strombedarf der Kühlung.
-3. **Überangebot nach guten Ernten.** Fallende Preise, volle Lager und der Anreiz, einzukochen oder später zu verkaufen.
-4. **Örtliche Unterschiede.** Wind, Sonne und Schatten sollen bestimmen, wie schnell ein einzelnes Beet in der Trockenperiode austrocknet.
+1. **Spätfrost und Hitze.** Schäden an jungen Kulturen, Schutz unter Glas, Durst der Hühner und Strombedarf der Kühlung.
+2. **Überangebot nach guten Ernten.** Fallende Preise, volle Lager und der Anreiz, einzukochen oder später zu verkaufen.
+3. **Örtliche Unterschiede.** Wind, Sonne, Schatten und Gefälle sollen bestimmen, wie schnell ein einzelnes Beet austrocknet oder Wasser staut.
+4. **Weitere Folgen der Nässe.** Aufgeweichte Wege, die das Tragen verlangsamen, und geerntete Ware, die bei feuchter Luft schneller verdirbt.
 
-Offen bleibt bei der Trockenperiode die persönliche Probe unter Windows: Versteht ein Spieler ohne Erklärung, warum der Brunnen weniger gibt, und findet er die Wasserlieferung? Die Spielbalance der Stufen **Mittel** und **Stark** ist nur für einen täglich gepflegten Hof gemessen.
+Offen bleibt bei beiden Ketten die persönliche Probe unter Windows: Versteht ein Spieler ohne Erklärung, warum der Brunnen weniger gibt oder ein Beet fault, und findet er Wasserlieferung und Drainage? Die Spielbalance der Stufen **Mittel** und **Stark** ist nur für einen täglich gepflegten Hof gemessen.
 
 ## Weitere offene Prüfungen
 

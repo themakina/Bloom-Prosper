@@ -274,6 +274,11 @@ hofaufbau3d31|Tal/StartGuide.cs|Tal/StartChecks.cs|Einstiegspiel|OK HOFAUFBAU 3D
 kette31|TalCore/DrySpell.cs|TalTests/ChainTests.cs|Kettenkern|OK WIRKUNGSKETTE ·|Links
 kettejahre31|TalCore/DrySpell.cs|TalTests/ChainTests.cs|Kettenkern|OK WIRKUNGSKETTE JAHRE ·|Years
 kette3d31|Tal/ChainWindow.cs|Tal/ChainChecks.cs|Kettenspiel|OK WIRKUNGSKETTE 3D ·|ChainChecks
+regen31|TalCore/WetSpell.cs|TalTests/WetTests.cs|Kettenkern|OK DAUERREGEN ·|Links
+regenzusage31|TalCore/WetSpell.cs|TalTests/WetTests.cs|Kettenkern|OK DAUERREGEN ZUSAGE ·|Binding
+wetterketten31|TalCore/WetSpell.cs|TalTests/WetTests.cs|Kettenkern|OK WETTERKETTEN ZUSAMMEN ·|Combined
+regenjahre31|TalCore/WetSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK DAUERREGEN JAHRE ·|Years
+regen3d31|Tal/ChainWindow.cs|Tal/WetChecks.cs|Kettenspiel|OK DAUERREGEN 3D ·|WetChecks
 windkern31|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Windkern|OK ORTSWIND ·|WindReadings
 stroemung31|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Windkern|OK STRÖMUNG ·|AirflowReadings
 windkarte31|Tal/NatureInspector.cs|Tal/PremiumChecks.cs|Windkarte|OK WINDKARTE ·|PremiumChecks
