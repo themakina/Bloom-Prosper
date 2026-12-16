@@ -1,0 +1,261 @@
+using Godot;
+using Bloom;
+namespace Tal;
+
+// Einstieg bis zum ersten Verkauf. Karte, Zeiger und Hinweiszeile sind reine Anzeige:
+// Sie wählen höchstens ein Werkzeug oder öffnen ein Fenster. Beete, Saat, Wasser,
+// Ernte und Verkauf löst weiterhin nur der Spieler aus.
+public partial class Hud
+{
+    internal enum AimKind { None, Control, Bed, Meadow }
+    // Inside: Das Ziel liegt im gerade geöffneten Fenster. Fehlt es dort, erklärt das Fenster selbst den Grund.
+    internal readonly record struct Aim(AimKind Kind,string Label="",string Caption="",int Site=0,Cell Spot=default,bool Below=false,bool Inside=false);
+    Aim aim;
+    StartStep? aimStep;
+    bool aimFresh,aimHidden;
+    float aimPulse;
+    Rect2 aimBounds;
+    (Valley? world,int revision,int jobs,Cell? spot) meadow;
+    Valley? saleWorld;
+    bool soldBefore;
+    decimal firstSale;
+    float saleAge;
+    string startLine="";
+
+    // Für Spielproben: Was im letzten Bild markiert war und wo es auf dem Bildschirm liegt.
+    internal Aim Pointer=>Unmarked?default:aim;
+    internal Rect2 PointerBounds=>Unmarked?default:aimBounds;
+    internal string StartLine=>Unmarked?"":startLine;
+    // Nachtansicht, Wegweiser und Produktblatt zeichnen keine Ziele.
+    bool Unmarked=>V.Resting||Explaining||sheet!=null;
+    internal bool Guided=>V.HelpState.Course=="start"&&V.Lesson!=null;
+    internal bool Celebrating=>firstSale>0&&App.Panel==""&&App.Tool=="look"&&App.WakeTime<=0&&flyout=="";
+    // Ohne Lernweg bleibt bis zum ersten Verkauf wenigstens der nächste Schritt sichtbar.
+    bool Coached{
+        get{var h=V.HelpState;return h.Prompt&&h.Level!=HelpLevel.Experte&&!V.HasSold;}
+    }
+    bool WelcomeDue{
+        get{
+            var h=V.HelpState;
+            return h.Prompt&&F.Tiles.Count==0&&F.Day==1&&h.Read.Count==0&&h.Steps.Count==0&&h.Course==""&&h.Pinned==""&&
+                App.Panel==""&&App.Tool=="look"&&!V.Busy&&App.WakeTime<=0&&!V.HasSold;
+        }
+    }
+    static string ToolName(string tool)=>tool=="rest"?"Ausruhen":Captions[Math.Max(0,Array.IndexOf(Tools,tool))];
+    float Wave=>StylePrefs.Still?1:.5f+.5f*Mathf.Sin(aimPulse*5.2f);
+    bool SeedFor(string key)=>V.FreeSeed(key)>=Planting.For(Valley.Content.Goods[key],App.Density).Portions;
+    static Aim Press(string label,string caption,bool below=false,bool inside=false)=>new(AimKind.Control,label,caption,Below:below,Inside:inside);
+
+    Cell? FreeMeadow(){
+        int jobs=V.Player.Jobs.Count;
+        if(!ReferenceEquals(meadow.world,V)||meadow.revision!=V.Revision||meadow.jobs!=jobs)meadow=(V,V.Revision,jobs,V.BedSpot());
+        return meadow.spot;
+    }
+
+    // Das Ziel folgt dem Spielstand und dem, was gerade geöffnet ist. Es wird nichts gemerkt.
+    Aim ResolveAim(){
+        aimStep=null;
+        if(!Guided||App.MustChoose||App.Field.Visible||App.Photo||V.Resting)return default;
+        var step=aimStep=V.NextStep();
+        string panel=App.Panel,tool=App.Tool;
+        switch(step.Stage){
+            case StartStage.Bed:
+                if(tool!="hoe")return Press("Beete","Klicke auf „Beete“");
+                if(App.Draft!=null&&App.BedPreview is {Ready.Count:>0})return Press("Beete anlegen","Bestätige das Beet",true);
+                if(App.Drag!=null||App.Draft!=null)return default;
+                return FreeMeadow() is {} spot?new(AimKind.Meadow,Caption:"Klicke hier auf die Wiese",Spot:spot):default;
+            case StartStage.Seed:
+                if(panel!="seeds")return Press("Saatgut","Klicke auf „Saatgut“");
+                if(planningSeed)return default;
+                if(tool=="sow"&&SeedFor(App.Crop))return new(AimKind.Bed,Caption:"Klicke auf das freie Beet",Site:step.Site);
+                int index=Array.FindIndex(Main.CropsList,SeedFor);
+                if(index<0)return default;
+                if(index/SeedRows!=seedPage)return Press(index/SeedRows>seedPage?"Saat weiter":"Saat zurück","Blättere zur Saat mit Vorrat");
+                string name=Valley.Content.Goods[Main.CropsList[index]].Name;
+                return Press(name,"Wähle "+name);
+            case StartStage.SeedShop:
+                if(panel!="shop")return Press("Handel","Klicke auf „Handel“");
+                return F.DailySeed?default:Press("+ 2 Radieschensamen   ·   täglich","Hole das Saatgeschenk",inside:true);
+            case StartStage.Water:
+                if(tool!="water")return Press("Gießen","Klicke auf „Gießen“");
+                return new(AimKind.Bed,Caption:"Klicke auf das Beet",Site:step.Site);
+            case StartStage.DryWell:case StartStage.Grow:
+                if(panel!="day")return Press("Ausruhen","Klicke auf „Ausruhen“");
+                if(!App.Tomorrow)return Press("Morgen","Wähle „Morgen“",inside:true);
+                return Press("Ruhe beginnen","Starte die Nachtruhe",true,true);
+            case StartStage.Ripe:
+                if(tool!="harvest")return Press("Ernten","Klicke auf „Ernten“");
+                return new(AimKind.Bed,Caption:"Klicke auf das reife Beet",Site:step.Site);
+            case StartStage.Stock:
+                if(panel!="shop")return Press("Handel","Klicke auf „Handel“");
+                return Press("Zum Markt bringen","Bringe die Ware zum Markt",true,true);
+            default:return default;
+        }
+    }
+
+    bool InView(Vector2 p)=>p.X>50&&p.X<ScreenSize.X-50&&p.Y>240*HudZoom&&p.Y<ScreenSize.Y-150*HudZoom&&
+        !(InPanel&&!folded&&panelRect.Grow(14).HasPoint(p));
+    Vector3 AimPoint=>aim.Kind==AimKind.Bed&&V.By(aim.Site) is {} bed?WorldView.Locate(bed):new(aim.Spot.X+1,0,aim.Spot.Z+1);
+
+    // Ziele in der Welt liegen unter der Oberfläche, damit kein Fenster verdeckt wird.
+    void StartMarks(){
+        aim=ResolveAim();aimFresh=true;aimHidden=false;aimBounds=default;startLine="";
+        if(aim.Kind is not (AimKind.Bed or AimKind.Meadow))return;
+        float wave=Wave;
+        if(aim.Kind==AimKind.Bed){
+            if(V.By(aim.Site) is not {} bed){aim=default;return;}
+            Outline(bed,Ochre,.15f+.15f*wave,3.4f);
+        }else Boundary(aim.Spot.X,aim.Spot.Z,2,2,Ochre,.14f+.18f*wave,2.8f);
+        var point=View.OnGround(AimPoint+Vector3.Up*.3f);
+        if(!View.Eye.IsPositionBehind(point)){
+            var p=View.Eye.UnprojectPosition(point);
+            if(InView(p)){
+                aimBounds=new(p-new Vector2(22,22),new Vector2(44,44));
+                Bubble(aimBounds,aim.Caption,false);
+                return;
+            }
+        }
+        aimHidden=true;
+    }
+
+    // Zeile über der Werkzeugleiste. Liefert true, wenn sie die allgemeinen Tipps ersetzt.
+    bool StartTip(){
+        bool guided=Guided;
+        if(!guided&&!Coached||App.MustChoose||App.Draft!=null||App.Drag!=null)return false;
+        // Auf dem leeren Hof stellt die Willkommenskarte dieselbe Frage.
+        if(WelcomeDue)return true;
+        if(App.Panel is not ("" or "garden" or "seeds" or "waterplan")){
+            // Die Sprechblase an der Leiste braucht den Platz der Tippzeile.
+            return guided&&aim.Kind==AimKind.Control&&Captions.Contains(aim.Label);
+        }
+        var step=guided?aimStep:V.NextStep();
+        if(step==null)return false;
+        bool idle=App.Tool=="look"&&App.Panel=="";
+        if(guided){
+            if(aimHidden){
+                NextLine(step,aim.Kind==AimKind.Meadow?"Wiese zeigen":"Beet zeigen",()=>View.Focus(AimPoint,20),"Ziel zeigen");
+                return true;
+            }
+            if(step.Waiting){WaitLine(step);return true;}
+            return aim.Kind==AimKind.Control&&(idle||Captions.Contains(aim.Label));
+        }
+        if(step.Waiting){
+            if(!idle)return false;
+            WaitLine(step);return true;
+        }
+        bool other=App.Tool is "hoe" or "sow" or "water" or "harvest" or "weed" or "feed"&&App.Tool!=step.Tool;
+        if(!idle&&!other)return false;
+        NextLine(step);return true;
+    }
+    void WaitLine(StartStep step){
+        startLine=step.Title;
+        Card(416,687,753,74,Pine,15);
+        T(step.Title,433,710,719,20,Ochre,true);
+        T(step.Detail,433,740,719,16,Milk,true);
+    }
+    void NextLine(StartStep step,string? action=null,Action? run=null,string control="Nächster Schritt"){
+        var h=V.HelpState;
+        bool offer=h.Course!="start"&&h.Steps.GetValueOrDefault("start")<Valley.Courses["start"].Steps.Length;
+        startLine=step.Title;
+        Card(416,692,753,66,Pine,15);
+        T("NÄCHSTER SCHRITT",436,711,330,13,Ochre);
+        T(step.Title,436,737,offer?368:520,19,Milk,false,true);
+        Button(offer?816:968,703,188,44,(action??ToolName(step.Tool))+"   ›",run??(()=>EnterStep(step)),true,size:17,control:control,advice:step.Detail);
+        if(offer)Button(1014,703,143,44,"Weg zeigen",()=>App.UpdateGuidance(()=>V.StudyCourse("start")),size:16,control:"Einstieg zeigen",
+            advice:"Der Lernweg „Dein erster Verkauf“ markiert jeweils die nächste Schaltfläche. Du führst jeden Schritt selbst aus.");
+    }
+    // Der direkte Einstieg wählt nur das Werkzeug oder öffnet das Fenster.
+    void EnterStep(StartStep step){
+        if(step.Tool=="rest")App.Open("day");
+        else if(step.Tool!="")App.SwitchTool(step.Tool);
+        if(step.Site==0||step.Tool is not ("sow" or "water" or "harvest")||V.By(step.Site) is not {} bed)return;
+        var point=View.OnGround(WorldView.Locate(bed));
+        if(View.Eye.IsPositionBehind(point)||!InView(View.Eye.UnprojectPosition(point)))View.Focus(WorldView.Locate(bed),20);
+    }
+
+    Rect2 ToastArea{
+        get{float z=HudZoom;return new((ScreenSize.X-1600*z)*.5f+421*z,ScreenSize.Y-900*z+704*z,763*z,54*z);}
+    }
+    void Bubble(Rect2 target,string text,bool below){
+        const int size=16;
+        int shown=Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f));
+        float w=Math.Min(470,Body.GetStringSize(text,fontSize:shown).X+36),h=shown+20;
+        float x=Math.Clamp(target.GetCenter().X-w/2,10,ScreenSize.X-w-10);
+        bool up=!below&&target.Position.Y-h-16>108*HudZoom;
+        float y=up?target.Position.Y-h-15:target.End.Y+15;
+        // Eine frische Rückmeldung behält ihren Platz. Die Markierung bleibt sichtbar.
+        if(App.NoteTime>0&&App.Note!=""&&(App.Panel==""||InPanel)&&new Rect2(x,y,w,h).Intersects(ToastArea))return;
+        float cx=Math.Clamp(target.GetCenter().X,x+18,x+w-18);
+        DrawColoredPolygon([new(cx-10,up?y+h-2:y+2),new(cx+10,up?y+h-2:y+2),new(cx,up?y+h+10:y-10)],Ochre);
+        Box(x,y,w,h,Ochre,12,true);
+        T(text,x+12,y+h/2,w-24,size,Ink,true);
+    }
+    void PointAt(Rect2 r,string caption,bool below){
+        float wave=Wave;
+        if(!StylePrefs.Still)Frame(r.Grow(3+6*wave),new Color(Ochre,Mathf.Round((1-wave)*6)/6*.7f),14,3);
+        Frame(r.Grow(2),Ochre,12,3);
+        Bubble(r,caption,below);
+    }
+
+    // Schaltflächen sind erst am Ende des Bildes bekannt. Darum liegt ihr Zeiger ganz oben.
+    void StartPointer(){
+        aimPulse=(aimPulse+elapsed)%1000;
+        if(!aimFresh){aim=ResolveAim();aimHidden=false;aimBounds=default;}
+        aimFresh=false;
+        SaleCard();
+        if(aim.Kind==AimKind.None)return;
+        bool window=App.Panel!=""&&!InPanel&&App.Panel!="context";
+        string caption=aim.Caption;
+        int at=aim.Kind==AimKind.Control?hits.FindLastIndex(h=>h.label==aim.Label):-1;
+        // Ein anderes Fenster verdeckt das Ziel. Dann führt der Zeiger zu dessen Schließen.
+        if(at<0&&window&&!aim.Inside){at=hits.FindIndex(h=>h.label=="×");caption="Schließe das Fenster, dann geht es weiter";}
+        if(at<0){
+            if(aim.Kind==AimKind.Control||window)aimBounds=default;
+            return;
+        }
+        aimBounds=hits[at].rect;
+        PointAt(aimBounds,caption,aim.Below&&caption==aim.Caption);
+    }
+
+    void WelcomeCard(){
+        float z=HudZoom;
+        BeginBlock(new((ScreenSize.X-1600*z)*.5f,0),z);
+        Card(410,112,750,160,Pine,19);
+        Frame(new(410,112,750,160),new Color(Ochre,.5f),19,2);
+        Icon("radish",462,172,64);
+        T("WILLKOMMEN",510,137,400,13,Ochre);
+        T("Dein Hof wartet, "+S.Name,510,166,626,25,Milk,false,true);
+        T("Erstes Ziel: ein Beet anlegen, Radieschen säen, ernten und im Dorf verkaufen.",510,197,632,16,Sub);
+        Button(430,220,240,42,"Weg zeigen",()=>App.UpdateGuidance(()=>V.StudyCourse("start")),true,size:17,control:"Einstieg zeigen",
+            advice:"Markiert jeweils die nächste Schaltfläche bis zum ersten Verkauf. Du führst jeden Schritt selbst aus und kannst jederzeit über × pausieren.");
+        Button(680,220,196,42,"Frei spielen",()=>App.UpdateGuidance(()=>{V.StudyCourse("start");V.StudyCourse("");}),size:17,control:"Einstieg frei",
+            advice:"Ohne Markierungen beginnen. Über der Werkzeugleiste steht weiter der nächste Schritt, bis der erste Verkauf geschafft ist.");
+        Button(886,220,254,42,"Alle Lernwege",()=>Explain("basics",1),size:17,control:"Lernwege",
+            advice:"Freiwillige Lernwege zu Einkauf, Wasser, Bauen, Verkauf und mehr.");
+        EndBlock();
+    }
+
+    void SaleCard(){
+        if(!ReferenceEquals(saleWorld,V)){saleWorld=V;soldBefore=V.HasSold;firstSale=0;}
+        if(!soldBefore&&V.HasSold){soldBefore=true;firstSale=F.Stats.GetValueOrDefault("revenue");saleAge=0;}
+        if(!Celebrating)return;
+        float z=HudZoom;
+        BeginBlock(new((ScreenSize.X-1600*z)*.5f,0),z);
+        if(!Hot(new(410,112,750,160)))saleAge+=elapsed;
+        if(saleAge>=45){firstSale=0;EndBlock();return;}
+        Card(410,112,750,160,Pine,19);
+        Frame(new(410,112,750,160),Ochre,19,2);
+        Sign("cash",462,172,56,Ochre);
+        T("GESCHAFFT",510,137,400,13,Ochre);
+        T("Dein erster Verkauf",510,166,560,25,Milk,false,true);
+        T($"{Euro.Show(firstSale)} sind in der Kasse. So wächst dein Hof weiter:",510,197,632,16,Sub);
+        Button(430,220,220,42,"Mehr Beete anlegen",()=>{firstSale=0;App.GoHome();App.SwitchTool("hoe");},true,size:16,control:"Erfolg Beete",
+            advice:"Öffnet das Beetwerkzeug am Haus. Mehr Beete bringen mehr Ernte je Tag.");
+        Button(660,220,232,42,"Möglichkeiten ansehen",()=>{firstSale=0;OpenJourney();},size:16,control:"Erfolg Möglichkeiten",
+            advice:"Zeigt, was dein Hof als Nächstes kann und was dafür noch fehlt.");
+        Button(902,220,180,42,"Lernwege",()=>{firstSale=0;Explain("basics",1);},size:16,control:"Erfolg Lernwege",
+            advice:"Weitere freiwillige Lernwege, zum Beispiel Einkauf im Fachmarkt oder Verkauf im Dorf.");
+        Button(1092,220,48,42,"×",()=>firstSale=0,size:21,control:"Erfolg schließen",advice:"Karte schließen.");
+        EndBlock();
+    }
+}

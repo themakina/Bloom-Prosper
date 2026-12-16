@@ -168,6 +168,10 @@
 068|Client|native/Tal|CoolingComparison
 136 138|Client|native/Tal|DecisionGuide Knowledge DetailReturn
 136 137|Clienttest|native/Tal|GuidanceChecks
+136 137|Client|native/Tal|StartGuide
+136 137|Clienttest|native/Tal|StartChecks
+136 137|Kern|native/TalCore|FirstSale
+136 137|Kerntest|native/TalTests|StartTests
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow
 070|Client|native/Tal|RecipeWindow
