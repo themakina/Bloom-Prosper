@@ -728,7 +728,8 @@ static class HallTests
         Check(v.Bargains.Count==0&&v.Off("compost")==0&&v.OfferTag("compost")==""&&v.OfferNote("compost")==""&&
               v.ShelfPrice("compost",2)==v.ListPrice("compost",2)&&early.Block==""&&early.Cost==v.ListPrice("compost",2)+v.ListPrice("pea",5)&&
               v.BargainsAhead.Single()==deal15&&v.BargainBoard().Single()==$"Ab morgen · Landhandel · {percent} % auf Garten, Tierbedarf"&&
-              v.SupplyBoard().Single(r=>r.Supplier.Key=="land") is {Status:"Angebot ab morgen"} soon&&soon.Deal==deal15&&!v.OfferNews().Any(),"Vortag des Angebots");
+              v.SupplyBoard().Single(r=>r.Supplier.Key=="land") is {Status:"Angebot ab morgen"} soon&&soon.Deal==deal15&&!v.OfferNews().Any()&&
+              !v.ShopTerms(Valley.RangeGoods["compost"]).Contains("Angebot"),"Vortag des Angebots");
         Accept(v.Finish());v.Observe();
         string news=$"Angebot bis Tag {deal15.Until} · Der Landhandel gibt {percent} % auf Garten, Tierbedarf.";
         Check(v.Notices.Count(n=>n.Text==news)==1&&v.Notices.First(n=>n.Path=="supplies") is {Kind:BulletinKind.Market} post&&
@@ -739,6 +740,8 @@ static class HallTests
               v.Off("compost")==percent&&v.Off("pea")==0&&v.OfferTag("compost")==$"−{percent} %"&&v.OfferNote("compost")==$"Angebot bis Tag {deal15.Until}"&&
               v.ShelfPrice("compost",2)==reduced&&reduced<list&&v.ShelfPrice("pea",5)==v.ListPrice("pea",5)&&
               v.OfferNews().Single()==news&&
+              v.ShopTerms(Valley.RangeGoods["compost"]).EndsWith(" Angebot Rabatt reduziert Angebotstage",StringComparison.Ordinal)&&
+              !v.ShopTerms(Valley.RangeGoods["pea"]).Contains("Angebot")&&
               v.BargainBoard().Single()==$"Landhandel · {percent} % auf Garten, Tierbedarf · bis Tag {deal15.Until}"&&
               v.SupplyBoard().Single(r=>r.Supplier.Key=="land") is {Deal:not null} row&&row.Status==$"Angebot {percent} %","erster Angebotstag");
         // Yesterday's quote names the old price. The till wants a fresh one, and nothing is booked.

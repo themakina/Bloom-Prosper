@@ -81,6 +81,8 @@ public sealed partial class Valley
     public string OfferNote(string key)=>BargainFor(key) is {} b?$"{(b.Clearance?"Saisonschluss":"Angebot")} bis Tag {b.Until}":"";
     // Today's reduction in percent. Offers never add up, the larger one counts.
     public int Off(string key)=>BargainFor(key)?.Percent??0;
+    // Words the catalogue search finds while the reduction runs, with a leading blank.
+    public string OfferTerms(string key)=>BargainFor(key) is {} b?b.Clearance?" Angebot Rabatt reduziert Saisonschluss":" Angebot Rabatt reduziert Angebotstage":"";
     static decimal Reduced(decimal amount,int percent)=>percent==0?amount:Euro.Round(amount*(100-percent)/100);
     // What the till charges today. Quantity discounts are part of the list price, an offer comes on top.
     public decimal ShelfPrice(string key,int units)=>Reduced(ListPrice(key,units),Off(key));

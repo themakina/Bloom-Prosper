@@ -45,7 +45,7 @@ public partial class Hud
             yield return new("atlas/"+card.Id,4,card.Name,card.Section+" · "+(card.Playable?"Im Spiel":"Geplant"),detail,connected,"Im Hofatlas öffnen",()=>{CloseGuide();OpenCatalog(card.Id);});
         }
         foreach(var item in Valley.RangeGoods.Values){
-            yield return new("shop/"+item.Key,5,item.Name,item.Kind+" · "+Euro.Show(V.ShelfPrice(item.Key,1))+" je Stück",
+            yield return new("shop/"+item.Key,5,item.Name,item.Kind+" · "+Euro.Show(V.ShelfPrice(item.Key,1))+" je Stück"+(V.Off(item.Key)>0&&V.InSeason(item.Key)?" · "+V.OfferTag(item.Key):""),
                 $"{item.Grams} g · {item.Millilitres} ml · {V.OnDisplay(item.Key)} im Regal. "+item.Use,V.ShopTerms(item),"Im Fachmarkt zeigen",()=>ShowProduct(item));
         }
         foreach(var b in S.Sites){

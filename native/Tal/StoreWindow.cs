@@ -11,7 +11,7 @@ public partial class Hud
     SupplyOffer? checkout;
     HaulEstimate? haul;
     bool storedOnly,supplyBoard;
-    int deliverySite;
+    int deliverySite,quoteDay;
     void OpenStore(string key="",int quantity=1){
         materialSite=0;orderReserve=0;deliverySite=0;storedOnly=supplyBoard=false;
         App.Open("shop");shopping=true;staffPickup=oneLoad=listedOnly=starsOnly=false;
@@ -23,6 +23,7 @@ public partial class Hud
         else RefreshCart();
     }
     void RefreshCart(){
+        quoteDay=F.Day;
         checkout=V.PendingPurchase!=null?null:deliverySite>0?V.QuoteForSite(deliverySite,shoppingList,orderReserve):V.QuoteBasket(shoppingList);
         haul=V.EstimateHaul(checkout,staffPickup);
     }
@@ -37,7 +38,18 @@ public partial class Hud
         SupplyKind.Küche=>"jam",SupplyKind.Bauteile=>p.Key=="lamp"?"lamp":"build",
         SupplyKind.Großpackungen=>Valley.SeedOf(p.Key),SupplyKind.Werkzeuge=>"hoe",>=SupplyKind.Obstbäume=>"sprout",_=>p.Key
     };
+    // BP-065.20 · The gold tag of a reduced article. Its text carries the reduction, colour alone does not.
+    readonly List<string> offerPills=[];
+    internal IReadOnlyList<string> OfferPills=>offerPills;
+    void OfferPill(string text,float x,float y,float w){
+        offerPills.Add(text);
+        Box(x,y,w,20,Ochre,10);
+        T(text,x+7,y+10,w-14,13,Ink,true);
+    }
     void StoreWindow(){
+        // Offer days begin and end overnight, so a quote from yesterday is worked out again.
+        if(quoteDay!=F.Day)RefreshCart();
+        offerPills.Clear();
         var order=V.PendingPurchase;
         var active=order?.Carrier>=0;
         var paid=order!=null;
@@ -57,7 +69,7 @@ public partial class Hud
         }
         SearchField("retail.search",125,171,234,storeSearch,s=>{storeSearch=s;storePage=0;},"Artikel oder Verwendung");
         Choice("retail.section",368,171,202,aisles,storeGroup,n=>{storeGroup=n;storePage=0;},"Artikel nach Einsatzbereich auswählen.");
-        Choice("retail.order",580,171,164,["Name","Preis ↑","Preis ↓","Bestand","Zuletzt"],storeOrder,n=>{storeOrder=n;storePage=0;},"Produktliste sortieren.");
+        Choice("retail.order",580,171,164,["Name","Preis ↑","Preis ↓","Bestand","Zuletzt","Angebote"],storeOrder,n=>{storeOrder=n;storePage=0;},"Produktliste sortieren. „Angebote“ stellt reduzierte Artikel nach vorn.");
         Button(754,171,131,38,"Favoriten",()=>{starsOnly=!starsOnly;storePage=0;},starsOnly,size:16);
         Button(896,171,131,38,"Auf Liste",()=>{listedOnly=!listedOnly;storePage=0;},listedOnly,size:16);
         var terms=DiscoverySearch.Prepare(storeSearch);
@@ -73,6 +85,7 @@ public partial class Hud
             2=>found.OrderByDescending(p=>V.ShelfPrice(p.Key,1)),
             3=>found.OrderByDescending(p=>V.OnDisplay(p.Key)),
             4=>found.Where(p=>recent.Contains("shop/"+p.Key)).OrderBy(p=>recent.IndexOf("shop/"+p.Key)),
+            5=>found.OrderByDescending(p=>V.InSeason(p.Key)?V.Off(p.Key):0),
             _=>found.AsEnumerable()
         }).ToArray();
         const int rows=7;
@@ -91,7 +104,9 @@ public partial class Hud
             T((Star(p.Key)?"●  ":"")+p.Name,182,y+18,172,16,col,false,true);
             T(p.Kind.ToString(),182,y+39,172,14,selected?Sub:Fade);
             T($"{(V.InSeason(p.Key)?V.OnShelf(p.Key):"–")}    /    {V.InStore(p.Key)}",365,y+28,127,17,col);
-            T(Euro.Show(V.ShelfPrice(p.Key,1)),488,y+28,105,17,col,false,false,true);
+            bool reduced=V.Off(p.Key)>0&&V.InSeason(p.Key);
+            T(Euro.Show(V.ShelfPrice(p.Key,1)),488,y+(reduced?18:28),105,17,col,false,false,true);
+            if(reduced)OfferPill(V.OfferTag(p.Key),537,y+30,56);
             y+=64;
         }
         if(matches.Length==0)Hint("Keine passenden Artikel. Entferne einen Filter oder wähle eine andere Abteilung.",132,301,411,Fade,19);
@@ -111,12 +126,17 @@ public partial class Hud
             var outlook=V.Outlook(product);
             T(V.SupplyLine(product),743,328,267,15,outlook.Gap!=null||outlook.Snow?Ochre:Sub);
         }
+        bool onOffer=V.Off(product)>0&&V.InSeason(product);
+        if(onOffer){
+            string tag=$"{V.OfferTag(product)}   ·   {V.OfferNote(product)}";
+            OfferPill(tag,743,239,Math.Min(267,Body.GetStringSize(tag,fontSize:13).X+30));
+        }
         Hint(V.InSeason(product)?item.Use:V.SeasonBlock(product),654,350,346,Milk,17,23);
         T($"{Metric(item.Grams/1000d)} kg   ·   {Metric(item.Millilitres/1000d)} l je Packung",654,425,355,17,Sub);
         RangeField("retail.count","Stück",654,451,347,storeQty,1,item.Shelf,n=>storeQty=n,dark:true);
         decimal price=V.ShelfPrice(product,storeQty);
         decimal saved=V.ShelfPrice(product,1)*storeQty-price;
-        T($"{Euro.Show(price)}   ·   "+(saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),654,520,352,17,Milk);
+        T($"{Euro.Show(price)}   ·   "+(onOffer?$"statt {Euro.Show(V.ListPrice(product,storeQty))}":saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),654,520,352,17,onOffer?Ochre:Milk);
         bool replace=shoppingList.Any(l=>l.Key==product);
         Button(654,550,346,45,replace?"Menge übernehmen":"Auf die Einkaufsliste",()=>SetLine(product,storeQty),
             blocked:(!paid)?null:"Hole zuerst die bezahlte Bestellung ab.",primary:true,dark:true,size:17,control:"Auf die Liste");
@@ -139,6 +159,11 @@ public partial class Hud
             V.DayName(day.Key)+": "+string.Join(", ",day.Take(3).Select(a=>$"{a.Load.Units} × {Valley.RangeGoods[a.Load.Key].Name}"))+(day.Count()>3?" …":"")).ToArray();
         return loads.Length==0?"Nichts unterwegs. Der Händler bestellt jede Nacht nach, was in den Regalen fehlt.":string.Join("     ·     ",loads);
     }
+    // BP-065.20 · Today's offers and what starts tomorrow, in one sentence each.
+    internal string SupplyBoardOffers(){
+        var lines=V.BargainBoard().ToArray();
+        return lines.Length==0?"Heute kein Angebot. Angebotstage stehen hier einen Tag vorher, das Postfach meldet den ersten Tag.":string.Join("     ·     ",lines);
+    }
     void SupplyBoardView(){
         T("LIEFERANT",145,245,200,14,Fade);
         T("ABTEILUNGEN",352,245,280,14,Fade);
@@ -147,17 +172,21 @@ public partial class Hud
         int y=262;
         foreach(var row in V.SupplyBoard()){
             var from=row.Supplier;
-            Button(125,y,901,52,"",()=>{supplyBoard=false;storeGroup=(int)from.Kinds[0]+1;storePage=0;},control:"Lieferant "+from.Key,
-                advice:$"Zeigt die Abteilung {from.Kinds[0]} im Katalog.");
-            T(from.Name,145,y+26,200,17,Ink,false,true);
-            T(from.Range,352,y+26,280,15,Fade);
-            T(row.Status,640,y+26,196,16,row.Gap!=null||row.Snow?Rust:Green);
-            T(SupplyBoardNext(row),806,y+26,206,16,Ink,false,false,true);
-            y+=58;
+            // A supplier with an offer opens its first reduced department, otherwise its first one.
+            var first=row.Deal is {} deal&&deal.From<=F.Day?V.LeadingKinds(deal).DefaultIfEmpty(from.Kinds[0]).First():from.Kinds[0];
+            Button(125,y,901,46,"",()=>{supplyBoard=false;storeGroup=(int)first+1;storePage=0;},control:"Lieferant "+from.Key,
+                advice:$"Zeigt die Abteilung {first} im Katalog.");
+            T(from.Name,145,y+23,200,17,Ink,false,true);
+            T(from.Range,352,y+23,280,15,Fade);
+            T(row.Status,640,y+23,196,16,row.Gap!=null||row.Snow?Rust:Green);
+            T(SupplyBoardNext(row),806,y+23,206,16,Ink,false,false,true);
+            y+=52;
         }
-        T("UNTERWEGS",127,688,300,14,Fade);
-        T(SupplyBoardRoad(),127,711,890,16,Ink);
-        Hint("Schnee hält jede Lieferung einen Tag auf. Ab der zweiten Jahreszeit hat in jeder Jahreszeit ein Lieferant für einige Tage einen Engpass. Das Postfach kündigt ihn zwei Tage vorher an.",127,740,890,Fade,15,19);
+        T("ANGEBOTE",127,640,300,14,Fade);
+        Hint(SupplyBoardOffers(),127,661,890,Ink,16,20);
+        T("UNTERWEGS",127,706,300,14,Fade);
+        T(SupplyBoardRoad(),127,727,890,16,Ink);
+        Hint("Schnee hält jede Lieferung einen Tag auf. Ab der zweiten Jahreszeit hat in jeder Jahreszeit ein Lieferant für einige Tage einen Engpass, das Postfach kündigt ihn zwei Tage vorher an. Angebotstage dauern drei Tage, vor dem Sortimentswechsel räumen die Gärtnereien zwei Tage lang.",127,752,890,Fade,15,19);
     }
     void PlantFromShelf(string key){
         if(V.InStore(key)<1){App.Tell("Erst die Ware am Haus abladen.");return;}

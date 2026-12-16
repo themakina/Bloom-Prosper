@@ -299,6 +299,71 @@ public partial class Main
             Must(Ui.HasAction("Einpacken")&&Ui.RackStatus()=="Im Wagen 0 · am Hof 1. Nachschub morgen früh · 1 Stück.","Nachschub am Regal");
         }
         GD.Print("OK LIEFERPLAN 3D · sieben Lieferanten, Abteilung aus dem Lieferplan, Lieferzeit am Artikel, Bestellung unterwegs, Ankündigung des Engpasses im Marktpostfach, Nachschub am Regal");
+        phase="Angebote der Lieferanten";
+        {
+            // The eve of the first offer days of the farm supplier, in a valley with short seasons.
+            var farm=Valley.Create(263);farm.F.Options.Length=7;farm.F.Money=2000;
+            var first=Enumerable.Range(1,12).Select(farm.OfferOfWindow).First(o=>o is {Supplier.Key:"land"})!;
+            while(farm.F.Day<first.From-1)Must(farm.Finish().Ok,"Tageswechsel");
+            LoadWorld(farm);Open("");ObserveHof();yield return 0;
+        }
+        {
+            var days=V.BargainsAhead.Single();
+            decimal list=V.ListPrice("compost",1),today=Euro.Round(list*(100-days.Percent)/100);
+            string until=$"Angebot bis Tag {days.Until}",tag=$"−{days.Percent} %";
+            Inspect(V.Market.Id,true);yield return 0;
+            Hit("Fachmarkt");yield return 0;Hit("Lieferplan");yield return 0;
+            Must(Ui.SupplyBoardOffers()==$"Ab morgen · Landhandel · {days.Percent} % auf Garten, Tierbedarf"&&
+                Ui.SupplyBoardLines()[1].StartsWith("Landhandel · Garten, Tierbedarf · Angebot ab morgen · ",StringComparison.Ordinal)&&
+                Ui.OfferPills.Count==0,"Angebot am Vortag im Lieferplan");
+            Hit("Lieferant land");yield return 0;
+            Hit("Artikel compost");yield return 0;
+            Ui.Widget<HSlider>("retail.count").Value=2;yield return 0;Hit("Auf die Liste");yield return 0;
+            // A saved list opens the ledger of the farm: from then on the mailbox reports offers.
+            Hit("Liste speichern");yield return 0;
+            Must(Ui.OfferPills.Count==0&&V.ShelfPrice("compost",2)==list*2&&Ui.HasAction("Fachmarkt bezahlen"),"Listenpreis am Vortag");
+            // The catalogue stays open over midnight: the tags appear and the quote follows the new price.
+            Must(V.Finish().Ok,"Tageswechsel");ObserveHof();yield return 0;yield return 0;
+            Must(V.F.Day==days.From&&Panel=="shop"&&V.Notices.First(n=>n.Path=="supplies") is {} post&&post.Kind==BulletinKind.Market&&post.Site==V.Market.Id&&
+                post.Text==$"{until} · Der Landhandel gibt {days.Percent} % auf Garten, Tierbedarf.","Angebot im Marktpostfach");
+            Must(Ui.OfferPills.SequenceEqual([tag,$"{tag}   ·   {until}"])&&V.ShelfPrice("compost",2)==today*2&&today<list,"Angebot im Katalog");
+            decimal money=V.F.Money;
+            Hit("Fachmarkt bezahlen");yield return 0;
+            Must(V.F.Money==money-today*2&&V.PendingPurchase is {} paid&&paid.Lines.Single().Price==today*2,"Kauf zum Angebotspreis");
+            Hit("Abholung starten");Drain();yield return 0;
+            Must(V.PendingPurchase==null&&V.InStore("compost")==2,"Ware am Hof");
+            // The search finds what is reduced today, the order "Angebote" puts it first in the whole range.
+            Inspect(V.Market.Id,true);yield return 0;
+            Hit("Fachmarkt");yield return 0;
+            var find=Ui.Widget<LineEdit>("retail.search");
+            find.Text="Angebot";find.EmitSignal(LineEdit.SignalName.TextChanged,find.Text);yield return 0;
+            Must(Ui.HasAction("Artikel compost")&&Ui.HasAction("Artikel wheat")&&!Ui.HasAction("Artikel radish")&&Ui.OfferPills.Count(t=>t==tag)==2,"Suche nach Angeboten");
+            find.Text="";find.EmitSignal(LineEdit.SignalName.TextChanged,find.Text);yield return 0;
+            Must(Ui.HasAction("Artikel radish")||!Ui.HasAction("Artikel compost"),"Suche geleert");
+            var sort=Ui.Widget<OptionButton>("retail.order");
+            sort.Select(5);sort.EmitSignal(OptionButton.SignalName.ItemSelected,5L);yield return 0;yield return 0;
+            Must(Ui.HasAction("Artikel compost")&&Ui.HasAction("Artikel wheat")&&Ui.OfferPills.Count(t=>t==tag)==2,"Angebote zuerst");
+            Hit("Lieferplan");yield return 0;
+            Must(Ui.SupplyBoardOffers()==$"Landhandel · {days.Percent} % auf Garten, Tierbedarf · bis Tag {days.Until}"&&
+                Ui.SupplyBoardLines()[1].StartsWith($"Landhandel · Garten, Tierbedarf · Angebot {days.Percent} % · ",StringComparison.Ordinal),"Angebot im Lieferplan");
+            // At the rack the price line names the end of the offer, the shelf label the reduction.
+            Open("");yield return 0;
+            Hit("Markthalle");yield return 0;
+            for(int i=0;i<1000&&V.Player.At!=V.Hall.Door&&!V.Hall.Indoors(V.Player.At);i++)V.Advance(.1);
+            Drain();yield return 0;
+            Hit("Wagen Handkorb");yield return 0;
+            World.Display(V,0,true);
+            PressObject(V.Hall.Bay("compost").Shelf,1.08f);yield return 0;
+            Must(Ui.HasAction("Einpacken")&&Ui.RackPrice()==$"{until}   ·   {Euro.Show(today)} statt {Euro.Show(list)}"&&
+                World.Centre.ShelfLabel("Kompost")==$"Kompost  {tag}\n{Euro.Show(today)}  ·  {V.OnDisplay("compost")} Stk.","Angebot am Regal");
+            Hit("Einpacken");Drain();yield return 0;
+            PressObject(V.Hall.Counter,.86f);yield return 0;
+            Hit("Kassenweg");Drain();yield return 0;
+            money=V.F.Money;
+            Hit("An der Kasse bezahlen");yield return 0;
+            Must(V.F.Money==money-today&&V.S.Retail!.LastSlip is {} slip&&slip.Lines.Single().Price==today&&V.F.Day==days.From,"Kasse zum Angebotspreis");
+            GD.Print($"OK ANGEBOT 3D · Vortag im Lieferplan, Meldung im Marktpostfach, Katalog über Mitternacht mit {tag}, Kauf zu {Euro.Show(today*2)} statt {Euro.Show(list*2)}, Suche und Sortierung nach Angeboten, Preiszeile und Preisschild am Regal, Kasse zu {Euro.Show(today)}");
+        }
         phase="Begehbarer Fachmarkt";
         LoadWorld(Valley.Create(263));Open("");yield return 0;
         var h=V.Hall;
