@@ -1,5 +1,5 @@
 Bloom & Prosper 0.2.0.31 · 16.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode 9fe6e34746b8aad3efc7b6fabb6ed933be5a8308a2c760bc75318a2e56c334cd
+Spielcode 48bf6ec0b36f28236c314b487ed40ce674e193708027367d4cdda96008eea2a7
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet build native/Tal -m:1 -v:q
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-grafik

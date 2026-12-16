@@ -18,9 +18,10 @@ public sealed partial class Valley
     public const int DemandPoints=8;
     public DemandFocus? DemandToday=>S.Intelligence?.Demand is {} d&&d.Day==F.Day&&d.Item!=DemandFocus.None&&
         Policy("economy").CanOrder?d:null;
-    // Never lifts a bid above the stand's own ceiling, so an agreed price stays valid.
-    internal int DemandPull(string key,bool liked,int factors)=>DemandToday?.Item==key?
-        Math.Clamp((liked?145:124)-factors,0,DemandPoints):0;
+    // Never lifts a bid above the stand's own ceiling, so an agreed price stays valid. The loyalty
+    // of a regular customer is part of the factors and of that ceiling alike.
+    internal int DemandPull(string key,bool liked,int factors,int loyal=0)=>DemandToday?.Item==key?
+        Math.Clamp((liked?145:124)+loyal-factors,0,DemandPoints):0;
     static int NameHash(string key){
         int h=17;
         unchecked{foreach(char c in key)h=h*31+c;}

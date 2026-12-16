@@ -6,7 +6,7 @@
 
 - **Quellcode.** Verwende den [aktuellen Stand von main](https://github.com/themakina/Bloom-Prosper/commits/main/). Das [Godot-Projekt](native/Tal/project.godot) nutzt [TalCore](native/TalCore) und [Bloom.Core](native/Core). Die [Architekturübersicht](ARCHITECTURE.md) führt zu den zuständigen Dateien.
 - **Spielbare Version.** [Windows-Download und Prüfsumme](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Änderungen je Version](CHANGELOG.md). Der Quell-Tag bezeichnet die freigegebenen Dateien. `main` kann bereits weitere Änderungen enthalten.
-- **Prüfstand 0.2.0.31.** Die [Prüfungen](docs/Weitental2/TESTING.md) unterscheiden den Windows-Stand 770a043 und die späteren Linux-Ergänzungen für Windkarte, Fachmarkt, Gartenlicht und Einstieg. Deren Spielcode steht im [Prüfstand](docs/Hofgarten/Pruefstand.json). Der [öffentliche Download mit SHA-256](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) bleibt 0.2.0.30.
+- **Prüfstand 0.2.0.31.** Die [Prüfungen](docs/Weitental2/TESTING.md) unterscheiden den Windows-Stand 770a043 und die späteren Linux-Ergänzungen für Windkarte, Fachmarkt, Hofchronik, Gartenlicht und Einstieg. Deren Spielcode steht im [Prüfstand](docs/Hofgarten/Pruefstand.json). Der [öffentliche Download mit SHA-256](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) bleibt 0.2.0.30.
 
 ## Wo weiterarbeiten?
 
@@ -15,6 +15,8 @@
 **Wind und Bedienung** · [Zwei Standorte vergleichen](docs/Weitental2/SPIELTIPPS.md#wo-steht-ein-beet-windgeschützt). BP-103.02 und BP-106.01 verbinden die Windkarte mit der Spielzeit und einem örtlichen Windfeld: eigene Richtung je Feld, Düsen, Stau, Wirbel und Höhenprofil. Gras, Laub und Zweige lesen dasselbe Feld. Als Nächstes auf Windows prüfen, ob der ausgewählte Quadratmeter auch am Kartenrand stimmt. Im eigenen Hof, im Schaugarten und auf Nachbarflächen die Bewegung von Laub und Gras an Hausecken, in Lücken und hinter Wänden mit den [Windwerten](docs/Weitental2/GRAFIK.md) vergleichen. Danach folgen artspezifische Pflanzenphysik mit Windschäden, Pollen und Laub in der Strömung, örtliche Bodenfeuchte und lokale Wetterentwicklung. Die Zielbilder sind Gestaltungsvorgaben. Die visuelle Qualität auf Ultra+ ist noch offen.
 
 **Fachmarkt und Dorf** · [Saisonsortiment, Haushaltseinkäufe und Kassenschlange](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung) (BP-065.10 bis BP-065.12) sind im Kern und im Linux-Client geprüft. Haushalte gehen zum Regal, tragen die Packung im Korb zur Kasse und bezahlen aus der Haushaltskasse. Die Hofperson stellt sich hinten an. Als Nächstes Lieferzeiten und Lieferengpässe (BP-065.03) ausbauen. Kundschaft, Schlange und Winterregal unter Windows persönlich ansehen.
+
+**Hofchronik, Ansehen und Stammkunden** · [Auszeichnungen, Jahresseiten und Treueaufschlag](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden) (BP-090.01 bis BP-090.03 und BP-094.01 bis BP-094.03) sind im Kern und im Linux-Client geprüft. Das Fenster liegt unter **Hofbuch → Hofchronik**. Als Nächstes Wettbewerbe der Dorfschau (BP-094.04) und das Gütesiegel (BP-063.02) umsetzen. Im [Auszeichnungskatalog](native/TalCore/Ehrungen.psv) neue Stufen nur anhängen und bestehende Schwellen nicht erhöhen, weil das Laden jede gespeicherte Auszeichnung daran prüft. Neue Wertungen brauchen Zähler, die nie sinken. Das Fenster unter Windows persönlich bedienen.
 
 **Einstieg bis zum ersten Verkauf** · [Begrüßung, Zeiger und nächster Schritt](WEITENTAL.md#das-erste-beet-anlegen) (BP-136.07 und BP-136.08) sind im Kern und im Linux-Client geprüft. Die Probe erreicht den ersten Erlös mit Klicks ausschließlich auf markierte Ziele. Als Nächstes eine Person ohne Vorwissen unter Windows spielen lassen und jede Stockung festhalten. Danach die Zeile **Nächster Schritt** über den ersten Verkauf hinaus an Kasse, Lager und Wetter anschließen und der hofweiten Suche einen sichtbaren Einstieg in der Hofansicht geben.
 
@@ -26,6 +28,7 @@ Im [Materialkatalog](native/Tal/Haven/Katalog.psv) stehen die 30 Textursätze, s
 
 - **Garten, Pflanzen und Atmosphäre** · BP-006, BP-101 bis BP-103 · [Grafikleitfaden](ASSET_GUIDE.md)
 - **Spielwelt und lokale KI** · BP-080 bis BP-087 · [Bloom Intelligence](AI_ARCHITECTURE.md)
+- **Hofchronik und Ansehen** · BP-090 und BP-094 · [Speicherformat](SAVE_FORMAT.md)
 - **Hilfe und Bedienung** · BP-105 und BP-130 bis BP-142 · [Bedienproben](docs/Hofgarten/Bedienproben.psv)
 - **Windows und Leistung** · BP-118 bis BP-120 · [Export](BUILD_WINDOWS.md)
 - **Bestehende Höfe** · [Speicherformat](SAVE_FORMAT.md) · [Migration](MIGRATION_MATRIX.md)
