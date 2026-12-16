@@ -641,6 +641,7 @@ public sealed partial class Valley
         int skipped=midnight?RecheckJobs():0;
         NewDayInMind();
         ChronicleNight(annals,report);
+        NoteForecast();
         Revision++;
         string extra=(waste>0?$"   ·   {waste} verdorben":"")+(irrigation>0?$"   ·   {Measures.Show(irrigation,Unit.Litre)} automatisch":"");
         if(F.World.Open is {} o&&o.Until==F.Day+2)extra+=$"   ·   Neue Anfrage im Hofbuch ({Euro.Show(o.Reward,true)})";

@@ -16,7 +16,8 @@ public static class EnterpriseTests
     static void Work(Valley v,Result r){Do(r);Wait(v);}
     static string Print(Valley v)=>System.Text.Json.JsonSerializer.Serialize(new object[]{
         v.ProductResults(),v.ProductResults(7),v.Earnings(1),v.Earnings(Valley.BookWindow+1),v.Balance(),
-        v.AssetRegister(),v.SaleNotes(),v.GrowingCosts(),v.SupplyCosts()},Data.Json);
+        v.AssetRegister(),v.SaleNotes(),v.GrowingCosts(),v.SupplyCosts(),
+        v.Forecast(),v.ForecastHistory,v.ForecastChecks(),v.WeekChecks()},Data.Json);
     static Valley Reload(Valley v){
         byte[] raw=ValleyStore.Encode(v);
         Check(raw.SequenceEqual(ValleyStore.Encode(v)),"Lesen der Rechnung verändert den Spielstand");
@@ -672,6 +673,222 @@ public static class EnterpriseTests
         Console.WriteLine("OK KOSTENRECHNUNG ZWILLING · Hof mit drei Ladevorgängen führt Zeichen für Zeichen dasselbe Betriebsbuch wie der durchgespielte Hof · Vorrat und Kostenstelle verschwinden und kehren zurück");
     }
 
+    static void WaterBeds(Valley v){
+        foreach(var t in v.F.Tiles.Where(t=>t.Crop!=""&&!t.Ready&&!v.Game.Wet(t)).ToArray())Work(v,v.Order("water",v.By(t.Id)!.At));
+    }
+    // Independent valuation: the beds of one crop sold piece by piece into today's market.
+    static decimal BedWorth(Valley v,string crop){
+        decimal value=0;int seen=0;
+        foreach(var g in v.F.Tiles.Where(t=>t.Crop==crop).GroupBy(v.Game.Grade).OrderBy(g=>g.Key)){
+            int n=g.Sum(v.Game.HarvestUnits);
+            for(int i=0;i<n;i++)value+=v.Game.Price(crop,g.Key,seen+i);
+            seen+=n;
+        }
+        return value;
+    }
+    static Valley Night(Valley v,decimal paidIn=0){
+        Do(v.Finish());
+        v=Reload(v);
+        Audit(v,paidIn);
+        return v;
+    }
+    // The forecast only reads. On a day on which nothing else happens the till closes exactly with
+    // its lower bound. A sale lifts the evening into the range, an unplanned purchase pushes it below.
+    static void Forecasts(){
+        var v=Valley.Create(263);
+        var goods=Valley.Content.Goods;
+        byte[] raw=ValleyStore.Encode(v);
+        var empty=v.Forecast();
+        Check(empty is {Day:1,Cash:32,StockUnits:0,Stock:0,Fixed:0,Units:0,Low:32,High:32,Short:null,Result:0,Recovery:false}&&
+            empty.Days.Select(d=>d.Day).SequenceEqual(Enumerable.Range(1,Valley.ForecastDays))&&
+            v.ForecastHistory.Count==0&&v.ForecastChecks().Count==0&&v.WeekChecks().Count==0,"Prognose des leeren Hofs");
+        string first=string.Join(" ",v.ExplainForecast(empty));
+        Check(first.Contains("keine festen Zahlungen")&&first.Contains("wird kein Beet reif")&&first.Contains(Euro.Show(32))&&
+            first.Contains("bucht und reserviert nichts"),"Sätze zum leeren Hof");
+        Check(raw.SequenceEqual(ValleyStore.Encode(v)),"Prognose verändert den Spielstand");
+
+        // Three beds: earliest harvest, value at today's market price, cost so far.
+        Cell[] beds=[new(0,0),new(2,0),new(4,0)];
+        foreach(var p in beds)Sow(v,p);
+        var tiles=beds.Select(p=>v.F.Find(v.At(p)!.Id)!).ToArray();
+        int ripe=v.F.Day+goods["radish"].Days,units=tiles.Sum(v.Game.HarvestUnits);
+        decimal value=BedWorth(v,"radish");
+        var sown=v.Forecast();
+        var harvest=sown.Days.Single(d=>d.Beds>0);
+        decimal seed=v.Balance().Growing;
+        Check(harvest.Day==ripe&&harvest.Beds==3&&harvest.Units==units&&harvest.Harvest==value&&harvest.HarvestCost==seed&&seed>0&&
+            tiles.All(t=>v.RipeDay(t)==ripe)&&sown.Low==32&&sown.High==32+value&&sown.Result==value-seed&&
+            sown.Days.TakeWhile(d=>d.Day<ripe).All(d=>d.High==32)&&value<units*v.Game.Price("radish",tiles.Max(v.Game.Grade)),"Ernte der drei Beete zum Marktwert mit Sättigung");
+        Check(string.Join(" ",v.ExplainForecast(sown)).Contains($"frühestens 3 Beete reif werden: {units} Stück"),"Satz zur Ernte");
+
+        // A loan: the instalment appears on its due day, principal and interest apart.
+        Do(v.SetMoneyRules(new(CreditRisk.Normal,true,false)));
+        Do(v.AcceptFinance(v.FinancePlan(CreditAction.Borrow,20,2)));
+        var due=v.Bank.Loan!.Next;
+        var week=v.Forecast();
+        var longer=v.Forecast(15);
+        Check(due is {Day:8,Principal:10,Interest:.2m}&&week.Cash==52&&week.Fixed==0&&week.Low==52&&
+            longer.Days.Single(d=>d.Day==8) is {Instalment:10,Interest:.2m}&&longer.Days.Single(d=>d.Day==15) is {Instalment:10,Interest:.1m}&&
+            longer.Instalments==20&&longer.Interest==.3m&&longer.Low==52-20.3m&&longer.Days.Count(d=>d.Fixed>0)==2,"Raten am Fälligkeitstag");
+
+        // A booked shift is due until it begins. Paying it moves the cash, not the lower bound.
+        Do(v.Engage("enno",Contract.Aushilfe));
+        Do(v.BookShift("enno",v.F.Day,300,120));
+        decimal wage=Valley.ShiftWage(v.Employee("enno")!.Rate,120);
+        var booked=v.Forecast();
+        Check(wage>0&&booked.Days[0].Wages==wage&&booked.Wages==wage&&booked.Days[0].Low==52-wage&&booked.Low==52-wage,"gebuchte Schicht");
+        Until(v,()=>v.Employee("enno")!.OnDuty,"Schichtbeginn");
+        var begun=v.Forecast();
+        Check(begun.Cash==52-wage&&begun.Wages==0&&begun.Days[0].Low==booked.Days[0].Low&&begun.Low==booked.Low,"bezahlte Schicht verschiebt die Untergrenze nicht");
+        Do(v.BookShift("enno",v.F.Day+1,480,180));
+        decimal second=Valley.ShiftWage(v.Employee("enno")!.Rate,180);
+        Check(v.Forecast().Days[1].Wages==second&&v.Forecast().Days[0].Wages==0,"Schicht für morgen");
+        Audit(v);
+
+        // Night: the note of the new day and of the new week.
+        decimal cash=v.F.Money;
+        v=Night(v);
+        var note=v.ForecastHistory.Single();
+        value=BedWorth(v,"radish");
+        Check(note==new ForecastNote(2,cash-second,cash-second,second,cash-second-due.Total,cash-second-due.Total+value)&&
+            v.ForecastChecks().Count==0,"erste Notiz in der Nacht");
+        WaterBeds(v);
+        Until(v,()=>v.Employee("enno")!.OnDuty,"zweite Schicht");
+        v=Night(v);
+        var quiet=v.ForecastChecks().Single();
+        string calm=v.ExplainCheck(quiet);
+        Check(quiet is {Day:2,Verdict:0,Income:0,Other:0,Borrowed:0}&&quiet.Planned==second&&quiet.Paid==second&&quiet.Actual==quiet.Low&&
+            quiet.Actual==v.F.Money&&calm.Contains("in der erwarteten Spanne")&&calm.Contains("wie geplant"),"ruhiger Tag schließt mit der Untergrenze");
+
+        // An unplanned purchase pushes the evening below the range and is named.
+        decimal bought=v.Game.PurchasePrice("radish",5);
+        Do(v.Buy("radish",5));
+        v=Night(v);
+        var spent=v.ForecastChecks()[^1];
+        string why=v.ExplainCheck(spent);
+        Check(spent is {Day:3,Verdict:-1,Income:0,Paid:0,Planned:0}&&spent.Other==bought&&spent.Actual==spent.Low-bought&&
+            spent.Extras.Single()==new AmountLine("Saatgut",bought)&&why.Contains("unter der erwarteten Spanne")&&why.Contains("Saatgut "+Euro.Show(bought)),"ungeplanter Einkauf");
+
+        // Harvest and sale: the note of the morning already holds the ripe beds at today's price.
+        var morning=v.ForecastHistory[^1];
+        value=BedWorth(v,"radish");
+        Check(v.F.Tiles.Count(t=>t.Ready)==3&&morning.Day==v.F.Day&&morning.Fixed==0&&morning.Low==v.F.Money&&morning.High==v.F.Money+value,"reife Beete am Morgen");
+        var lots=beds.Select(p=>Reap(v,p)).ToArray();
+        var store=v.Forecast();
+        Check(store.StockUnits==lots.Sum(l=>l.N)&&store.StockCost==lots.Sum(v.CostOf)&&store.Units==0&&store.Stock==value&&
+            store.Days[0].High==morning.High&&store.High==morning.WeekHigh,"Ernte liegt als Ware im Lager");
+        decimal price=0;
+        foreach(var lot in lots)price+=Sell(v,lot);
+        v=Night(v);
+        var sold=v.ForecastChecks()[^1];
+        string gain=v.ExplainCheck(sold);
+        Check(sold is {Day:4,Verdict:0,Paid:0,Other:0}&&price==value&&sold.Income==price&&sold.Actual==sold.High&&sold.Actual==sold.Low+price&&
+            gain.Contains("in der erwarteten Spanne")&&gain.Contains("Einnahmen "+Euro.Show(price)),"Verkauf zum Marktpreis trifft die Obergrenze");
+
+        // The instalment is paid on its day as forecast. The first note also looked a week ahead.
+        while(v.F.Day<8){
+            v=Night(v);
+            var idle=v.ForecastChecks()[^1];
+            Check(idle is {Verdict:0,Planned:0,Paid:0,Income:0,Other:0}&&idle.Actual==idle.Low&&idle.Actual==idle.High,"Tag ohne Bewegung");
+        }
+        Check(v.ForecastHistory[^1] is {Day:8} eighth&&eighth.Fixed==due.Total&&eighth.Low==v.F.Money-due.Total,"Rate in der Notiz des Fälligkeitstags");
+        v=Night(v);
+        var paid=v.ForecastChecks()[^1];
+        var ahead=v.WeekChecks().Single();
+        Check(paid is {Day:8,Verdict:0,Income:0,Other:0}&&paid.Planned==due.Total&&paid.Paid==due.Total&&paid.Actual==paid.Low&&
+            v.Bank.Loan is {Due:15,Weeks:1,Principal:10}&&v.ExplainCheck(paid).Contains("wie geplant "+Euro.Show(due.Total)),"Rate wie vorhergesagt bezahlt");
+        Check(ahead is {From:2,Day:8,Verdict:0}&&ahead.Low==note.WeekLow&&ahead.High==note.WeekHigh&&ahead.Actual==v.F.Reports[^1].Money&&
+            ahead.Actual==ahead.Low+price-bought,"Wochenprognose der ersten Nacht gegen den achten Abend");
+
+        // Fourteen notes are kept. Damaged notes are refused.
+        while(v.F.Day<20)v=Night(v);
+        var kept=v.ForecastHistory;
+        Check(kept.Count==Valley.ForecastNotes&&kept.Select(n=>n.Day).SequenceEqual(Enumerable.Range(7,14))&&v.ForecastChecks().Count==13&&
+            v.WeekChecks().Count==7&&v.Bank.Loan==null,"vierzehn Notizen");
+        Reject(v,w=>w.S.Books!.Outlooks!.Add(new(21,0,0,0,0,0)),"Notiz für einen künftigen Tag");
+        Reject(v,w=>w.S.Books!.Outlooks!.Insert(0,new(6,0,0,0,0,0)),"fünfzehn Notizen");
+        Reject(v,w=>w.S.Books!.Outlooks![3]=w.S.Books.Outlooks[2],"doppelter Tag");
+        Reject(v,w=>w.S.Books!.Outlooks![5]=w.S.Books.Outlooks[5] with{Low=.001m},"Bruchteil eines Cents");
+        Reject(v,w=>w.S.Books!.Outlooks![5]=w.S.Books.Outlooks[5] with{Fixed=-1},"negative feste Zahlung");
+        Reject(v,w=>w.S.Books!.Outlooks!.Clear(),"leere Liste");
+        Reject(v,w=>w.S.Books!.Outlooks![0]=null!,"fehlende Notiz");
+        Audit(v);
+        Console.WriteLine($"OK KOSTENRECHNUNG PROGNOSE · 3 Beete frühestens an Tag {ripe} mit {Euro.Show(price)} Marktwert, Verkauf trifft die Obergrenze auf den Cent · Schicht {Euro.Show(second)} und Rate {Euro.Show(due.Total)} wie vorhergesagt gebucht · ruhiger Tag schließt mit der Untergrenze · ungeplanter Einkauf {Euro.Show(bought)} benannt · Wochenprognose trifft · 14 Notizen, 7 beschädigte abgelehnt · Lesen ändert den Spielstand nicht");
+    }
+    // Where the forecast meets a limit: cooling and shelf life, a shift the till cannot pay, a recovery plan.
+    static void ForecastLimits(){
+        // Cooling: tonight's electricity is a fixed payment, the cooled fish outlives its label.
+        var v=Valley.Create(263);
+        v.F.Money=600;
+        decimal paidIn=568;
+        var lake=v.S.Sites.Single(b=>b.Kind=="lake");
+        Do(v.Build("shed",new(4,3)));
+        int room=v.At(new(4,3))!.Id;
+        Do(v.Install(room));
+        Do(v.ConfigureCold(room,2,200));
+        Do(v.BuyRod());
+        Work(v,v.Fish(v.PreviewFishing(lake.Id,"fish_catch","carp")));
+        Work(v,v.Fish(v.PreviewFishing(lake.Id,"fish_catch","tench")));
+        var move=v.PlanFreight(new(0,room,1,Lot:v.S.Lots.Single(l=>l.K=="carp").Id));
+        Check(move.CanStart,move.Reason);
+        Work(v,v.Send(move));
+        var tench=v.S.Lots.Single(l=>l.K=="tench");
+        var carp=v.S.Lots.Single(l=>l.K=="carp");
+        var cold=v.Forecast(4);
+        decimal power=v.CoolingPlan().Single().Cost;
+        Check(power>0&&cold.Days.All(d=>d.Cooling==power)&&cold.Days[0].Low==v.F.Money-power&&cold.StockUnits==2&&
+            cold.StockCost==v.CostOf(carp)+v.CostOf(tench)&&cold.Days.Select(d=>d.Expiring).SequenceEqual([0,1,0,1])&&
+            string.Join(" ",v.ExplainForecast(cold)).Contains("läuft bei 2 Stück im Lager die Haltbarkeit ab"),"Kühlstrom und Haltbarkeit über vier Nächte");
+        decimal chilled=0;
+        for(int night=1;night<=4;night++){
+            var today=v.Forecast(1).Days[0];
+            int lost=v.S.Spoiled;
+            v=Night(v,paidIn);
+            var log=v.F.Reports[^1];
+            chilled+=log.Log.Expense.GetValueOrDefault("Kühlstrom");
+            Check(log.Money==today.Low&&log.Log.Expense.GetValueOrDefault("Kühlstrom")==today.Cooling&&v.S.Spoiled-lost==today.Expiring,$"Nacht {night} wie vorhergesagt");
+        }
+        Check(v.S.Lots.Count==0&&v.S.Spoiled==2&&chilled==3*power&&v.ForecastChecks().All(c=>c.Paid==c.Planned&&c.Actual==c.Low),"beide Fische verdorben wie vorhergesagt");
+
+        // A shift the till cannot pay: the forecast names the evening, the roster then really skips the shift.
+        var s=Valley.Create(263);
+        Do(s.Engage("tomke",Contract.Teilzeit));
+        decimal shift=Valley.ShiftWage(s.Employee("tomke")!.Rate,Valley.ShiftMinutes(Contract.Teilzeit));
+        var plan=s.Forecast();
+        // Day 1 is a Monday and the day of hiring. The roster names Wednesday and Friday within the week.
+        Check(plan.Days.Where(d=>d.Wages>0).Select(d=>d.Day).SequenceEqual([3,5])&&plan.Wages==2*shift&&plan.Short==null&&plan.Low==32-2*shift,"Dienstplan der Woche");
+        decimal seeds=s.Game.PurchasePrice("radish",5);
+        Do(s.Buy("radish",5));
+        var tight=s.Forecast();
+        Check(tight.Short is {Day:3} gap&&gap.Low==32-seeds-shift&&gap.Low<0&&
+            string.Join(" ",s.ExplainForecast(tight)).Contains($"Am Abend von Tag 3 fehlen {Euro.Show(-gap.Low)}"),"Engpass am Mittwoch");
+        s=Night(s);s=Night(s);
+        Check(s.ForecastHistory[^1] is {Day:3} wednesday&&wednesday.Fixed==shift&&wednesday.Low==32-seeds-shift,"Notiz mit Engpass");
+        Until(s,()=>s.Employee("tomke")!.Seen==3,"Schichtbeginn ohne Deckung");
+        s=Night(s);
+        var missed=s.ForecastChecks()[^1];
+        Check(missed is {Day:3,Paid:0,Verdict:1}&&missed.Planned==shift&&missed.Actual==32-seeds&&
+            s.ExplainCheck(missed).Contains($"Feste Zahlungen {Euro.Show(0)} statt geplanter {Euro.Show(shift)}"),"ausgefallene Schicht im Vergleich");
+
+        // Recovery: the bank takes half of the cash above the protected amount, interest first.
+        var r=Valley.Create(263);
+        Do(r.SetMoneyRules(new(CreditRisk.Normal,true,true)));
+        Do(r.AcceptFinance(r.FinancePlan(CreditAction.Borrow,25,2)));
+        r.F.Money=1;
+        while(r.F.Day<16)r=Night(r,-56);
+        Check(r.Bank.Loan is {Crisis:15,Carry:.25m,Principal:25}&&r.Forecast() is {Recovery:true,Fixed:0,Low:1},"Sanierung ohne Geld");
+        r.F.Money=40;
+        var rescue=r.Forecast(3);
+        Check(rescue.Recovery&&rescue.Days[0] is {Instalment:15.75m,Interest:.25m,Low:24}&&rescue.Days[1] is {Instalment:8,Interest:0,Low:16}&&
+            rescue.Days[2] is {Instalment:1.25m,Interest:0,Low:14.75m}&&rescue.Instalments==25&&
+            string.Join(" ",r.ExplainForecast(rescue)).Contains("Sanierung"),"Sanierungsraten aus der halben Kasse");
+        foreach(var day in rescue.Days){
+            r=Night(r,-17);
+            Check(r.F.Reports[^1].Money==day.Low&&r.F.Reports[^1].Log.Repaid==day.Instalment,$"Sanierungsrate an Tag {day.Day}");
+        }
+        Check(r.Bank.Loan==null&&r.F.Money==14.75m,"Sanierung abgeschlossen wie vorhergesagt");
+        Console.WriteLine($"OK KOSTENRECHNUNG ENGPASS · Kühlstrom {Euro.Show(power)} je Nacht und Verderb an Tag 2 und Tag 4 wie vorhergesagt · Schicht {Euro.Show(shift)} bei {Euro.Show(32-seeds)} Kasse: Engpass an Tag 3 angekündigt, Schicht fällt aus · Sanierung tilgt 25,25 € in drei Abenden auf den Cent");
+    }
     public static void Run(){
         FirstRadish();
         Twin();
@@ -684,5 +901,7 @@ public static class EnterpriseTests
         Kitchen();
         Eggs();
         Cycle();
+        Forecasts();
+        ForecastLimits();
     }
 }
