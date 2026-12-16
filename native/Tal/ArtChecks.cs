@@ -52,12 +52,7 @@ public partial class Main
 
 public partial class Main
 {
-    static readonly string[] Skins=[
-        "farm_soil","grass_ground","leafy_grass","gravel_road",
-        "rough_wood","grey_plaster","bark_brown_02","clay_roof_tiles_02","fine_grained_wood","mixed_stone_tiles",
-        "metal_plate","denim_fabric","forest_floor","weathered_brown_planks","brown_mud_leaves_01","mossy_rock",
-        "weed_plant_02","nettle_plant","grass_bermuda_01","red_bricks_04","cobblestone_floor_05"
-    ];
+    static readonly string[] Skins=Haven.Library.Where(e=>e.Type=="Textur").Select(e=>e.Id).ToArray();
 
     void SurfaceChecks()
     {
@@ -69,7 +64,7 @@ public partial class Main
                 for(int i=0;i<mesh.GetSurfaceCount();i++){
                     var material=mesh.SurfaceGetMaterial(i);
                     if(material.ResourceName=="Beschläge und Zink"){metal++;continue;}
-                    bool clay=material.ResourceName=="clay_roof_tiles_02";
+                    bool clay=material.ResourceName==(kind=="hut"?"roof_slates_02":"clay_roof_tiles_02");
                     if(!clay&&material.ResourceName is not ("Klarglas" or "Fenster"))continue;
                     using var arrays=mesh.SurfaceGetArrays(i);
                     var vertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -82,7 +77,7 @@ public partial class Main
                     $"Bauteile {kind} · {panes} Glas · {metal} Metall · {roof} Dachpunkte");
             }finally{building.Free();}
         }
-        GD.Print("OK DACHHAUT · Hütte, Haus, Glas und Gasthaus mit Fenstern, Beschlägen und Tonpfannen");
+        GD.Print("OK DACHHAUT · Hütte, Haus, Glas und Gasthaus mit Fenstern, Beschlägen und Dachdeckung");
         int pieces=0;
         foreach(var prop in Enum.GetValues<Haven.Prop>()){
             var set=Haven.Model(prop);
@@ -105,8 +100,10 @@ public partial class Main
             foreach(var texture in new[]{set.Colour,set.Roughness,set.Normal,set.Occlusion,set.Height}){
                 if(texture==null)continue;
                 int size=texture.ResourcePath.EndsWith("_2k.jpg")?2048:1024;
-                Must(texture.GetWidth()==size&&texture.GetHeight()==size&&files.Add(texture.ResourcePath),
-                    "Textur fehlt oder doppelt "+name);
+                // The uncropped Poly Haven jersey has a 1024 × 1025 repeat.
+                int height=name=="cotton_jersey"?1025:size;
+                Must(texture.GetWidth()==size&&texture.GetHeight()==height&&files.Add(texture.ResourcePath),
+                    $"Karte fehlt, doppelt oder falsches Maß {texture.ResourcePath} · {texture.GetWidth()} × {texture.GetHeight()}");
             }
         }
         foreach(string path in Crops.NearSoil){
@@ -116,7 +113,22 @@ public partial class Main
         }
         var mask=GD.Load<Texture2D>("res://Surfaces/grass_bermuda_01_alpha_1k.jpg");
         Must(mask.GetWidth()==1024&&mask.GetHeight()==1024&&files.Add(mask.ResourcePath),"Wiesenmaske");
-        Must(files.Count==75&&files.Count(x=>x.EndsWith("_2k.jpg"))==14&&
+        foreach(var entry in Haven.Library){
+            Must(Haven.Select(entry.Type,entry.Medium,entry.Use,entry.Setting)==entry,"Materialregel "+entry.Id);
+            if(entry.Type!="Textur")continue;
+            foreach(var channel in entry.Maps){
+                string path=$"res://Surfaces/{entry.Id}_{channel}.jpg";
+                if(files.Contains(path))continue;
+                int size=int.Parse(channel[^2].ToString())*1024;
+                var image=GD.Load<Texture2D>(path);
+                Must(image.GetWidth()==size&&image.GetHeight()==size&&files.Add(path),"Zusatzkarte "+path);
+            }
+        }
+        Must(Haven.Get("Holz","Fenster","bewittert")!=Haven.Get("Holz","Fenster")
+            &&Haven.Get("Stein","Boden","Halle")!=Haven.Get("Stein","Boden","Dorf")
+            &&Haven.Get("Metall","Regal")==Haven.Get("Metall"),"Witterung, Standort und Rückfall");
+        GD.Print("OK MATERIALKATALOG · 29 Textursätze, sieben Modelle, drei Himmelskarten und kontextabhängige Auswahl");
+        Must(files.Count==109&&files.Count(x=>x.EndsWith("_2k.jpg"))==24&&
             files.Count(x=>x.EndsWith("_4k.jpg"))==1,"Nahmaterialien und Fugen");
         var plot=new Site(1,"bed",new(0,0),0,0);
         var sidePlot=new Site(2,"bed",new(2,0),0,0);

@@ -19,6 +19,7 @@ public partial class WorldView
     internal void ApplyVisuals(VisualSettings settings)
     {
         waterDetail=settings[Choice.Water];
+        Haven.Quality(settings[Choice.Textures],settings[Choice.Detail]);
         Crops.SoilQuality(settings[Choice.Textures],settings[Choice.Detail]);
         life.Configure(settings[Choice.Particles]);
         int reflections=settings[Choice.Reflections];

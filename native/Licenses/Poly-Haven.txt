@@ -50,6 +50,24 @@ Rob Tuytel · 2K diff und nor_gl, 1K rough, ao und disp
 https://polyhaven.com/a/red_bricks_04
 https://polyhaven.com/a/cobblestone_floor_05
 
+Rob Tuytel · 2K diff und nor_gl, 1K rough, ao und disp
+https://polyhaven.com/a/roof_slates_02
+
+Dimitrios Savva · 2K diff und nor_gl, 1K rough, ao und disp
+https://polyhaven.com/a/weathered_plank_siding
+https://polyhaven.com/a/hangar_concrete_floor
+
+Rob Tuytel · 1K diff, nor_gl und rough
+https://polyhaven.com/a/rusty_metal_02
+https://polyhaven.com/a/asphalt_02
+https://polyhaven.com/a/aerial_grass_rock
+https://polyhaven.com/a/sand_01
+
+colormass und Rico Cilliers · 1K diff, nor_gl und rough
+https://polyhaven.com/a/cotton_jersey
+
+grass_ground und bark_brown_02 enthalten zusätzlich diff und nor_gl in 2K.
+Die Zuordnungen stehen im in das Spiel eingebetteten Katalog.
 Himmelslicht
 Greg Zaal · Kloofendal · 2K RGBE, 360° ohne Gelände
 https://polyhaven.com/a/kloofendal_overcast_puresky

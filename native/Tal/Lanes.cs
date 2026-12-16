@@ -22,7 +22,7 @@ public static class Lanes
         if(b.Owner==1){
             if(cobbles==null){
                 cobbles=(ShaderMaterial)stone!.Duplicate();
-                SurfaceSet.Load("cobblestone_floor_05").Bind(cobbles,"flags");
+                Haven.Get("Stein","Boden","Dorf").Bind(cobbles,"flags");
                 cobbles.SetShaderParameter("square",true);
                 cobbles.ResourceName="Dorfpflaster";
             }
@@ -415,8 +415,8 @@ public static class Lanes
         }
         var mat=new ShaderMaterial{Shader=new Shader{Code=RoadShader}};
         WindField.BindGround(mat);
-        SurfaceSet.Load("gravel_road").Bind(mat,"road");
-        SurfaceSet.Load("mixed_stone_tiles").Bind(mat,"flags");
+        Haven.Get("Stein","Kies").Bind(mat,"road");
+        Haven.Get("Stein","Boden").Bind(mat,"flags");
         mat.SetShaderParameter("moisture",wet);
         mat.SetShaderParameter("living_soil",WindField.Soil());
         mat.SetShaderParameter("pebbles",Repeat(data,n));

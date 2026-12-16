@@ -241,6 +241,9 @@ public partial class PoolView : Node3D
         render_mode cull_disabled;
         """+WaterLight.Code+"\n"+GardenReflection.Cast+"""
         uniform vec4 shoal;
+        uniform sampler2D beach_colour : repeat_enable,filter_linear_mipmap_anisotropic;
+        uniform sampler2D beach_normal : repeat_enable,filter_linear_mipmap;
+        uniform sampler2D beach_rough : repeat_enable,filter_linear_mipmap;
         uniform sampler2D gravel : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D mud : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
@@ -301,6 +304,11 @@ public partial class PoolView : Node3D
             if(detail>0){
                 vec3 pebble=texture(gravel,bed_uv*.87).rgb;
                 bottom=mix(bottom,pebble,smoothstep(.19,.62,shore+.42*sediment.r));
+                vec2 shore_uv=bed_uv*.932;
+                vec3 sand=texture(beach_colour,shore_uv).rgb;
+                float bar=smoothstep(.42,.82,shore+.23*sediment.r-.14*pebble.r);
+                bar*=smoothstep(.21,.84,texture(beach_rough,shore_uv).r)*.83;
+                bottom=mix(bottom,sand*(.79+.18*texture(beach_normal,shore_uv).g),bar);
                 vec2 h=(texture(grain,bed_uv).rg-.5)*.24;
                 float wave=sin(49.*h.x+7.*a+5.1*c)+sin(41.*h.y+5.*b+4.*c);
                 float sun=day*(1.-bp_weather.w)*clamp(bp_light.y*3.,0.,1.);
@@ -355,8 +363,9 @@ public partial class PoolView : Node3D
         }
         water.surface=new ShaderMaterial{Shader=wave??=new Shader{Code=WaveCode},RenderPriority=-7};
         GardenReflection.Bind(water.surface);
-        water.surface.SetShaderParameter("mud",SurfaceSet.Load("brown_mud_leaves_01").Colour);
-        var stones=SurfaceSet.Load("gravel_road");
+        water.surface.SetShaderParameter("mud",Haven.Get("Erde","Laub","feucht").Colour);
+        Haven.Get("Erde","Ufer").Bind(water.surface,"beach");
+        var stones=Haven.Get("Stein","Kies");
         water.surface.SetShaderParameter("gravel",stones.Colour);
         water.surface.SetShaderParameter("grain",stones.Normal);
         water.surface.SetShaderParameter("max_depth",Math.Clamp(Math.Min(b.Width,b.Depth)*.291f,.64f,1.86f));

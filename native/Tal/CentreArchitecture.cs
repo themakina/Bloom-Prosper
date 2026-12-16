@@ -92,7 +92,7 @@ public static partial class Architecture
     {
         static readonly Color fir=new("14534b"),saffron=new("e8a236"),paper=new("f5f0d7"),silver=new("bdd0cb");
         public void FloorAndParking(MarketHall hall){
-            Box(52.5f,-.062f,(hall.LimitZ-12)*.5f,17.92f,.149f,-hall.LimitZ-11.8f,new("acada1"),Coat.Mineral);
+            Box(52.5f,-.062f,(hall.LimitZ-12)*.5f,17.92f,.149f,-hall.LimitZ-11.8f,new("acada1"),Coat.HallFloor);
             for(int i=0;i<=hall.OutsideRows;i++){
                 float z=-12.5f-i*3;
                 for(int j=-1;j<=1;j+=2){
@@ -101,8 +101,8 @@ public static partial class Architecture
                 }
             }
             Box(52.5f,.346f,hall.LimitZ+.04f,17.88f,.692f,.13f,fir,Coat.Iron);
-            Box(50,-.08f,0,28,.164f,28,new("666f72"),Coat.Mineral);
-            Box(52.5f,-.044f,0,18.89f,.11f,24.5f,new("d1cec0"),Coat.Mineral);
+            Box(50,-.08f,0,28,.164f,28,new("666f72"),Coat.Asphalt);
+            Box(52.5f,-.044f,0,18.89f,.11f,24.5f,new("b4aea1"),Coat.HallFloor);
             for(int i=0;i<5;i++){
                 float z=-11.6f+i*2.52f;
                 Box(39,.012f,z,4.76f,.012f,.081f,paper,Coat.Iron);

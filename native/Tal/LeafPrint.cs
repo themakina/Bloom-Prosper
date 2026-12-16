@@ -8,8 +8,8 @@ internal static class LeafPrint
 {
     internal static void Bind(ShaderMaterial material)
     {
-        SurfaceSet.Load("weed_plant_02").Bind(material,"broad");
-        SurfaceSet.Load("nettle_plant").Bind(material,"toothed");
+        Haven.Get("Blatt").Bind(material,"broad");
+        Haven.Get("Blatt","gezähnt").Bind(material,"toothed");
     }
 
     internal const string Code="""

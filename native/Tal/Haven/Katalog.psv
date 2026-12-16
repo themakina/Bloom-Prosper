@@ -1,0 +1,40 @@
+Art|Material|Zweck|Umgebung|Kennung|Karten|Einsatz|Lizenz|Quelle
+Textur|Erde|*|*|farm_soil|ao_1k diff_1k diff_2k disp_1k disp_4k nor_gl_1k nor_gl_2k rough_1k|Beete, Fehlstellen im Gras und Schmutz auf Kleidung|CC0-1.0|https://polyhaven.com/a/farm_soil
+Textur|Erde|Laub|feucht|brown_mud_leaves_01|diff_1k nor_gl_1k rough_1k|Humus, Mulch und Bodensatz im Teich|CC0-1.0|https://polyhaven.com/a/brown_mud_leaves_01
+Textur|Erde|Laub|*|forest_floor|diff_1k nor_gl_1k rough_1k|Streu unter Baumkronen|CC0-1.0|https://polyhaven.com/a/forest_floor
+Textur|Erde|Ufer|*|sand_01|diff_1k nor_gl_1k rough_1k|Sand über flachen Kiesbänken|CC0-1.0|https://polyhaven.com/a/sand_01
+Textur|Gras|*|*|grass_ground|diff_1k diff_2k nor_gl_1k nor_gl_2k rough_1k|Rasen und Stoppeln|CC0-1.0|https://polyhaven.com/a/grass_ground
+Textur|Gras|Wiese|*|leafy_grass|diff_1k nor_gl_1k rough_1k|Wildwiesen und Übergänge|CC0-1.0|https://polyhaven.com/a/leafy_grass
+Textur|Gras|Halme|*|grass_bermuda_01|alpha_1k diff_1k nor_gl_1k rough_1k|Büschel zwischen einzelnen Halmen|CC0-1.0|https://polyhaven.com/a/grass_bermuda_01
+Textur|Gras|Ferne|*|aerial_grass_rock|diff_1k nor_gl_1k rough_1k|Auen und Bergland|CC0-1.0|https://polyhaven.com/a/aerial_grass_rock
+Textur|Blatt|*|*|weed_plant_02|diff_2k nor_gl_2k rough_1k|Kulturen, Obstbäume, Stauden und Kübelpflanzen|CC0-1.0|https://polyhaven.com/a/weed_plant_02
+Textur|Blatt|gezähnt|*|nettle_plant|diff_2k nor_gl_2k rough_1k|Gezähnte Kulturblätter und Laubbäume|CC0-1.0|https://polyhaven.com/a/nettle_plant
+Textur|Holz|*|*|rough_wood|diff_1k nor_gl_1k rough_1k|Balken, Zäune, Beetränder und Schubkarre|CC0-1.0|https://polyhaven.com/a/rough_wood
+Textur|Holz|Rinde|*|bark_brown_02|diff_1k diff_2k nor_gl_1k nor_gl_2k rough_1k|Stämme, Wurzeln und Äste|CC0-1.0|https://polyhaven.com/a/bark_brown_02
+Textur|Holz|Beschlag|*|fine_grained_wood|col_2k nor_gl_2k rough_2k|Möbel, Fensterleisten und Regalkanten|CC0-1.0|https://polyhaven.com/a/fine_grained_wood
+Textur|Holz|*|bewittert|weathered_brown_planks|diff_1k nor_gl_1k rough_1k|Balken im Freien und Sockel|CC0-1.0|https://polyhaven.com/a/weathered_brown_planks
+Textur|Holz|Schalung|*|weathered_plank_siding|ao_1k diff_2k disp_1k nor_gl_2k rough_1k|Wandbretter der Gartenhütte|CC0-1.0|https://polyhaven.com/a/weathered_plank_siding
+Textur|Stein|*|*|grey_plaster|diff_1k nor_gl_1k rough_1k|Putz und Fundamente|CC0-1.0|https://polyhaven.com/a/grey_plaster
+Textur|Stein|Mauer|*|red_bricks_04|ao_1k diff_2k disp_1k nor_gl_2k rough_1k|Klinkerwände und Giebel|CC0-1.0|https://polyhaven.com/a/red_bricks_04
+Textur|Stein|Dach|*|clay_roof_tiles_02|diff_1k nor_gl_1k rough_1k|Gebrannte Dachziegel|CC0-1.0|https://polyhaven.com/a/clay_roof_tiles_02
+Textur|Stein|Dach|bewittert|roof_slates_02|ao_1k diff_2k disp_1k nor_gl_2k rough_1k|Schieferdeckung der Hütte|CC0-1.0|https://polyhaven.com/a/roof_slates_02
+Textur|Stein|Fels|*|mossy_rock|diff_1k nor_gl_1k rough_1k|Findlinge und Ufersteine|CC0-1.0|https://polyhaven.com/a/mossy_rock
+Textur|Stein|Kies|*|gravel_road|diff_1k nor_gl_1k rough_1k|Schotterwege und Teichgrund|CC0-1.0|https://polyhaven.com/a/gravel_road
+Textur|Stein|Boden|*|mixed_stone_tiles|ao_1k diff_2k disp_1k nor_gl_1k rough_1k|Pflaster, Terrassen und Stufen|CC0-1.0|https://polyhaven.com/a/mixed_stone_tiles
+Textur|Stein|Boden|Dorf|cobblestone_floor_05|ao_1k diff_2k disp_1k nor_gl_2k rough_1k|Dorfplatz und öffentliche Wege|CC0-1.0|https://polyhaven.com/a/cobblestone_floor_05
+Textur|Stein|Boden|Halle|hangar_concrete_floor|ao_1k diff_2k disp_1k nor_gl_2k rough_1k|Verkaufsraum, Lager und Außenregale|CC0-1.0|https://polyhaven.com/a/hangar_concrete_floor
+Textur|Stein|Boden|Verkehr|asphalt_02|diff_1k nor_gl_1k rough_1k|Parkplatz und Anlieferung|CC0-1.0|https://polyhaven.com/a/asphalt_02
+Textur|Metall|*|*|metal_plate|diff_1k nor_gl_1k rough_1k|Werkzeuge, Halter, Maschinen, Glasrahmen, Wagen und Regale|CC0-1.0|https://polyhaven.com/a/metal_plate
+Textur|Metall|*|bewittert|rusty_metal_02|diff_1k nor_gl_1k rough_1k|Korrodierte Beschläge und Pumpenteile|CC0-1.0|https://polyhaven.com/a/rusty_metal_02
+Textur|Textil|*|*|cotton_jersey|diff_1k nor_gl_1k rough_1k|Markisen, Schirme und textile Überdachung|CC0-1.0|https://polyhaven.com/a/cotton_jersey
+Textur|Textil|Kleidung|*|denim_fabric|diff_1k nor_gl_1k rough_1k|Hofkleidung, Arbeitshandschuhe und Dorfbevölkerung|CC0-1.0|https://polyhaven.com/a/denim_fabric
+Modell|Blatt|Farn|*|fern_02|gltf alpha_1k arm_1k diff_1k nor_gl_1k|Vier Varianten unter Bäumen und am Wasser|CC0-1.0|https://polyhaven.com/a/fern_02
+Modell|Gerät|Schlauch|*|garden_hose_wall_mounted_01|gltf arm_1k diff_1k nor_gl_1k|Außenwand der Lagerhalle|CC0-1.0|https://polyhaven.com/a/garden_hose_wall_mounted_01
+Modell|Gerät|Kanne|*|watering_can_metal_01|gltf arm_1k diff_1k nor_gl_1k|Auslage am Ausgabeschalter|CC0-1.0|https://polyhaven.com/a/watering_can_metal_01
+Modell|Gerät|Spaten|*|rusted_spade_01|gltf arm_1k diff_1k nor_gl_1k|Werkzeugregal und im Einkauf|CC0-1.0|https://polyhaven.com/a/rusted_spade_01
+Modell|Behälter|Topf|*|planter_pot_clay|gltf arm_1k diff_1k nor_gl_1k|Tonpflanzgefäße in Verkaufsfläche und Garten|CC0-1.0|https://polyhaven.com/a/planter_pot_clay
+Modell|Behälter|Kiste|*|wooden_crate_01|gltf arm_1k diff_1k nor_gl_1k|Lagerregale|CC0-1.0|https://polyhaven.com/a/wooden_crate_01
+Modell|Behälter|Fass|*|barrel_03|gltf arm_1k diff_1k nor_gl_1k|Lagerregale|CC0-1.0|https://polyhaven.com/a/barrel_03
+Licht|Himmel|*|*|kloofendal_48d_partly_cloudy_puresky|2k|Himmelslicht und Reflexionen bei hoher Sonne|CC0-1.0|https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+Licht|Himmel|*|Wolken|kloofendal_overcast_puresky|2k|Regen, Dunst und bedeckter Himmel|CC0-1.0|https://polyhaven.com/a/kloofendal_overcast_puresky
+Licht|Himmel|*|Dämmerung|syferfontein_6d_clear_puresky|1k|Flache Sonne an den Tagesrändern|CC0-1.0|https://polyhaven.com/a/syferfontein_6d_clear_puresky

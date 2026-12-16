@@ -441,10 +441,10 @@ public partial class Landscape : Node3D
         if (texture!=null) material.SetShaderParameter("fibres",texture);
         if(code==Meadow||code==Wind||code==Grass)WindField.Bind(material);
         if(code==Meadow){
-            SurfaceSet.Load("grass_bermuda_01").Bind(material,"sward");
+            Haven.Get("Gras","Halme").Bind(material,"sward");
             material.SetShaderParameter("sward_mask",GD.Load<Texture2D>("res://Surfaces/grass_bermuda_01_alpha_1k.jpg"));
         }
-        if(code==Rock)SurfaceSet.Load("mossy_rock").Bind(material,"rock");
+        if(code==Rock)Haven.Get("Stein","Fels").Bind(material,"rock");
         if(code==Wind){TreeFinish.Bind(material);material.SetShaderParameter("twigs",Thicket());}
         return material;
     }

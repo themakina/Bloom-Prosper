@@ -81,7 +81,7 @@ public static partial class Architecture
         return model;
     }
 
-    enum Coat { Lime, Timber, Iron, Glass, Mineral, Pane, Linen, Brick, Tile, Joinery, Flagstone, Canvas, Stoneware, Herb, RiverStone, Terracotta }
+    enum Coat { Lime, Timber, Iron, Glass, Mineral, Pane, Linen, Brick, Tile, Joinery, Flagstone, Canvas, Stoneware, Herb, RiverStone, Terracotta, Slate, Siding, HallFloor, Asphalt }
     sealed class Batch
     {
         public readonly List<Vector3> position=[],normal=[];
@@ -145,12 +145,18 @@ public static partial class Architecture
             var v=new Vector2(0,h*.59f);
             if((coat is Coat.Timber or Coat.Joinery)&&h>w){u=new(0,w*.95f);v=new(h*.54f,0);}
             var p=new Vector2((s.position.Count%571)*.027f,(s.position.Count%349)*.043f);
-            if(coat==Coat.Tile){p*=.34f;u*=.169f;v*=.211f;}
+            if(coat is Coat.Tile or Coat.Slate){p*=.34f;u*=.169f;v*=.211f;}
             if(coat==Coat.Flagstone){u*=.53f;v*=.53f;}
             if(coat is Coat.Pane or Coat.Glass){p=Vector2.Zero;u=Vector2.Right;v=Vector2.Down;}
             int i=s.position.Count;
             // Mortar courses keep the same height over the triangular gable.
-            Vector2 UV(Vector3 q,Vector2 flat)=>coat==Coat.Brick?new(q.X*.4f,-q.Y*.4f):flat;
+            Vector2 UV(Vector3 q,Vector2 flat)=>coat switch{
+                Coat.Brick=>new(q.X*.4f,-q.Y*.4f),
+                Coat.Siding=>new(q.X*.637f,-q.Y*.637f),
+                Coat.HallFloor when Math.Abs(outside.Y)>.001f=>new(q.X*.5f,q.Z*.5f),
+                Coat.Asphalt when Math.Abs(outside.Y)>.001f=>new(q.X/3,q.Z/3),
+                _=>flat
+            };
             s.Add(origin+basis*a,n,UV(a,p),Tone(col,shade));
             s.Add(origin+basis*b,n,UV(b,p+u),Tone(col,shade));
             s.Add(origin+basis*c,n,UV(c,p+u+v),col);
@@ -205,9 +211,10 @@ public static partial class Architecture
         }
 
         // Overlapping ceramic rows, weathered eaves, ridge caps and zinc downpipes.
-        void Roof(float w,float d,float eave,float rise,Color colour,bool gutter=true,bool patina=false)
+        void Roof(float w,float d,float eave,float rise,Color colour,bool gutter=true,bool patina=false,bool slate=false)
         {
             float a=w*.5f,b=d*.5f;
+            var shell=slate?Coat.Slate:Coat.Tile;
             int rows=(int)Math.Ceiling(Math.Sqrt(b*b+rise*rise)/.34), count=(int)Math.Ceiling(w/.206);
             float spacing=w/count;
             foreach(int side in new[]{-1,1}){
@@ -226,7 +233,7 @@ public static partial class Architecture
                             float wear=.35f+.29f*MathF.Sin(i*.51f+row*.89f)+.22f*MathF.Cos(i*.87f-row*.94f);
                             clay=clay.Lerp(new Color("645440"),Math.Max(0,wear)*(row==0?.79f:.38f));
                         }
-                        Pantile(lo,hi,n,x,spacing,clay,patina,row,i);
+                        Pantile(lo,hi,n,x,spacing,clay,patina,row,i,shell);
                     }
                 }
                 foreach(int dir in new[]{-1,1})
@@ -242,14 +249,14 @@ public static partial class Architecture
                     for(float y=.58f;y<eave-.33f;y+=1.24f)Turn(new(px,y,knee.Z),new(px,y+.055f,knee.Z),.059f,.059f,iron);
                 }
             }
-            int beginning=surfaces[Coat.Tile].indices.Count;
+            int beginning=surfaces[shell].indices.Count;
             int caps=(int)Math.Ceiling(w/.43f);
             float top=eave+rise+.035f;
             for(int i=0;i<caps;i++){
                 float x=-a+i*w/caps;
-                Turn(new(x,top,0),new(x+w/caps,top,0),.109f,.091f,Vary(colour),Coat.Tile,10);
+                Turn(new(x,top,0),new(x+w/caps,top,0),.109f,.091f,Vary(colour),shell,10);
             }
-            var roof=surfaces[Coat.Tile];
+            var roof=surfaces[shell];
             // The ridge stays intact across both roof pitches at every distance.
             for(int i=beginning;i<roof.indices.Count;i++){
                 roof.far.Add(roof.indices[i]);

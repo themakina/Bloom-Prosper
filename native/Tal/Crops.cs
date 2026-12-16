@@ -113,7 +113,7 @@ public static partial class Crops
             VertexColorUseAsAlbedo=true, VertexColorIsSrgb=true, Roughness=wet?.62f:.96f,
             MetallicSpecular=wet?.25f:.12f, CullMode=BaseMaterial3D.CullModeEnum.Disabled
         };
-        SurfaceSet.Load("farm_soil").Bind(result,.81f);
+        Haven.Get("Erde").Bind(result,.81f);
         if(wet)wetSoil=result; else drySoil=result;
         return result;
     }

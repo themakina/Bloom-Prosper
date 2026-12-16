@@ -13,19 +13,39 @@ def require(value, detail):
         raise ValueError(detail)
 
 
+def catalogue():
+    root = Path(__file__).parents[1]
+    raw = (root/"Tal/Haven/Katalog.psv").read_text(encoding="utf-8").splitlines()
+    rules, ids = set(), {}
+    for row in raw[1:]:
+        kind, material, use, setting, key, maps, site, licence, url = row.split("|")
+        rule = (kind, material, use, setting)
+        require(key not in ids and rule not in rules and all(rule) and site and maps, "Mehrdeutige Zuordnung "+key)
+        require(licence=="CC0-1.0" and url=="https://polyhaven.com/a/"+key, "Herkunft "+key)
+        rules.add(rule)
+        ids[key]=(kind,maps.split())
+    licence = (root/"Licenses/Poly-Haven.txt").read_text(encoding="utf-8")
+    keys = re.findall(r"^https://polyhaven.com/a/(\w+)$", licence, re.M)
+    require(sorted(keys)==sorted(ids) and "CC0 1.0" in licence, "Materialkatalog und Lizenzangaben")
+    return ids
+
+
 def surface_inventory():
     root = Path(__file__).parents[1]
-    licence = (root/"Licenses/Poly-Haven.txt").read_text(encoding="utf-8")
-    ids = re.findall(r"^https://polyhaven.com/a/(\w+)$", licence.split("\nHimmelslicht\n")[0], re.M)
-    require(len(ids) == len(set(ids)) >= 21 and "CC0 1.0" in licence, "Oberflächenquellen")
+    ids = {key:maps for key,(kind,maps) in catalogue().items() if kind=="Textur"}
+    require(len(ids)>=29, "Oberflächenquellen")
     expected = set()
-    for key in ids:
-        for role in ["diff", "nor_gl", "rough"] + (["ao", "disp"] if key in {"mixed_stone_tiles", "farm_soil", "red_bricks_04", "cobblestone_floor_05"} else []):
-            large = (key == "fine_grained_wood" or key == "mixed_stone_tiles" and role == "diff"
-                     or key in {"weed_plant_02", "nettle_plant", "red_bricks_04", "cobblestone_floor_05"} and role in {"diff", "nor_gl"})
-            name = "col" if role == "diff" and key == "fine_grained_wood" else role
-            expected.add(f"{key}_{name}_{2 if large else 1}k.jpg")
-    expected.update({"grass_bermuda_01_alpha_1k.jpg", "farm_soil_diff_2k.jpg", "farm_soil_nor_gl_2k.jpg", "farm_soil_disp_4k.jpg"})
+    for key,maps in ids.items():
+        roles = {m.rsplit("_",1)[0] for m in maps}
+        require({"col" if key=="fine_grained_wood" else "diff","nor_gl","rough"}<=roles, "PBR-Kanäle "+key)
+        if key in {"mixed_stone_tiles","farm_soil","red_bricks_04","cobblestone_floor_05",
+                   "hangar_concrete_floor","roof_slates_02","weathered_plank_siding"}:
+            require({"ao","disp"}<=roles, "Höhe und Umgebungsverdeckung "+key)
+        for channel in maps:
+            require(re.fullmatch(r"(diff|col|nor_gl|rough|ao|disp|alpha)_[1248]k", channel), "Kanal "+key)
+            expected.add(f"{key}_{channel}.jpg")
+    require({"grass_bermuda_01_alpha_1k.jpg", "farm_soil_diff_2k.jpg", "farm_soil_nor_gl_2k.jpg",
+             "farm_soil_disp_4k.jpg"}<=expected, "Feine Karten")
     folder = root/"Tal/Surfaces"
     textures = sorted(folder.glob("*.jpg"))
     require({p.name for p in textures} == expected, "Fehlende oder verwaiste Oberflächen")
@@ -57,9 +77,11 @@ def haven_inventory(pck=None):
 
     require(len(ids(sky)) >= 3 and len(ids(models)) >= 7, "Modell- und Lichtquellen")
     require(len(set(ids(terrain)+ids(more))) == len(ids(terrain)+ids(more)), "Doppelte Quelle")
+    entries = catalogue()
     hdr = list((folder/"Sky").glob("*.hdr"))
     require(sorted(p.stem[:-3] for p in hdr)==sorted(ids(sky)), "Zuordnung HDR")
     for p in hdr:
+        require(entries[p.stem[:-3]]==("Licht",[p.stem[-2:]]), "Lichtkarte "+p.name)
         require("mipmaps/generate=true" in packed(p, "path.bptc"), "Mipmap "+p.name)
     files = sorted(folder.rglob("*.gltf"))
     require([p.stem for p in files]==sorted(ids(models)), "Zuordnung Modelle")
@@ -72,6 +94,7 @@ def haven_inventory(pck=None):
         if p.stem=="fern_02":
             textures.append(p.parent/"textures/fern_02_alpha_1k.jpg")
         require(set(p.parent.rglob("*.jpg")) == set(textures), "Material "+p.name)
+        require(entries[p.stem]==("Modell",["gltf"]+sorted(t.stem[len(p.stem)+1:] for t in textures)), "Modellkarten "+p.name)
         for tex in textures:
             settings = packed(tex, "path.s3tc")
             require("mipmaps/generate=true" in settings and "compress/mode=2" in settings,

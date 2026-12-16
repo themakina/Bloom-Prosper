@@ -3,7 +3,7 @@ namespace Tal;
 
 internal static class TreeFinish
 {
-    public static void Bind(ShaderMaterial finish)=>SurfaceSet.Load("bark_brown_02").Bind(finish,"bark");
+    public static void Bind(ShaderMaterial finish)=>Haven.Bark(finish);
     // Shared between orchard, forest and volunteer trees. A delayed spring
     // or a cold autumn shifts the bud window, evergreens bypass this curve.
     public const string Code=SurfaceSet.Detail+"""

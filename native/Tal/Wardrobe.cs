@@ -216,9 +216,9 @@ public partial class Person
             SPECULAR=coat;
         }
         """}};
-        SurfaceSet.Load("denim_fabric").Bind(cloth,"denim");
-        cloth.SetShaderParameter("earth_colour",SurfaceSet.Load("farm_soil").Colour);
-        SurfaceSet.Load("metal_plate").Bind(cloth,"steel");
+        Haven.Get("Textil","Kleidung").Bind(cloth,"denim");
+        cloth.SetShaderParameter("earth_colour",Haven.Get("Erde").Colour);
+        Haven.Get("Metall").Bind(cloth,"steel");
         return cloth;
     }
 

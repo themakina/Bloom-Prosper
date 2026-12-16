@@ -72,14 +72,15 @@ public static partial class Architecture
         // Interlocking clay pantiles. The roll, central channel and lower
         // return share UVs across the whole tile. The distance buffer joins
         // the same drip points with fewer edges, keeping the roof closed.
-        void Pantile(Vector3 low,Vector3 high,Vector3 normal,float x,float size,Color clay,bool patina,int row,int piece)
+        void Pantile(Vector3 low,Vector3 high,Vector3 normal,float x,float size,Color clay,bool patina,int row,int piece,Coat shell)
         {
-            if(!surfaces.TryGetValue(Coat.Tile,out var s)){s=new Batch();surfaces.Add(Coat.Tile,s);}
+            if(!surfaces.TryGetValue(shell,out var s)){s=new Batch();surfaces.Add(shell,s);}
+            bool slate=shell==Coat.Slate;
             var along=(high-low).Normalized();
             float t=MathF.Sin(17.37f*piece+31.71f*row+.71f*x);
             var nose=low-along*(.009f+.004f*t)+normal*(.003f*t);
             var shoulder=high+along*.011f;
-            float rise=.031f+.0035f*t;
+            float rise=slate?.009f+.0017f*t:.031f+.0035f*t;
             var tone=Tone(clay,patina?.81f:.92f);
             var uv=new Vector2(piece*.167f+row*.069f,row*.187f+piece*.017f);
             int start=s.position.Count;
@@ -88,6 +89,11 @@ public static partial class Architecture
                 (float u,float v,float slope)=j switch{
                     0=>(.008f,.51f,-.5f),1=>(.13f,1f,0f),2=>(.26f,.58f,.78f),
                     3=>(.41f,.07f,.25f),4=>(.72f,0f,-.06f),_=>(.992f,.41f,-.37f)};
+                if(slate){
+                    float bevel=j==0||j==count-1?.34f:1;
+                    v=bevel+.059f*MathF.Sin(14.4f*u+t*4);
+                    slope=j==0?-.44f:j==count-1?.44f:.037f*t;
+                }
                 var wave=X*(x+u*size)+normal*(v*rise);
                 var edge=origin+basis*(nose+wave);
                 var ridge=origin+basis*(shoulder+wave);

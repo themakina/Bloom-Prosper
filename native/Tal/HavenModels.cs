@@ -7,10 +7,10 @@ internal static partial class Haven
 {
     internal enum Prop { Fern, Hose, Can, Pot, Crate, Barrel, Spade }
     internal static string ModelName(Prop prop)=>prop switch{
-        Prop.Fern=>"fern_02",Prop.Hose=>"garden_hose_wall_mounted_01",
-        Prop.Can=>"watering_can_metal_01",Prop.Pot=>"planter_pot_clay",
-        Prop.Crate=>"wooden_crate_01",Prop.Barrel=>"barrel_03",
-        Prop.Spade=>"rusted_spade_01",_=>throw new ArgumentOutOfRangeException(nameof(prop))
+        Prop.Fern=>Select("Modell","Blatt","Farn").Id,Prop.Hose=>Select("Modell","Gerät","Schlauch").Id,
+        Prop.Can=>Select("Modell","Gerät","Kanne").Id,Prop.Pot=>Select("Modell","Behälter","Topf").Id,
+        Prop.Crate=>Select("Modell","Behälter","Kiste").Id,Prop.Barrel=>Select("Modell","Behälter","Fass").Id,
+        Prop.Spade=>Select("Modell","Gerät","Spaten").Id,_=>throw new ArgumentOutOfRangeException(nameof(prop))
     };
     internal sealed record Part(ArrayMesh Mesh,Transform3D Local);
     internal sealed record Assembly(Part[] Parts,Aabb Bounds);

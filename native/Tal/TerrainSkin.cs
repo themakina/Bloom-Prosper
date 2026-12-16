@@ -15,6 +15,7 @@ public partial class Landscape
         uniform sampler2D loam : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D cover : repeat_disable,filter_linear;
         uniform sampler2D footing : repeat_disable,filter_linear;
+        uniform bool offsite=false;
         uniform sampler2D sod_colour : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D sod_normal : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D sod_rough : repeat_enable,filter_linear_mipmap;
@@ -88,7 +89,9 @@ public partial class Landscape
             vec2 warp=vec2(drift.x-drift.y,tuft.g-.47)*.174;
             vec2 uv=p*.434+offset*.044+warp;
             vec2 uv2=vec2(-p.y,p.x)*.629+offset*.042-warp.yx;
+            if(offsite)uv=p*.071+warp*.53+offset*.19;
             vec3 a=texture(sod_colour,uv).rgb;
+            if(offsite)a*=vec3(.969,.986,1.59);
             vec3 b=texture(meadow_colour,uv2).rgb;
             vec3 fibres_rgb=mix(a*vec3(2.32,2.64,4.1),b*vec3(1.69,1.94,2.85),blend);
             float nearby=1.-smoothstep(29.,102.,d);
@@ -197,10 +200,10 @@ public partial class Landscape
     void PrepareGround(ShaderMaterial material)
     {
         WindField.BindGround(material);
-        material.SetShaderParameter("loam",SurfaceSet.Load("farm_soil").Colour);
-        SurfaceSet.Load("grass_ground").Bind(material,"sod");
-        SurfaceSet.Load("leafy_grass").Bind(material,"meadow");
-        SurfaceSet.Load("forest_floor").Bind(material,"litter");
+        material.SetShaderParameter("loam",Haven.Get("Erde").Colour);
+        Haven.Ground(material);
+        Haven.Get("Gras","Wiese").Bind(material,"meadow");
+        Haven.Get("Erde","Laub").Bind(material,"litter");
     }
 
     internal void ReliefQuality(int option)

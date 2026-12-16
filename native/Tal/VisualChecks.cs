@@ -42,7 +42,10 @@ public partial class Main
         for(int i=0;i<60&&Crops.Loam.Height?.GetWidth()!=4096;i++)yield return 0;
         Must(Crops.Loam.Colour.GetWidth()==2048&&Crops.Loam.Normal.GetWidth()==2048&&
             Crops.FieldSkin(76).GetShaderParameter("soil_relief").As<Texture2D>().GetWidth()==4096,"Ultra+ Bodenauflösung");
+        for(int i=0;i<90&&!Haven.Fine;i++)yield return 0;
+        Must(Haven.Fine,"2K-Wiese und Rinde");
         Hit("Grafik 1");yield return 0;
+        Must(!Haven.Fine,"Rinde und Gras freigegeben");
         Must(Crops.Loam==SurfaceSet.Load("farm_soil"),"Standardkarten nach Profilwechsel");
         if(WorldView.PanoramaSupport){
             for(int i=0;i<90&&!World.PanoramaActive;i++)yield return 0;

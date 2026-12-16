@@ -47,8 +47,12 @@ public partial class Landscape
             });
         }
         Horizon=vista.Land;
+        var outskirts=(ShaderMaterial)soil.Duplicate();
+        Haven.Get("Gras","Ferne").Bind(outskirts,"sod");
+        outskirts.SetShaderParameter("offsite",true);
+        climates.Add(outskirts);
         AddChild(new MeshInstance3D {
-            Name="Auenboden",Mesh=vista.Land,MaterialOverride=soil,
+            Name="Auenboden",Mesh=vista.Land,MaterialOverride=outskirts,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off
         });
         var water=Finish(Ripple,vista.Grain);

@@ -45,6 +45,10 @@ public static partial class Architecture
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
         global uniform vec4 bp_weather;
+        uniform sampler2D weave_colour : filter_linear_mipmap_anisotropic, repeat_enable;
+        uniform sampler2D weave_normal : filter_linear_mipmap,repeat_enable;
+        uniform sampler2D weave_rough : filter_linear_mipmap,repeat_enable;
+        """+SurfaceSet.Detail+"""
         varying vec3 p;
         void vertex(){p=VERTEX;}
         void fragment(){
@@ -55,10 +59,14 @@ public static partial class Architecture
             float fade=sin(dot(p,vec3(21.,37.,23.)))*.011;
             float wet=bp_weather.x;
             vec3 body=COLOR.rgb*(1.+.094*jacquard+fade-.16*wet);
+            vec2 cloth=vec2(p.x+p.y*.85,p.z+p.y*.76)*3.78;
+            float close=detail_weight(length(VERTEX));
+            body*=mix(vec3(1.),texture(weave_colour,cloth).rgb/vec3(.761,.669,.615),close);
+            NORMAL=surface_normal(VERTEX,NORMAL,cloth,texture(weave_normal,cloth).rg*2.-1.,.51*close);
             body=mix(body,vec3(.85,.87,.89),bp_weather.z*.78*smoothstep(.2,.9,dot(NORMAL,VIEW_MATRIX[1].xyz)));
             ALBEDO=OUTPUT_IS_SRGB?body:pow(body,vec3(2.2));
             BACKLIGHT=.21*ALBEDO;
-            ROUGHNESS=.87-.15*wet;
+            ROUGHNESS=.87-.15*wet+.16*close*(texture(weave_rough,cloth).r-.74);
         }
         """;
 

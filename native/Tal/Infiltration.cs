@@ -16,7 +16,7 @@ public static partial class Crops
     static readonly Texture2D?[] fineSoil=new Texture2D?[3];
     static readonly bool[] waiting=new bool[3];
     static SurfaceSet? soilSet;
-    internal static SurfaceSet Loam=>soilSet??=SurfaceSet.Load("farm_soil");
+    internal static SurfaceSet Loam=>soilSet??=Haven.Get("Erde");
     internal static void SoilQuality(int texture,int detail)
     {
         int quality=texture>=2?detail>=3&&texture==3?3:2:0;
@@ -46,7 +46,7 @@ public static partial class Crops
     }
     static void Retile()
     {
-        var next=SurfaceSet.Load("farm_soil");
+        var next=Haven.Get("Erde");
         if(requested>=2&&fineSoil[0] is {} pigment&&fineSoil[1] is {} relief){
             next=next with{Colour=pigment,Normal=relief};
             if(requested==3&&fineSoil[2]!=null)next=next with{Height=fineSoil[2]};
@@ -205,7 +205,7 @@ public static partial class Crops
             """};
         var skin=new ShaderMaterial{Shader=shader};
         Loam.Bind(skin,"soil");
-        SurfaceSet.Load("brown_mud_leaves_01").Bind(skin,"organic");
+        Haven.Get("Erde","Laub","feucht").Bind(skin,"organic");
         skin.SetShaderParameter("living_soil",WindField.Soil());
         skin.SetShaderParameter("treatment",WindField.SurfaceWork());
         var c=coat.AlbedoColor;
@@ -269,7 +269,7 @@ public partial class WorldView
             }
             """};
         var layer=new ShaderMaterial{Shader=shader,RenderPriority=-3};
-        SurfaceSet.Load("farm_soil").Bind(layer,"soil");
+        Haven.Get("Erde").Bind(layer,"soil");
         return layer;
     }
 

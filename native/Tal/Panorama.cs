@@ -41,9 +41,9 @@ internal sealed class MapFamily(params string[] paths)
 public partial class WorldView
 {
     static readonly MapFamily daylightMaps=new(
-        "res://Haven/Sky/kloofendal_48d_partly_cloudy_puresky_2k.hdr",
-        "res://Haven/Sky/kloofendal_overcast_puresky_2k.hdr",
-        "res://Haven/Sky/syferfontein_6d_clear_puresky_1k.hdr");
+        Haven.Select("Licht","Himmel").Panorama,
+        Haven.Select("Licht","Himmel","*","Wolken").Panorama,
+        Haven.Select("Licht","Himmel","*","Dämmerung").Panorama);
     static readonly string[] skies=["high_sun","grey_sky","low_sun"];
     internal bool PanoramaActive {get;private set;}
     internal static bool PanoramaSupport=>RenderingServer.HasOsFeature("bptc");

@@ -7,14 +7,18 @@ public static partial class Architecture
     // Diffuse scans are normalised to their measured mean so that paint colours
     // survive the material change. Rain darkens unsealed surfaces preferentially.
     static readonly Dictionary<Coat,(string Scan,Vector3 Mean,float Amount,float Strength)> coatings=new(){
-        [Coat.Lime]=("grey_plaster",new(.549f,.527f,.457f),.53f,.37f),
-        [Coat.RiverStone]=("mossy_rock",new(.397f,.365f,.272f),.83f,.86f),
-        [Coat.Mineral]=("grey_plaster",new(.549f,.527f,.457f),.97f,.96f),
-        [Coat.Timber]=("rough_wood",new(.417f,.383f,.341f),.57f,.56f),
-        [Coat.Joinery]=("fine_grained_wood",new(.258f,.189f,.129f),.61f,.4f),
-        [Coat.Brick]=("red_bricks_04",new(.94f,.94f,.94f),1f,.98f),
-        [Coat.Flagstone]=("mixed_stone_tiles",new(.53f,.46f,.363f),.92f,.81f),
-        [Coat.Tile]=("clay_roof_tiles_02",new(.57f,.313f,.168f),.37f,.31f)
+        [Coat.Slate]=(Haven.Id("Stein","Dach","bewittert"),new(.563f,.523f,.459f),.88f,.76f),
+        [Coat.Siding]=(Haven.Id("Holz","Schalung"),new(.297f,.239f,.196f),.91f,.8f),
+        [Coat.HallFloor]=(Haven.Id("Stein","Boden","Halle"),new(.201f,.188f,.176f),.67f,.66f),
+        [Coat.Asphalt]=(Haven.Id("Stein","Boden","Verkehr"),new(.356f,.353f,.333f),.82f,.91f),
+        [Coat.Lime]=(Haven.Id("Stein"),new(.549f,.527f,.457f),.53f,.37f),
+        [Coat.RiverStone]=(Haven.Id("Stein","Fels"),new(.397f,.365f,.272f),.83f,.86f),
+        [Coat.Mineral]=(Haven.Id("Stein"),new(.549f,.527f,.457f),.97f,.96f),
+        [Coat.Timber]=(Haven.Id("Holz"),new(.417f,.383f,.341f),.57f,.56f),
+        [Coat.Joinery]=(Haven.Id("Holz","Beschlag"),new(.258f,.189f,.129f),.61f,.4f),
+        [Coat.Brick]=(Haven.Id("Stein","Mauer"),new(.94f,.94f,.94f),1f,.98f),
+        [Coat.Flagstone]=(Haven.Id("Stein","Boden"),new(.53f,.46f,.363f),.92f,.81f),
+        [Coat.Tile]=(Haven.Id("Stein","Dach"),new(.57f,.313f,.168f),.37f,.31f)
     };
     static readonly Dictionary<Coat,Material> materials=[];
     static Shader? plaster,glazing,paving,woodFinish;
@@ -37,6 +41,9 @@ public static partial class Architecture
         uniform vec3 mean;
         uniform float strength;
         uniform float absorption;
+        uniform bool paving_slab=false;
+        uniform bool paint_peels=false;
+        uniform bool slate=false;
         #ifdef STONE
         uniform sampler2D layer_occlusion : repeat_enable, filter_linear_mipmap;
         uniform sampler2D layer_relief : repeat_enable, filter_linear_mipmap;
@@ -57,6 +64,11 @@ public static partial class Architecture
             wet=clamp(wet+run,0.,1.);
             float film=outdoors*bp_weather.z*smoothstep(.51,.85,above);
             vec2 uv=UV;
+            // Keep courses continuous. Break repetition only on large floor pours.
+            if(paving_slab&&above>.7){
+                vec2 flow=sin(place.zx*.57+sin(place.xz*.87));
+                uv+=flow*.065;
+            }
             #ifdef STONE
             // At grazing angles cap the displacement to a few millimetres.
             vec2 view_t=vec2(dot(VIEW,TANGENT),dot(VIEW,BINORMAL));
@@ -72,6 +84,25 @@ public static partial class Architecture
             float rough=texture(layer_rough,uv).r;
             vec2 xy=texture(layer_normal,uv).rg;
             vec3 body=COLOR.rgb*mix(vec3(1.),grain,strength);
+            if(paving_slab){
+                float blend=smoothstep(-.54,.67,sin(place.x*1.14)+.82*cos(place.z*1.74));
+                vec2 other=vec2(uv.y,-uv.x)*.71;
+                body=mix(body,COLOR.rgb*clamp(texture(layer_colour,other).rgb/mean,vec3(.43),vec3(1.58)),blend*.71);
+                rough=mix(rough,texture(layer_rough,other).r,blend*.71);
+            }
+            #ifdef STONE
+            if(paint_peels){
+                float bare=smoothstep(.57,.74,.36*joint+.23*rough+.32*grain.g+.23*history.r+.23*footing);
+                body=mix(body,vec3(.645,.558,.464)*grain,.75*bare);
+                body*=.88+.12*smoothstep(.01,.53,height);
+            }
+            if(slate){
+                float fleck=.47+.27*sin(place.x*19.+place.y*43.)+.26*sin(place.y*28.-place.z*25.);
+                float lichen=smoothstep(.67,.91,.34*fleck+.39*joint+.29*rough+.22*history.r);
+                body=mix(body,vec3(.579,.623,.314)*grain,.71*lichen);
+                rough+=.18*lichen;
+            }
+            #endif
             #ifdef TIMBER
             // Sun-facing grain bleaches. Rain streaks darken the end grain and
             // damp boards just above the footings. Keep board UVs on rotation.
@@ -228,6 +259,9 @@ public static partial class Architecture
         render_mode diffuse_burley, specular_schlick_ggx;
         global uniform vec4 bp_weather;
         global uniform vec4 bp_wind;
+        uniform sampler2D oxide_colour : repeat_enable, filter_linear_mipmap;
+        uniform sampler2D oxide_normal : repeat_enable, filter_linear_mipmap;
+        uniform sampler2D oxide_rough : repeat_enable, filter_linear_mipmap;
         uniform sampler2D alloy_colour : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D alloy_normal : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D alloy_rough : repeat_enable, filter_linear_mipmap;
@@ -264,9 +298,13 @@ public static partial class Architecture
                 float pitting=1.-smoothstep(.13,.25,fleck.g);
                 oxidation=age*pitting*(1.-.86*zinc)*exposure*(.44+.36*grime+.2*variance);
                 base*=1.+age*clamp((fleck.r-.24)*.76,-.145,.17);
-                base=mix(base,fleck*vec3(1.39,.85,.67),oxidation);
+                vec2 crust=patch*1.17;
+                vec3 rust=texture(oxide_colour,crust).rgb;
+                oxidation=max(oxidation,.51*age*exposure*smoothstep(.082,.27,rust.r-rust.g));
+                base=mix(base,rust*vec3(.86,.61,.43),oxidation);
+                scuffs+=.19*texture(oxide_rough,crust).r*oxidation;
                 scuffs+=age*(.077+.098*history.g)*(variance-.59);
-                NORMAL=surface_normal(VERTEX,NORMAL,patch,texture(alloy_normal,patch).rg*2.-1.,age*.38);
+                NORMAL=surface_normal(VERTEX,NORMAL,patch,mix(texture(alloy_normal,patch).rg,texture(oxide_normal,crust).rg,oxidation)*2.-1.,age*.38);
             }
             base=mix(base,vec3(.695,.761,.819),.83*frost);
             ALBEDO=OUTPUT_IS_SRGB?base:pow(max(vec3(.001),base),vec3(2.2));
@@ -284,13 +322,16 @@ public static partial class Architecture
         if(type==Coat.Terracotta)return materials[type]=Haven.Model(Haven.Prop.Pot).Parts.Single().Mesh.SurfaceGetMaterial(0);
         if(coatings.TryGetValue(type,out var finish)){
             bool wood=type==Coat.Timber||type==Coat.Joinery;
-            var shared=wood?(woodFinish??=new Shader{Code="#define TIMBER\n"+CladdingCode}):type is Coat.Flagstone or Coat.Brick
+            var shared=wood?(woodFinish??=new Shader{Code="#define TIMBER\n"+CladdingCode}):type is Coat.Flagstone or Coat.Brick or Coat.HallFloor or Coat.Slate or Coat.Siding
                 ?(paving??=new Shader{Code="#define STONE\n"+CladdingCode})
                 :(plaster??=new Shader{Code=CladdingCode});
             var paint=new ShaderMaterial{Shader=shared,ResourceName=finish.Scan};
             SurfaceHistory.Bind(paint);
             SurfaceSet.Load(finish.Scan).Bind(paint,"layer");
-            if(wood)SurfaceSet.Load("weathered_brown_planks").Bind(paint,"patina");
+            if(wood)Haven.Get("Holz","*","bewittert").Bind(paint,"patina");
+            paint.SetShaderParameter("paving_slab",type is Coat.HallFloor or Coat.Asphalt);
+            paint.SetShaderParameter("paint_peels",type==Coat.Siding);
+            paint.SetShaderParameter("slate",type==Coat.Slate);
             paint.SetShaderParameter("mean",finish.Mean);
             paint.SetShaderParameter("strength",finish.Amount);
             paint.SetShaderParameter("relief",finish.Strength);
@@ -309,6 +350,7 @@ public static partial class Architecture
         if(type is Coat.Herb or Coat.Canvas){
             var sheet=new ShaderMaterial{Shader=new Shader{Code=type==Coat.Herb?BorderCode:WovenCode}};
             if(type==Coat.Herb){WindField.Bind(sheet);LeafPrint.Bind(sheet);}
+            else Haven.Get("Textil").Bind(sheet,"weave");
             return materials[type]=sheet;
         }
         if(type==Coat.Stoneware)return materials[type]=new ShaderMaterial{
@@ -330,9 +372,11 @@ public static partial class Architecture
         if(type==Coat.Iron){
             var metal=new ShaderMaterial{ResourceName="Beschläge und Zink",Shader=new Shader{Code=MetalCode}};
             SurfaceHistory.Bind(metal);
-            SurfaceSet.Load("metal_plate").Bind(metal,"alloy");
+            Haven.Get("Metall").Bind(metal,"alloy");
+            Haven.Get("Metall","*","bewittert").Bind(metal,"oxide");
             return materials[type]=metal;
         }
+        if(type!=Coat.Linen)throw new InvalidOperationException("Material fehlt "+type);
         var mat=new StandardMaterial3D{
             VertexColorUseAsAlbedo=true, VertexColorIsSrgb=true,
             Roughness=.75f

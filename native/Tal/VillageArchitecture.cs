@@ -73,7 +73,12 @@ public static partial class Architecture
             float ex=w/2,ez=d/2;
             Box(0,.15f,0,w+.082f,.37f,d+.09f,brick?new("625d57"):new("918c80"),Coat.Mineral);
             Box(0,.343f,0,w+.108f,.041f,d+.1f,new("c0baac"),Coat.Mineral);
-            var coat=brick?Coat.Brick:Coat.Lime;
+            var coat=brick?Coat.Brick:small?Coat.Siding:Coat.Lime;
+            if(small){
+                wall=new(new[]{"963f2e","823327","9c4434","923a2c","873a31"}[k]);
+                clay=new("615f55");
+                accent=new("e8dfc9");
+            }
             if(brick)wall=new(new[]{"fff0e4","eaebb8","e1d5cc","ffdbb3","e2e0db"}[k]);
             for(int i=0;i<4;i++){
                 bool wide=i%2==0,gable=wide==brick,front=i==0;
@@ -156,7 +161,7 @@ public static partial class Architecture
             }
             Face(0,0,brick?1:0);
             float roofW=brick?5.61f:inn?7.738f:5.747f,roofD=small?4.455f:5.468f;
-            Roof(roofW,roofD,eave,rise,clay,patina:small||brick);
+            Roof(roofW,roofD,eave,rise,clay,patina:small||brick,slate:small);
             if(solar)Collector(eave,rise,roofD/2);
             if(inn){
                 foreach(int side in new[]{-1,1})Dormer(1.957f*side,eave,1.944f,wall,accent);
