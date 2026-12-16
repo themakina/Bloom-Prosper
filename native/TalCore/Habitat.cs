@@ -51,6 +51,13 @@ public sealed class PlantHistory
     public string Crop="";
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? Shoots;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CareNote? Care;
+    // Only keep a second entry if other work would hide the last real water dose.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CareNote? EarlierWater;
+    [JsonIgnore] public CareNote? LastWater=>Care is {Litres:>0}?Care:EarlierWater;
+    internal void Record(CareNote note){
+        EarlierWater=note.Litres>0||note.Tool=="sow"?null:LastWater;
+        Care=note;
+    }
     public int Started,Last,Stress,Scar,Infection,Insects,StormDays,HeavyRain,Wheel,WaterDeficit;
     public long Pollination;
     public int SetDays,SeedGrade=1,Vigor=100,MatureDays,LastCut,Deferred;
@@ -60,7 +67,9 @@ public sealed class PlantHistory
     public bool Delayed;
     public List<Observation> Days=[];
 
-    internal bool Valid(int day)=>Started>=1&&Started<=day&&(Care==null||Care.Valid(Started,day))&&Last>=0&&Last<=day&&
+    internal bool Valid(int day)=>Started>=1&&Started<=day&&(Care==null||Care.Valid(Started,day))&&
+        (EarlierWater==null||Care is {Litres:0,Tool:not "sow"}&&EarlierWater.Litres>0&&EarlierWater.Valid(Started,Care.Day))&&
+        Last>=0&&Last<=day&&
         Stress is >=0 and <=100&&Scar is >=0 and <=100&&Infection is >=0 and <=100&&Insects is >=0 and <=100&&
         StormDays>=0&&HeavyRain>=0&&Wheel is >=0 and <=100&&WaterDeficit>=0&&
         Pollination>=0&&SetDays>=0&&Pollination<=100L*SetDays&&SeedGrade is >=0 and <=2&&

@@ -394,7 +394,7 @@ public sealed partial class Valley
         if(j.Tool=="save_seed")return TakeSeed(b);
         if(j.Tool=="water"){
             decimal litres=S.Water.Give(b,j.WaterTarget,j.DoseLitres,Diary.Trials);
-            if(litres>0)PlantState(b).Care=new(F.Day,"water",litres);
+            if(litres>0)PlantState(b).Record(new(F.Day,"water",litres));
             return litres>0?Yes($"{Measures.Show(litres,Unit.Litre)} gegossen"+(Game.Wet(b)?"":$" · noch {Measures.Show(Irrigation.Deficit(b)/10m,Unit.Litre)} bis zum Bedarf")):No("Kein Wasser verfügbar oder Boden feucht.");
         }
         if(j.Tool=="weed"&&!b.Weed)return No("Kein Unkraut mehr vorhanden.");
@@ -407,7 +407,7 @@ public sealed partial class Valley
         var result=Game.Apply(new(action,b.Pos,b.Id,j.K){Density=j.Density});
         if(!result.Ok)return result;
         if(j.Tool=="sow")StartCrop(b);
-        if(b.Crop!=""&&j.Tool is "sow" or "weed" or "feed")PlantState(b).Care=new(F.Day,j.Tool);
+        if(b.Crop!=""&&j.Tool is "sow" or "weed" or "feed")PlantState(b).Record(new(F.Day,j.Tool));
         if(j.Tool=="sow"&&By(j.Id)!.Kind=="glass")b.Age=1;
         if(j.Tool=="harvest"){
             Stubble(b);

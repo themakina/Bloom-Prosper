@@ -241,7 +241,7 @@ public sealed partial class Valley
     internal decimal WaterAtDusk(Site pump){
         var w=S.Water;var program=w.Settings();
         return w.Supply(Irrigated(pump,program.Radius),w.Auto,w.Limit,program,true,Diary.Trials,
-            (bed,litres)=>PlantState(bed).Care=new(F.Day,"tank",litres));
+            (bed,litres)=>PlantState(bed).Record(new(F.Day,"tank",litres)));
     }
     public StationEstimate Estimate(StationDraft plan)
     {

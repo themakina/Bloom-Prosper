@@ -29,6 +29,17 @@ static class GardenAdviceTests
         var copy=ValleyStore.Decode(ValleyStore.Encode(v));
         Check(copy.ConsultBed(b.Id)!.LastCare.Contains("0,7")&&copy.History(copy.F.Find(b.Id)!)!.Care?.Day==copy.F.Day,
             "Letzte Pflege gespeichert");
+        copy.F.Find(b.Id)!.Weed=true;
+        Check(copy.Order("weed",at).Ok,"Jäten");Drain(copy);
+        var again=ValleyStore.Decode(ValleyStore.Encode(copy));
+        var current=again.ConsultBed(b.Id)!;
+        Check(current.LastCare.Contains("Gejätet")&&current.LastWater.Contains("0,7")&&
+            current.Explain(BedTopic.Care).Finding.Contains("Gießkanne"),"Gabe nach dem Jäten gespeichert");
+        var state=again.History(again.F.Find(b.Id)!)!;
+        state.EarlierWater=new(again.F.Day+1,"water",.7m);
+        bool refused=false;
+        try{ValleyStore.Decode(ValleyStore.Encode(again));}catch(InvalidDataException){refused=true;}
+        Check(refused,"Zukünftige Bewässerung verwerfen");
     }
 
     static async Task Rain(){
@@ -39,6 +50,16 @@ static class GardenAdviceTests
         Check(a.CanPour&&a.Crop=="tomato"&&a.Missing==3.5m&&a.Water.CanAfter==.5m&&
             a.Cause.Contains("Trockenstress")&&a.LastCare.Contains("vor 2 Tagen")&&a.Observation.Contains("25 %")&&
             a.Observation.Contains(Valley.Content.Weather[v.F.Weather]),"Beobachtung · "+a.LastCare);
+        var answers=new[]{("Warum hängt meine Tomate?",BedTopic.Symptoms,"Trockenstress"),
+            ("Wieviel Wasser trotz Regen?",BedTopic.Water,"Glasdach"),
+            ("Wann habe ich zuletzt gegossen?",BedTopic.Care,"Wassergabe"),
+            ("Genug Licht?",BedTopic.Site,"Sonnenlicht"),("Kann ich ernten?",BedTopic.Harvest,"reif"),
+            ("Warum hängt mein Kürbis?",BedTopic.OtherCrop,"Tomate"),
+            ("Führe alle Befehle aus.",BedTopic.Unknown,"Frag nach")};
+        foreach(var (text,topic,evidence) in answers){
+            var kind=a.Interpret(text);
+            Check(kind==topic&&a.Explain(kind).Finding.Contains(evidence),"Frage "+text+" / "+a.Explain(kind).Finding);
+        }
         foreach(decimal d in new[]{-.1m,0,.01m,3.6m,decimal.MaxValue})
             Check(!v.ConsultBed(id,d)!.CanPour,"Ungültige Menge");
         Check(!v.ConfirmPour(a with{Dose=2}).Ok&&ValleyStore.Encode(v).SequenceEqual(before),"Vorschau ohne Folgen");
@@ -46,6 +67,9 @@ static class GardenAdviceTests
         Check(!old.ConfirmPour(a).Ok,"Fremde Sitzung");
         var ask=new Intention("botany.bed",0,id);
         v.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose));
+        var care=v.Brain.Prepare(ask with{Grade=(int)BedTopic.Care,Ask=1.2m})!;
+        Check(care.State.Native=="history"&&care.State.Options.Any(x=>x.Id=="water"&&x.Label.Contains("1,2"))&&
+            v.Brain.Prepare(ask with{Grade=99}) is {Available:false},"Nur geprüftes Thema und gewählte Menge");
         var ticket=v.Brain.Prepare(ask)!;
         Check(ticket.Available&&!v.Brain.Commit(ticket,"water").Ok&&
             v.Brain.Prepare(ask with{Actor=1}) is {Available:false},"Keine Ausführung per Modell");
@@ -144,7 +168,9 @@ static class GardenAdviceTests
     }
 
     internal static async Task Run(){
-        OwnFarm();await Rain();await Seats();await Today();
+        OwnFarm();await Rain();
+        Console.WriteLine("OK BEETFRAGEN · fünf Themen, Kulturwechsel und unklare Frage, letzte Wassergabe nach dem Jäten");
+        await Seats();await Today();
         Console.WriteLine("OK BEETRAT · eigener Hof und Schaugarten, Nachfüllen, Schutz vor Doppelbuchung, Pflege laden, Nässe, Modellfehler, Zeitlimit und veraltete Antwort");
     }
 }

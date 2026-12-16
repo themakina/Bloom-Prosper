@@ -43,7 +43,13 @@ public partial class Hud
     }
 
     BedAdvice? bedDraft;
-    string careFocus="";
+    string careFocus="",plantQuestion="";
+    BedTopic topic;
+    void AskPlant(string text){
+        ForgetOpinion();careFocus="";
+        plantQuestion=text;
+        topic=bedDraft?.Interpret(text)??BedTopic.Unknown;
+    }
     static string BedQuestion(string crop)=>crop switch{
         "tomato"=>"Warum hängt meine Tomate?","lettuce"=>"Warum hängt mein Kopfsalat?",
         "pumpkin"=>"Warum hängt mein Kürbis?",_=>"Was braucht meine Pflanze?"
@@ -53,6 +59,7 @@ public partial class Hud
         climateTab=4;careFocus="";ForgetOpinion();
         invalidMeasures.Remove("bed.dose");
         bedDraft=V.ConsultBed(site.Id);
+        AskPlant(BedQuestion(bedDraft?.Crop??""));
     }
     void BedWindow(){
         if(bedDraft is not {} a||V.By(a.Id) is not {} place||F.Find(a.Id)?.Crop!=a.Crop){
@@ -61,24 +68,30 @@ public partial class Hud
         void Back(int tab){ForgetOpinion();bedDraft=null;climateTab=tab;}
         void Set(decimal dose){ForgetOpinion();careFocus="";bedDraft=V.ConsultBed(place.Id,dose);}
         string L(decimal litres)=>Measures.Entry(litres,Unit.Litre)+" "+Measures.Symbol(Unit.Litre);
-        Modal(187,58,1226,784,$"Pflanzenrat   /   {Valley.Content.Goods[a.Crop].Name}   /   Tag {F.Day}",BedQuestion(a.Crop));
+        Modal(187,58,1226,784,$"Pflanzenrat   /   {Valley.Content.Goods[a.Crop].Name}   /   Tag {F.Day}","");
+        SearchField("bed.question",225,110,655,plantQuestion,AskPlant,BedQuestion(a.Crop));
+        Button(899,110,137,39,"Blätter",()=>AskPlant(BedQuestion(a.Crop)),topic==BedTopic.Symptoms,size:17);
+        Button(1046,110,137,39,"Wasser",()=>AskPlant("Muss ich heute gießen?"),topic==BedTopic.Water,size:17);
+        Button(1193,110,134,39,"Zuletzt",()=>AskPlant("Wann habe ich zuletzt gegossen?"),topic==BedTopic.Care,size:17);
+        var reply=a.Explain(topic);
         T("Am Beet gemessen",225,203,540,23,Green,false,true);
         var facts=a.Observation.Split('\n');
         T(facts[0],225,250,560,18,Ink);
         T(facts[1],225,283,560,18,Ink);
         T("Letzte Pflege   ·   "+a.LastCare,225,323,560,18,Fade);
-        T("Mögliche Ursache",225,393,540,23,Green,false,true);
-        Hint(a.Cause,225,439,532,Ink,19,27);
-        Hint(a.Next,225,564,532,Green,19,27);
+        T(reply.Heading,225,384,540,23,Green,false,true);
+        Hint(reply.Finding,225,429,532,Ink,19,27);
+        Hint(reply.Action,225,557,532,Green,19,27);
         DrawLine(new(795,190),new(795,645),Line,1.5f);
         var p=a.Water;
         T("Wasser dosieren",831,203,537,23,Green,false,true);
-        T($"Kanne   {L(S.Water.Can)}      Brunnen   {L(S.Water.Well)}",831,250,532,19,Ink);
+        T($"Kanne {L(S.Water.Can)}   ·   Brunnen {L(S.Water.Well)}   ·   Tonne {L(S.Water.Reserve)}",831,250,532,19,Ink);
         string? blocked=a.CanPour?null:a.Block;
         if(a.Missing>0){
             bool valid=MeasureField("bed.dose",831,281,522,Math.Max(.1m,a.Dose),.1m,a.Missing,
                 Unit.Litre,Set,"Wassermenge für dieses Beet.");
-            if(!valid)blocked="Bitte eine gültige Menge in Zehntellitern eingeben.";
+            if(!valid){blocked="Bitte eine gültige Menge in Zehntellitern eingeben.";ForgetOpinion();careFocus="";}
+            if(topic==BedTopic.OtherCrop)blocked="Wähle die passende Pflanze oder klicke oben auf „Wasser“ für dieses Beet.";
             if(blocked==null){
                 T($"Feuchte   {p.Before} %   →   {p.After} %",831,371,516,21,Green,false,true);
                 Meter(831,395,512,p.After/100d,Green);
@@ -86,8 +99,8 @@ public partial class Hud
                 T($"Rest   ·   Kanne {L(p.CanAfter)}   ·   Brunnen {L(p.WellAfter)}",831,492,525,19,Ink);
                 T(p.Short==0?"Mindestfeuchte erreicht · keine Kosten":$"Dann fehlen noch {L(p.Short)} bis zum Bedarf.",831,539,530,18,Green);
             }else Hint(blocked,831,385,525,Rust);
-            Button(831,588,519,52,"Gießen bestätigen",()=>{
-                if(InvalidAmount("bed.dose")||a!=bedDraft)return;
+            Button(831,588,519,52,careFocus=="water"?"Empfohlene Menge bestätigen":"Gießen bestätigen",()=>{
+                if(InvalidAmount("bed.dose")||a!=bedDraft||topic==BedTopic.OtherCrop)return;
                 if(App.Act(V.ConfirmPour(a)))App.Open("");else OpenCounsel(place);
             },blocked:blocked,primary:true,control:"Gießen bestätigen");
         }else{
@@ -97,8 +110,8 @@ public partial class Hud
         }
         DrawLine(new(225,671),new(1370,671),Line,1.5f);
         T(opinionText==""?"Direkt am Beet berechnet · der lokale Modellrat ist optional.":opinionText,225,706,1130,18,Fade);
-        Button(225,751,240,49,"Lokalen Rat fragen",()=>RequestOpinion(new("botany.bed",0,a.Id),x=>careFocus=x.Id),
-            enabled:opinionJob==null);
+        Button(225,751,240,49,"Lokalen Rat fragen",()=>RequestOpinion(new("botany.bed",0,a.Id,Grade:(int)topic,Ask:a.Dose),x=>careFocus=x.Id),
+            enabled:opinionJob==null&&!InvalidAmount("bed.dose")&&topic is not (BedTopic.Unknown or BedTopic.OtherCrop));
         Button(483,751,237,49,"Standort",()=>Back(0),careFocus=="site");
         Button(737,751,321,49,"Verlauf und Pflege",()=>Back(1),careFocus=="history");
         Button(1075,751,275,49,"Abbrechen",()=>App.Open(""),control:"Beetrat schließen");

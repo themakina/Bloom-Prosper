@@ -1,10 +1,50 @@
 using Bloom;
 namespace Tal;
 
+public enum BedTopic { Symptoms, Water, Care, Site, Harvest, Unknown, OtherCrop }
+
+public readonly record struct BedReply(string Heading,string Finding,string Action);
+
 public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observation,string LastCare,
     string Cause,string Next,decimal Missing,decimal Dose,WaterPreview Water,string Block)
 {
+    public string LastWater {get;init;}="";
+    public string Trend {get;init;}="";
+    public string Outlook {get;init;}="";
+    public string Exposure {get;init;}="";
+    public string Ripeness {get;init;}="";
     public bool CanPour=>Block==""&&Dose>0;
+
+    // Free text stays in the client. A model sees only the selected topic and verified facts.
+    public BedTopic Interpret(string question)
+    {
+        if(string.IsNullOrWhiteSpace(question))return BedTopic.Symptoms;
+        if(question.Length>96)return BedTopic.Unknown;
+        string q=question.ToLowerInvariant().Replace("ß","ss").Replace("ü","ue").Replace("ä","ae").Replace("ö","oe");
+        bool Has(params string[] words)=>words.Any(w=>q.Contains(w,StringComparison.Ordinal));
+        if(Crop!="tomato"&&Has("tomat")||Crop!="lettuce"&&Has("kopfsalat")||Crop!="pumpkin"&&Has("kuerbis"))
+            return BedTopic.OtherCrop;
+        if(Has("zuletzt","letzte","schon","wann","gestern","verlauf","bisher")&&
+            Has("wasser","waess","giess","gegoss","gepfleg","pflege","zuletzt","verlauf"))return BedTopic.Care;
+        if(Has("haeng","welk","schlapp","matt","blaett","krank","stress","gelb","befall","braucht","fehlt","gesund"))
+            return BedTopic.Symptoms;
+        if(Has("wasser","waess","giess","gegoss","regen","trocken","nass","feucht","durst","liter","kanne"))
+            return BedTopic.Water;
+        if(Has("pflege","gemacht","verlauf","behandel","zuletzt"))return BedTopic.Care;
+        if(Has("licht","sonne","schatten","standort","hitze","kalt","warm","temperatur","wind"))return BedTopic.Site;
+        if(Has("reif","ernte","pflueck","wachsen","wuchs"))return BedTopic.Harvest;
+        return BedTopic.Unknown;
+    }
+
+    public BedReply Explain(BedTopic topic)=>topic switch{
+        BedTopic.Care=>new("Bisherige Pflege",LastWater+". "+Trend,Next),
+        BedTopic.Water=>new("Wasser und Wetter",Outlook+" "+Trend,Next),
+        BedTopic.Site=>new("Licht und Temperatur",Exposure,Next),
+        BedTopic.Harvest=>new("Reife und Entwicklung",Ripeness+" "+Trend,Next),
+        BedTopic.OtherCrop=>new("Andere Kultur",$"Hier wächst {Valley.Content.Goods[Crop].Name}. Öffne für die andere Pflanze ihr eigenes Beet.",Next),
+        BedTopic.Unknown=>new("Frage zum ausgewählten Beet","Frag nach hängenden Blättern, Wasser, letzter Pflege, Licht oder Ernte. Die Messwerte oben gelten für dieses Beet.",Next),
+        _=>new("Mögliche Ursache",Cause,Next)
+    };
 }
 
 public sealed partial class Valley
@@ -25,6 +65,10 @@ public sealed partial class Valley
         string facts=$"{site} · {Content.Weather[F.Weather]} · {sample.Site.Temperature:0} °C";
         string observation=$"Bodenfeuchte {wet} % · Bedarf ab {goal} % · Wiese {stock.OpenGround} %";
         string last=history?.Care?.Describe(F.Day)??"Keine Pflege aufgezeichnet";
+        string lastWater=history?.LastWater is {} saved?"Letzte Wassergabe · "+saved.Describe(F.Day):"Keine Wassergabe für diese Kultur aufgezeichnet";
+        string trend=history?.Days.LastOrDefault() is {} prior
+            ?$"Feuchte an Tag {prior.Day} bei der Tagesmessung {prior.Water} %, jetzt {wet} %."
+            :"Für den Vergleich fehlt noch die erste Tagesmessung.";
         var flags=sample.Causes;
         string why=bed.Ready?"Die Pflanze ist erntereif. Ältere Blätter können jetzt nachgeben.":
             gap>0?place.Kind=="glass"?"Trockenstress ist wahrscheinlich. Auch nach Regen bleibt das Beet unter Glas auf seine eigene Wasserreserve angewiesen.":
@@ -32,11 +76,14 @@ public sealed partial class Valley
             flags.HasFlag(Injury.WetRoots)?"Bei dieser Nässe kann den Wurzeln Sauerstoff fehlen. Der Boden entwässert nur langsam.":
             flags.HasFlag(Injury.Heat)?"Bei der gemessenen Hitze können Blätter auch in feuchter Erde vorübergehend hängen.":
             flags.HasFlag(Injury.Insects)||flags.HasFlag(Injury.Mildew)?"Fraß oder Pilzbefall könnte die Pflanze schwächen. Prüfe auch die Blattunterseiten.":
-            flags!=0?"Mögliche Belastung am Standort · "+PlantGuidance.DamageNames(flags):
+            flags!=0?PlantGuidance.Diagnosis(flags,history):
             history is {Stress:>0} or {Scar:>0}?"Frühere Belastungen wirken nach. Die Pflanze braucht Zeit zur Erholung.":
             "Die Messwerte zeigen keinen akuten Wassermangel. Eine eindeutige Ursache lässt sich daraus nicht ableiten.";
         string next=bed.Ready?"Nicht gießen. Die Ernte ist jetzt möglich.":
             gap>0?$"Bis zum Bedarf fehlen {Measures.Show(gap,Unit.Litre)}. Gieße am Boden und prüfe morgen die Triebe.":
+            (flags&(Injury.Insects|Injury.Mildew))!=0?"Nicht gießen. Prüfe befallene Triebe im Pflanzenverlauf und nutze bei Bedarf „Pflanzen pflegen“.":
+            flags.HasFlag(Injury.WetRoots)?"Nicht gießen. Lass die Erde abtrocknen und prüfe vor der nächsten Saat die Bodendurchlässigkeit.":
+            history?.LastWater?.Day==F.Day?"Nicht gießen. Die heutige Wassergabe reicht aus. Gib den Blättern Zeit, sich aufzurichten.":
             "Nicht gießen. Kontrolliere die Feuchte und den Verlauf beim nächsten Tageswechsel.";
         string block=place.Owner!=0?"Nur auf dem eigenen Hof möglich.":gap==0?"Jetzt nicht gießen.":
             stock.Can+stock.Well==0?"Kein Wasser mehr. Der Brunnen füllt sich über Nacht.":
@@ -50,7 +97,17 @@ public sealed partial class Valley
             if(!check.Ok)block=check.Message;
         }
         string stamp=FormattableString.Invariant($"{Brain.Session}/{Revision}/{F.Day}/{F.Minutes:R}/{F.Weather}/{Player.At}/{place.At}/{place.Door}/{history?.Started}/{bed.Age}/{flags}/{stock.Can}/{stock.Well}");
-        return new(id,bed.Crop,stamp,facts+"\n"+observation,last,why,next,gap,dose,water,block);
+        string sun=sample.Site.SunHours.ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
+        return new(id,bed.Crop,stamp,facts+"\n"+observation,last,why,next,gap,dose,water,block){
+            LastWater=lastWater,Trend=trend,
+            Outlook=$"Morgen voraussichtlich {Content.Weather[F.Forecast]}. "+(place.Kind=="glass"?
+                "Das Glasdach hält Regen ab.":"Niederschlag erreicht die Erde hier direkt."),
+            Exposure=$"Sonnenlicht {sun} h, Bedarf {sample.Range.Hours} h. Boden {sample.Site.GroundTemperature:0} °C, Luft {sample.Site.Temperature:0} °C. "+
+                (flags.HasFlag(Injury.Heat)?"Hitzestress ist möglich.":flags.HasFlag(Injury.Frost)?"Die Kultur ist kälteempfindlich.":
+                flags.HasFlag(Injury.Shade)?"Der Bestand bekommt zu wenig Licht.":"Aktuell kein Hinweis auf Licht- oder Temperaturstress."),
+            Ripeness=bed.Ready?"Erntereif.":$"Noch nicht reif. Wachstum {bed.Age} von {bed.Definition.Days} Tagen."+
+                (history is {Delayed:true}?" Der letzte Wachstumstag ist ausgefallen.":"")
+        };
     }
 
     public Result ConfirmPour(BedAdvice draft)
@@ -67,14 +124,18 @@ internal sealed class PlantConsult:IBloomAdapter
         "Frage am bepflanzten Beet","Kostenlose Auskunft","Nächste Pflege aus Messwerten wählen",
         "Hängende Blätter haben mehrere mögliche Ursachen","Nutzer prüft Menge und bestätigt selbst",["health"],Priority:8);
     public Snapshot Read(Valley v,Intention i){
-        if(i.Actor!=0||v.ConsultBed(i.Site) is not {} a)
+        if(i.Actor!=0||i.Grade is <0 or >(int)BedTopic.Harvest||i.Ask<0||
+            v.ConsultBed(i.Site,i.Ask==0?null:i.Ask) is not {} a)
             return Snapshot.Refuse("Kein bepflanztes Beet gewählt.","Pflanze untersuchen.");
         List<OptionNote> steps=[];
         if(a.CanPour)steps.Add(new("water","Wurzeln gießen · "+Measures.Show(a.Dose,Unit.Litre)));
         steps.Add(new("history","Verlauf und letzte Pflege prüfen"));
         steps.Add(new("site","Licht, Temperatur und Boden prüfen"));
-        string facts=$"{Valley.Content.Goods[a.Crop].Name} · {a.Observation} · {a.LastCare} · {a.Next}";
-        return new(facts,"",a.Stamp+facts,steps,steps[0].Id,a.Cause,a.Next);
+        var topic=(BedTopic)i.Grade;
+        var response=a.Explain(topic);
+        string facts=$"{response.Heading} · {Valley.Content.Goods[a.Crop].Name} · {a.Observation} · {a.LastCare} · {response.Finding} · {a.Next}";
+        string pick=topic==BedTopic.Site?"site":topic is BedTopic.Care or BedTopic.Harvest?"history":steps[0].Id;
+        return new(facts,"",a.Stamp+facts,steps,pick,response.Finding,a.Next);
     }
     public Result Check(Valley v,Intention i,OptionNote choice)=>Result.Yes(choice.Label);
     public Result Execute(Valley v,Intention i,OptionNote choice)=>Result.No("Pflanzenrat ist nur eine Auskunft.");
