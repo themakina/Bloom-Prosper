@@ -64,7 +64,7 @@ public partial class Hud
         if(picturePage==2){
             Paragraph(VisualSettings.Forward?"Forward+ ist aktiv.":"Compatibility und Mobile verwenden Himmelslicht und die gewählte MSAA-Stufe.",819,277,476,Ink,3,18);
             Paragraph("Raumlicht, Licht im Nebel und Bildglättung benötigen Forward+. FSR greift unter 100 % Auflösung.",819,361,476,Fade,4);
-            Paragraph("Ultra+ rendert die Welt mit 120 % Auflösung. Menüs und Spielstand bleiben unverändert.",819,481,476,Fade,4);
+            Paragraph(RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility"?"Ultra+ nutzt 100 % für Bodenkontakt, Licht zwischen Blättern und den Tiefenpuffer.":"Ultra+ rendert die Welt mit 120 % Auflösung. Menüs und Spielstand bleiben unverändert.",819,481,476,Fade,4);
         }
         for(int i=picturePage*12;i<Math.Min(VisualSettings.Choices.Length,(picturePage+1)*12);i++)
         {

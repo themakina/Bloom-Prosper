@@ -199,8 +199,8 @@ public static partial class OrchardTree
                 float sky=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
                 float sun=max(0.,dot(-NORMAL,mat3(VIEW_MATRIX)*bp_light.xyz))*bp_light.w;
                 ink*=.81+.16*sky+.17*sun+.29*vein+closeup*(v.a-.5)*.24;
-                BACKLIGHT=ink*(.19+.32*sun)*(1.-.56*vein)*(1.-.4*thickness);
-                ink+=ink*.155*pow(1.-clamp(abs(dot(VIEW,NORMAL)),0.,1.),3.);
+                BACKLIGHT=ink*(.26+.41*sun)*(1.-.56*vein)*(1.-.4*thickness);
+                ink+=ink*.228*pow(1.-clamp(abs(dot(VIEW,NORMAL)),0.,1.),3.);
                 rough=.614+.117*v.r+.57*wax;
             }
             if(fruit&&length(VERTEX)<10.){
@@ -402,7 +402,7 @@ sealed class Nursery
                 float a=i*Golden+warmth*Tau;
                 var side=Radial(a);
                 var start=basePoint.Lerp(tip,t);
-                var ray=side*Range(.123f,.248f)+outward*.073f+Up*Range(birch?-.192f:-.098f,.116f);
+                var ray=side*Range(.098f,.209f)+outward*.063f+Up*Range(birch?-.192f:-.098f,.116f);
                 ray*=1.05f+.185f*Sin(3.43f*i+warmth*Tau);
                 Leaf(start,ray,(outward+side*.4f).Normalized(),Light(green,shade*Range(.81f,1.11f)),warmth);
             }
@@ -496,7 +496,7 @@ sealed class Nursery
             Tuft(tip,Up,.94f);
 
             // Tight radial bounds keep neighbouring trees and roofs predictable.
-            float radiusTarget=wild?(birch?2.16f:3.14f+kind*.091f):2.38f+kind*.065f;
+            float radiusTarget=wild?(birch?2.36f:3.14f+kind*.091f):2.53f+kind*.075f;
             float top=wild?(birch?7.94f:6.48f+kind*.28f):5.19f+kind*.13f;
             float maximum=0,height=0;
             foreach(var p in leaves.Vertices){

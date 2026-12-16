@@ -55,12 +55,12 @@ public partial class Landscape
             // Follow the open side of existing beds and walls. The path mask
             // has priority at every doorway. Denser profiles add smaller companions.
             int neighbour=Index(x+dx,z+dz);
-            if(nextMask[neighbour]==0&&strength>.19f&&density>0){
+            if((nextMask[neighbour]==0||strength>.68f)&&strength>.15f&&density>0){
                 float tint=Noise(x*.194f,z*.194f,key+53)+.13f*(Hash(x,z,key+29)-.5f);
                 int form=tint<.346f?0:tint<.587f?1:2;
-                int groups=1+(density>=2&&strength>.45f?1:0);
+                int groups=1+(density>=2&&strength>.39f?1:0)+(density==3&&strength>.64f?1:0);
                 for(int j=0;j<groups;j++){
-                    float along=(Hash(x,z,key+(uint)j+19)*.41f-.29f)+j*.237f;
+                    float along=(Hash(x,z,key+(uint)j+19)*.33f-.31f)+j*.186f;
                     float offset=.113f+Hash(x,z,key+(uint)j+27)*.178f;
                     float px=x+.5f+dx*offset+dz*along,pz=z+.5f+dz*offset-dx*along;
                     float size=(.76f+.48f*Hash(x,z,key+(uint)j+29))*(j==0?1:.73f);
@@ -169,10 +169,10 @@ public partial class Landscape
         if(flowers&&margin&&form==2){
             // Slender whorls on arching meadow sage. Build each flower lip
             // around its calyx and preserve the individual spikes at distance.
-            for(int i=0;i<8;i++){
+            for(int i=0;i<9;i++){
                 var direction=Radial(i*turn+Next(-.28f,.28f));
                 var foot=direction*Next(.012f,.114f)-Up*.008f;
-                var tip=foot+Up*Next(.286f,.54f)+direction*Next(.026f,.124f);
+                var tip=foot+Up*Next(.327f,.61f)+direction*Next(.026f,.124f);
                 Stem(foot,tip,.0043f,leaf,0,true,i%2==0);
                 for(int j=0;j<5;j++)
                     Blade(foot.Lerp(tip,.058f*j),Radial(j*turn+i)*Next(.064f,.123f),Next(.051f,.146f),Next(.009f,.019f),new("687541"),false,false,0);
@@ -195,7 +195,7 @@ public partial class Landscape
                 }
             }
         }else if(flowers){
-            int heads=margin?form==0?4:6:3+form%3;
+            int heads=margin?form==0?5:9:3+form%3;
             for(int i=0;i<heads;i++){
                 float a=i*turn+Next(-.51f,.51f);
                 int type=margin?form==0?3:0:(form+(i==2?1:0))%3;

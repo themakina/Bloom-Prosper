@@ -61,8 +61,8 @@ public partial class WorldView : Node3D
         // door and the working area, independently of the town's orientation.
         if(v.F.Day==1&&v.F.Tiles.Count==0){
             Yaw=angle=-.555f;
-            Distance=radius=21.5f;Pitch=elevation=.502f;
-            Look=Target=Locate(v.Home)+new Vector3(2.4f,0,5.15f);
+            Distance=radius=16.95f;Pitch=elevation=.581f;
+            Look=Target=Locate(v.Home)+new Vector3(2.59f,0,3.98f);
         }else if(v.S.Sites.FirstOrDefault(s=>s.Kind=="terrace") is {} terrace&&Locate(terrace).DistanceTo(Locate(v.Home))<9){
             Yaw=angle=.374f;
             Distance=radius=16.6f;Pitch=elevation=.426f;
@@ -70,10 +70,19 @@ public partial class WorldView : Node3D
         }else{
             var dir=Locate(v.Market).Normalized();
             Yaw=angle=Mathf.Atan2(dir.X,dir.Z)-2.36f;
-            Distance=radius=35;Pitch=elevation=.596f;
-            Look=Target=dir*3+new Vector3(-1,0,-1);
+            Distance=radius=24;Pitch=elevation=.652f;
+            var garden=v.S.Sites.Where(s=>s.Owner==0&&s.Grows).Take(20).ToArray();
+            if(garden.Length==0)Look=Target=Locate(v.Home)+new Vector3(1.6f,0,3.3f);
+            else{
+                var centre=garden.Aggregate(Vector3.Zero,(sum,b)=>sum+Locate(b))/garden.Length;
+                Look=Target=centre.Lerp(Locate(v.Home),.26f);
+                Yaw=angle=.34f;
+            }
         }
-        Refresh(v);Camera(v,0,true);Display(v,0,false);
+        Refresh(v);
+        Camera(v,0,true);
+        if(v.F.Minutes is >=300 and <=660&&v.S.Water.OpenGround>=50&&!v.Busy)MorningView(v);
+        Display(v,0,false);
     }
     public void Redress(Valley v){
         var old=people[0];var next=new Person();AddChild(next);next.Build(v.S.Male,0);

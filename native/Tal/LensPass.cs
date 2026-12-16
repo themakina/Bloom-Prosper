@@ -61,6 +61,7 @@ internal sealed class LensPass
         material!.SetShaderParameter("ao_level",cfg[Choice.Occlusion]);
         material.SetShaderParameter("grade",cfg[Choice.Grade]);
         material.SetShaderParameter("bloom_amount",VisualSettings.Forward?0f:cfg[Choice.Glow]*.5f);
+        material.SetShaderParameter("foliage_filter",!VisualSettings.Forward&&cfg[Choice.Samples]>0?cfg[Choice.Detail]/3f:0f);
         material.SetShaderParameter("motion",Vector2.Zero);
         material.SetShaderParameter("focal_distance",-1f);
         lastDistance=-1;lastAim=camera.GlobalBasis.Z;
@@ -97,6 +98,7 @@ internal sealed class LensPass
         uniform int ao_level;
         uniform int grade;
         uniform float bloom_amount;
+        uniform float foliage_filter;
         global uniform float bp_detail;
         uniform float focal_distance = -1.;
         uniform vec2 motion;
@@ -228,12 +230,31 @@ internal sealed class LensPass
                 }
                 vec3 cool=vec3(.55,.65,.733)*mix(.19,1.,bp_light.w);
                 float glint=pow(max(0.,dot(ray,bp_light.xyz)),4.);
-                float gain=bp_light.w*(1.-bp_weather.w)*(.52+.84*glint);
-                vec3 gold=vec3(1.,.809,.514)*gain;
+                float gain=bp_light.w*(1.-bp_weather.w)*(.72+.81*glint);
+                vec3 gold=vec3(1.,.791,.428)*gain;
                 float len=cell*aerosol.x;
                 if(!OUTPUT_IS_SRGB){cool*=cool;gold*=gold;}
                 float shafts=smoothstep(.04,.44,1.-bp_light.y)*smoothstep(.02,.18,bp_light.y);
-                float scatter=(.67*sunlit+1.79*filtered)*len*(.009+.059*shafts);
+                // Intercept the sun at a common height. Continuous bundles stay
+                // attached to the swaying canopy when the camera orbits.
+                vec3 sample_point=eye+ray*reach;
+                if(shadowed&&shafts>.025&&reach<36.){
+                    float h=climate_at(sample_point.xz).a*20.-4.;
+                    float t=(h+4.4-sample_point.y)/max(.15,bp_light.y);
+                    vec2 cut=sample_point.xz+bp_light.xz*t;
+                    vec2 local=cut/72.+.5;
+                    if(t>0.&&max(abs(cut.x),abs(cut.y))<35.){
+                        vec3 mask=textureLod(light_field,local,0.).rgb;
+                        float sky_open=1.-mask.b;
+                        float pattern=textureLod(haze_map,(cut-drift*.28)*.43,0.).g;
+                        float beam=smoothstep(.32,.68,pattern);
+                        float lambert=max(0.,dot(n,mat3(VIEW_MATRIX)*bp_light.xyz));
+                        float penumbra=mask.b*(1.-beam)*lambert*gain*shafts;
+                        c*=1.-vec3(.42,.359,.243)*penumbra;
+                        filtered+=beam*(1.-sky_open)*min(sunlit*1.65,5.);
+                    }
+                }
+                float scatter=(.44*sunlit+1.92*filtered)*len*(.009+.059*shafts);
                 c+=vec3(1.,.752,.413)*min(.18,filtered*len*.046)*shafts*gain;
                 c=mix(c,cool,min(.28,1.-exp(-fog*len*.018)))+gold*min(.34,1.-exp(-scatter));
             }
@@ -248,6 +269,22 @@ internal sealed class LensPass
             #endif
             if(dot(motion,motion)>.00000008){
                 c=mix(c,.5*(textureLod(scene,uv-motion,0.).rgb+textureLod(scene,uv+motion,0.).rgb),.36);
+            }
+            // Suppress sub-pixel shimmer in high-contrast alpha cutouts. A
+            // horizontal or vertical edge prefers samples along the edge.
+            if(foliage_filter>.01){
+                vec2 step_px=vec2(1.)/VIEWPORT_SIZE;
+                vec3 top=textureLod(scene,uv-vec2(0.,step_px.y),0.).rgb;
+                vec3 bottom=textureLod(scene,uv+vec2(0.,step_px.y),0.).rgb;
+                vec3 left=textureLod(scene,uv-vec2(step_px.x,0.),0.).rgb;
+                vec3 right=textureLod(scene,uv+vec2(step_px.x,0.),0.).rgb;
+                vec3 vertical=(top+bottom)*.5;
+                vec3 horizontal=(left+right)*.5;
+                float dx=abs(left.g-right.g),dy=abs(top.g-bottom.g);
+                vec3 median=mix(horizontal,vertical,(dx+.031)/(dx+dy+.062));
+                vec3 spike=abs(c-median);
+                float fleck=smoothstep(.058,.271,max(spike.g,max(spike.r,spike.b)));
+                c=mix(c,median,(.08+.46*fleck)*foliage_filter);
             }
             // Short optical falloff around existing highlights in Compatibility.
             // Sample the 3D colour buffer only. Text and controls stay untouched.
@@ -269,21 +306,21 @@ internal sealed class LensPass
                 // Gently compress very saturated highlights in sunlit grass.
                 float chroma=max(c.g-max(c.b,c.r),0.);
                 c=mix(c,vec3(luminance),.034+.135*smoothstep(.09,.34,chroma));
-                vec3 film=c+(.52-c)*(-.19*c*(1.-c));
+                vec3 film=c+(.52-c)*(-.38*c*(1.-c));
                 film*=mix(vec3(.974,.995,1.031),vec3(1.029,1.007,.971),smoothstep(.2,.8,luminance));
                 // Match the broad luminance range of foliage in raking light.
                 // Roll the toe smoothly into black and keep overcast scenes diffuse.
                 float sunlit=bp_light.w*(1.-bp_weather.w*.65);
                 float mid=smoothstep(.031,.37,luminance)*(1.-smoothstep(.37,.84,luminance));
-                film+=film*(1.-clamp(film,vec3(0.),vec3(1.)))*(.094-.211*sunlit*(1.-smoothstep(.21,.56,luminance)));
+                film+=film*(1.-clamp(film,vec3(0.),vec3(1.)))*(.072-.241*sunlit*(1.-smoothstep(.21,.56,luminance)));
                 float warm=sunlit*(1.-smoothstep(.23,.72,bp_light.y))*smoothstep(.06,.22,bp_light.y);
                 float plant=smoothstep(.015,.178,c.g-c.b)*smoothstep(.002,.102,c.g-c.r);
                 film*=mix(vec3(1.),vec3(.931,.924,.776),warm);
                 film*=mix(vec3(1.),vec3(.963,.974,.789),plant*sunlit);
                 film-=vec3(.009,.018,.024)*mid*sunlit;
                 film+=vec3(.092,.065,.028)*smoothstep(.433,.739,luminance)*warm;
-                film+=sunlit*(luminance-.44)*.12*smoothstep(.014,.25,luminance);
-                film+=vec3(.084,.073,.042)*sunlit*smoothstep(.51,.714,luminance);
+                film+=sunlit*(luminance-.445)*.16*smoothstep(.014,.25,luminance);
+                film+=vec3(.124,.087,.042)*sunlit*smoothstep(.51,.714,luminance);
                 film-=max(film-.77,vec3(0.))*.19;
                 film+=vec3(.005,.008,.013)*(1.-smoothstep(.03,.27,luminance));
                 c=mix(c,film,grade==1?.76:1.);

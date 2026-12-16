@@ -247,6 +247,7 @@ public static partial class Architecture
             float roof=abs(dot(NORMAL,VIEW_MATRIX[1].xyz));
             float fleeting=smoothstep(.39,.75,roof)*step(.5,bp_reflections)*bp_light.w;
             float glimmer=pow(max(0.,dot(ray,bp_light.xyz)),13.);
+            float face_sun=max(0.,dot(NORMAL,mat3(VIEW_MATRIX)*bp_light.xyz));
             float sparkle=pow(max(0.,dot(ray,bp_light.xyz)),52.);
             float rim_light=1.-smoothstep(.002,.021,min(min(UV.x,1.-UV.x),min(UV.y,1.-UV.y)));
             reflectance*=bp_reflections>0.?1.:0.;
@@ -302,7 +303,9 @@ public static partial class Architecture
             #ifndef INTERIOR
             vec3 caustic=vec3(1.,.855,.566)*sunward;
             radiance+=caustic*((.082+.22*residue)*glimmer+sparkle*.85+.52*drop+.24*rim_light);
-            radiance+=glass*fleeting*.36;
+            radiance+=glass*fleeting*.35;
+            radiance+=caustic*fleeting*face_sun*residue*(.087+.54*rim_light+.27*drop);
+            radiance+=caustic*.16*face_sun*smoothstep(.71,.96,marks)*residue;
             #endif
             EMISSION=lit+(OUTPUT_IS_SRGB?radiance:pow(max(radiance,vec3(0.)),vec3(2.2)));
             SPECULAR=.385;
@@ -399,7 +402,7 @@ public static partial class Architecture
         }
         if(type is Coat.Glass or Coat.Pane){
             var shader=type==Coat.Pane?(glazing??=new Shader{Code="#define INTERIOR\n"+WindowCode}):
-                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=clamp(.061+.41*f+.68*drop+.24*condensation+.14*stain+.112*seal+.076*rim_light+(.61*gleam.r+.07*sky)*bp_light.w*step(.5,bp_reflections)+fleeting*(.095+.23*glimmer+.084*sheet),.053,.88);")};
+                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=clamp(.042+.372*f+.69*drop+.24*condensation+.14*stain+.112*seal+.076*rim_light+(.61*gleam.r+.044*sky)*bp_light.w*step(.5,bp_reflections)+fleeting*(.095+.23*glimmer+.084*sheet),.053,.88);")};
             var pane=new ShaderMaterial{Shader=shader,ResourceName=type==Coat.Glass?"Klarglas":"Fenster"};
             SurfaceHistory.Bind(pane);
             GardenReflection.Bind(pane);

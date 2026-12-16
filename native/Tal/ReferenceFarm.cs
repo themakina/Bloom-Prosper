@@ -44,7 +44,8 @@ public partial class WorldView
         Follow=false;closeBed=0;facadeHeight=0;
         Yaw=angle=.34f;
         Distance=radius=14.85f;Pitch=elevation=.704f;
-        Look=Target=Locate(house)+new Godot.Vector3(3.54f,0,-3.32f);
+        var anchor=Locate(house);
+        Look=Target=anchor+new Godot.Vector3(anchor.X>30?-3.54f:3.54f,0,anchor.Z< -30?3.32f:-3.32f);
         Camera(v,0,true);
     }
 }
