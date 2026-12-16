@@ -29,10 +29,12 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
             'Morgenvergleich':'Kurzer Paarvergleich unter '+PLATFORM,
             'Mobilspiel':'Detailprobe und Spielende mit Vulkan Mobile unter Windows',
             'Code':'Quellstelle, gesonderter Test offen'}
-# Farm chronicle, distinctions, reputation and regular customers keep their own log with a full core and client run.
-LOG.update(Chronikkern='Chronik-Linux',Chronikspiel='Chronik-Linux')
+# Farm chronicle, distinctions, reputation, regular customers and the village show share one log with a
+# full core and client run. It was written anew with the village show, because the show adds honours,
+# a record and a part of every bid. Chronik-Linux.txt stays as the record of the earlier code.
+LOG.update(Chronikkern='Dorfschau-Linux',Chronikspiel='Dorfschau-Linux')
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
-EVIDENCE.update(Chronikkern='Hofchronik im Linux-Kern',Chronikspiel='Linux-Client ohne Bildausgabe')
+EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Kernlauf',Chronikspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Guided first sale and the farm build-up after it: the full core run, the full client run and all
 # help destinations share their own Linux log. It was written anew with the build-up.
 # Einstieg-Linux.txt stays as the record of the earlier code.

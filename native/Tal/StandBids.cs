@@ -40,6 +40,8 @@ public partial class Hud
         Icon(chosen,228,257,75);
         T(Product(chosen),289,231,272,25,Milk,false,true);
         T($"Güte {Valley.Content.Quality[grade]}   ·   {free} verfügbar",289,271,264,17,Sub);
+        // A medal of the village show raises every bid for this product by the same share.
+        if(V.SealOf(chosen) is {} seal)T($"Schausiegel {ShowBook.Medals[seal.Medal]}   ·   +{seal.Medal} % je Gebot",289,297,264,15,Ochre);
         if(free==1)T("1 Stück anbieten",191,332,360,18,Milk);
         else RangeField("bids.amount","Menge",190,311,374,App.Amount,1,free,n=>App.Amount=n,dark:true);
         T("Dein Preis je Stück",191,384,170,17,Milk);

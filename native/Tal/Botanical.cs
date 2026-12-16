@@ -16,6 +16,8 @@ internal static class Botanical
         Brass=new("cfa95b"),GoldHigh=new("ffdb83"),SageHigh=new("cbdfa9"),
         Olive=new("3a3b20"),OliveHigh=new("4b4a28"),Clay=new("a3432f"),ClayHigh=new("ba553f"),Ember=new("2b1c18"),
         Dim=new("9cafa2");
+    // Medaillen neben Gold: Silber und Bronze, beide auf Tannengrün, Petrol und Oliv lesbar.
+    internal static readonly Color Silver=new("cdd6d2"),Bronze=new("dfa57c");
     internal const int Radius=14,Inset=12,Gap=8,Stroke=1,Shadow=10,Title=29,BodySize=17,Caption=15,ToolSize=40,SideSize=30;
     // Eckradien in vier Stufen. Größere Angaben älterer Aufrufe werden darauf gerundet.
     internal const int Tight=3,Control=7,Panel=10,Sheet=14;

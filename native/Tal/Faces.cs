@@ -261,7 +261,7 @@ public partial class Hud
                 case FaceRole.Navigation:case FaceRole.Context:case FaceRole.Flat:
                     float bar=Math.Min(24,h*.56f);Box(px+2,py+(h-bar)*.5f,3,bar,mark,2);break;
                 case FaceRole.Tab:Box(px+7,py+h-3,w-14,3,mark,2);break;
-                case FaceRole.Option:if(h>=24)Box(px+w*.5f-9,py+h-5,18,2,mark,1);break;
+                case FaceRole.Option:if(h>=24&&!tileFace)Box(px+w*.5f-9,py+h-5,18,2,mark,1);break;
                 case FaceRole.Tool:Box(px+w*.5f-12,py+h-6,24,3,new Color(Ink,.78f),2);break;
             }
         }
@@ -538,6 +538,17 @@ public partial class Hud
     Color RowCard(Rect2 r,string id,Action run,bool selected=false,bool enabled=true,string? tip=null,int radius=Botanical.Panel){
         Box(r.Position.X,r.Position.Y,r.Size.X,r.Size.Y,Deep,radius);
         return Face(FaceRole.Flat,r,id,run,selected,enabled,tip,radius);
+    }
+
+    // Auswählbare Kachel mit eigenem Inhalt, etwa eine Wertung oder eine Schauklasse. Platte und
+    // Messingrahmen zeigen die Auswahl. Die Marke unter der Beschriftung entfällt, weil der
+    // Aufrufer die Fläche selbst füllt und sie sonst wie ein Unterstrich im Text stünde.
+    bool tileFace;
+    Color ChoiceCard(Rect2 r,string id,Action run,bool selected=false,bool enabled=true,string? tip=null,int radius=Botanical.Panel){
+        tileFace=true;
+        var ink=Face(FaceRole.Option,r,id,run,selected,enabled,tip,radius);
+        tileFace=false;
+        return ink;
     }
 
     // Tastenkürzel: klein, ruhig und rechtsbündig an der Kante „right“.

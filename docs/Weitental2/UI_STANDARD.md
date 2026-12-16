@@ -18,6 +18,7 @@ In Entwicklung auf main. Alle Schaltflächen des 3D-Spiels entstehen in `native/
 | Blättern | `PageButton` | Seiten einer Liste | Am Anschlag matt, der Grund steht im Hinweis |
 | Hinweis | `NoticeButton(…, due)` | Ziel, bei dem gerade etwas ansteht | Ruhige Hervorhebung, solange `due` gilt |
 | Zeile | `RowCard`, `RowFace` | Listenzeile als Auswahl. Der Inhalt folgt vom Aufrufer | Hellere Fläche und Messingbalken links |
+| Kachel | `ChoiceCard` | Auswahl mit eigenem Inhalt, etwa Wertungen und Schauklassen der Hofchronik | Messingrahmen ohne Marke, der Inhalt folgt vom Aufrufer |
 | Kontext | `ContextButton` | Handlung an einem Objekt der Welt | Wie die Nebenhandlung |
 | Symbol und Menge | `Button(…, "×")`, `"+"`, `"−"`, `"‹"`, `"›"`, `SymbolButton` | Schließen und schrittweise ändern | Eigenes Zeichen statt Text |
 
