@@ -249,8 +249,8 @@
 090.04|memory|Geplant|–
 091.01|risk|Teilauskunft|risk.inspect
 091.02|botany|Teilauskunft|botany.inspect
-091.03|botany|Aktion mit Modellwahl|botany.triage
-091.04|advisor|Aktion mit Modellwahl|advisor.next
+091.04|botany|Aktion mit Modellwahl|botany.triage
+091.05|advisor|Aktion mit Modellwahl|advisor.next
 094.01|relations|Kein Modellauftrag|–
 094.02|relations|Kein Modellauftrag|–
 094.03|relations|Kein Modellauftrag|–
@@ -269,7 +269,7 @@
 103.04|climate|Indirekter Bezug|–
 103.05|climate|Indirekter Bezug|–
 103.06|climate|Indirekter Bezug|–
-103.07|climate|Aktion mit Modellwahl|climate.outlook
+103.08|climate|Aktion mit Modellwahl|climate.outlook
 106.01|space|Kein Modellauftrag|–
 111.01|archive|Kein Modellauftrag|–
 111.02|archive|Kein Modellauftrag|–
@@ -315,3 +315,9 @@
 134.03|interaction|Kein Modellauftrag|–
 134.04|interaction|Kein Modellauftrag|–
 021.09|engine|Kein Modellauftrag|–
+103.07|climate|Kein Modellauftrag|–
+042.04|resources|Kein Modellauftrag|–
+032.14|botany|Kein Modellauftrag|–
+066.01|market|Kein Modellauftrag|–
+066.02|relations|Kein Modellauftrag|–
+091.03|risk|Kein Modellauftrag|–
