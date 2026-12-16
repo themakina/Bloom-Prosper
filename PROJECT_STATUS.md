@@ -6,7 +6,7 @@
 
 - **Quellcode.** Verwende den [aktuellen Stand von main](https://github.com/themakina/Bloom-Prosper/commits/main/). Das [Godot-Projekt](native/Tal/project.godot) nutzt [TalCore](native/TalCore) und [Bloom.Core](native/Core). Die [Architekturübersicht](ARCHITECTURE.md) führt zu den zuständigen Dateien.
 - **Spielbare Version.** [Windows-Download und Prüfsumme](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Änderungen je Version](CHANGELOG.md). Der Quell-Tag bezeichnet die freigegebenen Dateien. `main` kann bereits weitere Änderungen enthalten.
-- **0.2.0.30** · Zum [Windows-Paket](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) gehören die [Prüfnachweise](docs/Weitental2/TESTING.md) und die SHA-256 im Release.
+- **Prüfstand 0.2.0.30.** Zum [Windows-Paket](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) gehören die [Prüfnachweise](docs/Weitental2/TESTING.md) und die SHA-256 im Release.
 
 ## Wo weiterarbeiten?
 
