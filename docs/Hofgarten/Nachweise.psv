@@ -374,6 +374,10 @@ zuchtgeneration31|TalCore/SnapshotRules.cs|TalTests/BreedingTests.cs|Zuchtkern|O
 zuchtbank3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK ZUCHTBANK 3D ·|BreedingChecks
 zuchtkreuz3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK KREUZUNG 3D ·|BreedingChecks
 zuchtsorte3d31|Tal/Planner.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK HOFSORTE 3D ·|BreedingChecks
+zuchttrocken31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Trockenheit ·|Drought
+zuchtversuch31|TalCore/Trials.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Sortenversuch ·|Varieties
+zuchttrocken3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK TROCKENSORTE 3D ·|BreedingChecks
+zuchtversuch3d31|Tal/StudyWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK SORTENVERSUCH 3D ·|BreedingChecks
 deckung31|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ERSTER VERKAUF ·|FirstRadish
 buchzwilling31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ZWILLING ·|Twin
 vorratswert31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG VORRAT ·|Supplies
