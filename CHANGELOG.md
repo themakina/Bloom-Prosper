@@ -4,9 +4,11 @@
 
 [Sommergarten](#02029--sommermorgen-im-schaugarten) · [Preisgespräche](#02028--preise-verhandeln-und-den-tag-planen) · [Pflanzengesundheit](#02027--lebendige-gärten) · [Alle Downloads](https://github.com/themakina/Bloom-Prosper/releases)
 
-## 0.2.0.31 · Vom Wetter bis zum Hofverkauf
+## 1.0.0.0 · Vom Wetter bis zum Hofverkauf
 
-**In Entwicklung** · [Prüfnachweise](docs/Weitental2/Tests31)
+[Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/tag/release-1.0.0.0) · [Spielanleitung](https://github.com/themakina/Bloom-Prosper/blob/release-1.0.0.0/WEITENTAL.md) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-1.0.0.0/docs/Weitental2/TESTING.md) · [Prüfnachweise](docs/Weitental2/Tests31)
+
+Alle Neuerungen dieser Version sind automatisch unter Linux geprüft. Das Windows-Paket hat die Archivprüfung bestanden, wurde aber unter Windows noch nicht gestartet und von niemandem gespielt. Sichere deine Spielstände vor dem Wechsel.
 
 - **Ton und Musik** trennt Musik, Umgebungsgeräusche, Arbeit und Hinweise.
 - Im neuen Fenster **Personal** (**Mehr → Personal** oder Taste **X**) stellst du bis zu drei Angestellte ein: als Aushilfe auf Abruf, in Teilzeit oder in Vollzeit. Im Dienst gießen, jäten und ernten sie selbstständig oder auf Zuteilung. **Aufgaben** zeigt, wer welche Arbeit wann und zu welchem Lohnanteil übernehmen kann, und nennt Sperrgründe wie eine vergebene Gießkanne. Der Lohn wird einmal beim Schichtbeginn gebucht. Dazu kommen Fortbildung, Spezialisierung, Zufriedenheit, Krankheit und Urlaub. Ställe, Verkauf und Lieferfahrten übernehmen Angestellte noch nicht. Ist die Kanne vergeben, nennt der Lernweg zum ersten Verkauf die Person und wartet auf die Freigabe. [Personal einstellen und einplanen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen)

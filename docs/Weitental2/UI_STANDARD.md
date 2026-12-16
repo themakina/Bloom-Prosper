@@ -2,7 +2,7 @@
 
 ## Schaltflächen · Rollen, Zustände und Prüfung
 
-In Entwicklung auf main. Alle Schaltflächen des 3D-Spiels entstehen in `native/Tal/Faces.cs`. Farben, Maße, Abstände, Schriftgrade und Zeiten stehen in `native/Tal/Botanical.cs`. Ein Fenster wählt eine Rolle und zeichnet keine eigene Fläche. Alle Aufrufe tragen dieselben Parameter wie `Button`, der Name unter `control` bleibt das Ziel für Proben und Lernwege.
+Seit 1.0.0.0. Alle Schaltflächen des 3D-Spiels entstehen in `native/Tal/Faces.cs`. Farben, Maße, Abstände, Schriftgrade und Zeiten stehen in `native/Tal/Botanical.cs`. Ein Fenster wählt eine Rolle und zeichnet keine eigene Fläche. Alle Aufrufe tragen dieselben Parameter wie `Button`, der Name unter `control` bleibt das Ziel für Proben und Lernwege.
 
 | Rolle | Aufruf | Verwendung | Erkennbar an |
 | --- | --- | --- | --- |

@@ -14,7 +14,7 @@ Die [Modellproben aus 0.2.0.28](docs/Weitental2/Tests28/Lokalmodell.txt) dokumen
 
 ## Acht Bereiche und echtes Sprachmodell
 
-In Entwicklung auf main. Die [Entscheidungen der acht Bereiche](native/TalTests/WorldDecisionTests.cs) prüft `Tal.Tests.dll --mind` mit vorgegebenen Antworten: Kandidaten, Grenzen, Buchung, Laden, Rückfall und defekte Spielstände je Bereich. Im Spiel geht `--tal-check --tal-mind` durch [Einstellungen, Tagesplanung, Talgeschehen und Gespräche](native/Tal/MindDeskChecks.cs). Beide Gruppen gehören zum Standardlauf.
+Seit 1.0.0.0. Die [Entscheidungen der acht Bereiche](native/TalTests/WorldDecisionTests.cs) prüft `Tal.Tests.dll --mind` mit vorgegebenen Antworten: Kandidaten, Grenzen, Buchung, Laden, Rückfall und defekte Spielstände je Bereich. Im Spiel geht `--tal-check --tal-mind` durch [Einstellungen, Tagesplanung, Talgeschehen und Gespräche](native/Tal/MindDeskChecks.cs). Beide Gruppen gehören zum Standardlauf.
 
 Der [Prüflauf mit echtem Modell](native/TalTests/RealModelTests.cs) braucht einen gestarteten `llama-server` und gehört deshalb nicht zum Standardlauf. Die Kennung hinter `--alias` muss der Kennung im Geräteprofil entsprechen.
 
