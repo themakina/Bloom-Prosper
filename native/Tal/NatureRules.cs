@@ -56,7 +56,7 @@ public partial class Hud
         ("Tritt & Radspuren","Leicht erzeugt nur Spuren. Ab Mittel verdichtet sich Boden. Mit Schäden leiden Pflanzen unter Rädern."),
         ("Mikroklima","Verdunstung verbraucht Bodenfeuchte. Anhaltender Stress kann Wachstumstage kosten."),
         ("Pflanzenschäden","Wirkt auf Güte und Ertrag. Stark kann bei Dürre, Pilz oder Sturm Einzelpflanzen töten."),
-        ("Sturm","Starke Böen belasten hohe und junge Pflanzen. Dauerhafte Folgen erfordern Pflanzenschäden."),
+        ("Sturm","Böen in Kronenhöhe legen Triebe um oder brechen sie. Dauerhafte Folgen erfordern Pflanzenschäden."),
         ("Schädlinge & Pilze","Nässe und Hitze fördern Befall. Pflege entfernt beschädigte Triebe und senkt den Stress.")
     ];
     void RulesPage()

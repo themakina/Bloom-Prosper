@@ -30,8 +30,10 @@ internal sealed class RidgeBirds
         flock=new MultiMeshInstance3D{
             Name="Haussperlinge",ExtraCullMargin=.21f,Visible=false,
             Multimesh=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
-                UseCustomData=true,Mesh=sparrow??=Model(),InstanceCount=8,VisibleInstanceCount=0}
+                UseColors=true,UseCustomData=true,Mesh=sparrow??=Model(),InstanceCount=8,VisibleInstanceCount=0}
         };
+        // Custom data without an instance colour draws black in the compatibility renderer.
+        for(int i=0;i<flock.Multimesh.InstanceCount;i++)flock.Multimesh.SetInstanceColor(i,Colors.White);
         world.AddChild(flock);
     }
     internal void Place(Valley v,Dictionary<int,(Node3D model,string state)> view){

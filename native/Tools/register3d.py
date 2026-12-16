@@ -61,6 +61,10 @@ EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohn
 LOG.update(Schalterspiel='Schalter-Linux')
 PROBE_TYPES.update(Schalterspiel='Spiel')
 EVIDENCE.update(Schalterspiel='Linux-Client ohne Bildausgabe')
+# Local wind field, plant mechanics and wind load: the complete core and client runs share their own
+# Linux log, written anew with the plant mechanics. Wind-Linux.txt stays as the record of the earlier code.
+LOG.update(Windkern='Pflanzenwind-Linux',Windkarte='Pflanzenwind-Linux')
+EVIDENCE.update(Windkern='Ortswind und Windlast im Linux-Kern')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):

@@ -43,7 +43,21 @@ Norden ist oben. Der **Talwind** weht über dem ganzen Tal aus einer Richtung. A
 - **Stau** steht bei den Messwerten, wenn die Luft vor einer Wand langsamer wird.
 - **Hecken und Baumkronen** lassen Luft durch. Dahinter ist es ruhiger, ohne Wirbel. Kahle Kronen schützen im Winter kaum.
 
-Unter den Messwerten steht der Wind in 0,5 m, 2 m und 6 m Höhe über dem gewählten Feld. Ein Schuppen schützt ein niedriges Beet, aber nicht die Krone eines Baums dahinter. Gras, Blätter und Zweige im Hof bewegen sich nach denselben Werten.
+Unter den Messwerten steht der Wind in 0,5 m, 2 m und 6 m Höhe über dem gewählten Feld. Ein Schuppen schützt ein niedriges Beet, aber nicht die Krone eines Baums dahinter. Gras, Blätter und Zweige im Hof bewegen sich nach denselben Werten. Auf einem bepflanzten Beet zeigt die Karte stattdessen den [Wind an der Pflanze](#was-macht-der-wind-mit-meinen-pflanzen).
+
+## Was macht der Wind mit meinen Pflanzen?
+
+**In Entwicklung auf main.** Jede Kultur bewegt sich im Wind auf ihre Art. Sonnenblumen schwingen langsam und weit aus. Schnittlauch und das Laub der Karotte geben stark nach und federn lange nach. Kopfsalat und Kohlrabi bleiben fast ruhig. Am Apfelbaum bewegt sich der Stamm kaum, die Äste zum Ende hin deutlich und die Blätter am stärksten.
+
+Für eine Pflanze zählt der Wind in der Höhe ihrer Krone. Öffne **Karte → Vegetation → Standort → Wind** und wähle ein bepflanztes Beet. Unter den Messwerten steht, wie hoch die Kultur gerade ist, wie stark der Wind dort weht und ob sie ruhig steht, sich wiegt oder sich stark biegt. Die Zeile **Windlast um 14 Uhr** nennt den Tageswert, mit dem das Spiel rechnet, und die Böen, ab denen die Kultur kippt oder bricht.
+
+- **Hohe Kulturen brauchen hohen Schutz.** Ein Zaun ist 1,27 m hoch. Er beruhigt die Luft für Salat und Radieschen. Eine ausgewachsene Sonnenblume ragt mit 1,82 m darüber hinaus. Hinter einem Schuppen steht auch sie ruhiger.
+- **Dauerwind strengt an.** Steht eine Kultur am Tageswert im Dauerwind, zählt das als Windstress. Der Pflanzenrat nennt dann **Starker Wind**. Auf Menge und Güte wirkt Stress nur mit der Regel **Pflanzenschäden**.
+- **Sturm legt Pflanzen um.** Nur mit der Regel **Sturm** unter **Vegetation → Spielregeln** kippen Kulturen, wenn eine Böe über ihrer Kippgrenze liegt. Sie liegen dann in Windrichtung und richten sich in ruhigen Nächten langsam wieder auf. Böen über der Bruchgrenze reißen Triebe ab. Am Beetrand trifft es die Pflanzen stärker als in der Mitte.
+- **Empfindlicher sind** frisch gekeimte Pflanzen, flach wurzelnde Kulturen, Beete mit durchnässtem Boden und fast reife Sonnenblumen, Tomaten, Erbsen und Bohnen mit schweren Blüten- und Fruchtständen. Tief wurzelnde Kulturen halten mehr aus.
+- **Wann wird es gefährlich?** Eine ausgewachsene Sonnenblume kippt auf freier Fläche ab Böen von etwa 11 m/s, eine Tomate ab etwa 12 m/s. So starke Böen gibt es fast nur an Regentagen. Im Modell trifft es eine ungeschützte Sonnenblume an etwa vier von zehn Regentagen, Tomaten und Erbsen an etwa jedem fünften, Grünkohl, Buschbohnen und Kürbis nur selten. Niedrige Kulturen wie Kopfsalat, Spinat, Radieschen und Schnittlauch erreichen ihre Grenze im Freiland nicht, weil der Wind am Boden viel schwächer ist.
+
+In der Voreinstellung ist die Regel Sturm aus. Dann siehst du die Bewegung und die Werte in der Windkarte, aber keine Pflanze kippt oder bricht. Unter Glas steht die Luft, dort gibt es keine Windlast.
 
 ## Pflanzen und Wasser
 
