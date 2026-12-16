@@ -1,0 +1,21 @@
+Windows x64 · Godot 4.5.1 .NET · Build-Weitental.ps1 -Gezielt · 16.12.2026
+Tal.Tests.dll --regen · Release · lokaler Prüfdienst ohne Modellabruf · 2f98603
+OK LICHTWUCHS · neun Sonnenstände je Beet, beide historischen Neigungswerte auf derselben Stufe
+OK BEETARBEIT · Jäten statt Wasser, Ernte ins Lager, Befall behandelt, geänderte und doppelte Aufträge abgewiesen
+OK BEETFRAGEN · fünf Themen, Kulturwechsel und unklare Frage, letzte Wassergabe nach dem Jäten
+OK SITZLAGE · Freie Wege, Preisgrenze, Ausstattung, drei Lagen je Entwurf · Schatten 56 % gegenüber 0 %
+OK GESTALTUNG · KI-Auswahl, Rechte, Sitzung, Budget, freie Zugänge, Lampenbestand und Laden
+OK MORGENWEG · Haus und Markt, Ernte mit Rückweg, Haltbarkeit, Reihenfolge und Wasser für weitere Beete
+OK TAGESWAHL · Lieferung, Wetterwechsel, Pflegeprofil, Wege, Freigabe und Folgeauftrag
+OK RAMPENWECHSEL · vor Verladung an Mira, Nachlauf gesichert, Rest selbst entladen und Beleg nur einmal bezahlt
+OK LAGERFACH · letzter Ernteplatz neben Miras Lieferung, Rückweg geladen, zweites Beet bleibt stehen
+OK BEETRAT · eigener Hof und Schaugarten, Nachfüllen, Schutz vor Doppelbuchung, Pflege laden, Nässe, Modellfehler, Zeitlimit und veraltete Antwort
+    0 Warnung(en)
+    0 Fehler
+    0 Warnung(en)
+    0 Fehler
+Sommergarten aus Tests29/Referenz28/Schaugarten.bloomtal über --summer-garden nachgespielt.
+OK SOMMERHOF · Tag 74 · sun · 458,6000000000088 · 75,55 €
+SHA256 35862ff359fb337031af51849e4cb6b991779191c4f3f00279946701d73d8811
+Gegenüber 43b653e nur die Neigungswerte im dekodierten Spielstand geändert. Größte Differenz der 14 Komponenten 0,00005688.
+Die historischen Werte aus Tests30/Schaugarten.txt gehen in die Lichtprobe ein. Kein aktueller Linux-Lauf.

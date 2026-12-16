@@ -1,0 +1,27 @@
+Windows x64 · entpackte EXE · 2f98603 · --tal-bench --tal-regen · 16.12.2026
+Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 617.14 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
+OK REGENDACH · 24 Drehungen, First und beide Traufen, freier Vorplatz
+OK SOCKEL · Stufe und Fundament am gedrehten Gewächshaus, Auslauf, Versetzen und Entfernen
+OK MESSPUNKT · Direkte Untersuchung aus der Startkamera ohne Auftrag
+OK REIFE · Kopfsalat, Tomaten und Kürbis erntereif im Sichtfeld der Startkamera
+OK GARTENTERRASSE · 12 Varianten, Fußabdruck, Zugang, Materialteilung, Abbau, Bauen, Preis und Ladeprobe
+OK BEETSTAND · 7 Kulturen im Schaugarten mit gespeichertem Hof verglichen, Bodenhöhe im Freiland
+OK FRUCHTLAST · Ansatz und tatsächliche Ertragsminderung am Tomatenbeet
+OK GLASHAUS · Tür am Arbeitsziel, Pause und Rücklauf, halbvolle und leere Pegelsäule
+OK BEETGESPRÄCH · Texteingabe, Themenwechsel, Dezimalkomma und ungültige Dosis
+OK VERSICKERN · Strahlkontakt, Teilmenge, Pause, Abbruch, Laden und Einziehen am selben Boden
+OK PFLANZENRAT · Standort, Offline-Auswahl, Menge, Abbruch, Bestätigung und Nässe
+OK REGENMORGEN · Wiese 75 %, Glas 25 → 60 %, 3,5 l einmalig, Zoom, Tür, Auftreffpunkt, Abbruch, Laden und Aufrichtung
+OK PFLEGEWAHL · bei feuchter Tomate Jäten statt Gießen, einzeln bestätigt und abgebrochen
+OK FRUCHTAUFLAGE · Kürbisse in vier Beetformen und je 13 Winkeln an der Furche
+OK WURZELPUNKTE · fünf Kulturen, 20 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss
+OK BEETVARIANTEN · 72 Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle
+OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife
+OK HOFWECHSEL · altes Bodenmaterial freigegeben, neue Bodenmaske aktiv
+OK SITZPLATZ · drei geprüfte 3D-Entwürfe, Preisgrenze, Lagewechsel, Abbruch, Bau und Laden
+OK FREILAND · Gießstrahl und nasse Erde auf dem eigenen Hof
+OK FOLGEWEG · nach jedem Schritt neu geprüft, selbst umsortiert, abgebrochen, fortgesetzt und geladen
+OK UMFÜLLEN · Tragen, Auslauf, beide Griffe, Rücklauf, Pegel, Abbruch, Aufbereitung und Laden · Versatz 2,0 mm
+OK ABHOLUNG · Schicht an der Rampe, Ware verschwindet beim Verladen, Spielstand und Hoflager
+OK HEUTE · maximal drei Schritte, Wegpriorität, umsortiert und einzeln gestartet

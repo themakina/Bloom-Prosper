@@ -1,0 +1,9 @@
+Windows · identische Spielstände aus cf3d011 · entpackte EXE · 1920 × 1080 · 12 Bilder pro Kamera · --short
+cf3d011 → 2f98603 · RTX 3060 Laptop · Compatibility · Mittel · keine Langzeitmessung
+Mittel 4.7 ms · P95 22.3 ms · 557 Aufrufe · bis 588 MiB RSS · → · 5.7 ms · P95 12.8 ms · 557 Aufrufe · bis 659 MiB RSS
+OK Paarvergleich · 6 gleiche Kameras, Umgebungen und Zustandsprüfsummen
+Einzelansicht Garten 4,01 → 3,86 ms. Im Dorf stieg der Mittelwert von 3,62 auf 10,23 ms.
+Gegenprobe wegen des Dorfwerts mit umgekehrter Startfolge. Ausgabe jeweils alter → neuer Code.
+Im Dorf 3,70 → 4,17 ms. Letzte Taktprobe vor jeder Dorfdatei jeweils 1425 MHz per nvidia-smi im 100-ms-Raster.
+Mittel 6.3 ms · P95 23.6 ms · 557 Aufrufe · bis 564 MiB RSS · → · 5.1 ms · P95 12.6 ms · 557 Aufrufe · bis 582 MiB RSS
+Die zweite Probe bestätigte die sechs Kameras und Zustandsprüfsummen. Kein stabiler Geschwindigkeitsgewinn belegt.
