@@ -15,7 +15,10 @@ public partial class Main
         var quiet=ValleyStore.Encode(V);
 
         // Ruhige Lage: Hofbuch, zwölf Glieder, Hilfe. Lesen legt kein Hauptbuch an.
-        Open("ledger");yield return 0;
+        Open("ledger");yield return 0;yield return 0;
+        Must(new[]{"Zeitvergleich","Heute Nacht","Hofkasse","Beetvergleich","Dorfhandel","Der Talbote","Wirkungskette"}.All(Ui.HasAction),"Hofbuch mit Wirkungskette");
+        Ui.AuditPremium();
+        Shot("kette-hofbuch");
         Hit("Wirkungskette");yield return 0;
         Must(Panel=="ledger"&&Frozen&&Ui.ChainFocus=="weather"&&Enumerable.Range(1,12).All(i=>Ui.HasAction("Glied "+i))&&
             Ui.HasAction("Kette handeln")&&!Ui.HasAction("Wasser liefern")&&!Ui.HasAction("Lieferung mehr"),"Ruhige Kette im Hofbuch");
