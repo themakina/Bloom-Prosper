@@ -37,6 +37,7 @@ if(args.Contains("--brunnen")){WellSupplyTests.Run();return;}
 if(args.Contains("--verbund")){TradeLinkTests.Run();return;}
 if(args.Contains("--chain")){ChainTests.Run();return;}
 if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}
+if(args.Contains("--wet")){WetTests.Run();return;}
 if(args.Contains("--start")){StartTests.Run();return;}
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}
 if(args.Contains("--sound")){SoundTests.Run();return;}
@@ -64,6 +65,7 @@ PriceTests.Run();
 TradeLinkTests.Run();
 RequestTests.Run();
 ChainTests.Run();
+WetTests.Run();
 GardenTrials.Run();
 ContinuityTests.Run();
 WayTests.Run();

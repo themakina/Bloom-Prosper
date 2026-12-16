@@ -50,7 +50,7 @@ public static class ChainTests
         var saved=ValleyStore.Encode(v);
         Check(v.S.Dry==null&&v.DryRule==1&&v.DryStage==0&&v.WellAtDawn==72&&v.RegionalShortage==0,"Ausgangslage");
         var chain=v.DroughtChain();
-        Check(v.Chains().Count==1&&chain.Links.Count==12&&chain.Stage==0&&chain.Links.All(l=>l.Level==0&&l.Title!=""&&l.Value!=""&&l.Figure!=""&&l.Cause!=""&&l.Advice!=""&&l.Action!=""),"Ruhige Kette");
+        Check(v.Chains().Count==2&&v.Chains()[0].Key=="drought"&&chain.Links.Count==12&&chain.Stage==0&&chain.Links.All(l=>l.Level==0&&l.Title!=""&&l.Value!=""&&l.Figure!=""&&l.Cause!=""&&l.Advice!=""&&l.Action!=""),"Ruhige Kette");
         Check(string.Join(",",chain.Links.Select(l=>l.Key))=="weather,store,evaporation,cost,stress,grade,yield,supply,price,mood,profit,relations","Reihenfolge der Glieder");
         Check(!v.WaterOffer(5).Ok&&!v.OrderWater(5).Ok&&v.DryHeadline()==""&&v.Scarcity("lettuce")==0&&v.Trust(2)==0&&v.Mood(3)=="ausgeglichen","Vorschau ohne Trockenheit");
         // Talbote, Möglichkeiten und Wasserbilanz lesen dieselbe Kette und legen ebenfalls nichts an.
@@ -78,7 +78,8 @@ public static class ChainTests
         const int rule=2;
         var a=Valley.Create(263);var b=Valley.Create(263);
         a.F.Money=b.F.Money=400;
-        Check(a.SetDryRule(rule).Ok&&b.SetDryRule(0).Ok,"Regel");
+        // Die Regel Dauerregen ist auf beiden Höfen aus: Der Regen am Ende soll hier nur die Trockenheit beenden.
+        Check(a.SetDryRule(rule).Ok&&b.SetDryRule(0).Ok&&a.SetWetRule(0).Ok&&b.SetWetRule(0).Ok,"Regel");
         var cells=Beds(a,5);
         Check(Beds(b,5).SequenceEqual(cells),"Vergleichshof");
         Cell watered=cells[0],thirsty=cells[1],deep=cells[2],quick=cells[3],spare=cells[4];
@@ -312,7 +313,7 @@ public static class ChainTests
     static YearStats Season(uint seed,int rule,int years,bool detail)
     {
         var v=Valley.Create(seed);
-        Check(v.SetDryRule(rule).Ok,"Regel");
+        Check(v.SetDryRule(rule).Ok&&v.SetWetRule(0).Ok,"Regel");
         var cells=Beds(v,14);
         string[] plan=["radish","lettuce","carrot","tomato","berry","lettuce","radish","carrot"];
         int[] cap=[0,18,30,45];

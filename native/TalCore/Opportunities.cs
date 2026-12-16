@@ -153,11 +153,11 @@ internal static class GuideCatalog
 
     // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.
     static Opportunity Chain(Valley v){
-        string headline=v.DryHeadline();
-        return new("chain",business,"Wirkungskette Trockenheit","Wetter, Wasser, Ernte, Markt und Kundschaft",
-            v.DryRule==0?"Die Regel „Trockenperioden“ ist aus. Das Hofbuch zeigt den Verlauf, er hat aber keine Folgen.":
+        string headline=v.ChainHeadline();
+        return new("chain",business,"Wirkungsketten","Wetter, Wasser, Ernte, Markt und Kundschaft",
+            v.DryRule==0&&v.WetRule==0?"Die Regeln „Trockenperioden“ und „Dauerregen“ sind aus. Das Hofbuch zeigt den Verlauf, er hat aber keine Folgen.":
             headline!=""?headline+". Das Hofbuch zeigt alle zwölf Glieder mit ihren heutigen Werten.":
-            "Zwölf Glieder von der Trockenperiode bis zu den Geschäftsbeziehungen. Zurzeit wirkt keine Trockenheit.",
+            "Je zwölf Glieder vom Wetter bis zu den Geschäftsbeziehungen. Zurzeit wirkt keine Trockenheit und keine Nässe.",
             "","Wirkungskette öffnen",Destination.Chain);
     }
 
