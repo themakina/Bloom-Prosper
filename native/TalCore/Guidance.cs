@@ -123,6 +123,7 @@ public sealed partial class Valley
         if(tomorrow&&F.Weather=="snow"&&F.Tiles.Any(t=>t.Crop!=""))
             Note("Schnee auf dem Hof. Prüfe Kälte und Standort deiner Kulturen.",BulletinKind.Warning,"nature");
         if(tomorrow&&CreditWarning() is {} credit)Note(credit,BulletinKind.Warning,"bank");
+        if(tomorrow&&ShowNotice() is {} show)Note(show,BulletinKind.Honour,"chronicle");
         if(S.Chronicle is {} annals){
             if(now.Pages>before.Pages&&annals.Years.Count>0)
                 Note($"Jahr {annals.Years[^1].Year} abgeschlossen · {PageText(annals.Years[^1])} Die Jahresseite steht in der Hofchronik.",BulletinKind.Honour,"chronicle");

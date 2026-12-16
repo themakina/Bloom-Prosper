@@ -65,3 +65,18 @@ tilgung_2|tilgung|250|3|Verlässlicher Schuldner|250 € Kredit an die Dorfkasse
 ausbau_1|ausbau|1|1|Erster Ausbau|Die erste eigene Anlage steht auf dem Hof.
 ausbau_2|ausbau|4|2|Hof mit Zukunft|Vier verschiedene Anlagen stehen auf dem Hof.
 ausbau_3|ausbau|8|5|Vollständiger Betrieb|Acht verschiedene Anlagen stehen auf dem Hof.
+schau_1|schau|1|1|Erste Medaille|Zum ersten Mal hat die Jury der Dorfschau eine Medaille vergeben.
+schau_2|schau|5|2|Bekannt auf der Dorfschau|Fünf Medaillen auf der Dorfschau gewonnen.
+schau_3|schau|15|3|Medaillensammlung|15 Medaillen auf der Dorfschau gewonnen.
+schau_4|schau|40|5|Stammgast der Jury|40 Medaillen auf der Dorfschau gewonnen.
+schau_5|schau|100|8|Hundert Medaillen|100 Medaillen auf der Dorfschau gewonnen.
+gold_1|gold|1|2|Erstes Gold|Die erste Goldmedaille der Dorfschau gewonnen.
+gold_2|gold|5|3|Goldene Hand|Fünf Goldmedaillen der Dorfschau gewonnen.
+gold_3|gold|15|5|Goldstandard|15 Goldmedaillen der Dorfschau gewonnen.
+gold_4|gold|40|8|Vierzigmal Gold|40 Goldmedaillen der Dorfschau gewonnen.
+klassen_1|klassen|2|2|Zwei Klassen vergoldet|In zwei Schauklassen je eine Goldmedaille gewonnen.
+klassen_2|klassen|4|4|Vielseitig prämiert|In vier Schauklassen je eine Goldmedaille gewonnen.
+klassen_3|klassen|7|8|Gold in jeder Klasse|In allen sieben Schauklassen eine Goldmedaille gewonnen.
+siegel_1|siegel|3|2|Drei Schausiegel|Drei Erzeugnisse tragen gleichzeitig ein gültiges Schausiegel.
+siegel_2|siegel|6|4|Prämiertes Sortiment|Sechs Erzeugnisse tragen gleichzeitig ein gültiges Schausiegel.
+siegel_3|siegel|12|7|Schaufenster des Tals|Zwölf Erzeugnisse tragen gleichzeitig ein gültiges Schausiegel.
