@@ -7,7 +7,7 @@ public enum StartStage { Bed, BedWork, Seed, SeedShop, SowWork, Water, WaterWork
     Expand, Buy, Pickup, PickupWork, Tomorrow }
 
 // Tool nennt das Werkzeug der Leiste, mit dem es weitergeht. Leer heißt warten.
-// Item nennt beim Einkauf die empfohlene Saat, Units die fehlenden Portionen oder die wartenden Stück.
+// Item nennt beim Einkauf die empfohlene Saat, Units die empfohlenen Portionen oder die wartenden Stück.
 public sealed record StartStep(StartStage Stage,string Tool,string Title,string Detail,int Site=0,string Item="",int Units=0)
 {
     public bool Waiting=>Tool=="";
@@ -36,6 +36,12 @@ public sealed partial class Valley
     // Günstigste Saat, die im Regal liegt. Auf einem neuen Hof sind das Radieschen.
     string? SeedOnOffer()=>Content.Goods.Keys.Where(k=>Content.Crop(k)&&OnDisplay(k)>0).OrderBy(k=>ShelfPrice(k,1)).ThenBy(k=>k,StringComparer.Ordinal).FirstOrDefault();
     int SpareSeed=>F.Seeds.Keys.Where(Content.Crop).Sum(k=>Math.Max(0,FreeSeed(k)));
+    // Empfohlen wird, was fehlt, höchstens aber, was am Regal liegt und die Kasse hergibt. So bleibt der Entwurf im Fachmarkt bezahlbar.
+    int Portions(string crop,int wanted){
+        int units=Math.Clamp(wanted,1,Math.Max(1,OnDisplay(crop)));
+        while(units>1&&ShelfPrice(crop,units)>F.Money)units--;
+        return units;
+    }
 
     public StartStep NextStep(){
         string name=Player.Name;
@@ -104,9 +110,9 @@ public sealed partial class Valley
         if(Waiting() is {} order)return order;
         if(growth&&!HasBought&&PendingPurchase==null&&SeedOnOffer() is {} crop&&F.Money>=ShelfPrice(crop,1)){
             if(Busy)return Working("Sobald die Arbeit fertig ist, geht es mit dem Einkauf weiter.");
-            int need=Math.Max(1,F.Tiles.Count-SpareSeed);
             return new(StartStage.Buy,"shop","Kaufe Saatgut nach",
-                $"Jede Aussaat braucht eine Portion je Beet. Öffne „Handel“ und klicke auf den Preis neben {Content.Goods[crop].Name}. {HowToBuy}",0,crop,need);
+                $"Jede Aussaat braucht eine Portion je Beet. Öffne „Handel“ und klicke auf den Preis neben {Content.Goods[crop].Name}. {HowToBuy}",0,crop,
+                Portions(crop,F.Tiles.Count-SpareSeed));
         }
         if(growing){
             if(Busy)return Working(AfterWork);
@@ -146,7 +152,7 @@ public sealed partial class Valley
         if(SeedOnOffer() is not {} crop||F.Money<ShelfPrice(crop,1))return null;
         return new(StartStage.SeedShop,"shop","Dir fehlt Saatgut",
             $"Das Saatgeschenk ist für heute abgeholt. Öffne „Handel“ und klicke auf den Preis neben {Content.Goods[crop].Name}. {HowToBuy}",
-            empty.Id,crop,Math.Max(1,F.Tiles.Count(t=>t.Crop=="")-SpareSeed));
+            empty.Id,crop,Portions(crop,F.Tiles.Count(t=>t.Crop=="")-SpareSeed));
     }
 
     // Nächste freie Stelle im 2-m-Raster, die vom Haus aus erreichbar ist. Nur für die Vorschau des ersten Beets.
@@ -169,6 +175,8 @@ public sealed partial class Valley
         BulletinKind.Harvest when n.Path=="harvest"=>F.Tiles.Any(t=>t.Ready&&!Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool=="harvest")),
         BulletinKind.Supply when n.Path=="water"=>F.Tiles.Any(t=>Thirsty(t)&&!Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool=="water")),
         BulletinKind.Market when n.Path=="stock"=>S.Lots.Any(l=>l.Until==F.Day),
+        // Die Ankündigung der Dorfschau spricht von heute und morgen.
+        BulletinKind.Honour when n.Text.StartsWith("Dorfschau · Heute ist ")||n.Text.StartsWith("Dorfschau · Morgen ist ")=>n.Day==F.Day,
         _=>true
     };
 }

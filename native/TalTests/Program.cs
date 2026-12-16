@@ -2,7 +2,7 @@ using Tal;
 if(args.Contains("--regen")){GardenAdviceTests.Run().GetAwaiter().GetResult();return;}
 if(args is ["--summer-garden",var sourceGarden,var targetGarden]){ShowGarden.Extend(sourceGarden,targetGarden);return;}
 if(args is ["--local-model",var modelName,var port]){ReasoningTests.External(modelName,int.Parse(port)).GetAwaiter().GetResult();return;}
-if(args is ["--real-model",var realName,var realPort,..var realRest]){RealModelTests.Run(realName,int.Parse(realPort),realRest.Length>0?int.Parse(realRest[0]):3).GetAwaiter().GetResult();return;}
+if(args is ["--real-model",var realName,var realPort,..var realRest]){RealModelTests.Run(realName,int.Parse(realPort),realRest.Length>0?int.Parse(realRest[0]):3,realRest is [_,"kurz"]).GetAwaiter().GetResult();return;}
 if(args.Contains("--mind")){IntelligenceTests.Run();WorldMindTests.Run();ReasoningTests.Run().GetAwaiter().GetResult();WorldDecisionTests.Run().GetAwaiter().GetResult();return;}
 if(args.Contains("--habitat")){HabitatTests.Run();return;}
 if(args is ["--habitat-years",var horizon]){HabitatTests.Years(int.Parse(horizon));return;}
@@ -16,6 +16,7 @@ if(args.Contains("--morning")){MorningTests.Run();return;}
 if(args.Contains("--workforce")){WorkforceTests.Run();return;}
 if(args.Contains("--centre")){HallTests.Run();return;}
 if(args.Contains("--chronicle")){ChronicleTests.Run();return;}
+if(args.Contains("--show")){ShowTests.Run();return;}
 if(args.Contains("--market-run")){ProvisionTests.Run();return;}
 if(args.Contains("--quality")){PrecisionTests.Run();FinanceTests.Run();LogisticsTests.LotChecks();GuideTests.Run();WaterBookTests.Run();TrialTests.Run();ProvisionTests.Run();HallTests.Run();return;}
 if(args.Contains("--logistics")){LogisticsTests.Run();return;}
@@ -96,5 +97,6 @@ DispatchTests.Run();
 RouteTrials.Run();
 FishingTests.Run();
 ChronicleTests.Run();
+ShowTests.Run();
 WorldActionTests.Run();
 SoundTests.Run();

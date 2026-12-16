@@ -29,14 +29,16 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
             'Morgenvergleich':'Kurzer Paarvergleich unter '+PLATFORM,
             'Mobilspiel':'Detailprobe und Spielende mit Vulkan Mobile unter Windows',
             'Code':'Quellstelle, gesonderter Test offen'}
-# Farm chronicle, distinctions, reputation and regular customers keep their own log with a full core and client run.
-LOG.update(Chronikkern='Chronik-Linux',Chronikspiel='Chronik-Linux')
+# Farm chronicle, distinctions, reputation, regular customers and the village show share one log with a
+# full core and client run. It was written anew with the village show, because the show adds honours,
+# a record and a part of every bid. Chronik-Linux.txt stays as the record of the earlier code.
+LOG.update(Chronikkern='Dorfschau-Linux',Chronikspiel='Dorfschau-Linux')
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
-EVIDENCE.update(Chronikkern='Hofchronik im Linux-Kern',Chronikspiel='Linux-Client ohne Bildausgabe')
+EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Kernlauf',Chronikspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Guided first sale and the farm build-up after it: the full core run, the full client run and all
 # help destinations share their own Linux log. It was written anew with the build-up.
-# Einstieg-Linux.txt stays as the record of the earlier code.
-LOG.update(Einstiegkern='Hofaufbau-Linux',Einstiegspiel='Hofaufbau-Linux')
+# Einstieg-Linux.txt and Hofaufbau-Linux.txt stay as the records of the earlier code.
+LOG.update(Einstiegkern='Kaufmenge-Linux',Einstiegspiel='Kaufmenge-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
 EVIDENCE.update(Einstiegkern='Einstieg und Hofaufbau im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
 # Cause-effect chain drought: the complete core and client runs share their own Linux log.
@@ -103,6 +105,15 @@ EVIDENCE.update(Lieferkern='Lieferkette im vollständigen Linux-Kernlauf',Liefer
 LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
 PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel')
 EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
+# Staff: contracts, shifts, wages and the work employees take on have their own complete Linux run.
+LOG.update(Personalkern='Personal-Linux',Personalspiel='Personal-Linux')
+PROBE_TYPES.update(Personalkern='Kern',Personalspiel='Spiel')
+EVIDENCE.update(Personalkern='Personal im vollständigen Linux-Kernlauf',Personalspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# Bloom Intelligence: the complete Linux runs with scripted answers and the runs against real local language models keep separate logs.
+LOG.update(KIkern='KI-Linux', KIspiel='KI-Linux', Modellkern='Sprachmodell-Linux', Modellspiel='Sprachmodell-Linux')
+PROBE_TYPES.update(KIkern='Kern', KIspiel='Spiel', Modellkern='Kern', Modellspiel='Spiel')
+EVIDENCE.update(KIkern='Vollständiger Linux-Kernlauf', KIspiel='Vollständiger Linux-Client ohne Bildausgabe',
+                Modellkern='Echtes Sprachmodell im Linux-Kern', Modellspiel='Linux-Client mit echtem Sprachmodell')
 
 def proof_map(root, text, strict=False):
     result={}

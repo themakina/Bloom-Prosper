@@ -56,7 +56,9 @@ if (!$Server) {
 $layers=switch($Betrieb) { CPU { 0 } Hybrid { $Schichten } GPU { 999 } }
 Write-Host "Bloom Intelligence: $name auf 127.0.0.1 Port $Port. Schliessen mit Strg+C."
 try {
-    & $Server --host 127.0.0.1 --port $Port --alias $name --model $model --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers $layers --no-webui --jinja --reasoning off
+    # Without --cache-ram 0 the server keeps every request in a prompt cache of up to 8 GiB of host memory.
+    # The game sends short, differing requests, so the cache only costs memory until the game's reserve blocks them.
+    & $Server --host 127.0.0.1 --port $Port --alias $name --model $model --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers $layers --no-webui --jinja --reasoning off --cache-ram 0
     if ($LASTEXITCODE -ne 0) { throw "Der Modelldienst wurde mit Fehler $LASTEXITCODE beendet." }
 } finally {
     if ($bin) { [IO.Directory]::Delete($bin,$true) }

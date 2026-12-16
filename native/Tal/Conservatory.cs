@@ -312,13 +312,18 @@ public partial class WorldView
             reserve+=worker.ReserveChange;
             well+=worker.WellChange;
         }
+        foreach(var figure in crew.Values){
+            if(!figure.Visible)continue;
+            reserve+=figure.ReserveChange;
+            well+=figure.WellChange;
+        }
         Level(gauge,reserve/water.TankCapacity);
         Level(wellGauge,well/water.WellCapacity);
         if(paused)return;
         foreach(var (id,(door,vent)) in panes){
             vent.Update(v);
             bool attend=false,inside=false;
-            foreach(var person in v.S.People){
+            foreach(var person in v.S.People.Concat(CrewBodies(v))){
                 if(person.Jobs.Count==0||person.Jobs[0].Id!=id)continue;
                 var threshold=Grid(v.By(id)!.Door);
                 if(Locate(person).DistanceSquaredTo(threshold)<4.84f)attend=true;

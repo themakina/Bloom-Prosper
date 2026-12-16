@@ -114,7 +114,7 @@ internal static class GuideCatalog
             "Beurteile die Entwicklung deines Betriebs über mehrere Tage.","","Zeitraum wählen",Destination.ShowHistory);
         var fame=v.Standing();
         yield return new("chronicle",business,"Hofchronik und Ansehen","Auszeichnungen, Jahresseiten und Stammkunden",
-            $"Ansehen {fame.Points} · {fame.Title}. {fame.Honours} von {fame.Total} Auszeichnungen eingetragen. Jede Auszeichnung steht einmal mit Tag und Beleg in der Chronik. Es gibt keine Pflichtaufgaben.",
+            $"Ansehen {fame.Points} · {fame.Title}. {fame.Honours} von {fame.Total} Auszeichnungen eingetragen. Jede Auszeichnung steht einmal mit Tag und Beleg in der Chronik. Es gibt keine Pflichtaufgaben. {v.ShowDate()}",
             "","Hofchronik öffnen",Destination.ShowChronicle);
         var week=v.Earnings(7);
         yield return new("enterprise",business,"Betriebsrechnung","Deckungsbeitrag, Ergebnis und Bilanz",
@@ -224,7 +224,7 @@ internal static class GuideCatalog
         return new("crew",business,"Personal einstellen","Angestellte für Pflege und Ernte",
             n==0?$"{Applicant.All.Count} Bewerbungen liegen vor. Aushilfen buchst du schichtweise, feste Verträge laufen nach Wochenplan. Der Lohn wird beim Schichtbeginn gebucht.":
             $"{n} von {Valley.CrewLimit} Stellen besetzt. Heute {Euro.Show(v.WagesToday)} Lohn gebucht. {v.OpenStaffTasks().Count(t=>t.Holder=="")} Hofarbeiten sind offen.",
-            "Personalverwaltung in Entwicklung.","Hofatlas ansehen",Destination.Atlas,Planned:true);
+            "","Personal öffnen",Destination.Staff);
     }
 
     static Site? Owned(Valley v,string plan)=>v.S.Sites.Find(x=>x.Kind==plan&&x.Owner==0);

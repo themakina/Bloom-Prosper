@@ -146,7 +146,13 @@ BP-024.01	Arbeitsfolge ändern	priority	Arbeitsplanung	Indirekter Bezug	–
 BP-024.02	Morgenrunde planen	priority	Arbeitsplanung	Indirekter Bezug	–
 BP-024.03	Rücklage und Pflegeprofil	priority	Arbeitsplanung	Indirekter Bezug	–
 BP-024.04	Pflegeauftrag bestätigen und fortsetzen	priority	Arbeitsplanung	Indirekter Bezug	–
-BP-025.01	Personal qualifizieren und Schichten planen	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.01	Personal einstellen, Verträge und Schichten	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.02	Hofarbeiten selbstständig übernehmen und zuteilen	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.03	Qualifikation, Fortbildung und Spezialisierung	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.04	Lohn, Lohnbuch und Vertragsende	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.05	Motivation, Zufriedenheit, Krankheit und Urlaub	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.06	Stallarbeit durch Angestellte	workforce	Bloom Workforce	Geplant	–
+BP-025.07	Verkauf, Transport und Aussaat durch Angestellte	workforce	Bloom Workforce	Geplant	–
 BP-031.01	Pflanzmuster auswählen	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.02	Saatpackungen kalkulieren	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.03	Wurzelraum und Nachbarkulturen	botany	Bloom Botany	Indirekter Bezug	–
@@ -254,8 +260,9 @@ BP-091.05	Hofrat wählt den wichtigsten Hinweis	advisor	Bloom Advisor	Aktion mit
 BP-094.01	Auszeichnungen mit Tag und Beleg	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.02	Ansehen und Ränge	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.03	Stammkunden und Treueaufschlag	relations	Bloom Social	Kein Modellauftrag	–
-BP-094.04	Wettbewerbe der Dorfschau	relations	Bloom Social	Geplant	–
+BP-094.04	Wettbewerbe der Dorfschau	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.05	Spezialisierung des Betriebs	relations	Bloom Social	Geplant	–
+BP-094.06	Schausiegel für prämierte Ware	relations	Bloom Social	Kein Modellauftrag	–
 BP-100.01	Schärfe und Kamerabewegung	interaction	Bedienung	Kein Modellauftrag	–
 BP-101.01	Oberflächenbibliothek	experience	Bloom Experience	Kein Modellauftrag	–
 BP-101.02	Gras, Blüten und Bodenkontakt	experience	Bloom Experience	Kein Modellauftrag	–

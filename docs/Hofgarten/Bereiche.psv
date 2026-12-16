@@ -70,7 +70,7 @@
 037|Clienttest|native/Tal|BotanyChecks
 014|Clienttest|native/Tal|BuildingChecks
 100|Clienttest|native/Tal|CameraChecks
-090 094|Clienttest|native/Tal|ChronicleChecks
+090 094|Clienttest|native/Tal|ChronicleChecks ShowChecks
 038 032|Clienttest|native/Tal|BreedingChecks
 139|Clienttest|native/Tal|ContentChecks
 013|Clienttest|native/Tal|EarthChecks
@@ -93,7 +93,7 @@
 017|Kern|native/TalCore|Blueprints
 072 007|Kern|native/TalCore|Buyback Financing
 065 066|Kern|native/TalCore|BuyerChoice SalesRoutes
-090 094|Kern|native/TalCore|Chronicle Ehrungen.psv
+090 094|Kern|native/TalCore|Chronicle Ehrungen.psv VillageShow
 068 044|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
 014|Kern|native/TalCore|Doorway Footprint
@@ -136,7 +136,7 @@
 033|Kern|native/TalCore|Zone
 014|Kerntest|native/TalTests|BearingTests
 035 036|Kerntest|native/TalTests|BotanyTests
-090 094 111|Kerntest|native/TalTests|ChronicleTests
+090 094 111|Kerntest|native/TalTests|ChronicleTests ShowTests
 004|Kerntest|native/TalTests|ClockTests
 114|Kerntest|native/TalTests|ContentTests
 111|Kerntest|native/TalTests|ContinuityTests MigrationTests
@@ -215,6 +215,7 @@
 080 083 086|Client|native/Tal|ValleyPulse
 085 132|Clienttest|native/Tal|MindChecks
 080 083 091|Clienttest|native/Tal|MindDeskChecks
+081 080 083 091|Clienttest|native/Tal|MindLiveChecks
 082 080 081 083 084 085|Kerntest|native/TalTests|IntelligenceTests ReasoningTests WorldMindTests
 080 081 083 086 091|Kerntest|native/TalTests|WorldDecisionTests RealModelTests
 101|Kerntest|native/TalTests|ShowGarden
@@ -248,6 +249,8 @@
 134 021|Clienttest|native/Tal|WorldChecks
 025 024 057 064|Kern|native/TalCore|CrewWork Workforce Roster Personal.psv
 025 024 064|Kerntest|native/TalTests|WorkforceTests
+025 024 057 137|Client|native/Tal|StaffWindow CrewView
+025 024 136|Clienttest|native/Tal|StaffChecks
 038 032 060|Kern|native/TalCore|Breeding
 038 032 089|Kerntest|native/TalTests|BreedingTests
 042 089|Client|native/Tal|WellSupply
