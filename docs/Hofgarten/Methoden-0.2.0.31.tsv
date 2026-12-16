@@ -450,8 +450,6 @@ neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.BedSpot()	74	–	BP-136 BP-13
 neu	–	–	native/TalCore/FirstSale.cs	Tal.Valley.StillCurrent(Bulletin)	88	–	BP-136 BP-137	Fachvergleich offen
 geändert	native/TalCore/Freight.cs	Tal.Valley.DoorPremium(int,string)	native/TalCore/Freight.cs	Tal.Valley.DoorPremium(int,string)	47	–	BP-064	Fachvergleich offen
 geändert	native/TalCore/Guidance.cs	Tal.Guidance.Valid(int)	native/TalCore/Guidance.cs	Tal.Guidance.Valid(int)	21	–	BP-137	Fachvergleich offen
-nicht zugeordnet	native/TalCore/Guidance.cs	Tal.Valley.AddNotice(string,BulletinKind,int,string)	–	–	57	–	BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/Guidance.cs	Tal.Valley.AddNotice(string,BulletinKind,int,string,bool)	59	–	BP-137	Fachvergleich offen
 nicht zugeordnet	native/TalCore/Guidance.cs	Tal.Valley.Milestones.ctor(HashSet < string >,int,int,int,int)	–	–	77	–	BP-137	Fachvergleich offen
 neu	–	–	native/TalCore/Guidance.cs	Tal.Valley.Milestones.ctor(HashSet < string >,int,int,int,int,int,int)	79	–	BP-137	Fachvergleich offen
 geändert	native/TalCore/Guidance.cs	Tal.Valley.MilestoneState()	native/TalCore/Guidance.cs	Tal.Valley.MilestoneState()	82	–	BP-137	Fachvergleich offen
@@ -589,4 +587,5 @@ Verschiebung	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int)
 Überarbeitet	native/Tal/Planner.cs	Tal.Hud.BedLabel(Vector2)	native/Tal/ObjectCard.cs	Tal.Hud.BeginReading(Site,float)	16	–	BP-105 BP-106 BP-130 BP-134	Die schwebende Karte ordnet Titel, Zustand und Prüfen dem ausgewählten Objekt zu und weicht der Navigation aus.
 Überarbeitet	native/Tal/PlantForms.cs	Tal.Crops.Geometry.TomatoTruss(V,float,float,int,int)	native/Tal/PlantForms.cs	Tal.Crops.Geometry.TomatoTruss(V,float,float,int,int,bool)	176	–	BP-032 BP-031 BP-035 BP-101	Tomaten unter Glas folgen dem eigenen Stab und verteilen die Fruchtstände entlang des Leittriebs. Der Modellschlüssel unterscheidet den Standort.
 Überarbeitet	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Roost.ctor(Transform3D,bool,float,int)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Roost.ctor(Transform3D,bool,float,int,bool)	25	–	BP-103 BP-101	Der Sitzplatz speichert zusätzlich die Lage auf dem First. Die Füße werden auf der Deckung geprüft.
+Überarbeitet	native/TalCore/Guidance.cs	Tal.Valley.AddNotice(string,BulletinKind,int,string)	native/TalCore/Guidance.cs	Tal.Valley.AddNotice(string,BulletinKind,int,string,bool)	59	–	BP-137	Eigene Rückmeldungen lassen sich als gelesen eintragen. Ohne den neuen Schalter bleibt ein Eintrag wie bisher ungelesen.
 Überarbeitet	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Shelter(Cell,Wind,int)	native/TalCore/Airflow.cs	Tal.ClimateGrid.Shelter(Cell,Wind,int,float)	177	–	BP-032 BP-103 BP-106	Der Windschutz gehört nun zum örtlichen Windfeld. Die zusätzliche Höhe bestimmt, bis wohin ein Hindernis schützt. Ohne Angabe gilt wie bisher die Höhe niedriger Pflanzen.
