@@ -101,15 +101,16 @@ public partial class Hud
             if(markStop!=stop.Goal){
                 View.Centre.Mark(V.Hall,stop.Goal,next);markStop=stop.Goal;
             }
-            T(App.Paused?"Pausiert   ·   oben mit 1× fortsetzen":atTill?"Zur Kasse":"Als Nächstes",Left,287,Span,17,Green);
-            T(atTill?"An der Kasse selbst bezahlen":$"{stop.Units} × {next}",Left,322,Span,21,Ink,false,true);
+            int place=atTill?V.TillPlace(0):-1;
+            T(App.Paused?"Pausiert   ·   oben mit 1× fortsetzen":place>0?"In der Schlange":atTill?"Zur Kasse":"Als Nächstes",Left,287,Span,17,Green);
+            T(place>0?$"Platz {place+1} an der Kasse":atTill?"An der Kasse selbst bezahlen":$"{stop.Units} × {next}",Left,322,Span,21,Ink,false,true);
             T($"{V.Cart!.Lines.Sum(l=>l.Units)} Stück im Wagen   ·   noch {jobs.Count-1} Regale",Left,359,Span,16,Ink);
             if(!atTill){
                 var bay=V.Hall.Bay(stop.K);
                 T($"Gang {bay.Run+1:00}   ·   Platz {bay.Position+1}   ·   {V.OnShelf(stop.K)} im Regal",Left,397,Span,16,Green);
                 Meter(Left,421,Span,Math.Clamp(V.Player.Work/Valley.Length(stop),0,1),Green);
             }
-            Hint("Noch nichts bezahlt. Bei einem Stopp bleibt die bereits eingepackte Ware im Wagen.",Left,461,Span,Fade,16,19);
+            Hint(place>0?TillLineNote():"Noch nichts bezahlt. Bei einem Stopp bleibt die bereits eingepackte Ware im Wagen.",Left,461,Span,Fade,16,19);
             Button(Left,538,Span,39,"Zum nächsten Ziel",()=>View.ShelfView(stop.Goal),size:16);
             Button(Left,588,Span,41,"Rundgang stoppen",()=>{
                 V.Cancel();App.Act(Result.Yes("Gestoppt. Deine Waren bleiben im Wagen."));routeCache=null;
