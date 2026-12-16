@@ -271,4 +271,5 @@ windkern31|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Windkern|OK ORTSWIND
 windkarte31|Tal/NatureInspector.cs|Tal/PremiumChecks.cs|Windkarte|OK WINDKARTE ·|PremiumChecks
 saison31|TalCore/Provision.cs|TalTests/HallTests.cs|Marktkern|OK SAISONSORTIMENT ·|SeasonalRange
 dorfkauf31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Marktkern|OK DORFEINKAUF ·|VillageShoppers
+dorfalltag31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Marktkern|OK DORFALLTAG ·|VillageDays
 saison3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Marktspiel|OK SAISON 3D ·|HallChecks

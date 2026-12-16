@@ -354,7 +354,7 @@ native/TalCore/Terrain.cs	Kern	BP-013	23	–
 native/TalCore/Trials.cs	Kern	BP-039	23	–
 native/TalCore/Valley.cs	Kern	BP-003 BP-010 BP-014	104	–
 native/TalCore/ValleyStore.cs	Kern	BP-111 BP-110	29	–
-native/TalCore/VillageShoppers.cs	Kern	BP-065 BP-062	6	–
+native/TalCore/VillageShoppers.cs	Kern	BP-065 BP-062	7	–
 native/TalCore/Walkthrough.cs	Kern	BP-136 BP-138	49	–
 native/TalCore/WaterQuality.cs	Kern	BP-043 BP-042	36	–
 native/TalCore/WaterWorks.cs	Kern	BP-043 BP-042	19	–
@@ -388,7 +388,7 @@ native/TalTests/GardenTrials.cs	Kerntest	BP-040	6	–
 native/TalTests/GardenYears.cs	Kerntest	BP-117	3	–
 native/TalTests/GuideTests.cs	Kerntest	BP-137	7	–
 native/TalTests/HabitatTests.cs	Kerntest	BP-034 BP-103 BP-106	11	–
-native/TalTests/HallTests.cs	Kerntest	BP-065 BP-062 BP-111	25	–
+native/TalTests/HallTests.cs	Kerntest	BP-065 BP-062 BP-111	27	–
 native/TalTests/HaulTests.cs	Kerntest	BP-060 BP-061	12	–
 native/TalTests/IntegrityTests.cs	Kerntest	BP-110	6	–
 native/TalTests/IntelligenceTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	6	–
