@@ -1,0 +1,9 @@
+16.12.2026 · 7b8cbb7 · Debug-Client · GL Compatibility · --tal-premium · vor dem zusätzlichen Gießvergleich
+OK HOFANSICHT · (1920, 1080) · Fläche (1600, 900) · 403 Ziele · Pflanzenrat, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden
+OK HOFANSICHT · (2560, 1440) · Fläche (1600, 900) · 403 Ziele · Pflanzenrat, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden
+OK HOFANSICHT · (3440, 1440) · Fläche (2150, 900) · 403 Ziele · Pflanzenrat, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden
+OK HOFANSICHT · (3840, 2160) · Fläche (1600, 900) · 403 Ziele · Pflanzenrat, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden
+
+Windows x64 · 16.12.2026 · 770a043 · entpackte EXE · mit Gießvergleich
+OK HOFANSICHT · (3440, 1440) · Fläche (2150, 900) · 404 Ziele · Pflanzenrat, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden
+Interne Sichtkontrolle der Hofansicht im Schaugarten und auf dem neuen Hof bei 1672 × 941. Keine pixelgenaue Abnahme des Zielbildes.

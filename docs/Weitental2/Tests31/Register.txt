@@ -1,0 +1,7 @@
+OK Register · 2226 Original-IDs · 124 Themen · 47 Statusabweichungen · 12 Fehlerfälle erkannt
+OK Beziehungen · 342 Vorbezüge, 14 Wechsel, 1884 neue Zuordnungen, 30 UI-Abschnitte, 7 Fehlerfälle erkannt
+OK Archivschutz · 25 Negativproben für Inhalte, Zeit, Standorte, Darstellung, Referenz, Datenänderung und Codeübernahme
+OK Qualität · 30 technische und 41 grafische Abschnitte · 3 Fehlerfälle
+OK Fachaudit · 169 Teilfunktionen · 13 Prüfdimensionen · 187 Textgruppen · 20 Gegenproben
+OK KI-REGISTER · 293 Einzelzuordnungen, neue BP, Dubletten und unbekannte Aktionen geprüft
+OK Veröffentlichung · 0.2.0.30 · Zuordnung und drei Gegenproben

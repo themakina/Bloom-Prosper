@@ -1,0 +1,65 @@
+Windows x64 · 16.12.2026 · 770a043 · entpackte EXE · --tal-bench --tal-regen · Ultra+
+Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 617.14 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060 Laptop GPU
+OK GIESSSTRAHL · 0,25 / 5,75 l · 40 / 119 Tropfen · Radius 0,15 / 0,57 m · beide abgebrochen
+OK GIESSBRAUSE · 17 Bohrungen am bewegten Brausekopf, Emaille, Stahl und Messing
+OK KANNENVOLUMEN · 80 Füllstände mit Neigung und Seitwärtsbewegung, Abweichung unter 0,1 Prozentpunkten
+OK REGENRINNE · zwei Ausläufe in 24 Drehungen, Pause, Nachlauf und Versiegen
+OK DACHFLÜGEL · Standorttemperatur, Sonnenhöhe, Niederschlag und zwölf Scherenstellungen
+OK REGENDACH · 24 Drehungen, First und beide Traufen, freier Vorplatz
+OK GLASBLICK · Beetbreite 144,6 px, freie Strahlen zum Boden 61/81 und zum Laub 72/81 durch den Baukörper
+OK PFLASTERRELIEF · versetzte Steinreihen, sechs bündige Randpunkte und Kies am Wegrand
+OK WIESENSAUM · 890 Gruppen aus Mohn, Margeriten und Salbei, 6 Grasformen, 1674 verwurzelte Büschel, stabil beim Gießen
+OK SOCKEL · Stufe und Fundament am gedrehten Gewächshaus, Auslauf, Versetzen und Entfernen
+OK NAHSICHT · Tomate unter Glas, drei Freilandkulturen, freie Sicht und wiederhergestellte Tür
+OK MESSPUNKT · Direkte Untersuchung aus der Startkamera ohne Auftrag
+OK REIFE · Kopfsalat, Tomaten und Kürbis erntereif im Sichtfeld der Startkamera
+OK GARTENTERRASSE · 12 Varianten, Fußabdruck, Zugang, Materialteilung, Abbau, Bauen, Preis und Ladeprobe
+OK BEETSTAND · 7 Kulturen im Schaugarten mit gespeichertem Hof verglichen, Bodenhöhe im Freiland
+OK FRUCHTLAST · Ansatz und tatsächliche Ertragsminderung am Tomatenbeet
+OK GLASHAUS · Tür am Arbeitsziel, Pause und Rücklauf, halbvolle und leere Pegelsäule
+OK MENGENVORSCHAU · 700 ml im Fragetext, Doppeldeutigkeit gesperrt, manuell auf 1,2 l geändert
+OK BEETGESPRÄCH · Texteingabe, Themenwechsel, Dezimalkomma und ungültige Dosis
+OK TRITTSPUREN · 14 Bodenkontakte auf dem Weg zum Gewächshaus, unverändert in Pause
+OK RÜCKWEG · Spritzhöhe, trockene Türschwelle und nasse Erde auch nach Laden ohne sichtbaren Strahl
+OK ARBEITSSPUREN · Abbruch, Bodenkontakt, Laden und Kleiderwechsel am Morgen
+OK GIESSFLECK · unter Glas nach Laden, mit der Hofzeit abgetrocknet, Vorrat und Feuchte erhalten
+OK VERSICKERN · Strahlkontakt, Teilmenge, Pause, Abbruch, Laden und Einziehen am selben Boden
+OK PFLANZENRAT · Standort, Offline-Auswahl, Menge, Abbruch, Bestätigung und Nässe
+OK REGENMORGEN · Wiese 75 %, Glas 25 → 60 %, 3,5 l einmalig, Zoom, Tür, Auftreffpunkt, Abbruch, Laden und Aufrichtung
+OK PFLEGEWAHL · bei feuchter Tomate Jäten statt Gießen, einzeln bestätigt und abgebrochen
+OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung
+OK PH-MODELLE · sieben Modelle, 13 Teile, Maßstab, drei Karten pro Modell, 363 Farne
+OK MATERIALKATALOG · 30 Textursätze, sieben Modelle, drei Himmelskarten und kontextabhängige Auswahl
+OK BEETRAND · offene Innenkanten, Versatz und Drehung innerhalb der Beetfläche
+OK BLATTLICHT · 2K Blattfotos auf gebogenen Flächen, freie und verdeckte Blattseiten
+OK BLATTADERN · vier verzweigte Blattreliefs mit Mittelrippe, Seitenadern und Mipmaps
+OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu
+OK OBERFLÄCHEN · 30 Sätze · 124 eindeutige 1K/2K/4K-Texturen mit Farbe, Normalen und Rauheit
+OK BOTANIK · 20 Blender-Formen · zwei Indexstufen mit Fruchtansatz, Auflage und Mittelrippe
+OK BLATTFALTEN · Kopfsalat und Kürbis, Blattrelief beider Wuchsstufen und gerippte Frucht
+OK STABTOMATE · Dachabstand, Fruchtstiele unter Glas, unverrückte Stützen, Jutebindung und freie Rispen
+OK FRUCHTSTIELE · Kelch, Frucht und Stiel von Tomate und Erdbeere in 16 Nah- und Fernpaaren
+OK WURZELGEMÜSE · Möhrenfiedern, Radieschenrosetten und Bodenschluss in vier Varianten
+OK FRUCHTAUFLAGE · Kürbisse in vier Beetformen und je 13 Winkeln an der Furche
+OK WURZELPUNKTE · acht Kulturen, 32 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss
+OK BEETVARIANTEN · 72 Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle
+OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife
+OK HOFWECHSEL · altes Bodenmaterial freigegeben, neue Bodenmaske aktiv
+OK ABENDPLATZ · vier Vorschauobjekte unter gemeinsamer Preisgrenze mit freiem Zugang
+OK BAUALTER · Bestand, Neubau, Tageswechsel, Versetzen und Prüfung des Bautages
+OK SITZPLATZ · drei geprüfte 3D-Entwürfe, Preisgrenze, Lagewechsel, Abbruch, Bau und Laden
+OK FREILAND · Gießstrahl und nasse Erde auf dem eigenen Hof
+OK FOLGEWEG · nach jedem Schritt neu geprüft, selbst umsortiert, abgebrochen, fortgesetzt und geladen
+OK UMFÜLLEN · Tragen, Auslauf, beide Griffe, Rücklauf, Pegel, Abbruch, Aufbereitung und Laden · Versatz 2,0 mm
+OK ABHOLUNG · Schicht an der Rampe, Ware verschwindet beim Verladen, Spielstand und Hoflager
+OK LIEFERMORGEN · Ernte und Dorfanfrage, Wegvergleich, Verkauf, vom Hof zur nächsten Pflege und Ausblenden
+OK BAUVERGLEICH · sechs Baustellen, Vorrang auf Seite zwei, gemeinsame Rücklage, Entwurf verworfen
+OK HEUTE · maximal drei Schritte, Wegpriorität, umsortiert und einzeln gestartet
+Unloading: Finished disposing tracked instances.
+
+--tal-reaktion · Mittel
+OK RESERVE · Kein Modellaufruf ohne freien Speicher, Gießen bleibt manuell verfügbar
+OK BEDIENUNG · 197 dargestellte Bilder während der Zeitgrenze, lokale Prüfantwort, Abbruch, ungültige und verspätete Auswahl
+OK EINGABE · 10 synthetische Klicks, Median bis Rückkehr 0,96 ms, bis FramePostDraw 9,10 ms, Maximum 54,80 ms
+Ab Viewport.PushInput bis zur Bildausgabe der Engine. Eingabegerät und Anzeige sind nicht erfasst.

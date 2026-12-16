@@ -4,6 +4,15 @@
 
 [Sommergarten](#02029--sommermorgen-im-schaugarten) · [Preisgespräche](#02028--preise-verhandeln-und-den-tag-planen) · [Pflanzengesundheit](#02027--lebendige-gärten) · [Alle Downloads](https://github.com/themakina/Bloom-Prosper/releases)
 
+## 0.2.0.31 · Hofansicht und Gartenlicht
+
+**In Entwicklung** auf main · [Prüfnachweise](docs/Weitental2/Tests31)
+
+- Auf jedem freien Wiesenmeter wächst jetzt eine kurze Grasnarbe. Mähen, Tritte und ablaufendes Wasser verändern die Halme. Kleinere Grafikstufen vereinfachen die Triebe.
+- Tomaten, Kopfsalat und Kürbisse tragen neue Blatt- und Fruchtformen aus Blender. An den Wegen, am Hühnerhaus und unter Glas sind Feuchtigkeit und Sonnenlicht besser zu erkennen.
+- Die Hofansicht zeigt Vorräte, Zeit, Karte und Werkzeuge am Rand. **Prüfen** öffnet den Pflanzenrat. Die Ebenen liegen unter **Karte**, die Rasenpflege unter **Mehr**.
+- Im Pflanzenbuch, Hofatlas und Fachmarkt lassen sich Produkte drehen, vergrößern, merken und vergleichen. Neue Hinweise können direkt zum passenden Ziel führen.
+
 ## 0.2.0.30 · Vom ersten Blatt zur Frucht
 
 [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) · [Spielanleitung](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.30/WEITENTAL.md) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.30/docs/Weitental2/TESTING.md)

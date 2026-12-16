@@ -12,6 +12,8 @@ Die [Vorlage für die Bedienoberfläche](docs/vision/Bloom-Prosper-Premium-UI-Ta
 
 Für die Überschriften verwendet der 3D-Client ab 0.2.0.31 die variable [Fraunces von Undercase Type](https://github.com/google/fonts/tree/main/ofl/fraunces). `native/Tal/Art/Fraunces.ttf` ist die unveränderte aufrechte Schriftdatei mit vier Achsen, SHA-256 `177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb`. `Botanical.Heading` stellt den Schnitt lokal ein. Die [Lizenz](native/Licenses/Fraunces-Lizenz.txt) liegt dem Windows-Paket bei. `LineArt.cs` enthält die selbst gezeichneten, im Spiel gerasterten SVG-Pfade.
 
+Die 20 [Gartenformen](native/Tools/Blender/Gartenformen.blend) entstanden für Bloom & Prosper in Blender 4.5 LTS. Das [Erzeugungsskript](native/Tools/Blender/pflanzen.py) schreibt die bearbeitbare Vorlage und die [Formbibliothek](native/Tal/Art/Gartenformen.bpm) gemeinsam. Vor einem erneuten Lauf Änderungen an den Käfigen sichern. Das Spiel bindet nur die Bibliothek mit den beiden Indexstufen ein. Die Nutzpflanzen behalten ihre individuellen Wurzeln, Stiele, Blattgelenke und Reifezustände.
+
 ## Frühere Gestaltungsentscheidungen
 
 [Kälteanlage und Komposter](docs/Weitental2/FRISCHE.md) entstehen aus bezahlten Einbauten. Am Schuppen folgen Zelle und Dach dem Gebäude. Der Rotor braucht aktiven Betrieb. Am Haus den Sammel- und Reifezustand zeigen. Keine zusätzlichen verkäuflichen Waren durch Dekoration. Aus der Nähe, in der Übersicht und nach Laden, Abschalten und Rückbau prüfen. Modell-, Klang- und Hardwareabnahme bleiben offen.
