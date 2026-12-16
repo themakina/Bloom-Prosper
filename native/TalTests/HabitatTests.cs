@@ -24,6 +24,7 @@ internal static class HabitatTests
     }
     internal static void Run()
     {
+        WindReadings();
         Individuals();
         var original=Valley.Create(263);
         Check(original.Diary.Nature==null,"Der ältere Stand muss ohne Vegetationsblock funktionieren");
@@ -96,6 +97,33 @@ internal static class HabitatTests
         Work(orchard,orchard.Order("prune",orchard.By(id)!.At));
         Check(!orchard.Order("prune",orchard.By(id)!.At).Ok&&Reload(orchard).SincePruning(id)==0,"Schnitt und Wartezeit");
         Console.WriteLine("OK LANDSCHAFT · Windschutz, Glas, Tageslänge, Mähen, Abbruch, fremde Flächen, Humus, Spuren, Verdichtung, Baumschnitt und deterministischer Neustart");
+    }
+
+    static void WindReadings()
+    {
+        string[] names=["N","NO","O","SO","S","SW","W","NW"];
+        for(int i=0;i<8;i++){
+            var wind=Wind.InSector(4+2*i);
+            Check(wind.FromDegrees==45*i&&wind.FromCompass==names[i],"Windherkunft "+names[i]);
+        }
+        var farm=Valley.Create(263);
+        var point=farm.Home.Door;
+        var grid=farm.Climate;
+        var bytes=ValleyStore.Encode(farm);
+        var north=new Wind(0,1,7,11);
+        var lee=grid.WindAt(point,north);
+        var exposed=grid.WindAt(point,north,farm.Home.Id);
+        Check(lee.Speed<exposed.Speed&&lee.Gust<exposed.Gust&&lee.Shelter>.25f,"Schutz hinter Haus");
+        var glass=grid.WindAt(point,north,glass:true);
+        Check(Math.Abs(glass.Speed-.35f)<.001f&&Math.Abs(glass.Gust-.55f)<.001f,"Unter Glas");
+        var daily=grid.At(point);
+        var reference=grid.WindAt(point,Wind.At(farm.S.Seed,farm.F.Day,farm.F.Weather,14));
+        Check(daily.Breeze==reference.Speed&&daily.Gust==reference.Gust&&daily.Shelter==reference.Shelter,"Tagesmodell");
+        var current=grid.WindAt(point,farm.Airflow);
+        var restored=Reload(farm);
+        Check(current!=reference&&current==restored.Climate.WindAt(point,restored.Airflow),"Ortswind nach Laden");
+        Check(ValleyStore.Encode(farm).SequenceEqual(bytes),"Windabfrage veränderte Spielstand");
+        Console.WriteLine("OK ORTSWIND · acht Richtungen, Windschatten, Böen, Glas, Tagesmodell und Laden");
     }
 
     static void LawnTests()

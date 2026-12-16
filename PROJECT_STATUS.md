@@ -6,13 +6,15 @@
 
 - **Quellcode.** Verwende den [aktuellen Stand von main](https://github.com/themakina/Bloom-Prosper/commits/main/). Das [Godot-Projekt](native/Tal/project.godot) nutzt [TalCore](native/TalCore) und [Bloom.Core](native/Core). Die [Architekturübersicht](ARCHITECTURE.md) führt zu den zuständigen Dateien.
 - **Spielbare Version.** [Windows-Download und Prüfsumme](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Änderungen je Version](CHANGELOG.md). Der Quell-Tag bezeichnet die freigegebenen Dateien. `main` kann bereits weitere Änderungen enthalten.
-- **Prüfstand 0.2.0.31.** Entwicklung auf main mit [Windows-Prüfnachweisen](docs/Weitental2/TESTING.md). Der [öffentliche Download mit SHA-256](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) bleibt 0.2.0.30.
+- **Prüfstand 0.2.0.31.** Die [Prüfungen](docs/Weitental2/TESTING.md) unterscheiden den Windows-Stand 770a043 und die spätere Windkarte unter Linux (2b918e2). Der [öffentliche Download mit SHA-256](https://github.com/themakina/Bloom-Prosper/releases/tag/release-0.2.0.30) bleibt 0.2.0.30.
 
 ## Wo weiterarbeiten?
 
 **Sommermorgen nach Regen** · Über **F2 → Schaugarten testen** an Tag 74 an der Tomate unter Glas **Prüfen** wählen. Die Wiese hat 75 % Feuchte, die Tomate unter Glas 25 %. **Pflanze ansehen** bringt das Beet in Nahsicht. Die volle Gabe von 3,5 l hebt die Feuchte auf 60 % und lässt 0,5 l in der Kanne. Pflanzenrat, Sitzplatzwahl und Morgenrunde sind ohne Modell spielbar.
 
-Die [Hofansicht](docs/vision/Bloom-Prosper-Premium-UI-Target.png) führt über **Karte** zu den Ebenen und **Mehr** zur Rasenpflege. Die [Windows-Proben](docs/Weitental2/TESTING.md) umfassen Gießen, Mähen, Abbruch, Neustart, Laden alter Höfe, Vorschau, Meldungen, sechs Grafikprofile und die Bedienung bei ausbleibender Modellantwort. Compatibility bleibt Standard. Vor einer neuen Veröffentlichung stehen die vollständige Freigabe und die visuelle Abnahme aus.
+**Wind und Bedienung** · [Zwei Standorte vergleichen](docs/Weitental2/SPIELTIPPS.md#wo-steht-ein-beet-windgeschützt). BP-103.02 und BP-106.01 verbinden die Windkarte mit der Spielzeit. Als Nächstes auf Windows prüfen, ob der ausgewählte Quadratmeter auch am Kartenrand stimmt. Im eigenen Hof, im Schaugarten und auf Nachbarflächen die Bewegung von Laub und Gras mit den [Windwerten](docs/Weitental2/GRAFIK.md) vergleichen. Die Zielbilder sind Gestaltungsvorgaben. Die visuelle Qualität auf Ultra+ ist noch offen.
+
+Das [Zielbild für die Hofansicht](docs/vision/Bloom-Prosper-Premium-UI-Target.png) dient als Referenz. Im Spiel führt **Karte** zu den Ebenen und **Mehr** zur Rasenpflege. Die [Windows-Proben](docs/Weitental2/TESTING.md) umfassen Gießen, Mähen, Abbruch, Neustart, Laden alter Höfe, Vorschau, Meldungen, sechs Grafikprofile und die Bedienung bei ausbleibender Modellantwort. Compatibility bleibt Standard. Vor einer neuen Veröffentlichung stehen die vollständige Freigabe und die visuelle Abnahme aus.
 
 Im [Materialkatalog](native/Tal/Haven/Katalog.psv) stehen die 30 Textursätze, sieben Modelle und drei Himmelskarten. Die [Abdeckung je Objektgruppe](docs/Weitental2/GRAFIK.md#poly-haven-in-der-spielwelt) nennt die verbleibenden Unterschiede. Für die persönliche Abnahme [Schaugarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) und eigenen Hof bei gleichem Wetter vergleichen. Besonders auf Blattlicht, Lesbarkeit unter Glas, Arbeitshaltung und Fernübergänge achten. [Offene Prüfungen](TECHNICAL_DEBT.md) · [Roadmap](ROADMAP.md)
 

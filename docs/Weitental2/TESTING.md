@@ -1,14 +1,18 @@
 # 0.2.0.31 · Hofansicht und Gartenlicht
 
-**In Entwicklung** · Windows x64 · 16.12.2026 · [Spielcode](https://github.com/themakina/Bloom-Prosper/commit/770a04324a9e741a8fe4e5e516e7c18d770cf50efb14be463f2f97e25ae2f1eb) · [Prüfstand](../Hofgarten/Pruefstand.json) · [Freigabe 0.2.0.30](TESTING-0.2.0.30.md)
+**In Entwicklung** · 16.12.2026 · [Windows-Spielcode](https://github.com/themakina/Bloom-Prosper/commit/770a04324a9e741a8fe4e5e516e7c18d770cf50efb14be463f2f97e25ae2f1eb) · [Prüfstand](../Hofgarten/Pruefstand.json) · [Freigabe 0.2.0.30](TESTING-0.2.0.30.md)
 
-## Paket und Spielablauf
+## Windkarte und Ortsvergleich unter Linux
+
+Die [zusätzliche Prüfung](Tests31/Wind-Linux.txt) gehört zum [Spielcode 2b918e2](https://github.com/themakina/Bloom-Prosper/commit/2b918e2f6f4b5413dfcb59e3306c9ef3c57eb78cb5ef7cf14ffd8f5acf683b3f). Der Kern prüft die acht Himmelsrichtungen, Abschirmung, Böen, Glas, den Tageswert und erneutes Laden. Der Godot-Client prüft ohne Bildausgabe die Navigation, den Wechsel der Fläche, den Vergleich und das Lösen. Der Kartenversatz wird rechnerisch geprüft. Der Windows-Export, eine echte Maus und die Sichtprüfung der neuen Karte stehen aus.
+
+## Paket und Spielablauf unter Windows vor der Windkarte
 
 Der gezielte Export mit Godot 4.5.1 .NET aus einem frischen Checkout ergab ein [bytegleich geprüftes Archiv](Tests31/Windows-Archiv.txt). Die [entpackte EXE](Tests31/Windows-Start.txt) startete mit eigener Laufzeit, setzte den Marktauftrag genau einmal fort und lud die beiden Referenzstände aus 0.2.0.29. Die [Clientprobe](Tests31/Spielablauf-Windows.txt) deckt sechs Grafikprofile, 30 Einstellungen, alle vier Grasstufen, Mähstopp und die 20 Blender-Formen ab. Die [Kernprobe](Tests31/Build-und-Spieltests.txt) lief mit demselben Spielkern vor den abschließenden Darstellungsänderungen.
 
 Im [Schaugarten](Tests31/Schaugarten.txt) und auf dem eigenen Hof wurden unter anderem Abbruch, Teilgabe, Vorrat und Wiederaufnahme [im Spiel](Tests31/Natur/Spiel.txt) geprüft. Der [lokale Prüfdienst](Tests31/Natur/Kern.txt) deckt Ausfälle der Beratung ab. Ein echtes Sprachmodell war nicht installiert.
 
-## Hofansicht und Grafik
+## Hofansicht und Grafik unter Windows vor der Windkarte
 
 Die [Oberflächenprobe](Tests31/Hofansicht.txt) erfasste Full HD, QHD, Ultrawide und 4K. Nach der Ergänzung des Gießvergleichs erreichte der Test mit der entpackten EXE bei 3440 × 1440 alle 404 Ziele. Die Sichtprüfung umfasste das Hauptbild, Schaugarten und eigenen Hof. Eine vollständige visuelle Abnahme aller Dialoge und Eingabegeräte bleibt offen.
 

@@ -44,11 +44,15 @@ def inspect():
             issues.append(path + " · " + (match[1] if match else "Version fehlt"))
 
     base, code, results = (STAND[key] for key in ("base", "code", "results"))
-    for ref in (base, code, results):
+    chain = [base, code, results, head]
+    if "baseline" in STAND:
+        prior = STAND["baseline"]
+        chain[1:1] = [prior["code"], prior["results"]]
+    for ref in chain[:-1]:
         if not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", ref) or rev(ref) != ref:
             raise ValueError("Ungültiger Commit im Prüfstand")
     print(f"Spielcode {code[:12]} · Ergebnisse {results[:12]} · {STAND['report']}")
-    for start, end in ((base, code), (code, results), (results, head)):
+    for start, end in zip(chain, chain[1:]):
         if git("merge-base", start, end).decode().strip() != start:
             issues.append(f"{start[:12]} ist kein Vorfahr von {end[:12]}")
     public = published_proof(STAND)
@@ -75,6 +79,14 @@ def inspect():
         for path in delta[:8]:
             print("  ", path)
     report = STAND["report"].rstrip("/") + "/"
+    if "baseline" in STAND:
+        extra = {report + name for name in STAND["supplement"]}
+        delta = set(git("diff", "--name-only", prior["results"], results, "--", report).decode().splitlines())
+        if delta != extra or not extra:
+            issues.append("Abweichung zwischen ergänzenden Proben und ursprünglichen Nachweisen")
+        for path in extra & delta:
+            if not (ROOT / path).is_file() or "Spielcode " + code not in read(path).splitlines():
+                issues.append("Spielcode im ergänzenden Nachweis fehlt · " + path)
     if not (ROOT / report / "Windows-Archiv.txt").is_file():
         issues.append("Paketnachweis fehlt · " + report)
     if any(p.startswith(report) for p in changed(results)):

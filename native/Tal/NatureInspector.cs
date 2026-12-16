@@ -10,14 +10,21 @@ public partial class Hud
     Cell sampleCell;
     internal int MeasuredSite=>V.At(sampleCell)?.Id??0;
     readonly LocalClimate[] micro=new LocalClimate[24*24];
+    readonly LocalWind[] air=new LocalWind[24*24];
+    Wind mapWind;
+    internal LocalWind SelectedWind {get;private set;}
+    Cell? windReference;
+    internal LocalWind? ComparedWind {get;private set;}
     readonly Site?[] occupants=new Site?[24*24];
     (ClimateGrid? Climate,Cell District,string Weather) climateSource;
     static readonly string[] layers=["Sonne","Wind","Wärme","Bewuchs","Boden"];
-    static readonly string[] captions=["wirksame Sonnenstunden","Wind in m/s","Lufttemperatur","Wuchshöhe","Verdichtung"];
+    static readonly string[] captions=["wirksame Sonnenstunden","Wind jetzt in m/s","Lufttemperatur","Wuchshöhe","Verdichtung"];
     internal void OpenNature(Site? site=null)
     {
         sampleCell=site!=null?Valley.CentreOf(site):V.Player.At.Inside?V.Player.At:default;
         climateTab=0;
+        windReference=null;
+        ComparedWind=null;
         App.Open("nature");
     }
 
@@ -50,7 +57,9 @@ public partial class Hud
                 advice:"Zeigt "+captions[k]+" auf der gewählten Fläche.",control:"Klima "+layers[k]);
         }
         var grid=V.Climate;
-        if(climateSource!=(grid,district,F.Weather)){
+        var wind=V.Airflow;
+        bool refresh=climateSource!=(grid,district,F.Weather);
+        if(refresh){
             climateSource=(grid,district,F.Weather);
             for(int i=0;i<576;i++){
                 var p=new Cell(x0+i%24,z0+i/24);
@@ -58,42 +67,75 @@ public partial class Hud
                 micro[i]=grid.At(p,at?.Id??0,at?.Kind=="glass");
             }
         }
+        // The inspector pauses the simulation. Reuse readings across redraws.
+        if(refresh||mapWind!=wind){
+            mapWind=wind;
+            for(int i=0;i<air.Length;i++){
+                var site=occupants[i];
+                air[i]=grid.WindAt(new(x0+i%24,z0+i/24),wind,site?.Id??0,site?.Kind=="glass");
+            }
+        }
         Card(left-6,top-6,492,492,Pine,10);
         int selected=sampleCell.X-x0+(sampleCell.Z-z0)*24;
+        SelectedWind=air[selected];
         var map=new Rect2(left,top,480,480);
+        var screenMap=ScreenRect(map);
+        var flow=new Vector2(wind.X,wind.Z);
         for(int i=0;i<576;i++){
             var p=new Cell(x0+i%24,z0+i/24);
             var value=micro[i];
             var green=V.FloraAt(p);
             float fraction=climateLayer switch{
-                0=>value.SunHours/16,1=>value.Breeze/10,2=>(value.Temperature+6)/39,
+                0=>value.SunHours/16,1=>air[i].Speed/10,2=>(value.Temperature+6)/39,
                 3=>green.Height/255f,_=>green.Compaction/180f};
             var tint=climateLayer==3?new Color("b79262").Lerp(new("26855f"),Math.Clamp(fraction,0,1)):
                 new Color("275065").Lerp(new("efc777"),Math.Clamp(fraction,0,1));
             int x=left+i%24*size,y=top+i/24*size;
             var site=occupants[i];
-            if(site?.Kind is "pond" or "lake")tint=new("327ea4");
-            else if(site!=null&&!site.Grows)tint=tint.Lerp(Pine,.52f);
+            if(climateLayer!=1){
+                if(site?.Kind is "pond" or "lake")tint=new("327ea4");
+                else if(site!=null&&!site.Grows)tint=tint.Lerp(Pine,.52f);
+            }
             DrawRect(new(x,y,19,19),tint);
             if(site?.Grows==true)DrawCircle(new(x+9,y+9),3,Milk);
             else if(site?.Kind is "wood" or "apple")DrawCircle(new(x+9,y+9),5,Mint,false,1.6f);
             if(site==null&&green.Tracks>94)DrawLine(new(x+4,y+5),new(x+14,y+14),Pine,2);
         }
+        if(climateLayer==1){
+            // Sparse arrows between cell centres leave the site symbols legible.
+            for(int row=2;row<24;row+=4)for(int col=2;col<24;col+=4){
+                var speed=air[row*24+col].Speed;
+                if(speed<.1f)continue;
+                WindArrow(new(left+col*size,top+row*size),flow,Math.Min(16,6+speed));
+            }
+        }
+        if(climateLayer==1&&windReference is {} pin&&Valley.Plot(pin)==district&&pin!=sampleCell){
+            var mark=new Rect2(left+(pin.X-x0)*size,top+(pin.Z-z0)*size,19,19);
+            DrawRect(mark.Grow(1),Pine,false,4);
+            DrawRect(mark,Botanical.Gold,false,2);
+        }
         var cursor=new Rect2(left+selected%24*size,top+selected/24*size,19,19);
         DrawRect(cursor.Grow(1),Pine,false,4);DrawRect(cursor,Colors.White,false,2);
         hits.Add((map,()=>{
-            var offset=GetLocalMousePosition()-map.Position;
-            sampleCell=new(x0+Math.Clamp((int)(offset.X/size),0,23),z0+Math.Clamp((int)(offset.Y/size),0,23));
+            int i=MapIndex(screenMap,GetLocalMousePosition());
+            sampleCell=new(x0+i%24,z0+i/24);
         },"Naturkarte"));
         if(Hot(map)){
-            var m=GetLocalMousePosition()-map.Position;
-            var i=Math.Clamp((int)m.X/20,0,23)+24*Math.Clamp((int)m.Y/20,0,23);
+            int i=MapIndex(screenMap,GetLocalMousePosition());
             var metric=micro[i];
             var ground=V.FloraAt(new(x0+i%24,z0+i/24));
-            valueAtPointer=$"{occupants[i]?.Spec.Name??"Wiese"}   ·   {metric.SunHours:0.0} h   ·   {metric.Breeze:0.0} m/s   ·   {metric.Temperature:0.0} °C   ·   Höhe {ground.Height*100/168} %";
+            string name=occupants[i]?.Spec.Name??"Wiese";
+            valueAtPointer=climateLayer==1
+                ? $"{name}   ·   aus {wind.FromCompass} ({wind.FromDegrees}°)   ·   {Speed(air[i].Speed)}   ·   Böen bis {Speed(air[i].Gust)}   ·   Schutz {air[i].Shelter:P0}"
+                : $"{name}   ·   {metric.SunHours:0.0} h   ·   {Speed(air[i].Speed)}   ·   {metric.Temperature:0.0} °C   ·   Höhe {ground.Height*100/168} %";
         }
-        T("● Beet     ○ Baum     ╲ Trittspur     □ Auswahl",140,733,492,16,Ink);
-        T("Dunkel → hell    ·    "+captions[climateLayer]+"    ·    1 m je Feld",140,761,492,16,Fade);
+        if(climateLayer==1){
+            T("Norden oben   ·   Pfeile zeigen, wohin der Wind weht",140,733,492,16,Ink);
+            T("Wind jetzt   ·   Dunkel 0 bis hell ≥ 10 m/s   ·   1 m je Feld",140,761,492,16,Fade);
+        }else{
+            T("● Beet     ○ Baum     ╲ Trittspur     □ Auswahl",140,733,492,16,Ink);
+            T("Dunkel → hell    ·    "+captions[climateLayer]+"    ·    1 m je Feld",140,761,492,16,Fade);
+        }
         int index=(district.Z+1)*3+district.X+1;
         void Move(int by){
             int k=(index+by+9)%9;
@@ -104,6 +146,26 @@ public partial class Hud
         Button(568,785,65,39,"›",()=>Move(1),control:"Nächste Fläche");
     }
 
+    static string Speed(float speed)=>Measures.Show((decimal)speed,Unit.MetresPerSecond);
+
+    internal static int MapIndex(Rect2 map,Vector2 pointer){
+        var pos=(pointer-map.Position)/map.Size*24;
+        return Math.Clamp((int)pos.X,0,23)+24*Math.Clamp((int)pos.Y,0,23);
+    }
+
+    void WindArrow(Vector2 centre,Vector2 flow,float reach){
+        var end=centre+flow*reach;
+        var wing=new Vector2(-flow.Y,flow.X)*4;
+        var basePoint=end-flow*6;
+        void Stroke(Color colour,float width){
+            DrawLine(centre-flow*reach,end,colour,width,true);
+            DrawLine(end,basePoint-wing,colour,width,true);
+            DrawLine(end,basePoint+wing,colour,width,true);
+        }
+        Stroke(Pine,4);
+        Stroke(Milk,1.8f);
+    }
+
     void ClimatePage(Site? site,Tile? bed)
     {
         bool planted=bed is {Crop.Length:>0};
@@ -112,7 +174,13 @@ public partial class Hud
         var sky=SunPosition.At(F.Season,F.Date,F.Options.Length,(float)F.Minutes/60);
         bool shade=V.Climate.Shaded(sampleCell,sky,site?.Id??0);
         string name=planted?Valley.Content.Goods[bed!.Crop].Name:site?.Spec.Name??"Wiese";
-        T($"{name}   ·   {sampleCell.X} / {sampleCell.Z}",669,191,573,25,Ink,false,true);
+        bool showWind=climateLayer==1;
+        T($"{name}   ·   {sampleCell.X} / {sampleCell.Z}",669,191,showWind?355:553,25,Ink,false,true);
+        if(showWind){
+            Button(1035,168,190,41,windReference.HasValue?"Vergleich lösen":"Ort merken",
+                ()=>windReference=windReference.HasValue?null:sampleCell,windReference.HasValue,
+                size:17,control:"Windvergleich",advice:"Merke ein Feld und wähle ein zweites. Mit den Pfeilen wechselst du die Fläche.");
+        }
         Button(1236,168,221,41,"Im Hof zeigen",()=>{
             if(site!=null)App.Inspect(site.Id,true);
             else{App.Open("");View.Focus(new(sampleCell.X+.5f,0,sampleCell.Z+.5f),9);}
@@ -126,11 +194,27 @@ public partial class Hud
         }
         Measure(0,"Licht pro Tag",$"{s.SunHours:0.0} h",$"{s.DayLength:0.0} h Tageslänge");
         Measure(1,"Luft",$"{s.Temperature:0.0} °C",$"Boden {s.GroundTemperature:0.0} °C");
-        Measure(2,"Wind am Ort",$"{s.Breeze:0.0} m/s",$"Schutz {s.Shelter:P0}");
+        Measure(2,$"Wind aus {mapWind.FromCompass} · {mapWind.FromDegrees}°",Speed(SelectedWind.Speed),$"Windschutz {SelectedWind.Shelter:P0}");
         Measure(3,"Verdunstung",$"{s.Evaporation:0.0} PP",$"Feuchte Luft {s.Humidity:0} %");
         string light=sky.Height<0?"Nacht":shade?"Schatten":"direkte Sonne möglich";
-        T($"Modellwerte   ·   {light}    /    {s.SoilName}    /    {s.Rain:0.0} mm Regen    /    Gefälle {s.Slope:P0}",671,399,777,17,Fade);
-        T($"Hanghöhe {s.Height:0.0} m   ·   Böen bis {s.Gust:0.0} m/s   ·   {s.Shade:P0} der Sonnenbahn beschattet",671,427,775,16,Fade);
+        ComparedWind=null;
+        if(showWind){
+            var minutes=(int)F.Minutes;
+            string kmh=(SelectedWind.Speed*3.6f).ToString("0.0",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
+            T($"Modell {minutes/60:00}:{minutes%60:00} Uhr   ·   Hier {kmh} km/h   ·   Böen bis {Speed(SelectedWind.Gust)}   ·   Ungeschützt {Speed(mapWind.Speed)}",671,399,775,16,Ink);
+            if(windReference is {} pin){
+                var target=V.At(pin);
+                var other=V.Climate.WindAt(pin,mapWind,target?.Id??0,target?.Kind=="glass");
+                ComparedWind=other;
+                var diff=SelectedWind.Speed-other.Speed;
+                string result=pin==sampleCell?"Zweites Feld wählen":Math.Abs(diff)<.005f?"gleich stark":
+                    $"hier {Speed(Math.Abs(diff))} "+(diff>0?"stärker":"schwächer");
+                T($"Vergleich {pin.X} / {pin.Z}   ·   {Speed(other.Speed)}   ·   Schutz {other.Shelter:P0}   ·   {result}",671,427,775,16,Ink);
+            }else T("Ort merken und ein zweites Feld wählen, um den Windschutz zu vergleichen.",671,427,775,16,Fade);
+        }else{
+            T($"Modellwerte   ·   {light}    /    {s.SoilName}    /    {s.Rain:0.0} mm Regen    /    Gefälle {s.Slope:P0}",671,399,777,17,Fade);
+            T($"Hanghöhe {s.Height:0.0} m   ·   Böen bis {Speed(SelectedWind.Gust)}   ·   {s.Shade:P0} der Sonnenbahn beschattet",671,427,775,16,Fade);
+        }
         if(planted){
             var reading=V.InspectPlant(bed!);var r=V.History(bed!);
             var profile=reading.Range;
