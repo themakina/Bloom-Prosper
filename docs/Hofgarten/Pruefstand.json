@@ -105,12 +105,20 @@
       "supplement": [
         "Betrieb-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "526f124ad33c994addc5c7432e7efde66429d8788832a7db7319d95aefb8e73f",
+      "results": "67c309e9a65c8fdb1b027f0bbea7db601d70a371a4073ab77ea10adcd1cecd2f",
+      "supplement": [
+        "Dorfschau-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "526f124ad33c994addc5c7432e7efde66429d8788832a7db7319d95aefb8e73f",
-  "results": "67c309e9a65c8fdb1b027f0bbea7db601d70a371a4073ab77ea10adcd1cecd2f",
+  "code": "c0507b37976203a4f26a0f57d7d079b4627eb75e257e6caa4da30fdecbeaaacf",
+  "results": "e19a0f07455e79d666c73b9d208283c546513643e6056605b0fe7477c9a6413b",
   "supplement": [
-    "Dorfschau-Linux.txt"
+    "Angebote-Linux.txt"
   ]
 }
