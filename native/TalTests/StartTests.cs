@@ -119,6 +119,12 @@ static class StartTests
         // Das Beet ist wieder frei und Saat ist da. Die Karte zur ersten Aussaat kehrt trotzdem nicht zurück.
         Check(v.Possibilities().Any(e=>e.Key=="sow"&&e.Ready)&&!v.StillCurrent(sowing)&&v.StillCurrent(new(1,0,"Neu",0,BulletinKind.Discovery,"sale"))==v.Possibilities().Any(e=>e.Key=="sale"&&e.Ready),
             "Karte zur Aussaat nach der ersten Aussaat");
+        // Was sich erledigt hat, zählt nicht mehr als ungelesen: gesät, gegossen und geerntet. Die Einträge bleiben im Verlauf.
+        // Neue Möglichkeiten und Auszeichnungen bleiben ungelesen, bis der Spieler sie ansieht.
+        var unread=v.Notices.Where(n=>!n.Read).ToList();
+        Check(v.Notices.Count(n=>n.Read&&n.Kind is BulletinKind.Harvest or BulletinKind.Supply)>=2&&v.Notices.Single(n=>n.Path=="sow").Read&&
+            unread.Count>0&&unread.All(n=>n.Kind is BulletinKind.Discovery or BulletinKind.Honour)&&unread.Any(n=>n.Kind==BulletinKind.Honour),
+            "Erledigte Hinweise zählen als ungelesen · "+string.Join(" | ",unread.Select(n=>n.Kind+" "+n.Path)));
         // Rückmeldungen eigener Handgriffe bleiben im Verlauf, zählen aber nicht als ungelesen.
         var log=Farm();
         Check(log.AddNotice("4 m² Garten geplant",BulletinKind.Farm,read:true)&&log.Notices[0].Read&&
