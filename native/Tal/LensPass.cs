@@ -353,7 +353,7 @@ internal sealed class LensPass
                 float glow=1.-exp(-streaks*aerosol.x*shafts*(.28+sun_fraction)*3.11);
                 c+=vec3(1.,.739,.273)*glow*gain*(OUTPUT_IS_SRGB?.56:.494);
             }
-                float scatter=(.17*sunlit+.94*filtered+2.37*columns)*len*(.014+.077*shafts);
+                float scatter=(.17*sunlit+.94*filtered+2.37*columns)*len*(.014+.128*shafts);
                 c+=vec3(1.,.752,.413)*min(.29,(.34*filtered+2.67*columns)*len*.052)*shafts*gain;
                 c=mix(c,cool,min(.28,1.-exp(-fog*len*.018)))+gold*min(.34,1.-exp(-scatter));
             }
@@ -433,6 +433,14 @@ internal sealed class LensPass
                 film+=vec3(.141,.091,.029)*smoothstep(.402,.762,luminance)*warm;
                 film+=sunlit*(luminance-.432)*.172*smoothstep(.014,.25,luminance);
                 film+=vec3(.111,.083,.045)*sunlit*smoothstep(.51,.714,luminance);
+                // Golden morning and evening light. Shade turns olive and brown
+                // instead of green, lit surfaces gain a warm shoulder.
+                float golden=sunlit*(1.-smoothstep(.5,.96,bp_light.y))*smoothstep(.06,.22,bp_light.y);
+                float shade_tone=1.-smoothstep(.12,.5,luminance);
+                film*=mix(vec3(1.),vec3(1.06,.86,.74),golden*shade_tone);
+                film*=mix(vec3(1.),vec3(.975,.915,.83),golden*(1.-shade_tone)*(1.-smoothstep(.5,.8,luminance)));
+                film-=vec3(.024)*golden*(1.-smoothstep(.08,.36,luminance));
+                film+=vec3(.16,.075,.06)*golden*smoothstep(.44,.8,luminance);
                 film-=max(film-.77,vec3(0.))*.19;
                 film+=vec3(.005,.008,.013)*(1.-smoothstep(.03,.27,luminance));
                 c=mix(c,film,grade==1?.76:1.);
