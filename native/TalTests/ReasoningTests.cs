@@ -62,9 +62,16 @@ internal static class ReasoningTests
         client.Wrong=true;
         var bad=await other.Brain.AskLocal(clone,ep,Free,service:service);
         Require(bad.Kind==ReplyKind.Invalid&&client.Runs==2&&other.Brain.ApplyAnswer(clone,bad).Ok&&clone.Selected==clone.State.Native,"sicherer Rückfall");
-        Require((await v.Brain.AskLocal(t,ep,Free with{Cpu=.99},service:service)).Kind==ReplyKind.Budget,"CPU");
-        Require((await v.Brain.AskLocal(t,ep with{Profile=InferenceProfile.Gpu},Free with{VideoMb=6000},service:service)).Kind==ReplyKind.Budget,"VRAM");
-        Require((await v.Brain.AskLocal(t,ep,Free with{SpareMb=1},service:service)).Kind==ReplyKind.Budget,"RAM");
+        // A refused request names the limit of the device that held it back.
+        async Task Held(ModelEndpoint device,MachineLoad load,string reason){
+            var held=await v.Brain.AskLocal(t,device,load,service:service);
+            Require(held.Kind==ReplyKind.Budget&&held.Status==reason+" · klassische Auswertung"&&load.Limit(device)==reason,"Grenze "+reason+" / "+held.Status);
+        }
+        await Held(ep,Free with{Cpu=.99},"Prozessor ausgelastet");
+        await Held(ep with{Profile=InferenceProfile.Gpu},Free with{VideoMb=6000},"Grafikspeicher des Spiels über 4096 MiB");
+        await Held(ep with{Profile=InferenceProfile.Hybrid},Free with{Graphics=.95},"Grafikkarte ausgelastet");
+        await Held(ep,Free with{SpareMb=1},"Arbeitsspeicher knapp · 1 MiB frei, Reserve 512 MiB");
+        Require(Free.Limit(ep)==""&&(Free with{VideoMb=6000,Graphics=.99}).Limit(ep)==""&&Free.Limit(ep with{Port=80})=="Geräteprofil ungültig","Freie Last und CPU-Profil ohne Grafikgrenze");
         client.Wrong=false;client.Pause=1300;
         Require((await other.Brain.AskLocal(clone,ep with{Seconds=1},Free,service:service)).Kind==ReplyKind.TimedOut,"Zeitlimit");
         client.Pause=8;client.Hold=new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -75,6 +82,6 @@ internal static class ReasoningTests
         other.Advance(.1);
         Require(!other.Brain.ApplyAnswer(clone,answers[0]).Ok,"verspätete Antwort");
         Require(!MindService.TryDecode("{\"choice\":\"limit\",\"tone\":\"direct\",\"tone\":\"warm\"}",["limit"],out _,out _),"doppelter Schlüssel");
-        Console.WriteLine("OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM, Zeitlimit, 32 Anfragen und ein aktiver Aufruf");
+        Console.WriteLine("OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM mit benannter Grenze, Zeitlimit, 32 Anfragen und ein aktiver Aufruf");
     }
 }

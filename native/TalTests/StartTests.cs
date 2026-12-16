@@ -184,6 +184,7 @@ static class StartTests
         saved=ValleyStore.Encode(v);
         var quote=v.QuoteBasket([new(buy.Item,buy.Units)]);
         Check(quote.Block==""&&ValleyStore.Encode(v).SequenceEqual(saved)&&v.F.Money==cash,"Entwurf im Fachmarkt kostet Geld");
+        Portions(v);
         Follow(v,buy);
         var fetch=v.NextStep();
         Check(v.F.Money==cash-quote.Cost&&!v.HasBought&&fetch is {Stage:StartStage.Pickup,Tool:"shop"}&&fetch.Units==buy.Units&&fetch.Detail.Contains("„Abholung“")&&
@@ -235,6 +236,84 @@ static class StartTests
         old.F.Stats["sold"]=Valley.SeasonedSales;
         Check(old.Established&&!old.HasBought&&old.NextStep().Stage==StartStage.Seed,"Zwölf Verkäufe gelten als eingespielt");
         return wet;
+    }
+
+    // Empfohlene Kaufmenge: was den Beeten fehlt, höchstens aber, was am Regal liegt und die Kasse hergibt.
+    // Der Entwurf, den die Zeile im Fachmarkt auf die Liste legt, muss sich mit einem Klick bezahlen lassen.
+    static void Portions(Valley farm){
+        Valley Bare(){
+            var copy=Reload(farm);
+            foreach(string key in copy.F.Seeds.Keys.ToList())copy.F.Seeds[key]=0;
+            return copy;
+        }
+        StartStep Advice(Valley v,string item,int units,string detail){
+            var step=v.NextStep();
+            var basket=step.Item==""?null:v.QuoteBasket([new(step.Item,step.Units)]);
+            Check(step.Stage==StartStage.Buy&&step.Item==item&&step.Units==units&&basket is {Block:""}&&step.Detail.Contains(Valley.Content.Goods[item].Name),
+                $"{detail} · {step.Stage} {step.Item} {step.Units} {basket?.Block}");
+            return step;
+        }
+        var tight=Bare();
+        int beds=tight.F.Tiles.Count;
+        decimal one=tight.ShelfPrice("radish",1),two=tight.ShelfPrice("radish",2);
+        Check(beds==Valley.StarterBeds&&tight.F.Money>=tight.ShelfPrice("radish",beds),"Ausgangslage für die Kaufmenge");
+        Advice(tight,"radish",beds,"Ohne Vorrat braucht jedes Beet eine Portion");
+        tight.F.Seeds["radish"]=1;
+        Advice(tight,"radish",beds-1,"Vorrat zählt mit");
+        tight.F.Seeds["radish"]=beds+2;
+        Advice(tight,"radish",1,"Mit vollem Vorrat bleibt eine Portion");
+        tight.F.Seeds["radish"]=0;
+        tight.F.Money=two;
+        Advice(tight,"radish",2,"Kasse reicht genau für zwei Portionen");
+        tight.F.Money=two-.01m;
+        Advice(tight,"radish",1,"Kasse reicht für eine Portion");
+        tight.F.Money=one;
+        Advice(tight,"radish",1,"Kasse reicht genau für eine Portion");
+        tight.F.Money=one-.01m;
+        Check(tight.NextStep() is {Stage:StartStage.Grow,Item:""},"Einkauf ohne Geld empfohlen");
+        // Das Dorf kauft am selben Regal. Was dort fehlt, empfiehlt die Auskunft nicht.
+        var scarce=Bare();
+        void Village(string key,int units){
+            var shop=scarce.S.Retail??=new(){Since=scarce.F.Day};
+            if(!shop.Shelves.TryGetValue(key,out var rack))shop.Shelves[key]=rack=new();
+            decimal income=scarce.ShelfPrice(key,1)*units;
+            rack.Village+=units;rack.VillageIncome+=income;shop.Capital+=income;
+        }
+        int shelf=scarce.OnDisplay("radish");
+        Check(shelf>=beds,"Volles Regal zum Auftakt · "+shelf);
+        Village("radish",shelf-2);
+        Check(scarce.OnDisplay("radish")==2,"Zwei Portionen am Regal");
+        var few=Advice(scarce,"radish",2,"Regal begrenzt die Menge");
+        // Der knappe Stand ist ein gültiger Spielstand. Nach dem Laden gilt dieselbe Empfehlung.
+        Check(Reload(scarce).NextStep()==few,"Knappes Regal nach dem Laden");
+        Village("radish",2);
+        var other=scarce.NextStep();
+        Check(scarce.OnDisplay("radish")==0&&other is {Stage:StartStage.Buy,Units:>=1}&&other.Item!="radish"&&Valley.Content.Crop(other.Item)&&
+            scarce.QuoteBasket([new(other.Item,other.Units)]).Block==""&&other.Detail.Contains(Valley.Content.Goods[other.Item].Name),
+            "Ausverkaufte Sorte · "+other.Stage+" "+other.Item+" "+other.Units);
+        // Dasselbe gilt für den Kauf vor dem ersten Verkauf, wenn das Saatgeschenk schon abgeholt ist.
+        var early=Farm();
+        Accept(early.Order("hoe",early.BedSpot()!.Value));Work(early);
+        Accept(early.Order("hoe",early.BedSpot()!.Value));Work(early);
+        Accept(early.Game.Gift());
+        foreach(string key in early.F.Seeds.Keys.ToList())early.F.Seeds[key]=0;
+        Check(early.NextStep() is {Stage:StartStage.SeedShop,Item:"radish",Units:2},"Zwei leere Beete ohne Saat");
+        early.F.Money=one;
+        Check(early.NextStep() is {Stage:StartStage.SeedShop,Item:"radish",Units:1} single&&early.QuoteBasket([new(single.Item,single.Units)]).Block=="",
+            "Saatkauf über der Kasse");
+        // Ein großes Feld auf einmal: Zwölf Beete brauchen mehr Saat, als die Kasse nach dem ersten Verkauf bezahlt.
+        var field=Bare();
+        for(int i=field.F.Tiles.Count;i<12;i++)Accept(field.Order("hoe",field.BedSpot()!.Value));
+        Work(field);
+        Accept(field.Game.Gift());
+        foreach(string key in field.F.Seeds.Keys.ToList())field.F.Seeds[key]=0;
+        int empty=field.F.Tiles.Count(t=>t.Crop=="");
+        field.F.Money=20;
+        var large=field.NextStep();
+        Check(empty==12-beds&&large is {Stage:StartStage.SeedShop,Item:"radish",Units:5}&&field.ShelfPrice("radish",5)<=20&&field.ShelfPrice("radish",6)>20&&
+            field.QuoteBasket([new(large.Item,large.Units)]).Block=="","Großes Feld über der Kasse · "+large.Stage+" "+large.Item+" "+large.Units);
+        field.F.Money=200;
+        Check(field.NextStep() is {Stage:StartStage.SeedShop,Units:var all}&&all==empty,"Großes Feld mit voller Kasse");
     }
 
     // Personal: Ein Beet in der Hand einer Angestellten bietet die Auskunft nicht noch einmal an.
@@ -359,6 +438,6 @@ static class StartTests
         Console.WriteLine($"OK ERSTER VERKAUF · {runs.Length} Höfe in allen vier Dorflagen folgen nur dem nächsten Schritt · Erlös spätestens an Tag {runs.Max(r=>r.days)} nach höchstens {runs.Max(r=>r.steps)} Handgriffen · "+
             "Lernweg ohne Eingriff, alter Erlös zählt nicht, Ablehnungen nennen den Weg, erledigte Karten entfallen, eigene Rückmeldungen gelten als gelesen");
         Console.WriteLine($"OK HOFAUFBAU · {runs.Length} Höfe erreichen nach dem ersten Verkauf drei Beete, einen abgeholten Einkauf und vier verkaufte Stück · spätestens an Tag {runs.Max(r=>r.settled)} nach höchstens {runs.Max(r=>r.clicks)} weiteren Handgriffen · "+
-            $"Kasse am Ziel {Euro.Show(runs.Min(r=>r.money))} bis {Euro.Show(runs.Max(r=>r.money))} · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Abholung auch durch Mira, Ernte in der Hand von Angestellten, Speichern und Laden, zweiter Lernweg, zwölf Verkäufe ohne Ausbau");
+            $"Kasse am Ziel {Euro.Show(runs.Min(r=>r.money))} bis {Euro.Show(runs.Max(r=>r.money))} · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Kaufmenge nach Regal und Kasse, Abholung auch durch Mira, Ernte in der Hand von Angestellten, Speichern und Laden, zweiter Lernweg, zwölf Verkäufe ohne Ausbau");
     }
 }

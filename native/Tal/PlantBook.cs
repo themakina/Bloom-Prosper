@@ -70,10 +70,10 @@ public partial class Hud
 
     void PlantBook(){
         Modal(139,65,1322,745,$"Bloom Encyclopedia    /    {F.Stamp}    /    {Euro.Show(F.Money)}","Pflanzenbuch");
-        Toggle("climate-effects",572,105,326,"Standortstress berücksichtigen",V.Diary.SiteEffects,value=>{
+        Toggle("climate-effects",572,108,326,"Standortstress berücksichtigen",V.Diary.SiteEffects,value=>{
             V.SetSiteEffects(value);App.RememberGarden();
         },"Für die zehn neuen Beetkulturen. Zwei belastete Wachstumstage mindern die Güte. Ausschalten beendet die Belastung dieser Kulturen.");
-        Button(919,104,144,43,"Hofatlas",()=>OpenCatalog(activeEntry),true);
+        Button(919,104,144,43,"Hofatlas",()=>OpenCatalog(activeEntry),false);
         Button(1075,104,121,43,"Vorrat",()=>App.Open("shop"));
         Button(1207,104,141,43,"Zum Hofrat",()=>App.Open("paper"));
         SearchField("plant-name",169,187,438,floraQuery,s=>{floraQuery=s;floraPage=0;},"Namen, Synonyme, Familie oder ID");
@@ -91,18 +91,17 @@ public partial class Hud
             int y=371+row++*51;
             bool selected=e.Id==activeEntry;
             var rect=new Rect2(169,y,438,47);
-            Box(169,y,438,47,selected?Pine:Hot(rect)?Mint:new("edf2ec"),10);
+            RowCard(rect,"Eintrag "+e.Id,()=>activeEntry=e.Id,selected);
             if(Flora.ByName.TryGetValue(e.Id,out var crop))Icon(crop.Key,197,y+24,36);
             else T(e.Warning==""?"·":"!",177,y+24,42,23,selected?Ochre:Rust,true);
             T(e.Name,224,y+15,271,17,selected?Milk:Ink,false,true);
             T(e.Taxon.Latin!=""?e.Taxon.Latin:e.Rank,224,y+35,293,14,selected?Sub:Fade);
             T(V.Diary.Stars.Contains(e.Id)?"Gemerkt":e.Id,505,y+23,87,14,selected?Ochre:Green,false,false,true);
-            hits.Add((rect,()=>activeEntry=e.Id,"Eintrag "+e.Id));
         }
-        Button(169,741,130,42,"Zurück",()=>floraPage--,
+        PageButton(169,741,130,42,"Zurück",()=>floraPage--,
             blocked:(floraPage>0)?null:"Du bist am Anfang der Liste.");
         T($"{floraPage+1} / {Math.Max(1,(floraRows.Count+perPage-1)/perPage)}",308,761,151,17,Ink,true);
-        Button(477,741,130,42,"Weiter",()=>floraPage++,
+        PageButton(477,741,130,42,"Weiter",()=>floraPage++,
             blocked:((floraPage+1)*perPage<floraRows.Count)?null:"Es gibt keine weiteren Einträge.");
         if(page.Length==0){
             T("Keine passenden Einträge",666,308,703,26,Ink,true,true);
@@ -120,7 +119,7 @@ public partial class Hud
         T((entry.Taxon.Latin==""?"Zuordnung offen":entry.Taxon.Latin)+"    ·    "+entry.Taxon.Family,x,260,478,18,Sub);
         T($"{entry.Taxon.Group}    /    {entry.Rank}    /    "+(p==null?"Lexikon":p.Use+"   ·   "+p.Climate),x,293,468,16,Ochre);
         bool liked=V.Diary.Stars.Contains(activeEntry);
-        Button(1244,208,157,40,liked?"Gemerkt":"Merken",()=>{
+        SwitchButton(1244,208,157,40,liked?"Gemerkt":"Merken",()=>{
             V.Star(entry.Id);App.RememberGarden();
         },liked,true,true,17,"Pflanze merken");
         T(entry.Warning!=""?entry.Warning:entry.Id,1246,275,154,17,entry.Warning!=""?Coral:Sub,true);
@@ -189,7 +188,7 @@ public partial class Hud
         string caption=entry.Aliases!=""?entry.Aliases.Replace(",",", "):"Spielwerte";
         T($"{g.Family}    /    {caption}",652,347,bed?512:744,16,Green);
         if(bed){
-            Button(1188,330,218,34,budget?"Anbaudaten":"Kosten und Erlös",()=>budget=!budget,budget,size:16,control:"Erntevergleich");
+            SwitchButton(1188,330,218,34,budget?"Anbaudaten":"Kosten und Erlös",()=>budget=!budget,budget,size:16,control:"Erntevergleich");
             DensityChoice(651,370,333);
             var pattern=Planting.For(g,App.Density);
             T(pattern.Plants==1?"Ein Platz im Beet":$"{pattern.Plants} Plätze    ·    {pattern.PitchCm} × {pattern.RowCm} cm",996,389,402,18,Ink,true,true);
@@ -214,7 +213,7 @@ public partial class Hud
                 Valley.SeedCrop(key)?"   ·   eigene Saat nach 2 Nächten":p.Shade?"   ·   halbschattig möglich":"   ·   sonnig";
             T(price+relation,658,592,750,18,Green,false,true);
             }
-            Button(650,624,204,44,compareKey==key?"Vergleich lösen":"Vergleich merken",()=>compareKey=compareKey==key?"":key,compareKey==key,size:16);
+            SwitchButton(650,624,204,44,compareKey==key?"Vergleich lösen":"Vergleich merken",()=>compareKey=compareKey==key?"":key,compareKey==key,size:16);
             decimal cost=V.Game.PurchasePrice(key,pattern.Portions);
             Button(865,624,274,44,$"{pattern.Portions} × Saat kaufen   {Euro.Show(cost)}",()=>OpenStore(key,pattern.Portions),false,true,size:17,control:"Buchsaat "+key);
             Button(1150,624,261,44,$"Aussaat   ·   {V.FreeSeed(key)} frei",()=>{

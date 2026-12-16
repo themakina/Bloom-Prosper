@@ -46,7 +46,7 @@ public partial class Hud
             T("Salze im Boden   ·   ECe ≈ dS/m",42,376,353,18,Milk,false,true);
             T("! erhöht    ·    ✓ im Bereich    ·    ? kein Richtwert",42,405,360,16,Milk);
             T(V.Diary.SiteEffects?"Nur die erfasste Salzfracht zählt.":"Standorteffekte sind ausgeschaltet.",42,432,355,15,Sub);
-            Button(38,451,180,33,riskyOnly?"Alle anzeigen":"Nur erhöhte",()=>riskyOnly=!riskyOnly,riskyOnly,true,true,16,"Salzfilter");
+            SwitchButton(38,451,180,33,riskyOnly?"Alle anzeigen":"Nur erhöhte",()=>riskyOnly=!riskyOnly,riskyOnly,true,true,16,"Salzfilter");
             Button(226,451,177,33,"Wasserbuch",()=>OpenWater(2),false,true,true,16);
             Button(38,491,365,33,"Ausblenden",()=>App.Overlay="",false,true,true,16);
         }

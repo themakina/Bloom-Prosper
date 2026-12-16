@@ -40,7 +40,7 @@ public partial class Hud
         if(result.Ok&&answer.FromModel){
             dailyNote="Lokales Modell   ·   "+title;
             App.Act(Result.Yes("Lokales Modell · "+result.Message));
-        }else dailyNote="Kernregel bleibt   ·   "+title+"   ·   "+(answer.FromModel?result.Message:answer.Status);
+        }else dailyNote="Kernregel bleibt   ·   "+title+"   ·   "+(answer.FromModel?result.Message:answer.Status.Split(" · ")[0]);
         QueueRedraw();
     }
 
@@ -95,17 +95,17 @@ public partial class Hud
         }
         int pages=(habits.Length+2)/3;
         habitPage=Math.Clamp(habitPage,0,pages-1);
-        if(pages>1)Button(1230,568,200,40,$"Seite {habitPage+1} von {pages}",()=>{habitPage=(habitPage+1)%pages;forgetHabit="";},size:16,control:"Gewohnheiten blättern");
+        if(pages>1)PageButton(1230,568,200,40,$"Seite {habitPage+1} von {pages}   ›",()=>{habitPage=(habitPage+1)%pages;forgetHabit="";},size:16,control:"Gewohnheiten blättern");
         int line=622;
         foreach(var (key,habit) in habits.Skip(habitPage*3).Take(3)){
             Box(655,line,774,50,new Color("e4eee7"),10);
             T(DecisionNames.Title(key),670,line+25,176,17,Ink,false,true);
             T(habit.Preferred is {} kind?$"Gewohnt   ·   {DecisionNames.Kind(key,kind)}   ·   {habit.Picks[kind]} von {habit.Total}":
                 (habit.Total==1?"1 Entscheidung":habit.Total+" Entscheidungen")+"   ·   noch keine klare Gewohnheit",852,line+25,366,16,Ink);
-            Button(1230,line+5,190,40,forgetHabit==key?"Wirklich vergessen":"Vergessen",()=>{
+            RiskButton(1230,line+5,190,40,forgetHabit==key?"Wirklich vergessen":"Vergessen",()=>{
                 if(forgetHabit!=key){forgetHabit=key;return;}
                 if(App.Act(V.ForgetHabit(key)))forgetHabit="";
-            },size:16,control:"Gewohnheit vergessen "+key,advice:"Löscht nur diese Gewohnheit. Aufträge, Verkäufe und Belege bleiben erhalten.");
+            },forgetHabit==key,size:16,control:"Gewohnheit vergessen "+key,advice:"Löscht nur diese Gewohnheit. Aufträge, Verkäufe und Belege bleiben erhalten.");
             line+=58;
         }
     }

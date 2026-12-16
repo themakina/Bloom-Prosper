@@ -27,11 +27,27 @@ public partial class Hud:Control
         return box;
     }
     public override void _Ready(){
-        Body=GD.Load<Font>(Botanical.BodyFont);
+        Body=Botanical.Reading(Botanical.TextWeight);strong=Botanical.Reading(Botanical.LabelWeight);
         display=Botanical.Heading();TextureFilter=TextureFilterEnum.LinearWithMipmaps;MakeTheme();
     }
-    internal bool Click(Vector2 p){
-        for(int i=hits.Count-1;i>=0;i--)if(!(InPanel&&panelRect.HasPoint(p)&&i<hitStart)&&hits[i].rect.HasPoint(p)){Acknowledge(hits[i].rect);var run=hits[i].handler;hits.Clear();run();QueueRedraw();return true;}
+    // „repeat“ ist der zweite Druck eines Doppelklicks. Traf der erste die
+    // Oberfläche, löst der zweite höchstens dieselbe, wiederholbare Schaltfläche
+    // noch einmal aus. Er bucht nicht doppelt und erreicht weder eine Schaltfläche,
+    // die inzwischen an dieselbe Stelle gerückt ist, noch die Welt dahinter.
+    bool pressOnHud;
+    internal bool Click(Vector2 p,bool repeat=false){
+        for(int i=hits.Count-1;i>=0;i--)if(!(InPanel&&panelRect.HasPoint(p)&&i<hitStart)&&hits[i].rect.HasPoint(p)){
+            var hit=hits[i];var role=RoleAt(i);
+            if(repeat&&pressOnHud&&(hit.label!=lastLabel||Guarded(role))){Acknowledge(hit.rect);return true;}
+            Acknowledge(hit.rect);lastLabel=hit.label;pressOnHud=true;
+            int serial=App.NoteSerial;
+            hits.Clear();hit.handler();
+            if(App.NoteSerial!=serial&&role!=null&&(App.NoteFailed||role is not (FaceRole.Tool or FaceRole.Navigation or FaceRole.Tab or FaceRole.Flat)))
+                Echo(hit.label,App.NoteFailed);
+            QueueRedraw();return true;
+        }
+        if(repeat&&pressOnHud)return true;
+        pressOnHud=false;
         if(!Explaining&&hints.LastOrDefault(t=>t.bounds.HasPoint(p)) is {allowed:false,label:not null} stop){
             Explain(TopicFor(stop.label),6,stop.tip??FallbackTip(stop.label));return true;
         }
@@ -49,6 +65,7 @@ public partial class Hud:Control
             c=Botanical.Surface(c);
             paper.Add((ScreenRect(new(x,y,w,h)),c));
         }
+        r=Botanical.Corner(r,w,h);
         if(styles.Count>768)styles.Clear();
         var key=(c,r,shadow);
         if(!styles.TryGetValue(key,out var box))styles[key]=box=Style(c,r,shadow);
@@ -60,7 +77,10 @@ public partial class Hud:Control
         var tone=Botanical.Surface(c);
         float alpha=StylePrefs.Contrast?1:StylePrefs.Opacity*.01f*Botanical.Opacity;
         Box(x,y,w,h,new Color(tone,alpha),r,true);
-        Frame(panel,Edge,r);
+        Frame(panel,StylePrefs.Contrast?Milk:new Color(Botanical.Edge,.62f),r);
+        // Innenkante: ein feines Licht unter der oberen Kontur gibt der Karte Tiefe.
+        int corner=Botanical.Corner(r,w,h);
+        if(!StylePrefs.Contrast&&h>=40&&w>2*corner+8)DrawLine(new(x+corner,y+1.5f),new(x+w-corner,y+1.5f),new Color(1,1,1,.055f),1);
     }
     void Icon(string key,float x,float y,float size){
         if(key is "lake" or "pond" or "carp" or "tench"){FishIcon(key,x,y,size);return;}
@@ -85,22 +105,7 @@ public partial class Hud:Control
             var area=new Rect2(x,y-size*.65f,w,size*1.3f);
             if(ScreenRect(area).HasPoint(hoverPoint)&&text.Any(char.IsDigit))valueAtPointer=text;
         }
-        var font=serif?display:Body;
-        c=TextOn(ScreenRect(new Rect2(x,y,w,0)).GetCenter(),c);
-        size=Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f));
-        while(size>13&&font.GetStringSize(text,fontSize:size).X>w)size--;
-        if(size<=13&&text.Length>1&&font.GetStringSize(text,fontSize:size).X>w){
-            if(ScreenRect(new Rect2(x,y-size*.72f,w,size*1.44f)).HasPoint(hoverPoint))clippedAtPointer=text;
-            int lo=0,hi=text.Length;
-            while(lo+1<hi){
-                int mid=(lo+hi)/2;
-                if(font.GetStringSize(text[..mid]+"…",fontSize:size).X>w)hi=mid;
-                else lo=mid;
-            }
-            if(lo>0&&char.IsHighSurrogate(text[lo-1]))lo--;
-            text=text[..lo].TrimEnd()+"…";
-        }
-        DrawString(font,new(x,y+size*.35f),text,right?HorizontalAlignment.Right:center?HorizontalAlignment.Center:HorizontalAlignment.Left,w,size,c);
+        Write(serif?display:Body,text,x,y,w,size,c,right?HorizontalAlignment.Right:center?HorizontalAlignment.Center:HorizontalAlignment.Left);
     }
     void Hint(string text,float x,float y,float width,Color c,int size=18,int line=24){
         string s="";foreach(var part in text.Split(' ')){
@@ -109,12 +114,12 @@ public partial class Hud:Control
             else s=next;
         }T(s,x,y,width,size,c);
     }
-    bool Hot(Rect2 r)=>ScreenRect(r).HasPoint(GetLocalMousePosition());
+    bool Hot(Rect2 r)=>ScreenRect(r).HasPoint(MouseAt);
     // A single condition controls availability and the explanation, including keyboard navigation.
     void Button(float x,float y,float w,float h,string title,Action handler,string? blocked,bool primary=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         Button(x,y,w,h,title,handler,primary,blocked==null,dark,size,control,blocked??advice);
     void Button(float x,float y,float w,float h,string title,Action handler,bool primary=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null){
-        FaceButton(new(x,y,w,h),title,handler,primary,enabled,size,control,advice);
+        FaceButton(primary?FaceRole.Primary:FaceRole.Secondary,new(x,y,w,h),title,handler,false,enabled,size,control,advice);
     }
     void Status(){
         if(App.Panel=="morning"){
@@ -203,9 +208,17 @@ public partial class Hud:Control
             if(!V.Busy){Card(447,712,706,46,Pine,14);T(tip,464,735,672,18,Milk,true);}
         }
     }
+    // Jedes Bild misst seinen Speicherbedarf. Die Proben lesen daraus, ob die
+    // Oberfläche im Leerlauf ohne unnötige Zuweisungen auskommt.
     public override void _Draw(){
+        long start=GC.GetAllocatedBytesForCurrentThread();
+        if(Sheet)FaceSheet();else Paint();
+        DrawBytes=GC.GetAllocatedBytesForCurrentThread()-start;
+        if(App is {Testing:true,V:not null}&&Body!=null)LintFaces();
+    }
+    void Paint(){
         if(App==null||App.V==null||Body==null)return;
-        paper.Clear();hits.Clear();dead.Clear();live.Clear();hints.Clear();clippedAtPointer=valueAtPointer="";
+        paper.Clear();hits.Clear();dead.Clear();live.Clear();hints.Clear();clippedAtPointer=valueAtPointer="";BeginFaces();
         if(sheet!=null){
             ShadeWorld();BeginBlock(CentreOffset);ProductView(sheet);EndBlock();HideUnused();HoverTip();DrawCursor();return;
         }
@@ -246,7 +259,7 @@ public partial class Hud:Control
             case "garden":GardenPanel();break;
             case "land":PlotPanel();break;
             case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":
-                hits.Clear();dead.Clear();live.Clear();hints.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);
+                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);
                 if(App.Panel=="nature")NatureWindow();
                 else if(App.Panel=="graphics")VisualWindow();
                 else if(App.Panel=="fishery"&&App.Target is {Kind:"pond" or "lake"} pool)FishingWindow(pool);

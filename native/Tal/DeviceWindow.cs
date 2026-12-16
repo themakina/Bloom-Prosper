@@ -26,6 +26,8 @@ public partial class Hud
         Hint("1. Starte den lokalen Dienst über Start-Modell.ps1 im Windows-Paket. Gewichte separat beziehen. Das Spiel lädt kein Modell herunter.",773,369,614,Sub,18,25);
         Hint("2. Namen und Port abgleichen, Anfragen erlauben und speichern. Unter Bereiche den Modus Entscheidung und die gewünschte Freigabe wählen.",773,471,614,Sub,18,25);
         Hint("Nur nötige Fakten und zulässige Optionen gehen an den lokalen Dienst. Bei Fehlern oder hoher Last greifen klassische Regeln. Speichergrenzen gelten für messbare Spielwerte.",773,573,614,Sub,17,24);
+        // With a released model the window says whether a request would leave now, and which limit holds it back.
+        if(Device.Enabled&&e==Device&&GateNote() is var gate)T(gate,773,655,611,16,gate.StartsWith("Jetzt gesperrt",StringComparison.Ordinal)?Ochre:Mint);
         T(!e.Valid()?"Bitte gültigen Modellnamen und Port eingeben.":e!=Device?"Änderungen noch nicht gespeichert":deviceStatus,773,686,611,17,Ochre);
         Button(773,724,629,52,"Geräteprofil speichern",SaveDevice,blocked:e.Valid()?null:"Modellname mit Buchstaben, Ziffern und - _ . / : eingeben.",primary:true);
     }
@@ -87,10 +89,10 @@ public partial class Hud
                     bond.Talked==F.Day?"Heute habt ihr bereits gesprochen. Morgen ist ein neues Gespräch möglich.":null,
                 advice:"Ein Gespräch je Tag. Es kostet nichts und bucht nichts. Der Ausgang wird in der Erinnerung dieses Haushalts vermerkt.");
         }
-        if(m!=null)Button(158,742,381,51,forgetPrompt?"Endgültig vergessen":"Gespräche vergessen",()=>{
+        if(m!=null)RiskButton(158,742,381,51,forgetPrompt?"Endgültig vergessen":"Gespräche vergessen",()=>{
             if(!forgetPrompt){forgetPrompt=true;return;}
             if(App.Act(V.ForgetTalks(relative)))forgetPrompt=false;
-        },advice:"Löscht auch die Erfahrungsbilanz und das Wohlwollen dieses Haushalts. Buchungen und laufende Wege bleiben bestehen.");
+        },forgetPrompt,advice:"Löscht auch die Erfahrungsbilanz und das Wohlwollen dieses Haushalts. Buchungen und laufende Wege bleiben bestehen.");
         Box(590,270,846,529,Pine,17);
         T("Vereinbarungen",620,317,478,24,Milk,false,true);
         if(S.Intelligence?.Pending is {} pending&&pending.Actor==relative)T($"Unterwegs   ·   {Euro.Show(pending.Total)}",1032,318,374,17,Ochre,false,false,true);
