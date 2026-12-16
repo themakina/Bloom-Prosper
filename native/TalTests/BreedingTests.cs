@@ -294,8 +294,16 @@ static class BreedingTests
         }
         Check(second[c0]==regrow&&second[c4]==regrow-1&&second[c5]==regrow+1,"Nachreife");
         Check(Units(c0)==2&&Units(c1)==3&&Units(c2)==2&&Units(c3)==1,"Ertrag der Nachernte");
+        // Drought stress and the line's yield meet on the same harvest. The stress takes its unit first,
+        // the line then adds or removes its own, and the last unit always stays.
+        Check(v.SetDryRule(2).Ok,"Regel Trockenperioden");
+        foreach(var c in new[]{c0,c1,c3})v.History(Bed(v,c))!.Thirst=3;
         v=Reload(v);
-        Console.WriteLine($"OK ZÜCHTUNG Merkmale · Ertrag {Units(c3)}/{Units(c0)}/{Units(c1)} Stück, Dichtsaat {dense}, Einzelpflanze unverändert, Reife {first[c4]}/{first[c0]}/{first[c5]} Nächte, Nachreife {second[c4]}/{second[c0]}/{second[c5]}, Chargen über der Abstandsprognose speicherbar");
+        string thirsty=$"{Units(c3)}/{Units(c0)}/{Units(c1)}";
+        Check(thirsty=="1/1/2"&&v.DryLoss(Bed(v,c1))==1&&v.Game.Grade(Bed(v,c1))<=1,"Trockenstress und Ertragsanlage · "+thirsty);
+        Check(v.SetDryRule(0).Ok&&Units(c0)==2&&Units(c1)==3&&Units(c3)==1,"Ertrag ohne Trockenregel");
+        v=Reload(v);
+        Console.WriteLine($"OK ZÜCHTUNG Merkmale · Ertrag {Units(c3)}/{Units(c0)}/{Units(c1)} Stück, Dichtsaat {dense}, Einzelpflanze unverändert, Reife {first[c4]}/{first[c0]}/{first[c5]} Nächte, Nachreife {second[c4]}/{second[c0]}/{second[c5]}, unter Trockenstress {thirsty} Stück, Chargen über der Abstandsprognose speicherbar");
     }
 
     static void Care(){
