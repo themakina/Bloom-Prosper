@@ -12,7 +12,7 @@ public partial class Hud
     static readonly string[] bankFilters=["Alle Linien","Mit Saat im Vorrat","Benannte Sorten","Zurzeit auf einem Beet"];
     static readonly string[] bankTabs=["Merkmale","Stammbaum","Zuchthistorie","Kreuzen"];
     static readonly Color bankRow=new("edf2ec");
-    const int BankRows=9,LogRows=8,CrossRows=5;
+    const int BankRows=9,LogRows=8,CrossRows=4;
     string bankCrop="pea",bankName="";
     int bankLine,bankTab,bankPage,bankFilter,bankOrder,bankLogPage,bankScope,bankMother,bankFather,bankMotherPage,bankFatherPage,bankDraft=-1;
 
@@ -35,8 +35,13 @@ public partial class Hud
         bankPage=Math.Max(0,BankList().FindIndex(l=>!l.Trade&&l.Id==bankLine))/BankRows;
     }
     internal (string Crop,int Line,int Tab,int Mother,int Father) SeedBankView=>(bankCrop,bankLine,bankTab,bankMother,bankFather);
+    // The reason shown at a locked control, for checks of the visible blocking reasons.
+    internal string BlockReason(string control)=>hints.LastOrDefault(h=>h.label==control&&!h.allowed).tip??"";
     void SelectLine(int id){bankLine=id;bankLogPage=0;bankDraft=-1;}
     static string Portions(int n)=>n==1?"1 Portion":$"{n} Portionen";
+    // What a lot has done so far. These are counts of the lot, not traits of the line.
+    static string Tally(Strain line,bool brief=false)=>brief?$"Gewonnen {line.Saved}   ·   Aussaaten {line.Sown}   ·   Ernte {line.Picked} Stück":
+        $"{Portions(line.Saved)} gewonnen   ·   {(line.Sown==1?"1 Aussaat":line.Sown+" Aussaaten")}   ·   Ernte {line.Picked} Stück";
     static string Spacing(int density)=>density switch{-2=>"Einzelpflanze",-1=>"weit",1=>"eng",_=>"normal"};
 
     // Trade seed first: it is the start of every line and always available as a choice.
@@ -86,7 +91,7 @@ public partial class Hud
             T(Valley.Standing(l)+$"   ·   {l.Stability} %",224,y+35,250,14,selected?Sub:Fade);
             int stock=l.Trade?V.TradeStock(bankCrop):l.Seeds;
             T("× "+stock,470,y+15,122,17,selected?Ochre:stock>0?Ink:Fade,false,false,true);
-            T(chosen==id?(l.Trade?"Aussaat nach Vorrat":"Aussaat gewählt"):l.Trade?"":Valley.RarityName(l.Rarity),478,y+35,114,14,selected?Ochre:Green,false,false,true);
+            T(chosen==id?(l.Trade?"Nach Vorrat":"Aussaat gewählt"):l.Trade?"":Valley.RarityName(l.Rarity),478,y+35,114,14,selected?Ochre:Green,false,false,true);
             hits.Add((rect,()=>SelectLine(id),"Saatposten "+id));
         }
         Button(169,741,130,42,"Zurück",()=>bankPage--,blocked:bankPage>0?null:"Du bist am Anfang der Liste.",control:"Linien zurück");
@@ -124,19 +129,21 @@ public partial class Hud
         T("Seltenheit   ·   "+Valley.RarityName(line.Rarity)+"   ·   "+Valley.RarityNote(line),985,402,436,14,line.Rarity>=2?Rust:Fade,false,false,true);
         int row=0;
         foreach(var trait in Enum.GetValues<Trait>()){
-            int y=418+row++*38,score=line.Score(trait);
-            Box(639,y,788,34,bankRow,8);
-            T(Genome.Traits[(int)trait],653,y+17,160,17,Ink,false,true);
-            for(int i=0;i<5;i++)Box(822+i*21,y+10,15,14,i<=score?(score>=3?Green:score<=1?Rust:Ochre):Line,4);
-            T($"{score+1} von 5   ·   {Genome.Level(score)}",940,y+17,150,15,Ink);
-            T(Genome.Effect(trait,score),1100,y+17,318,14,Fade);
+            int y=418+row++*36,score=line.Score(trait);
+            Box(639,y,788,32,bankRow,8);
+            T(Genome.Traits[(int)trait],653,y+16,146,17,Ink,false,true);
+            // The pips are too small for the surface mapping of boxes, so they take the bright state colours directly.
+            for(int i=0;i<5;i++)Box(804+i*20,y+9,15,14,i<=score?(score>=3?Positive:score<=1?Fault:Ochre):Botanical.Hover,4);
+            T($"{score+1} von 5   ·   {Genome.Level(score)}",912,y+16,172,15,Ink);
+            T(Genome.Effect(trait,score),1092,y+16,329,14,Fade);
         }
-        Box(639,574,788,62,new("f6eadb"),8);
-        T("Aussehen   ·   "+Valley.Looks(line),653,590,372,15,Ink);
+        Box(639,564,788,72,new("f6eadb"),8);
+        T("Aussehen   ·   "+Valley.Looks(line),653,580,762,15,Ink);
         int pure=Enumerable.Range(0,Genome.Loci).Count(i=>Genome.At(line.Genes,i)!=1);
-        T($"Sortenstabilität {line.Stability} %   ·   {pure} von {Genome.Loci} Anlagen reinerbig",1040,588,375,15,Ink);
-        Meter(1040,601,375,line.Stability*.01,line.Stability>=SeedBank.NameStability?Green:Ochre);
-        T((line.Stability==100?"Nachbau sortenecht":"Nachbau ohne Kreuzung")+"   ·   "+Valley.Prospect(line,line)+"   (von 5)",653,620,762,14,line.Stability==100?Green:Fade);
+        bool nameable=line.Stability>=SeedBank.NameStability;
+        T($"Sortenstabilität {line.Stability} %   ·   {pure} von {Genome.Loci} Anlagen reinerbig"+(nameable||line.Trade?"":$"   ·   Sortenname ab {SeedBank.NameStability} %"),653,601,520,15,Ink);
+        Meter(1187,598,228,line.Stability*.01,nameable?Positive:Ochre,true);
+        T((line.Stability==100?"Nachbau sortenecht":"Nachbau ohne Kreuzung")+"   ·   "+Valley.Prospect(line,line)+"   (von 5)",653,622,762,14,line.Stability==100?Green:Fade);
 
         T("SAATPOSTEN   ·   ZUSTAND DER SAAT, NICHT VERERBT",645,656,378,14,Green);
         if(line.Trade){
@@ -145,7 +152,7 @@ public partial class Hud
             T("Jede eigene Saatgewinnung beginnt eine neue Linie.",645,722,378,14,Fade);
         }else{
             T($"Vorrat   {Portions(line.Seeds)}   ·   {free} frei   ·   Saatgüte {Valley.Content.Quality[line.SeedGrade]}",645,680,378,15,Ink);
-            T($"{Portions(line.Saved)} gewonnen   ·   {line.Sown} Beete bestellt   ·   {line.Picked} Stück geerntet",645,702,378,14,Fade);
+            T(Tally(line,true),645,702,378,14,Fade);
             T("Die Saatgüte folgt der Pflege der Mutterpflanze.",645,722,378,14,Fade);
         }
         T("PFLEGE, ANBAU, ERNTEGÜTE   ·   NICHT VERERBT",1049,656,378,14,Green);
@@ -186,8 +193,9 @@ public partial class Hud
 
     void PedigreeTab(Strain line){
         T("STAMMBAUM   ·   DREI GENERATIONEN ZURÜCK",645,402,360,15,Green);
-        T("Oben die Mutter, darunter der Vater (Pollenspender). Bei Selbstung nur die Mutter.",1001,402,420,14,Fade,false,false,true);
+        T("Gelbe Marke: Vater (Pollenspender)",1001,402,420,14,Fade,false,false,true);
         const float top=422,height=308;
+        bool lost=false;
         int Leaves(Strain? s,int depth)=>s==null||depth==SeedBank.Ancestors||s.Dam==0?1:
             Leaves(V.Line(s.Dam),depth+1)+(s.Sire>0?Leaves(V.Line(s.Sire),depth+1):0);
         void Join(float x,float y,float next){
@@ -197,6 +205,7 @@ public partial class Hud
         void Node(Strain? s,int id,int depth,float from,float span,int role){
             float x=645+depth*197,mid=from+span/2;
             bool two=span>=54,root=depth==0,gone=s==null;
+            lost|=gone;
             float h=two?46:Math.Min(32,span-4),y=mid-h/2;
             var rect=new Rect2(x,y,185,h);
             bool link=!root&&!gone;
@@ -204,8 +213,9 @@ public partial class Hud
             Box(x+5,y+5,4,h-10,role==2?Ochre:Green,2);
             string name=gone?$"Linie {id}":V.StrainName(s!);
             if(two){
-                T((role switch{0=>"Diese Linie",1=>"Mutter",2=>"Vater",_=>"Mutter   ·   Selbstung"})+(gone?"   ·   nicht mehr im Buch":s!.Trade?"":$"   ·   {s.Stability} %"),
-                    x+16,y+14,163,13,root?Sub:Fade);
+                // Role on the left, stability on the right. A selfing has one parent only.
+                T(role switch{0=>"Diese Linie",1=>"Mutter",2=>"Vater",_=>"Selbstung aus"},x+16,y+14,100,13,root?Sub:Fade);
+                T(gone?"ausgetragen":s!.Trade?"":$"{s.Stability} %",x+100,y+14,79,13,root?Sub:Fade,false,false,true);
                 T(name,x+16,y+33,163,16,root?Milk:Ink,false,true);
             }else T(name,x+16,mid,163,15,root?Milk:gone?Fade:Ink,false,true);
             if(link){
@@ -229,6 +239,7 @@ public partial class Hud
             Hint("Sie ist eine Hybridsaat aus zwei reinen Elternlinien des Züchters. Mit der ersten eigenen Saat beginnt dein Zuchtbuch: Jede Linie merkt sich Mutter, Vater, Beet und Tag.",860,586,540,Fade,16,23);
         }
         T(line.Trade?"F1-Hybride aus dem Handel   ·   die Nachkommen spalten in allen vier Merkmalen auf":
+            lost?"Ausgetragene Vorfahren stehen nicht mehr im Zuchtbuch. Ihr Platz im Stammbaum bleibt erhalten.":
             $"Generation {line.Generation} am Hof   ·   F{line.Filial} nach der letzten Kreuzung   ·   ein Klick auf einen Vorfahren öffnet dessen Linie",645,762,776,15,Fade);
     }
 
@@ -240,12 +251,13 @@ public partial class Hud
         var notes=V.BreedingLog(all?0:line.Id).Reverse().ToList();
         var book=V.BreedingRecord();
         T(all?$"{book.Lines} Linien gezogen   ·   {book.Crosses} Kreuzungen   ·   {book.Named} Hofsorten   ·   {book.Stable} samenfest   ·   höchste Generation {book.TopGeneration}   ·   {book.Rare} selten   ·   {book.Mutations} Mutationen":
-            $"{V.StrainName(line)}   ·   {Portions(line.Saved)} gewonnen   ·   {line.Sown} Beete bestellt   ·   {line.Picked} Stück geerntet",645,442,776,15,Ink);
+            $"{V.StrainName(line)}   ·   {Tally(line)}",645,442,776,15,Ink);
         int pages=Math.Max(1,(notes.Count+LogRows-1)/LogRows);
         bankLogPage=Math.Clamp(bankLogPage,0,pages-1);
         if(notes.Count==0){
-            T("Noch keine Einträge",645,548,776,24,Ink,true,true);
-            Hint("Das Zuchtbuch beginnt mit der ersten eigenen Saat: reife Erbsen oder Buschbohnen zwei Nächte stehen lassen und am Beet die Saat nehmen.",795,590,480,Fade,17,24);
+            T(all?"Noch keine Einträge":"Keine Einträge mehr zu dieser Linie",645,548,776,24,Ink,true,true);
+            Hint(all?"Das Zuchtbuch beginnt mit der ersten eigenen Saat: reife Erbsen oder Buschbohnen zwei Nächte stehen lassen und am Beet die Saat nehmen.":
+                $"Das Zuchtbuch behält die letzten {SeedBank.History} Einträge des ganzen Hofs. Ältere Notizen dieser Linie sind herausgefallen. Herkunft, Stammbaum und Erbanlagen bleiben erhalten.",795,590,480,Fade,17,24);
         }
         int row=0;
         foreach(var note in notes.Skip(bankLogPage*LogRows).Take(LogRows)){
@@ -259,8 +271,8 @@ public partial class Hud
             if(target!=null)hits.Add((rect,()=>{bankCrop=target.Crop;SelectLine(target.Id);},"Zuchtnotiz "+note.Line));
         }
         Button(645,741,150,42,"Neuere",()=>bankLogPage--,blocked:bankLogPage>0?null:"Das sind die neuesten Einträge.",size:16,control:"Zuchtnotizen neuer");
-        T($"{bankLogPage+1} / {pages}   ·   {notes.Count} Einträge, das Buch behält die letzten {SeedBank.History}",805,762,300,15,Fade,true);
-        Button(1115,741,150,42,"Ältere",()=>bankLogPage++,blocked:bankLogPage+1<pages?null:"Es gibt keine älteren Einträge.",size:16,control:"Zuchtnotizen älter");
+        Button(805,741,150,42,"Ältere",()=>bankLogPage++,blocked:bankLogPage+1<pages?null:"Es gibt keine älteren Einträge.",size:16,control:"Zuchtnotizen älter");
+        T($"Seite {bankLogPage+1} von {pages}   ·   {(notes.Count==1?"1 Eintrag":notes.Count+" Einträge")}   ·   das Buch behält die letzten {SeedBank.History}",969,762,452,15,Fade,false,false,true);
     }
 
     void CrossTab(){
@@ -291,12 +303,12 @@ public partial class Hud
         Pager(947,bankMotherPage,mothers.Count,p=>bankMotherPage=p,"Mutterbeete");
         int row=0;
         foreach(var t in mothers.Skip(bankMotherPage*CrossRows).Take(CrossRows)){
-            int y=448+row++*56,id=t.Id;
+            int y=448+row++*49,id=t.Id;
             bool selected=id==bankMother,bloom=V.CanMother(t).Ok;
-            var rect=new Rect2(639,y,384,52);
-            Box(639,y,384,52,selected?Pine:Hot(rect)?Mint:bankRow,10);
-            T($"Beet {id}   ·   {V.StrainName(V.StrainOf(t))}",653,y+17,356,16,selected?Milk:Ink,false,true);
-            T(V.BloomState(t),653,y+38,356,14,selected?(bloom?Ochre:Sub):bloom?Green:Fade);
+            var rect=new Rect2(639,y,384,45);
+            Box(639,y,384,45,selected?Pine:Hot(rect)?Mint:bankRow,10);
+            T($"Beet {id}   ·   {V.StrainName(V.StrainOf(t))}",653,y+14,356,16,selected?Milk:Ink,false,true);
+            T(V.BloomState(t),653,y+33,356,14,selected?(bloom?Ochre:Sub):bloom?Green:Fade);
             hits.Add((rect,()=>{bankMother=id;bankFather=bankFatherPage=0;},"Mutterbeet "+id));
         }
         T("Pollenspender   ·   zweites Beet derselben Art",1049,430,296,16,Ink,false,true);
@@ -304,24 +316,41 @@ public partial class Hud
         if(donors.Count==0)Hint("Es gibt kein zweites Beet mit Erbse oder Buschbohne. Zum Kreuzen brauchst du zwei Beete mit verschiedenen Linien derselben Art.",1049,474,372,Fade,16,22);
         row=0;
         foreach(var (bed,check) in donors.Skip(bankFatherPage*CrossRows).Take(CrossRows)){
-            int y=448+row++*56,id=bed.Id;
+            int y=448+row++*49,id=bed.Id;
             bool selected=id==bankFather;
             var sire=V.StrainOf(bed);
-            var rect=new Rect2(1043,y,384,52);
-            Box(1043,y,384,52,selected?Pine:Hot(rect)?Mint:bankRow,10);
-            T($"Beet {id}   ·   {Valley.Content.Goods[bed.Crop].Name} {V.StrainName(sire)}",1057,y+17,356,16,selected?Milk:Ink,false,true);
+            var rect=new Rect2(1043,y,384,45);
+            Box(1043,y,384,45,selected?Pine:Hot(rect)?Mint:bankRow,10);
+            T($"Beet {id}   ·   {Valley.Content.Goods[bed.Crop].Name} {V.StrainName(sire)}",1057,y+14,356,16,selected?Milk:Ink,false,true);
             // While the mother is not in flower every pair fails for her reason. Show what the donor itself would allow.
             string note=seed.Ok?(check.Ok?"Blüht heute   ·   als Pollenspender möglich":check.Message):
                 bed.Crop!=bankCrop?"Andere Art   ·   kreuzt sich nicht":sire.Trade==dam.Trade&&(sire.Trade||sire.Id==dam.Id)?"Dieselbe Linie wie die Mutter":V.BloomState(bed);
-            T(note,1057,y+38,356,14,seed.Ok&&check.Ok?(selected?Ochre:Green):selected?Sub:seed.Ok?Rust:Fade);
+            T(note,1057,y+33,356,14,seed.Ok&&check.Ok?(selected?Ochre:Green):selected?Sub:seed.Ok?Rust:Fade);
             hits.Add((rect,()=>bankFather=id,"Pollenbeet "+id));
         }
         var pair=bankFather==0?default:V.CanCross(mother,bankFather);
         string? blocked=!seed.Ok?seed.Message:bankFather==0?"Wähle rechts einen Pollenspender, der heute blüht.":pair.Ok?null:pair.Message;
+        // Both parents side by side with what their seed can become, so that the choice of the pair is a decision.
+        var father=bankFather==0?null:V.StrainOf(F.Find(bankFather)!);
+        Box(639,648,788,86,bankRow,8);
+        foreach(var trait in Enum.GetValues<Trait>())T(Genome.Traits[(int)trait],947+(int)trait*120,661,116,13,Fade,true);
+        void Levels(string label,float y,Func<Trait,string> level,Color color){
+            T(label,653,y,286,15,color);
+            foreach(var trait in Enum.GetValues<Trait>())T(level(trait),947+(int)trait*120,y,116,15,color,true);
+        }
+        Levels("Mutter   ·   "+V.StrainName(dam),681,t=>$"{dam.Score(t)+1}",Ink);
+        if(father==null)T("Vater   ·   noch kein Pollenspender gewählt",653,701,760,15,Fade);
+        else{
+            Levels("Vater   ·   "+V.StrainName(father),701,t=>$"{father.Score(t)+1}",Ink);
+            Levels("Nachkommen   ·   Stufen von 1 bis 5",721,t=>{
+                var (low,high)=Genome.Range(dam.Genes,father.Genes,t);
+                return low==high?$"{low+1}":$"{low+1}–{high+1}";
+            },pair.Ok?Ochre:Fade);
+        }
         if(blocked!=null)Paragraph(blocked,645,753,556,Rust,2,15,20);
         else{
-            T(pair.Message+"   ·   die Saat der Mutter trägt danach die Anlagen beider Eltern",645,752,556,15,Green);
-            T("Nachkommen   ·   "+Valley.Prospect(dam,V.StrainOf(F.Find(bankFather)!))+"   (von 5)",645,773,556,14,Ink);
+            T(pair.Message,645,752,556,15,Green);
+            T("Die Saat der Mutter trägt danach die Anlagen beider Eltern.",645,773,556,14,Fade);
         }
         Button(1217,741,210,42,"Blüten kreuzen",()=>{
             if(App.Act(V.Cross(V.By(mother.Id)!.At,bankFather)))App.Open("");
