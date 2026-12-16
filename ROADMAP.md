@@ -15,7 +15,7 @@ Bei Pflanzenrat, Sitzplatzwahl und Morgenrunde die Bedienung mit und ohne einger
 
 ## Wie kann das Dorf lebendiger werden?
 
-Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) und am Hofstand verhandeln. Das geht auch ohne Sprachmodell. Weitere Ziele sind längerfristige Pläne für die Haushalte, mehr jahreszeitliche Anlässe und eigenständig wirtschaftende Nachbarbetriebe. Diese Betriebe sind noch nicht spielbar.
+Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) und am Hofstand verhandeln. Das geht auch ohne Sprachmodell. Auf dem Entwicklungszweig kaufen die Haushalte zusätzlich im Fachmarkt ein, und das Pflanzensortiment folgt der Jahreszeit. Als Nächstes sollen diese Kunden in der Halle sichtbar werden und aus ihrer eigenen Haushaltskasse bezahlen. Weitere Ziele sind längerfristige Pläne für die Haushalte, mehr jahreszeitliche Anlässe und eigenständig wirtschaftende Nachbarbetriebe. Diese Betriebe sind noch nicht spielbar.
 
 ## Weitere offene Prüfungen
 

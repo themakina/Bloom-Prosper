@@ -142,6 +142,10 @@ Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kosten
 
 **Alternativen** · Über **Handel → Fachmarkt** kannst du weiterhin direkt bestellen. Die Ware wartet dann am Dorfplatz. Für einen Kübel oder Apfeljungbaum wählst du nach der Lieferung **Am Hof → Aus Lager im Garten platzieren**. Für Baumaterialien findest du die Bedarfsliste unter **Bauen → Eigenbau**.
 
+**Welche Pflanzen gibt es gerade?** · Der Fachmarkt richtet sein Pflanzensortiment nach der Pflanzzeit. Kräuter, Blütenstauden und Kübelpflanzen gibt es von Frühling bis Herbst. Obstbäume, Gehölze und Sträucher bekommst du im Frühling, Herbst und Winter. Saat, Gartenbedarf, Werkzeuge und Bauteile stehen das ganze Jahr im Regal. Bei einem Artikel außerhalb der Saison nennt dir der Katalog die nächste Saison. Was du schon bezahlt hast oder im Wagen liegt, behältst du auch nach dem Wechsel. *(Noch nicht veröffentlicht, auf dem Entwicklungszweig.)*
+
+**Wer kauft noch im Fachmarkt?** · Auch die Haushalte im Dorf kaufen gegen 10:30 und 16:00 Uhr Saat, Gartenbedarf und Pflanzen. Ist nur noch eine Packung da, bekommt sie, wer zuerst am Regal ist. Was schon in deinem Wagen liegt, nimmt dir niemand weg. Am nächsten Morgen füllt der Lieferant die Regale wieder auf. *(Noch nicht veröffentlicht, auf dem Entwicklungszweig.)*
+
 - **Lieferungen verfolgen.** Wähle im Handel Ware, Menge, Person und Stand. Die Lieferung beginnt mit der Abholung am Wohnhaus. Ein Klick auf eine Auftragskarte folgt der Person. Nach einem Abbruch unterwegs wird die Ware zurückgebracht. Umsatz entsteht erst bei der Übergabe.
 
 ## Gartenarbeit planen
