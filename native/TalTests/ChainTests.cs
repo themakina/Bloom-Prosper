@@ -50,9 +50,13 @@ public static class ChainTests
         var saved=ValleyStore.Encode(v);
         Check(v.S.Dry==null&&v.DryRule==1&&v.DryStage==0&&v.WellAtDawn==72&&v.RegionalShortage==0,"Ausgangslage");
         var chain=v.DroughtChain();
-        Check(v.Chains().Count==1&&chain.Links.Count==12&&chain.Stage==0&&chain.Links.All(l=>l.Level==0&&l.Title!=""&&l.Value!=""&&l.Cause!=""&&l.Advice!=""),"Ruhige Kette");
+        Check(v.Chains().Count==1&&chain.Links.Count==12&&chain.Stage==0&&chain.Links.All(l=>l.Level==0&&l.Title!=""&&l.Value!=""&&l.Figure!=""&&l.Cause!=""&&l.Advice!=""&&l.Action!=""),"Ruhige Kette");
         Check(string.Join(",",chain.Links.Select(l=>l.Key))=="weather,store,evaporation,cost,stress,grade,yield,supply,price,mood,profit,relations","Reihenfolge der Glieder");
         Check(!v.WaterOffer(5).Ok&&!v.OrderWater(5).Ok&&v.DryHeadline()==""&&v.Scarcity("lettuce")==0&&v.Trust(2)==0&&v.Mood(3)=="ausgeglichen","Vorschau ohne Trockenheit");
+        // Talbote, Möglichkeiten und Wasserbilanz lesen dieselbe Kette und legen ebenfalls nichts an.
+        var entry=v.Possibilities().Single(o=>o.Key=="chain");
+        Check(entry is {Ready:true,Go:Destination.Chain}&&entry.Detail.Contains("Zurzeit wirkt keine Trockenheit",StringComparison.Ordinal)&&
+            Explanation.All.ContainsKey("chain")&&Glossary.Terms.Count(t=>t.Topic=="chain")==4&&v.Edition().Count()==2&&v.WaterBalance==(0,v.S.Water.Well+v.S.Water.Can),"Einstieg ohne Trockenheit");
         Check(v.S.Dry==null&&saved.SequenceEqual(ValleyStore.Encode(v)),"Nur lesen verändert den Hof");
         Check(v.SetDryRule(1).Ok&&v.S.Dry==null&&!v.SetDryRule(4).Ok&&!v.SetDryRule(-1).Ok,"Regelgrenzen");
         Check(v.SetDryRule(3).Ok&&v.DryRule==3&&Reload(v).DryRule==3&&v.SetDryRule(0).Ok&&Reload(v).DryRule==0,"Regel bleibt gespeichert");
@@ -84,7 +88,8 @@ public static class ChainTests
         Both(v=>v.Order("water",watered));Both(v=>v.Order("water",thirsty));Both(v=>v.Order("water",deep));
         Check(Root("lettuce")==1&&Root("carrot")==3&&Root("tomato")==3&&Planting.For(Bed(a,thirsty)).Yield==2,"Wurzeltiefe und Ertrag laut Katalog");
 
-        int table=100,gap=0,dry=0,thirst=0,served=-1,nights=0;
+        int table=100,gap=0,dry=0,thirst=0,served=-1,nights=0,notes=0;
+        a.BeginObserving();b.BeginObserving();
         decimal paid=0;
         int[] trust=[0,0,0,0];
         bool delivered=false,sold=false,bid=false,demand=false;
@@ -107,6 +112,21 @@ public static class ChainTests
                 if(Bed(b,c).Crop!=""&&b.S.Water.Need(Bed(b,c))>0)Work(b,b.Order("water",c));
             }
             if(day==8){Sow(quick,"radish");Sow(spare,"radish");Both(v=>v.Order("water",quick));Both(v=>v.Order("water",spare));}
+
+            // Sichtbarkeit: Hofpost am ersten Morgen jeder Stufe, Schlagzeile im Talboten, Einstieg unter Möglichkeiten.
+            a.Observe();b.Observe();
+            if(dry is DryLedger.Spell or DryLedger.Drought or DryLedger.Severe){
+                notes++;
+                Check(a.Notices.First(n=>n.Path=="chain") is {Kind:BulletinKind.Supply} note&&note.Day==day&&
+                    note.Text.StartsWith(dry==DryLedger.Spell?"Trockene Tage":dry==DryLedger.Drought?"Trockenperiode":"Dürre",StringComparison.Ordinal),$"Tag {day} · Hofpost zur neuen Stufe");
+            }
+            Check(a.Notices.Count(n=>n.Path=="chain")==notes&&b.Notices.All(n=>n.Path!="chain"),$"Tag {day} · {a.Notices.Count(n=>n.Path=="chain")} statt {notes} Meldungen");
+            string head=a.DryHeadline();
+            var paper=a.Edition().ToList();
+            Check((stage>0)==head.StartsWith(Valley.DryStageName(stage),StringComparison.Ordinal)&&paper.Count<=4&&(head==""||paper[0]==head)&&
+                (day==1||paper[^1].StartsWith("Wetter",StringComparison.Ordinal))&&a.Possibilities().Single(o=>o.Key=="chain") is {Ready:true} way&&
+                (head==""||way.Detail.StartsWith(head,StringComparison.Ordinal)),$"Tag {day} · Talbote und Einstieg · {head}");
+            Check(b.DryHeadline()==(stage>0?$"{Valley.DryStageName(stage)} · Tag {dry} ohne Niederschlag":"")&&b.Edition().Count()<=4,$"Tag {day} · Talbote ohne Regel");
 
             // Glied 1 und 2: Zählung, Stufe, Grundwasser und Brunnen.
             Check(a.DryDays==dry&&a.DryStage==stage&&b.DryDays==dry&&a.Groundwater==table&&b.Groundwater==table,$"Tag {day} · Zählung {a.DryDays}/{dry} Grundwasser {a.Groundwater}/{table}");
@@ -179,7 +199,16 @@ public static class ChainTests
             if(short1&&stage>0){thirst++;nights++;}
             if(a.History(victim)!.Thirst>=1)Check(a.DroughtChain().Links.Single(l=>l.Key=="stress").Level>0,"Stress in der Kette sichtbar");
 
-            if(day is 5 or 9 or 13 or 16){a=Reload(a);b=Reload(b);}
+            if(day==13){
+                // Regelwechsel am selben Tag: Aus nimmt die Folgen zurück, Ein stellt sie wieder her, Leicht begrenzt sofort.
+                var c=Reload(a);
+                int well=c.WellYield;
+                Check(gap>18&&c.SetDryRule(0).Ok&&c.RegionalShortage==0&&c.WellYield==100&&c.Scarcity("lettuce")==0&&!c.WaterOffer(1).Ok&&
+                    c.DroughtChain() is {Stage:0} quiet&&quiet.Links.All(l=>l.Level==0||l.Key is "weather" or "profit"),"Regel Aus nimmt alle Folgen zurück");
+                Check(c.SetDryRule(rule).Ok&&c.RegionalShortage==gap&&c.WellYield==well&&c.Scarcity("lettuce")==a.Scarcity("lettuce"),"Regel wieder Ein ohne Verlust");
+                Check(c.SetDryRule(1).Ok&&c.RegionalShortage==18&&Reload(c).RegionalShortage==18,"Leicht begrenzt die Lücke sofort");
+            }
+            if(day is 5 or 9 or 13 or 16){a=Reload(a);b=Reload(b);a.BeginObserving();b.BeginObserving();}
             a.F.Forecast=b.F.Forecast=wet?"rain":"sun";
             Check(a.Finish().Ok&&b.Finish().Ok,"Tagesabschluss");
 
@@ -309,7 +338,6 @@ public static class ChainTests
                 if(v.Offer(v.Market.Id,group.Key.K,group.Key.Q,group.Sum(l=>l.N)) is not {} trade)continue;
                 Work(v,v.Ship(trade));trips++;
             }
-            if(detail&&Environment.GetEnvironmentVariable("CHAIN_TRACE")=="1"&&day%7==0)Console.WriteLine($"T{day} min={v.F.Minutes:0} money={v.F.Money} planted={v.F.Tiles.Count(t=>t.Crop!="")} ready={v.F.Tiles.Count(t=>t.Ready)} dry={v.F.Tiles.Count(t=>t.Crop!=""&&!t.Ready&&!v.Game.Wet(t))} well={v.S.Water.Well} stock={v.Stock}/{v.Capacity} spoiled={v.S.Spoiled} sold={v.F.Stats["sold"]} stage={v.DryStage}");
             Assert(v.F.Day==day,"Mitternacht während der Arbeit");
             int stage=v.DryStage;
             var before=v.F.Tiles.ToDictionary(t=>t.Id,t=>v.History(t)?.Thirst??0);

@@ -73,8 +73,9 @@ public sealed record WaterDelivery(int Litres,decimal Rate,decimal Cost,int Room
 }
 
 // Ein Glied der Kette mit dem aktuellen Wert aus der laufenden Simulation. Level 0 ist unauffällig,
-// 3 ist kritisch. Action nennt das Ziel, an dem die Spielerin selbst eingreifen kann.
-public sealed record ChainLink(string Key,string Title,string Value,int Level,string Cause,string Advice,string Action="");
+// 3 ist kritisch. Action nennt das Ziel, an dem die Spielerin selbst eingreifen kann. Figure ist
+// die Kurzfassung des Wertes für Übersichten.
+public sealed record ChainLink(string Key,string Title,string Value,int Level,string Cause,string Advice,string Action="",string Figure="");
 public sealed record CausalChain(string Key,string Title,string State,string Summary,int Stage,IReadOnlyList<ChainLink> Links);
 
 public sealed partial class Valley
@@ -91,6 +92,9 @@ public sealed partial class Valley
     public bool DryAftermath=>S.Dry is {} d&&d.Stage==0&&(d.Yield<100||d.Gap>0);
     public IReadOnlyList<DryEpisode> DryHistory=>S.Dry?.Past??(IReadOnlyList<DryEpisode>)Array.Empty<DryEpisode>();
     public decimal WaterPaid=>S.Dry?.Paid??0;
+    // Bedarf aller bepflanzten Beete und das Wasser in Brunnen, Kanne und Regentonne, jeweils in Litern.
+    public (decimal Need,decimal Supply) WaterBalance=>
+        (F.Tiles.Where(t=>t.Crop!="").Sum(t=>(decimal)S.Water.Need(t)),S.Water.Well+S.Water.Can+S.Water.Reserve);
 
     public Result SetDryRule(int level)
     {
@@ -100,7 +104,9 @@ public sealed partial class Valley
         d.Rule=level;
         // Eine mildere Regel darf keine bereits gelieferte Menge ungültig machen.
         d.Bought=Math.Min(d.Bought,DryLedger.Quota-d.Well);
-        d.Shortage=Math.Min(d.Shortage,Math.Max(d.Limit,0));
+        // Die Lücke im Tal gilt sofort höchstens bis zur Grenze der neuen Stufe. Unter „Aus“ bleibt sie
+        // unsichtbar erhalten und klingt täglich ab, damit Aus und Ein am selben Tag nichts verschenkt.
+        if(level>0)d.Shortage=Math.Min(d.Shortage,d.Limit);
         Revision++;
         return Yes("Trockenperioden · "+DryRuleNames[level]+(level==0?" · ohne Folgen für Hof und Markt":""));
     }
@@ -278,8 +284,7 @@ public sealed partial class Valley
         var beds=F.Tiles.Where(t=>t.Crop!=""&&Outdoors(t)).ToList();
         var growing=beds.Where(t=>!t.Ready).ToList();
         int dryNow=growing.Count(t=>!Game.Wet(t));
-        decimal need=F.Tiles.Where(t=>t.Crop!="").Sum(t=>(decimal)S.Water.Need(t));
-        decimal supply=S.Water.Well+S.Water.Can+S.Water.Reserve;
+        var (need,supply)=WaterBalance;
         int extraShallow=d?.ExtraEvaporation(1)??0,extraDeep=d?.ExtraEvaporation(3)??0;
         var tolls=beds.Select(t=>(Bed:t,Toll:DryToll(t),Thirst:History(t)?.Thirst??0)).ToList();
         int stressed=tolls.Count(x=>x.Thirst>0),worse=tolls.Count(x=>x.Toll.Grade<0),fewer=beds.Sum(DryLoss),paused=tolls.Sum(x=>x.Thirst);
@@ -289,10 +294,10 @@ public sealed partial class Valley
         List<ChainLink> links=[];
 
         links.Add(new("weather","Längere Trockenperiode",
-            days==0?"Heute Niederschlag":$"Tag {days} ohne Niederschlag · {DryStageName(stage)}",stage,
+            days>0?$"Tag {days} ohne Niederschlag · {DryStageName(stage)}":F.Weather is "rain" or "snow"?"Heute Niederschlag":"Noch kein trockener Tag gezählt",stage,
             $"Jeder Tag ohne Regen oder Schnee zählt. Ab {DryLedger.Spell} Tagen gelten trockene Tage, ab {DryLedger.Drought} eine Trockenperiode, ab {DryLedger.Severe} Dürre.",
             F.Forecast is "rain" or "snow"?"Für morgen ist Niederschlag angesagt. Dann beginnt die Erholung.":"Für morgen ist kein Niederschlag angesagt. Plane das Gießen für morgen mit ein.",
-            "paper"));
+            "paper",days==1?"1 Tag":$"{days} Tage"));
 
         int yield=WellYield;
         links.Add(new("store","Sinkender Wasservorrat",
@@ -301,50 +306,50 @@ public sealed partial class Valley
             on?"In trockenen Phasen sinkt das Grundwasser täglich, in Trockenperiode und Dürre schneller. Regen füllt es in Schritten wieder auf.":off,
             Pump==null?"Eine Regenstation sammelt an Regentagen 24 l und überbrückt trockene Tage.":
                 $"In der Regentonne stehen {Measures.Show(S.Water.Reserve,Unit.Litre)}. Fülle sie vor einer Trockenphase aus der Kanne auf.",
-            Pump==null?"build_pump":"station"));
+            Pump==null?"build_pump":"station",$"{WellAtDawn} von {DryLedger.Quota} l"));
 
         links.Add(new("evaporation","Höhere Verdunstung",
-            on&&stage>0?$"+{extraShallow/10m:0.0} l je Beet und Tag bei Flachwurzlern · +{extraDeep/10m:0.0} l bei Tiefwurzlern":"Kein Zusatzverbrauch",
+            on&&stage>0?$"+{Measures.Show(extraShallow/10m,Unit.Litre)} je Beet und Tag bei Flachwurzlern · +{Measures.Show(extraDeep/10m,Unit.Litre)} bei Tiefwurzlern":"Kein Zusatzverbrauch",
             on?stage:0,
             on?"Trockene Luft entzieht dem Freiland zusätzlich Wasser. Flach wurzelnde Kulturen verlieren am meisten, unter Glas bleibt der Verbrauch gleich.":off,
             "Tief wurzelnde Kulturen wie Karotte, Tomate oder Rote Bete kommen mit weniger Wasser durch eine Trockenphase.",
-            "book"));
+            "book","+"+Measures.Show(on?extraShallow/10m:0,Unit.Litre)));
 
         links.Add(new("cost","Steigende Bewässerungskosten",
             $"Bedarf jetzt {Measures.Show(need,Unit.Litre)} · verfügbar {Measures.Show(supply,Unit.Litre)}"+
                 (on&&yield<100?$" · Lieferung {Euro.Show(offer.Rate)} je l":"")+(WaterPaid>0?$" · bisher {Euro.Show(WaterPaid)}":""),
-            !on?0:need>supply?3:WaterPaid>0?2:stage>0?1:0,
+            !on?0:need>supply&&(stage>0||yield<100)?3:WaterPaid>0&&(stage>0||DryAftermath)?2:stage>0?1:0,
             on?"Mehr Verdunstung und ein schwächerer Brunnen bedeuten mehr Gießgänge. Fehlendes Wasser kannst du gegen Geld liefern lassen. Je länger die Trockenheit, desto teurer der Liter.":off,
             offer.Room>0?$"Heute sind bis zu {offer.Room} l Lieferung in den Brunnen möglich.":"Gieße zuerst die Beete mit dem höchsten Erlös. Ein Liter aus der Lieferung kostet mehr als einer aus dem Brunnen.",
-            "delivery"));
+            "delivery",on&&yield<100?$"{Euro.Show(offer.Rate)} je l":WaterPaid>0?Euro.Show(WaterPaid):"ohne Aufpreis"));
 
         links.Add(new("stress","Pflanzenstress",
             growing.Count==0?"Keine wachsende Kultur im Freiland":$"{dryNow} von {growing.Count} Beeten jetzt zu trocken · {stressed} mit Trockenstress",
             !on?0:stressed==0&&dryNow==0?0:stressed==0?1:stressed*2<Math.Max(1,beds.Count)?2:3,
             on?"Bleibt ein Freilandbeet in einer trockenen Phase über Nacht unter seinem Wasserbedarf, zählt die Kultur einen Tag Trockenstress. Die Tage bleiben bis zur Ernte dieser Runde bestehen.":off,
             dryNow>0?"Gieße die trockenen Beete vor Mitternacht. Dann entsteht heute kein weiterer Stresstag.":"Alle wachsenden Freilandbeete sind für heute versorgt.",
-            "water"));
+            "water",stressed==1?"1 Beet":$"{stressed} Beete"));
 
         links.Add(new("grade","Geringere Erntequalität",
-            worse==0?"Keine Güte betroffen":$"{worse} Beete eine Güteklasse niedriger",
+            worse==0?"Keine Güte betroffen":worse==1?"1 Beet eine Güteklasse niedriger":$"{worse} Beete eine Güteklasse niedriger",
             worse==0?0:worse*2<Math.Max(1,beds.Count)?2:3,
             on?$"Ab {(rule==1?3:rule==2?2:1)} Tagen Trockenstress verliert die Ernte dieser Runde eine Güteklasse. Ware geringerer Güte bringt 20 % weniger als Standardware.":off,
             "Im Pflanzenverlauf siehst du die Stresstage jeder Kultur. Die nächste Runde beginnt wieder ohne Stresstage.",
-            "nature"));
+            "nature",worse==1?"1 Beet":$"{worse} Beete"));
 
         links.Add(new("yield","Geringere Erntemenge",
-            (paused==0?"Kein Wachstumstag verloren":$"{paused} Wachstumstage verloren")+(fewer>0?$" · {fewer} Stück weniger erwartet":"")+(d is {Lost:>0}?$" · bisher {d.Lost} Stück eingebüßt":""),
-            fewer>0?3:paused>0?2:0,
+            (paused==0?"Kein Wachstumstag verloren":paused==1?"1 Wachstumstag verloren":$"{paused} Wachstumstage verloren")+(fewer>0?$" · {fewer} Stück weniger erwartet":"")+(d is {Lost:>0}?$" · bisher {d.Lost} Stück eingebüßt":""),
+            !on?0:fewer>0?3:paused>0?2:0,
             on?$"Ein Beet unter seinem Wasserbedarf wächst in dieser Nacht nicht. Jede Stressnacht verschiebt die Ernte um einen Tag. Kulturen mit mehreren Stück je Ernte verlieren ab {(rule==1?5:rule==2?3:2)} Stresstagen zusätzlich einzelne Stück. Ein Stück bleibt immer erhalten.":off,
             "Reicht das Wasser nicht für alle, versorge wenige Beete vollständig statt alle nur halb.",
-            "nature"));
+            "nature",fewer>0?$"−{fewer} Stück":paused==1?"1 Tag":$"{paused} Tage"));
 
         links.Add(new("supply","Sinkendes Marktangebot",
             on?$"Angebot im Tal {100-gap} % des Üblichen":"Angebot unverändert",
             gap==0?0:gap<10?1:gap<25?2:3,
             on?"Ab einer Trockenperiode ernten auch die anderen Höfe im Tal weniger. Das Angebot sinkt täglich und erholt sich nach dem Regen nur langsam.":off,
             ScarceDemand?"Jeder Haushalt nimmt zurzeit ein Stück mehr pro Tag ab.":"Wer jetzt liefern kann, füllt eine Lücke, die andere Höfe hinterlassen.",
-            "buyers"));
+            "buyers",$"{100-gap} %"));
 
         var prices=Content.Goods.Keys.Where(k=>Produce(k)&&Scarcity(k)>0).OrderByDescending(Scarcity)
             .ThenByDescending(k=>F.Stock(k,0)+F.Stock(k,1)+F.Stock(k,2)).ThenBy(k=>k,StringComparer.Ordinal).Take(3).ToList();
@@ -354,16 +359,16 @@ public sealed partial class Valley
             top==0?0:top<10?1:top<25?2:3,
             on?"Der Tagespreis steigt mit der Lücke im Tal. Flachwurzler wie Salat, Radieschen oder Erdbeeren reagieren am stärksten, Tiefwurzler am schwächsten. Eingekochtes folgt seiner Zutat zur Hälfte.":off,
             "Der Aufschlag gilt an Markt, Hofstand und Haustür. Er sinkt nach dem Regen täglich. Lagerware lässt sich jetzt besser verkaufen als später.",
-            "market"));
+            "market",$"+{top} %"));
 
         var people=Buyers.Select(a=>(a.Name,a.Id,Mood:Mood(a.Id))).ToList();
         int served=d==null?0:d.Served.Count(n=>n>0),waiting=people.Count(p=>p.Mood.Contains("wartet",StringComparison.Ordinal)||p.Mood.StartsWith("sucht",StringComparison.Ordinal));
         links.Add(new("mood","Veränderte Kundenzufriedenheit",
-            !on||gap<DryLedger.Tight?"Haushalte ausgeglichen":$"{served} Haushalte heute beliefert · {waiting} warten auf Ware",
+            !on||gap<DryLedger.Tight?"Haushalte ausgeglichen":$"{served} {(served==1?"Haushalt":"Haushalte")} heute beliefert · {waiting} {(waiting==1?"wartet":"warten")} auf Ware",
             !on||gap<DryLedger.Tight?0:waiting>=3?3:waiting>0?2:1,
             on?"Ist die Ware im Tal knapp, merken sich die Haushalte, wer sie beliefert. Jeder Tag mit Lieferung bringt einen Punkt Vertrauen, beste Güte einen zweiten. Ware geringer Güte bringt keinen."+(rule>=2?" Wer leer ausgeht und keinen Vorrat mehr hat, verliert Vertrauen.":""):off,
             string.Join(" · ",people.Select(p=>$"{p.Name} {p.Mood}")),
-            "buyers"));
+            "buyers",!on||gap<DryLedger.Tight?"ausgeglichen":waiting==1?"1 wartet":waiting>1?$"{waiting} warten":$"{served} beliefert"));
 
         links.Add(new("profit","Veränderte Rentabilität",
             result.Count==0?(DryHistory.Count>0?$"Letzte Trockenzeit · {Euro.Show(DryHistory[0].During,true)} je Tag, davor {Euro.Show(DryHistory[0].Before,true)}":"Noch kein Vergleich"):
@@ -371,7 +376,7 @@ public sealed partial class Valley
             result.Count==0?0:result.During<result.Before?2:1,
             "Höhere Preise stehen gegen Wasserkosten, geringere Güte und fehlende Stück. Verglichen wird das durchschnittliche Tagesergebnis der Trockenzeit mit der Woche davor.",
             "Unter Einnahmen und Ausgaben findest du die Buchung „Wasserlieferung“ neben den Verkaufserlösen.",
-            "history"));
+            "history",result.Count>0?Euro.Show(result.During,true):DryHistory.Count>0?Euro.Show(DryHistory[0].During,true):"kein Vergleich"));
 
         int best=people.Count==0?0:people.Max(p=>Trust(p.Id)),worst=people.Count==0?0:people.Min(p=>Trust(p.Id));
         links.Add(new("relations","Veränderte Geschäftsbeziehungen",
@@ -379,7 +384,7 @@ public sealed partial class Valley
             !on?0:worst<=-5?3:worst<0?2:best>=3?1:0,
             on?"Vertrauen verändert, wie viel ein Haushalt am Hofstand und an der Haustür zu zahlen bereit ist, um bis zu 10 % nach oben oder unten. Ohne neue Knappheit klingt es alle fünf Tage um einen Punkt ab.":off,
             "Beliefere in der nächsten Knappheit zuerst die Haushalte, die dir wichtig sind. Stammkundschaft zahlt auch danach mehr.",
-            "buyers"));
+            "buyers",!on?"ohne Wirkung":best==0&&worst==0?"neutral":worst==best?$"{best:+0;-0} %":$"{worst:+0;-0} bis {best:+0;-0} %"));
 
         string state=!on?"Regel aus · Verlauf ohne Folgen":stage>0?$"{DryStageName(stage)} · Tag {days}":DryAftermath?"Erholung nach der Trockenheit":"Normale Witterung";
         string summary=!on?off:stage==0&&!DryAftermath?

@@ -172,13 +172,16 @@ public partial class Hud
     }
     void Day()=>RestWindow();
     void Ledger(){
+        if(reviewTab==5){ChainWindow();return;}
         if(reviewTab==4){StudyWindow();return;}
         if(reviewTab==3){FinanceWindow();return;}
         if(reviewTab!=0){FarmReviewWindow();return;}
         Modal(340,120,920,636,$"Jahr {F.Year}   /   {S.Village}","Hofbuch");
-        Button(569,163,183,43,"Zeitvergleich",()=>reviewTab=1,size:17);
-        Button(763,163,180,43,"Heute Nacht",()=>reviewTab=2,true,size:17);
-        Button(954,163,211,43,"Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null);
+        Button(528,163,160,43,"Zeitvergleich",()=>reviewTab=1,size:17);
+        Button(698,163,150,43,"Heute Nacht",()=>reviewTab=2,true,size:17);
+        Button(858,163,130,43,"Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null,size:17);
+        Button(998,163,170,43,"Wirkungskette",()=>OpenChain(),V.DryStage>0,size:17,
+            advice:"Zeigt, wie Trockenheit auf Wasser, Ernte, Markt und Kundschaft wirkt.");
         int days=Math.Min(6,F.Reports.Count+1);
         decimal limit=Math.Max(1,Enumerable.Range(0,days).Max(i=>{
             var day=i==0?F.Log:F.Reports[^i].Log;
