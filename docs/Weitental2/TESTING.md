@@ -1,8 +1,16 @@
-# 0.2.0.31 · Hofansicht und Gartenlicht
+# 1.0.0.0 · Hofansicht und Gartenlicht
 
-**In Entwicklung** · 16.12.2026 · [Früherer Windows-Spielcode](https://github.com/themakina/Bloom-Prosper/commit/770a04324a9e741a8fe4e5e516e7c18d770cf50efb14be463f2f97e25ae2f1eb) · [Prüfstand](../Hofgarten/Pruefstand.json) · [Freigabe 0.2.0.30](TESTING-0.2.0.30.md)
+**Freigabe 1.0.0.0** · 16.12.2026 · [Linux-Lauf zur Freigabe](Tests31/Freigabe-Linux.txt) · [Archivprüfung des Windows-Pakets](Tests31/Windows-Archiv.txt) · [Früherer Windows-Spielcode](https://github.com/themakina/Bloom-Prosper/commit/770a04324a9e741a8fe4e5e516e7c18d770cf50efb14be463f2f97e25ae2f1eb) · [Prüfstand](../Hofgarten/Pruefstand.json) · [Freigabe 0.2.0.30](TESTING-0.2.0.30.md)
 
-## Was ist im Windows-Paket geprüft?
+## Was ist für 1.0.0.0 geprüft?
+
+Der [Spielcode der Freigabe](https://github.com/themakina/Bloom-Prosper/commit/057ed1408dbe568fd14b2a5439ac661bc55f19f0b1fd4eb58606904d780dff1d) lief unter Linux frisch übersetzt durch den vollständigen Kernlauf, den vollständigen Clientlauf ohne Bildausgabe und alle Hilfeziele. Das Windows-Paket wurde aus diesem Spielcode unter Linux mit Godot 4.5.1 .NET exportiert. Das Buildskript lief dabei vollständig durch, die Archivprüfung fand 202 Einträge, die Versionsressource 1.0.0.0 und ein mit dem Export bytegleiches Archiv.
+
+- **Offen** · Das Paket 1.0.0.0 wurde unter Windows nicht gestartet. Spieltest.ps1, die Grafikprobe mit einer Grafikkarte, eine Hörprobe und die persönliche Spielabnahme fehlen. Alle seit 0.2.0.30 hinzugekommenen Teile sind nur unter Linux automatisch geprüft.
+
+Die folgenden Abschnitte beschreiben frühere Läufe mit ihrem jeweiligen Spielcode.
+
+## Was war im früheren Windows-Paket geprüft?
 
 Der [Windows-Verbundtest](Tests31/Verbund-Windows.txt) gehört zum [integrierten Spielcode](https://github.com/themakina/Bloom-Prosper/commit/a1a9cb7f2cf89fcce5c8727a061b1d87681f214c8a8676e0fa23291944012822). Die frische Quellkopie für den Export enthält denselben Spielcode. Die später übernommenen Linux-Protokolle ändern ihn nicht. Das Entwicklungsarchiv mit 202 Einträgen war bytegleich mit dem Export. Es gibt dafür keine öffentliche Freigabe.
 
