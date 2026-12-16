@@ -117,8 +117,12 @@ internal static class GuideCatalog
             $"Ansehen {fame.Points} · {fame.Title}. {fame.Honours} von {fame.Total} Auszeichnungen eingetragen. Jede Auszeichnung steht einmal mit Tag und Beleg in der Chronik. Es gibt keine Pflichtaufgaben. {v.ShowDate()}",
             "","Hofchronik öffnen",Destination.ShowChronicle);
         var week=v.Earnings(7);
-        yield return new("enterprise",business,"Betriebsrechnung","Deckungsbeitrag, Ergebnis und Bilanz",
-            $"Ergebnis der letzten 7 Tage {Euro.Show(week.Result,true)} bei {Euro.Show(week.Revenue)} Erlös. Je Produkt siehst du Erlös, Herstellkosten, Lohn und den Grund für Gewinn oder Verlust. Die Rechnung liest nur deine Buchungen.",
+        var outlook=v.Forecast();
+        yield return new("enterprise",business,"Betriebsrechnung","Deckungsbeitrag, Ergebnis, Bilanz und Prognose",
+            $"Ergebnis der letzten 7 Tage {Euro.Show(week.Result,true)} bei {Euro.Show(week.Revenue)} Erlös. "+
+            (outlook.Short is {} tight?$"Ohne Verkauf fehlen am Abend von Tag {tight.Day} {Euro.Show(-tight.Low)} für feste Zahlungen. ":
+                $"Ohne Verkauf blieben bis Tag {outlook.Last} {Euro.Show(outlook.Low)} in der Kasse. ")+
+            "Je Produkt siehst du den Grund für Gewinn oder Verlust. Die Rechnung liest nur deine Buchungen.",
             "","Betrieb öffnen",Destination.ShowEnterprise);
         yield return new("inventory",trade,"Vorräte finden","Lagerorte und Reservierungen",
             "Suche eine Ware und prüfe, welche Menge noch frei ist.","","Vorräte öffnen",Destination.ShowInventory);

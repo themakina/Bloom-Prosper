@@ -341,7 +341,7 @@ Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurück
 
 ## Was verdient der Hof?
 
-**Seit 1.0.0.0.** Öffne **J → Betrieb**. Das Fenster **Betriebsrechnung** rechnet aus deinen Buchungen vor, was der Hof verdient. Es hat vier Seiten und bucht selbst nichts. Preise, Kasse und Spielregeln bleiben, wie sie sind.
+**Seit 1.0.0.0.** Öffne **J → Betrieb**. Das Fenster **Betriebsrechnung** rechnet aus deinen Buchungen vor, was der Hof verdient. Es bucht selbst nichts. Preise, Kasse und Spielregeln bleiben, wie sie sind.
 
 **Warum bringt ein Produkt Gewinn oder Verlust?** · Die Seite **Produkte** führt jedes verkaufte Erzeugnis mit Menge, Erlös, Herstellkosten, Verkaufslohn und Deckungsbeitrag. Oben wählst du den Zeitraum: **Heute**, **7 Tage**, **28 Tage** oder **112 Tage**. Klicke bei einem Produkt auf **Warum?**. Du siehst, aus welchen Posten seine Kosten bestehen, welcher der größte ist und welche Verkäufe dahinterstehen.
 
@@ -354,6 +354,8 @@ Ein Beispiel vom ersten Tag: Die Portion Saatgut für ein Radieschen hat 4,00 �
 **Bilanz und Anlagen** · Die **Bilanz** zeigt, was der Hof heute besitzt: Kasse, Vorräte zum Einkaufswert, Kosten auf Beet, im Stall und am Herd, Ware im Lager und Anlagen. Dem stehen der Kredit und das Eigenkapital gegenüber. Das Eigenkapital beginnt mit der Eröffnungsbilanz und verändert sich um das Ergebnis jedes Tages. **Anlagen** führt Gebäude, Kühltechnik, Geräte, Obstbäume und Tiere mit Kauftag, Anschaffung, Abschreibung, Zeitwert und Restdauer. Der Kaufpreis verteilt sich gleichmäßig auf die Nutzungsdauer. Ein Gebäude hält zehn Jahre, ein Gerät fünf. Grundstücke verlieren keinen Wert.
 
 **Löhne** · Miras Schichtlohn verteilt sich als Verkaufslohn auf die Stücke, die sie an diesem Tag verkauft hat. Der Lohn von Angestellten wird je Schicht einmal gebucht. Jede erledigte Arbeit trägt ihren Anteil auf das Beet oder in die Ernte. Zeit ohne Aufgabe und Prämien bleiben **Lohn ohne Zuordnung**.
+
+**Wie viel Geld bleibt in den nächsten Tagen?** · In Entwicklung auf main. Die Seite **Prognose** rechnet sieben Tage voraus. Feste Zahlungen sind die Löhne aus Dienstplan und gebuchten Schichten, Raten und Zinsen deines Kredits und der Kühlstrom der Nacht. Jedes Beet zählt mit seiner frühesten Ernte zum heutigen Marktpreis. Jedes weitere Stück einer Ware bringt dabei etwas weniger, weil der Markt voller wird. Für jeden Abend stehen zwei Zahlen da: die Kasse, wenn du nichts verkaufst, und die Kasse, wenn du Lager und Ernte zum heutigen Preis verkaufst. Reicht die Kasse ohne Verkauf an einem Abend nicht für Schicht oder Rate, nennt die Seite diesen Tag. Unter **Vorhersage und Verlauf** siehst du nach jeder Nacht, ob der Abend in der erwarteten Spanne lag, und warum nicht: Einnahmen, feste Zahlungen und ungeplante Ausgaben. Die Prognose bucht und reserviert nichts. Sie rechnet mit Beeten, die jede Nacht genug Wasser bekommen, und mit den Preisen von heute. Eier, Obst, Fisch und Eingemachtes zählen erst, wenn sie im Lager liegen.
 
 **Ältere Spielstände** · Ein Spielstand aus einer älteren Version erhält beim Laden eine Eröffnungsbilanz zum Morgen dieses Tages. Vorräte stehen darin zum Listenpreis, Gebäude zum Kaufpreis abzüglich der Abschreibung für ihr Alter. Die Zeit davor kann die Betriebsrechnung nicht nachrechnen.
 

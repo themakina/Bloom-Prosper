@@ -189,7 +189,7 @@ public partial class Hud
         Button(520,163,150,43,"Zeitvergleich",()=>reviewTab=1,size:17);
         Button(678,163,134,43,"Heute Nacht",()=>reviewTab=2,false,size:17);
         NoticeButton(820,163,110,43,"Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null,size:17);
-        Button(938,163,96,43,"Betrieb",()=>OpenEnterprise(),size:17,advice:"Deckungsbeitrag je Produkt, Ergebnis, Bilanz und Anlagen aus deinen Buchungen.");
+        Button(938,163,96,43,"Betrieb",()=>OpenEnterprise(),size:17,advice:"Deckungsbeitrag je Produkt, Ergebnis, Bilanz, Anlagen und Prognose aus deinen Buchungen.");
         Button(1042,163,134,43,"Hofchronik",()=>OpenChronicle(),size:17);
         int days=Math.Min(6,F.Reports.Count+1);
         decimal limit=Math.Max(1,Enumerable.Range(0,days).Max(i=>{
