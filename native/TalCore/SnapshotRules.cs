@@ -239,7 +239,7 @@ internal static class SnapshotRules
                     Require(seen.Add(next) && v.Map.Edge(at, next), "Wegabschnitt");
                     at = next;
                 }
-                Require(a.Jobs.Count > 0 && at == a.Jobs[0].Goal, "Wegziel");
+                Require(a.Jobs.Count > 0 && (at == a.Jobs[0].Goal || i == 0 && v.TillWaiting(a.Jobs[0], at)), "Wegziel");
             }
             if (i >= 2)
             {
@@ -247,8 +247,8 @@ internal static class SnapshotRules
                 foreach (var j in a.Jobs){
                     Require(j.Density==0,"Besucherauftrag");
                     Require(j.Tool == "meet" || j == new TaskOrder("visit", j.Goal) &&
-                        v.S.Sites.Any(x => x.Owner == i && x.Door == j.Goal ||
-                            x.Owner == 1 && x.Kind == "path" && x.At == j.Goal), "Besuchsziel");}
+                        (v.GuestGoal(i, j.Goal) || v.S.Sites.Any(x => x.Owner == i && x.Door == j.Goal ||
+                            x.Owner == 1 && x.Kind == "path" && x.At == j.Goal)), "Besuchsziel");}
                 continue;
             }
 

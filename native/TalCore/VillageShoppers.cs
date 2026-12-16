@@ -1,13 +1,18 @@
 using Bloom;
 namespace Tal;
 
-// BP-065.10 · Households also shop at the garden centre. They take only free packs from the rack,
-// never a pack in the player's cart or a paid order. The supplier refills the next morning as usual.
-// Their money comes from outside the farm ledger: household wallets fund produce purchases only.
+// BP-065.10 · Households also shop at the garden centre. A visit starts at a fixed time of day and takes
+// only free packs from the rack, never a pack in the player's cart or a paid order. The household pays at
+// the till from its own wallet (TillQueue.cs) and keeps a reserve for food. The supplier refills the next
+// morning as usual.
 public sealed partial class Valley
 {
     public static readonly int[] VillageShoppingTimes=[630,960];
     public const int VillageBasketLimit=2;
+    // Food comes first. A household spends at the garden centre only what its wallet holds above this reserve,
+    // so that the garden centre never empties the budget for fresh produce from the farm.
+    public const decimal VillageReserve=80;
+    bool Affords(Agent a,decimal price)=>a.Wallet-price>=VillageReserve;
     static bool VillageGoods(SupplyKind kind)=>kind is SupplyKind.Saatgut or SupplyKind.Garten or SupplyKind.Tierbedarf or
         SupplyKind.Großpackungen or SupplyKind.Kräuter or SupplyKind.Blütenstauden;
     // A visit is a pure function of world seed, day and slot. Stock only decides whether the pack is still there.
@@ -27,22 +32,13 @@ public sealed partial class Valley
     internal void VillageShopping(int slot){
         if(S.Retail is not {} shop)return;
         var (who,wanted)=VillageVisit(slot);
-        if(who<0)return;
-        List<string> bought=[];
-        foreach(var key in wanted){
-            if(!InSeason(key)||OnShelf(key)<1)continue;
-            decimal price=ShelfPrice(key,1);
-            if(price<=0||!Euro.Valid(shop.Capital+price))continue;
-            if(!shop.Shelves.TryGetValue(key,out var stock))shop.Shelves[key]=stock=new();
-            stock.Village++;stock.VillageIncome+=price;shop.Capital+=price;
-            bought.Add(key);
-        }
-        if(bought.Count==0)return;
-        Revision++;
-        string name=S.People[who].Name;
-        if(ReleasePicks(name))return;
-        if(ShoppingTarget(0).FirstOrDefault(l=>bought.Contains(l.Key)&&OnShelf(l.Key)<l.Units-InCart(l.Key)) is {} line)
-            Say($"{name} hat im Fachmarkt {RangeGoods[line.Key].Name} gekauft · noch {OnShelf(line.Key)} im Regal.");
+        if(who<0||GuestOf(who)!=null)return;
+        var a=S.People[who];
+        // Nobody sets out for goods that are out of season or beyond the budget. A sale at the farm comes first.
+        wanted=wanted.Where(InSeason).ToArray();
+        if(wanted.Length==0||!Affords(a,wanted.Min(key=>ShelfPrice(key,1)))||a.Shopping!=null||a.Jobs.Any(j=>j.Tool!="visit"))return;
+        (shop.Guests??=[]).Add(new(){Who=who,Slot=slot,Wanted=wanted});
+        a.Jobs.Clear();a.Road.Clear();a.Rest=0;Revision++;
     }
     // A queued pick reserves nothing: packs are reserved at the rack. When a household gets there first,
     // drop the pick at once. The check on arrival would refuse it, and a stored queue has to match the rack.
@@ -52,13 +48,13 @@ public sealed partial class Valley
         if(gone.Count==0)return false;
         bool current=gone.Contains(jobs[0]);
         jobs.RemoveAll(gone.Contains);
-        // Nothing left to fetch ends the round. The walk to the till belonged to those picks.
-        bool ended=!jobs.Any(j=>j.Tool=="take_pack");
+        // Nothing left to fetch and nothing in the cart ends the round. The walk to the till belonged to those picks.
+        bool ended=!jobs.Any(j=>j.Tool=="take_pack")&&Cart is not {Lines.Count:>0};
         if(ended)jobs.Clear();
         if(current||ended){Player.Road.Clear();Player.Work=0;}
         var item=RangeGoods[gone[0].K];
         Say($"{buyer} war zuerst am Regal · {item.Name} · noch {OnShelf(item.Key)} im Regal. "+
-            (ended?"Der Regalweg endet hier.":"Der Rundgang geht ohne diesen Artikel weiter."));
+            (ended?"Der Regalweg endet hier.":jobs.Count>0?"Der Rundgang geht ohne diesen Artikel weiter.":"Deine übrige Ware bleibt im Wagen."));
         return true;
     }
     void VillageShoppingBetween(double before,double after){

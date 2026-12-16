@@ -149,6 +149,7 @@ public partial class Hud:Control
                 string status=units>0?(j.Tool=="load"?"Abholung":!staff&&V.HasBarrow?"Schubkarre":"Korb")+$"   ·   {units} / {V.TransportLimit(staff)} Stück":
                     $"{a.Jobs.Count} Auftrag"+(a.Jobs.Count==1?"":"e")+(a.Next!=null?"   ·   unterwegs":a.Work>0?"   ·   in Arbeit":"   ·   wartet");
                 if(j.Tool=="earth"&&a.Work>0)status=$"Erdarbeiten   ·   {100*a.Work/j.Units:0} %";
+                if(!staff&&V.TillPlace(0)>0)status=$"Kassenschlange   ·   Platz {V.TillPlace(0)+1}";
                 if(a.Work>0&&Valley.Length(j)>0){
                     double done=Math.Clamp(a.Work/Valley.Length(j),0,1);
                     Box(42,y+56,232,3,Slate,1);
