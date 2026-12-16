@@ -21,6 +21,10 @@ In Entwicklung auf main zeigt ein [Rechtsklick auf ein eigenes Objekt](docs/Weit
 
 Heute kannst du [Pflegerunden und Tagesziele planen](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) und am Hofstand verhandeln. Das geht auch ohne Sprachmodell. In Entwicklung auf main kaufen die Haushalte zusätzlich im Fachmarkt ein. Sie gehen sichtbar durch die Halle, stellen sich an der Kasse an und bezahlen aus ihrem Einkaufsetat. Das Pflanzensortiment folgt der Jahreszeit. Als Nächstes sollen Lieferzeiten und Lieferengpässe den Einkauf beeinflussen. Weitere Ziele sind längerfristige Pläne für die Haushalte, mehr jahreszeitliche Anlässe und eigenständig wirtschaftende Nachbarbetriebe. Diese Betriebe sind noch nicht spielbar.
 
+## Was hält einen Hof auf lange Sicht spannend?
+
+In Entwicklung auf main führt das Hofbuch eine [Hofchronik](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden) mit 67 Auszeichnungen, Ansehen in sechs Rängen, Jahresseiten und Hofrekorden. Haushalte werden über ihre Einkaufstage zu Stammkunden und zahlen dann etwas mehr. Als Nächstes sollen Wettbewerbe auf einer Dorfschau und ein Gütesiegel für nachgewiesene Qualität folgen. Danach sind eine Spezialisierung des Betriebs, größere Gemeinschaftsvorhaben im Dorf und Wetterereignisse mit Vorsorge geplant. Eigene Züchtungen, längerfristige Lieferverträge und Personal entstehen getrennt davon und sollen ihre Erfolge später in dieselbe Chronik eintragen. Diese weiteren Teile sind noch nicht spielbar.
+
 ## Weitere offene Prüfungen
 
 - Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung. In Entwicklung auf main führt **Weg zeigen** bis zum ersten Verkauf. Ob eine Person ohne Vorwissen damit ohne Stocken zurechtkommt, ist noch nicht beobachtet.

@@ -9,7 +9,7 @@
 | Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 ## Den Sommergarten erkunden
@@ -210,6 +210,24 @@ Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurück
 **Erst planen, später kaufen** · Eine Terrasse kostet 48 €. Mit den 32 € vom Start fehlen dir noch 16 €. Mit **Vormerken** sicherst du die Lage, bis deine Verkäufe den Ausbau und die nächste Aussaat decken.
 
 **Einen Kredit prüfen** · Die Kreditfunktion ist anfangs ausgeschaltet. Öffne **J → Hofkasse → Kreditregeln**. Wenn du Kredite aktivierst, vergleiche im **Ratenplan** die Fälligkeiten mit der erwarteten Ernte. **Angebot prüfen** zeigt den Vertrag. Erst **Kredit verbindlich aufnehmen** schließt ihn ab. Die Raten werden automatisch abgebucht.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Hofchronik, Ansehen und Stammkunden
+
+**Wofür lohnt sich das Weiterspielen?** · Öffne **J → Hofchronik**. Dort stehen 67 Auszeichnungen in 18 Wertungen, von der ersten Ernte bis zum voll ausgebauten Hof. Jede Wertung hat mehrere Stufen. Klicke eine Wertung an. Du siehst deinen Stand, die nächste Schwelle und den Tag jeder erreichten Stufe. Eine Auszeichnung bekommst du einmal. Sie bleibt, auch wenn du später ein Gebäude abreißt oder die Ware verkaufst.
+
+Jede Auszeichnung bringt Ansehen. Bei 8, 25, 60, 110 und 170 Punkten steigt dein Hof im Rang, vom **Neuen Hof** bis zum **Aushängeschild des Tals**. Ansehen bringt kein Geld, kostet nichts und sinkt nie. Du musst keine Auszeichnung sammeln. Dein Hof läuft auch ohne sie.
+
+**Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine sechs Hofrekorde.
+
+Einen Spielstand aus einer älteren Version kannst du weiterspielen. Beim Laden trägt das Spiel still ein, was Hofbuch und Belege noch zeigen. Dafür erscheint keine Meldung.
+
+**Wie werden Haushalte zu Stammkunden?** · Jeder Tag, an dem ein Haushalt bei dir kauft, zählt einen Punkt. Ein Tag mit Premiumware zählt doppelt. Ab 5 Punkten kennt dich der Haushalt, ab 14 ist er Stammkunde, ab 32 treuer Stammkunde. Je Stufe bietet er am Hofstand 2 Prozentpunkte mehr und zahlt an der Haustür 2 Prozentpunkte mehr. In den Kundengeboten steht der Anteil neben dem Gebot, zum Beispiel „Stammkunde +4 %“.
+
+Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28 Tagen ruhen zwei. Der nächste Einkauf holt sie zurück. Sagst du eine vereinbarte Übergabe selbst ab, kostet das 2 Punkte. Den Stand aller Haushalte findest du unter **J → Hofchronik → Stammkunden** und unter **Handel → Lieferungen → Haushalte → Stammkunden**.
+
+**Meldungen abschalten** · Eine neue Auszeichnung erscheint als Karte und in den Meldungen. Unter **N → Hinweise anpassen** kannst du **Auszeichnungen und Chronik** ausschalten. Die Einträge entstehen trotzdem. *(In Entwicklung auf main.)*
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 

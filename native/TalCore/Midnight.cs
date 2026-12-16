@@ -11,7 +11,7 @@ public sealed partial class Valley
             var sale=seller.Jobs.Find(j=>j.Tool=="sell");
             if(sale!=null){
                 if(reserved.Any(expired.Contains)||sale.Request!=0&&F.World.Open?.Until<=F.Day){
-                    Cancel(seller==Helper);
+                    Halt(seller==Helper,false);
                 }else if(sale.Request==0&&sale.Agreed==0){
                     // A change in the spot price must not rewrite a buyer's accepted quote.
                     decimal value=BasePrice(sale);
@@ -41,7 +41,7 @@ public sealed partial class Valley
         var jobs=Player.Jobs;
         var first=jobs.FirstOrDefault();
         if(first!=null&&WaterWork(first.Tool)&&!ValidWaterJobs(jobs)){
-            int removed=jobs.Count;Cancel(false);return removed;
+            int removed=jobs.Count;Halt(false,false);return removed;
         }
         bool Obsolete(TaskOrder j)=>j.Tool switch{
             "water"=>F.Find(j.Id) is not {} b||Game.Wet(b)||S.Water.Need(b)==0,

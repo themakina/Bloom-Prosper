@@ -83,11 +83,11 @@
 087|analytics|Kein Modellauftrag|–
 088|dynamics|Kein Modellauftrag|–
 089|risk|Geplant|–
-090|memory|Geplant|–
+090|memory|Kein Modellauftrag|–
 091|botany|Teilauskunft|botany.inspect
 092|relations|Geplant|–
 093|research|Geplant|–
-094|relations|Geplant|–
+094|relations|Kein Modellauftrag|–
 100|interaction|Kein Modellauftrag|–
 101|experience|Kein Modellauftrag|–
 102|experience|Kein Modellauftrag|–
@@ -237,8 +237,17 @@
 083.02|memory|Teilauskunft|memory.inspect
 084.01|scale|Technische Anbindung|–
 085.01|market|Aktion mit Modellwahl|market.counter
+090.01|memory|Kein Modellauftrag|–
+090.02|memory|Kein Modellauftrag|–
+090.03|memory|Kein Modellauftrag|–
+090.04|memory|Geplant|–
 091.01|risk|Teilauskunft|risk.inspect
 091.02|botany|Teilauskunft|botany.inspect
+094.01|relations|Kein Modellauftrag|–
+094.02|relations|Kein Modellauftrag|–
+094.03|relations|Kein Modellauftrag|–
+094.04|relations|Geplant|–
+094.05|relations|Geplant|–
 100.01|interaction|Kein Modellauftrag|–
 101.01|experience|Kein Modellauftrag|–
 101.02|experience|Kein Modellauftrag|–
