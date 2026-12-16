@@ -32,7 +32,7 @@ public partial class Hud
         opinion=ticket;opinionStop=new();showOpinion=present;
         opinionDeadline=System.Environment.TickCount64+1400;
         opinionText="Lokale Anfrage läuft · du kannst sofort selbst wählen.";
-        opinionJob=V.Brain.AskLocal(ticket,Device,LocalLoad(),opinionStop.Token);
+        opinionJob=V.Brain.AskLocal(ticket,Device,LocalLoad(),opinionStop.Token,probeService);
         PollOpinion();
     }
     void PollOpinion(){

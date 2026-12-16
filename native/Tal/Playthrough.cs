@@ -316,6 +316,10 @@ public partial class Main
 {
     bool profiling;
     IEnumerable<int> ProfileGame(){
+        if(OS.GetCmdlineUserArgs().Contains("--tal-reaktion")){
+            foreach(var frame in ResponseChecks())yield return frame;
+            yield break;
+        }
         if(OS.GetCmdlineUserArgs().Contains("--tal-regen")){
             foreach(var frame in RainMorningChecks())yield return frame;
             yield break;
