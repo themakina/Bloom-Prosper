@@ -166,7 +166,7 @@ Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** auf der Seite **Spie
 1. **Anhaltender Regen** · Der Nässewert und die laufende Stufe.
 2. **Gesättigter Boden** · Regen füllt Oberboden, Regentonne und Grundwasser.
 3. **Staunässe an den Wurzeln** · So viele Beete im Freiland stehen jetzt im Wasser. Der Boden entscheidet, ab welcher Stufe.
-4. **Entwässerung** · Eine Drainage kostet einmal 8 € je Beet und bleibt dauerhaft.
+4. **Entwässerung** · Eine Drainage kostet einmal 8 € je Beet und bleibt, solange das Beet besteht.
 5. **Fäulnis und Pilzdruck** · Steht ein Beet über Nacht im Wasser, zählt die Kultur eine Fäulnisnacht.
 6. **Erntequalität** · Ab zwei Fäulnisnächten sinkt die Güte dieser Ernte um eine Klasse.
 7. **Erntemenge** · Nach weiteren Nächten verfaulen einzelne Stück. Ein Stück bleibt immer.

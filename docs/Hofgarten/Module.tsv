@@ -81,7 +81,7 @@ native/Tal/CentreArchitecture.cs	Client	BP-065 BP-062 BP-018	15	–
 native/Tal/CentrePanel.cs	Client	BP-065 BP-062 BP-018	16	–
 native/Tal/CentreView.cs	Client	BP-065 BP-062 BP-018	23	–
 native/Tal/ChainChecks.cs	Clienttest	BP-091 BP-103 BP-042 BP-066	3	–
-native/Tal/ChainWindow.cs	Client	BP-091 BP-103 BP-042 BP-066	10	–
+native/Tal/ChainWindow.cs	Client	BP-091 BP-103 BP-042 BP-066	18	–
 native/Tal/ChronicleChecks.cs	Clienttest	BP-090 BP-094	3	–
 native/Tal/ChronicleWindow.cs	Client	BP-090 BP-094	20	–
 native/Tal/ColdWindow.cs	Client	BP-068	5	–
@@ -170,7 +170,7 @@ native/Tal/ModelPreview.cs	Client	BP-139 BP-138	5	–
 native/Tal/MorningChecks.cs	Clienttest	BP-024	2	–
 native/Tal/MorningPanel.cs	Client	BP-024 BP-042	8	–
 native/Tal/NatureInspector.cs	Client	BP-103 BP-106	31	–
-native/Tal/NatureRules.cs	Client	BP-106	4	–
+native/Tal/NatureRules.cs	Client	BP-106	5	–
 native/Tal/Navigation.cs	Client	BP-105 BP-106 BP-130 BP-134	12	–
 native/Tal/ObjectCard.cs	Client	BP-105 BP-106 BP-130 BP-134	8	–
 native/Tal/Operations.cs	Client	BP-091 BP-087	18	–
@@ -253,6 +253,7 @@ native/Tal/Waterfront.cs	Client	BP-047	24	–
 native/Tal/WeatherChecks.cs	Clienttest	BP-101 BP-103 BP-120	10	–
 native/Tal/WeatherView.cs	Client	BP-103	28	–
 native/Tal/WellSupply.cs	Client	BP-042 BP-089	4	–
+native/Tal/WetChecks.cs	Clienttest	BP-091 BP-103 BP-042 BP-066	5	–
 native/Tal/WildGrowth.cs	Client	BP-101 BP-011	10	–
 native/Tal/WindField.cs	Client	BP-103	22	–
 native/Tal/Windows.cs	Client	BP-139 BP-105	9	–
@@ -288,7 +289,7 @@ native/TalCore/DiscoverySearch.cs	Kern	BP-138	11	–
 native/TalCore/DispatchAdvice.cs	Kern	BP-064	4	–
 native/TalCore/DispatchPlanner.cs	Kern	BP-064 BP-080	6	–
 native/TalCore/Doorway.cs	Kern	BP-014	2	–
-native/TalCore/DrySpell.cs	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	66	–
+native/TalCore/DrySpell.cs	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	70	–
 native/TalCore/Edition.cs	Kern	BP-087 BP-091	2	–
 native/TalCore/Ehrungen.psv	Kern	BP-090 BP-094	0	–
 native/TalCore/Enterprise.cs	Kern	BP-071 BP-069 BP-122 BP-072	65	–
@@ -413,6 +414,7 @@ native/TalCore/WaterQuality.cs	Kern	BP-043 BP-042	36	–
 native/TalCore/WaterWorks.cs	Kern	BP-043 BP-042	19	–
 native/TalCore/WayMap.cs	Kern	BP-022	25	–
 native/TalCore/Wegweiser.psv	Kern	BP-136 BP-138	0	–
+native/TalCore/WetSpell.cs	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	58	–
 native/TalCore/Workforce.cs	Kern	BP-025 BP-024 BP-057 BP-064	57	–
 native/TalCore/Workshop.cs	Kern	BP-070	12	–
 native/TalCore/WorldActions.cs	Kern	BP-134 BP-024 BP-021	28	–
@@ -422,7 +424,7 @@ native/TalTests/Bildvergleich.ps1	Messwerkzeug	BP-117 BP-119 BP-120	0	–
 native/TalTests/BotanyTests.cs	Kerntest	BP-035 BP-036	14	–
 native/TalTests/BreedingTests.cs	Kerntest	BP-038 BP-032 BP-089	24	–
 native/TalTests/Build-Weitental.ps1	Paketprüfung	BP-118	0	–
-native/TalTests/ChainTests.cs	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	19	–
+native/TalTests/ChainTests.cs	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	21	–
 native/TalTests/ChronicleTests.cs	Kerntest	BP-090 BP-094 BP-111	25	–
 native/TalTests/ClockTests.cs	Kerntest	BP-004	8	–
 native/TalTests/ContentTests.cs	Kerntest	BP-114	13	–
@@ -487,6 +489,7 @@ native/TalTests/WaterBookTests.cs	Kerntest	BP-043	15	–
 native/TalTests/WaterTests.cs	Kerntest	BP-042	3	–
 native/TalTests/WayTests.cs	Kerntest	BP-022	4	–
 native/TalTests/WellSupplyTests.cs	Kerntest	BP-089 BP-042 BP-066	3	–
+native/TalTests/WetTests.cs	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	19	–
 native/TalTests/WorkforceTests.cs	Kerntest	BP-025 BP-024 BP-064	31	–
 native/TalTests/WorkshopTests.cs	Kerntest	BP-070	11	–
 native/TalTests/WorldActionTests.cs	Kerntest	BP-134 BP-024 BP-021	18	–
