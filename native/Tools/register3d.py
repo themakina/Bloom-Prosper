@@ -37,6 +37,19 @@ EVIDENCE.update(Chronikkern='Hofchronik im Linux-Kern',Chronikspiel='Linux-Clien
 LOG.update(Einstiegkern='Einstieg-Linux',Einstiegspiel='Einstieg-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
 EVIDENCE.update(Einstiegkern='Erster Verkauf im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
+# Cause-effect chain drought: the complete core and client runs share their own Linux log.
+LOG.update(Kettenkern='Wirkungskette-Linux',Kettenspiel='Wirkungskette-Linux')
+PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
+EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# Music and soundscape: the full core run and the full client run share their own Linux log. It was
+# written anew after the mixer fix. Klang-Linux.txt stays as the record of the earlier code.
+LOG.update(Klangkern='Klangmessung-Linux',Klangspiel='Klangmessung-Linux')
+PROBE_TYPES.update(Klangkern='Kern',Klangspiel='Spiel')
+EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux-Client ohne Bild- und Tonausgabe')
+# Direct actions at objects: catalogue in the core, world menu, markers and the break in the client.
+LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
+PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
+EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):
@@ -68,6 +81,15 @@ def rows(text):
         if line.strip() and not line.startswith('#'):
             yield line.split('|')
 
+# Delivery chain of the garden centre: lead times change the restock of every shelf, so the
+# complete core and client runs share their own Linux log.
+LOG.update(Lieferkern='Lieferkette-Linux',Lieferspiel='Lieferkette-Linux')
+PROBE_TYPES.update(Lieferkern='Kern',Lieferspiel='Spiel')
+EVIDENCE.update(Lieferkern='Lieferkette im vollständigen Linux-Kernlauf',Lieferspiel='Vollständiger Linux-Client ohne Bildausgabe')
+LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
+PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel')
+EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
+
 def proof_map(root, text, strict=False):
     result={}
     for code,src,test,kind,marker,method in rows(text):
@@ -88,7 +110,9 @@ def proof_map(root, text, strict=False):
         if kind!='Code':
             rel=REPORT+LOG[kind]+'.txt'
             if 'baseline' in STAND and kind != 'Register':
-                run = STAND if LOG[kind]+'.txt' in STAND['supplement'] else BASELINE
+                run = next((batch for batch in (STAND, *STAND.get('archives', []))
+                            if LOG[kind]+'.txt' in batch['supplement']), BASELINE)
+                run = run.get('parallel', {}).get(LOG[kind]+'.txt', run)
                 record['results'] = run['results']
                 record['proof'] += ' · ' + run['code'][:12]
             path=root/rel

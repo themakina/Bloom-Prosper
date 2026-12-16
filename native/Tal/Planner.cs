@@ -85,13 +85,14 @@ public partial class Hud
         if(View.Distance<54&&App.Panel is "" or "info"){
             foreach(var f in S.Flocks.Where(f=>f.Birds.Count>0||f.Eggs.Count>0)){
                 bool hungry=f.Need>f.Feed||f.Need>f.Water;
-                if(hungry||f.Eggs.Count>0||f.Brood>0)
-                    Mark(WorldView.Locate(V.By(f.Id)!)+Vector3.Up*3.1f,hungry?"Versorgung offen":f.Eggs.Count>0?$"{f.Eggs.Count} im Nest":"Brut läuft",Pine,hungry?Coral:Ochre,hungry?149:105);
+                if(hungry)HandMark(V.By(f.Id)!,3.1f,"Versorgung offen","",Coral,149);
+                else if(f.Eggs.Count>0)HandMark(V.By(f.Id)!,3.1f,$"{f.Eggs.Count} im Nest","hen_collect",Ochre,105);
+                else if(f.Brood>0)Mark(WorldView.Locate(V.By(f.Id)!)+Vector3.Up*3.1f,"Brut läuft",Pine,Ochre,105);
             }
             foreach(var w in S.Workshops.Where(w=>w.Ready.Count>0))
-                Mark(WorldView.Locate(V.By(w.Id)!)+Vector3.Up*4.3f,$"{w.Ready.Count} abholbereit",Pine,Ochre,134);
+                HandMark(V.By(w.Id)!,4.3f,$"{w.Ready.Count} abholbereit","jar",Ochre,134);
         }
-        foreach(var tree in S.Trees.Where(t=>t.Fruit>0))Mark(WorldView.Locate(V.By(tree.Id)!)+Vector3.Up*4.8f,$"{tree.Fruit} Äpfel",Pine,Ochre,88);
+        foreach(var tree in S.Trees.Where(t=>t.Fruit>0))HandMark(V.By(tree.Id)!,AppleMark,$"{tree.Fruit} Äpfel","pick",Ochre,88);
         if(App.Panel=="zones")foreach(var id in App.GroupIds){
             if(V.By(id) is {} marked)Outline(marked,Ochre,.26f,3.8f);
         }
@@ -191,12 +192,12 @@ public partial class Hud
 
     void PersonMarkers(){
         if(!View.InCloseUp&&App.Panel is not ("retreat" or "morning" or "route")&&(View.Distance>18||V.Busy)){
-            Mark(WorldView.Locate(V.Player)+Vector3.Up*2.08f,S.Name,Pine,Milk,Math.Clamp(48+S.Name.Length*6,76,151));
-            if(V.Shift)Mark(WorldView.Locate(V.Helper)+Vector3.Up*2.08f,"Mira",Deep,Ochre,68);
+            PersonMark(V.Player,S.Name,Pine,Milk,Math.Clamp(48+S.Name.Length*6,76,151));
+            if(V.Shift)PersonMark(V.Helper,"Mira",Deep,Ochre,68);
         }
         foreach(var resident in V.Buyers){
             if(!View.Tracking(resident))continue;
-            Mark(WorldView.Locate(resident)+Vector3.Up*2.08f,resident.Name+"  ·  "+V.Whereabouts(resident),Pine,Milk,206);
+            PersonMark(resident,resident.Name+"  ·  "+V.Whereabouts(resident),Pine,Milk,206);
         }
         if(View.Distance>30)Mark(WorldView.Locate(V.Market)+Vector3.Up*3.5f,S.Village+"  ·  Markt",Pine,Milk,157);
     }
@@ -255,7 +256,7 @@ public partial class Hud
     internal void SyncSeeds()=>seedPage=Math.Max(0,Array.IndexOf(Main.CropsList,App.Crop))/SeedRows;
     void Seeds(){
         if(planningSeed){SeedDemandPanel();return;}
-        Side("Garten   /   Aussaat","Saatgut",568);
+        Side("Garten   /   Aussaat","Saatgut",614);
         int row=0;
         Button(Left+141,169,94,34,"‹",()=>seedPage--,
             blocked:(seedPage>0)?null:"Du bist am Anfang der Liste.",size:23,control:"Saat zurück");
@@ -278,11 +279,17 @@ public partial class Hud
         DensityChoice(Left,503,Span);
         T(Valley.Content.Goods[App.Crop].Name+(p.Plants==1?"   ·   Einzelpflanze":$"   ·   {p.Across} × {p.Rows}   ·   {p.PitchCm} × {p.RowCm} cm"),Left,559,Span,17,Green);
         T($"{p.Portions} × Saat   ·   max. {p.Yield}   ·   Wasser {p.Water} %",Left,584,Span,17,Ink);
-        T(V.FreeSeed(App.Crop)<p.Portions?"Zu wenig Saatgut für dieses Muster":p.GradePenalty>0?"Weniger Licht. Mehrertrag braucht N, P, K.":"Bodenbedarf pro Tag   ·   N "+p.N+"   P "+p.P+"   K "+p.K,Left,609,Span,16,Fade);
+        // One bed takes its seed from one lot. Trade seed comes first unless a line was chosen in the seed bank.
+        var lot=Valley.SeedCrop(App.Crop)?V.SeedPlan(App.Crop,App.Density):null;
+        T(V.FreeSeed(App.Crop)<p.Portions?"Zu wenig Saatgut für dieses Muster":lot is {Ok:false}?"Saatposten reicht nicht   ·   Saatgutbank öffnen":
+            p.GradePenalty>0?"Weniger Licht. Mehrertrag braucht N, P, K.":"Bodenbedarf pro Tag   ·   N "+p.N+"   P "+p.P+"   K "+p.K,Left,609,Span,16,Fade);
         Button(Left,631,166,38,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref),true);
         Button(Left+174,631,170,38,"Bedarf & Einkauf",()=>{
             planningSeed=true;desiredBeds=1;
         },size:16,control:"Saatgut nachkaufen",advice:"Freie Saat, vorgemerkte Beete und Lieferungen prüfen. Vergleiche Einzelportionen mit Sechserpacks.");
+        Button(Left,679,Span,38,lot==null?"Saatgutbank   ·   Zuchtbuch":$"Saatgutbank   ·   {lot.Name}   ·   {lot.Free} frei",()=>OpenSeedBank(lot==null?null:App.Crop,lot?.Line??0),
+            size:16,control:"Saatgutbank",advice:lot==null?"Eigene Linien und Sorten von Erbse und Buschbohne ansehen.":
+            lot.Ok?"Mit diesem Saatposten wird das nächste Beet bestellt. In der Saatgutbank wählst du eine andere Linie.":lot.Reason);
     }
     void BuildPanel(){
         string Label(string k)=>k switch{"apple"=>"apple","pump"=>"sprinkler","glass"=>"sprout","stand"=>"shop","terrace"=>"build","shed"=>"build","path"=>"stone",_=>k};
@@ -401,15 +408,19 @@ public partial class Hud
         var b=App.Target;if(b==null)return;
         if(b.Kind=="yard"){ConstructionPanel(b);return;}
         var tile=F.Find(b.Id);
-        Side($"{V.Owner(b.Owner)}   /   {b.W*b.D} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,543);
+        bool bredBed=b.Owner==0&&b.Grows&&tile is {Crop.Length:>0}&&Valley.SeedCrop(tile.Crop);
+        Side($"{V.Owner(b.Owner)}   /   {b.W*b.D} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,bredBed?593:543);
         if(tile is {Crop.Length:>0}){
             var p=Planting.For(tile);
             T(p.Plants==1?"Einzelpflanze":$"{p.Plants} Plätze   ·   {p.PitchCm} × {p.RowCm} cm",Left,235,tile.Crop==""?Span:186,17,Green);
-            int units=V.Game.HarvestUnits(tile);
-            T(units<p.Yield
+            int units=V.Game.HarvestUnits(tile),bred=V.LineYield(tile);
+            // A line with a low yield level is no care problem: name the cause instead of asking for compost.
+            bool lean=units<p.Yield&&bred<0&&units-bred>=p.Yield;
+            T(lean?$"Ertragsschwache Linie   ·   {units} statt {p.Yield}":units<p.Yield
                 ?V.Nature.Damage>0&&V.History(tile)?.Missing>0?$"Umweltfolgen · {units} statt {p.Yield} · Standort prüfen":
                 tile.Ready||tile.Feed?$"Nährstoffmangel · Ertrag {units} statt {p.Yield}":$"Ertrag {units} von {p.Yield} · Kompost prüfen"
-                :tile.Ready?$"Ertrag {units}   ·   Erntereife erreicht":$"Mindestfeuchte {p.Water} %   ·   Ertrag {units}",Left,260,Span,16,units<p.Yield?Rust:Fade);
+                :(tile.Ready?$"Ertrag {units}   ·   Erntereife erreicht":$"Mindestfeuchte {p.Water} %   ·   Ertrag {units}")+(bred>0?"   ·   ertragreiche Linie":""),
+                Left,260,Span,16,units<p.Yield&&!lean?Rust:Fade);
         }else if(b.Kind is "house" or "hut" or "inn"){
             var addr=V.AddressOf(b);
             T(addr.Street+"   ·   "+addr.Name,Left,238,Span,19,Green);
@@ -425,10 +436,18 @@ public partial class Hud
             string source=b.Kind=="glass"?"Unter Glas   ·   kein direkter Regen":F.Weather=="rain"?"Durch Regen bewässert":$"Freiland   ·   Bodenreserve {tile.Soil.Moisture} %";
             if(tile.Crop!=""){
                 Button(Left+193,217,154,33,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[tile.Crop].Ref),size:15);
+                bool pollinated=bredBed&&V.History(tile) is {Sire:>0};
                 if(tile.Ready&&Valley.SeedCrop(tile.Crop)){
-                    if(tile.Ripening==2)Button(Left,468,Span,37,"Statt Ernte   ·   Saat nehmen und räumen",()=>App.Act(V.Order("save_seed",b.At)),false,true,size:15,control:"Saat gewinnen");
-                    else T($"Für Saatgut noch {2-tile.Ripening} Nächte stehen lassen",Left,487,Span,16,Green);
-                }else if(Flora.Profiles[tile.Crop].Added&&V.Diary.SiteEffects&&b.Kind!="glass"){
+                    if(tile.Ripening==2){
+                        var seed=V.CanSaveSeed(tile);
+                        Button(Left,468,Span,37,pollinated?"Statt Ernte   ·   Kreuzungssaat nehmen und räumen":"Statt Ernte   ·   Saat nehmen und räumen",()=>App.Act(V.Order("save_seed",b.At)),
+                            blocked:seed.Ok?null:seed.Message,size:15,control:"Saat gewinnen",
+                            advice:pollinated?"Die Saat trägt die Anlagen von Mutter und Pollenspender. Eine Frischernte würde die Kreuzung verwerfen.":"Die Saat kommt als eigener Posten in die Saatgutbank. Das Beet wird dabei geräumt.");
+                    }else T((pollinated?"Bestäubt   ·   für die Saat":"Für Saatgut")+(tile.Ripening==1?" noch eine Nacht":" noch zwei Nächte")+" stehen lassen",Left,487,Span,16,Green);
+                }else if(pollinated)T(V.BloomState(tile)+"   ·   ausreifen lassen",Left,487,Span,16,Green);
+                else if(bredBed&&V.InBloom(tile))Button(Left,468,Span,37,"Blüht heute   ·   Kreuzung planen",()=>OpenSeedBank(bed:b.Id),size:15,control:"Kreuzung planen",
+                    advice:"Öffnet die Saatgutbank mit diesem Beet als Mutter. Dort wählst du den Pollenspender.");
+                else if(Flora.Profiles[tile.Crop].Added&&V.Diary.SiteEffects&&b.Kind!="glass"){
                     var env=V.Outlook(tile,tile.Crop,tile.Density);
                     T((tile.Ready?"Bei Ernte":env.Message)+$"   ·   Stress {tile.Exposure}/2",Left,487,Span,16,env.Stress?Rust:Green);
                 }else T(source,Left,487,Span,16,Green);
@@ -472,8 +491,10 @@ public partial class Hud
         }else if(b.Kind=="well"){
             T($"Brunnen   ·   {Measures.Number(S.Water.Well,Unit.Litre)} / {S.Water.WellCapacity} l",Left,320,Span,22,Ink);
             T($"Gießkanne   ·   {Measures.Number(S.Water.Can,Unit.Litre)} / {S.Water.LitresPerCan} l",Left,362,Span,22,Ink);
-            Button(Left,413,Span,46,"Wasser holen",()=>App.Act(V.Order("fill",b.At)),true);
-            Button(Left,471,Span,44,"Wasserbuch · Mischen & Prüfen",()=>OpenWater(),size:17,control:"Wasserbuch");
+            Button(Left,394,Span,44,"Wasser holen",()=>App.Act(V.Order("fill",b.At)),true);
+            Button(Left,445,Span,44,"Wasserbuch · Mischen & Prüfen",()=>OpenWater(),size:17,control:"Wasserbuch");
+            Button(Left,496,Span,44,"Wasserlieferung",OpenWellSupply,size:17,
+                advice:"Prüfe den Morgenvorrat, die Trockenperiode und die heute lieferbare Wassermenge.");
         }else if(b.Kind=="pump"){
             var w=S.Water;
             T($"Tonne   {Measures.Number(w.Reserve,Unit.Litre)} / {w.TankCapacity} l   ·   Radius {w.Settings().Radius} m",Left,314,Span,20,Ink);
@@ -566,6 +587,11 @@ public partial class Hud
                 if(!App.RemovePrompt){App.RemovePrompt=true;return;}
                 if(App.Act(V.Dismantle(b.Id),true))App.Open("");
             },App.RemovePrompt);
+        }
+        if(bredBed){
+            var strain=V.StrainOf(tile!);
+            Button(Left,652,Span,40,$"{V.StrainName(strain)}   ·   {Valley.Standing(strain)}   ›",()=>OpenSeedBank(bed:b.Id,tab:0),size:15,control:"Zuchtbuch",
+                advice:"Merkmale, Stammbaum und Herkunft dieser Saat in der Saatgutbank ansehen.");
         }
     }
 }

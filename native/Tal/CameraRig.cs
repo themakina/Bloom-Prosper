@@ -141,7 +141,7 @@ public partial class WorldView
     public void Camera(Valley v,float dt,bool instant=false)
     {
         if(tracked==1&&!v.HelperPresent)Follow=false;
-        if(tracked is int actor)Target=Locate(v.S.People[actor]);
+        if(tracked is int actor)Target=Person.Drawn(v,v.S.People[actor]);
         int turn=v.Hall.Turn,limit=v.Hall.LimitZ;
         Target.X=Math.Clamp(Target.X,turn==2?-63:turn==3?limit:-35,turn==0?63:turn==1?-limit:35);
         Target.Z=Math.Clamp(Target.Z,turn==3?-63:turn==0?limit:-35,turn==1?63:turn==2?-limit:35);Target.Y=Rise(Target.X,Target.Z);
@@ -333,7 +333,7 @@ public partial class Main
     float ZoomScale=>Desk.ZoomRate*.01f*(Desk.FlipZoom?-1:1);
     void RotateInput(float x,float y)=>World.Turn(x*InputScale*(Desk.FlipX?-1:1),y*InputScale*(Desk.FlipY?-1:1));
     bool BlockView(Vector2 at)=>!Photo&&(pressWorld||Ui.WindowDragging||Ui.Covered(at)||Ui.Editing||Field.Visible||MustChoose||
-        Panel is "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "catalog" or "freight" or "farm" or "desk");
+        Panel is "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "desk");
 
     // Precision touchpads may send gestures, fractional wheels or both axes as wheel buttons.
     void ScrollView(Vector2 cursor,Vector2 steps,bool tilt,bool swivel){

@@ -165,9 +165,9 @@ public static partial class Architecture
             var frame=new Color("304947");
             Box(0,-.015f,0,3.97f,.116f,2.96f,new("766751"),Coat.Mineral);
             PatioFlags();
-            origin=new(.14f,.076f,.073f);
+            origin=TerraceTable;
             BistroTable(frame);
-            BistroSeat(-.792f,.055f,1.77f,frame);
+            BistroSeat(TerraceChair.X,TerraceChair.Y,TerraceChairTurn,frame);
             BistroSeat(.806f,-.078f,-1.38f,frame);
             Parasol(colour);
             Face();

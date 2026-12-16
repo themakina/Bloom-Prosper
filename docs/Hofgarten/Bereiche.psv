@@ -27,7 +27,11 @@
 032 031 035 101|Client|native/Tal|Crops PlantForms
 103|Client|native/Tal|Daylight WeatherView WindField PlantSignals LivingAir
 013|Client|native/Tal|EarthPanel
-104|Client|native/Tal|FarmAudio
+104|Client|native/Tal|FarmAudio FarmAmbience FarmMusic SoundWindow
+104|Clienttest|native/Tal|SoundChecks
+104|Kern|native/TalCore|Soundscape Klang/Synth Klang/Songbook Klang/Foley
+104|Kerntest|native/TalTests|SoundTests
+104|Labor|native/Tools|Klangprobe/Program.cs
 071|Client|native/Tal|FarmReviewWindow
 056|Client|native/Tal|FarmWindow RestWindow
 138|Client|native/Tal|FieldGuide
@@ -109,7 +113,7 @@
 042|Kern|native/TalCore|Irrigation
 015 016|Kern|native/TalCore|LinearBuild
 063|Kern|native/TalCore|LotReview
-065 062|Kern|native/TalCore|MarketHall Regalplan.psv Provision ShopFloor ShoppingRoute TillQueue VillageShoppers
+065 062|Kern|native/TalCore|MarketHall Regalplan.psv Provision ShopFloor ShoppingRoute SupplyChain TillQueue VillageShoppers
 004 069|Kern|native/TalCore|Midnight
 058 080|Kern|native/TalCore|Neighbourhood
 018 065|Kern|native/TalCore|Nursery Gartencenter.json
@@ -177,6 +181,10 @@
 136 137|Clienttest|native/Tal|StartChecks
 136 137|Kern|native/TalCore|FirstSale
 136 137|Kerntest|native/TalTests|StartTests
+103 042 032 066 091|Kern|native/TalCore|DrySpell
+103 042 032 066 091|Kerntest|native/TalTests|ChainTests
+091 103 042 066|Client|native/Tal|ChainWindow
+091 103 042 066|Clienttest|native/Tal|ChainChecks
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow
 070|Client|native/Tal|RecipeWindow
@@ -193,13 +201,21 @@
 035 032 101|Client|native/Tal|LeafSurface LeafGeometry PlantDisplay
 082 080 084|Kern|native/TalCore|BloomFramework
 083 080|Kern|native/TalCore|BloomMemory
+080 086 065|Kern|native/TalCore|DemandPulse NeighbourFarms
+064 080|Kern|native/TalCore|DispatchPlanner
+103 032|Kern|native/TalCore|SiteOutlook
+083 085 058|Kern|native/TalCore|DecisionMemory Reconciliation
+091 032|Kern|native/TalCore|PlantTriage SituationAdvice
 081 084|Kern|native/TalCore|LocalReasoning ModelAdvice
 085 065|Kern|native/TalCore|NeighbourBid
 080 032 022|Kern|native/TalCore|FieldAdvisor CarePlanner LivingWorld
 081 132|Client|native/Tal|DeviceWindow IntelligenceWindow
 085 065 080|Client|native/Tal|TalkWindow DayPlanner
+080 083 086|Client|native/Tal|ValleyPulse
 085 132|Clienttest|native/Tal|MindChecks
+080 083 091|Clienttest|native/Tal|MindDeskChecks
 082 080 081 083 084 085|Kerntest|native/TalTests|IntelligenceTests ReasoningTests WorldMindTests
+080 081 083 086 091|Kerntest|native/TalTests|WorldDecisionTests RealModelTests
 101|Kerntest|native/TalTests|ShowGarden
 032 042 080 134|Client|native/Tal|PlantCounsel
 032 042 080 134|Kern|native/TalCore|PlantConsult
@@ -224,3 +240,16 @@
 103 105 106 142|Clienttest|native/Tal|PremiumChecks
 101|Asset|native/Tal/Art|Gartenformen.bpm
 101 114|Asset|native/Tools/Blender|pflanzen.py Gartenformen.blend
+134 024 021|Kern|native/TalCore|WorldActions
+134 024 021|Kerntest|native/TalTests|WorldActionTests
+134 133|Client|native/Tal|WorldMenu
+021 102|Client|native/Tal|SeatMotion
+134 021|Clienttest|native/Tal|WorldChecks
+025 024 057 064|Kern|native/TalCore|CrewWork Workforce Roster Personal.psv
+025 024 064|Kerntest|native/TalTests|WorkforceTests
+038 032 060|Kern|native/TalCore|Breeding
+038 032 089|Kerntest|native/TalTests|BreedingTests
+042 089|Client|native/Tal|WellSupply
+089 042 066|Kerntest|native/TalTests|WellSupplyTests
+065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
+038 032|Client|native/Tal|SeedBankWindow

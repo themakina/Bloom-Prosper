@@ -56,6 +56,9 @@ public partial class WorldView
                 valley.By(job.Id) is {} target?Locate(target)-Locate(a):Vector3.Zero;
             if(look.LengthSquared()>.01f)facing=Mathf.Atan2(look.X,look.Z);
         }
+        // A break is watched at the chair, from the front like any other work.
+        var stand=Locate(a);
+        if(Person.Break(valley,a) is {} seat){facing=seat.Facing;stand=seat.Chair;}
         bool handHarvest=job?.Tool=="harvest"&&!valley.HasBarrow;
         if(handHarvest)Pitch=.5f;
         float score=float.PositiveInfinity;
@@ -64,7 +67,7 @@ public partial class WorldView
             float cost=Math.Abs(Math.Abs(turn)-1.11f);
             var axis=new Vector3(MathF.Sin(yaw),0,MathF.Cos(yaw));
             for(int i=1;i<=9;i++){
-                var p=Locate(a)+axis*(.5f*i);
+                var p=stand+axis*(.5f*i);
                 if(!valley.Map.Free(new(Mathf.FloorToInt(p.X),Mathf.FloorToInt(p.Z))))cost+=2;
             }
             if(cost<score){score=cost;Yaw=yaw;}
@@ -110,7 +113,7 @@ public partial class Person
     }
     float LocalFloor(Vector3 point){
         var p=Position+Basis*point;
-        return floor==null?0:floor.Contact(p.X,p.Z)-Position.Y;
+        return floor==null?0:SeatFloor(floor.Contact(p.X,p.Z)-Position.Y);
     }
     Basis FootSupport(ref Vector3 ankle,float yaw,float toe){
         Basis facing=Twist(yaw);
