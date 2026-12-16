@@ -24,6 +24,8 @@ public partial class Main
         Cell[] cells=[new(-2,0),new(0,0),new(2,0)];
         Tile Bed(int n)=>V.F.Find(V.At(cells[n])!.Id)!;
         int Nights(Strain s)=>days-1-Genome.Head(s.Score(Trait.Pace),false);
+        // Steps of the course "Eine eigene Sorte züchten" that real progress has met so far.
+        int Lessons(){while(V.CheckLesson()){}return V.HelpState.Steps.GetValueOrDefault("breed");}
         IEnumerable<int> SeedMenu(){
             Open("");yield return 0;
             Hit("Saatgut");yield return 0;
@@ -44,7 +46,7 @@ public partial class Main
             Must(Bed(bed).Crop=="pea"&&(V.History(Bed(bed))?.Line??0)==line,"Aussaat aus dem gewählten Posten");
         }
 
-        LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;
+        LoadWorld(Valley.Create(263));V.F.Money=500;V.StudyCourse("breed");yield return 0;
         foreach(var c in cells)Work(V.Order("hoe",c));
         for(int i=0;i<3;i++)Work(V.Buy("pea"));
         foreach(var f in SeedMenu())yield return f;
@@ -64,6 +66,7 @@ public partial class Main
         foreach(var f in Sow(0,0))yield return f;
         foreach(var f in Sow(1,0))yield return f;
         Must(V.StrainOf(Bed(0)).Trade&&V.TradeStock("pea")==1&&V.BreedingRecord().Lines==0,"Handelssaat auf zwei Beeten");
+        Must(Lessons()==0&&V.Lesson?.Topic=="seed","Lernweg wartet auf die erste eigene Saat");
 
         phase="Eigene Saat";
         for(int i=0;i<days+6&&!Bed(0).Ready;i++)GrowDay();
@@ -80,6 +83,7 @@ public partial class Main
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
         lines=V.SeedLines("pea").OrderBy(l=>l.Id).ToArray();
         Must(lines.Length==2&&V.OwnSeed("pea")==lines.Sum(l=>l.Seeds)&&V.Possibilities().Single(o=>o.Key=="breeding").Ready,"Saatgutbank nach dem Laden");
+        Must(Lessons()==1,"Lernweg erkennt die eigene Saat nach dem Laden");
 
         phase="Wiederanbau";
         // The slower line is sown first, so that both flower on the same day.
@@ -99,8 +103,12 @@ public partial class Main
         Hit("Zucht Merkmale");yield return 0;regions+=Ui.AuditPremium();
         foreach(var f in Sow(0,mother.Id))yield return f;
         Must(mother.Seeds==stock-1&&mother.Sown==1,"Saatposten um eine Portion kleiner");
+        Must(Lessons()==3,"Lernweg erkennt Postenwahl und Aussaat der eigenen Linie");
         for(int i=Nights(mother)-Nights(father);i>0;i--)GrowDay();
         foreach(var f in Sow(1,father.Id))yield return f;
+        GD.Print("OK ZUCHTBANK 3D · Saatgutbank aus dem Saatmenü, Sperrgründe an Handelssaat und junger Linie, Postenwahl, Aussaat, zwei Linien aus eigener Saat, ",
+            "Speichern und Laden, Wiederanbau aus dem gewählten Saatposten, Stammbaum und Zuchthistorie · ",regions," Bedienflächen ohne Überlagerung");
+        regions=0;
 
         phase="Kreuzung";
         for(int i=0;i<days+4&&!V.InBloom(Bed(0));i++)GrowDay();
@@ -112,6 +120,7 @@ public partial class Main
         Hit("Pollenbeet "+Bed(1).Id);yield return 0;regions+=Ui.AuditPremium();
         Hit("Kreuzen");Drain();yield return 0;
         Must(Panel==""&&V.PollenOf(Bed(0))==father,"Blüten bestäubt");
+        Must(Lessons()==4,"Lernweg erkennt die Kreuzung");
         Inspect(Bed(0).Id,false);yield return 0;
         Must(!Ui.HasAction("Kreuzung planen"),"Bestäubtes Beet nicht erneut kreuzen");
         for(int i=0;i<5&&!(Bed(0).Ready&&Bed(0).Ripening==2);i++)GrowDay();
@@ -121,6 +130,9 @@ public partial class Main
         Must(cross is {Crossbred:true,Filial:1,Generation:2}&&cross.Dam==mother.Id&&cross.Sire==father.Id,"Kreuzungslinie mit Mutter und Vater");
         Work(V.Order("harvest",V.By(Bed(1).Id)!.At));
         Must(V.S.Lots.FirstOrDefault(l=>l.K=="pea"&&l.Line==father.Id) is {} crop&&V.TraitsOf(crop)?.Line==father.Id,"Erntecharge trägt die Linie");
+        GD.Print("OK KREUZUNG 3D · gemeinsamer Blühtag zweier Linien, Kreuzung vom Beet aus geplant, Sperrgrund ohne Pollenspender, Elternvergleich, Blüten bestäubt, ",
+            "Kreuzungssaat mit Mutter ",V.StrainName(mother)," und Vater ",V.StrainName(father),", Erntecharge trägt die Linie · ",regions," Bedienflächen ohne Überlagerung");
+        regions=0;
 
         phase="Hofsorte";
         // Several more generations would only repeat the same steps. A stable line is prepared for the name.
@@ -143,6 +155,7 @@ public partial class Main
         field.Text="Hofglück";field.EmitSignal(LineEdit.SignalName.TextChanged,"Hofglück");yield return 0;
         Hit("Sorte benennen");yield return 0;regions+=Ui.AuditPremium();
         Must(stable.Name=="Hofglück"&&V.BreedingRecord().Named==1,"Umbenennen zählt nicht doppelt");
+        Must(Lessons()==5&&V.Lesson==null,"Lernweg mit dem Sortennamen abgeschlossen");
         Hit("Saat wählen");yield return 0;
         Must(V.ChosenSeed("pea")==stable.Id,"Hofsorte für die Aussaat gewählt");
         int crossId=cross.Id,motherId=mother.Id,fatherId=father.Id;
@@ -157,8 +170,18 @@ public partial class Main
         Hit("Zucht Stammbaum");yield return 0;regions+=Ui.AuditPremium();
         Hit("Ahn "+crossId);yield return 0;
         Must(Ui.SeedBankView.Line==crossId&&Ui.HasAction("Ahn "+motherId)&&Ui.HasAction("Ahn "+fatherId),"Stammbaum bis zu Mutter und Vater der Kreuzung");
-        GD.Print("OK ZÜCHTUNG 3D · Saatgutbank aus dem Saatmenü, Postenwahl, Aussaat, zwei Linien aus eigener Saat, Laden, Wiederanbau, Blühtag, Kreuzung am Beet, ",
-            "Kreuzungssaat, Erntecharge mit Linie, Sortenname, Laden, Hofsorte erneut im Beet, Stammbaum · ",regions," Bedienflächen ohne Überlagerung");
+
+        phase="Merkmalswirkung";
+        // The named variety carries the top level of yield. Its bed gives one piece more than the spacing forecast.
+        Open("");yield return 0;
+        for(int i=0;i<days+6&&!Bed(2).Ready;i++)GrowDay();
+        int plain=Planting.For(Bed(2)).Yield,units=V.Game.HarvestUnits(Bed(2)),held=V.Stock;
+        Must(Bed(2).Ready&&named.Score(Trait.Yield)==4&&V.LineYield(Bed(2))==1&&units==plain+1,"Ertragreiche Hofsorte trägt mehr als die Abstandsprognose");
+        Hit("Ernten");yield return 0;
+        Plot(cells[2].X,cells[2].Z);Drain();yield return 0;
+        Must(V.Stock==held+units&&V.S.Lots.Any(l=>l.K=="pea"&&l.Line==named.Id)&&named.Picked==units,"Ernte der Hofsorte mit Mehrertrag im Lager");
+        GD.Print("OK HOFSORTE 3D · Namensvorschlag, Umbenennen ohne Doppelzählung, Postenwahl, Speichern und Laden, Hofsorte erneut im Beet, vom Beet ins Zuchtbuch, ",
+            "Stammbaum bis zu den Eltern der Kreuzung, Ernte ",units," statt ",plain," Stück durch die Erbanlage Ertrag, Lernweg in fünf Schritten erfüllt · ",regions," Bedienflächen ohne Überlagerung");
         LoadWorld(Valley.Create(263));yield return 0;
     }
 }
