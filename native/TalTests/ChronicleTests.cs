@@ -89,7 +89,7 @@ static class ChronicleTests
         byte[] fresh=ValleyStore.Encode(v);
         var fame=v.Standing();
         Check(v.Annals is {Since:1,Honours.Count:0,Years.Count:0,Records.Count:0,Patrons.Count:0}&&fame is {Points:0,Rank:0,Title:"Neuer Hof",Ceiling:8,Next:"Bekannter Garten"}&&
-            v.HonourTracks().All(t=>t.Earned==0&&t.Progress==(t.Track.Key=="land"?.5:0))&&v.ChronicleLines().Single() is {Kind:"Hof",Day:1,Title:"Hof gegründet"}&&
+            v.HonourTracks().All(t=>t.Earned==0&&t.Progress==0)&&v.ChronicleLines().Single() is {Kind:"Hof",Day:1,Title:"Hof gegründet"}&&
             v.RunningYear() is {Year:1,Harvest:0,Sold:0}&&fresh.SequenceEqual(ValleyStore.Encode(v)),"Leere Chronik");
         var way=v.Possibilities().Single(o=>o.Key=="chronicle");
         Check(way.Go==Destination.ShowChronicle&&way.Ready&&way.Detail.StartsWith("Ansehen 0 · Neuer Hof. 0 von 67 Auszeichnungen")&&way.Detail.Contains("keine Pflichtaufgaben"),"Wegweiser");

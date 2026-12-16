@@ -131,8 +131,8 @@ public sealed partial class Valley
                     points+=def.Points;
                     Note($"Auszeichnung · {def.Title} · {def.Text} Ansehen {points}.",BulletinKind.Honour,"chronicle");
                 }
-                if(HonourBook.Rank(points)>rank)
-                    Note($"Neuer Rang · {HonourBook.Ranks[HonourBook.Rank(points)].Title} · Ansehen {points}.",BulletinKind.Honour,"chronicle");
+                if(HonourBook.Rank(points) is var reached&&reached>rank)
+                    Note($"Neuer Rang · {HonourBook.Ranks[reached].Title} · Dein Hof erreicht mit {points} Ansehen Rang {reached+1} von {HonourBook.Ranks.Length}.",BulletinKind.Honour,"chronicle");
             }
         }
         return latest;

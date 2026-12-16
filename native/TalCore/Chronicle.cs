@@ -36,10 +36,12 @@ public sealed record Patron(int Since,int Last,int Days,int Units,int Prime,int 
 
 // A track with a limit counts a current state, such as regular customers. All other
 // tracks are lifetime counters, so a stored proof can always be compared with the books.
-public sealed record HonourTrack(string Key,string Name,string Unit,string One="",bool Money=false,int Limit=0)
+// Base is what every farm starts with, so that progress begins at zero.
+public sealed record HonourTrack(string Key,string Name,string Unit,string One="",bool Money=false,int Limit=0,int Base=0)
 {
     public bool Lasting=>Limit==0;
     public string Show(decimal value)=>Money?Euro.Show(value):$"{value:0} {(value==1&&One!=""?One:Unit)}";
+    public string Ratio(decimal value,decimal need)=>Money?$"{Euro.Show(value)} von {Euro.Show(need)}":$"{value:0} / {Show(need)}";
 }
 public sealed record HonourDef(string Id,HonourTrack Track,int Tier,decimal Need,int Points,string Title,string Text);
 
@@ -56,7 +58,7 @@ public static class HonourBook
         new("treue","Treue Stammkunden","Haushalte","Haushalt",Limit:4),
         new("jahre","Hofjahre","Jahre","Jahr"),
         new("tag","Bester Tag","€",Money:true),
-        new("land","Hofgröße","Flurstücke","Flurstück"),
+        new("land","Hofgröße","Flurstücke","Flurstück",Base:1),
         new("eier","Hühnerhaltung","Eier","Ei"),
         new("obst","Streuobst","Äpfel","Apfel"),
         new("fisch","Fischerei","Fische","Fisch"),
@@ -78,22 +80,23 @@ public static class HonourBook
         return rank;
     }
     static bool Id(string id)=>id is {Length:>0 and <=24}&&id.All(c=>char.IsAsciiLetterLower(c)||char.IsAsciiDigit(c)||c=='_');
+    // A notice names a distinction by its title, so titles are unique and free of the separator.
     static List<HonourDef> Read(){
         using var stream=typeof(HonourBook).Assembly.GetManifestResourceStream("Ehrungen.psv")!;
         using var file=new StreamReader(stream);
         var tracks=Tracks.ToDictionary(t=>t.Key);
         List<HonourDef> list=[];
-        HashSet<string> ids=[];
+        HashSet<string> ids=[],titles=[];
         while(file.ReadLine() is {} line){
             if(line.Trim().Length==0)continue;
             var a=line.Split('|');
             if(a.Length!=6||a.Any(string.IsNullOrWhiteSpace)||!Id(a[0])||!ids.Add(a[0])||!tracks.TryGetValue(a[1],out var track)||
                !decimal.TryParse(a[2],NumberStyles.None,CultureInfo.InvariantCulture,out decimal need)||need<1||
                !int.TryParse(a[3],NumberStyles.None,CultureInfo.InvariantCulture,out int points)||points is <1 or >13||
-               a[4].Length>40||a[5].Length>120)
+               a[4].Length>40||a[5].Length>120||!titles.Add(a[4])||a[4].Contains('·')||a[5].Contains('·'))
                 throw new InvalidDataException("Ehrungen · unvollständige oder doppelte Zeile "+a[0]);
             var prior=list.LastOrDefault(h=>h.Track==track);
-            if(prior!=null&&(need<=prior.Need||points<prior.Points)||!track.Lasting&&need>track.Limit)
+            if(prior!=null&&(need<=prior.Need||points<prior.Points)||prior==null&&need<=track.Base||!track.Lasting&&need>track.Limit)
                 throw new InvalidDataException("Ehrungen · Stufenfolge oder Obergrenze bei "+a[0]);
             list.Add(new(a[0],track,list.Count(h=>h.Track==track),need,points,a[4],a[5]));
         }
@@ -297,7 +300,7 @@ public sealed record TrackState(HonourTrack Track,decimal Value,int Earned,Honou
     // Share of the way from the last entered tier to the next one.
     public double Progress{get{
         if(Next is not {} next)return 1;
-        decimal floor=Latest?.Need??0;
+        decimal floor=Latest?.Need??Track.Base;
         return (double)Math.Clamp((Value-floor)/(next.Need-floor),0,1);
     }}
 }
