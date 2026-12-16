@@ -255,6 +255,7 @@ public static class Lanes
     const string RoadShader = """
         shader_type spatial;
         render_mode diffuse_burley;
+        """+WindField.Imprint+"""
         uniform sampler2D pebbles : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D living_soil : filter_linear,repeat_disable;
         uniform bool paving = false;
@@ -334,6 +335,12 @@ public static class Lanes
             c*=1.-moisture*(paving?.17:.29);
             c=mix(c,vec3(.786,.813,.84),bp_weather.z*smoothstep(.32,.61,dust.r+.15*gravel.r)*.86);
             c=mix(c,vec3(.239,.34,.385),pool*.42);
+            if(length(VERTEX)<22.&&(moisture>.35||bp_weather.z>.01)){
+                float mark=print_mask(ground,bp_wind.w)*(1.-smoothstep(13.,22.,length(VERTEX)));
+                c*=1.-mark*max(smoothstep(.35,.78,moisture)*.39,bp_weather.z*.49);
+                pool*=1.-.86*mark;
+                grit=mix(grit,.44,mark);
+            }
             ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
             SPECULAR=.125+.12*moisture+.22*pool;
             ROUGHNESS=mix(.48+.43*grit-.14*moisture,.125,pool);
@@ -379,6 +386,7 @@ public static class Lanes
             }
         }
         var mat=new ShaderMaterial{Shader=new Shader{Code=RoadShader}};
+        WindField.BindGround(mat);
         SurfaceSet.Load("gravel_road").Bind(mat,"road");
         SurfaceSet.Load("mixed_stone_tiles").Bind(mat,"flags");
         mat.SetShaderParameter("moisture",wet);

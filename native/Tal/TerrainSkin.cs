@@ -21,7 +21,7 @@ public partial class Landscape
         uniform sampler2D meadow_colour : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D meadow_normal : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D meadow_rough : repeat_enable,filter_linear_mipmap;
-        """+WindField.Code+"""
+        """+WindField.Code+"\n"+WindField.Imprint+"""
         uniform int detail = 1;
         uniform vec4 climate;
         varying vec3 pos;
@@ -137,6 +137,13 @@ public partial class Landscape
                 c*=1.-base*(.34+.08*water);
                 film*=1.-.56*base;
             }
+            float track_wet=smoothstep(.35,.76,water);
+            if(d<22.&&(track_wet>.01||frost>.01)){
+                float step_mark=print_mask(p,bp_wind.w)*(1.-smoothstep(13.,22.,d));
+                c*=1.-step_mark*max(.35*track_wet,.46*frost);
+                film*=1.-step_mark*.91;
+                rough=mix(rough,.47,step_mark);
+            }
             ALBEDO=OUTPUT_IS_SRGB?c:pow(max(c,vec3(0.)),vec3(2.2));
             SPECULAR=.092+.084*water+.26*film;
             ROUGHNESS=mix(.59+.39*rough-.14*water,.146,film);
@@ -146,6 +153,7 @@ public partial class Landscape
 
     void PrepareGround(ShaderMaterial material)
     {
+        WindField.BindGround(material);
         material.SetShaderParameter("loam",SurfaceSet.Load("farm_soil").Colour);
         SurfaceSet.Load("grass_ground").Bind(material,"sod");
         SurfaceSet.Load("leafy_grass").Bind(material,"meadow");

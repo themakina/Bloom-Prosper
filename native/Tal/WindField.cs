@@ -102,8 +102,63 @@ internal sealed class WindField
         }
     }
 
+    // Each small patch stores a projected sole centre, yaw and landing time.
+    // The outline is evaluated in metres directly on the terrain and paving
+    // so it follows their relief without a second floating ground surface.
+    const int TrackSize=Span*3;
+    static ImageTexture? imprints;
+    static ImageTexture Imprints(){
+        if(imprints!=null)return imprints;
+        using var img=Image.CreateEmpty(TrackSize,TrackSize,false,Image.Format.Rgbaf);
+        img.Fill(new(0,0,0,0));
+        return imprints=ImageTexture.CreateFromImage(img);
+    }
+    readonly byte[] bootMap=new byte[TrackSize*TrackSize*4*sizeof(float)];
+    bool stamped=true;
+    internal int Impressions {get;private set;}
+    public static void BindGround(ShaderMaterial material)=>material.SetShaderParameter("tracks",Imprints());
+    public void Print(Vector3 centre,Vector3 heading,float clock){
+        int Cell(float p)=>Mathf.FloorToInt((p+36)*3);
+        var prints=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,float>(bootMap.AsSpan());
+        float angle=MathF.Atan2(heading.X,heading.Z);
+        for(int z=Cell(centre.Z-.16f);z<=Cell(centre.Z+.16f);z++)
+        for(int x=Cell(centre.X-.16f);x<=Cell(centre.X+.16f);x++){
+            if((uint)x>=TrackSize||(uint)z>=TrackSize)continue;
+            int p=(z*TrackSize+x)*4;
+            prints[p]=centre.X;prints[p+1]=centre.Z;prints[p+2]=angle;prints[p+3]=clock+1;
+        }
+        Impressions++;
+        stamped=true;
+    }
+    void UploadSteps(){
+        if(!stamped)return;
+        using var map=Image.CreateFromData(TrackSize,TrackSize,false,Image.Format.Rgbaf,bootMap);
+        Imprints().Update(map);
+        stamped=false;
+    }
+
+    public const string Imprint="""
+        uniform sampler2D tracks : filter_nearest, repeat_disable;
+        float print_mask(vec2 point,float clock){
+            if(max(abs(point.x),abs(point.y))>=36.)return 0.;
+            vec4 shoe=texelFetch(tracks,ivec2(floor((point+36.)*3.)),0);
+            float age=clock+1.-shoe.w;
+            if(shoe.w<.5||age<0.||age>24.)return 0.;
+            vec2 dir=vec2(sin(shoe.z),cos(shoe.z));
+            vec2 rel=point-shoe.xy;
+            vec2 sole=vec2(dot(rel,vec2(dir.y,-dir.x)),dot(rel,dir));
+            float tip=length((sole-vec2(0.,.042))*vec2(16.7,10.6));
+            float heel=length((sole+vec2(0.,.086))*vec2(18.,19.));
+            float edge=min(tip,heel);
+            float tread=abs(fract((sole.y+abs(sole.x)*.51)*31.)-.5);
+            float lug=mix(.42,1.,smoothstep(.055,.177,tread));
+            return (1.-smoothstep(.78,1.08,edge))*lug*(1.-smoothstep(3.,24.,age));
+        }
+        """;
+
     public void End()
     {
+        UploadSteps();
         if(!changed)return;
         using var map=Image.CreateFromData(Span,Span,false,Image.Format.Rgba8,cells);
         Map().Update(map);

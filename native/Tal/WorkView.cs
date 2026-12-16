@@ -72,6 +72,21 @@ public partial class WorldView
 
 public partial class Person
 {
+    readonly bool[] planted=new bool[2];
+    internal void LeaveTracks(WindField field,float time,bool soft)
+    {
+        for(int i=0;i<2;i++){
+            var side=sides[i];
+            bool landing=!planted[i]&&side.Stance;
+            planted[i]=side.Stance;
+            if(!landing||!soft)continue;
+            var pose=Transform*side.Boot.Transform;
+            var sole=pose*new Vector3(0,-.091f,.061f);
+            float support=floor!.Contact(sole.X,sole.Z);
+            if(Math.Abs(support-sole.Y)<.029f)field.Print(sole,pose.Basis.Z,time);
+        }
+    }
+
     WorldView? floor;
     bool details;
     bool waterDetail;

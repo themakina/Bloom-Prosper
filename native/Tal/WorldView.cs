@@ -323,6 +323,7 @@ public partial class WorldView : Node3D
         signals.Finish();
         seen=v.Revision;
     }
+    internal int Impressions=>windMap.Impressions;
     public void Display(Valley v,float dt,bool paused){
         if(seen!=v.Revision)Refresh(v);
         if(!paused){clock+=dt;GrowShoots();}
@@ -429,6 +430,8 @@ public partial class WorldView : Node3D
             if(carryCan)pose=pose=="walk"?"carry_can":"hold_can";
             person.WaterMotion(v,job,carryCan);
             person.Pose(clock,(float)a.Metres,pose,d>0?(float)(digging?a.Work/d%1:a.Work/d):0,gathering?v.F.Find(job!.Id)?.Crop??"":job?.K??"");
+            if(mine&&!paused&&dt>0)
+                person.LeaveTracks(windMap,clock,v.S.Water.OpenGround>35||v.F.Weather=="snow");
             if(mine)ShowPour(person,a.Action=="water"&&job is {Tool:"water"}?job.Id:0);
         }
         GardenHardware(v,dt,paused);

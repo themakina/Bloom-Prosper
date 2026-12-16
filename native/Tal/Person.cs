@@ -161,6 +161,7 @@ public partial class Person : Node3D
     {
         public Node3D Thigh=null!,Shin=null!,Boot=null!,Sleeve=null!,Arm=null!;
         public Vector3 Grip,FromGrip,FromAnkle,Unadjusted;
+        public bool Stance;
     }
     readonly Pair[] sides=[new(),new()];
     Node3D hips=null!,shirt=null!,head=null!,hoe=null!,can=null!,basket=null!,mallet=null!,packet=null!;
@@ -757,6 +758,7 @@ public partial class Person : Node3D
             var leg=origin+waist*new Vector3(side*.088f,0,0);
             Reach(pair.Thigh,pair.Shin,leg,ankle,new(side*(.12f+.74f*bend),0,1),.447f,.443f);
             pair.Boot.Transform=new(boot,ankle);
+            pair.Stance=gait>.71f&&phase is >=.09f and <.39f&&footBlend>.92f;
 
             var start=spine+shoulder*new Vector3(side*width,.429f,0);
             float travel=-strideZ*gait;

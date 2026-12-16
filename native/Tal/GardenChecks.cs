@@ -299,7 +299,10 @@ public partial class Main
         Must(World.WetBed==glass.Id&&!World.Applied&&World.WetStart==25&&station.Specks>0&&
             Math.Abs(footprint-World.WetRadius)<.002f,"Wasser beim Herauszoomen");
         var paused=station.FirstDrop;
+        int tracks=World.Impressions;
         World.Display(V,.3f,true);
+        Must(tracks>0&&World.Impressions==tracks,"Aufgesetzte Stiefel "+tracks);
+        GD.Print($"OK TRITTSPUREN · {tracks} Bodenkontakte auf dem Weg zum Gewächshaus, unverändert in Pause");
         Must(footprint==World.WetRadius&&paused.IsEqualApprox(station.FirstDrop),"Pausierter Strahl");
         V.Cancel();World.Display(V,.01f,false);
         Must(w.Can==can&&w.Total==total&&station.Specks==0&&World.WetOpacity==0&&tile.Soil.Moisture==25,"Abbruch");
