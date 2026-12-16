@@ -22,7 +22,7 @@ static class WorkforceTests
     static Valley Farm(int beds=6,bool dry=true){
         var v=Valley.Create(263);
         v.F.Seeds["radish"]=40;
-        for(int i=0;i<beds;i++)Accept(v.Order("hoe",new(2*i,0)));
+        for(int i=0;i<beds;i++)Accept(v.Order("hoe",new(2*(i%6),4*(i/6))));
         Drain(v);
         foreach(var b in v.F.Tiles)Accept(v.Order("sow",v.By(b.Id)!.At,"radish"));
         Drain(v);
@@ -90,7 +90,403 @@ static class WorkforceTests
             v.BookingBlock("enno",v.F.Day,300,120).Contains("hatte heute schon eine Schicht")&&v.BookShift("enno",v.F.Day+1,480,120).Ok,"Lohn genau einmal");
         Console.WriteLine("OK PERSONAL Erste Schicht · Einstellung, Buchung, 22,32 € Lohn einmal, Gießkanne reserviert, Abbruch, Neuladen, 7 Arbeiten");
     }
+    static void Ripen(Valley v){
+        foreach(var t in v.F.Tiles){t.Age=t.Definition.Days;t.Soil.Moisture=100;}
+    }
+    static int Free(Valley v,string key)=>Enumerable.Range(0,3).Sum(q=>v.AvailableStock(key,q));
+    static int Lots(Valley v,string key)=>v.S.Lots.Where(l=>l.K==key).Sum(l=>l.N);
+    static bool Told(Valley v,string part)=>v.Notices.Any(n=>n.Text.Contains(part));
+    static Valley Night(Valley v){
+        Accept(v.Finish());v.FlushNotes();
+        return Reload(v);
+    }
+    // Dictionaries keep the order of their history. The comparison of two farms must not depend on it.
+    static string Canon(Valley v){
+        var text=new System.Text.StringBuilder();
+        void Write(System.Text.Json.Nodes.JsonNode? n){
+            switch(n){
+                case System.Text.Json.Nodes.JsonObject o:
+                    text.Append('{');
+                    foreach(var p in o.OrderBy(p=>p.Key,StringComparer.Ordinal)){text.Append(p.Key).Append(':');Write(p.Value);text.Append(',');}
+                    text.Append('}');break;
+                case System.Text.Json.Nodes.JsonArray a:
+                    text.Append('[');
+                    foreach(var x in a){Write(x);text.Append(',');}
+                    text.Append(']');break;
+                default:text.Append(n?.ToJsonString()??"null");break;
+            }
+        }
+        Write(System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(v.S,Data.Json)));
+        foreach(var p in v.S.People)text.Append('|').Append(string.Join(';',p.Road));
+        return text.ToString();
+    }
+    static bool OneWageADay(Valley v)=>v.Payroll.Where(p=>p.Kind is "Schicht" or "Krank" or "Urlaub")
+        .GroupBy(p=>(p.Day,p.Who)).All(g=>g.Count()==1);
+
+    // The crate decides when goods go home. The barrow is one vehicle for the whole farm.
+    static void HarvestRun(){
+        static (int peak,int runs,Valley v) Day(bool barrow,bool reload){
+            var v=Farm(10,false);
+            Ripen(v);
+            v.S.Barrow=barrow;
+            Check(v.LoadLimit==(barrow?Valley.BarrowLimit:Valley.HandLimit),"Tragkraft");
+            Accept(v.Engage("enno",Contract.Aushilfe));
+            Accept(v.BookShift("enno",v.F.Day,300,180));
+            int peak=0,runs=0,last=0;bool saved=false;
+            for(int i=0;i<20000;i++){
+                var enno=v.Employee("enno")!;
+                int n=v.LoadUnits(enno);
+                if(n>0){
+                    // Goods in the crate hold their place in the store and are not for sale yet.
+                    Check(Free(v,"radish")==Lots(v,"radish")-n&&v.Stock==Lots(v,"radish"),"Ware in der Erntekiste");
+                    Check((v.WheelHolder==enno)==barrow&&v.LoadLimit==Valley.HandLimit&&
+                        v.StaffKit(enno).Contains("Schubkarre")==barrow,"Schubkarre im Einsatz");
+                }
+                if(last>0&&n==0)runs++;
+                peak=Math.Max(peak,n);last=n;
+                if(reload&&!saved&&n>=3&&enno.Body.Next!=null){v=Reload(v);saved=true;}
+                if(enno.Seen==v.F.Day&&(!enno.OnDuty||n==0&&!v.F.Tiles.Any(t=>t.Ready)&&enno.Body.Jobs.Count==0))break;
+                v.Advance(.05);
+            }
+            Check(!reload||saved,"Zwischenstand mit Ladung");
+            return (peak,runs,v);
+        }
+        var hand=Day(false,false);var cart=Day(true,false);var again=Day(true,true);
+        Check(hand.peak==8&&hand.runs==2&&cart.peak==10&&cart.runs==1&&hand.v.F.Minutes>cart.v.F.Minutes,
+            $"Erntekiste {hand.peak}/{hand.runs} · Schubkarre {cart.peak}/{cart.runs}");
+        Check(Free(hand.v,"radish")==10&&Free(cart.v,"radish")==10&&cart.v.WheelHolder==null&&
+            cart.v.LoadLimit==Valley.BarrowLimit&&cart.v.StaffTotals.Tasks==10,"Ernte eingelagert, Schubkarre zurück");
+        Check(ValleyStore.Encode(cart.v).SequenceEqual(ValleyStore.Encode(again.v)),"Neuladen mit Ladung ändert den Ablauf");
+
+        // The shift ends early with goods in the barrow. They still go home, the rest stays in the bed.
+        var v=Farm(10,false);
+        Ripen(v);
+        v.S.Barrow=true;
+        Accept(v.Engage("enno",Contract.Aushilfe));
+        Accept(v.BookShift("enno",v.F.Day,300,180));
+        Until(v,()=>v.LoadUnits(v.Employee("enno")!)>=4&&v.Employee("enno")!.Body.Work>0,"Ladung in der Schubkarre");
+        var worker=v.Employee("enno")!;
+        int open=v.F.Tiles.First(t=>t.Ready&&worker.Body.Jobs.All(j=>j.Id!=t.Id)).Id,room=v.Capacity-v.Stock;
+        v.F.House["radish"][1]+=room;
+        var full=v.QuoteStaff("enno","harvest",open);
+        v.F.House["radish"][1]-=room;
+        Check(!full.Ok&&full.Reason=="Im Lager fehlt 1 Platz."&&v.QuoteStaff("enno","harvest",open) is {Ok:true,Kit:"Schubkarre"},"Volles Lager vor der Vergabe");
+        decimal money=v.F.Money;
+        int carried=v.LoadUnits(worker);
+        Accept(v.SendHome("enno"));
+        Check(!v.SendHome("enno").Ok,"Schichtende doppelt");
+        v=Reload(v);
+        Until(v,()=>!v.Employee("enno")!.OnDuty,"Schichtende mit Ladung");
+        worker=v.Employee("enno")!;
+        Check(worker.Load==null&&v.WheelHolder==null&&v.LoadLimit==Valley.BarrowLimit&&Free(v,"radish")==carried+1&&
+            v.F.Tiles.Count(t=>t.Ready)==10-carried-1&&v.F.Money==money&&v.Payroll.Count==1&&Told(v,"Enno Brandt hat die Schicht beendet"),
+            "Vorzeitiges Schichtende");
+        Console.WriteLine("OK PERSONAL Ernte · Erntekiste 8 Stück mit 2 Wegen, Schubkarre 10 Stück mit 1 Weg, Ware erst am Haus verkäuflich, Schichtende mit Ladung, Neuladen gleich");
+    }
+
+    // One leaves, the other takes over. No bed is done twice and nobody is paid twice.
+    static void ShiftChange(){
+        var v=Farm(12);
+        foreach(int i in (int[])[1,4,7,10])v.F.Tiles[i].Weed=true;
+        Accept(v.Engage("tomke",Contract.Aushilfe));Accept(v.Engage("enno",Contract.Aushilfe));
+        Accept(v.SetDuties("tomke",v.Employee("tomke")!.Duties,false));Accept(v.SetDuties("enno",v.Employee("enno")!.Duties,false));
+        int weedy=v.F.Tiles[1].Id;
+        Check(v.QuoteStaff("enno","weed",weedy).Reason=="Enno ist nicht im Dienst · keine Schicht gebucht.","Verfügbarkeit ohne Buchung");
+        Accept(v.BookShift("tomke",v.F.Day,300,120));Accept(v.BookShift("enno",v.F.Day,300,180));
+        Until(v,()=>v.Crew.All(w=>w.OnDuty),"Schichtbeginn");
+        var tomke=v.Employee("tomke")!;var enno=v.Employee("enno")!;
+        var dry=v.F.Tiles.Where(t=>!t.Weed).Take(4).Select(t=>t.Id).ToArray();
+        foreach(int id in dry){
+            var assigned=v.AssignStaff("tomke","water",id);
+            Check(assigned.Ok&&assigned.Message.Contains("Lohnanteil")&&assigned.Message.Contains("Gießkanne"),"Zuteilung · "+assigned.Message);
+        }
+        Check(v.QuoteStaff("tomke","water",dry[1]).Reason=="Bereits vorgemerkt."&&
+            v.QuoteStaff("enno","water",dry[1]).Reason=="Tomke Harms ist hier bereits eingeteilt."&&
+            v.QuoteStaff("enno","water",v.F.Tiles[11].Id).Reason.StartsWith("Die Gießkanne ist für Tomke Harms reserviert, voraussichtlich bis")&&
+            tomke.Body.Jobs.Count==4&&v.StaffStatus(tomke).StartsWith("Gießen · Radieschen · Beet ")&&
+            v.StaffStatus(enno).StartsWith("wartet auf Arbeit · im Dienst bis "),"Vergabe mit Gerät und Zeit");
+        Accept(v.SetDuties("enno",enno.Duties,true));
+        Until(v,()=>tomke.Body.Work>0&&tomke.Body.Jobs[0].Tool=="water","Gießen beginnt");
+        int begun=tomke.Body.Jobs[0].Id;
+        Accept(v.SendHome("tomke"));
+        v=Reload(v);
+        Until(v,()=>!v.Employee("tomke")!.OnDuty,"Schichtende im Arbeitsschritt");
+        tomke=v.Employee("tomke")!;enno=v.Employee("enno")!;
+        Check(v.Game.Wet(v.F.Find(begun)!)&&dry.Count(id=>v.Game.Wet(v.F.Find(id)!))==1&&v.CanHolder!=tomke&&tomke.Body.Jobs.Count==0&&
+            v.Payroll.Count==2&&v.F.Money==100-7.82m-10.02m,$"Begonnener Schritt endet, Rest wieder offen · {v.Game.Wet(v.F.Find(begun)!)} {dry.Count(id=>v.Game.Wet(v.F.Find(id)!))} {v.CanHolder?.Name} {tomke.Body.Jobs.Count} {v.Payroll.Count} {v.F.Money}");
+        for(int i=0;i<30000&&v.F.Tiles.Any(t=>t.Weed||!v.Game.Wet(t));i++){
+            v.Advance(.05);
+            if(i%400==0)v=Reload(v);
+        }
+        tomke=v.Employee("tomke")!;enno=v.Employee("enno")!;
+        Check(v.F.Tiles.All(t=>!t.Weed&&v.Game.Wet(t))&&v.StaffTotals.Tasks==16&&enno.OnDuty&&v.Payroll.Count==2&&OneWageADay(v)&&
+            v.F.Money==100-7.82m-10.02m&&v.BookingBlock("tomke",v.F.Day,300,120).Contains("hatte heute schon eine Schicht"),
+            $"Übernahme · {v.StaffTotals.Tasks} Arbeiten");
+        Console.WriteLine("OK PERSONAL Schichtwechsel · begonnener Schritt endet, 3 Aufträge wieder offen, Enno übernimmt Gießkanne, 16 Arbeiten je einmal, 2 Lohnzettel");
+    }
+
+    // Fixed contracts: weekly plan, sick pay, paid leave, a wage that cannot be paid, severance and resignation.
+    static void Contracts(){
+        var v=Farm(2,false);
+        v.F.Money=400;
+        Accept(v.Engage("selma",Contract.Vollzeit));Accept(v.Engage("tomke",Contract.Teilzeit));
+        var selma=v.Employee("selma")!;var tomke=v.Employee("tomke")!;
+        Check(v.F.Day==1&&Valley.Weekday(1)==0&&selma.Rate==2.94m&&tomke.Rate==3.40m&&selma.Content==65&&tomke.Content==65&&
+            v.PlanText(selma)=="Mo Di Mi Do Fr 08:00–16:00"&&v.PlanText(tomke)=="Mo Mi Fr 08:00–12:00"&&
+            v.NextShiftText(selma)=="nächste Schicht morgen 08:00–16:00"&&v.NextShiftText(tomke)=="nächste Schicht Mi, Tag 3 08:00–12:00",
+            $"Vertrag und Dienstplan · {v.NextShiftText(selma)} · {v.NextShiftText(tomke)}");
+        Check(!v.SetRoster("tomke",0b0011111,480).Ok&&!v.SetRoster("tomke",0b0010101,480).Ok&&!v.SetRoster("tomke",0b0101010,485).Ok&&
+            !v.BookShift("tomke",v.F.Day,600,120).Ok&&!v.GrantLeave("selma",2).Ok,"Dienstplangrenzen");
+        var change=v.SetRoster("tomke",0b0101010,480);
+        Check(change.Ok&&change.Message.Contains("Di Do Sa 08:00–12:00")&&change.Message.Contains("kurzfristige Änderung")&&tomke.Content==63,"Dienstplan ändern");
+        Clock(v,(int)v.F.Minutes+30);
+        Check(v.Payroll.Count==0&&!selma.OnDuty,"Kein Dienst am Tag der Einstellung");
+        v=Night(v);
+        Clock(v,485);
+        selma=v.Employee("selma")!;tomke=v.Employee("tomke")!;
+        Check(v.F.Day==2&&selma.OnDuty&&tomke.OnDuty&&selma.Until==960&&tomke.Until==720&&v.Payroll.Count==2&&
+            v.Payroll[0]==new WageSlip(2,"selma",480,23.52m,"Schicht")&&v.Payroll[1]==new WageSlip(2,"tomke",240,13.60m,"Schicht")&&
+            v.F.Money==362.88m&&v.WagesToday==37.12m,"Lohn nach Dienstplan");
+        v=Reload(v);
+        Clock(v,725);
+        Check(!v.Employee("tomke")!.OnDuty&&v.Employee("selma")!.OnDuty&&v.Payroll.Count==2,"Schichtende nach Plan");
+        Clock(v,965);
+        Check(!v.Employee("selma")!.OnDuty&&v.Payroll.Count==2,"Ende der Vollzeitschicht");
+        v=Night(v);
+        Clock(v,485);
+        selma=v.Employee("selma")!;tomke=v.Employee("tomke")!;
+        Check(v.Payroll.Count==3&&v.Payroll[2]==new WageSlip(3,"selma",480,23.52m,"Schicht")&&!tomke.OnDuty&&
+            v.StaffStatus(tomke)=="nächste Schicht morgen 08:00–12:00","Freier Tag in Teilzeit");
+        Clock(v,965);
+        // Sick tomorrow, paid leave the day after, and a wish for Saturday.
+        selma.Sick=4;selma.Holidays=1;tomke.Holidays=1;tomke.Wish=6;
+        Check(!v.GrantLeave("selma",3).Ok&&v.GrantLeave("selma",6).Message.Contains("ohnehin frei")&&!v.GrantLeave("enno",5).Ok,"Urlaubsgrenzen");
+        Accept(v.GrantLeave("selma",5));
+        Check(v.GrantLeave("selma",8).Message.Contains("keinen Urlaubstag mehr offen")&&selma.Holidays==0,"Urlaubskonto");
+        var wish=v.DecideLeave("tomke",true);
+        Check(wish.Ok&&wish.Message=="Tomke Harms hat am Tag 6 bezahlten Urlaub."&&!v.DecideLeave("tomke",true).Ok&&tomke.Holidays==0,"Urlaubswunsch");
+        v=Night(v);
+        Clock(v,485);
+        Check(v.Payroll.Count==5&&v.Payroll[3]==new WageSlip(4,"selma",480,23.52m,"Krank")&&v.Payroll[4]==new WageSlip(4,"tomke",240,13.60m,"Schicht")&&
+            !v.Employee("selma")!.OnDuty&&v.Employee("tomke")!.OnDuty&&Told(v,"Selma Aydin · krank gemeldet · Lohnfortzahlung 23,52 €")&&
+            v.StaffStatus(v.Employee("selma")!)=="krank bis Tag 4","Lohnfortzahlung bei Krankheit");
+        v=Night(v);
+        Clock(v,485);
+        Check(v.Payroll.Count==6&&v.Payroll[5]==new WageSlip(5,"selma",480,23.52m,"Urlaub")&&v.Crew.All(w=>!w.OnDuty)&&
+            Told(v,"Selma Aydin · im Urlaub · Lohnfortzahlung 23,52 €"),"Bezahlter Urlaub");
+        v=Night(v);
+        Clock(v,485);
+        Check(v.Payroll.Count==7&&v.Payroll[6]==new WageSlip(6,"tomke",240,13.60m,"Urlaub")&&v.Crew.All(w=>!w.OnDuty),"Urlaub nach Wunsch am Samstag");
+        v=Night(v);
+        Clock(v,600);
+        Check(v.F.Day==7&&v.Payroll.Count==7&&v.F.Money==265.12m&&v.WagesToday==0,"Sonntag frei");
+        // Monday: the wage is not covered. Nobody works unpaid and nothing is booked later.
+        v=Night(v);
+        selma=v.Employee("selma")!;
+        int content=selma.Content;
+        v.F.Money=5;
+        Clock(v,485);
+        Check(v.Payroll.Count==7&&!selma.OnDuty&&selma.Content==content-12&&v.F.Money==5&&
+            Told(v,"Selma Aydin konnte die Schicht nicht antreten. Für den Lohn fehlten 18,52 €."),"Lohn nicht gedeckt");
+        v.F.Money=40;
+        Clock(v,520);
+        var early=v.Dismiss("selma");
+        Check(v.Payroll.Count==7&&!selma.OnDuty&&!early.Ok&&early.Message=="Die Abfindung beträgt 47,04 €. Dafür fehlen 7,04 €.","Kein Nachholen, Abfindung nicht gedeckt");
+        v.F.Money=265.12m;
+        Accept(v.Dismiss("selma"));
+        Check(v.Payroll[7]==new WageSlip(8,"selma",0,47.04m,"Abfindung")&&v.Employee("selma")==null&&v.Crew.Count()==1&&
+            v.F.Money==218.08m&&v.HireBlock("selma")=="Selma Aydin ist erst ab Tag 15 wieder offen für ein Angebot.","Kündigung mit Abfindung");
+        // Trained, but the wage did not follow: three sour nights end in a resignation.
+        tomke=v.Employee("tomke")!;
+        tomke.Skill["care"]=4;tomke.Content=tomke.Mood=16;
+        Check(v.Expected(tomke)==3.55m,"Lohnerwartung nach Aufstieg");
+        v=Night(v);v=Night(v);
+        Check(v.Employee("tomke") is {Sour:2},"Unzufriedenheit");
+        v=Night(v);
+        Check(v.F.Day==11&&v.Employee("tomke")==null&&!v.Crew.Any()&&Told(v,"Tomke Harms hat gekündigt")&&
+            !v.Payroll.Any(p=>p.Who=="tomke"&&p.Kind=="Abfindung")&&!v.Engage("tomke",Contract.Teilzeit).Ok,"Kündigung durch die Angestellte");
+        for(int i=0;i<4;i++)v=Night(v);
+        Accept(v.Engage("selma",Contract.Aushilfe));
+        Check(v.F.Day==15&&v.Employee("selma")!.Rate==3.68m&&v.StaffTotals.Hires==3&&OneWageADay(v)&&
+            v.Payroll.Sum(p=>p.Amount)==400-v.F.Money,"Wiedereinstellung und Lohnsumme");
+        Console.WriteLine($"OK PERSONAL Verträge · Wochenplan Voll- und Teilzeit, Lohnfortzahlung Krankheit und Urlaub, ungedeckter Lohn, Abfindung 47,04 €, Kündigung, Lohnsumme {Euro.Show(v.Payroll.Sum(p=>p.Amount))}");
+    }
+
+    // Qualification before the assignment, experience from work, courses, specialisation, raise and bonus.
+    static void Training(){
+        var v=Farm(4);
+        v.F.Tiles[0].Weed=v.F.Tiles[1].Weed=true;
+        v.F.Items["compost"]=3;v.F.Money=300;
+        Accept(v.Engage("frieda",Contract.Aushilfe));
+        var frieda=v.Employee("frieda")!;
+        int feed=Array.IndexOf(Valley.StaffTools,"feed"),pick=Array.IndexOf(Valley.StaffTools,"pick");
+        Check(frieda.Rate==2.53m&&frieda.Content==52&&(frieda.Duties>>feed&1)==0&&(frieda.Duties>>pick&1)==0&&Valley.Level(frieda,"care")==1,"Berufseinsteigerin");
+        Accept(v.BookShift("frieda",v.F.Day,300,240));
+        Until(v,()=>frieda.OnDuty,"Schichtbeginn");
+        int bed=v.F.Tiles[3].Id;
+        var refusal=v.QuoteStaff("frieda","feed",bed);
+        Check(!refusal.Ok&&refusal.Reason=="Düngen verlangt Gartenpflege Stufe 2 (geübt). Frieda hat Stufe 1 (angelernt). Eine Fortbildung hilft."&&
+            !v.AssignStaff("frieda","feed",bed).Ok&&v.CourseBlock("frieda","care").Contains("ist im Dienst"),"Qualifikation vor der Vergabe");
+        // Six jobs with double experience lead to the next level and to a new duty.
+        Until(v,()=>Valley.Level(frieda,"care")==2,"Erfahrung durch Arbeit");
+        Check(v.StaffTotals.Tasks==6&&frieda.Practice["care"]==0&&(frieda.Duties>>feed&1)==1&&Told(v,"Frieda Albrecht ist jetzt geübt in Gartenpflege"),"Aufstieg durch Erfahrung");
+        Until(v,()=>frieda.Body.Jobs.Count==0&&frieda.Body.Next==null,"Leerlauf");
+        Check(v.OpenStaffTasks().Count(t=>t.Tool=="feed"&&!t.Wanted)==4,"Kompost nur auf Zuteilung");
+        var quote=v.QuoteStaff("frieda","feed",bed);
+        Check(quote is {Ok:true,Kit:"Kompost",Cost:>0},"Angebot nach Aufstieg · "+quote.Reason);
+        Accept(v.AssignStaff("frieda","feed",bed));
+        Until(v,()=>v.F.Find(bed)!.Feed,"Düngen");
+        Check(v.F.Items["compost"]==2&&frieda.Practice["care"]==2&&v.StaffTotals.Tasks==7,"Kompost verbraucht");
+        Accept(v.SendHome("frieda"));
+        Until(v,()=>!frieda.OnDuty,"Schichtende");
+        // A course costs a fee and absence. The wage of the day stays untouched.
+        Check(v.F.Money==300-10.12m&&!v.Specialise("frieda","care").Ok,"Stand vor der Fortbildung");
+        var course=v.StartCourse("frieda","harvest");
+        Check(course.Ok&&course.Message.Contains("zurück ab Tag 3")&&v.F.Money==300-10.12m-36&&v.F.Log.Expense.GetValueOrDefault("Fortbildung")==36&&
+            v.Payroll[^1]==new WageSlip(1,"frieda",0,36,"Fortbildung")&&!v.StartCourse("frieda","care").Ok&&
+            v.BookingBlock("frieda",2,480,120)=="Frieda Albrecht ist bis Tag 2 auf Fortbildung."&&
+            v.StaffStatus(frieda)=="Fortbildung Ernte bis Tag 2","Fortbildung gebucht");
+        v=Night(v);v=Night(v);
+        frieda=v.Employee("frieda")!;
+        Check(v.F.Day==3&&Valley.Level(frieda,"harvest")==2&&frieda.Study==null&&v.StaffTotals.Courses==1&&(frieda.Duties>>pick&1)==1&&
+            Told(v,"Frieda Albrecht hat die Fortbildung abgeschlossen · Ernte Stufe 2 (geübt)"),"Fortbildung abgeschlossen");
+        Accept(v.StartCourse("frieda","care"));
+        v=Night(v);v=Night(v);
+        frieda=v.Employee("frieda")!;
+        Check(v.F.Day==5&&Valley.Level(frieda,"care")==3&&v.F.Money==300-10.12m-36-54&&v.Expected(frieda)==2.98m,"Zweite Fortbildung");
+        // The wage expectation has grown with the skills. A specialist costs more and works faster.
+        var job=new TaskOrder("water",v.By(bed)!.Door,bed);
+        double before=v.StaffRate(frieda,job);
+        Accept(v.Specialise("frieda","care"));
+        Check(frieda.Rate==2.93m&&frieda.Focus=="care"&&Math.Abs(v.StaffRate(frieda,job)/before-1.3/1.1)<1e-9&&
+            v.Expected(frieda)==3.38m&&!v.Specialise("frieda","care").Ok&&!v.Specialise("frieda","harvest").Ok,"Spezialisierung");
+        int content=frieda.Content;
+        Accept(v.GiveRaise("frieda"));Accept(v.GiveRaise("frieda"));Accept(v.GiveRaise("frieda"));
+        Check(frieda.Rate==3.53m&&frieda.Content==Math.Min(100,content+24)&&frieda.Rate>=v.Expected(frieda),"Lohnerhöhung");
+        int mood=frieda.Mood;
+        Accept(v.PayBonus("frieda"));
+        var twice=v.PayBonus("frieda");
+        Check(frieda.Mood==Math.Min(100,mood+15)&&!twice.Ok&&twice.Message.Contains("heute schon eine Prämie")&&
+            v.Payroll[^1]==new WageSlip(5,"frieda",0,5,"Prämie")&&v.F.Money==300-10.12m-36-54-5,"Prämie");
+        while(v.GiveRaise("frieda").Ok){}
+        v=Reload(v);
+        frieda=v.Employee("frieda")!;
+        Check(frieda.Rate is >8.8m and <=9m&&frieda.Focus=="care"&&v.Payroll.Sum(p=>p.Amount)==300-v.F.Money,"Lohnobergrenze und Lohnbuch");
+        Console.WriteLine("OK PERSONAL Fortbildung · Qualifikation vor Vergabe, Aufstieg nach 6 Arbeiten, 2 Kurse für 90 €, Spezialisierung +20 % Tempo, Lohnerhöhung, Prämie");
+    }
+
+    // The owner's own list is the order book. Suitable orders change hands as they were placed.
+    static void Handover(){
+        var v=Farm(6);
+        v.F.Tiles[0].Weed=v.F.Tiles[1].Weed=true;
+        v.F.Items["compost"]=2;
+        Accept(v.Engage("tomke",Contract.Aushilfe));
+        Accept(v.SetDuties("tomke",v.Employee("tomke")!.Duties,false));
+        Accept(v.Order("water",At(v,2)));
+        Check(v.HandOver("tomke").Message.StartsWith("Tomke Harms ist nicht im Dienst"),"Übergabe ohne Schicht");
+        v.Cancel();
+        Accept(v.BookShift("tomke",v.F.Day,300,240));
+        var tomke=v.Employee("tomke")!;
+        Until(v,()=>tomke.OnDuty,"Schichtbeginn");
+        Accept(v.Order("water",At(v,2)));Accept(v.Order("water",At(v,3)));Accept(v.Order("weed",At(v,0)));Accept(v.Order("weed",At(v,1)));
+        var planned=v.Player.Jobs.ToList();
+        Check(planned.Count==4&&v.Player.Work==0&&tomke.OnDuty&&tomke.Body.Jobs.Count==0,"Eigene Auftragsliste · "+string.Join(",",planned.Select(j=>j.Tool)));
+        var passed=v.HandOver("tomke");
+        Check(passed.Ok&&passed.Message=="4 Aufträge an Tomke Harms übergeben"&&v.Player.Jobs.Count==0&&tomke.Body.Jobs.SequenceEqual(planned)&&
+            v.CanHolder==tomke&&!v.Busy,"Übergabe · "+passed.Message);
+        v=Reload(v);
+        tomke=v.Employee("tomke")!;
+        Check(!v.Order("water",At(v,4)).Ok&&!v.HandOver("tomke").Ok,"Kanne nach der Übergabe beim Personal");
+        Until(v,()=>tomke.Body.Jobs.Count==0,"Übergebene Aufträge");
+        Check(v.StaffTotals.Tasks==4&&v.Game.Wet(v.F.Tiles[2])&&v.Game.Wet(v.F.Tiles[3])&&!v.F.Tiles[0].Weed&&!v.F.Tiles[1].Weed&&
+            !v.Game.Wet(v.F.Tiles[4]),"Übergebene Aufträge erledigt");
+        // Two orders at one bed stay in one hand, and the watering can only changes hands as a whole.
+        Accept(v.Order("water",At(v,4)));Accept(v.Order("feed",At(v,4)));Accept(v.Order("water",At(v,5)));
+        var mine=v.Player.Jobs.ToList();
+        var kept=v.HandOver("tomke");
+        Check(!kept.Ok&&kept.Message=="Mehrere Aufträge am selben Ziel bleiben bei dir."&&v.Player.Jobs.SequenceEqual(mine)&&tomke.Body.Jobs.Count==0,"Übergabe am selben Beet · "+kept.Message);
+        Until(v,()=>v.Player.Work>0,"Eigener Schritt beginnt");
+        mine=v.Player.Jobs.ToList();
+        double work=v.Player.Work;
+        var late=v.HandOver("tomke");
+        Check(!late.Ok&&v.Player.Jobs.SequenceEqual(mine)&&v.Player.Work==work&&tomke.Body.Jobs.Count==0,"Begonnener eigener Schritt bleibt · "+late.Message);
+        Drain(v);
+        v=Reload(v);
+        Check(v.F.Tiles.Skip(2).All(t=>v.Game.Wet(t))&&v.F.Tiles[4].Feed&&v.F.Items["compost"]==1&&v.StaffTotals.Tasks==4,"Eigene Arbeit abgeschlossen");
+        Console.WriteLine("OK PERSONAL Übergabe · 4 eigene Aufträge unverändert an Tomke, Gießkanne wechselt geschlossen, Doppelziel und begonnener Schritt bleiben beim Spieler");
+    }
+
+    // Two weeks of farm days with random orders, stops, early ends and building. Every state in between loads unchanged.
+    static void TwoWeeks(){
+        static (string data,string facts) Play(bool reload){
+            var random=new Random(263);
+            var v=Farm(8,false);
+            v.F.Money=900;v.F.Seeds["radish"]=400;v.F.Items["compost"]=30;v.S.Barrow=true;
+            Accept(v.Engage("tomke",Contract.Teilzeit));Accept(v.Engage("frieda",Contract.Vollzeit));Accept(v.Engage("enno",Contract.Aushilfe));
+            string[] keys=["tomke","frieda","enno"];
+            int saves=0,stops=0,handed=0,built=0,early=0;
+            for(int day=0;day<14;day++){
+                foreach(var t in v.F.Tiles){
+                    if(random.Next(3)==0)t.Soil.Moisture=10;
+                    if(t.Crop!=""&&!t.Ready&&random.Next(4)==0)t.Weed=true;
+                }
+                if(random.Next(2)==0)v.BookShift("enno",v.F.Day,300+5*random.Next(40),120+30*random.Next(9));
+                while(v.F.Minutes<1050){
+                    v.Advance(1+random.Next(12));
+                    string who=keys[random.Next(3)];
+                    var tile=v.F.Tiles[random.Next(v.F.Tiles.Count)];
+                    var at=v.By(tile.Id)!.At;
+                    switch(random.Next(16)){
+                        case 0:v.Order("water",at);break;
+                        case 1:v.Order("weed",at);break;
+                        case 2:v.Order("harvest",at);break;
+                        case 3:v.Order("sow",at,"radish");break;
+                        case 4:v.Order("feed",at);break;
+                        case 5:v.Cancel();break;
+                        case 6:if(v.StopStaff(who).Ok)stops++;break;
+                        case 7:case 8:v.SetDuties(who,v.Employee(who)!.Duties,true);break;
+                        case 9:
+                            var free=v.OpenStaffTasks().Where(t=>t.Holder=="").ToList();
+                            if(free.Count==0||v.Crew.FirstOrDefault(w=>w.OnDuty) is not {} present)break;
+                            var task=free[random.Next(free.Count)];
+                            v.Order(task.Tool,v.By(task.Site)!.At);
+                            if(v.HandOver(present.Key).Ok)handed++;
+                            break;
+                        case 10:v.AssignStaff(who,Valley.StaffTools[random.Next(Valley.StaffTools.Length)],tile.Id);break;
+                        case 11:if(random.Next(4)==0&&v.SendHome(who).Ok)early++;break;
+                        case 12:if(random.Next(3)==0&&v.F.Tiles.Count<14&&v.Order("hoe",new(2*random.Next(6),4*random.Next(3))).Ok)built++;break;
+                        case 13:if(random.Next(6)==0&&v.F.Tiles.Count>6&&v.Dismantle(tile.Id).Ok)built++;break;
+                        case 14:if(random.Next(8)==0)v.PayBonus(who);break;
+                    }
+                    var claims=v.Crew.SelectMany(w=>w.Body.Jobs.Where(j=>Valley.StaffTools.Contains(j.Tool)).Select(j=>j.Id)).ToList();
+                    Check(claims.Distinct().Count()==claims.Count&&!claims.Any(id=>v.Player.Jobs.Any(j=>j.Id==id&&j.Tool!="walk")),"Zwei am selben Beet");
+                    Check(v.Crew.Count(w=>v.StaffKit(w).Contains("Gießkanne"))<=1&&v.Crew.Count(w=>w.Wheel)<=1&&OneWageADay(v),"Gerät oder Lohn doppelt");
+                    v.FlushNotes();
+                    bool save=random.Next(3)==0;
+                    if(save&&reload){v=Reload(v);saves++;}
+                }
+                v.Cancel();
+                Until(v,()=>!v.Busy&&v.Player.Next==null,"Tagesende");
+                Accept(v.Finish());v.FlushNotes();
+                if(reload)v=Reload(v);
+            }
+            var book=v.StaffTotals;
+            Check(v.Crew.Count()==3&&book.Shifts>=20&&book.Tasks>=60&&stops>0&&handed>0&&early>0&&built>0&&
+                v.Payroll.Count<Valley.PayrollLimit&&v.Payroll.Sum(p=>p.Amount)==900-v.F.Money,
+                $"Zwei Wochen · {book.Shifts} Schichten · {book.Tasks} Arbeiten · {stops} Abbrüche · {handed} Übergaben · {early} vorzeitige Enden · {built} Umbauten · Löhne {v.Payroll.Sum(p=>p.Amount)} · Kasse {v.F.Money}");
+            return (Canon(v),$"{book.Shifts} Schichten · {book.Tasks} Arbeiten · {stops} Abbrüche · {handed} Übergaben · {early} vorzeitige Schichtenden · {built} Umbauten · {v.Payroll.Count} Lohnzettel"+(reload?$" · {saves} Zwischenstände":""));
+        }
+        var straight=Play(false);var loaded=Play(true);
+        Check(straight.data==loaded.data,"Speichern und Laden ändern den Verlauf");
+        Console.WriteLine("OK PERSONAL Zwei Wochen · "+loaded.facts+" · Verlauf mit und ohne Laden gleich");
+    }
     public static void Run(){
         FirstShift();
+        HarvestRun();
+        ShiftChange();
+        Contracts();
+        Training();
+        Handover();
+        TwoWeeks();
     }
 }

@@ -38,6 +38,7 @@ WaterBookTests.Run();
 TrialTests.Run();ProvisionTests.Run();HallTests.Run();
 GardenRunTests.Run();
 MorningTests.Run();
+WorkforceTests.Run();
 HabitatTests.Run();
 IntelligenceTests.Run();WorldMindTests.Run();
 ReasoningTests.Run().GetAwaiter().GetResult();

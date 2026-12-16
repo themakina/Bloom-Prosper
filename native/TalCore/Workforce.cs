@@ -176,7 +176,7 @@ public sealed partial class Valley
         w.Body.At=Home.Door;w.Body.Next=null;w.Body.Alpha=0;
         book.Hires++;Revision++;
         string plan=kind==Contract.Aushilfe?"Schichten buchst du einzeln":
-            $"{PlanText(w)} · erste Schicht {NextShiftText(w)}";
+            $"{PlanText(w)} · {NextShiftText(w)}";
         AddNotice($"{card.Name} eingestellt · {ContractName(kind)} · {Euro.Show(w.Rate)} je Stunde.",BulletinKind.Farm,0,"staff");
         return Yes($"{card.Name} eingestellt   ·   {ContractName(kind)}   ·   {Euro.Show(w.Rate)} je Stunde   ·   {plan}");
     }
@@ -186,7 +186,7 @@ public sealed partial class Valley
     public string NextShiftText(Worker w){
         for(int day=F.Day;day<=F.Day+8;day++){
             if(PlannedShift(w,day) is not {} plan||day==F.Day&&(w.Seen==day||plan.Start+plan.Minutes<=F.Minutes))continue;
-            return $"{(day==F.Day?"heute":day==F.Day+1?"morgen":WeekdayNames[Weekday(day)]+", Tag "+day)} {Clock(plan.Start)}–{Clock(plan.Start+plan.Minutes)}";
+            return $"nächste Schicht {(day==F.Day?"heute":day==F.Day+1?"morgen":WeekdayNames[Weekday(day)]+", Tag "+day)} {Clock(plan.Start)}–{Clock(plan.Start+plan.Minutes)}";
         }
         return w.Kind==Contract.Aushilfe?"keine Schicht gebucht":"keine Schicht in den nächsten Tagen";
     }
@@ -198,7 +198,7 @@ public sealed partial class Valley
             return No($"{ContractName(w.Kind)} heißt genau {ShiftDays(w.Kind)} Tage je Woche. Beginn zwischen 05:00 Uhr und {Clock(1320-ShiftMinutes(w.Kind))} Uhr in halben Stunden.");
         if(days==w.Days&&start==w.Start)return No("Der Dienstplan ist unverändert.");
         // A change that reaches into today or tomorrow is short notice.
-        bool near=Enumerable.Range(F.Day,2).Any(d=>(w.Days>>Weekday(d)&1)!=(days>>Weekday(d)&1)||(days>>Weekday(d)&1)==1&&start!=w.Start);
+        bool near=Enumerable.Range(F.Day,2).Any(d=>d>w.Since&&((w.Days>>Weekday(d)&1)!=(days>>Weekday(d)&1)||(days>>Weekday(d)&1)==1&&start!=w.Start));
         w.Days=days;w.Start=start;Revision++;
         if(near)w.Content=Math.Max(0,w.Content-2);
         return Yes($"Dienstplan für {w.Name}   ·   {PlanText(w)}"+(near?"   ·   kurzfristige Änderung":""));

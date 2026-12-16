@@ -23,7 +23,7 @@ public sealed partial class Valley
         if(F.Day<=w.Sick)return $"krank bis Tag {w.Sick}";
         if(w.Study is {} c&&F.Day<=c.Until)return $"Fortbildung {FieldName(c.Field)} bis Tag {c.Until}";
         if(w.Off?.Contains(F.Day)==true&&w.Seen<F.Day)return "heute im Urlaub";
-        return "nächste Schicht "+NextShiftText(w);
+        return NextShiftText(w);
     }
 
     void BeginShift(Worker w,ShiftPlan plan){
@@ -86,6 +86,7 @@ public sealed partial class Valley
             if(w.Study is {} course&&course.Until<=day){
                 int level=Math.Min(5,Level(w,course.Field)+1);
                 w.Skill[course.Field]=level;w.Practice[course.Field]=0;w.Study=null;book.Courses++;change+=5;
+                Qualify(w,course.Field,level-1);
                 AddNotice($"{w.Name} hat die Fortbildung abgeschlossen · {FieldName(course.Field)} Stufe {level} ({LevelNames[level]}).",BulletinKind.Farm,0,"staff");
             }
             if(w.Wish!=0&&w.Wish<=next){w.Wish=0;change-=4;}

@@ -81,7 +81,7 @@ public sealed partial class Valley
         return tool switch{
             "harvest"=>!(care.Harvest==CareHarvest.HülsenSchonen&&SeedCrop(bed.Crop)),
             "water"=>care.Water!=CareWater.Aus&&S.Water.Can+S.Water.Well-S.Water.Required(bed,null,care.Water==CareWater.Bedarf?0:null)>=care.Keep,
-            "feed"=>care.Compost==CareCompost.Alle||ShortOfNutrients(bed),
+            "feed"=>care.Compost==CareCompost.Alle||care.Compost==CareCompost.Mangel&&ShortOfNutrients(bed),
             _=>true};
     }
     TaskOrder StaffJob(string tool,Site site)=>new(tool,site.Door,site.Id){
@@ -185,7 +185,7 @@ public sealed partial class Valley
             if(units>limit)
                 return Refuse($"{units} Stück passen nicht in die Erntekiste ({limit} Stück). "+
                     (!HasBarrow?$"Eine Schubkarre fasst {BarrowLimit}.":WheelHolder is {} user?$"Die Schubkarre ist bei {user.Name}.":"Die Schubkarre ist bei dir im Einsatz."));
-            if(units>Capacity-Stock)return Refuse($"Im Lager fehlen {units-(Capacity-Stock)} Plätze.");
+            if(units-(Capacity-Stock) is >0 and var missing)return Refuse(missing==1?"Im Lager fehlt 1 Platz.":$"Im Lager fehlen {missing} Plätze.");
             if(carried+units>limit)return Refuse($"Die Erntekiste von {first} ist dann voll. Erst wird eingelagert.");
             kit=wheel?"Schubkarre":"Erntekiste";
         }else if(carried>0){
@@ -303,12 +303,19 @@ public sealed partial class Valley
             (w.Load!=null?" Die Ernte wird noch eingelagert.":"")+" Schalte die selbstständige Arbeit wieder ein, wenn es weitergehen soll.");
     }
 
+    // A newly reached qualification is switched on at once. The owner may switch it off again.
+    static void Qualify(Worker w,string field,int before){
+        for(int i=0;i<StaffTools.Length;i++){
+            var need=Demand(StaffTools[i]);
+            if(need.Field==field&&before<need.Level&&Level(w,field)>=need.Level)w.Duties|=1<<i;
+        }
+    }
     void Train(Worker w,string field){
         int level=Level(w,field);
         int points=w.Practice[field]=w.Practice.GetValueOrDefault(field)+(w.Card.Trait=="lernfreudig"?2:1);
         // Practice leads to "erfahren". Beyond that a course is needed.
         if(points<(level switch{1=>12,2=>30,_=>int.MaxValue}))return;
-        w.Skill[field]=level+1;w.Practice[field]=0;
+        w.Skill[field]=level+1;w.Practice[field]=0;Qualify(w,field,level);
         AddNotice($"{w.Name} ist jetzt {LevelNames[level+1]} in {FieldName(field)}.",BulletinKind.Farm,0,"staff");
     }
 
