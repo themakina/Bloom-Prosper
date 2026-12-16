@@ -44,6 +44,14 @@ public partial class Main
             V.F.Tiles.Count(t=>V.S.Water.Need(t)>0)==1,"Morgen nach Regen");
         Must(World.Eye.IsPositionInFrustum(WorldView.Locate(glass))&&World.Eye.IsPositionInFrustum(
             WorldView.Locate(V.By(V.F.Tiles.First(t=>t.Crop=="pumpkin").Id)!)),"Glasdach und Freiland");
+        foreach(string plant in new[]{"lettuce","tomato","pumpkin"}){
+            var field=V.F.Tiles.First(t=>t.Ready&&t.Crop==plant&&V.By(t.Id)!.Kind=="bed");
+            var point=World.OnGround(WorldView.Locate(V.By(field.Id)!))+Vector3.Up*.36f;
+            var at=World.Eye.UnprojectPosition(point);
+            Must(WorldView.PhaseOf(field)==4&&World.Eye.IsPositionInFrustum(point)&&
+                at.X is >70 and <1500&&at.Y is >140 and <755,"Reife Kultur in Startkamera "+plant+" "+at);
+        }
+        GD.Print("OK REIFE · Kopfsalat, Tomaten und Kürbis erntereif im Sichtfeld der Startkamera");
         var skin=World.CropLayer(tile.Id);
         int band=World.SoilBand(tile.Id);
         Must(World.Droop(glass)>0,"Trockenstress sichtbar");
@@ -52,6 +60,15 @@ public partial class Main
         BedPlacementChecks(copy);
         var leaf=new PlantSignals();
         var sample=copy.F.Find(glass.Id)!;
+        var yieldTest=ValleyStore.Decode(ValleyStore.Encode(copy));
+        yieldTest.SetNature(HabitatSettings.Active);
+        var control=yieldTest.F.Find(glass.Id)!;
+        int full=yieldTest.Game.HarvestUnits(control);
+        yieldTest.History(control)!.Missing=1;
+        leaf.Start();leaf.Sample(yieldTest,control,glass);leaf.Finish();
+        Must(yieldTest.Game.HarvestUnits(control)==full-1&&leaf.FruitLoss(glass)==255/full,
+            "Fruchtfüllung bei vermindertem Ertrag");
+        GD.Print("OK FRUCHTLAST · Ansatz und tatsächliche Ertragsminderung am Tomatenbeet");
         leaf.Start();leaf.Sample(copy,sample,glass);leaf.Finish();
         int wilt=leaf.Wilt(glass);
         Must(copy.ConfirmPour(copy.ConsultBed(sample.Id,1.1m)!).Ok,"Teilgabe");

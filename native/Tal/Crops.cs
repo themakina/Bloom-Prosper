@@ -157,6 +157,9 @@ public static partial class Crops
         void Hinge(int first,V origin,V direction,float bend)=>
             joints.Add((first,positions.Count,origin,direction,bend));
 
+        // Mark the rigid gourd and the part of its stem above the runner.
+        // Its lowest vertex already includes the variety's height and lean.
+        readonly List<(int start,int neck,int bottom,int end,V root)> gourds=[];
         byte[] BranchBuffer(){
             var encoded=new byte[positions.Count*4];
             static byte Pack(float metres)=>(byte)Math.Clamp(Round(128+metres*160),0,255);
@@ -168,6 +171,16 @@ public static partial class Crops
                     int i=n*4;
                     encoded[i]=Pack(ray.Dot(arm));encoded[i+1]=Pack(arm.Y);
                     encoded[i+2]=angle;encoded[i+3]=bearing;
+                }
+            }
+            foreach(var (start,neck,bottom,end,root) in gourds){
+                var foot=positions[bottom];
+                byte x=Pack(foot.X-root.X),z=Pack(foot.Z-root.Z);
+                byte rest=(byte)Math.Clamp(Round((foot.Y+.062f)*1000),0,255);
+                for(int n=start;n<end;n++){
+                    if(n<neck&&(n-start)%2==0)continue;
+                    encoded[n*4]=x;encoded[n*4+1]=z;
+                    encoded[n*4+2]=(byte)(240+variant);encoded[n*4+3]=rest;
                 }
             }
             return encoded;
@@ -621,10 +634,14 @@ public static partial class Crops
             var nub=center+Up*(h*.87f);
             var tip=nub+(Up*.061f-axis*.049f)*s;
             var neck=center-axis*(radius*1.09f)+Up*h*.58f;
+            int startStem=positions.Count;
             Stalk(socket,neck,.012f*s,.017f*s,stem);
+            int startNeck=positions.Count;
             Stalk(neck,tip,.017f*s,.022f*s,stem);
             Stalk(tip,nub,.022f*s,.036f*s,new("596e28"));
+            int bottom=positions.Count;
             Bulb(center,Up,radius,h,stage==4?new Color("d87319").Lerp(new("f5a132"),Rand(0,1)):new("96a438"),32,12,-.042f,.108f);
+            gourds.Add((startStem,startNeck,bottom,positions.Count,p));
             var bud=flower+(-axis*.053f+Up*Rand(.131f,.207f))*s;
             Stalk(flower,bud,.011f*s,.007f*s,stem);
             Flower(bud,(Up-axis*.58f).Normalized(),.088f*s,5,new("ffc137"),new("ed7c10"));

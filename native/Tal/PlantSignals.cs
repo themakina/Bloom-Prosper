@@ -2,7 +2,7 @@ using Bloom;
 using Godot;
 namespace Tal;
 
-// Four rows per metre in a single shared byte texture. Each crop instance
+// Five rows per metre in a single shared byte texture. Each crop instance
 // reads its root cell, so a wide leaf never borrows its neighbour's diagnosis.
 internal sealed class PlantSignals
 {
@@ -38,7 +38,7 @@ internal sealed class PlantSignals
             changed=true;
         }
     }
-    readonly byte[] values=new byte[Stride*4],wiltGoal=new byte[Size*Size];
+    readonly byte[] values=new byte[Stride*5],wiltGoal=new byte[Size*Size];
     readonly HashSet<int> recovering=[];
     readonly List<int> done=[];
     readonly HashSet<int> current=[];
@@ -48,11 +48,12 @@ internal sealed class PlantSignals
     public static ImageTexture Sheet()
     {
         if(sheet!=null)return sheet;
-        using var image=Image.CreateEmpty(Size,4*Size,false,Image.Format.Rgba8);
+        using var image=Image.CreateEmpty(Size,5*Size,false,Image.Format.Rgba8);
         image.Fill(new(0,0,0,0));
         return sheet=ImageTexture.CreateFromImage(image);
     }
 
+    internal int FruitLoss(Site site)=>values[4*Stride+4*((int)Math.Floor(site.X+36)+(int)Math.Floor(site.Z+36)*Size)];
     internal int Wilt(Site site)=>values[4*((int)Math.Floor(site.X+36)+(int)Math.Floor(site.Z+36)*Size)];
     internal void Start()=>current.Clear();
     internal void Sample(Valley v,Tile t,Site site)
@@ -94,6 +95,13 @@ internal sealed class PlantSignals
         Write(Stride*3+2,255*v.Game.Moisture(t)/100);
         Write(Stride*3+3,255*Math.Clamp(t.Soil.N,0,100)/100);
         Write(Stride*2+3,(int)(Impact(Injury.Storm|Injury.Wheel)*255));
+        // A fruit set is a visual ratio. Only the core awards harvest units.
+        bool truss=t.Crop is "tomato" or "berry";
+        int units=truss?Math.Max(1,Planting.For(t).Yield):1;
+        Write(Stride*4,truss?255*(units-v.Game.HarvestUnits(t))/units:0);
+        Write(Stride*4+1,truss&&a is {SetDays:>0}?(int)(a.Pollination*255/(100L*a.SetDays)):128);
+        Write(Stride*4+2,truss?t.Crop=="tomato"?255:128:0);
+        Write(Stride*4+3,truss&&t.Ready?255:0);
     }
 
     readonly HashSet<int> previous=[];
@@ -102,7 +110,7 @@ internal sealed class PlantSignals
         foreach(int p in previous){
             if(current.Contains(p))continue;
             recovering.Remove(p);
-            for(int i=0;i<4;i++)Array.Clear(values,p+i*Stride,4);
+            for(int i=0;i<5;i++)Array.Clear(values,p+i*Stride,4);
             dirty=true;
         }
         previous.Clear();
@@ -131,7 +139,7 @@ internal sealed class PlantSignals
             changed=false;
         }
         if(!dirty)return;
-        using var encoded=Image.CreateFromData(Size,4*Size,false,Image.Format.Rgba8,values);
+        using var encoded=Image.CreateFromData(Size,5*Size,false,Image.Format.Rgba8,values);
         Sheet().Update(encoded);
         dirty=false;
     }

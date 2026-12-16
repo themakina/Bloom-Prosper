@@ -83,6 +83,7 @@ public sealed partial class Valley
             gap>0?$"Bis zum Bedarf fehlen {Measures.Show(gap,Unit.Litre)}. Gieße am Boden und prüfe morgen die Triebe.":
             (flags&(Injury.Insects|Injury.Mildew))!=0?"Nicht gießen. Prüfe befallene Triebe im Pflanzenverlauf und nutze bei Bedarf „Pflanzen pflegen“.":
             flags.HasFlag(Injury.WetRoots)?"Nicht gießen. Lass die Erde abtrocknen und prüfe vor der nächsten Saat die Bodendurchlässigkeit.":
+            bed.Weed?"Nicht gießen. Am Beet wächst Unkraut. Entferne es mit „Jäten“, damit die Kultur weniger Konkurrenz hat.":
             history?.LastWater?.Day==F.Day?"Nicht gießen. Die heutige Wassergabe reicht aus. Gib den Blättern Zeit, sich aufzurichten.":
             "Nicht gießen. Kontrolliere die Feuchte und den Verlauf beim nächsten Tageswechsel.";
         string block=place.Owner!=0?"Nur auf dem eigenen Hof möglich.":gap==0?"Jetzt nicht gießen.":

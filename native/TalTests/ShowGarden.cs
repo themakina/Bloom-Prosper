@@ -44,6 +44,10 @@ internal static class ShowGarden
         }
         // Keep the apple trees out of winter dormancy and let them develop a crown.
         for(int i=0;i<70&&(v.F.Season!=1||v.S.Trees.Any(t=>t.Stage<3));i++){
+            // The late-spring sowings show fruit in the open while the younger
+            // glasshouse tomato still needs care in the morning.
+            if(v.F.Day>=69)Sow("pumpkin",v.F.Tiles[4]);
+            if(v.F.Day>=70)Sow("tomato",v.F.Tiles[5]);
             Tend();
             Act(v.Finish());
         }
@@ -51,15 +55,18 @@ internal static class ShowGarden
         Act(v.Build("coop",new(-3,6)));
         Act(v.BuildLine("fence",Enumerable.Range(-10,5).Select(z=>new Cell(-10,z))));
         Act(v.BuildLine("fence",Enumerable.Range(4,6).Select(x=>new Cell(x,11))));
-        string[] species=["tomato","lettuce","berry","carrot","pumpkin","tomato","tomato"];
+        string[] species=["radish","lettuce","berry","radish","pumpkin","tomato","tomato"];
         for(int d=0;d<3;d++){
+            if(d==2&&v.F.Weather!="rain")throw new InvalidDataException("Regen am Vortag fehlt.");
+            if(d==1)Tend();
             int i=0;
             foreach(var t in v.F.Tiles){
                 string key=species[i++];
+                if(d==0&&key=="lettuce"||d<2&&key=="berry"||d==1&&key=="pumpkin")continue;
                 if(d==2&&v.By(t.Id)!.Kind=="glass")continue;
                 if(!t.Ready)Sow(key,t);
             }
-            Tend();
+            if(d==1)Sow("pumpkin",v.F.Tiles[4]);else Tend();
             if(d==2){
                 // Finance a choice of new seating groups from yesterday's fruit.
                 var tree=v.S.Trees.First(x=>x.Fruit>0);
@@ -80,8 +87,9 @@ internal static class ShowGarden
         Act(v.Poultry(pen,"feed"));
         Act(v.Poultry(pen,"water"));
         var tomato=v.F.Tiles.Single(t=>v.By(t.Id)!.Kind=="glass");
-        if(v.F.Money<62||v.S.Water.Can!=4||!v.F.Tiles.Any(t=>t.Crop=="lettuce")||
-           !v.F.Tiles.Any(t=>t.Crop=="pumpkin")||v.F.Season!=1||v.S.Water.OpenGround!=75||tomato.Crop!="tomato"||
+        if(v.F.Money<62||v.S.Water.Can!=4||v.F.Weather!="sun"||v.F.Minutes is <360 or >=600||
+           !new[]{"tomato","pumpkin","lettuce"}.All(k=>v.F.Tiles.Any(t=>t.Crop==k&&t.Ready&&v.By(t.Id)!.Kind=="bed"))||
+           v.F.Season!=1||v.S.Water.OpenGround!=75||tomato.Crop!="tomato"||
            v.S.Water.Required(tomato,null,0)!=3.5m||v.F.Tiles.Count(t=>v.S.Water.Need(t)>0)!=1)
             throw new InvalidDataException("Der Sommermorgen braucht feuchte Wiesen und eine trockene Tomate unter Glas.");
         var data=ValleyStore.Encode(v);

@@ -431,7 +431,7 @@ public partial class Hud
         Side($"{V.Owner(b.Owner)}   /   {b.W*b.D} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,543);
         if(tile is {Crop.Length:>0}){
             var p=Planting.For(tile);
-            T(p.Plants==1?"Einzelpflanze":$"{p.Plants} Plätze   ·   {p.PitchCm} × {p.RowCm} cm",Left,235,Span,17,Green);
+            T(p.Plants==1?"Einzelpflanze":$"{p.Plants} Plätze   ·   {p.PitchCm} × {p.RowCm} cm",Left,235,tile.Crop==""?Span:186,17,Green);
             int units=V.Game.HarvestUnits(tile);
             T(units<p.Yield
                 ?V.Nature.Damage>0&&V.History(tile)?.Missing>0?$"Umweltfolgen · {units} statt {p.Yield} · Standort prüfen":
@@ -462,9 +462,16 @@ public partial class Hud
             }else T(source,Left,487,Span,17,Green);
             Meter(Left,514,Span,tile.Soil.Moisture*.01,Green);
             string t=tile.Crop==""?"sow":tile.Ready?"harvest":tile.Weed?"weed":"water";
-            Button(Left+175,412,172,48,"Standort",()=>OpenNature(b),size:16,advice:"Licht, Wind, Verlauf und Pflanzenpflege prüfen.");
-            if(t=="water")Button(Left,412,166,48,V.Game.Wet(tile)?"Pflanzenrat":"Rat & Gießen",()=>OpenCounsel(b),true,control:"Pflanzenrat");
-            else Button(Left,412,166,48,t=="sow"?"Saatgut wählen":Valley.Label(t),()=>{if(t=="sow")App.SwitchTool("sow");else App.Act(V.Order(t,b.At));},true);
+            bool extra=t is "harvest" or "weed";
+            bool dry=S.Water.Need(tile)>0;
+            if(t=="sow")Button(Left,412,166,48,"Saatgut wählen",()=>App.SwitchTool("sow"),true);
+            else{
+                if(extra)Button(Left,412,100,48,Valley.Label(t),()=>App.Act(V.Order(t,b.At)),!dry,size:16);
+                Button(Left+(extra?107:0),412,extra?127:166,48,dry?"Rat & Gießen":"Pflanzenrat",
+                    ()=>OpenCounsel(b),!extra||dry,size:16,control:"Pflanzenrat");
+            }
+            Button(Left+(extra?241:175),412,extra?106:172,48,"Standort",()=>OpenNature(b),size:16,
+                advice:"Licht, Wind, Verlauf und Pflanzenpflege prüfen.");
         }else if(b.Kind=="apple"&&V.Fruit(b.Id) is {} t){
             var variety=Valley.Variety(b);int first=variety?.First??9;
             T(t.Fruit>0?$"{t.Fruit} Äpfel erntereif":t.Days<first?$"Jungbaum   ·   {t.Days} von {first} Tagen":"Ausgewachsen",Left,310,Span,21,Green,false,true);

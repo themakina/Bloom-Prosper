@@ -90,6 +90,15 @@ public static partial class Crops
         varying float damp;
         varying float near_detail;
         varying vec3 local;
+        // The same ridges as Crops.Topsoil, sampled under the lowest point
+        // after the vine's per-plant yaw. Keep the heavy fruit out of the wind.
+        float furrow(vec2 p,float form){
+            float rim=.941+.015*sin(35.*p.y+6.*p.x)+.009*sin(29.*p.x-19.*p.y);
+            float edge=clamp((rim-max(abs(p.x),abs(p.y)))*8.5,0.,1.);
+            float ridge=.025*cos((p.x+.012*sin(p.y*6.+form))*14.28);
+            float uneven=.009*sin(p.x*31.+p.y*13.+form)+.006*cos(p.y*39.-p.x*9.);
+            return -.012+edge*(.113-ridge+uneven);
+        }
         void vertex(){
             // Rotate all organs around the plant's own root. Neither camera nor
             // stage contributes to this angle. This also rotates the fruit's lever.
@@ -110,7 +119,7 @@ public static partial class Crops
             float leaf=1.-step(.4,abs(UV2.x-1.));
             // Rotate the whole petiole about its node rather than shortening it.
             // Fruit trusses and the main stem are outside these hinge ranges.
-            if(CUSTOM1.z>.01&&CUSTOM1.z<.99&&health.x>.001){
+            if(CUSTOM1.z>.01&&CUSTOM1.z<.92&&health.x>.001){
                 vec2 lever=(CUSTOM1.xy*255.-vec2(128.))*.00625;
                 float az=(CUSTOM1.w-.5)*6.2831853;
                 vec2 outwards=turn*vec2(cos(az),sin(az));
@@ -172,10 +181,22 @@ public static partial class Crops
             float light=smoothstep(.08,.38,VERTEX.y);
             float response=clamp(bp_light.w*(1.-air.y*.43),.07,1.);
             VERTEX.y-=leaf*UV.y*UV.y*damp*.013;
+            float blush=0.;
             if(abs(UV2.x-2.)<.35||abs(UV2.x-5.)<.35){
                 float arm=UV2.x-floor(UV2.x+.5);
                 float shrink=.49*health.w+.19*wounds.z+.21*(1.-smoothstep(.55,1.,growth.y));
                 vec2 lever=turn*UV;
+                vec4 crop=texelFetch(signs,root+ivec2(0,288),0);
+                if(crop.b>.01){
+                    // Skin, calyx and seeds share this exact stem socket.
+                    vec3 socket=local-vec3(lever.x,arm,lever.y);
+                    float order=.5+.5*sin(dot(socket,vec3(23.,31.,19.))+origin_phase);
+                    float poor=crop.r*smoothstep(.04,.69,order);
+                    float set_size=(.5-crop.g)*.19;
+                    shrink=clamp(shrink+set_size+poor*.69,-.08,.87);
+                    blush=smoothstep(.54,1.,growth.y)*(.11+.16*(1.-order))*(1.-poor);
+                    blush*=crop.a>.5?1.:.28;
+                }
                 VERTEX-=vec3(lever.x,arm,lever.y)*shrink;
                 VERTEX.xz-=flow*arm*.053*shelter;
                 VERTEX.y+=arm*(.026+.051*damp)*(1.-health.w);
@@ -187,8 +208,16 @@ public static partial class Crops
                 VERTEX.y+=length(UV)*(.59*closed-.18*damp);
             }
             VERTEX.xz+=bp_light.xz*(.007*height*response);
+            if(CUSTOM1.z>.93&&CUSTOM1.z<.96){
+                float form=floor(CUSTOM1.z*255.+.5)-240.;
+                vec2 offset=(CUSTOM1.xy*255.-vec2(128.))*.00625;
+                float floor_y=furrow(CUSTOM0.xy+turn*offset,form);
+                float bottom=CUSTOM1.w*.255-.062;
+                VERTEX=local+vec3(0.,max(.0,floor_y)-bottom-.008,0.);
+            }
             float tint=.5+.5*sin(dot(MODEL_MATRIX[3].xz,vec2(2.39,1.13))+local.z*5.+local.x*3.);
             vec3 c=COLOR.rgb;
+            if(blush>.0&&abs(UV2.x-2.)<.35)c=mix(c,vec3(.817,.188,.072),blush);
             if(leaf>.5){
                 c*=vec3(.96+.12*tint,1.015+.05*tint,1.035-.07*tint);
                 float hunger=clamp(stress.z*.6+damage_seed_shelter.x*.21+.34*(1.-smoothstep(.02,.38,growth.w)),0.,1.);

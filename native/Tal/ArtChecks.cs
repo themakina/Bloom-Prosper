@@ -107,6 +107,7 @@ public partial class Main
                 }finally{copy.Free();bed.Free();}
             }
         }
+        GD.Print("OK FRUCHTAUFLAGE · Kürbisse in vier Beetformen und je 13 Winkeln an der Furche");
         GD.Print("OK WURZELPUNKTE · fünf Kulturen, 20 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss");
         GD.Print($"OK BEETVARIANTEN · {samples} Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle");
         GD.Print("OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife");
@@ -129,9 +130,26 @@ public partial class Main
                     var joints=a[(int)Mesh.ArrayType.Custom1].AsByteArray();
                     Must(joints.Length==vertices.Length*4,"Blattgelenke "+key);
                     int branches=0,anchored=0;
+                    var supported=new HashSet<int>();
                     float drop=0;
                     for(int i=0;i<vertices.Length;i++){
                         if(joints[i*4+2]==0)continue;
+                        if(joints[i*4+2]>=240){
+                            Must(key=="pumpkin"&&joints[i*4+2]==240+variant,"Fruchtauflage im falschen Beet");
+                            if(tags[i].X!=2||!supported.Add(Mathf.RoundToInt(colours[i].A*255)))continue;
+                            Vector2 pivot=new((float)halves[i*2],(float)halves[i*2+1]);
+                            var actual=new Vector2(vertices[i].X,vertices[i].Z)-pivot;
+                            var approx=new Vector2(joints[4*i]-128,joints[4*i+1]-128)/160;
+                            for(int n=-6;n<=6;n++){
+                                var planted=pivot+actual.Rotated(n*.12f);
+                                var b=pivot+approx.Rotated(n*.12f);
+                                float bottom=vertices[i].Y-joints[4*i+3]*.001f+.062f;
+                                float y=bottom+Math.Max(0,Crops.Topsoil(b.X,b.Y,variant))-.008f;
+                                float gap=y-Math.Max(0,Crops.Topsoil(planted.X,planted.Y,variant));
+                                Must(gap is <.007f and >-.025f,"Kürbis über der Furche "+gap);
+                            }
+                            continue;
+                        }
                         float length=(joints[4*i]-128)/160f;
                         float rise=(joints[4*i+1]-128)/160f;
                         float bend=joints[4*i+2]/510f;
@@ -142,6 +160,7 @@ public partial class Main
                         drop=Math.Max(movement,drop);
                         branches++;
                     }
+                    if(key=="pumpkin"&&stage==4)Must(supported.Count==points.Count,"Frucht ohne Auflage");
                     Must(branches>30&&anchored>2&&drop>(key=="lettuce"?.013f:.041f),
                         $"Bewegung der Blattstiele {key} {stage} {drop}");
                 }
