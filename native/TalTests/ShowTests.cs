@@ -144,7 +144,8 @@ static class ShowTests
             Notes(v,"Auszeichnung · Erste Medaille · ").Length==1,"Meldungen zur Wertung und zur ersten Medaille");
         Check(v.SealOf("radish")==null&&v.Seal("radish")==0&&v.ShowSeals().Count==0&&v.SealBound("radish")==medal,"Am Schautag gilt noch kein Siegel");
         var line=v.ChronicleLines("Dorfschau").Single(l=>l.Kind=="Dorfschau");
-        Check(line is {Day:7,Year:1,Points:0}&&line.Title==title&&line.Text.StartsWith($"Frühjahrsschau · Wurzeln und Knollen · {points} Punkte · ")&&line.Text.EndsWith($"Charge #{lot.Id}.")&&
+        Check(line is {Day:7,Year:1,Points:0}&&line.Title==$"{title} · {points} Punkte"&&
+            line.Text==$"Frühjahrsschau · Güte {Valley.Content.Quality[lot.Q]}, Frische 100 %, Saisonware · Charge #{lot.Id}."&&v.ClassMedal("wurzel")==medal&&v.ClassMedal("blatt")==0&&
             v.ChronicleLines("Radieschen").Contains(line)&&v.ChronicleLines("Frühjahrsschau").Contains(line),"Eintrag in der Hofchronik mit Suche");
         // One piece per class and show. The entry is permanent, also after loading.
         int second=Supply(v,"carrot",2);
@@ -230,8 +231,9 @@ static class ShowTests
         Check(v.Standing() is {Points:13,Rank:1,Title:"Bekannter Garten"}&&
             Notes(v,"Neuer Rang · Bekannter Garten · Dein Hof erreicht mit 13 Ansehen Rang 2 von 6.").Length==1&&Notes(v,"Auszeichnung · ").Length==6,"Meldung zum neuen Rang");
         var lines=v.ChronicleLines("Dorfschau").Where(l=>l.Kind=="Dorfschau").ToArray();
-        Check(lines.Length==7&&lines.Count(l=>l.Title.StartsWith("Gold für "))==3&&lines.Single(l=>l.Title=="Teilnahme mit Lavendel").Text.Contains("44 Punkte")&&
-            lines.Single(l=>l.Title=="Silber für Apfel").Text.Contains("benannte Sorte (5)")&&v.ChronicleLines("Rekord").Any(l=>l.Title=="Beste Dorfschau"&&l.Text=="531 Punkte bei einer Dorfschau."),"Sieben Einträge in der Chronik");
+        Check(lines.Length==7&&lines.Count(l=>l.Title.StartsWith("Gold für "))==3&&lines.Count(l=>l.Title=="Teilnahme mit Lavendel · 44 Punkte")==1&&
+            lines.Single(l=>l.Title=="Silber für Apfel · 75 Punkte").Text.EndsWith(", benannte Sorte · Charge #"+lots[4]+".")&&
+            ShowBook.Classes.Select(c=>v.ClassMedal(c.Key)).SequenceEqual(new[]{3,2,1,0,2,3,3})&&v.ChronicleLines("Rekord").Any(l=>l.Title=="Beste Dorfschau"&&l.Text=="531 Punkte bei einer Dorfschau."),"Sieben Einträge in der Chronik");
         v=Reload(v);
         Check(v.ShowEntries.Count==7&&v.ShowMedals()==new MedalCount(3,2,1,7)&&v.Annals.Records["schau"]==new Mark(531,7)&&v.F.Money==cash,"Nach dem Laden");
         Console.WriteLine($"OK Wertung der Jury · 7 Klassen am Schautag · Möhre 95, Kopfsalat 72, Tomate 55, Lavendel 44, Apfel 75, Ei 95, Konfitüre 95 Punkte aus Güte, Frische, Saison und Sorte · 3 Gold, 2 Silber, 1 Bronze · Charge ohne Herkunft, Glas mit unbelegter Zutat und gesperrte Charge abgewiesen · Meldung zum neuen Rang");

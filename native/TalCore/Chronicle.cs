@@ -70,7 +70,7 @@ public static class HonourBook
         new("ausbau","Hofausbau","Anlagen","Anlage",Limit:9),
         new("schau","Dorfschau","Medaillen","Medaille"),
         new("gold","Goldmedaillen","Goldmedaillen","Goldmedaille"),
-        new("klassen","Schauklassen mit Gold","Klassen","Klasse"),
+        new("klassen","Klassen mit Gold","Klassen","Klasse"),
         new("siegel","Schausiegel","Erzeugnisse","Erzeugnis",Limit:ShowBook.SealLimit)
     ];
     public static readonly IReadOnlyList<HonourDef> All=Read();
@@ -378,8 +378,8 @@ public sealed partial class Valley
         foreach(var e in book.Judged){
             var score=ShowScoreOf(e);
             string name=Content.Goods[e.Item].Name;
-            lines.Add(new(e.Day,Year(e.Day),"Dorfschau",score.Medal==0?$"Teilnahme mit {name}":$"{ShowBook.Medals[score.Medal]} für {name}",
-                $"{ShowName(e.Day)} · {ShowBook.Class(e.Class)!.Name} · {score.Total} Punkte · {ShowText(score)} · Charge #{e.Lot}.",0));
+            lines.Add(new(e.Day,Year(e.Day),"Dorfschau",(score.Medal==0?$"Teilnahme mit {name}":$"{ShowBook.Medals[score.Medal]} für {name}")+$" · {score.Total} Punkte",
+                $"{ShowName(e.Day)} · {ShowBrief(score)} · Charge #{e.Lot}.",0));
         }
         var tokens=DiscoverySearch.Prepare(query);
         return lines.Select((line,index)=>(line,index))

@@ -150,9 +150,18 @@ public sealed partial class Valley
         return best;
     }
 
+    // The best medal the farm ever won in a class, 0 without one.
+    public int ClassMedal(string key){
+        int best=0;
+        foreach(var e in ShowEntries)if(e.Class==key)best=Math.Max(best,ShowScoreOf(e).Medal);
+        return best;
+    }
     // The four parts of a result with their points, as the jury would read them out.
     public static string ShowText(ShowScore score)=>$"Güte {Content.Quality[score.Grade]} ({score.Quality}) · Frische {score.Fresh} % ({score.Freshness})"+
         (score.Season?$" · Saisonware ({ShowScore.SeasonBonus})":"")+(score.Named?$" · benannte Sorte ({ShowScore.NameBonus})":"");
+    // The same parts without their points, for the permanent line in the chronicle.
+    public static string ShowBrief(ShowScore score)=>$"Güte {Content.Quality[score.Grade]}, Frische {score.Fresh} %"+
+        (score.Season?", Saisonware":"")+(score.Named?", benannte Sorte":"");
     public Result EnterShow(string key,int lotId){
         if(!ShowToday)return No($"Die nächste Dorfschau ist an Tag {NextShow}. Eingereicht wird am Schautag.");
         if(ShowBook.Class(key) is not {} c)return No("Unbekannte Schauklasse.");
