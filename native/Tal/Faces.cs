@@ -57,13 +57,10 @@ public partial class Hud
     bool echoFail;
     readonly Dictionary<Rect2,float> warm=[];
     readonly List<Rect2> coldFrames=[];
-    // Die Proben setzen Zeiger und Taste selbst. Im Spiel gilt die Maus.
     // Erzwungener Zustand für den Musterbogen der Proben.
     FaceMode pose;
-    internal Vector2? TestPointer;
-    internal bool TestDown;
-    Vector2 MouseAt=>TestPointer??GetLocalMousePosition();
-    bool Pressing=>TestPointer!=null?TestDown:Input.IsMouseButtonPressed(MouseButton.Left);
+    Vector2 MouseAt=>GetLocalMousePosition();
+    static bool Pressing=>Input.IsMouseButtonPressed(MouseButton.Left);
     internal IReadOnlyList<FaceInfo> Faces=>faces;
 
     void AdvanceInk(float dt){
@@ -347,6 +344,7 @@ public partial class Hud
     void Label(string text,float x,float y,float w,float h,int step,Color c,string id,HorizontalAlignment align=HorizontalAlignment.Center){
         int size=Math.Min(step+3,(int)Math.Round(step*StylePrefs.Text*.01f));
         float width=strong.GetStringSize(text,fontSize:size).X;
+        string raw=text;
         if(width>w&&text.Contains("  ")){
             if(!tight.TryGetValue(text,out var close)){
                 if(tight.Count>256)tight.Clear();
@@ -374,7 +372,29 @@ public partial class Hud
                 }
             }
         }
+        // Ein Tastenkürzel am Ende bleibt lesbar, tritt aber hinter die Handlung zurück:
+        // gleiche Größe und Lage, leichterer Schnitt und etwas weniger Deckkraft.
+        if(width<=w&&KeyTail(raw,text) is {Key.Length:>0} part){
+            float start=align==HorizontalAlignment.Left?x:align==HorizontalAlignment.Right?x+w-width:x+(w-width)*.5f;
+            float tail=strong.GetStringSize(part.Key,fontSize:size).X;
+            WriteSized(strong,part.Head,start,y,width-tail+2,size,c,HorizontalAlignment.Left,true);
+            WriteSized(Body,part.Key,start+width-tail,y,tail+2,size,StylePrefs.Contrast?c:new Color(c,c.A*(c.Luminance>.5f?.78f:.9f)),HorizontalAlignment.Left,true);
+            return;
+        }
         if(WriteSized(strong,text,x,y,w,size,c,align,true))clipped.Add(id);
+    }
+
+    // „Speichern   F5“, „Wissen   Strg + K“, „Handel   M“: Das Kürzel steht nach dem letzten breiten Abstand.
+    static readonly System.Text.RegularExpressions.Regex KeyEnd=new(@" {2,}(F\d{1,2}|Esc|Entf|Tab|Enter|Leertaste|(?:Strg|Umschalt|Alt) \+ \S+|[A-Z])$",
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    readonly Dictionary<string,(string Head,string Key)> keyTails=[];
+    // „raw“ ist die Beschriftung mit ihren Abständen, „shown“ die gezeichnete, bei Enge mit schmalen Abständen.
+    (string Head,string Key) KeyTail(string raw,string shown){
+        if(keyTails.TryGetValue(shown,out var part))return part;
+        if(keyTails.Count>256)keyTails.Clear();
+        var hit=raw.AsSpan().IndexOfAny(PenMarks)<0?KeyEnd.Match(raw):System.Text.RegularExpressions.Match.Empty;
+        string key=hit.Success?hit.Groups[1].Value:"";
+        return keyTails[shown]=key.Length>0&&shown.Length>key.Length+1&&shown.EndsWith(key,StringComparison.Ordinal)?(shown[..^key.Length],key):(shown,"");
     }
 
     static readonly System.Buffers.SearchValues<char> PenMarks=System.Buffers.SearchValues.Create("→←↑↓↗✓★●⇧");

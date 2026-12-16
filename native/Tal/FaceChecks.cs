@@ -209,7 +209,7 @@ public partial class Main
         var brief=Ui.BriefOf("Gießen bestätigen");
         Must(brief is {Needs:not null,Effect:not null}&&brief.Value.Needs!.Contains(Measures.Entry(need,Unit.Litre))&&
             brief.Value.Needs.Contains(Measures.Entry(1m,Unit.Litre)),"Bedarf und Vorrat am Auslöser · "+brief);
-        Must(brief.Value.Effect!.Contains("Teilgabe")&&brief.Value.Way!=null,"Teilgabe und Ausweg · "+brief);
+        Must(brief is {Effect:{} effect,Way:not null}&&effect.Contains("Teilgabe"),"Teilgabe und Ausweg · "+brief);
         Must(Ui.HasAction("Gießen bestätigen"),"Teilgabe ist möglich");
         V.S.Water.Can=0;V.S.Water.Well=0;
         Ui.OpenCounsel(bed);yield return 0;yield return 0;
