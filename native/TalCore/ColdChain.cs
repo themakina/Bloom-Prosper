@@ -57,7 +57,7 @@ public sealed partial class Valley
         if(!solar&&cold?.Racks>=site.Modules)return No("Erweitere zuerst den Schuppen.");
         decimal cost=solar?Cooler.Solar:Cooler.Price;
         if(F.Money<cost||!Euro.Valid(F.Log.Cost+cost))return No($"Für den Einbau brauchst du {Euro.Show(cost)}.");
-        Pay(ConstructionAccount,cost);
+        Pay(ConstructionAccount,cost,solar?"solar":"cold",site:id);
         cold??=Ledger.Rooms[id]=new();
         if(solar)cold.Solar=true;else cold.Racks++;
         Revision++;
@@ -142,7 +142,7 @@ public sealed partial class Valley
                 }
                 continue;
             }
-            Pay("Kühlstrom",line.Cost);
+            Pay("Kühlstrom",line.Cost,site:line.Site);
             room.Paid+=line.Cost;room.ExtraDays+=line.Extra;
             energy+=line.Load;sun+=line.Sun;paid+=line.Cost;extra+=line.Extra;
             for(int i=S.Lots.Count-1;i>=0;i--){
@@ -171,6 +171,7 @@ public sealed partial class Valley
         .Select(g=>OriginOf(S.Lots.First(l=>l.Id==g.Key),g.Count())).ToList();
     void Receipt(string purpose,int site,int buyer,int staff,decimal total,IEnumerable<(Lot lot,int n)> stock){
         var items=stock.ToArray();
+        GoodsOut(purpose,buyer,staff,items);
         var e=new DeliveryEntry(F.Day,site,buyer,staff,purpose,total,
             items.Select(x=>OriginOf(x.lot,x.n)).ToArray(),items.SelectMany(x=>x.lot.Inputs??[]).ToArray());
         var ledger=Ledger;

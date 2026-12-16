@@ -26,12 +26,16 @@ public sealed partial class Game
     }
     static void Add(Dictionary<string,int> values,string key,int n)=>values[key]=values.GetValueOrDefault(key)+n;
     static void Add(Dictionary<string,decimal> values,string key,decimal n)=>values[key]=values.GetValueOrDefault(key)+n;
-    internal void BookMoney(string name,decimal value)
+    // The only place that moves farm money. A cost object (article or product and its quantity)
+    // may accompany the entry. Observers read the finished entry and never book themselves.
+    internal Action<string,decimal,string,int>? Posted;
+    internal void BookMoney(string name,decimal value,string item="",int units=0)
     {
         if (value is < -1_000_000_000m or > 1_000_000_000m || !Euro.Valid(Math.Abs(value)) ||
             !Euro.Valid(S.Money + value)) throw new ArgumentOutOfRangeException(nameof(value));
         S.Money+=value;
         Add(value<0?S.Log.Expense:S.Log.Income,name,Math.Abs(value));
+        Posted?.Invoke(name,value,item,units);
     }
     // A transfer of principal affects liquidity, never sales or operating profit.
     // Validate the entire transfer before the first write.
@@ -91,7 +95,7 @@ public sealed partial class Game
         decimal total=PurchasePrice(k,n);
         if(!Euro.Valid(total)||total<=0||S.Money<total)return No("Zu wenig Geld.");
         (seed?S.Seeds:up?S.Up:S.Items)[k]+=n;
-        BookMoney(seed?"Saatgut":up?"Ausbau":"Hofbedarf",-total);
+        BookMoney(seed?"Saatgut":up?"Ausbau":"Hofbedarf",-total,k,n);
         return Yes($"{(up?"Ausgebaut":"Eingekauft")}  ·  −{Euro.Show(total)}");
     }
     public decimal Price(string k,int q=1,int extra=0)=>Unit(k,q,extra,Deliveries!=null);
@@ -126,7 +130,7 @@ public sealed partial class Game
         Take(k,q,n);
         if(S.Options.Market)S.Market[k].Supply+=n;
         S.Stats["sold"]+=n;S.Stats["revenue"]+=value;
-        Add(S.Log.Sales,k,n);BookMoney("Markt",value);
+        Add(S.Log.Sales,k,n);BookMoney("Markt",value,k,n);
         return Yes($"+{value} Münzen");
     }
     public Result Cook(string k,int q)=>CookWithStock(k,q,null);
@@ -137,7 +141,7 @@ public sealed partial class Game
         if(S.Kitchen.Count>=3*S.Up["kitchen"])return No("Alle Küchenplätze sind belegt.");
         if(S.Money<g.Cost||S.Stock(g.Input,q)<g.Count)return No("Zutaten gleicher Qualität oder Münzen fehlen.");
         if(g.RequiresContainer&&takeContainer?.Invoke()!=true)return No("Das passende Gebinde fehlt.");
-        Take(g.Input,q,g.Count); BookMoney("Verarbeitung",-g.Cost);
+        Take(g.Input,q,g.Count); BookMoney("Verarbeitung",-g.Cost,k,1);
         S.Kitchen.Add(new(){Id=S.Next++,K=k,Q=q,Left=g.Nights});
         return Yes(g.Name+" angesetzt.");
     }
@@ -188,7 +192,7 @@ public sealed partial class Game
         CreditOrder(k,n,value);
     }
     void CreditOrder(string k,int n,decimal value){
-        S.Fame+=2;Add(S.Log.Sales,k,n);S.Stats["orders"]++;BookMoney("Lieferungen",value);
+        S.Fame+=2;Add(S.Log.Sales,k,n);S.Stats["orders"]++;BookMoney("Lieferungen",value,k,n);
     }
     void TopUpOrders()
     {
