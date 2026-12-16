@@ -21,9 +21,9 @@ public partial class Hud
         int trip=stops.ElementAtOrDefault(stop)?.Tour??0;
         var pref=StylePrefs;
         bool left=pref.Dock==-1||pref.Dock==0&&pref.X<460;
-        int x=left?1181:24;
+        int x=left?(int)ScreenSize.X-419:24;
         int height=134+run.Options.Count*52;
-        int y=(left?686:748)-height;
+        int y=(int)ScreenSize.Y-(left?214:152)-height;
         hits.RemoveAll(h=>h.label.StartsWith("Station ",StringComparison.Ordinal)&&
             h.rect.Intersects(new Rect2(x,y,395,height)));
         Card(x,y,395,height,Pine,16);

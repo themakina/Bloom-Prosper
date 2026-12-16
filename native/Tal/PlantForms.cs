@@ -230,13 +230,13 @@ public static partial class Crops
             }
         }
 
-        void TomatoTruss(V node,float s,float angle,int level,int stage)
+        void TomatoTruss(V node,float s,float angle,int level,int stage,bool trained)
         {
             var d=Dir(angle);
             float bearing=.5f+.5f*Sin(angle*2.7f+level*4.06f);
             int count=bearing<.36f?2:bearing<.8f?3:4;
             float load=(stage==3?.28f:1)*(.46f+.13f*count);
-            var fork=node+(d*.227f+Up*(.096f-.102f*load))*s;
+            var fork=node+(d*(trained?.296f:.227f)+Up*(.096f-.102f*load))*s;
             var arc=node.Lerp(fork,.52f)+Up*(.046f*s);
             Stalk(node,arc,.009f*s,.007f*s,new("69972f"));
             Stalk(arc,fork,.007f*s,.005f*s,new("79943b"));
@@ -254,10 +254,13 @@ public static partial class Crops
                 }
                 FruitStem(fork,shoulder,tip,s);
                 // Lower trusses turn first. Unripe plants retain green fruit at the tip.
-                var c=stage==3?new Color("7ea23a").Lerp(new("ec882f"),Mathf.SmoothStep(.84f,1f,age)):age<.64f?
+                var c=stage==3?new Color("75982e").Lerp(new("f39224"),Mathf.SmoothStep(.76f,.93f,age))
+                .Lerp(new("eb3f12"),Mathf.SmoothStep(.88f,1f,age)*(level==0?.93f:.42f)):age<.64f?
                     new Color("849838").Lerp(new("f39a37"),age/.64f):
                     new Color("f39a37").Lerp(new("ec2a0b"),Math.Clamp((age-.64f)*4.84f,0,1));
-                float r=(.049f+.034f*age)*s*(stage==3?.88f:1);
+                if(trained&&stage==3&&level<=1)
+                    c=c.Lerp(new("ee4013"),Mathf.SmoothStep(.789f,.971f,age)*.84f);
+                float r=(.049f+.034f*age)*s*(stage==3?(trained?.954f:.88f):1);
                 int first=positions.Count;
                 TomatoSkin(tip,r,c,.5f+.47f*Sin(angle*1.63f+k*2.9f),age);
                 for(int q=0;q<5;q++){

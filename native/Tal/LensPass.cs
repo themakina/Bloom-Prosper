@@ -51,7 +51,7 @@ internal sealed class LensPass
             camera.AddChild(quad);
         }
         if(material!.Shader!=shader){
-            material.Shader=shader;
+            material.Shader=shader;Array.Clear(submitted);
             GardenReflection.BindRays(material);
             BloomAtmosphere.Bind(material);
             material.SetShaderParameter("haze_map",WeatherView.CloudNoise);
@@ -83,6 +83,39 @@ internal sealed class LensPass
         material!.SetShaderParameter("motion",(motion*(.0028f/Mathf.Max(.008f,dt))).LimitLength(.003f));
     }
 
+    // Each gap belongs to a live canopy. Use the same world bounds as the
+    // reflection map. Select the nearest four illuminated crowns without
+    // allocating an array per frame or rebuilding the map on camera motion.
+    readonly Vector4[] crowns=new Vector4[4];
+    readonly Vector4[] submitted=new Vector4[4];
+    static readonly StringName[] crownSlots=["crown_a","crown_b","crown_c","crown_d"];
+    internal void Sunbreaks(GardenReflection map,Camera3D camera,Vector3 sun){
+        if(material==null||quad?.Visible!=true||airQuality<2)return;
+        Span<float> rank=stackalloc float[4];
+        rank.Fill(float.MaxValue);
+        Array.Clear(crowns);
+        var eye=camera.GlobalPosition;
+        Vector3 ahead=-camera.GlobalBasis.Z;
+        foreach(var crown in map.Leaves){
+            var origin=new Vector3(crown.X,crown.Y,crown.Z);
+            var midway=origin-sun*(crown.W*1.54f);
+            var to=midway-eye;
+            float depth=to.Dot(ahead);
+            if(depth< -4||depth>43)continue;
+            float score=to.LengthSquared()-.93f*depth*depth+.023f*(depth-13)*(depth-13);
+            if(score>=rank[3])continue;
+            int k=3;
+            while(k>0&&score<rank[k-1]){
+                rank[k]=rank[k-1];crowns[k]=crowns[k-1];k--;
+            }
+            rank[k]=score;crowns[k]=crown;
+        }
+        for(int i=0;i<4;i++)if(submitted[i]!=crowns[i]){
+            material.SetShaderParameter(crownSlots[i],crowns[i]);
+            submitted[i]=crowns[i];
+        }
+    }
+
     const string Code="""
         shader_type spatial;
         render_mode unshaded, cull_disabled, depth_draw_never, depth_test_disabled, fog_disabled, shadows_disabled;
@@ -95,6 +128,10 @@ internal sealed class LensPass
         uniform sampler2D light_field : repeat_disable, filter_linear;
         uniform sampler2D haze_map : repeat_enable, filter_linear;
         uniform vec3 aerosol;
+        uniform vec4 crown_a;
+        uniform vec4 crown_b;
+        uniform vec4 crown_c;
+        uniform vec4 crown_d;
         uniform int ao_level;
         uniform int grade;
         uniform float bloom_amount;
@@ -110,6 +147,37 @@ internal sealed class LensPass
             #endif
             vec4 p=inv_proj*vec4(uv*2.-1.,d,1.);
             return p.xyz/max(p.w,.00001);
+        }
+        // Analytic integration of a scattering ribbon against a camera ray.
+        // The projected distance is constant along the solar direction. A tree
+        // behind the opaque surface, a bare tree or a cut tree contributes zero.
+        float sunbreak(vec3 eye,vec3 ray,float reach,vec4 crown,vec3 side,float cosine,float denominator){
+            if(crown.w<.18)return 0.;
+            vec3 from= crown.xyz-eye;
+            float offset=dot(from,side)/crown.w;
+            if(abs(offset)>1.05)return 0.;
+            float at=dot(from,ray-bp_light.xyz*cosine)/denominator;
+            float travel=dot(from,bp_light.xyz)-at*cosine;
+            if(at<.25||at>reach+crown.w||travel<-.2||travel>20.)return 0.;
+            float crossing=1.-smoothstep(reach-.57*crown.w,reach+.77*crown.w,at);
+            vec3 spot=eye+ray*at;
+            vec4 field=climate_at(spot.xz);
+            float above=spot.y-field.a*20.+4.;
+            float column=smoothstep(.03,1.48,above)*(1.-smoothstep(4.6,8.8,above));
+            if(column<.002)return 0.;
+            float phase=dot(crown.xz,vec2(.727,.291));
+            float bend=.017*sin(.49*bp_wind.w+phase)*bp_wind.z;
+            float u=offset+bend;
+            vec2 sample_uv=vec2(u*.88+phase,phase*.453);
+            vec2 branch=textureLod(haze_map,sample_uv,0.).rg;
+            vec2 twigs=textureLod(haze_map,sample_uv*vec2(4.83,1.7)+vec2(.28*bend,0.),0.).rg;
+            float gap=smoothstep(.32,.68,.52*branch.g+.48*branch.r);
+            float filters=smoothstep(.31,.77,.71*twigs.g+.29*twigs.r);
+            float edge=1.-smoothstep(.48,1.05,abs(u));
+            float profile=(.12+.88*gap)*(.23+.77*filters);
+            float falloff=smoothstep(-.2,.92,travel)*(1.-smoothstep(4.,17.,travel));
+            return profile*column*edge*crossing*falloff*smoothstep(.25,1.67,at)
+                 *(1.-smoothstep(16.,33.,reach))*(.49+.43*field.r+.34*field.b);
         }
         void fragment(){
             vec2 uv=SCREEN_UV;
@@ -271,7 +339,20 @@ internal sealed class LensPass
                         filtered+=beam*(1.-sky_open)*min(sunlit*1.65,5.);
                     }
                 }
-                float scatter=(.135*sunlit+.72*filtered+2.15*columns)*len*(.013+.069*shafts);
+                if(shadowed&&aerosol.z>1.5&&reach<33.&&shafts>.01){
+                float cosine=dot(ray,bp_light.xyz);
+                vec3 across=cross(ray,bp_light.xyz);
+                float denom=max(.004,dot(across,across));
+                vec3 side=across*inversesqrt(denom);
+                float streaks=sunbreak(eye,ray,reach,crown_a,side,cosine,denom)
+                    +sunbreak(eye,ray,reach,crown_b,side,cosine,denom)
+                    +sunbreak(eye,ray,reach,crown_c,side,cosine,denom)
+                    +sunbreak(eye,ray,reach,crown_d,side,cosine,denom);
+                float sun_fraction=smoothstep(.06,.68,sunlit/max(.03,fog));
+                float glow=1.-exp(-streaks*aerosol.x*shafts*(.28+sun_fraction)*2.46);
+                c+=vec3(1.,.806,.491)*glow*gain*(OUTPUT_IS_SRGB?.68:.58);
+            }
+                float scatter=(.17*sunlit+.94*filtered+2.37*columns)*len*(.014+.077*shafts);
                 c+=vec3(1.,.752,.413)*min(.29,(.34*filtered+2.67*columns)*len*.052)*shafts*gain;
                 c=mix(c,cool,min(.28,1.-exp(-fog*len*.018)))+gold*min(.34,1.-exp(-scatter));
             }
@@ -301,7 +382,7 @@ internal sealed class LensPass
                 vec3 median=mix(horizontal,vertical,(dx+.031)/(dx+dy+.062));
                 vec3 spike=abs(c-median);
                 float fleck=smoothstep(.058,.271,max(spike.g,max(spike.r,spike.b)));
-                c=mix(c,median,(.031+.43*fleck)*foliage_filter);
+                c=mix(c,median,(.069+.524*fleck)*foliage_filter);
             }
             // Short optical falloff around existing highlights in Compatibility.
             // Sample the 3D colour buffer only. Text and controls stay untouched.
@@ -311,10 +392,10 @@ internal sealed class LensPass
                 for(int i=0;i<9;i++){
                     vec3 tap=textureLod(scene,uv+ring/VIEWPORT_SIZE,0.).rgb;
                     float bright=dot(tap,vec3(.23,.66,.11));
-                    spill+=tap*smoothstep(.67,.935,bright);
+                    spill+=tap*smoothstep(.612,.896,bright);
                     ring=mat2(vec2(-.844,.759),vec2(-.759,-.844))*ring;
                 }
-                c+=spill*vec3(1.,.884,.68)*bloom_amount*.034;
+                c+=spill*vec3(1.,.884,.68)*bloom_amount*.041;
             }
             if(grade!=0){
                 if(!OUTPUT_IS_SRGB)c=pow(max(c,vec3(0.)),vec3(.4545));
@@ -330,13 +411,13 @@ internal sealed class LensPass
                 float sunlit=bp_light.w*(1.-bp_weather.w*.65);
                 float mid=smoothstep(.031,.37,luminance)*(1.-smoothstep(.37,.84,luminance));
                 film+=film*(1.-clamp(film,vec3(0.),vec3(1.)))*(.072-.241*sunlit*(1.-smoothstep(.21,.56,luminance)));
-                float warm=sunlit*(1.-smoothstep(.23,.72,bp_light.y))*smoothstep(.06,.22,bp_light.y);
+                float warm=sunlit*(1.-smoothstep(.252,.828,bp_light.y))*smoothstep(.06,.22,bp_light.y);
                 float plant=smoothstep(.015,.178,c.g-c.b)*smoothstep(.002,.102,c.g-c.r);
                 film*=mix(vec3(1.),vec3(1.009,.99,.847),warm);
-                film*=mix(vec3(1.),vec3(.946,.972,.698),plant*sunlit);
+                film*=mix(vec3(1.),vec3(.978,.961,.741),plant*sunlit);
                 film-=vec3(.029,.033,.048)*mid*sunlit;
-                film+=vec3(.134,.084,.025)*smoothstep(.402,.762,luminance)*warm;
-                film+=sunlit*(luminance-.432)*.212*smoothstep(.014,.25,luminance);
+                film+=vec3(.141,.091,.029)*smoothstep(.402,.762,luminance)*warm;
+                film+=sunlit*(luminance-.432)*.172*smoothstep(.014,.25,luminance);
                 film+=vec3(.124,.087,.042)*sunlit*smoothstep(.51,.714,luminance);
                 film-=max(film-.77,vec3(0.))*.19;
                 film+=vec3(.005,.008,.013)*(1.-smoothstep(.03,.27,luminance));

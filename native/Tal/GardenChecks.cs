@@ -658,7 +658,7 @@ public partial class Main
         foreach(var t in saved.F.Tiles.Where(t=>WorldView.PhaseOf(t)>0)){
             var b=saved.By(t.Id)!;
             int variant=Crops.Variant(saved.S.Seed,b.At);
-            var expected=Crops.Model(t.Crop,WorldView.PhaseOf(t),false,t.Weed,variant,t.Density);
+            var expected=Crops.Model(t.Crop,WorldView.PhaseOf(t),false,t.Weed,variant,t.Density,b.Kind=="glass");
             try{
                 Must(World.CropLayer(t.Id)==expected.GetNode<MeshInstance3D>("Kultur").Mesh,
                     "Andere Pflanze nach dem Laden "+t.Id);
@@ -833,10 +833,11 @@ public partial class Main
         Must(World.Mirrors.Changes==stamps,"Kamera darf die Spiegelkarte nicht neu aufbauen");
         Graphics.Select((int)VisualSettings.Key.Reflections,1);
         World.ApplyVisuals(Graphics);
-        Must(!World.Mirrors.Active,"Spiegelkarte bei mittlerer Qualität freigeben");
+        Must(!World.Mirrors.Active&&World.Mirrors.Leaves.Count==0,"Spiegelkarte und Kronen bei mittlerer Qualität freigeben");
         Graphics.Select((int)VisualSettings.Key.Reflections,2);
         World.ApplyVisuals(Graphics);
-        Must(World.Mirrors.Changes==stamps+1&&World.Mirrors.TopAt(WorldView.Locate(hut))==roof,
+        Must(World.Mirrors.Changes==stamps+1&&World.Mirrors.TopAt(WorldView.Locate(hut))==roof&&
+            World.Mirrors.Leaves.Count>0&&World.Mirrors.Leaves.All(t=>t.IsFinite()&&t.W>0),
             "Spiegelkarte nach Profilwechsel erneuern");
         Graphics.Select((int)VisualSettings.Key.Reflections,reflections);
         World.ApplyVisuals(Graphics);

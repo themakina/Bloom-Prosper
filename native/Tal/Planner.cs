@@ -21,7 +21,7 @@ public partial class Hud
         point=View.OnGround(point);
         if(View.Eye.IsPositionBehind(point))return;
         var p=View.Eye.UnprojectPosition(point);
-        if(p.Y<140||p.Y>765||p.X<width/2||p.X>1600-width/2)return;
+        if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;
         Box(p.X-width/2,p.Y-39,width,30,background,9);
         T(title,p.X-width/2+5,p.Y-24,width-10,15,fore,true);
         DrawLine(p+new Vector2(0,-10),p,background,2);
@@ -107,9 +107,13 @@ public partial class Hud
             bool wet=App.Overlay=="water"||App.Tool=="water";
             foreach(var b in S.Sites.Where(q=>q.Grows)){
                 var bed=F.Find(b.Id)!;
-                float ratio=bed.Crop==""?0:(float)bed.Age/Valley.Content.Goods[bed.Crop].Days;
+                // The tool reads the actual target. The map layer remains
+                    // available for a comparison of the entire holding.
+                    bool local=App.Overlay==""&&App.Tool=="water"&&!App.Drawing;
+                    if(local&&(App.Hover is not Cell focus||V.At(focus)?.Id!=b.Id))continue;
+                    float ratio=bed.Crop==""?0:(float)bed.Age/Valley.Content.Goods[bed.Crop].Days;
                 var color=wet?bed.Crop==""?(bed.Soil.Moisture>0?Ice:Milk):V.Game.Wet(bed)?Ice:Coral:bed.Ready?Ochre:Mint;
-                Outline(b,color,.19f,1.8f);
+                Outline(b,color,local?.035f:.19f,1.8f);
                 if(View.Distance<33){
                     decimal dose=App.Tool=="water"&&b.Owner==0&&!InvalidAmount("water.litres")
                         ?S.Water.Preview(bed,App.IrrigationLitres==null?App.IrrigationGoal:null,App.IrrigationLitres).Given:0;

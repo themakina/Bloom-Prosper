@@ -300,7 +300,12 @@ public static partial class Architecture
             float flash=smoothstep(.142,1.017,dot(ray,vec3(.16,.83,.47)));
             float facet=pow(clamp(.47+.25*arch+.28*sheet,0.,1.),5.);
             glass*=mix(vec3(.72,.79,.69),vec3(1.11,1.162,1.358),sky)*(.824+.31*sheet);
-            float sheen=flash*(.24+.56*facet)*fleeting;
+            // Cylinder-rolled sheets have a clear centre. The pinched
+                    // perimeter catches the bright reflected sky at grazing angles.
+                    float crown=1.-smoothstep(.03,.297,min(border.x,border.y));
+                    float sheen=flash*(.11+.54*facet+.69*crown*crown)*fleeting;
+                    float line=smoothstep(.68,.981,cos(47.*pane.x+.34*arch+.66*sheet));
+                    float caulk=crown*line*residue;
             ink=mix(glass,vec3(.19,.328,.277),.11+streak);
             ink*=mix(.79,1.08,smoothstep(.07,.49,glass.g));
             lit=vec3(0.);
@@ -314,7 +319,7 @@ public static partial class Architecture
             vec3 caustic=vec3(1.,.855,.566)*sunward;
             radiance+=caustic*((.082+.22*residue)*glimmer+sparkle*.85+.52*drop+.24*rim_light);
             radiance+=glass*(fleeting*.194+sheen*.73);
-            radiance+=caustic*residue*fleeting*(.48*facet+.69*drop+rim_light*.91);
+            radiance+=caustic*residue*fleeting*(.35*facet+.62*drop+rim_light*.91+.51*caulk);
             radiance+=caustic*fleeting*face_sun*residue*(.087+.54*rim_light+.27*drop);
             radiance+=caustic*.16*face_sun*smoothstep(.71,.96,marks)*residue;
             #endif
@@ -413,7 +418,7 @@ public static partial class Architecture
         }
         if(type is Coat.Glass or Coat.Pane){
             var shader=type==Coat.Pane?(glazing??=new Shader{Code="#define INTERIOR\n"+WindowCode}):
-                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=clamp(.026+.35*f+.624*drop+.23*condensation+.14*stain+.105*seal+.102*rim_light+(.66*gleam.r+.035*sky)*bp_light.w*step(.5,bp_reflections)+fleeting*(.048+.34*glimmer+.068*sheet)+.46*sheen,.034,.89);")};
+                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=clamp(.026+.35*f+.624*drop+.23*condensation+.14*stain+.105*seal+.102*rim_light+(.66*gleam.r+.035*sky)*bp_light.w*step(.5,bp_reflections)+fleeting*(.027+.28*glimmer+.029*sheet)+.37*sheen+.157*caulk,.034,.89);")};
             var pane=new ShaderMaterial{Shader=shader,ResourceName=type==Coat.Glass?"Klarglas":"Fenster"};
             SurfaceHistory.Bind(pane);
             GardenReflection.Bind(pane);

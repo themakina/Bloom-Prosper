@@ -47,6 +47,8 @@ public partial class Main
         Hit("Gießen");yield return 0;
         Must(Tool=="water"&&Panel=="waterplan","Gießkanne aktiv");
         regions+=Ui.AuditPremium();
+        Hit("Gießvergleich");yield return 0;Must(Overlay=="water","Alle Beete");
+        Hit("Gießvergleich");yield return 0;Must(Overlay=="","Einzelnes Beet");
         Hit("Feuchte am Beet");yield return 0;
         Must(Panel=="nature"&&V.S.Water.Can==water,"Pflanzenrat ohne Verbrauch");
         regions+=Ui.AuditPremium();

@@ -86,7 +86,7 @@ public partial class WorldView
         weather.Configure(settings[Choice.Weather],settings[Choice.Clouds]!=0);
         land.Density(settings[Choice.Grass]);
         land.ReliefQuality(settings[Choice.Terrain]);
-        GetViewport().TextureMipmapBias=settings[Choice.Textures] switch{0=>1.15f,1=>.08f,2=>-.24f,_=>-.49f};
+        GetViewport().TextureMipmapBias=settings[Choice.Textures] switch{0=>1.15f,1=>.08f,2=>-.24f,_=>-.265f};
         PlantQuality(settings[Choice.Plants]);
         lens.Configure(Eye,settings);
     }
@@ -143,6 +143,7 @@ public partial class WorldView
         float wind=v.F.Weather switch{"rain"=>1.19f,"snow"=>.76f,"cloud"=>.66f,"mist"=>.19f,_=>.44f};
         Crops.Breeze(new(wind,Mathf.Round(weather.Rain*10)*.1f,v.F.Season==3?1:0,v.SnowCover));
         lens.Air(scattering>0?haze*.42f:haze,scattering>0?mist*.42f:mist);
+        lens.Sunbreaks(Mirrors,Eye,d);
         lens.Frame(Eye,radius,Photograph,dt);
         return day;
     }

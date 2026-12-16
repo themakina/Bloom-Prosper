@@ -12,7 +12,7 @@ public static partial class Crops
     const float Step = 2.39996323f; // Golden angle between successive leaves.
     static readonly V Up = V.Up;
     static readonly Nursery<(int variant,bool wet,int across,int deep)> Earth = new(220_000);
-    static readonly Nursery<(string key,int stage,int variant,int density)> Plants = new(1_240_000);
+    static readonly Nursery<(string key,int stage,int variant,int density,bool trained)> Plants = new(1_240_000);
     const int Variants=4;
     static readonly ArrayMesh?[] wild=new ArrayMesh?[Variants];
     static StandardMaterial3D? drySoil, wetSoil;
@@ -58,7 +58,7 @@ public static partial class Crops
 
     // Age, harvest eligibility and dampness are supplied by the simulation. No per-plant process.
     public static Node3D Model(string crop,int phase,bool wet,bool weeds,int variant)=>Model(crop,phase,wet,weeds,variant,0);
-    public static Node3D Model(string crop,int phase,bool wet,bool weeds,int variant,int density)
+    public static Node3D Model(string crop,int phase,bool wet,bool weeds,int variant,int density,bool sheltered=false)
     {
         int v=variant & (Variants-1);
         int stage = Math.Clamp(phase,0,4);
@@ -73,8 +73,9 @@ public static partial class Crops
             Name="Beikraut",Mesh=wild[v]??=new Geometry(v).Thistles(),ExtraCullMargin=.11f
         });
         if(stage==0 || across==0)return bed;
-        if(!Plants.TryGetValue((crop,stage,v,density),out var vines))
-            Plants[(crop,stage,v,density)] = vines = new Geometry(v).Grow(crop,stage,across,deep);
+        bool trained=sheltered&&crop=="tomato"&&stage>1;
+        if(!Plants.TryGetValue((crop,stage,v,density,trained),out var vines))
+            Plants[(crop,stage,v,density,trained)] = vines = new Geometry(v).Grow(crop,stage,across,deep,trained);
         bed.AddChild(new MeshInstance3D { Name = "Kultur", Mesh = vines, ExtraCullMargin = .12f });
         return bed;
     }
@@ -546,7 +547,7 @@ public static partial class Crops
             }
         }
 
-        public ArrayMesh Grow(string key,int stage,int across,int deep)
+        public ArrayMesh Grow(string key,int stage,int across,int deep,bool trained=false)
         {
             habit=key;
             var spec=Valley.Atlas.Profiles[key];
@@ -573,7 +574,7 @@ public static partial class Crops
                     case "carrot": Roots(p,s,a,true,stage);break;
                     case "lettuce": Lettuce(p,s,a,stage);break;
                     case "berry": Strawberry(p,s,a,stage);break;
-                    case "tomato": Tomatoes(p,s,a,stage);break;
+                    case "tomato": Tomatoes(p,s,a,stage,trained);break;
                     case "pumpkin": Pumpkin(p,s,a,stage);break;
                     case "lavender": Lavender(p,s,a,stage);break;
                     case "sunflower": Sunflower(p,s,a,stage);break;
@@ -785,7 +786,7 @@ public static partial class Crops
             }
         }
 
-        void Tomatoes(V p,float s,float angle,int stage)
+        void Tomatoes(V p,float s,float angle,int stage,bool trained)
         {
             V main=p;
             Color green=new("447633");
@@ -796,6 +797,13 @@ public static partial class Crops
             int pairs=random.Next(3,5);
             // Leaves on indeterminate plants part around fruit-bearing trusses.
             float internode=Rand(.163f,.195f);
+            // A cordon grown under glass sets its lower clusters in front of
+            // the foliage and carries its tips up towards the pitched roof.
+            // Keep the roots, cultivar, stake feet and spacing unchanged.
+            if(trained){
+                internode=(.195f+.011f*Sin(angle*2.7f))/riseScale;
+                s=Math.Min(1.02f,s+(stage==3?.103f:.047f));
+            }
             for(int j=0;j<9;j++){
                 var d=Dir(angle+j*turn);
                 var next=p+(Up*(j+1)*internode+Dir(angle+arch*j)*(.013f*(j+1))+d*Rand(.007f,.019f))*s;
@@ -803,7 +811,8 @@ public static partial class Crops
                 main=next;
                 if(j==0)continue;
                 if(j is 3 or 4 or 6 or 8)joints[j/2-1]=main;
-                var branch=main+(d*((.404f-.016f*j)*Rand(.84f,1.16f))+Up*Rand(.124f,.236f))*s;
+                float reach=(.404f-.016f*j)*Rand(.84f,1.16f);
+                var branch=main+(d*reach+Up*(Rand(.124f,.236f)+(trained?.044f:0)))*s;
                 var bend=main.Lerp(branch,.55f)+Up*(.048f*s);
                 int first=positions.Count;
                 Stalk(main,bend,.009f*s,.006f*s,green);
@@ -824,8 +833,11 @@ public static partial class Crops
                 Hinge(first,main,d,.376f-.015f*j);
             }
             Cane(p,joints[0],joints[2],angle,internode);
-            if(stage>=3)for(int j=0;j<pairs;j++)
-                TomatoTruss(joints[j],s,angle+(j==0?3:2*j+2)*turn+.81f,j,stage);
+            if(stage>=3)for(int j=0;j<pairs;j++){
+                float facing=angle+(j==0?3:2*j+2)*turn+.81f;
+                if(trained&&j<2)facing=Atan2(p.Z,p.X)+.49f*Sin(facing)+(j==0?.51f:-.51f);
+                TomatoTruss(joints[j],s,facing,j,stage,trained);
+            }
         }
         float spanScale,riseScale;
         void Pumpkin(V p,float s,float angle,int stage)

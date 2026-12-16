@@ -52,7 +52,7 @@ public partial class Hud
             Boundary(leg.Job.Goal.X,leg.Job.Goal.Z,2,2,Ochre,.18f,1.7f);
         // The dots are hand-offs on the chosen route. The only effect of a click is selection.
         void Badge(Vector3 at,int index){
-            if(Screen(at) is not {} p||p.X<18||p.X>1582||p.Y<123||p.Y>765)return;
+            if(Screen(at) is not {} p||p.X<18||p.X>ScreenSize.X-18||p.Y<100*HudZoom+23||p.Y>ScreenSize.Y-124*HudZoom-18)return;
             bool blocked=stops[index].LeftStanding>0||stops[index].Missing>0;
             var rect=new Rect2(p-new Vector2(17,17),Vector2.One*34);
             int r=index==stop?18:14;

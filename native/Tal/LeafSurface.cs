@@ -369,7 +369,7 @@ public static partial class Crops
             // Diffuse sky and ground return through a glazed shelter.
             // Retain shadows at leaf junctions and inside a dense head.
             float sky_side=clamp(.5+.5*dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
-            float glazed=damage_seed_shelter.z*(.178+.095*sky_side+(skin?.19:0.));
+            float glazed=damage_seed_shelter.z*(.22+.128*sky_side+(skin?.28:0.));
             float bounce=(1.-sky_side)*(.074-.041*bp_weather.x);
             vec3 reflected=mix(vec3(.94,.772,.518),vec3(.796,.883,1.),sky_side);
             EMISSION=ALBEDO*reflected*(bounce+glazed)*(1.-.75*overhead)*bp_light.w;

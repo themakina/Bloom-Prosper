@@ -173,7 +173,7 @@ public partial class Hud:Control
             int top=View.InCloseUp&&ScreenSize.Y<940?116:704;
             Toast(new(421,top,763,54),App.Note,App.NoteFailed);
         }else if(App.Drawing){SketchStatus();}
-        else if(App.Panel!="land"&&App.Panel!="build"&&(App.Tool!="look"||App.Panel!=""||MissingCare+DueToday>0||F.Tiles.Count==0)){
+        else if(App.Panel is not ("land" or "build" or "waterplan")&&(App.Tool!="look"||App.Panel!=""||MissingCare+DueToday>0||F.Tiles.Count==0)){
             string tip=App.Tool switch{
                 "mow"=>"Klick für 1 m²   ·   Fläche ziehen zum Mähen   ·   Schnittgut wird Mulch   ·   Esc",
                 "terrain"=>"Fläche ziehen   ·   Vorschau prüfen   ·   Auftrag bestätigen   ·   Esc verwirft",

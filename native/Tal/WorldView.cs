@@ -309,7 +309,7 @@ public partial class WorldView : Node3D
             if(b.Kind=="coop")model.AddChild(new BirdView{Name="Flock"});
             if(b.Kind is "wood" or "apple")TreeQuality(model);
             if(bed!=null){
-                var crop=Crops.Model(bed.Crop,stage,false,bed.Weed,Crops.Variant(v.S.Seed,b.At),bed.Density);model.AddChild(crop);
+                var crop=Crops.Model(bed.Crop,stage,false,bed.Weed,Crops.Variant(v.S.Seed,b.At),bed.Density,b.Kind=="glass");model.AddChild(crop);
                 Architecture.EdgeBoards(crop,mask,Crops.Variant(v.S.Seed,b.At));
                 var soil=crop.GetNode<MeshInstance3D>("Krume");
                 soil.MaterialOverride=Crops.FieldSkin(moisture);

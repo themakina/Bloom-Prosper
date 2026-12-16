@@ -40,7 +40,7 @@ public partial class Hud
                 hint:"Gilt für neue Aufträge mit der Kanne. Bäume behalten ihre eigene Wurzelgabe.");
             T("0 % = Bedarf. Auf ganze Liter aufgerundet.",Left,475,Span,15,Green);
         }
-        T("Gilt für neue Aufträge. Bäume separat.",Left,499,Span,15,Ink);
+        Button(Left,488,Span,32,App.Overlay=="water"?"Bodenfeuchte ausblenden":"Alle Beete vergleichen",()=>App.Overlay=App.Overlay=="water"?"":"water",App.Overlay=="water",size:16,control:"Gießvergleich",advice:"Zeigt Feuchte und geplante Liter je Beet. Bäume erhalten ihre eigene Wurzelgabe.");
         if(GardenRun.Suitable(V))Button(Left,528,Span,43,"Gartenroute prüfen",PlanGarden,true,size:17);
         else Button(Left,528,Span,43,"Morgenrunde planen",()=>OpenMorning(),true,size:17,
             advice:"Prüfe den Wasserbedarf aller Beete. Die Runde hat ein eigenes Gießziel.");

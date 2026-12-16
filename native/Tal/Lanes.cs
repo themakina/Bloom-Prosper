@@ -372,7 +372,12 @@ public static class Lanes
                 float voids=gravel.g-gravel.r+.5*(dust.b-dust.g);
                 basin+=.097*(grit-.61)+.058*voids-.066*crown;
                 basin-=.15*(1.-smoothstep(.06,.38,UV.x));
-                depth=basin-(1.019-.629*moisture)+.081*groove+.034*(gravel.g-gravel.r);
+                // Compacted earth holds a connected film after a shower.
+                    // Inlaid stone drains along the seams before the raised faces.
+                    float compact=smoothstep(.35,.76,moisture)*smoothstep(.11,.61,UV.x);
+                    float seams=paving?1.-smoothstep(.11,.91,UV.y):groove;
+                    depth=basin-(1.042-.681*moisture)+.088*seams+.052*(gravel.g-gravel.r)
+                        +compact*(square?.014:paving?.042:.069);
                 float fill=smoothstep(.34,.69,moisture);
                 pool=fill*smoothstep(-.008,.029,depth);
                 edge_wet=fill*(1.-smoothstep(.005,.074,abs(depth)));
@@ -400,18 +405,18 @@ public static class Lanes
             if(pool>.004&&bp_reflections>.5){
                 vec3 surface=(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz;
                 vec3 look=mat3(INV_VIEW_MATRIX)*VIEW;
-                vec2 ripple=capillary(ground)*(.121+.41*bp_weather.y)*(1.-bp_air.z);
+                vec2 ripple=capillary(ground)*(.083+.41*bp_weather.y)*(1.-bp_air.z);
                 vec2 bend=mix(.079*slope,.018*slope,pool)+ripple;
                 vec3 n=normalize(vec3(bend.x,1.,-bend.y));
                 vec3 ray=reflect(-look,n);
                 float fresnel=pow(1.-clamp(dot(n,look),0.,1.),4.);
                 vec3 sky=atmosphere(ray);
-                sky*=mix(vec3(.71,.902,1.12),vec3(1.),bp_weather.w);
+                sky*=mix(vec3(.68,.929,1.18),vec3(1.),bp_weather.w);
                 if(length(VERTEX)<39.)sky=garden_mirror(surface,ray,sky);
-                float reflection=pool*(.374+.29*fresnel+.48*smoothstep(.023,.178,depth))*(1.-.65*bp_air.z);
+                float reflection=pool*min(.974,.434+.297*fresnel+.532*smoothstep(.012,.158,depth))*(1.-.65*bp_air.z);
                 EMISSION=(OUTPUT_IS_SRGB?sky:pow(sky,vec3(2.2)))*reflection;
                 c*=1.-.89*reflection;
-                c+=vec3(.29,.194,.091)*edge_wet*moisture*max(0.,dot(n,bp_light.xyz));
+                c+=vec3(.367,.237,.104)*edge_wet*moisture*max(0.,dot(n,bp_light.xyz));
             }
             ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
             SPECULAR=.125+.12*moisture+.22*pool;

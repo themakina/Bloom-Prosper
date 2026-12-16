@@ -230,7 +230,7 @@ public partial class Landscape : Node3D
             stand+=moss*.62;
             shade*=mix(vec3(.608,.714,.697),vec3(1.134,1.065,.817),smoothstep(-1.4,1.72,stand));
                 }
-                shade*=mix(.53,1.17,smoothstep(.0,understorey?.112:.159,height));
+                shade*=mix(.574,1.138,smoothstep(.0,understorey?.112:.159,height));
                 if(!petals)shade*=mix(vec3(.82,.92,.78),vec3(1.09,1.07,.91),growth);
                 dewdrop=smoothstep(.06,.206,height)*smoothstep(.51,.96,growth);
                 if(understorey)shade*=vec3(.86,.95,.8);
@@ -254,8 +254,8 @@ public partial class Landscape : Node3D
                 NORMAL=surface_normal(VERTEX,NORMAL,UV,patch_normal,near_view*.88);
                 wax=near_view*(texture(sward_rough,UV).r-.8);
             }
-            BACKLIGHT=fibre*vec3(1.,.992,.71)*(.221+.245*dewdrop);
-            float dew=.61*dewdrop*max(bp_air.x,climate.w*.61)*bp_light.w*(1.-bp_weather.w);
+            BACKLIGHT=fibre*vec3(1.,.992,.71)*(.25+.277*dewdrop);
+            float dew=.72*dewdrop*max(bp_air.x,climate.w*.69)*bp_light.w*(1.-bp_weather.w);
             vec3 ray=mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
             vec3 sparkle=vec3(1.,.89,.62)*dew*pow(max(0.,dot(ray,bp_light.xyz)),38.);
         float sparkle_tip=pow(clamp(dot(ray,bp_light.xyz),0.,1.),102.);

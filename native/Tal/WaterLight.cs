@@ -111,11 +111,12 @@ internal sealed class GardenReflection
     public static void Bind(ShaderMaterial material)=>material.SetShaderParameter("neighbours",Field());
     byte[] heights=[], blockers=[];
     readonly List<Stamp> cached=[],next=[];
+    internal readonly List<Vector4> Leaves=[];
     internal int Changes {get;private set;}
     internal bool Active=>heights.Length!=0;
     internal void Clear(){
         heights=[];blockers=[];
-        cached.Clear();
+        cached.Clear();Leaves.Clear();
         next.Clear();
     }
     static int Cell(float p)=>Mathf.FloorToInt((p+36)*Density);
@@ -134,11 +135,17 @@ internal sealed class GardenReflection
             }else if(model is MeshInstance3D building)next.Add(new(building.Mesh,model.Transform,false));
         }
         if(Active&&cached.SequenceEqual(next))return;
-        cached.Clear();cached.AddRange(next);
+        cached.Clear();Leaves.Clear();cached.AddRange(next);
         if(Active){Array.Clear(heights);Array.Clear(blockers);}
         else {heights=new byte[Side*Side*4];blockers=new byte[heights.Length];}
         foreach(var (mesh,pose,tree) in next){
-            float bottom=tree?(pose*mesh.GetAabb()).Position.Y:0;
+            float bottom=0;
+            if(tree){
+                var canopy=pose*mesh.GetAabb();
+                bottom=canopy.Position.Y;
+                var top=canopy.GetCenter()+Vector3.Up*(canopy.Size.Y*.31f);
+                Leaves.Add(new(top.X,top.Y,top.Z,.235f*(canopy.Size.X+canopy.Size.Z)));
+            }
             byte under=(byte)Math.Clamp(Mathf.RoundToInt((bottom+4)*12.75f),0,255);
             foreach(var spot in cache.GetValue(mesh,static m=>new Relief(m)).Points){
                 var p=pose*spot.Point;

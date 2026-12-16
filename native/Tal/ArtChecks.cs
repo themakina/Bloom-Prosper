@@ -224,6 +224,20 @@ public partial class Main
                         "Feuchte oder Beikraut ändert die Modellvariante "+key+" "+v);
                     if(key is "tomato" or "berry" or "pea" or "bean")FoliageChecks(key,v,mesh);
                     if(key is "tomato" or "lettuce" or "pumpkin" or "pea" or "bean" or "carrot" or "radish" or "berry")PivotChecks(key,v);
+                    if(key=="tomato"){
+                        var trained=Crops.Model(key,4,false,false,v,-2,true);
+                        try{
+                            var shelter=trained.GetNode<MeshInstance3D>("Kultur").Mesh;
+                            Must(shelter!=mesh,"Getrennter Cache der Stabtomaten unter Glas");
+                            using var surface=shelter.SurfaceGetArrays(0);
+                            var points=surface[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                            foreach(var pt in points){
+                                float top=Architecture.GlassEave+Architecture.GlassRise*(1-2*Math.Abs(pt.Z)/Architecture.GlassDepth);
+                                Must(pt.Y+.28f<top-.035f,"Abstand zum Glasdach");
+                            }
+                            Crops.CheckSockets(key,v,3,true);Crops.CheckSockets(key,v,4,true);
+                        }finally{trained.Free();}
+                    }
                     if(key is "berry" or "tomato"){
                         Crops.CheckSockets(key,v,3);
                         Crops.CheckSockets(key,v,4);
@@ -233,7 +247,7 @@ public partial class Main
             }
         }
         GD.Print("OK BLATTFALTEN · Kopfsalat und Kürbis, Blattrelief beider Wuchsstufen und gerippte Frucht");
-        GD.Print("OK STABTOMATE · unverrückte Stützen, Jutebindung und frei hängende Rispen");
+        GD.Print("OK STABTOMATE · Dachabstand, Fruchtstiele unter Glas, unverrückte Stützen, Jutebindung und freie Rispen");
         GD.Print("OK FRUCHTSTIELE · Kelch, Frucht und Stiel von Tomate und Erdbeere in 16 Nah- und Fernpaaren");
         GD.Print("OK WURZELGEMÜSE · Möhrenfiedern, Radieschenrosetten und Bodenschluss in vier Varianten");
         GD.Print("OK FRUCHTAUFLAGE · Kürbisse in vier Beetformen und je 13 Winkeln an der Furche");
@@ -483,13 +497,13 @@ public partial class Main
 
 public static partial class Crops
 {
-    internal static int CheckSockets(string crop,int variant,int stage)=>
-        new Geometry(variant).CheckSockets(crop,stage);
+    internal static int CheckSockets(string crop,int variant,int stage,bool trained=false)=>
+        new Geometry(variant).CheckSockets(crop,stage,trained);
 
     sealed partial class Geometry
     {
-        public int CheckSockets(string crop,int stage){
-            using var mesh=Grow(crop,stage,2,2);
+        public int CheckSockets(string crop,int stage,bool trained){
+            using var mesh=Grow(crop,stage,2,2,trained);
             // Recover each attachment independently from the uploaded offsets.
             // Skin and sepals must both reach a retained stalk end in either LOD.
             HashSet<Vector3> Count(List<int> indices){
