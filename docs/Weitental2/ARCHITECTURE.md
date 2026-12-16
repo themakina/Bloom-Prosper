@@ -2,6 +2,12 @@
 
 [Zuständigkeiten](../../ARCHITECTURE.md) · [Stand je Funktion](../../FEATURE_REGISTRY.md) · [Prüfungen](TESTING.md)
 
+## 0.2.0.31 · Hofansicht und Vegetation
+
+[Botanical](../../native/Tal/Botanical.cs) teilt Gestaltung, Schrift und Skalierung zwischen Hofansicht und Dialogen. [Navigation](../../native/Tal/Navigation.cs) und [Objektkarte](../../native/Tal/ObjectCard.cs) führen zu bestehenden Befehlen. Die [Produktvorschau](../../native/Tal/ModelPreview.cs) zeichnet ein eigenes Modell nur bei Änderungen. Sie bucht weder Artikel noch Geld.
+
+[Botany](../../native/Tal/Botany.cs) liest die eingebetteten Blatt- und Fruchtdaten. [Sod](../../native/Tal/Sod.cs) verwendet dieselben Belegungsdaten wie die übrige Wiese und gruppiert die Halme in MultiMeshes. Die Grafikstufe wählt das Netz, die Simulation liefert Schnitthöhe und Trittspuren.
+
 ## 0.2.0.30 · Beetgeometrie und Mikroklima
 
 [Crops.Variant](../../native/Tal/Crops.cs) leitet die Form aus Weltstartwert und Position im Zwei-Meter-Raster ab. Auf jedem Quadrat aus zwei mal zwei Beeten kommen alle vier Varianten vor, auch über die Nullachse hinweg. [Weltaufbau](../../native/Tal/WorldView.cs) und [Standfläche bei der Arbeit](../../native/Tal/WorkView.cs) verwenden dieselbe Zuordnung. Die Form belegt kein Feld im Spielstand. Die Pflanzen teilen sich Modelle nach Kultur, Wachstumsstufe, Form und Pflanzdichte.
