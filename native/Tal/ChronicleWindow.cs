@@ -6,13 +6,16 @@ namespace Tal;
 // core. Nothing in this window books, awards or changes an entry.
 public partial class Hud
 {
-    int chronicleTab,honourChoice,chroniclePage,chronicleYear,yearPage;
+    int chronicleTab,honourChoice,chroniclePage,chronicleYear,yearPage,chronicleShown;
     string chronicleQuery="";
+    // Read by the client probe.
+    internal (int Tab,string Track,int Lines,int Year) ChronicleView=>
+        (chronicleTab,HonourBook.Tracks[Math.Clamp(honourChoice,0,HonourBook.Tracks.Count-1)].Key,chronicleShown,chronicleYear);
     static readonly string[] chronicleTabs=["Auszeichnungen","Chronik","Jahre","Stammkunden"];
     static readonly Color Leaf=new("e6eee7");
 
     void ResetChronicle(){
-        chronicleTab=honourChoice=chroniclePage=chronicleYear=yearPage=0;chronicleQuery="";
+        chronicleTab=honourChoice=chroniclePage=chronicleYear=yearPage=chronicleShown=0;chronicleQuery="";
     }
     void OpenChronicle(int tab=0,string honour=""){
         OpenReview(5);
@@ -21,7 +24,7 @@ public partial class Hud
             honourChoice=Math.Max(0,HonourBook.Tracks.ToList().IndexOf(def.Track));
     }
     // A notice leads to the page that holds its entry.
-    void OpenChronicle(Bulletin note){
+    internal void OpenChronicle(Bulletin note){
         var (head,title,_)=HonourNote(note);
         if(head=="Auszeichnung"&&HonourBook.All.FirstOrDefault(h=>h.Title==title) is {} def)OpenChronicle(0,def.Id);
         else OpenChronicle(title.StartsWith("Jahr ")?2:0);
@@ -32,9 +35,17 @@ public partial class Hud
         if(part.Length==3&&part[0] is "Auszeichnung" or "Neuer Rang")return (part[0],part[1],part[2]);
         return part.Length>1?("Hofchronik",part[0],note.Text[(part[0].Length+3)..]):("Hofchronik",noticeNames[(int)note.Kind],note.Text);
     }
-    string StandingLine(){
+    // What a chronicle card shows below its title: the entry and where the farm stands with it.
+    (string Body,string Line) HonourCard((string Head,string Title,string Body) entry){
         var fame=V.Standing();
-        return $"{fame.Title}   ·   Ansehen {fame.Points} von {HonourBook.Total}";
+        if(entry.Head=="Auszeichnung"&&HonourBook.All.FirstOrDefault(h=>h.Title==entry.Title) is {} def)
+            return (def.Text,$"+{def.Points} Ansehen   ·   {fame.Title}   ·   {fame.Points} von {HonourBook.Total}");
+        if(entry.Head=="Neuer Rang")
+            return (entry.Body,fame.Ceiling==0?"Höchster Rang im Tal":$"Nächster Rang   ·   {fame.Next} ab {fame.Ceiling} Ansehen");
+        if(entry.Title.Split(' ') is ["Jahr",var number,..]&&int.TryParse(number,out int year)&&V.Annals.Years.Find(y=>y.Year==year) is {} p)
+            return ($"{p.Harvest} Stück geerntet   ·   {p.Sold} verkauft   ·   Ergebnis {Cash(p.Result)}",
+                p.Crop==""?"Die Jahresseite steht in der Hofchronik":$"Kultur des Jahres   ·   {Product(p.Crop)} mit {p.CropUnits} Stück");
+        return (entry.Body,$"{fame.Title}   ·   Ansehen {fame.Points} von {HonourBook.Total}");
     }
     void ChronicleSection(int tab){
         chronicleTab=tab;chroniclePage=yearPage=0;
@@ -124,6 +135,7 @@ public partial class Hud
         SearchField("chronicle.find",546,203,396,chronicleQuery,s=>{chronicleQuery=s;chroniclePage=0;},"Titel, Art, Jahr oder Kultur");
         Choice("chronicle.year",956,204,200,years,chronicleYear,n=>{chronicleYear=n;chroniclePage=0;},"Einträge eines Hofjahres zeigen.");
         var lines=V.ChronicleLines(chronicleQuery,chronicleYear);
+        chronicleShown=lines.Count;
         chroniclePage=Math.Min(chroniclePage,Math.Max(0,(lines.Count-1)/7));
         PageBar(lines.Count==1?"1 Eintrag":$"{lines.Count} Einträge",1176,206,264,lines.Count,chroniclePage,7,n=>chroniclePage=n);
         if(lines.Count==0){
@@ -209,11 +221,12 @@ public partial class Hud
             T(ceiling==0?$"Vertrauen {p.Score}   ·   höchste Stufe erreicht":$"Vertrauen {p.Score}   ·   {Patron.Names[earned+1]} ab {ceiling}",x+22,y+115,398,15,Green);
             T($"{p.Days} Kauftage   ·   davon {p.PrimeDays} mit Premium",x+22,y+149,398,16,Ink);
             T($"{p.Units} Stück gekauft   ·   {Euro.Show(p.Paid)} bezahlt",x+22,y+176,398,16,Ink);
-            int pause=F.Day-p.Last,rested=p.Rested(F.Day);
-            T(rested>0?$"Seit {pause} Tagen kein Einkauf   ·   {(rested==1?"eine Stufe ruht":"zwei Stufen ruhen")} bis zum nächsten Kauf":
-                pause==0?"Heute eingekauft":pause==1?"Letzter Einkauf gestern":$"Letzter Einkauf vor {pause} Tagen",x+22,y+203,398,15,rested>0?Rust:Fade);
+            int pause=F.Day-p.Last;
+            bool resting=tier<earned;
+            T(resting?$"Seit {pause} Tagen kein Einkauf   ·   {Patron.Names[earned]} ruht":
+                pause==0?"Heute eingekauft":pause==1?"Letzter Einkauf gestern":$"Letzter Einkauf vor {pause} Tagen",x+22,y+203,398,15,resting?Rust:Fade);
             if(p.Letdowns>0)T(p.Letdowns==1?"Eine Übergabe von dir abgesagt":$"{p.Letdowns} Übergaben von dir abgesagt",x+22,y+229,398,15,Rust);
         }
-        Hint($"Jeder Tag mit Einkauf zählt 1, mit Premium 2. Eine von dir abgesagte Übergabe kostet 2. Ab {Patron.Known} bekannt (+{Patron.Step} %), ab {Patron.Regular} Stammkunde (+{2*Patron.Step} %), ab {Patron.Loyal} treu (+{3*Patron.Step} %). Nach {Patron.Pause} Tagen ohne Einkauf ruht eine Stufe, nach {Patron.Away} Tagen ruhen zwei.",546,752,894,Fade,15,20);
+        Hint($"Ein Tag mit Einkauf zählt 1, mit Premium 2, eine von dir abgesagte Übergabe kostet 2. Ab {Patron.Known} bekannt (+{Patron.Step} %), ab {Patron.Regular} Stammkunde (+{2*Patron.Step} %), ab {Patron.Loyal} treu (+{3*Patron.Step} %). Nach {Patron.Pause} Tagen Pause ruht eine Stufe, nach {Patron.Away} zwei, bis zum nächsten Einkauf.",546,752,894,Fade,15,20);
     }
 }
