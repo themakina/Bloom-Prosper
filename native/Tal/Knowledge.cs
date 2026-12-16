@@ -46,7 +46,7 @@ public partial class Hud
         }
         foreach(var item in Valley.RangeGoods.Values){
             yield return new("shop/"+item.Key,5,item.Name,item.Kind+" · "+Euro.Show(V.ShelfPrice(item.Key,1))+" je Stück",
-                $"{item.Grams} g · {item.Millilitres} ml · {V.OnShelf(item.Key)} im Regal. "+item.Use,V.ShopTerms(item),"Im Fachmarkt zeigen",()=>ShowProduct(item));
+                $"{item.Grams} g · {item.Millilitres} ml · {V.OnDisplay(item.Key)} im Regal. "+item.Use,V.ShopTerms(item),"Im Fachmarkt zeigen",()=>ShowProduct(item));
         }
         foreach(var b in S.Sites){
             var t=F.Find(b.Id);

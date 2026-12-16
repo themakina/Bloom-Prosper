@@ -91,7 +91,7 @@ public sealed class ActionDirectory
     }
     public IEnumerable<ActionSpec> Select(string module,Pulse cause,int max=8)=>events.TryGetValue((module,cause),out var e)?
         e.Take(Math.Clamp(max,0,32)):[];
-    public IReadOnlyList<ActionSpec> In(string module)=>byModule.TryGetValue(module,out var list)?list.AsReadOnly():[];
+    public IReadOnlyList<ActionSpec> In(string module)=>byModule.TryGetValue(module,out var list)?list.AsReadOnly():(IReadOnlyList<ActionSpec>)[];
     internal IBloomAdapter? Find(string id)=>actions.GetValueOrDefault(id);
     public static ActionDirectory Standard {get;}=Build();
     static ActionDirectory Build(){

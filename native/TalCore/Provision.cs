@@ -20,6 +20,9 @@ public sealed class RetailStock
 {
     public int Sold,Restocked,Received;
     public decimal Income,Cost;
+    // Packs bought by village households. Separate from the player's receipts and booked expenses.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Village;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal VillageIncome;
 }
 public sealed class CollectOrder
 {
@@ -83,10 +86,28 @@ public sealed partial class Valley
         yield return new("lamp","Leuchtenbausatz",SupplyKind.Bauteile,3600,6800,12,2,"Hofleuchte · beim Einzelbau automatisch verwenden");
     }
     RetailLedger Retail()=>S.Retail??=new(){Since=F.Day};
+    // The garden centre follows the planting season with its ornamental plants. Seed, supplies, technology,
+    // building parts and the fruit trees of the orchard course stay on sale all year. Every season offers
+    // some pots. Paid goods and packs already in the cart are never withdrawn.
+    static readonly int[] AllYear=[0,1,2,3],MildSeasons=[0,1,2],PlantingSeasons=[0,2,3];
+    public static IReadOnlyList<int> OfferSeasons(SupplyKind kind)=>kind switch{
+        SupplyKind.Kräuter or SupplyKind.Blütenstauden or SupplyKind.Kübelpflanzen=>MildSeasons,
+        SupplyKind.Gehölze or SupplyKind.Sträucher=>PlantingSeasons,
+        _=>AllYear
+    };
+    // What the hall shows on the rack. Off-season stock waits in the back room and is restocked as usual.
+    public int OnDisplay(string key)=>InSeason(key)?OnShelf(key):0;
+    public bool InSeason(string key)=>OfferSeasons(RangeGoods[key].Kind).Contains(F.Season);
+    public string SeasonBlock(string key){
+        if(InSeason(key))return "";
+        var seasons=OfferSeasons(RangeGoods[key].Kind);
+        int next=Enumerable.Range(1,3).Select(i=>(F.Season+i)%4).First(seasons.Contains);
+        return $"{RangeGoods[key].Name} · im {Data.Book.Seasons[F.Season]} nicht im Sortiment. Wieder ab {Data.Book.Seasons[next]}.";
+    }
     public CollectOrder? PendingPurchase=>S.Retail?.Order;
     public int OnShelf(string key){
         var stock=S.Retail?.Shelves.GetValueOrDefault(key);
-        return RangeGoods[key].Shelf-InCart(key)+(stock?.Restocked??0)-(stock?.Sold??0);
+        return RangeGoods[key].Shelf-InCart(key)+(stock?.Restocked??0)-(stock?.Sold??0)-(stock?.Village??0);
     }
     public int InStore(string key)=>RangeGoods[key].Kind switch{
         SupplyKind.Werkzeuge=>S.Retail?.Shelves.GetValueOrDefault(key)?.Received??0,
@@ -143,6 +164,7 @@ public sealed partial class Valley
         string? reason=PendingPurchase!=null?"Erst die bezahlte Bestellung abholen.":null;
         foreach(var l in lines){
             var key=l.Key;var product=RangeGoods[key];
+            if(l.Units>(held?InCart(key):0))reason??=SeasonBlock(key) is {Length:>0} off?off:null;
             if(OnShelf(key)+(held?InCart(key):0)<l.Units)reason??=$"{product.Name} · nur {OnShelf(key)} am Markt. Nachschub am Morgen.";
             var room=ReceivingSpace(product,jars);
             if(l.Units>room.Units)reason??=room.Message;
@@ -192,7 +214,7 @@ public sealed partial class Valley
         if(S.Retail is not {} shop)return;
         foreach(var (key,stock) in shop.Shelves.OrderBy(p=>p.Key,StringComparer.Ordinal)){
             var product=RangeGoods[key];
-            int need=Math.Min(stock.Sold-stock.Restocked,product.Refill);
+            int need=Math.Min(stock.Sold+stock.Village-stock.Restocked,product.Refill);
             if(need<=0)continue;
             decimal wholesale=Euro.Round(ShelfPrice(key,1)*.65m);
             if(wholesale<=0)continue;
@@ -368,14 +390,18 @@ public sealed partial class Valley
         }
         decimal cash=RetailLedger.InitialCash,income=0;
         foreach(var (key,line) in shop.Shelves){
-            if(!RangeGoods.TryGetValue(key,out var item)||line.Sold is <=0 or >100_000_000||
-                item.Kind==SupplyKind.Werkzeuge&&line.Sold>1||line.Restocked<0||line.Restocked>line.Sold||line.Sold-line.Restocked>item.Shelf||
+            if(!RangeGoods.TryGetValue(key,out var item)||line.Sold is <0 or >100_000_000||line.Village is <0 or >100_000_000||
+                line.Sold+line.Village==0||line.Village>0&&!VillageGoods(item.Kind)||
+                item.Kind==SupplyKind.Werkzeuge&&line.Sold>1||line.Restocked<0||line.Restocked>line.Sold+line.Village||
+                line.Sold+line.Village-line.Restocked>item.Shelf||
                 line.Received<0||line.Received>line.Sold||line.Sold-line.Received!=waiting.GetValueOrDefault(key)||
-                line.Income<=0||line.Income>100_000_000_000m||line.Income!=Euro.Round(line.Income)||
+                (line.Sold>0?line.Income<=0:line.Income!=0)||line.Income>100_000_000_000m||line.Income!=Euro.Round(line.Income)||
+                line.VillageIncome<0||line.VillageIncome!=Euro.Round(line.VillageIncome)||(line.Village>0)!=(line.VillageIncome>0)||
                 line.Cost!=line.Restocked*Euro.Round(ShelfPrice(key,1)*.65m))return false;
             decimal unit=ShelfPrice(key,1);
-            if(line.Income>unit*line.Sold||line.Income<Euro.Round(unit*.90m*line.Sold)-.01m*line.Sold)return false;
-            income+=line.Income;cash+=line.Income-line.Cost;waiting.Remove(key);
+            if(line.Income>unit*line.Sold||line.Income<Euro.Round(unit*.90m*line.Sold)-.01m*line.Sold||
+               line.VillageIncome>unit*line.Village||line.VillageIncome<Euro.Round(unit*.90m*line.Village)-.01m*line.Village)return false;
+            income+=line.Income;cash+=line.Income+line.VillageIncome-line.Cost;waiting.Remove(key);
         }
         decimal recorded=F.Log.Expense.GetValueOrDefault("Fachmarkt")+
             F.Reports.Sum(r=>r.Log.Expense.GetValueOrDefault("Fachmarkt"));
