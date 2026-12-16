@@ -311,15 +311,25 @@ public partial class Main
                     Open("");yield return 0;
                 }
                 // Unterseiten des Hofbuchs, der Hilfe und des Spielmenüs über ihre Verweise.
-                foreach(var (window,link) in new[]{("ledger","Hofchronik"),("ledger","Hofkasse"),("ledger","Zeitvergleich"),("ledger","Beetvergleich"),("options","Bloom Intelligence"),("help","Möglichkeiten am Hof")}){
+                foreach(var (window,link) in new[]{("ledger","Hofchronik"),("ledger","Hofkasse"),("ledger","Zeitvergleich"),("ledger","Beetvergleich"),("ledger","Wirkungskette"),
+                    ("options","Bloom Intelligence"),("options","Ton und Musik"),("help","Möglichkeiten am Hof")}){
                     Open(window);yield return 0;yield return 0;
                     if(Ui.HasAction(link)){
                         Hit(link);foreach(int frame in Look())yield return frame;
                         foreach(int frame in Pages())yield return frame;
+                        // Ein geöffneter Vergleich der Tagesplanung mit Alternativen und Bestätigung.
+                        if(link=="Bloom Intelligence"&&Ui.HasAction("Tagesplanung")){
+                            Hit("Tagesplanung");yield return 0;
+                            if(Ui.HasAction("Pflegewege vergleichen")){Hit("Pflegewege vergleichen");foreach(int frame in Look(3))yield return frame;}
+                        }
                         foreach(var back in new[]{"Zum Hofbuch","Tagesbuch","Hofbuch"})if(Ui.HasAction(back)){Hit(back);yield return 0;break;}
                     }
                     Open("");yield return 0;
                 }
+                // Saatgutbank mit ihren vier Reitern.
+                Ui.OpenSeedBank();foreach(int frame in Look())yield return frame;
+                foreach(int frame in Pages())yield return frame;
+                Open("");yield return 0;
                 foreach(var kind in new[]{"hut","well","pump","glass","coop","shed","lamp","stand","kitchen","pond","market"}){
                     if(V.S.Sites.FirstOrDefault(x=>x.Kind==kind&&(x.Owner==0||kind=="market")) is not {} site)continue;
                     Inspect(site.Id,false);foreach(int frame in Look())yield return frame;Open("");yield return 0;
@@ -331,7 +341,10 @@ public partial class Main
                 }
                 Context(V.Market,middle);foreach(int frame in Look())yield return frame;Open("");yield return 0;
                 Meet(V.Player,middle);foreach(int frame in Look())yield return frame;Open("");yield return 0;
-                Hit("Handel");yield return 0;Hit("Fachmarkt");foreach(int frame in Look())yield return frame;Open("");yield return 0;
+                Hit("Handel");yield return 0;Hit("Fachmarkt");foreach(int frame in Look())yield return frame;
+                // Lieferplan als zweite Ansicht des Katalogs.
+                if(Ui.HasAction("Lieferplan")){Hit("Lieferplan");foreach(int frame in Look())yield return frame;}
+                Open("");yield return 0;
             }
         }
         Desk=desk;
