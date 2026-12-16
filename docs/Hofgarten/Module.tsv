@@ -101,7 +101,7 @@ native/Tal/DeviceWindow.cs	Client	BP-081 BP-132	6	–
 native/Tal/EarthChecks.cs	Clienttest	BP-013	1	–
 native/Tal/EarthPanel.cs	Client	BP-013	10	–
 native/Tal/Facade.cs	Client	BP-021	7	–
-native/Tal/FarmAmbience.cs	Client	BP-104	29	–
+native/Tal/FarmAmbience.cs	Client	BP-104	30	–
 native/Tal/FarmAudio.cs	Client	BP-104	18	–
 native/Tal/FarmHud.cs	Client	BP-105 BP-106 BP-130 BP-134	7	–
 native/Tal/FarmMusic.cs	Client	BP-104	24	–
@@ -207,7 +207,7 @@ native/Tal/SketchPanel.cs	Client	BP-140 BP-017	5	–
 native/Tal/SkyLight.cs	Client	BP-103 BP-101	7	–
 native/Tal/Sod.cs	Client	BP-101 BP-046 BP-103	4	–
 native/Tal/SolarCycle.cs	Client	BP-103 BP-101	5	–
-native/Tal/SoundChecks.cs	Clienttest	BP-104	5	–
+native/Tal/SoundChecks.cs	Clienttest	BP-104	6	–
 native/Tal/SoundWindow.cs	Client	BP-104	3	–
 native/Tal/SpecimenPage.cs	Client	BP-106	1	–
 native/Tal/SquareBatch.cs	Client	BP-120	5	–

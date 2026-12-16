@@ -41,8 +41,9 @@ EVIDENCE.update(Einstiegkern='Erster Verkauf im Linux-Kern',Einstiegspiel='Linux
 LOG.update(Kettenkern='Wirkungskette-Linux',Kettenspiel='Wirkungskette-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
 EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
-# Music and soundscape: the full core run and the full client run share their own Linux log.
-LOG.update(Klangkern='Klang-Linux',Klangspiel='Klang-Linux')
+# Music and soundscape: the full core run and the full client run share their own Linux log. It was
+# written anew after the mixer fix. Klang-Linux.txt stays as the record of the earlier code.
+LOG.update(Klangkern='Klangmessung-Linux',Klangspiel='Klangmessung-Linux')
 PROBE_TYPES.update(Klangkern='Kern',Klangspiel='Spiel')
 EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux-Client ohne Bild- und Tonausgabe')
 # Direct actions at objects: catalogue in the core, world menu, markers and the break in the client.

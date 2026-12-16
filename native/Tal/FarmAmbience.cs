@@ -15,6 +15,11 @@ public partial class FarmAudio
 {
     internal const string MusicBus="Musik",NatureBus="Umgebung",WorkBus="Arbeit",SignalBus="Hinweise";
     static readonly string[] placed=["rustle","bees","frogs","shore","pane","drip","barrel","murmur","fan"];
+    /// <summary>
+    /// A placed source is shared between both ears at equal power, 3 dB below a plain player on each side.
+    /// The levels are mixed for the plain case, so a place gets that much back.
+    /// </summary>
+    const float Makeup=3.01f;
     AudioStreamPlayer crickets=null!,thunder=null!,signals=null!;
     readonly Dictionary<string,AudioStreamPlayer3D> places=new();
     readonly Dictionary<string,float> placeLevel=new();
@@ -79,16 +84,21 @@ public partial class FarmAudio
         }
         crickets=Voice("Grillen",NatureBus);thunder=Voice("Donner",NatureBus);signals=Voice("Signal",SignalBus);
         crickets.Stream=bank["crickets"];
+        // The engine dulls a quiet placed source as if it stood far away. At the levels used here a tone of
+        // 2.5 kHz would lose 10 dB and one of 7 kHz 30 dB, and most birdsong with them. Distance is the
+        // business of the hearing model, so a place only gives its sound a direction.
+        AudioStreamPlayer3D Spot(string name,float pan){
+            var emitter=new AudioStreamPlayer3D{Name=name,Bus=NatureBus,VolumeDb=-80,PanningStrength=pan,
+                AttenuationModel=AudioStreamPlayer3D.AttenuationModelEnum.Disabled,
+                AttenuationFilterDb=0,AttenuationFilterCutoffHz=20500};
+            AddChild(emitter);
+            return emitter;
+        }
         foreach(string key in placed){
-            var emitter=new AudioStreamPlayer3D{Name="Ort "+key,Stream=bank[key],Bus=NatureBus,VolumeDb=-80,
-                AttenuationModel=AudioStreamPlayer3D.AttenuationModelEnum.Disabled,PanningStrength=.8f};
-            AddChild(emitter);places[key]=emitter;placeLevel[key]=0;
+            var emitter=places[key]=Spot("Ort "+key,.8f);
+            emitter.Stream=bank[key];placeLevel[key]=0;
         }
-        for(int i=0;i<4;i++){
-            var perch=new AudioStreamPlayer3D{Name="Ruf"+i,Bus=NatureBus,
-                AttenuationModel=AudioStreamPlayer3D.AttenuationModelEnum.Disabled,PanningStrength=.9f};
-            AddChild(perch);perches.Add(perch);
-        }
+        for(int i=0;i<4;i++)perches.Add(Spot("Ruf"+i,.9f));
         BuildMusic();
         ApplyMix();
     }
@@ -129,7 +139,7 @@ public partial class FarmAudio
         level=placeLevel[key]=Mathf.MoveToward(level,target,dt*(target>level?.09f:.14f));
         if(level<=.0004f){if(emitter.Playing)emitter.Stop();return;}
         if(source.Level>0)emitter.Position=new(source.X,ear.Y+1.4f,source.Z);
-        emitter.VolumeDb=Mathf.LinearToDb(level);
+        emitter.VolumeDb=Mathf.LinearToDb(level)+Makeup;
         if(!emitter.Playing)emitter.Play();
     }
 
@@ -161,7 +171,7 @@ public partial class FarmAudio
             perch.Position=new(caller.X+(float)(variation.NextDouble()*6-3),ear.Y+6,caller.Z+(float)(variation.NextDouble()*6-3));
             perch.Stream=bank[caller.Key];
             perch.PitchScale=1+.035f*(float)(variation.NextDouble()*2-1);
-            perch.VolumeDb=Mathf.LinearToDb(level);
+            perch.VolumeDb=Mathf.LinearToDb(level)+Makeup;
             perch.Play();
             perchBusy[free]=length/perch.PitchScale+.2f;perchKey[free]=caller.Key;
             heard[caller.Key]=heard.GetValueOrDefault(caller.Key)+1;
