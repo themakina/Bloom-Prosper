@@ -38,7 +38,7 @@ public partial class Hud
         SupplyKind.Küche=>"jam",SupplyKind.Bauteile=>p.Key=="lamp"?"lamp":"build",
         SupplyKind.Großpackungen=>Valley.SeedOf(p.Key),SupplyKind.Werkzeuge=>"hoe",>=SupplyKind.Obstbäume=>"sprout",_=>p.Key
     };
-    // BP-065.20 · The gold tag of a reduced article. Its text carries the reduction, colour alone does not.
+    // BP-065.21 · The gold tag of a reduced article. Its text carries the reduction, colour alone does not.
     readonly List<string> offerPills=[];
     internal IReadOnlyList<string> OfferPills=>offerPills;
     void OfferPill(string text,float x,float y,float w){
@@ -159,7 +159,7 @@ public partial class Hud
             V.DayName(day.Key)+": "+string.Join(", ",day.Take(3).Select(a=>$"{a.Load.Units} × {Valley.RangeGoods[a.Load.Key].Name}"))+(day.Count()>3?" …":"")).ToArray();
         return loads.Length==0?"Nichts unterwegs. Der Händler bestellt jede Nacht nach, was in den Regalen fehlt.":string.Join("     ·     ",loads);
     }
-    // BP-065.20 · Today's offers and what starts tomorrow, in one sentence each.
+    // BP-065.21 · Today's offers and what starts tomorrow, in one sentence each.
     internal string SupplyBoardOffers(){
         var lines=V.BargainBoard().ToArray();
         return lines.Length==0?"Heute kein Angebot. Angebotstage stehen hier einen Tag vorher, das Postfach meldet den ersten Tag.":string.Join("     ·     ",lines);

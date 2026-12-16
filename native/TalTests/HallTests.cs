@@ -673,7 +673,7 @@ static class HallTests
               s.SupplyBoard().Single(r=>r.Supplier.Key=="bau").Status=="liefert in 2 Tagen","Lieferung am Morgen nach dem Engpass");
         Console.WriteLine($"OK LIEFERKETTE · {Valley.Suppliers.Length} Lieferanten · Saat über Nacht, Gläser nach 2 und Bäume nach 3 Tagen, Schnee hält einen Tag auf, Engpass im Sommer von Tag {hole.From} bis {hole.Until} mit Ankündigung, Zahlung bei Lieferung, jeder Morgen geladen");
     }
-    // BP-065.20 · Offer days of the suppliers and the clearance before a plant range leaves the shelves.
+    // BP-065.21 · Offer days of the suppliers and the clearance before a plant range leaves the shelves.
     static void Offers(){
         static int Season(Valley w,int day)=>(w.F.Calendar+day-w.F.Day)/w.F.Options.Length%4;
         SupplyKind[] leavingInSummer=[SupplyKind.Gehölze,SupplyKind.Sträucher],leavingInWinter=[SupplyKind.Kräuter,SupplyKind.Blütenstauden,SupplyKind.Kübelpflanzen];

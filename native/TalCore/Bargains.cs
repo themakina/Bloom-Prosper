@@ -1,7 +1,7 @@
 using Bloom;
 namespace Tal;
 
-// BP-065.20 · Suppliers hold offer days, and the nurseries clear seasonal plants before their range
+// BP-065.21 · Suppliers hold offer days, and the nurseries clear seasonal plants before their range
 // leaves the shelves. Offers follow from the world seed and the calendar alone, nothing is stored.
 // A reduced price is the list price less one of a few fixed steps, so a receipt paid on an offer day
 // stays valid after the offer has ended. Offer days begin in the second week of a farm, a clearance
