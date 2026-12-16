@@ -37,6 +37,14 @@ EVIDENCE.update(Chronikkern='Hofchronik im Linux-Kern',Chronikspiel='Linux-Clien
 LOG.update(Einstiegkern='Einstieg-Linux',Einstiegspiel='Einstieg-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
 EVIDENCE.update(Einstiegkern='Erster Verkauf im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
+# Cause-effect chain drought: the complete core and client runs share their own Linux log.
+LOG.update(Kettenkern='Wirkungskette-Linux',Kettenspiel='Wirkungskette-Linux')
+PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
+EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# Music and soundscape: the full core run and the full client run share their own Linux log.
+LOG.update(Klangkern='Klang-Linux',Klangspiel='Klang-Linux')
+PROBE_TYPES.update(Klangkern='Kern',Klangspiel='Spiel')
+EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux-Client ohne Bild- und Tonausgabe')
 # Direct actions at objects: catalogue in the core, world menu, markers and the break in the client.
 LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
@@ -72,6 +80,10 @@ def rows(text):
         if line.strip() and not line.startswith('#'):
             yield line.split('|')
 
+LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
+PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel')
+EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
+
 def proof_map(root, text, strict=False):
     result={}
     for code,src,test,kind,marker,method in rows(text):
@@ -92,7 +104,9 @@ def proof_map(root, text, strict=False):
         if kind!='Code':
             rel=REPORT+LOG[kind]+'.txt'
             if 'baseline' in STAND and kind != 'Register':
-                run = STAND if LOG[kind]+'.txt' in STAND['supplement'] else BASELINE
+                run = next((batch for batch in (STAND, *STAND.get('archives', []))
+                            if LOG[kind]+'.txt' in batch['supplement']), BASELINE)
+                run = run.get('parallel', {}).get(LOG[kind]+'.txt', run)
                 record['results'] = run['results']
                 record['proof'] += ' · ' + run['code'][:12]
             path=root/rel

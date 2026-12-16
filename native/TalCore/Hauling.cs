@@ -7,7 +7,7 @@ public sealed partial class Valley
     public const decimal BarrowPrice=135;
     public bool HasBarrow=>S.Barrow;
     public const int HandLimit=6, BasketLimit=14, BarrowLimit=24;
-    public int TransportLimit(bool staff)=>!staff&&HasBarrow?BarrowLimit:F.Up["bag"]==0?HandLimit:BasketLimit;
+    public int TransportLimit(bool staff)=>!staff&&HasBarrow&&WheelHolder==null?BarrowLimit:F.Up["bag"]==0?HandLimit:BasketLimit;
     public int LoadLimit=>TransportLimit(false);
     public bool Carried(int lotId)=>S.Payload?.Contains(lotId)==true;
     // Each entry identifies one unit of a lot. At most 24 entries are needed per load.

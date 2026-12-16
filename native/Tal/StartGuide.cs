@@ -31,7 +31,9 @@ public partial class Hud
     internal bool PointerHidden=>!Unmarked&&aimHidden;
     // Nachtansicht, Wegweiser und Produktblatt zeichnen keine Ziele.
     bool Unmarked=>V.Resting||Explaining||sheet!=null;
-    internal bool Guided=>V.HelpState.Course is "start" or "grow"&&V.Lesson!=null;
+    // Der Zeiger führt durch beide Lernwege des Einstiegs: bis zum ersten Verkauf und weiter zum laufenden Hof.
+    internal bool FirstSaleGuided=>V.HelpState.Course=="start"&&V.Lesson!=null;
+    internal bool StartGuided=>FirstSaleGuided||V.HelpState.Course=="grow"&&V.Lesson!=null;
     internal bool Celebrating=>(firstSale>0||settled)&&App.Panel==""&&App.Tool=="look"&&App.WakeTime<=0&&flyout=="";
     // Ohne Lernweg bleibt der nächste Schritt sichtbar, bis der Hof läuft.
     bool Coached{
@@ -80,7 +82,7 @@ public partial class Hud
     // Das Ziel folgt dem Spielstand und dem, was gerade geöffnet ist. Es wird nichts gemerkt.
     Aim ResolveAim(){
         aimStep=null;
-        if(!Guided||App.MustChoose||App.Field.Visible||App.Photo||V.Resting)return default;
+        if(!StartGuided||App.MustChoose||App.Field.Visible||App.Photo||V.Resting)return default;
         var step=aimStep=V.NextStep();
         string panel=App.Panel,tool=App.Tool;
         switch(step.Stage){
@@ -154,7 +156,7 @@ public partial class Hud
 
     // Zeile über der Werkzeugleiste. Liefert true, wenn sie die allgemeinen Tipps ersetzt.
     bool StartTip(){
-        bool guided=Guided;
+        bool guided=StartGuided;
         if(!guided&&!Coached||App.MustChoose||App.Draft!=null||App.Drag!=null)return false;
         // Auf dem leeren Hof stellt die Willkommenskarte dieselbe Frage.
         if(WelcomeDue)return true;
@@ -193,7 +195,7 @@ public partial class Hud
     string GoalLine()=>string.Join("   ·   ",V.GrowthGoals().Select(g=>g.Met?"✓ "+g.Short.ToUpperInvariant():$"{g.Short.ToUpperInvariant()} {g.Have}/{g.Need}"));
     void NextLine(StartStep step,string? action=null,Action? run=null,string control="Nächster Schritt"){
         var h=V.HelpState;
-        bool guided=Guided;
+        bool guided=StartGuided;
         string chapter=Chapter;
         bool offer=!guided&&h.Course!=chapter&&h.Steps.GetValueOrDefault(chapter)<Valley.Courses[chapter].Steps.Length;
         float width=guided?520:offer?369:469;

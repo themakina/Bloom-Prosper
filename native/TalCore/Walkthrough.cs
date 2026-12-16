@@ -196,7 +196,13 @@ public sealed partial class Valley
         ["dusk"]=new("Frische und Kosten",
             AfterAction("cool","Öffne die Kühltechnik und prüfe die Lagerorte.","view_cold"),
             AfterAction("night","Vergleiche Verlust und Kosten für heute Nacht.","view_night"),
-            AfterAction("history","Öffne den Zeitvergleich im Hofbuch.","view_history"))
+            AfterAction("history","Öffne den Zeitvergleich im Hofbuch.","view_history")),
+        ["breed"]=new("Eine eigene Sorte züchten",
+            new("seed","Lass reife Erbsen oder Bohnen zwei Nächte stehen und nimm die Saat.",v=>v.BreedingRecord().Lines>0),
+            new("breeding","Wähle in der Saatgutbank eine eigene Linie für die Aussaat.",v=>v.SeedLines().Any(l=>l.Sown>0||v.ChosenSeed(l.Crop)==l.Id)),
+            new("sow","Säe die gewählte Linie auf ein freies Beet.",v=>v.SeedLines().Any(l=>l.Sown>0)),
+            new("breeding","Bestäube am Blühtag ein Mutterbeet mit dem Pollen einer zweiten Linie.",v=>v.BreedingRecord().Crosses>0),
+            new("breeding","Lies aus, bis eine Linie 80 % Stabilität hat, und gib ihr einen Namen.",v=>v.BreedingRecord().Named>0))
     };
     bool Harvested()=>InHand>0||S.Lots.Count>0||Selling||Increased("start");
     bool OwnsPack(bool glass)=>(glass?Library.Packaging:Library.Varieties).Keys.Any(k=>InStore(k)>0);

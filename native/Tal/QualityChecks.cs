@@ -44,6 +44,7 @@ public partial class Main
         foreach(var frame in InspectionChecks())yield return frame;
         foreach(var frame in JourneyChecks())yield return frame;
         foreach(var frame in MixtureChecks())yield return frame;
+        foreach(var frame in WellDeliveryChecks())yield return frame;
         foreach(var frame in FieldChecks())yield return frame;
         foreach(var frame in ShopChecks())yield return frame;
         foreach(var frame in HallChecks())yield return frame;
@@ -94,6 +95,35 @@ public partial class Main
         GD.Print("OK VERSUCHSKARTE · zwei 3D-Schilder → Doppelansicht → Inspektor → eine Marke nach Laden → keine nach der Ernte");
         GD.Print("OK BEETVERGLEICH · Einstieg ohne Beete → Aussaat → Versuchsfrage → Beet B → erste Ernte → Laden → zweite Ernte → Kostenvergleich → zwei Chargen, 32,00 €");
     }
+    IEnumerable<int> WellDeliveryChecks(){
+        phase="Wasserlieferung";
+        var farm=Valley.Create(263);
+        farm.F.Money=200;
+        Must(farm.SetDryRule(3).Ok,"Trockenstufe");
+        for(int i=0;i<9;i++){
+            farm.F.Forecast="sun";
+            Must(farm.Finish().Ok,"Tagesabschluss");
+        }
+        LoadWorld(farm);yield return 0;
+        Hit("Info 2");yield return 0;
+        Hit("Wasserlieferung");yield return 0;
+        var before=ValleyStore.Encode(V);
+        decimal cash=V.F.Money,well=V.S.Water.Well;
+        TypeAmount("well.delivery","2,5");yield return 0;
+        Must(!Ui.HasAction("Lieferung prüfen"),"Nur ganze Lieferliter");
+        TypeAmount("well.delivery","2");yield return 0;
+        Hit("Lieferung prüfen");yield return 0;
+        Hit("Lieferung abbrechen");yield return 0;
+        Must(before.SequenceEqual(ValleyStore.Encode(V)),"Absage verändert Hof");
+        Hit("Lieferung prüfen");yield return 0;
+        Hit("Lieferung bestätigen");yield return 0;
+        Must(V.S.Water.Well==well+2&&V.F.Money==cash-.90m&&V.S.Dry!.Bought==2,"Lieferung einmalig gebucht");
+        Hit("Zum Wasserbuch");yield return 0;
+        Must(Ui.HasAction("Wasserbilanz beginnen"),"Bilanz bleibt freiwillig");
+        Open("");yield return 0;
+        GD.Print("OK BRUNNENLIEFERUNG · Info am Brunnen, Dezimalgrenze, Prüfung, Abbruch, 2 l für 0,90 €, Rückkehr ohne Aktivierung der Wasserbilanz");
+    }
+
     IEnumerable<int> MixtureChecks(){
         phase="Wasserbuch";
         LoadWorld(Valley.Create(263));yield return 0;
@@ -178,7 +208,9 @@ public partial class Main
         Must(Panel=="build"&&Plan=="shed"&&V.F.Money==32&&V.S.Sites.All(t=>t.Kind!="shed"),"Schuppen planen ohne Kapital");
         Hit("Mehr");yield return 0;Hit("Möglichkeiten");yield return 0;
         Choose("journey.filter",4);yield return 0;
-        Must(Ui.HasAction("Ziel tractor")&&!Ui.HasAction("Ziel garden"),"Studien von Freischaltungen getrennt");
+        Must(Ui.HasAction("Möglichkeit tractor")&&!Ui.HasAction("Möglichkeit garden"),"Studien von Freischaltungen getrennt");
+        Hit("Möglichkeit tractor");yield return 0;
+        Must(Ui.HasAction("Ziel tractor"),"Studie im gefilterten Verzeichnis öffnen");
         Hit("Hinweise anpassen");yield return 0;Ui.Widget<CheckButton>("post.Supply").ButtonPressed=false;
         Ui.Widget<CheckButton>("post.chime").ButtonPressed=false;yield return 0;
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;

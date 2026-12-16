@@ -4,8 +4,8 @@
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
-| Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) |
-| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
+| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -47,6 +47,15 @@ Unter den Messwerten steht der Wind in 0,5 m, 2 m und 6 m Höhe über dem gewäh
 
 ## Pflanzen und Wasser
 
+**In Entwicklung** · In der **Saatgutbank** unter **Saatgut** vergleichst du Erbsen und Buschbohnen. Öffne **Merkmale**, **Stammbaum** oder **Zuchthistorie**. Für eigene Saat lässt du reife Hülsen zwei Nächte stehen und gewinnst Saat statt einer Frischernte. Unter **Kreuzen** wählst du zwei passende blühende Bestände derselben Art. Mit **Aussaat** kommst du zur Saatliste zurück.
+
+**In Entwicklung · Wasser in trockenen Wochen**
+Im **Hofbuch → Wirkungskette** siehst du, wie fehlender Niederschlag über Grundwasser und Ernte bis zu den Marktpreisen wirkt. Wähle eine Menge und **Prüfen**. Erst wenn du den angezeigten Preis bestätigst, kommt das Wasser. **Abbrechen** bringt dich zur Wirkungskette zurück.
+
+Für eine genaue Literzahl öffne den Brunnen und wähle **Wasserlieferung**. Die Differenz zwischen 72 Litern und der tatsächlichen Morgenfüllung bestimmt das Tageskontingent. Zeigt die Anzeige morgens 64 Liter, kannst du insgesamt acht Liter bestellen. Auch wenn du danach die Gießkanne füllst, bleiben es acht.
+
+Wähle ganze Liter und drücke **Lieferung prüfen**. Du siehst Preis, Füllstand nach der Lieferung und Restkasse. **Abbrechen** ist kostenlos. Erst die Bestellung füllt den Brunnen auf. Bei aktivierter Wasserbilanz erfasst die nächste Entnahme das Wasser wie gewohnt. Eine Änderung der Trockenstufe beeinflusst die Brunnenfüllung ab dem nächsten Morgen.
+
 ### Welche Pflanzdichte passt zum Beet?
 
 Im Menü **Saatgut** unter den Arten steht die Auswahl **Weit**, **Normal** oder **Eng**. Sie betrifft neue Aufträge. Ein größeres Raster beim Beetbau verändert nur die freien Wege zwischen Beeten. Das Saatmuster im Beet verändert dagegen Verbrauch, Arbeitsdauer, Güte und Ertrag. Bei zu wenig Saat kannst du die Dichte zurücknehmen oder im Handel nachkaufen. Im Zonenwerkzeug gilt dieselbe Dichte. Im Beetinspektor erkennst du, wenn der Nährstoffvorrat für enge Reihen knapp wird.
@@ -62,6 +71,46 @@ Mit **Wasser** prüfst du die Bodenreserve der Wiese und deiner Beete. Im Freila
 Im **Wasserbuch** kannst du Gießwasser mischen und prüfen. Unter **Hofbuch → Beetvergleich** vergleichst du Ernte und anteilige Kosten zweier Beete derselben Kultur. [So untersuchst du hängende Blätter](../../WEITENTAL.md#hängende-blätter-untersuchen).
 
 Auf dem Entwicklungsstand 0.2.0.31 findest du **Rasen mähen** unter **Mehr**. Mit **L** kannst du die Aktion auch in 0.2.0.30 suchen. Klicke für einen Quadratmeter oder ziehe mit gedrückter Taste ein Rechteck auf. Die Vorschau zählt nur freie eigene Wiese mit hohem Gras. Die Figur mäht in Bahnen mit bis zu neun Quadratmetern pro Halt. Nach einem Stopp bleiben fertige Abschnitte kurz. Das Schnittgut bleibt als Mulch liegen. Lässt du einen Streifen mit Blüten neben den Beeten stehen, hilft das der Bestäubung. Nach der Ernte kannst du am Apfelbaum einen Rückschnitt beauftragen. Der Baum braucht sechs Tage für den neuen Austrieb.
+
+## Was tun, wenn es lange nicht regnet?
+
+**In Entwicklung auf main.** Das Spiel zählt die Tage ohne Regen und Schnee. Ab dem vierten Tag meldet die Hofpost **trockene Tage**, ab dem siebten eine **Trockenperiode**, ab dem zwölften eine **Dürre**. Der Talbote nennt die Lage in seiner ersten Zeile. Der nächste Regen oder Schnee beendet die Zählung.
+
+Öffne **Hofbuch → Wirkungskette**. Zwölf Felder zeigen in fester Reihenfolge, was die Trockenheit heute bewirkt. Jedes Feld nennt den heutigen Wert und eine Einstufung von **ruhig** bis **stark**. Klicke ein Feld an. Daneben stehen die Ursache und ein Rat. Die Schaltfläche darunter führt an die passende Stelle im Spiel, zum Beispiel zum durstigsten Beet oder zu den Haushalten.
+
+1. **Trockenperiode** · Die Tage ohne Niederschlag werden gezählt.
+2. **Wasservorrat** · Das Grundwasser sinkt. Der Brunnen füllt sich am Morgen auf weniger als 72 Liter.
+3. **Verdunstung** · Beete im Freiland verlieren mehr Wasser. Flach wurzelnde Kulturen wie Radieschen und Kopfsalat trifft es doppelt so stark wie tiefer wurzelnde.
+4. **Bewässerungskosten** · Fehlendes Wasser kannst du liefern lassen. Der Liter kostet 0,30 €, in der Trockenperiode 0,45 € und in der Dürre 0,60 €.
+5. **Pflanzenstress** · Bleibt ein Beet über Nacht zu trocken, wächst die Pflanze an diesem Tag nicht. Das Spiel zählt diese Nächte je Beet.
+6. **Erntequalität** · Nach mehreren solchen Nächten sinkt die Güte um eine Klasse.
+7. **Erntemenge** · Bei anhaltendem Stress fehlen Stücke. Ein Stück bleibt immer.
+8. **Marktangebot** · Ab der Trockenperiode ernten auch die anderen Höfe im Tal weniger.
+9. **Marktpreise** · Knappe Ware wird teurer, flach wurzelndes Gemüse am stärksten.
+10. **Kundenzufriedenheit** · Die Haushalte fragen mehr nach. Wer nichts bekommt, wartet auf Ware.
+11. **Rentabilität** · Das Fenster vergleicht dein Tagesergebnis während der Trockenheit mit der Woche davor.
+12. **Geschäftsbeziehungen** · Haushalte, die du in der Knappheit belieferst, bieten dir danach bis zu 10 % mehr. Daneben steht die Stufe aus dem [Kundenbuch der Hofchronik](#hofchronik-ansehen-und-stammkunden), zum Beispiel „Stammkunde +4 %“. Beide Aufschläge gelten nebeneinander.
+
+So kommst du gut durch eine Trockenperiode:
+
+- **Früh hinsehen.** Die Hofpost meldet sich am vierten, siebten und zwölften Tag. Der Hinweis öffnet die Wirkungskette beim wichtigsten Glied.
+- **Wasser einteilen.** Reicht der Brunnen nicht für alle Beete, gieße zuerst die Kulturen mit dem höchsten Erlös. Ein Beet unter Glas verliert kein zusätzliches Wasser.
+- **Wasser liefern lassen.** Stelle im Fenster mit **−** und **+** die Liter ein und wähle **Prüfen**. Erst wenn du den Preis bestätigst, kommt die Lieferung. Lieferbar ist nur die Menge, die dem Brunnen heute gegenüber einem normalen Tag fehlt. Den Betrag findest du in der Hofkasse unter „Wasserlieferung“.
+- **Regen sammeln.** Eine Regenstation fängt an jedem Regentag 24 Liter auf. Ihr Tank ist vom Brunnen unabhängig.
+- **Knappheit nutzen.** Wer in der Trockenperiode ernten kann, verkauft zu höheren Preisen. Haushalte, die du jetzt belieferst, vertrauen dir danach mehr und bieten höhere Preise.
+
+Nach dem ersten Regen erholt sich das Grundwasser mit jedem weiteren Regentag, bei Schnee halb so schnell. Das Angebot im Tal braucht ebenfalls einige Tage. Unten im Fenster steht danach, wie lange die letzte Trockenperiode gedauert hat, wie tief der Brunnen gesunken ist und was sie dich gekostet oder eingebracht hat.
+
+**Wie stark sollen die Folgen sein?** Wähle unten im Fenster oder unter **Karte → Vegetation → Spielregeln → Trockenperioden** eine Stufe. Sie gilt sofort.
+
+| Stufe | Wirkung |
+| --- | --- |
+| Aus | Die Tage werden gezählt, haben aber keine Folgen. |
+| Leicht | Voreinstellung, auch für ältere Spielstände. Milde Folgen. Kein Haushalt verliert Vertrauen. |
+| Mittel | Deutliche Folgen. Haushalte, die in der Knappheit leer ausgehen, werden zurückhaltender. |
+| Stark | Harte Folgen für Brunnen, Ernte und Vertrauen. |
+
+Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** auf der Seite **Spielregeln** setzen diese Regel mit: auf Aus, Leicht und Mittel. Mit **F1** im Fenster öffnest du die passende Hilfe.
 
 ## Obstwiese und Einkochküche
 
@@ -155,6 +204,8 @@ Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kosten
 
 **Wer kauft noch im Fachmarkt?** · Auch die Haushalte im Dorf kaufen Saat, Gartenbedarf und Pflanzen. Gegen 10:30 und 16:00 Uhr macht sich jemand auf den Weg. Du siehst die Person durch die Halle gehen, am Regal zugreifen und die Packung im Korb zur Kasse tragen. Ein Klick auf den Dorfmarkt zeigt bei jedem Haushalt, wo er gerade ist, zum Beispiel „Zum Regal im Fachmarkt“ oder „An der Kasse“. Mit **Folgen** geht die Kamera mit.
 
+Vereinbarst du in diesem Moment eine Übergabe am Stand oder an der Haustür, verlässt der Haushalt die Schlange. Seine unbezahlten Packungen sind sofort wieder im Regal verfügbar. Das gilt auch, wenn du direkt nach der Zusage speicherst.
+
 Ist nur noch eine Packung da, bekommt sie, wer zuerst am Regal ist. Warst du gerade auf dem Weg dorthin, meldet das Spiel, wer schneller war, und dein Rundgang geht ohne diesen Artikel weiter. Was schon in deinem Wagen liegt, nimmt dir niemand weg. Die Haushalte bezahlen an der Kasse aus ihrem Einkaufsetat und behalten 80 € für Lebensmittel zurück. Ein Verkauf an deinem Hof geht vor. Am nächsten Morgen füllt der Lieferant die Regale wieder auf. *(In Entwicklung auf main.)*
 
 **Was tun, wenn die Kasse besetzt ist?** · Der Fachmarkt hat eine Kasse. Steht dort schon jemand, stellt sich deine Figur an den gelben Bodenmarken hinten an und rückt von selbst auf. Das Kassenfenster und die Arbeitsleiste zeigen deinen Platz, zum Beispiel „Platz 2 in der Schlange“. Mit **Schlange verlassen** gibst du den Platz frei. Deine Ware bleibt im Wagen.
@@ -203,6 +254,8 @@ In einem neuen Spielstand ist der Dorfplatz gepflastert und bepflanzt. Ältere S
 
 Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurückhalten. [Am eigenen Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
 
+**Nach Ärger wieder ins Gespräch kommen** · Brichst du eine zugesagte Lieferung ab, sinkt das Vertrauen dieses Haushalts. Unter **Esc → Bloom Intelligence → Gespräche** siehst du den Stand und kannst einmal am Tag **Um Aussprache bitten**. Der Haushalt nimmt an, verlangt zuerst eine verlässliche Lieferung oder vertagt auf morgen. Verlangt er einen Beweis, zählt deine nächste pünktliche Übergabe doppelt. Eine Aussprache kostet weder Geld noch Ware. *(In Entwicklung auf main.)*
+
 ## Einen Ausbau bezahlen
 
 **Aushilfe einplanen** · Im Handel kostet **Mira buchen** für heute **18 €**. Mira übernimmt bis zu vier Wege und nutzt den Korb. Vergleiche den Erlös mit dem Schichtlohn. Bei nur einer kleinen Lieferung kannst du selbst fahren und das Geld für den nächsten Bau zurücklegen.
@@ -235,6 +288,14 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 Öffne **Esc → Bloom Intelligence → Tagesplanung**. Wähle eine Pflegerunde oder ein Ziel für das Dorf. Die Bewohner kehren nachts heim. Eine laufende Abholung hat Vorrang. Mit **Bloom Dynamics → Täglich automatisch** wählt die Simulation bei Mitternacht ein neues Tagesziel.
 
+**Sechs Entscheidungen für den Tag** · Die Tagesplanung bietet dir **Dorfleben planen**, **Pflegewege vergleichen**, **Verkaufstour planen**, **Beetprognose prüfen**, **Pflanzensprechstunde** und **Hofrat fragen** an. Du siehst jeweils den Vorschlag des Spiels und die Alternativen mit Erlös, Weg und Zeit. Mit **Wählen** nimmst du eine andere Alternative. Gearbeitet wird erst, wenn du bestätigst, zum Beispiel mit **Tour starten** oder **Gießrunde starten**. Steht bei einer Behandlung **derzeit nicht möglich**, nennt die Zeile den Grund. *(In Entwicklung auf main.)*
+
+**Was passiert heute Nacht mit den Beeten?** · **Beetprognose prüfen** zeigt, welche Beete bis morgen früh unter ihrem Wasserbedarf bleiben. Solche Beete wachsen in der Nacht nicht. Zieht Regen auf, kannst du Wasser sparen oder reife Beete vorher ernten. Auch Nichtstun nennt seinen Preis, etwa **3 Beete wachsen heute Nacht nicht**. *(In Entwicklung auf main.)*
+
+**Was tut das Tal von selbst?** · Wähle unter **Bereiche** bei **Bloom Economy** und **Bloom World** den Modus **Täglich automatisch**. Dann fragt das Dorf jeden Morgen eine Ware besonders nach, und drei Nachbarbetriebe bauen eigene Kulturen an. Für die gefragte Ware bieten Haushalte am Hofstand etwas mehr. Du erkennst sie am Hinweis **heute gefragt**. Liefert ein Nachbarbetrieb an den Regionalmarkt, gibt der Preis dieser Ware kurz nach. Der Talbote kündigt die Lieferung am Vortag an. Der Reiter **Talgeschehen** zeigt die gefragte Ware, die Kulturen der Nachbarn und die letzten Entscheidungen mit ihrer Quelle. *(In Entwicklung auf main.)*
+
+**Was merkt sich der Hof?** · Entscheidest du dich in der Tagesplanung dreimal überwiegend gleich, etwa für die schnellste Rückkehr, schlägt das Spiel diese Art künftig zuerst vor. Ablaufende Ware geht trotzdem vor. Unter **Talgeschehen → Gewohnheiten des Hofes** löschst du eine Gewohnheit mit **Vergessen**. Gemerkt wird nur die Art der Wahl, kein Betrag und keine Person. *(In Entwicklung auf main.)*
+
 **J → Der Talbote** öffnet aktuelle Meldungen über Markt, Wetter und gegebenenfalls die Ernte. Der Hofrat führt zu einem passenden Beet, zum Vorrat oder zur Planung. Er führt keine Arbeiten eigenständig aus. Das erste Marktblatt erscheint nach dem ersten Tageswechsel.
 
 **Ausruhen** öffnet die Weckzeit. Wähle **Heute** oder **Morgen** und stelle den Regler auf die gewünschte Uhrzeit. Mit − und + stellst du fünf Minuten genauer ein. Lass die Figur erst ihre Arbeit beenden. Im Haus läuft die Zeit schneller. Die Leertaste pausiert, **Esc** beendet die Ruhe vorzeitig. Ein Nickerchen am selben Tag bringt Erholung. Wachstum, Wetter und Verderb hängen vom Kalender ab. Essen kostet einen eigenen Vorrat oder 3 €, Trinken einen Liter Brunnenwasser.
@@ -250,6 +311,30 @@ Im Spiel ist der lokale Dienst anfangs aus. Nach dem Start des Servers die Kennu
 Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. Ein selbst gewählter Dienst muss vertrauenswürdig sein. Bei hohen Antwortzeiten kannst du klassisch fortfahren.
 
 [Zurück zur Tagesplanung](#den-tag-planen) · [Am Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
+
+## Ton und Musik
+
+**In Entwicklung** auf main
+
+Öffne **Menü → Ton und Musik** oder suche mit **Strg + F** nach „Lautstärke“. Das Tal steht still, solange das Fenster offen ist. Deshalb spielt jeder Regler beim Verstellen ein kurzes Beispiel.
+
+| Regler | Was du damit lauter oder leiser stellst |
+| --- | --- |
+| **Gesamt** | Alle Geräusche und die Musik zusammen |
+| **Musik** | Die Stücke zur Jahreszeit |
+| **Umgebung** | Wind, Regen, Donner, Tiere und Wasser |
+| **Arbeit** | Schritte, Werkzeuge und Handgriffe |
+| **Hinweise** | Klicks, Münzen und Meldungen |
+
+Der Schalter **Musik** stellt nur die Stücke ab, die Geräusche des Tals bleiben. **Ton** schaltet alles stumm. **Standardwerte** bringt alle Regler auf die Abmischung des Spiels zurück. Deine Auswahl gilt für alle Höfe auf diesem PC.
+
+**Wann spielt Musik?** · Kurz nach dem Start und nach dem Aufstehen beginnt ein Stück. Danach bleibt es ein bis zwei Minuten still, bevor das nächste folgt. An hellen Tagen hörst du das Tagesstück der Jahreszeit, am Abend sowie bei Regen, Nebel und Schnee das ruhigere. Unten im Fenster steht, welches Stück gerade läuft. Liegt das Spielfenster im Hintergrund, hält die Musik an und setzt später an derselben Stelle fort.
+
+**Was sagt dir der Ton?** · Bewege die Kamera, denn du hörst die Umgebung dort, wo du hinsiehst. Summen an einem Beet heißt, dass dort gerade Blüten offen sind. Plätschert es an der Regenstation, läuft bei Regen Wasser in die Tonne. Bleibt sie trotz Regen still, ist der Regenzulauf geschlossen. Donner gibt es nur bei Regen mit stürmischen Böen. Eine Münze bestätigt eine Einnahme. Zwei kurze, tiefe Töne bedeuten, dass eine Aktion abgelehnt wurde. Den Grund liest du in der Meldung.
+
+Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpassen** mit **Hinweiston** für den aktuellen Hof ab. Unter **F4** stellt **Hinweistöne stumm** Meldungstöne und Münzen ab. Natur und Arbeit bleiben hörbar.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
 ## Bedienung und Kamera
 

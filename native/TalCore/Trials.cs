@@ -25,7 +25,7 @@ public sealed class TrialRow
             Untraced<0||Untraced>Water||Salt<0||Salt>Water*1.1m)return false;
         int last=ended==0?farm.Day:ended;
         if(Harvest is {} h)return h.Day>=start&&h.Day<=last&&Nights==h.Day-start&&h.Grade is >=0 and <=2&&
-            h.Exposure is >=0 and <=2&&h.Units>0&&h.Units<=Planting.For(Valley.Content.Goods[key],Density).Yield&&h.Lot>Id&&h.Lot<farm.Next;
+            h.Exposure is >=0 and <=2&&h.Units>0&&h.Units<=Planting.For(Valley.Content.Goods[key],Density).Yield+Valley.YieldRoom(key)&&h.Lot>Id&&h.Lot<farm.Next;
         return Nights==last-start&&(ended>0||farm.Find(Id) is {} t&&t.Crop==key&&t.Density==Density&&t.Round==Round&&t.Age>=Age);
     }
 }

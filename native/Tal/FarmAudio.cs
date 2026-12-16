@@ -15,7 +15,7 @@ public partial class FarmAudio : Node
     internal int HeardSteps { get; private set; }
     Valley? last;
     bool audible;
-    float breeze, shower, nextBird, stepDelay, nextCluck;
+    float breeze, shower, stepDelay, nextCluck;
     int foot;
     double phase;
     string action="";
@@ -46,6 +46,7 @@ public partial class FarmAudio : Node
         }
         wind.Stream=bank["wind"];
         rain.Stream=bank["rain"];
+        BuildScape();
     }
 
     // Stop loops before the window and mixer disappear. The mixer retains
@@ -54,6 +55,7 @@ public partial class FarmAudio : Node
     {
         if(bank.Count==0)return;
         audible=false;
+        ShutdownScape();
         foreach(var voice in new[]{wind,rain,birds,steps,tools,buttons,poultry})
         {
             voice.Stop();
@@ -68,6 +70,7 @@ public partial class FarmAudio : Node
     void Sound(AudioStreamPlayer voice,string key,float level,float spread=.07f)
     {
         voice.Stream=bank[key];
+        heard[key]=heard.GetValueOrDefault(key)+1;
         voice.PitchScale=1+spread*(float)(variation.NextDouble()*2-1);
         voice.VolumeDb=Mathf.LinearToDb(level);
         voice.Play();
@@ -76,6 +79,8 @@ public partial class FarmAudio : Node
     public void Delivery(){if(audible)Sound(tools,"glass",.12f);}
     public void Morning(){
         if(audible)Sound(buttons,"wake",.105f,0);
+        // The day's first piece follows the morning chime.
+        pause=Math.Min(pause,5);
     }
     public void Click()
     {
@@ -90,8 +95,6 @@ public partial class FarmAudio : Node
         if(!voice.Playing)voice.Play();
     }
 
-    static string Footing(Valley v,Agent a)=>v.Hall.Contains(a.At)?"paving":v.Map.Speed(a.Next??a.At) switch{
-        >2.45=>"paving",>1.5=>"gravel",_=>"grass"};
     void StreetSounds(Valley v,float dt,bool frozen){
         for(int id=2;id<=5;id++){
             var emitter=neighbours[id-2];
@@ -102,7 +105,7 @@ public partial class FarmAudio : Node
                 if(emitter.Playing)emitter.Stop();
             }else if(now!=stride[id]&&wait[id]<=0){
                 emitter.Position=new Vector3((float)who.X,(float)v.Elevation(who.X,who.Z)+.08f,(float)who.Z);
-                emitter.Stream=bank[Footing(v,who)];
+                emitter.Stream=bank[Soundscape.Footing(v,who)];
                 emitter.PitchScale=.924f+id*.028f+(now%2)*.037f;
                 emitter.Play();HeardSteps++;wait[id]=.158f;
             }
@@ -114,10 +117,12 @@ public partial class FarmAudio : Node
     {
         if(bank.Count==0)return;
         var a=v.Player;
+        UpdateMusic(v,dt,enabled);
         if(!enabled || last!=v)
         {
             if(audible)
             {
+                SilenceScape();
                 foreach(var step in neighbours)step.Stop();
                 wind.Stop();rain.Stop();steps.Stop();tools.Stop();birds.Stop();buttons.Stop();poultry.Stop();
             }
@@ -128,7 +133,7 @@ public partial class FarmAudio : Node
         if(!audible)
         {
             audible=true; breeze=shower=stepDelay=0;
-            nextBird=5+(float)variation.NextDouble()*11;
+            nextCall=3+(float)variation.NextDouble()*5;purseKnown=false;scape=null;
             nextCluck=1.6f;
             for(int id=2;id<=5;id++){stride[id]=(int)Math.Floor(v.S.People[id].Metres/.64);wait[id]=0;}
             foot=(int)Math.Floor(a.Metres/.64);
@@ -137,12 +142,14 @@ public partial class FarmAudio : Node
         dt=Math.Clamp(dt,0,.25f);
         bool wet=v.F.Weather=="rain";
         bool day=v.F.Minutes is >= 365 and < 1160;
-        bool winter=v.F.Season==3;
         var ear=listener??new Vector3((float)a.X,0,(float)a.Z);
         bool inHall=v.Hall.Indoors(new(Mathf.FloorToInt(ear.X),Mathf.FloorToInt(ear.Z)));
-        Atmosphere(wind,ref breeze,frozen?0:inHall?.018f:wet?.036f:day?.071f:.046f,dt);
-        Atmosphere(rain,ref shower,!frozen&&wet?(inHall?.013f:.089f):0,dt);
+        // Wind, rain and everything that lives in the valley follow the simulation's own account.
+        var scene=Listen(v,ear,dt);
+        Atmosphere(wind,ref breeze,frozen?0:WindLevel(scene,inHall,day,wet),dt);
+        Atmosphere(rain,ref shower,!frozen&&wet?RainLevel(scene,inHall):0,dt);
         StreetSounds(v,dt,frozen);
+        UpdateScape(v,scene,dt,ear,frozen);
         if(frozen)
         {
             if(steps.Playing)steps.Stop();
@@ -166,17 +173,13 @@ public partial class FarmAudio : Node
             }
             if(poultry.Playing)poultry.VolumeDb=Mathf.LinearToDb(gain);
         }else if(poultry.Playing)poultry.Stop();
-        if(day&&!inHall&&!wet&&!winter&&(nextBird-=dt)<=0)
-        {
-            Sound(birds,variation.Next(2)==0?"lark":"finch",.044f,.15f);
-            nextBird=17+30*(float)variation.NextDouble();
-        }
         // Each contact is half the animated stride. Don't burst several steps after a long frame.
         int now=(int)Math.Floor(a.Metres/.64);
         stepDelay-=dt;
         if(now!=foot && stepDelay<=0)
         {
-            Sound(steps,Footing(v,a),.062f,.13f);
+            string ground=Soundscape.Footing(v,a);
+            Sound(steps,ground,ground=="snow"?.045f:ground=="puddle"?.055f:.062f,.13f);
             stepDelay=.14f;
         }
         foot=now;
@@ -209,7 +212,7 @@ public partial class FarmAudio : Node
             case "water_sample" when Hit(.27): Sound(tools,"pail",.047f);break;
             case "fill" or "store" or "draw_well" or "purify" or "draw_tank" when Hit(.12): Sound(tools,"pail",.125f);break;
             case "sow" when Hit(.36)||Hit(.86):
-            case "feed" or "harvest" or "save_seed" or "weed" when Hit(.37):
+            case "feed" or "harvest" or "save_seed" or "cross" or "weed" when Hit(.37):
                 Sound(tools,"leaves",tool=="sow"?.083f:.124f,.13f);break;
             case "hen_feed" or "sift" when Hit(.19): Sound(tools,"grain",.081f);break;
             case "hen_give" or "hen_hen" or "hen_rooster" or "hen_care" when Hit(.33):
@@ -221,6 +224,15 @@ public partial class FarmAudio : Node
             case "collect_goods" or "receive_goods" or "packrun" or "unload" or "recall" when Hit(.42):
                 float handling=Mathf.Clamp(1-ear.DistanceTo(WorldView.Locate(a))/25,0,1);
                 if(handling>0)Sound(tools,"basket",.088f*handling);break;
+            case "mow" when Hit(.2)||Hit(.58):Sound(tools,"scythe",.11f,.1f);break;
+            case "prune" when Hit(.22)||Hit(.5)||Hit(.78):Sound(tools,"snip",.1f,.09f);break;
+            case "nurse" when Hit(.3)||Hit(.7):Sound(tools,"leaves",.07f,.13f);break;
+            case "pick" when Hit(.25)||Hit(.6):Sound(tools,"leaves",.08f,.13f);break;
+            case "pick" when Hit(.88):Sound(tools,"basket",.07f);break;
+            case "plant" when Hit(.2)||Hit(.5):Sound(tools,"earth",.15f,.12f);break;
+            case "plant" when Hit(.82):Sound(tools,"leaves",.07f);break;
+            case "load" or "deliver" or "return" when Hit(.42):Sound(tools,"basket",.085f);break;
+            case "meal" or "snack" or "drink" when Hit(.35):Sound(tools,"clink",.08f,.05f);break;
             case "sell" or "handout" when Hit(.48):
                 if(Valley.Content.Recipe(a.Jobs[0].K)) Sound(tools,"glass",.07f);
                 else Sound(tools,"basket",.103f);

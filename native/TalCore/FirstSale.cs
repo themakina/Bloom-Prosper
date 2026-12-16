@@ -20,7 +20,9 @@ public sealed partial class Valley
     // Ein vorgemerktes Beet braucht keinen zweiten Klick. So lassen sich mehrere Beete nacheinander vormerken.
     bool Planned(Tile t,string tool)=>Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Id==t.Id&&j.Tool==tool);
     bool Thirsty(Tile t)=>t.Crop!=""&&!t.Ready&&!Game.Wet(t)&&S.Water.Need(t)>0;
-    bool Pickable(Tile t)=>t.Ready&&!Planned(t,"harvest")&&!Planned(t,"save_seed");
+    // Beete, die Angestellte übernommen haben, bietet die Führung nicht noch einmal an.
+    bool Pickable(Tile t)=>t.Ready&&!Planned(t,"harvest")&&!Planned(t,"save_seed")&&AssignedWorker(t.Id)==null;
+    bool Waterable(Tile t)=>Thirsty(t)&&!Planned(t,"water")&&AssignedWorker(t.Id)==null;
     bool Sowable(Tile t)=>t.Crop==""&&!Planned(t,"sow");
     static string Nights(int n)=>n<=1?"nach der nächsten Nacht":$"in {n} Nächten";
     // Ein abgelehnter Ernteauftrag nennt den Grund und die Wartezeit.
@@ -57,17 +59,24 @@ public sealed partial class Valley
                 (units==1?"1 Stück liegt":$"{units} Stück liegen")+" im Haus. Öffne „Handel“ und wähle „Zum Markt bringen“."+
                 (free.Select(l=>(l.K,l.Q)).Distinct().Count()>1?" Jede Sorte und Güte ist ein eigener Gang.":units>LoadLimit?$" Du trägst {LoadLimit} Stück je Gang.":""));
         }
-        if(F.Tiles.FirstOrDefault(t=>Thirsty(t)&&!Planned(t,"water")) is {} dry){
-            int open=F.Tiles.Count(t=>Thirsty(t)&&!Planned(t,"water"));
+        if(S.Staff!=null&&Crew.FirstOrDefault(w=>w.Load!=null||w.Body.Jobs.Any(j=>j.Tool=="harvest")) is {} harvester)
+            return new(StartStage.HarvestWork,"",$"{harvester.Name} bringt die Ernte ein",
+                "Die Ware wird verfügbar, sobald sie im Haus liegt.");
+        if(F.Tiles.Any(Thirsty)&&CanHolder is {} watering)
+            return new(StartStage.WaterWork,"",$"{watering.Name} nutzt die Gießkanne",
+                "Nach diesem Auftrag ist die Kanne wieder frei.");
+        if(F.Tiles.FirstOrDefault(Waterable) is {} dry){
+            int open=F.Tiles.Count(Waterable);
             decimal promised=Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool=="water").Sum(WaterRequired);
             if(S.Water.Can+S.Water.Well-promised>0)return new(StartStage.Water,"water",
                 open==1?$"{Content.Goods[dry.Crop].Name} braucht Wasser":$"{open} Beete brauchen Wasser",
                 open==1?$"Wähle „Gießen“ und klicke das Beet an. {name} holt das Wasser am Brunnen.":
                     $"Wähle „Gießen“ und klicke die Beete nacheinander an. {name} holt das Wasser am Brunnen.",dry.Id);
             if(!Queued("water")&&!Queued("fill"))return Busy?Working(AfterWork):new(StartStage.DryWell,"rest","Brunnen und Kanne sind leer",
+                WaterOffer(1).Ok?"Über Nacht fließt Wasser nach. Soforthilfe kostet Geld unter „Brunnen → Wasserlieferung“.":
                 "Über Nacht fließt Wasser nach. Plane die Nacht über „Ausruhen“.",dry.Id);
         }
-        if(F.Tiles.FirstOrDefault(Thirsty) is {} soaking&&(Queued("water")||Queued("fill")))return new(StartStage.WaterWork,"",$"{name} gießt",
+        if((Queued("water")||Queued("fill"))&&F.Tiles.FirstOrDefault(t=>Thirsty(t)&&AssignedWorker(t.Id)==null) is {} soaking)return new(StartStage.WaterWork,"",$"{name} gießt",
             "Die Kanne wird am Brunnen gefüllt. Das Beet wird dunkel, sobald es feucht ist.",soaking.Id);
         // Zweiter Abschnitt: Nach dem ersten Verkauf wächst der Hof auf drei Beete.
         bool growth=HasSold&&!Established;
@@ -77,6 +86,8 @@ public sealed partial class Valley
             return new(StartStage.Expand,"hoe",missing==1?"Lege ein weiteres Beet an":$"Lege {missing} weitere Beete an",
                 "Jedes Beet bringt eine eigene Ernte. Wähle „Beete“, klicke auf die Wiese oder ziehe ein größeres Feld auf und bestätige mit „Beete anlegen“.");
         }
+        if(S.Staff!=null&&F.Tiles.FirstOrDefault(t=>t.Ready||Thirsty(t)) is {} held&&AssignedWorker(held.Id) is {} busy)
+            return new(StartStage.Work,"",$"{busy.Name} arbeitet am Beet","Nach dem Auftrag kannst du dort weiterarbeiten.");
         bool growing=F.Tiles.Any(t=>t.Crop!="");
         if(F.Tiles.FirstOrDefault(Sowable) is {} empty){
             int open=F.Tiles.Count(Sowable);
