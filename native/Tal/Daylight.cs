@@ -6,6 +6,7 @@ public partial class WorldView
 {
     int waterDetail;
     internal int DrawnGrass=>land.DrawnGrass;
+    internal bool DepthPass=>lens.DepthPass;
     internal float Haze=>lens.Density;
     float overcast=-1;
     float mist;

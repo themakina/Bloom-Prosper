@@ -36,6 +36,7 @@ public partial class Main
                 "Texturfilter");
             Must(World.LocalLight==(VisualSettings.Forward&&Graphics[VisualSettings.Key.Indirect]>0),"Raumlicht und Renderpfad");
             Must(GetViewport().Msaa3D==(Viewport.Msaa)Graphics[VisualSettings.Key.Samples],"Kantenglättung");
+            Must(World.DepthPass==(level!=0&&!Graphics.ScaledGl),"Profil und Tiefenkopie "+level);
             Must(ValleyStore.Encode(V).SequenceEqual(before),"Grafik änderte den Hof");
         }
         Hit("Grafik 1");yield return 0;
@@ -49,7 +50,13 @@ public partial class Main
             var reload=new VisualSettings();
             reload.Load(GraphicsPath);
             Must(reload.Copy()[i]==next&&reload.Title.EndsWith("angepasst",StringComparison.Ordinal),"Einzelwert "+i);
+            if(i==(int)VisualSettings.Key.Scale)
+                Must(World.DepthPass!=Graphics.ScaledGl,"Tiefenpfad nach Änderung");
             Hit("Standard "+i);yield return 0;
+            if(i==(int)VisualSettings.Key.Scale){
+                Must(World.DepthPass,"Tiefenpfad nach Rücknahme");
+                GD.Print("OK TIEFENPUFFER · aktive Bildgröße, Glättung und Rückkehr zur nativen Auflösung");
+            }
             Must(Graphics.Copy().SequenceEqual(defaults),"Einzelrücknahme "+i);
         }
         string broken=Path.Combine(QaDir,"Grenzen.cfg");

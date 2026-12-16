@@ -10,6 +10,7 @@ internal sealed class VisualSettings
     // Profile numbers 0–3 are part of existing local configurations.
     internal static readonly string[] Names = ["Niedrig","Mittel","Hoch","Ultra","Sehr hoch","Ultra+"];
     internal static readonly int[] DisplayOrder = [0,1,2,4,3,5];
+    internal bool ScaledGl=>this[Key.Scale]!=2&&RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility";
     internal static bool Forward=>RenderingServer.GetCurrentRenderingMethod()=="forward_plus";
     internal static readonly (string Caption, string[] Labels)[] Choices = [
         ("Wiesendichte", ["Licht","Natürlich","Dicht","Üppig"]),
@@ -52,6 +53,7 @@ internal sealed class VisualSettings
         [3,3,3,3,3,3,2,3,1,1,0,1, 3,3,3,3,3,3,3,3,1,1,0,0, 4,3,2,2,2,3]
     ];
     internal static string Hint(Key key)=>key switch{
+        Key.Scale=>"In Compatibility benötigen Tiefenschärfe, zusätzliche Kontaktschatten und lokale Lichtstrahlen 100 %.",
         Key.View=>"Ab welcher Entfernung die Kamera nichts mehr zeichnet. Eine kurze Sichtweite spart Rechenzeit.",
         Key.Occlusion=>"Dunklere Übergänge an Kontaktstellen. Mehr Tiefenproben glätten den Schatten und kosten Bildzeit.",
         Key.Focus=>"Bei F10 bleibt der Zielpunkt scharf. Der Hintergrund wird mit dem Abstand weicher.",

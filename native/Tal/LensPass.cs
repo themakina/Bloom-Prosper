@@ -8,7 +8,8 @@ internal sealed class LensPass
 {
     MeshInstance3D? quad;
     ShaderMaterial? material;
-    static Shader? filter;
+    static Shader? filter,colourFilter;
+    internal bool DepthPass=>quad?.Visible==true&&material?.Shader==filter;
     bool useFocus,useMotion;
     bool lastPhoto;
     int airQuality;
@@ -26,13 +27,18 @@ internal sealed class LensPass
 
     internal void Configure(Camera3D camera,VisualSettings cfg)
     {
-        useFocus=cfg[Choice.Focus]!=0;
+        // In Compatibility 4.5.1 the scaled depth copy can leave the GL
+        // framebuffer incomplete. Keep the scene at the requested scale and
+        // compile out only the depth reads. Native fog and shadows remain.
+        bool colourOnly=cfg.ScaledGl;
+        useFocus=!colourOnly&&cfg[Choice.Focus]!=0;
         useMotion=cfg[Choice.Motion]!=0;
-        airQuality=cfg[Choice.Fog]==0?0:cfg[Choice.Lighting];
-        bool enabled=airQuality>0||cfg[Choice.Occlusion]>0||cfg[Choice.Grade]>0||useFocus||useMotion;
+        airQuality=colourOnly||cfg[Choice.Fog]==0?0:cfg[Choice.Lighting];
+        bool enabled=airQuality>0||!colourOnly&&cfg[Choice.Occlusion]>0||cfg[Choice.Grade]>0||useFocus||useMotion;
         if(!enabled&&quad==null)return;
+        Shader shader=colourOnly?(colourFilter??=new Shader{Code="#define COLOUR_ONLY\n"+Code}):(filter??=new Shader{Code=Code});
         if(quad==null){
-            material=new(){Shader=filter??=new Shader {Code=Code},RenderPriority=-126};
+            material=new(){Shader=shader,RenderPriority=-126};
             GardenReflection.Bind(material);
             material.SetShaderParameter("haze_map",WeatherView.CloudNoise);
             quad=new(){
@@ -42,6 +48,12 @@ internal sealed class LensPass
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off
             };
             camera.AddChild(quad);
+        }
+        if(material!.Shader!=shader){
+            material.Shader=shader;
+            GardenReflection.Bind(material);
+            material.SetShaderParameter("haze_map",WeatherView.CloudNoise);
+            layer=new(-1,-1,-1);
         }
         quad.Visible=enabled;
         material!.SetShaderParameter("ao_level",cfg[Choice.Occlusion]);
@@ -71,7 +83,9 @@ internal sealed class LensPass
         shader_type spatial;
         render_mode unshaded, cull_disabled, depth_draw_never, depth_test_disabled, fog_disabled, shadows_disabled;
         uniform sampler2D scene : hint_screen_texture, filter_linear, repeat_disable;
+        #ifndef COLOUR_ONLY
         uniform sampler2D zbuffer : hint_depth_texture, filter_nearest, repeat_disable;
+        #endif
         global uniform vec4 bp_light;
         global uniform vec4 bp_weather;
         global uniform vec4 bp_wind;
@@ -94,6 +108,7 @@ internal sealed class LensPass
         void fragment(){
             vec2 uv=SCREEN_UV;
             vec3 c=textureLod(scene,uv,0.).rgb;
+            #ifndef COLOUR_ONLY
             vec3 p=unproject(uv,textureLod(zbuffer,uv,0.).x,INV_PROJECTION_MATRIX);
             float depth=-p.z;
             vec2 px=1./VIEWPORT_SIZE;
@@ -204,7 +219,9 @@ internal sealed class LensPass
                 r.x*=-1.;
                 b+=textureLod(scene,uv+r,0.).rgb+textureLod(scene,uv-r,0.).rgb;
                 c=mix(c,b*.25,blur*.69);
-            } else if(dot(motion,motion)>.00000008){
+            } else
+            #endif
+            if(dot(motion,motion)>.00000008){
                 c=mix(c,.5*(textureLod(scene,uv-motion,0.).rgb+textureLod(scene,uv+motion,0.).rgb),.36);
             }
             if(grade!=0){

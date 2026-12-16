@@ -89,7 +89,8 @@ public partial class Hud
         Button(803,666,239,44,"Messordner öffnen",()=>{if(OS.ShellOpen(App.MeasurementPath)!=Error.Ok)App.Tell("Ordner nicht erreichbar.");},
             blocked:(Directory.Exists(App.MeasurementPath))?null:"Der Ordner entsteht beim ersten gespeicherten Messlauf.");
         Button(1051,666,264,44,"Profil zurücksetzen",()=>{cfg.Preset(cfg.Profile);App.ApplyGraphics();});
-        T("Die Änderungen gelten sofort und bleiben nach dem Neustart erhalten.",282,761,746,17,Fade);
+        T(cfg.ScaledGl?"Für Tiefenschärfe und zusätzliche Kontaktschatten 100 % 3D-Auflösung wählen.":
+            "Die Änderungen gelten sofort und bleiben nach dem Neustart erhalten.",282,761,746,17,Fade);
         Button(1064,736,251,49,"Zurück zum Spiel",()=>App.Open(""),true);
     }
 }
