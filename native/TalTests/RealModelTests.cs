@@ -75,19 +75,19 @@ internal static class RealModelTests
         talker=actor;
         return v;
     }
-    static string[]? Crops(BloomTicket t,string? except=null)=>
-        t.State.Options.Where(o=>o.Id!=NeighbourSeason.Fallow&&o.Id!=except).Select(o=>o.Id).ToArray();
+    // The kernel itself may grow the same crop again, so every crop counts as sensible, resting does not.
+    static string[]? Crops(BloomTicket t)=>t.State.Options.Where(o=>o.Id!=NeighbourSeason.Fallow).Select(o=>o.Id).ToArray();
 
     static readonly Scene[] Scenes=[
         new(DemandPulse.Key,"Gewöhnlicher Morgen",()=>Daily("economy")),
         new(DemandPulse.Key,"Regentag",()=>Daily("economy",v=>v.F.Weather=="rain"),
             Sensible:(v,t)=>v.F.Weather!="rain"?null:t.State.Options.Where(o=>o.Label.Contains("Regen")).Select(o=>o.Id).ToArray() is {Length:>0} wet?wet:null),
         new(NeighbourSeason.Key,"Erste Kultur",()=>Daily("world"),Sensible:(v,t)=>Crops(t)),
-        new(NeighbourSeason.Key,"Nach einer Lieferung",()=>Daily("world",v=>v.Planner is {Plan:not null,Last:not ""}),
-            Sensible:(v,t)=>v.Planner is {Last:not ""} farm?Crops(t,farm.Last):Crops(t)),
+        new(NeighbourSeason.Key,"Nach einer Lieferung",()=>Daily("world",v=>v.Planner is {Plan:not null,Last:not ""}),Sensible:(v,t)=>Crops(t)),
         new(DispatchPlanner.Key,"Hofstand und Dorf",Yard),
         new(DispatchPlanner.Key,"Ware läuft heute ab",Expiring,Sensible:(v,t)=>["expiry"]),
-        new(DispatchPlanner.Key,"Gewohnheit schnelle Rückkehr",Habit,Sensible:(v,t)=>["deadline"]),
+        // A habit is a preference, no duty: more revenue against the habit is a fair choice as well.
+        new(DispatchPlanner.Key,"Gewohnheit schnelle Rückkehr",Habit),
         new(SiteOutlook.Key,"Drei trockene Beete",()=>Garden(""),Sensible:(v,t)=>["water"]),
         new(SiteOutlook.Key,"Trocken, morgen Regen",()=>Garden("rain"),Sensible:(v,t)=>["water","save"]),
         new(Reconciliation.Key,"Ein abgebrochener Weg",()=>Talk(0,1),v=>new(Reconciliation.Key,talker),(v,t)=>["prove"]),

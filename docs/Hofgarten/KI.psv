@@ -79,7 +79,7 @@
 083|memory|Teilauskunft|memory.inspect
 084|scale|Technische Anbindung|–
 085|market|Aktion mit Modellwahl|market.counter
-086|enterprise|Geplant|–
+086|world|Aktion mit Modellwahl|world.season
 087|analytics|Kein Modellauftrag|–
 088|dynamics|Kein Modellauftrag|–
 089|risk|Geplant|–
@@ -201,6 +201,7 @@
 063.02|trace|Geplant|–
 064.01|logistics|Indirekter Bezug|–
 064.02|logistics|Teilauskunft|logistics.inspect
+064.03|logistics|Aktion mit Modellwahl|logistics.dispatch
 065.01|market|Kein Modellauftrag|–
 065.02|market|Kein Modellauftrag|–
 065.03|market|Kein Modellauftrag|–
@@ -229,16 +230,23 @@
 072.04|finance|Geplant|–
 080.01|dynamics|Aktion mit Modellwahl|dynamics.outing
 080.02|dynamics|Teilauskunft|dynamics.inspect
+080.03|economy|Aktion mit Modellwahl|economy.demand
 081.01|intelligence|Technische Anbindung|–
 081.02|intelligence|Technische Anbindung|–
+081.03|intelligence|Technische Anbindung|–
 082.01|validation|Technische Anbindung|–
 082.02|validation|Technische Anbindung|–
 083.01|memory|Historisch|–
 083.02|memory|Teilauskunft|memory.inspect
+083.03|relations|Aktion mit Modellwahl|relations.talk
+083.04|memory|Teilauskunft|memory.inspect
 084.01|scale|Technische Anbindung|–
 085.01|market|Aktion mit Modellwahl|market.counter
+086.01|world|Aktion mit Modellwahl|world.season
 091.01|risk|Teilauskunft|risk.inspect
 091.02|botany|Teilauskunft|botany.inspect
+091.03|botany|Aktion mit Modellwahl|botany.triage
+091.04|advisor|Aktion mit Modellwahl|advisor.next
 100.01|interaction|Kein Modellauftrag|–
 101.01|experience|Kein Modellauftrag|–
 101.02|experience|Kein Modellauftrag|–
@@ -252,6 +260,7 @@
 103.04|climate|Indirekter Bezug|–
 103.05|climate|Indirekter Bezug|–
 103.06|climate|Indirekter Bezug|–
+103.07|climate|Aktion mit Modellwahl|climate.outlook
 106.01|space|Kein Modellauftrag|–
 111.01|archive|Kein Modellauftrag|–
 111.02|archive|Kein Modellauftrag|–

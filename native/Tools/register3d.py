@@ -33,6 +33,10 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
 LOG.update(Einstiegkern='Einstieg-Linux',Einstiegspiel='Einstieg-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
 EVIDENCE.update(Einstiegkern='Erster Verkauf im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
+# Bloom Intelligence with eight modules: the core run and the client run share their own Linux log.
+LOG.update(KIkern='KI-Linux',KIspiel='KI-Linux')
+PROBE_TYPES.update(KIkern='Kern',KIspiel='Spiel')
+EVIDENCE.update(KIkern='Bloom Intelligence im Linux-Kern',KIspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):
