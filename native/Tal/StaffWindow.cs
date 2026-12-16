@@ -292,7 +292,7 @@ public partial class Hud
             blocked:study==""?null:study,size:15,control:"Fortbildung buchen",
             advice:target<=5?$"{Valley.FieldName(courseField)} bis Stufe {target} ({Valley.LevelNames[target]}) für {Euro.Show(Valley.CourseFee(target))}. {Valley.CourseDays(target,card.Trait)} {(Valley.CourseDays(target,card.Trait)==1?"Tag":"Tage")} nach heute abwesend. Danach steigt die Lohnerwartung um 0,15 €.":null);
         Button(1151,724,143,38,"Spezialisieren",()=>App.Act(V.Specialise(key,courseField),true),
-            blocked:w.Focus==courseField?$"{w.Name} ist bereits auf {Valley.FieldName(courseField)} spezialisiert.":
+            blocked:!Valley.FieldInUse(courseField)?study:w.Focus==courseField?$"{w.Name} ist bereits auf {Valley.FieldName(courseField)} spezialisiert.":
                 Valley.Level(w,courseField)<3?$"Eine Spezialisierung verlangt Stufe 3 (erfahren) in {Valley.FieldName(courseField)}.":null,size:15,control:"Spezialisieren",
             advice:$"20 % schneller in {Valley.FieldName(courseField)}. Der Stundenlohn steigt einmalig um {Euro.Show(Valley.FocusPremium)}.");
         Button(1302,724,143,38,"Kündigen",()=>dismissing=true,size:15,control:"Kündigen",
@@ -367,7 +367,9 @@ public partial class Hud
         var card=all.First(a=>a.Key==hireKey);
         T(card.Name,1000,188,445,27,Ink,false,true);
         T($"{card.Trade}   ·   Lohnwunsch {Euro.Show(card.Rate)} je Stunde",1000,218,445,16,Fade);
-        Paragraph(card.Story,1000,250,440,Ink,3,16,22);
+        // An applicant whose best subject has no work for employees yet says so before the contract.
+        string best=Valley.StaffFields[Array.IndexOf(card.Skills,card.Skills.Max())];
+        Paragraph(card.Story+(Valley.FieldInUse(best)?"":$" {Valley.FieldName(best)} übernehmen Angestellte noch nicht."),1000,250,440,Ink,3,16,22);
         for(int i=0;i<Valley.StaffFields.Length;i++){
             int y=336+29*i,level=card.Skills[i];
             T(Valley.FieldName(Valley.StaffFields[i]),1000,y,190,16,Ink);

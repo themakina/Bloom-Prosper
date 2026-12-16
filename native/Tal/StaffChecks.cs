@@ -24,6 +24,9 @@ public partial class Main
         Hit("Mehr");yield return 0;Hit("Personal");yield return 0;
         Must(Panel=="staff"&&Frozen&&Ui.StaffView is {Tab:2,Applicant:"tomke"}&&Applicant.All.All(a=>Ui.HasAction("Bewerbung "+a.Key)),"Mehr › Personal zeigt sechs Bewerbungen");
         int controls=Ui.AuditPremium();Shot("personal-bewerbungen");
+        Hit("Bewerbung selma");yield return 0;
+        Must(Ui.StaffView.Applicant=="selma"&&!Valley.FieldInUse("animals"),"Bewerbung mit Tierpflege");Ui.AuditPremium();Shot("personal-tierpflege");
+        Hit("Bewerbung tomke");yield return 0;
         Tab("Team",0);yield return 0;
         Must(Ui.HasAction("Bewerbungen ansehen"),"Leeres Team mit Rückweg");controls+=Ui.AuditPremium();
         Tab("Aufgaben",1);yield return 0;controls+=Ui.AuditPremium();
@@ -166,6 +169,56 @@ public partial class Main
         Ui.OpenStaff();yield return 0;
         Must(Ui.StaffView is {Tab:0,Person:"tomke"},"Fenster nach dem Laden");
         GD.Print("OK PERSONAL LADEN · mitten in der Schicht gespeichert, drei Gießaufträge nach dem Laden je einmal erledigt, weiter 1 Lohnzettel über ",Euro.Show(wage)," · Teilzeitvertrag mit Dienstplan, Kündigung nach Rückfrage, Abfindung ",Euro.Show(severance)," einmal · Hofkasse ",Euro.Show(V.F.Money));
+
+        // Development of a fixed contract on a new farm with 32 €: course, raise, bonus,
+        // a shift the farm cannot pay and a wish for leave.
+        Open("");LoadWorld(Valley.Create(263));yield return 0;
+        cash=V.F.Money;
+        Ui.OpenStaff();yield return 0;
+        Hit("Bewerbung frieda");yield return 0;Hit("Einstellen Vollzeit");yield return 0;
+        var frieda=V.Employee("frieda")!;
+        Must(frieda is {Kind:Contract.Vollzeit,Rate:2.02m,Days:0b0011111,Start:480,Holidays:0}&&Ui.StaffView is {Tab:0,Person:"frieda"}&&
+            !Ui.HasAction("Urlaub geben")&&!Ui.HasAction("Spezialisieren"),"Vollzeitvertrag ohne Urlaubstag");
+        Choose("staff-course",2);yield return 0;
+        Must(!Ui.HasAction("Fortbildung buchen")&&!Ui.HasAction("Spezialisieren")&&V.CourseBlock("frieda","animals").Contains("noch keine Aufgaben"),"Tierpflege ohne Kurs");
+        Choose("staff-course",3);yield return 0;
+        Hit("Fortbildung buchen");yield return 0;
+        Must(frieda.Study is {Field:"trade"} study&&study.Until==V.F.Day+1&&V.F.Money==cash-18&&V.Payroll[^1]==new WageSlip(V.F.Day,"frieda",0,18m,"Fortbildung")&&
+            !Ui.HasAction("Fortbildung buchen"),"Kurs einmal gebucht");
+        Hit("Lohn erhöhen");yield return 0;
+        Must(frieda is {Rate:2.22m,Raises:1}&&V.F.Money==cash-18,"Lohnerhöhung ohne Sofortkosten");
+        Hit("Prämie zahlen");yield return 0;
+        Must(V.F.Money==cash-23&&V.Payroll[^1]==new WageSlip(V.F.Day,"frieda",0,5m,"Prämie")&&!Ui.HasAction("Prämie zahlen"),"Prämie einmal am Tag");
+        controls=Ui.AuditPremium();
+        Open("");yield return 0;
+        // The course takes the next day, without a shift and without a wage. Afterwards she may push the barrow.
+        for(int i=0;i<2;i++){var night=V.Finish();Must(night.Ok,night.Message);ObserveHof();}
+        yield return 0;
+        Must(V.F.Day==3&&frieda.Study==null&&Valley.Level(frieda,"trade")==1&&Valley.MayWheel(frieda)&&V.Payroll.Count==2,"Kurs abgeschlossen, Kurstag ohne Lohn");
+        // The wage of her first shift is higher than the till. The shift does not begin, and a card says why.
+        decimal till=V.F.Money,due=Valley.ShiftWage(frieda.Rate,480);
+        Must(till<due&&V.PlannedShift(frieda,V.F.Day) is {Kind:"Schicht",Start:480},"Kasse unter dem Schichtlohn");
+        Ui.ForgetAnnouncements();
+        Until(()=>V.F.Minutes>=481,"Acht Uhr am dritten Tag");yield return 0;yield return 0;
+        Must(!frieda.OnDuty&&V.Payroll.Count==2&&V.F.Money==till&&V.Notices.Any(n=>n.Text.Contains("konnte die Schicht nicht antreten"))&&
+            Ui.CardPath=="crew"&&Ui.HasAction("Meldung ansehen"),"Unbezahlte Schicht mit Karte · "+Ui.CardPath);
+        Hit("Meldung ansehen");yield return 0;
+        Must(Panel=="staff"&&Ui.StaffView is {Tab:0,Person:"frieda"},"Karte führt zum Personal");
+        // The first day of leave comes after two weeks, the wish by chance in a night. Both are set by hand here.
+        int free=Enumerable.Range(V.F.Day+2,7).First(d=>V.PlannedShift(frieda,d) is {Kind:"Schicht"});
+        frieda.Holidays=1;frieda.Wish=free;yield return 0;
+        Must(Ui.HasAction("Urlaub genehmigen")&&Ui.HasAction("Urlaub ablehnen")&&!Ui.HasAction("Urlaub geben"),"Urlaubswunsch im Team");
+        controls+=Ui.AuditPremium();
+        Hit("Urlaub genehmigen");yield return 0;
+        Must(frieda is {Wish:0,Holidays:0,Off:[var off]}&&off==free&&V.PlannedShift(frieda,free) is {Kind:"Urlaub"}&&!Ui.HasAction("Urlaub geben"),"Urlaub genehmigt");
+        Slot=3;Must(Save(false),"Speichern mit Urlaub");
+        before=V;Load(3);yield return 0;
+        frieda=V.Employee("frieda")!;
+        Must(V!=before&&!Store.Recovered&&frieda is {Rate:2.22m,Raises:1,Wish:0,Off:[var kept]}&&kept==free&&Valley.Level(frieda,"trade")==1&&
+            ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(before)),"Entwicklung nach dem Laden");
+        GD.Print("OK PERSONAL ENTWICKLUNG · Frieda Albrecht in Vollzeit · Kurs Handel und Transport für 18,00 € mit einem Kurstag ohne Lohn, danach Schubkarre erlaubt · ",
+            Euro.Show(frieda.Rate)," je Stunde nach der Lohnerhöhung, Prämie 5,00 € einmal am Tag · Schicht über ",Euro.Show(due)," bei ",Euro.Show(till),
+            " Kasse beginnt nicht, Karte führt ins Fenster · Urlaub am Tag ",free," genehmigt und nach dem Laden erhalten · ",controls," Bedienflächen ohne Überlagerung");
         // The camera probe follows without a frame of its own. Leave no window behind.
         Open("");yield return 0;
         Store=primary;Slot=slot;
