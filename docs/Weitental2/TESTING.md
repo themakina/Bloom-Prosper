@@ -8,7 +8,11 @@ Die [zusätzliche Prüfung](Tests31/Wind-Linux.txt) gehört zum Linux-Spielcode 
 
 ## Fachmarkt, Saisonsortiment und Dorfeinkauf unter Linux
 
-Die [zusätzliche Prüfung](Tests31/Fachmarkt-Linux.txt) gehört zum selben Spielcode. Der Kern prüft das Sortiment je Jahreszeit, bezahlte Ware und Wageninhalt über den Saisonwechsel, zwei Haushaltseinkäufe am Tag und den Regalweg, bei dem ein Haushalt zuerst am Regal ist. Über 14 Tage mit zufälligen Rundgängen wird jeder Zwischenstand gespeichert und geladen. Der Godot-Client prüft ohne Bildausgabe das leere Winterregal, den Saisongrund am Regal, den Regalbestand nach einem Dorfeinkauf und den Rundgang, der ohne den verkauften Artikel weiterläuft. Der Windows-Export, eine echte Maus und die Sichtprüfung des Winterregals stehen aus.
+Die [zusätzliche Prüfung](Tests31/Fachmarkt-Linux.txt) gehört zum selben Spielcode. Der Kern prüft das Sortiment je Jahreszeit sowie bezahlte Ware und Wageninhalt über den Saisonwechsel. Beim Dorfeinkauf geht ein Haushalt zum Regal, nimmt die letzte Packung vor der Hofperson, bezahlt an der Kasse aus der Haushaltskasse und trägt den Einkauf heim. Geprüft sind auch die Rücklage von 80 €, der Vorrang einer Übergabe am Hof, das Tagesende mit vollem Korb und der Nachschub am Morgen.
+
+Für die Kassenschlange prüft der Kern das Anstellen mit und ohne Ware, drei Wartende, das Aufrücken, das Verlassen der Reihe, die Geduld der Haushalte und die Bedienung am Band, wenn die Hofperson am Terminal stehen bleibt. Jeder Zwischenstand wird gespeichert und geladen. Ein Dauerlauf über 28 Tage mit zufälligen Rundgängen, Wartezeiten und häufigem Laden zählt Käufe, überholte Regalwege, Wartefälle und aufgegebene Einkäufe.
+
+Der Godot-Client prüft ohne Bildausgabe das leere Winterregal, den Saisongrund am Regal, den Korb mit der Packung in der Hand des Dorfkunden, den Rundgang ohne den genommenen Artikel, die Schiebetür für Dorfkunden, den Platz in der Schlange im Kassenfenster, **Schlange verlassen**, das Laden in der Schlange und die Zahlung nach dem Aufrücken. Eine Sichtprobe mit OpenGL-Softwaredarstellung zeigte den Kunden mit Korb im Gang und drei Wartende an den Bodenmarken. Sie ist nicht Teil des Protokolls. Der Windows-Export, eine echte Maus und die Sichtprüfung von Kundschaft, Schlange und Winterregal stehen aus.
 
 ## Goldlicht und Schieferdächer unter Linux
 

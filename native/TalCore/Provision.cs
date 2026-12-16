@@ -61,6 +61,8 @@ public sealed class RetailLedger
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Built;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ShoppingCart? Cart;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PurchaseSlip? LastSlip;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<HallGuest>? Guests;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Line;
 }
 
 public sealed partial class Valley
@@ -107,7 +109,7 @@ public sealed partial class Valley
     public CollectOrder? PendingPurchase=>S.Retail?.Order;
     public int OnShelf(string key){
         var stock=S.Retail?.Shelves.GetValueOrDefault(key);
-        return RangeGoods[key].Shelf-InCart(key)+(stock?.Restocked??0)-(stock?.Sold??0)-(stock?.Village??0);
+        return RangeGoods[key].Shelf-InCart(key)+(stock?.Restocked??0)-(stock?.Sold??0)-(stock?.Village??0)-InBaskets(key);
     }
     public int InStore(string key)=>RangeGoods[key].Kind switch{
         SupplyKind.Werkzeuge=>S.Retail?.Shelves.GetValueOrDefault(key)?.Received??0,
@@ -376,6 +378,7 @@ public sealed partial class Valley
         if(S.People.Any(a=>a.Jobs.Any(j=>SupplyJob(j.Tool))&&shop?.Order?.Carrier!=a.Id))return false;
         if(!ValidWorks()||!ValidCart()||!ValidNursery())return false;
         if(shop==null)return true;
+        if(!ValidHall(shop))return false;
         if(shop.Since<1||shop.Since>F.Day||!BasketValid(shop.List)||!shop.Stars.All(RangeGoods.ContainsKey)||!Euro.Valid(shop.Capital)||shop.Installed<0)return false;
         Dictionary<string,int> waiting=[];
         if(shop.Order is {} o){

@@ -1,5 +1,5 @@
 Bloom & Prosper 0.2.0.31 · 16.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode 534faac815b519fff776a73966f4ad2e4c9b49c6885e73e021fb42ea968c1467
+Spielcode fcdec4f6866fd1ebb94c5a32dcf8369b60d1294d1034e3947d3a33af5dc70755
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --centre
 dotnet build native/Tal -m:1 -v:q
@@ -14,12 +14,13 @@ OK SAATBEDARF · 864 Vergleiche · 18 Kulturen, 4 Pflanzmuster, Rabatte, Packung
 OK RUNDGANG · Vorschau, Regalfolge, Manipulation, Abbruch, Restmenge, Teilladung, Wagenlimit, Rabatt, Kasse und Schuppen für 66 €
 OK MARKTNEUSTART · 12 Ladestände, zwei Wege, drei Beutel, ein Restposten, eine Zahlung
 OK SAISONSORTIMENT · Currykraut im Winter und Aronia im Sommer nicht im Regal · Obstbäume ganzjährig · bezahlte Ware und Wageninhalt bleiben · Rundgang meldet den Saisongrund
-OK DORFEINKAUF · Dill · letzter Posten an den Haushalt, Regalweg endet, Rundgang geht weiter, Wageninhalt geschützt, Nachschub am Morgen
-OK DORFALLTAG · 14 Tage · 14 Rundgänge · 18 Haushaltskäufe · 10 überholte Regalwege · jeder Zwischenstand gültig
+OK DORFEINKAUF · Dill · Haushalt geht zum Regal, letzter Posten, Regalweg endet, Rundgang geht weiter, Wageninhalt geschützt, Kasse aus der Haushaltskasse, 80 € Rücklage, Tagesende, Nachschub am Morgen
+OK KASSENSCHLANGE · Leon und der Hof · Anstellen mit und ohne Ware, drei in der Reihe, Aufrücken, Abbruch ruft den Nächsten auf, Geduld endet nach 30 s, Bedienung am Band, jeder Zwischenstand geladen
+OK DORFALLTAG · 28 Tage · 28 Rundgänge · 29 Haushaltskäufe · 9 überholte Regalwege · 3-mal angestellt · 1-mal gab ein Haushalt das Warten auf · 1-mal schloss die Halle mit Kundschaft · jeder Zwischenstand gültig
 OK RESTLISTE · gesperrte Küche, nutzbare Saat, Teilzahlung, 24 Plätze für zwei Glasgrößen und acht offene Gläser
 OK MARKTLISTE · 158 unterschiedliche Artikel, 2 Rundgänge, 85 Handtransporte, je ein Verkauf und Wareneingang
 OK BEGRIFFE · 41 Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste
-OK WEGWEISER · 66 Anleitungen und Ziele · 22 Kurse · Profil, Pause, Neustart und ungültiger Fortschritt
+OK WEGWEISER · 66 Anleitungen und Ziele · 21 Kurse · Profil, Pause, Neustart und ungültiger Fortschritt
 OK MARKTHALLE · 4 Ausrichtungen × 158 Regale · Hof, Schiebetür, Korb, Rückgabe, 13,50 €, Rampe, Entladung, Saat und Kompost
 OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung
 OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saatpack, Discovery · 70 Handtransporte
@@ -32,7 +33,8 @@ OK HILFE 3D · Kurseinstieg, F1, Zurück, Verweise, Sperrgrund, Handkorb, Hilfep
 OK ORIENTIERUNG 3D · Begriffssuche mit Tippfehler, Querverweis, Ratenplan, Nachtkosten, Wiederholung, Überspringen und Pause
 OK LISTE 3D · Beetbedarf, Vorschau, Handkorb, Restliste, Vorrang, zwei Regale, Stopp, Neuladen, Kasse, Abholung und Aussaat vom Beleg
 OK REST 3D · fehlende Küche aus der Restliste planen, Einkauf und Guthaben unverändert
-OK SAISON 3D · Winterregal ohne Kräuter, Saisongrund am Regal, Dorfeinkauf leert das Regal sichtbar, Rundgang geht ohne den verkauften Artikel weiter, Meldung im Marktpostfach
+OK SAISON 3D · Winterregal ohne Kräuter, Saisongrund am Regal, Dorfkunde trägt die Packung sichtbar zur Kasse, Rundgang geht ohne den genommenen Artikel weiter, Meldung im Marktpostfach
+OK KASSE 3D · Schiebetür für Dorfkunden, Korb mit Packung, Kunde an der Kasse, Anstellen, Platz in der Schlange, Wagen neben der Reihe, Verlassen, Laden in der Schlange, Aufrücken und Bezahlen
 OK MARKTHALLE 3D · Weg, Schiebetür, Dachschnitt, Regalprojektion, Korb, Rückgabe, Kasse, Rampe, Transport, Laden, Saat und Kompost
 OK BAURÜCKWEG 3D · ungültige Eingabe, Baustelle, Rücklage und Kaufentwurf nach Hofkasse
 OK MATERIAL 3D · Rücklage, Komma, Mengenänderung, Grenze, Umfang, Abbruch, Hofkasse und Bestätigung

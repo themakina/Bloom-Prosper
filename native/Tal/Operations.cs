@@ -20,7 +20,8 @@ public partial class Main
     internal void Report(string text,bool warning,int id){
         if(!loaded)return;
         if(!warning&&(text.StartsWith("Bezahlt ·")||text.Contains("am Fachmarkt.")||text.StartsWith("Einkauf eingelagert")||text.Contains("Stück verladen ·")||
-            text.Contains(" war zuerst am Regal ·")||text.Contains(" hat im Fachmarkt "))){
+            text.Contains(" war zuerst am Regal ·")||text.Contains(" hat im Fachmarkt ")||text.StartsWith("Kasse besetzt ·")||
+            text.Contains(" wartet nicht länger und geht ohne Einkauf"))){
             V.AddNotice(text,BulletinKind.Market,V.Market.Id,"supplies");return;
         }
         // Eigene Aufträge und abgelehnte Klicks standen schon in der Einblendung. Ungelesen bleibt nur, was neu dazukommt.
