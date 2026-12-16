@@ -419,6 +419,8 @@ Im Spiel ist der lokale Dienst anfangs aus. Nach dem Start des Servers die Kennu
 
 **Welches Modell passt zu meinem Rechner?** · Gemessen ist bisher ein Linux-Rechner mit vier Prozessorkernen und 16 GB Arbeitsspeicher ohne Grafikkarte. **Gemma 4 12B** beantwortete dort neben dem laufenden Spiel jede Anfrage, meist nach etwa 36 Sekunden. **Qwen4-35B-A3B** braucht mehr Arbeitsspeicher, als dieser Rechner hat. Das Spiel sperrte deshalb jede Anfrage an dieses Modell und entschied selbst. Ein kleines Modell wie Gemma 4 E2B antwortete nach etwa 4 Sekunden. Das Startskript bietet es noch nicht an, du brauchst dafür einen eigenen Dienst. Alle drei Modelle wählten nur unter den erlaubten Vorschlägen, etwa jede vierte Wahl wich vom Vorschlag des Spiels ab. Startest du den Dienst ohne das Startskript, gib `--cache-ram 0` mit. Sonst wächst sein Speicherbedarf mit jeder Anfrage, bis das Spiel Anfragen sperrt. Unter Windows und mit Grafikkarte ist noch nichts gemessen. *(Seit 1.0.0.0.)*
 
+**Welches Modell lädt das Startskript?** · Ohne weitere Angabe richtet sich das Startskript nach deinem Arbeitsspeicher. Unter 48 GB lädt es **Gemma 4 12B**, ab 48 GB **Qwen4-35B-A3B**. Am Ende nennt es das Modell, das du im Reiter **Lokales Modell** wählst. Verlangst du Qwen4-35B-A3B auf einem kleineren Rechner, hält das Skript vor dem Download von 35 GB an und erklärt, warum. *(In Entwicklung auf main.)*
+
 Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. Ein selbst gewählter Dienst muss vertrauenswürdig sein. Bei hohen Antwortzeiten kannst du klassisch fortfahren.
 
 [Zurück zur Tagesplanung](#den-tag-planen) · [Am Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)

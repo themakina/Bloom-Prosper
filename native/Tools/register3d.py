@@ -114,6 +114,10 @@ EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im
 LOG.update(Personalkern='Personal-Linux',Personalspiel='Personal-Linux')
 PROBE_TYPES.update(Personalkern='Kern',Personalspiel='Spiel')
 EVIDENCE.update(Personalkern='Personal im vollständigen Linux-Kernlauf',Personalspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# The model choice of the Windows start script is checked with PowerShell in its own Linux run.
+LOG.update(Startskript='Startskript-Linux')
+PROBE_TYPES.update(Startskript='Paket')
+EVIDENCE.update(Startskript='Startskript mit PowerShell 7 unter Linux')
 # Bloom Intelligence: the complete Linux runs with scripted answers and the runs against real local language models keep separate logs.
 LOG.update(KIkern='KI-Linux', KIspiel='KI-Linux', Modellkern='Sprachmodell-Linux', Modellspiel='Sprachmodell-Linux')
 PROBE_TYPES.update(KIkern='Kern', KIspiel='Spiel', Modellkern='Kern', Modellspiel='Spiel')

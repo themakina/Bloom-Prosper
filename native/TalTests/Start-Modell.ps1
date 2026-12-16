@@ -1,14 +1,43 @@
 # Local only. Download is opt-in. No weights, keys, or game saves in the game package.
 [CmdletBinding()]
 param(
-    [ValidateSet('Qwen4','Gemma4')][string]$Profil = 'Qwen4',
+    [ValidateSet('Auto','Qwen4','Gemma4')][string]$Profil = 'Auto',
     [ValidateSet('CPU','Hybrid','GPU')][string]$Betrieb = 'CPU',
     [ValidateRange(1024,65535)][int]$Port = 8080,
     [ValidateRange(1,150)][int]$Schichten = 10,
-    [string]$Server, [string]$Ordner, [switch]$Herunterladen, [switch]$Pruefen
+    [string]$Server, [string]$Ordner, [switch]$Herunterladen, [switch]$Pruefen, [switch]$Trotzdem
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
+# Installed memory in bytes, 0 if unknown. Windows PowerShell 5.1 and PowerShell 7 read it through CIM.
+function Get-Arbeitsspeicher {
+    try { return [long](Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction Stop).TotalPhysicalMemory } catch { }
+    try { return 1KB*[long]((Get-Content -LiteralPath '/proc/meminfo' -TotalCount 1 -ErrorAction Stop) -replace '\D','') } catch { }
+    return 0L
+}
+# Picks the profile for this machine and returns it with a line for the player.
+# Qwen4-35B-A3B maps 32.8 GiB of weights. Next to the game and the system it needs a machine with 48 GB,
+# which Windows reports as a little less, hence the limit of 44 GiB. On a smaller machine the game would
+# refuse every request, so a CPU start stops here, before any download, unless -Trotzdem is given.
+# A GPU or hybrid start only gets a note, because video memory carries part of the model.
+function Select-Profil([string]$Wahl,[long]$Speicher,[string]$Modus,[bool]$Erzwingen) {
+    $grenze=44GB
+    $gb=[math]::Round($Speicher/1GB)
+    if ($Wahl -eq 'Auto') {
+        if ($Speicher -ge $grenze) { return 'Qwen4',"Profil Qwen4: $gb GB Arbeitsspeicher. Mit -Profil Gemma4 startet das kleinere Modell." }
+        if ($Speicher -le 0) { return 'Gemma4','Profil Gemma4: Arbeitsspeicher unbekannt. Qwen4 braucht 48 GB und startet mit -Profil Qwen4.' }
+        return 'Gemma4',"Profil Gemma4: $gb GB Arbeitsspeicher. Qwen4 braucht einen Rechner mit 48 GB."
+    }
+    if ($Wahl -eq 'Qwen4' -and $Speicher -gt 0 -and $Speicher -lt $grenze) {
+        $knapp="Qwen4-35B-A3B braucht neben dem Spiel einen Rechner mit 48 GB Arbeitsspeicher, dieser hat $gb GB."
+        if ($Modus -ne 'CPU') { return 'Qwen4',"$knapp Im Betrieb $Modus traegt der Grafikspeicher einen Teil des Modells. Sperrt das Spiel Anfragen, mit -Profil Gemma4 starten." }
+        if (!$Erzwingen) { throw "$knapp Das Spiel wuerde jede Anfrage sperren. Starte mit -Profil Gemma4 oder erzwinge den Start mit -Trotzdem." }
+        return 'Qwen4',"$knapp Das Spiel wird Anfragen voraussichtlich sperren. Start erzwungen."
+    }
+    return $Wahl,"Profil $Wahl"
+}
+$Profil,$hinweis=Select-Profil $Profil (Get-Arbeitsspeicher) $Betrieb $Trotzdem.IsPresent
+Write-Host $hinweis
 if (!$Ordner) { $Ordner = Join-Path $PSScriptRoot 'Lokale-Modelle' }
 $Ordner = [IO.Path]::GetFullPath($Ordner)
 if ($Herunterladen) { [IO.Directory]::CreateDirectory($Ordner) | Out-Null }
@@ -34,6 +63,7 @@ if (!$Server) {
 }
 if ($Profil -eq 'Qwen4') {
     $name='qwen4-35b-a3b'
+    $label='Qwen4-35B-A3B'
     $base='https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_M'
     $file1='Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf'
     $file2='Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf'
@@ -41,6 +71,7 @@ if ($Profil -eq 'Qwen4') {
     $null=Get-VerifiedFile $file2 "$base/$file2" '419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4'
 } else {
     $name='gemma-4-12b-it'
+    $label='Gemma 4 12B IT'
     $file1='gemma-4-12b-it-qat-q4_0.gguf'
     $model=Get-VerifiedFile $file1 "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/$file1" '93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b'
 }
@@ -55,6 +86,7 @@ if (!$Server) {
 }
 $layers=switch($Betrieb) { CPU { 0 } Hybrid { $Schichten } GPU { 999 } }
 Write-Host "Bloom Intelligence: $name auf 127.0.0.1 Port $Port. Schliessen mit Strg+C."
+Write-Host "Im Spiel unter Esc > Bloom Intelligence > Lokales Modell '$label' und Port $Port waehlen, Anfragen zulassen, speichern."
 try {
     # Without --cache-ram 0 the server keeps every request in a prompt cache of up to 8 GiB of host memory.
     # The game sends short, differing requests, so the cache only costs memory until the game's reserve blocks them.
