@@ -100,7 +100,7 @@ public partial class Hud
     }
     void Customers(){
         T("Wer kauft heute ein?",170,212,513,25,Ink,false,true);
-        T("Bevorzugte Ware bringt bei der Zustellung 18 % Aufschlag, andere Ware 4 %.",658,211,757,18,Green,false,false,true);
+        T($"Zustellung: bevorzugte Ware 18 % Aufschlag, andere 4 %. Stammkunden zahlen bis zu {3*Patron.Step} % mehr.",658,211,757,18,Green,false,false,true);
         foreach(var a in V.Buyers){
             int x=170+636*(a.Id%2),y=254+(a.Id-2)/2*213;
             int units=V.Pantry(a.Id);
@@ -109,8 +109,10 @@ public partial class Hud
             Box(x,y,617,197,new("e6eee6"),15);
             T(a.Name+"   /   "+Valley.Occupation(a.Id),x+21,y+30,362,22,Ink,false,true);
             T(Euro.Show(a.Wallet),x+403,y+30,183,20,Green,false,true,true);
+            int loyal=V.Loyalty(a.Id);
             T($"Vorrat   {units} / {Valley.CupboardSize}      ·      Verbrauch bis {V.Consumption(a.Id)} Stück am Tag",x+22,y+70,570,17,Ink);
-            T(list,x+22,y+100,564,16,Green);
+            T(list,x+22,y+100,loyal>0?372:564,16,Green);
+            if(loyal>0)T($"{Patron.Names[loyal/Patron.Step]} +{loyal} %",x+403,y+100,183,16,Ochre,false,false,true);
             int mask=1<<(a.Id-2);
             Button(x+22,y+133,277,43,$"Planen   ·   {V.Demand(a.Id)} Bedarf",()=>{draft=draft with{Mask=mask,Target=Valley.Village};FreightTab(0);},
                 blocked:(V.Demand(a.Id)>0)?null:"Dieser Haushalt hat heute keinen weiteren Bedarf.",primary:true,control:"Liefern "+a.Id);
@@ -118,6 +120,7 @@ public partial class Hud
         }
         var p=S.Flow;
         T($"Dorf gesamt   ·   {p?.Purchases??0} eingekauft   /   {p?.Used??0} verbraucht   /   {p?.Discarded??0} verdorben   /   {p?.Forwarded??0} regional weitergegeben",170,719,1244,18,Green);
-        T("Überschüsse der Regionalabnahme verlassen das Dorf. Direkte Käufe sind durch Kaufkraft und Platz begrenzt.",170,756,1240,17,Fade);
+        T("Überschüsse der Regionalabnahme verlassen das Dorf. Direkte Käufe sind durch Kaufkraft und Platz begrenzt.",170,756,1000,17,Fade);
+        Button(1186,737,228,40,"Stammkunden",()=>OpenChronicle(3),size:16,advice:"Kauftage, Vertrauen und Treueaufschlag je Haushalt in der Hofchronik.");
     }
 }

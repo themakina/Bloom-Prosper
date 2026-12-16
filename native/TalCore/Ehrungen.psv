@@ -1,0 +1,67 @@
+ernte_1|ernte|1|1|Erste Ernte|Die erste eigene Ernte ist eingebracht.
+ernte_2|ernte|25|2|Volle Körbe|25 Ernten von Beet oder Baum eingebracht.
+ernte_3|ernte|150|3|Geübte Hand|150 Ernten eingebracht.
+ernte_4|ernte|600|5|Meister der Beete|600 Ernten eingebracht.
+ernte_5|ernte|2000|8|Zweitausend Ernten|2000 Ernten eingebracht.
+absatz_1|absatz|1|1|Erster Verkauf|Die erste Ware hat den Hof verlassen.
+absatz_2|absatz|40|2|Marktgänger|40 Stück verkauft.
+absatz_3|absatz|300|3|Feste Größe am Markt|300 Stück verkauft.
+absatz_4|absatz|1200|5|Versorger des Dorfs|1200 Stück verkauft.
+absatz_5|absatz|4000|8|Kornkammer des Tals|4000 Stück verkauft.
+umsatz_1|umsatz|100|1|Die ersten hundert Euro|100 € Warenumsatz erreicht.
+umsatz_2|umsatz|1000|2|Volle Kasse|1.000 € Warenumsatz erreicht.
+umsatz_3|umsatz|5000|3|Solider Betrieb|5.000 € Warenumsatz erreicht.
+umsatz_4|umsatz|15000|5|Wirtschaftskraft|15.000 € Warenumsatz erreicht.
+umsatz_5|umsatz|40000|8|Großer Name im Tal|40.000 € Warenumsatz erreicht.
+vielfalt_1|vielfalt|3|1|Bunter Anfang|Drei verschiedene Erzeugnisse geerntet.
+vielfalt_2|vielfalt|7|2|Vielfalt im Beet|Sieben verschiedene Erzeugnisse geerntet.
+vielfalt_3|vielfalt|12|3|Sortenreich|Zwölf verschiedene Erzeugnisse geerntet.
+vielfalt_4|vielfalt|18|5|Lebendiges Sortiment|18 verschiedene Erzeugnisse geerntet.
+vielfalt_5|vielfalt|22|8|Alles, was das Tal hergibt|22 verschiedene Erzeugnisse aus Beet, Baum, Stall und Wasser geerntet.
+guete_1|guete|1|1|Erste Premium-Ernte|Zum ersten Mal in Güte Premium geerntet.
+guete_2|guete|30|2|Auge für Güte|30 Stück in Güte Premium geerntet.
+guete_3|guete|200|3|Premium aus Überzeugung|200 Stück in Güte Premium geerntet.
+guete_4|guete|800|5|Beste Pflege|800 Stück in Güte Premium geerntet.
+guete_5|guete|2500|8|Maßstab für Qualität|2500 Stück in Güte Premium geerntet.
+auftrag_1|auftrag|1|1|Wort gehalten|Die erste Dorfanfrage erfüllt.
+auftrag_2|auftrag|5|2|Verlässlicher Lieferant|Fünf Dorfanfragen erfüllt.
+auftrag_3|auftrag|20|3|Partner der Betriebe|20 Dorfanfragen erfüllt.
+auftrag_4|auftrag|50|5|Rückgrat der Dorfküchen|50 Dorfanfragen erfüllt.
+auftrag_5|auftrag|120|8|Unverzichtbar|120 Dorfanfragen erfüllt.
+stamm_1|stamm|1|2|Erste Stammkundschaft|Ein Haushalt kauft regelmäßig bei dir ein.
+stamm_2|stamm|2|3|Man kennt sich|Zwei Haushalte sind Stammkunden.
+stamm_3|stamm|4|5|Das ganze Dorf kauft bei dir|Alle vier Haushalte sind Stammkunden.
+treue_1|treue|1|3|Auf dich ist Verlass|Ein Haushalt ist treuer Stammkunde.
+treue_2|treue|4|8|Vier treue Häuser|Alle vier Haushalte sind treue Stammkunden.
+jahre_1|jahre|1|2|Ein Jahr im Tal|Das erste Hofjahr ist abgeschlossen.
+jahre_2|jahre|2|3|Zweiter Frühling|Zwei Hofjahre abgeschlossen.
+jahre_3|jahre|3|5|Verwurzelt|Drei Hofjahre abgeschlossen.
+jahre_4|jahre|5|8|Fünf Jahre Hofgeschichte|Fünf Hofjahre abgeschlossen.
+jahre_5|jahre|10|13|Ein Jahrzehnt|Zehn Hofjahre abgeschlossen.
+tag_1|tag|20|1|Guter Tag|Ein Tag mit mindestens 20 € Ergebnis.
+tag_2|tag|60|2|Starker Markttag|Ein Tag mit mindestens 60 € Ergebnis.
+tag_3|tag|120|3|Rekordtag|Ein Tag mit mindestens 120 € Ergebnis.
+tag_4|tag|200|5|Goldener Tag|Ein Tag mit mindestens 200 € Ergebnis.
+land_1|land|2|2|Nachbarfläche|Das zweite Flurstück gehört zum Hof.
+land_2|land|4|3|Stattlicher Hof|Vier Flurstücke gehören zum Hof.
+land_3|land|8|8|Das ganze Tal bestellt|Alle acht Flurstücke rund um das Dorf gehören zum Hof.
+eier_1|eier|1|1|Erstes Ei|Das erste Ei aus dem eigenen Stall.
+eier_2|eier|60|2|Frühstückslieferant|60 Eier gesammelt.
+eier_3|eier|400|3|Hühnerglück|400 Eier gesammelt.
+obst_1|obst|1|1|Erster Apfel|Der erste Apfel vom eigenen Baum.
+obst_2|obst|100|2|Streuobstwiese|100 Äpfel gepflückt.
+obst_3|obst|600|3|Apfelreich|600 Äpfel gepflückt.
+fisch_1|fisch|1|1|Petri Heil|Der erste Fisch ist gefangen.
+fisch_2|fisch|30|2|Am Wasser zu Hause|30 Fische gefangen.
+fisch_3|fisch|200|3|Teichwirt|200 Fische gefangen.
+glas_1|glas|1|1|Erstes Glas|Das erste Glas aus der Einkochküche ist fertig.
+glas_2|glas|30|2|Volle Vorratskammer|30 Gläser eingekocht.
+glas_3|glas|200|3|Einkochmeister|200 Gläser eingekocht.
+saat_1|saat|1|1|Eigene Saat|Zum ersten Mal eigenes Saatgut gewonnen.
+saat_2|saat|20|2|Saatgutbewahrer|20 Portionen eigenes Saatgut gewonnen.
+saat_3|saat|100|3|Hüter der Hofsaat|100 Portionen eigenes Saatgut gewonnen.
+tilgung_1|tilgung|25|1|Zurückgezahlt|25 € Kredit an die Dorfkasse getilgt.
+tilgung_2|tilgung|250|3|Verlässlicher Schuldner|250 € Kredit an die Dorfkasse getilgt.
+ausbau_1|ausbau|1|1|Erster Ausbau|Die erste eigene Anlage steht auf dem Hof.
+ausbau_2|ausbau|4|2|Hof mit Zukunft|Vier verschiedene Anlagen stehen auf dem Hof.
+ausbau_3|ausbau|8|5|Vollständiger Betrieb|Acht verschiedene Anlagen stehen auf dem Hof.
