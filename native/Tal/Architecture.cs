@@ -239,11 +239,12 @@ public static partial class Architecture
                     bool shifted=slate&&(row&1)!=0;
                     for(int i=0;i<count+(shifted?1:0);i++){
                         float x=-a+(i-(shifted?.5f:0))*spacing;
-                        Color clay=Vary(colour,.12f);
+                        // Split slate comes from one quarry. Keep each course close in tone.
+                        Color clay=Vary(colour,slate?.055f:.12f);
                         if(patina){
                             // Mineral staining along the drip edge and at overlaps.
                             float wear=.35f+.29f*MathF.Sin(i*.51f+row*.89f)+.22f*MathF.Cos(i*.87f-row*.94f);
-                            clay=clay.Lerp(new Color("645440"),Math.Max(0,wear)*(row==0?.79f:.38f));
+                            clay=clay.Lerp(new Color("645440"),Math.Max(0,wear)*(slate?row==0?.46f:.15f:row==0?.79f:.38f));
                         }
                         float start=Math.Max(x,-a),finish=Math.Min(x+spacing,a);
                         Pantile(lo,hi,n,start,finish-start,clay,patina,row,i,shell);
@@ -769,7 +770,7 @@ public static partial class Architecture
             const float x=2.515f, rear=-2.251f, front=-.804f, eave=CoopEave;
             var red=new Color("c95032");
             var trim=new Color("e6dac1");
-            var slate=new Color("555f61");
+            var slate=new Color("424d54");
             Box(0,1.04f,-1.527f,2*x,1.65f,front-rear,shadow);
             foreach(int side in new[]{-1,1}){
                 float end=side*x;

@@ -8,7 +8,7 @@ public static partial class Architecture
     // survive the material change. Rain darkens unsealed surfaces preferentially.
     static readonly Dictionary<Coat,(string Scan,Vector3 Mean,float Amount,float Strength)> coatings=new(){
         [Coat.Run]=(Haven.Id("Erde","Auslauf"),new(.209f,.143f,.073f),.98f,.95f),
-        [Coat.Slate]=(Haven.Id("Stein","Dach","bewittert"),new(.563f,.523f,.459f),.88f,.76f),
+        [Coat.Slate]=(Haven.Id("Stein","Dach","bewittert"),new(.563f,.523f,.459f),.5f,.76f),
         [Coat.Siding]=(Haven.Id("Holz","Schalung"),new(.297f,.239f,.196f),.91f,.8f),
         [Coat.HallFloor]=(Haven.Id("Stein","Boden","Halle"),new(.201f,.188f,.176f),.67f,.66f),
         [Coat.Asphalt]=(Haven.Id("Stein","Boden","Verkehr"),new(.356f,.353f,.333f),.82f,.91f),
@@ -139,7 +139,7 @@ public static partial class Architecture
                 body=mix(body,vec3(.254,.284,.107)*(.54+1.06*grain.g),moss*.84);
                 wet=clamp(wet+.21*film_water*moss,0.,1.);
                 // Local slope and splitting interrupt the low-angle wet reflection.
-                vec3 facet=normalize(NORMAL+.68*(TANGENT*(xy.x-.5)+BINORMAL*(xy.y-.5)));
+                vec3 facet=normalize(NORMAL+.3*(TANGENT*(xy.x-.5)+BINORMAL*(xy.y-.5)));
                 vec3 mirror=mat3(INV_VIEW_MATRIX)*reflect(-VIEW,facet);
                 float low=clamp(dot(mirror,bp_light.xyz),0.,1.);
                 float shine=above*wet*bp_light.w*(1.-bp_weather.w)*(1.-moss)*(1.-film);
@@ -148,6 +148,9 @@ public static partial class Architecture
                     sheen+=vec3(.654,.456,.172)*pow(low,7.)*smoothstep(.22,.74,grain.r);
                 EMISSION=(OUTPUT_IS_SRGB?sheen:sheen*sheen)*shine;
                 rough+=.17*moss+.11*lichen;
+                // One slate samples a small part of the scan. Its seams must not
+                // tint whole shingles, the laid courses already carry the joints.
+                AO=mix(1.,shade,.4);
             }
             #endif
             #ifdef TIMBER
@@ -180,7 +183,8 @@ public static partial class Architecture
             float soaked=outdoors*clamp(wet*(1.+absorption*(.84-grain.r)),0.,1.);
             body*=1.-.28*footing*clamp(grain.r,.4,1.)-soaked*(.114+.17*absorption);
             #ifdef STONE
-            body*=mix(.66,1.,shade)*mix(vec3(1.),vec3(.67,.78,.53),joint*(.31+.36*history.r+.22*history.b));
+            float seam=slate?.3:1.;
+            body*=mix(1.-.34*seam,1.,shade)*mix(vec3(1.),vec3(.67,.78,.53),seam*joint*(.31+.36*history.r+.22*history.b));
             #endif
             body=mix(body,vec3(.705,.76,.809)*(.81+.19*grain.r),film*.86);
             ALBEDO=OUTPUT_IS_SRGB?body:pow(max(vec3(0.),body),vec3(2.2));
