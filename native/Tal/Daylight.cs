@@ -8,6 +8,8 @@ public partial class WorldView
     internal int DrawnGrass=>land.DrawnGrass;
     internal bool DepthPass=>lens.DepthPass;
     internal float Haze=>lens.Density;
+    // Share of the golden grade that the last frame handed to the lens.
+    internal float GoldenLight {get;private set;}
     float overcast=-1;
     float mist;
     int lightQuality=1;
@@ -143,6 +145,12 @@ public partial class WorldView
         float wind=v.F.Weather switch{"rain"=>1.19f,"snow"=>.76f,"cloud"=>.66f,"mist"=>.19f,_=>.44f};
         Crops.Breeze(new(wind,Mathf.Round(weather.Rain*10)*.1f,v.F.Season==3?1:0,v.SnowCover));
         lens.Air(scattering>0?haze*.42f:haze,scattering>0?mist*.42f:mist);
+        // The golden grade extends the warm light of a low sun into the bright
+        // morning and late afternoon. It fades towards the day's highest sun and
+        // leaves dusk, a low winter arc, overcast skies and snow as they are.
+        float peak=SunPosition.At(v.F.Season,v.F.Date,v.F.Options.Length,12.05f).Height;
+        GoldenLight=sky.Golden(peak,overcast,v.SnowCover);
+        lens.Golden(GoldenLight);
         lens.Sunbreaks(Mirrors,Eye,d);
         lens.Frame(Eye,radius,Photograph,dt);
         return day;
