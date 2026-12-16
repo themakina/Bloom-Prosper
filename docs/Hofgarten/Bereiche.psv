@@ -27,7 +27,11 @@
 032 031 035 101|Client|native/Tal|Crops PlantForms
 103|Client|native/Tal|Daylight WeatherView WindField PlantSignals LivingAir
 013|Client|native/Tal|EarthPanel
-104|Client|native/Tal|FarmAudio
+104|Client|native/Tal|FarmAudio FarmAmbience FarmMusic SoundWindow
+104|Clienttest|native/Tal|SoundChecks
+104|Kern|native/TalCore|Soundscape Klang/Synth Klang/Songbook Klang/Foley
+104|Kerntest|native/TalTests|SoundTests
+104|Labor|native/Tools|Klangprobe/Program.cs
 071|Client|native/Tal|FarmReviewWindow
 056|Client|native/Tal|FarmWindow RestWindow
 138|Client|native/Tal|FieldGuide
@@ -241,3 +245,11 @@
 134 133|Client|native/Tal|WorldMenu
 021 102|Client|native/Tal|SeatMotion
 134 021|Clienttest|native/Tal|WorldChecks
+025 024 057 064|Kern|native/TalCore|CrewWork Workforce Roster Personal.psv
+025 024 064|Kerntest|native/TalTests|WorkforceTests
+038 032 060|Kern|native/TalCore|Breeding
+038 032 089|Kerntest|native/TalTests|BreedingTests
+042 089|Client|native/Tal|WellSupply
+089 042 066|Kerntest|native/TalTests|WellSupplyTests
+065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
+038 032|Client|native/Tal|SeedBankWindow

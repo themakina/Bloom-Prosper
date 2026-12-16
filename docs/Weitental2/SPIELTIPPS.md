@@ -4,7 +4,7 @@
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
-| Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) |
+| Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
@@ -47,6 +47,15 @@ Unter den Messwerten steht der Wind in 0,5 m, 2 m und 6 m Höhe über dem gewäh
 
 ## Pflanzen und Wasser
 
+**In Entwicklung** · In der **Saatgutbank** unter **Saatgut** vergleichst du Erbsen und Buschbohnen. Öffne **Merkmale**, **Stammbaum** oder **Zuchthistorie**. Für eigene Saat lässt du reife Hülsen zwei Nächte stehen und gewinnst Saat statt einer Frischernte. Unter **Kreuzen** wählst du zwei passende blühende Bestände derselben Art. Mit **Aussaat** kommst du zur Saatliste zurück.
+
+**In Entwicklung · Wasser in trockenen Wochen**
+Im **Hofbuch → Wirkungskette** siehst du, wie fehlender Niederschlag über Grundwasser und Ernte bis zu den Marktpreisen wirkt. Wähle eine Menge und **Prüfen**. Erst wenn du den angezeigten Preis bestätigst, kommt das Wasser. **Abbrechen** bringt dich zur Wirkungskette zurück.
+
+Für eine genaue Literzahl öffne den Brunnen und wähle **Wasserlieferung**. Die Differenz zwischen 72 Litern und der tatsächlichen Morgenfüllung bestimmt das Tageskontingent. Zeigt die Anzeige morgens 64 Liter, kannst du insgesamt acht Liter bestellen. Auch wenn du danach die Gießkanne füllst, bleiben es acht.
+
+Wähle ganze Liter und drücke **Lieferung prüfen**. Du siehst Preis, Füllstand nach der Lieferung und Restkasse. **Abbrechen** ist kostenlos. Erst die Bestellung füllt den Brunnen auf. Bei aktivierter Wasserbilanz erfasst die nächste Entnahme das Wasser wie gewohnt. Eine Änderung der Trockenstufe beeinflusst die Brunnenfüllung ab dem nächsten Morgen.
+
 ### Welche Pflanzdichte passt zum Beet?
 
 Im Menü **Saatgut** unter den Arten steht die Auswahl **Weit**, **Normal** oder **Eng**. Sie betrifft neue Aufträge. Ein größeres Raster beim Beetbau verändert nur die freien Wege zwischen Beeten. Das Saatmuster im Beet verändert dagegen Verbrauch, Arbeitsdauer, Güte und Ertrag. Bei zu wenig Saat kannst du die Dichte zurücknehmen oder im Handel nachkaufen. Im Zonenwerkzeug gilt dieselbe Dichte. Im Beetinspektor erkennst du, wenn der Nährstoffvorrat für enge Reihen knapp wird.
@@ -88,7 +97,7 @@ So kommst du gut durch eine Trockenperiode:
 
 - **Früh hinsehen.** Die Hofpost meldet sich am vierten, siebten und zwölften Tag. Der Hinweis öffnet die Wirkungskette beim wichtigsten Glied.
 - **Wasser einteilen.** Reicht der Brunnen nicht für alle Beete, gieße zuerst die Kulturen mit dem höchsten Erlös. Ein Beet unter Glas verliert kein zusätzliches Wasser.
-- **Wasser liefern lassen.** Stelle im Fenster mit **−** und **+** die Liter ein und klicke **Wasser liefern**. Lieferbar ist nur die Menge, die dem Brunnen heute gegenüber einem normalen Tag fehlt. Den Betrag findest du in der Hofkasse unter „Wasserlieferung“.
+- **Wasser liefern lassen.** Stelle im Fenster mit **−** und **+** die Liter ein und wähle **Prüfen**. Erst wenn du den Preis bestätigst, kommt die Lieferung. Lieferbar ist nur die Menge, die dem Brunnen heute gegenüber einem normalen Tag fehlt. Den Betrag findest du in der Hofkasse unter „Wasserlieferung“.
 - **Regen sammeln.** Eine Regenstation fängt an jedem Regentag 24 Liter auf. Ihr Tank ist vom Brunnen unabhängig.
 - **Knappheit nutzen.** Wer in der Trockenperiode ernten kann, verkauft zu höheren Preisen. Haushalte, die du jetzt belieferst, vertrauen dir danach mehr und bieten höhere Preise.
 
@@ -197,6 +206,8 @@ Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kosten
 
 **Wer kauft noch im Fachmarkt?** · Auch die Haushalte im Dorf kaufen Saat, Gartenbedarf und Pflanzen. Gegen 10:30 und 16:00 Uhr macht sich jemand auf den Weg. Du siehst die Person durch die Halle gehen, am Regal zugreifen und die Packung im Korb zur Kasse tragen. Ein Klick auf den Dorfmarkt zeigt bei jedem Haushalt, wo er gerade ist, zum Beispiel „Zum Regal im Fachmarkt“ oder „An der Kasse“. Mit **Folgen** geht die Kamera mit.
 
+Vereinbarst du in diesem Moment eine Übergabe am Stand oder an der Haustür, verlässt der Haushalt die Schlange. Seine unbezahlten Packungen sind sofort wieder im Regal verfügbar. Das gilt auch, wenn du direkt nach der Zusage speicherst.
+
 Ist nur noch eine Packung da, bekommt sie, wer zuerst am Regal ist. Warst du gerade auf dem Weg dorthin, meldet das Spiel, wer schneller war, und dein Rundgang geht ohne diesen Artikel weiter. Was schon in deinem Wagen liegt, nimmt dir niemand weg. Die Haushalte bezahlen an der Kasse aus ihrem Einkaufsetat und behalten 80 € für Lebensmittel zurück. Ein Verkauf an deinem Hof geht vor. Am nächsten Morgen füllt der Lieferant die Regale wieder auf. *(In Entwicklung auf main.)*
 
 **Was tun, wenn die Kasse besetzt ist?** · Der Fachmarkt hat eine Kasse. Steht dort schon jemand, stellt sich deine Figur an den gelben Bodenmarken hinten an und rückt von selbst auf. Das Kassenfenster und die Arbeitsleiste zeigen deinen Platz, zum Beispiel „Platz 2 in der Schlange“. Mit **Schlange verlassen** gibst du den Platz frei. Deine Ware bleibt im Wagen.
@@ -302,6 +313,30 @@ Im Spiel ist der lokale Dienst anfangs aus. Nach dem Start des Servers die Kennu
 Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. Ein selbst gewählter Dienst muss vertrauenswürdig sein. Bei hohen Antwortzeiten kannst du klassisch fortfahren.
 
 [Zurück zur Tagesplanung](#den-tag-planen) · [Am Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
+
+## Ton und Musik
+
+**In Entwicklung** auf main
+
+Öffne **Menü → Ton und Musik** oder suche mit **Strg + F** nach „Lautstärke“. Das Tal steht still, solange das Fenster offen ist. Deshalb spielt jeder Regler beim Verstellen ein kurzes Beispiel.
+
+| Regler | Was du damit lauter oder leiser stellst |
+| --- | --- |
+| **Gesamt** | Alle Geräusche und die Musik zusammen |
+| **Musik** | Die Stücke zur Jahreszeit |
+| **Umgebung** | Wind, Regen, Donner, Tiere und Wasser |
+| **Arbeit** | Schritte, Werkzeuge und Handgriffe |
+| **Hinweise** | Klicks, Münzen und Meldungen |
+
+Der Schalter **Musik** stellt nur die Stücke ab, die Geräusche des Tals bleiben. **Ton** schaltet alles stumm. **Standardwerte** bringt alle Regler auf die Abmischung des Spiels zurück. Deine Auswahl gilt für alle Höfe auf diesem PC.
+
+**Wann spielt Musik?** · Kurz nach dem Start und nach dem Aufstehen beginnt ein Stück. Danach bleibt es ein bis zwei Minuten still, bevor das nächste folgt. An hellen Tagen hörst du das Tagesstück der Jahreszeit, am Abend sowie bei Regen, Nebel und Schnee das ruhigere. Unten im Fenster steht, welches Stück gerade läuft. Liegt das Spielfenster im Hintergrund, hält die Musik an und setzt später an derselben Stelle fort.
+
+**Was sagt dir der Ton?** · Bewege die Kamera, denn du hörst die Umgebung dort, wo du hinsiehst. Summen an einem Beet heißt, dass dort gerade Blüten offen sind. Plätschert es an der Regenstation, läuft bei Regen Wasser in die Tonne. Bleibt sie trotz Regen still, ist der Regenzulauf geschlossen. Donner gibt es nur bei Regen mit stürmischen Böen. Eine Münze bestätigt eine Einnahme. Zwei kurze, tiefe Töne bedeuten, dass eine Aktion abgelehnt wurde. Den Grund liest du in der Meldung.
+
+Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpassen** mit **Hinweiston** für den aktuellen Hof ab. Unter **F4** stellt **Hinweistöne stumm** Meldungstöne und Münzen ab. Natur und Arbeit bleiben hörbar.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
 ## Bedienung und Kamera
 

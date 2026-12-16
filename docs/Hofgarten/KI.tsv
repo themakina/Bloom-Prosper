@@ -23,7 +23,7 @@ BP-021	Modulare Architektur	engine	Bloom Engine	Kein Modellauftrag	–
 BP-022	Wege und Bewegung	botany	Bloom Botany	Aktion mit Modellwahl	botany.route
 BP-023	Handwerkzeuge und Ausbaustufen	units	Mengen und Maße	Kein Modellauftrag	–
 BP-024	Arbeitswarteschlange	priority	Arbeitsplanung	Teilauskunft	priority.inspect
-BP-025	Personalmanagement	workforce	Bloom Workforce	Geplant	–
+BP-025	Personalmanagement	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-030	Beete anlegen	botany	Bloom Botany	Kein Modellauftrag	–
 BP-031	Individuelle Pflanzabstände	botany	Bloom Botany	Indirekter Bezug	–
 BP-032	Gartenzyklus	botany	Bloom Botany	Aktion mit Modellwahl	botany.route
@@ -32,14 +32,14 @@ BP-034	Obst und mehrjährige Kulturen	lifecycle	Bloom Lifecycle	Indirekter Bezug
 BP-035	Anbauspektrum	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-036	Botanische Stammdaten	botany	Bloom Botany	Kein Modellauftrag	–
 BP-037	Bloom Encyclopedia	encyclopedia	Bloom Encyclopedia	Kein Modellauftrag	–
-BP-038	Züchtung und Genetik	genetics	Bloom Genetics	Geplant	–
+BP-038	Züchtung und Genetik	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-039	Forschung und Praxis	research	Bloom Research	Kein Modellauftrag	–
 BP-040	Boden und Fruchtfolge	resources	Bloom Resources	Kein Modellauftrag	–
 BP-041	Lebendiger Boden	resources	Bloom Resources	Kein Modellauftrag	–
 BP-042	Manuelle Wasserversorgung	resources	Bloom Resources	Teilauskunft	resources.inspect
 BP-043	Regenstation und Sensor	resources	Bloom Resources	Kein Modellauftrag	–
 BP-044	Versorgungsnetze	networks	Bloom Networks	Kein Modellauftrag	–
-BP-045	Gewächshaus	climate	Bloom Climate	Indirekter Bezug	–
+BP-045	Gewächshaus	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-046	Ökologie	ecology	Bloom Ecology	Indirekter Bezug	–
 BP-047	Gewässer und Angeln	population	Bloom Population	Kein Modellauftrag	–
 BP-048	Futterwirtschaft und Reststoffe	recycling	Reststoffe	Teilauskunft	recycling.inspect
@@ -48,11 +48,11 @@ BP-051	Fortpflanzung	population	Bloom Population	Kein Modellauftrag	–
 BP-052	Weitere Tierarten	population	Bloom Population	Geplant	–
 BP-053	Tiergesundheit	quality	Bloom Quality	Geplant	–
 BP-054	Tierprodukte und Handwerk	production	Bloom Production	Geplant	–
-BP-055	Figur gestalten	relations	Beziehungen	Kein Modellauftrag	–
-BP-056	Persönlichkeit und Bedürfnisse	relations	Beziehungen	Kein Modellauftrag	–
+BP-055	Figur gestalten	relations	Bloom Social	Kein Modellauftrag	–
+BP-056	Persönlichkeit und Bedürfnisse	relations	Bloom Social	Kein Modellauftrag	–
 BP-057	Bezahlte Verkaufshilfe	workforce	Bloom Workforce	Teilauskunft	workforce.inspect
 BP-058	Bevölkerung und Gemeinde	households	Haushalte	Indirekter Bezug	–
-BP-059	Tourismus	relations	Beziehungen	Geplant	–
+BP-059	Tourismus	relations	Bloom Social	Geplant	–
 BP-060	Ernte zum Haus bringen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-061	Korb und Schubkarre	machines	Geräte	Teilauskunft	machines.inspect
 BP-062	Weitere Transportmittel	logistics	Bloom Logistics	Kein Modellauftrag	–
@@ -79,20 +79,20 @@ BP-082	Bloom Validation	validation	Bloom Validation	Teilauskunft	validation.insp
 BP-083	Bloom Memory	memory	Bloom Memory	Teilauskunft	memory.inspect
 BP-084	Gemeinsame Hardwarebudgets	scale	Simulationslast	Technische Anbindung	–
 BP-085	Früher KI-Spielversuch	market	Bloom Market	Aktion mit Modellwahl	market.counter
-BP-086	Autonome Betriebe	enterprise	Bloom Enterprise	Geplant	–
+BP-086	Autonome Betriebe	world	Bloom World	Aktion mit Modellwahl	world.season
 BP-087	Der Talbote und Marktberichte	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-088	Ereignisse und prozedurale Aufträge	dynamics	Bloom Dynamics	Kein Modellauftrag	–
 BP-089	Risiko und Prävention	risk	Bloom Risk	Geplant	–
 BP-090	Hofchronik und Familiengeschichte	memory	Bloom Memory	Kein Modellauftrag	–
 BP-091	Hofrat	botany	Bloom Botany	Teilauskunft	botany.inspect
-BP-092	Dorfstimme und Korrespondenz	relations	Beziehungen	Geplant	–
+BP-092	Dorfstimme und Korrespondenz	relations	Bloom Social	Geplant	–
 BP-093	Erkundung und historische Funde	research	Bloom Research	Geplant	–
-BP-094	Hofprestige und Auszeichnungen	relations	Beziehungen	Kein Modellauftrag	–
+BP-094	Hofprestige und Auszeichnungen	relations	Bloom Social	Kein Modellauftrag	–
 BP-100	Strategische Kamera	interaction	Bedienung	Kein Modellauftrag	–
 BP-101	Landschaft und 3D-Modelle	experience	Bloom Experience	Kein Modellauftrag	–
 BP-102	Figuren und Animationen	experience	Bloom Experience	Kein Modellauftrag	–
-BP-103	Licht, Wetter und Jahreszeiten	climate	Bloom Climate	Teilauskunft	climate.inspect
-BP-104	Räumlicher Ton	experience	Bloom Experience	Kein Modellauftrag	–
+BP-103	Licht, Wetter und Jahreszeiten	climate	Bloom Atmosphere	Teilauskunft	climate.inspect
+BP-104	Räumlicher Ton und Musik	experience	Bloom Experience	Kein Modellauftrag	–
 BP-105	Bedienung und Barrierefreiheit	interaction	Bedienung	Kein Modellauftrag	–
 BP-106	Minikarte und Informationsansichten	space	Bloom Space	Kein Modellauftrag	–
 BP-107	Fotomodus	experience	Bloom Experience	Kein Modellauftrag	–
@@ -146,7 +146,7 @@ BP-024.01	Arbeitsfolge ändern	priority	Arbeitsplanung	Indirekter Bezug	–
 BP-024.02	Morgenrunde planen	priority	Arbeitsplanung	Indirekter Bezug	–
 BP-024.03	Rücklage und Pflegeprofil	priority	Arbeitsplanung	Indirekter Bezug	–
 BP-024.04	Pflegeauftrag bestätigen und fortsetzen	priority	Arbeitsplanung	Indirekter Bezug	–
-BP-025.01	Personal qualifizieren und Schichten planen	workforce	Bloom Workforce	Geplant	–
+BP-025.01	Personal qualifizieren und Schichten planen	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-031.01	Pflanzmuster auswählen	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.02	Saatpackungen kalkulieren	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.03	Wurzelraum und Nachbarkulturen	botany	Bloom Botany	Indirekter Bezug	–
@@ -177,7 +177,7 @@ BP-043.01	Mischung und Aufbereitung	resources	Bloom Resources	Kein Modellauftrag
 BP-043.02	Proben und Messverlauf	resources	Bloom Resources	Kein Modellauftrag	–
 BP-043.03	Salzbilanz und Pflanzenstress	resources	Bloom Resources	Kein Modellauftrag	–
 BP-043.04	Salz, pH und Wasserhärte	resources	Bloom Resources	Kein Modellauftrag	–
-BP-045.01	Geschütztes Pflanzenklima	climate	Bloom Climate	Indirekter Bezug	–
+BP-045.01	Geschütztes Pflanzenklima	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-046.01	Mikroklima im Tageslauf	ecology	Bloom Ecology	Indirekter Bezug	–
 BP-046.02	Bestäubung und Pflanzenvielfalt	ecology	Bloom Ecology	Indirekter Bezug	–
 BP-046.03	Mähen und Nachwachsen	ecology	Bloom Ecology	Indirekter Bezug	–
@@ -190,7 +190,7 @@ BP-050.01	Stall und Erstbesatz	population	Bloom Population	Kein Modellauftrag	�
 BP-050.02	Futter, Tränke und Eier	population	Bloom Population	Kein Modellauftrag	–
 BP-050.03	Trogkontakt, Trinken und Schlaf	population	Bloom Population	Kein Modellauftrag	–
 BP-051.01	Nachzucht im Hühnerstall	population	Bloom Population	Kein Modellauftrag	–
-BP-055.01	Kleidung und Regenarbeit	relations	Beziehungen	Kein Modellauftrag	–
+BP-055.01	Kleidung und Regenarbeit	relations	Bloom Social	Kein Modellauftrag	–
 BP-060.01	Traglast und Ernteweg	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-060.02	Heimweg und Entladen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-062.01	Teilabholung und Hilfsmittel	logistics	Bloom Logistics	Kein Modellauftrag	–
@@ -201,6 +201,7 @@ BP-063.01	Chargen prüfen und sperren	quality	Bloom Quality	Teilauskunft	quality
 BP-063.02	Zertifizierte Herkunft	trace	Herkunft	Geplant	–
 BP-064.01	Alternative Tour und Rückweg	logistics	Bloom Logistics	Indirekter Bezug	–
 BP-064.02	Verhandelte Ware bis zur Ankunft verfolgen	logistics	Bloom Logistics	Teilauskunft	logistics.inspect
+BP-064.03	Verkaufstour vergleichen und starten	logistics	Bloom Logistics	Aktion mit Modellwahl	logistics.dispatch
 BP-065.01	Hofverkauf	market	Bloom Market	Kein Modellauftrag	–
 BP-065.02	Individuelle Preisgestaltung	market	Bloom Market	Kein Modellauftrag	–
 BP-065.03	Händlerbestand und Nachkauf	market	Bloom Market	Kein Modellauftrag	–
@@ -229,25 +230,32 @@ BP-072.03	Bauteilverkauf und Sanierung	finance	Bloom Finance	Kein Modellauftrag	
 BP-072.04	Übernahme und Beteiligung	finance	Bloom Finance	Geplant	–
 BP-080.01	Treffpunkte und Ausflüge planen	dynamics	Bloom Dynamics	Aktion mit Modellwahl	dynamics.outing
 BP-080.02	Bereiche mit Hofdaten verknüpfen	dynamics	Bloom Dynamics	Teilauskunft	dynamics.inspect
+BP-080.03	Tagesnachfrage des Dorfes	economy	Bloom Economy	Aktion mit Modellwahl	economy.demand
 BP-081.01	Lokale Modellauswahl	intelligence	Bloom Intelligence	Technische Anbindung	–
 BP-081.02	Modellantwort auf geprüfte Auswahl begrenzen	intelligence	Bloom Intelligence	Technische Anbindung	–
+BP-081.03	Prüflauf mit echtem lokalem Sprachmodell	intelligence	Bloom Intelligence	Technische Anbindung	–
 BP-082.01	Gebundene Einmalfreigabe	validation	Bloom Validation	Technische Anbindung	–
 BP-082.02	Versioniertes Aktionsverzeichnis	validation	Bloom Validation	Technische Anbindung	–
 BP-083.01	Historische Notizen	memory	Bloom Memory	Historisch	–
 BP-083.02	Getrenntes Weltgedächtnis	memory	Bloom Memory	Teilauskunft	memory.inspect
+BP-083.03	Vertrauen und Aussprache mit einem Haushalt	relations	Bloom Social	Aktion mit Modellwahl	relations.talk
+BP-083.04	Gewohnheiten und Entscheidungsprotokoll	memory	Bloom Memory	Teilauskunft	memory.inspect
 BP-084.01	Modelllast und Warteschlange begrenzen	scale	Simulationslast	Technische Anbindung	–
 BP-085.01	Verhandlung mit wirksamer Entscheidung	market	Bloom Market	Aktion mit Modellwahl	market.counter
+BP-086.01	Nachbarbetriebe mit eigener Kulturwahl	world	Bloom World	Aktion mit Modellwahl	world.season
 BP-090.01	Hofchronik mit Suche über alle Jahre	memory	Bloom Memory	Kein Modellauftrag	–
 BP-090.02	Jahresseiten und Hofrekorde	memory	Bloom Memory	Kein Modellauftrag	–
 BP-090.03	Chronik für ältere Spielstände	memory	Bloom Memory	Kein Modellauftrag	–
 BP-090.04	Generationen, besondere Tiere und eigene Sorten	memory	Bloom Memory	Geplant	–
 BP-091.01	Hofrat mit einstellbaren Kategorien	risk	Bloom Risk	Teilauskunft	risk.inspect
 BP-091.02	Pflanzenrat und Pflegeweg	botany	Bloom Botany	Teilauskunft	botany.inspect
-BP-094.01	Auszeichnungen mit Tag und Beleg	relations	Beziehungen	Kein Modellauftrag	–
-BP-094.02	Ansehen und Ränge	relations	Beziehungen	Kein Modellauftrag	–
-BP-094.03	Stammkunden und Treueaufschlag	relations	Beziehungen	Kein Modellauftrag	–
-BP-094.04	Wettbewerbe der Dorfschau	relations	Beziehungen	Geplant	–
-BP-094.05	Spezialisierung des Betriebs	relations	Beziehungen	Geplant	–
+BP-091.04	Pflanzensprechstunde mit Behandlungsreihenfolge	botany	Bloom Botany	Aktion mit Modellwahl	botany.triage
+BP-091.05	Hofrat wählt den wichtigsten Hinweis	advisor	Bloom Advisor	Aktion mit Modellwahl	advisor.next
+BP-094.01	Auszeichnungen mit Tag und Beleg	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.02	Ansehen und Ränge	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.03	Stammkunden und Treueaufschlag	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.04	Wettbewerbe der Dorfschau	relations	Bloom Social	Geplant	–
+BP-094.05	Spezialisierung des Betriebs	relations	Bloom Social	Geplant	–
 BP-100.01	Schärfe und Kamerabewegung	interaction	Bedienung	Kein Modellauftrag	–
 BP-101.01	Oberflächenbibliothek	experience	Bloom Experience	Kein Modellauftrag	–
 BP-101.02	Gras, Blüten und Bodenkontakt	experience	Bloom Experience	Kein Modellauftrag	–
@@ -255,12 +263,18 @@ BP-101.03	Individuelle Pflanzen auf der GPU	experience	Bloom Experience	Kein Mod
 BP-101.04	Grafikprofile und Einzelwerte	experience	Bloom Experience	Kein Modellauftrag	–
 BP-102.01	Griff am Werkzeug	experience	Bloom Experience	Kein Modellauftrag	–
 BP-102.02	Stand, Last und Arbeitsschritt	experience	Bloom Experience	Kein Modellauftrag	–
-BP-103.01	Sonnenbahn und Jahreslicht	climate	Bloom Climate	Indirekter Bezug	–
-BP-103.02	Windwellen und räumliche Böen	climate	Bloom Climate	Indirekter Bezug	–
-BP-103.03	Wetter, Niederschlag und Beleuchtung	climate	Bloom Climate	Indirekter Bezug	–
-BP-103.04	Frühling, Blattfall und Winterruhe	climate	Bloom Climate	Indirekter Bezug	–
-BP-103.05	Pollen, Laub, Insektenflug und Haussperlinge	climate	Bloom Climate	Indirekter Bezug	–
-BP-103.06	Kontaktverschattung und Farbkorrektur	climate	Bloom Climate	Indirekter Bezug	–
+BP-103.01	Sonnenbahn und Jahreslicht	climate	Bloom Atmosphere	Indirekter Bezug	–
+BP-103.02	Windwellen und räumliche Böen	climate	Bloom Atmosphere	Indirekter Bezug	–
+BP-103.03	Wetter, Niederschlag und Beleuchtung	climate	Bloom Atmosphere	Indirekter Bezug	–
+BP-103.04	Frühling, Blattfall und Winterruhe	climate	Bloom Atmosphere	Indirekter Bezug	–
+BP-103.05	Pollen, Laub, Insektenflug und Haussperlinge	climate	Bloom Atmosphere	Indirekter Bezug	–
+BP-103.06	Kontaktverschattung und Farbkorrektur	climate	Bloom Atmosphere	Indirekter Bezug	–
+BP-104.01	Saisonmusik	experience	Bloom Experience	Kein Modellauftrag	–
+BP-104.02	Geräuschkulisse nach Ort, Wetter, Tageszeit und Jahreszeit	experience	Bloom Experience	Kein Modellauftrag	–
+BP-104.03	Arbeitstöne und Hinweistöne	experience	Bloom Experience	Kein Modellauftrag	–
+BP-104.04	Lautstärke, Musikschalter und Hörbeispiele	experience	Bloom Experience	Kein Modellauftrag	–
+BP-104.05	Klangerzeugung ohne Tonaufnahmen	experience	Bloom Experience	Kein Modellauftrag	–
+BP-103.08	Beetprognose bis zum Morgen mit Vorsorge	climate	Bloom Atmosphere	Aktion mit Modellwahl	climate.outlook
 BP-106.01	Fünf Standortkarten	space	Bloom Space	Kein Modellauftrag	–
 BP-111.01	Historische Spielstände lesen	archive	Projektarchiv	Kein Modellauftrag	–
 BP-111.02	Marktweg wieder aufnehmen	archive	Projektarchiv	Kein Modellauftrag	–
@@ -303,12 +317,14 @@ BP-021.08	Sitzplatz aus geprüften Entwürfen wählen	creative	Bloom Creative	Ak
 BP-024.05	Bis zu drei Schritte für heute ordnen	priority	Arbeitsplanung	Aktion mit Modellwahl	priority.morning
 BP-032.13	Pflanzenrat und dosierte Hilfe am Beet	botany	Bloom Botany	Aktion mit Modellwahl	botany.bed
 BP-105.01	Hofansicht und Bedienung	interaction	Bedienung	Kein Modellauftrag	–
+BP-042.04	Grundwasser, Brunnenmenge und Wasserlieferung	resources	Bloom Resources	Kein Modellauftrag	–
+BP-066.01	Knappheit im Tal mit Preisaufschlag und Mehrbedarf	market	Bloom Market	Kein Modellauftrag	–
+BP-066.02	Vertrauen der Haushalte aus der Knappheit	relations	Bloom Social	Kein Modellauftrag	–
+BP-091.03	Wirkungskette im Hofbuch	risk	Bloom Risk	Kein Modellauftrag	–
+BP-103.07	Trockenperioden mit Ankündigung und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
+BP-032.14	Trockenstress mit Folgen für Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
 BP-134.03	Handgriffe am Objekt	interaction	Bedienung	Kein Modellauftrag	–
 BP-134.04	Marken und Figuren anklicken	interaction	Bedienung	Kein Modellauftrag	–
 BP-021.09	Pause am Sitzplatz	engine	Bloom Engine	Kein Modellauftrag	–
-BP-103.07	Trockenperioden mit Ankündigung und Regelstufen	climate	Bloom Climate	Kein Modellauftrag	–
-BP-042.04	Grundwasser, Brunnenmenge und Wasserlieferung	resources	Bloom Resources	Kein Modellauftrag	–
-BP-032.14	Trockenstress mit Folgen für Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
-BP-066.01	Knappheit im Tal mit Preisaufschlag und Mehrbedarf	market	Bloom Market	Kein Modellauftrag	–
-BP-066.02	Vertrauen der Haushalte aus der Knappheit	relations	Beziehungen	Kein Modellauftrag	–
-BP-091.03	Wirkungskette im Hofbuch	risk	Bloom Risk	Kein Modellauftrag	–
+BP-038.01	Saatgutbank und Zuchtbuch	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.02	Linienertrag bei Trockenstress	genetics	Bloom Genetics	Kein Modellauftrag	–
