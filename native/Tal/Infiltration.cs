@@ -1,6 +1,76 @@
 using Godot;
 namespace Tal;
 
+public static partial class Crops
+{
+    // The pore water content comes exclusively from this bed. Neither rain
+    // nor meadow humidity can wet the surface through a closed glass roof.
+    static readonly ShaderMaterial?[] crusts=new ShaderMaterial?[101];
+    static Shader? furrows;
+    internal static ShaderMaterial FieldSkin(int moisture)
+    {
+        int band=Math.Clamp(moisture,0,100);
+        if(crusts[band]!=null)return crusts[band]!;
+        var coat=SoilMoisture(band);
+        var shader=furrows??=new Shader{Code="""
+            shader_type spatial;
+            render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+            uniform sampler2D soil_colour : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+            uniform sampler2D soil_normal : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+            uniform sampler2D soil_rough : repeat_enable, filter_linear_mipmap;
+            uniform vec4 tone;
+            uniform vec3 moisture;
+            varying vec3 local;
+            varying vec2 grain;
+            void vertex(){
+                local=VERTEX;
+                grain=(MODEL_MATRIX*vec4(VERTEX,1.)).xz*1.07;
+            }
+            void fragment(){
+                float rough=texture(soil_rough,UV).r;
+                float coarse=texture(soil_rough,grain).r;
+                float pores=texture(soil_rough,UV*3.1+grain*.36).r;
+                float crest=smoothstep(.058,.136,local.y+.036*(coarse-.53));
+                float shoulder=smoothstep(.78,.97,max(abs(local.x),abs(local.z)));
+                float straw=1.-step(.32,COLOR.a);
+                float pebble=step(.32,COLOR.a)*(1.-step(.64,COLOR.a));
+                float clay=1.-straw-pebble;
+                float rim=1.-shoulder;
+                float slope=1.-smoothstep(.064,.118,local.y);
+                // Between the ridges pores fill first. A dry raised crumb
+                // retains a powdery scattering layer longer than the trough.
+                float reservoir=clamp(.65*slope+.29*coarse+.28*pores,0.,1.);
+                float water=moisture.x;
+                float dew=smoothstep(.19,.89,water*(.74+.66*reservoir));
+                float pool=smoothstep(.56,.96,water)*smoothstep(.56,.91,reservoir)*rim*clay;
+                float dust=(1.-smoothstep(.05,.46,water))*(.33+.67*crest)*clay;
+                vec3 soil=texture(soil_colour,UV).rgb;
+                vec3 grains=texture(soil_colour,grain).rgb;
+                vec3 pigment=mix(soil,grains,.12+.17*shoulder);
+                pigment*=mix(tone.rgb,vec3(1.),.19*crest);
+                pigment=mix(pigment,pigment*vec3(.62,.68,.74),dew);
+                pigment=mix(pigment,vec3(.53,.392,.267)*(OUTPUT_IS_SRGB?1.:.32),dust*.28);
+                vec3 tinted=OUTPUT_IS_SRGB?COLOR.rgb:pow(COLOR.rgb,vec3(2.2));
+                vec3 solid=vec3((.76+.37*coarse)*(1.-water*(.32-.11*pebble)));
+                ALBEDO=tinted*mix(solid,pigment,clay)*(.82+.24*pores);
+                vec3 broad=texture(soil_normal,UV).xyz*2.-1.;
+                vec3 detail=texture(soil_normal,UV*3.1).xyz*2.-1.;
+                NORMAL_MAP=.5+.5*normalize(vec3(broad.xy+.34*detail.xy,max(.24,broad.z)));
+                NORMAL_MAP_DEPTH=mix(.28,.92,clay)*(1.-pool*.86);
+                ROUGHNESS=clamp(moisture.y*(.72+.35*rough)+dust*.11-dew*.15+.31*straw-pool*.21,.115,.99);
+                SPECULAR=clamp(moisture.z+.14*dew+.21*pool-.13*straw,.06,.58);
+                AO=clamp(.76+.26*crest+.19*pebble+.12*pores,.4,1.);
+            }
+            """};
+        var skin=new ShaderMaterial{Shader=shader};
+        SurfaceSet.Load("farm_soil").Bind(skin,"soil");
+        var c=coat.AlbedoColor;
+        skin.SetShaderParameter("tone",new Vector4(c.R,c.G,c.B,1));
+        skin.SetShaderParameter("moisture",new Vector3(band*.01f,coat.Roughness,coat.MetallicSpecular));
+        return crusts[band]=skin;
+    }
+}
+
 public partial class WorldView
 {
     // One transient wet edge on the existing furrow mesh. The simulation owns

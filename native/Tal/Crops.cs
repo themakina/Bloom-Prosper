@@ -263,23 +263,75 @@ public static partial class Crops
                 if(i>0&&j>0)Quad(a,a-1,a-1-stride,a-stride,true,false);
                 if(i>=2&&j>=2&&i%2==0&&j%2==0)Quad(a,a-2,a-2-2*stride,a-2*stride,false,true);
             }
-            for(int i=0;i<88;i++){
-                var p=SoilPoint(Rand(-.89f,.89f),Rand(-.90f,.90f));
-                float size=Rand(.011f,.032f);
-                var c=Tint(earth,Rand(.62f,1.37f));
-                Bulb(p,Up,size,size*.71f,c,4,2,detail:true);
+            // The roots of each stone or piece of litter sample the actual
+            // triangulated soil including planting hollows and vertex jitter.
+            V Surface(float x,float z){
+                int column=Math.Clamp((int)((x+.97f)*count/1.94f),1,count-2);
+                int row=Math.Clamp((int)((z+.97f)*count/1.94f),1,count-2);
+                for(int j=row-1;j<=row+1;j++)for(int i=column-1;i<=column+1;i++){
+                    int k=j*stride+i;
+                    var a=positions[k];
+                    var b=positions[k+stride+1];
+                    var u=b-a;
+                    for(int t=0;t<2;t++){
+                        var v=positions[k+(t==0?1:stride)]-a;
+                        float den=u.X*v.Z-v.X*u.Z;
+                        float w=((x-a.X)*v.Z-(z-a.Z)*v.X)/den;
+                        float h=((z-a.Z)*u.X-(x-a.X)*u.Z)/den;
+                        if(w>=-.00001f&&h>=-.00001f&&h+w<=1.00001f)return a+u*w+v*h;
+                    }
+                }
+                return SoilPoint(x,z);
             }
-            // Exposed roots and fragments between the planting rows.
-            for(int i=0;i<14;i++){
-                var p=SoilPoint(Rand(-.83f,.83f),Rand(-.83f,.83f));
+            for(int i=0;i<96;i++){
+                var p=Surface(Rand(-.89f,.89f),Rand(-.89f,.89f));
+                bool mineral=i%6==0;
+                var c=mineral?new Color("63574b").Lerp(new("ab9d87"),Rand(.07f,1)):earth;
+                c=Tint(c,Rand(.71f,1.08f));
+                float rx=Rand(.012f,.043f),rz=rx*Rand(.58f,1),h=rx*Rand(.31f,.83f);
+                var axis=Dir(Rand(0,Tau));
+                var side=axis.Cross(Up);
+                int countSides=5+i%3,start=positions.Count;
+                for(int j=0;j<countSides;j++){
+                    float a=Tau*j/countSides;
+                    var d=(axis*(rx*Cos(a))+side*(rz*Sin(a)))*Rand(.83f,1.09f);
+                    var floor=Surface(p.X+d.X,p.Z+d.Z);
+                    var n=d.Normalized();
+                    Add(floor-Up*.006f,n,new Color(Tint(c,.49f),mineral?.48f:1));
+                    var shoulder=p+d*Rand(.64f,.91f)+Up*h*Rand(.42f,.83f);
+                    Add(shoulder,(n+Up*.75f).Normalized(),new Color(Tint(c,Rand(.78f,1.06f)),mineral?.48f:1));
+                }
+                int peak=Add(p+Up*h,Up,new Color(c,mineral?.48f:1));
+                for(int j=0;j<countSides;j++){
+                    int a=start+2*j,b=start+2*((j+1)%countSides);
+                    Quad(a,b,b+1,a+1,true,false);
+                    Face(a+1,b+1,peak,true,false);
+                }
+            }
+            for(int i=0;i<32;i++){
+                var p=Surface(Rand(-.816f,.816f),Rand(-.816f,.816f));
                 var d=Dir(Rand(0,Tau));
-                var a=p+d*Rand(.038f,.068f);
-                a.Y=Height(a.X,a.Z)+.007f;
-                var b=a+(d+Dir(i*Step)*.63f)*Rand(.028f,.056f);
-                b.Y=Height(b.X,b.Z)-.003f;
-                var straw=new Color("fff4a2");
-                Stalk(p,a,.005f,.004f,straw,true);
-                Stalk(a,b,.004f,.002f,straw,true);
+                var side=d.Cross(Up);
+                float size=Rand(.036f,.105f),bend=Rand(-.024f,.024f);
+                int first=positions.Count;
+                bool husk=i%3==0;
+                var straw=husk?new Color("996134"):new Color("ceac67");
+                float width=husk?.017f:.0046f;
+                for(int j=0;j<5;j++){
+                    float t=j*.25f;
+                    var mid=p+d*(t*size)+side*(t*t*bend);
+                    var fold=side*width*(.13f+.87f*Sin(PI*(.02f+.98f*t)));
+                    var center=Surface(mid.X,mid.Z);
+                    float lift=.003f*Sin(PI*t);
+                    var c=Tint(straw,Rand(.77f,1.01f));
+                    Add(Surface(mid.X-fold.X,mid.Z-fold.Z)+Up*(.002f+lift),Up,new Color(c,.2f));
+                    Add(center+Up*(.001f+lift*2),Up,new Color(Tint(c,.72f),.2f));
+                    Add(Surface(mid.X+fold.X,mid.Z+fold.Z)+Up*(.002f+lift),Up,new Color(c,.2f));
+                    if(j==0)continue;
+                    int k=first+j*3;
+                    Quad(k-3,k-2,k+1,k,true,false);
+                    Quad(k-2,k-1,k+2,k+1,true,false);
+                }
             }
             return Bake(Soil(wet));
         }

@@ -78,6 +78,20 @@ public partial class Main
         rough.Free();clean.Free();
         var field=Crops.Topcoat(8);
         Must(field.NormalEnabled&&field.NormalTexture!=null&&field.RoughnessTexture!=null,"Krume ohne Relief");
+        var top=Crops.Model("tomato",3,false,false,2);
+        using var soil=top.GetNode<MeshInstance3D>("Krume").Mesh.SurfaceGetArrays(0);
+        var colours=soil[(int)Mesh.ArrayType.Color].AsColorArray();
+        Must(colours.Count(c=>c.A<.32f)>200&&colours.Count(c=>c.A>=.32f&&c.A<.64f)>100,
+            "Minerale und Spreu im Beet");
+        top.Free();
+        for(int i=0;i<=100;i++){
+            var mat=Crops.FieldSkin(i);
+            var data=mat.GetShaderParameter("moisture").AsVector3();
+            Must(mat==Crops.FieldSkin(i)&&Math.Abs(data.X*100-i)<.0001f&&
+                data.Y==Crops.SoilMoisture(i).Roughness&&mat.GetShaderParameter("soil_colour").As<Texture2D>()==field.AlbedoTexture,
+                "Feuchtestufe der Beeterde "+i);
+        }
+        GD.Print("OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu");
         GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K/2K-Texturen mit Farbe, Normalen und Rauheit");
     }
 
