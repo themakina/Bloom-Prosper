@@ -57,7 +57,7 @@ public partial class Hud
         ForgetOpinion();
         if(!SeatRequest.TryRead(seatRequest,out var request)){
             designs=[];ChooseSeat(null);
-            seatHint="Nenne einen Sitzplatzwunsch, zum Beispiel „Schatten bis 55,50 €“. Eine Preisgrenze ist freiwillig.";
+            seatHint="Alle Plätze sind für zwei. Nenne zum Beispiel „Schatten ohne Leuchte bis 55,50 €“. Für eine Preisgrenze gib einen Eurobetrag an.";
             return;
         }
         request=request with{Variant=variant};
@@ -70,7 +70,7 @@ public partial class Hud
         string? direct=variant!=0||!local?seat?.Key:null;
         designs=fresh;
         ChooseSeat(designs.FirstOrDefault(p=>p.Key==direct)??designs.FirstOrDefault());
-        if(local&&seat is {Block:""})RequestOpinion(new("creative.seat",0,Grade:(int)request.Wish,Ask:request.Limit??0,Round:variant),choice=>{
+        if(local&&seat is {Block:""})RequestOpinion(new("creative.seat",0,Grade:(int)request.Wish,Count:(int)request.Omit,Ask:request.Limit??0,Round:variant),choice=>{
             if(designs.FirstOrDefault(p=>p.Key==choice.Id) is {} selected)ChooseSeat(selected);
         });
     }
@@ -87,7 +87,8 @@ public partial class Hud
         Button(Left,273,Span,39,"Wunsch prüfen",()=>SeatSearch(true),true,
             advice:"Pflegeleicht, kurzer Weg, Sonne, Schatten oder Licht. Optional mit Preisgrenze und lokalem Modell.");
         T(seatHint!=""&&seat!=null?seatHint:opinionText.StartsWith("Lokale Empfehlung")?"Lokale Empfehlung ausgewählt":
-            opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText==""?"Auch Sonne, Schatten oder „bis 55 €“":"Manuelle Wahl · lokaler Rat fehlt",
+            opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText!=""?"Manuelle Wahl · lokaler Rat fehlt":
+            seat is not null&&seat.Request.Omit!=0?seat.Request.Restrictions:"Auch Sonne, Schatten oder „bis 55 €“",
             Left,335,Span,16,Fade);
         if(seat is not {} plan){
             Hint(seatHint,Left,396,Span,Ink);
@@ -105,7 +106,8 @@ public partial class Hud
         T($"Lage {page+1}   ·   Zugänge frei   ·   {plan.Metres:0.#} m vom Haus",Left,549,Span,17,Green);
         T($"Schatten vor Bau {plan.Shade} %   ·   {plan.Request.Budget}",Left,578,Span,16,Fade);
         T(plan.Material,Left,606,Span,16,Ink);
-        T($"Bau {Euro.Show(plan.Price)} · Kasse {Euro.Show(F.Money)}",Left,637,Span,17,Ink,false,true);
+        T(plan.Price>F.Money?$"Bau {Euro.Show(plan.Price)} · Kasse {Euro.Show(F.Money)}":
+            $"Kasse {Euro.Show(F.Money)} → {Euro.Show(F.Money-plan.Price)}",Left,637,Span,17,Ink,false,true);
         T(plan.Block==""?"Erst der Bau kostet Geld.":plan.Block,Left,666,Span,16,plan.Block==""?Green:Rust);
         Button(Left,699,143,45,"Abbrechen",()=>App.Open(""),size:16,control:"Entwurf verwerfen");
         Button(Left+151,699,196,45,"Jetzt bauen",()=>{

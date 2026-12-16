@@ -156,9 +156,19 @@ static class GardenAdviceTests
             cap.Limit==53.99m&&!SeatRequest.TryRead("Beleuchtung bis 55,001 €",out _)&&
             !SeatRequest.TryRead("Terrasse bis -3 €",out _)&&!SeatRequest.TryRead("Sitzplatz 20 bis 48 €",out _)&&
             !SeatRequest.TryRead("Sitzplatz bis €",out _),"Preisgrenze mit Centbetrag");
+        Check(SeatRequest.TryRead("Pflegeleichter Sitzplatz für 2 Personen ohne Pflaster und Licht bis 55 €",out var bare)&&
+            bare.Limit==55&&v.SeatOptions(bare) is [{Key:"plain"}]&&
+            v.Brain.Prepare(ask with{Count=(int)bare.Omit})!.State.Options is [{Id:"plain"}]&&
+            v.Brain.Prepare(ask with{Count=4}) is {Available:false}&&
+            !SeatRequest.TryRead("Sitzplatz 2 m vom Haus",out _)&&!SeatRequest.TryRead("Sitzplatz für 4 Personen",out _)&&
+            !SeatRequest.TryRead("Sitzplatz 50 % Schatten",out _),"Personenzahl, andere Einheiten und ausgeschlossene Ausstattung");
         var shade=v.SeatOptions(cap);
         var sun=v.SeatOptions(cap with{Wish=SeatWish.Sunny});
         var other=v.SeatOptions(cap with{Variant=1});
+        var third=v.SeatOptions(cap with{Variant=2});
+        foreach(string key in new[]{"light","plain","paved"})
+            Check(new[]{shade,other,third}.Select(page=>page.Single(d=>d.Key==key).Parts[0].At).Distinct().Count()==3,
+                "Unterschiedliche Lagen für "+key);
         var simple=shade.First(d=>d.Key=="plain");
         Check(other.First(d=>d.Key=="plain").Parts[0].At!=simple.Parts[0].At&&
             simple.Shade>=sun.First(d=>d.Key=="plain").Shade&&simple.Metres>0&&
@@ -168,7 +178,7 @@ static class GardenAdviceTests
         Check(limited.State.Options is [{Id:"plain",Total:48m,Metres:>0}]&&
             v.Brain.Prepare(ask with{Ask=47.99m}) is {Available:false}&&v.Brain.Prepare(ask with{Round=9}) is {Available:false},
             "Lokales Modell bekommt nur finanzierbare Entwürfe");
-        Console.WriteLine($"OK SITZLAGE · Freie Wege, Preisgrenze und Alternativen · Schatten {simple.Shade} % gegenüber {sun.First(d=>d.Key=="plain").Shade} %");
+        Console.WriteLine($"OK SITZLAGE · Freie Wege, Preisgrenze, Ausstattung, drei Lagen je Entwurf · Schatten {simple.Shade} % gegenüber {sun.First(d=>d.Key=="plain").Shade} %");
         Check(ticket.State.Native=="light"&&ticket.State.Options.Count==3,"Geprüfte Ideen");
         var answer=await v.Brain.AskLocal(ticket,new(true),new(.1,4096,512,.1),service:new MindService(new ReasoningTests.Echo()));
         Check(answer.FromModel&&v.Brain.ApplyAnswer(ticket,answer).Ok&&!v.Brain.Commit(ticket,ticket.Selected).Ok,

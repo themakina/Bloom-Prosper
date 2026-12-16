@@ -207,6 +207,10 @@ public partial class Main
         Must(World.SeatModels==1&&firstSeat.DistanceTo(World.Target)>2,"Andere Lage im Gelände");
         Hit("Vorige Lage");yield return 0;
         Must(World.Target.IsEqualApprox(firstSeat),"Vorherige Lage wiederfinden");
+        wish.Text="Für 2 Personen, Sitzplatz ohne Leuchte und Pflaster";
+        wish.EmitSignal(LineEdit.SignalName.TextChanged,wish.Text);yield return 0;Hit("Wunsch prüfen");yield return 0;
+        Must(World.SeatModels==1&&!Ui.HasAction("Sitzplatz light")&&!Ui.HasAction("Sitzplatz paved")&&
+            Ui.HasAction("Sitzplatz plain"),"Ausgeschlossene Extras in der Vorschau");
         wish.Text="Sitzplatz mit Abendlicht";
         wish.EmitSignal(LineEdit.SignalName.TextChanged,wish.Text);yield return 0;Hit("Wunsch prüfen");yield return 0;
         Must(World.SeatModels==2,"Hofleuchte am Sitzplatz");
