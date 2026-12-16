@@ -13,6 +13,7 @@ if(args.Length==4&&args[0]=="--plan-years"){LogisticsTests.Matrix(int.Parse(args
 if(args.Length==4&&args[0]=="--network-years"){LogisticsTests.Matrix(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}
 if(args.Contains("--morning")){MorningTests.Run();return;}
 if(args.Contains("--centre")){HallTests.Run();return;}
+if(args.Contains("--chronicle")){ChronicleTests.Run();return;}
 if(args.Contains("--market-run")){ProvisionTests.Run();return;}
 if(args.Contains("--quality")){PrecisionTests.Run();FinanceTests.Run();LogisticsTests.LotChecks();GuideTests.Run();WaterBookTests.Run();TrialTests.Run();ProvisionTests.Run();HallTests.Run();return;}
 if(args.Contains("--logistics")){LogisticsTests.Run();return;}
@@ -29,12 +30,14 @@ if(args.Contains("--content")){ContentTests.Run();return;}
 if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}
 if(args.Contains("--flora")){BotanyTests.Run();return;}
 if(args.Contains("--pond")){FishingTests.Run();return;}
+if(args.Contains("--start")){StartTests.Run();return;}
 if(args.Contains("--enterprise")){EnterpriseTests.Run();return;}
 CounselTests.Run();
 PrecisionTests.Run();
 FinanceTests.Run();
 EnterpriseTests.Run();
 GuideTests.Run();
+StartTests.Run();
 WaterBookTests.Run();
 TrialTests.Run();ProvisionTests.Run();HallTests.Run();
 GardenRunTests.Run();
@@ -77,3 +80,4 @@ HaulTests.Run();
 DispatchTests.Run();
 RouteTrials.Run();
 FishingTests.Run();
+ChronicleTests.Run();

@@ -316,6 +316,7 @@ public sealed class ValleyStore
             if(s.Fishery==null)Valley.InitFishery(s,false);
             if(s.Diary==null)Valley.StartGarden(s,true);
             if(s.Packs==null)Valley.StartPacks(s);
+            if(s.Chronicle==null)Chronicle.Begin(s);
             if(s.Books==null)s.Books=Valley.AdoptBooks(s);
             Require(snapshot.Routes.Length == 6 && s.People.Count == 6, "Weglisten");
             for (int i = 0; i < snapshot.Routes.Length; i++)

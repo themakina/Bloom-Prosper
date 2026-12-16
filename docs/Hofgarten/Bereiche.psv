@@ -19,6 +19,7 @@
 050 051|Client|native/Tal|BirdView Roost FlockWindow
 100|Client|native/Tal|CameraRig
 065 062 018|Client|native/Tal|CentreArchitecture CentrePanel CentreView MarketMotion Merchandise Pavilion Storefront
+090 094|Client|native/Tal|ChronicleWindow
 068|Client|native/Tal|ColdWindow Refrigeration
 017 021|Client|native/Tal|ConstructionPanel
 139 114|Client|native/Tal|ContentWindow
@@ -65,6 +66,7 @@
 037|Clienttest|native/Tal|BotanyChecks
 014|Clienttest|native/Tal|BuildingChecks
 100|Clienttest|native/Tal|CameraChecks
+090 094|Clienttest|native/Tal|ChronicleChecks
 139|Clienttest|native/Tal|ContentChecks
 013|Clienttest|native/Tal|EarthChecks
 047|Clienttest|native/Tal|FishingChecks
@@ -86,6 +88,7 @@
 017|Kern|native/TalCore|Blueprints
 072 007|Kern|native/TalCore|Buyback Financing
 065 066|Kern|native/TalCore|BuyerChoice SalesRoutes
+090 094|Kern|native/TalCore|Chronicle Ehrungen.psv
 068 044|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
 014|Kern|native/TalCore|Doorway Footprint
@@ -127,6 +130,7 @@
 033|Kern|native/TalCore|Zone
 014|Kerntest|native/TalTests|BearingTests
 035 036|Kerntest|native/TalTests|BotanyTests
+090 094 111|Kerntest|native/TalTests|ChronicleTests
 004|Kerntest|native/TalTests|ClockTests
 114|Kerntest|native/TalTests|ContentTests
 111|Kerntest|native/TalTests|ContinuityTests MigrationTests
@@ -168,6 +172,10 @@
 068|Client|native/Tal|CoolingComparison
 136 138|Client|native/Tal|DecisionGuide Knowledge DetailReturn
 136 137|Clienttest|native/Tal|GuidanceChecks
+136 137|Client|native/Tal|StartGuide
+136 137|Clienttest|native/Tal|StartChecks
+136 137|Kern|native/TalCore|FirstSale
+136 137|Kerntest|native/TalTests|StartTests
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow
 070|Client|native/Tal|RecipeWindow

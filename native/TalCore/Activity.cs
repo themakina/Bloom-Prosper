@@ -161,10 +161,11 @@ public sealed partial class Valley
                         if(free<Planting.For(Valley.Content.Goods[key],density).Portions)return No("Zu wenig Saatgut. Im Handel nachkaufen.");
                         break;
                     case "water":
+                        if(bed.Crop=="")return No("Hier ist noch nichts gesät. Gieße nach der Aussaat.");
                         if(Game.Wet(bed)||S.Water.Need(bed)==0)return No(F.Weather=="rain"&&obj.Kind=="bed"?"Der Regen hat dieses Beet bewässert.":"Keine Bewässerung nötig.");
                         if(S.Water.Can+S.Water.Well==0)return No("Der Brunnen füllt sich über Nacht.");
                         break;
-                    case "harvest":if(!bed.Ready)return No("Noch nicht erntereif.");break;
+                    case "harvest":if(!bed.Ready)return No(Unripe(bed));break;
                     case "weed":if(jobs.Any(j=>j.Id==obj.Id&&j.Tool=="harvest"))return No("Ernte bereits vorgemerkt.");if(!bed.Weed)return No("Kein Unkraut.");break;
                     case "feed":
                         if(F.Items["compost"]<=jobs.Count(j=>j.Tool=="feed"))return No("Kompost fehlt. Im Handel nachkaufen.");
@@ -205,7 +206,7 @@ public sealed partial class Valley
             cells=S.Sites.Where(b=>(b.Grows||b.Kind=="apple"&&tool is "water" or "harvest")&&b.Cells().Any(p=>p.X>=left&&p.X<=right&&p.Z>=top&&p.Z<=bottom))
                 .OrderBy(x=>x.At.Z).ThenBy(x=>x.At.X).Select(x=>x.At).ToList();
         }
-        if(cells.Count==0)return No("In der Auswahl liegen keine Beete.");
+        if(cells.Count==0)return No(F.Tiles.Count>0?"In der Auswahl liegen keine Beete.":"Hier gibt es noch kein Beet. Lege zuerst über „Beete“ eines an.");
         int n=0;string detail="";
         foreach(var c in cells){
             var r=QueueTask(tool,c,key,density,target,dose);
@@ -214,7 +215,10 @@ public sealed partial class Valley
         if(n==0)return No(detail);
         return Yes($"{Label(tool)}   ·   {n} von {cells.Count}"+(detail!=""?"   ·   "+detail:""));
     }
-    public void Cancel(bool staff=false){
+    public void Cancel(bool staff=false)=>Halt(staff,true);
+    // The simulation also stops work on its own, at midnight or when a path is lost.
+    // Only a cancellation the player chose costs a household's trust.
+    void Halt(bool staff,bool chosen){
         if(!staff)S.Earth=null;
         var a=staff?Helper:Player;
         if(StopCollection(a))return;
@@ -226,9 +230,12 @@ public sealed partial class Valley
             Say("Die laufende Einlagerung wird beendet. Folgeaufträge gestoppt.");return;
         }
         var outbound=a.Jobs.FirstOrDefault();
+        string letdown="";
         foreach(var job in a.Jobs.Where(j=>j.Tool=="sell")){
             ResolveTalk(a,job,false);
             var b=S.People[job.Buyer];b.Jobs.Clear();b.Road.Clear();b.Rest=0;
+            // The household was already called to the counter. A request is a business matter.
+            if(chosen&&job.Request==0&&S.Chronicle?.Letdown(job.Buyer)==true)letdown=$" {b.Name} merkt sich die Absage.";
             if(staff&&Shift)S.Trips--;
         }
         a.Work=0;a.Jobs.Clear();a.Road.Clear();Revision++;
@@ -237,14 +244,14 @@ public sealed partial class Valley
         // Keep a half-finished footstep. Snapping back would change the distance on every cancellation.
         if(outbound is {Tool:"sell"}){
             a.Jobs.Add(new("return",Home.Door,Home.Id,outbound.K,outbound.Q,outbound.Units));
-            Say("Verkauf abgesagt. Die Ware wird zum Haus zurückgebracht.");
+            Say("Verkauf abgesagt. Die Ware wird zum Haus zurückgebracht."+letdown);
             return;
         }
         a.Dispatch=null;
         if(!staff&&S.Payload!=null){
             Player.Jobs.Add(ReturnToStore());
             Say("Weitere Arbeiten gestoppt. Deine Ernte wird noch eingelagert.");
-        }else Say("Warteschlange geleert. Offene Verkäufe wurden nicht gebucht.");
+        }else Say("Warteschlange geleert. Offene Verkäufe wurden nicht gebucht."+letdown);
     }
     public Trade? Offer(int stallId,string key,int quality,int wanted,bool staff=false)=>
         Quote(stallId,key,quality,wanted,staff,null);
@@ -444,6 +451,7 @@ public sealed partial class Valley
     internal static double Turnaround(int stops)=>(1+2*stops)*AwakeStep*ClockRate;
     public void Advance(double seconds){
         if(!double.IsFinite(seconds)||seconds<0||seconds>3600)throw new ArgumentOutOfRangeException(nameof(seconds));
+        ReviewChanges();
         while(seconds>1e-8){
             bool asleep=Sleeping;
             double remaining=Resting?Remaining:double.PositiveInfinity;
@@ -524,7 +532,7 @@ public sealed partial class Valley
             if(a.Road.Count==0){
                 var route=Map.Find(a.At,goal);
                 if(route==null){
-                    if(a.Id<2)Cancel(a==Helper);else a.Jobs.Clear();
+                    if(a.Id<2)Halt(a==Helper,false);else a.Jobs.Clear();
                     Say("Kein Zugang. Auftrag ohne Abbuchung beendet.");return;
                 }
                 a.Road=new(route);
@@ -545,6 +553,7 @@ public sealed partial class Valley
         if(a.Work+1e-8<Length(j))return;
         int previous=S.Lots.Count;
         var result=CostedStep(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;
+        if(result.Ok)ReviewHonours();
         if(result.Ok)a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);
         if(j.Tool=="sell")ResolveTalk(a,j,result.Ok);
         if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool);
@@ -560,6 +569,9 @@ public sealed partial class Valley
     }
     Result CloseDate(bool midnight){
         int season=F.Season;
+        // Whatever the day has earned is entered under its own date before the books turn.
+        ReviewHonours();
+        var annals=Annals;
         var wasteAtHome=GatherWaste();
         CoolAtDusk();
         if(midnight){FreightMidnight();PrepareMidnight();}
@@ -595,6 +607,7 @@ public sealed partial class Valley
         if(!HelperPresent)Helper.At=Home.Door;
         int skipped=midnight?RecheckJobs():0;
         NewDayInMind();
+        ChronicleNight(annals,report);
         Revision++;
         string extra=(waste>0?$"   ·   {waste} verdorben":"")+(irrigation>0?$"   ·   {Measures.Show(irrigation,Unit.Litre)} automatisch":"");
         if(F.World.Open is {} o&&o.Until==F.Day+2)extra+=$"   ·   Neue Anfrage im Hofbuch ({Euro.Show(o.Reward,true)})";

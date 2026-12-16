@@ -1,7 +1,7 @@
 using Bloom;
 namespace Tal;
 
-public enum BulletinKind { Farm, Warning, Discovery, Harvest, Supply, Market }
+public enum BulletinKind { Farm, Warning, Discovery, Harvest, Supply, Market, Honour }
 public sealed record Bulletin(int Day,int Minutes,string Text,int Site,BulletinKind Kind,
     string Path="",int Count=1,bool Read=false)
 {
@@ -19,7 +19,7 @@ public sealed class Guidance
     public GuidanceOptions? Help;
     internal static bool Key(string k)=>k is {Length:>0 and <=32}&&k.All(x=>char.IsAsciiLetterLower(x)||x=='_');
     internal bool Valid(int day){
-        return (Help==null||Help.Valid())&&Notes is {Count:<=Limit}&&Learned is {Count:<=128}&&Muted is {Count:<=6}
+        return (Help==null||Help.Valid())&&Notes is {Count:<=Limit}&&Learned is {Count:<=128}&&Muted is {Count:<=7}
             &&Learned.All(Key)&&Learned.Distinct().Count()==Learned.Count
             &&Muted.All(k=>Enum.IsDefined(k))&&Muted.Distinct().Count()==Muted.Count
             &&Notes.All(n=>n!=null&&n.Day>0&&n.Day<=day&&n.Minutes is >=0 and <1440&&
@@ -54,7 +54,9 @@ public sealed partial class Valley
         int pos=inbox.Notes.IndexOf(item);
         if(pos>=0)inbox.Notes[pos]=item with{Read=true};
     }
-    public bool AddNotice(string text,BulletinKind kind,int site=0,string path=""){
+    // read kennzeichnet eine Rückmeldung, die der Spieler schon als Einblendung gesehen hat.
+    // Sie bleibt im Verlauf, zählt aber nicht als ungelesen.
+    public bool AddNotice(string text,BulletinKind kind,int site=0,string path="",bool read=false){
         if(!BulletinEnabled(kind)||string.IsNullOrWhiteSpace(text)||site<0||!Enum.IsDefined(kind)||
             path!=""&&!Guidance.Key(path)||kind==BulletinKind.Discovery&&S.Guide?.Learned.Contains(path)!=true)return false;
         text=string.Concat(text.Take(512).Select(c=>char.IsControl(c)?' ':c)).Trim();
@@ -62,10 +64,10 @@ public sealed partial class Valley
         if(kind==BulletinKind.Warning)pendingNotes??=[..Notices];
         else FlushNotes();
         var notes=pendingNotes??(S.Guide??=new()).Notes;
-        var entry=new Bulletin(F.Day,Math.Clamp((int)F.Minutes,0,1439),text,site,kind,path);
+        var entry=new Bulletin(F.Day,Math.Clamp((int)F.Minutes,0,1439),text,site,kind,path,Read:read);
         int idx=notes.FindIndex(n=>n.Day==F.Day&&n.Kind==kind&&n.Site==site&&n.Text==text&&n.Path==path);
         if(idx>=0){
-            entry=entry with{Count=Math.Min(9999,notes[idx].Count+1),Read=notes[idx].Read};
+            entry=entry with{Count=Math.Min(9999,notes[idx].Count+1),Read=read||notes[idx].Read};
             notes.RemoveAt(idx);
         }
         notes.Insert(0,entry);
@@ -74,12 +76,15 @@ public sealed partial class Valley
     }
 
     // Only first access is celebrated. Losing a building or spending stock never grants an entitlement.
-    sealed record Milestones(HashSet<string> Access,int Ripe,int Dry,int Spoiled,int Due);
+    sealed record Milestones(HashSet<string> Access,int Ripe,int Dry,int Spoiled,int Due,int Honours,int Pages);
     Milestones? previousAccess;
     (int day,int revision,int signal,int sites,int shift) observed;
     Milestones MilestoneState()=>new(Possibilities().Where(x=>x.Ready&&x.Discover).Select(x=>x.Key).ToHashSet(),
-        F.Tiles.Count(t=>t.Ready),F.Tiles.Count(t=>S.Water.Need(t)>0),S.Spoiled,S.Lots.Where(l=>l.Until==F.Day).Sum(l=>l.N));
+        F.Tiles.Count(t=>t.Ready),F.Tiles.Count(t=>S.Water.Need(t)>0),S.Spoiled,S.Lots.Where(l=>l.Until==F.Day).Sum(l=>l.N),
+        S.Chronicle?.Honours.Count??0,S.Chronicle?.Years.Count??0);
     public void BeginObserving(){
+        // An older farm receives its chronicle before the first comparison and therefore starts quietly.
+        _=Annals;
         previousAccess=MilestoneState();
         observed=(F.Day,Revision,Signals,S.Sites.Count,S.Shifts);
     }
@@ -106,8 +111,8 @@ public sealed partial class Valley
                 Note($"Neu · {x.Title} · {x.Reason}",BulletinKind.Discovery,x.Key,x.Site);
             }
         }
-        if(now.Ripe>before.Ripe)Note($"{now.Ripe} Beete erntereif. Prüfe den freien Lagerplatz.",BulletinKind.Harvest,"harvest",F.Tiles.First(t=>t.Ready).Id);
-        if(now.Dry>0&&(before.Dry==0||tomorrow))Note($"{now.Dry} Beete brauchen Wasser. Prüfe die Gießmenge.",BulletinKind.Supply,"water",F.Tiles.First(t=>S.Water.Need(t)>0).Id);
+        if(now.Ripe>before.Ripe)Note((now.Ripe==1?"1 Beet ist":$"{now.Ripe} Beete sind")+" erntereif. Prüfe den freien Lagerplatz.",BulletinKind.Harvest,"harvest",F.Tiles.First(t=>t.Ready).Id);
+        if(now.Dry>0&&(before.Dry==0||tomorrow))Note((now.Dry==1?"1 Beet braucht":$"{now.Dry} Beete brauchen")+" Wasser. Prüfe die Gießmenge.",BulletinKind.Supply,"water",F.Tiles.First(t=>S.Water.Need(t)>0).Id);
         if(now.Due>0&&(before.Due==0||tomorrow))Note($"Heute verbrauchen oder verkaufen · {now.Due} Stück.",BulletinKind.Market,"stock");
         if(now.Spoiled>before.Spoiled)Note($"{now.Spoiled-before.Spoiled} Stück verdorben. Prüfe Lagerung und Kühlung.",BulletinKind.Supply,"cool");
         if(tomorrow&&F.Weather=="rain"&&S.Water.OpenGround>=50){
@@ -118,6 +123,20 @@ public sealed partial class Valley
         if(tomorrow&&F.Weather=="snow"&&F.Tiles.Any(t=>t.Crop!=""))
             Note("Schnee auf dem Hof. Prüfe Kälte und Standort deiner Kulturen.",BulletinKind.Warning,"nature");
         if(tomorrow&&CreditWarning() is {} credit)Note(credit,BulletinKind.Warning,"bank");
+        if(S.Chronicle is {} annals){
+            if(now.Pages>before.Pages&&annals.Years.Count>0)
+                Note($"Jahr {annals.Years[^1].Year} abgeschlossen · {PageText(annals.Years[^1])} Die Jahresseite steht in der Hofchronik.",BulletinKind.Honour,"chronicle");
+            if(now.Honours>before.Honours){
+                int points=annals.Honours.Take(before.Honours).Sum(h=>HonourBook.ById[h.Id].Points),rank=HonourBook.Rank(points);
+                foreach(var h in annals.Honours.Skip(before.Honours)){
+                    var def=HonourBook.ById[h.Id];
+                    points+=def.Points;
+                    Note($"Auszeichnung · {def.Title} · {def.Text} Ansehen {points}.",BulletinKind.Honour,"chronicle");
+                }
+                if(HonourBook.Rank(points) is var reached&&reached>rank)
+                    Note($"Neuer Rang · {HonourBook.Ranks[reached].Title} · Dein Hof erreicht mit {points} Ansehen Rang {reached+1} von {HonourBook.Ranks.Length}.",BulletinKind.Honour,"chronicle");
+            }
+        }
         return latest;
     }
 }
