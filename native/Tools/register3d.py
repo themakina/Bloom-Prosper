@@ -37,8 +37,8 @@ PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
 EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Kernlauf',Chronikspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Guided first sale and the farm build-up after it: the full core run, the full client run and all
 # help destinations share their own Linux log. It was written anew with the build-up.
-# Einstieg-Linux.txt stays as the record of the earlier code.
-LOG.update(Einstiegkern='Hofaufbau-Linux',Einstiegspiel='Hofaufbau-Linux')
+# Einstieg-Linux.txt and Hofaufbau-Linux.txt stay as the records of the earlier code.
+LOG.update(Einstiegkern='Kaufmenge-Linux',Einstiegspiel='Kaufmenge-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
 EVIDENCE.update(Einstiegkern='Einstieg und Hofaufbau im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
 # Cause-effect chain drought: the complete core and client runs share their own Linux log.
@@ -114,6 +114,11 @@ EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im
 LOG.update(Personalkern='Personal-Linux',Personalspiel='Personal-Linux')
 PROBE_TYPES.update(Personalkern='Kern',Personalspiel='Spiel')
 EVIDENCE.update(Personalkern='Personal im vollständigen Linux-Kernlauf',Personalspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# Bloom Intelligence: the complete Linux runs with scripted answers and the runs against real local language models keep separate logs.
+LOG.update(KIkern='KI-Linux', KIspiel='KI-Linux', Modellkern='Sprachmodell-Linux', Modellspiel='Sprachmodell-Linux')
+PROBE_TYPES.update(KIkern='Kern', KIspiel='Spiel', Modellkern='Kern', Modellspiel='Spiel')
+EVIDENCE.update(KIkern='Vollständiger Linux-Kernlauf', KIspiel='Vollständiger Linux-Client ohne Bildausgabe',
+                Modellkern='Echtes Sprachmodell im Linux-Kern', Modellspiel='Linux-Client mit echtem Sprachmodell')
 
 def proof_map(root, text, strict=False):
     result={}

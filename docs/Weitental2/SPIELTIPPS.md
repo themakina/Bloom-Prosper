@@ -409,9 +409,15 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 ## Lokales Sprachmodell einrichten
 
-Du kannst auch ohne Sprachmodell verhandeln, Ausflüge planen und Pflegewege vergleichen. Wenn du das Modell nutzen möchtest, findest du die Installationsschritte unter [Start und Download](../../native/TalTests/SPIELSTART.txt).
+Du kannst auch ohne Sprachmodell verhandeln, Ausflüge planen und Pflegewege vergleichen. Dann schlägt das Spiel selbst vor. Wenn du das Modell nutzen möchtest, findest du die Installationsschritte unter [Start und Download](../../native/TalTests/SPIELSTART.txt).
 
 Im Spiel ist der lokale Dienst anfangs aus. Nach dem Start des Servers die Kennung und den Port im Reiter **Lokales Modell** abgleichen und speichern. Unter **Bereiche** bei **Bloom Market**, **Bloom Dynamics** oder **Bloom Botany** die gewünschte Freigabe wählen. Analyse zeigt eine Empfehlung. Entscheidung lässt das Modell eine geprüfte Option wählen. Die Zusage bleibt bei dir. Die Freigabegrenze am Markt gilt für ein einzelnes Gebot.
+
+**Wobei darf das Modell mitentscheiden?** · Mit **Entscheidung** wählt das Modell bei **Bloom Logistics** die Verkaufstour, bei **Bloom Atmosphere** die Vorsorge aus der Beetprognose, bei **Bloom Botany** die Reihenfolge der Pflanzensprechstunde und bei **Bloom Advisor** den wichtigsten Hinweis des Hofrats. Bei **Bloom Social** antwortet es für einen Haushalt auf deine Bitte um Aussprache. Mit **Täglich automatisch** darf es bei **Bloom Economy** und **Bloom World** die Tagesnachfrage und die Kulturen der Nachbarbetriebe einmal am Tag ändern. Es wählt immer unter Vorschlägen, die das Spiel vorher geprüft hat. Preise, Mengen, Wetter und Spielstand rechnet weiterhin das Spiel. *(In Entwicklung auf main.)*
+
+**Warum antwortet das Modell gerade nicht?** · Nach dem Speichern steht im Reiter **Lokales Modell** die Zeile **Jetzt möglich** oder **Jetzt gesperrt**. Eine Sperre nennt ihre Grenze, zum Beispiel **Arbeitsspeicher knapp** oder **Prozessor ausgelastet**. Dieselbe Begründung steht an einer Anfrage, die das Spiel deshalb selbst beantwortet hat. Bleibt eine Antwort länger aus als das Zeitlimit, gilt der Vorschlag des Spiels. Du verlierst dadurch nichts. *(In Entwicklung auf main.)*
+
+**Welches Modell passt zu meinem Rechner?** · Gemessen ist bisher ein Linux-Rechner mit vier Prozessorkernen und 16 GB Arbeitsspeicher ohne Grafikkarte. **Gemma 4 12B** beantwortete dort neben dem laufenden Spiel jede Anfrage, meist nach etwa 36 Sekunden. **Qwen4-35B-A3B** braucht mehr Arbeitsspeicher, als dieser Rechner hat. Das Spiel sperrte deshalb jede Anfrage an dieses Modell und entschied selbst. Ein kleines Modell wie Gemma 4 E2B antwortete nach etwa 4 Sekunden. Das Startskript bietet es noch nicht an, du brauchst dafür einen eigenen Dienst. Alle drei Modelle wählten nur unter den erlaubten Vorschlägen, etwa jede vierte Wahl wich vom Vorschlag des Spiels ab. Startest du den Dienst ohne das Startskript, gib `--cache-ram 0` mit. Sonst wächst sein Speicherbedarf mit jeder Anfrage, bis das Spiel Anfragen sperrt. Unter Windows und mit Grafikkarte ist noch nichts gemessen. *(In Entwicklung auf main.)*
 
 Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. Ein selbst gewählter Dienst muss vertrauenswürdig sein. Bei hohen Antwortzeiten kannst du klassisch fortfahren.
 
@@ -443,7 +449,7 @@ Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpas
 
 ## Bedienung und Kamera
 
-**Was ist der nächste Schritt?** · Bis dein Hof läuft, steht über der Werkzeugleiste der nächste Schritt. Die Schaltfläche daneben wählt das passende Werkzeug oder öffnet das Fenster. Gesät, gegossen, geerntet, bezahlt und verkauft wird erst mit deinem Klick. **Weg zeigen** markiert zusätzlich das nächste Ziel. Nach dem ersten Verkauf nennt die Zeile [drei Ziele für den Hofaufbau](../../WEITENTAL.md#nach-dem-ersten-verkauf). Mit **×** blendest du sie aus. Klickst du das Wohnhaus an, findest du dort **Ausruhen** und **Ernte verkaufen**. *(In Entwicklung auf main.)*
+**Was ist der nächste Schritt?** · Bis dein Hof läuft, steht über der Werkzeugleiste der nächste Schritt. Die Schaltfläche daneben wählt das passende Werkzeug oder öffnet das Fenster. Fehlt Saatgut, legt **Fachmarkt** die fehlenden Portionen auf deine Liste, höchstens so viele, wie am Regal liegen und deine Kasse bezahlen kann. Gesät, gegossen, geerntet, bezahlt und verkauft wird erst mit deinem Klick. **Weg zeigen** markiert zusätzlich das nächste Ziel. Nach dem ersten Verkauf nennt die Zeile [drei Ziele für den Hofaufbau](../../WEITENTAL.md#nach-dem-ersten-verkauf). Mit **×** blendest du sie aus. Klickst du das Wohnhaus an, findest du dort **Ausruhen** und **Ernte verkaufen**. *(In Entwicklung auf main.)*
 
 **F6** setzt den Tastaturfokus. **Tab** wechselt die Aktion, **Eingabe** führt sie aus. **F8** wählt gesperrte Aktionen an, **Eingabe** erklärt den Grund. Mit **Umschalt + F1** fixierst du eine Kurzinfo. **Rücktaste** führt aus einer Detailseite zurück, **Esc** schließt die Hilfe. Im Wissen kannst du auch zwei Artikel vergleichen.
 

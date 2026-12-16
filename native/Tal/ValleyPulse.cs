@@ -40,7 +40,7 @@ public partial class Hud
         if(result.Ok&&answer.FromModel){
             dailyNote="Lokales Modell   ·   "+title;
             App.Act(Result.Yes("Lokales Modell · "+result.Message));
-        }else dailyNote="Kernregel bleibt   ·   "+title+"   ·   "+(answer.FromModel?result.Message:answer.Status);
+        }else dailyNote="Kernregel bleibt   ·   "+title+"   ·   "+(answer.FromModel?result.Message:answer.Status.Split(" · ")[0]);
         QueueRedraw();
     }
 
