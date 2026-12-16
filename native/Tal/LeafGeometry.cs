@@ -39,7 +39,7 @@ public static partial class Crops
             bool folded=habit is "lettuce" or "chard" or "kale";
             // A maturing compound leaf must not gain a different edge pattern
             // when its blade crosses the size threshold. Keep the LOD indices.
-            bool compound=segments>=8&&habit is "tomato" or "berry";
+            bool compound=segments>=8&&habit is "tomato" or "berry" or "pea" or "bean";
             bool tiny=!compound&&!(habit=="lettuce"&&segments>=8)&&(reach<.078f||width<.022f);
             int steps=tiny?2:4;
             int stride=steps+1;
@@ -56,6 +56,8 @@ public static partial class Crops
                 // Preserve paired cotyledons. Only the true leaves carry the
                 // lobes of radishes and tomatoes or the broad, toothed berry fan.
                 if(segments>=8){
+                    if(habit=="bean")shape*=1.38f-.89f*t;
+                    if(habit=="pea")shape=Pow(shape,.8f)*(.87f+.22f*t);
                     if(habit=="berry")shape=Pow(shape,.72f)*(.66f+.72f*t);
                     if(habit=="tomato")shape*=(1.28f-.64f*t)*(.82f-.18f*Cos(6*PI*t));
                     if(habit=="radish")shape*=t<.57f?.63f-.34f*Cos(10*PI*t):1.08f;

@@ -171,43 +171,117 @@ public static partial class Crops
         }
 
         void Pods(V p,float s,float angle,int stage,bool pea){
-            float height=pea?.95f:.48f;
-            for(int j=0;j<(pea?2:4);j++){
-                var stem=Dir(angle+Step*j);
-                var top=p+(Up*height*Rand(.82f,1.07f)+stem*Rand(.06f,.16f))*s;
-                Stalk(p,top,.009f*s,.003f*s,new("779839"));
-                for(int i=0;i<6;i++){
-                    var node=p.Lerp(top,.23f+.151f*i);var d=Dir(angle+i*Step+j);
-                    var end=node+(d*.094f+Up*.041f)*s;
-                    Stalk(node,end,.004f*s,.003f*s,new("699939"));
-                    for(int k=-1;k<=1;k++){
-                        if(pea&&k==0)continue;
-                        var dir=Dir(angle+i*Step+j+.97f*k);
-                        Leaf(end,dir,(pea?.087f:.116f)*s,(pea?.038f:.056f)*s,.032f*s,.042f*s,
-                            .22f,Tint(new(pea?"719744":"4e8734"),Rand(.87f,1.14f)),.03f);
-                    }
-                    if(pea&&i>3){
-                        V a=end;
-                        for(int k=0;k<8;k++){
-                            var next=end+(d*(k*.016f)+Up*(k*.013f)+Dir(k*1.04f)*.018f)*s;
-                            Stalk(a,next,.0017f*s,.0012f*s,new("a4bf60"),true);a=next;
+            // Set branch points and axils before flowers consume any randomness.
+            var axils=new List<(V node,float bearing,float set,int count)>();
+            int shoots=pea?random.Next(1,3):random.Next(3,5);
+            float stature=(pea?.92f:.51f)*Rand(.87f,1.08f);
+            var stem=new Color(pea?"799844":"568535");
+            for(int j=0;j<shoots;j++){
+                int nodes=pea?random.Next(6,9):random.Next(4,7);
+                float turn=angle+j*Step+Rand(-.26f,.26f);
+                V outward=Dir(turn),side=Dir(turn+PI*.5f);
+                float reach=(pea?.13f:.196f)*Rand(.74f,1.13f);
+                float rise=stature*(1-j*(pea?.19f:.082f));
+                V prev=p;
+                for(int i=1;i<=nodes;i++){
+                    float t=(float)i/nodes;
+                    var node=p+(Up*(rise*t)+outward*(reach*t*(1.55f-t*.55f))+
+                        side*(.024f*Sin(t*Tau+j)+.013f*Cos(i*PI)))*s;
+                    float girth=(.0094f-.0061f*t)*s;
+                    Stalk(prev,node,girth+.001f*s,girth,stem);
+                    prev=node;
+                    float a=turn+i*(pea?PI+.24f:Step)+Rand(-.17f,.17f);
+                    var d=Dir(a);
+                    float size=s*(.76f+.26f*Sin(PI*t))*Rand(.86f,1.1f);
+                    var end=node+(d*Rand(.081f,.119f)+Up*(.018f+.05f*t))*size;
+                    Stalk(node,end,.0043f*s,.0026f*s,stem);
+                    Color hue=Tint(new(pea?"719744":"4e8734"),Rand(.87f,1.12f));
+                    if(pea){
+                        // Paired leaflets and a terminal coiling tendril.
+                        for(int k=-1;k<=1;k+=2){
+                            Leaf(node.Lerp(end,.51f),Dir(a+1.24f*k),.086f*size,.038f*size,.024f*size,.026f*size,.25f,hue,.03f,8);
+                            Leaf(end,Dir(a+.68f*k),.071f*size,.028f*size,.031f*size,.021f*size,.3f,Tint(hue,1.06f),.03f,8);
+                        }
+                        if(t>.45f){
+                            var last=end;
+                            var cross=Dir(a+PI*.5f);
+                            for(int k=1;k<=13;k++){
+                                float u=k/13f;
+                                V tip=end+(d*(.092f*u)+Up*(.122f*u)+
+                                    (cross*Sin(u*12)+Up*(Cos(u*12)-1))*(.017f*u))*s;
+                                Stalk(last,tip,.0019f*s,.00136f*s,new("afc867"),true);last=tip;
+                            }
+                        }
+                    }else{
+                        for(int k=-1;k<=1;k++){
+                            float length=k==0?.14f:.105f;
+                            var ray=Dir(a+1.35f*k);
+                            Leaf(end,ray,length*size,.054f*size,(-.02f+.054f*t)*size,
+                                .035f*size,.29f,hue,.042f,8);
                         }
                     }
-                    if(i<2||stage<3)continue;
-                    if(stage==3||i==5)Flower(end,(Up+d).Normalized(),.028f*s,5,new(pea?"fff6e6":"ddaedb"),new("ddb85b"));
-                    else {
-                        Color c=Tint(new(pea?"84a338":"538529"),Rand(.87f,1.09f));
-                        // Each cross section follows the enclosing pod. The beans
-                        // form subtle swellings in the two valves, never loose beads.
-                        V last=end;
-                        float radius=.003f*s;
-                        for(int joint=1;joint<=9;joint++){
-                            float t=joint/9f;
-                            var next=end+(d*(.067f*t+.019f*Sin(t*PI))-Up*(.167f*t))*s;
-                            float girth=s*(.0015f+(.009f+.003f*Cos(t*PI*10))*Pow(Sin(PI*t*.999f),.54f));
-                            Stalk(last,next,radius,girth,c,organ:Pod);
-                            radius=girth;last=next;
-                        }
+                    if(t>=.47f&&(i==nodes||i==nodes-1||random.NextDouble()<.68))
+                        axils.Add((node,a+Rand(.33f,.92f),t,random.Next(1,3)));
+                }
+            }
+            if(stage<3)return;
+            foreach(var (node,a,t,count) in axils){
+                var axis=Dir(a);
+                var fork=node+(axis*Rand(.072f,.127f)+Up*.038f)*s;
+                Stalk(node,fork,.0039f*s,.0023f*s,stem);
+                for(int k=0;k<count;k++){
+                    var d=Dir(a+.85f*(k-.42f));
+                    var socket=fork+(d*.029f+Up*(.014f-.019f*k))*s;
+                    Stalk(fork,socket,.0026f*s,.0019f*s,stem);
+                    if(t==1||stage==3&&t>.68f){
+                        Flower(socket,(Up+d).Normalized(),(pea?.028f:.021f)*s,5,
+                            new(pea?"fff6e6":"ddaedb"),new("ddb85b"));
+                        continue;
+                    }
+                    float maturity=stage==3?.36f:Math.Clamp(1.34f-.54f*t-.07f*k,.55f,1);
+                    SplitPod(socket,d,s,pea,maturity);
+                }
+            }
+        }
+
+        // Two valves share the same rings, even in the distance mesh. The seam
+        // bends with the axis. Developing seeds swell the skin from within.
+        void SplitPod(V socket,V outward,float s,bool pea,float maturity){
+            float length=(pea?.145f:.193f)*s*maturity*Rand(.85f,1.07f);
+            float width=(pea?.016f:.0093f)*s*(.47f+.53f*maturity);
+            float curve=Rand(.08f,.24f);
+            int seeds=random.Next(4,8);
+            var axis=(outward*Rand(.11f,.46f)-Up).Normalized();
+            var across=outward.Cross(Up).Normalized();
+            var face=across.Cross(axis).Normalized();
+            var green=Tint(new(pea?"86ae39":"539337"),Rand(.9f,1.09f));
+            var gold=new Color(pea?"b4cb53":"81a73e");
+            int first=positions.Count;
+            const int around=8,along=16;
+            for(int i=0;i<=along;i++){
+                float t=i/(float)along;
+                V centre=socket+length*(axis*t+face*(curve*Sin(PI*t)-.055f*t*t));
+                var arc=axis+face*(curve*PI*Cos(PI*t)-.11f*t);
+                var flat=across.Cross(arc).Normalized();
+                float envelope=Pow(Max(0,Sin(PI*t)),.42f);
+                float swell=.84f+.16f*Cos(Tau*(t*seeds+.36f));
+                float a=width*(.026f+envelope*(pea?1.06f:.89f));
+                float b=width*(.026f+envelope*swell*(pea?.61f:.76f));
+                for(int j=0;j<around;j++){
+                    float u=j*Tau/around;
+                    var n=(flat*(Cos(u)*b)+across*(Sin(u)*a)).Normalized();
+                    var edge=centre+flat*(a*Cos(u))+across*(b*Sin(u));
+                    float seam=j%4==0?.36f:0;
+                    Add(edge,n,green.Lerp(gold,.17f*t+seam),new(t,j/(float)around),Pod);
+                }
+                if(i==0)continue;
+                int row=first+i*around;
+                for(int j=0;j<around;j++){
+                    int next=(j+1)%around;
+                    Quad(row-around+j,row+j,row+next,row-around+next,true,false);
+                    if(i%2==0&&j%2==0){
+                        next=(j+2)%around;
+                        Quad(row-2*around+j,row+j,row+next,row-2*around+next,false,true);
                     }
                 }
             }

@@ -91,6 +91,14 @@ public static partial class Crops
         varying float near_detail;
         varying vec3 local;
         void vertex(){
+            // Rotate all organs around the plant's own root. Neither camera nor
+            // stage contributes to this angle. This also rotates the fruit's lever.
+            float origin_phase=dot(MODEL_MATRIX[3].xz,vec2(4.32,7.67))+COLOR.a*422.;
+            float yaw=.72*sin(origin_phase+dot(CUSTOM0.xy,vec2(6.7,9.3)));
+            vec2 axis=vec2(cos(yaw),sin(yaw));
+            mat2 turn=mat2(axis,vec2(-axis.y,axis.x));
+            VERTEX.xz=CUSTOM0.xy+turn*(VERTEX.xz-CUSTOM0.xy);
+            NORMAL.xz=turn*NORMAL.xz;
             local=VERTEX;
             vec3 world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
             vec4 zone=surroundings(world.xz);
@@ -123,8 +131,7 @@ public static partial class Crops
             VERTEX+=transpose(mat3(MODEL_MATRIX))*vec3(flexion.x+push.x,0.,flexion.y+push.y);
             VERTEX.y-=zone.g*min(.09,height*.16);
             damp=max(air.y*shelter,growth.x*(.41+.35*growth.z)*(1.-bp_light.w*.36));
-            // Genotype, root position and organ order desynchronise leaf flutter.
-            float origin_phase=dot(MODEL_MATRIX[3].xz,vec2(4.32,7.67))+COLOR.a*422.;
+            // The same plant keeps its own phase while swaying.
             flutter+=.63*sin(bp_wind.w*5.17+origin_phase+local.z*17.26+local.y*13.);
             float unfold=1.-smoothstep(.1,.88,growth.y);
             // Keep the entire leaf attached at UV.y = 0, even when it droops.
@@ -151,14 +158,15 @@ public static partial class Crops
             if(abs(UV2.x-2.)<.35||abs(UV2.x-5.)<.35){
                 float arm=UV2.x-floor(UV2.x+.5);
                 float shrink=.49*health.w+.19*wounds.z+.21*(1.-smoothstep(.55,1.,growth.y));
-                VERTEX-=vec3(UV.x,arm,UV.y)*shrink;
+                vec2 lever=turn*UV;
+                VERTEX-=vec3(lever.x,arm,lever.y)*shrink;
                 VERTEX.xz-=flow*arm*.053*shelter;
                 VERTEX.y+=arm*(.026+.051*damp)*(1.-health.w);
             }
             if(abs(UV2.x-4.)<.35){
                 float closed=1.-smoothstep(.14,.59+flex*2.,response);
                 closed=min(1.,closed+.24*damp);
-                VERTEX.xz-=UV*closed*.44;
+                VERTEX.xz-=turn*UV*closed*.44;
                 VERTEX.y+=length(UV)*(.59*closed-.18*damp);
             }
             VERTEX.xz+=bp_light.xz*(.007*height*response);

@@ -148,6 +148,20 @@ public static partial class Crops
         {
             Face(a,b,c,detailed,far);Face(a,c,d,detailed,far);
         }
+        // One pivot for every contiguous shoot. Four bytes per vertex keep the
+        // position identical in all detail levels without making a mesh per bed.
+        readonly List<(int first,V point)> roots=[];
+        byte[] PivotBuffer(){
+            var bytes=new byte[positions.Count*4];
+            var pairs=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(bytes.AsSpan());
+            for(int i=0;i<roots.Count;i++){
+                var (first,point)=roots[i];
+                int end=i+1<roots.Count?roots[i+1].first:positions.Count;
+                Half x=(Half)point.X,z=(Half)point.Z;
+                for(int n=first;n<end;n++){pairs[n*2]=x;pairs[n*2+1]=z;}
+            }
+            return bytes;
+        }
         ArrayMesh Bake(Material material)
         {
             var mesh=new ArrayMesh();
@@ -162,13 +176,17 @@ public static partial class Crops
                 arrays[(int)Mesh.ArrayType.TexUV]=positions.ConvertAll(p=>new Vector2(p.X*.56f+offset,p.Z*.56f-offset)).ToArray();
                 arrays[(int)Mesh.ArrayType.Tangent]=SurfaceSet.Planar(normals);
             }
+            Mesh.ArrayFormat format=0;
             if(flexibility>0){
+                arrays[(int)Mesh.ArrayType.Custom0]=PivotBuffer();
+                format=Mesh.ArrayFormat.FormatCustom0|
+                    (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgHalf<<(int)Mesh.ArrayFormat.FormatCustom0Shift);
                 arrays[(int)Mesh.ArrayType.TexUV]=bladeCoordinates.ToArray();
                 arrays[(int)Mesh.ArrayType.TexUV2]=surfaceType.ToArray();
             }
             using var lods=new Godot.Collections.Dictionary();
             if(distant.Count>0 && distant.Count<near.Count)lods[.026f]=distant.ToArray();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,lods);
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,lods,format);
             mesh.SurfaceSetMaterial(0,material);
             return mesh;
         }
@@ -231,6 +249,7 @@ public static partial class Crops
             flexibility=.043f;
             for(int i=0;i<9;i++){
                 var p=SoilPoint(Rand(-.74f,.74f),Rand(-.8f,.8f))-Up*.016f;
+                roots.Add((positions.Count,p));
                 var tip=p+Dir(i)*.047f+Up*Rand(.18f,.39f);
                 Stalk(p,tip,.008f,.003f,new("8b8b31"));
                 for(int j=0;j<9;j++)
@@ -378,6 +397,7 @@ public static partial class Crops
                 spanScale=width;riseScale=height;
                 var lean=Dir(a+1.83f)*Rand(.014f,.093f);
                 int first=positions.Count;
+                roots.Add((first,p));
                 float baseFlex=flexibility;
                 flexibility*=Rand(.79f,1.18f);
                 if(stage==1)Seedling(p,a,key);

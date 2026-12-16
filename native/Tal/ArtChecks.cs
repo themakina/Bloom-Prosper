@@ -101,13 +101,44 @@ public partial class Main
                     Must(shapes.Add(mesh.GetAabb().Size),"Doppelte Wuchsform "+key+" "+v);
                     Must(mesh==copy.GetNode<MeshInstance3D>("Kultur").Mesh,
                         "Feuchte oder Beikraut ändert die Modellvariante "+key+" "+v);
-                    if(key is "tomato" or "berry")FoliageChecks(key,v,mesh);
+                    if(key is "tomato" or "berry" or "pea" or "bean")FoliageChecks(key,v,mesh);
+                    if(key is "tomato" or "lettuce" or "pumpkin" or "pea" or "bean")PivotChecks(key,v);
                     samples++;
                 }finally{copy.Free();bed.Free();}
             }
         }
+        GD.Print("OK WURZELPUNKTE · fünf Kulturen, 20 Beetvarianten, feste Drehpunkte je Pflanze, Hüllen mit Kelchanschluss");
         GD.Print($"OK BEETVARIANTEN · {samples} Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle");
         GD.Print("OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife");
+    }
+
+    void PivotChecks(string key,int variant){
+        var points=new Dictionary<int,Vector2>();
+        foreach(int stage in new[]{2,4}){
+            var field=Crops.Model(key,stage,false,false,variant,0);
+            try{
+                var mesh=field.GetNode<MeshInstance3D>("Kultur").Mesh;
+                using var a=mesh.SurfaceGetArrays(0);
+                var vertices=a[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var colours=a[(int)Mesh.ArrayType.Color].AsColorArray();
+                var tags=a[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
+                var halves=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(
+                    a[(int)Mesh.ArrayType.Custom0].AsByteArray().AsSpan());
+                Must(halves.Length==vertices.Length*2,"Drehpunkte "+key);
+                int pods=0;
+                for(int i=0;i<vertices.Length;i++){
+                    int id=Mathf.RoundToInt(colours[i].A*255);
+                    Vector2 root=new((float)halves[i*2],(float)halves[i*2+1]);
+                    if(stage==2)points.TryAdd(id,root);
+                    Must(id>0&&root.IsFinite()&&points[id]==root,"Abgelöster Trieb "+key);
+                    if(tags[i].X!=3||i==0||tags[i-1].X==3)continue;
+                    Must(vertices[i].DistanceTo(vertices[i-1])<.009f,"Hülsenansatz "+key);
+                    pods++;
+                }
+                if(stage==4&&key is "pea" or "bean")Must(pods>0,"Hülsen fehlen");
+            }finally{field.Free();}
+        }
+        Must(points.Values.Distinct().Count()==points.Count,"Identische Wurzeln "+key);
     }
 
     void FoliageChecks(string key,int variant,Mesh mature)
