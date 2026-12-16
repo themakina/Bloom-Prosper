@@ -120,8 +120,9 @@ public partial class Hud
         T(opinionText==""?"Direkt am Beet berechnet · der lokale Modellrat ist optional.":opinionText,225,706,1130,18,Fade);
         Button(225,751,240,49,"Lokalen Rat fragen",()=>RequestOpinion(new("botany.bed",0,a.Id,Grade:(int)topic,Ask:a.Dose),x=>careFocus=x.Id),
             enabled:opinionJob==null&&!InvalidAmount("bed.dose")&&topic is not (BedTopic.Unknown or BedTopic.OtherCrop));
-        Button(483,751,237,49,"Standort",()=>Back(0),careFocus=="site");
-        Button(737,751,321,49,"Verlauf und Pflege",()=>Back(1),careFocus=="history");
-        Button(1075,751,275,49,"Abbrechen",()=>App.Open(""),control:"Beetrat schließen");
+        Button(479,751,170,49,"Standort",()=>Back(0),careFocus=="site");
+        Button(663,751,239,49,"Verlauf und Pflege",()=>Back(1),careFocus=="history");
+        Button(916,751,232,49,"Pflanze ansehen",()=>App.Inspect(place.Id,true));
+        Button(1162,751,188,49,"Abbrechen",()=>App.Open(""),control:"Beetrat schließen");
     }
 }

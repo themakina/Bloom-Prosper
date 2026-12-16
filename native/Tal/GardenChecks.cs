@@ -85,7 +85,31 @@ public partial class Main
         Hit("Feuchte am Beet");yield return 0;
         Must(Frozen&&Panel=="nature"&&Ui.MeasuredSite==glass.Id&&Ui.HasAction("Gießen bestätigen")&&!V.Busy,
             "Aus der normalen Kamera direkt zum richtigen Beet");
-        Hit("Beetrat schließen");yield return 0;
+        var door=World.GlassDoor(glass.Id);
+        var doorSkin=door.GetSurfaceOverrideMaterial(0);
+        var foliage=World.CropLayer(glass.Id);
+        var skinBefore=foliage.SurfaceGetMaterial(0);
+        Hit("Pflanze ansehen");yield return 0;
+        World.Camera(V,0,true);
+        Must(Selected==glass.Id&&Panel=="info"&&!V.Busy,"Beet ohne Gießauftrag ansehen");
+        Must(door.GetSurfaceOverrideMaterial(0) is StandardMaterial3D faded&&faded.AlbedoColor.A<.05f&&
+            foliage.SurfaceGetMaterial(0)==skinBefore,"Freie Sicht durch das Glas");
+        void Frame(Site bed){
+            var centre=World.OnGround(WorldView.Locate(bed))+Vector3.Up*(bed.Kind=="glass"?.58f:.32f);
+            var side=World.Eye.GlobalBasis.X*.79f;
+            var l=World.Eye.UnprojectPosition(centre-side);
+            var r=World.Eye.UnprojectPosition(centre+side);
+            Must(l.X>80&&r.X<1190&&l.Y is >140 and <740&&r.X-l.X>238,$"Beet im Blick {bed.Id} {l} {r}");
+        }
+        Frame(glass);
+        foreach(string plant in new[]{"lettuce","tomato","pumpkin"}){
+            var field=V.F.Tiles.First(t=>t.Ready&&t.Crop==plant&&V.By(t.Id)!.Kind=="bed");
+            var site=V.By(field.Id)!;
+            Inspect(site.Id,true);World.Camera(V,0,true);Frame(site);
+        }
+        Open("");World.MorningView(V);yield return 0;
+        Must(door.GetSurfaceOverrideMaterial(0)==doorSkin,"Tür nach der Untersuchung");
+        GD.Print("OK NAHSICHT · Tomate unter Glas, drei Freilandkulturen, freie Sicht und wiederhergestellte Tür");
         GD.Print("OK MESSPUNKT · Direkte Untersuchung aus der Startkamera ohne Auftrag");
         var tile=V.F.Find(glass.Id)!;
         var station=World.Actor(V.Player);
@@ -479,5 +503,6 @@ public partial class WorldView
 {
     internal int Droop(Site bed)=>signals.Wilt(bed);
     internal int SoilBand(int id)=>topsoils[id].level;
+    internal MeshInstance3D GlassDoor(int id)=>panes[id].Door;
     internal Mesh CropLayer(int id)=>specimens[id].Mesh.Mesh;
 }

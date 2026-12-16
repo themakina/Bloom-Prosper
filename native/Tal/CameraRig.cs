@@ -13,13 +13,27 @@ public partial class WorldView
 
     public void Focus(Vector3 point,float distance=22)
     {
-        Follow=false;
+        Follow=false;closeBed=0;
         facadeHeight=0;
         Target=new(point.X,0,point.Z);
         Distance=Math.Clamp(distance,NearOrbit,FarOrbit);
         flight=true;
         focusVelocity=Vector3.Zero;
         zoomVelocity=0;
+    }
+
+    int closeBed;
+    internal void FrameBed(Site site){
+        // Keep a strip of soil in front of the stems. A slight diagonal
+        // separates the rows when viewed from the entrance of the house.
+        bool glass=site.Kind=="glass";
+        float crown=specimens.TryGetValue(site.Id,out var crop)?crop.Mesh.GetAabb().End.Y:0;
+        float tall=Mathf.SmoothStep(.32f,1.42f,crown);
+        Focus(Locate(site),4.48f+.62f*tall);
+        closeBed=site.Id;
+        Yaw=-Mathf.DegToRad(site.Degrees)+.35f;
+        Pitch=.79f-.32f*tall;
+        facadeHeight=(glass?.28f:0)+Math.Clamp(crown*.45f,.13f,.82f);
     }
 
     // Search from the street side. Check three sight lines against actual neighbouring
@@ -66,7 +80,7 @@ public partial class WorldView
     public void Move(Vector2 axis,float dt)
     {
         if(axis.LengthSquared()<.0001f||dt<=0)return;
-        Follow=flight=false;facadeHeight=0;
+        Follow=flight=false;facadeHeight=0;closeBed=0;
         var step=axis.Rotated(-angle)*(dt*radius*.71f);
         Target+=new Vector3(step.X,0,step.Y);
     }
@@ -75,7 +89,7 @@ public partial class WorldView
     {
         var pixels=last-current;
         if(pixels.LengthSquared()<.0001f)return;
-        Follow=flight=false;facadeHeight=0;
+        Follow=flight=false;facadeHeight=0;closeBed=0;
         // Project both samples through the same actual camera, not its eventual pose.
         // Bound very long ground rays at grazing angles, and allow drags on the sky.
         if(Ground(last) is {} a&&Ground(current) is {} b){
@@ -87,7 +101,7 @@ public partial class WorldView
     public void Zoom(Vector2 cursor,float factor)
     {
         if(!float.IsFinite(factor)||factor<=0)return;
-        facadeHeight=0;
+        if(closeBed==0)facadeHeight=0;
         float next=Math.Clamp(Distance*factor,NearOrbit,FarOrbit);
         flight=false;
         // A wheel burst changes the requested distance several times before a frame.
@@ -96,6 +110,7 @@ public partial class WorldView
         if(!Follow&&Ground(cursor) is {} point&&Math.Abs(point.X)<66&&Math.Abs(point.Z)<66)
             Target+=(point-Look)*((Distance-next)/Math.Max(radius,NearOrbit));
         Distance=next;
+        if(next>8){closeBed=0;facadeHeight=0;}
     }
 
     // Exact critically damped step. Translation and radius share a time constant so
@@ -182,10 +197,21 @@ public partial class WorldView
         public readonly MeshInstance3D Model;
         public float Opacity=1;
         public bool Blocking;
-        readonly List<(int Index,Material? Previous,StandardMaterial3D? Source,StandardMaterial3D Copy,Color Tint)> surfaces=[];
+        readonly List<Label3D> signs=[];
+        readonly List<(MeshInstance3D Part,int Index,Material? Previous,StandardMaterial3D? Source,StandardMaterial3D Copy,Color Tint)> surfaces=[];
         public Cover(MeshInstance3D model)
         {
             Model=model;
+            Register(model);
+            foreach(var child in model.GetChildren()){
+                if(child is Label3D sign)signs.Add(sign);
+                // Only structural parts. Plants and their soil keep their own shaders.
+                if(child is MeshInstance3D part&&part.Name.ToString() is "Schiebetür" or "Dachflügel" or "Unterarm" or "Oberarm")
+                    Register(part);
+            }
+        }
+        void Register(MeshInstance3D model)
+        {
             for(int i=0;i<model.Mesh.GetSurfaceCount();i++){
                 var original=model.GetActiveMaterial(i);
                 var source=original as StandardMaterial3D;
@@ -195,7 +221,7 @@ public partial class WorldView
                     new StandardMaterial3D{VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true};
                 if(original.ResourceName=="Klarglas")copy.AlbedoColor=new(1,1,1,.21f);
                 copy.Transparency=BaseMaterial3D.TransparencyEnum.Alpha;
-                surfaces.Add((i,model.GetSurfaceOverrideMaterial(i),source,copy,copy.AlbedoColor));
+                surfaces.Add((model,i,model.GetSurfaceOverrideMaterial(i),source,copy,copy.AlbedoColor));
                 model.SetSurfaceOverrideMaterial(i,copy);
             }
         }
@@ -203,8 +229,7 @@ public partial class WorldView
         {
             float goal=Blocking?.035f:1;
             Opacity=instant?goal:Mathf.MoveToward(Opacity,goal,(Blocking?10:5)*dt);
-            foreach(var child in Model.GetChildren())
-                if(child is Label3D sign)sign.Visible=Opacity>.75f;
+            foreach(var sign in signs)if(IsInstanceValid(sign))sign.Visible=Opacity>.75f;
             foreach(var s in surfaces){
                 var tint=s.Tint;
                 s.Copy.AlbedoColor=new Color(tint,tint.A*Opacity);
@@ -215,7 +240,7 @@ public partial class WorldView
         {
             bool live=IsInstanceValid(Model);
             foreach(var s in surfaces){
-                if(live)Model.SetSurfaceOverrideMaterial(s.Index,s.Previous);
+                if(live&&IsInstanceValid(s.Part))s.Part.SetSurfaceOverrideMaterial(s.Index,s.Previous);
                 s.Copy.Dispose();
             }
         }
@@ -230,11 +255,20 @@ public partial class WorldView
     }
     void RevealPlayer(Valley v,Vector3 eye,float dt,bool instant)
     {
-        if(!Follow&&covers.Count==0)return;
+        Site? bed=null;
+        if(!Follow&&closeBed!=0){
+            bed=v.By(closeBed);
+            if(bed==null||Target.DistanceSquaredTo(Locate(bed) with {Y=Target.Y})>3.61f){
+                closeBed=0;bed=null;facadeHeight=0;
+            }else if(radius>8.5f||Look.DistanceSquaredTo(Target)>3.61f)bed=null;
+        }
+        if(!Follow&&bed==null&&covers.Count==0)return;
         foreach(var cover in covers.Values)cover.Blocking=false;
-        if(Follow){
-            var player=OnGround(Locate(v.S.People[tracked??0]))+Vector3.Up*.55f;
+        if(Follow||bed!=null){
+            var player=bed==null?OnGround(Locate(v.S.People[tracked??0]))+Vector3.Up*.55f:
+                OnGround(Locate(bed))+Vector3.Up*facadeHeight;
             foreach(var site in v.S.Sites){
+                if(site.Id==bed?.Id&&site.Kind!="glass")continue;
                 if(!site.Solid||!view.TryGetValue(site.Id,out var entry)||entry.model is not MeshInstance3D model)continue;
                 var box=new Aabb(new(site.At.X-.16f,entry.model.Position.Y,site.At.Z-.16f),new(site.W+.32f,9,site.D+.32f));
                 if(!site.Angled&&!box.IntersectsSegment(player,eye))continue;

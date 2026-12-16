@@ -36,7 +36,7 @@ public partial class WorldView : Node3D
     public bool Follow {get=>tracked.HasValue;set{tracked=value?0:null;beforeWork=null;}}
     public bool Tracking(Agent a)=>tracked==a.Id;
     public void Track(Agent a){
-        beforeWork=null;tracked=a.Id;flight=false;facadeHeight=0;Distance=Math.Clamp(Distance,7,16);
+        beforeWork=null;closeBed=0;tracked=a.Id;flight=false;facadeHeight=0;Distance=Math.Clamp(Distance,7,16);
         Pitch=Math.Clamp(Pitch,.35f,1.08f);
     }
     float angle,elevation,radius,clock;

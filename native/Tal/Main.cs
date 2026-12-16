@@ -220,7 +220,8 @@ public partial class Main:Node3D
         if(b.Kind is "pond" or "lake"){
             World.Focus(WorldView.Locate(b),Math.Max(10,b.Width*1.65f));World.Pitch=.87f;
             World.Yaw=-Mathf.DegToRad(b.Degrees)+.35f;
-        }else if(b.Kind is "market" or "inn" or "house" or "hut")World.FrameSite(b);
+        }else if(b.Grows)World.FrameBed(b);
+        else if(b.Kind is "market" or "inn" or "house" or "hut")World.FrameSite(b);
         else {World.Focus(WorldView.Locate(b),17);World.Pitch=Math.Min(World.Pitch,.84f);}
         Selected=b.Id;
     }

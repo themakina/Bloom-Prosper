@@ -41,6 +41,7 @@ public partial class WorldView
         if(v.S.Sites.FirstOrDefault(b=>b.Kind=="glass"&&b.Owner==0&&
             v.F.Find(b.Id) is {} t&&v.S.Water.Need(t)>0) is not {} house)return;
         // The first view keeps the glass roof and the open beds together.
+        Follow=false;closeBed=0;facadeHeight=0;
         Yaw=angle=.33f;
         Distance=radius=17.8f;Pitch=elevation=.659f;
         Look=Target=Locate(house)+new Godot.Vector3(2.35f,.48f,-3.3f);
