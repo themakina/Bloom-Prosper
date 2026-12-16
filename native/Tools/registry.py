@@ -138,7 +138,7 @@ def write(file,data):
     name=root/file
     if "--check" in sys.argv:
         assert name.read_text(encoding="utf-8")==data,f"Regenerieren: {name}"
-    else:name.write_text(data,encoding="utf-8")
+    else:name.write_text(data,encoding="utf-8",newline="\n")
 
 main,extra=load("G"),load("E")
 write("Bloom-Prosper-Masterauftrag.md", """# Bloom & Prosper – Deine Welt, dein Hof

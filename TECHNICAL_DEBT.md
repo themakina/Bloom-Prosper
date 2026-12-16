@@ -5,8 +5,9 @@
 ## Vor der nächsten Grafikfreigabe
 
 - **BP-101 bis BP-103.** Die automatische Probe prüft Geometrie, Sichtfeld und Renderaufrufe. Proportionen, Lesbarkeit der Pflanzen, Licht, Übergänge und Bewegungen aus der Spielperspektive persönlich beurteilen. Die visuelle Zielqualität ist offen.
-- **BP-119 und BP-120.** Compatibility bleibt Standard. Beim [Vulkan-Versuch im Sommergarten](docs/Weitental2/Tests29/Messung/Renderpfade.txt) erreichte Forward+ mit Lavapipe alle sechs Ansichten, blieb aber beim Beenden hängen. Start und Beenden auf echter Hardware wiederholt prüfen. Höheren Speicherbedarf beim Ortswechsel und die Bildzeiten bei vergleichbarer Last untersuchen.
-- **BP-118 und BP-142.** Windows-Start, Weiterladen eines bestehenden Hofs und den ersten Verkauf ohne Einweisung testen. Das geprüfte Archiv belegt die Paketintegrität.
+- **BP-119 und BP-120.** Compatibility bleibt Standard. Bei den [Windows-Proben](docs/Weitental2/Tests30/Messung/Renderpfade.txt) endete Forward+ zweimal regulär. Mobile blieb nach den sechs Detailansichten offen, auch im Gegenlauf mit dem bisherigen Spielcode. Den kurzen Kameralauf beendet Mobile regulär. Das Aufräumen nach dem Schaugarten eingrenzen und die [frühere Lavapipe-Probe](docs/Weitental2/Tests29/Messung/Renderpfade.txt) separat behandeln. Längere sichtbare Spielsitzungen, Speicherverlauf und Eingabelatenz prüfen.
+- **BP-118 und BP-142.** Die EXE hat den [automatischen Marktweg](docs/Weitental2/Tests30/Windows-Start.txt) über zwei Prozesse abgeschlossen. Den Start auf einem frischen Rechner ohne SDK, einen bestehenden Hof und den ersten Verkauf ohne Einweisung prüfen.
+- **BP-111 und BP-024.** Nach zwölf [Wiederaufnahmen und sechs abgewiesenen Auftragsversuchen](docs/Weitental2/Tests30/Build-und-Spieltests.txt) bleiben ein Personenwechsel an der Rampe und eine gleichzeitige Lieferung in das letzte freie Lagerfach offen. Beim Neuaufbau des Schaugartens unterscheidet sich ein Neigungswert zwischen Windows und Linux. Vor einem plattformübergreifenden Bytevergleich die Rundung untersuchen.
 - **BP-081 und BP-084.** Die [lokale Modellprobe](AI_TESTING.md) auf Zielhardware wiederholen. Die Rechenlast von Grafik und optionalem Modell zusammen messen.
 
 ## Frühere Befunde

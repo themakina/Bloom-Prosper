@@ -1,3 +1,2 @@
 # Pfad alt|Symbol alt|Hash alt|Pfad neu|Symbol neu|Hash neu|Prüfentscheidung
-native/Tal/SurfaceSet.cs|Tal.SurfaceSet.ctor(Texture2D,Texture2D,Texture2D)|CB14A2296D912CE4B29D9FB74AE8966EED75D1E8D65679AF0703673F201633DE|native/Tal/SurfaceSet.cs|Tal.SurfaceSet.ctor(Texture2D,Texture2D,Texture2D,Texture2D ?,Texture2D ?)|15101931E1847040CD423127219F812E478A6BB7B778904787C7340D6E4FDBA6|Drei Pflichtkarten bleiben erhalten. Zwei optionale Karten für Umgebungsverdeckung und Höhe kommen hinzu.
-native/Tal/SurfaceSet.cs|Tal.SurfaceSet.Load(string).Read(string)|6BECDFE9A3BB8D78CDCDEFF0EA6C4D2D5B8D60BFFB1E1298022E6483E09B231D|native/Tal/SurfaceSet.cs|Tal.SurfaceSet.Load(string).Read(string,int)|F798853A600396A8E7D200FE91FDF75891406634773FB010F9CD834382A20655|Die Auflösung kann je Kanal angegeben werden. Bisherige Aufrufe laden weiter 1K.
+# Die zuletzt geprüften SurfaceSet-Paare gehören zum Vergleich 0.2.0.28 auf 0.2.0.29 und bleiben in release-0.2.0.29 erhalten.

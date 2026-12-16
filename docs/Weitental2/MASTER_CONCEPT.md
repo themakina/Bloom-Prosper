@@ -4,6 +4,10 @@
 
 Die Abschnitte dokumentieren Entscheidungen im jeweiligen Entwicklungsstand. Frühere Ausbauschritte und Vorschläge dienen der Nachverfolgung. Den aktuellen Funktionsumfang zeigt das Register.
 
+## 0.2.0.30 · Pflanzen während des Wachstums erkennen
+
+Im Entwicklungsstand sollen sich Möhren und Radieschen schon am Laub unterscheiden lassen. Bei Tomaten und Erdbeeren bleiben die Blätter beim Übergang von der Knospe zur Frucht ausgerichtet. Vier Formen je Kultur lockern benachbarte Beete auf. Pflegebedarf, Erntemenge und Güte hängen weiterhin von der Simulation ab. Die [Abnahme aus der Spielperspektive](../../ROADMAP.md) bleibt offen.
+
 ## 0.2.0.29 · Ein Garten zum Weiterspielen
 
 Die Gartenansicht soll Entscheidungen erleichtern. Vorrat, Pflanzenzustand und laufende Arbeit bleiben an den Hof gebunden. Das [Beispiel](GRAFIK.md) entwickelt den bisherigen Schaugarten mit regulären Mitteln weiter. Die Figuren arbeiten zu den Bedingungen des Spielstands. Ein neuer Hof beginnt weiterhin mit Handarbeit.

@@ -6,11 +6,11 @@
 
 - **Quellcode.** Verwende den [aktuellen Stand von main](https://github.com/themakina/Bloom-Prosper/commits/main/). Das [Godot-Projekt](native/Tal/project.godot) nutzt [TalCore](native/TalCore) und [Bloom.Core](native/Core). Die [Architekturübersicht](ARCHITECTURE.md) führt zu den zuständigen Dateien.
 - **Spielbare Version.** [Windows-Download und Prüfsumme](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Änderungen je Version](CHANGELOG.md). Der Quell-Tag bezeichnet die freigegebenen Dateien. `main` kann bereits weitere Änderungen enthalten.
-- **Prüfstand 0.2.0.29.** Die [Versionsdaten](docs/Hofgarten/Pruefstand.json) nennen Code-Commit, Ergebnis-Commit und Nachweisordner. Die [Prüfgrenzen](docs/Weitental2/TESTING.md) unterscheiden automatische Tests, Windows-Start und persönliche Spielabnahme.
+- **Prüfstand 0.2.0.30.** Der Entwicklungsstand enthält vier Beetvarianten je Kultur. Der öffentliche Windows-Download bleibt bei 0.2.0.29. Die [Versionsdaten](docs/Hofgarten/Pruefstand.json) nennen Code-Commit, Ergebnis-Commit und Nachweisordner. Die [Prüfgrenzen](docs/Weitental2/TESTING.md) unterscheiden automatische Tests, Windows-Start und persönliche Spielabnahme.
 
 ## Wo weiterarbeiten?
 
-Die [Roadmap](ROADMAP.md) beschreibt die nächsten Spielziele. Über **F2 → Schaugarten testen** den [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) öffnen und mit einem frischen Hof vergleichen. Die persönliche Grafikabnahme und der Start auf einem Windows-PC stehen noch aus. Die [offenen technischen Risiken](TECHNICAL_DEBT.md) und das [Messverfahren](docs/Weitental2/GRAFIK.md) geben den Rahmen für den Vergleich vor.
+Die [Roadmap](ROADMAP.md) beschreibt die nächsten Spielziele. Über **F2 → Schaugarten testen** den [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) öffnen und mit einem frischen Hof vergleichen. Die Windows-EXE hat den automatischen Neustart mit Marktverkauf auf dem Legion 5 bestanden. Als Nächstes Möhren und Radieschen am Laub unterscheiden, den Fruchtansatz aus Arbeitsabstand prüfen und den ersten Verkauf ohne Einweisung durchspielen. Beim Mobile-Detailtest das Beenden unter Vulkan untersuchen. Die [offenen technischen Risiken](TECHNICAL_DEBT.md) und das [Messverfahren](docs/Weitental2/GRAFIK.md) geben den Rahmen für den Vergleich vor.
 
 - **Garten, Pflanzen und Atmosphäre** · BP-006, BP-101 bis BP-103 · [Grafikleitfaden](ASSET_GUIDE.md)
 - **Spielwelt und lokale KI** · BP-080 bis BP-087 · [Bloom Intelligence](AI_ARCHITECTURE.md)

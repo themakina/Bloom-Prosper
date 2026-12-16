@@ -10,10 +10,16 @@ REG = 'docs/Hofgarten/'
 REPORT = STAND['report']
 VERSION = STAND['version']
 STATUS = dict(S='Spielbarer Umfang', T='Teilumfang', G='Geplant', H='Altstand', R='Vorgabe', X='Ersetzt')
-LOG = {'Szenario':'Schaugarten','Spiel': 'Spielablauf-Linux', 'Kern':'Build-und-Spieltests', 'Alt':'Bloom-Core',
-       'Bild':'Grafik-Linux', 'Register':'Register', 'Paket':'Windows-Archiv'}
-EVIDENCE = {'Szenario':'Linux-Client mit Tageswechsel','Spiel':'Ablauf unter Linux','Kern':'Kernlauf unter Linux','Alt':'Früherer Kern unter Linux',
-            'Bild':'3D-Ansicht im Linux-Client','Register':'Registertest','Paket':'Archivprüfung unter Linux',
+PLATFORM = STAND.get('platform','Linux')
+if PLATFORM not in ('Linux','Windows'):
+    raise ValueError('Unbekannte Prüfplattform')
+LOG = {'Szenario':'Schaugarten','Spiel':'Spielablauf-'+PLATFORM, 'Kern':'Build-und-Spieltests', 'Alt':'Bloom-Core',
+       'Bild':'Grafik-'+PLATFORM, 'Register':'Register', 'Paket':'Windows-Archiv', 'EXE':'Windows-Start',
+       'Messung':'Messung/Vergleich'}
+EVIDENCE = {'Szenario':PLATFORM+'-Client mit Tageswechsel','Spiel':'Ablauf unter '+PLATFORM,
+            'Kern':'Kernlauf unter '+PLATFORM,'Alt':'Früherer Kern unter '+PLATFORM,
+            'Bild':'3D-Ansicht im '+PLATFORM+'-Client','Register':'Registertest','Paket':'Archivprüfung unter '+PLATFORM,
+            'EXE':'Windows-Start und Neustart','Messung':'Bildzeiten unter '+PLATFORM,
             'Code':'Quellstelle, gesonderter Test offen'}
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -57,6 +63,7 @@ def proof_map(root, text, strict=False):
             result[code]=dict(result[marker],src='native/'+src)
             continue
         require(code and code not in result and kind in EVIDENCE,'Ungültiger Beleg '+code)
+        require(kind!='EXE' or PLATFORM=='Windows','Windows-Start ohne Windows-Prüfstand')
         require(bool(src) and ((test!='' and marker!='') if kind!='Code' else (not test and not marker)),'Belegart '+code)
         record=dict(method=method,alias=code,src='native/'+src,check='native/'+test if test else '',type=kind,proof=EVIDENCE[kind],log='',line='')
         for path in [record['src'],record['check']]:
@@ -164,7 +171,7 @@ Im gesonderten Archiv liegen 3.124 Texte, einschließlich der 2.226 zeichenident
     head+=f"""
 P0 sichert den Spielablauf, P1 bereitet den nächsten Ausbau vor, P2 steht für den langfristigen Ausbau. Die {points} lokalen Restaufwandspunkte dienen dem relativen Vergleich. 1–2 bedeuten eine kleine Korrektur oder Prüfung, 3–5 einen zusammenhängenden Ausbau, 8 mehrere Systeme, 13 eine vor der Umsetzung zu teilende Aufgabe. Die Schätzung umfasst offene Qualitätstests. Eine Prozentzahl für das Gesamtprojekt lässt sich daraus nicht ableiten.
 
-Die Nachweise gelten ausschließlich für die konkret verlinkte Probe. Ein Bildlauf prüft weder Bewegungsqualität noch Klang. Ein Kernlauf ersetzt keinen Spieltest. Windows-Spieltest, Messung auf beiden Referenzrechnern sowie menschliche Abnahme sind offen. [Definitionen](docs/Hofgarten/Anforderungen.psv) · [Zuordnung der Belege](docs/Hofgarten/Nachweise.psv) · [Generator](native/Tools/register3d.py)
+Die Nachweise gelten ausschließlich für die konkret verlinkte Probe unter {PLATFORM}. Ein Bildlauf prüft weder Bewegungsqualität noch Klang. Die Windows-Spalte erfasst Teilproben am exportierten Spiel. Persönliche Abnahme und vollständiger Vergleich beider Referenzrechner bleiben offen. [Definitionen](docs/Hofgarten/Anforderungen.psv) · [Zuordnung der Belege](docs/Hofgarten/Nachweise.psv) · [Generator](native/Tools/register3d.py)
 """
     section=''
     for r in main:
@@ -178,7 +185,7 @@ Die Nachweise gelten ausschließlich für die konkret verlinkte Probe. Ein Bildl
         if r['system']:
             ids+=' · '+', '.join(x.split(' · ')[0] for x in r['system'].splitlines())
         head+=f"| **{r['id']} · {r['title']}**<br>{r['origin']} {ids} | {r['scope']}<br>**Prüfen** · {r['accept']} | {r['state']}<br>{r['priority']} · {r['points'] or '–'} | {evidence} |\n"
-    head+='\n## Eigenständig prüfbare Funktionen\n\nProben gelten ausschließlich für die konkret verlinkte Zeile. Die Betätigung im Linux-Client ersetzt keine manuelle Prüfung. Aufwand und historische Quellen liegen am Hauptthema.\n'
+    head+='\n## Eigenständig prüfbare Funktionen\n\nProben gelten ausschließlich für die konkret verlinkte Zeile. Automatisierte Eingaben ersetzen keine manuelle Prüfung. Aufwand und historische Quellen liegen am Hauptthema.\n'
     for r in main:
         if not r['children']:continue
         head+=f"\n### {r['id']} · {r['title']}\n\n| Teilfunktion | Umfang und Zugang | Stand und Teilproben | Nächste Prüfung |\n| --- | --- | --- | --- |\n"

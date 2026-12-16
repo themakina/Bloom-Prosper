@@ -5,6 +5,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 import re
+import subprocess
 from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
 
@@ -145,9 +146,40 @@ def windows_links():
         page += 1
 
 
+def published_proof(current):
+    """Ein Entwicklungsstand muss die vorherige Freigabe ausdrücklich benennen."""
+    version = current["version"]
+    published = current.get("published", version)
+    if published == version:
+        return current
+    from bestand import git, rev
+
+    def number(value):
+        if not re.fullmatch(r"\d+(?:\.\d+){3}", value):
+            raise ValueError("Versionsnummer im Prüfstand ungültig")
+        return tuple(map(int, value.split(".")))
+
+    if number(published) >= number(version) or current["previous"] != published:
+        raise ValueError("Der Entwicklungsstand muss auf der angegebenen Veröffentlichung aufbauen")
+    changes = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split("\n## ", 2)
+    if (len(changes) < 2 or not changes[1].startswith(version + " ")
+            or "\n**In Entwicklung**" not in changes[1] or git("tag", "--list", "release-" + version)):
+        raise ValueError("Kennzeichnung als Entwicklungsstand und Quell-Tags widersprechen sich")
+    release = rev("refs/tags/release-" + published)
+    if git("merge-base", release, rev(current["base"])).decode().strip() != release:
+        raise ValueError("Veröffentlichung fehlt im Ausgangsstand")
+    proof = json.loads(git("show", release + ":docs/Hofgarten/Pruefstand.json"))
+    if proof["version"] != published or proof.get("published", published) != published:
+        raise ValueError("Prüfstand im Quell-Tag stimmt nicht mit der Veröffentlichung überein")
+    archive = proof["report"] + "Windows-Archiv.txt"
+    if git("show", release + ":" + archive).decode("utf-8") != (ROOT / archive).read_text(encoding="utf-8"):
+        raise ValueError("Paketnachweis seit der Veröffentlichung geändert")
+    return proof
+
+
 def check_download():
     """Veröffentlichte ZIP streamen, ohne Dateien zu speichern oder auszuführen."""
-    proof = json.loads((ROOT / "docs/Hofgarten/Pruefstand.json").read_text(encoding="utf-8"))
+    proof = published_proof(json.loads((ROOT / "docs/Hofgarten/Pruefstand.json").read_text(encoding="utf-8")))
     version = proof["version"]
     tag = "release-" + version
     package = f"paket-{version}-windows-x64"
@@ -213,7 +245,7 @@ def main():
     if args.download:
         try:
             check_download()
-        except (OSError, ValueError, KeyError, TypeError) as error:
+        except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
             print("Download prüfen ·", error)
             return 1
     return int(failed)

@@ -126,6 +126,16 @@ plus27|TalCore/MarketHall.cs|TalTests/HallTests.cs|Kern|OK ANBAU ·|Extend
 sun27|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Spiel|OK SONNENBOGEN ·|SolarChecks
 pbr27|Tal/SurfaceSet.cs|Tal/ArtChecks.cs|Spiel|OK OBERFLÄCHEN ·|SurfaceChecks
 leaf27|Tal/LeafGeometry.cs|Tal/ArtChecks.cs|Spiel|OK BLATTPROBE ·|SpecimenChecks
+forms30|Tal/Crops.cs|Tal/ArtChecks.cs|Spiel|OK BEETVARIANTEN ·|CropVariantChecks
+shoots30|Tal/PlantForms.cs|Tal/ArtChecks.cs|Spiel|OK FRUCHTTRIEBE ·|FoliageChecks
+bed30|Tal/WorldView.cs|Tal/GardenChecks.cs|Szenario|OK BEETSTAND ·|BedPlacementChecks
+summer30|Tal/ReferenceFarm.cs|Tal/GardenChecks.cs|Bild|OK SOMMERLICHT ·|GardenViews
+detail30|Tal/LeafGeometry.cs|Tal/ArtChecks.cs|Bild|OK DETAILANSICHT ·|DetailChecks
+restart30|TalCore/Provision.cs|TalTests/HallTests.cs|Kern|OK MARKTNEUSTART ·|ResumePurchase
+stale30|TalCore/MorningRound.cs|TalTests/MorningTests.cs|Kern|OK MORGEN Bestätigung ·|StaleRound
+start30|Tal/Playthrough.cs|TalTests/Test-Weitental.ps1|EXE|OK WEITENTAL NEUSTART ·|
+frames30|Tal/VisualBenchmark.cs|Tools/bildvergleich.py|Messung|OK Messvergleich ·|check
+cycles30|Tal/VisualBenchmark.cs|Tools/bildvergleich.py|Messung|OK Rückkehr ·|check_cycles
 tree27|Tal/OrchardTree.cs|Tal/ArtChecks.cs|Spiel|OK AUSTRIEB ·|SpecimenChecks
 fruit27|Tal/FruitFinish.cs|Tal/ArtChecks.cs|Spiel|OK FRUCHTANSÄTZE ·|SpecimenChecks
 signal27|Tal/PlantSignals.cs|Tal/VisualChecks.cs|Spiel|OK GEWEBE ·|GraphicsChecks

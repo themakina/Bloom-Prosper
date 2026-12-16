@@ -1,35 +1,36 @@
-# 0.2.0.29 · Sommermorgen im Schaugarten
+# 0.2.0.30 · Vom ersten Blatt zur Frucht
 
-[Code und Wegprobe](https://github.com/themakina/Bloom-Prosper/commit/4981f426374c10a7e830de7fd7a3a141d53688726306921bcd65f514111826d3) · [Prüfstand](../Hofgarten/Pruefstand.json) · [Spielwege](SPIELTIPPS.md#den-sommergarten-erkunden) · [Prüfverfahren](../../TESTING.md)
+**In Entwicklung** · [Geprüfter Spielcode](https://github.com/themakina/Bloom-Prosper/commit/c20e5f18cf3d14e636947be9434d8ab0e3c024d9bfa03947eb23694064b5602e) · [Prüfstand](../Hofgarten/Pruefstand.json) · [Prüfverfahren](../../TESTING.md) · [Veröffentlichte Version 0.2.0.29](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.29/docs/Weitental2/TESTING.md)
 
 ## Vom Handstart zum Sommergarten
 
-- Frischer [Spiel-Checkout](https://github.com/themakina/Bloom-Prosper/commit/f89692d0e1d4975d03370d68f26b7176fd71d37c537fedd55e05667f1f91b512) mit Godot 4.5.1 .NET unter Linux. [Kern und Langzeitlauf](Tests29/Build-und-Spieltests.txt) mit 158 Prüfausgaben. Der Vegetationslauf umfasste 1.120 Tage und 106 Beete. [Spielabläufe](Tests29/Spielablauf-Linux.txt) mit 99 Prüfausgaben zu Hof, Markt, Bauen, Lieferungen, Finanzierung, Bedienung und Grafik. [Weitere Kernproben](Tests29/Bloom-Core.txt) · [Menüprüfung](Tests29/Bedienung.txt) · [Vorschau in Node](Tests29/Vorschau.txt).
-- [Schaugarten](Tests29/Schaugarten.txt) über F2 laden, Tageswechsel, sichern und alten Hof prüfen. Zusätzlich zwölf Terrassenvarianten, Preis, Zugang, Abbau, Wiederaufbau, Schiebetür und Pegel geprüft. Das Speicherformat BPTAL02 bleibt erhalten. [Registerprüfung](Tests29/Register.txt)
-- Der alte Vergleich schlug am neuen Spielstand wegen der hinzugekommenen Gebäude fehl. Die [Wegprobe](Tests29/Wegprobe.txt) prüft die bisherigen Texte weiterhin am [unveränderten Ausgangshof](Tests29/Referenz28/Schaugarten.bloomtal) und die vier Direktziele am neuen Hof. Die korrigierte Probe lief in einem eigenen Checkout. Der Spiel- und Exportcode ist zwischen den beiden verlinkten Commits identisch.
-- Zum Nachspielen der Entwicklung im Release-Build der Tal-Tests `--summer-garden` mit dem Ausgangshof und einem freien Ausgabepfad aufrufen. Die Wiederholung erzeugte an Tag 74 einen bytegleichen Spielstand. Keine persönlichen Speicherplätze verwenden.
+- Ein [frischer Windows-Build](../../BUILD_WINDOWS.md) mit Godot 4.5.1 .NET und .NET SDK 8.0.428 lieferte [160 Kernprüfungen](Tests30/Build-und-Spieltests.txt) einschließlich 1.120 Tagen mit 106 Beeten und [101 verschiedenen Clientmeldungen](Tests30/Spielablauf-Windows.txt). [Früherer Kern](Tests30/Bloom-Core.txt) · [36 Menüfälle](Tests30/Bedienung.txt) · [21 Wegproben](Tests30/Wegprobe.txt) · [Register](Tests30/Register.txt)
+- Am Markt bleiben beim erneuten Laden von zwölf Zwischenständen drei Kompostbeutel auf zwei Wegen, ein Restposten und eine Zahlung erhalten. Die Morgenrunde lehnt nach getrennten Änderungen an Weg, Wasser und Lager jeweils beide Startversuche ohne Buchung ab. Der neu berechnete Auftrag funktioniert.
+- Die [Gegenprobe](Tests30/Gegenprobe.txt) fand bei Radieschen zwei gleiche Modelle. Nun unterscheiden sich vier Formen je Kultur bei 18 Kulturen. Die Probe erfasst 300 Beetquadrate, auch bei negativen Koordinaten. Tomaten und Erdbeeren behalten ihre Blattstellung ab der zweiten Wachstumsstufe.
+- Im [Schaugarten](Tests30/Schaugarten.txt) stimmen sieben Pflanzplätze mit dem gespeicherten Hof überein. Über **F2 → Schaugarten testen** sind der Tageswechsel, Speichern und Rückkehr zum eigenen Hof geprüft. Das Format BPTAL02 bleibt erhalten.
+- Aus dem [Ausgangshof](Tests29/Referenz28/Schaugarten.bloomtal) erzeugte `--summer-garden` unter Windows mit beiden Versionen denselben Spielstand. Gegenüber der mitgelieferten Linux-Datei wich im dekodierten JSON nur die Neigung eines Triebs ab. `world.diary.nature.beds.184.leanZ` betrug 0,19185376 statt 0,19185378. Der ausgelieferte Hof bleibt unverändert.
 
 ## Grafik und Leistung
 
-[Messverfahren](GRAFIK.md) · [Referenz 0.2.0.28](Tests29/Messung/Base29.jsonl) · [Aktuelle Messwerte](Tests29/Messung/Test29.jsonl) · [Rendererproben](Tests29/Messung/Renderpfade.txt)
+[Messverfahren](GRAFIK.md#reproduzierbarer-vergleich) · [Prüfergebnis](Tests30/Messung/Vergleich.txt) · [Alle vier Profile](Tests30/Messung/Profile.jsonl) · [Ortswechsel](Tests30/Messung/Wechsel.jsonl)
 
-**Sechs Standorte mit identischen Blickwinkeln und Spielzuständen je Versionspaar.** OpenGL, Mesa llvmpipe, 800 × 450, Mittel, je sechs Aufwärmbilder und zwölf Messwerte. Der Test nutzt den bisherigen Vergleichsgarten. Die neue Anlage durchlief separat sechs Perspektiven mit Tageslicht, Regen, Bewölkung, Dunst und Schnee.
+Auf dem Lenovo Legion 5 82JU mit Ryzen 5 5600H und RTX 3060 Laptop liefen die Messfenster außerhalb des sichtbaren Desktops. Compatibility, 1.920 × 1.080 Pixel, ohne Ton, VSync oder feste Bildrate. Je Profil dieselben sechs Ansichten mit je sechs Aufwärmbildern und 100 Messwerten. Kamera, Wetter, Anfangs- und Endzustand stimmten pro Ort überein. Der Tiefwert je Ort ergibt sich hier aus dem langsamsten Einzelbild. Die 2.400 Bildzeiten der Windows-EXE belegen keine dauerhafte Bildrate im sichtbaren Spiel.
 
-Im Kurzlauf von 0.2.0.28 auf 0.2.0.29 ergaben sich folgende Änderungen.
+| Profil | Mittel in ms | Kleinster Tiefwert in FPS | Höchster Prozessspeicher in MiB |
+|---|---:|---:|---:|
+| Niedrig | 2,880 | 68,9 | 616 |
+| Mittel | 3,419 | 73,7 | 569 |
+| Hoch | 4,874 | 29,5 | 650 |
+| Ultra | 5,525 | 43,7 | 652 |
 
-- Die mittlere Zahl der Renderaufrufe pro Bild sank von 612 auf 503. Im Regionsblick stieg sie von 452 auf 485.
-- Die mittlere Anzahl der Geometrieprimitive pro Bild sank von 1.516.943 auf 1.052.202.
-- Die mittlere Bildzeit stieg von 4.294 auf 5.919 ms. Die Softwaredarstellung teilte Prozessorzeit mit anderen Prüfungen. Der Zeitunterschied lässt sich nicht allein der Spielversion zuschreiben.
-- Die höchste gemessene Speichernutzung des Prozesses stieg von 1.212 auf 1.603 MiB.
+Bei 24 Ortswechseln hatte jeder Ort bei jeder Rückkehr dieselbe Knotenzahl, ohne verwaiste Knoten. Am Startort belegte der Prozess 548, 586, 581 und 592 MiB. Längere Sitzungen bleiben zu untersuchen. Eine isolierte Kopie von **Bildvergleich.ps1** lieferte für Mittel und Hoch [zwölf CSV-Zeilen](Tests30/Messung/Skript.csv). Angepasst waren nur Ausgabepfad, Fensterposition und Tonausgabe.
 
-**Je 24 Ortswechsel.** [Bisheriger Lauf](Tests29/Messung/Base29-Wechsel.jsonl) und [neuer Lauf](Tests29/Messung/Test29-Wechsel.jsonl) mit stabilen Knotenzahlen pro Ort und ohne verwaiste Knoten. Am Startort lagen die vier Prozesswerte bei 880 → 1198 → 1201 → 1177 MiB und 878 → 1276 → 1275 → 1268 MiB. Spitzen der Wechselreihe lagen bei 1218 und 1313 MiB. Den Speicher bei längeren Sitzungen auf der Zielhardware weiter prüfen.
+**Versionsvergleich im Debug-Client auf Mittel.** Der [Ausgangsstand](Tests30/Messung/Base30.jsonl) nutzte für die Messung dieselbe Fensterkorrektur wie der [Entwicklungsstand](Tests30/Messung/Test30.jsonl). Zuvor waren unter Windows nur 1.920 × 1.055 Pixel verfügbar. Die mittlere Bildzeit stieg von 3,901 auf 3,953 ms, das 95. Perzentil sank von 7,3 auf 6,6 ms. Bei jeweils 522,45 Zeichenaufrufen je Bild stieg die Zahl der Geometrieprimitive im Mittel von 1.181.439 auf 1.189.655. Die höchste beobachtete Prozessbelegung lag bei 606 und 549 MiB. Aus je einem Lauf lässt sich kein belastbarer Geschwindigkeitsvorteil ableiten.
 
-OpenGL beendete den Lauf regulär. Der erste Start ohne Vulkan-Treiber fiel auf OpenGL zurück und zählt nicht als Vulkan-Test. Mit Mesa Lavapipe erreichte Forward+ alle sechs Prüfpunkte. Der Treiber konvertierte RGB8 zu RGBA8. Nach der letzten Prüfmeldung blieb der Prozess über 90 Sekunden im Wartezustand und musste beendet werden. Beim erzwungenen Abbruch meldete Godot Fehler beim Freigeben von Zeichenketten. Die Ursache des Stillstands ist offen. Compatibility bleibt Standard.
+**Renderverfahren.** [Compatibility](Tests30/Grafik-Windows.txt) und beide [Forward+-Läufe](Tests30/Messung/Renderpfade.txt) erreichten alle sechs Perspektiven und endeten regulär. Mobile unter Vulkan erreichte die letzte Detailmeldung, beendete sich jedoch zweimal innerhalb von 360 Sekunden nicht. Beim bisherigen Spielcode trat der Stillstand im Debug-Client mit einem Zeitlimit von 85 Sekunden ebenfalls auf. Der separate kurze Mobile-Kameralauf endete regulär. Die Ursache bleibt offen. Compatibility bleibt Standard.
 
 ## Windows und offene Abnahmen
 
-[Windows-Archiv](Tests29/Windows-Archiv.txt) mit Exportordner verglichen. Geprüft sind PE32+, .NET-Laufzeit, Spieldaten, 32 Texturkarten, Lizenzen und SHA-256.
+Das [Windows-Archiv](Tests30/Windows-Archiv.txt) stimmt mit dem Exportordner überein. Die Prüfung umfasst PE32+, PCK, lokale Laufzeit, 32 Texturen, Lizenzen, CRC und SHA-256. Der [automatische Spieltest](Tests30/Windows-Start.txt) startete die EXE zweimal ohne Grafikfenster mit isoliertem Speicherplatz. Die Übergabe nach dem Neustart erfolgte einmal, die Kasse enthielt 43,26 €. Der Rechner verfügt über ein separat eingerichtetes SDK.
 
-[Prüfsumme der Windows-ZIP](https://github.com/themakina/Bloom-Prosper/blob/paket-0.2.0.29-windows-x64/SHA256SUMS.txt)
-
-**Offen** bleiben der native Windows-Start, die persönliche Sicht-, Ton- und Spielprüfung, die visuelle Bewertung gegenüber der Referenz sowie Bildrate, Eingabeverzögerung und Videospeicher auf den Zielgeräten. Die Messungen belegen keine 60 FPS. [Offene Grafikziele](../../ROADMAP.md) · [Prüfgrenzen für das lokale Modell](https://github.com/themakina/Bloom-Prosper/blob/release-0.2.0.28/docs/Weitental2/TESTING.md).
+**Offen** bleiben der Start auf einem frischen Rechner ohne SDK, der erste Verkauf ohne Anleitung, Sicht- und Tonprüfung, Eingabelatenz, Videospeicher und das Spiel mit aktivem lokalem Modell. Die [nächsten Grafikziele](../../ROADMAP.md) umfassen Arbeitsabstand, Fernansicht und den Vergleich auf der RTX 5080.

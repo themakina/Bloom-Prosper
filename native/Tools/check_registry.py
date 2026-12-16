@@ -126,7 +126,11 @@ for key in ('010','050','060','062'):
 for key in ('065.10','065.11','065.12','117.04'):
     leaf=next(c for c in by[key[:3]]['children'] if c['id']=='BP-'+key)
     require(leaf['state']=='Geplant' and not leaf['tests'],'Keine Freigabe über Elternstatus')
-require(all(c['axes']['Windows']=='Ungeprüft' and c['axes']['Mensch']=='Ungeprüft' for t in main for c in t['children']),'Abnahme')
+children=[c for t in main for c in t['children']]
+require(all(c['axes']['Mensch']=='Ungeprüft' for c in children),'Keine automatische menschliche Abnahme')
+for axis,expected in [('Windows',{'BP-118.01'}),('Grafik',{'BP-006.01','BP-035.01'}),('Performance',{'BP-117.06'})]:
+    require({c['id'] for c in children if c['axes'][axis]!='Ungeprüft'}==expected and
+            all(c['axes'][axis]=='Teilprobe' for c in children if c['id'] in expected),'Abgrenzung '+axis)
 print('OK Fachaudit ·',len(sub),'Teilfunktionen · 13 Prüfdimensionen ·',len(words),'Textgruppen · 20 Gegenproben')
 from ki_register import connect,MAP
 coverage=list(records(MAP))
@@ -135,3 +139,13 @@ rejects(lambda:connect(main,None,coverage[:-1]))
 rejects(lambda:connect(main,None,coverage+coverage[:1]))
 rejects(lambda:connect(main,None,[r[:3]+['unknown.action'] if r[3]=='botany.route' else r for r in coverage]))
 print(f'OK KI-REGISTER · {total} Einzelzuordnungen, neue BP, Dubletten und unbekannte Aktionen geprüft')
+
+from arbeitsplan import STAND
+from dokulinks import published_proof
+public=published_proof(STAND)
+require(public['version']==STAND.get('published',STAND['version']),'Öffentlicher Prüfstand')
+require(published_proof(public)==public,'Freigegebener Prüfstand')
+for invalid in [dict(STAND,published='falsch'),dict(STAND,published='999.0.0.0',previous='999.0.0.0'),
+                dict(STAND,published='0.0.0.1',previous='0.0.0.2')]:
+    rejects(lambda:published_proof(invalid))
+print('OK Veröffentlichung ·',public['version'],'· Zuordnung und drei Gegenproben')

@@ -13,7 +13,7 @@ def read(path):
 
 def inspect():
     from arbeitsplan import RUNTIME, STAND, changed
-    from dokulinks import PAGES, check_page
+    from dokulinks import PAGES, check_page, published_proof
 
     head = rev("HEAD")
     remote = rev("refs/remotes/origin/main")
@@ -51,11 +51,15 @@ def inspect():
     for start, end in ((base, code), (code, results), (results, head)):
         if git("merge-base", start, end).decode().strip() != start:
             issues.append(f"{start[:12]} ist kein Vorfahr von {end[:12]}")
-    tag = "refs/tags/release-" + version
-    if git("tag", "--list", "release-" + version):
+    public = published_proof(STAND)
+    published = public["version"]
+    if published != version:
+        print(f"In Entwicklung · {version} · veröffentlichte Windows-Ausgabe {published}")
+    tag = "refs/tags/release-" + published
+    if git("tag", "--list", "release-" + published):
         release = rev(tag)
         print("Quell-Tag", tag, release[:12])
-        if git("merge-base", results, release).decode().strip() != results:
+        if git("merge-base", public["results"], release).decode().strip() != public["results"]:
             issues.append("Quell-Tag enthält den Ergebnisstand nicht")
         if git("merge-base", release, head).decode().strip() != release:
             issues.append("Quell-Tag liegt außerhalb der aktuellen Entwicklungslinie")

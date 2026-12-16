@@ -1,5 +1,8 @@
 ## Befunde und Grenzen
 
+- BP-024.04 prüft Weg, Wasser und Lager getrennt mit wiederholtem Startversuch. BP-111.02 umfasst zwölf Wiederaufnahmen desselben Einkaufs. Gleichzeitige Lieferfahrten und ein Personalwechsel bleiben offen.
+- BP-035.01 und BP-006.01 enthalten technische Grafikproben. BP-117.06 führt Bildzeiten und Ortswechsel auf dem Legion 5, BP-118.01 den Neustart der Windows-EXE. Die Teilproben ersetzen keine Sichtprüfung oder persönliche Bedienung. Die historischen Qualitätsnotizen bleiben beim damaligen Stand.
+
 - Fünf doppelte Verweise in BP-031, 091, 102, 104 und 117 entfernt. Drei verschobene Validierungsverweise unter BP-083 und 111 führen zu SnapshotRules. Sieben wiederverwendete Protokollzeilen werden über Schlüssel referenziert. Die Landhausprobe liegt in CameraChecks.
 - BP-007 enthält aktive Finanzregeln. Das vollständige Regelprofil bleibt offen. BP-010, 050 und 060 führen zu echten Clientproben. BP-062 unterscheidet Abholung, beauftragten Weg, Bauplatz und künftigen Fuhrpark. BP-065 trennt den Verkauf am Hof vom Einkauf beim Händler. BP-117 trennt Wegezeiten, Monitor, Teilversuche und Gesamtwelt.
 - Frühere Sicht-, Klang- und Bedienhinweise sind keine aktuelle Abnahme. Die letzte Spalte der Qualitätsquelle beschreibt Altnotizen. Der Bericht aus 0.2.0.18 bleibt im Versionsverlauf verfügbar. Hinweise auf die alte SHA-1-Hauptlinie beziehen sich auf das archivierte Bundle.

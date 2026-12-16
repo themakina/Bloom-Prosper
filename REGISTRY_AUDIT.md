@@ -1,17 +1,17 @@
-# Registerprüfung · 0.2.0.29 · 2026-12-15
+# Registerprüfung · 0.2.0.30 · 2026-12-16
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/a0b0913bf411bcf1067d6f8c8db5240f186fd82228e6d304a8458612731117c5...4981f426374c10a7e830de7fd7a3a141d53688726306921bcd65f514111826d3) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/ad1f63cbc45c99b5ec195adc43d6293fc47df9a03e5fb6c7b7af33446a87424c) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-0.2.0.29.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/ac918f609bdd9a8e11df75063bb6a1bd4c9b826b818d2ee0fd61a8575c08b743...c20e5f18cf3d14e636947be9434d8ab0e3c024d9bfa03947eb23694064b5602e) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/432d65c9d93941c6038e312459b8f1ce8b1fd95e37b97e138310112c7b1ff90b) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-0.2.0.30.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 307 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
-| Merkmal | 0.2.0.28 | 0.2.0.29 |
+| Merkmal | 0.2.0.29 | 0.2.0.30 |
 |---|---:|---:|
-| Roslyn-Einträge | 3652 | 3691 |
-| Eigene Unterfunktions-IDs | 0 | 164 |
-| Themen mit eigener Untergliederung | 0 | 58 |
-| Mehrdimensionale Prüfwerte je Unterfunktion | – | 13 |
+| Roslyn-Einträge | 3691 | 3705 |
+| Eigene Unterfunktions-IDs | 164 | 165 |
+| Themen mit eigener Untergliederung | 58 | 59 |
+| Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · geändert 39, neu 39, Überarbeitet 2. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · geändert 11, neu 14. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -27,18 +27,21 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Nächste zehn Prüf- und Entwicklungsschritte
 
-1. **BP-111.02 · Marktweg wieder aufnehmen** · Den Marktweg an jeder Übergabe unterbrechen. Nach Neustart Eigentum, Restliste und Zahlung genau einmal nachweisen.
-2. **BP-024.04 · Pflegeauftrag bestätigen und fortsetzen** · Während der Bestätigung Weg, Wasser und Lager ändern. Bei veraltetem Entwurf darf kein Teilauftrag beginnen.
+1. **BP-111.02 · Marktweg wieder aufnehmen** · Eine gemischte Bestellung an der Rampe über den Schichtwechsel weitergeben. Eigentum, Restliste und Zahlung beim Wechsel der Person prüfen.
+2. **BP-024.04 · Pflegeauftrag bestätigen und fortsetzen** · Eine laufende Lieferfahrt und eine Ernte um den letzten Lagerplatz konkurrieren lassen. Bei einer veralteten Vorschau darf kein Teilauftrag beginnen.
 3. **BP-065.09 · Warenausgabe und Verladung** · Halle, Kasse, Rampe und zwei Fahrten auf Windows mit tatsächlicher Eingabe prüfen.
 4. **BP-113 · Bloom Engine** · Die Zugriffs- und Freigabeprüfungen in Valley mit unveränderlichen Vorschauen und kleinen Fachkomponenten absichern.
 5. **BP-133 · Eingabe, Fokus und Belegung** · Ereignispriorität in Main isolieren. Menü, Textfeld und Kamera dürfen denselben Klick nur einmal verarbeiten.
 6. **BP-134 · Kontextmenüs und Inspektoren** · Hud.Markierungen und Inspektor fachlich trennen. Lesbarkeit, Fokus und Weltbezug mit echten Spielern prüfen.
 7. **BP-043.03 · Salzbilanz und Pflanzenstress** · Gleiche Saat unter zwei Wasserprofilen bis zum Verkauf begleiten. Kosten und Güte über mehrere Ernten bilanzieren.
 8. **BP-025.01 · Personal qualifizieren und Schichten planen** · Qualifikation, Arbeitszeit und Gerät vor Vergabe eines zweiten Auftrags zusammen prüfen.
-9. **BP-117.02 · Bildzeitmonitor und Export** · Identische Kamerawege mit erfassten Bildzeiten auf dem Legion und später auf der RTX 5080 vergleichen.
+9. **BP-117.06 · Szenen- und Wechselmessung** · Dieselben sechs Kamerawege länger im sichtbaren Spiel auf dem Legion und auf der RTX 5080 vergleichen. Beenden unter Vulkan wiederholt prüfen.
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-024.04 prüft Weg, Wasser und Lager getrennt mit wiederholtem Startversuch. BP-111.02 umfasst zwölf Wiederaufnahmen desselben Einkaufs. Gleichzeitige Lieferfahrten und ein Personalwechsel bleiben offen.
+- BP-035.01 und BP-006.01 enthalten technische Grafikproben. BP-117.06 führt Bildzeiten und Ortswechsel auf dem Legion 5, BP-118.01 den Neustart der Windows-EXE. Die Teilproben ersetzen keine Sichtprüfung oder persönliche Bedienung. Die historischen Qualitätsnotizen bleiben beim damaligen Stand.
 
 - Fünf doppelte Verweise in BP-031, 091, 102, 104 und 117 entfernt. Drei verschobene Validierungsverweise unter BP-083 und 111 führen zu SnapshotRules. Sieben wiederverwendete Protokollzeilen werden über Schlüssel referenziert. Die Landhausprobe liegt in CameraChecks.
 - BP-007 enthält aktive Finanzregeln. Das vollständige Regelprofil bleibt offen. BP-010, 050 und 060 führen zu echten Clientproben. BP-062 unterscheidet Abholung, beauftragten Weg, Bauplatz und künftigen Fuhrpark. BP-065 trennt den Verkauf am Hof vom Einkauf beim Händler. BP-117 trennt Wegezeiten, Monitor, Teilversuche und Gesamtwelt.

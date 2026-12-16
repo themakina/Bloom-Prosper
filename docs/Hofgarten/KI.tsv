@@ -105,6 +105,7 @@ BP-115	Bloom Development Center	development	Bloom Development Center	Kein Modell
 BP-116	Datenbasierte Mods	content	Bloom Content	Geplant	–
 BP-117	Bloom Simulation Lab und Benchmark	lab	Bloom Simulation Lab	Kein Modellauftrag	–
 BP-118	Native Windows-Ausgabe	development	Bloom Development Center	Kein Modellauftrag	–
+BP-118.01	Windows-Spiel starten und Verkauf fortsetzen	development	Bloom Development Center	Kein Modellauftrag	–
 BP-119	Legion 5 und RTX 5080	scale	Simulationslast	Kein Modellauftrag	–
 BP-120	Skalierung und Grafikbudget	scale	Simulationslast	Kein Modellauftrag	–
 BP-121	Dauerhafter Mechanik-Audit	register	Funktionsregister	Kein Modellauftrag	–

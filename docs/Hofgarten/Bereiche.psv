@@ -23,7 +23,7 @@
 017 021|Client|native/Tal|ConstructionPanel
 139 114|Client|native/Tal|ContentWindow
 130 105|Client|native/Tal|Controls
-032 031|Client|native/Tal|Crops PlantForms
+032 031 035 101|Client|native/Tal|Crops PlantForms
 103|Client|native/Tal|Daylight WeatherView WindField PlantSignals LivingAir
 013|Client|native/Tal|EarthPanel
 104|Client|native/Tal|FarmAudio
@@ -48,7 +48,8 @@
 117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor VisualBenchmark
 091 087|Client|native/Tal|Operations
 034|Client|native/Tal|OrchardTree TreeFinish FruitFinish
-102|Client|native/Tal|Person Wardrobe FieldMotion HandContact WorkView WaterMotion
+102|Client|native/Tal|Person Wardrobe FieldMotion HandContact WaterMotion
+102 035|Client|native/Tal|WorkView
 031 024|Client|native/Tal|Planner
 037|Client|native/Tal|PlantBook
 006|Szenario|native/Tal|ReferenceFarm Schaugarten.bloomtal
@@ -137,7 +138,8 @@
 024|Kerntest|native/TalTests|GardenRunTests MorningTests
 040|Kerntest|native/TalTests|GardenTrials
 137|Kerntest|native/TalTests|GuideTests
-065 062|Kerntest|native/TalTests|HallTests ProvisionTests SalesPathsTests
+065 062 111|Kerntest|native/TalTests|HallTests
+065 062|Kerntest|native/TalTests|ProvisionTests SalesPathsTests
 060 061|Kerntest|native/TalTests|HaulTests RouteTrials
 110|Kerntest|native/TalTests|IntegrityTests SaveTrial StoreTests
 015|Kerntest|native/TalTests|LinearBuildTests
@@ -171,7 +173,11 @@
 068|Kerntest|native/TalTests|CoolingTrials
 137|Kerntest|native/TalTests|CounselTests
 103 101|Client|native/Tal|SolarCycle SkyLight LensPass
-101 103 120|Clienttest|native/Tal|ArtChecks WeatherChecks GeometryBudget GardenChecks
+101 103 120|Clienttest|native/Tal|WeatherChecks GeometryBudget
+101 035 032 006|Clienttest|native/Tal|ArtChecks GardenChecks
+118|Paketprüfung|native/TalTests|Build-Weitental.ps1 Test-Weitental.ps1 SPIELSTART.txt check_package.py
+117 119 120|Messwerkzeug|native/TalTests|Bildvergleich.ps1
+117 119 120|Prüfwerkzeug|native/Tools|bildvergleich.py
 035 032 101|Client|native/Tal|LeafSurface LeafGeometry PlantDisplay
 082 080 084|Kern|native/TalCore|BloomFramework
 083 080|Kern|native/TalCore|BloomMemory

@@ -33,6 +33,10 @@ def dimensions(state, probes, flags):
     check(not flags or probes,'Teilprüfung ohne Probe')
     if client:
         axes['Spielwelt']=axes['Bedienung']=PART
+    verified={r['type'] for r in probes if r['line']}
+    if 'Bild' in verified: axes['Grafik']=PART
+    if 'Messung' in verified: axes['Performance']=PART
+    if 'EXE' in verified: axes['Windows']=PART
     if probes and all(r['line'] for r in probes):
         axes['Automatiktests']=AUTO
         for flag in flags: axes[FLAGS[flag]]=PART
@@ -151,6 +155,12 @@ def attach(main, old, evidence, normal, write):
     allparts=[p for r in main for p in r['children']]
     previous={r['BP']:r for r in csv.DictReader(io.StringIO(
         bestand.git('show',STAND['base']+':MECHANIKEN.tsv').decode()),delimiter='\t')}
+    earlier=list(csv.DictReader(io.StringIO(
+        bestand.git('show',STAND['base']+':docs/Hofgarten/Teilfunktionen.tsv').decode()),delimiter='\t'))
+    check({r['ID'] for r in earlier}<={r['id'] for r in allparts},'Historische Teilfunktion fehlt')
+    metrics['previousParts']=len(earlier)
+    metrics['previousParents']=len({r['Hauptthema'] for r in earlier})
+    metrics['previousAxes']=sum(axis in earlier[0] for axis in AXES)
     check(set(previous)<={r['id'] for r in main},'Historisches Hauptthema fehlt')
     for r in main:
         oldrow=previous.get(r['id'])
@@ -194,9 +204,9 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Merkmal | {s['previous']} | {s['version']} |
 |---|---:|---:|
 | Roslyn-Einträge | {m['symbolsBefore']} | {m['symbolsNow']} |
-| Eigene Unterfunktions-IDs | 0 | {data['parts']} |
-| Themen mit eigener Untergliederung | 0 | {data['decomposed']} |
-| Mehrdimensionale Prüfwerte je Unterfunktion | – | {len(AXES)} |
+| Eigene Unterfunktions-IDs | {m['previousParts']} | {data['parts']} |
+| Themen mit eigener Untergliederung | {m['previousParents']} | {data['decomposed']} |
+| Mehrdimensionale Prüfwerte je Unterfunktion | {m['previousAxes']} | {len(AXES)} |
 
 **Änderungen an C#-Symbolen** · {', '.join(k+' '+str(v) for k,v in sorted(delta.items()))}. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
