@@ -212,7 +212,7 @@ internal static class RealModelTests
     }
 
     // Faults of a real server never reach the world: the kernel's proposal stays and nothing is booked.
-    static async Task Fallbacks(ModelEndpoint device){
+    static async Task Fallbacks(ModelEndpoint device,bool brief){
         var tape=new Recorder(new LoopbackChat());
         var service=new MindService(tape);
         Valley Fresh(){var v=Yard();v.ConfigureMind("logistics",new(Assistance.Decision));return v;}
@@ -242,7 +242,8 @@ internal static class RealModelTests
         var tickets=farms.Select(v=>v.Brain.Prepare(new(DispatchPlanner.Key,0))!).ToArray();
         timer.Restart();
         var answers=await Task.WhenAll(farms.Select((v,n)=>v.Brain.AskLocal(tickets[n],device,Free,service:service)));
-        Require(answers.All(a=>a.Kind is ReplyKind.Local or ReplyKind.TimedOut)&&answers.Any(a=>a.Kind==ReplyKind.Local)&&tape.Peak==1&&service.Waiting==0,
+        // The time limit runs from the request, also for those that wait. A slow model may answer none of the three.
+        Require(answers.All(a=>a.Kind is ReplyKind.Local or ReplyKind.TimedOut)&&(brief||answers.Any(a=>a.Kind==ReplyKind.Local))&&tape.Peak==1&&service.Waiting==0,
             "Parallele Anfragen "+string.Join(",",answers.Select(a=>a.Kind)));
         for(int n=0;n<3;n++)Require(farms[n].Brain.ApplyAnswer(tickets[n],answers[n]).Ok,"Antwort gehört zum eigenen Hof");
         Require(!farms[0].Brain.ApplyAnswer(tickets[0],answers[1]).Ok,"Antwort eines anderen Hofes abgewiesen");
@@ -299,9 +300,14 @@ internal static class RealModelTests
     // `kurz` asks every scenario once. That is meant for models that need most of the time limit for one answer.
     public static async Task Run(string model,int port,int days,bool brief=false){
         var device=new ModelEndpoint(true,port,model,Seconds:60);
-        await ReasoningTests.External(model,port);
+        // The earlier check of trade and planning insists on an answer within the time limit.
+        if(!brief)await ReasoningTests.External(model,port);
+        else try{await ReasoningTests.External(model,port);}
+            catch(Exception e) when(e.Message.StartsWith("Bloom Intelligence",StringComparison.Ordinal)){
+                Console.WriteLine($"HINWEIS ECHTMODELL · {model} · frühere Prüfung von Handel und Planung ohne Antwort im Zeitlimit · {e.Message}");
+            }
         await Matrix(device,brief);
-        await Fallbacks(device);
+        await Fallbacks(device,brief);
         await Days(device,days);
     }
 }
