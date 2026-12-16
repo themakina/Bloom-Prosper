@@ -580,6 +580,8 @@ public sealed partial class Valley
     }
     // Nights a weather chain charges to this stand. Trade seed counts every night, the raw count stays with the chain.
     public int StressNights(Tile t,int nights)=>nights<=0?0:Bred(t) is {} line?Math.Max(0,nights-Genome.Tolerance(line.Score(Trait.Hardiness))):nights;
+    // True once the farm owns a line that counts stress nights differently from trade seed. The chains then say so.
+    public bool LinesDiffer=>SeedLines().Any(l=>Genome.Tolerance(l.Score(Trait.Hardiness))!=0);
     // The same nights in words where the line counts them differently. Empty for trade seed and lines of average hardiness.
     public string StressNote(Tile t,int nights){
         int counted=StressNights(t,nights);

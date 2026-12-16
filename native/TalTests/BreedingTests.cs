@@ -426,6 +426,9 @@ static class BreedingTests
         Check(v.DryStressNote(Bed(v,c0))=="Trockenstress 4 Tage"&&v.DryStressNote(Bed(v,c3))=="Trockenstress 4 Tage, zählt bei dieser Linie wie 2"&&
               v.DryStressNote(Bed(v,c4))=="Trockenstress 4 Tage, zählt bei dieser Linie wie 5","Hinweis am Beet");
         var links=v.DroughtChain().Links.ToDictionary(l=>l.Key);
+        var calm=Valley.Create(61);Ok(calm.SetDryRule(2));
+        Check(v.LinesDiffer&&links["grade"].Cause.Contains("Robuste eigene Linien")&&links["yield"].Cause.Contains("Widerstandskraft")&&
+              !calm.LinesDiffer&&calm.DroughtChain().Links.All(l=>!l.Cause.Contains("eigene")),"Glieder nennen die Linien nur auf einem Hof mit eigener Zucht");
         Check(links["stress"].Figure=="6 Beete"&&links["grade"].Figure=="4 Beete"&&links["yield"].Figure=="−1 Stück"&&
               all.All(c=>v.History(Bed(v,c))!.Thirst==4),$"Kette zählt alle Beete · {links["stress"].Figure} · {links["grade"].Figure} · {links["yield"].Figure}");
         int lost=v.S.Dry!.Lost,soft=Grade(c4),hard=Grade(c3);

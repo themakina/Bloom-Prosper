@@ -207,6 +207,8 @@ public partial class Main
         foreach(int n in new[]{0,1})V.History(Bed(n))!.Thirst=4;
         Must(V.DryToll(Bed(0))==(0,-1)&&V.DryToll(Bed(1))==(0,0)&&V.Game.Grade(Bed(0))==fair-1&&V.Game.Grade(Bed(1))==sturdy,
             "Vier Stresstage: Handelssaat verliert die Güte, die robuste Linie nicht");
+        var chain=V.DroughtChain().Links;
+        Must(chain.Single(l=>l.Key=="grade").Cause.Contains("Robuste eigene Linien")&&chain.All(Ui.ChainFits),"Wirkungskette nennt die Linien ungekürzt");
         Inspect(Bed(1).Id,false);yield return 0;
         Hit("Zuchtbuch");yield return 0;
         Must(Panel=="seedbank"&&Ui.SeedBankView is {Tab:0} view&&view.Line==toughId&&Ui.HasAction("Beet der Linie "+Bed(1).Id),"Vom Beet zur Linie");
