@@ -304,6 +304,21 @@ public partial class Main
         NoteTime=0;Open("");SwitchTool("look");yield return 0;yield return 0;
         Must(buy is {Stage:StartStage.Buy,Item:"radish"}&&Ui.StartLine=="Kaufe Saatgut nach"&&Ui.StartHead=="✓ BEETE   ·   EINKAUF 0/1   ·   VERKAUFT 1/4"&&Ui.HasAction("Nächster Schritt"),
             "Zeile zum Einkauf · "+buy.Stage+" · "+Ui.StartLine+" · "+Ui.StartHead);
+        // Knappe Kasse: Die Zeile legt nur auf die Liste, was sich bezahlen lässt. „Direkt bestellen“ bleibt damit frei.
+        var roomy=ValleyStore.Encode(V);
+        foreach(string key in V.F.Seeds.Keys.ToList())V.F.Seeds[key]=0;
+        V.F.Money=V.ShelfPrice("radish",2);
+        var scant=V.NextStep();
+        yield return 0;yield return 0;
+        Must(scant is {Stage:StartStage.Buy,Item:"radish",Units:2}&&V.F.Tiles.Count==Valley.StarterBeds&&Ui.HasAction("Nächster Schritt"),
+            "Kaufmenge bei knapper Kasse · "+scant.Stage+" · "+scant.Units);
+        Hit("Nächster Schritt");yield return 0;yield return 0;
+        Must(Panel=="shop"&&Ui.HasAction("Fachmarkt bezahlen")&&Ui.HasAction("Position radish")&&V.PendingPurchase==null,"Entwurf über der Kasse");
+        Hit("Fachmarkt bezahlen");yield return 0;yield return 0;
+        Must(V.PendingPurchase is {FromShop:true} small&&small.Total()==scant.Units&&V.F.Money==0,"Bestellung bei knapper Kasse");
+        LoadWorld(ValleyStore.Decode(roomy));Open("");SwitchTool("look");
+        NoteTime=0;yield return 0;yield return 0;
+        Must(V.NextStep()==buy&&V.PendingPurchase==null&&Ui.StartLine=="Kaufe Saatgut nach"&&Ui.HasAction("Nächster Schritt"),"Stand nach der Kassenprobe · "+Ui.StartLine);
         free=V.F.Money;
         Hit("Nächster Schritt");yield return 0;yield return 0;
         Must(Panel=="shop"&&Ui.HasAction("Fachmarkt bezahlen")&&Ui.HasAction("Position radish")&&V.PendingPurchase==null&&V.F.Money==free&&!V.Busy,"Die Zeile kauft nicht selbst");
@@ -329,6 +344,6 @@ public partial class Main
         Must(Ui.HasAction("Nächster Schritt")&&Ui.StartLine==V.NextStep().Title,"Zeile wieder eingeschaltet");
         GD.Print($"OK HOFAUFBAU 3D · {clicks} Klicks nur auf markierte Ziele · {string.Join(" › ",path)} · verdecktes Beet {shown}-mal gezeigt · Einkauf {Euro.Show(spent)} · ",
             $"Kasse {Euro.Show(start)} → {Euro.Show(settled)} an Tag {day} · {regions} Bedienziele ohne Überlagerung · ",
-            "zweiter Lernweg, Karte zum laufenden Hof, freie Zeile mit Zielen, Fachmarkt und Abholung nur als Fenster, Speichern und Laden, Zeile abschaltbar");
+            "zweiter Lernweg, Karte zum laufenden Hof, freie Zeile mit Zielen, Fachmarkt und Abholung nur als Fenster, Kaufmenge bei knapper Kasse, Speichern und Laden, Zeile abschaltbar");
     }
 }

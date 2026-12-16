@@ -16,6 +16,21 @@ public sealed partial class Valley
         if(day<=w.Since||(w.Days>>Weekday(day)&1)==0||w.Study is {} c&&day<=c.Until)return null;
         return new(w.Start,ShiftMinutes(w.Kind),day<=w.Sick?"Krank":w.Off?.Contains(day)==true?"Urlaub":"Schicht");
     }
+    // Staff warnings are written in the moment they happen: sickness, a wish for leave, a shift that could not be paid.
+    // The client asks for those it has not shown yet. A loaded farm starts quietly.
+    (int Day,int Minutes,string Text)? staffMark;
+    static bool StaffWarning(Bulletin n)=>n is {Kind:BulletinKind.Warning,Path:"crew"};
+    void MarkStaffWarnings()=>staffMark=Notices.Take(24).Where(StaffWarning).Select(n=>((int,int,string)?)(n.Day,n.Minutes,n.Text)).FirstOrDefault();
+    public IReadOnlyList<Bulletin> NewStaffWarnings(){
+        List<Bulletin> fresh=[];
+        foreach(var n in Notices.Take(24)){
+            if(!StaffWarning(n))continue;
+            if(staffMark==(n.Day,n.Minutes,n.Text))break;
+            if(n is {Read:false,Count:1})fresh.Add(n);
+        }
+        if(Notices.Take(24).FirstOrDefault(StaffWarning) is {} top)staffMark=(top.Day,top.Minutes,top.Text);
+        return fresh;
+    }
     public string StaffStatus(Worker w){
         if(w.OnDuty)return F.Minutes>=w.Until?"beendet die Schicht":
             w.Body.Jobs.Count>0?$"{StaffJobTitle(w.Body.Jobs[0])} · im Dienst bis {Clock(w.Until)} Uhr":
@@ -118,7 +133,7 @@ public sealed partial class Valley
                 int wish=Enumerable.Range(next+2,7).FirstOrDefault(d=>PlannedShift(w,d) is {Kind:"Schicht"});
                 if(wish!=0){
                     w.Wish=wish;
-                    AddNotice($"{w.Name} wünscht sich am Tag {wish} ({WeekdayNames[Weekday(wish)]}) frei. Entscheide im Fenster Personal.",BulletinKind.Farm,0,"crew");
+                    AddNotice($"{w.Name} wünscht sich am Tag {wish} ({WeekdayNames[Weekday(wish)]}) frei. Entscheide im Fenster Personal.",BulletinKind.Warning,0,"crew");
                 }
             }
         }

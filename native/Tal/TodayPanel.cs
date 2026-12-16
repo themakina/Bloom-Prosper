@@ -86,7 +86,7 @@ public partial class Hud
         string[] labels=["Dringend","Pflege","Kurzer Weg"];
         for(int i=0;i<labels.Length;i++){
             int k=i;
-            Button(Left+117*i,264,111,36,labels[i],()=>{focusToday=(MorningPriority)k;TodayList(p,true);},
+            TabButton(Left+117*i,264,111,36,labels[i],()=>{focusToday=(MorningPriority)k;TodayList(p,true);},
                 (int)focusToday==i,size:15,control:"Priorität "+labels[i]);
         }
         if(stepsToday.Count==0)Hint("Keine ausführbaren Schritte. Prüfe Pflegeprofil, Frist, freie Ware und Wege.",Left,354,Span,Ink);
@@ -94,7 +94,9 @@ public partial class Hud
             int n=i,y=310+i*78;
             var step=stepsToday[i];
             var pick=new Godot.Rect2(Left,y,260,72);
-            Box(Left,y,Span,72,i==readingToday?Mint:Hot(pick)?new("d6ecdf"):new("e7ede5"),10);
+            // Auswahl wie in allen Listen: hellere Platte und Messingmarke, nie die Farbe der Haupthandlung.
+            Box(Left,y,Span,72,i==readingToday?Botanical.Hover:Hot(pick)?Slate:Deep,10);
+            if(i==readingToday)Box(Left+2,y+24,3,24,Botanical.Brass,2);
             hits.Add((pick,()=>ShowToday(n),"Weg ansehen "+i));
             hints.Add((side?Project(pick):pick,"Weg ansehen "+i,true,step.Reason+" · Weg zeigen, ohne die Reihenfolge zu ändern."));
             T($"{i+1}   {step.Title}",Left+9,y+15,244,16,Ink,false,true);

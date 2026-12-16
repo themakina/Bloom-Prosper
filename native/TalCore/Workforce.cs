@@ -9,6 +9,8 @@ public enum Contract { Aushilfe, Teilzeit, Vollzeit }
 // Applicants are fixed content. Only people who were hired enter a save.
 public sealed record Applicant(string Key,string Name,string Trade,int[] Skills,decimal Rate,string Trait,Contract Wish,string Story)
 {
+    // Only the figure in the world needs this.
+    public bool Male {get;init;}
     public static readonly IReadOnlyList<Applicant> All=Read();
     public static Applicant? Find(string key)=>All.FirstOrDefault(a=>a.Key==key);
     public int Number=>All.ToList().IndexOf(this);
@@ -27,15 +29,15 @@ public sealed record Applicant(string Key,string Name,string Trade,int[] Skills,
         while(file.ReadLine() is {} row){
             if(row.Trim().Length==0)continue;
             var a=row.Split('|');
-            if(a.Length!=11||a.Any(string.IsNullOrWhiteSpace)||!Guidance.Key(a[0])||people.Any(p=>p.Key==a[0]||p.Name==a[1])||
-               a[8] is not ("kraeftig" or "wetterfest" or "lernfreudig" or "gelassen" or "ausdauernd")||
-               !Enum.TryParse<Contract>(a[9],true,out var wish)||!Enum.IsDefined(wish)||
-               !decimal.TryParse(a[7],NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out decimal rate)||
+            if(a.Length!=12||a.Any(string.IsNullOrWhiteSpace)||!Guidance.Key(a[0])||people.Any(p=>p.Key==a[0]||p.Name==a[1])||
+               a[2] is not ("w" or "m")||a[9] is not ("kraeftig" or "wetterfest" or "lernfreudig" or "gelassen" or "ausdauernd")||
+               !Enum.TryParse<Contract>(a[10],true,out var wish)||!Enum.IsDefined(wish)||
+               !decimal.TryParse(a[8],NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out decimal rate)||
                rate is <1.5m or >6m||!Euro.Valid(rate))
                 throw new InvalidDataException("Personal · unvollständige oder doppelte Bewerbung bei "+a[0]);
-            var skills=a[3..7].Select(x=>int.TryParse(x,NumberStyles.None,CultureInfo.InvariantCulture,out int n)&&n is >=0 and <=5?n:-1).ToArray();
+            var skills=a[4..8].Select(x=>int.TryParse(x,NumberStyles.None,CultureInfo.InvariantCulture,out int n)&&n is >=0 and <=5?n:-1).ToArray();
             if(skills.Contains(-1)||skills.Sum()==0)throw new InvalidDataException("Personal · Fähigkeiten bei "+a[0]);
-            people.Add(new(a[0],a[1],a[2],skills,rate,a[8],wish,a[10]));
+            people.Add(new(a[0],a[1],a[3],skills,rate,a[9],wish,a[11]){Male=a[2]=="m"});
         }
         if(people.Count is <3 or >12)throw new InvalidDataException("Personal · Bewerberzahl.");
         return people.AsReadOnly();
@@ -273,6 +275,7 @@ public sealed partial class Valley
     public string CourseBlock(string key,string field){
         if(Employee(key) is not {} w)return "Diese Person arbeitet nicht auf deinem Hof.";
         if(!StaffFields.Contains(field))return "Dieses Fachgebiet gibt es nicht.";
+        if(!FieldInUse(field))return $"Für {FieldName(field)} gibt es noch keine Aufgaben für Angestellte. Ställe versorgst du selbst.";
         if(w.OnDuty)return $"{w.Name} ist im Dienst. Melde die Fortbildung nach der Schicht an.";
         if(w.Study!=null)return $"{w.Name} besucht bereits eine Fortbildung.";
         if(F.Day<=w.Sick)return $"{w.Name} ist krank.";
@@ -295,6 +298,7 @@ public sealed partial class Valley
     public Result Specialise(string key,string field){
         if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf deinem Hof.");
         if(!StaffFields.Contains(field))return No("Dieses Fachgebiet gibt es nicht.");
+        if(!FieldInUse(field))return No($"Für {FieldName(field)} gibt es noch keine Aufgaben für Angestellte. Ställe versorgst du selbst.");
         if(Level(w,field)<3)return No($"Eine Spezialisierung verlangt Stufe 3 (erfahren) in {FieldName(field)}.");
         if(w.Focus==field)return No($"{w.Name} ist bereits auf {FieldName(field)} spezialisiert.");
         if(w.Focus==null)w.Rate=Math.Min(RateCeiling,w.Rate+FocusPremium);

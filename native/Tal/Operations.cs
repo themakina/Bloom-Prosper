@@ -31,8 +31,11 @@ public partial class Main
         if(V.AddNotice(text,warning?BulletinKind.Warning:BulletinKind.Farm,id,read:true)&&warning)Chime(BulletinKind.Warning,true);
     }
     void ObserveHof(){
-        if(V.Observe() is not {} item)return;
-        Ui.Announce(item);Chime(item.Kind);
+        var item=V.Observe();
+        if(item!=null)Ui.Announce(item);
+        var staff=V.NewStaffWarnings();
+        foreach(var note in staff)Ui.Present(note);
+        if(item!=null)Chime(item.Kind);else if(staff.Count>0)Chime(BulletinKind.Warning);
     }
     internal void Inspect(int id,bool focus){
         if(V.By(id) is not {} b){Tell("Dieses Objekt ist nicht mehr vorhanden.");return;}
@@ -43,6 +46,7 @@ public partial class Main
         if(menu==Panel){Open("");return;}
         if(menu=="build")SwitchTool("build");
         else if(menu=="garden")SwitchTool("hoe");
+        else if(menu=="staff")Ui.OpenStaff();
         else Open(menu);
     }
 }
@@ -53,10 +57,10 @@ public partial class Hud
     string stockFilter="";
     void Pager(int count,int page,int size,Action<int> change,int y=637){
         int pages=Math.Max(1,(count+size-1)/size);
-        Button(Left,y,95,38,"Zurück",()=>change(page-1),
+        PageButton(Left,y,95,38,"Zurück",()=>change(page-1),
             blocked:(page>0)?null:"Du bist am Anfang der Liste.",size:16);
         T($"{page+1} / {pages}",Left+99,y+19,148,17,Ink,true);
-        Button(Left+252,y,95,38,"Weiter",()=>change(page+1),
+        PageButton(Left+252,y,95,38,"Weiter",()=>change(page+1),
             blocked:(page+1<pages)?null:"Es gibt keine weiteren Einträge.",size:16);
     }
     void StationPanel(){
@@ -85,16 +89,16 @@ public partial class Hud
         T($"Heute   ·   {estimate.Covered} Beete im Kreis   ·   {Measures.Show(estimate.Litres,Unit.Litre)}",Left+14,516,Span-28,18,Milk);
         T(estimate.Message,Left+14,542,Span-28,16,Sub);
         bool changed=V.CurrentStation()!=plan;
-        Button(Left,570,224,46,changed?"Plan übernehmen":"Programm aktiv",()=>App.Act(V.ProgramStation(plan),true),
+        ConfirmButton(Left,570,224,46,changed?"Plan übernehmen":"Programm aktiv",()=>App.Act(V.ProgramStation(plan),true),
             blocked:(estimate.Ok&&changed)?null:changed?estimate.Message:"Das Programm ist bereits aktiv.",primary:true,control:"Programm übernehmen");
         Button(Left+232,570,115,46,"Zurücksetzen",()=>App.Station=V.CurrentStation(),
             blocked:(changed)?null:"Das Programm wurde noch nicht geändert.",size:15);
         bool drain=w.Reserve>0&&!V.Busy;
-        Button(Left+185,625,162,42,App.EmptyPrompt?"Ja, ablassen":"Tonne leeren",()=>{
+        RiskButton(Left+185,625,162,42,App.EmptyPrompt?"Ja, ablassen":"Tonne leeren",()=>{
             if(!App.EmptyPrompt){App.EmptyPrompt=true;App.Tell(Measures.Show(w.Reserve,Unit.Litre)+" gehen verloren. Zum Bestätigen erneut klicken.");return;}
             App.EmptyPrompt=false;App.Act(V.EmptyStation(pump.Id),true);
         },
-            blocked:(drain)?null:V.Busy?"Schließe zuerst die Arbeit ab.":"Die Tonne ist bereits leer.",size:15,control:"Tonne leeren");
+            blocked:(drain)?null:V.Busy?"Schließe zuerst die Arbeit ab.":"Die Tonne ist bereits leer.",armed:App.EmptyPrompt,size:15,control:"Tonne leeren");
         if(due)Button(Left,625,177,42,$"Filter wechseln   ·   {Euro.Show(Valley.ServiceFee)}",()=>App.Act(V.ServiceStation(pump.Id),true),
             blocked:(F.Money>=Valley.ServiceFee)?null:$"Es fehlen {Bloom.Euro.Show(Valley.ServiceFee-F.Money)}. Prüfe die Hofkasse.");
         else Button(Left,625,177,42,"Zum Gerät",()=>App.Inspect(pump.Id,true));
@@ -108,8 +112,19 @@ public partial class Hud
         foreach(var a in new[]{V.Player,V.Helper}){
             bool staff=a==V.Helper;
             if(staff&&!V.Shift&&a.Jobs.Count==0){
-                T("Du arbeitest heute allein.",Left,y+22,Span,18,Green);
-                Button(Left,y+51,Span,43,"Hilfe und Lohn prüfen",()=>App.Open("farm"));
+                var team=V.Crew.Where(w=>w.OnDuty).Take(3).ToList();
+                if(team.Count==0){
+                    T("Du arbeitest heute allein.",Left,y+22,Span,18,Green);
+                    Button(Left,y+51,Span,43,"Hilfe und Lohn prüfen",()=>OpenStaff(),control:"Hilfe und Lohn prüfen");
+                    break;
+                }
+                T("Personal im Dienst",Left,y+22,Span,18,Green);
+                for(int i=0;i<team.Count;i++){
+                    var w=team[i];
+                    var first=w.Body.Jobs.FirstOrDefault();
+                    T(FirstName(w)+"   ·   "+(first!=null?V.StaffJobTitle(first):"wartet auf Arbeit"),Left,y+48+23*i,Span,16,Ink);
+                }
+                Button(Left,y+51+23*team.Count,Span,43,"Aufgaben und Kosten zeigen",()=>OpenStaff(1),control:"Personal Aufgaben zeigen");
                 break;
             }
             Box(Left,y,Span,162,Pine,13);
@@ -121,8 +136,8 @@ public partial class Hud
                 T(Valley.Label(j.Tool)+"   ·   "+step,Left+14,y+54,Span-26,17,Ochre);
                 T(a.Jobs.Count>1?"Danach    "+Valley.Label(a.Jobs[1].Tool):$"Ziel   ·   {j.Goal.X} m / {j.Goal.Z} m",Left+14,y+83,Span-26,16,Sub);
             }
-            if(j!=null)Button(Left+12,y+108,154,40,"Nahansicht",()=>{App.Open("");View.CloseUp(a);},View.Tracking(a),true,true,16,control:"Nahansicht "+a.Id);
-            else Button(Left+12,y+108,154,40,"Verfolgen",()=>View.Track(a),View.Tracking(a),true,true,16);
+            if(j!=null)SwitchButton(Left+12,y+108,154,40,"Nahansicht",()=>{App.Open("");View.CloseUp(a);},View.Tracking(a),true,true,16,control:"Nahansicht "+a.Id);
+            else SwitchButton(Left+12,y+108,154,40,"Verfolgen",()=>View.Track(a),View.Tracking(a),true,true,16);
             bool can=j!=null&&(a.Jobs.Count>1||j.Tool is not ("deliver" or "return"));
             Button(Left+176,y+108,157,40,"Abbrechen",()=>V.Cancel(staff),
                 blocked:(can)?null:"Hier gibt es keine abbrechbare Arbeit mehr. Prüfe laufende Rückwege.",dark:true,size:16);
@@ -140,7 +155,7 @@ public partial class Hud
     }
     static bool Match(string hay,string query)=>query.Split(' ',StringSplitOptions.RemoveEmptyEntries).All(t=>hay.Contains(t,StringComparison.OrdinalIgnoreCase));
     void Supply(){
-        Side("Chargen   /   Vorrat",$"Lager   {V.Stock} / {V.Capacity}",578);
+        Side("Chargen   /   Vorrat",$"Lager   {V.Stock} / {V.Capacity}",590);
         Meter(Left,218,Span,V.Stock/(double)Math.Max(V.Capacity,1),Green);
         SearchField("stock",Left,240,Span,stockFilter,s=>{stockFilter=s;stockPage=0;},"Ware, Art oder Güte suchen");
         Choice("sortStock",Left,287,Span,["Zuerst fällig","Größte Menge","Name A–Z"],stockOrder,i=>{stockOrder=i;stockPage=0;},"Sortiere die Chargen vor der Übergabe.");
@@ -161,11 +176,11 @@ public partial class Hud
                 chosen=item.K;grade=item.Q;App.Open("shop");App.Amount=Math.Min(free,V.TransportLimit(App.Staff));
                 lotPage=S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g.Min(x=>x.Until)).ThenBy(g=>g.Key.K).ToList().FindIndex(g=>g.Key==(chosen,grade))/5;
             },
-                blocked:(free>0)?null:"Die Ware ist unterwegs, gesperrt oder bereits einer Arbeit zugeordnet.",primary:true,size:15,control:"Anbieten "+item.K);
+                blocked:(free>0)?null:"Die Ware ist unterwegs, gesperrt oder bereits einer Arbeit zugeordnet.",size:15,control:"Anbieten "+item.K);
             y+=70;
         }
         Pager(entries.Length,stockPage,4,n=>stockPage=n,620);
-        Button(Left,659,Span,36,"Lieferungen & Herkunft",()=>OpenFreight(2),true,size:17);
+        Button(Left,659,Span,36,"Lieferungen & Herkunft",()=>OpenFreight(2),false,size:17);
     }
     void Paper(){
         Side(S.Village+"   /   Tag "+F.Day,"Der Talbote",581);
@@ -181,10 +196,10 @@ public partial class Hud
         else if(tip.Menu=="finance")Button(Left,548,Span,41,"Hofkasse prüfen",()=>OpenFinance(),true);
         else Button(Left,548,Span,41,tip.Menu=="supply"?"Vorräte prüfen":"Beet planen",()=>App.StartMenu(tip.Menu),true);
         Button(Left,607,95,43,"Hofbuch",()=>App.Open("ledger"));
-        Button(Left+102,607,145,43,F.World.Open==null?"Dorfhandel":$"Anfrage   ·   {Euro.Show(F.World.Open.Reward)}",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
+        NoticeButton(Left+102,607,145,43,F.World.Open==null?"Dorfhandel":$"Anfrage   ·   {Euro.Show(F.World.Open.Reward)}",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
         Button(Left+254,607,93,43,"Handel",()=>App.Open("shop"));
         int dry=V.DryStage;
-        Button(Left,655,Span,37,dry>0?"Wirkungskette   ·   "+Valley.DryStageName(dry):V.DryAftermath?"Wirkungskette   ·   Erholung":"Wirkungskette Trockenheit",
+        NoticeButton(Left,655,Span,37,dry>0?"Wirkungskette   ·   "+Valley.DryStageName(dry):V.DryAftermath?"Wirkungskette   ·   Erholung":"Wirkungskette Trockenheit",
             ()=>OpenChain(),dry>0,size:16,control:"Wirkungskette",advice:"Zeigt, wie Trockenheit auf Wasser, Ernte, Markt und Kundschaft wirkt.");
     }
     void Inbox(){
@@ -207,8 +222,10 @@ public partial class Hud
             if(!n.Read)Button(Left+228,y+4,109,27,"Gelesen",Read,size:14);
             Paragraph(n.Text,Left+10,y+40,Span-20,Milk,2,15,17);
             if(n.Site!=0&&V.By(n.Site)!=null)Button(Left+9,y+68,100,27,"Zum Ort",()=>{Read();App.Inspect(n.Site,true);},size:14);
-            if(n.Kind==BulletinKind.Honour)Button(Left+114,y+68,151,27,"Zur Hofchronik",()=>{Read();OpenChronicle(n);},true,size:14);
-            else if(n.Path!="")Button(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},true,size:14);
+            // Zeilenaktionen bleiben leise. Ungelesenes zeigen Rahmen und Farbton der Zeile.
+            if(n.Kind==BulletinKind.Honour)Button(Left+114,y+68,151,27,"Zur Hofchronik",()=>{Read();OpenChronicle(n);},size:14);
+            else if(n.Path=="crew")Button(Left+114,y+68,151,27,"Zum Personal",()=>{Read();OpenStaff();},size:14);
+            else if(n.Path!="")Button(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},size:14);
             Button(Left+270,y+68,67,27,"Text",()=>{Read();OpenNote(n);},size:14);
             y+=109;
         }

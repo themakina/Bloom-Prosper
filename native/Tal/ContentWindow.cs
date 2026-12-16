@@ -60,11 +60,11 @@ public partial class Hud
     void CatalogWindow(){
         RefreshCards();
         Modal(139,65,1322,745,$"Bloom Content    /    {Db.Groups.Count} Kataloge    /    {Db.Cards.Count} Einträge    /    {Euro.Show(F.Money)}","Hofatlas");
-        Button(511,104,144,43,"Obstsorten",()=>FocusProduct("sort.discovery"),categories[groupIndex]=="sort");
-        Button(666,104,152,43,"Gebinde",()=>FocusProduct("pack.weit"),categories[groupIndex]=="pack");
-        Button(829,104,153,43,"Maschinen",()=>FocusProduct("motor.a42"),categories[groupIndex]=="motor");
+        TabButton(511,104,144,43,"Obstsorten",()=>FocusProduct("sort.discovery"),categories[groupIndex]=="sort");
+        TabButton(666,104,152,43,"Gebinde",()=>FocusProduct("pack.weit"),categories[groupIndex]=="pack");
+        TabButton(829,104,153,43,"Maschinen",()=>FocusProduct("motor.a42"),categories[groupIndex]=="motor");
         Button(993,104,174,43,"Pflanzenbuch",()=>OpenPlant(productId.StartsWith("FL-")?productId:"FL-004"));
-        Button(1178,104,169,43,fromStove>0?"Zur Küche":"Zum Handel",()=>{if(fromStove>0)BackToStove(fromStove);else App.Open("shop");},true);
+        Button(1178,104,169,43,fromStove>0?"Zur Küche":"Zum Handel",()=>{if(fromStove>0)BackToStove(fromStove);else App.Open("shop");},false);
         SearchField("atlas.query",170,187,438,atlasQuery,s=>atlasQuery=s,"Name, Fachbegriff, ID oder Beschreibung");
         Choice("atlas.group",170,235,438,categoryLabels,groupIndex,n=>groupIndex=n,"Themengruppe auswählen. Für die Volltextsuche alle Kataloge wählen.");
         Toggle("atlas.playable",170,280,239,"Nur im Spiel",availableOnly,x=>availableOnly=x,"Nur Inhalte mit ausführbarer Spielmechanik.");
@@ -80,12 +80,12 @@ public partial class Hud
         for(int row=0;row<PageSize&&row+pageIndex*PageSize<results.Length;row++){
             var entry=results[row+pageIndex*PageSize];
             int y=367+59*row;var rect=new Rect2(170,y,438,54);bool sel=entry.Id==productId;
-            ActionFace(rect,"Eintrag "+entry.Id,()=>MarkProduct(entry.Id),sel);
-            Sign(CategoryIcon(entry),196,y+27,29,sel?Ink:Mint);
+            var ink=ActionFace(rect,"Eintrag "+entry.Id,()=>MarkProduct(entry.Id),sel);
+            Sign(CategoryIcon(entry),196,y+27,29,sel?ink:Mint);
             T(entry.Name,223,y+18,351,19,sel?Milk:Ink,false,true);
             T(entry.Section+"   ·   "+(entry.Playable?"Im Spiel":"Katalog"),223,y+39,346,14,sel?Sub:Green);
             T("›",578,y+26,22,22,sel?Ochre:Green);
-            if(!entry.Playable)Sign("lock",568,y+29,16,sel?Ink:Warning);
+            if(!entry.Playable)Sign("lock",568,y+29,16,sel?ink:Warning);
         }
         if(productId==""){
             Hint("Kein Treffer. Prüfe den Suchbegriff oder setze die Filter über „Alle Kataloge“ zurück.",685,280,616,Fade);return;
@@ -149,7 +149,7 @@ public partial class Hud
             Button(1034,538,364,49,stove==null?"Küche planen":"An der Küche ansehen",()=>{
                 if(stove==null){App.SwitchTool("build");App.Plan="kitchen";App.RefreshSite();return;}
                 applePage=Array.IndexOf(Db.Recipes.Keys.ToArray(),card.Key)/2;BackToStove(stove.Id);
-            },true);
+            },false);
         }else if(card.Machine is {} m){
             string u=m.Drive=="Diesel"?"l":"kWh";
             var est=Db.Estimate(card.Id,energyCents/100m);

@@ -28,7 +28,7 @@ public partial class Hud
             T("Erst sammeln, dann mischen",637,490,748,23,Ink,false,true);
             Hint($"Die Box fasst {spec.Capacity} Reste. Das Sammeln beginnt erst nach dem Kauf. Mischen und Sieben sind Handarbeit. Du kannst jederzeit fertigen Kompost im Handel kaufen.",637,547,710,Fade,19,27);
             if(V.Busy||F.Money<spec.Price)T(V.Busy?"Erst laufende Arbeiten abschließen.":"Für den Komposter fehlt noch Geld.",637,687,695,17,Rust);
-            Button(637,729,460,49,"Aufstellen   ·   "+Euro.Show(spec.Price),()=>App.Act(V.InstallBin()),
+            ConfirmButton(637,729,460,49,"Aufstellen   ·   "+Euro.Show(spec.Price),()=>App.Act(V.InstallBin()),
                 blocked:(!V.Busy&&F.Money>=spec.Price)?null:V.Busy?"Schließe laufende Arbeiten ab.":$"Es fehlen {Bloom.Euro.Show(spec.Price-F.Money)}. Prüfe die Hofkasse.",primary:true,control:"Komposter aufstellen");
             if(V.Busy)Button(1110,729,310,49,"Arbeitsplan",()=>App.Open("jobs"));
             else if(F.Money<spec.Price)Button(1110,729,310,49,"Hofkasse prüfen",()=>FromFreight(OpenFinance));
@@ -45,8 +45,8 @@ public partial class Hud
         T($"{bin.Recovered} Reste gesichert    ·    {bin.Made} Portionen gesiebt    ·    {(bin.Made+(bin.Running?1:0))*spec.Water} l Wasser verbraucht",637,596,776,17,Green);
         if(removeCell){
             Hint($"Komposter und {bin.Waiting} übrige Reste ohne Erstattung entfernen?",637,659,725,Rust);
-            Button(637,729,353,48,"Abbrechen",()=>removeCell=false);
-            Button(1004,729,412,48,"Rückbau bestätigen",()=>{App.Act(V.RemoveBin());removeCell=false;},true);return;
+            CancelButton(637,729,353,48,"Abbrechen",()=>removeCell=false);
+            RiskButton(1004,729,412,48,"Rückbau bestätigen",()=>{App.Act(V.RemoveBin());removeCell=false;},true);return;
         }
         bool busy=V.Player.Jobs.Count>0||V.Player.Next!=null;
         bool water=S.Water.Can+S.Water.Well>=spec.Water;

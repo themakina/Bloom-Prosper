@@ -170,7 +170,7 @@ public partial class Hud
         T(readOnly?"Ausrüstung ist im Handel erhältlich.":advice!=""?advice:run.CanTrim?"Bei Platzmangel bleibt die Ernte stehen.":"Verschiebbar innerhalb gleicher Arbeiten.",Left,518,Span,15,Green);
         if(!readOnly&&run.CanTrim)Button(Left,539,211,42,"Nur passende Ernten",()=>{
             if(run.TrimToStorage()){stop=0;PickEstimate(0);advice="Lagerplatz im Entwurf berücksichtigt.";}
-        },true,size:16);
+        },false,size:16);
         else Button(Left,539,211,42,"Kürzere Route suchen",()=>{
             if(run.Suggest()){stop=0;PickEstimate(0);advice="Vorschlag   ·   erst prüfen, dann übernehmen";}
             else advice="Kein schnellerer Vorschlag gefunden.";
@@ -178,11 +178,11 @@ public partial class Hud
             blocked:(!readOnly&&run.CanSuggest)?null:readOnly?"Verlasse den Ausrüstungsvergleich.":"Zu wenige freie Stopps für einen anderen Weg.",size:16);
         Button(Left+219,539,128,42,"Überblick",()=>FrameGarden(run),size:16);
         bool water=!readOnly&&run.HasWatering;
-        if(water)Button(Left+175,591,172,39,"Gießmenge",()=>OpenDosing(run),true,size:16);
+        if(water)Button(Left+175,591,172,39,"Gießmenge",()=>OpenDosing(run),false,size:16);
         Button(Left,591,water?166:Span,39,"Zurücksetzen",()=>{garden=GardenRun.Begin(V);stop=0;PickEstimate(0);},
             blocked:(run.Changed||readOnly)?null:"Keine Änderung zum Zurücksetzen.",size:16);
-        Button(Left,641,133,44,run.Changed?"Verwerfen":"Zurück",()=>App.Open("jobs"),size:16);
-        Button(Left+143,641,204,44,"Übernehmen",()=>{
+        CancelButton(Left,641,133,44,run.Changed?"Verwerfen":"Zurück",()=>App.Open("jobs"),size:16);
+        ConfirmButton(Left+143,641,204,44,"Übernehmen",()=>{
             if(App.Act(run.Apply(V)))App.Open("jobs");
         },
             blocked:(!readOnly&&run.Changed)?null:readOnly?"Im Ausrüstungsvergleich sind Änderungen gesperrt.":"Ändere zuerst den Entwurf.",primary:true);

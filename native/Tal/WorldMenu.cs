@@ -173,7 +173,8 @@ public partial class Hud
             var row=a;
             float height=a.Ready?44:40;
             var r=new Rect2(12,y,w-24,height);
-            var ink=ActionFace(r,a.Label,()=>App.DoAt(b,row.Key),a.Primary,a.Ready,HandTip(a));
+            // Der naheliegende Handgriff ist die Haupthandlung der Karte, die übrigen sind Kontextzeilen.
+            var ink=Face(a.Primary&&a.Ready?FaceRole.Primary:FaceRole.Context,r,a.Label,()=>App.DoAt(b,row.Key),false,a.Ready,HandTip(a));
             if(a.Ready){
                 T(a.Label,24,y+14,w-150,17,ink);
                 T(Lasting(a.Minutes),w-126,y+14,102,15,ink,false,false,true);
@@ -195,7 +196,7 @@ public partial class Hud
         y+=44;
         if(link!=null){
             if(b.Kind=="market"){
-                Button(12,y,half,38,link,()=>EnterHall(),true,size:16,
+                Button(12,y,half,38,link,()=>EnterHall(),!rows.Any(a=>a.Primary&&a.Ready),size:16,
                     advice:"Zum Eingang gehen, einen Wagen nehmen und die Regale selbst besuchen.");
                 Button(18+half,y,half,38,"Bestellen & abholen",()=>OpenStore(),size:15,control:"Fachmarkt und Abholung",
                     advice:"Öffne Sortiment, Einkaufsliste und die Ausgabe bezahlter Ware.");
@@ -268,7 +269,7 @@ public partial class Hud
         }
         y+=44;
         if((mine||staff)&&job!=null)
-            Button(12,y,w-24,38,"Arbeit abbrechen",()=>{V.Cancel(staff);App.Open("");},
+            CancelButton(12,y,w-24,38,"Arbeit abbrechen",()=>{V.Cancel(staff);App.Open("");},
                 blocked:stoppable?null:"Hier gibt es keine abbrechbare Arbeit mehr. Prüfe laufende Rückwege.",size:16,control:"Person Stopp");
         EndPopup();
     }
@@ -356,14 +357,14 @@ public partial class Hud
         var r=new Rect2(p.X-width/2,p.Y-39,width,30);
         bool reach=!V.Hall.Contains(a.At)&&Touch(r);
         Box(r.Position.X,r.Position.Y,width,30,background,9);
-        if(reach&&Hot(r))Frame(r,Edge,9);
+        // Erreichbare Schilder sind Bedienelemente der gemeinsamen Gestaltung: Hover, Druck und Fokus wie überall.
+        if(reach){
+            Face(FaceRole.Flat,r,"Person "+a.Id,()=>App.Meet(a,p),tip:"Zeigt, was "+(a==V.Player?S.Name:a.Name)+" gerade tut, und bietet Folgen, Nahansicht und Arbeitsplan.",radius:9);
+            Uncover(r);
+            if(Hot(r))Frame(r,Edge,9);
+        }
         T(title,r.Position.X+5,p.Y-24,width-10,15,fore,true);
         DrawLine(p+new Vector2(0,-10),p,background,2);
-        if(!reach)return;
-        string id="Person "+a.Id;
-        hits.Add((r,()=>App.Meet(a,p),id));
-        hints.Add((r,id,true,"Zeigt, was "+(a==V.Player?S.Name:a.Name)+" gerade tut, und bietet Folgen, Nahansicht und Arbeitsplan."));
-        Uncover(r);
     }
 }
 
