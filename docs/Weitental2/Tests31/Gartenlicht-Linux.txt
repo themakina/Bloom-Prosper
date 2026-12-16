@@ -1,0 +1,76 @@
+Bloom & Prosper 0.2.0.31 · 16.12.2026 · Linux x64 · .NET SDK 8.0.134
+Spielcode 7ac2a96a66328dca5a1126887885099358de6c3fe84bc56f7c01e027e590b644
+dotnet build native/TalTests -m:1 -c Release -v:q
+dotnet build native/Tal -m:1 -v:q
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-grafik
+BLOOM_TAL_QA=$(mktemp -d) xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --path native/Tal --windowed --resolution 1280x720 --disable-vsync --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --fixed-fps 60 -- --tal-bench --tal-details
+Automatisierte Teilprüfung von Goldlicht, Dachhaut und Grafikprofilen ohne Bildausgabe. Dazu eine Darstellungsprobe mit OpenGL-Softwaredarstellung ohne Grafikkarte. Windows, Grafikkarte und persönliche Sichtprüfung offen.
+Beide Projekte ohne bin und obj neu übersetzt. Summen und Warnungen des Übersetzers folgen.
+    1 Warning(s)
+    0 Error(s)
+    4 Warning(s)
+    0 Error(s)
+    native/TalTests/PlayTests.cs(64,125): warning CS8602: Dereference of a possibly null reference.
+    native/Tal/GeometryBudget.cs(26,19): warning CS8604: Possible null reference argument for parameter 'dictionary' in '(long Surfaces, long Faces, int Meshes) CollectionExtensions.GetValueOrDefault<string, (long Surfaces, long Faces, int Meshes)>(IReadOnlyDictionary<string, (long Surfaces, long Faces, int Meshes)> dictionary, string key)'.
+    native/Tal/Lanes.cs(187,27): warning CS8602: Dereference of a possibly null reference.
+    native/Tal/Lanes.cs(189,33): warning CS8602: Dereference of a possibly null reference.
+    native/Tal/Lanes.cs(200,17): warning CS8602: Dereference of a possibly null reference.
+Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+OK SONNENBOGEN · 9600 Zeiten, vier Jahreszeiten, fünf Kalenderlängen und Übergang am Jahresende
+OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung
+OK PH-MODELLE · sieben Modelle, 13 Teile, Maßstab, drei Karten pro Modell, 325 Farne
+OK MATERIALKATALOG · 30 Textursätze, sieben Modelle, drei Himmelskarten und kontextabhängige Auswahl
+OK BEETRAND · offene Innenkanten, Versatz und Drehung innerhalb der Beetfläche
+OK BLATTLICHT · 2K Blattfotos auf gebogenen Flächen, freie und verdeckte Blattseiten
+OK BLATTADERN · vier verzweigte Blattreliefs mit Mittelrippe, Seitenadern und Mipmaps
+OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu
+OK OBERFLÄCHEN · 30 Sätze · 124 eindeutige 1K/2K/4K-Texturen mit Farbe, Normalen und Rauheit
+OK BOTANIK · 20 Blender-Formen · zwei Indexstufen mit Fruchtansatz, Auflage und Mittelrippe
+OK BLATTFALTEN · Kopfsalat und Kürbis, Blattrelief beider Wuchsstufen und gerippte Frucht
+OK STABTOMATE · Dachabstand, Fruchtstiele unter Glas, unverrückte Stützen, Jutebindung und freie Rispen
+OK FRUCHTSTIELE · Kelch, Frucht und Stiel von Tomate und Erdbeere in 16 Nah- und Fernpaaren
+OK WURZELGEMÜSE · Möhrenfiedern, Radieschenrosetten und Bodenschluss in vier Varianten
+OK FRUCHTAUFLAGE · Kürbisse in vier Beetformen und je 13 Winkeln an der Furche
+OK WURZELPUNKTE · acht Kulturen, 32 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss
+OK BEETVARIANTEN · 72 Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle
+OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife
+OK LAUBKRONE · 3028 Blattansätze mit biegsamen Spitzen, Frühjahr bis Winter
+OK FRUCHTANSÄTZE · Erdbeere, Tomate, vier Apfelstiele an den Astspitzen
+OK AUSTRIEB · Wassergabe, graduelle Aufrichtung, Rückschnitt, Dickenzuwachs, Laubfall, Blüte und Fruchtzahl
+OK BLATTPROBE · 18 Kulturen · 72 Wuchsformen · Modellteilung, Saat, Trockenheit, Nährstoffe, Glas und EC-Grenze
+OK HIMMELSKARTEN · BPTC, drei HDR-Karten, gemeinsames Licht und Spiegelungen
+OK BODENKARTEN · 2K Farbe und Normalen, 4K Höhenprofil, zurück zu 1K
+OK TIEFENPUFFER · aktive Bildgröße, Glättung und Rückkehr zur nativen Auflösung
+OK GARTENTERRASSE · 12 Varianten, Fußabdruck, Zugang, Materialteilung, Abbau, Bauen, Preis und Ladeprobe
+OK BEETSTAND · 7 Kulturen im Schaugarten mit gespeichertem Hof verglichen, Bodenhöhe im Freiland
+OK GLASHAUS · Tür am Arbeitsziel, Pause und Rücklauf, halbvolle und leere Pegelsäule
+OK GEWEBE · 69 Pflanzplätze im Grafikfeld gegen Wachstumsdaten geprüft
+OK VEGETATION · F1, fünf Karten, Beetverlauf, Einzelpflanze, Regeln pro Hof, zurück
+OK SCHAUGARTEN · über Menü gestartet, erster Tageswechsel, gespeichert, ursprünglicher Hof intakt
+OK BLOOM ATMOSPHERE · Trockener und feuchter Morgen, Schauer, Abtrocknen und Reif
+OK TAUWETTER · Schneedecke wächst, überdauert den Tageswechsel und taut ohne Tankgutschrift
+OK PFLANZENRAT · Trockenstress, Ort im Verlauf, Pflegeauftrag und bleibende Gewebeschäden
+OK GRASNARBE · alle freien Wiesenmeter in vier Dichten, Beete, Gebäude und Wege ausgespart
+OK TALRAND · Welt 263 zweimal, 264 getrennt, Wiesenabschnitte 63 → 0 → 63
+OK AUSLAUF · sechs Tiere, 175 Kontaktphasen am Trog, belegte und leere Tröge, Regen, Ruhe und Aufwachen ohne Bestandsänderung
+OK SPERLINGE · Hof, Hühnerstall und Gasthaus, Firstkontakt, Flug und Regenpause
+OK GRIFFE · 392 Arbeitshaltungen · beide Hände · größte Abweichung 0.000 mm
+OK NACHWUCHS · drei Jahre · 55 Gehölze · Luftdetails 0/116/281/499 · Wetterschutz und 147 Pflegehaltungen
+OK RASENPFLEGE · Werkzeugleiste, acht Quadratmeter, Haltung, erste Bahn und Stopp
+OK BRUNNENGLAS · Tagesvorrat folgt Teilfüllung und kehrt bei Abbruch zurück
+OK FÜLLSTAND · Teilfüllung am Brunnen, Strahl und Abbruch ohne Entnahme
+OK GOLDLICHT · 9600 Zeiten, vier Jahreszeiten, Schaugarten am Morgen und späten Nachmittag golden, Tageshöchststand, Dämmerung, Winter, Regen und Schnee neutral
+OK GRAFIK · 6 Profile · 30 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON
+Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+OK LAUBKRONE · 3028 Blattansätze mit biegsamen Spitzen, Frühjahr bis Winter
+OK FRUCHTANSÄTZE · Erdbeere, Tomate, vier Apfelstiele an den Astspitzen
+OK AUSTRIEB · Wassergabe, graduelle Aufrichtung, Rückschnitt, Dickenzuwachs, Laubfall, Blüte und Fruchtzahl
+OK BLATTPROBE · 18 Kulturen · 72 Wuchsformen · Modellteilung, Saat, Trockenheit, Nährstoffe, Glas und EC-Grenze
+OK BODENDUNST · feuchter Morgen, klarer Mittag und Nebel am Teich
+OK FENSTERSCHEIN · Dorf bei Nacht, Lichttyp und Ausschalten am Tag
+OK SPIEGELPROFIL · Mittel ohne Geländekopie, Hoch mit lokaler Karte, Rückkehr mit unveränderter Dachhöhe
+OK SPIEGELBILD · Hütte bis 4.39 m in Glas und Wasser, dieselbe Karte in sechs Ansichten
+OK HIMMELSLICHT · Sonnenstand, Wetter, Spiegelung und pausierte Strahlungskarte
+OK SOMMERLICHT · Schaugarten, sechs Kameras, Morgen bis Abend, Sonne, Regen, Wolken, Dunst und Schnee
+OK DETAILANSICHT · gl_compatibility · llvmpipe (LLVM 20.1.2, 256 bits) · Sonne, Regen, Schnee, Früchte und Laub

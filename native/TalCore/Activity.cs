@@ -451,7 +451,9 @@ public sealed partial class Valley
                 if(person==Helper&&!HelperPresent||person==Player&&asleep)continue;
                 Step(person,dt);
             }
+            double clock=F.Minutes;
             F.Minutes+=dt*ClockRate;F.Played+=dt;
+            VillageShoppingBetween(clock,F.Minutes);
             S.Body=S.Body.After(dt*ClockRate,asleep);
             if(F.Minutes>=1440-1e-8){
                 var result=CloseDate(true);

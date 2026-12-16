@@ -67,6 +67,7 @@ public sealed partial class Valley
         after=[];
         if(Cart==null)return "Hole zuerst einen Korb oder Wagen am Eingang.";
         if(!RangeGoods.TryGetValue(key,out var product)||units<1||units>product.Shelf)return "Artikel oder Menge prüfen.";
+        if(!back&&SeasonBlock(key) is {Length:>0} off)return off;
         if(!back&&OnShelf(key)<units)return $"Nur noch {OnShelf(key)} im Regal.";
         int n=InCart(key)+(back?-units:units);
         if(n<0)return "Die Menge liegt nicht im Wagen.";
@@ -97,7 +98,8 @@ public sealed partial class Valley
         string why=ChangeCart(job.K,job.Units,back,out var lines);
         if(why!="")return No(why);
         Retail().Cart=Cart! with{Lines=lines};
-        return Yes($"{job.Units} × {RangeGoods[job.K].Name} {(back?"zurückgestellt":"im Wagen")} · {OnShelf(job.K)} im Regal.");
+        return Yes($"{job.Units} × {RangeGoods[job.K].Name} {(back?"zurückgestellt":"im Wagen")} · "+
+            (InSeason(job.K)?$"{OnShelf(job.K)} im Regal.":"außerhalb der Saison nicht mehr im Regal."));
     }
     public SupplyOffer TillQuote(int yard=0)=>AtCounter(Cart?.Lines??[],yard);
     SupplyOffer AtCounter(List<BasketLine> items,int yard){

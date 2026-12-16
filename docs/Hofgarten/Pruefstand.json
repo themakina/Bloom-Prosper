@@ -3,8 +3,8 @@
   "day": "2026-12-16",
   "previous": "0.2.0.30",
   "base": "85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c",
-  "code": "2b918e2f6f4b5413dfcb59e3306c9ef3c57eb78cb5ef7cf14ffd8f5acf683b3f",
-  "results": "828867c1317210dcf322d906f9322c03172b5be97bf28d8c9466e73d447b32d1",
+  "code": "7ac2a96a66328dca5a1126887885099358de6c3fe84bc56f7c01e027e590b644",
+  "results": "f3db08e5787cfdfd1998c4ff53d9df71e67b57c04873526f83e746a9ead924f3",
   "repo": "https://github.com/themakina/Bloom-Prosper",
   "report": "docs/Weitental2/Tests31/",
   "platform": "Linux",
@@ -15,6 +15,8 @@
     "results": "6036e24b15b582f077f1aafe525c8428f5b0e12e343d12a4f33ad071e0c71ba0"
   },
   "supplement": [
-    "Wind-Linux.txt"
+    "Wind-Linux.txt",
+    "Fachmarkt-Linux.txt",
+    "Gartenlicht-Linux.txt"
   ]
 }

@@ -4,7 +4,15 @@
 
 ## Windkarte und Ortsvergleich unter Linux
 
-Die [zusätzliche Prüfung](Tests31/Wind-Linux.txt) gehört zum [Spielcode 2b918e2](https://github.com/themakina/Bloom-Prosper/commit/2b918e2f6f4b5413dfcb59e3306c9ef3c57eb78cb5ef7cf14ffd8f5acf683b3f). Der Kern prüft die acht Himmelsrichtungen, Abschirmung, Böen, Glas, den Tageswert und erneutes Laden. Der Godot-Client prüft ohne Bildausgabe die Navigation, den Wechsel der Fläche, den Vergleich und das Lösen. Der Kartenversatz wird rechnerisch geprüft. Der Windows-Export, eine echte Maus und die Sichtprüfung der neuen Karte stehen aus.
+Die [zusätzliche Prüfung](Tests31/Wind-Linux.txt) gehört zum Linux-Spielcode im [Prüfstand](../Hofgarten/Pruefstand.json). Die zweite Zeile des Protokolls nennt den Commit. Der Kern prüft die acht Himmelsrichtungen, Abschirmung, Böen, Glas, den Tageswert und erneutes Laden. Der Godot-Client prüft ohne Bildausgabe die Navigation, den Wechsel der Fläche, den Vergleich und das Lösen. Der Kartenversatz wird rechnerisch geprüft. Der Windows-Export, eine echte Maus und die Sichtprüfung der neuen Karte stehen aus.
+
+## Fachmarkt, Saisonsortiment und Dorfeinkauf unter Linux
+
+Die [zusätzliche Prüfung](Tests31/Fachmarkt-Linux.txt) gehört zum selben Spielcode. Der Kern prüft das Sortiment je Jahreszeit, bezahlte Ware und Wageninhalt über den Saisonwechsel, zwei Haushaltseinkäufe am Tag und den Regalweg, bei dem ein Haushalt zuerst am Regal ist. Über 14 Tage mit zufälligen Rundgängen wird jeder Zwischenstand gespeichert und geladen. Der Godot-Client prüft ohne Bildausgabe das leere Winterregal, den Saisongrund am Regal, den Regalbestand nach einem Dorfeinkauf und den Rundgang, der ohne den verkauften Artikel weiterläuft. Der Windows-Export, eine echte Maus und die Sichtprüfung des Winterregals stehen aus.
+
+## Goldlicht und Schieferdächer unter Linux
+
+Die [zusätzliche Prüfung](Tests31/Gartenlicht-Linux.txt) gehört ebenfalls zum Linux-Spielcode im [Prüfstand](../Hofgarten/Pruefstand.json). Der Godot-Client prüft ohne Bildausgabe den Goldanteil über 9.600 Zeiten in vier Jahreszeiten und fünf Kalenderlängen sowie im Schaugarten am Morgen, zum Tageshöchststand, am späten Nachmittag, in der Dämmerung und bei Regen. Dachhaut, Materialkatalog und die sechs Grafikprofile laufen im selben Lauf. Die Dachhautprobe belegt den Aufbau der Schieferdeckung, nicht ihr Erscheinungsbild. Eine Darstellungsprobe mit OpenGL-Softwaredarstellung ohne Grafikkarte durchläuft Sonne, Regen, Schnee und sechs Gartenansichten ohne Fehlermeldung der Grafikschnittstelle. Sie belegt keine Bildqualität. Für das Protokoll werden beide Projekte ohne Zwischenstände neu übersetzt, die Warnungen des Übersetzers stehen darin. Der Vergleich mit dem [Bildziel](GRAFIK.md#verbindliches-bildziel) lief am Referenzmotiv in derselben Softwaredarstellung und ist nicht Teil des Protokolls. Der Windows-Export, eine Grafikkarte und die persönliche Sichtprüfung von Goldton, Pfützen und Schieferdächern stehen aus.
 
 ## Paket und Spielablauf unter Windows vor der Windkarte
 
