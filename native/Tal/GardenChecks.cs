@@ -259,9 +259,8 @@ public partial class Main
         RoofChecks(glass);
         GlassSight(glass);
         GroundChecks(glass);
-        var mark=World.OnGround(WorldView.Locate(glass))+Vector3.Up*3.07f;
-        var label=Hud.BedLabel(World.Eye.UnprojectPosition(mark));
-        Must(!label.Intersects(new(24,236,395,107))&&!label.Intersects(new(24,115,540,113)),
+        var label=Ui.ActionArea("Feuchte am Beet");
+        Must(label.HasArea()&&!label.Intersects(Ui.ActionArea("Karte"))&&!label.Intersects(Ui.ActionArea("Mehr")),
             "Beetanzeige verdeckt Schnellzugriff oder Kartenebene");
         Hit("Feuchte am Beet");yield return 0;
         Must(Frozen&&Panel=="nature"&&Ui.MeasuredSite==glass.Id&&Ui.HasAction("Gießen bestätigen")&&!V.Busy,

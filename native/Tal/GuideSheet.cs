@@ -216,8 +216,7 @@ public partial class Hud
     }
     void Prefs(GuidanceOptions h)=>App.UpdateGuidance(()=>V.ConfigureGuide(h));
     void GuideSheet(){
-        dead.Add(new(0,0,1600,900));hitStart=0;
-        DrawRect(new Rect2(0,0,1600,900),new Color(.015f,.074f,.064f,.61f));
+        hitStart=0;
         Card(144,66,1312,768,Milk,23);
         T("WEGWEISER     /     "+S.Name,184,106,213,16,Green);
         T("Hilfe am Hof",184,147,211,29,Ink,false,true);

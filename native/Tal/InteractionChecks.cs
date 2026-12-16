@@ -131,10 +131,10 @@ public partial class Main
         // Natural rain from the regular weather sequence for the earned garden.
         phase="Regen auf dem Hof";
         Must(V.F.Weather=="rain"&&V.F.Tiles.Count==6&&V.F.Tiles.All(t=>t.Soil.Moisture==100),"Nasse Erde an Tag "+V.F.Day);
-        Inspect(V.At(new(0,0))!.Id,false);yield return 0;Hit("Wasser");
+        Inspect(V.At(new(0,0))!.Id,false);yield return 0;Hit("Karte");yield return 0;Hit("Wasser");
         foreach(var f in Hold(14))yield return f;
         Must(Overlay=="water"&&Target?.Kind=="bed"&&V.S.Water.OpenGround==100,"Regenkarte");
-        Shot("rain");Hit("Wasser");yield return 0;
+        Shot("rain");Hit("Karte");yield return 0;Hit("Wasser");yield return 0;
         KeyPress(Key.V);yield return 0;Hit("Standort planen");yield return 0;Plot(4,4);yield return 0;
         Hit("Platzieren");yield return 0;Must(Target?.Kind=="pump","Pumpenkauf");
         Hit("Programm und Wartung");yield return 0;
@@ -146,7 +146,7 @@ public partial class Main
         Must(before==V.CurrentStation()&&Station is {Radius:5,Limit:65,Quota:19,Fine:true},"Programm bleibt Entwurf");
         Shot("pumpdesk");Hit("Programm übernehmen");yield return 0;
         Must(ValleyStore.Decode(ValleyStore.Encode(V)).CurrentStation()==Station,"Anlage gespeichert");
-        Hit("Schnell inbox");foreach(var f in Hold(8))yield return f;Shot("notices");
+        Hit("Mehr");yield return 0;Hit("Schnell inbox");foreach(var f in Hold(8))yield return f;Shot("notices");
         Must(News.Count>=4,"Ereignisse");Hit("Zum Ort");yield return 0;
         Must(Panel=="info"&&Target?.Kind=="pump","Verweis auf Pumpe");
         Hit("Einklappen");yield return 0;Hit("Öffnen");yield return 0;
@@ -172,7 +172,7 @@ public partial class Main
         KeyPress(Key.Escape);yield return 0;Must(!Ui.HasCursor&&Panel=="","Fokus lösen");
         phase="Bodenreserve nach dem Regen";
         for(int i=0;i<10&&V.F.Weather=="rain";i++){Must(V.Finish().Ok,"Tag abschließen");yield return 0;}
-        Inspect(V.At(new(0,0))!.Id,false);yield return 0;Hit("Wasser");
+        Inspect(V.At(new(0,0))!.Id,false);yield return 0;Hit("Karte");yield return 0;Hit("Wasser");
         foreach(var f in Hold(15))yield return f;
         Must(V.S.Water.OpenGround==75&&V.F.Tiles.All(t=>t.Soil.Moisture==75),"Feuchte bei Trockenwetter");
         Shot("after-rain");Open("");Overlay="";

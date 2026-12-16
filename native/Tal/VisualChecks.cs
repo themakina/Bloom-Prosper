@@ -124,7 +124,7 @@ public partial class Main
             FixtureMotion();
             Must(V.Finish().Ok&&Save(false)&&Store.Load(Slot).F.Day==copy.F.Day+1,"Schaugarten weiterspielen");
             Open("");yield return 0;
-            Hit("Vegetation");yield return 0;
+            Hit("Karte");yield return 0;Hit("Vegetation");yield return 0;
             Must(Panel=="nature"&&Frozen,"Feldbeobachtung");
             KeyPress(Key.F1);yield return 0;
             Must(Ui.GuideTopic=="nature","Anleitung zur Feldbeobachtung");

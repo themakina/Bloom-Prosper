@@ -389,20 +389,6 @@ public partial class Hud
 {
     internal bool WindowDragging=>grab||resize;
     bool settingsCamera;
-    void Compass(){
-        if(App.Panel!=""||InPanel)return;
-        var rect=new Rect2(1403,635,173,59);
-        Card(1403,635,173,59,Hot(rect)?Slate:Pine,13);
-        var origin=new Vector2(1433,664);
-        DrawArc(origin,19,0,Mathf.Tau,38,Sub,1.35f,true);
-        var tip=Vector2.Up.Rotated(-Mathf.DegToRad(View.Heading));
-        var wing=tip.Orthogonal()*5.8f;
-        DrawColoredPolygon([origin+tip*16,origin+wing,origin-wing],Ochre);
-        DrawColoredPolygon([origin-tip*14,origin+wing,origin-wing],Milk);
-        T("Kamera   "+App.Shortcut("camera"),1462,653,110,15,Sub);
-        T($"{View.Heading:000}°   /   {View.Tilt}°",1462,675,106,17,Milk);
-        hits.Add((rect,()=>App.StartMenu("camera"),"Kamera"));
-    }
     void CameraPanel(){
         Side("Ansicht    /    "+App.Shortcut("camera"),"Kamera",570);
         if(settingsCamera){

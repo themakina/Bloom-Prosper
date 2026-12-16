@@ -9,7 +9,7 @@ public partial class Hud
             .Select(f=>(rect:f.Value.GetGlobalRect(),label:f.Key))).ToList();
         for(int i=0;i<bounds.Count;i++){
             var (rect,label)=bounds[i];
-            if(!new Rect2(0,0,1600,900).Encloses(rect))throw new InvalidOperationException("Außerhalb · "+label);
+            if(!new Rect2(CentreOffset,new(1600,900)).Encloses(rect))throw new InvalidOperationException("Außerhalb · "+label);
             foreach(var next in bounds.Skip(i+1))
                 if(rect.Intersects(next.rect))throw new InvalidOperationException("Überlagerung · "+label+" / "+next.label);
         }
@@ -109,7 +109,7 @@ public partial class Hud
         foreach(var key in live){
             var field=fields[key];
             if(string.IsNullOrWhiteSpace(field.TooltipText))states.Add(App.Panel+" · leeres Feld · "+key);
-            if(!new Rect2(0,0,1600,900).Encloses(field.GetGlobalRect()))states.Add(App.Panel+" · Feld außerhalb · "+key);
+            if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(field.GetGlobalRect()))states.Add(App.Panel+" · Feld außerhalb · "+key);
         }
         return count;
     }

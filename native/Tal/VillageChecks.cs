@@ -52,7 +52,7 @@ public partial class Main
         }
         Must(V.Buyers.All(x=>!World.Outdoors(x.Id)),"Keine Doppelgänger");
         var before=ValleyStore.Encode(V);
-        Hit(V.S.Village);yield return 0;yield return 0;
+        Hit("Karte");yield return 0;Hit(V.S.Village);yield return 0;yield return 0;
         Must(Target==V.Market&&Panel=="info","Ortsname");
         Hit("Haus Hanna");yield return 0;yield return 0;
         Must(Target?.Kind=="inn","Gasthof wählen");
@@ -69,11 +69,11 @@ public partial class Main
         Audio.UpdateSound(V,.1f,false,false);V.Advance(160);yield return 0;yield return 0;
         Must(Audio.HeardSteps==contacts,"Stumm");
         Must(V.Buyers.All(a=>World.Outdoors(a.Id)&&V.Companion(a)!=null),"Paarweise Begegnung");
-        Hit(V.S.Village);yield return 0;yield return 0;Shot("village-street");
+        Hit("Karte");yield return 0;Hit(V.S.Village);yield return 0;yield return 0;Shot("village-street");
         Hit("Haus Jonas");yield return 0;yield return 0;Shot("village-guest");
         Hit("Jonas folgen");yield return 0;
         Must(World.Tracking(V.S.People[3]),"Kamera auf Jonas");
-        Hit(V.S.Village);yield return 0;
+        Hit("Karte");yield return 0;Hit(V.S.Village);yield return 0;
         Hit("Waren anbieten");yield return 0;
         Must(Panel=="shop"&&OfferId==V.Market.Id,"Marktangebot");
         Open("");V.S.Lights=false;V.Advance(246);yield return 0;

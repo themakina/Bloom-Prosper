@@ -38,6 +38,7 @@ public partial class Main
         }
         if(k.CtrlPressed&&k.Keycode==Key.F){Open("find");return true;}
         if(k.CtrlPressed||k.AltPressed||k.MetaPressed)return false;
+        if(k.Keycode==Shortcut("shop")&&k.ShiftPressed){Ui.VisitMarket();return true;}
         if(k.Keycode==Shortcut("home")){GoHome();return true;}
         if(k.Keycode==Shortcut("track")){World.ToggleFollow();return true;}
         if(k.Keycode==Shortcut("overview")){Overview();return true;}
@@ -53,41 +54,6 @@ public partial class Main
 
 public partial class Hud
 {
-    void QuickBar(){
-        Card(24,236,395,48,Pine,12);
-        var list=new[]{"find","supply","jobs","inbox"};
-        string[] names=["Suche","Lager","Arbeit","Post"];
-        for(int i=0;i<4;i++){
-            string key=list[i];
-            Button(31+i*97,243,92,34,names[i]+"  "+App.Shortcut(key),()=>App.StartMenu(key),App.Panel==key,true,true,15,"Schnell "+key);
-        }
-        Card(425,236,138,48,Pine,12);
-        Button(432,243,124,34,"Rasen mähen",()=>App.SwitchTool(App.Tool=="mow"?"look":"mow"),
-            App.Tool=="mow",true,true,15,"Rasen mähen",advice:"Quadrat anklicken oder Fläche ziehen. Mäht nur freien eigenen Rasen. Esc beendet die Auswahl.");
-        int unread=App.News.Count(n=>!n.Read);
-        if(unread>0){
-            Box(386,228,33,21,Ochre,8);
-            T(unread.ToString(),386,238,33,13,Ink,true);
-        }
-        bool fresh=App.News.Any(n=>!n.Read&&n.Kind==BulletinKind.Discovery);
-        Card(220,294,199,49,Pine,11);
-        Button(227,301,185,35,fresh?"Möglichkeiten · Neu":"Möglichkeiten",()=>OpenJourney(),fresh,true,true,16,"Möglichkeiten");
-        var fav=Main.Actions.FirstOrDefault(x=>x.Id==App.Desk.Favourite);
-        if(fav.Id==null){
-            Card(24,294,190,49,Pine,11);
-            Button(31,301,176,35,"Wissen   Strg + K",()=>Explain("",4),false,true,true,16,"Wissen suchen");
-        }else{
-            Card(24,294,190,49,Pine,11);
-            Button(31,301,176,35,"+   "+fav.Title+"   "+App.Shortcut(fav.Id),()=>App.StartMenu(fav.Id),App.Panel==fav.Id,true,true,16,"Favorit");
-        }
-        if(App.Overlay is "trial" or "salt"&&App.Tool=="look")FieldLegend();
-        if(App.Overlay is "water" or "ready"){
-            Card(24,353,284,68,Pine,12);
-            T(App.Overlay=="water"?"Bodenfeuchte   ·   0 bis 100 %":"Wachstum   ·   100 % = reif",37,372,253,17,Milk);
-            T(App.Overlay=="water"?$"Freie Wiese   ·   {S.Water.OpenGround} %"+(F.Weather=="rain"?"   ·   Regen":""):"Für Einzelwerte näher zoomen",37,400,253,15,Sub);
-        }
-    }
-
     void DeskWindow(){
         Modal(276,82,1048,714,"Persönliche Einstellungen","Bedienung und Darstellung");
         var p=StylePrefs;
@@ -107,12 +73,14 @@ public partial class Hud
         DrawLine(new(790,206),new(790,675),Line,2);
         T("Schnellzugriff",823,219,440,22,Ink,false,true);
         var actions=Main.Actions;
-        Choice("favourite",823,252,455,actions.Select(a=>a.Title).ToArray(),Math.Max(0,Array.FindIndex(actions,a=>a.Id==p.Favourite)),x=>p.Favourite=actions[x].Id,"Ein Werkzeug im direkten Zugriff neben der Karte.");
+        Choice("favourite",823,252,455,actions.Select(a=>a.Title).ToArray(),Math.Max(0,Array.FindIndex(actions,a=>a.Id==p.Favourite)),x=>p.Favourite=actions[x].Id,"Mit dem Stern unter „Mehr“ aufrufen.");
         T("Tastenbelegung",823,339,448,22,Ink,false,true);
         Choice("binding",823,373,455,Main.Bindings.Select(a=>a.Title+"    ·    "+App.Shortcut(a.Id)).ToArray(),App.Mapping,x=>{App.Mapping=x;App.Listening=false;App.BindingHelp="";},"Buchstaben, Pfeile, Bild auf/ab, Pos1, Ende, Tab, F4 oder Nummernblock +/−.");
         Button(823,426,455,42,App.Listening?"Taste drücken   ·   Esc bricht ab":"Taste ändern",()=>{App.Listening=!App.Listening;App.BindingHelp="";},App.Listening);
         T(App.BindingHelp,823,492,455,17,Rust);
-        Hint("Ziehe das Seitenfenster am Titel und ändere seine Größe an der Ecke unten rechts. Mit „Halten“ schützt du die Position vor versehentlichem Verschieben.",823,543,450,Fade,18,26);
+        RangeField("hud-size","HUD-Größe",823,521,455,p.HudSize,80,100,x=>p.HudSize=x,"%",5);
+        Toggle("color-assist",823,574,455,"Blau und Bernstein statt Rot und Grün",p.ColourAssist,x=>p.ColourAssist=x,"Statussymbole und Kontrast für Farbsehschwächen.");
+        Toggle("compact-nav",823,624,455,"Navigation einklappen",p.CompactNav,x=>p.CompactNav=x,"Nur Symbole. Mit dem Zweig links oben wieder öffnen.");
         Button(312,702,448,54,"Profil zurücksetzen",()=>{App.Desk=new();App.BindingHelp="";App.Listening=false;App.PersistDesk();});
         Button(823,702,455,54,"Speichern und schließen",()=>App.Open(""),true);
     }

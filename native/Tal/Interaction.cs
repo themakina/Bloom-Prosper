@@ -116,14 +116,14 @@ public partial class Hud
     }
     void HoverTip(){
         visibleTip=null;tipKey="";
-        if(App.ResumeDraft!=null&&App.Panel is "" or "station" or "find" or "jobs" or "supply" or "inbox" or "info"&&(!InPanel||panelRect.Position.X>370)){
-            Card(24,436,296,54,Pine,12);
-            Button(32,444,280,38,"Entwurf fortsetzen    Strg + Y",App.ResumeDraft,false,true,true,16,"Fortsetzen");
+        if(flyout==""&&App.ResumeDraft!=null&&App.Panel is "" or "station" or "find" or "jobs" or "supply" or "inbox" or "info"&&(!InPanel||panelRect.Position.X>370)){
+            Card(24,553,296,54,Pine,12);
+            Button(32,561,280,38,"Entwurf fortsetzen    Strg + Y",App.ResumeDraft,false,true,true,16,"Fortsetzen");
         }
         bool focus=HasCursor&&cursor<hits.Count;
         var blocked=reasonIndex>=0?hints.Where(t=>!t.allowed).ElementAtOrDefault(reasonIndex):default;
         if(blocked.label==null)reasonIndex=-1;
-        if(!focus&&reasonIndex<0&&(hoverAge<.45f||FieldAt(hoverPoint)))return;
+        if(!focus&&reasonIndex<0&&(hoverAge<Botanical.TipTime||FieldAt(hoverPoint)))return;
         var h=focus?hits[cursor]:hits.LastOrDefault(x=>x.rect.HasPoint(hoverPoint));
         Vector2 point=reasonIndex>=0?blocked.bounds.GetCenter():focus?h.rect.GetCenter():hoverPoint;
         if(reasonIndex>=0)DrawRect(blocked.bounds.Grow(3),Ochre,false,3);
@@ -198,7 +198,7 @@ public partial class Hud
         if(text==null&&valueAtPointer!="")text=ValueTip(valueAtPointer);
         if(text==null)return;
         visibleTip=text;
-        float x=Math.Clamp(point.X-245,16,1060),y=point.Y>675?point.Y-146:point.Y+27;
+        float x=Math.Clamp(point.X-245,16,ScreenSize.X-540),y=point.Y>ScreenSize.Y-155?point.Y-146:point.Y+27;
         if(fields.Values.Any(f=>f.Visible&&f.GetGlobalRect().Intersects(new Rect2(x,y,520,114)))){
             x=point.X>800?18:1062;y=point.Y>465?113:650;
         }
@@ -222,8 +222,8 @@ public partial class Hud
         if(key.Keycode==Key.Escape){ClearCursor();return true;}
         if(key.Keycode is Key.Enter or Key.Space){
             if(cursor>=0&&cursor<n){
-                Acknowledge(hits[cursor].rect);var run=hits[cursor].handler;ClearCursor();hits.Clear();
-                run();QueueRedraw();
+                Acknowledge(hits[cursor].rect);var id=hits[cursor].label;var run=hits[cursor].handler;ClearCursor();hits.Clear();
+                run();if(id is "Mehr" or "Karte"&&flyout!="")enterList=true;QueueRedraw();
             }
             return true;
         }

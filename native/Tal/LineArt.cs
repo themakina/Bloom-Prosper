@@ -63,8 +63,8 @@ internal sealed class LineArt
     readonly Dictionary<(string key,bool small),ImageTexture> masks=[];
     internal Texture2D Get(string key,bool small){
         if(masks.TryGetValue((key,small),out var mask))return mask;
-        var weight=small?"2.65":"1.95";
-        var fill=key is "more" or "leaf"?"white":"none";
+        var weight=small?"2.75":"2.04";
+        var fill=key is "more" or "leaf" or "drop"?"white":"none";
         var svg=$"<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><path stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='{weight}' fill='{fill}' d='{Paths[key]}'/></svg>";
         using var img=new Image();
         if(img.LoadSvgFromString(svg,small?2:4)!=Error.Ok)throw new System.IO.InvalidDataException("Linienzeichen "+key);

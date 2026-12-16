@@ -145,7 +145,7 @@ public partial class Main
         GD.Print($"OK GRIFFE · {gestures} Arbeitshaltungen · beide Hände · größte Abweichung {1000*maxError:F3} mm");
         GD.Print($"OK NACHWUCHS · drei Jahre · {World.BrushCount} Gehölze · Luftdetails {string.Join("/",measures)} · Wetterschutz und 147 Pflegehaltungen");
         LoadWorld(Valley.Create(263));Open("");yield return 0;
-        Hit("Rasen mähen");yield return 0;
+        Hit("Mehr");yield return 0;Hit("Rasen mähen");yield return 0;
         Must(Tool=="mow"&&Panel=="","Mähwerkzeug direkt am Hof");
         Use(new(3,3),new(6,4));yield return 0;
         Must(V.Player.Jobs.Count==2&&V.Player.Jobs.SelectMany(Valley.MowingSquares).Count()==8,"Rasen in zwei Bahnen");

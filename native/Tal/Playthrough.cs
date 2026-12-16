@@ -97,7 +97,7 @@ public partial class Main
             Must(V.F.Money==paid&&!V.Selling&&V.Stock==0,"Doppelte Zahlung");
             // Exercise the same controls used by players. All slots are in the isolated QA directory.
             World.Focus(new(0,0,1),20);World.Pitch=.87f;World.Yaw=0;yield return 0;
-            Hit("Zonen");yield return 0;Plot(0,0);yield return 0;
+            Hit("Karte");yield return 0;Hit("Zonen");yield return 0;Plot(0,0);yield return 0;
             Hit("Zone speichern");yield return 0;Must(V.S.Zones.Count==1,"Zonenauswahl");
             Hit("Aussäen");Drain();yield return 0;Must(V.F.Tiles.Single().Crop=="radish","Gruppensaat");
             Hit("Bauen");yield return 0;Hit("Apfelbaum");yield return 0;

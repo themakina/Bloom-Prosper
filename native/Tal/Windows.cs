@@ -205,6 +205,8 @@ public partial class Hud
         int n=0;foreach(string text in S.Journal.Take(4))T(text,375,650+23*n++,843,16,Fade);
     }
     void Profiles(){
+        App.Field.Position=CentreOffset+new Vector2(628,350);
+        App.Seed.Position=CentreOffset+new Vector2(628,451);
         Modal(468,122,664,636,"Bloom & Prosper   /   Speicherplätze",App.Field.Visible?(App.Creating?"Neues Spiel":"Figur anpassen"):"Deine Spielstände",!App.MustChoose);
         if(App.Field.Visible){
             Button(628,257,165,46,"Bäuerin",()=>App.Male=false,!App.Male);

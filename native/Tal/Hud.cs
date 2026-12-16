@@ -16,7 +16,6 @@ public partial class Hud:Control
         Coral=Botanical.Error,Line=Botanical.Rule,Deep=Botanical.Deep,Green=new("2a7155"),Slate=new("204736"),Ice=Botanical.Info;
     static readonly string[] Tools=["look","hoe","sow","water","weed","feed","harvest","build","land","shop"];
     static readonly string[] Captions=["Auswahl","Beete","Saatgut","Gießen","Jäten","Düngen","Ernten","Bauen","Land","Handel"];
-    static readonly string[] Pictures=["hand","hoe","seed","water","weed","compost","basket","build","sign","shop"];
     readonly Dictionary<string,Texture2D> art=[];
     readonly Dictionary<(Color,int,bool),StyleBoxFlat> styles=[];
     readonly List<(Rect2 rect,Action handler,string label)> hits=[];
@@ -29,7 +28,7 @@ public partial class Hud:Control
     }
     public override void _Ready(){
         Body=GD.Load<Font>(Botanical.BodyFont);
-        display=GD.Load<Font>(Botanical.HeadFont);TextureFilter=TextureFilterEnum.LinearWithMipmaps;MakeTheme();
+        display=Botanical.Heading();TextureFilter=TextureFilterEnum.LinearWithMipmaps;MakeTheme();
     }
     internal bool Click(Vector2 p){
         for(int i=hits.Count-1;i>=0;i--)if(!(InPanel&&panelRect.HasPoint(p)&&i<hitStart)&&hits[i].rect.HasPoint(p)){Acknowledge(hits[i].rect);var run=hits[i].handler;hits.Clear();run();QueueRedraw();return true;}
@@ -105,105 +104,6 @@ public partial class Hud:Control
     void Button(float x,float y,float w,float h,string title,Action handler,bool primary=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null){
         FaceButton(new(x,y,w,h),title,handler,primary,enabled,size,control,advice);
     }
-    void Header(){
-        Card(24,22,386,76,Pine);
-        Icon("bloom",65,60,54);
-        T("Mein Hof   ·   "+AreaText(FarmArea),106,47,181,23,Milk,false,true);
-        T($"{F.Stamp}   ·   Tag {F.Day}",106,77,181,16,Sub);
-        Button(294,38,102,44,"Spielstände",()=>App.Open("profiles"),false,true,true,16);
-        Card(426,22,581,76,Pine);
-        var water=S.Water;
-        string[] labels=["KASSE","VORRAT","GIESSKANNE","BRUNNEN"];
-        string[] values=[Euro.Show(F.Money),$"{V.Stock} / {V.Capacity}",$"{Measures.Number(water.Can,Unit.Litre)} / {water.LitresPerCan} l",Litres(water.Well)];
-        for(int i=0;i<4;i++){
-            int x=430+i*143;
-            if(i!=0)DrawLine(new(x,42),new(x,78),Slate,2);
-            T(labels[i],x+16,45,113,14,Sub);
-            T(values[i],x+16,74,115,23,i==0?Ochre:i>=2?Ice:Milk,false,true);
-            if(Hot(new Rect2(x,22,140,76)))Box(x+16,92,106,3,i==0?Ochre:Ice,1);
-            int k=i;hits.Add((new(x,22,140,76),()=>{if(k==0||k==1)App.Open(k==0?"ledger":"supply");else{App.Open("info");App.Selected=V.Well.Id;}},"Info "+i));
-        }
-        Card(1023,22,553,76,Pine);
-        SkyIcon(new(1058,60));
-        T(Valley.Content.Weather[F.Weather],1087,45,92,16,Sub);
-        T($"{(int)F.Minutes/60:00}:{(int)F.Minutes%60:00}",1087,72,86,24,Milk,false,true);
-        int[] speeds=[0,1,2,4];
-        for(int i=0;i<4;i++){
-            int n=speeds[i];
-            Button(1173+i*53,38,47,44,n==0?"II":n+"×",()=>App.SpeedMode(n),
-                blocked:App.Panel=="morning"?"Schließe zuerst die Morgenrunde.":App.Panel!="route"?null:"Schließe die Routenplanung, um die Zeit fortzusetzen.",primary:n==0?App.Frozen:n==App.Speed&&!App.Frozen,dark:true,size:18);
-        }
-        Button(1397,38,160,44,"Ausruhen",()=>App.Open("day"),false,true,true,18);
-    }
-    void Dock(){
-        Card(213,781,1174,100,Pine);
-        for(int i=0;i<Tools.Length;i++){
-            string tool=Tools[i];float x=224+i*115;
-            var rect=new Rect2(x,790,110,82);
-            bool active=App.Tool==tool||tool=="build"&&App.Tool=="terrain"||tool=="shop"&&App.Panel=="shop";
-            if(active||Hot(rect))Box(x,790,110,82,active?Ochre:Slate,12);
-            if(active)Box(x+32,784,46,4,Ochre,2);
-            Icon(tool=="sow"&&active?App.Crop:Pictures[i],x+55,816,42);
-            T(Captions[i],x+5,854,100,18,active?Ink:Milk,true);
-            hits.Add((rect,()=>App.SwitchTool(tool),Captions[i]));
-        }
-        Card(24,781,174,100,Pine);
-        Button(34,791,74,36,"Hilfe  ?",()=>Explain(),false,true,true,16,"Hilfe");
-        Button(114,791,74,36,"Menü",()=>App.Open("options"),false,true,true,16);
-        Button(34,833,154,38,"Betrieb   "+App.Shortcut("farm"),()=>App.Open("farm"),false,true,true);
-    }
-    void Mini(){
-        Card(1403,704,173,177,Pine);
-        Vector2 P(double x,double z)=>new(1489.5f+(float)x*1.98f,792.5f+(float)z*1.98f);
-        foreach(var p in S.Land){
-            var origin=P(p.Key.X*24-12,p.Key.Z*24-12);
-            float span=p.Owner==0?24*1.98f:47;
-            DrawRect(new(origin,new(span,span)),p.Owner==0?new("6f9962"):p.Owner==1?new("b8a47a"):new("38564a"));
-        }
-        foreach(var b in S.Sites){
-            var c=b.Grows?new Color("86573a"):b.Kind=="path"?new Color("e2d9b4"):b.Kind=="market"?Coral:Milk;
-            if(b.Angled){foreach(var q in b.Cells())DrawRect(new(P(q.X,q.Z),new(2,2)),c);}
-            else DrawRect(new(P(b.At.X,b.At.Z),new(1.95f*b.W,1.95f*b.D)),c);
-        }
-        foreach(var a in S.People.Take(2)){
-            if(a.Jobs.FirstOrDefault()?.Tool is not ("deliver" or "load" or "sell" or "return" or "packrun" or "unload" or "handout" or "recall"))continue;
-            var here=P(a.X,a.Z);
-            var tint=a==V.Player?Ochre:Ice;
-            void Segment(Cell next){
-                var there=P(next.X+.5,next.Z+.5);
-                DrawLine(here,there,tint,2.2f,true);
-                here=there;
-            }
-            if(a.Next is Cell step)Segment(step);
-            foreach(var next in a.Road)Segment(next);
-            var goal=a.Jobs[0].Goal;
-            DrawArc(P(goal.X+.5,goal.Z+.5),4,0,Mathf.Tau,16,tint,1.7f,true);
-        }
-        foreach(var a in S.People)if(a!=V.Helper||V.HelperPresent)DrawCircle(P(a.X,a.Z),a==V.Player?4:2.1f,a==V.Player?Ochre:Ink);
-        var centre=P(View.Look.X,View.Look.Z);
-        float extent=Math.Clamp(View.Distance*.43f,5,36);
-        var front=Vector2.Up.Rotated(Mathf.DegToRad(View.Heading));
-        DrawArc(centre,extent,0,Mathf.Tau,40,White,1.4f,true);
-        DrawLine(centre,centre+front*extent,Ochre,2,true);
-        DrawCircle(centre+front*extent,3,Ochre);
-        hits.Add((new(1417,721,145,145),()=>{
-            var c=(GetLocalMousePosition()-new Vector2(1489.5f,792.5f))/1.98f;
-            View.Focus(new(c.X,0,c.Y),Math.Min(View.Distance,28));},"Minikarte"));
-    }
-    void Navigation(){
-        Card(24,116,539,52,Pine,13);
-        Button(32,123,100,38,"Hof  H",App.GoHome,false,true,true,17);
-        Button(139,123,136,38,S.Village,()=>App.Inspect(V.Market.Id,true),false,true,true,17);
-        Button(282,123,129,38,(View.InCloseUp?"Zurück  ":View.Follow?"Lösen  ":"Folgen  ")+App.Shortcut("track"),View.ToggleFollow,View.Follow,true,true,17);
-        Card(24,179,539,46,Pine,12);
-        Button(418,185,139,34,"Vegetation",()=>OpenNature(),App.Panel=="nature",true,true,16,
-            advice:"Wähle einen Standort. Prüfe dort Licht, Wind, Boden und Pflanzen oder passe die Regeln an.");
-        Button(421,123,136,38,"Markt besuchen",()=>EnterHall(),false,true,true,17,"Markthalle");
-        Button(31,185,93,34,"Karte",App.Overview,false,true,true,16);
-        Button(130,185,94,34,"Wasser",()=>App.Overlay=App.Overlay=="water"?"":"water",App.Overlay=="water",true,true,16);
-        Button(331,185,81,34,"Zonen",()=>App.Open(App.Panel=="zones"?"":"zones"),App.Panel=="zones",true,true,16);
-        Button(230,185,95,34,"Reife",()=>App.Overlay=App.Overlay=="ready"?"":"ready",App.Overlay=="ready",true,true,16);
-    }
     void Status(){
         if(App.Panel=="morning"){
             if(careTab==3&&App.NoteTime<=0&&ViewedStep is {} step){TodayStatus(step);return;}
@@ -258,10 +158,10 @@ public partial class Hud:Control
         }
         if(TodayReturn())return;
         if(App.NoteTime>0&&App.Note!=""){
-            int top=View.InCloseUp?116:704;
-            Card(421,top,763,54,Pine,15);T(App.Note,438,top+27,729,20,Milk,true);
+            int top=View.InCloseUp&&ScreenSize.Y<940?116:704;
+            Toast(new(421,top,763,54),App.Note,App.NoteFailed);
         }else if(App.Drawing){SketchStatus();}
-        else if(App.Panel!="land"&&App.Panel!="build"){
+        else if(App.Panel!="land"&&App.Panel!="build"&&(App.Tool!="look"||App.Panel!=""||MissingCare+DueToday>0||F.Tiles.Count==0)){
             string tip=App.Tool switch{
                 "mow"=>"Klick für 1 m²   ·   Fläche ziehen zum Mähen   ·   Schnittgut wird Mulch   ·   Esc",
                 "terrain"=>"Fläche ziehen   ·   Vorschau prüfen   ·   Auftrag bestätigen   ·   Esc verwirft",
@@ -291,9 +191,18 @@ public partial class Hud:Control
     public override void _Draw(){
         if(App==null||App.V==null||Body==null)return;
         paper.Clear();hits.Clear();dead.Clear();live.Clear();hints.Clear();valueAtPointer="";
-        if(Explaining){GuideSheet();HideUnused();GuideTip();DrawCursor();return;}
-        if(V.Resting){Night();HideUnused();return;}
-        Marks();DrawSeatAccess();DrawGardenRun();DrawShopPath();Header();Dock();Navigation();Mini();Compass();Status();QuickBar();PhaseTray();
+        if(Explaining){
+            ShadeWorld();BeginBlock(CentreOffset);GuideSheet();EndBlock();
+            HideUnused();GuideTip();DrawCursor();return;
+        }
+        if(V.Resting){BeginBlock(CentreOffset);Night();EndBlock();HideUnused();return;}
+        if(App.Panel is "" or "context"||InPanel){
+            Marks();DrawSeatAccess();DrawGardenRun();DrawShopPath();FarmHud();MapLegend();
+            float z=HudZoom;
+            BeginBlock(new((ScreenSize.X-1600*z)*.5f,ScreenSize.Y-900*z),z);
+            Status();PhaseTray();
+            EndBlock();
+        }
         if(App.WakeTime>0&&App.Panel==""&&App.Tool=="look"&&!V.Busy)GoodMorning();
         if(App.Panel=="route"&&garden is {} run&&run.Current(V))ShowLoad(run);
         if(!StartPanel())switch(App.Panel){
@@ -319,7 +228,7 @@ public partial class Hud:Control
             case "garden":GardenPanel();break;
             case "land":PlotPanel();break;
             case "nature":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":
-                hits.Clear();dead.Clear();live.Clear();hints.Clear();valueAtPointer="";dead.Add(new(0,0,1600,900));DrawRect(new(0,0,1600,900),new Color(.01f,.06f,.06f,.56f));
+                hits.Clear();dead.Clear();live.Clear();hints.Clear();valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);
                 if(App.Panel=="nature")NatureWindow();
                 else if(App.Panel=="graphics")VisualWindow();
                 else if(App.Panel=="fishery"&&App.Target is {Kind:"pond" or "lake"} pool)FishingWindow(pool);
@@ -331,10 +240,14 @@ public partial class Hud:Control
                 else if(App.Panel=="farm")FarmWindow();
                 else if(App.Panel=="shop")Shop();else if(App.Panel=="profiles")Profiles();else if(App.Panel=="day")Day();
                 else if(App.Panel=="village")VillageMarket();else if(App.Panel=="ledger")Ledger();else if(App.Panel=="desk")DeskWindow();else Help();
-                if(App.NoteTime>0){Box(353,816,894,56,Pine,14);T(App.Note,370,844,860,19,Milk,true);}
+                if(App.NoteTime>0)Toast(new(353,816,894,56),App.Note,App.NoteFailed);
+                EndBlock();
                 break;
         }
-        FinishPanel();HideUnused();LiveMeter();GuideRibbon();HoverTip();DrawCursor();
+        FinishPanel();HideUnused();LiveMeter();
+        if(App.Panel!=""&&!InPanel&&App.Panel!="context"){BeginBlock(CentreOffset);GuideRibbon();EndBlock();}
+        else {GuideRibbon();ObjectReading();SecondaryNavigation();}
+        HoverTip();DrawCursor();
     }
 }
 

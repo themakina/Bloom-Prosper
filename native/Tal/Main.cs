@@ -144,9 +144,7 @@ public partial class Main:Node3D
     }
     LineEdit InputBox(int x,int y,int width,int length){
         var box=new LineEdit{Position=new(x,y),Size=new(width,48),MaxLength=length,Visible=false,Alignment=HorizontalAlignment.Center};
-        box.AddThemeFontOverride("font",Ui.Body);box.AddThemeFontSizeOverride("font_size",22);
-        box.AddThemeColorOverride("font_color",Hud.Ink);box.AddThemeColorOverride("caret_color",Hud.Ink);
-        box.AddThemeStyleboxOverride("normal",Hud.Style(new("e8ede8"),10));Ui.AddChild(box);return box;
+        Ui.ProfileField(box);return box;
     }
     internal void LoadWorld(Valley v){
         Meter.Clear();
@@ -214,8 +212,9 @@ public partial class Main:Node3D
         Open(t=="sow"?"seeds":t=="build"?"build":t=="hoe"?"garden":t=="water"?"waterplan":"");
         Tool=t;PlanTurn=Fine=0;Moving=0;
     }
-    internal void Tell(string value){Note=value.Replace("Münzen","€");NoteTime=4.3f;}
-    internal bool Act(Result r,bool log=false){V.Say(r.Message,r.Ok&&log);Tell(V.Message);Report(V.Message,!r.Ok,Selected);previousSignal=V.Signals;if(r.Ok){V.FlushNotes();dirty=true;ObserveHof();}return r.Ok;}
+    internal bool NoteFailed;
+    internal void Tell(string value){NoteFailed=false;Note=value.Replace("Münzen","€");NoteTime=4.3f;}
+    internal bool Act(Result r,bool log=false){V.Say(r.Message,r.Ok&&log);Tell(V.Message);NoteFailed=!r.Ok;Report(V.Message,!r.Ok,Selected);previousSignal=V.Signals;if(r.Ok){V.FlushNotes();dirty=true;ObserveHof();}return r.Ok;}
     internal void Focus(Site b){
         if(b.Kind is "pond" or "lake"){
             World.Focus(WorldView.Locate(b),Math.Max(10,b.Width*1.65f));World.Pitch=.87f;
@@ -468,7 +467,12 @@ public partial class Main:Node3D
     public override void _Input(InputEvent e){
         if(leaving||V==null||Testing&&!QaInput)return;
         if(V.Resting){RestInput(e);return;}
-        if(!Photo&&Ui.GuideInput(e))return;
+        if(!Photo&&e is InputEventJoypadButton {Pressed:true} pad&&Ui.PadKey(pad) is Key key&&key!=Key.None){
+            using var command=new InputEventKey{Pressed=true,Keycode=key};
+            if(!Ui.NavigationEvent(command)&&!Ui.GuideInput(command))HandleKey(command);
+            GetViewport().SetInputAsHandled();return;
+        }
+        if(!Photo&&(Ui.NavigationEvent(e)||Ui.GuideInput(e)))return;
         if(TurnInput(e)||PointInput(e)||CameraInput(e))return;
         if(Photo){
             if(e is InputEventKey {Pressed:true,Echo:false} k2&&k2.Keycode is Key.F10 or Key.Escape)SwitchPhoto();
@@ -489,7 +493,7 @@ public partial class Main:Node3D
     void HandleKey(InputEventKey k){
         if(Ui.Editing&&!Field.Visible){if(k.Keycode==Key.Escape){Ui.DismissEdit();GetViewport().SetInputAsHandled();}return;}
         if(Listening&&ShortcutEvent(k))return;
-        if(!MustChoose&&!Field.Visible&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}
+        if(!Field.Visible&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}
         if(Panel is "nature" or "retreat" or "morning" or "route"&&k.Keycode is Key.Space or Key.Key1 or Key.Key2 or Key.Key3)return;
         if(k.Keycode==Key.Escape){
             if(Ui.BackFromMind())return;

@@ -7,7 +7,7 @@ public partial class Main
     void PressObject(Cell cell,float height){
         World.ShelfView(cell);World.Camera(V,0,true);World.Display(V,0,true);
         Vector2 cursor=World.Eye.UnprojectPosition(WorldView.Grid(cell) with{Y=height});
-        Must(!Ui.Covered(cursor)&&ToCell(cursor)==cell,"3D-Ziel "+cell+" statt "+ToCell(cursor));
+        Must(!Ui.Covered(cursor)&&ToCell(cursor)==cell,"3D-Ziel "+cell+" statt "+ToCell(cursor)+" bei "+cursor+" "+Ui.Blocker(cursor));
         QaInput=true;
         foreach(bool down in new[]{true,false})
             _Input(new InputEventMouseButton{Position=cursor,ButtonIndex=MouseButton.Left,Pressed=down});
@@ -40,7 +40,7 @@ public partial class Main
         Hit("Voriges Thema");yield return 0;
         KeyPress(Key.Escape);yield return 0;
         Must(!Ui.Explaining&&!Frozen&&ValleyStore.Encode(V).SequenceEqual(before),"Schließen verändert den Hof");
-        Hit("Möglichkeiten");yield return 0;
+        Hit("Mehr");yield return 0;Hit("Möglichkeiten");yield return 0;
         Hit("Möglichkeit sow");yield return 0;
         Hit("Anleitung öffnen");yield return 0;
         Hit("Werkzeug öffnen");yield return 0;

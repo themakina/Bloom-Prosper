@@ -7,14 +7,19 @@ internal static class Botanical
         Gold=new("f4c457"),Honey=new("e8b94f"),Sage=new("b5cc91"),Ivory=new("f5f1de"),Soft=new("bccdbf"),
         Info=new("78c9d0"),Success=new("83c98b"),Warning=new("e6a654"),Error=new("d97568"),
         Edge=new("b4b581"),Rule=new("839578"),Shade=new("06110dcc");
-    internal const int Radius=19,Inset=12,Gap=8,Stroke=1,Shadow=10,Title=29,BodySize=17,Caption=15,ToolSize=47,SideSize=36;
+    internal const int Radius=19,Inset=12,Gap=8,Stroke=1,Shadow=10,Title=29,BodySize=17,Caption=15,ToolSize=49,SideSize=41;
     internal const float Opacity=.967f,HoverTime=.12f,ClickTime=.085f,EnterTime=.18f,ChangeTime=.15f,UnlockTime=.62f,TipTime=.41f;
     internal const string BodyFont="res://Art/Nunito.ttf",HeadFont="res://Art/Fraunces.ttf";
+    internal static Font Heading()=>new FontVariation{
+        BaseFont=GD.Load<Font>(HeadFont),
+        VariationOpentype=new(){[0x77676874]=466f,[0x6f70737a]=23f,[0x574f4e4b]=0f,[0x534f4654]=8f}
+    };
     internal static float Luma(Color c)=>c.R*.213f+c.G*.715f+c.B*.072f;
     internal static Color Surface(Color c){
         // Paper rows in older tables keep their semantic colour at a lower luminance.
         if(c==Ivory||c==Colors.White)return Pine;
         if(c==Sage||c==Gold||c==Info||c==Success||c==Honey||c==Soft)return c;
+        if(c.R>.78f&&c.G>.55f&&c.B<.60f)return c;
         if(Luma(c)<.74f)return c;
         return c.R>c.G+.04f?new("513a28"):c.G>c.R+.065f?Hover:Deep;
     }
@@ -35,6 +40,11 @@ public partial class Hud
     void BeginBlock(Vector2 origin,float scale=1){
         shift=origin;zoom=scale;firstHit=hits.Count;firstCard=dead.Count;
         DrawSetTransform(shift,0,Vector2.One*zoom);
+    }
+    void ShadeWorld(){
+        var viewport=new Rect2(Vector2.Zero,ScreenSize);
+        dead.Add(viewport);
+        DrawRect(viewport,new Color(Botanical.Shade,.58f));
     }
     void EndBlock(){
         for(int i=firstHit;i<hits.Count;i++)hits[i]=(ScreenRect(hits[i].rect),hits[i].handler,hits[i].label);
@@ -101,7 +111,7 @@ public partial class Hud
         if(over)warm[rr]=amt=StylePrefs.Still?Botanical.HoverTime:Math.Min(Botanical.HoverTime,amt+elapsed);
         bool down=enabled&&(pressLife>0&&rr==lastPress||over&&Input.IsMouseButtonPressed(MouseButton.Left));
         var baseColor=!enabled?Ink:active?sage?Mint:Ochre:flat?new Color(Slate,0):Slate;
-        if(enabled&&amt>0)baseColor=baseColor.Lerp(active?new("ffdb83"):Botanical.Hover,.23f+.77f*amt/Botanical.HoverTime);
+        if(enabled&&amt>0)baseColor=baseColor.Lerp(active?sage?new("ccdfa9"):new("ffdb83"):Botanical.Hover,.23f+.77f*amt/Botanical.HoverTime);
         if(down)baseColor=baseColor.Darkened(.16f);
         if(baseColor.A>0)Box(r.Position.X,r.Position.Y+(down?1:0),r.Size.X,r.Size.Y-(down?2:0),baseColor,radius);
         if(over||down)Frame(r,active?Milk:Edge,radius);

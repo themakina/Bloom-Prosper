@@ -154,14 +154,14 @@ public partial class Main
         phase="Hofübersicht";
         LoadWorld(Valley.Create(263));yield return 0;
         var before=ValleyStore.Encode(V);
-        Hit("Möglichkeiten");yield return 0;
+        Hit("Mehr");yield return 0;Hit("Möglichkeiten");yield return 0;
         Hit("Möglichkeit sow");yield return 0;
         Hit("Ziel sow");yield return 0;
         Must(Panel=="garden"&&Tool=="hoe"&&ValleyStore.Encode(V).SequenceEqual(before),"Einstieg ohne Buchung");
         Use(new(0,0),new(0,0));yield return 0;Hit("Beete anlegen");Drain();ObserveHof();yield return 0;
         Must(News.Any(n=>n.Path=="sow"&&!n.Read),"Saat neu");
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
-        Hit("Schnell inbox");yield return 0;Choose("notice",2);yield return 0;
+        Hit("Mehr");yield return 0;Hit("Schnell inbox");yield return 0;Choose("notice",2);yield return 0;
         Hit("Zur Möglichkeit");yield return 0;Hit("Ziel sow");yield return 0;
         Must(Panel=="seeds"&&News.Single(n=>n.Path=="sow").Read,"Navigation nach Laden");
         Hit("Radieschen");yield return 0;Use(new(0,0),new(0,0));Drain();ObserveHof();yield return 0;
@@ -170,13 +170,13 @@ public partial class Main
             var field=Ui.Widget<LineEdit>(id);
             field.GrabFocus();field.Text=value;field.EmitSignal(LineEdit.SignalName.TextChanged,value);
         }
-        Hit("Schnell find");yield return 0;Type("global","giessen");yield return 0;
+        Hit("Mehr");yield return 0;Hit("Schnell find");yield return 0;Type("global","giessen");yield return 0;
         Hit("Treffer Gezielt gießen");yield return 0;Hit("Ziel water");yield return 0;
         Must(Panel=="waterplan"&&V.S.Water.Total==0,"Gießen ist nur ausgewählt");
-        Hit("Möglichkeiten");yield return 0;
+        Hit("Mehr");yield return 0;Hit("Möglichkeiten");yield return 0;
         Type("journey.find","kühlkette");yield return 0;Hit("Ziel cool");yield return 0;
         Must(Panel=="build"&&Plan=="shed"&&V.F.Money==32&&V.S.Sites.All(t=>t.Kind!="shed"),"Schuppen planen ohne Kapital");
-        Hit("Möglichkeiten");yield return 0;
+        Hit("Mehr");yield return 0;Hit("Möglichkeiten");yield return 0;
         Choose("journey.filter",4);yield return 0;
         Must(Ui.HasAction("Ziel tractor")&&!Ui.HasAction("Ziel garden"),"Studien von Freischaltungen getrennt");
         Hit("Hinweise anpassen");yield return 0;Ui.Widget<CheckButton>("post.Supply").ButtonPressed=false;

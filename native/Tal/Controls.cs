@@ -14,10 +14,14 @@ public partial class Hud
     Theme fieldTheme=null!;
     internal T Widget<T>(string id) where T:Control=>(T)fields[id];
     internal bool Editing=>GetViewport().GuiGetFocusOwner() is LineEdit l&&l.IsVisibleInTree();
-    internal bool FieldAt(Vector2 p)=>fields.Values.Any(f=>f.Visible&&f.GetGlobalRect().HasPoint(p));
+    internal void ProfileField(LineEdit field){
+        field.Theme=fieldTheme;field.AddThemeFontSizeOverride("font_size",22);AddChild(field);
+    }
+    internal bool FieldAt(Vector2 p)=>App.Field.Visible&&App.Field.GetGlobalRect().HasPoint(p)||
+        App.Seed.Visible&&App.Seed.GetGlobalRect().HasPoint(p)||fields.Values.Any(f=>f.Visible&&f.GetGlobalRect().HasPoint(p));
     internal void DismissEdit(){GetViewport().GuiReleaseFocus();}
 
-    internal void OnMenuChanged(){ClearSeats();CloseMind();detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();}
+    internal void OnMenuChanged(){CloseList();watching=0;watchLife=0;ClearSeats();CloseMind();detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();}
     void MakeTheme(){
         fieldTheme=new Theme{DefaultFont=Body,DefaultFontSize=Botanical.BodySize};
         StyleBoxFlat Surface(Color c,int r,int edge=0){
@@ -136,9 +140,10 @@ public partial class Hud
         decimal step=precision??Measures.Step(unit);
         // Keep the familiar tenth-litre buttons. Sliders and typed
         // doses can resolve the smaller fraction without rounding.
-        decimal button=unit==Unit.Litre?.1m:step;
+        decimal button=unit==Unit.Litre?Math.Max(.1m,step):step;
+        decimal Increment()=>Input.IsKeyPressed(Key.Ctrl)?step:Input.IsKeyPressed(Key.Shift)?10*button:button;
         string key=id+".number";
-        string info=tip+"  "+Measures.Show(low,unit)+" – "+Measures.Show(high,unit)+". Komma oder Punkt möglich.";
+        string info=tip+"  "+Measures.Show(low,unit)+" – "+Measures.Show(high,unit)+". Komma oder Punkt möglich. Strg für feine, Umschalt für große Schritte.";
         var editor=Field(key,new(x+width-159,y,93,36),info,()=>{
             var c=new LineEdit{MaxLength=18,Alignment=HorizontalAlignment.Center,SelectAllOnFocus=true};
             c.TextChanged+=txt=>{if(!setting&&live.Contains(key)){edits[key](txt);QueueRedraw();}};
@@ -165,10 +170,10 @@ public partial class Hud
         slider.SetValueNoSignal((double)(value/step));
         if(!editor.HasFocus()&&!InvalidAmount(id))editor.Text=Measures.Entry(value,unit);
         setting=false;
-        Button(x+width-202,y,36,36,"−",()=>Choose(value-button),
-            blocked:(value>low||InvalidAmount(id))?null:"Untergrenze erreicht · "+Measures.Show(low,unit),control:id+".minus");
-        Button(x+width-59,y,36,36,"+",()=>Choose(value+button),
-            blocked:(value<high||InvalidAmount(id))?null:"Obergrenze erreicht · "+Measures.Show(high,unit),control:id+".plus");
+        Button(x+width-202,y,36,36,"−",()=>Choose(value-Increment()),
+            blocked:(value>low||InvalidAmount(id))?null:"Untergrenze erreicht · "+Measures.Show(low,unit),control:id+".minus",advice:info);
+        Button(x+width-59,y,36,36,"+",()=>Choose(value+Increment()),
+            blocked:(value<high||InvalidAmount(id))?null:"Obergrenze erreicht · "+Measures.Show(high,unit),control:id+".plus",advice:info);
         T(Measures.Symbol(unit),x+width-20,y+18,20,17,Ink,true);
         return !InvalidAmount(id);
     }
