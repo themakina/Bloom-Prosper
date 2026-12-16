@@ -16,6 +16,8 @@ public partial class Hud
     static readonly Color Leaf=new("e6eee7");
     // Two columns of nine fit beside the tiers of the chosen track.
     const int TracksPerPage=18,ShowTab=4;
+    // The longest name of a track fits beside its count of tiers at this size.
+    const int TrackNameWidth=152,TrackNameSize=15;
 
     void ResetChronicle(){
         chronicleTab=honourChoice=honourPage=chroniclePage=chronicleYear=yearPage=chronicleShown=showChoice=sealPage=0;chronicleQuery="";
@@ -88,7 +90,7 @@ public partial class Hud
         T("NÄCHSTES ZIEL",178,562,302,15,Ochre);
         if(tracks.Where(t=>t.Next!=null).MaxBy(t=>t.Progress) is {Next:{} next} goal){
             T(next.Title,178,593,302,19,Milk,false,true);
-            T($"{goal.Track.Name}   ·   {goal.Track.Ratio(goal.Value,next.Need)}",178,621,302,15,Sub);
+            T(goal.Track.Aim(goal.Value,next.Need),178,621,302,15,Sub);
             Meter(178,641,302,goal.Progress,Mint,true);
         }else T("Alle Auszeichnungen eingetragen",178,593,302,18,Milk,false,true);
         Hint("Ansehen bringt kein Geld und stellt keine Aufgaben.",178,678,300,Sub,15,20);
@@ -103,6 +105,25 @@ public partial class Hud
         }
     }
 
+    // Every name, title and text of the catalogue at its place on the board and in the left
+    // column, measured with the fonts of the page at their set size. Returns the first text
+    // that would have to be shrunk or cut, with the track or tier it belongs to.
+    internal string HonourMisfit(){
+        string found="";
+        void Fit(string owner,string text,int width,int size,bool serif=false){
+            if(found==""&&(serif?display:Body).GetStringSize(text,fontSize:size).X>width)found=$"{owner} · {text}";
+        }
+        foreach(var t in HonourBook.Tracks){
+            var tiers=HonourBook.ByTrack[t.Key];
+            Fit(t.Key,t.Name,TrackNameWidth,TrackNameSize,true);Fit(t.Key,t.Name.ToUpperInvariant(),250,15);Fit(t.Key,t.Show(tiers[^1].Need),392,27,true);
+            foreach(var def in tiers){
+                Fit(def.Id,def.Title,280,17,true);Fit(def.Id,def.Title,302,19,true);Fit(def.Id,def.Text,358,14);
+                Fit(def.Id,$"Tag 9999   ·   Beleg {t.Show(def.Need)}",358,14);Fit(def.Id,$"Offen   ·   {t.Ratio(def.Need,def.Need)}",358,14);
+                Fit(def.Id,$"Nächste Stufe   ·   {t.Ratio(def.Need,def.Need)}",392,15);Fit(def.Id,t.Aim(def.Need,def.Need),302,15);Fit(def.Id,t.Aim(0,def.Need),302,15);
+            }
+        }
+        return found;
+    }
     void HonourBoard(IReadOnlyList<TrackState> tracks,Chronicle book){
         honourChoice=Math.Clamp(honourChoice,0,tracks.Count-1);
         honourPage=Math.Clamp(honourPage,0,(tracks.Count-1)/TracksPerPage);
@@ -115,8 +136,8 @@ public partial class Hud
             var bounds=new Rect2(x,y,216,50);
             Box(x,y,216,50,active?Pine:Hot(bounds)?Mint:Leaf,11);
             if(active)Frame(bounds,Ochre,11,2);
-            T(t.Track.Name,x+13,y+17,138,16,active?Milk:Ink,false,true);
-            T($"{t.Earned} / {t.Tiers.Length}",x+150,y+17,54,15,active?Ochre:Green,false,false,true);
+            T(t.Track.Name,x+13,y+17,TrackNameWidth,TrackNameSize,active?Milk:Ink,false,true);
+            T($"{t.Earned} / {t.Tiers.Length}",x+168,y+17,36,15,active?Ochre:Green,false,false,true);
             Meter(x+13,y+34,190,t.Progress,t.Next==null?Ochre:active?Mint:Green,active);
             hits.Add((bounds,()=>honourChoice=pos,"Wertung "+t.Track.Key));
         }
@@ -161,7 +182,7 @@ public partial class Hud
             Box(546,y,894,62,Leaf,12);
             T($"Tag {line.Day}",568,y+21,96,17,Ink,false,true);
             T($"Jahr {line.Year}",568,y+44,96,14,Fade);
-            Sign(line.Kind switch{"Auszeichnung" or "Dorfschau"=>"star","Jahresseite"=>"book","Rekord"=>"grade",_=>"home"},690,y+31,25,line.Kind=="Dorfschau"?Ochre:Green);
+            Sign(line.Kind switch{"Auszeichnung" or "Dorfschau"=>"star","Jahresseite"=>"book","Rekord"=>"grade","Hofsorte"=>"sow",_=>"home"},690,y+31,25,line.Kind=="Dorfschau"?Ochre:Green);
             T(line.Title,718,y+21,470,17,Ink,false,true);
             T(line.Text,718,y+44,702,14,Fade);
             T(line.Points>0?$"{line.Kind}   ·   +{line.Points} Ansehen":line.Kind,1196,y+21,224,14,Green,false,false,true);
@@ -253,8 +274,9 @@ public partial class Hud
         T($"Güte {Valley.Content.Quality[score.Grade]} ({score.Quality}) · Frische {score.Fresh} % ({score.Freshness})",1060,y+40,244,13,Fade);
         if(counted)T(MedalText(score),1312,y+40,106,14,MedalTone(score.Medal),false,false,true);
     }
-    static string ShowBonus(ShowScore score)=>(score.Season?$"Saisonware ({ShowScore.SeasonBonus})":"außer Saison (0)")+" · "+
-        (score.Named?$"benannte Sorte ({ShowScore.NameBonus})":"ohne Sorte (0)");
+    // A farm variety of the own breeding book is named as such, any other named variety by its kind.
+    static string ShowBonus(ShowScore score,bool farm=false)=>(score.Season?$"Saisonware ({ShowScore.SeasonBonus})":"außer Saison (0)")+" · "+
+        (score.Named?$"{(farm?"Hofsorte":"benannte Sorte")} ({ShowScore.NameBonus})":"ohne Sorte (0)");
     // The village show: classes on the left, the chosen class with its best lots on the
     // right. Only the button books anything, and only on the day of the show.
     void ShowBoard(){
@@ -291,8 +313,8 @@ public partial class Hud
             hits.Add((bounds,()=>showChoice=pos,"Schauklasse "+c.Key));
         }
         Box(546,660,440,81,Leaf,12);
-        T("Güte B 25, A 40, Premium 55 Punkte",562,681,408,14,Ink);
-        T("Frische bis 30   ·   Saisonware 10   ·   benannte Sorte 5",562,703,408,14,Ink);
+        T("Güte B 25, A 40, Premium 55   ·   Frische bis 30",562,681,408,14,Ink);
+        T("Saisonware 10   ·   benannte Sorte oder Hofsorte 5",562,703,408,14,Ink);
         T("Bronze ab 55 Punkten   ·   Silber ab 70   ·   Gold ab 85",562,725,408,14,Green);
 
         var chosen=classes[showChoice];
@@ -302,7 +324,7 @@ public partial class Hud
         if(V.EnteredToday(chosen.Key) is {} done){
             var score=V.ShowScoreOf(done);
             ShowCard(292,done.Item,score,true);
-            T(ShowBonus(score),1060,348,358,13,Fade);
+            T(ShowBonus(score,done.Line!=0),1060,348,358,13,Fade);
             T(score.Medal>0?$"Eingereicht   ·   Schausiegel ab morgen bis Tag {done.Day+4*F.Options.Length}":"Eingereicht   ·   ohne Medaille kein Schausiegel",1024,371,394,14,Green);
             Hint("In dieser Klasse ist heute eingereicht. Jede Klasse nimmt je Schau ein Stück an.",1002,418,438,Fade,15,21);
         }else{
@@ -314,7 +336,7 @@ public partial class Hud
                 ShowCard(y,lot.K,pick.Score,pick.Ready);
                 if(!pick.Ready)Hint(pick.Blocked,1060,y+59,358,Rust,13,15);
                 else{
-                    T(ShowBonus(pick.Score),1060,y+56,244,13,Fade);
+                    T(ShowBonus(pick.Score,V.ShowLine(lot)!=0),1060,y+56,244,13,Fade);
                     if(today){
                         T($"Charge #{lot.Id}   ·   ein Stück von {lot.N}",1024,y+79,270,14,Fade);
                         Button(1312,y+58,106,30,"Einreichen",()=>App.Act(V.EnterShow(chosen.Key,lot.Id),true),true,size:15,control:"Einreichen "+lot.K,

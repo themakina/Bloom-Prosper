@@ -84,7 +84,8 @@ public sealed partial class Valley
         S.Chronicle?.Honours.Count??0,S.Chronicle?.Years.Count??0,S.Chronicle?.Shows?.Count??0);
     public void BeginObserving(){
         // An older farm receives its chronicle before the first comparison and therefore starts quietly.
-        _=Annals;
+        // The same holds for tiers that a newer catalogue adds to a farm with a chronicle.
+        AdoptCatalogue();
         previousAccess=MilestoneState();
         observed=(F.Day,Revision,Signals,S.Sites.Count,S.Shifts);
     }
