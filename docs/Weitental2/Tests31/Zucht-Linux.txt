@@ -1,5 +1,5 @@
 Bloom & Prosper 0.2.0.31 · 16.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode 7408b4857b1a7a73d41fd7b9c9482d8883eb9d22f76d8499695234cf5abae766
+Spielcode 54539b008fb47993e9f00d65e7baf8b34f749173b3da7a6e52dd2f15f4487905
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll
 dotnet build native/Tal -m:1 -v:q
@@ -55,7 +55,7 @@ OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saa
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
 OK Gartenroute · vier Beete · 62.04 m / 96.10 min → 29.66 m / 52.90 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.61 ms
+OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.48 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen
 OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde
@@ -79,9 +79,9 @@ OK BLOOM VALIDATION · Freigabegrenze, Regelwechsel, fremder Hof, Abbruch, Duble
 OK MODULREGISTER · 54 Bereiche, 45 Systeme, 37 Adapter, Ereignissperre, Intervall und Leserechte
 OK PFLEGEPLAN · 3 Wege · 15.7 m · 9.60 l · drei Beete, Aufträge, Laden und Verbrauch
 OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
-OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 2 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 10 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 104 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 3 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 8 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 95 ms · 8 Einträge je Vorauswahl
 OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
 OK TAGESNACHFRAGE · Erdbeere · Gebote 89.00 → 94.22 € · Standgrenze, Verkauf nach Laden, eine Modellrevision im laufenden Tag, Rückfall, Abschaltung und 2 defekte Zustände
 OK NACHBARBETRIEBE · 9 Lieferungen in 24 Tagen · Hof Lindenau · Möhre 19.90 → 17.99 € · Wetter und Anfragen unverändert, Laden, Ankündigung, Modellrevision, höchstens ein Ruhetag je Lieferung, Ruhe und 4 defekte Zustände
@@ -351,7 +351,7 @@ OK TIEFENPUFFER · aktive Bildgröße, Glättung und Rückkehr zur nativen Aufl�
 OK GARTENTERRASSE · 12 Varianten, Fußabdruck, Zugang, Materialteilung, Abbau, Bauen, Preis und Ladeprobe
 OK GRAFIK · 6 Profile · 30 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON
 OK TONREGLER · Gesamt, Musik, Umgebung, Arbeit und Hinweise, Hörbeispiel je Gruppe, Musik- und Tonschalter, Standardwerte, Auswahl gespeichert und begrenzt, Hofsuche, Hof unverändert
-OK KLANGKULISSE · Sommernacht am Teich, Abstand, Regen am Gewächshaus und in der Regentonne, Bienen, 42 Rufe von 9 Vogelarten im Morgenchor gegen 3 am verschneiten Wintermittag, Donner nur im Gewitter, Pause und Stummschaltung
+OK KLANGKULISSE · Sommernacht am Teich, Abstand, Regen am Gewächshaus und in der Regentonne, Bienen, 42 Rufe von 9 Vogelarten im Morgenchor gegen 3 am verschneiten Wintermittag, Donner nur im Gewitter, Pause und Stummschaltung, tiefer und hoher Ton eines Ortes am Mischpult gemessen (0.0 und 0.0 dB zum Soll)
 OK ARBEITSTON · 2 Sensenschwünge beim Mähen, Münze bei Einnahme, vier Hinweistöne, Ton je Meldungsart
 OK SAISONMUSIK · „Erstes Grün“ am Frühlingstag und „Nebel am Teich“ am Herbstabend im Nebel erzeugt und abgespielt, Pause bei Fenster im Hintergrund, keine Musik bei ausgeschaltetem Schalter
 OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg
