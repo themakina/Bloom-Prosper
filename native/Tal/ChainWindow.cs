@@ -51,6 +51,18 @@ public partial class Hud
         return lines;
     }
 
+    // Sechzehn Zeilen teilen sich Wert, Ursache und Rat. Der Wert steht bis zu sechs Zeilen lang
+    // ungekürzt, der Rat bis zu fünf, die Ursache erhält den Rest.
+    (int Value,int Cause,int Advice) ChainLines(ChainLink link){
+        int value=Math.Min(6,WrappedLines(link.Value,353,16)),advice=Math.Min(5,WrappedLines(link.Advice,353,16));
+        return (value,16-value-advice,advice);
+    }
+    // Wahr, wenn kein Abschnitt des Glieds gekürzt wird.
+    internal bool ChainFits(ChainLink link){
+        var room=ChainLines(link);
+        return WrappedLines(link.Value,353,16)<=room.Value&&WrappedLines(link.Cause,353,16)<=room.Cause&&WrappedLines(link.Advice,353,16)<=room.Advice;
+    }
+
     (string Label,Action Run)? ChainAction(ChainLink link)=>link.Action switch{
         "paper"=>("Talbote lesen",()=>App.Open("paper")),
         "build_pump"=>("Regenstation planen",()=>Launch("pump")),
@@ -111,9 +123,10 @@ public partial class Hud
             Paragraph(text,1062,line,353,color,most,16,21);
             line+=21*Math.Min(most,WrappedLines(text,353,16));
         }
-        Section(null,focus.Value,Milk,4);
-        Section("WARUM",focus.Cause,Sub,7);
-        Section("WAS DU TUN KANNST",focus.Advice,Sub,5);
+        var (valueLines,causeLines,adviceLines)=ChainLines(focus);
+        Section(null,focus.Value,Milk,valueLines);
+        Section("WARUM",focus.Cause,Sub,causeLines);
+        Section("WAS DU TUN KANNST",focus.Advice,Sub,adviceLines);
         if(ChainAction(focus) is {} go)Button(1062,741,353,44,go.Label+"   ›",go.Run,true,size:17,control:"Kette handeln");
 
         // Eingreifen: Wasser liefern lassen und die Stärke der Folgen wählen.

@@ -271,6 +271,16 @@ public static class ChainTests
         Check(weak.K=="tomato"&&full.K=="tomato"&&full.N==2&&weak.N==1&&weak.Q==Math.Max(0,full.Q-1)&&
             a.S.Dry.Lost==lost+1&&a.History(Bed(a,thirsty))?.Thirst is null or 0,$"Ernte nach Trockenstress {weak.N}/{full.N} Stück, Güte {weak.Q}/{full.Q}");
         Reload(a);
+        // Das letzte Glied nennt neben dem Vertrauen die Stufe aus dem Kundenbuch der Hofchronik.
+        string ties=a.DroughtChain().Links[^1].Value,loose=b.DroughtChain().Links[^1].Value;
+        foreach(int id in new[]{2,3,4,5}){
+            int tier=a.PatronOf(id)?.Tier(a.F.Day)??0,other=b.PatronOf(id)?.Tier(b.F.Day)??0;
+            string name=a.Buyers.First(x=>x.Id==id).Name;
+            Check(ties.Contains(name+" "+Valley.TrustName(a.Trust(id)),StringComparison.Ordinal)&&
+                (tier==0||ties.Contains($"{Patron.Names[tier]} +{a.Loyalty(id)} %",StringComparison.Ordinal))&&
+                (other==0||loose.Contains($"{name} {Patron.Names[other]} +{b.Loyalty(id)} %",StringComparison.Ordinal)),$"Beziehung {name} · {ties} · {loose}");
+        }
+        Check(loose.StartsWith("Vertrauen ohne Wirkung",StringComparison.Ordinal),"Vergleichshof ohne Vertrauen");
         Console.WriteLine($"OK WIRKUNGSKETTE · 12 Glieder in Reihenfolge · 12 trockene Tage, Dürre und Erholung · Brunnen bis {72*Math.Max(30,100-(100-a.DryHistory[0].Low)*3/4)/100} l · "+
             $"{paid.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture)} € Wasserlieferung · Angebot bis −{a.DryHistory[0].Shortage} % · Tomate {weak.N} statt {full.N} Stück, Güte {Valley.Content.Quality[weak.Q]} statt {Valley.Content.Quality[full.Q]} · Vertrauen {string.Join("/",trust)} · Vergleichshof ohne Regel unverändert");
     }
