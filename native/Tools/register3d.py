@@ -37,14 +37,22 @@ EVIDENCE.update(Chronikkern='Hofchronik im Linux-Kern',Chronikspiel='Linux-Clien
 LOG.update(Einstiegkern='Einstieg-Linux',Einstiegspiel='Einstieg-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
 EVIDENCE.update(Einstiegkern='Erster Verkauf im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
-# Direct actions at objects: catalogue in the core, world menu, markers and the break in the client.
-LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
-PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
-EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
 # Cause-effect chain drought: the complete core and client runs share their own Linux log.
 LOG.update(Kettenkern='Wirkungskette-Linux',Kettenspiel='Wirkungskette-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
 EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# Music and soundscape: the full core run and the full client run share their own Linux log.
+LOG.update(Klangkern='Klang-Linux',Klangspiel='Klang-Linux')
+PROBE_TYPES.update(Klangkern='Kern',Klangspiel='Spiel')
+EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux-Client ohne Bild- und Tonausgabe')
+# Direct actions at objects: catalogue in the core, world menu, markers and the break in the client.
+LOG.update(Griffkern='Handgriffe-Linux',Griffspiel='Handgriffe-Linux')
+PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
+EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
+# Bloom Intelligence with eight modules: the core run and the client run share their own Linux log.
+LOG.update(KIkern='KI-Linux',KIspiel='KI-Linux')
+PROBE_TYPES.update(KIkern='Kern',KIspiel='Spiel')
+EVIDENCE.update(KIkern='Bloom Intelligence im Linux-Kern',KIspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):

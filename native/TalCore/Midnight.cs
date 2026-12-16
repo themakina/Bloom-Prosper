@@ -48,6 +48,7 @@ public sealed partial class Valley
             "feed"=>F.Find(j.Id) is not {Ready:false,Feed:false},
             "weed"=>F.Find(j.Id) is not {Weed:true},
             "harvest"=>F.Find(j.Id) is not {Ready:true},
+            "cross"=>F.Find(j.Id) is not {} flower||!CanCross(flower,j.Mate).Ok,
             "roots"=>Fruit(j.Id) is not {Moisture:<4},
             "pick"=>Fruit(j.Id) is not {Fruit:>0},
             "cook" or "jar"=>!ValidKitchen(j),

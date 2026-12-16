@@ -27,7 +27,11 @@
 032 031 035 101|Client|native/Tal|Crops PlantForms
 103|Client|native/Tal|Daylight WeatherView WindField PlantSignals LivingAir
 013|Client|native/Tal|EarthPanel
-104|Client|native/Tal|FarmAudio
+104|Client|native/Tal|FarmAudio FarmAmbience FarmMusic SoundWindow
+104|Clienttest|native/Tal|SoundChecks
+104|Kern|native/TalCore|Soundscape Klang/Synth Klang/Songbook Klang/Foley
+104|Kerntest|native/TalTests|SoundTests
+104|Labor|native/Tools|Klangprobe/Program.cs
 071|Client|native/Tal|FarmReviewWindow
 056|Client|native/Tal|FarmWindow RestWindow
 138|Client|native/Tal|FieldGuide
@@ -196,13 +200,21 @@
 035 032 101|Client|native/Tal|LeafSurface LeafGeometry PlantDisplay
 082 080 084|Kern|native/TalCore|BloomFramework
 083 080|Kern|native/TalCore|BloomMemory
+080 086 065|Kern|native/TalCore|DemandPulse NeighbourFarms
+064 080|Kern|native/TalCore|DispatchPlanner
+103 032|Kern|native/TalCore|SiteOutlook
+083 085 058|Kern|native/TalCore|DecisionMemory Reconciliation
+091 032|Kern|native/TalCore|PlantTriage SituationAdvice
 081 084|Kern|native/TalCore|LocalReasoning ModelAdvice
 085 065|Kern|native/TalCore|NeighbourBid
 080 032 022|Kern|native/TalCore|FieldAdvisor CarePlanner LivingWorld
 081 132|Client|native/Tal|DeviceWindow IntelligenceWindow
 085 065 080|Client|native/Tal|TalkWindow DayPlanner
+080 083 086|Client|native/Tal|ValleyPulse
 085 132|Clienttest|native/Tal|MindChecks
+080 083 091|Clienttest|native/Tal|MindDeskChecks
 082 080 081 083 084 085|Kerntest|native/TalTests|IntelligenceTests ReasoningTests WorldMindTests
+080 081 083 086 091|Kerntest|native/TalTests|WorldDecisionTests RealModelTests
 101|Kerntest|native/TalTests|ShowGarden
 032 042 080 134|Client|native/Tal|PlantCounsel
 032 042 080 134|Kern|native/TalCore|PlantConsult

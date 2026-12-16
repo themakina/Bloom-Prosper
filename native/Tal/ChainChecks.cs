@@ -16,9 +16,8 @@ public partial class Main
 
         // Ruhige Lage: Hofbuch, zwölf Glieder, Hilfe. Lesen legt kein Hauptbuch an.
         Open("ledger");yield return 0;yield return 0;
-        Must(new[]{"Zeitvergleich","Heute Nacht","Hofkasse","Beetvergleich","Dorfhandel","Der Talbote","Wirkungskette"}.All(Ui.HasAction),"Hofbuch mit Wirkungskette");
+        Must(new[]{"Zeitvergleich","Heute Nacht","Hofkasse","Beetvergleich","Dorfhandel","Der Talbote","Hofchronik","Wirkungskette"}.All(Ui.HasAction),"Hofbuch mit Wirkungskette");
         Ui.AuditPremium();
-        Shot("kette-hofbuch");
         Hit("Wirkungskette");yield return 0;
         Must(Panel=="ledger"&&Frozen&&Ui.ChainFocus=="weather"&&Enumerable.Range(1,12).All(i=>Ui.HasAction("Glied "+i))&&
             Ui.HasAction("Kette handeln")&&!Ui.HasAction("Wasser liefern")&&!Ui.HasAction("Lieferung mehr"),"Ruhige Kette im Hofbuch");
@@ -104,12 +103,17 @@ public partial class Main
         var one=V.WaterOffer(1);
         decimal money=V.F.Money,well=V.S.Water.Well;
         Hit("Wasser liefern");yield return 0;
+        Hit("Lieferung abbrechen");yield return 0;
+        Must(V.F.Money==money&&V.S.Water.Well==well&&Ui.ChainLitres==1,"Abbruch führt ohne Buchung zur Kette zurück");
+        Hit("Wasser liefern");yield return 0;
+        Hit("Lieferung bestätigen");yield return 0;
         Must(V.F.Money==money-one.Cost&&V.S.Water.Well==well+1&&V.F.Log.Expense["Wasserlieferung"]==one.Cost&&V.WaterPaid==one.Cost&&
             V.WaterOffer(1).Room==room-1,"Ein Liter geliefert und gebucht");
         while(Ui.HasAction("Lieferung mehr")){Hit("Lieferung mehr");yield return 0;}
         Must(Ui.ChainLitres==room-1,"Obergrenze ist die heutige Fehlmenge");
         var rest=V.WaterOffer(room-1);
         Hit("Wasser liefern");yield return 0;
+        Hit("Lieferung bestätigen");yield return 0;
         Must(V.F.Money==money-one.Cost-rest.Cost&&V.S.Water.Well==well+room&&V.WaterOffer(1).Room==0&&
             !Ui.HasAction("Wasser liefern")&&!Ui.HasAction("Lieferung mehr"),"Restmenge und Tagesgrenze");
         regions+=Ui.AuditPremium();
