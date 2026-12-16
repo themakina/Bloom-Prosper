@@ -25,7 +25,8 @@ public partial class Main
         int controls=Ui.AuditPremium();
         Must(Ui.HasAction("Zeitvergleich")&&Ui.HasAction("Heute Nacht")&&Ui.HasAction("Hofkasse"),"Hofbuch behält seine Ansichten");
         Hit("Hofchronik");yield return 0;
-        Must(Panel=="ledger"&&Frozen&&Ui.ChronicleView is {Tab:0,Track:"ernte"}&&HonourBook.Tracks.All(t=>Ui.HasAction("Wertung "+t.Key)),"18 Wertungen");
+        Must(Panel=="ledger"&&Frozen&&Ui.ChronicleView is {Tab:0,Track:"ernte"}&&HonourBook.Tracks.Take(18).All(t=>Ui.HasAction("Wertung "+t.Key))&&
+            Ui.HasAction("Wertungen weiter"),"18 Wertungen auf der ersten Seite");
         controls+=Ui.AuditPremium();
         Hit("Wertung land");yield return 0;
         Must(Ui.ChronicleView.Track=="land","Wertung auswählen");controls+=Ui.AuditPremium();
@@ -57,7 +58,7 @@ public partial class Main
         Must(Panel=="ledger"&&Ui.ChronicleView.Tab==3,"Hofsuche führt zu den Stammkunden");
         Open("");yield return 0;
         Must(V.Standing() is {Points:0,Honours:0}&&ValleyStore.Encode(V).SequenceEqual(untouched),"Lesen ändert den Hof nicht");
-        GD.Print("OK HOFCHRONIK FENSTER · Hofbuch, Hofrat, Hofsuche, Kontexthilfe und Haushalte führen hinein · 4 Abschnitte, 18 Wertungen, Suche und Jahresfilter · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");
+        GD.Print("OK HOFCHRONIK FENSTER · Hofbuch, Hofrat, Hofsuche, Kontexthilfe und Haushalte führen hinein · 4 Abschnitte, 18 Wertungen auf der ersten Seite, Suche und Jahresfilter · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");
 
         // First harvest: the entry arrives as a card and the card opens its track.
         var at=new Cell(0,0);
@@ -117,7 +118,10 @@ public partial class Main
         LoadWorld(Example());Open("");yield return 0;
         Must(V.Annals is {Since:74,Years.Count:1}&&V.Standing().Points>0&&!News.Any(n=>n.Kind==BulletinKind.Honour),"Stiller Nachtrag im Schaugarten");
         Open("ledger");yield return 0;Hit("Hofchronik");yield return 0;Ui.AuditPremium();
-        foreach(var t in HonourBook.Tracks){Hit("Wertung "+t.Key);yield return 0;Ui.AuditPremium();}
+        for(int i=0;i<HonourBook.Tracks.Count;i++){
+            if(i>0&&i%18==0){Hit("Wertungen weiter");yield return 0;}
+            Hit("Wertung "+HonourBook.Tracks[i].Key);yield return 0;Ui.AuditPremium();
+        }
         Section("Chronik",1);yield return 0;
         Must(Ui.ChronicleView.Lines>7&&Ui.Widget<OptionButton>("chronicle.year").ItemCount==3,"Mehrseitige Chronik");
         Ui.AuditPremium();

@@ -24,7 +24,7 @@ public sealed partial class Valley
         var result = PlanLine(kind, cells, dir, pavers, out var added, out decimal price, out var checkedMap);
         if (!result.Ok) return result;
         decimal previous = F.Log.Expense.GetValueOrDefault(ConstructionAccount);
-        Pay(ConstructionAccount, price);
+        Pay(ConstructionAccount, price, kind, added.Length);
         S.Sites.AddRange(added);
         F.Next += added.Length;
         Rebuild(checkedMap);
@@ -131,6 +131,7 @@ public sealed partial class Valley
         if (r.PreviousExpense == 0) F.Log.Expense.Remove(ConstructionAccount);
         else F.Log.Expense[ConstructionAccount] = r.PreviousExpense;
         F.Money += r.Price;
+        UnbuildLine(r.Price);
         Rebuild();
         return Yes($"Strecke zurückgenommen   ·   {Euro.Show(r.Price)} erstattet");
     }

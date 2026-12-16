@@ -404,7 +404,7 @@ public sealed partial class Valley
         if(j.Tool=="deliver"){
             int n=LoadUnits(w);w.Load=null;
             result=Yes($"{w.Name} hat {n} Stück am Haus eingelagert.");
-        }else result=Complete(a,j);
+        }else result=CostedStep(a,j);
         if(result.Ok&&crossed)AddNotice($"{w.Name} hat das bestäubte Beet {j.Id} frisch geerntet. Die Kreuzung ist verworfen.",BulletinKind.Farm,j.Id,"crew");
         // The farm keeps the experience. The owner's own strength is not spent by employees.
         F.Health=health;

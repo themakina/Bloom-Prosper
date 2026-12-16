@@ -67,7 +67,11 @@ public static class HonourBook
         new("glas","Einkochküche","Gläser","Glas"),
         new("saat","Eigenes Saatgut","Portionen","Portion"),
         new("tilgung","Kredit getilgt","€",Money:true),
-        new("ausbau","Hofausbau","Anlagen","Anlage",Limit:9)
+        new("ausbau","Hofausbau","Anlagen","Anlage",Limit:9),
+        new("schau","Dorfschau","Medaillen","Medaille"),
+        new("gold","Goldmedaillen","Goldmedaillen","Goldmedaille"),
+        new("klassen","Klassen mit Gold","Klassen","Klasse"),
+        new("siegel","Schausiegel","Erzeugnisse","Erzeugnis",Limit:ShowBook.SealLimit)
     ];
     public static readonly IReadOnlyList<HonourDef> All=Read();
     public static readonly IReadOnlyDictionary<string,HonourDef> ById=All.ToDictionary(h=>h.Id);
@@ -116,10 +120,14 @@ public sealed class Chronicle
     public List<YearPage> Years=[];
     public Dictionary<string,Mark> Records=[];
     public Dictionary<int,Patron> Patrons=[];
+    // Every piece judged at a village show, in the order of entry. Absent until the first
+    // entry, so that a save without shows keeps the exact fields it was written with.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<ShowEntry>? Shows;
+    [JsonIgnore] internal IReadOnlyList<ShowEntry> Judged=>Shows??(IReadOnlyList<ShowEntry>)Array.Empty<ShowEntry>();
 
     public static readonly IReadOnlyDictionary<string,string> RecordNames=new Dictionary<string,string>{
         ["gewinn"]="Bestes Tagesergebnis",["ernte"]="Größte Tagesernte",["absatz"]="Stärkster Verkaufstag",
-        ["kasse"]="Höchster Kassenstand",["verkauf"]="Größte Übergabe",["jahr"]="Bestes Hofjahr"};
+        ["kasse"]="Höchster Kassenstand",["verkauf"]="Größte Übergabe",["jahr"]="Bestes Hofjahr",["schau"]="Beste Dorfschau"};
     static readonly string[] daily=["gewinn","ernte","absatz","kasse"];
     static decimal Daily(string key,Report r)=>key switch{
         "gewinn"=>r.Profit,"ernte"=>r.Log.Harvest.Values.Sum(),"absatz"=>r.Log.Sales.Values.Sum(),_=>r.Money};
@@ -147,6 +155,10 @@ public sealed class Chronicle
             "saat"=>s.Diary?.OwnSeeds.Values.Sum()??0,
             "tilgung"=>s.Finance?.Repaid??0,
             "ausbau"=>s.Sites.Where(b=>b.Owner==0&&Facility(b.Kind)).Select(b=>b.Kind).Distinct().Count(),
+            "schau"=>ShowBook.Count(s.Chronicle,1),
+            "gold"=>ShowBook.Count(s.Chronicle,3),
+            "klassen"=>ShowBook.GoldClasses(s.Chronicle),
+            "siegel"=>Math.Min(ShowBook.SealLimit,ShowBook.Seals(s.Chronicle,f.Day,f.Options.Length).Count()),
             _=>throw new InvalidDataException("Unbekannte Wertung "+track)
         };
     }
@@ -248,6 +260,8 @@ public sealed class Chronicle
         if(c.Since<1||c.Since>f.Day||c.Honours==null||c.Years==null||c.Records==null||c.Patrons==null||
             c.Honours.Count>HonourBook.All.Count||c.Jars<0||c.Jars>(long)f.Day*f.Next||
             prime<0||prime>f.Collection.Values.Sum(n=>(long)n))return false;
+        // Before the distinctions, which count medals from these entries.
+        if(!ShowBook.Valid(s,c))return false;
         Dictionary<string,int> tiers=[];
         int previous=c.Since;
         foreach(var h in c.Honours){
@@ -269,9 +283,11 @@ public sealed class Chronicle
         }
         for(int year=YearOf(f,c.Since);year<f.Year;year++)if(c.Years.All(y=>y.Year!=year))return false;
         foreach(var (key,m) in c.Records){
-            if(m==null||!RecordNames.ContainsKey(key)||m.Value<=0||m.Value!=Euro.Round(m.Value)||m.Day<1||m.Day>(key=="verkauf"?f.Day:f.Day-1))return false;
+            if(m==null||!RecordNames.ContainsKey(key)||m.Value<=0||m.Value!=Euro.Round(m.Value)||m.Day<1||m.Day>(key is "verkauf" or "schau"?f.Day:f.Day-1))return false;
             if(key=="verkauf"){
                 if(s.Flow==null||m.Value>s.Flow.Turnover)return false;
+            }else if(key=="schau"){
+                // Compared with the entries of the shows below.
             }else if(key=="jahr"){
                 if(m.Day%span!=0||c.Years.Find(y=>y.Year==m.Day/span) is not {} page||page.Result!=m.Value||
                     c.Years.Any(y=>y.Result>m.Value))return false;
@@ -341,6 +357,7 @@ public sealed partial class Valley
         "absatz"=>$"{m.Value:0} Stück an einem Tag verkauft.",
         "kasse"=>$"{Euro.Show(m.Value)} am Abend in der Hofkasse.",
         "verkauf"=>$"{Euro.Show(m.Value)} bei einer einzelnen Übergabe.",
+        "schau"=>$"{m.Value:0} Punkte bei einer Dorfschau.",
         _=>$"{Euro.Show(m.Value,true)} Jahresergebnis."
     };
     // Every permanent entry of the farm history, newest first. The search reaches all years.
@@ -357,6 +374,12 @@ public sealed partial class Valley
         foreach(var h in book.Honours){
             var def=HonourBook.ById[h.Id];
             lines.Add(new(h.Day,Year(h.Day),"Auszeichnung",def.Title,$"{def.Text} Beleg · {def.Track.Proof(h.Proof)}.",def.Points));
+        }
+        foreach(var e in book.Judged){
+            var score=ShowScoreOf(e);
+            string name=Content.Goods[e.Item].Name;
+            lines.Add(new(e.Day,Year(e.Day),"Dorfschau",(score.Medal==0?$"Teilnahme mit {name}":$"{ShowBook.Medals[score.Medal]} für {name}")+$" · {score.Total} Punkte",
+                $"{ShowName(e.Day)} · {ShowBrief(score)} · Charge #{e.Lot}.",0));
         }
         var tokens=DiscoverySearch.Prepare(query);
         return lines.Select((line,index)=>(line,index))
