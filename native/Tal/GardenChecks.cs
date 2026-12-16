@@ -841,6 +841,17 @@ public partial class Main
             "Spiegelkarte nach Profilwechsel erneuern");
         Graphics.Select((int)VisualSettings.Key.Reflections,reflections);
         World.ApplyVisuals(Graphics);
+        var windows=World.FindChildren("Fensterschein","Light3D",true,false);
+        bool gl=RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility";
+        Must(windows.Count>0&&windows.All(node=>gl?node is OmniLight3D:node is SpotLight3D),"Lichttyp am Fenster");
+        World.Focus(WorldView.Locate(V.Market),24);
+        V.F.Minutes=22*60+6;V.F.Weather="sun";World.Camera(V,0,true);
+        World.Display(V,.1f,false);yield return 0;
+        Must(World.ThresholdLit(0)==(Graphics[VisualSettings.Key.Lighting]>0),"Fensterschein am Abend");
+        V.F.Minutes=12*60;
+        World.Display(V,.1f,false);yield return 0;
+        Must(windows.All(node=>!((Light3D)node).Visible),"Fensterlicht am Mittag aus");
+        GD.Print("OK FENSTERSCHEIN · Dorf bei Nacht, Lichttyp und Ausschalten am Tag");
         GD.Print("OK SPIEGELPROFIL · Mittel ohne Geländekopie, Hoch mit lokaler Karte, Rückkehr mit unveränderter Dachhöhe");
         GD.Print($"OK SPIEGELBILD · Hütte bis {roof:F2} m in Glas und Wasser, dieselbe Karte in sechs Ansichten");
         GD.Print("OK HIMMELSLICHT · Sonnenstand, Wetter, Spiegelung und pausierte Strahlungskarte");

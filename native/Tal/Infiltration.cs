@@ -10,46 +10,31 @@ public static partial class Crops
     // The standard maps stay live until the entire requested level is ready.
     // Profile changes in flight select from the completed maps, never from an
     // earlier request. No material or texture is created per plot or per frame.
-    internal static readonly string[] NearSoil=["res://Surfaces/farm_soil_diff_2k.jpg",
-        "res://Surfaces/farm_soil_nor_gl_2k.jpg","res://Surfaces/farm_soil_disp_4k.jpg"];
-    static int requested=-1;
-    static readonly Texture2D?[] fineSoil=new Texture2D?[3];
-    static readonly bool[] waiting=new bool[3];
+    static readonly Haven.Entry field=Haven.Select("Textur","Erde");
+    internal static readonly string[] NearSoil=[
+        field.Channel("diff",true),field.Channel("nor_gl",true),field.Channel("disp",true)];
+    static readonly MapFamily pigments=new(NearSoil[0],NearSoil[1]);
+    static readonly MapFamily pores=new(NearSoil[2]);
     static SurfaceSet? soilSet;
     internal static SurfaceSet Loam=>soilSet??=Haven.Get("Erde");
     internal static void SoilQuality(int texture,int detail)
     {
-        int quality=texture>=2?detail>=3&&texture==3?3:2:0;
-        if(requested==quality)return;
-        requested=quality;
-        for(int i=0;i<quality;i++){
-            if(fineSoil[i]!=null||waiting[i])continue;
-            waiting[i]=ResourceLoader.LoadThreadedRequest(NearSoil[i],"Texture2D")==Error.Ok;
-            if(!waiting[i])GD.PushWarning("Feines Bodenrelief nicht verfügbar. Verwende die Grundtextur.");
-        }
+        pigments.Request(texture>=2);
+        pores.Request(texture>=3&&detail>=3);
         Retile();
     }
     internal static void PollSoil()
     {
-        bool changed=false;
-        for(int i=0;i<waiting.Length;i++){
-            if(!waiting[i])continue;
-            var state=ResourceLoader.LoadThreadedGetStatus(NearSoil[i]);
-            if(state==ResourceLoader.ThreadLoadStatus.InProgress)continue;
-            waiting[i]=false;
-            if(state==ResourceLoader.ThreadLoadStatus.Loaded){
-                fineSoil[i]=ResourceLoader.LoadThreadedGet(NearSoil[i]) as Texture2D;
-                changed=true;
-            }else GD.PushWarning("Die große Bodenkarte konnte nicht geladen werden. Die Grundtextur bleibt aktiv.");
-        }
-        if(changed)Retile();
+        // Drain both queues even when the colour pair has just arrived.
+        bool loaded=pigments.Poll();
+        if(pores.Poll()||loaded)Retile();
     }
     static void Retile()
     {
         var next=Haven.Get("Erde");
-        if(requested>=2&&fineSoil[0] is {} pigment&&fineSoil[1] is {} relief){
-            next=next with{Colour=pigment,Normal=relief};
-            if(requested==3&&fineSoil[2]!=null)next=next with{Height=fineSoil[2]};
+        if(pigments.Ready){
+            next=next with{Colour=pigments[0],Normal=pigments[1]};
+            if(pores.Ready)next=next with{Height=pores[0]};
         }
         if(next==soilSet)return;
         soilSet=next;

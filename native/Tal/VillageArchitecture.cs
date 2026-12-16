@@ -11,14 +11,26 @@ public static partial class Architecture
         readonly List<ShaderMaterial> glass=[];
         int last=-1;
         public float Level=>Math.Max(0,last)/64f;
-        readonly SpotLight3D spill=new(){
-            Name="Fensterschein",RotationDegrees=new(-64,180,0),
-            LightColor=new Color("ffbe7d"),SpotRange=2.89f,SpotAngle=46,
-            SpotAttenuation=1.45f,ShadowEnabled=false,DistanceFadeEnabled=true,
-            DistanceFadeBegin=19,DistanceFadeLength=9,Visible=false
-        };
+        readonly Light3D spill;
+        readonly float power;
         public Interior(MeshInstance3D house,float front){
-            spill.Position=new(-.53f,2.036f,front+.365f);
+            // Compatibility otherwise compiles a second set of scene shaders
+            // when the first occupied house switches on a spot at dusk.
+            // Reuse the street lights' path, with a small source at sill height.
+            bool diffuse=RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility";
+            spill=diffuse
+                ?new OmniLight3D{OmniRange=2.28f,OmniAttenuation=1.28f,
+                    Position=new(-.53f,1.34f,front+.385f)}
+                :new SpotLight3D{SpotRange=2.89f,SpotAngle=46,SpotAttenuation=1.45f,
+                    Position=new(-.53f,2.036f,front+.365f),RotationDegrees=new(-64,180,0)};
+            power=diffuse?.88f:1.63f;
+            spill.Name="Fensterschein";
+            spill.LightColor=new("ffbe7d");
+            spill.ShadowEnabled=false;
+            spill.DistanceFadeEnabled=true;
+            spill.DistanceFadeBegin=19;
+            spill.DistanceFadeLength=9;
+            spill.Visible=false;
             house.AddChild(spill);
             for(int i=0;i<house.Mesh.GetSurfaceCount();i++){
                 if(house.Mesh.SurfaceGetMaterial(i) is ShaderMaterial window&&window.ResourceName=="Fenster"){
@@ -42,7 +54,7 @@ public static partial class Architecture
             int next=home?Mathf.RoundToInt((1-Mathf.SmoothStep(.025f,.51f,daylight))*64):0;
             if(last==next)return;
             last=next;
-            spill.LightEnergy=Level*1.63f;
+            spill.LightEnergy=Level*power;
             foreach(var p in linen)p.EmissionEnergyMultiplier=Level*.54f;
             foreach(var p in glass)p.SetShaderParameter("lamp",Level*.96f);
         }
