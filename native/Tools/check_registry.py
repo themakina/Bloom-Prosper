@@ -126,8 +126,8 @@ for key in ('010','050','060','062'):
 for key in ('062.04','117.04'):
     leaf=next(c for c in by[key[:3]]['children'] if c['id']=='BP-'+key)
     require(leaf['state']=='Geplant' and not leaf['tests'],'Keine Freigabe über Elternstatus')
-# Lieferkette, Saisonsortiment, Dorfeinkauf und Kassenschlange nur mit eigenem Kernnachweis und Markthallenprobe.
-for key in ('065.03','065.10','065.11','065.12'):
+# Lieferkette, Saisonsortiment, Dorfeinkauf, Kassenschlange, Angebotstage und Vorbestellung nur mit eigenem Kernnachweis und Markthallenprobe.
+for key in ('065.03','065.10','065.11','065.12','065.21','065.22'):
     leaf=next(c for c in by[key[:3]]['children'] if c['id']=='BP-'+key)
     require(leaf['state']!='Geplant' and leaf['tests'],'Nachweis fehlt '+key)
 children=[c for t in main for c in t['children']]
@@ -149,7 +149,12 @@ from dokulinks import published_proof
 public=published_proof(STAND)
 require(public['version']==STAND.get('published',STAND['version']),'Öffentlicher Prüfstand')
 require(published_proof(public)==public,'Freigegebener Prüfstand')
-for invalid in [dict(STAND,published='falsch'),dict(STAND,published='999.0.0.0',previous='999.0.0.0'),
-                dict(STAND,published='0.0.0.1',previous='0.0.0.2')]:
-    rejects(lambda:published_proof(invalid))
-print('OK Veröffentlichung ·',public['version'],'· Zuordnung und drei Gegenproben')
+invalid=[dict(STAND,published='falsch'),dict(STAND,published='999.0.0.0',previous='999.0.0.0'),
+         dict(STAND,published='0.0.0.1',previous='0.0.0.2')]
+# Weiterentwicklung nach einer Freigabe ohne Versionssprung: Der Freigabelauf bleibt in derselben Kette.
+if public is not STAND and public['version']==STAND['version']:
+    invalid+=[dict(STAND,archives=[run for run in STAND['archives'] if run['results']!=public['results']]),
+              dict(STAND,base=STAND['code'])]
+for case in invalid:
+    rejects(lambda:published_proof(case))
+print('OK Veröffentlichung ·',public['version'],f'· Zuordnung und {len(invalid)} Gegenproben')

@@ -228,6 +228,8 @@
 065.18|market|Kein Modellauftrag|–
 065.19|market|Kein Modellauftrag|–
 065.20|market|Aktion mit Modellwahl|market.counter
+065.21|market|Kein Modellauftrag|–
+065.22|market|Kein Modellauftrag|–
 068.01|trace|Kein Modellauftrag|–
 070.01|production|Kein Modellauftrag|–
 072.01|finance|Kein Modellauftrag|–
@@ -275,7 +277,7 @@
 103.03|climate|Indirekter Bezug|–
 103.04|climate|Indirekter Bezug|–
 103.05|climate|Indirekter Bezug|–
-103.09|climate|Indirekter Bezug|–
+103.10|climate|Indirekter Bezug|–
 103.06|climate|Indirekter Bezug|–
 104.01|experience|Kein Modellauftrag|–
 104.02|experience|Kein Modellauftrag|–
@@ -336,6 +338,11 @@
 091.03|risk|Kein Modellauftrag|–
 103.07|climate|Kein Modellauftrag|–
 032.14|botany|Kein Modellauftrag|–
+042.05|resources|Kein Modellauftrag|–
+066.04|market|Kein Modellauftrag|–
+091.06|risk|Kein Modellauftrag|–
+103.09|climate|Kein Modellauftrag|–
+032.16|botany|Kein Modellauftrag|–
 032.15|botany|Kein Modellauftrag|–
 134.03|interaction|Kein Modellauftrag|–
 134.04|interaction|Kein Modellauftrag|–
@@ -351,6 +358,8 @@
 038.09|genetics|Geplant|–
 038.10|genetics|Geplant|–
 038.11|genetics|Geplant|–
+038.12|genetics|Kein Modellauftrag|–
+038.13|genetics|Kein Modellauftrag|–
 071.01|analytics|Kein Modellauftrag|–
 071.02|analytics|Kein Modellauftrag|–
 071.03|finance|Kein Modellauftrag|–
@@ -363,3 +372,6 @@
 072.06|finance|Geplant|–
 066.03|households|Geplant|–
 086.02|enterprise|Geplant|–
+115.02|development|Kein Modellauftrag|–
+040.02|resources|Geplant|–
+024.06|priority|Geplant|–
