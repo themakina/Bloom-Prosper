@@ -59,7 +59,7 @@ Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage
 - **Preise (7.1):** teilweise spielbar (066.01 bis 066.04). Die Aufschlüsselung für jeden Verkaufsweg ist geplant (066.05).
 - **Konkurrenz (7.2):** teilweise spielbar (086.01), Wettbewerb um Kunden und Preise geplant (086.02).
 - **Verträge (7.3):** geplant (066.06).
-- **Finanzen und Insolvenz (8):** teilweise spielbar (BP-069, BP-071, 072.01 bis 072.05, 007.02). Betriebsaufgabe (072.06) und Verschleiß (071.07) sind geplant.
+- **Finanzen und Insolvenz (8):** teilweise spielbar (BP-069, BP-071, 072.01 bis 072.06, 007.02). Die Betriebsaufgabe (072.06) ist als freiwillige Regel in Entwicklung auf main. Verschleiß (071.07) ist geplant.
 - **Logistik und Fachmarkt (9):** teilweise spielbar (BP-060 bis BP-065). Mietfahrzeuge (062.04) sind geplant, die Rückgabe im Fachmarkt ist in aktiver Entwicklung.
 - **Pflanzen und Boden (10):** teilweise spielbar (BP-032, BP-040, BP-041, BP-046).
 - **Wasser (11):** teilweise spielbar (BP-042, BP-043), die Salzbilanz ist technische Grundlage (043.03).

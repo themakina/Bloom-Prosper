@@ -374,5 +374,35 @@ public partial class Main
         GD.Print("OK KOSTENRECHNUNG ALTSTAND · Schaugarten erhält am Morgen von Tag ",start," eine Eröffnungsbilanz über ",Euro.Show(first.Opening)," · ",register.Count," Anlagen auf ",pages," Seiten · 3 Tage im Spiel · Abschreibung ",
             Euro.Show(run.Depreciation)," · Ergebnis ",Euro.Show(run.Result,true)," · Bilanz ohne Differenz · gespeichert und geladen");
         Open("");Store=primary;Slot=slot;
+
+        // Betriebsaufgabe as an optional rule next to recovery: the contract names it, and a farm that stays
+        // unable to pay leaves only the save slots. The window cannot be closed and time stands still.
+        phase="Betrieb Betriebsaufgabe";
+        LoadWorld(Valley.Create(263));Open("");yield return 0;
+        Open("ledger");yield return 0;
+        Hit("Hofkasse");yield return 0;
+        Hit("Normal");yield return 0;
+        bool early;try{early=Ui.Widget<CheckButton>("credit.closure").Visible;}catch(KeyNotFoundException){early=false;}
+        Must(!early,"Betriebsaufgabe nur mit Sanierung");
+        Ui.Widget<CheckButton>("credit.crisis").ButtonPressed=true;yield return 0;yield return 0;
+        Must(Ui.Widget<CheckButton>("credit.closure") is {Visible:true,ButtonPressed:false},"Schalter Betriebsaufgabe neben der Sanierung, anfangs aus");
+        Ui.AuditPremium();
+        Open("");yield return 0;
+        Must(V.SetMoneyRules(new(CreditRisk.Normal,true,true,true)).Ok&&V.AcceptFinance(V.FinancePlan(CreditAction.Borrow,25,2)).Ok,"Kredit mit Betriebsaufgabe");
+        Open("ledger");yield return 0;
+        Hit("Hofkasse");yield return 0;
+        Hit("Kreditregeln");yield return 0;
+        Must(Panel=="ledger"&&Ui.HasAction("Zum Vertrag"),"Kreditregeln nennen den Vertrag");
+        Ui.AuditPremium();
+        Open("");V.F.Money=1;yield return 0;
+        for(int guard=0;guard<90&&!V.FarmClosed;guard++)Must(V.Finish().Ok,"Tagesabschluss bis zur Betriebsaufgabe");
+        Simulate(.1f);yield return 0;yield return 0;
+        Must(V.FarmClosed&&V.Bank.Closed>=43&&Panel=="profiles"&&!Ui.HasAction("×")&&Note.StartsWith("Betriebsaufgabe an Tag "+V.Bank.Closed),
+            $"Nur Spielstände nach der Betriebsaufgabe · {Panel} · {Note}");
+        Ui.AuditPremium();
+        int closedOn=V.F.Day;Open("");Simulate(.1f);yield return 0;yield return 0;
+        Must(Panel=="profiles"&&V.F.Day==closedOn,"Kein Weiterspielen nach der Betriebsaufgabe");
+        GD.Print("OK BETRIEBSAUFGABE IM SPIEL · Schalter erst neben der Sanierung und anfangs aus, Vertrag nennt die Regel, Aufgabe an Tag ",V.Bank.Closed,", danach nur Laden oder ein neues Spiel, die Zeit steht still");
+        LoadWorld(Valley.Create(263));Open("");yield return 0;
     }
 }

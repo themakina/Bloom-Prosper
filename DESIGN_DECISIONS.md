@@ -9,7 +9,7 @@
 | Manuelle Abholung oder vorhandene Hilfe | Laufzeit, Menge, Gewicht und Volumen machen Ausrüstung und Sammelwege spürbar. Der Handstart bleibt ohne Fahrzeug spielbar. |
 | Einzelne Schalter als Arbeitsziele | Zugang, Weg und Dauer gelten auch für die Bedienung aus strategischer Entfernung. Die Funktion darf erst nach der Arbeit wechseln. |
 | Gesperrte Ware altert weiter | Eine Prüfung verhindert irrtümliche Verwendung. Sie verlängert die Haltbarkeit nicht. |
-| Freiwilliges Krisenrisiko | Eine offene Rate lässt Zeit zum Handeln. Erst nach sieben Tagen Rückstand kann bei aktivierter Regel eine Sanierung beginnen. Der geschützte Betrag bewahrt die Handarbeit. Endgültiges Scheitern und regionale Insolvenzen sind offen. |
+| Freiwilliges Krisenrisiko | Eine offene Rate lässt Zeit zum Handeln. Erst nach sieben Tagen Rückstand kann bei aktivierter Regel eine Sanierung beginnen. Der geschützte Betrag bewahrt die Handarbeit. Endgültiges Scheitern gibt es nur mit der freiwilligen Regel Betriebsaufgabe, frühestens vier Wochen nach Beginn der Sanierung und erst nach einer Woche ohne Rate. Regionale Insolvenzen sind offen. |
 | Originale erhalten | Die Textübernahme ergänzt ausschließlich separate Kopien. Die neue Zuordnung ist ein Entwurfsabgleich und kein Beleg für einen verlorenen Commit. |
 
 # Entscheidungen vom 14. Dezember 2026 · 0.2.0.19
