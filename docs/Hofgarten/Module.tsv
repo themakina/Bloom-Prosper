@@ -309,7 +309,7 @@ native/TalCore/DiscoverySearch.cs	Kern	BP-138	11	–
 native/TalCore/DispatchAdvice.cs	Kern	BP-064	4	–
 native/TalCore/DispatchPlanner.cs	Kern	BP-064 BP-080	6	–
 native/TalCore/Doorway.cs	Kern	BP-014	2	–
-native/TalCore/DownpourSpell.cs	Kern	BP-103 BP-032 BP-091	18	–
+native/TalCore/DownpourSpell.cs	Kern	BP-103 BP-032 BP-091	19	–
 native/TalCore/DrySpell.cs	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	70	–
 native/TalCore/Edition.cs	Kern	BP-087 BP-091	2	–
 native/TalCore/Ehrungen.psv	Kern	BP-090 BP-094	0	–
@@ -445,7 +445,7 @@ native/TalCore/WaterQuality.cs	Kern	BP-043 BP-042	36	–
 native/TalCore/WaterWorks.cs	Kern	BP-043 BP-042	19	–
 native/TalCore/WayMap.cs	Kern	BP-022	25	–
 native/TalCore/Wegweiser.psv	Kern	BP-136 BP-138	0	–
-native/TalCore/WetSpell.cs	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	60	–
+native/TalCore/WetSpell.cs	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	61	–
 native/TalCore/Workforce.cs	Kern	BP-025 BP-024 BP-057 BP-064	67	–
 native/TalCore/Workshop.cs	Kern	BP-070	12	–
 native/TalCore/WorldActions.cs	Kern	BP-134 BP-024 BP-021	28	–
