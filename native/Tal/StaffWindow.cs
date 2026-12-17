@@ -25,7 +25,12 @@ public partial class Hud
         staffTab=tab>=0?tab:V.Crew.Any()?0:2;
         if(person!="")staffKey=person;
     }
-    static string FirstName(Worker w)=>w.Name.Split(' ')[0];
+    // Vornamen, Kennungen und Hinweise der Namensschilder, je Person einmal gebildet statt in jedem Bild.
+    readonly Dictionary<string,string> firstNames=[],crewPlates=[],crewTips=[];
+    string FirstName(Worker w)=>firstNames.TryGetValue(w.Name,out var first)?first:firstNames[w.Name]=w.Name.Split(' ')[0];
+    string CrewPlate(string key)=>crewPlates.TryGetValue(key,out var id)?id:crewPlates[key]="Personal "+key;
+    string CrewPlateTip(Worker w)=>crewTips.TryGetValue(w.Name,out var tip)?tip:
+        crewTips[w.Name]=$"Zeigt Schicht, Aufgaben und Lohn von {w.Name} im Fenster Personal.";
     static string FieldShort(string field)=>field switch{"care"=>"Pflege","harvest"=>"Ernte","animals"=>"Tiere","trade"=>"Handel",_=>field};
     static string Hours(int minutes)=>minutes%60==0?$"{minutes/60} Std.":$"{minutes/60}:{minutes%60:00} Std.";
     static string StaffShort(string code)=>code switch{
@@ -80,14 +85,13 @@ public partial class Hud
         var r=new Rect2(p.X-width/2,p.Y-39,width,30);
         bool reach=!V.Hall.Contains(w.Body.At)&&Touch(r);
         Box(r.Position.X,r.Position.Y,width,30,Deep,9);
-        if(reach&&Hot(r))Frame(r,Edge,9);
-        T(title,r.Position.X+5,p.Y-24,width-10,15,Ochre,true);
         DrawLine(p+new Vector2(0,-10),p,Deep,2);
-        if(!reach)return;
-        string id="Personal "+key;
-        hits.Add((r,()=>OpenStaff(0,key),id));
-        hints.Add((r,id,true,$"Zeigt Schicht, Aufgaben und Lohn von {w.Name} im Fenster Personal."));
-        Uncover(r);
+        if(reach){
+            // Das Schild ist dann eine Kontexthandlung: Hover, Druck und Fokus wie an jeder Schaltfläche.
+            Face(FaceRole.Context,r,CrewPlate(key),()=>OpenStaff(0,key),tip:CrewPlateTip(w));
+            Uncover(r);
+        }
+        T(title,r.Position.X+5,p.Y-24,width-10,15,Ochre,true);
     }
     void DismissPrompt(Worker w){
         string key=w.Key;

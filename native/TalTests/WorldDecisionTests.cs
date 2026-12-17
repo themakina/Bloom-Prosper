@@ -52,6 +52,7 @@ internal static class WorldDecisionTests
         Botany();
         Advisor();
         Memory();
+        Trail();
         await Protocol();
     }
 
@@ -355,6 +356,36 @@ internal static class WorldDecisionTests
         var tour=auto.Brain.Prepare(new(DispatchPlanner.Key,0))!;
         Require(auto.Brain.Commit(tour,tour.Selected).Ok&&auto.Habit(DispatchPlanner.Key)==null&&auto.Brain.Trail.Count==1,"Autonom lehrt keine Gewohnheit");
         Console.WriteLine("OK ENTSCHEIDUNGSGEDÄCHTNIS · Mehrheit ab drei Entscheidungen, 8 Arten, 32 Entscheidungen, Laden, selektives Vergessen, Abschaltung, autonome Läufe ohne Lerneffekt und 3 defekte Zustände");
+    }
+
+    // The decision log travels with the farm: only its latest lines, and loading checks every one.
+    static void Trail(){
+        var v=Garden();
+        Require(v.Brain.Trail.Count==0&&Reload(v).S.Intelligence?.Trail==null,"Ohne Entscheidung kein Protokoll im Spielstand");
+        int made=0,own=0;
+        for(int n=0;n<Decision.Kept+2;n++){
+            var t=v.Brain.Prepare(new(SituationAdvice.Key,0))!;
+            // Every third time the player picks another hint than the proposal.
+            if(n%3==2&&t.State.Options.FirstOrDefault(o=>o.Id!=t.Selected) is {} other&&v.Brain.Choose(t,other.Id).Ok)own++;
+            if(t.Available&&v.Brain.Commit(t,t.Selected).Ok)made++;
+            v.Advance(.5);
+        }
+        var log=v.Brain.Trail.ToArray();
+        Require(made==Decision.Kept+2&&own>0&&log.Length==Decision.Kept&&log.All(d=>d.Action==SituationAdvice.Key)&&
+            log.Count(d=>d.Changed)==log.Count(d=>d.Choice!=d.Native)&&log[0].Minute<=log[^1].Minute,"Nur die letzten 24 Einträge");
+        var loaded=Reload(v);
+        Require(loaded.Brain.Trail.SequenceEqual(log)&&loaded.Habit(SituationAdvice.Key) is {Total:Decision.Kept+2},"Protokoll überlebt das Laden");
+        string fit=Decision.Fit("Hinweis\nmit Umbruch "+new string('x',300),"advisor.next");
+        Require(fit.Length==Decision.LabelLength&&fit.EndsWith('…')&&!fit.Any(char.IsControl)&&fit.StartsWith("Hinweis mit Umbruch",StringComparison.Ordinal)&&
+            Decision.Fit(" \t ","water")=="water","Bezeichnung passt in eine Zeile");
+        var broken=Reload(v);broken.S.Intelligence!.Trail!.Add(log[0]);Reject(broken,"Mehr als 24 Einträge");
+        broken=Reload(v);broken.S.Intelligence!.Trail!.Clear();Reject(broken,"Leeres Protokoll");
+        broken=Reload(v);broken.S.Intelligence!.Trail![0]=log[0] with{Day=broken.F.Day+1};Reject(broken,"Eintrag aus der Zukunft");
+        broken=Reload(v);broken.S.Intelligence!.Trail![0]=log[0] with{Minute=1440};Reject(broken,"Minute");
+        broken=Reload(v);broken.S.Intelligence!.Trail![0]=log[0] with{Choice="Bad Key"};Reject(broken,"Schlüssel");
+        broken=Reload(v);broken.S.Intelligence!.Trail![0]=log[0] with{Label="Zeile\nzwei"};Reject(broken,"Steuerzeichen");
+        broken=Reload(v);broken.S.Intelligence!.Trail![0]=log[0] with{Source=(ReplyKind)99};Reject(broken,"Quelle");
+        Console.WriteLine($"OK ENTSCHEIDUNGSPROTOKOLL · {made} Entscheidungen, davon {own} eigene Wahl, die letzten {log.Length} mit dem Hof gespeichert, Laden, einzeilige Bezeichnung und 7 defekte Zustände");
     }
 
     // Every model-enabled decision sends a compact, anonymous context with its own task.

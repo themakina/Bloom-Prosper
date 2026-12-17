@@ -33,9 +33,9 @@ public partial class Main
         // The device profile through the window. It is a file of this device, never part of a save.
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Lokales Modell");yield return 0;
         Must(!Ui.Endpoint.Enabled&&!Ui.Widget<CheckButton>("model.enabled").ButtonPressed,"Lokal nur auf Wunsch");
-        string[] known=["qwen4-35b-a3b","gemma-4-12b-it"];
+        string[] known=["qwen4-35b-a3b","gemma-4-12b-it","gemma-4-e2b-it"];
         int profile=Array.IndexOf(known,name);
-        Choose("model.profile",profile<0?2:profile);yield return 0;
+        Choose("model.profile",profile<0?known.Length:profile);yield return 0;
         if(profile<0){
             var edit=Ui.Widget<LineEdit>("model.name");
             edit.Text=name;edit.EmitSignal(LineEdit.SignalName.TextChanged,name);yield return 0;
@@ -197,7 +197,8 @@ public partial class Main
         Must(!Ui.Endpoint.Enabled&&System.IO.File.ReadAllText(file).Contains("\"Enabled\":false",StringComparison.Ordinal),"Freigabe zurückgenommen");
         Hit("Zum Spielmenü");yield return 0;Open("");
         var world=ValleyStore.Decode(ValleyStore.Encode(V));
-        Must(world.F.Money==V.F.Money&&world.Brain.Trail.Count==0&&world.Habits.Count==V.Habits.Count,"Spielstand gültig, Protokoll gehört zur Sitzung");
+        Must(world.F.Money==V.F.Money&&world.Brain.Trail.SequenceEqual(V.Brain.Trail)&&world.Brain.Trail[^1]==answer&&world.Habits.Count==V.Habits.Count,
+            "Spielstand gültig, Protokoll mit dem Hof gespeichert");
         Ui.EndProbe();
         Must(local+fallen.Count==asked,$"Zählung · {local} + {fallen.Count} von {asked}");
         Must(local>=1,$"Keine der {asked} Anfragen hat das Modell beantwortet · {gate} · {string.Join(" | ",fallen.Distinct())}");
