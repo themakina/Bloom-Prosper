@@ -1,6 +1,6 @@
 {
   "version": "1.0.0.0",
-  "day": "2026-12-16",
+  "day": "2026-12-17",
   "previous": "0.2.0.30",
   "base": "85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c",
   "repo": "https://github.com/themakina/Bloom-Prosper",
@@ -153,13 +153,45 @@
       "supplement": [
         "Schalter-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "057ed1408dbe568fd14b2a5439ac661bc55f19f0b1fd4eb58606904d780dff1d",
+      "results": "3eda9febf7d71ef63e235cc89ecf549de22aafd8a8f9adbdd7d8ec95b1ab97f3",
+      "supplement": [
+        "Freigabe-Linux.txt",
+        "Windows-Archiv.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "8c0f26e2df2b02e198e0969d0d65fb1f0cda88bc0139e304234d3cf611778fad",
+      "results": "b9b1420a7bd054499928092367d3bc40417f026fdbbdf82d039cb08e438e8137",
+      "supplement": [
+        "Wetterketten-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "2b60da2d985b4be01c7cbaeff62c244efa838ec4ede4f65ea8495091fb1b426e",
+      "results": "fdb774d9030358d1c9f755775994b0da3cff4d46662dbc400a26c4637656c74e",
+      "supplement": [
+        "Sortenversuch-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "911b0f64871ff7ab493bc3ff92c7fee622495003945d3a4e753acd669cca4f37",
+      "results": "d0c6cd269c7803ccedce26cb9956a9d4e6fb165a50ed276b32860b801506b3a6",
+      "supplement": [
+        "Lieferanten-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "057ed1408dbe568fd14b2a5439ac661bc55f19f0b1fd4eb58606904d780dff1d",
-  "results": "3eda9febf7d71ef63e235cc89ecf549de22aafd8a8f9adbdd7d8ec95b1ab97f3",
+  "code": "a45f549d5c35db210d16b4a6f23b200d9f83a76bbb0c9bfbc838f7f3be2d746c",
+  "results": "3761d4ab406263a81e7c06d9c823c937b0c188f74568ad1eeac98bb8195ed0c6",
   "supplement": [
-    "Freigabe-Linux.txt",
-    "Windows-Archiv.txt"
+    "Logik-Linux.txt"
   ]
 }
