@@ -720,12 +720,20 @@
       "supplement": [
         "Vertragslieferung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "51e5f0529187e0c00fd43074b8dd84cd380626f794232f6707b6154a027e34c5",
+      "results": "d71b4e05ae532783197b16c3414aada00cb7e3e98bb3d1d6d1950cacfb3ef005",
+      "supplement": [
+        "Freigabe-1.1-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "51e5f0529187e0c00fd43074b8dd84cd380626f794232f6707b6154a027e34c5",
-  "results": "d71b4e05ae532783197b16c3414aada00cb7e3e98bb3d1d6d1950cacfb3ef005",
+  "code": "ac4fdd50d11badc93ba59ad40c5023f449d58a66b92adcca0bd89a90500276cc",
+  "results": "bac1c550587eb19990a0b2f6ab2cc123e2f6f1f22b2d653e78ca29e01e7d8ded",
   "supplement": [
-    "Freigabe-1.1-Linux.txt"
+    "Ressourcenregister-Linux.txt"
   ]
 }
