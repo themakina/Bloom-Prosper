@@ -37,7 +37,10 @@ public partial class Hud
         if(f.Wages>0)parts.Add("Löhne "+Euro.Show(f.Wages));
         if(f.Instalments+f.Interest>0)parts.Add("Kredit "+Euro.Show(f.Instalments+f.Interest));
         if(f.Cooling>0)parts.Add("Strom "+Euro.Show(f.Cooling));
-        Tile(546,"FESTE ZAHLUNGEN",Euro.Show(f.Fixed),Ink,parts.Count==0?"Nichts geplant":string.Join(" · ",parts));
+        if(f.Cover>0)parts.Add("Police "+Euro.Show(f.Cover));
+        // Mehr als zwei Posten passen nur ohne Beträge in die Zeile. Die Sätze darunter nennen sie alle.
+        string fixedNote=parts.Count==0?"Nichts geplant":parts.Count<=2?string.Join(" · ",parts):string.Join(" · ",parts.Select(p=>p[..p.IndexOf(' ')]));
+        Tile(546,"FESTE ZAHLUNGEN",Euro.Show(f.Fixed),Ink,fixedNote);
         Tile(851,"KASSE OHNE VERKAUF",Euro.Show(f.Short?.Low??f.Low),f.Short!=null?Rust:Ink,
             f.Short is {} gap?$"Engpass am Abend von Tag {gap.Day}":$"am Abend von Tag {f.Last}");
         Tile(1156,"KASSE MIT VERKAUF",Euro.Show(f.High),Green,$"Lager {Euro.Show(f.Stock)} · Ernte {Euro.Show(f.Harvest)}");

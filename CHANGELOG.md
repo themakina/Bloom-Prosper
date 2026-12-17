@@ -9,6 +9,7 @@
 **In Entwicklung auf main** · Neue Teile seit 1.0.0.0. Die Versionsnummer und der neue Prüfstand folgen mit dem nächsten geprüften Windows-Paket.
 
 - Die **Betriebsrechnung** hat die neue Seite **Prognose** (**J → Betrieb → Prognose**). Sie zeigt für die nächsten sieben Tage die festen Zahlungen für Löhne, Kredit und Kühlstrom, die früheste Ernte jedes Beets zum heutigen Marktpreis und die Kasse mit und ohne Verkauf. Reicht das Geld an einem Abend nicht für Schicht oder Rate, nennt sie diesen Tag. Nach jeder Nacht vergleicht sie den Abend mit ihrer Vorhersage und nennt Einnahmen, feste Zahlungen und ungeplante Ausgaben. [Was verdient der Hof?](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof)
+- Neu ist die freiwillige **Ernteversicherung** (**J → Hofkasse → Versicherung**). Sie versichert Beete im Freiland, die nach dem Abschluss gesät werden, gegen Trockenschaden. Jede Nacht kostet sie je wachsendem Beet einen kleinen Beitrag. Fehlen bei der Ernte Stücke oder sinkt die Güte wegen trockener Nächte, erstattet sie 70 % des Schadens zum Grundpreis und legt einen Schadensbeleg an. Die Prognose führt den Beitrag als feste Zahlung. Ohne Police bleibt alles wie bisher. [Kann ich die Ernte gegen Trockenheit versichern?](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet)
 
 ## 1.0.0.0 · Vom Wetter bis zum Hofverkauf
 

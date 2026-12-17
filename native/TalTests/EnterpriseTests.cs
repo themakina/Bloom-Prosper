@@ -889,6 +889,108 @@ public static class EnterpriseTests
         Check(r.Bank.Loan==null&&r.F.Money==14.75m,"Sanierung abgeschlossen wie vorhergesagt");
         Console.WriteLine($"OK KOSTENRECHNUNG ENGPASS · Kühlstrom {Euro.Show(power)} je Nacht und Verderb an Tag 2 und Tag 4 wie vorhergesagt · Schicht {Euro.Show(shift)} bei {Euro.Show(32-seeds)} Kasse: Engpass an Tag 3 angekündigt, Schicht fällt aus · Sanierung tilgt 25,25 € in drei Abenden auf den Cent");
     }
+    // Ernteversicherung. A night's premium is exactly what the forecast announced. The harvest of an insured
+    // bed shows its drought damage, valued at the base price against the same bed without its dry nights.
+    static void Cover(){
+        var v=Valley.Create(263);
+        var goods=Valley.Content.Goods;
+        Check(v.Cover==null&&v.CoverTonight==0&&v.CoveredBeds==0&&v.Forecast().Fixed==0,"ohne Police");
+        Do(v.SetDryRule(0));
+        Check(!v.TakeCover().Ok&&v.CoverBlock()!.Contains("Aus")&&v.Cover==null,"ohne Trockenregel keine Police");
+        Do(v.SetDryRule(2));
+        static decimal Price(string k,int q)=>Euro.Round(Valley.Content.Goods[k].Base*(q==0?.8m:q==1?1:1.35m));
+        static decimal Premium(string k,int density)=>
+            Math.Max(.01m,Euro.Round(Planting.For(Valley.Content.Goods[k],density).Yield*Price(k,1)*.01m));
+        Tile Bed(Valley w,Cell p)=>w.F.Find(w.At(p)!.Id)!;
+        void Plant(Cell p,string crop,int density=0){
+            if(v.At(p)==null)Work(v,v.Order("hoe",p));
+            Work(v,v.Order("sow",p,crop,density));
+        }
+        // A bed sown the day before the policy stays uninsured for its whole round.
+        Cell early=new(0,0),fine=new(2,0),dense=new(4,0);
+        Sow(v,early);
+        v.F.Forecast="sun";v=Night(v);
+        Do(v.TakeCover());
+        Check(v.Cover is {Since:2,Ended:0,Running:true}&&!v.TakeCover().Ok&&!v.Covered(Bed(v,early))&&v.CoverTonight==0,"früheres Beet bleibt unversichert");
+        var copy=ValleyStore.Decode(ValleyStore.Encode(v));
+        copy.History(Bed(copy,early))!.Thirst=3;
+        Check(copy.DryToll(Bed(copy,early)).Grade<0&&copy.ClaimFor(Bed(copy,early))==null,"Trockenschaden vor Vertragsbeginn ohne Erstattung");
+        // Dry weather until the dry days begin. Then no new contract is taken.
+        for(int n=0;n<12&&v.DryStage==0;n++){
+            if(Bed(v,early).Ready)Reap(v,early);
+            v.F.Forecast="sun";v=Night(v);
+        }
+        Check(v.DryStage>0,"keine trockenen Tage");
+        var late=ValleyStore.Decode(ValleyStore.Encode(v));
+        Do(late.EndCover());
+        Check(late.Cover is {Running:false} ended&&ended.Ended==late.F.Day&&!late.TakeCover().Ok&&late.CoverBlock()!.Contains("trockener Tage"),"Annahmestopp in trockenen Tagen");
+        // Two insured beds without water: a radish loses its grade, a dense carrot a piece.
+        Plant(fine,"radish");
+        int held=v.F.Seeds.GetValueOrDefault("carrot");
+        if(held<2)Do(v.Buy("carrot",2-held));
+        Plant(dense,"carrot",1);
+        decimal tonight=Premium("radish",0)+Premium("carrot",1);
+        var plan=v.Forecast();
+        Check(v.CoveredBeds==2&&v.CoverTonight==tonight&&plan.Days[0].Cover==tonight&&plan.Days[0].Fixed==tonight&&
+            plan.Days[0].Low==v.F.Money-tonight&&string.Join(" ",v.ExplainForecast(plan)).Contains("Ernteversicherung"),"Beitrag in der Prognose");
+        decimal premiums=v.Cover!.Premiums;
+        bool lapsed=false;
+        for(int n=0;n<10&&(v.History(Bed(v,fine))!.Thirst<2||v.History(Bed(v,dense))!.Thirst<3);n++){
+            decimal planned=v.Forecast(1).Days[0].Cover;
+            if(!lapsed){
+                // Without the money for the premium the policy ends that night, without debt.
+                var poor=ValleyStore.Decode(ValleyStore.Encode(v));
+                decimal cash=poor.F.Money;
+                poor.F.Money=0;
+                Do(poor.Finish());
+                Check(poor.Cover is {Running:false} gone&&gone.Ended==poor.F.Day-1&&poor.F.Reports[^1].Log.Expense.GetValueOrDefault(CropCover.Premium)==0&&
+                    poor.F.Reports[^1].Money==0&&!poor.Covered(Bed(poor,fine))&&poor.CoverTonight==0,"Police endet ohne Beitrag");
+                Audit(Reload(poor),-cash);
+                lapsed=true;
+            }
+            v.F.Forecast="sun";v=Night(v);
+            Check(planned>0&&v.F.Reports[^1].Log.Expense.GetValueOrDefault(CropCover.Premium)==planned,$"Beitrag der Nacht {v.F.Day-1} wie vorhergesagt");
+        }
+        Check(v.History(Bed(v,fine))!.Thirst>=2&&v.History(Bed(v,dense))!.Thirst>=3&&v.Cover!.Premiums>premiums,"Trockennächte ohne Wasser");
+        // Watered again until both beds are ripe.
+        for(int n=0;n<12&&!(Bed(v,fine).Ready&&Bed(v,dense).Ready);n++){
+            foreach(var p in new[]{fine,dense})if(!Bed(v,p).Ready&&!v.Game.Wet(Bed(v,p)))Work(v,v.Order("water",p));
+            v=Night(v);
+        }
+        Check(Bed(v,fine).Ready&&Bed(v,dense).Ready,"Beete werden nicht reif");
+        // The damage against the same bed without dry nights, as the game itself grows it.
+        decimal paidOut=0;int pieces=0;
+        foreach(var p in new[]{fine,dense}){
+            var bed=Bed(v,p);
+            var sound=ValleyStore.Decode(ValleyStore.Encode(v));
+            sound.History(Bed(sound,p))!.Thirst=0;
+            int n=v.Game.HarvestUnits(bed),q=v.Game.Grade(bed),n0=sound.Game.HarvestUnits(Bed(sound,p)),q0=sound.Game.Grade(Bed(sound,p));
+            decimal damage=n0*Price(bed.Crop,q0)-n*Price(bed.Crop,q),paid=Euro.Round(damage*CropCover.Share);
+            var expected=new CoverClaim(v.F.Day,bed.Id,bed.Crop,n,n0-n,q0,q,damage,paid);
+            Check(damage>0&&v.ClaimFor(bed)==expected,$"Schaden am Beet {bed.Id}: {v.ClaimFor(bed)} statt {expected}");
+            decimal before=v.F.Money,booked=v.F.Log.Income.GetValueOrDefault(CropCover.Payout);
+            var lot=Reap(v,p);
+            Check(lot.N==n&&lot.Q==q&&v.F.Money==before+paid&&v.F.Log.Income[CropCover.Payout]==booked+paid&&v.Cover!.Recent[^1]==expected&&
+                v.F.Log.Events.Any(e=>e.Contains("Ernteversicherung")&&e.Contains(Euro.Show(paid))),$"Erstattung am Beet {bed.Id}");
+            paidOut+=paid;pieces+=n0-n;
+        }
+        var c=v.Cover!;
+        Check(c.Cases==2&&c.Claims==paidOut&&pieces>0&&v.Cover.Recent.Any(x=>x.To<x.From)&&v.CoverTonight==0,"zwei Schadensfälle, Stück und Güte");
+        var e=v.Earnings(Valley.BookWindow+1);
+        Check(e.Running.Single(x=>x.Name==CropCover.Premium).Amount==c.Premiums&&e.Other==paidOut,"Beitrag als laufende Kosten, Erstattung als sonstiger Ertrag");
+        v=Reload(v);
+        Audit(v);
+        Reject(v,w=>w.S.Cover!.Premiums+=.01m,"Beitragssumme ohne Buchung");
+        Reject(v,w=>w.S.Cover!.Recent[0]=w.S.Cover.Recent[0] with{Paid=w.S.Cover.Recent[0].Paid+.01m},"Erstattung über 70 Prozent");
+        Reject(v,w=>w.S.Cover!.Recent[^1]=w.S.Cover.Recent[^1] with{Day=w.F.Day+1},"Schadensbeleg aus der Zukunft");
+        Reject(v,w=>w.S.Cover!.Recent[0]=w.S.Cover.Recent[0] with{Lost=0,To=w.S.Cover.Recent[0].From},"Schadensbeleg ohne Schaden");
+        Reject(v,w=>w.S.Cover!.Since=w.F.Day+1,"Police aus der Zukunft");
+        Reject(v,w=>w.S.Cover!.Ended=1,"Ende vor dem Beginn");
+        Reject(v,w=>w.S.Cover=null,"Buchungen ohne Police");
+        Do(v.EndCover());
+        Check(!v.Insured&&!v.EndCover().Ok&&Reload(v).Cover is {Running:false},"Police beendet");
+        Console.WriteLine($"OK ERNTEVERSICHERUNG · Beitrag {Euro.Show(tonight)} je Nacht für 2 Beete wie vorhergesagt gebucht · {Euro.Show(c.Premiums)} Beiträge, {Euro.Show(paidOut)} erstattet für {(pieces==1?"ein fehlendes Stück":$"{pieces} fehlende Stück")} und verlorene Güte, gegen dasselbe Beet ohne Trockennächte nachgerechnet · früheres Beet unversichert · Annahmestopp in trockenen Tagen · Police endet ohne Beitrag statt Schulden · 7 beschädigte Stände abgelehnt");
+    }
     public static void Run(){
         FirstRadish();
         Twin();
@@ -903,5 +1005,6 @@ public static class EnterpriseTests
         Cycle();
         Forecasts();
         ForecastLimits();
+        Cover();
     }
 }

@@ -213,6 +213,57 @@ public partial class Main
             " · eine Nacht im Lager · Miras Schicht ",Euro.Show(Valley.ShiftCost)," macht ihr Radieschen zu ",Euro.Show(today.Margin,true)," · Ergebnis ",Euro.Show(week.Result,true),
             " · Leuchte ",Euro.Show(lamp)," als Anlage · Bilanz ohne Differenz an ",V.F.Day," Tagen · gespeichert und geladen");
 
+        // Ernteversicherung. The farm search leads to the policy in the till. Two insured beds, radish and a
+        // dense carrot, go without water in dry days; the harvest shows the claims, listed after loading.
+        phase="Betrieb Versicherung";
+        for(int i=0;i<8&&V.DryStage>0;i++){Drain();V.F.Forecast="rain";var wet=V.Finish();Must(wet.Ok,wet.Message);ObserveHof();}
+        Open("find");yield return 0;
+        var search=Ui.Widget<LineEdit>("global");
+        search.GrabFocus();search.Text="Ernteversicherung";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;
+        Must(Ui.HasAction("Treffer Versicherungspolice"),"Hofsuche findet die Police unter Ernteversicherung");
+        Hit("Treffer Versicherungspolice");yield return 0;
+        Must(Panel=="ledger"&&Ui.CoverView is {Open:true,Claims:0}&&Ui.HasAction("Police abschließen")&&!V.Insured&&V.CoverBlock()==null,"Hofsuche führt zur Ernteversicherung");
+        Ui.AuditPremium();Shot("kasse-versicherung-leer");
+        Hit("Police abschließen");yield return 0;
+        Must(V.Cover is {Running:true} policy&&policy.Since==V.F.Day&&Ui.HasAction("Police beenden")&&!Ui.HasAction("Police abschließen"),"Police über die Hofkasse abgeschlossen");
+        Open("");yield return 0;
+        Must(Act(V.SetDryRule(3)),"Trockenperioden stark");
+        for(int i=0;i<10&&V.DryStage==0;i++){Drain();V.F.Forecast="sun";var dry=V.Finish();Must(dry.Ok,dry.Message);ObserveHof();}
+        Must(V.DryStage>0,"trockene Tage");
+        Must(Act(V.Order("sow",beds[0],"radish")),"Saat versichert");Drain();
+        Must(Act(V.Order("sow",beds[1],"carrot",1)),"dichte Saat versichert");Drain();
+        decimal premium=V.CoverTonight,charged=0;
+        Must(V.CoveredBeds==2&&premium>0&&V.Forecast(1).Days[0].Cover==premium,"Beitrag für zwei Beete angekündigt");
+        for(int i=0;i<2;i++){
+            decimal due=V.CoverTonight;
+            Drain();V.F.Forecast="sun";var dry=V.Finish();Must(dry.Ok,dry.Message);ObserveHof();
+            Must(V.F.Reports[^1].Log.Expense.GetValueOrDefault(CropCover.Premium)==due,"Beitrag der Nacht gebucht");
+            charged+=due;
+        }
+        for(int i=0;i<8&&!beds.Take(2).All(p=>V.F.Find(V.At(p)!.Id)!.Ready);i++){
+            foreach(var p in beds.Take(2))if(V.F.Find(V.At(p)!.Id) is {Ready:false} bed&&!V.Game.Wet(bed)){Must(Act(V.Order("water",p)),"Gießen");Drain();}
+            Drain();var night=V.Finish();Must(night.Ok,night.Message);ObserveHof();
+            charged+=V.F.Reports[^1].Log.Expense.GetValueOrDefault(CropCover.Premium);
+        }
+        decimal refund=beds.Take(2).Sum(p=>V.ClaimFor(V.F.Find(V.At(p)!.Id)!)?.Paid??0);
+        foreach(var p in beds.Take(2)){Must(Act(V.Order("harvest",p)),"Ernte");Drain();}
+        Must(V.Cover is {Cases:>=1} cover&&cover.Claims==refund&&refund>0&&cover.Premiums==charged,"Schadensfälle erstattet");
+        int cases=V.Cover!.Cases;
+        Balanced("mit Ernteversicherung");
+        Open("ledger");yield return 0;Hit("Hofkasse");yield return 0;Hit("Versicherung");yield return 0;
+        Must(Ui.CoverView.Open&&Ui.CoverView.Claims==cases,"Schadensbelege in der Hofkasse");
+        Ui.AuditPremium();Shot("kasse-versicherung");
+        Open("");yield return 0;
+        string insured=Statements();
+        Slot=3;Must(Save(false),"Speichern mit Police");
+        var held=V;Load(3);yield return 0;ObserveHof();
+        Must(V!=held&&!Store.Recovered&&Statements()==insured&&ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(held))&&V.Cover is {Running:true} reloaded&&reloaded.Cases==cases,"Police nach dem Laden");
+        Open("ledger");yield return 0;Hit("Hofkasse");yield return 0;Hit("Versicherung");yield return 0;
+        Must(Ui.CoverView.Open&&Ui.CoverView.Claims==cases,"Hofkasse nach dem Laden");
+        Open("");yield return 0;
+        GD.Print("OK ERNTEVERSICHERUNG KASSE · Hofsuche führt zur Police · Abschluss in der Hofkasse · ",Euro.Show(premium)," Beitrag je Nacht für 2 Beete wie angekündigt · ",
+            Euro.Show(charged)," Beiträge, ",Euro.Show(refund)," erstattet für ",cases==1?"einen Schadensfall":cases+" Schadensfälle"," · Belege in der Hofkasse · gespeichert und geladen");
+
         // The show garden predates the books. It receives an opening balance and keeps its accounts in play.
         phase="Betrieb Altstand";
         LoadWorld(Example());Open("");yield return 0;

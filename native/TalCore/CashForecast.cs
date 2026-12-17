@@ -2,13 +2,13 @@ using Bloom;
 namespace Tal;
 
 // Prognose der Betriebsrechnung. A forecast reads the farm and never books, plans or reserves.
-// Fixed payments are what the farm has already decided: planned shifts, loan instalments and
-// the cooling of the store. The harvest is what each bed may bring at the earliest, valued at
+// Fixed payments are what the farm has already decided: planned shifts, loan instalments, the
+// cooling of the store and the nightly premium of a crop insurance. The harvest is what each bed may bring at the earliest, valued at
 // today's market price. Low assumes that nothing is sold, High that store and harvest are.
-public sealed record ForecastDay(int Day,decimal Wages,decimal Instalment,decimal Interest,decimal Cooling,
+public sealed record ForecastDay(int Day,decimal Wages,decimal Instalment,decimal Interest,decimal Cooling,decimal Cover,
     int Beds,int Units,decimal Harvest,decimal HarvestCost,int Expiring,decimal Depreciation,decimal Low,decimal High)
 {
-    public decimal Fixed=>Wages+Instalment+Interest+Cooling;
+    public decimal Fixed=>Wages+Instalment+Interest+Cooling+Cover;
 }
 public sealed record MoneyForecast(int Day,decimal Cash,int StockUnits,decimal Stock,decimal StockCost,bool Recovery,
     IReadOnlyList<ForecastDay> Days)
@@ -18,6 +18,7 @@ public sealed record MoneyForecast(int Day,decimal Cash,int StockUnits,decimal S
     public decimal Instalments=>Days.Sum(d=>d.Instalment);
     public decimal Interest=>Days.Sum(d=>d.Interest);
     public decimal Cooling=>Days.Sum(d=>d.Cooling);
+    public decimal Cover=>Days.Sum(d=>d.Cover);
     public decimal Fixed=>Days.Sum(d=>d.Fixed);
     public int Beds=>Days.Sum(d=>d.Beds);
     public int Units=>Days.Sum(d=>d.Units);
@@ -30,7 +31,7 @@ public sealed record MoneyForecast(int Day,decimal Cash,int StockUnits,decimal S
     // The first evening on which the planned payments exceed the cash if nothing is sold until then.
     public ForecastDay? Short=>Days.FirstOrDefault(d=>d.Low<0);
     // Result of the period if store and harvest sell at today's market price.
-    public decimal Result=>Stock-StockCost+Harvest-HarvestCost-Wages-Cooling-Interest-Depreciation;
+    public decimal Result=>Stock-StockCost+Harvest-HarvestCost-Wages-Cooling-Cover-Interest-Depreciation;
 }
 // What a night expected of the evening of the day it opened, and of the evening six days later.
 public sealed record ForecastNote(int Day,decimal Low,decimal High,decimal Fixed,decimal WeekLow,decimal WeekHigh);
@@ -48,7 +49,7 @@ public sealed record WeekCheck(int From,int Day,decimal Low,decimal High,decimal
 public sealed partial class Valley
 {
     public const int ForecastDays=7,ForecastNotes=14;
-    static readonly string[] FixedAccounts=["Löhne","Kühlstrom","Kreditzinsen"];
+    static readonly string[] FixedAccounts=["Löhne","Kühlstrom","Kreditzinsen",CropCover.Premium];
 
     // The earliest day a bed can be harvested: every missing night of growth still has to come.
     public int RipeDay(Tile bed)=>F.Day+Math.Max(0,bed.Definition.Days-bed.Age);
@@ -99,6 +100,8 @@ public sealed partial class Valley
         decimal held=S.Lots.Select(l=>l.Origin).Distinct().Sum(id=>book.Lots.GetValueOrDefault(id)?.Value??0);
         var ripe=F.Tiles.Where(t=>t.Bed&&t.Crop!="").Select(t=>(Bed:t,Day:RipeDay(t))).Where(x=>x.Day<=last)
             .Select(x=>(x.Bed,x.Day,Units:Game.HarvestUnits(x.Bed),Grade:Game.Grade(x.Bed))).ToArray();
+        // The policy charges every insured bed for each night it still grows, as CoverNight does.
+        var insured=F.Tiles.Select(t=>(Bed:t,Premium:CoverPremium(t))).Where(x=>x.Premium>0).Select(x=>(Until:RipeDay(x.Bed),x.Premium)).ToArray();
         // Shelf life as the labels and the running cooling leave it while the store stays as it is.
         // A cooled lot gains its extra days night by night, exactly as CoolAtDusk grants them.
         int[] expiring=new int[days];
@@ -122,12 +125,13 @@ public sealed partial class Valley
                 .Sum(g=>MarketWorth(valued,g.Key.Crop,g.Key.Grade,g.Sum(x=>x.Units)));
             decimal cost=beds.Sum(x=>book.Centres.GetValueOrDefault(x.Bed.Id)?.Value??0);
             decimal wear=book.Assets.Sum(a=>a.Worn(day)-a.Worn(day-1));
-            low-=wages+night;high+=harvest-wages-night;
+            decimal cover=insured.Where(x=>day<x.Until).Sum(x=>x.Premium);
+            low-=wages+night+cover;high+=harvest-wages-night-cover;
             var due=recovery?Recover(low,ref lowCarry,ref lowDebt):
                 (Principal:dues.Where(d=>d.Day==day).Sum(d=>d.Principal),Interest:dues.Where(d=>d.Day==day).Sum(d=>d.Interest));
             var top=recovery?Recover(high,ref highCarry,ref highDebt):due;
             low-=due.Principal+due.Interest;high-=top.Principal+top.Interest;
-            list.Add(new(day,wages,due.Principal,due.Interest,night,beds.Length,beds.Sum(x=>x.Units),harvest,cost,expiring[day-today],wear,low,high));
+            list.Add(new(day,wages,due.Principal,due.Interest,night,cover,beds.Length,beds.Sum(x=>x.Units),harvest,cost,expiring[day-today],wear,low,high));
         }
         return new(today,F.Money,stored,worth,held,recovery,list);
     }
@@ -145,9 +149,10 @@ public sealed partial class Valley
             if(f.Wages>0)parts.Add($"Löhne {Euro.Show(f.Wages)}");
             if(f.Instalments+f.Interest>0)parts.Add($"Kredit {Euro.Show(f.Instalments+f.Interest)}"+(f.Interest>0?$", davon {Euro.Show(f.Interest)} Zinsen":""));
             if(f.Cooling>0)parts.Add($"Kühlstrom {Euro.Show(f.Cooling)}");
+            if(f.Cover>0)parts.Add($"Ernteversicherung {Euro.Show(f.Cover)}");
             text.Add($"Bis {until} stehen feste Zahlungen von {Euro.Show(f.Fixed)} an: {string.Join(" · ",parts)}.");
         }
-        text.Add(f.Short is {} gap?$"Ohne Verkäufe reicht die Kasse nicht. Am Abend von Tag {gap.Day} fehlen {Euro.Show(-gap.Low)}. Dann fällt eine Schicht aus oder eine Rate bleibt offen.":
+        text.Add(f.Short is {} gap?$"Ohne Verkäufe reicht die Kasse nicht. Am Abend von Tag {gap.Day} fehlen {Euro.Show(-gap.Low)}. Dann fällt eine Schicht aus"+(f.Cover>0?", eine Rate bleibt offen oder die Ernteversicherung endet.":" oder eine Rate bleibt offen."):
             $"Ohne Verkäufe bleiben am Abend von {until} {Euro.Show(f.Low)} in der Kasse.");
         if(f.StockUnits>0)text.Add($"Im Lager liegen {Pieces(f.StockUnits)}. Zum heutigen Marktpreis sind das {Euro.Show(f.Stock)} bei {Euro.Show(f.StockCost)} Herstellkosten.");
         text.Add(f.Units>0?$"Bis {until} {(f.Beds==1?"kann":"können")} frühestens {BedCount(f.Beds)} reif werden: {Pieces(f.Units)}, zum heutigen Marktpreis {Euro.Show(f.Harvest)} bei bisher {Euro.Show(f.HarvestCost)} Herstellkosten.":
