@@ -66,6 +66,8 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 
 Am Ziel führt dich die Karte **Dein Hof läuft** zur Hofchronik, zu den Möglichkeiten und zu weiteren Lernwegen. Mit **×** blendest du die Zeile aus. Unter **F1 → Unterstützung → Einstieg** schaltest du sie wieder ein.
 
+**In Entwicklung auf main:** Danach bleibt die Zeile als **Heute am Hof** stehen und nennt, was als Nächstes ansteht, vom reifen Beet über den Stall bis zur Nachtruhe. [Was steht heute an?](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera)
+
 [Wann lohnt sich die Kühlung?](docs/Weitental2/SPIELTIPPS.md#ernte-lagern-und-kühlen) · [Weitere Verkaufswege](docs/Weitental2/FRISCHE.md#drei-wege-zum-kunden)
 
 ## Hilfe und Tastenkürzel

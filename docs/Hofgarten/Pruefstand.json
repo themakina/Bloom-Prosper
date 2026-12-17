@@ -254,12 +254,20 @@
       "supplement": [
         "Bedienfeinschliff-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "88da23eab8c3ed54a00f92e5e0936483acbce2ffc61e54e12fdce94838bb3afc",
+      "results": "bedbb23fcbe5f19b3b2cfea91607d7e3fb97a5397ae80943f8d90f8c0e9ffce1",
+      "supplement": [
+        "Stall-Aussaat-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "88da23eab8c3ed54a00f92e5e0936483acbce2ffc61e54e12fdce94838bb3afc",
-  "results": "bedbb23fcbe5f19b3b2cfea91607d7e3fb97a5397ae80943f8d90f8c0e9ffce1",
+  "code": "cda75e9668bdf14ce9e9a6381c6f81706dd9d4a3e0cf24629cc9ad6485335385",
+  "results": "8869390e295367308c980bdfad9d6ffb29eab0381589e03108085ab167e16062",
   "supplement": [
-    "Stall-Aussaat-Linux.txt"
+    "Hofalltag-Linux.txt"
   ]
 }
