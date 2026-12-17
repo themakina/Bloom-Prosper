@@ -71,8 +71,33 @@ public partial class Hud
             if(!viewport.Encloses(rect)||!rect.HasArea())faceIssues.Add($"Außerhalb · {view} · {label} {rect}");
             foreach(var next in bounds.Skip(i+1))
                 if(rect.Grow(-.5f).Intersects(next.rect))faceIssues.Add($"Überlagerung · {view} · {label} {rect} / {next.label} {next.rect}");
+            // Eine Meldung über einem großen Fenster verdeckt keine seiner Schaltflächen.
+            if(ToastShown&&ToastRect.Intersects(rect))faceIssues.Add($"Meldung verdeckt · {view} · {label} {rect} / {ToastRect}");
+        }
+        if(ToastShown){
+            ToastViews++;if(ToastMoved)ToastShifts++;
+            if(!viewport.Encloses(ToastRect))faceIssues.Add($"Meldung außerhalb · {view} · {ToastRect}");
         }
         return bounds.Count;
+    }
+    internal int ToastViews,ToastShifts;
+    // Pfeile der Zahlenfelder aus dem Thema: eigene Winkel statt Godots Vorgabe und der Kontrast
+    // des Winkels zu seiner Platte über der Karte, für Normal, Hover, gedrückt und am Anschlag.
+    internal (bool own,float live,float dim) SpinArrows(){
+        bool own=true;float live=float.MaxValue,dim=float.MaxValue;
+        foreach(bool up in new[]{true,false}){
+            string side=up?"up":"down";
+            foreach(var (icon,box,matt) in new[]{("","",false),("_hover","_hovered",false),("_pressed","_pressed",false),("_disabled","_disabled",true)}){
+                var mark=fieldTheme!.GetIcon(side+icon,"SpinBox");
+                own&=mark==Chevron(up)&&mark.GetSize()==new Vector2(10,6);
+                var plate=((StyleBoxFlat)fieldTheme.GetStylebox(side+"_background"+box,"SpinBox")).BgColor;
+                var ground=Pine.Lerp(new Color(plate,1),plate.A);
+                float ratio=Contrast(fieldTheme.GetColor(side+icon+"_icon_modulate","SpinBox"),ground);
+                if(matt)dim=Math.Min(dim,ratio);else live=Math.Min(live,ratio);
+            }
+        }
+        own&=fieldTheme.GetConstant("buttons_width","SpinBox")==ArrowWidth;
+        return (own,live,dim);
     }
 
     static readonly FaceRole[] SheetRoles=Enum.GetValues<FaceRole>();
@@ -123,7 +148,7 @@ public partial class Main
 
         // 1 · Musterbogen: alle Rollen und Zustände, Kontraste, Unterscheidbarkeit.
         Ui.Sheet=true;
-        int cells=0;float lowest=99,edge=99;
+        int cells=0;float lowest=99,edge=99,arrows=99;
         foreach(var (contrast,assist) in new[]{(false,false),(true,false),(false,true)}){
             Desk.Contrast=contrast;Desk.ColourAssist=assist;
             for(int i=0;i<3;i++)yield return 0;
@@ -150,6 +175,10 @@ public partial class Main
                     edge=Math.Min(edge,Hud.Contrast(plain.Line,Hud.Pine));
             }
             Must(edge>=3f,$"Kontur gegen Karte {edge:0.00}");
+            // Zahlenfelder: eigene Winkel auf Platten der Mengentaste, auch bei hohem Kontrast.
+            var (own,live,matt)=Ui.SpinArrows();
+            Must(own&&live>=4.5f&&matt>=3f,$"Pfeile der Zahlenfelder {own} {live:0.00} {matt:0.00}");
+            arrows=Math.Min(arrows,live);
         }
         Desk.Contrast=Desk.ColourAssist=false;yield return 0;yield return 0;
         // Fokus und Auswahl zugleich: Der Fokus liegt außen, die Auswahl bleibt innen sichtbar.
@@ -171,7 +200,7 @@ public partial class Main
         long sheetBytes=Ui.DrawBytes;
         Must(sheetBytes<=2048,$"Musterbogen {sheetBytes} Bytes je Bild");
         Ui.Sheet=false;yield return 0;
-        GD.Print($"OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · {cells} Kontraste ab {lowest:0.0} : 1 · Kontur {edge:0.0} : 1 · Fokus mit Auswahl · Doppelklick · {sheetBytes} Bytes je Bild");
+        GD.Print($"OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · {cells} Kontraste ab {lowest:0.0} : 1 · Kontur {edge:0.0} : 1 · Zahlenfeldpfeile {arrows:0.0} : 1 · Fokus mit Auswahl · Doppelklick · {sheetBytes} Bytes je Bild");
 
         // 2 · Werkzeugwechsel: genau ein gewähltes Werkzeug, Auswahl ist keine Haupthandlung.
         LoadWorld(Example());World.MorningView(V);
@@ -287,9 +316,13 @@ public partial class Main
         var before=GetWindow().Size;
         Vector2I[] formats=RequestedFormat() is {} only?[only]:[new(1280,720),new(1920,1080),new(2560,1080)];
         (int hud,int size,int text,bool still)[] scales=[(100,100,100,false),(100,113,120,true),(80,80,90,false)];
+        // Danach zeigt jedes große Fenster für ein Bild eine Meldung. Die Prüfung sieht, dass sie keine Schaltfläche verdeckt.
         IEnumerable<int> Look(int frames=2){
             for(int i=0;i<frames;i++)yield return 0;
             views+=Ui.AuditFaces();
+            if(Panel is ("" or "context")||Ui.InPanel)yield break;
+            Tell("Probe · Die Meldung steht neben dem Fenster und verdeckt keine Schaltfläche.");yield return 0;
+            Ui.AuditFaces();NoteTime=0;
         }
         // Reiter eines Fensters der Reihe nach, danach zurück zum ersten.
         IEnumerable<int> Pages(){
@@ -373,11 +406,11 @@ public partial class Main
                 Open("");yield return 0;
             }
         }
-        Desk=desk;
+        Desk=desk;NoteTime=0;
         GetWindow().Size=before;
         for(int i=0;i<4;i++)yield return 0;
         Must(Ui.FaceIssues.Count==0,$"{Ui.FaceIssues.Count} Befunde\n"+string.Join("\n",Ui.FaceIssues));
-        GD.Print($"OK SCHALTFLÄCHEN FORMAT · {string.Join(", ",formats.Select(f=>f.X+" × "+f.Y))} · je {scales.Length} Skalierungen · {views} Ziele · {Ui.SeenViews} Ansichten · keine Kürzung, Überlagerung oder zweite Haupthandlung");
+        GD.Print($"OK SCHALTFLÄCHEN FORMAT · {string.Join(", ",formats.Select(f=>f.X+" × "+f.Y))} · je {scales.Length} Skalierungen · {views} Ziele · {Ui.SeenViews} Ansichten · Meldung in {Ui.ToastViews} Fensteransichten frei, {Ui.ToastShifts} davon neben das Fenster gerückt · Kürzel in zwei Zeilen abgesetzt: {(Ui.KeyedLines.Count==0?"keins":string.Join(", ",Ui.KeyedLines.Order()))} · keine Kürzung, Überlagerung oder zweite Haupthandlung");
     }
     // Prüfformat aus --tal-format=BREITExHÖHE, etwa 1280x720.
     static Vector2I? RequestedFormat(){

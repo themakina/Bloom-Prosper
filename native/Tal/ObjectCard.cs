@@ -13,6 +13,12 @@ public partial class Hud
 
     // Evaluate the available screen space after HUD, map legend and movable windows.
     // The pointer follows the same terrain height and projection as the object.
+    bool Crowded(Rect2 r){
+        var wide=r.Grow(5);
+        foreach(var d in dead)if(wide.Intersects(d))return true;
+        foreach(var a in hits)if(r.Intersects(a.rect))return true;
+        return false;
+    }
     bool BeginReading(Site place,float height){
         var point=View.OnGround(WorldView.Locate(place))+Vector3.Up*height;
         if(!View.Eye.IsPositionInFrustum(point))return false;
@@ -20,13 +26,15 @@ public partial class Hud
         if(!new Rect2(Vector2.Zero,ScreenSize).Grow(-10).HasPoint(p))return false;
         float z=HudZoom,w=322*z,h=76*z;
         var safe=new Rect2(12,12,ScreenSize.X-24,ScreenSize.Y-24);
-        foreach(float dy in new[]{-h-23*z,23*z}){
+        // Lagen und Prüfung ohne Zuweisung: Die Karte steht in jedem Bild neu.
+        Span<float> rows=[-h-23*z,23*z],shifts=[85*z,w-68*z,w*.5f,-17*z,w+17*z];
+        foreach(float dy in rows){
             float y=p.Y+dy;
             if(y<safe.Position.Y||y+h>safe.End.Y)continue;
-            foreach(float dx in new[]{85*z,w-68*z,w*.5f,-17*z,w+17*z}){
+            foreach(float dx in shifts){
                 float x=Math.Clamp(p.X-dx,12,safe.End.X-w);
                 var r=new Rect2(x,y,w,h);
-                if(dead.Any(d=>r.Grow(5).Intersects(d))||hits.Any(a=>r.Intersects(a.rect)))continue;
+                if(Crowded(r))continue;
                 watchRect=r;
                 float px=Math.Clamp(p.X,x+23*z,x+w-23*z);
                 float tail=dy<0?r.End.Y:y;
@@ -40,8 +48,8 @@ public partial class Hud
                 var baseB=Local(b);
                 var end=Local(p);
                 var inset=dy<0?Vector2.Up:Vector2.Down;
-                DrawColoredPolygon([baseA+inset,baseB+inset,end],Pine);
-                DrawPolyline([baseA,end,baseB],Edge,1.4f,true);
+                DrawColoredPolygon(Three(baseA+inset,baseB+inset,end),Pine);
+                DrawPolyline(Three(baseA,end,baseB),Edge,1.4f,true);
                 return true;
             }
         }
