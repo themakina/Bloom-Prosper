@@ -20,6 +20,13 @@ public partial class Hud
     // the reference hour that decides about strain and storm damage.
     internal WindLoad? CropWind {get;private set;}
     internal WindLoad? CropDay {get;private set;}
+    // What the air does with light things at the chosen field and the way
+    // it takes them within ten seconds: the stream of pollen, dust and
+    // leaves in the picture and of leaves and seeds at night.
+    internal AirCargo? SelectedCargo {get;private set;}
+    readonly List<(float X,float Z)> trail=[];
+    internal IReadOnlyList<(float X,float Z)> CargoTrail=>trail;
+    (Cell Cell,Wind Wind,ClimateGrid? Grid) cargoFor;
     static string Motion(WindLoad load)=>load.Air.Gust>=load.Break?"über der Bruchgrenze":
         load.Air.Gust>=load.Lodge?"über der Kippgrenze":load.Level switch{
             WindStrain.Strained=>"biegt sich stark",WindStrain.Swaying=>"wiegt sich",_=>"steht ruhig"};
@@ -159,6 +166,23 @@ public partial class Hud
                 WindArrow(centre,heading,Math.Clamp(5+speed*1.2f,6,15),jet?Botanical.Gold:Milk);
             }
             MapFlow=(turned,eddies,jets);
+            if(cargoFor!=(sampleCell,wind,grid)){
+                cargoFor=(sampleCell,wind,grid);
+                trail.Clear();
+                SelectedCargo=null;
+                if(!grid.Walled(sampleCell)){
+                    SelectedCargo=V.CargoAt(sampleCell,wind);
+                    grid.Drift(sampleCell.X+.5f,sampleCell.Z+.5f,wind,10,trail);
+                }
+            }
+            // The way ends at the edge of the map.
+            Vector2 Pixel((float X,float Z) p)=>new(left+(p.X-x0)*size,top+(p.Z-z0)*size);
+            foreach(var (tone,width) in new[]{(Pine,4f),(Botanical.Gold,1.8f)})
+                for(int i=1;i<trail.Count;i++){
+                    Vector2 a=Pixel(trail[i-1]),b=Pixel(trail[i]);
+                    if(!map.HasPoint(a)||!map.HasPoint(b))break;
+                    DrawLine(a,b,tone,width,true);
+                }
         }
         if(climateLayer==1&&windReference is {} pin&&Valley.Plot(pin)==district&&pin!=sampleCell){
             var mark=new Rect2(left+(pin.X-x0)*size,top+(pin.Z-z0)*size,19,19);
@@ -233,6 +257,19 @@ public partial class Hud
         Stroke(Milk,1.8f);
     }
 
+    // Where the air takes something light from this field, and whether it
+    // lifts the leaves and the dust lying there.
+    internal static string CargoNote(AirCargo c,Cell from)
+    {
+        float dx=c.Path.X-from.X-.5f,dz=c.Path.Z-from.Z-.5f;
+        int towards=((int)MathF.Round(MathF.Atan2(dx,-dz)*180/MathF.PI)+360)%360;
+        var note=new List<string>{c.Trapped?c.Air.Character==AirCharacter.Eddy?"Leichtes kreist hier im Wirbel":"Leichtes kommt hier kaum voran":
+            $"In 10 s trägt die Luft Leichtes {Measures.Show((decimal)MathF.Round(c.Path.Length),Unit.Metre)} nach {Wind.Compass(towards)}"};
+        if(c.Litter>=Valley.LitterSeen)note.Add(c.LeavesMove?"Laub fliegt auf":$"Laub liegt bis Böen von {Speed(ClimateGrid.LeafGust)}");
+        if(c.Dust>0)note.Add(c.DustRises?"Staub steigt auf":$"Staub ab Böen von {Speed(ClimateGrid.DustGust)}");
+        return string.Join("   ·   ",note);
+    }
+
     static string AirNote(LocalWind w)=>w.Character switch{
         AirCharacter.Jet=>$"Düse +{w.Gain-1:P0}",
         AirCharacter.Eddy=>$"Wirbel · Schutz {w.Shelter:P0}",
@@ -296,6 +333,7 @@ public partial class Hud
                 WindAloft=[WindOn(sampleCell,mapWind,.5f),WindOn(sampleCell,mapWind,2),WindOn(sampleCell,mapWind,6)];
                 T($"Über diesem Feld   ·   in 0,5 m {Speed(WindAloft[0].Speed)}   ·   in 2 m {Speed(WindAloft[1].Speed)}   ·   in 6 m {Speed(WindAloft[2].Speed)}",671,427,775,16,Fade);
             }
+            T(SelectedCargo is {} cargo?CargoNote(cargo,sampleCell):"Drinnen steht die Luft und trägt nichts fort.",671,452,775,16,Fade);
         }else{
             T($"Modellwerte   ·   {light}    /    {s.SoilName}    /    {s.Rain:0.0} mm Regen    /    Gefälle {s.Slope:P0}",671,399,777,17,Fade);
             T($"Hanghöhe {s.Height:0.0} m   ·   Böen bis {Speed(SelectedWind.Gust)}   ·   {s.Shade:P0} der Sonnenbahn beschattet",671,427,775,16,Fade);

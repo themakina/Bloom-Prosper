@@ -6,10 +6,10 @@
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Obst und Küche](#obstwiese-und-einkochküche) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 ## Den Sommergarten erkunden
@@ -59,6 +59,18 @@ Für eine Pflanze zählt der Wind in der Höhe ihrer Krone. Öffne **Karte → V
 
 In der Voreinstellung ist die Regel Sturm aus. Dann siehst du die Bewegung und die Werte in der Windkarte, aber keine Pflanze kippt oder bricht. Unter Glas steht die Luft, dort gibt es keine Windlast.
 
+## Was trägt der Wind mit sich?
+
+**In Entwicklung auf main.** Der Wind bewegt nicht nur Pflanzen. Er nimmt Laub, Schnittgut und Samen mit, und zwar entlang der Strömung, die du in der [Windkarte](#wo-steht-ein-beet-windgeschützt) siehst.
+
+- **Was du im Hof fliegen siehst.** Über blühender Wiese treibt im Frühling und Sommer Blütenstaub, im Herbst segelt Laub aus den Kronen. Liegt Laub offen auf der Wiese, hebt jede Böe ab etwa 4,5 m/s an seinem Ort ein paar Blätter ab und lässt sie ein Stück weiter wieder fallen. Von Kies, Trampelpfaden und trockenen Beeten steigt ab etwa 5,5 m/s Staub auf. Alles folgt der Luft an seinem Ort: Es weicht Wänden aus, wird in Lücken schneller und kreist hinter Gebäuden. Bei Regen, Nebel und Schnee bleibt alles liegen. Wie viel davon zu sehen ist, stellst du unter **Menü → Grafik und Leistung → Umgebung** ein.
+- **Die Windkarte zeigt den Weg.** Wähle unter **Karte → Vegetation → Standort → Wind** ein Feld. Eine goldene Linie zeigt, wohin die Luft dort Leichtes in den nächsten 10 Sekunden trägt. Darunter steht, wie weit und in welche Himmelsrichtung, ob Laub auffliegt und ob Staub aufsteigt. In einem Wirbel steht dort, dass Leichtes kreist.
+- **Laub sammelt sich im Windschatten.** In einer Nacht mit Böen ab etwa 4,5 m/s hebt der Wind einen Teil des Laubs und des Schnittguts von der offenen Wiese ab. Es wandert mit der Luft, durch Lücken zwischen Gebäuden weiter als im Schutz. Liegen bleibt es dort, wo die Luft zur Ruhe kommt: hinter einem Haus, am Fuß einer Wand, vor einem Zaun oder einer Hecke. Ein Zaun hält knapp die Hälfte zurück, der Rest zieht weiter. An diesen Stellen wird aus dem Laub Humus.
+- **Was den Hof verlässt, ist fort.** Laub, das über die Grundstücksgrenze oder in einen Teich weht, kommt nicht zurück. Nasses Laub bleibt eher liegen. Unter Schnee bewegt sich nichts.
+- **Samen folgen der Luft am Ort.** Wildblumen breiten sich in die Richtung aus, in die die Luft an ihrer Stelle strömt. Dicht hinter einem Schuppen kann das die Gegenrichtung zum Talwind sein.
+
+Beides gehört zur Regel **Ausbreitung** unter **Karte → Vegetation → Spielregeln**. Auf **Aus** bleibt Laub liegen, wo es fällt. Höhere Stufen bewegen mehr.
+
 ## Pflanzen und Wasser
 
 **Seit 1.0.0.0** · In der **Saatgutbank** unter **Saatgut** vergleichst du Erbsen und Buschbohnen nach **Merkmalen**, **Stammbaum** und **Zuchthistorie** und wählst den Saatposten für das nächste Beet. Für eigene Saat lässt du reife Hülsen zwei Nächte stehen und gewinnst Saat statt einer Frischernte. Unter **Kreuzen** wählst du zwei blühende Beete derselben Art. Mit **Aussaat** kommst du zur Saatliste zurück. [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
@@ -101,13 +113,15 @@ In Version 1.0.0.0 findest du **Rasen mähen** unter **Mehr**. Mit **L** kannst 
 | Merkmal | Wirkung |
 | --- | --- |
 | Ertrag | Die höchste Stufe bringt bei jeder Ernte ein Stück mehr, die zweithöchste bei der ersten Ernte. Die beiden niedrigen Stufen kosten ein Stück. Eine Einzelpflanze bleibt unverändert. |
-| Geschmack | Wird vererbt und angezeigt. Auf den Preis wirkt er noch nicht. |
+| Geschmack | Wird vererbt und angezeigt. In Entwicklung auf main: Auf der Dorfrunde bringt jede Stufe über der Handelssaat 5 % mehr je Stück, höchstens 10 %, jede Stufe darunter 5 % weniger. Am Stand und auf dem Markt zählt der Geschmack noch nicht. |
 | Wuchstempo | Schnelle Linien reifen einen Tag früher, langsame brauchen eine Nacht länger. |
-| Widerstandskraft | Robuste Linien geraten langsamer unter Stress und überstehen ein bis zwei Stresstage oder Fäulnisnächte ohne Güteverlust. Empfindliche verlieren die Güte schneller. |
+| Widerstandskraft | Robuste Linien geraten langsamer unter Stress und überstehen ein bis zwei Stresstage oder Fäulnisnächte ohne Güteverlust. Empfindliche verlieren die Güte schneller. In Entwicklung auf main: Mit der Regel **Schädlinge & Pilze** erreichen robuste Linien die Befallsschwelle ein bis zwei Nächte später, empfindliche eine Nacht früher. Im Sturm kippen robuste Linien erst bei stärkeren Böen. |
 
 Dazu kommen zwei sichtbare Merkmale je Art: bei der Erbse Blütenfarbe und Hülsenfarbe, bei der Buschbohne Hülsenfarbe und Kornfarbe. Die seltene Variante zeigt sich nur, wenn beide Eltern sie weitergeben. Eine Linie kann sie verdeckt tragen.
 
 **Warum fällt eigene Saat anders aus als die Eltern?** · Handelssaat ist eine Hybride. Ihre Nachkommen spalten in allen Merkmalen auf: Manche werden besser, manche schlechter. Die **Stabilität** nennt den Anteil der Erbanlagen, die eine Linie sicher weitergibt. Bei 100 % ist sie samenfest, ihr Nachbau fällt aus wie sie selbst. Gleiche Eltern ergeben in deinem Spielstand bei derselben Saatgewinnung dieselben Nachkommen. Erneutes Laden würfelt nicht neu. Etwa jede 24. neue Linie trägt eine spontane Mutation.
+
+**Wie lese ich gezielt aus?** · **In Entwicklung auf main.** Öffne die Saatgutbank und klicke unter **Merkmale** auf die Zeile des Merkmals, das besser werden soll, zum Beispiel **Ertrag**. Die Kopfzeile zeigt dann „Auslese Ertrag“. Bei jeder folgenden Saatgewinnung dieser Art bleibt von drei Nachkommen der mit der höchsten Stufe in diesem Merkmal. Dafür gibt das Beet eine Saatportion weniger. Ein Beet mit nur einer Saatportion gibt sie ohne Auslese. Die Beetkarte und das Rechtsklickmenü nennen die Auslese vor dem Klick, die Zuchthistorie zeigt sie an der neuen Linie. Eine samenfeste Linie gibt ohne Kreuzung immer dieselbe Saat und behält deshalb die volle Menge. Ein zweiter Klick auf die Zeile hebt die Auslese auf.
 
 **Was gehört nicht zu den Erbanlagen?** · Pflege, Abstand, Standort und Erntegüte. Eine schlecht gepflegte Mutterpflanze gibt schwächere Saat, die Saatgüte gilt aber nur für diesen einen Posten. Die Erbanlagen der Linie bleiben gleich. Die Seite **Merkmale** zeigt beides getrennt und führt zu den Beeten, auf denen die Linie gerade wächst.
 
@@ -125,6 +139,10 @@ Dazu kommen zwei sichtbare Merkmale je Art: bei der Erbse Blütenfarbe und Hüls
 Die Werte gelten für die Regel **Leicht**. Bei **Mittel** und **Stark** liegen alle Schwellen früher, der Abstand zwischen den Linien bleibt gleich. Die Saatgutbank zeigt unter **Merkmale**, wie die Stresstage eines Beets für seine Linie zählen, zum Beispiel „Trockenstress 4 Tage, zählt bei dieser Linie wie 2“. Wachsen kann auch eine robuste Linie in einer zu trockenen Nacht nicht. Ihre Ernte verschiebt sich wie bei jeder anderen.
 
 Bei [Dauerregen](#was-tun-wenn-es-tagelang-regnet) gilt dieselbe Regel für die Fäulnisnächte: Eine sehr robuste Linie verträgt zwei Nächte im Wasser mehr, eine robuste eine Nacht, eine sehr empfindliche eine Nacht weniger. Unter **Karte → Vegetation → Pflanzenverlauf** steht die Zählung der Linie hinter den Stresstagen und Fäulnisnächten eines Beets, zum Beispiel „Fäulnis 2 Nächte (zählt nicht)“. Eine Drainage hilft jeder Linie.
+
+**Schützt Widerstandskraft auch vor Befall?** · **In Entwicklung auf main.** Ja, sobald die Regel **Schädlinge & Pilze** unter den Spielregeln eingeschaltet ist. Warme, feuchte Nächte lassen Pilze wachsen. In heißen Nächten kommen Schädlinge, vor allem bei Unkraut, dichter Nachbarschaft oder trockener Luft. Der Befall eines Beets steigt Nacht für Nacht, bis er die Pflanzen schwächt. Eine sehr robuste Linie erreicht diese Schwelle zwei Nächte später als Handelssaat, eine robuste eine Nacht später, eine sehr empfindliche eine Nacht früher. Bei der Stufe **Mittel** ist Handelssaat nach zwei feuchten, warmen Nächten von Pilz befallen, eine sehr robuste Linie erst nach vier. Pflanzenpflege, Jäten und luftiges Pflanzen helfen jeder Linie.
+
+**Steht eine robuste Sorte fester im Wind?** · **In Entwicklung auf main.** Ja. Eine sehr robuste Linie kippt und bricht erst bei 8 % stärkeren Böen als Handelssaat, eine robuste bei 4 % stärkeren, eine sehr empfindliche schon bei 4 % schwächeren. Reife Erbsen kippen als Handelssaat ab etwa 10,6 m/s Böe in Kronenhöhe, eine sehr robuste Linie erst ab 11,4 m/s. Unter **Karte → Vegetation → Wind** nennt die Windlast eines Beets, ab welcher Böe es kippt und bricht. Schäden richtet der Sturm nur mit der Regel **Sturm** an. Ein Zaun oder ein Platz im Windschatten hilft jeder Linie.
 
 **Ist meine Linie besser als Handelssaat?** · **In Entwicklung auf main.** Miss es. Säe beide am selben Tag mit gleichem Abstand auf zwei Beete und öffne **Hofbuch → Beetvergleich → Neuer Versuch**. Die Frage **Sorte** wählt zwei Beete mit verschiedener Saat vor. Pflege beide gleich und ernte beide. Das Ergebnis nennt Stückzahl, Güte und die Nächte bis zur Reife. In der **Zuchthistorie** der Linie steht danach zum Beispiel „Versuch gegen Handelssaat: +1 Stück, 1 Nacht früher reif“. Tragen beide Beete dieselbe Saat, bleibt der Start mit diesem Grund gesperrt. Nimmst du von einem Versuchsbeet Saat statt der Ernte, endet der Versuch ohne Ergebnis. Auch bei den Fragen Bewässerung, Abstand und Standort nennt der Beetvergleich die Saat beider Beete und warnt, wenn sie verschieden ist.
 
@@ -242,6 +260,8 @@ Nach dem Abtrocknen erholt sich das Angebot im Tal über einige Tage. Unten im F
 
 Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stall drei Nächte lang während der Brut. Nach sieben weiteren versorgten Nächten ist das Küken ausgewachsen.
 
+**In Entwicklung auf main.** Angestellte mit dem Fach Tierpflege übernehmen Tränke, Futter, Pflege und Eier für dich. Wie das geht, steht unter [Stallarbeit](#stallarbeit-abgeben).
+
 ## Angeln und Fische züchten
 
 **Angeln am Dorfsee** · Öffne **K → Am Dorfsee angeln**. In einem älteren Spielstand kannst du zuerst **Dorfsee ergänzen …** wählen und den Ausbau bestätigen. Kaufe eine Angel, wähle Karpfen oder Schleie und stelle die Menge ein. Erst am Steg bezahlst du für Karte und Köder. Nach der Rückkehr hast du bis zum Ende des Folgetags Zeit für den Verkauf über **M** oder die Verarbeitung.
@@ -358,14 +378,14 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 
 1. **Einstellen.** Unter **Bewerbungen** stehen sechs Personen mit Beruf, Fähigkeiten, Eigenart und Lohnerwartung. Wähle die Vertragsart und stelle die Person ein. Eine **Aushilfe auf Abruf** kostet je Stunde 15 % mehr, aber nur an gebuchten Tagen. **Teilzeit** heißt drei feste Tage zu vier Stunden. **Vollzeit** heißt fünf feste Tage zu acht Stunden bei 8 % weniger Stundenlohn. Feste Verträge laufen bei Krankheit und Urlaub weiter.
 2. **Schicht planen.** Für eine Aushilfe buchst du unter **Team** eine Schicht von zwei bis sechs Stunden für heute oder morgen. Bis zum Beginn kannst du sie kostenlos absagen. Bei festen Verträgen legst du im Dienstplan Wochentage und Beginn fest.
-3. **Arbeiten lassen.** Im Dienst übernimmt die Person passende Arbeit von selbst: Gießen, Boden lockern, Jäten, Kompost, Ernten, Äpfel pflücken und Einlagern. Unter **Aufgaben** siehst du jede offene Arbeit und für jede Person Beginn, Ende und Lohnanteil. Dort teilst du eine Arbeit auch gezielt zu.
+3. **Arbeiten lassen.** Im Dienst übernimmt die Person passende Arbeit von selbst: Beete und Bäume gießen, Jäten, Kompost ausbringen, Ernten, Äpfel pflücken und Einlagern. Unter **Aufgaben** siehst du jede offene Arbeit und für jede Person Beginn, Ende und Lohnanteil. Dort teilst du eine Arbeit auch gezielt zu.
 
 **Was kostet eine Schicht?** · Der Lohn wird einmal gebucht, wenn die Schicht beginnt, auch wenn wenig zu tun ist. Der **Lohnanteil** einer Arbeit ist der Teil dieses Lohns, den sie bindet. Eine Zuteilung kostet nichts zusätzlich. Reicht die Hofkasse beim Schichtbeginn nicht, fällt die Schicht aus, und eine Karte führt dich ins Fenster. Das **Lohnbuch** zeigt Löhne, Prämien, Kurse und Abfindungen. Die [Betriebsrechnung](#was-verdient-der-hof) trägt den Lohnanteil jeder erledigten Arbeit auf das Beet oder in die Ernte. Zeit ohne Aufgabe steht dort als **Lohn ohne Zuordnung**.
 
 **Warum übernimmt niemand diese Arbeit?** · Die Zeile unter **Aufgaben** nennt den Grund.
 
 - **Kanne belegt** · Gießkanne und Schubkarre gibt es nur einmal. Wer zuerst zugreift, behält sie, bis die Arbeit fertig oder abgebrochen ist. Mit **Meine Aufträge übergeben** gibst du deine eingeplanten Arbeiten samt Gießkanne ab. **Aufträge stoppen** gibt Geräte und Ziele sofort frei.
-- **Stufe fehlt** · Gießen, Lockern, Jäten und Ernten verlangen Stufe 1 im Fach, Kompost und Äpfelpflücken Stufe 2. Die Schubkarre verlangt Stufe 1 in Handel und Transport.
+- **Stufe fehlt** · Gießen, Bäume gießen, Jäten und Ernten verlangen Stufe 1 im Fach, Kompost, Aussaat und Äpfelpflücken Stufe 2. Die Schubkarre verlangt Stufe 1 in Handel und Transport.
 - **Zeit reicht nicht** · Weg und Arbeit müssen vor dem Schichtende fertig werden. Am Schichtende beendet die Person den begonnenen Schritt und bringt getragene Ware noch ins Haus.
 - **Kiste voll** oder **Lager voll** · Die Ernte passt nicht mehr in die Erntekiste oder ins Lager.
 - **Kreuzung reift** oder **Saat reift** · Bestäubte Beete und geschonte Hülsen erntet das Personal nur, wenn du die Arbeit ausdrücklich zuteilst. Die Frischernte verwirft die Kreuzung. Auch Wasserrücklage und Kompostvorgabe deiner Morgenrunde gelten für das Personal.
@@ -376,7 +396,24 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 
 **Zufrieden halten** · Die Zufriedenheit sinkt, wenn der Lohn unter der Erwartung liegt, die Schicht kaum Arbeit hat, es regnet oder du einen Urlaubswunsch ablehnst. **Lohn + 0,20 €**, eine **Prämie** von 5 € und genehmigter Urlaub heben sie. Wer drei Nächte lang sehr unzufrieden ist, kündigt. Eine Krankheit dauert bis zu drei Tage. Kündigst du selbst, kostet das in Teilzeit einen und in Vollzeit zwei Schichtlöhne Abfindung.
 
-**Was Angestellte noch nicht tun** · Sie säen nicht, versorgen keine Ställe und übernehmen weder Verkauf noch Lieferfahrten. Das Fach Tierpflege ist deshalb mit „ohne Einsatz“ gekennzeichnet. Für Verkaufswege buchst du weiter Mira.
+### Stallarbeit abgeben
+
+**In Entwicklung auf main.** Angestellte mit dem Fach Tierpflege versorgen auch deine Hühnerställe. **Tränke füllen**, **Hühner füttern** und **Eier sammeln** verlangen Stufe 1, **Hühner pflegen** Stufe 2. Im Dienst kommt der Stall vor dem Garten. Für die Tränke nehmen sie die Gießkanne, gefüttert wird mit dem Weizen aus deinem Vorrat. Unter **Team** schaltest du jede dieser Aufgaben für eine Person einzeln ab. Hast du schon vorher Personal eingestellt, übernimmt es die Stallarbeit von selbst, sobald es die Stufe dafür hat.
+
+- **Wer ist am Stall?** · Im Stallfenster steht beim jeweiligen Schritt, wer gerade füttert oder die Tränke füllt. Diesen Schritt kannst du dann nicht noch einmal einplanen. Willst du ihn selbst erledigen, stoppe den Auftrag unter **Personal**. Unter **Aufgaben** übernimmst du mit **Selbst** eine offene Stallarbeit für deine eigene Figur.
+- **Futter vorgemerkt** · Der Weizen reicht nur für einen Stall, den schon jemand füttern will. Kaufe Weizen nach. Fehlen Futter oder Wasser für die Nacht, meldet die Hofpost das einmal am Tag.
+- **Brutei** · Solange eine Brut möglich ist, lässt das Personal das jüngste befruchtete Ei im Nest. Ob daraus ein Küken wird, entscheidest du mit **Ei ausbrüten**.
+- **Lohnt sich das?** · Eine ganze Schicht für einen kleinen Stall kostet mehr, als die Eier einbringen. Der Lohnanteil der Stallarbeit landet in der [Betriebsrechnung](#was-verdient-der-hof) bei Eiern und Stall, die übrige Zeit als **Lohn ohne Zuordnung**. Plane die Stallrunde deshalb in eine Schicht, in der auch Garten und Ernte Arbeit bieten.
+
+### Aussaat übergeben
+
+**In Entwicklung auf main.** Was auf welches Beet kommt, entscheidest du. Plane die Aussaat wie gewohnt mit Saat und Pflanzabstand. Unter **Personal → Aufgaben** steht dann jedes geplante Beet mit Beginn, Ende und Lohnanteil für alle im Dienst, und ein Klick übergibt dieses eine Beet. **Meine Aufträge übergeben** unter **Team** gibt die geplante Aussaat zusammen mit deinen übrigen Aufträgen ab. Säen verlangt Gartenpflege Stufe 2.
+
+- **Saat bleibt vorgemerkt** · Kultur, Abstand und Saatposten wechseln unverändert, auch eine eigene Linie aus der Saatgutbank. Bis gesät ist, bleibt die Saat reserviert, und kein anderer Auftrag greift darauf zu. Verbraucht wird sie genau einmal beim Säen.
+- **Was bei dir bleibt** · Ein Beet, an dem du noch einen weiteren Auftrag geplant hast, etwa Kompost, bleibt mit allen Aufträgen bei dir, ebenso eine Aussaat, die du schon begonnen hast.
+- **Liegen geblieben** · Stoppst du die Aufträge, endet die Schicht vorher oder geht die Person, ist die übergebene Aussaat verworfen und die Saat wieder frei. Die Hofpost nennt das Beet, dann planst du es neu.
+
+**Was Angestellte noch nicht tun** · Von selbst säen sie nicht, um den Fischteich kümmern sie sich nicht, und Verkauf und Lieferfahrten übernehmen sie nicht. Für Verkaufswege buchst du weiter Mira.
 
 ## Ernte lagern und kühlen
 
@@ -444,7 +481,7 @@ Ein Beispiel vom ersten Tag: Die Portion Saatgut für ein Radieschen hat 4,00 �
 
 **Wofür lohnt sich das Weiterspielen?** · Öffne **J → Hofchronik**. Dort stehen 82 Auszeichnungen in 22 Wertungen, von der ersten Ernte über den voll ausgebauten Hof bis zur Dorfschau. Jede Wertung hat mehrere Stufen. Klicke eine Wertung an. Du siehst deinen Stand, die nächste Schwelle und den Tag jeder erreichten Stufe. Eine Auszeichnung bekommst du einmal. Sie bleibt, auch wenn du später ein Gebäude abreißt oder die Ware verkaufst.
 
-Jede Auszeichnung bringt Ansehen. Bei 8, 25, 60, 110 und 170 Punkten steigt dein Hof im Rang, vom **Neuen Hof** bis zum **Aushängeschild des Tals**. Ansehen bringt kein Geld, kostet nichts und sinkt nie. Du musst keine Auszeichnung sammeln. Dein Hof läuft auch ohne sie.
+Jede Auszeichnung bringt Ansehen. Bei 8, 25, 60, 110 und 170 Punkten steigt dein Hof im Rang, vom **Neuen Hof** bis zum **Aushängeschild des Tals**. Ansehen bringt kein Geld, kostet nichts und sinkt nie. Du musst keine Auszeichnung sammeln. Dein Hof läuft auch ohne sie. **In Entwicklung auf main** öffnen die Ränge Bekannter Garten, Angesehener Betrieb und Aushängeschild des Tals je einen Platz für einen [Schwerpunkt des Hofs](#schwerpunkte-des-hofs).
 
 **Was zählt für Zucht und Personal?** · **In Entwicklung auf main.** Elf weitere Wertungen mit 35 Auszeichnungen verfolgen deine [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) und deine [Angestellten](#personal-einstellen-und-einplanen): eigene Linien, Kreuzungen, Hofsorten, samenfeste und seltene Linien, Generationen und Mutationen, dazu Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen. Zusammen sind es 117 Auszeichnungen in 33 Wertungen. Ab 250 Punkten erreicht dein Hof einen siebten Rang, die **Legende des Tals**. Gezählt wird alles, was dein Hof je erreicht hat. Eine Kündigung oder ein aufgebrauchter Saatposten nimmt nichts zurück. Lädst du einen Spielstand aus 1.0.0.0, trägt das Spiel still nach, was Zuchtbuch und Personal schon belegen.
 
@@ -468,7 +505,19 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 **Wie wertet die Jury?** · Nach festen Punkten, ohne Zufall und ohne Mitbewerber. Güte B bringt 25 Punkte, A 40 und Premium 55. Frische bringt bis zu 30 Punkte, am meisten kurz nach Ernte oder Einkochen. Ware, die zur Jahreszeit der Schau Saison hat, bekommt 10 Punkte dazu. Trägt die Charge einen Sortennamen, zum Beispiel bei Äpfeln einer Sorte, kommen 5 Punkte dazu. **In Entwicklung auf main** gilt das auch für die Ernte einer eigenen [Hofsorte](#wie-züchte-ich-eine-eigene-sorte), wenn du die Linie spätestens am Schautag benannt hast. Am Schautag geerntete Saisonware einer Hofsorte erreicht so schon in Güte A die 85 Punkte für Gold. Ab 55 Punkten gibt es Bronze, ab 70 Silber und ab 85 Gold.
 
-**Was bringt eine Medaille?** · Jede Einreichung steht mit Schau, Punkten und Charge in der Chronik. Medaillen zählen für vier Wertungen der Hofchronik. Ab dem Tag nach der Schau trägt das Erzeugnis ein **Schausiegel**, bis dieselbe Schau im nächsten Hofjahr wiederkehrt. Für Ware mit Siegel bieten Haushalte am Hofstand mehr und zahlen an der Haustür mehr: 1 Prozentpunkt bei Bronze, 2 bei Silber, 3 bei Gold. Hat ein Erzeugnis mehrere gültige Medaillen, zählt die höchste. Deine gültigen Siegel stehen rechts unten auf der Seite **Dorfschau**. In den Kundengeboten steht das Siegel beim Erzeugnis. *(Seit 1.0.0.0.)*
+**Was bringt eine Medaille?** · Jede Einreichung steht mit Schau, Punkten und Charge in der Chronik. Medaillen zählen für vier Wertungen der Hofchronik. Ab dem Tag nach der Schau trägt das Erzeugnis ein **Schausiegel**, bis dieselbe Schau im nächsten Hofjahr wiederkehrt. Für Ware mit Siegel bieten Haushalte am Hofstand mehr und zahlen an der Haustür mehr: 1 Prozentpunkt bei Bronze, 2 bei Silber, 3 bei Gold. Hat ein Erzeugnis mehrere gültige Medaillen, zählt die höchste. Deine gültigen Siegel stehen rechts unten auf der Seite **Dorfschau**. In den Kundengeboten steht das Siegel beim Erzeugnis. *(Seit 1.0.0.0.)* **In Entwicklung auf main** öffnet eine Medaille ihre Schauklasse für einen [Schwerpunkt des Hofs](#schwerpunkte-des-hofs).
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Schwerpunkte des Hofs
+
+**In Entwicklung auf main.** Diese Seite der Hofchronik ist noch in keiner veröffentlichten Version enthalten.
+
+**Worauf richtest du deinen Hof aus?** · Unter **J → Hofchronik → Schwerpunkte** wählst du Schauklassen der [Dorfschau](#dorfschau-und-schausiegel), auf die dein Hof sein Gewicht legt, etwa Wurzeln und Knollen, Obst und Beeren, Stall und Teich oder Eingemachtes. Wählen kannst du eine Klasse, in der dein Hof schon eine Medaille gewonnen hat. Ab dem nächsten Morgen bieten Haushalte am Hofstand für jedes Erzeugnis dieser Klasse 2 Prozentpunkte mehr und zahlen an der Haustür 2 Prozentpunkte mehr. In den Kundengeboten steht dann „Schwerpunkt +2 %“ beim Erzeugnis. Der Aufschlag gilt neben Schausiegel und Stammkundenstufe. Die Hofsuche findet die Seite auch unter „Spezialisierung“.
+
+**Wie viele Schwerpunkte kann ich haben?** · Die Plätze öffnen sich mit dem [Ansehen](#hofchronik-ansehen-und-stammkunden): einer ab **Bekannter Garten**, zwei ab **Angesehener Betrieb** und drei ab **Aushängeschild des Tals**. Welche Klassen du verbindest, entscheidest du. Keine Verbindung ist vorgeschrieben, und dein Hof läuft auch ganz ohne Schwerpunkt. Ist eine Klasse gesperrt, nennt ihr Knopf **Wählen** den Grund.
+
+**Kann ich wechseln?** · Bis zum nächsten Morgen nimmst du eine Wahl mit **Zurücknehmen** zurück. Ein Schwerpunkt gilt mindestens eine Jahreszeit. Mit **Beenden** gibst du seinen Platz danach frei. Beendest du früher, läuft er bis zum Ende dieser ersten Jahreszeit weiter. Schon an seinem letzten Tag kannst du die nächste Klasse wählen, sie beginnt am folgenden Morgen. Jeder Schwerpunkt steht mit Beginn und Ende in der Chronik.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
@@ -539,6 +588,8 @@ Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpas
 ## Bedienung und Kamera
 
 **Was ist der nächste Schritt?** · Bis dein Hof läuft, steht über der Werkzeugleiste der nächste Schritt. Die Schaltfläche daneben wählt das passende Werkzeug oder öffnet das Fenster. Fehlt Saatgut, legt **Fachmarkt** die fehlenden Portionen auf deine Liste, höchstens so viele, wie am Regal liegen und deine Kasse bezahlen kann. Gesät, gegossen, geerntet, bezahlt und verkauft wird erst mit deinem Klick. **Weg zeigen** markiert zusätzlich das nächste Ziel. Nach dem ersten Verkauf nennt die Zeile [drei Ziele für den Hofaufbau](../../WEITENTAL.md#nach-dem-ersten-verkauf). Mit **×** blendest du sie aus. Klickst du das Wohnhaus an, findest du dort **Ausruhen** und **Ernte verkaufen**. *(Seit 1.0.0.0.)*
+
+**Was steht heute an?** · **In Entwicklung auf main.** Läuft dein Hof, bleibt die Zeile stehen und heißt **Heute am Hof**. Sie nennt immer nur eine Sache, das Dringende zuerst: reife Beete und Apfelbäume ernten, Ware verkaufen, die heute Nacht verdirbt, bei vollem Lager Platz schaffen, Beete und Apfelbäume mit trockenen Wurzeln gießen, den Stall versorgen, Eier einsammeln, jäten, freie Beete besäen, den bezahlten Einkauf abholen, fehlendes Saatgut oder Futter kaufen und die übrige Ernte verkaufen. Fehlt zwei Tage vor der Fälligkeit Geld für die Kreditrate, führt die Zeile in die Hofkasse. Bei reifen Äpfeln steht dabei, in wie vielen Tagen sie vom Baum fallen. Passt die Ernte eines Baums nicht ganz ins Lager, geht der Verkauf vor. Ist alles versorgt, nennt sie die nächste Ernte und **Ausruhen**. Arbeit, die Mira oder Angestellte im Dienst schon übernehmen, lässt sie aus, ebenso Beete, die die Regenstation in der Nacht gießt. In den Stall schickt sie dich erst, wenn deine Figur frei ist, denn der Stall nimmt keine Arbeit auf Vorrat an. Die Schaltfläche daneben wählt nur das Werkzeug oder öffnet Stall, Hofkasse und Fachmarkt. Die Zeile steht, solange kein Werkzeug gewählt und kein Fenster offen ist. Mit **×** blendest du sie aus, unter **F1 → Unterstützung → Einstieg** wieder ein. In der Hilfestufe **Experte** bleibt sie aus.
 
 **F6** setzt den Tastaturfokus. **Tab** wechselt die Aktion, **Eingabe** führt sie aus. **F8** wählt gesperrte Aktionen an, **Eingabe** erklärt den Grund. Mit **Umschalt + F1** fixierst du eine Kurzinfo. **Rücktaste** führt aus einer Detailseite zurück, **Esc** schließt die Hilfe. Im Wissen kannst du auch zwei Artikel vergleichen.
 

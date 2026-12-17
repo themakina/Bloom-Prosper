@@ -134,8 +134,9 @@ public sealed class Irrigation
     internal decimal Dispense(IEnumerable<Tile> covered,bool on,int limit,StationProgram program,bool commit,TrialBook? studies=null)=>
         Supply(covered,on,limit,program,commit,studies,null);
 
+    // reached nennt jedes Beet, das die Verteilung erreicht, auch in der Vorschau ohne commit.
     internal decimal Supply(IEnumerable<Tile> covered,bool on,int limit,StationProgram program,bool commit,
-        TrialBook? studies,Action<Tile,decimal>? applied)
+        TrialBook? studies,Action<Tile,decimal>? applied,Action<Tile>? reached=null)
     {
         if (!on || Reserve == 0) return 0;
         decimal budget=Math.Min(Reserve,program.Flow(Pumped));
@@ -150,6 +151,7 @@ public sealed class Irrigation
         {
             if (litres > budget) continue;
             budget-=litres;
+            reached?.Invoke(bed);
             if(commit){
                 Apply(bed,litres,WaterOrigin.Tank,studies);
                 applied?.Invoke(bed,litres);

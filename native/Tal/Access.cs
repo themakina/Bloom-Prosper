@@ -133,6 +133,7 @@ public partial class Hud
             index.Add(new("Heute Nacht","Haltbarkeit und Kühlstrom","Kosten Prognose Kühltechnik Sammelbox Verderb Frische Nachtvorschau",1,()=>OpenReview(2)));
             index.Add(new("Hofchronik","Auszeichnungen, Jahresseiten und Rekorde","Ansehen Rang Erfolge Meilensteine Chronik Jahresrückblick Rekord Prestige Titel Urkunde Langzeitziele",1,()=>OpenChronicle()));
             index.Add(new("Stammkunden","Vertrauen und Treueaufschlag je Haushalt","Stammkundschaft Treue Kundenbindung Ruf Haushalte Kundenbuch Aufschlag Absage",1,()=>OpenChronicle(3)));
+            index.Add(new("Schwerpunkte","Schauklassen mit Aufschlag am Hofstand","Spezialisierung Schwerpunkt Ausrichtung Betriebszweig Profil Gemüsebau Obstbau Tierhaltung Kräuteranbau Feinkost Eingemachtes Aufschlag Rang Platz",1,()=>OpenChronicle(5)));
             index.Add(new("Dorfschau","Schauklassen, Medaillen und Schausiegel","Wettbewerb Jury Medaille Gold Silber Bronze Siegel Zertifikat prämiert Schau Erntedank Wertung Punkte Einreichen",1,()=>OpenChronicle(4)));
             index.Add(new("Deckungsbeitrag","Gewinn oder Verlust je Produkt im Hofbuch","Betrieb Betriebsrechnung Herstellkosten Stückkosten Kalkulation Marge Rentabilität Wareneinsatz Verkaufslohn Warum",1,()=>OpenEnterprise()));
             index.Add(new("Ergebnisrechnung","Erlöse, Kosten und Ergebnis eines Zeitraums","Betrieb Gewinn Verlust Aufwand Ertrag Laufende Kosten Kassenbrücke Überschuss",1,()=>OpenEnterprise(1)));

@@ -246,12 +246,60 @@
           "results": "11835a0971e2bb726b0d9671c4b964f461909335c3e0843d4db74b46b75ef36c"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "37d59de28b2bc8b96b10ecad1726f49cc806125da65608cd01e1ebb60c9600a5",
+      "results": "6d403d89cb3ea0f945aa009155d51cde48dae9d9a1ec0e9788f96a43e6edbac6",
+      "supplement": [
+        "Bedienfeinschliff-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "88da23eab8c3ed54a00f92e5e0936483acbce2ffc61e54e12fdce94838bb3afc",
+      "results": "bedbb23fcbe5f19b3b2cfea91607d7e3fb97a5397ae80943f8d90f8c0e9ffce1",
+      "supplement": [
+        "Stall-Aussaat-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "cda75e9668bdf14ce9e9a6381c6f81706dd9d4a3e0cf24629cc9ad6485335385",
+      "results": "8869390e295367308c980bdfad9d6ffb29eab0381589e03108085ab167e16062",
+      "supplement": [
+        "Hofalltag-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "00ac31c4f9470b0b85af31478af97f093d56617333beb00694d0d076c0bac3a4",
+      "results": "f0f297735ef9e45818bf3b5b695ba49e9192d968ad35215c3150e74e37b1eb6f",
+      "supplement": [
+        "Auslese-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "bd6c59ee8b2b44d7dbade9a9b0efc04afe9978769f6ec45e85864c9d862b141f",
+      "results": "543e3caf4884a32ce1a3c837d695ade0772660bc34c30a511c614988b5c3ca69",
+      "supplement": [
+        "Luftfracht-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "ee66d0916c59a940b9c45e3b058ab686be74a9c190eea0878d0a975775ebe052",
+      "results": "bb5ac027bb05b436cc0d994ac985e6d56d9d4e2ae08a3239cd8f1c78e81b6eac",
+      "supplement": [
+        "Logikszenarien-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "37d59de28b2bc8b96b10ecad1726f49cc806125da65608cd01e1ebb60c9600a5",
-  "results": "6d403d89cb3ea0f945aa009155d51cde48dae9d9a1ec0e9788f96a43e6edbac6",
+  "code": "46590bcb7a362e845eb38a4339f0984ab724e325081a4cff56c4a47fb264c1b4",
+  "results": "21994d391f69bc98ad57ba6e53e3161f13727ceb9b16cabcc26d85898fc58759",
   "supplement": [
-    "Bedienfeinschliff-Linux.txt"
+    "Schwerpunkte-Linux.txt"
   ]
 }

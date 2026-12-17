@@ -10,6 +10,12 @@ public partial class Hud
     Manifest? cachedTour;
     (Valley valley,int revision,Shipment ask)? quoted;
     static string Product(string key)=>Valley.Content.Goods[key].Name;
+    // Loading slip, second column: number and shelf life of a lot, or the taste share of an own line on the door round.
+    readonly string[] slipNotes=["","","",""];
+    internal IReadOnlyList<string> SlipNotes=>slipNotes;
+    internal bool SlipNotesFit=>slipNotes.All(n=>Body.GetStringSize(n,fontSize:16).X<=178);
+    string SlipNote(Lot item,bool sale)=>sale&&V.TastePercent(item) is not 0 and var share?
+        $"Geschmack {(share>0?"+":"−")}{Math.Abs(share)} %":$"#{item.Id}   ·   bis Tag {item.Until}";
     static string Kwh(decimal n)=>Measures.Show(n,Unit.KilowattHour);
     void OpenFreight(int panel=0,int focus=0){
         repeatDays=routeListPage=confirmRoute=0;fridge=focus;draft=new(0,Valley.Village,V.TransportLimit(false));
@@ -117,13 +123,14 @@ public partial class Hud
         RouteMap(p);
         PageBar($"Ladeschein   ·   {p.Count} von {draft.Limit} Stück",635,494,786,p.Lines.Count,runPage,4,n=>runPage=n);
         int row=0;
+        Array.Fill(slipNotes,"");
         foreach(var line in p.Lines.Skip(runPage*4).Take(4)){
-            int y=537+41*row++;
+            int y=537+41*row;
             var item=V.FindLot(line.Lot)!;
             Box(634,y,787,37,new("e6eee6"),9);
             Icon(item.K,655,y+18,29);
             T($"{line.N} × {Product(item.K)}",679,y+18,218,17,Ink);
-            T($"#{line.Lot}   ·   bis Tag {item.Until}",901,y+18,178,16,Green);
+            T(slipNotes[row++]=SlipNote(item,sale),901,y+18,178,16,Green);
             T(sale?S.People[line.Person].Name:V.DepotName(draft.Target),1081,y+18,190,17,Ink);
             T(sale?Euro.Show(line.Value):"Umlagern",1277,y+18,126,17,Green,false,false,true);
         }
