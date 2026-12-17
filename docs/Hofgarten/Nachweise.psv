@@ -291,6 +291,8 @@ ehrzeit31|TalCore/Guidance.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Meldunge
 jahresseite31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Jahresseiten ·|Years
 chronikalt31|TalCore/ValleyStore.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Ältere Spielstände ·|OlderSaves
 stammkunden31|TalCore/BuyerChoice.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Stammkunden ·|Patrons
+zuchtwertung31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Züchtung in der Hofchronik ·|Breeding
+personalwertung31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Personal in der Hofchronik ·|Staff
 chronikschutz31|TalCore/SnapshotRules.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Schutz der Chronik ·|Tampering
 chronikfenster31|Tal/ChronicleWindow.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK FENSTER ·|ChronicleChecks
 chronikspiel31|Tal/BulletinCard.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK SPIEL ·|ChronicleChecks
@@ -301,6 +303,7 @@ schauwertung31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Wertu
 schausiegel31|TalCore/BuyerChoice.cs|TalTests/ShowTests.cs|Chronikkern|OK Schausiegel ·|Seals
 schauschutz31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Schutz der Dorfschau ·|Tampering
 schaukosten31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Schaustück in der Betriebsrechnung ·|Costs
+hofsorte31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Hofsorte an der Dorfschau ·|FarmVariety
 schauseite31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU SEITE ·|ShowChecks
 schauspiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU SPIEL ·|ShowChecks
 schaulager31|Tal/StandBids.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU LAGER ·|ShowChecks
