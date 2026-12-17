@@ -368,7 +368,14 @@ public partial class Main
         foreach(var f in Pod(plot,false,"reifes Beet"))yield return f;
         // Own seed gives the second line a cross needs. The quicker parent is sown later, so both flower on one day.
         for(int i=0;i<3&&At(first).Ripening<2;i++)GrowDay();
-        Work(V.Order("save_seed",first));
+        // The bed card saves the seed through the handgriff of the menu: same reason, forecast and order.
+        var saving=V.ActionsAt(plot,Crop,Density).Single(a=>a.Key=="save_seed");
+        Inspect(plot,false);yield return 0;yield return 0;
+        Must(saving.Ready&&Ui.DeedReady("Saat gewinnen")==true&&Ui.BriefOf("Saat gewinnen") is {} seedBrief&&seedBrief.Effect==saving.Effect
+            &&Ui.ControlTip("Saat gewinnen").EndsWith(Hud.HandTip(saving),StringComparison.Ordinal),"Saat gewinnen wie im Menü · "+saving.Effect);
+        Hit("Saat gewinnen");yield return 0;
+        Must(V.Player.Jobs.Count==1&&V.Player.Jobs[0] is {Tool:"save_seed"} seedJob&&seedJob.Id==plot,"Saatauftrag aus dem Inspektor · "+V.Message);
+        Drain();Open("");yield return 0;
         var line=V.SeedLines("pea").Single();
         int lead=Genome.Head(line.Score(Trait.Pace),false);
         void SowOwn(){Must(V.ChooseSeed("pea",line.Id).Ok,"Eigene Saat wählen");Work(V.Order("sow",first,"pea",0));}
@@ -389,7 +396,8 @@ public partial class Main
         foreach(var f in Pod(donor,true,"Pollenspender am Blühtag"))yield return f;
         Desk=desk;
         GD.Print($"OK OBJEKTFENSTER · Brunnen führt zur Wasserlieferung · Erbsenbeet führt am Blühtag zur Kreuzung in der Saatgutbank, mit dem Beet als Mutter · ",
-            $"{offered} Zustände mit und {withheld} ohne Zeile (vor der Blüte, reif, bestäubt), in Details und Menü gleich · Speichern und Laden am Blühtag und nach der Bestäubung");
+            $"{offered} Zustände mit und {withheld} ohne Zeile (vor der Blüte, reif, bestäubt), in Details und Menü gleich · Saat gewinnen im Inspektor mit Grund, Wirkung und Auftrag wie im Menü · ",
+            "Speichern und Laden am Blühtag und nach der Bestäubung");
 
         // Employees on duty are figures of the farm like everyone else. The body opens their card, the card
         // leads to the camera, the close-up and the staff window, and the end of the shift closes it again.
@@ -548,13 +556,15 @@ public partial class Main
                 for(int z=-ring;z<=ring&&!built;z++)
                     built=Math.Max(Math.Abs(x),Math.Abs(z))==ring&&V.Build("kitchen",new(x,z)).Ok;
         Must(built&&V.S.Workshops.Count>0,"Einkochküche im Schaugarten");
-        string Control(WorldAction a)=>a.Key switch{"pick"=>"Pflücken","valve"=>"Regenzulauf","switch"=>"Leuchtenschalter",_=>a.Label};
+        string Control(WorldAction a)=>a.Key switch{"pick"=>"Pflücken","valve"=>"Regenzulauf","switch"=>"Leuchtenschalter",
+            "water"=>"Beet gießen","save_seed"=>"Saat gewinnen",_=>a.Label};
         string[] Offered(Site b)=>b.Kind switch{
-            "bed"=>V.F.Find(b.Id) is {Crop.Length:>0} t?t.Ready?["harvest"]:t.Weed?["weed"]:[]:[],
+            "bed" or "glass"=>V.F.Find(b.Id) is {Crop.Length:>0} t?t.Ready?t.Ripening==2&&Valley.SeedCrop(t.Crop)?["harvest","save_seed"]:["harvest"]
+                :t.Weed?["weed"]:["water"]:[],
             "apple"=>["roots","pick"],"well"=>["fill"],"pump"=>["store","valve"],"lamp"=>["switch"],
             "coop"=>["hen_collect","hen_feed","hen_water","hen_care"],"kitchen"=>["jar"],_=>[]};
         var kinds=new List<string>();
-        int deeds=0,barred=0;
+        int deeds=0,barred=0,watered=0,counselled=0;
         (int site,string control)? ready=null;
         var free=new List<(int site,string key)>();
         foreach(var b in V.S.Sites.Where(s=>s.Owner==0&&Offered(s).Length>0).GroupBy(s=>(s.Kind,Offered(s)[0])).Select(g=>g.First()).ToList()){
@@ -575,6 +585,12 @@ public partial class Main
                 }
             }
             // One main action per card: the highlighted step of the menu, or the window when nothing is due.
+            if(Offered(b) is ["water"]){
+                var main=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&f.Id is "Beet gießen" or "Pflanzenrat").Select(f=>f.Id).ToList();
+                string want=entries.Single(a=>a.Key=="water").Primary?"Beet gießen":"Pflanzenrat";
+                Must(main.Count==1&&main[0]==want,$"{b.Kind} · Haupthandlung {string.Join(" / ",main)} statt {want}");
+                if(want=="Beet gießen")watered++;else counselled++;
+            }
             if(b.Kind is "coop" or "kitchen"){
                 string opener=b.Kind=="coop"?"Stall öffnen":"Küche öffnen";
                 var own=Offered(b).Select(k=>Control(entries.Single(a=>a.Key==k))).Append(opener).ToHashSet();
@@ -582,12 +598,13 @@ public partial class Main
                 string want=entries.FirstOrDefault(a=>a.Primary&&Offered(b).Contains(a.Key)) is {} due?Control(due):opener;
                 Must(main.Count==1&&main[0]==want,$"{b.Kind} · Haupthandlung {string.Join(" / ",main)} statt {want}");
             }
-            string kind=b.Kind switch{"bed"=>"Beet","apple"=>"Apfelbaum","well"=>"Brunnen","pump"=>"Regenstation","lamp"=>"Leuchte",
+            string kind=b.Kind switch{"bed"=>"Beet","glass"=>"Gewächshaus","apple"=>"Apfelbaum","well"=>"Brunnen","pump"=>"Regenstation","lamp"=>"Leuchte",
                 "coop"=>"Hühnerstall","kitchen"=>"Einkochküche",_=>b.Kind};
             if(!kinds.Contains(kind))kinds.Add(kind);
             Open("");yield return 0;
         }
-        Must(kinds.Count>=6&&kinds.Contains("Hühnerstall")&&kinds.Contains("Einkochküche")&&deeds>=11&&barred>=2&&ready!=null,$"Zu wenig geprüft · {deeds} Handgriffe, {barred} gesperrt, {string.Join(", ",kinds)}");
+        Must(kinds.Count>=7&&kinds.Contains("Hühnerstall")&&kinds.Contains("Einkochküche")&&kinds.Contains("Gewächshaus")&&deeds>=13&&barred>=2&&ready!=null,
+            $"Zu wenig geprüft · {deeds} Handgriffe, {barred} gesperrt, {string.Join(", ",kinds)}");
         // A click in the inspector plans the order of the menu row. Behind other work the message names
         // its step in the work plan, the number on its badge.
         var earlier=free.First(p=>p.site!=ready!.Value.site);
@@ -606,10 +623,22 @@ public partial class Main
         string care=morning.FirstOrDefault(a=>a.Primary&&Offered(coop).Contains(a.Key))?.Label??"";
         var mains=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&(f.Id=="Stall öffnen"||morning.Any(a=>a.Label==f.Id))).Select(f=>f.Id).ToList();
         Must(care!=""&&mains.Count==1&&mains[0]==care,$"Hühnerstall am Morgen · Haupthandlung {string.Join(" / ",mains)} statt {care}");
+        // A bed that dried out overnight: watering from the menu leads its card, the advice window stays the second way.
+        Open("");yield return 0;
+        var thirsty=V.S.Sites.FirstOrDefault(s=>s.Owner==0&&Offered(s) is ["water"]&&V.ActionsAt(s.Id,Crop,Density).Any(a=>a.Key=="water"&&a.Primary));
+        Must(thirsty!=null,"Trockenes Beet am Morgen");
+        Inspect(thirsty!.Id,false);yield return 0;
+        var dryMains=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&f.Id is "Beet gießen" or "Pflanzenrat").Select(f=>f.Id).ToList();
+        Must(dryMains.Count==1&&dryMains[0]=="Beet gießen"&&Ui.DeedReady("Pflanzenrat")==true,$"Trockenes Beet · Haupthandlung {string.Join(" / ",dryMains)} statt Beet gießen");
+        int poured=V.Player.Jobs.Count;
+        Hit("Beet gießen");yield return 0;
+        Must(V.Player.Jobs.Count==poured+1&&V.Player.Jobs[^1] is {Tool:"water"} pour&&pour.Id==thirsty.Id,"Gießauftrag aus dem Inspektor · "+V.Message);
+        watered++;
         Paused=false;
         Open("");yield return 0;
         GD.Print($"OK INSPEKTOR · {deeds} Handgriffe an {kinds.Count} Objektarten ({string.Join(", ",kinds)}) aus dem Katalog des Rechtsklickmenüs · ",
-            $"{barred} gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · {ready.Value.control} aus dem Inspektor als Schritt {planned+1} im Arbeitsplan bestätigt · ",
+            $"{barred} gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · am feuchten Beet führt der Pflanzenrat ({counselled}), am trockenen Gießen ({watered}) · ",
+            $"{ready.Value.control} aus dem Inspektor als Schritt {planned+1} im Arbeitsplan bestätigt · ",
             $"am Morgen ist {care} die Haupthandlung am Hühnerstall, sonst das Fenster");
     }
 }

@@ -63,26 +63,29 @@ public partial class Hud
         int n=(int)Math.Round(minutes);
         return n<1?"sofort":n<90?$"≈ {n} min":$"≈ {n/60} h {n%60:00} min";
     }
-    static string HandTip(WorldAction a)=>!a.Ready?a.Reason:
+    internal static string HandTip(WorldAction a)=>!a.Ready?a.Reason:
         a.Effect+(a.Needs==""?"":"   ·   braucht "+a.Needs)+"   ·   "+Lasting(a.Minutes)+(a.Metres>=1?$" mit {a.Metres:0} m Weg":"");
     // A button of the object inspector that runs a handgriff of the catalogue. Label, availability, reason and
     // forecast come from the same entry as the menu row, so inspector and menu cannot drift apart.
     // Without an explicit emphasis the button takes the highlighted step of the menu. The result tells
     // the card whether this button is its main action.
-    readonly Dictionary<(int site,string key),(WorldAction act,string tip,ActionBrief brief,Action run)> deeds=[];
-    bool Deed(Site b,string key,float x,float y,float w,float h,bool? primary=false,int size=18,string? control=null){
+    // A card may name the step in its own words and explain it. Availability, reason and forecast stay those of the catalogue.
+    readonly Dictionary<(int site,string key),(WorldAction act,string? advice,string tip,ActionBrief brief,Action run)> deeds=[];
+    bool Deed(Site b,string key,float x,float y,float w,float h,bool? primary=false,int size=18,string? control=null,
+        string? label=null,string? advice=null){
         WorldAction? act=null;
         foreach(var row in Handgriffe(b))if(row.Key==key){act=row;break;}
         if(act==null)return false;
-        if(!deeds.TryGetValue((b.Id,key),out var held)||!ReferenceEquals(held.act,act)){
+        if(!deeds.TryGetValue((b.Id,key),out var held)||!ReferenceEquals(held.act,act)||held.advice!=advice){
             if(deeds.Count>32)deeds.Clear();
             int site=b.Id;
-            held=(act,HandTip(act),DeedBrief(act),()=>{if(V.By(site) is {} at)App.DoAt(at,key);});
+            string tip=HandTip(act);
+            held=(act,advice,act.Ready&&advice!=null?advice+"   ·   "+tip:tip,DeedBrief(act),()=>{if(V.By(site) is {} at)App.DoAt(at,key);});
             deeds[(b.Id,key)]=held;
         }
         string id=control??act.Label;
         bool lead=primary??act.Primary;
-        Button(x,y,w,h,act.Label,held.run,lead,act.Ready,false,size,id,held.tip);
+        Button(x,y,w,h,label??act.Label,held.run,lead,act.Ready,false,size,id,held.tip);
         Brief(id,held.brief);
         return lead;
     }

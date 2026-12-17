@@ -471,10 +471,10 @@ public partial class Hud
                 bool pollinated=bredBed&&V.History(tile) is {Sire:>0};
                 if(tile.Ready&&Valley.SeedCrop(tile.Crop)){
                     if(tile.Ripening==2){
-                        var seed=V.CanSaveSeed(tile);
-                        Button(Left,468,Span,37,pollinated?"Statt Ernte   ·   Kreuzungssaat nehmen und räumen":"Statt Ernte   ·   Saat nehmen und räumen",()=>App.Act(V.Order("save_seed",b.At)),
-                            blocked:seed.Ok?null:seed.Message,size:15,control:"Saat gewinnen",
-                            advice:(pollinated?"Die Saat trägt die Anlagen von Mutter und Pollenspender. Eine Frischernte würde die Kreuzung verwerfen.":"Die Saat kommt als eigener Posten in die Saatgutbank. Das Beet wird dabei geräumt.")+
+                        // The handgriff of the menu catalogue: same availability, reason, forecast and step in the work plan.
+                        Deed(b,"save_seed",Left,468,Span,37,false,15,"Saat gewinnen",
+                            pollinated?"Statt Ernte   ·   Kreuzungssaat nehmen und räumen":"Statt Ernte   ·   Saat nehmen und räumen",
+                            (pollinated?"Die Saat trägt die Anlagen von Mutter und Pollenspender. Eine Frischernte würde die Kreuzung verwerfen.":"Die Saat kommt als eigener Posten in die Saatgutbank.")+
                                 (V.Selecting(tile) is {} chosen?$" Mit der Auslese auf {Genome.Traits[(int)chosen]} bleibt von {Genome.Choice} Nachkommen der beste, dafür {V.SeedPortions(tile)} statt {V.Game.HarvestUnits(tile)} Saatportionen.":""));
                     }else T((pollinated?"Bestäubt   ·   für die Saat":"Für Saatgut")+(tile.Ripening==1?" noch eine Nacht":" noch zwei Nächte")+" stehen lassen",Left,487,Span,16,Green);
                 }else if(pollinated)T(V.BloomState(tile)+"   ·   ausreifen lassen",Left,487,Span,16,Green);
@@ -487,15 +487,16 @@ public partial class Hud
             }else T(source,Left,487,Span,17,Green);
             Meter(Left,514,Span,tile.Soil.Moisture*.01,Green);
             string t=tile.Crop==""?"sow":tile.Ready?"harvest":tile.Weed?"weed":"water";
-            bool extra=t is "harvest" or "weed";
-            bool dry=S.Water.Need(tile)>0;
-            if(t=="sow")Button(Left,412,166,48,"Saatgut wählen",()=>App.SwitchTool("sow"),true);
+            bool sow=t=="sow",dry=S.Water.Need(tile)>0;
+            if(sow)Button(Left,412,166,48,"Saatgut wählen",()=>App.SwitchTool("sow"),true);
             else{
-                if(extra)Deed(b,t,Left,412,100,48,!dry,16);
-                Button(Left+(extra?107:0),412,extra?127:166,48,dry?"Rat & Gießen":"Pflanzenrat",
-                    ()=>OpenCounsel(b),!extra||dry,size:16,control:"Pflanzenrat");
+                // Harvest, weeding and watering are handgriffe of the menu catalogue. Watering takes the highlighted
+                // step of the menu, otherwise the advice window leads: it explains the cause and doses by hand.
+                bool lead=Deed(b,t,Left,412,100,48,t=="water"?null:!dry,16,t=="water"?"Beet gießen":null);
+                Button(Left+107,412,127,48,t!="water"&&dry?"Rat & Gießen":"Pflanzenrat",
+                    ()=>OpenCounsel(b),!lead,size:16,control:"Pflanzenrat");
             }
-            Button(Left+(extra?241:175),412,extra?106:172,48,"Standort",()=>OpenNature(b),size:16,
+            Button(Left+(sow?175:241),412,sow?172:106,48,"Standort",()=>OpenNature(b),size:16,
                 advice:"Licht, Wind, Verlauf und Pflanzenpflege prüfen.");
         }else if(b.Kind=="apple"&&V.Fruit(b.Id) is {} t){
             var variety=Valley.Variety(b);int first=variety?.First??9;
