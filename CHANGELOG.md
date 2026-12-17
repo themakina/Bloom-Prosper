@@ -8,6 +8,7 @@
 
 **In Entwicklung auf main** · Diese Teile sind seit 1.1.0.0 hinzugekommen und nur unter Linux geprüft. Die Versionsnummer folgt mit dem nächsten geprüften Windows-Paket.
 
+- **Ressourcenregister im Hintergrund.** Jede Ressource im Katalog hat einen von acht Zuständen von „Katalogisiert“ bis „Vollständig integriert“. Der Kernlauf zählt die Integrationsquote je Gruppe und hält an, wenn eine Ware des Spiels ohne Karte, ohne Herkunft oder ohne Absatz ist oder ein Name doppelt steht. Am Spiel selbst ändert sich dadurch nichts.
 - Wird der **Saatvorrat** knapp, setzt die Betriebsregel auf Wunsch die Saat der Kultur, die auf den meisten Beeten steht, auf die **Einkaufsliste** im Fachmarkt, so viele Samen, wie bis zur Grenze fehlen. Mit **Vorschlagen** wartet sie unter **Vorschläge**, mit **Selbst** steht sie gleich auf der Liste. Gekauft wird erst an der Kasse im Fachmarkt.
 - Ein Vorschlag der Betriebsregeln, der nicht mehr passt, wird nicht mehr ausgeführt: Hat es geregnet, hast du von Hand gegossen oder geerntet oder liegt wieder genug Saat im Vorrat, nennt **Ausführen** den Grund, und zur nächsten vollen Stunde verschwindet der Vorschlag. Der **Verlauf** zeigt, warum er entfallen ist.
 
