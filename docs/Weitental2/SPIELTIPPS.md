@@ -101,7 +101,7 @@ In Version 1.0.0.0 findest du **Rasen mähen** unter **Mehr**. Mit **L** kannst 
 | Merkmal | Wirkung |
 | --- | --- |
 | Ertrag | Die höchste Stufe bringt bei jeder Ernte ein Stück mehr, die zweithöchste bei der ersten Ernte. Die beiden niedrigen Stufen kosten ein Stück. Eine Einzelpflanze bleibt unverändert. |
-| Geschmack | Wird vererbt und angezeigt. Auf den Preis wirkt er noch nicht. |
+| Geschmack | Wird vererbt und angezeigt. In Entwicklung auf main: Auf der Dorfrunde bringt jede Stufe über der Handelssaat 5 % mehr je Stück, höchstens 10 %, jede Stufe darunter 5 % weniger. Am Stand und auf dem Markt zählt der Geschmack noch nicht. |
 | Wuchstempo | Schnelle Linien reifen einen Tag früher, langsame brauchen eine Nacht länger. |
 | Widerstandskraft | Robuste Linien geraten langsamer unter Stress und überstehen ein bis zwei Stresstage oder Fäulnisnächte ohne Güteverlust. Empfindliche verlieren die Güte schneller. In Entwicklung auf main: Mit der Regel **Schädlinge & Pilze** erreichen robuste Linien die Befallsschwelle ein bis zwei Nächte später, empfindliche eine Nacht früher. Im Sturm kippen robuste Linien erst bei stärkeren Böen. |
 

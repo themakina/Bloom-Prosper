@@ -361,6 +361,37 @@ public partial class Main
         Must(V.OwnSeed("pea")==seeds-1+second&&Bed(1).Crop=="","Zweites Beet bringt die volle Saat");
         GD.Print("OK AUSLESE 3D · Auslese in der Saatgutbank gewählt und gewechselt, Beetkarte nennt ",seeds-1," statt ",seeds," Saatportionen, ",
             "neue Linie mit Auslese Ertrag, Speichern und Laden, Zuchthistorie, Auslese aufgehoben, zweites Beet mit voller Saat · ",regions," Bedienflächen ohne Überlagerung");
+
+        phase="Geschmack";
+        // A lot of a line with fine taste earns its share on the door round. The loading slip names it,
+        // the trade seed lot of the same grade beside it keeps number and shelf life.
+        LoadWorld(Valley.Create(263));yield return 0;
+        var pantry=V.Diary.Bank??=new();
+        int sweet=0;
+        int[] fine=[1,1,2,2,1,1,1,1,1,1];
+        for(int i=0;i<Genome.Loci;i++)sweet=Genome.With(sweet,i,fine[i]);
+        var tasty=new Strain{Id=pantry.Next+1,Crop="pea",Genes=sweet,Dam=pantry.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Saved=1};
+        pantry.Next+=2;pantry.Lines.Add(tasty);pantry.Bred++;pantry.Top=Math.Max(pantry.Top,1);
+        int own=V.F.Next++,trade=V.F.Next++,keep=V.F.Day+Valley.ShelfLife("pea")-1;
+        V.F.Bag["pea"][1]+=2;
+        V.S.Lots.Add(new(own,"pea",1,1,V.F.Day,keep){Line=tasty.Id});
+        V.S.Lots.Add(new(trade,"pea",1,1,V.F.Day,keep));
+        Must(tasty.Score(Trait.Taste)==4&&V.TastePercent(V.FindLot(own)!)==10&&V.TastePercent(V.FindLot(trade)!)==0,"Vorbereitete Linie mit feinem Geschmack");
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;yield return 0;
+        Must(Panel=="freight"&&Ui.SlipNotes.Contains("Geschmack +10 %")&&Ui.SlipNotes.Contains($"#{trade}   ·   bis Tag {keep}")&&Ui.SlipNotesFit,
+            "Ladeschein nennt den Geschmack · "+string.Join(" | ",Ui.SlipNotes));
+        regions=Ui.AuditPremium();
+        decimal cash=V.F.Money;
+        Hit("Dorfrunde starten");yield return 0;
+        Must(V.Trip!=null,"Dorfrunde gestartet · "+V.Message);
+        var tour=V.Trip!;
+        decimal due=tour.Lines.Sum(l=>l.Value);
+        Must(tour.Lines.Count==2&&tour.Lines.Any(l=>l.Lot==own),"Dorfrunde mit beiden Chargen");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Drain();yield return 0;
+        Must(V.Trip==null&&V.F.Money==cash+due&&V.FindLot(own)==null&&V.FindLot(trade)==null,"Verkauf zum Preis des Ladescheins");
+        GD.Print("OK GESCHMACK 3D · Ladeschein nennt „Geschmack +10 %“ für die eigene Linie, Handelssaat daneben mit Nummer und Haltbarkeit, ",
+            "Dorfrunde gestartet, Speichern und Laden unterwegs, Kasse +",Euro.Show(due)," wie geplant · ",regions," Bedienflächen ohne Überlagerung");
         LoadWorld(Valley.Create(263));yield return 0;
     }
 }

@@ -535,6 +535,46 @@ static class BreedingTests
         Check(picked.Selection("pea")==null&&picked.Diary.Bank!.Select==null,"Auslese aufgehoben");
         Console.WriteLine($"OK ZÜCHTUNG Auslese · bester von {Genome.Choice} Nachkommen je Saatgewinnung, Ertragsstufe im Mittel {free+1:0.00} → {chosen+1:0.00} von 5 über 400 Familien, nie schlechter · Saat {units} → {units-1} {(units-1==1?"Portion":"Portionen")} · Zuchtbuch nennt die Auslese · sortenechte Linie ohne Abzug · Salat gesperrt · Speichern und Laden");
     }
+    static void TastePrice(){
+        // Taste of an own line on the door round (part of BP-038.09, agreed with Economy): the share joins the household
+        // premium in one factor and is rounded once per piece. A trade seed lot of the same kind and grade is the control.
+        Check(Enumerable.Range(0,5).Select(Genome.TasteShift).SequenceEqual([-10,-5,0,5,10])&&
+              Genome.Effect(Trait.Taste,4)=="Ausgezeichnet · +10 % auf der Dorfrunde"&&Genome.Effect(Trait.Taste,0)=="Fade · −10 % auf der Dorfrunde","Staffel des Geschmacks");
+        var v=Valley.Create(263);
+        var fine=Inject(v,"pea",Genes(2,4,2,2),0);var flat=Inject(v,"pea",Genes(2,0,2,2),0);var even=Inject(v,"pea",Genes(2,2,2,2),0);
+        int Lot(int line,int n=1){
+            int id=v.F.Next++;v.F.Bag["pea"][1]+=n;
+            v.S.Lots.Add(new(id,"pea",1,n,v.F.Day,v.F.Day+Valley.ShelfLife("pea")-1){Line=line});
+            return id;
+        }
+        const int person=2;
+        Manifest Plan(int lot,int n=1)=>v.PlanFreight(new(0,Valley.Village,n,Lot:lot,Mask:1<<(person-2)));
+        decimal Door(int lot,int n=1){
+            var plan=Plan(lot,n);
+            Check(plan.CanStart&&plan.Count==n&&plan.Lines.All(l=>l.Person==person&&l.Lot==lot),"Tourenplan · "+plan.Reason);
+            return plan.Value;
+        }
+        int premium=v.DoorPremium(person,"pea");
+        decimal Expected(int shift,int n=1)=>Enumerable.Range(0,n).Sum(i=>Euro.Round(v.Game.Price("pea",1,i)*(100+premium+shift)/100m));
+        int top=Lot(fine.Id),low=Lot(flat.Id),mid=Lot(even.Id),trade=Lot(0);
+        Check(v.TastePercent(v.FindLot(top)!)==10&&v.TastePercent(v.FindLot(low)!)==-10&&v.TastePercent(v.FindLot(mid)!)==0&&v.TastePercent(v.FindLot(trade)!)==0,"Anteil je Charge");
+        decimal best=Door(top),worst=Door(low),plain=Door(trade);
+        Check(best==Expected(10)&&worst==Expected(-10)&&plain==Expected(0)&&Door(mid)==plain&&worst<plain&&plain<best,
+            $"Dorfrunde nach Geschmack · {Euro.Show(worst)} · {Euro.Show(plain)} · {Euro.Show(best)}");
+        int n=Math.Min(3,v.Demand(person));
+        Check(n>=2,"Bedarf des Haushalts");
+        int pack=Lot(fine.Id,n);
+        Check(Door(pack,n)==Expected(10,n)&&Door(pack,n)!=Euro.Round(Expected(0,n)*1.1m),"Jedes Stück einmal gerundet");
+        v=Reload(v);
+        Check(Door(top)==best&&Door(trade)==plain&&Door(low)==worst,"Gleicher Preis nach dem Laden");
+        decimal cash=v.F.Money;
+        Ok(v.Send(Plan(top)));
+        v=Reload(v);
+        Done(v);
+        Check(v.Trip==null&&v.F.Money==cash+best&&v.FindLot(top)==null&&v.FindLot(trade)!.N==1,"Verkauf zum geplanten Preis");
+        Console.WriteLine($"OK ZÜCHTUNG Geschmack · Dorfrunde je Stück {Euro.Show(worst)} · {Euro.Show(plain)} · {Euro.Show(best)} für Geschmack 1 · 3 · 5, "+
+            $"Handelssaat und Linie mit Geschmack 3 gleich · {n} Stück einzeln gerundet · Verkauf zum geplanten Preis, Speichern und Laden");
+    }
     static void Drought(){
         // Hardiness shifts the stress nights a dry spell charges to a stand. The count of the chain stays the same for every line.
         var v=Valley.Create(61);v.F.Money=900;
@@ -798,6 +838,7 @@ static class BreedingTests
         Blight();
         Gale();
         Selection();
+        TastePrice();
         Varieties();
         Book();
         Generations();

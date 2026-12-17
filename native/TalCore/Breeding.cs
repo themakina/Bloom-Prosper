@@ -53,7 +53,7 @@ public static class Genome
     public static string Level(int score)=>score switch{0=>"sehr gering",1=>"gering",2=>"mittel",3=>"hoch",_=>"sehr hoch"};
     public static string Effect(Trait trait,int score)=>trait switch{
         Trait.Yield=>score switch{4=>"+1 Stück bei jeder Ernte",3=>"+1 Stück bei der ersten Ernte",1=>"−1 Stück bei der Nachernte",0=>"−1 Stück bei jeder Ernte",_=>"Ertrag wie Handelssaat"},
-        Trait.Taste=>score switch{4=>"Ausgezeichnet · noch ohne Preiswirkung",3=>"Fein · noch ohne Preiswirkung",1=>"Flach · noch ohne Preiswirkung",0=>"Fade · noch ohne Preiswirkung",_=>"Geschmack wie Handelssaat"},
+        Trait.Taste=>score switch{4=>"Ausgezeichnet · +10 % auf der Dorfrunde",3=>"Fein · +5 % auf der Dorfrunde",1=>"Flach · −5 % auf der Dorfrunde",0=>"Fade · −10 % auf der Dorfrunde",_=>"Geschmack wie Handelssaat"},
         Trait.Pace=>score switch{4=>"Reift einen Tag früher, auch beim Nachwachsen",3=>"Reift einen Tag früher",1=>"Reift eine Nacht später",0=>"Reift eine Nacht später, auch beim Nachwachsen",_=>"Reifezeit wie Handelssaat"},
         _=>score switch{4=>"Belastung −30 %, hält zwei Nächte länger stand",3=>"Belastung −15 %, hält eine Nacht länger stand",
             1=>"Belastung +15 %",0=>"Belastung +30 %, gibt eine Nacht früher nach",_=>"Belastbar wie Handelssaat"}
@@ -68,6 +68,8 @@ public static class Genome
     public static int Tolerance(int hardiness)=>hardiness==0?-1:Spare(hardiness);
     // Hardy lines stand firmer in the wind: 4 % per night of tolerance on the gusts that lay or break the shoots.
     public static float Firmness(int hardiness)=>1+.04f*Tolerance(hardiness);
+    // Share of the door price for taste, agreed with Economy (BP-038.09): 5 % per step from the trade standard.
+    public static int TasteShift(int taste)=>5*(taste-2);
 
     static ulong Mix(ulong x){
         unchecked{
@@ -302,6 +304,10 @@ public sealed partial class Valley
     public VarietyTraits TraitsOf(string crop,int line=0)=>Line(line) is {} strain&&strain.Crop==crop?Describe(strain):
         SeedCrop(crop)?Describe(TradeSeed(crop)):new(0,crop,"Handelssaat",0,2,2,2,2,0,0,false,false);
     public VarietyTraits? TraitsOf(Lot lot)=>Content.Crop(lot.K)?TraitsOf(lot.K,lot.Line):null;
+    // Taste on the door round: only own lines of the lot's crop, trade seed and other produce stay neutral.
+    // The door price adds it to the household premium and rounds once per piece (Freight.PriceAtDoor).
+    public int TastePercent(Lot lot)=>lot.Line>0&&Line(lot.Line) is {Trade:false} strain&&strain.Crop==lot.K?
+        Genome.TasteShift(strain.Score(Trait.Taste)):0;
     VarietyTraits Describe(Strain l)=>new(l.Trade?0:l.Id,l.Crop,StrainName(l),l.Generation,l.Score(Trait.Yield),l.Score(Trait.Taste),
         l.Score(Trait.Pace),l.Score(Trait.Hardiness),l.Stability,l.Rarity,l.Name!=null,!l.Trade);
 

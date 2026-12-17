@@ -397,6 +397,8 @@ zuchtversuch31|TalCore/Trials.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUN
 zuchttrocken3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK TROCKENSORTE 3D ·|BreedingChecks
 zuchtversuch3d31|Tal/StudyWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK SORTENVERSUCH 3D ·|BreedingChecks
 zuchtauslese3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK AUSLESE 3D ·|BreedingChecks
+zuchtgeschmack31|TalCore/Freight.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Geschmack ·|TastePrice
+zuchtgeschmack3d31|Tal/FreightWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK GESCHMACK 3D ·|BreedingChecks
 deckung31|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ERSTER VERKAUF ·|FirstRadish
 buchzwilling31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ZWILLING ·|Twin
 vorratswert31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG VORRAT ·|Supplies
