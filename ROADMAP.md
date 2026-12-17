@@ -76,6 +76,15 @@ Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage
 - **Prüfung und Balancing (23, 24):** Die Logikprüfung im Kernlauf spielt KI aus, Modellausfall, Lieferengpass in der Dürre und einen Großhof mit drei Angestellten (115.02). Persönliche Spieltests fehlen und werden getrennt von automatischen Proben geführt.
 - **Wartbarkeit (25):** in aktiver Entwicklung. Die Ruhezeit im Dorf folgt dem Bildanteil, ungeordnete Mengen werden sortiert gespeichert. Der Rest von BP-024.06 ist offen.
 
+## Mehr Vielfalt im Anbau
+
+Die Projektleitung wünscht mehr Pflanzen, Gemüse, Obst und Inhalte, die in allen Mechaniken Platz finden. Paket 1 ist in main (BP-035.02): zwölf neue Beetkulturen aus `native/TalCore/Flora/Kulturen.json` und vier Gläser.
+
+- Jede weitere Kultur braucht eine Zeile in `Flora/Mechanik.psv`, Saat und `bulk.<key>` am Ende von `native/TalCore/Regalplan.psv`, eine Glasmenge gleich der Erntemenge eines Beets und eine Saat bis 16 Euro (dichte Pflanzung mit Startgeld). Proben mit festen Zahlen nennen die Anzahl der Erzeugnisse (ChronicleTests, ShowTests).
+- Im Beet leiht sich eine Katalogkultur die Wuchsform einer Kultur aus `PlantAtlas.Shapes` und zeigt in `Tal/PlantForms.cs:CatalogueForm` ihre eigene Höhe und ihr Ernteorgan. Die Kunstprobe verlangt für jede Kultur eine eigene Form.
+- Ältere Spielstände übernehmen neue Kulturen beim Laden (`Valley.AdoptCatalog`).
+- Paket 2: weitere Apfelsorten (`Inhalte/sort.json`, mit Quellen), Obstbäume außer Apfel (der Obstgarten kennt nur den Apfel), Blumen als Beetkultur (braucht eine eigene Form neben `PlantAtlas.Shapes`), weitere Topfpflanzen (`Gartencenter.json`), Stufen der Chronik für Vielfalt, Züchtungslinien für neue Kulturen mit dem Genetics-Bereich.
+
 ## Weitere offene Prüfungen
 
 - Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung. Seit 1.0.0.0 führt **Weg zeigen** bis zum ersten Verkauf und danach durch Einkauf und Abholung bis zum laufenden Hof. Ob eine Person ohne Vorwissen damit ohne Stocken zurechtkommt, ist noch nicht beobachtet.

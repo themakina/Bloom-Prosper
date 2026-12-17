@@ -457,10 +457,10 @@ public partial class Person : Node3D
             }else if(item is "beet" or "kohlrabi"){
                 lot.Dot(item=="beet"?"842943":"a5be64",x,y,z,47,43,47);
                 lot.Dot("598433",x+8,y+53,z+6,25,30,17);
-            }else if(item is "pea" or "bean" or "zucchini"){
-                float w=item=="zucchini"?28:11;
-                for(int t=-1;t<2;t++)lot.Rod(item=="zucchini"?"367044":"7fa14a",new(x+t*13,y-8,z-48),new(x+18+t*13,y+54,z+38),w,w*.7f);
-            }else if(item is "chard" or "basil" or "chive" or "spinach" or "kale"){
+            }else if(item is "pea" or "bean" or "zucchini" or "cucumber" or "broadbean"){
+                float w=item switch{"zucchini"=>28,"cucumber"=>22,"broadbean"=>15,_=>11};
+                for(int t=-1;t<2;t++)lot.Rod(item switch{"zucchini"=>"367044","cucumber"=>"4d7d3b",_=>"7fa14a"},new(x+t*13,y-8,z-48),new(x+18+t*13,y+54,z+38),w,w*.7f);
+            }else if(item is "chard" or "basil" or "chive" or "spinach" or "kale" or "lambslettuce" or "parsley" or "mint"){
                 for(int t=-2;t<=2;t++){
                     lot.Rod(item=="chard"?"dc7854":"93ae4e",new(x,y,z),new(x+t*16,y+78,z+t*8),6,4);
                     if(item!="chive")lot.Dot(item=="kale"?"346346":"649240",x+t*17,y+74,z+t*8,21,34,11);
@@ -470,8 +470,10 @@ public partial class Person : Node3D
                 lot.Dot("629545",x+16,y+90,z+38,21,32,14);
             }else{
                 string colour=item switch{"tomato"=>"c4432d","lettuce"=>"8eb252",
-                    "berry"=>"b3242b","pumpkin"=>"d47824",_=>"bf3d5a"};
-                float r=item switch{"pumpkin"=>56,"lettuce"=>49,"tomato"=>37,"berry"=>23,_=>28};
+                    "berry"=>"b3242b","pumpkin"=>"d47824","watermelon"=>"3d6b35","potato"=>"b8955e",
+                    "onion"=>"c79a52","garlic"=>"ece4d2","celery"=>"c9c29a","fennel"=>"dde5c0","broccoli"=>"3f6e3a",_=>"bf3d5a"};
+                float r=item switch{"pumpkin"=>56,"watermelon"=>58,"lettuce"=>49,"broccoli"=>40,"celery"=>40,"fennel"=>38,
+                    "tomato"=>37,"onion"=>27,"potato"=>26,"berry"=>23,"garlic"=>22,_=>28};
                 lot.Dot(colour,x,y,z,r,r*.91f,r);
                 lot.Dot("5e863c",x+6,y+r*.87f,z,21,item=="radish"?33:7,13);
             }

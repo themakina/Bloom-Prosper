@@ -6,6 +6,10 @@
 
 Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Preisgrenzen, Abbruch, Schichtlohn und Wiederaufnahme. Der Schichtwechsel mit Ladung ist seit der [Linux-Probe des Personals](docs/Weitental2/Tests31/Personal-Linux.txt) im Kern belegt. Offen sind die persönliche Bedienung des Trockenmenüs, ein Hoftag mit Personal unter Windows und der Vergleich eines eigenen Saatpostens unter gleichzeitigem Nährstoff- und Wassermangel. Die neuen lokalen Fachaufträge sind unter Linux mit drei echten Modellen gemessen, unter Windows und mit Grafikkarte noch nicht.
 
+## Neue Kulturen aus dem Pflanzenkatalog
+
+- **BP-035.02.** Die [Linux-Probe der neuen Kulturen](docs/Weitental2/Tests31/Kulturvielfalt-Linux.txt) deckt Anbau, Kostenvorschau, Küche, Dorfschau, eigene Formen im Beet und das Laden älterer Spielstände ab. Die neuen Kulturen leihen sich die Wuchsform einer verwandten Kultur und zeigen nur Höhe und Ernteorgan als eigene Merkmale. Unter Windows und im laufenden Bild sind sie nicht angesehen. Die Zufallsläufe der Markthalle haben mit den neuen Waren neue Startwerte (Dorfalltag 301, Vorbestellungen 169).
+
 ## Vor der nächsten Grafikfreigabe
 
 - **BP-021 und BP-103.** Die [Linux-Probe zu Goldlicht und Schieferdächern](docs/Weitental2/Tests31/Gartenlicht-Linux.txt) deckt den Goldanteil im Tages- und Jahreslauf, die Dachhaut und einen Darstellungslauf ohne Grafikkarte ab. Die Sichtprüfung unter Windows fehlt. Prüfen, ob der Goldton am Morgen als Farbfilter auffällt, ob Pfützen bei tiefer Sonne zu hell wirken und ob die Schieferreihen aus der Nähe zu gleichmäßig sind. Mit **Farbkorrektur → Neutral** entfällt der Goldton.
