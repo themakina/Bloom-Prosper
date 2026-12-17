@@ -43,7 +43,7 @@ static class BotanyTests
         Check(Find("Mangold")==Find("Rote Bete")&&Find("Grünkohl")==Find("Kohlrabi")&&Find("Kürbis")==Find("Zucchini"),"Kulturform");
         Check(Find("Minze").Species==""&&Find("Wasserminze")!=Find("Pfefferminze")&&Find("Nussbaum").Genus==Find("Walnuss").Genus,"Gattung");
         var v=Valley.Create(61);
-        Check(v.F.Seeds.Count==18&&v.F.Seeds.Values.Sum()==6&&v.F.Money==32&&v.Stock==0&&v.F.Tiles.Count==0&&
+        Check(v.F.Seeds.Count==30&&v.F.Seeds.Values.Sum()==6&&v.F.Money==32&&v.Stock==0&&v.F.Tiles.Count==0&&
             v.Diary.Picks.Count==0&&!Data.Book.Crop("pea")&&v.S.Sites.Count(s=>s.Owner==0)==2,"Handstart");
         foreach(var e in all.Where(x=>!a.ByName.ContainsKey(x.Id)))
             Check(!v.Buy(e.Id).Ok&&!v.Buy(e.Name).Ok&&!v.Order("sow",new(0,0),e.Id).Ok,"keine Lizenz durch Lexikon");

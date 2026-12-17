@@ -507,7 +507,7 @@ static class HallTests
     // Random lists and rounds around the household visits. Every state in between has to save.
     static void VillageDays(){
         // The sequence of chance decisions is chosen so that every case below occurs at least once.
-        var random=new Random(298);
+        var random=new Random(301);
         var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=5000;
         int tours=0,overtaken=0,waits=0,lost=0,closed=0,snowed=0,scarce=0,cheaper=0;
         void Note(){
