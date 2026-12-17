@@ -99,7 +99,7 @@ public sealed partial class Valley
     IReadOnlyList<NightQuote> ProjectCooling(int site,int proposal,int ceiling){
         if(S.Flow==null||S.Flow.Rooms.Count==0)return [];
         var result=new List<NightQuote>();
-        decimal cash=F.Money,spent=F.Log.Cost;
+        decimal cash=F.Money,spent=F.Log.Cost,heat=1+HeatCoolingShare/100m;
         foreach(var (id,c) in S.Flow.Rooms.OrderBy(x=>x.Key)){
             int n=0,extra=0,saved=0;
             int mode=id==site?proposal:c.Mode;
@@ -116,7 +116,7 @@ public sealed partial class Valley
             }
             decimal weather=F.Weather switch{"sun"=>1,"cloud"=>.62m,"rain"=>.28m,"snow"=>.12m,_=>.45m};
             decimal demand=Euro.Round((Cooler.Idle*((n+Cooler.Slots-1)/Cooler.Slots)+Cooler.Load*n)*
-                (mode==2?1.65m:1)*(F.Season==1?1.3m:F.Season==3?.7m:1));
+                (mode==2?1.65m:1)*(F.Season==1?1.3m:F.Season==3?.7m:1)*heat);
             decimal own=c.Solar?Math.Min(demand,Euro.Round(Cooler.Peak*weather*(F.Season==3?.45m:1m))):0;
             decimal cost=Euro.Round((demand-own)*Cooler.Tariff);
             string reason=mode==0?"Aus":Broken(id)?"Ausgefallen":n==0?"Kein Kühlbedarf":cost>limit/100m?"Limit überschritten":

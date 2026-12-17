@@ -62,6 +62,7 @@
 - Die **Hofpost** warnt jetzt am Morgen vor einem Gewitterguss und vor Hagel. Sie nennt, wie viele Beete morgen Wasser stauen oder ohne Dach stehen, und rät, Reifes heute zu ernten. Steht keine andere Wetterlage an, nennt auch der Talbote den Guss zuerst, und die Meldung führt direkt zur Kette Starkregen. [Was tun bei Starkregen und Hagel?](docs/Weitental2/SPIELTIPPS.md#was-tun-bei-starkregen-und-hagel)
 - Gegen Hagel gibt es jetzt das **Hagelnetz** (**Hofbuch → Wirkungskette → Starkregen → Hagelschlag**). Es kostet einmal 6 € je Freilandbeet und bleibt, solange das Beet besteht. Vor der Buchung zeigt das Fenster je Beet, was ein Hagel ohne Netz kostet, dazu Preis und Restkasse. Ein Beet unter Netz trägt keinen Hagelschaden; Hofpost, Kette und Tagesbuch zählen nur noch die Beete ohne Dach oder Netz.
 - Die **Hofpost** meldet jetzt auch die **Hitzewelle**: am Morgen, an dem sie beginnt oder stark wird, mit der Zahl der Freilandbeete unter ihrem Wasserbedarf. Steht keine andere Wetterlage an, nennt auch der **Talbote** die Hitzewelle zuerst, und die Meldung führt zur Kette Hitze.
+- **Kühlung bei Hitze**: An heißen Tagen braucht jede Kühlzelle je Grad über 25 °C 5 % mehr Strom. Kühlraum, Kühlvergleich und die Abrechnung um Mitternacht rechnen gleich, der Kühlraum nennt den Zuschlag, und die Kette Hitze zeigt den Kühlstrom als siebtes Glied mit Weg in den Kühlraum.
 
 ## 1.0.0.0 · Vom Wetter bis zum Hofverkauf
 
