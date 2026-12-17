@@ -16,6 +16,7 @@ static class CauseTests
     public static void Run()
     {
         int beds=0,samples=0,losing=0;
+        var lines=new SortedSet<string>(StringComparer.Ordinal);
         var labels=new SortedSet<string>(StringComparer.Ordinal);
         foreach(uint seed in new uint[]{263,264,265}){
             var v=Valley.Create(seed);v.F.Money=400;
@@ -44,6 +45,9 @@ static class CauseTests
                     foreach(var x in c.Causes)labels.Add(x.Label);
                     samples++;if(c.Losing)losing++;
                 }
+                var harvest=v.Overview().Single(l=>l.Key=="harvest");
+                Check(OverviewTests.HarvestLine(v,harvest),$"Übersicht Tag {v.F.Day}: {harvest.Value} · {harvest.Cause} · {harvest.Target}");
+                lines.Add((harvest.Target=="causes"?"Ursachen":"Ernte")+(harvest.Level>0?" mit Verlust":""));
                 // Das erste Beet wird gegossen, die anderen bleiben trocken.
                 var first=planted[0];
                 if(first.Crop!=""&&!first.Ready&&!v.Game.Wet(first)){var w=v.Order("water",Valley.CentreOf(v.By(first.Id)!));if(w.Ok)Work(v,w);}
@@ -65,6 +69,7 @@ static class CauseTests
                 "Beete nach Verlust geordnet");
         }
         Check(losing>0&&labels.Contains("Trockenstress")&&labels.Count>=3,$"Zu wenig Ursachen erprobt: {string.Join(", ",labels)}");
-        Console.WriteLine($"OK URSACHEN · {beds} Beete auf 3 Höfen · {samples} Proben über 8 Tage · Güte und erwartete Ernte gleich der Rechnung des Kerns · {losing} mit Verlust · Einflüsse: {string.Join(", ",labels)}");
+        Check(lines.Contains("Ursachen mit Verlust"),$"Übersicht ohne Verweis auf die Ursachen: {string.Join(", ",lines)}");
+        Console.WriteLine($"OK URSACHEN · {beds} Beete auf 3 Höfen · {samples} Proben über 8 Tage · Güte und erwartete Ernte gleich der Rechnung des Kerns · {losing} mit Verlust · Einflüsse: {string.Join(", ",labels)} · Übersicht nennt die erwarteten Stück und führt zu {string.Join(", ",lines)}");
     }
 }

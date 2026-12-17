@@ -6,7 +6,8 @@ public partial class Main
 {
     // Ursachen für Güte und Ertrag im Hofbuch (BP-091.07, erste Stufe). Geprüft werden der Weg über die Übersicht,
     // die leere Seite, die Liste der bepflanzten Beete, die Wahl eines Beets, die Werte aus derselben Rechnung wie im
-    // Kern, der Sprung in den Pflanzenverlauf des Beets, der Rückweg und die Regeln für Bedienelemente.
+    // Kern, der Sprung in den Pflanzenverlauf des Beets, der Rückweg, die Zeile der erwarteten Ernten in der Übersicht
+    // und die Regeln für Bedienelemente.
     IEnumerable<int> CausesChecks(){
         phase="Ursachen";
         LoadWorld(Valley.Create(263));V.F.Money=400;Open("");yield return 0;
@@ -44,7 +45,11 @@ public partial class Main
         Ui.OpenCauses();yield return 0;
         Hit("Ursachen Übersicht");yield return 0;
         Must(Panel=="ledger"&&Ui.ReviewTab==Hud.OverviewTab,"Zurück zur Übersicht");
+        var harvest=V.Overview().Single(l=>l.Key=="harvest");
+        Must(harvest.Target=="causes"&&harvest.Value==$"{list.Sum(c=>c.Units)} Stück aus 2 Beeten erwartet","Erwartete Ernten in der Übersicht · "+harvest.Value);
+        Hit("Übersicht Erwartete Ernten");yield return 0;
+        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.CausesTab,"Übersicht führt zu den Ursachen");
         Open("");yield return 0;
-        GD.Print($"OK URSACHEN IM HOFBUCH · leere Seite · {list.Count} Beete mit Güte und erwarteter Ernte wie im Kern · Beet gewählt · Pflanzenverlauf des Beets · Rückweg zur Übersicht · {regions} Bedienflächen geprüft");
+        GD.Print($"OK URSACHEN IM HOFBUCH · leere Seite · {list.Count} Beete mit Güte und erwarteter Ernte wie im Kern · Beet gewählt · Pflanzenverlauf des Beets · Rückweg zur Übersicht · erwartete Ernten der Übersicht führen hierher · {regions} Bedienflächen geprüft");
     }
 }

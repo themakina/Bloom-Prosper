@@ -45,6 +45,7 @@ public partial class Hud
         "store"=>"Öffnet Handel und Vorräte.",
         "harvest"=>"Wählt die Ernte als Werkzeug.",
         "plants"=>"Öffnet den Gießplan.",
+        "causes"=>"Öffnet die Ursachen für Güte und Ertrag je Beet.",
         _=>"Öffnet die Wirkungskette mit Ursache und Rat."
     };
 
@@ -57,6 +58,7 @@ public partial class Hud
             case "store":App.Open("shop");break;
             case "harvest":App.SwitchTool("harvest");break;
             case "plants":App.SwitchTool("water");break;
+            case "causes":OpenCauses();break;
             default:OpenChain("",target.StartsWith("chain:",StringComparison.Ordinal)?target[6..]:"");break;
         }
     }
