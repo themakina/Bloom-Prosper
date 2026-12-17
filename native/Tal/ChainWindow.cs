@@ -176,7 +176,7 @@ public partial class Hud
             float x=163+col*217,y=222+row*130;
             bool chosen=i==index;
             string key=link.Key;
-            var fg=ActionFace(new(x,y,207,122),"Glied "+(i+1),()=>{chainKey=key;drainReview=null;fleeceReview=null;},chosen,tip:link.Value,radius:12);
+            var fg=RowCard(new(x,y,207,122),"Glied "+(i+1),()=>{chainKey=key;drainReview=null;fleeceReview=null;},chosen,tip:link.Value,radius:12);
             // Auf der gewählten Karte trägt die Auswahlmarke die Farbe, die Stufe steht dort in der Schriftfarbe der Karte.
             var tint=chosen?fg:ChainTint(link.Level);
             Box(x+9,y+12,5,98,tint,2);

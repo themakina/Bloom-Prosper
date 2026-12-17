@@ -40,7 +40,16 @@ public partial class Hud
                 cold.Mode,n=>App.Act(V.ConfigureCold(b.Id,n,cold.Ceiling)),"3 Punkte verlängern die Haltbarkeit um einen Tag. Intensiv erhöht den Stromverbrauch.");
             RangeField("cold.cap","Tageslimit",170,587,426,cold.Ceiling,0,2000,n=>App.Act(V.ConfigureCold(b.Id,cold.Mode,n)),"ct",
                 hint:"Übersteigt der Netzpreis das Limit, fällt die Kühlung an diesem Tag aus. Kein Kredit.");
-            Hint($"Bei mehr als {Euro.Show(cold.Ceiling/100m)} Netzstromkosten bleibt die Anlage aus. Ohne Netzbezug genügt auch 0 ct.",170,653,413,Fade,16,22);
+            // Verschleiß und Wartung sind eine freiwillige Regel. Mit ihr zeigt die Zelle ihren Zustand und den Preis der nächsten Wartung.
+            Toggle("cold.wear",170,646,426,"Verschleiß und Wartung",V.UpkeepRule,n=>App.Act(V.SetUpkeepRule(n)),
+                "Freiwillig. Kühlzellen nutzen sich ab. Ab 70 % ist Wartung fällig, bei 100 % fällt die Zelle bis zur Reparatur aus.");
+            if(V.UpkeepRule){
+                var service=V.ServiceQuote(b.Id);
+                T($"Verschleiß {service.Wear} %   ·   "+(service.Broken?"ausgefallen":service.Wear>=Valley.WearDue?"Wartung fällig":"in Ordnung"),
+                    170,697,228,16,service.Broken?Rust:service.Wear>=Valley.WearDue?Ochre:Ink);
+                Button(408,686,188,40,$"{service.Action}   ·   {Euro.Show(service.Cost)}",()=>App.Act(V.Service(b.Id)),service.Ok?null:service.Reason,
+                    size:15,control:"Wartung",advice:service.Broken?"Repariert die Zelle mit Ersatzteilen. Danach kühlt sie wieder.":"Vorbeugende Wartung setzt den Verschleiß auf 0 %.");
+            }
             if(removeCell){
                 T("Mit Solardach entfernen, ohne Erstattung?",170,722,415,16,Rust);
                 CancelButton(170,741,203,39,"Abbrechen",()=>removeCell=false);

@@ -2,14 +2,25 @@ using Bloom;
 using Godot;
 namespace Tal;
 
-// Betriebsregeln im Hofbuch (BP-079.01, erste Stufe). Links die eigenen Regeln mit An und Ruht, rechts eine
-// neue Regel mit sechs Auslösern und der Verlauf. Anlegen, Schalten und Entfernen laufen über die Befehle des Kerns.
+// Betriebsregeln im Hofbuch (BP-079.01). Links die eigenen Regeln mit Arbeitsweise, An und Ruht, rechts in drei Reitern
+// eine neue Regel mit sechs Auslösern, die offenen Vorschläge und der Verlauf. Anlegen, Schalten, Entfernen, Bestätigen
+// und Verwerfen laufen über die Befehle des Kerns.
 public partial class Hud
 {
     internal const int RulesTab=9;
     string ruleTrigger="dry";
-    int ruleLimit=35,ruleDaily=1;
-    internal void OpenRules()=>OpenReview(RulesTab);
+    string? ruleMode;
+    int ruleLimit=35,ruleDaily=1,ruleBudget=10,rulePane;
+    // Offene Vorschläge stehen beim Öffnen vorn.
+    internal void OpenRules(){rulePane=OpenOffers()>0?1:0;OpenReview(RulesTab);}
+    // Vorschläge gelten bis zum Abend. Ältere räumt die nächste Prüfung zur vollen Stunde ab.
+    int OpenOffers(){int n=0;foreach(var o in V.RuleOffers)if(o.Day==F.Day)n++;return n;}
+    static string? NextMode(string? mode)=>mode switch{null=>"ask","ask"=>"auto",_=>null};
+    static string ModeNote(string trigger,string? mode)=>RuleBook.ActionOf(trigger)==null?
+        "Saatvorrat, Lager und Kasse melden sich nur. Eine Handlung dafür gibt es noch nicht.":mode switch{
+        "ask"=>$"Die Regel schlägt „{Valley.ActionName(trigger)}“ vor. Du bestätigst unter Vorschläge, bis zum Abend.",
+        "auto"=>$"Die Regel gibt „{Valley.ActionName(trigger)}“ selbst in Auftrag. Bist du beschäftigt, wird es ein Vorschlag.",
+        _=>$"Die Regel meldet sich nur. Mit Vorschlagen oder Selbst kann sie „{Valley.ActionName(trigger)}“ übernehmen."};
 
     static int RuleStep(string trigger)=>trigger is "dry" or "well" or "store" or "cash"?5:1;
     static int RuleDefault(string trigger)=>trigger switch{"dry"=>35,"seeds"=>10,"well"=>20,"store"=>90,"cash"=>50,_=>1};
@@ -44,52 +55,110 @@ public partial class Hud
             var rule=rules[i];
             float y=220+i*44;
             string id=rule.Id;bool on=rule.On;
-            T(Valley.RuleTitle(rule),263,y+21,300,18,on?Ink:Fade);
-            T(rule.Daily==1?"1× am Tag":$"{rule.Daily}× am Tag",571,y+21,96,15,Fade);
+            string title=$"{Valley.RuleTitle(rule)} · {rule.Daily}×"+(rule.Mode=="auto"&&rule.Trigger=="well"?$" · bis {rule.Budget} €":"");
+            T(title,263,y+21,290,17,on?Ink:Fade);
+            if(RuleBook.ActionOf(rule.Trigger)==null)T("Melden",561,y+21,106,15,Fade,true);
+            else{
+                string? next=NextMode(rule.Mode);
+                int budget=next=="auto"&&rule.Trigger=="well"?10:0;
+                Button(561,y+2,106,40,Valley.ModeName(rule.Mode),()=>App.Act(V.SetRuleMode(id,next,budget),true),size:15,control:$"Regel {id} Arbeitsweise",
+                    advice:$"{Valley.ActionName(rule.Trigger)} · wechselt zu {Valley.ModeName(next)}"+(budget>0?$" bis {budget} € am Tag.":"."));
+            }
             SwitchButton(675,y+2,92,40,on?"An":"Ruht",()=>App.Act(V.SwitchRule(id,!on),true),on,size:16,control:$"Regel {id} schalten",
-                advice:on?"Lässt die Regel ruhen. Sie bleibt gespeichert.":"Schaltet die Regel wieder ein.");
+                advice:on?"Lässt die Regel ruhen. Sie bleibt gespeichert, ihre offenen Vorschläge fallen weg.":"Schaltet die Regel wieder ein.");
             RiskButton(775,y+2,40,40,"×",()=>App.Act(V.RemoveRule(id),true),size:20,control:$"Regel {id} entfernen",
-                advice:"Entfernt die Regel. Ihre bisherigen Meldungen bleiben im Verlauf.");
+                advice:"Entfernt die Regel mit ihren offenen Vorschlägen. Ihre bisherigen Meldungen bleiben im Verlauf.");
         }
         DrawLine(new(840,190),new(840,770),Line,1.5f);
 
-        // Neue Regel
-        T("NEUE REGEL",870,196,467,14,Green);
+        int open=OpenOffers();
+        ChoiceButton(870,186,150,40,"Neue Regel",()=>rulePane=0,rulePane==0,size:16,control:"Regeln Neue Regel");
+        ChoiceButton(1028,186,150,40,open>0?$"Vorschläge · {open}":"Vorschläge",()=>rulePane=1,rulePane==1,size:16,control:"Regeln Vorschläge");
+        ChoiceButton(1186,186,150,40,"Verlauf",()=>rulePane=2,rulePane==2,size:16,control:"Regeln Verlauf");
+        if(rulePane==1)RuleOffersPane(open);
+        else if(rulePane==2)RuleLogPane();
+        else NewRulePane(rules);
+        T("Regeln melden sich, schlagen ihre Handlung vor oder handeln selbst bis zum Kostenlimit, immer mit denselben Befehlen wie von Hand.",263,786,1074,15,Fade);
+    }
+
+    void NewRulePane(IReadOnlyList<FarmRule> rules)
+    {
         void Trigger(float x,float y,string key,string title){
             ChoiceButton(x,y,150,44,title,()=>{ruleTrigger=key;ruleLimit=RuleDefault(key);},ruleTrigger==key,size:17,control:"Regel "+title);
         }
-        Trigger(870,214,"dry","Feuchte");Trigger(1028,214,"seeds","Saatvorrat");Trigger(1186,214,"ripe","Ernte");
-        Trigger(870,264,"well","Brunnen");Trigger(1028,264,"store","Lager");Trigger(1186,264,"cash","Kasse");
-        Hint(RuleNote(ruleTrigger),870,336,467,Fade,15,21);
+        Trigger(870,244,"dry","Feuchte");Trigger(1028,244,"seeds","Saatvorrat");Trigger(1186,244,"ripe","Ernte");
+        Trigger(870,294,"well","Brunnen");Trigger(1028,294,"store","Lager");Trigger(1186,294,"cash","Kasse");
+        Hint(RuleNote(ruleTrigger),870,362,467,Fade,15,21);
         var (min,max)=RuleBook.Range(ruleTrigger);
         ruleLimit=Math.Clamp(ruleLimit,min,max);
-        T("Grenze",870,396,150,17,Ink);
-        Button(1030,374,44,44,"−",()=>ruleLimit=Math.Max(min,ruleLimit-RuleStep(ruleTrigger)),
+        T("Grenze",870,422,150,17,Ink);
+        Button(1030,400,44,44,"−",()=>ruleLimit=Math.Max(min,ruleLimit-RuleStep(ruleTrigger)),
             blocked:ruleLimit>min?null:"Kleiner geht die Grenze nicht.",size:20,control:"Regel Grenze kleiner");
-        T(RuleValue(ruleTrigger,ruleLimit),1080,396,180,19,Ink,true);
-        Button(1266,374,44,44,"+",()=>ruleLimit=Math.Min(max,ruleLimit+RuleStep(ruleTrigger)),
+        T(RuleValue(ruleTrigger,ruleLimit),1080,422,180,19,Ink,true);
+        Button(1266,400,44,44,"+",()=>ruleLimit=Math.Min(max,ruleLimit+RuleStep(ruleTrigger)),
             blocked:ruleLimit<max?null:"Größer geht die Grenze nicht.",size:20,control:"Regel Grenze größer");
-        T("Je Tag höchstens",870,450,150,17,Ink);
-        Button(1030,428,44,44,"−",()=>ruleDaily=Math.Max(1,ruleDaily-1),blocked:ruleDaily>1?null:"Mindestens eine Meldung am Tag.",size:20,control:"Regel Tag weniger");
-        T(ruleDaily==1?"1 Meldung":$"{ruleDaily} Meldungen",1080,450,180,19,Ink,true);
-        Button(1266,428,44,44,"+",()=>ruleDaily=Math.Min(3,ruleDaily+1),blocked:ruleDaily<3?null:"Höchstens drei Meldungen am Tag.",size:20,control:"Regel Tag mehr");
+        T("Je Tag höchstens",870,474,150,17,Ink);
+        Button(1030,452,44,44,"−",()=>ruleDaily=Math.Max(1,ruleDaily-1),blocked:ruleDaily>1?null:"Mindestens eine Meldung am Tag.",size:20,control:"Regel Tag weniger");
+        T(ruleDaily==1?"1 Meldung":$"{ruleDaily} Meldungen",1080,474,180,19,Ink,true);
+        Button(1266,452,44,44,"+",()=>ruleDaily=Math.Min(3,ruleDaily+1),blocked:ruleDaily<3?null:"Höchstens drei Meldungen am Tag.",size:20,control:"Regel Tag mehr");
+
+        // Arbeitsweise. Saatvorrat, Lager und Kasse melden nur.
+        string? none=RuleBook.ActionOf(ruleTrigger)==null?"Für diesen Auslöser gibt es noch keine Handlung. Die Regel meldet sich nur.":null;
+        if(none!=null)ruleMode=null;
+        ChoiceButton(870,506,150,44,"Melden",()=>ruleMode=null,ruleMode==null,size:17,control:"Regel Melden");
+        ChoiceButton(1028,506,150,44,"Vorschlagen",()=>ruleMode="ask",none,ruleMode=="ask",size:17,control:"Regel Vorschlagen");
+        ChoiceButton(1186,506,150,44,"Selbst",()=>ruleMode="auto",none,ruleMode=="auto",size:17,control:"Regel Selbst");
+        bool paid=ruleMode=="auto"&&ruleTrigger=="well";
+        if(paid){
+            T("Kosten je Tag",870,582,150,17,Ink);
+            Button(1030,560,44,44,"−",()=>ruleBudget=Math.Max(0,ruleBudget-5),blocked:ruleBudget>0?null:"Kleiner geht das Kostenlimit nicht.",size:20,control:"Regel Kosten kleiner");
+            T($"bis {ruleBudget} €",1080,582,180,19,Ink,true);
+            Button(1266,560,44,44,"+",()=>ruleBudget=Math.Min(RuleBook.MaxBudget,ruleBudget+5),
+                blocked:ruleBudget<RuleBook.MaxBudget?null:"Höher geht das Kostenlimit nicht.",size:20,control:"Regel Kosten größer");
+        }
+        else Hint(ModeNote(ruleTrigger,ruleMode),870,574,467,Fade,15,21);
         string? why=rules.Count>=RuleBook.MaxRules?$"Der Hof führt höchstens {RuleBook.MaxRules} Regeln.":
             rules.Any(r=>r.Trigger==ruleTrigger&&r.Limit==ruleLimit)?"Diese Regel gibt es schon.":null;
-        Button(870,490,440,46,"Regel anlegen",()=>App.Act(V.AddRule(ruleTrigger,ruleLimit,ruleDaily),true),why,true,size:18,control:"Regel anlegen",
-            advice:"Die Regel prüft zu jeder vollen Stunde und meldet sich in der Hofpost. Sie handelt nicht selbst.");
+        Button(870,620,440,46,"Regel anlegen",()=>App.Act(V.AddRule(ruleTrigger,ruleLimit,ruleDaily,ruleMode,paid?ruleBudget:0),true),why,true,size:18,control:"Regel anlegen",
+            advice:ruleMode==null?"Die Regel prüft zu jeder vollen Stunde und meldet sich in der Hofpost.":
+                "Die Regel prüft zu jeder vollen Stunde. Was sie tut, steht im Verlauf.");
+    }
 
-        // Verlauf
-        T("VERLAUF",870,566,467,14,Green);
-        var log=V.RuleLog;
-        if(log.Count==0)T("Noch keine Meldung.",870,594,467,16,Fade);
-        for(int k=0;k<Math.Min(7,log.Count);k++){
-            var e=log[log.Count-1-k];
-            string text=e.Text.StartsWith("Regel: ",StringComparison.Ordinal)?e.Text[7..]:e.Text;
-            int stop=text.IndexOf(". ",StringComparison.Ordinal);
-            if(stop>0)text=text[..(stop+1)];
-            T($"Tag {e.Day}, {e.Minute/60:00}:{e.Minute%60:00}",870,594+k*26,120,15,Fade);
-            T(text,990,594+k*26,347,15,Ink);
+    void RuleOffersPane(int open)
+    {
+        if(open==0){
+            Hint("Keine offenen Vorschläge. Eine Regel mit der Arbeitsweise Vorschlag legt hier ab, was sie tun würde. Ein Vorschlag gilt bis zum Abend.",870,256,467,Fade,16,23);
+            return;
         }
-        T("Regeln melden sich als Hinweis. Vorschläge mit Bestätigung und eigene Handlungen folgen später.",263,786,1074,15,Fade);
+        int k=0;
+        foreach(var o in V.RuleOffers){
+            if(o.Day!=F.Day)continue;
+            float y=244+k++*64;
+            string action=o.Action;int site=o.Site;
+            T(o.Text,870,y+16,300,16,Ink);
+            T($"Regel {o.Rule} · Tag {o.Day}, {o.Minute/60:00}:{o.Minute%60:00}",870,y+40,300,14,Fade);
+            Button(1180,y+4,106,44,"Ausführen",()=>App.Act(V.ConfirmRuleOffer(action,site),true),size:16,control:$"Vorschlag {action} {site} ausführen",
+                advice:"Führt den Vorschlag mit demselben Befehl aus wie von Hand.");
+            RiskButton(1294,y+4,40,44,"×",()=>App.Act(V.DropRuleOffer(action,site),true),size:20,control:$"Vorschlag {action} {site} verwerfen",
+                advice:"Verwirft den Vorschlag. Er bleibt im Verlauf.");
+        }
+    }
+
+    void RuleLogPane()
+    {
+        var log=V.RuleLog;
+        if(log.Count==0){T("Noch keine Meldung.",870,256,467,16,Fade);return;}
+        for(int k=0;k<Math.Min(19,log.Count);k++){
+            var e=log[log.Count-1-k];
+            float y=256+k*26;
+            T($"Tag {e.Day}, {e.Minute/60:00}:{e.Minute%60:00}",870,y,120,15,Fade);
+            T(RuleLine(e),990,y,347,15,Ink);
+        }
+    }
+    static string RuleLine(RuleRun e){
+        if(e.Deed!=null)return e.Act switch{"ask"=>"Vorschlag: ","auto"=>"Selbst: ","yes"=>"Bestätigt: ","no"=>"Verworfen: ",_=>""}+e.Deed;
+        string text=e.Text.StartsWith("Regel: ",StringComparison.Ordinal)?e.Text[7..]:e.Text;
+        int stop=text.IndexOf(". ",StringComparison.Ordinal);
+        return stop>0?text[..(stop+1)]:text;
     }
 }

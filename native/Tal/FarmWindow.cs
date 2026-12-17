@@ -107,7 +107,7 @@ public partial class Hud
             string summary=pond!=null?$"{pond.Total} / {pond.Capacity(b)} Fische":f!=null?$"{f.Birds.Count} Tiere  ·  {f.Eggs.Count} Eier":$"{w!.Batches.Count} Gläser  ·  {w.Ready.Count} fertig";
             T(b.Spec.Name+"   /   "+summary,290,y+24,389,19,Ink);
             T(pond!=null?$"{pond.Adults} groß   ·   Wasserqualität {pond.Quality} %":f!=null?FlockHint(f):StoveHint(w!),290,y+53,389,17,warning?Rust:Green);
-            Button(696,y+16,118,44,"Ansehen",()=>Visit(b),control:"Ansehen "+b.Id);
+            LinkButton(696,y+16,118,44,"Ansehen",()=>Visit(b),control:"Ansehen "+b.Id);
             Button(824,y+16,120,44,"Öffnen",()=>{
                 App.Open(pond!=null?"fishery":f==null?"preserves":"flock");App.Selected=b.Id;
             },false,control:"Betreten "+b.Id);
@@ -134,10 +134,11 @@ public partial class Hud
         T(Cash(F.Log.Gain-F.Log.Cost),1180,568,181,24,Ochre,false,true,true);
         T("Wetter morgen",1012,608,189,17,Sub);
         T(Valley.Content.Weather[F.Forecast],1204,608,157,20,Milk,false,true,true);
-        Button(1012,647,167,42,"Bewässerung",()=>{App.Open("");App.Overlay="water";App.GoHome();},false,true,true,16);
-        Button(1189,647,172,42,"Reife anzeigen",()=>{App.Open("");App.Overlay="ready";App.GoHome();},false,true,true,16);
+        // Kartenansichten und andere Fenster sind Verweise, Ausruhen bleibt die Handlung der Spalte.
+        LinkButton(1012,647,167,42,"Bewässerung",()=>{App.Open("");App.Overlay="water";App.GoHome();},false,true,true,16);
+        LinkButton(1189,647,172,42,"Reife anzeigen",()=>{App.Open("");App.Overlay="ready";App.GoHome();},false,true,true,16);
         int hired=V.Crew.Count(),duty=V.Crew.Count(w=>w.OnDuty);
-        Button(1012,701,167,43,hired==0?"Personal":$"Personal   ·   {duty} / {hired}",()=>OpenStaff(),false,true,true,16,"Personal öffnen",
+        LinkButton(1012,701,167,43,hired==0?"Personal":$"Personal   ·   {duty} / {hired}",()=>OpenStaff(),false,true,true,16,"Personal öffnen",
             hired==0?"Einstellen, Schichten planen und Hofarbeiten zuteilen.":$"{duty} von {hired} im Dienst. Schichten planen und Hofarbeiten zuteilen.");
         Button(1189,701,172,43,"Ausruhen",()=>App.Open("day"),true,true,true);
     }

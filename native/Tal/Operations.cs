@@ -196,15 +196,17 @@ public partial class Hud
         else if(tip.Site>0)Button(Left,548,Span,41,"Zum Beet",()=>App.Inspect(tip.Site,true),true);
         else if(tip.Menu=="finance")Button(Left,548,Span,41,"Hofkasse prüfen",()=>OpenFinance(),true);
         else Button(Left,548,Span,41,tip.Menu=="supply"?"Vorräte prüfen":"Beet planen",()=>App.StartMenu(tip.Menu),true);
-        Button(Left,607,95,43,"Hofbuch",()=>App.Open("ledger"));
-        NoticeButton(Left+102,607,145,43,F.World.Open==null?"Dorfhandel":$"Anfrage   ·   {Euro.Show(F.World.Open.Reward)}",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
-        Button(Left+254,607,93,43,"Handel",()=>App.Open("shop"));
+        // Hofbuch, Dorfhandel, Handel und Wirkungskette führen in andere Fenster. Als Verweise ohne Platte
+        // lassen sie den Vorschlag des Hofrats als einzige Handlung stehen. Eine offene Anfrage bleibt markiert.
+        LinkButton(Left,607,104,43,"Hofbuch",()=>App.Open("ledger"));
+        NoticeLink(Left+104,607,145,43,F.World.Open==null?"Dorfhandel":$"Anfrage   ·   {Euro.Show(F.World.Open.Reward)}",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
+        LinkButton(Left+249,607,98,43,"Handel",()=>App.Open("shop"));
         // Die Schaltfläche nennt die Lage, die auch die erste Zeile des Talboten nennt.
         // Beim Spätfrost zählt auch die erwartete Nacht, die der Talbote schon am Morgen ankündigt.
         string lead=V.LeadingChain;
         int stage=lead switch{"wet"=>V.WetStage,"frost"=>Math.Max(V.FrostStage,V.FrostTonight.Stage),_=>V.DryStage};
         string name=lead switch{"wet"=>Valley.WetStageName(stage),"frost"=>Valley.FrostStageName(stage),_=>Valley.DryStageName(stage)};
-        NoticeButton(Left,655,Span,37,stage>0?"Wirkungskette   ·   "+name:
+        NoticeLink(Left,655,Span,37,stage>0?"Wirkungskette   ·   "+name:
             V.DryAftermath||V.WetAftermath||V.FrostAftermath?"Wirkungskette   ·   Erholung":"Wirkungsketten im Tal",
             ()=>OpenChain(),stage>0,size:16,control:"Wirkungskette",advice:"Zeigt, wie Trockenheit, Dauerregen und Spätfrost auf Wasser, Ernte, Markt und Kundschaft wirken.");
     }
