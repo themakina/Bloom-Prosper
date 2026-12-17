@@ -127,7 +127,9 @@ public static partial class Architecture
                 "berry"=>"cd2b44","chive"=>"9775af","lavender"=>"8a73b1","kohlrabi"=>"94b755",
                 "pumpkin"=>"e57831","sunflower"=>"edaf26","bean"=>"639450","zucchini"=>"417050",
                 "pea"=>"82ae39","lettuce"=>"7dab55","spinach"=>"457e55","chard"=>"b83f53",
-                "kale"=>"3c7357",_=>"4e984e"});
+                "kale"=>"3c7357","cucumber"=>"4d7d3b","onion"=>"c79a52","garlic"=>"b9ad97","lambslettuce"=>"6c9a48",
+                "parsley"=>"3f8a3c","fennel"=>"9fbf6b","broccoli"=>"3f6e3a","watermelon"=>"d2464f","broadbean"=>"8fa35a",
+                "potato"=>"a87f4a","celery"=>"b5b47a","mint"=>"4fa585",_=>"4e984e"});
             float d=bulk?.143f:.034f;
             Box(0,.133f,-d*.5f,.175f,.264f,d,bulk?new("b89363"):paper,Coat.Linen);
             Box(0,.262f,-d*.5f,.18f,.024f,d+.003f,Tone(paper,.92f),Coat.Linen);

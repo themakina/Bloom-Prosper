@@ -594,7 +594,7 @@ public static partial class Crops
                     case "pumpkin": Pumpkin(p,s,a,stage);break;
                     case "lavender": Lavender(p,s,a,stage);break;
                     case "sunflower": Sunflower(p,s,a,stage);break;
-                    default: GardenForm(Valley.Atlas.Profiles[key].Model,p,s,a,stage);break;
+                    default: CatalogueForm(key,p,s,a,stage);break;
                 }
                 flexibility=baseFlex;
                 // The same affine growth habit is repeated at each phenophase.

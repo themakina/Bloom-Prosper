@@ -43,7 +43,7 @@ static class BotanyTests
         Check(Find("Mangold")==Find("Rote Bete")&&Find("Grünkohl")==Find("Kohlrabi")&&Find("Kürbis")==Find("Zucchini"),"Kulturform");
         Check(Find("Minze").Species==""&&Find("Wasserminze")!=Find("Pfefferminze")&&Find("Nussbaum").Genus==Find("Walnuss").Genus,"Gattung");
         var v=Valley.Create(61);
-        Check(v.F.Seeds.Count==18&&v.F.Seeds.Values.Sum()==6&&v.F.Money==32&&v.Stock==0&&v.F.Tiles.Count==0&&
+        Check(v.F.Seeds.Count==30&&v.F.Seeds.Values.Sum()==6&&v.F.Money==32&&v.Stock==0&&v.F.Tiles.Count==0&&
             v.Diary.Picks.Count==0&&!Data.Book.Crop("pea")&&v.S.Sites.Count(s=>s.Owner==0)==2,"Handstart");
         foreach(var e in all.Where(x=>!a.ByName.ContainsKey(x.Id)))
             Check(!v.Buy(e.Id).Ok&&!v.Buy(e.Name).Ok&&!v.Order("sow",new(0,0),e.Id).Ok,"keine Lizenz durch Lexikon");
@@ -188,7 +188,8 @@ static class BotanyTests
             foreach(int d in new[]{-2,-1,0,1})Round(p,d);
             if(p.Process!=null)Kitchen(p);
         }
-        Console.WriteLine("OK Kulturfolge · 10 Kulturen × 4 Pflanzmuster mit Kostenvorschau bis zum Dorfverkauf, Wasserstufen, Nachschnitt, Haltbarkeit, 4 Rezepte, 2 l am Herd, Kasse und Gegenkonto");
+        var added=Valley.Atlas.Profiles.Values.Where(p=>p.Added).ToArray();
+        Console.WriteLine($"OK Kulturfolge · {added.Length} Kulturen × 4 Pflanzmuster mit Kostenvorschau bis zum Dorfverkauf, Wasserstufen, Nachschnitt, Haltbarkeit, {added.Count(p=>p.Process!=null)} Rezepte, 2 l am Herd, Kasse und Gegenkonto");
         Replant("pea");Replant("bean");
         Console.WriteLine("OK Saatgewinn · Erbse und Buschbohne, Reife, Storno, Exklusivität, laufender Auftrag und Wiederaussaat");
         Exposure();

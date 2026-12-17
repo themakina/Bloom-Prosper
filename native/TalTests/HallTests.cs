@@ -507,7 +507,7 @@ static class HallTests
     // Random lists and rounds around the household visits. Every state in between has to save.
     static void VillageDays(){
         // The sequence of chance decisions is chosen so that every case below occurs at least once.
-        var random=new Random(298);
+        var random=new Random(301);
         var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=5000;
         int tours=0,overtaken=0,waits=0,lost=0,closed=0,snowed=0,scarce=0,cheaper=0;
         void Note(){
@@ -973,7 +973,7 @@ static class HallTests
         // Forty days at random: pre-orders are placed, struck off, paid and collected or left until they lapse.
         // Every step is saved and loaded, so each state has passed the checks of the save game.
         var soak=Valley.Create(263);soak.F.Money=50000;soak.S.Barrow=true;
-        var dice=new Random(22);
+        var dice=new Random(169);
         string[] wares=[..Valley.RangeGoods.Values.Where(p=>Valley.PreorderLimit(p)>0).Select(p=>p.Key)];
         int asked=0,settled=0,lapsed=0,struck=0,pieces=0;
         for(int n=0;n<40;n++){
