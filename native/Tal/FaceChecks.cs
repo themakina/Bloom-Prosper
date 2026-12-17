@@ -640,6 +640,21 @@ public partial class Main
         float column=Ui.Faces.First(f=>f.Id=="Hofbuch").Bounds.Position.X;
         int paper=Ui.Faces.Count(f=>Plate(f)&&f.Bounds.Position.X>=column-1&&f.Bounds.Position.Y>=200&&f.Bounds.End.Y<=700);
         Must(paper==1,$"Talbote mit {paper} Platten statt nur dem Vorschlag des Hofrats");
+        // Inspektor: Wege in andere Fenster sind Verweise. Folgen und Zentrieren lenken nur die Kamera und bleiben leise.
+        Inspect(V.Market.Id,false);yield return 0;yield return 0;
+        var follow=Ui.Faces.Where(f=>Starts(f,"Besuch ")&&f.Id!="Besuch starten").ToList();
+        Must(follow.Count>=1&&follow.All(f=>f.Role==FaceRole.Flat)&&Ui.RoleOf("Kamera zentrieren")==FaceRole.Flat,"Folgen und Kamera im Dorfmarkt ohne Platte");
+        float side=Ui.Faces.First(f=>f.Id=="Waren anbieten").Bounds.Position.X;
+        int market=Ui.Faces.Count(f=>Plate(f)&&f.Bounds.Position.X>=side-1&&f.Bounds.Position.Y>=200&&f.Bounds.End.Y<=700);
+        var well=V.S.Sites.FirstOrDefault(x=>x.Kind=="well"&&x.Owner==0);
+        Must(well!=null,"Brunnen für die Probe");
+        Inspect(well!.Id,false);yield return 0;yield return 0;
+        Must(Ui.RoleOf("Wasserbuch")==FaceRole.Flat&&Ui.RoleOf("Wasserlieferung")==FaceRole.Flat&&Ui.RoleOf("Kamera zentrieren")==FaceRole.Flat,"Wege am Brunnen als Verweise");
+        if(V.S.Sites.FirstOrDefault(x=>x.Kind=="coop"&&x.Owner==0) is {} coop){
+            Inspect(coop.Id,false);yield return 0;yield return 0;
+            Must(Ui.RoleOf("Auslauf ansehen")==FaceRole.Flat,"Auslauf als Verweis");
+        }
+        Open("");yield return 0;
         // Bild und Leistung: "Standard" nur an Werten, die vom gewählten Profil abweichen.
         Open("graphics");yield return 0;
         int resets=0,changed=0;
@@ -660,7 +675,7 @@ public partial class Main
         var links=Ui.Faces.Where(f=>Starts(f,"Glied ")).ToList();
         Must(links.Count>=2&&links.All(f=>f.Role==FaceRole.Flat),"Glieder der Wirkungskette als Karten");
         Open("");yield return 0;
-        GD.Print($"OK RUHIGE FENSTER · Handel mit {plates} Platten, {seeds.Count} Saatgutzeilen, Lieferungen als Verweis, Geschenk und Korb nach dem Kauf als Zeile · Rückweg aus dem Fachmarkt und Wege der Hofübersicht als Verweise · Talbote mit dem Vorschlag des Hofrats als einziger Platte und vier Verweisen · Bild und Leistung {resets} Rücksetzer bei {changed} geänderten Werten · Hofatlas {entries.Count} Einträge als Zeilen · Wirkungskette {links.Count} Glieder als Karten");
+        GD.Print($"OK RUHIGE FENSTER · Handel mit {plates} Platten, {seeds.Count} Saatgutzeilen, Lieferungen als Verweis, Geschenk und Korb nach dem Kauf als Zeile · Rückweg aus dem Fachmarkt und Wege der Hofübersicht als Verweise · Talbote mit dem Vorschlag des Hofrats als einziger Platte und vier Verweisen · Dorfmarkt mit {market} Platten, {follow.Count}× Folgen und Zentrieren ohne Platte, Wasserbuch und Wasserlieferung als Verweise · Bild und Leistung {resets} Rücksetzer bei {changed} geänderten Werten · Hofatlas {entries.Count} Einträge als Zeilen · Wirkungskette {links.Count} Glieder als Karten");
     }
     // Prüfformat aus --tal-format=BREITExHÖHE, etwa 1280x720.
     static Vector2I? RequestedFormat(){

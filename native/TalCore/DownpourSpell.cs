@@ -71,6 +71,25 @@ public sealed partial class Valley
             (sheltered>0?$", {(sheltered==1?"1 Beet":$"{sheltered} Beete")} unter Glas blieben heil.":"."));
     }
 
+    // Hofpost am Morgen eines heißen Tags, auf den laut Vorhersage Regen folgt. Sie nennt, was morgen trifft, und
+    // die Gegenmaßnahme für heute. Nur mit der Regel „Dauerregen“, denn ohne sie bleiben Guss und Hagel folgenlos.
+    internal (string Text,BulletinKind Kind)? DownpourNotice()
+    {
+        if(WetRule==0||!DownpourAhead)return null;
+        var beds=F.Tiles.Where(t=>t.Crop!=""&&Outdoors(t)).ToList();
+        string head=$"{DownpourStageName} · Heute {HeatToday} °C am Hof, morgen ";
+        if(HailAhead){
+            int soft=beds.Count(Soft);
+            return (head+"Gewitter mit Hagel. "+(beds.Count==0?"Kein bepflanztes Freilandbeet steht ohne Dach.":
+                $"{(beds.Count==1?"1 bepflanztes Freilandbeet steht":$"{beds.Count} bepflanzte Freilandbeete stehen")} ohne Dach"+
+                (soft>0?$", {soft} davon mit verderblicher Kultur":"")+". Ernte Reifes heute, unter Glas bleibt alles heil."),BulletinKind.Warning);
+        }
+        int stage=WetLedger.StageOf(Math.Min(WetLedger.Top,Soak+WetLedger.Gain));
+        int logged=beds.Count(t=>stage>DrainageOf(t));
+        return (head+"ein Gewitterguss. "+(logged>0?$"{(logged==1?"1 Beet staut":$"{logged} Beete stauen")} dann Wasser. Ernte Reifes heute.":
+            "Gieße im Freiland nur, was bis morgen reichen muss."),BulletinKind.Supply);
+    }
+
     // Kurzfassung für das Kettenfenster. Leer, solange kein Guss droht.
     public string DownpourHeadline()=>DownpourStage==0?"":DownpourAhead?$"{DownpourStageName} · heute {HeatToday} °C am Hof, morgen Regen":
         $"{DownpourStageName} · nach {HotDays(S.Heat!.Days)} bis {S.Heat.Warmest} °C";

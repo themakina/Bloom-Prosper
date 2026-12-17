@@ -51,6 +51,7 @@ LOG.update(Kettenkern='Hitze-Linux',Kettenspiel='Hitze-Linux')
 LOG.update(Kettenkern='Starkregen-Linux',Kettenspiel='Starkregen-Linux')
 LOG.update(Kettenkern='Hagel-Linux',Kettenspiel='Hagel-Linux')
 LOG.update(Kettenkern='Senken-Linux',Kettenspiel='Senken-Linux')
+LOG.update(Kettenkern='Gewitterwarnung-Linux',Kettenspiel='Gewitterwarnung-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
 EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Music and soundscape: the full core run and the full client run share their own Linux log. It was
@@ -70,10 +71,12 @@ PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
 EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
 # Buttons and interaction design: roles, states, tool bar, the briefs at the trigger and the format
 # check run in the full client run of their own Linux log.
-LOG.update(Schalterspiel='Fensterordnung-Linux')
+LOG.update(Schalterspiel='Inspektorordnung-Linux')
 # Calmer windows: trade, graphics, atlas, chain cards and the village square changed in the client.
 # Their client evidence follows the run of that package, the core evidence keeps its own run.
 LOG.update(Kettenspiel='Fensterordnung-Linux',Zuchtspiel='Fensterordnung-Linux')
+# Calm inspector: the village market, well, coop and kitchen panels changed in the client (Planner.cs).
+LOG.update(Zuchtspiel='Inspektorordnung-Linux')
 PROBE_TYPES.update(Schalterspiel='Spiel')
 EVIDENCE.update(Schalterspiel='Linux-Client ohne Bildausgabe')
 # Local wind field, plant mechanics and wind load: the complete core and client runs share their own
