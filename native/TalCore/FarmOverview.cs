@@ -10,7 +10,7 @@ public sealed record OverviewLine(string Key,string Title,string Value,int Level
 public sealed partial class Valley
 {
     // Ziele, die der Client kennt. Wirkungsketten tragen ihren Namen hinter "chain:", auch eine später hinzukommende Kette.
-    static readonly string[] overviewPlaces=["finance","staff","tasks","freight","store","harvest","plants"];
+    static readonly string[] overviewPlaces=["finance","staff","tasks","freight","store","harvest","plants","causes"];
     public bool OverviewTarget(string target)=>overviewPlaces.Contains(target)||Chains().Any(c=>target=="chain:"+c.Key);
 
     public IReadOnlyList<OverviewLine> Overview(){
@@ -55,9 +55,16 @@ public sealed partial class Valley
         lines.Add(new("store","Lager",$"{stock} von {room} Plätzen belegt",share>=90?2:share>=75?1:0,
             share>=90?"Das Lager ist fast voll. Verkaufen oder verarbeiten schafft Platz.":share>=75?"Das Lager füllt sich.":"Im Lager ist Platz.","store"));
 
-        int ready=F.Tiles.Count(t=>t.Ready);
-        lines.Add(new("harvest","Erwartete Ernten",ready==0?"kein Beet erntereif":$"{ready} Beete erntereif",0,
-            ready>0?"Reife Ware wartet auf die Ernte.":"Noch reift nichts aus.","harvest"));
+        // Erwartete Stück aus derselben Rechnung wie die Seite Ursachen. Reife Beete führen zur Ernte, sonst führt
+        // die Zeile zu den Ursachen. Verliert ein Beet Güte oder Ertrag, ist die Zeile zu beachten.
+        var crops=CropCauses();
+        int ready=F.Tiles.Count(t=>t.Ready),units=crops.Sum(c=>c.Units),losing=crops.Count(c=>c.Losing);
+        lines.Add(new("harvest","Erwartete Ernten",
+            crops.Count==0?"kein Beet bepflanzt":ready>0?$"{ready} Beete erntereif, {units} Stück erwartet":$"{units} Stück aus {crops.Count} Beeten erwartet",
+            losing>0?1:0,
+            (ready>0?"Reife Ware wartet auf die Ernte.":crops.Count>0?"Noch reift nichts aus.":"Noch wächst nichts.")+
+                (losing>0?$" {losing} von {crops.Count} Beeten verlieren Güte oder Ertrag.":""),
+            ready>0||crops.Count==0?"harvest":"causes"));
 
         string lead=LeadingChain;
         var chain=Chains().First(c=>c.Key==lead);

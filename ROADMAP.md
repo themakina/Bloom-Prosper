@@ -48,7 +48,7 @@ Offen bleibt bei beiden Ketten die persönliche Probe unter Windows: Versteht ei
 
 ## Entwicklungsauftrag vom 17. Dezember 2026: Stand je Abschnitt
 
-Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage und G geplant. Neu angelegt und geplant, jeweils mit Abnahmekriterium: 017.04, 024.07, 025.11 bis 025.13, 066.05, 066.06, 068.02, 079.01, 091.07, 094.07, 103.13 und 106.02. Davon sind 024.07, 079.01 und 106.02 inzwischen teilweise umgesetzt, 025.11 ist spielbar.
+Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage und G geplant. Neu angelegt und geplant, jeweils mit Abnahmekriterium: 017.04, 024.07, 025.11 bis 025.13, 066.05, 066.06, 068.02, 079.01, 091.07, 094.07, 103.13 und 106.02. Davon sind 024.07, 079.01, 091.07 und 106.02 inzwischen teilweise umgesetzt, 025.11 ist spielbar.
 
 - **Spielspaß (3):** durch den dauerhaften Mechanik-Audit BP-121 und die Inhaltsziele BP-123 abgedeckt. Eine Bewertung je Mechanik fehlt.
 - **Planungsmodus (4.1):** teilweise spielbar mit Entwurf vor Kauf und Bauvorschau (017.01 bis 017.03). Gespeicherte, abschnittsweise freigegebene Pläne sind geplant (017.04).
@@ -71,7 +71,7 @@ Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage
 - **Ereignisse (17):** teilweise spielbar (BP-088), Risiko und Vorsorge geplant (BP-089).
 - **Freischaltungen (18):** teilweise spielbar (094.01 bis 094.06, 038.10). Freischaltungen für alle Bereiche sind geplant (094.07).
 - **Bedienung (19):** teilweise spielbar (BP-105, BP-106, BP-130 bis BP-142).
-- **Ursachen (20):** teilweise spielbar mit Pflanzenrat und Wirkungsketten (091.02, 091.03, 091.06). Ursachen für Wachstum, Gewinn und Aufträge sind geplant (091.07).
+- **Ursachen (20):** teilweise spielbar mit Pflanzenrat und Wirkungsketten (091.02, 091.03, 091.06). Ursachen für Güte und Ertrag je Beet stehen im Hofbuch, aus derselben Rechnung wie Wachstum und Ernte (091.07, teilweise). Ursachen für Gewinn und Aufträge fehlen noch.
 - **Spielmodi (21):** teilweise spielbar (007.01, 007.04), fachübergreifende Profile geplant (007.03).
 - **Prüfung und Balancing (23, 24):** Die Logikprüfung im Kernlauf spielt KI aus, Modellausfall, Lieferengpass in der Dürre und einen Großhof mit drei Angestellten (115.02). Persönliche Spieltests fehlen und werden getrennt von automatischen Proben geführt.
 - **Wartbarkeit (25):** in aktiver Entwicklung. Die Ruhezeit im Dorf folgt dem Bildanteil, ungeordnete Mengen werden sortiert gespeichert. Der Rest von BP-024.06 ist offen.

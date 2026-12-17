@@ -99,6 +99,9 @@ EVIDENCE.update(Lagekern='Betriebsübersicht im Linux-Kern',Lagespiel='Linux-Cli
 LOG.update(Regelkern='Regelhandlung-Linux',Regelspiel='Regelhandlung-Linux')
 PROBE_TYPES.update(Regelkern='Kern',Regelspiel='Spiel')
 EVIDENCE.update(Regelkern='Betriebsregeln im Linux-Kern',Regelspiel='Linux-Client ohne Bildausgabe')
+LOG.update(Ursachkern='Ursachen-Linux',Ursachspiel='Ursachen-Linux')
+PROBE_TYPES.update(Ursachkern='Kern',Ursachspiel='Spiel')
+EVIDENCE.update(Ursachkern='Ursachen im Linux-Kern',Ursachspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):
