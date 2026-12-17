@@ -1,12 +1,17 @@
 using Bloom;
 namespace Tal;
 
-// Wirkungskette Starkregen. Jeder Tag wird aus Wetter, Vorhersage und Hitze des Vortags nachgerechnet. Jeder Guss muss
-// am Vortag angekündigt sein. Die Kette liest nur vorhandene Werte: Sie darf den Spielstand nicht verändern und
-// keinen eigenen Schaden buchen.
+// Wirkungskette Starkregen und Hagel. Jeder Tag wird aus Wetter, Vorhersage und Hitze des Vortags nachgerechnet. Jeder
+// Guss und jeder Hagel muss am Vortag angekündigt sein. Das Lesen der Kette verändert den Spielstand nicht. Hagel
+// trifft nur bepflanzte Freilandbeete und mindert ihre Ernte; mit Trockenheit zählt nur der stärkere Verlust.
 public static class DownpourTests
 {
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Starkregen · "+detail);}
+    static void Work(Valley v,Result r)
+    {
+        Check(r.Ok,r.Message);
+        for(int i=0;v.Busy;i++){Check(i<4000,"Auftrag endet nicht");v.Advance(.4);}
+    }
     static Valley Reload(Valley v)
     {
         var data=ValleyStore.Encode(v);
@@ -17,41 +22,104 @@ public static class DownpourTests
 
     public static void Run()
     {
-        int storms=0,warned=0,hottest=0,longest=0;
+        Check(DownpourLedger.Toll(0,1,true)==(0,0)&&DownpourLedger.Toll(1,1,true)==(0,-1)&&DownpourLedger.Toll(2,1,true)==(1,-1)&&
+            DownpourLedger.Toll(3,1,true)==(2,-1)&&DownpourLedger.Toll(1,1,false)==(0,0)&&DownpourLedger.Toll(2,1,false)==(0,-1)&&
+            DownpourLedger.Toll(3,1,false)==(1,-1)&&DownpourLedger.Toll(1,2,true)==(1,-1)&&DownpourLedger.Toll(1,0,true)==(0,0),"Einbuße je Regelstufe");
+        int storms=0,warned=0,hails=0,hailWarned=0,hottest=0,longest=0;
         foreach(uint seed in new uint[]{1,263,9331,182971}){
             var v=Valley.Create(seed);
-            bool hotYesterday=false,warnedYesterday=false;
-            int count=0;
+            bool hotYesterday=false,warnedYesterday=false,hailYesterday=false;
+            int count=0,hailCount=0,warmYesterday=0;
             for(int day=1;day<=168;day++){
                 bool storm=v.F.Weather=="rain"&&hotYesterday,ahead=v.F.Forecast=="rain"&&v.HotToday;
-                Check(v.DownpourToday==storm&&v.DownpourAhead==ahead,
-                    $"Seed {seed} Tag {day} · Guss {v.DownpourToday} statt {storm}, Warnung {v.DownpourAhead} statt {ahead}");
-                Check(storm==warnedYesterday,$"Seed {seed} Tag {day} · Vorwarnung {warnedYesterday}, Guss {storm}");
-                Check(v.DownpourStage==(storm?(v.F.Tiles.Any(t=>v.Waterlogged(t))?3:2):ahead?1:0),$"Tag {day} · Stufe {v.DownpourStage}");
+                bool hail=storm&&warmYesterday>=DownpourLedger.Hail;
+                Check(v.DownpourToday==storm&&v.DownpourAhead==ahead&&v.HailToday==hail,
+                    $"Seed {seed} Tag {day} · Guss {v.DownpourToday} statt {storm}, Warnung {v.DownpourAhead} statt {ahead}, Hagel {v.HailToday} statt {hail}");
+                Check(storm==warnedYesterday&&hail==hailYesterday,$"Seed {seed} Tag {day} · Vorwarnung {warnedYesterday}/{hailYesterday}, Guss {storm}, Hagel {hail}");
+                bool logged=v.F.Tiles.Any(t=>v.Waterlogged(t)),hailAhead=v.HailAhead;
+                Check(v.DownpourStage==(storm?(hail||logged?3:2):ahead?(hailAhead?2:1):0)&&(!hailAhead||ahead),$"Tag {day} · Stufe {v.DownpourStage}");
                 var before=ValleyStore.Encode(v);
                 var chain=v.DownpourChain();
                 Check(ValleyStore.Encode(v).SequenceEqual(before),$"Tag {day} · Kette verändert den Spielstand");
-                Check(chain.Key=="downpour"&&chain.Links.Count==6&&chain.Stage==v.DownpourStage&&chain.State!=""&&chain.Summary!=""&&
+                Check(chain.Key=="downpour"&&chain.Links.Count==8&&chain.Stage==v.DownpourStage&&chain.State!=""&&chain.Summary!=""&&
                     chain.Links.All(l=>l.Title!=""&&l.Value!=""&&l.Cause!=""&&l.Advice!=""&&l.Action!=""&&l.Figure!=""&&l.Level is >=0 and <=3)&&
-                    chain.Links[0].Level==v.DownpourStage&&(v.DownpourStage==0)==(v.DownpourHeadline()==""),$"Tag {day} · Glieder");
+                    chain.Links[0].Level==v.DownpourStage&&(v.DownpourStage==0)==(v.DownpourHeadline()=="")&&
+                    chain.Links.Single(l=>l.Key=="hail").Level==(hail?3:hailAhead?2:0),$"Tag {day} · Glieder");
                 int run=v.S.Heat?.Days??0,warm=v.S.Heat?.Warmest??0;
                 bool hot=v.HotToday;
                 Check(v.Finish().Ok,$"Tag {day} · Tagesabschluss");
                 var events=v.F.Reports[^1].Log.Events;
-                Check(events.Count(e=>e.StartsWith("Gewitterguss · ",StringComparison.Ordinal))==(storm?1:0),$"Tag {day} · Meldung des Gusses");
+                Check(events.Count(e=>e.StartsWith("Gewitterguss · ",StringComparison.Ordinal))==(storm?1:0)&&
+                    events.Count(e=>e.StartsWith("Hagelschlag · ",StringComparison.Ordinal))==(hail?1:0),$"Tag {day} · Meldung des Gusses");
                 if(storm){
                     count++;storms++;
-                    Check(v.S.Downpour is {} d&&d.Days==count&&d.Last==day&&d.Run==run&&d.Heat==warm,
-                        $"Tag {day} · Hauptbuch {v.S.Downpour?.Days}/{v.S.Downpour?.Last}/{v.S.Downpour?.Run}/{v.S.Downpour?.Heat}");
+                    if(hail){hailCount++;hails++;}
+                    Check(v.S.Downpour is {} d&&d.Days==count&&d.Last==day&&d.Run==run&&d.Heat==warm&&d.Hails==hailCount&&(!hail||d.HailDay==day),
+                        $"Tag {day} · Hauptbuch {v.S.Downpour?.Days}/{v.S.Downpour?.Last}/{v.S.Downpour?.Run}/{v.S.Downpour?.Heat}/{v.S.Downpour?.Hails}");
                     hottest=Math.Max(hottest,warm);longest=Math.Max(longest,run);
                 }
-                Check((v.S.Downpour?.Days??0)==count,$"Tag {day} · Zahl der Güsse");
-                if(ahead&&day<168)warned++;
-                hotYesterday=hot;warnedYesterday=ahead;
+                Check((v.S.Downpour?.Days??0)==count&&v.Hails==hailCount,$"Tag {day} · Zahl der Güsse");
+                // Die Warnung von heute zählt den heutigen heißen Tag mit: Am Abend steht er in der Hitzefolge.
+                Check(!ahead||hailAhead==(v.S.Heat!.Warmest>=DownpourLedger.Hail),$"Tag {day} · Hagelwarnung");
+                if(ahead&&day<168){warned++;if(hailAhead)hailWarned++;}
+                hotYesterday=hot;warnedYesterday=ahead;hailYesterday=hailAhead;warmYesterday=hot?v.S.Heat!.Warmest:0;
                 if(day%28==0)v=Reload(v);
             }
         }
-        Check(storms>=2&&warned==storms,$"Gewittergüsse in drei Jahren · {storms}, Warnungen {warned}");
-        Console.WriteLine($"OK STARKREGEN · {storms} Gewittergüsse nach heißen Tagen, jeder am Vortag angekündigt, bis {hottest} °C davor, längste Hitzefolge davor {longest} Tage; Kette liest nur vorhandene Werte");
+        Check(storms>=2&&warned==storms&&hailWarned==hails,$"Gewittergüsse in drei Jahren · {storms}, Warnungen {warned}, Hagel {hails}/{hailWarned}");
+        string damage=Damage();
+        Console.WriteLine($"OK STARKREGEN · {storms} Gewittergüsse nach heißen Tagen, davon {hails} mit Hagel, jeder am Vortag angekündigt, bis {hottest} °C davor, "+
+            $"längste Hitzefolge davor {longest} Tage · {damage}; Nässe und Fäulnis liest die Kette nur");
+    }
+
+    // Ein Hof mit zwei Freilandbeeten Kopfsalat: Eines wird täglich gegossen, eines nie. Sonne bis zum ersten
+    // Sommertag mit Hagelwarnung, dann Regen. Verglichen wird mit derselben Ernte bei der Regel „Dauerregen“ Aus.
+    static string Damage()
+    {
+        foreach(uint seed in new uint[]{1,263,9331,182971,7,42,1001,77}){
+            var v=Valley.Create(seed);
+            v.F.Money=400;
+            while(v.F.Day<12){v.F.Forecast="cloud";Check(v.Finish().Ok,"Frühling");}
+            List<Cell> cells=[];
+            for(int z=-12;z<=12&&cells.Count<2;z+=2)for(int x=-12;x<=12&&cells.Count<2;x+=2){
+                var c=new Cell(x,z);
+                if(c.Inside&&v.Order("hoe",c) is {Ok:true} r){Work(v,r);cells.Add(c);}
+            }
+            Check(cells.Count==2,"Beete");
+            foreach(var c in cells){Work(v,v.Buy("lettuce"));Work(v,v.Order("sow",c,"lettuce"));}
+            Tile Bed(int i)=>v.F.Find(v.At(cells[i])!.Id)!;
+            bool found=false;
+            for(int day=v.F.Day;day<=40&&!found;day++){
+                if(Bed(0).Crop!=""&&v.S.Water.Need(Bed(0))>0&&v.Order("water",cells[0]) is {Ok:true} w)Work(v,w);
+                v.F.Forecast="rain";
+                found=v.HailAhead&&Bed(0).Crop!=""&&Bed(1).Crop!="";
+                if(!found)v.F.Forecast="sun";
+                Check(v.Finish().Ok,"Sommertag");
+            }
+            if(!found)continue;
+            Check(v.HailToday&&v.DownpourStageName=="Hagelschlag"&&v.Chain("downpour").Links.Single(l=>l.Key=="hail").Level==3,"Hagel am Tag nach der Warnung");
+            Check(v.Finish().Ok,"Hageltag");
+            var events=v.F.Reports[^1].Log.Events;
+            var a=Bed(0);var b=Bed(1);
+            Check(v.History(a)!.Hail==1&&v.History(b)!.Hail==1&&v.S.Downpour is {Hails:1,Struck:2}&&
+                events.Contains("Hagelschlag · 2 bepflanzte Freilandbeete getroffen."),"Hagel trifft beide Freilandbeete");
+            var hailA=v.HailToll(a);var hailB=v.HailToll(b);var dryB=v.DryToll(b);
+            Check(hailA==DownpourLedger.Toll(v.WetRule,1,true)&&hailA.Grade==-1&&hailB==hailA,"Einbuße weicher Kultur");
+            int gradeA=v.Game.Grade(a),gradeB=v.Game.Grade(b),unitsA=v.Game.HarvestUnits(a),unitsB=v.Game.HarvestUnits(b);
+            v=Reload(v);
+            a=Bed(0);b=Bed(1);
+            Check(v.History(a)!.Hail==1&&v.Game.Grade(a)==gradeA&&v.Game.Grade(b)==gradeB&&v.Game.HarvestUnits(a)==unitsA,"Hagel nach dem Laden");
+            Check(v.SetWetRule(0).Ok&&v.HailToll(a)==(0,0),"Regel Aus");
+            int calmA=v.Game.Grade(a),calmB=v.Game.Grade(b);
+            Check(v.Game.HarvestUnits(a)==unitsA&&v.Game.HarvestUnits(b)==unitsB,"Leicht kostet bei Salat keine Stück");
+            Check(gradeA==Math.Max(0,calmA-1),$"Gegossenes Beet verliert eine Güteklasse · {gradeA} statt {calmA}");
+            // Trockenheit und Hagel treffen dieselbe Ernte nur einmal.
+            Check(dryB.Grade<0?gradeB==calmB:gradeB==Math.Max(0,calmB-1),$"Durstiges Beet · {gradeB} statt {calmB}, Trockenheit {dryB.Grade}");
+            Check(v.SetWetRule(1).Ok&&v.Game.Grade(a)==gradeA,"Regel zurück");
+            return $"Hagel am Tag {v.S.Downpour!.HailDay} (Startwert {seed}): Salat eine Güteklasse tiefer, "+
+                (dryB.Grade<0?"bei Durst nur einmal gezählt":"ohne Durst wie gegossen")+", unter Regel Aus ohne Einbuße";
+        }
+        Check(false,"Kein Startwert mit Hagelwarnung im ersten Sommer");
+        return "";
     }
 }
