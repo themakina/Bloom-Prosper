@@ -418,7 +418,7 @@ native/TalCore/SituationAdvice.cs	Kern	BP-091 BP-032	7	–
 native/TalCore/SnapshotRules.cs	Kern	BP-111 BP-110	6	–
 native/TalCore/Soundscape.cs	Kern	BP-104	52	–
 native/TalCore/Statements.cs	Kern	BP-071 BP-069 BP-122 BP-072	42	–
-native/TalCore/Succession.cs	Kern	BP-032	21	–
+native/TalCore/Succession.cs	Kern	BP-032	22	–
 native/TalCore/SupplyChain.cs	Kern	BP-065 BP-062	29	–
 native/TalCore/Terrain.cs	Kern	BP-013	23	–
 native/TalCore/TillQueue.cs	Kern	BP-065 BP-062	30	–
@@ -467,7 +467,7 @@ native/TalTests/GardenRunTests.cs	Kerntest	BP-024	6	–
 native/TalTests/GardenTrials.cs	Kerntest	BP-040	6	–
 native/TalTests/GardenYears.cs	Kerntest	BP-117	3	–
 native/TalTests/GuideTests.cs	Kerntest	BP-137	7	–
-native/TalTests/HabitatTests.cs	Kerntest	BP-034 BP-103 BP-106	28	–
+native/TalTests/HabitatTests.cs	Kerntest	BP-034 BP-103 BP-106	29	–
 native/TalTests/HallTests.cs	Kerntest	BP-065 BP-062 BP-111	38	–
 native/TalTests/HaulTests.cs	Kerntest	BP-060 BP-061	12	–
 native/TalTests/IntegrityTests.cs	Kerntest	BP-110	6	–
