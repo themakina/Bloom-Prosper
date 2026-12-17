@@ -517,6 +517,22 @@ public partial class Main
         land=Told("Land");build=Told("Bauen");
         Must(land is {Block:{} poor,Way:{} earn}&&poor.Contains("fehlen "+Euro.Show(cheapest))&&earn.Contains("verkaufen"),"Grundstück ohne Geld · "+land);
         Must(build is {Block:{} noPlan,Way:not null}&&noPlan.StartsWith("Für den günstigsten Plan fehlen"),"Bauen ohne Geld · "+build);
+        // Feste Zahlungen der nächsten Tage: Mit einer Teilzeitkraft nennen Land und Bauen die verplanten
+        // Löhne und warnen, wenn der günstigste Kauf sie nicht mehr deckt.
+        Must(Applicant.All.Count>2,"Dritte Bewerbung");
+        var hand=Applicant.All[2];
+        V.F.Money=500;
+        Must(V.Engage(hand.Key,Contract.Teilzeit).Ok,"Teilzeitkraft für feste Zahlungen");
+        var ahead=V.Forecast();
+        Must(ahead.Fixed>0,"Löhne in der Prognose");
+        V.F.Money=cheapest+ahead.Fixed/2;
+        land=Told("Land");
+        Must(land is {Cost:{} planned,Way:{} squeeze,Block:null}&&planned.Contains($"bis Tag {ahead.Last} {Euro.Show(ahead.Fixed)} fest verplant")&&
+            squeeze.Contains($"fehlen bis Tag {ahead.Last} {Euro.Show(ahead.Fixed-(V.F.Money-cheapest))}"),"Grundstück vor festen Zahlungen · "+land);
+        V.F.Money=cheapest+ahead.Fixed+100;
+        Must(Told("Land") is {Way:null,Block:null},"Genug Kasse für Kauf und feste Zahlungen · "+Told("Land"));
+        Must(Told("Bauen") is {Cost:{} buildPlanned}&&buildPlanned.Contains("fest verplant"),"Bauen mit festen Zahlungen · "+Told("Bauen"));
+        Must(V.Dismiss(hand.Key).Ok,"Teilzeitkraft entlassen");
         V.F.Money=cash;
         Must(Told("Handel") is {Cost:{} till,Needs:null,Way:null}&&till.Contains(Euro.Show(cash)),"Handel ohne Abholung · "+Told("Handel"));
 
@@ -525,7 +541,7 @@ public partial class Main
         Ui.FocusOn("Ernten");yield return 0;yield return 0;
         Must(Ui.HasCursor&&Ui.ShownBrief=="Ernten","Angaben im Hinweis am Werkzeug · "+Ui.ShownBrief);
         Ui.ClearCursor();yield return 0;
-        GD.Print($"OK WERKZEUGANGABEN · Saat für 1 von 3 Beeten mit Preis der Fehlmenge · Gießen {Measures.Show(need,Unit.Litre)} mit Teilgabe und Sperre · Kompost für 1 von 3 · Unkraut · Ernte {units} Stück, Platz für 1 von 2 Beeten, volles Lager · Land ab {Euro.Show(cheapest)} für {offers.Count} Grundstücke, Bauen und Land ohne Geld gesperrt mit Ausweg · jede Angabe bei größter Schrift in höchstens zwei Zeilen · im Hinweis am Werkzeug");
+        GD.Print($"OK WERKZEUGANGABEN · Saat für 1 von 3 Beeten mit Preis der Fehlmenge · Gießen {Measures.Show(need,Unit.Litre)} mit Teilgabe und Sperre · Kompost für 1 von 3 · Unkraut · Ernte {units} Stück, Platz für 1 von 2 Beeten, volles Lager · Land ab {Euro.Show(cheapest)} für {offers.Count} Grundstücke, Bauen und Land ohne Geld gesperrt mit Ausweg, feste Zahlungen {Euro.Show(ahead.Fixed)} bis Tag {ahead.Last} · jede Angabe bei größter Schrift in höchstens zwei Zeilen · im Hinweis am Werkzeug");
     }
     // Prüfformat aus --tal-format=BREITExHÖHE, etwa 1280x720.
     static Vector2I? RequestedFormat(){

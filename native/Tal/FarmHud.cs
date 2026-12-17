@@ -310,6 +310,12 @@ public partial class Hud
     // die Kreditregeln es zulassen, die Hofkasse.
     string Funding=>V.Bank.Rules.Risk==CreditRisk.Off?"Im „Handel“ Ware verkaufen.":
         "Im „Handel“ Ware verkaufen oder unter „Hofbuch“ → „Hofkasse“ einen Kredit prüfen.";
+    // Feste Zahlungen der nächsten Tage wie in der Prognose der Betriebsrechnung: Löhne,
+    // Raten, Zinsen, Kühlstrom und Versicherung. Ein Kauf, der sie nicht mehr deckt, wird genannt.
+    (decimal pay,int until) Committed(){var f=V.Forecast();return (f.Fixed,f.Last);}
+    static string Planned(decimal pay,int until)=>pay>0?$", bis Tag {until} {Euro.Show(pay)} fest verplant":"";
+    string? Squeeze(decimal price,decimal pay,int until)=>pay>0&&price<=F.Money&&F.Money-price<pay?
+        $"Erst verkaufen: nach dem Kauf fehlen bis Tag {until} {Euro.Show(pay-(F.Money-price))} für feste Zahlungen.":null;
     // Baupläne wie in der Bauliste: Grundpreis je Plan, gebucht erst mit „Platzieren“.
     ActionBrief BuildBrief(){
         int built=0,yards=0,plans=0,funded=0;decimal low=0,high=0;
@@ -324,13 +330,14 @@ public partial class Hud
             if(plans==1||spec.Price<low)low=spec.Price;
             if(spec.Price>high)high=spec.Price;
         }
+        var (pay,until)=Committed();
         return new(
             For:$"Eigener Hof · {Many(built,"Bauwerk","Bauwerke")}"+(yards>0?$", {Many(yards,"Baustelle","Baustellen")} offen":""),
-            Cost:plans==0?null:$"Grundpreis {Euro.Show(low)} bis {Euro.Show(high)} je Plan · Kasse {Euro.Show(F.Money)}",
+            Cost:plans==0?null:$"Grundpreis {Euro.Show(low)} bis {Euro.Show(high)} je Plan · Kasse {Euro.Show(F.Money)}"+Planned(pay,until),
             Effect:"Plan wählen, Lage und Preis in der Vorschau prüfen. Erst „Platzieren“ bucht.",
             Needs:plans==0?"Eigene, freie Fläche":$"Eigene, freie Fläche · {funded} von {plans} Plänen bezahlbar",
             Block:plans>0&&funded==0?$"Für den günstigsten Plan fehlen {Euro.Show(low-F.Money)}.":null,
-            Way:plans>0&&funded==0?Funding:null);
+            Way:plans>0&&funded==0?Funding:plans>0?Squeeze(low,pay,until):null);
     }
     // Grundstücke wie im Fenster „Grundstück“: nur angrenzende Flächen stehen zum Kauf.
     ActionBrief LandBrief(){
@@ -345,13 +352,14 @@ public partial class Hud
         string where=$"Tal · {Many(own,"Grundstück","Grundstücke")} deins, {offers} angrenzend zu kaufen";
         if(offers==0)return new(For:where,Effect:"Zeigt Grenzen und Eigentum im Tal.",
             Block:"Alle verfügbaren Flächen gehören schon zu deinem Hof.");
+        var (pay,until)=Committed();
         return new(
             For:where,
-            Cost:(low==high?Euro.Show(low):$"{Euro.Show(low)} bis {Euro.Show(high)}")+$" je 576 m² · Kasse {Euro.Show(F.Money)}",
+            Cost:(low==high?Euro.Show(low):$"{Euro.Show(low)} bis {Euro.Show(high)}")+$" je 576 m² · Kasse {Euro.Show(F.Money)}"+Planned(pay,until),
             Effect:"Erweitert den Hof um 576 m². Erst „Grundstück kaufen“ bucht.",
             Needs:$"Gemeinsame Kante mit deinem Hof · {funded} von {offers} bezahlbar",
             Block:funded==0?$"Für das günstigste Grundstück fehlen {Euro.Show(low-F.Money)}.":null,
-            Way:funded==0?Funding:null);
+            Way:funded==0?Funding:Squeeze(low,pay,until));
     }
     // Bezahlte Ware am Fachmarkt wartet auf die Abholung, wie im Lernweg.
     ActionBrief TradeBrief(){
