@@ -449,5 +449,41 @@ public partial class Main
         Open("");yield return 0;
         GD.Print("OK ANGESTELLTE · Körper der Aushilfe per Rechts- und Linksklick, Füße bleiben Boden · Karte mit Auftrag, Schicht, Motivation und Zufriedenheit · ",
             $"Folgen, Nahansicht, Personal, Aufgaben und {held} {(held==1?"Auftrag":"Aufträge")} gestoppt · nach dem Laden wieder anklickbar · Schichtende schließt die Karte und löst die Kamera");
+
+        // Planned work at its place: a numbered badge at every object of the own plan, the order at hand first.
+        phase="Geplante Arbeiten";
+        var plan=Valley.Create(263);plan.F.Money=600;
+        LoadWorld(plan);Open("");yield return 0;
+        Cell sowA=new(0,0),sowB=new(3,0),fresh=new(6,0);
+        Work(V.Order("hoe",sowA));Work(V.Order("hoe",sowB));Work(V.Order("sow",sowA,"radish"));Work(V.Buy("compost"));
+        World.Follow=false;World.Focus(new(3,0,1),16);World.Pitch=.9f;World.Yaw=0;World.Camera(V,0,true);
+        yield return 0;yield return 0;
+        Must(!Ui.HasAction("Plan 1"),"Ohne Plan keine Marke");
+        int bedA=V.At(sowA)!.Id;
+        foreach(var (tool,cell,key) in new[]{("water",sowA,""),("hoe",fresh,""),("sow",sowB,"radish"),("feed",sowA,"")}){
+            var order=V.Order(tool,cell,key);Must(order.Ok,"Geplant "+tool+" · "+order.Message);
+        }
+        yield return 0;yield return 0;
+        var queue=V.Player.Jobs.ToList();
+        int places=queue.Select(j=>j.Id!=0&&V.By(j.Id)!=null?"s"+j.Id:j.Tool=="hoe"?"h"+j.Goal:null).Where(k=>k!=null).Distinct().Count();
+        int badges=Enumerable.Range(1,queue.Count).Count(n=>Ui.HasAction("Plan "+n));
+        int shared=queue.FindIndex(j=>j.Id==bedA)+1;
+        Must(places>=3&&badges==places,$"Eine Marke je Ort · {badges} Marken an {places} Orten für {queue.Count} Aufträge");
+        Must(Ui.TipFor("Plan 1").StartsWith("1. ")&&Ui.TipFor("Plan "+shared).Contains(shared+". Gießen")&&Ui.TipFor("Plan "+shared).Contains(". Düngen"),
+            "Gießen und Düngen am selben Beet in einer Marke · "+Ui.TipFor("Plan "+shared));
+        var over=World.Eye.UnprojectPosition(World.OnGround(WorldView.Locate(V.By(bedA)!)+Vector3.Up*1.25f));
+        Must(Ui.Spot("Plan "+shared) is {} spot&&spot.DistanceTo(over)<2,"Marke über dem Beet");
+        Shot("welt-plan");
+        SwitchTool("weed");yield return 0;yield return 0;
+        Must(!Ui.HasAction("Plan 1"),"Mit Werkzeug bleibt die Marke Beschriftung");
+        SwitchTool("look");yield return 0;yield return 0;
+        Hit("Plan 2");yield return 0;
+        Must(Panel=="jobs","Marke öffnet den Arbeitsplan");
+        Open("");yield return 0;
+        Drain();yield return 0;yield return 0;
+        Must(V.Player.Jobs.Count==0&&!Ui.HasAction("Plan 1")&&V.F.Find(bedA)!.Crop=="radish","Nach der Arbeit keine Marke");
+        Open("");yield return 0;
+        GD.Print($"OK GEPLANTE ARBEITEN · {queue.Count} Aufträge an {places} Orten als nummerierte Marken, Gießen und Düngen am selben Beet teilen eine Marke · ",
+            "Marke über dem Beet, mit Werkzeug Beschriftung, Klick öffnet den Arbeitsplan · nach der Arbeit verschwunden");
     }
 }

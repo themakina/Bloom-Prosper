@@ -47,6 +47,7 @@ public partial class Hud
         FarmMarkers();
         IrrigationMarkers();
         PlacementMarkers();
+        PlanMarks();
         PersonMarkers();
     }
 

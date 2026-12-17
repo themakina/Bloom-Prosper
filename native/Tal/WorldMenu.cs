@@ -321,6 +321,65 @@ public partial class Hud
         EndPopup();
     }
 
+    // Planned work at its place. Every own order that belongs to an object or a new bed gets a numbered
+    // badge there, the order at hand first. Several orders at one place share a badge. Like every plate
+    // it is a control only in selection mode, outside the garden centre and without another window,
+    // and then it opens the work plan.
+    internal const int PlanPlaces=6;
+    // The list follows the queue and is rebuilt only when an order comes, goes or the map changes,
+    // so a long plan costs no garbage per frame.
+    (Valley? world,int revision) planKey;
+    TaskOrder[] planSeen=[];
+    readonly List<(Vector3 ground,bool now,string id,string text,string tip)> planPlaces=[];
+    Action? openPlan;
+    void PlanMarks(){
+        if(View.InCloseUp||View.Distance>=MapZoom||App.Panel is "retreat" or "morning" or "route")return;
+        var jobs=V.Player.Jobs;
+        if(jobs.Count==0)return;
+        if(!SamePlan(jobs))ListPlan(jobs);
+        foreach(var p in planPlaces)PlanBadge(p.ground,p.now,p.id,p.text,p.tip);
+    }
+    bool SamePlan(List<TaskOrder> jobs){
+        if(planKey!=(V,V.Revision)||planSeen.Length!=jobs.Count)return false;
+        for(int i=0;i<jobs.Count;i++)if(!ReferenceEquals(planSeen[i],jobs[i]))return false;
+        return true;
+    }
+    void ListPlan(List<TaskOrder> jobs){
+        planKey=(V,V.Revision);
+        planSeen=[..jobs];
+        planPlaces.Clear();
+        var keys=new List<string>();
+        for(int i=0;i<jobs.Count;i++){
+            var j=jobs[i];
+            Vector3 ground;string key;
+            if(j.Id!=0&&V.By(j.Id) is {} site){ground=WorldView.Locate(site);key="site "+site.Id;}
+            else if(j.Tool=="hoe"){ground=new(j.Goal.X+1,0,j.Goal.Z+1);key=$"bed {j.Goal.X} {j.Goal.Z}";}
+            else continue;
+            string step=$"{i+1}. {Valley.Label(j.Tool)}";
+            int known=keys.IndexOf(key);
+            if(known>=0){var p=planPlaces[known];planPlaces[known]=p with{text=p.text+"·"+(i+1),tip=p.tip+"   ·   "+step};}
+            else if(planPlaces.Count<PlanPlaces){keys.Add(key);planPlaces.Add((ground,i==0,"Plan "+(i+1),(i+1).ToString(),step));}
+        }
+        for(int k=0;k<planPlaces.Count;k++)planPlaces[k]=planPlaces[k] with{tip=planPlaces[k].tip+"   ·   Öffnet den Arbeitsplan."};
+    }
+    void PlanBadge(Vector3 ground,bool now,string id,string text,string tip){
+        var point=View.OnGround(ground+Vector3.Up*1.25f);
+        if(View.Eye.IsPositionBehind(point))return;
+        var p=View.Eye.UnprojectPosition(point);
+        float width=Math.Max(30,16+text.Length*9);
+        if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;
+        var r=new Rect2(p.X-width/2,p.Y-15,width,30);
+        bool reach=Touch(r);
+        Box(r.Position.X,r.Position.Y,width,30,Pine,15);
+        if(reach){
+            openPlan??=()=>App.Open("jobs");
+            Face(FaceRole.Flat,r,id,openPlan,tip:tip,radius:15);
+            Uncover(r);
+            if(Hot(r))Frame(r,Edge,15);
+        }
+        T(text,r.Position.X+4,p.Y,width-8,16,now?Milk:Ochre,true);
+    }
+
     internal const float AppleMark=4.8f;
     // A world marker that starts its handgriff. Without a key it opens the menu at the object.
     // A plate is a control only in selection mode. With a tool in hand, in another panel and between
