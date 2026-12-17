@@ -103,7 +103,7 @@ EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')
 LOG.update(Lagekern='Vertragslieferung-Linux',Lagespiel='Vertragslieferung-Linux')
 PROBE_TYPES.update(Lagekern='Kern',Lagespiel='Spiel')
 EVIDENCE.update(Lagekern='Betriebsübersicht im Linux-Kern',Lagespiel='Linux-Client ohne Bildausgabe')
-LOG.update(Regelkern='Vertragsregel-Linux',Regelspiel='Vertragsregel-Linux')
+LOG.update(Regelkern='Saatliste-Linux',Regelspiel='Saatliste-Linux')
 # More crops from the plant catalogue: the complete core and client runs share their own Linux log.
 LOG.update(Kulturkern='Kulturvielfalt-Linux',Kulturspiel='Kulturvielfalt-Linux')
 PROBE_TYPES.update(Kulturkern='Kern',Kulturspiel='Spiel')
@@ -115,10 +115,6 @@ EVIDENCE.update(Balancekern='Grundstückspreise im Linux-Kern',Balancespiel='Lin
 LOG.update(Obstkern='Obstbaeume-Linux')
 PROBE_TYPES.update(Obstkern='Kern')
 EVIDENCE.update(Obstkern='Obstbäume im Linux-Kern')
-# Resource register with integration quota: the complete core run shares its own Linux log.
-LOG.update(Ressourcenkern='Ressourcenregister-Linux')
-PROBE_TYPES.update(Ressourcenkern='Kern')
-EVIDENCE.update(Ressourcenkern='Ressourcenregister im Linux-Kern')
 # Longer days (BP-004): clock, first sale at three speeds and the rest controls share one Linux log.
 LOG.update(Tageskern='Tageslaenge-Linux',Tagesspiel='Tageslaenge-Linux')
 PROBE_TYPES.update(Tageskern='Kern',Tagesspiel='Spiel')
