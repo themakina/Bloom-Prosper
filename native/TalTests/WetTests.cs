@@ -104,12 +104,12 @@ public static class WetTests
         var held=ValleyStore.Encode(v);
         Check(!v.SetWetRule(0).Ok&&!v.SetWetRule(3).Ok&&held.SequenceEqual(ValleyStore.Encode(v))&&Reload(v).WetRule==2,"Preisbindung während der Zusage");
         // Eine Vorgabe für beide Wetterregeln gilt ganz oder gar nicht: Die freie Trockenregel bleibt stehen, solange der Dauerregen gebunden ist.
-        Check(v.LeadingChain=="wet"&&v.SetDryRule(0).Ok&&!v.SetChainRules(2,0).Ok&&!v.SetChainRules(0,3).Ok&&!v.SetChainRules(2,4).Ok&&
+        Check(v.LeadingChain=="wet"&&v.SetDryRule(0).Ok&&!v.SetChainRules(2,0,1).Ok&&!v.SetChainRules(0,3,1).Ok&&!v.SetChainRules(2,4,1).Ok&&
             v.DryRule==0&&v.WetRule==2&&held.SequenceEqual(ValleyStore.Encode(v)),"Vorgabe während der Zusage");
         WorldDecisionTests.Drain(v);
         Check(!v.Selling&&v.SetWetRule(0).Ok&&v.RegionalShortage==0&&v.SetWetRule(2).Ok&&v.RegionalShortage==10,"Regelwechsel nach der Übergabe");
         var later=Reload(v);
-        Check(later.SetChainRules(2,3).Ok&&later.DryRule==2&&later.WetRule==3&&Reload(later).WetRule==3&&later.SetChainRules(0,0).Ok&&later.RegionalShortage==0,"Vorgabe nach der Übergabe");
+        Check(later.SetChainRules(2,3,1).Ok&&later.DryRule==2&&later.WetRule==3&&Reload(later).WetRule==3&&later.SetChainRules(0,0,0).Ok&&later.RegionalShortage==0,"Vorgabe nach der Übergabe");
         Console.WriteLine($"OK DAUERREGEN ZUSAGE · Salat +{v.Scarcity("lettuce")} % am Hofstand zugesagt, Regel bis zur Übergabe gesperrt, danach frei");
     }
 
@@ -120,13 +120,14 @@ public static class WetTests
         var saved=ValleyStore.Encode(v);
         Check(v.S.Wet==null&&v.WetRule==1&&v.WetStage==0&&v.Soak==0&&v.WetDays==0&&v.WetHistory.Count==0&&v.DrainagePaid==0&&!v.WetAftermath,"Ausgangslage");
         var chain=v.WetChain();
-        Check(v.Chains().Count==2&&v.Chains()[0].Key=="drought"&&v.Chains()[1].Key=="wet"&&chain.Links.Count==12&&chain.Stage==0&&
+        Check(v.Chains().Count==3&&v.Chains()[0].Key=="drought"&&v.Chains()[1].Key=="wet"&&v.Chains()[2].Key=="frost"&&chain.Links.Count==12&&chain.Stage==0&&
             chain.Links.All(l=>l.Level==0&&l.Title!=""&&l.Value!=""&&l.Figure!=""&&l.Cause!=""&&l.Advice!=""&&l.Action!=""),"Ruhige Kette");
         Check(string.Join(",",chain.Links.Select(l=>l.Key))=="weather,ground,roots,drain,rot,grade,yield,supply,price,mood,profit,relations","Reihenfolge der Glieder");
         Check(!v.DrainOffer(1).Ok&&!v.LayDrainage(1).Ok&&v.WetHeadline()==""&&v.ChainHeadline()==""&&v.Scarcity("lettuce")==0&&v.WetResult()==(0,0,0),"Vorschau ohne Beet und ohne Regen");
-        Check(v.LeadingChain=="drought"&&v.Chain("wet").Key=="wet"&&v.Chain("drought").Key=="drought"&&v.Chain("").Key=="drought"&&
-            v.SetChainRules(DryLedger.DefaultRule,WetLedger.DefaultRule).Ok&&!v.SetChainRules(4,0).Ok&&!v.SetChainRules(0,-1).Ok,"Ketten nach Namen und Vorgabe ohne Änderung");
-        Check(v.S.Wet==null&&v.S.Dry==null&&saved.SequenceEqual(ValleyStore.Encode(v)),"Nur lesen verändert den Hof");
+        Check(v.LeadingChain=="drought"&&v.Chain("wet").Key=="wet"&&v.Chain("drought").Key=="drought"&&v.Chain("frost").Key=="frost"&&v.Chain("").Key=="drought"&&
+            v.SetChainRules(DryLedger.DefaultRule,WetLedger.DefaultRule,FrostLedger.DefaultRule).Ok&&!v.SetChainRules(4,0,0).Ok&&!v.SetChainRules(0,-1,0).Ok&&!v.SetChainRules(0,0,4).Ok,
+            "Ketten nach Namen und Vorgabe ohne Änderung");
+        Check(v.S.Wet==null&&v.S.Dry==null&&v.S.Frost==null&&saved.SequenceEqual(ValleyStore.Encode(v)),"Nur lesen verändert den Hof");
         Check(v.SetWetRule(1).Ok&&v.S.Wet==null&&!v.SetWetRule(4).Ok&&!v.SetWetRule(-1).Ok,"Regelgrenzen");
         Check(v.SetWetRule(3).Ok&&v.WetRule==3&&Reload(v).WetRule==3&&v.SetWetRule(0).Ok&&Reload(v).WetRule==0&&v.DryRule==1,"Regel bleibt gespeichert");
         void Broken(Action<WetLedger> edit,string what){
@@ -168,7 +169,7 @@ public static class WetTests
         Check(seed!=0,"Kein Hof mit Ton, Lehm und Sand gefunden");
         a=Valley.Create(seed);b=Valley.Create(seed);
         a.F.Money=b.F.Money=400;
-        Check(a.SetDryRule(0).Ok&&b.SetDryRule(0).Ok&&a.SetWetRule(rule).Ok&&b.SetWetRule(0).Ok,"Regel");
+        Check(a.SetDryRule(0).Ok&&b.SetDryRule(0).Ok&&a.SetWetRule(rule).Ok&&b.SetWetRule(0).Ok&&a.SetFrostRule(0).Ok&&b.SetFrostRule(0).Ok,"Regel");
         void Both(Func<Valley,Result> action){Work(a,action(a));Work(b,action(b));}
         var cells=new[]{clay,wall,loam,sand,leaf};
         string[] crops=["carrot","tomato","carrot","carrot","lettuce"];

@@ -119,14 +119,15 @@ public sealed partial class Valley
     // Der belegte Wetterschaden, wenn das Beet jetzt geerntet würde. Fehlende Stück und Güte
     // stammen aus derselben Rechnung, die den Ertrag mindert. Verglichen wird mit derselben Ernte
     // ohne Trockennächte und ohne Fäulnisnächte: Trockenstress und Fäulnis treffen eine Ernte nur
-    // einmal mit dem stärkeren Verlust, ein Dauerschaden bliebe auch ohne beide.
+    // einmal mit dem stärkeren Verlust, ein Dauerschaden bliebe auch ohne beide. Frost ist nicht versichert:
+    // Er bliebe auch dann, also zählt nur, was Trockenheit und Fäulnis darüber hinaus gekostet haben.
     public CoverClaim? ClaimFor(Tile t){
         if(!Covered(t)||History(t) is not {} r)return null;
-        var dry=DryToll(t);var rot=WetToll(t);
+        var dry=DryToll(t);var rot=WetToll(t);var frost=FrostToll(t);
         bool dried=dry.Missing>0||dry.Grade<0,rotten=rot.Missing>0||rot.Grade<0;
         if(!dried&&!rotten)return null;
-        int units=Game.HarvestUnits(t),lost=TollLoss(t,0,Math.Max(dry.Missing,rot.Missing)),now=Game.Grade(t);
-        int sound=Game.GradeWith(t,Nature.Damage>0?DamageGrade(t,r.GradeChange):0);
+        int units=Game.HarvestUnits(t),lost=TollLoss(t,frost.Missing,Math.Max(dry.Missing,rot.Missing)),now=Game.Grade(t);
+        int sound=Game.GradeWith(t,frost.Grade<0?frost.Grade:Nature.Damage>0?DamageGrade(t,r.GradeChange):0);
         if(lost==0&&sound<=now)return null;
         decimal full=CoverPrice(t.Crop,sound),damage=lost*full+units*(full-CoverPrice(t.Crop,now));
         decimal paid=Euro.Round(damage*CropCover.Share);
