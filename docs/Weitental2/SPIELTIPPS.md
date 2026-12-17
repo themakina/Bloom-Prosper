@@ -376,7 +376,7 @@ Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stal
 
 ## Beete und Wege gestalten
 
-Du spielst auf **einem zusammenhängenden Hof**. Mit **G** oder **K → Hof erweitern** kaufst du direkt angrenzende Flächen. Der Hof wächst von 576 m² auf bis zu 4.608 m². Unterkunft, Brunnen, Figur, Lager, Arbeitsaufträge und Kasse bleiben dieselben. Jede Erweiterung verschiebt die gemeinsame Außengrenze. Das Dorf liegt in derselben Welt und bleibt Eigentum der Gemeinde. Die drei Speicherplätze dienen getrennten Spielverläufen.
+Du spielst auf **einem zusammenhängenden Hof**. Mit **G** oder **K → Hof erweitern** kaufst du direkt angrenzende Flächen. Der Hof wächst von 576 m² auf bis zu 4.608 m². **In Entwicklung auf main:** Die erste Zukauffläche kostet ihren angezeigten Grundpreis. Jede weitere wird je bereits zugekaufter Fläche um die Hälfte ihres Grundpreises teurer, die zweite also um 50 %, die dritte um 100 %. Karte und Kaufknopf zeigen immer den geltenden Preis, darunter steht der Grund. So bleibt die volle Hoffläche ein Ziel für das zweite Jahr. Unterkunft, Brunnen, Figur, Lager, Arbeitsaufträge und Kasse bleiben dieselben. Jede Erweiterung verschiebt die gemeinsame Außengrenze. Das Dorf liegt in derselben Welt und bleibt Eigentum der Gemeinde. Die drei Speicherplätze dienen getrennten Spielverläufen.
 
 **Beete → Punkte** · Setze Ecken auf der Wiese. Ziehe einen Punkt zum Versetzen oder klicke auf ein Plus, um eine Kante zu teilen. Mit Entf entfernst du den markierten Punkt. Strg + Z und Strg + Y gehen jeweils einen Schritt zurück oder vor. Unter **Bauen** findest du denselben Modus für Wege und Zäune.
 

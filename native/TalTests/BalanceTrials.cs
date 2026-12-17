@@ -11,9 +11,10 @@ using System.Text.Json;
 internal static class BalanceTrials
 {
     public sealed record Pace(uint Seed,int FirstSale,decimal Week1,decimal Week2,decimal Season1,decimal Season2,
-        int Upgrade,int Beds,int Harvests,int Sold,int Lost,int Stalled,decimal Minimum,decimal End,int WorkMinutes,int LatestEnd,int WeatherLost);
+        int Upgrade,int Beds,int Harvests,int Sold,int Lost,int Stalled,decimal Minimum,decimal End,int WorkMinutes,int LatestEnd,int WeatherLost,int Parcels=0,decimal LandSpent=0,int AllLand=0);
 
-    public static Pace Play(uint seed,int days=56,int maxBeds=8,Action<Valley>? setup=null){
+    // expand: the player also buys the cheapest adjacent parcel whenever 40 € stay in the till afterwards.
+    public static Pace Play(uint seed,int days=56,int maxBeds=8,Action<Valley>? setup=null,bool expand=false){
         var v=Valley.Create(seed);
         setup?.Invoke(v);
         var beds=new List<Cell>();var ids=new List<int>();
@@ -41,7 +42,8 @@ internal static class BalanceTrials
         }
         Dig();Dig();
         int firstSale=0,upgrade=0,harvests=0,sold=0,stalled=0;
-        decimal w1=0,w2=0,s1=0,s2=0,minimum=v.F.Money;
+        decimal w1=0,w2=0,s1=0,s2=0,minimum=v.F.Money,landSpent=0;
+        int parcels=0,allLand=0;
         var used=new List<int>();
         // Units lost to drought, wet spells and late frost. The ledgers count per episode, so a drop starts a new one.
         int weather=0,lastLoss=0;
@@ -83,6 +85,13 @@ internal static class BalanceTrials
                 if(offer!=null&&Try(v.Ship(offer)))sold+=lot.N;
             }
             if(firstSale==0&&v.F.Log.Gain>0)firstSale=day;
+            if(expand&&v.F.Day==day&&v.S.Land.Where(p=>p.Owner==-1&&v.Adjacent(p)).OrderBy(v.LandPrice).FirstOrDefault() is {} plot&&
+                v.F.Money>=v.LandPrice(plot)+40){
+                decimal before=v.F.Money;
+                Require(v.BuyLand(plot.Key).Ok,"Landkauf");
+                landSpent+=before-v.F.Money;parcels++;
+                if(!v.S.Land.Any(p=>p.Owner==-1))allLand=day;
+            }
             if(v.F.Day!=day)continue;
             // Clock time the plain player is done with the day (7:00 = 420 minutes).
             used.Add((int)Math.Round(v.F.Minutes));
@@ -96,26 +105,28 @@ internal static class BalanceTrials
         }
         var order=used.OrderBy(x=>x).ToArray();
         return new(seed,firstSale,w1,w2,s1,s2,upgrade,beds.Count,harvests,sold,v.S.Flow?.Lost??0,stalled,minimum,v.F.Money,
-            order.Length==0?0:order[order.Length/2]-420,order.Length==0?0:order[^1],weather);
+            order.Length==0?0:order[order.Length/2]-420,order.Length==0?0:order[^1],weather,parcels,landSpent,allLand);
     }
 
     // Variants change only the starting state of the probe, never the game rules.
-    static readonly (string Name,Action<Valley>? Setup)[] Variants=[
-        ("Stand",null),
-        ("Saatpaket",v=>{v.F.Seeds["radish"]=6;v.F.Seeds["lettuce"]=2;}),
-        ("Startgeld 45",v=>v.F.Money=45),
+    static readonly (string Name,Action<Valley>? Setup,bool Expand)[] Variants=[
+        ("Stand",null,false),
+        ("Saatpaket",v=>{v.F.Seeds["radish"]=6;v.F.Seeds["lettuce"]=2;},false),
+        ("Startgeld 45",v=>v.F.Money=45,false),
+        ("Landkauf",null,true),
     ];
     public static void Run(int worlds,int days){
-        foreach(var (name,setup) in Variants)Run(worlds,days,name,setup);
+        foreach(var (name,setup,expand) in Variants)Run(worlds,days,name,setup,expand);
     }
-    static void Run(int worlds,int days,string variant,Action<Valley>? setup){
+    static void Run(int worlds,int days,string variant,Action<Valley>? setup,bool expand){
         var all=new List<Pace>();
         for(int s=0;s<worlds;s++){
             uint seed=unchecked(263u+2654435761u*(uint)s);
-            var p=Play(seed,days,8,setup);all.Add(p);
+            var p=Play(seed,days,8,setup,expand);all.Add(p);
         }
         static string Clock(int m)=>$"{m/60}:{m%60:00}";
         static decimal Median(IEnumerable<decimal> xs){var a=xs.OrderBy(x=>x).ToArray();return a.Length==0?0:a[a.Length/2];}
-        Console.WriteLine($"BALANCE {variant} · {worlds} Welten · {days} Tage · erster Verkauf Tag {Median(all.Select(p=>(decimal)p.FirstSale))} · Woche 1 {Median(all.Select(p=>p.Week1))} € · Tag 28 {Median(all.Select(p=>p.Season2))} € · Ende {Median(all.Select(p=>p.End))} € · erster Ausbau bezahlbar Tag {Median(all.Select(p=>(decimal)p.Upgrade))} · tiefster Stand {Median(all.Select(p=>p.Minimum))} € · Ernten {Median(all.Select(p=>(decimal)p.Harvests))} · Tag 14 {Median(all.Select(p=>p.Week2))} € · Arbeitszeit je Tag {Median(all.Select(p=>(decimal)p.WorkMinutes))} min · spätester Feierabend {Clock((int)Median(all.Select(p=>(decimal)p.LatestEnd)))} Uhr · Wetterverlust {Median(all.Select(p=>(decimal)p.WeatherLost))} Stück (höchstens {all.Max(p=>p.WeatherLost)}) · Beete {Median(all.Select(p=>(decimal)p.Beds))} · Leerlauf {Median(all.Select(p=>(decimal)p.Stalled))}");
+        Console.WriteLine($"BALANCE {variant} · {worlds} Welten · {days} Tage · erster Verkauf Tag {Median(all.Select(p=>(decimal)p.FirstSale))} · Woche 1 {Median(all.Select(p=>p.Week1))} € · Tag 28 {Median(all.Select(p=>p.Season2))} € · Ende {Median(all.Select(p=>p.End))} € · erster Ausbau bezahlbar Tag {Median(all.Select(p=>(decimal)p.Upgrade))} · tiefster Stand {Median(all.Select(p=>p.Minimum))} € · Ernten {Median(all.Select(p=>(decimal)p.Harvests))} · Tag 14 {Median(all.Select(p=>p.Week2))} € · Arbeitszeit je Tag {Median(all.Select(p=>(decimal)p.WorkMinutes))} min · spätester Feierabend {Clock((int)Median(all.Select(p=>(decimal)p.LatestEnd)))} Uhr · Wetterverlust {Median(all.Select(p=>(decimal)p.WeatherLost))} Stück (höchstens {all.Max(p=>p.WeatherLost)}) · Beete {Median(all.Select(p=>(decimal)p.Beds))} · Leerlauf {Median(all.Select(p=>(decimal)p.Stalled))}"+
+            (expand?$" · Parzellen {Median(all.Select(p=>(decimal)p.Parcels))} für {Median(all.Select(p=>p.LandSpent))} € · alle gekauft Tag {Median(all.Select(p=>(decimal)(p.AllLand==0?days+1:p.AllLand)))}":""));
     }
 }

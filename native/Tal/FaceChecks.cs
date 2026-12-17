@@ -542,7 +542,7 @@ public partial class Main
         // Bauen, Land und Handel: Grundpreise und angrenzende Grundstücke, ohne Geld Sperre und Ausweg.
         decimal cash=V.F.Money;V.F.Money=500;
         var offers=V.S.Land.Where(q=>q.Owner==-1&&V.Adjacent(q)).ToList();
-        decimal cheapest=offers.Min(q=>q.Price);
+        decimal cheapest=offers.Min(V.LandPrice);
         var land=Told("Land");
         Must(land is {For:{} plots,Cost:{} plotPrice,Block:null}&&plots.Contains($"{offers.Count} angrenzend zu kaufen")&&plotPrice.StartsWith(Euro.Show(cheapest)),
             "Grundstücke · "+land);
