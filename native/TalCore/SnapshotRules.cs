@@ -117,6 +117,7 @@ internal static class SnapshotRules
         Valley.CheckDiary(s);
         Valley.CheckPacks(s);
         Require(Valley.ValidLedger(s),"Warenbelege, Kühlzellen oder Verbrauch");
+        Require(Valley.ValidUpkeep(s),"Verschleiß und Wartung");
         Require(f.Seeds.Count == book.Start.Seeds.Count && book.Start.Seeds.Keys.All(k => f.Seeds[k] is >= 0 and <= 100_000_000)
                 && book.Supplies.Keys.All(k => f.Items[k] is >= 0 and <= 100_000_000) &&
                 book.Start.Stats.Keys.All(k => Euro.Valid(f.Stats[k]) && (k=="revenue"||f.Stats[k]%1==0)) && book.Start.Record.Keys.All(k => Euro.Valid(f.Record[k])),
