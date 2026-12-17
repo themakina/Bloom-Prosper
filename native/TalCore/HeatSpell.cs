@@ -79,14 +79,14 @@ public sealed partial class Valley
                 stage,
                 $"Ab {HeatLedger.Hot} °C am Hof ohne Regen zählt ein Tag als heiß, ab {HeatLedger.Wave} heißen Tagen in Folge als Hitzewelle, ab {HeatLedger.Strong} Tagen oder {HeatLedger.Fierce} °C als starke. Klarer Sommerhimmel heizt am meisten.",
                 rainNext?"Für morgen ist Niederschlag angesagt. Er beendet die Folge heißer Tage.":
-                    summer?"Für morgen ist kein Regen angesagt. Die Hitze kann anhalten. Gieße früh und halte Wasser bereit.":
+                    summer?"Für morgen ist kein Regen angesagt. Die Hitze kann anhalten. Plane das Gießen für morgen mit ein.":
                     "Außerhalb des Sommers bleibt es am Hof meist unter der Hitzegrenze.",
                 "paper",$"{today} °C"),
             new("evaporation","Höhere Verdunstung",
                 open.Count==0?"Kein wachsendes Freilandbeet":$"Freilandbeete verlieren heute Nacht im Mittel {loss} Feuchtepunkte",
                 open.Count==0?0:loss>=12?3:loss>=8?2:loss>=5?1:0,
-                "Wärme, Sonne und Wind treiben das Wasser aus Boden und Blättern. Unter Glas bleibt der Verbrauch gleich.",
-                "Wasser, das am Morgen gegossen wird, steht den Kulturen über den heißen Tag zur Verfügung.",
+                "Wärme, Sonne und Wind treiben das Wasser aus Boden und Blättern. Der Wert gilt für wachsende Beete im Freiland.",
+                "Gieße vor Mitternacht so viel, dass nach dem Verlust der Nacht der Wasserbedarf der Kultur gedeckt bleibt.",
                 "water",open.Count==0?"–":$"−{loss} Punkte"),
             new("moisture","Sinkende Bodenfeuchte",
                 beds.Count==0?$"Offener Boden {S.Water.OpenGround} % · kein bepflanztes Freilandbeet":

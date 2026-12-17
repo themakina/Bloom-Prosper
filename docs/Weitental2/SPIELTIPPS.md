@@ -5,7 +5,7 @@
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -295,6 +295,28 @@ Gegen Blütenfrost hilft kein Vlies. Ein zweiter Apfelbaum in der Nähe bestäub
 | Leicht | Voreinstellung, auch für ältere Spielstände. Die Güte sinkt ab der ersten Frostnacht, ein Stück fehlt ab der zweiten. Erfrorene Blüten kosten einen Apfel je Ansatz. Kein Haushalt verliert Vertrauen. |
 | Mittel | Zwei Stück fehlen ab drei Frostnächten. Erfrorene Blüten kosten einen Apfel je Nacht, höchstens zwei. Haushalte, die in der Knappheit leer ausgehen, werden zurückhaltender. |
 | Stark | Schon eine Frostnacht kostet ein Stück, drei Nächte kosten drei. Erfrorene Blüten kosten zwei Äpfel je Nacht, höchstens vier. |
+
+## Was tun bei Hitze im Sommer?
+
+**In Entwicklung auf main.** An klaren Sommertagen wird es am Hof bis etwa 30 °C warm. Ein Tag ohne Regen und Schnee gilt ab 27 °C am Hof als **heißer Tag**. Ab drei heißen Tagen in Folge herrscht eine **Hitzewelle**, ab fünf Tagen oder 30 °C eine **starke Hitzewelle**. Ein Tag mit Niederschlag oder unter der Grenze beendet die Folge. Das Tagesbuch nennt den Beginn einer Hitzewelle.
+
+Öffne **Hofbuch → Wirkungskette** und wähle oben **Hitze**. Sechs Felder zeigen, was die Hitze heute bewirkt. Jedes nennt den heutigen Wert, die Ursache und einen Rat und führt an die passende Stelle im Spiel.
+
+1. **Heiße Tage** · Die Temperatur am Hof, die Folge heißer Tage und ob für morgen Regen angesagt ist.
+2. **Höhere Verdunstung** · So viele Feuchtepunkte verlieren die wachsenden Freilandbeete heute Nacht im Mittel.
+3. **Sinkende Bodenfeuchte** · Die Feuchte des offenen Bodens und des trockensten Freilandbeets.
+4. **Steigender Wasserbedarf** · Was die Beete jetzt brauchen und was Brunnen und Regentonne hergeben.
+5. **Hitzelast der Kulturen** · Beete, deren Luft oder Boden heute über der Wärmegrenze ihrer Kultur liegt, auch unter Glas.
+6. **Mehr Pflanzenstress** · Beete, deren Pflanzenverlauf in den letzten zwölf Tagen Hitze zeigt.
+
+Die Kette rechnet keinen eigenen Schaden. Hitzelast, Verdunstung und Bodenfeuchte kommen aus dem Wachstum der Pflanzen, Brunnen, Wasserlieferung und knappe Ware aus der Trockenheit. So zählt dieselbe Einbuße nie doppelt.
+
+So kommst du gut durch die Hitze:
+
+- **Vor Mitternacht gießen.** In der Nacht rechnet das Spiel Verbrauch und Verdunstung jedes Beets. Gieße so viel, dass danach der Wasserbedarf der Kultur gedeckt bleibt. Reicht der Brunnen nicht, hilft eine Wasserlieferung.
+- **Schatten nutzen.** Hohe Nachbarn und Bäume kühlen ein Beet um bis zu 2 Grad. Kulturen mit kühlem Anspruch wie Kopfsalat und Spinat stehen im Sommer am besten dort.
+- **Feuchte Lagen wählen.** Senken und die Nähe zum Teich trocknen langsamer aus. Mehr dazu unter [Wo trocknet der Boden zuerst?](#wo-trocknet-der-boden-zuerst)
+- **Gewächshaus im Blick behalten.** Unter Glas ist es mehrere Grad wärmer als draußen. Das Feld **Hitzelast der Kulturen** nennt die Beete unter Glas eigens.
 
 ## Obstwiese und Einkochküche
 
