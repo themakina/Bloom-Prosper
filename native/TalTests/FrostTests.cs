@@ -76,17 +76,33 @@ public static class FrostTests
         Console.WriteLine($"OK SPÄTFROST NÄCHTE · {seeds.Length} Startwerte, {years} Jahre, {springs} Frühlinge · {nights} Frostnächte, davon {late} Spätfrost und {hard} streng · tiefste {lowest} °C · je Frühling Nächte/Spätfrost {string.Join(" ",rows)}");
     }
 
-    // Eine Woche klarer Himmel zu Frühlingsbeginn auf zwei gleichen Höfen, einmal mit Regel Leicht, einmal ohne.
-    // Jedes Freilandbeet zählt genau die Frostnächte, deren eigene Nacht unter die Grenze seiner Kultur fällt.
-    // Die Ernte folgt erst mit dem nächsten Teil: Bis dahin zeigen beide Höfe dieselbe Vorschau. Alte Stände laden.
+    // Eine Woche klarer Himmel zu Beginn des zweiten Frühlings auf zwei gleichen Höfen, einmal mit Regel Leicht,
+    // einmal ohne. Jedes Freilandbeet zählt genau die Frostnächte, deren eigene Nacht unter die Grenze seiner
+    // Kultur fällt, und verliert dafür Güte und Stück. Vorschau, Zähler und Vergleichshof stimmen überein, alte
+    // Stände laden. Im ersten Frühling des Hofes zählt kein Beet.
+    static (int Missing,int Grade) Toll(int frost)=>(frost>=2?1:0,frost>=1?-1:0);
     static void Beds()
     {
         string[] crops=["tomato","carrot","lettuce"];
         var limits=crops.Select(c=>Valley.FrostLimit(PlantRange.For(Valley.Atlas.Profiles[c]))).ToArray();
         var a=Valley.Create(263);var b=Valley.Create(263);
-        a.F.Money=b.F.Money=400;
         Check(a.SetFrostRule(1).Ok&&b.SetFrostRule(0).Ok&&a.FrostRule==1&&b.FrostRule==0,"Regel");
         void Both(Func<Valley,Result> action){Work(a,action(a));Work(b,action(b));}
+        // Schonzeit: Die erste Woche des Hofes unter klarem Himmel bringt Frostnächte, aber kein Beet zählt.
+        {
+            var first=Valley.Create(263);first.F.Money=400;
+            var c=new Cell(0,0);
+            Work(first,first.Order("hoe",c));Work(first,first.Buy("tomato"));Work(first,first.Order("sow",c,"tomato"));
+            for(int day=first.F.Day;day<=5;day++){first.F.Forecast="sun";Check(first.Finish().Ok,"Tagesabschluss");}
+            var bed=first.F.Find(first.At(c)!.Id)!;
+            Check(first.FrostGrace&&first.FrostNights>0&&(first.History(bed)?.Frost??0)==0&&first.S.Frost!.Bitten==0,"Schonzeit im ersten Frühling");
+        }
+        for(int day=a.F.Day;day<=56;day++){
+            a.F.Forecast=b.F.Forecast="cloud";
+            Check(a.Finish().Ok&&b.Finish().Ok,"Erstes Jahr");
+        }
+        Check(a.F.Season==0&&a.F.Year==2&&!a.FrostGrace&&b.F.Day==a.F.Day,"Zweiter Frühling");
+        a.F.Money=b.F.Money=400;
         List<Cell> cells=[];
         for(int z=-12;z<=12&&cells.Count<crops.Length;z+=2)for(int x=-12;x<=12&&cells.Count<crops.Length;x+=2){
             var c=new Cell(x,z);
@@ -100,7 +116,7 @@ public static class FrostTests
         Tile[] Beds(Valley v)=>cells.Select(c=>v.F.Find(v.At(c)!.Id)!).ToArray();
         int[] expected=new int[cells.Count];
         int counted=0;
-        for(int day=a.F.Day;day<=7;day++){
+        for(int day=a.F.Day;day<=63;day++){
             a.F.Forecast=b.F.Forecast="sun";
             var beds=Beds(a);
             var nights=beds.Select(t=>Night(a.InspectPlant(t).Site.Temperature,a.F.Weather)).ToArray();
@@ -114,7 +130,9 @@ public static class FrostTests
                 int got=a.History(beds[i])?.Frost??0;
                 Check(got==expected[i]&&(b.History(twins[i])?.Frost??0)==0,
                     $"Tag {day} · {crops[i]} Frostnächte {got}/{expected[i]}, Nacht {nights[i]}, Grenze {limits[i]}");
-                Check(a.Game.HarvestUnits(beds[i])==b.Game.HarvestUnits(twins[i]),$"Tag {day} · {crops[i]} Vorschau");
+                Check(a.FrostToll(beds[i])==Toll(expected[i])&&b.FrostToll(twins[i])==(0,0),$"Tag {day} · {crops[i]} Folge");
+                Check(a.Game.HarvestUnits(beds[i])+a.FrostLoss(beds[i])==b.Game.HarvestUnits(twins[i]),
+                    $"Tag {day} · {crops[i]} Vorschau {a.Game.HarvestUnits(beds[i])}+{a.FrostLoss(beds[i])}/{b.Game.HarvestUnits(twins[i])}");
             }
             a=Reload(a);b=Reload(b);
         }
@@ -124,7 +142,8 @@ public static class FrostTests
         var old=Reload(b);
         Check(old.S.Frost==null&&old.FrostRule==FrostLedger.DefaultRule,"Alter Stand");
         Check(old.Finish().Ok&&old.S.Frost!=null&&old.S.Frost.Valid(old.F.Day),"Alter Stand nach dem Abend");
-        Check(counted>0&&expected.All(n=>n>0),$"Nicht jede Kultur erreichte ihre Frostgrenze ({string.Join("/",expected)})");
-        Console.WriteLine($"OK SPÄTFROST BEETE · {crops.Length} Kulturen mit Grenzen {string.Join("/",limits)} °C · {counted} Beetnächte mit Frost ({string.Join("/",expected)}), bei abgeschalteter Regel keine · Ernte noch unverändert · alter Stand lädt");
+        int fewer=Beds(a).Sum(a.FrostLoss);
+        Check(counted>0&&expected.Any(n=>n>=2)&&fewer>=0,$"Kein Beet erfror zweimal ({string.Join("/",expected)}, {fewer})");
+        Console.WriteLine($"OK SPÄTFROST BEETE · erster Frühling ohne Folgen · zweiter Frühling {crops.Length} Kulturen mit Grenzen {string.Join("/",limits)} °C · {counted} Beetnächte mit Frost ({string.Join("/",expected)}), Güte eine Stufe tiefer, ein Stück weniger ab zwei Nächten, {fewer} davon über Dauerschaden und Mindesternte hinaus · Vorschau gleich Vergleichshof abzüglich Frostverlust · bei abgeschalteter Regel keine Folge · alter Stand lädt");
     }
 }

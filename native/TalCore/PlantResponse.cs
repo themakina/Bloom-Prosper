@@ -27,11 +27,12 @@ public sealed partial class Valley
         if(History(tile) is not {} r)return default;
         var settings=Nature;
         bool yield=settings.Damage>0;
-        // Die Linie verschiebt den möglichen Ertrag. Trockenstress, Fäulnis und Dauerschaden treffen
+        // Die Linie verschiebt den möglichen Ertrag. Trockenstress, Fäulnis, Frost und Dauerschaden treffen
         // dieselbe Ernte nur einmal: Es gilt der stärkere Verlust, die Mindesternte schützt der Anbaukern.
         var (missing,grade)=DryToll(tile);
         var rot=WetToll(tile);
-        missing=Max(missing,rot.Missing);grade=Min(grade,rot.Grade);
+        var frost=FrostToll(tile);
+        missing=Max(missing,Max(rot.Missing,frost.Missing));grade=Min(grade,Min(rot.Grade,frost.Grade));
         return new(Max(yield?r.Missing:0,missing)-BredYield(tile,r),grade<0?grade:yield?r.GradeChange:0,
             settings.Climate>0||DryRule>0?r.Consumption:0,
             r.Last==F.Day&&(settings.Climate>0&&r.Delayed||r.Held==F.Day));
@@ -204,7 +205,7 @@ public sealed partial class Valley
         }
         if(bitten>0){
             S.Frost!.Bitten=Min(DryLedger.Counter,S.Frost.Bitten+bitten);
-            F.Log.Events.Add($"Frost auf {bitten} Beet{(bitten>1?"en":"")} im Freiland. Die Nacht fiel unter die Grenze der Kultur.");
+            F.Log.Events.Add($"Frost auf {bitten} Beet{(bitten>1?"en":"")} im Freiland. Erfrorene Triebe mindern Güte und Menge dieser Ernte.");
         }
         if(delayed>0)F.Log.Events.Add($"Mikroklima · {delayed} Wachstumspausen. Im Pflanzeninspektor Belastung und Pflege prüfen.");
         if(injured>0)F.Log.Events.Add($"Dauerschäden an {injured} Kulturen. Ursachen und Ernteprognose im Pflanzeninspektor.");

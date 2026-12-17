@@ -453,6 +453,7 @@ public sealed partial class Valley
         int parched=j.Tool=="harvest"?DryLoss(b):0;
         // Fäulnis zählt nur, soweit sie über den Trockenstress derselben Ernte hinausgeht.
         int rotted=j.Tool=="harvest"?WetLoss(b):0;
+        int frozen=j.Tool=="harvest"?FrostLoss(b):0;
         int quality=j.Tool=="harvest"&&crop!=""?Game.Grade(b):0;
         // The stand keeps its line while it regrows. The cleared bed forgets it.
         var strain=j.Tool=="harvest"?Bred(b):null;
@@ -467,6 +468,7 @@ public sealed partial class Valley
         if(j.Tool=="harvest"){
             if(parched>0&&S.Dry is {} dry)dry.Lost=Math.Min(DryLedger.Counter,dry.Lost+parched);
             if(rotted>0&&S.Wet is {} wet)wet.Lost=Math.Min(DryLedger.Counter,wet.Lost+rotted);
+            if(frozen>0&&S.Frost is {} frost)frost.Lost=Math.Min(DryLedger.Counter,frost.Lost+frozen);
             Quicken(b,true);
             Stubble(b);
             RecordHarvest(crop,quality,harvested);
