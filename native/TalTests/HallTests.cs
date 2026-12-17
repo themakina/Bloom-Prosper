@@ -1150,6 +1150,12 @@ static class HallTests
         Check(v.PendingPurchase==null&&!v.Busy&&v.F.Money==cash&&v.S.Retail!.Carried==null&&v.OpenReturn("compost")==3&&
               said==$"Rückgabe beendet · {Name("compost")} · nur {v.F.Items["compost"]} Stück liegen unverbraucht und frei im Hauslager."&&
               v.Returnables().Single() is {Units:var spare,Open:3}&&spare==v.F.Items["compost"],"fehlende Ware beendet die Rückgabe");
+        // A bag that a planned bed waits for stays at the farm.
+        int bags=v.F.Items["compost"];
+        v.Player.Jobs.Add(new("feed",v.Home.Door,v.Home.Id));
+        Check(bags>0&&v.Returnables().Single() is {Units:var held,Open:3}&&held==bags-1&&
+              v.QuoteReturn([new("compost",bags)]).Block==$"{Name("compost")} · nur {bags-1} Stück liegen unverbraucht und frei im Hauslager.","vorgemerkter Kompost bleibt");
+        v.Player.Jobs.Clear();
 
         // Jars: the rack in the kitchen and the sum paid for jars follow the return.
         v=Valley.Create(263);v.F.Money=900;v.S.Barrow=true;

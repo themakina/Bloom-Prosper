@@ -72,7 +72,9 @@ public sealed partial class Valley
         SupplyKind.Saatgut=>FreeOf(key,0),
         SupplyKind.Großpackungen=>FreeOf(SeedOf(key),0)/6,
         SupplyKind.Küche=>Packs.Left(key)-S.People.Sum(a=>a.Jobs.Count(j=>j.Tool=="cook"&&Library.Recipes.TryGetValue(j.K,out var r)&&r.Pack==key)),
-        _=>F.Items[key]-(key=="compost"?Player.Jobs.Count(j=>j.Tool=="feed"):0)
+        // Compost and feed that the owner's or an employee's order waits for stay as well.
+        _=>F.Items[key]-(key=="compost"?Player.Jobs.Count(j=>j.Tool=="feed")+Crew.Sum(w=>w.Body.Jobs.Count(j=>j.Tool=="feed")):
+            key=="wheat"?FodderPromised(-1):0)
     };
     string Shortfall(IEnumerable<BasketLine> rows){
         Dictionary<string,int> seed=[];
