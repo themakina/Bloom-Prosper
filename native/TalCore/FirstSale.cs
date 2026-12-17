@@ -4,7 +4,7 @@ namespace Tal;
 // Der Weg vom leeren Hof zum ersten Verkauf und weiter zum laufenden Hof als reine Ableitung aus dem Spielstand.
 // Die Auskunft löst keinen Auftrag aus, reserviert nichts und verändert keinen Wert.
 public enum StartStage { Bed, BedWork, Seed, SeedShop, SowWork, Water, WaterWork, DryWell, Grow, Ripe, HarvestWork, Stock, Selling, Work,
-    Expand, Buy, Pickup, PickupWork, Tomorrow, Weed, Coop, Fodder, Bank }
+    Expand, Buy, Pickup, PickupWork, Tomorrow, Weed, Coop, Eggs, Fodder, Bank }
 
 // Tool nennt das Werkzeug der Leiste, mit dem es weitergeht. Leer heißt warten. „coop“ und „bank“ stehen für Stall und Hofkasse.
 // Item nennt beim Einkauf die empfohlene Saat, Units die empfohlenen Portionen oder die wartenden Stück.

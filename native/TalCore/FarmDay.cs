@@ -20,7 +20,7 @@ public sealed partial class Valley
         if(PendingPurchase is {Carrier:0,FromShop:true})return Fetching(Player);
         // Solange die eigene Figur arbeitet, lassen sich weitere Beete vormerken. Markt, Fachmarkt und Nachtruhe warten auf sie.
         bool own=Player.Jobs.Count>0;
-        string after=AfterWork;
+        string? after=null;
         // Reife Beete zuerst: Dann kommt die Ernte in einem Gang ins Haus und geht zusammen zum Markt.
         var ripe=F.Tiles.Where(t=>Pickable(t)&&!Delegated(t,"harvest")).ToList();
         if(ripe.Count>0&&Stock<Capacity)return new(StartStage.Ripe,"harvest",
@@ -54,13 +54,23 @@ public sealed partial class Valley
                 "Über Nacht fließt Wasser nach. Plane die Nacht über „Ausruhen“.",thirsty[0].Id);
         }
         // Hennen legen nur, wenn Trog und Tränke gefüllt sind. Der Stall wird genannt, sobald sich dort etwas auffüllen lässt.
+        // Danach die Eier: Im Nest verderben sie, und ein volles Nest hält die Hennen vom Legen ab.
+        // Stallarbeit nimmt der Hof erst an, wenn die eigene Figur frei ist.
         int wheat=F.Items.GetValueOrDefault("wheat"),fodder=0;
+        StartStep? coop=null;
         foreach(var f in S.Flocks.Where(f=>(f.Feed<f.Need||f.Water<f.Need)&&!Tending(f))){
             int feed=f.Need-f.Feed,drink=f.Need-f.Water;
-            if(feed>0&&wheat>=feed||drink>0&&S.Water.Can+S.Water.Well>=drink)return new(StartStage.Coop,"coop",
+            if(feed>0&&wheat>=feed||drink>0&&S.Water.Can+S.Water.Well>=drink)coop??=new(StartStage.Coop,"coop",
                 feed>0&&drink>0?"Im Stall fehlen Futter und Wasser":feed>0?"Im Stall fehlt Futter":"Im Stall fehlt Wasser",
                 "Nur versorgte Hennen legen Eier. Öffne den Stall und fülle auf, was fehlt.",f.Id);
             fodder+=Math.Max(0,feed);
+        }
+        if(coop==null&&S.Flocks.FirstOrDefault(f=>f.Eggs.Count>0&&f.Eggs.Count<=Capacity-Stock&&!Tending(f)) is {} nest)
+            coop=new(StartStage.Eggs,"coop",nest.Eggs.Count==1?"Im Nest liegt ein Ei":$"Im Nest liegen {nest.Eggs.Count} Eier",
+                "Öffne den Stall und wähle „Eier sammeln“. Im Lager kannst du sie verkaufen, im Nest verderben sie nach einigen Tagen.",nest.Id);
+        if(coop!=null){
+            if(!own)return coop;
+            after=coop.Stage==StartStage.Eggs?"Sobald die Arbeit fertig ist, sammelst du die Eier im Stall ein.":"Sobald die Arbeit fertig ist, versorgst du den Stall.";
         }
         var weeds=F.Tiles.Where(Weedy).ToList();
         if(weeds.Count>0)return new(StartStage.Weed,"weed",weeds.Count==1?"Unkraut auf einem Beet":$"Unkraut auf {weeds.Count} Beeten",
@@ -77,15 +87,15 @@ public sealed partial class Valley
         // Danach der Einkauf, der fehlt: erst Saat für freie Beete, dann Futter für den Stall. Zuletzt die Ware, die nicht eilt.
         if(PendingPurchase is {FromShop:true,Carrier:<0}){
             if(!own)return Waiting()!;
-            after="Sobald die Arbeit fertig ist, holst du deinen Einkauf am Fachmarkt ab.";
+            after??="Sobald die Arbeit fertig ist, holst du deinen Einkauf am Fachmarkt ab.";
         }else if(PendingPurchase==null&&((empty!=null&&!Queued("sow")?Supply(empty):null)??Fodder(fodder-wheat)) is {} supply){
             if(!own)return supply;
-            after="Sobald die Arbeit fertig ist, geht es mit dem Einkauf weiter.";
+            after??="Sobald die Arbeit fertig ist, geht es mit dem Einkauf weiter.";
         }else if(market){
             if(!own)return new(StartStage.Stock,"shop","Verkaufe deine Ernte",(units==1?"1 Stück liegt":$"{units} Stück liegen")+" zum Verkauf bereit. "+ToMarket+trips);
-            after="Sobald die Arbeit fertig ist, verkaufst du die Ernte über „Handel“.";
+            after??="Sobald die Arbeit fertig ist, verkaufst du die Ernte über „Handel“.";
         }
-        if(own)return Working(after);
+        if(own)return Working(after??AfterWork);
         if(later is {Waiting:true})return later;
         // Die Nachtruhe beginnt erst, wenn auch Mira zurück ist.
         if(Helper.Jobs.Count>0)return new(StartStage.Work,"",$"{Helper.Name} arbeitet noch",AfterWork);

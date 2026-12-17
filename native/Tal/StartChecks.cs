@@ -215,7 +215,7 @@ public partial class Main
                 StartStage.Seed=>Panel=="seeds",
                 StartStage.Stock or StartStage.SeedShop or StartStage.Pickup or StartStage.Fodder=>Panel=="shop",
                 StartStage.Grow or StartStage.Tomorrow or StartStage.DryWell=>Panel=="day",
-                StartStage.Coop=>Panel=="flock"&&Target?.Id==step.Site,
+                StartStage.Coop or StartStage.Eggs=>Panel=="flock"&&Target?.Id==step.Site,
                 StartStage.Bank=>Panel=="ledger",
                 _=>false},"Ziel der Zeile · "+step.Stage+" · "+Panel+" "+Tool);
             if(step.Stage is StartStage.Fodder or StartStage.SeedShop&&step.Item!="")
@@ -298,6 +298,25 @@ public partial class Main
         LoadWorld(ValleyStore.Decode(able));
         for(int guard=0;guard<12&&V.NextStep().Tool!="rest";guard++)Obey(V.NextStep());
         Must(V.S.Flocks[0] is {Feed:1,Water:1}&&V.F.Items["wheat"]==0,"Stall über die Auskunft versorgt");
+        // Nach der versorgten Nacht liegt ein Ei im Nest. Erst wird der Stall versorgt, dann nennt die Zeile das Ei. Im Stall führt „Eier sammeln“.
+        V.F.Items["wheat"]=4;
+        Obey(V.NextStep());
+        Must(V.S.Flocks[0] is {Eggs.Count:1,Feed:0,Water:0},"Kein Ei nach der versorgten Nacht");
+        for(int guard=0;guard<24&&V.NextStep().Stage!=StartStage.Eggs;guard++){
+            Must(V.NextStep().Tool!="rest","Nachtruhe vor dem Ei im Nest · "+V.NextStep().Title);
+            Obey(V.NextStep());
+        }
+        foreach(var frame in Calm())yield return frame;
+        var nest=V.NextStep();
+        Must(nest is {Stage:StartStage.Eggs,Title:"Im Nest liegt ein Ei"}&&nest.Site==coop&&V.S.Flocks[0] is {Feed:1,Water:1},"Ei in der Auskunft · "+nest.Stage+" · "+nest.Title);
+        foreach(var frame in Line(nest,true))yield return frame;
+        Must(Ui.HasAction("Eier sammeln")&&Ui.RoleOf("Eier sammeln")==FaceRole.Primary,"Eier sammeln führt im Stall nicht · "+Ui.RoleOf("Eier sammeln"));
+        Hit("Eier sammeln");yield return 0;
+        Must(V.Busy&&V.Player.Jobs.Any(j=>j.Tool=="hen_collect"),"Eier sammeln mit dem eigenen Klick · "+V.Message);
+        PassTime();
+        foreach(var frame in Calm())yield return frame;
+        Must(V.S.Flocks[0].Eggs.Count==0&&V.AvailableStock("egg",0)+V.AvailableStock("egg",1)+V.AvailableStock("egg",2)==1&&V.NextStep().Stage!=StartStage.Eggs,
+            "Ei nach dem Sammeln · "+V.NextStep().Stage);
 
         // Rate: Zwei Tage vor der Fälligkeit und ohne Deckung steht sie vor der Nachtruhe. Die Zeile öffnet die Hofkasse.
         Must(V.SetMoneyRules(new(CreditRisk.Normal,true,false)).Ok&&V.AcceptFinance(V.FinancePlan(CreditAction.Borrow,25,2)).Ok,"Kredit");
@@ -327,7 +346,7 @@ public partial class Main
         Must(Ui.StartLine==rate.Title&&Ui.HasAction("Nächster Schritt"),"Zeile wieder eingeschaltet · "+Ui.StartLine);
         GD.Print($"OK HOFALLTAG 3D · {seen.Count} Zeilen mit eigenem Ziel · {string.Join(" › ",seen)} · {regions} Bedienziele ohne Überlagerung · ",
             $"{days} Tage Alltag ohne Eingriff, Kasse danach {Euro.Show(purse)} · Leerlauf höchstens {idle} Bytes je Bild, {asked} Auskünfte in 12 Sekunden · ",
-            "die Zeile wählt Werkzeuge und öffnet Fenster, gejätet, gefüttert, gekauft und gezahlt wird nur mit dem eigenen Klick · Speichern und Laden, abschaltbar, nicht für Experten");
+            "die Zeile wählt Werkzeuge und öffnet Fenster, gejätet, gefüttert, gesammelt, gekauft und gezahlt wird nur mit dem eigenen Klick · Speichern und Laden, abschaltbar, nicht für Experten");
     }
 
     // Spielt ohne Oberfläche weiter: führt wie ein Spieler den Befehl aus, den die Auskunft nennt, und wartet die Arbeit ab.
@@ -336,13 +355,13 @@ public partial class Main
             var lot=V.S.Lots.Where(l=>V.Uncommitted(l)>0).OrderBy(l=>l.Until).First();
             return V.Offer(V.Market.Id,lot.K,lot.Q,Math.Min(V.AvailableStock(lot.K,lot.Q),V.TransportLimit(false))) ?? throw new InvalidOperationException("Kein Angebot am Dorfmarkt");
         }
-        // Im Stall füllt der Spieler auf, was sich gerade auffüllen lässt.
+        // Im Stall erledigt der Spieler den einen Handgriff, den das Fenster hervorhebt. Der Stall nimmt je Gang eine Arbeit an.
         Bloom.Result Care(){
             var flock=V.S.Flocks.Single(f=>f.Id==step.Site);
-            var done=Bloom.Result.No("Im Stall ließ sich nichts auffüllen.");
-            if(flock.Feed<flock.Need&&V.F.Items["wheat"]>=flock.Need-flock.Feed)done=V.Poultry(flock.Id,"feed");
-            if(flock.Water<flock.Need&&V.S.Water.Can+V.S.Water.Well>=flock.Need-flock.Water)done=V.Poultry(flock.Id,"water");
-            return done;
+            if(step.Stage==StartStage.Eggs)return V.Poultry(flock.Id,"collect");
+            if(flock.Feed<flock.Need&&V.F.Items["wheat"]>=flock.Need-flock.Feed)return V.Poultry(flock.Id,"feed");
+            if(flock.Water<flock.Need&&V.S.Water.Can+V.S.Water.Well>=flock.Need-flock.Water)return V.Poultry(flock.Id,"water");
+            return Bloom.Result.No("Im Stall ließ sich nichts auffüllen.");
         }
         var result=step.Tool switch{
             "hoe"=>V.Order("hoe",V.BedSpot() ?? throw new InvalidOperationException("Keine freie Wiese am Haus")),

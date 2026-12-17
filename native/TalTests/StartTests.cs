@@ -29,11 +29,16 @@ static class StartTests
             case "harvest":Accept(v.Order("harvest",v.By(step.Site)!.At));break;
             case "weed":Accept(v.Order("weed",v.By(step.Site)!.At));break;
             case "coop":
-                // Im Stall füllt der Spieler selbst auf, was sich gerade auffüllen lässt.
+                // Im Stall erledigt der Spieler den einen Handgriff, den das Fenster hervorhebt. Der Stall nimmt je Gang eine Arbeit an.
                 var flock=v.S.Flocks.Single(f=>f.Id==step.Site);
+                if(step.Stage==StartStage.Eggs){
+                    Check(flock.Feed==flock.Need&&flock.Water==flock.Need||v.S.Flocks.All(f=>f.Feed==f.Need&&f.Water==f.Need||
+                        (f.Need-f.Feed<=0||v.F.Items["wheat"]<f.Need-f.Feed)&&(f.Need-f.Water<=0||v.S.Water.Can+v.S.Water.Well<f.Need-f.Water)),"Eier vor der Versorgung genannt");
+                    Accept(v.Poultry(flock.Id,"collect"));break;
+                }
                 Check(step.Stage==StartStage.Coop&&(flock.Feed<flock.Need||flock.Water<flock.Need),"Stall ohne Bedarf");
                 if(flock.Feed<flock.Need&&v.F.Items["wheat"]>=flock.Need-flock.Feed)Accept(v.Poultry(flock.Id,"feed"));
-                if(flock.Water<flock.Need&&v.S.Water.Can+v.S.Water.Well>=flock.Need-flock.Water)Accept(v.Poultry(flock.Id,"water"));
+                else if(flock.Water<flock.Need&&v.S.Water.Can+v.S.Water.Well>=flock.Need-flock.Water)Accept(v.Poultry(flock.Id,"water"));
                 Check(v.Player.Jobs.Count>0,"Im Stall ließ sich nichts auffüllen");break;
             case "rest":Accept(v.Finish());v.Observe();return;
             case "shop":
@@ -532,6 +537,36 @@ static class StartTests
         Check(hens.NextStep().Stage!=StartStage.Coop,"Vorgemerkte Fütterung wird erneut genannt");
         Work(hens);
         Check(hens.S.Flocks[0] is {Water:1,Feed:1}&&hens.NextStep().Stage is not (StartStage.Coop or StartStage.Fodder),"Versorgter Stall · "+hens.NextStep().Stage);
+        // Am nächsten Morgen liegt ein Ei im Nest. Erst wird der Stall versorgt, dann gesammelt, und beides vor der Nachtruhe.
+        hens.F.Items["wheat"]=4;
+        for(int move=0;move<24&&hens.NextStep() is {Tool:not "rest"} more;move++)Follow(hens,more);
+        Accept(hens.Finish());hens.Observe();
+        Check(hens.S.Flocks[0] is {Eggs.Count:1,Feed:0,Water:0},"Kein Ei nach der versorgten Nacht");
+        var egg=hens.NextStep();
+        int supplied=0;
+        for(int move=0;move<16&&egg.Stage!=StartStage.Eggs;move++){
+            Check(egg.Tool!="rest","Nachtruhe vor dem Ei im Nest · "+egg.Stage+" "+egg.Title);
+            if(egg.Stage==StartStage.Coop)supplied++;
+            Follow(hens,egg);egg=hens.NextStep();
+        }
+        Check(supplied==2&&hens.S.Flocks[0] is {Feed:1,Water:1}&&egg is {Stage:StartStage.Eggs,Tool:"coop",Title:"Im Nest liegt ein Ei"}&&egg.Site==coop&&
+            egg.Detail.Contains("„Eier sammeln“")&&Reload(hens).NextStep()==egg,$"Ei im Nest · {egg.Stage} {egg.Title} · {supplied} Gänge zur Versorgung");
+        // Stallarbeit nimmt der Hof erst an, wenn die eigene Figur frei ist. Solange nennt die Auskunft sie für danach.
+        var tied=Reload(hens);
+        Accept(tied.Order("hoe",tied.BedSpot() ?? throw new Exception("Hofalltag · keine freie Wiese")));
+        var held=tied.NextStep();
+        Check(held.Stage is not (StartStage.Eggs or StartStage.Coop)&&!tied.Poultry(coop,"collect").Ok&&
+            (held.Stage!=StartStage.Work||held.Detail.Contains("sammelst du die Eier im Stall ein")),"Stall bei laufender Arbeit · "+held.Stage+" · "+held.Detail);
+        Work(tied);
+        for(int move=0;move<24&&tied.NextStep() is {Tool:not ("rest" or "coop")} other;move++)Follow(tied,other);
+        Check(tied.NextStep()==egg,"Ei nach der Arbeit · "+tied.NextStep().Stage+" "+tied.NextStep().Title);
+        // Ohne Platz im Lager bleibt das Ei im Nest. Dann geht es mit der übrigen Arbeit weiter.
+        var crammed=Reload(hens);
+        Stocked(crammed,crammed.Capacity-crammed.Stock,false);
+        Check(crammed.NextStep().Stage!=StartStage.Eggs&&!crammed.Poultry(coop,"collect").Ok,"Ei bei vollem Lager · "+crammed.NextStep().Stage);
+        Follow(hens,egg);
+        Check(hens.S.Flocks[0].Eggs.Count==0&&hens.AvailableStock("egg",1)+hens.AvailableStock("egg",0)+hens.AvailableStock("egg",2)==1&&
+            hens.NextStep().Stage is not (StartStage.Eggs or StartStage.Coop),"Ei eingesammelt · "+hens.NextStep().Stage);
         cases++;
 
         // 6 · Rate: Erst kurz vor der Fälligkeit und nur, wenn das Geld fehlt. Dann steht sie vor der Nachtruhe.
@@ -690,7 +725,7 @@ static class StartTests
         Console.WriteLine($"OK HOFAUFBAU · {runs.Length} Höfe erreichen nach dem ersten Verkauf drei Beete, einen abgeholten Einkauf und vier verkaufte Stück · spätestens an Tag {runs.Max(r=>r.settled)} nach höchstens {runs.Max(r=>r.clicks)} weiteren Handgriffen · "+
             $"Kasse am Ziel {Euro.Show(runs.Min(r=>r.money))} bis {Euro.Show(runs.Max(r=>r.money))} · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Kaufmenge nach Regal und Kasse, Abholung auch durch Mira, Ernte in der Hand von Angestellten, Speichern und Laden, zweiter Lernweg, zwölf Verkäufe ohne Ausbau");
         Console.WriteLine($"OK HOFALLTAG · Auf dem laufenden Hof nennt dieselbe Auskunft, was heute ansteht · {day.cases} Lagen ab Tag {day.days} · "+
-            "Ernte, Verkauf vor dem Verderb und bei vollem Lager, Gießen, Stall mit Futterkauf, Unkraut, Aussaat, Saatgeschenk, Saatkauf und Abholung, Ware ohne Eile, Rate ohne Deckung, Nachtruhe · "+
+            "Ernte, Verkauf vor dem Verderb und bei vollem Lager, Gießen, Stall mit Futterkauf und Eiern im Nest, Unkraut, Aussaat, Saatgeschenk, Saatkauf und Abholung, Ware ohne Eile, Rate ohne Deckung, Nachtruhe · "+
             "eigene Arbeit, Miras Wege und Angestellte im Dienst halten die Auskunft nicht auf · sie verändert den Spielstand nicht und gilt nach dem Laden unverändert");
     }
 }

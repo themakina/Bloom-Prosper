@@ -192,7 +192,7 @@ public partial class Hud
             }
             if(step.Waiting){WaitLine(step);return true;}
             // Stall, Hofkasse und Futterkauf liegen nicht an der Leiste. Dorthin führt die Schaltfläche der Zeile.
-            if(aim.Kind==AimKind.None&&idle&&step.Stage is StartStage.Coop or StartStage.Bank or StartStage.Fodder){NextLine(step);return true;}
+            if(aim.Kind==AimKind.None&&idle&&step.Stage is StartStage.Coop or StartStage.Eggs or StartStage.Bank or StartStage.Fodder){NextLine(step);return true;}
             return aim.Kind==AimKind.Control&&(idle||Captions.Contains(aim.Label));
         }
         // Fehlt im Stall etwas oder läuft Ware ab, die die Zeile nicht nennt, bleibt der Hinweis darauf stehen, bevor es zur Nachtruhe geht.
