@@ -712,12 +712,20 @@
       "supplement": [
         "Integritaet-Preiswege-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "1232a567002cce2ce8a95fa18461e6bf4c5a52e1411ec6dd05f18d3685b7f7b4",
+      "results": "49473a5094d9f301c6fbfda289fa9ebb2a1591c3b95d33e16e8945d1c6c668f0",
+      "supplement": [
+        "Vertragslieferung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "1232a567002cce2ce8a95fa18461e6bf4c5a52e1411ec6dd05f18d3685b7f7b4",
-  "results": "49473a5094d9f301c6fbfda289fa9ebb2a1591c3b95d33e16e8945d1c6c668f0",
+  "code": "6dbeda18b893bc10095649b6ec572574aaa3a92e59081d78a342087b20213fca",
+  "results": "3fb71a631cff35f775fde87562faf7c7967507a7aa6e6cb73014bf1fab4f2842",
   "supplement": [
-    "Vertragslieferung-Linux.txt"
+    "Ressourcenregister-Linux.txt"
   ]
 }
