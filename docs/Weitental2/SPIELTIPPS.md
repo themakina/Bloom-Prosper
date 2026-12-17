@@ -59,6 +59,18 @@ Für eine Pflanze zählt der Wind in der Höhe ihrer Krone. Öffne **Karte → V
 
 In der Voreinstellung ist die Regel Sturm aus. Dann siehst du die Bewegung und die Werte in der Windkarte, aber keine Pflanze kippt oder bricht. Unter Glas steht die Luft, dort gibt es keine Windlast.
 
+## Was trägt der Wind mit sich?
+
+**In Entwicklung auf main.** Der Wind bewegt nicht nur Pflanzen. Er nimmt Laub, Schnittgut und Samen mit, und zwar entlang der Strömung, die du in der [Windkarte](#wo-steht-ein-beet-windgeschützt) siehst.
+
+- **Was du im Hof fliegen siehst.** Über blühender Wiese treibt im Frühling und Sommer Blütenstaub, im Herbst segelt Laub aus den Kronen. Liegt Laub offen auf der Wiese, hebt jede Böe ab etwa 4,5 m/s an seinem Ort ein paar Blätter ab und lässt sie ein Stück weiter wieder fallen. Von Kies, Trampelpfaden und trockenen Beeten steigt ab etwa 5,5 m/s Staub auf. Alles folgt der Luft an seinem Ort: Es weicht Wänden aus, wird in Lücken schneller und kreist hinter Gebäuden. Bei Regen, Nebel und Schnee bleibt alles liegen. Wie viel davon zu sehen ist, stellst du unter **Menü → Grafik und Leistung → Umgebung** ein.
+- **Die Windkarte zeigt den Weg.** Wähle unter **Karte → Vegetation → Standort → Wind** ein Feld. Eine goldene Linie zeigt, wohin die Luft dort Leichtes in den nächsten 10 Sekunden trägt. Darunter steht, wie weit und in welche Himmelsrichtung, ob Laub auffliegt und ob Staub aufsteigt. In einem Wirbel steht dort, dass Leichtes kreist.
+- **Laub sammelt sich im Windschatten.** In einer Nacht mit Böen ab etwa 4,5 m/s hebt der Wind einen Teil des Laubs und des Schnittguts von der offenen Wiese ab. Es wandert mit der Luft, durch Lücken zwischen Gebäuden weiter als im Schutz. Liegen bleibt es dort, wo die Luft zur Ruhe kommt: hinter einem Haus, am Fuß einer Wand, vor einem Zaun oder einer Hecke. Ein Zaun hält knapp die Hälfte zurück, der Rest zieht weiter. An diesen Stellen wird aus dem Laub Humus.
+- **Was den Hof verlässt, ist fort.** Laub, das über die Grundstücksgrenze oder in einen Teich weht, kommt nicht zurück. Nasses Laub bleibt eher liegen. Unter Schnee bewegt sich nichts.
+- **Samen folgen der Luft am Ort.** Wildblumen breiten sich in die Richtung aus, in die die Luft an ihrer Stelle strömt. Dicht hinter einem Schuppen kann das die Gegenrichtung zum Talwind sein.
+
+Beides gehört zur Regel **Ausbreitung** unter **Karte → Vegetation → Spielregeln**. Auf **Aus** bleibt Laub liegen, wo es fällt. Höhere Stufen bewegen mehr.
+
 ## Pflanzen und Wasser
 
 **Seit 1.0.0.0** · In der **Saatgutbank** unter **Saatgut** vergleichst du Erbsen und Buschbohnen nach **Merkmalen**, **Stammbaum** und **Zuchthistorie** und wählst den Saatposten für das nächste Beet. Für eigene Saat lässt du reife Hülsen zwei Nächte stehen und gewinnst Saat statt einer Frischernte. Unter **Kreuzen** wählst du zwei blühende Beete derselben Art. Mit **Aussaat** kommst du zur Saatliste zurück. [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
@@ -101,13 +113,15 @@ In Version 1.0.0.0 findest du **Rasen mähen** unter **Mehr**. Mit **L** kannst 
 | Merkmal | Wirkung |
 | --- | --- |
 | Ertrag | Die höchste Stufe bringt bei jeder Ernte ein Stück mehr, die zweithöchste bei der ersten Ernte. Die beiden niedrigen Stufen kosten ein Stück. Eine Einzelpflanze bleibt unverändert. |
-| Geschmack | Wird vererbt und angezeigt. Auf den Preis wirkt er noch nicht. |
+| Geschmack | Wird vererbt und angezeigt. In Entwicklung auf main: Auf der Dorfrunde bringt jede Stufe über der Handelssaat 5 % mehr je Stück, höchstens 10 %, jede Stufe darunter 5 % weniger. Am Stand und auf dem Markt zählt der Geschmack noch nicht. |
 | Wuchstempo | Schnelle Linien reifen einen Tag früher, langsame brauchen eine Nacht länger. |
-| Widerstandskraft | Robuste Linien geraten langsamer unter Stress und überstehen ein bis zwei Stresstage oder Fäulnisnächte ohne Güteverlust. Empfindliche verlieren die Güte schneller. |
+| Widerstandskraft | Robuste Linien geraten langsamer unter Stress und überstehen ein bis zwei Stresstage oder Fäulnisnächte ohne Güteverlust. Empfindliche verlieren die Güte schneller. In Entwicklung auf main: Mit der Regel **Schädlinge & Pilze** erreichen robuste Linien die Befallsschwelle ein bis zwei Nächte später, empfindliche eine Nacht früher. Im Sturm kippen robuste Linien erst bei stärkeren Böen. |
 
 Dazu kommen zwei sichtbare Merkmale je Art: bei der Erbse Blütenfarbe und Hülsenfarbe, bei der Buschbohne Hülsenfarbe und Kornfarbe. Die seltene Variante zeigt sich nur, wenn beide Eltern sie weitergeben. Eine Linie kann sie verdeckt tragen.
 
 **Warum fällt eigene Saat anders aus als die Eltern?** · Handelssaat ist eine Hybride. Ihre Nachkommen spalten in allen Merkmalen auf: Manche werden besser, manche schlechter. Die **Stabilität** nennt den Anteil der Erbanlagen, die eine Linie sicher weitergibt. Bei 100 % ist sie samenfest, ihr Nachbau fällt aus wie sie selbst. Gleiche Eltern ergeben in deinem Spielstand bei derselben Saatgewinnung dieselben Nachkommen. Erneutes Laden würfelt nicht neu. Etwa jede 24. neue Linie trägt eine spontane Mutation.
+
+**Wie lese ich gezielt aus?** · **In Entwicklung auf main.** Öffne die Saatgutbank und klicke unter **Merkmale** auf die Zeile des Merkmals, das besser werden soll, zum Beispiel **Ertrag**. Die Kopfzeile zeigt dann „Auslese Ertrag“. Bei jeder folgenden Saatgewinnung dieser Art bleibt von drei Nachkommen der mit der höchsten Stufe in diesem Merkmal. Dafür gibt das Beet eine Saatportion weniger. Ein Beet mit nur einer Saatportion gibt sie ohne Auslese. Die Beetkarte und das Rechtsklickmenü nennen die Auslese vor dem Klick, die Zuchthistorie zeigt sie an der neuen Linie. Eine samenfeste Linie gibt ohne Kreuzung immer dieselbe Saat und behält deshalb die volle Menge. Ein zweiter Klick auf die Zeile hebt die Auslese auf.
 
 **Was gehört nicht zu den Erbanlagen?** · Pflege, Abstand, Standort und Erntegüte. Eine schlecht gepflegte Mutterpflanze gibt schwächere Saat, die Saatgüte gilt aber nur für diesen einen Posten. Die Erbanlagen der Linie bleiben gleich. Die Seite **Merkmale** zeigt beides getrennt und führt zu den Beeten, auf denen die Linie gerade wächst.
 
@@ -125,6 +139,10 @@ Dazu kommen zwei sichtbare Merkmale je Art: bei der Erbse Blütenfarbe und Hüls
 Die Werte gelten für die Regel **Leicht**. Bei **Mittel** und **Stark** liegen alle Schwellen früher, der Abstand zwischen den Linien bleibt gleich. Die Saatgutbank zeigt unter **Merkmale**, wie die Stresstage eines Beets für seine Linie zählen, zum Beispiel „Trockenstress 4 Tage, zählt bei dieser Linie wie 2“. Wachsen kann auch eine robuste Linie in einer zu trockenen Nacht nicht. Ihre Ernte verschiebt sich wie bei jeder anderen.
 
 Bei [Dauerregen](#was-tun-wenn-es-tagelang-regnet) gilt dieselbe Regel für die Fäulnisnächte: Eine sehr robuste Linie verträgt zwei Nächte im Wasser mehr, eine robuste eine Nacht, eine sehr empfindliche eine Nacht weniger. Unter **Karte → Vegetation → Pflanzenverlauf** steht die Zählung der Linie hinter den Stresstagen und Fäulnisnächten eines Beets, zum Beispiel „Fäulnis 2 Nächte (zählt nicht)“. Eine Drainage hilft jeder Linie.
+
+**Schützt Widerstandskraft auch vor Befall?** · **In Entwicklung auf main.** Ja, sobald die Regel **Schädlinge & Pilze** unter den Spielregeln eingeschaltet ist. Warme, feuchte Nächte lassen Pilze wachsen. In heißen Nächten kommen Schädlinge, vor allem bei Unkraut, dichter Nachbarschaft oder trockener Luft. Der Befall eines Beets steigt Nacht für Nacht, bis er die Pflanzen schwächt. Eine sehr robuste Linie erreicht diese Schwelle zwei Nächte später als Handelssaat, eine robuste eine Nacht später, eine sehr empfindliche eine Nacht früher. Bei der Stufe **Mittel** ist Handelssaat nach zwei feuchten, warmen Nächten von Pilz befallen, eine sehr robuste Linie erst nach vier. Pflanzenpflege, Jäten und luftiges Pflanzen helfen jeder Linie.
+
+**Steht eine robuste Sorte fester im Wind?** · **In Entwicklung auf main.** Ja. Eine sehr robuste Linie kippt und bricht erst bei 8 % stärkeren Böen als Handelssaat, eine robuste bei 4 % stärkeren, eine sehr empfindliche schon bei 4 % schwächeren. Reife Erbsen kippen als Handelssaat ab etwa 10,6 m/s Böe in Kronenhöhe, eine sehr robuste Linie erst ab 11,4 m/s. Unter **Karte → Vegetation → Wind** nennt die Windlast eines Beets, ab welcher Böe es kippt und bricht. Schäden richtet der Sturm nur mit der Regel **Sturm** an. Ein Zaun oder ein Platz im Windschatten hilft jeder Linie.
 
 **Ist meine Linie besser als Handelssaat?** · **In Entwicklung auf main.** Miss es. Säe beide am selben Tag mit gleichem Abstand auf zwei Beete und öffne **Hofbuch → Beetvergleich → Neuer Versuch**. Die Frage **Sorte** wählt zwei Beete mit verschiedener Saat vor. Pflege beide gleich und ernte beide. Das Ergebnis nennt Stückzahl, Güte und die Nächte bis zur Reife. In der **Zuchthistorie** der Linie steht danach zum Beispiel „Versuch gegen Handelssaat: +1 Stück, 1 Nacht früher reif“. Tragen beide Beete dieselbe Saat, bleibt der Start mit diesem Grund gesperrt. Nimmst du von einem Versuchsbeet Saat statt der Ernte, endet der Versuch ohne Ergebnis. Auch bei den Fragen Bewässerung, Abstand und Standort nennt der Beetvergleich die Saat beider Beete und warnt, wenn sie verschieden ist.
 

@@ -90,9 +90,10 @@ public partial class Landscape
                 turf*=1.-layer.b*.13;
             }
             // Project a softly travelling cloud field along the same sun and
-            // wind axes as the canopy. The clock stops while the game is paused.
+            // wind axes as the canopy. It has come as far as the wind of each
+            // moment carried it. The clock stops while the game is paused.
             vec2 cast=p-bp_light.xz*(16.-pos.y)/max(.23,bp_light.y);
-            vec2 movement=bp_wind.xy*bp_wind.w*(.51+.23*bp_wind.z);
+            vec2 movement=bp_clouds.xy;
             float cloud=texture(fibres,(cast-movement)*.00076).r;
             float shade=smoothstep(.29,.64,cloud)*bp_weather.w*bp_light.w;
             float light=1.-.24*shade-.052*(1.-patch);

@@ -278,6 +278,7 @@
 103.03|climate|Indirekter Bezug|–
 103.04|climate|Indirekter Bezug|–
 103.05|climate|Indirekter Bezug|–
+103.10|climate|Indirekter Bezug|–
 103.06|climate|Indirekter Bezug|–
 104.01|experience|Kein Modellauftrag|–
 104.02|experience|Kein Modellauftrag|–
@@ -356,11 +357,14 @@
 038.06|genetics|Kein Modellauftrag|–
 038.07|genetics|Kein Modellauftrag|–
 038.08|genetics|Kein Modellauftrag|–
-038.09|genetics|Geplant|–
+038.09|genetics|Kein Modellauftrag|–
 038.10|genetics|Kein Modellauftrag|–
 038.11|genetics|Geplant|–
 038.12|genetics|Kein Modellauftrag|–
 038.13|genetics|Kein Modellauftrag|–
+038.14|genetics|Kein Modellauftrag|–
+038.15|genetics|Kein Modellauftrag|–
+038.16|genetics|Kein Modellauftrag|–
 071.01|analytics|Kein Modellauftrag|–
 071.02|analytics|Kein Modellauftrag|–
 071.03|finance|Kein Modellauftrag|–
@@ -374,5 +378,5 @@
 066.03|households|Geplant|–
 086.02|enterprise|Geplant|–
 115.02|development|Kein Modellauftrag|–
-040.02|resources|Geplant|–
+040.02|resources|Kein Modellauftrag|–
 024.06|priority|Geplant|–

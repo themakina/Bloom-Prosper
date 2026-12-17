@@ -52,9 +52,10 @@ public sealed partial class Valley
     }
     public Lot? FindLot(int id)=>S.Lots.Find(l=>l.Id==id);
     decimal PriceAtDoor(Lot lot,int buyer,int extra,int n){
-        decimal total=0;
+        // Household premium and the taste of an own line form one factor, rounded once per piece.
+        decimal total=0;int share=100+DoorPremium(buyer,lot.K)+TastePercent(lot);
         for(int i=0;i<n;i++)
-            total+=Euro.Round(Game.Price(lot.K,lot.Q,extra+i)*(100+DoorPremium(buyer,lot.K))/100m);
+            total+=Euro.Round(Game.Price(lot.K,lot.Q,extra+i)*share/100m);
         return total;
     }
     // Declining marginal price uses the actual delivery order. Each stop
