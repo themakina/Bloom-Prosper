@@ -138,7 +138,7 @@ public partial class Main
         Must(V.FarmRules[^1] is {Trigger:"deal",Limit:2,Mode:null,Budget:0},"Vertragsregel angelegt");
         string dealRule=V.FarmRules[^1].Id;decimal till=V.F.Money;
         Open("");yield return 0;
-        for(int i=0;i<31;i++)V.Advance(1);
+        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);
         Must(V.RuleLog.Any(e=>e.Rule==dealRule&&e.Day==V.F.Day&&e.Act==null&&e.Text.Contains("in 2 Tagen fällig",StringComparison.Ordinal))&&
             V.F.Money==till&&V.Deal.Done==0,"Fehlende Vertragsware gemeldet");
         GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · {regions} Bedienflächen geprüft");
