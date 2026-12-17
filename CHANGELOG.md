@@ -19,7 +19,7 @@
 - Die Ernte einer eigenen **Hofsorte** bekommt auf der Dorfschau die 5 Punkte für die Sorte, wenn du die Linie spätestens am Schautag benannt hast. Die Hofchronik nennt jede benannte Hofsorte mit Generation, Stabilität und Seltenheit. [Wie wertet die Jury?](docs/Weitental2/SPIELTIPPS.md#dorfschau-und-schausiegel)
 - Angestellte im Dienst lassen sich jetzt wie andere Figuren anklicken. Ihre Karte zeigt Auftrag, Schichtende, Motivation und Zufriedenheit und führt zu **Folgen**, **Nahansicht**, **Personal** und **Aufgaben**. Dort stoppst du ihre Aufträge oder gibst passende eigene Aufträge mit **Meine Aufträge übergeben** ab. [Handgriffe am Objekt](docs/Weitental2/SPIELTIPPS.md#handgriffe-am-objekt)
 - Geplante Arbeiten tragen am Objekt eine nummerierte Marke in der Reihenfolge des Arbeitsplans, Aufträge von Angestellten zusätzlich ihren Anfangsbuchstaben. Ein Klick auf die Marke öffnet den Arbeitsplan oder die Aufgaben der Person.
-- Die Handgriffe in den Details von Beet, Apfelbaum, Brunnen, Regenstation und Hofleuchte sind jetzt genau dann gesperrt, wenn sie es im Rechtsklickmenü sind. Beim Zeigen nennen sie denselben Grund oder Dauer, Weg und Wirkung.
+- Die Handgriffe in den Details von Beet, Apfelbaum, Brunnen, Regenstation, Hofleuchte, Hühnerstall und Einkochküche sind jetzt genau dann gesperrt, wenn sie es im Rechtsklickmenü sind. Beim Zeigen nennen sie denselben Grund oder Dauer, Weg und Wirkung. Am Hühnerstall sammelst, fütterst, tränkst und pflegst du direkt aus den Details, an der Küche holst du fertige Gläser ab.
 
 ## 1.0.0.0 · Vom Wetter bis zum Hofverkauf
 
