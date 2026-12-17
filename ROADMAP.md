@@ -162,7 +162,7 @@ Die Projektleitung wünscht einen Balance-Durchgang nach dem Vorbild anderer Hof
 
 - Stufe 2 (BP-010.01): Jede weitere Zukauffläche kostet je bereits zugekaufter Fläche 50 % ihres Grundpreises mehr. Die volle Hoffläche ist in der Messung an Tag 57 statt an Tag 30 bezahlt.
 - Messung Nachlässig (17.12.): Wer nur jeden zweiten Tag gießt und nie jätet, erntet 27 % weniger und verdient im ersten Jahr die Hälfte; Wetter kostet beide Höfe höchstens fünf Stück. Vorschlag: Wetterketten für Höfe, die Warnungen übergehen, spürbarer machen.
-- Messung Talgeschehen (17.12.): Mit „Täglich automatisch“ in Economy, World und Dynamics liefern Nachbarhöfe rund 107 Stück im Jahr an den Regionalmarkt, die Jahreskasse sinkt um 1,6 %. Eine Modellattrappe, die stets gegen den Spieler wählt, kostet nur 0,1 % mehr. Offen: Verkäufe am Hofstand mit Tagesnachfrage in die Messung nehmen.
+- Messung Talgeschehen (17.12.): Mit „Täglich automatisch“ in Economy, World und Dynamics liefern Nachbarhöfe rund 107 Stück im Jahr an den Regionalmarkt, die Jahreskasse sinkt um 1,6 %. Eine Modellattrappe, die stets gegen den Spieler wählt, kostet nur 0,1 % mehr, über zwei Jahre 0,9 %. Offen: Verkäufe am Hofstand mit Tagesnachfrage in die Messung nehmen.
 - Nächste Stufen, jeweils vor und nach der Änderung mit `--balance` gemessen: Saatgut auf Anschreiben als Puffer am Anfang, neue Ausbauziele über das erste Jahr hinaus, eine Messung mit genutzten Zukaufflächen, kleine laufende Kosten je Beet, Hitze, Gewitterguss, Hagel, einen nachlässigen Hof sowie Schuppen, Kühlung, Land und Personal in die Messung aufnehmen.
 
 ## Weitere offene Prüfungen
