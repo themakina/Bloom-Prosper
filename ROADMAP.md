@@ -208,6 +208,10 @@ Berat wünscht einen Balance-Durchgang nach dem Vorbild anderer Hofsimulationen 
 - Das lokale Sprachmodell unter Windows starten und mit Grafikkarte messen. Unter Linux ohne Grafikkarte ist der Betrieb mit drei Modellen [geprüft](docs/Weitental2/TESTING.md#lokale-ki-mit-echten-sprachmodellen-unter-linux).
 - [Musik und Geräuschkulisse auf main](docs/Weitental2/SPIELTIPPS.md#ton-und-musik) unter Windows mit Lautsprechern und Kopfhörern anhören. Bisher sind sie nur gemessen. Passen Musik, Umgebung, Arbeit und Hinweise in der Lautstärke zueinander? Bleiben die acht Stücke über mehrere Spieltage angenehm?
 
+## Wann läuft das Spiel auf Godot 4.8?
+
+**In Arbeit auf einem eigenen Zweig, noch nicht in main.** Das Spiel wechselt von Godot 4.5.1 mit .NET 8 auf Godot 4.8 mit .NET 10. Spielregeln und Spielstände bleiben dabei erhalten. Danach folgen Verbesserungen an Licht, Vegetation in der Ferne und den Grafikprofilen. Zielstand, Ausgangsmessung und die Reihenfolge der Pakete stehen im [Plan zur Modernisierung](docs/Weitental2/MODERNISIERUNG.md).
+
 Den Stand je Funktion findest du im [Anforderungsregister](FEATURE_REGISTRY.md). Weitere Pläne stehen im [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md).
 
 [Frühere Fassung im Archiv](Historie/Dokumentation/ROADMAP.md)

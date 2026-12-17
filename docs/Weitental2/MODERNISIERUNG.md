@@ -1,0 +1,135 @@
+# Modernisierung auf Godot 4.8 und .NET 10
+
+[Projektstand](../../PROJECT_STATUS.md) · [Prioritäten](../../ROADMAP.md) · [Windows-Build](../../BUILD_WINDOWS.md) · [Prüfwege](../../TESTING.md)
+
+**In Arbeit auf einem eigenen Zweig, noch nicht in main.** Diese Seite hält Zielstand, Ausgangsmessung, Abdeckung und Arbeitspakete der Engine-Modernisierung fest, damit jede Folgesitzung ohne Chatverlauf weiterarbeiten kann. Auftrag: Berat, 17. Dezember 2026 („Vollständige Aktualisierung des gesamten aktiven Projekts“). Umgesetzte Pakete wandern als Teilfunktionen in die [Registerquellen](../Hofgarten/Funktionen.psv) unter BP-118 (Windows-Ausgabe) und BP-113 (Bloom Engine). Diese Seite ist der Arbeitsplan, kein zweites Register.
+
+- [Zielstand](#zielstand)
+- [Ausgangsmessung](#ausgangsmessung)
+- [Abdeckung der aktiven Bestandteile](#abdeckung-der-aktiven-bestandteile)
+- [Was die Migration im Spiel verändert](#was-die-migration-im-spiel-verändert)
+- [Neue Engine-Möglichkeiten](#neue-engine-möglichkeiten)
+- [Arbeitspakete](#arbeitspakete)
+- [Grenzen der Cloud-Umgebung](#grenzen-der-cloud-umgebung)
+- [Wiedereinstieg](#wiedereinstieg)
+
+## Zielstand
+
+Geprüft am 17. Dezember 2026 an den offiziellen Quellen.
+
+| Baustein | Ausgangsstand | Zielstand | Beleg |
+|---|---|---|---|
+| Godot .NET | 4.5.1-stable | **4.8-stable** (veröffentlicht 10. Dezember 2026). Eine Patchversion 4.8.x gibt es noch nicht. Letzte Patches der Zwischenlinien: 4.5.2, 4.6.3, 4.7.2. | Tags `4.8-stable` und Vorgänger im Repository godotengine/godot |
+| Godot.NET.Sdk | 4.5.1 | **4.8.0** (stabil, keine Vorabversion) | NuGet `godot.net.sdk` |
+| .NET | 8 (Cloud-SDK 8.0.134) | **10** (Pflicht ab Godot 4.8, GH-123738) | [Migrationsanleitung 4.7 → 4.8](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.8.html), Abschnitt .NET/C# |
+| C# | 12 (`LangVersion` in native/Directory.Build.props) | 14 | mit .NET 10 SDK |
+| Exportvorlagen | 4.5.1.stable.mono | 4.8.stable.mono | Release-Dateien `Godot_v4.8-stable_mono_*` |
+| Visual Studio (nur für Bearbeitung unter Windows) | 2022 | 2026 | Migrationsanleitung 4.7 → 4.8 |
+
+Kumulativ gelten die offiziellen Anleitungen [4.5 → 4.6](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.6.html), [4.6 → 4.7](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.7.html) und [4.7 → 4.8](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.8.html).
+
+## Ausgangsmessung
+
+Ausgangsstand: main `61e512b` (Ressourcenregister, PR 93), Linux-Cloud mit 4 Kernen, 15 GB RAM, ohne Grafikkarte. Die Zahlen sind Einzelmessungen derselben Umgebung und dienen dem Vorher-Nachher-Vergleich, nicht als Leistungsangabe für Spielerrechner.
+
+| Messung | Godot 4.5.1, .NET 8 | Probe mit Godot 4.8, .NET 10 |
+|---|---|---|
+| Kernlauf `Tal.Tests` | BASE_CORE | folgt mit Paket M1 |
+| Übersetzung `native/Tal` | BASE_BUILD | 0 Fehler, 1 veraltete API (`SpinBox.Suffix` → `SpinBox.Format`, native/Tal/Controls.cs:228), 33 s |
+| Import des Projekts | BASE_IMPORT | MIG_IMPORT |
+| Clientproben `--tal-check` | BASE_CLIENT | MIG_CLIENT |
+
+Noch nicht gemessen, weil die Cloud keine Grafikkarte hat: GPU-Framezeiten, FPS-Verteilung und 1 %-Low, Grafikspeicher, Draw Calls mit echtem Treiber, Forward+ (lavapipe liefert kein brauchbares Bild) und der Start der Windows-EXE (Wine stürzt ab). Diese Werte entstehen im Windows-Workflow und auf Berats Rechner (laut GRAFIK.md Legion 5 mit RTX 3060 Laptop). Vergleichsszene für Bilder bleibt der Schaugarten an Tag 74 um 07:38 (siehe [Grafik](GRAFIK.md)).
+
+## Abdeckung der aktiven Bestandteile
+
+Status: offen, in Arbeit, umgesetzt, blockiert, nicht anwendbar. Ein Bestandteil gilt erst mit Prüfbeleg als umgesetzt.
+
+| Bestandteil | Pfad | Ausgangsstand | Zielstand und Änderung | Prüfung | Status |
+|---|---|---|---|---|---|
+| Spielprojekt 3D | native/Tal (BloomAndProsper.csproj, project.godot, export_presets.cfg) | Godot.NET.Sdk/4.5.1, net8.0, Funktionsliste „4.5“ | Godot.NET.Sdk/4.8.0, net10.0, „4.8“, Import und Szenenformat neu | `einzelnachweis.sh` (Kern, Client, Hilfeziele) | offen, Probeübersetzung fehlerfrei |
+| Gemeinsame Einstellungen | native/Directory.Build.props | net8.0, C# 12 | net10.0, C# 14; Source-Link-Sperre wegen SHA-256 neu bewerten | alle Projekte bauen | offen |
+| Feste SDK-Wahl | global.json (fehlt bisher) | keine | SDK 10.0.100 mit `rollForward: latestFeature` | `dotnet --version` in jedem Lauf | offen |
+| Spielkerne | native/Core, native/TalCore | net8.0 | net10.0, keine Regeländerung | Kernlauf | offen, Probeübersetzung fehlerfrei |
+| Tests | native/TalTests, native/Checks | net8.0 | net10.0 | Kernlauf, Logikprüfung | offen |
+| Messwerkzeuge | native/Tools/Anbauprobe, Klangprobe, Teichlabor, Wegprobe, Methoden, Lieferprobe, Langzeit | net8.0 | net10.0 | jedes Werkzeug einmal starten | offen |
+| Prüf- und Bauskripte | native/Tools/einzelnachweis.sh, Build-Windows.ps1, Windows-Test.ps1 und die Python-Werkzeuge mit Versionsangaben (abdeckung, bestand, freigabe, inhalte, labor, mutanten, pflanzen, qualitaet) | 4.5.1 und .NET 8 fest eingetragen | 4.8 und .NET 10, Laufzeitdateien im Paket | Paketprüfung `check_package.py --compare` | offen |
+| Windows-Paket | .github/workflows/windows-paket.yml | Godot 4.5.1, `setup-dotnet` 8.0.x | Godot 4.8, Vorlagen 4.8.stable.mono, .NET 10.0.x | Lauf auf windows-latest mit Spieltest | offen |
+| Grafik und Licht | native/Tal (Daylight.cs, LensPass.cs, Shader, Materialien) | 4.5.1-Verhalten | Verhaltensänderungen ausgleichen, neue Funktionen je Profil | Bildmessung der Vergleichsszene, Clientproben `--tal-grafik` | offen |
+| Spielstände | Speicherstände und Altstand im Spieltest | 1.1.0.0 | unverändert ladbar | Altstand laden, Speichern/Laden-Proben | offen |
+| Öffentliche und technische Seiten | README, BUILD_WINDOWS, TESTING, ARCHITECTURE, PERFORMANCE, DEVELOPMENT_STANDARDS, SECURITY, CHANGELOG, ROADMAP, PROJECT_STATUS, FEATURE_REGISTRY über Anforderungen.psv (BP-118) | nennen 4.5.1 | nennen 4.8 und .NET 10 | `dokulinks.py`, Registerprüfungen | offen |
+| Browser-Vorschau | vorschau/app (Live.csproj, WebAssembly, net8.0) | net8.0 | eigenständig vom Godot-Spiel; Umstellung auf .NET 10 prüfen | Bau der Vorschau | zu klären |
+| 2D-Client | native/Client | Godot 4.5.1 | bleibt laut ARCHITECTURE.md für historische Vergleiche eingefroren | keine | nicht anwendbar (historisch) |
+| Historische Stände | Historie/, docs/Weitental/, docs/Weitental2/TESTING-0.2.0.*.md, alle Prüfprotokolle unter Tests*/ | nennen 4.5.1 | bleiben unverändert (Bestandsschutz) | keine | nicht anwendbar |
+
+Bestandsaufnahme: 381 Nennungen von „4.5.1“ in 214 Dateien, davon die meisten in historischen Prüfprotokollen. Aktive Bindungen stehen in der Tabelle.
+
+## Was die Migration im Spiel verändert
+
+Aus den drei offiziellen Anleitungen, abgeglichen mit dem Code von `61e512b`.
+
+| Änderung | Seit | Stelle im Spiel | Maßnahme |
+|---|---|---|---|
+| Glow mischt standardmäßig mit „Screen“ statt „Soft Light“ und wird heller | 4.6 | native/Tal/Daylight.cs:84 schaltet Glow ohne festen Mischmodus | Mischmodus festlegen oder Glow neu abstimmen, Bildvergleich |
+| Volumetrischer Nebel wird physikalisch genauer und heller | 4.6 | Daylight.cs:52–57 und 136 (Dichte, Albedo) | Dichte ausgleichen, nur Forward+ betroffen |
+| Szenen ohne `load_steps`, mit eindeutigen Knoten-IDs | 4.6 | alle .tscn und .tres | einmal mit 4.8 neu speichern, als eigener Commit |
+| Alt+Enter schaltet Vollbild eingebaut | 4.8 | eigenes F11 an drei Stellen: Main.cs:544, RestWindow.cs:21, Windows.cs:392 | F11 auf die Aktion `ui_toggle_fullscreen` legen, eine Stelle statt drei |
+| `SpinBox.Suffix` veraltet | 4.8 | Controls.cs:228 | `SpinBox.Format` |
+| Tiefenpuffer nach dem transparenten Pass nur mit `access_resolved_depth` | 4.8 | LensPass.cs (Tiefenkopie mit Umgehung für Compatibility 4.5.1) | Shader prüfen, Umgehung wenn möglich entfernen |
+| Geräte-IDs für Maus und Tastatur | 4.7 | Eingabe in Main.cs und Fenstern | Eingaben nach Ereignistyp prüfen |
+| Jolt Physics ist Standard nur für neue Projekte | 4.6 | project.godot ohne Physikangabe | bewerten, nicht ohne Messung wechseln |
+| Direct3D 12 ist unter Windows Standard nur für neue Projekte | 4.6 | Forward+-Start über Vulkan | bewerten |
+| Namen im AnimationPlayer als StringName | 4.6 | keine Verwendung gefunden | nicht betroffen |
+
+## Neue Engine-Möglichkeiten
+
+Jede Zeile wird erst mit Implementierung und Beleg als umgesetzt geführt. Versionen und Renderergrenzen werden vor der Umsetzung an den Release Notes belegt.
+
+| Möglichkeit | Renderer | Bisher im Spiel | Geplanter Nutzen | Status |
+|---|---|---|---|---|
+| Mipmaps mit erhaltener Alpha-Abdeckung (`Image.GenerateMipmaps`, neue Parameter in 4.8) | beide | Blätter und Gräser verlieren in der Ferne Dichte; Mipmaps in Venation.cs:18, Thicket.cs:52, LineArt.cs:132, Lanes.cs:456, Landscape.cs:146 | dichtere Vegetation in der Fernsicht | offen |
+| Texture Streaming | Forward+ | alle Texturen voll im Speicher | weniger Grafikspeicher bei Ultra | offen |
+| Trail3D | Forward+ und Compatibility zu belegen | keine | nur für konkrete Effekte, etwa Spuren von Schubkarre oder Wasser | offen |
+| Kontaktschatten, Multi-Bounce-AO, AreaLight3D | zu belegen | keine | feine Bodenschatten an Beeten und Pflanzen im Forward+-Profil | offen |
+| IK-Modifikatoren | beide | Figuren ohne Fußkontakt | Fußkontakt und Werkzeugführung | offen |
+| Jolt Physics | beide | Godot Physics | nur nach Vergleich mit vorhandenen Mechaniken | offen |
+| Decals | beide | keine Bodenmarkierungen als Decal | Fußspuren, Reifenspuren, Bodenmarken | offen |
+| Control-Animationen und UI-Klang | beide | eigene Übergänge im Schaltflächensystem | ruhige Rückmeldungen ohne zusätzliche Fenster | offen |
+| .NET 10 und C# 14 | – | .NET 8 | schnellere Laufzeit, weniger Allokationen; nur mit Messung als Verbesserung werten | offen |
+
+## Arbeitspakete
+
+Jedes Paket bekommt eigene Commits, einen eigenen Prüflauf nach [TESTING](../../TESTING.md#prüflauf-nach-einer-änderung-am-spiel) und landet über die Merge-Reihe. Die Spielregeln bleiben unverändert.
+
+1. **M0 Ausgangssicherung und Messung.** Zweig von main `61e512b`, Messung oben. Stand: erledigt bis auf die GPU-Werte.
+2. **M1 Werkzeugkette.** global.json, Directory.Build.props, Godot.NET.Sdk 4.8.0, net10.0 in allen aktiven Projekten, Skripte und Workflow auf 4.8 und .NET 10, `SpinBox.Format`. Prüfung: voller Lauf mit `einzelnachweis.sh` unter Godot 4.8, Paketprüfung, Windows-Workflow. Hängt an nichts.
+3. **M2 Projekt- und Szenenformat.** Import mit 4.8, Funktionsliste „4.8“, Szenen und Ressourcen neu speichern, `.uid`-Dateien. Prüfung: Import ohne Fehler, Clientproben. Hängt an M1.
+4. **M3 Verhaltensänderungen ausgleichen.** Glow, Nebel, Vollbild-Taste, Tiefenpuffer, Eingabegeräte. Prüfung: Bildmessung der Vergleichsszene vorher und nachher, Clientproben. Hängt an M2.
+5. **M4 Spielstände und Langzeit.** Altstände laden, Langzeit- und Lastszenarien gleich wie vorher. Hängt an M2.
+6. **M5 Vegetation und Fernsicht.** Alpha-Abdeckung in den Mipmaps, Sichtweiten, Instanzen. Hängt an M3.
+7. **M6 Grafikprofile.** Compatibility und Forward+ getrennt, Texture Streaming und Kontaktschatten nur im Forward+-Profil, Profilprüfung je Renderer. Hängt an M3.
+8. **M7 Figuren, Tiere, Physik, Oberfläche.** IK, Decals, Trail3D, Control-Animationen, Jolt-Vergleich. Hängt an M3.
+9. **M8 Leistung.** gleiche Szenarien wie M0 mit .NET 10, Allokationen in häufigen Pfaden. Hängt an M1.
+10. **M9 Register und Seiten.** Teilfunktionen unter BP-118 und BP-113, aktive Seiten auf 4.8. Begleitet jedes Paket.
+11. **M10 Windows und Abnahme.** Windows-Workflow mit Spieltest, danach Berats persönliche Abnahme. Ein neues Release nur auf Berats Wort.
+
+## Grenzen der Cloud-Umgebung
+
+- Keine Grafikkarte: Forward+ und echte GPU-Messungen sind nur unter Windows möglich. Compatibility läuft in der Cloud über llvmpipe.
+- Die Windows-EXE lässt sich in der Cloud nicht starten. Der Windows-Start läuft im Workflow `windows-paket.yml` auf windows-latest.
+- Tags und Releases legt nur Berat an.
+
+## Wiedereinstieg
+
+Probeübersetzung mit Godot 4.8 in einem eigenen Arbeitsbaum:
+
+```bash
+sudo apt-get install -y dotnet-sdk-10.0      # Ubuntu 24.04 liefert 10.0.1xx
+git worktree add --detach /tmp/mig48 origin/main
+cd /tmp/mig48
+sed -i 's#Godot.NET.Sdk/4.5.1#Godot.NET.Sdk/4.8.0#; s#net8.0#net10.0#' native/Tal/BloomAndProsper.csproj
+sed -i 's#net8.0#net10.0#; s#<LangVersion>12#<LangVersion>14#' native/Directory.Build.props
+dotnet build native/Tal
+```
+
+Godot 4.8 .NET für Linux liegt unter `https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_mono_linux_x86_64.zip`, die Exportvorlagen unter `Godot_v4.8-stable_mono_export_templates.tpz`.
