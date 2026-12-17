@@ -151,6 +151,7 @@ public partial class Hud
             T($"Regel {o.Rule} · Tag {o.Day}, {o.Minute/60:00}:{o.Minute%60:00}",870,one?y+40:y+46,300,one?14:13,Fade);
             Button(1180,y+4,106,44,"Ausführen",()=>App.Act(V.ConfirmRuleOffer(action,site,person),true),size:16,control:$"Vorschlag {action} {tag} ausführen",
                 advice:action=="cover"?"Bucht die Vertretung wie im Fenster Personal. Der Lohn wird zu Beginn der Schicht gebucht.":
+                    action=="list"?"Setzt die Saat auf die Einkaufsliste im Fachmarkt. Gekauft wird erst dort.":
                     "Führt den Vorschlag mit demselben Befehl aus wie von Hand.");
             RiskButton(1294,y+4,40,44,"×",()=>App.Act(V.DropRuleOffer(action,site,person),true),size:20,control:$"Vorschlag {action} {tag} verwerfen",
                 advice:"Verwirft den Vorschlag. Er bleibt im Verlauf.");

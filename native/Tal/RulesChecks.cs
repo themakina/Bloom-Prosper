@@ -7,7 +7,8 @@ public partial class Main
     // Betriebsregeln im Hofbuch (BP-079.01). Geprüft werden der Weg über die Übersicht, Anlegen mit Auslöser,
     // Grenze und Tageslimit, die gesperrte doppelte Regel, die Meldung zur vollen Stunde in Hofpost und Verlauf,
     // Ruhen und Entfernen, der Stand nach dem Laden, Vorschlag und Bestätigung einer Wasserlieferung, der Wechsel
-    // der Arbeitsweise, das Kostenlimit, die Vertretung bei Ausfall und die Regeln für Bedienelemente in allen drei Reitern.
+    // der Arbeitsweise, das Kostenlimit, die Vertretung bei Ausfall, die Saat auf der Einkaufsliste ohne Kauf und die Regeln
+    // für Bedienelemente in allen drei Reitern.
     IEnumerable<int> RulesChecks(){
         phase="Betriebsregeln";
         LoadWorld(Valley.Create(263));V.F.Money=400;Open("");yield return 0;
@@ -144,6 +145,41 @@ public partial class Main
         for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);
         Must(V.RuleLog.Any(e=>e.Rule==dealRule&&e.Day==V.F.Day&&e.Act==null&&e.Text.Contains("in 2 Tagen fällig",StringComparison.Ordinal))&&
             V.F.Money==till&&V.Deal.Done==0,"Fehlende Vertragsware gemeldet");
-        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · {regions} Bedienflächen geprüft");
+        Open("");yield return 0;
+
+        // Saatvorrat mit Vorschlag: Ein Beet Radieschen und weniger als 10 Samen. Die Regel schlägt Radieschen für die
+        // Einkaufsliste vor, „Ausführen“ schreibt sie dorthin, gekauft wird erst im Fachmarkt.
+        var garden=Valley.Create(263);garden.F.Money=200;
+        bool sown=false;
+        for(int z=0;z<=12&&!sown;z+=2)for(int x=-2;x<=12&&!sown;x+=2){
+            var c=new Cell(x,z);
+            if(!garden.Order("hoe",c).Ok)continue;
+            for(int i=0;garden.Busy&&i<4000;i++)garden.Advance(.4);
+            Must(garden.Order("sow",c,"radish").Ok,"Radieschen gesät");
+            for(int i=0;garden.Busy&&i<4000;i++)garden.Advance(.4);
+            sown=true;
+        }
+        Must(sown&&garden.Finish().Ok,"Beet, Nacht");
+        garden.FlushNotes();garden=ValleyStore.Decode(ValleyStore.Encode(garden));
+        LoadWorld(garden);yield return 0;
+        Must(V.F.Seeds.Values.Sum()<10&&(V.S.Retail?.List.Count??0)==0,"Weniger als 10 Samen, leere Einkaufsliste");
+        Ui.OpenRules();yield return 0;yield return 0;
+        Hit("Regeln Neue Regel");yield return 0;
+        Hit("Regel Saatvorrat");yield return 0;
+        Hit("Regel Vorschlagen");yield return 0;
+        Hit("Regel anlegen");yield return 0;yield return 0;
+        Must(V.FarmRules[^1] is {Trigger:"seeds",Limit:10,Mode:"ask",Budget:0},"Saatregel mit Vorschlag angelegt");
+        decimal purse=V.F.Money;int stock=V.F.Seeds.Values.Sum();
+        Open("");yield return 0;
+        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);
+        var seedOffer=V.RuleOffers.SingleOrDefault(o=>o.Action=="list");
+        Must(seedOffer is {Item:"radish",Units:>0,Cost:0},"Saat vorgeschlagen");
+        Ui.OpenRules();yield return 0;yield return 0;
+        Must(Ui.HasAction("Vorschlag list 0 ausführen")&&Ui.HasAction("Vorschlag list 0 verwerfen"),"Saatvorschlag unter Vorschläge");
+        regions+=Ui.AuditPremium();
+        Hit("Vorschlag list 0 ausführen");yield return 0;yield return 0;
+        Must(V.S.Retail?.List.SingleOrDefault(l=>l.Key=="radish")?.Units==seedOffer!.Units&&V.F.Money==purse&&V.F.Seeds.Values.Sum()==stock&&
+            V.RuleOffers.All(o=>o.Action!="list")&&V.RuleLog[^1].Act=="yes","Saat auf der Einkaufsliste, nichts gekauft");
+        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · Saat auf die Einkaufsliste vorgeschlagen und bestätigt, ohne Kauf · {regions} Bedienflächen geprüft");
     }
 }
