@@ -18,7 +18,7 @@ public static class ExpansionTests
     public static void Run()
     {
         foreach (uint seed in new uint[] { 263, 9331, 182971, 2357189 }) Expand(seed);
-        Console.WriteLine("OK Ein Hof · 4 Seeds · je 7 Zukäufe ohne Neubestand · gemeinsames Lager, Kasse, Person und 8-Beete-Zone nach Neustart");
+        Console.WriteLine("OK Ein Hof · 4 Seeds · je 7 Zukäufe ohne Neubestand · gemeinsames Lager, Kasse, Person und 8-Beete-Zone nach Neustart · jeder weitere Zukauf um 50 % des Grundpreises teurer, Kaufjournal gleich der Summe");
     }
 
     static void Expand(uint seed)
@@ -47,13 +47,18 @@ public static class ExpansionTests
             "Unverbundene Parzelle erworben");
         Check(!v.BuyLand(village.Key).Ok && !v.Dismantle(v.Market.Id).Ok, "Gemeindebesitz");
         var centers = new List<Cell> { origin };
+        decimal spent = 0;
         for (int i = 0; i < available.Length; i++)
         {
             var land = v.S.Land.First(p => p.Owner == -1 && v.Adjacent(p));
             var pos = Center(land);
             Check(!v.Order("hoe", pos).Ok && !v.Build("shed", pos).Ok, "Vor Kauf bebaubar");
+            // Every parcel after the first one costs half its base price more per parcel already added (BP-010).
+            decimal price = v.LandPrice(land);
+            Check(price == Euro.Round(land.Price * (1 + Valley.LandStep * i)), "Grundstückspreis steigt je Zukauf");
             Ok(v.BuyLand(land.Key));
-            cash -= land.Price;
+            cash -= price;
+            spent += price;
             centers.Add(pos);
             Check(!v.BuyLand(land.Key).Ok && v.Land(pos)?.Owner == 0 &&
                   v.S.Land.Count(p => p.Owner == 0) == i + 2, "Doppelkauf oder falsche Grenze");
@@ -67,7 +72,7 @@ public static class ExpansionTests
             Check(v.F.Money == cash && v.S.Lots.Single() == stock && v.F.Stock(stock.K, stock.Q) == 1,
                 "Falsche Abbuchung oder Lagerverlust");
         }
-        Check(v.F.Log.Expense["Grundstücke"] == available.Sum(x => x.Price), "Kaufjournal");
+        Check(v.F.Log.Expense["Grundstücke"] == spent && spent > available.Sum(x => x.Price), "Kaufjournal");
         var town = village.Key;
         var foreign = new Cell(town.X * 24 + 8, town.Z * 24);
         Check(v.Land(foreign)?.Owner == 1 && !v.Order("hoe", foreign).Ok && !v.Build("lamp", foreign).Ok,

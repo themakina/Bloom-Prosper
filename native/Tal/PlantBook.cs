@@ -221,8 +221,12 @@ public partial class Hud
             },true,control:"Zur Aussaat");
         }else{
             Hint(p.Guidance,659,400,723,Ink,20,28);
-            T("Apfelbaum    ·    "+Euro.Show(Spec.All["apple"].Price)+"    ·    Ernte im Sommer und Herbst",658,521,733,19,Green);
-            Button(656,613,350,48,"Apfelbaum platzieren",()=>{App.SwitchTool("build");App.Plan="apple";App.Sapling=null;},true);
+            // Obstbäume: Der Apfel pflanzt die Hofmischung, jede andere Frucht ihre erste Sorte aus der Baumschule.
+            var fruit=Valley.TreeFruits.First(t=>t.Key==key);
+            var sort=key=="apple"?null:Valley.Library.Varieties.Values.First(c=>c.Orchard!.Fruit==key);
+            string harvest=fruit.Season.Contains(1)&&fruit.Season.Contains(2)?"Ernte im Sommer und Herbst":fruit.Season.Contains(1)?"Ernte im Sommer":"Ernte im Herbst";
+            T($"{fruit.Tree}    ·    "+Euro.Show(sort?.Orchard!.Price??Spec.All["apple"].Price)+"    ·    "+harvest,658,521,733,19,Green);
+            Button(656,613,350,48,$"{fruit.Tree} platzieren",()=>{App.SwitchTool("build");App.Plan="apple";App.Sapling=sort?.Id;},true);
         }
         T(diary.Picks.TryGetValue(key,out var h)?$"Seit Tag {diary.Since}   ·   {h.Units} Stück   ·   {h.Rounds} Ernten   ·   zuletzt Tag {h.Last}   ·   beste Güte {Valley.Content.Quality[h.Best]}":
             $"Noch keine Ernte seit Tag {diary.Since}    ·    Alle Zeit- und Bedarfsangaben sind Spielwerte.",654,706,755,17,Fade);

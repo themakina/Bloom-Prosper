@@ -21,7 +21,7 @@ public sealed partial class Valley
 {
     public static CompostSpec Composting=>Library.Cards["mittel.kompost"].Recycling!;
     public CompostBin? Bin=>S.Flow?.Bin;
-    public static bool Vegetable(string key)=>key=="apple"||Content.Crop(key);
+    public static bool Vegetable(string key)=>TreeFruitKey(key)||Content.Crop(key);
     public Result InstallBin(){
         if(Bin!=null)return No("Am Haus steht bereits ein Komposter.");
         if(Busy)return No("Erst die laufende Arbeit abschließen.");

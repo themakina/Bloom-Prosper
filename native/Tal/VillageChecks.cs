@@ -17,7 +17,8 @@ public partial class Main
         }
         World.FrameSite(V.Market);
         yield return 0;yield return 0;Shot("Platz");
-        V.Advance(168);
+        // Zeitsprünge in Spielminuten, gleich für jede Tageslänge.
+        V.Advance(336/Valley.ClockRate);
         Look(V.Market,11.8f,.562f,-.328f,1.52f,-4.18f);
         yield return 0;yield return 0;Shot("Mittag");
         for(int i=0;i<5;i++){
@@ -30,10 +31,10 @@ public partial class Main
             yield return 0;yield return 0;
             Shot($"Ort-Nah-{i}");
         }
-        V.Advance(246);
+        V.Advance(492/Valley.ClockRate);
         World.FrameSite(V.Market);
         yield return 0;yield return 0;Shot("Abend");
-        V.Advance(90);
+        V.Advance(180/Valley.ClockRate);
         yield return 0;yield return 0;Shot("Nacht");
         SwitchPhoto();
         foreach(int frame in VillageChecks())yield return frame;
@@ -66,7 +67,8 @@ public partial class Main
         int contacts=Audio.HeardSteps;
         for(int i=0;i<12;i++)Audio.UpdateSound(V,.15f,true,true);
         Must(Audio.HeardSteps==contacts,"Ruhe bei Pause");
-        Audio.UpdateSound(V,.1f,false,false);V.Advance(160);yield return 0;yield return 0;
+        // 320 Spielminuten weiter, gleich für jede Tageslänge.
+        Audio.UpdateSound(V,.1f,false,false);V.Advance(320/Valley.ClockRate);yield return 0;yield return 0;
         Must(Audio.HeardSteps==contacts,"Stumm");
         Must(V.Buyers.All(a=>World.Outdoors(a.Id)&&V.Companion(a)!=null),"Paarweise Begegnung");
         Hit("Karte");yield return 0;Hit(V.S.Village);yield return 0;yield return 0;Shot("village-street");
@@ -76,11 +78,11 @@ public partial class Main
         Hit("Karte");yield return 0;Hit(V.S.Village);yield return 0;
         Hit("Waren anbieten");yield return 0;
         Must(Panel=="shop"&&OfferId==V.Market.Id,"Marktangebot");
-        Open("");V.S.Lights=false;V.Advance(246);yield return 0;
+        Open("");V.S.Lights=false;V.Advance(492/Valley.ClockRate);yield return 0;
         var lamps=World.GetChildren().OfType<MeshInstance3D>().Select(b=>b.GetNodeOrNull<OmniLight3D>("Light")).OfType<OmniLight3D>().ToArray();
         Must(lamps.Length==3&&lamps.All(l=>l.Visible),"Gemeinde unabhängig vom Hof");
         Must(V.Buyers.All(a=>!World.Outdoors(a.Id)&&World.Lamplight(a.Id)>.9f),"Abendfenster");
-        V.Advance(90);yield return 0;
+        V.Advance(180/Valley.ClockRate);yield return 0;
         Must(V.Buyers.All(a=>World.Lamplight(a.Id)==0&&!World.ThresholdLit(a.Id))&&lamps.All(l=>l.Visible),"Nachtruhe");
         if(Store.Exists(3)&&!OS.GetCmdlineUserArgs().Contains("--tal-ort")){
             LoadWorld(Store.Load(3));

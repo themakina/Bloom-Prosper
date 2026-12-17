@@ -300,7 +300,7 @@ Gegen Blütenfrost hilft kein Vlies. Ein zweiter Apfelbaum in der Nähe bestäub
 
 **In Entwicklung auf main.** An klaren Sommertagen wird es am Hof bis etwa 30 °C warm. Ein Tag ohne Regen und Schnee gilt ab 27 °C am Hof als **heißer Tag**. Ab drei heißen Tagen in Folge herrscht eine **Hitzewelle**, ab fünf Tagen oder 30 °C eine **starke Hitzewelle**. Ein Tag mit Niederschlag oder unter der Grenze beendet die Folge. Das Tagesbuch nennt den Beginn einer Hitzewelle. Am Morgen, an dem eine Hitzewelle beginnt oder stark wird, meldet die **Hofpost** sie mit der Zahl der Freilandbeete, die unter ihrem Wasserbedarf liegen. Steht keine andere Wetterlage an, nennt auch der **Talbote** die Hitzewelle zuerst. Ein Klick auf die Meldung führt zur Kette, die gerade vorn steht: bei einer Trockenperiode zur Trockenheit mit Wasserlieferung, sonst zur Kette Hitze.
 
-Öffne **Hofbuch → Wirkungskette** und wähle oben **Hitze**. Sechs Felder zeigen, was die Hitze heute bewirkt. Jedes nennt den heutigen Wert, die Ursache und einen Rat und führt an die passende Stelle im Spiel.
+Öffne **Hofbuch → Wirkungskette** und wähle oben **Hitze**. Sieben Felder zeigen, was die Hitze heute bewirkt. Jedes nennt den heutigen Wert, die Ursache und einen Rat und führt an die passende Stelle im Spiel.
 
 1. **Heiße Tage** · Die Temperatur am Hof, die Folge heißer Tage und ob für morgen Regen angesagt ist.
 2. **Höhere Verdunstung** · So viele Feuchtepunkte verlieren die wachsenden Freilandbeete heute Nacht im Mittel.
@@ -308,14 +308,16 @@ Gegen Blütenfrost hilft kein Vlies. Ein zweiter Apfelbaum in der Nähe bestäub
 4. **Steigender Wasserbedarf** · Was die Beete jetzt brauchen und was Brunnen und Regentonne hergeben.
 5. **Hitzelast der Kulturen** · Beete, deren Luft oder Boden heute über der Wärmegrenze ihrer Kultur liegt, auch unter Glas.
 6. **Mehr Pflanzenstress** · Beete, deren Pflanzenverlauf in den letzten zwölf Tagen Hitze zeigt.
+7. **Mehr Kühlstrom** · Wie viel mehr Strom die Kühlzellen heute brauchen, mit Netzbedarf und Kosten der Nacht. Das Feld führt in den Kühlraum.
 
-Die Kette rechnet keinen eigenen Schaden. Hitzelast, Verdunstung und Bodenfeuchte kommen aus dem Wachstum der Pflanzen, Brunnen, Wasserlieferung und knappe Ware aus der Trockenheit. So zählt dieselbe Einbuße nie doppelt.
+Die Kette rechnet keinen eigenen Schaden. Hitzelast, Verdunstung und Bodenfeuchte kommen aus dem Wachstum der Pflanzen, Brunnen, Wasserlieferung und knappe Ware aus der Trockenheit. So zählt dieselbe Einbuße nie doppelt. Nur der Kühlstrom kostet an heißen Tagen mehr, abgerechnet wie jede Kühlung um Mitternacht.
 
 So kommst du gut durch die Hitze:
 
 - **Vor Mitternacht gießen.** In der Nacht rechnet das Spiel Verbrauch und Verdunstung jedes Beets. Gieße so viel, dass danach der Wasserbedarf der Kultur gedeckt bleibt. Reicht der Brunnen nicht, hilft eine Wasserlieferung.
 - **Schatten nutzen.** Hohe Nachbarn und Bäume kühlen ein Beet um bis zu 2 Grad. Kulturen mit kühlem Anspruch wie Kopfsalat und Spinat stehen im Sommer am besten dort.
 - **Feuchte Lagen wählen.** Senken und die Nähe zum Teich trocknen langsamer aus. Bei Regen staut ein Beet in einer Senke dafür eine Stufe früher Wasser. Mehr dazu unter [Wo trocknet der Boden zuerst?](#wo-trocknet-der-boden-zuerst)
+- **Kühlung einplanen.** An heißen Tagen braucht jede Kühlzelle je Grad über 25 °C 5 % mehr Strom, bei 30 °C ein Viertel mehr. Der Kühlraum nennt den Zuschlag. Ein Solardach deckt an sonnigen Tagen einen Teil, ein zu knappes Tageslimit stoppt die Kühlung in der Nacht.
 - **Gewächshaus im Blick behalten.** Unter Glas ist es mehrere Grad wärmer als draußen. Das Feld **Hitzelast der Kulturen** nennt die Beete unter Glas eigens.
 
 ## Was tun bei Starkregen und Hagel?
@@ -377,7 +379,7 @@ Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stal
 
 ## Beete und Wege gestalten
 
-Du spielst auf **einem zusammenhängenden Hof**. Mit **G** oder **K → Hof erweitern** kaufst du direkt angrenzende Flächen. Der Hof wächst von 576 m² auf bis zu 4.608 m². Unterkunft, Brunnen, Figur, Lager, Arbeitsaufträge und Kasse bleiben dieselben. Jede Erweiterung verschiebt die gemeinsame Außengrenze. Das Dorf liegt in derselben Welt und bleibt Eigentum der Gemeinde. Die drei Speicherplätze dienen getrennten Spielverläufen.
+Du spielst auf **einem zusammenhängenden Hof**. Mit **G** oder **K → Hof erweitern** kaufst du direkt angrenzende Flächen. Der Hof wächst von 576 m² auf bis zu 4.608 m². **In Entwicklung auf main:** Die erste Zukauffläche kostet ihren angezeigten Grundpreis. Jede weitere wird je bereits zugekaufter Fläche um die Hälfte ihres Grundpreises teurer, die zweite also um 50 %, die dritte um 100 %. Karte und Kaufknopf zeigen immer den geltenden Preis, darunter steht der Grund. So bleibt die volle Hoffläche ein Ziel für das zweite Jahr. Unterkunft, Brunnen, Figur, Lager, Arbeitsaufträge und Kasse bleiben dieselben. Jede Erweiterung verschiebt die gemeinsame Außengrenze. Das Dorf liegt in derselben Welt und bleibt Eigentum der Gemeinde. Die drei Speicherplätze dienen getrennten Spielverläufen.
 
 **Beete → Punkte** · Setze Ecken auf der Wiese. Ziehe einen Punkt zum Versetzen oder klicke auf ein Plus, um eine Kante zu teilen. Mit Entf entfernst du den markierten Punkt. Strg + Z und Strg + Y gehen jeweils einen Schritt zurück oder vor. Unter **Bauen** findest du denselben Modus für Wege und Zäune.
 
@@ -461,7 +463,7 @@ Du bezahlst erst bei der Abholung, und zwar den Preis vom Bestelltag. Ein Angebo
 
 **Was tun, wenn die Kasse besetzt ist?** · Der Fachmarkt hat eine Kasse. Steht dort schon jemand, stellt sich deine Figur an den gelben Bodenmarken hinten an und rückt von selbst auf. Das Kassenfenster und die Arbeitsleiste zeigen deinen Platz, zum Beispiel „Platz 2 in der Schlange“. Mit **Schlange verlassen** gibst du den Platz frei. Deine Ware bleibt im Wagen.
 
-Stehst du selbst mit Ware an der Kasse, warten die anderen hinter dir. Nach einer Stunde Spielzeit, das sind 30 Sekunden bei einfacher Geschwindigkeit, gibt ein wartender Haushalt auf und stellt seine Ware zurück ins Regal. Die Meldung dazu findest du im Marktpostfach. *(Seit 1.0.0.0.)*
+Stehst du selbst mit Ware an der Kasse, warten die anderen hinter dir. Nach 30 Sekunden bei einfacher Geschwindigkeit gibt ein wartender Haushalt auf und stellt seine Ware zurück ins Regal. Die Meldung dazu findest du im Marktpostfach. *(Seit 1.0.0.0. In Entwicklung auf main sind das mit den längeren Tagen eine halbe Stunde Spielzeit statt einer.)*
 
 - **Lieferungen verfolgen.** Wähle im Handel Ware, Menge, Person und Stand. Die Lieferung beginnt mit der Abholung am Wohnhaus. Ein Klick auf eine Auftragskarte folgt der Person. Nach einem Abbruch unterwegs wird die Ware zurückgebracht. Umsatz entsteht erst bei der Übergabe.
 
@@ -679,7 +681,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 **Warum bringt ein Beet weniger?** · Öffne **Hofbuch → Übersicht → Ursachen**. Links stehen deine bepflanzten Beete, die größten Verluste zuerst, mit Güte und erwarteter Ernte. Tippe ein Beet an: Rechts steht jeder Einfluss mit seiner Wirkung, etwa **Pflegerückstand −1 Güte** oder **Trockenstress −1 Stück**, und was du dagegen tun kannst. Zusammen ergeben die Zeilen genau die Güte und die Ernte, mit denen das Spiel rechnet. **Pflanzenverlauf** öffnet den Verlauf dieses Beets. *(In Entwicklung auf main.)*
 
-**Woran soll der Hof dich erinnern?** · Öffne **Hofbuch → Übersicht → Regeln**. Wähle **Feuchte**, **Saatvorrat**, **Ernte**, **Brunnen**, **Lager**, **Kasse** oder **Ausfall**, stelle die Grenze und die Meldungen am Tag ein und tippe **Regel anlegen**. Zu jeder vollen Stunde prüft der Hof deine Regeln und meldet sich in der Hofpost, zum Beispiel wenn ein Beet unter 35 % Feuchte fällt oder weniger als 50 € in der Kasse liegen. **Ruht** schaltet eine Regel ab, **×** entfernt sie. Unter **Verlauf** stehen die letzten Meldungen. Bei **Feuchte**, **Ernte**, **Brunnen** und **Ausfall** wählst du außerdem, was die Regel tut: **Melden**, **Vorschlagen** oder **Selbst**. Ein Vorschlag wie „Beet 4 gießen“ wartet unter **Vorschläge**, bis du **Ausführen** tippst oder ihn mit **×** verwirfst. **Selbst** gibt die Arbeit gleich in Auftrag und lässt Wasser nur bis zum **Kostenlimit** je Tag liefern. In der Liste wechselst du die Arbeitsweise jederzeit. **Ausfall** meldet sich, wenn jemand mit Vertrag heute oder morgen fehlt und noch niemand einspringt. Mit **Vorschlagen** oder **Selbst** bucht die Regel die Aushilfe, die auch das Fenster **Personal** vorschlägt, ihr Lohn wird wie immer zu Beginn der Schicht gebucht. *(In Entwicklung auf main.)*
+**Woran soll der Hof dich erinnern?** · Öffne **Hofbuch → Übersicht → Regeln**. Wähle **Feuchte**, **Saatvorrat**, **Ernte**, **Brunnen**, **Lager**, **Kasse**, **Ausfall** oder **Vertrag**, stelle die Grenze und die Meldungen am Tag ein und tippe **Regel anlegen**. Zu jeder vollen Stunde prüft der Hof deine Regeln und meldet sich in der Hofpost, zum Beispiel wenn ein Beet unter 35 % Feuchte fällt oder weniger als 50 € in der Kasse liegen. **Ruht** schaltet eine Regel ab, **×** entfernt sie. Unter **Verlauf** stehen die letzten Meldungen. Bei **Feuchte**, **Ernte**, **Brunnen** und **Ausfall** wählst du außerdem, was die Regel tut: **Melden**, **Vorschlagen** oder **Selbst**. Ein Vorschlag wie „Beet 4 gießen“ wartet unter **Vorschläge**, bis du **Ausführen** tippst oder ihn mit **×** verwirfst. **Selbst** gibt die Arbeit gleich in Auftrag und lässt Wasser nur bis zum **Kostenlimit** je Tag liefern. In der Liste wechselst du die Arbeitsweise jederzeit. **Ausfall** meldet sich, wenn jemand mit Vertrag heute oder morgen fehlt und noch niemand einspringt. Mit **Vorschlagen** oder **Selbst** bucht die Regel die Aushilfe, die auch das Fenster **Personal** vorschlägt, ihr Lohn wird wie immer zu Beginn der Schicht gebucht. **Vertrag** meldet sich, wenn die nächste Lieferung aus deinem Liefervertrag bald fällig ist und im Lager noch nicht genug Ware in der vereinbarten Güte liegt. *(In Entwicklung auf main.)*
 
 **Sechs Entscheidungen für den Tag** · Die Tagesplanung bietet dir **Dorfleben planen**, **Pflegewege vergleichen**, **Verkaufstour planen**, **Beetprognose prüfen**, **Pflanzensprechstunde** und **Hofrat fragen** an. Du siehst jeweils den Vorschlag des Spiels und die Alternativen mit Erlös, Weg und Zeit. Mit **Wählen** nimmst du eine andere Alternative. Gearbeitet wird erst, wenn du bestätigst, zum Beispiel mit **Tour starten** oder **Gießrunde starten**. Steht bei einer Behandlung **derzeit nicht möglich**, nennt die Zeile den Grund. *(Seit 1.0.0.0.)*
 
@@ -692,6 +694,8 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 **Wer hat zuletzt entschieden?** · Unter **Talgeschehen → Zuletzt entschieden** stehen die letzten Entscheidungen mit Tag, Uhrzeit und Quelle: eine Regel des Spiels, das lokale Modell oder deine eigene Wahl. Die letzten 24 Einträge bleiben mit dem Hof gespeichert und stehen nach dem Laden wieder da. *(In Entwicklung auf main.)*
 
 **J → Der Talbote** öffnet aktuelle Meldungen über Markt, Wetter und gegebenenfalls die Ernte. Der Hofrat führt zu einem passenden Beet, zum Vorrat oder zur Planung. Er führt keine Arbeiten eigenständig aus. Das erste Marktblatt erscheint nach dem ersten Tageswechsel.
+
+**Wie lang dauert ein Spieltag?** · Oben neben der Uhrzeit wählst du das Tempo, auch mit den Tasten **1**, **2** und **3**. Bei **1×** vergeht eine Spielminute je Sekunde. Ein Tag von 07:00 Uhr bis Mitternacht dauert so 17 Minuten, mit **2×** die Hälfte und mit **4×** ein Viertel. Jeder Weg und jeder Handgriff kostet bei jedem Tempo dieselbe Spielzeit, ein höheres Tempo verkürzt nur das Zusehen. Beim Ausruhen läuft die Uhr von selbst schneller. *(In Entwicklung auf main. Bis 1.0.0.0 vergingen zwei Spielminuten je Sekunde, ein Tag dauerte 8,5 Minuten.)*
 
 **Ausruhen** öffnet die Weckzeit. Wähle **Heute** oder **Morgen** und stelle den Regler auf die gewünschte Uhrzeit. Mit − und + stellst du fünf Minuten genauer ein. Lass die Figur erst ihre Arbeit beenden. Im Haus läuft die Zeit schneller. Die Leertaste pausiert, **Esc** beendet die Ruhe vorzeitig. Ein Nickerchen am selben Tag bringt Erholung. Wachstum, Wetter und Verderb hängen vom Kalender ab. Essen kostet einen eigenen Vorrat oder 3 €, Trinken einen Liter Brunnenwasser.
 
