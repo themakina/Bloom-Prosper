@@ -656,12 +656,20 @@
       "supplement": [
         "Hitzewelle-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "505e09e27e0af371a266150cb990ef80f95785e9d63adc1d77501825a5477cca",
+      "results": "2cdb7d5d6cfd3be349d9e23ec6bb67735dfe649508c468a77e0f34a980d6d955",
+      "supplement": [
+        "Erntereife-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "505e09e27e0af371a266150cb990ef80f95785e9d63adc1d77501825a5477cca",
-  "results": "2cdb7d5d6cfd3be349d9e23ec6bb67735dfe649508c468a77e0f34a980d6d955",
+  "code": "29124fc5cbacb1e2fde050add20d092d525633e2963b7d22f4228250d3aec967",
+  "results": "45e33ecdd786d770a406edd341f68a57ce8f9c1c2e020d4c96b0cb1fbe015edd",
   "supplement": [
-    "Erntereife-Linux.txt"
+    "Integritaet-Linux.txt"
   ]
 }
