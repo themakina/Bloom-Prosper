@@ -186,7 +186,7 @@ native/Tal/ObjectCard.cs	Client	BP-105 BP-106 BP-130 BP-134	10	–
 native/Tal/Operations.cs	Client	BP-091 BP-087	18	–
 native/Tal/OrchardTree.cs	Client	BP-034	27	–
 native/Tal/OverviewChecks.cs	Clienttest	BP-106 BP-071	1	–
-native/Tal/OverviewWindow.cs	Client	BP-106 BP-071 BP-025 BP-091	7	–
+native/Tal/OverviewWindow.cs	Client	BP-106 BP-071 BP-025 BP-091	8	–
 native/Tal/Panorama.cs	Client	BP-103 BP-101	12	–
 native/Tal/Pavilion.cs	Client	BP-065 BP-062 BP-018	2	–
 native/Tal/Person.cs	Client	BP-102	41	–
@@ -498,7 +498,7 @@ native/TalTests/LotChecks.cs	Kerntest	BP-063	1	–
 native/TalTests/MigrationTests.cs	Kerntest	BP-111	6	–
 native/TalTests/MorningTests.cs	Kerntest	BP-024	12	–
 native/TalTests/OrchardTests.cs	Kerntest	BP-034	4	–
-native/TalTests/OverviewTests.cs	Kerntest	BP-106 BP-071 BP-025	8	–
+native/TalTests/OverviewTests.cs	Kerntest	BP-106 BP-071 BP-025	12	–
 native/TalTests/PaletteTests.cs	Kerntest	BP-130	3	–
 native/TalTests/PlayTests.cs	Kerntest	BP-032	14	–
 native/TalTests/PrecisionTests.cs	Kerntest	BP-130	5	–
