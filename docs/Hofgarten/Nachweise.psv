@@ -321,6 +321,8 @@ angebotalltag31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Angebotkern|OK 
 angebot3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Angebotspiel|OK ANGEBOT 3D ·|HallChecks
 vorbestellung31|TalCore/Preorders.cs|TalTests/HallTests.cs|Vorbestellkern|OK VORBESTELLUNG ·|Preorders
 vorbestellung3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Vorbestellspiel|OK VORBESTELLUNG 3D ·|HallChecks
+rueckgabe31|TalCore/Returns.cs|TalTests/HallTests.cs|Rueckgabekern|OK RÜCKGABE ·|Returns
+rueckgabe3d31|Tal/CentrePanel.cs|Tal/HallChecks.cs|Rueckgabespiel|OK RÜCKGABE 3D ·|HallChecks
 goldlicht31|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Lichtspiel|OK GOLDLICHT ·|GoldenLightChecks
 schiefer31|Tal/Architecture.cs|Tal/ArtChecks.cs|Lichtspiel|OK DACHHAUT ·|SurfaceChecks
 klangmusik31|TalCore/Klang/Songbook.cs|TalTests/SoundTests.cs|Klangkern|OK Saisonmusik ·|Music
