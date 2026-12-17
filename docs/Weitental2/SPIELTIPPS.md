@@ -469,6 +469,21 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 - **Was bei dir bleibt** · Ein Beet, an dem du noch einen weiteren Auftrag geplant hast, etwa Kompost, bleibt mit allen Aufträgen bei dir, ebenso eine Aussaat, die du schon begonnen hast.
 - **Liegen geblieben** · Stoppst du die Aufträge, endet die Schicht vorher oder geht die Person, ist die übergebene Aussaat verworfen und die Saat wieder frei. Die Hofpost nennt das Beet, dann planst du es neu.
 
+### Tagesplanung abgeben
+
+**In Entwicklung auf main.** Wer einen festen Vertrag hat und in einem Fach mindestens Stufe 3 erreicht, kann die Tagesplanung führen. Wähle die Person unter **Personal → Team** und schalte **Tagesplanung führen** ein. Beginnt dann eine Schicht, während diese Person im Dienst ist, gehen deine geplanten Aufträge an das Personal im Dienst. Zuerst bekommen die anderen so viel, wie in ihre Schicht passt. Den Rest und was eine höhere Stufe verlangt übernimmt, wer die Tagesplanung führt. Die Hofpost meldet, wer wie viele Aufträge bekommen hat.
+
+- **Was bei dir bleibt** · Es gelten dieselben Regeln wie bei **Meine Aufträge übergeben**. Ein begonnener Schritt, ein Ziel mit mehreren Aufträgen und Arbeit, die niemand im Dienst kann, bleiben bei dir. Die Gießkanne wechselt nur für alle Gießaufträge zusammen.
+- **Wann verteilt wird** · Nur zu Beginn einer Schicht. Was du danach planst, bleibt bei dir, bis die nächste Schicht beginnt, oder du übergibst es selbst. Nach dem Laden wird nichts doppelt verteilt.
+- **Nur eine Person** · Überträgst du die Tagesplanung jemand anderem, endet sie bei der bisherigen Person. Eine Kündigung beendet sie ebenfalls.
+
+### Mira an festen Tagen
+
+**In Entwicklung auf main.** Brauchst du Mira regelmäßig, wähle unter **Personal** links bei **Verkaufshilfe** ihre Wochentage. An jedem dieser Tage bucht der Hof Mira morgens ab 6 Uhr für 18 €, genau wie **Mira buchen** im Handel. Sie übernimmt dann bis zu vier Marktwege. Die Hofpost meldet jede Buchung. Reicht die Kasse nicht, sagt sie dir, warum Mira nicht kommt.
+
+- **Ab wann es gilt** · Eine Änderung gilt ab dem nächsten Morgen. Ein Tag, dessen Morgen schon vorbei ist, wird nicht nachgebucht. Hast du Mira an einem festen Tag schon selbst gebucht, bucht der Hof sie nicht noch einmal.
+- **Abbestellen** · Schalte alle Tage aus. Dann buchst du Mira wieder einzeln im Handel.
+
 **Was Angestellte noch nicht tun** · Von selbst säen sie nicht, um den Fischteich kümmern sie sich nicht, und Verkauf und Lieferfahrten übernehmen sie nicht. Für Verkaufswege buchst du weiter Mira.
 
 ## Ernte lagern und kühlen
@@ -676,7 +691,7 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 - Meldet das Spiel nach einem Klick ein Ergebnis, zeigt die Schaltfläche kurz einen Haken oder ein Kreuz an der Ecke. Die Meldung am unteren Rand nennt den Grund.
 - Beim **Gießen** steht neben **Gießen bestätigen**, wie viele Liter das Beet braucht und wie viele du hast. Reicht das Wasser nicht, siehst du die Fehlmenge, ob eine Teilgabe möglich ist und wie der Brunnen wieder voll wird. In einer Trockenperiode steht dort auch die [Wasserlieferung](#was-tun-wenn-es-lange-nicht-regnet).
 - Im **Fachmarkt** steht neben **Direkt bestellen**, was der Einkauf kostet und was danach in der Kasse bleibt. Fehlt Geld oder ist eine Ware knapp, nennt die Zeile **Ausweg** den nächsten Schritt.
-- **In Entwicklung auf main:** Zeigst du in der Werkzeugleiste auf **Beete**, **Saatgut**, **Gießen**, **Jäten**, **Düngen** oder **Ernten**, nennt der Hinweis, wofür das Werkzeug gerade reicht: zum Beispiel Saat für 1 von 3 freien Beeten mit dem Preis der fehlenden Portionen, die Liter für die trockenen Beete oder den Platz im Lager für die reifen Beete. Reicht nichts mehr, nennt **Ausweg** den nächsten Schritt.
+- **In Entwicklung auf main:** Zeigst du in der Werkzeugleiste auf **Beete**, **Saatgut**, **Gießen**, **Jäten**, **Düngen** oder **Ernten**, nennt der Hinweis, wofür das Werkzeug gerade reicht: zum Beispiel Saat für 1 von 3 freien Beeten mit dem Preis der fehlenden Portionen, die Liter für die trockenen Beete oder den Platz im Lager für die reifen Beete. **Bauen**, **Land** und **Handel** nennen ebenso Grundpreise, angrenzende Grundstücke, deine Kasse und Ware, die am Fachmarkt auf die Abholung wartet. Bei **Land** und **Bauen** siehst du auch, was bis zum Ende der [Prognose](#was-verdient-der-hof) für Löhne, Raten und Kühlstrom fest verplant ist. Reicht nichts mehr, nennt **Ausweg** den nächsten Schritt.
 - **In Entwicklung auf main:** Zahlenfelder tragen eigene Pfeile. Bei sehr hohen Fenstern erscheint die Meldung neben dem Fenster statt über seiner Unterkante. In zweizeiligen Beschriftungen steht das Tastenkürzel in einer eigenen Zeile.
 - Tastenkürzel stehen als kleine Taste an der Schaltfläche oder leichter gesetzt hinter der Beschriftung.
 - Unter **F4** macht **Hoher Kontrast und deckende Fenster** Rahmen und Schrift kräftiger. **Weniger Bewegung** schaltet die Übergänge ab.
