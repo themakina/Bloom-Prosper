@@ -82,7 +82,7 @@ public sealed class State
 {
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ContainerStock? Packs;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RetailLedger? Retail;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HashSet<int>? Disconnected;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull),JsonConverter(typeof(SortedNumbers))] public HashSet<int>? Disconnected;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Logistics? Flow;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Financing? Finance;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CropCover? Cover;

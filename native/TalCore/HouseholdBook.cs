@@ -138,10 +138,14 @@ public sealed partial class Valley
     // Wie die Dorfrunde: Haushalte mit dem höchsten Aufschlag zuerst, je Haushalt bis zu seinem
     // Bedarf und nur so viel, wie sein Etat zum fallenden Grenzpreis trägt. Ware ist hier
     // unbegrenzt gedacht, die Tour selbst teilt höchstens Ladung und Vorrat zu und rechnet die
-    // Preise in der Reihenfolge ihrer Wege neu.
+    // Preise in der Reihenfolge ihrer Wege neu. Lagert die Ware auf dem Hof, rechnet die Vorhersage
+    // mit der Charge, die die Dorfrunde zuerst nähme (kürzeste Haltbarkeit, dann höchster Preis),
+    // also mit ihrer Güte und dem Geschmack einer eigenen Linie (BP-038.09). Sonst steht eine
+    // frische Charge der Güte q ohne Linie für die Ware der Jahreszeit.
     public IReadOnlyList<DoorShare> DoorShares(string k,int q=1){
         if(!Produce(k)||q is <0 or >2)return [];
-        var lot=new Lot(0,k,q,1,F.Day,F.Day);
+        var lot=S.Lots.Where(l=>l.K==k&&Uncommitted(l)>0&&!IngredientHeld(l.K,l.Q)).OrderBy(l=>l.Until)
+            .ThenByDescending(l=>Game.Price(l.K,l.Q)).ThenBy(l=>l.Id).FirstOrDefault()??new Lot(0,k,q,1,F.Day,F.Day);
         var shares=new List<DoorShare>();
         int offset=0;
         foreach(var a in Buyers.OrderByDescending(x=>DoorPremium(x.Id,k)).ThenByDescending(x=>Demand(x.Id)).ThenBy(x=>x.Id)){

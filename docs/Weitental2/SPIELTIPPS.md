@@ -501,12 +501,12 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 
 ### Mira an festen Tagen
 
-**In Entwicklung auf main.** Brauchst du Mira regelmäßig, wähle unter **Personal** links bei **Verkaufshilfe** ihre Wochentage. An jedem dieser Tage bucht der Hof Mira morgens ab 6 Uhr für 18 €, genau wie **Mira buchen** im Handel. Sie übernimmt dann bis zu vier Marktwege. Die Hofpost meldet jede Buchung. Reicht die Kasse nicht, sagt sie dir, warum Mira nicht kommt.
+**In Entwicklung auf main.** Brauchst du Mira regelmäßig, wähle unter **Personal** links bei **Verkaufshilfe** ihre Wochentage. An jedem dieser Tage bucht der Hof Mira morgens ab 6 Uhr für 18 €, genau wie **Mira buchen** im Handel. Sie übernimmt dann bis zu vier Marktwege. Die Hofpost meldet jede Buchung. Reicht die Kasse nicht, sagt sie dir, warum Mira nicht kommt. Die **Prognose** im Hofbuch rechnet die festen Tage als feste Zahlung mit.
 
 - **Ab wann es gilt** · Eine Änderung gilt ab dem nächsten Morgen. Ein Tag, dessen Morgen schon vorbei ist, wird nicht nachgebucht. Hast du Mira an einem festen Tag schon selbst gebucht, bucht der Hof sie nicht noch einmal.
 - **Abbestellen** · Schalte alle Tage aus. Dann buchst du Mira wieder einzeln im Handel.
 
-**Was Angestellte noch nicht tun** · Von selbst säen sie nicht, um den Fischteich kümmern sie sich nicht, und Verkauf und Lieferfahrten übernehmen sie nicht. Für Verkaufswege buchst du weiter Mira.
+**Was Angestellte noch nicht tun** · Von selbst säen sie nicht, um den Fischteich kümmern sie sich nicht, und Verkauf und Lieferfahrten übernehmen sie nicht. Für Verkaufswege buchst du weiter Mira, einzeln im Handel oder an [festen Tagen](#mira-an-festen-tagen).
 
 ## Ernte lagern und kühlen
 
@@ -566,7 +566,7 @@ Ein Beispiel vom ersten Tag: Die Portion Saatgut für ein Radieschen hat 4,00 �
 
 **Löhne** · Miras Schichtlohn verteilt sich als Verkaufslohn auf die Stücke, die sie an diesem Tag verkauft hat. Der Lohn von Angestellten wird je Schicht einmal gebucht. Jede erledigte Arbeit trägt ihren Anteil auf das Beet oder in die Ernte. Zeit ohne Aufgabe und Prämien bleiben **Lohn ohne Zuordnung**.
 
-**Wie viel Geld bleibt in den nächsten Tagen?** · In Entwicklung auf main. Die Seite **Prognose** rechnet sieben Tage voraus. Feste Zahlungen sind die Löhne aus Dienstplan und gebuchten Schichten, Raten und Zinsen deines Kredits, der Kühlstrom der Nacht und der Beitrag einer Ernteversicherung. Jedes Beet zählt mit seiner frühesten Ernte zum heutigen Marktpreis. Jedes weitere Stück einer Ware bringt dabei etwas weniger, weil der Markt voller wird. Für jeden Abend stehen zwei Zahlen da: die Kasse, wenn du nichts verkaufst, und die Kasse, wenn du Lager und Ernte zum heutigen Preis verkaufst. Reicht die Kasse ohne Verkauf an einem Abend nicht für Schicht oder Rate, nennt die Seite diesen Tag. Unter **Vorhersage und Verlauf** siehst du nach jeder Nacht, ob der Abend in der erwarteten Spanne lag, und warum nicht: Einnahmen, feste Zahlungen und ungeplante Ausgaben. Die Prognose bucht und reserviert nichts. Sie rechnet mit Beeten, die jede Nacht genug Wasser bekommen, und mit den Preisen von heute. Eier, Obst, Fisch und Eingemachtes zählen erst, wenn sie im Lager liegen.
+**Wie viel Geld bleibt in den nächsten Tagen?** · In Entwicklung auf main. Die Seite **Prognose** rechnet sieben Tage voraus. Feste Zahlungen sind die Löhne aus Dienstplan und gebuchten Schichten, Miras [feste Tage](#mira-an-festen-tagen), Raten und Zinsen deines Kredits, der Kühlstrom der Nacht und der Beitrag einer Ernteversicherung. Jedes Beet zählt mit seiner frühesten Ernte zum heutigen Marktpreis. Jedes weitere Stück einer Ware bringt dabei etwas weniger, weil der Markt voller wird. Für jeden Abend stehen zwei Zahlen da: die Kasse, wenn du nichts verkaufst, und die Kasse, wenn du Lager und Ernte zum heutigen Preis verkaufst. Reicht die Kasse ohne Verkauf an einem Abend nicht für Schicht oder Rate, nennt die Seite diesen Tag. Unter **Vorhersage und Verlauf** siehst du nach jeder Nacht, ob der Abend in der erwarteten Spanne lag, und warum nicht: Einnahmen, feste Zahlungen und ungeplante Ausgaben. Die Prognose bucht und reserviert nichts. Sie rechnet mit Beeten, die jede Nacht genug Wasser bekommen, und mit den Preisen von heute. Eier, Obst, Fisch und Eingemachtes zählen erst, wenn sie im Lager liegen.
 
 **Ältere Spielstände** · Ein Spielstand aus einer älteren Version erhält beim Laden eine Eröffnungsbilanz zum Morgen dieses Tages. Vorräte stehen darin zum Listenpreis, Gebäude zum Kaufpreis abzüglich der Abschreibung für ihr Alter. Die Zeit davor kann die Betriebsrechnung nicht nachrechnen.
 

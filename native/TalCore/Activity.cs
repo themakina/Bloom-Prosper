@@ -548,7 +548,9 @@ public sealed partial class Valley
         }
         if(a.Jobs.Count==0){
             if(a.Id<2)return;
-            a.Rest=Math.Max(0,a.Rest-dt);if(a.Rest>0)return;
+            // Rest uses its share of the frame, only the remainder goes to the next visit (BP-024.06).
+            if(a.Rest>dt){a.Rest-=dt;return;}
+            dt-=a.Rest;a.Rest=0;
             PlanVisit(a);
             if(a.Jobs.Count==0)return;
         }

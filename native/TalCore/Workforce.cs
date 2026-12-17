@@ -156,6 +156,12 @@ public sealed partial class Valley
             $"Mira kommt fest am {DayList(days)}. Der Hof bucht sie an diesen Tagen morgens für je {Euro.Show(ShiftCost)}, wenn die Kasse reicht. "+
             $"Erster fester Tag: {(next==F.Day?"heute":next==F.Day+1?"morgen":$"Tag {next}")} ({WeekdayNames[Weekday(next)]}).");
     }
+    // What a standing day will cost, decided exactly as StepMira decides it: 0 for any other day,
+    // for today only while its morning is still open and Mira is not booked yet.
+    public decimal MiraDue(int day){
+        if(day<F.Day||(MiraDays&1<<Weekday(day))==0)return 0;
+        return day>F.Day||S.Staff!.MiraDay<F.Day&&!Shift?ShiftCost:0;
+    }
     // The next day with a standing booking still to come, 0 without one.
     public int NextMiraDay=>MiraDays==0?0:Enumerable.Range(F.Day,8).FirstOrDefault(d=>(MiraDays&1<<Weekday(d))!=0&&(d>F.Day||S.Staff!.MiraDay<F.Day));
     void StepMira(){

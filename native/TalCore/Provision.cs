@@ -49,7 +49,7 @@ public sealed class CollectOrder
 public sealed class RetailLedger
 {
     public Dictionary<string,RetailStock> Shelves=[];
-    public HashSet<string> Stars=[];
+    [JsonConverter(typeof(SortedNames))]public HashSet<string> Stars=[];
     public List<BasketLine> List=[];
     public CollectOrder? Order;
     public int Since;
