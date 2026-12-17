@@ -186,6 +186,9 @@
 103 042 032 066 091|Kerntest|native/TalTests|ChainTests
 091 103 042 066|Client|native/Tal|ChainWindow
 091 103 042 066|Clienttest|native/Tal|ChainChecks
+103 042 032 066 091|Kern|native/TalCore|WetSpell
+103 042 032 066 091|Kerntest|native/TalTests|WetTests
+091 103 042 066|Clienttest|native/Tal|WetChecks
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow
 070|Client|native/Tal|RecipeWindow

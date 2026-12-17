@@ -43,7 +43,7 @@ public sealed class DryLedger
     [JsonIgnore] public int Gap=>Rule==0?0:Shortage;
     [JsonIgnore] public int Limit=>Cap[Rule];
     // Tiefster Stand, auf den ein leer ausgegangener Haushalt das Vertrauen senkt.
-    [JsonIgnore] public int Grudge=>Resentment[Rule];
+    public static int GrudgeOf(int rule)=>Resentment[rule];
     [JsonIgnore] public decimal Rate=>Rates[Stage];
     public int ExtraEvaporation(int root)=>Rule==0?0:root<=1?Stage*Evaporation[Rule]:(Stage*Evaporation[Rule]+1)/2;
     public (int Missing,int Grade) Toll(int thirst)=>Rule switch{
@@ -96,7 +96,8 @@ public sealed partial class Valley
     public int Groundwater=>S.Dry?.Table??100;
     public int WellYield=>DryRule==0?100:S.Dry?.Yield??100;
     public int WellAtDawn=>S.Dry?.Well??DryLedger.Quota;
-    public int RegionalShortage=>S.Dry?.Gap??0;
+    // Fehlendes Angebot im Tal in Prozent: die Lücken aus Trockenheit und Dauerregen zusammen.
+    public int RegionalShortage=>Math.Min(DryLedger.MaxShortage,DryGap+WetGap);
     // Ab dieser Lücke zählt eine Übergabe an einen Haushalt als Lieferung in der Knappheit.
     public bool TightSupply=>RegionalShortage>=DryLedger.Tight;
     public bool DryAftermath=>S.Dry is {Rule:>0} d&&d.Stage==0&&(d.Yield<100||d.Gap>0);
@@ -106,14 +107,15 @@ public sealed partial class Valley
     public (decimal Need,decimal Supply) WaterBalance=>
         (F.Tiles.Where(t=>t.Crop!="").Sum(t=>(decimal)S.Water.Need(t)),S.Water.Well+S.Water.Can+S.Water.Reserve);
 
+    const string RuleBound="Schließe zuerst den laufenden Verkauf ab. Die Regel beeinflusst die Zusage.";
+    // A live route must still reprice to its signed manifest after a reload.
+    bool DryRuleBound=>Selling&&S.Dry is {} active&&(active.Shortage>0||
+        Trip is {Target:Village,Returning:false}&&active.Trust.Any(t=>t!=0));
     public Result SetDryRule(int level)
     {
         if(level is <0 or >3)return No("Unbekannte Regelstufe.");
         if(level==DryRule)return Yes("Trockenperioden · "+DryRuleNames[level]);
-        // A live route must still reprice to its signed manifest after a reload.
-        if(Selling&&S.Dry is {} active&&(active.Shortage>0||
-            Trip is {Target:Village,Returning:false}&&active.Trust.Any(t=>t!=0)))
-            return No("Schließe zuerst den laufenden Verkauf ab. Die Regel beeinflusst die Zusage.");
+        if(DryRuleBound)return No(RuleBound);
         var d=S.Dry??=new();
         if(d.Table<100)d.SupplyRule??=d.Rule;
         d.Rule=level;
@@ -131,7 +133,8 @@ public sealed partial class Valley
         if(Atlas.Profiles.TryGetValue(good,out var plant))return plant.Root<=1?150:plant.Root==2?100:50;
         return Content.Recipe(good)&&Content.Goods.TryGetValue(good,out var jar)?DrySensitivity(jar.Input)/2:0;
     }
-    public int Scarcity(string good)=>RegionalShortage is var gap&&gap>0?gap*DrySensitivity(good)/100:0;
+    // Preisaufschlag einer Ware in Prozent. Jede Ursache wirkt auf die Waren, die ihr zuerst fehlen.
+    public int Scarcity(string good)=>Math.Min(DryLedger.MaxShortage*3/2,DryGap*DrySensitivity(good)/100+WetGap*WetSensitivity(good)/100);
     bool ScarceDemand=>RegionalShortage>=DryLedger.Scarce;
 
     bool Outdoors(Tile t)=>By(t.Id)?.Kind=="bed";
@@ -140,14 +143,10 @@ public sealed partial class Valley
     bool DryStress(Tile t)=>S.Dry is {Rule:>0,Stage:>0}&&!t.Ready&&Outdoors(t);
     public (int Missing,int Grade) DryToll(Tile t)=>History(t) is {Thirst:>0} r&&S.Dry is {Rule:>0} d?d.Toll(StressNights(t,r.Thirst)):(0,0);
     // Tatsächlich fehlende Stück: Das letzte Stück einer Ernte bleibt immer erhalten.
-    public int DryLoss(Tile t){
-        if(t.Crop==""||DryToll(t).Missing==0||History(t) is not {} r)return 0;
-        int other=Nature.Damage>0?r.Missing:0;
-        return Game.ProjectedYield(t,other-BredYield(t,r))-Game.HarvestUnits(t);
-    }
+    public int DryLoss(Tile t)=>TollLoss(t,0,DryToll(t).Missing);
 
     public int Trust(int id)=>id is >=2 and <=5?S.Dry?.Trust[id-2]??0:0;
-    public int TrustBonus(int id)=>DryRule>0?Trust(id):0;
+    public int TrustBonus(int id)=>ChainRules?Trust(id):0;
     public static string TrustName(int trust)=>trust switch{
         <=-5=>"verstimmt",<0=>"abgekühlt",<3=>"neutral",<7=>"verbunden",_=>"eng verbunden"};
     public int StandCeiling(int buyer,string good)=>StandPricing.AgreementCap(Favorite(buyer,good))+LoyaltyBound(buyer)+SealBound(good);
@@ -158,13 +157,13 @@ public sealed partial class Valley
     {
         if(id is <2 or >5)return "";
         var d=S.Dry;
-        if(d==null||d.Rule==0||d.Gap<DryLedger.Tight)return "ausgeglichen";
+        if(d==null||!ChainRules||!TightSupply)return "ausgeglichen";
         if(d.Served[id-2]>0)return d.Graded[id-2]<0?"versorgt, aber unzufrieden mit der Güte":d.Graded[id-2]>0?"begeistert von deiner Ware":"dankbar für deine Lieferung";
-        return Pantry(id)>0?"angespannt, hat noch Vorrat":d.Trust[id-2]>d.Grudge?(d.Trust[id-2]>0?"enttäuscht, wartet auf deine Ware":"verärgert, wartet auf Ware"):"sucht Ware";
+        return Pantry(id)>0?"angespannt, hat noch Vorrat":d.Trust[id-2]>Grudge?(d.Trust[id-2]>0?"enttäuscht, wartet auf deine Ware":"verärgert, wartet auf Ware"):"sucht Ware";
     }
     void NoteServed(int id,int units,int grade)
     {
-        if(id is <2 or >5||units<=0||DryRule==0)return;
+        if(id is <2 or >5||units<=0||!ChainRules)return;
         var d=S.Dry??=new();
         d.Served[id-2]=Math.Min(DryLedger.Counter,d.Served[id-2]+units);
         d.Graded[id-2]=Math.Clamp(d.Graded[id-2]+units*(grade-1),-d.Served[id-2],d.Served[id-2]);
@@ -218,12 +217,16 @@ public sealed partial class Valley
         int now=d.Stage;
         d.Shortage=d.Rule>0&&now>=2?Math.Min(Math.Max(d.Limit,d.Shortage),d.Shortage+d.Rule*now):Math.Max(0,d.Shortage-3);
         if(d.Shortage>d.Limit)d.Shortage=Math.Max(d.Limit,d.Shortage-3);
+        WetDawn(report);
+        // Das Vertrauen folgt der gesamten Lücke im Tal, gleich ob Trockenheit oder Nässe sie verursacht.
+        bool active=ChainRules,tight=TightSupply;
+        int grudge=Grudge;
         for(int i=0;i<4;i++){
             int trust=d.Trust[i];
-            if(d.Rule>0&&d.Shortage>=DryLedger.Tight){
+            if(active&&tight){
                 if(d.Served[i]>0)trust+=1+Math.Sign(d.Graded[i]);
-                else if(trust>d.Grudge&&Pantry(i+2)==0)trust--;
-            }else if(d.Rule>0&&trust!=0&&F.Day%5==0)trust-=Math.Sign(trust);
+                else if(trust>grudge&&Pantry(i+2)==0)trust--;
+            }else if(active&&trust!=0&&F.Day%5==0)trust-=Math.Sign(trust);
             d.Trust[i]=Math.Clamp(trust,-DryLedger.TrustLimit,DryLedger.TrustLimit);
             d.Served[i]=d.Graded[i]=0;
         }
@@ -300,13 +303,13 @@ public sealed partial class Valley
         };
     }
 
-    public IReadOnlyList<CausalChain> Chains()=>[DroughtChain()];
+    public IReadOnlyList<CausalChain> Chains()=>[DroughtChain(),WetChain()];
 
     // Die zwölf Glieder in der Reihenfolge ihrer Wirkung. Alle Werte stammen aus dem laufenden Spielstand.
     public CausalChain DroughtChain()
     {
         var d=S.Dry;
-        int rule=DryRule,stage=DryStage,days=DryDays,gap=RegionalShortage;
+        int rule=DryRule,stage=DryStage,days=DryDays,gap=DryGap;
         bool on=rule>0;
         var beds=F.Tiles.Where(t=>t.Crop!=""&&Outdoors(t)).ToList();
         var growing=beds.Where(t=>!t.Ready).ToList();
@@ -380,24 +383,9 @@ public sealed partial class Valley
             ScarceDemand?"Jeder Haushalt nimmt zurzeit ein Stück mehr pro Tag ab.":"Wer jetzt liefern kann, füllt eine Lücke, die andere Höfe hinterlassen.",
             "buyers",$"{100-gap} %"));
 
-        var prices=Content.Goods.Keys.Where(k=>Produce(k)&&Scarcity(k)>0).OrderByDescending(Scarcity)
-            .ThenByDescending(k=>F.Stock(k,0)+F.Stock(k,1)+F.Stock(k,2)).ThenBy(k=>k,StringComparer.Ordinal).Take(3).ToList();
-        int top=prices.Count==0?0:Scarcity(prices[0]);
-        links.Add(new("price","Steigende Marktpreise",
-            prices.Count==0?"Kein Aufschlag":string.Join(" · ",prices.Select(k=>$"{Content.Goods[k].Name} +{Scarcity(k)} %")),
-            top==0?0:top<10?1:top<25?2:3,
-            on?"Der Tagespreis steigt mit der Lücke im Tal. Flachwurzler wie Salat, Radieschen oder Erdbeeren reagieren am stärksten, Tiefwurzler am schwächsten. Eingekochtes folgt seiner Zutat zur Hälfte.":off,
-            "Der Aufschlag gilt an Markt, Hofstand und Haustür. Er sinkt nach dem Regen täglich. Lagerware lässt sich jetzt besser verkaufen als später.",
-            "market",$"+{top} %"));
-
-        var people=Buyers.Select(a=>(a.Name,a.Id,Mood:Mood(a.Id))).ToList();
-        int served=d==null?0:d.Served.Count(n=>n>0),waiting=people.Count(p=>p.Mood.Contains("wartet",StringComparison.Ordinal)||p.Mood.StartsWith("sucht",StringComparison.Ordinal));
-        links.Add(new("mood","Veränderte Kundenzufriedenheit",
-            !on||gap<DryLedger.Tight?"Haushalte ausgeglichen":$"{served} {(served==1?"Haushalt":"Haushalte")} heute beliefert · {waiting} {(waiting==1?"wartet":"warten")} auf Ware",
-            !on||gap<DryLedger.Tight?0:waiting>=3?3:waiting>0?2:1,
-            on?"Ist die Ware im Tal knapp, merken sich die Haushalte, wer sie beliefert. Jeder Tag mit Lieferung bringt einen Punkt Vertrauen, beste Güte einen zweiten. Ware geringer Güte bringt keinen."+(rule>=2?" Wer leer ausgeht und keinen Vorrat mehr hat, verliert Vertrauen.":""):off,
-            string.Join(" · ",people.Select(p=>$"{p.Name} {p.Mood}")),
-            "buyers",!on||gap<DryLedger.Tight?"ausgeglichen":waiting==1?"1 wartet":waiting>1?$"{waiting} warten":$"{served} beliefert"));
+        links.Add(PriceLink(on,off,"Der Tagespreis steigt mit der Lücke im Tal. Flachwurzler wie Salat, Radieschen oder Erdbeeren reagieren am stärksten, Tiefwurzler am schwächsten. Eingekochtes folgt seiner Zutat zur Hälfte.",
+            "Der Aufschlag gilt an Markt, Hofstand und Haustür. Er sinkt nach dem Regen täglich. Lagerware lässt sich jetzt besser verkaufen als später."));
+        links.Add(MoodLink(off));
 
         links.Add(new("profit","Veränderte Rentabilität",
             result.Count==0?(DryHistory.Count>0?$"Letzte Trockenzeit · {Euro.Show(DryHistory[0].During,true)} je Tag, davor {Euro.Show(DryHistory[0].Before,true)}":"Noch kein Vergleich"):
@@ -407,20 +395,49 @@ public sealed partial class Valley
             "Unter Einnahmen und Ausgaben findest du die Buchung „Wasserlieferung“ neben den Verkaufserlösen.",
             "history",result.Count>0?Euro.Show(result.During,true):DryHistory.Count>0?Euro.Show(DryHistory[0].During,true):"kein Vergleich"));
 
-        int best=people.Count==0?0:people.Max(p=>Trust(p.Id)),worst=people.Count==0?0:people.Min(p=>Trust(p.Id));
-        links.Add(new("relations","Veränderte Geschäftsbeziehungen",
-            on?string.Join(" · ",people.Select(p=>$"{p.Name} {TrustName(Trust(p.Id))}{(TrustBonus(p.Id)!=0?$" {TrustBonus(p.Id):+0;-0} %":"")}{Patronage(p.Id)}")):
-                string.Join(" · ",people.Where(p=>Patronage(p.Id)!="").Select(p=>p.Name+" "+Patronage(p.Id)[2..]).Prepend("Vertrauen ohne Wirkung")),
-            !on?0:worst<=-5?3:worst<0?2:best>=3?1:0,
-            (on?"Vertrauen verändert, wie viel ein Haushalt am Hofstand und an der Haustür zu zahlen bereit ist, um bis zu 10 % nach oben oder unten. Ohne neue Knappheit klingt es alle fünf Tage um einen Punkt ab.":off)+
-                " Die Treue der Stammkunden aus der Hofchronik kommt hinzu.",
-            "Beliefere in der nächsten Knappheit zuerst die Haushalte, die dir wichtig sind. Wer dir vertraut, bietet auch danach mehr.",
-            "buyers",!on?"ohne Wirkung":best==0&&worst==0?"neutral":worst==best?$"{best:+0;-0} %":$"{worst:+0;-0} bis {best:+0;-0} %"));
+        links.Add(RelationsLink(off));
 
         string state=!on?"Regel aus · Verlauf ohne Folgen":stage>0?$"{DryStageName(stage)} · Tag {days}":DryAftermath?"Erholung nach der Trockenheit":"Normale Witterung";
         string summary=!on?off:stage==0&&!DryAftermath?
             "Zurzeit wirkt keine Trockenheit. Die Kette beginnt nach vier Tagen ohne Niederschlag.":
             DryHeadline()+".";
         return new("drought","Trockenheit",state,summary,on?stage:0,links);
+    }
+
+    // Preise, Stimmung und Beziehungen gehören zu jeder Kette, weil die Knappheit im Tal eine Größe ist.
+    ChainLink PriceLink(bool on,string off,string cause,string advice)
+    {
+        var prices=Content.Goods.Keys.Where(k=>Produce(k)&&Scarcity(k)>0).OrderByDescending(Scarcity)
+            .ThenByDescending(k=>F.Stock(k,0)+F.Stock(k,1)+F.Stock(k,2)).ThenBy(k=>k,StringComparer.Ordinal).Take(3).ToList();
+        int top=prices.Count==0?0:Scarcity(prices[0]);
+        return new("price","Steigende Marktpreise",
+            prices.Count==0?"Kein Aufschlag":string.Join(" · ",prices.Select(k=>$"{Content.Goods[k].Name} +{Scarcity(k)} %")),
+            top==0?0:top<10?1:top<25?2:3,on?cause:off,advice,"market",$"+{top} %");
+    }
+    ChainLink MoodLink(string off)
+    {
+        bool on=ChainRules,tight=TightSupply;
+        var people=Buyers.Select(a=>(a.Name,a.Id,Mood:Mood(a.Id))).ToList();
+        int served=S.Dry==null?0:S.Dry.Served.Count(n=>n>0),waiting=people.Count(p=>p.Mood.Contains("wartet",StringComparison.Ordinal)||p.Mood.StartsWith("sucht",StringComparison.Ordinal));
+        return new("mood","Veränderte Kundenzufriedenheit",
+            !on||!tight?"Haushalte ausgeglichen":$"{served} {(served==1?"Haushalt":"Haushalte")} heute beliefert · {waiting} {(waiting==1?"wartet":"warten")} auf Ware",
+            !on||!tight?0:waiting>=3?3:waiting>0?2:1,
+            on?"Ist die Ware im Tal knapp, merken sich die Haushalte, wer sie beliefert. Jeder Tag mit Lieferung bringt einen Punkt Vertrauen, beste Güte einen zweiten. Ware geringer Güte bringt keinen."+(Grudge<0?" Wer leer ausgeht und keinen Vorrat mehr hat, verliert Vertrauen.":""):off,
+            string.Join(" · ",people.Select(p=>$"{p.Name} {p.Mood}")),
+            "buyers",!on||!tight?"ausgeglichen":waiting==1?"1 wartet":waiting>1?$"{waiting} warten":$"{served} beliefert");
+    }
+    ChainLink RelationsLink(string off)
+    {
+        bool on=ChainRules;
+        var people=Buyers.Select(a=>(a.Name,a.Id)).ToList();
+        int best=people.Count==0?0:people.Max(p=>Trust(p.Id)),worst=people.Count==0?0:people.Min(p=>Trust(p.Id));
+        return new("relations","Veränderte Geschäftsbeziehungen",
+            on?string.Join(" · ",people.Select(p=>$"{p.Name} {TrustName(Trust(p.Id))}{(TrustBonus(p.Id)!=0?$" {TrustBonus(p.Id):+0;-0} %":"")}{Patronage(p.Id)}")):
+                string.Join(" · ",people.Where(p=>Patronage(p.Id)!="").Select(p=>p.Name+" "+Patronage(p.Id)[2..]).Prepend("Vertrauen ohne Wirkung")),
+            !on?0:worst<=-5?3:worst<0?2:best>=3?1:0,
+            (on?"Vertrauen verändert, wie viel ein Haushalt am Hofstand und an der Haustür zu zahlen bereit ist, um bis zu 10 % nach oben oder unten. Ohne neue Knappheit klingt es alle fünf Tage um einen Punkt ab.":off)+
+                " Die Treue der Stammkunden aus der Hofchronik kommt hinzu.",
+            "Beliefere in der nächsten Knappheit zuerst die Haushalte, die dir wichtig sind. Wer dir vertraut, bietet auch danach mehr.",
+            "buyers",!on?"ohne Wirkung":best==0&&worst==0?"neutral":worst==best?$"{best:+0;-0} %":$"{worst:+0;-0} bis {best:+0;-0} %");
     }
 }

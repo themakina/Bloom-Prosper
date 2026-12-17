@@ -198,9 +198,12 @@ public partial class Hud
         Button(Left,607,95,43,"Hofbuch",()=>App.Open("ledger"));
         NoticeButton(Left+102,607,145,43,F.World.Open==null?"Dorfhandel":$"Anfrage   ·   {Euro.Show(F.World.Open.Reward)}",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
         Button(Left+254,607,93,43,"Handel",()=>App.Open("shop"));
-        int dry=V.DryStage;
-        NoticeButton(Left,655,Span,37,dry>0?"Wirkungskette   ·   "+Valley.DryStageName(dry):V.DryAftermath?"Wirkungskette   ·   Erholung":"Wirkungskette Trockenheit",
-            ()=>OpenChain(),dry>0,size:16,control:"Wirkungskette",advice:"Zeigt, wie Trockenheit auf Wasser, Ernte, Markt und Kundschaft wirkt.");
+        // Die Schaltfläche nennt die Lage, die auch die erste Zeile des Talboten nennt.
+        bool wet=V.LeadingChain=="wet";
+        int stage=wet?V.WetStage:V.DryStage;
+        NoticeButton(Left,655,Span,37,stage>0?"Wirkungskette   ·   "+(wet?Valley.WetStageName(stage):Valley.DryStageName(stage)):
+            V.DryAftermath||V.WetAftermath?"Wirkungskette   ·   Erholung":"Wirkungsketten im Tal",
+            ()=>OpenChain(),stage>0,size:16,control:"Wirkungskette",advice:"Zeigt, wie Trockenheit und Dauerregen auf Wasser, Ernte, Markt und Kundschaft wirken.");
     }
     void Inbox(){
         Side($"{App.News.Count(n=>!n.Read)} ungelesen   ·   letzte 80 Einträge","Meldungen",581);
