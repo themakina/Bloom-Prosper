@@ -46,11 +46,11 @@ public static class ShowBook
     // Most products that can count for the distinction of sealed products at one time.
     public const int SealLimit=12;
     public static readonly IReadOnlyList<ShowClass> Classes=[
-        new("wurzel","Wurzeln und Knollen",["radish","carrot","beet","kohlrabi"]),
-        new("blatt","Blattgemüse",["lettuce","chard","spinach","kale"]),
-        new("frucht","Fruchtgemüse und Hülsen",["tomato","pumpkin","zucchini","pea","bean"]),
-        new("kraut","Kräuter und Blüten",["lavender","sunflower","basil","chive"]),
-        new("obst","Obst und Beeren",["apple","berry"]),
+        new("wurzel","Wurzeln und Knollen",["radish","carrot","beet","kohlrabi","potato","celery","fennel","onion","garlic"]),
+        new("blatt","Blattgemüse",["lettuce","chard","spinach","kale","lambslettuce","broccoli"]),
+        new("frucht","Fruchtgemüse und Hülsen",["tomato","pumpkin","zucchini","pea","bean","cucumber","broadbean"]),
+        new("kraut","Kräuter und Blüten",["lavender","sunflower","basil","chive","parsley","mint"]),
+        new("obst","Obst und Beeren",["apple","berry","watermelon"]),
         new("tier","Stall und Teich",["egg","carp","tench"]),
         new("glas","Eingemachtes",Valley.Content.Goods.Keys.Where(Valley.Content.Recipe).ToArray())
     ];

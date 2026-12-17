@@ -1295,23 +1295,23 @@ public static partial class Architecture
                     Turn(Y*.062f,stem,.009f,.006f,red?new Color("ad3e51"):light,Coat.Lime,6);
                     Leaf(stem,stem+Y*.05f+X*(.019f*n),.026f,green);
                 }
-            }else if(crop is "bean" or "pea" or "zucchini"){
-                bool squash=crop=="zucchini";
+            }else if(crop is "bean" or "pea" or "zucchini" or "cucumber" or "broadbean"){
+                bool squash=crop is "zucchini" or "cucumber";
                 for(int j=0;j<(squash?2:8);j++){
                     float r=squash?.054f:crop=="bean"?.013f:.021f;
                     var m=new Vector3(squash?(j-.5f)*.1f:Rand(-.09f,.09f),squash?0:j*.012f-.044f,0);
                     var end=m+new Vector3(.011f,.027f,-.104f);
-                    var col=Vary(squash?new Color("426331"):crop=="bean"?green:light);
+                    var col=Vary(squash?new Color(crop=="cucumber"?"4d7d3b":"426331"):crop is "bean" or "broadbean"?green:light);
                     Turn(m+new Vector3(-.021f,0,.101f),m,r*.67f,r,col,Coat.Lime,9);
                     Turn(m,end,r,r*.49f,col,Coat.Lime,9);
                     Turn(end,end-Y*.014f-X*.022f,r*.5f,.008f,green,Coat.Lime,6);
                 }
-            }else if(crop is "kale" or "chard" or "spinach" or "basil" or "chive"){
+            }else if(crop is "kale" or "chard" or "spinach" or "basil" or "chive" or "lambslettuce" or "parsley" or "mint" or "broccoli"){
                 bool thin=crop=="chive";
                 for(int j=0;j<(thin?27:13);j++){
                     var stem=new Vector3(Rand(-.045f,.045f),.012f,Rand(-.025f,.033f));
                     var tip=new Vector3(Rand(-.114f,.114f),Rand(.108f,.172f),Rand(-.093f,.093f));
-                    var col=Vary(crop=="kale"?new Color("346346"):green);
+                    var col=Vary(crop is "kale" or "broccoli"?new Color("346346"):green);
                     Turn(-Y*.111f+stem*.48f,stem,thin?.004f:.009f,.005f,crop=="chard"?new Color("d76246"):light,Coat.Lime,5);
                     if(thin)Turn(stem,tip,.004f,.002f,col,Coat.Lime,5);else Leaf(stem,tip,crop=="basil"?.023f:.044f,col);
                 }
