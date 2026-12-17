@@ -656,12 +656,20 @@
       "supplement": [
         "Hitzewelle-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "51ed6cafab56312557df275b53714fb6c88a49416ff505f56c3e21ac9a5d2ccc",
+      "results": "291c1e25c7e89459f0afb5bb51b6c9c2f3605039921f95b765674130a9a2ab29",
+      "supplement": [
+        "Erntereife-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "51ed6cafab56312557df275b53714fb6c88a49416ff505f56c3e21ac9a5d2ccc",
-  "results": "291c1e25c7e89459f0afb5bb51b6c9c2f3605039921f95b765674130a9a2ab29",
+  "code": "207143722955d1d0a7e9a6fd961b109925a50f9761f0785a87bec118644bd2d6",
+  "results": "7a2b002ee4793a60bb4373ab4d9cc92d30702f3d59e1f44ca8ba8e90d9075467",
   "supplement": [
-    "Erntereife-Linux.txt"
+    "Vertragsregel-Linux.txt"
   ]
 }
