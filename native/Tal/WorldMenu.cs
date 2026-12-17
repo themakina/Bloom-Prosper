@@ -290,8 +290,10 @@ public partial class Hud
         string progress=job!=null?(a.Next!=null?"auf dem Weg":a.Work>0?"in Arbeit":"vorbereitet")+(a.Jobs.Count>1?$"   ·   danach {a.Jobs.Count-1} weitere":""):
             w.Auto?"Übernimmt offene Hofarbeiten selbst":"Selbstständige Arbeit ist ausgeschaltet";
         int held=a.Jobs.Count(j=>Valley.StaffTools.Contains(j.Tool));
+        // Own orders that the staff could take over, counted like the hand-over: an order already begun stays.
+        int offer=V.Player.Jobs.Skip(V.Player.Work>0?1:0).Count(j=>Valley.StaffTools.Contains(j.Tool));
         const float width=MenuWidth;
-        float h=156+44+44+(job!=null?44:0)+8;
+        float h=156+44+44+(offer>0?44:0)+(job!=null?44:0)+8;
         BeginPopup(width,h);
         Card(0,0,width,h,Milk);
         Sign("people",30,30,30,Mint);
@@ -314,6 +316,12 @@ public partial class Hud
         Button(18+half,y,half,38,"Aufgaben",()=>OpenStaff(1,key),size:16,control:"Person Aufgaben",
             advice:"Offene Hofarbeiten, wer sie übernehmen kann und was sie kosten.");
         y+=44;
+        if(offer>0){
+            Button(12,y,width-24,38,offer==1?"Meinen Auftrag übergeben":$"Meine {offer} Aufträge übergeben",()=>App.Act(V.HandOver(key),true),
+                blocked:F.Minutes>=w.Until?$"Die Schicht von {first} endet gerade.":null,size:16,control:"Person übergeben",
+                advice:$"Passende Aufträge aus deinem Arbeitsplan wechseln unverändert zu {first}. Die Gießkanne wechselt nur für alle Gießaufträge zusammen.");
+            y+=44;
+        }
         if(job!=null)
             CancelButton(12,y,width-24,38,held>0?$"{held} {(held==1?"Auftrag":"Aufträge")} stoppen":"Aufträge stoppen",()=>{App.Act(V.StopStaff(key),true);App.Open("");},
                 blocked:held>0?null:$"Keine offenen Aufträge. {first} lagert nur noch die Ernte ein.",size:16,control:"Person Stopp",
