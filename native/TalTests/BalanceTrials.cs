@@ -11,7 +11,7 @@ using System.Text.Json;
 internal static class BalanceTrials
 {
     public sealed record Pace(uint Seed,int FirstSale,decimal Week1,decimal Week2,decimal Season1,decimal Season2,
-        int Upgrade,int Beds,int Harvests,int Sold,int Lost,int Stalled,decimal Minimum,decimal End,int WorkMinutes,int LatestEnd,int WeatherLost,int Parcels=0,decimal LandSpent=0,int AllLand=0,int Units=0,long Neighbours=0,int Revised=0);
+        int Upgrade,int Beds,int Harvests,int Sold,int Lost,int Stalled,decimal Minimum,decimal End,int WorkMinutes,int LatestEnd,int WeatherLost,int Parcels=0,decimal LandSpent=0,int AllLand=0,int Units=0,long Neighbours=0,int Revised=0,int GoalsDone=0,int AllGoals=0,int Idle=0,decimal Unspent=0);
 
     // World decisions in the mode "Täglich automatisch" (Bloom Economy, World, Dynamics). world 1: the core decides
     // every morning, as without a model. world 2: a stand-in for a local model that picks against the player wherever
@@ -26,16 +26,29 @@ internal static class BalanceTrials
         }
     }
     static readonly string[] WorldModules=["economy","world","dynamics"];
+    // Goals of a growing farm (BP-094.08): the basket, one of each farm building with a use, and every parcel for sale.
+    static readonly string[] GoalKinds=["stand","shed","pump","glass","coop","kitchen","pond"];
 
     // expand: the player also buys the cheapest adjacent parcel whenever 40 € stay in the till afterwards.
     // careless: the player waters only every second day and never weeds or feeds the beds.
-    public static Pace Play(uint seed,int days=56,int maxBeds=8,Action<Valley>? setup=null,bool expand=false,bool careless=false,int world=0){
+    public static Pace Play(uint seed,int days=56,int maxBeds=8,Action<Valley>? setup=null,bool expand=false,bool careless=false,int world=0,bool grow=false){
+        expand|=grow;
         var v=Valley.Create(seed);
         setup?.Invoke(v);
         if(world>0)foreach(var module in WorldModules)Require(v.ConfigureMind(module,new(Assistance.Autonomous)).Ok,"KI-Einstellung "+module);
         var service=world==2?new MindService(new Spite(v)):null;
         var device=new ModelEndpoint(true);var load=new MachineLoad(.11,4096,512,.1);
         int revised=0;
+        var built=new HashSet<string>();
+        int goalsDone=0,allGoals=0,idle=0,boughtThisSeason=0;
+        int OpenGoals()=>(v.F.Up["bag"]==0?1:0)+GoalKinds.Count(k=>!built.Contains(k))+v.S.Land.Count(p=>p.Owner==-1);
+        bool Place(string kind){
+            for(int i=0;i<3600;i++){
+                var c=new Cell(i%60-30,i/60-30);
+                if(v.CheckSite(new Site(0,kind,c,0,0)).Ok&&v.Build(kind,c).Ok)return true;
+            }
+            return false;
+        }
         var beds=new List<Cell>();var ids=new List<int>();
         int work=0;
         void Require(bool ok,string what){if(!ok)throw new InvalidOperationException($"Balance · Start {seed} · Tag {v.F.Day} · {what}");}
@@ -113,6 +126,14 @@ internal static class BalanceTrials
                 landSpent+=before-v.F.Money;parcels++;
                 if(!v.S.Land.Any(p=>p.Owner==-1))allLand=day;
             }
+            if(grow&&v.F.Day==day){
+                if(v.F.Up["bag"]==0&&v.F.Money>=Valley.BasketCost+40&&v.Upgrade().Ok){goalsDone++;boughtThisSeason++;}
+                foreach(var kind in GoalKinds){
+                    if(built.Contains(kind)||v.F.Money<Spec.All[kind].Price+40)continue;
+                    if(Place(kind)){built.Add(kind);goalsDone++;boughtThisSeason++;}
+                }
+                if(allGoals==0&&OpenGoals()==0)allGoals=day;
+            }
             if(v.F.Day!=day)continue;
             // Clock time the plain player is done with the day (7:00 = 420 minutes).
             used.Add((int)Math.Round(v.F.Minutes));
@@ -130,11 +151,13 @@ internal static class BalanceTrials
             if(day==14)w2=v.F.Money;
             if(day==14)s1=v.F.Money;
             if(day==28)s2=v.F.Money;
+            // A season without a purchase and without an open goal left is a season without a goal.
+            if(grow&&day%14==0){if(boughtThisSeason==0&&OpenGoals()==0)idle++;boughtThisSeason=0;}
         }
         var order=used.OrderBy(x=>x).ToArray();
         return new(seed,firstSale,w1,w2,s1,s2,upgrade,beds.Count,harvests,sold,v.S.Flow?.Lost??0,stalled,minimum,v.F.Money,
             order.Length==0?0:order[order.Length/2]-420,order.Length==0?0:order[^1],weather,parcels,landSpent,allLand,
-            v.Diary.Picks.Values.Sum(x=>x.Units),v.Neighbours.Sum(f=>f.Units),revised);
+            v.Diary.Picks.Values.Sum(x=>x.Units),v.Neighbours.Sum(f=>f.Units),revised,goalsDone+parcels,allGoals,idle,v.F.Money);
     }
 
     // Variants change only the starting state of the probe, never the game rules.
@@ -149,17 +172,19 @@ internal static class BalanceTrials
     ];
     public static void Run(int worlds,int days){
         foreach(var (name,setup,expand,careless,world) in Variants)Run(worlds,days,name,setup,expand,careless,world);
+        Run(worlds,days,"Wachstum",null,true,false,0,true);
     }
-    static void Run(int worlds,int days,string variant,Action<Valley>? setup,bool expand,bool careless,int world){
+    static void Run(int worlds,int days,string variant,Action<Valley>? setup,bool expand,bool careless,int world,bool grow=false){
         var all=new List<Pace>();
         for(int s=0;s<worlds;s++){
             uint seed=unchecked(263u+2654435761u*(uint)s);
-            var p=Play(seed,days,8,setup,expand,careless,world);all.Add(p);
+            var p=Play(seed,days,8,setup,expand,careless,world,grow);all.Add(p);
         }
         static string Clock(int m)=>$"{m/60}:{m%60:00}";
         static decimal Median(IEnumerable<decimal> xs){var a=xs.OrderBy(x=>x).ToArray();return a.Length==0?0:a[a.Length/2];}
         Console.WriteLine($"BALANCE {variant} · {worlds} Welten · {days} Tage · erster Verkauf Tag {Median(all.Select(p=>(decimal)p.FirstSale))} · Woche 1 {Median(all.Select(p=>p.Week1))} € · Tag 28 {Median(all.Select(p=>p.Season2))} € · Ende {Median(all.Select(p=>p.End))} € · erster Ausbau bezahlbar Tag {Median(all.Select(p=>(decimal)p.Upgrade))} · tiefster Stand {Median(all.Select(p=>p.Minimum))} € · Ernten {Median(all.Select(p=>(decimal)p.Harvests))} mit {Median(all.Select(p=>(decimal)p.Units))} Stück · Tag 14 {Median(all.Select(p=>p.Week2))} € · Arbeitszeit je Tag {Median(all.Select(p=>(decimal)p.WorkMinutes))} min · spätester Feierabend {Clock((int)Median(all.Select(p=>(decimal)p.LatestEnd)))} Uhr · Wetterverlust {Median(all.Select(p=>(decimal)p.WeatherLost))} Stück (höchstens {all.Max(p=>p.WeatherLost)}) · Beete {Median(all.Select(p=>(decimal)p.Beds))} · Leerlauf {Median(all.Select(p=>(decimal)p.Stalled))}"+
             (world>0?$" · Nachbarlieferungen {Median(all.Select(p=>(decimal)p.Neighbours))} Stück · Modell änderte {Median(all.Select(p=>(decimal)p.Revised))} Entscheidungen":"")+
+            (grow?$" · Ziele erreicht {Median(all.Select(p=>(decimal)p.GoalsDone))} · alle Ziele Tag {Median(all.Select(p=>(decimal)(p.AllGoals==0?days+1:p.AllGoals)))} · Jahreszeiten ohne Ziel {Median(all.Select(p=>(decimal)p.Idle))} von {days/14} · Kasse ohne Verwendung {Median(all.Select(p=>p.Unspent))} €":"")+
             (expand?$" · Parzellen {Median(all.Select(p=>(decimal)p.Parcels))} für {Median(all.Select(p=>p.LandSpent))} € · alle gekauft Tag {Median(all.Select(p=>(decimal)(p.AllLand==0?days+1:p.AllLand)))}":""));
     }
 }
