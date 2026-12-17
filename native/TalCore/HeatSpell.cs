@@ -9,6 +9,8 @@ public sealed class HeatLedger
     // Ab Hot Grad am Hof ist ein Tag ohne Regen und Schnee heiß. Ab Wave heißen Tagen in Folge herrscht eine
     // Hitzewelle, ab Strong Tagen oder ab Fierce Grad eine starke.
     public const int Hot=27,Wave=3,Strong=5,Fierce=30,Count=99,Ceiling=60;
+    // An einem heißen Tag braucht jede Kühlzelle je Grad über CoolBase CoolStep Prozent mehr Strom.
+    public const int CoolBase=25,CoolStep=5;
     // Heiße Tage in Folge bis zum Tag Last, wärmster Tag dieser Folge in Grad, Hitzewellen seit Spielbeginn.
     public int Days,Last,Warmest,Waves;
 
@@ -23,6 +25,9 @@ public sealed partial class Valley
     // Lufttemperatur des Tages am Hof in ganzen Grad, wie sie Pflanzen und Frostnacht lesen.
     public int HeatToday=>(int)Math.Floor(ClimateAt(Home).Temperature);
     public bool HotToday=>F.Weather is not ("rain" or "snow")&&HeatToday>=HeatLedger.Hot;
+    // Zuschlag auf den Strombedarf der Kühlzellen in Prozent. Vorschau, Vergleich und die Abrechnung um Mitternacht
+    // lesen denselben Wert aus Wetter und Temperatur des Tages, im Spielstand steht nichts.
+    public int HeatCoolingShare=>HotToday?HeatLedger.CoolStep*(HeatToday-HeatLedger.CoolBase):0;
     public int HeatWaves=>S.Heat?.Waves??0;
     // Heiße Tage in Folge bis heute. Der heutige zählt mit, wenn er heiß ist, ein kühler Tag beendet die Folge.
     public int HeatRun
@@ -91,6 +96,11 @@ public sealed partial class Valley
         var (need,supply)=WaterBalance;
         int marked=growing.Count(x=>History(x.Bed)?.Days.Any(o=>o.Causes.HasFlag(Injury.Heat))==true);
         int Share(int count,int all)=>count==0?0:count*2<all?1:count<all?2:3;
+        // Kühlung: dieselbe Nachtprognose wie im Kühlraum, mit dem Zuschlag der Hitze.
+        var plan=CoolingPlan();
+        int share=HeatCoolingShare,cooled=plan.Count(q=>q.Enabled),stopped=plan.Count(q=>!q.Enabled&&q.Eligible>0&&Cold(q.Site)!.Mode!=0);
+        decimal grid=plan.Where(q=>q.Enabled).Sum(q=>q.Grid),bill=plan.Where(q=>q.Enabled).Sum(q=>q.Cost);
+        bool roof=plan.Any(q=>Cold(q.Site)!.Solar);
         var links=new List<ChainLink>{
             new("heat","Heiße Tage",
                 $"Heute {today} °C am Hof · "+(run==0?"kein heißer Tag":run==1?"1 heißer Tag":$"{run} heiße Tage in Folge"),
@@ -131,6 +141,16 @@ public sealed partial class Valley
                 "Hitzelast zählt in den Pflanzenstress und bremst die Erholung der Kultur. Der Pflanzenverlauf zeigt die letzten zwölf Tage.",
                 marked>0?"Öffne den Verlauf des Beets mit den meisten Hitzetagen und prüfe Schatten und Wasser.":"Bisher trägt keine wachsende Kultur Hitzetage.",
                 "nature",marked==1?"1 Beet":$"{marked} Beete"),
+            new("cooling","Mehr Kühlstrom",
+                plan.Count==0?"Keine Kühlzelle am Hof":
+                    (share>0?$"Kühlung heute +{share} % Strom":"Kühlung ohne Hitzezuschlag")+$" · aus dem Netz {Measures.Show(grid,Unit.KilowattHour)} für {Euro.Show(bill)}",
+                cooled==0&&stopped==0?0:stopped>0&&share>0?3:share>=20?2:share>0?1:0,
+                $"Je wärmer die Luft, desto mehr Strom braucht eine Kühlzelle. An heißen Tagen kommen je Grad über {HeatLedger.CoolBase} °C {HeatLedger.CoolStep} % dazu, abgerechnet um Mitternacht.",
+                plan.Count==0?"Eine Kühlzelle im Schuppen hält Ernte länger frisch. Bei Hitze braucht sie mehr Strom.":
+                    stopped>0?"Limit oder Kasse stoppen heute Nacht eine Kühlung. Hebe das Tageslimit an, sonst verliert die Ware ihren Zeitgewinn.":
+                    roof?"Das Solardach deckt an sonnigen Tagen einen Teil des Mehrbedarfs. Prüfe das Tageslimit im Kühlraum.":
+                    "Ein Solardach senkt den Netzbedarf an sonnigen, heißen Tagen. Prüfe das Tageslimit im Kühlraum.",
+                "cold",share>0?$"+{share} %":"–"),
         };
         string state=stage>0?HeatHeadline():summer?$"Sommer · {today} °C am Hof, unter der Hitzegrenze":"Keine Hitze außerhalb des Sommers";
         string summary=stage>0?HeatHeadline()+".":

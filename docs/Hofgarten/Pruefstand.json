@@ -667,17 +667,41 @@
     },
     {
       "platform": "Linux",
-      "code": "29124fc5cbacb1e2fde050add20d092d525633e2963b7d22f4228250d3aec967",
-      "results": "45e33ecdd786d770a406edd341f68a57ce8f9c1c2e020d4c96b0cb1fbe015edd",
+      "code": "0600c95589b000c15152ed57a676848f2fe1c09856dcfae1e117199c2624e95e",
+      "results": "02ebcc6ba4417956ab0c5c8988c671ca612c99644ebf00569f869c3a4176ae7e",
       "supplement": [
-        "Integritaet-Linux.txt"
+        "Kuehlstrom-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "aff8371f239d9c1e2a64e824d1f967d70a0650620a64d0c2f2c6eaa33fa952fa",
+      "results": "807377b7d6c894096fe046bba3d5084262e492af0f0c90683e45e7d11c7fd793",
+      "supplement": [
+        "Vertragsregel-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "23f060f39df3c5cbcca73d74a432451b6548374cea0e132a7fbbd7f234e127b1",
+      "results": "d5d42d85b3bad48bc4ea4a4f32e2cc5e2ba121a80d69d456f77d02eb08edfcef",
+      "supplement": [
+        "Tageslaenge-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "8a41eb5683feb076a47ac6fd29f43b19d71f58e09e8f4389dcb52e7d0e2a066e",
+      "results": "7fa8abf3bef1ca11401768d43c92019669dc507e31f0abdaeeeffecb5a2a88da",
+      "supplement": [
+        "Obstbaeume-Linux.txt"
       ]
     }
   ],
   "platform": "Linux",
-  "code": "27b75b84b9b1a713e6e5a42186a9e66addc4f9e0153cfb87e2c22884110624fe",
-  "results": "49410c6397e12e6e7c817a049dcd2b667ffeb111c08522b4dca4b09699b5b7d2",
+  "code": "d13d1bb24a481a4a7adf039460090e7dda3c0449b763e3f9def701d61d3e3811",
+  "results": "3a0c4fe0b5a2c3d8b98a9b3885bf4bf37ca6ee364f23eec70d8318a55c22542b",
   "supplement": [
-    "Preiswege-Linux.txt"
+    "Landpreis-Linux.txt"
   ]
 }

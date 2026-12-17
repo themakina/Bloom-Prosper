@@ -50,7 +50,7 @@ public static class ShowBook
         new("blatt","Blattgemüse",["lettuce","chard","spinach","kale","lambslettuce","broccoli"]),
         new("frucht","Fruchtgemüse und Hülsen",["tomato","pumpkin","zucchini","pea","bean","cucumber","broadbean"]),
         new("kraut","Kräuter und Blüten",["lavender","sunflower","basil","chive","parsley","mint"]),
-        new("obst","Obst und Beeren",["apple","berry","watermelon"]),
+        new("obst","Obst und Beeren",["apple","berry","watermelon","quince","plum","apricot","peach","pomegranate"]),
         new("tier","Stall und Teich",["egg","carp","tench"]),
         new("glas","Eingemachtes",Valley.Content.Goods.Keys.Where(Valley.Content.Recipe).ToArray())
     ];
@@ -65,7 +65,7 @@ public static class ShowBook
     public static ShowScore Score(ShowEntry e)=>new(e.Grade,e.Fresh,e.Season,e.Cultivar!=null||e.Line!=0);
     // The same products as in the stock: only apples and what is cooked from them carry a variety.
     static bool Named(string item,string cultivar)=>Valley.Library.Varieties.ContainsKey(cultivar)&&
-        (item=="apple"||Valley.Library.Recipes.ContainsKey(item));
+        (Valley.TreeFruitKey(item)||Valley.Library.Recipes.ContainsKey(item));
     // A farm variety counts from the day it was named, for the crop it was bred from.
     static bool Bred(State s,ShowEntry e)=>e.Line>0&&e.Cultivar==null&&
         s.Diary?.Bank?.Lines.Find(l=>l.Id==e.Line) is {Founder:false,Name:not null} line&&line.Crop==e.Item&&line.NamedOn<=e.Day;

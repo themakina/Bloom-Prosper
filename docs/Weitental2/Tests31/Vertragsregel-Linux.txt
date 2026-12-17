@@ -1,11 +1,11 @@
 Bloom & Prosper 1.0.0.0 · 17.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode 27b75b84b9b1a713e6e5a42186a9e66addc4f9e0153cfb87e2c22884110624fe
+Spielcode aff8371f239d9c1e2a64e824d1f967d70a0650620a64d0c2f2c6eaa33fa952fa
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll
 dotnet build native/Tal -m:1 -v:q
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-hilfeziele
-Messprobe Preiswege (BP-066.07): dieselbe Ware auf Markt, Haustür, Aufträgen und Verträgen, Abweichungen gezählt; die gemeinsame Preisrechnung ist offen. Windows-Spieltest und persönliche Abnahme stehen aus.
+Betriebsregeln: Auslöser für fehlende Vertragsware vor der Lieferung aus dem Liefervertrag, Verlauf fasst einen vollen Tag ohne Verlust heutiger Einträge (BP-079.01). Offen: Zuständigkeit, Mengenlimit, Priorität, Abbruch, Handlungen für Saatvorrat, Lager, Kasse und Vertrag, Windows, persönliche Abnahme.
     4 Warning(s)
     0 Error(s)
 OK Automatik · Regenstation und Gewächshaus, Prognose, Neuladen, 5 l echte Abgabe, Wiederholung wartet auf neue Abgabe
@@ -79,7 +79,7 @@ OK GARTENCENTER · 182 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saa
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
 OK Gartenroute · vier Beete · 62.04 m / 96.10 min → 29.66 m / 52.90 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.08 ms
+OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.04 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen
 OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde
@@ -118,7 +118,7 @@ OK PFLEGEPLAN · 3 Wege · 15.7 m · 9.60 l · drei Beete, Aufträge, Laden und 
 OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
 OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 2 ms · 8 Einträge je Vorauswahl
 OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 7 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 112 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 77 ms · 8 Einträge je Vorauswahl
 OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM mit benannter Grenze, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
 OK TAGESNACHFRAGE · Erdbeere · Gebote 89.00 → 94.22 € · Standgrenze, Verkauf nach Laden, eine Modellrevision im laufenden Tag, Rückfall, Abschaltung und 2 defekte Zustände
 OK NACHBARBETRIEBE · 12 Lieferungen in 24 Tagen · Hof Lindenau · Möhre 19.90 → 17.99 € · Wetter und Anfragen unverändert, Laden, Ankündigung, Modellrevision, höchstens ein Ruhetag je Lieferung, Ruhe und 4 defekte Zustände
@@ -181,7 +181,6 @@ OK Tageswege · Regen, Heimkehr, Fenster, Nacht, Laden unterwegs, Marktübergabe
 OK Altpreis · Original 0.2.0.8 mit 32,00 € und Verkaufsweg, Eingang 11,00 € genau einmal
 OK Preisstaffel · 5 % und 10 %, Teilmengen, 0,05 €, 0,99 €, 3,50 €, 12,75 €, sechs Übergaben, 34,78 €
 OK Haushalte · 31 Abschlüsse, Arbeitstage, lokale Anteile und Budgetgrenze · sieben Maßeinheiten
-OK Preiswege · 50 Waren, drei Güten, 4 Abnehmer · Markt und Haustür aus demselben Stückpreis, Aufschlüsselungen auf den Cent, nichts gebucht · Aufträge und Verträge: Güte in 106 von 600 Fällen erst nach dem Runden, bis 0,01 €, Vertragsmenge in 133 von 200 Fällen einmal statt je Stück gerundet, bis 0,04 €
 OK Übertrag · 23:59 zugesagt, 3,50 € nach Mitternacht, alter Abschluss und offene Kasse, Folgetag separat gebucht
 OK Centpreise · Eingabe, Vorschau, 3,50 € am Hof, Mitternacht, Gegenkonto, Hofbuch und Neustart
 OK KASSENWECHSEL · Hofstand und Haustür geben Kassenplatz und Packung sofort frei, ungültiges Angebot bleibt folgenlos, nach Laden nur ein Umsatz
@@ -204,7 +203,7 @@ OK SPÄTFROST NÄCHTE · 4 Startwerte, 3 Jahre, 12 Frühlinge · 22 Frostnächte
 OK SPÄTFROST BEETE · erster Frühling ohne Folgen und ohne Vlies · zweiter Frühling 4 Kulturen mit Grenzen 0/0/-1/-4 °C · 3 Beetnächte mit Frost (0/2/1/0), 2 Tage mit Warnung je Beet · Vlies für 3,00 € auf tomato hält 4 Grad · Güte eine Stufe tiefer, ein Stück weniger ab zwei Nächten, 1 davon über Dauerschaden und Mindesternte hinaus · Vorschau gleich Vergleichshof abzüglich Frostverlust · Vlies am Frühlingsende abgenommen · alter Stand lädt
 OK SPÄTFROST BLÜTEN · 2 Nächte mit Spätfrost auf einem blühfähigen Apfelbaum im zweiten Frühling · erster Sommeransatz 3 statt 4 Äpfel, ohne Regel voll · Stand mit gemindertem Ansatz lädt
 OK SPÄTFROST MARKT · Regel Mittel im zweiten Frühling · 1 Nacht mit Spätfrost, Lücke bis 12 %, danach täglich 2 Punkte weniger · Aufschlag Tomate, Möhre, Salat im Verhältnis 3:2:1 · Warnung am Morgen in der Hofpost und im Talboten · zwölf Glieder · Aus zählt nur mit
-OK HITZE · 36 heiße Tage, 3 Hitzewellen, davon 1 starke, längste Folge 6 Tage, bis 30 °C am Hof, Hofpost am ersten Tag jeder Stufe (3 Meldungen), ohne andere Lage vorn im Talboten (an 6 Tagen); Kette liest nur vorhandene Werte
+OK HITZE · 36 heiße Tage, 3 Hitzewellen, davon 1 starke, längste Folge 6 Tage, bis 30 °C am Hof, Hofpost am ersten Tag jeder Stufe (3 Meldungen), ohne andere Lage vorn im Talboten (an 6 Tagen); Kühlzelle bei 27 °C mit 10 % mehr Strom (1,03 kWh statt 0,94 kWh), so gebucht; Kette liest nur vorhandene Werte
 OK STARKREGEN · 4 Gewittergüsse nach heißen Tagen, davon 2 mit Hagel, jeder am Vortag angekündigt, bis 29 °C davor, längste Hitzefolge davor 2 Tage, Hofpost an jedem Vortag, Talbote an 3 Tagen vorn · Hagel am Tag 18 (Startwert 1): Salat eine Güteklasse tiefer, bei Durst nur einmal gezählt, unter Regel Aus ohne Einbuße · Beet in einer Mulde von 30 cm auf Sand staut Wasser ab Dauerregen statt erst bei Land unter, mit Drainage gar nicht (Startwert 1) · Hagelnetz über 1 von 2 Salatbeeten für 6,00 € (Startwert 1): Hagel trifft nur das offene Beet; Nässe und Fäulnis liest die Kette nur
 OK Konkurrenz · N, P, K, Kompost, Bodenregel, Unkrautdruck und tatsächliche Erntemenge
 OK Gartenvergleich · 6 Anbaufolgen je Variante, reguläre Kasse, Saat zum Wiederbeschaffungswert
@@ -291,9 +290,9 @@ OK Saisonmusik · 8 Stücke, 774 Melodienoten, Tonart, Takte und Akkordtöne gep
 OK Klangerzeugung · 33 Klänge, 10 nahtlose Schleifen, gleiche Wiedergabe, Spitzenpegel und Tonlagen
 OK Hörmodell · Morgenchor, Jahreszeiten, Regen, Regentonne, Windschatten, Nacht, Schnee, Abstand zum Wasser, Hahn und Stimmen ohne Eingriff in den Hof
 OK BETRIEBSÜBERSICHT · 9 Zeilen von Kasse bis Wetter · 54 Blicke über 3 Tage · Werte aus Kassenprognose, Wasserbilanz, Lager, Aufträgen, Lieferungen und Wirkungsketten · Aufträge in Arbeit, wartend und blockiert mit Beet und Grund · Auslastung des Personals · Nächte bis zur ersten Reife, 2 heruntergezählt und eine trockene Nacht ohne Wachstum · ohne Änderung am Spielstand · nach dem Laden gleich
-OK BETRIEBSREGELN · 7 Regeln · 7 Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse und Ausfall · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · Vorschlag bestätigt und verworfen · selbst geliefert bis zum Kostenlimit · nichts doppelt · Ausfall gemeldet, als Vertretung vorgeschlagen und bestätigt, selbst gebucht bis zum Kostenlimit, nichts doppelt
+OK BETRIEBSREGELN · 7 Regeln · 7 Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall und Vertrag · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · Vorschlag bestätigt und verworfen · selbst geliefert bis zum Kostenlimit · nichts doppelt · Ausfall gemeldet, als Vertretung vorgeschlagen und bestätigt, selbst gebucht bis zum Kostenlimit, nichts doppelt · fehlende Vertragsware zwei Tage vor der Lieferung gemeldet, ohne Buchung, mit genug Ware still · voller Tag im Verlauf ohne Verlust heutiger Einträge
 OK URSACHEN · 9 Beete auf 3 Höfen · 72 Proben über 8 Tage · Güte und erwartete Ernte gleich der Rechnung des Kerns · 30 mit Verlust · Einflüsse: Mindesternte, Niedrigste Güte, Pflanzdichte, Pflegerückstand, Staunässe, Trockenstress · Übersicht nennt die erwarteten Stück und führt zu Ernte mit Verlust, Ursachen mit Verlust
-OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · 2500 Schritte · 966 ausgeführt · 8 Personalaufträge und Übergaben · 6 Verträge, Regelvorschläge und Policen · 819 abgelehnt ohne Nebenwirkung · 105 Speicherstände geladen und weitergespielt · 412 Auskünfte zum nächsten Schritt ohne Nebenwirkung, 111 davon auf dem laufenden Hof · 247 Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · KI aus, Modellausfall und Modell je 8 Tage · 43 Rückfragen, 22 geändert, 0 bestätigt, 21 nach Kernregel · 8 Verkäufe · 24 Speicherstände · gleiches Wetter · Engpass Baustoffhandel Tag 50 bis 53 bei Dürre · 50 Wasserlieferungen mit 2117 l je einmal gebucht · Vorbestellung zum Morgen danach einmal bezahlt · Regal einmal aufgefüllt · 54 Speicherstände · Großhof 7 Tage mit 8 Beeten, 8 Anlagen und 3 Angestellten · 13 Schichten je einmal bezahlt · 32 Aufträge ohne doppelte Arbeit · 7 Speicherstände im Dienst weitergespielt · bis 11 KB · 10 Altspielstände geladen und je 100 Schritte weitergespielt · 265 ausgeführt · 112 Tagesabschlüsse · 50 Speicherstände · 2 Hinweise P3
+OK LOGIKPRÜFUNG · 4 Zufallshöfe, einer mit Personal im Dienst · 2000 Schritte · 746 ausgeführt · 8 Personalaufträge und Übergaben · 682 abgelehnt ohne Nebenwirkung · 84 Speicherstände geladen und weitergespielt · 368 Auskünfte zum nächsten Schritt ohne Nebenwirkung, 105 davon auf dem laufenden Hof · 193 Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · KI aus, Modellausfall und Modell je 8 Tage · 43 Rückfragen, 22 geändert, 0 bestätigt, 21 nach Kernregel · 8 Verkäufe · 24 Speicherstände · gleiches Wetter · Engpass Baustoffhandel Tag 50 bis 53 bei Dürre · 50 Wasserlieferungen mit 2117 l je einmal gebucht · Vorbestellung zum Morgen danach einmal bezahlt · Regal einmal aufgefüllt · 54 Speicherstände · Großhof 7 Tage mit 8 Beeten, 8 Anlagen und 3 Angestellten · 13 Schichten je einmal bezahlt · 32 Aufträge ohne doppelte Arbeit · 7 Speicherstände im Dienst weitergespielt · bis 11 KB · 10 Altspielstände geladen und je 100 Schritte weitergespielt · 265 ausgeführt · 112 Tagesabschlüsse · 50 Speicherstände · 2 Hinweise P3
     4 Warning(s)
     0 Error(s)
 Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
@@ -410,7 +409,7 @@ OK BETRIEBSAUFGABE IM SPIEL · Schalter erst neben der Sanierung und anfangs aus
 OK WARTUNG IM SPIEL · Schalter im Kühlraum, frische Zelle ohne Wartung, Wartung 2,63 € und Reparatur 10,50 € je einmal gebucht, Regelprüfung der Bedienflächen, Speichern und Laden
 OK LIEFERVERTRAG IM SPIEL · Bedingungen und Machbarkeit im Dorfhandel, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden
 OK BETRIEBSÜBERSICHT IM HOFBUCH · 9 Zeilen · 9 Ziele erreicht · 3 Sprünge zum Beet · Sprung zur fehlenden Person · Lesen ohne Wirkung · 73 Bedienflächen geprüft
-OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · 209 Bedienflächen geprüft
+OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · 239 Bedienflächen geprüft
 OK URSACHEN IM HOFBUCH · leere Seite · 2 Beete mit Güte und erwarteter Ernte wie im Kern · Beet gewählt · Pflanzenverlauf des Beets · Rückweg zur Übersicht · erwartete Ernten der Übersicht führen hierher · 27 Bedienflächen geprüft
 OK WELTMENÜ · Flächen 1600 × 900, 2150 × 900, 1600 × 1280 · 21 Objektarten, 46 Handgriffe, davon 11 gesperrt mit Grund · drei Bildlagen, große Schrift, kleines HUD · Rechtsklick, Erklärung, Trinken in 27.3 min
 OK WELTMARKE · Menükarte und Navigation decken die Marke ab, mit Werkzeug bleibt sie ein Schild · 6 Äpfel über die Marke am Baum gepflückt · Lager 0 → 6
@@ -446,7 +445,7 @@ OK WERKZEUGANGABEN · Saat für 1 von 3 Beeten mit Preis der Fehlmenge · Gieße
 OK KAUFDIALOG · Liste → Bezahlen 10,50 € · eine Haupthandlung je Zustand · Kosten, Sperre und Ausweg am Auslöser · Abbruch ohne Buchung · kein Doppelkauf · Abholung im Hinweis „Handel“
 OK RUHIGE MENÜS · Spielmenü 8 Zeilen in zwei Gruppen, eine Haupthandlung, zwei Umschalter · Hof durchsuchen, Regenstation und Lichtautomatik nur an ihrem Ort · Hofbuch 10 Seiten in drei Gruppen ohne Platte · Hinweisband als ein Streifen · Rückweg als Verweis in der Kopfzeile
 OK RUHIGE FENSTER · Handel mit 3 Platten, 9 Saatgutzeilen, Lieferungen als Verweis, Geschenk und Korb nach dem Kauf als Zeile · Rückweg aus dem Fachmarkt und Wege der Hofübersicht als Verweise · Talbote mit dem Vorschlag des Hofrats als einziger Platte und vier Verweisen · Dorfmarkt mit 3 Platten, 4× Folgen und Zentrieren ohne Platte, Wasserbuch und Wasserlieferung als Verweise · Bild und Leistung 0 Rücksetzer bei 0 geänderten Werten · Hofatlas 7 Einträge als Zeilen · Wirkungskette 12 Glieder als Karten
-OK SCHALTFLÄCHEN FORMAT · 1280 × 720, 1920 × 1080, 2560 × 1080 · je 3 Skalierungen · 29175 Ziele · 42 Ansichten · Meldung in 784 Fensteransichten frei, 487 davon neben das Fenster gerückt · Kürzel in zwei Zeilen abgesetzt: Kontexthilfe · keine Kürzung, Überlagerung oder zweite Haupthandlung
+OK SCHALTFLÄCHEN FORMAT · 1280 × 720, 1920 × 1080, 2560 × 1080 · je 3 Skalierungen · 29184 Ziele · 42 Ansichten · Meldung in 784 Fensteransichten frei, 487 davon neben das Fenster gerückt · Kürzel in zwei Zeilen abgesetzt: Kontexthilfe · keine Kürzung, Überlagerung oder zweite Haupthandlung
 OK SONNENBOGEN · 9600 Zeiten, vier Jahreszeiten, fünf Kalenderlängen und Übergang am Jahresende
 OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung
 OK PH-MODELLE · sieben Modelle, 13 Teile, Maßstab, drei Karten pro Modell, 363 Farne
