@@ -40,9 +40,9 @@ public static class DownpourTests
                 bool logged=v.F.Tiles.Any(t=>v.Waterlogged(t)),hailAhead=v.HailAhead;
                 Check(v.DownpourStage==(storm?(hail||logged?3:2):ahead?(hailAhead?2:1):0)&&(!hailAhead||ahead),$"Tag {day} · Stufe {v.DownpourStage}");
                 // Die Hofpost des Morgens warnt genau einmal vor Guss oder Hagel. Ohne andere Lage führt der Guss im Talboten.
-                var notes=v.Notices.Where(n=>n.Path=="chain"&&n.Day==v.F.Day&&(n.Text.StartsWith("Gewitter angesagt · ",StringComparison.Ordinal)||
+                var notes=v.Notices.Where(n=>n.Path=="chain_downpour"&&n.Day==v.F.Day&&(n.Text.StartsWith("Gewitter angesagt · ",StringComparison.Ordinal)||
                     n.Text.StartsWith("Hagel angesagt · ",StringComparison.Ordinal))).ToList();
-                Check(day==1||notes.Count==(ahead&&v.WetRule>0?1:0)&&notes.All(n=>n.Kind==(hailAhead?BulletinKind.Warning:BulletinKind.Supply)&&
+                Check(day==1||notes.Count==(ahead&&v.WetRule>0?1:0)&&notes.All(n=>n.Kind==(hailAhead?BulletinKind.Warning:BulletinKind.Supply)&&Valley.NoticeChain(n.Path)=="downpour"&&
                     n.Text.StartsWith(v.DownpourStageName+" · Heute "+v.HeatToday+" °C am Hof, morgen ",StringComparison.Ordinal)),
                     $"Tag {day} · Hofpost {string.Join(" / ",notes.Select(n=>n.Text))}");
                 posted+=notes.Count;
