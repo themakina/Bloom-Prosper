@@ -268,14 +268,14 @@ neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.FaceChecks()	161	–	BP-105 BP-141
 neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.FaceChecks().Seek()	299	–	BP-105 BP-141 BP-142	Fachvergleich offen
 neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.FaceChecks().Look(int)	350	–	BP-105 BP-141 BP-142	Fachvergleich offen
 neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.FaceChecks().Pages()	358	–	BP-105 BP-141 BP-142	Fachvergleich offen
-neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.Told(string)	455	–	BP-105 BP-141 BP-142	Fachvergleich offen
-neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.ToolBriefChecks()	460	–	BP-105 BP-141 BP-142	Fachvergleich offen
-neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.ToolBriefChecks().Fill(int)	521	–	BP-105 BP-141 BP-142	Fachvergleich offen
-neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.CalmMenuChecks()	577	–	BP-105 BP-141 BP-142	Fachvergleich offen
-neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.CalmMenuChecks().Plate(FaceInfo)	579	–	BP-105 BP-141 BP-142	Fachvergleich offen
-neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.RequestedFormat()	612	–	BP-105 BP-141 BP-142	Fachvergleich offen
-neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.UseFormat(Vector2I)	619	–	BP-105 BP-141 BP-142	Fachvergleich offen
-neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.FaceSummary()	627	–	BP-105 BP-141 BP-142	Fachvergleich offen
+neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.Told(string)	459	–	BP-105 BP-141 BP-142	Fachvergleich offen
+neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.ToolBriefChecks()	464	–	BP-105 BP-141 BP-142	Fachvergleich offen
+neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.ToolBriefChecks().Fill(int)	525	–	BP-105 BP-141 BP-142	Fachvergleich offen
+neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.CalmMenuChecks()	581	–	BP-105 BP-141 BP-142	Fachvergleich offen
+neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.CalmMenuChecks().Plate(FaceInfo)	583	–	BP-105 BP-141 BP-142	Fachvergleich offen
+neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.RequestedFormat()	616	–	BP-105 BP-141 BP-142	Fachvergleich offen
+neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.UseFormat(Vector2I)	623	–	BP-105 BP-141 BP-142	Fachvergleich offen
+neu	–	–	native/Tal/FaceChecks.cs	Tal.Main.FaceSummary()	631	–	BP-105 BP-141 BP-142	Fachvergleich offen
 neu	–	–	native/Tal/Faces.cs	Tal.FaceInfo.ctor(Rect2,string,FaceRole,FaceMode,int,int,Color,Color,Color)	33	–	BP-105 BP-130 BP-131 BP-133 BP-142	Fachvergleich offen
 neu	–	–	native/Tal/Faces.cs	Tal.ActionBrief.ctor(string ?,string ?,string ?,string ?,string ?,string ?)	36	–	BP-105 BP-130 BP-131 BP-133 BP-142	Fachvergleich offen
 neu	–	–	native/Tal/Faces.cs	Tal.ActionBrief.Empty	38	–	BP-105 BP-130 BP-131 BP-133 BP-142	Fachvergleich offen
@@ -880,29 +880,31 @@ geändert	native/Tal/SpecimenPage.cs	Tal.Hud.SpecimenPage(Site,Tile)	native/Tal/
 neu	–	–	native/Tal/StaffChecks.cs	Tal.Main.StaffChecks()	10	–	BP-025 BP-024 BP-136	Fachvergleich offen
 neu	–	–	native/Tal/StaffChecks.cs	Tal.Main.StaffChecks().Tab(string,int)	15	–	BP-025 BP-024 BP-136	Fachvergleich offen
 neu	–	–	native/Tal/StaffChecks.cs	Tal.Main.StaffChecks().Until(Func < bool >,string)	18	–	BP-025 BP-024 BP-136	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffView	13	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.ResetStaff()	22	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.OpenStaff(int,string)	23	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.FirstName(Worker)	30	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.CrewPlate(string)	31	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.CrewPlateTip(Worker)	32	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.FieldShort(string)	34	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.Hours(int)	35	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffShort(string)	36	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffCellText(StaffTask,StaffQuote,Worker)	39	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffCell(string,string,int)	42	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffPager(int,int,int,Action < int >)	49	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffStrip(float)	57	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.CrewMark(Worker)	78	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.DismissPrompt(Worker)	96	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffWindow()	108	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffWindow().Row(int,string,string)	123	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffTeam(List < Worker >)	159	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffTeam(List < Worker >).Stepper(int,string,string,Action,Action,string ?,string ?,string)	225	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffTasks(List < Worker >,IReadOnlyList < StaffTask >)	335	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffApplicants(List < Worker >)	381	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffPayroll(List < Worker >)	428	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffPayroll(List < Worker >).Tile(int,string,string,string)	435	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffView	16	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.ResetStaff()	25	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.OpenStaff(int,string)	26	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.FirstName(Worker)	33	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.CrewPlate(string)	34	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.CrewPlateTip(Worker)	35	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.FieldShort(string)	37	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.Hours(int)	38	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffShort(string)	39	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffCellText(StaffTask,StaffQuote,Worker)	42	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffCell(string,string,int)	45	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffPager(int,int,int,Action < int >)	52	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffStrip(float)	60	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.CrewMark(Worker)	81	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.DismissPrompt(Worker)	99	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffWindow()	111	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffWindow().Row(int,string,string)	126	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffTeam(List < Worker >)	162	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffTeam(List < Worker >).Stepper(int,string,string,Action,Action,string ?,string ?,string)	234	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.TeamDuties(Worker,string)	292	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.TeamGrowth(Worker,string,Applicant)	320	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffTasks(List < Worker >,IReadOnlyList < StaffTask >)	347	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffApplicants(List < Worker >)	393	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffPayroll(List < Worker >)	440	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffPayroll(List < Worker >).Tile(int,string,string,string)	447	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
 geändert	native/Tal/StandBids.cs	Tal.Hud.CompareOffers(Site)	native/Tal/StandBids.cs	Tal.Hud.CompareOffers(Site)	30	–	BP-065 BP-067	Fachvergleich offen
 neu	–	–	native/Tal/StartChecks.cs	Tal.Hud.TipFor(string)	8	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/StartChecks.cs	Tal.Hud.Locked(string)	9	–	BP-136 BP-137	Fachvergleich offen
