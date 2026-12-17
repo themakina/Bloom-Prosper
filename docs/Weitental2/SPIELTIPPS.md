@@ -5,7 +5,7 @@
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen](#was-tun-bei-starkregen-nach-heißen-tagen) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -318,11 +318,13 @@ So kommst du gut durch die Hitze:
 - **Feuchte Lagen wählen.** Senken und die Nähe zum Teich trocknen langsamer aus. Mehr dazu unter [Wo trocknet der Boden zuerst?](#wo-trocknet-der-boden-zuerst)
 - **Gewächshaus im Blick behalten.** Unter Glas ist es mehrere Grad wärmer als draußen. Das Feld **Hitzelast der Kulturen** nennt die Beete unter Glas eigens.
 
-## Was tun bei Starkregen nach heißen Tagen?
+## Was tun bei Starkregen und Hagel?
 
 **In Entwicklung auf main.** Regnet es direkt nach einem heißen Tag ab 27 °C am Hof, entlädt sich die Wärme in einem **Gewitterguss**. Weil die Wettervorhersage für morgen feststeht, kündigt das Spiel den Guss schon am Vortag an: Die Kette zeigt dann **Gewitter angesagt**. Am Tag des Gusses nennt das Tagesbuch die Hitze davor und die Beete, die im Wasser stehen.
 
-Öffne **Hofbuch → Wirkungskette** und wähle oben **Starkregen**. Sechs Felder zeigen, was der Guss bewirkt:
+Hat die Hitze davor 28 °C erreicht, fällt mit dem Guss **Hagel**. Auch ihn kündigt die Kette am Vortag an: Sie zeigt dann **Hagel angesagt**. Hagel trifft jedes bepflanzte Freilandbeet, unter Glas schützt das Dach. Das Tagesbuch nennt die getroffenen Beete.
+
+Öffne **Hofbuch → Wirkungskette** und wähle oben **Starkregen**. Acht Felder zeigen, was Guss und Hagel bewirken:
 
 1. **Gewitterguss** · Ob heute ein Guss fällt oder für morgen einer angesagt ist und wie heiß es davor war.
 2. **Gesättigter Boden** · Wie viele Freilandbeete gesättigt sind und was in der Regentonne steht.
@@ -330,14 +332,19 @@ So kommst du gut durch die Hitze:
 4. **Wasser in den Beeten** · Beete, in denen jetzt das Wasser steht. Das hängt von Boden, Verdichtung, Kultur und Drainage des Beets ab.
 5. **Drainage als Schutz** · Gefährdete Beete ohne Drainage. Unten im Fenster kannst du die Drainage prüfen und legen.
 6. **Fäulnisnächte** · Beete, deren Kultur eine Nacht im Wasser stand.
+7. **Hagelschlag** · Ob heute Hagel fällt oder für morgen angesagt ist und wie viele bepflanzte Freilandbeete ohne Dach stehen.
+8. **Hagelschaden an der Ernte** · Beete mit Hagelschaden und wie viele Stück er kostet.
 
 Die Kette rechnet keinen eigenen Schaden. Nässe, Staunässe und Fäulnis kommen aus der Kette Dauerregen, und ein Guss zählt dort einmal wie jeder Regentag. Nach heißen Tagen ist der Boden meist trocken, dann reicht ein einzelner Guss nicht für Staunässe. Gefährlich wird er, wenn schon nasse Tage herrschen.
 
-So kommst du gut durch den Guss:
+Hagel hinterlässt dagegen einen eigenen Schaden. Ein getroffenes Beet trägt ihn bis zur Ernte dieser Runde. Verderbliche Kulturen wie Salat, Erdbeere oder Tomate verlieren schon bei der Regel **Dauerregen** auf Leicht eine Güteklasse, ab Mittel auch Stück. Haltbarere Kulturen verlieren ab Mittel eine Güteklasse und bei Stark ein Stück. Hat dieselbe Ernte schon durch Trockenheit, Fäulnis oder Frost verloren, zählt nur der stärkere Verlust. Die Ernteversicherung erstattet Hagel nicht.
+
+So kommst du gut durch Guss und Hagel:
 
 - **Am Vortag handeln.** Steht **Gewitter angesagt** in der Kette, gieße nur noch, was bis morgen reichen muss. Steigt die Nässe mit dem Guss auf nasse Tage, ernte reife Freilandbeete vorher.
 - **Drainage für schwere Böden.** Beete auf Ton, verdichtete Beete und verderbliche Kulturen stauen das Wasser zuerst. Mehr dazu unter [Was tun, wenn es tagelang regnet?](#was-tun-wenn-es-tagelang-regnet)
 - **Nasse Beete nicht betreten.** Tritte verdichten den nassen Boden.
+- **Vor dem Hagel ernten.** Steht **Hagel angesagt**, ernte reife Freilandbeete noch am selben Tag. Was unter Glas wächst, trifft der Hagel nicht.
 
 ## Obstwiese und Einkochküche
 
@@ -548,6 +555,8 @@ Bei einer Umlagerung braucht der Schuppen eine Kühlzelle. Unter **Handel → Li
 
 Öffne **Handel → Lieferungen → Kühltechnik** und wähle einen Schuppen mit Kühlzelle. Über **Stufen vergleichen** siehst du, wie viele Stücke mit jeder Einstellung einen weiteren Tag gewinnen. „Davon heute fällig“ zählt die Stücke, die ohne diesen Zeitgewinn heute ablaufen würden. Mit **Bedarf einsetzen** testest du die heute nötigen Netzstromkosten als Tageslimit. Achte auf die anderen Schuppen. Sie teilen sich das Geld in der Hofkasse.
 
+**Verschleiß und Wartung** · In Entwicklung auf main. Im selben Fenster schaltest du die freiwillige Regel **Verschleiß und Wartung** ein. Sie ist anfangs aus. Mit ihr altert jede Kühlzelle jede Nacht um einen Punkt. Kühlt sie, kommt ein Punkt für die Nutzung hinzu, im Intensivbetrieb und in der Sommerhitze je ein weiterer. Ab 70 % ist Wartung fällig, bei 100 % fällt die Zelle aus und die Ware altert normal. **Warten** kostet 5 % des Einbaupreises je Zelle und setzt den Verschleiß auf 0 %. Nach einem Ausfall hilft nur **Reparieren** für 20 %. Beides steht in der Betriebsrechnung unter Instandhaltung. Ohne die Regel nutzt sich nichts ab.
+
 Wähle **Einstellungen übernehmen**, wenn Stufe und Limit auch für die folgenden Nächte gelten sollen. **Zur Kühltechnik** verwirft den Entwurf. Die normalen Regler in der Kühltechnik ändern die Einstellungen sofort. Bezahlt wird der Strom um Mitternacht.
 
 Ist die Zelle voll, bereitet **Platz schaffen** eine Fahrt zum Hoflager vor. Bei einer blockierten Tour führt **Alternativen prüfen** zu weiteren Möglichkeiten. Über **Als Entwurf ansehen** kommst du zum Ladeschein. Über **Vorigen Entwurf laden** holst du die ursprüngliche Auswahl zurück. Prüfe Start, Ziel und Menge, bevor du jemanden losschickst.
@@ -656,7 +665,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 **Wo hakt es heute?** · Öffne **Hofbuch → Übersicht**. Neun Zeilen zeigen Zahlungsfähigkeit, Wasser, kritische Pflanzen, Personal, offene Aufträge, Lieferungen, Lager, erntereife Beete und das Wetterrisiko. Jede Zeile hat eine Stufe von **ruhig** bis **dringend** und nennt die Ursache in einem Satz. **Zeigen** führt zur Hofkasse, zur Wirkungskette, zum Personal, zu den Lieferungen, zu Handel und Vorräten, zur Ernte oder zum Gießplan. *(In Entwicklung auf main.)*
 
-**Woran soll der Hof dich erinnern?** · Öffne **Hofbuch → Übersicht → Regeln**. Wähle **Feuchte**, **Saatvorrat**, **Ernte**, **Brunnen**, **Lager** oder **Kasse**, stelle die Grenze und die Meldungen am Tag ein und tippe **Regel anlegen**. Zu jeder vollen Stunde prüft der Hof deine Regeln und meldet sich in der Hofpost, zum Beispiel wenn ein Beet unter 35 % Feuchte fällt oder weniger als 50 € in der Kasse liegen. **Ruht** schaltet eine Regel ab, **×** entfernt sie. Unter **Verlauf** stehen die letzten Meldungen. Regeln erinnern dich, sie gießen oder kaufen nicht selbst. *(In Entwicklung auf main.)*
+**Woran soll der Hof dich erinnern?** · Öffne **Hofbuch → Übersicht → Regeln**. Wähle **Feuchte**, **Saatvorrat**, **Ernte**, **Brunnen**, **Lager** oder **Kasse**, stelle die Grenze und die Meldungen am Tag ein und tippe **Regel anlegen**. Zu jeder vollen Stunde prüft der Hof deine Regeln und meldet sich in der Hofpost, zum Beispiel wenn ein Beet unter 35 % Feuchte fällt oder weniger als 50 € in der Kasse liegen. **Ruht** schaltet eine Regel ab, **×** entfernt sie. Unter **Verlauf** stehen die letzten Meldungen. Bei **Feuchte**, **Ernte** und **Brunnen** wählst du außerdem, was die Regel tut: **Melden**, **Vorschlagen** oder **Selbst**. Ein Vorschlag wie „Beet 4 gießen“ wartet unter **Vorschläge**, bis du **Ausführen** tippst oder ihn mit **×** verwirfst. **Selbst** gibt die Arbeit gleich in Auftrag und lässt Wasser nur bis zum **Kostenlimit** je Tag liefern. In der Liste wechselst du die Arbeitsweise jederzeit. *(In Entwicklung auf main.)*
 
 **Sechs Entscheidungen für den Tag** · Die Tagesplanung bietet dir **Dorfleben planen**, **Pflegewege vergleichen**, **Verkaufstour planen**, **Beetprognose prüfen**, **Pflanzensprechstunde** und **Hofrat fragen** an. Du siehst jeweils den Vorschlag des Spiels und die Alternativen mit Erlös, Weg und Zeit. Mit **Wählen** nimmst du eine andere Alternative. Gearbeitet wird erst, wenn du bestätigst, zum Beispiel mit **Tour starten** oder **Gießrunde starten**. Steht bei einer Behandlung **derzeit nicht möglich**, nennt die Zeile den Grund. *(Seit 1.0.0.0.)*
 

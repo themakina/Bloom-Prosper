@@ -124,6 +124,11 @@ public partial class Hud
                 .ThenBy(t=>V.DrainageOf(t)).ThenBy(t=>t.Id).FirstOrDefault();
             OpenNature(bed==null?null:V.By(bed.Id));climateTab=1;
         }),
+        // Das Beet mit den meisten Hagelschlägen dieser Runde.
+        "hail"=>("Pflanzenverlauf öffnen",()=>{
+            var bed=F.Tiles.Where(t=>t.Crop!=""&&V.By(t.Id)?.Kind=="bed").OrderByDescending(t=>V.History(t)?.Hail??0).ThenBy(t=>t.Id).FirstOrDefault();
+            OpenNature(bed==null?null:V.By(bed.Id));climateTab=1;
+        }),
         // Das Beet mit den meisten Frostnächten, sonst das Beet, das heute Nacht erfriert.
         "frost"=>("Pflanzenverlauf öffnen",()=>{
             var bed=F.Tiles.Where(t=>t.Crop!=""&&V.By(t.Id)?.Kind=="bed").OrderByDescending(t=>V.History(t)?.Frost??0)
@@ -156,7 +161,7 @@ public partial class Hud
         TabButton(769,111,78,43,"Hitze",()=>ShowChain("heat"),heat,size:16,control:"Kette Hitze",
             advice:"Heiße Tage am Hof, Verdunstung, Bodenfeuchte, Wasserbedarf und Hitzelast der Kulturen.");
         TabButton(853,111,114,43,"Starkregen",()=>ShowChain("downpour"),downpour,size:16,control:"Kette Starkregen",
-            advice:"Gewitterguss nach heißen Tagen, Vorwarnung am Vortag, Wasser in den Beeten und Drainage.");
+            advice:"Gewitterguss und Hagel nach heißen Tagen, Vorwarnung am Vortag, Wasser in den Beeten, Drainage und Hagelschaden.");
         LinkButton(979,111,134,43,"Zeitvergleich",()=>reviewTab=1);
         LinkButton(1121,111,112,43,"Tagesbuch",()=>reviewTab=0);
         LinkButton(1241,111,144,43,"Der Talbote",()=>App.Open("paper"));

@@ -528,12 +528,36 @@
       "supplement": [
         "Regelausloeser-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "f8f47a6774c039d6947e0607411164520a01842b97e0fe6ae23fa7d5816e19e0",
+      "results": "72554dfef259192e68c4d5de5be2ea31f34add450f5ee353e86a7828a201d78a",
+      "supplement": [
+        "Personalordnung-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "819279254db46111349554a368964cfc5fc1aff2be69da75103bd381c3d0af9e",
+      "results": "d9b307745fe961f2e1f7ab026cb2d88c6f4d3c73cc4f6a55affa7f95a5d6af8d",
+      "supplement": [
+        "Hagel-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "dbfbd9a0e1623e0f9d908b2fe1bbb467a2f6be3d443a3711eb3bec166dbaa8fd",
+      "results": "090ace1cc1b4f889b5f0cdc6c4c57e7f162353114d19d2b717a2e7ee12c751e9",
+      "supplement": [
+        "Kuehlwartung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "f8f47a6774c039d6947e0607411164520a01842b97e0fe6ae23fa7d5816e19e0",
-  "results": "72554dfef259192e68c4d5de5be2ea31f34add450f5ee353e86a7828a201d78a",
+  "code": "4ea5e45f9a810f23862d542e407ebb25f7edeab2a6c0fd38492873537ef98333",
+  "results": "6becdae810a5065217a83552b6ab898b1777563955cb39a61ded0286970f225e",
   "supplement": [
-    "Personalordnung-Linux.txt"
+    "Regelhandlung-Linux.txt"
   ]
 }

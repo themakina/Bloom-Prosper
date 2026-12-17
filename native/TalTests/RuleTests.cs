@@ -92,6 +92,64 @@ static class RuleTests
         Check(refused,"Ungültige Grenze beim Laden");
         v.FarmRules[0].Limit=95;
 
-        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager und Kasse · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt");
+        string acts=Actions();
+        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager und Kasse · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts}");
+    }
+
+    // Zweite Stufe: Vorschlag mit Bestätigung, selbst ausgeführt bis zum Kostenlimit, nichts doppelt.
+    static string Actions()
+    {
+        var v=Valley.Create(264);v.F.Money=400;
+        Cell? at=null;
+        for(int z=0;z<=10&&at==null;z+=2)for(int x=-2;x<=10&&at==null;x+=2){
+            var c=new Cell(x,z);var r=v.Order("hoe",c);
+            if(!r.Ok)continue;
+            Work(v,r);at=c;
+        }
+        Check(at!=null,"Kein Beet für die Handlung");
+        Work(v,v.Order("sow",at!.Value,"radish"));
+        var bed=v.F.Find(v.At(at.Value)!.Id)!;
+        int wet=v.Game.Moisture(bed);
+        Check(wet<90,$"Beet zu feucht für die Probe ({wet} %)");
+
+        Check(!v.AddRule("seeds",10,1,"ask").Ok&&!v.AddRule("dry",90,1,"later").Ok&&!v.AddRule("dry",90,1,"ask",5).Ok&&
+            !v.AddRule("well",20,1,"auto",201).Ok&&v.S.Rules==null,"Ungültige Arbeitsweisen abgelehnt");
+        Check(v.AddRule("dry",95,1,"ask").Ok&&v.AddRule("dry",90,1,"ask").Ok,"Zwei Vorschlagsregeln für dasselbe Beet");
+        Check(v.CheckRules()==2&&v.RuleOffers.Count==1&&v.RuleOffers[0] is {Rule:"r1",Action:"water"} offer&&offer.Site==bed.Id&&
+            v.RuleLog[0].Act=="ask"&&v.RuleLog[1].Act==null&&v.Player.Jobs.Count==0,"Ein Vorschlag, kein doppelter, noch kein Auftrag");
+
+        var data=ValleyStore.Encode(v);
+        Check(ValleyStore.Encode(ValleyStore.Decode(data)).SequenceEqual(data)&&ValleyStore.Decode(data).RuleOffers.Count==1,"Vorschlag nach dem Laden");
+
+        Check(v.ConfirmRuleOffer("water",bed.Id).Ok&&v.RuleOffers.Count==0&&v.Player.Jobs.Count>0&&v.RuleLog[^1].Act=="yes"&&
+            !v.ConfirmRuleOffer("water",bed.Id).Ok,"Bestätigt über den Gießbefehl");
+        for(int i=0;v.Busy;i++){Check(i<4000,"Gießen endet nicht");v.Advance(.4);}
+        Check(v.Game.Moisture(bed)>wet,"Beet gegossen");
+
+        // Brunnen in einer Trockenzeit: 15 l fehlen, die Lieferung kostet 4,50 €.
+        var d=v.S.Dry??=new DryLedger();
+        d.Rule=1;d.Table=60;v.S.Water.Well=12m;
+        var quote=v.WaterOffer(v.WaterOffer(1).Room);
+        Check(quote is {Ok:true,Litres:15}&&quote.Cost==4.50m,$"Wasserangebot {quote.Litres} l {quote.Cost} {quote.Reason}");
+        Check(v.AddRule("well",20,2,"auto",4).Ok&&v.CheckRules()==1&&v.RuleOffers.Count==1&&v.RuleOffers[0] is {Action:"delivery",Litres:15,Cost:4.50m}&&
+            v.RuleLog[^1].Act=="ask"&&v.S.Water.Well==12m,"Über dem Kostenlimit nur ein Vorschlag");
+        Check(v.DropRuleOffer("delivery",0).Ok&&v.RuleOffers.Count==0&&v.RuleLog[^1].Act=="no","Vorschlag verworfen");
+        Check(v.SetRuleMode("r3","auto",10).Ok&&!v.SetRuleMode("r3","auto",10).Ok&&!v.SetRuleMode("r3","ask",10).Ok,"Kostenlimit angehoben");
+        decimal money=v.F.Money;v.S.Water.Well=10m;
+        Check(v.CheckRules()==1&&v.RuleLog[^1] is {Act:"auto",Spent:4.50m}&&v.S.Water.Well==25m&&v.F.Money==money-4.50m&&d.Bought==15,
+            "Selbst geliefert bis zum Kostenlimit");
+        Check(v.AddRule("well",30,1,"auto",50).Ok&&v.CheckRules()==1&&v.RuleLog[^1].Act==null&&v.F.Money==money-4.50m&&d.Bought==15,
+            "Zweite Regel liefert nicht doppelt");
+        Check(v.CheckRules()==0&&v.RuleLog.Count(e=>e.Act=="auto")==1,"Keine Schleife");
+        Check(v.SetRuleMode("r1",null).Ok&&v.FarmRules[0].Mode==null,"Zurück auf Melden");
+
+        data=ValleyStore.Encode(v);
+        Check(ValleyStore.Encode(ValleyStore.Decode(data)).SequenceEqual(data),"Arbeitsweisen nach dem Laden");
+        v.FarmRules[0].Budget=5;
+        bool refused=false;
+        try{ValleyStore.Decode(ValleyStore.Encode(v));}catch(InvalidDataException){refused=true;}
+        Check(refused,"Kostenlimit ohne eigene Handlung beim Laden");
+        v.FarmRules[0].Budget=0;
+        return "Vorschlag bestätigt und verworfen · selbst geliefert bis zum Kostenlimit · nichts doppelt";
     }
 }
