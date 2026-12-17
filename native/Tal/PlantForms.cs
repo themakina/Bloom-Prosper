@@ -437,6 +437,47 @@ public static partial class Crops
                 default:Greens(p,s,angle,stage,model);break;
             }
         }
+        // A catalogue crop borrows the habit of a related form. Its own height and,
+        // once grown, the harvested organ tell it apart from that form in the bed.
+        void CatalogueForm(string key,V p,float s,float angle,int stage){
+            var plant=Valley.Atlas.Profiles[key];
+            string model=plant.Model;
+            if(key==model){GardenForm(model,p,s,angle,stage);return;}
+            float size=Math.Clamp(Sqrt(plant.Height/(float)Valley.Atlas.Profiles[model].Height),.62f,1.45f);
+            habit=model;
+            GardenForm(model,p,s*size,angle,stage);
+            habit=key;
+            if(stage<3)return;
+            float g=s*(stage==3?.78f:1);
+            var d=Dir(angle);
+            switch(key){
+                case "onion":Bulb(p+Up*(.012f*g),Up,.03f*g,.026f*g,new("c99a52"),8,4,.18f);break;
+                case "garlic":Bulb(p+Up*(.01f*g),Up,.024f*g,.022f*g,new("ebe3d1"),8,4,.12f,.035f);break;
+                case "fennel":Bulb(p+Up*(.02f*g),Up,.036f*g,.03f*g,new("e2e8c6"),8,4,.1f);break;
+                case "celery":Bulb(p+Up*(.008f*g),Up,.04f*g,.026f*g,new("cdc59b"),8,4,0,.04f);break;
+                case "potato":
+                    for(int i=0;i<3;i++)
+                        Flower(p+Up*(Rand(.33f,.42f)*g*size)+Dir(angle+i*2.1f)*(.05f*g),Up,.012f*g,5,new("f1ebf6"),new("e8c13c"));
+                    break;
+                case "broccoli":
+                    for(int i=0;i<5;i++)
+                        Bulb(p+Up*(.25f*g*size)+Dir(angle+i*1.26f)*(i==0?0:.022f*g),Up,.022f*g,.018f*g,new("3d6b39"),6,3,0,.08f);
+                    break;
+                case "watermelon":Bulb(p+d*(.11f*g)+Up*(.05f*g),Up,.07f*g,.055f*g,new("3e6c35"),10,5,0,.03f);break;
+                case "cucumber":
+                    for(int i=0;i<2;i++){
+                        var at=p+Dir(angle+1.3f+i*2.4f)*(.09f*g)+Up*(.018f*g);
+                        Stalk(at,at+Dir(angle+.4f+i*2.4f)*(.075f*g)+Up*(.006f*g),.011f*g,.009f*g,new("4d7d3b"),false,2);
+                    }
+                    break;
+                case "broadbean":
+                    for(int i=0;i<3;i++){
+                        var at=p+Up*(Rand(.3f,.5f)*g*size)+Dir(angle+i*2.1f)*(.03f*g);
+                        Stalk(at,at-Up*(.06f*g)+Dir(angle+i*2.1f)*(.012f*g),.008f*g,.006f*g,new("5f8a3a"),false,2);
+                    }
+                    break;
+            }
+        }
     }
 }
 
