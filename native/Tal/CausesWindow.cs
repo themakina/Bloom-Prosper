@@ -24,7 +24,8 @@ public partial class Hud
         var stamp=(V.Revision,F.Day,(int)F.Minutes);
         if(stamp!=causeStamp){causeList=V.CropCauses();causeStamp=stamp;}
         var list=causeList;
-        T("BEETE",263,196,520,14,Green);
+        // Höchstens zehn Zeilen passen in die Liste. Bei mehr Beeten sagt der Kopf, dass die größten Verluste oben stehen.
+        T(list.Count>10?$"BEETE · 10 VON {list.Count}, DIE GRÖSSTEN VERLUSTE ZUERST":"BEETE",263,196,560,14,Green);
         if(list.Count==0){
             Hint("Noch kein Beet bepflanzt. Sobald etwas wächst, zeigt diese Seite, was Güte und Ernte jedes Beets bestimmt.",263,232,520,Fade,17,24);
             T("Die Einflüsse stammen aus derselben Rechnung wie Wachstum und Ernte.",263,786,1074,15,Fade);
@@ -50,17 +51,24 @@ public partial class Hud
         T($"BEET {chosen.Bed} · {name.ToUpperInvariant()}",870,196,467,14,Green);
         T($"Güte {Valley.Content.Quality[chosen.Grade]} · erwartete Ernte {chosen.Units} Stück",870,232,467,20,Ink,false,true);
         float row=272;
-        void Row(string label,string effect,string advice,Color tone){
+        // Platz bis zur Summenzeile: zwei Grundzeilen und je Einfluss eine Zeile, mit Empfehlung höher. Reicht er nicht,
+        // behalten nur Verluste ihre Empfehlung, notfalls keine Zeile.
+        int shown=0,losses=0;
+        foreach(var x in chosen.Causes){if(x.Grade!=0)shown++;if(x.Units!=0)shown++;if(x.Grade<0)losses++;if(x.Units<0)losses++;}
+        const float room=752-272-68;
+        int advise=shown*46<=room?2:shown*30+losses*16<=room?1:0;
+        void Row(string label,string effect,string advice,Color tone,bool loss){
             T(label,870,row,300,17,Ink);
             T(effect,1180,row,157,17,tone,false,false,true);
-            if(advice!="")T(advice,870,row+21,467,14,Fade);
-            row+=advice==""?30:46;
+            bool told=advice!=""&&(advise==2||advise==1&&loss);
+            if(told)T(advice,870,row+21,467,14,Fade);
+            row+=told?46:30;
         }
-        Row($"Grundgüte {Valley.Content.Quality[1]}","","",Ink);
-        foreach(var x in chosen.Causes)if(x.Grade!=0)Row(x.Label,Signed(x.Grade,"Güte"),x.Advice,x.Grade<0?Rust:Green);
+        Row($"Grundgüte {Valley.Content.Quality[1]}","","",Ink,false);
+        foreach(var x in chosen.Causes)if(x.Grade!=0)Row(x.Label,Signed(x.Grade,"Güte"),x.Advice,x.Grade<0?Rust:Green,x.Grade<0);
         row+=8;
-        Row($"Grundertrag {chosen.BaseUnits} Stück","","",Ink);
-        foreach(var x in chosen.Causes)if(x.Units!=0)Row(x.Label,Signed(x.Units,"Stück"),x.Advice,x.Units<0?Rust:Green);
+        Row($"Grundertrag {chosen.BaseUnits} Stück","","",Ink,false);
+        foreach(var x in chosen.Causes)if(x.Units!=0)Row(x.Label,Signed(x.Units,"Stück"),x.Advice,x.Units<0?Rust:Green,x.Units<0);
         T($"Ergibt Güte {Valley.Content.Quality[chosen.Grade]} und {chosen.Units} Stück, wie Wachstum und Ernte rechnen.",870,Math.Min(row+8,752),467,15,Fade);
         T("Die Einflüsse stammen aus derselben Rechnung wie Wachstum und Ernte. Grenzen der Güte und die Mindesternte stehen als eigene Zeile.",263,786,1074,15,Fade);
     }
