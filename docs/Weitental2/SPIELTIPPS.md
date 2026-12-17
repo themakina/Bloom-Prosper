@@ -421,6 +421,13 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 - **Wann verteilt wird** · Nur zu Beginn einer Schicht. Was du danach planst, bleibt bei dir, bis die nächste Schicht beginnt, oder du übergibst es selbst. Nach dem Laden wird nichts doppelt verteilt.
 - **Nur eine Person** · Überträgst du die Tagesplanung jemand anderem, endet sie bei der bisherigen Person. Eine Kündigung beendet sie ebenfalls.
 
+### Mira an festen Tagen
+
+**In Entwicklung auf main.** Brauchst du Mira regelmäßig, wähle unter **Personal** links bei **Verkaufshilfe** ihre Wochentage. An jedem dieser Tage bucht der Hof Mira morgens ab 6 Uhr für 18 €, genau wie **Mira buchen** im Handel. Sie übernimmt dann bis zu vier Marktwege. Die Hofpost meldet jede Buchung. Reicht die Kasse nicht, sagt sie dir, warum Mira nicht kommt.
+
+- **Ab wann es gilt** · Eine Änderung gilt ab dem nächsten Morgen. Ein Tag, dessen Morgen schon vorbei ist, wird nicht nachgebucht. Hast du Mira an einem festen Tag schon selbst gebucht, bucht der Hof sie nicht noch einmal.
+- **Abbestellen** · Schalte alle Tage aus. Dann buchst du Mira wieder einzeln im Handel.
+
 **Was Angestellte noch nicht tun** · Von selbst säen sie nicht, um den Fischteich kümmern sie sich nicht, und Verkauf und Lieferfahrten übernehmen sie nicht. Für Verkaufswege buchst du weiter Mira.
 
 ## Ernte lagern und kühlen
