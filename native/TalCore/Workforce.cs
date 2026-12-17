@@ -81,6 +81,8 @@ public sealed class Worker
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Left;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Gone;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Raises;
+    // The foreman hands the owner's planned work to the staff at the start of a shift. At most one person leads.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Lead;
     public Agent Body=new();
     public List<Cell> Way=[];
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Load;
@@ -97,6 +99,10 @@ public sealed class StaffBook
     public int Hires,Shifts,Tasks,Courses;
     // Which tasks this book already knows. 0 is the book before stable work, see Valley.AdoptStaff.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Rules;
+    // Mira's standing weekdays as bits, Monday first. The farm books her on such a morning, see Valley.StepMira.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Mira;
+    // The last day the standing booking was decided. A morning books at most once, also after loading.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int MiraDay;
 }
 
 public sealed partial class Valley
@@ -131,6 +137,53 @@ public sealed partial class Valley
     public static string Clock(int minute)=>$"{minute/60:00}:{minute%60:00}";
 
     public IEnumerable<Worker> Crew=>S.Staff?.Crew.Where(w=>!w.Left)??[];
+    public Worker? Foreman=>Crew.FirstOrDefault(w=>w.Lead);
+    // Mira on fixed weekdays: on such a morning, from 06:00 on, the farm books her day as if booked in the shop.
+    public const int MiraMorning=360;
+    public int MiraDays=>S.Staff?.Mira??0;
+    public static string DayList(int days)=>string.Join(", ",Enumerable.Range(0,7).Where(d=>(days&1<<d)!=0).Select(d=>WeekdayNames[d]));
+    public Result PlanMira(int days){
+        if(days is <0 or >127)return No("Bitte gültige Wochentage wählen.");
+        if(MiraDays==days)return No("Die festen Tage sind unverändert.");
+        // A morning that is due is decided with the days as they were. A change counts from the next morning.
+        StepMira();
+        var book=S.Staff??=new(){Rules=StaffRules};
+        book.Mira=days;
+        if(F.Minutes>=MiraMorning)book.MiraDay=Math.Max(book.MiraDay,F.Day);
+        Revision++;
+        int next=NextMiraDay;
+        return Yes(days==0?"Mira kommt nicht mehr an festen Tagen. Einzelne Tage buchst du im Handel.":
+            $"Mira kommt fest am {DayList(days)}. Der Hof bucht sie an diesen Tagen morgens für je {Euro.Show(ShiftCost)}, wenn die Kasse reicht. "+
+            $"Erster fester Tag: {(next==F.Day?"heute":next==F.Day+1?"morgen":$"Tag {next}")} ({WeekdayNames[Weekday(next)]}).");
+    }
+    // The next day with a standing booking still to come, 0 without one.
+    public int NextMiraDay=>MiraDays==0?0:Enumerable.Range(F.Day,8).FirstOrDefault(d=>(MiraDays&1<<Weekday(d))!=0&&(d>F.Day||S.Staff!.MiraDay<F.Day));
+    void StepMira(){
+        if(S.Staff is not {Mira:>0} book||book.MiraDay>=F.Day||F.Minutes<MiraMorning)return;
+        book.MiraDay=F.Day;
+        if((book.Mira&1<<Weekday(F.Day))==0||Shift)return;
+        var r=Hire();
+        AddNotice(r.Ok?$"Mira ist heute fest gebucht und übernimmt bis zu vier Marktwege · −{Euro.Show(ShiftCost)}.":
+            $"Mira ist heute nicht fest gebucht. {r.Message}",r.Ok?BulletinKind.Farm:BulletinKind.Warning,0,"crew");
+    }
+    // The day planning needs a fixed contract and one field at level 3 or above.
+    public string LeadBlock(Worker w)=>w.Kind==Contract.Aushilfe?"Die Tagesplanung führt nur, wer einen festen Vertrag hat.":
+        StaffFields.Max(f=>Level(w,f))<3?$"{w.Name} braucht in einem Fach mindestens Stufe 3.":"";
+    public Result Appoint(string key){
+        if(key==""){
+            if(Foreman is not {} old)return No("Niemand führt die Tagesplanung.");
+            old.Lead=false;Revision++;
+            return Yes($"{old.Name} führt die Tagesplanung nicht mehr. Deine geplanten Aufträge bleiben bei dir.");
+        }
+        if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf deinem Hof.");
+        if(w.Lead)return No($"{w.Name} führt die Tagesplanung bereits.");
+        string block=LeadBlock(w);
+        if(block!="")return No(block);
+        foreach(var other in S.Staff!.Crew)other.Lead=false;
+        w.Lead=true;Revision++;
+        AddNotice($"{w.Name} führt jetzt die Tagesplanung. Zu Schichtbeginn gehen deine geplanten Aufträge an das Personal im Dienst.",BulletinKind.Farm,0,"crew");
+        return Yes($"{w.Name} führt jetzt die Tagesplanung   ·   zu Schichtbeginn gehen deine geplanten Aufträge an das Personal im Dienst");
+    }
     public Worker? Employee(string key)=>S.Staff?.Crew.Find(w=>w.Key==key&&!w.Left);
     public IReadOnlyList<WageSlip> Payroll=>S.Staff?.Payroll??(IReadOnlyList<WageSlip>)Array.Empty<WageSlip>();
     public (int Hires,int Shifts,int Tasks,int Courses) StaffTotals=>
@@ -195,6 +248,7 @@ public sealed partial class Valley
         w.Content=w.Mood=Math.Clamp(60+(kind==card.Wish?5:-8),0,100);
         w.Sour=w.Sick=w.Wish=w.Holidays=0;w.Off=null;w.Study=null;w.Auto=true;
         w.Duties=0;
+        if(kind==Contract.Aushilfe)w.Lead=false;
         for(int i=0;i<StaffTools.Length;i++){
             var need=Demand(StaffTools[i]);
             if(Level(w,need.Field)>=need.Level)w.Duties|=1<<i;
@@ -271,7 +325,7 @@ public sealed partial class Valley
         return Yes($"{w.Name} verlässt den Hof."+(pay>0?$"   ·   Abfindung −{Euro.Show(pay)}":"   ·   ohne weitere Kosten"));
     }
     void Leave(Worker w){
-        w.Left=true;w.Gone=F.Day;w.Booked=null;w.Off=null;w.Wish=0;w.Study=null;w.Days=0;w.Start=0;w.Sour=0;Revision++;
+        w.Left=true;w.Lead=false;w.Gone=F.Day;w.Booked=null;w.Off=null;w.Wish=0;w.Study=null;w.Days=0;w.Start=0;w.Sour=0;Revision++;
     }
     void Slip(Worker w,int minutes,decimal amount,string kind){
         var roll=S.Staff!.Payroll;

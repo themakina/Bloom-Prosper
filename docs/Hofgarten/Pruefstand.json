@@ -346,12 +346,28 @@
       "supplement": [
         "Inspektor-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "c76c5a8f104d07a85fd33227591c288103ca877ee58bd4562d3e860a3c3b29d4",
+      "results": "4b6a91d48407d2e8f6b5d3a32b8e429aa9e2e034e72f19f6101f0cbc6fe65248",
+      "supplement": [
+        "Bodenfeuchte-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "6b05f91a34fdb41ae48a5446edcd61e25008bba895382c70d01c0a42e82b71f4",
+      "results": "7ae1d6ef3ffa7e122848c3d3d3eab7d89ef368b46e60ea385ce1f129dacc2205",
+      "supplement": [
+        "Wiesenfeuchte-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "c76c5a8f104d07a85fd33227591c288103ca877ee58bd4562d3e860a3c3b29d4",
-  "results": "4b6a91d48407d2e8f6b5d3a32b8e429aa9e2e034e72f19f6101f0cbc6fe65248",
+  "code": "53b6808acac32f1795f8af0fb30e9f2a488e629135d29853c9015faa6654667c",
+  "results": "bf69c3bac818205b6d85f2d278e578b44ab96f82605a1eeb87fa50475563827d",
   "supplement": [
-    "Bodenfeuchte-Linux.txt"
+    "Personalplanung-Linux.txt"
   ]
 }
