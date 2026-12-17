@@ -14,6 +14,7 @@ Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist 
 2. **Oberflächen und Licht.** Den Morgendunst über dem Gras und das Blattlicht unter Glas aus der normalen Kamera beurteilen. Nach dem Gießen auf den Rand der feuchten Furche, Abdrücke im Pflaster und die Schatten an der Tür achten. Im Gegenlicht Dachpfannen, Fenster und Spiegelbild am Teich prüfen.
 3. **Veränderung im Spiel.** Die [Windkarte auf main](docs/Weitental2/SPIELTIPPS.md#wo-steht-ein-beet-windgeschützt) zeigt die örtliche Strömung mit Düsen und Wirbeln. Gras, Blätter und Zweige folgen ihr. Jede Kultur schwingt auf ihre Art, und mit der Regel Sturm legen starke Böen hohe Pflanzen um. Blütenstaub, Staub und Laub folgen ihr ebenfalls ([In Entwicklung auf main](docs/Weitental2/SPIELTIPPS.md#was-trägt-der-wind-mit-sich)). Der Boden trocknet je nach Ort verschieden schnell ab, die Standortkarte zeigt es als Ebene Feuchte ([In Entwicklung auf main](docs/Weitental2/SPIELTIPPS.md#wo-trocknet-der-boden-zuerst)). Im nächsten Schritt soll sich das Wetter örtlich entwickeln. Die Bewegung in der gesamten Spielwelt unter Windows abgleichen. Pflege und Jahreszeit sollen am Wuchs erkennbar sein. Nach dem Laden sollen Pflanzen wiedererkennbar bleiben.
 4. **Materialabdeckung.** Die [Übersicht je Objektgruppe](docs/Weitental2/GRAFIK.md#poly-haven-in-der-spielwelt) führt durch die offenen Arbeiten. Eigene Blattaufnahmen für weitere Kulturen, bessere Übergänge am Stammfuß, feinere Hände und Stofffalten sowie die Sichtprüfung der Griffpunkte haben Vorrang. Beim Mähen bleiben Bergung und Heuernte offen.
+5. **Tageslänge.** In Entwicklung auf main dauert ein wacher Tag bei 1× 17 statt 8,5 Minuten, Laufen und Arbeit bleiben gleich schnell. Prüfen, ob Spieler lieber mit 1× oder 2× spielen und ob Löhne und Tagesziele zur doppelten Arbeit je Spieltag passen.
 
 Bei Pflanzenrat, Sitzplatzwahl und Morgenrunde die Bedienung mit und ohne eingerichtetes Modell vergleichen. Finden Spieler **Heute fortsetzen** nach einer Lieferung? Erkennen sie bei einem eingezäunten Sitzplatz den Weg zum Eingang und die Kosten vor dem Bau?
 
@@ -76,6 +77,43 @@ Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage
 - **Prüfung und Balancing (23, 24):** Die Logikprüfung im Kernlauf spielt KI aus, Modellausfall, Lieferengpass in der Dürre und einen Großhof mit drei Angestellten (115.02). Persönliche Spieltests fehlen und werden getrennt von automatischen Proben geführt.
 - **Wartbarkeit (25):** in aktiver Entwicklung. Die Ruhezeit im Dorf folgt dem Bildanteil, ungeordnete Mengen werden sortiert gespeichert. Der Rest von BP-024.06 ist offen.
 
+## Master-Auftrag Intelligente Spielwelt vom 17. Dezember 2026
+
+Berats Master-Auftrag (34 Abschnitte, 17.12. abends) ergänzt den Entwicklungsauftrag vom selben Tag. Teilstände sind schon vorhanden: Preisaufschlüsselung an der Haustür (066.05), Lieferverträge erste Stufe (066.06), Betriebsregeln (079.01), Vorrang (024.07), Vertretung (025.11), Ursachen je Beet (091.07), Betriebsübersicht (106.02), Wetterketten (103.07 bis 103.13), Entscheidungsprotokoll der lokalen KI (BP-081) und Nachbarbetriebe (086.01). Neu geplant, jeweils mit Abnahmekriterium in `docs/Hofgarten/Funktionen.psv` und KI-Stand in `KI.psv`:
+
+| Priorität | Registerpunkt | Abschnitt | Zuständiger Bereich |
+|---|---|---|---|
+| P0 | 115.03 Integritätsregeln in der Logikprüfung, erste Stufe in Entwicklung: Verträge, Betriebsregeln und Versicherung im fünften Zufallshof | 27, 28 I | Systemintegration (Master-Auftrag) |
+| P0 | 066.07 Eine Preisrechnung für alle Absatzwege, Messprobe der Wege vorhanden (`Tal.Tests --preiswege`), gemeinsame Rechnung offen | 4, 20.1 | Wirtschaft (Bloom Economy), Messprobe aus dem Master-Auftrag |
+| P1 | 066.08 Preisstrategien und Preisversuche | 5.1 bis 5.3, 5.5 | Wirtschaft, danach lokale KI |
+| P1 | 081.04 Preiswahl des lokalen Modells | 3.2, 5.4 | Lokale KI |
+| P1 | 066.09 Haushalte mit Budget und Vorräten | 9 | Wirtschaft |
+| P1 | 066.10 Lieferverträge vollständig | 10 | Wirtschaft |
+| P1 | 065.24 Fachmarkt plant Einkauf und Sortiment | 6 | Wirtschaft (Fachmarkt) |
+| P1 | 079.02 Betriebsregeln mit verknüpften Bedingungen | 12 | Gesamtsystem (Betriebsregeln) |
+| P1 | 024.08 Aufgabenwahl nach Dringlichkeit, Weg und Risiko | 13 | Personal (Bloom Workforce) |
+| P1 | 091.08 Warum-Fragen über den ganzen Betrieb | 20.1, 20.2 | Gesamtsystem (Übersicht, Ursachen) |
+| P1 | 080.04 KI-Entscheidungen mit Gründen und Nachprüfung | 21 | Lokale KI |
+| P1 | 082.03 Berechtigungsstufen je KI-Modul | 22 | Lokale KI |
+| P1 | Wirtschaftliche Balance (GAME_BALANCE.md, `--balance`) | 11 | Balance (PR 84) |
+| P2 | 086.03 Konkurrenzbetriebe mit eigenem Zustand | 7 | noch ohne Bereich, nach P1 |
+| P2 | 083.05 Gedächtnis mit Gewicht und Verfall | 8 | Lokale KI |
+| P2 | 071.09 Kennzahlen und Prognose in drei Szenarien | 11 | Wirtschaft |
+| P2 | 062.05 Gebündelte Wege und Fahrten | 14 | Personal |
+| P2 | 115.04 Schlanke Prüfung auf GitHub | 29 | Systemintegration |
+| P1 | 094.08 Ausbauziele für das zweite Jahr und danach | 23, Lückenliste | Balance, danach Langzeitmotivation |
+| P1 | 007.03 Spielprofile von Sandbox bis Experte | 24 | noch ohne Bereich |
+| P2 | 065.25 Hofladen als Ausbau des Hofstands | 23, Lückenliste | Wirtschaft |
+| P2 | 043.05 Wasserleitungen im zusammenhängenden Versorgungsnetz | 19 | Wetter und Infrastruktur |
+| P2 | 034.06 Eigene Krone und Wuchsform je Obstart | Lückenliste | Vielfalt (Obstbäume), Grafik |
+| P2 | 102.03 Modelle und Animationen für Hof- und Weidetiere | Lückenliste | Grafik (ruht), nach 052.02 |
+| bereits geplant | 025.13 Zonen, 068.02 Strom, 063.02 Herkunft, 062.04 Mietfahrzeuge, 086.02 Wettbewerb, 094.07 Freischaltungen | 15, 19, 17, 14, 7, 23 | wie im Abschnitt davor |
+| P3 | Produktionsketten, Boden- und Wasserqualität (BP-040, BP-041, BP-044, BP-046), Seltenheit und Herkunft (BP-038, BP-063), regionale Entwicklung | 16, 17, 19, 23 | eigene Pakete nach P2 |
+
+**Lückenliste vom 17. Dezember abends.** Berat hat die offenen Lücken aus Sicht des Projekts ins Register aufnehmen lassen. Schon geplant waren die lebendige Wirtschaft (066.07, 066.08, 081.04, 086.02, 086.03), Kunden mit Budget und Gedächtnis (066.09, 083.05), weitere Tiere und Tierprodukte (052.01 bis 052.03, 054.01, 048.02), weitere Ressourcen (034.05, 035.03 bis 035.05, 046.07, 115.05), der Betrieb mit Zonen, Fahrzeugen und Betriebsregeln (025.13, 062.04, 062.05, 079.02), Strom (068.02) und Gewächshausklima (045.01). Neu sind Ausbauziele ab dem zweiten Jahr (094.08) mit Hofladen (065.25), Wasserleitungen im zusammenhängenden Versorgungsnetz (043.05), eigene Kronen der Obstbäume (034.06) und Modelle der Tiere (102.03). Die Spielprofile von Sandbox bis Experte (007.03) nennen jetzt alle Stufen und Einstellungen. Der wichtigste offene Nachweis bleibt eine persönliche Spielprobe unter Windows.
+
+Reihenfolge: P0 zuerst, weil Preisstrategien und die Preiswahl des Modells auf der einheitlichen Preisrechnung und den Integritätsproben aufbauen. Wetter wirkt in Preisen nur über Bestand und Ernte, nie als zweiter Knappheitsaufschlag. Gemeinsame Fachlogik hat genau einen Eigentümer: Preisrechnung, Haushalte, Verträge und Fachmarkt die Wirtschaft, Aufgabenwahl und Wege das Personal, Regeln und Ursachen das Gesamtsystem, Modellanbindung, Gedächtnis und Berechtigungen die lokale KI. Wetterwirkungen (Abschnitt 18) bleiben bei Wind und Atmosphäre, neue Kulturen bei Vielfalt, die Tageslänge bei PR 85. Die Kennungen 065.23 (Rückgabe, PR 46) und 038.17 (Saatposten verwerfen) sind schon vergeben. Vor der Landung `python3 -B native/Tools/registry.py` laufen lassen (braucht `dotnet`), damit die erzeugten Registerseiten nachziehen.
+
 ## Mehr Vielfalt im Anbau
 
 Berat wünscht mehr Pflanzen, Gemüse, Obst und Inhalte, die in allen Mechaniken Platz finden. Paket 1 ist in main (BP-035.02): zwölf neue Beetkulturen aus `native/TalCore/Flora/Kulturen.json` und vier Gläser.
@@ -83,7 +121,84 @@ Berat wünscht mehr Pflanzen, Gemüse, Obst und Inhalte, die in allen Mechaniken
 - Jede weitere Kultur braucht eine Zeile in `Flora/Mechanik.psv`, Saat und `bulk.<key>` am Ende von `native/TalCore/Regalplan.psv`, eine Glasmenge gleich der Erntemenge eines Beets und eine Saat bis 16 Euro (dichte Pflanzung mit Startgeld). Proben mit festen Zahlen nennen die Anzahl der Erzeugnisse (ChronicleTests, ShowTests).
 - Im Beet leiht sich eine Katalogkultur die Wuchsform einer Kultur aus `PlantAtlas.Shapes` und zeigt in `Tal/PlantForms.cs:CatalogueForm` ihre eigene Höhe und ihr Ernteorgan. Die Kunstprobe verlangt für jede Kultur eine eigene Form.
 - Ältere Spielstände übernehmen neue Kulturen beim Laden (`Valley.AdoptCatalog`).
-- Paket 2: weitere Apfelsorten (`Inhalte/sort.json`, mit Quellen), Obstbäume außer Apfel (der Obstgarten kennt nur den Apfel), Blumen als Beetkultur (braucht eine eigene Form neben `PlantAtlas.Shapes`), weitere Topfpflanzen (`Gartencenter.json`), Stufen der Chronik für Vielfalt, Züchtungslinien für neue Kulturen mit dem Genetics-Bereich.
+- Paket 2 ist in main (BP-034.03): Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel als Obstbäume. Die Sorte in `Inhalte/sort.json` nennt ihre Frucht (`orchard.fruit`), `Valley.TreeFruits` in `native/TalCore/Orchard.cs` führt Name, Mehrzahl, Baum und Grundpreis je Frucht. Neue Baumfrüchte brauchen `WeeklyDemand`, sonst verschiebt ihr Tagespreis Wetter und Seeds aller Proben. Offen dort: eigene Fruchtformen im Bild, Winterfrost am Holz, Verarbeitung in der Hofküche (Rezepte nehmen nur Äpfel), Birne und Kirsche (brauchen Namen auf Artebene in `Flora/Namen.psv`).
+- Weitere Ideen: weitere Apfelsorten (`Inhalte/sort.json`, mit Quellen), Blumen als Beetkultur (braucht eine eigene Form neben `PlantAtlas.Shapes`), weitere Topfpflanzen (`Gartencenter.json`), Stufen der Chronik für Vielfalt, Züchtungslinien für neue Kulturen mit dem Genetics-Bereich.
+
+## Ressourcen-Auftrag vom 17. Dezember 2026: Bestand und Lücken
+
+Berats Auftrag „Ressourcen, Artenvielfalt und funktionale Spielintegration“ verlangt, dass jede Ressource im Spiel mindestens einen wirksamen Nutzen hat. Ein bloßer Katalogeintrag gilt nicht als umgesetzt. Dies ist Schritt 1, die Bestandsaufnahme auf dem Spielcode 4fcd79a (mit den Obstbäumen aus BP-034.03). Die Pakete am Ende stehen als geplante Teilfunktionen im Register.
+
+**Vorhandenes Gerüst.** Jede Ressource ist eine Karte in `Valley.Library` (`native/TalCore/BloomContent.cs`, Daten in `native/TalCore/Inhalte/*.json`, Pflanzennamen in `native/TalCore/Flora/Namen.psv`) mit Verweisen, Abhängigkeiten, Quelle und Stand. Die zehn Stände in `BloomContent.Stages` decken sieben der acht Zustände aus dem Auftrag ab: Katalogisiert, Fachlich überprüft (fachliches Profil), Datenstruktur vollständig, Simulationslogik integriert, Grafisch umgesetzt, Spielerisch nutzbar und Getestet (funktional geprüft). Für „Vollständig integriert“ fehlt ein Stand mit den Bedingungen der Definition of Done: Bedienweg, Speichern und Laden, automatische Probe. Das Ressourcenregister baut deshalb auf diesen Karten auf und legt kein zweites Register an (BP-115.05). „Spielerisch nutzbar“ setzt heute nur `BloomContent.Live`.
+
+**Integrationsquote.** `OK Katalog` im Kernlauf zählt 566 Karten in 32 Gruppen, davon 199 mit Spielbezug, also 35 Prozent. Die Seiten unter `docs/BloomContent/` sind ein eingefrorener Stand von 0.2.0.23 und gehören zum Freigabenachweis (`native/Tools/freigabe.py` liest `Katalog.json`). Sie werden deshalb nicht neu erzeugt, die Zahlen hier stammen aus dem Kern.
+
+| Gruppe | Karten | spielbar | nur katalogisiert (Auswahl) |
+|---|---:|---:|---|
+| Waren und Produkte | 65 | 55 | Schurwolle, Wollgarn, Blütenhonig, Bienenwachs, Stabkerze, Ziegenmilch, Ziegenfrischkäse, Wiesenstrauß, Weidenruten, Weidenkorb |
+| Pflanzenarten | 223 | 36 | 187 Namen ohne Anbauprofil, darunter Chili, Paprika, Rose, Löwenzahn, Heidelbeere, Aubergine, Artischocke |
+| Saatgut und Pflanzmaterial | 40 | 31 | Edelreis, Apfelunterlage, Saatband, Pflanzkartoffel, Blühsaum-Mischung, Beerensteckling, Blumenzwiebel |
+| Rezepte | 20 | 16 | Wolle verspinnen, Kerze ziehen, Frischkäse herstellen, Korb flechten |
+| Gebäudetypen | 22 | 14 | Offenstall, Maschinenhalle, Kühlhaus, Mosterei, Folientunnel |
+| Handwerkzeuge und Geräte | 13 | 9 | Bypass-Schere, Obstbaumleiter, Plattformwaage, Bodenfeuchtemesser |
+| Pflanzensorten | 9 | 9 | |
+| Infrastruktur | 15 | 6 | Tropfschlauch, Bodenfühler, Weidetränke, Batteriespeicher |
+| Dekoration und Landschaft | 12 | 4 | Feldhecke, Trockenmauer, Nisthilfe für Wildbienen, Starenkasten, Pflanzkübel |
+| Unternehmenstypen | 9 | 4 | Bäckerei, Agrarlabor, Kühlspedition, Baumschule |
+| Gebäudemodule | 8 | 4 | Traufrinne, Holzfassade, Streifenfundament, Laderampe |
+| Verpackungen | 8 | 3 | Erntekiste, Versandkarton, Kartoffelsack, Mehrwegflasche |
+| Materialien und Oberflächen | 8 | 3 | Ortbeton, Klinker, Wellpappe, Sackleinen |
+| Nutz- und Haustiere | 8 | 3 | Hausziege, Hausrind, Hausschaf, Hofhund, Honigbiene (spielbar: Haushuhn, Karpfen, Schleie) |
+| Betriebsmittel | 7 | 1 | Wiesenheu, Mineraldünger, Holzhäcksel, Anzuchtsubstrat, Pflanzpfahl, Diesel (spielbar: Reifkompost) |
+| Dienstleistungen und Verträge | 6 | 1 | Standplatzmiete, Leergutrücknahme, Herkunftsprüfung, Bodenanalyse |
+| 16 weitere Gruppen | 93 | 0 | Forschung, Möbel, Pilze, Ereignisse, Berufe, Anbaugeräte, Maschinen, Regionen, Wildtiere und Bodenleben, Arbeitskleidung, Krankheiten und Schädlinge, Gartenstile, Personen, Tierrassen, Ton und Animation, Flechten |
+
+Der Katalog unterschätzt einzelne Karten: Blütenfrost (Krankheiten und Schädlinge) und Spätfrostwarnung (Ereignisse) wirken seit der Spätfrostkette (BP-103.12) im Spiel, ihre Karten stehen aber auf „Katalogisiert“. Die 96 Topfpflanzen aus `native/TalCore/Gartencenter.json` (darunter Rose, Pflaume, Heidelbeere, Lavendel) sind Ware des Gartencenters und keine eigenen Karten.
+
+**Berats Liste im Abgleich.**
+
+| Ressource | heute | Lücke |
+|---|---|---|
+| Chili, Paprika | Namen FL-029 und FL-143 nur als Gattung *Capsicum* mit Beleg „auftrag“ | eine Art *Capsicum annuum* mit zwei Kulturformen, Beetkultur mit Wärmebedarf, Chiliflocken, Gewürzmischung |
+| Lilien | fehlen | mehrere Arten und Blütenfarben, mehrjährige Zwiebel, Schnittblume |
+| Rosen | Gattungsname FL-162, Topfpflanze, Hagebutte FL-074 | Schnittrose mit Ernte, Vasenleben und Strauß |
+| Pflaume | Hauszwetschge (*Prunus domestica*) seit BP-034.03 mit Ernte, Lager und Verkauf | Pflaumenmus, Pflaumenkonfitüre, Trockenpflaumen |
+| Löwenzahn | Gattungsname FL-120 | Wildpflanze der Wiese mit Konkurrenz, Tracht und Küchennutzung |
+| Grassamen, Rasensorten | Wiese wächst als Gelände nach Bodenfeuchte (BP-103.11), keine Grasarten | Saat, Rasen, Weide, Mahd, Rasenschnitt, Heu |
+| Cranberry | fehlt (Heidelbeere als Gattung, Preiselbeere als Art) | *Vaccinium macrocarpon* mit saurem, nassem Boden |
+| Rinder, Ziegen, Schafe | Karten und zwei Rassen (Rotes Höhenvieh, Thüringer Waldziege), nur katalogisiert | Haltung mit Alter, Geschlecht, Gesundheit, Futter, Wasser, Stall, Weide und Tierwohl |
+| Honigbienen | Karte Honigbiene, nur katalogisiert | Bienenvolk mit Tracht, Bestäubung, Honig und Wachs |
+| Hunde, Katzen | Karte Hofhund, nur katalogisiert, Katze fehlt | Aufgaben ohne Warenproduktion |
+| Milch, Käse, Wolle, Garn, Honig, Wachs, Kerzen | Waren- und Rezeptkarten vorhanden, nur katalogisiert | an die Tierhaltung koppeln, Kuhmilch, Joghurt und Butter fehlen |
+| Schnittblumen, Sträuße | Wiesenstrauß katalogisiert, Lavendel und Sonnenblume sind Beetkulturen | Schnittblume als Ware, Strauß binden |
+| Rasenschnitt, Heu, Tiermist, organischer Dünger | Wiesenheu und Mineraldünger katalogisiert, Reifkompost spielbar | Kreislauf Wiese, Heu, Tier, Mist, Kompost, Boden |
+
+**Fest verdrahtete Stellen.** Diese Stellen kennen Ressourcen einzeln statt über ein Profil. Jede neue Ressource muss dort mitgezogen werden, bis ein gemeinsames Profil sie ersetzt:
+
+- Hofküche: Rezepte mit `cooking` in `native/TalCore/Inhalte/rezept.json` verlangen die Ware Apfel (`BloomContent.Configure` und `BloomContent.Load`). Gläser der Beetkulturen kommen aus `process` in `Flora/Kulturen.json`. Baumobst außer Apfel und Tierprodukte haben keinen Verarbeitungsweg.
+- Tierhaltung: `Flock` und die Aufgaben `hen_water`, `hen_feed`, `hen_care` und `hen_collect` sind auf Hühner zugeschnitten. Ein allgemeines Tierprofil fehlt.
+- Beratung der lokalen KI: `PlantConsult.Varieties` kennt nur Apfelsorten. Salzgrenzen in `WaterQuality.CropLimit` gibt es für fünf Kulturen.
+- Dorfschau (`VillageShow.cs`), Hofchronik (`Chronicle.cs`) und Fracht (`Freight.cs`) führen Schlüssel einzeln, im Client ebenso Marktstand (`Person.cs`), Kisten (`Architecture.cs`) und Saattüten (`Merchandise.cs`).
+- Züchtung kennt Erbse und Buschbohne.
+- Viele Pflanzennamen stehen nur auf Gattungsebene mit Beleg „auftrag“. Eine spielbare Kultur braucht einen Artnamen mit eigener Quelle (BotanyTests).
+
+**Reihenfolge der Umsetzung** nach Abhängigkeit, Nutzen, Aufwand und Risiko:
+
+1. Ressourcenregister mit Integrationsquote und Vollständigkeitsprüfungen im Kernlauf, vorhandene Mechaniken mit ihren Karten verbinden (BP-115.05). Grundlage für alles Weitere, geringes Risiko.
+2. Verarbeitung aller Baumfrüchte: Pflaumenmus, Pflaumenkonfitüre, Trockenpflaumen (BP-034.04). Kleiner Aufwand, nutzt Ernte, Lager und Küche.
+3. Paprika und Chili als Kulturformen von *Capsicum annuum* mit Chiliflocken und Gewürzmischung (BP-035.03).
+4. Schnittblumen und Floristik mit Rosen, Lilien und Sträußen (BP-035.04). Braucht eine eigene Blütenform.
+5. Imkerei mit Bienenvolk, Tracht, Bestäubung, Honig, Wachs und Kerzen (BP-052.01).
+6. Gräser, Rasen und Heu (BP-035.05), Löwenzahn als Wildpflanze (BP-046.07).
+7. Weidetiere auf einem allgemeinen Tierprofil (BP-052.02), dann Milch, Käse, Joghurt, Butter, Wolle und Garn (BP-054.01) sowie Tiermist und organischer Dünger (BP-048.02). Größtes Paket, berührt Personal, Bauen und Spielstände.
+8. Hofhund und Hofkatze (BP-052.03), Cranberry im Moorbeet (BP-034.05).
+9. Übrige katalogisierte Pflanzen, Tiere, Pilze und Geräte nach dem Register aus Schritt 1.
+
+## Balance: mehr Spaß, die Herausforderung bleibt
+
+Berat wünscht einen Balance-Durchgang nach dem Vorbild anderer Hofsimulationen (17.12.). Stufe 1 ist eine Messung: `Tal.Tests.dll --balance <Welten> <Tage>` (native/TalTests/BalanceTrials.cs). Befund und Vergleich mit Stardew Valley, Farming Simulator und Harvest Moon stehen in [Spielregeln und Balance](GAME_BALANCE.md#in-entwicklung-auf-main--wie-fühlt-sich-das-erste-jahr-an).
+
+- Stufe 2 (BP-010.01): Jede weitere Zukauffläche kostet je bereits zugekaufter Fläche 50 % ihres Grundpreises mehr. Die volle Hoffläche ist in der Messung an Tag 57 statt an Tag 30 bezahlt.
+- Nächste Stufen, jeweils vor und nach der Änderung mit `--balance` gemessen: Saatgut auf Anschreiben als Puffer am Anfang, neue Ausbauziele über das erste Jahr hinaus, eine Messung mit genutzten Zukaufflächen, kleine laufende Kosten je Beet, Hitze, Gewitterguss, Hagel, einen nachlässigen Hof sowie Schuppen, Kühlung, Land und Personal in die Messung aufnehmen.
 
 ## Weitere offene Prüfungen
 

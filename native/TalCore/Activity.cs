@@ -148,7 +148,7 @@ public sealed partial class Valley
                 job=new(tool,at);break;
             case "pick":case "roots":
                 if(obj==null||obj.Kind!="apple"||Fruit(obj.Id) is not {} tree)return No("Wähle einen Apfelbaum.");
-                if(tool=="pick"&&tree.Fruit==0)return No("Noch keine reifen Äpfel.");
+                if(tool=="pick"&&tree.Fruit==0)return No($"Noch keine reifen {FruitOf(obj.Cultivar).Plural}.");
                 if(tool=="roots"&&(tree.Moisture==4||F.Weather=="rain"))return No("Die Wurzeln sind feucht.");
                 job=new(tool,obj.Door,obj.Id);break;
             case "fill":job=new(tool,Well.Door,Well.Id);break;
@@ -487,7 +487,10 @@ public sealed partial class Valley
         }
         return result;
     }
-    public const double ClockRate=2;
+    // Game minutes per simulated second at 1x speed. One minute per second gives an awake day from
+    // 07:00 to midnight about 17 real minutes (BP-004, longer days). Walking and work keep their
+    // real-time pace, so more fits into one day. Sleep and rest are accelerated in the client.
+    public const double ClockRate=1;
     const double AwakeStep=.05;
     // An action can complete just after a tick boundary. Allow for one
     // pickup plus a wait for the customer and one handover at each door.

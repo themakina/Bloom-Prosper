@@ -19,6 +19,7 @@ if(args is ["--habitat-years",var horizon]){HabitatTests.Years(int.Parse(horizon
 if(args is ["--save-bench"]){SaveTrial.Run();return;}
 if(args is ["--integrity"]){IntegrityTests.Run();return;}
 if(args.Length==4&&args[0]=="--sales-paths"){LogisticsTests.PathWindow(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}
+if(args.Length==3&&args[0]=="--balance"){BalanceTrials.Run(int.Parse(args[1]),int.Parse(args[2]));return;}
 if(args.Length==4&&args[0]=="--farm-years"){FarmSeasons.Run(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}
 if(args.Length==4&&args[0]=="--plan-years"){LogisticsTests.Matrix(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]),true);return;}
 if(args.Length==4&&args[0]=="--network-years"){LogisticsTests.Matrix(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}
@@ -26,6 +27,7 @@ if(args.Contains("--morning")){MorningTests.Run();return;}
 if(args.Contains("--workforce")){WorkforceTests.Run();return;}
 if(args.Contains("--uebersicht")){OverviewTests.Run();return;}
 if(args.Contains("--regeln")){RuleTests.Run();return;}
+if(args.Contains("--preiswege")){PriceTests.Routes();return;}
 if(args.Contains("--ursachen")){CauseTests.Run();return;}
 if(args.Contains("--centre")){HallTests.Run();return;}
 if(args.Contains("--chronicle")){ChronicleTests.Run();return;}

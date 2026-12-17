@@ -44,11 +44,14 @@ public sealed partial class Valley
             if(upgrade&&Content.Crop(key))f.Seeds.Add(key,0);
             f.Market.Add(key,new());f.Bag.Add(key,new int[3]);f.House.Add(key,new int[3]);
         }
+        // Baumfrüchte stehen nicht in Freshness, brauchen aber Preis und Lager wie jede Ware. Den Apfel kennt jeder Hof schon.
+        foreach(var t in TreeFruits){f.Market.TryAdd(t.Key,new());f.Bag.TryAdd(t.Key,new int[3]);f.House.TryAdd(t.Key,new int[3]);}
     }
     // Crops and jars added to the catalogue after a save was written start empty in that save.
     internal static void AdoptCatalog(State state){
         var f=state.Farm;
-        foreach(string key in Atlas.Freshness.Keys){
+        // Baumfrüchte stehen nicht in Freshness, brauchen aber Preis und Lager wie jede Ware.
+        foreach(string key in Atlas.Freshness.Keys.Concat(TreeFruits.Select(t=>t.Key))){
             if(Content.Crop(key))f.Seeds.TryAdd(key,0);
             f.Market.TryAdd(key,new());f.Bag.TryAdd(key,new int[3]);f.House.TryAdd(key,new int[3]);
         }

@@ -84,7 +84,7 @@ public sealed class PlantAtlas
             Check(e.Taxon.Group=="Pflanze"&&e.Taxon.Species!=""&&e.Evidence!="auftrag"&&
                 (e.Warning==""||p.Key=="bean"&&e.Id=="FL-025"&&e.Warning=="Roh giftig"||p.Key=="potato"&&e.Id=="FL-096"&&e.Warning=="Vorsicht"),p.Ref);
             if(p.Good is not {} g){
-                Check((catalog.Crop(p.Key)||p.Key=="apple")&&catalog.Goods[p.Key].Latin==e.Taxon.Latin&&p.Process==null,p.Key);
+                Check((catalog.Crop(p.Key)||Valley.TreeFruitKey(p.Key))&&catalog.Goods[p.Key].Latin==e.Taxon.Latin&&p.Process==null,p.Key);
                 continue;
             }
             Check(Shapes.Contains(p.Model)&&p.Keep is >=1 and <=90&&g.Days is >=2 and <=40&&

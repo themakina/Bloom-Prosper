@@ -64,8 +64,46 @@ static class PriceTests
         Check(!Measures.TryRead("0,123",Unit.Litre,out _)&&!Measures.TryRead("-2",Unit.Kilogram,out _),"Genauigkeit");
         Console.WriteLine("OK Haushalte · 31 Abschlüsse, Arbeitstage, lokale Anteile und Budgetgrenze · sieben Maßeinheiten");
     }
+    // BP-066.07, Messprobe vor der gemeinsamen Preisrechnung: dieselbe Ware auf allen Verkaufswegen.
+    // Markt und Haustür gehen vom Stückpreis der Güte aus (Game.Price) und runden je Stück; ihre
+    // Aufschlüsselungen ergeben den gezahlten Betrag auf den Cent. Aufträge und Lieferverträge
+    // (ValleyDirector.RewardFor) nehmen den Preis der mittleren Güte, rechnen die Güte erst nach dem
+    // Runden auf und runden die ganze Menge einmal. Die Probe zählt diese Abweichungen, statt sie zu
+    // verbergen. Die gemeinsame Rechnung soll sie auf null bringen, ohne laufende Verträge zu ändern.
+    internal static void Routes(){
+        var v=Valley.Create(263);
+        Check(v.S.Lots.Count==0,"Frischer Hof ohne Chargen");
+        var snap=ValleyStore.Encode(v);
+        var goods=Valley.Content.Goods.Keys.Where(Valley.Produce).Order().ToList();
+        int cases=0,graded=0,bundles=0,bundled=0;decimal worst=0,worstBundle=0;
+        foreach(string k in goods){
+            for(int q=0;q<3;q++){
+                decimal unit=v.Game.Price(k,q);
+                Check(v.Game.PriceSteps(k,q)[^1].Price==unit,"Aufschlüsselung am Markt "+k);
+                foreach(var b in Valley.Content.Buyers.Values){
+                    cases++;
+                    decimal piece=Euro.Round(unit*(100+b.Premium)/100m),reward=ValleyDirector.RewardFor(v.Game.Price(k),1,q,b,0);
+                    if(reward!=piece){graded++;worst=Math.Max(worst,Math.Abs(reward-piece));}
+                }
+            }
+            for(int id=2;id<=5;id++){
+                var parts=v.DoorPriceParts(id,k);
+                Check(parts.Count>0&&parts.Sum(x=>x.Amount)==Euro.Round(v.Game.Price(k,1)*(100+v.DoorPremium(id,k))/100m),
+                    "Aufschlüsselung an der Haustür "+k);
+            }
+            foreach(var b in Valley.Content.Buyers.Values){
+                int n=b.Limit*2;bundles++;
+                decimal each=ValleyDirector.RewardFor(v.Game.Price(k),1,1,b,0)*n,once=ValleyDirector.RewardFor(v.Game.Price(k),n,1,b,0);
+                if(each!=once){bundled++;worstBundle=Math.Max(worstBundle,Math.Abs(each-once));}
+            }
+        }
+        Check(snap.SequenceEqual(ValleyStore.Encode(v)),"Preisvergleich hat gebucht");
+        Console.WriteLine($"OK Preiswege · {goods.Count} Waren, drei Güten, {Valley.Content.Buyers.Count} Abnehmer · Markt und Haustür aus demselben Stückpreis, "+
+            $"Aufschlüsselungen auf den Cent, nichts gebucht · Aufträge und Verträge: Güte in {graded} von {cases} Fällen erst nach dem Runden, "+
+            $"bis {Euro.Show(worst)}, Vertragsmenge in {bundled} von {bundles} Fällen einmal statt je Stück gerundet, bis {Euro.Show(worstBundle)}");
+    }
     public static void Run(){
-        Archive();Pricing();Budgets();
+        Archive();Pricing();Budgets();Routes();
         Check(Euro.Show(1234.5m)=="1.234,50 €"&&Euro.Show(-.01m,true)=="-0,01 €"&&Euro.Round(.005m)==.01m,"Deutsche Anzeige");
         Check(Euro.TryUnit("3,50",out var p)&&p==3.50m&&Euro.TryUnit(" 3.5 ",out var q)&&q==p,"Dezimalkomma");
         Check(Euro.TryUnit("201",out var high)&&high==201m,"Preis darf jeden Haushaltsetat übersteigen");

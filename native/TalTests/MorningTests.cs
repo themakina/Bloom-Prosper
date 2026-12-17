@@ -159,7 +159,7 @@ static class MorningTests
             if(plan.Stops.Count>0){Accept(v.StartMorning(plan));Drain(v);}
             if(days==1)Check(v.CheckLesson(),"Startbeleg");
             v.F.Forecast="sun";
-            Accept(v.StartRest(v.F.Day+1,390));v=Reload(v);v.Advance(1000);
+            Accept(v.StartRest(v.F.Day+1,390));v=Reload(v);v.Advance(2000/Valley.ClockRate);
             Check(v.F.Minutes==390&&!v.Resting,"Weckzeit");
         }
         Check(v.F.Tiles[0].Ready&&v.CheckLesson()&&v.PlanMorning(settings).Harvest==0,"Hülsen schützen");

@@ -154,6 +154,9 @@ public sealed partial class Valley
     public (int Missing,int Grade) FrostToll(Tile t)=>History(t) is {Frost:>0} r&&S.Frost is {Rule:>0} f?f.Toll(StressNights(t,r.Frost)):(0,0);
     // Erfrorene Stück, soweit sie über Trockenstress und Fäulnis derselben Ernte hinausgehen.
     public int FrostLoss(Tile t)=>TollLoss(t,Math.Max(DryToll(t).Missing,WetToll(t).Missing),FrostToll(t).Missing);
+    // Wärmeliebende Baumfrüchte (Klima warm: Aprikose, Pfirsich, Granatapfel) leiden schon in einer einfachen Frostnacht,
+    // Apfel, Quitte und Zwetschge erst bei Spätfrost.
+    int BlossomStage(FruitTree t)=>Atlas.Profiles.TryGetValue(FruitOf(By(t.Id)?.Cultivar).Key,out var p)&&p.Climate=="warm"?1:2;
     // Äpfel, die der nächste Fruchtansatz dieses Baums nach Blütenfrost verliert.
     public int BlossomLoss(FruitTree t)=>S.Frost is {Rule:>0} f&&t.Frost>0?f.BlossomLoss(t.Frost):0;
 
@@ -201,8 +204,8 @@ public sealed partial class Valley
         f.Last=F.Day;f.Level=stage;f.Cold=low;
         f.Low=Math.Min(f.Low,low);f.Peak=Math.Max(f.Peak,stage);
         int blossoms=0;
-        if(f.Rule>0&&!FrostGrace&&stage>=2)
-            foreach(var tree in S.Trees.Where(x=>x.Days>=FrostLedger.Bloom)){
+        if(f.Rule>0&&!FrostGrace)
+            foreach(var tree in S.Trees.Where(x=>x.Days>=FrostLedger.Bloom&&stage>=BlossomStage(x))){
                 tree.Frost=Math.Min(FrostLedger.Blossom,tree.Frost+1);
                 blossoms++;
             }
@@ -211,7 +214,7 @@ public sealed partial class Valley
             1=>$"Frostnacht · {low} °C am Hof. Im Freiland sind wärmeliebende Kulturen gefährdet.",
             2=>$"Spätfrost · {low} °C am Hof. Im Freiland sind auch übliche Kulturen und Blüten gefährdet.",
             _=>$"Strenger Spätfrost · {low} °C am Hof. Im Freiland sind auch abgehärtete Kulturen gefährdet."})+
-            (blossoms>0?$" Blüten an {(blossoms==1?"1 Apfelbaum":$"{blossoms} Apfelbäumen")} erfroren.":""));
+            (blossoms>0?$" Blüten an {(blossoms==1?"1 "+FruitOn(S.Trees.First(x=>x.Frost>0)).Tree:$"{blossoms} {TreeWords(S.Trees.Where(x=>x.Frost>0)).Trees}n")} erfroren.":""));
     }
 
     // Einmal je Tagesabschluss, nach Trockenheit und Nässe und vor dem Vertrauen der Haushalte.
@@ -370,8 +373,8 @@ public sealed partial class Valley
             "harvest",fewer>0?$"−{fewer} Stück":"ohne Einbuße"));
 
         links.Add(new("blossom","Erfrorene Apfelblüten",
-            trees.Count==0?"Kein Apfelbaum auf dem Hof":frozen==0?$"{blooming} von {trees.Count} Apfelbäumen blühfähig · keine Blüte erfroren":
-                $"{frozen} von {trees.Count} Apfelbäumen mit Blütenfrost · bis {blossomLoss} Äpfel weniger je Ansatz"+(f is {Apples:>0}?$" · bisher {f.Apples} Äpfel weniger":""),
+            trees.Count==0?"Kein Apfelbaum auf dem Hof":frozen==0?$"{blooming} von {trees.Count} {TreeWords(trees).Trees}n blühfähig · keine Blüte erfroren":
+                $"{frozen} von {trees.Count} {TreeWords(trees).Trees}n mit Blütenfrost · bis {blossomLoss} {TreeWords(trees).Fruits} weniger je Ansatz"+(f is {Apples:>0}?$" · bisher {f.Apples} Äpfel weniger":""),
             !counts||frozen==0?0:frozen*2<Math.Max(1,trees.Count)?2:3,
             on?$"Ab Spätfrost erfrieren die Blüten blühfähiger Apfelbäume. Jeder Fruchtansatz dieses Jahres trägt dann weniger Äpfel: bei Leicht einen, bei Mittel einen je Nacht bis zwei, bei Stark zwei je Nacht bis vier. Mindestens ein Apfel bleibt."+mercy:off,
             "Gegen Blütenfrost hilft kein Vlies. Ein zweiter Baum in der Nähe bestäubt und bringt zwei Äpfel mehr je Ansatz.",
