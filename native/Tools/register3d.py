@@ -30,9 +30,10 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
             'Mobilspiel':'Detailprobe und Spielende mit Vulkan Mobile unter Windows',
             'Code':'Quellstelle, gesonderter Test offen'}
 # Farm chronicle, distinctions, reputation, regular customers and the village show share one log with a
-# full core and client run. It was written anew with the village show, because the show adds honours,
-# a record and a part of every bid. Chronik-Linux.txt stays as the record of the earlier code.
-LOG.update(Chronikkern='Dorfschau-Linux',Chronikspiel='Dorfschau-Linux')
+# full core and client run. It was written anew with the honours for breeding and staff, because they
+# read the books of both systems and farm varieties take part in the show. Chronik-Linux.txt and
+# Dorfschau-Linux.txt stay as the records of the earlier code.
+LOG.update(Chronikkern='Ehrungen-Linux',Chronikspiel='Ehrungen-Linux')
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
 EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Kernlauf',Chronikspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Guided first sale and the farm build-up after it: the full core run, the full client run and all
@@ -72,7 +73,7 @@ EVIDENCE.update(Schalterspiel='Linux-Client ohne Bildausgabe')
 LOG.update(Windkern='Pflanzenwind-Linux',Windkarte='Pflanzenwind-Linux')
 EVIDENCE.update(Windkern='Ortswind und Windlast im Linux-Kern')
 # Cost accounting: the complete core run and the complete client run share their own Linux log.
-LOG.update(Betriebkern='Betrieb-Linux',Betriebspiel='Betrieb-Linux')
+LOG.update(Betriebkern='Betriebsprognose-Linux',Betriebspiel='Betriebsprognose-Linux')
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
 EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 # Cross-system logic check: the complete core run with OK LOGIKPRÜFUNG has its own Linux log.

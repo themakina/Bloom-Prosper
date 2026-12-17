@@ -111,6 +111,7 @@ public partial class Hud
             }
             index.Add(new("Ausruhen","Aufstehzeit und Verpflegung","Schlaf Essen Trinken Hunger Durst Müdigkeit Uhr Wecker",1,()=>App.Open("day")));
             index.Add(new("Wasserbuch","Mischung, Analyse und Herkunft","Wasserqualität Regenwasser Labor Wasserprobe EC Salz pH Umkehrosmose Leitfähigkeit Brunnen",1,()=>OpenWater()));
+            index.Add(new("Versicherungspolice","Ernteversicherung gegen Trockenschaden im Freiland","Versicherung Police Beitrag Erstattung Trockenschaden Schaden Dürre Absicherung Hofkasse",1,()=>OpenCover()));
             index.Add(new("Hofkasse","Kredit, Rückzahlung und Bauteilverkauf","Kasse Geld Liquidität Finanzierung Zinsen Tilgung Raten Stundung Insolvenz Sanierung Rückbau Bauteile",1,()=>OpenFinance()));
             index.Add(new("Rasen mähen","Wiese markieren und bahnweise kürzen","Schnittgut Mulch Gras Mahd Rasenmäher",1,()=>App.SwitchTool("mow")));
             index.Add(new("Möglichkeiten","Nächste Schritte und Voraussetzungen","Fortschritt Freischaltungen Ratgeber Tutorial Anleitung Hilfe Einstieg",1,()=>OpenJourney()));
@@ -137,6 +138,7 @@ public partial class Hud
             index.Add(new("Ergebnisrechnung","Erlöse, Kosten und Ergebnis eines Zeitraums","Betrieb Gewinn Verlust Aufwand Ertrag Laufende Kosten Kassenbrücke Überschuss",1,()=>OpenEnterprise(1)));
             index.Add(new("Bilanz","Vermögen, Schulden und Eigenkapital","Betrieb Vermögen Vorräte Kredit Eigenkapital Reinvermögen Vermögensübersicht",1,()=>OpenEnterprise(2)));
             index.Add(new("Anlagen und Abschreibung","Anschaffungswert, Abschreibung und Zeitwert","Betrieb Anlagevermögen Verschleiß Wertverlust Nutzungsdauer Restwert Gebäude Geräte",1,()=>OpenEnterprise(3)));
+            index.Add(new("Kassenprognose","Feste Zahlungen, Ernte und Kasse der nächsten sieben Tage","Betrieb Prognose Vorhersage Ausblick Liquidität Zahlungsfähigkeit Engpass Löhne Raten Kühlstrom Vorschau",1,()=>OpenEnterprise(4)));
             index.Add(new("Chargen prüfen","Prüfplan, Sperren und Freigaben","Qualität Chargen Prüflos Lager Herkunft Frische Resttage Qualitätssicherung Freigabe Sperre",1,()=>OpenFreight(8)));
             index.Add(new("Lieferungen","Tour mit realem Warenbestand planen","Frische Wege Fracht Kühlung Lieferplan Vorlage Tour Lager Ware Charge Logistik",1,()=>OpenFreight()));
             index.Add(new("Komposter","Pflanzliche Reste am Haus sammeln","Kompost Dünger Recycling Kreislauf Sammelbox",1,()=>OpenFreight(5)));

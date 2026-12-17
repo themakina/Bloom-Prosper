@@ -186,12 +186,28 @@
       "supplement": [
         "Lieferanten-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "a45f549d5c35db210d16b4a6f23b200d9f83a76bbb0c9bfbc838f7f3be2d746c",
+      "results": "3761d4ab406263a81e7c06d9c823c937b0c188f74568ad1eeac98bb8195ed0c6",
+      "supplement": [
+        "Logik-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "7efb00271ab0676a8e0b87a388c37bc859f7371af251b8dd477db8a6796c6e78",
+      "results": "6a57b1abd293c346f7aa4e2af486db4a1d57e23b94642ae0bb6d94002df5c3e9",
+      "supplement": [
+        "Betriebsprognose-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "a45f549d5c35db210d16b4a6f23b200d9f83a76bbb0c9bfbc838f7f3be2d746c",
-  "results": "3761d4ab406263a81e7c06d9c823c937b0c188f74568ad1eeac98bb8195ed0c6",
+  "code": "298749f07418f11929a4cff286ec29ed6d79d648a08590d199ab1b493ce8e89a",
+  "results": "341b41ff60620bed9c5e841415e3cd7ab1fde1a7f50a9fd26a96af71a66ddd98",
   "supplement": [
-    "Logik-Linux.txt"
+    "Ehrungen-Linux.txt"
   ]
 }
