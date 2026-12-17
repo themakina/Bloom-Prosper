@@ -34,10 +34,10 @@ Ausgangsstand: main `61e512b` (Ressourcenregister, PR 93), Linux-Cloud mit 4 Ker
 
 | Messung | Godot 4.5.1, .NET 8 | Probe mit Godot 4.8, .NET 10 |
 |---|---|---|
-| Kernlauf `Tal.Tests` | BASE_CORE | folgt mit Paket M1 |
-| Übersetzung `native/Tal` | BASE_BUILD | 0 Fehler, 1 veraltete API (`SpinBox.Suffix` → `SpinBox.Format`, native/Tal/Controls.cs:228), 33 s |
-| Import des Projekts | BASE_IMPORT | MIG_IMPORT |
-| Clientproben `--tal-check` | BASE_CLIENT | MIG_CLIENT |
+| Kernlauf `Tal.Tests` | 289 OK, Exit 0; Übersetzung 21 s, Lauf 162 s (gleichzeitig mit anderen Läufen) | Kern und TalCore übersetzen mit net10.0 fehlerfrei; voller Lauf folgt mit Paket M1 |
+| Übersetzung `native/Tal` | 33 s, fehlerfrei | 0 Fehler, 1 veraltete API (`SpinBox.Suffix` → `SpinBox.Format`, native/Tal/Controls.cs:228), 33 s |
+| Import des Projekts | 89 s, ohne Fehler | 101 s, ohne Fehler |
+| Clientproben `--tal-check` | 184 OK, Exit 0, 155 s | 184 OK, Exit 0, 136 s; alle 184 Zeilen wortgleich mit 4.5.1, keine Fehler oder Warnungen im Protokoll |
 
 Noch nicht gemessen, weil die Cloud keine Grafikkarte hat: GPU-Framezeiten, FPS-Verteilung und 1 %-Low, Grafikspeicher, Draw Calls mit echtem Treiber, Forward+ (lavapipe liefert kein brauchbares Bild) und der Start der Windows-EXE (Wine stürzt ab). Diese Werte entstehen im Windows-Workflow und auf dem lokalen Rechner (laut GRAFIK.md Legion 5 mit RTX 3060 Laptop). Vergleichsszene für Bilder bleibt der Schaugarten an Tag 74 um 07:38 (siehe [Grafik](GRAFIK.md)).
 
@@ -73,6 +73,7 @@ Aus den drei offiziellen Anleitungen, abgeglichen mit dem Code von `61e512b`.
 | Glow mischt standardmäßig mit „Screen“ statt „Soft Light“ und wird heller | 4.6 | native/Tal/Daylight.cs:84 schaltet Glow ohne festen Mischmodus | Mischmodus festlegen oder Glow neu abstimmen, Bildvergleich |
 | Volumetrischer Nebel wird physikalisch genauer und heller | 4.6 | Daylight.cs:52–57 und 136 (Dichte, Albedo) | Dichte ausgleichen, nur Forward+ betroffen |
 | Szenen ohne `load_steps`, mit eindeutigen Knoten-IDs | 4.6 | alle .tscn und .tres | einmal mit 4.8 neu speichern, als eigener Commit |
+| Der Import ergänzt jede Textur um `compress/high_quality_mode`, `mipmaps/preserve_alpha_test_coverage` (aus) und `mipmaps/alpha_test_threshold` | 4.8 | 193 .import-Dateien, vor allem native/Tal/Surfaces, Art und Haven; project.godot bleibt beim Import gleich | als eigener Commit übernehmen; Alpha-Abdeckung für Blätter und Gräser gezielt einschalten (Paket M5) |
 | Alt+Enter schaltet Vollbild eingebaut | 4.8 | eigenes F11 an drei Stellen: Main.cs:544, RestWindow.cs:21, Windows.cs:392 | F11 auf die Aktion `ui_toggle_fullscreen` legen, eine Stelle statt drei |
 | `SpinBox.Suffix` veraltet | 4.8 | Controls.cs:228 | `SpinBox.Format` |
 | Tiefenpuffer nach dem transparenten Pass nur mit `access_resolved_depth` | 4.8 | LensPass.cs (Tiefenkopie mit Umgehung für Compatibility 4.5.1) | Shader prüfen, Umgehung wenn möglich entfernen |
@@ -101,7 +102,7 @@ Jede Zeile wird erst mit Implementierung und Beleg als umgesetzt geführt. Versi
 
 Jedes Paket bekommt eigene Commits, einen eigenen Prüflauf nach [TESTING](../../TESTING.md#prüflauf-nach-einer-änderung-am-spiel) und landet über die Merge-Reihe. Die Spielregeln bleiben unverändert.
 
-1. **M0 Ausgangssicherung und Messung.** Zweig von main `61e512b`, Messung oben. Stand: erledigt bis auf die GPU-Werte.
+1. **M0 Ausgangssicherung und Messung.** Zweig von main `61e512b`, Messung oben. Die Probe mit Godot 4.8 und .NET 10 änderte nur BloomAndProsper.csproj und Directory.Build.props und lief in einem getrennten Arbeitsbaum. Stand: erledigt bis auf die GPU-Werte.
 2. **M1 Werkzeugkette.** global.json, Directory.Build.props, Godot.NET.Sdk 4.8.0, net10.0 in allen aktiven Projekten, Skripte und Workflow auf 4.8 und .NET 10, `SpinBox.Format`. Prüfung: voller Lauf mit `einzelnachweis.sh` unter Godot 4.8, Paketprüfung, Windows-Workflow. Hängt an nichts.
 3. **M2 Projekt- und Szenenformat.** Import mit 4.8, Funktionsliste „4.8“, Szenen und Ressourcen neu speichern, `.uid`-Dateien. Prüfung: Import ohne Fehler, Clientproben. Hängt an M1.
 4. **M3 Verhaltensänderungen ausgleichen.** Glow, Nebel, Vollbild-Taste, Tiefenpuffer, Eingabegeräte. Prüfung: Bildmessung der Vergleichsszene vorher und nachher, Clientproben. Hängt an M2.
