@@ -77,6 +77,7 @@ Beides gehört zur Regel **Ausbreitung** unter **Karte → Vegetation → Spielr
 
 - **Die Feuchtekarte zeigt es.** Unter **Karte → Vegetation → Standort → Feuchte** ist trockener Boden hell und nasser blau. Wähle ein Feld: Darunter steht, wie feucht es ist, ob es schneller oder langsamer trocknet als die offene Wiese und warum. Im Hof ist der Boden an feuchten Stellen etwas dunkler.
 - **Beete haben ihren eigenen Wasserhaushalt.** Was du gießt und was der Regen bringt, zählt im Beet für sich. Die Karte zeigt dort die Feuchte des Beets.
+- **Die Wiese lebt vom Wasser ihres Feldes.** Wo der Boden noch feucht ist, im Schatten, am Ufer oder in einer Senke, wächst das Gras schneller, Moos breitet sich aus, Laub verrottet rascher und Trampelpfade wachsen eher zu. Auf sonnigem, ausgetrocknetem Boden geht das alles langsamer.
 - **Staub kommt vom trockenen Boden.** Kies und Trampelpfade stauben erst, wenn sie an ihrem Ort abgetrocknet sind. Im Schatten bleibt ein Weg länger ruhig als in der Sonne.
 
 ## Pflanzen und Wasser
