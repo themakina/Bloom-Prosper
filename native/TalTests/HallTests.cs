@@ -552,7 +552,11 @@ static class HallTests
             }
             // On most days the household walks home in peace. Otherwise the hall closes with customers inside.
             if(random.Next(4)!=0)Run(9,()=>v.HallGuests.Count>0);
-            else if(v.HallGuests.Count>0)closed++;
+            else{
+                // A morning round ends before the afternoon household sets out. The farm waits for it and closes the hall with it inside.
+                if(slot==0)Run(9,()=>v.HallGuests.Count==0&&v.F.Minutes<Valley.VillageShoppingTimes[1]+20);
+                if(v.HallGuests.Count>0)closed++;
+            }
             Accept(v.Finish());v=Reload(v);
             Check(Valley.RangeGoods.Keys.All(k=>v.OnShelf(k)>=0)&&v.HallGuests.Count==0&&v.TillLine.Count==0,"Regal überzogen oder Halle nicht geschlossen");
             // Deliveries on the road: held back by snow or by the shortage of the season.

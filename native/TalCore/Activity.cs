@@ -487,7 +487,10 @@ public sealed partial class Valley
         }
         return result;
     }
-    public const double ClockRate=2;
+    // Game minutes per simulated second at 1x speed. One minute per second gives an awake day from
+    // 07:00 to midnight about 17 real minutes (BP-004, longer days). Walking and work keep their
+    // real-time pace, so more fits into one day. Sleep and rest are accelerated in the client.
+    public const double ClockRate=1;
     const double AwakeStep=.05;
     // An action can complete just after a tick boundary. Allow for one
     // pickup plus a wait for the customer and one handover at each door.

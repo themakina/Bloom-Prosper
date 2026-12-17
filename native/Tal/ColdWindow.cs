@@ -71,6 +71,7 @@ public partial class Hud
             T(amounts[i],655+i*189,384,173,25,i==3?Ochre:Milk,false,true);
         }
         T($"{q.Eligible} Stück mit Kühlbedarf   ·   {q.Extra} davon gewinnen heute einen Tag",655,443,733,18,Milk);
+        if(V.HeatCoolingShare is >0 and var heat)T($"Hitze {V.HeatToday} °C am Hof   ·   heute {heat} % mehr Strom für die Kühlung",655,474,733,16,Ochre);
         PowerGraph();
         void Transfer(bool incoming){
             originalLoad=null;draft=new(incoming?0:b.Id,incoming?b.Id:Valley.Village,V.TransportLimit(false));FreightTab(0);
