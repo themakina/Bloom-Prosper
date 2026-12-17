@@ -63,7 +63,7 @@ public partial class Hud
             bool soggy=V.WetRule>0&&V.Waterlogged(t),threat=V.FrostThreat(t),covered=V.Fleeced(t.Id);
             string frost=V.FrostRule==0?"":threat?(covered?"erfriert trotz Vlies heute Nacht":"erfriert heute Nacht"):
                 nights>0?$"{nights} {(nights==1?"Frostnacht":"Frostnächte")}":covered?"unter Vlies":"";
-            string soil=$"Boden {V.BedSoil(t)}   ·   {(hold>=3?"keine Staunässe":"Staunässe "+Valley.ToleranceName(hold))}";
+            string soil=$"Boden {V.BedSoil(t)}{(V.Sunken(t)?" in einer Senke":"")}   ·   {(hold>=3?"keine Staunässe":"Staunässe "+Valley.ToleranceName(hold))}";
             string wet=V.WetRule==0?"":frost!=""?soil+(V.Drained(t.Id)?"   ·   Drainage":"")+(soggy?"   ·   im Wasser":""):
                 soil+$"   ·   {(V.Drained(t.Id)?"Drainage liegt":"ohne Drainage")}"+(soggy?"   ·   steht jetzt im Wasser":"");
             T(string.Join("   ·   ",new[]{wet,frost}.Where(x=>x!="")),671,719,772,17,soggy||threat||nights>0?Rust:Fade);
