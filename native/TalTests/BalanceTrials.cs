@@ -82,9 +82,8 @@ internal static class BalanceTrials
         int LossNow()=>(v.S.Dry?.Lost??0)+(v.S.Wet?.Lost??0)+(v.S.Frost?.Lost??0);
         for(int day=1;day<=days;day++){
             if(v.F.Day!=day)break;
-            // Upgrade threshold: the cheapest permanent upgrade in the catalog.
-            decimal cheapest=Valley.Content.Upgrades.Values.Min(u=>u.Levels.Length>0?u.Levels[0]:decimal.MaxValue);
-            if(upgrade==0&&v.F.Money>=cheapest)upgrade=day;
+            // Upgrade threshold: the large basket, the first upgrade of the 3D farm (the 2D catalog's backpack is not sold there).
+            if(upgrade==0&&v.F.Money>=Valley.BasketCost)upgrade=day;
             if(beds.Count<maxBeds&&v.F.Money>=25+12*beds.Count)Dig();
             int season=v.F.Season;
             var ranked=v.F.Tiles.Count==0?[]:Valley.Content.Goods.Keys.Where(k=>Valley.Content.Crop(k)&&Valley.Content.Goods[k].Season.Contains(season))

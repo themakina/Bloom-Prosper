@@ -13,7 +13,7 @@ Die Projektleitung hat am 17. Dezember 2026 einen Balance-Durchgang beauftragt: 
 | Kasse nach dem Frühling (Tag 14) | 172 € |
 | Kasse nach dem Sommer (Tag 28) | 863 € |
 | Kasse nach einem Jahr | 2.501 € |
-| Erster Ausbau (Rucksack, 55 €) bezahlbar | Tag 7 |
+| Erster Ausbau (Erntekorb, 45 €) bezahlbar | Tag 7 |
 | Tiefster Kassenstand | 7,20 € |
 | Verdorbene Ware, Leerlauf ohne Saat | 0 |
 | Arbeitszeit je Tag mit acht Beeten (ab 7 Uhr) | 163 min (vor den längeren Spieltagen 327 min) |
