@@ -1,11 +1,11 @@
 {
-  "version": "1.0.0.0",
+  "version": "1.1.0.0",
   "day": "2026-12-17",
-  "previous": "0.2.0.30",
+  "previous": "1.0.0.0",
   "base": "85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c",
   "repo": "https://github.com/themakina/Bloom-Prosper",
   "report": "docs/Weitental2/Tests31/",
-  "published": "1.0.0.0",
+  "published": "1.1.0.0",
   "baseline": {
     "platform": "Windows",
     "code": "770a04324a9e741a8fe4e5e516e7c18d770cf50efb14be463f2f97e25ae2f1eb",
@@ -723,9 +723,9 @@
     }
   ],
   "platform": "Linux",
-  "code": "3ee835ae0d80351a720a76c01531f06ced1aa80c0bf8c692066209fc8165e3cb",
-  "results": "bd1bb4ad0036296953cac36af577452c1ffd15c89c4055f2ac9501a6a4b1e7b1",
+  "code": "0efc22f64b5769e4d74fab5ca452ee2539f37ee9bf60fe56e33f92a15be45d22",
+  "results": "b9b1b1491f336fd1c9ec9d1840e3e2195b99c1b0d3d578426e4bbbe77e14a9c3",
   "supplement": [
-    "Warenort-Linux.txt"
+    "Freigabe-1.1-Linux.txt"
   ]
 }

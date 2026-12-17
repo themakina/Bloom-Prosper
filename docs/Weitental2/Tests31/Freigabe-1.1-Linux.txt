@@ -1,11 +1,11 @@
-Bloom & Prosper 1.0.0.0 · 17.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode 3ee835ae0d80351a720a76c01531f06ced1aa80c0bf8c692066209fc8165e3cb
+Bloom & Prosper 1.1.0.0 · 17.12.2026 · Linux x64 · .NET SDK 8.0.134
+Spielcode 0efc22f64b5769e4d74fab5ca452ee2539f37ee9bf60fe56e33f92a15be45d22
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll
 dotnet build native/Tal -m:1 -v:q
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-hilfeziele
-Integritätsregel Ware an genau einem Ort (BP-115.03): nach jedem Schritt eindeutige Chargen, Chargensumme gleich Bestand, keine doppelt verplante Charge, mit Gegenprobe
+Vollständiger Kern- und Clientlauf für die Version 1.1.0.0 unter Linux ohne Bildausgabe. Offen: Start und Spiel auf einem Windows-Rechner.
     5 Warning(s)
     0 Error(s)
 OK Automatik · Regenstation und Gewächshaus, Prognose, Neuladen, 5 l echte Abgabe, Wiederholung wartet auf neue Abgabe
@@ -79,7 +79,7 @@ OK GARTENCENTER · 187 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saa
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
 OK Gartenroute · vier Beete · 62.04 m / 48.05 min → 29.66 m / 26.45 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 238.5 → 181.3 min · Vorschau und Vorschlag 1.04 ms
+OK Routenvergleich · 60 Beete · 238.5 → 181.3 min · Vorschau und Vorschlag 1.35 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen
 OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde
@@ -116,9 +116,9 @@ OK BLOOM VALIDATION · Freigabegrenze, Regelwechsel, fremder Hof, Abbruch, Duble
 OK MODULREGISTER · 54 Bereiche, 45 Systeme, 37 Adapter, Ereignissperre, Intervall und Leserechte
 OK PFLEGEPLAN · 3 Wege · 15.7 m · 9.60 l · drei Beete, Aufträge, Laden und Verbrauch
 OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
-OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 1 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 2 ms · 8 Einträge je Vorauswahl
 OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 7 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 76 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 91 ms · 8 Einträge je Vorauswahl
 OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM mit benannter Grenze, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
 OK TAGESNACHFRAGE · Erdbeere · Gebote 89.00 → 94.22 € · Standgrenze, Verkauf nach Laden, eine Modellrevision im laufenden Tag, Rückfall, Abschaltung und 2 defekte Zustände
 OK NACHBARBETRIEBE · 12 Lieferungen in 24 Tagen · Hof Lindenau · Möhre 19.90 → 17.99 € · Wetter und Anfragen unverändert, Laden, Ankündigung, Modellrevision, höchstens ein Ruhetag je Lieferung, Ruhe und 4 defekte Zustände
@@ -295,7 +295,7 @@ OK Hörmodell · Morgenchor, Jahreszeiten, Regen, Regentonne, Windschatten, Nach
 OK BETRIEBSÜBERSICHT · 9 Zeilen von Kasse bis Wetter · 82 Blicke über 2 Tage · Werte aus Kassenprognose, Wasserbilanz, Lager, Aufträgen, Lieferungen und Wirkungsketten · Aufträge in Arbeit, wartend und blockiert mit Beet und Grund · Auslastung des Personals · Nächte bis zur ersten Reife, 2 heruntergezählt und eine trockene Nacht ohne Wachstum · Vertragslieferung ohne Ware wichtig, mit reifem Beet (2 Stück) zu beachten, mit genug Ware ruhig · Verderb von 3 Stück am letzten Tag angekündigt und genau so gebucht · ohne Änderung am Spielstand · nach dem Laden gleich
 OK BETRIEBSREGELN · 7 Regeln · 7 Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall und Vertrag · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · Vorschlag bestätigt und verworfen · selbst geliefert bis zum Kostenlimit · nichts doppelt · Ausfall gemeldet, als Vertretung vorgeschlagen und bestätigt, selbst gebucht bis zum Kostenlimit, nichts doppelt · fehlende Vertragsware zwei Tage vor der Lieferung gemeldet, ohne Buchung, mit genug Ware still · voller Tag im Verlauf ohne Verlust heutiger Einträge
 OK URSACHEN · 9 Beete auf 3 Höfen · 72 Proben über 8 Tage · Güte und erwartete Ernte gleich der Rechnung des Kerns · 30 mit Verlust · Einflüsse: Mindesternte, Niedrigste Güte, Pflanzdichte, Pflegerückstand, Staunässe, Trockenstress · Übersicht nennt die erwarteten Stück und führt zu Ernte mit Verlust, Ursachen mit Verlust
-OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · 2500 Schritte · 981 ausgeführt · 17 Personalaufträge und Übergaben · 5 Verträge, Regelvorschläge und Policen · 796 abgelehnt ohne Nebenwirkung · 105 Speicherstände geladen und weitergespielt · 486 Auskünfte zum nächsten Schritt ohne Nebenwirkung, 187 davon auf dem laufenden Hof · 134 Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · jede Ware nach jedem Schritt in genau einer Charge und nie doppelt verplant · KI aus, Modellausfall und Modell je 8 Tage · 43 Rückfragen, 22 geändert, 0 bestätigt, 21 nach Kernregel · 8 Verkäufe · 24 Speicherstände · gleiches Wetter · Engpass Baustoffhandel Tag 50 bis 53 bei Dürre · 50 Wasserlieferungen mit 2117 l je einmal gebucht · Vorbestellung zum Morgen danach einmal bezahlt · Regal einmal aufgefüllt · 54 Speicherstände · Großhof 7 Tage mit 8 Beeten, 8 Anlagen und 3 Angestellten · 11 Schichten je einmal bezahlt · 32 Aufträge ohne doppelte Arbeit · 7 Speicherstände im Dienst weitergespielt · bis 10 KB · 10 Altspielstände geladen und je 100 Schritte weitergespielt · 276 ausgeführt · 55 Tagesabschlüsse · 50 Speicherstände · 2 Hinweise P3
+OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · 2500 Schritte · 981 ausgeführt · 17 Personalaufträge und Übergaben · 5 Verträge, Regelvorschläge und Policen · 796 abgelehnt ohne Nebenwirkung · 105 Speicherstände geladen und weitergespielt · 486 Auskünfte zum nächsten Schritt ohne Nebenwirkung, 187 davon auf dem laufenden Hof · 134 Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · KI aus, Modellausfall und Modell je 8 Tage · 43 Rückfragen, 22 geändert, 0 bestätigt, 21 nach Kernregel · 8 Verkäufe · 24 Speicherstände · gleiches Wetter · Engpass Baustoffhandel Tag 50 bis 53 bei Dürre · 50 Wasserlieferungen mit 2117 l je einmal gebucht · Vorbestellung zum Morgen danach einmal bezahlt · Regal einmal aufgefüllt · 54 Speicherstände · Großhof 7 Tage mit 8 Beeten, 8 Anlagen und 3 Angestellten · 11 Schichten je einmal bezahlt · 32 Aufträge ohne doppelte Arbeit · 7 Speicherstände im Dienst weitergespielt · bis 10 KB · 10 Altspielstände geladen und je 100 Schritte weitergespielt · 276 ausgeführt · 55 Tagesabschlüsse · 50 Speicherstände · 2 Hinweise P3
     4 Warning(s)
     0 Error(s)
 Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org

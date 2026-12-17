@@ -98,7 +98,6 @@ EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux
 LOG.update(Logikkern='Logikszenarien-Linux')
 LOG.update(Logikkern='Teilschritt-Linux')
 LOG.update(Logikkern='Integritaet-Preiswege-Linux')
-LOG.update(Logikkern='Warenort-Linux')
 PROBE_TYPES.update(Logikkern='Kern')
 EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')
 LOG.update(Lagekern='Vertragslieferung-Linux',Lagespiel='Vertragslieferung-Linux')
