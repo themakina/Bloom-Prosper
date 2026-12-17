@@ -7,8 +7,8 @@ public partial class Main
     // Betriebsregeln im Hofbuch (BP-079.01). Geprüft werden der Weg über die Übersicht, Anlegen mit Auslöser,
     // Grenze und Tageslimit, die gesperrte doppelte Regel, die Meldung zur vollen Stunde in Hofpost und Verlauf,
     // Ruhen und Entfernen, der Stand nach dem Laden, Vorschlag und Bestätigung einer Wasserlieferung, der Wechsel
-    // der Arbeitsweise, das Kostenlimit, die Vertretung bei Ausfall, die Saat auf der Einkaufsliste ohne Kauf und die Regeln
-    // für Bedienelemente in allen drei Reitern.
+    // der Arbeitsweise, das Kostenlimit, die Vertretung bei Ausfall, die Saat auf der Einkaufsliste ohne Kauf, der Abbruch
+    // eines überholten Vorschlags und die Regeln für Bedienelemente in allen drei Reitern.
     IEnumerable<int> RulesChecks(){
         phase="Betriebsregeln";
         LoadWorld(Valley.Create(263));V.F.Money=400;Open("");yield return 0;
@@ -180,6 +180,25 @@ public partial class Main
         Hit("Vorschlag list 0 ausführen");yield return 0;yield return 0;
         Must(V.S.Retail?.List.SingleOrDefault(l=>l.Key=="radish")?.Units==seedOffer!.Units&&V.F.Money==purse&&V.F.Seeds.Values.Sum()==stock&&
             V.RuleOffers.All(o=>o.Action!="list")&&V.RuleLog[^1].Act=="yes","Saat auf der Einkaufsliste, nichts gekauft");
-        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · Saat auf die Einkaufsliste vorgeschlagen und bestätigt, ohne Kauf · {regions} Bedienflächen geprüft");
+        Open("");yield return 0;
+
+        // Abbruch: Liegt inzwischen genug Saat im Vorrat, führt „Ausführen“ nichts aus, und zur nächsten vollen Stunde
+        // entfällt der Vorschlag mit Eintrag im Verlauf.
+        Must(V.SaveBasket([]).Ok&&V.AddRule("seeds",V.F.Seeds.Values.Sum()+2,1,"ask").Ok,"Zweite Saatregel, leere Liste");
+        string late=V.FarmRules[^1].Id;int enough=V.FarmRules[^1].Limit;
+        for(int i=0;i<31&&V.RuleOffers.All(o=>o.Rule!=late);i++)V.Advance(2/Valley.ClockRate);
+        Must(V.RuleOffers.SingleOrDefault(o=>o.Action=="list") is {Item:"radish"} fresh&&fresh.Rule==late,"Neuer Saatvorschlag");
+        while(V.F.Seeds.Values.Sum()<enough){
+            Must(V.Buy("radish",1).Ok,"Saat von Hand gekauft");
+            for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);
+        }
+        Ui.OpenRules();yield return 0;yield return 0;
+        Hit("Vorschlag list 0 ausführen");yield return 0;yield return 0;
+        Must(V.RuleOffers.SingleOrDefault(o=>o.Action=="list")?.Rule==late&&(V.S.Retail?.List.Count??0)==0,"Überholter Vorschlag nicht ausgeführt");
+        Open("");yield return 0;
+        for(int i=0;i<31&&V.RuleOffers.Any(o=>o.Rule==late);i++)V.Advance(2/Valley.ClockRate);
+        Must(V.RuleOffers.All(o=>o.Rule!=late)&&V.RuleLog.Any(e=>e.Rule==late&&e.Act=="no"&&e.Text.StartsWith("Vorschlag entfällt: Im Vorrat liegen inzwischen",StringComparison.Ordinal)),
+            "Überholter Vorschlag zur vollen Stunde entfallen");
+        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · Saat auf die Einkaufsliste vorgeschlagen und bestätigt, ohne Kauf · überholter Vorschlag nicht ausgeführt und entfallen · {regions} Bedienflächen geprüft");
     }
 }

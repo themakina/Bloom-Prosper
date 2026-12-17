@@ -768,12 +768,20 @@
       "supplement": [
         "Balancevarianten-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "5a63138cf867b02dfa101560af71cebb0ca2b9ec08b65b41899860467a44e3d5",
+      "results": "3c82a613980befceec68e5a4a49b2decb09cf17b338cb182f1ddd28b8180a86a",
+      "supplement": [
+        "Warenort-Personal-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "5a63138cf867b02dfa101560af71cebb0ca2b9ec08b65b41899860467a44e3d5",
-  "results": "3c82a613980befceec68e5a4a49b2decb09cf17b338cb182f1ddd28b8180a86a",
+  "code": "d6c35128973e54a973db65ab8bfc695270aaa1a559e0134399118fc34cd3eb7d",
+  "results": "f62fae1ef9964af740b55f4c2a458b5fd4f9cbd3117e6b791907d34f6661cc66",
   "supplement": [
-    "Warenort-Personal-Linux.txt"
+    "Regelabbruch-Linux.txt"
   ]
 }
