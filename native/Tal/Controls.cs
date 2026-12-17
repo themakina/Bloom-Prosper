@@ -186,7 +186,9 @@ public partial class Hud
         live.Add(id);field.Visible=true;
         float scale=side?panelScale:zoom;
         field.Scale=Vector2.One*scale;
-        field.Position=ScreenRect(r).Position;field.Size=r.Size;
+        // Erst die Größe, dann die Lage: Seit Godot 4.8 wächst ein Feld mit Rechts-nach-links-Anordnung
+        // beim Ändern der Größe nach links. So steht jedes Feld unabhängig davon an seinem Platz.
+        field.Size=r.Size;field.Position=ScreenRect(r).Position;
         field.TooltipText=hint;
         return (C)field;
     }
