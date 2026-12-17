@@ -96,8 +96,8 @@ public sealed partial class Valley
     public int Groundwater=>S.Dry?.Table??100;
     public int WellYield=>DryRule==0?100:S.Dry?.Yield??100;
     public int WellAtDawn=>S.Dry?.Well??DryLedger.Quota;
-    // Fehlendes Angebot im Tal in Prozent: die Lücken aus Trockenheit und Dauerregen zusammen.
-    public int RegionalShortage=>Math.Min(DryLedger.MaxShortage,DryGap+WetGap);
+    // Fehlendes Angebot im Tal in Prozent: die Lücken aus Trockenheit, Dauerregen und Spätfrost zusammen.
+    public int RegionalShortage=>Math.Min(DryLedger.MaxShortage,DryGap+WetGap+FrostGap);
     // Ab dieser Lücke zählt eine Übergabe an einen Haushalt als Lieferung in der Knappheit.
     public bool TightSupply=>RegionalShortage>=DryLedger.Tight;
     public bool DryAftermath=>S.Dry is {Rule:>0} d&&d.Stage==0&&(d.Yield<100||d.Gap>0);
@@ -134,7 +134,8 @@ public sealed partial class Valley
         return Content.Recipe(good)&&Content.Goods.TryGetValue(good,out var jar)?DrySensitivity(jar.Input)/2:0;
     }
     // Preisaufschlag einer Ware in Prozent. Jede Ursache wirkt auf die Waren, die ihr zuerst fehlen.
-    public int Scarcity(string good)=>Math.Min(DryLedger.MaxShortage*3/2,DryGap*DrySensitivity(good)/100+WetGap*WetSensitivity(good)/100);
+    public int Scarcity(string good)=>Math.Min(DryLedger.MaxShortage*3/2,
+        DryGap*DrySensitivity(good)/100+WetGap*WetSensitivity(good)/100+FrostGap*FrostSensitivity(good)/100);
     bool ScarceDemand=>RegionalShortage>=DryLedger.Scarce;
 
     bool Outdoors(Tile t)=>By(t.Id)?.Kind=="bed";
@@ -218,7 +219,8 @@ public sealed partial class Valley
         d.Shortage=d.Rule>0&&now>=2?Math.Min(Math.Max(d.Limit,d.Shortage),d.Shortage+d.Rule*now):Math.Max(0,d.Shortage-3);
         if(d.Shortage>d.Limit)d.Shortage=Math.Max(d.Limit,d.Shortage-3);
         WetDawn(report);
-        // Das Vertrauen folgt der gesamten Lücke im Tal, gleich ob Trockenheit oder Nässe sie verursacht.
+        FrostDawn(report);
+        // Das Vertrauen folgt der gesamten Lücke im Tal, gleich ob Trockenheit, Nässe oder Frost sie verursacht.
         bool active=ChainRules,tight=TightSupply;
         int grudge=Grudge;
         for(int i=0;i<4;i++){
@@ -303,7 +305,7 @@ public sealed partial class Valley
         };
     }
 
-    public IReadOnlyList<CausalChain> Chains()=>[DroughtChain(),WetChain()];
+    public IReadOnlyList<CausalChain> Chains()=>[DroughtChain(),WetChain(),FrostChain()];
 
     // Die zwölf Glieder in der Reihenfolge ihrer Wirkung. Alle Werte stammen aus dem laufenden Spielstand.
     public CausalChain DroughtChain()

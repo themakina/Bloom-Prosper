@@ -23,7 +23,7 @@ public partial class Hud
     }
     void FreightTab(int panel){
         detailReturn=null;
-        if(panel is 3 or 4 or 6 or 7 or 8)originalLoad=null;
+        if(panel is 3 or 4 or 6 or 7 or 8 or 11)originalLoad=null;
         if(panel==6){
             repeatDays=V.FindRoute(draft)?.Interval??0;
             confirmRoute=0;
@@ -36,7 +36,7 @@ public partial class Hud
     void FreightWindow(){
         Modal(139,65,1322,745,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}     /     {V.Stock} Stück im Bestand","Frische & Wege");
         if(routePage==2)ReturnButton(1081,74);
-        TabStrip(434,111,841,42,freightTabs,routePage,FreightTab);
+        TabStrip(434,111,841,42,freightTabs,routePage==11?4:routePage,FreightTab);
         Button(1283,111,96,42,"Handel",()=>App.Open("shop"),size:16,control:"Zum Handel");
         switch(routePage){
             case 0:Tour();break;
@@ -49,6 +49,7 @@ public partial class Hud
             case 8:InspectionWindow();break;
             case 9:CoolingComparison();break;
             case 10:LoadComparison();break;
+            case 11:BudgetBook();break;
         }
     }
     void PageBar(string title,int x,int y,int width,int total,int selected,int count,Action<int> change){

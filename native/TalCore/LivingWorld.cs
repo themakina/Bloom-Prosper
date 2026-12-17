@@ -13,7 +13,8 @@ public sealed partial class Valley
     public VillagePlan? DayPlan=>S.Intelligence?.Village is {} plan&&Policy("dynamics").CanOrder?plan:null;
     internal string PublicWeather=>$"{Content.Weather[F.Weather]} · morgen {Content.Weather[F.Forecast]}"+
         (DryStage>0?$" · {DryStageName(DryStage)}, Tag {DryDays} ohne Niederschlag":"")+
-        (WetStage>0?$" · {WetStageName(WetStage)}, Tag {WetDays} der Nässe":"");
+        (WetStage>0?$" · {WetStageName(WetStage)}, Tag {WetDays} der Nässe":"")+
+        (FrostCounts&&FrostStage>0?$" · {FrostStageName(FrostStage)}, {S.Frost!.Cold} °C in der Nacht nach Tag {S.Frost.Last}":"");
     internal string LocalFocus=>F.Weather=="rain"?"shelter":(Mix(S.Seed,F.Day+739)%4) switch{
         0=>"fair",1=>"social",_=>"garden"};
     internal Result PlanVillage(string focus){

@@ -2,7 +2,7 @@
 
 [Startseite](../../README.md) · [Spielanleitung](../../WEITENTAL.md) · [Alle Spieltipps](SPIELTIPPS.md)
 
-[Drei Verkaufswege](#drei-wege-zum-kunden) · [Kühlung planen](#wenn-die-ernte-bis-morgen-bleiben-soll) · [Stromkosten](#kühlstufen-vergleichen-und-platz-schaffen) · [Erfolg prüfen](#was-hat-sich-gelohnt)
+[Drei Verkaufswege](#drei-wege-zum-kunden) · [Etat der Haushalte](#warum-kauft-ein-haushalt-nichts) · [Kühlung planen](#wenn-die-ernte-bis-morgen-bleiben-soll) · [Stromkosten](#kühlstufen-vergleichen-und-platz-schaffen) · [Erfolg prüfen](#was-hat-sich-gelohnt)
 
 ## Die ersten Radieschen verkaufen
 
@@ -25,6 +25,16 @@ Am eigenen Stand öffnet **Handel → Kundengebote** die direkte Preiswahl. Gib 
 Bei einer **Dorfrunde** kombinierst du verschiedene Produkte. Pro Haushalt sind höchstens sechs Stück Vorrat möglich. Je nach Warenart zahlt er 18 % oder 4 % Aufschlag. Die Mengen beeinflussen die Preise an den späteren Türen. Bei „Schnellste Reihenfolge“ und „Höchster Gesamterlös“ bleibt die Grundzuteilung an die gewählten Haushalte erhalten. „Absatz vergleichen“ prüft zusätzlich Teilgruppen dieser Haushalte. Das ist keine Suche über alle denkbaren Packkombinationen. Eine bestätigte einzelne Standzusage darf Mitternacht überdauern. Dorfrunden müssen noch heute möglich sein.
 
 Mira kann nach bezahltem Schichtbeginn für 18 € bis zu vier Wege übernehmen. Ihre Traglast hängt vom Korb ab. Die Schubkarre steht der eigenen Figur zur Verfügung. In **Pläne** kannst du eine wiederkehrende Zusammenstellung mit optionaler Erinnerung nach 1 bis 56 Tagen speichern. Ohne Intervall bleibt die Vorlage manuell. Individuelle Chargen sind dafür ungeeignet. Der Plan richtet weder eine kostenlose Schicht ein noch reserviert er den künftigen Einkaufsetat eines Haushalts.
+
+## Warum kauft ein Haushalt nichts?
+
+**In Entwicklung auf main.** Öffne **Frische & Wege → Haushalte** und wähle unten **Haushaltsbuch**. Die Hofsuche findet die Seite auch unter „Etat“. Oben wählst du einen der vier Haushalte.
+
+Links steht sein Buch der letzten sieben Tage: **Lohn**, Ausgaben **bei dir** und im **Fachmarkt** und der **Etat** am Abend, darunter die Summe. Lohn kommt am Morgen für den Vortag. Von auswärts verdient ein Haushalt an fünf von sieben Tagen, dazu kommt sein Anteil an deinem Hofausbau. Mehr als 200 € hält kein Haushalt, ein voller Etat wächst also nicht weiter. Ganz unten steht, woraus sich sein Aufschlag an der Haustür zusammensetzt: 18 % auf seine Lieblingswaren unter den Waren von heute, 4 % auf andere, dazu sein Vertrauen aus der Knappheit und seine Stufe als Stammkunde.
+
+Rechts zeigt **Nachfrage im Dorf heute** für jede Ware der Jahreszeit und jede Ware auf deinem Hof, wie viele Stück das Dorf heute kaufen würde und zu welchem Wert. Die mittlere Spalte nennt, was der gewählte Haushalt davon nimmt, oder warum er nichts nimmt: **Vorrat voll**, **Bedarf für heute gedeckt**, **Etat zu klein** oder zum Beispiel **Etat reicht für 1 von 3**. Die Rechnung folgt der Dorfrunde. Zuerst kommen die Haushalte mit dem höchsten Aufschlag an die Reihe, jeder bis zu Bedarf und Etat, und mit jedem Stück fällt der Preis. Die Tour rechnet die Preise in der Reihenfolge ihrer Wege, deshalb kann der Erlös je Haushalt etwas abweichen.
+
+**Für … planen** übernimmt den gewählten Haushalt in **Tour planen**. Das Buch selbst bucht nichts. Ältere Spielstände beginnen ihr Buch am nächsten Morgen.
 
 ## Wenn die Ernte bis morgen bleiben soll
 

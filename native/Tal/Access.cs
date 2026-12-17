@@ -111,7 +111,7 @@ public partial class Hud
             }
             index.Add(new("Ausruhen","Aufstehzeit und Verpflegung","Schlaf Essen Trinken Hunger Durst Müdigkeit Uhr Wecker",1,()=>App.Open("day")));
             index.Add(new("Wasserbuch","Mischung, Analyse und Herkunft","Wasserqualität Regenwasser Labor Wasserprobe EC Salz pH Umkehrosmose Leitfähigkeit Brunnen",1,()=>OpenWater()));
-            index.Add(new("Versicherungspolice","Ernteversicherung gegen Trockenschaden im Freiland","Versicherung Police Beitrag Erstattung Trockenschaden Schaden Dürre Absicherung Hofkasse",1,()=>OpenCover()));
+            index.Add(new("Versicherungspolice","Ernteversicherung gegen Trockenheit und Staunässe im Freiland","Versicherung Police Beitrag Erstattung Trockenschaden Fäulnis Staunässe Nässe Dauerregen Schaden Dürre Absicherung Hofkasse",1,()=>OpenCover()));
             index.Add(new("Hofkasse","Kredit, Rückzahlung und Bauteilverkauf","Kasse Geld Liquidität Finanzierung Zinsen Tilgung Raten Stundung Insolvenz Sanierung Rückbau Bauteile",1,()=>OpenFinance()));
             index.Add(new("Rasen mähen","Wiese markieren und bahnweise kürzen","Schnittgut Mulch Gras Mahd Rasenmäher",1,()=>App.SwitchTool("mow")));
             index.Add(new("Möglichkeiten","Nächste Schritte und Voraussetzungen","Fortschritt Freischaltungen Ratgeber Tutorial Anleitung Hilfe Einstieg",1,()=>OpenJourney()));
@@ -132,6 +132,7 @@ public partial class Hud
             index.Add(new("Zeitvergleich","Abgeschlossene Tage im Hofbuch","Betrieb Kasse Finanzen Analyse Einnahmen Ausgaben Umsatz Kosten",1,()=>OpenReview(1)));
             index.Add(new("Heute Nacht","Haltbarkeit und Kühlstrom","Kosten Prognose Kühltechnik Sammelbox Verderb Frische Nachtvorschau",1,()=>OpenReview(2)));
             index.Add(new("Hofchronik","Auszeichnungen, Jahresseiten und Rekorde","Ansehen Rang Erfolge Meilensteine Chronik Jahresrückblick Rekord Prestige Titel Urkunde Langzeitziele",1,()=>OpenChronicle()));
+            index.Add(new("Haushaltsbuch","Lohn, Ausgaben und Etat je Haushalt","Etat Kaufkraft Geldbörse Lohn Einkommen Ausgaben Budget Haushalte Nachfrage Dorf Grenzpreis Einkauf",1,()=>OpenBudget()));
             index.Add(new("Stammkunden","Vertrauen und Treueaufschlag je Haushalt","Stammkundschaft Treue Kundenbindung Ruf Haushalte Kundenbuch Aufschlag Absage",1,()=>OpenChronicle(3)));
             index.Add(new("Schwerpunkte","Schauklassen mit Aufschlag am Hofstand","Spezialisierung Schwerpunkt Ausrichtung Betriebszweig Profil Gemüsebau Obstbau Tierhaltung Kräuteranbau Feinkost Eingemachtes Aufschlag Rang Platz",1,()=>OpenChronicle(5)));
             index.Add(new("Dorfschau","Schauklassen, Medaillen und Schausiegel","Wettbewerb Jury Medaille Gold Silber Bronze Siegel Zertifikat prämiert Schau Erntedank Wertung Punkte Einreichen",1,()=>OpenChronicle(4)));

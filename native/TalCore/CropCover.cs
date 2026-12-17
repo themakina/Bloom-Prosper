@@ -3,10 +3,16 @@ using Bloom;
 using static Bloom.Result;
 namespace Tal;
 
-// Ernteversicherung. Eine freiwillige Police für Beete im Freiland gegen den Trockenschaden, den die
-// Wirkungskette Trockenheit an der Ernte belegt: fehlende Stück und verlorene Güte. Beitrag und
-// Erstattung laufen über die gemeinsame Buchungsstelle. Ohne Police bleibt alles wie bisher.
-public sealed record CoverClaim(int Day,int Bed,string K,int Units,int Lost,int From,int To,decimal Damage,decimal Paid);
+// Ernteversicherung. Eine freiwillige Police für Beete im Freiland gegen den Wetterschaden, den die
+// Wirkungsketten Trockenheit und Dauerregen an der Ernte belegen: fehlende Stück und verlorene Güte
+// durch Trockenstress oder Fäulnis aus Staunässe. Beitrag und Erstattung laufen über die gemeinsame
+// Buchungsstelle. Ohne Police bleibt alles wie bisher.
+public enum CoverCause { Drought, Wet, Both }
+public sealed record CoverClaim(int Day,int Bed,string K,int Units,int Lost,int From,int To,decimal Damage,decimal Paid)
+{
+    // Ältere Belege kennen nur Trockenschaden.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public CoverCause Cause {get;init;}
+}
 public sealed class CropCover
 {
     public const int Records=8;
@@ -16,6 +22,11 @@ public sealed class CropCover
     // Beitrag je Nacht als Anteil am Versicherungswert eines Beetes, je Stufe der Regel Trockenperioden.
     static readonly decimal[] Rates=[0,.005m,.01m,.015m];
     public static decimal RateOf(int rule)=>rule is >=0 and <=3?Rates[rule]:0;
+    // Gegen Staunässe derselbe Satz je Stufe der Regel Dauerregen, gewichtet nach der Toleranz des Beetes:
+    // staut sich Wasser schon an nassen Tagen (Ton), zählt er anderthalbfach, ab Dauerregen einfach, erst
+    // bei Land unter halb. Ein Beet, das gar kein Wasser staut, zahlt dafür nichts.
+    public static decimal WetFactor(int tolerance)=>tolerance switch{<=0=>1.5m,1=>1m,2=>.5m,_=>0};
+    public static decimal WetRateOf(int rule,int tolerance)=>RateOf(rule)*WetFactor(tolerance);
 
     // Beginn der laufenden oder letzten Police und Tag ihres Endes, 0 solange sie läuft.
     public int Since,Ended;
@@ -41,7 +52,7 @@ public sealed class CropCover
         foreach(var claim in c.Recent){
             if(claim==null||claim.Day<last||claim.Day>f.Day||claim.Bed<1||claim.K==null||!Valley.Content.Crop(claim.K)||claim.Units<1||
                claim.Lost is <0 or >100||claim.From is <0 or >2||claim.To<0||claim.To>claim.From||claim.Lost==0&&claim.To==claim.From||
-               !Euro.Valid(claim.Damage)||claim.Damage<=0||claim.Paid<=0||claim.Paid!=Euro.Round(claim.Damage*Share))return false;
+               !Euro.Valid(claim.Damage)||claim.Damage<=0||claim.Paid<=0||claim.Paid!=Euro.Round(claim.Damage*Share)||!Enum.IsDefined(claim.Cause))return false;
             last=claim.Day;recent+=claim.Paid;
         }
         return recent<=c.Claims;
@@ -60,17 +71,22 @@ public sealed partial class Valley
     public bool Covered(Tile t)=>S.Cover is {Running:true} c&&t.Crop!=""&&Outdoors(t)&&
         History(t) is {} r&&Math.Max(r.Started,r.LastCut)>=c.Since;
     public decimal CoverValue(Tile t)=>t.Crop==""?0:Planting.For(t).Yield*CoverPrice(t.Crop,1);
-    // Beitrag einer Nacht. Nur ein wachsendes Beet kann in dieser Nacht Trockenstress erleiden.
+    // Beitrag einer Nacht. Nur ein wachsendes Beet kann in dieser Nacht Trockenstress oder Staunässe
+    // erleiden. Der Teil gegen Staunässe folgt dem Boden: Ton zahlt am meisten, Sand am wenigsten, und
+    // eine Drainage senkt ihn, weil sie das Beet zwei Nässestufen mehr vertragen lässt.
+    public decimal CoverRate(Tile t)=>CropCover.RateOf(DryRule)+CropCover.WetRateOf(WetRule,DrainageOf(t));
     public decimal CoverPremium(Tile t){
-        decimal rate=CropCover.RateOf(DryRule);
-        return rate==0||t.Ready||!Covered(t)?0:Math.Max(.01m,Euro.Round(CoverValue(t)*rate));
+        if(t.Ready||!Covered(t))return 0;
+        decimal rate=CoverRate(t);
+        return rate==0?0:Math.Max(.01m,Euro.Round(CoverValue(t)*rate));
     }
     public int CoveredBeds=>F.Tiles.Count(Covered);
     public decimal CoverTonight=>F.Tiles.Sum(CoverPremium);
 
     public string? CoverBlock()=>Insured?"Die Police läuft bereits.":
-        DryRule==0?"Unter Trockenperioden „Aus“ entsteht kein Trockenschaden.":
-        DryStage>0?"Während trockener Tage nimmt die Versicherung keine neuen Verträge an.":null;
+        DryRule==0&&WetRule==0?"Unter Trockenperioden und Dauerregen „Aus“ entsteht kein Wetterschaden.":
+        DryRule>0&&DryStage>0?"Während trockener Tage nimmt die Versicherung keine neuen Verträge an.":
+        WetRule>0&&WetStage>0?"Während nasser Tage nimmt die Versicherung keine neuen Verträge an.":null;
     public Result TakeCover(){
         if(CoverBlock() is {} reason)return No(reason);
         var c=S.Cover??=new();
@@ -100,22 +116,26 @@ public sealed partial class Valley
         return "";
     }
 
-    // Der belegte Trockenschaden, wenn das Beet jetzt geerntet würde. Fehlende Stück und Güte
+    // Der belegte Wetterschaden, wenn das Beet jetzt geerntet würde. Fehlende Stück und Güte
     // stammen aus derselben Rechnung, die den Ertrag mindert. Verglichen wird mit derselben Ernte
-    // ohne Trockennächte: Fäulnis aus Staunässe und Dauerschaden blieben auch dann, also zahlt
-    // die Police nur, was die Trockenheit darüber hinaus gekostet hat.
+    // ohne Trockennächte und ohne Fäulnisnächte: Trockenstress und Fäulnis treffen eine Ernte nur
+    // einmal mit dem stärkeren Verlust, ein Dauerschaden bliebe auch ohne beide. Frost ist nicht versichert:
+    // Er bliebe auch dann, also zählt nur, was Trockenheit und Fäulnis darüber hinaus gekostet haben.
     public CoverClaim? ClaimFor(Tile t){
         if(!Covered(t)||History(t) is not {} r)return null;
-        var dry=DryToll(t);
-        if(dry.Missing==0&&dry.Grade==0)return null;
-        var rot=WetToll(t);
-        int units=Game.HarvestUnits(t),lost=TollLoss(t,rot.Missing,dry.Missing),now=Game.Grade(t);
-        int sound=Game.GradeWith(t,rot.Grade<0?rot.Grade:Nature.Damage>0?DamageGrade(t,r.GradeChange):0);
+        var dry=DryToll(t);var rot=WetToll(t);var frost=FrostToll(t);
+        bool dried=dry.Missing>0||dry.Grade<0,rotten=rot.Missing>0||rot.Grade<0;
+        if(!dried&&!rotten)return null;
+        int units=Game.HarvestUnits(t),lost=TollLoss(t,frost.Missing,Math.Max(dry.Missing,rot.Missing)),now=Game.Grade(t);
+        int sound=Game.GradeWith(t,frost.Grade<0?frost.Grade:Nature.Damage>0?DamageGrade(t,r.GradeChange):0);
         if(lost==0&&sound<=now)return null;
         decimal full=CoverPrice(t.Crop,sound),damage=lost*full+units*(full-CoverPrice(t.Crop,now));
         decimal paid=Euro.Round(damage*CropCover.Share);
-        return damage<=0||paid<=0?null:new(F.Day,t.Id,t.Crop,units,lost,sound,now,damage,paid);
+        return damage<=0||paid<=0?null:new(F.Day,t.Id,t.Crop,units,lost,sound,now,damage,paid)
+            {Cause=dried&&rotten?CoverCause.Both:rotten?CoverCause.Wet:CoverCause.Drought};
     }
+    public static string CauseName(CoverCause cause)=>cause switch{
+        CoverCause.Wet=>"Staunässe",CoverCause.Both=>"Trockenheit und Staunässe",_=>"Trockenheit"};
     string SettleClaim(CoverClaim claim){
         if(S.Cover is not {Running:true} c||!Euro.Valid(F.Money+claim.Paid)||!Euro.Valid(c.Claims+claim.Paid))return "";
         Game.BookMoney(CropCover.Payout,claim.Paid,claim.K,claim.Units);
@@ -123,17 +143,23 @@ public sealed partial class Valley
         c.Recent.Add(claim);
         if(c.Recent.Count>CropCover.Records)c.Recent.RemoveRange(0,c.Recent.Count-CropCover.Records);
         string name=Content.Goods[claim.K].Name;
-        F.Log.Events.Add($"Ernteversicherung · {name} von Beet {claim.Bed}: Trockenschaden {Euro.Show(claim.Damage)}, Erstattung {Euro.Show(claim.Paid)}.");
+        F.Log.Events.Add($"Ernteversicherung · {name} von Beet {claim.Bed}: Schaden durch {CauseName(claim.Cause)} {Euro.Show(claim.Damage)}, Erstattung {Euro.Show(claim.Paid)}.");
         return $"Versicherung erstattet {Euro.Show(claim.Paid)}";
     }
 
     public static string CoverRule(int rule)=>CropCover.RateOf(rule) is var rate&&rate>0?
         $"{Measures.Number(rate*100,Unit.Percent)} % je Nacht":"kein Beitrag";
+    // Beitragssatz in Worten: Trockenheit nach der Regel, Staunässe nach Regel und Boden der Beete.
+    public string CoverRates(){
+        decimal dry=CropCover.RateOf(DryRule),wet=CropCover.RateOf(WetRule);
+        string Pct(decimal x)=>Measures.Number(x*100,Unit.Percent)+" %";
+        return dry==0&&wet==0?"kein Beitrag":wet==0?Pct(dry)+" je Nacht":$"bis {Pct(dry+CropCover.WetRateOf(WetRule,0))} je Nacht";
+    }
     public string ExplainClaim(CoverClaim c){
         string name=Content.Goods[c.K].Name;
         List<string> parts=[];
         if(c.Lost>0)parts.Add($"{Pieces(c.Lost)} {(c.Lost==1?"fehlte":"fehlten")} zu je {Euro.Show(CoverPrice(c.K,c.From))}");
         if(c.To<c.From)parts.Add($"{Pieces(c.Units)} {(c.Units==1?"kam":"kamen")} in Güte {Content.Quality[c.To]} statt {Content.Quality[c.From]}");
-        return $"Tag {c.Day} · {name} von Beet {c.Bed}: {string.Join(", ",parts)}. Schaden {Euro.Show(c.Damage)}, davon {Measures.Number(CropCover.Share*100,Unit.Percent)} % erstattet.";
+        return $"Tag {c.Day} · {name} von Beet {c.Bed} durch {CauseName(c.Cause)}: {string.Join(", ",parts)}. Schaden {Euro.Show(c.Damage)}, davon {Measures.Number(CropCover.Share*100,Unit.Percent)} % erstattet.";
     }
 }

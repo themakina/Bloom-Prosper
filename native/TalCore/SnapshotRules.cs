@@ -60,7 +60,7 @@ internal static class SnapshotRules
         }
         Require(s.Fallen>=0 && s.Trees.Count==s.Sites.Count(x=>x.Kind=="apple")&&s.Trees.DistinctBy(x=>x.Id).Count()==s.Trees.Count,"Streuobst");
         foreach(var t in s.Trees)
-            Require(sites[t.Id].Kind=="apple"&&t.Days>=0&&t.Days<f.Day&&t.LastPick>=0&&t.LastPick<=t.Days&&
+            Require(sites[t.Id].Kind=="apple"&&t.Days>=0&&t.Days<f.Day&&t.LastPick>=0&&t.LastPick<=t.Days&&t.Frost is >=0 and <=FrostLedger.Blossom&&
                 t.Moisture is >=0 and <=4&&(t.Fruit==0?t.RipeDay==0:Valley.ValidFruit(t,sites[t.Id])&&
                 t.RipeDay>0&&t.RipeDay<=f.Day&&t.RipeDay>f.Day-7),"Baumzustand");
         var occupied = new HashSet<Cell>();
@@ -97,6 +97,7 @@ internal static class SnapshotRules
         Require(s.Intelligence==null||s.Intelligence.Valid(s),"Bloom Intelligence, Rechte oder Verhandlungsverlauf");
         Require(s.Dry==null||s.Dry.Valid(s.Farm.Day),"Trockenperiode, Grundwasser oder Kundenvertrauen");
         Require(s.Wet==null||s.Wet.Valid(s.Farm.Day,s.Farm.Next),"Dauerregen, Staunässe oder Drainage");
+        Require(s.Frost==null||s.Frost.Valid(s.Farm.Day,s.Farm.Next),"Spätfrost, Vlies oder Blütenfrost");
         ValidatePeople(valley, original, sites);
         return valley;
     }
@@ -133,6 +134,7 @@ internal static class SnapshotRules
         ValidateBooks(f, s);
         Require(Financing.Valid(s),"Hofkasse, Ratenplan oder Gegenbuchung");
         Require(CropCover.Valid(s),"Ernteversicherung, Beitrag oder Erstattung");
+        Require(HouseholdBook.Valid(s),"Haushaltsbuch");
         Require(Chronicle.Valid(s),"Hofchronik, Auszeichnungen oder Stammkunden");
         Require(Valley.ValidCostBook(s),"Betriebsrechnung");
         var beds = f.Tiles.ToDictionary(b => b.Id);
