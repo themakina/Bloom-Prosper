@@ -491,6 +491,123 @@ static class ShowTests
         Console.WriteLine($"OK Hofsorte an der Dorfschau · Erbse „Talperle“ an Tag {since} benannt, an Tag {day-nights} gesät und am Schautag {day} geerntet · {medal} mit {score.Total} Punkten, davon 5 für die Hofsorte · Linie ohne Namen und Handelssaat ohne Sortenpunkt · Eintrag in Meldung und Chronik · {n} veränderte Spielstände abgewiesen");
     }
 
+
+    // Focus of the farm (BP-094.05): a medal opens a class, the standing opens the places, a
+    // choice starts the next morning and runs at least one season. Bids and door prices of the
+    // class rise by two points, the same offer on a farm without the focus is the control.
+    static void FarmFocus(){
+        var v=Farm(7);v.F.Money=350;
+        Yes(v.Build("stand",new(0,5)));
+        int stand=v.At(new(0,5))!.Id;
+        var site=v.By(stand)!;
+        Check(FocusBook.Places(0)==0&&FocusBook.Places(1)==1&&FocusBook.Places(2)==1&&FocusBook.Places(3)==2&&FocusBook.Places(5)==3&&FocusBook.Places(6)==3&&
+            FocusBook.NextRank(0)==1&&FocusBook.NextRank(1)==3&&FocusBook.NextRank(3)==5&&FocusBook.NextRank(5)==-1,"Plätze nach Rang");
+        Check(v.FocusPlaces==0&&v.FocusUsed==0&&v.FocusEntries.Count==0&&v.Standing().Rank==0,"Neuer Hof ohne Platz");
+        No(v.ChooseFocus("wurzel"),"Braucht eine Medaille der Dorfschau in Wurzeln und Knollen","Ohne Medaille");
+        No(v.ChooseFocus("feld"),"Unbekannte Schauklasse","Unbekannte Klasse");
+        No(v.EndFocus("wurzel"),"kein laufender Schwerpunkt","Beenden ohne Schwerpunkt");
+        Yes(v.EnterShow("wurzel",Supply(v,"carrot",2)));
+        Yes(v.EnterShow("frucht",Supply(v,"tomato",2)));
+        Yes(v.EnterShow("kraut",Supply(v,"lavender",1)));
+        Check(v.ClassMedal("wurzel")==3&&v.ClassMedal("frucht")==3&&v.ClassMedal("kraut")==2&&v.Standing().Rank==0,"Drei Medaillen, noch Neuer Hof");
+        No(v.ChooseFocus("wurzel"),"Der erste Platz öffnet sich mit dem Rang Bekannter Garten","Ohne Platz");
+        Yes(v.Finish());
+        // Three seals from the next morning complete the second rank.
+        Check(v.F.Day==8&&v.Standing().Rank==1&&v.FocusPlaces==1&&v.FocusBlock("blatt")=="Braucht eine Medaille der Dorfschau in Blattgemüse.","Erster Platz mit dem Rang Bekannter Garten");
+        int compared=0;
+        // The same offer on a farm without the focus: only the share of the focus may differ.
+        void Compare(Valley with,string item,int focus){
+            int lot=Supply(with,item,2);
+            var bare=Reload(with);
+            bare.Annals.Focus=null;
+            foreach(var bid in with.Bids(stand,item,2,1,0)){
+                var plain=bare.Bids(stand,item,2,1,0).Single(b=>b.Person==bid.Person);
+                Check(plain.Focus==0&&bid.Focus==focus&&with.Focus(item)==focus&&bid.Seal==plain.Seal&&bid.BidPoints==plain.BidPoints+focus,$"Anteil des Schwerpunkts im Gebot · {item} · Haushalt {bid.Person}");
+                Check(with.DoorPremium(bid.Person,item)==bare.DoorPremium(bid.Person,item)+focus,"Anteil des Schwerpunkts an der Haustür");
+                compared++;
+            }
+            Remove(with,lot);
+        }
+        var chosen=v.ChooseFocus("wurzel");
+        Yes(chosen);
+        Check(chosen.Message.Contains("ab Tag 9")&&chosen.Message.Contains("mindestens bis Tag 15")&&v.FocusEntries.Single()==new FocusEntry("wurzel",9)&&
+            v.FocusUsed==1&&!v.FocusOn("wurzel")&&v.FocusBlock("wurzel")=="Beginnt morgen."&&
+            v.FocusBlock("frucht")=="Der Platz ist belegt. Der nächste Platz öffnet sich mit dem Rang Angesehener Betrieb.","Gewählt für morgen");
+        Compare(v,"carrot",0);
+        // A pending choice can be taken back without a trace.
+        Yes(v.EndFocus("wurzel"));
+        Check(v.Annals.Focus==null&&v.FocusUsed==0&&v.FocusBlock("wurzel")=="","Zurückgenommen");
+        Yes(v.ChooseFocus("wurzel"));
+        v=Reload(v);
+        Check(v.FocusEntries.Single()==new FocusEntry("wurzel",9)&&v.FocusBlock("wurzel")=="Beginnt morgen.","Wahl nach dem Laden");
+        Yes(v.Finish());
+        v=Reload(v);
+        Check(v.F.Day==9&&v.FocusOn("wurzel")&&v.Focus("carrot")==2&&v.Focus("radish")==2&&v.Focus("tomato")==0&&v.FocusBlock("wurzel")=="Läuft bereits.","Schwerpunkt gilt ab Tag 9");
+        Compare(v,"carrot",2);Compare(v,"beet",2);Compare(v,"tomato",0);
+        // A real sale at the stand is paid with the focus.
+        {
+            int lot=Supply(v,"radish",2);
+            var bid=v.Bids(stand,"radish",2,1,0).First(b=>b.Accepts);
+            decimal cash=v.F.Money;
+            Work(v,v.Ship(v.PersonalOffer(stand,"radish",2,1,false,bid.Limit,bid.Person)!));
+            Check(bid.Focus==2&&v.F.Money==cash+bid.Limit&&v.FindLot(lot)==null,"Verkauf am Hofstand mit Schwerpunkt");
+        }
+        // Ended in its first season, the focus runs to the end of that season.
+        var ended=v.EndFocus("wurzel");
+        Yes(ended);
+        Check(ended.Message.Contains("nach Tag 15")&&v.FocusEntries.Single()==new FocusEntry("wurzel",9){Until=15}&&v.Focus("carrot")==2&&
+            v.FocusBlock("wurzel")=="Läuft noch bis Tag 15.","Ende nach der ersten Jahreszeit");
+        No(v.EndFocus("wurzel"),"endet bereits nach Tag 15","Zweites Ende");
+        // Years of breeding raise the standing to the fourth rank and open a second place.
+        var bank=v.Diary.Bank??=new SeedBank();
+        bank.Bred=60;bank.Crossed=50;bank.Named=8;bank.Stable=10;bank.Top=10;bank.Rare=8;bank.Mutations=3;
+        Yes(v.Finish());
+        Check(v.Standing().Rank==3&&v.FocusPlaces==2&&v.FocusUsed==1,"Zweiter Platz mit dem Rang Angesehener Betrieb");
+        Yes(v.ChooseFocus("frucht"));
+        Check(v.FocusBlock("kraut")=="Alle 2 Plätze sind belegt. Der nächste Platz öffnet sich mit dem Rang Aushängeschild des Tals.","Beide Plätze belegt");
+        while(v.F.Day<15)Yes(v.Finish());
+        Check(v.Focus("carrot")==2&&v.Focus("tomato")==2,"Letzter Tag des ersten Schwerpunkts");
+        Yes(v.Finish());
+        v=Reload(v);
+        Check(v.F.Day==16&&v.Focus("carrot")==0&&v.FocusOf("wurzel")==null&&v.FocusUsed==1&&v.FocusBlock("wurzel")=="","Platz ab Tag 16 frei");
+        Compare(v,"carrot",0);Compare(v,"tomato",2);
+        Yes(v.ChooseFocus("kraut"));
+        // An agreed price may outlive the night in which a focus ended.
+        foreach(var a in v.Buyers){
+            int ceiling=StandPricing.AgreementCap(v.Favorite(a.Id,"carrot"))+v.LoyaltyBound(a.Id)+v.SealBound("carrot")+2;
+            Check(v.StandCeiling(a.Id,"carrot")==ceiling&&
+                v.StandCeiling(a.Id,"lettuce")==StandPricing.AgreementCap(v.Favorite(a.Id,"lettuce"))+v.LoyaltyBound(a.Id),"Preisgrenze der Zusage mit Schwerpunkt");
+        }
+        // Ended after its first season, a focus counts for the last time today and can be chosen again.
+        while(v.F.Day<20)Yes(v.Finish());
+        ended=v.EndFocus("frucht");
+        Yes(ended);
+        Check(ended.Message.Contains("heute zum letzten Mal")&&v.Focus("tomato")==2&&v.FocusBlock("frucht")=="","Ende nach der ersten Jahreszeit sofort");
+        Yes(v.ChooseFocus("frucht"));
+        var lines=v.ChronicleLines().Where(l=>l.Kind=="Schwerpunkt").ToArray();
+        Check(v.FocusEntries.Count==4&&lines.Length==3&&lines.Any(l=>l.Title=="Schwerpunkt Wurzeln und Knollen"&&l.Day==9&&l.Text.StartsWith("Von Tag 9 bis Tag 15"))&&
+            lines.Any(l=>l.Day==11&&l.Text.StartsWith("Seit Tag 11, endet nach Tag 20"))&&lines.Any(l=>l.Day==17&&l.Text.StartsWith("Seit Tag 17 ·"))&&
+            v.ChronicleLines("Schwerpunkt Kräuter").Count==1,"Schwerpunkte in der Chronik");
+        v=Reload(v);
+        Yes(v.Finish());
+        Check(v.Focus("tomato")==2&&v.Focus("lavender")==2&&v.Focus("carrot")==0&&v.FocusUsed==2,"Neuer Schwerpunkt im selben Fach");
+        // Each rule of the list against a changed save.
+        int rejected=0;
+        void Bad(string what,Action<Valley> damage){Reject(v,"Schwerpunkt · "+what,damage);rejected++;}
+        Bad("unbekannte Klasse",w=>w.Annals.Focus![0]=w.Annals.Focus[0] with{Class="feld"});
+        Bad("Beginn vor der Chronik",w=>w.Annals.Focus![0]=w.Annals.Focus[0] with{From=w.Annals.Since});
+        Bad("Beginn übermorgen",w=>w.Annals.Focus![^1]=w.Annals.Focus[^1] with{From=w.F.Day+2});
+        Bad("Klasse ohne Medaille",w=>w.Annals.Focus![1]=w.Annals.Focus[1] with{Class="blatt"});
+        Bad("Beginn vor der Medaille",w=>w.Annals.Focus![0]=w.Annals.Focus[0] with{From=7});
+        Bad("zwei zugleich in einer Klasse",w=>w.Annals.Focus!.Add(new("kraut",w.F.Day+1)));
+        Bad("mehr als die Plätze",w=>w.Annals.Focus!.Add(new("wurzel",w.F.Day+1)));
+        Bad("Ende vor der ersten Jahreszeit",w=>w.Annals.Focus![2]=w.Annals.Focus[2] with{Until=18});
+        Bad("Ende in der Zukunft",w=>w.Annals.Focus![2]=w.Annals.Focus[2] with{Until=w.F.Day+20});
+        Bad("Reihenfolge",w=>w.Annals.Focus!.Reverse());
+        Bad("leere Liste",w=>w.Annals.Focus!.Clear());
+        Console.WriteLine($"OK Schwerpunkte · ohne Medaille und ohne Platz gesperrt · erster Platz mit dem Rang Bekannter Garten an Tag 8, zweiter mit dem Rang Angesehener Betrieb · Wahl gilt ab dem nächsten Morgen, Zurücknehmen vor dem Beginn · {compared} Gebote und Haustürpreise mit und ohne Schwerpunkt nachgerechnet, +2 Prozentpunkte für die ganze Schauklasse · Ende frühestens nach einer Jahreszeit · Preisgrenze der Zusage · Chronik · {rejected} veränderte Spielstände abgewiesen");
+    }
+
     public static void Run(){
         Rules();
         FirstShow();
@@ -498,6 +615,7 @@ static class ShowTests
         Seals();
         Costs();
         FarmVariety();
+        FarmFocus();
         Tampering(v);
     }
 }

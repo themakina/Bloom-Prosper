@@ -310,6 +310,8 @@ schaukosten31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Schaus
 hofsorte31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Hofsorte an der Dorfschau ·|FarmVariety
 schauseite31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU SEITE ·|ShowChecks
 schauspiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU SPIEL ·|ShowChecks
+schwerpunkt31|TalCore/FarmFocus.cs|TalTests/ShowTests.cs|Chronikkern|OK Schwerpunkte ·|FarmFocus
+schwerpunktseite31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Chronikspiel|OK SCHWERPUNKTE ·|ShowChecks
 schaulager31|Tal/StandBids.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU LAGER ·|ShowChecks
 saison31|TalCore/Provision.cs|TalTests/HallTests.cs|Marktkern|OK SAISONSORTIMENT ·|SeasonalRange
 dorfkauf31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Marktkern|OK DORFEINKAUF ·|VillageShoppers

@@ -33,7 +33,7 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
 # full core and client run. It was written anew with the honours for breeding and staff, because they
 # read the books of both systems and farm varieties take part in the show. Chronik-Linux.txt and
 # Dorfschau-Linux.txt stay as the records of the earlier code.
-LOG.update(Chronikkern='Ehrungen-Linux',Chronikspiel='Ehrungen-Linux')
+LOG.update(Chronikkern='Schwerpunkte-Linux',Chronikspiel='Schwerpunkte-Linux')
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
 EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Kernlauf',Chronikspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Guided first sale, the farm build-up after it and the daily line of the running farm: the full core
