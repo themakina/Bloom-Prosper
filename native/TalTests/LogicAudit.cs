@@ -947,14 +947,22 @@ static class LogicAudit
     {
         var findings = new List<string>();
         int done = 0, refused = 0, saves = 0, days = 0, steps = 0, crew = 0;
+        var replays = new List<(uint Seed, int Variant, string State)>();
         for (uint g = 0; g < 4; g++)
         {
             var run = Play(11 + g * 7919, 500, (int)g);
+            if (g is 0 or 3) replays.Add((11 + g * 7919, (int)g, Raw(run.V)));
             findings.AddRange(run.Findings);
             done += run.Done; refused += run.Refused; saves += run.Saves; days += run.Days; steps += run.Steps;
             crew += run.Cover.Where(c => c.Key.StartsWith("Personalauftrag") || c.Key.StartsWith("Übergabe")).Sum(c => c.Value.Ok);
         }
         if (crew == 0) findings.Add("P2 Zufallshof mit Personal · kein Personalauftrag ausgeführt");
+        // Same start value, same course: nothing outside the save carries over from one farm to the next.
+        foreach (var (seed, variant, before) in replays)
+        {
+            string twice = Raw(Play(seed, 500, variant).V);
+            if (before != twice && Diff(before, twice) is var replay && replay != "gleich") findings.Add($"P1 Gleicher Startwert, anderer Verlauf · Variante {variant} · {replay}");
+        }
         var pace = Pace(41, 600, 300);
         findings.AddRange(pace);
         findings.AddRange(Cases());
@@ -966,7 +974,7 @@ static class LogicAudit
         findings.AddRange(minds); findings.AddRange(shortfall); findings.AddRange(farm); findings.AddRange(legacy);
         var serious = findings.Where(f => !f.StartsWith("P3")).ToList();
         if (serious.Count > 0) throw new InvalidOperationException("Logikprüfung · " + string.Join(" | ", serious));
-        Console.WriteLine($"OK LOGIKPRÜFUNG · 4 Zufallshöfe, einer mit Personal im Dienst · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {days} Tagesabschlüsse ohne Geld ohne Buchung · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");
+        Console.WriteLine($"OK LOGIKPRÜFUNG · 4 Zufallshöfe, einer mit Personal im Dienst · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");
     }
 
     public static void Frames(uint seed, double horizon)
