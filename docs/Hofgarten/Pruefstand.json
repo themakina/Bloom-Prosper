@@ -432,12 +432,28 @@
       "supplement": [
         "Miraprognose-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "0dcaffdc0a179450e0e37361fe6694c862d41d2544ebb3f7e2625458ccdce1d9",
+      "results": "14bf095e1b755d69229106c28f02f0487efa6c18bd5132b84e6c4e7b98926799",
+      "supplement": [
+        "Teilschritt-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "0dcaffdc0a179450e0e37361fe6694c862d41d2544ebb3f7e2625458ccdce1d9",
-  "results": "14bf095e1b755d69229106c28f02f0487efa6c18bd5132b84e6c4e7b98926799",
+  "code": "056bc331f0b7d0ba6cd65170e5fb4c06d0d43c02edb6df602f5db98ee3989f3e",
+  "results": "d4fa29140537bc3175a79f3415281ba8067bfb21b29fb9b32cc161666b8622d2",
   "supplement": [
-    "Teilschritt-Linux.txt"
-  ]
+    "Preisaufschluesselung-Linux.txt",
+    "Haustuerpreis-Linux.txt"
+  ],
+  "parallel": {
+    "Preisaufschluesselung-Linux.txt": {
+      "platform": "Linux",
+      "code": "0405a8c0490ab2fdf8e12841d91701ebaf8514c8ff1569a0ed146f9446ade7ef",
+      "results": "9032315f591a1fb1e5fed3dad486dc865dd39e046881fc8caf26483713459092"
+    }
+  }
 }
