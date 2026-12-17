@@ -99,6 +99,33 @@ public sealed partial class Game
         return Yes($"{(up?"Ausgebaut":"Eingekauft")}  ·  −{Euro.Show(total)}");
     }
     public decimal Price(string k,int q=1,int extra=0)=>Unit(k,q,extra,Deliveries!=null);
+    // Preisaufschlüsselung (BP-066.05): dieselben Faktoren wie Unit, Schritt für Schritt aufmultipliziert.
+    // Jeder Eintrag nennt den Einfluss mit seinem Prozentsatz und den Preis nach diesem Schritt.
+    // Der letzte Preis ist genau Price(k,q,extra), damit die Zeilen auf den Cent aufgehen.
+    public IReadOnlyList<(string Label,decimal Price)> PriceSteps(string k,int q=1,int extra=0){
+        var g=Book.Goods[k];var m=S.Market[k];
+        var steps=new List<(string Label,decimal Price)>{("Grundpreis",g.Base)};
+        decimal p=g.Base;
+        void Step(string label,decimal factor){
+            if(factor==1)return;
+            p*=factor;
+            int percent=(int)Math.Round((factor-1)*100,MidpointRounding.AwayFromZero);
+            steps.Add(($"{label} {(percent>=0?"+":"−")}{Math.Abs(percent)} %",p));
+        }
+        if(S.Options.Market){
+            Step("Nachfrage am Markt",(decimal)m.Interest);
+            if(g.Season.Contains(S.Season))Step("Jahreszeit",1.12m);
+            if(S.Weather=="rain"&&k is "lettuce" or "berry")Step("Regenwetter",1.12m);
+            int scarce=Math.Clamp(Scarcity?.Invoke(k)??0,0,100);
+            if(scarce>0)Step("Knappheit im Tal",(100m+scarce)/100);
+            decimal market=Math.Max(.55m,1-m.Supply*.032m),all=Math.Max(.55m,1-(m.Supply+extra)*.032m);
+            Step("Angebot am Markt",market);
+            if(all!=market)Step("Menge dieser Fahrt",all/market);
+        }
+        Step("Güte "+(q<Book.Quality.Length?Book.Quality[q]:q.ToString()),q==0?.8m:q==1?1:1.35m);
+        steps[^1]=(steps[^1].Label,Price(k,q,extra));
+        return steps;
+    }
     decimal Unit(string k,int q,int extra,bool cents)
     {
         var g=Book.Goods[k];var m=S.Market[k];

@@ -257,7 +257,7 @@ public static class FrostTests
         Check(frosts>0&&noted>0&&gap<v.S.Frost!.Most,$"Spätfrost, Warnung und Erholung ({frosts}, {noted}, {gap}/{v.S.Frost.Most})");
         var chain=v.FrostChain();
         Check(chain.Links.Select(l=>l.Key).SequenceEqual(["weather","risk","fleece","bitten","grade","yield","blossom","supply","price","mood","profit","relations"])&&
-            v.Chains().Select(c=>c.Key).SequenceEqual(["drought","wet","frost"])&&chain.Links.Single(l=>l.Key=="supply").Value.Contains($"{100-gap} %"),"Zwölf Glieder");
+            v.Chains().Select(c=>c.Key).SequenceEqual(["drought","wet","frost","heat"])&&chain.Links.Single(l=>l.Key=="supply").Value.Contains($"{100-gap} %"),"Zwölf Glieder");
         // Aus zählt nur mit: keine Lücke, kein Aufschlag, Glieder nennen die Regel.
         Check(v.SetFrostRule(0).Ok&&v.RegionalShortage==0&&v.Scarcity("tomato")==0&&
             v.FrostChain().Links.Where(l=>l.Key is "risk" or "fleece" or "bitten" or "grade" or "yield" or "blossom" or "supply" or "price").All(l=>l.Cause.StartsWith("Regel „Spätfrost“ ist aus")),"Regel aus");

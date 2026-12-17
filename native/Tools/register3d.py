@@ -47,6 +47,7 @@ EVIDENCE.update(Einstiegkern='Einstieg, Hofaufbau und Hofalltag im Linux-Kern',E
 # their own Linux log. It was written anew with the frost chain, because all three chains share scarcity,
 # prices and trust. Wirkungskette-Linux.txt and Wetterketten-Linux.txt stay as records of earlier code.
 LOG.update(Kettenkern='Spaetfrost-Linux',Kettenspiel='Spaetfrost-Linux')
+LOG.update(Kettenkern='Hitze-Linux',Kettenspiel='Hitze-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
 EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Music and soundscape: the full core run and the full client run share their own Linux log. It was
@@ -78,7 +79,7 @@ LOG.update(Windkern='Bodenfeuchte-Linux',Windkarte='Bodenfeuchte-Linux')
 LOG.update(Windkern='Wiesenfeuchte-Linux',Windkarte='Wiesenfeuchte-Linux')
 LOG.update(Windkern='Grasfeuchte-Linux',Windkarte='Grasfeuchte-Linux')
 # Cost accounting: the complete core run and the complete client run share their own Linux log.
-LOG.update(Betriebkern='Miraprognose-Linux',Betriebspiel='Geschmacksnachfrage-Linux')
+LOG.update(Betriebkern='Haustuerpreis-Linux',Betriebspiel='Haustuerpreis-Linux')
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
 EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 # Cross-system logic check: the complete core run with OK LOGIKPRÜFUNG has its own Linux log.

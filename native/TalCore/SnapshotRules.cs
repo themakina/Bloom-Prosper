@@ -98,6 +98,7 @@ internal static class SnapshotRules
         Require(s.Dry==null||s.Dry.Valid(s.Farm.Day),"Trockenperiode, Grundwasser oder Kundenvertrauen");
         Require(s.Wet==null||s.Wet.Valid(s.Farm.Day,s.Farm.Next),"Dauerregen, Staunässe oder Drainage");
         Require(s.Frost==null||s.Frost.Valid(s.Farm.Day,s.Farm.Next),"Spätfrost, Vlies oder Blütenfrost");
+        Require(s.Heat==null||s.Heat.Valid(s.Farm.Day),"Hitzetage am Hof");
         ValidatePeople(valley, original, sites);
         return valley;
     }
