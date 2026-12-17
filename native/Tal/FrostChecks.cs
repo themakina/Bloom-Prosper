@@ -112,6 +112,24 @@ public partial class Main
         Hit("Spätfrost Mittel");yield return 0;
         Must(V.FrostRule==2&&V.FleecePaid==one.Cost&&V.Fleeced(covered),"Regel zurück auf Mittel");
 
+        // Hagelnetz: Beim Glied Hagelschlag führt „Prüfen“. Abbrechen bucht nichts, Bestätigen spannt ein Netz über das
+        // gefährdetste Freilandbeet. Die Frostbeete stehen im Freiland.
+        Ui.OpenChain("hail","downpour");yield return 0;
+        int netted=Ui.NetBeds;
+        var net=V.HailNetOffer(netted);
+        Must(Ui.ChainFocus=="hail"&&Ui.HasAction("Hagelnetz spannen")&&netted==V.HailBare&&net.Ok&&net.Cost==netted*DownpourLedger.Fee,"Hagelnetz für alle bepflanzten Freilandbeete im Angebot · "+net.Reason);
+        Hit("Hagelnetz spannen");yield return 0;
+        Must(Ui.NetReviewing&&Ui.HasAction("Hagelnetz bestätigen")&&Ui.HasAction("Hagelnetz abbrechen")&&!Ui.HasAction("Kette handeln"),"Prüfschritt vor dem Hagelnetz");
+        Ui.AuditPremium();
+        Hit("Hagelnetz abbrechen");yield return 0;
+        Must(!Ui.NetReviewing&&V.HailNetPaid==0&&!V.HailNetted(net.Sites[0]),$"Abbruch ohne Hagelnetz · Prüfung {Ui.NetReviewing}, bezahlt {V.HailNetPaid}");
+        decimal cash=V.F.Money;
+        Hit("Hagelnetz spannen");yield return 0;
+        Hit("Hagelnetz bestätigen");yield return 0;
+        Must(V.F.Money==cash-net.Cost&&V.F.Log.Expense["Hagelnetz"]==net.Cost&&V.HailNetted(net.Sites[0])&&V.HailNetPaid==net.Cost&&
+            V.HailNetOffer(1).Room==net.Room-netted&&V.HailBare==0,"Hagelnetze gespannt");
+        regions+=Ui.AuditPremium();
+
         // Orte zum Eingreifen: Talbote, Pflanzenverlauf des gefährdetsten Beets, Ernte, Haushalte.
         Ui.OpenChain("weather","frost");yield return 0;Hit("Kette handeln");yield return 0;
         Must(Panel=="paper","Talbote aus der Kette");
@@ -145,7 +163,7 @@ public partial class Main
         // Speichern und Laden vor der Frostnacht.
         var saved=ValleyStore.Encode(V);
         var copy=ValleyStore.Decode(saved);
-        Must(saved.SequenceEqual(ValleyStore.Encode(copy))&&copy.FrostRule==2&&copy.FleecePaid==one.Cost&&copy.Fleeced(covered)&&
+        Must(saved.SequenceEqual(ValleyStore.Encode(copy))&&copy.FrostRule==2&&copy.FleecePaid==one.Cost&&copy.Fleeced(covered)&&copy.HailNetted(net.Sites[0])&&
             copy.FrostChain().Links.Select(l=>l.Value).SequenceEqual(V.FrostChain().Links.Select(l=>l.Value)),"Kette nach dem Laden gleich");
 
         // Die Frostnacht: Jedes Beet erfriert genau dann, wenn seine Nacht unter die Grenze seiner Kultur fällt.
@@ -167,7 +185,7 @@ public partial class Main
         Open("");yield return 0;
         GD.Print($"OK SPÄTFROST 3D · erster Frühling als Schonzeit · zweiter Frühling mit klarem Himmel, {low} °C am Hof, {Valley.FrostStageName(tonight)} · ",
             $"Hofbuch mit fünf Reitern, Talbote, Hofpost, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · ",
-            $"Vlies auf 1 Beet für {Euro.Show(one.Cost)} mit Prüfschritt, Abbruch und veraltetem Angebot · Frostnächte am Beet {string.Join("/",frost)} bei Grenzen {string.Join("/",limit)} · ",
+            $"Vlies auf 1 Beet für {Euro.Show(one.Cost)} mit Prüfschritt, Abbruch und veraltetem Angebot · Hagelnetz auf {netted} Beeten für {Euro.Show(net.Cost)} mit Prüfschritt und Abbruch · Frostnächte am Beet {string.Join("/",frost)} bei Grenzen {string.Join("/",limit)} · ",
             $"Regel Aus, Mittel, Stark und drei Vorgaben für alle Ketten · Laden unverändert · {regions} Bedienfelder ohne Überlagerung");
     }
 }
