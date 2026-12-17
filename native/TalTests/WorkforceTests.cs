@@ -972,6 +972,7 @@ static class WorkforceTests
         var plan=v.PlanMira(1|4);
         Check(plan.Ok&&plan.Message=="Mira kommt fest am Mo, Mi. Der Hof bucht sie an diesen Tagen morgens für je 18,00 €, wenn die Kasse reicht. Erster fester Tag: Tag 3 (Mi).",
             "Feste Tage · "+plan.Message);
+        Check(v.MiraDue(1)==0&&v.MiraDue(2)==0&&v.MiraDue(3)==18&&v.MiraDue(8)==18&&v.MiraDue(10)==18,"Fällige feste Tage ab Mittwoch");
         v.Advance(.05);
         Check(!v.Shift&&Casual(v)==0&&v.NextMiraDay==3&&!v.Crew.Any(),"Der begonnene Montag bleibt ungebucht");
         v=Night(v);v.Advance(.05);
@@ -981,6 +982,7 @@ static class WorkforceTests
         v.Advance(.05);
         Check(v.F.Day==3&&v.Shift&&v.S.Trips==0&&Casual(v)==18&&v.F.Money==cash-18&&
             Told(v,"Mira ist heute fest gebucht und übernimmt bis zu vier Marktwege · −18,00 €.")==1,"Mittwoch gebucht · "+Casual(v));
+        Check(v.MiraDue(3)==0&&v.MiraDue(8)==18,"Gebuchter Mittwoch ist nicht mehr fällig");
         var twice=v.Hire();
         Check(!twice.Ok&&twice.Message=="Mira ist für heute bereits gebucht.","Keine zweite Buchung · "+twice.Message);
         v=Reload(v);Clock(v,600);
