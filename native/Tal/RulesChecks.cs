@@ -87,8 +87,11 @@ public partial class Main
         regions+=Ui.AuditPremium();
         Hit("Regel anlegen");yield return 0;yield return 0;
         Must(V.FarmRules.Count==3&&V.FarmRules[2] is {Id:"r5",Trigger:"well",Limit:25,Mode:"auto",Budget:15},"Selbst mit Kostenlimit");
+        // Saatvorrat kann Saat auf die Einkaufsliste setzen, Lager meldet nur.
         Hit("Regel Saatvorrat");yield return 0;
-        Must(!Ui.HasAction("Regel Vorschlagen")&&!Ui.HasAction("Regel Selbst"),"Saatvorrat meldet nur");
+        Must(Ui.HasAction("Regel Vorschlagen")&&Ui.HasAction("Regel Selbst"),"Saatvorrat mit Handlung");
+        Hit("Regel Lager");yield return 0;
+        Must(!Ui.HasAction("Regel Vorschlagen")&&!Ui.HasAction("Regel Selbst"),"Lager meldet nur");
         Hit("Regeln Verlauf");yield return 0;
         regions+=Ui.AuditPremium();
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
