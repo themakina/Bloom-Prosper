@@ -16,7 +16,8 @@ public sealed class FarmRule
     // dry: Feuchte eines bepflanzten Beets unter der Grenze in Prozent. seeds: Samen im Vorrat unter der Grenze.
     // ripe: mindestens so viele erntereife Beete. well: Liter im Brunnen unter der Grenze. store: Lager ab der
     // Grenze in Prozent belegt. cash: Kasse unter der Grenze in Euro. absent: Jemand mit Vertrag fehlt in einer Schicht,
-    // die in höchstens so vielen Stunden beginnt, und noch springt niemand ein.
+    // die in höchstens so vielen Stunden beginnt, und noch springt niemand ein. deal: Die nächste Lieferung aus dem
+    // Liefervertrag (BP-066.06) ist in höchstens so vielen Tagen fällig, und der freie Vorrat in der Vertragsgüte reicht nicht.
     public string Trigger{get;set;}="";
     public int Limit{get;set;}
     // Höchstens so viele Meldungen dieser Regel an einem Spieltag.
@@ -48,21 +49,24 @@ public sealed record RuleOffer(string Rule,int Day,int Minute,string Action,int 
 
 public sealed class RuleBook
 {
-    public const int MaxRules=12,MaxLog=60,MaxOffers=6,MaxBudget=200;
+    // Ein Spieltag bringt höchstens MaxRules × 3 gezählte Meldungen und ebenso viele Bestätigungen oder Verwerfungen.
+    // Der Verlauf fasst einen solchen vollen Tag. Weil er zeitlich geordnet ist, kürzt das Abschneiden vorn nur frühere
+    // Tage, und Tageslimit, Kostenlimit und "derselbe Befund" zählen immer alle heutigen Einträge.
+    public const int MaxRules=12,MaxLog=MaxRules*3*2,MaxOffers=6,MaxBudget=200;
     public List<FarmRule> Rules{get;set;}=[];
     public List<RuleRun> Log{get;set;}=[];
     public int Next{get;set;}=1;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<RuleOffer>? Offers{get;set;}
 
     public static readonly string[] Modes=["ask","auto"];
-    // Handlung je Auslöser. Saatvorrat, Lager und Kasse melden nur.
+    // Handlung je Auslöser. Saatvorrat, Lager, Kasse und Vertrag melden nur.
     public static string? ActionOf(string trigger)=>trigger switch{"dry"=>"water","ripe"=>"harvest","well"=>"delivery","absent"=>"cover",_=>null};
     // Handlungen, die Geld kosten. Nur für sie lohnt ein Kostenlimit über 0 €.
     public static bool Paid(string trigger)=>trigger is "well" or "absent";
 
-    public static readonly string[] Triggers=["dry","seeds","ripe","well","store","cash","absent"];
+    public static readonly string[] Triggers=["dry","seeds","ripe","well","store","cash","absent","deal"];
     public static (int Min,int Max) Range(string trigger)=>trigger switch{
-        "dry"=>(5,95),"seeds"=>(1,99),"ripe"=>(1,50),"well"=>(5,70),"store"=>(50,100),"cash"=>(5,1000),"absent"=>(2,36),_=>(0,-1)};
+        "dry"=>(5,95),"seeds"=>(1,99),"ripe"=>(1,50),"well"=>(5,70),"store"=>(50,100),"cash"=>(5,1000),"absent"=>(2,36),"deal"=>(0,6),_=>(0,-1)};
 
     // Nummer einer Regel aus ihrer Kennung "r<n>", sonst 0.
     public static int Number(string id)=>id.Length>1&&id[0]=='r'&&int.TryParse(id.AsSpan(1),out int n)&&id==$"r{n}"?n:0;
@@ -108,6 +112,7 @@ public sealed partial class Valley
         "store"=>$"Lager ab {r.Limit} % belegt",
         "cash"=>$"Kasse unter {r.Limit} €",
         "absent"=>$"Ausfall binnen {r.Limit} h",
+        "deal"=>r.Limit==0?"Vertragsware fehlt am Liefertag":r.Limit==1?"Vertragsware fehlt 1 Tag vorher":$"Vertragsware fehlt {r.Limit} Tage vorher",
         _=>r.Trigger
     };
 
@@ -320,6 +325,15 @@ public sealed partial class Valley
                 int room=Capacity,share=room>0?Stock*100/room:100;
                 if(share<rule.Limit)return null;
                 return ($"Regel: Das Lager ist zu {share} % belegt, Grenze {rule.Limit} %.",0,BulletinKind.Supply,null);
+            }
+            case "deal":{
+                // Dieselbe Rechnung wie die Abholung am Abend: freier Vorrat in der Vertragsgüte oder besser.
+                if(S.Deal is not {} d)return null;
+                int left=d.Next-F.Day,stock=DealStock(d.K,d.Grade);
+                if(left<0||left>rule.Limit||stock>=d.Units)return null;
+                string when=left==0?"heute Abend":left==1?"morgen":$"in {left} Tagen";
+                return ($"Regel: Die Vertragslieferung von {d.Units} {Content.Goods[d.K].Name} an {Content.Buyers[d.Buyer].Name} ist {when} fällig, im Vorrat liegen nur {stock}.",
+                    0,BulletinKind.Supply,null);
             }
             case "cash":{
                 if(F.Money>=rule.Limit)return null;
