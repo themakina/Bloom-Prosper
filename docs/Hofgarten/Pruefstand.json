@@ -504,20 +504,28 @@
       "supplement": [
         "Starkregen-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "c224a0b9754749ef972c696added84fa193607ce3d18304f05f54eb390173948",
+      "results": "1576fd505d380fa89c57bc4c5cd437ca717c830e20e76449ccefccd73ca41908",
+      "supplement": [
+        "Betriebsaufgabe-Linux.txt",
+        "Betriebsende-Linux.txt"
+      ],
+      "parallel": {
+        "Betriebsaufgabe-Linux.txt": {
+          "platform": "Linux",
+          "code": "7df8f53af46ec53ee140bacef5362ced1e3d53a5a63199f9aa29969118d81286",
+          "results": "04ff0ecfc1477186e5d4235521467fa9fa5f8596b4857e84065d63a8387e75d2"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "c224a0b9754749ef972c696added84fa193607ce3d18304f05f54eb390173948",
-  "results": "1576fd505d380fa89c57bc4c5cd437ca717c830e20e76449ccefccd73ca41908",
+  "code": "00b50db4d6fa52327aa900fcf89a5905bf00bd3253aedca2faea98beb12b25f0",
+  "results": "e3d9bd1922aed883b5d24f0176629bbca1490e2e8ce8320dccfc0c1dba9209d0",
   "supplement": [
-    "Betriebsaufgabe-Linux.txt",
-    "Betriebsende-Linux.txt"
-  ],
-  "parallel": {
-    "Betriebsaufgabe-Linux.txt": {
-      "platform": "Linux",
-      "code": "7df8f53af46ec53ee140bacef5362ced1e3d53a5a63199f9aa29969118d81286",
-      "results": "04ff0ecfc1477186e5d4235521467fa9fa5f8596b4857e84065d63a8387e75d2"
-    }
-  }
+    "Regelausloeser-Linux.txt"
+  ]
 }
