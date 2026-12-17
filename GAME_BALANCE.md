@@ -1,5 +1,43 @@
 # Spielregeln und Balance
 
+## In Entwicklung auf main · Wie fühlt sich das erste Jahr an?
+
+Die Projektleitung hat am 17. Dezember 2026 einen Balance-Durchgang beauftragt: mehr Spaß, die Herausforderung bleibt, Maßstab sind andere Hofsimulationen. Der erste Schritt ist eine Messung, die jede spätere Änderung mit denselben Eingaben vergleicht.
+
+**Messung.** `dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --balance <Welten> <Tage>` spielt einen einfachen Hof ohne Personal: Beete anlegen, solange Geld und Zeit reichen (höchstens acht), die beste bezahlbare Kultur der Jahreszeit säen, gießen, jäten, bei Bedarf Kompost, alles täglich am Markt verkaufen. Kein Geschenk, keine Testlieferung. Varianten ändern nur den Startzustand, nie die Spielregeln. Die Ausgabe nennt je Variante den Median über alle Welten.
+
+| Stand 17.12., 12 Welten, 56 Tage (ein Jahr mit 14 Tagen je Jahreszeit) | Wert |
+|---|---:|
+| Erster Verkauf | Tag 4 |
+| Kasse nach der ersten Woche | 66 € |
+| Kasse nach dem Frühling (Tag 14) | 172 € |
+| Kasse nach dem Sommer (Tag 28) | 863 € |
+| Kasse nach einem Jahr | 2.501 € |
+| Erster Ausbau (Rucksack, 55 €) bezahlbar | Tag 7 |
+| Tiefster Kassenstand | 7,20 € |
+| Verdorbene Ware, Leerlauf ohne Saat | 0 |
+| Arbeitszeit je Tag mit acht Beeten (ab 7 Uhr) | 163 min (vor den längeren Spieltagen 327 min) |
+| Spätester Feierabend | 12:34 Uhr (vorher 18:09 Uhr) |
+| Ernteverlust durch Trockenheit, Dauerregen und Spätfrost | 0 Stück, höchstens 4 in einer Welt |
+
+Mit 45 € statt 32 € Startgeld liegt der tiefste Stand bei 20,20 €, nach einem Jahr bei 2.621 €. Sechs statt vier Radieschen und zwei Salatsamen ändern fast nichts, weil zu Beginn die Zahl der Beete begrenzt und nicht die Saat. Die Zeit begrenzt den einfachen Hof nicht: Seit den längeren Spieltagen (eine Spielminute je Sekunde) brauchen acht Beete 163 von 1.020 wachen Minuten, vorher 327. Kasse, Ernten und Landkauf sind in der Messung vor und nach der Umstellung gleich, weil Wachstum und Preise je Tag gelten. Mehr Beete je Tag werden leichter, der Befund zu den fehlenden Zielen verstärkt sich.
+
+**Vergleich mit anderen Hofsimulationen.** In Stardew Valley beginnt man mit 500 Gold und 15 Pastinakensamen (Saat 20, Verkauf 35, vier Tage). Die erste Ernte kommt an Tag 5, der erste Rucksack kostet 2.000, der zweite 10.000, Haus- und Stallausbauten gehen in die Zehntausende. Die Ziele reichen dadurch über zwei bis drei Spieljahre, und ein Fehlkauf in der ersten Woche kostet nie die ganze Kasse. Farming Simulator setzt auf schwankende Preise mit Erholung, Kredite und laufende Kosten für Maschinen und Felder. Harvest Moon und Story of Seasons setzen auf feste Jahreszeiten, nach denen ein Beet neu bestellt werden muss. Gemeinsam ist allen: ein schneller erster Erfolg, ein Puffer gegen den ersten Fehler, Ausbauziele mit wachsendem Abstand und Risiken, die man kommen sieht und abwenden kann.
+
+**Befund.** Der Einstieg ist mit dem ersten Verkauf an Tag 4 und dem ersten Ausbau an Tag 7 schneller als in den Vorbildern. Danach wächst die Kasse ohne Gegenkosten: Nach einem Jahr stehen 2.500 € auf dem Konto. Die Bauten im Bauplaner kosten je einmal zusammen rund 750 € (Hofstand 68 €, Schuppen 85 € je Modul, Regenstation 110 €, Teich 82,50 €, Stall 96 €, Küche 124 €, Terrasse 48 €, Gewächshaus 138 €), die sieben Zukaufflächen bisher 95 bis 170 € je Fläche. Die Variante **Landkauf** kauft die günstigste angrenzende Fläche, sobald danach 40 € in der Kasse bleiben: Bisher war der ganze Hof an Tag 30 für 928 € gekauft, also im ersten Sommer. Danach fehlte ein großes Ziel. Wer täglich gießt und jätet, verliert an Trockenheit, Dauerregen und Spätfrost im Jahr höchstens vier Stück. Das entspricht den Vorbildern, in denen Wetter einen gepflegten Acker kaum beschädigt; die Herausforderung muss dort aus Zielen, Kosten und Zeit kommen. Hitze, Gewitterguss, Hagel, Schuppen, Kühlung, Land und Personal sind in dieser Messung noch nicht enthalten. Am Anfang dagegen sinkt die Kasse auf gut 7 €, ein einziger Fehlkauf hält den Hof an.
+
+**Stufe 2: Land wird mit jedem Zukauf teurer (In Entwicklung auf main).** Die erste Zukauffläche kostet weiter ihren Grundpreis aus dem Seed, jede weitere je bereits zugekaufter Fläche die Hälfte des Grundpreises mehr (`Valley.LandPrice`, `Valley.LandStep` = 0,5). Das folgt den Vorbildern, in denen große Ausbauten deutlich teurer werden als der erste. Wer klein bleibt, merkt davon nichts. Gemessen mit `--balance 12 112`, Variante Landkauf, acht Beete:
+
+| Aufschlag je Zukauf | Alle sieben Flächen gekauft | Kaufpreis zusammen | Kasse nach zwei Jahren |
+|---|---:|---:|---:|
+| 0 % (bisher) | Tag 30 | 928 € | 4.642 € |
+| 25 % | Tag 42 | 1.678 € | 3.961 € |
+| **50 % (neu)** | **Tag 57** | **2.442 €** | **3.144 €** |
+
+Der Kaufknopf im Planer und die Preisschilder auf der Karte zeigen den geltenden Preis, darunter steht der Grundpreis und der Aufschlag. Wer die neuen Flächen für mehr Beete nutzt, verdient schneller und kauft früher. Das zeigt die Messung noch nicht, weil sie bei acht Beeten bleibt.
+
+**Nächste Schritte (noch nicht umgesetzt).** 1) Puffer am Anfang: Saatgut auf Anschreiben im Fachmarkt bis 20 €, bezahlt mit dem nächsten Verkauf, statt mehr Startgeld. 2) Weitere Ziele über das erste Jahr hinaus: neue Ausbauziele mit spürbarem Nutzen (zweiter Brunnen, größeres Gewächshaus, Hofladen) und die Messung mit genutzten Zukaufflächen. 3) Laufende Kosten im kleinen Rahmen: Grundsteuer oder Pacht je Beet ab Jahr 1, damit Größe eine Entscheidung bleibt. 4) Die Messung um Hitze, Gewitterguss und Hagel sowie um einen nachlässigen Hof ergänzen und prüfen, ob Vorwarnung und Gegenmittel den Schaden eines gepflegten Hofs unter einem Fünftel halten. Jeder Schritt wird mit `--balance` vor und nach der Änderung gemessen und hier eingetragen.
+
 > 3D · 0.2.0.19 · Der Handstart bleibt bei 32,00 € und sechs Samen. Das separate Beispiel verwendet erspielte Anlagen. Die verglichenen Grafikprofile haben dieselben Anfangs- und Endstände je Szene. Sie ändern keine Nachfrage, Erträge oder Wasserbilanz.
 
 ## 0.2.0.18 · Ab wann tragen sich Anschaffungen?
