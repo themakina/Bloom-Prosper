@@ -78,9 +78,9 @@ public partial class Hud
         if(!Valley.SeedCrop(bankCrop))bankCrop=seedCrops[0];
         var book=V.BreedingRecord();
         Modal(139,65,1322,745,$"Zuchtbuch    /    {F.Stamp}    /    {book.Lines} Linien   ·   {book.Named} Hofsorten","Saatgutbank");
-        Button(1037,104,150,43,"Aussaat",()=>{App.Crop=bankCrop;App.SwitchTool("sow");},size:17,control:"Zur Aussaat",
+        LinkButton(1037,104,150,43,"Aussaat",()=>{App.Crop=bankCrop;App.SwitchTool("sow");},size:17,control:"Zur Aussaat",
             advice:"Öffnet das Saatmenü mit dieser Kultur. Der gewählte Saatposten gilt für das nächste Beet.");
-        Button(1197,104,151,43,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[bankCrop].Ref),size:17);
+        LinkButton(1197,104,151,43,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[bankCrop].Ref),size:17);
         var crops=seedCrops.Select(k=>{
             int n=V.SeedLines(k).Count();
             return Valley.Content.Goods[k].Name+(n==0?"":n==1?"   ·   1 Linie":$"   ·   {n} Linien");

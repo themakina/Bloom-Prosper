@@ -72,7 +72,7 @@ public partial class Hud
             int tab=i;
             TabButton(xs[i],96,ws[i],42,chronicleTabs[i],()=>ChronicleSection(tab),chronicleTab==i,size:17);
         }
-        Button(1206,96,150,42,"Zum Hofbuch",()=>OpenReview(0),size:17);
+        LinkButton(1206,96,150,42,"Zum Hofbuch",()=>OpenReview(0),size:17);
         Box(155,183,347,537,Pine,18);
         T("ANSEHEN",178,217,294,16,Sub);
         T(fame.Points.ToString(),178,263,150,38,Milk,false,true);

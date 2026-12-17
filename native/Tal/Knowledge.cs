@@ -60,7 +60,7 @@ public partial class Hud
         }
         foreach(var item in new[]{("desk","Schrift und Fenster","Größe Skalierung Kontrast Deckkraft andocken Profile Hinweistöne Bewegung"),
             ("graphics","Grafik und Leistung","Schatten Auflösung Bildschirm Details"),("camera","Kamerasteuerung","Touchpad Zoomtempo Drehrichtung Geschwindigkeit"),
-            ("options","Spieloptionen","Ton, Musik, Lautstärke, Vollbild, Kamera, Lichtautomatik und Speichern")})
+            ("options","Spieloptionen","Speichern, Spielstände, Spielhilfe, Bedienung, Grafik, Ton und Musik, Bloom Intelligence, Vollbild und Kamera")})
             yield return new("settings/"+item.Item1,7,item.Item2,"Einstellungen",item.Item3,"Optionen Bedienung","Einstellungen öffnen",()=>{CloseGuide();App.Open(item.Item1);});
         foreach(var (key,c) in Valley.Courses)
             yield return new("lesson/"+key,8,c.Name,"Lernweg · "+c.Steps.Length+" Schritte",c.Steps[0].Task,string.Join(" ",c.Steps.Select(l=>l.Task)),"Zu den Lernwegen",()=>{

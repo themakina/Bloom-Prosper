@@ -43,7 +43,7 @@ public partial class Hud
         bool free=V.Player.Jobs.Count==0&&V.Player.Next==null;
         Modal(148,78,1304,725,$"Verarbeitung   /   Tag {F.Day}    /    {Euro.Show(F.Money)}","Einkochküche");
         T($"Vorrat   {V.Stock} / {V.Capacity}     ·     Wasser   {Litres(S.Water.Can)} in der Kanne",672,139,513,19,Green,false,false,true);
-        Button(1206,109,141,46,"Betrieb",()=>App.Open("farm"));
+        LinkButton(1206,109,141,46,"Betrieb",()=>App.Open("farm"));
 
         TabButton(181,199,145,40,"Klassiker",()=>{recipePage=0;applePage=-1;},applePage<0&&recipePage==0,control:"Obst und Gemüse");
         TabButton(335,199,97,40,"Fisch",()=>{recipePage=1;applePage=-1;},applePage<0&&recipePage==1);

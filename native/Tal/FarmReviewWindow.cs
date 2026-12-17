@@ -24,8 +24,8 @@ public partial class Hud
         Modal(133,65,1334,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Hofbuch");
         TabButton(491,111,209,43,"Zeitvergleich",()=>reviewTab=1,reviewTab==1);
         TabButton(713,111,209,43,"Heute Nacht",()=>reviewTab=2,reviewTab==2);
-        Button(935,111,194,43,"Tagesbuch",()=>reviewTab=0);
-        if(reviewBack)Button(1142,111,201,43,"Zum Ausruhen",()=>App.Open("day"));
+        LinkButton(935,111,194,43,"Tagesbuch",()=>reviewTab=0);
+        if(reviewBack)LinkButton(1142,111,201,43,"Zum Ausruhen",()=>App.Open("day"));
         if(reviewTab==1)CashChart();else Dusk();
     }
     void ChangeWindow(int days,int offset){

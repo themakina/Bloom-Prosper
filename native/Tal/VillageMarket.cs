@@ -19,8 +19,8 @@ public partial class Hud
         var region=F.World;
         var o=region.Open;
         Modal(200,88,1200,708,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Dorfhandel");
-        Button(926,124,187,42,"Zum Handel",()=>App.Open("shop"));
-        Button(1128,124,170,42,"Hofbuch",()=>App.Open("ledger"));
+        LinkButton(926,124,187,42,"Zum Handel",()=>App.Open("shop"));
+        LinkButton(1128,124,170,42,"Hofbuch",()=>App.Open("ledger"));
         DrawLine(new(804,218),new(804,762),Line,1.5f);
         T("Kaufanfragen",235,229,264,25,Ink,false,true);
         Toggle("alerts",517,211,255,"Neue Anfragen",F.Options.Opportunities,

@@ -337,6 +337,7 @@ BP-105.01	Hofansicht und Bedienung	interaction	Bedienung	Kein Modellauftrag	–
 BP-105.02	Rollen und Zustände der Schaltflächen	interaction	Bedienung	Kein Modellauftrag	–
 BP-105.03	Werkzeugleiste, Navigation und eigene Zeichen	interaction	Bedienung	Kein Modellauftrag	–
 BP-105.04	Regelprüfung der Bedienelemente in drei Bildformaten	interaction	Bedienung	Kein Modellauftrag	–
+BP-105.05	Ruhige Fenster und Menüs	interaction	Bedienung	Kein Modellauftrag	–
 BP-131.02	Kosten, Wirkung, Sperre und Ausweg am Auslöser	interaction	Bedienung	Kein Modellauftrag	–
 BP-042.04	Grundwasser, Brunnenmenge und Wasserlieferung	resources	Bloom Resources	Kein Modellauftrag	–
 BP-066.01	Knappheit im Tal mit Preisaufschlag und Mehrbedarf	market	Bloom Market	Kein Modellauftrag	–

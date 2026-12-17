@@ -156,19 +156,26 @@ public partial class Hud
         }
         return Explanation.All[key].Steps.Split(". ")[0];
     }
+    static readonly float[] RibbonCuts=[220.5f,1107.5f,1332.5f];
     void GuideRibbon(){
         if(App.MustChoose||App.Field.Visible||App.Photo)return;
         var h=V.HelpState;
         if(App.Panel is "graphics" or "profiles" or "shop" or "desk" or "flock" or "fishery" or "preserves" or "catalog" or "freight" or "flora" or "seedbank" or "farm" or "staff" or "day" or "village" or "ledger" or "help" or "options"){
             var k=ContextTopic();
+            // Unter einem Fenster steht ein einziger ruhiger Streifen statt einzelner Platten: links die
+            // Hilfe, in der Mitte der nächste Schritt, rechts Wissen und Hofrat. Feine Striche trennen sie.
+            void Strip(float x,float w,string title,Action run,string id,int size=16)=>
+                FaceButton(FaceRole.Flat,new(x,853,w,38),title,run,false,true,size,id,null);
             if(App.NoteTime<=0){
+                Card(24,853,1550,38,Pine,12);
+                foreach(float cut in RibbonCuts)DrawLine(new(cut,862),new(cut,882),new Color(Botanical.Edge,.5f),1);
                 string captionText=pinText!=""?pinText:ShortContext(k);
-                if(V.Lesson==null&&(h.Prompt||pinText!=""))Button(227,853,874,38,captionText,()=>Explain(pinText!=""?pinKey:k,6,pinText),false,true,true,15,"Hier mehr erfahren");
-                Button(1113,853,213,38,"Wissen   Strg + K",()=>Explain(k,4),false,true,true,16,"Wissen suchen");
-                Button(1338,853,236,38,pinText!=""?"Kurzinfo lösen":"Hofrat",()=>{if(pinText!="")pinText="";else Explain(k,5);},false,true,true,16,"Rat im Menü");
-            }
-            Button(24,853,190,38,"?   Hier helfen   F1",()=>Explain(k),false,true,true,16,"Kontexthilfe");
-            if(App.NoteTime<=0&&V.Lesson is {} step)Button(227,853,635,38,"Lernweg   ·   "+step.Task,()=>Explain(step.Topic),false,true,true,15,"Lernschritt");
+                if(V.Lesson==null&&(h.Prompt||pinText!=""))Strip(227,874,captionText,()=>Explain(pinText!=""?pinKey:k,6,pinText),"Hier mehr erfahren",15);
+                Strip(1113,213,"Wissen   Strg + K",()=>Explain(k,4),"Wissen suchen");
+                Strip(1338,236,pinText!=""?"Kurzinfo lösen":"Hofrat",()=>{if(pinText!="")pinText="";else Explain(k,5);},"Rat im Menü");
+            }else Card(24,853,190,38,Pine,12);
+            Strip(24,190,"?   Hier helfen   F1",()=>Explain(k),"Kontexthilfe");
+            if(App.NoteTime<=0&&V.Lesson is {} step)Strip(227,635,"Lernweg   ·   "+step.Task,()=>Explain(step.Topic),"Lernschritt",15);
             return;
         }
         if(App.NoteTime>0&&View.InCloseUp||InPanel&&panelRect.Intersects(new Rect2(576,116,553,51)))return;
@@ -228,7 +235,7 @@ public partial class Hud
             int tab=i;
             TabButton(406+136*i,102,129,45,guideTabs[i],()=>{guideTab=tab;ClearCursor();DismissEdit();},guideTab==tab,size:16);
         }
-        Button(1231,102,185,45,"Zurück ins Spiel   Esc",CloseGuide,false,true,true,16,"Hilfe schließen");
+        LinkButton(1225,102,205,45,"Zurück ins Spiel   Esc",CloseGuide,false,true,true,16,"Hilfe schließen");
         DrawLine(new(184,184),new(1416,184),Line,2);
         var h=V.HelpState;
         if(guideTab==0)GuideArticle(articles[guideTopic],h);

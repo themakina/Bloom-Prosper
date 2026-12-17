@@ -64,11 +64,11 @@ public partial class Hud
         if(lakePrompt){LakePrompt();return;}
         Modal(176,100,1248,697,$"Dein Betrieb    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Hofübersicht");
         T("Hoffläche   "+AreaText(FarmArea),570,157,221,20,Green,false,true,true);
-        Button(809,135,191,44,"Hof erweitern",()=>{
+        LinkButton(809,135,191,44,"Hof erweitern",()=>{
             App.Open("land");
         },false,control:"Hof erweitern");
-        Button(1010,135,155,44,"Hofbuch   J",()=>App.Open("ledger"));
-        Button(1175,135,153,44,"Handel   M",()=>App.Open("shop"));
+        LinkButton(1010,135,155,44,"Hofbuch   J",()=>App.Open("ledger"));
+        LinkButton(1175,135,153,44,"Handel   M",()=>App.Open("shop"));
         var sites=S.Sites.Where(b=>b.Kind is "coop" or "kitchen" or "pond").OrderBy(b=>b.Id).ToList();
         int last=Math.Max(0,(sites.Count-1)/FacilitiesPerPage);
         farmPage=Math.Clamp(farmPage,0,last);

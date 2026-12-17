@@ -107,8 +107,8 @@ native/Tal/EarthPanel.cs	Client	BP-013	10	–
 native/Tal/EnterpriseChecks.cs	Clienttest	BP-071 BP-069 BP-066	5	–
 native/Tal/EnterpriseWindow.cs	Client	BP-071 BP-069	19	–
 native/Tal/Facade.cs	Client	BP-021	7	–
-native/Tal/FaceChecks.cs	Clienttest	BP-105 BP-141 BP-142	24	–
-native/Tal/Faces.cs	Client	BP-105 BP-130 BP-131 BP-133 BP-142	87	–
+native/Tal/FaceChecks.cs	Clienttest	BP-105 BP-141 BP-142	27	–
+native/Tal/Faces.cs	Client	BP-105 BP-130 BP-131 BP-133 BP-142	90	–
 native/Tal/FarmAmbience.cs	Client	BP-104	30	–
 native/Tal/FarmAudio.cs	Client	BP-104	18	–
 native/Tal/FarmHud.cs	Client	BP-105 BP-106 BP-130 BP-134	28	–
@@ -134,7 +134,7 @@ native/Tal/GeometryBudget.cs	Clienttest	BP-101 BP-103 BP-120	3	–
 native/Tal/GroundContact.cs	Client	BP-021 BP-101 BP-103	10	–
 native/Tal/GroundMoistureChecks.cs	Clienttest	BP-103 BP-106	1	–
 native/Tal/GuidanceChecks.cs	Clienttest	BP-136 BP-137	8	–
-native/Tal/GuideSheet.cs	Client	BP-136	19	–
+native/Tal/GuideSheet.cs	Client	BP-136	20	–
 native/Tal/HallChecks.cs	Clienttest	BP-065 BP-062 BP-136	5	–
 native/Tal/HandContact.cs	Client	BP-102	5	–
 native/Tal/Handles.cs	Client	BP-140 BP-017	21	–
@@ -266,7 +266,7 @@ native/Tal/WellSupply.cs	Client	BP-042 BP-089	4	–
 native/Tal/WetChecks.cs	Clienttest	BP-091 BP-103 BP-042 BP-066	5	–
 native/Tal/WildGrowth.cs	Client	BP-101 BP-011	10	–
 native/Tal/WindField.cs	Client	BP-103	50	–
-native/Tal/Windows.cs	Client	BP-139 BP-105	9	–
+native/Tal/Windows.cs	Client	BP-139 BP-105	15	–
 native/Tal/WorkChecks.cs	Clienttest	BP-102	2	–
 native/Tal/WorkView.cs	Client	BP-102 BP-035	24	–
 native/Tal/WorldChecks.cs	Clienttest	BP-134 BP-021	25	–

@@ -29,7 +29,7 @@ public partial class Hud
     }
     void CompareOffers(Site stall){
         Modal(139,65,1322,745,$"{S.Village}   /   Tag {F.Day}   /   Hofstand #{stall.Id}   /   {Euro.Show(F.Money)}","Kundengebote");
-        Button(1088,109,259,43,"Zurück zum Handel",()=>compareAt=0);
+        LinkButton(1088,109,259,43,"Zurück zum Handel",()=>compareAt=0);
         int free=Math.Min(V.TransportLimit(App.Staff),V.AvailableStock(chosen,grade));
         App.Amount=Math.Clamp(App.Amount,1,free);
         bool auto=string.IsNullOrWhiteSpace(asking);

@@ -31,7 +31,7 @@ public partial class Hud
         int missing=Math.Max(0,g.Count-state.Free);
         bool hasLots=state.Free+state.Bound+state.Away>0;
         Modal(139,65,1322,745,$"Einkochküche {kitchen.Id}   /   Tag {F.Day}   /   Rezept prüfen",g.Name);
-        Button(1109,102,248,45,"Zurück zum Herd",()=>checkedRecipe="");
+        LinkButton(1109,102,248,45,"Zurück zum Herd",()=>checkedRecipe="");
         Box(169,193,670,572,new("edf0e7"),16);
         Icon(key,227,247,72);
         T($"{g.Count} × {g.Ingredient} derselben Güte",288,234,517,23,Ink,false,true);

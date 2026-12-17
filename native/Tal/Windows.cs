@@ -29,15 +29,15 @@ public partial class Hud
             App.Amount=V.TransportLimit(staff);
         }
         Modal(176,100,1248,697,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Handel & Vorräte");
-        NoticeButton(1021,141,289,41,F.World.Open==null?"Dorfhandel   ·   Preise":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
+        NoticeLink(1021,141,289,41,F.World.Open==null?"Dorfhandel   ·   Preise":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
         Button(211,214,78,36,"‹",()=>shopSeedPage--,
             blocked:(shopSeedPage>0)?null:"Du bist am Anfang der Liste.",size:21,control:"Sortiment zurück");
         T($"Saatgut   {shopSeedPage+1} / {(Main.CropsList.Length+SeedRows-1)/SeedRows}",294,232,140,19,Ink,true,true);
         Button(440,214,76,36,"›",()=>shopSeedPage++,
             blocked:((shopSeedPage+1)*SeedRows<Main.CropsList.Length)?null:"Es gibt keine weiteren Einträge.",size:21,control:"Sortiment weiter");
-        Button(547,141,185,41,V.PendingPurchase==null?"Fachmarkt":"Abholung",()=>OpenStore(),false,control:"Fachmarkt");
-        Button(746,141,142,41,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref));
-        Button(896,141,109,41,"Hofatlas",()=>OpenCatalog("sort.discovery"),false);
+        LinkButton(560,141,140,41,V.PendingPurchase==null?"Fachmarkt":"Abholung",()=>OpenStore(),false,control:"Fachmarkt");
+        LinkButton(712,141,160,41,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref));
+        LinkButton(884,141,120,41,"Hofatlas",()=>OpenCatalog("sort.discovery"),false);
         int i=0;
         foreach(var key in Main.CropsList.Skip(shopSeedPage*SeedRows).Take(SeedRows).Append("compost")){
             int y=256+i++*39;
@@ -144,13 +144,22 @@ public partial class Hud
         bool valid=!custom||Euro.TryUnit(asking,out unit);
         QuoteMarket(stall,valid,unit);
         var bid=standBids.FirstOrDefault();
-        if(stall!=null)Button(533,141,198,41,"Kundengebote",()=>compareAt=stall.Id);
         // Zwei Verkaufswege, eine Haupthandlung: das höhere Angebot führt, bei Gleichstand der Dorfmarkt.
         bool marketLeads=localQuote==null||marketQuote!=null&&marketQuote.Price>=localQuote.Price;
         void Row(Site? b,int y){
             bool village=b==V.Market;
-            T(village?"Dorfmarkt":stalls.Count>1?"Hofstand "+(stalls.IndexOf(b!)+1):"Hofstand",954,y+15,165,21,Milk,false,true);
-            if(!village&&stalls.Count>1)Button(1105,y,86,30,"Wechsel",()=>App.OfferId=stalls[(stalls.IndexOf(b!)+1)%stalls.Count].Id,false,true,true,15);
+            string name=village?"Dorfmarkt":stalls.Count>1?"Hofstand "+(stalls.IndexOf(b!)+1):"Hofstand";
+            T(name,954,y+15,165,21,Milk,false,true);
+            if(!village&&b!=null){
+                // Die Gebote der Haushalte gehören zum eigenen Stand: Der Verweis steht in seiner Zeile
+                // direkt hinter dem Namen, der Wechsel zwischen mehreren Ständen als Pfeil davor.
+                float after=954+Math.Min(165,display.GetStringSize(name,fontSize:Math.Min(24,(int)Math.Round(21*StylePrefs.Text*.01f))).X)+8;
+                if(stalls.Count>1){
+                    Button(after,y,34,30,"›",()=>App.OfferId=stalls[(stalls.IndexOf(b)+1)%stalls.Count].Id,false,true,true,15,control:"Wechsel",advice:"Zum nächsten eigenen Hofstand wechseln.");
+                    after+=40;
+                }
+                LinkButton(after,y,142,30,"Kundengebote",()=>compareAt=b.Id,size:16,advice:"Vergleicht die Gebote der Haushalte für diesen Stand.");
+            }
             var offer=village?marketQuote:localQuote;
             if(offer!=null){
                 T($"{Euro.Show(offer.Price)}",1204,y+14,161,23,Ochre,false,true,true);
@@ -186,41 +195,58 @@ public partial class Hud
         if(reviewTab==OverviewTab){OverviewWindow();return;}
         if(reviewTab==3){FinanceWindow();return;}
         if(reviewTab!=0){FarmReviewWindow();return;}
-        Modal(340,120,920,636,$"Jahr {F.Year}   /   {S.Village}","Hofbuch");
-        // Das Hofbuch ist eine Übersicht ohne eigene Haupthandlung. Ein laufender Kredit macht auf die Hofkasse aufmerksam.
-        Button(520,163,150,43,"Zeitvergleich",()=>reviewTab=1,size:17);
-        Button(678,163,134,43,"Heute Nacht",()=>reviewTab=2,false,size:17);
-        NoticeButton(820,163,110,43,"Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null,size:17);
-        Button(938,163,96,43,"Betrieb",()=>OpenEnterprise(),size:17,advice:"Deckungsbeitrag je Produkt, Ergebnis, Bilanz, Anlagen und Prognose aus deinen Buchungen.");
-        Button(1042,163,134,43,"Hofchronik",()=>OpenChronicle(),size:17);
+        Modal(300,104,1000,672,$"Jahr {F.Year}   /   {S.Village}","Hofbuch");
+        // Die Seiten des Hofbuchs stehen links als ruhige Liste in drei Gruppen. Das Hofbuch selbst hat
+        // keine Haupthandlung. Eine Seite, die etwas Neues zeigt, bittet um Aufmerksamkeit.
+        float y=232;
+        void Group(string title){T(title,334,y,222,14,Green);y+=18;}
+        void Page(string icon,string title,string id,Action open,bool due=false,string? advice=null){
+            if(due)Attend(id);
+            var tint=Face(FaceRole.Navigation,new(326,y,236,40),id,open,false,true,advice);
+            Sign(icon,350,y+20,21,tint);
+            T(title,374,y+20,180,17,tint,false,true);
+            y+=42;
+        }
+        Group("LAGE");
+        Page("home","Übersicht","Betriebsübersicht",()=>OpenOverview(),
+            advice:"Kasse, Wasser, Pflanzen, Personal, Aufträge, Lieferungen, Lager, Ernte und Wetter mit Weg zur Ursache.");
+        Page("moon","Heute Nacht","Heute Nacht",()=>reviewTab=2);
+        Page("rain","Wirkungskette","Wirkungskette",()=>OpenChain(),V.DryStage>0||V.WetStage>0||V.ChainHeadline()!="",
+            "Zeigt, wie Trockenheit, Dauerregen und Spätfrost auf Wasser, Ernte, Markt und Kundschaft wirken.");
+        y+=16;Group("GELD");
+        Page("cash","Hofkasse","Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null);
+        Page("jobs","Betrieb","Betrieb",()=>OpenEnterprise(),
+            advice:"Deckungsbeitrag je Produkt, Ergebnis, Bilanz, Anlagen und Prognose aus deinen Buchungen.");
+        Page("clock","Zeitvergleich","Zeitvergleich",()=>reviewTab=1);
+        y+=16;Group("HOF UND DORF");
+        Page("compare","Beetvergleich","Beetvergleich",()=>OpenStudies(),V.Diary.Trials?.Runs.Any(t=>t.Running)==true);
+        Page("shop",F.World.Open==null?"Dorfhandel":"Dorfhandel   ·   Anfrage","Dorfhandel",()=>App.Open("village"),F.World.Open!=null);
+        Page("book","Hofchronik","Hofchronik",()=>OpenChronicle());
+        Page("post","Der Talbote","Der Talbote",()=>App.Open("paper"));
+        DrawLine(new(578,226),new(578,750),Line,1.5f);
+        // Rechts die letzten Tage, was seit Beginn geschah und die letzten Ereignisse.
         int days=Math.Min(6,F.Reports.Count+1);
         decimal limit=Math.Max(1,Enumerable.Range(0,days).Max(i=>{
             var day=i==0?F.Log:F.Reports[^i].Log;
             return Math.Abs(day.Gain-day.Cost);
         }));
         string[] labels=["Tag","Einnahmen","Ausgaben","Ergebnis","Kasse"];
-        for(int k=0;k<5;k++)T(labels[k],375+k*170,251,155,17,Fade,k>0);
+        static float Column(int k)=>k==0?604:700+(k-1)*142;
+        for(int k=0;k<5;k++)T(labels[k],Column(k),240,k==0?92:130,17,Fade,k>0);
         for(int i=0;i<days;i++){
-            int y=290+i*38;var log=i==0?F.Log:F.Reports[^i].Log;
-            float span=69f*(float)((log.Gain-log.Cost)/limit);
-            if(span!=0)Box(962+Math.Min(0,span),y+13,Math.Abs(span),5,span>0?Green:Rust,2);
-            DrawLine(new(962,y+10),new(962,y+20),Fade,1.5f);
+            int y0=278+i*38;var log=i==0?F.Log:F.Reports[^i].Log;
+            float span=58f*(float)((log.Gain-log.Cost)/limit);
+            if(span!=0)Box(1049+Math.Min(0,span),y0+13,Math.Abs(span),5,span>0?Green:Rust,2);
+            DrawLine(new(1049,y0+10),new(1049,y0+20),Fade,1.5f);
             string[] values=[i==0?"Heute":(F.Day-i).ToString(),Euro.Show(log.Gain),Euro.Show(log.Cost),Cash(log.Gain-log.Cost),Euro.Show(i==0?F.Money:F.Reports[^i].Money)];
-            for(int k=0;k<5;k++)T(values[k],375+k*170,y,155,19,i==0?Green:Ink,k>0);
+            for(int k=0;k<5;k++)T(values[k],Column(k),y0,k==0?92:130,19,i==0?Green:Ink,k>0);
         }
-        if(V.Bank.Drawn>0)T($"Heute   ·   Kredit {Euro.Show(F.Log.Borrowed)}   ·   Tilgung {Euro.Show(F.Log.Repaid)}   ·   nur Zinsen zählen im Ergebnis",376,498,843,16,Green);
-        T($"Seit Beginn    ·    {F.Stats["sold"]} verkauft    ·    {S.Spoiled} verdorben    ·    {Measures.Show(S.Water.Total,Unit.Litre)} verbraucht    ·    {S.Distance:0} m zu Fuß",376,526,843,18,Green);
-        DrawLine(new(375,556),new(1224,556),Line,2);
-        NoticeButton(376,566,160,44,"Beetvergleich",()=>OpenStudies(),V.Diary.Trials?.Runs.Any(t=>t.Running)==true,size:17);
-        T("Letzte Ereignisse",376,627,216,16,Green);
-        NoticeButton(544,566,236,44,F.World.Open==null?"Dorfhandel":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,size:17,control:"Dorfhandel");
-        Button(788,566,140,44,"Der Talbote",()=>App.Open("paper"),false,size:17);
-        NoticeButton(936,566,166,44,"Wirkungskette",()=>OpenChain(),V.DryStage>0||V.WetStage>0||V.ChainHeadline()!="",size:17,
-            advice:"Zeigt, wie Trockenheit, Dauerregen und Spätfrost auf Wasser, Ernte, Markt und Kundschaft wirken.");
-        Button(1110,566,112,44,"Übersicht",()=>OpenOverview(),false,size:17,control:"Betriebsübersicht",
-            advice:"Kasse, Wasser, Pflanzen, Personal, Aufträge, Lieferungen, Lager, Ernte und Wetter mit Weg zur Ursache.");
-        if(S.Journal.Count==0)T("Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.",375,666,833,18,Fade);
-        int n=0;foreach(string text in S.Journal.Take(4))T(text,375,650+23*n++,843,16,Fade);
+        if(V.Bank.Drawn>0)T($"Heute   ·   Kredit {Euro.Show(F.Log.Borrowed)}   ·   Tilgung {Euro.Show(F.Log.Repaid)}   ·   nur Zinsen zählen im Ergebnis",604,496,652,16,Green);
+        T($"Seit Beginn    ·    {F.Stats["sold"]} verkauft    ·    {S.Spoiled} verdorben    ·    {Measures.Show(S.Water.Total,Unit.Litre)} verbraucht    ·    {S.Distance:0} m zu Fuß",604,524,652,17,Green);
+        DrawLine(new(604,552),new(1256,552),Line,1.5f);
+        T("Letzte Ereignisse",604,582,300,16,Green);
+        if(S.Journal.Count==0)T("Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.",604,612,652,17,Fade);
+        int n=0;foreach(string text in S.Journal.Take(6))T(text,604,610+25*n++,652,16,Fade);
     }
     void Profiles(){
         App.Field.Position=CentreOffset+new Vector2(628,350);
@@ -318,30 +344,48 @@ public partial class Hud
         if(soundOpen&&App.Panel=="options"){SoundWindow();return;}
         if(App.Panel=="help"&&waterBook){WaterWindow();return;}
         if(App.Panel=="help"&&journey){JourneyWindow();return;}
-        Modal(405,104,790,684,"Bloom & Prosper    /    Dein Hof",App.Panel=="help"?"Spielhilfe":"Spielmenü");
-        if(App.Panel=="help"){
-            string[] rows=["Beete wählen, eine Reihe ziehen und „Beete anlegen“ bestätigen.","Unter Saatgut eine Sorte wählen. Über die Beete ziehen.","Gießen holt bei Bedarf Wasser. Um Mitternacht wachsen versorgte Pflanzen.","Ernten wählen. Im Handel eine Charge und den Verkaufsort wählen.",$"Mit {App.Shortcut("build")} baust du auf eigenem Land. R dreht. {App.Shortcut("land")} öffnet den Landkauf.","Rechtsklick für Aktionen. Doppelklick zentriert die Ansicht.", $"WASD verschiebt, Rad zoomt. {App.Shortcut("camera")} öffnet Winkel und Touchpad-Hilfe.","Q / E drehen, Pfeile neigen. H zum Hof, F folgen. Auftrag anklicken für Fokus.","Tab zeigt die Region. Leertaste pausiert. 1 / 2 / 3 wählen das Tempo.",$"{App.Shortcut("farm")} zeigt den Betrieb. {App.Shortcut("ledger")} öffnet das Hofbuch. Strg + F durchsucht den Hof.","F2 Spielstände, F5 Speichern, F6 Fokus, F8 Sperrgründe, F9 Laden, F10 Fotomodus."];
-            for(int i=0;i<rows.Length;i++)T(rows[i],441,242+i*42,719,19,Ink);
-            Button(441,711,348,48,"Möglichkeiten am Hof",()=>OpenJourney(),true);
-            Button(799,711,354,48,"Weiterspielen",()=>App.Open(""));return;
+        if(App.Panel!="help"){GameMenu();return;}
+        Modal(405,104,790,684,"Bloom & Prosper    /    Dein Hof","Spielhilfe");
+        string[] rows=["Beete wählen, eine Reihe ziehen und „Beete anlegen“ bestätigen.","Unter Saatgut eine Sorte wählen. Über die Beete ziehen.","Gießen holt bei Bedarf Wasser. Um Mitternacht wachsen versorgte Pflanzen.","Ernten wählen. Im Handel eine Charge und den Verkaufsort wählen.",$"Mit {App.Shortcut("build")} baust du auf eigenem Land. R dreht. {App.Shortcut("land")} öffnet den Landkauf.","Rechtsklick für Aktionen. Doppelklick zentriert die Ansicht.", $"WASD verschiebt, Rad zoomt. {App.Shortcut("camera")} öffnet Winkel und Touchpad-Hilfe.","Q / E drehen, Pfeile neigen. H zum Hof, F folgen. Auftrag anklicken für Fokus.","Tab zeigt die Region. Leertaste pausiert. 1 / 2 / 3 wählen das Tempo.",$"{App.Shortcut("farm")} zeigt den Betrieb. {App.Shortcut("ledger")} öffnet das Hofbuch. Strg + F durchsucht den Hof.","F2 Spielstände, F5 Speichern, F6 Fokus, F8 Sperrgründe, F9 Laden, F10 Fotomodus."];
+        for(int i=0;i<rows.Length;i++)T(rows[i],441,242+i*42,719,19,Ink);
+        Button(441,711,348,48,"Möglichkeiten am Hof",()=>OpenJourney(),true);
+        Button(799,711,354,48,"Weiterspielen",()=>App.Open(""));
+    }
+    // Spielmenü: eine ruhige Liste mit genau einer Haupthandlung und zwei Gruppen. Was das Spiel an
+    // seinem Ort anbietet, steht nur dort: „Hof durchsuchen“ und „Regenstation“ unter „Mehr“, die
+    // Lichtautomatik an der Hofleuchte, der Hauptschalter für den Ton unter „Ton und Musik“.
+    void GameMenu(){
+        const float x=572,w=456;
+        Modal(540,94,520,712,"Bloom & Prosper    /    Dein Hof","Spielmenü");
+        Button(x,218,w,52,"Weiterspielen    Esc",()=>App.Open(""),true,control:"Weiterspielen");
+        float y=298;
+        void Group(string title){T(title,x+4,y,w-8,14,Green);y+=18;}
+        // Eine Zeile wie in der Navigation: Zeichen, Name und rechts das Kürzel. Öffnet sie ein
+        // eigenes Fenster ohne Kürzel, steht dort der Pfeil der Navigation.
+        void Row(string icon,string title,string? key,Action run,string? id=null,string? advice=null){
+            var tint=Face(FaceRole.Navigation,new(x,y,w,42),id??title,run,false,true,advice);
+            Sign(icon,x+25,y+21,22,tint);
+            T(title,x+52,y+21,w-124,18,tint,false,true);
+            if(key!=null)Keycap(x+w-12,y+21,key,tint);
+            y+=44;
         }
-        Button(808,245,349,56,"Bloom Intelligence",OpenMind,advice:"Lokales Modell, Zuständigkeiten und Gesprächsverlauf.");
-        Button(443,245,348,56,"Weiterspielen",()=>App.Open(""),true);
-        Button(443,317,348,54,"Spielfigur und Spielstände",()=>App.Open("profiles"));
-        Button(808,317,349,54,"Speichern    F5",()=>App.Save());
-        Button(443,387,348,54,"Spielhilfe    F1",()=>Explain("basics"));
-        // Umschalter zeigen ihren Zustand zusätzlich zum Text über Fläche und Messingmarke.
+        Group("SPIEL");
+        Row("save","Speichern","F5",()=>App.Save());
+        Row("people","Spielstände und Spielfigur","F2",()=>App.Open("profiles"),"Spielfigur und Spielstände");
+        Row("help","Spielhilfe","F1",()=>Explain("basics"));
+        y+=16;Group("EINSTELLUNGEN");
+        Row("settings","Bedienung und Tastenkürzel",KeyName(App.Shortcut("desk")),()=>App.Open("desk"),"Bedienung");
+        Row("sun","Grafik und Leistung","",()=>App.Open("graphics"),"Grafik");
+        Row("sound","Ton und Musik","",()=>soundOpen=true,advice:"Lautstärke für Musik, Umgebung, Arbeit und Hinweise. Dort schaltest du auch den Ton ganz ab.");
+        Row("leaf","Bloom Intelligence","",OpenMind,advice:"Lokales Modell, Zuständigkeiten und Gesprächsverlauf.");
+        // Umschalter zeigen ihren Zustand zusätzlich zum Text über Schieber, Fläche und Messingmarke.
         bool wide=DisplayServer.WindowGetMode()==DisplayServer.WindowMode.Fullscreen;
-        SwitchButton(808,387,349,54,"Vollbild    F11",()=>DisplayServer.WindowSetMode(wide?DisplayServer.WindowMode.Windowed:DisplayServer.WindowMode.Fullscreen),wide);
-        SwitchButton(443,458,348,54,"Kamera direkt",()=>{App.QuickCamera=!App.QuickCamera;App.Preferences();},App.QuickCamera,
+        SwitchButton(x,y+6,w*.5f-5,44,"Vollbild    F11",()=>DisplayServer.WindowSetMode(wide?DisplayServer.WindowMode.Windowed:DisplayServer.WindowMode.Fullscreen),wide,size:17);
+        SwitchButton(x+w*.5f+5,y+6,w*.5f-5,44,"Kamera direkt",()=>{App.QuickCamera=!App.QuickCamera;App.Preferences();},App.QuickCamera,size:17,
             advice:App.QuickCamera?"Die Kamera springt direkt zum Ziel. Ausgeschaltet gleitet sie weich nach.":"Die Kamera gleitet weich nach. Eingeschaltet springt sie direkt zum Ziel.");
-        SwitchButton(808,458,349,54,S.Lights?"Lichtautomatik an":"Lichtautomatik aus",App.V.ToggleLights,S.Lights);
-        Button(443,535,348,53,"Bedienung und Tastenkürzel",()=>App.Open("desk"),control:"Bedienung");
-        Button(808,535,349,53,"Grafik und Leistung",()=>App.Open("graphics"),false,control:"Grafik");
-        Button(443,600,348,44,"Hof durchsuchen",()=>App.Open("find"));
-        Button(808,600,349,44,"Regenstation",()=>App.Open("station"));
-        SwitchButton(443,670,170,58,App.Sound?"Ton an":"Ton aus",()=>{App.Sound=!App.Sound;App.Preferences();},App.Sound);
-        Button(625,670,200,58,"Ton und Musik",()=>soundOpen=true,advice:"Lautstärke für Musik, Umgebung, Arbeit und Hinweise.");
-        Button(837,670,320,58,"Speichern und beenden",App.Exit);
+        y+=68;
+        DrawLine(new(x,y),new(x+w,y),Line,1.5f);
+        y+=12;
+        Row("exit","Speichern und beenden",null,App.Exit);
     }
 }

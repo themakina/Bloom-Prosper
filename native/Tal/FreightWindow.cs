@@ -37,7 +37,7 @@ public partial class Hud
         Modal(139,65,1322,745,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}     /     {V.Stock} Stück im Bestand","Frische & Wege");
         if(routePage==2)ReturnButton(1081,74);
         TabStrip(434,111,841,42,freightTabs,routePage==11?4:routePage,FreightTab);
-        Button(1283,111,96,42,"Handel",()=>App.Open("shop"),size:16,control:"Zum Handel");
+        LinkButton(1283,111,96,42,"Handel",()=>App.Open("shop"),size:16,control:"Zum Handel");
         switch(routePage){
             case 0:Tour();break;
             case 1:CoolingRoom();break;
@@ -118,7 +118,8 @@ public partial class Hud
             Hint("Erfolgte Übergaben bleiben bezahlt. Nach dem Laden geht die restliche Ware bei einem Abbruch zurück ins Ausgangslager.",654,528,720,Fade,21,29);return;
         }
         if(originalLoad is {} initial){
-            Button(1098,74,275,32,"Vorigen Entwurf laden",()=>{draft=initial;originalLoad=null;quoted=null;},size:16);
+            // Rücknahme einer übernommenen Alternative: ein leiser Rückweg im Kopf statt einer Platte.
+            LinkButton(1098,74,275,32,"Zurück zum vorigen Entwurf",()=>{draft=initial;originalLoad=null;quoted=null;},size:16,control:"Vorigen Entwurf laden");
         }
         if(p.Count==0){LoadingHelp(p);return;}
         RouteMap(p);

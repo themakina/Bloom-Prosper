@@ -39,7 +39,7 @@ public partial class Hud
         Modal(123,51,1354,766,"Hofbuch    /    Tag "+F.Day+"    /    Beobachtungen","Beetvergleich");
         ChoiceButton(568,94,189,45,"Neuer Versuch",()=>OpenStudies(true),activeStudy<0,size:17);
         if(studies.Length>0)Choice("trial.list",773,99,406,runNames,activeStudy,n=>{activeStudy=n;endStudy=showInputs=false;},"Laufende Vergleiche und die letzten 24 abgeschlossenen Versuche.");
-        Button(1192,94,159,45,"Hofbuch",()=>OpenReview(0),size:17);
+        LinkButton(1192,94,159,45,"Hofbuch",()=>OpenReview(0),size:17);
         if(activeStudy<0)NewStudy();else ShowTrial(studies[activeStudy]);
     }
     void NewStudy(){

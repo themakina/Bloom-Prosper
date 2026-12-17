@@ -65,7 +65,7 @@ public partial class Hud
         Modal(90,54,1420,750,$"Eigenbau   /   Baustelle {id}   /   {q.Name}","Material prüfen");
         ChoiceButton(778,91,191,44,"Nächster Schritt",()=>justPhase=true,justPhase,control:"Schritt prüfen");
         ChoiceButton(981,91,162,44,"Gesamtbau",()=>justPhase=false,!justPhase);
-        Button(1155,91,237,44,"Zur Baustelle",()=>App.Inspect(id,true));
+        LinkButton(1155,91,237,44,"Zur Baustelle",()=>App.Inspect(id,true));
         Box(121,179,846,509,new("edf0e7"),16);
         T($"Als Nächstes   ·   {q.Phase}",143,212,571,23,Ink,false,true);
         T($"{q.Step} / {q.Total} montiert",721,212,222,17,Green,false,false,true);

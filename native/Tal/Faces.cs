@@ -167,7 +167,9 @@ public partial class Hud
                 else{fill=Clear;hot=Botanical.Hover;line=Clear;fg=Milk;}
                 break;
             case FaceRole.Navigation:case FaceRole.Context:case FaceRole.Flat:
-                fill=on?new Color(Botanical.Hover,.82f):Clear;hot=on?Botanical.Hover.Lightened(.09f):Botanical.Hover;line=Clear;fg=Milk;break;
+                fill=on?new Color(Botanical.Hover,.82f):Clear;hot=on?Botanical.Hover.Lightened(.09f):Botanical.Hover;line=Clear;
+                // Ein Verweis in der Kopfzeile ist so leise wie ein Reiter und hellt erst unter dem Zeiger auf.
+                fg=role==FaceRole.Flat&&linkSign!=null&&!on?Sub:Milk;break;
             case FaceRole.Tab:
                 fill=on?Deep:Clear;hot=on?Botanical.Hover:new Color(Botanical.Hover,.62f);line=Clear;fg=on?Milk:Sub;break;
             case FaceRole.Option:case FaceRole.Switch:
@@ -179,7 +181,7 @@ public partial class Hud
         if(heat>0){
             fill=fill.A==0?new Color(hot.R,hot.G,hot.B,hot.A*heat):fill.Lerp(hot,heat);
             line=line.A==0?Bare(role)?new Color(Botanical.Edge,.5f*heat):line:line.Lerp(role is FaceRole.Primary or FaceRole.Confirm||on?line.Lightened(.2f):Botanical.Edge,heat);
-            if(role==FaceRole.Tab&&!on)fg=Sub.Lerp(Milk,heat);
+            if((role==FaceRole.Tab||role==FaceRole.Flat&&linkSign!=null)&&!on)fg=Sub.Lerp(Milk,heat);
         }
         if((m&FaceMode.Down)!=0&&fill.A>0)fill=fill.Darkened(.15f);
         if(hc){
@@ -308,8 +310,9 @@ public partial class Hud
         float w=rect.Size.X,h=rect.Size.Y,x=rect.Position.X,y=rect.GetCenter().Y+((mode&FaceMode.Down)!=0?.5f:0);
         if(symbol!=null){Sign(symbol,x+w/2,y,Math.Min(22,Math.Min(w,h)-11),fg);return;}
         // Ein Zeichen vor dem Text trägt die Bedeutung zusätzlich zur Farbe.
-        string? lead=(mode&FaceMode.Busy)!=0?"busy":(mode&FaceMode.Locked)!=0?"lock":role==FaceRole.Critical?"warn":role==FaceRole.Confirm?"check":null;
-        float left=8,right=8;
+        string? lead=(mode&FaceMode.Busy)!=0?"busy":(mode&FaceMode.Locked)!=0?"lock":role==FaceRole.Critical?"warn":role==FaceRole.Confirm?"check":linkSign;
+        // Ein Verweis hat keine Platte und braucht deshalb keinen Innenabstand.
+        float left=lead!=null&&lead==linkSign?2:8,right=left;
         int step=Botanical.LabelStep(size);
         var align=HorizontalAlignment.Center;
         if(role==FaceRole.Switch){
@@ -330,12 +333,18 @@ public partial class Hud
         if(lead!=null){
             // Das Zeichen steht nur dann vor dem Text, wenn die Beschriftung daneben in ihrem Schriftgrad
             // Platz hat. Sonst rückt es in die Ecke und die Beschriftung behält Größe und Mitte.
-            bool room=w>84&&strong.GetStringSize(title,fontSize:step).X<=w-left-right-27;
+            // Ein Verweis braucht nur Platz für Pfeil und Beschriftung.
+            bool room=lead==linkSign?strong.GetStringSize(title,fontSize:step).X+21<=w-4:w>84&&strong.GetStringSize(title,fontSize:step).X<=w-left-right-27;
             if(room){
+                // Der Pfeil eines Verweises steht direkt vor der Beschriftung, beide zusammen mittig.
+                if(lead==linkSign){
+                    float span=21+strong.GetStringSize(title,fontSize:Math.Min(step+3,(int)Math.Round(step*StylePrefs.Text*.01f))).X;
+                    left=Math.Max(left,(w-span)*.5f);align=HorizontalAlignment.Left;
+                }
                 if(lead=="busy"&&!StylePrefs.Still)Spin("busy",x+left+9,y,17,fg,clock*5.2f);
                 else Sign(lead,x+left+9,y,17,fg);
                 left+=21;
-            }else if(h>=26)Sign(lead,x+w-9,rect.Position.Y+9,11,fg);
+            }else if(h>=26&&lead!=linkSign)Sign(lead,x+w-9,rect.Position.Y+9,11,fg);
         }
         Label(title,x+left,y,w-left-right,h,step,fg,id,align);
     }
@@ -562,6 +571,22 @@ public partial class Hud
         FaceButton(FaceRole.Cancel,new(x,y,w,h),title,handler,false,enabled,size,control,advice);
     void CancelButton(float x,float y,float w,float h,string title,Action handler,string? blocked,bool primary=false,bool dark=false,int size=18,string? control=null,string? advice=null)=>
         FaceButton(FaceRole.Cancel,new(x,y,w,h),title,handler,false,blocked==null,size,control,blocked??advice);
+    // Verweis in der Kopfzeile eines Fensters: flach und ohne Platte, damit Titel, Reiter und
+    // die Haupthandlung der Karte allein stehen. Ein Pfeil zeigt die Richtung: zurück zum
+    // Fenster, aus dem man kam, oder hinüber in ein anderes. Die Parameter folgen Button
+    // und NoticeButton, ein fälliger Verweis bittet wie dort um Aufmerksamkeit.
+    string? linkSign;
+    static string? LinkSign(string title)=>title.AsSpan().IndexOfAny(PenMarks)>=0?null:
+        title.StartsWith("Zum ",StringComparison.Ordinal)||title.StartsWith("Zur ",StringComparison.Ordinal)||title.StartsWith("Zurück",StringComparison.Ordinal)||title=="Tagesbuch"?"arrowleft":"open";
+    void LinkButton(float x,float y,float w,float h,string title,Action handler,bool primary=false,bool enabled=true,bool dark=false,int size=17,string? control=null,string? advice=null){
+        linkSign=LinkSign(control is {} id&&id.StartsWith("Zum ",StringComparison.Ordinal)?id:title);
+        FaceButton(FaceRole.Flat,new(x,y,w,h),title,handler,false,enabled,size,control,advice);
+        linkSign=null;
+    }
+    void NoticeLink(float x,float y,float w,float h,string title,Action handler,bool due=false,bool enabled=true,bool dark=false,int size=17,string? control=null,string? advice=null){
+        if(due&&enabled)Attend(control??title);
+        LinkButton(x,y,w,h,title,handler,false,enabled,dark,size,control,advice);
+    }
     // Nebenaktion, auf die das Spiel gerade hinweist, etwa eine offene Anfrage oder
     // fällige Ware. Sie bleibt leise, damit die Haupthandlung der Karte allein steht.
     void NoticeButton(float x,float y,float w,float h,string title,Action handler,bool due=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null){

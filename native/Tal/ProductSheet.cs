@@ -127,7 +127,7 @@ public partial class Hud
         Sign(entry.Symbol,221,135,50,Mint);
         T(entry.Category,266,111,707,17,Sub);
         T(entry.Title,266,150,747,32,Milk,false,true);
-        Button(1195,110,193,45,"Zurück   Esc",CloseSheet,control:"Vorschau schließen");
+        LinkButton(1195,110,193,45,"Zurück   Esc",CloseSheet,control:"Vorschau schließen");
         DrawLine(new(196,194),new(1407,194),Line,1);
         Box(199,216,517,365,Deep,18);
         if(turntable!=null){
