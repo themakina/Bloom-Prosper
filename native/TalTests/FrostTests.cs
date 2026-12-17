@@ -76,53 +76,55 @@ public static class FrostTests
         Console.WriteLine($"OK SPÄTFROST NÄCHTE · {seeds.Length} Startwerte, {years} Jahre, {springs} Frühlinge · {nights} Frostnächte, davon {late} Spätfrost und {hard} streng · tiefste {lowest} °C · je Frühling Nächte/Spätfrost {string.Join(" ",rows)}");
     }
 
-    // Eine Woche klarer Himmel zu Frühlingsbeginn. Jedes Freilandbeet zählt genau die Frostnächte, deren eigene
-    // Nacht unter die Grenze seiner Kultur fällt. Bei abgeschalteter Regel zählt kein Beet, alte Stände laden.
+    // Eine Woche klarer Himmel zu Frühlingsbeginn auf zwei gleichen Höfen, einmal mit Regel Leicht, einmal ohne.
+    // Jedes Freilandbeet zählt genau die Frostnächte, deren eigene Nacht unter die Grenze seiner Kultur fällt.
+    // Die Ernte folgt erst mit dem nächsten Teil: Bis dahin zeigen beide Höfe dieselbe Vorschau. Alte Stände laden.
     static void Beds()
     {
         string[] crops=["tomato","carrot","lettuce"];
         var limits=crops.Select(c=>Valley.FrostLimit(PlantRange.For(Valley.Atlas.Profiles[c]))).ToArray();
-        int counted=0;
-        foreach(int rule in new[]{1,0}){
-            var v=Valley.Create(263);
-            v.F.Money=400;
-            Check(v.SetFrostRule(rule).Ok&&v.FrostRule==rule,"Regel");
-            List<Cell> cells=[];
-            for(int z=-12;z<=12&&cells.Count<crops.Length;z+=2)for(int x=-12;x<=12&&cells.Count<crops.Length;x+=2){
-                var c=new Cell(x,z);
-                if(c.Inside&&v.Order("hoe",c) is {Ok:true} r){Work(v,r);cells.Add(c);}
-            }
-            Check(cells.Count==crops.Length,"Beete");
-            for(int i=0;i<cells.Count;i++){
-                Work(v,v.Buy(crops[i]));Work(v,v.Order("sow",cells[i],crops[i]));Work(v,v.Order("water",cells[i]));
-            }
-            var beds=cells.Select(c=>v.F.Find(v.At(c)!.Id)!).ToArray();
-            int[] expected=new int[beds.Length];
-            for(int day=v.F.Day;day<=7;day++){
-                v.F.Forecast="sun";
-                var nights=beds.Select(t=>Night(v.InspectPlant(t).Site.Temperature,v.F.Weather)).ToArray();
-                var open=beds.Select(t=>!t.Ready).ToArray();
-                float home=v.ClimateAt(v.Home).Temperature;
-                bool frost=v.F.Season==0&&Night(home,v.F.Weather)<0;
-                Check(v.Finish().Ok,"Tagesabschluss");
-                for(int i=0;i<beds.Length;i++){
-                    if(rule>0&&frost&&open[i]&&nights[i]<limits[i]){expected[i]++;counted++;}
-                    int got=v.History(beds[i])?.Frost??0;
-                    Check(got==expected[i],$"Regel {rule} Tag {day} · {crops[i]} Frostnächte {got}/{expected[i]}, Nacht {nights[i]}, Grenze {limits[i]}");
-                }
-                v=Reload(v);
-                beds=cells.Select(c=>v.F.Find(v.At(c)!.Id)!).ToArray();
-            }
-            Check(v.S.Frost!.Bitten==expected.Sum(),"Beetnächte im Hauptbuch");
-            if(rule==0){
-                // Ein Stand ohne Hauptbuch lädt und legt es beim nächsten Abend wieder an.
-                v.S.Frost=null;
-                var old=Reload(v);
-                Check(old.S.Frost==null&&old.FrostRule==FrostLedger.DefaultRule,"Alter Stand");
-                Check(old.Finish().Ok&&old.S.Frost!=null&&old.S.Frost.Valid(old.F.Day),"Alter Stand nach dem Abend");
-            }
+        var a=Valley.Create(263);var b=Valley.Create(263);
+        a.F.Money=b.F.Money=400;
+        Check(a.SetFrostRule(1).Ok&&b.SetFrostRule(0).Ok&&a.FrostRule==1&&b.FrostRule==0,"Regel");
+        void Both(Func<Valley,Result> action){Work(a,action(a));Work(b,action(b));}
+        List<Cell> cells=[];
+        for(int z=-12;z<=12&&cells.Count<crops.Length;z+=2)for(int x=-12;x<=12&&cells.Count<crops.Length;x+=2){
+            var c=new Cell(x,z);
+            if(c.Inside&&a.Order("hoe",c) is {Ok:true} r){Work(a,r);Work(b,b.Order("hoe",c));cells.Add(c);}
         }
-        Check(counted>0,"Kein Beet erreichte seine Frostgrenze");
-        Console.WriteLine($"OK SPÄTFROST BEETE · {crops.Length} Kulturen mit Grenzen {string.Join("/",limits)} °C · {counted} Beetnächte mit Frost, bei abgeschalteter Regel keine · alter Stand lädt");
+        Check(cells.Count==crops.Length,"Beete");
+        for(int i=0;i<cells.Count;i++){
+            var c=cells[i];string crop=crops[i];
+            Both(v=>v.Buy(crop));Both(v=>v.Order("sow",c,crop));Both(v=>v.Order("water",c));
+        }
+        Tile[] Beds(Valley v)=>cells.Select(c=>v.F.Find(v.At(c)!.Id)!).ToArray();
+        int[] expected=new int[cells.Count];
+        int counted=0;
+        for(int day=a.F.Day;day<=7;day++){
+            a.F.Forecast=b.F.Forecast="sun";
+            var beds=Beds(a);
+            var nights=beds.Select(t=>Night(a.InspectPlant(t).Site.Temperature,a.F.Weather)).ToArray();
+            var open=beds.Select(t=>!t.Ready).ToArray();
+            bool frost=a.F.Season==0&&Night(a.ClimateAt(a.Home).Temperature,a.F.Weather)<0;
+            Check(a.Finish().Ok&&b.Finish().Ok,"Tagesabschluss");
+            beds=Beds(a);
+            var twins=Beds(b);
+            for(int i=0;i<beds.Length;i++){
+                if(frost&&open[i]&&nights[i]<limits[i]){expected[i]++;counted++;}
+                int got=a.History(beds[i])?.Frost??0;
+                Check(got==expected[i]&&(b.History(twins[i])?.Frost??0)==0,
+                    $"Tag {day} · {crops[i]} Frostnächte {got}/{expected[i]}, Nacht {nights[i]}, Grenze {limits[i]}");
+                Check(a.Game.HarvestUnits(beds[i])==b.Game.HarvestUnits(twins[i]),$"Tag {day} · {crops[i]} Vorschau");
+            }
+            a=Reload(a);b=Reload(b);
+        }
+        Check(a.S.Frost!.Bitten==expected.Sum()&&b.S.Frost!.Bitten==0,"Beetnächte im Hauptbuch");
+        // Ein Stand ohne Hauptbuch lädt und legt es beim nächsten Abend wieder an.
+        b.S.Frost=null;
+        var old=Reload(b);
+        Check(old.S.Frost==null&&old.FrostRule==FrostLedger.DefaultRule,"Alter Stand");
+        Check(old.Finish().Ok&&old.S.Frost!=null&&old.S.Frost.Valid(old.F.Day),"Alter Stand nach dem Abend");
+        Check(counted>0&&expected.All(n=>n>0),$"Nicht jede Kultur erreichte ihre Frostgrenze ({string.Join("/",expected)})");
+        Console.WriteLine($"OK SPÄTFROST BEETE · {crops.Length} Kulturen mit Grenzen {string.Join("/",limits)} °C · {counted} Beetnächte mit Frost ({string.Join("/",expected)}), bei abgeschalteter Regel keine · Ernte noch unverändert · alter Stand lädt");
     }
 }
