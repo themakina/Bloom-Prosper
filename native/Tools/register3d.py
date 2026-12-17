@@ -92,7 +92,7 @@ EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')
 LOG.update(Lagekern='Betriebsuebersicht-Linux',Lagespiel='Betriebsuebersicht-Linux')
 PROBE_TYPES.update(Lagekern='Kern',Lagespiel='Spiel')
 EVIDENCE.update(Lagekern='Betriebsübersicht im Linux-Kern',Lagespiel='Linux-Client ohne Bildausgabe')
-LOG.update(Regelkern='Regelausloeser-Linux',Regelspiel='Regelausloeser-Linux')
+LOG.update(Regelkern='Regelhandlung-Linux',Regelspiel='Regelhandlung-Linux')
 PROBE_TYPES.update(Regelkern='Kern',Regelspiel='Spiel')
 EVIDENCE.update(Regelkern='Betriebsregeln im Linux-Kern',Regelspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]

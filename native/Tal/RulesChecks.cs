@@ -4,9 +4,10 @@ namespace Tal;
 
 public partial class Main
 {
-    // Betriebsregeln im Hofbuch (BP-079.01, erste Stufe). Geprüft werden der Weg über die Übersicht, Anlegen
-    // mit Auslöser, Grenze und Tageslimit, die gesperrte doppelte Regel, die Meldung zur vollen Stunde in
-    // Hofpost und Verlauf, Ruhen und Entfernen, die Regeln für Bedienelemente und der Stand nach dem Laden.
+    // Betriebsregeln im Hofbuch (BP-079.01). Geprüft werden der Weg über die Übersicht, Anlegen mit Auslöser,
+    // Grenze und Tageslimit, die gesperrte doppelte Regel, die Meldung zur vollen Stunde in Hofpost und Verlauf,
+    // Ruhen und Entfernen, der Stand nach dem Laden, Vorschlag und Bestätigung einer Wasserlieferung, der Wechsel
+    // der Arbeitsweise, das Kostenlimit und die Regeln für Bedienelemente in allen drei Reitern.
     IEnumerable<int> RulesChecks(){
         phase="Betriebsregeln";
         LoadWorld(Valley.Create(263));V.F.Money=400;Open("");yield return 0;
@@ -53,7 +54,45 @@ public partial class Main
         Must(V.FarmRules.Count==1&&V.FarmRules[0] is {Id:"r1",On:false}&&V.RuleLog.Count==1&&Ui.HasAction("Regel r1 schalten"),"Nach dem Laden gleich");
         Hit("Regeln Übersicht");yield return 0;
         Must(Panel=="ledger"&&Ui.ReviewTab==Hud.OverviewTab,"Zurück zur Übersicht");
+
+        // Zweite Stufe: In einer Trockenzeit fehlen dem Brunnen 15 l. Die Regel schlägt die Lieferung vor.
+        var dry=V.S.Dry??=new DryLedger();
+        dry.Rule=1;dry.Table=60;V.S.Water.Well=12m;
+        Hit("Übersicht Regeln");yield return 0;yield return 0;
+        Hit("Regel Brunnen");yield return 0;
+        Hit("Regel Vorschlagen");yield return 0;
+        regions+=Ui.AuditPremium();
+        Hit("Regel anlegen");yield return 0;yield return 0;
+        Must(V.FarmRules.Count==2&&V.FarmRules[1] is {Id:"r4",Trigger:"well",Limit:20,Mode:"ask",Budget:0},"Vorschlagsregel angelegt");
         Open("");yield return 0;
-        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · {regions} Bedienflächen geprüft");
+        for(int i=0;i<31;i++)V.Advance(1);
+        Must(V.RuleOffers.Count==1&&V.RuleOffers[0] is {Action:"delivery",Litres:>0}&&V.S.Water.Well<20,"Vorschlag zur vollen Stunde");
+        decimal cash=V.F.Money,cost=V.RuleOffers[0].Cost;
+        Ui.OpenRules();yield return 0;yield return 0;
+        Must(Ui.HasAction("Vorschlag delivery 0 ausführen")&&Ui.HasAction("Vorschlag delivery 0 verwerfen"),"Vorschläge vorn");
+        regions+=Ui.AuditPremium();
+        Hit("Vorschlag delivery 0 ausführen");yield return 0;yield return 0;
+        Must(V.RuleOffers.Count==0&&V.RuleLog[^1].Act=="yes"&&V.S.Water.Well>20&&V.F.Money==cash-cost,"Lieferung bestätigt und bezahlt");
+        // Arbeitsweise in der Liste: Vorschlag, dann selbst bis 10 €, dann wieder melden.
+        Hit("Regel r4 Arbeitsweise");yield return 0;
+        Must(V.FarmRules[1] is {Mode:"auto",Budget:10},"Selbst bis 10 €");
+        Hit("Regel r4 Arbeitsweise");yield return 0;
+        Must(V.FarmRules[1] is {Mode:null,Budget:0},"Zurück auf Melden");
+        // Neue Regel, die selbst liefern lässt, mit höherem Kostenlimit.
+        Hit("Regeln Neue Regel");yield return 0;
+        Hit("Regel Selbst");yield return 0;
+        Hit("Regel Grenze größer");yield return 0;
+        Hit("Regel Kosten größer");yield return 0;
+        regions+=Ui.AuditPremium();
+        Hit("Regel anlegen");yield return 0;yield return 0;
+        Must(V.FarmRules.Count==3&&V.FarmRules[2] is {Id:"r5",Trigger:"well",Limit:25,Mode:"auto",Budget:15},"Selbst mit Kostenlimit");
+        Hit("Regel Saatvorrat");yield return 0;
+        Must(!Ui.HasAction("Regel Vorschlagen")&&!Ui.HasAction("Regel Selbst"),"Saatvorrat meldet nur");
+        Hit("Regeln Verlauf");yield return 0;
+        regions+=Ui.AuditPremium();
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Must(V.FarmRules.Count==3&&V.FarmRules[2] is {Mode:"auto",Budget:15}&&V.RuleLog.Count(e=>e.Act=="yes")==1,"Arbeitsweisen nach dem Laden");
+        Open("");yield return 0;
+        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · {regions} Bedienflächen geprüft");
     }
 }
