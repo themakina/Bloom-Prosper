@@ -605,7 +605,7 @@ public sealed partial class Valley
         foreach(var p in book.Payroll){
             if(p==null||p.Day<Math.Max(1,last)||p.Day>F.Day||Applicant.Find(p.Who)==null||p.Minutes is <0 or >480||
                !Euro.Valid(p.Amount)||p.Amount<=0||p.Amount>1000||
-               p.Kind is not ("Schicht" or "Krank" or "Urlaub" or "Abfindung" or "Prämie" or "Fortbildung"))return false;
+               p.Kind is not ("Schicht" or "Krank" or "Urlaub" or "Abfindung" or "Prämie" or "Fortbildung" or "Überstunden"))return false;
             last=p.Day;
         }
         if(book.Crew.Count(w=>w?.Lead==true)>1)return false;

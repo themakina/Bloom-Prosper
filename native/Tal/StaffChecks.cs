@@ -411,8 +411,17 @@ public partial class Main
         Until(()=>V.Employee("enno")!.OnDuty,"Vertretung beginnt");yield return 0;
         Must(V.F.Day==missed&&!V.Employee("tomke")!.OnDuty&&V.Payroll.Count(p=>p.Day==missed&&p.Who=="enno"&&p.Kind=="Schicht")==1&&
             V.Payroll.Count(p=>p.Day==missed&&p.Who=="tomke"&&p.Kind=="Krank")==1,"Je Person ein Lohn");
+        // The stand-in stays an hour longer, chosen in the staff window.
+        var stay=V.Employee("enno")!;
+        int shiftEnd=stay.Until;
+        Ui.OpenStaff(0,"enno");yield return 0;
+        Must(Ui.HasAction("Überstunde"),"Überstunde wählbar · "+V.OvertimeBlock(stay));
+        Hit("Überstunde");yield return 0;
+        Must(stay.Until==shiftEnd+60&&V.OvertimeToday(stay)==60&&V.Payroll.Count(p=>p.Day==missed&&p.Who=="enno"&&p.Kind=="Überstunden")==1,"Eine Stunde länger");
+        int overtimeControls=Ui.AuditPremium();
         GD.Print("OK PERSONAL VERTRETUNG · Tomke morgen krank, im Personalfenster Enno als Vertretung von 08:00 bis 12:00 Uhr gebucht, ",
-            "nach dem Laden besetzt, am Tag ",missed," je Person ein Lohn · ",controls," Bedienflächen ohne Überlagerung");
+            "nach dem Laden besetzt, am Tag ",missed," je Person ein Lohn, Enno bleibt eine Stunde länger bis ",Valley.Clock(stay.Until)," Uhr · ",
+            controls," und ",overtimeControls," Bedienflächen ohne Überlagerung");
         // The camera probe follows without a frame of its own. Leave no window behind.
         Open("");yield return 0;
         Store=primary;Slot=slot;

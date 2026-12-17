@@ -1064,8 +1064,24 @@ static class WorkforceTests
             $"Rest des Urlaubstags · {rest?.Start} {rest?.Minutes}");
         Accept(v.StandIn("tomke"));
         Check(v.Crew.Count(c=>c.Booked is {Day:5})==1&&v.CoverFor(tomke)==null,"Vertretung für den Rest des Tages");
+        // The stand-in stays longer: one hour at a time, paid at once with a quarter on top, two hours a day at most.
+        Until(v,()=>v.Crew.Any(c=>c.Booked==null&&c.OnDuty),"Vertretung im Dienst");
+        var late=v.Crew.First(c=>c.OnDuty);
+        int until=late.Until,content=late.Content;
+        decimal before=v.F.Money,hour=Valley.ShiftWage(late.Rate*1.25m,60);
+        var more=v.Overtime(late.Key);
+        Check(more.Ok&&late.Until==until+60&&v.F.Money==before-hour&&v.OvertimeToday(late)==60&&late.Content<content&&
+            v.Payroll.Count(p=>p.Day==5&&p.Who==late.Key&&p.Kind=="Überstunden")==1&&OneWageADay(v),"Überstunde · "+more.Message);
+        Accept(v.Overtime(late.Key));
+        var third=v.Overtime(late.Key);
+        Check(!third.Ok&&third.Message.EndsWith("macht heute schon 2 Überstunden.")&&late.Until==until+120&&v.F.Money==before-2*hour,"Höchstens zwei Überstunden · "+third.Message);
+        v=Reload(v);
+        Check(v.OvertimeToday(v.Employee(late.Key)!)==120&&v.Employee(late.Key)!.Until==until+120,"Überstunden nach dem Laden");
+        Until(v,()=>!v.Employee(late.Key)!.OnDuty,"Schichtende nach den Überstunden");
+        Check(v.F.Minutes>=until+120,"Schicht endet erst nach den Überstunden");
         Console.WriteLine($"OK PERSONAL Vertretung · Krankheit am Mittwoch: Vorschlag {sub.Name.Split(' ')[0]} 08:00–12:00 für {Euro.Show(plan.Cost)}, "+
-            "einmal gebucht, danach besetzt auch nach dem Laden, je Person ein Lohn · Urlaub am Freitag ab jetzt für den Rest der Schicht · ohne Aushilfe mit Grund");
+            "einmal gebucht, danach besetzt auch nach dem Laden, je Person ein Lohn · Urlaub am Freitag ab jetzt für den Rest der Schicht · ohne Aushilfe mit Grund · "+
+            $"Überstunden: {late.Name.Split(' ')[0]} bleibt zweimal eine Stunde länger, je {Euro.Show(hour)} mit Zuschlag sofort gebucht, die dritte abgelehnt, nach dem Laden gleich");
     }
 
     public static void Run(){

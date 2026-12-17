@@ -231,9 +231,13 @@ public partial class Hud
         if(w.OnDuty){
             T($"Im Dienst von {Valley.Clock(w.From)} bis {Valley.Clock(w.Until)} Uhr",1000,281,445,17,Green);
             T($"Lohn dieser Schicht   ·   {Euro.Show(V.Payroll.LastOrDefault(p=>p.Day==F.Day&&p.Who==key&&p.Kind=="Schicht")?.Amount??0)}   ·   bereits gebucht",1000,309,445,15,Fade);
-            Button(1000,346,445,42,"Schicht jetzt beenden",()=>App.Act(V.SendHome(key),true),
-                blocked:F.Minutes<w.Until?null:$"{FirstName(w)} beendet die Schicht bereits.",size:16,control:"Schicht beenden",
+            Button(1000,346,218,42,"Schicht jetzt beenden",()=>App.Act(V.SendHome(key),true),
+                blocked:F.Minutes<w.Until?null:$"{FirstName(w)} beendet die Schicht bereits.",size:15,control:"Schicht beenden",
                 advice:"Ein begonnener Arbeitsschritt endet noch, Ernte wird eingelagert. Der gebuchte Lohn bleibt.");
+            string longer=V.OvertimeBlock(w);
+            Button(1227,346,218,42,$"Überstunde   ·   {Euro.Show(V.OvertimeCost(w))}",()=>App.Act(V.Overtime(key),true),
+                blocked:longer==""?null:longer,size:15,control:"Überstunde",
+                advice:$"Eine Stunde länger bis {Valley.Clock(w.Until+Valley.OvertimeStep)} Uhr. Der Lohn mit 25 % Zuschlag wird sofort gebucht. Höchstens zwei Stunden am Tag, lange Tage senken die Zufriedenheit.");
         }else if(temp){
             if(w.Booked is {} b){
                 T($"Gebucht   ·   {(b.Day==F.Day?"heute":"morgen")} {Valley.Clock(b.Start)}–{Valley.Clock(b.Start+b.Minutes)} Uhr",1000,281,445,17,Green);

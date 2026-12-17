@@ -126,6 +126,30 @@ public sealed partial class Valley
         return Yes($"{w.Name} beendet die Schicht. Der gebuchte Lohn bleibt bestehen.");
     }
 
+    // One more hour at the end of a running shift, paid at once with a quarter on top. Long days wear on contentment.
+    public const int OvertimeStep=60,OvertimeLimit=120;
+    public int OvertimeToday(Worker w)=>Payroll.Where(p=>p.Day==F.Day&&p.Who==w.Key&&p.Kind=="Überstunden").Sum(p=>p.Minutes);
+    public decimal OvertimeCost(Worker w)=>ShiftWage(w.Rate*1.25m,OvertimeStep);
+    public string OvertimeBlock(Worker w){
+        string first=w.Name.Split(' ')[0];
+        if(!w.OnDuty||F.Minutes>=w.Until)return $"{first} ist nicht im Dienst.";
+        if(OvertimeToday(w)+OvertimeStep>OvertimeLimit)return $"{first} macht heute schon {OvertimeLimit/60} Überstunden.";
+        if(w.Until+OvertimeStep>1320)return "Die Schicht muss bis 22:00 Uhr enden.";
+        if(w.Until-w.From+OvertimeStep>600)return "Mehr als zehn Stunden am Tag sind nicht erlaubt.";
+        if(F.Money<OvertimeCost(w))return $"Eine Überstunde kostet {Euro.Show(OvertimeCost(w))}.";
+        return "";
+    }
+    public Result Overtime(string key){
+        if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf deinem Hof.");
+        string block=OvertimeBlock(w);
+        if(block!="")return No(block);
+        decimal cost=OvertimeCost(w);
+        Pay("Löhne",cost);Slip(w,OvertimeStep,cost,"Überstunden");
+        w.Until+=OvertimeStep;
+        w.Content=Math.Max(0,w.Content-(w.Card.Trait=="ausdauernd"?1:2));Revision++;
+        return Yes($"{w.Name} bleibt eine Stunde länger bis {Clock(w.Until)} Uhr   ·   Überstunde mit Zuschlag {Euro.Show(cost)} gebucht");
+    }
+
     static double StaffRoll(uint seed,int who,int day,int salt){
         uint h=seed^0x9E3779B9u;
         foreach(uint x in (ReadOnlySpan<uint>)[(uint)who,(uint)day,(uint)salt]){
