@@ -9,7 +9,7 @@
 | Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 ## Den Sommergarten erkunden
@@ -444,7 +444,7 @@ Ein Beispiel vom ersten Tag: Die Portion Saatgut für ein Radieschen hat 4,00 �
 
 **Wofür lohnt sich das Weiterspielen?** · Öffne **J → Hofchronik**. Dort stehen 82 Auszeichnungen in 22 Wertungen, von der ersten Ernte über den voll ausgebauten Hof bis zur Dorfschau. Jede Wertung hat mehrere Stufen. Klicke eine Wertung an. Du siehst deinen Stand, die nächste Schwelle und den Tag jeder erreichten Stufe. Eine Auszeichnung bekommst du einmal. Sie bleibt, auch wenn du später ein Gebäude abreißt oder die Ware verkaufst.
 
-Jede Auszeichnung bringt Ansehen. Bei 8, 25, 60, 110 und 170 Punkten steigt dein Hof im Rang, vom **Neuen Hof** bis zum **Aushängeschild des Tals**. Ansehen bringt kein Geld, kostet nichts und sinkt nie. Du musst keine Auszeichnung sammeln. Dein Hof läuft auch ohne sie.
+Jede Auszeichnung bringt Ansehen. Bei 8, 25, 60, 110 und 170 Punkten steigt dein Hof im Rang, vom **Neuen Hof** bis zum **Aushängeschild des Tals**. Ansehen bringt kein Geld, kostet nichts und sinkt nie. Du musst keine Auszeichnung sammeln. Dein Hof läuft auch ohne sie. **In Entwicklung auf main** öffnen die Ränge Bekannter Garten, Angesehener Betrieb und Aushängeschild des Tals je einen Platz für einen [Schwerpunkt des Hofs](#schwerpunkte-des-hofs).
 
 **Was zählt für Zucht und Personal?** · **In Entwicklung auf main.** Elf weitere Wertungen mit 35 Auszeichnungen verfolgen deine [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) und deine [Angestellten](#personal-einstellen-und-einplanen): eigene Linien, Kreuzungen, Hofsorten, samenfeste und seltene Linien, Generationen und Mutationen, dazu Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen. Zusammen sind es 117 Auszeichnungen in 33 Wertungen. Ab 250 Punkten erreicht dein Hof einen siebten Rang, die **Legende des Tals**. Gezählt wird alles, was dein Hof je erreicht hat. Eine Kündigung oder ein aufgebrauchter Saatposten nimmt nichts zurück. Lädst du einen Spielstand aus 1.0.0.0, trägt das Spiel still nach, was Zuchtbuch und Personal schon belegen.
 
@@ -468,7 +468,19 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 **Wie wertet die Jury?** · Nach festen Punkten, ohne Zufall und ohne Mitbewerber. Güte B bringt 25 Punkte, A 40 und Premium 55. Frische bringt bis zu 30 Punkte, am meisten kurz nach Ernte oder Einkochen. Ware, die zur Jahreszeit der Schau Saison hat, bekommt 10 Punkte dazu. Trägt die Charge einen Sortennamen, zum Beispiel bei Äpfeln einer Sorte, kommen 5 Punkte dazu. **In Entwicklung auf main** gilt das auch für die Ernte einer eigenen [Hofsorte](#wie-züchte-ich-eine-eigene-sorte), wenn du die Linie spätestens am Schautag benannt hast. Am Schautag geerntete Saisonware einer Hofsorte erreicht so schon in Güte A die 85 Punkte für Gold. Ab 55 Punkten gibt es Bronze, ab 70 Silber und ab 85 Gold.
 
-**Was bringt eine Medaille?** · Jede Einreichung steht mit Schau, Punkten und Charge in der Chronik. Medaillen zählen für vier Wertungen der Hofchronik. Ab dem Tag nach der Schau trägt das Erzeugnis ein **Schausiegel**, bis dieselbe Schau im nächsten Hofjahr wiederkehrt. Für Ware mit Siegel bieten Haushalte am Hofstand mehr und zahlen an der Haustür mehr: 1 Prozentpunkt bei Bronze, 2 bei Silber, 3 bei Gold. Hat ein Erzeugnis mehrere gültige Medaillen, zählt die höchste. Deine gültigen Siegel stehen rechts unten auf der Seite **Dorfschau**. In den Kundengeboten steht das Siegel beim Erzeugnis. *(Seit 1.0.0.0.)*
+**Was bringt eine Medaille?** · Jede Einreichung steht mit Schau, Punkten und Charge in der Chronik. Medaillen zählen für vier Wertungen der Hofchronik. Ab dem Tag nach der Schau trägt das Erzeugnis ein **Schausiegel**, bis dieselbe Schau im nächsten Hofjahr wiederkehrt. Für Ware mit Siegel bieten Haushalte am Hofstand mehr und zahlen an der Haustür mehr: 1 Prozentpunkt bei Bronze, 2 bei Silber, 3 bei Gold. Hat ein Erzeugnis mehrere gültige Medaillen, zählt die höchste. Deine gültigen Siegel stehen rechts unten auf der Seite **Dorfschau**. In den Kundengeboten steht das Siegel beim Erzeugnis. *(Seit 1.0.0.0.)* **In Entwicklung auf main** öffnet eine Medaille ihre Schauklasse für einen [Schwerpunkt des Hofs](#schwerpunkte-des-hofs).
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Schwerpunkte des Hofs
+
+**In Entwicklung auf main.** Diese Seite der Hofchronik ist noch in keiner veröffentlichten Version enthalten.
+
+**Worauf richtest du deinen Hof aus?** · Unter **J → Hofchronik → Schwerpunkte** wählst du Schauklassen der [Dorfschau](#dorfschau-und-schausiegel), auf die dein Hof sein Gewicht legt, etwa Wurzeln und Knollen, Obst und Beeren, Stall und Teich oder Eingemachtes. Wählen kannst du eine Klasse, in der dein Hof schon eine Medaille gewonnen hat. Ab dem nächsten Morgen bieten Haushalte am Hofstand für jedes Erzeugnis dieser Klasse 2 Prozentpunkte mehr und zahlen an der Haustür 2 Prozentpunkte mehr. In den Kundengeboten steht dann „Schwerpunkt +2 %“ beim Erzeugnis. Der Aufschlag gilt neben Schausiegel und Stammkundenstufe. Die Hofsuche findet die Seite auch unter „Spezialisierung“.
+
+**Wie viele Schwerpunkte kann ich haben?** · Die Plätze öffnen sich mit dem [Ansehen](#hofchronik-ansehen-und-stammkunden): einer ab **Bekannter Garten**, zwei ab **Angesehener Betrieb** und drei ab **Aushängeschild des Tals**. Welche Klassen du verbindest, entscheidest du. Keine Verbindung ist vorgeschrieben, und dein Hof läuft auch ganz ohne Schwerpunkt. Ist eine Klasse gesperrt, nennt ihr Knopf **Wählen** den Grund.
+
+**Kann ich wechseln?** · Bis zum nächsten Morgen nimmst du eine Wahl mit **Zurücknehmen** zurück. Ein Schwerpunkt gilt mindestens eine Jahreszeit. Mit **Beenden** gibst du seinen Platz danach frei. Beendest du früher, läuft er bis zum Ende dieser ersten Jahreszeit weiter. Schon an seinem letzten Tag kannst du die nächste Klasse wählen, sie beginnt am folgenden Morgen. Jeder Schwerpunkt steht mit Beginn und Ende in der Chronik.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
