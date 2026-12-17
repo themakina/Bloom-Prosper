@@ -144,6 +144,7 @@ public partial class Hud
         "harvest"=>("Ernten",()=>App.SwitchTool("harvest")),
         "buyers"=>("Haushalte öffnen",()=>OpenFreight(4)),
         "market"=>("Handel öffnen",()=>App.Open("shop")),
+        "cold"=>("Kühlraum öffnen",()=>OpenFreight(1)),
         "history"=>("Zeitvergleich öffnen",()=>reviewTab=1),
         _=>null
     };
