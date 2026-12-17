@@ -55,7 +55,7 @@ Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage
 - **Zonen (4.2):** teilweise spielbar (BP-033). Zonen mit Zuständigen, Zeiten und Wasserbudget sind geplant (025.13).
 - **Betriebsübersicht (4.3):** teilweise spielbar mit Heute am Hof (BP-136) und Betriebsrechnung (BP-071). Die Übersicht im Hofbuch zeigt neun Bereiche mit Stufe, Ursache und Sprung (106.02, teilweise). Laufende und blockierte Aufträge, Auslastung, Ernteerwartung nach Tagen und Wirtschaftsrisiken über die Kasse hinaus fehlen noch.
 - **Personal (5):** teilweise spielbar (025.01 bis 025.10, ohne 025.07). Prioritäten (024.07), Umplanung bei Ausfällen (025.11) und mehr als drei Angestellte (025.12) sind geplant.
-- **Automatisierung (6):** teilweise (079.01): Betriebsregeln für Feuchte, Saatvorrat, Ernte, Brunnen, Lager und Kasse melden sich als Hinweis mit Tageslimit und Verlauf. Vorschlag mit Bestätigung, teilautomatische und automatische Ausführung mit Zuständigkeit, Kosten- und Mengenlimit fehlen noch.
+- **Automatisierung (6):** teilweise (079.01): Betriebsregeln für Feuchte, Saatvorrat, Ernte, Brunnen, Lager und Kasse melden sich als Hinweis mit Tageslimit und Verlauf. Für trockene Beete, reife Ernte und den Brunnen schlagen sie Gießen, Ernten oder die Wasserlieferung vor oder führen sie selbst aus, bis zu einem Kostenlimit je Tag. Zuständigkeit für Angestellte, Mengenlimit, Priorität und Abbruch fehlen noch.
 - **Preise (7.1):** teilweise spielbar (066.01 bis 066.04). Die Aufschlüsselung für jeden Verkaufsweg ist geplant (066.05).
 - **Konkurrenz (7.2):** teilweise spielbar (086.01), Wettbewerb um Kunden und Preise geplant (086.02).
 - **Verträge (7.3):** geplant (066.06).
