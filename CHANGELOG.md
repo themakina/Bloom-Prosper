@@ -4,6 +4,12 @@
 
 [Sommergarten](#02029--sommermorgen-im-schaugarten) · [Preisgespräche](#02028--preise-verhandeln-und-den-tag-planen) · [Pflanzengesundheit](#02027--lebendige-gärten) · [Alle Downloads](https://github.com/themakina/Bloom-Prosper/releases)
 
+## Nächste Version · In Entwicklung
+
+**In Entwicklung auf main** · Diese Teile sind seit 1.1.0.0 hinzugekommen und nur unter Linux geprüft. Die Versionsnummer folgt mit dem nächsten geprüften Windows-Paket.
+
+- Wird der **Saatvorrat** knapp, setzt die Betriebsregel auf Wunsch die Saat der Kultur, die auf den meisten Beeten steht, auf die **Einkaufsliste** im Fachmarkt, so viele Samen, wie bis zur Grenze fehlen. Mit **Vorschlagen** wartet sie unter **Vorschläge**, mit **Selbst** steht sie gleich auf der Liste. Gekauft wird erst an der Kasse im Fachmarkt.
+
 ## 1.1.0.0 · Neue Kulturen, Wetterketten und ein Hof, der mitarbeitet
 
 [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/tag/release-1.1.0.0) · [Spielanleitung](https://github.com/themakina/Bloom-Prosper/blob/release-1.1.0.0/WEITENTAL.md) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-1.1.0.0/docs/Weitental2/TESTING.md) · [Prüfnachweise](docs/Weitental2/Tests31)

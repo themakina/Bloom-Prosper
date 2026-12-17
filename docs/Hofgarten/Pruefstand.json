@@ -720,12 +720,20 @@
       "supplement": [
         "Vertragslieferung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "0efc22f64b5769e4d74fab5ca452ee2539f37ee9bf60fe56e33f92a15be45d22",
+      "results": "b9b1b1491f336fd1c9ec9d1840e3e2195b99c1b0d3d578426e4bbbe77e14a9c3",
+      "supplement": [
+        "Freigabe-1.1-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "0efc22f64b5769e4d74fab5ca452ee2539f37ee9bf60fe56e33f92a15be45d22",
-  "results": "b9b1b1491f336fd1c9ec9d1840e3e2195b99c1b0d3d578426e4bbbe77e14a9c3",
+  "code": "532dfc2a459d8a85d9f2c3efe045821a5a5c8ee0612a3691f4c43d0cc627789b",
+  "results": "f06c188c8462e90f6cb4ef91b030a4504a03229b29943ec8695fea1897770514",
   "supplement": [
-    "Freigabe-1.1-Linux.txt"
+    "Saatliste-Linux.txt"
   ]
 }
