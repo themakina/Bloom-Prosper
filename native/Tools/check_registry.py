@@ -149,7 +149,12 @@ from dokulinks import published_proof
 public=published_proof(STAND)
 require(public['version']==STAND.get('published',STAND['version']),'Öffentlicher Prüfstand')
 require(published_proof(public)==public,'Freigegebener Prüfstand')
-for invalid in [dict(STAND,published='falsch'),dict(STAND,published='999.0.0.0',previous='999.0.0.0'),
-                dict(STAND,published='0.0.0.1',previous='0.0.0.2')]:
-    rejects(lambda:published_proof(invalid))
-print('OK Veröffentlichung ·',public['version'],'· Zuordnung und drei Gegenproben')
+invalid=[dict(STAND,published='falsch'),dict(STAND,published='999.0.0.0',previous='999.0.0.0'),
+         dict(STAND,published='0.0.0.1',previous='0.0.0.2')]
+# Weiterentwicklung nach einer Freigabe ohne Versionssprung: Der Freigabelauf bleibt in derselben Kette.
+if public is not STAND and public['version']==STAND['version']:
+    invalid+=[dict(STAND,archives=[run for run in STAND['archives'] if run['results']!=public['results']]),
+              dict(STAND,base=STAND['code'])]
+for case in invalid:
+    rejects(lambda:published_proof(case))
+print('OK Veröffentlichung ·',public['version'],f'· Zuordnung und {len(invalid)} Gegenproben')

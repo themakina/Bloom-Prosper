@@ -41,8 +41,10 @@ EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Ke
 LOG.update(Einstiegkern='Kaufmenge-Linux',Einstiegspiel='Kaufmenge-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
 EVIDENCE.update(Einstiegkern='Einstieg und Hofaufbau im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
-# Cause-effect chain drought: the complete core and client runs share their own Linux log.
-LOG.update(Kettenkern='Wirkungskette-Linux',Kettenspiel='Wirkungskette-Linux')
+# Cause-effect chains drought and persistent rain: the complete core and client runs share their own
+# Linux log. It was written anew with the rain chain, because both chains share scarcity, prices and
+# trust. Wirkungskette-Linux.txt stays as the record of the earlier code.
+LOG.update(Kettenkern='Wetterketten-Linux',Kettenspiel='Wetterketten-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
 EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Music and soundscape: the full core run and the full client run share their own Linux log. It was
@@ -107,11 +109,11 @@ def rows(text):
 LOG.update(Lieferkern='Lieferkette-Linux',Lieferspiel='Lieferkette-Linux')
 PROBE_TYPES.update(Lieferkern='Kern',Lieferspiel='Spiel')
 EVIDENCE.update(Lieferkern='Lieferkette im vollständigen Linux-Kernlauf',Lieferspiel='Vollständiger Linux-Client ohne Bildausgabe')
-LOG.update(Angebotkern='Angebote-Linux',Angebotspiel='Angebote-Linux')
+LOG.update(Angebotkern='Lieferanten-Linux',Angebotspiel='Lieferanten-Linux')
 PROBE_TYPES.update(Angebotkern='Kern',Angebotspiel='Spiel')
 EVIDENCE.update(Angebotkern='Angebotstage im vollständigen Linux-Kernlauf',Angebotspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Pre-orders share the run of the offer days: both change what the garden centre books and shows.
-LOG.update(Vorbestellkern='Angebote-Linux',Vorbestellspiel='Angebote-Linux')
+LOG.update(Vorbestellkern='Lieferanten-Linux',Vorbestellspiel='Lieferanten-Linux')
 PROBE_TYPES.update(Vorbestellkern='Kern',Vorbestellspiel='Spiel')
 EVIDENCE.update(Vorbestellkern='Vorbestellung im vollständigen Linux-Kernlauf',Vorbestellspiel='Vollständiger Linux-Client ohne Bildausgabe')
 LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
