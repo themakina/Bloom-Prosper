@@ -120,6 +120,26 @@ public partial class Main
         Hit("Vorschlag cover tomke ausführen");yield return 0;yield return 0;
         Must(V.StandInBy(V.Employee("tomke")!)?.Key=="enno"&&V.RuleOffers.All(o=>o.Action!="cover"),"Vertretung gebucht");
         Open("");yield return 0;
-        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · {regions} Bedienflächen geprüft");
+
+        // Liefervertrag über Tomaten, zwei Tage vor der ersten Lieferung und ohne Ware im Lager: Die Vertragsregel aus dem
+        // Fenster meldet sich zur nächsten vollen Stunde, nur als Meldung und ohne Buchung.
+        var trade=Valley.Create(263);trade.F.Money=200;
+        Must(trade.SignDeal(trade.DealQuote("tomato")).Ok&&trade.Finish().Ok,"Liefervertrag, Nacht");
+        trade.FlushNotes();trade=ValleyStore.Decode(ValleyStore.Encode(trade));
+        LoadWorld(trade);yield return 0;
+        Must(V.Deal!.Next-V.F.Day==2&&V.DealStock("tomato",V.Deal.Grade)<V.Deal.Units,"Lieferung in zwei Tagen ohne Ware");
+        Ui.OpenRules();yield return 0;yield return 0;
+        Hit("Regeln Neue Regel");yield return 0;
+        Hit("Regel Vertrag");yield return 0;
+        Must(!Ui.HasAction("Regel Vorschlagen")&&!Ui.HasAction("Regel Selbst"),"Vertragsregel meldet nur");
+        regions+=Ui.AuditPremium();
+        Hit("Regel anlegen");yield return 0;yield return 0;
+        Must(V.FarmRules[^1] is {Trigger:"deal",Limit:2,Mode:null,Budget:0},"Vertragsregel angelegt");
+        string dealRule=V.FarmRules[^1].Id;decimal till=V.F.Money;
+        Open("");yield return 0;
+        for(int i=0;i<31;i++)V.Advance(1);
+        Must(V.RuleLog.Any(e=>e.Rule==dealRule&&e.Day==V.F.Day&&e.Act==null&&e.Text.Contains("in 2 Tagen fällig",StringComparison.Ordinal))&&
+            V.F.Money==till&&V.Deal.Done==0,"Fehlende Vertragsware gemeldet");
+        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · {regions} Bedienflächen geprüft");
     }
 }
