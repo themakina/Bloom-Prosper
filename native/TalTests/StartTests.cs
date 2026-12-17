@@ -669,6 +669,69 @@ static class StartTests
         Accept(auto.ProgramStation(auto.CurrentStation()! with{Auto=false}));
         Check(auto.NextStep()==byHand,"Automatik aus · "+auto.NextStep().Stage+" "+auto.NextStep().Title);
         cases++;
+
+        // 10 · Apfelbaum: Trockene Wurzeln und reife Äpfel gehören zum Tagwerk. Ein Baum wird nur ganz abgeerntet.
+        var orchard=Reload(v);
+        orchard.F.Money=400;
+        var home=orchard.By(orchard.F.Tiles[0].Id)!.At;
+        var places=from dx in Enumerable.Range(-6,13) from dz in Enumerable.Range(-6,13) let cell=new Cell(home.X+dx,home.Z+dz)
+            orderby Math.Abs(dx)+Math.Abs(dz) select cell;
+        Check(places.Any(p=>orchard.Build("apple",p).Ok),"Kein Platz für den Apfelbaum");
+        Work(orchard);
+        var tree=orchard.S.Trees.Single();
+        Check(tree is {Moisture:>=3,Fruit:0}&&orchard.NextStep().Stage!=StartStage.Water,"Junger Baum · "+orchard.NextStep().Title);
+        // Der Hof folgt drei Tage nur der Auskunft. Sie nennt den Baum, sobald seine Wurzeln trocken sind, und er wächst jede Nacht.
+        int poured=0;
+        for(int i=0;i<600&&(orchard.F.Day<v.F.Day+3||orchard.NextStep().Stage!=StartStage.Grow);i++){
+            var move=orchard.NextStep();
+            if(move.Site==tree.Id){
+                Check(move is {Stage:StartStage.Water,Tool:"water",Title:"Der Apfelbaum braucht Wasser"}&&tree.Moisture==0&&move.Detail.Contains("„Gießen“"),"Baum im Tagwerk · "+move.Stage+" "+move.Title);
+                poured++;
+            }
+            Follow(orchard,move);
+        }
+        Check(poured>=1&&tree.Days==orchard.F.Day-v.F.Day&&tree.Moisture>0,$"Baum wächst nicht jede Nacht · {tree.Days} Tage, gegossen {poured}, Feuchte {tree.Moisture}");
+        // Trockene Wurzeln: Beete gehen vor, Vorgemerktes entfällt, Regen gießt selbst.
+        orchard.F.Weather="sun";tree.Moisture=0;
+        var roots=orchard.NextStep();
+        Check(roots is {Stage:StartStage.Water,Tool:"water",Title:"Der Apfelbaum braucht Wasser"}&&roots.Site==tree.Id&&Reload(orchard).NextStep()==roots,
+            "Trockener Baum · "+roots.Stage+" "+roots.Title);
+        var wet=Reload(orchard);wet.F.Weather="rain";
+        Check(wet.NextStep().Stage==StartStage.Grow,"Trockener Baum im Regen · "+wet.NextStep().Title);
+        var both=Reload(orchard);Thirst(both);
+        Check(both.NextStep() is {Stage:StartStage.Water} bedFirst&&bedFirst.Site!=tree.Id&&!bedFirst.Title.Contains("Apfel"),"Beete vor dem Baum · "+both.NextStep().Title);
+        Follow(orchard,roots,false);
+        Check(orchard.Player.Jobs.Any(j=>j.Tool=="roots"&&j.Id==tree.Id)&&orchard.NextStep() is {Stage:StartStage.Work,Waiting:true},"Vorgemerkter Baum wird erneut genannt · "+orchard.NextStep().Title);
+        Follow(orchard,orchard.NextStep());
+        Check(tree.Moisture>0&&orchard.NextStep().Stage==StartStage.Grow,"Nach dem Gießen des Baums · "+orchard.NextStep().Title);
+        // Reife Äpfel: Die Auskunft nennt Menge und Frist. Die Nächte geben ihr recht.
+        int crop=4;
+        tree.Days=9;tree.Fruit=crop;tree.RipeDay=orchard.F.Day-2;
+        var apples=orchard.NextStep();
+        Check(apples is {Stage:StartStage.Ripe,Tool:"harvest"}&&apples.Title==$"Der Apfelbaum trägt {crop} reife Äpfel"&&apples.Site==tree.Id&&
+            apples.Detail.Contains("„Ernten“")&&apples.Detail.EndsWith("In 4 Tagen fallen die Äpfel vom Baum.")&&Reload(orchard).NextStep()==apples,
+            "Reife Äpfel · "+apples.Stage+" "+apples.Title+" "+apples.Detail);
+        var late=Reload(orchard);
+        var hanging=late.S.Trees.Single();
+        hanging.RipeDay=late.F.Day-5;
+        Check(late.NextStep().Detail.EndsWith("Morgen Nacht fallen die Äpfel vom Baum."),"Vorletzter Tag am Baum · "+late.NextStep().Detail);
+        Accept(late.Finish());
+        Check(hanging.Fruit==crop&&late.NextStep() is {Stage:StartStage.Ripe} lastDay&&
+            (lastDay.Site!=hanging.Id||lastDay.Detail.EndsWith("Heute Nacht fallen die Äpfel vom Baum.")),"Letzter Tag am Baum · "+late.NextStep().Title+" "+late.NextStep().Detail);
+        Accept(late.Finish());
+        Check(hanging.Fruit==0&&late.S.Fallen==crop,"Äpfel fallen nicht in der genannten Nacht");
+        // Fehlt im Lager der Platz für die ganze Baumernte, geht der Verkauf vor und nennt den Grund.
+        var packed=Reload(orchard);
+        Stocked(packed,packed.Capacity-packed.Stock-crop+1,false);
+        var room=packed.NextStep();
+        Check(packed.Capacity-packed.Stock==crop-1&&room is {Stage:StartStage.Stock,Tool:"shop",Title:"Für die Äpfel fehlt Platz im Lager"}&&room.Detail.StartsWith("Ein Baum wird nur ganz abgeerntet."),
+            "Baumernte ohne Platz · "+room.Stage+" "+room.Title);
+        // Pflücken: Vorgemerktes entfällt, danach liegen die Äpfel zum Verkauf im Lager.
+        Follow(orchard,apples,false);
+        Check(orchard.Player.Jobs.Any(j=>j.Tool=="pick"&&j.Id==tree.Id)&&orchard.NextStep() is {Stage:StartStage.Work,Waiting:true},"Vorgemerkte Baumernte wird erneut genannt · "+orchard.NextStep().Title);
+        Follow(orchard,orchard.NextStep());
+        Check(tree.Fruit==0&&orchard.F.Amount("apple")==crop&&orchard.NextStep() is {Stage:StartStage.Stock,Title:"Verkaufe deine Ernte"},"Nach dem Pflücken · "+orchard.NextStep().Title);
+        cases++;
         return (cases,v.F.Day);
     }
 
@@ -768,6 +831,7 @@ static class StartTests
             $"Kasse am Ziel {Euro.Show(runs.Min(r=>r.money))} bis {Euro.Show(runs.Max(r=>r.money))} · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Kaufmenge nach Regal und Kasse, Abholung auch durch Mira, Ernte in der Hand von Angestellten, Speichern und Laden, zweiter Lernweg, zwölf Verkäufe ohne Ausbau");
         Console.WriteLine($"OK HOFALLTAG · Auf dem laufenden Hof nennt dieselbe Auskunft, was heute ansteht · {day.cases} Lagen ab Tag {day.days} · "+
             "Ernte, Verkauf vor dem Verderb und bei vollem Lager, Gießen, Stall mit Futterkauf und Eiern im Nest, Unkraut, Aussaat, Saatgeschenk, Saatkauf und Abholung, Ware ohne Eile, Rate ohne Deckung, Nachtruhe · "+
+            "Apfelbaum mit trockenen Wurzeln, reifen Äpfeln samt Frist und fehlendem Lagerplatz · "+
             "eigene Arbeit, Miras Wege, Angestellte im Dienst und die Regenstation halten die Auskunft nicht auf · sie verändert den Spielstand nicht und gilt nach dem Laden unverändert");
     }
 }

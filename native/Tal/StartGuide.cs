@@ -124,7 +124,7 @@ public partial class Hud
                 return Press("Abholung starten","Starte die Abholung",true,true);
             case StartStage.Water:
                 if(tool!="water")return Press("Gießen","Klicke auf „Gießen“");
-                return new(AimKind.Bed,Caption:"Klicke auf das Beet",Site:step.Site);
+                return new(AimKind.Bed,Caption:V.By(step.Site)?.Kind=="apple"?"Klicke auf den Apfelbaum":"Klicke auf das Beet",Site:step.Site);
             case StartStage.Weed:
                 if(tool!="weed")return Press("Jäten","Klicke auf „Jäten“");
                 return new(AimKind.Bed,Caption:"Klicke auf das Beet",Site:step.Site);
@@ -134,7 +134,7 @@ public partial class Hud
                 return Press("Ruhe beginnen","Starte die Nachtruhe",true,true);
             case StartStage.Ripe:
                 if(tool!="harvest")return Press("Ernten","Klicke auf „Ernten“");
-                return new(AimKind.Bed,Caption:"Klicke auf das reife Beet",Site:step.Site);
+                return new(AimKind.Bed,Caption:V.By(step.Site)?.Kind=="apple"?"Klicke auf den Apfelbaum":"Klicke auf das reife Beet",Site:step.Site);
             case StartStage.Stock:
                 return Trade("Zum Markt bringen","Bringe die Ware zum Markt",true);
             default:return default;

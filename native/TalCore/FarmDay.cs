@@ -21,6 +21,10 @@ public sealed partial class Valley
         return served;
     }
     bool Tending(Flock f)=>Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Id==f.Id&&j.Tool.StartsWith("hen_"));
+    // Apfelbäume: Reife Äpfel fallen nach der siebten Nacht, ein trockener Baum wächst nicht weiter.
+    // Vorgemerktes und was Angestellte im Dienst übernehmen, nennt die Auskunft nicht.
+    bool TreeLeft(FruitTree t,string tool)=>By(t.Id) is {Owner:0} site&&!Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Id==t.Id&&j.Tool==tool)&&
+        AssignedWorker(t.Id)==null&&!(S.Staff!=null&&TaskOpen(tool,site)&&Wanted(tool,site)&&Crew.Any(w=>Takes(w,tool)));
 
     StartStep DayStep(){
         // Eigene Wege binden die Figur. Verkauft oder holt jemand anderes, geht es am Hof weiter.
@@ -35,6 +39,15 @@ public sealed partial class Valley
         if(ripe.Count>0&&Stock<Capacity)return new(StartStage.Ripe,"harvest",
             ripe.Count==1?$"{Content.Goods[ripe[0].Crop].Name} ist erntereif":$"{ripe.Count} Beete sind erntereif",
             ripe.Count==1?"Wähle „Ernten“ und klicke das reife Beet an.":"Wähle „Ernten“ und klicke die reifen Beete nacheinander an. Du kannst auch über die Reihe ziehen.",ripe[0].Id);
+        // Ein Baum wird nur ganz abgeerntet. Passt keine Baumernte ins Lager, geht der Verkauf vor.
+        var laden=S.Trees.Where(t=>t.Fruit>0&&TreeLeft(t,"pick")).ToList();
+        var fits=laden.Where(t=>t.Fruit<=Capacity-Stock).ToList();
+        if(fits.Count>0){
+            int left=fits.Min(t=>t.RipeDay)+6-F.Day;
+            return new(StartStage.Ripe,"harvest",fits.Count==1?$"Der Apfelbaum trägt {fits[0].Fruit} reife Äpfel":$"{fits.Count} Apfelbäume tragen reife Äpfel",
+                (fits.Count==1?"Wähle „Ernten“ und klicke den Baum an. ":"Wähle „Ernten“ und klicke die Bäume nacheinander an. ")+
+                (left<=0?"Heute Nacht fallen die Äpfel vom Baum.":left==1?"Morgen Nacht fallen die Äpfel vom Baum.":$"In {left} Tagen fallen die Äpfel vom Baum."),fits[0].Id);
+        }
         var free=S.Lots.Where(l=>Uncommitted(l)>0&&!IngredientHeld(l.K,l.Q)).ToList();
         int units=free.Sum(Uncommitted),due=free.Where(l=>l.Until==F.Day).Sum(Uncommitted);
         // Verkauft gerade jemand, nimmt der Markt keinen zweiten Auftrag an.
@@ -42,26 +55,32 @@ public sealed partial class Valley
         string trips=free.Select(l=>(l.K,l.Q)).Distinct().Count()>1?" Jede Sorte und Güte ist ein eigener Gang.":units>LoadLimit?$" Du trägst {LoadLimit} Stück je Gang.":"";
         const string ToMarket="Öffne „Handel“ und wähle „Zum Markt bringen“.";
         // Was heute zum letzten Mal haltbar ist, geht vor. Ein volles Lager hält die reife Ernte auf.
-        if(market&&(due>0||Stock>=Capacity&&ripe.Count>0)){
+        if(market&&(due>0||Stock>=Capacity&&ripe.Count>0||laden.Count>0)){
             if(own)return Working("Sobald die Arbeit fertig ist, verkaufst du über „Handel“.");
             return due>0?new(StartStage.Stock,"shop",due==1?"1 Stück verdirbt heute Nacht":$"{due} Stück verderben heute Nacht",
                     "Was heute zum letzten Mal haltbar ist, verdirbt über Nacht. "+ToMarket+trips):
-                new(StartStage.Stock,"shop","Das Lager ist voll","Die reife Ernte passt erst ins Haus, wenn Platz ist. "+ToMarket+trips);
+                Stock>=Capacity&&ripe.Count>0?new(StartStage.Stock,"shop","Das Lager ist voll","Die reife Ernte passt erst ins Haus, wenn Platz ist. "+ToMarket+trips):
+                new(StartStage.Stock,"shop","Für die Äpfel fehlt Platz im Lager","Ein Baum wird nur ganz abgeerntet. "+ToMarket+trips);
         }
         // Durst: Die Kanne gibt es einmal. Hält sie jemand vom Personal oder ist der Brunnen leer, geht es mit anderer Arbeit weiter.
         StartStep? later=null;
         var sprinkled=Sprinkled();
         var thirsty=F.Tiles.Where(t=>Waterable(t)&&!sprinkled.Contains(t.Id)&&!Delegated(t,"water")).ToList();
-        if(thirsty.Count>0){
-            decimal promised=Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool=="water").Sum(WaterRequired);
+        // Ein Baum mit trockenen Wurzeln verliert jede Nacht einen Tag. Im Winter ruht er, Regen gießt ihn.
+        var dry=F.Season!=3&&F.Weather!="rain"?S.Trees.Where(t=>t.Moisture==0&&TreeLeft(t,"roots")).ToList():[];
+        if(thirsty.Count+dry.Count>0){
+            decimal promised=Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool is "water" or "roots").Sum(WaterRequired);
+            int first=thirsty.Count>0?thirsty[0].Id:dry[0].Id;
             if(CanHolder is {} watering)later=new(StartStage.WaterWork,"",$"{watering.Name} nutzt die Gießkanne","Nach diesem Auftrag ist die Kanne wieder frei.");
-            else if(S.Water.Can+S.Water.Well-promised>0)return new(StartStage.Water,"water",
+            else if(S.Water.Can+S.Water.Well-promised>0)return thirsty.Count>0?new(StartStage.Water,"water",
                 thirsty.Count==1?$"{Content.Goods[thirsty[0].Crop].Name} braucht Wasser":$"{thirsty.Count} Beete brauchen Wasser",
                 thirsty.Count==1?$"Wähle „Gießen“ und klicke das Beet an. {Player.Name} holt das Wasser am Brunnen.":
-                    $"Wähle „Gießen“ und klicke die Beete nacheinander an. {Player.Name} holt das Wasser am Brunnen.",thirsty[0].Id);
-            else if(!Queued("water")&&!Queued("fill"))later=new(StartStage.DryWell,"rest","Brunnen und Kanne sind leer",
+                    $"Wähle „Gießen“ und klicke die Beete nacheinander an. {Player.Name} holt das Wasser am Brunnen.",first):
+                new(StartStage.Water,"water",dry.Count==1?"Der Apfelbaum braucht Wasser":$"{dry.Count} Apfelbäume brauchen Wasser",
+                    "Mit trockenen Wurzeln wächst ein Baum nicht weiter. "+(dry.Count==1?"Wähle „Gießen“ und klicke den Baum an.":"Wähle „Gießen“ und klicke die Bäume nacheinander an."),first);
+            else if(!Queued("water")&&!Queued("fill")&&!Queued("roots"))later=new(StartStage.DryWell,"rest","Brunnen und Kanne sind leer",
                 WaterOffer(1).Ok?"Über Nacht fließt Wasser nach. Soforthilfe kostet Geld unter „Brunnen → Wasserlieferung“.":
-                "Über Nacht fließt Wasser nach. Plane die Nacht über „Ausruhen“.",thirsty[0].Id);
+                "Über Nacht fließt Wasser nach. Plane die Nacht über „Ausruhen“.",first);
         }
         // Hennen legen nur, wenn Trog und Tränke gefüllt sind. Der Stall wird genannt, sobald sich dort etwas auffüllen lässt.
         // Danach die Eier: Im Nest verderben sie, und ein volles Nest hält die Hennen vom Legen ab.

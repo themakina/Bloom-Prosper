@@ -318,6 +318,54 @@ public partial class Main
         Must(V.S.Flocks[0].Eggs.Count==0&&V.AvailableStock("egg",0)+V.AvailableStock("egg",1)+V.AvailableStock("egg",2)==1&&V.NextStep().Stage!=StartStage.Eggs,
             "Ei nach dem Sammeln · "+V.NextStep().Stage);
 
+        // Apfelbaum: Die Zeile nennt trockene Wurzeln und reife Äpfel, wählt das Werkzeug und holt den Baum ins Bild.
+        // Gegossen und gepflückt wird mit dem eigenen Klick auf den Baum.
+        for(int guard=0;guard<24&&V.NextStep().Tool!="rest";guard++)Obey(V.NextStep());
+        decimal held=V.F.Money;
+        V.F.Money=400;
+        var yard=V.By(V.F.Tiles[0].Id)!.At;
+        var plots=from dx in Enumerable.Range(-6,13) from dz in Enumerable.Range(-6,13) let cell=new Cell(yard.X+dx,yard.Z+dz) orderby Math.Abs(dx)+Math.Abs(dz) select cell;
+        Must(plots.Any(p=>V.Build("apple",p).Ok),"Kein Platz für den Apfelbaum");
+        PassTime();
+        V.F.Money=held;
+        var tree=V.S.Trees.Single();
+        if(V.F.Weather=="rain")V.F.Weather="sun";
+        // Wartet, bis der Baum nach dem Knopf der Zeile ruhig im Bild steht, und klickt ihn an.
+        IEnumerable<int> Reach(string tool){
+            spot=default;
+            for(int i=0,still=0;i<900&&still<6;i++){
+                yield return 0;
+                var now=OnScreen(WorldView.Locate(V.By(tree.Id)!));
+                still=now.DistanceTo(spot)<.25f&&safe.HasPoint(now)?still+1:0;
+                spot=now;
+            }
+            Must(Tool==tool&&safe.HasPoint(spot),$"Baum nach dem Knopf der Zeile nicht im Bild · {spot} · {Tool}");
+            Tap(spot);yield return 0;
+        }
+        tree.Moisture=0;
+        foreach(var frame in Calm())yield return frame;
+        var roots=V.NextStep();
+        Must(roots is {Stage:StartStage.Water,Title:"Der Apfelbaum braucht Wasser"}&&roots.Site==tree.Id,"Trockener Baum in der Auskunft · "+roots.Stage+" · "+roots.Title);
+        foreach(var frame in Line(roots,true))yield return frame;
+        foreach(var frame in Reach("water"))yield return frame;
+        Must(V.Busy&&V.Player.Jobs.Any(j=>j.Tool=="roots"&&j.Id==tree.Id),$"Baum gießen mit dem eigenen Klick · {Tool} · {Panel} · {spot} · {V.Message}");
+        PassTime();
+        Must(tree.Moisture>0&&V.NextStep().Site!=tree.Id,"Nach dem Gießen des Baums · "+V.NextStep().Title);
+        // Ein Baum trägt frühestens nach neun Nächten. Bis Tag 10 folgt der Hof weiter der Auskunft.
+        for(int guard=0;guard<300&&(V.F.Day<10||V.NextStep().Tool!="rest");guard++)Obey(V.NextStep());
+        Must(V.F.Day>=10,"Hof zu jung für einen tragenden Baum · Tag "+V.F.Day);
+        tree.Days=9;tree.Fruit=4;tree.RipeDay=V.F.Day-2;
+        foreach(var frame in Calm())yield return frame;
+        var apples=V.NextStep();
+        Must(apples is {Stage:StartStage.Ripe,Title:"Der Apfelbaum trägt 4 reife Äpfel"}&&apples.Site==tree.Id&&apples.Detail.EndsWith("In 4 Tagen fallen die Äpfel vom Baum."),
+            "Reife Äpfel in der Auskunft · "+apples.Stage+" · "+apples.Title);
+        foreach(var frame in Line(apples,true))yield return frame;
+        foreach(var frame in Reach("harvest"))yield return frame;
+        Must(V.Busy&&V.Player.Jobs.Any(j=>j.Tool=="pick"&&j.Id==tree.Id),$"Äpfel pflücken mit dem eigenen Klick · {Tool} · {Panel} · {spot} · {V.Message}");
+        PassTime();
+        foreach(var frame in Calm())yield return frame;
+        Must(tree.Fruit==0&&V.F.Amount("apple")==4&&V.NextStep().Site!=tree.Id,"Nach dem Pflücken · "+V.NextStep().Title);
+
         // Rate: Zwei Tage vor der Fälligkeit und ohne Deckung steht sie vor der Nachtruhe. Die Zeile öffnet die Hofkasse.
         Must(V.SetMoneyRules(new(CreditRisk.Normal,true,false)).Ok&&V.AcceptFinance(V.FinancePlan(CreditAction.Borrow,25,2)).Ok,"Kredit");
         var loan=V.Bank.Loan!;
@@ -346,7 +394,8 @@ public partial class Main
         Must(Ui.StartLine==rate.Title&&Ui.HasAction("Nächster Schritt"),"Zeile wieder eingeschaltet · "+Ui.StartLine);
         GD.Print($"OK HOFALLTAG 3D · {seen.Count} Zeilen mit eigenem Ziel · {string.Join(" › ",seen)} · {regions} Bedienziele ohne Überlagerung · ",
             $"{days} Tage Alltag ohne Eingriff, Kasse danach {Euro.Show(purse)} · Leerlauf höchstens {idle} Bytes je Bild, {asked} Auskünfte in 12 Sekunden · ",
-            "die Zeile wählt Werkzeuge und öffnet Fenster, gejätet, gefüttert, gesammelt, gekauft und gezahlt wird nur mit dem eigenen Klick · Speichern und Laden, abschaltbar, nicht für Experten");
+            "die Zeile wählt Werkzeuge und öffnet Fenster, gejätet, gefüttert, gesammelt, gekauft und gezahlt wird nur mit dem eigenen Klick · ",
+            "Apfelbaum mit trockenen Wurzeln und reifen Äpfeln: gegossen und gepflückt mit dem eigenen Klick auf den Baum · Speichern und Laden, abschaltbar, nicht für Experten");
     }
 
     // Spielt ohne Oberfläche weiter: führt wie ein Spieler den Befehl aus, den die Auskunft nennt, und wartet die Arbeit ab.
