@@ -23,7 +23,7 @@ public sealed partial class Valley
     // Beete, die Angestellte übernommen haben, bietet die Führung nicht noch einmal an.
     bool Pickable(Tile t)=>t.Ready&&!Planned(t,"harvest")&&!Planned(t,"save_seed")&&AssignedWorker(t.Id)==null;
     bool Waterable(Tile t)=>Thirsty(t)&&!Planned(t,"water")&&AssignedWorker(t.Id)==null;
-    bool Sowable(Tile t)=>t.Crop==""&&!Planned(t,"sow");
+    bool Sowable(Tile t)=>t.Crop==""&&!Planned(t,"sow")&&AssignedWorker(t.Id)==null;
     static string Nights(int n)=>n<=1?"nach der nächsten Nacht":$"in {n} Nächten";
     // Ein abgelehnter Ernteauftrag nennt den Grund und die Wartezeit.
     static string Unripe(Tile bed)=>bed.Crop==""?"Hier wächst noch nichts. Säe zuerst über „Saatgut“ aus.":
