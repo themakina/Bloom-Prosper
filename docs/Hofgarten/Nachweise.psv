@@ -271,6 +271,8 @@ erstverkauf31|TalCore/FirstSale.cs|TalTests/StartTests.cs|Einstiegkern|OK ERSTER
 einstieg3d31|Tal/StartGuide.cs|Tal/StartChecks.cs|Einstiegspiel|OK ERSTVERKAUF 3D ·|StartChecks
 hofaufbau31|TalCore/FarmGrowth.cs|TalTests/StartTests.cs|Einstiegkern|OK HOFAUFBAU ·|Run
 hofaufbau3d31|Tal/StartGuide.cs|Tal/StartChecks.cs|Einstiegspiel|OK HOFAUFBAU 3D ·|GrowthChecks
+hofalltag31|TalCore/FarmDay.cs|TalTests/StartTests.cs|Einstiegkern|OK HOFALLTAG ·|Run
+hofalltag3d31|Tal/StartGuide.cs|Tal/StartChecks.cs|Einstiegspiel|OK HOFALLTAG 3D ·|RoutineChecks
 kette31|TalCore/DrySpell.cs|TalTests/ChainTests.cs|Kettenkern|OK WIRKUNGSKETTE ·|Links
 kettejahre31|TalCore/DrySpell.cs|TalTests/ChainTests.cs|Kettenkern|OK WIRKUNGSKETTE JAHRE ·|Years
 kette3d31|Tal/ChainWindow.cs|Tal/ChainChecks.cs|Kettenspiel|OK WIRKUNGSKETTE 3D ·|ChainChecks
