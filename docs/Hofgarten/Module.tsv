@@ -410,6 +410,7 @@ native/TalCore/PlantResponse.cs	Kern	BP-032	12	–
 native/TalCore/PlantTriage.cs	Kern	BP-091 BP-032	8	–
 native/TalCore/PlotContour.cs	Kern	BP-030	6	–
 native/TalCore/Preorders.cs	Kern	BP-065 BP-062	23	–
+native/TalCore/PriceRoutes.cs	Kern	BP-066	6	–
 native/TalCore/Provision.cs	Kern	BP-065 BP-062	55	–
 native/TalCore/Readiness.cs	Kern	BP-137 BP-136	10	–
 native/TalCore/Reconciliation.cs	Kern	BP-083 BP-085 BP-058	7	–
