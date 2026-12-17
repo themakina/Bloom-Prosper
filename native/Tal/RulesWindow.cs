@@ -3,7 +3,7 @@ using Godot;
 namespace Tal;
 
 // Betriebsregeln im Hofbuch (BP-079.01). Links die eigenen Regeln mit Arbeitsweise, An und Ruht, rechts in drei Reitern
-// eine neue Regel mit sechs Auslösern, die offenen Vorschläge und der Verlauf. Anlegen, Schalten, Entfernen, Bestätigen
+// eine neue Regel mit sieben Auslösern, die offenen Vorschläge und der Verlauf. Anlegen, Schalten, Entfernen, Bestätigen
 // und Verwerfen laufen über die Befehle des Kerns.
 public partial class Hud
 {
@@ -22,14 +22,17 @@ public partial class Hud
         "auto"=>$"Die Regel gibt „{Valley.ActionName(trigger)}“ selbst in Auftrag. Bist du beschäftigt, wird es ein Vorschlag.",
         _=>$"Die Regel meldet sich nur. Mit Vorschlagen oder Selbst kann sie „{Valley.ActionName(trigger)}“ übernehmen."};
 
-    static int RuleStep(string trigger)=>trigger is "dry" or "well" or "store" or "cash"?5:1;
-    static int RuleDefault(string trigger)=>trigger switch{"dry"=>35,"seeds"=>10,"well"=>20,"store"=>90,"cash"=>50,_=>1};
+    static int RuleStep(string trigger)=>trigger is "dry" or "well" or "store" or "cash"?5:trigger=="absent"?2:1;
+    static int RuleDefault(string trigger)=>trigger switch{"dry"=>35,"seeds"=>10,"well"=>20,"store"=>90,"cash"=>50,"absent"=>24,_=>1};
+    // Eine Vertretung kostet eine Schicht auf Abruf, eine Wasserlieferung nur wenige Euro.
+    static int BudgetDefault(string trigger)=>trigger=="absent"?80:10;
     static string RuleValue(string trigger,int limit)=>trigger switch{
         "dry"=>$"{limit} %",
         "seeds"=>$"{limit} Samen",
         "well"=>$"{limit} l",
         "store"=>$"{limit} %",
         "cash"=>$"{limit} €",
+        "absent"=>$"{limit} Stunden",
         _=>limit==1?"1 Beet":$"{limit} Beete"
     };
     static string RuleNote(string trigger)=>trigger switch{
@@ -38,6 +41,7 @@ public partial class Hud
         "well"=>"Meldet, wenn im Brunnen weniger Wasser steht als die Grenze.",
         "store"=>"Meldet, sobald das Lager mindestens so weit belegt ist.",
         "cash"=>"Meldet, wenn in der Kasse weniger Geld liegt als die Grenze.",
+        "absent"=>"Meldet, wenn jemand mit Vertrag heute oder morgen fehlt, die Schicht so bald beginnt und noch niemand einspringt.",
         _=>"Meldet, sobald mindestens so viele Beete erntereif sind."
     };
 
@@ -55,12 +59,12 @@ public partial class Hud
             var rule=rules[i];
             float y=220+i*44;
             string id=rule.Id;bool on=rule.On;
-            string title=$"{Valley.RuleTitle(rule)} · {rule.Daily}×"+(rule.Mode=="auto"&&rule.Trigger=="well"?$" · bis {rule.Budget} €":"");
+            string title=$"{Valley.RuleTitle(rule)} · {rule.Daily}×"+(rule.Mode=="auto"&&RuleBook.Paid(rule.Trigger)?$" · bis {rule.Budget} €":"");
             T(title,263,y+21,290,17,on?Ink:Fade);
             if(RuleBook.ActionOf(rule.Trigger)==null)T("Melden",561,y+21,106,15,Fade,true);
             else{
                 string? next=NextMode(rule.Mode);
-                int budget=next=="auto"&&rule.Trigger=="well"?10:0;
+                int budget=next=="auto"&&RuleBook.Paid(rule.Trigger)?BudgetDefault(rule.Trigger):0;
                 Button(561,y+2,106,40,Valley.ModeName(rule.Mode),()=>App.Act(V.SetRuleMode(id,next,budget),true),size:15,control:$"Regel {id} Arbeitsweise",
                     advice:$"{Valley.ActionName(rule.Trigger)} · wechselt zu {Valley.ModeName(next)}"+(budget>0?$" bis {budget} € am Tag.":"."));
             }
@@ -83,11 +87,12 @@ public partial class Hud
 
     void NewRulePane(IReadOnlyList<FarmRule> rules)
     {
+        // Sieben Auslöser in zwei Reihen zu vier.
         void Trigger(float x,float y,string key,string title){
-            ChoiceButton(x,y,150,44,title,()=>{ruleTrigger=key;ruleLimit=RuleDefault(key);},ruleTrigger==key,size:17,control:"Regel "+title);
+            ChoiceButton(x,y,110,44,title,()=>{ruleTrigger=key;ruleLimit=RuleDefault(key);ruleBudget=BudgetDefault(key);},ruleTrigger==key,size:16,control:"Regel "+title);
         }
-        Trigger(870,244,"dry","Feuchte");Trigger(1028,244,"seeds","Saatvorrat");Trigger(1186,244,"ripe","Ernte");
-        Trigger(870,294,"well","Brunnen");Trigger(1028,294,"store","Lager");Trigger(1186,294,"cash","Kasse");
+        Trigger(870,244,"dry","Feuchte");Trigger(989,244,"seeds","Saatvorrat");Trigger(1108,244,"ripe","Ernte");Trigger(1227,244,"well","Brunnen");
+        Trigger(870,294,"store","Lager");Trigger(989,294,"cash","Kasse");Trigger(1108,294,"absent","Ausfall");
         Hint(RuleNote(ruleTrigger),870,362,467,Fade,15,21);
         var (min,max)=RuleBook.Range(ruleTrigger);
         ruleLimit=Math.Clamp(ruleLimit,min,max);
@@ -108,7 +113,7 @@ public partial class Hud
         ChoiceButton(870,506,150,44,"Melden",()=>ruleMode=null,ruleMode==null,size:17,control:"Regel Melden");
         ChoiceButton(1028,506,150,44,"Vorschlagen",()=>ruleMode="ask",none,ruleMode=="ask",size:17,control:"Regel Vorschlagen");
         ChoiceButton(1186,506,150,44,"Selbst",()=>ruleMode="auto",none,ruleMode=="auto",size:17,control:"Regel Selbst");
-        bool paid=ruleMode=="auto"&&ruleTrigger=="well";
+        bool paid=ruleMode=="auto"&&RuleBook.Paid(ruleTrigger);
         if(paid){
             T("Kosten je Tag",870,582,150,17,Ink);
             Button(1030,560,44,44,"−",()=>ruleBudget=Math.Max(0,ruleBudget-5),blocked:ruleBudget>0?null:"Kleiner geht das Kostenlimit nicht.",size:20,control:"Regel Kosten kleiner");
@@ -134,12 +139,17 @@ public partial class Hud
         foreach(var o in V.RuleOffers){
             if(o.Day!=F.Day)continue;
             float y=244+k++*64;
-            string action=o.Action;int site=o.Site;
-            T(o.Text,870,y+16,300,16,Ink);
-            T($"Regel {o.Rule} · Tag {o.Day}, {o.Minute/60:00}:{o.Minute%60:00}",870,y+40,300,14,Fade);
-            Button(1180,y+4,106,44,"Ausführen",()=>App.Act(V.ConfirmRuleOffer(action,site),true),size:16,control:$"Vorschlag {action} {site} ausführen",
-                advice:"Führt den Vorschlag mit demselben Befehl aus wie von Hand.");
-            RiskButton(1294,y+4,40,44,"×",()=>App.Act(V.DropRuleOffer(action,site),true),size:20,control:$"Vorschlag {action} {site} verwerfen",
+            string action=o.Action;int site=o.Site;string? person=o.Person;
+            string tag=person??site.ToString();
+            // Passt der Vorschlag nicht in eine Zeile, steht er in zwei kleineren.
+            bool one=Body.GetStringSize(o.Text,fontSize:16).X<=300;
+            if(one)T(o.Text,870,y+16,300,16,Ink);
+            else Hint(o.Text,870,y+8,300,Ink,14,18);
+            T($"Regel {o.Rule} · Tag {o.Day}, {o.Minute/60:00}:{o.Minute%60:00}",870,one?y+40:y+46,300,one?14:13,Fade);
+            Button(1180,y+4,106,44,"Ausführen",()=>App.Act(V.ConfirmRuleOffer(action,site,person),true),size:16,control:$"Vorschlag {action} {tag} ausführen",
+                advice:action=="cover"?"Bucht die Vertretung wie im Fenster Personal. Der Lohn wird zu Beginn der Schicht gebucht.":
+                    "Führt den Vorschlag mit demselben Befehl aus wie von Hand.");
+            RiskButton(1294,y+4,40,44,"×",()=>App.Act(V.DropRuleOffer(action,site,person),true),size:20,control:$"Vorschlag {action} {tag} verwerfen",
                 advice:"Verwirft den Vorschlag. Er bleibt im Verlauf.");
         }
     }
