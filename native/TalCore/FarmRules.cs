@@ -12,6 +12,8 @@ namespace Tal;
 // vorschlagen oder buchen, über dieselben Befehle wie das Fenster Personal (CoverFor, CoverNote, StandIn). Wird der
 // Saatvorrat knapp, kann eine Regel die Saat der Kultur auf den meisten Beeten auf die Einkaufsliste des Fachmarkts setzen
 // (SaveBasket). Das kostet nichts, gekauft wird erst im Fachmarkt.
+// Trifft der Auslöser eines offenen Vorschlags nicht mehr zu (Beet gegossen, abgeerntet, Brunnen oder Saatvorrat wieder
+// über der Grenze), führt die Bestätigung nichts aus, und zur nächsten vollen Stunde entfällt er mit Eintrag im Verlauf.
 public sealed class FarmRule
 {
     public string Id{get;set;}="";
@@ -175,6 +177,8 @@ public sealed partial class Valley
         if(S.Rules?.Offers?.Find(o=>o.Action==action&&o.Site==site&&o.Person==person) is not {} offer)return No("Diesen Vorschlag gibt es nicht mehr.");
         // Abgelaufene Vorschläge räumt die nächste Prüfung zur vollen Stunde ab. Ein abgelehnter Befehl ändert nichts.
         if(offer.Day<F.Day)return No("Der Vorschlag galt nur bis gestern Abend.");
+        // Trifft der Auslöser nicht mehr zu, wird nichts ausgeführt. Der Vorschlag entfällt zur nächsten vollen Stunde.
+        if(OfferStale(offer) is {} why)return No($"{why} Der Vorschlag entfällt.");
         var done=RunOffer(offer);
         if(!done.Ok)return done;
         DropOffer(offer);
@@ -198,6 +202,31 @@ public sealed partial class Valley
         var book=S.Rules!;
         book.Log.Add(new(F.Day,Math.Clamp((int)F.Minutes,0,1439),offer.Rule,text,offer.Site){Act=act,Deed=offer.Text,Spent=spent});
         if(book.Log.Count>RuleBook.MaxLog)book.Log.RemoveRange(0,book.Log.Count-RuleBook.MaxLog);
+    }
+
+    // Abbruch eines offenen Vorschlags: Der Grund, wenn sein Auslöser nicht mehr zutrifft, etwa weil es geregnet hat,
+    // von Hand gegossen oder geerntet wurde oder der Saatvorrat wieder reicht. null, solange der Vorschlag gilt. Vertretung
+    // und Wasserpreis prüft RunOffer selbst.
+    string? OfferStale(RuleOffer o){
+        if(S.Rules?.Rules.Find(r=>r.Id==o.Rule) is not {} rule)return null;
+        var bed=o.Action is "water" or "harvest"?F.Find(o.Site):null;
+        switch(o.Action){
+            case "water":
+                if(bed==null)return null;
+                if(bed.Crop=="")return $"Auf Beet {o.Site} wächst nichts mehr.";
+                if(bed.Ready)return $"Beet {o.Site} ist inzwischen erntereif.";
+                int moist=Game.Moisture(bed);
+                return moist>=rule.Limit?$"Beet {o.Site} hat inzwischen {moist} % Feuchte, die Grenze ist {rule.Limit} %.":null;
+            case "harvest":
+                return bed==null||bed.Ready?null:$"Auf Beet {o.Site} ist nichts mehr erntereif.";
+            case "delivery":
+                return S.Water.Well>=rule.Limit?$"Im Brunnen stehen inzwischen {Measures.Show(S.Water.Well,Unit.Litre)}, die Grenze ist {rule.Limit} l.":null;
+            case "list":{
+                int seeds=F.Seeds.Values.Sum();
+                return seeds>=rule.Limit?$"Im Vorrat liegen inzwischen {seeds} Samen, die Grenze ist {rule.Limit}.":null;
+            }
+            default:return null;
+        }
     }
 
     // Die Handlung einer Regel zum Befund. null, wenn heute nichts zu tun ist, etwa weil der Brunnen nichts mehr fasst.
@@ -287,8 +316,13 @@ public sealed partial class Valley
     public int CheckRules(){
         if(S.Rules is not {} book)return 0;
         int fired=0,minute=Math.Clamp((int)F.Minutes,0,1439);
-        // Vorschläge gelten bis zum Abend.
-        if(book.Offers is {} stale){stale.RemoveAll(o=>o.Day<F.Day);if(stale.Count==0)book.Offers=null;}
+        // Vorschläge gelten bis zum Abend. Trifft ihr Auslöser nicht mehr zu, entfallen sie mit Eintrag im Verlauf.
+        if(book.Offers is {} stale){
+            stale.RemoveAll(o=>o.Day<F.Day);
+            foreach(var o in stale.ToList())
+                if(OfferStale(o) is {} why){stale.Remove(o);LogRule(o,"no",$"Vorschlag entfällt: {why}",0);}
+            if(stale.Count==0)book.Offers=null;
+        }
         foreach(var rule in book.Rules){
             if(!rule.On||book.Log.Count(e=>e.Day==F.Day&&e.Rule==rule.Id&&e.Counts)>=rule.Daily)continue;
             if(RuleHit(rule) is not {} hit)continue;

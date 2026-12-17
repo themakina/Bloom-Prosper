@@ -108,7 +108,7 @@ EVIDENCE.update(Preiskern='Preiswege und Aufschlüsselungen im Linux-Kern')
 LOG.update(Lagekern='Vertragslieferung-Linux',Lagespiel='Vertragslieferung-Linux')
 PROBE_TYPES.update(Lagekern='Kern',Lagespiel='Spiel')
 EVIDENCE.update(Lagekern='Betriebsübersicht im Linux-Kern',Lagespiel='Linux-Client ohne Bildausgabe')
-LOG.update(Regelkern='Saatliste-Linux',Regelspiel='Saatliste-Linux')
+LOG.update(Regelkern='Regelabbruch-Linux',Regelspiel='Regelabbruch-Linux')
 # More crops from the plant catalogue: the complete core and client runs share their own Linux log.
 LOG.update(Kulturkern='Kulturvielfalt-Linux',Kulturspiel='Kulturvielfalt-Linux')
 PROBE_TYPES.update(Kulturkern='Kern',Kulturspiel='Spiel')
