@@ -364,6 +364,9 @@ public partial class Hud
     (Valley? world,int revision) planKey;
     readonly List<TaskOrder?> planSeen=[];
     readonly List<(Vector3 ground,bool now,string id,string text,string tip,Action open,bool own)> planPlaces=[];
+    // Badges of neighbouring places, or of two people at one bed, would cover each other. A later badge
+    // moves to the right of an earlier one at the same height, so every number stays readable and clickable.
+    readonly List<Rect2> planDrawn=[];
     Action? openPlan;
     // Employees on duty show their orders the same way, on their own plate and with their initial.
     // Their badge opens their tasks in the staff window.
@@ -371,6 +374,7 @@ public partial class Hud
         if(View.InCloseUp||View.Distance>=MapZoom||App.Panel is "retreat" or "morning" or "route")return;
         if(V.Player.Jobs.Count==0&&!CrewPlans())return;
         if(!SamePlan())ListPlan();
+        planDrawn.Clear();
         foreach(var p in planPlaces)PlanBadge(p.ground,p.now,p.id,p.text,p.tip,p.open,p.own);
     }
     bool CrewPlans(){
@@ -433,6 +437,13 @@ public partial class Hud
         float width=Math.Max(30,16+text.Length*9);
         if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;
         var r=new Rect2(p.X-width/2,p.Y-15,width,30);
+        for(int moved=0,k=0;k<planDrawn.Count&&moved<=2*PlanPlaces;k++){
+            if(!planDrawn[k].Grow(2).Intersects(r))continue;
+            r.Position=new(planDrawn[k].End.X+4,r.Position.Y);
+            moved++;k=-1;
+        }
+        if(r.End.X>ScreenSize.X)return;
+        planDrawn.Add(r);
         bool reach=Touch(r);
         Box(r.Position.X,r.Position.Y,width,30,own?Pine:Deep,15);
         if(reach){

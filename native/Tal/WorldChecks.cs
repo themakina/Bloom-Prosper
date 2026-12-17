@@ -505,6 +505,23 @@ public partial class Main
         var over=World.Eye.UnprojectPosition(World.OnGround(WorldView.Locate(V.By(bedA)!)+Vector3.Up*1.25f));
         Must(Ui.Spot("Plan "+shared) is {} spot&&spot.DistanceTo(over)<2,"Marke über dem Beet");
         Shot("welt-plan");
+        // Seen flat along the row from afar, the badges of the three places would cover each other.
+        // Each later badge moves to the right of an earlier one and keeps the height of its place.
+        World.Focus(new(4,0,1),58);World.Pitch=.27f;World.Yaw=MathF.PI/2;World.Camera(V,0,true);yield return 0;yield return 0;
+        var row=Ui.Faces.Where(f=>f.Id.StartsWith("Plan ",StringComparison.Ordinal)).ToList();
+        int nudged=0,level=0,crossed=0;
+        foreach(var f in row){
+            var j=queue[int.Parse(f.Id[5..])-1];
+            var ground=j.Id!=0&&V.By(j.Id) is {} at?WorldView.Locate(at):new Vector3(j.Goal.X+1,0,j.Goal.Z+1);
+            var anchor=World.Eye.UnprojectPosition(World.OnGround(ground+Vector3.Up*1.25f));
+            var centre=f.Bounds.GetCenter();
+            if(Math.Abs(centre.Y-anchor.Y)<1&&centre.X>=anchor.X-1)level++;
+            if(centre.X>anchor.X+2)nudged++;
+            foreach(var g in row)if(g.Id!=f.Id&&g.Bounds.Intersects(f.Bounds))crossed++;
+        }
+        Must(row.Count==places&&level==places&&crossed==0&&nudged>=1,
+            $"Marken nebeneinander · {row.Count} von {places} Marken, {level} auf Höhe ihres Orts, {nudged} verschoben, {crossed/2} Überdeckungen");
+        World.Focus(new(3,0,1),16);World.Pitch=.9f;World.Yaw=0;World.Camera(V,0,true);yield return 0;yield return 0;
         SwitchTool("weed");yield return 0;yield return 0;
         Must(!Ui.HasAction("Plan 1"),"Mit Werkzeug bleibt die Marke Beschriftung");
         SwitchTool("look");yield return 0;yield return 0;
@@ -515,7 +532,7 @@ public partial class Main
         Must(V.Player.Jobs.Count==0&&!Ui.HasAction("Plan 1")&&V.F.Find(bedA)!.Crop=="radish","Nach der Arbeit keine Marke");
         Open("");yield return 0;
         GD.Print($"OK GEPLANTE ARBEITEN · {queue.Count} Aufträge an {places} Orten als nummerierte Marken, Gießen und Düngen am selben Beet teilen eine Marke · ",
-            "Marke über dem Beet, mit Werkzeug Beschriftung, Klick öffnet den Arbeitsplan · nach der Arbeit verschwunden");
+            $"Marke über dem Beet, aus der Ferne {nudged} von {places} Marken zur Seite gerückt statt verdeckt, mit Werkzeug Beschriftung, Klick öffnet den Arbeitsplan · nach der Arbeit verschwunden");
 
         // The inspector runs the handgriffe of the menu: same entry, availability, reason and forecast.
         phase="Inspektor";
