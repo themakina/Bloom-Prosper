@@ -175,6 +175,7 @@ BP-032.12	Pflege aus geprüften Alternativen starten	botany	Bloom Botany	Aktion 
 BP-034.01	Schnitt und erneuter Austrieb	lifecycle	Bloom Lifecycle	Indirekter Bezug	–
 BP-034.02	Stammdicke und Fruchtzweige	lifecycle	Bloom Lifecycle	Indirekter Bezug	–
 BP-035.01	Botanische Wuchsformen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
+BP-035.02	Zwölf weitere Beetkulturen aus dem Pflanzenkatalog	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-039.01	Beetvergleich	research	Bloom Research	Kein Modellauftrag	–
 BP-039.02	Wirkung der Wasseraufbereitung	research	Bloom Research	Kein Modellauftrag	–
 BP-040.01	Verdunstung und nasse Wurzeln	resources	Bloom Resources	Kein Modellauftrag	–
