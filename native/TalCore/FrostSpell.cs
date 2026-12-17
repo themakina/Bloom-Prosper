@@ -154,6 +154,9 @@ public sealed partial class Valley
     public (int Missing,int Grade) FrostToll(Tile t)=>History(t) is {Frost:>0} r&&S.Frost is {Rule:>0} f?f.Toll(StressNights(t,r.Frost)):(0,0);
     // Erfrorene Stück, soweit sie über Trockenstress und Fäulnis derselben Ernte hinausgehen.
     public int FrostLoss(Tile t)=>TollLoss(t,Math.Max(DryToll(t).Missing,WetToll(t).Missing),FrostToll(t).Missing);
+    // Wärmeliebende Baumfrüchte (Klima warm: Aprikose, Pfirsich, Granatapfel) leiden schon in einer einfachen Frostnacht,
+    // Apfel, Quitte und Zwetschge erst bei Spätfrost.
+    int BlossomStage(FruitTree t)=>Atlas.Profiles.TryGetValue(FruitOf(By(t.Id)?.Cultivar).Key,out var p)&&p.Climate=="warm"?1:2;
     // Äpfel, die der nächste Fruchtansatz dieses Baums nach Blütenfrost verliert.
     public int BlossomLoss(FruitTree t)=>S.Frost is {Rule:>0} f&&t.Frost>0?f.BlossomLoss(t.Frost):0;
 
@@ -201,8 +204,8 @@ public sealed partial class Valley
         f.Last=F.Day;f.Level=stage;f.Cold=low;
         f.Low=Math.Min(f.Low,low);f.Peak=Math.Max(f.Peak,stage);
         int blossoms=0;
-        if(f.Rule>0&&!FrostGrace&&stage>=2)
-            foreach(var tree in S.Trees.Where(x=>x.Days>=FrostLedger.Bloom)){
+        if(f.Rule>0&&!FrostGrace)
+            foreach(var tree in S.Trees.Where(x=>x.Days>=FrostLedger.Bloom&&stage>=BlossomStage(x))){
                 tree.Frost=Math.Min(FrostLedger.Blossom,tree.Frost+1);
                 blossoms++;
             }

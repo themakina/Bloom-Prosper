@@ -192,28 +192,34 @@ public static class FrostTests
     static void Blossoms()
     {
         var a=Valley.Create(151,"Oskar",true);var b=Valley.Create(151,"Oskar",true);
-        Check(a.SetChainRules(0,0,1).Ok&&b.SetChainRules(0,0,0).Ok,"Regel");
+        // Derselbe Hof mit einem Aprikosenbaum: Wärmeliebende Bäume zählen schon einfache Frostnächte.
+        var c=Valley.Create(151,"Oskar",true);c.F.Money=500;
+        Check(a.SetChainRules(0,0,1).Ok&&b.SetChainRules(0,0,0).Ok&&c.SetChainRules(0,0,1).Ok,"Regel");
         Cell spot=new(-4,1);
         foreach(var v in new[]{a,b}){Work(v,v.Build("apple",spot));v.Advance(100);}
+        Work(c,c.BuildSite(new Site(0,"apple",spot,0,0){Cultivar="sort.ungarischebeste"}));c.Advance(100);
         FruitTree Tree(Valley v)=>v.Fruit(v.At(spot)!.Id)!;
         Check(a.S.Trees.Count==1&&b.S.Trees.Count==1,"Pflanzung");
         for(int day=a.F.Day;day<=56;day++){
-            foreach(var v in new[]{a,b}){
+            foreach(var v in new[]{a,b,c}){
                 Tree(v).Moisture=4;
                 v.F.Forecast=day%3==0?"rain":"cloud";
                 Check(v.Finish().Ok,"Erstes Jahr");
             }
         }
         Check(Tree(a).Days>=FrostLedger.Bloom&&Tree(a).Frost==0&&a.F.Season==0&&a.F.Year==2,"Blühfähig im zweiten Frühling");
-        int frosts=0;
+        int frosts=0,tender=0;
         for(int day=57;day<=59;day++){
-            foreach(var v in new[]{a,b})Tree(v).Moisture=4;
+            foreach(var v in new[]{a,b,c})Tree(v).Moisture=4;
             int stage=Stage(Night(a.ClimateAt(a.Home).Temperature,a.F.Weather));
             if(stage>=2)frosts++;
-            a.F.Forecast=b.F.Forecast="sun";
-            Check(a.Finish().Ok&&b.Finish().Ok,"Frühlingstag");
+            if(stage>=1)tender++;
+            a.F.Forecast=b.F.Forecast=c.F.Forecast="sun";
+            Check(a.Finish().Ok&&b.Finish().Ok&&c.Finish().Ok,"Frühlingstag");
             Check(Tree(a).Frost==frosts&&Tree(b).Frost==0,$"Tag {day} · Blütenfrost {Tree(a).Frost}/{frosts}");
+            Check(Tree(c).Frost==Math.Min(FrostLedger.Blossom,tender),$"Tag {day} · Aprikose {Tree(c).Frost}/{tender}");
         }
+        Check(tender>=frosts&&Valley.FruitOf(c.At(spot)!.Cultivar).Key=="apricot","Aprikose empfindlicher als Apfel");
         Check(frosts>0&&a.BlossomLoss(Tree(a))==1&&b.BlossomLoss(Tree(b))==0,"Spätfrost auf den Blüten");
         a=Reload(a);b=Reload(b);
         var link=a.FrostChain().Links.Single(l=>l.Key=="blossom");
