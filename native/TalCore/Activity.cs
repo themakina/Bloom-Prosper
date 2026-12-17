@@ -454,6 +454,7 @@ public sealed partial class Valley
         // Fäulnis zählt nur, soweit sie über den Trockenstress derselben Ernte hinausgeht.
         int rotted=j.Tool=="harvest"?WetLoss(b):0;
         int quality=j.Tool=="harvest"&&crop!=""?Game.Grade(b):0;
+        var claim=j.Tool=="harvest"?ClaimFor(b):null;
         // The stand keeps its line while it regrows. The cleared bed forgets it.
         var strain=j.Tool=="harvest"?Bred(b):null;
         bool pollinated=j.Tool=="harvest"&&PollenOf(b)!=null;
@@ -474,6 +475,8 @@ public sealed partial class Valley
             S.Lots.Add(new(F.Next++,crop,quality,harvested,F.Day,F.Day+days-1){Source=j.Id,Line=strain?.Id??0});
             if(strain!=null)strain.Picked+=harvested;
             TrialPicking(S.Lots[^1],exposure,fed);
+            string refund=claim!=null?SettleClaim(claim):"";
+            if(refund!="")result=Yes(result.Message+"  ·  "+refund);
             if(pollinated)return Yes(result.Message+"  ·  Kreuzung mit der Frischernte verworfen");
         }
         return result;
@@ -617,6 +620,7 @@ public sealed partial class Valley
         PoolNight();
         FruitNight();
         UpdateGarden();
+        string cover=CoverNight();
         VegetationNight();
         LandscapeNight();
         SettleSnow();
@@ -644,10 +648,12 @@ public sealed partial class Valley
         int skipped=midnight?RecheckJobs():0;
         NewDayInMind();
         ChronicleNight(annals,report);
+        NoteForecast();
         Revision++;
         string extra=(waste>0?$"   ·   {waste} verdorben":"")+(irrigation>0?$"   ·   {Measures.Show(irrigation,Unit.Litre)} automatisch":"");
         if(F.World.Open is {} o&&o.Until==F.Day+2)extra+=$"   ·   Neue Anfrage im Hofbuch ({Euro.Show(o.Reward,true)})";
         if(DueRoutes>0)extra+=$"   ·   Lieferpläne fällig: {DueRoutes}";
+        if(cover!="")extra+="   ·   "+cover;
         if(bank!="")extra+="   ·   "+bank;
         else if(CreditWarning() is {} alert)extra+="   ·   "+alert;
         if(skipped>0)extra+=$"   ·   {skipped} Aufträge überholt";

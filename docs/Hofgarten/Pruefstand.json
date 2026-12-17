@@ -186,12 +186,64 @@
       "supplement": [
         "Lieferanten-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "a45f549d5c35db210d16b4a6f23b200d9f83a76bbb0c9bfbc838f7f3be2d746c",
+      "results": "3761d4ab406263a81e7c06d9c823c937b0c188f74568ad1eeac98bb8195ed0c6",
+      "supplement": [
+        "Logik-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "7efb00271ab0676a8e0b87a388c37bc859f7371af251b8dd477db8a6796c6e78",
+      "results": "6a57b1abd293c346f7aa4e2af486db4a1d57e23b94642ae0bb6d94002df5c3e9",
+      "supplement": [
+        "Betriebsprognose-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "298749f07418f11929a4cff286ec29ed6d79d648a08590d199ab1b493ce8e89a",
+      "results": "341b41ff60620bed9c5e841415e3cd7ab1fde1a7f50a9fd26a96af71a66ddd98",
+      "supplement": [
+        "Ehrungen-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "bfa9454b5460f45266fab3fe9b635e76face02d6f8dc55881f061d1290c10801",
+      "results": "1aabd10c0224802b18dda29a5d29271a6678628607521279a9678db4834258bd",
+      "supplement": [
+        "Weltgriffe-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "a45f549d5c35db210d16b4a6f23b200d9f83a76bbb0c9bfbc838f7f3be2d746c",
-  "results": "3761d4ab406263a81e7c06d9c823c937b0c188f74568ad1eeac98bb8195ed0c6",
+  "code": "35fc3f8600efcd90a32ad84f22bd56cb4d70d18267f19659f7c7d3dead3d556a",
+  "results": "848d5ab242489065fbe672d1554c7f2be95156e18d5d437da72f0d4993fbbdeb",
   "supplement": [
-    "Logik-Linux.txt"
-  ]
+    "Kleinmodell-Linux.txt",
+    "Modellantwort-Linux.txt",
+    "Startskript-Linux.txt",
+    "Zwischenspeicher-Linux.txt"
+  ],
+  "parallel": {
+    "Kleinmodell-Linux.txt": {
+      "platform": "Linux",
+      "code": "0cabb2c7c3ee13ebd04bbc16efbf4b6f975bc00903ec761e25a71e898d5a8dd2",
+      "results": "829fc7d709417a10d7f6638c17f22d7cd5462ec8348028cd00d042d54c4de6f7"
+    },
+    "Modellantwort-Linux.txt": {
+      "platform": "Linux",
+      "code": "3d88fe87eec7a669a3c289aa84ab1b13b54b0d75314eca87449f0a4b3800ab7d",
+      "results": "84fd349b479689d2a1d245055084d2fb0f26a90fc258a6f9971dc6e7abcfdcd7"
+    },
+    "Zwischenspeicher-Linux.txt": {
+      "platform": "Linux",
+      "code": "6b8d5e1583429d8201857d34636c8c2cb66f7c488dc5bb06c2fe5bfd2e6cdd2f",
+      "results": "11835a0971e2bb726b0d9671c4b964f461909335c3e0843d4db74b46b75ef36c"
+    }
+  }
 }

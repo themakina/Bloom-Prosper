@@ -25,7 +25,14 @@ public partial class Main
             }
         }
         string Statements()=>System.Text.Json.JsonSerializer.Serialize(new object[]{
-            V.ProductResults(),V.ProductResults(7),V.Earnings(1),V.Earnings(7),V.Balance(),V.AssetRegister(),V.SaleNotes(),V.SupplyCosts(),V.GrowingCosts()},Data.Json);
+            V.ProductResults(),V.ProductResults(7),V.Earnings(1),V.Earnings(7),V.Balance(),V.AssetRegister(),V.SaleNotes(),V.SupplyCosts(),V.GrowingCosts(),
+            V.Forecast(),V.ForecastHistory,V.ForecastChecks(),V.WeekChecks()},Data.Json);
+        // The forecast page lists the week of the core, every sentence and every compared evening.
+        void Outlook(string when){
+            var f=V.Forecast();
+            Must(Ui.EnterpriseView.Tab==4&&Ui.ForecastView.Days==f.Days.Count&&Ui.ForecastView.Sentences==V.ExplainForecast(f).Count&&
+                Ui.ForecastView.Checks==V.ForecastChecks().Count,"Prognoseseite "+when);
+        }
 
         // The ledger leads to the Betrieb pages and back. A new farm shows its opening balance.
         Open("ledger");yield return 0;
@@ -41,8 +48,11 @@ public partial class Main
         Must(open is {Cash:32,Growing:0,Goods:0,Debt:0,Earned:0,Unexplained:0,Since:1}&&seeds==30&&open.Supplies==seeds&&open.Equity==62,"Eröffnungsbilanz");
         Page("Anlagen",3);yield return 0;controls+=Ui.AuditPremium();
         Must(Ui.EnterpriseView.Rows==0,"Noch keine Anlagen");
+        Page("Prognose",4);yield return 0;controls+=Ui.AuditPremium();Shot("betrieb-prognose-leer");
+        Outlook("des leeren Hofs");
+        Must(V.Forecast() is {Cash:32,Fixed:0,Units:0,Low:32,High:32,Short:null}&&Ui.ForecastView.Checks==0,"Leerer Hof ohne Zahlungen und Ernte");
         KeyPress(Key.F1);yield return 0;
-        Must(Ui.Explaining&&Ui.GuideTopic=="enterprise","Kontexthilfe des Betriebs");Ui.AuditSheet();
+        Must(Ui.Explaining&&Ui.GuideTopic=="enterprise","Kontexthilfe des Betriebs");Ui.AuditSheet();Shot("betrieb-hilfe");
         KeyPress(Key.Escape);yield return 0;
         Hit("Hofkasse");yield return 0;
         Must(Panel=="ledger"&&Ui.HasAction("Kühlkosten")&&!Ui.HasAction("Anlagen"),"Weg zur Hofkasse");
@@ -55,7 +65,7 @@ public partial class Main
         Open("");yield return 0;
         Ui.Explain("enterprise");yield return 0;Hit("Folgen prüfen");yield return 0;Hit("Entscheidung öffnen");yield return 0;
         Must(Panel=="ledger"&&Ui.EnterpriseView.Tab==0&&Ui.HasAction("Betrieb Heute"),"Hofrat führt zum Betrieb");
-        (string Hit,int Tab)[] finds=[("Deckungsbeitrag",0),("Ergebnisrechnung",1),("Bilanz",2),("Anlagen und Abschreibung",3)];
+        (string Hit,int Tab)[] finds=[("Deckungsbeitrag",0),("Ergebnisrechnung",1),("Bilanz",2),("Anlagen und Abschreibung",3),("Kassenprognose",4)];
         foreach(var (word,tab) in finds){
             Open("find");yield return 0;
             var global=Ui.Widget<LineEdit>("global");
@@ -65,7 +75,7 @@ public partial class Main
         }
         Open("");yield return 0;
         Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Lesen ändert den Hof nicht");
-        GD.Print("OK KOSTENRECHNUNG FENSTER · Hofbuch, Hofrat, Hofsuche und Kontexthilfe führen hinein · 4 Seiten, 4 Zeiträume, Wege zu Hofkasse und Zeitvergleich · Eröffnungsbilanz ",
+        GD.Print("OK KOSTENRECHNUNG FENSTER · Hofbuch, Hofrat, Hofsuche und Kontexthilfe führen hinein · 5 Seiten, 4 Zeiträume, Wege zu Hofkasse und Zeitvergleich · Eröffnungsbilanz ",
             Euro.Show(open.Equity)," aus ",Euro.Show(open.Cash)," Kasse und ",Euro.Show(seeds)," Saatgut · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");
 
         // Purchase. One radish seed at the counter and compost from the garden centre become supplies, not costs.
@@ -94,6 +104,13 @@ public partial class Main
         Must(sown.Growing==growing&&sown.Supplies==seeds+bought-growing&&sown.Earned==0&&sown.Equity==open.Equity&&
             V.GrowingCosts().Single()==new AmountLine("Radieschen",growing),"Saat und Kompost liegen auf den Beeten");
         Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Page("Bilanz",2);yield return 0;Ui.AuditPremium();Shot("betrieb-anbau");
+        // The forecast names the earliest harvest of the three beds at today's market price and their cost so far.
+        Page("Prognose",4);yield return 0;Ui.AuditPremium();Shot("betrieb-prognose-anbau");
+        Outlook("nach der Aussaat");
+        var ahead=V.Forecast();
+        int sowDay=V.F.Day;
+        Must(ahead.Beds==3&&ahead.Units>=3&&ahead.Harvest>0&&ahead.HarvestCost==growing&&ahead.Fixed==0&&ahead.Low==V.F.Money&&ahead.High==V.F.Money+ahead.Harvest&&
+            ahead.Days.Single(d=>d.Beds>0).Day==sowDay+Valley.Content.Goods["radish"].Days,"Prognose der drei Beete");
         Open("");yield return 0;
         for(int i=0;i<6&&!V.F.Tiles.All(t=>t.Ready);i++){
             foreach(var p in beds)
@@ -158,6 +175,13 @@ public partial class Main
         Must(Ui.EnterpriseView.Product=="radish","Warum bleibt beim Produkt");
         Page("Ergebnis",1);yield return 0;Ui.AuditPremium();Shot("betrieb-ergebnis");
         Page("Bilanz",2);yield return 0;Ui.AuditPremium();Shot("betrieb-bilanz");
+        // Forecast against the evenings: the day of the harvest closed within its range, lifted by the two sales.
+        Page("Prognose",4);yield return 0;Ui.AuditPremium();Shot("betrieb-prognose");
+        Outlook("nach Ernte und Verkauf");
+        var evenings=V.ForecastChecks();
+        var reaping=evenings.Single(c=>c.Day==harvestDay);
+        Must(evenings.Count==V.F.Day-2&&evenings.All(c=>c.Verdict==0&&c.Paid==c.Planned)&&reaping.Income==own&&reaping.Actual==reaping.Low+own&&
+            reaping.Actual<reaping.High&&evenings.Where(c=>c.Day!=harvestDay).All(c=>c.Actual==c.Low),"Vorhersage und Verlauf bis zur Ernte");
         Open("");yield return 0;
 
         // An investment is no expense. The lamp appears among the assets and leaves the result untouched.
@@ -180,10 +204,65 @@ public partial class Main
         Balanced("nach dem Laden");
         Open("ledger");yield return 0;Hit("Betrieb");yield return 0;
         Must(Ui.EnterpriseView is {Tab:0,Rows:1,Product:"radish"}&&Ui.HasAction("Warum Radieschen"),"Betrieb nach dem Laden öffnen");
+        Page("Prognose",4);yield return 0;Outlook("nach dem Laden");
         Open("");yield return 0;
+        GD.Print("OK KOSTENRECHNUNG VORSCHAU · Prognoseseite: 3 Beete frühestens an Tag ",sowDay+Valley.Content.Goods["radish"].Days," mit ",Euro.Show(ahead.Harvest)," Marktwert bei ",Euro.Show(ahead.HarvestCost),
+            " Herstellkosten · ",evenings.Count," Abende gegen ihre Vorhersage, alle im Rahmen · Erntetag ",Euro.Show(reaping.Actual)," in der Spanne ",Euro.Show(reaping.Low)," bis ",Euro.Show(reaping.High),
+            " · sieben Tage, alle Sätze und der Vergleich im Fenster · gespeichert und geladen");
         GD.Print("OK KOSTENRECHNUNG SPIEL · Einkauf ",Euro.Show(bought)," als Vorrat · 3 Beete mit ",Euro.Show(growing)," Herstellkosten · eigene Verkäufe ",Euro.Show(byHand.Margin,true),
             " · eine Nacht im Lager · Miras Schicht ",Euro.Show(Valley.ShiftCost)," macht ihr Radieschen zu ",Euro.Show(today.Margin,true)," · Ergebnis ",Euro.Show(week.Result,true),
             " · Leuchte ",Euro.Show(lamp)," als Anlage · Bilanz ohne Differenz an ",V.F.Day," Tagen · gespeichert und geladen");
+
+        // Ernteversicherung. The farm search leads to the policy in the till. Two insured beds, radish and a
+        // dense carrot, go without water in dry days; the harvest shows the claims, listed after loading.
+        phase="Betrieb Versicherung";
+        for(int i=0;i<8&&V.DryStage>0;i++){Drain();V.F.Forecast="rain";var wet=V.Finish();Must(wet.Ok,wet.Message);ObserveHof();}
+        Open("find");yield return 0;
+        var search=Ui.Widget<LineEdit>("global");
+        search.GrabFocus();search.Text="Ernteversicherung";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;
+        Must(Ui.HasAction("Treffer Versicherungspolice"),"Hofsuche findet die Police unter Ernteversicherung");
+        Hit("Treffer Versicherungspolice");yield return 0;
+        Must(Panel=="ledger"&&Ui.CoverView is {Open:true,Claims:0}&&Ui.HasAction("Police abschließen")&&!V.Insured&&V.CoverBlock()==null,"Hofsuche führt zur Ernteversicherung");
+        Ui.AuditPremium();Shot("kasse-versicherung-leer");
+        Hit("Police abschließen");yield return 0;
+        Must(V.Cover is {Running:true} policy&&policy.Since==V.F.Day&&Ui.HasAction("Police beenden")&&!Ui.HasAction("Police abschließen"),"Police über die Hofkasse abgeschlossen");
+        Open("");yield return 0;
+        Must(Act(V.SetDryRule(3)),"Trockenperioden stark");
+        for(int i=0;i<10&&V.DryStage==0;i++){Drain();V.F.Forecast="sun";var dry=V.Finish();Must(dry.Ok,dry.Message);ObserveHof();}
+        Must(V.DryStage>0,"trockene Tage");
+        Must(Act(V.Order("sow",beds[0],"radish")),"Saat versichert");Drain();
+        Must(Act(V.Order("sow",beds[1],"carrot",1)),"dichte Saat versichert");Drain();
+        decimal premium=V.CoverTonight,charged=0;
+        Must(V.CoveredBeds==2&&premium>0&&V.Forecast(1).Days[0].Cover==premium,"Beitrag für zwei Beete angekündigt");
+        for(int i=0;i<2;i++){
+            decimal due=V.CoverTonight;
+            Drain();V.F.Forecast="sun";var dry=V.Finish();Must(dry.Ok,dry.Message);ObserveHof();
+            Must(V.F.Reports[^1].Log.Expense.GetValueOrDefault(CropCover.Premium)==due,"Beitrag der Nacht gebucht");
+            charged+=due;
+        }
+        for(int i=0;i<8&&!beds.Take(2).All(p=>V.F.Find(V.At(p)!.Id)!.Ready);i++){
+            foreach(var p in beds.Take(2))if(V.F.Find(V.At(p)!.Id) is {Ready:false} bed&&!V.Game.Wet(bed)){Must(Act(V.Order("water",p)),"Gießen");Drain();}
+            Drain();var night=V.Finish();Must(night.Ok,night.Message);ObserveHof();
+            charged+=V.F.Reports[^1].Log.Expense.GetValueOrDefault(CropCover.Premium);
+        }
+        decimal refund=beds.Take(2).Sum(p=>V.ClaimFor(V.F.Find(V.At(p)!.Id)!)?.Paid??0);
+        foreach(var p in beds.Take(2)){Must(Act(V.Order("harvest",p)),"Ernte");Drain();}
+        Must(V.Cover is {Cases:>=1} cover&&cover.Claims==refund&&refund>0&&cover.Premiums==charged,"Schadensfälle erstattet");
+        int cases=V.Cover!.Cases;
+        Balanced("mit Ernteversicherung");
+        Open("ledger");yield return 0;Hit("Hofkasse");yield return 0;Hit("Versicherung");yield return 0;
+        Must(Ui.CoverView.Open&&Ui.CoverView.Claims==cases,"Schadensbelege in der Hofkasse");
+        Ui.AuditPremium();Shot("kasse-versicherung");
+        Open("");yield return 0;
+        string insured=Statements();
+        Slot=3;Must(Save(false),"Speichern mit Police");
+        var held=V;Load(3);yield return 0;ObserveHof();
+        Must(V!=held&&!Store.Recovered&&Statements()==insured&&ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(held))&&V.Cover is {Running:true} reloaded&&reloaded.Cases==cases,"Police nach dem Laden");
+        Open("ledger");yield return 0;Hit("Hofkasse");yield return 0;Hit("Versicherung");yield return 0;
+        Must(Ui.CoverView.Open&&Ui.CoverView.Claims==cases,"Hofkasse nach dem Laden");
+        Open("");yield return 0;
+        GD.Print("OK ERNTEVERSICHERUNG KASSE · Hofsuche führt zur Police · Abschluss in der Hofkasse · ",Euro.Show(premium)," Beitrag je Nacht für 2 Beete wie angekündigt · ",
+            Euro.Show(charged)," Beiträge, ",Euro.Show(refund)," erstattet für ",cases==1?"einen Schadensfall":cases+" Schadensfälle"," · Belege in der Hofkasse · gespeichert und geladen");
 
         // The show garden predates the books. It receives an opening balance and keeps its accounts in play.
         phase="Betrieb Altstand";
@@ -213,6 +292,9 @@ public partial class Main
         Must(V.F.Day==start+3&&run.Depreciation>0&&later.Assets<first.Assets+run.Invested&&later.Earned==run.Result&&later.Equity==first.Opening+run.Result,"Abschreibung und Ergebnis im laufenden Schaugarten");
         Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Ui.AuditPremium();
         Page("Ergebnis",1);yield return 0;Ui.AuditPremium();Shot("betrieb-schaugarten-ergebnis");
+        Page("Prognose",4);yield return 0;Ui.AuditPremium();Shot("betrieb-schaugarten-prognose");
+        Outlook("im Schaugarten");
+        Must(V.ForecastChecks().Count==2&&V.ForecastHistory.Count==3&&V.ForecastChecks().All(c=>c.Paid==c.Planned),"Schaugarten vergleicht zwei Abende");
         Open("");yield return 0;
         string kept2=Statements();
         Slot=2;Must(Save(false),"Schaugarten speichern");

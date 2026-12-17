@@ -46,6 +46,12 @@ public partial class Hud
             or "Bewässerung planen" or "Hühner versorgen" or "Einkochen" or "Vorräte ansehen" or "Saatgut auswählen" or "Arbeitsplan öffnen" or WellLink or CrossLink))
             Refuse(name,"enthält unbekannte Schaltflächen");
     }
+    // The inspector button of a handgriff. A tool of the same name, such as "Ernten", keeps its own role.
+    internal bool? DeedReady(string control){
+        for(int i=faces.Count-1;i>=0;i--)
+            if(faces[i].Id==control&&faces[i].Role!=FaceRole.Tool)return (faces[i].Mode&(FaceMode.Disabled|FaceMode.Locked))==0;
+        return null;
+    }
     internal void AuditPerson(string name,params string[] controls){
         AuditFrame(name);
         var inside=MenuParts.ToList();
@@ -384,5 +390,171 @@ public partial class Main
         Desk=desk;
         GD.Print($"OK OBJEKTFENSTER · Brunnen führt zur Wasserlieferung · Erbsenbeet führt am Blühtag zur Kreuzung in der Saatgutbank, mit dem Beet als Mutter · ",
             $"{offered} Zustände mit und {withheld} ohne Zeile (vor der Blüte, reif, bestäubt), in Details und Menü gleich · Speichern und Laden am Blühtag und nach der Bestäubung");
+
+        // Employees on duty are figures of the farm like everyone else. The body opens their card, the card
+        // leads to the camera, the close-up and the staff window, and the end of the shift closes it again.
+        phase="Angestellte";
+        var team=Valley.Create(263);team.F.Money=600;
+        LoadWorld(team);Open("");yield return 0;
+        foreach(var c in new Cell[]{new(0,0),new(2,0),new(4,0),new(6,0)}){Work(V.Order("hoe",c));Work(V.Order("sow",c,"radish",0));}
+        Must(V.F.Minutes<480,"Vier Beete vor acht Uhr");
+        Must(V.Engage("tomke",Contract.Aushilfe).Ok&&V.BookShift("tomke",V.F.Day,480,120).Ok,"Aushilfe mit Schicht");
+        var hand=V.Employee("tomke")!;
+        for(int i=0;i<9000&&!(hand.OnDuty&&hand.Body.Next==null&&hand.Body.Work>0);i++)V.Advance(.1);
+        Must(hand.OnDuty&&hand.Body.Jobs.Count>0&&hand.Body.Next==null,"Aushilfe arbeitet am Beet");
+        IEnumerable<int> Frame(){
+            World.Follow=false;World.Focus(WorldView.Locate(hand.Body),9);World.Pitch=.62f;World.Yaw=0;World.Camera(V,0,true);
+            yield return 0;yield return 0;
+        }
+        // The middle of the body, where the pick runs along the figure from hip to head.
+        Vector2 Torso(Person f)=>World.Eye.UnprojectPosition(f.GlobalPosition+Vector3.Up*((.45f+f.HeadHeight+.14f)/2));
+        foreach(var f in Frame())yield return f;
+        var figure=World.CrewFigure("tomke")!;
+        Must(figure.Visible,"Figur der Aushilfe sichtbar");
+        var torso=Torso(figure);
+        var soles=World.Eye.UnprojectPosition(figure.GlobalPosition+Vector3.Up*.04f);
+        Must(World.PickPerson(V,torso)==hand.Body&&World.PickPerson(V,soles)!=hand.Body,"Körper wählt die Aushilfe, Füße den Boden");
+        Mouse(torso,MouseButton.Right);yield return 0;
+        Must(Panel=="context"&&Met==hand.Body&&Target==null,"Rechtsklick auf die Aushilfe");
+        Must(Ui.HasAction("Person Stopp"),"Laufende Aufträge lassen sich stoppen");
+        Ui.AuditPerson("Aushilfe","Person folgen","Person nah","Person Personal","Person Aufgaben","Person Stopp");
+        Shot("welt-personal");
+        Hit("Person folgen");yield return 0;yield return 0;
+        Must(Panel==""&&World.Follow&&World.Tracking(hand.Body),"Folgen");
+        Must(new Vector2(World.Target.X-(float)hand.Body.X,World.Target.Z-(float)hand.Body.Z).Length()<.05f,"Kamera bei der Aushilfe");
+        Mouse(Torso(figure));yield return 0;
+        Must(Panel=="context"&&Met==hand.Body,"Linksklick auf die Aushilfe");
+        Hit("Person nah");yield return 0;yield return 0;
+        Must(World.InCloseUp&&World.Tracking(hand.Body),"Nahansicht der Aushilfe");
+        foreach(var f in Frame())yield return f;
+        foreach(var (control,tab) in new[]{("Person Personal",0),("Person Aufgaben",1)}){
+            Mouse(Torso(figure));yield return 0;
+            Must(Met==hand.Body,"Karte für "+control);
+            Hit(control);yield return 0;
+            Must(Panel=="staff"&&Ui.StaffView.Tab==tab&&Ui.StaffView.Person=="tomke",control+" öffnet das Personal");
+            Open("");yield return 0;
+        }
+        Mouse(Torso(figure));yield return 0;
+        int held=hand.Body.Jobs.Count(j=>Valley.StaffTools.Contains(j.Tool));
+        Hit("Person Stopp");yield return 0;
+        Must(Panel==""&&!hand.Auto&&!hand.Body.Jobs.Any(j=>Valley.StaffTools.Contains(j.Tool))&&V.Message.Contains("gestoppt"),$"{held} Aufträge gestoppt");
+        // After loading, the figure is built again and answers the same way.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;
+        hand=V.Employee("tomke")!;
+        foreach(var f in Frame())yield return f;
+        figure=World.CrewFigure("tomke")!;
+        Mouse(Torso(figure),MouseButton.Right);yield return 0;
+        Must(Panel=="context"&&Met==hand.Body&&!Ui.HasAction("Person Stopp"),"Karte nach dem Laden ohne Aufträge");
+        Ui.AuditPerson("Aushilfe nach dem Laden","Person folgen","Person nah","Person Personal","Person Aufgaben");
+        // An own order changes hands from the card, by the same rule as in the staff window.
+        Paused=true;
+        var dry=V.OpenStaffTasks().First(t=>t.Tool=="water"&&t.Holder=="");
+        Must(V.Order("water",V.By(dry.Site)!.At).Ok,"Eigener Gießauftrag");
+        yield return 0;
+        Must(Met==hand.Body&&Ui.HasAction("Person übergeben"),"Karte bietet den eigenen Auftrag an");
+        Ui.AuditPerson("Aushilfe mit eigenem Auftrag im Plan","Person folgen","Person nah","Person Personal","Person Aufgaben","Person übergeben");
+        Hit("Person übergeben");yield return 0;
+        Must(Met==hand.Body&&hand.Body.Jobs.Any(j=>j.Tool=="water"&&j.Id==dry.Site)&&!V.Player.Jobs.Any(j=>j.Id==dry.Site)&&V.Message.Contains("übergeben"),"Auftrag an die Aushilfe übergeben · "+V.Message);
+        Must(Ui.HasAction("Person Stopp")&&!Ui.HasAction("Person übergeben"),"Karte zeigt den übernommenen Auftrag");
+        Ui.AuditPerson("Aushilfe mit übergebenem Auftrag","Person folgen","Person nah","Person Personal","Person Aufgaben","Person Stopp");
+        // The order waits at its bed on the plate of the employee, and the badge leads to her tasks.
+        Open("");
+        World.Focus(WorldView.Locate(V.By(dry.Site)!),12);World.Camera(V,0,true);yield return 0;yield return 0;
+        string badge="Plan tomke 1";
+        Must(Ui.HasAction(badge)&&Ui.TipFor(badge).StartsWith(hand.Name+"   ·   1. ")&&!Ui.HasAction("Plan 1"),"Marke der Aushilfe am Beet · "+Ui.TipFor(badge));
+        var above=World.Eye.UnprojectPosition(World.OnGround(WorldView.Locate(V.By(dry.Site)!)+Vector3.Up*1.25f));
+        Must(Ui.Spot(badge) is {} mark&&mark.DistanceTo(above)<2,"Marke der Aushilfe über dem Beet");
+        Hit(badge);yield return 0;
+        Must(Panel=="staff"&&Ui.StaffView.Tab==1&&Ui.StaffView.Person=="tomke","Marke öffnet die Aufgaben der Aushilfe");
+        Open("");yield return 0;
+        foreach(var f in Frame())yield return f;
+        Mouse(Torso(figure),MouseButton.Right);yield return 0;
+        Must(Panel=="context"&&Met==hand.Body,"Karte nach der Marke");
+        Paused=false;
+        Hit("Person folgen");yield return 0;
+        Meet(hand.Body,size*.5f);yield return 0;
+        Must(Met==hand.Body&&World.Tracking(hand.Body),"Karte und Kamera bis zum Schichtende");
+        for(int i=0;i<9000&&hand.OnDuty;i++)V.Advance(.1);
+        yield return 0;yield return 0;
+        Must(!hand.OnDuty&&Panel==""&&!World.Follow&&!World.CrewShown("tomke"),"Schichtende schließt die Karte und löst die Kamera");
+        Open("");yield return 0;
+        GD.Print("OK ANGESTELLTE · Körper der Aushilfe per Rechts- und Linksklick, Füße bleiben Boden · Karte mit Auftrag, Schicht, Motivation und Zufriedenheit · ",
+            $"Folgen, Nahansicht, Personal, Aufgaben und {held} {(held==1?"Auftrag":"Aufträge")} gestoppt · nach dem Laden wieder anklickbar, eigener Gießauftrag aus der Karte übergeben und mit ihrer Marke am Beet · Schichtende schließt die Karte und löst die Kamera");
+
+        // Planned work at its place: a numbered badge at every object of the own plan, the order at hand first.
+        phase="Geplante Arbeiten";
+        var plan=Valley.Create(263);plan.F.Money=600;
+        LoadWorld(plan);Open("");yield return 0;
+        Cell sowA=new(0,0),sowB=new(3,0),fresh=new(6,0);
+        Work(V.Order("hoe",sowA));Work(V.Order("hoe",sowB));Work(V.Order("sow",sowA,"radish"));Work(V.Buy("compost"));
+        World.Follow=false;World.Focus(new(3,0,1),16);World.Pitch=.9f;World.Yaw=0;World.Camera(V,0,true);
+        yield return 0;yield return 0;
+        Must(!Ui.HasAction("Plan 1"),"Ohne Plan keine Marke");
+        int bedA=V.At(sowA)!.Id;
+        foreach(var (tool,cell,key) in new[]{("water",sowA,""),("hoe",fresh,""),("sow",sowB,"radish"),("feed",sowA,"")}){
+            var order=V.Order(tool,cell,key);Must(order.Ok,"Geplant "+tool+" · "+order.Message);
+        }
+        yield return 0;yield return 0;
+        var queue=V.Player.Jobs.ToList();
+        int places=queue.Select(j=>j.Id!=0&&V.By(j.Id)!=null?"s"+j.Id:j.Tool=="hoe"?"h"+j.Goal:null).Where(k=>k!=null).Distinct().Count();
+        int badges=Enumerable.Range(1,queue.Count).Count(n=>Ui.HasAction("Plan "+n));
+        int shared=queue.FindIndex(j=>j.Id==bedA)+1;
+        Must(places>=3&&badges==places,$"Eine Marke je Ort · {badges} Marken an {places} Orten für {queue.Count} Aufträge");
+        Must(Ui.TipFor("Plan 1").StartsWith("1. ")&&Ui.TipFor("Plan "+shared).Contains(shared+". Gießen")&&Ui.TipFor("Plan "+shared).Contains(". Düngen"),
+            "Gießen und Düngen am selben Beet in einer Marke · "+Ui.TipFor("Plan "+shared));
+        var over=World.Eye.UnprojectPosition(World.OnGround(WorldView.Locate(V.By(bedA)!)+Vector3.Up*1.25f));
+        Must(Ui.Spot("Plan "+shared) is {} spot&&spot.DistanceTo(over)<2,"Marke über dem Beet");
+        Shot("welt-plan");
+        SwitchTool("weed");yield return 0;yield return 0;
+        Must(!Ui.HasAction("Plan 1"),"Mit Werkzeug bleibt die Marke Beschriftung");
+        SwitchTool("look");yield return 0;yield return 0;
+        Hit("Plan 2");yield return 0;
+        Must(Panel=="jobs","Marke öffnet den Arbeitsplan");
+        Open("");yield return 0;
+        Drain();yield return 0;yield return 0;
+        Must(V.Player.Jobs.Count==0&&!Ui.HasAction("Plan 1")&&V.F.Find(bedA)!.Crop=="radish","Nach der Arbeit keine Marke");
+        Open("");yield return 0;
+        GD.Print($"OK GEPLANTE ARBEITEN · {queue.Count} Aufträge an {places} Orten als nummerierte Marken, Gießen und Düngen am selben Beet teilen eine Marke · ",
+            "Marke über dem Beet, mit Werkzeug Beschriftung, Klick öffnet den Arbeitsplan · nach der Arbeit verschwunden");
+
+        // The inspector runs the handgriffe of the menu: same entry, availability, reason and forecast.
+        phase="Inspektor";
+        LoadWorld(Example());Open("");yield return 0;
+        Paused=true;
+        string Control(WorldAction a)=>a.Key switch{"pick"=>"Pflücken","valve"=>"Regenzulauf","switch"=>"Leuchtenschalter",_=>a.Label};
+        string[] Offered(Site b)=>b.Kind switch{
+            "bed"=>V.F.Find(b.Id) is {Crop.Length:>0} t?t.Ready?["harvest"]:t.Weed?["weed"]:[]:[],
+            "apple"=>["roots","pick"],"well"=>["fill"],"pump"=>["store","valve"],"lamp"=>["switch"],_=>[]};
+        var kinds=new List<string>();
+        int deeds=0,barred=0;
+        (int site,string control)? ready=null;
+        foreach(var b in V.S.Sites.Where(s=>s.Owner==0&&Offered(s).Length>0).GroupBy(s=>(s.Kind,Offered(s)[0])).Select(g=>g.First()).ToList()){
+            Inspect(b.Id,false);yield return 0;
+            Must(Panel=="info"&&Target?.Id==b.Id,"Inspektor für "+b.Kind);
+            var entries=V.ActionsAt(b.Id,Crop,Density);
+            foreach(var key in Offered(b)){
+                var act=entries.Single(a=>a.Key==key);
+                string control=Control(act);
+                Must(Ui.DeedReady(control)==act.Ready,$"{b.Kind} · {control} wie im Menü {(act.Ready?"frei":"gesperrt")}");
+                Must(Ui.BriefOf(control) is {} told&&(act.Ready?told.Effect==(act.Effect==""?null:act.Effect)&&told.Block==null&&told.Cost!=null:told.Block==act.Reason),
+                    $"{b.Kind} · {control} · Wirkung oder Sperrgrund wie im Menü");
+                deeds++;
+                if(!act.Ready)barred++;
+                else if(key!="switch"&&key!="valve")ready??=(b.Id,control);
+            }
+            string kind=b.Kind switch{"bed"=>"Beet","apple"=>"Apfelbaum","well"=>"Brunnen","pump"=>"Regenstation","lamp"=>"Leuchte",_=>b.Kind};
+            if(!kinds.Contains(kind))kinds.Add(kind);
+            Open("");yield return 0;
+        }
+        Must(kinds.Count>=4&&deeds>=6&&barred>=1&&ready!=null,$"Zu wenig geprüft · {deeds} Handgriffe, {barred} gesperrt, {string.Join(", ",kinds)}");
+        // A click in the inspector plans the order of the menu row.
+        Inspect(ready!.Value.site,false);yield return 0;
+        int planned=V.Player.Jobs.Count;
+        Hit(ready.Value.control);yield return 0;
+        Must(Panel=="info"&&V.Player.Jobs.Count==planned+1&&V.Player.Jobs[^1].Id==ready.Value.site,"Auftrag aus dem Inspektor · "+V.Message);
+        Paused=false;
+        Open("");yield return 0;
+        GD.Print($"OK INSPEKTOR · {deeds} Handgriffe an {kinds.Count} Objektarten ({string.Join(", ",kinds)}) aus dem Katalog des Rechtsklickmenüs · ",
+            $"{barred} gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · {ready.Value.control} aus dem Inspektor geplant");
     }
 }

@@ -193,7 +193,7 @@ public sealed partial class Valley
         var f=s.Farm;
         if(b.Since<1||b.Since>f.Day||b.Closed<b.Since-1||b.Closed>=f.Day||!SoundTotal(b.Opening)||!SoundTotal(b.Earned)||
            b.Inputs==null||b.Inputs.Count>256||b.Assets==null||b.Assets.Count>8192||b.Days==null||b.Days.Count>BookDays+2||
-           b.Notes==null||b.Notes.Count>NoteLimit||!SoundLines(b.Totals)||!SoundPools(b.Centres,f.Next)||!SoundPools(b.Lots,f.Next))return false;
+           b.Notes==null||b.Notes.Count>NoteLimit||!SoundLines(b.Totals)||!SoundPools(b.Centres,f.Next)||!SoundPools(b.Lots,f.Next)||!SoundForecasts(b,f.Day))return false;
         foreach(var (key,value) in b.Inputs)
             if(!(Content.Crop(key)||f.Items.ContainsKey(key)||Library.Packaging.ContainsKey(key))||!SoundAmount(value))return false;
         foreach(var a in b.Assets)
