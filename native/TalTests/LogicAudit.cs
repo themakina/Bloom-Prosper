@@ -560,6 +560,286 @@ static class LogicAudit
         return [];
     }
 
+    // Scenario 9 and 12 of the audit: the same farm and village with the AI switched off, switched on with a model
+    // that fails on every request, and switched on with a model that always picks the last offered option.
+    // The core stays authoritative: weather and the cash chain hold in every run, every save loads, the model
+    // can only choose among the options of the core, and a failing model leaves the native decision in place.
+    sealed class Outage : ILocalInference
+    {
+        public int Calls;
+        public Task<string> Complete(ModelQuery q, CancellationToken token) { Calls++; throw new HttpRequestException("Modell nicht erreichbar"); }
+    }
+    sealed class Contrary : ILocalInference
+    {
+        public int Calls;
+        public Task<string> Complete(ModelQuery q, CancellationToken token)
+        {
+            Calls++;
+            return Task.FromResult(JsonSerializer.Serialize(new { choice = q.Ids.Last(), tone = "direct" }));
+        }
+    }
+    internal static (List<string> Notes, string Summary) Minds(int days = 8, uint seed = 263)
+    {
+        var notes = new List<string>();
+        var device = new ModelEndpoint(true);
+        var load = new MachineLoad(.11, 4096, 512, .1);
+        string[] weather = new string[3];
+        int asked = 0, changed = 0, kept = 0, fallback = 0, sold = 0, saves = 0;
+        for (int mode = 0; mode < 3; mode++)
+        {
+            var run = new Trial(seed, 0) { Day = 1 };
+            var v = run.V;
+            v.F.Money = 200;
+            run.Opening = v.F.Money;
+            if (!v.Build("stand", new(0, 5)).Ok) { notes.Add("P2 Szenario KI · Hofstand nicht gebaut"); return (notes, ""); }
+            int stand = v.S.Sites.Single(x => x.Kind == "stand").Id;
+            if (mode > 0) foreach (string module in new[] { "economy", "world", "dynamics" }) v.ConfigureMind(module, new(Assistance.Autonomous));
+            ILocalInference model = mode == 1 ? new Outage() : new Contrary();
+            var service = new MindService(model);
+            var sky = new List<string>();
+            for (int day = 0; day < days; day++)
+            {
+                run.Last = $"Tageswechsel {(mode == 0 ? "KI aus" : mode == 1 ? "Modellausfall" : "Modell")}";
+                if (!v.Finish().Ok) { notes.Add($"P0 Szenario KI · Tageswechsel blockiert · Modus {mode} · Tag {v.F.Day}"); break; }
+                Books(run);
+                sky.Add(v.F.Weather);
+                while (mode > 0 && v.Brain.NextDaily() is { } t)
+                {
+                    string native = t.Selected;
+                    var options = t.State.Options.Select(o => o.Id).ToHashSet();
+                    MindAnswer answer;
+                    try { answer = v.Brain.AskLocal(t, device, load, service: service).GetAwaiter().GetResult(); }
+                    catch (Exception e) { notes.Add($"P0 Szenario KI · Anfrage wirft {e.GetType().Name} · {t.Spec.Id}"); break; }
+                    var status = v.Brain.Revise(t, answer);
+                    asked++;
+                    if (!status.Ok) notes.Add($"P1 Szenario KI · Revision abgelehnt · {t.Spec.Id} · {status.Message}");
+                    if (!answer.FromModel) { fallback++; if (t.Selected != native) notes.Add($"P1 Szenario KI · Ausfall ändert die Kernentscheidung · {t.Spec.Id} · {native} → {t.Selected}"); }
+                    else if (!options.Contains(t.Selected)) notes.Add($"P0 Szenario KI · Modell wählt außerhalb der Optionen · {t.Spec.Id} · {t.Selected}");
+                    else if (t.Selected == native) kept++; else changed++;
+                    if (mode == 1 && answer.FromModel) notes.Add($"P1 Szenario KI · Antwort trotz Ausfall · {t.Spec.Id}");
+                }
+                if (v.DemandToday is { } focus)
+                {
+                    WorldDecisionTests.Stock(v, focus.Item, 1);
+                    if (v.Bids(stand, focus.Item, 1, 1, 0).FirstOrDefault(b => b.Accepts) is { } bid && v.PersonalOffer(stand, focus.Item, 1, 1, false, bid.Limit, bid.Person) is { } offer)
+                    {
+                        decimal cash = v.F.Money;
+                        run.Last = "Verkauf zur Tagesnachfrage";
+                        if (!v.Ship(offer).Ok) notes.Add($"P1 Szenario KI · Verkauf zur Tagesnachfrage abgelehnt · Tag {v.F.Day}");
+                        for (int i = 0; i < 16000 && (v.Busy || v.Player.Next != null); i++) v.Advance(.05);
+                        if (v.F.Money != cash + bid.Limit) notes.Add($"P1 Szenario KI · Erlös weicht vom Gebot ab · {cash} + {bid.Limit} ≠ {v.F.Money}");
+                        sold++;
+                    }
+                }
+                Persist(run, day % 3 == 2);
+                saves++;
+                v = run.V;
+            }
+            notes.AddRange(run.Findings);
+            weather[mode] = string.Join(",", sky);
+            if (mode == 1 && model is Outage o && o.Calls == 0 && asked > 0) notes.Add("P2 Szenario KI · Ausfallmodell nie gefragt");
+        }
+        if (weather[0] != weather[1] || weather[1] != weather[2]) notes.Add($"P1 Szenario KI · Wetter hängt von der KI ab · {weather[0]} | {weather[1]} | {weather[2]}");
+        if (changed == 0) notes.Add("P2 Szenario KI · Modell hat keine Entscheidung geändert, der Modellweg ist unbelegt");
+        return (notes, $"KI aus, Modellausfall und Modell je {days} Tage · {asked} Rückfragen, {changed} geändert, {kept} bestätigt, {fallback} nach Kernregel · {sold} Verkäufe · {saves} Speicherstände · gleiches Wetter");
+    }
+
+    // Save, load and play on with the loaded copy, as a player does after a restart.
+    static Valley Reload(Trial run)
+    {
+        run.V.FlushNotes();
+        run.V = ValleyStore.Decode(ValleyStore.Encode(run.V));
+        return run.V;
+    }
+    static void Drain(Valley v)
+    {
+        for (int i = 0; i < 40000 && (v.Busy || v.Player.Next != null); i++) v.Advance(.05);
+    }
+
+    // Scenario 8 of the audit: the building supplier runs short in summer while a drought holds the valley.
+    // Water deliveries, a pre-order across the shortage, the refill of a rack and the books have to hold
+    // together. Every morning is saved and loaded, every third one is also played on in both copies.
+    internal static (List<string> Notes, string Summary) Shortfall(uint seed = 263)
+    {
+        var notes = new List<string>();
+        var run = new Trial(seed, 0) { Day = 1 };
+        var v = run.V;
+        v.F.Options.Length = 28;
+        v.F.Money = 3000;
+        run.Opening = v.F.Money;
+        v.SetDryRule(3);
+        var gap = v.ShortageOfSeason(1);
+        if (gap is not { Supplier.Key: "bau" } || gap.Until - gap.From + 1 != Valley.ShortageDays(28))
+            return ([$"P2 Szenario Lieferengpass · Vorbedingung fehlt · {gap}"], "");
+        string part = Valley.RangeGoods.Values.First(p => Valley.SupplierOf(p.Key) == gap.Supplier && Valley.PreorderLimit(p) > p.Shelf).Key;
+        int units = Valley.RangeGoods[part].Shelf + 1, full = -1, orders = 0, litres = 0, stage = 0;
+        decimal price = 0;
+        bool paid = false;
+        void Fetch()
+        {
+            run.Last = "Abholung";
+            if (!v.CollectGoods().Ok) { notes.Add($"P1 Szenario Lieferengpass · Abholung abgelehnt · Tag {v.F.Day}"); return; }
+            Drain(v);
+            if (v.PendingPurchase != null) notes.Add($"P1 Szenario Lieferengpass · Abholung bleibt offen · Tag {v.F.Day}");
+        }
+        while (v.F.Day <= gap.Until + 1)
+        {
+            int day = v.F.Day;
+            bool scarce = day >= gap.From && day <= gap.Until;
+            if (scarce && v.Deliveries.Contains(gap.Supplier)) notes.Add($"P1 Szenario Lieferengpass · {gap.Supplier.Name} liefert im Engpass · Tag {day}");
+            stage = Math.Max(stage, v.DryStage);
+            // The well is short: the missing water is delivered once and booked once.
+            if (v.WaterOffer(1) is { Reason: "", Room: > 0 } room)
+            {
+                var offer = v.WaterOffer(room.Room);
+                decimal cash = v.F.Money, well = v.S.Water.Well;
+                run.Last = "Wasserlieferung";
+                if (!v.ConfirmWaterDelivery(offer).Ok) notes.Add($"P1 Szenario Lieferengpass · Wasserlieferung abgelehnt · Tag {day} · {offer.Reason}");
+                else
+                {
+                    orders++; litres += offer.Litres;
+                    if (v.F.Money != cash - offer.Cost || v.S.Water.Well != well + offer.Litres)
+                        notes.Add($"P0 Szenario Lieferengpass · Wasserlieferung bucht {cash - v.F.Money} € und {v.S.Water.Well - well} l statt {offer.Cost} € und {offer.Litres} l");
+                    if (v.OrderWater(1).Ok) notes.Add($"P1 Szenario Lieferengpass · Wasser am selben Tag doppelt geliefert · Tag {day}");
+                }
+            }
+            if (day == gap.From - 1)
+            {
+                // The last lamp before the shortage: the rack is refilled on the morning after it.
+                full = v.OnShelf("lamp");
+                run.Last = "Einkauf vor dem Engpass";
+                if (!v.Checkout(v.QuoteBasket([new("lamp", 1)])).Ok) notes.Add($"P1 Szenario Lieferengpass · Einkauf vor dem Engpass abgelehnt · Tag {day}");
+                else Fetch();
+                if (v.Outlook("lamp").Next != gap.Until + 1) notes.Add($"P1 Szenario Lieferengpass · Nachschub Tag {v.Outlook("lamp").Next} statt {gap.Until + 1}");
+            }
+            if (day == gap.From)
+            {
+                var terms = v.QuotePreorder(part, units);
+                if (terms.Block != "" || terms.Day != gap.Until + 1 || terms.Day > day + Valley.MaxPreorderWait)
+                    notes.Add($"P1 Szenario Lieferengpass · Vorbestellung im Engpass · „{terms.Block}“ · Tag {terms.Day} statt {gap.Until + 1}");
+                else
+                {
+                    decimal cash = v.F.Money;
+                    run.Last = "Vorbestellung im Engpass";
+                    if (!v.PlacePreorder(terms).Ok || v.F.Money != cash) notes.Add($"P1 Szenario Lieferengpass · Vorbestellung nicht angenommen oder sofort bezahlt · Tag {day}");
+                    price = terms.Price;
+                }
+            }
+            if (scarce && day > gap.From && (v.PreorderOf(part) is not { Ready: false } waiting || waiting.Due != gap.Until + 1))
+                notes.Add($"P1 Szenario Lieferengpass · Vorbestellung wartet nicht auf den Morgen nach dem Engpass · Tag {day}");
+            if (day == gap.Until + 1)
+            {
+                if (!v.Deliveries.Contains(gap.Supplier) || v.PreorderOf(part) is not { Ready: true })
+                    notes.Add($"P1 Szenario Lieferengpass · Morgen nach dem Engpass ohne Lieferung · Wetter {v.F.Weather}");
+                if (v.OnShelf("lamp") != full || v.OnOrder("lamp") != 0)
+                    notes.Add($"P1 Szenario Lieferengpass · Lampenregal {v.OnShelf("lamp")} von {full}, {v.OnOrder("lamp")} unterwegs");
+                var bill = v.QuoteReady();
+                decimal cash = v.F.Money;
+                run.Last = "Vorbestellung bezahlen";
+                if (bill.Block != "" || !v.PayPreorders(bill).Ok) notes.Add($"P1 Szenario Lieferengpass · Vorbestellung nicht bezahlbar · „{bill.Block}“");
+                else
+                {
+                    paid = true;
+                    if (cash - v.F.Money != price || bill.Cost != price) notes.Add($"P0 Szenario Lieferengpass · Vorbestellung kostet {cash - v.F.Money} € statt {price} €");
+                    if (v.PayPreorders(bill).Ok) notes.Add("P0 Szenario Lieferengpass · Vorbestellung doppelt bezahlt");
+                    Fetch();
+                }
+            }
+            Books(run);
+            Persist(run, day % 3 == 0);
+            v = Reload(run);
+            if (day == gap.Until + 1) break;
+            run.Last = "Tageswechsel";
+            v.F.Forecast = "sun";
+            if (!v.Finish().Ok) { notes.Add($"P0 Szenario Lieferengpass · Tageswechsel blockiert · Tag {day}"); break; }
+        }
+        Books(run);
+        notes.AddRange(run.Findings);
+        if (stage < 2 || orders == 0 || !paid) notes.Add($"P2 Szenario Lieferengpass · unvollständig · Stufe {stage}, {orders} Wasserlieferungen, bezahlt {paid}");
+        return (notes, $"Engpass {gap.Supplier.Name} Tag {gap.From} bis {gap.Until} bei {Valley.DryStageName(stage)} · {orders} Wasserlieferungen mit {litres} l je einmal gebucht · Vorbestellung zum Morgen danach einmal bezahlt · Regal einmal aufgefüllt · {run.Saves} Speicherstände");
+    }
+
+    // Scenario 10 of the audit: a large farm with three employees, installations and planted beds.
+    // At noon the farm is saved and the copy plays on next to the original mid-shift; every evening the
+    // loaded copy carries on. Nobody does the same job twice, every shift is paid once.
+    internal static (List<string> Notes, string Summary) BigFarm(int days = 6, uint seed = 263)
+    {
+        var notes = new List<string>();
+        var run = new Trial(seed, 0) { Day = 1 };
+        var v = run.V;
+        v.F.Money = 20000;
+        run.Opening = v.F.Money;
+        string[] crops = ["lettuce", "radish", "carrot", "bean", "tomato"];
+        foreach (var crop in crops) v.F.Seeds[crop] = 40;
+        int sown = 0;
+        for (int z = 0; z <= 10 && sown < 8; z += 2)
+            for (int x = -2; x <= 10 && sown < 8; x += 2)
+            {
+                var cell = new Cell(x, z);
+                if (!v.Order("hoe", cell).Ok) continue;
+                Drain(v);
+                if (v.Order("sow", cell, crops[sown % crops.Length]).Ok) { Drain(v); sown++; }
+            }
+        var home = v.Home.Door;
+        var built = new List<string>();
+        foreach (var kind in new[] { "stand", "shed", "pump", "coop", "kitchen", "glass", "pond", "lamp" })
+        {
+            bool done = false;
+            for (int r = 4; r < 18 && !done; r++)
+                foreach (var c in new[] { home.Offset(r, 0), home.Offset(-r, 0), home.Offset(0, r), home.Offset(0, -r), home.Offset(r, r), home.Offset(-r, r), home.Offset(r, -r), home.Offset(-r, -r) })
+                    if (v.Build(kind, c).Ok) { Drain(v); built.Add(kind); done = true; break; }
+        }
+        var crew = new (string Key, Contract Kind)[] { ("tomke", Contract.Teilzeit), ("selma", Contract.Vollzeit), ("enno", Contract.Aushilfe) };
+        foreach (var (key, kind) in crew)
+            if (!v.Engage(key, kind).Ok || !v.SetDuties(key, (1 << Valley.StaffTools.Length) - 1, true).Ok)
+                notes.Add($"P2 Szenario Großhof · {key} nicht eingestellt");
+        if (sown < 4 || built.Count < 5 || notes.Count > 0)
+            return ([.. notes, $"P2 Szenario Großhof · Vorbedingung fehlt · {sown} Beete, {built.Count} Anlagen ({string.Join(", ", built)})"], "");
+        Books(run);
+        int doubled = 0, noon = 0, size = 0;
+        for (int n = 0; n < days; n++)
+        {
+            int day = v.F.Day;
+            run.Last = "Schichtbuchung enno";
+            if (v.Employee("enno") is { } helper && helper.Sick < day && v.BookShift("enno", day, 5 * ((int)Math.Ceiling(v.F.Minutes / 5) + 2), 360) is { Ok: false } refused)
+                notes.Add($"P2 Szenario Großhof · Schicht für enno abgelehnt · Tag {day} · {v.F.Minutes:0} min · {refused.Message}");
+            bool saved = false;
+            for (int i = 0; i < 4000 && v.F.Day == day && v.F.Minutes < 1140; i++)
+            {
+                v.Advance(.5);
+                // The same job must never be worked twice: one target, one tool, one person.
+                var jobs = v.Crew.Select(w => w.Body).Append(v.Player).Append(v.Helper)
+                    .SelectMany(a => a.Jobs.Take(1).Select(j => (a.Name, j.Tool, j.Goal))).ToList();
+                foreach (var g in jobs.GroupBy(j => (j.Tool, j.Goal)).Where(g => g.Count() > 1 && g.Key.Tool is "water" or "roots" or "weed" or "feed" or "harvest" or "pick"))
+                {
+                    doubled++;
+                    run.Note("P1 Doppelte Arbeit", $"{g.Key.Tool} auf {g.Key.Goal} von {string.Join(" und ", g.Select(j => j.Name))}");
+                }
+                if (!saved && v.F.Minutes >= 720)
+                {
+                    saved = true; noon++;
+                    run.Last = "Speichern mitten in der Schicht";
+                    Persist(run, true);
+                }
+                Books(run);
+            }
+            Drain(v);
+            run.Last = "Tageswechsel";
+            if (!v.Finish().Ok) { notes.Add($"P0 Szenario Großhof · Tageswechsel blockiert · Tag {day}"); break; }
+            Books(run);
+            foreach (var g in v.Payroll.Where(p => p.Day == day && p.Kind == "Schicht").GroupBy(p => p.Who).Where(g => g.Count() > 1))
+                notes.Add($"P0 Szenario Großhof · {g.Key} bekommt die Schicht von Tag {day} {g.Count()}-mal bezahlt");
+            v.FlushNotes();
+            size = Math.Max(size, ValleyStore.Encode(v).Length);
+            Persist(run, false);
+            v = Reload(run);
+        }
+        notes.AddRange(run.Findings);
+        var totals = v.StaffTotals;
+        if (totals.Tasks == 0) notes.Add("P2 Szenario Großhof · Angestellte haben nichts erledigt");
+        return (notes, $"Großhof {days} Tage mit {sown} Beeten, {built.Count} Anlagen und 3 Angestellten · {totals.Shifts} Schichten je einmal bezahlt · {totals.Tasks} Aufträge ohne doppelte Arbeit · {noon} Speicherstände im Dienst weitergespielt · bis {size / 1024} KB");
+    }
+
     // The permanent short form for the full core run: three farms (manual start, credit rules, strict nature),
     // one frame-rate comparison and the targeted cases. Fails on every finding of class P0 to P2.
     public static void Check()
@@ -576,9 +856,13 @@ static class LogicAudit
         findings.AddRange(pace);
         findings.AddRange(Cases());
         findings.AddRange(SaltOnce());
+        var (minds, mindSummary) = Minds(8);
+        var (shortfall, shortSummary) = Shortfall();
+        var (farm, farmSummary) = BigFarm(7);
+        findings.AddRange(minds); findings.AddRange(shortfall); findings.AddRange(farm);
         var serious = findings.Where(f => !f.StartsWith("P3")).ToList();
         if (serious.Count > 0) throw new InvalidOperationException("Logikprüfung · " + string.Join(" | ", serious));
-        Console.WriteLine($"OK LOGIKPRÜFUNG · 3 Zufallshöfe · {steps} Schritte · {done} ausgeführt · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {days} Tagesabschlüsse ohne Geld ohne Buchung · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal · {findings.Count} Hinweise P3");
+        Console.WriteLine($"OK LOGIKPRÜFUNG · 3 Zufallshöfe · {steps} Schritte · {done} ausgeführt · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {days} Tagesabschlüsse ohne Geld ohne Buchung · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal · {mindSummary} · {shortSummary} · {farmSummary} · {findings.Count} Hinweise P3");
     }
 
     public static void Frames(uint seed, double horizon)
@@ -603,6 +887,11 @@ static class LogicAudit
         for (uint g = 0; g < Math.Min(games, 4); g++) findings.AddRange(Pace(first + 31 * g + 5));
         findings.AddRange(Cases());
         findings.AddRange(SaltOnce());
+        foreach (var (notes, summary) in new[] { Minds(8), Shortfall(), BigFarm(7) })
+        {
+            findings.AddRange(notes);
+            if (verbose && summary != "") Console.WriteLine("SZENARIO " + summary);
+        }
         foreach (var f in findings) Console.WriteLine("BEFUND " + f);
         if (verbose) foreach (var (k, c) in cover.OrderBy(e => e.Key)) Console.WriteLine($"ABDECKUNG {k} · {c.Ok} ausgeführt · {c.No} abgelehnt" + (c.Ok == 0 && why.TryGetValue(k, out var m) ? $" · zuletzt „{m}“" : ""));
         Console.WriteLine($"Logikprüfung · {games} Zufallshöfe · {games * steps} Schritte · {done} ausgeführt · {refused} abgelehnt · {saves} Speicherstände · {days} Tageswechsel · {findings.Count} Befunde");

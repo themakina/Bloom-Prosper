@@ -6,6 +6,9 @@ if(args is ["--real-model",var realName,var realPort,..var realRest]){RealModelT
 if(args.Contains("--mind")){IntelligenceTests.Run();WorldMindTests.Run();ReasoningTests.Run().GetAwaiter().GetResult();WorldDecisionTests.Run().GetAwaiter().GetResult();return;}
 if(args is ["--logik-bildrate",var paceSeed,var paceSeconds]){LogicAudit.Frames(uint.Parse(paceSeed),double.Parse(paceSeconds,System.Globalization.CultureInfo.InvariantCulture));return;}
 if(args is ["--logik-schichten",..var layerRest]){Console.WriteLine(LogicAudit.StressLayers(layerRest.Length>0?layerRest[0]:"tomato"));return;}
+if(args is ["--logik-ki",..var mindRest]){var (mindNotes,mindSummary)=LogicAudit.Minds(mindRest.Length>0?int.Parse(mindRest[0]):8);foreach(var n in mindNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(mindSummary);return;}
+if(args is ["--logik-engpass"]){var (shortNotes,shortSummary)=LogicAudit.Shortfall();foreach(var n in shortNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(shortSummary);return;}
+if(args is ["--logik-grosshof",..var farmRest]){var (farmNotes,farmSummary)=LogicAudit.BigFarm(farmRest.Length>0?int.Parse(farmRest[0]):6);foreach(var n in farmNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(farmSummary);return;}
 if(args is ["--logik-kurz"]){LogicAudit.Check();return;}
 if(args is ["--logik",..var logikRest]){LogicAudit.Run(logikRest.Length>0?int.Parse(logikRest[0]):6,logikRest.Length>1?int.Parse(logikRest[1]):600,logikRest.Length>2?uint.Parse(logikRest[2]):1);return;}
 if(args.Contains("--habitat")){HabitatTests.Run();return;}
