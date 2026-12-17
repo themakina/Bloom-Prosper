@@ -77,6 +77,7 @@ LOG.update(Schalterspiel='Inspektorordnung-Linux')
 LOG.update(Kettenspiel='Fensterordnung-Linux',Zuchtspiel='Fensterordnung-Linux')
 LOG.update(Kettenkern='Hagelnetz-Linux',Kettenspiel='Hagelnetz-Linux')
 LOG.update(Kettenkern='Hitzewelle-Linux',Kettenspiel='Hitzewelle-Linux')
+LOG.update(Kettenkern='Kuehlstrom-Linux',Kettenspiel='Kuehlstrom-Linux')
 # Calm inspector: the village market, well, coop and kitchen panels changed in the client (Planner.cs).
 LOG.update(Zuchtspiel='Inspektorordnung-Linux')
 PROBE_TYPES.update(Schalterspiel='Spiel')

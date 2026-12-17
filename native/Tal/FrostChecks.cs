@@ -27,9 +27,16 @@ public partial class Main
         Must(V.FrostChain().Links.All(Ui.ChainFits),"Ruhige Kette ungekürzt");
         // Vierte Kette: Hitze. Sie liest nur vorhandene Werte, das Lesen legt kein Hauptbuch an.
         Hit("Kette Hitze");yield return 0;
-        Must(Panel=="ledger"&&Ui.ChainName=="heat"&&Enumerable.Range(1,6).All(i=>Ui.HasAction("Glied "+i))&&!Ui.HasAction("Glied 7")&&
+        Must(Panel=="ledger"&&Ui.ChainName=="heat"&&Enumerable.Range(1,7).All(i=>Ui.HasAction("Glied "+i))&&!Ui.HasAction("Glied 8")&&
             Ui.HasAction("Kette handeln")&&V.HeatChain().Links.All(Ui.ChainFits)&&V.S.Heat==null,"Kette Hitze ungekürzt");
         Ui.AuditPremium();
+        // Das siebte Glied nennt den Kühlstrom und führt in den Kühlraum des Schuppens.
+        Hit("Glied 7");yield return 0;
+        Must(Ui.ChainFocus=="cooling"&&Ui.HasAction("Kette handeln"),"Glied Kühlstrom");
+        Hit("Kette handeln");yield return 0;
+        Must(Panel=="freight","Kühlraum aus der Kette Hitze");
+        Open("ledger");yield return 0;yield return 0;
+        Hit("Wirkungskette");yield return 0;
         // Fünfte Kette: Starkregen. Sie zeigt die Drainage der Nässekette und legt beim Lesen kein Hauptbuch an.
         Hit("Kette Starkregen");yield return 0;
         Must(Panel=="ledger"&&Ui.ChainName=="downpour"&&Enumerable.Range(1,8).All(i=>Ui.HasAction("Glied "+i))&&!Ui.HasAction("Glied 9")&&
