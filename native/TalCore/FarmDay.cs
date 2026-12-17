@@ -49,9 +49,10 @@ public sealed partial class Valley
             // Äpfel fallen in der siebten Nacht nach der Reife, spätestens in der ersten Winternacht.
             int frost=F.Season==3?0:F.Season==2?F.Options.Length-F.Date+1:99;
             int left=Math.Min(fits.Min(t=>t.RipeDay)+6-F.Day,frost);
-            return new(StartStage.Ripe,"harvest",fits.Count==1?$"Der Apfelbaum trägt {fits[0].Fruit} reife Äpfel":$"{fits.Count} Apfelbäume tragen reife Äpfel",
+            var (trees,fruits)=TreeWords(fits);var one=FruitOn(fits[0]);
+            return new(StartStage.Ripe,"harvest",fits.Count==1?$"Der {one.Tree} trägt {fits[0].Fruit} reife {one.Plural}":$"{fits.Count} {trees} tragen reife {fruits}",
                 (fits.Count==1?"Wähle „Ernten“ und klicke den Baum an. ":"Wähle „Ernten“ und klicke die Bäume nacheinander an. ")+
-                (left<=0?"Heute Nacht fallen die Äpfel vom Baum.":left==1?"Morgen Nacht fallen die Äpfel vom Baum.":$"In {left} Tagen fallen die Äpfel vom Baum."),fits[0].Id);
+                (left<=0?$"Heute Nacht fallen die {fruits} vom Baum.":left==1?$"Morgen Nacht fallen die {fruits} vom Baum.":$"In {left} Tagen fallen die {fruits} vom Baum."),fits[0].Id);
         }
         var free=S.Lots.Where(l=>Uncommitted(l)>0&&!IngredientHeld(l.K,l.Q)).ToList();
         int units=free.Sum(Uncommitted),due=free.Where(l=>l.Until==F.Day).Sum(Uncommitted);
@@ -65,7 +66,7 @@ public sealed partial class Valley
             return due>0?new(StartStage.Stock,"shop",due==1?"1 Stück verdirbt heute Nacht":$"{due} Stück verderben heute Nacht",
                     "Was heute zum letzten Mal haltbar ist, verdirbt über Nacht. "+ToMarket+trips):
                 Stock>=Capacity&&ripe.Count>0?new(StartStage.Stock,"shop","Das Lager ist voll","Die reife Ernte passt erst ins Haus, wenn Platz ist. "+ToMarket+trips):
-                new(StartStage.Stock,"shop","Für die Äpfel fehlt Platz im Lager","Ein Baum wird nur ganz abgeerntet. "+ToMarket+trips);
+                new(StartStage.Stock,"shop",$"Für die {TreeWords(laden).Fruits} fehlt Platz im Lager","Ein Baum wird nur ganz abgeerntet. "+ToMarket+trips);
         }
         // Durst: Die Kanne gibt es einmal. Hält sie jemand vom Personal oder ist der Brunnen leer, geht es mit anderer Arbeit weiter.
         StartStep? later=null;
@@ -81,7 +82,7 @@ public sealed partial class Valley
                 thirsty.Count==1?$"{Content.Goods[thirsty[0].Crop].Name} braucht Wasser":$"{thirsty.Count} Beete brauchen Wasser",
                 thirsty.Count==1?$"Wähle „Gießen“ und klicke das Beet an. {Player.Name} holt das Wasser am Brunnen.":
                     $"Wähle „Gießen“ und klicke die Beete nacheinander an. {Player.Name} holt das Wasser am Brunnen.",first):
-                new(StartStage.Water,"water",dry.Count==1?"Der Apfelbaum braucht Wasser":$"{dry.Count} Apfelbäume brauchen Wasser",
+                new(StartStage.Water,"water",dry.Count==1?$"Der {FruitOn(dry[0]).Tree} braucht Wasser":$"{dry.Count} {TreeWords(dry).Trees} brauchen Wasser",
                     "Mit trockenen Wurzeln wächst ein Baum nicht weiter. "+(dry.Count==1?"Wähle „Gießen“ und klicke den Baum an.":"Wähle „Gießen“ und klicke die Bäume nacheinander an."),first);
             else if(!Queued("water")&&!Queued("fill")&&!Queued("roots"))later=new(StartStage.DryWell,"rest","Brunnen und Kanne sind leer",
                 WaterOffer(1).Ok?"Über Nacht fließt Wasser nach. Soforthilfe kostet Geld unter „Brunnen → Wasserlieferung“.":

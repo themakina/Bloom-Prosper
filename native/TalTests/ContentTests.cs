@@ -92,10 +92,15 @@ static class ContentTests
         var fruits=new List<string>();
         foreach(var card in db.Varieties.Values.Where(c=>c.Orchard!.Fruit!="apple")){
             var fruit=Valley.FruitOf(card.Id);
-            v=Kitchen();Plant(v,loc,card.Id);
+            v=Kitchen();decimal funds=v.F.Money;Plant(v,loc,card.Id);
+            Check(funds-v.F.Money==card.Orchard!.Price&&v.At(loc)!.Cultivar==card.Id,"Kauf und Pflanzung "+card.Id);
             for(int i=0;i<160&&v.S.Trees[0].Fruit==0;i++)Next(v);
             int n=v.S.Trees[0].Fruit;
             Check(n==card.Orchard!.Alone&&Valley.Content.Goods[fruit.Key].Name==fruit.Name,"Ertrag "+card.Id);
+            // Heute am Hof nennt Baum und Frucht beim Namen. Die Zeile gilt dem laufenden Hof nach den ersten Verkäufen.
+            var running=Reload(v);running.F.Stats["sold"]=Valley.SeasonedSales;
+            var hint=running.NextStep();
+            Check(hint.Title==$"Der {fruit.Tree} trägt {n} reife {fruit.Plural}"&&hint.Site==v.At(loc)!.Id,"Heute am Hof "+card.Id+" · "+hint.Title);
             Work(v,v.Order("pick",loc));v=Reload(v);
             var lot=v.S.Lots.Single();
             Check(lot.K==fruit.Key&&lot.N==n&&lot.Cultivar==card.Id&&lot.Until==v.F.Day+card.Orchard.Keep-1&&
@@ -108,7 +113,7 @@ static class ContentTests
         for(int i=0;i<7;i++)Next(v);
         Check(!v.Pair(v.At(loc)!)&&!v.Pair(v.At(second)!),"Pollen nur innerhalb einer Frucht");
         Check(Valley.FruitOf(null).Key=="apple"&&Valley.FruitOf("sort.cox").Key=="apple","Apfel ohne Angabe");
-        Console.WriteLine($"OK Obstbäume · {string.Join(", ",fruits)} · eigene Ware, Lagerfrist der Sorte, Verkauf, Pollen nur je Frucht");
+        Console.WriteLine($"OK Obstbäume · {string.Join(", ",fruits)} · Kauf, Heute am Hof, eigene Ware mit Sorte, Lagerfrist der Sorte, Laden, Verkauf, Pollen nur je Frucht");
         foreach(var (key,r) in db.Recipes){
             var sample=Kitchen();
             var c=r.Cooking!;string id=c.Preferred;
