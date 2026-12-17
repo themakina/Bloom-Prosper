@@ -66,6 +66,8 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 
 Am Ziel führt dich die Karte **Dein Hof läuft** zur Hofchronik, zu den Möglichkeiten und zu weiteren Lernwegen. Mit **×** blendest du die Zeile aus. Unter **F1 → Unterstützung → Einstieg** schaltest du sie wieder ein.
 
+**In Entwicklung auf main:** Danach bleibt die Zeile als **Heute am Hof** stehen und nennt, was als Nächstes ansteht, vom reifen Beet über den Stall bis zur Nachtruhe. [Was steht heute an?](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera)
+
 [Wann lohnt sich die Kühlung?](docs/Weitental2/SPIELTIPPS.md#ernte-lagern-und-kühlen) · [Weitere Verkaufswege](docs/Weitental2/FRISCHE.md#drei-wege-zum-kunden)
 
 ## Hilfe und Tastenkürzel
@@ -91,7 +93,7 @@ Mit **F5** speicherst du. Vor dem Neuladen des aktiven Hofs mit **F9** fragt das
 
 **Seit 1.0.0.0** kannst du aus Erbse und Buschbohne über mehrere Generationen [eine eigene Sorte züchten](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte).
 
-**Seit 1.0.0.0** kannst du mit **X** bis zu drei Angestellte einstellen, die im Dienst gießen, jäten und ernten. [Personal einstellen und einplanen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen)
+**Seit 1.0.0.0** kannst du mit **X** bis zu drei Angestellte einstellen, die im Dienst gießen, jäten und ernten. [Personal einstellen und einplanen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen). **In Entwicklung auf main** versorgen sie mit dem Fach Tierpflege auch den [Hühnerstall](docs/Weitental2/SPIELTIPPS.md#stallarbeit-abgeben) und säen, was du geplant und ihnen [übergeben](docs/Weitental2/SPIELTIPPS.md#aussaat-übergeben) hast.
 
 **Seit 1.0.0.0** zeigt **J → Betrieb**, was jedes Erzeugnis gekostet und eingebracht hat, dazu Ergebnis, Bilanz und Anlagen. In Entwicklung auf main kommt die Seite **Prognose** für Kasse und Ergebnis der nächsten sieben Tage hinzu. [Was verdient der Hof?](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof) Ebenfalls in Entwicklung auf main ist eine freiwillige [Ernteversicherung gegen Trockenschaden](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet) unter **J → Hofkasse → Versicherung**.
 

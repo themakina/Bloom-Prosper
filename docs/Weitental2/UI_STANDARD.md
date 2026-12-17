@@ -30,11 +30,11 @@ Seit 1.0.0.0. Alle Schaltflächen des 3D-Spiels entstehen in `native/Tal/Faces.c
 - **Aufmerksamkeit, neu, Verarbeitung** · `Attend(name)`, `Fresh(name)` und `Busy(name)` je Bild aufrufen, solange der Zustand gilt. Während der Verarbeitung nimmt die Schaltfläche keine Eingabe an.
 - **Erfolg und Fehler** · entstehen aus dem Ergebnis des Klicks und klingen von selbst ab.
 
-**Am Auslöser.** `Brief(name, …)` hinterlegt, wofür und wo eine Handlung gilt, Kosten, Wirkung, Voraussetzung, Sperre und Ausweg. `BriefLines` zeichnet die Angaben neben die Schaltfläche. Es stehen nur Werte aus dem Spielkern darin. Vorbilder sind `PourBrief` am Beet und `PayBrief` im Fachmarkt.
+**Am Auslöser.** `Brief(name, …)` hinterlegt, wofür und wo eine Handlung gilt, Kosten, Wirkung, Voraussetzung, Sperre und Ausweg. `BriefLines` zeichnet die Angaben neben die Schaltfläche. Es stehen nur Werte aus dem Spielkern darin. Vorbilder sind `PourBrief` am Beet und `PayBrief` im Fachmarkt. Die Gartenwerkzeuge der Werkzeugleiste holen ihre Angaben aus `GardenBrief(id)`: Bedarf aus dem Spielstand, Grundzeit je Beet, Teilgabe, Sperre und Ausweg. Der Hinweis steht über oder unter der Schaltfläche und lässt Fokusring und Auswahl frei (*in Entwicklung auf main*).
 
-**Regeln.** Eine Auswahl ist nie eine Haupthandlung: Reiter, Stufen, Profile und Filter nutzen `TabButton`, `ChoiceButton` oder `SwitchButton` und nicht `primary`. Beschriftungen werden nicht gekürzt. Bei Enge werden erst die Abstände schmaler, dann der Schriftgrad kleiner, dann zwei Zeilen genutzt. Ein Tastenkürzel am Ende der Beschriftung steht nach drei Leerzeichen, etwa `"Speichern   F5"`, und wird leichter gesetzt. Trefferflächen sind mindestens 20 Pixel hoch und breit und überlagern einander nicht. Buchende und umschaltende Rollen lösen bei einem Doppelklick einmal aus, Mengentasten zweimal. Eigene Flächen mit `Box` und `hits.Add` sind keine Schaltflächen im Sinn dieses Standards und werden durch `RowCard` oder eine Rolle ersetzt.
+**Regeln.** Eine Auswahl ist nie eine Haupthandlung: Reiter, Stufen, Profile und Filter nutzen `TabButton`, `ChoiceButton` oder `SwitchButton` und nicht `primary`. Beschriftungen werden nicht gekürzt. Bei Enge werden erst die Abstände schmaler, dann der Schriftgrad kleiner, dann zwei Zeilen genutzt. Ein Tastenkürzel am Ende der Beschriftung steht nach drei Leerzeichen, etwa `"Speichern   F5"`, und wird leichter gesetzt. Braucht die Beschriftung zwei Zeilen, steht die Handlung oben und das Kürzel abgesetzt darunter. Eine Teilung fällt nie in das Kürzel. Trefferflächen sind mindestens 20 Pixel hoch und breit und überlagern einander nicht. Buchende und umschaltende Rollen lösen bei einem Doppelklick einmal aus, Mengentasten zweimal. Eigene Flächen mit `Box` und `hits.Add` sind keine Schaltflächen im Sinn dieses Standards und werden durch `RowCard`, `RowFace` oder eine Rolle ersetzt. Ausgenommen sind Zeigerflächen, die den Ort des Klicks lesen: Minikarte, Naturkarte und die Halte der Gartenroute.
 
-**Prüfung.** `--tal-check --tal-schalter` zeigt den Musterbogen mit allen Rollen und Zuständen, spielt Werkzeugwechsel, Gießen, Kauf und Abbruch und öffnet die Fenster in 1280 × 720, 1920 × 1080 und 2560 × 1080 mit je drei Skalierungen. Die Regeln laufen außerdem in jeder Clientprobe mit. Ein Befund nennt Regel, Ansicht und Schaltfläche:
+**Prüfung.** `--tal-check --tal-schalter` zeigt den Musterbogen mit allen Rollen und Zuständen, spielt Werkzeugwechsel, Gießen, die Angaben der Gartenwerkzeuge, Kauf und Abbruch und öffnet die Fenster in 1280 × 720, 1920 × 1080 und 2560 × 1080 mit je drei Skalierungen. Die Regeln laufen außerdem in jeder Clientprobe mit. Ein Befund nennt Regel, Ansicht und Schaltfläche:
 
 | Befund | Bedeutung | Abhilfe |
 | --- | --- | --- |
@@ -43,8 +43,13 @@ Seit 1.0.0.0. Alle Schaltflächen des 3D-Spiels entstehen in `native/Tal/Faces.c
 | Kleine Trefferfläche | Kante unter 20 Pixeln | Fläche vergrößern |
 | Kontrast | Schrift zu Fläche unter 4,5 zu 1, matt unter 3 zu 1 | Keine eigenen Farben setzen |
 | Außerhalb, Überlagerung | Ziel ragt aus dem Bild oder liegt auf einem anderen | Lage im Fenster korrigieren |
+| Meldung verdeckt, Meldung außerhalb | Die Meldung über einem großen Fenster liegt auf einer Schaltfläche oder ragt aus dem Bild | Das Fenster lässt oben oder unten mindestens 44 Pixel frei |
 
-Felder, Regler, Listen und Umschalter aus Godot erhalten ihr Aussehen in `Controls.cs` aus denselben Werten. Die Sichtprüfung unter Windows mit echter Grafikkarte steht aus und ist kein Teil der Linux-Proben.
+**Meldungen.** Die Meldung zu einem großen Fenster steht im freien Streifen darunter, sonst darüber, und wird bei schmalem Streifen flacher. Sie verdeckt so keine Schaltfläche am Fensterrand. Die Formatprüfung zeigt dafür in jeder Fensteransicht einmal eine Meldung. *In Entwicklung auf main.*
+
+**Speicher je Bild.** Texte, die in jedem Bild stehen, entstehen nur bei neuem Wert, etwa mit `Held`. Keine Arrays, LINQ-Abfragen mit Variablen aus der Umgebung oder Methodengruppen als Delegat im Zeichenweg. Der Musterbogen bleibt unter 2 kB je Bild. *In Entwicklung auf main.*
+
+Felder, Regler, Listen und Umschalter aus Godot erhalten ihr Aussehen in `Controls.cs` aus denselben Werten. Die Pfeile der Zahlenfelder sind Platten der Mengentaste mit eigenen Winkeln und werden am Ende des Bereichs matt (*in Entwicklung auf main*). Die Sichtprüfung unter Windows mit echter Grafikkarte steht aus und ist kein Teil der Linux-Proben.
 
 ## 0.2.0.26 · Abnahme neuer Tätigkeiten
 

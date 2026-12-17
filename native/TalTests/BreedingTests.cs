@@ -421,6 +421,165 @@ static class BreedingTests
         Check(links["rot"].Figure=="4 Beete"&&links["grade"].Figure=="2 Beete",$"Kette zählt alle Beete · {links["rot"].Figure} · {links["grade"].Figure}");
         Console.WriteLine($"OK ZÜCHTUNG Fäulnis · empfindliche Linie, Handelssaat, robuste und sehr robuste Linie · Güteverlust und erstes Stück ab Fäulnisnacht {rows[0]} bei Leicht, {rows[1]} bei Mittel, {rows[2]} bei Stark · zwei Nächte: Güteverlust {fall} · Kette mit rohen Nächten · Speichern und Laden");
     }
+    static void Blight(){
+        // Pest and fungus pressure: hardy lines reach the damage threshold one or two nights later, tender ones one night early.
+        var v=Valley.Create(61);v.F.Money=900;
+        var tender=Inject(v,"pea",Genes(2,2,2,0),1);
+        var firm=Inject(v,"pea",Genes(2,2,2,3),1);
+        var tough=Inject(v,"pea",Genes(2,2,2,4),1);
+        Cell c0=new(0,0),c1=new(3,0),c2=new(6,0),c3=new(9,0);
+        Cell[] order=[c1,c0,c2,c3];
+        Sow(v,c0,"pea");Sow(v,c1,"pea",tender.Id);Sow(v,c2,"pea",firm.Id);Sow(v,c3,"pea",tough.Id);
+        // Nights of full pressure until a stand crosses the threshold, per rule level, for fungus (9) and insects (8).
+        int Nights(Cell c,int gain){int spread=v.Spread(Bed(v,c),gain);return (Valley.Outbreak+spread-1)/spread;}
+        string Table(int gain)=>string.Join("/",order.Select(c=>Nights(c,gain)));
+        var rows=new List<string>();
+        foreach(var (level,fungus,insects) in new[]{(1,"2/3/4/5","3/4/5/6"),(2,"1/2/3/4","1/2/3/4"),(3,"1/1/2/3","1/2/3/4")}){
+            Check(Table(9*level)==fungus&&Table(8*level)==insects,$"Befallsschwellen Stufe {level} · Pilz {Table(9*level)} · Fraß {Table(8*level)}");
+            Check(v.Spread(Bed(v,c0),9*level)==9*level&&v.Spread(Bed(v,c3),9*level)<=9*level&&v.Spread(Bed(v,c1),9*level)>=9*level,"Handelssaat unverändert, Richtung je Linie");
+            rows.Add($"{fungus} und {insects}");
+        }
+        Check(order.All(c=>v.Spread(Bed(v,c),0)==0&&v.Spread(Bed(v,c),-12)==-12),"Abklingen unverändert");
+        // The same wet nights in the field under the middle rule: every stand counts its own pressure.
+        // Spores need more than 8 °C. The first eight nights of the season warm up without the rule.
+        void Wet(){
+            foreach(var t in v.F.Tiles.Where(t=>t.Crop!="")){t.Weed=false;t.Care=0;t.Soil.Moisture=60;if(t.Density==0)t.Density=1;}
+            v.F.Weather="rain";Ok(v.Finish());
+        }
+        for(int night=0;night<8;night++)Wet();
+        Check(order.All(c=>v.History(Bed(v,c))!.Infection==0),"Ohne Regel kein Befall");
+        v.SetNature(HabitatSettings.Relaxed with{Infestation=2});
+        var first=order.ToDictionary(c=>c,_=>0);
+        for(int night=1;night<=4;night++){
+            Wet();
+            foreach(var c in order)if(first[c]==0&&v.History(Bed(v,c))!.Infection>=Valley.Outbreak)first[c]=night;
+        }
+        string field=string.Join("/",order.Select(c=>first[c]));
+        string pressure=string.Join("/",order.Select(c=>v.History(Bed(v,c))!.Infection));
+        v=Reload(v);
+        Check(field=="1/2/3/4"&&string.Join("/",order.Select(c=>v.History(Bed(v,c))!.Infection))==pressure,$"Feld bei Mittel · erste Befallsnacht {field} · Befall {pressure}");
+        Check(order.All(c=>v.InspectPlant(Bed(v,c)).Causes.HasFlag(Injury.Mildew)==v.History(Bed(v,c))!.Infection>=Valley.Outbreak),"Pilzbefall folgt der Schwelle");
+        Console.WriteLine($"OK ZÜCHTUNG Befall · empfindliche Linie, Handelssaat, robuste und sehr robuste Linie · Schwelle nach Pilznacht und Fraßnacht {rows[0]} bei Leicht, {rows[1]} bei Mittel, {rows[2]} bei Stark · vier warme nasse Nächte bei Mittel im Feld: erste Befallsnacht {field}, Befall {pressure} · Speichern und Laden");
+    }
+    static void Gale(){
+        // Hardy lines stand firmer in the wind. The air at the bed and the steady wind stay the same, only the gusts that lay or break the shoots move.
+        var v=Valley.Create(61);v.F.Money=900;
+        var tender=Inject(v,"pea",Genes(2,2,2,0),1);
+        var firm=Inject(v,"pea",Genes(2,2,2,3),1);
+        var tough=Inject(v,"pea",Genes(2,2,2,4),1);
+        Cell c0=new(0,0),c1=new(3,0),c2=new(6,0),c3=new(9,0);
+        Cell[] order=[c1,c0,c2,c3];
+        Sow(v,c0,"pea");Sow(v,c1,"pea",tender.Id);Sow(v,c2,"pea",firm.Id);Sow(v,c3,"pea",tough.Id);
+        for(int night=0;order.Any(c=>!Bed(v,c).Ready);night++){Check(night<12,"Reife bleibt aus");Night(v);}
+        v=Reload(v);
+        // Same soil water and no stress on every bed, so only the line differs.
+        foreach(var c in order){Bed(v,c).Soil.Moisture=60;v.History(Bed(v,c))!.Stress=0;}
+        WindLoad Load(Cell c)=>v.WindLoadOn(Bed(v,c),new Wind(1,0,7,12));
+        var trade=Load(c0);
+        string share=string.Join("/",order.Select(c=>(int)Math.Round(100*Load(c).Firmness/trade.Firmness)));
+        string Speeds(Func<WindLoad,float> limit)=>string.Join("/",order.Select(c=>limit(Load(c)).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)));
+        float[] lay=order.Select(c=>Load(c).Lodge).ToArray(),snap=order.Select(c=>Load(c).Break).ToArray();
+        Check(share=="96/100/104/108"&&lay[0]<lay[1]&&lay[1]<lay[2]&&lay[2]<lay[3]&&snap[0]<snap[1]&&snap[1]<snap[2]&&snap[2]<snap[3]&&
+              order.All(c=>Load(c).Plant.Strain==trade.Plant.Strain),$"Standfestigkeit je Linie · {share} · Kippen ab {Speeds(l=>l.Lodge)} · Brechen ab {Speeds(l=>l.Break)}");
+        // The same gust at the same place: trade seed is laid over, the toughest line still stands.
+        var toughest=Load(c3);
+        var gust=trade.Air with{Gust=(trade.Lodge+toughest.Lodge)/2};
+        Check((trade with{Air=gust}).Level==WindStrain.Lodging&&(toughest with{Air=gust}).Level<WindStrain.Lodging,
+            "Gleiche Böe: Handelssaat kippt, sehr robuste Linie steht");
+        v=Reload(v);
+        Check(order.All(c=>Math.Abs(v.LineFirmness(Bed(v,c))-Genome.Firmness(v.StrainOf(Bed(v,c)).Score(Trait.Hardiness)))<1e-6),"Nach dem Laden gleich");
+        Console.WriteLine($"OK ZÜCHTUNG Wind · empfindliche Linie, Handelssaat, robuste und sehr robuste Linie · Standfestigkeit {share} % · reife Erbsen kippen ab Böen von {Speeds(l=>l.Lodge)} m/s und brechen ab {Speeds(l=>l.Break)} m/s · gleiche Böe: Handelssaat kippt, sehr robuste Linie steht · Dauerwind gleich · Speichern und Laden");
+    }
+    static void Selection(){
+        // Selection keeps the best of three children for the chosen trait and costs one seed portion.
+        // Two farms of the same world save seed from the same bed, one of them selects on yield.
+        int founder=Genome.Founder(61,"pea");
+        double Mean(Func<int,int> score)=>Enumerable.Range(0,400).Average(score);
+        double free=Mean(n=>Genome.Score(Genome.Offspring(61,"pea",founder,founder,n).Genes,Trait.Yield));
+        double chosen=Mean(n=>Genome.Score(Genome.Selected(61,"pea",founder,founder,n,Trait.Yield).Genes,Trait.Yield));
+        Check(Enumerable.Range(0,400).All(n=>Genome.Score(Genome.Selected(61,"pea",founder,founder,n,Trait.Yield).Genes,Trait.Yield)>=
+              Genome.Score(Genome.Offspring(61,"pea",founder,founder,n).Genes,Trait.Yield))&&chosen>free+.4,$"Auslese hebt den Ertrag · {free:0.00} → {chosen:0.00}");
+        var plain=Valley.Create(61);var picked=Valley.Create(61);
+        plain.F.Money=picked.F.Money=900;
+        No(picked.SetSelection("lettuce",Trait.Yield),"kein Saatgut","Auslese bei Salat");
+        No(picked.SetSelection("pea",null),"keine Auslese","Leere Auslese");
+        Ok(picked.SetSelection("pea",Trait.Taste));
+        Ok(picked.SetSelection("pea",Trait.Yield));
+        No(picked.SetSelection("pea",Trait.Yield),"bereits gewählt","Doppelte Auslese");
+        picked=Reload(picked);
+        Check(picked.Selection("pea")==Trait.Yield&&picked.Selection("bean")==null&&plain.Selection("pea")==null&&picked.SeedLines().Count()==0,"Auslese gespeichert, Zuchtbuch ohne Linie");
+        Cell at=new(0,0);
+        foreach(var v in new[]{plain,picked}){Sow(v,at,"pea");Ripen(v,at,2);}
+        int units=plain.Game.HarvestUnits(Bed(plain,at));
+        Check(units>=2&&picked.Game.HarvestUnits(Bed(picked,at))==units&&picked.SeedPortions(Bed(picked,at))==units-1&&plain.SeedPortions(Bed(plain,at))==units&&
+              picked.CanSaveSeed(Bed(picked,at)).Message.EndsWith(" · Auslese Ertrag")&&!plain.CanSaveSeed(Bed(plain,at)).Message.Contains("Auslese"),"Eine Saatportion weniger · "+picked.CanSaveSeed(Bed(picked,at)).Message);
+        Work(plain,plain.Order("save_seed",at));Work(picked,picked.Order("save_seed",at));
+        plain=Reload(plain);picked=Reload(picked);
+        var a=plain.SeedLines("pea").Single();var b=picked.SeedLines("pea").Single();
+        var expected=Genome.Selected(61,"pea",founder,founder,0,Trait.Yield);
+        Check(a.Genes==Genome.Offspring(61,"pea",founder,founder,0).Genes&&b.Genes==expected.Genes&&b.Mutant==expected.Mutant&&
+              a.Selected==0&&b.Selected==1+(int)Trait.Yield&&b.Score(Trait.Yield)>=a.Score(Trait.Yield)&&a.Seeds==units&&b.Seeds==units-1,
+              $"Saatgewinnung · Ertrag {a.Score(Trait.Yield)+1} gegen {b.Score(Trait.Yield)+1} von 5 · Saat {a.Seeds} gegen {b.Seeds}");
+        var note=picked.BreedingLog(b.Id).Single(n=>n.Kind==BreedingEvent.Line);
+        string portions=units-1==1?"1 Saatportion":$"{units-1} Saatportionen";
+        Check(note.Text==$"Neue Linie (Auslese Ertrag) · {portions} von Beet {b.Bed}","Zuchtbuch · "+note.Text);
+        // A line that breeds true has nothing to choose from: full seed, the same child.
+        var pure=Inject(picked,"pea",Genes(4,2,2,2),3);
+        Check(pure.Stability==100,"Reinerbige Linie");
+        Cell second=new(3,0);
+        Sow(picked,second,"pea",pure.Id);Ripen(picked,second,2);
+        int full=picked.Game.HarvestUnits(Bed(picked,second));
+        Check(picked.Selecting(Bed(picked,second))==null&&picked.SeedPortions(Bed(picked,second))==full&&!picked.CanSaveSeed(Bed(picked,second)).Message.Contains("Auslese"),"Sortenechte Linie ohne Abzug");
+        // A single plant gives one portion and has nothing to spare: no selection, no deduction.
+        Cell lone=new(6,0);
+        Sow(picked,lone,"pea",0,-2);Ripen(picked,lone,2);
+        Check(picked.Game.HarvestUnits(Bed(picked,lone))==1&&picked.Selecting(Bed(picked,lone))==null&&picked.SeedPortions(Bed(picked,lone))==1&&
+              picked.CanSaveSeed(Bed(picked,lone)).Message=="1 Saatportion statt Frischernte","Einzelpflanze ohne Auslese · "+picked.CanSaveSeed(Bed(picked,lone)).Message);
+        Ok(picked.SetSelection("pea",null));
+        picked=Reload(picked);
+        Check(picked.Selection("pea")==null&&picked.Diary.Bank!.Select==null,"Auslese aufgehoben");
+        Console.WriteLine($"OK ZÜCHTUNG Auslese · bester von {Genome.Choice} Nachkommen je Saatgewinnung, Ertragsstufe im Mittel {free+1:0.00} → {chosen+1:0.00} von 5 über 400 Familien, nie schlechter · Saat {units} → {units-1} {(units-1==1?"Portion":"Portionen")} · Zuchtbuch nennt die Auslese · sortenechte Linie und Einzelpflanze ohne Abzug · Salat gesperrt · Speichern und Laden");
+    }
+    static void TastePrice(){
+        // Taste of an own line on the door round (part of BP-038.09, agreed with Economy): the share joins the household
+        // premium in one factor and is rounded once per piece. A trade seed lot of the same kind and grade is the control.
+        Check(Enumerable.Range(0,5).Select(Genome.TasteShift).SequenceEqual([-10,-5,0,5,10])&&
+              Genome.Effect(Trait.Taste,4)=="Ausgezeichnet · +10 % auf der Dorfrunde"&&Genome.Effect(Trait.Taste,0)=="Fade · −10 % auf der Dorfrunde","Staffel des Geschmacks");
+        var v=Valley.Create(263);
+        var fine=Inject(v,"pea",Genes(2,4,2,2),0);var flat=Inject(v,"pea",Genes(2,0,2,2),0);var even=Inject(v,"pea",Genes(2,2,2,2),0);
+        int Lot(int line,int n=1){
+            int id=v.F.Next++;v.F.Bag["pea"][1]+=n;
+            v.S.Lots.Add(new(id,"pea",1,n,v.F.Day,v.F.Day+Valley.ShelfLife("pea")-1){Line=line});
+            return id;
+        }
+        const int person=2;
+        Manifest Plan(int lot,int n=1)=>v.PlanFreight(new(0,Valley.Village,n,Lot:lot,Mask:1<<(person-2)));
+        decimal Door(int lot,int n=1){
+            var plan=Plan(lot,n);
+            Check(plan.CanStart&&plan.Count==n&&plan.Lines.All(l=>l.Person==person&&l.Lot==lot),"Tourenplan · "+plan.Reason);
+            return plan.Value;
+        }
+        int premium=v.DoorPremium(person,"pea");
+        decimal Expected(int shift,int n=1)=>Enumerable.Range(0,n).Sum(i=>Euro.Round(v.Game.Price("pea",1,i)*(100+premium+shift)/100m));
+        int top=Lot(fine.Id),low=Lot(flat.Id),mid=Lot(even.Id),trade=Lot(0);
+        Check(v.TastePercent(v.FindLot(top)!)==10&&v.TastePercent(v.FindLot(low)!)==-10&&v.TastePercent(v.FindLot(mid)!)==0&&v.TastePercent(v.FindLot(trade)!)==0,"Anteil je Charge");
+        decimal best=Door(top),worst=Door(low),plain=Door(trade);
+        Check(best==Expected(10)&&worst==Expected(-10)&&plain==Expected(0)&&Door(mid)==plain&&worst<plain&&plain<best,
+            $"Dorfrunde nach Geschmack · {Euro.Show(worst)} · {Euro.Show(plain)} · {Euro.Show(best)}");
+        int n=Math.Min(3,v.Demand(person));
+        Check(n>=2,"Bedarf des Haushalts");
+        int pack=Lot(fine.Id,n);
+        Check(Door(pack,n)==Expected(10,n)&&Door(pack,n)!=Euro.Round(Expected(0,n)*1.1m),"Jedes Stück einmal gerundet");
+        v=Reload(v);
+        Check(Door(top)==best&&Door(trade)==plain&&Door(low)==worst,"Gleicher Preis nach dem Laden");
+        decimal cash=v.F.Money;
+        Ok(v.Send(Plan(top)));
+        v=Reload(v);
+        Done(v);
+        Check(v.Trip==null&&v.F.Money==cash+best&&v.FindLot(top)==null&&v.FindLot(trade)!.N==1,"Verkauf zum geplanten Preis");
+        Console.WriteLine($"OK ZÜCHTUNG Geschmack · Dorfrunde je Stück {Euro.Show(worst)} · {Euro.Show(plain)} · {Euro.Show(best)} für Geschmack 1 · 3 · 5, "+
+            $"Handelssaat und Linie mit Geschmack 3 gleich · {n} Stück einzeln gerundet · Verkauf zum geplanten Preis, Speichern und Laden");
+    }
     static void Drought(){
         // Hardiness shifts the stress nights a dry spell charges to a stand. The count of the chain stays the same for every line.
         var v=Valley.Create(61);v.F.Money=900;
@@ -681,6 +840,10 @@ static class BreedingTests
         Care();
         Drought();
         Rot();
+        Blight();
+        Gale();
+        Selection();
+        TastePrice();
         Varieties();
         Book();
         Generations();
