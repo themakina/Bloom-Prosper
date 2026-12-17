@@ -484,7 +484,7 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 - **Ab wann es gilt** · Eine Änderung gilt ab dem nächsten Morgen. Ein Tag, dessen Morgen schon vorbei ist, wird nicht nachgebucht. Hast du Mira an einem festen Tag schon selbst gebucht, bucht der Hof sie nicht noch einmal.
 - **Abbestellen** · Schalte alle Tage aus. Dann buchst du Mira wieder einzeln im Handel.
 
-**Was Angestellte noch nicht tun** · Von selbst säen sie nicht, um den Fischteich kümmern sie sich nicht, und Verkauf und Lieferfahrten übernehmen sie nicht. Für Verkaufswege buchst du weiter Mira.
+**Was Angestellte noch nicht tun** · Von selbst säen sie nicht, um den Fischteich kümmern sie sich nicht, und Verkauf und Lieferfahrten übernehmen sie nicht. Für Verkaufswege buchst du weiter Mira, einzeln im Handel oder an [festen Tagen](#mira-an-festen-tagen).
 
 ## Ernte lagern und kühlen
 
