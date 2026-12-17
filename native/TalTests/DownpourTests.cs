@@ -82,9 +82,9 @@ public static class DownpourTests
         }
         Check(posted==warned,$"Hofpost an {posted} von {warned} Vortagen");
         Check(storms>=2&&warned==storms&&hailWarned==hails,$"Gewittergüsse in drei Jahren · {storms}, Warnungen {warned}, Hagel {hails}/{hailWarned}");
-        string damage=Damage(),sink=Sink();
+        string damage=Damage(),sink=Sink(),net=Net();
         Console.WriteLine($"OK STARKREGEN · {storms} Gewittergüsse nach heißen Tagen, davon {hails} mit Hagel, jeder am Vortag angekündigt, bis {hottest} °C davor, "+
-            $"längste Hitzefolge davor {longest} Tage, Hofpost an jedem Vortag, Talbote an {led} Tagen vorn · {damage} · {sink}; Nässe und Fäulnis liest die Kette nur");
+            $"längste Hitzefolge davor {longest} Tage, Hofpost an jedem Vortag, Talbote an {led} Tagen vorn · {damage} · {sink} · {net}; Nässe und Fäulnis liest die Kette nur");
     }
 
     // Ein Hof mit zwei Freilandbeeten Kopfsalat: Eines wird täglich gegossen, eines nie. Sonne bis zum ersten
@@ -141,6 +141,60 @@ public static class DownpourTests
     // Ein Beet in einer ausgehobenen Mulde von 30 cm sammelt das Wasser der Umgebung und staut es eine Stufe früher als
     // dasselbe Beet ohne Erdarbeiten. Verglichen wird im selben Hof, nur das Gelände wird zum Vergleich weggenommen.
     // Die Senke liest der Kern aus dem Gelände: Sie steht nicht im Spielstand und gilt nach dem Laden unverändert.
+    // Zwei Freilandbeete Kopfsalat wie bei Damage. Am Warntag spannt die Spielerin über eines ein Hagelnetz. Der Hagel
+    // trifft nur das offene Beet, das Netz bleibt über Laden und Hageltag, Hofpost, Kette und Tagesbuch nennen es.
+    static string Net()
+    {
+        foreach(uint seed in new uint[]{1,263,9331,182971,7,42,1001,77}){
+            var v=Valley.Create(seed);
+            v.F.Money=400;
+            Check(v.HailNetOffer(1) is {Ok:false,Room:0}&&v.S.Downpour==null,"Ohne Freilandbeet kein Netz");
+            while(v.F.Day<12){v.F.Forecast="cloud";Check(v.Finish().Ok,"Frühling");}
+            List<Cell> cells=[];
+            for(int z=-12;z<=12&&cells.Count<2;z+=2)for(int x=-12;x<=12&&cells.Count<2;x+=2){
+                var c=new Cell(x,z);
+                if(c.Inside&&v.Order("hoe",c) is {Ok:true} r){Work(v,r);cells.Add(c);}
+            }
+            Check(cells.Count==2,"Beete");
+            foreach(var c in cells){Work(v,v.Buy("lettuce"));Work(v,v.Order("sow",c,"lettuce"));}
+            Tile Bed(int i)=>v.F.Find(v.At(cells[i])!.Id)!;
+            bool found=false;
+            for(int day=v.F.Day;day<=40&&!found;day++){
+                v.F.Forecast="rain";
+                found=v.HailAhead&&Bed(0).Crop!=""&&Bed(1).Crop!="";
+                if(!found)v.F.Forecast="sun";
+                else break;
+                Check(v.Finish().Ok,"Sommertag");
+            }
+            if(!found)continue;
+            Check(v.DownpourNotice() is {Text:var warn}&&warn.Contains("2 bepflanzte Freilandbeete stehen ohne Dach oder Netz",StringComparison.Ordinal),"Hofpost vor dem Netz");
+            var offer=v.HailNetOffer(1);
+            decimal money=v.F.Money;
+            Check(offer.Ok&&offer.Room==2&&offer.Cost==DownpourLedger.Fee&&offer.Sites.Count==1&&!v.HailNetOffer(3).Ok,"Angebot für ein Netz");
+            Check(v.ConfirmHailNet(offer).Ok&&!v.ConfirmHailNet(offer).Ok,"Netz nur einmal gebucht");
+            int covered=offer.Sites[0];
+            var bare=Bed(0).Id==covered?Bed(1):Bed(0);
+            Check(v.F.Money==money-DownpourLedger.Fee&&v.F.Log.Expense["Hagelnetz"]==DownpourLedger.Fee&&v.HailNetPaid==DownpourLedger.Fee&&
+                v.HailNetted(covered)&&!v.HailNetted(bare.Id)&&v.HailNetOffer(1).Room==1&&v.S.Downpour is {Days:0,Hails:0},"Netz gebucht");
+            Check(v.DownpourNotice() is {Text:var after}&&after.Contains("1 bepflanztes Freilandbeet steht ohne Dach oder Netz",StringComparison.Ordinal)&&
+                v.Chain("downpour").Links.Single(l=>l.Key=="hail").Value.EndsWith("1 bepflanztes Freilandbeet ohne Dach oder Netz",StringComparison.Ordinal),"Hofpost und Kette nach dem Netz");
+            v=Reload(v);
+            Check(v.HailNetted(covered)&&v.HailNetPaid==DownpourLedger.Fee,"Netz nach dem Laden");
+            Check(v.Finish().Ok&&v.HailToday,"Hageltag");
+            Check(v.Finish().Ok,"Nach dem Hagel");
+            var events=v.F.Reports[^1].Log.Events;
+            var netted=v.F.Find(covered)!;bare=v.F.Find(bare.Id)!;
+            Check(v.History(netted)!.Hail==0&&v.History(bare)!.Hail==1&&v.HailToll(netted)==(0,0)&&v.HailToll(bare).Grade==-1&&v.S.Downpour is {Hails:1,Struck:1}&&
+                events.Contains("Hagelschlag · 1 bepflanztes Freilandbeet getroffen, 1 Beet unter Hagelnetz blieb heil."),
+                "Hagel trifft nur das offene Beet · "+string.Join(" / ",events.Where(e=>e.StartsWith("Hagel",StringComparison.Ordinal))));
+            v=Reload(v);
+            Check(v.HailNetted(covered)&&v.SetWetRule(0).Ok&&v.HailNetOffer(1).Reason.StartsWith("Die Regel „Dauerregen“ ist aus",StringComparison.Ordinal),"Regel Aus");
+            return $"Hagelnetz über 1 von 2 Salatbeeten für {Euro.Show(DownpourLedger.Fee)} (Startwert {seed}): Hagel trifft nur das offene Beet";
+        }
+        Check(false,"Kein Startwert mit Hagelwarnung für das Netz");
+        return "";
+    }
+
     static string Sink()
     {
         Check(Valley.ShelfLife("radish")>WetLedger.Perishable,"Radieschen gelten als haltbar");

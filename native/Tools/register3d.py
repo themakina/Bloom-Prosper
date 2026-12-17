@@ -75,6 +75,8 @@ LOG.update(Schalterspiel='Inspektorordnung-Linux')
 # Calmer windows: trade, graphics, atlas, chain cards and the village square changed in the client.
 # Their client evidence follows the run of that package, the core evidence keeps its own run.
 LOG.update(Kettenspiel='Fensterordnung-Linux',Zuchtspiel='Fensterordnung-Linux')
+LOG.update(Kettenkern='Hagelnetz-Linux',Kettenspiel='Hagelnetz-Linux')
+LOG.update(Kettenkern='Hitzewelle-Linux',Kettenspiel='Hitzewelle-Linux')
 # Calm inspector: the village market, well, coop and kitchen panels changed in the client (Planner.cs).
 LOG.update(Zuchtspiel='Inspektorordnung-Linux')
 PROBE_TYPES.update(Schalterspiel='Spiel')
@@ -96,7 +98,7 @@ LOG.update(Logikkern='Logikszenarien-Linux')
 LOG.update(Logikkern='Teilschritt-Linux')
 PROBE_TYPES.update(Logikkern='Kern')
 EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')
-LOG.update(Lagekern='Betriebsuebersicht-Linux',Lagespiel='Betriebsuebersicht-Linux')
+LOG.update(Lagekern='Auftragslage-Linux',Lagespiel='Auftragslage-Linux')
 PROBE_TYPES.update(Lagekern='Kern',Lagespiel='Spiel')
 EVIDENCE.update(Lagekern='Betriebsübersicht im Linux-Kern',Lagespiel='Linux-Client ohne Bildausgabe')
 LOG.update(Regelkern='Regelvertretung-Linux',Regelspiel='Regelvertretung-Linux')

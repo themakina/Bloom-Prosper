@@ -93,9 +93,10 @@ public sealed partial class Valley
     // Vertrauen und Stimmung der Haushalte gelten, sobald eine der Wetterregeln Folgen hat.
     bool ChainRules=>DryRule>0||WetRule>0||FrostRule>0;
     // Die Kette, deren Lage der Talbote zuerst nennt. Bei ruhiger Lage die Trockenheit.
-    // Ohne Trockenheit, Nässe und Spätfrost führt ein angesagter oder fallender Gewitterguss, solange die Regel „Dauerregen“ gilt.
+    // Ohne Trockenheit, Nässe und Spätfrost führt ein angesagter oder fallender Gewitterguss, solange die Regel „Dauerregen“ gilt,
+    // sonst eine Hitzewelle. So öffnet die Hofpost zur Hitzewelle die Kette Hitze.
     public string LeadingChain=>ChainHeadline() is {Length:>0} head?(head==FrostHeadline()?"frost":head==WetHeadline()?"wet":"drought"):
-        StormHeadline()!=""?"downpour":"drought";
+        StormHeadline()!=""?"downpour":HeatWaveHeadline()!=""?"heat":"drought";
     // Schlagzeile für Talbote und Einstieg: die Lage der drei Ketten, sonst ein Gewitterguss mit Folgen.
     public string StormHeadline()=>ChainHeadline()==""&&WetRule>0?DownpourHeadline():"";
     public CausalChain Chain(string key)=>key switch{"wet"=>WetChain(),"frost"=>FrostChain(),"heat"=>HeatChain(),"downpour"=>DownpourChain(),_=>DroughtChain()};
