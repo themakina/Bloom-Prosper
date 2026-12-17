@@ -13,7 +13,12 @@ public sealed record ShoppingCart(CartSize Size,List<BasketLine> Lines)
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public decimal? Limit {get;init;}
 }
-public sealed record PurchaseSlip(int Day,ReceiptLine[] Lines,int Yard);
+public sealed record PurchaseSlip(int Day,ReceiptLine[] Lines,int Yard)
+{
+    // Part of this purchase went back to the garden centre (Returns.cs). The slip keeps what was bought.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Returned {get;init;}
+}
 public readonly record struct CartLoad(int Grams,int Millilitres,int MaxKg,int MaxLitres)
 {
     public bool Fits=>Grams<=MaxKg*1000&&Millilitres<=MaxLitres*1000;
@@ -123,7 +128,7 @@ public sealed partial class Valley
         if(S.Retail?.LastSlip is {} r){
             if(r.Day<S.Retail.Since||r.Day>F.Day||r.Yard<0||r.Lines is not {Length:>0}||
                 !BasketValid(r.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),true)||
-                r.Lines.Any(l=>!PriceAllowed(l.Key,l.Units,l.Price)||S.Retail.Shelves.GetValueOrDefault(l.Key)?.Sold>=l.Units!=true))
+                r.Lines.Any(l=>!PriceAllowed(l.Key,l.Units,l.Price)||!r.Returned&&S.Retail.Shelves.GetValueOrDefault(l.Key)?.Sold>=l.Units!=true))
                 return false;
         }
         return Cart==null||(Cart.Limit==null||Euro.Valid(Cart.Limit.Value))&&Cart.Yard>=0&&Cart.Yard<F.Next&&(!Cart.NextOnly||Cart.Yard!=0)&&Enum.IsDefined(Cart.Size)&&Cart.Lines!=null&&BasketValid(Cart.Lines)&&

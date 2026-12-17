@@ -68,6 +68,9 @@ public sealed class RetailLedger
     // What the farm has ordered ahead from the suppliers, and whose vans came this morning (Preorders.cs).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Preorder>? Preorders;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<string>? Docked;
+    // Receipt lines that may still go back, and the refund for the packs on the way to the market (Returns.cs).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Bought>? Recent;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<ReceiptLine>? Carried;
 }
 
 public sealed partial class Valley
@@ -172,7 +175,7 @@ public sealed partial class Valley
         decimal cost=lines.Sum(l=>l.Price);
         int jars=0;
         decimal jarCost=0;
-        string? reason=PendingPurchase!=null?"Erst die bezahlte Bestellung abholen.":null;
+        string? reason=PendingPurchase!=null?OpenOrderBlock:null;
         foreach(var l in lines){
             var key=l.Key;var product=RangeGoods[key];
             if(l.Units>(held?InCart(key):0))reason??=SeasonBlock(key) is {Length:>0} off?off:null;
@@ -212,6 +215,7 @@ public sealed partial class Valley
         }
         shop.Order=Manifest(q);shop.Order.Day=F.Day;
         shop.LastSlip=new(F.Day,[..q.Lines],q.Yard);
+        KeepReceipt(shop,q.Lines);
         // A project has its own bill of materials. A personal list counts outstanding packs,
         // even when a walk picked them in a different order or only one cartload fitted.
         if(q.Yard==0&&shop.List.Count>0){
@@ -248,7 +252,7 @@ public sealed partial class Valley
         double distance=0,time=0;
         HaulEstimate Done(string reason)=>new([..loads],limit,kg,litres,distance,time*ClockRate,reason);
         if(o==null||o.Lines.Count==0)return Done("Kein Einkauf vorgemerkt.");
-        if(draft!=null&&(!BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList())||
+        if(draft!=null&&(!BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),o.Leg==CargoLeg.Back)||
             o.Lines.Any(l=>(o.FromShop?ShelfPrice(l.Key,l.Units):0)!=l.Price)||FitsProject(o)!=""))return Done("Ungültige Transportposition.");
         if(o.Carrier>=0)return Done($"{S.People[o.Carrier].Name} ist bereits unterwegs.");
         var at=a.Next??a.At;
@@ -335,11 +339,14 @@ public sealed partial class Valley
         var o=PendingPurchase;
         if(o==null||o.Carrier!=a.Id||a.At!=job.Goal||!ValidCollection(a,o))
             throw new InvalidOperationException("Abholung und Auftrag passen nicht zusammen.");
+        bool back=o.Leg==CargoLeg.Back;
         if(job.Tool=="collect_goods"){
+            if(back)return LoadReturn(a,o,job);
             o.OnBoard=job.Units;PickUpParts(o);
             return Yes($"{job.Units} Stück verladen · {JourneyName(o.Leg,o.Yard)}.");
         }
-        foreach(var (line,before,count) in o.Slice(o.Delivered,o.OnBoard)){
+        decimal refund=back?TakeBack(S.Retail!):0;
+        if(!back)foreach(var (line,before,count) in o.Slice(o.Delivered,o.OnBoard)){
             var id=line.Key;
             switch(RangeGoods[id].Kind){
                 case SupplyKind.Küche:
@@ -358,10 +365,12 @@ public sealed partial class Valley
         o.Courier=false;o.Delivered+=o.OnBoard;o.OnBoard=0;o.Carrier=-1;o.Capacity=0;
         if(o.Delivered==o.Total()){
             S.Retail!.Order=null;
-            return Yes($"Einkauf eingelagert · alle {o.Total()} Stück sind jetzt nutzbar.");
+            return Yes(back?$"Rückgabe abgeschlossen · {job.Units} Stück abgegeben · +{Euro.Show(refund)}.":
+                $"Einkauf eingelagert · alle {o.Total()} Stück sind jetzt nutzbar.");
         }
         if(o.Repeat&&(a==Player||Shift&&S.Trips<4))StartLoad(a,o);else o.Repeat=false;
-        return Yes($"{job.Units} Stück entladen · {o.Total()-o.Delivered} warten am Abholort.");
+        return Yes(back?$"{job.Units} Stück zurückgegeben · +{Euro.Show(refund)} · {o.Total()-o.Delivered} warten im Hauslager.":
+            $"{job.Units} Stück entladen · {o.Total()-o.Delivered} warten am Abholort.");
     }
     bool ValidCollection(Agent a,CollectOrder o){
         if(o.Capacity is not (HandLimit or BasketLimit or BarrowLimit)||o.Capacity>TransportLimit(a==Helper)||
@@ -375,12 +384,12 @@ public sealed partial class Valley
         if(S.People.Any(a=>a.Jobs.Any(j=>SupplyJob(j.Tool))&&shop?.Order?.Carrier!=a.Id))return false;
         if(!ValidWorks()||!ValidCart()||!ValidNursery())return false;
         if(shop==null)return true;
-        if(!ValidHall(shop)||!ValidSupply(shop)||!ValidPreorders(shop))return false;
+        if(!ValidHall(shop)||!ValidSupply(shop)||!ValidPreorders(shop)||!ValidReturns(shop))return false;
         if(shop.Since<1||shop.Since>F.Day||!BasketValid(shop.List)||!shop.Stars.All(RangeGoods.ContainsKey)||!Euro.Valid(shop.Capital)||shop.Installed<0)return false;
         Dictionary<string,int> waiting=[];
         if(shop.Order is {} o){
             if(o.Day<shop.Since||o.Day>F.Day||o.Lines.Count==0||o.Lines.Count>RangeGoods.Count||
-               !BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),o.FromShop)||
+               !BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),o.FromShop||o.Leg==CargoLeg.Back)||
                o.Lines.Any(l=>o.FromShop?!PriceAllowed(l.Key,l.Units,l.Price):l.Price!=0)||o.Delivered<0||o.Delivered>=o.Total()||
                o.Carrier is <-1 or >1||o.OnBoard<0||o.Carrier<0&&(o.OnBoard!=0||o.Capacity!=0||o.Repeat)||
                o.Courier&&(o.Carrier!=1||Shift||o.Repeat||o.Capacity!=HandLimit||!o.FromShop)||
@@ -404,8 +413,9 @@ public sealed partial class Valley
                line.VillageIncome>unit*line.Village||line.VillageIncome<Euro.Round(least*line.Village)-.01m*line.Village)return false;
             income+=line.Income;cash+=line.Income+line.VillageIncome-line.Cost;waiting.Remove(key);
         }
-        decimal recorded=F.Log.Expense.GetValueOrDefault("Fachmarkt")+
-            F.Reports.Sum(r=>r.Log.Expense.GetValueOrDefault("Fachmarkt"));
+        // Refunds for returned goods lower the takings of their racks (Returns.cs).
+        decimal recorded=F.Log.Expense.GetValueOrDefault("Fachmarkt")-F.Log.Income.GetValueOrDefault(ReturnAccount)+
+            F.Reports.Sum(r=>r.Log.Expense.GetValueOrDefault("Fachmarkt")-r.Log.Income.GetValueOrDefault(ReturnAccount));
         if(F.Day-F.Reports.Count<=shop.Since?recorded!=income:recorded>income)return false;
         return waiting.Count==0&&cash==shop.Capital&&RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Bauteile).All(p=>InStore(p.Key)>=0);
     }

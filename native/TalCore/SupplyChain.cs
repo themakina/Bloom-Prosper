@@ -139,6 +139,7 @@ public sealed partial class Valley
 
     void RestockRetail(){
         if(S.Retail is not {} shop)return;
+        ExpireReceipts(shop);
         var road=shop.Incoming??[];
         // Every night the retailer orders what the racks lack and what is not on the road yet.
         foreach(var (key,stock) in shop.Shelves.OrderBy(p=>p.Key,StringComparer.Ordinal)){

@@ -71,10 +71,12 @@ public sealed class CostDay
 {
     public int Day;
     public decimal Labour,Written,Depreciation,Disposal;
+    // BP-065.23 · Book value of supplies that went back to the garden centre. The refund is income of its own.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal Returned;
     [JsonConverter(typeof(SortedMap<decimal>))]public Dictionary<string,decimal> Stocked=[],Invested=[];
     [JsonConverter(typeof(SortedMap<ProductLine>))]public Dictionary<string,ProductLine> Products=[];
     public decimal Kept=>Labour+Stocked.Values.Sum()+Invested.Values.Sum();
-    public decimal Out=>Written+Products.Values.Sum(p=>p.Out);
+    public decimal Out=>Written+Returned+Products.Values.Sum(p=>p.Out);
 }
 // Straight-line wear from the day after Day. Life zero never wears (land).
 public sealed record Asset(int Day,string Kind,string Name,decimal Cost,int Life,int Site=0)
@@ -270,6 +272,17 @@ public sealed partial class Valley
         decimal take=used>=before?value:Euro.Round(value*used/before);
         if(take>=value)inputs.Remove(key);else inputs[key]=value-take;
         if(take>0)Tally(to().Parts,part,take);
+    }
+    // BP-065.23 · Supplies that go back to the garden centre leave the store with the amount of their refund.
+    // What stays keeps the rest of the value, so a quantity discount lost by the return becomes cost of the
+    // packs that are used later and no result of the return. The refund itself is income under ReturnAccount.
+    void ReturnInput(string key,int before,decimal refund){
+        var inputs=Books.Inputs;
+        int gone=before-Supply(key);
+        if(gone<=0||!inputs.TryGetValue(key,out decimal value))return;
+        decimal take=gone>=before?value:Math.Min(value,refund);
+        if(take>=value)inputs.Remove(key);else inputs[key]=value-take;
+        if(take>0)CostToday().Returned+=take;
     }
     void KeepInput(string account,string key,decimal cost){
         Tally(Books.Inputs,key,cost);

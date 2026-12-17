@@ -39,7 +39,7 @@ public sealed partial class Valley
         double metres=0,seconds=0;
         var counter=AtCounter(after,yard);
         ShoppingRoute FinishRoute(string block)=>new(yard,nextOnly,split,[..picks],[..path],counter,left,shortage,metres,seconds*ClockRate,block){Gaps=[..gaps]};
-        if(PendingPurchase!=null)return FinishRoute("Erst die bezahlte Bestellung abholen.");
+        if(PendingPurchase!=null)return FinishRoute(OpenOrderBlock);
         var target=ShoppingTarget(yard,nextOnly);
         if(target.Count==0)return FinishRoute(yard>0?"Kein offener Baubedarf. Prüfe das Hauslager.":"Lege im Katalog Artikel auf die Einkaufsliste.");
         if(!FreeToShop)return FinishRoute("Erst den aktuellen Weg abschließen.");

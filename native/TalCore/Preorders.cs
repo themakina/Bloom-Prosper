@@ -80,7 +80,7 @@ public sealed partial class Valley
         if(lines.Count==0)return Refuse("Keine Vorbestellung liegt zur Abholung bereit.");
         decimal cost=lines.Sum(l=>l.Price),jarCost=0;
         int jars=0;
-        string? reason=PendingPurchase!=null?"Erst die bezahlte Bestellung abholen.":null;
+        string? reason=PendingPurchase!=null?OpenOrderBlock:null;
         foreach(var l in lines){
             var product=RangeGoods[l.Key];
             var room=ReceivingSpace(product,jars);
@@ -118,6 +118,7 @@ public sealed partial class Valley
         }
         shop.Order=Manifest(q);shop.Order.Day=F.Day;
         shop.LastSlip=new(F.Day,[..q.Lines],0);
+        KeepReceipt(shop,q.Lines);
         shop.Preorders!.RemoveAll(p=>q.Lines.Any(l=>l.Key==p.Key));
         if(shop.Preorders.Count==0)shop.Preorders=null;
         if(shop.List.Count>0){

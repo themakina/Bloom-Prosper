@@ -19,6 +19,7 @@ public sealed partial class Valley
     }
     public (string Text,int Site,string Menu) FarmAdvice(){
         if(CreditWarning(true) is {} warning)return (warning+" Öffne die Hofkasse für deinen Ratenplan und Alternativen.",0,"finance");
+        if(PendingPurchase is {Carrier:-1,Leg:CargoLeg.Back} back)return ($"{back.Total()-back.Delivered} Stück warten im Hauslager auf den Weg zurück zum Fachmarkt. Starte die Fahrt an der Ausgabe oder beende die Rückgabe.",Market.Id,"info");
         if(PendingPurchase is {Carrier:-1} order)return ($"{order.Total()-order.Delivered} bezahlte Artikel warten im Fachmarkt. Du kannst sie selbst holen oder Mira beauftragen.",Market.Id,"info");
         int due=S.Lots.Where(l=>l.Until==F.Day).Sum(l=>l.N);
         if(due>0)return ($"{due} Stück sind heute zum letzten Mal haltbar. Prüfe deinen Vorrat vor Mitternacht.",0,"supply");

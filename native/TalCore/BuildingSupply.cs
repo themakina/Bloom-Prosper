@@ -2,7 +2,8 @@ using Bloom;
 using static Bloom.Result;
 namespace Tal;
 
-public enum CargoLeg { Shopping, Direct, FromHome, ToHome }
+// Back carries unused supplies from the house store to the garden centre (Returns.cs).
+public enum CargoLeg { Shopping, Direct, FromHome, ToHome, Back }
 
 public sealed partial class Valley
 {
@@ -18,10 +19,11 @@ public sealed partial class Valley
     }
 
     Site Pickup(CollectOrder o)=>o.Leg switch{
-        CargoLeg.FromHome=>Home,CargoLeg.ToHome=>By(o.Yard)!,_=>Market
+        CargoLeg.FromHome or CargoLeg.Back=>Home,CargoLeg.ToHome=>By(o.Yard)!,_=>Market
     };
-    Site DestinationOf(CollectOrder o)=>o.Leg is CargoLeg.Direct or CargoLeg.FromHome?By(o.Yard)!:Home;
+    Site DestinationOf(CollectOrder o)=>o.Leg is CargoLeg.Direct or CargoLeg.FromHome?By(o.Yard)!:o.Leg==CargoLeg.Back?Market:Home;
     public string JourneyName(CargoLeg leg,int yard){
+        if(leg==CargoLeg.Back)return "Hauslager → Fachmarkt";
         string name=By(yard)?.BuildAs is {} kind?Spec.All[kind].Name+" № "+yard:"Baustelle";
         return leg switch{
             CargoLeg.Direct=>"Fachmarkt → "+name,
@@ -34,6 +36,7 @@ public sealed partial class Valley
     string FitsProject(CollectOrder o){
         if(!Enum.IsDefined(o.Leg))return "Transportart prüfen.";
         if(o.Leg==CargoLeg.Shopping)return o.Yard==0?"":"Ziel der Bestellung prüfen.";
+        if(o.Leg==CargoLeg.Back)return FitsReturn(o);
         if(By(o.Yard) is not {Kind:"yard"} yard||WorkAt(o.Yard) is not {} state)return "Baustelle nicht verfügbar.";
         if(Player.Jobs.Any(j=>j.Id==yard.Id&&AssemblyJob(j.Tool)))return "Die Montage läuft noch.";
         var recipe=Buildings[yard.BuildAs!];
@@ -107,8 +110,9 @@ public sealed partial class Valley
 
     public Result EndTransfer(){
         if(PendingPurchase is not {Carrier:-1,FromShop:false})return No("Nur pausierte Hoftransporte können beendet werden.");
+        bool back=Returning;
         S.Retail!.Order=null;Revision++;
-        return Yes("Restliche Wege entfallen. Bereits entladene Ware bleibt vor Ort.");
+        return Yes(back?"Rückgabe beendet. Was noch im Hauslager liegt, bleibt dort.":"Restliche Wege entfallen. Bereits entladene Ware bleibt vor Ort.");
     }
 
     // All uninstalled material belongs to exactly one of three places: depot, site or carrier.

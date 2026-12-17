@@ -48,6 +48,7 @@ static class HallTests
         Deliveries();
         Offers();
         Preorders();
+        Returns();
         MixedBasket();
         FullAssortment();
         var reference=Valley.Create(83);
@@ -1000,6 +1001,219 @@ static class HallTests
         }
         Check(asked>=20&&settled>=8&&lapsed>=1&&struck>=2,$"Zufallslauf zu dünn · {asked} bestellt, {settled} bezahlt, {lapsed} verfallen, {struck} gestrichen");
         Console.WriteLine($"OK VORBESTELLUNG · 30 Saatportionen, 8 Sträucher und 6 Kräuter über den Regalbestand hinaus bestellt, nach {string.Join(", ",new[]{"pea",herb,shrub}.Select(k=>Valley.SupplierOf(k).Days))} Tagen an der Ausgabe und bei Abholung bezahlt · Regal und Händlerkasse unberührt · Erinnerung und Verfall nach {Valley.HoldDays} Tagen · Schnee und Engpass ({gap.Supplier.Name}, Tag {gap.From} bis {gap.Until}) verschieben die Lieferung · 40 Tage Zufallslauf mit {asked} Vorbestellungen, {settled} bezahlt ({pieces} Stück abgeholt), {lapsed} verfallen, {struck} gestrichen · Spielstand in jedem Zwischenstand");
+    }
+    // BP-065.23 · Unused supplies go back against the receipt: by hand or barrow, in part or whole, with the books in step.
+    static void Returns(){
+        static string Name(string key)=>Valley.RangeGoods[key].Name;
+        string tool=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Werkzeuge).Key;
+        string bulk=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Großpackungen).Key,grain=Valley.SeedOf(bulk);
+        string jar=Valley.Library.Recipes["apfelmus"].Pack;
+        var v=Valley.Create(271);v.F.Money=3000;v.S.Barrow=true;
+        decimal paidIn=v.Balance().Unexplained;
+        int day=v.F.Day;
+        Check(v.Returnables().Count==0&&!v.Returning&&v.RefundFor("pea",1)==0&&v.OpenReturn("pea")==0&&!v.ReturnNews().Any()&&
+              v.QuoteReturn([new("pea",1)]).Block==$"{Name("pea")} · kein Beleg aus den letzten 3 Tagen."&&
+              v.QuoteReturn([]).Block=="Wähle Ware und Menge für die Rückgabe."&&v.QuoteReturn([new("pea",0)]).Block=="Wähle Ware und Menge für die Rückgabe."&&
+              v.QuoteReturn([new(tool,1)]).Block==$"{Name(tool)} ist vom Umtausch ausgeschlossen."&&
+              !v.StartReturn(v.QuoteReturn([new("pea",1)])).Ok&&!v.StartReturn(null!).Ok&&v.S.Retail==null,"ohne Beleg keine Rückgabe");
+        int seeds=v.F.Seeds["pea"],compost=v.F.Items["compost"];
+        decimal money=v.F.Money,peaPrice=v.ShelfPrice("pea",10),compostPrice=v.ShelfPrice("compost",4),toolPrice=v.ShelfPrice(tool,1);
+        var basket=v.QuoteBasket([new("pea",10),new("compost",4),new(tool,1)]);
+        Accept(v.Checkout(basket));
+        Check(basket.Cost==peaPrice+compostPrice+toolPrice&&peaPrice==v.ListPrice("pea",10)&&peaPrice<10*v.ListPrice("pea",1)&&
+              v.S.Retail!.Recent!.SequenceEqual([new Bought(day,"pea",10,peaPrice),new Bought(day,"compost",4,compostPrice)])&&
+              v.QuoteReturn([new("pea",1)]).Block=="Erst die offene Lieferung abschließen.","Beleg merkt, was zurückgehen kann");
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);
+        EnterpriseTests.Audit(v,paidIn);
+        var rows=v.Returnables().ToDictionary(r=>r.Key);
+        decimal peaBack=peaPrice-v.ListPrice("pea",7);
+        Check(v.F.Day==day&&v.PendingPurchase==null&&v.F.Seeds["pea"]==seeds+10&&v.F.Items["compost"]==compost+4&&rows.Count==2&&
+              rows["pea"]==new ReturnRow("pea",10,10,day+3,peaPrice)&&rows["compost"]==new ReturnRow("compost",4,4,day+3,compostPrice)&&
+              v.RefundFor("pea",3)==peaBack&&peaBack>0&&peaBack<3*v.ListPrice("pea",1)&&v.RefundFor("pea",10)==peaPrice&&v.RefundFor("pea",11)==0&&
+              v.QuoteReturn([new("pea",11)]).Block==$"{Name("pea")} · nur 10 Stück stehen auf Belegen der letzten 3 Tage.","Rückgabeliste und Erstattung nach Mengenrabatt");
+        var slip=v.QuoteReturn([new("pea",3),new("compost",4)]);
+        Check(slip is {Block:"",Leg:CargoLeg.Back,Yard:0,InHall:false}&&slip.Cost==peaBack+compostPrice&&
+              slip.Lines.SequenceEqual([new ReceiptLine("pea",3,0),new ReceiptLine("compost",4,0)])&&v.EstimateHaul(slip,false) is {Block:"",Loads.Length:1}&&
+              v.JourneyName(CargoLeg.Back,0)=="Hauslager → Fachmarkt","Rückgabeschein");
+        var untouched=ValleyStore.Encode(v);
+        Check(!v.StartReturn(slip with{Cost=slip.Cost+.01m}).Ok&&!v.MoveParts(slip).Ok&&!v.Checkout(slip).Ok&&!v.PayPreorders(slip).Ok&&
+              !v.StartReturn(slip with{Leg=CargoLeg.Shopping}).Ok&&ValleyStore.Encode(v).SequenceEqual(untouched),"veränderter Schein bucht nichts");
+        Invalid(v,x=>x.S.Retail!.Recent=[]);
+        Invalid(v,x=>x.S.Retail!.Recent!.Add(new(x.F.Day,tool,1,toolPrice)));
+        Invalid(v,x=>x.S.Retail!.Recent![0]=x.S.Retail.Recent[0] with{Units=11});
+        Invalid(v,x=>x.S.Retail!.Recent![0]=x.S.Retail.Recent[0] with{Price=0});
+        Invalid(v,x=>x.S.Retail!.Recent![0]=x.S.Retail.Recent[0] with{Price=10*x.ListPrice("pea",1)+.01m});
+        Invalid(v,x=>x.S.Retail!.Recent![0]=x.S.Retail.Recent[0] with{Day=x.F.Day+1});
+        Invalid(v,x=>x.S.Retail!.Recent![0]=x.S.Retail.Recent[0] with{Key="keine Ware"});
+        Invalid(v,x=>x.S.Retail!.Carried=[new("pea",1,1)]);
+        var started=v.StartReturn(slip);
+        Check(started.Ok&&started.Message==$"Rückgabe begonnen · 7 Stück gehen zum Fachmarkt, {Euro.Show(slip.Cost)} kommen bei der Abgabe zurück."&&
+              v.Returning&&v.PendingPurchase is {Leg:CargoLeg.Back,FromShop:false,Carrier:0,OnBoard:0} back&&back.Total()==7&&back.Day==day&&
+              v.F.Money==money-basket.Cost&&v.F.Seeds["pea"]==seeds+10&&v.S.Retail!.Carried==null&&v.RefundOnBoard==0&&
+              v.QuoteBasket([new("pea",1)]).Block=="Erst die Rückgabe abschließen oder beenden."&&
+              v.QuoteReturn([new("pea",1)]).Block=="Die laufende Rückgabe zuerst abschließen oder beenden."&&!v.StartReturn(slip).Ok,"geplant ist noch nichts gebucht");
+        v=Reload(v);
+        Invalid(v,x=>x.S.Retail!.Order!.Lines[0]=new(tool,1,0));
+        Invalid(v,x=>x.S.Retail!.Order!.Yard=1);
+        Invalid(v,x=>x.S.Retail!.Order!.InHall=true);
+        Invalid(v,x=>x.S.Retail!.Order!.Lines[0]=x.S.Retail.Order.Lines[0] with{Price=1});
+        Wait(v,()=>v.PendingPurchase is {OnBoard:>0});v=Reload(v);
+        EnterpriseTests.Audit(v,paidIn);
+        Check(v.Player.At==v.Home.Door&&v.F.Seeds["pea"]==seeds+7&&v.F.Items["compost"]==compost&&v.S.Retail!.Carried is {Count:2} cargo&&
+              cargo[0]==new ReceiptLine("pea",3,peaBack)&&cargo[1]==new ReceiptLine("compost",4,compostPrice)&&v.RefundOnBoard==slip.Cost&&
+              v.F.Money==money-basket.Cost&&v.S.Retail.Shelves["pea"] is {Sold:10,Received:10}&&v.OnShelf("pea")==14&&
+              v.S.Retail.Recent!.Single()==new Bought(day,"pea",7,v.ListPrice("pea",7))&&v.S.Retail.LastSlip is {Returned:false},"verladen · aus Lager und Büchern, Geld erst am Markt");
+        Invalid(v,x=>x.S.Retail!.Carried=null);
+        Invalid(v,x=>x.S.Retail!.Carried![0]=x.S.Retail.Carried[0] with{Units=2});
+        Invalid(v,x=>x.S.Retail!.Carried![0]=x.S.Retail.Carried[0] with{Price=-1});
+        Invalid(v,x=>x.S.Retail!.Carried![1]=x.S.Retail.Carried[1] with{Price=compostPrice-.01m});
+        Invalid(v,x=>x.S.Retail!.Carried!.Reverse());
+        Check(!v.EndTransfer().Ok,"geladene Ware kommt immer an");
+        Drain(v);string said=v.Message;v=Reload(v);
+        EnterpriseTests.Audit(v,paidIn);
+        var kept=v.S.Retail!.Shelves["pea"];
+        Check(v.Player.At==v.Market.Door&&v.PendingPurchase==null&&!v.Returning&&v.F.Money==money-basket.Cost+slip.Cost&&
+              v.F.Log.Income[Valley.ReturnAccount]==slip.Cost&&kept is {Sold:7,Received:7}&&kept.Income==v.ListPrice("pea",7)&&
+              v.S.Retail.Shelves.GetValueOrDefault("compost") is null or {Sold:0,Received:0,Income:0}&&v.OnShelf("pea")==17-kept.Village&&
+              v.S.Retail.LastSlip is {Returned:true,Lines.Length:3}&&v.S.Retail.Carried==null&&v.F.Seeds["pea"]==seeds+7&&v.F.Items["compost"]==compost&&
+              said==$"Rückgabe abgeschlossen · 7 Stück abgegeben · +{Euro.Show(slip.Cost)}."&&
+              v.Books.Days[^1] is {} bookDay&&bookDay.Day==day&&bookDay.Returned==slip.Cost&&v.Earnings(1).Other==0,"abgegeben und erstattet");
+        Invalid(v,x=>x.F.Log.Income[Valley.ReturnAccount]+=.01m);
+        Invalid(v,x=>x.S.Retail!.Shelves["pea"].Sold=6);
+        // The seven packs that stayed keep their own period. Tools stay with the farm.
+        Check(v.Returnables().Single()==new ReturnRow("pea",7,7,day+3,v.ListPrice("pea",7))&&v.QuoteReturn([new(tool,1)]).Block==$"{Name(tool)} ist vom Umtausch ausgeschlossen.","Rest bleibt rückgabefähig");
+        // Seed set aside for sowing and seed bred on the farm stay. Only free bought portions go back.
+        int free=v.FreeOf("pea",0);
+        v.F.Seeds["pea"]-=free-2;
+        Check(v.Returnables().Single() is {Units:2,Open:7}&&
+              v.QuoteReturn([new("pea",3)]).Block==$"{Name("pea")} · nur 2 gekaufte Portionen sind frei. Eigene Saat und vorgemerkte Aussaat bleiben am Hof.","nur freie Saat");
+        v.F.Seeds["pea"]+=free-2;
+        // Day three is the last day. The mailbox says so, and the morning after the receipt is filed away.
+        Accept(v.Finish());Accept(v.Finish());v.Observe();Accept(v.Finish());v.Observe();v=Reload(v);
+        string last=$"Letzter Tag für die Rückgabe · 7 × {Name("pea")}. Unbenutzte Ware nimmt der Fachmarkt nur noch heute zum bezahlten Preis zurück.";
+        Check(v.F.Day==day+3&&v.ReturnNews().Single()==last&&v.Notices.Count(n=>n.Text==last&&n.Day==day+3&&n.Path=="receipt"&&n.Kind==BulletinKind.Market)==1&&
+              v.Returnables().Single().Until==day+3&&v.QuoteReturn([new("pea",7)]).Block=="","letzter Tag mit Hinweis im Postfach");
+        // A trip that was planned in time but waits over night finds the period over when it loads.
+        Accept(v.StartReturn(v.QuoteReturn([new("pea",7)])));
+        var waiting=v.PendingPurchase!;
+        Accept(v.PausePickup(waiting,0,0,0));
+        Check(v.Returning&&v.PendingPurchase is {Carrier:-1}&&!v.Busy,"Rückgabe pausiert");
+        Accept(v.Finish());v=Reload(v);
+        Check(v.F.Day==day+4&&v.Returning&&v.S.Retail!.Recent==null&&v.Returnables().Count==0&&!v.ReturnNews().Any(),"Beleg abgelegt");
+        decimal cash=v.F.Money;
+        Accept(v.CollectGoods());Drain(v);said=v.Message;v=Reload(v);
+        EnterpriseTests.Audit(v,paidIn);
+        Check(v.PendingPurchase==null&&!v.Busy&&v.F.Money==cash&&v.F.Seeds["pea"]==seeds+7&&v.S.Retail!.Shelves["pea"].Sold==7&&
+              said==$"Rückgabe beendet · {Name("pea")} · die Frist von 3 Tagen ist abgelaufen."&&
+              v.QuoteReturn([new("pea",1)]).Block==$"{Name("pea")} · kein Beleg aus den letzten 3 Tagen.","Frist abgelaufen");
+
+        // By hand in several trips: stop after the first, end the rest, start again later. Bulk packs count six portions.
+        v=Valley.Create(271);v.F.Money=600;
+        paidIn=v.Balance().Unexplained;day=v.F.Day;money=v.F.Money;
+        seeds=v.F.Seeds["pea"];int grains=v.F.Seeds[grain];
+        decimal fourteen=v.ShelfPrice("pea",14),bulkPrice=v.ShelfPrice(bulk,1);
+        Accept(v.Checkout(v.QuoteBasket([new("pea",14),new(bulk,1)])));
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);
+        Check(v.F.Seeds["pea"]==seeds+14+(grain=="pea"?6:0)&&v.F.Seeds[grain]==grains+6+(grain=="pea"?14:0)&&
+              v.Returnables().Single(r=>r.Key==bulk) is {Units:1,Open:1} pack&&pack.Refund==bulkPrice,"Großpackung im Saatlager");
+        var whole=v.QuoteReturn([new("pea",14),new(bulk,1)]);
+        Check(whole.Block==""&&whole.Cost==fourteen+bulkPrice&&v.EstimateHaul(whole,false).Loads.Length==3,"drei Wege von Hand");
+        Accept(v.StartReturn(whole));
+        Wait(v,()=>v.PendingPurchase is {Delivered:6,Carrier:0,OnBoard:0});said=v.Message;v=Reload(v);
+        EnterpriseTests.Audit(v,paidIn);
+        decimal first=fourteen-v.ListPrice("pea",8);
+        Check(v.F.Money==money-fourteen-bulkPrice+first&&v.S.Retail!.Recent![0]==new Bought(day,"pea",8,v.ListPrice("pea",8))&&
+              v.S.Retail.Shelves["pea"] is {Sold:8,Received:8}&&said==$"6 Stück zurückgegeben · +{Euro.Show(first)} · 9 warten im Hauslager.","erste Ladung erstattet");
+        var open=v.PendingPurchase!;
+        Accept(v.PausePickup(open,6,0,0));
+        var ended=v.EndTransfer();
+        Check(ended.Ok&&ended.Message=="Rückgabe beendet. Was noch im Hauslager liegt, bleibt dort."&&v.PendingPurchase==null&&
+              v.F.Seeds["pea"]==seeds+8+(grain=="pea"?6:0)&&v.Returnables().Count==2,"Rest bleibt am Hof und rückgabefähig");
+        v=Reload(v);
+        Accept(v.StartReturn(v.QuoteReturn([new(bulk,1),new("pea",8)])));Drain(v);v=Reload(v);
+        EnterpriseTests.Audit(v,paidIn);
+        Check(v.PendingPurchase==null&&v.F.Money==money&&v.F.Seeds["pea"]==seeds&&v.F.Seeds[grain]==grains&&v.S.Retail!.Recent==null&&
+              v.S.Retail.Shelves.Values.All(x=>x.Sold==0)&&v.F.Log.Income[Valley.ReturnAccount]==fourteen+bulkPrice&&
+              v.S.Retail.Capital==RetailLedger.InitialCash+v.S.Retail.Shelves.Values.Sum(x=>x.VillageIncome-x.Cost),"alles zurück, Kasse wie vor dem Einkauf");
+
+        // A shortage at loading ends the trip before anything is booked.
+        Accept(v.Checkout(v.QuoteBasket([new("compost",3)])));Accept(v.CollectGoods());Drain(v);
+        Accept(v.StartReturn(v.QuoteReturn([new("compost",3)])));
+        // A hand carries two bags of compost. One of them is missing when the first load is due.
+        cash=v.F.Money;v.F.Items["compost"]=1;
+        Drain(v);said=v.Message;v=Reload(v);
+        Check(v.PendingPurchase==null&&!v.Busy&&v.F.Money==cash&&v.S.Retail!.Carried==null&&v.OpenReturn("compost")==3&&
+              said==$"Rückgabe beendet · {Name("compost")} · nur {v.F.Items["compost"]} Stück liegen unverbraucht und frei im Hauslager."&&
+              v.Returnables().Single() is {Units:var spare,Open:3}&&spare==v.F.Items["compost"],"fehlende Ware beendet die Rückgabe");
+
+        // Jars: the rack in the kitchen and the sum paid for jars follow the return.
+        v=Valley.Create(263);v.F.Money=900;v.S.Barrow=true;
+        Accept(v.Build("kitchen",new(0,4)));
+        paidIn=v.Balance().Unexplained;money=v.F.Money;
+        decimal six=v.ShelfPrice(jar,6);
+        Check(v.QuoteReturn([new(jar,1)]).Block==$"{Name(jar)} · kein Beleg aus den letzten 3 Tagen.","Gläser ohne Beleg");
+        Accept(v.Checkout(v.QuoteBasket([new(jar,6)])));Accept(v.CollectGoods());Drain(v);v=Reload(v);
+        Check(v.Packs.Bought[jar]==6&&v.Packs.Paid==six&&six<6*v.ListPrice(jar,1),"sechs Gläser mit Mengenrabatt");
+        Accept(v.StartReturn(v.QuoteReturn([new(jar,2)])));Drain(v);v=Reload(v);
+        EnterpriseTests.Audit(v,paidIn);
+        Check(v.Packs.Bought[jar]==4&&v.Packs.Paid==v.ListPrice(jar,4)&&v.F.Money==money-v.ListPrice(jar,4)&&v.Packs.Stored==4,"zwei Gläser zurück, Rabatt entfällt");
+        Accept(v.StartReturn(v.QuoteReturn([new(jar,4)])));Drain(v);v=Reload(v);
+        EnterpriseTests.Audit(v,paidIn);
+        Check(!v.Packs.Bought.ContainsKey(jar)&&v.Packs.Paid==0&&v.F.Money==money&&v.Packs.Stored==0,"alle Gläser zurück");
+
+        // A pre-order goes back like every purchase. The supplier takes back what the rack does not need.
+        v=Valley.Create(263);v.F.Money=900;v.S.Barrow=true;
+        paidIn=v.Balance().Unexplained;money=v.F.Money;seeds=v.F.Seeds["pea"];
+        Accept(v.PlacePreorder(v.QuotePreorder("pea",30)));Accept(v.Finish());
+        Accept(v.PayPreorders(v.QuoteReady()));Accept(v.CollectGoods());Drain(v);v=Reload(v);
+        Check(v.F.Seeds["pea"]==seeds+30&&v.Returnables().Single() is {Key:"pea",Units:30,Open:30},"Vorbestellung im Saatlager");
+        Accept(v.StartReturn(v.QuoteReturn([new("pea",30)])));Drain(v);v=Reload(v);
+        EnterpriseTests.Audit(v,paidIn);
+        Check(v.F.Money==money&&v.F.Seeds["pea"]==seeds&&v.S.Retail!.Shelves.GetValueOrDefault("pea") is null or {Sold:0,Received:0,Income:0} &&
+              v.S.Retail.Shelves.Values.All(x=>x.Restocked<=x.Sold+x.Village)&&v.OnShelf("pea")==24-(v.S.Retail.Shelves.GetValueOrDefault("pea")?.Village??0)+(v.S.Retail.Shelves.GetValueOrDefault("pea")?.Restocked??0),"Vorbestellung zurück");
+
+        // Bought on an offer day: the refund follows the price that was paid.
+        v=Valley.Create(263);v.F.Money=900;v.S.Barrow=true;
+        paidIn=v.Balance().Unexplained;
+        for(int night=0;night<80&&v.Off("pea")==0;night++)Accept(v.Finish());
+        int off=v.Off("pea");
+        Check(off>0,"kein Angebotstag des Saatguthauses gefunden");
+        money=v.F.Money;
+        decimal reduced=v.ShelfPrice("pea",10);
+        Accept(v.Checkout(v.QuoteBasket([new("pea",10)])));Accept(v.CollectGoods());Drain(v);v=Reload(v);
+        decimal rest=Euro.Round(v.ListPrice("pea",6)*(100-off)/100);
+        Check(reduced==Euro.Round(v.ListPrice("pea",10)*(100-off)/100)&&v.RefundFor("pea",4)==reduced-rest,"Erstattung zum Angebotspreis");
+        Accept(v.StartReturn(v.QuoteReturn([new("pea",4)])));Drain(v);v=Reload(v);
+        EnterpriseTests.Audit(v,paidIn);
+        Check(v.F.Money==money-rest&&v.S.Retail!.Recent!.Single().Price==rest&&v.S.Retail.Shelves["pea"].Income==rest,"Angebotsstufe bleibt am Rest");
+
+        // Forty days of buying and giving back with a save after every step.
+        v=Valley.Create(298);v.F.Money=2500;v.S.Barrow=true;
+        paidIn=v.Balance().Unexplained;
+        var random=new Random(23);
+        string[] goods=["pea","compost","wheat",bulk,"radish"];
+        int trips=0,packs=0;
+        for(int round=0;round<40;round++){
+            if(v.PendingPurchase==null&&random.Next(3)>0){
+                var wish=goods.OrderBy(_=>random.Next()).Take(1+random.Next(3)).Select(k=>new BasketLine(k,1+random.Next(Math.Min(8,Math.Max(1,v.OnShelf(k)))))).ToList();
+                var offer=v.QuoteBasket(wish);
+                if(offer.Block==""){Accept(v.Checkout(offer));Accept(v.CollectGoods());Drain(v);v=Reload(v);EnterpriseTests.Audit(v,paidIn);}
+            }
+            var choice=v.Returnables().Where(r=>r.Units>0&&random.Next(2)==0).Select(r=>new BasketLine(r.Key,1+random.Next(r.Units))).ToList();
+            if(choice.Count>0&&v.PendingPurchase==null&&v.QuoteReturn(choice) is {Block:""} note){
+                decimal before=v.F.Money;
+                Accept(v.StartReturn(note));
+                if(random.Next(4)==0){Wait(v,()=>v.PendingPurchase is {OnBoard:>0});v=Reload(v);EnterpriseTests.Audit(v,paidIn);}
+                Drain(v);v=Reload(v);
+                EnterpriseTests.Audit(v,paidIn);
+                Check(v.PendingPurchase==null&&v.F.Money==before+note.Cost,"Erstattung im Zufallslauf "+round);
+                trips++;packs+=note.Lines.Sum(l=>l.Units);
+            }
+            Accept(v.Finish());v=Reload(v);
+            EnterpriseTests.Audit(v,paidIn);
+        }
+        Check(trips>=8&&packs>=20,"zu wenige Rückgaben im Zufallslauf");
+        Console.WriteLine($"OK RÜCKGABE · Erstattung nach Mengenrabatt und Angebotsstufe, drei Tage Frist mit Hinweis, Teilwege von Hand, Gläser, Großpackung und Vorbestellung, {trips} Rückgaben mit {packs} Stück in 40 Tagen, Betriebsrechnung ohne Differenz");
     }
     static void MixedBasket(){
         var v=Valley.Create(263);

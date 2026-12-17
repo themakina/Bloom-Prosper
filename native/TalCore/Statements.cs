@@ -106,6 +106,8 @@ public sealed partial class Valley
                 losses+=line.Loss+line.OwnCost;
             }
             losses+=row.Written;assigned+=row.Labour;wear+=row.Depreciation;disposal+=row.Disposal;
+            // BP-065.23 · A refund counts only with what it exceeds or misses the book value of the returned supplies.
+            other-=row.Returned;
             invested+=row.Invested.Values.Sum();stocked+=row.Labour+row.Stocked.Values.Sum();gone+=row.Out;
         }
         AmountLine[] Rows(Dictionary<string,decimal> values)=>values.Where(p=>p.Value!=0).Select(p=>new AmountLine(p.Key,p.Value))
@@ -199,7 +201,7 @@ public sealed partial class Valley
                a.Cost<=0||!SoundAmount(a.Cost)||a.Life<0||a.Life>2000||(a.Life>0)!=(AssetYears(a.Kind)>0)||a.Site<0||a.Site>=f.Next)return false;
         int previous=b.Since-1;
         foreach(var row in b.Days){
-            if(row==null||row.Day<=previous||row.Day>f.Day||!SoundAmount(row.Labour)||!SoundAmount(row.Written)||
+            if(row==null||row.Day<=previous||row.Day>f.Day||!SoundAmount(row.Labour)||!SoundAmount(row.Written)||!SoundAmount(row.Returned)||
                !SoundAmount(row.Depreciation)||!SoundAmount(row.Disposal)||!SoundParts(row.Stocked,64)||!SoundParts(row.Invested,64)||
                !SoundLines(row.Products))return false;
             previous=row.Day;

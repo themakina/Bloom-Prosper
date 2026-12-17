@@ -128,6 +128,7 @@ public sealed partial class Valley
         if(tomorrow&&SupplyNews() is {} supply)Note(supply,BulletinKind.Market,"supplies",Market.Id);
         if(tomorrow)foreach(var offer in OfferNews())Note(offer,BulletinKind.Market,"supplies",Market.Id);
         if(tomorrow)foreach(var held in PreorderNews())Note(held,BulletinKind.Market,"supplies",Market.Id);
+        if(tomorrow)foreach(var last in ReturnNews())Note(last,BulletinKind.Market,"receipt",Market.Id);
         if(tomorrow&&CreditWarning() is {} credit)Note(credit,BulletinKind.Warning,"bank");
         if(tomorrow&&ShowNotice() is {} show)Note(show,BulletinKind.Honour,"chronicle");
         if(S.Chronicle is {} annals){
