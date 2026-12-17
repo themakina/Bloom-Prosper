@@ -186,12 +186,20 @@
       "supplement": [
         "Lieferanten-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "a45f549d5c35db210d16b4a6f23b200d9f83a76bbb0c9bfbc838f7f3be2d746c",
+      "results": "3761d4ab406263a81e7c06d9c823c937b0c188f74568ad1eeac98bb8195ed0c6",
+      "supplement": [
+        "Logik-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "a45f549d5c35db210d16b4a6f23b200d9f83a76bbb0c9bfbc838f7f3be2d746c",
-  "results": "3761d4ab406263a81e7c06d9c823c937b0c188f74568ad1eeac98bb8195ed0c6",
+  "code": "0236781d82054ea38395a7ae7762e42390ddeae388d71c989348d27924ba92bb",
+  "results": "d1d7e27f9b2fcb0c025fb5196742da7b4d197ef6f2daca48fca721938730d5e1",
   "supplement": [
-    "Logik-Linux.txt"
+    "Logikszenarien-Linux.txt"
   ]
 }
