@@ -263,7 +263,7 @@ public sealed partial class Valley
                 Game.BookSale(l.K,l.Q,line.N,line.Value);
                 Consume(Enumerable.Repeat(l.Id,line.N).ToList());
             }
-            b.Wallet-=due;b.Visits++;b.Shopping=new(job.K,count);
+            Spend(b,due);b.Visits++;b.Shopping=new(job.K,count);
             Ledger.Bought[b.Id-2]+=count;
             ReleaseVisit(b.Id);
             f.Lines.RemoveAll(l=>l.Person==b.Id);
