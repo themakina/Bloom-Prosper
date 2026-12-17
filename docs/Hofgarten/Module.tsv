@@ -73,6 +73,7 @@ native/Tal/Botanical.cs	Client	BP-105 BP-106 BP-130 BP-134	21	–
 native/Tal/Botany.cs	Client	BP-101 BP-046 BP-103	9	–
 native/Tal/BotanyChecks.cs	Clienttest	BP-037	4	–
 native/Tal/BreedingChecks.cs	Clienttest	BP-038 BP-032	8	–
+native/Tal/BudgetBook.cs	Client	BP-066 BP-064	5	–
 native/Tal/BuildingChecks.cs	Clienttest	BP-014	1	–
 native/Tal/BuildingSurfaces.cs	Client	BP-021	2	–
 native/Tal/BulletinCard.cs	Client	BP-137 BP-105	5	–
@@ -103,7 +104,7 @@ native/Tal/DetailReturn.cs	Client	BP-136 BP-138	4	–
 native/Tal/DeviceWindow.cs	Client	BP-081 BP-132	6	–
 native/Tal/EarthChecks.cs	Clienttest	BP-013	1	–
 native/Tal/EarthPanel.cs	Client	BP-013	10	–
-native/Tal/EnterpriseChecks.cs	Clienttest	BP-071 BP-069	5	–
+native/Tal/EnterpriseChecks.cs	Clienttest	BP-071 BP-069 BP-066	5	–
 native/Tal/EnterpriseWindow.cs	Client	BP-071 BP-069	19	–
 native/Tal/Facade.cs	Client	BP-021	7	–
 native/Tal/FaceChecks.cs	Clienttest	BP-105 BP-141 BP-142	23	–
@@ -291,7 +292,7 @@ native/TalCore/Chronicle.cs	Kern	BP-090 BP-094	59	–
 native/TalCore/ColdChain.cs	Kern	BP-068 BP-044	39	–
 native/TalCore/Counsel.cs	Kern	BP-137 BP-136	21	–
 native/TalCore/CrewWork.cs	Kern	BP-025 BP-024 BP-057 BP-064	79	–
-native/TalCore/CropCover.cs	Kern	BP-072 BP-007	20	–
+native/TalCore/CropCover.cs	Kern	BP-072 BP-007	28	–
 native/TalCore/DecisionMemory.cs	Kern	BP-083 BP-085 BP-058	19	–
 native/TalCore/DemandPulse.cs	Kern	BP-080 BP-086 BP-065	13	–
 native/TalCore/DiscoverySearch.cs	Kern	BP-138	11	–
@@ -327,6 +328,7 @@ native/TalCore/GroundCare.cs	Kern	BP-032	10	–
 native/TalCore/Guidance.cs	Kern	BP-137	18	–
 native/TalCore/Habitat.cs	Kern	BP-032	25	–
 native/TalCore/Hauling.cs	Kern	BP-060 BP-061	19	–
+native/TalCore/HouseholdBook.cs	Kern	BP-066	21	–
 native/TalCore/Households.cs	Kern	BP-066	6	–
 native/TalCore/Individuals.cs	Kern	BP-032	11	–
 native/TalCore/Inhalte/Quellen.json	Katalog	BP-114 BP-123	0	–
@@ -445,7 +447,7 @@ native/TalTests/ContourTests.cs	Kerntest	BP-030	2	–
 native/TalTests/CoolingTrials.cs	Kerntest	BP-068	2	–
 native/TalTests/CounselTests.cs	Kerntest	BP-137	5	–
 native/TalTests/DispatchTests.cs	Kerntest	BP-064	13	–
-native/TalTests/EnterpriseTests.cs	Kerntest	BP-071 BP-069 BP-122 BP-025	39	–
+native/TalTests/EnterpriseTests.cs	Kerntest	BP-071 BP-069 BP-122 BP-025 BP-066	42	–
 native/TalTests/ExpansionTests.cs	Kerntest	BP-010	6	–
 native/TalTests/FarmSeasons.cs	Kerntest	BP-117	3	–
 native/TalTests/FinanceTests.cs	Kerntest	BP-072 BP-007	10	–

@@ -133,6 +133,7 @@ internal static class SnapshotRules
         ValidateBooks(f, s);
         Require(Financing.Valid(s),"Hofkasse, Ratenplan oder Gegenbuchung");
         Require(CropCover.Valid(s),"Ernteversicherung, Beitrag oder Erstattung");
+        Require(HouseholdBook.Valid(s),"Haushaltsbuch");
         Require(Chronicle.Valid(s),"Hofchronik, Auszeichnungen oder Stammkunden");
         Require(Valley.ValidCostBook(s),"Betriebsrechnung");
         var beds = f.Tiles.ToDictionary(b => b.Id);

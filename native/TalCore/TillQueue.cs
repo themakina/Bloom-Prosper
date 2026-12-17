@@ -87,7 +87,7 @@ public sealed partial class Valley
             if(!shop.Shelves.TryGetValue(key,out var stock))shop.Shelves[key]=stock=new();
             stock.Village++;stock.VillageIncome+=ShelfPrice(key,1);
         }
-        shop.Capital+=due;a.Wallet-=due;
+        shop.Capital+=due;Spend(a,due,shop:true);
         g.Stop++;g.Served=g.Waited=0;a.Rest=0;LeaveLine(a.Id);Revision++;
     }
     // Erst nach der letzten Angebotsprüfung aufrufen. Ein Spielstand darf
