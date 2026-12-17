@@ -53,7 +53,7 @@ public readonly record struct PlantMechanics(GrowthHabit Habit,float Height,floa
             for(int i=0;i<6;i++)
                 Check(float.TryParse(v[i+2],System.Globalization.NumberStyles.AllowDecimalPoint,culture,out n[i]),row);
             Check(n[0] is >=0 and <=1&&n[1] is >=0 and <=1&&n[2] is >=0 and <=1&&
-                n[3]>=2&&n[3]<n[4]&&n[4]<n[5]&&n[5]<=30&&(habit==GrowthHabit.Tree)==(v[0]=="apple"),row);
+                n[3]>=2&&n[3]<n[4]&&n[4]<n[5]&&n[5]<=30&&(habit==GrowthHabit.Tree)==Valley.TreeFruitKey(v[0]),row);
             Check(result.TryAdd(v[0],new(habit,Valley.Atlas.Profiles[v[0]].Height*.01f,n[0],n[1],n[2],n[3],n[4],n[5])),row);
         }
         Check(Valley.Atlas.Profiles.Keys.All(result.ContainsKey),"Kultur ohne Werte");

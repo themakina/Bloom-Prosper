@@ -123,7 +123,7 @@ public sealed partial class Valley
             if(b.Grows&&F.Find(b.Id) is {} bed){
                 foreach(var handle in BedHandles(b,bed,seed,density))yield return handle;
             }else if(b.Kind=="apple"&&Fruit(b.Id) is {} tree){
-                yield return new("pick",Label("pick"),()=>Order("pick",b.At),()=>$"+{tree.Fruit} Äpfel"){
+                yield return new("pick",Label("pick"),()=>Order("pick",b.At),()=>$"+{tree.Fruit} {FruitOn(tree).Plural}"){
                     Guard=()=>tree.Fruit>0?Room(tree.Fruit):null,Lead=true};
                 yield return new("roots",Label("roots"),()=>Order("roots",b.At),
                     ()=>$"Wurzelwasser {tree.Moisture} → {Math.Min(4,tree.Moisture+(int)Math.Min(S.Water.Can+S.Water.Well,4-tree.Moisture))} von 4 l"){Lead=true};

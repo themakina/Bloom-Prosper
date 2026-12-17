@@ -177,7 +177,7 @@ public sealed class Chronicle
             "tag"=>f.Record["profit"],
             "land"=>s.Land.Count(p=>p.Owner==0),
             "eier"=>f.Stats["eggs"],
-            "obst"=>f.Collection.GetValueOrDefault("apple"),
+            "obst"=>Valley.TreeFruits.Sum(t=>f.Collection.GetValueOrDefault(t.Key)),
             "fisch"=>f.Collection.Where(e=>Fishery.IsFish(e.Key)).Sum(e=>e.Value),
             "glas"=>s.Chronicle?.Jars??0,
             "saat"=>s.Diary?.OwnSeeds.Values.Sum()??0,
