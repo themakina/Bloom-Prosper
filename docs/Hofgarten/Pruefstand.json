@@ -472,12 +472,20 @@
       "supplement": [
         "Betriebsuebersicht-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "b8691375016884bd174cc0bb0d49af9088abbdd167f84782515c59d1dcf369b1",
+      "results": "3761f25a033f8e3edce10c15f4dd4027403aebda373628bbc7cd900ce8981a9f",
+      "supplement": [
+        "Vertretung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "b8691375016884bd174cc0bb0d49af9088abbdd167f84782515c59d1dcf369b1",
-  "results": "3761f25a033f8e3edce10c15f4dd4027403aebda373628bbc7cd900ce8981a9f",
+  "code": "6460e24c14b29e660750e530c86126c329e9168a111c1cc8982f060513c8a429",
+  "results": "09cb170c7e8833a15313e8bf43033129f45821a719cf068a97b85b651d29362e",
   "supplement": [
-    "docs/Weitental2/Tests31/Vertretung-Linux.txt"
+    "Menueordnung-Linux.txt"
   ]
 }
