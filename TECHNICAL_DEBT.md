@@ -6,6 +6,16 @@
 
 Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Preisgrenzen, Abbruch, Schichtlohn und Wiederaufnahme. Der Schichtwechsel mit Ladung ist seit der [Linux-Probe des Personals](docs/Weitental2/Tests31/Personal-Linux.txt) im Kern belegt. Offen sind die persönliche Bedienung des Trockenmenüs, ein Hoftag mit Personal unter Windows und der Vergleich eines eigenen Saatpostens unter gleichzeitigem Nährstoff- und Wassermangel. Die neuen lokalen Fachaufträge sind unter Linux mit drei echten Modellen gemessen, unter Windows und mit Grafikkarte noch nicht.
 
+## Wechsel auf Godot 4.8 und .NET 10
+
+**In Entwicklung auf einem eigenen Zweig, noch nicht in main.** Plan und Stand stehen in der [Modernisierung](docs/Weitental2/MODERNISIERUNG.md).
+
+- Der volle Linux-Lauf unter Godot 4.8 ist grün. Offen sind der Windows-Lauf des Workflows mit den 4.8-Vorlagen, der Start der entpackten EXE, Forward+ und alle Messungen auf einer echten Grafikkarte.
+- Glow und volumetrischer Nebel sehen seit Godot 4.6 heller aus (Daylight.cs). Ein Bildvergleich der Vergleichsszene steht aus, bis dahin kann das Licht anders wirken als in 1.1.0.0.
+- `SpinBox.Suffix` ist veraltet und bleibt vorerst, weil `SpinBox.Format` Nachkommastellen anders anzeigt (Controls.cs).
+- Der Zielrahmen `net10.0` steht in zwölf Werkzeugen fest im Pfad. Ein späterer Wechsel muss alle Stellen ändern, bis der Rahmen an einer Stelle abgelesen wird.
+- Szenen und Ressourcen sind noch im Format von 4.5 gespeichert. Godot 4.8 liest sie, schreibt beim nächsten Speichern im Editor aber größere Änderungen.
+
 ## Balance-Messung
 
 - Die Messung `--balance` (native/TalTests/BalanceTrials.cs) spielt nur einen einfachen Hof mit höchstens acht Beeten und Marktverkauf. Hitze, Gewitterguss und Hagel werden nicht ausgewertet, Schuppen, Kühlung, Land, Personal, Dorfrunde und Verträge fehlen. Sie gehört noch zu keinem Prüflauf im Prüfstand: Der nächste Nachweislauf nach `main` nimmt sie mit. Stufe 2 ändert nur den Preis jeder weiteren Zukauffläche. Ob 50 % je Zukauf mit genutzten Flächen und mehr Beeten noch genügt, ist nicht gemessen; unter Windows und im Bild ist der Grund unter dem Kaufknopf nicht angesehen.
