@@ -563,6 +563,10 @@ static class BreedingTests
         decimal Expected(int shift,int n=1)=>Enumerable.Range(0,n).Sum(i=>Euro.Round(v.Game.Price("pea",1,i)*(100+premium+shift)/100m));
         int top=Lot(fine.Id),low=Lot(flat.Id),mid=Lot(even.Id),trade=Lot(0);
         Check(v.TastePercent(v.FindLot(top)!)==10&&v.TastePercent(v.FindLot(low)!)==-10&&v.TastePercent(v.FindLot(mid)!)==0&&v.TastePercent(v.FindLot(trade)!)==0,"Anteil je Charge");
+        // Die Nachfrage im Haushaltsbuch (BP-066.03) rechnet mit der Charge, die die Dorfrunde zuerst nähme, samt Geschmack.
+        decimal Foreseen()=>v.DoorShares("pea").Single(x=>x.Household==person).Top;
+        Check(Foreseen()==Expected(10)&&v.VillageDemand().Single(d=>d.K=="pea").Shares.Single(x=>x.Household==person).Top==Expected(10),
+            "Nachfrage mit Geschmack · "+Euro.Show(Foreseen()));
         decimal best=Door(top),worst=Door(low),plain=Door(trade);
         Check(best==Expected(10)&&worst==Expected(-10)&&plain==Expected(0)&&Door(mid)==plain&&worst<plain&&plain<best,
             $"Dorfrunde nach Geschmack · {Euro.Show(worst)} · {Euro.Show(plain)} · {Euro.Show(best)}");
@@ -577,8 +581,11 @@ static class BreedingTests
         v=Reload(v);
         Done(v);
         Check(v.Trip==null&&v.F.Money==cash+best&&v.FindLot(top)==null&&v.FindLot(trade)!.N==1,"Verkauf zum geplanten Preis");
+        // Nach dem Verkauf nähme die Runde zuerst die fade Charge, und die Nachfrage folgt ihr.
+        Check(Foreseen()==Euro.Round(v.Game.Price("pea",1,0)*(100+v.DoorPremium(person,"pea")-10)/100m),"Nachfrage folgt der nächsten Charge · "+Euro.Show(Foreseen()));
         Console.WriteLine($"OK ZÜCHTUNG Geschmack · Dorfrunde je Stück {Euro.Show(worst)} · {Euro.Show(plain)} · {Euro.Show(best)} für Geschmack 1 · 3 · 5, "+
-            $"Handelssaat und Linie mit Geschmack 3 gleich · {n} Stück einzeln gerundet · Verkauf zum geplanten Preis, Speichern und Laden");
+            $"Handelssaat und Linie mit Geschmack 3 gleich · {n} Stück einzeln gerundet · Verkauf zum geplanten Preis, Speichern und Laden · "+
+            "Nachfrage im Haushaltsbuch mit dem Geschmack der nächsten Charge");
     }
     static void Drought(){
         // Hardiness shifts the stress nights a dry spell charges to a stand. The count of the chain stays the same for every line.
