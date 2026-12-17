@@ -422,12 +422,24 @@ internal static class HabitatTests
         // Dust comes from ground that has dried at its place.
         farm.S.Water.OpenGround=60;dry.Days=1;
         Check(farm.DustAt(gravel)==.45f*farm.DrynessAt(gravel)&&farm.DrynessAt(gravel)>farm.DrynessAt(beside)&&farm.DrynessAt(shaded)<=farm.DrynessAt(sunny),"Staub vom trockenen Boden");
+        // The meadow lives on the water of its own field: on a dry, cloudy day
+        // moss creeps on and the grass grows faster where the ground is still
+        // damp than on a field the sun has dried.
+        farm.F.Weather="cloud";farm.S.Water.OpenGround=0;dry.Days=3;
+        var land=(farm.Diary.Nature??=new()).Land??=new();
+        foreach(var c in new[]{shaded,sunny}){int i=c.Index;land.Grass[i]=100;land.Moss[i]=land.Humus[i]=land.Tracks[i]=land.Compaction[i]=land.Litter[i]=0;}
+        bool dampShade=farm.GroundMoisture(shaded)>25,drySun=farm.GroundMoisture(sunny)<=25;
+        farm.LandscapeNight();
+        int wetGrowth=land.Grass[shaded.Index]-100,dryGrowth=land.Grass[sunny.Index]-100;
+        Check(dampShade&&drySun&&land.Moss[shaded.Index]>0&&land.Moss[sunny.Index]==0&&wetGrowth>dryGrowth&&dryGrowth>0,
+            $"Wiese im feuchten Schatten +{wetGrowth}, in der trockenen Sonne +{dryGrowth}");
+        farm.F.Weather="sun";farm.S.Water.OpenGround=60;dry.Days=1;
         // A bed dug today is no longer open meadow, before and after loading.
         Work(farm,farm.Order("hoe",own.First(c=>farm.CheckSite(new Site(0,"bed",c,0,0)).Ok)));
         var bytes=ValleyStore.Encode(farm);
         var again=Reload(farm);
         Check(valley.All(c=>again.GroundMoisture(c)==farm.GroundMoisture(c))&&ValleyStore.Encode(farm).SequenceEqual(bytes),"Gleiche Feuchte nach Laden, keine neuen Felder");
-        Console.WriteLine($"OK BODENFEUCHTE · Regen tränkt alle Freiflächen · nach zwei trockenen Tagen Wiese {low} bis {high} % um das Tal-Mittel {mean:0} % · Schatten {wet[shaded]} % gegen Sonne {wet[sunny]} % · Ufer {wet[shore]} % · Senke {wet[hollow]} % statt {flatHollow} %, Kuppe {wet[crest]} % statt {flatCrest} % · Kies trocknet schneller · Beet mit eigener Feuchte · Dürre: Schatten nach 5 Tagen {late} %, nach 12 Tagen alles höchstens {parched} % · Staub nur vom abgetrockneten Boden · Laden ohne neue Felder · ganzes Tal in {ms:0} ms");
+        Console.WriteLine($"OK BODENFEUCHTE · Regen tränkt alle Freiflächen · nach zwei trockenen Tagen Wiese {low} bis {high} % um das Tal-Mittel {mean:0} % · Schatten {wet[shaded]} % gegen Sonne {wet[sunny]} % · Ufer {wet[shore]} % · Senke {wet[hollow]} % statt {flatHollow} %, Kuppe {wet[crest]} % statt {flatCrest} % · Kies trocknet schneller · Beet mit eigener Feuchte · Dürre: Schatten nach 5 Tagen {late} %, nach 12 Tagen alles höchstens {parched} % · Staub nur vom abgetrockneten Boden · Wiese wächst im feuchten Schatten um {wetGrowth}, in der trockenen Sonne um {dryGrowth} · Laden ohne neue Felder · ganzes Tal in {ms:0} ms");
     }
 
     static void AirCargoReadings()
@@ -567,12 +579,16 @@ internal static class HabitatTests
         }
         var windy=Fourth(1);var twin=Fourth(1);var loaded=Reload(Fourth(1));var fixedLeaves=Fourth(0);
         Check(Wind.At(windy.S.Seed,4,"cloud",14) is {Gust:>7.5f,Z:>.9f},"Wind der Probe");
+        // Leaves rot by the water of their field: six a night where the
+        // ground is still damp, two where it has dried.
+        int Rot(int x,int z)=>windy.GroundMoisture(new(x,z))>25?6:2;
+        int rotSource=Rot(9,-8),rotted=rotSource+Rot(9,-1)+Rot(9,1);
         foreach(var v in new[]{windy,twin,loaded,fixedLeaves})Accept(v.Finish());
         var after=windy.Diary.Nature!.Land!;
         var rest=fixedLeaves.Diary.Nature!.Land!.Litter;
         int source=after.Litter[new Cell(9,-8).Index],fence=after.Litter[new Cell(9,-1).Index],beyond=after.Litter[new Cell(9,1).Index];
-        Check(source<=80&&fence>=5&&beyond>=5&&source+fence+beyond==94&&after.Humus[new Cell(9,-1).Index]>0
-            &&rest[new Cell(9,-8).Index]==98&&rest.Sum(b=>(int)b)==98,$"Laubzug in der Nacht {source}/{fence}/{beyond}");
+        Check(source<=80&&fence>=1&&beyond>=5&&source+fence+beyond==100-rotted&&after.Humus[new Cell(9,-1).Index]>0
+            &&rest[new Cell(9,-8).Index]==100-rotSource&&rest.Sum(b=>(int)b)==100-rotSource,$"Laubzug in der Nacht {source}/{fence}/{beyond}, verrottet {rotted}");
         Check(ValleyStore.Encode(windy).SequenceEqual(ValleyStore.Encode(twin))&&ValleyStore.Encode(windy).SequenceEqual(ValleyStore.Encode(loaded)),"Laubzug nach Laden");
         Console.WriteLine($"OK LUFTFRACHT · Driftweg frei {(int)MathF.Round(open.Length)} m in 4 s, durch die Düse mit Schritten bis {(int)MathF.Round(100*stride)} cm, an der Wand entlang um die Ecke in die Tasche, {ways} Wege ohne Wand · Staub von Kies, Trampelpfad und trockenem Beet, keiner bei Regen, Nebel und Schnee · Laub einer Böennacht: {taken} von 100 ziehen ab, {held} bleiben vor dem Zaun, {wallFoot} am Wandfuß, {lost} gehen über die Grenze, im Windschatten bleibt alles liegen · Samen mit der Luft am Ort, Regel Ausbreitung und Laden");
     }
