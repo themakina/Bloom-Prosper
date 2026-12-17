@@ -156,6 +156,7 @@ BP-025.07	Verkauf und Transport durch Angestellte	workforce	Bloom Workforce	Gepl
 BP-025.08	Geplante Aussaat durch Angestellte	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-025.09	Tagesplanung durch Vorarbeit	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-025.10	Feste Tage für die Verkaufshilfe	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.11	Ausfälle mit Vorschlag zur Umplanung	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-031.01	Pflanzmuster auswählen	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.02	Saatpackungen kalkulieren	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.03	Wurzelraum und Nachbarkulturen	botany	Bloom Botany	Indirekter Bezug	–
@@ -390,7 +391,6 @@ BP-017.04	Baupläne speichern und abschnittsweise freigeben	interaction	Bedienun
 BP-025.13	Funktionale Zonen mit eigenen Regeln	workforce	Bloom Workforce	Geplant	–
 BP-106.02	Betriebsübersicht mit Sprung zur Ursache	space	Bloom Space	Kein Modellauftrag	–
 BP-024.07	Aufgabenprioritäten in sechs Stufen	priority	Arbeitsplanung	Geplant	–
-BP-025.11	Ausfälle mit Vorschlag zur Umplanung	workforce	Bloom Workforce	Geplant	–
 BP-025.12	Mehr Angestellte mit Gruppen und Leitung	workforce	Bloom Workforce	Geplant	–
 BP-079.01	Betriebsregeln mit Auslöser, Grenzen und Verlauf	automation	Bloom Automation	Geplant	–
 BP-066.05	Preisaufschlüsselung für jeden Verkaufsweg	households	Haushalte	Kein Modellauftrag	–
