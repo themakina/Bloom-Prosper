@@ -101,6 +101,131 @@
         "color": "9ebf40",
         "crown": 1.14
       }
+    },
+    {
+      "id": "sort.apfelquitte",
+      "name": "Konstantinopeler Apfelquitte",
+      "section": "Quitte",
+      "links": [
+        "FL-156",
+        "saat.jungapfel"
+      ],
+      "source": "spiel",
+      "description": "Apfelförmige Quitte. Selbstfruchtbar, reift spät und hält lange im Lager. Roh hart, gekocht duftend.",
+      "orchard": {
+        "price": 32.5,
+        "first": 12,
+        "interval": 9,
+        "season": 2,
+        "alone": 4,
+        "bonus": 1,
+        "keep": 28,
+        "donor": true,
+        "group": 4,
+        "color": "e9c93a",
+        "crown": 0.92,
+        "fruit": "quince"
+      }
+    },
+    {
+      "id": "sort.hauszwetschge",
+      "name": "Hauszwetschge",
+      "section": "Zwetschge",
+      "links": [
+        "FL-148",
+        "saat.jungapfel"
+      ],
+      "source": "spiel",
+      "description": "Alte Zwetschge für Kuchen und Mus. Selbstfruchtbar, kurze Lagerfrist.",
+      "orchard": {
+        "price": 26.9,
+        "first": 10,
+        "interval": 6,
+        "season": 0,
+        "alone": 4,
+        "bonus": 1,
+        "keep": 5,
+        "donor": true,
+        "group": 4,
+        "color": "4a3a7a",
+        "crown": 0.88,
+        "fruit": "plum"
+      }
+    },
+    {
+      "id": "sort.ungarischebeste",
+      "name": "Ungarische Beste",
+      "section": "Aprikose",
+      "links": [
+        "FL-005",
+        "saat.jungapfel"
+      ],
+      "source": "spiel",
+      "description": "Bewährte Aprikose. Blüht früh, deshalb anfällig für Blütenfrost. Früchte druckempfindlich.",
+      "orchard": {
+        "price": 34.9,
+        "first": 11,
+        "interval": 8,
+        "season": 1,
+        "alone": 4,
+        "bonus": 1,
+        "keep": 4,
+        "donor": true,
+        "group": 4,
+        "color": "f29a3a",
+        "crown": 0.8,
+        "fruit": "apricot"
+      }
+    },
+    {
+      "id": "sort.weinbergpfirsich",
+      "name": "Roter Weinbergpfirsich",
+      "section": "Pfirsich",
+      "links": [
+        "FL-147",
+        "saat.jungapfel"
+      ],
+      "source": "spiel",
+      "description": "Robuster Pfirsich mit rotem Fruchtfleisch. Selbstfruchtbar, kurz haltbar.",
+      "orchard": {
+        "price": 29.9,
+        "first": 9,
+        "interval": 7,
+        "season": 1,
+        "alone": 4,
+        "bonus": 1,
+        "keep": 4,
+        "donor": true,
+        "group": 4,
+        "color": "c8424a",
+        "crown": 0.78,
+        "fruit": "peach"
+      }
+    },
+    {
+      "id": "sort.granatapfel",
+      "name": "Granatapfel Provence",
+      "section": "Granatapfel",
+      "links": [
+        "FL-232",
+        "saat.jungapfel"
+      ],
+      "source": "spiel",
+      "description": "Vergleichsweise winterharter Granatapfel. Braucht Wärme, trägt spät im Herbst und hält lange.",
+      "orchard": {
+        "price": 39.9,
+        "first": 14,
+        "interval": 10,
+        "season": 2,
+        "alone": 3,
+        "bonus": 1,
+        "keep": 30,
+        "donor": true,
+        "group": 4,
+        "color": "b3202c",
+        "crown": 0.7,
+        "fruit": "pomegranate"
+      }
     }
   ]
 }

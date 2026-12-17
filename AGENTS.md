@@ -2,7 +2,7 @@
 
 Einstieg über [Projektstand](PROJECT_STATUS.md). GitHub `themakina/Bloom-Prosper` auf `main` ist die Quelle für neue Arbeiten. Lokale ZIP-Dateien, die Browser-Vorschau, Paket-Tags und [historische Anleitungen](Historie/Dokumentation/README.md) dienen anderen Zwecken. Nach dem Abruf mit `python3 -B native/Tools/projektstand.py` den Abstand zur letzten Prüfung feststellen. Bei parallelen Änderungen vor der Integration erneut abrufen und auf dem neuen Stand abgleichen.
 
-Verbindlich für das ganze Repository und jede Folgesitzung ist [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md), einschließlich der dortigen Register- und Sicherungsregeln.
+Verbindlich für das ganze Repository und jede Folgesitzung ist [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md), einschließlich der dortigen Register- und Sicherungsregeln. Vor jeder Änderung und vor jeder Übergabe gilt dort der [Abgleich bei jeder Änderung](DEVELOPMENT_STANDARDS.md#abgleich-bei-jeder-änderung), auch für kleine Korrekturen, Zahlenwerte, Texte und Tests.
 
 - Vor Arbeitsbeginn [themakina/Bloom-Prosper](https://github.com/themakina/Bloom-Prosper) abrufen, `origin/main` und Arbeitsbaum vergleichen, lokale Abweichungen sowie einen wiederherstellbaren Ausgangsstand verlustfrei sichern. Bei Divergenz zuerst prüfen. Nur die aktuelle Hauptentwicklung fortsetzen. Historische Branches, Tags, Archivstände, Spielstände und Ausschlüsse erhalten. Keine destruktiven Resets oder Force-Pushes.
 - Anforderungen, Entscheidungen und bestehende Funktionen zuerst prüfen. Im vorhandenen System arbeiten. Neue und geänderte Mechaniken samt Abhängigkeiten, Bedienweg, Grenzen und konkreten Nachweisen in der zentralen Registerquelle pflegen. Überholte Nachweise und Duplikate bereinigen. Register inklusive HTML neu erzeugen, validieren und mit Code, Tests, Versionsstand und Changelog versionieren.
@@ -15,6 +15,7 @@ Verbindlich für das ganze Repository und jede Folgesitzung ist [DEVELOPMENT_STA
 - Zuerst Sicherung, Registerabgleich und Verhaltensprobe. Dann Risiken priorisieren, kleine Fachgrenzen verbessern, automatisieren und mit gleichen Eingaben messen. Wartbarkeit, Wiederverwendung und Entwicklungseffizienz sind Abnahmekriterien.
 - `python3 -B native/Tools/arbeitsplan.py 065 --json` liefert die betroffenen Dateien und offenen Arbeiten. `--diff origin/main` prüft Änderungen. Einstieg über [Registerquellen](docs/Hofgarten/Anforderungen.psv) und [Teilfunktionen](docs/Hofgarten/Funktionen.psv). Für ein Thema gezielt die benannten Dateien öffnen.
 - Jede Änderung am Spielcode bekommt einen eigenen Prüflauf mit neuem Protokoll, siehe [Prüflauf nach einer Änderung am Spiel](TESTING.md#prüflauf-nach-einer-änderung-am-spiel) mit `native/Tools/einzelnachweis.sh` und `native/Tools/pruefstand_eintragen.py`. Immer nur eine Änderung zur Zeit nach `main` zusammenführen.
+- Zeitsprünge in Proben in Spielminuten angeben, etwa `v.Advance(120/Valley.ClockRate)` statt fester Sekunden. Eine Sekunde bei 1× ist eine Spielminute (BP-004.01), so gelten Proben bei jeder Tageslänge.
 - Änderungen an Hud, Main und Valley nach Verantwortung trennen. Keine zweite Buchungslogik, unabhängige Simulationskerne oder Entfernung zugunsten besserer Statistiken. Anforderungen an Nachweise, Tests und Messungen stehen im Entwicklungsstandard.
 
 ## Öffentliche GitHub-Seiten pflegen

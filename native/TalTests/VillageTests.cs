@@ -31,7 +31,7 @@ static class VillageTests
             orientations.Add(v.Market.Dir);
             Check(v.S.Sites.Count(x=>x.Kind=="lantern"&&x.Owner==1)==3&&v.S.Sites.Where(x=>x.Kind=="border").All(x=>v.Land(x.At)?.Owner==1&&!v.Map.Free(x.At)),"Gemeindeland und Hindernisse");
             v.F.Minutes=704;
-            v.Advance(29);
+            v.Advance(58/Valley.ClockRate);
             Check(v.Buyers.Select(a=>a.At).Distinct().Count()==4,"Getrennte Treffpunkte");
             Check(v.Buyers.All(a=>v.Companion(a) is {} p&&v.Companion(p)==a),"Gegenseitige Begrüßung");
             Check(v.Buyers.All(a=>v.At(a.At) is {Kind:"path",Owner:1}&&v.Whereabouts(a)=="Am Gasthof"),"Vier Gäste "+seed+" "+string.Join(",",v.Buyers.Select(v.Whereabouts)));
@@ -60,7 +60,8 @@ static class VillageTests
         calm.Advance(20);
         Check(calm.Buyers.All(calm.Indoors)&&calm.Buyers.All(calm.WindowsLit),"Heimkehr vor der Nacht");
         double walks=calm.Buyers.Sum(a=>a.Metres);
-        calm.Advance(100);
+        // Past midnight to 00:07, the same game time for any day length.
+        calm.Advance((1447-calm.F.Minutes)/Valley.ClockRate);
         Check(calm.F.Day==2&&calm.Buyers.All(calm.Indoors)&&!calm.Buyers.Any(calm.WindowsLit)&&
               walks==calm.Buyers.Sum(a=>a.Metres),"Schlaf über Mitternacht");
         var run=Valley.Create(263);

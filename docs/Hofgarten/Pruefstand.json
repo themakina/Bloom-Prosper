@@ -672,12 +672,44 @@
       "supplement": [
         "Kuehlstrom-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "aff8371f239d9c1e2a64e824d1f967d70a0650620a64d0c2f2c6eaa33fa952fa",
+      "results": "807377b7d6c894096fe046bba3d5084262e492af0f0c90683e45e7d11c7fd793",
+      "supplement": [
+        "Vertragsregel-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "23f060f39df3c5cbcca73d74a432451b6548374cea0e132a7fbbd7f234e127b1",
+      "results": "d5d42d85b3bad48bc4ea4a4f32e2cc5e2ba121a80d69d456f77d02eb08edfcef",
+      "supplement": [
+        "Tageslaenge-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "8a41eb5683feb076a47ac6fd29f43b19d71f58e09e8f4389dcb52e7d0e2a066e",
+      "results": "7fa8abf3bef1ca11401768d43c92019669dc507e31f0abdaeeeffecb5a2a88da",
+      "supplement": [
+        "Obstbaeume-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "d13d1bb24a481a4a7adf039460090e7dda3c0449b763e3f9def701d61d3e3811",
+      "results": "3a0c4fe0b5a2c3d8b98a9b3885bf4bf37ca6ee364f23eec70d8318a55c22542b",
+      "supplement": [
+        "Landpreis-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "aff8371f239d9c1e2a64e824d1f967d70a0650620a64d0c2f2c6eaa33fa952fa",
-  "results": "807377b7d6c894096fe046bba3d5084262e492af0f0c90683e45e7d11c7fd793",
+  "code": "9ad0eed1461d16068bdbb32934412e29b096293e359b269e5aa42228121333e9",
+  "results": "6cd8ea95b51d0e6c7851cab9f38d722ba751580e0010950296ba683f3e19ad95",
   "supplement": [
-    "Vertragsregel-Linux.txt"
+    "Integritaet-Preiswege-Linux.txt"
   ]
 }

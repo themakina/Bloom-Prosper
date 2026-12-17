@@ -74,7 +74,7 @@ public sealed partial class Valley
         Ledger.Rooms.Remove(id);S.Upkeep?.Wear.Remove(id);Revision++;
         return Yes("Kühleinrichtung und Solartechnik abgebaut. Kein Verkaufserlös.");
     }
-    static int FreshDays(Lot l)=>l.K=="apple"&&l.Cultivar!=null?Library.Varieties[l.Cultivar].Orchard!.Keep:ShelfLife(l.K);
+    static int FreshDays(Lot l)=>TreeFruitKey(l.K)&&l.Cultivar!=null?Library.Varieties[l.Cultivar].Orchard!.Keep:ShelfLife(l.K);
     public static int ExtraLimit(Lot l)=>!Produce(l.K)||Content.Recipe(l.K)?0:Math.Min(10,FreshDays(l));
     public static int DayGain(Lot l)=>l.Cooling/3;
     public static bool Chillable(Lot l)=>l.Cooling<ExtraLimit(l)*3;
@@ -202,14 +202,14 @@ public sealed partial class Valley
 {
     static bool ValidIngredient(Farm f,Ingredient item)=>item.Lot>0&&item.Lot<f.Next&&item.Source>=0&&item.Source<item.Lot&&
         item.Q is >=0 and <=2&&item.Day>0&&item.Day<=f.Day&&item.N is >=1 and <=24&&Produce(item.K)&&
-        (item.Cultivar==null||Library.Varieties.ContainsKey(item.Cultivar)&&(item.K=="apple"||Library.Recipes.ContainsKey(item.K)));
+        (item.Cultivar==null||Library.Varieties.ContainsKey(item.Cultivar)&&(TreeFruitKey(item.K)||Library.Recipes.ContainsKey(item.K)));
     static bool ValidInputs(Farm f,string k,int day,List<Ingredient> parts)=>Content.Recipe(k)&&parts.Count is >0 and <=24&&
         parts.All(x=>ValidIngredient(f,x)&&x.Day<=day&&x.K==Content.Goods[k].Input&&x.Q==parts[0].Q)&&
         parts.Sum(x=>x.N)==Content.Goods[k].Count;
     internal static bool ValidLot(State s,Lot l){
         if(l.HeldSince!=0&&(s.Inspections==null||l.HeldSince<l.Day||l.HeldSince>s.Farm.Day))return false;
         if(l.Cultivar!=null&&(l.Day<s.Packs!.Since||!Library.Varieties.ContainsKey(l.Cultivar)||
-            l.K!="apple"&&!Library.Recipes.ContainsKey(l.K)))return false;
+            !TreeFruitKey(l.K)&&!Library.Recipes.ContainsKey(l.K)))return false;
         if(l.Store!=0&&(s.Flow==null||!s.Flow.Rooms.ContainsKey(l.Store)||Content.Recipe(l.K)))return false;
         return l.Source>=0&&l.Source<l.Origin&&l.Parent>=0&&l.Parent<l.Id&&
             l.Cooling>=0&&l.Cooling<=ExtraLimit(l)*3&&l.Cooling<=2*(s.Farm.Day-l.Day)&&
