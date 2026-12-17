@@ -73,6 +73,7 @@ EVIDENCE.update(Schalterspiel='Linux-Client ohne Bildausgabe')
 # Linux log, written anew with the plant mechanics. Wind-Linux.txt stays as the record of the earlier code.
 LOG.update(Windkern='Pflanzenwind-Linux',Windkarte='Pflanzenwind-Linux')
 EVIDENCE.update(Windkern='Ortswind und Windlast im Linux-Kern')
+LOG.update(Windkern='Luftfracht-Linux',Windkarte='Luftfracht-Linux')
 # Cost accounting: the complete core run and the complete client run share their own Linux log.
 LOG.update(Betriebkern='Betriebsprognose-Linux',Betriebspiel='Betriebsprognose-Linux')
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
