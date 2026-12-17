@@ -8,7 +8,7 @@ Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Pr
 
 ## Balance-Messung
 
-- Die Messung `--balance` (native/TalTests/BalanceTrials.cs) spielt nur einen einfachen Hof mit höchstens acht Beeten und Marktverkauf. Hitze, Gewitterguss und Hagel werden nicht ausgewertet, Schuppen, Kühlung, Land, Personal, Dorfrunde und Verträge fehlen. Sie gehört noch zu keinem Prüflauf im Prüfstand: Der nächste Nachweislauf nach `main` nimmt sie mit. Spielwerte sind in diesem Schritt nicht geändert.
+- Die Messung `--balance` (native/TalTests/BalanceTrials.cs) spielt nur einen einfachen Hof mit höchstens acht Beeten und Marktverkauf. Hitze, Gewitterguss und Hagel werden nicht ausgewertet, Schuppen, Kühlung, Land, Personal, Dorfrunde und Verträge fehlen. Sie gehört noch zu keinem Prüflauf im Prüfstand: Der nächste Nachweislauf nach `main` nimmt sie mit. Stufe 2 ändert nur den Preis jeder weiteren Zukauffläche. Ob 50 % je Zukauf mit genutzten Flächen und mehr Beeten noch genügt, ist nicht gemessen; unter Windows und im Bild ist der Grund unter dem Kaufknopf nicht angesehen.
 
 ## Neue Kulturen aus dem Pflanzenkatalog
 
