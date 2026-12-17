@@ -11,10 +11,11 @@ using System.Text.Json;
 internal static class BalanceTrials
 {
     public sealed record Pace(uint Seed,int FirstSale,decimal Week1,decimal Week2,decimal Season1,decimal Season2,
-        int Upgrade,int Beds,int Harvests,int Sold,int Lost,int Stalled,decimal Minimum,decimal End,int WorkMinutes,int LatestEnd,int WeatherLost,int Parcels=0,decimal LandSpent=0,int AllLand=0);
+        int Upgrade,int Beds,int Harvests,int Sold,int Lost,int Stalled,decimal Minimum,decimal End,int WorkMinutes,int LatestEnd,int WeatherLost,int Parcels=0,decimal LandSpent=0,int AllLand=0,int Units=0);
 
     // expand: the player also buys the cheapest adjacent parcel whenever 40 € stay in the till afterwards.
-    public static Pace Play(uint seed,int days=56,int maxBeds=8,Action<Valley>? setup=null,bool expand=false){
+    // careless: the player waters only every second day and never weeds or feeds the beds.
+    public static Pace Play(uint seed,int days=56,int maxBeds=8,Action<Valley>? setup=null,bool expand=false,bool careless=false){
         var v=Valley.Create(seed);
         setup?.Invoke(v);
         var beds=new List<Cell>();var ids=new List<int>();
@@ -71,7 +72,9 @@ internal static class BalanceTrials
                     }
                     if(!sown)stalled++;
                 }
-                if(bed.Crop!=""){
+                if(bed.Crop!=""&&careless){
+                    if(day%2==0&&!v.Game.Wet(bed))Try(v.Order("water",pos));
+                }else if(bed.Crop!=""){
                     if(bed.Weed)Try(v.Order("weed",pos));
                     if(!bed.Feed&&Math.Min(bed.Soil.N,Math.Min(bed.Soil.P,bed.Soil.K))<14){
                         if(v.F.Items["compost"]==0&&v.F.Money>=v.Game.Cost("compost")+10)Try(v.Buy("compost"));
@@ -105,28 +108,30 @@ internal static class BalanceTrials
         }
         var order=used.OrderBy(x=>x).ToArray();
         return new(seed,firstSale,w1,w2,s1,s2,upgrade,beds.Count,harvests,sold,v.S.Flow?.Lost??0,stalled,minimum,v.F.Money,
-            order.Length==0?0:order[order.Length/2]-420,order.Length==0?0:order[^1],weather,parcels,landSpent,allLand);
+            order.Length==0?0:order[order.Length/2]-420,order.Length==0?0:order[^1],weather,parcels,landSpent,allLand,
+            v.Diary.Picks.Values.Sum(x=>x.Units));
     }
 
     // Variants change only the starting state of the probe, never the game rules.
-    static readonly (string Name,Action<Valley>? Setup,bool Expand)[] Variants=[
-        ("Stand",null,false),
-        ("Saatpaket",v=>{v.F.Seeds["radish"]=6;v.F.Seeds["lettuce"]=2;},false),
-        ("Startgeld 45",v=>v.F.Money=45,false),
-        ("Landkauf",null,true),
+    static readonly (string Name,Action<Valley>? Setup,bool Expand,bool Careless)[] Variants=[
+        ("Stand",null,false,false),
+        ("Saatpaket",v=>{v.F.Seeds["radish"]=6;v.F.Seeds["lettuce"]=2;},false,false),
+        ("Startgeld 45",v=>v.F.Money=45,false,false),
+        ("Landkauf",null,true,false),
+        ("Nachlässig",null,false,true),
     ];
     public static void Run(int worlds,int days){
-        foreach(var (name,setup,expand) in Variants)Run(worlds,days,name,setup,expand);
+        foreach(var (name,setup,expand,careless) in Variants)Run(worlds,days,name,setup,expand,careless);
     }
-    static void Run(int worlds,int days,string variant,Action<Valley>? setup,bool expand){
+    static void Run(int worlds,int days,string variant,Action<Valley>? setup,bool expand,bool careless){
         var all=new List<Pace>();
         for(int s=0;s<worlds;s++){
             uint seed=unchecked(263u+2654435761u*(uint)s);
-            var p=Play(seed,days,8,setup,expand);all.Add(p);
+            var p=Play(seed,days,8,setup,expand,careless);all.Add(p);
         }
         static string Clock(int m)=>$"{m/60}:{m%60:00}";
         static decimal Median(IEnumerable<decimal> xs){var a=xs.OrderBy(x=>x).ToArray();return a.Length==0?0:a[a.Length/2];}
-        Console.WriteLine($"BALANCE {variant} · {worlds} Welten · {days} Tage · erster Verkauf Tag {Median(all.Select(p=>(decimal)p.FirstSale))} · Woche 1 {Median(all.Select(p=>p.Week1))} € · Tag 28 {Median(all.Select(p=>p.Season2))} € · Ende {Median(all.Select(p=>p.End))} € · erster Ausbau bezahlbar Tag {Median(all.Select(p=>(decimal)p.Upgrade))} · tiefster Stand {Median(all.Select(p=>p.Minimum))} € · Ernten {Median(all.Select(p=>(decimal)p.Harvests))} · Tag 14 {Median(all.Select(p=>p.Week2))} € · Arbeitszeit je Tag {Median(all.Select(p=>(decimal)p.WorkMinutes))} min · spätester Feierabend {Clock((int)Median(all.Select(p=>(decimal)p.LatestEnd)))} Uhr · Wetterverlust {Median(all.Select(p=>(decimal)p.WeatherLost))} Stück (höchstens {all.Max(p=>p.WeatherLost)}) · Beete {Median(all.Select(p=>(decimal)p.Beds))} · Leerlauf {Median(all.Select(p=>(decimal)p.Stalled))}"+
+        Console.WriteLine($"BALANCE {variant} · {worlds} Welten · {days} Tage · erster Verkauf Tag {Median(all.Select(p=>(decimal)p.FirstSale))} · Woche 1 {Median(all.Select(p=>p.Week1))} € · Tag 28 {Median(all.Select(p=>p.Season2))} € · Ende {Median(all.Select(p=>p.End))} € · erster Ausbau bezahlbar Tag {Median(all.Select(p=>(decimal)p.Upgrade))} · tiefster Stand {Median(all.Select(p=>p.Minimum))} € · Ernten {Median(all.Select(p=>(decimal)p.Harvests))} mit {Median(all.Select(p=>(decimal)p.Units))} Stück · Tag 14 {Median(all.Select(p=>p.Week2))} € · Arbeitszeit je Tag {Median(all.Select(p=>(decimal)p.WorkMinutes))} min · spätester Feierabend {Clock((int)Median(all.Select(p=>(decimal)p.LatestEnd)))} Uhr · Wetterverlust {Median(all.Select(p=>(decimal)p.WeatherLost))} Stück (höchstens {all.Max(p=>p.WeatherLost)}) · Beete {Median(all.Select(p=>(decimal)p.Beds))} · Leerlauf {Median(all.Select(p=>(decimal)p.Stalled))}"+
             (expand?$" · Parzellen {Median(all.Select(p=>(decimal)p.Parcels))} für {Median(all.Select(p=>p.LandSpent))} € · alle gekauft Tag {Median(all.Select(p=>(decimal)(p.AllLand==0?days+1:p.AllLand)))}":""));
     }
 }
