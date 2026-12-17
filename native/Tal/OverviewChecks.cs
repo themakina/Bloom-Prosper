@@ -34,6 +34,7 @@ public partial class Main
                 "staff"=>Panel=="staff",
                 "tasks"=>Panel=="staff"&&Ui.StaffPage==1,
                 "freight"=>Panel=="freight",
+                "deal"=>Panel=="village"&&Ui.DealView,
                 "store"=>Panel=="shop",
                 "harvest"=>Tool=="harvest",
                 "plants"=>Tool=="water"&&Panel=="waterplan",
@@ -81,6 +82,19 @@ public partial class Main
         Hit("Übersicht Person Personal");yield return 0;yield return 0;
         Must(Panel=="staff"&&Ui.StaffView.Person=="tomke","Zur Person");
         Open("");yield return 0;
-        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");
+        // Liefervertrag über Tomaten ohne Ware im Haus: Lieferungen ist wichtig, und Zeigen öffnet den Vertrag im Dorfhandel.
+        Must(V.SignDeal(V.DealQuote("tomato")).Ok,"Liefervertrag geschlossen");
+        Open("ledger");yield return 0;
+        Ui.OpenOverview();yield return 0;yield return 0;
+        var freight=V.Overview().Single(l=>l.Key=="freight");
+        Must(freight.Level==2&&freight.Target=="deal"&&freight.Cause.StartsWith("Für die Vertragslieferung in ",StringComparison.Ordinal)&&
+            Ui.HasAction("Übersicht Lieferungen"),"Gefährdete Vertragslieferung: "+freight.Cause);
+        regions+=Ui.AuditPremium();
+        Hit("Übersicht Lieferungen");yield return 0;yield return 0;
+        Must(Panel=="village"&&Ui.DealView,"Zum Liefervertrag");
+        Hit("Kaufanfragen");yield return 0;yield return 0;
+        Must(!Ui.DealView,"Zurück zu den Anfragen");
+        Open("");yield return 0;
+        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Sprung zum gefährdeten Liefervertrag · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");
     }
 }

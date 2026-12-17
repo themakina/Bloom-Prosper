@@ -5,7 +5,8 @@ namespace Tal;
 // Betriebsübersicht im Hofbuch (BP-106.02). Das Fenster zeigt die Zeilen aus Valley.Overview() und rechnet
 // selbst nichts. Jede Zeile führt mit "Zeigen" an die Stelle, an der sich die Ursache ändern lässt. Nennt sie ein
 // einzelnes Beet, einen Baum oder den Stall, führt "Zum Beet" dorthin in die Hofansicht, nennt sie eine Person,
-// öffnet "Zur Person" sie im Fenster Personal.
+// öffnet "Zur Person" sie im Fenster Personal. Fehlt Ware für die nächste Vertragslieferung, öffnet "Zeigen" den
+// Dorfhandel gleich mit dem laufenden Liefervertrag (VillageMarket.cs, dealView).
 public partial class Hud
 {
     // Eigene Seite im Hofbuch hinter Kette (6) und Betrieb (7).
@@ -56,6 +57,7 @@ public partial class Hud
         "staff"=>"Öffnet das Team im Fenster Personal.",
         "tasks"=>"Öffnet die Aufgaben im Fenster Personal.",
         "freight"=>"Öffnet Lieferungen und Bestellungen.",
+        "deal"=>"Öffnet den Liefervertrag im Dorfhandel.",
         "store"=>"Öffnet Handel und Vorräte.",
         "harvest"=>"Wählt die Ernte als Werkzeug.",
         "plants"=>"Öffnet den Gießplan.",
@@ -69,6 +71,7 @@ public partial class Hud
             case "staff":OpenStaff();break;
             case "tasks":OpenStaff(1);break;
             case "freight":OpenFreight();break;
+            case "deal":dealView=true;dealStamp=null;App.Open("village");break;
             case "store":App.Open("shop");break;
             case "harvest":App.SwitchTool("harvest");break;
             case "plants":App.SwitchTool("water");break;
