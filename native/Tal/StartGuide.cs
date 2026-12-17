@@ -61,7 +61,7 @@ public partial class Hud
                 App.Panel==""&&App.Tool=="look"&&!V.Busy&&App.WakeTime<=0&&!V.HasSold;
         }
     }
-    static string ToolName(string tool)=>tool switch{"rest"=>"Ausruhen","coop"=>"Stall","bank"=>"Hofkasse",_=>Captions[Math.Max(0,Array.IndexOf(Tools,tool))]};
+    static string ToolName(string tool)=>tool switch{"rest"=>"Ausruhen","coop"=>"Stall","bank"=>"Hofkasse","chain"=>"Vlies legen",_=>Captions[Math.Max(0,Array.IndexOf(Tools,tool))]};
     float Wave=>StylePrefs.Still?1:.5f+.5f*Mathf.Sin(aimPulse*5.2f);
     bool SeedFor(string key)=>V.FreeSeed(key)>=Planting.For(Valley.Content.Goods[key],App.Density).Portions;
     static Aim Press(string label,string caption,bool below=false,bool inside=false)=>new(AimKind.Control,label,caption,Below:below,Inside:inside);
@@ -238,8 +238,10 @@ public partial class Hud
         App.Tell("Nächster Schritt ausgeblendet · wieder einschalten unter Hilfe › Unterstützung › Einstieg");
     }
     // Der direkte Einstieg wählt nur das Werkzeug oder öffnet das Fenster. Im Fachmarkt liegt die Saat dann als Entwurf auf der Liste.
-    void EnterStep(StartStep step){
+    internal void EnterStep(StartStep step){
         if(step.Stage==StartStage.Pickup){OpenStore();return;}
+        // Die Frostnacht führt in die Kette Spätfrost zum Glied Vlies. Dort wählt der Vorschlag die gefährdeten Beete.
+        if(step.Tool=="chain"){OpenChain("fleece","frost");return;}
         if(step.Item!=""){OpenStore(step.Item,step.Units);return;}
         if(step.Tool=="bank"){OpenFinance();return;}
         if(step.Tool=="coop"){

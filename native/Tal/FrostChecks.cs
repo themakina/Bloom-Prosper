@@ -53,6 +53,19 @@ public partial class Main
             $"Klare Nacht im zweiten Frühling · {low} °C, Stufe {tonight}, {threat} Beete gefährdet");
         Must(V.Notices.FirstOrDefault(n=>n.Path=="chain"&&n.Day==V.F.Day) is {Kind:BulletinKind.Warning} warning&&
             warning.Text.StartsWith(Valley.FrostStageName(tonight)+" erwartet",StringComparison.Ordinal),"Warnung in der Hofpost");
+        // Auf dem laufenden Hof nennt „Heute am Hof“ die Frostnacht vor jeder anderen Arbeit. Der Knopf „Vlies legen“
+        // öffnet die Kette beim Glied Vlies und bucht selbst nichts.
+        V.F.Stats["sold"]=Valley.SeasonedSales;
+        NoteTime=0;Open("");SwitchTool("look");for(int k=0;k<4;k++)yield return 0;
+        if(Ui.HasAction("Aufbau schließen")){Hit("Aufbau schließen");for(int k=0;k<4;k++)yield return 0;}
+        var today=V.NextStep();
+        int saves=V.F.Tiles.Count(V.FleeceSaves);
+        Must(V.Established&&saves>0&&today.Stage==StartStage.Frost&&today.Units==saves&&Ui.StartLine==today.Title&&Ui.StartHead=="HEUTE AM HOF"&&
+            Ui.HasAction("Nächster Schritt")&&Ui.TipFor("Nächster Schritt")==today.Detail,$"Heute am Hof nennt die Frostnacht · {Ui.StartLine}");
+        regions+=Ui.AuditPremium();
+        decimal cash=V.F.Money;
+        Hit("Nächster Schritt");yield return 0;yield return 0;
+        Must(Panel=="ledger"&&Ui.ChainName=="frost"&&Ui.ChainFocus=="fleece"&&V.F.Money==cash&&V.FleecePaid==0,"Vlies legen öffnet die Kette beim Vlies");
         Open("paper");yield return 0;
         Must(V.LeadingChain=="frost"&&V.Edition().First()==V.ChainHeadline()&&V.ChainHeadline().Contains($"{threat} Beete gefährdet",StringComparison.Ordinal),
             $"Talbote nennt den Spätfrost zuerst · {V.LeadingChain} · {V.Edition().First()} · {V.ChainHeadline()}");
@@ -153,7 +166,7 @@ public partial class Main
         regions+=Ui.AuditPremium();
         Open("");yield return 0;
         GD.Print($"OK SPÄTFROST 3D · erster Frühling als Schonzeit · zweiter Frühling mit klarem Himmel, {low} °C am Hof, {Valley.FrostStageName(tonight)} · ",
-            $"Hofbuch mit drei Reitern, Talbote, Hofpost, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · ",
+            $"Hofbuch mit drei Reitern, „Heute am Hof“ mit „Vlies legen“, Talbote, Hofpost, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · ",
             $"Vlies auf 1 Beet für {Euro.Show(one.Cost)} mit Prüfschritt, Abbruch und veraltetem Angebot · Frostnächte am Beet {string.Join("/",frost)} bei Grenzen {string.Join("/",limit)} · ",
             $"Regel Aus, Mittel, Stark und drei Vorgaben für alle Ketten · Laden unverändert · {regions} Bedienfelder ohne Überlagerung");
     }

@@ -34,6 +34,8 @@ public sealed partial class Valley
         if(Player.Jobs.Any(j=>j.Tool=="sell")||Trip is {Target:Village,Returning:false,Actor:0})return new(StartStage.Selling,"","Die Ware ist unterwegs",
             "Bezahlt wird bei der Übergabe. Danach steht der Erlös in der Kasse.");
         if(PendingPurchase is {Carrier:0,FromShop:true})return Fetching(Player);
+        // Erfrieren heute Nacht Beete ohne Vlies, geht das vor: Vlies ist ein Klick in der Wirkungskette und bindet niemanden.
+        if(FrostStep() is {} night)return night;
         // Solange die eigene Figur arbeitet, lassen sich weitere Beete vormerken. Markt, Fachmarkt und Nachtruhe warten auf sie.
         bool own=Player.Jobs.Count>0;
         string? after=null;

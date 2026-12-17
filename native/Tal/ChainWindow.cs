@@ -78,9 +78,9 @@ public partial class Hud
         int room=V.WaterOffer(1).Room;
         // Vorschlag: die Menge, die den Beeten jetzt fehlt, sonst ein kleiner Vorrat.
         chainLitres=Math.Clamp(need>supply?(int)Math.Ceiling(need-supply):5,1,Math.Max(1,room));
-        // Vorschlag: so viele Beete, wie jetzt ohne Drainage im Wasser stehen oder heute Nacht ohne Vlies erfrieren,
-        // mindestens eines.
-        chainBeds=name=="frost"?Math.Clamp(F.Tiles.Count(t=>V.FrostThreat(t)&&!V.Fleeced(t.Id)),1,Math.Max(1,V.FleeceOffer(1).Room)):
+        // Vorschlag: so viele Beete, wie jetzt ohne Drainage im Wasser stehen oder die Vlies heute Nacht vor dem
+        // Erfrieren bewahrt, mindestens eines.
+        chainBeds=name=="frost"?Math.Clamp(F.Tiles.Count(V.FleeceSaves),1,Math.Max(1,V.FleeceOffer(1).Room)):
             Math.Clamp(F.Tiles.Count(t=>V.Waterlogged(t)&&!V.Drained(t.Id)),1,Math.Max(1,V.DrainOffer(1).Room));
     }
 

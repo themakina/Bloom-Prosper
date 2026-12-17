@@ -126,6 +126,9 @@ public static class FrostTests
         }
         Year(a,b);
         a.F.Money=b.F.Money=400;
+        // Ein laufender Hof: „Heute am Hof“ nennt die Frostnacht vor jeder anderen Arbeit.
+        a.F.Stats["sold"]=b.F.Stats["sold"]=Valley.SeasonedSales;
+        Check(a.Established&&b.Established,"Laufender Hof");
         List<Cell> cells=[];
         for(int z=-12;z<=12&&cells.Count<crops.Length;z+=2)for(int x=-12;x<=12&&cells.Count<crops.Length;x+=2){
             var c=new Cell(x,z);
@@ -146,7 +149,7 @@ public static class FrostTests
         Check(a.ConfirmFleece(offer).Ok&&!a.ConfirmFleece(offer).Ok&&a.F.Money==money-FrostLedger.Fee&&a.F.Log.Expense["Vlies"]==FrostLedger.Fee&&
             a.FleecePaid==FrostLedger.Fee&&a.Fleeced(offer.Sites[0])&&a.FleeceOffer(1).Room==crops.Length-1,"Vlies gebucht");
         int[] expected=new int[cells.Count];
-        int counted=0,warned=0;
+        int counted=0,warned=0,stepped=0;
         for(int day=a.F.Day;day<=63;day++){
             a.F.Forecast=b.F.Forecast="sun";
             var beds=Beds(a);
@@ -157,6 +160,16 @@ public static class FrostTests
             int threat=beds.Count(a.FrostThreat);
             Check(threat==Enumerable.Range(0,beds.Length).Count(i=>frost&&open[i]&&nights[i]<Limit(crops[i])),$"Tag {day} · Warnung je Beet");
             if(threat>0)warned++;
+            // „Heute am Hof“ führt genau dann zum Vlies, wenn ein Beet ohne Vlies heute Nacht erfriert und Vlies es davor
+            // bewahrt. Das Angebot über so viele Beete deckt genau diese ab.
+            var bare=Enumerable.Range(0,beds.Length).Where(i=>frost&&open[i]&&!a.Fleeced(beds[i].Id)&&nights[i]<Limit(crops[i])&&
+                nights[i]+FrostLedger.Cover>=Limit(crops[i])).Select(i=>beds[i]).ToList();
+            var step=a.FrostStep();
+            Check(b.FrostStep()==null&&b.NextStep().Stage!=StartStage.Frost&&(bare.Count==0?step==null&&a.NextStep().Stage!=StartStage.Frost:
+                step is {Stage:StartStage.Frost,Tool:"chain"} s&&s.Units==bare.Count&&s.Site==bare.OrderByDescending(t=>Limit(t.Crop)).ThenBy(t=>t.Id).First().Id&&
+                a.NextStep()==s&&s.Title.Contains("heute Nacht")&&s.Detail.Contains("Vlies")&&a.FleeceOffer(s.Units) is {Ok:true} cover&&
+                cover.Sites.Order().SequenceEqual(bare.Select(t=>t.Id).Order())),$"Tag {day} · Heute am Hof");
+            if(step!=null)stepped++;
             Check(a.Finish().Ok&&b.Finish().Ok,"Tagesabschluss");
             beds=Beds(a);
             var twins=Beds(b);
@@ -182,9 +195,9 @@ public static class FrostTests
         var old=Reload(b);
         Check(old.S.Frost==null&&old.FrostRule==FrostLedger.DefaultRule,"Alter Stand");
         Check(old.Finish().Ok&&old.S.Frost!=null&&old.S.Frost.Valid(old.F.Day,old.F.Next),"Alter Stand nach dem Abend");
-        Check(counted>0&&warned>0&&expected.Any(n=>n>=2)&&under>=0,$"Frost, Warnung und Vlies wirken nicht wie erwartet ({string.Join("/",expected)}, Vlies auf {under})");
+        Check(counted>0&&warned>0&&stepped>0&&expected.Any(n=>n>=2)&&under>=0,$"Frost, Warnung und Vlies wirken nicht wie erwartet ({string.Join("/",expected)}, Vlies auf {under})");
         Console.WriteLine($"OK SPÄTFROST BEETE · erster Frühling ohne Folgen und ohne Vlies · zweiter Frühling {crops.Length} Kulturen mit Grenzen {string.Join("/",crops.Select(Limit))} °C · "+
-            $"{counted} Beetnächte mit Frost ({string.Join("/",expected)}), {warned} Tage mit Warnung je Beet · Vlies für {Euro.Show(FrostLedger.Fee)} auf {crops[under]} hält {FrostLedger.Cover} Grad · Güte eine Stufe tiefer, ein Stück weniger ab zwei Nächten, {fewer} davon über Dauerschaden und Mindesternte hinaus · Vorschau gleich Vergleichshof abzüglich Frostverlust · Vlies am Frühlingsende abgenommen · alter Stand lädt");
+            $"{counted} Beetnächte mit Frost ({string.Join("/",expected)}), {warned} Tage mit Warnung je Beet, an {stepped} davon nennt „Heute am Hof“ die Frostnacht · Vlies für {Euro.Show(FrostLedger.Fee)} auf {crops[under]} hält {FrostLedger.Cover} Grad · Güte eine Stufe tiefer, ein Stück weniger ab zwei Nächten, {fewer} davon über Dauerschaden und Mindesternte hinaus · Vorschau gleich Vergleichshof abzüglich Frostverlust · Vlies am Frühlingsende abgenommen · alter Stand lädt");
     }
 
     // Ein Apfelbaum blüht im zweiten Frühling, Spätfrost trifft die Blüten. Der erste Fruchtansatz im Sommer trägt

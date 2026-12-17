@@ -129,6 +129,8 @@ public sealed partial class Valley
     // Fällt die heutige Nacht an diesem Beet unter die Grenze seiner Kultur?
     public bool FrostThreat(Tile t)=>FrostCounts&&F.Season==0&&t.Crop!=""&&!t.Ready&&Outdoors(t)&&
         FrostTonight.Stage>0&&BedNight(t)<FrostLimit(t.Crop);
+    // Bewahrt Vlies dieses Beet heute Nacht vor dem Erfrieren? Strenger Spätfrost dringt bei Wärmeliebendem durch.
+    public bool FleeceSaves(Tile t)=>FrostThreat(t)&&!Fleeced(t.Id)&&BedNight(t)+FrostLedger.Cover>=FrostLimit(t.Crop);
     public bool FrostAftermath=>S.Frost is {} f&&f.Gap>0&&f.StageOn(F.Day)==0&&FrostTonight.Stage==0;
 
     // Wie bei den anderen Wetterregeln: Eine laufende Zusage muss nach dem Laden denselben Preis ergeben.
@@ -228,9 +230,24 @@ public sealed partial class Valley
         f.Covered.RemoveAll(id=>By(id)?.Kind!="bed");
     }
 
-    // Freilandbeete ohne Vlies, das gefährdetste zuerst: wärmeliebend vor üblich vor abgehärtet, bepflanzt vor leer.
+    // Für „Heute am Hof“: Freilandbeete, die heute Nacht erfrieren und die Vlies davor bewahrt, das gefährdetste zuerst.
+    // Liest nur den Spielstand wie jede Auskunft zum nächsten Schritt. Hält auch Vlies die Nacht nicht ab, bleibt es bei
+    // der Warnung in Hofpost und Talbote, und die Zeile nennt die nächste Arbeit.
+    public StartStep? FrostStep()
+    {
+        var open=F.Tiles.Where(FleeceSaves).OrderByDescending(t=>FrostLimit(t.Crop)).ThenBy(t=>t.Id).ToList();
+        if(open.Count==0)return null;
+        var (low,stage)=FrostTonight;
+        var offer=FleeceOffer(open.Count);
+        return new(StartStage.Frost,"chain",open.Count==1?$"{Content.Goods[open[0].Crop].Name} erfriert heute Nacht":$"{open.Count} Beete erfrieren heute Nacht",
+            $"{FrostStageName(stage)} mit {low} °C am Hof. "+(offer.Ok?
+                $"Vlies hält die Nacht am Beet {FrostLedger.Cover} Grad wärmer und kostet {Euro.Show(offer.Cost)}. Öffne die Wirkungskette und lege es über die Beete.":offer.Reason),
+            open[0].Id,"",open.Count);
+    }
+    // Freilandbeete ohne Vlies, das gefährdetste zuerst: Beete, die Vlies heute Nacht vor dem Erfrieren bewahrt, dann
+    // wärmeliebend vor üblich vor abgehärtet, bepflanzt vor leer. So deckt das Angebot aus „Heute am Hof“ genau diese ab.
     List<Tile> FleeceCandidates()=>F.Tiles.Where(t=>Outdoors(t)&&!Fleeced(t.Id))
-        .OrderBy(t=>t.Crop==""||t.Ready?1:0).ThenByDescending(t=>t.Crop==""?int.MinValue:FrostLimit(t.Crop)).ThenBy(t=>t.Id).ToList();
+        .OrderBy(t=>FleeceSaves(t)?0:1).ThenBy(t=>t.Crop==""||t.Ready?1:0).ThenByDescending(t=>t.Crop==""?int.MinValue:FrostLimit(t.Crop)).ThenBy(t=>t.Id).ToList();
     // Vorschau und Buchung rechnen mit derselben Funktion.
     public FleeceOffer FleeceOffer(int beds)
     {
