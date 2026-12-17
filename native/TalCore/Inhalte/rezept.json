@@ -99,6 +99,52 @@
       }
     },
     {
+      "id": "rezept.pflaumenmus",
+      "name": "Pflaumenmus",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.plum",
+        "bau.kitchen",
+        "pack.weit",
+        "firma.inn",
+        "sort.hauszwetschge"
+      ],
+      "source": "spiel",
+      "description": "Reife Zwetschgen zwei Nächte zu dunklem Mus einkochen. Rettet die kurze Lagerfrist der Ernte.",
+      "cooking": {
+        "count": 3,
+        "nights": 2,
+        "cost": 2.4,
+        "price": 24.9,
+        "keep": 30,
+        "color": "5b2a4a",
+        "preferred": "sort.hauszwetschge"
+      }
+    },
+    {
+      "id": "rezept.quittengelee",
+      "name": "Quittengelee",
+      "section": "Obstverarbeitung",
+      "links": [
+        "ware.quince",
+        "bau.kitchen",
+        "pack.klein",
+        "firma.cafe",
+        "sort.apfelquitte"
+      ],
+      "source": "spiel",
+      "description": "Harte Quitten weich kochen und zu duftendem Gelee einkochen. Hält lange im kleinen Glas.",
+      "cooking": {
+        "count": 3,
+        "nights": 2,
+        "cost": 3.1,
+        "price": 28.9,
+        "keep": 45,
+        "color": "d9902f",
+        "preferred": "sort.apfelquitte"
+      }
+    },
+    {
       "id": "rezept.garn",
       "name": "Wolle verspinnen",
       "section": "Textil",
