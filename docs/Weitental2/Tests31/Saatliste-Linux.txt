@@ -1,12 +1,12 @@
 Bloom & Prosper 1.1.0.0 · 17.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode ac4fdd50d11badc93ba59ad40c5023f449d58a66b92adcca0bd89a90500276cc
+Spielcode 6dbc708a41458ce3cc66fd955fd8a1bf9cde83a0f9c410151e67da99b9569b2d
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll
 dotnet build native/Tal -m:1 -v:q
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-hilfeziele
-Ressourcenregister mit acht Zuständen, Integrationsquote und Prüfungen auf Herkunft, Absatz und Dubletten
-    5 Warning(s)
+Betriebsregeln: Saatvorrat setzt mit Vorschlagen oder Selbst die Saat der Kultur auf den meisten Beeten auf die Einkaufsliste des Fachmarkts, ohne zu kaufen, mit Liste nur gemeldet (BP-079.01). Offen: Zuständigkeit, Mengenlimit, Priorität, Abbruch, Handlungen für Lager, Kasse und Vertragsware, Windows, persönliche Abnahme.
+    7 Warning(s)
     0 Error(s)
 OK Automatik · Regenstation und Gewächshaus, Prognose, Neuladen, 5 l echte Abgabe, Wiederholung wartet auf neue Abgabe
 OK KÜHLTRANSPORT · Schuppen, Kühlzelle, Beet, Saat, Gießen, Ernte, Fracht, Fortsetzung während der Fahrt, Entladung und Lieferplan
@@ -79,7 +79,7 @@ OK GARTENCENTER · 187 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saa
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
 OK Gartenroute · vier Beete · 62.04 m / 48.05 min → 29.66 m / 26.45 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 238.5 → 181.3 min · Vorschau und Vorschlag 1.76 ms
+OK Routenvergleich · 60 Beete · 238.5 → 181.3 min · Vorschau und Vorschlag 1.00 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen
 OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde
@@ -106,7 +106,7 @@ OK ORTSWIND · acht Richtungen, Windschatten, Böen, Glas, Tagesmodell und Laden
 OK STRÖMUNG · Düse +22 % zwischen zwei Schuppen · Stau, Umlenkung 14°/-17°, Rückströmung, Nachlauf, Höhenprofil, Dach, Laubkrone, Kuppe, 16 Richtungen und Laden
 OK WINDLAST · 36 Kulturen mit Wuchsform, Schwingdauer und Grenzen · Sonnenblume kippt bei 12.4 m/s in 1.82 m, Salat wiegt sich bei 5.5 m/s · Sämling, nasser Boden, Zaun, Glas, Lager in Windrichtung, Bruch, Aufrichten, Regeln und Laden
 OK LUFTFRACHT · Driftweg frei 20 m in 4 s, durch die Düse mit Schritten bis 123 cm, an der Wand entlang um die Ecke in die Tasche, 1044 Wege ohne Wand · Staub von Kies, Trampelpfad und trockenem Beet, keiner bei Regen, Nebel und Schnee · Laub einer Böennacht: 26 von 100 ziehen ab, 11 bleiben vor dem Zaun, 16 am Wandfuß, 43 gehen über die Grenze, im Windschatten bleibt alles liegen · Samen mit der Luft am Ort, Regel Ausbreitung und Laden
-OK BODENFEUCHTE · Regen tränkt alle Freiflächen · nach zwei trockenen Tagen Wiese 24 bis 85 % um das Tal-Mittel 49 % · Schatten 85 % gegen Sonne 37 % · Ufer 79 % · Senke 58 % statt 40 %, Kuppe 66 % statt 72 % · Kies trocknet schneller · Beet mit eigener Feuchte · Dürre: Schatten nach 5 Tagen 62 %, nach 12 Tagen alles höchstens 10 % · Staub nur vom abgetrockneten Boden · Wiese wächst im feuchten Schatten um 10, in der trockenen Sonne um 6 · Laden ohne neue Felder · ganzes Tal in 21 ms
+OK BODENFEUCHTE · Regen tränkt alle Freiflächen · nach zwei trockenen Tagen Wiese 24 bis 85 % um das Tal-Mittel 49 % · Schatten 85 % gegen Sonne 37 % · Ufer 79 % · Senke 58 % statt 40 %, Kuppe 66 % statt 72 % · Kies trocknet schneller · Beet mit eigener Feuchte · Dürre: Schatten nach 5 Tagen 62 %, nach 12 Tagen alles höchstens 10 % · Staub nur vom abgetrockneten Boden · Wiese wächst im feuchten Schatten um 10, in der trockenen Sonne um 6 · Laden ohne neue Felder · ganzes Tal in 18 ms
 OK EINZELPFLANZEN · 3/4 nach Extremdürre abgestorben · Zersetzung, Mindesternte, Inspektion, Pilzpflege und drei defekte Raster geprüft
 OK PFLANZENKLIMA · Tomate gleiche Saat · Normal 2 Stück / 37.30 € · vier trockene Tage 1 Stück / 11.23 € · Preisprognose, reale Erntemenge und Regeneration geprüft
 OK RASEN · Einzelklick und 66 m² über 13 Stopps, Beetrand, Rechte, Abbruch, Mulch, Laden und Fortsetzung
@@ -116,9 +116,9 @@ OK BLOOM VALIDATION · Freigabegrenze, Regelwechsel, fremder Hof, Abbruch, Duble
 OK MODULREGISTER · 54 Bereiche, 45 Systeme, 37 Adapter, Ereignissperre, Intervall und Leserechte
 OK PFLEGEPLAN · 3 Wege · 15.7 m · 9.60 l · drei Beete, Aufträge, Laden und Verbrauch
 OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
-OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 7 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 2 ms · 8 Einträge je Vorauswahl
 OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 9 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 100 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 101 ms · 8 Einträge je Vorauswahl
 OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM mit benannter Grenze, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
 OK TAGESNACHFRAGE · Erdbeere · Gebote 89.00 → 94.22 € · Standgrenze, Verkauf nach Laden, eine Modellrevision im laufenden Tag, Rückfall, Abschaltung und 2 defekte Zustände
 OK NACHBARBETRIEBE · 12 Lieferungen in 24 Tagen · Hof Lindenau · Möhre 19.90 → 17.99 € · Wetter und Anfragen unverändert, Laden, Ankündigung, Modellrevision, höchstens ein Ruhetag je Lieferung, Ruhe und 4 defekte Zustände
@@ -147,7 +147,6 @@ OK Vorlagen · leer planen, erinnern, zwei Haushalte, Teilabbruch, Geld und Meng
 OK Hofbuch · 4 Fische länger haltbar, 2 fällig, 6 ohne Strom, 4 Reste · Anfang 450.00 EUR, Ende 321.48 EUR · Vorperiode, 112 Tage
 OK Absatzwege · 15 Angebote einzeln nachgeladen und ausgeführt · 38.38 EUR Höchsterlös · 14 Min. kürzeste Zeit · Mengen, Markt, Stand, Charge, erteilte Ziele und bezahlte Hilfe
 OK Katalog · 32 Gruppen · 566 Karten · 199 mit Spielbezug · Quellen, Rückverweise, Suche, 3 Anschlüsse, Leistung und Stromkosten
-OK RESSOURCENREGISTER · 566 Karten in 32 Gruppen · 199 spielbar (35 %) · 15 vollständig integriert · 55 Waren mit Herkunft und Absatz · 10 Waren nur katalogisiert · 3 Gattungen mit mehreren Namen (Azalee/Rhododendron, Chili/Paprika, Quendel/Thymian) · Gegenproben Ware ohne Karte und ohne Absatz
 OK Handstart · 32,00 EUR · Discovery · 3 Früchte · 19,23 € direkt · 31,28 € Kasse · alternativ nach 3 Tagen verdorben
 OK Obstbäume · Quitte 4, Zwetschge 4, Aprikose 4, Pfirsich 4, Granatapfel 3 · Kauf, Heute am Hof, eigene Ware mit Sorte, Lagerfrist der Sorte, Laden, Verkauf, Pollen nur je Frucht
 OK Sortenrein · alle vier Paarungen bis Güte 2, Herkunft, Lagerfrist und Verderb am Herd
@@ -294,7 +293,7 @@ OK Saisonmusik · 8 Stücke, 774 Melodienoten, Tonart, Takte und Akkordtöne gep
 OK Klangerzeugung · 33 Klänge, 10 nahtlose Schleifen, gleiche Wiedergabe, Spitzenpegel und Tonlagen
 OK Hörmodell · Morgenchor, Jahreszeiten, Regen, Regentonne, Windschatten, Nacht, Schnee, Abstand zum Wasser, Hahn und Stimmen ohne Eingriff in den Hof
 OK BETRIEBSÜBERSICHT · 9 Zeilen von Kasse bis Wetter · 82 Blicke über 2 Tage · Werte aus Kassenprognose, Wasserbilanz, Lager, Aufträgen, Lieferungen und Wirkungsketten · Aufträge in Arbeit, wartend und blockiert mit Beet und Grund · Auslastung des Personals · Nächte bis zur ersten Reife, 2 heruntergezählt und eine trockene Nacht ohne Wachstum · Vertragslieferung ohne Ware wichtig, mit reifem Beet (2 Stück) zu beachten, mit genug Ware ruhig · Verderb von 3 Stück am letzten Tag angekündigt und genau so gebucht · ohne Änderung am Spielstand · nach dem Laden gleich
-OK BETRIEBSREGELN · 7 Regeln · 7 Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall und Vertrag · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · Vorschlag bestätigt und verworfen · selbst geliefert bis zum Kostenlimit · nichts doppelt · Ausfall gemeldet, als Vertretung vorgeschlagen und bestätigt, selbst gebucht bis zum Kostenlimit, nichts doppelt · fehlende Vertragsware zwei Tage vor der Lieferung gemeldet, ohne Buchung, mit genug Ware still · voller Tag im Verlauf ohne Verlust heutiger Einträge
+OK BETRIEBSREGELN · 7 Regeln · 7 Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall und Vertrag · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · Vorschlag bestätigt und verworfen · selbst geliefert bis zum Kostenlimit · nichts doppelt · Ausfall gemeldet, als Vertretung vorgeschlagen und bestätigt, selbst gebucht bis zum Kostenlimit, nichts doppelt · fehlende Vertragsware zwei Tage vor der Lieferung gemeldet, ohne Buchung, mit genug Ware still · voller Tag im Verlauf ohne Verlust heutiger Einträge · Saat für 10 Samen auf die Einkaufsliste vorgeschlagen, bestätigt und selbst gesetzt, ohne Kauf, mit Liste nur gemeldet
 OK URSACHEN · 9 Beete auf 3 Höfen · 72 Proben über 8 Tage · Güte und erwartete Ernte gleich der Rechnung des Kerns · 30 mit Verlust · Einflüsse: Mindesternte, Niedrigste Güte, Pflanzdichte, Pflegerückstand, Staunässe, Trockenstress · Übersicht nennt die erwarteten Stück und führt zu Ernte mit Verlust, Ursachen mit Verlust
 OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · 2500 Schritte · 981 ausgeführt · 17 Personalaufträge und Übergaben · 5 Verträge, Regelvorschläge und Policen · 796 abgelehnt ohne Nebenwirkung · 105 Speicherstände geladen und weitergespielt · 486 Auskünfte zum nächsten Schritt ohne Nebenwirkung, 187 davon auf dem laufenden Hof · 134 Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · KI aus, Modellausfall und Modell je 8 Tage · 43 Rückfragen, 22 geändert, 0 bestätigt, 21 nach Kernregel · 8 Verkäufe · 24 Speicherstände · gleiches Wetter · Engpass Baustoffhandel Tag 50 bis 53 bei Dürre · 50 Wasserlieferungen mit 2117 l je einmal gebucht · Vorbestellung zum Morgen danach einmal bezahlt · Regal einmal aufgefüllt · 54 Speicherstände · Großhof 7 Tage mit 8 Beeten, 8 Anlagen und 3 Angestellten · 11 Schichten je einmal bezahlt · 32 Aufträge ohne doppelte Arbeit · 7 Speicherstände im Dienst weitergespielt · bis 10 KB · 10 Altspielstände geladen und je 100 Schritte weitergespielt · 276 ausgeführt · 55 Tagesabschlüsse · 50 Speicherstände · 2 Hinweise P3
     4 Warning(s)
@@ -414,7 +413,7 @@ OK BETRIEBSAUFGABE IM SPIEL · Schalter erst neben der Sanierung und anfangs aus
 OK WARTUNG IM SPIEL · Schalter im Kühlraum, frische Zelle ohne Wartung, Wartung 2,63 € und Reparatur 10,50 € je einmal gebucht, Regelprüfung der Bedienflächen, Speichern und Laden
 OK LIEFERVERTRAG IM SPIEL · Bedingungen und Machbarkeit im Dorfhandel, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden
 OK BETRIEBSÜBERSICHT IM HOFBUCH · 9 Zeilen · 9 Ziele erreicht · 3 Sprünge zum Beet · Sprung zur fehlenden Person · Lieferungen zum Lieferplan im Fachmarkt · Sprung zum gefährdeten Liefervertrag · Lesen ohne Wirkung · 94 Bedienflächen geprüft
-OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · 239 Bedienflächen geprüft
+OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · Saat auf die Einkaufsliste vorgeschlagen und bestätigt, ohne Kauf · 259 Bedienflächen geprüft
 OK URSACHEN IM HOFBUCH · leere Seite · 2 Beete mit Güte und erwarteter Ernte wie im Kern · Beet gewählt · Pflanzenverlauf des Beets · Rückweg zur Übersicht · erwartete Ernten der Übersicht führen hierher · 27 Bedienflächen geprüft
 OK WELTMENÜ · Flächen 1600 × 900, 2150 × 900, 1600 × 1280 · 21 Objektarten, 46 Handgriffe, davon 11 gesperrt mit Grund · drei Bildlagen, große Schrift, kleines HUD · Rechtsklick, Erklärung, Trinken in 13.6 min
 OK WELTMARKE · Menükarte und Navigation decken die Marke ab, mit Werkzeug bleibt sie ein Schild · 6 Äpfel über die Marke am Baum gepflückt · Lager 0 → 6
@@ -443,7 +442,7 @@ OK PFLANZENWIND · Krone der höchsten Beetkultur in 1.45 m, Tageswert 14 Uhr, f
 OK LUFTFRACHT · Bild und Kern auf einer Strömung (210 Wandfelder) · Weg im Bild nach 12 m höchstens 27 cm vom Kern · 4 Staubquellen, Laub auf 4 Feldern · Blütenstaub, Laubtreiben und Staub in Böen, nichts bei Regen und Windstille · Laubtreiben und Staub starten an ihren Feldern (12 und 8 Plätze) und behalten sie · Böenfront und Wolkenschatten im Takt bei Windwechsel und Pause · Standortfenster mit Weg, Wirbel, Laub und Staub
 OK FEUCHTEKARTE · Ebene Feuchte in der Standortkarte · zwei Tage nach dem Regen, die offene Wiese bei 50 %, Felder von 22 bis 85 % · Standortfenster nennt Feuchte, Tempo und Gründe, Kiesweg trocknet schneller, im Schuppen kein Boden · hell trocken, blau nass · Boden und Gras im Bild mit denselben Werten · Spielstand unverändert
 OK HOFANSICHT · (64, 64) · Fläche (1600, 1600) · 417 Ziele · Pflanzenrat, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden
-OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · 462 Kontraste ab 5.5 : 1 · Kontur 3.1 : 1 · Zahlenfeldpfeile 6.3 : 1 · Fokus mit Auswahl · Doppelklick · 64 Bytes je Bild
+OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · 462 Kontraste ab 5.5 : 1 · Kontur 3.1 : 1 · Zahlenfeldpfeile 6.3 : 1 · Fokus mit Auswahl · Doppelklick · 168 Bytes je Bild
 OK WERKZEUGLEISTE · 7 Wechsel · je genau eine Auswahl · Fokus und Auswahl zugleich · Leerlauf 4416 Bytes je Bild
 OK GIESSEN AM AUSLÖSER · Bedarf 3,8 l · Teilgabe bei 1 l · Sperre und Nachfüllweg ohne Wasser · Wasserlieferung in der Trockenperiode · Abbruch · Bestätigen
 OK WERKZEUGANGABEN · Saat für 1 von 3 Beeten mit Preis der Fehlmenge · Gießen 20 l mit Teilgabe und Sperre · Kompost für 1 von 3 · Unkraut · Ernte 2 Stück, Platz für 1 von 2 Beeten, volles Lager · Land ab 115,00 € für 3 Grundstücke, Bauen und Land ohne Geld gesperrt mit Ausweg, feste Zahlungen 25,60 € bis Tag 7 · jede Angabe bei größter Schrift in höchstens zwei Zeilen · im Hinweis am Werkzeug
