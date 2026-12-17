@@ -501,7 +501,7 @@ native/TalTests/OverviewTests.cs	Kerntest	BP-106 BP-071 BP-025	8	–
 native/TalTests/PaletteTests.cs	Kerntest	BP-130	3	–
 native/TalTests/PlayTests.cs	Kerntest	BP-032	14	–
 native/TalTests/PrecisionTests.cs	Kerntest	BP-130	5	–
-native/TalTests/PriceTests.cs	Kerntest	BP-069	6	–
+native/TalTests/PriceTests.cs	Kerntest	BP-069	7	–
 native/TalTests/Program.cs	Kerntest	BP-121	1	–
 native/TalTests/ProvisionTests.cs	Kerntest	BP-065 BP-062	7	–
 native/TalTests/RainTests.cs	Kerntest	BP-043	5	–
