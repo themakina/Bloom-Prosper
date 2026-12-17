@@ -628,6 +628,12 @@ public partial class Main
         V.F.DailySeed=true;V.F.Up["bag"]=1;yield return 0;
         Must(!Ui.Faces.Any(f=>Starts(f,"+ 2 Radieschensamen")||Starts(f,"Großer Korb")),"Abgeholtes Geschenk und gekaufter Korb ohne Platte");
         V.F.DailySeed=gift;V.F.Up["bag"]=bag;
+        // Fachmarkt und Hofübersicht: Rückweg und Wege in andere Ansichten ohne Platte.
+        Hit("Fachmarkt");yield return 0;yield return 0;
+        Must(Ui.RoleOf("Handel & Vorräte")==FaceRole.Flat,"Rückweg aus dem Fachmarkt als Verweis");
+        Hit("Handel & Vorräte");yield return 0;
+        Open("farm");yield return 0;yield return 0;
+        Must(new[]{"Bewässerung","Reife anzeigen","Personal öffnen"}.All(id=>Ui.RoleOf(id)==FaceRole.Flat),"Hofübersicht mit Verweisen");
         // Bild und Leistung: "Standard" nur an Werten, die vom gewählten Profil abweichen.
         Open("graphics");yield return 0;
         int resets=0,changed=0;
@@ -648,7 +654,7 @@ public partial class Main
         var links=Ui.Faces.Where(f=>Starts(f,"Glied ")).ToList();
         Must(links.Count>=2&&links.All(f=>f.Role==FaceRole.Flat),"Glieder der Wirkungskette als Karten");
         Open("");yield return 0;
-        GD.Print($"OK RUHIGE FENSTER · Handel mit {plates} Platten, {seeds.Count} Saatgutzeilen, Lieferungen als Verweis, Geschenk und Korb nach dem Kauf als Zeile · Bild und Leistung {resets} Rücksetzer bei {changed} geänderten Werten · Hofatlas {entries.Count} Einträge als Zeilen · Wirkungskette {links.Count} Glieder als Karten");
+        GD.Print($"OK RUHIGE FENSTER · Handel mit {plates} Platten, {seeds.Count} Saatgutzeilen, Lieferungen als Verweis, Geschenk und Korb nach dem Kauf als Zeile · Rückweg aus dem Fachmarkt und Wege der Hofübersicht als Verweise · Bild und Leistung {resets} Rücksetzer bei {changed} geänderten Werten · Hofatlas {entries.Count} Einträge als Zeilen · Wirkungskette {links.Count} Glieder als Karten");
     }
     // Prüfformat aus --tal-format=BREITExHÖHE, etwa 1280x720.
     static Vector2I? RequestedFormat(){
