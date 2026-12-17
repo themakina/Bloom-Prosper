@@ -149,7 +149,8 @@ public sealed partial class Valley
         if(!SeedReady(t))return No("Kein ausgereiftes Saatgut.");
         if(!BookRoom(true))return No(BookFull);
         string key=t.Crop;
-        int portions=Math.Min(Game.HarvestUnits(t),100_000_000-F.Seeds[key]);
+        int portions=Math.Min(SeedPortions(t),100_000_000-F.Seeds[key]);
+        var choice=Selecting(t);
         if(Diary.Trials?.OpenAt(t.Id) is {} trial){
             EndTrial(trial.Number);
             AddNotice("Saatgut statt Ernte · Vergleich ohne Frischergebnis archiviert.",BulletinKind.Harvest,t.Id,"trial");
@@ -168,7 +169,8 @@ public sealed partial class Valley
         t.Last=key;t.Crop="";t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;
         t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;
         Revision++;
-        string family=fresh?$"Neue {StrainName(line)} aus {(line.Crossbred?"Kreuzung":"Selbstung")} · {Brief(line)}":
+        string family=fresh?$"Neue {StrainName(line)} aus {(line.Crossbred?"Kreuzung":"Selbstung")}"+
+            (choice is {} chosen?$", Auslese {TraitShort(chosen)} unter {Genome.Choice} Nachkommen":"")+$" · {Brief(line)}":
             line.Id==mother?$"Sortenecht nachgezogen · {StrainName(line)}":$"Weitere Saat für {StrainName(line)}";
         return Yes($"{Content.Goods[key].Name} · {Portions(portions)} gewonnen, Beet geräumt. {family}.");
     }

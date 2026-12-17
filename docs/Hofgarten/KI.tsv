@@ -356,11 +356,14 @@ BP-038.05	Erbanlagen getrennt von Pflege und Erntegüte	genetics	Bloom Genetics	
 BP-038.06	Kreuzen am Blühtag	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.07	Linien, Stammbaum und Zuchthistorie	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.08	Sortenstabilität, Sortenname und Seltenheit	genetics	Bloom Genetics	Kein Modellauftrag	–
-BP-038.09	Wirtschaftliche Bewertung eigener Sorten	genetics	Bloom Genetics	Geplant	–
+BP-038.09	Wirtschaftliche Bewertung eigener Sorten	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.10	Wertungen und Freischaltungen der Züchtung	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.11	Weitere Kulturen und Lizenzen	genetics	Bloom Genetics	Geplant	–
 BP-038.12	Widerstandskraft bei Trockenheit und Dauerregen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.13	Sortenversuch im Beetvergleich	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.14	Widerstandskraft gegen Schädlinge und Pilze	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.15	Standfestigkeit im Wind je Linie	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.16	Auslese beim Saatgewinnen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-071.01	Herstellkosten und Deckungsbeitrag je Produkt	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-071.02	Ergebnisrechnung mit Brücke zur Kasse	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-071.03	Bilanz mit Eigenkapital und Eröffnungsbilanz	finance	Bloom Finance	Kein Modellauftrag	–
