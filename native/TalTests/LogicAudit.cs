@@ -23,6 +23,13 @@ static class LogicAudit
         public readonly int Steps = steps;
         public int Variant;
         public string Last = "";
+        // Own tally of the integrity rules (BP-115.03), independent of the bounded histories of the game.
+        public (int Signed, (string, string, int, int, decimal, decimal, decimal) Terms, int Settled)? Deal;
+        public readonly HashSet<(int, int, string, string, int, string?, decimal)> RuleSeen = [];
+        public readonly Dictionary<(int Day, string Rule), (int Count, decimal Spent)> RuleDay = [];
+        public readonly Dictionary<(int Day, string Rule), (int Daily, int Budget)> RuleLimit = [];
+        public Dictionary<string, (int Daily, int Budget)> RuleLast = [];
+        public readonly HashSet<CoverClaim> ClaimSeen = [];
 
         public void Note(string kind, string detail)
         {
@@ -368,6 +375,97 @@ static class LogicAudit
         }
     }
 
+    // Contract, farm rules and crop insurance through their ordinary commands (variant 4).
+    static void Paperwork(Trial run)
+    {
+        var v = run.V;
+        switch (run.R.Next(6))
+        {
+            case 0:
+            {
+                string k = Pick(run, Crops);
+                var terms = Quote(run, "Vertragsangebot", () => v.DealQuote(k));
+                // Terms may go stale before signing. Signing has to check them again and refuse without side effects.
+                if (run.R.Next(4) == 0) { run.Last = "Zeit vor Vertrag"; v.Advance(run.R.Next(60, 1500)); }
+                Try(run, "Liefervertrag", () => v.SignDeal(terms));
+                break;
+            }
+            case 1:
+            case 2:
+                if (v.S.Rules?.Offers is { Count: > 0 } open)
+                {
+                    var o = Pick(run, open.ToArray());
+                    if (run.R.Next(3) > 0) Try(run, "Regelvorschlag bestätigen", () => v.ConfirmRuleOffer(o.Action, o.Site, o.Person));
+                    else Try(run, "Regelvorschlag verwerfen", () => v.DropRuleOffer(o.Action, o.Site, o.Person));
+                }
+                break;
+            case 3:
+                if (v.S.Rules?.Rules is { Count: > 0 } rules)
+                {
+                    var r = Pick(run, rules.ToArray());
+                    string? mode = Pick(run, new string?[] { null, "ask", "auto" });
+                    int budget = mode == "auto" ? run.R.Next(0, 30) : 0;
+                    Try(run, "Regelmodus", () => v.SetRuleMode(r.Id, mode, budget));
+                }
+                break;
+            case 4:
+                if (v.S.Cover == null) Try(run, "Ernteversicherung", () => v.TakeCover());
+                else Try(run, "Versicherung beenden", () => v.EndCover());
+                break;
+            default:
+                run.Last = "Zeit";
+                v.Advance(run.R.Next(30, 600));
+                break;
+        }
+    }
+
+    // Integrity rules of the master assignment (BP-115.03), checked after every step against the audit's own tally,
+    // not against the bounded histories of the game: accepted contract terms stay as agreed, every delivery date is
+    // settled once, a farm rule never reports or spends more on one day than allowed, also after its history was
+    // shortened, and every insurance payout rests on a recorded damage.
+    static void Integrity(Trial run)
+    {
+        var v = run.V;
+        if (v.S.Deal is { } d)
+        {
+            var terms = (d.Buyer, d.K, d.Units, d.Grade, d.Price, d.Penalty, d.Bonus);
+            int settled = d.Done + d.Missed;
+            if (run.Deal is { } seen && seen.Signed == d.Signed)
+            {
+                if (seen.Terms != terms) run.Note("P0 Vertragsbedingungen verändert", $"{seen.Terms} → {terms}");
+                if (settled < seen.Settled) run.Note("P0 Vertragslieferung zurückgesetzt", $"{seen.Settled} → {settled}");
+            }
+            if (d.Next != d.Signed + Valley.DealLead + settled * Valley.DealEvery)
+                run.Note("P0 Liefertermin nicht genau einmal abgerechnet", $"Termin Tag {d.Next} nach {settled} Abrechnungen seit Tag {d.Signed}");
+            run.Deal = (d.Signed, terms, settled);
+        }
+        else run.Deal = null;
+        if (v.S.Rules is { } book)
+        {
+            // A step may change a rule and cross midnight: the limits in force were those before or after the step.
+            var now = book.Rules.ToDictionary(r => r.Id, r => (r.Daily, r.Budget));
+            static (int Daily, int Budget) Max((int Daily, int Budget) a, (int Daily, int Budget) b) => (Math.Max(a.Daily, b.Daily), Math.Max(a.Budget, b.Budget));
+            foreach (var (id, limits) in now) run.RuleLimit[(v.F.Day, id)] = Max(run.RuleLimit.GetValueOrDefault((v.F.Day, id)), limits);
+            foreach (var e in book.Log)
+            {
+                if (!run.RuleSeen.Add((e.Day, e.Minute, e.Rule, e.Text, e.Site, e.Act, e.Spent))) continue;
+                var key = (e.Day, e.Rule);
+                var t = run.RuleDay.GetValueOrDefault(key);
+                t = (t.Count + (e.Counts ? 1 : 0), t.Spent + (e.Act == "auto" ? e.Spent : 0));
+                run.RuleDay[key] = t;
+                var limit = Max(Max(run.RuleLimit.GetValueOrDefault(key), run.RuleLast.GetValueOrDefault(e.Rule)), now.GetValueOrDefault(e.Rule));
+                run.RuleLimit[key] = limit;
+                if (t.Count > limit.Daily) run.Note("P0 Regel über dem Tageslimit", $"{e.Rule} Tag {e.Day}: {t.Count} Meldungen bei höchstens {limit.Daily}");
+                if (t.Spent > limit.Budget) run.Note("P0 Regel über dem Kostenlimit", $"{e.Rule} Tag {e.Day}: {t.Spent} € bei höchstens {limit.Budget} €");
+            }
+            run.RuleLast = now;
+        }
+        if (v.S.Cover is { } cover)
+            foreach (var c in cover.Recent)
+                if (run.ClaimSeen.Add(c) && !(c.Damage > 0 && c.Paid > 0 && c.Paid <= c.Damage && (c.Lost > 0 || c.To < c.From)))
+                    run.Note("P0 Entschädigung ohne Schaden", $"Beet {c.Bed} Tag {c.Day}: {c.Paid} € bei Schaden {c.Damage} €, {c.Lost} Stück, Güte {c.From} → {c.To}");
+    }
+
     static void Books(Trial run)
     {
         var f = run.V.F;
@@ -513,6 +611,16 @@ static class LogicAudit
         var run = new Trial(seed, steps) { Day = 1, Variant = variant };
         if (variant is 1 or 2) { run.V.F.Money = 3000; run.V.SetMoneyRules(new((CreditRisk)(1 + seed % 3), seed % 2 == 0)); }
         if (variant == 2) { run.V.SetNature(HabitatSettings.Active); run.V.SetDryRule(3); }
+        if (variant == 4)
+        {
+            // Contracts, farm rules and crop insurance, played through their ordinary commands.
+            run.V.F.Money = 3000;
+            Try(run, "Betriebsregel", () => run.V.AddRule("dry", 40, 3, "auto"));
+            Try(run, "Betriebsregel", () => run.V.AddRule("well", 30, 2, "auto", 12));
+            Try(run, "Betriebsregel", () => run.V.AddRule("ripe", 1, 3, "ask"));
+            Try(run, "Betriebsregel", () => run.V.AddRule("cash", 200, 1));
+            Try(run, "Ernteversicherung", () => run.V.TakeCover());
+        }
         if (variant == 3)
         {
             // A farm in full swing: the player acts at random while three employees work their shifts.
@@ -533,9 +641,11 @@ static class LogicAudit
                 booked = v.F.Day;
                 Try(run, "Schichtbuchung enno", () => v.BookShift("enno", v.F.Day, 5 * ((int)Math.Ceiling(v.F.Minutes / 5) + 2), 360));
             }
-            if (variant == 3 && run.R.Next(4) == 0) Crewing(run);
+            if (variant == 4 && run.R.Next(6) == 0) Paperwork(run);
+            else if (variant == 3 && run.R.Next(4) == 0) Crewing(run);
             else Act(run);
             Books(run);
+            Integrity(run);
             if (variant == 3) Twice(run);
             if (v.Established) Quiet(run);
             if (i % 25 == 24) Persist(run, i % 100 == 99);
@@ -998,7 +1108,8 @@ static class LogicAudit
         return (notes, $"Großhof {days} Tage mit {sown} Beeten, {built.Count} Anlagen und 3 Angestellten · {totals.Shifts} Schichten je einmal bezahlt · {totals.Tasks} Aufträge ohne doppelte Arbeit · {noon} Speicherstände im Dienst weitergespielt · bis {size / 1024} KB");
     }
 
-    // The permanent short form for the full core run: four farms (manual start, credit rules, strict nature, crew on duty),
+    // The permanent short form for the full core run: five farms (manual start, credit rules, strict nature, crew on duty,
+    // contract with farm rules and crop insurance),
     // one frame-rate comparison and the targeted cases. Fails on every finding of class P0 to P2.
     public static void Check()
     {
@@ -1006,15 +1117,18 @@ static class LogicAudit
         int done = 0, refused = 0, saves = 0, days = 0, steps = 0, crew = 0;
         Asked = Daily = 0;
         var replays = new List<(uint Seed, int Variant, string State)>();
-        for (uint g = 0; g < 4; g++)
+        int paper = 0;
+        for (uint g = 0; g < 5; g++)
         {
             var run = Play(11 + g * 7919, 500, (int)g);
-            if (g is 0 or 3) replays.Add((11 + g * 7919, (int)g, Raw(run.V)));
+            if (g is 0 or 3 or 4) replays.Add((11 + g * 7919, (int)g, Raw(run.V)));
+            if (g == 4) paper = run.Cover.Where(c => c.Key is "Liefervertrag" or "Regelvorschlag bestätigen" or "Ernteversicherung").Sum(c => c.Value.Ok);
             findings.AddRange(run.Findings);
             done += run.Done; refused += run.Refused; saves += run.Saves; days += run.Days; steps += run.Steps;
             crew += run.Cover.Where(c => c.Key.StartsWith("Personalauftrag") || c.Key.StartsWith("Übergabe")).Sum(c => c.Value.Ok);
         }
         if (crew == 0) findings.Add("P2 Zufallshof mit Personal · kein Personalauftrag ausgeführt");
+        if (paper == 0) findings.Add("P2 Vertragshof · weder Vertrag noch Regelvorschlag oder Versicherung ausgeführt");
         // Same start value, same course: nothing outside the save carries over from one farm to the next.
         foreach (var (seed, variant, before) in replays)
         {
@@ -1033,7 +1147,7 @@ static class LogicAudit
         findings.AddRange(minds); findings.AddRange(shortfall); findings.AddRange(farm); findings.AddRange(legacy);
         var serious = findings.Where(f => !f.StartsWith("P3")).ToList();
         if (serious.Count > 0) throw new InvalidOperationException("Logikprüfung · " + string.Join(" | ", serious));
-        Console.WriteLine($"OK LOGIKPRÜFUNG · 4 Zufallshöfe, einer mit Personal im Dienst · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {Asked} Auskünfte zum nächsten Schritt ohne Nebenwirkung, {Daily} davon auf dem laufenden Hof · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");
+        Console.WriteLine($"OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {paper} Verträge, Regelvorschläge und Policen · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {Asked} Auskünfte zum nächsten Schritt ohne Nebenwirkung, {Daily} davon auf dem laufenden Hof · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");
     }
 
     public static void Frames(uint seed, double horizon)
@@ -1050,7 +1164,7 @@ static class LogicAudit
         Asked = Daily = 0;
         for (uint g = 0; g < games; g++)
         {
-            var run = Play(first + g * 7919, steps, variant >= 0 ? variant : (int)(g % 4));
+            var run = Play(first + g * 7919, steps, variant >= 0 ? variant : (int)(g % 5));
             findings.AddRange(run.Findings);
             refused += run.Refused; done += run.Done; saves += run.Saves; days += run.Days;
             foreach (var (k, c) in run.Cover) { var t = cover.GetValueOrDefault(k); cover[k] = (t.Ok + c.Ok, t.No + c.No); }

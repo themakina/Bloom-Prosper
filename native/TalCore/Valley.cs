@@ -254,16 +254,21 @@ public sealed partial class Valley
         Revision++;
     }
     public bool Adjacent(Parcel p)=>S.Land.Any(x=>x.Owner==0&&Math.Abs(x.Key.X-p.Key.X)+Math.Abs(x.Key.Z-p.Key.Z)==1);
+    // Price of a parcel today. The seed sets the base price (BP-011); every parcel the farm already
+    // bought on top of its first one adds half of it (BP-010, balance pass in GAME_BALANCE.md).
+    public const decimal LandStep=.5m;
+    public decimal LandPrice(Parcel p)=>p.Owner!=-1?0:Euro.Round(p.Price*(1+LandStep*Math.Max(0,S.Land.Count(a=>a.Owner==0)-1)));
     public Result BuyLand(Cell key){
         var p=S.Land.Find(a=>a.Key==key);
         if(p==null||p.Owner!=-1)return No("Diese Parzelle steht nicht zum Verkauf.");
         if(!Adjacent(p))return No("Erst ein angrenzendes Grundstück erwerben.");
-        if(F.Money<p.Price)return No($"Für 576 m² fehlen {Euro.Show(p.Price-F.Money)}.");
-        Pay("Grundstücke",p.Price);
+        decimal price=LandPrice(p);
+        if(F.Money<price)return No($"Für 576 m² fehlen {Euro.Show(price-F.Money)}.");
+        Pay("Grundstücke",price);
         S.Land[S.Land.IndexOf(p)]=p with{Owner=0,Price=0};
         for(int i=0;i<S.Sites.Count;i++)if(S.Sites[i] is {Kind:"wood"} b&&Plot(b.At)==p.Key)S.Sites[i]=b with{Owner=0};
         Revision++;
-        return Yes($"576 m² hinzugekauft   ·   −{Euro.Show(p.Price)}");
+        return Yes($"576 m² hinzugekauft   ·   −{Euro.Show(price)}");
     }
     public Result CheckSite(Site proposed,int moving=0,bool occupied=true)=>
         Survey(proposed,moving,occupied,false,out _);

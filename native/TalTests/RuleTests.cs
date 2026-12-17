@@ -96,10 +96,62 @@ static class RuleTests
         string cover=Cover();
         string deal=Deal();
         string day=FullDay();
-        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall und Vertrag · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover} · {deal} · {day}");
+        string list=SeedList();
+        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall und Vertrag · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover} · {deal} · {day} · {list}");
     }
 
     static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));
+
+    // Saatvorrat mit Handlung: Die Regel setzt die Saat der Kultur auf den meisten Beeten bis zu ihrer Grenze auf die
+    // Einkaufsliste des Fachmarkts, als Vorschlag oder selbst. Gekauft wird dabei nichts. Steht die Menge schon auf der
+    // Liste oder wächst nichts, bleibt es bei der Meldung.
+    static string SeedList(){
+        var v=Valley.Create(263);v.F.Money=400;
+        Check(v.AddRule("seeds",10,1,"ask").Ok&&v.FarmRules[0].Mode=="ask","Saatregel mit Vorschlag");
+        foreach(var k in v.F.Seeds.Keys.ToList())v.F.Seeds[k]=0;
+        v.CheckRules();
+        Check(v.RuleLog.Count==1&&v.RuleLog[0].Act==null&&v.RuleOffers.Count==0,"Ohne Beet nur die Meldung");
+        // Zwei Beete Radieschen, eines Möhren: Die Liste bekommt Radieschen.
+        var sown=new List<string>();
+        for(int z=0;z<=12&&sown.Count<3;z+=2)for(int x=-2;x<=12&&sown.Count<3;x+=2){
+            var c=new Cell(x,z);var r=v.Order("hoe",c);
+            if(!r.Ok)continue;
+            Work(v,r);
+            string k=sown.Count<2?"radish":"carrot";
+            if(v.F.Seeds.GetValueOrDefault(k)<1)Work(v,v.Buy(k,1));
+            Work(v,v.Order("sow",c,k));
+            sown.Add(k);
+        }
+        Check(sown.Count==3,"Drei Beete gesät");
+        var close=v.Finish();Check(close.Ok,close.Message);v=Reload(v);
+        decimal money=v.F.Money;int seeds=v.F.Seeds.Values.Sum(),want=10-seeds;
+        var listBefore=v.S.Retail?.List.ToList()??[];
+        v.CheckRules();
+        var offer=v.RuleOffers.SingleOrDefault();
+        Check(seeds<10&&offer is {Action:"list",Item:"radish",Site:0,Cost:0}&&offer.Units==Math.Clamp(want,1,Valley.RangeGoods["radish"].Shelf)&&
+            v.RuleLog[^1].Act=="ask"&&v.RuleLog[^1].Deed==offer.Text&&
+            (v.S.Retail?.List??[]).SequenceEqual(listBefore),$"Vorschlag für Radieschen: {offer?.Text}");
+        v=Reload(v);
+        Check(v.RuleOffers.SingleOrDefault() is {Item:"radish"} again&&again.Units==offer!.Units,"Vorschlag übersteht das Laden");
+        var yes=v.ConfirmRuleOffer("list",0);
+        Check(yes.Ok&&v.S.Retail!.List.Single(l=>l.Key=="radish").Units==offer.Units&&v.F.Money==money&&v.F.Seeds.Values.Sum()==seeds&&
+            v.RuleOffers.Count==0&&v.RuleLog[^1].Act=="yes","Bestätigt: auf der Liste, nichts gekauft");
+        Check(!v.ConfirmRuleOffer("list",0).Ok,"Kein zweites Bestätigen");
+        v=Reload(v);
+        close=v.Finish();Check(close.Ok,close.Message);v=Reload(v);
+        v.CheckRules();
+        Check(v.RuleOffers.Count==0&&v.RuleLog[^1] is {Act:null,Day:var d}&&d==v.F.Day,"Steht schon auf der Liste: nur die Meldung");
+        // Selbst: Ist die Liste wieder leer, schreibt die Regel sie ohne Rückfrage und ohne Kosten.
+        Check(v.SaveBasket(Array.Empty<BasketLine>()).Ok&&v.SetRuleMode(v.FarmRules[0].Id,"auto").Ok,"Liste geleert, Regel handelt selbst");
+        close=v.Finish();Check(close.Ok,close.Message);v=Reload(v);
+        money=v.F.Money;
+        v.CheckRules();
+        Check(v.RuleOffers.Count==0&&v.RuleLog[^1] is {Act:"auto",Spent:0}&&v.S.Retail!.List.Single(l=>l.Key=="radish").Units>=1&&v.F.Money==money,
+            "Selbst auf die Liste, ohne Kosten");
+        v=Reload(v);
+        Check(v.S.Retail!.List.Any(l=>l.Key=="radish"),"Liste nach dem Laden");
+        return $"Saat für {offer.Units} Samen auf die Einkaufsliste vorgeschlagen, bestätigt und selbst gesetzt, ohne Kauf, mit Liste nur gemeldet";
+    }
 
     // Ein voller Tag im Verlauf: Gekürzt werden nur frühere Tage. Ein Eintrag von heute, der beim Kürzen herausfiele,
     // ließe eine Regel über ihr Tageslimit melden oder über ihr Kostenlimit zahlen (Hinweis aus der Logikprüfung).
@@ -243,7 +295,7 @@ static class RuleTests
         int wet=v.Game.Moisture(bed);
         Check(wet<90,$"Beet zu feucht für die Probe ({wet} %)");
 
-        Check(!v.AddRule("seeds",10,1,"ask").Ok&&!v.AddRule("dry",90,1,"later").Ok&&!v.AddRule("dry",90,1,"ask",5).Ok&&
+        Check(!v.AddRule("store",90,1,"ask").Ok&&!v.AddRule("dry",90,1,"later").Ok&&!v.AddRule("dry",90,1,"ask",5).Ok&&
             !v.AddRule("well",20,1,"auto",201).Ok&&v.S.Rules==null,"Ungültige Arbeitsweisen abgelehnt");
         Check(v.AddRule("dry",95,1,"ask").Ok&&v.AddRule("dry",90,1,"ask").Ok,"Zwei Vorschlagsregeln für dasselbe Beet");
         Check(v.CheckRules()==2&&v.RuleOffers.Count==1&&v.RuleOffers[0] is {Rule:"r1",Action:"water"} offer&&offer.Site==bed.Id&&
