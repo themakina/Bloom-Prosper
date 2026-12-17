@@ -287,6 +287,8 @@ windlast31|TalCore/PlantMechanics.cs|TalTests/HabitatTests.cs|Windkern|OK WINDLA
 pflanzenwind31|Tal/LeafSurface.cs|Tal/PremiumChecks.cs|Windkarte|OK PFLANZENWIND ·|PremiumChecks
 luftfracht31|TalCore/AirCargo.cs|TalTests/HabitatTests.cs|Windkern|OK LUFTFRACHT · Driftweg|AirCargoReadings
 luftbild31|Tal/LivingAir.cs|Tal/AirCargoChecks.cs|Windkarte|OK LUFTFRACHT · Bild|AirCargoChecks
+bodenfeuchte31|TalCore/GroundMoisture.cs|TalTests/HabitatTests.cs|Windkern|OK BODENFEUCHTE · Regen|GroundMoistureReadings
+feuchtekarte31|Tal/NatureInspector.cs|Tal/GroundMoistureChecks.cs|Windkarte|OK FEUCHTEKARTE · Ebene|GroundMoistureChecks
 ehrungen31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Auszeichnungskatalog ·|Catalogue
 ersteintrag31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Erste Einträge ·|FirstSeason
 ehrzeit31|TalCore/Guidance.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Meldungen und Zeitpunkt ·|Silence

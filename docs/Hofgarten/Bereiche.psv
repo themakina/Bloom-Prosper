@@ -107,6 +107,7 @@
 032 103 106|Kern|native/TalCore|Microclimate Airflow
 032 046 103|Kern|native/TalCore|PlantMechanics
 103 046 106|Kern|native/TalCore|AirCargo
+103 032 106|Kern|native/TalCore|GroundMoisture
 024 042|Kern|native/TalCore|GardenRun MorningRound RepeatedRoutes
 136 138|Kern|native/TalCore|Glossary Walkthrough Begriffe.psv Wegweiser.psv
 137|Kern|native/TalCore|Guidance Opportunities
@@ -246,6 +247,7 @@
 137 105|Client|native/Tal|BulletinCard
 103 105 106 142|Clienttest|native/Tal|PremiumChecks
 103 046 106|Clienttest|native/Tal|AirCargoChecks
+103 106|Clienttest|native/Tal|GroundMoistureChecks
 101|Asset|native/Tal/Art|Gartenformen.bpm
 101 114|Asset|native/Tools/Blender|pflanzen.py Gartenformen.blend
 134 024 021|Kern|native/TalCore|WorldActions

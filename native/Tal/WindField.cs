@@ -54,8 +54,10 @@ internal sealed class WindField
     internal byte[] SourceBytes=>(byte[])sources.Clone();
     internal ReadOnlySpan<byte> Pickup=>sources;
     internal int Picks {get;private set;}
-    // Fields with leaves lying loose enough for the wind to take them.
+    // Fields with leaves lying loose enough for the wind to take them, and
+    // fields with dry, bare ground that gives dust.
     internal int LooseLeaves {get;private set;}
+    internal int DustFields {get;private set;}
     (int Revision,int Ground,int Day,string Weather,bool Snow,int Open) pickedUp;
     static ImageTexture? field,below;
     public static ImageTexture Soil()
@@ -248,7 +250,7 @@ internal sealed class WindField
         var occupant=new Site?[Span*Span];
         for(int n=v.S.Sites.Count-1;n>=0;n--)
             foreach(var c in v.S.Sites[n].Cells())if(c.Inside)occupant[(c.Z+36)*Span+c.X+36]=v.S.Sites[n];
-        int loose=0;
+        int loose=0,dusty=0;
         for(int i=0;i<Span*Span;i++){
             var p=new Cell(i%Span-36,i/Span-36);
             var ground=v.FloraAt(p);
@@ -259,8 +261,10 @@ internal sealed class WindField
             sources[4*i+2]=(byte)litter;
             sources[4*i+3]=site==null?(byte)MathF.Round(255*Math.Min(1,ground.Bloom)):(byte)0;
             if(litter>=Valley.LitterSeen)loose++;
+            if(dust[i]>=3)dusty++;
         }
         LooseLeaves=loose;
+        DustFields=dusty;
         Picks++;
         using var map=Image.CreateFromData(Span,Span,false,Image.Format.Rgba8,sources);
         Sources().Update(map);

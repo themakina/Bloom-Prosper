@@ -129,7 +129,7 @@ public partial class Main
             KeyPress(Key.F1);yield return 0;
             Must(Ui.GuideTopic=="nature","Anleitung zur Feldbeobachtung");
             KeyPress(Key.Escape);yield return 0;
-            foreach(string layer in new[]{"Wind","Wärme","Bewuchs","Boden","Sonne"}){Hit("Klima "+layer);yield return 0;}
+            foreach(string layer in new[]{"Wind","Wärme","Bewuchs","Boden","Feuchte","Sonne"}){Hit("Klima "+layer);yield return 0;}
             Ui.OpenNature(V.By(V.F.Tiles.First(t=>t.Crop!="").Id));yield return 0;
             Hit("Natur Pflanzenverlauf");yield return 0;
             Hit("Natur Bestand");yield return 0;
