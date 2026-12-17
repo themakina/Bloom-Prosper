@@ -104,7 +104,7 @@ fields.tasks.onclick();assert.equal(count(),10);
 assert.ok(data.main.every(t=>t.mind&&t.children.every(c=>c.mind)));
 assert.equal(data.main.flatMap(r=>r.children).length,data.parts);
 assert.ok(data.main.every(r=>Object.keys(r.axes).length===13));
-assert.equal(data.main.find(r=>r.id==="BP-065").children.length,20);
+assert.equal(data.main.find(r=>r.id==="BP-065").children.length,22);
 assert.ok(data.main.flatMap(r=>r.children).every(c=>c.tests.every(k=>data.evidence[k]?.line)));
 assert.ok(data.groups.filter(r=>r.conflict).length===47);
 console.log("OK Unterfunktionen · Rang, Historie, Abhängigkeit, Status, Teilprüfungen, Vergleich, Registerwechsel und GitHub-Ziele");

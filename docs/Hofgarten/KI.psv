@@ -228,6 +228,8 @@
 065.18|market|Kein Modellauftrag|–
 065.19|market|Kein Modellauftrag|–
 065.20|market|Aktion mit Modellwahl|market.counter
+065.21|market|Kein Modellauftrag|–
+065.22|market|Kein Modellauftrag|–
 068.01|trace|Kein Modellauftrag|–
 070.01|production|Kein Modellauftrag|–
 072.01|finance|Kein Modellauftrag|–
@@ -365,8 +367,11 @@
 071.05|validation|Kein Modellauftrag|–
 071.06|workforce|Kein Modellauftrag|–
 071.07|aging|Geplant|–
-071.08|analytics|Geplant|–
-072.05|risk|Geplant|–
+071.08|analytics|Kein Modellauftrag|–
+072.05|risk|Kein Modellauftrag|–
 072.06|finance|Geplant|–
 066.03|households|Geplant|–
 086.02|enterprise|Geplant|–
+115.02|development|Kein Modellauftrag|–
+040.02|resources|Geplant|–
+024.06|priority|Geplant|–
