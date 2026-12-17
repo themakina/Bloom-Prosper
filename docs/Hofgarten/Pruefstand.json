@@ -680,12 +680,20 @@
       "supplement": [
         "Vertragsregel-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "23f060f39df3c5cbcca73d74a432451b6548374cea0e132a7fbbd7f234e127b1",
+      "results": "d5d42d85b3bad48bc4ea4a4f32e2cc5e2ba121a80d69d456f77d02eb08edfcef",
+      "supplement": [
+        "Tageslaenge-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "23f060f39df3c5cbcca73d74a432451b6548374cea0e132a7fbbd7f234e127b1",
-  "results": "d5d42d85b3bad48bc4ea4a4f32e2cc5e2ba121a80d69d456f77d02eb08edfcef",
+  "code": "8a41eb5683feb076a47ac6fd29f43b19d71f58e09e8f4389dcb52e7d0e2a066e",
+  "results": "7fa8abf3bef1ca11401768d43c92019669dc507e31f0abdaeeeffecb5a2a88da",
   "supplement": [
-    "Tageslaenge-Linux.txt"
+    "Obstbaeume-Linux.txt"
   ]
 }

@@ -174,8 +174,14 @@
 032.12|botany|Aktion mit Modellwahl|botany.route
 034.01|lifecycle|Indirekter Bezug|–
 034.02|lifecycle|Indirekter Bezug|–
+034.03|lifecycle|Kein Modellauftrag|–
+034.04|lifecycle|Geplant|–
+034.05|lifecycle|Geplant|–
 035.01|lifecycle|Kein Modellauftrag|–
 035.02|lifecycle|Kein Modellauftrag|–
+035.03|lifecycle|Geplant|–
+035.04|lifecycle|Geplant|–
+035.05|lifecycle|Geplant|–
 039.01|research|Kein Modellauftrag|–
 039.02|research|Kein Modellauftrag|–
 040.01|resources|Kein Modellauftrag|–
@@ -195,12 +201,18 @@
 046.04|ecology|Indirekter Bezug|–
 046.05|ecology|Indirekter Bezug|–
 046.06|ecology|Indirekter Bezug|–
+046.07|ecology|Geplant|–
 047.01|population|Kein Modellauftrag|–
 048.01|recycling|Kein Modellauftrag|–
+048.02|recycling|Geplant|–
 050.01|population|Kein Modellauftrag|–
 050.02|population|Kein Modellauftrag|–
 050.03|population|Kein Modellauftrag|–
 051.01|population|Kein Modellauftrag|–
+052.01|population|Geplant|–
+052.02|population|Geplant|–
+052.03|population|Geplant|–
+054.01|production|Geplant|–
 055.01|relations|Kein Modellauftrag|–
 060.01|lifecycle|Kein Modellauftrag|–
 060.02|lifecycle|Kein Modellauftrag|–
@@ -387,6 +399,7 @@
 066.03|households|Kein Modellauftrag|–
 086.02|enterprise|Geplant|–
 115.02|development|Kein Modellauftrag|–
+115.05|development|Geplant|–
 040.02|resources|Kein Modellauftrag|–
 024.06|priority|Geplant|–
 017.04|interaction|Geplant|–

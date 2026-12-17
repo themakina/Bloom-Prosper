@@ -84,7 +84,77 @@ Die Projektleitung wünscht mehr Pflanzen, Gemüse, Obst und Inhalte, die in all
 - Jede weitere Kultur braucht eine Zeile in `Flora/Mechanik.psv`, Saat und `bulk.<key>` am Ende von `native/TalCore/Regalplan.psv`, eine Glasmenge gleich der Erntemenge eines Beets und eine Saat bis 16 Euro (dichte Pflanzung mit Startgeld). Proben mit festen Zahlen nennen die Anzahl der Erzeugnisse (ChronicleTests, ShowTests).
 - Im Beet leiht sich eine Katalogkultur die Wuchsform einer Kultur aus `PlantAtlas.Shapes` und zeigt in `Tal/PlantForms.cs:CatalogueForm` ihre eigene Höhe und ihr Ernteorgan. Die Kunstprobe verlangt für jede Kultur eine eigene Form.
 - Ältere Spielstände übernehmen neue Kulturen beim Laden (`Valley.AdoptCatalog`).
-- Paket 2: weitere Apfelsorten (`Inhalte/sort.json`, mit Quellen), Obstbäume außer Apfel (der Obstgarten kennt nur den Apfel), Blumen als Beetkultur (braucht eine eigene Form neben `PlantAtlas.Shapes`), weitere Topfpflanzen (`Gartencenter.json`), Stufen der Chronik für Vielfalt, Züchtungslinien für neue Kulturen mit dem Genetics-Bereich.
+- Paket 2 ist in main (BP-034.03): Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel als Obstbäume. Die Sorte in `Inhalte/sort.json` nennt ihre Frucht (`orchard.fruit`), `Valley.TreeFruits` in `native/TalCore/Orchard.cs` führt Name, Mehrzahl, Baum und Grundpreis je Frucht. Neue Baumfrüchte brauchen `WeeklyDemand`, sonst verschiebt ihr Tagespreis Wetter und Seeds aller Proben. Offen dort: eigene Fruchtformen im Bild, Winterfrost am Holz, Verarbeitung in der Hofküche (Rezepte nehmen nur Äpfel), Birne und Kirsche (brauchen Namen auf Artebene in `Flora/Namen.psv`).
+- Weitere Ideen: weitere Apfelsorten (`Inhalte/sort.json`, mit Quellen), Blumen als Beetkultur (braucht eine eigene Form neben `PlantAtlas.Shapes`), weitere Topfpflanzen (`Gartencenter.json`), Stufen der Chronik für Vielfalt, Züchtungslinien für neue Kulturen mit dem Genetics-Bereich.
+
+## Ressourcen-Auftrag vom 17. Dezember 2026: Bestand und Lücken
+
+Der Auftrag „Ressourcen, Artenvielfalt und funktionale Spielintegration“ verlangt, dass jede Ressource im Spiel mindestens einen wirksamen Nutzen hat. Ein bloßer Katalogeintrag gilt nicht als umgesetzt. Dies ist Schritt 1, die Bestandsaufnahme auf dem Spielcode 4fcd79a (mit den Obstbäumen aus BP-034.03). Die Pakete am Ende stehen als geplante Teilfunktionen im Register.
+
+**Vorhandenes Gerüst.** Jede Ressource ist eine Karte in `Valley.Library` (`native/TalCore/BloomContent.cs`, Daten in `native/TalCore/Inhalte/*.json`, Pflanzennamen in `native/TalCore/Flora/Namen.psv`) mit Verweisen, Abhängigkeiten, Quelle und Stand. Die zehn Stände in `BloomContent.Stages` decken sieben der acht Zustände aus dem Auftrag ab: Katalogisiert, Fachlich überprüft (fachliches Profil), Datenstruktur vollständig, Simulationslogik integriert, Grafisch umgesetzt, Spielerisch nutzbar und Getestet (funktional geprüft). Für „Vollständig integriert“ fehlt ein Stand mit den Bedingungen der Definition of Done: Bedienweg, Speichern und Laden, automatische Probe. Das Ressourcenregister baut deshalb auf diesen Karten auf und legt kein zweites Register an (BP-115.05). „Spielerisch nutzbar“ setzt heute nur `BloomContent.Live`.
+
+**Integrationsquote.** `OK Katalog` im Kernlauf zählt 566 Karten in 32 Gruppen, davon 199 mit Spielbezug, also 35 Prozent. Die Seiten unter `docs/BloomContent/` sind ein eingefrorener Stand von 0.2.0.23 und gehören zum Freigabenachweis (`native/Tools/freigabe.py` liest `Katalog.json`). Sie werden deshalb nicht neu erzeugt, die Zahlen hier stammen aus dem Kern.
+
+| Gruppe | Karten | spielbar | nur katalogisiert (Auswahl) |
+|---|---:|---:|---|
+| Waren und Produkte | 65 | 55 | Schurwolle, Wollgarn, Blütenhonig, Bienenwachs, Stabkerze, Ziegenmilch, Ziegenfrischkäse, Wiesenstrauß, Weidenruten, Weidenkorb |
+| Pflanzenarten | 223 | 36 | 187 Namen ohne Anbauprofil, darunter Chili, Paprika, Rose, Löwenzahn, Heidelbeere, Aubergine, Artischocke |
+| Saatgut und Pflanzmaterial | 40 | 31 | Edelreis, Apfelunterlage, Saatband, Pflanzkartoffel, Blühsaum-Mischung, Beerensteckling, Blumenzwiebel |
+| Rezepte | 20 | 16 | Wolle verspinnen, Kerze ziehen, Frischkäse herstellen, Korb flechten |
+| Gebäudetypen | 22 | 14 | Offenstall, Maschinenhalle, Kühlhaus, Mosterei, Folientunnel |
+| Handwerkzeuge und Geräte | 13 | 9 | Bypass-Schere, Obstbaumleiter, Plattformwaage, Bodenfeuchtemesser |
+| Pflanzensorten | 9 | 9 | |
+| Infrastruktur | 15 | 6 | Tropfschlauch, Bodenfühler, Weidetränke, Batteriespeicher |
+| Dekoration und Landschaft | 12 | 4 | Feldhecke, Trockenmauer, Nisthilfe für Wildbienen, Starenkasten, Pflanzkübel |
+| Unternehmenstypen | 9 | 4 | Bäckerei, Agrarlabor, Kühlspedition, Baumschule |
+| Gebäudemodule | 8 | 4 | Traufrinne, Holzfassade, Streifenfundament, Laderampe |
+| Verpackungen | 8 | 3 | Erntekiste, Versandkarton, Kartoffelsack, Mehrwegflasche |
+| Materialien und Oberflächen | 8 | 3 | Ortbeton, Klinker, Wellpappe, Sackleinen |
+| Nutz- und Haustiere | 8 | 3 | Hausziege, Hausrind, Hausschaf, Hofhund, Honigbiene (spielbar: Haushuhn, Karpfen, Schleie) |
+| Betriebsmittel | 7 | 1 | Wiesenheu, Mineraldünger, Holzhäcksel, Anzuchtsubstrat, Pflanzpfahl, Diesel (spielbar: Reifkompost) |
+| Dienstleistungen und Verträge | 6 | 1 | Standplatzmiete, Leergutrücknahme, Herkunftsprüfung, Bodenanalyse |
+| 16 weitere Gruppen | 93 | 0 | Forschung, Möbel, Pilze, Ereignisse, Berufe, Anbaugeräte, Maschinen, Regionen, Wildtiere und Bodenleben, Arbeitskleidung, Krankheiten und Schädlinge, Gartenstile, Personen, Tierrassen, Ton und Animation, Flechten |
+
+Der Katalog unterschätzt einzelne Karten: Blütenfrost (Krankheiten und Schädlinge) und Spätfrostwarnung (Ereignisse) wirken seit der Spätfrostkette (BP-103.12) im Spiel, ihre Karten stehen aber auf „Katalogisiert“. Die 96 Topfpflanzen aus `native/TalCore/Gartencenter.json` (darunter Rose, Pflaume, Heidelbeere, Lavendel) sind Ware des Gartencenters und keine eigenen Karten.
+
+**Die Anforderungsliste im Abgleich.**
+
+| Ressource | heute | Lücke |
+|---|---|---|
+| Chili, Paprika | Namen FL-029 und FL-143 nur als Gattung *Capsicum* mit Beleg „auftrag“ | eine Art *Capsicum annuum* mit zwei Kulturformen, Beetkultur mit Wärmebedarf, Chiliflocken, Gewürzmischung |
+| Lilien | fehlen | mehrere Arten und Blütenfarben, mehrjährige Zwiebel, Schnittblume |
+| Rosen | Gattungsname FL-162, Topfpflanze, Hagebutte FL-074 | Schnittrose mit Ernte, Vasenleben und Strauß |
+| Pflaume | Hauszwetschge (*Prunus domestica*) seit BP-034.03 mit Ernte, Lager und Verkauf | Pflaumenmus, Pflaumenkonfitüre, Trockenpflaumen |
+| Löwenzahn | Gattungsname FL-120 | Wildpflanze der Wiese mit Konkurrenz, Tracht und Küchennutzung |
+| Grassamen, Rasensorten | Wiese wächst als Gelände nach Bodenfeuchte (BP-103.11), keine Grasarten | Saat, Rasen, Weide, Mahd, Rasenschnitt, Heu |
+| Cranberry | fehlt (Heidelbeere als Gattung, Preiselbeere als Art) | *Vaccinium macrocarpon* mit saurem, nassem Boden |
+| Rinder, Ziegen, Schafe | Karten und zwei Rassen (Rotes Höhenvieh, Thüringer Waldziege), nur katalogisiert | Haltung mit Alter, Geschlecht, Gesundheit, Futter, Wasser, Stall, Weide und Tierwohl |
+| Honigbienen | Karte Honigbiene, nur katalogisiert | Bienenvolk mit Tracht, Bestäubung, Honig und Wachs |
+| Hunde, Katzen | Karte Hofhund, nur katalogisiert, Katze fehlt | Aufgaben ohne Warenproduktion |
+| Milch, Käse, Wolle, Garn, Honig, Wachs, Kerzen | Waren- und Rezeptkarten vorhanden, nur katalogisiert | an die Tierhaltung koppeln, Kuhmilch, Joghurt und Butter fehlen |
+| Schnittblumen, Sträuße | Wiesenstrauß katalogisiert, Lavendel und Sonnenblume sind Beetkulturen | Schnittblume als Ware, Strauß binden |
+| Rasenschnitt, Heu, Tiermist, organischer Dünger | Wiesenheu und Mineraldünger katalogisiert, Reifkompost spielbar | Kreislauf Wiese, Heu, Tier, Mist, Kompost, Boden |
+
+**Fest verdrahtete Stellen.** Diese Stellen kennen Ressourcen einzeln statt über ein Profil. Jede neue Ressource muss dort mitgezogen werden, bis ein gemeinsames Profil sie ersetzt:
+
+- Hofküche: Rezepte mit `cooking` in `native/TalCore/Inhalte/rezept.json` verlangen die Ware Apfel (`BloomContent.Configure` und `BloomContent.Load`). Gläser der Beetkulturen kommen aus `process` in `Flora/Kulturen.json`. Baumobst außer Apfel und Tierprodukte haben keinen Verarbeitungsweg.
+- Tierhaltung: `Flock` und die Aufgaben `hen_water`, `hen_feed`, `hen_care` und `hen_collect` sind auf Hühner zugeschnitten. Ein allgemeines Tierprofil fehlt.
+- Beratung der lokalen KI: `PlantConsult.Varieties` kennt nur Apfelsorten. Salzgrenzen in `WaterQuality.CropLimit` gibt es für fünf Kulturen.
+- Dorfschau (`VillageShow.cs`), Hofchronik (`Chronicle.cs`) und Fracht (`Freight.cs`) führen Schlüssel einzeln, im Client ebenso Marktstand (`Person.cs`), Kisten (`Architecture.cs`) und Saattüten (`Merchandise.cs`).
+- Züchtung kennt Erbse und Buschbohne.
+- Viele Pflanzennamen stehen nur auf Gattungsebene mit Beleg „auftrag“. Eine spielbare Kultur braucht einen Artnamen mit eigener Quelle (BotanyTests).
+
+**Reihenfolge der Umsetzung** nach Abhängigkeit, Nutzen, Aufwand und Risiko:
+
+1. Ressourcenregister mit Integrationsquote und Vollständigkeitsprüfungen im Kernlauf, vorhandene Mechaniken mit ihren Karten verbinden (BP-115.05). Grundlage für alles Weitere, geringes Risiko.
+2. Verarbeitung aller Baumfrüchte: Pflaumenmus, Pflaumenkonfitüre, Trockenpflaumen (BP-034.04). Kleiner Aufwand, nutzt Ernte, Lager und Küche.
+3. Paprika und Chili als Kulturformen von *Capsicum annuum* mit Chiliflocken und Gewürzmischung (BP-035.03).
+4. Schnittblumen und Floristik mit Rosen, Lilien und Sträußen (BP-035.04). Braucht eine eigene Blütenform.
+5. Imkerei mit Bienenvolk, Tracht, Bestäubung, Honig, Wachs und Kerzen (BP-052.01).
+6. Gräser, Rasen und Heu (BP-035.05), Löwenzahn als Wildpflanze (BP-046.07).
+7. Weidetiere auf einem allgemeinen Tierprofil (BP-052.02), dann Milch, Käse, Joghurt, Butter, Wolle und Garn (BP-054.01) sowie Tiermist und organischer Dünger (BP-048.02). Größtes Paket, berührt Personal, Bauen und Spielstände.
+8. Hofhund und Hofkatze (BP-052.03), Cranberry im Moorbeet (BP-034.05).
+9. Übrige katalogisierte Pflanzen, Tiere, Pilze und Geräte nach dem Register aus Schritt 1.
 
 ## Weitere offene Prüfungen
 
