@@ -4,16 +4,22 @@ namespace Tal;
 
 public partial class Hud
 {
+    // Grenzen stehen in jedem Bild, auf der Karte dutzendfach. Die Ecken liegen deshalb in festen Puffern.
+    readonly Vector3[] corners=new Vector3[4];
+    readonly Vector2[] screenCorners=new Vector2[4];
     void Boundary(float x,float z,float w,float d,Color c,float opacity=.14f,float stroke=2,float height=.13f,int edges=15){
         var cam=View.Eye;
-        Vector3[] source=[new(x,height,z),new(x+w,height,z),new(x+w,height,z+d),new(x,height,z+d)];
-        if(S.Terrain!=null)for(int i=0;i<4;i++)source[i]=View.OnGround(source[i]);
-        if(source.Any(q=>cam.IsPositionBehind(q)))return;
-        Vector2[] p=source.Select(q=>cam.UnprojectPosition(q)).ToArray();
+        var source=corners;var p=screenCorners;
+        source[0]=new(x,height,z);source[1]=new(x+w,height,z);source[2]=new(x+w,height,z+d);source[3]=new(x,height,z+d);
+        for(int i=0;i<4;i++){
+            if(S.Terrain!=null)source[i]=View.OnGround(source[i]);
+            if(cam.IsPositionBehind(source[i]))return;
+        }
+        for(int i=0;i<4;i++)p[i]=cam.UnprojectPosition(source[i]);
         opacity*=StylePrefs.Overlay*.01f;
         if(opacity>0){
-            if(Math.Abs((p[1]-p[0]).Cross(p[2]-p[0]))>.01f)DrawColoredPolygon([p[0],p[1],p[2]],new Color(c,opacity));
-            if(Math.Abs((p[2]-p[0]).Cross(p[3]-p[0]))>.01f)DrawColoredPolygon([p[0],p[2],p[3]],new Color(c,opacity));
+            if(Math.Abs((p[1]-p[0]).Cross(p[2]-p[0]))>.01f)DrawColoredPolygon(Three(p[0],p[1],p[2]),new Color(c,opacity));
+            if(Math.Abs((p[2]-p[0]).Cross(p[3]-p[0]))>.01f)DrawColoredPolygon(Three(p[0],p[2],p[3]),new Color(c,opacity));
         }
         for(int i=0;i<4;i++)if((edges&(1<<i))!=0)DrawLine(p[i],p[(i+1)%4],c,stroke,true);
     }
@@ -69,15 +75,23 @@ public partial class Hud
         }
     }
 
+    static readonly Color Unowned=new("c2c2bf");
+    readonly Dictionary<decimal,string> priceTags=[];
+    string PriceTag(decimal price){
+        if(priceTags.TryGetValue(price,out var tag))return tag;
+        if(priceTags.Count>128)priceTags.Clear();
+        return priceTags[price]=Euro.Show(price);
+    }
     void ParcelMarkers(bool land){
         if(land||App.Tool is "build" or "hoe" or "terrain"||View.Distance>= MapZoom){
-            foreach(var p in S.Land.Where(p=>land||p.Owner==0||View.Distance>=MapZoom)){
+            foreach(var p in S.Land){
+                if(!(land||p.Owner==0||View.Distance>=MapZoom))continue;
                 int x=p.Key.X*24,z=p.Key.Z*24;
-                var color=p.Owner==0?Ochre:p.Owner==1?Ice:V.Adjacent(p)?Mint:new Color("c2c2bf");
+                var color=p.Owner==0?Ochre:p.Owner==1?Ice:V.Adjacent(p)?Mint:Unowned;
                 bool pick=land&&App.PlotKey==p.Key&&p.Owner==-1;
                 Boundary(x-12,z-12,24,24,color,land?(pick?.28f:.115f):0,pick?4:1.75f,edges:p.Owner==0?FieldEdges(p.Key):15);
                 if((land||View.Distance>=MapZoom)&&(p.Owner!=0||p.Key==default))
-                    Mark(new(x,.1f,z),p.Owner==0?"Mein Hof":p.Owner==1?S.Village:$"{Euro.Show(p.Price)}",Pine,color,126);
+                    Mark(new(x,.1f,z),p.Owner==0?"Mein Hof":p.Owner==1?S.Village:PriceTag(p.Price),Pine,color,126);
             }
         }
     }
