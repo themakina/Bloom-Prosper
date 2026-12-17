@@ -5,7 +5,7 @@
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -94,7 +94,7 @@ In Version 1.0.0.0 findest du **Rasen mähen** unter **Mehr**. Mit **L** kannst 
 2. **Saatposten wählen.** Öffne **Saatgut → Erbse → Saatgutbank**. Links stehen die Handelssaat und deine Linien mit Vorrat. Wähle eine Linie und klicke **Für Aussaat wählen**. Das nächste Beet dieser Kultur wird mit diesem Posten bestellt. Ohne Wahl nimmt die Aussaat zuerst Handelssaat, danach den ältesten eigenen Posten.
 3. **Vergleichen und auslesen.** Jede Saatgewinnung ergibt eine neue Linie. Die Seite **Merkmale** zeigt, was sie geerbt hat. Säe die besten Linien wieder aus und gewinne erneut Saat. Mit jeder Generation wird der Nachbau einheitlicher.
 4. **Kreuzen.** Einen Tag vor der Reife blühen Erbse und Buschbohne. Klicke an diesem Tag das Beet an, das die Saat tragen soll, und wähle **Blüht heute · Kreuzung planen**. Auf der Seite **Kreuzen** wählst du ein zweites blühendes Beet derselben Art mit einer anderen Linie als Pollenspender. Darunter stehen die Stufen beider Eltern und die möglichen Stufen der Nachkommen. **Blüten kreuzen** schickt deine Figur los. Lass die Hülsen danach ausreifen und gewinne die Saat. Eine Frischernte verwirft die Kreuzung.
-5. **Benennen.** Ab 80 % Stabilität kannst du der Linie unter **Merkmale → Sorte benennen** einen Namen geben. **Vorschlag** bildet einen aus dem stärksten Merkmal und dem Aussehen. Die Linie heißt dann Hofsorte.
+5. **Benennen.** Ab 80 % Stabilität kannst du der Linie unter **Merkmale → Sorte benennen** einen Namen geben. **Vorschlag** bildet einen aus dem stärksten Merkmal und dem Aussehen. Die Linie heißt dann Hofsorte. **In Entwicklung auf main** bringt ihre Ernte auf der [Dorfschau](#dorfschau-und-schausiegel) 5 Punkte für die Sorte, und die [Hofchronik](#hofchronik-ansehen-und-stammkunden) hält die Benennung fest.
 
 **Was wird vererbt?** · Vier Merkmale haben je fünf Stufen von „sehr gering“ bis „sehr hoch“. Handelssaat steht überall auf „mittel“.
 
@@ -103,7 +103,7 @@ In Version 1.0.0.0 findest du **Rasen mähen** unter **Mehr**. Mit **L** kannst 
 | Ertrag | Die höchste Stufe bringt bei jeder Ernte ein Stück mehr, die zweithöchste bei der ersten Ernte. Die beiden niedrigen Stufen kosten ein Stück. Eine Einzelpflanze bleibt unverändert. |
 | Geschmack | Wird vererbt und angezeigt. Auf den Preis wirkt er noch nicht. |
 | Wuchstempo | Schnelle Linien reifen einen Tag früher, langsame brauchen eine Nacht länger. |
-| Widerstandskraft | Robuste Linien geraten langsamer unter Stress und überstehen ein bis zwei Stresstage ohne Güteverlust. Empfindliche verlieren die Güte schneller. |
+| Widerstandskraft | Robuste Linien geraten langsamer unter Stress und überstehen ein bis zwei Stresstage oder Fäulnisnächte ohne Güteverlust. Empfindliche verlieren die Güte schneller. |
 
 Dazu kommen zwei sichtbare Merkmale je Art: bei der Erbse Blütenfarbe und Hülsenfarbe, bei der Buschbohne Hülsenfarbe und Kornfarbe. Die seltene Variante zeigt sich nur, wenn beide Eltern sie weitergeben. Eine Linie kann sie verdeckt tragen.
 
@@ -112,6 +112,21 @@ Dazu kommen zwei sichtbare Merkmale je Art: bei der Erbse Blütenfarbe und Hüls
 **Was gehört nicht zu den Erbanlagen?** · Pflege, Abstand, Standort und Erntegüte. Eine schlecht gepflegte Mutterpflanze gibt schwächere Saat, die Saatgüte gilt aber nur für diesen einen Posten. Die Erbanlagen der Linie bleiben gleich. Die Seite **Merkmale** zeigt beides getrennt und führt zu den Beeten, auf denen die Linie gerade wächst.
 
 **Woher stammt ein Saatposten?** · Die Kopfzeile nennt Mutter, Vater, Tag und Beet. **Stammbaum** zeigt drei Generationen, ein Klick öffnet den Vorfahren. **Zuchthistorie** führt die letzten 80 Einträge des Hofs zu neuen Linien, Kreuzungen, Namen und Mutationen. Die Seltenheit einer Linie reicht von **Verbreitet** bis **Rarität**. Sie steigt mit seltenem Aussehen, Höchststufen und Mutationen.
+
+**Hilft eine robuste Sorte bei Trockenheit und Dauerregen?** · **In Entwicklung auf main.** Ja. In einer [Trockenperiode](#was-tun-wenn-es-lange-nicht-regnet) zählt jedes Freilandbeet einen Stresstag, wenn es über Nacht zu trocken bleibt. Wie schwer diese Tage wiegen, hängt von der Widerstandskraft der Linie ab.
+
+| Widerstandskraft | Güte sinkt ab | Ein Stück fehlt ab |
+| --- | --- | --- |
+| sehr hoch | 5 Stresstagen | 7 Stresstagen |
+| hoch | 4 Stresstagen | 6 Stresstagen |
+| mittel und gering, auch Handelssaat | 3 Stresstagen | 5 Stresstagen |
+| sehr gering | 2 Stresstagen | 4 Stresstagen |
+
+Die Werte gelten für die Regel **Leicht**. Bei **Mittel** und **Stark** liegen alle Schwellen früher, der Abstand zwischen den Linien bleibt gleich. Die Saatgutbank zeigt unter **Merkmale**, wie die Stresstage eines Beets für seine Linie zählen, zum Beispiel „Trockenstress 4 Tage, zählt bei dieser Linie wie 2“. Wachsen kann auch eine robuste Linie in einer zu trockenen Nacht nicht. Ihre Ernte verschiebt sich wie bei jeder anderen.
+
+Bei [Dauerregen](#was-tun-wenn-es-tagelang-regnet) gilt dieselbe Regel für die Fäulnisnächte: Eine sehr robuste Linie verträgt zwei Nächte im Wasser mehr, eine robuste eine Nacht, eine sehr empfindliche eine Nacht weniger. Unter **Karte → Vegetation → Pflanzenverlauf** steht die Zählung der Linie hinter den Stresstagen und Fäulnisnächten eines Beets, zum Beispiel „Fäulnis 2 Nächte (zählt nicht)“. Eine Drainage hilft jeder Linie.
+
+**Ist meine Linie besser als Handelssaat?** · **In Entwicklung auf main.** Miss es. Säe beide am selben Tag mit gleichem Abstand auf zwei Beete und öffne **Hofbuch → Beetvergleich → Neuer Versuch**. Die Frage **Sorte** wählt zwei Beete mit verschiedener Saat vor. Pflege beide gleich und ernte beide. Das Ergebnis nennt Stückzahl, Güte und die Nächte bis zur Reife. In der **Zuchthistorie** der Linie steht danach zum Beispiel „Versuch gegen Handelssaat: +1 Stück, 1 Nacht früher reif“. Tragen beide Beete dieselbe Saat, bleibt der Start mit diesem Grund gesperrt. Nimmst du von einem Versuchsbeet Saat statt der Ernte, endet der Versuch ohne Ergebnis. Auch bei den Fragen Bewässerung, Abstand und Standort nennt der Beetvergleich die Saat beider Beete und warnt, wenn sie verschieden ist.
 
 **Warum ist eine Schaltfläche gesperrt?** · Fahre mit der Maus darüber, dort steht der Grund. Häufige Fälle: Die Hülsen stehen noch keine zwei Nächte, das Beet blüht noch nicht oder ist schon verblüht, beide Beete tragen dieselbe Linie oder beide Handelssaat, die Linie hat noch keine 80 % Stabilität, oder von der Linie liegt keine Saat mehr in der Saatgutbank.
 
@@ -142,6 +157,7 @@ So kommst du gut durch eine Trockenperiode:
 - **Wasser einteilen.** Reicht der Brunnen nicht für alle Beete, gieße zuerst die Kulturen mit dem höchsten Erlös. Ein Beet unter Glas verliert kein zusätzliches Wasser.
 - **Wasser liefern lassen.** Stelle im Fenster mit **−** und **+** die Liter ein und wähle **Prüfen**. Erst wenn du den Preis bestätigst, kommt die Lieferung. Lieferbar ist nur die Menge, die dem Brunnen heute gegenüber einem normalen Tag fehlt. Den Betrag findest du in der Hofkasse unter „Wasserlieferung“.
 - **Regen sammeln.** Eine Regenstation fängt an jedem Regentag 24 Liter auf. Ihr Tank ist vom Brunnen unabhängig.
+- **Robuste Sorten anbauen.** In Entwicklung auf main: Eigene Linien mit hoher Widerstandskraft vertragen mehr Stresstage. Mehr dazu unter [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 - **Knappheit nutzen.** Wer in der Trockenperiode ernten kann, verkauft zu höheren Preisen. Haushalte, die du jetzt belieferst, vertrauen dir danach mehr und bieten höhere Preise.
 
 Nach dem ersten Regen erholt sich das Grundwasser mit jedem weiteren Regentag, bei Schnee halb so schnell. Das Angebot im Tal braucht ebenfalls einige Tage. Unten im Fenster steht danach, wie lange die letzte Trockenperiode gedauert hat, wie tief der Brunnen gesunken ist und was sie dich gekostet oder eingebracht hat.
@@ -156,6 +172,55 @@ Nach dem ersten Regen erholt sich das Grundwasser mit jedem weiteren Regentag, b
 | Stark | Harte Folgen für Brunnen, Ernte und Vertrauen. |
 
 Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** auf der Seite **Spielregeln** setzen diese Regel mit: auf Aus, Leicht und Mittel. Mit **F1** im Fenster öffnest du die passende Hilfe.
+
+**Kann ich die Ernte gegen Trockenheit versichern?** · In Entwicklung auf main. Öffne **J → Hofkasse → Versicherung** und wähle **Police abschließen**. Versichert sind Beete im Freiland, die du ab dann säst. Jede Nacht kostet die Police für jedes wachsende Beet einen kleinen Beitrag: 0,5 % des Grundpreises der geplanten Ernte bei der Stufe Leicht, 1 % bei Mittel und 1,5 % bei Stark. Fehlen bei der Ernte Stücke oder sinkt die Güte wegen trockener Nächte, erstattet die Police 70 % dieses Schadens zum Grundpreis der Ware. Jeder Schadensbeleg steht in der Hofkasse. Während trockener Tage gibt es keinen neuen Vertrag. Reicht das Geld für den Beitrag nicht, endet die Police ohne Schulden. Fäulnis durch [Staunässe](#was-tun-wenn-es-tagelang-regnet) deckt sie nicht: Trifft beides dieselbe Ernte, erstattet sie nur, was die Trockenheit darüber hinaus gekostet hat. Den übrigen Schaden trägst du selbst, Gießen bleibt also der bessere Weg.
+
+## Was tun, wenn es tagelang regnet?
+
+**In Entwicklung auf main.** Regen ist zuerst ein Geschenk: Er gießt das Freiland, füllt die Regentonne und beendet jede Trockenheit. Regnet es mehrere Tage hintereinander, nimmt der Boden nichts mehr auf. Das Spiel führt dafür einen Nässewert von 0 bis 11. Jeder Regentag hebt ihn um 3. Jeder Tag ohne Niederschlag senkt ihn um 2, ein Schneetag um 1. Ab 5 meldet die Hofpost **nasse Tage**, ab 8 **Dauerregen**, ab 11 **Land unter**. Der Talbote nennt die Lage in seiner ersten Zeile. Meist beginnt eine nasse Phase mit zwei Regentagen in Folge. Nach vier Tagen ohne Niederschlag ist der Boden wieder abgetrocknet. Nässe und Trockenperiode laufen deshalb nie gleichzeitig.
+
+Öffne **Hofbuch → Wirkungskette** und wähle oben **Dauerregen**. Während einer nassen Phase öffnet das Fenster von selbst mit dieser Kette. Zwölf Felder zeigen, was die Nässe heute bewirkt. Wie bei der Trockenheit nennt jedes Feld den heutigen Wert, die Ursache und einen Rat und führt an die passende Stelle im Spiel.
+
+1. **Anhaltender Regen** · Der Nässewert und die laufende Stufe.
+2. **Gesättigter Boden** · Regen füllt Oberboden, Regentonne und Grundwasser.
+3. **Staunässe an den Wurzeln** · So viele Beete im Freiland stehen jetzt im Wasser. Der Boden entscheidet, ab welcher Stufe.
+4. **Entwässerung** · Eine Drainage kostet einmal 8 € je Beet und bleibt, solange das Beet besteht.
+5. **Fäulnis und Pilzdruck** · Steht ein Beet über Nacht im Wasser, zählt die Kultur eine Fäulnisnacht.
+6. **Erntequalität** · Ab zwei Fäulnisnächten sinkt die Güte dieser Ernte um eine Klasse.
+7. **Erntemenge** · Nach weiteren Nächten verfaulen einzelne Stück. Ein Stück bleibt immer.
+8. **Marktangebot** · Ab Dauerregen verfault auch auf den anderen Höfen ein Teil der Ernte.
+9. **Marktpreise** · Verderbliche Ware wie Kopfsalat, Erdbeeren und Tomaten wird am stärksten teurer, lagerfähige am wenigsten.
+10. **Kundenzufriedenheit** · Die Haushalte fragen mehr nach. Wer nichts bekommt, wartet auf Ware.
+11. **Rentabilität** · Das Fenster vergleicht dein Tagesergebnis während der Nässe mit der Woche davor.
+12. **Geschäftsbeziehungen** · Wer in der Knappheit liefert, gewinnt Vertrauen, genau wie in der Trockenperiode.
+
+| Boden | Wasser staut sich |
+| --- | --- |
+| Ton | schon an nassen Tagen |
+| Lehm und Humus | bei Dauerregen |
+| Sand | erst bei Land unter |
+
+Verdichteter Boden verträgt eine Stufe weniger, verderbliche Kulturen wie Kopfsalat, Erdbeere und Tomate ebenfalls. Ein Beet mit Drainage verträgt zwei Stufen mehr. Beete unter Glas sind nicht betroffen. Bodenart, Staunässe-Stufe, Drainage und Fäulnisnächte eines Beets stehen unter **Karte → Vegetation → Pflanzenverlauf**.
+
+So kommst du gut durch den Dauerregen:
+
+- **Früh hinsehen.** Die Hofpost meldet jede neue Stufe am selben Morgen. Der Hinweis öffnet die Wirkungskette beim wichtigsten Glied.
+- **Reifes zuerst ernten.** Fäulnisnächte zählen nur bis zur Ernte. Die nächste Runde beginnt ohne sie.
+- **Drainage legen.** Stelle im Fenster mit **−** und **+** die Zahl der Beete ein und wähle **Prüfen**. Das Angebot beginnt beim Beet mit dem schwersten Boden. Du siehst die Beete, die Wirkung, den Preis und die Restkasse. Erst **Für … legen** bucht. Den Betrag findest du in der Hofkasse unter „Drainage“.
+- **Robuste Sorten anbauen.** In Entwicklung auf main: Eigene Linien von Erbse und Buschbohne mit hoher Widerstandskraft vertragen mehr Fäulnisnächte. Mehr dazu unter [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
+- **Den Standort wählen.** Verderbliche Kulturen stehen auf Sand oder unter Glas am sichersten. Betritt nasse Beete möglichst nicht, denn Tritte verdichten den Boden.
+- **Knappheit nutzen.** Wer im Dauerregen gesunde Ware liefert, verkauft zu höheren Preisen.
+
+Nach dem Abtrocknen erholt sich das Angebot im Tal über einige Tage. Unten im Fenster steht danach, wie lange die letzte nasse Phase gedauert hat, wie viele Fäulnisnächte sie gebracht hat und wie dein Tagesergebnis war. Treffen Trockenstress und Fäulnis dieselbe Ernte, zählt nur die größere Einbuße.
+
+**Wie stark sollen die Folgen sein?** Wähle unten im Fenster oder unter **Karte → Vegetation → Spielregeln → Dauerregen** eine Stufe. Sie gilt sofort. Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** stellen Trockenperioden und Dauerregen gemeinsam auf Aus, Leicht und Mittel.
+
+| Stufe | Wirkung |
+| --- | --- |
+| Aus | Die Nässe wird gezählt, hat aber keine Folgen. Eine Drainage wird nicht angeboten. |
+| Leicht | Voreinstellung, auch für ältere Spielstände. Die Güte sinkt ab 2 Fäulnisnächten, ein Stück verfault ab 4. Kein Haushalt verliert Vertrauen. |
+| Mittel | Ein Stück verfault ab 3 Nächten, zwei ab 5. Haushalte, die in der Knappheit leer ausgehen, werden zurückhaltender. |
+| Stark | Schon eine Nacht im Wasser mindert die Güte. Ein Stück verfault ab 2 Nächten, zwei ab 4, drei ab 6. |
 
 ## Obstwiese und Einkochküche
 
@@ -257,6 +322,16 @@ Ist nur noch eine Packung da, bekommt sie, wer zuerst am Regal ist. Warst du ger
 
 Zwei Dinge halten Lieferungen auf. Bei Schnee kommen die Lieferwagen einen Tag später ins Tal. Außerdem hat ab der zweiten Jahreszeit in jeder Jahreszeit ein Lieferant einen Engpass. Er dauert je nach Länge der Jahreszeit zwei bis vier Tage und trifft den Lieferanten, dessen Ware gerade besonders gefragt ist: im Frühling das Saatguthaus oder die Staudengärtnerei, im Sommer den Baustoffhandel, im Herbst die Glashütte oder die Baumschule, im Winter den Landhandel. Das Marktpostfach kündigt den Engpass zwei Tage vorher an. Was im Regal steht, kannst du weiter kaufen. Für ein Bauvorhaben oder eine große Aussaat kaufst du am besten vor dem Engpass ein. *(Seit 1.0.0.0.)*
 
+**Wann lohnt sich der Einkauf?** · Die Lieferanten halten reihum Angebotstage. Etwa alle sechs Tage gibt einer von ihnen drei Tage lang 10, 15 oder 20 % auf seine Abteilungen, zum Beispiel der Landhandel auf Garten- und Tierbedarf oder das Saatguthaus auf Saatgut und Großpackungen. In der ersten Woche eines neuen Hofs gibt es noch keine Angebotstage, und ein Lieferant mit Engpass setzt aus. Der **Lieferplan** zeigt unter **Angebote**, was heute gilt und was morgen beginnt. Hast du den Fachmarkt schon einmal genutzt, meldet das Marktpostfach den ersten Tag.
+
+Im Katalog trägt jeder reduzierte Artikel ein goldenes Schild mit dem Nachlass, zum Beispiel „−15 %“. Das Artikelfeld nennt das Ende des Angebots und den Preis ohne Angebot. Die Sortierung **Angebote** stellt reduzierte Ware nach vorn, die Suche findet sie unter „Angebot“. Am Regal steht der Nachlass auf dem Preisschild neben dem Namen. Der Mengenrabatt auf Saatgut und Gläser gilt zusätzlich.
+
+Vor dem Sortimentswechsel wird geräumt. In den letzten zwei Tagen des Frühlings gibt die Baumschule 25 % auf Gehölze und Sträucher, in den letzten zwei Tagen des Herbsts die Staudengärtnerei 25 % auf Kräuter, Blütenstauden und Kübelpflanzen. Du bezahlst immer den Preis des Tages. Bleibt der Katalog über Nacht offen, rechnet der Warenkorb am Morgen neu. Was du zum Angebotspreis bezahlt hast, bleibt bezahlt, auch wenn du es erst später abholst. Die Haushalte im Dorf kennen die Angebote ebenfalls und greifen an diesen Tagen häufiger zu. *(In Entwicklung auf main.)*
+
+**Mehr als im Regal steht?** · Brauchst du mehr, als heute im Regal steht, bestellst du beim Lieferanten vor. Stelle im Katalog am Artikel die Stückzahl ein. Liegt sie über dem Regalbestand, erscheint **Vorbestellen** mit dem Liefertag. Möglich ist das Doppelte der Regalmenge, mindestens acht Stück, zum Beispiel acht Sträucher für eine Hecke oder 48 Saatportionen für ein großes Feld. Werkzeuge gibt es nur einzeln aus dem Regal. Die Ware kommt mit der nächsten Lieferung des Lieferanten, Saat also über Nacht, Kräuter nach zwei und Sträucher nach drei Tagen. Schnee und ein Engpass verschieben auch eine Vorbestellung. Was am Liefertag nicht mehr im Sortiment wäre, nimmt der Fachmarkt nicht an. Für Gläser brauchst du wie bei jedem Einkauf Platz im Glasregal der Einkochküche.
+
+Du bezahlst erst bei der Abholung, und zwar den Preis vom Bestelltag. Ein Angebot oder einen Mengenrabatt vom Bestelltag behältst du also. Das Marktpostfach meldet, wenn die Ware an der Ausgabe liegt. Öffne dann im Katalog den **Lieferplan**. Rechts stehen deine Vorbestellungen mit Liefertag und Betrag. **Bezahlen** übernimmt alles, was abholbereit ist. Danach startest du die Abholung wie bei jedem Einkauf. Wartet noch ein bezahlter Einkauf am Markt, holst du ihn zuerst ab. Die Ausgabe legt die Ware drei Tage zurück. Am letzten Tag erinnert dich das Postfach, danach geht sie ohne Kosten zurück. Mit **Streichen** nimmst du eine Vorbestellung jederzeit kostenlos zurück. Der Fachmarkt führt höchstens drei Vorbestellungen für dich, je Artikel eine. *(In Entwicklung auf main.)*
+
 **Was tun, wenn die Kasse besetzt ist?** · Der Fachmarkt hat eine Kasse. Steht dort schon jemand, stellt sich deine Figur an den gelben Bodenmarken hinten an und rückt von selbst auf. Das Kassenfenster und die Arbeitsleiste zeigen deinen Platz, zum Beispiel „Platz 2 in der Schlange“. Mit **Schlange verlassen** gibst du den Platz frei. Deine Ware bleibt im Wagen.
 
 Stehst du selbst mit Ware an der Kasse, warten die anderen hinter dir. Nach einer Stunde Spielzeit, das sind 30 Sekunden bei einfacher Geschwindigkeit, gibt ein wartender Haushalt auf und stellt seine Ware zurück ins Regal. Die Meldung dazu findest du im Marktpostfach. *(Seit 1.0.0.0.)*
@@ -297,6 +372,8 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 
 **Besser werden** · Erledigte Arbeiten bringen Erfahrung bis zur Stufe 3. Darüber und für den ersten Schritt aus „ungelernt“ hilft **Fortbilden**. Ein Kurs kostet 18 € je Zielstufe und dauert ein bis drei Tage ohne Schicht und ohne Lohn. Ab Stufe 3 macht **Spezialisieren** die Person in ihrem Fach 20 % schneller und hebt den Stundenlohn um 0,40 €. Mit jeder gewonnenen Stufe steigt die Lohnerwartung um 0,15 €.
 
+**Auszeichnungen** · **In Entwicklung auf main** zählen Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen für vier Wertungen der [Hofchronik](#hofchronik-ansehen-und-stammkunden).
+
 **Zufrieden halten** · Die Zufriedenheit sinkt, wenn der Lohn unter der Erwartung liegt, die Schicht kaum Arbeit hat, es regnet oder du einen Urlaubswunsch ablehnst. **Lohn + 0,20 €**, eine **Prämie** von 5 € und genehmigter Urlaub heben sie. Wer drei Nächte lang sehr unzufrieden ist, kündigt. Eine Krankheit dauert bis zu drei Tage. Kündigst du selbst, kostet das in Teilzeit einen und in Vollzeit zwei Schichtlöhne Abfindung.
 
 **Was Angestellte noch nicht tun** · Sie säen nicht, versorgen keine Ställe und übernehmen weder Verkauf noch Lieferfahrten. Das Fach Tierpflege ist deshalb mit „ohne Einsatz“ gekennzeichnet. Für Verkaufswege buchst du weiter Mira.
@@ -335,13 +412,15 @@ Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurück
 
 **Erst planen, später kaufen** · Eine Terrasse kostet 48 €. Mit den 32 € vom Start fehlen dir noch 16 €. Mit **Vormerken** sicherst du die Lage, bis deine Verkäufe den Ausbau und die nächste Aussaat decken.
 
+**Ernte versichern** · Unter **J → Hofkasse → Versicherung** schließt du eine freiwillige [Ernteversicherung gegen Trockenschaden](#was-tun-wenn-es-lange-nicht-regnet) ab.
+
 **Einen Kredit prüfen** · Die Kreditfunktion ist anfangs ausgeschaltet. Öffne **J → Hofkasse → Kreditregeln**. Wenn du Kredite aktivierst, vergleiche im **Ratenplan** die Fälligkeiten mit der erwarteten Ernte. **Angebot prüfen** zeigt den Vertrag. Erst **Kredit verbindlich aufnehmen** schließt ihn ab. Die Raten werden automatisch abgebucht.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
 ## Was verdient der Hof?
 
-**Seit 1.0.0.0.** Öffne **J → Betrieb**. Das Fenster **Betriebsrechnung** rechnet aus deinen Buchungen vor, was der Hof verdient. Es hat vier Seiten und bucht selbst nichts. Preise, Kasse und Spielregeln bleiben, wie sie sind.
+**Seit 1.0.0.0.** Öffne **J → Betrieb**. Das Fenster **Betriebsrechnung** rechnet aus deinen Buchungen vor, was der Hof verdient. Es bucht selbst nichts. Preise, Kasse und Spielregeln bleiben, wie sie sind.
 
 **Warum bringt ein Produkt Gewinn oder Verlust?** · Die Seite **Produkte** führt jedes verkaufte Erzeugnis mit Menge, Erlös, Herstellkosten, Verkaufslohn und Deckungsbeitrag. Oben wählst du den Zeitraum: **Heute**, **7 Tage**, **28 Tage** oder **112 Tage**. Klicke bei einem Produkt auf **Warum?**. Du siehst, aus welchen Posten seine Kosten bestehen, welcher der größte ist und welche Verkäufe dahinterstehen.
 
@@ -355,6 +434,8 @@ Ein Beispiel vom ersten Tag: Die Portion Saatgut für ein Radieschen hat 4,00 �
 
 **Löhne** · Miras Schichtlohn verteilt sich als Verkaufslohn auf die Stücke, die sie an diesem Tag verkauft hat. Der Lohn von Angestellten wird je Schicht einmal gebucht. Jede erledigte Arbeit trägt ihren Anteil auf das Beet oder in die Ernte. Zeit ohne Aufgabe und Prämien bleiben **Lohn ohne Zuordnung**.
 
+**Wie viel Geld bleibt in den nächsten Tagen?** · In Entwicklung auf main. Die Seite **Prognose** rechnet sieben Tage voraus. Feste Zahlungen sind die Löhne aus Dienstplan und gebuchten Schichten, Raten und Zinsen deines Kredits, der Kühlstrom der Nacht und der Beitrag einer Ernteversicherung. Jedes Beet zählt mit seiner frühesten Ernte zum heutigen Marktpreis. Jedes weitere Stück einer Ware bringt dabei etwas weniger, weil der Markt voller wird. Für jeden Abend stehen zwei Zahlen da: die Kasse, wenn du nichts verkaufst, und die Kasse, wenn du Lager und Ernte zum heutigen Preis verkaufst. Reicht die Kasse ohne Verkauf an einem Abend nicht für Schicht oder Rate, nennt die Seite diesen Tag. Unter **Vorhersage und Verlauf** siehst du nach jeder Nacht, ob der Abend in der erwarteten Spanne lag, und warum nicht: Einnahmen, feste Zahlungen und ungeplante Ausgaben. Die Prognose bucht und reserviert nichts. Sie rechnet mit Beeten, die jede Nacht genug Wasser bekommen, und mit den Preisen von heute. Eier, Obst, Fisch und Eingemachtes zählen erst, wenn sie im Lager liegen.
+
 **Ältere Spielstände** · Ein Spielstand aus einer älteren Version erhält beim Laden eine Eröffnungsbilanz zum Morgen dieses Tages. Vorräte stehen darin zum Listenpreis, Gebäude zum Kaufpreis abzüglich der Abschreibung für ihr Alter. Die Zeit davor kann die Betriebsrechnung nicht nachrechnen.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
@@ -364,6 +445,8 @@ Ein Beispiel vom ersten Tag: Die Portion Saatgut für ein Radieschen hat 4,00 �
 **Wofür lohnt sich das Weiterspielen?** · Öffne **J → Hofchronik**. Dort stehen 82 Auszeichnungen in 22 Wertungen, von der ersten Ernte über den voll ausgebauten Hof bis zur Dorfschau. Jede Wertung hat mehrere Stufen. Klicke eine Wertung an. Du siehst deinen Stand, die nächste Schwelle und den Tag jeder erreichten Stufe. Eine Auszeichnung bekommst du einmal. Sie bleibt, auch wenn du später ein Gebäude abreißt oder die Ware verkaufst.
 
 Jede Auszeichnung bringt Ansehen. Bei 8, 25, 60, 110 und 170 Punkten steigt dein Hof im Rang, vom **Neuen Hof** bis zum **Aushängeschild des Tals**. Ansehen bringt kein Geld, kostet nichts und sinkt nie. Du musst keine Auszeichnung sammeln. Dein Hof läuft auch ohne sie.
+
+**Was zählt für Zucht und Personal?** · **In Entwicklung auf main.** Elf weitere Wertungen mit 35 Auszeichnungen verfolgen deine [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) und deine [Angestellten](#personal-einstellen-und-einplanen): eigene Linien, Kreuzungen, Hofsorten, samenfeste und seltene Linien, Generationen und Mutationen, dazu Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen. Zusammen sind es 117 Auszeichnungen in 33 Wertungen. Ab 250 Punkten erreicht dein Hof einen siebten Rang, die **Legende des Tals**. Gezählt wird alles, was dein Hof je erreicht hat. Eine Kündigung oder ein aufgebrauchter Saatposten nimmt nichts zurück. Lädst du einen Spielstand aus 1.0.0.0, trägt das Spiel still nach, was Zuchtbuch und Personal schon belegen.
 
 **Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine Hofrekorde, vom besten Tagesergebnis bis zur besten Dorfschau.
 
@@ -383,7 +466,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 **Wie nehme ich teil?** · Es gibt sieben Schauklassen: Wurzeln und Knollen, Blattgemüse, Fruchtgemüse und Hülsen, Kräuter und Blüten, Obst und Beeren, Stall und Teich sowie Eingemachtes. Klicke eine Klasse an. Rechts siehst du schon vor der Schau, welche Ware aus deinem Lager wie viele Punkte bekäme. Am Schautag reichst du mit **Einreichen** je Klasse ein Stück ein. Es bleibt bei der Schau und bringt kein Geld. Unter [Betrieb](#was-verdient-der-hof) steht es mit seinen Herstellkosten beim Eigenverbrauch. Die Jury nimmt nur freie Ware aus dem Hoflager an, deren Herkunft lückenlos belegt ist. Bei gesperrter Ware nennt die Seite den Grund. Du musst nichts einreichen. Dein Hof läuft auch ohne Schau.
 
-**Wie wertet die Jury?** · Nach festen Punkten, ohne Zufall und ohne Mitbewerber. Güte B bringt 25 Punkte, A 40 und Premium 55. Frische bringt bis zu 30 Punkte, am meisten kurz nach Ernte oder Einkochen. Ware, die zur Jahreszeit der Schau Saison hat, bekommt 10 Punkte dazu. Trägt die Charge einen Sortennamen, zum Beispiel bei Äpfeln einer Sorte, kommen 5 Punkte dazu. Ab 55 Punkten gibt es Bronze, ab 70 Silber und ab 85 Gold.
+**Wie wertet die Jury?** · Nach festen Punkten, ohne Zufall und ohne Mitbewerber. Güte B bringt 25 Punkte, A 40 und Premium 55. Frische bringt bis zu 30 Punkte, am meisten kurz nach Ernte oder Einkochen. Ware, die zur Jahreszeit der Schau Saison hat, bekommt 10 Punkte dazu. Trägt die Charge einen Sortennamen, zum Beispiel bei Äpfeln einer Sorte, kommen 5 Punkte dazu. **In Entwicklung auf main** gilt das auch für die Ernte einer eigenen [Hofsorte](#wie-züchte-ich-eine-eigene-sorte), wenn du die Linie spätestens am Schautag benannt hast. Am Schautag geerntete Saisonware einer Hofsorte erreicht so schon in Güte A die 85 Punkte für Gold. Ab 55 Punkten gibt es Bronze, ab 70 Silber und ab 85 Gold.
 
 **Was bringt eine Medaille?** · Jede Einreichung steht mit Schau, Punkten und Charge in der Chronik. Medaillen zählen für vier Wertungen der Hofchronik. Ab dem Tag nach der Schau trägt das Erzeugnis ein **Schausiegel**, bis dieselbe Schau im nächsten Hofjahr wiederkehrt. Für Ware mit Siegel bieten Haushalte am Hofstand mehr und zahlen an der Haustür mehr: 1 Prozentpunkt bei Bronze, 2 bei Silber, 3 bei Gold. Hat ein Erzeugnis mehrere gültige Medaillen, zählt die höchste. Deine gültigen Siegel stehen rechts unten auf der Seite **Dorfschau**. In den Kundengeboten steht das Siegel beim Erzeugnis. *(Seit 1.0.0.0.)*
 
@@ -494,10 +577,12 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 - Jede Zeile nennt die Dauer einschließlich Weg, die Wegstrecke und was der Handgriff kostet oder bringt. Der hervorgehobene Handgriff ist der naheliegende nächste Schritt.
 - Gesperrte Handgriffe tragen ein Schloss und den Grund, zum Beispiel fehlenden Kompost. Ein Klick auf die Zeile öffnet die Erklärung.
 - **Hingehen** schickt die Figur zum Objekt. Wählst du danach einen Handgriff, ersetzt er den reinen Laufweg.
+- **In Entwicklung auf main:** Die Details, die ein Klick auf das Objekt oder **Details öffnen** zeigt, nutzen dieselben Handgriffe. **Ernten**, **Jäten**, **Baum gießen**, **Äpfel pflücken**, **Kanne füllen**, **Kanne in Tonne leeren**, der Zulauf der Regenstation und der Leuchtenschalter sind dort genau dann gesperrt, wenn sie es im Menü sind. Zeigst du auf die Schaltfläche, nennt sie denselben Grund oder Dauer, Weg und Wirkung.
 - Auf fremden Grundstücken kannst du Objekte ansehen und hingehen. Arbeiten sind dort nicht möglich.
+- **In Entwicklung auf main:** Geplante Arbeiten tragen am Objekt eine nummerierte Marke in der Reihenfolge des Arbeitsplans. Die **1** ist die Arbeit, die gerade läuft. Mehrere Aufträge am selben Ort teilen eine Marke, zum Beispiel **1·4**. Ein Klick auf die Marke öffnet den Arbeitsplan. Aufträge von Angestellten im Dienst tragen ihre Marke auf dunklem Grund mit dem Anfangsbuchstaben, zum Beispiel **T1**. Ein Klick darauf öffnet ihre Aufgaben im Fenster Personal.
 - Manche Objekte führen von dort in ihr eigenes Fenster. Am eigenen Brunnen öffnet **Wasserlieferung** das Fenster mit Morgenvorrat und [Wasserlieferung](#was-tun-wenn-es-lange-nicht-regnet). Blüht ein Erbsen- oder Bohnenbeet, öffnet **Kreuzung planen** die Saatgutbank mit diesem Beet als Mutter. Die Zeile steht nur am Blühtag im Menü und fehlt, sobald das Beet bestäubt ist. [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 
-Mit **Auswahl** lassen sich auch die kleinen Marken über Apfelbaum, Hühnerstall und Einkochküche anklicken. **6 Äpfel** startet zum Beispiel das Pflücken. Ein Klick auf eine Figur oder ihr Namensschild zeigt, was sie gerade tut. Von dort erreichst du **Folgen**, **Nahansicht**, **Ausruhen** und den Arbeitsplan. Bei Nachbarn führt die Karte zum Wohnhaus und zum Dorfhandel. Mit einem anderen Werkzeug in der Hand und im Fachmarkt sind Marken und Namensschilder nur Beschriftung. So erreicht jeder Klick das Beet oder das Regal dahinter.
+Mit **Auswahl** lassen sich auch die kleinen Marken über Apfelbaum, Hühnerstall und Einkochküche anklicken. **6 Äpfel** startet zum Beispiel das Pflücken. Ein Klick auf eine Figur oder ihr Namensschild zeigt, was sie gerade tut. Von dort erreichst du **Folgen**, **Nahansicht**, **Ausruhen** und den Arbeitsplan. Bei Nachbarn führt die Karte zum Wohnhaus und zum Dorfhandel. **In Entwicklung auf main:** Auch Angestellte im Dienst lassen sich anklicken. Ihre Karte nennt den Auftrag, das Schichtende, Motivation und Zufriedenheit und führt zu **Folgen**, **Nahansicht**, **Personal** und **Aufgaben**. **Aufträge stoppen** gibt Gießkanne und Schubkarre sofort frei. Hast du selbst Arbeiten eingeplant, die Angestellte übernehmen können, gibst du sie dort mit **Meine Aufträge übergeben** ab, wie im Fenster Personal. Endet die Schicht, schließt sich die Karte und die Kamera bleibt stehen. Das Namensschild einer Angestellten öffnet weiterhin direkt das Fenster Personal. Mit einem anderen Werkzeug in der Hand und im Fachmarkt sind Marken und Namensschilder nur Beschriftung. So erreicht jeder Klick das Beet oder das Regal dahinter.
 
 **Nahansicht** · Klicke während der Arbeit unten links auf den Namen. Drehe mit Q und E und sieh zu, wie die Figur den Boden lockert, sät oder gießt. Mit **F** kehrst du zur vorherigen Perspektive zurück. Die Belegung lässt sich unter F4 ändern.
 

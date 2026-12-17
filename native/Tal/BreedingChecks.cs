@@ -182,6 +182,129 @@ public partial class Main
         Must(V.Stock==held+units&&V.S.Lots.Any(l=>l.K=="pea"&&l.Line==named.Id)&&named.Picked==units,"Ernte der Hofsorte mit Mehrertrag im Lager");
         GD.Print("OK HOFSORTE 3D · Namensvorschlag, Umbenennen ohne Doppelzählung, Postenwahl, Speichern und Laden, Hofsorte erneut im Beet, vom Beet ins Zuchtbuch, ",
             "Stammbaum bis zu den Eltern der Kreuzung, Ernte ",units," statt ",plain," Stück durch die Erbanlage Ertrag, Lernweg in fünf Schritten erfüllt · ",regions," Bedienflächen ohne Überlagerung");
+        regions=0;
+
+        phase="Trockensorte";
+        // Two beds carry the same four stress days of a dry spell: trade seed and a very hardy line.
+        // The check sets the stress days itself. Counting them in real weather belongs to the drought chain.
+        LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;
+        foreach(var c in cells.Take(2))Work(V.Order("hoe",c));
+        Work(V.Buy("pea"));
+        var book=V.Diary.Bank??=new();
+        int hardy=0;
+        int[] robust=[1,1,1,1,1,1,2,2,1,1];
+        for(int i=0;i<Genome.Loci;i++)hardy=Genome.With(hardy,i,robust[i]);
+        var tough=new Strain{Id=book.Next+1,Crop="pea",Genes=hardy,Dam=book.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Seeds=1,Grade=1,Saved=1};
+        book.Next+=2;book.Lines.Add(tough);book.Bred++;book.Top=Math.Max(book.Top,1);V.F.Seeds["pea"]+=1;
+        int toughId=tough.Id;
+        Must(tough.Score(Trait.Hardiness)==4&&tough.Score(Trait.Yield)==2&&tough.Score(Trait.Pace)==2,"Vorbereitete sehr robuste Linie");
+        foreach(var f in Sow(0,0))yield return f;
+        foreach(var f in Sow(1,toughId))yield return f;
+        Open("");yield return 0;
+        for(int i=0;i<days+6&&!(Bed(0).Ready&&Bed(1).Ready);i++)GrowDay();
+        int fair=V.Game.Grade(Bed(0)),sturdy=V.Game.Grade(Bed(1)),pieces=V.Game.HarvestUnits(Bed(0));
+        Must(Bed(0).Ready&&Bed(1).Ready&&fair==sturdy&&fair>=1&&pieces==V.Game.HarvestUnits(Bed(1))&&V.S.Dry is {Rule:1},"Gleiche Ausgangslage unter der Regel Leicht");
+        foreach(int n in new[]{0,1})V.History(Bed(n))!.Thirst=4;
+        Must(V.DryToll(Bed(0))==(0,-1)&&V.DryToll(Bed(1))==(0,0)&&V.Game.Grade(Bed(0))==fair-1&&V.Game.Grade(Bed(1))==sturdy,
+            "Vier Stresstage: Handelssaat verliert die Güte, die robuste Linie nicht");
+        var chain=V.DroughtChain().Links;
+        Must(chain.Single(l=>l.Key=="grade").Cause.Contains("Robuste eigene Linien")&&chain.All(Ui.ChainFits),"Wirkungskette nennt die Linien ungekürzt");
+        Inspect(Bed(1).Id,false);yield return 0;
+        Hit("Zuchtbuch");yield return 0;
+        Must(Panel=="seedbank"&&Ui.SeedBankView is {Tab:0} view&&view.Line==toughId&&Ui.HasAction("Beet der Linie "+Bed(1).Id),"Vom Beet zur Linie");
+        Must(Ui.SeedBankNote==$"Beet {Bed(1).Id}: Trockenstress 4 Tage, zählt bei dieser Linie wie 2."&&Ui.SeedBankNoteFits,"Zählung der Linie in der Saatgutbank · "+Ui.SeedBankNote);
+        regions+=Ui.AuditPremium();
+        Hit("Saatposten 0");yield return 0;
+        Must(Ui.SeedBankNote==$"Beet {Bed(0).Id}: Trockenstress 4 Tage."&&Ui.SeedBankNoteFits,"Handelssaat zählt jeden Tag · "+Ui.SeedBankNote);
+        regions+=Ui.AuditPremium();
+        // Rot nights of a wet spell follow the same rule. The check sets them itself, the wet chain counts them in real weather.
+        V.History(Bed(1))!.Thirst=0;
+        foreach(int n in new[]{0,1})V.History(Bed(n))!.Rot=2;
+        Must(V.S.Wet is {Rule:1}&&V.WetToll(Bed(0))==(0,-1)&&V.WetToll(Bed(1))==(0,0),"Zwei Fäulnisnächte: Handelssaat verliert die Güte, die robuste Linie nicht");
+        var wet=V.WetChain().Links;
+        Must(wet.Single(l=>l.Key=="grade").Cause.Contains("Robuste eigene Linien")&&wet.All(Ui.ChainFits),"Dauerregenkette nennt die Linien ungekürzt");
+        Ui.OpenNature(V.By(Bed(1).Id)!);yield return 0;
+        Hit("Natur Pflanzenverlauf");yield return 0;
+        Must(Ui.PlantFigures.EndsWith("Fäulnis 2 Nächte (zählt nicht)")&&Ui.PlantFiguresFit,"Pflanzenverlauf nennt die Zählung der Linie · "+Ui.PlantFigures);
+        regions+=Ui.AuditPremium();
+        Ui.OpenSeedBank(bed:Bed(1).Id);yield return 0;
+        Must(Ui.SeedBankNote==$"Beet {Bed(1).Id}: Fäulnis 2 Nächte, zählt bei dieser Linie nicht."&&Ui.SeedBankNoteFits,"Fäulnis in der Saatgutbank · "+Ui.SeedBankNote);
+        regions+=Ui.AuditPremium();
+        // Both counts on one stand: the figures line keeps both and is never cut.
+        V.History(Bed(1))!.Thirst=4;
+        Ui.OpenNature(V.By(Bed(1).Id)!);yield return 0;
+        Hit("Natur Pflanzenverlauf");yield return 0;
+        string both=Ui.PlantFigures;
+        Must(both.Contains("Trockenstress 4 Tage")&&both.Contains("Fäulnis 2 Nächte")&&Ui.PlantFiguresFit,"Pflanzenverlauf mit beiden Zählungen ungekürzt · "+both);
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Must(V.DryRule==1&&V.History(Bed(1))!.Thirst==4&&V.DryToll(Bed(1))==(0,0)&&V.DryToll(Bed(0))==(0,-1)&&
+             V.History(Bed(1))!.Rot==2&&V.WetToll(Bed(1))==(0,0)&&V.WetToll(Bed(0))==(0,-1),"Stresstage, Fäulnisnächte und Folgen nach dem Laden");
+        Open("");yield return 0;
+        Hit("Ernten");yield return 0;
+        Plot(cells[0].X,cells[0].Z);Drain();yield return 0;
+        Plot(cells[1].X,cells[1].Z);Drain();yield return 0;
+        var poor=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==0);var good=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==toughId);
+        Must(poor.N==pieces&&good.N==pieces&&poor.Q==fair-1&&good.Q==sturdy,"Ernte beider Beete");
+        GD.Print("OK TROCKENSORTE 3D · zwei Beete mit je vier Stresstagen und zwei Fäulnisnächten, Handelssaat verliert eine Güteklasse, die sehr robuste Linie hält sie, ",
+            "Zählung der Linie in Saatgutbank, Pflanzenverlauf und beiden Wirkungsketten, Speichern und Laden, Ernte in Güte ",Valley.Content.Quality[poor.Q]," neben Güte ",Valley.Content.Quality[good.Q]," · ",regions," Bedienflächen ohne Überlagerung");
+        regions=0;
+
+        phase="Sortenversuch";
+        // Two beds with trade seed and one with a prepared line of top yield and pace. The bed comparison
+        // of the farm book asks for the variety and writes its result into the breeding history of the line.
+        LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;
+        foreach(var c in cells)Work(V.Order("hoe",c));
+        for(int i=0;i<2;i++)Work(V.Buy("pea"));
+        var shelf=V.Diary.Bank??=new();
+        int swift=0;
+        int[] best=[2,2,1,1,2,2,1,1,1,1];
+        for(int i=0;i<Genome.Loci;i++)swift=Genome.With(swift,i,best[i]);
+        var champion=new Strain{Id=shelf.Next+1,Crop="pea",Genes=swift,Dam=shelf.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Seeds=1,Grade=1,Saved=1};
+        shelf.Next+=2;shelf.Lines.Add(champion);shelf.Bred++;shelf.Top=Math.Max(shelf.Top,1);V.F.Seeds["pea"]+=1;
+        int championId=champion.Id;
+        Must(champion.Score(Trait.Yield)==4&&champion.Score(Trait.Pace)==4&&champion.Score(Trait.Hardiness)==2,"Vorbereitete ertragreiche und schnelle Linie");
+        foreach(var f in Sow(0,0))yield return f;
+        foreach(var f in Sow(1,0))yield return f;
+        foreach(var f in Sow(2,championId))yield return f;
+        Open("ledger");yield return 0;Hit("Beetvergleich");yield return 0;
+        Must(Ui.HasAction("Beobachtung starten")&&V.VarietyPair() is {} offer&&offer.A.Id==Bed(0).Id&&offer.B.Id==Bed(2).Id,"Beetvergleich offen, Paar mit verschiedener Saat erkannt");
+        Choose("trial.topic",3);yield return 0;
+        Must(Ui.HasAction("Beobachtung starten"),"Frage Sorte wählt die Linie neben Handelssaat vor");
+        regions+=Ui.AuditPremium();
+        Choose("trial.B",0);yield return 0;
+        Must(!Ui.HasAction("Beobachtung starten")&&Ui.BlockReason("Beobachtung starten").Contains("zwei verschiedene Saatposten"),
+            "Sperrgrund bei gleicher Saat · "+Ui.BlockReason("Beobachtung starten"));
+        regions+=Ui.AuditPremium();
+        Choose("trial.B",1);yield return 0;
+        Must(Ui.HasAction("Beobachtung starten"),"Linie neben Handelssaat wählbar");
+        var idle=ValleyStore.Encode(V);
+        Hit("Beobachtung starten");yield return 0;
+        var study=V.Diary.Trials!.Runs.Single();
+        Must(study.Question==TrialQuestion.Variety&&study.A.Id==Bed(0).Id&&study.B.Id==Bed(2).Id&&study.A.Line==0&&study.B.Line==championId&&
+            study.B.Lead==1&&study.SameStart&&V.F.Money==500-2*V.Game.PurchasePrice("pea",1)&&!idle.SequenceEqual(ValleyStore.Encode(V)),"Sortenversuch gestartet, ohne Buchung");
+        Must(Ui.HasAction("Zuchtbuch")&&Ui.HasAction("Beide auf Karte")&&!Ui.HasAction("Wasserbuch"),"Laufender Versuch führt ins Zuchtbuch");
+        regions+=Ui.AuditPremium();
+        Open("");yield return 0;
+        for(int i=0;i<days+6&&!(Bed(0).Ready&&Bed(2).Ready);i++)GrowDay();
+        Must(Bed(0).Ready&&Bed(2).Ready,"Beide Versuchsbeete erntereif");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Open("");yield return 0;
+        Hit("Ernten");yield return 0;
+        Plot(cells[2].X,cells[2].Z);Drain();yield return 0;
+        Plot(cells[0].X,cells[0].Z);Drain();yield return 0;
+        study=V.Diary.Trials!.Runs.Single();
+        Must(study.Completed&&study.B.Harvest!.Units==study.A.Harvest!.Units+1&&study.A.Ripe==days&&study.B.Ripe==days-1,
+            $"Ergebnis nach dem Laden · {study.A.Harvest?.Units}/{study.B.Harvest?.Units} Stück · reif nach {study.A.Ripe}/{study.B.Ripe}");
+        Open("ledger");yield return 0;Hit("Beetvergleich");yield return 0;
+        Must(Ui.HasAction("Kosten vergleichen")&&Ui.HasAction("Zuchtbuch"),"Abgeschlossener Versuch im Hofbuch");
+        regions+=Ui.AuditPremium();
+        Hit("Zuchtbuch");yield return 0;
+        var verdict=V.BreedingLog(championId).Single(n=>n.Kind==BreedingEvent.Trial);
+        Must(Panel=="seedbank"&&Ui.SeedBankView is {Tab:2} history&&history.Line==championId&&Ui.SeedBankLogFits,"Vom Versuch in die Zuchthistorie der Linie");
+        Must(verdict.Text=="Versuch gegen Handelssaat: +1 Stück, 1 Nacht früher reif"&&V.BreedingRecord().Trials==1,"Ergebnis in der Zuchthistorie · "+verdict.Text);
+        regions+=Ui.AuditPremium();
+        GD.Print("OK SORTENVERSUCH 3D · Beetvergleich mit der Frage Sorte, Sperrgrund bei gleicher Saat, Linie neben Handelssaat, Speichern und Laden, Ernte ",
+            study.B.Harvest!.Units," statt ",study.A.Harvest!.Units," Stück, reif nach ",study.B.Ripe," statt ",study.A.Ripe," Nächten, Ergebnis in der Zuchthistorie · ",regions," Bedienflächen ohne Überlagerung");
         LoadWorld(Valley.Create(263));yield return 0;
     }
 }

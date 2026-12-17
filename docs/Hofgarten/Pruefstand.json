@@ -1,6 +1,6 @@
 {
   "version": "1.0.0.0",
-  "day": "2026-12-16",
+  "day": "2026-12-17",
   "previous": "0.2.0.30",
   "base": "85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c",
   "repo": "https://github.com/themakina/Bloom-Prosper",
@@ -153,13 +153,69 @@
       "supplement": [
         "Schalter-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "057ed1408dbe568fd14b2a5439ac661bc55f19f0b1fd4eb58606904d780dff1d",
+      "results": "3eda9febf7d71ef63e235cc89ecf549de22aafd8a8f9adbdd7d8ec95b1ab97f3",
+      "supplement": [
+        "Freigabe-Linux.txt",
+        "Windows-Archiv.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "8c0f26e2df2b02e198e0969d0d65fb1f0cda88bc0139e304234d3cf611778fad",
+      "results": "b9b1420a7bd054499928092367d3bc40417f026fdbbdf82d039cb08e438e8137",
+      "supplement": [
+        "Wetterketten-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "2b60da2d985b4be01c7cbaeff62c244efa838ec4ede4f65ea8495091fb1b426e",
+      "results": "fdb774d9030358d1c9f755775994b0da3cff4d46662dbc400a26c4637656c74e",
+      "supplement": [
+        "Sortenversuch-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "911b0f64871ff7ab493bc3ff92c7fee622495003945d3a4e753acd669cca4f37",
+      "results": "d0c6cd269c7803ccedce26cb9956a9d4e6fb165a50ed276b32860b801506b3a6",
+      "supplement": [
+        "Lieferanten-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "a45f549d5c35db210d16b4a6f23b200d9f83a76bbb0c9bfbc838f7f3be2d746c",
+      "results": "3761d4ab406263a81e7c06d9c823c937b0c188f74568ad1eeac98bb8195ed0c6",
+      "supplement": [
+        "Logik-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "7efb00271ab0676a8e0b87a388c37bc859f7371af251b8dd477db8a6796c6e78",
+      "results": "6a57b1abd293c346f7aa4e2af486db4a1d57e23b94642ae0bb6d94002df5c3e9",
+      "supplement": [
+        "Betriebsprognose-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "298749f07418f11929a4cff286ec29ed6d79d648a08590d199ab1b493ce8e89a",
+      "results": "341b41ff60620bed9c5e841415e3cd7ab1fde1a7f50a9fd26a96af71a66ddd98",
+      "supplement": [
+        "Ehrungen-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "057ed1408dbe568fd14b2a5439ac661bc55f19f0b1fd4eb58606904d780dff1d",
-  "results": "3eda9febf7d71ef63e235cc89ecf549de22aafd8a8f9adbdd7d8ec95b1ab97f3",
+  "code": "bfa9454b5460f45266fab3fe9b635e76face02d6f8dc55881f061d1290c10801",
+  "results": "1aabd10c0224802b18dda29a5d29271a6678628607521279a9678db4834258bd",
   "supplement": [
-    "Freigabe-Linux.txt",
-    "Windows-Archiv.txt"
+    "Weltgriffe-Linux.txt"
   ]
 }

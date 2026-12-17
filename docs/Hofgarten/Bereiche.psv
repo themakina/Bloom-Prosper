@@ -91,7 +91,7 @@
 021 017|Kern|native/TalCore|Assembly BuildingSupply Bauphasen.json
 114 123|Katalog|native/TalCore|BloomContent Inhalte/*.json Ausschluss.regex
 017|Kern|native/TalCore|Blueprints
-072 007|Kern|native/TalCore|Buyback Financing
+072 007|Kern|native/TalCore|Buyback Financing CropCover
 065 066|Kern|native/TalCore|BuyerChoice SalesRoutes
 090 094|Kern|native/TalCore|Chronicle Ehrungen.psv VillageShow
 068 044|Kern|native/TalCore|ColdChain
@@ -114,7 +114,7 @@
 042|Kern|native/TalCore|Irrigation
 015 016|Kern|native/TalCore|LinearBuild
 063|Kern|native/TalCore|LotReview
-065 062|Kern|native/TalCore|MarketHall Regalplan.psv Provision ShopFloor ShoppingRoute SupplyChain TillQueue VillageShoppers
+065 062|Kern|native/TalCore|Bargains MarketHall Preorders Regalplan.psv Provision ShopFloor ShoppingRoute SupplyChain TillQueue VillageShoppers
 004 069|Kern|native/TalCore|Midnight
 058 080|Kern|native/TalCore|Neighbourhood
 018 065|Kern|native/TalCore|Nursery Gartencenter.json
@@ -154,6 +154,7 @@
 065 062|Kerntest|native/TalTests|ProvisionTests SalesPathsTests
 060 061|Kerntest|native/TalTests|HaulTests RouteTrials
 110|Kerntest|native/TalTests|IntegrityTests SaveTrial StoreTests
+121 110 025 065|Kerntest|native/TalTests|LogicAudit
 015|Kerntest|native/TalTests|LinearBuildTests
 068 064|Kerntest|native/TalTests|LogisticsTests
 063|Kerntest|native/TalTests|LotChecks
@@ -186,6 +187,9 @@
 103 042 032 066 091|Kerntest|native/TalTests|ChainTests
 091 103 042 066|Client|native/Tal|ChainWindow
 091 103 042 066|Clienttest|native/Tal|ChainChecks
+103 042 032 066 091|Kern|native/TalCore|WetSpell
+103 042 032 066 091|Kerntest|native/TalTests|WetTests
+091 103 042 066|Clienttest|native/Tal|WetChecks
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow
 070|Client|native/Tal|RecipeWindow
@@ -257,9 +261,9 @@
 089 042 066|Kerntest|native/TalTests|WellSupplyTests
 065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
 038 032|Client|native/Tal|SeedBankWindow
-071 069 122 072|Kern|native/TalCore|Enterprise Statements
+071 069 122 072|Kern|native/TalCore|Enterprise Statements CashForecast
 071 069 122 025|Kerntest|native/TalTests|EnterpriseTests
-071 069|Client|native/Tal|EnterpriseWindow
+071 069|Client|native/Tal|EnterpriseWindow ForecastPage
 071 069|Clienttest|native/Tal|EnterpriseChecks
 105 130 131 133 142|Client|native/Tal|Faces
 105 141 142|Clienttest|native/Tal|FaceChecks

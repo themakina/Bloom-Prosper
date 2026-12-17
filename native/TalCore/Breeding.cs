@@ -55,8 +55,8 @@ public static class Genome
         Trait.Yield=>score switch{4=>"+1 Stück bei jeder Ernte",3=>"+1 Stück bei der ersten Ernte",1=>"−1 Stück bei der Nachernte",0=>"−1 Stück bei jeder Ernte",_=>"Ertrag wie Handelssaat"},
         Trait.Taste=>score switch{4=>"Ausgezeichnet · noch ohne Preiswirkung",3=>"Fein · noch ohne Preiswirkung",1=>"Flach · noch ohne Preiswirkung",0=>"Fade · noch ohne Preiswirkung",_=>"Geschmack wie Handelssaat"},
         Trait.Pace=>score switch{4=>"Reift einen Tag früher, auch beim Nachwachsen",3=>"Reift einen Tag früher",1=>"Braucht eine Nacht länger",0=>"Braucht eine Nacht länger, auch beim Nachwachsen",_=>"Reifezeit wie Handelssaat"},
-        _=>score switch{4=>"Belastung −30 %, zwei Stresstage ohne Güteverlust",3=>"Belastung −15 %, ein Stresstag ohne Güteverlust",
-            1=>"Belastung +15 %",0=>"Belastung +30 %, schon ein Stresstag senkt die Güte",_=>"Belastbar wie Handelssaat"}
+        _=>score switch{4=>"Belastung −30 %, verträgt zwei Stresstage mehr",3=>"Belastung −15 %, verträgt einen Stresstag mehr",
+            1=>"Belastung +15 %",0=>"Belastung +30 %, leidet einen Stresstag früher",_=>"Belastbar wie Handelssaat"}
     };
     // Harvest units against the spacing forecast. Even rounds are first cuts.
     public static int YieldShift(int score,int round)=>score switch{4=>1,3=>round%2==0?1:0,1=>round%2==1?-1:0,0=>-1,_=>0};
@@ -64,6 +64,8 @@ public static class Genome
     public static int Head(int pace,bool regrowth)=>regrowth?(pace==4?1:pace==0?-1:0):(pace>=3?1:pace<=1?-1:0);
     public static int Burden(int burden,int hardiness)=>(burden*(100+15*(2-hardiness))+50)/100;
     public static int Spare(int hardiness)=>Math.Max(0,hardiness-2);
+    // Stress nights of a weather chain a line shrugs off before they count. Tender lines suffer one night early.
+    public static int Tolerance(int hardiness)=>hardiness==0?-1:Spare(hardiness);
 
     static ulong Mix(ulong x){
         unchecked{
@@ -134,8 +136,18 @@ public sealed class Strain
     [JsonIgnore] public int SeedGrade=>Seeds==0?1:Math.Clamp((Grade+Seeds/2)/Seeds,0,2);
 }
 
-public enum BreedingEvent { Line=1, Seed, Cross, Name, Mutation }
+public enum BreedingEvent { Line=1, Seed, Cross, Name, Mutation, Trial }
 public sealed record BreedingEntry(int Day,BreedingEvent Kind,int Line,int Other=0,int Count=0);
+// What a variety trial measured, packed into the count of its log entry: pieces, grade
+// and nights to ripeness, the line's own values first, then those of the other bed.
+public readonly record struct TrialMark(int Units,int Rival,int Grade,int RivalGrade,int Ripe,int RivalRipe)
+{
+    public int Code=>Units|Rival<<6|Grade<<12|RivalGrade<<14|Ripe<<16|RivalRipe<<22;
+    public static TrialMark Of(int code)=>new(code&63,code>>6&63,code>>12&3,code>>14&3,code>>16&63,code>>22&63);
+    public static TrialMark Of(TrialRow own,TrialRow rival)=>new(Math.Min(63,own.Harvest!.Units),Math.Min(63,rival.Harvest!.Units),
+        own.Harvest.Grade,rival.Harvest.Grade,Math.Clamp(own.Ripe,0,63),Math.Clamp(rival.Ripe,0,63));
+    internal static bool Valid(int code)=>code>>28==0&&Of(code) is {Units:>0,Rival:>0,Grade:<=2,RivalGrade:<=2};
+}
 
 public sealed class SeedBank
 {
@@ -149,6 +161,8 @@ public sealed class SeedBank
     public List<BreedingEntry> Log=[];
     // Lifetime counts. They never fall, not even when old lines leave the book.
     public int Bred,Crossed,Named,Stable,Top,Rare,Mutations;
+    // Finished variety trials. Absent in books written before trials knew the seed of their beds.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Trials;
 
     internal static string Pair(int dam,int sire)=>$"{dam}:{sire}";
     static bool Pair(string key,out int dam,out int sire){
@@ -159,7 +173,7 @@ public sealed class SeedBank
     internal bool Valid(State s){
         var f=s.Farm;
         if(Next<1||Lines==null||Sow==null||Broods==null||Log==null||Lines.Count>Room||Lines.Count>=Next||Log.Count>History||
-            Bred<0||Crossed<0||Named<0||Stable<0||Top<0||Rare<0||Mutations<0)return false;
+            Bred<0||Crossed<0||Named<0||Stable<0||Top<0||Rare<0||Mutations<0||Trials<0)return false;
         var known=new Dictionary<int,Strain>();
         var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var stock=new Dictionary<string,int>();
@@ -190,8 +204,11 @@ public sealed class SeedBank
         int day=1;
         foreach(var e in Log){
             if(e==null||e.Day<day||e.Day>f.Day||!Enum.IsDefined(e.Kind)||e.Line<1||e.Line>=Next||e.Other<0||e.Count<0)return false;
+            if(e.Kind==BreedingEvent.Trial&&(e.Other>=Next||e.Other==e.Line||!TrialMark.Valid(e.Count)))return false;
             day=e.Day;
         }
+        // Each finished trial leaves at most one note per bed.
+        if(Log.Count(e=>e.Kind==BreedingEvent.Trial)>2L*Trials)return false;
         foreach(var lot in s.Lots)
             if(lot.Line!=0&&(!known.TryGetValue(lot.Line,out var line)||line.Crop!=lot.K||line.Founder))return false;
         foreach(var r in s.Diary?.Nature?.Beds.Values.AsEnumerable()??[]){
@@ -216,7 +233,7 @@ public sealed record VarietyTraits(int Line,string Crop,string Name,int Generati
 }
 public sealed record SeedSource(bool Ok,int Line,string Name,int Free,string Reason);
 public sealed record Ancestor(int Depth,string Role,int Id,Strain? Line);
-public sealed record BreedingTally(int Lines,int Crosses,int Named,int Stable,int TopGeneration,int Rare,int Mutations);
+public sealed record BreedingTally(int Lines,int Crosses,int Named,int Stable,int TopGeneration,int Rare,int Mutations,int Trials=0);
 public sealed record BreedingNote(int Day,BreedingEvent Kind,int Line,string Crop,string Name,string Text);
 
 public sealed partial class Valley
@@ -245,6 +262,8 @@ public sealed partial class Valley
     }
     Strain? Bred(Tile t)=>History(t) is {Line:>0} r?Line(r.Line):null;
     public Strain StrainOf(Tile t)=>Bred(t)??TradeSeed(t.Crop);
+    // Seed line of a stand by number. 0 is trade seed, also for crops without own lines.
+    public int LineOf(Tile t)=>History(t)?.Line??0;
     public Strain? PollenOf(Tile t)=>History(t) is {Sire:>0} r?Line(r.Sire):null;
     public string StrainName(Strain line)=>line.Name!=null?$"„{line.Name}“":line.Trade?"Handelssaat":$"Linie {line.Id}";
     public string StrainName(int id)=>Line(id) is {} line?StrainName(line):id==0?"Handelssaat":$"Linie {id}";
@@ -267,7 +286,7 @@ public sealed partial class Valley
     VarietyTraits Describe(Strain l)=>new(l.Trade?0:l.Id,l.Crop,StrainName(l),l.Generation,l.Score(Trait.Yield),l.Score(Trait.Taste),
         l.Score(Trait.Pace),l.Score(Trait.Hardiness),l.Stability,l.Rarity,l.Name!=null,!l.Trade);
 
-    public BreedingTally BreedingRecord()=>Diary.Bank is {} b?new(b.Bred,b.Crossed,b.Named,b.Stable,b.Top,b.Rare,b.Mutations):new(0,0,0,0,0,0,0);
+    public BreedingTally BreedingRecord()=>Diary.Bank is {} b?new(b.Bred,b.Crossed,b.Named,b.Stable,b.Top,b.Rare,b.Mutations,b.Trials):new(0,0,0,0,0,0,0);
     public IReadOnlyList<BreedingNote> BreedingLog(int line=0){
         var notes=new List<BreedingNote>();
         foreach(var e in Diary.Bank?.Log??[]){
@@ -278,6 +297,7 @@ public sealed partial class Valley
                 BreedingEvent.Seed=>$"{Portions(e.Count)} sortenecht nachgezogen · Beet {e.Other}",
                 BreedingEvent.Cross=>$"Blüten mit Pollen von {StrainName(e.Other)} bestäubt · Beet {e.Count}",
                 BreedingEvent.Name=>"Als Hofsorte benannt",
+                BreedingEvent.Trial=>TrialText(StrainName(e.Other),TrialMark.Of(e.Count)),
                 _=>"Spontane Mutation entdeckt"
             };
             notes.Add(new(e.Day,e.Kind,e.Line,strain?.Crop??"",StrainName(e.Line),text));
@@ -285,6 +305,15 @@ public sealed partial class Valley
         return notes;
     }
     static string Portions(int n)=>n==1?"1 Saatportion":$"{n} Saatportionen";
+    // One line for the breeding book: only what the line did differently from the other bed.
+    static string TrialText(string rival,TrialMark m){
+        var parts=new List<string>();
+        int units=m.Units-m.Rival,grade=m.Grade-m.RivalGrade,nights=m.Ripe-m.RivalRipe;
+        if(units!=0)parts.Add($"{(units>0?"+":"−")}{Math.Abs(units)} Stück");
+        if(grade!=0)parts.Add(grade>0?"bessere Güte":"geringere Güte");
+        if(m.Ripe>0&&m.RivalRipe>0&&nights!=0)parts.Add($"{Math.Abs(nights)} {(Math.Abs(nights)==1?"Nacht":"Nächte")} {(nights<0?"früher":"später")} reif");
+        return $"Versuch gegen {rival}: "+(parts.Count==0?"kein Unterschied":string.Join(", ",parts));
+    }
 
     // Mother first, then the father of a cross. Older ancestors may have left the book.
     public IReadOnlyList<Ancestor> Pedigree(int id,int depth=SeedBank.Ancestors){
@@ -575,6 +604,67 @@ public sealed partial class Valley
         if(t.Ready||r.Line<=0||Line(r.Line) is not {} line||Genome.Head(line.Score(Trait.Pace),t.Round>0)>=0)return false;
         bool served=t.Round==0?r.Held!=0:r.Held>=r.LastCut;
         return !served&&Game.Wet(t);
+    }
+    // ---- Variety trials -----------------------------------------------------
+    // The bed comparison of the farm book asks the fourth question here: two seed lots under the same care.
+    // One day of age that a quick line brought into its growth phase. Trials deduct it when they compare the start.
+    internal int Lead(Tile t)=>Bred(t) is {} line&&Genome.Head(line.Score(Trait.Pace),t.Round>0)>0?Math.Min(1,t.Age):0;
+    string VarietyBlock(Tile a,Tile b){
+        if(!SeedCrop(a.Crop))return $"Von {Content.Goods[a.Crop].Name} gibt es nur Handelssaat. Ein Sortenversuch gelingt bisher mit Erbse und Buschbohne.";
+        if(LineOf(a)==LineOf(b))
+            return $"Beide Beete tragen {StrainName(StrainOf(a))}. Ein Sortenversuch braucht zwei verschiedene Saatposten, etwa eine eigene Linie neben Handelssaat.";
+        return "";
+    }
+    // Two growing beds of one crop with different seed that no comparison watches yet. Trade seed stands first as the reference.
+    public (Tile A,Tile B)? VarietyPair(){
+        foreach(var beds in StudyBeds().Where(t=>SeedCrop(t.Crop)&&By(t.Id)?.Owner==0).GroupBy(t=>t.Crop)){
+            var first=beds.OrderBy(LineOf).ThenBy(t=>t.Id).First();
+            if(beds.Where(t=>LineOf(t)!=LineOf(first)).OrderBy(t=>t.Id).FirstOrDefault() is {} other)return (first,other);
+        }
+        return null;
+    }
+    // Seed of a trial bed by name. Empty for crops without own lines, where every bed carries trade seed.
+    public string TrialSeed(FieldTrial trial,TrialRow row)=>SeedCrop(trial.Crop)?StrainName(row.Line):"";
+    // A row may only name a line of a crop that has own lines, and a variety trial needs two different seed lots.
+    internal static bool ValidTrialSeed(State s,FieldTrial t){
+        int next=s.Diary?.Bank?.Next??1;
+        bool Known(TrialRow r)=>r.Line==0||SeedCrop(t.Crop)&&r.Line<next;
+        return Known(t.A)&&Known(t.B)&&(t.Question!=TrialQuestion.Variety||!t.SameSeed);
+    }
+    // A finished variety trial goes into the book of each own line that took part.
+    void VarietyResult(FieldTrial trial){
+        Seedbook().Trials++;
+        if(trial.A.Line>0)Note(BreedingEvent.Trial,trial.A.Line,trial.B.Line,TrialMark.Of(trial.A,trial.B).Code);
+        if(trial.B.Line>0)Note(BreedingEvent.Trial,trial.B.Line,trial.A.Line,TrialMark.Of(trial.B,trial.A).Code);
+    }
+
+    // Nights a weather chain charges to this stand. Trade seed counts every night, the raw count stays with the chain.
+    public int StressNights(Tile t,int nights)=>nights<=0?0:Bred(t) is {} line?Math.Max(0,nights-Genome.Tolerance(line.Score(Trait.Hardiness))):nights;
+    // True once the farm owns a line that counts stress nights differently from trade seed. The chains then say so.
+    public bool LinesDiffer=>SeedLines().Any(l=>Genome.Tolerance(l.Score(Trait.Hardiness))!=0);
+    // The same nights in words where the line counts them differently. Empty for trade seed and lines of average hardiness.
+    public string StressNote(Tile t,int nights){
+        int counted=StressNights(t,nights);
+        return counted==nights?"":counted==0?"zählt bei dieser Linie nicht":$"zählt bei dieser Linie wie {counted}";
+    }
+    // Dry stress of a stand as the chain counts it and as its line carries it, for the plant page and the seed bank.
+    public string DryStressNote(Tile t){
+        int nights=History(t)?.Thirst??0;
+        if(nights==0)return "";
+        string line=StressNote(t,nights);
+        return $"Trockenstress {nights} {(nights==1?"Tag":"Tage")}"+(line==""?"":", "+line);
+    }
+    // The same count in two words for the figures line of the plant page. Empty where the line counts every night.
+    public string CountedNote(Tile t,int nights){
+        int counted=StressNights(t,nights);
+        return counted==nights?"":counted==0?" (zählt nicht)":$" (zählt wie {counted})";
+    }
+    // Rot nights of a stand in a wet spell as the chain counts them and as its line carries them.
+    public string RotNote(Tile t){
+        int nights=History(t)?.Rot??0;
+        if(nights==0)return "";
+        string line=StressNote(t,nights);
+        return $"Fäulnis {nights} {(nights==1?"Nacht":"Nächte")}"+(line==""?"":", "+line);
     }
     // Hardy lines shrug off the first stress days of a phase, tender ones lose the grade at once.
     int SiteStress(Tile t){
