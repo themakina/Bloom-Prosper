@@ -499,6 +499,15 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 - **Wann verteilt wird** · Nur zu Beginn einer Schicht. Was du danach planst, bleibt bei dir, bis die nächste Schicht beginnt, oder du übergibst es selbst. Nach dem Laden wird nichts doppelt verteilt.
 - **Nur eine Person** · Überträgst du die Tagesplanung jemand anderem, endet sie bei der bisherigen Person. Eine Kündigung beendet sie ebenfalls.
 
+### Vertretung bei Ausfall
+
+**In Entwicklung auf main.** Fehlt jemand mit festem Vertrag heute oder morgen, weil die Person krank, im Urlaub oder auf Fortbildung ist, schlägt dir **Personal → Team** bei dieser Person eine Vertretung vor. Vorgeschlagen wird eine Aushilfe auf Abruf: zuerst die, die die meisten Aufgaben der fehlenden Person kann, dann die günstigere. Ein Klick auf **Vertretung** bucht sie für die Schichtzeit, höchstens sechs Stunden. Der Lohn wird wie bei jeder Schicht auf Abruf erst zu Schichtbeginn gebucht. Meldet sich jemand krank, nennt die Hofpost den Vorschlag gleich mit.
+
+- **Am selben Tag** · Läuft die Schicht schon, gilt der Vorschlag für den Rest ab jetzt, wenn noch mindestens zwei Stunden bleiben.
+- **Schon besetzt** · Ist für diese Zeit schon eine Aushilfe gebucht, zeigt das Fenster, wer vertritt, und schlägt niemanden zusätzlich vor.
+- **Niemand frei** · Ohne Aushilfe auf Abruf oder wenn alle schon gebucht sind, nennt das Fenster den Grund. Dann übergibst du Aufträge an das übrige Personal oder stellst eine Aushilfe ein.
+- **Überstunden** · Wer im Dienst ist, bleibt mit **Überstunde** eine Stunde länger, höchstens zwei Stunden am Tag und bis 22 Uhr. Der Lohn mit 25 % Zuschlag wird sofort gebucht. Lange Tage senken die Zufriedenheit.
+
 ### Mira an festen Tagen
 
 **In Entwicklung auf main.** Brauchst du Mira regelmäßig, wähle unter **Personal** links bei **Verkaufshilfe** ihre Wochentage. An jedem dieser Tage bucht der Hof Mira morgens ab 6 Uhr für 18 €, genau wie **Mira buchen** im Handel. Sie übernimmt dann bis zu vier Marktwege. Die Hofpost meldet jede Buchung. Reicht die Kasse nicht, sagt sie dir, warum Mira nicht kommt. Die **Prognose** im Hofbuch rechnet die festen Tage als feste Zahlung mit.

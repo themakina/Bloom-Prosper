@@ -464,12 +464,20 @@
       "supplement": [
         "Hitze-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "84371197c9d529f800777f8485e1ce2b2777c0c5b60bbabba87a431c5c5dd432",
+      "results": "2edecdbdbcaa694d91f2ab46a780468f433f8d515813eaf577ea9ae546bbf4fe",
+      "supplement": [
+        "Betriebsuebersicht-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "84371197c9d529f800777f8485e1ce2b2777c0c5b60bbabba87a431c5c5dd432",
-  "results": "2edecdbdbcaa694d91f2ab46a780468f433f8d515813eaf577ea9ae546bbf4fe",
+  "code": "b8691375016884bd174cc0bb0d49af9088abbdd167f84782515c59d1dcf369b1",
+  "results": "3761f25a033f8e3edce10c15f4dd4027403aebda373628bbc7cd900ce8981a9f",
   "supplement": [
-    "Betriebsuebersicht-Linux.txt"
+    "docs/Weitental2/Tests31/Vertretung-Linux.txt"
   ]
 }
