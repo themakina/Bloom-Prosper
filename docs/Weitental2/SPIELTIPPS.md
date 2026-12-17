@@ -227,7 +227,7 @@ Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** auf der Seite **Spie
 | Lehm und Humus | bei Dauerregen |
 | Sand | erst bei Land unter |
 
-Verdichteter Boden verträgt eine Stufe weniger, verderbliche Kulturen wie Kopfsalat, Erdbeere und Tomate ebenfalls. Ein Beet mit Drainage verträgt zwei Stufen mehr. Beete unter Glas sind nicht betroffen. Bodenart, Staunässe-Stufe, Drainage und Fäulnisnächte eines Beets stehen unter **Karte → Vegetation → Pflanzenverlauf**.
+Verdichteter Boden verträgt eine Stufe weniger, verderbliche Kulturen wie Kopfsalat, Erdbeere und Tomate ebenfalls. Ein Beet in einer Senke, etwa in einer ausgehobenen Mulde, verträgt ebenfalls eine Stufe weniger, denn dorthin läuft das Wasser der Umgebung. Ein Beet mit Drainage verträgt zwei Stufen mehr. Beete unter Glas sind nicht betroffen. Bodenart, Senke, Staunässe-Stufe, Drainage und Fäulnisnächte eines Beets stehen unter **Karte → Vegetation → Pflanzenverlauf**.
 
 So kommst du gut durch den Dauerregen:
 
@@ -315,7 +315,7 @@ So kommst du gut durch die Hitze:
 
 - **Vor Mitternacht gießen.** In der Nacht rechnet das Spiel Verbrauch und Verdunstung jedes Beets. Gieße so viel, dass danach der Wasserbedarf der Kultur gedeckt bleibt. Reicht der Brunnen nicht, hilft eine Wasserlieferung.
 - **Schatten nutzen.** Hohe Nachbarn und Bäume kühlen ein Beet um bis zu 2 Grad. Kulturen mit kühlem Anspruch wie Kopfsalat und Spinat stehen im Sommer am besten dort.
-- **Feuchte Lagen wählen.** Senken und die Nähe zum Teich trocknen langsamer aus. Mehr dazu unter [Wo trocknet der Boden zuerst?](#wo-trocknet-der-boden-zuerst)
+- **Feuchte Lagen wählen.** Senken und die Nähe zum Teich trocknen langsamer aus. Bei Regen staut ein Beet in einer Senke dafür eine Stufe früher Wasser. Mehr dazu unter [Wo trocknet der Boden zuerst?](#wo-trocknet-der-boden-zuerst)
 - **Gewächshaus im Blick behalten.** Unter Glas ist es mehrere Grad wärmer als draußen. Das Feld **Hitzelast der Kulturen** nennt die Beete unter Glas eigens.
 
 ## Was tun bei Starkregen und Hagel?
@@ -329,7 +329,7 @@ Hat die Hitze davor 28 °C erreicht, fällt mit dem Guss **Hagel**. Auch ihn kü
 1. **Gewitterguss** · Ob heute ein Guss fällt oder für morgen einer angesagt ist und wie heiß es davor war.
 2. **Gesättigter Boden** · Wie viele Freilandbeete gesättigt sind und was in der Regentonne steht.
 3. **Nässe im Boden** · Der Nässewert der Kette Dauerregen. Ein Guss zählt dort wie jeder Regentag.
-4. **Wasser in den Beeten** · Beete, in denen jetzt das Wasser steht. Das hängt von Boden, Verdichtung, Kultur und Drainage des Beets ab.
+4. **Wasser in den Beeten** · Beete, in denen jetzt das Wasser steht. Das hängt von Boden, Verdichtung, Lage, Kultur und Drainage des Beets ab. Liegt ein Beet ohne Drainage in einer Senke, nennt das Feld es.
 5. **Drainage als Schutz** · Gefährdete Beete ohne Drainage. Unten im Fenster kannst du die Drainage prüfen und legen.
 6. **Fäulnisnächte** · Beete, deren Kultur eine Nacht im Wasser stand.
 7. **Hagelschlag** · Ob heute Hagel fällt oder für morgen angesagt ist und wie viele bepflanzte Freilandbeete ohne Dach stehen.
@@ -342,7 +342,7 @@ Hagel hinterlässt dagegen einen eigenen Schaden. Ein getroffenes Beet trägt ih
 So kommst du gut durch Guss und Hagel:
 
 - **Am Vortag handeln.** Steht **Gewitter angesagt** in der Kette, gieße nur noch, was bis morgen reichen muss. Steigt die Nässe mit dem Guss auf nasse Tage, ernte reife Freilandbeete vorher.
-- **Drainage für schwere Böden.** Beete auf Ton, verdichtete Beete und verderbliche Kulturen stauen das Wasser zuerst. Mehr dazu unter [Was tun, wenn es tagelang regnet?](#was-tun-wenn-es-tagelang-regnet)
+- **Drainage für schwere Böden und Senken.** Beete auf Ton, verdichtete Beete, Beete in einer Senke und verderbliche Kulturen stauen das Wasser zuerst. Eine ausgehobene Mulde sammelt das Wasser der Umgebung: Ein Beet darin staut es eine Stufe früher als auf ebenem Boden, mit Drainage eine Stufe später. Mehr dazu unter [Was tun, wenn es tagelang regnet?](#was-tun-wenn-es-tagelang-regnet)
 - **Nasse Beete nicht betreten.** Tritte verdichten den nassen Boden.
 - **Vor dem Hagel ernten.** Steht **Hagel angesagt**, ernte reife Freilandbeete noch am selben Tag. Was unter Glas wächst, trifft der Hagel nicht.
 

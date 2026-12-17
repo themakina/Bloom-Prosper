@@ -136,17 +136,22 @@ public sealed partial class Valley
     }
 
     // Wie viele Nässestufen ein Beet verträgt, bevor sich Wasser an den Wurzeln staut. Sand leitet am
-    // besten ab, Ton am schlechtesten. Verdichteter Boden und verderbliche Kulturen vertragen eine Stufe
-    // weniger, eine Drainage zwei mehr.
+    // besten ab, Ton am schlechtesten. Verdichteter Boden, eine Senke und verderbliche Kulturen vertragen
+    // je eine Stufe weniger, eine Drainage zwei mehr.
     public int DrainageOf(Tile t)
     {
         if(By(t.Id) is not {} site)return 3;
         var centre=CentreOf(site);
         int stages=ClimateGrid.GroundAt(S.Seed,centre) switch{SoilKind.Sand=>2,SoilKind.Ton=>0,_=>1};
         if(FloraAt(centre).Compaction>74)stages--;
+        if(Sunken(site))stages--;
         if(t.Crop!=""&&ShelfLife(t.Crop)<=WetLedger.Perishable)stages--;
         return Math.Min(3,Math.Max(0,stages)+(Drained(t.Id)?2:0));
     }
+    // In eine Senke läuft bei Regen das Wasser der Umgebung. Gemessen wird wie in der Feuchtekarte an der Mitte
+    // des Beets, nur das Gelände der Erdarbeiten zählt. Ohne Erdarbeiten ist das Tal eben und keine Senke da.
+    bool Sunken(Site site)=>S.Terrain!=null&&Climate.Lie(CentreOf(site)).Hollow>ClimateGrid.Sink;
+    public bool Sunken(Tile t)=>By(t.Id) is {Kind:"bed"} site&&Sunken(site);
     public string BedSoil(Tile t)=>By(t.Id) is {} site?ClimateGrid.GroundAt(S.Seed,CentreOf(site)) switch{
         SoilKind.Sand=>"Sand",SoilKind.Humus=>"Humus",SoilKind.Ton=>"Ton",_=>"Lehm"}:"";
     // Ab welcher Stufe sich im Beet Wasser staut, in Worten für Pflanzenverlauf und Angebot.
@@ -325,8 +330,8 @@ public sealed partial class Valley
         links.Add(new("roots","Staunässe an den Wurzeln",
             beds.Count==0?"Keine Kultur im Freiland":$"{logged} von {beds.Count} Beeten stehen jetzt im Wasser",
             !on?0:logged==0?0:logged*2<Math.Max(1,beds.Count)?2:3,
-            on?"Ton staut Wasser schon an nassen Tagen, Lehm und Humus bei Dauerregen, Sand erst, wenn das Land unter Wasser steht. Verdichteter Boden und verderbliche Kulturen wie Salat, Erdbeere oder Tomate vertragen eine Stufe weniger.":off,
-            "Die Bodenart eines Beets steht im Pflanzenverlauf. Betritt nasse Beete möglichst nicht, denn Tritte verdichten den Boden.",
+            on?"Ton staut Wasser schon an nassen Tagen, Lehm und Humus bei Dauerregen, Sand erst, wenn das Land unter Wasser steht. Verdichteter Boden, eine Senke und verderbliche Kulturen wie Salat, Erdbeere oder Tomate vertragen je eine Stufe weniger.":off,
+            "Bodenart und Senke eines Beets stehen im Pflanzenverlauf. Betritt nasse Beete möglichst nicht, denn Tritte verdichten den Boden.",
             "soggy",logged==1?"1 Beet":$"{logged} Beete"));
 
         links.Add(new("drain","Aufwand für Entwässerung",
