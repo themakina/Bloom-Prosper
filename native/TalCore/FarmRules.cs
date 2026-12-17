@@ -9,7 +9,9 @@ namespace Tal;
 // solange die Kosten des Tages das Kostenlimit der Regel nicht übersteigen. Ausgeführt wird immer über dieselben
 // Befehle wie von Hand. Je Handlung und Ort steht höchstens ein Vorschlag offen, deshalb bucht keine zweite Regel
 // dasselbe doppelt, und das Tageslimit verhindert Schleifen. Fehlt jemand aus dem Team, kann eine Regel die Vertretung
-// vorschlagen oder buchen, über dieselben Befehle wie das Fenster Personal (CoverFor, CoverNote, StandIn).
+// vorschlagen oder buchen, über dieselben Befehle wie das Fenster Personal (CoverFor, CoverNote, StandIn). Wird der
+// Saatvorrat knapp, kann eine Regel die Saat der Kultur auf den meisten Beeten auf die Einkaufsliste des Fachmarkts setzen
+// (SaveBasket). Das kostet nichts, gekauft wird erst im Fachmarkt.
 public sealed class FarmRule
 {
     public string Id{get;set;}="";
@@ -45,6 +47,9 @@ public sealed record RuleRun(int Day,int Minute,string Rule,string Text,int Site
 public sealed record RuleOffer(string Rule,int Day,int Minute,string Action,int Site,int Litres,decimal Cost,string Text)
 {
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Person{get;init;}
+    // Einkaufsliste: Artikel des Fachmarkts (Saatgut) und Stückzahl.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Item{get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Units{get;init;}
 }
 
 public sealed class RuleBook
@@ -59,8 +64,8 @@ public sealed class RuleBook
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<RuleOffer>? Offers{get;set;}
 
     public static readonly string[] Modes=["ask","auto"];
-    // Handlung je Auslöser. Saatvorrat, Lager, Kasse und Vertrag melden nur.
-    public static string? ActionOf(string trigger)=>trigger switch{"dry"=>"water","ripe"=>"harvest","well"=>"delivery","absent"=>"cover",_=>null};
+    // Handlung je Auslöser. Lager, Kasse und Vertrag melden nur.
+    public static string? ActionOf(string trigger)=>trigger switch{"dry"=>"water","seeds"=>"list","ripe"=>"harvest","well"=>"delivery","absent"=>"cover",_=>null};
     // Handlungen, die Geld kosten. Nur für sie lohnt ein Kostenlimit über 0 €.
     public static bool Paid(string trigger)=>trigger is "well" or "absent";
 
@@ -88,6 +93,8 @@ public sealed class RuleBook
                     o.Day>=1&&o.Day<=s.Farm.Day&&o.Minute is >=0 and <1440&&o.Site>=0&&
                     o.Litres is >=0 and <=Irrigation.Quota&&(o.Action=="delivery")==(o.Litres>0)&&
                     (o.Action=="cover")==(o.Person is {Length:>0 and <=40})&&
+                    (o.Action=="list"?o.Item!=null&&Valley.RangeGoods.TryGetValue(o.Item,out var item)&&item.Kind==SupplyKind.Saatgut&&
+                        o.Units>=1&&o.Units<=item.Shelf:o.Item==null&&o.Units==0)&&
                     o.Cost>=0&&o.Cost<=MaxBudget&&Euro.Valid(o.Cost)&&o.Text.Length is >0 and <=200))&&
             book.Log.Zip(book.Log.Skip(1)).All(p=>(p.First.Day,p.First.Minute).CompareTo((p.Second.Day,p.Second.Minute))<=0);
     }
@@ -102,7 +109,8 @@ public sealed partial class Valley
     public static string ModeName(string? mode)=>mode switch{"ask"=>"Vorschlag","auto"=>"Selbst",_=>"Melden"};
     // Was eine Regel mit diesem Auslöser tun kann, für Fenster und Hinweise.
     public static string ActionName(string trigger)=>RuleBook.ActionOf(trigger) switch{
-        "water"=>"Beet gießen","harvest"=>"Beet ernten","delivery"=>"Wasser liefern lassen","cover"=>"Vertretung buchen",_=>""};
+        "water"=>"Beet gießen","harvest"=>"Beet ernten","delivery"=>"Wasser liefern lassen","cover"=>"Vertretung buchen",
+        "list"=>"Saat auf die Einkaufsliste",_=>""};
 
     public static string RuleTitle(FarmRule r)=>r.Trigger switch{
         "dry"=>$"Beet unter {r.Limit} % Feuchte",
@@ -141,6 +149,7 @@ public sealed partial class Valley
         "auto"=>r.Trigger switch{
             "well"=>$"lässt Wasser bis {r.Budget} € am Tag selbst liefern",
             "absent"=>$"bucht Vertretungen bis {r.Budget} € am Tag selbst",
+            "seeds"=>"setzt Saat selbst auf die Einkaufsliste",
             _=>$"gibt „{ActionName(r.Trigger)}“ selbst in Auftrag"},
         _=>"meldet sich in der Hofpost"};
 
@@ -208,6 +217,15 @@ public sealed partial class Valley
                 if(person==null||Employee(person) is not {} w||CoverFor(w) is not {} p||p.Cost>RuleBook.MaxBudget)return null;
                 return new(rule.Id,F.Day,minute,"cover",0,0,p.Cost,CoverText(w,p)){Person=person};
             }
+            case "list":{
+                // Bis zur Grenze der Regel auffüllen, mit der Saat der Kultur auf den meisten Beeten. Steht sie schon in
+                // dieser Menge auf der Liste oder wächst nichts mit Saat aus dem Fachmarkt, bleibt es bei der Meldung.
+                if(ListSeed() is not {} k)return null;
+                var article=RangeGoods[k];
+                int units=Math.Clamp(rule.Limit-F.Seeds.Values.Sum(),1,article.Shelf);
+                if((S.Retail?.List.Find(l=>l.Key==k)?.Units??0)>=units)return null;
+                return new(rule.Id,F.Day,minute,"list",0,0,0,$"{units} × {article.Name} auf die Einkaufsliste"){Item=k,Units=units};
+            }
             default:return null;
         }
     }
@@ -226,9 +244,22 @@ public sealed partial class Valley
                 if(CoverText(w,p)!=o.Text)return No("Die Vertretung hat sich geändert. Die Regel schlägt sie neu vor.");
                 return StandIn(w.Key);
             }
+            case "list":{
+                if(o.Item is not {} k||!RangeGoods.TryGetValue(k,out var article))return No("Diesen Artikel führt der Fachmarkt nicht mehr.");
+                int had=S.Retail?.List.Find(l=>l.Key==k)?.Units??0;
+                if(had>=o.Units)return No($"{article.Name} steht schon mit {had} Stück auf der Einkaufsliste.");
+                var rows=(S.Retail?.List??[]).Where(l=>l.Key!=k).Append(new(k,o.Units)).ToList();
+                var saved=SaveBasket(rows);
+                return saved.Ok?Yes($"{o.Units} × {article.Name} steht auf der Einkaufsliste."):saved;
+            }
             default:return No("Diese Handlung kennt der Hof nicht.");
         }
     }
+
+    // Saat für die Einkaufsliste: die Kultur auf den meisten Beeten, deren Saat der Fachmarkt als Saatgut führt.
+    // Bei gleich vielen Beeten entscheidet der Schlüssel, damit Vorschlag und Probe dasselbe ergeben.
+    string? ListSeed()=>F.Tiles.Where(t=>t.Bed&&t.Crop!=""&&RangeGoods.TryGetValue(t.Crop,out var a)&&a.Kind==SupplyKind.Saatgut)
+        .GroupBy(t=>t.Crop).OrderByDescending(g=>g.Count()).ThenBy(g=>g.Key,StringComparer.Ordinal).Select(g=>g.Key).FirstOrDefault();
 
     public Result SwitchRule(string id,bool on){
         if(S.Rules?.Rules.FirstOrDefault(r=>r.Id==id) is not {} rule)return No("Diese Regel gibt es nicht.");

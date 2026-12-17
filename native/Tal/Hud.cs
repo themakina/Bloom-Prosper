@@ -54,6 +54,8 @@ public partial class Hud:Control
         return false;
     }
     internal bool HasAction(string name)=>hits.Any(x=>x.label==name);
+    // Also finds a control that is shown but blocked, for example a purchase without enough money.
+    internal bool Shows(string name)=>hits.Any(x=>x.label==name)||hints.Any(x=>x.label==name);
     internal bool Named(string name){
         var row=hits.LastOrDefault(x=>x.label==name);
         return row.handler!=null&&Click(row.rect.GetCenter());

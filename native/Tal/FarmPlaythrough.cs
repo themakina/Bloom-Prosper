@@ -53,6 +53,13 @@ public partial class Main
         Must(V.S.Land.Count(p=>p.Owner==0)==2&&V.F.Money==cash-extra.Price&&V.Home.Id==home&&
           V.Well.Id==well&&V.S.Sites.Count==sites&&V.S.Name=="Mila","Kauf erweitert denselben Hof");
         Must(!Ui.Named($"Grundstück kaufen   ·   {Euro.Show(extra.Price)}"),"Kein erneuter Kauf");
+        // The next parcel costs half its base price more, and the planner shows that price (BP-010).
+        if(V.S.Land.Where(p=>p.Owner==-1&&V.Adjacent(p)).OrderBy(p=>p.Price).FirstOrDefault() is {} next){
+            Plot(next.Key.X*24,next.Key.Z*24);yield return 0;yield return 0;
+            Must(V.LandPrice(next)==Euro.Round(next.Price*1.5m)&&Ui.Shows($"Grundstück kaufen   ·   {Euro.Show(V.LandPrice(next))}"),
+                "Zweiter Zukauf mit Aufschlag im Planer");
+            GD.Print($"OK LANDPREIS · zweiter Zukauf {Euro.Show(V.LandPrice(next))} statt {Euro.Show(next.Price)} · Preis und Grund im Planer");
+        }
         GD.Print("OK HOF · 576 → 1152 m² · gleiche Unterkunft, gleicher Brunnen, gemeinsames Guthaben");
         LoadWorld(ValleyStore.Decode(checkpoint));yield return 0;
         // Grow three or more berries of equal grade. No money or produce is injected.

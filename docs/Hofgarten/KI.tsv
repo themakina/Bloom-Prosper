@@ -414,4 +414,26 @@ BP-103.13	Hitzewelle, Hagel, Starkregen und Überflutung	climate	Bloom Atmospher
 BP-068.02	Stromversorgung mit Verbrauch und Ausfall	networks	Bloom Networks	Geplant	–
 BP-091.07	Ursachen für Güte und Ertrag je Beet, später für Gewinn und Aufträge	botany	Bloom Botany	Kein Modellauftrag	–
 BP-094.07	Freischaltungen mit Meldung und Übersicht	relations	Bloom Social	Geplant	–
+BP-115.03	Integritätsregeln aus dem Master-Auftrag in der Logikprüfung	validation	Bloom Validation	Kein Modellauftrag	–
+BP-066.07	Eine Preisrechnung für alle Absatzwege	market	Bloom Market	Geplant	–
+BP-066.08	Preisstrategien der Anbieter mit Preisversuchen	market	Bloom Market	Geplant	–
+BP-081.04	Konkrete Preiswahl des lokalen Modells in geprüften Grenzen	market	Bloom Market	Geplant	–
+BP-066.09	Haushalte planen Bedarf, Vorräte und Budget	households	Haushalte	Geplant	–
+BP-066.10	Lieferverträge vollständig im Betrieb	market	Bloom Market	Geplant	–
+BP-065.24	Fachmarkt plant Einkauf, Preise und Sortiment selbst	market	Bloom Market	Geplant	–
+BP-079.02	Betriebsregeln mit verknüpften Bedingungen und Prioritäten	automation	Bloom Automation	Geplant	–
+BP-024.08	Nachvollziehbare Aufgabenwahl nach Dringlichkeit, Weg und Risiko	priority	Arbeitsplanung	Geplant	–
+BP-091.08	Warum-Fragen über den ganzen Betrieb	analytics	Bloom Analytics	Geplant	–
+BP-080.04	KI-Entscheidungen mit Gründen und Nachprüfung	analytics	Bloom Analytics	Geplant	–
+BP-082.03	Berechtigungsstufen je KI-Modul mit Grenzen	validation	Bloom Validation	Geplant	–
+BP-086.03	Konkurrenzbetriebe mit eigenem Zustand und gleichen Regeln	enterprise	Bloom Enterprise	Geplant	–
+BP-083.05	Gedächtnis für Kunden, Betriebe und Angestellte mit Gewicht und Verfall	memory	Bloom Memory	Geplant	–
+BP-071.09	Kennzahlen und Kassenprognose in drei Szenarien	finance	Bloom Finance	Geplant	–
+BP-062.05	Gebündelte Wege und Fahrten	logistics	Bloom Logistics	Geplant	–
+BP-115.04	Schlanke automatische Prüfung auf GitHub	development	Bloom Development Center	Geplant	–
+BP-034.06	Eigene Krone und Wuchsform je Obstart	lifecycle	Bloom Lifecycle	Geplant	–
+BP-102.03	Modelle und Animationen für Hof- und Weidetiere	experience	Bloom Experience	Geplant	–
+BP-043.05	Wasserleitungen im zusammenhängenden Versorgungsnetz	networks	Bloom Networks	Geplant	–
+BP-065.25	Hofladen als Ausbau des Hofstands	market	Bloom Market	Geplant	–
+BP-094.08	Ausbauziele für das zweite Jahr und danach	relations	Bloom Social	Geplant	–
 BP-004.01	Längere Spieltage	engine	Bloom Engine	Kein Modellauftrag	–
