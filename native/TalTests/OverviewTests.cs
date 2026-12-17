@@ -35,7 +35,7 @@ static class OverviewTests
         // Ein kritisches Beet nennt seinen Ort, ein ruhiger Garten keinen.
         var plants=by["plants"];
         Check((plants.Site!=0)==(plants.Level>0)&&(plants.Site==0||v.F.Find(plants.Site) is {Crop.Length:>0}),$"Ort der kritischen Pflanzen {when}");
-        Check(by["freight"].Level==(v.ShortageOn(v.F.Day)!=null?1:0)&&(v.OnTheRoad.Count==0)==(by["freight"].Value=="keine unterwegs"),"Lieferungen "+when);
+        Check(FreightLine(v,by["freight"]),$"Lieferungen {when}: {by["freight"].Level} · {by["freight"].Value} · {by["freight"].Cause}");
         Check(HarvestLine(v,by["harvest"]),"Ernte "+when);
         Check(by["weather"].Target=="chain:"+v.LeadingChain,"Wetter "+when);
         // Nur lesen: der Spielstand ist danach bytegleich.
@@ -65,6 +65,72 @@ static class OverviewTests
             line.Target==(ready>0||crops.Count==0?"harvest":"causes")&&
             line.Site==(ready>0?v.F.Tiles.First(t=>t.Ready).Id:crops.FirstOrDefault(c=>c.Losing)?.Bed??first?.Id??0)&&
             (first==null||nights is >=1&&nights<=first.Definition.Days);
+    }
+
+    // Die Zeile Lieferungen: Bestellungen unterwegs, Engpass eines Lieferanten und die nächste Lieferung aus dem
+    // Liefervertrag. Fehlt Vertragsware höchstens DealLead Tage vor der Lieferung, ist die Zeile zu beachten, wenn die
+    // Beete die fehlenden Stück bis dahin reif tragen, sonst wichtig, und sie führt zum Vertrag.
+    internal static bool FreightLine(Valley v,OverviewLine line){
+        var road=v.OnTheRoad;var d=v.Deal;
+        int left=d==null?0:Math.Max(0,d.Next-v.F.Day),missing=d==null?0:d.Units-v.DealStock(d.K,d.Grade);
+        bool risk=d!=null&&left<=Valley.DealLead&&missing>0,covered=risk&&v.DealGrowing(d!.K,d.Grade,d.Next)>=missing;
+        return line.Value==(road.Count==0?"keine unterwegs":$"{road.Count} unterwegs, nächste an Tag {road.Min(x=>x.Due)}")+
+                (d!=null?$", Vertragslieferung an Tag {d.Next}":"")&&
+            line.Level==(risk?covered?1:2:v.ShortageOn(v.F.Day)!=null?1:0)&&line.Target==(risk?"deal":"freight")&&
+            line.Cause.StartsWith(risk?$"Für die Vertragslieferung {(left==0?"heute Abend":left==1?"morgen":$"in {left} Tagen")} fehlen {missing} ":"",StringComparison.Ordinal)&&
+            line.Cause.EndsWith(!risk?".":covered?$"reifen auf den Beeten {v.DealGrowing(d!.K,d.Grade,d.Next)}.":$"sonst kostet sie {Euro.Show(d!.Penalty)} Strafe.",StringComparison.Ordinal);
+    }
+
+    // Ein Liefervertrag über Tomaten (BP-066.06) in der Zeile Lieferungen: drei Tage vor der ersten Lieferung ohne Ware
+    // wichtig mit der Strafe, mit einem reifen Beet, das die fehlenden Stück trägt, zu beachten, mit genug Ware im Haus
+    // ruhig. Die Zeile führt zum Vertrag, solange Ware fehlt, und bleibt nach dem Laden gleich.
+    static string SupplyContract(){
+        const string k="tomato";
+        var v=Valley.Create(263);v.F.Money=200;
+        var none=v.Overview().Single(l=>l.Key=="freight");
+        Check(!none.Value.Contains("Vertrag",StringComparison.Ordinal)&&none.Target=="freight","Ohne Vertrag: "+none.Value);
+        var q=v.DealQuote(k);
+        Check(v.SignDeal(q).Ok&&v.Deal!.Next-v.F.Day==Valley.DealLead&&v.DealStock(k,q.Grade)==0,"Vertrag ohne Ware im Haus");
+        var d=v.Deal;
+        string good=Valley.Content.Goods[k].Name;
+        var bare=v.Overview().Single(l=>l.Key=="freight");
+        Check(v.DealGrowing(k,d.Grade,d.Next)<d.Units&&bare.Level==2&&bare.Target=="deal"&&
+            bare.Cause==$"Für die Vertragslieferung in {Valley.DealLead} Tagen fehlen {d.Units} {good}, sonst kostet sie {Euro.Show(d.Penalty)} Strafe."&&
+            bare.Value.EndsWith($", Vertragslieferung an Tag {d.Next}",StringComparison.Ordinal),$"Ohne Ware: {bare.Level} · {bare.Value} · {bare.Cause}");
+        Same(v,"mit Vertrag ohne Ware");
+        // Ein Tomatenbeet, reif vor dem Liefertag. Was es nicht trägt, liegt im Haus.
+        Tile? bed=null;
+        for(int z=0;z<=12&&bed==null;z+=2)for(int x=-2;x<=12&&bed==null;x+=2){
+            var c=new Cell(x,z);var r=v.Order("hoe",c);
+            if(!r.Ok)continue;
+            Work(v,r);
+            if(v.F.Seeds.GetValueOrDefault(k)<1)Work(v,v.Buy(k,1));
+            Work(v,v.Order("sow",c,k));
+            bed=v.F.Find(v.At(c)!.Id);
+        }
+        Check(bed is {Crop:k}&&v.Deal==d&&d.Next>=v.F.Day,"Tomaten gesät");
+        bed!.Age=bed.Definition.Days;
+        int ripe=v.DealGrowing(k,d.Grade,d.Next);
+        Check(ripe>0,"Reifes Beet in Vertragsgüte");
+        void Store(int n){
+            int most=Planting.For(Valley.Content.Goods[k],1).Yield+Valley.YieldRoom(k);
+            for(;n>0;n-=most){
+                v.F.Bag[k][d.Grade]+=Math.Min(most,n);
+                v.S.Lots.Add(new(v.F.Next++,k,d.Grade,Math.Min(most,n),v.F.Day,v.F.Day+Valley.ShelfLife(k)-1));
+            }
+        }
+        if(d.Units>ripe)Store(d.Units-ripe);
+        int missing=d.Units-v.DealStock(k,d.Grade);
+        var covered=v.Overview().Single(l=>l.Key=="freight");
+        Check(missing>0&&missing<=ripe&&covered.Level==1&&covered.Target=="deal"&&covered.Cause.EndsWith($"fehlen {missing} {good}, bis dahin reifen auf den Beeten {ripe}.",StringComparison.Ordinal),
+            $"Reifes Beet: {covered.Level} · {covered.Cause}");
+        Same(v,"mit Vertrag und reifem Beet");
+        Store(missing);
+        var ready=v.Overview().Single(l=>l.Key=="freight");
+        Check(v.DealStock(k,d.Grade)>=d.Units&&ready.Target=="freight"&&ready.Level==(v.ShortageOn(v.F.Day)!=null?1:0)&&
+            (v.OnTheRoad.Count>0||v.ShortageOn(v.F.Day)!=null||ready.Cause=="Die Ware für die Vertragslieferung liegt bereit."),$"Genug Ware: {ready.Level} · {ready.Cause}");
+        Same(v,"mit Vertrag und genug Ware");
+        return $"Vertragslieferung ohne Ware wichtig, mit reifem Beet ({ripe} Stück) zu beachten, mit genug Ware ruhig";
     }
 
     static void Work(Valley v,Result r){
@@ -174,6 +240,7 @@ static class OverviewTests
         var lines=v.Overview();
         var team=Team();looks+=team.looks;
         var ripe=Ripening();looks+=ripe.looks;
-        Console.WriteLine($"OK BETRIEBSÜBERSICHT · {lines.Count} Zeilen von Kasse bis Wetter · {looks} Blicke über {v.F.Day} Tage · Werte aus Kassenprognose, Wasserbilanz, Lager, Aufträgen, Lieferungen und Wirkungsketten · Aufträge in Arbeit, wartend und blockiert mit Beet und Grund · Auslastung des Personals · Nächte bis zur ersten Reife, {ripe.nights} heruntergezählt und eine trockene Nacht ohne Wachstum · ohne Änderung am Spielstand · nach dem Laden gleich");
+        string deal=SupplyContract();
+        Console.WriteLine($"OK BETRIEBSÜBERSICHT · {lines.Count} Zeilen von Kasse bis Wetter · {looks} Blicke über {v.F.Day} Tage · Werte aus Kassenprognose, Wasserbilanz, Lager, Aufträgen, Lieferungen und Wirkungsketten · Aufträge in Arbeit, wartend und blockiert mit Beet und Grund · Auslastung des Personals · Nächte bis zur ersten Reife, {ripe.nights} heruntergezählt und eine trockene Nacht ohne Wachstum · {deal} · ohne Änderung am Spielstand · nach dem Laden gleich");
     }
 }
