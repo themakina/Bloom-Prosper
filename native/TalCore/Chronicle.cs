@@ -96,7 +96,8 @@ public static class HonourBook
     public static readonly IReadOnlyList<HonourDef> All=Read();
     public static readonly IReadOnlyDictionary<string,HonourDef> ById=All.ToDictionary(h=>h.Id);
     public static readonly IReadOnlyDictionary<string,HonourDef[]> ByTrack=Tracks.ToDictionary(t=>t.Key,t=>All.Where(h=>h.Track==t).ToArray());
-    // Reputation is the sum of all entered distinctions. A rank is a title, never a requirement for basic play.
+    // Reputation is the sum of all entered distinctions. A rank is a title and opens places for the
+    // focus of the farm, never a requirement for basic play.
     public static readonly (int Points,string Title)[] Ranks=[(0,"Neuer Hof"),(8,"Bekannter Garten"),(25,"Geschätzter Hof"),
         (60,"Angesehener Betrieb"),(110,"Musterhof"),(170,"Aushängeschild des Tals"),(250,"Legende des Tals")];
     public static readonly int Total=All.Sum(h=>h.Points);
@@ -148,6 +149,9 @@ public sealed class Chronicle
     // more, the tiers its books already prove are entered once without a notice.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Known;
     [JsonIgnore] internal int Seen=>Known==0?HonourBook.Early:Known;
+    // The classes of the village show the farm puts its weight on, in the order chosen.
+    // Absent until the first choice, so older saves keep their exact fields.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<FocusEntry>? Focus;
 
     public static readonly IReadOnlyDictionary<string,string> RecordNames=new Dictionary<string,string>{
         ["gewinn"]="Bestes Tagesergebnis",["ernte"]="Größte Tagesernte",["absatz"]="Stärkster Verkaufstag",
@@ -308,6 +312,8 @@ public sealed class Chronicle
                 h.Proof>(def.Track.Lasting?Measure(s,def.Track.Key):def.Track.Limit))return false;
             tiers[def.Track.Key]=tier+1;
         }
+        // After the distinctions, whose days open the places of a focus.
+        if(!FocusBook.Valid(c,f))return false;
         int span=4*f.Options.Length,last=0;
         foreach(var y in c.Years){
             if(y==null||y.Year<=last||y.Year>=f.Year||y.Harvest<0||y.Sold<0||y.Prime<0||y.Income<0||y.Cost<0||
@@ -416,6 +422,13 @@ public sealed partial class Valley
             string name=Content.Goods[e.Item].Name;
             lines.Add(new(e.Day,Year(e.Day),"Dorfschau",(score.Medal==0?$"Teilnahme mit {name}":$"{ShowBook.Medals[score.Medal]} für {name}")+$" · {score.Total} Punkte",
                 $"{ShowName(e.Day)} · {ShowBrief(e)} · Charge #{e.Lot}.",0));
+        }
+        foreach(var e in book.Focus??[]){
+            if(e.From>F.Day)continue;
+            var c=ShowBook.Class(e.Class)!;
+            lines.Add(new(e.From,Year(e.From),"Schwerpunkt",$"Schwerpunkt {c.Name}",
+                (e.Until==0?$"Seit Tag {e.From}":e.Until<F.Day?$"Von Tag {e.From} bis Tag {e.Until}":$"Seit Tag {e.From}, endet nach Tag {e.Until}")+
+                $" · +{FocusBook.Bonus} % am Hofstand und an der Haustür für {c.Items.Length} Erzeugnisse.",0));
         }
         // A named line stays in the breeding book for good, so its entry needs no copy here.
         foreach(var line in S.Diary?.Bank?.Lines.Where(l=>l.Name!=null)??[])
