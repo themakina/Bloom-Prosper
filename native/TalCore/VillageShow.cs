@@ -10,6 +10,9 @@ public sealed record ShowClass(string Key,string Name,string[] Items);
 public sealed record ShowEntry(int Day,string Class,string Item,int Grade,int Fresh,int Lot)
 {
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Cultivar {get;init;}
+    // The named farm variety the piece was grown from. A named line never leaves the
+    // breeding book and never loses its name, so the entry can always be compared with it.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Line {get;init;}
     // Whether the product was in season at that show. The jury's finding is written with the
     // entry, so a later change of a growing calendar never rewrites a medal.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Season {get;init;}
@@ -59,10 +62,13 @@ public static class ShowBook
     public static bool Held(int day,int length)=>day>0&&day%length==0;
     public static int Season(int day,int length)=>(day-1)/length%4;
     public static bool InSeason(string item,int season)=>Valley.Content.Goods[item].Season.Contains(season);
-    public static ShowScore Score(ShowEntry e)=>new(e.Grade,e.Fresh,e.Season,e.Cultivar!=null);
+    public static ShowScore Score(ShowEntry e)=>new(e.Grade,e.Fresh,e.Season,e.Cultivar!=null||e.Line!=0);
     // The same products as in the stock: only apples and what is cooked from them carry a variety.
     static bool Named(string item,string cultivar)=>Valley.Library.Varieties.ContainsKey(cultivar)&&
         (item=="apple"||Valley.Library.Recipes.ContainsKey(item));
+    // A farm variety counts from the day it was named, for the crop it was bred from.
+    static bool Bred(State s,ShowEntry e)=>e.Line>0&&e.Cultivar==null&&
+        s.Diary?.Bank?.Lines.Find(l=>l.Id==e.Line) is {Founder:false,Name:not null} line&&line.Crop==e.Item&&line.NamedOn<=e.Day;
     internal static int Sum(Chronicle c,int day)=>c.Judged.Where(e=>e.Day==day).Sum(e=>Score(e).Total);
     internal static int Count(Chronicle? c,int medal)=>c?.Judged.Count(e=>Score(e).Medal>=medal)??0;
     internal static int GoldClasses(Chronicle? c)=>c?.Judged.Where(e=>Score(e).Medal==3).Select(e=>e.Class).Distinct().Count()??0;
@@ -91,7 +97,7 @@ public static class ShowBook
         foreach(var e in c.Judged){
             if(e==null||e.Day<c.Since||e.Day>f.Day||e.Day<last||!Held(e.Day,length)||Class(e.Class) is not {} entered||
                 e.Item==null||!entered.Items.Contains(e.Item)||e.Grade is <0 or >2||e.Fresh is <1 or >100||e.Lot<1||e.Lot>=f.Next||
-                e.Cultivar!=null&&!Named(e.Item,e.Cultivar))return false;
+                e.Cultivar!=null&&!Named(e.Item,e.Cultivar)||e.Line!=0&&!Bred(s,e))return false;
             if(e.Day!=last){seen.Clear();last=e.Day;}
             if(!seen.Add(e.Class))return false;
         }
@@ -119,7 +125,11 @@ public sealed partial class Valley
     }
     // What the jury sees on that day. Cooling may still add days until then.
     public ShowScore JudgeLot(Lot lot,int day)=>new(lot.Q,Math.Clamp((lot.Until-day+1)*100/(FreshDays(lot)+DayGain(lot)),1,100),
-        ShowBook.InSeason(lot.K,ShowBook.Season(day,F.Options.Length)),lot.Cultivar!=null);
+        ShowBook.InSeason(lot.K,ShowBook.Season(day,F.Options.Length)),lot.Cultivar!=null||ShowLine(lot)!=0);
+    // The named farm variety a lot was harvested from, 0 for trade seed and unnamed lines.
+    public int ShowLine(Lot lot)=>lot.Line!=0&&Line(lot.Line) is {Name:not null}?lot.Line:0;
+    // How the notices and the chronicle call the named variety of a judged piece.
+    string ShowVariety(ShowEntry e)=>e.Line!=0?"Hofsorte "+StrainName(e.Line):"benannte Sorte";
     string ShowBlock(Lot lot,int day){
         if(lot.Until<day)return lot.Until<F.Day?"Die Charge ist verdorben.":$"Die Charge hält nur bis Tag {lot.Until}, die Schau ist an Tag {day}.";
         if(lot.HeldSince>0)return "Die Charge ist im Prüfplan gesperrt.";
@@ -162,11 +172,12 @@ public sealed partial class Valley
         return best;
     }
     // The four parts of a result with their points, as the jury would read them out.
-    public static string ShowText(ShowScore score)=>$"Güte {Content.Quality[score.Grade]} ({score.Quality}) · Frische {score.Fresh} % ({score.Freshness})"+
-        (score.Season?$" · Saisonware ({ShowScore.SeasonBonus})":"")+(score.Named?$" · benannte Sorte ({ShowScore.NameBonus})":"");
+    public static string ShowText(ShowScore score,string variety="benannte Sorte")=>$"Güte {Content.Quality[score.Grade]} ({score.Quality}) · Frische {score.Fresh} % ({score.Freshness})"+
+        (score.Season?$" · Saisonware ({ShowScore.SeasonBonus})":"")+(score.Named?$" · {variety} ({ShowScore.NameBonus})":"");
     // The same parts without their points, for the permanent line in the chronicle.
-    public static string ShowBrief(ShowScore score)=>$"Güte {Content.Quality[score.Grade]}, Frische {score.Fresh} %"+
-        (score.Season?", Saisonware":"")+(score.Named?", benannte Sorte":"");
+    public static string ShowBrief(ShowScore score,string variety="benannte Sorte")=>$"Güte {Content.Quality[score.Grade]}, Frische {score.Fresh} %"+
+        (score.Season?", Saisonware":"")+(score.Named?", "+variety:"");
+    public string ShowBrief(ShowEntry e)=>ShowBrief(ShowScoreOf(e),ShowVariety(e));
     public Result EnterShow(string key,int lotId){
         if(!ShowToday)return No($"Die nächste Dorfschau ist an Tag {NextShow}. Eingereicht wird am Schautag.");
         if(ShowBook.Class(key) is not {} c)return No("Unbekannte Schauklasse.");
@@ -175,7 +186,7 @@ public sealed partial class Valley
         if(FindLot(lotId) is not {} lot||!c.Items.Contains(lot.K))return No($"Diese Charge gehört nicht in die Klasse {c.Name}.");
         string blocked=ShowBlock(lot,F.Day);
         if(blocked!="")return No(blocked);
-        var entry=new ShowEntry(F.Day,key,lot.K,lot.Q,FreshPercent(lot),lot.Origin){Cultivar=lot.Cultivar,Season=ShowBook.InSeason(lot.K,F.Season)};
+        var entry=new ShowEntry(F.Day,key,lot.K,lot.Q,FreshPercent(lot),lot.Origin){Cultivar=lot.Cultivar,Line=ShowLine(lot),Season=ShowBook.InSeason(lot.K,F.Season)};
         var score=ShowScoreOf(entry);
         // The piece stays with the village. It leaves the stock like any other consumed unit.
         int bag=Math.Min(F.Bag[lot.K][lot.Q],1);
@@ -207,7 +218,7 @@ public sealed partial class Valley
     internal string ShowResult(ShowEntry e){
         var score=ShowScoreOf(e);
         string name=Content.Goods[e.Item].Name;
-        return $"Dorfschau · {(score.Medal==0?$"Teilnahme mit {name}":$"{ShowBook.Medals[score.Medal]} für {name}")} · {score.Total} von 100 Punkten in der Klasse {ShowBook.Class(e.Class)!.Name}. {ShowText(score)}.";
+        return $"Dorfschau · {(score.Medal==0?$"Teilnahme mit {name}":$"{ShowBook.Medals[score.Medal]} für {name}")} · {score.Total} von 100 Punkten in der Klasse {ShowBook.Class(e.Class)!.Name}. {ShowText(score,ShowVariety(e))}.";
     }
     // The evening before and the morning of the show. Nothing has to be entered.
     string? ShowNotice(){
