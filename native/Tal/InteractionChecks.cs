@@ -249,7 +249,8 @@ public partial class Main
         Open("");yield return 0;
         GD.Print("OK Dorfhandel · Schalter, Talbote, Preisvergleich, Handernte, Zusage, Speichern, Übergabe und Hofbuch");
         LoadWorld(Valley.Create(263,"Tom",true));yield return 0;
-        V.Advance(300);yield return 0;
+        // Bis 17:00 Uhr, in Spielminuten unabhängig von der Tageslänge.
+        V.Advance(600/Valley.ClockRate);yield return 0;
         var active=ValleyStore.Encode(V);
         Hit("Ausruhen");yield return 0;
         Ui.Widget<HSlider>("wake").Value=390;yield return 0;
@@ -279,7 +280,7 @@ public partial class Main
         Hit("Ruhe beginnen");yield return 0;
         Simulate(.1f);yield return 0;Hit("Aufstehen");yield return 0;
         Must(!V.Resting&&V.F.Day==2&&V.F.Minutes<620,"Freiwillig früher aufstehen");
-        V.F.Minutes=1439;Simulate(.5f);yield return 0;
+        V.F.Minutes=1439;Simulate((float)(1/Valley.ClockRate));yield return 0;
         Must(V.F.Day==3&&V.F.Minutes==0&&V.F.Reports.Count==2,"Uhr läuft über Mitternacht");
         GD.Print("OK Ausruhen · Schieberegler, Pause, Schlaf sichern, 06:30, Trinken, Wecken und 23:59 auf 00:00");
         Store=primary;
