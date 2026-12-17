@@ -46,6 +46,12 @@ public partial class Hud
             or "Bewässerung planen" or "Hühner versorgen" or "Einkochen" or "Vorräte ansehen" or "Saatgut auswählen" or "Arbeitsplan öffnen" or WellLink or CrossLink))
             Refuse(name,"enthält unbekannte Schaltflächen");
     }
+    // The inspector button of a handgriff. A tool of the same name, such as "Ernten", keeps its own role.
+    internal bool? DeedReady(string control){
+        for(int i=faces.Count-1;i>=0;i--)
+            if(faces[i].Id==control&&faces[i].Role!=FaceRole.Tool)return (faces[i].Mode&(FaceMode.Disabled|FaceMode.Locked))==0;
+        return null;
+    }
     internal void AuditPerson(string name,params string[] controls){
         AuditFrame(name);
         var inside=MenuParts.ToList();
@@ -497,5 +503,45 @@ public partial class Main
         Open("");yield return 0;
         GD.Print($"OK GEPLANTE ARBEITEN · {queue.Count} Aufträge an {places} Orten als nummerierte Marken, Gießen und Düngen am selben Beet teilen eine Marke · ",
             "Marke über dem Beet, mit Werkzeug Beschriftung, Klick öffnet den Arbeitsplan · nach der Arbeit verschwunden");
+
+        // The inspector runs the handgriffe of the menu: same entry, availability, reason and forecast.
+        phase="Inspektor";
+        LoadWorld(Example());Open("");yield return 0;
+        Paused=true;
+        string Control(WorldAction a)=>a.Key switch{"pick"=>"Pflücken","valve"=>"Regenzulauf","switch"=>"Leuchtenschalter",_=>a.Label};
+        string[] Offered(Site b)=>b.Kind switch{
+            "bed"=>V.F.Find(b.Id) is {Crop.Length:>0} t?t.Ready?["harvest"]:t.Weed?["weed"]:[]:[],
+            "apple"=>["roots","pick"],"well"=>["fill"],"pump"=>["store","valve"],"lamp"=>["switch"],_=>[]};
+        var kinds=new List<string>();
+        int deeds=0,barred=0;
+        (int site,string control)? ready=null;
+        foreach(var b in V.S.Sites.Where(s=>s.Owner==0&&Offered(s).Length>0).GroupBy(s=>(s.Kind,Offered(s)[0])).Select(g=>g.First()).ToList()){
+            Inspect(b.Id,false);yield return 0;
+            Must(Panel=="info"&&Target?.Id==b.Id,"Inspektor für "+b.Kind);
+            var entries=V.ActionsAt(b.Id,Crop,Density);
+            foreach(var key in Offered(b)){
+                var act=entries.Single(a=>a.Key==key);
+                string control=Control(act);
+                Must(Ui.DeedReady(control)==act.Ready,$"{b.Kind} · {control} wie im Menü {(act.Ready?"frei":"gesperrt")}");
+                Must(Ui.BriefOf(control) is {} told&&(act.Ready?told.Effect==(act.Effect==""?null:act.Effect)&&told.Block==null&&told.Cost!=null:told.Block==act.Reason),
+                    $"{b.Kind} · {control} · Wirkung oder Sperrgrund wie im Menü");
+                deeds++;
+                if(!act.Ready)barred++;
+                else if(key!="switch"&&key!="valve")ready??=(b.Id,control);
+            }
+            string kind=b.Kind switch{"bed"=>"Beet","apple"=>"Apfelbaum","well"=>"Brunnen","pump"=>"Regenstation","lamp"=>"Leuchte",_=>b.Kind};
+            if(!kinds.Contains(kind))kinds.Add(kind);
+            Open("");yield return 0;
+        }
+        Must(kinds.Count>=4&&deeds>=6&&barred>=1&&ready!=null,$"Zu wenig geprüft · {deeds} Handgriffe, {barred} gesperrt, {string.Join(", ",kinds)}");
+        // A click in the inspector plans the order of the menu row.
+        Inspect(ready!.Value.site,false);yield return 0;
+        int planned=V.Player.Jobs.Count;
+        Hit(ready.Value.control);yield return 0;
+        Must(Panel=="info"&&V.Player.Jobs.Count==planned+1&&V.Player.Jobs[^1].Id==ready.Value.site,"Auftrag aus dem Inspektor · "+V.Message);
+        Paused=false;
+        Open("");yield return 0;
+        GD.Print($"OK INSPEKTOR · {deeds} Handgriffe an {kinds.Count} Objektarten ({string.Join(", ",kinds)}) aus dem Katalog des Rechtsklickmenüs · ",
+            $"{barred} gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · {ready.Value.control} aus dem Inspektor geplant");
     }
 }
