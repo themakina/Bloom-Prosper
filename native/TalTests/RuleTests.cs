@@ -2,7 +2,7 @@ using Tal;
 using Bloom;
 
 // Betriebsregeln (BP-079.01): Auslöser, Grenzen, Tageslimit, volle Stunde, Verlauf, Abschalten, Entfernen, Speichern
-// und Laden, Ablehnung ungültiger Spielstände, Vorschläge, Kostenlimit und Vertretung bei Ausfall.
+// und Laden, Ablehnung ungültiger Spielstände, Vorschläge, Kostenlimit, Vertretung bei Ausfall und fehlende Vertragsware.
 static class RuleTests
 {
     static void Check(bool ok,string detail){if(!ok)throw new Exception("Betriebsregeln · "+detail);}
@@ -94,10 +94,73 @@ static class RuleTests
 
         string acts=Actions();
         string cover=Cover();
-        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse und Ausfall · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover}");
+        string deal=Deal();
+        string day=FullDay();
+        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall und Vertrag · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover} · {deal} · {day}");
     }
 
     static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));
+
+    // Ein voller Tag im Verlauf: Gekürzt werden nur frühere Tage. Ein Eintrag von heute, der beim Kürzen herausfiele,
+    // ließe eine Regel über ihr Tageslimit melden oder über ihr Kostenlimit zahlen (Hinweis aus der Logikprüfung).
+    static string FullDay(){
+        var v=Valley.Create(263);v.F.Money=400;
+        Check(RuleBook.MaxLog>=RuleBook.MaxRules*3*2,"Der Verlauf fasst einen vollen Tag");
+        var close=v.Finish();Check(close.Ok,close.Message);
+        Check(v.AddRule("cash",1000).Ok&&v.AddRule("cash",900).Ok,"Zwei Kassenregeln");
+        var book=v.S.Rules!;int day=v.F.Day;
+        for(int i=0;i<5;i++)book.Log.Add(new(day-1,600+i,"r1","Gestern",0));
+        // Heute: die gezählte Meldung von r1 zuerst, danach Verwerfungen, zusammen ein Eintrag weniger als ein voller Tag.
+        book.Log.Add(new(day,1,"r1","Regel: früh am Tag",0));
+        for(int i=0;i<RuleBook.MaxRules*3*2-2;i++)book.Log.Add(new(day,2+i,"r2","Vorschlag verworfen: Beet 1 gießen.",0){Act="no",Deed="Beet 1 gießen"});
+        int fired=v.CheckRules();
+        Check(fired==1&&book.Log.Count==RuleBook.MaxRules*3*2&&book.Log.All(e=>e.Day==day)&&book.Log[0].Text=="Regel: früh am Tag"&&
+            book.Log[^1].Rule=="r2"&&book.Log[^1].Act==null,$"Nur frühere Tage gekürzt: {fired} gemeldet, {book.Log.Count} Einträge");
+        for(int h=0;h<3;h++){v.F.Money-=10;Check(v.CheckRules()==0,"Tageslimit bleibt nach dem Kürzen");}
+        v=Reload(v);
+        Check(v.RuleLog.Count==RuleBook.MaxRules*3*2&&v.CheckRules()==0,"Voller Tag nach dem Laden");
+        return "voller Tag im Verlauf ohne Verlust heutiger Einträge";
+    }
+
+    // Liefervertrag (BP-066.06): Die Regel meldet die nächste Lieferung, sobald sie in höchstens so vielen Tagen fällig ist
+    // und der freie Vorrat in der Vertragsgüte nicht reicht. Ohne Vertrag, zu früh und mit genug Ware bleibt sie still.
+    // Sie meldet nur und bucht nichts: Kasse, Vorrat und Vertrag bleiben unberührt.
+    static string Deal(){
+        const string k="tomato";
+        var v=Valley.Create(263);v.F.Money=200;
+        Check(!v.AddRule("deal",-1).Ok&&!v.AddRule("deal",7).Ok&&!v.AddRule("deal",2,1,"ask").Ok&&!v.AddRule("deal",2,1,"auto",10).Ok,
+            "Ungültige Vertragsregeln");
+        Check(v.AddRule("deal",2).Ok&&Valley.RuleTitle(v.FarmRules[^1])=="Vertragsware fehlt 2 Tage vorher"&&
+            Valley.RuleTitle(new FarmRule{Trigger="deal",Limit=0})=="Vertragsware fehlt am Liefertag"&&
+            Valley.RuleTitle(new FarmRule{Trigger="deal",Limit=1})=="Vertragsware fehlt 1 Tag vorher","Vertragsregel");
+        string id=v.FarmRules[^1].Id;
+        Check(v.CheckRules()==0,"Ohne Vertrag still");
+        var q=v.DealQuote(k);
+        Check(v.SignDeal(q).Ok&&v.Deal!.Next-v.F.Day==Valley.DealLead&&v.CheckRules()==0,"Drei Tage vor der Lieferung still");
+        int Today(Valley x)=>x.RuleLog.Count(e=>e.Rule==id&&e.Day==x.F.Day);
+        var close=v.Finish();Check(close.Ok,close.Message);v=Reload(v);
+        decimal money=v.F.Money;int stock=v.DealStock(k,q.Grade),next=v.Deal!.Next;
+        v.CheckRules();
+        var hit=v.RuleLog.LastOrDefault(e=>e.Rule==id);
+        Check(v.Deal.Next-v.F.Day==2&&Today(v)==1&&hit!=null&&hit.Day==v.F.Day&&hit.Act==null&&
+            hit.Text.Contains($"{q.Units} {Valley.Content.Goods[k].Name}",StringComparison.Ordinal)&&hit.Text.Contains("in 2 Tagen fällig, im Vorrat liegen nur 0.",StringComparison.Ordinal),
+            "Meldung zwei Tage vorher: "+hit?.Text);
+        v.CheckRules();
+        Check(Today(v)==1&&v.F.Money==money&&v.DealStock(k,q.Grade)==stock&&v.Deal.Next==next&&v.Deal.Done==0,"Ein Befund je Tag, nichts gebucht");
+        v=Reload(v);
+        Check(v.FarmRules.Single(r=>r.Id==id) is {Trigger:"deal",Limit:2}&&Today(v)==1,"Nach dem Laden gleich");
+        // Genug Ware in der Vertragsgüte: Die Regel schweigt am Tag vor der Lieferung.
+        var lots=Valley.Content.Goods[k];
+        int most=Planting.For(lots,1).Yield+Valley.YieldRoom(k);
+        for(int n=q.Units;n>0;n-=most){
+            v.F.Bag[k][q.Grade]+=Math.Min(most,n);
+            v.S.Lots.Add(new(v.F.Next++,k,q.Grade,Math.Min(most,n),v.F.Day,v.F.Day+Valley.ShelfLife(k)-1));
+        }
+        close=v.Finish();Check(close.Ok,close.Message);v=Reload(v);
+        v.CheckRules();
+        Check(v.Deal!.Next-v.F.Day==1&&v.DealStock(k,q.Grade)>=q.Units&&Today(v)==0,"Mit genug Ware still");
+        return "fehlende Vertragsware zwei Tage vor der Lieferung gemeldet, ohne Buchung, mit genug Ware still";
+    }
     static Valley Night(Valley v){Check(v.Finish().Ok,"Nacht");v.FlushNotes();return Reload(v);}
     // Bis zur nächsten vollen Stunde. Danach hat jede Regel genau einmal geprüft.
     static void NextHour(Valley v){int hour=(int)(v.F.Minutes/60);for(int i=0;(int)(v.F.Minutes/60)==hour&&i<400;i++)v.Advance(1);}
