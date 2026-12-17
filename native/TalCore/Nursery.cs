@@ -26,9 +26,9 @@ public sealed partial class Valley
     public static IReadOnlyDictionary<string,PotItem> Pots=>Nursery.Value;
     internal static IEnumerable<SupplyItem> GardenGoods(){
         foreach(var card in Library.Varieties.Values){
-            var v=card.Orchard!;
+            var v=card.Orchard!;var fruit=FruitOf(card.Id);
             yield return new(card.Id,card.Name,SupplyKind.Obstbäume,2800,8900,4,1,
-                $"Apfeljungbaum · ab Tag {v.First} möglich · Lagerung {v.Keep} Tage. Im Bauplan Sorte wählen.");
+                $"{fruit.Tree[..^4]}jungbaum · ab Tag {v.First} möglich · Lagerung {v.Keep} Tage. Im Bauplan Sorte wählen.");
         }
         foreach(var (id,g) in Content.Goods.Where(k=>Content.Crop(k.Key)))
             yield return new("bulk."+id,g.Name+" · 6er",SupplyKind.Großpackungen,218,650,8,2,"Sechs Saatportionen. Beim Entladen automatisch aufgeteilt.");
@@ -42,7 +42,7 @@ public sealed partial class Valley
     public static bool Potted(string key)=>Pots.ContainsKey(key);
     public static string SeedOf(string key)=>key.StartsWith("bulk.",StringComparison.Ordinal)?key[5..]:key;
     public string ShopTerms(SupplyItem p)=>(Potted(p.Key)?Atlas.Names[p.Key].Terms:
-        p.Kind==SupplyKind.Obstbäume?"Apfelbaum Obstbaum Baumschule Apfel "+Library.Cards[p.Key].Description:
+        p.Kind==SupplyKind.Obstbäume?$"{FruitOf(p.Key).Tree} Obstbaum Baumschule {FruitOf(p.Key).Name} "+Library.Cards[p.Key].Description:
         p.Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen?Content.Goods[SeedOf(p.Key)].Latin:"")+OfferTerms(p.Key);
     bool SaplingReady(Site b)=>b.Cultivar is {} key&&InStore(key)>0;
     internal bool InDelivery(string key)=>PendingPurchase is {} o&&o.Slice(o.Delivered,o.Total()).Any(x=>x.Line.Key==key);

@@ -10,8 +10,29 @@ public sealed class FruitTree
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Frost;
     public int Stage=>Days<3?0:Days<6?1:Days<9?2:3;
 }
+// Frucht eines Obstbaums. Die Sorte in Inhalte/sort.json nennt sie im Feld fruit, ohne Angabe ist es der Apfel.
+// Name, Mehrzahl, Baum und Ernte stehen hier, damit Texte und Bücher keine Apfelwörter fest einbauen.
+public sealed record TreeFruit(string Key,string Name,string Plural,string Tree,string Harvest,string Latin,string Family,
+    decimal Base,int[] Season,bool Raw,string Note);
 public sealed partial class Valley
 {
+    // Der Apfel steht zuerst: Alte Höfe und Bäume ohne Sorte tragen Äpfel.
+    public static readonly TreeFruit[] TreeFruits=[
+        new("apple","Apfel","Äpfel","Apfelbaum","Apfelernte","Malus domestica","Rosengewächse",6,[1,2],true,"Frisch aus dem Obstgarten."),
+        new("quince","Quitte","Quitten","Quittenbaum","Quittenernte","Cydonia oblonga","Rosengewächse",7,[2],false,
+            "Duftende Herbstfrucht. Roh hart, gekocht für Gelee und Brot."),
+        new("plum","Zwetschge","Zwetschgen","Zwetschgenbaum","Zwetschgenernte","Prunus domestica","Rosengewächse",5,[1,2],true,
+            "Spätsommerfrucht für Kuchen und Mus."),
+        new("apricot","Aprikose","Aprikosen","Aprikosenbaum","Aprikosenernte","Prunus armeniaca","Rosengewächse",8,[1],true,
+            "Frühe Sommerfrucht, druckempfindlich."),
+        new("peach","Pfirsich","Pfirsiche","Pfirsichbaum","Pfirsichernte","Prunus persica","Rosengewächse",8,[1],true,
+            "Saftige Sommerfrucht, kurz haltbar."),
+        new("pomegranate","Granatapfel","Granatäpfel","Granatapfelbaum","Granatapfelernte","Punica granatum","Weiderichgewächse",12,[2],true,
+            "Wärmeliebend. Braucht einen geschützten, sonnigen Platz."),
+    ];
+    public static bool TreeFruitKey(string key)=>Array.Exists(TreeFruits,t=>t.Key==key);
+    public static TreeFruit FruitOf(string? cultivar)=>
+        Array.Find(TreeFruits,t=>t.Key==(cultivar is {} id&&Library.Varieties.TryGetValue(id,out var card)?card.Orchard!.Fruit:"apple"))!;
     // Keep 3D-only goods and prices out of desktop games, even inside the same process.
     public static Catalog Content {get;}=Data.Copy(Data.Book);
     public static BloomContent Library {get;}
@@ -21,18 +42,22 @@ public sealed partial class Valley
         // Balance for the new market without editing the original catalog on disk.
         Valley.Content.Goods["egg"].Base=7;
         Fishery.AddGoods(Content);
-        if(!Valley.Content.Goods.TryAdd("apple",new Good{Name="Apfel",Latin="Malus domestica",Family="Rosengewächse",
-            Base=6,Yield=6,Season=[1,2],Note="Frisch aus dem Obstgarten."}))
-            throw new InvalidOperationException("Apfel doppelt definiert");
+        // Neue Baumfrüchte folgen der Wochennachfrage ohne Zufallszug, damit Wetter und Saatwürfe alter Höfe gleich bleiben.
+        foreach(var t in TreeFruits)
+            if(!Valley.Content.Goods.TryAdd(t.Key,new Good{Name=t.Name,Latin=t.Latin,Family=t.Family,
+                Base=t.Base,Yield=6,Season=t.Season,Note=t.Note,WeeklyDemand=t.Key!="apple"}))
+                throw new InvalidOperationException(t.Name+" doppelt definiert");
         Atlas=PlantAtlas.Install(Content);
         Library=BloomContent.Load(Content,Atlas);
     }
-    public static bool Produce(string key)=>Fishery.IsFish(key)||key is "apple" or "egg"||Valley.Content.Crop(key)||Valley.Content.Recipe(key);
+    public static bool Produce(string key)=>Fishery.IsFish(key)||key=="egg"||TreeFruitKey(key)||Valley.Content.Crop(key)||Valley.Content.Recipe(key);
     public FruitTree? Fruit(int id)=>S.Trees.Find(t=>t.Id==id);
     public static OrchardSpec? Variety(Site b)=>b.Cultivar is {} id?Library.Varieties[id].Orchard:null;
     public static string FruitName(string? id)=>id==null?"Apfelbaum":Library.Varieties[id].Name;
+    // Bestäuben kann nur ein Baum derselben Frucht.
+    static bool SameFruit(Site b,Site donor)=>FruitOf(b.Cultivar)==FruitOf(donor.Cultivar);
     public static bool Compatible(Site b,Site donor){
-        if(b.Kind!="apple"||donor.Kind!="apple"||donor.Id==b.Id||Range(b,donor)>8)return false;
+        if(b.Kind!="apple"||donor.Kind!="apple"||donor.Id==b.Id||Range(b,donor)>8||!SameFruit(b,donor))return false;
         var a=Variety(b);var other=Variety(donor);
         if(other==null)return true;
         return other.Donor&&(a==null||b.Cultivar!=donor.Cultivar&&Math.Abs(a.Group-other.Group)<=1);
@@ -91,21 +116,20 @@ public sealed partial class Valley
         int n=Math.Min((int)S.Water.Can,4-t.Moisture);
         if(n==0)return No("Kein Wasser mehr in der Kanne.");
         S.Water.Consume(n);t.Moisture+=n;
-        return Yes($"Apfelbaum   ·   {n} l gegossen");
+        return Yes($"{FruitOf(By(id)?.Cultivar).Tree}   ·   {n} l gegossen");
     }
     Result Pick(int id){
-        var t=Fruit(id)!;
-        if(t.Fruit==0)return No("Der Baum trägt aktuell keine Äpfel.");
+        var t=Fruit(id)!;var tree=By(id)!;var fruit=FruitOf(tree.Cultivar);string k=fruit.Key;
+        if(t.Fruit==0)return No($"Der Baum trägt aktuell keine {fruit.Plural}.");
         if(t.Fruit>Capacity-Stock)return No("Für die ganze Ernte ist zu wenig Platz im Lager.");
-        int count=t.Fruit;int bag=Math.Min(count,F.Free(true));F.Bag["apple"][1]+=bag;F.House["apple"][1]+=count-bag;
-        F.Collection["apple"]=F.Collection.GetValueOrDefault("apple")+count;
-        RecordHarvest("apple",1,count);
-        F.Log.Harvest["apple"]=F.Log.Harvest.GetValueOrDefault("apple")+count;F.Log.Grades[1]+=count;
+        int count=t.Fruit;int bag=Math.Min(count,F.Free(true));F.Bag[k][1]+=bag;F.House[k][1]+=count-bag;
+        F.Collection[k]=F.Collection.GetValueOrDefault(k)+count;
+        RecordHarvest(k,1,count);
+        F.Log.Harvest[k]=F.Log.Harvest.GetValueOrDefault(k)+count;F.Log.Grades[1]+=count;
         F.Stats["harvests"]++;F.Xp+=3;
-        var tree=By(id)!;
-        S.Lots.Add(new(F.Next++,"apple",1,count,F.Day,F.Day+(Variety(tree)?.Keep??ShelfLife("apple"))-1){Cultivar=tree.Cultivar,Source=id});
+        S.Lots.Add(new(F.Next++,k,1,count,F.Day,F.Day+(Variety(tree)?.Keep??ShelfLife(k))-1){Cultivar=tree.Cultivar,Source=id});
         t.Fruit=0;t.LastPick=t.Days;t.RipeDay=0;
-        return Yes($"+{count} Äpfel   ·   aus eigenem Anbau");
+        return Yes($"+{count} {fruit.Plural}   ·   aus eigenem Anbau");
     }
     void FruitNight(){
         foreach(var t in S.Trees){
@@ -114,7 +138,7 @@ public sealed partial class Valley
         foreach(var t in S.Trees){
             if(t.Fruit>0){
                 if(F.Day+1-t.RipeDay>=7||F.Season==3){
-                    F.Log.Events.Add($"{t.Fruit} Äpfel sind vom Baum gefallen.");
+                    F.Log.Events.Add($"{t.Fruit} {FruitOf(By(t.Id)?.Cultivar).Plural} sind vom Baum gefallen.");
                     S.Fallen+=t.Fruit;t.Fruit=0;t.LastPick=t.Days;t.RipeDay=0;
                 }
             }else if(F.Season is 1 or 2){
@@ -123,7 +147,7 @@ public sealed partial class Valley
                 int full=(a?.Alone??4)+(Pair(tree)?a?.Bonus??2:0),loss=Math.Min(full-1,BlossomLoss(t));
                 t.Fruit=full-loss;t.RipeDay=F.Day+1;
                 if(loss>0&&S.Frost is {} frost)frost.Apples=Math.Min(DryLedger.Counter,frost.Apples+loss);
-                F.Log.Events.Add($"Apfelernte bereit   ·   {t.Fruit} Früchte"+(loss>0?$"   ·   {loss} weniger nach Blütenfrost":""));
+                F.Log.Events.Add($"{FruitOf(tree.Cultivar).Harvest} bereit   ·   {t.Fruit} Früchte"+(loss>0?$"   ·   {loss} weniger nach Blütenfrost":""));
             }
         }
     }

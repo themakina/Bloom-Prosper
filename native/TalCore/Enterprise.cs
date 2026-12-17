@@ -440,7 +440,7 @@ public sealed partial class Valley
         CostPool pool;
         if(reaped!=null&&(bed==null||bed.Crop==""||bed.Crop==reaped.K))pool=LotCost(reaped);
         else if(CentreAlive(site))
-            pool=CostCentre(site,bed is {Crop:not ""}?bed.Crop:S.Flocks.Any(f=>f.Id==site)?"egg":S.Trees.Any(t=>t.Id==site)?"apple":"");
+            pool=CostCentre(site,bed is {Crop:not ""}?bed.Crop:S.Flocks.Any(f=>f.Id==site)?"egg":S.Trees.Any(t=>t.Id==site)?FruitOf(By(site)?.Cultivar).Key:"");
         else return;
         Tally(pool.Parts,LabourPart,amount);
         CostToday().Labour+=amount;
