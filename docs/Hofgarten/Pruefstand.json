@@ -246,12 +246,20 @@
           "results": "11835a0971e2bb726b0d9671c4b964f461909335c3e0843d4db74b46b75ef36c"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "37d59de28b2bc8b96b10ecad1726f49cc806125da65608cd01e1ebb60c9600a5",
+      "results": "6d403d89cb3ea0f945aa009155d51cde48dae9d9a1ec0e9788f96a43e6edbac6",
+      "supplement": [
+        "Bedienfeinschliff-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "37d59de28b2bc8b96b10ecad1726f49cc806125da65608cd01e1ebb60c9600a5",
-  "results": "6d403d89cb3ea0f945aa009155d51cde48dae9d9a1ec0e9788f96a43e6edbac6",
+  "code": "0d867ab0271cf025b92b039f77d6222774cd7590c9c53f9b4dd2851391ca7aaa",
+  "results": "2c452740147a7fd6f482e8f6e191440f74c7f79d20c503f9a157d3d4d2086e6b",
   "supplement": [
-    "Bedienfeinschliff-Linux.txt"
+    "Logikszenarien-Linux.txt"
   ]
 }
