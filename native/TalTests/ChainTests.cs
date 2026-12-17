@@ -50,13 +50,13 @@ public static class ChainTests
         var saved=ValleyStore.Encode(v);
         Check(v.S.Dry==null&&v.DryRule==1&&v.DryStage==0&&v.WellAtDawn==72&&v.RegionalShortage==0,"Ausgangslage");
         var chain=v.DroughtChain();
-        Check(v.Chains().Count==2&&v.Chains()[0].Key=="drought"&&chain.Links.Count==12&&chain.Stage==0&&chain.Links.All(l=>l.Level==0&&l.Title!=""&&l.Value!=""&&l.Figure!=""&&l.Cause!=""&&l.Advice!=""&&l.Action!=""),"Ruhige Kette");
+        Check(v.Chains().Count==3&&v.Chains()[0].Key=="drought"&&v.Chains()[2].Key=="frost"&&chain.Links.Count==12&&chain.Stage==0&&chain.Links.All(l=>l.Level==0&&l.Title!=""&&l.Value!=""&&l.Figure!=""&&l.Cause!=""&&l.Advice!=""&&l.Action!=""),"Ruhige Kette");
         Check(string.Join(",",chain.Links.Select(l=>l.Key))=="weather,store,evaporation,cost,stress,grade,yield,supply,price,mood,profit,relations","Reihenfolge der Glieder");
         Check(!v.WaterOffer(5).Ok&&!v.OrderWater(5).Ok&&v.DryHeadline()==""&&v.Scarcity("lettuce")==0&&v.Trust(2)==0&&v.Mood(3)=="ausgeglichen","Vorschau ohne Trockenheit");
         // Talbote, Möglichkeiten und Wasserbilanz lesen dieselbe Kette und legen ebenfalls nichts an.
         var entry=v.Possibilities().Single(o=>o.Key=="chain");
         Check(entry is {Ready:true,Go:Destination.Chain}&&entry.Detail.Contains("Zurzeit wirkt keine Trockenheit",StringComparison.Ordinal)&&
-            Explanation.All.ContainsKey("chain")&&Glossary.Terms.Count(t=>t.Topic=="chain")==7&&v.Edition().Count()==2&&v.WaterBalance==(0,v.S.Water.Well+v.S.Water.Can),"Einstieg ohne Trockenheit");
+            Explanation.All.ContainsKey("chain")&&Glossary.Terms.Count(t=>t.Topic=="chain")==9&&v.Edition().Count()==2&&v.WaterBalance==(0,v.S.Water.Well+v.S.Water.Can),"Einstieg ohne Trockenheit");
         Check(v.S.Dry==null&&saved.SequenceEqual(ValleyStore.Encode(v)),"Nur lesen verändert den Hof");
         Check(v.SetDryRule(1).Ok&&v.S.Dry==null&&!v.SetDryRule(4).Ok&&!v.SetDryRule(-1).Ok,"Regelgrenzen");
         Check(v.SetDryRule(3).Ok&&v.DryRule==3&&Reload(v).DryRule==3&&v.SetDryRule(0).Ok&&Reload(v).DryRule==0,"Regel bleibt gespeichert");
@@ -78,8 +78,9 @@ public static class ChainTests
         const int rule=2;
         var a=Valley.Create(263);var b=Valley.Create(263);
         a.F.Money=b.F.Money=400;
-        // Die Regel Dauerregen ist auf beiden Höfen aus: Der Regen am Ende soll hier nur die Trockenheit beenden.
-        Check(a.SetDryRule(rule).Ok&&b.SetDryRule(0).Ok&&a.SetWetRule(0).Ok&&b.SetWetRule(0).Ok,"Regel");
+        // Die Regeln Dauerregen und Spätfrost sind auf beiden Höfen aus: Der Regen am Ende soll hier nur die
+        // Trockenheit beenden, und die Regel Aus nimmt dann alle Folgen zurück.
+        Check(a.SetDryRule(rule).Ok&&b.SetDryRule(0).Ok&&a.SetWetRule(0).Ok&&b.SetWetRule(0).Ok&&a.SetFrostRule(0).Ok&&b.SetFrostRule(0).Ok,"Regel");
         var cells=Beds(a,5);
         Check(Beds(b,5).SequenceEqual(cells),"Vergleichshof");
         Cell watered=cells[0],thirsty=cells[1],deep=cells[2],quick=cells[3],spare=cells[4];
@@ -288,12 +289,13 @@ public static class ChainTests
 
     sealed record YearStats(int Rule,int WetRule,uint Seed,int Days,int Spells,int Droughts,int Severe,int LowWell,int MaxGap,int Thirst,int Lost,
         int Units,decimal Revenue,decimal Water,decimal Money,int Loads,int Recovery,int Trusted,int Upset,
-        int Damp,int Rains,int Floods,int WetGap,int Rot,int Rotted,decimal Drainage,int Drained,int WetRecovery,int Harvests,int Spoiled);
+        int Damp,int Rains,int Floods,int WetGap,int Rot,int Rotted,decimal Drainage,int Drained,int WetRecovery,int Harvests,int Spoiled,
+        int FrostRule,int Frosts,int Late,int Bitten,int Frozen,int FrostGap,decimal Fleece,int Fleeced,int FrostRecovery);
 
-    // Echte Wetterfolge über mehrere Spieljahre, je Startwert mit allen vier Regelstufen. Trockenperioden und
-    // Dauerregen stehen dabei auf derselben Stufe. Der Hof ohne Regeln zieht das Wetter, alle anderen Höfe
+    // Echte Wetterfolge über mehrere Spieljahre, je Startwert mit allen vier Regelstufen. Trockenperioden,
+    // Dauerregen und Spätfrost stehen dabei auf derselben Stufe. Der Hof ohne Regeln zieht das Wetter, alle anderen Höfe
     // desselben Startwerts erleben dieselbe Folge. So stammen Unterschiede aus Regelstufe und Pflege und
-    // nicht aus dem Wetter. Zwei weitere Läufe prüfen jede Regel allein, acht einen nachlässig geführten Hof.
+    // nicht aus dem Wetter. Drei weitere Läufe prüfen jede Regel allein, acht einen nachlässig geführten Hof.
     public static void Years(int years,uint[] seeds,bool detail)
     {
         if(years is <1 or >200||seeds.Length==0)throw new ArgumentOutOfRangeException(nameof(years));
@@ -301,38 +303,46 @@ public static class ChainTests
         Dictionary<uint,List<string>> skies=[];
         foreach(uint seed in seeds){
             List<string> sky=[];
-            all.Add(Season(seed,0,0,years,detail,trace:sky));
+            all.Add(Season(seed,0,0,0,years,detail,trace:sky));
             skies[seed]=sky;
-            for(int rule=1;rule<=3;rule++)all.Add(Season(seed,rule,rule,years,detail,sky:sky));
-            for(int rule=0;rule<=3;rule++)careless.Add(Season(seed,rule,rule,years,detail,lazy:true,sky:sky));
+            for(int rule=1;rule<=3;rule++)all.Add(Season(seed,rule,rule,rule,years,detail,sky:sky));
+            for(int rule=0;rule<=3;rule++)careless.Add(Season(seed,rule,rule,rule,years,detail,lazy:true,sky:sky));
         }
         var on=all.Where(s=>s.Rule>0).ToList();
         Check(all.Where(s=>s.Rule==0).All(s=>s.LowWell==72&&s.MaxGap==0&&s.Thirst==0&&s.Lost==0&&s.Water==0&&s.Trusted==0&&s.Upset==0&&
-            s.WetGap==0&&s.Rot==0&&s.Rotted==0&&s.Drainage==0&&s.Drained==0),"Regel aus verändert den Hof");
+            s.WetGap==0&&s.Rot==0&&s.Rotted==0&&s.Drainage==0&&s.Drained==0&&s.FrostGap==0&&s.Bitten==0&&s.Frozen==0&&s.Fleece==0&&s.Fleeced==0),"Regel aus verändert den Hof");
         Check(all.Where(s=>s.Rule==1).All(s=>s.Upset==0)&&all.Where(s=>s.Rule==2).All(s=>s.Upset<=5),"Verstimmung außerhalb der Regelstufe");
         Check(all.Sum(s=>s.Droughts)>0&&on.Any(s=>s.LowWell<72)&&on.Any(s=>s.MaxGap>0),"Keine Trockenperiode im Prüfzeitraum");
         Check(all.Sum(s=>s.Rains)>0&&on.Any(s=>s.WetGap>0)&&on.Any(s=>s.Rot>0)&&on.Any(s=>s.Drained>0),"Kein Dauerregen im Prüfzeitraum");
+        Check(all.Sum(s=>s.Late)>0&&on.Any(s=>s.FrostGap>0)&&on.Any(s=>s.Fleeced>0),"Kein Spätfrost im Prüfzeitraum");
+        Check(all.Concat(careless).GroupBy(s=>s.Seed).All(g=>g.Select(s=>(s.Frosts,s.Late)).Distinct().Count()==1),"Frostnächte hängen von Regel oder Pflege ab");
         Check(all.All(s=>s.Droughts*5<=s.Days&&s.Rains*4<=s.Days&&s.Units>0&&s.Money>=0),"Häufigkeit oder Ertrag unplausibel");
         // Jede Regel allein: Die abgeschaltete Kette hinterlässt weder Kosten noch Einbußen.
-        var dryOnly=Season(seeds[0],2,0,years,detail,sky:skies[seeds[0]]);var wetOnly=Season(seeds[0],0,2,years,detail,sky:skies[seeds[0]]);
-        // Gegenprobe zum Gegenmittel: dieselben Höfe auf Mittel, aber ohne eine einzige Drainage.
-        var bare=seeds.Select(seed=>Season(seed,2,2,years,detail,false,sky:skies[seed])).ToList();
+        var dryOnly=Season(seeds[0],2,0,0,years,detail,sky:skies[seeds[0]]);var wetOnly=Season(seeds[0],0,2,0,years,detail,sky:skies[seeds[0]]);
+        var frostOnly=Season(seeds[0],0,0,2,years,detail,sky:skies[seeds[0]]);
+        // Gegenprobe zu den Gegenmitteln: dieselben Höfe auf Mittel, aber ohne eine einzige Drainage und ohne Vlies.
+        var bare=seeds.Select(seed=>Season(seed,2,2,2,years,detail,false,sky:skies[seed])).ToList();
         var kept=all.Where(s=>s.Rule==2).ToList();
-        Check(bare.All(s=>s.Drained==0&&s.Drainage==0)&&bare.Sum(s=>s.Rot)>kept.Sum(s=>s.Rot)&&bare.Sum(s=>s.Spoiled)>=kept.Sum(s=>s.Spoiled),
+        Check(bare.All(s=>s.Drained==0&&s.Drainage==0&&s.Fleeced==0&&s.Fleece==0)&&bare.Sum(s=>s.Rot)>kept.Sum(s=>s.Rot)&&bare.Sum(s=>s.Spoiled)>=kept.Sum(s=>s.Spoiled),
             $"Drainage ohne Wirkung · {bare.Sum(s=>s.Rot)} Fäulnisnächte ohne, {kept.Sum(s=>s.Rot)} mit");
-        if(detail)foreach(uint seed in seeds)foreach(int rule in new[]{1,3})Season(seed,rule,rule,years,detail,false,sky:skies[seed]);
-        Check(dryOnly is {WetGap:0,Rot:0,Rotted:0,Drainage:0,Drained:0}&&dryOnly.Upset<=5,"Nur Trockenperioden · Spur der Nässe");
-        Check(wetOnly is {LowWell:72,Thirst:0,Lost:0,Water:0}&&wetOnly.Upset<=5&&wetOnly.MaxGap==wetOnly.WetGap,"Nur Dauerregen · Spur der Trockenheit");
+        Check(bare.Sum(s=>s.Bitten)>kept.Sum(s=>s.Bitten)&&bare.Sum(s=>s.Frozen)>=kept.Sum(s=>s.Frozen),
+            $"Vlies ohne Wirkung · {bare.Sum(s=>s.Bitten)} Beetnächte mit Frost ohne, {kept.Sum(s=>s.Bitten)} mit");
+        if(detail)foreach(uint seed in seeds)foreach(int rule in new[]{1,3})Season(seed,rule,rule,rule,years,detail,false,sky:skies[seed]);
+        Check(dryOnly is {WetGap:0,Rot:0,Rotted:0,Drainage:0,Drained:0,FrostGap:0,Bitten:0,Frozen:0,Fleece:0}&&dryOnly.Upset<=5,"Nur Trockenperioden · Spur von Nässe oder Frost");
+        Check(wetOnly is {LowWell:72,Thirst:0,Lost:0,Water:0,FrostGap:0,Bitten:0,Frozen:0,Fleece:0}&&wetOnly.Upset<=5&&wetOnly.MaxGap==wetOnly.WetGap,"Nur Dauerregen · Spur von Trockenheit oder Frost");
+        Check(frostOnly is {LowWell:72,Thirst:0,Lost:0,Water:0,WetGap:0,Rot:0,Rotted:0,Drainage:0,Drained:0}&&frostOnly.Upset<=5&&frostOnly.MaxGap==frostOnly.FrostGap&&
+            frostOnly.Late==kept[0].Late,"Nur Spätfrost · Spur von Trockenheit oder Nässe");
         // Pflege zahlt sich aus. Bei gleichem Wetter hat der nachlässige Hof mehr Stressnächte und nicht weniger
         // Fäulnisnächte. Mit jeder Regelstufe schließt er schlechter ab als ohne Regeln, und sein Verlust ist
         // anteilig größer als der des gepflegten Hofs.
         decimal Purse(List<YearStats> rows,int rule)=>rows.Where(s=>s.Rule==rule).Sum(s=>s.Money);
-        Check(careless.Count==all.Count&&careless.All(s=>s.Water==0&&s.Drained==0&&s.Drainage==0)&&
-            careless.Where(s=>s.Rule==0).All(s=>s.Thirst==0&&s.Lost==0&&s.Rot==0&&s.Rotted==0)&&Purse(careless,0)<Purse(all,0),"Nachlässiger Hof ohne Regeln");
+        Check(careless.Count==all.Count&&careless.All(s=>s.Water==0&&s.Drained==0&&s.Drainage==0&&s.Fleeced==0)&&
+            careless.Where(s=>s.Rule==0).All(s=>s.Thirst==0&&s.Lost==0&&s.Rot==0&&s.Rotted==0&&s.Bitten==0)&&Purse(careless,0)<Purse(all,0),"Nachlässiger Hof ohne Regeln");
         for(int rule=1;rule<=3;rule++){
             var tended=all.Where(s=>s.Rule==rule).ToList();var idle=careless.Where(s=>s.Rule==rule).ToList();
-            Check(idle.Sum(s=>s.Thirst)>tended.Sum(s=>s.Thirst)&&idle.Sum(s=>s.Rot)>=tended.Sum(s=>s.Rot),
-                $"Stufe {rule} · Nachlässigkeit ohne Folgen · {idle.Sum(s=>s.Thirst)}/{tended.Sum(s=>s.Thirst)} Stressnächte, {idle.Sum(s=>s.Rot)}/{tended.Sum(s=>s.Rot)} Fäulnisnächte");
+            Check(idle.Sum(s=>s.Thirst)>tended.Sum(s=>s.Thirst)&&idle.Sum(s=>s.Rot)>=tended.Sum(s=>s.Rot)&&idle.Sum(s=>s.Bitten)>=tended.Sum(s=>s.Bitten),
+                $"Stufe {rule} · Nachlässigkeit ohne Folgen · {idle.Sum(s=>s.Thirst)}/{tended.Sum(s=>s.Thirst)} Stressnächte, {idle.Sum(s=>s.Rot)}/{tended.Sum(s=>s.Rot)} Fäulnisnächte, "+
+                $"{idle.Sum(s=>s.Bitten)}/{tended.Sum(s=>s.Bitten)} Frostnächte am Beet");
             Check(Purse(careless,rule)<Purse(careless,0),$"Stufe {rule} · Der nachlässige Hof verliert nichts · {Purse(careless,rule)} statt {Purse(careless,0)}");
             Check((Purse(careless,0)-Purse(careless,rule))*Purse(all,0)>(Purse(all,0)-Purse(all,rule))*Purse(careless,0),
                 $"Stufe {rule} · Der gepflegte Hof verliert anteilig mehr als der nachlässige");
@@ -341,7 +351,8 @@ public static class ChainTests
         string Share(List<YearStats> rows,int rule)=>((Purse(rows,rule)-Purse(rows,0))*100/Purse(rows,0)).ToString("+0.0;−0.0",System.Globalization.CultureInfo.InvariantCulture);
         string Care(List<YearStats> rows)=>$"Kasse {string.Join(" / ",Enumerable.Range(0,4).Select(r=>Money(Purse(rows,r))))} € · gegenüber Aus {string.Join(" / ",Enumerable.Range(1,3).Select(r=>Share(rows,r)))} % · "+
             $"Stressnächte {string.Join(" / ",Enumerable.Range(1,3).Select(r=>rows.Where(s=>s.Rule==r).Sum(s=>s.Thirst)))} · Fäulnisnächte {string.Join(" / ",Enumerable.Range(1,3).Select(r=>rows.Where(s=>s.Rule==r).Sum(s=>s.Rot)))} · "+
-            $"Stück Einbuße {string.Join(" / ",Enumerable.Range(1,3).Select(r=>rows.Where(s=>s.Rule==r).Sum(s=>s.Lost+s.Rotted)))}";
+            $"Frostnächte am Beet {string.Join(" / ",Enumerable.Range(1,3).Select(r=>rows.Where(s=>s.Rule==r).Sum(s=>s.Bitten)))} · "+
+            $"Stück Einbuße {string.Join(" / ",Enumerable.Range(1,3).Select(r=>rows.Where(s=>s.Rule==r).Sum(s=>s.Lost+s.Rotted+s.Frozen)))}";
         string Line(int rule){
             var rows=all.Where(s=>s.Rule==rule).ToList();
             return $"{Valley.DryRuleNames[rule]} {rows.Sum(s=>s.Droughts)} Trockenperioden, {rows.Sum(s=>s.Severe)} Dürren, Brunnen ab {rows.Min(s=>s.LowWell)} l, Angebot bis −{rows.Max(s=>s.MaxGap)} %, "+
@@ -356,23 +367,34 @@ public static class ChainTests
         }
         Console.WriteLine($"OK WIRKUNGSKETTE JAHRE · {seeds.Length} Startwerte × 4 Regelstufen × {years} Spieljahre · {all.Sum(s=>s.Days)} Tage · {all.Sum(s=>s.Loads)} Speicherproben · "+
             $"Erholung nach höchstens {all.Max(s=>s.Recovery)} Tagen · "+string.Join(" · ",Enumerable.Range(0,4).Select(Line)));
-        Console.WriteLine($"OK DAUERREGEN JAHRE · dieselben {all.Count} Höfe mit beiden Wetterregeln auf gleicher Stufe · Nässe und Trockenphase an keinem der {all.Sum(s=>s.Days)} Tage zugleich · "+
+        string Frost(int rule){
+            var rows=all.Where(s=>s.Rule==rule).ToList();
+            return $"{Valley.DryRuleNames[rule]} {rows.Sum(s=>s.Bitten)} Frostnächte am Beet, {rows.Sum(s=>s.Frozen)} Stück erfroren, frostempfindliche Ware bis −{rows.Max(s=>s.FrostGap)} %, "+
+                $"Vlies auf {rows.Sum(s=>s.Fleeced)} Beeten für {Money(rows.Sum(s=>s.Fleece))} €";
+        }
+        Console.WriteLine($"OK DAUERREGEN JAHRE · dieselben {all.Count} Höfe mit allen drei Wetterregeln auf gleicher Stufe · Nässe und Trockenphase an keinem der {all.Sum(s=>s.Days)} Tage zugleich · "+
             $"Erholung nach höchstens {all.Max(s=>s.WetRecovery)} Tagen · "+string.Join(" · ",Enumerable.Range(0,4).Select(Wet))+
             $" · Mittel ohne Drainage {bare.Sum(s=>s.Rot)} Fäulnisnächte und {bare.Sum(s=>s.Spoiled)} geminderte Ernten"+
             $" · Einzelläufe über {dryOnly.Days+wetOnly.Days} Tage: nur Trockenperioden ohne Fäulnis und Drainage, nur Dauerregen mit vollem Brunnen und ohne Trockenstress");
+        var seasons=all.Where(s=>s.Rule==0).ToList();
+        Console.WriteLine($"OK SPÄTFROST JAHRE · dieselben {all.Count} Höfe · {seasons.Sum(s=>s.Frosts)} Frostnächte am Hof, davon {seasons.Sum(s=>s.Late)} Spätfrost, auf jeder Regelstufe gleich · "+
+            $"Erholung nach höchstens {all.Max(s=>s.FrostRecovery)} Tagen · "+string.Join(" · ",Enumerable.Range(0,4).Select(Frost))+
+            $" · Mittel ohne Vlies {bare.Sum(s=>s.Bitten)} Frostnächte am Beet und {bare.Sum(s=>s.Frozen)} Stück erfroren · "+
+            $"Einzellauf über {frostOnly.Days} Tage: nur Spätfrost mit vollem Brunnen, ohne Trockenstress und Fäulnis");
         Console.WriteLine($"OK WETTERKETTEN PFLEGE · je Startwert dieselbe Wetterfolge für alle {all.Count+careless.Count} Höfe · Stufen Aus / Leicht / Mittel / Stark · "+
-            $"täglich gepflegt mit Wasserlieferung und Drainage: {Care(all)} · "+
-            $"nachlässig (gießt jeden zweiten Tag, erntet jeden dritten, ohne Wasserlieferung und Drainage): {Care(careless)}");
+            $"täglich gepflegt mit Wasserlieferung, Drainage und Vlies: {Care(all)} · "+
+            $"nachlässig (gießt jeden zweiten Tag, erntet jeden dritten, ohne Wasserlieferung, Drainage und Vlies): {Care(careless)}");
     }
 
     // sky gibt das Wetter je Tag vor, trace schreibt es mit. So erleben mehrere Höfe dieselbe Wetterfolge,
     // obwohl ihre Verkäufe die Zufallsfolge des Spiels unterschiedlich weit bewegen. Der nachlässige Hof
-    // gießt nur jeden zweiten Tag, erntet nur jeden dritten, kauft kein Wasser und legt keine Drainage.
-    static YearStats Season(uint seed,int rule,int wetRule,int years,bool detail,bool drains=true,bool lazy=false,
+    // gießt nur jeden zweiten Tag, erntet nur jeden dritten, kauft kein Wasser und legt weder Drainage noch Vlies.
+    // Ohne cover legt auch der gepflegte Hof keine Drainage und kein Vlies.
+    static YearStats Season(uint seed,int rule,int wetRule,int frostRule,int years,bool detail,bool cover=true,bool lazy=false,
         IReadOnlyList<string>? sky=null,List<string>? trace=null)
     {
         var v=Valley.Create(seed);
-        Check(v.SetDryRule(rule).Ok&&v.SetWetRule(wetRule).Ok,"Regel");
+        Check(v.SetDryRule(rule).Ok&&v.SetWetRule(wetRule).Ok&&v.SetFrostRule(frostRule).Ok,"Regel");
         // Die Vorhersage für morgen stammt aus der Vorgabe. Der Tagesabschluss macht sie zum Wetter.
         void Tomorrow(){
             trace?.Add(v.F.Weather);
@@ -384,10 +406,11 @@ public static class ChainTests
         var cells=Beds(v,14);
         string[] plan=["radish","lettuce","carrot","tomato","berry","lettuce","radish","carrot"];
         int[] cap=[0,18,30,45];
-        decimal spent=0,drainage=0;
+        decimal spent=0,drainage=0,fleece=0;
         int days=56*years,thirst=0,dry=0,spells=0,droughts=0,severe=0,lowWell=72,maxGap=0,loads=0,sown=0,recovery=0,open=0,trusted=0,upset=0,closed=0;
         int soak=0,wetSpell=0,wetPeak=0,damp=0,rains=0,floods=0,wetGap=0,rot=0,drained=0,wetOpen=0,wetRecovery=0,wetClosed=0,harvests=0,spoiled=0;
-        void Assert(bool ok,string what){Check(ok,$"Seed {seed} · Regeln {rule}/{wetRule} · Tag {v.F.Day} · {what}");}
+        int frosts=0,late=0,bitten=0,frozen=0,frostGap=0,fleeced=0,frostOpen=0,frostRecovery=0;
+        void Assert(bool ok,string what){Check(ok,$"Seed {seed} · Regeln {rule}/{wetRule}/{frostRule} · Tag {v.F.Day} · {what}");}
         List<(int Start,int Days)> record=[];
         List<(int Start,int Days,int Peak)> wetRecord=[];
         while(v.F.Day<=days){
@@ -398,6 +421,7 @@ public static class ChainTests
                     // Eine Ernte mit Fäulnisnächten über der Schwelle verliert Güte oder Stück.
                     harvests++;
                     if(v.WetToll(bed)!=(0,0))spoiled++;
+                    frozen+=v.FrostLoss(bed);
                     Work(v,v.Order("harvest",c));
                 }
                 if(bed.Crop==""){
@@ -418,10 +442,16 @@ public static class ChainTests
             }
             // Drainage: Steht das gefährdetste Beet jetzt im Wasser, bekommt es eine Drainage. Höchstens eine am Tag,
             // und nur mit einer Reserve für Saat und Wasser in der Kasse.
-            if(drains&&!lazy&&v.WetStage>0&&v.DrainOffer(1) is {Ok:true} drain&&v.F.Find(drain.Sites[0]) is {} soggy&&v.WetStage>v.DrainageOf(soggy)&&v.F.Money>=drain.Cost+20){
+            if(cover&&!lazy&&v.WetStage>0&&v.DrainOffer(1) is {Ok:true} drain&&v.F.Find(drain.Sites[0]) is {} soggy&&v.WetStage>v.DrainageOf(soggy)&&v.F.Money>=drain.Cost+20){
                 int tolerance=v.DrainageOf(soggy);
                 Assert(v.ConfirmDrainage(drain).Ok&&v.Drained(soggy.Id)&&v.DrainageOf(soggy)==Math.Min(3,tolerance+2)&&!v.ConfirmDrainage(drain).Ok,"Drainage");
                 spent+=drain.Cost;drainage+=drain.Cost;drained++;
+            }
+            // Vlies: Droht heute Nacht Frost an bepflanzten Beeten, deckt der Hof so viele Beete ab, die gefährdetsten
+            // zuerst. Auch hier nur mit einer Reserve in der Kasse.
+            if(cover&&!lazy&&v.F.Tiles.Count(v.FrostThreat) is >0 and int threatened&&v.FleeceOffer(threatened) is {Ok:true} quote&&v.F.Money>=quote.Cost+20){
+                Assert(v.ConfirmFleece(quote).Ok&&quote.Sites.All(v.Fleeced)&&!v.ConfirmFleece(quote).Ok,"Vlies");
+                spent+=quote.Cost;fleece+=quote.Cost;fleeced+=quote.Beds;
             }
             int trips=0;
             // Gleiche Ware gemeinsam zum Markt: älteste Charge zuerst, höchstens drei Wege am Tag.
@@ -431,8 +461,9 @@ public static class ChainTests
                 Work(v,v.Ship(trade));trips++;
             }
             Assert(v.F.Day==day,"Mitternacht während der Arbeit");
-            int stage=v.DryStage,wetStage=v.WetStage;
-            var before=v.F.Tiles.ToDictionary(t=>t.Id,t=>(Thirst:v.History(t)?.Thirst??0,Rot:v.History(t)?.Rot??0));
+            int stage=v.DryStage,wetStage=v.WetStage,year=v.F.Year;
+            var (cold,tonight)=v.FrostTonight;
+            var before=v.F.Tiles.ToDictionary(t=>t.Id,t=>(Thirst:v.History(t)?.Thirst??0,Rot:v.History(t)?.Rot??0,Frost:v.History(t)?.Frost??0));
             Assert(v.Finish().Ok&&v.F.Day==day+1,"Tagesabschluss");
             Tomorrow();
             int stressed=v.F.Tiles.Count(t=>(v.History(t)?.Thirst??0)>before[t.Id].Thirst);
@@ -442,6 +473,12 @@ public static class ChainTests
             Assert(rotted==0||wetStage>0&&wetRule>0,"Fäulnisnacht außerhalb einer nassen Phase");
             Assert(v.F.Tiles.All(t=>(v.History(t)?.Rot??0)<=before[t.Id].Rot||!v.Drained(t.Id)||wetStage==3),"Fäulnisnacht trotz Drainage unterhalb von Land unter");
             rot+=rotted;
+            int bit=v.F.Tiles.Count(t=>(v.History(t)?.Frost??0)>before[t.Id].Frost);
+            Assert(bit==0||tonight>0&&frostRule>0&&year>1,"Frost am Beet außerhalb einer Frostnacht oder in der Schonzeit");
+            bitten+=bit;
+            var f=v.S.Frost!;
+            if(tonight>0){frosts++;if(tonight>=2)late++;}
+            Assert(tonight==0?f.Last!=day:f.Last==day&&f.Cold==cold&&f.Level==tonight,"Frostnacht im Hauptbuch");
             // Zählung gegen das tatsächliche Wetter.
             bool wet=v.F.Weather is "rain" or "snow";
             if(wet){
@@ -464,33 +501,38 @@ public static class ChainTests
             Assert(v.DryDays==dry&&v.DryStage==now&&d.Valid(v.F.Day),"Zählung oder Hauptbuch");
             Assert(v.Soak==soak&&v.WetStage==wetNow&&v.WetDays==wetSpell&&w.Valid(v.F.Day,v.F.Next),$"Nässe {v.Soak}/{soak}, Tage {v.WetDays}/{wetSpell} oder Hauptbuch");
             Assert(now==0||wetNow==0,"Trockenphase und Nässe zugleich");
-            Assert(d.Gap<=cap[rule]&&w.Gap<=cap[wetRule]&&v.RegionalShortage==Math.Min(45,d.Gap+w.Gap)&&(wetRule>0||w.Gap==0)&&(rule>0||d.Gap==0),"Lücken je Ursache");
+            Assert(d.Gap<=cap[rule]&&w.Gap<=cap[wetRule]&&f.Gap<=cap[frostRule]&&v.RegionalShortage==Math.Min(45,d.Gap+w.Gap+f.Gap)&&
+                (wetRule>0||w.Gap==0)&&(rule>0||d.Gap==0)&&(frostRule>0||f.Gap==0)&&f.Valid(v.F.Day,v.F.Next),"Lücken je Ursache");
             Assert(v.Groundwater is >=20 and <=100&&v.WellAtDawn is >=21 and <=72&&v.S.Water.Well==v.WellAtDawn&&(rule>0||v.WellAtDawn==72),"Grenzen von Grundwasser und Brunnen");
-            Assert(Enumerable.Range(2,4).All(id=>Math.Abs(v.Trust(id))<=10&&(rule>0||wetRule>0||v.Trust(id)==0)),"Vertrauen");
-            Assert(Valley.Content.Goods.Keys.All(k=>v.Scarcity(k)<=67&&v.Game.Price(k) is >0 and <=500&&(rule>0||wetRule>0||v.Scarcity(k)==0)),"Preisgrenzen");
+            Assert(Enumerable.Range(2,4).All(id=>Math.Abs(v.Trust(id))<=10&&(rule>0||wetRule>0||frostRule>0||v.Trust(id)==0)),"Vertrauen");
+            Assert(Valley.Content.Goods.Keys.All(k=>v.Scarcity(k)<=67&&v.Game.Price(k) is >0 and <=500&&(rule>0||wetRule>0||frostRule>0||v.Scarcity(k)==0)),"Preisgrenzen");
             Assert(v.F.Tiles.All(t=>(v.History(t)?.Thirst??0)<=99&&(rule>0||(v.History(t)?.Thirst??0)==0)),"Stresstage");
             Assert(v.F.Tiles.All(t=>(v.History(t)?.Rot??0)<=99&&(wetRule>0||(v.History(t)?.Rot??0)==0)),"Fäulnisnächte");
+            Assert(v.F.Tiles.All(t=>(v.History(t)?.Frost??0)<=99&&(frostRule>0||(v.History(t)?.Frost??0)==0)),"Frostnächte am Beet");
+            Assert(v.FleecePaid==fleece&&(frostRule>0||fleeced==0)&&(v.F.Season==0||f.Covered.Count==0),"Vlies");
             Assert(v.F.Money>=0&&v.F.Money==32+v.F.Stats["revenue"]-spent,$"Kasse {v.F.Money} statt {32+v.F.Stats["revenue"]-spent}");
             Assert(v.DrainagePaid==drainage&&v.F.Tiles.Count(t=>v.Drained(t.Id))==drained&&(wetRule>0||drained==0),"Drainage");
             Assert(v.DryHistory.Select(e=>(e.Start,e.Days)).SequenceEqual(record.Take(DryLedger.Records)),"Aufgezeichnete Trockenperioden");
             Assert(v.WetHistory.Select(e=>(e.Start,e.Days,e.Peak)).SequenceEqual(wetRecord.Take(WetLedger.Records)),"Aufgezeichnete nasse Phasen");
-            lowWell=Math.Min(lowWell,v.WellAtDawn);maxGap=Math.Max(maxGap,v.RegionalShortage);wetGap=Math.Max(wetGap,w.Gap);
+            lowWell=Math.Min(lowWell,v.WellAtDawn);maxGap=Math.Max(maxGap,v.RegionalShortage);wetGap=Math.Max(wetGap,w.Gap);frostGap=Math.Max(frostGap,f.Gap);
             trusted=Math.Max(trusted,Enumerable.Range(2,4).Max(v.Trust));upset=Math.Max(upset,-Enumerable.Range(2,4).Min(v.Trust));
             // Nach dem Regen und nach der Nässe muss jede Kette von selbst vollständig zurückgehen.
             if(now==0&&v.DryAftermath){open++;recovery=Math.Max(recovery,open);}else open=0;
             if(wetNow==0&&v.WetAftermath){wetOpen++;wetRecovery=Math.Max(wetRecovery,wetOpen);}else wetOpen=0;
-            Assert(open<=40&&wetOpen<=40,"Erholung bleibt aus");
-            if(day%28==0||now>stage||wetNow>wetStage){v=Reload(v);loads++;}
+            if(v.FrostAftermath){frostOpen++;frostRecovery=Math.Max(frostRecovery,frostOpen);}else frostOpen=0;
+            Assert(open<=40&&wetOpen<=40&&frostOpen<=40,"Erholung bleibt aus");
+            if(day%28==0||now>stage||wetNow>wetStage||tonight>0){v=Reload(v);loads++;}
         }
         var s=v.S.Dry!;var soaked=v.S.Wet!;
         Assert(v.F.Year==years+1&&closed>=v.DryHistory.Count&&wetClosed>=v.WetHistory.Count,"Fortschritt");
         var stats=new YearStats(rule,wetRule,seed,days,spells,droughts,severe,lowWell,maxGap,thirst,s.Lost,(int)v.F.Stats["sold"],v.F.Stats["revenue"],
-            spent-drainage-SeedCost(v,sown,plan),v.F.Money,loads,recovery,trusted,upset,
-            damp,rains,floods,wetGap,rot,soaked.Lost,drainage,drained,wetRecovery,harvests,spoiled);
+            spent-drainage-fleece-SeedCost(v,sown,plan),v.F.Money,loads,recovery,trusted,upset,
+            damp,rains,floods,wetGap,rot,soaked.Lost,drainage,drained,wetRecovery,harvests,spoiled,
+            frostRule,frosts,late,bitten,frozen,frostGap,fleece,fleeced,frostRecovery);
         if(detail)Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(stats));
         return stats;
     }
-    // Die Saat hat feste Preise. Der Rest der Ausgaben sind Wasserlieferungen und Drainagen.
+    // Die Saat hat feste Preise. Der Rest der Ausgaben sind Wasserlieferungen, Drainagen und Vlies.
     static decimal SeedCost(Valley v,int sown,string[] plan)=>Enumerable.Range(0,sown).Sum(i=>v.Game.Cost(plan[i%plan.Length]));
 
 }

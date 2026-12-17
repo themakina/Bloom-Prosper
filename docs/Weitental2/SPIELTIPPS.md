@@ -5,7 +5,7 @@
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -191,7 +191,7 @@ Nach dem ersten Regen erholt sich das Grundwasser mit jedem weiteren Regentag, b
 
 Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** auf der Seite **Spielregeln** setzen diese Regel mit: auf Aus, Leicht und Mittel. Mit **F1** im Fenster öffnest du die passende Hilfe.
 
-**Kann ich die Ernte gegen Trockenheit versichern?** · In Entwicklung auf main. Öffne **J → Hofkasse → Versicherung** und wähle **Police abschließen**. Versichert sind Beete im Freiland, die du ab dann säst. Jede Nacht kostet die Police für jedes wachsende Beet einen kleinen Beitrag: 0,5 % des Grundpreises der geplanten Ernte bei der Stufe Leicht, 1 % bei Mittel und 1,5 % bei Stark. Fehlen bei der Ernte Stücke oder sinkt die Güte wegen trockener Nächte, erstattet die Police 70 % dieses Schadens zum Grundpreis der Ware. Jeder Schadensbeleg steht in der Hofkasse. Während trockener Tage gibt es keinen neuen Vertrag. Reicht das Geld für den Beitrag nicht, endet die Police ohne Schulden. Fäulnis durch [Staunässe](#was-tun-wenn-es-tagelang-regnet) deckt sie nicht: Trifft beides dieselbe Ernte, erstattet sie nur, was die Trockenheit darüber hinaus gekostet hat. Den übrigen Schaden trägst du selbst, Gießen bleibt also der bessere Weg.
+**Kann ich die Ernte gegen Trockenheit versichern?** · In Entwicklung auf main. Öffne **J → Hofkasse → Versicherung** und wähle **Police abschließen**. Versichert sind Beete im Freiland, die du ab dann säst, gegen Trockenschaden und gegen Fäulnis aus [Staunässe](#was-tun-wenn-es-tagelang-regnet). Jede Nacht kostet die Police für jedes wachsende Beet einen kleinen Beitrag: gegen Trockenheit 0,5 % des Grundpreises der geplanten Ernte bei der Stufe Leicht, 1 % bei Mittel und 1,5 % bei Stark. Gegen Staunässe kommt derselbe Satz nach der Stufe der Regel Dauerregen hinzu, gewichtet danach, ab wann sich im Beet Wasser staut: anderthalbfach schon ab nassen Tagen, wie oft auf Ton, einfach ab Dauerregen und halb erst bei Land unter. Eine Drainage lässt ein Beet zwei Nässestufen mehr vertragen und senkt so den Beitrag, oft auf null. Fehlen bei der Ernte Stücke oder sinkt die Güte wegen trockener Nächte oder Fäulnis, erstattet die Police 70 % dieses Schadens zum Grundpreis der Ware. Trifft beides dieselbe Ernte, zählt wie im Beet der stärkere Verlust. Jeder Schadensbeleg steht in der Hofkasse und nennt die Ursache. Während trockener oder nasser Tage gibt es keinen neuen Vertrag. Reicht das Geld für den Beitrag nicht, endet die Police ohne Schulden. [Frostschäden](#was-tun-bei-frost-im-frühling) deckt sie nicht: Trifft Frost dieselbe Ernte, erstattet sie nur, was Trockenheit und Fäulnis darüber hinaus gekostet haben. Den übrigen Schaden trägst du selbst, Gießen, Drainage und Vlies bleiben also der bessere Weg.
 
 ## Was tun, wenn es tagelang regnet?
 
@@ -227,11 +227,12 @@ So kommst du gut durch den Dauerregen:
 - **Drainage legen.** Stelle im Fenster mit **−** und **+** die Zahl der Beete ein und wähle **Prüfen**. Das Angebot beginnt beim Beet mit dem schwersten Boden. Du siehst die Beete, die Wirkung, den Preis und die Restkasse. Erst **Für … legen** bucht. Den Betrag findest du in der Hofkasse unter „Drainage“.
 - **Robuste Sorten anbauen.** In Entwicklung auf main: Eigene Linien von Erbse und Buschbohne mit hoher Widerstandskraft vertragen mehr Fäulnisnächte. Mehr dazu unter [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 - **Den Standort wählen.** Verderbliche Kulturen stehen auf Sand oder unter Glas am sichersten. Betritt nasse Beete möglichst nicht, denn Tritte verdichten den Boden.
+- **Ernte versichern.** In Entwicklung auf main: Die [Ernteversicherung](#was-tun-wenn-es-lange-nicht-regnet) erstattet auch Fäulnis aus Staunässe. Ihr Beitrag sinkt mit jeder Drainage.
 - **Knappheit nutzen.** Wer im Dauerregen gesunde Ware liefert, verkauft zu höheren Preisen.
 
 Nach dem Abtrocknen erholt sich das Angebot im Tal über einige Tage. Unten im Fenster steht danach, wie lange die letzte nasse Phase gedauert hat, wie viele Fäulnisnächte sie gebracht hat und wie dein Tagesergebnis war. Treffen Trockenstress und Fäulnis dieselbe Ernte, zählt nur die größere Einbuße.
 
-**Wie stark sollen die Folgen sein?** Wähle unten im Fenster oder unter **Karte → Vegetation → Spielregeln → Dauerregen** eine Stufe. Sie gilt sofort. Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** stellen Trockenperioden und Dauerregen gemeinsam auf Aus, Leicht und Mittel.
+**Wie stark sollen die Folgen sein?** Wähle unten im Fenster oder unter **Karte → Vegetation → Spielregeln → Dauerregen** eine Stufe. Sie gilt sofort. Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** stellen Trockenperioden, Dauerregen und Spätfrost gemeinsam auf Aus, Leicht und Mittel.
 
 | Stufe | Wirkung |
 | --- | --- |
@@ -239,6 +240,52 @@ Nach dem Abtrocknen erholt sich das Angebot im Tal über einige Tage. Unten im F
 | Leicht | Voreinstellung, auch für ältere Spielstände. Die Güte sinkt ab 2 Fäulnisnächten, ein Stück verfault ab 4. Kein Haushalt verliert Vertrauen. |
 | Mittel | Ein Stück verfault ab 3 Nächten, zwei ab 5. Haushalte, die in der Knappheit leer ausgehen, werden zurückhaltender. |
 | Stark | Schon eine Nacht im Wasser mindert die Güte. Ein Stück verfault ab 2 Nächten, zwei ab 4, drei ab 6. |
+
+## Was tun bei Frost im Frühling?
+
+**In Entwicklung auf main.** In den ersten Frühlingstagen kann es nachts frieren. Die Nacht folgt dem Tag: Unter klarem Himmel fällt sie bis zu 9 Grad unter die Tagestemperatur, unter Wolken 5 Grad, bei Regen, Nebel oder Schnee 3 Grad. Unter 0 °C spricht das Spiel von einer **Frostnacht**, ab −2 °C von **Spätfrost**, ab −5 °C von **strengem Spätfrost**. Weil die Tagestemperatur am Morgen feststeht, warnt die Hofpost schon vor der Nacht. Der Talbote nennt in seiner ersten Zeile die erwartete Temperatur und die gefährdeten Beete. Im ersten Frühling deines Hofes zählt das Spiel Frostnächte nur, ab dem zweiten Frühling haben sie Folgen.
+
+Öffne **Hofbuch → Wirkungskette** und wähle oben **Spätfrost**. Zwölf Felder zeigen, was der Frost heute bewirkt. Jedes nennt den heutigen Wert, die Ursache und einen Rat und führt an die passende Stelle im Spiel.
+
+1. **Klare Frostnacht** · Die erwartete Nacht am Hof und ihre Stufe.
+2. **Gefährdete Beete** · So viele junge Kulturen im Freiland fallen heute Nacht unter ihre Frostgrenze.
+3. **Frostschutz** · Beete unter Vlies und was es bisher gekostet hat.
+4. **Erfrorene Triebe** · Beete, die in dieser Runde Frostnächte hatten.
+5. **Erntequalität** · Schon nach der ersten Frostnacht sinkt die Güte dieser Ernte um eine Klasse.
+6. **Erntemenge** · Ab zwei Frostnächten fehlen einzelne Stück. Ein Stück bleibt immer.
+7. **Apfelblüten** · Ab Spätfrost erfrieren die Blüten blühfähiger Apfelbäume. Jeder Fruchtansatz des Jahres trägt dann weniger Äpfel.
+8. **Marktangebot** · Auch auf den anderen Höfen erfriert junge Ware.
+9. **Marktpreise** · Wärmeliebende Ware wie Tomaten und Bohnen wird am stärksten teurer, abgehärtete wie Salat am wenigsten.
+10. **Kundenzufriedenheit** · Die Haushalte fragen mehr nach. Wer nichts bekommt, wartet auf Ware.
+11. **Rentabilität** · Das Fenster vergleicht dein Tagesergebnis im Frühling mit der Woche davor.
+12. **Geschäftsbeziehungen** · Wer in der Knappheit liefert, gewinnt Vertrauen.
+
+| Kultur | erfriert am Beet ab |
+| --- | --- |
+| Wärmeliebend, zum Beispiel Tomate, Bohne, Zucchini, Kürbis, Basilikum | −1 °C |
+| Üblich, zum Beispiel Möhre, Radieschen, Mangold, Rote Bete | −2 °C |
+| Abgehärtet, zum Beispiel Kopfsalat, Spinat, Grünkohl, Erbse | −5 °C |
+
+Die Nacht am Beet folgt der Nacht am Hof. Senken, Schatten und nasser Boden machen sie dort bis zu 2 Grad kälter. Reife Ernte und Beete unter Glas erfrieren nicht. Unter **Karte → Vegetation → Pflanzenverlauf** steht, ob ein Beet heute Nacht erfriert, wie viele Frostnächte es hatte und ob Vlies darauf liegt.
+
+So kommst du gut durch den Frühling:
+
+- **Am Morgen lesen.** Die Hofpost warnt vor jeder Frostnacht. Der Hinweis öffnet die Wirkungskette.
+- **Vlies legen.** Stelle im Fenster mit **−** und **+** die Zahl der Beete ein und wähle **Prüfen**. Vlies kostet 3 € je Beet und Frühling und hält die Nacht am Beet um 4 Grad wärmer. Das Angebot beginnt bei den wärmeliebenden Kulturen und zeigt für jedes Beet die Nacht ohne und mit Vlies. Erst **Für … legen** bucht. Den Betrag findest du in der Hofkasse unter „Vlies“. Am ersten Sommermorgen ist das Vlies wieder abgenommen. Strenger Spätfrost dringt bei wärmeliebenden Kulturen auch durch Vlies.
+- **Wärmeliebendes später säen.** Tomaten, Bohnen und Zucchini kommen am besten erst ins Freiland, wenn die Nächte frostfrei bleiben, oder gleich unter Glas.
+- **Robuste Sorten anbauen.** Eigene Linien mit hoher Widerstandskraft zählen auch Frostnächte milder. Mehr dazu unter [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
+- **Knappheit nutzen.** Wer nach dem Spätfrost gesunde Ware liefert, verkauft zu höheren Preisen.
+
+Gegen Blütenfrost hilft kein Vlies. Ein zweiter Apfelbaum in der Nähe bestäubt und bringt zwei Äpfel mehr je Ansatz. Treffen Trockenstress, Fäulnis und Frost dieselbe Ernte, zählt nur die größte Einbuße.
+
+**Wie stark sollen die Folgen sein?** Wähle unten im Fenster oder unter **Karte → Vegetation → Spielregeln → Spätfrost** eine Stufe. Sie gilt sofort.
+
+| Stufe | Wirkung |
+| --- | --- |
+| Aus | Frostnächte werden gezählt, haben aber keine Folgen. Vlies wird nicht angeboten. |
+| Leicht | Voreinstellung, auch für ältere Spielstände. Die Güte sinkt ab der ersten Frostnacht, ein Stück fehlt ab der zweiten. Erfrorene Blüten kosten einen Apfel je Ansatz. Kein Haushalt verliert Vertrauen. |
+| Mittel | Zwei Stück fehlen ab drei Frostnächten. Erfrorene Blüten kosten einen Apfel je Nacht, höchstens zwei. Haushalte, die in der Knappheit leer ausgehen, werden zurückhaltender. |
+| Stark | Schon eine Frostnacht kostet ein Stück, drei Nächte kosten drei. Erfrorene Blüten kosten zwei Äpfel je Nacht, höchstens vier. |
 
 ## Obstwiese und Einkochküche
 
@@ -440,6 +487,8 @@ In einem neuen Spielstand ist der Dorfplatz gepflastert und bepflanzt. Ältere S
 **J → Dorfhandel** zeigt dir, wer an deiner Ware interessiert ist. Behalte eine frische Ernte über Mitternacht, prüfe Preis und Frist und entscheide dann zwischen direktem Verkauf und Lieferung. Mira kann eine Lieferung gegen Schichtlohn übernehmen. Bei einem neuen Hof sind Anfragen aktiv. Für einen älteren Spielstand kannst du sie im Dorfhandel einschalten. Das Angebot ist freiwillig.
 
 Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurückhalten. [Am eigenen Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
+
+**Warum kauft ein Haushalt nichts?** · In Entwicklung auf main. **Frische & Wege → Haushalte → Haushaltsbuch** zeigt Lohn, Ausgaben und Etat jedes Haushalts der letzten sieben Tage und was das Dorf heute von jeder Ware kaufen würde. [Etat und Nachfrage der Haushalte lesen](FRISCHE.md#warum-kauft-ein-haushalt-nichts)
 
 **Nach Ärger wieder ins Gespräch kommen** · Brichst du eine zugesagte Lieferung ab, sinkt das Vertrauen dieses Haushalts. Unter **Esc → Bloom Intelligence → Gespräche** siehst du den Stand und kannst einmal am Tag **Um Aussprache bitten**. Der Haushalt nimmt an, verlangt zuerst eine verlässliche Lieferung oder vertagt auf morgen. Verlangt er einen Beweis, zählt deine nächste pünktliche Übergabe doppelt. Eine Aussprache kostet weder Geld noch Ware. *(Seit 1.0.0.0.)*
 

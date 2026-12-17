@@ -90,13 +90,13 @@ public sealed partial class Valley
     public bool Drained(int site)=>S.Wet?.Drained.BinarySearch(site)>=0;
     int DryGap=>S.Dry?.Gap??0;
     int WetGap=>S.Wet?.Gap??0;
-    // Vertrauen und Stimmung der Haushalte gelten, sobald eine der beiden Wetterregeln Folgen hat.
-    bool ChainRules=>DryRule>0||WetRule>0;
+    // Vertrauen und Stimmung der Haushalte gelten, sobald eine der Wetterregeln Folgen hat.
+    bool ChainRules=>DryRule>0||WetRule>0||FrostRule>0;
     // Die Kette, deren Lage der Talbote zuerst nennt. Bei ruhiger Lage die Trockenheit.
-    public string LeadingChain=>WetHeadline() is {Length:>0} wet&&ChainHeadline()==wet?"wet":"drought";
-    public CausalChain Chain(string key)=>key=="wet"?WetChain():DroughtChain();
-    // Die Ursache der größeren Lücke bestimmt, wie tief ein leer ausgegangener Haushalt das Vertrauen senkt.
-    int Grudge=>DryLedger.GrudgeOf(DryGap>=WetGap?DryRule:WetRule);
+    public string LeadingChain=>ChainHeadline() is {Length:>0} head?(head==FrostHeadline()?"frost":head==WetHeadline()?"wet":"drought"):"drought";
+    public CausalChain Chain(string key)=>key switch{"wet"=>WetChain(),"frost"=>FrostChain(),_=>DroughtChain()};
+    // Die Ursache der größten Lücke bestimmt, wie tief ein leer ausgegangener Haushalt das Vertrauen senkt.
+    int Grudge=>DryLedger.GrudgeOf(FrostGap>DryGap&&FrostGap>WetGap?FrostRule:DryGap>=WetGap?DryRule:WetRule);
 
     // Wie bei den Trockenperioden: Eine laufende Zusage muss nach dem Laden denselben Preis ergeben.
     bool WetRuleBound=>Selling&&(S.Wet is {Shortage:>0}||S.Dry is {} trust&&trust.Trust.Any(t=>t!=0));
@@ -113,15 +113,16 @@ public sealed partial class Valley
         return Yes("Dauerregen · "+DryRuleNames[level]+(level==0?" · ohne Folgen für Hof und Markt":""));
     }
 
-    // Beide Wetterregeln in einem Schritt, damit eine Vorgabe der Spielregeln ganz oder gar nicht gilt.
-    public Result SetChainRules(int dry,int wet)
+    // Alle Wetterregeln in einem Schritt, damit eine Vorgabe der Spielregeln ganz oder gar nicht gilt.
+    public Result SetChainRules(int dry,int wet,int frost)
     {
-        if(dry is <0 or >3||wet is <0 or >3)return No("Unbekannte Regelstufe.");
-        // Erst prüfen, dann setzen: Während einer Zusage bleibt jede der beiden Regeln gesperrt.
-        if(dry!=DryRule&&DryRuleBound||wet!=WetRule&&WetRuleBound)return No(RuleBound);
+        if(dry is <0 or >3||wet is <0 or >3||frost is <0 or >3)return No("Unbekannte Regelstufe.");
+        // Erst prüfen, dann setzen: Während einer Zusage bleibt jede gebundene Regel gesperrt.
+        if(dry!=DryRule&&DryRuleBound||wet!=WetRule&&WetRuleBound||frost!=FrostRule&&FrostRuleBound)return No(RuleBound);
         SetDryRule(dry);
         SetWetRule(wet);
-        return Yes($"Trockenperioden · {DryRuleNames[dry]}   ·   Dauerregen · {DryRuleNames[wet]}");
+        SetFrostRule(frost);
+        return Yes($"Trockenperioden · {DryRuleNames[dry]}   ·   Dauerregen · {DryRuleNames[wet]}   ·   Spätfrost · {DryRuleNames[frost]}");
     }
 
     // Verderbliche Ware fehlt im Tal zuerst. Verarbeitete Ware folgt ihrer Zutat zur Hälfte.
@@ -260,16 +261,19 @@ public sealed partial class Valley
         string market=w.Gap>0?$" · verderbliche Ware im Tal {100-w.Gap} %":"";
         return head+beds+market;
     }
-    // Eine Zeile für Talbote und Einstieg. Eine laufende Trockenperiode oder ein laufender Dauerregen steht
-    // immer vorn. Darunter zählt die größere Lücke im Tal, trockene oder nasse Tage wiegen wie eine Lücke
-    // von 10 %. Eine Regel, die aus ist, zählt nur mit und steht hinten.
+    // Eine Zeile für Talbote und Einstieg. Eine laufende Trockenperiode, ein laufender Dauerregen oder Spätfrost
+    // steht immer vorn. Darunter zählt die größere Lücke im Tal, trockene oder nasse Tage und Frostnächte wiegen
+    // wie eine Lücke von 10 %. Eine Regel, die aus ist, zählt nur mit und steht hinten.
     public string ChainHeadline()
     {
-        string dry=DryHeadline(),wet=WetHeadline();
-        if(dry==""||wet=="")return dry+wet;
+        string dry=DryHeadline(),wet=WetHeadline(),frost=FrostHeadline();
         static int Weight(int rule,int stage,int gap)=>rule==0?0:stage>=2?100+stage:stage==1?Math.Max(gap,DryLedger.Scarce):Math.Max(gap,1);
         int a=Weight(DryRule,DryStage,DryGap),b=Weight(WetRule,WetStage,WetGap);
-        return b>a||b==a&&WetStage>0?wet:dry;
+        string pair=dry==""||wet==""?dry+wet:b>a||b==a&&WetStage>0?wet:dry;
+        if(frost==""||pair=="")return pair+frost;
+        // Spätfrost zählt mit der Stufe der heutigen oder einer der letzten Nächte.
+        int alert=Math.Max(FrostStage,FrostTonight.Stage),c=Weight(FrostRule,alert,FrostGap),p=pair==wet?b:a;
+        return c>p||c==p&&alert>0?frost:pair;
     }
     // Nur an dem Tag, an dem in der laufenden nassen Phase eine höhere Stufe beginnt.
     string? WetNotice()

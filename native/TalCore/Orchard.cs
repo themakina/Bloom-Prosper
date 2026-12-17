@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Bloom;
 using static Bloom.Result;
 namespace Tal;
@@ -5,6 +6,8 @@ namespace Tal;
 public sealed class FruitTree
 {
     public int Id,Days,Moisture=3,Fruit,RipeDay,LastPick;
+    // Nächte mit Blütenfrost im laufenden Jahr. Der nächste Frühling beginnt wieder ohne.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Frost;
     public int Stage=>Days<3?0:Days<6?1:Days<9?2:3;
 }
 public sealed partial class Valley
@@ -37,8 +40,9 @@ public sealed partial class Valley
     public bool Pair(Site b)=>S.Sites.Any(x=>Compatible(b,x)&&Fruit(x.Id)!.Days>=6);
     internal static bool ValidFruit(FruitTree t,Site b){
         if(!b.ValidBays)return false;
-        var a=Variety(b);int n=a?.Alone??4;
-        return (t.Fruit==n||t.Fruit==n+(a?.Bonus??2))&&t.Days>=(a?.First??9)&&t.Days-t.LastPick>=(a?.Interval??6);
+        var a=Variety(b);int n=a?.Alone??4,full=n+(a?.Bonus??2);
+        // Nach Blütenfrost trägt ein Ansatz weniger Äpfel, mindestens einen.
+        return (t.Fruit==n||t.Fruit==full||t.Frost>0&&t.Fruit>=1&&t.Fruit<full)&&t.Days>=(a?.First??9)&&t.Days-t.LastPick>=(a?.Interval??6);
     }
     public const int WoodLots=4;
 
@@ -116,8 +120,10 @@ public sealed partial class Valley
             }else if(F.Season is 1 or 2){
                 var tree=By(t.Id)!;var a=Variety(tree);
                 if(a is {Season:>0}&&a.Season!=F.Season||t.Days<(a?.First??9)||t.Days-t.LastPick<(a?.Interval??6))continue;
-                t.Fruit=(a?.Alone??4)+(Pair(tree)?a?.Bonus??2:0);t.RipeDay=F.Day+1;
-                F.Log.Events.Add($"Apfelernte bereit   ·   {t.Fruit} Früchte");
+                int full=(a?.Alone??4)+(Pair(tree)?a?.Bonus??2:0),loss=Math.Min(full-1,BlossomLoss(t));
+                t.Fruit=full-loss;t.RipeDay=F.Day+1;
+                if(loss>0&&S.Frost is {} frost)frost.Apples=Math.Min(DryLedger.Counter,frost.Apples+loss);
+                F.Log.Events.Add($"Apfelernte bereit   ·   {t.Fruit} Früchte"+(loss>0?$"   ·   {loss} weniger nach Blütenfrost":""));
             }
         }
     }
