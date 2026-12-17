@@ -57,7 +57,9 @@ LOG.update(Griffkern='Objektfenster-Linux',Griffspiel='Objektfenster-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
 EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
 # Breeding: heredity, seed lots, crossing and the breeding book in the core, seed bank and bed panel in the client.
-LOG.update(Zuchtkern='Zucht-Linux',Zuchtspiel='Zucht-Linux')
+# The log was written anew with drought hardiness and the variety trial, as a complete core and client run.
+# Zucht-Linux.txt stays as the record of the earlier code.
+LOG.update(Zuchtkern='Sortenversuch-Linux',Zuchtspiel='Sortenversuch-Linux')
 PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
 EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
 # Buttons and interaction design: roles, states, tool bar, the briefs at the trigger and the format
