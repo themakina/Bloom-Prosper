@@ -404,5 +404,32 @@ public partial class Main
         Must(Panel=="profiles"&&V.F.Day==closedOn,"Kein Weiterspielen nach der Betriebsaufgabe");
         GD.Print("OK BETRIEBSAUFGABE IM SPIEL · Schalter erst neben der Sanierung und anfangs aus, Vertrag nennt die Regel, Aufgabe an Tag ",V.Bank.Closed,", danach nur Laden oder ein neues Spiel, die Zeit steht still");
         LoadWorld(Valley.Create(263));Open("");yield return 0;
+
+        // Verschleiß und Wartung: the rule is switched on in the cold room, the cell shows its wear and the price of the
+        // next service. A fresh cell needs none, a worn one is serviced, a failed one repaired, each booked once.
+        phase="Betrieb Wartung";
+        V.F.Money=500;
+        Must(V.Build("shed",new(4,3)).Ok,"Schuppen für die Kühlzelle");
+        int coldId=V.At(new(4,3))!.Id;
+        Must(V.Install(coldId).Ok,"Kühlzelle");
+        Inspect(coldId,false);yield return 0;
+        Hit("Kühltechnik");yield return 0;
+        Must(!V.UpkeepRule&&!Ui.HasAction("Wartung"),"Ohne Regel keine Wartung");
+        Ui.Widget<CheckButton>("cold.wear").ButtonPressed=true;yield return 0;yield return 0;
+        Must(V.UpkeepRule&&!Ui.HasAction("Wartung"),"Frische Zelle braucht keine Wartung");
+        Ui.AuditPremium();
+        V.S.Upkeep!.Wear[coldId]=80;yield return 0;
+        decimal beforeService=V.F.Money;
+        Hit("Wartung");yield return 0;
+        Must(V.WearOf(coldId)==0&&V.F.Money==beforeService-2.63m&&V.F.Log.Expense.GetValueOrDefault("Instandhaltung")==2.63m,"Wartung bucht einmal");
+        V.S.Upkeep.Wear[coldId]=Valley.WearFail;yield return 0;
+        Must(V.Broken(coldId)&&Ui.HasAction("Wartung"),"Ausgefallene Zelle zeigt die Reparatur");
+        Ui.AuditPremium();
+        Hit("Wartung");yield return 0;
+        Must(!V.Broken(coldId)&&V.S.Upkeep.Repairs==1&&V.S.Upkeep.Spent==13.13m,"Reparatur");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Must(V.UpkeepRule&&V.S.Upkeep!.Services==1&&V.S.Upkeep.Repairs==1,"Wartung nach Speichern und Laden");
+        GD.Print("OK WARTUNG IM SPIEL · Schalter im Kühlraum, frische Zelle ohne Wartung, Wartung 2,63 € und Reparatur 10,50 € je einmal gebucht, Regelprüfung der Bedienflächen, Speichern und Laden");
+        LoadWorld(Valley.Create(263));Open("");yield return 0;
     }
 }
