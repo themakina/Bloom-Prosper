@@ -254,12 +254,20 @@
       "supplement": [
         "Bedienfeinschliff-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "88da23eab8c3ed54a00f92e5e0936483acbce2ffc61e54e12fdce94838bb3afc",
+      "results": "bedbb23fcbe5f19b3b2cfea91607d7e3fb97a5397ae80943f8d90f8c0e9ffce1",
+      "supplement": [
+        "Stall-Aussaat-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "88da23eab8c3ed54a00f92e5e0936483acbce2ffc61e54e12fdce94838bb3afc",
-  "results": "bedbb23fcbe5f19b3b2cfea91607d7e3fb97a5397ae80943f8d90f8c0e9ffce1",
+  "code": "e43264dd11a08d95a41b08a16857ee1e5dd9d024d9b55b0eda020bf1b0406d5a",
+  "results": "69e7ae3babe8609d4f40fc71564eaabf8b781d409791b115cae4840a872f84db",
   "supplement": [
-    "Stall-Aussaat-Linux.txt"
+    "Rueckgabe-Linux.txt"
   ]
 }
