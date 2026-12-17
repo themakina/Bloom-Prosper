@@ -525,6 +525,24 @@ static class StartTests
         var care=hens.NextStep();
         Check(care is {Stage:StartStage.Coop,Tool:"coop",Title:"Im Stall fehlen Futter und Wasser"}&&care.Site==coop&&care.Detail.Contains("Stall")&&
             Reload(hens).NextStep()==care,"Stall ohne Futter und Wasser · "+care.Stage+" "+care.Title);
+        // Angestellte mit Tierpflege im Dienst versorgen den Stall von sich aus. Dann nennt ihn die Auskunft nicht.
+        // Nach dem Stopp steht wieder da, was im Stall noch fehlt.
+        var tended=Reload(hens);
+        tended.F.Items["wheat"]=4;
+        var ownCare=tended.NextStep();
+        Check(ownCare is {Stage:StartStage.Coop,Title:"Im Stall fehlen Futter und Wasser"},"Stall mit Futter ohne Personal · "+ownCare.Stage+" "+ownCare.Title);
+        Accept(tended.Engage("kalle",Contract.Aushilfe));
+        Accept(tended.BookShift("kalle",tended.F.Day,300,240));
+        var kalle=tended.Employee("kalle")!;
+        for(int i=0;i<40000&&!kalle.OnDuty;i++)tended.Advance(.05);
+        var staffCare=tended.NextStep();
+        Check(kalle.OnDuty&&kalle.Auto&&tended.Player.Jobs.Count==0&&staffCare.Stage is not (StartStage.Coop or StartStage.Eggs or StartStage.Fodder),
+            "Stall in der Hand des Angestellten · "+staffCare.Stage+" "+staffCare.Title);
+        Accept(tended.StopStaff("kalle"));
+        var afterStop=tended.NextStep();
+        var roost=tended.S.Flocks[0];
+        Check(!kalle.Auto&&(roost.Feed<roost.Need||roost.Water<roost.Need?afterStop.Stage==StartStage.Coop:afterStop.Stage!=StartStage.Coop),
+            $"Stall nach dem Stopp · {afterStop.Stage} {afterStop.Title} · Futter {roost.Feed}/{roost.Need}, Wasser {roost.Water}/{roost.Need}");
         // Ohne Wasser, Futter und Geld lässt sich nichts auffüllen. Dann hält der Stall die Auskunft nicht auf.
         var stuck=Reload(hens);
         stuck.S.Water.Can=0;stuck.S.Water.Well=0;stuck.F.Money=0;

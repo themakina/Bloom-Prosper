@@ -21,6 +21,9 @@ public sealed partial class Valley
         return served;
     }
     bool Tending(Flock f)=>Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Id==f.Id&&j.Tool.StartsWith("hen_"));
+    // Stallarbeit, für die jemand eingeteilt ist oder die Angestellte im Dienst von sich aus übernehmen, bleibt bei ihnen.
+    bool CoopLeft(Flock f,string tool)=>AssignedWorker(f.Id)==null&&
+        !(S.Staff!=null&&By(f.Id) is {} site&&TaskOpen(tool,site)&&Wanted(tool,site)&&Crew.Any(w=>Takes(w,tool)));
     // Apfelbäume: Reife Äpfel fallen nach der siebten Nacht, ein trockener Baum wächst nicht weiter.
     // Vorgemerktes und was Angestellte im Dienst übernehmen, nennt die Auskunft nicht.
     bool TreeLeft(FruitTree t,string tool)=>By(t.Id) is {Owner:0} site&&!Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Id==t.Id&&j.Tool==tool)&&
@@ -90,13 +93,15 @@ public sealed partial class Valley
         int wheat=F.Items.GetValueOrDefault("wheat"),fodder=0;
         StartStep? coop=null;
         foreach(var f in S.Flocks.Where(f=>(f.Feed<f.Need||f.Water<f.Need)&&!Tending(f))){
-            int feed=f.Need-f.Feed,drink=f.Need-f.Water;
+            // Die Kanne gibt es einmal: Hält sie jemand vom Personal, wartet die Tränke.
+            int feed=CoopLeft(f,"hen_feed")?f.Need-f.Feed:0,drink=CoopLeft(f,"hen_water")&&CanHolder==null?f.Need-f.Water:0;
             if(feed>0&&wheat>=feed||drink>0&&S.Water.Can+S.Water.Well>=drink)coop??=new(StartStage.Coop,"coop",
                 feed>0&&drink>0?"Im Stall fehlen Futter und Wasser":feed>0?"Im Stall fehlt Futter":"Im Stall fehlt Wasser",
                 "Nur versorgte Hennen legen Eier. Öffne den Stall und fülle auf, was fehlt.",f.Id);
-            fodder+=Math.Max(0,feed);
+            // Futter kauft nur der Hof selbst, auch wenn Angestellte füttern.
+            fodder+=Math.Max(0,f.Need-f.Feed);
         }
-        if(coop==null&&S.Flocks.FirstOrDefault(f=>f.Eggs.Count>0&&f.Eggs.Count<=Capacity-Stock&&!Tending(f)) is {} nest)
+        if(coop==null&&S.Flocks.FirstOrDefault(f=>f.Eggs.Count>0&&f.Eggs.Count<=Capacity-Stock&&!Tending(f)&&CoopLeft(f,"hen_collect")) is {} nest)
             coop=new(StartStage.Eggs,"coop",nest.Eggs.Count==1?"Im Nest liegt ein Ei":$"Im Nest liegen {nest.Eggs.Count} Eier",
                 "Öffne den Stall und wähle „Eier sammeln“. Im Lager kannst du sie verkaufen, im Nest verderben sie nach einigen Tagen.",nest.Id);
         if(coop!=null){
