@@ -102,7 +102,7 @@ EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')
 LOG.update(Lagekern='Erntereife-Linux',Lagespiel='Erntereife-Linux')
 PROBE_TYPES.update(Lagekern='Kern',Lagespiel='Spiel')
 EVIDENCE.update(Lagekern='Betriebsübersicht im Linux-Kern',Lagespiel='Linux-Client ohne Bildausgabe')
-LOG.update(Regelkern='Regelvertretung-Linux',Regelspiel='Regelvertretung-Linux')
+LOG.update(Regelkern='Vertragsregel-Linux',Regelspiel='Vertragsregel-Linux')
 # More crops from the plant catalogue: the complete core and client runs share their own Linux log.
 LOG.update(Kulturkern='Kulturvielfalt-Linux',Kulturspiel='Kulturvielfalt-Linux')
 PROBE_TYPES.update(Kulturkern='Kern',Kulturspiel='Spiel')
