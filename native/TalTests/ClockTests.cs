@@ -98,5 +98,56 @@ static class ClockTests
         loss.F.Minutes=1439;loss.Advance(Sec(1));loss=Reload(loss);
         Check(!loss.Selling&&loss.Stock==0&&loss.S.Spoiled==1&&loss.F.Money==32,"Unterwegs verdorben, kein Erlös");
         Console.WriteLine("OK Mitternacht · Wachstum, Wetter, laufende Gartenarbeit, Selbstverkauf, Mira, Preisbindung und Verderb");
+        DayLength();
+    }
+    // BP-004 · Longer days. A simulated second at 1x is Valley.ClockRate game minutes. The client sleeps at 300 and
+    // rests at 8 game minutes per real second (Tal/Main.cs Simulate). The same first sale at 1x, 2x and 4x, frame by
+    // frame like the client: game time and real time counted separately, identical result, one save over night.
+    readonly record struct FirstSale(int Day,double Minute,decimal Money,double Awake,double Real,double Game);
+    static FirstSale FirstSaleAt(int speed){
+        var v=Valley.Create(263);
+        var bed=new Cell(0,0);
+        double real=0,awake=0,begin=v.F.Minutes;const double frame=1/60.0;
+        void Frames(Func<bool> busy){
+            for(int i=0;i<400000&&busy();i++){
+                double pace=v.Sleeping?300/Valley.ClockRate:v.Resting?8/Valley.ClockRate:speed;
+                if(!v.Resting)awake+=frame*speed;
+                v.Advance(frame*pace);real+=frame;
+            }
+            Check(!busy(),"Tageslänge · Ablauf hängt bei "+speed+"×");
+        }
+        void Act(Result r){Do(r);Frames(()=>v.Busy);}
+        Act(v.Order("hoe",bed));Act(v.Order("sow",bed,"radish"));Act(v.Order("water",bed));
+        for(int night=0;night<6&&!v.F.Tiles.Single().Ready;night++){
+            Do(v.StartRest(v.F.Day+1,420));
+            Frames(()=>v.Resting);
+            if(night==0)v=Reload(v);
+            if(!v.F.Tiles.Single().Ready&&v.Order("water",bed) is {Ok:true})Frames(()=>v.Busy);
+        }
+        Act(v.Order("harvest",bed));
+        var lot=v.S.Lots.Single();
+        decimal before=v.F.Money;
+        Do(v.Ship(v.Offer(v.Market.Id,lot.K,lot.Q,lot.N)!));
+        Frames(()=>v.Selling);
+        Check(v.F.Money>before&&v.Stock==0,"Tageslänge · erster Verkauf bezahlt bei "+speed+"×");
+        return new(v.F.Day,v.F.Minutes,v.F.Money,awake,real,(v.F.Day-1)*1440+v.F.Minutes-begin);
+    }
+    static void DayLength(){
+        Check(Valley.ClockRate==1,"Eine Spielminute je Sekunde bei 1×");
+        var v=Valley.Create(263);
+        v.F.Minutes=420;double played=v.F.Played;
+        while(v.F.Day==1)v.Advance(.05);
+        double day=v.F.Played-played;
+        Check(Math.Abs(day-1020/Valley.ClockRate)<.06,$"Wacher Tag von 07:00 bis Mitternacht dauert {day:0.0} s");
+        var runs=new[]{1,2,4}.Select(FirstSaleAt).ToArray();
+        var one=runs[0];
+        Check(runs.All(r=>r.Day==one.Day&&r.Money==one.Money&&Math.Abs(r.Minute-one.Minute)<2&&Math.Abs(r.Awake-one.Awake)<2),
+            "Tageslänge · gleicher erster Verkauf bei 1×, 2× und 4×: "+string.Join(" / ",runs.Select(r=>$"Tag {r.Day} {At(r.Minute)} {Euro.Show(r.Money)} {r.Awake:0} s")));
+        Check(runs[1].Real<one.Real&&runs[2].Real<runs[1].Real,"Tageslänge · höheres Tempo braucht weniger echte Zeit");
+        static string At(double minute)=>Valley.Clock((int)minute);
+        static string Span(double seconds){int whole=(int)Math.Round(seconds);return $"{whole/60}:{whole%60:00} min";}
+        Console.WriteLine($"OK TAGESLÄNGE · {Valley.ClockRate:0.##} Spielminute je Sekunde bei 1× · wacher Tag 07:00 bis Mitternacht {Span(day)} · "+
+            $"erster Verkauf an Tag {one.Day} um {At(one.Minute)} Uhr nach {one.Game:0} Spielminuten und {one.Awake:0} s Arbeit und Weg · "+
+            $"echte Zeit {Span(one.Real)} bei 1×, {Span(runs[1].Real)} bei 2×, {Span(runs[2].Real)} bei 4× · gleiche Ernte und Kasse {Euro.Show(one.Money)} bei allen Tempi · Laden über Nacht");
     }
 }
