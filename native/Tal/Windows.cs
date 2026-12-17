@@ -35,7 +35,7 @@ public partial class Hud
         T($"Saatgut   {shopSeedPage+1} / {(Main.CropsList.Length+SeedRows-1)/SeedRows}",294,232,140,19,Ink,true,true);
         Button(440,214,76,36,"›",()=>shopSeedPage++,
             blocked:((shopSeedPage+1)*SeedRows<Main.CropsList.Length)?null:"Es gibt keine weiteren Einträge.",size:21,control:"Sortiment weiter");
-        Button(547,141,185,41,V.PendingPurchase==null?"Fachmarkt":"Abholung",()=>OpenStore(),false,control:"Fachmarkt");
+        Button(547,141,185,41,V.PendingPurchase==null?"Fachmarkt":V.Returning?"Rückgabe":"Abholung",()=>OpenStore(),false,control:"Fachmarkt");
         Button(746,141,142,41,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref));
         Button(896,141,109,41,"Hofatlas",()=>OpenCatalog("sort.discovery"),false);
         int i=0;

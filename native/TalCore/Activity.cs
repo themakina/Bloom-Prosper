@@ -74,7 +74,7 @@ public sealed partial class Valley
     };
     public static string Label(string tool)=>tool switch{
         "mount"=>"Montieren","unbolt"=>"Demontieren",
-        "switch_site"=>"Anschluss bedienen","collect_goods"=>"Einkauf verladen","receive_goods"=>"Einkauf entladen",
+        "switch_site"=>"Anschluss bedienen","collect_goods"=>"Ware verladen","receive_goods"=>"Ware entladen",
         "draw_well"=>"Brunnen dosieren","draw_tank"=>"Regenwasser holen","purify"=>"Wasser aufbereiten",
         "water_sample"=>"Wasser prüfen","empty_can"=>"Kanne leeren",
         "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",

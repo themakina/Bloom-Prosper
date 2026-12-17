@@ -417,6 +417,45 @@ public partial class Main
                 !Ui.HasAction("Vorbestellung bezahlen"),"gestrichen ohne Kosten");
             GD.Print($"OK VORBESTELLUNG 3D · 30 × {peaName} über die Regalmenge hinaus im Katalog bestellt, Lieferplan über Mitternacht, Lieferwagen und Meldung am Morgen, {Euro.Show(price)} an der Ausgabe bezahlt und abgeholt · 8 × {shrubName} vorbestellt und kostenlos gestrichen");
         }
+        phase="Rückgabe an der Ausgabe";
+        {
+            // Ten portions of pea seed are bought and brought home. Four go back the same day at the dispatch counter.
+            var farm=Valley.Create(263);farm.F.Money=500;farm.S.Barrow=true;
+            LoadWorld(farm);Open("");ObserveHof();yield return 0;
+            string peaName=Valley.RangeGoods["pea"].Name;
+            int day=V.F.Day,seeds=V.F.Seeds["pea"];
+            decimal tenPacks=V.ShelfPrice("pea",10),sixPacks=V.ListPrice("pea",6);
+            Must(V.Checkout(V.QuoteBasket([new("pea",10)])).Ok&&V.CollectGoods().Ok,"Einkauf für die Rückgabe");
+            Drain();yield return 0;
+            Must(V.PendingPurchase==null&&V.F.Seeds["pea"]==seeds+10&&V.F.Money==500-tenPacks,"zehn Portionen am Hof");
+            Hit("Markthalle");yield return 0;Drain();yield return 0;
+            Hit("Gang 3");yield return 0;
+            Must(Ui.HasAction("Rückgabe")&&Ui.HasAction("Nachbestellen")&&!Ui.ReturnDeskOpen,"Rückgabe am letzten Beleg");
+            Hit("Rückgabe");yield return 0;
+            Must(Ui.ReturnDeskOpen&&Ui.ReturnLines().Single()==$"{peaName} · 0 von 10 · bis Tag {day+Valley.ReturnDays}"&&!Ui.HasAction("Rückgabe starten")&&
+                Ui.HasAction("Rückgabe mehr pea")&&!Ui.HasAction("Rückgabe weniger pea")&&Ui.HasAction("Rückgabe schließen"),"Schalter ohne Auswahl");
+            Hit("Rückgabe alle pea");yield return 0;
+            Must(Ui.ReturnLines().Single()==$"{peaName} · 10 von 10 · bis Tag {day+Valley.ReturnDays}"&&!Ui.HasAction("Rückgabe mehr pea")&&Ui.HasAction("Rückgabe starten"),"alles gewählt");
+            Hit("Rückgabe alle pea");yield return 0;
+            for(int i=0;i<4;i++){Hit("Rückgabe mehr pea");yield return 0;}
+            Must(Ui.ReturnLines().Single()==$"{peaName} · 4 von 10 · bis Tag {day+Valley.ReturnDays}"&&Ui.HasAction("Rückgabe starten")&&Ui.HasAction("Rückgabe weniger pea"),"vier Portionen gewählt");
+            decimal money=V.F.Money;
+            // Started, released again before loading and ended: nothing is booked, the desk offers the same packs again.
+            Hit("Rückgabe starten");yield return 0;
+            Must(V.Returning&&V.PendingPurchase is {Leg:CargoLeg.Back,Carrier:0,OnBoard:0} planned&&planned.Total()==4&&V.F.Money==money&&!Ui.ReturnDeskOpen&&
+                Ui.HasAction("Fahrten pausieren"),"Rückgabe gestartet");
+            Hit("Fahrten pausieren");yield return 0;
+            Must(V.PendingPurchase is {Carrier:-1}&&Ui.HasAction("Rückgabe beenden")&&Ui.HasAction("Ab Rampe"),"Rückgabe pausiert");
+            Hit("Rückgabe beenden");yield return 0;
+            Must(V.PendingPurchase==null&&V.F.Money==money&&V.F.Seeds["pea"]==seeds+10&&Ui.HasAction("Rückgabe"),"Rückgabe beendet, nichts gebucht");
+            Hit("Rückgabe");yield return 0;
+            for(int i=0;i<4;i++){Hit("Rückgabe mehr pea");yield return 0;}
+            Hit("Rückgabe starten");Drain();yield return 0;
+            Must(V.PendingPurchase==null&&V.F.Money==money+tenPacks-sixPacks&&V.F.Seeds["pea"]==seeds+6&&V.S.Retail!.LastSlip is {Returned:true}&&
+                V.S.Retail.Shelves["pea"] is {Sold:6,Received:6}&&V.F.Log.Income[Valley.ReturnAccount]==tenPacks-sixPacks&&
+                Ui.HasAction("Rückgabe"),"vier Portionen zurück, Mengenrabatt für sechs");
+            GD.Print($"OK RÜCKGABE 3D · 10 × {peaName} gekauft, Schalter am letzten Beleg der Ausgabe, Auswahl mit + und allem, Rückgabe gestartet, pausiert und beendet ohne Buchung, 4 Portionen vom Hauslager zum Markt gebracht · +{Euro.Show(tenPacks-sixPacks)} bei Abgabe");
+        }
         phase="Begehbarer Fachmarkt";
         LoadWorld(Valley.Create(263));Open("");yield return 0;
         var h=V.Hall;

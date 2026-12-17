@@ -130,6 +130,7 @@ public partial class Hud
     }
     (string key,string title) Advice(){
         if(V.PendingPurchase is {} p){
+            if(p.Leg==CargoLeg.Back)return ("pickup",p.OnBoard>0?$"{p.OnBoard} Stück unterwegs zum Markt · Geld bei Abgabe":$"{p.Total()-p.Delivered} Stück für die Rückgabe · Fahrt prüfen");
             if(p.OnBoard>0)return ("pickup",$"{p.OnBoard} Stück unterwegs · Verfügbarkeit nach dem Entladen");
             return ("pickup",$"{p.Total()-p.Delivered} Stück bezahlt · Abholung prüfen");
         }

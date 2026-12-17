@@ -8,6 +8,11 @@ public partial class Hud
     string useItem="";
     string rackKey="pea",compareRack="";
     bool singleJourney;
+    // BP-065.23 · The return desk at the dispatch counter: what goes back and how much of it.
+    bool returnDesk;
+    int returnPage;
+    readonly Dictionary<string,int> returnPick=[];
+    (int Rev,Cell At,Cell? Next,bool Busy,string Picks,SupplyOffer? Offer,HaulEstimate? Path)? returnDraft;
     Valley? walkSession;
     static readonly string[] hallSteps=["Wagen","Regal","Kasse","Ausgabe","Route"];
     bool Walking=>V.Player.Next!=null||V.Player.Jobs.Count>0;
@@ -17,6 +22,7 @@ public partial class Hud
         editLimit=null;singleJourney=false;splitTour=false;tourPhase=V.Cart?.NextOnly??false;
         cartTarget=V.Cart?.Yard??0;routeCache=null;markStop=null;
         guideTour=false;useItem="";
+        returnDesk=false;returnPage=0;returnPick.Clear();returnDraft=null;
     }
     void EnterHall(string key="",int yard=0){
         BeginVisit();
@@ -204,7 +210,8 @@ public partial class Hud
         foreach(var l in lines.Skip(cartPage*3).Take(3)){
             int width=pages>1?289:Span;
             bool delivered=hallTab==3&&V.PendingPurchase==null;
-            ChoiceButton(Left,y,width,35,$"{l.Units} × {Valley.RangeGoods[l.Key].Name}     {Euro.Show(l.Price)}",()=>{
+            // Farm transports and returns carry no price of their own.
+            ChoiceButton(Left,y,width,35,$"{l.Units} × {Valley.RangeGoods[l.Key].Name}"+(l.Price==0?"":"     "+Euro.Show(l.Price)),()=>{
                 if(delivered)useItem=l.Key;else ShowBay(l.Key);
             },delivered&&l.Key==useItem,size:15,control:"Wagenposten "+l.Key,advice:delivered?"Zeigt die Verwendung der Ware am Hof.":"Zeigt das Regal im Markt.");
             y+=40;
@@ -220,12 +227,18 @@ public partial class Hud
     void DockPanel(){
         var o=V.PendingPurchase;
         if(o==null){
+            if(returnDesk){ReturnPanel();return;}
             if(S.Retail?.LastSlip is {} r){
                 T($"Letzter Beleg   ·   Tag {r.Day}    ·    {Euro.Show(r.Lines.Sum(l=>l.Price))}",Left,286,Span,19,Ink);
                 if(!r.Lines.Any(l=>l.Key==useItem))useItem=r.Lines[0].Key;
                 LinesPanel(r.Lines,325);
                 var use=Valley.RangeGoods[useItem];
-                Hint("Entladen · "+use.Name+" · "+use.Use,Left,460,Span,Green,15,17);
+                var back=V.Returnables();
+                if(back.Count>0){
+                    T($"Rückgabe unbenutzter Vorräte bis Tag {back[0].Until}",Left,466,Span,15,Green);
+                    Button(Left,481,Span,41,"Ware zurückgeben",()=>{returnDesk=true;returnPage=0;returnPick.Clear();returnDraft=null;},size:17,control:"Rückgabe",
+                        advice:$"Saatgut, Gläser, Kompost und Futter gehen binnen {Valley.ReturnDays} Tagen zum bezahlten Preis zurück.");
+                }else Hint((r.Returned?"Ein Teil dieses Einkaufs ging an den Fachmarkt zurück. ":"")+"Entladen · "+use.Name+" · "+use.Use,Left,460,Span,Green,15,17);
                 Button(Left,534,Span,43,"Beleg als neue Liste öffnen",()=>{
                     OpenStore();shoppingList=r.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList();RefreshCart();
                 },control:"Nachbestellen");
@@ -235,8 +248,10 @@ public partial class Hud
             }else Hint("Hier werden bezahlte Einkäufe verladen. Nimm dir zuerst einen Wagen am Eingang.",Left,303,Span,Fade);
             return;
         }
+        bool giving=o.Leg==CargoLeg.Back;
         T(V.JourneyName(o.Leg,o.Yard),Left,281,Span,19,Ink,false,true);
-        T($"Beleg   ·   Tag {o.Day}   ·   {Euro.Show(o.Lines.Sum(l=>l.Price))}",Left,310,Span,16,Green);
+        T(giving?$"Rückgabe · Tag {o.Day} · "+(o.OnBoard>0?Euro.Show(V.RefundOnBoard)+" bei Abgabe":"Geld bei Abgabe"):
+            $"Beleg   ·   Tag {o.Day}   ·   {Euro.Show(o.Lines.Sum(l=>l.Price))}",Left,310,Span,16,Green);
         LinesPanel(o.Lines,325);
         T($"{o.Total()-o.Delivered-o.OnBoard} bereit   ·   {o.OnBoard} unterwegs   ·   {o.Delivered} entladen",Left,469,Span,16,Ink);
         int delivered=o.Delivered;
@@ -246,7 +261,7 @@ public partial class Hud
             bool waiting=onBoard==0;
             Hint(o.Courier?"Mira liefert die bezahlte Handladung. Die Fahrt endet am Ziel.":
                 waiting?name+" · Bis zur Verladung kann die Fahrt neu zugeteilt werden.":
-                name+(o.Repeat?" · Weitere Fahrten folgen automatisch.":" · Die Ladung wird noch entladen. Der Rest wartet hier."),
+                name+(o.Repeat?" · Weitere Fahrten folgen automatisch.":giving?" · Die Ladung wird noch abgegeben. Der Rest wartet im Hauslager.":" · Die Ladung wird noch entladen. Der Rest wartet hier."),
                 Left,501,Span,Fade,16,19);
             Button(Left,553,Span,39,waiting&&!o.Courier?"Abholung freigeben":"Weitere Fahrten stoppen",
                 ()=>App.Act(V.PausePickup(o,delivered,who,onBoard)),
@@ -264,7 +279,9 @@ public partial class Hud
         }
         SwitchButton(Left,543,168,37,singleJourney?"Nur eine Fahrt":"Alle Fahrten",()=>singleJourney=!singleJourney,
             blocked:(route.Loads.Length>1)?null:"Alles passt in eine einzige Fahrt.",on:singleJourney,size:16);
-        Button(Left+177,543,170,37,"Transport planen",()=>OpenStore(),size:16);
+        if(giving)CancelButton(Left+177,543,170,37,"Rückgabe beenden",()=>App.Act(V.EndTransfer()),size:16,control:"Rückgabe beenden",
+            advice:"Die restlichen Wege entfallen. Was noch im Hauslager liegt, bleibt dort und kann später wieder zurückgehen.");
+        else Button(Left+177,543,170,37,"Transport planen",()=>OpenStore(),size:16);
         int n=V.CourierUnits;
         if(n>0)Button(Left+172,590,175,42,$"Mira · {n} Stk. · 3,50 €",()=>{
             if(App.Act(V.BookCourier(o,delivered),true))View.Track(V.Helper);
@@ -279,6 +296,66 @@ public partial class Hud
         Button(Left,590,n>0||V.Shift?165:Span,42,"Selbst verladen",()=>{
             if(App.Act(V.AssignPickup(o,delivered,false,!singleJourney),true))View.Track(V.Player);
         },true,route.Block=="",size:17,control:"Ab Rampe",advice:route.Block!=""?route.Block:"Arbeitszeit für Hinweg, Verladung, Heimweg und Entladung einplanen.");
+    }
+    // BP-065.23 · The return desk. Rows come from the receipts of the last days, the refund from the core.
+    void SetReturn(string key,int units){
+        if(units<=0)returnPick.Remove(key);else returnPick[key]=units;
+    }
+    (SupplyOffer? Offer,HaulEstimate? Path) ReturnDraft(IReadOnlyList<ReturnRow> rows){
+        var picks=rows.Where(r=>returnPick.GetValueOrDefault(r.Key)>0).Select(r=>new BasketLine(r.Key,returnPick[r.Key])).ToList();
+        string sign=string.Join("|",picks.Select(l=>l.Key+":"+l.Units));
+        if(returnDraft is {} d&&d.Rev==V.Revision&&d.At==V.Player.At&&d.Next==V.Player.Next&&d.Busy==Walking&&d.Picks==sign)return (d.Offer,d.Path);
+        var offer=picks.Count==0?null:V.QuoteReturn(picks);
+        var path=offer is {Block:""}?V.EstimateHaul(offer,false):null;
+        returnDraft=(V.Revision,V.Player.At,V.Player.Next,Walking,sign,offer,path);
+        return (offer,path);
+    }
+    internal string[] ReturnLines()=>[..V.Returnables().Select(r=>$"{Valley.RangeGoods[r.Key].Name} · {returnPick.GetValueOrDefault(r.Key)} von {r.Units} · bis Tag {r.Until}")];
+    internal bool ReturnDeskOpen=>returnDesk&&hallTab==3&&App.Panel=="hall";
+    void ReturnPanel(){
+        var rows=V.Returnables();
+        T("Rückgabe an den Markt",Left,283,258,19,Ink,false,true);
+        Button(Left+267,261,80,30,"Beleg",()=>returnDesk=false,size:15,control:"Rückgabe schließen",advice:"Zurück zum letzten Beleg.");
+        Hint($"Unbenutzte Vorräte nimmt der Markt {Valley.ReturnDays} Tage lang zum bezahlten Preis zurück.",Left,311,Span,Fade,15,17);
+        foreach(string gone in returnPick.Keys.Where(k=>!rows.Any(r=>r.Key==k)).ToArray())returnPick.Remove(gone);
+        int pages=Math.Max(1,(rows.Count+3)/4);
+        returnPage=Math.Clamp(returnPage,0,pages-1);
+        int y=349;
+        foreach(var r in rows.Skip(returnPage*4).Take(4)){
+            string key=r.Key;int most=r.Units;
+            int pick=Math.Min(returnPick.GetValueOrDefault(key),most);
+            SetReturn(key,pick);
+            T(Valley.RangeGoods[key].Name,Left,y+14,198,16,Ink);
+            T(most==0?$"bis Tag {r.Until} · nichts frei":$"bis Tag {r.Until} · höchstens {most}",Left,y+32,198,15,most==0?Rust:Fade);
+            Button(Left+204,y,40,36,"−",()=>SetReturn(key,pick-1),blocked:pick>0?null:"Von diesem Artikel ist nichts gewählt.",control:"Rückgabe weniger "+key);
+            Button(Left+249,y,50,36,pick.ToString(),()=>SetReturn(key,pick==most?0:most),blocked:most>0?null:"Nichts davon liegt unverbraucht und frei im Hauslager.",size:16,
+                control:"Rückgabe alle "+key,advice:"Wechselt zwischen allem und nichts.");
+            Button(Left+304,y,43,36,"+",()=>SetReturn(key,pick+1),blocked:pick<most?null:most==0?"Nichts davon liegt unverbraucht und frei im Hauslager.":
+                "Mehr steht nicht auf dem Beleg oder liegt nicht frei im Hauslager.",control:"Rückgabe mehr "+key);
+            y+=41;
+        }
+        if(rows.Count==0)Hint("Zurzeit steht nichts auf einem Beleg der letzten Tage.",Left,366,Span,Fade,16,19);
+        if(pages>1){
+            Button(Left+267,513,36,28,"‹",()=>returnPage--,blocked:returnPage>0?null:"Du bist am Anfang der Liste.",control:"Rückgabe zurück");
+            Button(Left+311,513,36,28,"›",()=>returnPage++,blocked:returnPage+1<pages?null:"Es gibt keine weiteren Einträge.",control:"Rückgabe weiter");
+        }
+        var (offer,path)=ReturnDraft(rows);
+        string block=offer==null?"Wähle mit + die Ware, die zurückgehen soll.":offer.Block!=""?offer.Block:path!.Block;
+        T(offer==null?"Noch nichts gewählt":offer.Block!=""?"Rückgabe prüfen":$"{offer.Lines.Sum(l=>l.Units)} Stück   ·   Erstattung {Euro.Show(offer.Cost)}",Left,532,pages>1?258:Span,17,Ink);
+        if(offer!=null&&block!="")Hint(block,Left,554,Span,Rust,15,17);
+        else if(path!=null)Hint($"{(path.Loads.Length==1?"1 Fahrt":path.Loads.Length+" Fahrten")} · {Metric(path.Metres)} m · ca. {Math.Ceiling(path.Minutes)} Min. · Geld bei Abgabe",Left,554,Span,Green,15,17);
+        else Hint("Das Geld kommt bei der Abgabe am Markt.",Left,554,Span,Fade,15,17);
+        bool crew=V.Shift;
+        if(crew){
+            bool free=S.Trips<4&&V.Helper.Jobs.Count==0&&V.Helper.Next==null;
+            Button(Left+172,590,175,42,$"Mira · {4-S.Trips} Wege",()=>{
+                if(App.Act(V.StartReturn(offer!,true),true)){returnDesk=false;returnPick.Clear();View.Track(V.Helper);}
+            },false,free&&offer is {Block:""},size:15,control:"Rückgabe mit Mira",
+                advice:offer is not {Block:""}?block:free?"Mira bringt die Ware in der gebuchten Schicht zum Markt.":"Kein Weg in dieser Schicht frei.");
+        }
+        Button(Left,590,crew?165:Span,42,crew?"Selbst bringen":"Selbst zurückbringen",()=>{
+            if(App.Act(V.StartReturn(offer!),true)){returnDesk=false;returnPick.Clear();View.Track(V.Player);}
+        },true,block=="",size:17,control:"Rückgabe starten",advice:block!=""?block:"Du holst die Ware im Hauslager und gibst sie am Fachmarkt ab. Das Geld kommt bei der Abgabe.");
     }
     (CollectOrder Order,int Rev,Cell At,Cell? Next,bool Busy,HaulEstimate Path)? dockRoute;
     HaulEstimate CachedRoute(CollectOrder o){

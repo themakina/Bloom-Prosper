@@ -300,10 +300,12 @@ public partial class Hud
     void StoreReceipt(CollectOrder? order,bool active,Action<string> select){
         var route=haul!;
         bool paid=order!=null;
+        // BP-065.23 · A return travels the other way: from the house store to the market, and the money comes at the end.
+        bool giving=order?.Leg==CargoLeg.Back;
         var receipt=order?.Lines.ToArray()??checkout!.Lines;
         int pages=Math.Max(1,(receipt.Length+3)/4);
         basketPage=Math.Min(basketPage,pages-1);
-        T(paid?"BEZAHLT   /   ABHOLUNG":"WARENKORB",1062,188,234,16,Green);
+        T(giving?"RÜCKGABE   /   ZUM MARKT":paid?"BEZAHLT   /   ABHOLUNG":"WARENKORB",1062,188,234,16,Green);
         Button(1301,170,69,36,"‹",()=>basketPage--,
             blocked:(basketPage>0)?null:"Du bist am Anfang der Liste.");
         Button(1381,170,69,36,"›",()=>basketPage++,
@@ -313,22 +315,25 @@ public partial class Hud
             if(y>225)DrawLine(new(1068,y-3),new(1442,y-3),new Color(Edge,.34f),1);
             var ink=RowFace(new(1060,y,390,37),"Position "+l.Key,()=>select(l.Key),l.Key==product);
             T($"{l.Units} × {Valley.RangeGoods[l.Key].Name}",1074,y+19,246,16,ink);
-            T(Euro.Show(l.Price),1311,y+19,128,16,ink,false,true,true);
+            if(!giving)T(Euro.Show(l.Price),1311,y+19,128,16,ink,false,true,true);
             y+=42;
         }
         if(receipt.Length==0)Hint("Wähle links einen Artikel aus und setze ihn mit der gewünschten Stückzahl auf deine Liste.",1062,258,379,Fade,18,24);
         if(paid){
-            T($"{order!.Total()-order.Delivered-order.OnBoard} bereit   ·   {order.OnBoard} unterwegs   ·   {order.Delivered} am Hof",1061,417,388,17,Green,false,true);
+            T(giving?$"{order!.Total()-order.Delivered-order.OnBoard} im Lager   ·   {order.OnBoard} unterwegs   ·   {order.Delivered} abgegeben":
+                $"{order!.Total()-order.Delivered-order.OnBoard} bereit   ·   {order.OnBoard} unterwegs   ·   {order.Delivered} am Hof",1061,417,388,17,Green,false,true);
         }else{
             T($"{Metric(checkout!.Grams/1000d)} kg   ·   {Metric(checkout.Millilitres/1000d)} l   ·   {Euro.Show(checkout.Cost)}",1061,417,389,20,Green,false,true);
         }
         if(active){
             var person=S.People[order!.Carrier];
             T(person.Name+"   /   "+Valley.Label(person.Jobs[0].Tool),1061,472,389,18,Ink);
-            Hint(order.OnBoard>0?"Beim Stoppen wird die aktuelle Ladung noch bis ans Haus gebracht.":"Ein Stopp lässt die Ware bezahlt am Markt.",1061,523,385,Fade,17,23);
+            Hint(giving?order.OnBoard>0?"Beim Stoppen wird die aktuelle Ladung noch am Markt abgegeben.":"Ein Stopp lässt die Ware im Hauslager.":
+                order.OnBoard>0?"Beim Stoppen wird die aktuelle Ladung noch bis ans Haus gebracht.":"Ein Stopp lässt die Ware bezahlt am Markt.",1061,523,385,Fade,17,23);
             Button(1061,613,388,45,"Tour verfolgen",()=>{App.Open("");View.Track(person);},true);
             CancelButton(1061,676,388,45,"Weitere Wege stoppen",()=>{V.Cancel(person==V.Helper);App.Act(Bloom.Result.Yes(V.Message));RefreshCart();},control:"Einkauf stoppen",
-                advice:order.OnBoard>0?"Die aktuelle Ladung kommt noch ans Haus. Der Rest bleibt bezahlt am Markt.":"Die Ware bleibt bezahlt am Markt. Du kannst die Abholung später neu starten.");
+                advice:giving?order.OnBoard>0?"Die aktuelle Ladung wird noch abgegeben. Der Rest bleibt im Hauslager.":"Die Ware bleibt im Hauslager. Du kannst die Rückgabe später fortsetzen oder an der Ausgabe beenden.":
+                    order.OnBoard>0?"Die aktuelle Ladung kommt noch ans Haus. Der Rest bleibt bezahlt am Markt.":"Die Ware bleibt bezahlt am Markt. Du kannst die Abholung später neu starten.");
             return;
         }
         ChoiceButton(1061,447,182,41,"Selbst abholen",()=>{staffPickup=false;RefreshCart();},!staffPickup,size:16);
@@ -367,14 +372,15 @@ public partial class Hud
             },
                 blocked:afford?null:$"Es fehlen {Bloom.Euro.Show(Valley.ShiftCost-F.Money)}. Prüfe die Hofkasse.",control:"Schicht buchen");
         }else{
-            Hint(route.Block!=""?route.Block:staffPickup?$"Noch {4-S.Trips} Wege in Miras Schicht. Rest bleibt im Markt.":"Erst nach Entladung am Ziel ist die Ware nutzbar.",1061,612,386,Ink,17,22);
+            Hint(route.Block!=""?route.Block:giving?"Das Geld kommt bei der Abgabe am Markt. Beenden kannst du die Rückgabe an der Ausgabe.":
+                staffPickup?$"Noch {4-S.Trips} Wege in Miras Schicht. Rest bleibt im Markt.":"Erst nach Entladung am Ziel ist die Ware nutzbar.",1061,612,386,Ink,17,22);
             if(route.Loads.Length>1)SwitchButton(1061,665,388,38,"Nur eine Fahrt",()=>oneLoad=!oneLoad,oneLoad,size:16,control:"Teilabholung",
                 advice:oneLoad?"Es wird nur die erste Ladung geholt. Der Rest bleibt bezahlt am Markt.":"Alle Ladungen werden nacheinander geholt.");
-            Button(1061,718,388,48,"Abholung starten",()=>{
+            Button(1061,718,388,48,giving?"Rückgabe fortsetzen":"Abholung starten",()=>{
                 if(App.Act(V.CollectGoods(staffPickup,!oneLoad),true)){
                     App.Open("");View.Track(staffPickup?V.Helper:V.Player);
                 }
-            },true,route.Block=="",control:"Abholung starten",advice:route.Block!=""?route.Block:"Ware wird erst am Ziel nutzbar.");
+            },true,route.Block=="",control:"Abholung starten",advice:route.Block!=""?route.Block:giving?"Die Ware geht vom Hauslager zum Markt.":"Ware wird erst am Ziel nutzbar.");
         }
         T(V.JourneyName(order?.Leg??checkout!.Leg,order?.Yard??checkout!.Yard),1061,paid?796:828,385,15,Fade);
     }

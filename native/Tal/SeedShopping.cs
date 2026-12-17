@@ -26,7 +26,7 @@ public partial class Hud
             d.Price>F.Money?$"Dir fehlen {Euro.Show(d.Price-F.Money)} allein für diese Sorte. Du kannst die Liste trotzdem planen.":
             "Die Liste übernimmt die Menge für diese Sorte samt Wageninhalt. Andere Artikel bleiben erhalten.";
         Hint(detail,Left,473,Span,d.Uncovered>0||d.Price>F.Money?Rust:Fade,15,18);
-        if(V.PendingPurchase!=null)Button(Left,540,Span,42,"Bezahlte Lieferung ansehen",()=>Launch("pickup"),true);
+        if(V.PendingPurchase!=null)Button(Left,540,Span,42,V.Returning?"Rückgabe ansehen":"Bezahlte Lieferung ansehen",()=>Launch("pickup"),true);
         else if(d.Missing>0&&d.Target.Length>0)Button(Left,540,Span,42,"Einkaufsliste prüfen",()=>{
             OpenStore();
             shoppingList.RemoveAll(l=>Valley.SeedOf(l.Key)==key);

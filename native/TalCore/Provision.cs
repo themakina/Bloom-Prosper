@@ -312,7 +312,7 @@ public sealed partial class Valley
         if(route.Block!="")return No(route.Block);
         var o=PendingPurchase!;
         o.Repeat=repeat;StartLoad(staff?Helper:Player,o);
-        Revision++;return Yes($"Abholung · {route.Loads[0].Units} Stück auf dem ersten Weg.");
+        Revision++;return Yes($"{(o.Leg==CargoLeg.Back?"Rückgabe":"Abholung")} · {route.Loads[0].Units} Stück auf dem ersten Weg.");
     }
     Cell PickupCell(CollectOrder o)=>o.InHall?Hall.Dock:Pickup(o).Door;
     TaskOrder GoodsTask(bool load,int units){

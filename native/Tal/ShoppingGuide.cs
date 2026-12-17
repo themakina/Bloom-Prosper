@@ -119,7 +119,7 @@ public partial class Hud
         }
         if(markStop!=null){markStop=null;View.Centre.Mark(V.Hall,null,"");}
         if(Walking){Hint("Die Person ist noch unterwegs. Die Route wird am Ziel neu berechnet.",Left,302,Span,Ink);return;}
-        if(V.PendingPurchase!=null){Button(Left,304,Span,47,"Zur bezahlten Bestellung",()=>SelectHall(3),true);return;}
+        if(V.PendingPurchase!=null){Button(Left,304,Span,47,V.Returning?"Zur Rückgabe":"Zur bezahlten Bestellung",()=>SelectHall(3),true);return;}
         if(V.ShoppingTarget(cartTarget,tourPhase).Count==0){
             Hint("Wähle im Katalog Artikel und Mengen. Mit „Liste speichern & Route ansehen“ planst du den Weg durch die Regale.",Left,293,Span,Ink,17,23);
             Button(Left,426,Span,46,"Einkaufsliste anlegen",()=>OpenStore(),true);return;
