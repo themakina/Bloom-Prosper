@@ -699,6 +699,37 @@ static class LogicAudit
         return (notes, $"KI aus, Modellausfall und Modell je {days} Tage · {asked} Rückfragen, {changed} geändert, {kept} bestätigt, {fallback} nach Kernregel · {sold} Verkäufe · {saves} Speicherstände · gleiches Wetter");
     }
 
+    // Section 13 of the audit: every saved game of an earlier version in the fixtures loads, passes the save
+    // rules and plays on at random with the same checks as a new farm: no money without a booking, refusals
+    // without side effects, every save loads to the same state and the same further course.
+    internal static (List<string> Notes, string Summary) Legacy(int steps = 150)
+    {
+        var notes = new List<string>();
+        int files = 0, done = 0, saves = 0, days = 0;
+        foreach (var path in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures"), "*.bloomtal").Order(StringComparer.Ordinal))
+        {
+            string name = Path.GetFileName(path);
+            Valley old;
+            try { old = ValleyStore.Decode(File.ReadAllBytes(path)); }
+            catch (Exception e) { notes.Add($"P1 Altspielstand lädt nicht · {name} · {(e.InnerException ?? e).Message}"); continue; }
+            files++;
+            var run = new Trial((uint)(7001 + files), steps) { V = old, Day = old.F.Day };
+            var log = old.F.Log;
+            run.Opening = old.F.Money - log.Gain + log.Cost - log.Funding;
+            Persist(run, true);
+            for (int i = 0; i < steps; i++)
+            {
+                Act(run);
+                Books(run);
+                if (i % 25 == 24) Persist(run, i % 50 == 49);
+            }
+            notes.AddRange(run.Findings.Select(f => $"{f} · {name}"));
+            done += run.Done; saves += run.Saves; days += run.Days;
+        }
+        if (files == 0) notes.Add("P2 Altspielstände · keine Beispieldateien gefunden");
+        return (notes, $"{files} Altspielstände geladen und je {steps} Schritte weitergespielt · {done} ausgeführt · {days} Tagesabschlüsse · {saves} Speicherstände");
+    }
+
     // Save, load and play on with the loaded copy, as a player does after a restart.
     static Valley Reload(Trial run)
     {
@@ -931,10 +962,11 @@ static class LogicAudit
         var (minds, mindSummary) = Minds(8);
         var (shortfall, shortSummary) = Shortfall();
         var (farm, farmSummary) = BigFarm(7);
-        findings.AddRange(minds); findings.AddRange(shortfall); findings.AddRange(farm);
+        var (legacy, legacySummary) = Legacy(100);
+        findings.AddRange(minds); findings.AddRange(shortfall); findings.AddRange(farm); findings.AddRange(legacy);
         var serious = findings.Where(f => !f.StartsWith("P3")).ToList();
         if (serious.Count > 0) throw new InvalidOperationException("Logikprüfung · " + string.Join(" | ", serious));
-        Console.WriteLine($"OK LOGIKPRÜFUNG · 4 Zufallshöfe, einer mit Personal im Dienst · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {days} Tagesabschlüsse ohne Geld ohne Buchung · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal · {mindSummary} · {shortSummary} · {farmSummary} · {findings.Count} Hinweise P3");
+        Console.WriteLine($"OK LOGIKPRÜFUNG · 4 Zufallshöfe, einer mit Personal im Dienst · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {days} Tagesabschlüsse ohne Geld ohne Buchung · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");
     }
 
     public static void Frames(uint seed, double horizon)
@@ -959,7 +991,7 @@ static class LogicAudit
         for (uint g = 0; g < Math.Min(games, 4); g++) findings.AddRange(Pace(first + 31 * g + 5));
         findings.AddRange(Cases());
         findings.AddRange(SaltOnce());
-        foreach (var (notes, summary) in new[] { Minds(8), Shortfall(), BigFarm(7) })
+        foreach (var (notes, summary) in new[] { Minds(8), Shortfall(), BigFarm(7), Legacy(100) })
         {
             findings.AddRange(notes);
             if (verbose && summary != "") Console.WriteLine("SZENARIO " + summary);
