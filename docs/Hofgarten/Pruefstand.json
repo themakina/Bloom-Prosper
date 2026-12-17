@@ -480,12 +480,20 @@
       "supplement": [
         "Vertretung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "6460e24c14b29e660750e530c86126c329e9168a111c1cc8982f060513c8a429",
+      "results": "09cb170c7e8833a15313e8bf43033129f45821a719cf068a97b85b651d29362e",
+      "supplement": [
+        "Menueordnung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "6460e24c14b29e660750e530c86126c329e9168a111c1cc8982f060513c8a429",
-  "results": "09cb170c7e8833a15313e8bf43033129f45821a719cf068a97b85b651d29362e",
+  "code": "bb1aaf3b2f8dd342c7e9d087d22b1157b9ea14814056409694d2b9a79f9d330a",
+  "results": "5cda6cd35407235858f9122e8775c352e5e184afd474e6c004431aefe87a563e",
   "supplement": [
-    "Menueordnung-Linux.txt"
+    "Betriebsregeln-Linux.txt"
   ]
 }
