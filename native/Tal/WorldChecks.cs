@@ -505,6 +505,23 @@ public partial class Main
         var over=World.Eye.UnprojectPosition(World.OnGround(WorldView.Locate(V.By(bedA)!)+Vector3.Up*1.25f));
         Must(Ui.Spot("Plan "+shared) is {} spot&&spot.DistanceTo(over)<2,"Marke über dem Beet");
         Shot("welt-plan");
+        // Seen flat along the row from afar, the badges of the three places would cover each other.
+        // Each later badge moves to the right of an earlier one and keeps the height of its place.
+        World.Focus(new(4,0,1),58);World.Pitch=.27f;World.Yaw=MathF.PI/2;World.Camera(V,0,true);yield return 0;yield return 0;
+        var row=Ui.Faces.Where(f=>f.Id.StartsWith("Plan ",StringComparison.Ordinal)).ToList();
+        int nudged=0,level=0,crossed=0;
+        foreach(var f in row){
+            var j=queue[int.Parse(f.Id[5..])-1];
+            var ground=j.Id!=0&&V.By(j.Id) is {} at?WorldView.Locate(at):new Vector3(j.Goal.X+1,0,j.Goal.Z+1);
+            var anchor=World.Eye.UnprojectPosition(World.OnGround(ground+Vector3.Up*1.25f));
+            var centre=f.Bounds.GetCenter();
+            if(Math.Abs(centre.Y-anchor.Y)<1&&centre.X>=anchor.X-1)level++;
+            if(centre.X>anchor.X+2)nudged++;
+            foreach(var g in row)if(g.Id!=f.Id&&g.Bounds.Intersects(f.Bounds))crossed++;
+        }
+        Must(row.Count==places&&level==places&&crossed==0&&nudged>=1,
+            $"Marken nebeneinander · {row.Count} von {places} Marken, {level} auf Höhe ihres Orts, {nudged} verschoben, {crossed/2} Überdeckungen");
+        World.Focus(new(3,0,1),16);World.Pitch=.9f;World.Yaw=0;World.Camera(V,0,true);yield return 0;yield return 0;
         SwitchTool("weed");yield return 0;yield return 0;
         Must(!Ui.HasAction("Plan 1"),"Mit Werkzeug bleibt die Marke Beschriftung");
         SwitchTool("look");yield return 0;yield return 0;
@@ -515,19 +532,31 @@ public partial class Main
         Must(V.Player.Jobs.Count==0&&!Ui.HasAction("Plan 1")&&V.F.Find(bedA)!.Crop=="radish","Nach der Arbeit keine Marke");
         Open("");yield return 0;
         GD.Print($"OK GEPLANTE ARBEITEN · {queue.Count} Aufträge an {places} Orten als nummerierte Marken, Gießen und Düngen am selben Beet teilen eine Marke · ",
-            "Marke über dem Beet, mit Werkzeug Beschriftung, Klick öffnet den Arbeitsplan · nach der Arbeit verschwunden");
+            $"Marke über dem Beet, aus der Ferne {nudged} von {places} Marken zur Seite gerückt statt verdeckt, mit Werkzeug Beschriftung, Klick öffnet den Arbeitsplan · nach der Arbeit verschwunden");
 
         // The inspector runs the handgriffe of the menu: same entry, availability, reason and forecast.
         phase="Inspektor";
         LoadWorld(Example());Open("");yield return 0;
         Paused=true;
+        // The show garden has a coop but no kitchen. Building waits for the running work and takes the
+        // first free place on the farm, searched in rings around the yard. A new kitchen has no finished jar yet.
+        Drain();
+        V.F.Money+=200;
+        bool built=false;
+        for(int ring=0;ring<=30&&!built;ring++)
+            for(int x=-ring;x<=ring&&!built;x++)
+                for(int z=-ring;z<=ring&&!built;z++)
+                    built=Math.Max(Math.Abs(x),Math.Abs(z))==ring&&V.Build("kitchen",new(x,z)).Ok;
+        Must(built&&V.S.Workshops.Count>0,"Einkochküche im Schaugarten");
         string Control(WorldAction a)=>a.Key switch{"pick"=>"Pflücken","valve"=>"Regenzulauf","switch"=>"Leuchtenschalter",_=>a.Label};
         string[] Offered(Site b)=>b.Kind switch{
             "bed"=>V.F.Find(b.Id) is {Crop.Length:>0} t?t.Ready?["harvest"]:t.Weed?["weed"]:[]:[],
-            "apple"=>["roots","pick"],"well"=>["fill"],"pump"=>["store","valve"],"lamp"=>["switch"],_=>[]};
+            "apple"=>["roots","pick"],"well"=>["fill"],"pump"=>["store","valve"],"lamp"=>["switch"],
+            "coop"=>["hen_collect","hen_feed","hen_water","hen_care"],"kitchen"=>["jar"],_=>[]};
         var kinds=new List<string>();
         int deeds=0,barred=0;
         (int site,string control)? ready=null;
+        var free=new List<(int site,string key)>();
         foreach(var b in V.S.Sites.Where(s=>s.Owner==0&&Offered(s).Length>0).GroupBy(s=>(s.Kind,Offered(s)[0])).Select(g=>g.First()).ToList()){
             Inspect(b.Id,false);yield return 0;
             Must(Panel=="info"&&Target?.Id==b.Id,"Inspektor für "+b.Kind);
@@ -540,21 +569,47 @@ public partial class Main
                     $"{b.Kind} · {control} · Wirkung oder Sperrgrund wie im Menü");
                 deeds++;
                 if(!act.Ready)barred++;
-                else if(key!="switch"&&key!="valve")ready??=(b.Id,control);
+                else{
+                    free.Add((b.Id,key));
+                    if(key!="switch"&&key!="valve")ready??=(b.Id,control);
+                }
             }
-            string kind=b.Kind switch{"bed"=>"Beet","apple"=>"Apfelbaum","well"=>"Brunnen","pump"=>"Regenstation","lamp"=>"Leuchte",_=>b.Kind};
+            // One main action per card: the highlighted step of the menu, or the window when nothing is due.
+            if(b.Kind is "coop" or "kitchen"){
+                string opener=b.Kind=="coop"?"Stall öffnen":"Küche öffnen";
+                var own=Offered(b).Select(k=>Control(entries.Single(a=>a.Key==k))).Append(opener).ToHashSet();
+                var main=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&own.Contains(f.Id)).Select(f=>f.Id).ToList();
+                string want=entries.FirstOrDefault(a=>a.Primary&&Offered(b).Contains(a.Key)) is {} due?Control(due):opener;
+                Must(main.Count==1&&main[0]==want,$"{b.Kind} · Haupthandlung {string.Join(" / ",main)} statt {want}");
+            }
+            string kind=b.Kind switch{"bed"=>"Beet","apple"=>"Apfelbaum","well"=>"Brunnen","pump"=>"Regenstation","lamp"=>"Leuchte",
+                "coop"=>"Hühnerstall","kitchen"=>"Einkochküche",_=>b.Kind};
             if(!kinds.Contains(kind))kinds.Add(kind);
             Open("");yield return 0;
         }
-        Must(kinds.Count>=4&&deeds>=6&&barred>=1&&ready!=null,$"Zu wenig geprüft · {deeds} Handgriffe, {barred} gesperrt, {string.Join(", ",kinds)}");
-        // A click in the inspector plans the order of the menu row.
+        Must(kinds.Count>=6&&kinds.Contains("Hühnerstall")&&kinds.Contains("Einkochküche")&&deeds>=11&&barred>=2&&ready!=null,$"Zu wenig geprüft · {deeds} Handgriffe, {barred} gesperrt, {string.Join(", ",kinds)}");
+        // A click in the inspector plans the order of the menu row. Behind other work the message names
+        // its step in the work plan, the number on its badge.
+        var earlier=free.First(p=>p.site!=ready!.Value.site);
+        Must(V.Perform(earlier.site,earlier.key,Crop,Density).Ok,"Vorheriger Auftrag "+earlier.key);
         Inspect(ready!.Value.site,false);yield return 0;
         int planned=V.Player.Jobs.Count;
         Hit(ready.Value.control);yield return 0;
         Must(Panel=="info"&&V.Player.Jobs.Count==planned+1&&V.Player.Jobs[^1].Id==ready.Value.site,"Auftrag aus dem Inspektor · "+V.Message);
+        Must(V.Message.EndsWith($"   ·   Schritt {planned+1} im Arbeitsplan",StringComparison.Ordinal),"Rückmeldung nennt den Schritt im Arbeitsplan · "+V.Message);
+        // After a night the hens wait for water: the highlighted step of the menu becomes the main action of the card.
+        Drain();
+        Must(V.Finish().Ok,"Tagesabschluss");
+        var coop=V.S.Sites.First(s=>s.Owner==0&&s.Kind=="coop");
+        Inspect(coop.Id,false);yield return 0;
+        var morning=V.ActionsAt(coop.Id,Crop,Density);
+        string care=morning.FirstOrDefault(a=>a.Primary&&Offered(coop).Contains(a.Key))?.Label??"";
+        var mains=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&(f.Id=="Stall öffnen"||morning.Any(a=>a.Label==f.Id))).Select(f=>f.Id).ToList();
+        Must(care!=""&&mains.Count==1&&mains[0]==care,$"Hühnerstall am Morgen · Haupthandlung {string.Join(" / ",mains)} statt {care}");
         Paused=false;
         Open("");yield return 0;
         GD.Print($"OK INSPEKTOR · {deeds} Handgriffe an {kinds.Count} Objektarten ({string.Join(", ",kinds)}) aus dem Katalog des Rechtsklickmenüs · ",
-            $"{barred} gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · {ready.Value.control} aus dem Inspektor geplant");
+            $"{barred} gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · {ready.Value.control} aus dem Inspektor als Schritt {planned+1} im Arbeitsplan bestätigt · ",
+            $"am Morgen ist {care} die Haupthandlung am Hühnerstall, sonst das Fenster");
     }
 }
