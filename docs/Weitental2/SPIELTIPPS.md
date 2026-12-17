@@ -6,10 +6,10 @@
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Obst und Küche](#obstwiese-und-einkochküche) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 ## Den Sommergarten erkunden
@@ -242,6 +242,8 @@ Nach dem Abtrocknen erholt sich das Angebot im Tal über einige Tage. Unten im F
 
 Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stall drei Nächte lang während der Brut. Nach sieben weiteren versorgten Nächten ist das Küken ausgewachsen.
 
+**In Entwicklung auf main.** Angestellte mit dem Fach Tierpflege übernehmen Tränke, Futter, Pflege und Eier für dich. Wie das geht, steht unter [Stallarbeit](#stallarbeit-abgeben).
+
 ## Angeln und Fische züchten
 
 **Angeln am Dorfsee** · Öffne **K → Am Dorfsee angeln**. In einem älteren Spielstand kannst du zuerst **Dorfsee ergänzen …** wählen und den Ausbau bestätigen. Kaufe eine Angel, wähle Karpfen oder Schleie und stelle die Menge ein. Erst am Steg bezahlst du für Karte und Köder. Nach der Rückkehr hast du bis zum Ende des Folgetags Zeit für den Verkauf über **M** oder die Verarbeitung.
@@ -358,14 +360,14 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 
 1. **Einstellen.** Unter **Bewerbungen** stehen sechs Personen mit Beruf, Fähigkeiten, Eigenart und Lohnerwartung. Wähle die Vertragsart und stelle die Person ein. Eine **Aushilfe auf Abruf** kostet je Stunde 15 % mehr, aber nur an gebuchten Tagen. **Teilzeit** heißt drei feste Tage zu vier Stunden. **Vollzeit** heißt fünf feste Tage zu acht Stunden bei 8 % weniger Stundenlohn. Feste Verträge laufen bei Krankheit und Urlaub weiter.
 2. **Schicht planen.** Für eine Aushilfe buchst du unter **Team** eine Schicht von zwei bis sechs Stunden für heute oder morgen. Bis zum Beginn kannst du sie kostenlos absagen. Bei festen Verträgen legst du im Dienstplan Wochentage und Beginn fest.
-3. **Arbeiten lassen.** Im Dienst übernimmt die Person passende Arbeit von selbst: Gießen, Boden lockern, Jäten, Kompost, Ernten, Äpfel pflücken und Einlagern. Unter **Aufgaben** siehst du jede offene Arbeit und für jede Person Beginn, Ende und Lohnanteil. Dort teilst du eine Arbeit auch gezielt zu.
+3. **Arbeiten lassen.** Im Dienst übernimmt die Person passende Arbeit von selbst: Beete und Bäume gießen, Jäten, Kompost ausbringen, Ernten, Äpfel pflücken und Einlagern. Unter **Aufgaben** siehst du jede offene Arbeit und für jede Person Beginn, Ende und Lohnanteil. Dort teilst du eine Arbeit auch gezielt zu.
 
 **Was kostet eine Schicht?** · Der Lohn wird einmal gebucht, wenn die Schicht beginnt, auch wenn wenig zu tun ist. Der **Lohnanteil** einer Arbeit ist der Teil dieses Lohns, den sie bindet. Eine Zuteilung kostet nichts zusätzlich. Reicht die Hofkasse beim Schichtbeginn nicht, fällt die Schicht aus, und eine Karte führt dich ins Fenster. Das **Lohnbuch** zeigt Löhne, Prämien, Kurse und Abfindungen. Die [Betriebsrechnung](#was-verdient-der-hof) trägt den Lohnanteil jeder erledigten Arbeit auf das Beet oder in die Ernte. Zeit ohne Aufgabe steht dort als **Lohn ohne Zuordnung**.
 
 **Warum übernimmt niemand diese Arbeit?** · Die Zeile unter **Aufgaben** nennt den Grund.
 
 - **Kanne belegt** · Gießkanne und Schubkarre gibt es nur einmal. Wer zuerst zugreift, behält sie, bis die Arbeit fertig oder abgebrochen ist. Mit **Meine Aufträge übergeben** gibst du deine eingeplanten Arbeiten samt Gießkanne ab. **Aufträge stoppen** gibt Geräte und Ziele sofort frei.
-- **Stufe fehlt** · Gießen, Lockern, Jäten und Ernten verlangen Stufe 1 im Fach, Kompost und Äpfelpflücken Stufe 2. Die Schubkarre verlangt Stufe 1 in Handel und Transport.
+- **Stufe fehlt** · Gießen, Bäume gießen, Jäten und Ernten verlangen Stufe 1 im Fach, Kompost, Aussaat und Äpfelpflücken Stufe 2. Die Schubkarre verlangt Stufe 1 in Handel und Transport.
 - **Zeit reicht nicht** · Weg und Arbeit müssen vor dem Schichtende fertig werden. Am Schichtende beendet die Person den begonnenen Schritt und bringt getragene Ware noch ins Haus.
 - **Kiste voll** oder **Lager voll** · Die Ernte passt nicht mehr in die Erntekiste oder ins Lager.
 - **Kreuzung reift** oder **Saat reift** · Bestäubte Beete und geschonte Hülsen erntet das Personal nur, wenn du die Arbeit ausdrücklich zuteilst. Die Frischernte verwirft die Kreuzung. Auch Wasserrücklage und Kompostvorgabe deiner Morgenrunde gelten für das Personal.
@@ -376,7 +378,24 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 
 **Zufrieden halten** · Die Zufriedenheit sinkt, wenn der Lohn unter der Erwartung liegt, die Schicht kaum Arbeit hat, es regnet oder du einen Urlaubswunsch ablehnst. **Lohn + 0,20 €**, eine **Prämie** von 5 € und genehmigter Urlaub heben sie. Wer drei Nächte lang sehr unzufrieden ist, kündigt. Eine Krankheit dauert bis zu drei Tage. Kündigst du selbst, kostet das in Teilzeit einen und in Vollzeit zwei Schichtlöhne Abfindung.
 
-**Was Angestellte noch nicht tun** · Sie säen nicht, versorgen keine Ställe und übernehmen weder Verkauf noch Lieferfahrten. Das Fach Tierpflege ist deshalb mit „ohne Einsatz“ gekennzeichnet. Für Verkaufswege buchst du weiter Mira.
+### Stallarbeit abgeben
+
+**In Entwicklung auf main.** Angestellte mit dem Fach Tierpflege versorgen auch deine Hühnerställe. **Tränke füllen**, **Hühner füttern** und **Eier sammeln** verlangen Stufe 1, **Hühner pflegen** Stufe 2. Im Dienst kommt der Stall vor dem Garten. Für die Tränke nehmen sie die Gießkanne, gefüttert wird mit dem Weizen aus deinem Vorrat. Unter **Team** schaltest du jede dieser Aufgaben für eine Person einzeln ab. Hast du schon vorher Personal eingestellt, übernimmt es die Stallarbeit von selbst, sobald es die Stufe dafür hat.
+
+- **Wer ist am Stall?** · Im Stallfenster steht beim jeweiligen Schritt, wer gerade füttert oder die Tränke füllt. Diesen Schritt kannst du dann nicht noch einmal einplanen. Willst du ihn selbst erledigen, stoppe den Auftrag unter **Personal**. Unter **Aufgaben** übernimmst du mit **Selbst** eine offene Stallarbeit für deine eigene Figur.
+- **Futter vorgemerkt** · Der Weizen reicht nur für einen Stall, den schon jemand füttern will. Kaufe Weizen nach. Fehlen Futter oder Wasser für die Nacht, meldet die Hofpost das einmal am Tag.
+- **Brutei** · Solange eine Brut möglich ist, lässt das Personal das jüngste befruchtete Ei im Nest. Ob daraus ein Küken wird, entscheidest du mit **Ei ausbrüten**.
+- **Lohnt sich das?** · Eine ganze Schicht für einen kleinen Stall kostet mehr, als die Eier einbringen. Der Lohnanteil der Stallarbeit landet in der [Betriebsrechnung](#was-verdient-der-hof) bei Eiern und Stall, die übrige Zeit als **Lohn ohne Zuordnung**. Plane die Stallrunde deshalb in eine Schicht, in der auch Garten und Ernte Arbeit bieten.
+
+### Aussaat übergeben
+
+**In Entwicklung auf main.** Was auf welches Beet kommt, entscheidest du. Plane die Aussaat wie gewohnt mit Saat und Pflanzabstand. Unter **Personal → Aufgaben** steht dann jedes geplante Beet mit Beginn, Ende und Lohnanteil für alle im Dienst, und ein Klick übergibt dieses eine Beet. **Meine Aufträge übergeben** unter **Team** gibt die geplante Aussaat zusammen mit deinen übrigen Aufträgen ab. Säen verlangt Gartenpflege Stufe 2.
+
+- **Saat bleibt vorgemerkt** · Kultur, Abstand und Saatposten wechseln unverändert, auch eine eigene Linie aus der Saatgutbank. Bis gesät ist, bleibt die Saat reserviert, und kein anderer Auftrag greift darauf zu. Verbraucht wird sie genau einmal beim Säen.
+- **Was bei dir bleibt** · Ein Beet, an dem du noch einen weiteren Auftrag geplant hast, etwa Kompost, bleibt mit allen Aufträgen bei dir, ebenso eine Aussaat, die du schon begonnen hast.
+- **Liegen geblieben** · Stoppst du die Aufträge, endet die Schicht vorher oder geht die Person, ist die übergebene Aussaat verworfen und die Saat wieder frei. Die Hofpost nennt das Beet, dann planst du es neu.
+
+**Was Angestellte noch nicht tun** · Von selbst säen sie nicht, um den Fischteich kümmern sie sich nicht, und Verkauf und Lieferfahrten übernehmen sie nicht. Für Verkaufswege buchst du weiter Mira.
 
 ## Ernte lagern und kühlen
 

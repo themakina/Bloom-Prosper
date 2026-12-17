@@ -4,7 +4,7 @@
 
 ## Vom trockenen Beet bis zur Abrechnung
 
-Seit 1.0.0.0 kannst du [Personal einstellen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen), das im Dienst gießt, jätet und erntet. Als Nächstes sollen Angestellte auch die Ställe versorgen, danach Verkauf und Lieferfahrten übernehmen. Mira soll dann einen Vertrag wie alle anderen bekommen. [Offene Übergaben](TECHNICAL_DEBT.md#welche-übergaben-sind-noch-offen)
+Seit 1.0.0.0 kannst du [Personal einstellen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen), das im Dienst gießt, jätet und erntet. **In Entwicklung auf main** versorgen Angestellte mit Tierpflege auch die [Hühnerställe](docs/Weitental2/SPIELTIPPS.md#stallarbeit-abgeben) und übernehmen deine [geplante Aussaat](docs/Weitental2/SPIELTIPPS.md#aussaat-übergeben). Als Nächstes sollen sie Verkauf und Lieferfahrten übernehmen. Mira soll dann einen Vertrag wie alle anderen bekommen. [Offene Übergaben](TECHNICAL_DEBT.md#welche-übergaben-sind-noch-offen)
 
 ## Nächste Ziele für Grafik und Spielgefühl
 
