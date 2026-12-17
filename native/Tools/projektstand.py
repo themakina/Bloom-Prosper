@@ -58,6 +58,8 @@ def inspect():
     published = public["version"]
     if published != version:
         print(f"In Entwicklung · {version} · veröffentlichte Windows-Ausgabe {published}")
+    elif public is not STAND:
+        print(f"In Entwicklung über {published} · Freigabelauf {public['code'][:12]} im Archiv · Versionssprung mit dem nächsten Windows-Lauf")
     tag = "refs/tags/release-" + published
     if git("tag", "--list", "release-" + published):
         release = rev(tag)

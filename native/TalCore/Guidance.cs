@@ -124,6 +124,7 @@ public sealed partial class Valley
         if(tomorrow&&F.Weather=="snow"&&F.Tiles.Any(t=>t.Crop!=""))
             Note("Schnee auf dem Hof. Prüfe Kälte und Standort deiner Kulturen.",BulletinKind.Warning,"nature");
         if(tomorrow&&DryNotice() is {} drought)Note(drought,BulletinKind.Supply,"chain");
+        if(tomorrow&&WetNotice() is {} soaked)Note(soaked,BulletinKind.Supply,"chain");
         if(tomorrow&&SupplyNews() is {} supply)Note(supply,BulletinKind.Market,"supplies",Market.Id);
         if(tomorrow&&CreditWarning() is {} credit)Note(credit,BulletinKind.Warning,"bank");
         if(tomorrow&&ShowNotice() is {} show)Note(show,BulletinKind.Honour,"chronicle");
