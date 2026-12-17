@@ -14,7 +14,7 @@ public partial class Main
     internal void Meet(Agent a,Vector2 at){
         Open("context");Selected=0;Who=a.Id;Popup=at;
     }
-    internal Agent? Met=>Panel=="context"&&Who>=0&&Who<V.S.People.Count?V.S.People[Who]:null;
+    internal Agent? Met=>Panel=="context"&&Who>=0?WorldView.Someone(V,Who):null;
     // Runs one handgriff. Messages and the bulletin name the object even without an open menu.
     internal bool DoAt(Site b,string key){
         int before=Selected;
@@ -51,6 +51,27 @@ public partial class Hud
     }
     static string HandTip(WorldAction a)=>!a.Ready?a.Reason:
         a.Effect+(a.Needs==""?"":"   ·   braucht "+a.Needs)+"   ·   "+Lasting(a.Minutes)+(a.Metres>=1?$" mit {a.Metres:0} m Weg":"");
+    // A button of the object inspector that runs a handgriff of the catalogue. Label, availability, reason and
+    // forecast come from the same entry as the menu row, so inspector and menu cannot drift apart.
+    readonly Dictionary<(int site,string key),(WorldAction act,string tip,ActionBrief brief,Action run)> deeds=[];
+    void Deed(Site b,string key,float x,float y,float w,float h,bool primary=false,int size=18,string? control=null){
+        WorldAction? act=null;
+        foreach(var row in Handgriffe(b))if(row.Key==key){act=row;break;}
+        if(act==null)return;
+        if(!deeds.TryGetValue((b.Id,key),out var held)||!ReferenceEquals(held.act,act)){
+            if(deeds.Count>32)deeds.Clear();
+            int site=b.Id;
+            held=(act,HandTip(act),DeedBrief(act),()=>{if(V.By(site) is {} at)App.DoAt(at,key);});
+            deeds[(b.Id,key)]=held;
+        }
+        string id=control??act.Label;
+        Button(x,y,w,h,act.Label,held.run,primary,act.Ready,false,size,id,held.tip);
+        Brief(id,held.brief);
+    }
+    static ActionBrief DeedBrief(WorldAction a)=>a.Ready
+        ?new(Cost:(a.Money>0?Euro.Show(a.Money)+"   ·   ":"")+Lasting(a.Minutes)+(a.Metres>=1?$" mit {a.Metres:0} m Weg":""),
+            Effect:a.Effect==""?null:a.Effect,Needs:a.Needs==""?null:a.Needs)
+        :new(Block:a.Reason);
     int Wrapped(string text,float width,int size,int max){
         int lines=1;string line="";
         foreach(var word in text.Split(' ',StringSplitOptions.RemoveEmptyEntries)){
@@ -141,7 +162,11 @@ public partial class Hud
     // The seed parent of a cross: the rule of the core, the same day the details offer it.
     internal bool CrossOpen(Site b)=>b is {Grows:true,Owner:0}&&F.Find(b.Id) is {Crop.Length:>0} bed&&V.CanMother(bed).Ok;
     void ContextMenu(){
-        if(App.Met is {} someone){PersonCard(someone);return;}
+        if(App.Who>=0){
+            // An employee leaves the farm at the end of the shift, and the card goes with the figure.
+            if(App.Met is {} someone)PersonCard(someone);else App.Open("");
+            return;
+        }
         if(App.Target is not {} b)return;
         var rows=Handgriffe(b);
         string state=ObjectState(b);
@@ -221,6 +246,7 @@ public partial class Hud
     }
 
     void PersonCard(Agent a){
+        if(V.Crew.FirstOrDefault(w=>w.Body==a) is {} hand){CrewCard(hand);return;}
         bool mine=a==V.Player,staff=a==V.Helper;
         var job=a.Jobs.FirstOrDefault();
         string role=mine?"Hofleitung":staff?"Aushilfe":"Im Dorf   ·   "+Valley.Occupation(a.Id);
@@ -272,6 +298,145 @@ public partial class Hud
             CancelButton(12,y,w-24,38,"Arbeit abbrechen",()=>{V.Cancel(staff);App.Open("");},
                 blocked:stoppable?null:"Hier gibt es keine abbrechbare Arbeit mehr. Prüfe laufende Rückwege.",size:16,control:"Person Stopp");
         EndPopup();
+    }
+
+    // An employee on duty: the order at hand, the end of the shift and how the person feels.
+    // Contract, duties and wage stay in the staff window, which the card opens at this person.
+    void CrewCard(Worker w){
+        var a=w.Body;
+        var job=a.Jobs.FirstOrDefault();
+        string key=w.Key,first=FirstName(w);
+        string role=$"{Valley.ContractName(w.Kind)}   ·   im Dienst bis {Valley.Clock(w.Until)} Uhr";
+        string doing=job!=null?V.StaffJobTitle(job):F.Minutes>=w.Until?"Beendet die Schicht":"Wartet auf Arbeit";
+        string progress=job!=null?(a.Next!=null?"auf dem Weg":a.Work>0?"in Arbeit":"vorbereitet")+(a.Jobs.Count>1?$"   ·   danach {a.Jobs.Count-1} weitere":""):
+            w.Auto?"Übernimmt offene Hofarbeiten selbst":"Selbstständige Arbeit ist ausgeschaltet";
+        int held=a.Jobs.Count(j=>Valley.StaffTools.Contains(j.Tool));
+        // Own orders that the staff could take over, counted like the hand-over: an order already begun stays.
+        int offer=V.Player.Jobs.Skip(V.Player.Work>0?1:0).Count(j=>Valley.StaffTools.Contains(j.Tool));
+        const float width=MenuWidth;
+        float h=156+44+44+(offer>0?44:0)+(job!=null?44:0)+8;
+        BeginPopup(width,h);
+        Card(0,0,width,h,Milk);
+        Sign("people",30,30,30,Mint);
+        T(w.Name,54,27,width-114,22,Ink,false,true);
+        Button(width-52,10,40,36,"×",()=>App.Open(""));
+        T(role,16,62,width-32,15,Fade);
+        T(doing,16,90,width-32,17,Ink);
+        T(progress,16,114,width-32,14,Fade);
+        T($"Motivation {w.Mood} %   ·   Zufriedenheit {w.Content} %",16,138,width-32,14,w.Mood<30||w.Content<30?Rust:Fade);
+        float y=156,half=(width-30)/2;
+        bool tracked=View.Tracking(a)&&View.Follow;
+        Button(12,y,half,38,tracked?"Kamera lösen":"Folgen",()=>{
+            if(tracked){View.Follow=false;App.Open("");}else{App.Open("");View.Track(a);}
+        },!tracked,size:16,control:"Person folgen",advice:$"Die Kamera begleitet {first} bis zum Schichtende. F löst die Verfolgung.");
+        Button(18+half,y,half,38,"Nahansicht",()=>{App.Open("");View.CloseUp(a);},size:16,control:"Person nah",
+            advice:"Aus der Nähe zusehen. Zurück über die Kamerataste.");
+        y+=44;
+        Button(12,y,half,38,"Personal",()=>OpenStaff(0,key),size:16,control:"Person Personal",
+            advice:$"Vertrag, Schichten, Fähigkeiten und Lohn von {first}.");
+        Button(18+half,y,half,38,"Aufgaben",()=>OpenStaff(1,key),size:16,control:"Person Aufgaben",
+            advice:"Offene Hofarbeiten, wer sie übernehmen kann und was sie kosten.");
+        y+=44;
+        if(offer>0){
+            Button(12,y,width-24,38,offer==1?"Meinen Auftrag übergeben":$"Meine {offer} Aufträge übergeben",()=>App.Act(V.HandOver(key),true),
+                blocked:F.Minutes>=w.Until?$"Die Schicht von {first} endet gerade.":null,size:16,control:"Person übergeben",
+                advice:$"Passende Aufträge aus deinem Arbeitsplan wechseln unverändert zu {first}. Die Gießkanne wechselt nur für alle Gießaufträge zusammen.");
+            y+=44;
+        }
+        if(job!=null)
+            CancelButton(12,y,width-24,38,held>0?$"{held} {(held==1?"Auftrag":"Aufträge")} stoppen":"Aufträge stoppen",()=>{App.Act(V.StopStaff(key),true);App.Open("");},
+                blocked:held>0?null:$"Keine offenen Aufträge. {first} lagert nur noch die Ernte ein.",size:16,control:"Person Stopp",
+                advice:$"Gibt Gießkanne und Schubkarre sofort frei. Ernte in der Kiste wird noch eingelagert. Danach wartet {first} auf deine Zuteilung.");
+        EndPopup();
+    }
+
+    // Planned work at its place. Every own order that belongs to an object or a new bed gets a numbered
+    // badge there, the order at hand first. Several orders at one place share a badge. Like every plate
+    // it is a control only in selection mode, outside the garden centre and without another window,
+    // and then it opens the work plan.
+    internal const int PlanPlaces=6;
+    // The list follows the queues and is rebuilt only when an order comes, goes or the map changes,
+    // so a long plan costs no garbage per frame. Each queue ends with a null in the snapshot.
+    (Valley? world,int revision) planKey;
+    readonly List<TaskOrder?> planSeen=[];
+    readonly List<(Vector3 ground,bool now,string id,string text,string tip,Action open,bool own)> planPlaces=[];
+    Action? openPlan;
+    // Employees on duty show their orders the same way, on their own plate and with their initial.
+    // Their badge opens their tasks in the staff window.
+    void PlanMarks(){
+        if(View.InCloseUp||View.Distance>=MapZoom||App.Panel is "retreat" or "morning" or "route")return;
+        if(V.Player.Jobs.Count==0&&!CrewPlans())return;
+        if(!SamePlan())ListPlan();
+        foreach(var p in planPlaces)PlanBadge(p.ground,p.now,p.id,p.text,p.tip,p.open,p.own);
+    }
+    bool CrewPlans(){
+        if(S.Staff is not {} book)return false;
+        foreach(var w in book.Crew)if(!w.Left&&w.OnDuty&&w.Body.Jobs.Count>0)return true;
+        return false;
+    }
+    bool SamePlan(){
+        if(planKey!=(V,V.Revision))return false;
+        int k=0;
+        if(!Unchanged(V.Player.Jobs,ref k))return false;
+        if(S.Staff is {} book)
+            foreach(var w in book.Crew)if(!w.Left&&w.OnDuty&&!Unchanged(w.Body.Jobs,ref k))return false;
+        return k==planSeen.Count;
+    }
+    bool Unchanged(List<TaskOrder> jobs,ref int k){
+        if(k+jobs.Count>=planSeen.Count)return false;
+        for(int i=0;i<jobs.Count;i++)if(!ReferenceEquals(planSeen[k+i],jobs[i]))return false;
+        k+=jobs.Count;
+        return planSeen[k++]==null;
+    }
+    void ListPlan(){
+        planKey=(V,V.Revision);
+        planSeen.Clear();planPlaces.Clear();
+        var keys=new List<string>();
+        openPlan??=()=>App.Open("jobs");
+        Place(V.Player.Jobs,"","",openPlan,"Öffnet den Arbeitsplan.");
+        if(S.Staff is {} book)
+            foreach(var w in book.Crew){
+                if(w.Left||!w.OnDuty)continue;
+                string key=w.Key,first=FirstName(w);
+                Place(w.Body.Jobs,first[..1],key+" ",()=>OpenStaff(1,key),$"Öffnet die Aufgaben von {first}.",w.Name);
+            }
+        void Place(List<TaskOrder> jobs,string initial,string prefix,Action open,string click,string? who=null){
+            planSeen.AddRange(jobs);planSeen.Add(null);
+            int from=planPlaces.Count;
+            bool own=who==null;
+            for(int i=0;i<jobs.Count;i++){
+                var j=jobs[i];
+                if(!own&&!Valley.StaffTools.Contains(j.Tool))continue;
+                Vector3 ground;string key;
+                if(j.Id!=0&&V.By(j.Id) is {} site){ground=WorldView.Locate(site);key="site "+site.Id;}
+                else if(own&&j.Tool=="hoe"){ground=new(j.Goal.X+1,0,j.Goal.Z+1);key=$"bed {j.Goal.X} {j.Goal.Z}";}
+                else continue;
+                string step=$"{i+1}. "+(own?Valley.Label(j.Tool):V.StaffJobTitle(j));
+                int known=keys.IndexOf(prefix+key);
+                if(known>=0){var p=planPlaces[known];planPlaces[known]=p with{text=p.text+"·"+(i+1),tip=p.tip+"   ·   "+step};}
+                else if(planPlaces.Count-from<PlanPlaces){
+                    keys.Add(prefix+key);
+                    planPlaces.Add((ground,i==0,"Plan "+prefix+(i+1),initial+(i+1),(who==null?"":who+"   ·   ")+step,open,own));
+                }
+            }
+            for(int k=from;k<planPlaces.Count;k++)planPlaces[k]=planPlaces[k] with{tip=planPlaces[k].tip+"   ·   "+click};
+        }
+    }
+    void PlanBadge(Vector3 ground,bool now,string id,string text,string tip,Action open,bool own){
+        var point=View.OnGround(ground+Vector3.Up*1.25f);
+        if(View.Eye.IsPositionBehind(point))return;
+        var p=View.Eye.UnprojectPosition(point);
+        float width=Math.Max(30,16+text.Length*9);
+        if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;
+        var r=new Rect2(p.X-width/2,p.Y-15,width,30);
+        bool reach=Touch(r);
+        Box(r.Position.X,r.Position.Y,width,30,own?Pine:Deep,15);
+        if(reach){
+            Face(FaceRole.Flat,r,id,open,tip:tip,radius:15);
+            Uncover(r);
+            if(Hot(r))Frame(r,Edge,15);
+        }
+        T(text,r.Position.X+4,p.Y,width-8,16,now?Milk:Ochre,true);
     }
 
     internal const float AppleMark=4.8f;
@@ -370,29 +535,37 @@ public partial class Hud
 
 public partial class WorldView
 {
+    // Village people and Mira keep one figure each. Employees have theirs only while their shift runs.
+    internal static Agent? Someone(Valley v,int id)=>id>=0&&id<v.S.People.Count?v.S.People[id]:v.Crew.FirstOrDefault(w=>w.OnDuty&&w.Body.Id==id)?.Body;
+    internal Person? FigureOf(Valley v,Agent a){
+        if(a.Id>=0&&a.Id<v.S.People.Count)return people[a.Id];
+        return v.Crew.FirstOrDefault(w=>w.Body==a) is {} w?crew.GetValueOrDefault(w.Key):null;
+    }
     // People are picked in front of the nearest wall or ground point. A minimum
-    // pointer radius keeps distant figures reachable.
+    // pointer radius keeps distant figures reachable. Employees on duty count like everyone else.
     internal Agent? PickPerson(Valley v,Vector2 cursor){
         var origin=Eye.ProjectRayOrigin(cursor);
         Pick(v,cursor,out float wall);
         Agent? found=null;
         float best=float.PositiveInfinity;
-        foreach(var a in v.S.People){
-            var figure=people[a.Id];
-            if(!figure.Visible)continue;
+        void Consider(Agent a,Person figure){
+            if(!figure.Visible)return;
             var feet=figure.GlobalPosition;
             var low=feet+Vector3.Up*.45f;
             var high=feet+Vector3.Up*(figure.HeadHeight+.14f);
-            if(Eye.IsPositionBehind(low)||Eye.IsPositionBehind(high))continue;
+            if(Eye.IsPositionBehind(low)||Eye.IsPositionBehind(high))return;
             float depth=origin.DistanceTo(low.Lerp(high,.5f));
-            if(depth>wall+2.2f||depth>=best)continue;
+            if(depth>wall+2.2f||depth>=best)return;
             Vector2 from=Eye.UnprojectPosition(low),to=Eye.UnprojectPosition(high);
             float reach=Math.Max(9,(to-from).Length()*.19f);
             var along=to-from;
             float t=along.LengthSquared()<.01f?0:Math.Clamp((cursor-from).Dot(along)/along.LengthSquared(),0,1);
-            if(cursor.DistanceTo(from+along*t)>reach)continue;
+            if(cursor.DistanceTo(from+along*t)>reach)return;
             found=a;best=depth;
         }
+        foreach(var a in v.S.People)Consider(a,people[a.Id]);
+        foreach(var w in v.Crew)
+            if(w.OnDuty&&crew.TryGetValue(w.Key,out var figure))Consider(w.Body,figure);
         return found;
     }
 }
