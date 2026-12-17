@@ -9,7 +9,7 @@ namespace Tal;
 
 public sealed record ImplementSpec(string Action,int Percent,decimal Price,int Grams,int Millilitres);
 public sealed record OrchardSpec(decimal Price,int First,int Interval,int Season,int Alone,int Bonus,int Keep,
-    bool Donor,int Group,string Color,double Crown);
+    bool Donor,int Group,string Color,double Crown,string Fruit="apple");
 public sealed record CoolingSpec(decimal Price,int Slots,decimal Solar,decimal Tariff,decimal Idle,decimal Load,decimal Peak);
 public sealed record ContainerSpec(int Ml,decimal Price,bool Bottle);
 public sealed record CookingSpec(int Count,int Nights,decimal Cost,decimal Price,int Keep,string Color,string Preferred);
@@ -172,10 +172,12 @@ public sealed class BloomContent
             e.Dependencies=["bau.shed"];
             Live(e,"Refrigeration · Verdichter");
         }else if(e.Orchard is {} a){
-            Check(g.Id=="sort"&&e.Links.Contains("FL-004")&&e.Links.Contains("saat.jungapfel")&&Price(a.Price)&&a.First is >=6 and <=60&&
+            // Jede Sorte verweist auf das Anbauprofil ihrer Frucht (FL-004 beim Apfel) und auf den veredelten Jungbaum.
+            string plant=Valley.TreeFruitKey(a.Fruit)&&Valley.Atlas.Profiles.TryGetValue(a.Fruit,out var tree)?tree.Ref:"";
+            Check(g.Id=="sort"&&plant!=""&&e.Links.Contains(plant)&&e.Links.Contains("saat.jungapfel")&&Price(a.Price)&&a.First is >=6 and <=60&&
                 a.Interval is >=3 and <=30&&a.Alone>0&&a.Alone<=6&&a.Bonus is >=1 and <=5&&a.Alone+a.Bonus<=6&&a.Keep is >=1 and <=90&&
                 a.Season is >=0 and <=2&&a.Group is >=1 and <=7&&a.Crown is >=0.6 and <=1.3&&Hue(a.Color)&&Varieties.TryAdd(e.Id,e),e.Id);
-            e.Dependencies=["FL-004","saat.jungapfel"];Live(e,"OrchardTree · "+a.Color);
+            e.Dependencies=[plant,"saat.jungapfel"];Live(e,"OrchardTree · "+a.Color);
         }else if(e.Container is {} p){
             Check(g.Id=="pack"&&e.Links.Contains("stoff.glas")&&p.Ml is >=50 and <=5000&&Price(p.Price)&&Packaging.TryAdd(e.Id,e),e.Id);
             e.Dependencies=["stoff.glas"];Live(e,"JarIcon · "+p.Ml+" ml");

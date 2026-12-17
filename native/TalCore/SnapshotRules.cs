@@ -211,7 +211,7 @@ internal static class SnapshotRules
                 // Products added after the recorded day had no price on that day.
                 Require(r.Day < s.Packs!.Since && Valley.Library.Recipes.ContainsKey(key) ||
                         r.Day < s.Fishery!.Since && Fishery.IsProduct(key) ||
-                        (r.Day < s.Diary!.Since || !priced.Contains(key)) && Valley.Atlas.Freshness.ContainsKey(key), "Fehlender Tagespreis");
+                        (r.Day < s.Diary!.Since || !priced.Contains(key)) && (Valley.Atlas.Freshness.ContainsKey(key) || Valley.TreeFruitKey(key)), "Fehlender Tagespreis");
             }
         }
     }
