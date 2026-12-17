@@ -469,10 +469,57 @@ static class LogicAudit
         return notes;
     }
 
+    // BP-115.03: Angestellte ohne unvereinbare Aufgaben, nach jedem Schritt. Wer gegangen ist, hat weder Dienst noch
+    // Aufträge, wer heute krank ist oder lernt, ist nicht im Dienst, und höchstens eine Person führt die Tagesplanung.
+    // Die Speicherprüfung kennt die erste und letzte Regel, prüft sie aber nur bei jedem 25. Schritt.
+    static void Duties(Trial run)
+    {
+        var v = run.V;
+        if (v.S.Staff is not { } book) return;
+        foreach (var w in book.Crew)
+        {
+            if (w.Left && (w.OnDuty || w.Body.Jobs.Count != 0))
+                run.Note("P0 Angestellte mit unvereinbaren Aufgaben", $"{w.Name} ist gegangen und {(w.OnDuty ? "im Dienst" : $"hat {w.Body.Jobs.Count} Aufträge")}");
+            else if (!w.Left && v.Absent(w, v.F.Day) && w.OnDuty)
+                run.Note("P0 Angestellte mit unvereinbaren Aufgaben", $"{w.Name} ist heute {(v.F.Day <= w.Sick ? "krank" : "in der Fortbildung")} und im Dienst");
+        }
+        if (book.Crew.Count(w => w.Lead) is > 1 and var leads)
+            run.Note("P0 Angestellte mit unvereinbaren Aufgaben", $"{leads} Personen führen die Tagesplanung");
+    }
+
+    // Gegenprobe zu Duties: ein Hof mit zwei Angestellten bleibt still, Dienst trotz Krankheit, Dienst nach dem
+    // Weggang und zwei Personen in der Tagesplanung lösen je den Befund aus.
+    static List<string> DutiesCases()
+    {
+        var notes = new List<string>();
+        List<string> Probe(Action<Valley, Worker, Worker> change)
+        {
+            var run = new Trial(4711, 0) { Day = 1 };
+            var v = run.V;
+            v.F.Money = 20000;
+            if (!v.Engage("tomke", Contract.Teilzeit).Ok || !v.Engage("selma", Contract.Vollzeit).Ok)
+                return ["P2 Personalprüfung ohne Angestellte"];
+            change(v, v.Employee("tomke")!, v.Employee("selma")!);
+            Duties(run);
+            return run.Findings;
+        }
+        bool Finds(List<string> f) => f.Any(x => x.StartsWith("P0 Angestellte mit unvereinbaren Aufgaben"));
+        var calm = Probe((_, _, _) => { });
+        if (calm.Count != 0) notes.Add("P0 Personalprüfung meldet einen stimmigen Hof · " + string.Join(" · ", calm));
+        if (!Finds(Probe((v, a, _) => { a.Sick = v.F.Day; a.Until = 900; })))
+            notes.Add("P0 Personalprüfung übersieht Dienst trotz Krankheit");
+        if (!Finds(Probe((_, a, _) => { a.Left = true; a.Until = 900; })))
+            notes.Add("P0 Personalprüfung übersieht Dienst nach dem Weggang");
+        if (!Finds(Probe((_, a, b) => { a.Lead = true; b.Lead = true; })))
+            notes.Add("P0 Personalprüfung übersieht zwei Personen in der Tagesplanung");
+        return notes;
+    }
+
     static void Integrity(Trial run)
     {
         var v = run.V;
         Goods(run);
+        Duties(run);
         if (v.S.Deal is { } d)
         {
             var terms = (d.Buyer, d.K, d.Units, d.Grade, d.Price, d.Penalty, d.Bonus);
@@ -1186,6 +1233,7 @@ static class LogicAudit
         findings.AddRange(pace);
         findings.AddRange(Cases());
         findings.AddRange(GoodsCases());
+        findings.AddRange(DutiesCases());
         findings.AddRange(SaltOnce());
         findings.AddRange(InsuredOnce());
         var (minds, mindSummary) = Minds(8);
@@ -1195,7 +1243,7 @@ static class LogicAudit
         findings.AddRange(minds); findings.AddRange(shortfall); findings.AddRange(farm); findings.AddRange(legacy);
         var serious = findings.Where(f => !f.StartsWith("P3")).ToList();
         if (serious.Count > 0) throw new InvalidOperationException("Logikprüfung · " + string.Join(" | ", serious));
-        Console.WriteLine($"OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {paper} Verträge, Regelvorschläge und Policen · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {Asked} Auskünfte zum nächsten Schritt ohne Nebenwirkung, {Daily} davon auf dem laufenden Hof · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · jede Ware nach jedem Schritt in genau einer Charge und nie doppelt verplant · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");
+        Console.WriteLine($"OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {paper} Verträge, Regelvorschläge und Policen · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {Asked} Auskünfte zum nächsten Schritt ohne Nebenwirkung, {Daily} davon auf dem laufenden Hof · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · jede Ware nach jedem Schritt in genau einer Charge und nie doppelt verplant · Angestellte nie krank, in Fortbildung oder gegangen im Dienst, höchstens eine Tagesplanung · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");
     }
 
     public static void Frames(uint seed, double horizon)
@@ -1221,6 +1269,7 @@ static class LogicAudit
         for (uint g = 0; g < Math.Min(games, 4); g++) findings.AddRange(Pace(first + 31 * g + 5));
         findings.AddRange(Cases());
         findings.AddRange(GoodsCases());
+        findings.AddRange(DutiesCases());
         findings.AddRange(SaltOnce());
         findings.AddRange(InsuredOnce());
         foreach (var (notes, summary) in new[] { Minds(8), Shortfall(), BigFarm(7), Legacy(100) })
