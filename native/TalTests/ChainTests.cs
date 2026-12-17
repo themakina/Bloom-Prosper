@@ -450,7 +450,7 @@ public static class ChainTests
             // Vlies: Droht heute Nacht Frost an bepflanzten Beeten, deckt der Hof so viele Beete ab, die gefährdetsten
             // zuerst. Auch hier nur mit einer Reserve in der Kasse.
             if(cover&&!lazy&&v.F.Tiles.Count(v.FrostThreat) is >0 and int threatened&&v.FleeceOffer(threatened) is {Ok:true} quote&&v.F.Money>=quote.Cost+20){
-                Assert(v.ConfirmFleece(quote).Ok&&quote.Sites.All(v.Covered)&&!v.ConfirmFleece(quote).Ok,"Vlies");
+                Assert(v.ConfirmFleece(quote).Ok&&quote.Sites.All(v.Fleeced)&&!v.ConfirmFleece(quote).Ok,"Vlies");
                 spent+=quote.Cost;fleece+=quote.Cost;fleeced+=quote.Beds;
             }
             int trips=0;

@@ -144,13 +144,13 @@ public static class FrostTests
         decimal money=a.F.Money;
         Check(offer.Ok&&offer.Cost==FrostLedger.Fee&&offer.Sites.Count==1&&Limit(a.F.Find(offer.Sites[0])!.Crop)==FrostLedger.Tender&&offer.Room==crops.Length,"Angebot");
         Check(a.ConfirmFleece(offer).Ok&&!a.ConfirmFleece(offer).Ok&&a.F.Money==money-FrostLedger.Fee&&a.F.Log.Expense["Vlies"]==FrostLedger.Fee&&
-            a.FleecePaid==FrostLedger.Fee&&a.Covered(offer.Sites[0])&&a.FleeceOffer(1).Room==crops.Length-1,"Vlies gebucht");
+            a.FleecePaid==FrostLedger.Fee&&a.Fleeced(offer.Sites[0])&&a.FleeceOffer(1).Room==crops.Length-1,"Vlies gebucht");
         int[] expected=new int[cells.Count];
         int counted=0,warned=0;
         for(int day=a.F.Day;day<=63;day++){
             a.F.Forecast=b.F.Forecast="sun";
             var beds=Beds(a);
-            var nights=beds.Select(t=>Site(a,a.InspectPlant(t).Site.Temperature)+(a.Covered(t.Id)?FrostLedger.Cover:0)).ToArray();
+            var nights=beds.Select(t=>Site(a,a.InspectPlant(t).Site.Temperature)+(a.Fleeced(t.Id)?FrostLedger.Cover:0)).ToArray();
             Check(beds.Select(a.BedNight).SequenceEqual(nights),$"Tag {day} · Nacht am Beet");
             var open=beds.Select(t=>!t.Ready).ToArray();
             bool frost=Night(a.ClimateAt(a.Home).Temperature,a.F.Weather)<0;
@@ -171,7 +171,7 @@ public static class FrostTests
             }
             a=Reload(a);b=Reload(b);
         }
-        int under=Array.FindIndex(Beds(a),t=>a.Covered(t.Id));
+        int under=Array.FindIndex(Beds(a),t=>a.Fleeced(t.Id));
         Check(a.S.Frost!.Bitten==expected.Sum()&&b.S.Frost!.Bitten==0,"Beetnächte im Hauptbuch");
         int fewer=Beds(a).Sum(a.FrostLoss);
         // Am ersten Sommermorgen ist das Vlies abgenommen, und es gibt keines mehr bis zum nächsten Frühling.

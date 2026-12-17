@@ -80,7 +80,7 @@ public partial class Hud
         chainLitres=Math.Clamp(need>supply?(int)Math.Ceiling(need-supply):5,1,Math.Max(1,room));
         // Vorschlag: so viele Beete, wie jetzt ohne Drainage im Wasser stehen oder heute Nacht ohne Vlies erfrieren,
         // mindestens eines.
-        chainBeds=name=="frost"?Math.Clamp(F.Tiles.Count(t=>V.FrostThreat(t)&&!V.Covered(t.Id)),1,Math.Max(1,V.FleeceOffer(1).Room)):
+        chainBeds=name=="frost"?Math.Clamp(F.Tiles.Count(t=>V.FrostThreat(t)&&!V.Fleeced(t.Id)),1,Math.Max(1,V.FleeceOffer(1).Room)):
             Math.Clamp(F.Tiles.Count(t=>V.Waterlogged(t)&&!V.Drained(t.Id)),1,Math.Max(1,V.DrainOffer(1).Room));
     }
 

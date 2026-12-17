@@ -82,14 +82,14 @@ public partial class Main
         regions+=Ui.AuditPremium();
         Shot("frost-vlies");
         Hit("Vlies abbrechen");yield return 0;
-        Must(!Ui.FleeceReviewing&&V.F.Money==money&&V.FleecePaid==0&&!V.Covered(one.Sites[0]),"Abbruch ohne Buchung");
+        Must(!Ui.FleeceReviewing&&V.F.Money==money&&V.FleecePaid==0&&!V.Fleeced(one.Sites[0]),"Abbruch ohne Buchung");
         Hit("Vlies legen");yield return 0;
         V.F.Money-=1;yield return 0;
         Must(Ui.FleeceReviewing&&!Ui.HasAction("Vlies bestätigen"),"Veraltetes Angebot lässt sich nicht buchen");
         V.F.Money+=1;yield return 0;
         Hit("Vlies bestätigen");yield return 0;
         int covered=one.Sites[0];
-        Must(V.F.Money==money-one.Cost&&V.F.Log.Expense["Vlies"]==one.Cost&&V.FleecePaid==one.Cost&&V.Covered(covered)&&V.FleeceOffer(1).Room==room-1&&
+        Must(V.F.Money==money-one.Cost&&V.F.Log.Expense["Vlies"]==one.Cost&&V.FleecePaid==one.Cost&&V.Fleeced(covered)&&V.FleeceOffer(1).Room==room-1&&
             V.BedNight(V.F.Find(covered)!)==night0[Array.IndexOf(beds,covered)]+FrostLedger.Cover,"Ein Beet mit Vlies gebucht");
         regions+=Ui.AuditPremium();
 
@@ -97,7 +97,7 @@ public partial class Main
         Hit("Spätfrost Aus");yield return 0;
         Must(V.FrostRule==0&&!Ui.HasAction("Vlies legen")&&Enumerable.Range(0,4).All(i=>!V.FrostThreat(Bed(i)))&&V.FrostChain().Stage==0,"Regel Aus ohne Folgen");
         Hit("Spätfrost Mittel");yield return 0;
-        Must(V.FrostRule==2&&V.FleecePaid==one.Cost&&V.Covered(covered),"Regel zurück auf Mittel");
+        Must(V.FrostRule==2&&V.FleecePaid==one.Cost&&V.Fleeced(covered),"Regel zurück auf Mittel");
 
         // Orte zum Eingreifen: Talbote, Pflanzenverlauf des gefährdetsten Beets, Ernte, Haushalte.
         Ui.OpenChain("weather","frost");yield return 0;Hit("Kette handeln");yield return 0;
@@ -132,7 +132,7 @@ public partial class Main
         // Speichern und Laden vor der Frostnacht.
         var saved=ValleyStore.Encode(V);
         var copy=ValleyStore.Decode(saved);
-        Must(saved.SequenceEqual(ValleyStore.Encode(copy))&&copy.FrostRule==2&&copy.FleecePaid==one.Cost&&copy.Covered(covered)&&
+        Must(saved.SequenceEqual(ValleyStore.Encode(copy))&&copy.FrostRule==2&&copy.FleecePaid==one.Cost&&copy.Fleeced(covered)&&
             copy.FrostChain().Links.Select(l=>l.Value).SequenceEqual(V.FrostChain().Links.Select(l=>l.Value)),"Kette nach dem Laden gleich");
 
         // Die Frostnacht: Jedes Beet erfriert genau dann, wenn seine Nacht unter die Grenze seiner Kultur fällt.

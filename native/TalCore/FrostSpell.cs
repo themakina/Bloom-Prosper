@@ -94,7 +94,7 @@ public sealed partial class Valley
     public int FrostLow=>S.Frost?.Low??0;
     public IReadOnlyList<FrostEpisode> FrostHistory=>S.Frost?.Past??(IReadOnlyList<FrostEpisode>)Array.Empty<FrostEpisode>();
     public decimal FleecePaid=>S.Frost?.Paid??0;
-    public bool Covered(int site)=>S.Frost?.Covered.BinarySearch(site)>=0;
+    public bool Fleeced(int site)=>S.Frost?.Covered.BinarySearch(site)>=0;
     int FrostGap=>S.Frost?.Gap??0;
     // Der erste Frühling eines Hofes ist Schonzeit: Das Spiel beginnt am ersten Frühlingstag mit den häufigsten
     // Frostnächten, und die erste Saat soll den ersten Verkauf erreichen. Frostnächte werden nur gezählt.
@@ -125,7 +125,7 @@ public sealed partial class Valley
         return NightLow(home,F.Weather)+Math.Clamp((int)((site-home)/3f),-2,1);
     }
     // Die heutige Nacht an einem Beet, mit Vlies um Cover Grad wärmer.
-    public int BedNight(Tile t)=>By(t.Id) is {} site?SiteNight(ClimateAt(site).Temperature)+(Covered(t.Id)?FrostLedger.Cover:0):0;
+    public int BedNight(Tile t)=>By(t.Id) is {} site?SiteNight(ClimateAt(site).Temperature)+(Fleeced(t.Id)?FrostLedger.Cover:0):0;
     // Fällt die heutige Nacht an diesem Beet unter die Grenze seiner Kultur?
     public bool FrostThreat(Tile t)=>FrostCounts&&F.Season==0&&t.Crop!=""&&!t.Ready&&Outdoors(t)&&
         FrostTonight.Stage>0&&BedNight(t)<FrostLimit(t.Crop);
@@ -148,7 +148,7 @@ public sealed partial class Valley
     // Ein Freilandbeet erfriert in einer Frostnacht, wenn seine eigene Nacht unter die Grenze der Kultur fällt.
     // Reife Ernte und Beete unter Glas bleiben unberührt, Vlies hält die Nacht um Cover Grad wärmer.
     public bool FrostBite(Tile t,LocalClimate site,PlantRange range)=>S.Frost is {Rule:>0} f&&f.Last==F.Day&&!FrostGrace&&
-        t.Crop!=""&&!t.Ready&&Outdoors(t)&&SiteNight(site.Temperature)+(Covered(t.Id)?FrostLedger.Cover:0)<FrostLimit(range);
+        t.Crop!=""&&!t.Ready&&Outdoors(t)&&SiteNight(site.Temperature)+(Fleeced(t.Id)?FrostLedger.Cover:0)<FrostLimit(range);
 
     // Wie bei Trockenheit und Nässe zählt eine widerstandsfähige Hofsorte weniger Nächte.
     public (int Missing,int Grade) FrostToll(Tile t)=>History(t) is {Frost:>0} r&&S.Frost is {Rule:>0} f?f.Toll(StressNights(t,r.Frost)):(0,0);
@@ -229,7 +229,7 @@ public sealed partial class Valley
     }
 
     // Freilandbeete ohne Vlies, das gefährdetste zuerst: wärmeliebend vor üblich vor abgehärtet, bepflanzt vor leer.
-    List<Tile> FleeceCandidates()=>F.Tiles.Where(t=>Outdoors(t)&&!Covered(t.Id))
+    List<Tile> FleeceCandidates()=>F.Tiles.Where(t=>Outdoors(t)&&!Fleeced(t.Id))
         .OrderBy(t=>t.Crop==""||t.Ready?1:0).ThenByDescending(t=>t.Crop==""?int.MinValue:FrostLimit(t.Crop)).ThenBy(t=>t.Id).ToList();
     // Vorschau und Buchung rechnen mit derselben Funktion.
     public FleeceOffer FleeceOffer(int beds)
@@ -308,8 +308,8 @@ public sealed partial class Valley
         var open=F.Tiles.Where(Outdoors).ToList();
         var beds=open.Where(t=>t.Crop!="").ToList();
         var growing=beds.Where(t=>!t.Ready).ToList();
-        int threat=growing.Count(FrostThreat),covered=open.Count(t=>Covered(t.Id));
-        int exposed=growing.Count(t=>!Covered(t.Id)&&FrostLimit(t.Crop)>FrostLedger.Severe+1);
+        int threat=growing.Count(FrostThreat),covered=open.Count(t=>Fleeced(t.Id));
+        int exposed=growing.Count(t=>!Fleeced(t.Id)&&FrostLimit(t.Crop)>FrostLedger.Severe+1);
         int warm=growing.Count(t=>FrostLimit(t.Crop)==FrostLedger.Tender),hardy=growing.Count(t=>FrostLimit(t.Crop)<=FrostLedger.Severe+1);
         var tolls=beds.Select(t=>(Bed:t,Toll:FrostToll(t),Frost:History(t)?.Frost??0)).ToList();
         int bitten=tolls.Count(x=>x.Frost>0),worse=tolls.Count(x=>x.Toll.Grade<0),fewer=beds.Sum(FrostLoss);

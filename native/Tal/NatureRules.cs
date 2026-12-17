@@ -60,7 +60,7 @@ public partial class Hud
         // ab welcher Nacht sie erfriert. Vom Frost steht nur das Wichtigste in der Zeile.
         if((V.WetRule>0||V.FrostRule>0)&&place.Kind=="bed"){
             int hold=V.DrainageOf(t),nights=V.History(t)?.Frost??0;
-            bool soggy=V.WetRule>0&&V.Waterlogged(t),threat=V.FrostThreat(t),covered=V.Covered(t.Id);
+            bool soggy=V.WetRule>0&&V.Waterlogged(t),threat=V.FrostThreat(t),covered=V.Fleeced(t.Id);
             string frost=V.FrostRule==0?"":threat?(covered?"erfriert trotz Vlies heute Nacht":"erfriert heute Nacht"):
                 nights>0?$"{nights} {(nights==1?"Frostnacht":"Frostnächte")}":covered?"unter Vlies":"";
             string soil=$"Boden {V.BedSoil(t)}   ·   {(hold>=3?"keine Staunässe":"Staunässe "+Valley.ToleranceName(hold))}";
