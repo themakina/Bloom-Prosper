@@ -3,6 +3,8 @@ using static Bloom.Result;
 namespace Tal;
 
 public sealed record ShiftPlan(int Start,int Minutes,string Kind);
+// Someone on call who stands in for a missed shift, booked like any shift on call. Why is Krank, Urlaub or Fortbildung.
+public sealed record CoverPlan(string Key,string Name,int Day,int Start,int Minutes,decimal Cost,string Why);
 
 // The clock starts and ends shifts. Every wage is one decision per person and day.
 public sealed partial class Valley
@@ -16,6 +18,55 @@ public sealed partial class Valley
         if(day<=w.Since||(w.Days>>Weekday(day)&1)==0||w.Study is {} c&&day<=c.Until)return null;
         return new(w.Start,ShiftMinutes(w.Kind),day<=w.Sick?"Krank":w.Off?.Contains(day)==true?"Urlaub":"Schicht");
     }
+    // A contract shift the person misses: sick, on leave or at a course.
+    public ShiftPlan? MissedShift(Worker w,int day){
+        if(w.Left||w.Kind==Contract.Aushilfe||day<=w.Since||(w.Days>>Weekday(day)&1)==0)return null;
+        string? why=day<=w.Sick?"Krank":w.Off?.Contains(day)==true?"Urlaub":w.Study is {} c&&day<=c.Until?"Fortbildung":null;
+        return why==null?null:new(w.Start,ShiftMinutes(w.Kind),why);
+    }
+    // The part of a missed shift someone on call can still take: today from now on, or tomorrow in full,
+    // 2 to 6 hours as any shift on call. A part already booked with someone on call counts as covered.
+    (int Day,int Start,int Minutes,string Why,Worker? By)? CoverSlot(Worker w,int from){
+        for(int day=Math.Max(from,F.Day);day<=F.Day+1;day++){
+            if(MissedShift(w,day) is not {} miss)continue;
+            int begin=day==F.Day?Math.Max(miss.Start,(int)Math.Ceiling(F.Minutes/5)*5):miss.Start;
+            int minutes=Math.Min(360,miss.Start+miss.Minutes-begin)/30*30;
+            if(minutes<120)continue;
+            var by=Crew.FirstOrDefault(c=>c.Kind==Contract.Aushilfe&&c.Booked is {} b&&b.Day==day&&b.Start<begin+minutes&&begin<b.Start+b.Minutes);
+            return (day,begin,minutes,miss.Kind,by);
+        }
+        return null;
+    }
+    // The colleague on call who knows most of the absent person's duties, then the cheaper one.
+    public CoverPlan? CoverFor(Worker w)=>CoverFor(w,F.Day);
+    CoverPlan? CoverFor(Worker w,int from){
+        if(CoverSlot(w,from) is not {By:null} slot)return null;
+        int Knows(Worker c)=>StaffTools.Count(t=>Duty(w,t)&&Level(c,Demand(t).Field)>=Demand(t).Level);
+        return Crew.Where(c=>c!=w&&c.Kind==Contract.Aushilfe&&BookingBlock(c.Key,slot.Day,slot.Start,slot.Minutes)=="")
+            .OrderByDescending(Knows).ThenBy(c=>c.Rate).ThenBy(c=>c.Key)
+            .Select(c=>new CoverPlan(c.Key,c.Name,slot.Day,slot.Start,slot.Minutes,ShiftWage(c.Rate,slot.Minutes),slot.Why)).FirstOrDefault();
+    }
+    // One sentence for the farm post and the staff window: the proposal, the colleague already booked, or why nobody can come.
+    public string CoverNote(Worker w)=>CoverNote(w,F.Day);
+    string CoverNote(Worker w,int from){
+        if(CoverSlot(w,from) is not {} slot)return "";
+        string first=w.Name.Split(' ')[0],when=$"am Tag {slot.Day} ({WeekdayNames[Weekday(slot.Day)]}) von {Clock(slot.Start)} bis {Clock(slot.Start+slot.Minutes)} Uhr";
+        if(slot.By is {} by)return $"{by.Name} vertritt {first} {when}.";
+        if(CoverFor(w,from) is {} plan)return $"Vorschlag: {plan.Name} vertritt {first} {when} für {Euro.Show(plan.Cost)}.";
+        var temps=Crew.Where(c=>c!=w&&c.Kind==Contract.Aushilfe).ToList();
+        return temps.Count==0?$"Für {first} steht keine Aushilfe auf Abruf bereit. Übergib Aufträge an das übrige Personal oder stelle eine Aushilfe ein.":
+            $"Keine Vertretung für {first} frei: "+string.Join(" ",temps.Select(c=>BookingBlock(c.Key,slot.Day,slot.Start,slot.Minutes)).Distinct());
+    }
+    // Who already stands in for the next missed shift of today or tomorrow.
+    public Worker? StandInBy(Worker w)=>CoverSlot(w,F.Day)?.By;
+    // Books the proposed colleague for the missed shift. The wage is booked at the start of that shift, as always.
+    public Result StandIn(string key){
+        if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf deinem Hof.");
+        if(CoverFor(w) is not {} plan)return No(CoverNote(w) is {Length:>0} note?note:$"{w.Name} fehlt heute und morgen in keiner Schicht.");
+        var r=BookShift(plan.Key,plan.Day,plan.Start,plan.Minutes);
+        return r.Ok?Yes($"Vertretung für {w.Name.Split(' ')[0]}   ·   {r.Message}"):r;
+    }
+
     // Staff warnings are written in the moment they happen: sickness, a wish for leave, a shift that could not be paid.
     // The client asks for those it has not shown yet. A loaded farm starts quietly.
     (int Day,int Minutes,string Text)? staffMark;
@@ -126,7 +177,9 @@ public sealed partial class Valley
                 if(StaffRoll(S.Seed,card.Number,next,1)<risk){
                     w.Sick=next+(int)(StaffRoll(S.Seed,card.Number,next,2)*3);
                     if(w.Booked is {} b&&b.Day<=w.Sick)w.Booked=null;
-                    AddNotice($"{w.Name} ist krank bis Tag {w.Sick}. "+(w.Kind==Contract.Aushilfe?"Gebuchte Schichten entfallen ohne Kosten.":"Geplante Schichten entfallen, der Lohn läuft weiter."),BulletinKind.Warning,0,"crew");
+                    AddNotice($"{w.Name} ist krank bis Tag {w.Sick}. "+(w.Kind==Contract.Aushilfe?"Gebuchte Schichten entfallen ohne Kosten.":
+                        "Geplante Schichten entfallen, der Lohn läuft weiter."+(CoverNote(w,next) is {Length:>0} cover?" "+cover+
+                        (CoverFor(w,next)!=null?" Buche die Vertretung im Fenster Personal.":""):"")),BulletinKind.Warning,0,"crew");
                 }
             }
             if(w.Kind!=Contract.Aushilfe&&w.Holidays>0&&w.Wish==0&&w.Off==null&&StaffRoll(S.Seed,card.Number,next,3)<.12){

@@ -1022,6 +1022,52 @@ static class WorkforceTests
             "ohne Geld abgelehnt mit Grund, um 06:00 beim Durchspielen der Nacht, abbestellt ohne Buchung");
     }
 
+    // An absence of a contract shift gets a proposal: the colleague on call who knows most of the duties, booked once.
+    static void StandIn(){
+        var v=Farm();v.F.Money=500;
+        Accept(v.Engage("tomke",Contract.Teilzeit));
+        var tomke=v.Employee("tomke")!;
+        var none=v.StandIn("tomke");
+        Check(v.CoverFor(tomke)==null&&v.CoverNote(tomke)==""&&!none.Ok&&none.Message=="Tomke Harms fehlt heute und morgen in keiner Schicht.","Kein Ausfall · "+none.Message);
+        v=Night(v);tomke=v.Employee("tomke")!;
+        tomke.Sick=3;
+        var alone=v.StandIn("tomke");
+        Check(v.F.Day==2&&v.MissedShift(tomke,3) is {Start:480,Minutes:240,Kind:"Krank"}&&v.CoverFor(tomke)==null&&!alone.Ok&&
+            alone.Message=="Für Tomke steht keine Aushilfe auf Abruf bereit. Übergib Aufträge an das übrige Personal oder stelle eine Aushilfe ein.","Ohne Aushilfe · "+alone.Message);
+        Accept(v.Engage("enno",Contract.Aushilfe));Accept(v.Engage("selma",Contract.Aushilfe));
+        var plan=v.CoverFor(tomke)!;
+        var sub=v.Employee(plan.Key)!;
+        Check(plan is {Day:3,Start:480,Minutes:240,Why:"Krank"}&&plan.Cost==Valley.ShiftWage(sub.Rate,240)&&sub.Kind==Contract.Aushilfe&&
+            v.CoverNote(tomke)==$"Vorschlag: {sub.Name} vertritt Tomke am Tag 3 (Mi) von 08:00 bis 12:00 Uhr für {Euro.Show(plan.Cost)}.",
+            "Vorschlag · "+v.CoverNote(tomke));
+        decimal cash=v.F.Money;
+        var booked=v.StandIn("tomke");
+        Check(booked.Ok&&booked.Message.StartsWith("Vertretung für Tomke   ·   "+sub.Name+" kommt morgen von 08:00 bis 12:00 Uhr")&&
+            sub.Booked==new Booking(3,480,240)&&v.F.Money==cash,"Vertretung gebucht · "+booked.Message);
+        var twice=v.StandIn("tomke");
+        Check(v.StandInBy(tomke)==sub&&!twice.Ok&&twice.Message==$"{sub.Name} vertritt Tomke am Tag 3 (Mi) von 08:00 bis 12:00 Uhr."&&v.CoverFor(tomke)==null&&
+            v.Crew.Count(c=>c.Booked!=null)==1,"Kein zweiter Vorschlag · "+twice.Message);
+        v=Reload(v);tomke=v.Employee("tomke")!;
+        Check(v.CoverNote(tomke)==twice.Message,"Nach dem Laden besetzt");
+        v=Night(v);Clock(v,540);
+        tomke=v.Employee("tomke")!;sub=v.Employee(plan.Key)!;
+        Check(v.F.Day==3&&!tomke.OnDuty&&sub.OnDuty&&sub.Until==720&&OneWageADay(v)&&
+            v.Payroll.Count(p=>p.Day==3&&p.Who=="tomke"&&p.Kind=="Krank")==1&&v.Payroll.Count(p=>p.Day==3&&p.Who==plan.Key&&p.Kind=="Schicht")==1,
+            "Je Person ein Lohn am Mittwoch");
+        // Leave works the same. On the day itself only the rest of the shift is proposed.
+        v=Night(v);tomke=v.Employee("tomke")!;
+        tomke.Holidays=1;Accept(v.GrantLeave("tomke",5));
+        Check(v.CoverFor(tomke) is {Day:5,Start:480,Minutes:240,Why:"Urlaub"},"Urlaub am Freitag");
+        v=Night(v);Clock(v,540);tomke=v.Employee("tomke")!;
+        var rest=v.CoverFor(tomke);
+        Check(rest is {Day:5,Why:"Urlaub"}&&rest.Start>=540&&rest.Start%5==0&&rest.Start+rest.Minutes<=720&&rest.Minutes>=120&&rest.Minutes%30==0,
+            $"Rest des Urlaubstags · {rest?.Start} {rest?.Minutes}");
+        Accept(v.StandIn("tomke"));
+        Check(v.Crew.Count(c=>c.Booked is {Day:5})==1&&v.CoverFor(tomke)==null,"Vertretung für den Rest des Tages");
+        Console.WriteLine($"OK PERSONAL Vertretung · Krankheit am Mittwoch: Vorschlag {sub.Name.Split(' ')[0]} 08:00–12:00 für {Euro.Show(plan.Cost)}, "+
+            "einmal gebucht, danach besetzt auch nach dem Laden, je Person ein Lohn · Urlaub am Freitag ab jetzt für den Rest der Schicht · ohne Aushilfe mit Grund");
+    }
+
     public static void Run(){
         FirstShift();
         HarvestRun();
@@ -1038,5 +1084,6 @@ static class WorkforceTests
         Sowing();
         Foreman();
         MiraDays();
+        StandIn();
     }
 }

@@ -393,6 +393,26 @@ public partial class Main
             V.Notices.Count(n=>n.Text.StartsWith("Mira ist heute fest gebucht"))==1,"Einmal gebucht, auch nach dem Laden");
         GD.Print("OK PERSONAL MIRA · im Personalfenster fest am ",dayName," gewählt, am nächsten Morgen einmal für ",Euro.Show(casual),
             " gebucht, nach dem Laden nicht noch einmal · ",controls," Bedienflächen ohne Überlagerung");
+        // A contract shift missed tomorrow: the staff window proposes the colleague on call and books the stand-in once.
+        Open("");LoadWorld(Valley.Create(263));V.F.Money=300;yield return 0;
+        int missed=V.F.Day+1,wd=Valley.Weekday(missed);
+        Must(Act(V.Engage("tomke",Contract.Teilzeit,1<<wd|1<<(wd+2)%7|1<<(wd+4)%7,480))&&Act(V.Engage("enno",Contract.Aushilfe)),"Team für die Vertretung");
+        V.Employee("tomke")!.Sick=missed;
+        Ui.OpenStaff(0,"tomke");yield return 0;
+        Must(Ui.HasAction("Vertretung buchen")&&V.CoverFor(V.Employee("tomke")!) is {Key:"enno",Start:480,Minutes:240}&&V.Employee("enno")!.Booked==null,"Vertretung vorgeschlagen");
+        Hit("Vertretung buchen");yield return 0;
+        Must(V.Employee("enno")!.Booked==new Booking(missed,480,240)&&V.StandInBy(V.Employee("tomke")!)?.Key=="enno"&&!Ui.HasAction("Vertretung buchen"),"Vertretung gebucht");
+        controls=Ui.AuditPremium();
+        Slot=3;Must(Save(false),"Speichern mit Vertretung");
+        var covered=V;Load(3);yield return 0;
+        Must(V!=covered&&V.Employee("enno")!.Booked!=null&&V.CoverFor(V.Employee("tomke")!)==null,"Vertretung nach dem Laden");
+        Open("");yield return 0;
+        var rest=V.Finish();Must(rest.Ok,rest.Message);ObserveHof();yield return 0;
+        Until(()=>V.Employee("enno")!.OnDuty,"Vertretung beginnt");yield return 0;
+        Must(V.F.Day==missed&&!V.Employee("tomke")!.OnDuty&&V.Payroll.Count(p=>p.Day==missed&&p.Who=="enno"&&p.Kind=="Schicht")==1&&
+            V.Payroll.Count(p=>p.Day==missed&&p.Who=="tomke"&&p.Kind=="Krank")==1,"Je Person ein Lohn");
+        GD.Print("OK PERSONAL VERTRETUNG · Tomke morgen krank, im Personalfenster Enno als Vertretung von 08:00 bis 12:00 Uhr gebucht, ",
+            "nach dem Laden besetzt, am Tag ",missed," je Person ein Lohn · ",controls," Bedienflächen ohne Überlagerung");
         // The camera probe follows without a frame of its own. Leave no window behind.
         Open("");yield return 0;
         Store=primary;Slot=slot;
