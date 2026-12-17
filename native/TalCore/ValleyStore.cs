@@ -315,6 +315,7 @@ public sealed class ValleyStore
             if (legacy) s.Version = 2;
             if(s.Fishery==null)Valley.InitFishery(s,false);
             if(s.Diary==null)Valley.StartGarden(s,true);
+            else Valley.AdoptCatalog(s);
             if(s.Packs==null)Valley.StartPacks(s);
             if(s.Chronicle==null)Chronicle.Begin(s);
             if(s.Books==null)s.Books=Valley.AdoptBooks(s);
