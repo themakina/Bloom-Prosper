@@ -107,6 +107,25 @@ public sealed partial class Valley
         return $"{earned} {tonight}";
     }
 
+    // Woraus sich der Aufschlag an der Haustür zusammensetzt: Lieblingsware 18 %, andere Ware 4 %, dazu
+    // Vertrauen aus der Knappheit und die Stufe im Kundenbuch. Genannt werden die Lieblingswaren unter
+    // den Waren, nach denen das Dorf heute fragt. Schausiegel gelten je Ware für alle Haushalte.
+    public string ExplainDoor(int id){
+        if(id is <2 or >5)return "";
+        var a=S.People[id];
+        var liked=DemandGoods().Where(k=>Favorite(id,k)).Select(k=>Content.Goods[k].Name).Order(StringComparer.Ordinal).ToList();
+        string Words(IReadOnlyList<string> x)=>x.Count<=1?string.Concat(x):string.Join(", ",x.Take(x.Count-1))+" und "+x[^1];
+        string likes=liked.Count==0?"Unter den Waren von heute hat "+a.Name+" keine Lieblingsware und zahlt an der Haustür 4 % mehr.":
+            $"An der Haustür zahlt {a.Name} auf {Words(liked.Count>3?[..liked.Take(3),"weitere"]:liked)} 18 % mehr, auf andere Waren 4 %.";
+        List<string> extra=[];
+        int trust=TrustBonus(id),loyal=Loyalty(id);
+        if(trust!=0)extra.Add($"Vertrauen {trust:+0;-0} %");
+        if(loyal>0)extra.Add($"{Patron.Names[Math.Min(Patron.Names.Length-1,loyal/Patron.Step)]} +{loyal} %");
+        return extra.Count==0?likes:$"{likes} Dazu kommen {Words(extra)}.";
+    }
+    IEnumerable<string> DemandGoods()=>Content.Goods.Where(g=>Produce(g.Key)&&(Content.Crop(g.Key)&&g.Value.Season.Contains(F.Season)||
+        S.Lots.Any(l=>l.K==g.Key&&l.N>0))).Select(g=>g.Key);
+
     // Wie die Dorfrunde: Haushalte mit dem höchsten Aufschlag zuerst, je Haushalt bis zu seinem
     // Bedarf und nur so viel, wie sein Etat zum fallenden Grenzpreis trägt. Ware ist hier
     // unbegrenzt gedacht, die Tour selbst teilt höchstens Ladung und Vorrat zu und rechnet die
@@ -128,9 +147,7 @@ public sealed partial class Valley
     }
     // Nachfrage im Dorf je Ware: Erzeugnisse der Jahreszeit und alles, was auf dem Hof lagert.
     public IReadOnlyList<DoorDemand> VillageDemand(){
-        var keys=Content.Goods.Where(g=>Produce(g.Key)&&(Content.Crop(g.Key)&&g.Value.Season.Contains(F.Season)||
-            S.Lots.Any(l=>l.K==g.Key&&l.N>0))).Select(g=>g.Key);
-        return keys.Select(k=>{
+        return DemandGoods().Select(k=>{
             var shares=DoorShares(k);
             return new DoorDemand(k,shares.Sum(s=>s.Units),shares.Sum(s=>s.Value),shares.Count(s=>s.Units>0),
                 Buyers.Count(a=>Favorite(a.Id,k)),shares);

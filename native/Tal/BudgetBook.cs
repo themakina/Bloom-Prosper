@@ -66,8 +66,7 @@ public partial class Hud
             y+=28;
         }
         Hint(V.ExplainBudget(id),190,Math.Max(y+16,420),578,Fade,15,20);
-        Hint($"Lohn kommt am Morgen für den Vortag: von auswärts an fünf von sieben Tagen, dazu der Anteil am Hofausbau. Mehr als {Euro.Show(HouseholdBook.Purse)} hält kein Haushalt.",
-            190,712,578,Fade,14,19);
+        Hint(V.ExplainDoor(id),190,712,578,Fade,14,19);
 
         // What the village would buy today.
         Box(806,240,622,542,Leaf,14);

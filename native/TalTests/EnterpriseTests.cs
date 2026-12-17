@@ -1108,12 +1108,30 @@ public static class EnterpriseTests
             }
         }
         var all=v.Buyers.SelectMany(a=>v.BudgetOf(a.Id)).ToArray();
+        int loyalDoors=0;
         Check(v.Buyers.All(a=>v.BudgetOf(a.Id).Count==HouseholdBook.Days&&v.BudgetWeek(a.Id).Day==HouseholdBook.Week)&&
             all.Where(e=>e.Opening==HouseholdBook.Purse).All(e=>e.Income==0)&&all.Any(e=>e.Income>0)&&all.Any(e=>e.Farm>0),"rollendes Buch, Lohn bis zur Etatgrenze");
         foreach(var a in v.Buyers){
             var week=v.BudgetWeek(a.Id);
             string text=v.ExplainBudget(a.Id);
             Check(text.Contains(week.Income>0?Euro.Show(week.Income)+" Lohn":"kein Lohn")&&text.Contains(Euro.Show(week.Farm)+" bei dir"),"Erklärung des Haushaltsbuchs · "+text);
+            // Der Aufschlag an der Haustür in Worten: Lieblingsware, Vertrauen und Stufe im Kundenbuch.
+            string door=v.ExplainDoor(a.Id);
+            bool liked=v.VillageDemand().Any(g=>v.Favorite(a.Id,g.K));
+            Check(door.Contains(a.Name)&&door.Contains(liked?"18 % mehr":"keine Lieblingsware")&&
+                (v.TrustBonus(a.Id)==0)!=door.Contains("Vertrauen")&&(v.Loyalty(a.Id)==0||door.Contains($"+{v.Loyalty(a.Id)} %"))&&
+                v.VillageDemand().All(g=>g.Shares.Single(x=>x.Household==a.Id).Premium==v.DoorPremium(a.Id,g.K)),"Aufschlag an der Haustür · "+door);
+            if(v.Loyalty(a.Id)>0)loyalDoors++;
+        }
+        // Ein Stammkunde mit vielen Kauftagen nennt seine Stufe und ihren Aufschlag.
+        var regular=ValleyStore.Decode(ValleyStore.Encode(v));
+        if(regular.S.Chronicle is {} book){
+            int id=regular.Buyers.First().Id;
+            book.Patrons[id]=new Patron(1,regular.F.Day,20,40,0,0,0,100m,0);
+            int loyal=regular.Loyalty(id);
+            Check(loyal>0&&regular.ExplainDoor(id).Contains($"{Patron.Names[loyal/Patron.Step]} +{loyal} %")&&
+                regular.DoorShares(regular.VillageDemand()[0].K).Single(x=>x.Household==id).Premium==regular.DoorPremium(id,regular.VillageDemand()[0].K),"Stufe im Kundenbuch an der Haustür");
+            loyalDoors++;
         }
         Purses(v,"nach zwei Wochen");
         // Wer kein Geld mehr hat, nimmt nichts ab, und das Dorf nennt den Grund.
@@ -1140,7 +1158,7 @@ public static class EnterpriseTests
             Check(extra>v.F.Reports.Single(r=>r.Day==e.Day).Log.Income.Values.Sum(),"Probe der Tageseinnahme");
             Reject(v,w=>{int i=w.S.Budgets!.Entries.IndexOf(e);w.S.Budgets.Entries[i]=e with{Opening=HouseholdBook.Purse,Farm=e.Farm+extra};},"mehr bei dir ausgegeben als der Hof einnahm");
         }
-        Console.WriteLine($"OK HAUSHALTSBUCH · Lohn am Morgen wie der Lohnzettel · erster Haushalt {first.Units} Stück für {Euro.Show(first.Value)} wie vorhergesagt · Dorfrunde {plan.Count} Stück für {Euro.Show(plan.Value)} in Menge und Preisspanne der Nachfrage im Dorf · Ausgaben bei dir im Buch der Haushalte und als Einnahme des Hofes · {rounds} Dorfrunden in 16 Tagen · 14 Tage je Haushalt, Buch und Geldbörse nach jedem Morgen gleich · volle Geldbörse ohne Lohn · Etat zu klein benannt · älterer Spielstand beginnt sein Buch · 8 beschädigte Bücher abgelehnt");
+        Console.WriteLine($"OK HAUSHALTSBUCH · Lohn am Morgen wie der Lohnzettel · erster Haushalt {first.Units} Stück für {Euro.Show(first.Value)} wie vorhergesagt · Dorfrunde {plan.Count} Stück für {Euro.Show(plan.Value)} in Menge und Preisspanne der Nachfrage im Dorf · Ausgaben bei dir im Buch der Haushalte und als Einnahme des Hofes · {rounds} Dorfrunden in 16 Tagen · 14 Tage je Haushalt, Buch und Geldbörse nach jedem Morgen gleich · Aufschlag an der Haustür je Haushalt in Worten, {loyalDoors} mit Stufe im Kundenbuch nachgeprüft · volle Geldbörse ohne Lohn · Etat zu klein benannt · älterer Spielstand beginnt sein Buch · 8 beschädigte Bücher abgelehnt");
     }
     public static void Run(){
         FirstRadish();
