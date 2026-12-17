@@ -18,7 +18,7 @@ geändert	native/Core/Trading.cs	Bloom.Game.CreditOrder(string,int,decimal)	nati
 geändert	native/Tal/Access.cs	Tal.Main.ShortcutEvent(InputEventKey)	native/Tal/Access.cs	Tal.Main.ShortcutEvent(InputEventKey)	26	–	BP-133 BP-134	Fachvergleich offen
 verschoben und geändert	native/Tal/Access.cs	Tal.Main.Context(Site,Vector2)	native/Tal/WorldMenu.cs	Tal.Main.Context(Site,Vector2)	11	–	BP-134 BP-133	Fachvergleich offen
 geändert	native/Tal/Access.cs	Tal.Hud.DeskWindow()	native/Tal/Access.cs	Tal.Hud.DeskWindow()	52	–	BP-133 BP-134	Fachvergleich offen
-verschoben und geändert	native/Tal/Access.cs	Tal.Hud.ContextMenu()	native/Tal/WorldMenu.cs	Tal.Hud.ContextMenu()	164	–	BP-134 BP-133	Fachvergleich offen
+verschoben und geändert	native/Tal/Access.cs	Tal.Hud.ContextMenu()	native/Tal/WorldMenu.cs	Tal.Hud.ContextMenu()	182	–	BP-134 BP-133	Fachvergleich offen
 geändert	native/Tal/Access.cs	Tal.Hud.Finder()	native/Tal/Access.cs	Tal.Hud.Finder()	99	–	BP-133 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.FieldIndex(Cell)	10	–	BP-103 BP-046 BP-106	Fachvergleich offen
 neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.FieldOf(int)	11	–	BP-103 BP-046 BP-106	Fachvergleich offen
@@ -1029,43 +1029,44 @@ neu	–	–	native/Tal/WorldChecks.cs	Tal.Main.WorldChecks().SowOwn()	374	–	BP
 neu	–	–	native/Tal/WorldChecks.cs	Tal.Main.WorldChecks().SowTrade()	375	–	BP-134 BP-021	Fachvergleich offen
 neu	–	–	native/Tal/WorldChecks.cs	Tal.Main.WorldChecks().Frame()	405	–	BP-134 BP-021	Fachvergleich offen
 neu	–	–	native/Tal/WorldChecks.cs	Tal.Main.WorldChecks().Torso(Person)	410	–	BP-134 BP-021	Fachvergleich offen
-neu	–	–	native/Tal/WorldChecks.cs	Tal.Main.WorldChecks().Control(WorldAction)	524	–	BP-134 BP-021	Fachvergleich offen
-neu	–	–	native/Tal/WorldChecks.cs	Tal.Main.WorldChecks().Offered(Site)	525	–	BP-134 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/WorldChecks.cs	Tal.Main.WorldChecks().Control(WorldAction)	551	–	BP-134 BP-021	Fachvergleich offen
+neu	–	–	native/Tal/WorldChecks.cs	Tal.Main.WorldChecks().Offered(Site)	552	–	BP-134 BP-021	Fachvergleich offen
 neu	–	–	native/Tal/WorldMenu.cs	Tal.Main.Meet(Agent,Vector2)	14	–	BP-134 BP-133	Fachvergleich offen
 neu	–	–	native/Tal/WorldMenu.cs	Tal.Main.Met	17	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Main.DoAt(Site,string)	19	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Main.Greet(Vector2,Cell)	28	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Lasting(double)	48	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.HandTip(WorldAction)	52	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Deed(Site,string,float,float,float,float,bool,int,string ?)	57	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.DeedBrief(WorldAction)	71	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Wrapped(string,float,int,int)	75	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.BeginPopup(float,float)	87	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Outside(Rect2,Rect2)	110	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Outside(Rect2,Rect2).Keep(float,float,float,float)	113	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.KeepCovers()	131	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Uncover(Rect2)	137	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.EndPopup()	155	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.CrossOpen(Site)	163	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PersonCard(Agent)	248	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.CrewCard(Worker)	305	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PlanMarks()	366	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.CrewPlans()	372	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.SamePlan()	377	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Unchanged(List < TaskOrder >,refint)	385	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.ListPlan()	391	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.ListPlan().Place(List < TaskOrder >,string,string,Action,string,string ?)	403	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PlanBadge(Vector3,bool,string,string,string,Action,bool)	425	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Touch(Rect2)	446	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Racks(Vector2)	454	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.HallOutline()	464	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.HallOutline().Add(Vector3)	479	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.HandMark(Site,float,string,string,Color,int)	495	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PersonMark(Agent,string,Color,Color,int)	517	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.Someone(Valley,int)	539	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.FigureOf(Valley,Agent)	540	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.PickPerson(Valley,Vector2)	546	–	BP-134 BP-133	Fachvergleich offen
-neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.PickPerson(Valley,Vector2).Consider(Agent,Person)	551	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Main.DoAt(Site,string)	20	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Main.PlanStep(int,TaskOrder [  ])	31	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Main.Greet(Vector2,Cell)	42	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Lasting(double)	62	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.HandTip(WorldAction)	66	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Deed(Site,string,float,float,float,float,bool ?,int,string ?)	73	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.DeedBrief(WorldAction)	89	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Wrapped(string,float,int,int)	93	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.BeginPopup(float,float)	105	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Outside(Rect2,Rect2)	128	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Outside(Rect2,Rect2).Keep(float,float,float,float)	131	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.KeepCovers()	149	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Uncover(Rect2)	155	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.EndPopup()	173	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.CrossOpen(Site)	181	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PersonCard(Agent)	266	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.CrewCard(Worker)	323	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PlanMarks()	387	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.CrewPlans()	394	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.SamePlan()	399	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Unchanged(List < TaskOrder >,refint)	407	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.ListPlan()	413	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.ListPlan().Place(List < TaskOrder >,string,string,Action,string,string ?)	425	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PlanBadge(Vector3,bool,string,string,string,Action,bool)	447	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Touch(Rect2)	475	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.Racks(Vector2)	483	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.HallOutline()	493	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.HallOutline().Add(Vector3)	508	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.HandMark(Site,float,string,string,Color,int)	524	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.Hud.PersonMark(Agent,string,Color,Color,int)	546	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.Someone(Valley,int)	568	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.FigureOf(Valley,Agent)	569	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.PickPerson(Valley,Vector2)	575	–	BP-134 BP-133	Fachvergleich offen
+neu	–	–	native/Tal/WorldMenu.cs	Tal.WorldView.PickPerson(Valley,Vector2).Consider(Agent,Person)	580	–	BP-134 BP-133	Fachvergleich offen
 geändert	native/Tal/WorldView.cs	Tal.WorldView.Build(Valley)	native/Tal/WorldView.cs	Tal.WorldView.Build(Valley)	52	–	BP-101 BP-011	Fachvergleich offen
 geändert	native/Tal/WorldView.cs	Tal.WorldView.Pick(Valley,Vector2)	native/Tal/WorldView.cs	Tal.WorldView.Pick(Valley,Vector2)	168	–	BP-101 BP-011	Fachvergleich offen
 neu	–	–	native/Tal/WorldView.cs	Tal.WorldView.Pick(Valley,Vector2,outfloat)	169	–	BP-101 BP-011	Fachvergleich offen
@@ -3059,7 +3060,7 @@ Verschiebung	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int)
 Überarbeitet	native/TalCore/Microclimate.cs	Tal.ClimateGrid.Shelter(Cell,Wind,int)	native/TalCore/Airflow.cs	Tal.ClimateGrid.Shelter(Cell,Wind,int,float)	177	–	BP-032 BP-103 BP-106	Der Windschutz gehört nun zum örtlichen Windfeld. Die zusätzliche Höhe bestimmt, bis wohin ein Hindernis schützt. Ohne Angabe gilt wie bisher die Höhe niedriger Pflanzen.
 Überarbeitet	native/Tal/FarmAudio.cs	Tal.FarmAudio.Footing(Valley,Agent)	native/TalCore/Soundscape.cs	Tal.Soundscape.Footing(Valley,Agent)	208	–	BP-104	Der Untergrund eines Schritts gehört nun zum Hörmodell im Kern. Wiese, Kies und Pflaster folgen wie bisher dem Wegtempo. Neu sind Schnee bei geschlossener Schneedecke und Pfützen bei Regen abseits des Pflasters.
 Überarbeitet	native/Tal/Operations.cs	Tal.Main.Chime()	native/Tal/Operations.cs	Tal.Main.Chime(BulletinKind,bool)	18	–	BP-091 BP-087	Statt des Klicks erklingt je nach Anlass ein eigener Ton für abgelehnte Aktion, Warnung, Entdeckung oder Auszeichnung und Neuigkeit. Tonschalter, Hinweiston und Hinweistöne stumm gelten wie bisher.
-Überarbeitet	native/Tal/Access.cs	Tal.Hud.ContextMenu().ActionRow(string,Action)	native/Tal/WorldMenu.cs	Tal.Hud.Handgriffe(Site)	39	–	BP-134 BP-133	Die eine Aktionszeile je Objektart entfällt. Das Rechtsklickmenü liest alle Handgriffe eines Objekts aus dem Katalog im Kern.
+Überarbeitet	native/Tal/Access.cs	Tal.Hud.ContextMenu().ActionRow(string,Action)	native/Tal/WorldMenu.cs	Tal.Hud.Handgriffe(Site)	53	–	BP-134 BP-133	Die eine Aktionszeile je Objektart entfällt. Das Rechtsklickmenü liest alle Handgriffe eines Objekts aus dem Katalog im Kern.
 Verschiebung	native/Tal/WorldView.cs	Tal.WorldView.Pick(Valley,Vector2).Consider(Aabb,Cell)	native/Tal/WorldView.cs	Tal.WorldView.Pick(Valley,Vector2,outfloat).Consider(Aabb,Cell)	173	–	BP-101 BP-011	Die Auswahl meldet zusätzlich die Entfernung des Treffers, damit eine Figur vor einem Objekt den Klick erhält. Die Trefferprüfung selbst ist unverändert.
 Überarbeitet	native/Tal/NatureRules.cs	Tal.Hud.RulesPage().Set(HabitatSettings)	native/Tal/NatureRules.cs	Tal.Hud.RulesPage().Set(HabitatSettings,Func < Result > ?)	94	–	BP-106	Die Zeilen und Vorgaben der Spielregel-Seite stellen die Regeln Trockenperioden und Dauerregen mit. Der Kern setzt die Wetterregel zuerst. Lehnt er sie ab, bleiben auch die Vegetationsregeln stehen. Ohne die zusätzliche Angabe bleiben beide Wetterregeln unverändert.
 Überarbeitet	native/TalCore/Activity.cs	Tal.Valley.StageTask(List < TaskOrder >,string,Cell,string,int,int,decimal ?)	native/TalCore/Activity.cs	Tal.Valley.StageTask(List < TaskOrder >,string,Cell,string,int,int,decimal ?,int)	125	–	BP-024 BP-032 BP-065	Die optionale Kennung des zweiten Beets trägt den Pollenspender im selben Arbeitsauftrag. Die Ablehnung der Aussaat auf einem belegten Beet nennt seither die Kultur.

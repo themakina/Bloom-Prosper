@@ -511,14 +511,18 @@ public partial class Hud
             var flock=S.Flocks.Single(x=>x.Id==b.Id);
             T($"{flock.Birds.Count} / 6 Tiere   ·   {flock.Eggs.Count} Eier",Left,314,Span,22,Green,false,true);
             T(FlockHint(flock),Left,356,Span,17,Ink);
-            Button(Left,395,Span,51,"Stall öffnen",()=>App.Open("flock"),true);
-            Button(Left,455,Span,41,"Auslauf ansehen",()=>Visit(b));
+            // The daily care comes from the menu catalogue. The window stays the main action only while none of it is due.
+            bool lead=Deed(b,"hen_collect",Left,384,170,40,null,16)|Deed(b,"hen_feed",Left+177,384,170,40,null,16)
+                |Deed(b,"hen_water",Left,430,170,40,null,16)|Deed(b,"hen_care",Left+177,430,170,40,null,16);
+            Button(Left,478,170,44,"Stall öffnen",()=>App.Open("flock"),!lead,size:17);
+            Button(Left+177,478,170,44,"Auslauf ansehen",()=>Visit(b),size:17);
         }else if(b.Kind=="kitchen"){
             var w=V.Stove(b.Id)!;
             T($"{w.Batches.Count} / 3 Plätze   ·   {w.Ready.Count} fertig",Left,314,Span,22,Green,false,true);
             T(StoveHint(w),Left,356,Span,17,Ink);
-            Button(Left,395,Span,51,"Küche öffnen",()=>App.Open("preserves"),true);
-            Button(Left,455,Span,41,"Küche ansehen",()=>Visit(b));
+            bool lead=Deed(b,"jar",Left,388,Span,44,null,17);
+            Button(Left,442,Span,48,"Küche öffnen",()=>App.Open("preserves"),!lead);
+            Button(Left,498,Span,41,"Küche ansehen",()=>Visit(b));
         }else if(b.Kind=="well"){
             T($"Brunnen   ·   {Measures.Number(S.Water.Well,Unit.Litre)} / {S.Water.WellCapacity} l",Left,320,Span,22,Ink);
             T($"Gießkanne   ·   {Measures.Number(S.Water.Can,Unit.Litre)} / {S.Water.LitresPerCan} l",Left,362,Span,22,Ink);
