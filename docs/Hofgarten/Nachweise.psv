@@ -428,6 +428,7 @@ schalter31|Tal/Faces.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN MUSTER
 werkzeug31|Tal/FarmHud.cs|Tal/FaceChecks.cs|Schalterspiel|OK WERKZEUGLEISTE ·|FaceChecks
 giessen31|Tal/PlantCounsel.cs|Tal/FaceChecks.cs|Schalterspiel|OK GIESSEN AM AUSLÖSER ·|FaceChecks
 kaufdialog31|Tal/StoreWindow.cs|Tal/FaceChecks.cs|Schalterspiel|OK KAUFDIALOG ·|FaceChecks
+werkzeugangaben31|Tal/FarmHud.cs|Tal/FaceChecks.cs|Schalterspiel|OK WERKZEUGANGABEN ·|ToolBriefChecks
 format31|Tal/Faces.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN FORMAT ·|FaceChecks
 regeln31|Tal/FaceChecks.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN REGELN ·|FaceSummary
 logik31|TalTests/LogicAudit.cs|TalTests/LogicAudit.cs|Logikkern|OK LOGIKPRÜFUNG ·|Check
