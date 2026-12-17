@@ -37,9 +37,9 @@ Seit 1.0.0.0 rechnet die [Betriebsrechnung im Hofbuch](docs/Weitental2/SPIELTIPP
 
 ## Welche Wirkungsketten kommen als Nächstes?
 
-Seit 1.0.0.0 löst eine [Trockenperiode](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet) eine Kette aus zwölf Gliedern aus, vom sinkenden Brunnen über Ernte und Preise bis zu den Geschäftsbeziehungen. In Entwicklung auf main kommt [Dauerregen](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-tagelang-regnet) als zweite Kette hinzu: Er staut Wasser in schweren Böden, lässt Kulturen faulen und verknappt verderbliche Ware. Beide Ketten stehen im selben Fenster des Hofbuchs und teilen sich Knappheit, Preise und das Vertrauen der Haushalte. Als Nächstes sollen weitere Auslöser dieselbe Darstellung nutzen:
+Seit 1.0.0.0 löst eine [Trockenperiode](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet) eine Kette aus zwölf Gliedern aus, vom sinkenden Brunnen über Ernte und Preise bis zu den Geschäftsbeziehungen. In Entwicklung auf main kommen [Dauerregen](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-tagelang-regnet) und [Spätfrost](docs/Weitental2/SPIELTIPPS.md#was-tun-bei-frost-im-frühling) hinzu. Dauerregen staut Wasser in schweren Böden, lässt Kulturen faulen und verknappt verderbliche Ware. Spätfrost erfriert junge Kulturen und Apfelblüten in klaren Frühlingsnächten, Vlies schützt die Beete. Alle drei Ketten stehen im selben Fenster des Hofbuchs und teilen sich Knappheit, Preise und das Vertrauen der Haushalte. Als Nächstes sollen weitere Auslöser dieselbe Darstellung nutzen:
 
-1. **Spätfrost und Hitze.** Schäden an jungen Kulturen, Schutz unter Glas, Durst der Hühner und Strombedarf der Kühlung.
+1. **Hitze.** Sonnenbrand an Kulturen, Schutz unter Schattiernetz, Durst der Hühner und Strombedarf der Kühlung. Frost nach warmen Tagen, wenn das Frühlingsklima stärker schwankt.
 2. **Überangebot nach guten Ernten.** Fallende Preise, volle Lager und der Anreiz, einzukochen oder später zu verkaufen.
 3. **Örtliche Unterschiede.** Wind, Sonne, Schatten und Gefälle sollen bestimmen, wie schnell ein einzelnes Beet austrocknet oder Wasser staut.
 4. **Weitere Folgen der Nässe.** Aufgeweichte Wege, die das Tragen verlangsamen, und geerntete Ware, die bei feuchter Luft schneller verdirbt.
