@@ -427,8 +427,15 @@ static class StartTests
         Check(busy is {Stage:StartStage.Work,Waiting:true}&&busy.Detail.Contains("verkaufst du die Ernte über „Handel“"),"Verkauf wartet auf die eigene Arbeit · "+busy.Detail);
         Follow(stocked,busy);
         var sale=stocked.NextStep();
-        Check(sale is {Stage:StartStage.Stock,Tool:"shop",Title:"Verkaufe deine Ernte"}&&sale.Detail.StartsWith("3 Stück liegen zum Verkauf bereit.")&&
+        int keeps=stocked.S.Lots.Min(l=>l.Until)-stocked.F.Day;
+        Check(sale is {Stage:StartStage.Stock,Tool:"shop",Title:"Verkaufe deine Ernte"}&&keeps>=2&&
+            sale.Detail.StartsWith($"3 Stück liegen zum Verkauf bereit. Die älteste Ware hält noch {keeps} Tage.")&&
             sale.Detail.Contains("„Zum Markt bringen“")&&Reload(stocked).NextStep()==sale,"Ware ohne Eile · "+sale.Title+" "+sale.Detail);
+        // Was morgen zum letzten Mal haltbar ist, eilt noch nicht, steht aber im Text.
+        var aging=Reload(stocked);
+        foreach(var aged in aging.S.Lots.ToList()){aging.S.Lots.Remove(aged);aging.S.Lots.Add(aged with{Day=aging.F.Day-Valley.ShelfLife(aged.K)+2,Until=aging.F.Day+1});}
+        Check(aging.NextStep() is {Stage:StartStage.Stock,Title:"Verkaufe deine Ernte"} old&&old.Detail.Contains("Die älteste Ware verdirbt morgen Nacht.")&&
+            Reload(aging).NextStep()==old,"Ware für morgen · "+aging.NextStep().Title+" "+aging.NextStep().Detail);
         Follow(stocked,sale,false);
         Check(stocked.NextStep() is {Stage:StartStage.Selling,Waiting:true},"Eigener Verkaufsweg");
         Follow(stocked,stocked.NextStep());

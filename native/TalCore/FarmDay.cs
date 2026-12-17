@@ -102,7 +102,10 @@ public sealed partial class Valley
             if(!own)return supply;
             after??="Sobald die Arbeit fertig ist, geht es mit dem Einkauf weiter.";
         }else if(market){
-            if(!own)return new(StartStage.Stock,"shop","Verkaufe deine Ernte",(units==1?"1 Stück liegt":$"{units} Stück liegen")+" zum Verkauf bereit. "+ToMarket+trips);
+            // Wie lange die älteste Ware noch hält, entscheidet, ob der Gang heute lohnt.
+            int keep=free.Min(l=>l.Until)-F.Day;
+            if(!own)return new(StartStage.Stock,"shop","Verkaufe deine Ernte",(units==1?"1 Stück liegt":$"{units} Stück liegen")+" zum Verkauf bereit. "+
+                (keep<=1?"Die älteste Ware verdirbt morgen Nacht. ":$"Die älteste Ware hält noch {keep} Tage. ")+ToMarket+trips);
             after??="Sobald die Arbeit fertig ist, verkaufst du die Ernte über „Handel“.";
         }
         if(own)return Working(after??AfterWork);
