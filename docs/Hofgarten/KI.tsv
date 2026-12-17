@@ -279,6 +279,7 @@ BP-103.03	Wetter, Niederschlag und Beleuchtung	climate	Bloom Atmosphere	Indirekt
 BP-103.04	Frühling, Blattfall und Winterruhe	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-103.05	Pollen, Laub, Insektenflug und Haussperlinge	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-103.10	Blütenstaub, Staub und Laub im örtlichen Wind	climate	Bloom Atmosphere	Indirekter Bezug	–
+BP-103.11	Bodenfeuchte und Austrocknung je Feld	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-103.06	Kontaktverschattung und Farbkorrektur	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-104.01	Saisonmusik	experience	Bloom Experience	Kein Modellauftrag	–
 BP-104.02	Geräuschkulisse nach Ort, Wetter, Tageszeit und Jahreszeit	experience	Bloom Experience	Kein Modellauftrag	–
@@ -286,7 +287,7 @@ BP-104.03	Arbeitstöne und Hinweistöne	experience	Bloom Experience	Kein Modella
 BP-104.04	Lautstärke, Musikschalter und Hörbeispiele	experience	Bloom Experience	Kein Modellauftrag	–
 BP-104.05	Klangerzeugung ohne Tonaufnahmen	experience	Bloom Experience	Kein Modellauftrag	–
 BP-103.08	Beetprognose bis zum Morgen mit Vorsorge	climate	Bloom Atmosphere	Aktion mit Modellwahl	climate.outlook
-BP-106.01	Fünf Standortkarten	space	Bloom Space	Kein Modellauftrag	–
+BP-106.01	Sechs Standortkarten	space	Bloom Space	Kein Modellauftrag	–
 BP-111.01	Historische Spielstände lesen	archive	Projektarchiv	Kein Modellauftrag	–
 BP-111.02	Marktweg wieder aufnehmen	archive	Projektarchiv	Kein Modellauftrag	–
 BP-111.03	Persönliche Lern- und Pflegeauswahl	archive	Projektarchiv	Kein Modellauftrag	–
