@@ -154,7 +154,7 @@ public sealed class Strain
     [JsonIgnore] public int SeedGrade=>Seeds==0?1:Math.Clamp((Grade+Seeds/2)/Seeds,0,2);
 }
 
-public enum BreedingEvent { Line=1, Seed, Cross, Name, Mutation, Trial }
+public enum BreedingEvent { Line=1, Seed, Cross, Name, Mutation, Trial, Discard }
 public sealed record BreedingEntry(int Day,BreedingEvent Kind,int Line,int Other=0,int Count=0);
 // What a variety trial measured, packed into the count of its log entry: pieces, grade
 // and nights to ripeness, the line's own values first, then those of the other bed.
@@ -324,6 +324,7 @@ public sealed partial class Valley
                 BreedingEvent.Cross=>$"Blüten mit Pollen von {StrainName(e.Other)} bestäubt · Beet {e.Count}",
                 BreedingEvent.Name=>"Als Hofsorte benannt",
                 BreedingEvent.Trial=>TrialText(StrainName(e.Other),TrialMark.Of(e.Count)),
+                BreedingEvent.Discard=>$"{Portions(e.Count)} verworfen",
                 _=>"Spontane Mutation entdeckt"
             };
             notes.Add(new(e.Day,e.Kind,e.Line,strain?.Crop??"",StrainName(e.Line),text));
@@ -394,6 +395,31 @@ public sealed partial class Valley
         if(strain.Seeds==0)return No($"Von {StrainName(strain)} liegt keine Saat in der Saatgutbank.");
         Seedbook().Sow[crop]=line;Revision++;
         return Yes($"{name} · nächste Aussaat mit {StrainName(strain)} ({Portions(strain.Seeds)}).");
+    }
+    // Throwing away own seed: only the portions no planned sowing holds. The line stays in the book
+    // with its counters and history. Betriebsrechnung: the seed value leaves the stock as a loss.
+    public Result CanDiscardSeed(int line){
+        if(Line(line) is not {Founder:false} strain)return No("Verwerfen lassen sich nur eigene Saatposten, keine Handelssaat.");
+        if(strain.Seeds==0)return No($"Von {StrainName(strain)} liegt keine Saat in der Saatgutbank.");
+        int free=FreeOf(strain.Crop,line),held=strain.Seeds-free;
+        if(free<=0)return No($"{StrainName(strain)}: Alle {Portions(strain.Seeds)} sind für geplante Aussaaten vorgemerkt. Erst die Aussaat streichen.");
+        return Yes($"{Portions(free)} von {StrainName(strain)} verwerfen. "+
+            (held>0?$"{Portions(held)} {(held==1?"bleibt":"bleiben")} für geplante Aussaaten. ":"")+"Die Linie bleibt im Zuchtbuch.");
+    }
+    public Result DiscardSeed(int line){
+        var check=CanDiscardSeed(line);
+        if(!check.Ok)return check;
+        var strain=Line(line)!;
+        string crop=strain.Crop;
+        _=Books; // The books open before the stock changes.
+        int free=FreeOf(crop,line),before=Supply(crop),grade=strain.SeedGrade;
+        strain.Seeds-=free;F.Seeds[crop]-=free;
+        strain.Grade=strain.Seeds==0?0:Math.Clamp(strain.Grade-free*grade,0,2*strain.Seeds);
+        if(strain.Seeds==0&&ChosenSeed(crop)==line)Diary.Bank!.Sow.Remove(crop);
+        DropInput(crop,before);
+        Note(BreedingEvent.Discard,line,0,free);
+        Revision++;
+        return Yes($"{Portions(free)} von {StrainName(strain)} verworfen.");
     }
     internal bool ValidSeedOrders(){
         foreach(var lot in Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow").GroupBy(j=>(j.K,j.Line))){

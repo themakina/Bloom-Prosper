@@ -540,6 +540,44 @@ static class BreedingTests
         Check(picked.Selection("pea")==null&&picked.Diary.Bank!.Select==null,"Auslese aufgehoben");
         Console.WriteLine($"OK ZÜCHTUNG Auslese · bester von {Genome.Choice} Nachkommen je Saatgewinnung, Ertragsstufe im Mittel {free+1:0.00} → {chosen+1:0.00} von 5 über 400 Familien, nie schlechter · Saat {units} → {units-1} {(units-1==1?"Portion":"Portionen")} · Zuchtbuch nennt die Auslese · sortenechte Linie und Einzelpflanze ohne Abzug · Salat gesperrt · Speichern und Laden");
     }
+    static void Discard(){
+        // Discarding own seed (BP-038.17): only the free portions of an own line. The line keeps its counters and history,
+        // a chosen lot that runs empty frees the choice, and the seed value leaves the books as a loss.
+        var v=Valley.Create(263);decimal paid=400-v.F.Money;v.F.Money=400;
+        int need=Planting.For(Valley.Content.Goods["pea"],0).Portions;
+        var keep=Inject(v,"pea",Genes(3,3,3,3),need+2,2);var drop=Inject(v,"pea",Genes(1,1,1,1),4);
+        Ok(v.Buy("pea",2));
+        v=Reload(v);EnterpriseTests.Audit(v,paid);
+        No(v.DiscardSeed(0),"Handelssaat","Handelssaat bleibt");
+        No(v.CanDiscardSeed(v.TradeSeed("pea").Id),"Handelssaat","Eingetragene Hybride bleibt");
+        No(v.DiscardSeed(999),"Handelssaat","Fremde Linie");
+        var tally=v.BreedingRecord();
+        int saved=v.Diary.OwnSeeds.GetValueOrDefault("pea"),total=v.F.Seeds["pea"];
+        decimal stock=v.Books.Inputs["pea"],take=Euro.Round(stock*4/total),lost=v.Earnings(1).Losses;
+        Check(v.CanDiscardSeed(drop.Id) is {Ok:true} ask&&ask.Message.Contains("4 Saatportionen")&&ask.Message.Contains("bleibt im Zuchtbuch"),"Rückfrage nennt die Folgen");
+        Ok(v.DiscardSeed(drop.Id));
+        Check(v.Line(drop.Id) is {Seeds:0,Grade:0,Saved:4}&&v.F.Seeds["pea"]==total-4&&v.TradeStock("pea")==2&&v.BreedingRecord()==tally&&
+            v.Diary.OwnSeeds.GetValueOrDefault("pea")==saved&&v.BreedingLog(drop.Id).Any(n=>n.Kind==BreedingEvent.Discard&&n.Text=="4 Saatportionen verworfen"),
+            "Verworfene Saat · Linie, Zähler und Zuchthistorie bleiben");
+        Check(take>0&&v.Books.Inputs["pea"]==stock-take&&v.Earnings(1).Losses==lost+take,$"Saatwert als Verlust · {take} von {stock}");
+        EnterpriseTests.Audit(v,paid);
+        No(v.DiscardSeed(drop.Id),"keine Saat","Leerer Posten");
+        Cell a=new(0,0);
+        Work(v,v.Order("hoe",a));
+        Ok(v.ChooseSeed("pea",keep.Id));Ok(v.Order("sow",a,"pea"));
+        Check(v.CanDiscardSeed(keep.Id) is {Ok:true} part&&part.Message.Contains("2 Saatportionen")&&part.Message.Contains($"{Portions(need)} {(need==1?"bleibt":"bleiben")} für geplante Aussaaten"),"Nur freie Portionen · "+v.CanDiscardSeed(keep.Id).Message);
+        Ok(v.DiscardSeed(keep.Id));
+        Check(v.Line(keep.Id)!.Seeds==need&&v.FreeOf("pea",keep.Id)==0&&v.ChosenSeed("pea")==keep.Id&&v.ValidSeedOrders(),"Vorgemerkte Aussaat behält ihre Saat");
+        No(v.DiscardSeed(keep.Id),"vorgemerkt","Alles vorgemerkt");
+        v=Reload(v);EnterpriseTests.Audit(v,paid);
+        Done(v);
+        Check(v.StrainOf(Bed(v,a)).Id==keep.Id&&v.Line(keep.Id)!.Seeds==0&&v.ChosenSeed("pea")==0,"Aussaat nach dem Verwerfen");
+        v=Reload(v);EnterpriseTests.Audit(v,paid);
+        Check(v.Line(drop.Id) is {Seeds:0,Saved:4}&&v.BreedingLog().Count(n=>n.Kind==BreedingEvent.Discard)==2,"Nach dem Laden");
+        Console.WriteLine($"OK ZÜCHTUNG Verwerfen · Handelssaat bleibt, 4 Portionen verworfen, {(need==1?"1 vorgemerkte Portion bleibt":$"{need} vorgemerkte Portionen bleiben")} für die Aussaat, "+
+            $"Linie, Zähler und Zuchthistorie bleiben, {Euro.Show(take)} Saatwert als Verlust, Betriebsrechnung stimmt, Speichern und Laden");
+    }
+    static string Portions(int n)=>n==1?"1 Saatportion":$"{n} Saatportionen";
     static void TastePrice(){
         // Taste of an own line on the door round (part of BP-038.09, agreed with Economy): the share joins the household
         // premium in one factor and is rounded once per piece. A trade seed lot of the same kind and grade is the control.
@@ -844,6 +882,7 @@ static class BreedingTests
         Gale();
         Selection();
         TastePrice();
+        Discard();
         Varieties();
         Book();
         Generations();

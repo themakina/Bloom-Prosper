@@ -392,6 +392,28 @@ public partial class Main
         Must(V.Trip==null&&V.F.Money==cash+due&&V.FindLot(own)==null&&V.FindLot(trade)==null,"Verkauf zum Preis des Ladescheins");
         GD.Print("OK GESCHMACK 3D · Ladeschein nennt „Geschmack +10 %“ für die eigene Linie, Handelssaat daneben mit Nummer und Haltbarkeit, ",
             "Dorfrunde gestartet, Speichern und Laden unterwegs, Kasse +",Euro.Show(due)," wie geplant · ",regions," Bedienflächen ohne Überlagerung");
+
+        phase="Verwerfen";
+        // Own seed that is no longer wanted leaves the seed bank after a second click. The line stays in the book.
+        LoadWorld(Valley.Create(263));yield return 0;
+        var store=V.Diary.Bank??=new();
+        var spare=new Strain{Id=store.Next+1,Crop="pea",Genes=sweet,Dam=store.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Seeds=3,Grade=3,Saved=3};
+        store.Next+=2;store.Lines.Add(spare);store.Bred++;store.Top=Math.Max(store.Top,1);V.F.Seeds["pea"]+=3;
+        foreach(var f in SeedMenu())yield return f;
+        Hit("Saatgutbank");yield return 0;
+        Hit("Saatposten "+spare.Id);yield return 0;
+        string ask=Ui.ControlTip("Saat verwerfen");
+        Must(Ui.HasAction("Saat verwerfen")&&ask.Contains("3 Saatportionen")&&ask.Contains("bleibt im Zuchtbuch")&&ask.Contains("Verlust"),"Verwerfen nennt die Folgen · "+ask);
+        Hit("Saat verwerfen");yield return 0;
+        Must(spare.Seeds==3&&V.F.Seeds["pea"]>=3,"Erster Klick fragt nur nach");
+        regions=Ui.AuditPremium();
+        Hit("Saat verwerfen");yield return 0;
+        Must(spare.Seeds==0&&V.Line(spare.Id)!=null&&V.BreedingLog(spare.Id).Any(n=>n.Text=="3 Saatportionen verworfen")&&
+            !Ui.HasAction("Saat verwerfen")&&Ui.BlockReason("Saat verwerfen").Contains("keine Saat"),"Saat verworfen · "+V.Message);
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Must(V.Line(spare.Id) is {Seeds:0,Saved:3}&&V.BreedingRecord().Lines==1,"Zuchtbuch nach dem Laden");
+        GD.Print("OK VERWERFEN 3D · Saatgutbank nennt Portionen, Zuchtbuch und Verlust, erster Klick fragt nach, zweiter verwirft 3 Saatportionen, ",
+            "Linie und Zuchthistorie bleiben, Schaltfläche danach mit Sperrgrund, Speichern und Laden · ",regions," Bedienflächen ohne Überlagerung");
         LoadWorld(Valley.Create(263));yield return 0;
     }
 }

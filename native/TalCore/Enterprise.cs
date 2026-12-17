@@ -273,6 +273,15 @@ public sealed partial class Valley
         if(take>=value)inputs.Remove(key);else inputs[key]=value-take;
         if(take>0)Tally(to().Parts,part,take);
     }
+    // Supplies thrown away leave the books as a loss of their share (seed discarded in the seed bank).
+    void DropInput(string key,int before){
+        var inputs=Books.Inputs;
+        int gone=before-Supply(key);
+        if(gone<=0||!inputs.TryGetValue(key,out decimal value))return;
+        decimal take=gone>=before?value:Euro.Round(value*gone/before);
+        if(take>=value)inputs.Remove(key);else inputs[key]=value-take;
+        if(take>0)CostToday().Written+=take;
+    }
     void KeepInput(string account,string key,decimal cost){
         Tally(Books.Inputs,key,cost);
         Tally(CostToday().Stocked,account,cost);

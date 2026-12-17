@@ -14,11 +14,11 @@ public partial class Hud
     static readonly Color bankRow=new("edf2ec");
     const int BankRows=9,LogRows=8,CrossRows=4;
     string bankCrop="pea",bankName="",bankNote="";
-    bool bankLogFits=true;
+    bool bankLogFits=true,bankDiscard;
     int bankLine,bankTab,bankPage,bankFilter,bankOrder,bankLogPage,bankScope,bankMother,bankFather,bankMotherPage,bankFatherPage,bankDraft=-1;
 
     internal void ResetSeedBank(){
-        bankCrop=seedCrops[0];bankName="";bankDraft=-1;
+        bankCrop=seedCrops[0];bankName="";bankDraft=-1;bankDiscard=false;
         bankLine=bankTab=bankPage=bankFilter=bankOrder=bankLogPage=bankScope=bankMother=bankFather=bankMotherPage=bankFatherPage=0;
     }
     // Opens at a crop, a line or the line of a bed. A flowering bed leads to the crossing tab.
@@ -52,7 +52,7 @@ public partial class Hud
     string bankCaption="";
     internal string SeedBankCaption=>bankCaption;
     internal bool SeedBankCaptionFits=>Body.GetStringSize(bankCaption,fontSize:15).X<=330;
-    void SelectLine(int id){bankLine=id;bankLogPage=0;bankDraft=-1;}
+    void SelectLine(int id){bankLine=id;bankLogPage=0;bankDraft=-1;bankDiscard=false;}
     static string Portions(int n)=>n==1?"1 Portion":$"{n} Portionen";
     // What a lot has done so far. These are counts of the lot, not traits of the line.
     static string Tally(Strain line,bool brief=false)=>brief?$"Gewonnen {line.Saved}   ·   Aussaaten {line.Sown}   ·   Ernte {line.Picked} Stück":
@@ -126,7 +126,16 @@ public partial class Hud
             selected:active,dark:true,size:16,control:"Saat wählen",
             advice:line.Trade?"Ohne Wahl nimmt die Aussaat zuerst Handelssaat, danach den ältesten eigenen Saatposten.":
                 active?"Ein weiterer Klick hebt die Wahl auf. Dann folgt die Aussaat wieder dem Vorrat.":"Das nächste Beet dieser Kultur wird mit diesem Saatposten bestellt.");
-        T(Portions(free)+" frei",1204,262,197,15,Sub,true);
+        if(line.Trade)T(Portions(free)+" frei",1204,262,197,15,Sub,true);
+        else{
+            // Eigene Saat, die keiner mehr braucht, verlässt die Saatgutbank nach einer Rückfrage. Die Linie bleibt im Zuchtbuch.
+            var drop=V.CanDiscardSeed(bankLine);
+            if(!drop.Ok)bankDiscard=false;
+            RiskButton(1204,251,197,32,bankDiscard?"Ja, verwerfen":"Saat verwerfen",()=>{
+                if(!bankDiscard){bankDiscard=true;return;}
+                if(App.Act(V.DiscardSeed(bankLine)))bankDiscard=false;
+            },drop.Ok?null:drop.Message,bankDiscard,true,15,"Saat verwerfen",drop.Message+" Ihr Saatwert wird als Verlust gebucht.");
+        }
         for(int i=0;i<bankTabs.Length;i++){
             int tab=i;
             TabButton(639+i*199,336,191,40,bankTabs[i],()=>bankTab=tab,bankTab==i,size:17,control:"Zucht "+bankTabs[i]);
