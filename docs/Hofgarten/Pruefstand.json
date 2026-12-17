@@ -672,12 +672,20 @@
       "supplement": [
         "Kuehlstrom-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "9120b794f2b4bff8bf8d2d5fcc8707b5bdbb2ca48d712249529a38c70812968d",
+      "results": "d39dd2b406b6342996494e456c0348befdbd6aa0002bbc9e97b32e24306166b9",
+      "supplement": [
+        "Vertragsregel-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "9120b794f2b4bff8bf8d2d5fcc8707b5bdbb2ca48d712249529a38c70812968d",
-  "results": "d39dd2b406b6342996494e456c0348befdbd6aa0002bbc9e97b32e24306166b9",
+  "code": "a5ef7203d0f0119520781de748505427a2a02c788981102a4a55c447c0fd9ce3",
+  "results": "0548019d42cb68aa668302c0d9356ddc9e79456b47fec02ca10ec2317b628799",
   "supplement": [
-    "Vertragsregel-Linux.txt"
+    "Tageslaenge-Linux.txt"
   ]
 }

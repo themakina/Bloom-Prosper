@@ -493,3 +493,5 @@ kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK 
 kulturschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Kulturkern|OK Schauordnung ·|Rules
 kulturform31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Kulturspiel|OK BLATTPROBE ·|SpecimenChecks
 kulturspiel31|TalCore/Flora/Kulturen.json|Tal/BotanyChecks.cs|Kulturspiel|OK KULTUREN ·|BotanyChecks
+tageslaenge31|TalCore/Activity.cs|TalTests/ClockTests.cs|Tageskern|OK TAGESLÄNGE ·|DayLength
+tagesspiel31|Tal/Main.cs|Tal/InteractionChecks.cs|Tagesspiel|OK Ausruhen ·|InteractionChecks

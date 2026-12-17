@@ -37,7 +37,8 @@ public partial class Main
         // Zur nächsten vollen Stunde meldet sich die Saatregel in Hofpost und Verlauf.
         int notes=V.Notices.Count;
         Open("");yield return 0;
-        for(int i=0;i<31;i++)V.Advance(1);
+        // 62 Spielminuten in Schritten von zwei, gleich für jede Tageslänge.
+        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);
         V.FlushNotes();
         Must(V.RuleLog.Count==1&&V.RuleLog[0].Rule=="r1"&&V.Notices.Count>notes,"Meldung zur vollen Stunde, die Kasse liegt über 45 €");
         Ui.OpenRules();yield return 0;yield return 0;
@@ -65,7 +66,7 @@ public partial class Main
         Hit("Regel anlegen");yield return 0;yield return 0;
         Must(V.FarmRules.Count==2&&V.FarmRules[1] is {Id:"r4",Trigger:"well",Limit:20,Mode:"ask",Budget:0},"Vorschlagsregel angelegt");
         Open("");yield return 0;
-        for(int i=0;i<31;i++)V.Advance(1);
+        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);
         Must(V.RuleOffers.Count==1&&V.RuleOffers[0] is {Action:"delivery",Litres:>0}&&V.S.Water.Well<20,"Vorschlag zur vollen Stunde");
         decimal cash=V.F.Money,cost=V.RuleOffers[0].Cost;
         Ui.OpenRules();yield return 0;yield return 0;
@@ -112,7 +113,7 @@ public partial class Main
         Hit("Regel anlegen");yield return 0;yield return 0;
         Must(V.FarmRules[^1] is {Trigger:"absent",Limit:36,Mode:"ask",Budget:0},"Ausfallregel angelegt");
         Open("");yield return 0;
-        for(int i=0;i<31;i++)V.Advance(1);
+        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);
         Must(V.RuleOffers.Count(o=>o.Action=="cover")==1&&V.RuleOffers.Single(o=>o.Action=="cover").Person=="tomke","Vertretung vorgeschlagen");
         Ui.OpenRules();yield return 0;yield return 0;
         Must(Ui.HasAction("Vorschlag cover tomke ausführen")&&Ui.HasAction("Vorschlag cover tomke verwerfen"),"Vertretung unter Vorschläge");
@@ -137,7 +138,7 @@ public partial class Main
         Must(V.FarmRules[^1] is {Trigger:"deal",Limit:2,Mode:null,Budget:0},"Vertragsregel angelegt");
         string dealRule=V.FarmRules[^1].Id;decimal till=V.F.Money;
         Open("");yield return 0;
-        for(int i=0;i<31;i++)V.Advance(1);
+        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);
         Must(V.RuleLog.Any(e=>e.Rule==dealRule&&e.Day==V.F.Day&&e.Act==null&&e.Text.Contains("in 2 Tagen fällig",StringComparison.Ordinal))&&
             V.F.Money==till&&V.Deal.Done==0,"Fehlende Vertragsware gemeldet");
         GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · {regions} Bedienflächen geprüft");
