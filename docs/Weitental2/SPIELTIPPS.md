@@ -298,7 +298,7 @@ Gegen Blütenfrost hilft kein Vlies. Ein zweiter Apfelbaum in der Nähe bestäub
 
 ## Was tun bei Hitze im Sommer?
 
-**Seit 1.1.0.0.** An klaren Sommertagen wird es am Hof bis etwa 30 °C warm. Ein Tag ohne Regen und Schnee gilt ab 27 °C am Hof als **heißer Tag**. Ab drei heißen Tagen in Folge herrscht eine **Hitzewelle**, ab fünf Tagen oder 30 °C eine **starke Hitzewelle**. Ein Tag mit Niederschlag oder unter der Grenze beendet die Folge. Das Tagesbuch nennt den Beginn einer Hitzewelle. Am Morgen, an dem eine Hitzewelle beginnt oder stark wird, meldet die **Hofpost** sie mit der Zahl der Freilandbeete, die unter ihrem Wasserbedarf liegen. Steht keine andere Wetterlage an, nennt auch der **Talbote** die Hitzewelle zuerst. Ein Klick auf die Meldung führt zur Kette, die gerade vorn steht: bei einer Trockenperiode zur Trockenheit mit Wasserlieferung, sonst zur Kette Hitze.
+**Seit 1.1.0.0.** An klaren Sommertagen wird es am Hof bis etwa 30 °C warm. Ein Tag ohne Regen und Schnee gilt ab 27 °C am Hof als **heißer Tag**. Ab drei heißen Tagen in Folge herrscht eine **Hitzewelle**, ab fünf Tagen oder 30 °C eine **starke Hitzewelle**. Ein Tag mit Niederschlag oder unter der Grenze beendet die Folge. Das Tagesbuch nennt den Beginn einer Hitzewelle. Am Morgen, an dem eine Hitzewelle beginnt oder stark wird, meldet die **Hofpost** sie mit der Zahl der Freilandbeete, die unter ihrem Wasserbedarf liegen. Steht keine andere Wetterlage an, nennt auch der **Talbote** die Hitzewelle zuerst. Ein Klick auf die Meldung öffnet die Kette Hitze, auch während einer Trockenperiode. *(In Entwicklung auf main. In 1.1.0.0 führt er bei einer Trockenperiode zur Trockenheit mit Wasserlieferung.)*
 
 Öffne **Hofbuch → Wirkungskette** und wähle oben **Hitze**. Sieben Felder zeigen, was die Hitze heute bewirkt. Jedes nennt den heutigen Wert, die Ursache und einen Rat und führt an die passende Stelle im Spiel.
 
@@ -343,7 +343,7 @@ Hagel hinterlässt dagegen einen eigenen Schaden. Ein getroffenes Beet trägt ih
 
 So kommst du gut durch Guss und Hagel:
 
-- **Am Vortag handeln.** Steht **Gewitter angesagt** in der Hofpost oder der Kette, gieße nur noch, was bis morgen reichen muss. Ohne andere Wetterlage führt ein Klick auf die Meldung direkt zur Kette Starkregen. Steigt die Nässe mit dem Guss auf nasse Tage, ernte reife Freilandbeete vorher.
+- **Am Vortag handeln.** Steht **Gewitter angesagt** in der Hofpost oder der Kette, gieße nur noch, was bis morgen reichen muss. Ein Klick auf die Meldung führt direkt zur Kette Starkregen mit dem Hagelnetz, auch wenn Trockenheit oder Nässe im Talboten vorn stehen. *(In Entwicklung auf main. In 1.1.0.0 nur ohne andere Wetterlage.)* Steigt die Nässe mit dem Guss auf nasse Tage, ernte reife Freilandbeete vorher.
 - **Drainage für schwere Böden und Senken.** Beete auf Ton, verdichtete Beete, Beete in einer Senke und verderbliche Kulturen stauen das Wasser zuerst. Eine ausgehobene Mulde sammelt das Wasser der Umgebung: Ein Beet darin staut es eine Stufe früher als auf ebenem Boden, mit Drainage eine Stufe später. Mehr dazu unter [Was tun, wenn es tagelang regnet?](#was-tun-wenn-es-tagelang-regnet)
 - **Nasse Beete nicht betreten.** Tritte verdichten den nassen Boden.
 - **Vor dem Hagel ernten.** Steht **Hagel angesagt**, ernte reife Freilandbeete noch am selben Tag. Was unter Glas wächst, trifft der Hagel nicht.
@@ -354,8 +354,6 @@ So kommst du gut durch Guss und Hagel:
 **Deine erste Obstwiese** · Öffne **Handel → Hofatlas → Obstsorten**. Wähle Discovery und plane auf freiem Boden. Die 19,95 € werden erst beim Pflanzen fällig. Halte den Baum feucht. Verkaufe im Sommer die ersten Früchte frisch oder verdiene zuerst mit Gemüse genug für einen zweiten Baum. Zwischen vier und acht Metern Abstand kann James Grieve die Ernte verbessern.
 
 **Einkochen oder verkaufen** · Die Küche zeigt, was deine Äpfel heute wert sind und was eine Verarbeitung kosten würde. Für einen Ansatz Apfelmus brauchst du zwei Portionen, zwei Liter Wasser und ein Weithalsglas. Fehlende Gebinde kannst du im Fachmarkt einkaufen und abholen. Nach einer Nacht das Mus abholen und am Markt anbieten. Sechs Gläser kosten zusammen 5,13 €. Das Hofregal fasst 24 Gebinde.
-
-**Zwetschgen und Quitten einkochen** · **In Entwicklung auf main.** Unter **Obsternte** stehen auch Pflaumenmus und Quittengelee. Ein Ansatz braucht drei Zwetschgen oder drei Quitten, zwei Liter Wasser und ein Glas, nach zwei Nächten holst du es ab. Stammen die Früchte von der Hauszwetschge oder der Konstantinopeler Apfelquitte, steigt die Güte um eine Stufe. Zwetschgen halten frisch nur wenige Tage, als Mus 30 Tage. Äpfel ersetzen die Frucht nicht.
 
 **Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
 

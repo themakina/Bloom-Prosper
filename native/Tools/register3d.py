@@ -78,6 +78,7 @@ LOG.update(Kettenspiel='Fensterordnung-Linux',Zuchtspiel='Fensterordnung-Linux')
 LOG.update(Kettenkern='Hagelnetz-Linux',Kettenspiel='Hagelnetz-Linux')
 LOG.update(Kettenkern='Hitzewelle-Linux',Kettenspiel='Hitzewelle-Linux')
 LOG.update(Kettenkern='Kuehlstrom-Linux',Kettenspiel='Kuehlstrom-Linux')
+LOG.update(Kettenkern='Warnkette-Linux',Kettenspiel='Warnkette-Linux')
 # Calm inspector: the village market, well, coop and kitchen panels changed in the client (Planner.cs).
 LOG.update(Zuchtspiel='Inspektorordnung-Linux')
 PROBE_TYPES.update(Schalterspiel='Spiel')
@@ -119,10 +120,6 @@ EVIDENCE.update(Obstkern='Obstbäume im Linux-Kern')
 LOG.update(Ressourcenkern='Ressourcenregister-Linux')
 PROBE_TYPES.update(Ressourcenkern='Kern')
 EVIDENCE.update(Ressourcenkern='Ressourcenregister im Linux-Kern')
-# Tree fruit in the farm kitchen: the complete core run shares its own Linux log.
-LOG.update(Baumobstkern='Baumobst-Linux')
-PROBE_TYPES.update(Baumobstkern='Kern')
-EVIDENCE.update(Baumobstkern='Baumobst in der Hofküche im Linux-Kern')
 # Longer days (BP-004): clock, first sale at three speeds and the rest controls share one Linux log.
 LOG.update(Tageskern='Tageslaenge-Linux',Tagesspiel='Tageslaenge-Linux')
 PROBE_TYPES.update(Tageskern='Kern',Tagesspiel='Spiel')

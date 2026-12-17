@@ -130,7 +130,7 @@ Der Auftrag „Ressourcen, Artenvielfalt und funktionale Spielintegration“ ver
 
 **Vorhandenes Gerüst.** Jede Ressource ist eine Karte in `Valley.Library` (`native/TalCore/BloomContent.cs`, Daten in `native/TalCore/Inhalte/*.json`, Pflanzennamen in `native/TalCore/Flora/Namen.psv`) mit Verweisen, Abhängigkeiten, Quelle und Stand. Die zehn Stände in `BloomContent.Stages` decken sieben der acht Zustände aus dem Auftrag ab: Katalogisiert, Fachlich überprüft (fachliches Profil), Datenstruktur vollständig, Simulationslogik integriert, Grafisch umgesetzt, Spielerisch nutzbar und Getestet (funktional geprüft). Das Ressourcenregister (`native/TalCore/ResourceRegister.cs`, BP-115.05) baut auf diesen Karten auf und legt kein zweites Register an. „Vollständig integriert“ ist dort eine spielbare Karte mit Beleg ohne offene Lücke. Eine Ware braucht dazu eine Herkunft (Anbau, Hofküche, Tierhaltung oder Teich) und einen Absatz (Markt, Abnehmer oder Verarbeitung). „Spielerisch nutzbar“ setzt heute nur `BloomContent.Live`.
 
-**Integrationsquote.** `OK RESSOURCENREGISTER` im Kernlauf zählt 570 Karten in 32 Gruppen, davon 203 spielbar, also 35 Prozent, und 17 vollständig integriert. Alle 57 Waren des Spiels haben Herkunft und Absatz, 10 Waren stehen nur im Katalog. Die Seiten unter `docs/BloomContent/` sind ein eingefrorener Stand von 0.2.0.23 und gehören zum Freigabenachweis (`native/Tools/freigabe.py` liest `Katalog.json`). Sie werden deshalb nicht neu erzeugt, die Zahlen hier stammen aus dem Kern.
+**Integrationsquote.** `OK RESSOURCENREGISTER` im Kernlauf zählt 566 Karten in 32 Gruppen, davon 199 spielbar, also 35 Prozent, und 15 vollständig integriert. Alle 55 Waren des Spiels haben Herkunft und Absatz, 10 Waren stehen nur im Katalog. Die Seiten unter `docs/BloomContent/` sind ein eingefrorener Stand von 0.2.0.23 und gehören zum Freigabenachweis (`native/Tools/freigabe.py` liest `Katalog.json`). Sie werden deshalb nicht neu erzeugt, die Zahlen hier stammen aus dem Kern.
 
 | Gruppe | Karten | spielbar | nur katalogisiert (Auswahl) |
 |---|---:|---:|---|
@@ -184,7 +184,7 @@ Der Katalog unterschätzt einzelne Karten: Blütenfrost (Krankheiten und Schädl
 **Reihenfolge der Umsetzung** nach Abhängigkeit, Nutzen, Aufwand und Risiko:
 
 1. Ressourcenregister mit Integrationsquote und Vollständigkeitsprüfungen im Kernlauf (BP-115.05, in main). Offen dort: Quote und Lücken je Karte als Tabelle und im Spiel zeigen, vorhandene Mechaniken wie Blütenfrost mit ihrer Karte verbinden.
-2. Verarbeitung aller Baumfrüchte (BP-034.04, in main mit Pflaumenmus und Quittengelee). Die Küche nimmt jede Baumfrucht, für die `Inhalte/rezept.json` ein Rezept mit ihrer Sorte führt. Offen: Pflaumenkonfitüre, Trockenpflaumen (Dörren als eigener Arbeitsgang), Gläser aus Aprikose, Pfirsich und Granatapfel.
+2. Verarbeitung aller Baumfrüchte: Pflaumenmus, Pflaumenkonfitüre, Trockenpflaumen (BP-034.04). Kleiner Aufwand, nutzt Ernte, Lager und Küche.
 3. Paprika und Chili als Kulturformen von *Capsicum annuum* mit Chiliflocken und Gewürzmischung (BP-035.03).
 4. Schnittblumen und Floristik mit Rosen, Lilien und Sträußen (BP-035.04). Braucht eine eigene Blütenform.
 5. Imkerei mit Bienenvolk, Tracht, Bestäubung, Honig, Wachs und Kerzen (BP-052.01).
