@@ -373,7 +373,7 @@ static class StartTests
     }
 
     // Der laufende Hof: Nach dem Hofaufbau nennt dieselbe Auskunft, was heute ansteht. Dringendes zuerst, Warten zuletzt.
-    static (int cases,int days) Routine(){
+    static (int cases,int days,int strides,decimal opening,decimal closing) Routine(){
         int cases=0;
         var v=Farm();
         for(int i=0;i<400&&(v.F.Day<7||v.NextStep().Stage!=StartStage.Grow);i++)Follow(v,v.NextStep());
@@ -743,7 +743,24 @@ static class StartTests
         Follow(orchard,orchard.NextStep());
         Check(tree.Fruit==0&&orchard.F.Amount("apple")==crop&&orchard.NextStep() is {Stage:StartStage.Stock,Title:"Verkaufe deine Ernte"},"Nach dem Pflücken · "+orchard.NextStep().Title);
         cases++;
-        return (cases,v.F.Day);
+
+        // 11 · Langlauf: Ein Hof folgt 70 Tage nur der Auskunft, durch alle vier Jahreszeiten.
+        // Jeder genannte Schritt lässt sich ausführen, keine Nacht bleibt aus, und der Hof wirtschaftet mit Gewinn.
+        var steady=Reload(v);
+        decimal opening=steady.F.Money;
+        var met=new HashSet<StartStage>();
+        var year=new HashSet<int>();
+        int strides=0;
+        for(;strides<40000&&steady.F.Day<v.F.Day+70;strides++){
+            var stride=steady.NextStep();
+            met.Add(stride.Stage);year.Add(steady.F.Season);
+            Follow(steady,stride);
+        }
+        Check(steady.F.Day==v.F.Day+70&&year.Count==4&&steady.F.Money>opening&&
+            new[]{StartStage.Seed,StartStage.Water,StartStage.Ripe,StartStage.Stock,StartStage.Grow}.All(met.Contains)&&Reload(steady).NextStep()==steady.NextStep(),
+            $"Langlauf · Tag {steady.F.Day} · {year.Count} Jahreszeiten · Kasse {opening} → {steady.F.Money} · {string.Join(", ",met)}");
+        cases++;
+        return (cases,v.F.Day,strides,opening,steady.F.Money);
     }
 
     static void Course(){
@@ -843,6 +860,7 @@ static class StartTests
         Console.WriteLine($"OK HOFALLTAG · Auf dem laufenden Hof nennt dieselbe Auskunft, was heute ansteht · {day.cases} Lagen ab Tag {day.days} · "+
             "Ernte, Verkauf vor dem Verderb und bei vollem Lager, Gießen, Stall mit Futterkauf und Eiern im Nest, Unkraut, Aussaat, Saatgeschenk, Saatkauf und Abholung, Ware ohne Eile, Rate ohne Deckung, Nachtruhe · "+
             "Apfelbaum mit trockenen Wurzeln, reifen Äpfeln samt Frist und fehlendem Lagerplatz · "+
+            $"70 Tage nur nach der Auskunft durch alle vier Jahreszeiten: {day.strides} Schritte, Kasse {Euro.Show(day.opening)} → {Euro.Show(day.closing)} · "+
             "eigene Arbeit, Miras Wege, Angestellte im Dienst und die Regenstation halten die Auskunft nicht auf · sie verändert den Spielstand nicht und gilt nach dem Laden unverändert");
     }
 }
