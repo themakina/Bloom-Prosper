@@ -91,6 +91,7 @@
 024 032 065|Kern|native/TalCore|Activity
 021 017|Kern|native/TalCore|Assembly BuildingSupply Bauphasen.json
 114 123|Katalog|native/TalCore|BloomContent Inhalte/*.json Ausschluss.regex
+115 037|Kern|native/TalCore|ResourceRegister
 017|Kern|native/TalCore|Blueprints
 072 007|Kern|native/TalCore|Buyback Financing CropCover
 065 066|Kern|native/TalCore|BuyerChoice SalesRoutes
