@@ -117,13 +117,16 @@ public static class Genome
         int locus=(int)((chance>>8)%Loci),old=At(child,locus);
         return (With(child,locus,old!=1?1:(chance>>20&1)==0?0:2),true);
     }
-    // Selection keeps the best of three children for one trait. The first one is the child an
-    // unselected harvest gives, so selection never does worse on its trait. Ties keep the earlier.
-    // The other two use brood numbers far above any real brood and stay just as reproducible.
+    // Selection keeps the best of three children for one trait, of four from the rank Geschätzter Hof
+    // and of five from Musterhof (BP-038.10). The first one is the child an unselected harvest gives,
+    // and a wider choice only adds candidates, so selection never does worse on its trait. Ties keep
+    // the earlier. The others use brood numbers far above any real brood and stay just as reproducible.
     public const int Choice=3;
-    public static (int Genes,bool Mutant) Selected(uint seed,string crop,int dam,int sire,int brood,Trait trait){
+    public static readonly int[] Pools=[3,3,4,4,5,5,5];
+    public static int PoolAt(int rank)=>Pools[Math.Clamp(rank,0,Pools.Length-1)];
+    public static (int Genes,bool Mutant) Selected(uint seed,string crop,int dam,int sire,int brood,Trait trait,int choice=Choice){
         var best=Offspring(seed,crop,dam,sire,brood);
-        for(int k=1;k<Choice;k++){
+        for(int k=1;k<choice;k++){
             var other=Offspring(seed,crop,dam,sire,brood|k<<24);
             if(Score(other.Genes,trait)>Score(best.Genes,trait))best=other;
         }
@@ -504,9 +507,19 @@ public sealed partial class Valley
         if(trait is {} chosen)(bank.Select??=[])[crop]=(int)chosen+1;
         else if(bank.Select!=null&&bank.Select.Remove(crop)&&bank.Select.Count==0)bank.Select=null;
         Revision++;
-        return Yes(trait is {} on?$"Auslese für {name} auf {Genome.Traits[(int)on]}. Beim Saatgewinnen bleibt von {Genome.Choice} Nachkommen der beste, dafür eine Saatportion weniger.":
+        return Yes(trait is {} on?$"Auslese für {name} auf {Genome.Traits[(int)on]}. Beim Saatgewinnen bleibt der beste von {SelectionPool} Nachkommen, dafür eine Saatportion weniger."+
+            (SelectionOutlook() is {Length:>0} later?" "+later:""):
             $"Auslese für {name} aufgehoben. Jede Saatgewinnung bringt wieder die volle Saat.");
     }
+    // The standing of the farm widens the selection. Honours never leave the chronicle, so it never narrows.
+    public int SelectionPool=>Genome.PoolAt(Standing().Rank);
+    // The next rank with a wider selection, −1 at the top.
+    public int SelectionRank(){
+        int rank=Standing().Rank;
+        for(int r=rank+1;r<HonourBook.Ranks.Length;r++)if(Genome.PoolAt(r)>Genome.PoolAt(rank))return r;
+        return -1;
+    }
+    public string SelectionOutlook()=>SelectionRank() is var next&&next>=0?$"Ab dem Rang {HonourBook.Ranks[next].Title} von {Genome.PoolAt(next)}.":"";
     // Selection on this stand: chosen for its crop and something to choose from. A selfed line that
     // breeds true gives the same child three times, so it keeps its full seed. A stand with a single
     // seed portion has nothing to spare and gives it without selection.
@@ -523,7 +536,7 @@ public sealed partial class Valley
         if(!BookRoom())return No(BookFull);
         return Yes($"{Portions(SeedPortions(t))} statt Frischernte"+(Selecting(t) is {} chosen?$" · Auslese {TraitShort(chosen)}":""));
     }
-    Strain Progeny(Tile t,out bool fresh){
+    Strain Progeny(Tile t,int pool,out bool fresh){
         var record=History(t);
         var dam=Bred(t)??Founder(t.Crop);
         var sire=record is {Sire:>0}?Line(record.Sire):null;
@@ -532,7 +545,7 @@ public sealed partial class Valley
         int brood=bank.Broods.GetValueOrDefault(pair);
         bank.Broods[pair]=brood+1;
         var choice=Selecting(t);
-        var (genes,mutant)=choice is {} trait?Genome.Selected(S.Seed,t.Crop,dam.Genes,(sire??dam).Genes,brood,trait):
+        var (genes,mutant)=choice is {} trait?Genome.Selected(S.Seed,t.Crop,dam.Genes,(sire??dam).Genes,brood,trait,pool):
             Genome.Offspring(S.Seed,t.Crop,dam.Genes,(sire??dam).Genes,brood);
         fresh=false;
         if(bank.Lines.Count>SeedBank.Tidy)TidyBook(SeedBank.Tidy);

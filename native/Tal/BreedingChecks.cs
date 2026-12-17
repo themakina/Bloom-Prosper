@@ -328,7 +328,8 @@ public partial class Main
         foreach(var f in Sow(1,0))yield return f;
         foreach(var f in SeedMenu())yield return f;
         Hit("Saatgutbank");yield return 0;
-        Must(Ui.SeedBankCaption=="ERBANLAGEN   ·   WERDEN VERERBT"&&Ui.ControlTip("Auslese Ertrag").Contains("eine Saatportion weniger"),"Auslese wählbar · "+Ui.ControlTip("Auslese Ertrag"));
+        Must(Ui.SeedBankCaption=="ERBANLAGEN   ·   WERDEN VERERBT"&&Ui.ControlTip("Auslese Ertrag").Contains("der beste von 3 Nachkommen, dafür eine Saatportion weniger. Ab dem Rang Geschätzter Hof von 4.")&&
+            Ui.SeedBankTipFits(Ui.SelectionTip("bean",Trait.Hardiness)),"Auslese wählbar · "+Ui.ControlTip("Auslese Ertrag"));
         Hit("Auslese Widerstandskraft");yield return 0;
         Must(V.Selection("pea")==Trait.Hardiness&&Ui.SeedBankCaption=="ERBANLAGEN   ·   AUSLESE WIDERSTAND"&&Ui.SeedBankCaptionFits,"Auslese auf Widerstandskraft · "+Ui.SeedBankCaption);
         Hit("Auslese Ertrag");yield return 0;
@@ -414,6 +415,26 @@ public partial class Main
         Must(V.Line(spare.Id) is {Seeds:0,Saved:3}&&V.BreedingRecord().Lines==1,"Zuchtbuch nach dem Laden");
         GD.Print("OK VERWERFEN 3D · Saatgutbank nennt Portionen, Zuchtbuch und Verlust, erster Klick fragt nach, zweiter verwirft 3 Saatportionen, ",
             "Linie und Zuchthistorie bleiben, Schaltfläche danach mit Sperrgrund, Speichern und Laden · ",regions," Bedienflächen ohne Überlagerung");
+
+        phase="Ansehen";
+        // Years of breeding raise the standing of the farm. From the rank Geschätzter Hof selection keeps the best of four children.
+        LoadWorld(Valley.Create(263));yield return 0;
+        var lineage=V.Diary.Bank??=new();
+        lineage.Bred=60;lineage.Crossed=50;lineage.Named=8;lineage.Stable=10;lineage.Top=10;lineage.Rare=8;lineage.Mutations=3;
+        GrowDay();yield return 0;
+        int rank=V.Standing().Rank,pool=V.SelectionPool;
+        Must(rank>=2&&pool==Genome.PoolAt(rank)&&pool>=4,"Rang nach Jahren der Zucht · "+V.Standing().Title);
+        foreach(var f in SeedMenu())yield return f;
+        Hit("Saatgutbank");yield return 0;
+        string wide=Ui.ControlTip("Auslese Ertrag");
+        Must(wide.Contains($"der beste von {pool} Nachkommen")&&(pool==5||wide.EndsWith("Ab dem Rang Musterhof von 5."))&&Ui.SeedBankTipFits(wide),"Saatgutbank nennt die größere Auslese · "+wide);
+        Hit("Auslese Ertrag");yield return 0;
+        Must(V.Selection("pea")==Trait.Yield&&Ui.SeedBankCaption=="ERBANLAGEN   ·   AUSLESE ERTRAG","Auslese gewählt");
+        regions=Ui.AuditPremium();
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Must(V.SelectionPool==pool&&V.Selection("pea")==Trait.Yield,"Nach dem Laden gleich");
+        GD.Print("OK ANSEHEN 3D · Rang ",V.Standing().Title," nach Jahren der Zucht, Saatgutbank nennt die Auslese aus ",pool," Nachkommen",
+            pool<5?" und den Rang für 5":"",", Hinweis passt in eine Zeile, Speichern und Laden · ",regions," Bedienflächen ohne Überlagerung");
         LoadWorld(Valley.Create(263));yield return 0;
     }
 }

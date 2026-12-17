@@ -151,12 +151,13 @@ public sealed partial class Valley
         string key=t.Crop;
         int portions=Math.Min(SeedPortions(t),100_000_000-F.Seeds[key]);
         var choice=Selecting(t);
+        int pool=SelectionPool;
         if(Diary.Trials?.OpenAt(t.Id) is {} trial){
             EndTrial(trial.Number);
             AddNotice("Saatgut statt Ernte · Vergleich ohne Frischergebnis archiviert.",BulletinKind.Harvest,t.Id,"trial");
         }
         int mother=History(t)?.Line??0;
-        var line=Progeny(t,out bool fresh);
+        var line=Progeny(t,pool,out bool fresh);
         int grade=RememberSeed(t);
         F.Seeds[key]+=portions;
         SeedIn(line,portions,grade,t);
@@ -170,7 +171,7 @@ public sealed partial class Valley
         t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;
         Revision++;
         string family=fresh?$"Neue {StrainName(line)} aus {(line.Crossbred?"Kreuzung":"Selbstung")}"+
-            (choice is {} chosen?$", Auslese {TraitShort(chosen)} unter {Genome.Choice} Nachkommen":"")+$" · {Brief(line)}":
+            (choice is {} chosen?$", Auslese {TraitShort(chosen)} unter {pool} Nachkommen":"")+$" · {Brief(line)}":
             line.Id==mother?$"Sortenecht nachgezogen · {StrainName(line)}":$"Weitere Saat für {StrainName(line)}";
         return Yes($"{Content.Goods[key].Name} · {Portions(portions)} gewonnen, Beet geräumt. {family}.");
     }

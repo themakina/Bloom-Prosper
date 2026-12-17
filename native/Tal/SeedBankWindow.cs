@@ -52,6 +52,11 @@ public partial class Hud
     string bankCaption="";
     internal string SeedBankCaption=>bankCaption;
     internal bool SeedBankCaptionFits=>Body.GetStringSize(bankCaption,fontSize:15).X<=330;
+    // The hover line under the window holds one line of 1277 px. Text shrinks down to 13 px before it is cut.
+    // The rank widens the selection (BP-038.10).
+    internal string SelectionTip(string crop,Trait trait)=>$"Auslese auf {Genome.Traits[(int)trait]}: Beim Saatgewinnen von {Valley.Content.Goods[crop].Name} "+
+        $"bleibt der beste von {V.SelectionPool} Nachkommen, dafür eine Saatportion weniger."+(V.SelectionOutlook() is {Length:>0} later?" "+later:"");
+    internal bool SeedBankTipFits(string tip)=>Body.GetStringSize(tip,fontSize:13).X<=1277;
     void SelectLine(int id){bankLine=id;bankLogPage=0;bankDraft=-1;bankDiscard=false;}
     static string Portions(int n)=>n==1?"1 Portion":$"{n} Portionen";
     // What a lot has done so far. These are counts of the lot, not traits of the line.
@@ -162,7 +167,7 @@ public partial class Hud
             var pick=trait;
             RowCard(new Rect2(639,y,788,32),"Auslese "+Genome.Traits[(int)trait],()=>App.Act(V.SetSelection(bankCrop,on?null:pick)),selected:on,
                 tip:on?$"Auslese auf {Genome.Traits[(int)trait]} aufheben. Jede Saatgewinnung bringt dann wieder die volle Saat.":
-                    $"Auslese auf {Genome.Traits[(int)trait]}: Beim Saatgewinnen von {Valley.Content.Goods[bankCrop].Name} bleibt von {Genome.Choice} Nachkommen der mit der höchsten Stufe in {Genome.Traits[(int)trait]}, dafür eine Saatportion weniger.",radius:8);
+                    SelectionTip(bankCrop,trait),radius:8);
             T(Genome.Traits[(int)trait],653,y+16,146,17,Ink,false,true);
             // The pips are too small for the surface mapping of boxes, so they take the bright state colours directly.
             for(int i=0;i<5;i++)Box(804+i*20,y+9,15,14,i<=score?(score>=3?Positive:score<=1?Fault:Ochre):Botanical.Hover,4);

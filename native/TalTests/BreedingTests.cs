@@ -540,6 +540,37 @@ static class BreedingTests
         Check(picked.Selection("pea")==null&&picked.Diary.Bank!.Select==null,"Auslese aufgehoben");
         Console.WriteLine($"OK ZÜCHTUNG Auslese · bester von {Genome.Choice} Nachkommen je Saatgewinnung, Ertragsstufe im Mittel {free+1:0.00} → {chosen+1:0.00} von 5 über 400 Familien, nie schlechter · Saat {units} → {units-1} {(units-1==1?"Portion":"Portionen")} · Zuchtbuch nennt die Auslese · sortenechte Linie und Einzelpflanze ohne Abzug · Salat gesperrt · Speichern und Laden");
     }
+    static void Standing(){
+        // Selection grows with the standing of the farm (BP-038.10): best of three, of four from the rank Geschätzter Hof,
+        // of five from Musterhof. A wider choice only adds candidates, so it is never worse and stays reproducible.
+        Check(Genome.Pools.Length==HonourBook.Ranks.Length&&Enumerable.Range(0,7).Select(Genome.PoolAt).SequenceEqual([3,3,4,4,5,5,5]),"Auslese je Rang");
+        int founder=Genome.Founder(61,"pea");
+        int Score(int n,int pool)=>Genome.Score(Genome.Selected(61,"pea",founder,founder,n,Trait.Yield,pool).Genes,Trait.Yield);
+        Check(Enumerable.Range(0,400).All(n=>Score(n,5)>=Score(n,4)&&Score(n,4)>=Score(n,3)&&
+            Genome.Selected(61,"pea",founder,founder,n,Trait.Yield,3)==Genome.Selected(61,"pea",founder,founder,n,Trait.Yield)),"Mehr Nachkommen nie schlechter");
+        double three=Enumerable.Range(0,400).Average(n=>Score(n,3)),four=Enumerable.Range(0,400).Average(n=>Score(n,4)),five=Enumerable.Range(0,400).Average(n=>Score(n,5));
+        Check(four>three&&five>four,$"Auslese je Rang · {three+1:0.00} · {four+1:0.00} · {five+1:0.00}");
+        var v=Valley.Create(61);v.F.Money=900;
+        Check(v.SelectionPool==3&&v.SelectionRank()==2&&v.SelectionOutlook()=="Ab dem Rang Geschätzter Hof von 4.","Neuer Hof wählt aus 3");
+        // Years of breeding raise the standing. The night enters the distinctions.
+        var bank=v.Diary.Bank??=new SeedBank();
+        bank.Bred=60;bank.Crossed=50;bank.Named=8;bank.Stable=10;bank.Top=10;bank.Rare=8;bank.Mutations=3;
+        Ok(v.Finish());
+        int rank=v.Standing().Rank,pool=v.SelectionPool;
+        Check(rank>=2&&pool==Genome.PoolAt(rank)&&pool>=4,$"Rang {v.Standing().Title} · Auslese aus {pool}");
+        var chosen=v.SetSelection("pea",Trait.Yield);
+        Check(chosen.Ok&&chosen.Message.Contains($"bleibt der beste von {pool} Nachkommen")&&(pool==5||chosen.Message.EndsWith("Ab dem Rang Musterhof von 5.")),"Meldung · "+chosen.Message);
+        Cell at=new(0,0);
+        Sow(v,at,"pea");Ripen(v,at,2);
+        Work(v,v.Order("save_seed",at));
+        v=Reload(v);
+        var line=v.SeedLines("pea").Single();
+        var expected=Genome.Selected(61,"pea",founder,founder,0,Trait.Yield,pool);
+        Check(line.Genes==expected.Genes&&line.Mutant==expected.Mutant&&line.Selected==1+(int)Trait.Yield&&
+            v.S.Journal.Any(x=>x.Contains($"Auslese Ertrag unter {pool} Nachkommen"))&&v.SelectionPool==pool,$"Saat aus {pool} Nachkommen wie berechnet");
+        Console.WriteLine($"OK ZÜCHTUNG Ansehen · Auslese aus 3, 4 und 5 Nachkommen je Rang, Ertragsstufe im Mittel {three+1:0.00} · {four+1:0.00} · {five+1:0.00} von 5 über 400 Familien, nie schlechter · "+
+            $"Rang {v.Standing().Title} nach Jahren der Zucht wählt aus {pool}, Saatgut wie berechnet, Meldung und Zuchtbuch · Speichern und Laden");
+    }
     static void Discard(){
         // Discarding own seed (BP-038.17): only the free portions of an own line. The line keeps its counters and history,
         // a chosen lot that runs empty frees the choice, and the seed value leaves the books as a loss.
@@ -881,6 +912,7 @@ static class BreedingTests
         Blight();
         Gale();
         Selection();
+        Standing();
         TastePrice();
         Discard();
         Varieties();
