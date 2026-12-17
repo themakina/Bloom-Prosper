@@ -110,6 +110,11 @@ public sealed partial class Valley
         var flow=Wind.At(S.Seed,F.Day,F.Weather,14);
         int dx=(int)Round(flow.X),dz=(int)Round(flow.Z);
         bool cold=F.Season==3||F.Weather=="snow",wet=F.Weather=="rain"||S.Water.OpenGround>25;
+        // Seeds and leaves travel with the air of each place: around a
+        // house, through a gap, back towards the wall in its lee.
+        var air=rules.Spread>0?Climate:null;
+        (int X,int Z) Heading(Cell p)=>air==null||!p.Inside?(dx,dz):air.Step(p.Index,flow);
+        if(air!=null&&F.Weather!="snow"&&SnowCover<=0)LeafDrift(flow,rules.Spread,F.Weather=="rain");
         int rate=cold?0:wet?10:F.Season==1&&F.Weather=="sun"?2:F.Season==0?6:4;
         foreach(var plot in S.Land){
             if(plot.Owner!=0)continue;
@@ -130,8 +135,11 @@ public sealed partial class Valley
                 float roll=Wind.Noise(S.Seed,x,z,F.Day);
                 bool trees=false,pond=false,animals=false;
                 int petals=0;
+                var (hx,hz)=Heading(c);
+                var first=c.Offset(-hx,-hz);
+                var (kx,kz)=Heading(first);
                 for(int j=0;j<6;j++){
-                    var at=j switch{0=>c.Offset(-dx,-dz),1=>c.Offset(-dx*2,-dz*2),
+                    var at=j switch{0=>first,1=>first.Offset(-kx,-kz),
                         2=>c.Offset(1,0),3=>c.Offset(-1,0),4=>c.Offset(0,1),_=>c.Offset(0,-1)};
                     if(!at.Inside||Plot(at)!=plot.Key)continue;
                     int b=at.Index;

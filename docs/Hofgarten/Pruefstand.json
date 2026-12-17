@@ -270,12 +270,20 @@
       "supplement": [
         "Hofalltag-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "00ac31c4f9470b0b85af31478af97f093d56617333beb00694d0d076c0bac3a4",
+      "results": "f0f297735ef9e45818bf3b5b695ba49e9192d968ad35215c3150e74e37b1eb6f",
+      "supplement": [
+        "Auslese-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "00ac31c4f9470b0b85af31478af97f093d56617333beb00694d0d076c0bac3a4",
-  "results": "f0f297735ef9e45818bf3b5b695ba49e9192d968ad35215c3150e74e37b1eb6f",
+  "code": "bd6c59ee8b2b44d7dbade9a9b0efc04afe9978769f6ec45e85864c9d862b141f",
+  "results": "543e3caf4884a32ce1a3c837d695ade0772660bc34c30a511c614988b5c3ca69",
   "supplement": [
-    "Auslese-Linux.txt"
+    "Luftfracht-Linux.txt"
   ]
 }
