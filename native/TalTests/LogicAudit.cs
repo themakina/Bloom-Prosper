@@ -503,6 +503,63 @@ static class LogicAudit
         return notes;
     }
 
+    // Section 3 of the audit: salt above the crop limit, grown to harvest on one bed.
+    // The garden diary counts it as site stress (grade −1 after two burdened days, setting "Standortwirkung"),
+    // the damage model of the profile "Aktiv" counts it as a burden of the plant (stress, yield, grade).
+    sealed record Stand(int Grade, int Units, int Exposure, int Change, int Stress);
+    static Stand Grow(string crop, bool active, bool site, bool salt, uint seed = 263)
+    {
+        var v = Valley.Create(seed);
+        v.F.Seeds[crop] = 40;
+        if (salt && !v.StartWaterBook().Ok) throw new InvalidOperationException("Wasserbuch startet nicht");
+        if (!v.Order("hoe", new(0, 0)).Ok) throw new InvalidOperationException("Beet entsteht nicht");
+        for (int i = 0; i < 30000 && v.Busy; i++) v.Advance(.05);
+        var bed = v.F.Tiles[0];
+        if (!v.Order("sow", v.By(bed.Id)!.At, crop).Ok) throw new InvalidOperationException("Aussaat scheitert");
+        for (int i = 0; i < 30000 && v.Busy; i++) v.Advance(.05);
+        if (active) v.SetNature(HabitatSettings.Active);
+        v.SetSiteEffects(site);
+        // Best care, so that every lost grade shows: fed, weeded, watered, after another family.
+        bed.Last = crop == "bean" ? "radish" : "bean";
+        for (int n = 0; n < 60 && !bed.Ready; n++)
+        {
+            if (salt) v.S.Water.Quality!.Root[bed.Id] = 6.4m * (WaterValues.CropLimit(crop)!.Value + 1);
+            bed.Soil.Moisture = 100;
+            bed.Feed = true;
+            bed.Weed = false;
+            v.Finish(); v.FlushNotes();
+            bed = v.F.Tiles[0];
+        }
+        var h = v.History(bed);
+        return new(v.Game.Grade(bed), v.Game.HarvestUnits(bed), bed.Exposure, h?.GradeChange ?? 0, h?.Stress ?? 0);
+    }
+
+    // Diagnostic table for one crop: every combination of the two layers, with and without salt.
+    internal static string StressLayers(string crop = "tomato")
+    {
+        var rows = new List<string>();
+        foreach (var (active, site) in new[] { (false, false), (false, true), (true, false), (true, true) })
+        {
+            var clean = Grow(crop, active, site, false);
+            var salty = Grow(crop, active, site, true);
+            rows.Add($"{(active ? "Aktiv" : "Natürlich")}{(site ? "+Standort" : "")}: Güte {clean.Grade}→{salty.Grade}, Stück {clean.Units}→{salty.Units}, Belastung {salty.Exposure}, Stress {salty.Stress}, Güteänderung {salty.Change}");
+        }
+        return string.Join(" | ", rows);
+    }
+
+    // BP-040: a double burden counts once. Salt on a tomato bed costs the grade once, also when both layers see it.
+    static List<string> SaltOnce()
+    {
+        var natural = Grow("tomato", false, true, true);
+        var active = Grow("tomato", true, true, true);
+        var clean = Grow("tomato", true, true, false);
+        if (active.Exposure < 2 || active.Change >= 0 || clean.Change < 0)
+            return [$"P2 Fall Salz in zwei Schichten · Vorbedingung fehlt: Belastung {active.Exposure}, Güteänderung {active.Change}, ohne Salz {clean.Change}"];
+        if (active.Grade != natural.Grade)
+            return [$"P2 Salz kostet die Güte doppelt · Tomate mit Standortwirkung: Natürlich {natural.Grade}, Aktiv {active.Grade}, Aktiv ohne Salz {clean.Grade}"];
+        return [];
+    }
+
     // The permanent short form for the full core run: three farms (manual start, credit rules, strict nature),
     // one frame-rate comparison and the targeted cases. Fails on every finding of class P0 to P2.
     public static void Check()
@@ -518,9 +575,10 @@ static class LogicAudit
         var pace = Pace(41, 600, 300);
         findings.AddRange(pace);
         findings.AddRange(Cases());
+        findings.AddRange(SaltOnce());
         var serious = findings.Where(f => !f.StartsWith("P3")).ToList();
         if (serious.Count > 0) throw new InvalidOperationException("Logikprüfung · " + string.Join(" | ", serious));
-        Console.WriteLine($"OK LOGIKPRÜFUNG · 3 Zufallshöfe · {steps} Schritte · {done} ausgeführt · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {days} Tagesabschlüsse ohne Geld ohne Buchung · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · {findings.Count} Hinweise P3");
+        Console.WriteLine($"OK LOGIKPRÜFUNG · 3 Zufallshöfe · {steps} Schritte · {done} ausgeführt · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {days} Tagesabschlüsse ohne Geld ohne Buchung · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal · {findings.Count} Hinweise P3");
     }
 
     public static void Frames(uint seed, double horizon)
@@ -544,6 +602,7 @@ static class LogicAudit
         }
         for (uint g = 0; g < Math.Min(games, 4); g++) findings.AddRange(Pace(first + 31 * g + 5));
         findings.AddRange(Cases());
+        findings.AddRange(SaltOnce());
         foreach (var f in findings) Console.WriteLine("BEFUND " + f);
         if (verbose) foreach (var (k, c) in cover.OrderBy(e => e.Key)) Console.WriteLine($"ABDECKUNG {k} · {c.Ok} ausgeführt · {c.No} abgelehnt" + (c.Ok == 0 && why.TryGetValue(k, out var m) ? $" · zuletzt „{m}“" : ""));
         Console.WriteLine($"Logikprüfung · {games} Zufallshöfe · {games * steps} Schritte · {done} ausgeführt · {refused} abgelehnt · {saves} Speicherstände · {days} Tageswechsel · {findings.Count} Befunde");

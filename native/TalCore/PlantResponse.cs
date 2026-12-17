@@ -32,7 +32,11 @@ public sealed partial class Valley
         var (missing,grade)=DryToll(tile);
         var rot=WetToll(tile);
         missing=Max(missing,rot.Missing);grade=Min(grade,rot.Grade);
-        return new(Max(yield?r.Missing:0,missing)-BredYield(tile,r),grade<0?grade:yield?r.GradeChange:0,
+        // Standortstress (Salz, Schatten, Enge, Klima) und Nährstoffmangel kosten die Güte bereits im Anbaukern.
+        // Das Schadensmodell rechnet dieselben Lasten mit: Auch hier gilt der stärkere Verlust, nicht die Summe (BP-040).
+        int damage=yield?r.GradeChange:0;
+        if(damage<0&&(tile.Exposure>=2||F.Options.Nutrients&&tile.Soil.Deficit))damage=0;
+        return new(Max(yield?r.Missing:0,missing)-BredYield(tile,r),grade<0?grade:damage,
             settings.Climate>0||DryRule>0?r.Consumption:0,
             r.Last==F.Day&&(settings.Climate>0&&r.Delayed||r.Held==F.Day));
     }
