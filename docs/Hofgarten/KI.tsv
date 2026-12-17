@@ -254,7 +254,7 @@ BP-086.01	Nachbarbetriebe mit eigener Kulturwahl	world	Bloom World	Aktion mit Mo
 BP-090.01	Hofchronik mit Suche über alle Jahre	memory	Bloom Memory	Kein Modellauftrag	–
 BP-090.02	Jahresseiten und Hofrekorde	memory	Bloom Memory	Kein Modellauftrag	–
 BP-090.03	Chronik für ältere Spielstände	memory	Bloom Memory	Kein Modellauftrag	–
-BP-090.04	Generationen, besondere Tiere und eigene Sorten	memory	Bloom Memory	Geplant	–
+BP-090.04	Generationen, besondere Tiere und eigene Sorten	memory	Bloom Memory	Kein Modellauftrag	–
 BP-091.01	Hofrat mit einstellbaren Kategorien	risk	Bloom Risk	Teilauskunft	risk.inspect
 BP-091.02	Pflanzenrat und Pflegeweg	botany	Bloom Botany	Teilauskunft	botany.inspect
 BP-091.04	Pflanzensprechstunde mit Behandlungsreihenfolge	botany	Bloom Botany	Aktion mit Modellwahl	botany.triage
@@ -355,7 +355,7 @@ BP-038.06	Kreuzen am Blühtag	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.07	Linien, Stammbaum und Zuchthistorie	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.08	Sortenstabilität, Sortenname und Seltenheit	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.09	Wirtschaftliche Bewertung eigener Sorten	genetics	Bloom Genetics	Geplant	–
-BP-038.10	Wertungen und Freischaltungen der Züchtung	genetics	Bloom Genetics	Geplant	–
+BP-038.10	Wertungen und Freischaltungen der Züchtung	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.11	Weitere Kulturen und Lizenzen	genetics	Bloom Genetics	Geplant	–
 BP-038.12	Widerstandskraft bei Trockenheit und Dauerregen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.13	Sortenversuch im Beetvergleich	genetics	Bloom Genetics	Kein Modellauftrag	–
@@ -366,11 +366,11 @@ BP-071.04	Anlagen und lineare Abschreibung	aging	Alterung	Kein Modellauftrag	–
 BP-071.05	Kostenträger an der gemeinsamen Buchungsstelle	validation	Bloom Validation	Kein Modellauftrag	–
 BP-071.06	Lohn je Produkt und Lohn ohne Zuordnung	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-071.07	Verschleiß und Instandhaltung als freiwillige Regel	aging	Alterung	Geplant	–
-BP-071.08	Prognose für Ergebnis und Liquidität	analytics	Bloom Analytics	Geplant	–
-BP-072.05	Versicherung gegen Ernte- und Lagerschäden	risk	Bloom Risk	Geplant	–
+BP-071.08	Prognose für Ergebnis und Liquidität	analytics	Bloom Analytics	Kein Modellauftrag	–
+BP-072.05	Versicherung gegen Ernte- und Lagerschäden	risk	Bloom Risk	Kein Modellauftrag	–
 BP-072.06	Betriebsaufgabe als freiwillige Regel	finance	Bloom Finance	Geplant	–
 BP-066.03	Haushaltsbudgets und Nachfrage je Haushalt sichtbar machen	households	Haushalte	Geplant	–
 BP-086.02	Konkurrenz um Kunden und Preise	enterprise	Bloom Enterprise	Geplant	–
 BP-115.02	Systemübergreifende Logikprüfung	development	Bloom Development Center	Kein Modellauftrag	–
-BP-040.02	Standortstress nur einmal anrechnen	resources	Bloom Resources	Kein Modellauftrag	–
+BP-040.02	Standortstress nur einmal anrechnen	resources	Bloom Resources	Geplant	–
 BP-024.06	Dorfbesuche unabhängig von der Bildrate	priority	Arbeitsplanung	Geplant	–

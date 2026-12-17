@@ -1,12 +1,12 @@
 Bloom & Prosper 1.0.0.0 · 17.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode 0236781d82054ea38395a7ae7762e42390ddeae388d71c989348d27924ba92bb
+Spielcode 7efb00271ab0676a8e0b87a388c37bc859f7371af251b8dd477db8a6796c6e78
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll
 dotnet build native/Tal -m:1 -v:q
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-hilfeziele
-Logikprüfung mit festen Szenarien: Lieferengpass in einer Dürre, Großhof mit drei Angestellten, KI aus, Modellausfall und Modell, Salz kostet die Güte einmal (BP-115.02, BP-040.02)
-    2 Warning(s)
+Prognose für Ergebnis und Liquidität (BP-071.08) und Ernteversicherung gegen Trockenschaden (BP-072.05), in Entwicklung auf main, frisch übersetzt nach der Zusammenführung mit Dauerregen, Züchtung, Angebotstagen und Logikprüfung. Offen: Windows und persönliche Probe.
+    3 Warning(s)
     0 Error(s)
 OK Automatik · Regenstation und Gewächshaus, Prognose, Neuladen, 5 l echte Abgabe, Wiederholung wartet auf neue Abgabe
 OK KÜHLTRANSPORT · Schuppen, Kühlzelle, Beet, Saat, Gießen, Ernte, Fracht, Fortsetzung während der Fahrt, Entladung und Lieferplan
@@ -30,6 +30,9 @@ OK KOSTENRECHNUNG LAGER · Karpfen trägt Tageskarte 3,15 € und Kühlstrom 0,6
 OK KOSTENRECHNUNG KÜCHE · Karpfenfond: Zutaten 3,15 € + Verarbeitung 1,85 € · Erlös 12,95 € · Deckungsbeitrag +7,95 € · Apfelmus bindet Herd 2,25 € und Gebinde 0,95 €
 OK KOSTENRECHNUNG STALL · Futter 4,00 € wird zum Ei · Erlös 7,29 € · Deckungsbeitrag +3,29 € · Huhn 26,00 € und Stall 96,00 € als Anlage
 OK KOSTENRECHNUNG KREISLAUF · 32,00 € und 20,00 € Kredit · Saat mit Rabatt 19,00 € und Fachmarkt 3,00 € · 3 Beete · Miras Radieschen -10,01 €, eigene Verkäufe +19,44 € · Ergebnis +9,23 € · Zins 0,20 € · Bilanz ohne Differenz an 9 Tagen
+OK KOSTENRECHNUNG PROGNOSE · 3 Beete frühestens an Tag 3 mit 37,86 € Marktwert, Verkauf trifft die Obergrenze auf den Cent · Schicht 10,02 € und Rate 10,20 € wie vorhergesagt gebucht · ruhiger Tag schließt mit der Untergrenze · ungeplanter Einkauf 19,00 € benannt · Wochenprognose trifft · 14 Notizen, 7 beschädigte abgelehnt · Lesen ändert den Spielstand nicht
+OK KOSTENRECHNUNG ENGPASS · Kühlstrom 0,30 € je Nacht und Verderb an Tag 2 und Tag 4 wie vorhergesagt · Schicht 13,60 € bei 13,00 € Kasse: Engpass an Tag 3 angekündigt, Schicht fällt aus · Sanierung tilgt 25,25 € in drei Abenden auf den Cent
+OK ERNTEVERSICHERUNG · Beitrag 0,47 € je Nacht für 2 Beete wie vorhergesagt gebucht · 2,71 € Beiträge, 11,62 € erstattet für ein fehlendes Stück und verlorene Güte, gegen dasselbe Beet ohne Trockennächte nachgerechnet · Fäulnis derselben Ernte nicht erstattet · früheres Beet unversichert · Annahmestopp in trockenen Tagen · Police endet ohne Beitrag statt Schulden · 7 beschädigte Stände abgelehnt
 OK Möglichkeiten · 71 Einträge · freies Beet, Saat, Feuchte, Reife, Lager, Verkauf, Rückbau und erneuter Aufbau
 OK Hofpost · 80 Einträge, Bündelung, Lesen, Stummschaltung, Neuladen und vier unzulässige Änderungen
 OK Suche · Umlaute, ß, Wortfolge, Buchstabendreher, Löschung und Treffergewichtung
@@ -63,7 +66,7 @@ OK ANGEBOTE · 1476 Angebotsfenster in sechs Kalendern, Saisonschluss von Baumsc
 OK VORBESTELLUNG · 30 Saatportionen, 8 Sträucher und 6 Kräuter über den Regalbestand hinaus bestellt, nach 1, 2, 3 Tagen an der Ausgabe und bei Abholung bezahlt · Regal und Händlerkasse unberührt · Erinnerung und Verfall nach 3 Tagen · Schnee und Engpass (Baustoffhandel, Tag 19 bis 21) verschieben die Lieferung · 40 Tage Zufallslauf mit 31 Vorbestellungen, 24 bezahlt (219 Stück abgeholt), 1 verfallen, 3 gestrichen · Spielstand in jedem Zwischenstand
 OK RESTLISTE · gesperrte Küche, nutzbare Saat, Teilzahlung, 24 Plätze für zwei Glasgrößen und acht offene Gläser
 OK MARKTLISTE · 158 unterschiedliche Artikel, 2 Rundgänge, 85 Handtransporte, je ein Verkauf und Wareneingang
-OK BEGRIFFE · 74 Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste
+OK BEGRIFFE · 76 Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste
 OK WEGWEISER · 71 Anleitungen und Ziele · 25 Kurse · Profil, Pause, Neustart und ungültiger Fortschritt
 OK MARKTHALLE · 4 Ausrichtungen × 158 Regale · Hof, Schiebetür, Korb, Rückgabe, 13,50 €, Rampe, Entladung, Saat und Kompost
 OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung
@@ -71,7 +74,7 @@ OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saa
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
 OK Gartenroute · vier Beete · 62.04 m / 96.10 min → 29.66 m / 52.90 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.29 ms
+OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.18 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen
 OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde
@@ -99,8 +102,8 @@ OK MODULREGISTER · 54 Bereiche, 45 Systeme, 37 Adapter, Ereignissperre, Interva
 OK PFLEGEPLAN · 3 Wege · 15.7 m · 9.60 l · drei Beete, Aufträge, Laden und Verbrauch
 OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
 OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 2 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 8 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 112 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 12 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 131 ms · 8 Einträge je Vorauswahl
 OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM mit benannter Grenze, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
 OK TAGESNACHFRAGE · Erdbeere · Gebote 89.00 → 94.22 € · Standgrenze, Verkauf nach Laden, eine Modellrevision im laufenden Tag, Rückfall, Abschaltung und 2 defekte Zustände
 OK NACHBARBETRIEBE · 9 Lieferungen in 24 Tagen · Hof Lindenau · Möhre 19.90 → 17.99 € · Wetter und Anfragen unverändert, Laden, Ankündigung, Modellrevision, höchstens ein Ruhetag je Lieferung, Ruhe und 4 defekte Zustände
@@ -255,7 +258,7 @@ OK PAUSENKERN · Pause am Sitzplatz mit Wetter, Abbruch, Neustart und abgelehnte
 OK Saisonmusik · 8 Stücke, 774 Melodienoten, Tonart, Takte und Akkordtöne geprüft, 55 von 55 Noten im Klang wiedergefunden, Aussteuerung -22.9 dB
 OK Klangerzeugung · 33 Klänge, 10 nahtlose Schleifen, gleiche Wiedergabe, Spitzenpegel und Tonlagen
 OK Hörmodell · Morgenchor, Jahreszeiten, Regen, Regentonne, Windschatten, Nacht, Schnee, Abstand zum Wasser, Hahn und Stimmen ohne Eingriff in den Hof
-OK LOGIKPRÜFUNG · 3 Zufallshöfe · 1500 Schritte · 543 ausgeführt · 508 abgelehnt ohne Nebenwirkung · 63 Speicherstände geladen und weitergespielt · 149 Tagesabschlüsse ohne Geld ohne Buchung · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal · KI aus, Modellausfall und Modell je 8 Tage · 44 Rückfragen, 23 geändert, 0 bestätigt, 21 nach Kernregel · 8 Verkäufe · 24 Speicherstände · gleiches Wetter · Engpass Baustoffhandel Tag 50 bis 53 bei Dürre · 50 Wasserlieferungen mit 2117 l je einmal gebucht · Vorbestellung zum Morgen danach einmal bezahlt · Regal einmal aufgefüllt · 54 Speicherstände · Großhof 7 Tage mit 8 Beeten, 8 Anlagen und 3 Angestellten · 13 Schichten je einmal bezahlt · 32 Aufträge ohne doppelte Arbeit · 7 Speicherstände im Dienst weitergespielt · bis 9 KB · 3 Hinweise P3
+OK LOGIKPRÜFUNG · 3 Zufallshöfe · 1500 Schritte · 543 ausgeführt · 508 abgelehnt ohne Nebenwirkung · 63 Speicherstände geladen und weitergespielt · 149 Tagesabschlüsse ohne Geld ohne Buchung · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · 3 Hinweise P3
     4 Warning(s)
     0 Error(s)
 Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
@@ -343,7 +346,7 @@ OK MORGENRUNDE 3D · Arbeitsplan, F1, Eingabefehler, 1,5 l Rücklage, Profil, Au
 OK WIRKUNGSKETTE 3D · echtes Wetter ab Tag 2 · 7 trockene Tage, Trockenperiode · Hofbuch, Talbote, Hofpost, Hilfe und Regelseite · 12 Glieder gewählt · 6 l Lieferung für 2,70 € über die Schaltfläche · Regel Aus, Mittel, Stark und drei Vorgaben · Laden unverändert · 531 Bedienfelder ohne Überlagerung
 OK DAUERREGEN 3D · vorgegebene Regenfolge ab Tag 2 · 4 Regentage, Land unter, 6 nasse Tage · Hofbuch mit Umschalter, Talbote, Hofpost, Hilfe, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · Drainage in 2 Beeten für 16,00 € mit Prüfschritt, Abbruch und veraltetem Angebot · Fäulnisnächte Tomate auf Ton 3, mit Drainage 2, Sand 1 · Regel Aus, Mittel, Stark und drei Vorgaben für beide Ketten · Laden unverändert · 604 Bedienfelder ohne Überlagerung
 OK ANLEITUNGEN 3D · 71 Themen mit Voraussetzungen, Kosten, Wirkung und Alternative · unveränderter Hof
-OK WISSEN 3D · 1297 Ziele · zehn Filter, Schreibfehler, Vergleich, Favorit, Verlauf, Tasten und Fachmarkt
+OK WISSEN 3D · 1299 Ziele · zehn Filter, Schreibfehler, Vergleich, Favorit, Verlauf, Tasten und Fachmarkt
 OK SPERRGRÜNDE 3D · Marktziele getrennt, Objekt, F8, Fixieren, Enter ohne Kauf, Hofrat, Ausblenden, Laden und Zurücksetzen
 OK EINSTIEG 3D · freiwilliger Kamerakurs erkennt Zoom und Drehung
 OK SAATGUTBANK 3D · Saatmenü, Merkmale, Stammbaum, Historie, Kreuzen und Rückkehr · unveränderter Hof
@@ -357,8 +360,10 @@ OK HOFCHRONIK ALTSTAND · Schaugarten ab Tag 74 mit stillem Nachtrag · Jahr 2 i
 OK DORFSCHAU SEITE · Hofbuch und Hofsuche führen hinein · 7 Schauklassen · 22 Wertungen auf 2 Seiten · 244 Bedienflächen ohne Überlagerung · unveränderter Hof
 OK DORFSCHAU SPIEL · Radieschen an Tag 5 gesät, am Schautag 7 geerntet und eingereicht · Silber für Radieschen mit 80 Punkten · Karte am Schautag und zur Wertung · Schausiegel ab Tag 8 bis Tag 35 · nach Speichern und Laden unverändert
 OK DORFSCHAU LAGER · Sommerschau an Tag 14 mit 14 Chargen in 7 Klassen · 7 Einreichungen über die Seite, 574 Punkte, sechsmal Gold · Charge ohne Herkunft bleibt außen vor · 7 Schausiegel auf 3 Seiten · Siegelanteil in 4 Kundengeboten · gespeichert und geladen
-OK KOSTENRECHNUNG FENSTER · Hofbuch, Hofrat, Hofsuche und Kontexthilfe führen hinein · 4 Seiten, 4 Zeiträume, Wege zu Hofkasse und Zeitvergleich · Eröffnungsbilanz 62,00 € aus 32,00 € Kasse und 30,00 € Saatgut · 70 Bedienflächen ohne Überlagerung · unveränderter Hof
+OK KOSTENRECHNUNG FENSTER · Hofbuch, Hofrat, Hofsuche und Kontexthilfe führen hinein · 5 Seiten, 4 Zeiträume, Wege zu Hofkasse und Zeitvergleich · Eröffnungsbilanz 62,00 € aus 32,00 € Kasse und 30,00 € Saatgut · 87 Bedienflächen ohne Überlagerung · unveränderter Hof
+OK KOSTENRECHNUNG VORSCHAU · Prognoseseite: 3 Beete frühestens an Tag 3 mit 39,82 € Marktwert bei 15,00 € Herstellkosten · 2 Abende gegen ihre Vorhersage, alle im Rahmen · Erntetag 48,38 € in der Spanne 25,00 € bis 63,39 € · sieben Tage, alle Sätze und der Vergleich im Fenster · gespeichert und geladen
 OK KOSTENRECHNUNG SPIEL · Einkauf 7,00 € als Vorrat · 3 Beete mit 15,00 € Herstellkosten · eigene Verkäufe +15,38 € · eine Nacht im Lager · Miras Schicht 18,00 € macht ihr Radieschen zu -7,40 € · Ergebnis +7,98 € · Leuchte 14,00 € als Anlage · Bilanz ohne Differenz an 4 Tagen · gespeichert und geladen
+OK ERNTEVERSICHERUNG KASSE · Hofsuche führt zur Police · Abschluss in der Hofkasse · 0,71 € Beitrag je Nacht für 2 Beete wie angekündigt · 3,38 € Beiträge, 16,66 € erstattet für 2 Schadensfälle · Belege in der Hofkasse · gespeichert und geladen
 OK KOSTENRECHNUNG ALTSTAND · Schaugarten erhält am Morgen von Tag 74 eine Eröffnungsbilanz über 694,64 € · 9 Anlagen auf 2 Seiten · 3 Tage im Spiel · Abschreibung 3,87 € · Ergebnis -33,87 € · Bilanz ohne Differenz · gespeichert und geladen
 OK WELTMENÜ · Flächen 1600 × 900, 2150 × 900, 1600 × 1280 · 21 Objektarten, 46 Handgriffe, davon 11 gesperrt mit Grund · drei Bildlagen, große Schrift, kleines HUD · Rechtsklick, Erklärung, Trinken in 27.3 min
 OK WELTMARKE · Menükarte und Navigation decken die Marke ab, mit Werkzeug bleibt sie ein Schild · 6 Äpfel über die Marke am Baum gepflückt · Lager 0 → 6
@@ -380,7 +385,7 @@ OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · 462 Kontraste ab 5.5 : 
 OK WERKZEUGLEISTE · 7 Wechsel · je genau eine Auswahl · Fokus und Auswahl zugleich · Leerlauf 6240 Bytes je Bild
 OK GIESSEN AM AUSLÖSER · Bedarf 3,8 l · Teilgabe bei 1 l · Sperre und Nachfüllweg ohne Wasser · Wasserlieferung in der Trockenperiode · Abbruch · Bestätigen
 OK KAUFDIALOG · Liste → Bezahlen 10,50 € · eine Haupthandlung je Zustand · Kosten, Sperre und Ausweg am Auslöser · Abbruch ohne Buchung · kein Doppelkauf
-OK SCHALTFLÄCHEN FORMAT · 1280 × 720, 1920 × 1080, 2560 × 1080 · je 3 Skalierungen · 25896 Ziele · 42 Ansichten · keine Kürzung, Überlagerung oder zweite Haupthandlung
+OK SCHALTFLÄCHEN FORMAT · 1280 × 720, 1920 × 1080, 2560 × 1080 · je 3 Skalierungen · 26211 Ziele · 42 Ansichten · keine Kürzung, Überlagerung oder zweite Haupthandlung
 OK SONNENBOGEN · 9600 Zeiten, vier Jahreszeiten, fünf Kalenderlängen und Übergang am Jahresende
 OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung
 OK PH-MODELLE · sieben Modelle, 13 Teile, Maßstab, drei Karten pro Modell, 363 Farne

@@ -48,8 +48,10 @@ public sealed partial class Game
         if(t.Density==-2)return .20;
         return .115*((double)g.Across/(g.Across+t.Density));
     }
-    public int Grade(Tile t)=>Math.Clamp(1-(t.Crop==""?0:Planting.For(t).GradePenalty)+(t.Feed?1:0)+(Rotation(t,t.Crop)?1:0)-Math.Min(t.Care,2)
-        -(S.Options.Nutrients&&t.Soil.Deficit?1:0)-(t.Exposure>=2?1:0)+Impact(t).Grade,0,2);
+    public int Grade(Tile t)=>GradeWith(t,Impact(t).Grade);
+    // Dieselbe Güte bei einem anderen Standorteinfluss, etwa ohne einen belegten Schaden. Keine Bestandsänderung.
+    public int GradeWith(Tile t,int site)=>Math.Clamp(1-(t.Crop==""?0:Planting.For(t).GradePenalty)+(t.Feed?1:0)+(Rotation(t,t.Crop)?1:0)-Math.Min(t.Care,2)
+        -(S.Options.Nutrients&&t.Soil.Deficit?1:0)-(t.Exposure>=2?1:0)+site,0,2);
     public string Advice(Tile t,string crop)=>Advice(t,crop,0);
     public string Advice(Tile t,string crop,int density){
         var a=Book.Goods[crop];var soil=t.Soil;
