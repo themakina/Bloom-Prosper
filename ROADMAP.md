@@ -77,6 +77,43 @@ Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage
 - **Prüfung und Balancing (23, 24):** Die Logikprüfung im Kernlauf spielt KI aus, Modellausfall, Lieferengpass in der Dürre und einen Großhof mit drei Angestellten (115.02). Persönliche Spieltests fehlen und werden getrennt von automatischen Proben geführt.
 - **Wartbarkeit (25):** in aktiver Entwicklung. Die Ruhezeit im Dorf folgt dem Bildanteil, ungeordnete Mengen werden sortiert gespeichert. Der Rest von BP-024.06 ist offen.
 
+## Master-Auftrag Intelligente Spielwelt vom 17. Dezember 2026
+
+Berats Master-Auftrag (34 Abschnitte, 17.12. abends) ergänzt den Entwicklungsauftrag vom selben Tag. Teilstände sind schon vorhanden: Preisaufschlüsselung an der Haustür (066.05), Lieferverträge erste Stufe (066.06), Betriebsregeln (079.01), Vorrang (024.07), Vertretung (025.11), Ursachen je Beet (091.07), Betriebsübersicht (106.02), Wetterketten (103.07 bis 103.13), Entscheidungsprotokoll der lokalen KI (BP-081) und Nachbarbetriebe (086.01). Neu geplant, jeweils mit Abnahmekriterium in `docs/Hofgarten/Funktionen.psv` und KI-Stand in `KI.psv`:
+
+| Priorität | Registerpunkt | Abschnitt | Zuständiger Bereich |
+|---|---|---|---|
+| P0 | 115.03 Integritätsregeln in der Logikprüfung, erste Stufe in Entwicklung: Verträge, Betriebsregeln und Versicherung im fünften Zufallshof | 27, 28 I | Systemintegration (Master-Auftrag) |
+| P0 | 066.07 Eine Preisrechnung für alle Absatzwege, Messprobe der Wege vorhanden (`Tal.Tests --preiswege`), gemeinsame Rechnung offen | 4, 20.1 | Wirtschaft (Bloom Economy), Messprobe aus dem Master-Auftrag |
+| P1 | 066.08 Preisstrategien und Preisversuche | 5.1 bis 5.3, 5.5 | Wirtschaft, danach lokale KI |
+| P1 | 081.04 Preiswahl des lokalen Modells | 3.2, 5.4 | Lokale KI |
+| P1 | 066.09 Haushalte mit Budget und Vorräten | 9 | Wirtschaft |
+| P1 | 066.10 Lieferverträge vollständig | 10 | Wirtschaft |
+| P1 | 065.24 Fachmarkt plant Einkauf und Sortiment | 6 | Wirtschaft (Fachmarkt) |
+| P1 | 079.02 Betriebsregeln mit verknüpften Bedingungen | 12 | Gesamtsystem (Betriebsregeln) |
+| P1 | 024.08 Aufgabenwahl nach Dringlichkeit, Weg und Risiko | 13 | Personal (Bloom Workforce) |
+| P1 | 091.08 Warum-Fragen über den ganzen Betrieb | 20.1, 20.2 | Gesamtsystem (Übersicht, Ursachen) |
+| P1 | 080.04 KI-Entscheidungen mit Gründen und Nachprüfung | 21 | Lokale KI |
+| P1 | 082.03 Berechtigungsstufen je KI-Modul | 22 | Lokale KI |
+| P1 | Wirtschaftliche Balance (GAME_BALANCE.md, `--balance`) | 11 | Balance (PR 84) |
+| P2 | 086.03 Konkurrenzbetriebe mit eigenem Zustand | 7 | noch ohne Bereich, nach P1 |
+| P2 | 083.05 Gedächtnis mit Gewicht und Verfall | 8 | Lokale KI |
+| P2 | 071.09 Kennzahlen und Prognose in drei Szenarien | 11 | Wirtschaft |
+| P2 | 062.05 Gebündelte Wege und Fahrten | 14 | Personal |
+| P2 | 115.04 Schlanke Prüfung auf GitHub | 29 | Systemintegration |
+| P1 | 094.08 Ausbauziele für das zweite Jahr und danach | 23, Lückenliste | Balance, danach Langzeitmotivation |
+| P1 | 007.03 Spielprofile von Sandbox bis Experte | 24 | noch ohne Bereich |
+| P2 | 065.25 Hofladen als Ausbau des Hofstands | 23, Lückenliste | Wirtschaft |
+| P2 | 043.05 Wasserleitungen im zusammenhängenden Versorgungsnetz | 19 | Wetter und Infrastruktur |
+| P2 | 034.06 Eigene Krone und Wuchsform je Obstart | Lückenliste | Vielfalt (Obstbäume), Grafik |
+| P2 | 102.03 Modelle und Animationen für Hof- und Weidetiere | Lückenliste | Grafik (ruht), nach 052.02 |
+| bereits geplant | 025.13 Zonen, 068.02 Strom, 063.02 Herkunft, 062.04 Mietfahrzeuge, 086.02 Wettbewerb, 094.07 Freischaltungen | 15, 19, 17, 14, 7, 23 | wie im Abschnitt davor |
+| P3 | Produktionsketten, Boden- und Wasserqualität (BP-040, BP-041, BP-044, BP-046), Seltenheit und Herkunft (BP-038, BP-063), regionale Entwicklung | 16, 17, 19, 23 | eigene Pakete nach P2 |
+
+**Lückenliste vom 17. Dezember abends.** Berat hat die offenen Lücken aus Sicht des Projekts ins Register aufnehmen lassen. Schon geplant waren die lebendige Wirtschaft (066.07, 066.08, 081.04, 086.02, 086.03), Kunden mit Budget und Gedächtnis (066.09, 083.05), weitere Tiere und Tierprodukte (052.01 bis 052.03, 054.01, 048.02), weitere Ressourcen (034.05, 035.03 bis 035.05, 046.07, 115.05), der Betrieb mit Zonen, Fahrzeugen und Betriebsregeln (025.13, 062.04, 062.05, 079.02), Strom (068.02) und Gewächshausklima (045.01). Neu sind Ausbauziele ab dem zweiten Jahr (094.08) mit Hofladen (065.25), Wasserleitungen im zusammenhängenden Versorgungsnetz (043.05), eigene Kronen der Obstbäume (034.06) und Modelle der Tiere (102.03). Die Spielprofile von Sandbox bis Experte (007.03) nennen jetzt alle Stufen und Einstellungen. Der wichtigste offene Nachweis bleibt eine persönliche Spielprobe unter Windows.
+
+Reihenfolge: P0 zuerst, weil Preisstrategien und die Preiswahl des Modells auf der einheitlichen Preisrechnung und den Integritätsproben aufbauen. Wetter wirkt in Preisen nur über Bestand und Ernte, nie als zweiter Knappheitsaufschlag. Gemeinsame Fachlogik hat genau einen Eigentümer: Preisrechnung, Haushalte, Verträge und Fachmarkt die Wirtschaft, Aufgabenwahl und Wege das Personal, Regeln und Ursachen das Gesamtsystem, Modellanbindung, Gedächtnis und Berechtigungen die lokale KI. Wetterwirkungen (Abschnitt 18) bleiben bei Wind und Atmosphäre, neue Kulturen bei Vielfalt, die Tageslänge bei PR 85. Die Kennungen 065.23 (Rückgabe, PR 46) und 038.17 (Saatposten verwerfen) sind schon vergeben. Vor der Landung `python3 -B native/Tools/registry.py` laufen lassen (braucht `dotnet`), damit die erzeugten Registerseiten nachziehen.
+
 ## Mehr Vielfalt im Anbau
 
 Berat wünscht mehr Pflanzen, Gemüse, Obst und Inhalte, die in allen Mechaniken Platz finden. Paket 1 ist in main (BP-035.02): zwölf neue Beetkulturen aus `native/TalCore/Flora/Kulturen.json` und vier Gläser.
