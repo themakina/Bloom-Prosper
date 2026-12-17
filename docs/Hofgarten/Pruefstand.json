@@ -408,20 +408,28 @@
       "supplement": [
         "Grasfeuchte-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "df024bb0d2bc3d5914e6765b1647a1703178c129ea03d71cfce7f20ac7ab4aa4",
+      "results": "cc321f4c9b3a67572e526e6bfa176bb2bba35e9c7f96e3665a5439490f9ba338",
+      "supplement": [
+        "Sortengeschmack-Linux.txt",
+        "Geschmacksnachfrage-Linux.txt"
+      ],
+      "parallel": {
+        "Sortengeschmack-Linux.txt": {
+          "platform": "Linux",
+          "code": "3fba21a93925d487ccb7ec4c9089083b792a9a15f3aa2060f929c7a288faa5cf",
+          "results": "1ac917f4d28eafd324fb3b36bed8ae78ca74a98ae5f448dae7c4f617d1a1f2bd"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "df024bb0d2bc3d5914e6765b1647a1703178c129ea03d71cfce7f20ac7ab4aa4",
-  "results": "cc321f4c9b3a67572e526e6bfa176bb2bba35e9c7f96e3665a5439490f9ba338",
+  "code": "5f156a81c5f9ce137eaf31c330ea9254615309e9268c30cda33a10a09d2aba7d",
+  "results": "4075a29d026d7209625eef3983efa6febdec34f97491b4cfcc29e288cfa62253",
   "supplement": [
-    "Sortengeschmack-Linux.txt",
-    "Geschmacksnachfrage-Linux.txt"
-  ],
-  "parallel": {
-    "Sortengeschmack-Linux.txt": {
-      "platform": "Linux",
-      "code": "3fba21a93925d487ccb7ec4c9089083b792a9a15f3aa2060f929c7a288faa5cf",
-      "results": "1ac917f4d28eafd324fb3b36bed8ae78ca74a98ae5f448dae7c4f617d1a1f2bd"
-    }
-  }
+    "Miraprognose-Linux.txt"
+  ]
 }

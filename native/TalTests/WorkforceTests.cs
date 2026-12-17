@@ -972,6 +972,12 @@ static class WorkforceTests
         var plan=v.PlanMira(1|4);
         Check(plan.Ok&&plan.Message=="Mira kommt fest am Mo, Mi. Der Hof bucht sie an diesen Tagen morgens für je 18,00 €, wenn die Kasse reicht. Erster fester Tag: Tag 3 (Mi).",
             "Feste Tage · "+plan.Message);
+        Check(v.MiraDue(1)==0&&v.MiraDue(2)==0&&v.MiraDue(3)==18&&v.MiraDue(8)==18&&v.MiraDue(10)==18,"Fällige feste Tage ab Mittwoch");
+        // The cash forecast counts the standing days as fixed payments and names them.
+        var outlook=v.Forecast();
+        Check(outlook.Days.Single(d=>d.Day==3).Wages==18&&outlook.Days.Where(d=>d.Day!=3).All(d=>d.Wages==0)&&outlook.Fixed==18&&
+            v.ExplainForecast(outlook).Any(t=>t.Contains("Löhne 18,00 €, davon Mira an festen Tagen 18,00 €")),
+            "Prognose mit festen Tagen · "+string.Join(" | ",v.ExplainForecast(outlook).Take(2)));
         v.Advance(.05);
         Check(!v.Shift&&Casual(v)==0&&v.NextMiraDay==3&&!v.Crew.Any(),"Der begonnene Montag bleibt ungebucht");
         v=Night(v);v.Advance(.05);
@@ -981,12 +987,15 @@ static class WorkforceTests
         v.Advance(.05);
         Check(v.F.Day==3&&v.Shift&&v.S.Trips==0&&Casual(v)==18&&v.F.Money==cash-18&&
             Told(v,"Mira ist heute fest gebucht und übernimmt bis zu vier Marktwege · −18,00 €.")==1,"Mittwoch gebucht · "+Casual(v));
+        Check(v.MiraDue(3)==0&&v.MiraDue(8)==18,"Gebuchter Mittwoch ist nicht mehr fällig");
         var twice=v.Hire();
         Check(!twice.Ok&&twice.Message=="Mira ist für heute bereits gebucht.","Keine zweite Buchung · "+twice.Message);
         v=Reload(v);Clock(v,600);
         Check(v.Shift&&Casual(v)==18&&Told(v,"Mira ist heute fest gebucht")==1&&v.NextMiraDay==8,"Nach dem Laden genau einmal gebucht");
         // Too little cash: the morning tells why and books nothing.
         v=Night(v);v.Advance(.05);
+        var wednesday=v.ForecastChecks().Single(c=>c.Day==3);
+        Check(wednesday.Planned==18&&wednesday.Paid==18,$"Abgleich zählt Mira als feste Zahlung · geplant {wednesday.Planned}, bezahlt {wednesday.Paid}");
         var friday=v.PlanMira(1|4|16);
         Check(v.F.Day==4&&friday.Message.EndsWith("Erster fester Tag: morgen (Fr).")&&v.NextMiraDay==5,"Freitag dazu · "+friday.Message);
         v.F.Money=10;
