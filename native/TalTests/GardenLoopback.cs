@@ -52,7 +52,8 @@ static class GardenLoopback
         string system=entries[0].GetProperty("content").GetString()!;
         string body=entries[1].GetProperty("content").GetString()!;
         int bytes=Encoding.UTF8.GetByteCount(body);
-        Check(entries.GetArrayLength()==2&&system.Contains(instruction)&&root.GetProperty("max_tokens").GetInt32()==40&&
+        Check(entries.GetArrayLength()==2&&system.Contains(instruction)&&system.EndsWith("Antworte in einer Zeile ohne Leerzeichen, nur als JSON mit choice und tone.",StringComparison.Ordinal)&&
+            root.GetProperty("max_tokens").GetInt32()==40&&
             !root.GetProperty("stream").GetBoolean()&&bytes<=640,"Ziel und kleines Budget "+ticket.Spec.Id);
         using var context=JsonDocument.Parse(body);
         var facts=context.RootElement;
