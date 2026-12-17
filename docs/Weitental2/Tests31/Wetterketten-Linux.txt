@@ -1,11 +1,11 @@
 Bloom & Prosper 1.0.0.0 · 17.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode d242cc49ca2cc4123117d38d2b6f1b3870bad1e1f39eabc3a45999fa6cb69ceb
+Spielcode 8c0f26e2df2b02e198e0969d0d65fb1f0cda88bc0139e304234d3cf611778fad
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll
 dotnet build native/Tal -m:1 -v:q
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-hilfeziele
-Stallarbeit durch Angestellte (BP-025.06) auf dem Stand von 1.0.0.0 mit dem Abschnitt für die nächste Version: vollständiger Kernlauf, vollständiger Clientlauf ohne Bildausgabe und alle Hilfeziele, frisch übersetzt. Offen: Lauf unter Windows, persönliche Spielprobe mit Stall und Personal, Verkauf, Transport und Aussaat durch Angestellte.
+Vollständiger Kernlauf und vollständiger Clientlauf ohne Bildausgabe, dazu alle Hilfeziele, frisch übersetzt auf main nach der Freigabe 1.0.0.0 mit den gemeinsamen Schaltflächen. Die Proben beider Wetterketten sind Teil der Läufe: Trockenheit (OK WIRKUNGSKETTE, OK WIRKUNGSKETTE JAHRE, OK WIRKUNGSKETTE 3D) und Dauerregen (OK DAUERREGEN, OK DAUERREGEN ZUSAGE, OK WETTERKETTEN ZUSAMMEN, OK DAUERREGEN JAHRE, OK WETTERKETTEN PFLEGE, OK DAUERREGEN 3D). Offen: Windows, Grafikkarte, echte Maus und die persönliche Probe beider Ketten.
     1 Warning(s)
     0 Error(s)
 OK Automatik · Regenstation und Gewächshaus, Prognose, Neuladen, 5 l echte Abgabe, Wiederholung wartet auf neue Abgabe
@@ -61,7 +61,7 @@ OK DORFALLTAG · 28 Tage · 28 Rundgänge · 29 Haushaltskäufe · 9 überholte 
 OK LIEFERKETTE · 7 Lieferanten · Saat über Nacht, Gläser nach 2 und Bäume nach 3 Tagen, Schnee hält einen Tag auf, Engpass im Sommer von Tag 12 bis 13 mit Ankündigung, Zahlung bei Lieferung, jeder Morgen geladen
 OK RESTLISTE · gesperrte Küche, nutzbare Saat, Teilzahlung, 24 Plätze für zwei Glasgrößen und acht offene Gläser
 OK MARKTLISTE · 158 unterschiedliche Artikel, 2 Rundgänge, 85 Handtransporte, je ein Verkauf und Wareneingang
-OK BEGRIFFE · 67 Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste
+OK BEGRIFFE · 70 Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste
 OK WEGWEISER · 71 Anleitungen und Ziele · 25 Kurse · Profil, Pause, Neustart und ungültiger Fortschritt
 OK MARKTHALLE · 4 Ausrichtungen × 158 Regale · Hof, Schiebetür, Korb, Rückgabe, 13,50 €, Rampe, Entladung, Saat und Kompost
 OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung
@@ -69,7 +69,7 @@ OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saa
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
 OK Gartenroute · vier Beete · 62.04 m / 96.10 min → 29.66 m / 52.90 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.07 ms
+OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.67 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen
 OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde
@@ -79,14 +79,11 @@ OK PERSONAL Erste Schicht · Einstellung, Buchung, 22,32 € Lohn einmal, Gießk
 OK PERSONAL Ernte · Erntekiste 8 Stück mit 2 Wegen, Schubkarre 10 Stück mit 1 Weg, Ware erst am Haus verkäuflich, Schichtende mit Ladung, Neuladen gleich
 OK PERSONAL Schichtwechsel · begonnener Schritt endet, 3 Aufträge wieder offen, Enno übernimmt Gießkanne, 16 Arbeiten je einmal, 2 Lohnzettel
 OK PERSONAL Verträge · Wochenplan Voll- und Teilzeit, Lohnfortzahlung Krankheit und Urlaub, ungedeckter Lohn, Abfindung 47,04 €, Kündigung, Lohnsumme 181,92 €
-OK PERSONAL Fortbildung · Schubkarre erst ab Transport Stufe 1, Kurse in allen vier Fächern, Qualifikation vor Vergabe, Aufstieg nach 6 Arbeiten, 2 Kurse für 90 €, Spezialisierung +20 % Tempo, Lohnerhöhung, Prämie
+OK PERSONAL Fortbildung · Schubkarre erst ab Transport Stufe 1, Tierpflege ohne Kurs, Qualifikation vor Vergabe, Aufstieg nach 6 Arbeiten, 2 Kurse für 90 €, Spezialisierung +20 % Tempo, Lohnerhöhung, Prämie
 OK PERSONAL Übergabe · 4 eigene Aufträge unverändert an Tomke, Gießkanne wechselt geschlossen, Doppelziel und begonnener Schritt bleiben beim Spieler
 OK PERSONAL Zwei Wochen · 22 Schichten · 65 Arbeiten · 1 Abbrüche · 5 Übergaben · 5 vorzeitige Schichtenden · 11 Umbauten · 22 Lohnzettel · 250 Zwischenstände · Verlauf mit und ohne Laden gleich
 OK PERSONAL Saatbeete · bestäubtes Beet bleibt für die Kreuzung stehen, „Hülsen schonen“ gilt auch für das Personal, 2 freie Beete selbstständig geerntet, Zuteilung bleibt möglich, Neuladen dazwischen
 OK PERSONAL Hinweise · Lernweg in 3 Schritten aus Einstellung, Schichtbeginn und erster Arbeit · unbezahlte Schicht beginnt nicht, Warnung genau einmal, nach dem Laden still
-OK PERSONAL Stallrunde · Tränke 2 l, Futter 2 Portionen und 1 Ei je einmal gebucht, Gießkanne für die Tränke reserviert, Brutei bleibt im Nest, Laden mitten in jedem der 3 Schritte, Lohn 11,96 € einmal
-OK PERSONAL Stallwoche · 7 Tage ohne eigene Stallarbeit · Selma Aydin an 5 Tagen, Aushilfe an 2 (Sa Frieda, So Kalle) · 14 Portionen Futter, 14 l Wasser · 11 Eier gesammelt, davon 5 in bester Güte · Wohlbefinden 100 % · 24 Arbeiten · Löhne 128,64 €, davon 15,44 € auf Eiern und Stall · 76 Zwischenstände · Verlauf mit und ohne Laden gleich
-OK PERSONAL Stallregeln · älteres Personalbuch übernimmt die Stallarbeit beim ersten Schritt, fehlendes Futter einmal gemeldet und nach dem Kauf genutzt, zwei Ställe ohne doppelt versprochenes Futter, eigener Stallauftrag übergeben, Pflege bleibt ohne Stufe 2 beim Besitzer
 OK ORTSWIND · acht Richtungen, Windschatten, Böen, Glas, Tagesmodell und Laden
 OK STRÖMUNG · Düse +22 % zwischen zwei Schuppen · Stau, Umlenkung 14°/-17°, Rückströmung, Nachlauf, Höhenprofil, Dach, Laubkrone, Kuppe, 16 Richtungen und Laden
 OK WINDLAST · 19 Kulturen mit Wuchsform, Schwingdauer und Grenzen · Sonnenblume kippt bei 12.4 m/s in 1.82 m, Salat wiegt sich bei 5.5 m/s · Sämling, nasser Boden, Zaun, Glas, Lager in Windrichtung, Bruch, Aufrichten, Regeln und Laden
@@ -99,9 +96,9 @@ OK BLOOM VALIDATION · Freigabegrenze, Regelwechsel, fremder Hof, Abbruch, Duble
 OK MODULREGISTER · 54 Bereiche, 45 Systeme, 37 Adapter, Ereignissperre, Intervall und Leserechte
 OK PFLEGEPLAN · 3 Wege · 15.7 m · 9.60 l · drei Beete, Aufträge, Laden und Verbrauch
 OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
-OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 1 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 7 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 75 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 2 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 10 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 107 ms · 8 Einträge je Vorauswahl
 OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM mit benannter Grenze, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
 OK TAGESNACHFRAGE · Erdbeere · Gebote 89.00 → 94.22 € · Standgrenze, Verkauf nach Laden, eine Modellrevision im laufenden Tag, Rückfall, Abschaltung und 2 defekte Zustände
 OK NACHBARBETRIEBE · 9 Lieferungen in 24 Tagen · Hof Lindenau · Möhre 19.90 → 17.99 € · Wetter und Anfragen unverändert, Laden, Ankündigung, Modellrevision, höchstens ein Ruhetag je Lieferung, Ruhe und 4 defekte Zustände
@@ -129,13 +126,13 @@ OK Vorlagen · leer planen, erinnern, zwei Haushalte, Teilabbruch, Geld und Meng
 OK Hofbuch · 4 Fische länger haltbar, 2 fällig, 6 ohne Strom, 4 Reste · Anfang 450.00 EUR, Ende 321.48 EUR · Vorperiode, 112 Tage
 OK Absatzwege · 15 Angebote einzeln nachgeladen und ausgeführt · 38.38 EUR Höchsterlös · 28 Min. kürzeste Zeit · Mengen, Markt, Stand, Charge, erteilte Ziele und bezahlte Hilfe
 OK Katalog · 32 Gruppen · 523 Karten · 140 mit Spielbezug · Quellen, Rückverweise, Suche, 3 Anschlüsse, Leistung und Stromkosten
-OK Handstart · 32,00 EUR · Discovery · 3 Früchte · 19,02 € direkt · 31,07 € Kasse · alternativ nach 3 Tagen verdorben
+OK Handstart · 32,00 EUR · Discovery · 3 Früchte · 19,23 € direkt · 31,28 € Kasse · alternativ nach 3 Tagen verdorben
 OK Sortenrein · alle vier Paarungen bis Güte 2, Herkunft, Lagerfrist und Verderb am Herd
 OK Obstwiese · gleiche Sorte, Fremdsorte, einseitiger Pollen, Reichweite, Entwurf, Abbruch, verdorbenes und falsches Los
-OK Apfelmus · 2 Früchte + 2 l + 1 × pack.weit · 1 Nacht/Nächte · 26 Tage · Handel 24,75 € · Prüfung mit Abbruch und vier Ladepunkten
-OK Apfelsaft · 4 Früchte + 2 l + 1 × pack.saft · 1 Nacht/Nächte · 16 Tage · Handel 32,76 € · Prüfung mit Abbruch und vier Ladepunkten
-OK Apfelgelee · 3 Früchte + 2 l + 1 × pack.klein · 2 Nacht/Nächte · 40 Tage · Handel 26,47 € · Prüfung mit Abbruch und vier Ladepunkten
-OK Apfelkraut · 5 Früchte + 2 l + 1 × pack.klein · 3 Nacht/Nächte · 54 Tage · Handel 42,78 € · Prüfung mit Abbruch und vier Ladepunkten
+OK Apfelmus · 2 Früchte + 2 l + 1 × pack.weit · 1 Nacht/Nächte · 26 Tage · Handel 25,00 € · Prüfung mit Abbruch und vier Ladepunkten
+OK Apfelsaft · 4 Früchte + 2 l + 1 × pack.saft · 1 Nacht/Nächte · 16 Tage · Handel 33,09 € · Prüfung mit Abbruch und vier Ladepunkten
+OK Apfelgelee · 3 Früchte + 2 l + 1 × pack.klein · 2 Nacht/Nächte · 40 Tage · Handel 26,73 € · Prüfung mit Abbruch und vier Ladepunkten
+OK Apfelkraut · 5 Früchte + 2 l + 1 × pack.klein · 3 Nacht/Nächte · 54 Tage · Handel 43,64 € · Prüfung mit Abbruch und vier Ladepunkten
 OK Pflanzenbuch · 231 Originalnamen, 222 Pflanzenbegriffe, 8 Pilze, 1 Flechte, Kulturformen, sechs Fehleingaben, eigene Notiz, Altspielstand 0.2.0.15
 OK Kulturfolge · 10 Kulturen × 4 Pflanzmuster mit Kostenvorschau bis zum Dorfverkauf, Wasserstufen, Nachschnitt, Haltbarkeit, 4 Rezepte, 2 l am Herd, Kasse und Gegenkonto
 OK Saatgewinn · Erbse und Buschbohne, Reife, Storno, Exklusivität, laufender Auftrag und Wiederaussaat
@@ -162,12 +159,17 @@ OK KASSENWECHSEL · Hofstand und Haustür geben Kassenplatz und Packung sofort f
 OK STAMMGEBOT · 9 tägliche Verkäufe, Tagesware, Vertrauen und Treue am Stand und an der Haustür, abweichende Zusage abgewiesen, Absage ohne Buchung
 OK PREISVERBUND · 80 Gebote, 30 begrenzte Nachfrageaufschläge, Vertrauen −10 bis +10, Centgrenze, Etat, Konkurrenz und Gegenbuchung nach Laden
 OK Bestand 0207 · Erste Ernte, bisherige Einstellung, freiwillige Aktivierung und Marktangebot
-OK Geschäftskasse · 160 Tage mit Prüfvorrat · 19 Übergaben · 294.89 € aus 300 € · Pause, Gedächtnis und Saatkäufe
+OK Geschäftskasse · 160 Tage mit Prüfvorrat · 18 Übergaben · 289.07 € aus 300 € · Pause, Gedächtnis und Saatkäufe
 OK Dorfauftrag · selbst · 13.43 € · Laden, Storno, Rückweg und genau eine Übergabe
 OK Dorfauftrag · Mira · 13.43 € · Laden, Storno, Rückweg und genau eine Übergabe
 OK Dorfanfragen · vier Betriebe, Preisbindung, Güte, Frist, Verderb, Schutz gegen falsche Zusagen
 OK WIRKUNGSKETTE · 12 Glieder in Reihenfolge · 12 trockene Tage, Dürre und Erholung · Brunnen bis 54 l · 2.70 € Wasserlieferung · Angebot bis −26 % · Tomate 1 statt 2 Stück, Güte B statt A · Vertrauen -4/-4/-4/-4 · Vergleichshof ohne Regel unverändert
-OK WIRKUNGSKETTE JAHRE · 2 Startwerte × 4 Regelstufen × 2 Spieljahre · 896 Tage · 125 Speicherproben · Erholung nach höchstens 14 Tagen · Aus 8 Trockenperioden, 2 Dürren, Brunnen ab 72 l, Angebot bis −0 %, 0 Stressnächte, 0 Stück Einbuße, 1359 Stück verkauft, 16942.69 € Erlös, 0.00 € Wasserlieferung, Vertrauen 0 bis +0 · Leicht 7 Trockenperioden, 2 Dürren, Brunnen ab 56 l, Angebot bis −18 %, 113 Stressnächte, 2 Stück Einbuße, 1330 Stück verkauft, 16733.64 € Erlös, 173.85 € Wasserlieferung, Vertrauen 0 bis +4 · Mittel 6 Trockenperioden, 2 Dürren, Brunnen ab 48 l, Angebot bis −30 %, 105 Stressnächte, 6 Stück Einbuße, 1350 Stück verkauft, 17293.43 € Erlös, 184.80 € Wasserlieferung, Vertrauen -5 bis +2 · Stark 6 Trockenperioden, 2 Dürren, Brunnen ab 33 l, Angebot bis −45 %, 140 Stressnächte, 17 Stück Einbuße, 1321 Stück verkauft, 17507.17 € Erlös, 436.35 € Wasserlieferung, Vertrauen -7 bis +8
+OK WIRKUNGSKETTE JAHRE · 2 Startwerte × 4 Regelstufen × 2 Spieljahre · 896 Tage · 212 Speicherproben · Erholung nach höchstens 11 Tagen · Aus 8 Trockenperioden, 2 Dürren, Brunnen ab 72 l, Angebot bis −0 %, 0 Stressnächte, 0 Stück Einbuße, 1359 Stück verkauft, 16942.69 € Erlös, 0.00 € Wasserlieferung, Vertrauen 0 bis +0 · Leicht 8 Trockenperioden, 2 Dürren, Brunnen ab 52 l, Angebot bis −18 %, 124 Stressnächte, 1 Stück Einbuße, 1322 Stück verkauft, 16761.86 € Erlös, 259.35 € Wasserlieferung, Vertrauen 0 bis +4 · Mittel 8 Trockenperioden, 2 Dürren, Brunnen ab 42 l, Angebot bis −30 %, 122 Stressnächte, 3 Stück Einbuße, 1326 Stück verkauft, 17498.41 € Erlös, 387.45 € Wasserlieferung, Vertrauen -5 bis +8 · Stark 8 Trockenperioden, 2 Dürren, Brunnen ab 32 l, Angebot bis −45 %, 132 Stressnächte, 11 Stück Einbuße, 1291 Stück verkauft, 17931.74 € Erlös, 529.05 € Wasserlieferung, Vertrauen -10 bis +5
+OK DAUERREGEN JAHRE · dieselben 8 Höfe mit beiden Wetterregeln auf gleicher Stufe · Nässe und Trockenphase an keinem der 896 Tage zugleich · Erholung nach höchstens 8 Tagen · Aus 11 nasse Phasen, 3 Dauerregen, 2 Land unter, verderbliche Ware bis −0 %, 0 Fäulnisnächte, 0 von 1145 Ernten gemindert, 0 Stück verfault, 0 Beete mit Drainage für 0.00 € · Leicht 11 nasse Phasen, 3 Dauerregen, 2 Land unter, verderbliche Ware bis −9 %, 111 Fäulnisnächte, 19 von 1111 Ernten gemindert, 2 Stück verfault, 14 Beete mit Drainage für 112.00 € · Mittel 11 nasse Phasen, 3 Dauerregen, 2 Land unter, verderbliche Ware bis −22 %, 118 Fäulnisnächte, 23 von 1111 Ernten gemindert, 5 Stück verfault, 14 Beete mit Drainage für 112.00 € · Stark 11 nasse Phasen, 3 Dauerregen, 2 Land unter, verderbliche Ware bis −39 %, 111 Fäulnisnächte, 87 von 1108 Ernten gemindert, 7 Stück verfault, 14 Beete mit Drainage für 112.00 € · Mittel ohne Drainage 348 Fäulnisnächte und 102 geminderte Ernten · Einzelläufe über 224 Tage: nur Trockenperioden ohne Fäulnis und Drainage, nur Dauerregen mit vollem Brunnen und ohne Trockenstress
+OK WETTERKETTEN PFLEGE · je Startwert dieselbe Wetterfolge für alle 16 Höfe · Stufen Aus / Leicht / Mittel / Stark · täglich gepflegt mit Wasserlieferung und Drainage: Kasse 10249.69 / 9882.51 / 10505.96 / 10823.69 € · gegenüber Aus −3.6 / +2.5 / +5.6 % · Stressnächte 124 / 122 / 132 · Fäulnisnächte 111 / 118 / 111 · Stück Einbuße 3 / 8 / 18 · nachlässig (gießt jeden zweiten Tag, erntet jeden dritten, ohne Wasserlieferung und Drainage): Kasse 5985.31 / 5523.25 / 5361.39 / 5282.87 € · gegenüber Aus −7.7 / −10.4 / −11.7 % · Stressnächte 426 / 445 / 467 · Fäulnisnächte 262 / 253 / 263 · Stück Einbuße 11 / 37 / 70
+OK DAUERREGEN · 12 Glieder in Reihenfolge · 5 Regentage, Land unter und Erholung · Fäulnisnächte Ton 4, Lehm 3, Sand 2, Ton mit Drainage 3 · Drainage 8.00 € · Angebot bis −20 % · 1 Stück verfault, ein Stück bleibt · Vertrauen -4/-4/-4/-4 · Vergleichshof ohne Regel unverändert
+OK DAUERREGEN ZUSAGE · Salat +15 % am Hofstand zugesagt, Regel bis zur Übergabe gesperrt, danach frei
+OK WETTERKETTEN ZUSAMMEN · 5 Regentage, Dürre und wieder 5 Regentage auf Stufe Stark · beide Lücken an 12 Tagen zugleich, im Tal zusammen höchstens −45 %, Aufschlag je Ware höchstens +67 % · Talbote nennt je Tag die gewichtigere Lage: Nasse Tage / Trockenperiode / Nach dem Dauerregen / Nach der Trockenheit
 OK Konkurrenz · N, P, K, Kompost, Bodenregel, Unkrautdruck und tatsächliche Erntemenge
 OK Gartenvergleich · 6 Anbaufolgen je Variante, reguläre Kasse, Saat zum Wiederbeschaffungswert
 OK Ruhender Hof · 5600 Tage · 100 Spieljahre ohne Handel, unverändert 32 €, keine Scheinnachfrage, begrenzte Historie
@@ -252,7 +254,7 @@ OK Hörmodell · Morgenchor, Jahreszeiten, Regen, Regentonne, Windschatten, Nach
     0 Error(s)
 Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
 OK Perspektiven · drei Ansichten, Richtungsregler, Norden und Rückkehr
-OK GARTEN · Tag 35 · 560.65 € aus dem manuellen Spielbeginn
+OK GARTEN · Tag 35 · 563.07 € aus dem manuellen Spielbeginn
 OK HOF · 576 → 1152 m² · gleiche Unterkunft, gleicher Brunnen, gemeinsames Guthaben
 OK Mengenwahl · sechs Portionen · 85,50 € nach 5 % Rabatt
 OK SCHUBKARRE · Kauf im Handel · Beeren zum Markt · Übergabe
@@ -328,9 +330,10 @@ OK FRISCHE · Startschutz, Kauf, Solardach, Kühlregler, Umlagern, Fisch, Herkun
 OK GESPRÄCH 3D · Geräteauswahl, Freigabe, Rückkehr, Gegenangebot, Lieferung, Laden unterwegs, Haushalt, selektives Vergessen
 OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Lastprüfung im Gerätefenster mit Sperrgrund, Kernentscheid am Morgen, 4 Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour 46,66 € nach Laden, Hofrat, Aussprache vertagt, Gewohnheit vergessen
 OK MORGENRUNDE 3D · Arbeitsplan, F1, Eingabefehler, 1,5 l Rücklage, Profil, Auswahl und Restarbeit
-OK WIRKUNGSKETTE 3D · echtes Wetter ab Tag 2 · 7 trockene Tage, Trockenperiode · Hofbuch, Talbote, Hofpost, Hilfe und Regelseite · 12 Glieder gewählt · 6 l Lieferung für 2,70 € über die Schaltfläche · Regel Aus, Mittel, Stark und drei Vorgaben · Laden unverändert · 495 Bedienfelder ohne Überlagerung
+OK WIRKUNGSKETTE 3D · echtes Wetter ab Tag 2 · 7 trockene Tage, Trockenperiode · Hofbuch, Talbote, Hofpost, Hilfe und Regelseite · 12 Glieder gewählt · 6 l Lieferung für 2,70 € über die Schaltfläche · Regel Aus, Mittel, Stark und drei Vorgaben · Laden unverändert · 531 Bedienfelder ohne Überlagerung
+OK DAUERREGEN 3D · vorgegebene Regenfolge ab Tag 2 · 4 Regentage, Land unter, 6 nasse Tage · Hofbuch mit Umschalter, Talbote, Hofpost, Hilfe, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · Drainage in 2 Beeten für 16,00 € mit Prüfschritt, Abbruch und veraltetem Angebot · Fäulnisnächte Tomate auf Ton 3, mit Drainage 2, Sand 1 · Regel Aus, Mittel, Stark und drei Vorgaben für beide Ketten · Laden unverändert · 604 Bedienfelder ohne Überlagerung
 OK ANLEITUNGEN 3D · 71 Themen mit Voraussetzungen, Kosten, Wirkung und Alternative · unveränderter Hof
-OK WISSEN 3D · 1290 Ziele · zehn Filter, Schreibfehler, Vergleich, Favorit, Verlauf, Tasten und Fachmarkt
+OK WISSEN 3D · 1293 Ziele · zehn Filter, Schreibfehler, Vergleich, Favorit, Verlauf, Tasten und Fachmarkt
 OK SPERRGRÜNDE 3D · Marktziele getrennt, Objekt, F8, Fixieren, Enter ohne Kauf, Hofrat, Ausblenden, Laden und Zurücksetzen
 OK EINSTIEG 3D · freiwilliger Kamerakurs erkennt Zoom und Drehung
 OK SAATGUTBANK 3D · Saatmenü, Merkmale, Stammbaum, Historie, Kreuzen und Rückkehr · unveränderter Hof
@@ -355,8 +358,7 @@ OK OBJEKTFENSTER · Brunnen führt zur Wasserlieferung · Erbsenbeet führt am B
 OK PERSONAL FENSTER · Mehr, Taste X, Betrieb, Arbeitsplan, Hofsuche, Hofrat und Kontexthilfe führen hinein · 4 Abschnitte, 6 Bewerbungen · 54 Bedienflächen ohne Überlagerung · unveränderter Hof
 OK PERSONAL SPIEL · Tomke Harms als Aushilfe eingestellt, Schicht 08:00–10:00 gebucht, Lohn 7,82 € einmal beim Schichtbeginn · Namensschild führt ins Fenster · Gießkanne erst beim Spieler („Kanne belegt“), eigener Auftrag samt Gießkanne übergeben und erledigt · Zuteilung mit Zeit und Lohnanteil 1,25 € · Abbruch gibt die Gießkanne frei, danach greift sie selbstständig zu · 92 Bedienflächen ohne Überlagerung
 OK PERSONAL LADEN · mitten in der Schicht gespeichert, drei Beete nach dem Laden selbstständig und je einmal gegossen, weiter 1 Lohnzettel über 7,82 € · Teilzeitvertrag mit Dienstplan, Kündigung nach Rückfrage, Abfindung 10,40 € einmal · Hofkasse 13,78 €
-OK PERSONAL ENTWICKLUNG · Frieda Albrecht in Vollzeit · Kurs Handel und Transport für 18,00 € mit einem Kurstag ohne Lohn, danach Schubkarre erlaubt · 2,22 € je Stunde nach der Lohnerhöhung, Prämie 5,00 € einmal am Tag · Schicht über 17,76 € bei 9,00 € Kasse beginnt nicht, Karte führt ins Fenster · Urlaub am Tag 5 genehmigt und nach dem Laden erhalten · 61 Bedienflächen ohne Überlagerung
-OK PERSONAL STALL · Selma Aydin als Aushilfe mit allen vier Stallaufgaben eingestellt, Schicht 08:00–12:00, Lohn 14,72 € einmal · Tränke mit der Gießkanne, Stallfenster sperrt Tränke und Kanne mit ihrem Namen · Pflege aus der Aufgabenliste selbst übernommen · mitten in „Hühner füttern“ gespeichert und geladen · Futter 2 Portionen, Tränke 2 l, 1 Ei je einmal, Brutei bleibt im Nest · 66 Bedienflächen ohne Überlagerung
+OK PERSONAL ENTWICKLUNG · Frieda Albrecht in Vollzeit · Kurs Handel und Transport für 18,00 € mit einem Kurstag ohne Lohn, danach Schubkarre erlaubt · 2,22 € je Stunde nach der Lohnerhöhung, Prämie 5,00 € einmal am Tag · Schicht über 17,76 € bei 9,00 € Kasse beginnt nicht, Karte führt ins Fenster · Urlaub am Tag 5 genehmigt und nach dem Laden erhalten · 55 Bedienflächen ohne Überlagerung
 OK Landhaus · Grundrisse, Flugbewegung, Pause, Regen, Nacht und Winter
 OK Touchpad · invertierte Achsen, Zoomtempo, Tastenwechsel und Profil
 OK Orbit · Teilimpuls, Alt, Umschalt, Radziehen, Gesten, Eingabeschutz und Fotomodus
@@ -368,7 +370,7 @@ OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · 462 Kontraste ab 5.5 : 
 OK WERKZEUGLEISTE · 7 Wechsel · je genau eine Auswahl · Fokus und Auswahl zugleich · Leerlauf 6240 Bytes je Bild
 OK GIESSEN AM AUSLÖSER · Bedarf 3,8 l · Teilgabe bei 1 l · Sperre und Nachfüllweg ohne Wasser · Wasserlieferung in der Trockenperiode · Abbruch · Bestätigen
 OK KAUFDIALOG · Liste → Bezahlen 10,50 € · eine Haupthandlung je Zustand · Kosten, Sperre und Ausweg am Auslöser · Abbruch ohne Buchung · kein Doppelkauf
-OK SCHALTFLÄCHEN FORMAT · 1280 × 720, 1920 × 1080, 2560 × 1080 · je 3 Skalierungen · 25385 Ziele · 42 Ansichten · keine Kürzung, Überlagerung oder zweite Haupthandlung
+OK SCHALTFLÄCHEN FORMAT · 1280 × 720, 1920 × 1080, 2560 × 1080 · je 3 Skalierungen · 25896 Ziele · 42 Ansichten · keine Kürzung, Überlagerung oder zweite Haupthandlung
 OK SONNENBOGEN · 9600 Zeiten, vier Jahreszeiten, fünf Kalenderlängen und Übergang am Jahresende
 OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung
 OK PH-MODELLE · sieben Modelle, 13 Teile, Maßstab, drei Karten pro Modell, 363 Farne

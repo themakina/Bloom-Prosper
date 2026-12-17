@@ -6,8 +6,9 @@
 
 ## Nächste Version · In Entwicklung
 
-**In Entwicklung auf main** · Diese Teile sind seit 1.0.0.0 dazugekommen und bisher nur unter Linux automatisch geprüft. Die Versionsnummer und der neue Prüfstand folgen mit dem nächsten geprüften Windows-Paket.
+**In Entwicklung auf main** · Diese Teile sind seit 1.0.0.0 hinzugekommen und nur unter Linux geprüft. Die Versionsnummer folgt mit dem nächsten geprüften Windows-Paket.
 
+- Auch anhaltender Regen löst jetzt eine Kette von Folgen aus. Nach zwei Regentagen in Folge meldet die Hofpost nasse Tage, danach Dauerregen und schließlich Land unter. Auf Ton staut sich das Wasser zuerst an den Wurzeln, auf Lehm und Humus bei Dauerregen, auf Sand erst, wenn das Land unter Wasser steht. Jede Nacht im Wasser zählt als Fäulnisnacht und kostet die Ernte Güte und einzelne Stück. Im Tal wird verderbliche Ware wie Kopfsalat, Erdbeeren und Tomaten knapp und teurer. Im **Hofbuch → Wirkungskette** wechselst du oben zwischen **Trockenheit** und **Dauerregen**. Dort legst du für 8 € je Beet eine Drainage, die bleibt, solange das Beet besteht, und stellst die Regel **Dauerregen** auf Aus, Leicht, Mittel oder Stark. Voreingestellt ist Leicht, auch für ältere Spielstände. Der Pflanzenverlauf nennt Bodenart, Drainage und Fäulnisnächte jedes Beets. [Was tun, wenn es tagelang regnet?](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-tagelang-regnet)
 - Angestellte mit dem Fach **Tierpflege** versorgen jetzt auch deine Hühnerställe. Sie füllen die Tränke, füttern, pflegen die Hühner und sammeln Eier. Im Stallfenster siehst du, wer gerade am Stall arbeitet. Das jüngste befruchtete Ei bleibt für deine Brut im Nest. Einzelne Stallaufgaben schaltest du unter **Personal → Team** ab. [So gibst du Stallarbeit ab](docs/Weitental2/SPIELTIPPS.md#stallarbeit-abgeben)
 
 ## 1.0.0.0 · Vom Wetter bis zum Hofverkauf
