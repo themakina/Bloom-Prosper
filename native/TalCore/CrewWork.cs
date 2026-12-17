@@ -432,9 +432,13 @@ public sealed partial class Valley
         if(S.Staff is not {} book||book.Crew.Count==0)return;
         AdoptStaff();
         bool look=(int)(F.Minutes/5)!=(int)((F.Minutes+dt*ClockRate)/5);
+        List<Worker>? started=null;
         foreach(var w in book.Crew){
             if(w.Left)continue;
-            if(!w.OnDuty&&w.Seen<F.Day&&PlannedShift(w,F.Day) is {} plan&&F.Minutes>=plan.Start)BeginShift(w,plan);
+            if(!w.OnDuty&&w.Seen<F.Day&&PlannedShift(w,F.Day) is {} plan&&F.Minutes>=plan.Start){
+                BeginShift(w,plan);
+                if(w.OnDuty)(started??=[]).Add(w);
+            }
             if(!w.OnDuty)continue;
             bool closing=F.Minutes>=w.Until;
             if(closing)CloseShift(w);
@@ -443,6 +447,30 @@ public sealed partial class Valley
             StepWorker(w,dt);
             Settle(w);
         }
+        if(started!=null)Delegate(started);
+    }
+    // A foreman on duty hands the owner's planned work to the staff whose shift began, at the foreman's own start to
+    // everyone on duty. The colleagues' shifts are filled first, the foreman takes the rest. Each shift begins once,
+    // so a reload never hands the same plan out twice.
+    void Delegate(List<Worker> started){
+        if(Foreman is not {OnDuty:true} lead||F.Minutes>=lead.Until)return;
+        bool Open(TaskOrder j)=>StaffTools.Contains(j.Tool);
+        if(!Player.Jobs.Any(Open))return;
+        var crew=(started.Contains(lead)?Crew.ToList():started).Where(w=>w.OnDuty&&F.Minutes<w.Until)
+            .OrderBy(w=>w==lead).ThenByDescending(w=>w.Until).ThenBy(w=>w.Key).ToList();
+        List<string> parts=[];
+        int total=0;
+        foreach(var w in crew){
+            int had=w.Body.Jobs.Count;
+            HandOver(w.Key);
+            int got=w.Body.Jobs.Count-had;
+            if(got>0){parts.Add($"{w.Name.Split(' ')[0]} {got}");total+=got;}
+            if(!Player.Jobs.Any(Open))break;
+        }
+        if(total==0)return;
+        int left=Player.Jobs.Count(Open);
+        AddNotice($"{lead.Name} verteilt {total} {(total==1?"Auftrag":"Aufträge")} aus deinem Arbeitsplan · {string.Join(", ",parts)}"+
+            (left>0?$" · {left} {(left==1?"bleibt":"bleiben")} bei dir":"")+".",BulletinKind.Farm,0,"crew");
     }
     void Drop(Worker w){
         w.Body.Jobs.RemoveAt(0);w.Body.Work=0;w.Way.Clear();w.Began=F.Minutes;Revision++;
@@ -579,6 +607,7 @@ public sealed partial class Valley
                p.Kind is not ("Schicht" or "Krank" or "Urlaub" or "Abfindung" or "Prämie" or "Fortbildung"))return false;
             last=p.Day;
         }
+        if(book.Crew.Count(w=>w?.Lead==true)>1)return false;
         HashSet<string> keys=[];HashSet<int> sites=[],carried=[];HashSet<(int,string)> stalls=[];
         int wheels=0,cans=0;
         foreach(var w in book.Crew){
@@ -595,6 +624,7 @@ public sealed partial class Valley
             if(w.Skill.Count!=StaffFields.Length||!StaffFields.All(f=>w.Skill.TryGetValue(f,out int n)&&n is >=0 and <=5)||
                !w.Practice.All(e=>StaffFields.Contains(e.Key)&&e.Value is >=0 and <=1000)||
                w.Focus!=null&&(!StaffFields.Contains(w.Focus)||Level(w,w.Focus)<3))return false;
+            if(w.Lead&&(w.Left||LeadBlock(w)!=""))return false;
             if(w.Left){
                 if(w.Gone<1||w.Gone>F.Day||w.Days!=0||w.Start!=0||w.Booked!=null||w.Off!=null||w.Wish!=0||w.Study!=null||
                    w.OnDuty||a.Jobs.Count!=0||w.Load!=null||w.Wheel)return false;

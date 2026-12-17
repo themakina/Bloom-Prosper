@@ -81,6 +81,8 @@ public sealed class Worker
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Left;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Gone;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Raises;
+    // The foreman hands the owner's planned work to the staff at the start of a shift. At most one person leads.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Lead;
     public Agent Body=new();
     public List<Cell> Way=[];
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Load;
@@ -131,6 +133,25 @@ public sealed partial class Valley
     public static string Clock(int minute)=>$"{minute/60:00}:{minute%60:00}";
 
     public IEnumerable<Worker> Crew=>S.Staff?.Crew.Where(w=>!w.Left)??[];
+    public Worker? Foreman=>Crew.FirstOrDefault(w=>w.Lead);
+    // The day planning needs a fixed contract and one field at level 3 or above.
+    public string LeadBlock(Worker w)=>w.Kind==Contract.Aushilfe?"Die Tagesplanung führt nur, wer einen festen Vertrag hat.":
+        StaffFields.Max(f=>Level(w,f))<3?$"{w.Name} braucht in einem Fach mindestens Stufe 3.":"";
+    public Result Appoint(string key){
+        if(key==""){
+            if(Foreman is not {} old)return No("Niemand führt die Tagesplanung.");
+            old.Lead=false;Revision++;
+            return Yes($"{old.Name} führt die Tagesplanung nicht mehr. Deine geplanten Aufträge bleiben bei dir.");
+        }
+        if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf deinem Hof.");
+        if(w.Lead)return No($"{w.Name} führt die Tagesplanung bereits.");
+        string block=LeadBlock(w);
+        if(block!="")return No(block);
+        foreach(var other in S.Staff!.Crew)other.Lead=false;
+        w.Lead=true;Revision++;
+        AddNotice($"{w.Name} führt jetzt die Tagesplanung. Zu Schichtbeginn gehen deine geplanten Aufträge an das Personal im Dienst.",BulletinKind.Farm,0,"crew");
+        return Yes($"{w.Name} führt jetzt die Tagesplanung   ·   zu Schichtbeginn gehen deine geplanten Aufträge an das Personal im Dienst");
+    }
     public Worker? Employee(string key)=>S.Staff?.Crew.Find(w=>w.Key==key&&!w.Left);
     public IReadOnlyList<WageSlip> Payroll=>S.Staff?.Payroll??(IReadOnlyList<WageSlip>)Array.Empty<WageSlip>();
     public (int Hires,int Shifts,int Tasks,int Courses) StaffTotals=>
@@ -195,6 +216,7 @@ public sealed partial class Valley
         w.Content=w.Mood=Math.Clamp(60+(kind==card.Wish?5:-8),0,100);
         w.Sour=w.Sick=w.Wish=w.Holidays=0;w.Off=null;w.Study=null;w.Auto=true;
         w.Duties=0;
+        if(kind==Contract.Aushilfe)w.Lead=false;
         for(int i=0;i<StaffTools.Length;i++){
             var need=Demand(StaffTools[i]);
             if(Level(w,need.Field)>=need.Level)w.Duties|=1<<i;
@@ -271,7 +293,7 @@ public sealed partial class Valley
         return Yes($"{w.Name} verlässt den Hof."+(pay>0?$"   ·   Abfindung −{Euro.Show(pay)}":"   ·   ohne weitere Kosten"));
     }
     void Leave(Worker w){
-        w.Left=true;w.Gone=F.Day;w.Booked=null;w.Off=null;w.Wish=0;w.Study=null;w.Days=0;w.Start=0;w.Sour=0;Revision++;
+        w.Left=true;w.Lead=false;w.Gone=F.Day;w.Booked=null;w.Off=null;w.Wish=0;w.Study=null;w.Days=0;w.Start=0;w.Sour=0;Revision++;
     }
     void Slip(Worker w,int minutes,decimal amount,string kind){
         var roll=S.Staff!.Payroll;
