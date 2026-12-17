@@ -226,12 +226,20 @@
       "supplement": [
         "Haushaltsbuch-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "3406c9af842bdf97741b12e951f1db4af117fbf4059bb2d162479ac0fd6c6647",
+      "results": "d7b488b7b0989b9d148f65b9c3725d1524b3aa9bd4ac58ceb87d67653fc8442b",
+      "supplement": [
+        "Wetterpolice-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "3406c9af842bdf97741b12e951f1db4af117fbf4059bb2d162479ac0fd6c6647",
-  "results": "d7b488b7b0989b9d148f65b9c3725d1524b3aa9bd4ac58ceb87d67653fc8442b",
+  "code": "e44a0b0364fb047e598fa5eeb96e188069a152055a427a761bb1b0e48f56e3ef",
+  "results": "4a48020b24cb00d39115b1bc9388205496c91d4b0b3fb7a22c3c6bb4dac5d707",
   "supplement": [
-    "Wetterpolice-Linux.txt"
+    "Haustuer-Linux.txt"
   ]
 }

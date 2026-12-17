@@ -1638,8 +1638,11 @@ neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.BudgetOf(int)	89	–	BP-0
 neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.BudgetWeek(int)	91	–	BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.PayDay(int,int)	97	–	BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.ExplainBudget(int)	98	–	BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.DoorShares(string,int)	114	–	BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.VillageDemand()	130	–	BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.ExplainDoor(int)	113	–	BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.ExplainDoor(int).Words(IReadOnlyList < string >)	117	–	BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.DemandGoods()	126	–	BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.DoorShares(string,int)	133	–	BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.VillageDemand()	149	–	BP-066	Fachvergleich offen
 geändert	native/TalCore/Households.cs	Tal.Valley.FundHouseholds(Report)	native/TalCore/Households.cs	Tal.Valley.FundHouseholds(Report)	26	–	BP-066	Fachvergleich offen
 geändert	native/TalCore/Individuals.cs	Tal.Valley.DevelopShoots(Tile,PlantHistory,BedSample,int)	native/TalCore/Individuals.cs	Tal.Valley.DevelopShoots(Tile,PlantHistory,BedSample,int)	55	–	BP-032	Fachvergleich offen
 geändert	native/TalCore/Irrigation.cs	Tal.Valley.NewMorning()	native/TalCore/Irrigation.cs	Tal.Valley.NewMorning()	232	–	BP-042	Fachvergleich offen
@@ -2444,7 +2447,7 @@ neu	–	–	native/TalTests/EnterpriseTests.cs	Tal.EnterpriseTests.Cover().Plant
 neu	–	–	native/TalTests/EnterpriseTests.cs	Tal.EnterpriseTests.Stock(Valley,string,int,int)	1043	–	BP-071 BP-069 BP-122 BP-025 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/EnterpriseTests.cs	Tal.EnterpriseTests.Purses(Valley,string)	1050	–	BP-071 BP-069 BP-122 BP-025 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/EnterpriseTests.cs	Tal.EnterpriseTests.Households()	1057	–	BP-071 BP-069 BP-122 BP-025 BP-066	Fachvergleich offen
-neu	–	–	native/TalTests/EnterpriseTests.cs	Tal.EnterpriseTests.Run()	1145	–	BP-071 BP-069 BP-122 BP-025 BP-066	Fachvergleich offen
+neu	–	–	native/TalTests/EnterpriseTests.cs	Tal.EnterpriseTests.Run()	1163	–	BP-071 BP-069 BP-122 BP-025 BP-066	Fachvergleich offen
 geändert	native/TalTests/FishingTests.cs	FishingTests.Village()	native/TalTests/FishingTests.cs	FishingTests.Village()	27	–	BP-047	Fachvergleich offen
 geändert	native/TalTests/FlockTests.cs	FlockTests.ManualStart()	native/TalTests/FlockTests.cs	FlockTests.ManualStart()	42	–	BP-050	Fachvergleich offen
 geändert	native/TalTests/HabitatTests.cs	HabitatTests.Run()	native/TalTests/HabitatTests.cs	HabitatTests.Run()	25	–	BP-034 BP-103 BP-106	Fachvergleich offen
