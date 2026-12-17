@@ -10,6 +10,8 @@
   <EnableSourceLink Condition="'$(EnableSourceLink)' == ''">false</EnableSourceLink>
   <Deterministic>true</Deterministic>
   <Version>0.2.0</Version>
-  <NuGetAudit>false</NuGetAudit>
+  <!-- Prüft beim Wiederherstellen direkte und transitive Pakete auf bekannte Schwachstellen. -->
+  <NuGetAudit>true</NuGetAudit>
+  <NuGetAuditMode>all</NuGetAuditMode>
  </PropertyGroup>
 </Project>
