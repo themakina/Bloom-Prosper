@@ -640,12 +640,20 @@
       "supplement": [
         "Auftragslage-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "d083ec4864da7e515c6592fc3dcdc04a722eeef626871f755e27ef3099d30421",
+      "results": "464bbbb04c47bd3a0767f7d9ddca858b07ffd028637f3e336271d2f8e1b0d1d3",
+      "supplement": [
+        "Hagelnetz-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "d083ec4864da7e515c6592fc3dcdc04a722eeef626871f755e27ef3099d30421",
-  "results": "464bbbb04c47bd3a0767f7d9ddca858b07ffd028637f3e336271d2f8e1b0d1d3",
+  "code": "d3c2389e261dffdb553d2af6773be17c4a52a476f7581cc6cb3fc2471b5345ad",
+  "results": "2b422a29ee1c42b492867f6ef34dd4474151cb57013aa1a1c2fdec36fa81c75a",
   "supplement": [
-    "Hagelnetz-Linux.txt"
+    "Erntereife-Linux.txt"
   ]
 }
