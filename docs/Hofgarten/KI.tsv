@@ -391,7 +391,7 @@ BP-024.06	Dorfbesuche unabhängig von der Bildrate	priority	Arbeitsplanung	Gepla
 BP-017.04	Baupläne speichern und abschnittsweise freigeben	interaction	Bedienung	Geplant	–
 BP-025.13	Funktionale Zonen mit eigenen Regeln	workforce	Bloom Workforce	Geplant	–
 BP-106.02	Betriebsübersicht mit Sprung zur Ursache	space	Bloom Space	Kein Modellauftrag	–
-BP-024.07	Aufgabenprioritäten in sechs Stufen	priority	Arbeitsplanung	Geplant	–
+BP-024.07	Aufgabenprioritäten in sechs Stufen	priority	Arbeitsplanung	Kein Modellauftrag	–
 BP-025.12	Mehr Angestellte mit Gruppen und Leitung	workforce	Bloom Workforce	Geplant	–
 BP-079.01	Betriebsregeln mit Auslöser, Grenzen, Vorschlag, Kostenlimit und Verlauf	automation	Bloom Automation	Kein Modellauftrag	–
 BP-066.05	Preisaufschlüsselung für jeden Verkaufsweg	households	Haushalte	Kein Modellauftrag	–

@@ -538,6 +538,15 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 - **Niemand frei** · Ohne Aushilfe auf Abruf oder wenn alle schon gebucht sind, nennt das Fenster den Grund. Dann übergibst du Aufträge an das übrige Personal oder stellst eine Aushilfe ein.
 - **Überstunden** · Wer im Dienst ist, bleibt mit **Überstunde** eine Stunde länger, höchstens zwei Stunden am Tag und bis 22 Uhr. Der Lohn mit 25 % Zuschlag wird sofort gebucht. Lange Tage senken die Zufriedenheit.
 
+### Vorrang der Arbeit
+
+**In Entwicklung auf main.** Unter **Personal → Vorrang** gibst du jedem Arbeitsbereich eine Stufe: **Tiere**, **Ernte**, **Gießen** sowie **Jäten und Kompost**. Die Stufen heißen **Sofort**, **Sehr hoch**, **Hoch**, **Normal**, **Niedrig** und **Freie Kapazität**. Das Personal nimmt immer die freie Arbeit mit der höchsten Stufe zuerst. Bei gleicher Stufe gehen Tiere vor Ernte, Gießen und Pflege, danach zählt der kürzeste Weg. Solange du nichts wählst, steht alles auf **Normal**.
+
+- **Eigene Stufen je Person** · Wähle oben statt **Ganzer Hof** eine Person. Ihre Stufen gelten nur für sie und ersetzen dort die Stufe des Hofs, etwa **Tiere** auf **Sofort** für die Person mit Tierpflege. **Wie Hof** nimmt eine eigene Stufe zurück.
+- **Eine Aufgabe vorziehen** · Unter **Aufgaben** setzt **Sofort** eine einzelne offene Arbeit vor alle anderen. Wer im Dienst ist und die Arbeit kann, nimmt sie als Nächstes. Ist sie erledigt, endet die Vorziehung von selbst. Ein zweiter Klick nimmt sie zurück.
+- **Begonnene Arbeit** · Wer schon arbeitet, macht erst fertig, auch wenn du eine höhere Stufe wählst. So pendelt niemand zwischen Aufgaben.
+- **Nichts bleibt liegen** · Arbeit auf **Niedrig** oder **Freie Kapazität** steigt alle drei Stunden, in denen jemand im Dienst ist, eine Stufe, höchstens bis **Normal**. Die Aufgabenliste zeigt dann zum Beispiel „wartet seit 3 h“.
+
 ### Mira an festen Tagen
 
 **In Entwicklung auf main.** Brauchst du Mira regelmäßig, wähle unter **Personal** links bei **Verkaufshilfe** ihre Wochentage. An jedem dieser Tage bucht der Hof Mira morgens ab 6 Uhr für 18 €, genau wie **Mira buchen** im Handel. Sie übernimmt dann bis zu vier Marktwege. Die Hofpost meldet jede Buchung. Reicht die Kasse nicht, sagt sie dir, warum Mira nicht kommt. Die **Prognose** im Hofbuch rechnet die festen Tage als feste Zahlung mit.
