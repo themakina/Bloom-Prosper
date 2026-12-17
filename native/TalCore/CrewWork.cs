@@ -429,6 +429,7 @@ public sealed partial class Valley
     }
 
     void StepCrew(double dt){
+        StepMira();
         if(S.Staff is not {} book||book.Crew.Count==0)return;
         AdoptStaff();
         bool look=(int)(F.Minutes/5)!=(int)((F.Minutes+dt*ClockRate)/5);
@@ -599,7 +600,7 @@ public sealed partial class Valley
         if(S.Staff is not {} book)return true;
         if(book.Crew==null||book.Payroll==null||book.Crew.Count>Applicant.All.Count||book.Payroll.Count>PayrollLimit||
            book.Hires<book.Crew.Count||book.Shifts<0||book.Tasks<0||book.Courses<0||Crew.Count()>CrewLimit||
-           book.Rules is <0 or >StaffRules)return false;
+           book.Rules is <0 or >StaffRules||book.Mira is <0 or >127||book.MiraDay<0||book.MiraDay>F.Day)return false;
         int last=0;
         foreach(var p in book.Payroll){
             if(p==null||p.Day<Math.Max(1,last)||p.Day>F.Day||Applicant.Find(p.Who)==null||p.Minutes is <0 or >480||

@@ -99,6 +99,10 @@ public sealed class StaffBook
     public int Hires,Shifts,Tasks,Courses;
     // Which tasks this book already knows. 0 is the book before stable work, see Valley.AdoptStaff.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Rules;
+    // Mira's standing weekdays as bits, Monday first. The farm books her on such a morning, see Valley.StepMira.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Mira;
+    // The last day the standing booking was decided. A morning books at most once, also after loading.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int MiraDay;
 }
 
 public sealed partial class Valley
@@ -134,6 +138,34 @@ public sealed partial class Valley
 
     public IEnumerable<Worker> Crew=>S.Staff?.Crew.Where(w=>!w.Left)??[];
     public Worker? Foreman=>Crew.FirstOrDefault(w=>w.Lead);
+    // Mira on fixed weekdays: on such a morning, from 06:00 on, the farm books her day as if booked in the shop.
+    public const int MiraMorning=360;
+    public int MiraDays=>S.Staff?.Mira??0;
+    public static string DayList(int days)=>string.Join(", ",Enumerable.Range(0,7).Where(d=>(days&1<<d)!=0).Select(d=>WeekdayNames[d]));
+    public Result PlanMira(int days){
+        if(days is <0 or >127)return No("Bitte gültige Wochentage wählen.");
+        if(MiraDays==days)return No("Die festen Tage sind unverändert.");
+        // A morning that is due is decided with the days as they were. A change counts from the next morning.
+        StepMira();
+        var book=S.Staff??=new(){Rules=StaffRules};
+        book.Mira=days;
+        if(F.Minutes>=MiraMorning)book.MiraDay=Math.Max(book.MiraDay,F.Day);
+        Revision++;
+        int next=NextMiraDay;
+        return Yes(days==0?"Mira kommt nicht mehr an festen Tagen. Einzelne Tage buchst du im Handel.":
+            $"Mira kommt fest am {DayList(days)}. Der Hof bucht sie an diesen Tagen morgens für je {Euro.Show(ShiftCost)}, wenn die Kasse reicht. "+
+            $"Erster fester Tag: {(next==F.Day?"heute":next==F.Day+1?"morgen":$"Tag {next}")} ({WeekdayNames[Weekday(next)]}).");
+    }
+    // The next day with a standing booking still to come, 0 without one.
+    public int NextMiraDay=>MiraDays==0?0:Enumerable.Range(F.Day,8).FirstOrDefault(d=>(MiraDays&1<<Weekday(d))!=0&&(d>F.Day||S.Staff!.MiraDay<F.Day));
+    void StepMira(){
+        if(S.Staff is not {Mira:>0} book||book.MiraDay>=F.Day||F.Minutes<MiraMorning)return;
+        book.MiraDay=F.Day;
+        if((book.Mira&1<<Weekday(F.Day))==0||Shift)return;
+        var r=Hire();
+        AddNotice(r.Ok?$"Mira ist heute fest gebucht und übernimmt bis zu vier Marktwege · −{Euro.Show(ShiftCost)}.":
+            $"Mira ist heute nicht fest gebucht. {r.Message}",r.Ok?BulletinKind.Farm:BulletinKind.Warning,0,"crew");
+    }
     // The day planning needs a fixed contract and one field at level 3 or above.
     public string LeadBlock(Worker w)=>w.Kind==Contract.Aushilfe?"Die Tagesplanung führt nur, wer einen festen Vertrag hat.":
         StaffFields.Max(f=>Level(w,f))<3?$"{w.Name} braucht in einem Fach mindestens Stufe 3.":"";
