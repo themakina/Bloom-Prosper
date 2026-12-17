@@ -431,6 +431,7 @@ native/TalCore/SupplyChain.cs	Kern	BP-065 BP-062	29	–
 native/TalCore/Terrain.cs	Kern	BP-013	23	–
 native/TalCore/TillQueue.cs	Kern	BP-065 BP-062	30	–
 native/TalCore/Trials.cs	Kern	BP-039	25	–
+native/TalCore/Upkeep.cs	Kern	BP-071 BP-068	11	–
 native/TalCore/Valley.cs	Kern	BP-003 BP-010 BP-014	105	–
 native/TalCore/ValleyStore.cs	Kern	BP-111 BP-110	29	–
 native/TalCore/VillageShoppers.cs	Kern	BP-065 BP-062	8	–
@@ -516,6 +517,7 @@ native/TalTests/TerrainTests.cs	Kerntest	BP-013	5	–
 native/TalTests/Test-Weitental.ps1	Paketprüfung	BP-118	0	–
 native/TalTests/TradeLinkTests.cs	Kerntest	BP-065 BP-066 BP-064 BP-094	4	–
 native/TalTests/TrialTests.cs	Kerntest	BP-039	7	–
+native/TalTests/UpkeepTests.cs	Kerntest	BP-071 BP-068	6	–
 native/TalTests/VillageTests.cs	Kerntest	BP-058	3	–
 native/TalTests/WaterBookTests.cs	Kerntest	BP-043	15	–
 native/TalTests/WaterTests.cs	Kerntest	BP-042	3	–
