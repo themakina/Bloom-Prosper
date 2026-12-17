@@ -530,10 +530,15 @@ static class BreedingTests
         Sow(picked,second,"pea",pure.Id);Ripen(picked,second,2);
         int full=picked.Game.HarvestUnits(Bed(picked,second));
         Check(picked.Selecting(Bed(picked,second))==null&&picked.SeedPortions(Bed(picked,second))==full&&!picked.CanSaveSeed(Bed(picked,second)).Message.Contains("Auslese"),"Sortenechte Linie ohne Abzug");
+        // A single plant gives one portion and has nothing to spare: no selection, no deduction.
+        Cell lone=new(6,0);
+        Sow(picked,lone,"pea",0,-2);Ripen(picked,lone,2);
+        Check(picked.Game.HarvestUnits(Bed(picked,lone))==1&&picked.Selecting(Bed(picked,lone))==null&&picked.SeedPortions(Bed(picked,lone))==1&&
+              picked.CanSaveSeed(Bed(picked,lone)).Message=="1 Saatportion statt Frischernte","Einzelpflanze ohne Auslese · "+picked.CanSaveSeed(Bed(picked,lone)).Message);
         Ok(picked.SetSelection("pea",null));
         picked=Reload(picked);
         Check(picked.Selection("pea")==null&&picked.Diary.Bank!.Select==null,"Auslese aufgehoben");
-        Console.WriteLine($"OK ZÜCHTUNG Auslese · bester von {Genome.Choice} Nachkommen je Saatgewinnung, Ertragsstufe im Mittel {free+1:0.00} → {chosen+1:0.00} von 5 über 400 Familien, nie schlechter · Saat {units} → {units-1} {(units-1==1?"Portion":"Portionen")} · Zuchtbuch nennt die Auslese · sortenechte Linie ohne Abzug · Salat gesperrt · Speichern und Laden");
+        Console.WriteLine($"OK ZÜCHTUNG Auslese · bester von {Genome.Choice} Nachkommen je Saatgewinnung, Ertragsstufe im Mittel {free+1:0.00} → {chosen+1:0.00} von 5 über 400 Familien, nie schlechter · Saat {units} → {units-1} {(units-1==1?"Portion":"Portionen")} · Zuchtbuch nennt die Auslese · sortenechte Linie und Einzelpflanze ohne Abzug · Salat gesperrt · Speichern und Laden");
     }
     static void TastePrice(){
         // Taste of an own line on the door round (part of BP-038.09, agreed with Economy): the share joins the household

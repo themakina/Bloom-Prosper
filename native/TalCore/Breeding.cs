@@ -481,10 +481,12 @@ public sealed partial class Valley
             $"Auslese für {name} aufgehoben. Jede Saatgewinnung bringt wieder die volle Saat.");
     }
     // Selection on this stand: chosen for its crop and something to choose from. A selfed line that
-    // breeds true gives the same child three times, so it keeps its full seed.
-    public Trait? Selecting(Tile t)=>Selection(t.Crop) is {} trait&&(History(t) is {Sire:>0}||StrainOf(t).Stability<100)?trait:null;
-    // Seed portions a stand gives. Selection discards the weaker plants: one portion less, at least one.
-    public int SeedPortions(Tile t)=>Math.Max(Math.Min(1,Game.HarvestUnits(t)),Game.HarvestUnits(t)-(Selecting(t)!=null?1:0));
+    // breeds true gives the same child three times, so it keeps its full seed. A stand with a single
+    // seed portion has nothing to spare and gives it without selection.
+    public Trait? Selecting(Tile t)=>Selection(t.Crop) is {} trait&&Game.HarvestUnits(t)>=2&&
+        (History(t) is {Sire:>0}||StrainOf(t).Stability<100)?trait:null;
+    // Seed portions a stand gives. Selection discards the weaker plants: one portion less.
+    public int SeedPortions(Tile t)=>Game.HarvestUnits(t)-(Selecting(t)!=null?1:0);
     public Result CanSaveSeed(Tile t){
         if(t.Crop=="")return No("Auf diesem Beet wächst nichts.");
         if(!SeedCrop(t.Crop))return No($"{Content.Goods[t.Crop].Name} bildet hier kein Saatgut. Eigene Saat gewinnst du bisher von Erbse und Buschbohne.");
