@@ -289,3 +289,5 @@
 079|Clienttest|native/Tal|RulesChecks
 071 068|Kern|native/TalCore|Upkeep
 071 068|Kerntest|native/TalTests|UpkeepTests
+066 071|Kern|native/TalCore|Deals
+066|Kerntest|native/TalTests|DealTests

@@ -9,6 +9,12 @@ public partial class Hud
     int chartIndex;
     (Valley world,int rev,int day,int request,bool staff)? quoteStamp;
     Trade? cachedQuote;
+    bool dealView;
+    (Valley world,int rev,int day,int index)? dealStamp;
+    DealTerms? dealQuote;
+    internal bool DealView=>dealView;
+    // For the probes: the good the price chart and the contract offer show.
+    internal void ChartGood(string k){chartIndex=Math.Max(0,Array.IndexOf(products,k));dealStamp=null;}
 
     internal void BrowseMarket(){
         var key=V.F.World.Open?.K??chosen;
@@ -22,11 +28,13 @@ public partial class Hud
         LinkButton(926,124,187,42,"Zum Handel",()=>App.Open("shop"));
         LinkButton(1128,124,170,42,"Hofbuch",()=>App.Open("ledger"));
         DrawLine(new(804,218),new(804,762),Line,1.5f);
-        T("Kaufanfragen",235,229,264,25,Ink,false,true);
-        Toggle("alerts",517,211,255,"Neue Anfragen",F.Options.Opportunities,
+        ChoiceButton(235,211,118,41,"Anfragen",()=>dealView=false,!dealView,control:"Kaufanfragen");
+        ChoiceButton(361,211,148,41,"Liefervertrag",()=>{dealView=true;dealStamp=null;},dealView,control:"Liefervertrag");
+        if(!dealView)Toggle("alerts",517,211,255,"Neue Anfragen",F.Options.Opportunities,
             enabled=>{if(enabled!=F.Options.Opportunities)App.Act(V.ToggleRequests());},
             "Zum Tagesbeginn nach geeigneter Ware suchen. Bestehende Anfragen bleiben gültig.");
-        if(o!=null)RequestCard(o);
+        if(dealView)DealCard();
+        else if(o!=null)RequestCard(o);
         else {
             Box(235,270,533,419,Pine,18);
             Icon(products[chartIndex],292,334,70);
@@ -55,6 +63,42 @@ public partial class Hud
         foreach(var line in region.Memory.AsEnumerable().Reverse().Take(4)){
             T(line,841,y,516,17,Ink);y+=34;
         }
+    }
+
+    // BP-066.06 · Liefervertrag: Bedingungen und Machbarkeit vor der Annahme, danach Stand der Lieferungen.
+    void DealCard(){
+        Box(235,270,533,419,Pine,18);
+        if(V.Deal is {} d){
+            string name=Valley.Content.Buyers[d.Buyer].Name;
+            int free=V.DealStock(d.K,d.Grade);
+            Icon(d.K,292,334,70);
+            T($"{name}   ·   {d.Units} × {Valley.Content.Goods[d.K].Name}",350,318,395,22,Milk,false,true);
+            T($"je Woche, Güte {Valley.Content.Quality[d.Grade]} oder besser",350,354,395,18,Sub);
+            T($"Lieferung {d.Done+d.Missed+1} von {Valley.DealWeeks} am Abend von Tag {d.Next}",263,410,479,18,Milk);
+            T($"Im Haus {free} von {d.Units} Stück",263,449,479,18,free>=d.Units?Milk:Ochre);
+            Hint($"Bisher {d.Done} geliefert und {d.Missed} verpasst. {Euro.Show(d.Price)} je Lieferung, Strafe {Euro.Show(d.Penalty)}, "+
+                $"Bonus {Euro.Show(d.Bonus)} nach allen {Valley.DealWeeks}. {name} holt am Abend des Liefertags am Hof ab und zahlt sofort. "+
+                "Die Strafe zahlt der Hof, soweit die Kasse reicht.",263,500,475,Milk,17,23);
+            return;
+        }
+        var key=(V,V.Revision,F.Day,chartIndex);
+        // Time is paused here. Do not count the beds on every repaint.
+        if(dealStamp!=key||dealQuote==null){dealQuote=V.DealQuote(products[chartIndex]);dealStamp=key;}
+        var q=dealQuote;
+        Icon(products[chartIndex],292,334,70);
+        if(q.Buyer==""){
+            T("Kein Vertrag für "+productNames[chartIndex],350,318,395,22,Milk,false,true);
+            Hint(q.Block+" Wähle rechts eine andere Ware.",263,410,475,Milk,18,26);
+            return;
+        }
+        T($"{Valley.Content.Buyers[q.Buyer].Name}   ·   {q.Units} × {productNames[chartIndex]}",350,318,395,22,Milk,false,true);
+        T($"je Woche, Güte {Valley.Content.Quality[q.Grade]} oder besser",350,354,395,18,Sub);
+        Hint($"{Euro.Show(q.Price)} je Lieferung, {Valley.DealWeeks} Lieferungen ab Tag {q.First}. Strafe {Euro.Show(q.Penalty)} je fehlende Lieferung, "+
+            $"Bonus {Euro.Show(q.Bonus)} nach allen {Valley.DealWeeks}.",263,410,475,Milk,18,26);
+        T("Machbarkeit   ·   "+q.Outlook,263,500,475,18,q.Outlook=="Realistisch"?Green:q.Outlook=="Knapp"?Ochre:Rust);
+        Hint($"Im Haus liegen {q.Stock} Stück, bis Tag {q.Last} reifen auf den Beeten {q.Growing}. Verlangt sind {q.Need}.",263,534,475,Sub,17,23);
+        Button(235,622,533,51,$"Vertrag schließen   ·   {Euro.Show(q.Price)} je Woche",()=>{if(App.Act(V.SignDeal(q)))dealStamp=null;},
+            blocked:q.Ok?null:q.Block,primary:true,control:"Liefervertrag schließen",advice:"Vier Lieferungen im Abstand einer Woche zum festen Preis.");
     }
 
     void RequestCard(Offer o){

@@ -8,6 +8,7 @@
 
 **In Entwicklung auf main** · Diese Teile sind seit 1.0.0.0 hinzugekommen und nur unter Linux geprüft. Die Versionsnummer folgt mit dem nächsten geprüften Windows-Paket.
 
+- Im **Dorfhandel** gibt es den **Liefervertrag**. Ein Betrieb, der eine Ware sucht, bietet vier wöchentliche Lieferungen zum festen Preis an, mit Strafe für eine fehlende Lieferung und Bonus nach allen vier. Vor der Annahme zeigt der Dorfhandel, ob Lager und reifende Beete dafür reichen. Am Liefertag holt der Betrieb die Ware am Abend am Hof ab.
 - Kühlzellen kennen die freiwillige Regel **Verschleiß und Wartung**. Mit ihr nutzt sich eine Zelle nach Alter, Nutzung, Intensivbetrieb und Sommerhitze ab. Ab 70 % ist Wartung fällig, bei 100 % fällt sie aus, bis sie repariert ist. Wartung kostet 5 %, die Reparatur 20 % des Einbaupreises, gebucht als Instandhaltung. Ohne die Regel nutzt sich nichts ab.
 - Auch das Fenster **Personal** ist ruhiger. Auf der Seite **Team** zeigt die rechte Spalte einen Bereich zur Zeit: **Schicht**, **Zuständigkeit** mit Aufgabenfeldern und Übergabe oder **Lohn und Entwicklung** mit Lohn, Prämie, Fortbildung und Kündigung. **Handel**, **Arbeitsplan** und **Zeigen** sind leise Verweise.
 - In der **Hofkasse** gibt es die freiwillige Regel **Betriebsaufgabe**. Sie gilt nur zusammen mit der Sanierung: Frühestens vier Wochen nach deren Beginn endet ein Hof, der eine ganze Woche keine Rate zahlt. Jede Rate verschiebt das Ende um eine Woche, der Ratenplan nennt den Abend. Danach bleiben Laden oder ein neues Spiel. Ohne die Regel bleibt der Hof immer erhalten.

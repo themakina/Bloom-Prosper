@@ -456,6 +456,8 @@ aufgabe31|TalCore/Financing.cs|TalTests/FinanceTests.cs|Betriebkern|OK BETRIEBSA
 aufgabefenster31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK BETRIEBSAUFGABE IM SPIEL ·|EnterpriseChecks
 wartung31|TalCore/Upkeep.cs|TalTests/UpkeepTests.cs|Betriebkern|OK VERSCHLEISS ·|Run
 wartungfenster31|Tal/ColdWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK WARTUNG IM SPIEL ·|EnterpriseChecks
+vertrag31|TalCore/Deals.cs|TalTests/DealTests.cs|Betriebkern|OK LIEFERVERTRAG ·|Run
+vertragfenster31|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK LIEFERVERTRAG IM SPIEL ·|EnterpriseChecks
 lastgrenze31|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|KIkern|OK MODELLDIENST ·|Run
 lastfenster31|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|KIspiel|OK KI-MODULE 3D ·|MindDeskChecks
 echtmatrix31|TalCore/ModelAdvice.cs|TalTests/RealModelTests.cs|Modellkern|OK ECHTMODELL MATRIX · gemma-4-12b-it ·|Matrix
