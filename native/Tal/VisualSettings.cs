@@ -95,6 +95,7 @@ internal sealed class VisualSettings
         values[index]=choice;
     }
     internal void Reset(int index) => Select(index,Defaults[Profile][index]);
+    internal bool Changed(int index) => values[index]!=Defaults[Profile][index];
     internal void Load(string path)
     {
         using var config=new ConfigFile();

@@ -107,7 +107,7 @@ public partial class Hud
             string summary=pond!=null?$"{pond.Total} / {pond.Capacity(b)} Fische":f!=null?$"{f.Birds.Count} Tiere  ·  {f.Eggs.Count} Eier":$"{w!.Batches.Count} Gläser  ·  {w.Ready.Count} fertig";
             T(b.Spec.Name+"   /   "+summary,290,y+24,389,19,Ink);
             T(pond!=null?$"{pond.Adults} groß   ·   Wasserqualität {pond.Quality} %":f!=null?FlockHint(f):StoveHint(w!),290,y+53,389,17,warning?Rust:Green);
-            Button(696,y+16,118,44,"Ansehen",()=>Visit(b),control:"Ansehen "+b.Id);
+            LinkButton(696,y+16,118,44,"Ansehen",()=>Visit(b),control:"Ansehen "+b.Id);
             Button(824,y+16,120,44,"Öffnen",()=>{
                 App.Open(pond!=null?"fishery":f==null?"preserves":"flock");App.Selected=b.Id;
             },false,control:"Betreten "+b.Id);
