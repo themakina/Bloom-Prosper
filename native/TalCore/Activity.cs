@@ -509,6 +509,7 @@ public sealed partial class Valley
             double clock=F.Minutes;
             F.Minutes+=dt*ClockRate;F.Played+=dt;
             VillageShoppingBetween(clock,F.Minutes);
+            RulesBetween(clock,F.Minutes);
             HallTick(dt);
             S.Body=S.Body.After(dt*ClockRate,asleep);
             if(F.Minutes>=1440-1e-8){
