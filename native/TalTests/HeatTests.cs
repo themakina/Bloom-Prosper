@@ -18,6 +18,7 @@ public static class HeatTests
     public static void Run()
     {
         int hot=0,waves=0,strong=0,longest=0,warmest=0,posted=0,led=0,paper=0;
+        string cooling="";
         foreach(uint seed in new uint[]{1,263,9331,182971}){
             var v=Valley.Create(seed);
             v.BeginObserving();
@@ -28,6 +29,8 @@ public static class HeatTests
                 int expected=heat?run+1:0,top=heat?Math.Max(run>0?peak:0,today):0;
                 Check(v.HotToday==heat&&v.HeatToday==today&&v.HeatRun==expected&&v.HeatStage==Stage(expected,top),
                     $"Seed {seed} Tag {day} · {today} °C {v.F.Weather}, Folge {v.HeatRun} statt {expected}, Stufe {v.HeatStage}");
+                Check(v.HeatCoolingShare==(heat?5*(today-25):0),$"Seed {seed} Tag {day} · Kühlzuschlag {v.HeatCoolingShare} %");
+                if(heat&&seed==263&&cooling=="")cooling=Chill(v,today);
                 // Die Hofpost meldet am Morgen genau einmal, wenn eine Hitzewelle beginnt oder stark wird. Ohne andere
                 // Lage führt die Hitzewelle, damit die Meldung die Kette Hitze öffnet.
                 int stage=Stage(expected,top),previous=Stage(run,peak);
@@ -55,7 +58,9 @@ public static class HeatTests
                 var before=ValleyStore.Encode(v);
                 var chain=v.HeatChain();
                 Check(ValleyStore.Encode(v).SequenceEqual(before),$"Tag {day} · Kette verändert den Spielstand");
-                Check(chain.Key=="heat"&&chain.Links.Count==6&&chain.Stage==v.HeatStage&&chain.State!=""&&chain.Summary!=""&&
+                Check(chain.Key=="heat"&&chain.Links.Count==7&&chain.Stage==v.HeatStage&&chain.State!=""&&chain.Summary!=""&&
+                    chain.Links[6].Key=="cooling"&&chain.Links[6].Value=="Keine Kühlzelle am Hof"&&chain.Links[6].Level==0&&
+                    chain.Links[6].Figure==(heat?$"+{5*(today-25)} %":"–")&&
                     chain.Links.All(l=>l.Title!=""&&l.Value!=""&&l.Cause!=""&&l.Advice!=""&&l.Action!=""&&l.Figure!=""&&l.Level is >=0 and <=3)&&
                     chain.Links[0].Level==v.HeatStage&&chain.Links[0].Value.StartsWith($"Heute {today} °C am Hof",StringComparison.Ordinal),
                     $"Tag {day} · Glieder");
@@ -77,6 +82,30 @@ public static class HeatTests
         Check(waves>=2&&strong>=1&&hot>=20,$"Zu wenig Hitze in drei Jahren · {hot} heiße Tage, {waves} Hitzewellen, {strong} starke");
         Check(posted>=waves-strong&&paper>0,$"Hofpost zu Hitzewellen · {posted} Meldungen, Talbote an {paper} Tagen");
         Console.WriteLine($"OK HITZE · {hot} heiße Tage, {waves} Hitzewellen, davon {strong} starke, längste Folge {longest} Tage, bis {warmest} °C am Hof, "+
-            $"Hofpost am ersten Tag jeder Stufe ({posted} Meldungen), ohne andere Lage vorn im Talboten (an {paper} Tagen); Kette liest nur vorhandene Werte");
+            $"Hofpost am ersten Tag jeder Stufe ({posted} Meldungen), ohne andere Lage vorn im Talboten (an {paper} Tagen); {cooling}; Kette liest nur vorhandene Werte");
+    }
+
+    // Eine Kühlzelle mit vier Eiern am ersten heißen Tag: Die Vorschau trägt den Hitzezuschlag, an einem Regentag fehlt er,
+    // und die Abrechnung um Mitternacht bucht genau die Vorschau. Geprüft an einer Kopie, die Messung bleibt unberührt.
+    static string Chill(Valley v,int today){
+        var w=ValleyStore.Decode(ValleyStore.Encode(v));
+        w.F.Money=2000;
+        Check(w.Build("shed",new(4,3)).Ok,"Schuppen für die Kühlprobe");
+        int id=w.At(new(4,3))!.Id;
+        Check(w.Install(id).Ok&&w.ConfigureCold(id,1,2000).Ok,"Kühlzelle für die Kühlprobe");
+        w.F.Bag["egg"][1]+=4;
+        w.S.Lots.Add(new(w.F.Next++,"egg",1,4,w.F.Day,w.F.Day+Valley.ShelfLife("egg")-1){Store=id});
+        int share=w.HeatCoolingShare;
+        var hot=w.CoolingPlan().Single();
+        var link=w.HeatChain().Links.Single(l=>l.Key=="cooling");
+        string weather=w.F.Weather;
+        w.F.Weather="rain";var wet=w.CoolingPlan().Single();w.F.Weather=weather;
+        Check(share==5*(today-25)&&hot.Enabled&&hot.Eligible==4&&wet.Load>0&&Math.Abs(hot.Load-wet.Load*(1+share/100m))<=.01m&&
+            link.Figure==$"+{share} %"&&link.Level is >=1 and <=2&&link.Value.StartsWith($"Kühlung heute +{share} % Strom",StringComparison.Ordinal),
+            $"Kühlzuschlag {share} %: {hot.Load} statt {wet.Load} kWh · {link.Value} · Stufe {link.Level}");
+        decimal paid=w.Ledger.Paid;
+        Check(w.Finish().Ok&&w.Ledger.Paid-paid==hot.Cost&&w.Ledger.Meter[^1].Usage==hot.Load,
+            $"Abrechnung {w.Ledger.Paid-paid} statt {hot.Cost}, {w.Ledger.Meter[^1].Usage} statt {hot.Load} kWh");
+        return $"Kühlzelle bei {today} °C mit {share} % mehr Strom ({Measures.Show(hot.Load,Unit.KilowattHour)} statt {Measures.Show(wet.Load,Unit.KilowattHour)}), so gebucht";
     }
 }

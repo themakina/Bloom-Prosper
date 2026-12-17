@@ -667,9 +667,9 @@
     }
   ],
   "platform": "Linux",
-  "code": "207143722955d1d0a7e9a6fd961b109925a50f9761f0785a87bec118644bd2d6",
-  "results": "7a2b002ee4793a60bb4373ab4d9cc92d30702f3d59e1f44ca8ba8e90d9075467",
+  "code": "de3134d6ea0eaf13bebf3ab4bf6067c86b6db9e17858746f297e97ce953fa581",
+  "results": "79a5382e13e99453778e6a027e625b9f6778c1e7f767fe17fddfe10e1bd904be",
   "supplement": [
-    "Vertragsregel-Linux.txt"
+    "Kuehlstrom-Linux.txt"
   ]
 }
