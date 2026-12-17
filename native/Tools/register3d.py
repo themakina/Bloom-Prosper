@@ -70,10 +70,12 @@ PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
 EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
 # Buttons and interaction design: roles, states, tool bar, the briefs at the trigger and the format
 # check run in the full client run of their own Linux log.
-LOG.update(Schalterspiel='Fensterordnung-Linux')
+LOG.update(Schalterspiel='Inspektorordnung-Linux')
 # Calmer windows: trade, graphics, atlas, chain cards and the village square changed in the client.
 # Their client evidence follows the run of that package, the core evidence keeps its own run.
 LOG.update(Kettenspiel='Fensterordnung-Linux',Zuchtspiel='Fensterordnung-Linux')
+# Calm inspector: the village market, well, coop and kitchen panels changed in the client (Planner.cs).
+LOG.update(Zuchtspiel='Inspektorordnung-Linux')
 PROBE_TYPES.update(Schalterspiel='Spiel')
 EVIDENCE.update(Schalterspiel='Linux-Client ohne Bildausgabe')
 # Local wind field, plant mechanics and wind load: the complete core and client runs share their own
@@ -85,7 +87,7 @@ LOG.update(Windkern='Bodenfeuchte-Linux',Windkarte='Bodenfeuchte-Linux')
 LOG.update(Windkern='Wiesenfeuchte-Linux',Windkarte='Wiesenfeuchte-Linux')
 LOG.update(Windkern='Grasfeuchte-Linux',Windkarte='Grasfeuchte-Linux')
 # Cost accounting: the complete core run and the complete client run share their own Linux log.
-LOG.update(Betriebkern='Kuehlwartung-Linux',Betriebspiel='Kuehlwartung-Linux')
+LOG.update(Betriebkern='Liefervertrag-Linux',Betriebspiel='Liefervertrag-Linux')
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
 EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 # Cross-system logic check: the complete core run with OK LOGIKPRÜFUNG has its own Linux log.
@@ -99,6 +101,9 @@ EVIDENCE.update(Lagekern='Betriebsübersicht im Linux-Kern',Lagespiel='Linux-Cli
 LOG.update(Regelkern='Regelhandlung-Linux',Regelspiel='Regelhandlung-Linux')
 PROBE_TYPES.update(Regelkern='Kern',Regelspiel='Spiel')
 EVIDENCE.update(Regelkern='Betriebsregeln im Linux-Kern',Regelspiel='Linux-Client ohne Bildausgabe')
+LOG.update(Ursachkern='Ursachen-Linux',Ursachspiel='Ursachen-Linux')
+PROBE_TYPES.update(Ursachkern='Kern',Ursachspiel='Spiel')
+EVIDENCE.update(Ursachkern='Ursachen im Linux-Kern',Ursachspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):

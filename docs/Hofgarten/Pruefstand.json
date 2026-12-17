@@ -576,12 +576,36 @@
       "supplement": [
         "Arbeitsvorrang-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "c267813aa4871ca8af96733729c00c1f4a252971a9c525faed42296a29e5f68d",
+      "results": "c0caadcf119f38782cbabd72cb2ded0ad3ef5936d759e78bd7bcdfd23259f336",
+      "supplement": [
+        "Senken-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "e7095fe3ad6919ded6d4f215e776025c0c4adab996512b132662c6b7cd6b5ffd",
+      "results": "71ff95243cad0f2546ec9aa7122b4b81fa9794ec71401a47075d5f761eed8ecf",
+      "supplement": [
+        "Ursachen-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "12d03f5ba9a7cce27adcf2d3db1dcbda99827d4b0da9c0f6f6cbb1e0ec240482",
+      "results": "cc631756a8115c6ef7fbbfac5e6117f4a32df81c7bb135d94305d17fbbb7f20d",
+      "supplement": [
+        "Liefervertrag-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "c267813aa4871ca8af96733729c00c1f4a252971a9c525faed42296a29e5f68d",
-  "results": "c0caadcf119f38782cbabd72cb2ded0ad3ef5936d759e78bd7bcdfd23259f336",
+  "code": "367aadff85bfecae57debfb0954e847756d8f2238e6d09802e8b4bfcfb4ed0f3",
+  "results": "3bfac80a7214ef39b4cda0b58091ddb85c7e243613b6615a4fb00a971b1db54e",
   "supplement": [
-    "Senken-Linux.txt"
+    "Inspektorordnung-Linux.txt"
   ]
 }

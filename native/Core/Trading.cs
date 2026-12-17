@@ -225,6 +225,18 @@ public sealed partial class Game
     void CreditOrder(string k,int n,decimal value){
         S.Fame+=2;Add(S.Log.Sales,k,n);S.Stats["orders"]++;BookMoney("Lieferungen",value,k,n);
     }
+    // BP-066.06 · A contract delivery is a sale on the deliveries account, possibly across several grades.
+    // It is no request: the request count, its fame and the buyer relations stay with the requests.
+    internal Result BookDelivery(string k,(int Q,int N)[] parts,decimal value){
+        int n=parts.Sum(p=>p.N);
+        if(!Book.Goods.ContainsKey(k)||parts.Length==0||parts.Select(p=>p.Q).Distinct().Count()!=parts.Length||
+            parts.Any(p=>p.Q is <0 or >2||p.N<1||S.Stock(k,p.Q)<p.N)||!CanCreditSale(value,n))return No("Ungültige Abrechnung.");
+        foreach(var (q,m) in parts)Take(k,q,m);
+        if(S.Options.Market)S.Market[k].Supply+=n;
+        S.Stats["sold"]+=n;S.Stats["revenue"]+=value;
+        Add(S.Log.Sales,k,n);BookMoney("Lieferungen",value,k,n);
+        return Yes(Euro.Show(value,true)+" für die Vertragslieferung");
+    }
     void TopUpOrders()
     {
         var goods=Book.Goods.Keys.Where(k=>S.Up["kitchen"]!=0||!Book.Recipe(k)).ToArray();

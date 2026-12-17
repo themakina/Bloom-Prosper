@@ -624,6 +624,7 @@ public sealed partial class Valley
         var annals=Annals;
         var wasteAtHome=GatherWaste();
         CoolAtDusk();
+        DealsAtDusk();
         if(midnight){FreightMidnight();PrepareMidnight();}
         decimal irrigation=0;
         if(Pump is {} pump)
