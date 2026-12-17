@@ -215,6 +215,7 @@ public partial class WorldView : Node3D
     }
     readonly LivingAir life=new();
     internal int AirDetails=>life.Visible;
+    internal LivingAir AirLife=>life;
     readonly Dictionary<int,MeshInstance3D> rotors=[];
     readonly HashSet<int> running=[];
     internal bool HasRotor(int id)=>rotors.ContainsKey(id);
@@ -358,6 +359,9 @@ public partial class WorldView : Node3D
         Crops.PollSoil();
         PollPanorama();
         float colour=Illuminate(v,day,paused?0:dt);
+        life.Conditions(v.Dustiness,v.Airflow.Gust,windMap.LooseLeaves>0&&v.SnowCover<=0);
+        var look=Eye.Position-Eye.Basis.Z*7;
+        life.Ground(windMap.Pickup,windMap.Picks,new(look.X,look.Z));
         life.Show(v.F.Season,v.F.Weather,colour);
         sparrows.Show(life.Quality,v.F.Season,v.F.Weather,colour,clock);
         weather.Fly(paused?0:dt,v.F.Weather,v.F.Season,colour);

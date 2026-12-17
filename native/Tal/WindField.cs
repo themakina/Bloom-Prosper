@@ -28,6 +28,35 @@ internal sealed class WindField
     internal static int Heading(Wind wind)=>
         ((int)MathF.Round(MathF.Atan2(wind.Z,wind.X)*Headings/MathF.Tau)+Headings)%Headings;
     readonly byte[] livingSoil=new byte[Span*Span*4];
+    // What light things meet: the stream of the wind map as velocity (see
+    // Cargo) and, per field, dust source, ground height, litter and blossom.
+    readonly byte[] currents=new byte[Span*Span*4];
+    readonly byte[] sources=new byte[Span*Span*4];
+    static ImageTexture? motion,loose;
+    static ImageTexture Blank(ref ImageTexture? texture,Color fill)
+    {
+        if(texture!=null)return texture;
+        using var image=Image.CreateEmpty(Span,Span,false,Image.Format.Rgba8);
+        image.Fill(fill);
+        return texture=ImageTexture.CreateFromImage(image);
+    }
+    static ImageTexture Currents()=>Blank(ref motion,new(128/255f,128/255f,.4f,0));
+    static ImageTexture Sources()=>Blank(ref loose,new(0,.5f,0,0));
+    // Travel since the start of the session, summed with the clock: the
+    // open air (X, Z and the metres it covered), the gust front, and the
+    // cloud shadows and haze. A change of the wind changes how fast they
+    // go on, never where they already are.
+    double airX,airZ,airMetres,frontTravel,cloudX,cloudZ,hazeX,hazeZ;
+    float lastTime=-1;
+    internal Vector4 Travel=>new((float)airX,(float)airZ,(float)airMetres,(float)frontTravel);
+    internal Wind CargoFlow {get;private set;}
+    internal byte[] CurrentBytes=>(byte[])currents.Clone();
+    internal byte[] SourceBytes=>(byte[])sources.Clone();
+    internal ReadOnlySpan<byte> Pickup=>sources;
+    internal int Picks {get;private set;}
+    // Fields with leaves lying loose enough for the wind to take them.
+    internal int LooseLeaves {get;private set;}
+    (int Revision,int Ground,int Day,string Weather,bool Snow,int Open) pickedUp;
     static ImageTexture? field,below;
     public static ImageTexture Soil()
     {
@@ -54,6 +83,12 @@ internal sealed class WindField
     {
         material.SetShaderParameter("habitat",Map());
         material.SetShaderParameter("airflow",Air());
+    }
+    public static void BindCargo(ShaderMaterial material)
+    {
+        Bind(material);
+        material.SetShaderParameter("drift",Currents());
+        material.SetShaderParameter("pickup",Sources());
     }
 
     // Packed once for all beds, indexed by the root of their 2 m plot.
@@ -106,7 +141,15 @@ internal sealed class WindField
     {
         PlotCare(v);
         var wind=v.Airflow;
+        float dt=lastTime<0?0:Math.Clamp(time-lastTime,0,1);
+        lastTime=time;
+        airX+=wind.X*wind.Speed*dt;airZ+=wind.Z*wind.Speed*dt;airMetres+=wind.Speed*dt;
+        frontTravel+=Pace(wind.Speed)*dt;
+        cloudX+=wind.X*(.51f+.23f*wind.Speed)*dt;cloudZ+=wind.Z*(.51f+.23f*wind.Speed)*dt;
+        hazeX+=wind.X*(.037f+.013f*wind.Speed)*dt;hazeZ+=wind.Z*(.037f+.013f*wind.Speed)*dt;
         RenderingServer.GlobalShaderParameterSet("bp_wind",new Vector4(wind.X,wind.Z,wind.Speed,time));
+        RenderingServer.GlobalShaderParameterSet("bp_drift",Travel);
+        RenderingServer.GlobalShaderParameterSet("bp_clouds",new Vector4((float)cloudX,(float)cloudZ,(float)hazeX,(float)hazeZ));
         float fraction=(v.F.Date-1+(float)v.F.Minutes/1440)/v.F.Options.Length;
         RenderingServer.GlobalShaderParameterSet("bp_season",new Vector4(v.F.Season,fraction,
             v.SnowCover,v.F.Weather=="rain"?1:0));
@@ -120,11 +163,15 @@ internal sealed class WindField
         if(rebuild){
             direction=heading;
             float angle=heading*MathF.Tau/Headings;
-            var flow=new Wind(MathF.Cos(angle),MathF.Sin(angle),1,1);
+            // With the gust share of the day. Shelter, turn, gain and
+            // eddies do not depend on it.
+            var flow=new Wind(MathF.Cos(angle),MathF.Sin(angle),1,wind.Speed>0?wind.Gust/wind.Speed:1);
+            CargoFlow=flow;
             int turned=0,jets=0,eddies=0;
             for(int i=0;i<Span*Span;i++){
                 var p=new Cell(i%Span-36,i/Span-36);
                 var local=climate.WindAt(p,flow);
+                Stream(climate,p,flow,local,currents.AsSpan(4*i,4));
                 cells[4*i]=(byte)(255*local.Shelter);
                 // The shader applies the turn to the continuous regional heading.
                 float cos=flow.X*local.X+flow.Z*local.Z,sin=flow.X*local.Z-flow.Z*local.X;
@@ -137,10 +184,17 @@ internal sealed class WindField
                 if(local.Character==AirCharacter.Eddy)eddies++;
             }
             Pattern=(turned,jets,eddies);
-            using var currents=Image.CreateFromData(Span,Span,false,Image.Format.Rgba8,air);
-            Air().Update(currents);
+            using var turns=Image.CreateFromData(Span,Span,false,Image.Format.Rgba8,air);
+            Air().Update(turns);
+            using var velocity=Image.CreateFromData(Span,Span,false,Image.Format.Rgba8,currents);
+            Currents().Update(velocity);
             last=climate;
             changed=true;
+        }
+        var picked=(v.Revision,v.GroundRevision,v.F.Day,v.F.Weather,v.SnowCover>0,v.S.Water.OpenGround);
+        if(picked!=pickedUp||rebuild){
+            pickedUp=picked;
+            PickUp(v);
         }
         if(cover!=v.GroundRevision||rebuild){
             for(int i=0;i<Span*Span;i++){
@@ -166,6 +220,90 @@ internal sealed class WindField
             foreach(int i in clear)pressed.Remove(i);
             clear.Clear();changed=true;
         }
+    }
+
+    internal static float Pace(float speed)=>1.53f+.53f*speed;
+
+    // One texel of the stream for light things, the reading of the core at
+    // the centre of the field: velocity along and across the regional
+    // heading as a share of its speed, gust share and eddies. A wall has
+    // no stream and B = 0.
+    static void Stream(ClimateGrid climate,Cell p,Wind flow,LocalWind local,Span<byte> texel)
+    {
+        if(climate.Walled(p)){texel[0]=texel[1]=128;texel[2]=texel[3]=0;return;}
+        float rate=local.Speed/flow.Speed;
+        float along=rate*(local.X*flow.X+local.Z*flow.Z),across=rate*(local.Z*flow.X-local.X*flow.Z);
+        texel[0]=(byte)Math.Clamp(128+MathF.Round(63*along),1,255);
+        texel[1]=(byte)Math.Clamp(128+MathF.Round(63*across),1,255);
+        texel[2]=(byte)Math.Clamp(MathF.Round(255*local.Gust/flow.Speed/4),1,255);
+        texel[3]=(byte)MathF.Round(255*local.Turbulence);
+    }
+
+    // R: dust source of the day, G: ground height (−2.5 to 2.5 m), B: litter
+    // lying open, A: blossom of the meadow. As the core reads them for the
+    // wind map.
+    void PickUp(Valley v)
+    {
+        var dust=v.DustSources();
+        var occupant=new Site?[Span*Span];
+        for(int n=v.S.Sites.Count-1;n>=0;n--)
+            foreach(var c in v.S.Sites[n].Cells())if(c.Inside)occupant[(c.Z+36)*Span+c.X+36]=v.S.Sites[n];
+        int loose=0;
+        for(int i=0;i<Span*Span;i++){
+            var p=new Cell(i%Span-36,i/Span-36);
+            var ground=v.FloraAt(p);
+            var site=occupant[i];
+            int litter=site==null||!site.Solid?ground.Litter:0;
+            sources[4*i]=dust[i];
+            sources[4*i+1]=(byte)Math.Clamp(MathF.Round(255*((float)v.Elevation(p.X+.5,p.Z+.5)+2.5f)/5),0,255);
+            sources[4*i+2]=(byte)litter;
+            sources[4*i+3]=site==null?(byte)MathF.Round(255*Math.Min(1,ground.Bloom)):(byte)0;
+            if(litter>=Valley.LitterSeen)loose++;
+        }
+        LooseLeaves=loose;
+        Picks++;
+        using var map=Image.CreateFromData(Span,Span,false,Image.Format.Rgba8,sources);
+        Sources().Update(map);
+    }
+
+    // The way of the cargo shader on the same bytes, for the checks: where
+    // something released at (x,z) has gone after the open wind covered
+    // `metres`.
+    internal static bool Walled(byte[] texels,float x,float z)
+    {
+        int cx=(int)MathF.Floor(x+36),cz=(int)MathF.Floor(z+36);
+        return (uint)cx<Span&&(uint)cz<Span&&texels[4*(cz*Span+cx)+2]==0;
+    }
+    internal static (float X,float Z) StreamOf(byte[] texels,Wind flow,float x,float z)
+    {
+        if(Walled(texels,x,z))return (0,0);
+        float u=Math.Clamp(x,-35.5f,35.5f)+35.5f,w=Math.Clamp(z,-35.5f,35.5f)+35.5f;
+        int x0=(int)MathF.Floor(u),z0=(int)MathF.Floor(w);
+        float tx=u-x0,tz=w-z0,along=0,across=0;
+        for(int k=0;k<4;k++){
+            int cx=Math.Min(x0+(k&1),Span-1),cz=Math.Min(z0+(k>>1),Span-1);
+            float weight=((k&1)==0?1-tx:tx)*((k>>1)==0?1-tz:tz);
+            along+=weight*(texels[4*(cz*Span+cx)]-128)/63f;
+            across+=weight*(texels[4*(cz*Span+cx)+1]-128)/63f;
+        }
+        return (flow.X*along-flow.Z*across,flow.Z*along+flow.X*across);
+    }
+    internal static (float X,float Z) Carried(byte[] texels,Wind flow,float x,float z,float metres)
+    {
+        for(int i=0;i<16&&i<metres;i++){
+            float step=Math.Min(1,metres-i);
+            var a=StreamOf(texels,flow,x,z);
+            float mx=x+.5f*step*a.X,mz=z+.5f*step*a.Z;
+            var b=Walled(texels,mx,mz)?a:StreamOf(texels,flow,mx,mz);
+            float nx=x+step*b.X,nz=z+step*b.Z;
+            if(Walled(texels,nx,nz)){
+                if(!Walled(texels,nx,z))nz=z;
+                else if(!Walled(texels,x,nz))nx=x;
+                else{nx=x;nz=z;}
+            }
+            x=nx;z=nz;
+        }
+        return (x,z);
     }
 
     public void Touch(Vector3 point,float strength)
@@ -250,6 +388,8 @@ internal sealed class WindField
 
     public const string Code="""
         global uniform vec4 bp_wind;
+        global uniform vec4 bp_drift;
+        global uniform vec4 bp_clouds;
         global uniform vec4 bp_season;
         global uniform vec4 bp_light;
         global uniform vec4 bp_weather;
@@ -284,7 +424,9 @@ internal sealed class WindField
             float t=bp_wind.w-delay;
             float u=dot(along,p.xz),v=dot(side,p.xz);
             float pace=1.53+.53*rate;
-            float phase=u-t*pace;
+            // The front has come bp_drift.w along at the pace of each
+            // moment. A new wind changes its speed, never its place.
+            float phase=u-bp_drift.w+delay*pace;
             float wave=sin(phase*.59+.61*sin(v*.4-t*.71));
             float front=smoothstep(-.71,.79,sin(phase*.247+v*.164+.77*wave));
             float return_sway=sin(1.71*t-.33*u+.71*v-p.y*.47);
@@ -317,10 +459,74 @@ internal sealed class WindField
             return exp(-gust.y/settle)*sin(6.2831853*gust.y/period)*(1.-smoothstep(.72,1.,gust.y/gust.z));
         }
         """;
+
+    // Light things in the stream of the wind map, after Code. drift: RG
+    // motion along and across the regional heading (128 still, 63 per share
+    // of its speed), B gust share / 4 and 0 inside a wall, A eddies.
+    // pickup: R dust source, G ground height, B litter, A blossom.
+    public const string Cargo="""
+        uniform sampler2D drift : filter_linear,repeat_disable,hint_default_transparent;
+        uniform sampler2D pickup : filter_linear,repeat_disable,hint_default_transparent;
+        bool walled(vec2 p){
+            vec2 q=floor(p+36.);
+            if(q.x<0.||q.y<0.||q.x>71.||q.y>71.)return false;
+            return texelFetch(drift,ivec2(q),0).b<.002;
+        }
+        // Motion in world axes as a share of the regional speed, gust share
+        // and eddies at p. Beyond the valley the edge of the field holds.
+        vec4 air_stream(vec2 p){
+            if(walled(p))return vec4(0.);
+            vec4 a=textureLod(drift,(clamp(p,-35.5,35.5)+36.)/72.,0.);
+            vec2 rel=(a.rg*255.-128.)/63.;
+            vec2 along=bp_wind.xy;
+            return vec4(along*rel.x+vec2(-along.y,along.x)*rel.y,a.b*4.,a.a);
+        }
+        // Where something released at p has gone once the open wind has
+        // covered `metres`: midpoint steps of one metre that slide along
+        // walls, as ClimateGrid.Drift in the core. At most 16 m.
+        vec2 carried(vec2 p,float metres){
+            for(int i=0;i<16;i++){
+                float step=min(1.,metres-float(i));
+                if(step<=0.)break;
+                vec2 a=air_stream(p).xy;
+                vec2 m=p+.5*step*a;
+                vec2 b=walled(m)?a:air_stream(m).xy;
+                vec2 n=p+step*b;
+                if(walled(n)){
+                    if(!walled(vec2(n.x,p.y)))n.y=p.y;
+                    else if(!walled(vec2(p.x,n.y)))n.x=p.x;
+                    else n=p;
+                }
+                p=n;
+            }
+            return p;
+        }
+        vec4 ground_of(vec2 p){return textureLod(pickup,(clamp(p,-35.5,35.5)+36.)/72.,0.);}
+        float ground_at(vec2 p){return ground_of(p).g*5.-2.5;}
+        // Seconds since the crest of the gust front passed p and seconds
+        // between two crests, as in breeze_front.
+        vec2 gust_clock(vec2 p){
+            vec2 along=bp_wind.xy;
+            float pace=1.53+.53*bp_wind.z;
+            float phase=dot(along,p)-bp_drift.w;
+            float v=dot(vec2(-along.y,along.x),p);
+            return vec2(mod(1.5707963-phase*.247-v*.164,6.2831853)*4.048583/pace,25.437988/pace);
+        }
+        uint roll(uint a,uint b){
+            uint h=a*747796405u+b*2891336453u+1442695041u;
+            h=((h>>16u)^h)*73244475u;
+            h=((h>>16u)^h)*73244475u;
+            return (h>>16u)^h;
+        }
+        vec2 roll2(uint a,uint b){uint h=roll(a,b);return vec2(float(h&65535u),float(h>>16u))/65535.;}
+        // A spot of a tile of `span` metres around the view, new for each life.
+        vec2 tile_spot(vec2 centre,vec2 r,float span){return centre+mod(r*span-centre+.5*span,span)-.5*span;}
+        """;
 }
 
 public partial class WorldView
 {
     readonly WindField windMap=new();
     internal (int Turned,int Jets,int Eddies) AirPattern=>windMap.Pattern;
+    internal WindField AirCargo=>windMap;
 }
