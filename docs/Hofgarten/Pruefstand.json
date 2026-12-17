@@ -170,12 +170,28 @@
       "supplement": [
         "Wetterketten-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "2b60da2d985b4be01c7cbaeff62c244efa838ec4ede4f65ea8495091fb1b426e",
+      "results": "fdb774d9030358d1c9f755775994b0da3cff4d46662dbc400a26c4637656c74e",
+      "supplement": [
+        "Sortenversuch-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "911b0f64871ff7ab493bc3ff92c7fee622495003945d3a4e753acd669cca4f37",
+      "results": "d0c6cd269c7803ccedce26cb9956a9d4e6fb165a50ed276b32860b801506b3a6",
+      "supplement": [
+        "Lieferanten-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "2b60da2d985b4be01c7cbaeff62c244efa838ec4ede4f65ea8495091fb1b426e",
-  "results": "fdb774d9030358d1c9f755775994b0da3cff4d46662dbc400a26c4637656c74e",
+  "code": "a45f549d5c35db210d16b4a6f23b200d9f83a76bbb0c9bfbc838f7f3be2d746c",
+  "results": "3761d4ab406263a81e7c06d9c823c937b0c188f74568ad1eeac98bb8195ed0c6",
   "supplement": [
-    "Sortenversuch-Linux.txt"
+    "Logik-Linux.txt"
   ]
 }

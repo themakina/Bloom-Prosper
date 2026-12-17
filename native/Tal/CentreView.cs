@@ -43,6 +43,8 @@ internal partial class CentreView:Node3D
     public int Packages {get;private set;}
     public bool Supported {get;private set;}=true;
     public int Facing(string key)=>stock[key].Multimesh.VisibleInstanceCount;
+    // The shelf label of an article as it stands in the aisle, null while it is out of sight.
+    internal string? ShelfLabel(string name)=>prices.FirstOrDefault(l=>l.Visible&&l.Text.StartsWith(name,StringComparison.Ordinal)&&l.Text[name.Length] is '\n' or ' ')?.Text;
     public int InTrolley {get;private set;}
     internal Vector3 TrolleyAt=>trolley.GlobalPosition;
     string loadKey="",dispatchKey="",reserveKey="";
