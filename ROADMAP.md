@@ -64,7 +64,7 @@ Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage
 - **Pflanzen und Boden (10):** teilweise spielbar (BP-032, BP-040, BP-041, BP-046).
 - **Wasser (11):** teilweise spielbar (BP-042, BP-043), die Salzbilanz ist technische Grundlage (043.03).
 - **Züchtung (12):** teilweise spielbar (BP-038), zertifizierte Herkunft geplant (063.02).
-- **Wetter (13):** Trockenheit, Dauerregen und Spätfrost sind spielbar (103.07, 103.09, 103.12), die Bodenfeuchte je Feld teilweise (103.11). Hitzewelle, Gewitterguss und Hagel nach Hitze sind als Ketten in Entwicklung auf main, ebenso Staunässe in Senken; Wasser, das sichtbar in Mulden steht und Wiese und Wege überflutet, ist geplant (103.13).
+- **Wetter (13):** Trockenheit, Dauerregen und Spätfrost sind spielbar (103.07, 103.09, 103.12), die Bodenfeuchte je Feld teilweise (103.11). Hitzewelle, Gewitterguss und Hagel nach Hitze sind als Ketten in Entwicklung auf main, ebenso Staunässe in Senken und die Warnung vor Guss und Hagel in der Hofpost; Wasser, das sichtbar in Mulden steht und Wiese und Wege überflutet, ist geplant (103.13).
 - **Versorgung (14):** teilweise spielbar mit Kühlung (068.01) und Gewächshaus (045.01). Die Stromversorgung ist geplant (068.02).
 - **Lokale KI (15):** spielbar oder technische Grundlage (BP-080 bis BP-083).
 - **Bewohner (16):** teilweise spielbar (BP-056, BP-058, 066.02, 066.03, 094.03).

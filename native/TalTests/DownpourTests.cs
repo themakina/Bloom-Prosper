@@ -25,9 +25,10 @@ public static class DownpourTests
         Check(DownpourLedger.Toll(0,1,true)==(0,0)&&DownpourLedger.Toll(1,1,true)==(0,-1)&&DownpourLedger.Toll(2,1,true)==(1,-1)&&
             DownpourLedger.Toll(3,1,true)==(2,-1)&&DownpourLedger.Toll(1,1,false)==(0,0)&&DownpourLedger.Toll(2,1,false)==(0,-1)&&
             DownpourLedger.Toll(3,1,false)==(1,-1)&&DownpourLedger.Toll(1,2,true)==(1,-1)&&DownpourLedger.Toll(1,0,true)==(0,0),"Einbuße je Regelstufe");
-        int storms=0,warned=0,hails=0,hailWarned=0,hottest=0,longest=0;
+        int storms=0,warned=0,hails=0,hailWarned=0,hottest=0,longest=0,posted=0,led=0;
         foreach(uint seed in new uint[]{1,263,9331,182971}){
             var v=Valley.Create(seed);
+            v.BeginObserving();
             bool hotYesterday=false,warnedYesterday=false,hailYesterday=false;
             int count=0,hailCount=0,warmYesterday=0;
             for(int day=1;day<=168;day++){
@@ -38,6 +39,18 @@ public static class DownpourTests
                 Check(storm==warnedYesterday&&hail==hailYesterday,$"Seed {seed} Tag {day} · Vorwarnung {warnedYesterday}/{hailYesterday}, Guss {storm}, Hagel {hail}");
                 bool logged=v.F.Tiles.Any(t=>v.Waterlogged(t)),hailAhead=v.HailAhead;
                 Check(v.DownpourStage==(storm?(hail||logged?3:2):ahead?(hailAhead?2:1):0)&&(!hailAhead||ahead),$"Tag {day} · Stufe {v.DownpourStage}");
+                // Die Hofpost des Morgens warnt genau einmal vor Guss oder Hagel. Ohne andere Lage führt der Guss im Talboten.
+                var notes=v.Notices.Where(n=>n.Path=="chain"&&n.Day==v.F.Day&&(n.Text.StartsWith("Gewitter angesagt · ",StringComparison.Ordinal)||
+                    n.Text.StartsWith("Hagel angesagt · ",StringComparison.Ordinal))).ToList();
+                Check(day==1||notes.Count==(ahead&&v.WetRule>0?1:0)&&notes.All(n=>n.Kind==(hailAhead?BulletinKind.Warning:BulletinKind.Supply)&&
+                    n.Text.StartsWith(v.DownpourStageName+" · Heute "+v.HeatToday+" °C am Hof, morgen ",StringComparison.Ordinal)),
+                    $"Tag {day} · Hofpost {string.Join(" / ",notes.Select(n=>n.Text))}");
+                posted+=notes.Count;
+                string storming=v.StormHeadline();
+                if(storming!="")led++;
+                Check(storming==(v.ChainHeadline()==""&&v.WetRule>0?v.DownpourHeadline():"")&&
+                    (storming==""?v.LeadingChain!="downpour":v.LeadingChain=="downpour"&&v.Edition().First()==storming&&
+                    v.Possibilities().Single(o=>o.Key=="chain").Detail.StartsWith(storming,StringComparison.Ordinal)),$"Tag {day} · Talbote {storming}");
                 var before=ValleyStore.Encode(v);
                 var chain=v.DownpourChain();
                 Check(ValleyStore.Encode(v).SequenceEqual(before),$"Tag {day} · Kette verändert den Spielstand");
@@ -48,6 +61,7 @@ public static class DownpourTests
                 int run=v.S.Heat?.Days??0,warm=v.S.Heat?.Warmest??0;
                 bool hot=v.HotToday;
                 Check(v.Finish().Ok,$"Tag {day} · Tagesabschluss");
+                v.Observe();
                 var events=v.F.Reports[^1].Log.Events;
                 Check(events.Count(e=>e.StartsWith("Gewitterguss · ",StringComparison.Ordinal))==(storm?1:0)&&
                     events.Count(e=>e.StartsWith("Hagelschlag · ",StringComparison.Ordinal))==(hail?1:0),$"Tag {day} · Meldung des Gusses");
@@ -63,13 +77,14 @@ public static class DownpourTests
                 Check(!ahead||hailAhead==(v.S.Heat!.Warmest>=DownpourLedger.Hail),$"Tag {day} · Hagelwarnung");
                 if(ahead&&day<168){warned++;if(hailAhead)hailWarned++;}
                 hotYesterday=hot;warnedYesterday=ahead;hailYesterday=hailAhead;warmYesterday=hot?v.S.Heat!.Warmest:0;
-                if(day%28==0)v=Reload(v);
+                if(day%28==0){v=Reload(v);v.BeginObserving();}
             }
         }
+        Check(posted==warned,$"Hofpost an {posted} von {warned} Vortagen");
         Check(storms>=2&&warned==storms&&hailWarned==hails,$"Gewittergüsse in drei Jahren · {storms}, Warnungen {warned}, Hagel {hails}/{hailWarned}");
         string damage=Damage(),sink=Sink();
         Console.WriteLine($"OK STARKREGEN · {storms} Gewittergüsse nach heißen Tagen, davon {hails} mit Hagel, jeder am Vortag angekündigt, bis {hottest} °C davor, "+
-            $"längste Hitzefolge davor {longest} Tage · {damage} · {sink}; Nässe und Fäulnis liest die Kette nur");
+            $"längste Hitzefolge davor {longest} Tage, Hofpost an jedem Vortag, Talbote an {led} Tagen vorn · {damage} · {sink}; Nässe und Fäulnis liest die Kette nur");
     }
 
     // Ein Hof mit zwei Freilandbeeten Kopfsalat: Eines wird täglich gegossen, eines nie. Sonne bis zum ersten

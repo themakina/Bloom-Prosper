@@ -51,6 +51,7 @@ LOG.update(Kettenkern='Hitze-Linux',Kettenspiel='Hitze-Linux')
 LOG.update(Kettenkern='Starkregen-Linux',Kettenspiel='Starkregen-Linux')
 LOG.update(Kettenkern='Hagel-Linux',Kettenspiel='Hagel-Linux')
 LOG.update(Kettenkern='Senken-Linux',Kettenspiel='Senken-Linux')
+LOG.update(Kettenkern='Gewitterwarnung-Linux',Kettenspiel='Gewitterwarnung-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
 EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Music and soundscape: the full core run and the full client run share their own Linux log. It was
