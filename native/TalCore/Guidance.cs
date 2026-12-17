@@ -84,7 +84,8 @@ public sealed partial class Valley
         S.Chronicle?.Honours.Count??0,S.Chronicle?.Years.Count??0,S.Chronicle?.Shows?.Count??0);
     public void BeginObserving(){
         // An older farm receives its chronicle before the first comparison and therefore starts quietly.
-        _=Annals;
+        // The same holds for tiers that a newer catalogue adds to a farm with a chronicle.
+        AdoptCatalogue();
         previousAccess=MilestoneState();
         observed=(F.Day,Revision,Signals,S.Sites.Count,S.Shifts);
         MarkStaffWarnings();
@@ -127,6 +128,8 @@ public sealed partial class Valley
         if(tomorrow&&WetNotice() is {} soaked)Note(soaked,BulletinKind.Supply,"chain");
         if(tomorrow&&FrostNotice() is {} frost)Note(frost,BulletinKind.Warning,"chain");
         if(tomorrow&&SupplyNews() is {} supply)Note(supply,BulletinKind.Market,"supplies",Market.Id);
+        if(tomorrow)foreach(var offer in OfferNews())Note(offer,BulletinKind.Market,"supplies",Market.Id);
+        if(tomorrow)foreach(var held in PreorderNews())Note(held,BulletinKind.Market,"supplies",Market.Id);
         if(tomorrow&&CreditWarning() is {} credit)Note(credit,BulletinKind.Warning,"bank");
         if(tomorrow&&ShowNotice() is {} show)Note(show,BulletinKind.Honour,"chronicle");
         if(S.Chronicle is {} annals){

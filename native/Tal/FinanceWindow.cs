@@ -3,7 +3,7 @@ namespace Tal;
 
 public partial class Hud
 {
-    enum FinanceView { Plan, Rules, Sell }
+    enum FinanceView { Plan, Rules, Sell, Cover }
     FinanceView financeView;
     decimal creditAmount=15;
     int creditWeeks=4,repayPage,partsPage;
@@ -17,6 +17,10 @@ public partial class Hud
         OpenReview(3);
         FinanceSection(V.Bank.Rules.Risk==CreditRisk.Off?FinanceView.Rules:FinanceView.Plan);
     }
+    void OpenCover(){
+        OpenReview(3);
+        FinanceSection(FinanceView.Cover);
+    }
     void FinanceSection(FinanceView view){
         financeView=view;terms=V.Bank.Rules;
         contract=null;chosenOffer=null;repayPage=partsPage=0;
@@ -28,11 +32,12 @@ public partial class Hud
         Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     Pause","Hofkasse");
         ReturnButton(1081,58);
         void Tab(int x,string name,FinanceView section)=>
-            TabButton(x,96,189,42,name,()=>FinanceSection(section),section==financeView,size:17);
+            TabButton(x,96,155,42,name,()=>FinanceSection(section),section==financeView,size:16);
         Tab(530,"Ratenplan",FinanceView.Plan);
-        Tab(729,"Bauteilverkauf",FinanceView.Sell);
-        Tab(928,"Kreditregeln",FinanceView.Rules);
-        Button(1127,96,205,42,"Zum Hofbuch",()=>OpenReview(0),size:17);
+        Tab(693,"Bauteilverkauf",FinanceView.Sell);
+        Tab(856,"Kreditregeln",FinanceView.Rules);
+        Tab(1019,"Versicherung",FinanceView.Cover);
+        Button(1182,96,150,42,"Zum Hofbuch",()=>OpenReview(0),size:16);
         var bank=V.Bank;
         var loan=bank.Loan;
         Box(155,183,347,537,Pine,18);
@@ -47,20 +52,23 @@ public partial class Hud
         Row(406,"Freier Fonds",bank.Funds);
         T("HEUTE NACHT   ·   SCHÄTZUNG",178,460,302,15,Ochre);
         Row(495,"Kühlung",cooling);
-        decimal after=F.Money-cooling;
+        decimal premium=V.CoverTonight;
+        Row(528,"Versicherung",premium);
+        decimal after=F.Money-cooling-premium;
         decimal payment=loan==null||loan.Due>F.Day?0:loan.Crisis==0?loan.Next.Total:
             Math.Min(loan.Balance,Euro.Round(Math.Max(0,after-Financing.ProtectedCash)/2));
-        Row(528,loan?.Crisis>0?"Sanierung":"Fällige Rate",payment);
-        bool shortfall=payment>after;
-        Row(561,shortfall?"Fehlbetrag":"Restkasse",Math.Abs(after-payment));
-        Hint(shortfall?"Die Rate bleibt offen. Verkaufe Ware, prüfe die Laufzeit oder biete Bauteile an.":
-            "Ohne weitere Käufe und Einnahmen. Die Kühlung wird zuerst abgerechnet.",178,608,296,shortfall?Coral:Sub,16,22);
+        Row(561,loan?.Crisis>0?"Sanierung":"Fällige Rate",payment);
+        bool shortfall=payment>after||after<0;
+        Row(594,shortfall?"Fehlbetrag":"Restkasse",Math.Abs(after-payment));
+        Hint(after<0?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":shortfall?"Die Rate bleibt offen. Verkaufe Ware, prüfe die Laufzeit oder biete Bauteile an.":
+            "Ohne weitere Käufe und Einnahmen. Kühlung und Versicherung werden zuerst abgerechnet.",178,638,296,shortfall?Coral:Sub,16,22);
         Button(155,738,166,45,"Vorräte",()=>App.Open("supply"));
         Button(331,738,171,45,"Kühlkosten",()=>OpenReview(2));
         switch(financeView){
             case FinanceView.Rules:CreditRules(bank);break;
             case FinanceView.Plan:RatePreview(bank);break;
             case FinanceView.Sell:PartsOffers();break;
+            case FinanceView.Cover:CoverPage();break;
         }
     }
 
@@ -157,6 +165,36 @@ public partial class Hud
             T(Euro.Show(entry.Total),1197,y,199,18,Green,false,true,true);
             y+=41;
         }
+    }
+
+    int coverClaims;
+    // Read by the client probe: the insurance page is open and lists this many claims.
+    internal (bool Open,int Claims) CoverView=>(App.Panel=="ledger"&&reviewTab==3&&financeView==FinanceView.Cover,coverClaims);
+    void CoverPage(){
+        var c=V.Cover;
+        coverClaims=0;
+        T("Ernteversicherung gegen Trockenschaden",546,208,875,26,Ink,false,true);
+        Hint($"Freiwillig. Versichert sind Beete im Freiland, die du nach Vertragsbeginn säst. Der Beitrag je Nacht ist ein Anteil am Grundpreis der geplanten Ernte. Nach der Ernte erstattet die Police {Measures.Number(CropCover.Share*100,Unit.Percent)} % des belegten Trockenschadens zum Grundpreis. Ohne Police bleibt alles wie bisher.",546,251,850,Fade,17,23);
+        string state=c is {Running:true}?$"Police seit Tag {c.Since}   ·   {V.CoveredBeds} {(V.CoveredBeds==1?"Beet":"Beete")} versichert":
+            c is {Ended:>0}?$"Police beendet an Tag {c.Ended}":"Keine Police";
+        T(state,546,348,846,20,c is {Running:true}?Green:Ink);
+        string[] labels=["Beitrag","Heute Nacht","Beiträge gesamt","Erstattet gesamt"];
+        string[] values=[Valley.CoverRule(V.DryRule),Euro.Show(V.CoverTonight),Euro.Show(c?.Premiums??0),Euro.Show(c?.Claims??0)];
+        for(int i=0;i<4;i++){
+            T(labels[i],546+i*217,393,199,16,Fade);
+            T(values[i],546+i*217,423,199,i==0?16:19,Ink);
+        }
+        T(c is {Cases:>0}?$"SCHADENSBELEGE   ·   {c.Cases} {(c.Cases==1?"Fall":"Fälle")}":"SCHADENSBELEGE",546,474,846,15,Ochre);
+        int y=505;
+        if(c is not {Recent.Count:>0})Hint("Noch kein Schaden belegt. Er entsteht, wenn ein versichertes Beet in trockenen Tagen nicht genug Wasser bekommt. Die Ernte zeigt ihn mit fehlenden Stück und geringerer Güte.",546,y,850,Ink,17,23);
+        else foreach(var claim in c.Recent.AsEnumerable().Reverse().Take(3)){
+            Hint(V.ExplainClaim(claim),546,y,850,Ink,17,23);
+            y+=58;coverClaims++;
+        }
+        if(c is {Running:true})Button(546,702,330,47,"Police beenden",()=>App.Act(V.EndCover(),true),
+            advice:"Beiträge und Erstattungen enden ab heute Nacht. Ein neuer Vertrag gilt nur für neue Aussaaten.");
+        else ConfirmButton(546,702,330,47,"Police abschließen",()=>App.Act(V.TakeCover(),true),blocked:V.CoverBlock(),primary:true);
+        T($"Trockenperioden   ·   {Valley.DryRuleNames[V.DryRule]}",890,727,500,17,Fade);
     }
 
     void PartsOffers(){

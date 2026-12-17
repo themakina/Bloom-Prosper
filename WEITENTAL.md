@@ -30,7 +30,7 @@ Fehlt Saatgut? Öffne **Saatgut → Bedarf & Einkauf**. Prüfe den Packungsvorsc
 
 [Mehrere Regale ansteuern oder direkt bestellen](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
 
-**Seit 1.0.0.0** kaufen auch die Haushalte aus dem Dorf im Fachmarkt ein. Ist die Kasse besetzt, stellt sich deine Figur hinten an und rückt von selbst auf. Nachschub kommt je nach Lieferant nach einem bis drei Tagen. Der **Lieferplan** im Katalog zeigt Lieferzeiten, Engpässe und Ware unterwegs. [Wer kauft noch im Fachmarkt und wann kommt Nachschub?](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
+**Seit 1.0.0.0** kaufen auch die Haushalte aus dem Dorf im Fachmarkt ein. Ist die Kasse besetzt, stellt sich deine Figur hinten an und rückt von selbst auf. Nachschub kommt je nach Lieferant nach einem bis drei Tagen. Der **Lieferplan** im Katalog zeigt Lieferzeiten, Engpässe und Ware unterwegs. **In Entwicklung auf main** zeigt er auch die Angebotstage der Lieferanten, und reduzierte Artikel tragen ein Schild mit dem Nachlass. Mehr als im Regal steht, bestellst du am Artikel vor und bezahlst erst bei der Abholung. [Wer kauft noch im Fachmarkt, wann kommt Nachschub und wann lohnt sich der Einkauf?](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
 
 ## Hängende Blätter untersuchen
 
@@ -53,7 +53,7 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 
 **Seit 1.0.0.0** · In den Kundengeboten siehst du Tagesnachfrage und Vertrauen in Prozentpunkten. Die besondere Nachfrage erhöht ein Gebot um höchstens acht Punkte. Danach zählen das Vertrauen bei Knappheit, der Treuebonus für regelmäßige Einkäufe und das Schausiegel für prämierte Ware. Unter **Hofbuch → Hofchronik** kannst du die Entwicklung deiner Stammkundschaft nachsehen. Der Etat des Haushalts begrenzt den Gesamtpreis. Ein bereits zugesagter Preis bleibt bei einer späteren Änderung der Nachfrage bestehen.
 
-**Seit 1.0.0.0** trägt das Spiel deine erste Ernte und deinen ersten Verkauf als Auszeichnungen in die Hofchronik ein. Haushalte, die öfter bei dir kaufen, werden zu Stammkunden. [Was bringen Auszeichnungen und Stammkunden?](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden) Am letzten Tag jeder Jahreszeit kannst du auf der Dorfschau je Schauklasse ein Stück einreichen und Medaillen gewinnen. [Wie nehme ich an der Dorfschau teil?](docs/Weitental2/SPIELTIPPS.md#dorfschau-und-schausiegel)
+**Seit 1.0.0.0** trägt das Spiel deine erste Ernte und deinen ersten Verkauf als Auszeichnungen in die Hofchronik ein. Haushalte, die öfter bei dir kaufen, werden zu Stammkunden. [Was bringen Auszeichnungen und Stammkunden?](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden) Am letzten Tag jeder Jahreszeit kannst du auf der Dorfschau je Schauklasse ein Stück einreichen und Medaillen gewinnen. [Wie nehme ich an der Dorfschau teil?](docs/Weitental2/SPIELTIPPS.md#dorfschau-und-schausiegel) **In Entwicklung auf main** zählen auch eigene Züchtungen und dein Personal für Auszeichnungen, und die Ernte einer benannten Hofsorte bringt auf der Dorfschau Punkte für die Sorte.
 
 ### Nach dem ersten Verkauf
 
@@ -93,6 +93,6 @@ Mit **F5** speicherst du. Vor dem Neuladen des aktiven Hofs mit **F9** fragt das
 
 **Seit 1.0.0.0** kannst du mit **X** bis zu drei Angestellte einstellen, die im Dienst gießen, jäten und ernten. [Personal einstellen und einplanen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen)
 
-**Seit 1.0.0.0** zeigt **J → Betrieb**, was jedes Erzeugnis gekostet und eingebracht hat, dazu Ergebnis, Bilanz und Anlagen. [Was verdient der Hof?](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof)
+**Seit 1.0.0.0** zeigt **J → Betrieb**, was jedes Erzeugnis gekostet und eingebracht hat, dazu Ergebnis, Bilanz und Anlagen. In Entwicklung auf main kommt die Seite **Prognose** für Kasse und Ergebnis der nächsten sieben Tage hinzu. [Was verdient der Hof?](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof) Ebenfalls in Entwicklung auf main ist eine freiwillige [Ernteversicherung gegen Trockenschaden](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet) unter **J → Hofkasse → Versicherung**.
 
 [Zurück zur Startseite](README.md) · [Alle Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/latest)

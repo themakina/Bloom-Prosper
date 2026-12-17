@@ -62,8 +62,8 @@ static class ChronicleTests
 
     static void Catalogue(){
         var all=HonourBook.All;
-        Check(all.Count==82&&HonourBook.Tracks.Count==22&&HonourBook.Total==296&&all.Sum(h=>h.Points)==296&&
-            all.Select(h=>h.Id).Distinct().Count()==82&&all.Select(h=>h.Title).Distinct().Count()==82,"Umfang");
+        Check(all.Count==117&&HonourBook.Tracks.Count==33&&HonourBook.Total==398&&all.Sum(h=>h.Points)==398&&
+            all.Select(h=>h.Id).Distinct().Count()==117&&all.Select(h=>h.Title).Distinct().Count()==117,"Umfang");
         foreach(var (key,tiers) in HonourBook.ByTrack){
             Check(tiers.Length is >=2 and <=5,"Stufenzahl "+key);
             for(int i=0;i<tiers.Length;i++)
@@ -79,20 +79,20 @@ static class ChronicleTests
         var plants=Spec.Buildable.Where(Chronicle.Facility).ToArray();
         Check(plants.Length==9&&HonourBook.Tracks.Single(t=>t.Key=="ausbau").Limit==9&&HonourBook.ByTrack["ausbau"][^1].Need<=9,"Anlagen");
         var ranks=HonourBook.Ranks;
-        Check(ranks.Length==6&&ranks[0].Points==0&&ranks[^1].Points<HonourBook.Total&&ranks.Zip(ranks.Skip(1)).All(p=>p.First.Points<p.Second.Points),"Ränge");
+        Check(ranks.Length==7&&ranks[0].Points==0&&ranks[^1].Points<HonourBook.Total&&ranks.Zip(ranks.Skip(1)).All(p=>p.First.Points<p.Second.Points),"Ränge");
         for(int points=0;points<=HonourBook.Total;points++){
             int rank=HonourBook.Rank(points);
-            Check(ranks[rank].Points<=points&&(rank==5||points<ranks[rank+1].Points),"Rangschwelle");
+            Check(ranks[rank].Points<=points&&(rank==6||points<ranks[rank+1].Points),"Rangschwelle");
         }
-        Check(HonourBook.Rank(7)==0&&HonourBook.Rank(8)==1&&HonourBook.Rank(169)==4&&HonourBook.Rank(170)==5,"Rangwechsel");
+        Check(HonourBook.Rank(7)==0&&HonourBook.Rank(8)==1&&HonourBook.Rank(169)==4&&HonourBook.Rank(170)==5&&HonourBook.Rank(249)==5&&HonourBook.Rank(250)==6,"Rangwechsel");
         // A new farm starts empty and the look into the book writes nothing.
         byte[] fresh=ValleyStore.Encode(v);
         var fame=v.Standing();
-        Check(v.Annals is {Since:1,Honours.Count:0,Years.Count:0,Records.Count:0,Patrons.Count:0}&&fame is {Points:0,Rank:0,Title:"Neuer Hof",Ceiling:8,Next:"Bekannter Garten"}&&
+        Check(v.Annals is {Since:1,Honours.Count:0,Years.Count:0,Records.Count:0,Patrons.Count:0,Known:117}&&fame is {Points:0,Rank:0,Title:"Neuer Hof",Ceiling:8,Next:"Bekannter Garten"}&&
             v.HonourTracks().All(t=>t.Earned==0&&t.Progress==0)&&v.ChronicleLines().Single() is {Kind:"Hof",Day:1,Title:"Hof gegründet"}&&
             v.RunningYear() is {Year:1,Harvest:0,Sold:0}&&fresh.SequenceEqual(ValleyStore.Encode(v)),"Leere Chronik");
         var way=v.Possibilities().Single(o=>o.Key=="chronicle");
-        Check(way.Go==Destination.ShowChronicle&&way.Ready&&way.Detail.StartsWith("Ansehen 0 · Neuer Hof. 0 von 82 Auszeichnungen")&&way.Detail.Contains("keine Pflichtaufgaben"),"Wegweiser");
+        Check(way.Go==Destination.ShowChronicle&&way.Ready&&way.Detail.StartsWith("Ansehen 0 · Neuer Hof. 0 von 117 Auszeichnungen")&&way.Detail.Contains("keine Pflichtaufgaben"),"Wegweiser");
         Console.WriteLine($"OK Auszeichnungskatalog · {all.Count} Auszeichnungen in {HonourBook.Tracks.Count} Wertungen · {HonourBook.Total} Punkte Ansehen · {ranks.Length} Ränge · Höchststufen gegen Erzeugnisse, Flurkarte, Haushalte und Baupläne geprüft");
     }
 
@@ -360,6 +360,172 @@ static class ChronicleTests
         Console.WriteLine($"OK Stammkunden · 32 Verkaufstage am Hofstand · Bekannt ab Tag {known}, Stammkunde ab Tag {regular}, treu ab Tag {loyal} · Premium zählt doppelt · Treueanteil in Gebot und Haustürpreis nachgerechnet · Pause, Rückkehr und Absage");
     }
 
+    static readonly string[] bred=["linie","kreuzung","sorte","samenfest","generation","selten","mutation"],crew=["team","schicht","arbeit","kurs"];
+    static int Told(Valley v,string title)=>Honoured(v).Count(n=>n.Text.StartsWith($"Auszeichnung · {title} · "));
+    static TrackState Track(Valley v,string key)=>v.HonourTracks().Single(t=>t.Track.Key==key);
+    static Honour Entry(Valley v,string id)=>v.Annals.Honours.Single(h=>h.Id==id);
+
+    // Breeding enters the chronicle through the lifetime counters of the breeding book
+    // (BP-038.10). Three rounds on four beds run through the commands of the game.
+    static void Breeding(){
+        var v=Valley.Create(263);v.F.Money=2000;
+        v.BeginObserving();
+        Cell[] beds=[new(0,0),new(3,0),new(6,0),new(9,0)];
+        Tile Bed(Cell at)=>v.F.Find(v.At(at)!.Id)!;
+        void Sow(Cell at,int line){
+            if(v.At(at)==null)Work(v,v.Order("hoe",at));
+            Yes(v.ChooseSeed("bean",line));
+            if(line==0&&v.TradeStock("bean")<1)Yes(v.Buy("bean",1));
+            Work(v,v.Order("sow",at,"bean"));
+        }
+        void Night(){
+            foreach(var t in v.F.Tiles){t.Weed=false;t.Care=0;if(t.Crop!="")t.Soil.Moisture=100;}
+            Yes(v.Finish());v.Observe();
+        }
+        foreach(var at in beds)Sow(at,0);
+        Check(v.BreedingRecord().Lines==0&&bred.All(k=>Track(v,k) is {Value:0,Earned:0,Progress:0}),"Ohne Zuchtbuch keine Wertung");
+        int crosses=0,firstLine=0,firstCross=0,fifth=0;
+        for(int round=1;round<=3;round++){
+            bool crossed=false;
+            for(int night=0;night<14&&!beds.All(at=>v.SeedReady(Bed(at)));night++){
+                // The first bed is pollinated by the first neighbour that flowers on the same day.
+                if(!crossed&&round>1&&v.PollenDonors(Bed(beds[0])).FirstOrDefault(x=>x.Check.Ok) is {Bed:not null} donor){
+                    Work(v,v.Cross(beds[0],donor.Bed.Id));v.Observe();
+                    crossed=true;
+                    if(++crosses==1){
+                        firstCross=v.F.Day;
+                        Check(Entry(v,"kreuzung_1")==new Honour("kreuzung_1",firstCross,1)&&Told(v,"Erste Kreuzung")==1,"Erste Kreuzung mit Tag und Beleg");
+                    }
+                }
+                Night();
+            }
+            Check(beds.All(at=>v.SeedReady(Bed(at))),"Samenreife in Runde "+round);
+            foreach(var at in beds){
+                Work(v,v.Order("save_seed",at));v.Observe();
+                int lines=v.BreedingRecord().Lines;
+                if(firstLine==0){
+                    firstLine=v.F.Day;
+                    Check(lines==1&&Entry(v,"linie_1")==new Honour("linie_1",firstLine,1)&&Told(v,"Erste eigene Linie")==1&&Entered(v,"saat_1"),"Erste Linie mit Tag und Beleg");
+                }
+                if(fifth==0&&lines>=5){
+                    fifth=v.F.Day;
+                    Check(lines==5&&Entry(v,"linie_2")==new Honour("linie_2",fifth,5)&&Told(v,"Zuchtbuch geführt")==1,"Fünfte Linie");
+                }
+                Check(Entered(v,"linie_2")==(lines>=5)&&Entered(v,"generation_1")==(v.BreedingRecord().TopGeneration>=3),"Stufen folgen dem Zuchtbuch");
+            }
+            v=Reload(v);v.BeginObserving();
+            Check(v.Observe()==null,"Nach dem Laden keine neue Meldung");
+            // The next generation: every bed its own line, the youngest first.
+            var lots=v.SeedLines("bean").Where(l=>l.Seeds>0).ToList();
+            for(int i=0;i<beds.Length;i++)Sow(beds[i],lots[Math.Min(i,lots.Count-1)] is {Seeds:>0} line?line.Id:0);
+        }
+        var book=v.BreedingRecord();
+        Check(book.Lines>=9&&crosses==2&&book.Crosses==2&&book.TopGeneration>=3&&Entry(v,"generation_1") is {Proof:3}&&Told(v,"Dritte Generation")==1&&
+            Track(v,"linie") is {Earned:2} own&&own.Value==book.Lines&&Track(v,"kreuzung") is {Value:2,Earned:1}&&Track(v,"generation").Value==book.TopGeneration&&
+            Track(v,"sorte").Value==book.Named&&Track(v,"samenfest").Value==book.Stable&&Track(v,"selten").Value==book.Rare&&Track(v,"mutation").Value==book.Mutations,
+            $"Wertungen lesen das Zuchtbuch · {book}");
+        Consistent(v,"drei Zuchtrunden");
+        Reject(v,"Kreuzungen unter dem Beleg",w=>w.Diary.Bank!.Crossed=0);
+        Reject(v,"Linienstufe ohne Linien",w=>w.S.Chronicle!.Honours.Add(new("linie_3",w.F.Day,20)));
+        Reject(v,"Hofsorte ohne Namen",w=>w.S.Chronicle!.Honours.Add(new("sorte_1",w.F.Day,1)));
+        int played=v.Annals.Honours.Count(h=>bred.Contains(HonourBook.ById[h.Id].Track.Key));
+
+        // The highest tiers, against the counters that years of breeding leave in the book.
+        var bank=v.Diary.Bank!;
+        bank.Bred=60;bank.Crossed=50;bank.Named=8;bank.Stable=10;bank.Top=10;bank.Rare=8;bank.Mutations=3;
+        // The daily close reads the books before it turns the page.
+        int day=v.F.Day,before=v.Annals.Honours.Count,notes=Honoured(v).Length;
+        Night();
+        var late=v.Annals.Honours.Skip(before).ToArray();
+        Check(late.Length==22-played&&late.All(h=>h.Day==day&&bred.Contains(HonourBook.ById[h.Id].Track.Key)&&h.Proof==Track(v,HonourBook.ById[h.Id].Track.Key).Value)&&
+            bred.All(k=>Track(v,k) is {Next:null,Progress:1})&&bred.Sum(k=>Track(v,k).Points)==67&&Honoured(v).Length>=notes+late.Length,"Alle Stufen der Züchtung");
+        Consistent(v,"volles Zuchtbuch");
+        v=Reload(v);
+
+        // A save of the version before these tracks carries the counters, but no entry for them.
+        // What the books already prove is entered on loading, without a notice.
+        var old=Reload(v);
+        old.S.Chronicle!.Honours.RemoveAll(h=>HonourBook.ById[h.Id].Row>=HonourBook.Early);old.S.Chronicle.Known=0;
+        old=Reload(old);
+        int had=old.Annals.Honours.Count,rank=old.Standing().Rank;
+        notes=old.Notices.Count;
+        Check(v.Annals.Known==HonourBook.All.Count&&old.Annals is {Known:0,Seen:HonourBook.Early}&&HonourBook.All[HonourBook.Early].Id=="linie_1","Katalogstand im Spielstand");
+        old.BeginObserving();
+        Check(old.Annals.Honours.Count==had+22&&old.Annals.Honours.Skip(had).All(h=>h.Day==old.F.Day)&&old.Observe()==null&&old.Notices.Count==notes&&
+            old.Standing().Rank>=rank&&old.Annals.Known==HonourBook.All.Count,"Stiller Nachtrag beim Laden");
+        // Once adopted, the catalogue is never adopted again.
+        old=Reload(old);old.BeginObserving();
+        Check(old.Annals.Honours.Count==had+22&&old.Observe()==null,"Kein zweiter Nachtrag");
+        Consistent(old,"Nachtrag");
+        Reload(old);
+        Console.WriteLine($"OK Züchtung in der Hofchronik · 3 Runden auf 4 Beeten · erste Linie an Tag {firstLine}, erste Kreuzung an Tag {firstCross}, fünfte Linie an Tag {fifth}, dritte Generation · {book.Lines} Linien · 22 Stufen in 7 Wertungen aus den Zählern des Zuchtbuchs · stiller Nachtrag für ältere Stände · 3 veränderte Spielstände abgewiesen");
+    }
+
+    // Staff enters the chronicle through the lifetime totals of the staff book (BP-025):
+    // contract, paid shift, completed work and a finished course, each once.
+    static void Staff(){
+        var v=Valley.Create(263);
+        v.F.Seeds["radish"]=40;
+        for(int i=0;i<12;i++)Yes(v.Order("hoe",new(2*(i%6),4*(i/6))));
+        Until(v,()=>!v.Busy);
+        foreach(var b in v.F.Tiles)Yes(v.Order("sow",v.By(b.Id)!.At,"radish"));
+        Until(v,()=>!v.Busy);
+        v.F.Money=300;
+        v.BeginObserving();
+        void Wait(Func<bool> done,string what){
+            for(int i=0;i<60000&&!done();i++)v.Advance(.05);
+            Check(done(),what);
+        }
+        Check(v.StaffTotals==default&&crew.All(k=>Track(v,k) is {Value:0,Earned:0}),"Ohne Personal keine Wertung");
+        Yes(v.Engage("tomke",Contract.Aushilfe));
+        // Saved before the clock moved on. Loading enters nothing that this catalogue already
+        // knew: the entry comes with the next tick and with its notice.
+        v=Reload(v);v.BeginObserving();
+        Check(!Entered(v,"team_1")&&v.Annals.Known==HonourBook.All.Count&&v.StaffTotals.Hires==1,"Laden trägt nur neue Katalogzeilen still nach");
+        v.Advance(.05);v.Observe();
+        int hired=v.F.Day;
+        Check(Entry(v,"team_1")==new Honour("team_1",hired,1)&&Told(v,"Erste Einstellung")==1&&!Entered(v,"schicht_1"),"Erste Einstellung mit Tag und Beleg");
+        int shifts=0,firstShift=0;
+        while(v.StaffTotals.Tasks<10){
+            Check(shifts<5,"Zehn Arbeiten in fünf Schichten");
+            foreach(var t in v.F.Tiles){t.Soil.Moisture=10;t.Weed=shifts%2==0;}
+            Yes(v.BookShift("tomke",v.F.Day,300,240));
+            Wait(()=>v.Employee("tomke")!.OnDuty,"Schichtbeginn");
+            // The chronicle reads the books with the next tick of the clock.
+            v.Advance(.05);v.Observe();
+            if(++shifts==1){
+                firstShift=v.F.Day;
+                Check(Entry(v,"schicht_1")==new Honour("schicht_1",firstShift,1)&&Told(v,"Erste Schicht")==1,"Erste Schicht mit Tag und Beleg");
+                v=Reload(v);v.BeginObserving();
+            }
+            Wait(()=>!v.Employee("tomke")!.OnDuty,"Schichtende");
+            v.Observe();
+            if(v.StaffTotals.Tasks<10)Yes(v.Finish());
+        }
+        int tenth=v.F.Day;
+        Check(v.StaffTotals.Shifts==shifts&&Entry(v,"arbeit_1") is {Proof:10} work&&work.Day==tenth&&Told(v,"Entlastung")==1&&Track(v,"arbeit").Value==v.StaffTotals.Tasks,"Zehn Arbeiten des Personals");
+        var course=v.StartCourse("tomke","care");
+        Yes(course);
+        Check(!Entered(v,"kurs_1"),"Eine gebuchte Fortbildung zählt noch nicht");
+        for(int i=0;i<8&&v.StaffTotals.Courses==0;i++){Yes(v.Finish());v.Observe();}
+        // The course ends with the daily close and is entered under the date of that day.
+        Check(v.StaffTotals.Courses==1&&Entry(v,"kurs_1")==new Honour("kurs_1",v.F.Day-1,1)&&Told(v,"Erste Fortbildung")==1,"Erste Fortbildung mit Tag und Beleg");
+        Check(Track(v,"team") is {Value:1,Earned:1}&&Track(v,"schicht") is {Earned:1} shift&&shift.Value==shifts&&Track(v,"kurs") is {Value:1,Earned:1},"Wertungen lesen das Personalbuch");
+        Consistent(v,"Personal");
+        v=Reload(v);v.BeginObserving();
+        Check(v.Observe()==null&&crew.Sum(k=>Track(v,k).Earned)==4,"Nach dem Laden einmal");
+        Reject(v,"Schichten unter dem Beleg",w=>w.S.Staff!.Shifts=0);
+        Reject(v,"Fortbildungsstufe ohne Fortbildungen",w=>w.S.Chronicle!.Honours.Add(new("kurs_2",w.F.Day,4)));
+        // The highest tiers, against the totals that years with a crew leave in the book.
+        var book=v.S.Staff!;
+        book.Hires=3;book.Shifts=400;book.Tasks=2000;book.Courses=10;
+        Yes(v.Finish());v.Observe();
+        Check(crew.All(k=>Track(v,k) is {Next:null})&&crew.Sum(k=>Track(v,k).Points)==35&&crew.Sum(k=>Track(v,k).Earned)==13,"Alle Stufen des Personals");
+        Consistent(v,"volles Personalbuch");
+        Reload(v);
+        Console.WriteLine($"OK Personal in der Hofchronik · Einstellung an Tag {hired}, erste Schicht an Tag {firstShift}, zehnte Arbeit an Tag {tenth} in {(shifts==1?"der ersten Schicht":$"{shifts} Schichten")}, Fortbildung abgeschlossen · 13 Stufen in 4 Wertungen aus den Summen des Personalbuchs · 2 veränderte Spielstände abgewiesen");
+    }
+
     static void Tampering(){
         var v=Fixture("Schaugarten029.bloomtal");
         while(v.F.Year<3)Yes(v.Finish());
@@ -380,8 +546,12 @@ static class ChronicleTests
         No("Auszeichnung vor Beginn",b=>b.Honours[0]=b.Honours[0] with{Day=b.Since-1});
         No("Reihenfolge der Tage",b=>b.Honours[0]=b.Honours[0] with{Day=v.F.Day});
         No("Stammkunde ohne Kunden",b=>b.Honours.Add(new("stamm_1",v.F.Day,5)));
+        No("Zuchtwertung ohne Zuchtbuch",b=>b.Honours.Add(new("linie_1",v.F.Day,1)));
+        No("Personalwertung ohne Personalbuch",b=>b.Honours.Add(new("schicht_1",v.F.Day,1)));
         No("Beginn vor dem ersten Tag",b=>b.Since=0);
         No("Beginn in der Zukunft",b=>b.Since=v.F.Day+1);
+        No("Katalogstand vor dem ersten Katalog",b=>b.Known=HonourBook.Early-1);
+        No("negativer Katalogstand",b=>b.Known=-1);
         No("Premium über der Ernte",b=>b.Prime=(int)v.F.Collection.Values.Sum()+1);
         No("negative Gläser",b=>b.Jars=-1);
         No("Jahresseite verändert",b=>b.Years[^1]=b.Years[^1] with{Income=b.Years[^1].Income+1});
@@ -417,6 +587,8 @@ static class ChronicleTests
         Years();
         OlderSaves();
         Patrons();
+        Breeding();
+        Staff();
         Tampering();
     }
 }
