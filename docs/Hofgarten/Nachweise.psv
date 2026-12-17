@@ -370,6 +370,8 @@ personalstall31|TalCore/Flock.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERS
 personalstallwoche31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Stallwoche ·|StableWeek
 personalstallregeln31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Stallregeln ·|StableRules
 personalstallspiel31|Tal/FlockWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL STALL ·|StaffChecks
+personalaussaat31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Aussaat ·|Sowing
+personalaussaatspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL AUSSAAT ·|StaffChecks
 bankspiel31|Tal/SeedBankWindow.cs|Tal/StartChecks.cs|Verbundspiel|OK SAATGUTBANK 3D ·|StartChecks
 weg31|TalCore/Wegweiser.psv|TalTests/HallTests.cs|Verbundkern|OK WEGWEISER ·|Run
 anleitung31|Tal/DecisionGuide.cs|Tal/GuidanceChecks.cs|Verbundspiel|OK ANLEITUNGEN 3D ·|GuidanceChecks

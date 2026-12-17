@@ -338,7 +338,7 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 **Warum übernimmt niemand diese Arbeit?** · Die Zeile unter **Aufgaben** nennt den Grund.
 
 - **Kanne belegt** · Gießkanne und Schubkarre gibt es nur einmal. Wer zuerst zugreift, behält sie, bis die Arbeit fertig oder abgebrochen ist. Mit **Meine Aufträge übergeben** gibst du deine eingeplanten Arbeiten samt Gießkanne ab. **Aufträge stoppen** gibt Geräte und Ziele sofort frei.
-- **Stufe fehlt** · Gießen, Bäume gießen, Jäten und Ernten verlangen Stufe 1 im Fach, Kompost und Äpfelpflücken Stufe 2. Die Schubkarre verlangt Stufe 1 in Handel und Transport.
+- **Stufe fehlt** · Gießen, Bäume gießen, Jäten und Ernten verlangen Stufe 1 im Fach, Kompost, Aussaat und Äpfelpflücken Stufe 2. Die Schubkarre verlangt Stufe 1 in Handel und Transport.
 - **Zeit reicht nicht** · Weg und Arbeit müssen vor dem Schichtende fertig werden. Am Schichtende beendet die Person den begonnenen Schritt und bringt getragene Ware noch ins Haus.
 - **Kiste voll** oder **Lager voll** · Die Ernte passt nicht mehr in die Erntekiste oder ins Lager.
 - **Kreuzung reift** oder **Saat reift** · Bestäubte Beete und geschonte Hülsen erntet das Personal nur, wenn du die Arbeit ausdrücklich zuteilst. Die Frischernte verwirft die Kreuzung. Auch Wasserrücklage und Kompostvorgabe deiner Morgenrunde gelten für das Personal.
@@ -356,7 +356,15 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 - **Brutei** · Solange eine Brut möglich ist, lässt das Personal das jüngste befruchtete Ei im Nest. Ob daraus ein Küken wird, entscheidest du mit **Ei ausbrüten**.
 - **Lohnt sich das?** · Eine ganze Schicht für einen kleinen Stall kostet mehr, als die Eier einbringen. Der Lohnanteil der Stallarbeit landet in der [Betriebsrechnung](#was-verdient-der-hof) bei Eiern und Stall, die übrige Zeit als **Lohn ohne Zuordnung**. Plane die Stallrunde deshalb in eine Schicht, in der auch Garten und Ernte Arbeit bieten.
 
-**Was Angestellte noch nicht tun** · Sie säen nicht, kümmern sich nicht um den Fischteich und übernehmen weder Verkauf noch Lieferfahrten. Für Verkaufswege buchst du weiter Mira.
+### Aussaat übergeben
+
+**In Entwicklung auf main.** Was auf welches Beet kommt, entscheidest du. Plane die Aussaat wie gewohnt mit Saat und Pflanzabstand. Unter **Personal → Aufgaben** steht dann jedes geplante Beet mit Beginn, Ende und Lohnanteil für alle im Dienst, und ein Klick übergibt dieses eine Beet. **Meine Aufträge übergeben** unter **Team** gibt die geplante Aussaat zusammen mit deinen übrigen Aufträgen ab. Säen verlangt Gartenpflege Stufe 2.
+
+- **Saat bleibt vorgemerkt** · Kultur, Abstand und Saatposten wechseln unverändert, auch eine eigene Linie aus der Saatgutbank. Bis gesät ist, bleibt die Saat reserviert, und kein anderer Auftrag greift darauf zu. Verbraucht wird sie genau einmal beim Säen.
+- **Was bei dir bleibt** · Ein Beet, an dem du noch einen weiteren Auftrag geplant hast, etwa Kompost, bleibt mit allen Aufträgen bei dir, ebenso eine Aussaat, die du schon begonnen hast.
+- **Liegen geblieben** · Stoppst du die Aufträge, endet die Schicht vorher oder geht die Person, ist die übergebene Aussaat verworfen und die Saat wieder frei. Die Hofpost nennt das Beet, dann planst du es neu.
+
+**Was Angestellte noch nicht tun** · Von selbst säen sie nicht, um den Fischteich kümmern sie sich nicht, und Verkauf und Lieferfahrten übernehmen sie nicht. Für Verkaufswege buchst du weiter Mira.
 
 ## Ernte lagern und kühlen
 
