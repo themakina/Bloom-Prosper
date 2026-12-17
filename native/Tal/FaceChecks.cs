@@ -492,12 +492,29 @@ public partial class Main
         harvest=Ui.GardenBrief("Ernten");
         Must(harvest is {Block:"Das Lager ist voll.",Way:not null,Effect:null},"Volles Lager · "+harvest);
 
+        // Bauen, Land und Handel: Grundpreise und angrenzende Grundstücke, ohne Geld Sperre und Ausweg.
+        decimal cash=V.F.Money;V.F.Money=500;
+        var offers=V.S.Land.Where(q=>q.Owner==-1&&V.Adjacent(q)).ToList();
+        decimal cheapest=offers.Min(q=>q.Price);
+        var land=Ui.GardenBrief("Land");
+        Must(land is {For:{} plots,Cost:{} plotPrice,Block:null}&&plots.Contains($"{offers.Count} angrenzend zu kaufen")&&plotPrice.StartsWith(Euro.Show(cheapest)),
+            "Grundstücke · "+land);
+        var build=Ui.GardenBrief("Bauen");
+        Must(build is {Cost:{} planPrice,Effect:{} place}&&planPrice.Contains("je Plan")&&planPrice.Contains(Euro.Show(500m))&&place.Contains("„Platzieren“"),
+            "Baupläne · "+build);
+        V.F.Money=0;
+        land=Ui.GardenBrief("Land");build=Ui.GardenBrief("Bauen");
+        Must(land is {Block:{} poor,Way:{} earn}&&poor.Contains("fehlen "+Euro.Show(cheapest))&&earn.Contains("verkaufen"),"Grundstück ohne Geld · "+land);
+        Must(build is {Block:{} noPlan,Way:not null}&&noPlan.StartsWith("Für den günstigsten Plan fehlen"),"Bauen ohne Geld · "+build);
+        V.F.Money=cash;
+        Must(Ui.GardenBrief("Handel") is {Cost:{} till,Needs:null,Way:null}&&till.Contains(Euro.Show(cash)),"Handel ohne Abholung · "+Ui.GardenBrief("Handel"));
+
         // Der Hinweis am Werkzeug der Leiste zeigt diese Angaben, auch mit der Tastatur.
         KeyPress(Key.F6);yield return 0;
         Ui.FocusOn("Ernten");yield return 0;yield return 0;
         Must(Ui.HasCursor&&Ui.ShownBrief=="Ernten","Angaben im Hinweis am Werkzeug · "+Ui.ShownBrief);
         Ui.ClearCursor();yield return 0;
-        GD.Print($"OK WERKZEUGANGABEN · Saat für 1 von 3 Beeten mit Preis der Fehlmenge · Gießen {Measures.Show(need,Unit.Litre)} mit Teilgabe und Sperre · Kompost für 1 von 3 · Unkraut · Ernte {units} Stück, Platz für 1 von 2 Beeten, volles Lager · im Hinweis am Werkzeug");
+        GD.Print($"OK WERKZEUGANGABEN · Saat für 1 von 3 Beeten mit Preis der Fehlmenge · Gießen {Measures.Show(need,Unit.Litre)} mit Teilgabe und Sperre · Kompost für 1 von 3 · Unkraut · Ernte {units} Stück, Platz für 1 von 2 Beeten, volles Lager · Land ab {Euro.Show(cheapest)} für {offers.Count} Grundstücke, Bauen und Land ohne Geld gesperrt mit Ausweg · im Hinweis am Werkzeug");
     }
     // Prüfformat aus --tal-format=BREITExHÖHE, etwa 1280x720.
     static Vector2I? RequestedFormat(){

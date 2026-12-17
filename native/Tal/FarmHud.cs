@@ -177,7 +177,8 @@ public partial class Hud
     }
     internal ActionBrief? GardenBrief(string id)=>id switch{
         "Beete"=>BedBrief(),"Saatgut"=>SowBrief(),"Gießen"=>WaterBrief(),
-        "Jäten"=>WeedBrief(),"Düngen"=>FeedBrief(),"Ernten"=>HarvestBrief(),_=>null
+        "Jäten"=>WeedBrief(),"Düngen"=>FeedBrief(),"Ernten"=>HarvestBrief(),
+        "Bauen"=>BuildBrief(),"Land"=>LandBrief(),"Handel"=>TradeBrief(),_=>null
     };
     static string Many(int n,string one,string many)=>n==1?"1 "+one:n+" "+many;
     // Grundzeit eines Arbeitsgangs wie in der Hilfe: ohne Wege und ohne Werkzeugbonus.
@@ -304,5 +305,67 @@ public partial class Hud
             Effect:ripe==0||fits==0?null:fits<ripe?$"Teilgabe · Platz für {fits} von {ripe} Beeten.":"Die Ernte räumt das Beet und kommt ins Lager.",
             Needs:(room==0?"Lager voll":$"Lager {Many(room,"Platz","Plätze")} frei")+$" · Korb {limit} Stück je Beet",
             Block:block,Way:way);
+    }
+    // Ohne Geld nennt der Weg nur, was der Spielstand erlaubt: Verkauf und, falls
+    // die Kreditregeln es zulassen, die Hofkasse.
+    string Funding=>V.Bank.Rules.Risk==CreditRisk.Off?"Im „Handel“ Ware verkaufen.":
+        "Im „Handel“ Ware verkaufen oder unter „Hofbuch“ → „Hofkasse“ einen Kredit prüfen.";
+    // Baupläne wie in der Bauliste: Grundpreis je Plan, gebucht erst mit „Platzieren“.
+    ActionBrief BuildBrief(){
+        int built=0,yards=0,plans=0,funded=0;decimal low=0,high=0;
+        foreach(var b in S.Sites){
+            if(b.Owner!=0)continue;
+            if(b.Kind=="yard")yards++;
+            else if(Array.IndexOf(Spec.Buildable,b.Kind)>=0)built++;
+        }
+        foreach(var kind in Spec.Buildable){
+            if(!Spec.All.TryGetValue(kind,out var spec)||spec.Price<=0)continue;
+            plans++;if(spec.Price<=F.Money)funded++;
+            if(plans==1||spec.Price<low)low=spec.Price;
+            if(spec.Price>high)high=spec.Price;
+        }
+        return new(
+            For:$"Eigener Hof · {Many(built,"Bauwerk","Bauwerke")}"+(yards>0?$", {Many(yards,"Baustelle","Baustellen")} offen":""),
+            Cost:plans==0?null:$"Grundpreis {Euro.Show(low)} bis {Euro.Show(high)} je Plan · Kasse {Euro.Show(F.Money)}",
+            Effect:"Plan wählen, Lage und Preis in der Vorschau prüfen. Erst „Platzieren“ bucht.",
+            Needs:plans==0?"Eigene, freie Fläche":$"Eigene, freie Fläche · {funded} von {plans} Plänen bezahlbar",
+            Block:plans>0&&funded==0?$"Für den günstigsten Plan fehlen {Euro.Show(low-F.Money)}.":null,
+            Way:plans>0&&funded==0?Funding:null);
+    }
+    // Grundstücke wie im Fenster „Grundstück“: nur angrenzende Flächen stehen zum Kauf.
+    ActionBrief LandBrief(){
+        int own=0,offers=0,funded=0;decimal low=0,high=0;
+        foreach(var q in S.Land){
+            if(q.Owner==0){own++;continue;}
+            if(q.Owner!=-1||!V.Adjacent(q))continue;
+            offers++;if(q.Price<=F.Money)funded++;
+            if(offers==1||q.Price<low)low=q.Price;
+            if(q.Price>high)high=q.Price;
+        }
+        string where=$"Tal · {Many(own,"Grundstück","Grundstücke")} deins, {offers} angrenzend zu kaufen";
+        if(offers==0)return new(For:where,Effect:"Zeigt Grenzen und Eigentum im Tal.",
+            Block:"Alle verfügbaren Flächen gehören schon zu deinem Hof.");
+        return new(
+            For:where,
+            Cost:(low==high?Euro.Show(low):$"{Euro.Show(low)} bis {Euro.Show(high)}")+$" je 576 m² · Kasse {Euro.Show(F.Money)}",
+            Effect:"Erweitert den Hof um 576 m². Erst „Grundstück kaufen“ bucht.",
+            Needs:$"Gemeinsame Kante mit deinem Hof · {funded} von {offers} bezahlbar",
+            Block:funded==0?$"Für das günstigste Grundstück fehlen {Euro.Show(low-F.Money)}.":null,
+            Way:funded==0?Funding:null);
+    }
+    // Bezahlte Ware am Fachmarkt wartet auf die Abholung, wie im Lernweg.
+    ActionBrief TradeBrief(){
+        int waiting=0;string? carrier=null;
+        if(V.PendingPurchase is {FromShop:true} order){
+            waiting=order.Total()-order.Delivered;
+            if(order.Carrier>=0)carrier=S.People[order.Carrier].Name;
+        }
+        return new(
+            For:"Fachmarkt, Verkauf und Abholung",
+            Cost:$"Kasse {Euro.Show(F.Money)}",
+            Effect:"Erst „Direkt bestellen“ oder ein Verkauf bucht.",
+            Needs:waiting<=0?null:carrier!=null?$"{carrier} holt den Einkauf · {Many(waiting,"Stück","Stück")}":
+                $"Abholung · {Many(waiting,"Stück wartet","Stück warten")} bezahlt am Fachmarkt",
+            Way:waiting>0&&carrier==null?"„Handel“ → „Abholung“ starten. Erst am Haus ist die Ware nutzbar.":null);
     }
 }
