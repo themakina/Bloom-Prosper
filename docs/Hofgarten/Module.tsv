@@ -417,6 +417,7 @@ native/TalCore/Recycling.cs	Kern	BP-041	19	–
 native/TalCore/Regalplan.psv	Kern	BP-065 BP-062	0	–
 native/TalCore/RepeatedRoutes.cs	Kern	BP-024 BP-042	13	–
 native/TalCore/Requests.cs	Kern	BP-067 BP-088	8	–
+native/TalCore/ResourceRegister.cs	Kern	BP-115 BP-037	10	–
 native/TalCore/Rest.cs	Kern	BP-004 BP-056	17	–
 native/TalCore/Roster.cs	Kern	BP-025 BP-024 BP-057 BP-064	25	–
 native/TalCore/SalesRoutes.cs	Kern	BP-065 BP-066	17	–
@@ -459,7 +460,7 @@ native/TalTests/CauseTests.cs	Kerntest	BP-091	3	–
 native/TalTests/ChainTests.cs	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	26	–
 native/TalTests/ChronicleTests.cs	Kerntest	BP-090 BP-094 BP-111	34	–
 native/TalTests/ClockTests.cs	Kerntest	BP-004	16	–
-native/TalTests/ContentTests.cs	Kerntest	BP-114	13	–
+native/TalTests/ContentTests.cs	Kerntest	BP-114	16	–
 native/TalTests/ContinuityTests.cs	Kerntest	BP-111	3	–
 native/TalTests/ContourTests.cs	Kerntest	BP-030	2	–
 native/TalTests/CoolingTrials.cs	Kerntest	BP-068	2	–

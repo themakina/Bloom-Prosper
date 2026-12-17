@@ -2484,6 +2484,16 @@ neu	–	–	native/TalCore/Reconciliation.cs	Tal.Reconciliation.Check(Valley,Int
 neu	–	–	native/TalCore/Reconciliation.cs	Tal.Reconciliation.Execute(Valley,Intention,OptionNote)	64	–	BP-083 BP-085 BP-058	Fachvergleich offen
 geändert	native/TalCore/Recycling.cs	Tal.Valley.Vegetable(string)	native/TalCore/Recycling.cs	Tal.Valley.Vegetable(string)	24	–	BP-041	Fachvergleich offen
 geändert	native/TalCore/Recycling.cs	Tal.Valley.InstallBin()	native/TalCore/Recycling.cs	Tal.Valley.InstallBin()	25	–	BP-041	Fachvergleich offen
+neu	–	–	native/TalCore/ResourceRegister.cs	Tal.ResourceEntry.ctor(string,string,string,int,string [  ],string [  ],string [  ])	8	–	BP-115 BP-037	Fachvergleich offen
+neu	–	–	native/TalCore/ResourceRegister.cs	Tal.ResourceEntry.State	10	–	BP-115 BP-037	Fachvergleich offen
+neu	–	–	native/TalCore/ResourceRegister.cs	Tal.ResourceQuota.ctor(string,string,int,int,int)	12	–	BP-115 BP-037	Fachvergleich offen
+neu	–	–	native/TalCore/ResourceRegister.cs	Tal.ResourceRegister.Reached(ContentCard,int)	20	–	BP-115 BP-037	Fachvergleich offen
+neu	–	–	native/TalCore/ResourceRegister.cs	Tal.ResourceRegister.Producer(ContentCard)	31	–	BP-115 BP-037	Fachvergleich offen
+neu	–	–	native/TalCore/ResourceRegister.cs	Tal.ResourceRegister.Entries(BloomContent,Catalog)	37	–	BP-115 BP-037	Fachvergleich offen
+neu	–	–	native/TalCore/ResourceRegister.cs	Tal.ResourceRegister.Quota(IEnumerable < ResourceEntry >,BloomContent)	63	–	BP-115 BP-037	Fachvergleich offen
+neu	–	–	native/TalCore/ResourceRegister.cs	Tal.ResourceRegister.SharedGenera(PlantAtlas)	69	–	BP-115 BP-037	Fachvergleich offen
+neu	–	–	native/TalCore/ResourceRegister.cs	Tal.ResourceRegister.Validate(ResourceEntry [  ],BloomContent,Catalog,PlantAtlas)	76	–	BP-115 BP-037	Fachvergleich offen
+neu	–	–	native/TalCore/ResourceRegister.cs	Tal.ResourceRegister.Validate(ResourceEntry [  ],BloomContent,Catalog,PlantAtlas).Check(bool,string)	77	–	BP-115 BP-037	Fachvergleich offen
 geändert	native/TalCore/Rest.cs	Tal.Valley.Snack()	native/TalCore/Rest.cs	Tal.Valley.Snack()	55	–	BP-004 BP-056	Fachvergleich offen
 neu	–	–	native/TalCore/Rest.cs	Tal.Valley.RawSnack(string)	52	–	BP-004 BP-056	Fachvergleich offen
 geändert	native/TalCore/Rest.cs	Tal.Valley.Refresh(string)	native/TalCore/Rest.cs	Tal.Valley.Refresh(string)	56	–	BP-004 BP-056	Fachvergleich offen
@@ -3078,7 +3088,10 @@ neu	–	–	native/TalTests/ClockTests.cs	ClockTests.FirstSaleAt(int).Act(Result
 neu	–	–	native/TalTests/ClockTests.cs	ClockTests.DayLength()	135	–	BP-004	Fachvergleich offen
 neu	–	–	native/TalTests/ClockTests.cs	ClockTests.DayLength().At(double)	147	–	BP-004	Fachvergleich offen
 neu	–	–	native/TalTests/ClockTests.cs	ClockTests.DayLength().Span(double)	148	–	BP-004	Fachvergleich offen
-geändert	native/TalTests/ContentTests.cs	ContentTests.Run()	native/TalTests/ContentTests.cs	ContentTests.Run()	52	–	BP-114	Fachvergleich offen
+geändert	native/TalTests/ContentTests.cs	ContentTests.Run()	native/TalTests/ContentTests.cs	ContentTests.Run()	83	–	BP-114	Fachvergleich offen
+neu	–	–	native/TalTests/ContentTests.cs	ContentTests.Register(BloomContent)	54	–	BP-114	Fachvergleich offen
+neu	–	–	native/TalTests/ContentTests.cs	ContentTests.Register(BloomContent).Ware(string)	63	–	BP-114	Fachvergleich offen
+neu	–	–	native/TalTests/ContentTests.cs	ContentTests.Register(BloomContent).Rejects(Catalog,string)	72	–	BP-114	Fachvergleich offen
 neu	–	–	native/TalTests/DealTests.cs	DealTests.Check(bool,string)	7	–	BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/DealTests.cs	DealTests.Good(Result)	8	–	BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/DealTests.cs	DealTests.Reload(Valley)	9	–	BP-066	Fachvergleich offen

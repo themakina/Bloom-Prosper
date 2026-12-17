@@ -688,12 +688,20 @@
       "supplement": [
         "Tageslaenge-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "5ce450772929136a12f0ab88c607c10678d9b5f1cb273757d7745a733c200b5f",
+      "results": "e9edb759e2ce2b0a75f851105f5f677ae58adc9103a7c4aa7c98681f7dbbe67a",
+      "supplement": [
+        "Obstbaeume-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "5ce450772929136a12f0ab88c607c10678d9b5f1cb273757d7745a733c200b5f",
-  "results": "e9edb759e2ce2b0a75f851105f5f677ae58adc9103a7c4aa7c98681f7dbbe67a",
+  "code": "55a71fe64ed949a3115ace5724c9380ee5bd0d5143b7673b2463c4ffa47b93fb",
+  "results": "6a32239fc82988683b0fb1f29f25de5bc79c7736c880fb748416e51ccbf4d7b9",
   "supplement": [
-    "Obstbaeume-Linux.txt"
+    "Ressourcenregister-Linux.txt"
   ]
 }
