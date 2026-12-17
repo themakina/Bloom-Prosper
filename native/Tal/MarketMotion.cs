@@ -62,13 +62,15 @@ internal partial class CentreView
             .OrderBy(x=>x.Pos.DistanceSquaredTo(aim)).Take(prices.Count)){
             var label=prices[n++];
             label.Position=p;
-            float h=Math.Min(.089f,1.63f/Math.Max(1,item.Name.Length));
+            // A reduced article carries the reduction next to its name, so the price line keeps its width.
+            string name=v.Off(item.Key)>0&&v.InSeason(item.Key)?item.Name+"  "+v.OfferTag(item.Key):item.Name;
+            float h=Math.Min(.089f,1.63f/Math.Max(1,name.Length));
             label.Billboard=BaseMaterial3D.BillboardModeEnum.Disabled;
             label.Rotation=new Vector3(-.092f,0,0);
             label.PixelSize=h/60;
             int stock=v.OnDisplay(item.Key);
             string cost=Euro.Show(v.ShelfPrice(item.Key,1));
-            label.Text=item.Name+"\n"+(stock>0?cost+$"  ·  {stock} Stk.":v.InSeason(item.Key)?cost+"  ·  leer":"Außerhalb der Saison");
+            label.Text=name+"\n"+(stock>0?cost+$"  ·  {stock} Stk.":v.InSeason(item.Key)?cost+"  ·  leer":"Außerhalb der Saison");
             label.Modulate=stock>0?new Color("fffbec"):new Color("ffcc74");
             label.Visible=true;
         }

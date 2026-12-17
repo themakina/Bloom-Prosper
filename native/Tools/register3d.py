@@ -111,6 +111,13 @@ def rows(text):
 LOG.update(Lieferkern='Lieferkette-Linux',Lieferspiel='Lieferkette-Linux')
 PROBE_TYPES.update(Lieferkern='Kern',Lieferspiel='Spiel')
 EVIDENCE.update(Lieferkern='Lieferkette im vollständigen Linux-Kernlauf',Lieferspiel='Vollständiger Linux-Client ohne Bildausgabe')
+LOG.update(Angebotkern='Lieferanten-Linux',Angebotspiel='Lieferanten-Linux')
+PROBE_TYPES.update(Angebotkern='Kern',Angebotspiel='Spiel')
+EVIDENCE.update(Angebotkern='Angebotstage im vollständigen Linux-Kernlauf',Angebotspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# Pre-orders share the run of the offer days: both change what the garden centre books and shows.
+LOG.update(Vorbestellkern='Lieferanten-Linux',Vorbestellspiel='Lieferanten-Linux')
+PROBE_TYPES.update(Vorbestellkern='Kern',Vorbestellspiel='Spiel')
+EVIDENCE.update(Vorbestellkern='Vorbestellung im vollständigen Linux-Kernlauf',Vorbestellspiel='Vollständiger Linux-Client ohne Bildausgabe')
 LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
 PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel')
 EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
