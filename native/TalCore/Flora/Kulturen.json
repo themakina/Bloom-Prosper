@@ -917,6 +917,56 @@
         "keep": 60,
         "buyer": "cafe"
       }
+    },
+    {
+      "ref": "FL-156",
+      "key": "quince",
+      "use": "Obst",
+      "climate": "mild",
+      "shade": false,
+      "height": 450,
+      "root": 3,
+      "guidance": "Im Baumenü pflanzen. Selbstfruchtbar, trägt spät im Herbst. Vier Meter Abstand halten."
+    },
+    {
+      "ref": "FL-148",
+      "key": "plum",
+      "use": "Obst",
+      "climate": "kühl",
+      "shade": false,
+      "height": 500,
+      "root": 3,
+      "guidance": "Im Baumenü pflanzen. Selbstfruchtbar, ein zweiter Zwetschgenbaum in acht Metern hebt den Ertrag."
+    },
+    {
+      "ref": "FL-005",
+      "key": "apricot",
+      "use": "Obst",
+      "climate": "warm",
+      "shade": false,
+      "height": 400,
+      "root": 3,
+      "guidance": "Im Baumenü pflanzen. Blüht früh und leidet unter Spätfrost. Sonnigen, geschützten Platz wählen."
+    },
+    {
+      "ref": "FL-147",
+      "key": "peach",
+      "use": "Obst",
+      "climate": "warm",
+      "shade": false,
+      "height": 350,
+      "root": 3,
+      "guidance": "Im Baumenü pflanzen. Selbstfruchtbar, Früchte kurz haltbar. Sonnigen Platz wählen."
+    },
+    {
+      "ref": "FL-232",
+      "key": "pomegranate",
+      "use": "Obst",
+      "climate": "warm",
+      "shade": false,
+      "height": 300,
+      "root": 3,
+      "guidance": "Im Baumenü pflanzen. Wärmeliebend und frostempfindlich, trägt erst im Herbst. Geschützten, sonnigen Platz wählen."
     }
   ]
 }

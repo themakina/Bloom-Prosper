@@ -221,7 +221,7 @@ internal static class HabitatTests
         }
         PlantMechanics tall=PlantMechanics.Of("sunflower"),flat=PlantMechanics.Of("lettuce"),blade=PlantMechanics.Of("chive");
         Check(tall.Habit==GrowthHabit.Stalk&&flat.Habit==GrowthHabit.Rosette&&blade.Habit==GrowthHabit.Tuft
-            &&PlantMechanics.Known.Count(k=>PlantMechanics.Of(k).Habit==GrowthHabit.Tree)==1&&PlantMechanics.Of("apple").Habit==GrowthHabit.Tree
+            &&PlantMechanics.Known.Where(k=>PlantMechanics.Of(k).Habit==GrowthHabit.Tree).Order().SequenceEqual(Valley.TreeFruits.Select(t=>t.Key).Order())&&PlantMechanics.Of("apple").Habit==GrowthHabit.Tree
             &&tall.Period>2*flat.Period&&blade.Settle>3*flat.Settle&&blade.Give>tall.Give&&tall.Give>3*flat.Give
             &&PlantMechanics.Of("carrot").Leaf>PlantMechanics.Of("kale").Leaf,"Artunterschiede");
 

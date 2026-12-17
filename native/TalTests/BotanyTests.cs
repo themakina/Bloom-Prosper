@@ -35,10 +35,13 @@ static class BotanyTests
         field.S.Options.Reserve=true;
         Check(field.Moisture(bed)==24,"Räumlicher Hof bucht Wassermengen nur einmal");
         var a=Valley.Atlas;
-        string digest=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Concat(a.Names.Values.Select(e=>e.Name+"\n")))));
+        // Die 231 Namen des Pflanzenauftrags bleiben unverändert und in ihrer Reihenfolge. Spätere Namen (ab FL-232) hängen
+        // nur an, tragen eine Art und einen eigenen Beleg statt des Auftrags.
+        string digest=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Concat(a.Names.Values.Take(231).Select(e=>e.Name+"\n")))));
         Check(digest.ToLowerInvariant()=="99a29eed5cdd0435b28a911960704586cb93b2e14eda61cb9534ade7d3263f8a","Namen aus dem Auftrag");
         var all=a.Names.Values;
-        Check(all.Count(x=>x.Taxon.Group=="Pflanze")==222&&all.Count(x=>x.Taxon.Group=="Pilz")==8&&all.Single(x=>x.Taxon.Group=="Flechte").Name=="Isländisch Moos","Gruppen");
+        Check(all.Skip(231).Select(x=>x.Name).SequenceEqual(["Granatapfel"])&&all.Skip(231).All(x=>x.Taxon.Species!=""&&x.Evidence!="auftrag"),"Spätere Namen");
+        Check(all.Count(x=>x.Taxon.Group=="Pflanze")==223&&all.Count(x=>x.Taxon.Group=="Pilz")==8&&all.Single(x=>x.Taxon.Group=="Flechte").Name=="Isländisch Moos","Gruppen");
         Taxon Find(string name)=>all.Single(x=>x.Name==name).Taxon;
         Check(Find("Mangold")==Find("Rote Bete")&&Find("Grünkohl")==Find("Kohlrabi")&&Find("Kürbis")==Find("Zucchini"),"Kulturform");
         Check(Find("Minze").Species==""&&Find("Wasserminze")!=Find("Pfefferminze")&&Find("Nussbaum").Genus==Find("Walnuss").Genus,"Gattung");

@@ -378,7 +378,7 @@ public sealed partial class Valley
         if(b.Kind=="shed"&&F.Free(false)<40*b.Modules)return No($"Im Haus müssen {40*b.Modules} Plätze frei sein.");
         if(b.Grows&&F.Find(id)!.Crop!="")return No("Ernte zuerst die Pflanzen.");
         if(b.Kind=="pump"&&S.Water.Reserve>0)return No("Verbrauche das Wasser oder leere die Tonne an der Station.");
-        if(b.Kind=="apple"&&Fruit(b.Id)!.Fruit!=0)return No("Erst die Äpfel abpflücken.");
+        if(b.Kind=="apple"&&Fruit(b.Id)!.Fruit!=0)return No($"Erst die {FruitOf(b.Cultivar).Plural} abpflücken.");
         return Yes(b.Spec.Name);
     }
     public Result Dismantle(int id){
