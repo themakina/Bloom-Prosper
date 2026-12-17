@@ -10,6 +10,7 @@
 - [Was die Migration im Spiel verändert](#was-die-migration-im-spiel-verändert)
 - [Neue Engine-Möglichkeiten](#neue-engine-möglichkeiten)
 - [Grafik auf Zielbild-Niveau](#grafik-auf-zielbild-niveau)
+- [Technische Infrastruktur und Abhängigkeiten](#technische-infrastruktur-und-abhängigkeiten)
 - [Arbeitspakete](#arbeitspakete)
 - [Grenzen der Cloud-Umgebung](#grenzen-der-cloud-umgebung)
 - [Wiedereinstieg](#wiedereinstieg)
@@ -126,6 +127,38 @@ Das volle Zielbild ist nur im Forward+-Profil Ultra+ erreichbar, weil Kontaktsch
 
 Reihenfolge: G1 und G2 zuerst, weil sie das Bild am stärksten prägen. Danach G3 und G5, dann G4, G6 und G7. Jedes Paket bekommt einen eigenen Prüflauf und landet einzeln über die Merge-Reihe.
 
+## Technische Infrastruktur und Abhängigkeiten
+
+Am 17. Dezember 2026 hat die Projektleitung den Auftrag auf die gesamte technische Infrastruktur erweitert. Dazu gehören Sprachen, Bibliotheken, Werkzeuge, Laufzeiten, Build- und Prüfwege, Browser-Vorschau, lokale KI und Asset-Formate. Ziel ist jeweils die neueste stabile Version, eine LTS-Version nur dann, wenn sie für das Projekt nachweislich besser passt. Beta-, Alpha- und Nightly-Versionen sind ausgeschlossen.
+
+Die Tabelle ist die erste Fassung des Abhängigkeitsregisters. Im Paket M11 wird daraus eine maschinenlesbare Registerquelle unter docs/Hofgarten, die ein Werkzeug gegen die offiziellen Quellen prüft. „Zu ermitteln“ heißt: Die Quelle war aus der Cloud nicht erreichbar oder ist noch nicht geprüft.
+
+| Komponente | Einsatz im Projekt | Bisher | Neueste stabile Version (Quelle, 17.12.) | Ziel und offene Frage | Status |
+|---|---|---|---|---|---|
+| Godot .NET und Exportvorlagen | Spiel native/Tal | 4.5.1 | 4.8 (Tags godotengine/godot) | 4.8 | offen (M1) |
+| Godot.NET.Sdk | native/Tal | 4.5.1 | 4.8.0 (NuGet) | 4.8.0 | offen (M1) |
+| .NET SDK und Laufzeit | alle C#-Projekte, Windows-Paket | 8.0 (Cloud 8.0.134) | 11.0.1 (STS) und 10.0.16 (LTS), laut NuGet-Referenzpaketen | Vorschlag 10 LTS, weil Godot 4.8 darauf aufsetzt; 11 nur nach Probe mit Godot 4.8 | zu entscheiden (M1) |
+| C# und Roslyn | alle C#-Projekte | C# 12 | C# 14 mit dem .NET-10-SDK | 14 | offen (M1) |
+| MSBuild und NuGet | Bau | mit dem SDK | mit dem SDK | NuGetAudit ist heute in native/Directory.Build.props und vorschau/app/Live.csproj ausgeschaltet: wieder einschalten, Lockdateien `packages.lock.json` | offen (M11) |
+| WebAssembly | Browser-Vorschau vorschau/app | net8.0 | Paket 11.0.1 | mit dem gewählten .NET | offen (M12) |
+| Three.js | Browser-Vorschau und Prüfseiten | verstreute Stände r102 bis r109 | 0.187.0 (npm) | erst klären, ob aktiv oder historisch | zu klären (M12) |
+| Node.js und npm | build.mjs, tests/*.mjs | Cloud v22.23.5; keine package.json und keine Lockdatei im Repository | LTS 26.15.1 „Lithium“ (nodejs.org) | LTS mit package.json und Lockdatei | offen (M12) |
+| Playwright | Browserprüfungen | in der Cloud vorinstalliert, im Repository nicht gebunden | 1.66.0 (npm) | Version festlegen | offen (M12) |
+| @napi-rs/canvas | Bildprüfungen in tests | nicht gebunden | 1.2.1 (npm) | Version festlegen | offen (M12) |
+| WebKitGTK | tests/webkitgtk/run.py | Systempaket | zu ermitteln | Mindestversion dokumentieren | offen (M12) |
+| Python und pip | Register- und Prüfwerkzeuge native/Tools/*.py | Cloud 3.13.18, keine Anforderungsdatei | zu ermitteln | Mindestversion festlegen, Anforderungsdatei mit Hashes, falls Pakete nötig | offen (M11) |
+| Blender und Python-API | native/Tools/Blender/pflanzen.py | zu ermitteln | zu ermitteln | Version festlegen | offen (M11) |
+| PowerShell | Build-Windows.ps1, Windows-Test.ps1, Spieltest.ps1, Windows-Workflow | 7.x | 7.7.1 (Tags PowerShell/PowerShell) | LTS-Linie gegen neueste prüfen | offen (M11) |
+| Visual Studio | nur zum Bearbeiten unter Windows | 2022 | 2026, nötig für .NET 10 laut Godot | Hinweis in BUILD_WINDOWS | offen (M1) |
+| Git und Git LFS | Repository mit SHA-256-Objekten | Cloud Git 2.43.0; LFS ungenutzt (0 Dateien) | Git LFS 3.8.1 | LFS nur bei Bedarf; Git-Mindestversion für SHA-256 dokumentieren | offen (M11) |
+| GitHub Actions | .github/workflows/windows-paket.yml | actions/setup-dotnet@v4, Godot per Download ohne Prüfsummenvergleich | zu ermitteln | Aktionen auf Commit festlegen, Downloads gegen die SHA512-Summen der Godot-Releases prüfen | offen (M11) |
+| llama.cpp und GGUF-Modelle | lokale KI (Startskript, MindLiveChecks.cs) | zu ermitteln | zu ermitteln | Version und Modellprüfsummen festlegen | offen (M11) |
+| Vulkan, Direct3D 12, OpenGL | Renderer | Compatibility (OpenGL), Forward+ über Vulkan | Direct3D 12 ist seit 4.6 Standard für neue Windows-Projekte | Treiberwahl je Profil bewerten | offen (M6) |
+| glTF und Texturformate | 7 Modelle und Texturen in native/Tal | Import 4.5.1 | Import 4.8 | Neuimport in M2 | offen (M2) |
+| Windows-Laufzeit | .NET-Laufzeit im Paket | .NET 8 | mit dem gewählten .NET | Paketprüfung `check_package.py` | offen (M1) |
+
+Sicherheit: NuGetAudit wieder einschalten, `dotnet list package --vulnerable --include-transitive` in den Prüflauf aufnehmen, `npm audit` sobald eine Lockdatei existiert, Downloads in Workflow und Skripten nur mit Prüfsumme. Auf dem lokalen Rechner wird nichts ohne seine Zustimmung installiert.
+
 ## Arbeitspakete
 
 Jedes Paket bekommt eigene Commits, einen eigenen Prüflauf nach [TESTING](../../TESTING.md#prüflauf-nach-einer-änderung-am-spiel) und landet über die Merge-Reihe. Die Spielregeln bleiben unverändert.
@@ -140,7 +173,9 @@ Jedes Paket bekommt eigene Commits, einen eigenen Prüflauf nach [TESTING](../..
 8. **M7 Figuren, Tiere, Physik, Oberfläche.** IK, Decals, Trail3D, Control-Animationen, Jolt-Vergleich. Hängt an M3.
 9. **M8 Leistung.** gleiche Szenarien wie M0 mit .NET 10, Allokationen in häufigen Pfaden. Hängt an M1.
 10. **M9 Register und Seiten.** Teilfunktionen unter BP-118 und BP-113, aktive Seiten auf 4.8. Begleitet jedes Paket.
-11. **M10 Windows und Abnahme.** Windows-Workflow mit Spieltest, danach die persönliche Abnahme. Ein neues Release nur auf ausdrücklichen Wunsch der Projektleitung.
+11. **M11 Werkzeuge, Sicherheit und Abhängigkeitsregister.** Registerquelle für Abhängigkeiten mit Prüfwerkzeug, NuGetAudit, Lockdateien, Prüfsummen, festgelegte Versionen für Python, Blender, PowerShell, Git, llama.cpp und GitHub Actions. Hängt an M1.
+12. **M12 Browser-Vorschau und Browserprüfungen.** WebAssembly, Node.js, Playwright, Three.js, @napi-rs/canvas und WebKitGTK festlegen und prüfen; zuerst klären, was davon aktiv ist. Hängt an M1.
+13. **M10 Windows und Abnahme.** Windows-Workflow mit Spieltest, danach die persönliche Abnahme. Ein neues Release nur auf ausdrücklichen Wunsch der Projektleitung.
 
 ## Grenzen der Cloud-Umgebung
 
