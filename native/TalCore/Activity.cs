@@ -171,7 +171,8 @@ public sealed partial class Valley
                         key=bed.Crop;
                         break;
                     case "sow":
-                        if(!Valley.Content.Crop(key)||bed.Crop!="")return No("Wähle ein freies Beet.");
+                        if(!Valley.Content.Crop(key))return No("Wähle zuerst eine Saat.");
+                        if(bed.Crop!="")return No($"Hier wächst schon {bed.Definition.Name}. Wähle ein freies Beet.");
                         if(!Planting.Valid(density))return No("Ungültiger Pflanzabstand.");
                         int free=FreeSeed(key,jobs),portions=Planting.For(Valley.Content.Goods[key],density).Portions;
                         if(free<portions)return No("Zu wenig Saatgut. Im Handel nachkaufen.");

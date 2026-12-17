@@ -36,12 +36,13 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
 LOG.update(Chronikkern='Ehrungen-Linux',Chronikspiel='Ehrungen-Linux')
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
 EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Kernlauf',Chronikspiel='Vollständiger Linux-Client ohne Bildausgabe')
-# Guided first sale and the farm build-up after it: the full core run, the full client run and all
-# help destinations share their own Linux log. It was written anew with the build-up.
-# Einstieg-Linux.txt and Hofaufbau-Linux.txt stay as the records of the earlier code.
-LOG.update(Einstiegkern='Kaufmenge-Linux',Einstiegspiel='Kaufmenge-Linux')
+# Guided first sale, the farm build-up after it and the daily line of the running farm: the full core
+# run, the full client run and all help destinations share their own Linux log. It was written anew
+# with the daily line. Einstieg-Linux.txt, Hofaufbau-Linux.txt and Kaufmenge-Linux.txt stay as the
+# records of the earlier code.
+LOG.update(Einstiegkern='Hofalltag-Linux',Einstiegspiel='Hofalltag-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
-EVIDENCE.update(Einstiegkern='Einstieg und Hofaufbau im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
+EVIDENCE.update(Einstiegkern='Einstieg, Hofaufbau und Hofalltag im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
 # Cause-effect chains drought and persistent rain: the complete core and client runs share their own
 # Linux log. It was written anew with the rain chain, because both chains share scarcity, prices and
 # trust. Wirkungskette-Linux.txt stays as the record of the earlier code.

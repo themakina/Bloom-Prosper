@@ -313,6 +313,7 @@ BP-136.06	Transport und Kühlung lernen	knowledge	Bloom Knowledge	Kein Modellauf
 BP-136.07	Geführter erster Verkauf	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-136.08	Nächster Schritt aus der Spiellage	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-136.09	Hofaufbau nach dem ersten Verkauf	knowledge	Bloom Knowledge	Kein Modellauftrag	–
+BP-136.10	Heute am Hof auf dem laufenden Hof	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-137.01	Entdeckungen und Hofpost	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-138.01	Fachbegriffe suchen	interaction	Bedienung	Kein Modellauftrag	–
 BP-138.02	Wissen suchen und vergleichen	interaction	Bedienung	Kein Modellauftrag	–
@@ -373,5 +374,5 @@ BP-072.06	Betriebsaufgabe als freiwillige Regel	finance	Bloom Finance	Geplant	�
 BP-066.03	Haushaltsbudgets und Nachfrage je Haushalt sichtbar machen	households	Haushalte	Geplant	–
 BP-086.02	Konkurrenz um Kunden und Preise	enterprise	Bloom Enterprise	Geplant	–
 BP-115.02	Systemübergreifende Logikprüfung	development	Bloom Development Center	Kein Modellauftrag	–
-BP-040.02	Standortstress nur einmal anrechnen	resources	Bloom Resources	Kein Modellauftrag	–
+BP-040.02	Standortstress nur einmal anrechnen	resources	Bloom Resources	Geplant	–
 BP-024.06	Dorfbesuche unabhängig von der Bildrate	priority	Arbeitsplanung	Geplant	–

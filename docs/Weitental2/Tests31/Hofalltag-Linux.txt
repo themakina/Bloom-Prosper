@@ -1,11 +1,11 @@
 Bloom & Prosper 1.0.0.0 · 17.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode 6f97e8e96ca698f671e6907efd0bb686a0986158742f57470d1d0a408ed65281
+Spielcode cda75e9668bdf14ce9e9a6381c6f81706dd9d4a3e0cf24629cc9ad6485335385
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll
 dotnet build native/Tal -m:1 -v:q
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-hilfeziele
-Logikprüfung mit festen Szenarien, Personal im Dienst, alten Spielständen und Wiederholung; Standortstress einmal, auch in der Ernteversicherung (BP-115.02, BP-040.02)
+Einstieg, Hofaufbau und die Zeile Heute am Hof auf dem laufenden Hof (BP-136.07 bis BP-136.10, BP-137.01). Zusammengeführt mit main d76bcef. Unter Windows nicht gebaut und nicht gestartet, die Probe mit einer Person ohne Vorwissen steht aus.
     3 Warning(s)
     0 Error(s)
 OK Automatik · Regenstation und Gewächshaus, Prognose, Neuladen, 5 l echte Abgabe, Wiederholung wartet auf neue Abgabe
@@ -38,6 +38,7 @@ OK Hofpost · 80 Einträge, Bündelung, Lesen, Stummschaltung, Neuladen und vier
 OK Suche · Umlaute, ß, Wortfolge, Buchstabendreher, Löschung und Treffergewichtung
 OK ERSTER VERKAUF · 24 Höfe in allen vier Dorflagen folgen nur dem nächsten Schritt · Erlös spätestens an Tag 3 nach höchstens 7 Handgriffen · Lernweg ohne Eingriff, alter Erlös zählt nicht, Ablehnungen nennen den Weg, erledigte Karten entfallen, eigene Rückmeldungen gelten als gelesen
 OK HOFAUFBAU · 24 Höfe erreichen nach dem ersten Verkauf drei Beete, einen abgeholten Einkauf und vier verkaufte Stück · spätestens an Tag 5 nach höchstens 25 weiteren Handgriffen · Kasse am Ziel 68,83 € bis 79,61 € · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Kaufmenge nach Regal und Kasse, Abholung auch durch Mira, Ernte in der Hand von Angestellten, Speichern und Laden, zweiter Lernweg, zwölf Verkäufe ohne Ausbau
+OK HOFALLTAG · Auf dem laufenden Hof nennt dieselbe Auskunft, was heute ansteht · 12 Lagen ab Tag 7 · Ernte, Verkauf vor dem Verderb und bei vollem Lager, Gießen, Stall mit Futterkauf und Eiern im Nest, Unkraut, Aussaat, Saatgeschenk, Saatkauf und Abholung, Ware ohne Eile, Rate ohne Deckung, Nachtruhe · Apfelbaum mit trockenen Wurzeln, reifen Äpfeln samt Frist und fehlendem Lagerplatz · 70 Tage nur nach der Auskunft durch alle vier Jahreszeiten: 485 Schritte, Kasse 84,59 € → 1.097,10 € · eigene Arbeit, Miras Wege, Angestellte im Dienst und die Regenstation halten die Auskunft nicht auf · sie verändert den Spielstand nicht und gilt nach dem Laden unverändert
 OK Wassermischung · 12.000 Teilungen · 4 + 4 l · pH 7,70 und 5,80 → 7,46 · Salz 4,528 g
 OK Wasserweg · 4,6 l Brunnen → 2,3 l aufbereitet + 2,3 l Konzentrat · 1,8 l Regen · 0,53 € einmalig · Abbruch und Laden
 OK Wasserproben · Altbestand ohne erfundene Herkunft · 26 Messungen · 24 archiviert · Menge und Laborgebühr
@@ -74,7 +75,7 @@ OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saa
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
 OK Gartenroute · vier Beete · 62.04 m / 96.10 min → 29.66 m / 52.90 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.17 ms
+OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.28 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen
 OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde
@@ -106,8 +107,8 @@ OK MODULREGISTER · 54 Bereiche, 45 Systeme, 37 Adapter, Ereignissperre, Interva
 OK PFLEGEPLAN · 3 Wege · 15.7 m · 9.60 l · drei Beete, Aufträge, Laden und Verbrauch
 OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
 OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 2 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 11 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 121 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 10 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 105 ms · 8 Einträge je Vorauswahl
 OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM mit benannter Grenze, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
 OK TAGESNACHFRAGE · Erdbeere · Gebote 89.00 → 94.22 € · Standgrenze, Verkauf nach Laden, eine Modellrevision im laufenden Tag, Rückfall, Abschaltung und 2 defekte Zustände
 OK NACHBARBETRIEBE · 9 Lieferungen in 24 Tagen · Hof Lindenau · Möhre 19.90 → 17.99 € · Wetter und Anfragen unverändert, Laden, Ankündigung, Modellrevision, höchstens ein Ruhetag je Lieferung, Ruhe und 4 defekte Zustände
@@ -266,7 +267,7 @@ OK PAUSENKERN · Pause am Sitzplatz mit Wetter, Abbruch, Neustart und abgelehnte
 OK Saisonmusik · 8 Stücke, 774 Melodienoten, Tonart, Takte und Akkordtöne geprüft, 55 von 55 Noten im Klang wiedergefunden, Aussteuerung -22.9 dB
 OK Klangerzeugung · 33 Klänge, 10 nahtlose Schleifen, gleiche Wiedergabe, Spitzenpegel und Tonlagen
 OK Hörmodell · Morgenchor, Jahreszeiten, Regen, Regentonne, Windschatten, Nacht, Schnee, Abstand zum Wasser, Hahn und Stimmen ohne Eingriff in den Hof
-OK LOGIKPRÜFUNG · 4 Zufallshöfe, einer mit Personal im Dienst · 2000 Schritte · 733 ausgeführt · 8 Personalaufträge und Übergaben · 684 abgelehnt ohne Nebenwirkung · 84 Speicherstände geladen und weitergespielt · 206 Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · KI aus, Modellausfall und Modell je 8 Tage · 44 Rückfragen, 23 geändert, 0 bestätigt, 21 nach Kernregel · 8 Verkäufe · 24 Speicherstände · gleiches Wetter · Engpass Baustoffhandel Tag 50 bis 53 bei Dürre · 50 Wasserlieferungen mit 2117 l je einmal gebucht · Vorbestellung zum Morgen danach einmal bezahlt · Regal einmal aufgefüllt · 54 Speicherstände · Großhof 7 Tage mit 8 Beeten, 8 Anlagen und 3 Angestellten · 13 Schichten je einmal bezahlt · 32 Aufträge ohne doppelte Arbeit · 7 Speicherstände im Dienst weitergespielt · bis 10 KB · 10 Altspielstände geladen und je 100 Schritte weitergespielt · 262 ausgeführt · 107 Tagesabschlüsse · 50 Speicherstände · 3 Hinweise P3
+OK LOGIKPRÜFUNG · 3 Zufallshöfe · 1500 Schritte · 543 ausgeführt · 508 abgelehnt ohne Nebenwirkung · 63 Speicherstände geladen und weitergespielt · 149 Tagesabschlüsse ohne Geld ohne Buchung · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · 3 Hinweise P3
     4 Warning(s)
     0 Error(s)
 Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
@@ -358,7 +359,8 @@ OK WISSEN 3D · 1299 Ziele · zehn Filter, Schreibfehler, Vergleich, Favorit, Ve
 OK SPERRGRÜNDE 3D · Marktziele getrennt, Objekt, F8, Fixieren, Enter ohne Kauf, Hofrat, Ausblenden, Laden und Zurücksetzen
 OK EINSTIEG 3D · freiwilliger Kamerakurs erkennt Zoom und Drehung
 OK SAATGUTBANK 3D · Saatmenü, Merkmale, Stammbaum, Historie, Kreuzen und Rückkehr · unveränderter Hof
-OK ERSTVERKAUF 3D · 15 Klicks nur auf markierte Ziele · Beete › Wiese › Beete anlegen › Saatgut › Beet › Gießen › Beet › Ausruhen › Ruhe beginnen › Ausruhen › Ruhe beginnen › Ernten › Beet › Handel › Zum Markt bringen · Erlös 11,26 € · 331 Bedienziele ohne Überlagerung · 7 ungelesene Meldungen · Begrüßung, freier Einstieg, Sperrgründe, Kurzinfos, erledigte Karten und Erfolgskarte
+OK ERSTVERKAUF 3D · 15 Klicks nur auf markierte Ziele · Beete › Wiese › Beete anlegen › Saatgut › Beet › Gießen › Beet › Ausruhen › Ruhe beginnen › Ausruhen › Ruhe beginnen › Ernten › Beet › Handel › Zum Markt bringen · Erlös 11,26 € · 331 Bedienziele ohne Überlagerung · 4 ungelesene Meldungen · Begrüßung, freier Einstieg, Sperrgründe, Kurzinfos, erledigte Karten und Erfolgskarte
+OK HOFALLTAG 3D · 11 Zeilen mit eigenem Ziel · Seed › Grow › Ripe › Water › Weed › SeedShop › Stock › Coop › Fodder › Eggs › Bank · 993 Bedienziele ohne Überlagerung · 2 Tage Alltag ohne Eingriff, Kasse danach 84,59 € · Leerlauf höchstens 7104 Bytes je Bild, 30 Auskünfte in 12 Sekunden · die Zeile wählt Werkzeuge und öffnet Fenster, gejätet, gefüttert, gesammelt, gekauft und gezahlt wird nur mit dem eigenen Klick · Apfelbaum mit trockenen Wurzeln und reifen Äpfeln: gegossen und gepflückt mit dem eigenen Klick auf den Baum · Speichern und Laden, abschaltbar, nicht für Experten
 OK HOFAUFBAU 3D · 23 Klicks nur auf markierte Ziele · Beete › Wiese › Beete anlegen › Wiese › Beete anlegen › Saatgut › Beet › Handel › Einkauf radish › Fachmarkt bezahlen › Abholung starten › Ausruhen › Ruhe beginnen › Ausruhen › Ruhe beginnen › Ernten › Beet › Handel › Zum Markt bringen · verdecktes Beet 1-mal gezeigt · Einkauf 4,00 € · Kasse 43,26 € → 73,11 € an Tag 5 · 180 Bedienziele ohne Überlagerung · zweiter Lernweg, Karte zum laufenden Hof, freie Zeile mit Zielen, Fachmarkt und Abholung nur als Fenster, Kaufmenge bei knapper Kasse, Speichern und Laden, Zeile abschaltbar
 OK GARTENROUTE · Pause, Kartenziel, Umstellen, Auslassen, Zurücksetzen, Verwerfen, Übernehmen
 OK HANDARBEIT · Nahansicht, Rückkehr, Hacke, dichte Saat, Gießstrahl, Pause, Laden und 100 Wegproben
@@ -393,13 +395,13 @@ OK Orbit · Teilimpuls, Alt, Umschalt, Radziehen, Gesten, Eingabeschutz und Foto
 OK KAMERA · Zoomanker · Ziehen · 30/60/144 Hz · Dach · 144 Geländeproben · Durchsicht
 OK WINDKARTE · Navigation, Ortswind, lokale Pfeile (17 gedreht, 45 Wirbel, 4 Düsen), Höhenwerte, Pflanzenfeld, Feldwechsel, Vergleich, Lösen und Kartenversatz
 OK PFLANZENWIND · Krone der höchsten Beetkultur in 1.45 m, Tageswert 14 Uhr, fünf Pflanzennetze mit Auslenkung, Schwingdauer und Blattspiel aus der Kerntabelle, Stamm, Ast und Blatt, Sturmneigung 0.61 in Windrichtung
-OK HOFANSICHT · (64, 64) · Fläche (1600, 1600) · 408 Ziele · Pflanzenrat, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden
+OK HOFANSICHT · (64, 64) · Fläche (1600, 1600) · 414 Ziele · Pflanzenrat, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden
 OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · 462 Kontraste ab 5.5 : 1 · Kontur 3.1 : 1 · Zahlenfeldpfeile 6.3 : 1 · Fokus mit Auswahl · Doppelklick · 64 Bytes je Bild
-OK WERKZEUGLEISTE · 7 Wechsel · je genau eine Auswahl · Fokus und Auswahl zugleich · Leerlauf 1688 Bytes je Bild
+OK WERKZEUGLEISTE · 7 Wechsel · je genau eine Auswahl · Fokus und Auswahl zugleich · Leerlauf 4240 Bytes je Bild
 OK GIESSEN AM AUSLÖSER · Bedarf 3,8 l · Teilgabe bei 1 l · Sperre und Nachfüllweg ohne Wasser · Wasserlieferung in der Trockenperiode · Abbruch · Bestätigen
 OK WERKZEUGANGABEN · Saat für 1 von 3 Beeten mit Preis der Fehlmenge · Gießen 20 l mit Teilgabe und Sperre · Kompost für 1 von 3 · Unkraut · Ernte 2 Stück, Platz für 1 von 2 Beeten, volles Lager · im Hinweis am Werkzeug
 OK KAUFDIALOG · Liste → Bezahlen 10,50 € · eine Haupthandlung je Zustand · Kosten, Sperre und Ausweg am Auslöser · Abbruch ohne Buchung · kein Doppelkauf
-OK SCHALTFLÄCHEN FORMAT · 1280 × 720, 1920 × 1080, 2560 × 1080 · je 3 Skalierungen · 26195 Ziele · 42 Ansichten · Meldung in 694 Fensteransichten frei, 406 davon neben das Fenster gerückt · Kürzel in zwei Zeilen abgesetzt: Kontexthilfe · keine Kürzung, Überlagerung oder zweite Haupthandlung
+OK SCHALTFLÄCHEN FORMAT · 1280 × 720, 1920 × 1080, 2560 × 1080 · je 3 Skalierungen · 26249 Ziele · 42 Ansichten · Meldung in 694 Fensteransichten frei, 406 davon neben das Fenster gerückt · Kürzel in zwei Zeilen abgesetzt: Kontexthilfe · keine Kürzung, Überlagerung oder zweite Haupthandlung
 OK SONNENBOGEN · 9600 Zeiten, vier Jahreszeiten, fünf Kalenderlängen und Übergang am Jahresende
 OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung
 OK PH-MODELLE · sieben Modelle, 13 Teile, Maßstab, drei Karten pro Modell, 363 Farne
