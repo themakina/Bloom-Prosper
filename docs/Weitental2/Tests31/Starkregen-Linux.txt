@@ -1,11 +1,11 @@
 Bloom & Prosper 1.0.0.0 · 17.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode 064942ed018bd2122749fe91fc8f40a11c86925d74dc0bcfe7f15f7e5af3f005
+Spielcode b392ab8d4ee710218231a677ca841c08e2f84613960e0e647403c0fa014e29b7
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll
 dotnet build native/Tal -m:1 -v:q
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-hilfeziele
-Personalfenster ruhiger: Seite Team mit den Bereichen Schicht, Zuständigkeit sowie Lohn und Entwicklung, Handel, Arbeitsplan und Zeigen als Verweise; nur Linux, Windows offen
+Wirkungskette Starkregen: Gewitterguss nach heißen Tagen, Vorwarnung am Vortag und sechs Glieder aus vorhandenen Werten (BP-103.13). Offen: Windows, persönliche Probe.
     4 Warning(s)
     0 Error(s)
 OK Automatik · Regenstation und Gewächshaus, Prognose, Neuladen, 5 l echte Abgabe, Wiederholung wartet auf neue Abgabe
@@ -76,7 +76,7 @@ OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saa
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
 OK Gartenroute · vier Beete · 62.04 m / 96.10 min → 29.66 m / 52.90 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.00 ms
+OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.17 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen
 OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde
@@ -102,7 +102,7 @@ OK ORTSWIND · acht Richtungen, Windschatten, Böen, Glas, Tagesmodell und Laden
 OK STRÖMUNG · Düse +22 % zwischen zwei Schuppen · Stau, Umlenkung 14°/-17°, Rückströmung, Nachlauf, Höhenprofil, Dach, Laubkrone, Kuppe, 16 Richtungen und Laden
 OK WINDLAST · 19 Kulturen mit Wuchsform, Schwingdauer und Grenzen · Sonnenblume kippt bei 12.4 m/s in 1.82 m, Salat wiegt sich bei 5.5 m/s · Sämling, nasser Boden, Zaun, Glas, Lager in Windrichtung, Bruch, Aufrichten, Regeln und Laden
 OK LUFTFRACHT · Driftweg frei 20 m in 4 s, durch die Düse mit Schritten bis 123 cm, an der Wand entlang um die Ecke in die Tasche, 1044 Wege ohne Wand · Staub von Kies, Trampelpfad und trockenem Beet, keiner bei Regen, Nebel und Schnee · Laub einer Böennacht: 26 von 100 ziehen ab, 11 bleiben vor dem Zaun, 16 am Wandfuß, 43 gehen über die Grenze, im Windschatten bleibt alles liegen · Samen mit der Luft am Ort, Regel Ausbreitung und Laden
-OK BODENFEUCHTE · Regen tränkt alle Freiflächen · nach zwei trockenen Tagen Wiese 24 bis 85 % um das Tal-Mittel 49 % · Schatten 85 % gegen Sonne 37 % · Ufer 79 % · Senke 58 % statt 40 %, Kuppe 66 % statt 72 % · Kies trocknet schneller · Beet mit eigener Feuchte · Dürre: Schatten nach 5 Tagen 62 %, nach 12 Tagen alles höchstens 10 % · Staub nur vom abgetrockneten Boden · Wiese wächst im feuchten Schatten um 10, in der trockenen Sonne um 6 · Laden ohne neue Felder · ganzes Tal in 18 ms
+OK BODENFEUCHTE · Regen tränkt alle Freiflächen · nach zwei trockenen Tagen Wiese 24 bis 85 % um das Tal-Mittel 49 % · Schatten 85 % gegen Sonne 37 % · Ufer 79 % · Senke 58 % statt 40 %, Kuppe 66 % statt 72 % · Kies trocknet schneller · Beet mit eigener Feuchte · Dürre: Schatten nach 5 Tagen 62 %, nach 12 Tagen alles höchstens 10 % · Staub nur vom abgetrockneten Boden · Wiese wächst im feuchten Schatten um 10, in der trockenen Sonne um 6 · Laden ohne neue Felder · ganzes Tal in 16 ms
 OK EINZELPFLANZEN · 3/4 nach Extremdürre abgestorben · Zersetzung, Mindesternte, Inspektion, Pilzpflege und drei defekte Raster geprüft
 OK PFLANZENKLIMA · Tomate gleiche Saat · Normal 2 Stück / 37.30 € · vier trockene Tage 1 Stück / 11.23 € · Preisprognose, reale Erntemenge und Regeneration geprüft
 OK RASEN · Einzelklick und 66 m² über 13 Stopps, Beetrand, Rechte, Abbruch, Mulch, Laden und Fortsetzung
@@ -113,8 +113,8 @@ OK MODULREGISTER · 54 Bereiche, 45 Systeme, 37 Adapter, Ereignissperre, Interva
 OK PFLEGEPLAN · 3 Wege · 15.7 m · 9.60 l · drei Beete, Aufträge, Laden und Verbrauch
 OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
 OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 2 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 11 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 83 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 8 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 90 ms · 8 Einträge je Vorauswahl
 OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM mit benannter Grenze, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
 OK TAGESNACHFRAGE · Erdbeere · Gebote 89.00 → 94.22 € · Standgrenze, Verkauf nach Laden, eine Modellrevision im laufenden Tag, Rückfall, Abschaltung und 2 defekte Zustände
 OK NACHBARBETRIEBE · 9 Lieferungen in 24 Tagen · Hof Lindenau · Möhre 19.90 → 17.99 € · Wetter und Anfragen unverändert, Laden, Ankündigung, Modellrevision, höchstens ein Ruhetag je Lieferung, Ruhe und 4 defekte Zustände
@@ -200,6 +200,7 @@ OK SPÄTFROST BEETE · erster Frühling ohne Folgen und ohne Vlies · zweiter Fr
 OK SPÄTFROST BLÜTEN · 2 Nächte mit Spätfrost auf einem blühfähigen Apfelbaum im zweiten Frühling · erster Sommeransatz 3 statt 4 Äpfel, ohne Regel voll · Stand mit gemindertem Ansatz lädt
 OK SPÄTFROST MARKT · Regel Mittel im zweiten Frühling · 1 Nacht mit Spätfrost, Lücke bis 12 %, danach täglich 2 Punkte weniger · Aufschlag Tomate, Möhre, Salat im Verhältnis 3:2:1 · Warnung am Morgen in der Hofpost und im Talboten · zwölf Glieder · Aus zählt nur mit
 OK HITZE · 36 heiße Tage, 3 Hitzewellen, davon 1 starke, längste Folge 6 Tage, bis 30 °C am Hof; Kette liest nur vorhandene Werte
+OK STARKREGEN · 4 Gewittergüsse nach heißen Tagen, jeder am Vortag angekündigt, bis 29 °C davor, längste Hitzefolge davor 2 Tage; Kette liest nur vorhandene Werte
 OK Konkurrenz · N, P, K, Kompost, Bodenregel, Unkrautdruck und tatsächliche Erntemenge
 OK Gartenvergleich · 6 Anbaufolgen je Variante, reguläre Kasse, Saat zum Wiederbeschaffungswert
 OK Ruhender Hof · 5600 Tage · 100 Spieljahre ohne Handel, unverändert 32 €, keine Scheinnachfrage, begrenzte Historie
@@ -373,9 +374,9 @@ OK FRISCHE · Startschutz, Kauf, Solardach, Kühlregler, Umlagern, Fisch, Herkun
 OK GESPRÄCH 3D · Geräteauswahl, Freigabe, Rückkehr, Gegenangebot, Lieferung, Laden unterwegs, Haushalt, selektives Vergessen
 OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Lastprüfung im Gerätefenster mit Sperrgrund, Kernentscheid am Morgen, 4 Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour 46,66 € nach Laden, Protokoll nach dem Laden erhalten, Hofrat, Aussprache vertagt, Gewohnheit vergessen
 OK MORGENRUNDE 3D · Arbeitsplan, F1, Eingabefehler, 1,5 l Rücklage, Profil, Auswahl und Restarbeit
-OK WIRKUNGSKETTE 3D · echtes Wetter ab Tag 2 · 7 trockene Tage, Trockenperiode · Hofbuch, Talbote, Hofpost, Hilfe und Regelseite · 12 Glieder gewählt · 6 l Lieferung für 2,70 € über die Schaltfläche · Regel Aus, Mittel, Stark und drei Vorgaben · Laden unverändert · 568 Bedienfelder ohne Überlagerung
-OK DAUERREGEN 3D · vorgegebene Regenfolge ab Tag 2 · 4 Regentage, Land unter, 6 nasse Tage · Hofbuch mit Umschalter, Talbote, Hofpost, Hilfe, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · Drainage in 2 Beeten für 16,00 € mit Prüfschritt, Abbruch und veraltetem Angebot · Fäulnisnächte Tomate auf Ton 3, mit Drainage 2, Sand 1 · Regel Aus, Mittel, Stark und drei Vorgaben für beide Ketten · Laden unverändert · 646 Bedienfelder ohne Überlagerung
-OK SPÄTFROST 3D · erster Frühling als Schonzeit · zweiter Frühling mit klarem Himmel, -3 °C am Hof, Spätfrost · Hofbuch mit vier Reitern, Talbote, Hofpost, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · Vlies auf 1 Beet für 3,00 € mit Prüfschritt, Abbruch und veraltetem Angebot · Frostnächte am Beet 0/1/1/0 bei Grenzen 0/0/-1/-4 · Regel Aus, Mittel, Stark und drei Vorgaben für alle Ketten · Laden unverändert · 617 Bedienfelder ohne Überlagerung
+OK WIRKUNGSKETTE 3D · echtes Wetter ab Tag 2 · 7 trockene Tage, Trockenperiode · Hofbuch, Talbote, Hofpost, Hilfe und Regelseite · 12 Glieder gewählt · 6 l Lieferung für 2,70 € über die Schaltfläche · Regel Aus, Mittel, Stark und drei Vorgaben · Laden unverändert · 584 Bedienfelder ohne Überlagerung
+OK DAUERREGEN 3D · vorgegebene Regenfolge ab Tag 2 · 4 Regentage, Land unter, 6 nasse Tage · Hofbuch mit Umschalter, Talbote, Hofpost, Hilfe, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · Drainage in 2 Beeten für 16,00 € mit Prüfschritt, Abbruch und veraltetem Angebot · Fäulnisnächte Tomate auf Ton 3, mit Drainage 2, Sand 1 · Regel Aus, Mittel, Stark und drei Vorgaben für beide Ketten · Laden unverändert · 664 Bedienfelder ohne Überlagerung
+OK SPÄTFROST 3D · erster Frühling als Schonzeit · zweiter Frühling mit klarem Himmel, -3 °C am Hof, Spätfrost · Hofbuch mit fünf Reitern, Talbote, Hofpost, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · Vlies auf 1 Beet für 3,00 € mit Prüfschritt, Abbruch und veraltetem Angebot · Frostnächte am Beet 0/1/1/0 bei Grenzen 0/0/-1/-4 · Regel Aus, Mittel, Stark und drei Vorgaben für alle Ketten · Laden unverändert · 634 Bedienfelder ohne Überlagerung
 OK ANLEITUNGEN 3D · 71 Themen mit Voraussetzungen, Kosten, Wirkung und Alternative · unveränderter Hof
 OK WISSEN 3D · 1304 Ziele · zehn Filter, Schreibfehler, Vergleich, Favorit, Verlauf, Tasten und Fachmarkt
 OK SPERRGRÜNDE 3D · Marktziele getrennt, Objekt, F8, Fixieren, Enter ohne Kauf, Hofrat, Ausblenden, Laden und Zurücksetzen
@@ -410,14 +411,14 @@ OK ANGESTELLTE · Körper der Aushilfe per Rechts- und Linksklick, Füße bleibe
 OK GEPLANTE ARBEITEN · 4 Aufträge an 3 Orten als nummerierte Marken, Gießen und Düngen am selben Beet teilen eine Marke · Marke über dem Beet, aus der Ferne 1 von 3 Marken zur Seite gerückt statt verdeckt, mit Werkzeug Beschriftung, Klick öffnet den Arbeitsplan · nach der Arbeit verschwunden
 OK INSPEKTOR · 12 Handgriffe an 7 Objektarten (Brunnen, Beet, Leuchte, Apfelbaum, Regenstation, Hühnerstall, Einkochküche) aus dem Katalog des Rechtsklickmenüs · 5 gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · Kanne füllen aus dem Inspektor als Schritt 2 im Arbeitsplan bestätigt · am Morgen ist Eier sammeln die Haupthandlung am Hühnerstall, sonst das Fenster
 OK PERSONAL FENSTER · Mehr, Taste X, Betrieb, Arbeitsplan, Hofsuche, Hofrat und Kontexthilfe führen hinein · 4 Abschnitte, 6 Bewerbungen · 82 Bedienflächen ohne Überlagerung · unveränderter Hof
-OK PERSONAL SPIEL · Tomke Harms als Aushilfe eingestellt, Schicht 08:00–10:00 gebucht, Lohn 7,82 € einmal beim Schichtbeginn · Namensschild führt ins Fenster · Gießkanne erst beim Spieler („Kanne belegt“), eigener Auftrag samt Gießkanne übergeben und erledigt · Zuteilung mit Zeit und Lohnanteil 1,25 € · Abbruch gibt die Gießkanne frei, danach greift sie selbstständig zu · 106 Bedienflächen ohne Überlagerung
+OK PERSONAL SPIEL · Tomke Harms als Aushilfe eingestellt, Schicht 08:00–10:00 gebucht, Lohn 7,82 € einmal beim Schichtbeginn · Namensschild führt ins Fenster · Gießkanne erst beim Spieler („Kanne belegt“), eigener Auftrag samt Gießkanne übergeben und erledigt · Zuteilung mit Zeit und Lohnanteil 1,25 € · Abbruch gibt die Gießkanne frei, danach greift sie selbstständig zu · 128 Bedienflächen ohne Überlagerung
 OK PERSONAL LADEN · mitten in der Schicht gespeichert, drei Beete nach dem Laden selbstständig und je einmal gegossen, weiter 1 Lohnzettel über 7,82 € · Teilzeitvertrag mit Dienstplan, Kündigung nach Rückfrage, Abfindung 10,40 € einmal · Hofkasse 13,78 €
-OK PERSONAL ENTWICKLUNG · Frieda Albrecht in Vollzeit · Kurs Handel und Transport für 18,00 € mit einem Kurstag ohne Lohn, danach Schubkarre erlaubt · 2,22 € je Stunde nach der Lohnerhöhung, Prämie 5,00 € einmal am Tag · Schicht über 17,76 € bei 9,00 € Kasse beginnt nicht, Karte führt ins Fenster · Urlaub am Tag 5 genehmigt und nach dem Laden erhalten · 52 Bedienflächen ohne Überlagerung
-OK PERSONAL STALL · Selma Aydin als Aushilfe mit allen vier Stallaufgaben eingestellt, Schicht 08:00–12:00, Lohn 14,72 € einmal · Tränke mit der Gießkanne, Stallfenster sperrt Tränke und Kanne mit ihrem Namen · Pflege aus der Aufgabenliste selbst übernommen · mitten in „Hühner füttern“ gespeichert und geladen · Futter 2 Portionen, Tränke 2 l, 1 Ei je einmal, Brutei bleibt im Nest · 69 Bedienflächen ohne Überlagerung
-OK PERSONAL AUSSAAT · Tomke Harms übernimmt 3 geplante Beete Radieschen, eines aus der Aufgabenliste (08:00–08:15 · 0,91 €), zwei über „Meine Aufträge übergeben“ · Saat bleibt vorgemerkt · mitten in der Aussaat gespeichert und geladen · Saat genau einmal verbraucht, Lohn 15,64 € einmal · 71 Bedienflächen ohne Überlagerung
-OK PERSONAL VORARBEIT · Tomke Harms in Vollzeit führt die Tagesplanung, zu Schichtbeginn gehen 2 geplante Gießaufträge an das Personal, nach dem Laden nicht noch einmal · 29 Bedienflächen ohne Überlagerung
+OK PERSONAL ENTWICKLUNG · Frieda Albrecht in Vollzeit · Kurs Handel und Transport für 18,00 € mit einem Kurstag ohne Lohn, danach Schubkarre erlaubt · 2,22 € je Stunde nach der Lohnerhöhung, Prämie 5,00 € einmal am Tag · Schicht über 17,76 € bei 9,00 € Kasse beginnt nicht, Karte führt ins Fenster · Urlaub am Tag 5 genehmigt und nach dem Laden erhalten · 75 Bedienflächen ohne Überlagerung
+OK PERSONAL STALL · Selma Aydin als Aushilfe mit allen vier Stallaufgaben eingestellt, Schicht 08:00–12:00, Lohn 14,72 € einmal · Tränke mit der Gießkanne, Stallfenster sperrt Tränke und Kanne mit ihrem Namen · Pflege aus der Aufgabenliste selbst übernommen · mitten in „Hühner füttern“ gespeichert und geladen · Futter 2 Portionen, Tränke 2 l, 1 Ei je einmal, Brutei bleibt im Nest · 80 Bedienflächen ohne Überlagerung
+OK PERSONAL AUSSAAT · Tomke Harms übernimmt 3 geplante Beete Radieschen, eines aus der Aufgabenliste (08:00–08:15 · 0,91 €), zwei über „Meine Aufträge übergeben“ · Saat bleibt vorgemerkt · mitten in der Aussaat gespeichert und geladen · Saat genau einmal verbraucht, Lohn 15,64 € einmal · 83 Bedienflächen ohne Überlagerung
+OK PERSONAL VORARBEIT · Tomke Harms in Vollzeit führt die Tagesplanung, zu Schichtbeginn gehen 2 geplante Gießaufträge an das Personal, nach dem Laden nicht noch einmal · 38 Bedienflächen ohne Überlagerung
 OK PERSONAL MIRA · im Personalfenster fest am Di gewählt, am nächsten Morgen einmal für 18,00 € gebucht, nach dem Laden nicht noch einmal · 24 Bedienflächen ohne Überlagerung
-OK PERSONAL VERTRETUNG · Tomke morgen krank, im Personalfenster Enno als Vertretung von 08:00 bis 12:00 Uhr gebucht, nach dem Laden besetzt, am Tag 2 je Person ein Lohn, Enno bleibt eine Stunde länger bis 13:00 Uhr · 30 und 23 Bedienflächen ohne Überlagerung
+OK PERSONAL VERTRETUNG · Tomke morgen krank, im Personalfenster Enno als Vertretung von 08:00 bis 12:00 Uhr gebucht, nach dem Laden besetzt, am Tag 2 je Person ein Lohn, Enno bleibt eine Stunde länger bis 13:00 Uhr · 38 und 30 Bedienflächen ohne Überlagerung
 OK Landhaus · Grundrisse, Flugbewegung, Pause, Regen, Nacht und Winter
 OK Touchpad · invertierte Achsen, Zoomtempo, Tastenwechsel und Profil
 OK Orbit · Teilimpuls, Alt, Umschalt, Radziehen, Gesten, Eingabeschutz und Fotomodus
@@ -433,7 +434,7 @@ OK GIESSEN AM AUSLÖSER · Bedarf 3,8 l · Teilgabe bei 1 l · Sperre und Nachf�
 OK WERKZEUGANGABEN · Saat für 1 von 3 Beeten mit Preis der Fehlmenge · Gießen 20 l mit Teilgabe und Sperre · Kompost für 1 von 3 · Unkraut · Ernte 2 Stück, Platz für 1 von 2 Beeten, volles Lager · Land ab 115,00 € für 3 Grundstücke, Bauen und Land ohne Geld gesperrt mit Ausweg, feste Zahlungen 25,60 € bis Tag 7 · jede Angabe bei größter Schrift in höchstens zwei Zeilen · im Hinweis am Werkzeug
 OK KAUFDIALOG · Liste → Bezahlen 10,50 € · eine Haupthandlung je Zustand · Kosten, Sperre und Ausweg am Auslöser · Abbruch ohne Buchung · kein Doppelkauf · Abholung im Hinweis „Handel“
 OK RUHIGE MENÜS · Spielmenü 8 Zeilen in zwei Gruppen, eine Haupthandlung, zwei Umschalter · Hof durchsuchen, Regenstation und Lichtautomatik nur an ihrem Ort · Hofbuch 10 Seiten in drei Gruppen ohne Platte · Hinweisband als ein Streifen · Rückweg als Verweis in der Kopfzeile
-OK SCHALTFLÄCHEN FORMAT · 1280 × 720, 1920 × 1080, 2560 × 1080 · je 3 Skalierungen · 28627 Ziele · 42 Ansichten · Meldung in 766 Fensteransichten frei, 469 davon neben das Fenster gerückt · Kürzel in zwei Zeilen abgesetzt: Kontexthilfe · keine Kürzung, Überlagerung oder zweite Haupthandlung
+OK SCHALTFLÄCHEN FORMAT · 1280 × 720, 1920 × 1080, 2560 × 1080 · je 3 Skalierungen · 28168 Ziele · 42 Ansichten · Meldung in 739 Fensteransichten frei, 442 davon neben das Fenster gerückt · Kürzel in zwei Zeilen abgesetzt: Kontexthilfe · keine Kürzung, Überlagerung oder zweite Haupthandlung
 OK SONNENBOGEN · 9600 Zeiten, vier Jahreszeiten, fünf Kalenderlängen und Übergang am Jahresende
 OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung
 OK PH-MODELLE · sieben Modelle, 13 Teile, Maßstab, drei Karten pro Modell, 363 Farne
