@@ -36,12 +36,13 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
 LOG.update(Chronikkern='Ehrungen-Linux',Chronikspiel='Ehrungen-Linux')
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
 EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Kernlauf',Chronikspiel='Vollständiger Linux-Client ohne Bildausgabe')
-# Guided first sale and the farm build-up after it: the full core run, the full client run and all
-# help destinations share their own Linux log. It was written anew with the build-up.
-# Einstieg-Linux.txt and Hofaufbau-Linux.txt stay as the records of the earlier code.
-LOG.update(Einstiegkern='Kaufmenge-Linux',Einstiegspiel='Kaufmenge-Linux')
+# Guided first sale, the farm build-up after it and the daily line of the running farm: the full core
+# run, the full client run and all help destinations share their own Linux log. It was written anew
+# with the daily line. Einstieg-Linux.txt, Hofaufbau-Linux.txt and Kaufmenge-Linux.txt stay as the
+# records of the earlier code.
+LOG.update(Einstiegkern='Hofalltag-Linux',Einstiegspiel='Hofalltag-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
-EVIDENCE.update(Einstiegkern='Einstieg und Hofaufbau im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
+EVIDENCE.update(Einstiegkern='Einstieg, Hofaufbau und Hofalltag im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
 # Cause-effect chains drought and persistent rain: the complete core and client runs share their own
 # Linux log. It was written anew with the rain chain, because both chains share scarcity, prices and
 # trust. Wirkungskette-Linux.txt stays as the record of the earlier code.
@@ -60,12 +61,12 @@ EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client oh
 # Breeding: heredity, seed lots, crossing and the breeding book in the core, seed bank and bed panel in the client.
 # The log was written anew with drought hardiness and the variety trial, as a complete core and client run.
 # Zucht-Linux.txt stays as the record of the earlier code.
-LOG.update(Zuchtkern='Sortenversuch-Linux',Zuchtspiel='Sortenversuch-Linux')
+LOG.update(Zuchtkern='Auslese-Linux',Zuchtspiel='Auslese-Linux')
 PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
 EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
 # Buttons and interaction design: roles, states, tool bar, the briefs at the trigger and the format
 # check run in the full client run of their own Linux log.
-LOG.update(Schalterspiel='Schalter-Linux')
+LOG.update(Schalterspiel='Bedienfeinschliff-Linux')
 PROBE_TYPES.update(Schalterspiel='Spiel')
 EVIDENCE.update(Schalterspiel='Linux-Client ohne Bildausgabe')
 # Local wind field, plant mechanics and wind load: the complete core and client runs share their own
@@ -126,8 +127,9 @@ EVIDENCE.update(Vorbestellkern='Vorbestellung im vollständigen Linux-Kernlauf',
 LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
 PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel')
 EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
-# Staff: contracts, shifts, wages and the work employees take on have their own complete Linux run.
-LOG.update(Personalkern='Personal-Linux',Personalspiel='Personal-Linux')
+# Staff: contracts, shifts, wages and the work employees take on, in garden and stable and the planned sowing,
+# have their own complete Linux run. Personal-Linux.txt stays as the record of the earlier code.
+LOG.update(Personalkern='Stall-Aussaat-Linux',Personalspiel='Stall-Aussaat-Linux')
 PROBE_TYPES.update(Personalkern='Kern',Personalspiel='Spiel')
 EVIDENCE.update(Personalkern='Personal im vollständigen Linux-Kernlauf',Personalspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # The model choice of the Windows start script is checked with PowerShell in its own Linux run.

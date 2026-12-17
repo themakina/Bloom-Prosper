@@ -96,7 +96,7 @@ public sealed partial class Valley
         float crown=Round(Max(.06f,plant.Height*Max(.1f,grown))*100)/100;
         bool heavy=grown>=.8f&&plant.Habit is GrowthHabit.Stalk or GrowthHabit.Climber or GrowthHabit.Bush&&PlantRange.For(profile).Flowers;
         float firm=(t.Age<=1?.85f:1)*(profile.Root switch{1=>.94f,3=>1.06f,_=>1})*(Game.Moisture(t)>=93?.92f:1)
-            *(heavy?.92f:1)*(1-.0015f*(History(t)?.Stress??0));
+            *(heavy?.92f:1)*(1-.0015f*(History(t)?.Stress??0))*LineFirmness(t);
         return new(plant,crown,Climate.WindAt(at,wind,t.Id,site.Kind=="glass",crown),Round(firm*1000)/1000);
     }
 
