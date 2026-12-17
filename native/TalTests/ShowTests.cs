@@ -236,7 +236,7 @@ static class ShowTests
             v.Seal("lavender")==0&&v.SealBound("carrot")==3&&v.SealBound("lavender")==0&&Track("siegel") is {Value:6,Earned:2}&&
             v.Annals.Honours.TakeLast(2).SequenceEqual(new Honour[]{new("siegel_1",8,6),new("siegel_2",8,6)}),"Sechs Schausiegel, keines für die bloße Teilnahme");
         Check(v.Standing() is {Points:13,Rank:1,Title:"Bekannter Garten"}&&
-            Notes(v,"Neuer Rang · Bekannter Garten · Dein Hof erreicht mit 13 Ansehen Rang 2 von 6.").Length==1&&Notes(v,"Auszeichnung · ").Length==6,"Meldung zum neuen Rang");
+            Notes(v,"Neuer Rang · Bekannter Garten · Dein Hof erreicht mit 13 Ansehen Rang 2 von 7.").Length==1&&Notes(v,"Auszeichnung · ").Length==6,"Meldung zum neuen Rang");
         var lines=v.ChronicleLines("Dorfschau").Where(l=>l.Kind=="Dorfschau").ToArray();
         Check(lines.Length==7&&lines.Count(l=>l.Title.StartsWith("Gold für "))==3&&lines.Count(l=>l.Title=="Teilnahme mit Lavendel · 44 Punkte")==1&&
             lines.Single(l=>l.Title=="Silber für Apfel · 75 Punkte").Text.EndsWith(", benannte Sorte · Charge #"+lots[4]+".")&&
@@ -393,12 +393,111 @@ static class ShowTests
         Console.WriteLine("OK Schaustück in der Betriebsrechnung · Glas mit 0,80 € und eine Tomate von dreien mit 0,33 € als Eigenverbrauch · kein Verderb · Rest der Charge behält 0,67 € · Kasse unverändert · Bilanz ohne Differenz am Schautag und nach der Nacht");
     }
 
+    // A pure line as longer breeding would have left it: its parent is no longer in the book.
+    // Every trait stands at the middle level, so the line grows like trade seed.
+    static Strain Bred(Valley v,string crop,int marker){
+        var bank=v.Diary.Bank??=new();
+        int genes=0;
+        for(int i=0;i<Genome.Loci;i++)genes=Genome.With(genes,i,i>=Genome.TraitLoci||i%2==0?2:0);
+        genes=Genome.With(genes,Genome.TraitLoci,marker);
+        var line=new Strain{Id=bank.Next+1,Crop=crop,Genes=genes,Dam=bank.Next,Generation=1,Filial=2,Born=v.F.Day,Last=v.F.Day,Seeds=1,Grade=1,Saved=1};
+        bank.Next+=2;bank.Lines.Add(line);bank.Bred++;bank.Stable++;bank.Top=Math.Max(bank.Top,1);
+        v.F.Seeds[crop]++;
+        return line;
+    }
+
+    // A farm variety with its own name counts like a named variety of the stock: five points
+    // for the harvest of a line that carries its name on the day of the show.
+    static void FarmVariety(){
+        Cell[] at=[new(0,0),new(3,0),new(6,0)];
+        void Night(Valley w){
+            foreach(var t in w.F.Tiles){t.Weed=false;t.Care=0;if(t.Crop!="")t.Soil.Moisture=100;}
+            Yes(w.Finish());
+        }
+        // Money a test places in the till is no booking. The audit is told the amount.
+        decimal placed=0;
+        Valley Start(){
+            var w=Valley.Create(263);
+            placed=400-w.F.Money;
+            w.F.Options.Length=7;w.F.Money=400;
+            foreach(var c in at)Work(w,w.Order("hoe",c));
+            return w;
+        }
+        // Trade seed tells how many nights a pea needs, so that the harvest falls on a show.
+        var trial=Start();
+        Yes(trial.Buy("pea",1));Work(trial,trial.Order("sow",at[0],"pea"));
+        int nights=0;
+        while(!trial.F.Tiles[0].Ready){Check(nights++<12,"Erbse reift nicht");Night(trial);}
+        var v=Start();
+        while((v.F.Day+nights)%7!=0)Night(v);
+        v.BeginObserving();
+        var named=Bred(v,"pea",2);
+        var plain=Bred(v,"pea",0);
+        Check(named.Stability==100&&plain.Stability==100&&named.Genes!=plain.Genes&&v.ShowLine(new Lot(1,"pea",1,1,1,1){Line=named.Id})==0,"Zwei reinerbige Linien ohne Namen");
+        int since=v.F.Day;
+        Yes(v.NameLine(named.Id,"Talperle"));
+        Tile Bed(int i)=>v.F.Find(v.At(at[i])!.Id)!;
+        Yes(v.ChooseSeed("pea",named.Id));Work(v,v.Order("sow",at[0],"pea"));
+        Yes(v.ChooseSeed("pea",plain.Id));Work(v,v.Order("sow",at[1],"pea"));
+        Yes(v.ChooseSeed("pea",0));Yes(v.Buy("pea",1));Work(v,v.Order("sow",at[2],"pea"));
+        Check(v.StrainOf(Bed(0)).Id==named.Id&&v.StrainOf(Bed(1)).Id==plain.Id&&v.StrainOf(Bed(2)).Trade,"Aussaat aus drei Saatposten");
+        for(int i=0;i<nights;i++)Night(v);
+        v.Observe();
+        Check(v.ShowToday&&v.F.Tiles.All(t=>t.Ready),$"Reife am Schautag · Tag {v.F.Day}");
+        for(int i=0;i<3;i++)Work(v,v.Order("harvest",at[i]));
+        v=Reload(v);v.BeginObserving();
+        Lot Crop(int i)=>v.S.Lots.Single(l=>l.Source==Bed(i).Id);
+        var prize=Crop(0);
+        bool season=ShowBook.InSeason("pea",v.F.Season);
+        ShowScore Expected(Lot lot,bool name)=>new(lot.Q,100,season,name);
+        Check(prize.Line==named.Id&&Crop(1).Line==plain.Id&&Crop(2).Line==0&&v.ShowLine(prize)==named.Id&&v.ShowLine(Crop(1))==0&&v.ShowLine(Crop(2))==0&&
+            v.JudgeLot(prize,v.F.Day)==Expected(prize,true)&&v.JudgeLot(Crop(1),v.F.Day)==Expected(Crop(1),false)&&v.JudgeLot(Crop(2),v.F.Day)==Expected(Crop(2),false),
+            "Nur die Ernte der benannten Hofsorte erhält den Punkt für die Sorte");
+        int day=v.F.Day,stock=v.Stock;
+        decimal cash=v.F.Money;
+        var score=Expected(prize,true);
+        Yes(v.EnterShow("frucht",prize.Id));
+        var entry=v.ShowEntries.Single();
+        Check(entry==new ShowEntry(day,"frucht","pea",prize.Q,100,prize.Id){Line=named.Id,Season=season}&&v.ShowScoreOf(entry)==score&&
+            score.Total==ShowScore.GradePoints[prize.Q]+30+(season?10:0)+5&&v.Stock==stock-1&&v.F.Money==cash,"Eintrag mit der Hofsorte");
+        v.Observe();
+        string medal=score.Medal==0?"Teilnahme mit Erbse":$"{ShowBook.Medals[score.Medal]} für Erbse";
+        Check(Notes(v,$"Dorfschau · {medal} · {score.Total} von 100 Punkten in der Klasse Fruchtgemüse und Hülsen.").Single().Text.EndsWith(" · Hofsorte „Talperle“ (5)."),"Meldung nennt die Hofsorte");
+        var line=v.ChronicleLines("Talperle").Single(l=>l.Kind=="Dorfschau");
+        var birth=v.ChronicleLines("Talperle").Single(l=>l.Kind=="Hofsorte");
+        Check(line.Text.EndsWith($", Hofsorte „Talperle“ · Charge #{prize.Id}.")&&birth is {Title:"Erbse „Talperle“ benannt",Points:0}&&birth.Day==since&&
+            birth.Text=="Samenfeste Hofsorte · Generation 1 am Hof · Sortenstabilität 100 % · Seltenheit Verbreitet."&&
+            v.ChronicleLines("Hofsorte").Count(l=>l.Kind=="Hofsorte")==1,"Hofsorte und ihre Wertung in der Chronik");
+        EnterpriseTests.Audit(v,placed);
+        // A new name keeps the entry. The stored harvest of the other line counts once that line is named.
+        Yes(v.NameLine(named.Id,"Talgold"));
+        Check(v.ChronicleLines("Talgold").Count==2&&v.ChronicleLines("Talperle").Count==0,"Umbenannte Hofsorte");
+        v=Reload(v);
+        Check(v.ShowEntries.Single()==entry&&v.ShowScoreOf(entry).Named,"Nach dem Laden");
+        int n=0;
+        void Bad(string what,Action<Valley> damage){Reject(v,what,damage);n++;}
+        Bad("Sortenpunkt für eine Linie ohne Namen",w=>w.S.Chronicle!.Shows![0]=entry with{Line=plain.Id});
+        Bad("Sortenpunkt für eine unbekannte Linie",w=>w.S.Chronicle!.Shows![0]=entry with{Line=999});
+        Bad("Sortenpunkt für Handelssaat",w=>w.S.Chronicle!.Shows![0]=entry with{Line=plain.Dam});
+        Bad("negative Linie",w=>w.S.Chronicle!.Shows![0]=entry with{Line=-1});
+        Bad("Hofsorte und Lagersorte zugleich",w=>w.S.Chronicle!.Shows![0]=entry with{Cultivar=Valley.Library.Varieties.Keys.First()});
+        Bad("gestrichene Hofsorte ohne Rekord",w=>w.S.Chronicle!.Shows![0]=entry with{Line=0});
+        Night(v);
+        Yes(v.NameLine(plain.Id,"Schneeperle"));
+        Check(v.ShowLine(Crop(1))==plain.Id&&v.JudgeLot(Crop(1),v.NextShow).Named&&v.Line(plain.Id)!.NamedOn==day+1,"Später benannte Linie zählt ab ihrem Namen");
+        Bad("Hofsorte erst nach der Schau benannt",w=>w.S.Chronicle!.Shows![0]=entry with{Line=plain.Id});
+        Bad("Hofsorte einer anderen Kultur",w=>{var book=w.S.Chronicle!;book.Shows![0]=entry with{Item="bean"};});
+        v=Reload(v);
+        Console.WriteLine($"OK Hofsorte an der Dorfschau · Erbse „Talperle“ an Tag {since} benannt, an Tag {day-nights} gesät und am Schautag {day} geerntet · {medal} mit {score.Total} Punkten, davon 5 für die Hofsorte · Linie ohne Namen und Handelssaat ohne Sortenpunkt · Eintrag in Meldung und Chronik · {n} veränderte Spielstände abgewiesen");
+    }
+
     public static void Run(){
         Rules();
         FirstShow();
         var v=Judging();
         Seals();
         Costs();
+        FarmVariety();
         Tampering(v);
     }
 }

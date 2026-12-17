@@ -30,9 +30,10 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
             'Mobilspiel':'Detailprobe und Spielende mit Vulkan Mobile unter Windows',
             'Code':'Quellstelle, gesonderter Test offen'}
 # Farm chronicle, distinctions, reputation, regular customers and the village show share one log with a
-# full core and client run. It was written anew with the village show, because the show adds honours,
-# a record and a part of every bid. Chronik-Linux.txt stays as the record of the earlier code.
-LOG.update(Chronikkern='Dorfschau-Linux',Chronikspiel='Dorfschau-Linux')
+# full core and client run. It was written anew with the honours for breeding and staff, because they
+# read the books of both systems and farm varieties take part in the show. Chronik-Linux.txt and
+# Dorfschau-Linux.txt stay as the records of the earlier code.
+LOG.update(Chronikkern='Ehrungen-Linux',Chronikspiel='Ehrungen-Linux')
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
 EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Kernlauf',Chronikspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Guided first sale and the farm build-up after it: the full core run, the full client run and all
@@ -53,7 +54,7 @@ LOG.update(Klangkern='Klangmessung-Linux',Klangspiel='Klangmessung-Linux')
 PROBE_TYPES.update(Klangkern='Kern',Klangspiel='Spiel')
 EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux-Client ohne Bild- und Tonausgabe')
 # Direct actions at objects: catalogue in the core, world menu, markers and the break in the client.
-LOG.update(Griffkern='Objektfenster-Linux',Griffspiel='Objektfenster-Linux')
+LOG.update(Griffkern='Weltgriffe-Linux',Griffspiel='Weltgriffe-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
 EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
 # Breeding: heredity, seed lots, crossing and the breeding book in the core, seed bank and bed panel in the client.
@@ -72,7 +73,7 @@ EVIDENCE.update(Schalterspiel='Linux-Client ohne Bildausgabe')
 LOG.update(Windkern='Pflanzenwind-Linux',Windkarte='Pflanzenwind-Linux')
 EVIDENCE.update(Windkern='Ortswind und Windlast im Linux-Kern')
 # Cost accounting: the complete core run and the complete client run share their own Linux log.
-LOG.update(Betriebkern='Betrieb-Linux',Betriebspiel='Betrieb-Linux')
+LOG.update(Betriebkern='Betriebsprognose-Linux',Betriebspiel='Betriebsprognose-Linux')
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
 EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 # Cross-system logic check: the complete core run with OK LOGIKPRÜFUNG has its own Linux log.
@@ -129,11 +130,27 @@ EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im
 LOG.update(Personalkern='Personal-Linux',Personalspiel='Personal-Linux')
 PROBE_TYPES.update(Personalkern='Kern',Personalspiel='Spiel')
 EVIDENCE.update(Personalkern='Personal im vollständigen Linux-Kernlauf',Personalspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# The model choice of the Windows start script is checked with PowerShell in its own Linux run.
+LOG.update(Startskript='Startskript-Linux')
+PROBE_TYPES.update(Startskript='Paket')
+EVIDENCE.update(Startskript='Startskript mit PowerShell 7 unter Linux')
 # Bloom Intelligence: the complete Linux runs with scripted answers and the runs against real local language models keep separate logs.
 LOG.update(KIkern='KI-Linux', KIspiel='KI-Linux', Modellkern='Sprachmodell-Linux', Modellspiel='Sprachmodell-Linux')
 PROBE_TYPES.update(KIkern='Kern', KIspiel='Spiel', Modellkern='Kern', Modellspiel='Spiel')
 EVIDENCE.update(KIkern='Vollständiger Linux-Kernlauf', KIspiel='Vollständiger Linux-Client ohne Bildausgabe',
                 Modellkern='Echtes Sprachmodell im Linux-Kern', Modellspiel='Linux-Client mit echtem Sprachmodell')
+# The single-line answer is measured again with real models in a log of its own.
+LOG.update(Antwortkern='Modellantwort-Linux')
+PROBE_TYPES.update(Antwortkern='Kern')
+EVIDENCE.update(Antwortkern='Echtes Sprachmodell mit einzeiliger Antwort im Linux-Kern')
+# The decision log kept with the farm is checked in the complete Linux run of the start script.
+LOG.update(Protokollkern='Startskript-Linux', Protokollspiel='Startskript-Linux')
+PROBE_TYPES.update(Protokollkern='Kern', Protokollspiel='Spiel')
+EVIDENCE.update(Protokollkern='Entscheidungsprotokoll im vollständigen Linux-Kernlauf', Protokollspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# The small profile of the start script, chosen in the device window and run against the real model.
+LOG.update(Kleinspiel='Kleinmodell-Linux', Kleinkern='Kleinmodell-Linux')
+PROBE_TYPES.update(Kleinspiel='Spiel', Kleinkern='Kern')
+EVIDENCE.update(Kleinspiel='Linux-Client mit Gemma 4 E2B aus dem Gerätefenster', Kleinkern='Gemma 4 E2B im Linux-Kern, Spielstand jeden Abend geladen')
 
 def proof_map(root, text, strict=False):
     result={}

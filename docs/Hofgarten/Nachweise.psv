@@ -293,6 +293,8 @@ ehrzeit31|TalCore/Guidance.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Meldunge
 jahresseite31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Jahresseiten ·|Years
 chronikalt31|TalCore/ValleyStore.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Ältere Spielstände ·|OlderSaves
 stammkunden31|TalCore/BuyerChoice.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Stammkunden ·|Patrons
+zuchtwertung31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Züchtung in der Hofchronik ·|Breeding
+personalwertung31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Personal in der Hofchronik ·|Staff
 chronikschutz31|TalCore/SnapshotRules.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Schutz der Chronik ·|Tampering
 chronikfenster31|Tal/ChronicleWindow.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK FENSTER ·|ChronicleChecks
 chronikspiel31|Tal/BulletinCard.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK SPIEL ·|ChronicleChecks
@@ -303,6 +305,7 @@ schauwertung31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Wertu
 schausiegel31|TalCore/BuyerChoice.cs|TalTests/ShowTests.cs|Chronikkern|OK Schausiegel ·|Seals
 schauschutz31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Schutz der Dorfschau ·|Tampering
 schaukosten31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Schaustück in der Betriebsrechnung ·|Costs
+hofsorte31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Hofsorte an der Dorfschau ·|FarmVariety
 schauseite31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU SEITE ·|ShowChecks
 schauspiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU SPIEL ·|ShowChecks
 schaulager31|Tal/StandBids.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU LAGER ·|ShowChecks
@@ -337,6 +340,9 @@ weltmarke31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMARKE ·|World
 personen31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK PERSONEN ·|AuditPerson
 pause31|Tal/SeatMotion.cs|Tal/WorldChecks.cs|Griffspiel|OK PAUSE ·|WorldChecks
 objektfenster31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK OBJEKTFENSTER ·|WorldChecks
+angestellte31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK ANGESTELLTE ·|WorldChecks
+geplant31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK GEPLANTE ARBEITEN ·|WorldChecks
+inspektor31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK INSPEKTOR ·|WorldChecks
 nachfrage31|TalCore/DemandPulse.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK TAGESNACHFRAGE ·|Economy
 nachbarn31|TalCore/NeighbourFarms.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK NACHBARBETRIEBE ·|World
 tour31|TalCore/DispatchPlanner.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK VERKAUFSTOUR ·|Logistics
@@ -407,6 +413,11 @@ kreislauf31|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOS
 betriebfenster31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG FENSTER ·|EnterpriseChecks
 betriebspiel31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG SPIEL ·|EnterpriseChecks
 betriebalt31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG ALTSTAND ·|EnterpriseChecks
+kassenprognose31|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG PROGNOSE ·|Forecasts
+engpass31|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ENGPASS ·|ForecastLimits
+vorschau31|Tal/ForecastPage.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG VORSCHAU ·|EnterpriseChecks
+police31|TalCore/CropCover.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK ERNTEVERSICHERUNG ·|Cover
+policekasse31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK ERNTEVERSICHERUNG KASSE ·|EnterpriseChecks
 lastgrenze31|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|KIkern|OK MODELLDIENST ·|Run
 lastfenster31|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|KIspiel|OK KI-MODULE 3D ·|MindDeskChecks
 echtmatrix31|TalCore/ModelAdvice.cs|TalTests/RealModelTests.cs|Modellkern|OK ECHTMODELL MATRIX · gemma-4-12b-it ·|Matrix
@@ -420,3 +431,10 @@ kaufdialog31|Tal/StoreWindow.cs|Tal/FaceChecks.cs|Schalterspiel|OK KAUFDIALOG ·
 format31|Tal/Faces.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN FORMAT ·|FaceChecks
 regeln31|Tal/FaceChecks.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN REGELN ·|FaceSummary
 logik31|TalTests/LogicAudit.cs|TalTests/LogicAudit.cs|Logikkern|OK LOGIKPRÜFUNG ·|Check
+startprofil|TalTests/Start-Modell.ps1|TalTests/Startprofil-Test.ps1|Startskript|OK STARTPROFIL ·|
+antwortklein31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Antwortkern|OK ECHTMODELL MATRIX · gemma-4-e2b-it ·|Matrix
+antwort31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Antwortkern|OK ECHTMODELL MATRIX · gemma-4-12b-it ·|Matrix
+protokoll31|TalCore/DecisionMemory.cs|TalTests/WorldDecisionTests.cs|Protokollkern|OK ENTSCHEIDUNGSPROTOKOLL ·|Trail
+protokollspiel31|Tal/ValleyPulse.cs|Tal/MindDeskChecks.cs|Protokollspiel|OK KI-MODULE 3D ·|MindDeskChecks
+kleinspiel31|Tal/DeviceWindow.cs|Tal/MindLiveChecks.cs|Kleinspiel|OK ECHTMODELL 3D · gemma-4-e2b-it ·|MindLiveChecks
+kleintage31|TalCore/DecisionMemory.cs|TalTests/RealModelTests.cs|Kleinkern|OK ECHTMODELL TAGESLAUF · gemma-4-e2b-it ·|Days
