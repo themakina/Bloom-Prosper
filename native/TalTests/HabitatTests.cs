@@ -398,7 +398,8 @@ internal static class HabitatTests
         Check(Math.Abs(mean-50)<=6&&high-low>=15,$"Wiese {low} bis {high} %, Mittel {mean:0.0} %");
         var shaded=own.OrderByDescending(c=>grid.At(c).Shade).First();
         var sunny=own.Where(c=>grid.At(c).Shade<.05f&&grid.Lie(c) is {Damp:0}).OrderBy(c=>grid.At(c).Shelter).First();
-        Check(wet[shaded]>wet[sunny]&&grid.DryingReasons(shaded).Contains("Schatten")&&!grid.DryingReasons(sunny).Contains("Schatten"),
+        Check(wet[shaded]>wet[sunny]&&grid.DryingReasons(shaded).Contains("Schatten")&&!grid.DryingReasons(sunny).Contains("Schatten")
+            &&own.Where(c=>grid.At(c).Shade<.05f&&grid.Drying(c)>1.1f).All(c=>grid.DryingReasons(c).Contains("Sonne")),
             $"Schatten {wet[shaded]} % gegen Sonne {wet[sunny]} %");
         var shore=own.Where(c=>grid.Lie(c).Damp>.5f).OrderByDescending(c=>grid.Lie(c).Damp).First();
         double dryLand=own.Where(c=>grid.Lie(c).Damp==0&&grid.At(c).Shade<.05f).Average(c=>wet[c]);

@@ -45,6 +45,7 @@ public sealed partial class ClimateGrid
         var site=owner[i]>0?farm.By(owner[i]):null;
         var here=At(p,owner[i]>0?owner[i]:0);
         if(here.Shade>.45f)reasons.Add((here.Shade,"Schatten"));
+        else if(here.Shade<.05f&&Drying(p)>1.1f)reasons.Add((.4f,"Sonne"));
         if(here.Shelter>.4f)reasons.Add((here.Shelter,"Windschutz"));
         else if(here.Breeze>5)reasons.Add((here.Breeze/10,"Wind"));
         var (hollow,damp)=Lie(p);
