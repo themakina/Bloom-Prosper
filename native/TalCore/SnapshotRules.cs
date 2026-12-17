@@ -197,7 +197,7 @@ internal static class SnapshotRules
             l.Expense.Values.Concat(l.Income.Values).All(Euro.Valid) && l.Gain >= 0 && l.Cost >= 0;
         Require(ValidLog(f.Log) && f.Reports.Count == Math.Min(112, f.Day - 1), "Tageskasse");
         int day = f.Day - f.Reports.Count;
-        // Garden goods that a later catalogue brought into an existing save are priced from their first day on.
+        // Garden goods, tree fruits and jars that a later catalogue brought into an existing save are priced from their first day on.
         var priced = new HashSet<string>();
         foreach (var r in f.Reports)
         {
@@ -209,7 +209,7 @@ internal static class SnapshotRules
             {
                 if (r.Delta.ContainsKey(key)) { priced.Add(key); continue; }
                 // Products added after the recorded day had no price on that day.
-                Require(r.Day < s.Packs!.Since && Valley.Library.Recipes.ContainsKey(key) ||
+                Require((r.Day < s.Packs!.Since || !priced.Contains(key)) && Valley.Library.Recipes.ContainsKey(key) ||
                         r.Day < s.Fishery!.Since && Fishery.IsProduct(key) ||
                         (r.Day < s.Diary!.Since || !priced.Contains(key)) && (Valley.Atlas.Freshness.ContainsKey(key) || Valley.TreeFruitKey(key)), "Fehlender Tagespreis");
             }
