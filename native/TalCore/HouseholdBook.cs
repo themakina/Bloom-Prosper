@@ -16,6 +16,8 @@ public sealed record BudgetDay(int Day,int Household,decimal Opening,decimal Loc
 // Top ist sein Preis für ein erstes Stück. Jedes weitere Stück der Runde kostet etwas weniger,
 // und die Reihenfolge der Tour verschiebt, wer wie viel davon trägt. Value ist deshalb eine Schätzung.
 public sealed record DoorShare(int Household,int Units,decimal Value,decimal Top,int Premium,string Reason);
+// Eine Zeile der Preisaufschlüsselung: Einfluss mit Prozentsatz und sein Betrag in Euro.
+public sealed record PricePart(string Label,decimal Amount);
 public sealed record DoorDemand(string K,int Units,decimal Value,int Buyers,int Fans,IReadOnlyList<DoorShare> Shares)
 {
     public decimal Top=>Shares.Where(s=>s.Units>0).Select(s=>s.Top).DefaultIfEmpty().Max();
@@ -144,8 +146,7 @@ public sealed partial class Valley
     // frische Charge der Güte q ohne Linie für die Ware der Jahreszeit.
     public IReadOnlyList<DoorShare> DoorShares(string k,int q=1){
         if(!Produce(k)||q is <0 or >2)return [];
-        var lot=S.Lots.Where(l=>l.K==k&&Uncommitted(l)>0&&!IngredientHeld(l.K,l.Q)).OrderBy(l=>l.Until)
-            .ThenByDescending(l=>Game.Price(l.K,l.Q)).ThenBy(l=>l.Id).FirstOrDefault()??new Lot(0,k,q,1,F.Day,F.Day);
+        var lot=DoorLot(k,q);
         var shares=new List<DoorShare>();
         int offset=0;
         foreach(var a in Buyers.OrderByDescending(x=>DoorPremium(x.Id,k)).ThenByDescending(x=>Demand(x.Id)).ThenBy(x=>x.Id)){
@@ -158,6 +159,41 @@ public sealed partial class Valley
         }
         return shares;
     }
+    Lot DoorLot(string k,int q)=>S.Lots.Where(l=>l.K==k&&Uncommitted(l)>0&&!IngredientHeld(l.K,l.Q)).OrderBy(l=>l.Until)
+        .ThenByDescending(l=>Game.Price(l.K,l.Q)).ThenBy(l=>l.Id).FirstOrDefault()??new Lot(0,k,q,1,F.Day,F.Day);
+
+    // Preisaufschlüsselung an der Haustür (BP-066.05): woraus sich der Preis des ersten Stücks einer Ware
+    // für einen Haushalt zusammensetzt, mit derselben Charge wie DoorShares. Erst die Faktoren des
+    // Marktpreises (Game.PriceSteps), dann die Prozentpunkte des Haushalts und der Geschmack der Sorte
+    // auf diesen Preis. Jede Zeile ist der Unterschied zweier auf den Cent gerundeter Zwischenpreise,
+    // daher ergeben die Zeilen genau den Preis der Dorfrunde, und kein Einfluss zählt zweimal.
+    public IReadOnlyList<PricePart> DoorPriceParts(int id,string k){
+        if(id is <2 or >5||!Produce(k))return [];
+        var lot=DoorLot(k,1);
+        var steps=Game.PriceSteps(k,lot.Q).ToList();
+        decimal market=steps[^1].Price;
+        List<(string Label,int Points)> marks=[(Favorite(id,k)?"Lieblingsware":"Lieferung an die Haustür",Favorite(id,k)?18:4),
+            ("Vertrauen",TrustBonus(id)),("Kundenbuch",Loyalty(id)),("Schausiegel",Seal(k)),("Schwerpunkt",Focus(k))];
+        int raw=marks.Sum(x=>x.Points),premium=DoorPremium(id,k);
+        if(raw!=premium)marks.Add(("Nie unter dem Marktpreis",premium-raw));
+        marks.Add(("Geschmack der Sorte",TastePercent(lot)));
+        int points=0;
+        foreach(var (label,n) in marks){
+            if(n==0)continue;
+            points+=n;
+            steps.Add(($"{label} {(n>0?"+":"−")}{Math.Abs(n)} %",market*(100+points)/100m));
+        }
+        steps[^1]=(steps[^1].Label,PriceAtDoor(lot,id,0,1));
+        var parts=new List<PricePart>();
+        decimal before=0;
+        for(int i=0;i<steps.Count;i++){
+            decimal now=i==steps.Count-1?steps[i].Price:Euro.Round(steps[i].Price);
+            if(now!=before||i==0)parts.Add(new(steps[i].Label,now-before));
+            before=now;
+        }
+        return parts;
+    }
+
     // Nachfrage im Dorf je Ware: Erzeugnisse der Jahreszeit und alles, was auf dem Hof lagert.
     public IReadOnlyList<DoorDemand> VillageDemand(){
         return DemandGoods().Select(k=>{

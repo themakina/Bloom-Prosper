@@ -423,9 +423,11 @@ static class LogicAudit
         if (before == null) { run.V.FlushNotes(); before = Raw(run.V); }
         var step = run.V.NextStep();
         int offers = run.V.Possibilities().Count();
+        // The farm overview (BP-106.02) only reads as well.
+        int urgent = run.V.Overview().Count(l => l.Level >= 2);
         run.V.FlushNotes();
         string after = Raw(run.V);
-        if (after != before && Diff(Canon(before), Canon(after)) is var touched && touched != "gleich") run.Note("P1 Auskunft verändert Zustand", $"{step.Stage} · {offers} Möglichkeiten · {touched}");
+        if (after != before && Diff(Canon(before), Canon(after)) is var touched && touched != "gleich") run.Note("P1 Auskunft verändert Zustand", $"{step.Stage} · {offers} Möglichkeiten · {urgent} dringende Zeilen der Übersicht · {touched}");
         Asked++;
         if (run.V.Established) Daily++;
     }

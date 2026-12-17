@@ -284,6 +284,7 @@ wetterpflege31|TalCore/WetSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK WETTERKE
 regen3d31|Tal/ChainWindow.cs|Tal/WetChecks.cs|Kettenspiel|OK DAUERREGEN 3D ·|WetChecks
 frost31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST BEETE ·|Beds
 frostnaechte31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST NÄCHTE ·|Nights
+hitze31|TalCore/HeatSpell.cs|TalTests/HeatTests.cs|Kettenkern|OK HITZE ·|Run
 frostbluete31|TalCore/Orchard.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST BLÜTEN ·|Blossoms
 frostmarkt31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST MARKT ·|Market
 frostjahre31|TalCore/FrostSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK SPÄTFROST JAHRE ·|Years
@@ -471,3 +472,5 @@ protokoll31|TalCore/DecisionMemory.cs|TalTests/WorldDecisionTests.cs|Protokollke
 protokollspiel31|Tal/ValleyPulse.cs|Tal/MindDeskChecks.cs|Protokollspiel|OK KI-MODULE 3D ·|MindDeskChecks
 kleinspiel31|Tal/DeviceWindow.cs|Tal/MindLiveChecks.cs|Kleinspiel|OK ECHTMODELL 3D · gemma-4-e2b-it ·|MindLiveChecks
 kleintage31|TalCore/DecisionMemory.cs|TalTests/RealModelTests.cs|Kleinkern|OK ECHTMODELL TAGESLAUF · gemma-4-e2b-it ·|Days
+lage31|TalCore/FarmOverview.cs|TalTests/OverviewTests.cs|Lagekern|OK BETRIEBSÜBERSICHT ·|Run
+lagespiel31|Tal/OverviewWindow.cs|Tal/OverviewChecks.cs|Lagespiel|OK BETRIEBSÜBERSICHT IM HOFBUCH ·|OverviewChecks

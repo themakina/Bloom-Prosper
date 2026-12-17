@@ -345,7 +345,7 @@ BP-103.07	Trockenperioden mit Ankündigung und Regelstufen	climate	Bloom Atmosph
 BP-032.14	Trockenstress mit Folgen für Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
 BP-042.05	Drainage gegen Staunässe	resources	Bloom Resources	Kein Modellauftrag	–
 BP-066.04	Gemeinsame Knappheit aus Trockenheit, Nässe und Spätfrost	market	Bloom Market	Kein Modellauftrag	–
-BP-091.06	Drei Wirkungsketten in einem Fenster	risk	Bloom Risk	Kein Modellauftrag	–
+BP-091.06	Vier Wirkungsketten in einem Fenster	risk	Bloom Risk	Kein Modellauftrag	–
 BP-103.09	Dauerregen mit Nässe-Stufen und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-032.16	Fäulnis durch Staunässe mit Folgen für Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
 BP-103.12	Spätfrost mit Frostnächten und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
@@ -386,3 +386,16 @@ BP-086.02	Konkurrenz um Kunden und Preise	enterprise	Bloom Enterprise	Geplant	�
 BP-115.02	Systemübergreifende Logikprüfung	development	Bloom Development Center	Kein Modellauftrag	–
 BP-040.02	Standortstress nur einmal anrechnen	resources	Bloom Resources	Kein Modellauftrag	–
 BP-024.06	Dorfbesuche unabhängig von der Bildrate	priority	Arbeitsplanung	Geplant	–
+BP-017.04	Baupläne speichern und abschnittsweise freigeben	interaction	Bedienung	Geplant	–
+BP-025.13	Funktionale Zonen mit eigenen Regeln	workforce	Bloom Workforce	Geplant	–
+BP-106.02	Betriebsübersicht mit Sprung zur Ursache	space	Bloom Space	Kein Modellauftrag	–
+BP-024.07	Aufgabenprioritäten in sechs Stufen	priority	Arbeitsplanung	Geplant	–
+BP-025.11	Ausfälle mit Vorschlag zur Umplanung	workforce	Bloom Workforce	Geplant	–
+BP-025.12	Mehr Angestellte mit Gruppen und Leitung	workforce	Bloom Workforce	Geplant	–
+BP-079.01	Betriebsregeln mit Auslöser, Grenzen und Verlauf	automation	Bloom Automation	Geplant	–
+BP-066.05	Preisaufschlüsselung für jeden Verkaufsweg	households	Haushalte	Kein Modellauftrag	–
+BP-066.06	Lieferverträge mit Machbarkeitsprüfung	market	Bloom Market	Geplant	–
+BP-103.13	Hitzewelle, Hagel, Starkregen und Überflutung	climate	Bloom Atmosphere	Kein Modellauftrag	–
+BP-068.02	Stromversorgung mit Verbrauch und Ausfall	networks	Bloom Networks	Geplant	–
+BP-091.07	Ursachen für Wachstum, Gewinn und Aufträge	botany	Bloom Botany	Geplant	–
+BP-094.07	Freischaltungen mit Meldung und Übersicht	relations	Bloom Social	Geplant	–

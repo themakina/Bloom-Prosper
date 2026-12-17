@@ -64,7 +64,7 @@ public partial class Hud
     internal void OpenChain(string key="",string chain="")
     {
         OpenReview(ChainTab);
-        string pick=chain is "drought" or "wet" or "frost"?chain:V.LeadingChain;
+        string pick=chain is "drought" or "wet" or "frost" or "heat"?chain:V.LeadingChain;
         // Ein Glied, das nur eine andere Kette kennt, bestimmt die Kette.
         if(chain==""&&key!=""&&V.Chain(pick).Links.All(l=>l.Key!=key)&&V.Chains().FirstOrDefault(c=>c.Links.Any(l=>l.Key==key)) is {} other)pick=other.Key;
         ShowChain(pick,key);
@@ -139,22 +139,24 @@ public partial class Hud
 
     void ChainWindow()
     {
-        bool wet=chainName=="wet",frost=chainName=="frost";
+        bool wet=chainName=="wet",frost=chainName=="frost",heat=chainName=="heat";
         var chain=V.Chain(chainName);
         var links=chain.Links;
         int index=Math.Max(0,links.ToList().FindIndex(l=>l.Key==chainKey));
         var focus=links[index];
         Modal(133,65,1334,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Wirkungskette");
-        // Drei Ketten in einem Fenster, je eine Seite. Die gewählte bleibt, bis das Fenster neu geöffnet wird.
-        TabButton(413,111,134,43,"Trockenheit",()=>ShowChain("drought"),!wet&&!frost,size:16,control:"Kette Trockenheit",
+        // Vier Ketten in einem Fenster, je eine Seite. Die gewählte bleibt, bis das Fenster neu geöffnet wird.
+        TabButton(413,111,122,43,"Trockenheit",()=>ShowChain("drought"),!wet&&!frost&&!heat,size:16,control:"Kette Trockenheit",
             advice:"Tage ohne Niederschlag, Brunnen, Trockenstress und knappe Ware.");
-        TabButton(553,111,134,43,"Dauerregen",()=>ShowChain("wet"),wet,size:16,control:"Kette Dauerregen",
+        TabButton(541,111,122,43,"Dauerregen",()=>ShowChain("wet"),wet,size:16,control:"Kette Dauerregen",
             advice:"Nässe im Boden, Staunässe, Fäulnis und knappe verderbliche Ware.");
-        TabButton(693,111,134,43,"Spätfrost",()=>ShowChain("frost"),frost,size:16,control:"Kette Spätfrost",
+        TabButton(669,111,122,43,"Spätfrost",()=>ShowChain("frost"),frost,size:16,control:"Kette Spätfrost",
             advice:"Frostnächte im Frühling, erfrorene Triebe und Blüten, Vlies und knappe junge Ware.");
-        Button(840,111,160,43,"Zeitvergleich",()=>reviewTab=1);
-        Button(1010,111,150,43,"Tagesbuch",()=>reviewTab=0);
-        Button(1170,111,173,43,"Der Talbote",()=>App.Open("paper"));
+        TabButton(797,111,122,43,"Hitze",()=>ShowChain("heat"),heat,size:16,control:"Kette Hitze",
+            advice:"Heiße Tage am Hof, Verdunstung, Bodenfeuchte, Wasserbedarf und Hitzelast der Kulturen.");
+        Button(932,111,150,43,"Zeitvergleich",()=>reviewTab=1);
+        Button(1090,111,130,43,"Tagesbuch",()=>reviewTab=0);
+        Button(1228,111,160,43,"Der Talbote",()=>App.Open("paper"));
         // Heißt die laufende Stufe wie die Kette, steht der Name nur einmal da.
         T(chain.State.StartsWith(chain.Title,StringComparison.Ordinal)?chain.State.Replace(" · ","   ·   "):chain.Title+"   ·   "+chain.State,163,198,600,23,Ink,false,true);
         T("Jedes Glied wirkt auf das nächste. Wähle eines für Ursache und Rat.",777,198,660,16,Fade,false,false,true);

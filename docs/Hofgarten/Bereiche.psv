@@ -195,6 +195,8 @@
 091 103 042 066|Clienttest|native/Tal|WetChecks
 103 032 042 066 091|Kern|native/TalCore|FrostSpell
 103 032 042 066 091|Kerntest|native/TalTests|FrostTests
+103 032 091|Kern|native/TalCore|HeatSpell
+103 032 091|Kerntest|native/TalTests|HeatTests
 091 103 042 066|Clienttest|native/Tal|FrostChecks
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow
@@ -275,3 +277,7 @@
 071 069 066|Clienttest|native/Tal|EnterpriseChecks
 105 130 131 133 142|Client|native/Tal|Faces
 105 141 142|Clienttest|native/Tal|FaceChecks
+106 071 025 091 103|Kern|native/TalCore|FarmOverview
+106 071 025|Kerntest|native/TalTests|OverviewTests
+106 071 025 091|Client|native/Tal|OverviewWindow
+106 071|Clienttest|native/Tal|OverviewChecks

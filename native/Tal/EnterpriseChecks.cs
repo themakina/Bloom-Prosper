@@ -289,6 +289,16 @@ public partial class Main
         // Die Erklärung des Aufschlags bleibt bei jeder Länge im Fenster: Bis drei Zeilen steht sie unten, längere rücken hinauf.
         string longest=string.Join(" ",Enumerable.Repeat("Schausiegel und Schwerpunkt geben je Ware bis zu 14 % dazu.",5));
         Must(V.Buyers.All(b=>Ui.DoorTop(V.ExplainDoor(b.Id))==712)&&Ui.DoorTop(longest)<712,"Erklärung des Aufschlags im Fenster · "+Ui.DoorTop(longest));
+        // Preisaufschlüsselung (BP-066.05): Ein Klick auf eine Ware zeigt ihren Preis für den gewählten Haushalt Zeile für Zeile.
+        var priced=goods[0];int buyer=V.Buyers.Last().Id;
+        Hit("Haushaltsbuch "+buyer);yield return 0;
+        Hit("Preis "+priced.K);yield return 0;yield return 0;
+        var price=Ui.PriceView;
+        Must(price.Good==priced.K&&price.Household==buyer&&price.Lines>=2&&price.Sum==priced.Shares.Single(s=>s.Household==buyer).Top,
+            $"Preisaufschlüsselung im Haushaltsbuch · {price.Lines} Zeilen, {price.Sum}");
+        Ui.AuditPremium();
+        Hit("Zurück zur Nachfrage");yield return 0;
+        Must(Ui.PriceView.Good==""&&Ui.BudgetView.Goods==Math.Min(9,goods.Count),"Zurück zur Nachfrage im Dorf");
         Ui.AuditPremium();Shot("haushaltsbuch");
         Must(ValleyStore.Encode(V).SequenceEqual(looked),"Ansehen ändert den Hof nicht");
         Must(wanted>0,"Ein Haushalt hat Bedarf");
@@ -322,7 +332,7 @@ public partial class Main
         Open("");yield return 0;
         GD.Print("OK HAUSHALTSBUCH FENSTER · Hofsuche unter Etat und Reiter Haushalte führen hinein · ",V.Buyers.Count()," Haushalte mit ",listed,
             " Tagen wie im Kern · ",Euro.Show(pay)," Lohn, ",Euro.Show(atFarm)," bei dir und ",Euro.Show(atShop)," im Fachmarkt in 7 Tagen · Nachfrage im Dorf für ",
-            goods.Count," Waren wie im Kern · Erklärung des Aufschlags im Fenster · Planen wählt ",V.S.People[wanted].Name,", die Dorfrunde bringt ",round.Count," Stück für ",Euro.Show(delivered),
+            goods.Count," Waren wie im Kern · Erklärung des Aufschlags im Fenster · Preisaufschlüsselung auf den Cent · Planen wählt ",V.S.People[wanted].Name,", die Dorfrunde bringt ",round.Count," Stück für ",Euro.Show(delivered),
             " und steht als Ausgabe im Buch · Ansehen ändert nichts · gespeichert und geladen");
 
         // The show garden predates the books. It receives an opening balance and keeps its accounts in play.

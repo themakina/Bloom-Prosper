@@ -12,10 +12,15 @@ public partial class Hud
     (int Revision,int Day,decimal Money,int Minute) demandKey;
     IReadOnlyList<DoorDemand> demandShown=[];
     (int Household,string Text,float Top) doorShown=(0,"",DoorBottom);
+    // Preisaufschlüsselung einer Ware für den gewählten Haushalt (BP-066.05), gerechnet je Spielminute.
+    string priceGood="";
+    (int Household,string Good,IReadOnlyList<PricePart> Parts) priceShown=(0,"",[]);
     const int DemandLines=9,DoorBottom=712,DoorLine=19,DoorLines=3;
     // Read by the client probe: open page, chosen household, listed days and listed goods.
     internal (bool Open,int Household,int Days,int Goods) BudgetView=>(App.Panel=="freight"&&routePage==11,budgetHousehold,budgetRows,demandRows);
     internal int FreightMask=>draft.Mask;
+    internal (string Good,int Household,int Lines,decimal Sum) PriceView=>priceGood==""||!BudgetView.Open?("",0,0,0):
+        (priceShown.Good,priceShown.Household,priceShown.Parts.Count,priceShown.Parts.Sum(x=>x.Amount));
 
     void OpenBudget(int household=0){
         if(household is >=2 and <=5)budgetHousehold=household;
@@ -25,7 +30,7 @@ public partial class Hud
     // The demand only changes with the farm, the clock or the wallets, so it is computed once per game minute.
     IReadOnlyList<DoorDemand> ShownDemand(){
         var key=(V.Revision,F.Day,F.Money,(int)F.Minutes);
-        if(!ReferenceEquals(demandOf,V)||key!=demandKey){demandShown=V.VillageDemand();demandOf=V;demandKey=key;doorShown=(0,"",DoorBottom);}
+        if(!ReferenceEquals(demandOf,V)||key!=demandKey){demandShown=V.VillageDemand();demandOf=V;demandKey=key;doorShown=(0,"",DoorBottom);priceShown=(0,"",[]);}
         return demandShown;
     }
     // Die Erklärung des Aufschlags an der Haustür steht unten links. Braucht sie mehr als drei Zeilen,
@@ -43,6 +48,30 @@ public partial class Hud
         ShownDemand();
         if(doorShown.Household!=id){string text=V.ExplainDoor(id);doorShown=(id,text,DoorTop(text));}
         return (doorShown.Text,doorShown.Top);
+    }
+    IReadOnlyList<PricePart> ShownPrice(int id,string k){
+        ShownDemand();
+        if(priceShown.Household!=id||priceShown.Good!=k)priceShown=(id,k,V.DoorPriceParts(id,k));
+        return priceShown.Parts;
+    }
+    // Woraus sich der Preis des ersten Stücks an der Haustür zusammensetzt: Grundpreis, Markt, Güte,
+    // Aufschläge des Haushalts und Geschmack der Sorte, jede Zeile mit ihrem Betrag in Euro.
+    void PriceBreakdown(int id,string k,string name){
+        T($"Preis an der Haustür · {Product(k)}",826,262,350,19,Ink,false,true);
+        Button(1186,248,222,40,"Zurück zur Nachfrage",()=>priceGood="",size:15,control:"Zurück zur Nachfrage");
+        T($"Erstes Stück für {name}",826,304,400,14,Fade);
+        var parts=ShownPrice(id,k);
+        int y=340;
+        foreach(var part in parts){
+            DrawLine(new(820,y-13),new(1414,y-13),Line,1);
+            T(part.Label,826,y,380,15,Ink);
+            T(y==340?Euro.Show(part.Amount):Cash(part.Amount),1220,y,188,15,part.Amount<0?Rust:y==340?Ink:Green,false,false,true);
+            y+=24;
+        }
+        DrawLine(new(820,y-13),new(1414,y-13),Line,1);
+        T("Preis an der Haustür",826,y,380,15,Ink,false,true);
+        T(Euro.Show(parts.Sum(x=>x.Amount)),1220,y,188,15,Green,false,true,true);
+        if(y<640)Hint("Jedes weitere Stück der Dorfrunde kostet etwas weniger, weil das Angebot am Markt mit jedem Stück steigt.",826,y+34,582,Fade,14,19);
     }
     void BudgetBook(){
         int id=budgetHousehold is >=2 and <=5?budgetHousehold:2;
@@ -89,6 +118,9 @@ public partial class Hud
         // What the village would buy today.
         Box(806,240,622,542,Leaf,14);
         var demand=ShownDemand();
+        if(priceGood!=""&&demand.Any(g=>g.K==priceGood))PriceBreakdown(id,priceGood,a.Name);
+        else{
+        priceGood="";
         PageBar("Nachfrage im Dorf heute",826,256,582,demand.Count,demandPage,DemandLines,n=>demandPage=n);
         demandPage=Math.Clamp(demandPage,0,Math.Max(0,(demand.Count-1)/DemandLines));
         string[] cols=["Ware",a.Name,"Dorf","Wert"];
@@ -100,6 +132,8 @@ public partial class Hud
         foreach(var g in shown){
             DrawLine(new(820,row-14),new(1414,row-14),Line,1);
             var mine=g.Shares.FirstOrDefault(s=>s.Household==id);
+            string good=g.K;
+            RowFace(new(820,row-14,594,28),"Preis "+good,()=>priceGood=good,tip:"Preisaufschlüsselung für "+a.Name);
             T(Product(g.K),cx[0],row,cw[0],15,Ink);
             if(mine is {Units:>0})T($"{mine.Units} Stück · {Euro.Show(mine.Value)}",cx[1],row,cw[1],15,Green);
             else T(mine?.Reason is {Length:>0} why?why:"–",cx[1],row,cw[1],15,mine?.Reason=="Etat zu klein"?Rust:Fade);
@@ -108,8 +142,9 @@ public partial class Hud
             row+=30;
         }
         if(demand.Count==0)Hint("Heute ist keine Ware der Jahreszeit auf dem Hof oder im Handel.",826,350,582,Fade,15,20);
-        Hint("Die Dorfrunde beliefert zuerst die Haushalte mit dem höchsten Aufschlag, jeden bis zu Bedarf und Etat. Mit jedem Stück fällt der Preis, unterwegs zählt die Reihenfolge der Wege.",
+        Hint("Die Dorfrunde beliefert zuerst die Haushalte mit dem höchsten Aufschlag, jeden bis zu Bedarf und Etat. Mit jedem Stück fällt der Preis. Ein Klick auf eine Ware zeigt ihren Preis im Einzelnen.",
             826,642,582,Fade,14,19);
+        }
         int mask=1<<(id-2);
         Button(826,718,300,44,$"Für {a.Name} planen",()=>{draft=draft with{Mask=mask,Target=Valley.Village};FreightTab(0);},
             blocked:V.Demand(id)>0?null:"Dieser Haushalt hat heute keinen weiteren Bedarf.",control:"Buch liefern "+id);
