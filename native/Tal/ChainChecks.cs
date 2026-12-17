@@ -19,8 +19,9 @@ public partial class Main
         Must(new[]{"Zeitvergleich","Heute Nacht","Hofkasse","Beetvergleich","Dorfhandel","Der Talbote","Hofchronik","Wirkungskette"}.All(Ui.HasAction),"Hofbuch mit Wirkungskette");
         Ui.AuditPremium();
         Hit("Wirkungskette");yield return 0;
-        Must(Panel=="ledger"&&Frozen&&Ui.ChainFocus=="weather"&&Enumerable.Range(1,12).All(i=>Ui.HasAction("Glied "+i))&&
-            Ui.HasAction("Kette handeln")&&!Ui.HasAction("Wasser liefern")&&!Ui.HasAction("Lieferung mehr"),"Ruhige Kette im Hofbuch");
+        Must(Panel=="ledger"&&Frozen&&Ui.ChainName=="drought"&&Ui.ChainFocus=="weather"&&Enumerable.Range(1,12).All(i=>Ui.HasAction("Glied "+i))&&
+            Ui.HasAction("Kette handeln")&&!Ui.HasAction("Wasser liefern")&&!Ui.HasAction("Lieferung mehr")&&
+            Ui.HasAction("Kette Trockenheit")&&Ui.HasAction("Kette Dauerregen")&&!Ui.HasAction("Drainage legen"),"Ruhige Kette im Hofbuch");
         int regions=Ui.AuditPremium();
         // Kein Abschnitt wird gekürzt, auch nicht mit vier eng verbundenen treuen Stammkunden.
         var widest=V.DroughtChain().Links[^1] with{Value=string.Join(" · ",V.Buyers.Select(a=>$"{a.Name} {Valley.TrustName(DryLedger.TrustLimit)} +{DryLedger.TrustLimit} %, {Patron.Names[^1]} +{Patron.Step*Patron.Steps.Length} %"))};
@@ -30,7 +31,7 @@ public partial class Main
         Must(Ui.Explaining&&Ui.GuideTopic=="chain","Hilfe zum Fenster");
         Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;
         Open("");yield return 0;
-        Must(V.S.Dry==null&&ValleyStore.Encode(V).SequenceEqual(quiet),"Lesen änderte den Hof");
+        Must(V.S.Dry==null&&V.S.Wet==null&&ValleyStore.Encode(V).SequenceEqual(quiet),"Lesen änderte den Hof");
 
         // Regel über das Fenster wählen. Mittel zeigt alle Folgen, auch den Vertrauensverlust.
         Ui.OpenChain();yield return 0;
@@ -77,13 +78,13 @@ public partial class Main
         Open("paper");yield return 0;
         var edition=V.Edition().ToList();
         Must(edition.Count<=4&&edition[0]==V.DryHeadline()&&edition[0].StartsWith("Trockenperiode",StringComparison.Ordinal)&&
-            edition[^1].Contains("Morgen",StringComparison.Ordinal),"Talbote mit Schlagzeile und Wetter");
+            edition[^1].Contains("Morgen",StringComparison.Ordinal)&&V.LeadingChain=="drought","Talbote mit Schlagzeile und Wetter");
         regions+=Ui.AuditPremium();
         Shot("kette-talbote");
         Hit("Wirkungskette");yield return 0;
         var chain=V.DroughtChain();
         int worst=chain.Links.Max(l=>l.Level);
-        Must(Panel=="ledger"&&chain.Stage==2&&chain.Links.First(l=>l.Level==worst).Key==Ui.ChainFocus,"Auffälligstes Glied zuerst");
+        Must(Panel=="ledger"&&Ui.ChainName=="drought"&&chain.Stage==2&&chain.Links.First(l=>l.Level==worst).Key==Ui.ChainFocus,"Auffälligstes Glied zuerst");
         regions+=Ui.AuditPremium();
         Shot("kette-trocken");
 
@@ -104,7 +105,7 @@ public partial class Main
         decimal money=V.F.Money,well=V.S.Water.Well;
         Hit("Wasser liefern");yield return 0;
         Hit("Lieferung abbrechen");yield return 0;
-        Must(V.F.Money==money&&V.S.Water.Well==well&&Ui.ChainLitres==1,"Abbruch führt ohne Buchung zur Kette zurück");
+        Must(V.F.Money==money&&V.S.Water.Well==well&&Ui.ChainLitres==1&&Ui.ChainName=="drought","Abbruch führt ohne Buchung zur Kette zurück");
         Hit("Wasser liefern");yield return 0;
         Hit("Lieferung bestätigen");yield return 0;
         Must(V.F.Money==money-one.Cost&&V.S.Water.Well==well+1&&V.F.Log.Expense["Wasserlieferung"]==one.Cost&&V.WaterPaid==one.Cost&&
@@ -122,8 +123,9 @@ public partial class Main
 
         // Regel: Aus nimmt alle Folgen zurück, die Wahl bleibt im Spielstand.
         Hit("Trockenperioden Aus");yield return 0;
-        // Das Wetter und der Vergleich der Tagesergebnisse bleiben Tatsachen, alle Folgen ruhen.
-        Must(V.DryRule==0&&V.RegionalShortage==0&&V.WellYield==100&&V.DroughtChain() is {Stage:0} off&&
+        // Das Wetter und der Vergleich der Tagesergebnisse bleiben Tatsachen, alle Folgen ruhen. Im Tal bleibt
+        // höchstens die Lücke, die ein früherer Dauerregen hinterlassen hat.
+        Must(V.DryRule==0&&V.RegionalShortage==(V.S.Wet?.Gap??0)&&V.WellYield==100&&V.DroughtChain() is {Stage:0} off&&
             off.Links.All(l=>l.Level==0||l.Key is "weather" or "profit")&&!Ui.HasAction("Wasser liefern"),"Regel Aus ohne Folgen");
         Hit("Trockenperioden Mittel");yield return 0;
         Must(V.DryRule==2&&V.RegionalShortage==gap&&V.WellYield==yield&&V.WaterPaid==paid,"Regel zurück auf Mittel");
@@ -142,18 +144,18 @@ public partial class Main
         regions+=Ui.AuditPremium();
         Shot("kette-verlauf");
 
-        // Regelseite: achte Zeile, Vorgaben stellen die Trockenregel mit.
+        // Regelseite: Zeilen für beide Wetterketten, jede Vorgabe stellt beide Regeln.
         Hit("Natur Spielregeln");yield return 0;
         regions+=Ui.AuditPremium();
         Shot("kette-regeln");
         Hit("Trockenperioden Stark");yield return 0;
-        Must(V.DryRule==3,"Regelseite stellt Trockenperioden");
+        Must(V.DryRule==3&&V.WetRule==WetLedger.DefaultRule,"Regelseite stellt Trockenperioden");
         Hit("Entspannt   ·   alles aus");yield return 0;
-        Must(V.DryRule==0&&V.Nature==HabitatSettings.Relaxed,"Entspannt schaltet die Kette aus");
+        Must(V.DryRule==0&&V.WetRule==0&&V.Nature==HabitatSettings.Relaxed,"Entspannt schaltet beide Ketten aus");
         Hit("Mit Folgen   ·   alles mittel");yield return 0;
-        Must(V.DryRule==2&&V.Nature==HabitatSettings.Active,"Mit Folgen stellt Mittel");
+        Must(V.DryRule==2&&V.WetRule==2&&V.Nature==HabitatSettings.Active,"Mit Folgen stellt Mittel");
         Hit("Standard   ·   sichtbar");yield return 0;
-        Must(V.DryRule==DryLedger.DefaultRule&&V.Nature==HabitatSettings.Natural,"Standard");
+        Must(V.DryRule==DryLedger.DefaultRule&&V.WetRule==WetLedger.DefaultRule&&V.Nature==HabitatSettings.Natural,"Standard");
         Hit("Trockenperioden Mittel");yield return 0;
         Hit("Wirkungskette");yield return 0;
         Must(Panel=="ledger"&&V.DryRule==2&&Ui.HasAction("Glied 12"),"Von der Regelseite zur Kette");
@@ -191,8 +193,8 @@ public partial class Main
         }
         Must(V.DryHistory.Count==1&&V.DryDays==0&&V.DryHistory[0] is {} past&&past.Start+past.Days==V.F.Day&&past.Days==longest&&
             past.Water==paid&&past.Peak>=2&&past.Thirst>=stress,"Abgeschlossene Trockenperiode im Hofbuch");
-        Ui.OpenChain();yield return 0;
-        Must(Panel=="ledger"&&V.DroughtChain().State!=""&&V.DroughtChain().Links.All(Ui.ChainFits),$"Kette nach dem Regen");
+        Ui.OpenChain("","drought");yield return 0;
+        Must(Panel=="ledger"&&Ui.ChainName=="drought"&&V.DroughtChain().State!=""&&V.DroughtChain().Links.All(Ui.ChainFits),$"Kette nach dem Regen");
         regions+=Ui.AuditPremium();
         Shot("kette-danach");
         Open("");yield return 0;
