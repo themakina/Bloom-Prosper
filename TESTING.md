@@ -28,6 +28,28 @@ python3 -B native/Tools/check_registry.py
 node docs/Hofgarten/register-test.cjs
 ```
 
+## Prüflauf nach einer Änderung am Spiel
+
+Jede Änderung unter `native/Tal`, `native/TalCore`, `native/Core`, `native/TalTests` oder `native/Checks` und jede geänderte `.cs`-Datei braucht einen eigenen Prüflauf mit eigenem Protokoll. Der [Prüfstand](docs/Hofgarten/Pruefstand.json) ordnet jedes Protokoll genau einem Lauf zu, `projektstand.py` prüft diese Kette. Ältere Protokolle bleiben unverändert und gelten für ihren Spielcode weiter.
+
+**Vorbereitung** · Godot 4.5.1 .NET und das .NET 8 SDK bereitstellen und `GODOT` auf die ausführbare Godot-Datei setzen. Eine neue `.cs`-Datei unter `native/Tal` braucht ihre `.cs.uid` im selben Commit, Godot legt sie mit `"$GODOT" --headless --path native/Tal --import` an. Neue Quelldateien in den [Dateizuständigkeiten](docs/Hofgarten/Bereiche.psv) eintragen. Die Kernproben stehen in [Program.cs](native/TalTests/Program.cs), die Clientproben in [Playthrough.cs](native/Tal/Playthrough.cs). Eine einzelne Probe läuft so, hier die Betriebsregeln:
+
+```sh
+dotnet build native/TalTests -c Release
+dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --regeln
+dotnet build native/Tal
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-regeln
+```
+
+Die Regeln für Bedienflächen (`OK SCHALTFLÄCHEN REGELN`) meldet nur der vollständige Clientlauf.
+
+1. **Spielcode.** Den aktuellen Stand von `main` einarbeiten und den Spielcode committen. Dieser Commit ist der `code` des Laufs.
+2. **Protokoll.** Im sauberen Arbeitsbaum `bash native/Tools/einzelnachweis.sh . <Name>-Linux.txt "<Beschreibung>"` ausführen. Das Skript übersetzt frisch und schreibt den vollständigen Kernlauf, den vollständigen Clientlauf und alle Hilfeziele nach `docs/Weitental2/Tests31`. Einen vorhandenen Namen lehnt es ab. Das Protokoll allein committen, dieser Commit ist `results`.
+3. **Prüfstand und Belege.** `python3 -B native/Tools/pruefstand_eintragen.py . <code> <results> <Name>-Linux.txt` verschiebt den bisherigen Lauf ins Archiv und trägt den neuen ein. In [register3d.py](native/Tools/register3d.py) unter `LOG` die Belegarten des Pakets auf das neue Protokoll stellen. Neue Belegarten kommen in `PROBE_TYPES` und `EVIDENCE`, neue Belege mit eindeutigem Schlüssel in die [Nachweise](docs/Hofgarten/Nachweise.psv).
+4. **Texte.** In den [Prüfergebnissen](docs/Weitental2/TESTING.md) einen Abschnitt für den Lauf anlegen und den Absatz unter „Was kam nach 1.0.0.0 hinzu?“ auf ihn stellen. Der Abschnitt des Vorgängers nennt danach dessen Spielcode statt des aktuellen. Im [Projektstand](PROJECT_STATUS.md#welcher-stand-gilt) den Lauf anhängen und den Vorgänger mit seinem Spielcode nennen. Im [Prüfbericht](docs/Hofgarten/Pruefbericht.md) eine Zeile mit dem Link auf das Protokoll im `results`-Commit ergänzen. [Änderungen](CHANGELOG.md), [Spieltipps](docs/Weitental2/SPIELTIPPS.md), [Prioritäten](ROADMAP.md) und [offene Risiken](TECHNICAL_DEBT.md) im selben Schritt pflegen.
+5. **Prüfungen.** `git fetch origin --tags`, dann `python3 -B native/Tools/registry.py`, die Befehle unter [Register pflegen](#register-pflegen), `python3 -B native/Tools/dokulinks.py` und `python3 -B native/Tools/projektstand.py`. Auf einem Arbeitszweig bleibt nur der Hinweis, dass der Arbeitsstand von einem sauberen `main` abweicht.
+6. **Integration.** Immer nur eine Änderung zur Zeit nach `main` zusammenführen. Bringt `main` inzwischen Spielcode eines anderen Pakets, `main` einarbeiten und ab Schritt 1 mit einem neuen Protokollnamen wiederholen. Reine Textänderungen aus `main` lassen den Lauf gültig. Die Versionsnummer bleibt bis zum nächsten Windows-Lauf 1.0.0.0, Neuerungen stehen im Änderungsverlauf unter „Nächste Version · In Entwicklung“.
+
 ## Spielbare Freigabe
 
 [Entwicklungsstandard](DEVELOPMENT_STANDARDS.md) befolgen. Betroffene Mechaniken, Altspielstände und Rückwege prüfen. Den [Windows-Export und die Paketprüfung](BUILD_WINDOWS.md) aus einem sauberen Checkout ausführen. Bericht und Prüfsumme beim zugehörigen Release hinterlegen. Linux-Tests, Paketinhalt, native Windows-Ausführung, Hardwaremessungen und persönliche Spielabnahme getrennt bewerten.

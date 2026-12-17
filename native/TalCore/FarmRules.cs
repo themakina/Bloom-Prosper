@@ -8,13 +8,15 @@ namespace Tal;
 // den leeren Brunnen können ihre Handlung vorschlagen (Gießen, Ernten, Wasserlieferung) oder sie selbst ausführen,
 // solange die Kosten des Tages das Kostenlimit der Regel nicht übersteigen. Ausgeführt wird immer über dieselben
 // Befehle wie von Hand. Je Handlung und Ort steht höchstens ein Vorschlag offen, deshalb bucht keine zweite Regel
-// dasselbe doppelt, und das Tageslimit verhindert Schleifen.
+// dasselbe doppelt, und das Tageslimit verhindert Schleifen. Fehlt jemand aus dem Team, kann eine Regel die Vertretung
+// vorschlagen oder buchen, über dieselben Befehle wie das Fenster Personal (CoverFor, CoverNote, StandIn).
 public sealed class FarmRule
 {
     public string Id{get;set;}="";
     // dry: Feuchte eines bepflanzten Beets unter der Grenze in Prozent. seeds: Samen im Vorrat unter der Grenze.
     // ripe: mindestens so viele erntereife Beete. well: Liter im Brunnen unter der Grenze. store: Lager ab der
-    // Grenze in Prozent belegt. cash: Kasse unter der Grenze in Euro.
+    // Grenze in Prozent belegt. cash: Kasse unter der Grenze in Euro. absent: Jemand mit Vertrag fehlt in einer Schicht,
+    // die in höchstens so vielen Stunden beginnt, und noch springt niemand ein.
     public string Trigger{get;set;}="";
     public int Limit{get;set;}
     // Höchstens so viele Meldungen dieser Regel an einem Spieltag.
@@ -38,7 +40,11 @@ public sealed record RuleRun(int Day,int Minute,string Rule,string Text,int Site
 }
 
 // Offener Vorschlag einer Regel. Er gilt bis zum Abend des Tages, an dem die Regel ihn gemacht hat.
-public sealed record RuleOffer(string Rule,int Day,int Minute,string Action,int Site,int Litres,decimal Cost,string Text);
+// Person nennt bei einer Vertretung die fehlende Person, sonst steht dort nichts.
+public sealed record RuleOffer(string Rule,int Day,int Minute,string Action,int Site,int Litres,decimal Cost,string Text)
+{
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Person{get;init;}
+}
 
 public sealed class RuleBook
 {
@@ -50,11 +56,13 @@ public sealed class RuleBook
 
     public static readonly string[] Modes=["ask","auto"];
     // Handlung je Auslöser. Saatvorrat, Lager und Kasse melden nur.
-    public static string? ActionOf(string trigger)=>trigger switch{"dry"=>"water","ripe"=>"harvest","well"=>"delivery",_=>null};
+    public static string? ActionOf(string trigger)=>trigger switch{"dry"=>"water","ripe"=>"harvest","well"=>"delivery","absent"=>"cover",_=>null};
+    // Handlungen, die Geld kosten. Nur für sie lohnt ein Kostenlimit über 0 €.
+    public static bool Paid(string trigger)=>trigger is "well" or "absent";
 
-    public static readonly string[] Triggers=["dry","seeds","ripe","well","store","cash"];
+    public static readonly string[] Triggers=["dry","seeds","ripe","well","store","cash","absent"];
     public static (int Min,int Max) Range(string trigger)=>trigger switch{
-        "dry"=>(5,95),"seeds"=>(1,99),"ripe"=>(1,50),"well"=>(5,70),"store"=>(50,100),"cash"=>(5,1000),_=>(0,-1)};
+        "dry"=>(5,95),"seeds"=>(1,99),"ripe"=>(1,50),"well"=>(5,70),"store"=>(50,100),"cash"=>(5,1000),"absent"=>(2,36),_=>(0,-1)};
 
     // Nummer einer Regel aus ihrer Kennung "r<n>", sonst 0.
     public static int Number(string id)=>id.Length>1&&id[0]=='r'&&int.TryParse(id.AsSpan(1),out int n)&&id==$"r{n}"?n:0;
@@ -71,10 +79,11 @@ public sealed class RuleBook
                 Number(e.Rule) is var n&&n>=1&&n<book.Next&&e.Act is null or "ask" or "auto" or "yes" or "no"&&
                 (e.Deed==null||e.Deed.Length is >0 and <=200)&&e.Spent>=0&&e.Spent<=MaxBudget&&Euro.Valid(e.Spent))&&
             (book.Offers==null||book.Offers.Count is >0 and <=MaxOffers&&
-                book.Offers.Select(o=>(o.Action,o.Site)).Distinct().Count()==book.Offers.Count&&
+                book.Offers.Select(o=>(o.Action,o.Site,o.Person)).Distinct().Count()==book.Offers.Count&&
                 book.Offers.All(o=>book.Rules.Any(r=>r.Id==o.Rule&&r.Mode!=null&&ActionOf(r.Trigger)==o.Action)&&
                     o.Day>=1&&o.Day<=s.Farm.Day&&o.Minute is >=0 and <1440&&o.Site>=0&&
                     o.Litres is >=0 and <=Irrigation.Quota&&(o.Action=="delivery")==(o.Litres>0)&&
+                    (o.Action=="cover")==(o.Person is {Length:>0 and <=40})&&
                     o.Cost>=0&&o.Cost<=MaxBudget&&Euro.Valid(o.Cost)&&o.Text.Length is >0 and <=200))&&
             book.Log.Zip(book.Log.Skip(1)).All(p=>(p.First.Day,p.First.Minute).CompareTo((p.Second.Day,p.Second.Minute))<=0);
     }
@@ -89,7 +98,7 @@ public sealed partial class Valley
     public static string ModeName(string? mode)=>mode switch{"ask"=>"Vorschlag","auto"=>"Selbst",_=>"Melden"};
     // Was eine Regel mit diesem Auslöser tun kann, für Fenster und Hinweise.
     public static string ActionName(string trigger)=>RuleBook.ActionOf(trigger) switch{
-        "water"=>"Beet gießen","harvest"=>"Beet ernten","delivery"=>"Wasser liefern lassen",_=>""};
+        "water"=>"Beet gießen","harvest"=>"Beet ernten","delivery"=>"Wasser liefern lassen","cover"=>"Vertretung buchen",_=>""};
 
     public static string RuleTitle(FarmRule r)=>r.Trigger switch{
         "dry"=>$"Beet unter {r.Limit} % Feuchte",
@@ -98,6 +107,7 @@ public sealed partial class Valley
         "well"=>$"Brunnen unter {r.Limit} l",
         "store"=>$"Lager ab {r.Limit} % belegt",
         "cash"=>$"Kasse unter {r.Limit} €",
+        "absent"=>$"Ausfall binnen {r.Limit} h",
         _=>r.Trigger
     };
 
@@ -123,7 +133,10 @@ public sealed partial class Valley
     }
     static string ModeDeed(FarmRule r)=>r.Mode switch{
         "ask"=>$"schlägt „{ActionName(r.Trigger)}“ vor",
-        "auto"=>r.Trigger=="well"?$"lässt Wasser bis {r.Budget} € am Tag selbst liefern":$"gibt „{ActionName(r.Trigger)}“ selbst in Auftrag",
+        "auto"=>r.Trigger switch{
+            "well"=>$"lässt Wasser bis {r.Budget} € am Tag selbst liefern",
+            "absent"=>$"bucht Vertretungen bis {r.Budget} € am Tag selbst",
+            _=>$"gibt „{ActionName(r.Trigger)}“ selbst in Auftrag"},
         _=>"meldet sich in der Hofpost"};
 
     // Wechselt die Arbeitsweise einer Regel. Zurück auf Melden verwirft ihre offenen Vorschläge.
@@ -144,8 +157,8 @@ public sealed partial class Valley
     }
 
     // Führt einen offenen Vorschlag über denselben Befehl aus, den das Spiel von Hand nutzt.
-    public Result ConfirmRuleOffer(string action,int site){
-        if(S.Rules?.Offers?.Find(o=>o.Action==action&&o.Site==site) is not {} offer)return No("Diesen Vorschlag gibt es nicht mehr.");
+    public Result ConfirmRuleOffer(string action,int site,string? person=null){
+        if(S.Rules?.Offers?.Find(o=>o.Action==action&&o.Site==site&&o.Person==person) is not {} offer)return No("Diesen Vorschlag gibt es nicht mehr.");
         // Abgelaufene Vorschläge räumt die nächste Prüfung zur vollen Stunde ab. Ein abgelehnter Befehl ändert nichts.
         if(offer.Day<F.Day)return No("Der Vorschlag galt nur bis gestern Abend.");
         var done=RunOffer(offer);
@@ -155,8 +168,8 @@ public sealed partial class Valley
         Revision++;
         return done;
     }
-    public Result DropRuleOffer(string action,int site){
-        if(S.Rules?.Offers?.Find(o=>o.Action==action&&o.Site==site) is not {} offer)return No("Diesen Vorschlag gibt es nicht mehr.");
+    public Result DropRuleOffer(string action,int site,string? person=null){
+        if(S.Rules?.Offers?.Find(o=>o.Action==action&&o.Site==site&&o.Person==person) is not {} offer)return No("Diesen Vorschlag gibt es nicht mehr.");
         DropOffer(offer);
         LogRule(offer,"no",$"Vorschlag verworfen: {offer.Text}.",0);
         Revision++;
@@ -174,7 +187,7 @@ public sealed partial class Valley
     }
 
     // Die Handlung einer Regel zum Befund. null, wenn heute nichts zu tun ist, etwa weil der Brunnen nichts mehr fasst.
-    RuleOffer? RulePlan(FarmRule rule,int site,int minute){
+    RuleOffer? RulePlan(FarmRule rule,int site,string? person,int minute){
         switch(RuleBook.ActionOf(rule.Trigger)){
             case "water":case "harvest":{
                 string tool=RuleBook.ActionOf(rule.Trigger)!;
@@ -185,6 +198,10 @@ public sealed partial class Valley
                 int room=WaterOffer(1).Room;
                 if(room<1||WaterOffer(room) is not {Ok:true} quote)return null;
                 return new(rule.Id,F.Day,minute,"delivery",0,room,quote.Cost,$"{room} l Wasser liefern lassen für {Euro.Show(quote.Cost)}");
+            }
+            case "cover":{
+                if(person==null||Employee(person) is not {} w||CoverFor(w) is not {} p||p.Cost>RuleBook.MaxBudget)return null;
+                return new(rule.Id,F.Day,minute,"cover",0,0,p.Cost,CoverText(w,p)){Person=person};
             }
             default:return null;
         }
@@ -197,6 +214,12 @@ public sealed partial class Valley
                 var quote=WaterOffer(o.Litres);
                 if(quote.Ok&&quote.Cost!=o.Cost)return No("Der Wasserpreis hat sich geändert. Die Regel schlägt die Lieferung neu vor.");
                 return ConfirmWaterDelivery(quote);
+            }
+            case "cover":{
+                if(o.Person==null||Employee(o.Person) is not {} w)return No("Diese Person arbeitet nicht mehr auf deinem Hof.");
+                if(CoverFor(w) is not {} p)return No(CoverNote(w) is {Length:>0} note?note:$"{w.Name} fehlt heute und morgen in keiner Schicht.");
+                if(CoverText(w,p)!=o.Text)return No("Die Vertretung hat sich geändert. Die Regel schlägt sie neu vor.");
+                return StandIn(w.Key);
             }
             default:return No("Diese Handlung kennt der Hof nicht.");
         }
@@ -236,9 +259,9 @@ public sealed partial class Valley
             // Derselbe Befund meldet sich am selben Tag nur einmal, auch wenn das Tageslimit höher ist.
             if(book.Log.Any(e=>e.Day==F.Day&&e.Rule==rule.Id&&e.Site==hit.Site&&e.Text==hit.Text))continue;
             string text=hit.Text;string? act=null,deed=null;decimal spent=0;
-            if(rule.Mode!=null&&RulePlan(rule,hit.Site,minute) is {} plan){
-                // Je Handlung und Ort steht nur ein Vorschlag offen, auch wenn zwei Regeln ihn auslösen.
-                bool open=book.Offers?.Exists(o=>o.Action==plan.Action&&o.Site==plan.Site)==true;
+            if(rule.Mode!=null&&RulePlan(rule,hit.Site,hit.Person,minute) is {} plan){
+                // Je Handlung und Ort, bei Vertretungen je Person, steht nur ein Vorschlag offen, auch wenn zwei Regeln ihn auslösen.
+                bool open=book.Offers?.Exists(o=>o.Action==plan.Action&&o.Site==plan.Site&&o.Person==plan.Person)==true;
                 decimal today=book.Log.Where(e=>e.Day==F.Day&&e.Rule==rule.Id&&e.Act=="auto").Sum(e=>e.Spent);
                 string? why=open?"Der Vorschlag steht schon offen.":null;
                 if(rule.Mode=="auto"&&!open){
@@ -267,7 +290,7 @@ public sealed partial class Valley
         return fired;
     }
 
-    (string Text,int Site,BulletinKind Kind)? RuleHit(FarmRule rule){
+    (string Text,int Site,BulletinKind Kind,string? Person)? RuleHit(FarmRule rule){
         switch(rule.Trigger){
             case "dry":{
                 var bed=F.Tiles.Where(t=>t.Crop!=""&&!t.Ready&&Game.Moisture(t)<rule.Limit)
@@ -275,34 +298,62 @@ public sealed partial class Valley
                 if(bed==null)return null;
                 int dry=F.Tiles.Count(t=>t.Crop!=""&&!t.Ready&&Game.Moisture(t)<rule.Limit);
                 string more=dry>1?$" Insgesamt {dry} Beete liegen darunter.":"";
-                return ($"Regel: {Content.Goods[bed.Crop].Name} auf Beet {bed.Id} hat {Game.Moisture(bed)} % Feuchte, unter {rule.Limit} %.{more}",bed.Id,BulletinKind.Warning);
+                return ($"Regel: {Content.Goods[bed.Crop].Name} auf Beet {bed.Id} hat {Game.Moisture(bed)} % Feuchte, unter {rule.Limit} %.{more}",bed.Id,BulletinKind.Warning,null);
             }
             case "seeds":{
                 int seeds=F.Seeds.Values.Sum();
                 if(seeds>=rule.Limit)return null;
-                return ($"Regel: Im Vorrat liegen noch {seeds} Samen, unter {rule.Limit}. Der Fachmarkt liefert Saatgut nach.",0,BulletinKind.Supply);
+                return ($"Regel: Im Vorrat liegen noch {seeds} Samen, unter {rule.Limit}. Der Fachmarkt liefert Saatgut nach.",0,BulletinKind.Supply,null);
             }
             case "ripe":{
                 int ready=F.Tiles.Count(t=>t.Ready);
                 if(ready<rule.Limit)return null;
                 var first=F.Tiles.Where(t=>t.Ready).OrderBy(t=>t.Id).First();
-                return ($"Regel: {ready} {(ready==1?"Beet ist":"Beete sind")} erntereif, zuerst Beet {first.Id}.",first.Id,BulletinKind.Harvest);
+                return ($"Regel: {ready} {(ready==1?"Beet ist":"Beete sind")} erntereif, zuerst Beet {first.Id}.",first.Id,BulletinKind.Harvest,null);
             }
             case "well":{
                 decimal well=S.Water.Well;
                 if(well>=rule.Limit)return null;
-                return ($"Regel: Im Brunnen stehen noch {Measures.Show(well,Unit.Litre)}, unter {rule.Limit} l.",0,BulletinKind.Warning);
+                return ($"Regel: Im Brunnen stehen noch {Measures.Show(well,Unit.Litre)}, unter {rule.Limit} l.",0,BulletinKind.Warning,null);
             }
             case "store":{
                 int room=Capacity,share=room>0?Stock*100/room:100;
                 if(share<rule.Limit)return null;
-                return ($"Regel: Das Lager ist zu {share} % belegt, Grenze {rule.Limit} %.",0,BulletinKind.Supply);
+                return ($"Regel: Das Lager ist zu {share} % belegt, Grenze {rule.Limit} %.",0,BulletinKind.Supply,null);
             }
             case "cash":{
                 if(F.Money>=rule.Limit)return null;
-                return ($"Regel: In der Kasse liegen {Euro.Show(F.Money)}, unter {rule.Limit} €.",0,BulletinKind.Warning);
+                return ($"Regel: In der Kasse liegen {Euro.Show(F.Money)}, unter {rule.Limit} €.",0,BulletinKind.Warning,null);
+            }
+            case "absent":{
+                // Zuerst die Schicht, die am frühesten beginnt, bei gleicher Zeit nach Kennung.
+                Worker? who=null;(int Day,int Start,string Why) gap=default;int lead=int.MaxValue;
+                foreach(var w in Crew.OrderBy(c=>c.Key,StringComparer.Ordinal)){
+                    if(Uncovered(w) is not {} g)continue;
+                    int l=Math.Max(0,(g.Day-F.Day)*1440+g.Start-(int)F.Minutes);
+                    if(l>rule.Limit*60||l>=lead)continue;
+                    who=w;gap=g;lead=l;
+                }
+                if(who==null)return null;
+                string text=$"Regel: {who.Name} fehlt {(gap.Day==F.Day?"heute":"morgen")} ab {Clock(gap.Start)} Uhr ({gap.Why}), noch springt niemand ein.";
+                // Ohne Handlung, oder wenn niemand einspringen kann, nennt die Meldung den Vorschlag oder den Grund wie das Fenster Personal.
+                if(rule.Mode==null||CoverFor(who)==null)text+=" "+CoverNote(who);
+                return (text,0,BulletinKind.Warning,who.Key);
             }
             default:return null;
         }
     }
+
+    // Die nächste fehlende Vertragsschicht von heute ab jetzt oder morgen, für die noch niemand einspringt.
+    // Beginn und Grund stammen aus dem Vorschlag des Fensters Personal, sonst aus der verpassten Schicht.
+    (int Day,int Start,string Why)? Uncovered(Worker w){
+        if(w.Kind==Contract.Aushilfe||StandInBy(w)!=null||CoverNote(w)=="")return null;
+        if(CoverFor(w) is {} p)return (p.Day,p.Start,p.Why);
+        int now=(int)F.Minutes;
+        for(int d=F.Day;d<=F.Day+1;d++)
+            if(MissedShift(w,d) is {} m&&(d>F.Day||m.Start+m.Minutes>now))return (d,d==F.Day?Math.Max(m.Start,now):m.Start,m.Kind);
+        return null;
+    }
+    string CoverText(Worker w,CoverPlan p)=>
+        $"{p.Name.Split(' ')[0]} vertritt {w.Name.Split(' ')[0]} am {WeekdayNames[Weekday(p.Day)]} von {Clock(p.Start)} bis {Clock(p.Start+p.Minutes)} Uhr für {Euro.Show(p.Cost)}";
 }

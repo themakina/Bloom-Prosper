@@ -7,7 +7,7 @@ public partial class Main
     // Betriebsregeln im Hofbuch (BP-079.01). Geprüft werden der Weg über die Übersicht, Anlegen mit Auslöser,
     // Grenze und Tageslimit, die gesperrte doppelte Regel, die Meldung zur vollen Stunde in Hofpost und Verlauf,
     // Ruhen und Entfernen, der Stand nach dem Laden, Vorschlag und Bestätigung einer Wasserlieferung, der Wechsel
-    // der Arbeitsweise, das Kostenlimit und die Regeln für Bedienelemente in allen drei Reitern.
+    // der Arbeitsweise, das Kostenlimit, die Vertretung bei Ausfall und die Regeln für Bedienelemente in allen drei Reitern.
     IEnumerable<int> RulesChecks(){
         phase="Betriebsregeln";
         LoadWorld(Valley.Create(263));V.F.Money=400;Open("");yield return 0;
@@ -93,6 +93,33 @@ public partial class Main
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
         Must(V.FarmRules.Count==3&&V.FarmRules[2] is {Mode:"auto",Budget:15}&&V.RuleLog.Count(e=>e.Act=="yes")==1,"Arbeitsweisen nach dem Laden");
         Open("");yield return 0;
-        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · {regions} Bedienflächen geprüft");
+
+        // Ausfall im Team: Tomke ist morgen krank, Enno ist auf Abruf. Die Regel schlägt die Vertretung vor,
+        // die das Fenster Personal vorschlägt, und bucht sie über denselben Befehl.
+        var team=ValleyStore.Decode(ValleyStore.Encode(V));
+        Must(team.Engage("tomke",Contract.Teilzeit).Ok&&team.Finish().Ok,"Tomke eingestellt, Nacht");
+        team.FlushNotes();team=ValleyStore.Decode(ValleyStore.Encode(team));
+        team.Employee("tomke")!.Sick=team.F.Day+1;
+        Must(team.Engage("enno",Contract.Aushilfe).Ok,"Enno auf Abruf");
+        LoadWorld(team);yield return 0;
+        Must(V.CoverFor(V.Employee("tomke")!) is {Key:"enno"},"Vertretung möglich");
+        Ui.OpenRules();yield return 0;yield return 0;
+        Hit("Regeln Neue Regel");yield return 0;
+        Hit("Regel Ausfall");yield return 0;
+        for(int i=0;i<6;i++){Hit("Regel Grenze größer");yield return 0;}
+        Hit("Regel Vorschlagen");yield return 0;
+        regions+=Ui.AuditPremium();
+        Hit("Regel anlegen");yield return 0;yield return 0;
+        Must(V.FarmRules[^1] is {Trigger:"absent",Limit:36,Mode:"ask",Budget:0},"Ausfallregel angelegt");
+        Open("");yield return 0;
+        for(int i=0;i<31;i++)V.Advance(1);
+        Must(V.RuleOffers.Count(o=>o.Action=="cover")==1&&V.RuleOffers.Single(o=>o.Action=="cover").Person=="tomke","Vertretung vorgeschlagen");
+        Ui.OpenRules();yield return 0;yield return 0;
+        Must(Ui.HasAction("Vorschlag cover tomke ausführen")&&Ui.HasAction("Vorschlag cover tomke verwerfen"),"Vertretung unter Vorschläge");
+        regions+=Ui.AuditPremium();
+        Hit("Vorschlag cover tomke ausführen");yield return 0;yield return 0;
+        Must(V.StandInBy(V.Employee("tomke")!)?.Key=="enno"&&V.RuleOffers.All(o=>o.Action!="cover"),"Vertretung gebucht");
+        Open("");yield return 0;
+        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · {regions} Bedienflächen geprüft");
     }
 }
