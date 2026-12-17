@@ -334,7 +334,7 @@ public partial class Main:Node3D
         if(what==NotificationWMCloseRequest&&!Testing)Exit();
         if(what==NotificationWMWindowFocusOut&&loaded&&!Testing){padDrag=pan=orbit=false;if(turnStart!=null)EndTurn(false);else if(Nodes)DropPoint(false);else ResetDrawing();Paused=true;}
     }
-    // Spielminuten je Sekunde im Schlaf und in einer Pause (wie vor den längeren Tagen: 300 und 8).
+    // Spielminuten je Sekunde beim Ausruhen: im Haus 300, auf dem Heimweg 8, wie vor den längeren Tagen.
     const double SleepPace=300,RestPace=8;
     void Simulate(float dt){
         // Nach der Betriebsaufgabe steht die Zeit still. Es bleiben Laden oder ein neues Spiel.
@@ -345,7 +345,7 @@ public partial class Main:Node3D
         if(Frozen)return;
         int day=V.F.Day;
         bool resting=V.Resting;
-        // Schlaf und Pause laufen in festen Spielminuten je Sekunde, unabhängig von der Tageslänge.
+        // Ausruhen läuft in festen Spielminuten je Sekunde, unabhängig von der Tageslänge.
         V.Advance(dt*(V.Sleeping?SleepPace/Valley.ClockRate:resting?RestPace/Valley.ClockRate:Speed));dirty=true;
         if(resting&&!V.Resting){
             WakeTime=12;
