@@ -44,18 +44,23 @@ public partial class Hud
             // Today's price of the garden centre, which is lower on offer days (Bargains.cs).
             var price=V.ShelfPrice(key,purchaseCount);
             var name=key=="compost"?"Kompost":Valley.Content.Goods[key].Name;
-            Icon(key,230,y+22,36);T(name,256,y+22,105,17,Ink);
+            // Saatgut als ruhige Liste wie die Chargen daneben: Die ganze Zeile öffnet den Fachmarkt,
+            // der Preis steht rechts in Messing statt auf einer eigenen Platte.
+            if(i>1)DrawLine(new(222,y+1),new(506,y+1),new Color(Edge,.34f),1);
+            var ink=RowFace(new(212,y+2,304,37),"Einkauf "+key,()=>OpenStore(key,purchaseCount),false,true,"Öffnet die Liste ohne Zahlung. "+V.Spending(price)+(V.OfferNote(key) is {Length:>0} note?$" {note}.":""));
+            Icon(key,230,y+22,36);T(name,256,y+22,105,17,ink);
             T("× "+(key=="compost"?F.Items[key]:F.Seeds[key]),368,y+22,48,18,Fade,true);
-            Button(419,y+3,96,34,Euro.Show(price),()=>OpenStore(key,purchaseCount),false,true,size:16,control:"Einkauf "+key,advice:"Öffnet die Liste ohne Zahlung. "+V.Spending(price)+(V.OfferNote(key) is {Length:>0} note?$" {note}.":""));
+            T(Euro.Show(price),419,y+22,88,17,Ochre,false,false,true);
         }
         RangeField("pack-size","Anzahl",212,622,294,purchaseCount,1,20,n=>purchaseCount=n,
-            hint:"Die Preisfelder öffnen den Warenkorb. Saatgut ab 5 Portionen mit 5 %, ab 10 mit 10 % Rabatt. Kompost bleibt zum Stückpreis.");
+            hint:"Eine Zeile öffnet den Warenkorb. Saatgut ab 5 Portionen mit 5 %, ab 10 mit 10 % Rabatt. Kompost bleibt zum Stückpreis.");
         T(purchaseCount>=10?"10 % Rabatt auf Saatgut":purchaseCount>=5?"5 % Rabatt auf Saatgut":"Saatgut ab 5 Stück günstiger",214,692,292,16,Green,true);
-        Button(214,724,292,43,F.DailySeed?"Saatgeschenk abgeholt":"+ 2 Radieschensamen   ·   täglich",()=>App.Act(V.Game.Gift()),
-            blocked:(!F.DailySeed)?null:"Du hast die kostenlose Saat heute schon abgeholt.",size:16);
+        // Das Saatgeschenk ist eine Platte, solange es wartet. Danach bleibt nur die Zeile.
+        if(F.DailySeed)T("Saatgeschenk heute abgeholt",214,746,292,16,Fade,true);
+        else Button(214,724,292,43,"+ 2 Radieschensamen   ·   täglich",()=>App.Act(V.Game.Gift()),size:16);
         DrawLine(new(530,228),new(530,765),Line,2);
         T($"Vorrat   {V.Stock} / {V.Capacity}",558,234,185,20,Ink,false,true);
-        NoticeButton(747,214,158,37,V.DueRoutes>0?$"Lieferungen · {V.DueRoutes}":"Lieferungen",()=>OpenFreight(),V.DueRoutes>0,control:"Lieferungen");
+        NoticeLink(747,214,158,37,V.DueRoutes>0?$"Lieferungen · {V.DueRoutes}":"Lieferungen",()=>OpenFreight(),V.DueRoutes>0,control:"Lieferungen");
         var groups=S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g.Min(x=>x.Until)).ThenBy(g=>g.Key.K).ToList();
         if(groups.All(g=>g.Key!=(chosen,grade))&&groups.Count>0){chosen=groups[0].Key.K;grade=groups[0].Key.Q;}
         lotPage=Math.Clamp(lotPage,0,Math.Max(0,(groups.Count-1)/5));
@@ -95,10 +100,13 @@ public partial class Hud
         bool free=!V.Busy&&V.Player.Next==null;
         bool largeBasket=F.Up["bag"]>0;
         T(!free&&!V.HasBarrow?"Karrenkauf nach Abschluss der Aufträge":"Transport   ·   Mira nutzt immer den Korb",554,651,352,16,Fade,true);
-        Button(554,674,352,43,largeBasket?"Großer Korb   ·   14 Stück   ·   vorhanden":"Großer Korb   ·   14 Stück   ·   45,00 €",
+        // Gekauftes Gerät steht als Zeile da, nur ein offener Kauf trägt eine Platte.
+        if(largeBasket)T("Großer Korb   ·   14 Stück   ·   vorhanden",572,696,330,17,Sub);
+        else Button(554,674,352,43,"Großer Korb   ·   14 Stück   ·   45,00 €",
             ()=>{if(App.Act(V.Upgrade(),true))SelectSeller(App.Staff);},
             blocked:(!largeBasket&&F.Money>=Valley.BasketCost)?null:largeBasket?"Du besitzt bereits einen großen Korb.":$"Es fehlen {Bloom.Euro.Show(Valley.BasketCost-F.Money)}. Prüfe die Hofkasse.",size:17,advice:V.Spending(Valley.BasketCost)+" Erweitert Tragkraft und Vorrat.");
-        Button(554,724,352,43,V.HasBarrow?"Schubkarre   ·   24 Stück   ·   vorhanden":$"Schubkarre   ·   24 Stück   ·   {Euro.Show(Valley.BarrowPrice)}",
+        if(V.HasBarrow)T("Schubkarre   ·   24 Stück   ·   vorhanden",572,746,330,17,Sub);
+        else Button(554,724,352,43,$"Schubkarre   ·   24 Stück   ·   {Euro.Show(Valley.BarrowPrice)}",
             ()=>{if(App.Act(V.BuyBarrow(),true))SelectSeller(App.Staff);},
             blocked:(!V.HasBarrow&&free&&F.Money>=Valley.BarrowPrice)?null:V.HasBarrow?"Du besitzt bereits eine Schubkarre.":!free?"Warte bis zum Arbeitsende.":$"Es fehlen {Bloom.Euro.Show(Valley.BarrowPrice-F.Money)}. Prüfe die Hofkasse.",size:17,control:"Schubkarre kaufen",advice:V.Spending(Valley.BarrowPrice)+" Mehr Tragkraft für eigene Wege.");
         Box(929,220,463,548,Pine,18);

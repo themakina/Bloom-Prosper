@@ -548,13 +548,14 @@ public partial class Hud
             if(b.Kind=="stand")Button(Left,337,Span,48,"Waren anbieten",()=>{App.Open("shop");App.OfferId=b.Id;},true);
             else{
                 Button(Left,280,169,42,"Waren anbieten",()=>{App.Open("shop");App.OfferId=b.Id;},true);
-                Button(Left+177,280,170,42,"Dorfhandel",()=>App.Open("village"));
-                Button(Left,328,169,36,V.PendingPurchase==null?"Schnellbestellung":"Abholung",()=>OpenStore(),size:16,control:"Fachmarkt");
+                // Wege in andere Fenster und zu den Häusern sind Verweise. Platten tragen nur Handlungen.
+                LinkButton(Left+177,280,170,42,"Dorfhandel",()=>App.Open("village"));
+                LinkButton(Left,328,169,36,V.PendingPurchase==null?"Schnellbestellung":"Abholung",()=>OpenStore(),size:16,control:"Fachmarkt");
                 Button(Left+177,328,170,36,"Markt besuchen",()=>EnterHall(),false,size:16,control:"Besuch starten");
                 int y=371;
                 foreach(var guest in V.Buyers){
                     var lot=S.Sites.First(x=>x.Owner==guest.Id);
-                    Button(Left,y,95,36,guest.Name,()=>App.Inspect(lot.Id,true),size:16,control:"Haus "+guest.Name);
+                    LinkButton(Left,y,95,36,guest.Name,()=>App.Inspect(lot.Id,true),size:16,control:"Haus "+guest.Name);
                     T(V.Whereabouts(guest),Left+104,y+18,146,16,Ink);
                     Button(Left+260,y,87,36,"Folgen",()=>{App.Open("");View.Track(guest);},size:15,control:"Besuch "+guest.Name);
                     y+=43;

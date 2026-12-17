@@ -472,6 +472,7 @@ werkzeugangaben31|Tal/FarmHud.cs|Tal/FaceChecks.cs|Schalterspiel|OK WERKZEUGANGA
 format31|Tal/Faces.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN FORMAT ·|FaceChecks
 regeln31|Tal/FaceChecks.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN REGELN ·|FaceSummary
 menues31|Tal/Windows.cs|Tal/FaceChecks.cs|Schalterspiel|OK RUHIGE MENÜS ·|CalmMenuChecks
+fenster31|Tal/Windows.cs|Tal/FaceChecks.cs|Schalterspiel|OK RUHIGE FENSTER ·|CalmWindowChecks
 logik31|TalTests/LogicAudit.cs|TalTests/LogicAudit.cs|Logikkern|OK LOGIKPRÜFUNG ·|Check
 startprofil|TalTests/Start-Modell.ps1|TalTests/Startprofil-Test.ps1|Startskript|OK STARTPROFIL ·|
 antwortklein31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Antwortkern|OK ECHTMODELL MATRIX · gemma-4-e2b-it ·|Matrix
