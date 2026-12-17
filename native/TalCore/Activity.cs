@@ -383,7 +383,7 @@ public sealed partial class Valley
             Game.BookMoney("Direktverkauf", bonus, job.K);
             F.Stats["revenue"]+=bonus;
         }
-        buyer.Wallet-=sum+bonus;buyer.Visits++;buyer.Shopping=new(job.K,job.Units);
+        Spend(buyer,sum+bonus);buyer.Visits++;buyer.Shopping=new(job.K,job.Units);
         SaleReceipt(seller,job,sum+bonus);
         Consume(seller.Dispatch);
         seller.Dispatch=null;

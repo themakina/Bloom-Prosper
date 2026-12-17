@@ -132,6 +132,7 @@ public partial class Hud
             index.Add(new("Zeitvergleich","Abgeschlossene Tage im Hofbuch","Betrieb Kasse Finanzen Analyse Einnahmen Ausgaben Umsatz Kosten",1,()=>OpenReview(1)));
             index.Add(new("Heute Nacht","Haltbarkeit und Kühlstrom","Kosten Prognose Kühltechnik Sammelbox Verderb Frische Nachtvorschau",1,()=>OpenReview(2)));
             index.Add(new("Hofchronik","Auszeichnungen, Jahresseiten und Rekorde","Ansehen Rang Erfolge Meilensteine Chronik Jahresrückblick Rekord Prestige Titel Urkunde Langzeitziele",1,()=>OpenChronicle()));
+            index.Add(new("Haushaltsbuch","Lohn, Ausgaben und Etat je Haushalt","Etat Kaufkraft Geldbörse Lohn Einkommen Ausgaben Budget Haushalte Nachfrage Dorf Grenzpreis Einkauf",1,()=>OpenBudget()));
             index.Add(new("Stammkunden","Vertrauen und Treueaufschlag je Haushalt","Stammkundschaft Treue Kundenbindung Ruf Haushalte Kundenbuch Aufschlag Absage",1,()=>OpenChronicle(3)));
             index.Add(new("Dorfschau","Schauklassen, Medaillen und Schausiegel","Wettbewerb Jury Medaille Gold Silber Bronze Siegel Zertifikat prämiert Schau Erntedank Wertung Punkte Einreichen",1,()=>OpenChronicle(4)));
             index.Add(new("Deckungsbeitrag","Gewinn oder Verlust je Produkt im Hofbuch","Betrieb Betriebsrechnung Herstellkosten Stückkosten Kalkulation Marge Rentabilität Wareneinsatz Verkaufslohn Warum",1,()=>OpenEnterprise()));

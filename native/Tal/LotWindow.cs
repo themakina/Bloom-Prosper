@@ -118,7 +118,8 @@ public partial class Hud
         }
         var p=S.Flow;
         T($"Dorf gesamt   ·   {p?.Purchases??0} eingekauft   /   {p?.Used??0} verbraucht   /   {p?.Discarded??0} verdorben   /   {p?.Forwarded??0} regional weitergegeben",170,719,1244,18,Green);
-        T("Überschüsse der Regionalabnahme verlassen das Dorf. Direkte Käufe sind durch Kaufkraft und Platz begrenzt.",170,756,1000,17,Fade);
+        T("Überschüsse gehen an die Regionalabnahme. Direkte Käufe begrenzen Etat und Vorrat.",170,756,760,17,Fade);
+        Button(948,737,228,40,"Haushaltsbuch",()=>OpenBudget(),size:16,control:"Haushaltsbuch",advice:"Lohn, Ausgaben und Etat je Haushalt und die Nachfrage im Dorf heute.");
         Button(1186,737,228,40,"Stammkunden",()=>OpenChronicle(3),size:16,advice:"Kauftage, Vertrauen und Treueaufschlag je Haushalt in der Hofchronik.");
     }
 }

@@ -1,0 +1,139 @@
+using System.Text.Json.Serialization;
+using Bloom;
+namespace Tal;
+
+// Bloom Economy, Haushaltsbuch (BP-066.03). Jeder der vier Haushalte führt je Tag, was morgens
+// in seiner Geldbörse lag, welchen Lohn er vom Vorabend bekam und was er beim Hof und im
+// Fachmarkt ausgab. Die Geldbörse ändert sich nur über Earn und Spend, deshalb geht das Buch
+// mit ihr auf den Cent auf. Es bucht nichts für den Hof und ersetzt keine Buchung des Hofes.
+public sealed record BudgetDay(int Day,int Household,decimal Opening,decimal Local=0,decimal External=0,decimal Farm=0,decimal Shop=0)
+{
+    [JsonIgnore] public decimal Income=>Local+External;
+    [JsonIgnore] public decimal Spent=>Farm+Shop;
+    [JsonIgnore] public decimal Closing=>Opening+Income-Spent;
+}
+// Was ein Haushalt heute über die Dorfrunde von einer Ware abnähme, und warum nicht mehr.
+// Top ist sein Preis für ein erstes Stück. Jedes weitere Stück der Runde kostet etwas weniger,
+// und die Reihenfolge der Tour verschiebt, wer wie viel davon trägt. Value ist deshalb eine Schätzung.
+public sealed record DoorShare(int Household,int Units,decimal Value,decimal Top,int Premium,string Reason);
+public sealed record DoorDemand(string K,int Units,decimal Value,int Buyers,int Fans,IReadOnlyList<DoorShare> Shares)
+{
+    public decimal Top=>Shares.Where(s=>s.Units>0).Select(s=>s.Top).DefaultIfEmpty().Max();
+}
+
+public sealed class HouseholdBook
+{
+    public const int Days=14,Week=7;
+    public const decimal Purse=200m;
+    public List<BudgetDay> Entries=[];
+
+    public static bool Valid(State s){
+        if(s.Budgets is not {} book)return true;
+        var f=s.Farm;
+        if(book.Entries==null||book.Entries.Count>4*Days||book.Entries.Any(e=>e==null))return false;
+        foreach(var group in book.Entries.GroupBy(e=>e.Household)){
+            int id=group.Key;
+            if(id is <2 or >5||id>=s.People.Count)return false;
+            BudgetDay? last=null;
+            foreach(var e in group){
+                if(e.Day<1||e.Day>f.Day||e.Day<=f.Day-Days||last!=null&&e.Day<=last.Day||
+                   !Euro.Valid(e.Opening)||!Euro.Valid(e.Local)||!Euro.Valid(e.External)||!Euro.Valid(e.Farm)||!Euro.Valid(e.Shop)||
+                   e.Opening>Purse||e.Local>12m||e.External>39.50m||e.Closing<0||e.Closing>Purse)return false;
+                // Der Abend eines Tages ist der Morgen des nächsten Eintrags, ohne Lücke im Geld.
+                if(last!=null&&e.Opening!=last.Closing)return false;
+                last=e;
+            }
+            var a=s.People[id];
+            if(last!.Closing!=a.Wallet)return false;
+            // Der Lohn eines Morgens ist genau der Lohnzettel des Vorabends.
+            if(last.Day==f.Day&&group.Count()>1&&(a.LastPay is not {} pay||pay.Day!=f.Day-1||
+               last.Local!=pay.Local||last.External!=pay.External))return false;
+        }
+        // Ein Haushalt zahlt dem Hof nur Geld, das der Hof am selben Tag als Einnahme gebucht hat.
+        foreach(var day in book.Entries.GroupBy(e=>e.Day)){
+            var log=day.Key==f.Day?f.Log:f.Reports.LastOrDefault(r=>r.Day==day.Key)?.Log;
+            if(log!=null&&day.Sum(e=>e.Farm)>log.Income.Values.Sum())return false;
+        }
+        return true;
+    }
+}
+
+public sealed partial class Valley
+{
+    HouseholdBook Budgets=>S.Budgets??=new();
+    int BudgetLine(Agent a){
+        var list=Budgets.Entries;
+        int i=list.FindLastIndex(e=>e.Household==a.Id);
+        if(i>=0&&list[i].Day==F.Day)return i;
+        list.Add(new(F.Day,a.Id,a.Wallet));
+        return list.Count-1;
+    }
+    // Jede Ausgabe eines Haushalts läuft hier durch: Kauf am Hof, Dorfrunde, Bauteile, Fachmarkt.
+    void Spend(Agent a,decimal due,bool shop=false){
+        if(a.Id is >=2 and <=5){
+            int i=BudgetLine(a);
+            var e=Budgets.Entries[i];
+            Budgets.Entries[i]=shop?e with{Shop=e.Shop+due}:e with{Farm=e.Farm+due};
+        }
+        a.Wallet-=due;
+    }
+    // Der Lohn des Vorabends steht am Morgen des neuen Tages zur Verfügung.
+    void Earn(Agent a,PaySlip pay){
+        int i=BudgetLine(a);
+        var e=Budgets.Entries[i];
+        Budgets.Entries[i]=e with{Local=e.Local+pay.Local,External=e.External+pay.External};
+        a.Wallet+=pay.Paid;
+        Budgets.Entries.RemoveAll(x=>x.Day<=F.Day-HouseholdBook.Days);
+    }
+
+    public IReadOnlyList<BudgetDay> BudgetOf(int id)=>S.Budgets?.Entries.Where(e=>e.Household==id).ToArray()??[];
+    // Summen der letzten sieben Tage einschließlich heute.
+    public BudgetDay BudgetWeek(int id){
+        var days=BudgetOf(id).Where(e=>e.Day>F.Day-HouseholdBook.Week).ToArray();
+        return new(days.Length,id,days.FirstOrDefault()?.Opening??0,days.Sum(e=>e.Local),days.Sum(e=>e.External),
+            days.Sum(e=>e.Farm),days.Sum(e=>e.Shop));
+    }
+    // Lohn von auswärts gibt es an fünf von sieben Abenden, wie in Income.
+    public static bool PayDay(int id,int day)=>(day+id)%7<5;
+    public string ExplainBudget(int id){
+        if(id is <2 or >5)return "";
+        var a=S.People[id];
+        var week=BudgetWeek(id);
+        string days=week.Day==1?"Heute":$"In {week.Day} Tagen";
+        string earned=week.Day==0?"Noch keine Einträge im Haushaltsbuch.":
+            $"{days} {(week.Income>0?$"{Euro.Show(week.Income)} Lohn":"kein Lohn")}, {Euro.Show(week.Farm)} bei dir und {Euro.Show(week.Shop)} im Fachmarkt ausgegeben.";
+        string tonight=PayDay(id,F.Day)?$"Heute Abend kommt Lohn von auswärts hinzu, höchstens bis {Euro.Show(HouseholdBook.Purse)} Etat.":
+            "Heute Abend gibt es keinen Lohn von auswärts, nur den Anteil an deinem Hofausbau.";
+        return $"{earned} {tonight}";
+    }
+
+    // Wie die Dorfrunde: Haushalte mit dem höchsten Aufschlag zuerst, je Haushalt bis zu seinem
+    // Bedarf und nur so viel, wie sein Etat zum fallenden Grenzpreis trägt. Ware ist hier
+    // unbegrenzt gedacht, die Tour selbst teilt höchstens Ladung und Vorrat zu und rechnet die
+    // Preise in der Reihenfolge ihrer Wege neu.
+    public IReadOnlyList<DoorShare> DoorShares(string k,int q=1){
+        if(!Produce(k)||q is <0 or >2)return [];
+        var lot=new Lot(0,k,q,1,F.Day,F.Day);
+        var shares=new List<DoorShare>();
+        int offset=0;
+        foreach(var a in Buyers.OrderByDescending(x=>DoorPremium(x.Id,k)).ThenByDescending(x=>Demand(x.Id)).ThenBy(x=>x.Id)){
+            int want=Demand(a.Id),amount=want;
+            while(amount>0&&PriceAtDoor(lot,a.Id,offset,amount)>a.Wallet)amount--;
+            string reason=want==0?(Pantry(a.Id)>=CupboardSize?"Vorrat voll":"Bedarf für heute gedeckt"):
+                amount==0?"Etat zu klein":amount<want?$"Etat reicht für {amount} von {want}":"";
+            shares.Add(new(a.Id,amount,amount>0?PriceAtDoor(lot,a.Id,offset,amount):0,PriceAtDoor(lot,a.Id,0,1),DoorPremium(a.Id,k),reason));
+            offset+=amount;
+        }
+        return shares;
+    }
+    // Nachfrage im Dorf je Ware: Erzeugnisse der Jahreszeit und alles, was auf dem Hof lagert.
+    public IReadOnlyList<DoorDemand> VillageDemand(){
+        var keys=Content.Goods.Where(g=>Produce(g.Key)&&(Content.Crop(g.Key)&&g.Value.Season.Contains(F.Season)||
+            S.Lots.Any(l=>l.K==g.Key&&l.N>0))).Select(g=>g.Key);
+        return keys.Select(k=>{
+            var shares=DoorShares(k);
+            return new DoorDemand(k,shares.Sum(s=>s.Units),shares.Sum(s=>s.Value),shares.Count(s=>s.Units>0),
+                Buyers.Count(a=>Favorite(a.Id,k)),shares);
+        }).OrderByDescending(d=>d.Value).ThenBy(d=>d.K,StringComparer.Ordinal).ToArray();
+    }
+}

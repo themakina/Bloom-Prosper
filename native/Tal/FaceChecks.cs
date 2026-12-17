@@ -338,6 +338,13 @@ public partial class Main
                     }
                     Open("");yield return 0;
                 }
+                // Haushaltsbuch unter Frische & Wege › Haushalte.
+                Open("freight");yield return 0;Hit("Haushalte");yield return 0;
+                Must(Ui.HasAction("Haushaltsbuch"),"Weg ins Haushaltsbuch");
+                Hit("Haushaltsbuch");yield return 0;
+                Must(Ui.BudgetView.Open,"Haushaltsbuch geöffnet");
+                foreach(int frame in Look())yield return frame;
+                Open("");yield return 0;
                 // Saatgutbank mit ihren vier Reitern.
                 Ui.OpenSeedBank();foreach(int frame in Look())yield return frame;
                 foreach(int frame in Pages())yield return frame;

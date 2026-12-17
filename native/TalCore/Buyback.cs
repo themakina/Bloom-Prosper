@@ -36,7 +36,7 @@ public sealed partial class Valley
         var buyer=S.People[actual.Buyer];
         var result=Dismantle(actual.Site);
         if(!result.Ok)return result;
-        buyer.Wallet-=actual.Price;
+        Spend(buyer,actual.Price);
         Game.BookMoney("Bauteilverkauf",actual.Price);
         return Yes($"{actual.Asset!.Spec.Name} abgebaut · {Euro.Show(actual.Price)} von {buyer.Name}.");
     }

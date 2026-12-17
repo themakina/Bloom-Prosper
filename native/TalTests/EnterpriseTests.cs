@@ -1005,6 +1005,113 @@ public static class EnterpriseTests
         Check(!v.Insured&&!v.EndCover().Ok&&Reload(v).Cover is {Running:false},"Police beendet");
         Console.WriteLine($"OK ERNTEVERSICHERUNG · Beitrag {Euro.Show(tonight)} je Nacht für 2 Beete wie vorhergesagt gebucht · {Euro.Show(c.Premiums)} Beiträge, {Euro.Show(paidOut)} erstattet für {(pieces==1?"ein fehlendes Stück":$"{pieces} fehlende Stück")} und verlorene Güte, gegen dasselbe Beet ohne Trockennächte nachgerechnet · Fäulnis derselben Ernte nicht erstattet · früheres Beet unversichert · Annahmestopp in trockenen Tagen · Police endet ohne Beitrag statt Schulden · 7 beschädigte Stände abgelehnt");
     }
+
+    // Haushaltsbuch. Jede Bewegung einer Geldbörse steht im Buch ihres Haushalts, an jedem Morgen
+    // und nach jeder Lieferung geht das Buch mit der Geldbörse auf den Cent auf. Die Nachfrage im
+    // Dorf rechnet wie die Dorfrunde selbst und sagt deren Mengen und Preise voraus.
+    // Ware für die Probe in Chargen, wie sie eine Ernte liefert.
+    static void Stock(Valley v,string k,int n,int q=1){
+        int most=Planting.For(Valley.Content.Goods[k],1).Yield+Valley.YieldRoom(k);
+        for(;n>0;n-=most){
+            v.F.Bag[k][q]+=Math.Min(most,n);
+            v.S.Lots.Add(new(v.F.Next++,k,q,Math.Min(most,n),v.F.Day,v.F.Day+Valley.ShelfLife(k)-1));
+        }
+    }
+    static void Purses(Valley v,string where){
+        foreach(var a in v.Buyers){
+            var days=v.BudgetOf(a.Id);
+            Check(days.Count is >0 and <=HouseholdBook.Days&&days[^1].Closing==a.Wallet&&days[0].Day>v.F.Day-HouseholdBook.Days,$"{where} · Buch von {a.Name} geht nicht auf");
+            for(int i=1;i<days.Count;i++)Check(days[i].Opening==days[i-1].Closing&&days[i].Day>days[i-1].Day,$"{where} · Lücke im Buch von {a.Name}");
+        }
+    }
+    static void Households(){
+        var v=Valley.Create(263);
+        Check(v.S.Budgets==null&&v.BudgetOf(2).Count==0&&v.ExplainBudget(2).StartsWith("Noch keine"),"neuer Hof ohne Haushaltsbuch");
+        var start=v.Buyers.ToDictionary(a=>a.Id,a=>a.Wallet);
+        Do(v.Finish());v=Reload(v);
+        foreach(var a in v.Buyers){
+            var e=v.BudgetOf(a.Id).Single();
+            Check(e.Day==v.F.Day&&e.Opening==start[a.Id]&&a.LastPay is {} pay&&e.Local==pay.Local&&e.External==pay.External&&
+                e.Closing==a.Wallet&&e.Spent==0,$"Lohn des Vorabends bei {a.Name}");
+        }
+        // Die Dorfrunde nimmt genau, was die Nachfrage im Dorf vorhersagt, bis die Ladung voll ist.
+        const string k="radish";
+        Stock(v,k,30);
+        var board=v.DoorShares(k);
+        var demand=v.VillageDemand().Single(d=>d.K==k);
+        Check(demand.Units==board.Sum(x=>x.Units)&&demand.Value==board.Sum(x=>x.Value)&&demand.Fans==v.Buyers.Count(a=>v.Favorite(a.Id,k))&&
+            board.All(x=>x.Units<=v.Demand(x.Household)&&x.Value<=v.S.People[x.Household].Wallet&&(x.Units>0||x.Reason!="")),"Nachfrage im Dorf");
+        // Der erste Haushalt der Vorhersage bekommt allein genau seine Menge zu seinem Preis.
+        var first=board.First(x=>x.Units>0);
+        var single=v.PlanFreight(new(0,Valley.Village,v.LoadLimit,Mask:1<<(first.Household-2)));
+        Check(single.CanStart&&single.Count==first.Units&&single.Value==first.Value,$"erster Haushalt wie vorhergesagt: {single.Count} Stück für {single.Value} statt {first.Units} für {first.Value}");
+        // Die ganze Runde füllt die Ladung, je Haushalt höchstens die vorhergesagte Menge und
+        // jedes Stück zwischen dem Preis des ersten und des letzten Stücks der Runde.
+        var plan=v.PlanFreight(new(0,Valley.Village,v.LoadLimit));
+        Check(plan.CanStart&&plan.Count==Math.Min(v.LoadLimit,board.Sum(x=>x.Units)),"Dorfrunde · "+plan.Reason);
+        foreach(var g in plan.Lines.GroupBy(l=>l.Person)){
+            var share=board.Single(x=>x.Household==g.Key);
+            int n=g.Sum(l=>l.N);
+            decimal paidHere=g.Sum(l=>l.Value),last=Euro.Round(v.Game.Price(k,1,plan.Count-1)*(100+share.Premium)/100m);
+            Check(n<=share.Units&&paidHere<=n*share.Top&&paidHere>=n*last&&share.Top==Euro.Round(v.Game.Price(k,1,0)*(100+share.Premium)/100m),
+                $"Dorfrunde bei Haushalt {g.Key}: {n} Stück für {paidHere}, vorhergesagt {share.Units} Stück zwischen {last} und {share.Top}");
+        }
+        var before=v.Buyers.ToDictionary(a=>a.Id,a=>a.Wallet);
+        decimal income=v.F.Log.Income.Values.Sum();
+        Work(v,v.Send(plan));
+        var paid=plan.Lines.GroupBy(l=>l.Person).ToDictionary(g=>g.Key,g=>g.Sum(l=>l.Value));
+        foreach(var a in v.Buyers){
+            var today=v.BudgetOf(a.Id)[^1];
+            Check(today.Farm==paid.GetValueOrDefault(a.Id)&&a.Wallet==before[a.Id]-today.Farm,$"Ausgabe bei dir im Buch von {a.Name}");
+        }
+        Check(v.F.Log.Income.Values.Sum()-income==plan.Value,"Dorfrunde als Einnahme des Hofes");
+        Purses(v,"nach der Dorfrunde");
+        // Zwei Wochen weiter mit zwei weiteren Dorfrunden: Lohn bis zur Etatgrenze und das rollende Buch über 14 Tage.
+        int rounds=1;
+        for(int night=0;night<15;night++){
+            Do(v.Finish());v=Reload(v);
+            Purses(v,$"Tag {v.F.Day}");
+            if(night is 4 or 9){
+                Stock(v,k,12);
+                var more=v.PlanFreight(new(0,Valley.Village,v.LoadLimit));
+                if(more.CanStart){Work(v,v.Send(more));rounds++;Purses(v,$"Dorfrunde an Tag {v.F.Day}");}
+            }
+        }
+        var all=v.Buyers.SelectMany(a=>v.BudgetOf(a.Id)).ToArray();
+        Check(v.Buyers.All(a=>v.BudgetOf(a.Id).Count==HouseholdBook.Days&&v.BudgetWeek(a.Id).Day==HouseholdBook.Week)&&
+            all.Where(e=>e.Opening==HouseholdBook.Purse).All(e=>e.Income==0)&&all.Any(e=>e.Income>0)&&all.Any(e=>e.Farm>0),"rollendes Buch, Lohn bis zur Etatgrenze");
+        foreach(var a in v.Buyers){
+            var week=v.BudgetWeek(a.Id);
+            string text=v.ExplainBudget(a.Id);
+            Check(text.Contains(week.Income>0?Euro.Show(week.Income)+" Lohn":"kein Lohn")&&text.Contains(Euro.Show(week.Farm)+" bei dir"),"Erklärung des Haushaltsbuchs · "+text);
+        }
+        Purses(v,"nach zwei Wochen");
+        // Wer kein Geld mehr hat, nimmt nichts ab, und das Dorf nennt den Grund.
+        var broke=ValleyStore.Decode(ValleyStore.Encode(v));
+        int poorest=broke.DoorShares(k).First(x=>broke.Demand(x.Household)>0).Household;
+        broke.S.People[poorest].Wallet=.01m;
+        Check(broke.DoorShares(k).Single(x=>x.Household==poorest) is {Units:0,Reason:"Etat zu klein"},"Etat zu klein");
+        // Ein älterer Spielstand ohne Buch beginnt es am nächsten Morgen.
+        var old=ValleyStore.Decode(ValleyStore.Encode(v));
+        old.S.Budgets=null;
+        old=Reload(old);
+        Do(old.Finish());old=Reload(old);
+        Check(old.Buyers.All(a=>old.BudgetOf(a.Id).Count==1),"älterer Spielstand");
+        Reject(v,w=>w.S.People[3].Wallet+=1,"Geld ohne Eintrag");
+        Reject(v,w=>w.S.Budgets!.Entries[^1]=w.S.Budgets.Entries[^1] with{External=w.S.Budgets.Entries[^1].External+1},"Lohn ohne Lohnzettel");
+        Reject(v,w=>w.S.Budgets!.Entries[^5]=w.S.Budgets.Entries[^5] with{Farm=w.S.Budgets.Entries[^5].Farm+1},"Ausgabe ohne Geld");
+        Reject(v,w=>{var days=w.BudgetOf(2);w.S.Budgets!.Entries.Remove(days.Take(days.Count-1).First(e=>e.Income>0));},"Lücke im Buch");
+        Reject(v,w=>w.S.Budgets!.Entries[^1]=w.S.Budgets.Entries[^1] with{Day=w.F.Day+1},"Eintrag aus der Zukunft");
+        Reject(v,w=>w.S.Budgets!.Entries.Insert(0,new(w.F.Day-HouseholdBook.Days,2,0)),"Eintrag vor dem Buchfenster");
+        Reject(v,w=>w.S.Budgets!.Entries.Add(new(w.F.Day,6,0)),"unbekannter Haushalt");
+        {
+            var e=v.BudgetOf(4)[0];
+            decimal extra=HouseholdBook.Purse-e.Opening;
+            Check(extra>v.F.Reports.Single(r=>r.Day==e.Day).Log.Income.Values.Sum(),"Probe der Tageseinnahme");
+            Reject(v,w=>{int i=w.S.Budgets!.Entries.IndexOf(e);w.S.Budgets.Entries[i]=e with{Opening=HouseholdBook.Purse,Farm=e.Farm+extra};},"mehr bei dir ausgegeben als der Hof einnahm");
+        }
+        Console.WriteLine($"OK HAUSHALTSBUCH · Lohn am Morgen wie der Lohnzettel · erster Haushalt {first.Units} Stück für {Euro.Show(first.Value)} wie vorhergesagt · Dorfrunde {plan.Count} Stück für {Euro.Show(plan.Value)} in Menge und Preisspanne der Nachfrage im Dorf · Ausgaben bei dir im Buch der Haushalte und als Einnahme des Hofes · {rounds} Dorfrunden in 16 Tagen · 14 Tage je Haushalt, Buch und Geldbörse nach jedem Morgen gleich · volle Geldbörse ohne Lohn · Etat zu klein benannt · älterer Spielstand beginnt sein Buch · 8 beschädigte Bücher abgelehnt");
+    }
     public static void Run(){
         FirstRadish();
         Twin();
@@ -1020,5 +1127,6 @@ public static class EnterpriseTests
         Forecasts();
         ForecastLimits();
         Cover();
+        Households();
     }
 }
