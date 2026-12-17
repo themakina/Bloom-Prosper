@@ -10,11 +10,11 @@ public partial class Hud
     // Die rechte Spalte der Team-Seite zeigt einen Bereich zur Zeit: Schicht, Zuständigkeit oder Lohn und Entwicklung.
     static readonly string[] teamParts=["Schicht","Zuständigkeit","Lohn und Entwicklung"];
     static readonly float[] partX=[1000,1111,1257],partW=[105,140,188];
-    string staffKey="",hireKey="",courseField="care",rosterFor="";
+    string staffKey="",hireKey="",courseField="care",rosterFor="",rankFor="";
     bool dismissing;
     // Read by the client probe.
     internal (int Tab,string Person,string Applicant,int Rows) StaffView=>(staffTab,staffKey,hireKey,taskRows.Count);
-    static readonly string[] staffTabs=["Team","Aufgaben","Bewerbungen","Lohnbuch"];
+    static readonly string[] staffTabs=["Team","Aufgaben","Bewerbungen","Lohnbuch","Vorrang"];
     static readonly string[] weekdayNames=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"];
     // Tabellenzeilen im Wechsel: zwei ruhige Töne des Tannengrüns.
     static readonly Color StaffRow=Botanical.Deep,StaffRowAlt=Botanical.Deep.Lerp(Botanical.Hover,.38f);
@@ -118,7 +118,7 @@ public partial class Hud
         Modal(123,51,1354,766,$"{S.Village}     /     {weekdayNames[Valley.Weekday(F.Day)]}, Tag {F.Day}     /     {Valley.Clock((int)F.Minutes)} Uhr     /     Pause","Personal");
         for(int i=0;i<staffTabs.Length;i++){
             int tab=i;
-            TabButton(530+199*i,96,189,42,staffTabs[i],()=>{staffTab=tab;dismissing=false;},staffTab==i,size:17,control:"Personal "+staffTabs[i]);
+            TabButton(530+172*i,96,163,42,staffTabs[i],()=>{staffTab=tab;dismissing=false;},staffTab==i,size:17,control:"Personal "+staffTabs[i]);
         }
         Box(155,183,347,537,Pine,18);
         T("HEUTE GEBUCHTER LOHN",178,217,294,15,Sub);
@@ -155,6 +155,7 @@ public partial class Hud
             case 0:StaffTeam(crew);break;
             case 1:StaffTasks(crew,open);break;
             case 2:StaffApplicants(crew);break;
+            case 4:StaffRanks(crew,open);break;
             default:StaffPayroll(crew);break;
         }
     }
@@ -365,12 +366,22 @@ public partial class Hud
             var site=V.By(task.Site);
             Box(530,y,915,50,n++%2==0?StaffRow:StaffRowAlt,11);
             T(task.Title,546,y+17,246,16,Ink);
+            // A level other than Normal shows where the staff take the work: pinned, waiting or by its area.
+            bool ranked=task.Holder==""&&task.Wanted&&crew.Any(w=>w.Auto)&&(task.Rank!=Valley.NormalRank||task.Why!="");
             T((task.Units>0?$"{task.Units} Stück   ·   ":"")+(task.Holder=="Du"?"von dir eingeplant":task.Holder!=""?"vom Personal übernommen":
-                !task.Wanted?task.Kept+"   ·   zuteilbar":crew.Any(w=>w.Auto)?"Personal übernimmt selbstständig":"wartet auf Zuteilung"),546,y+37,246,14,Fade);
+                !task.Wanted?task.Kept+"   ·   zuteilbar":ranked?$"Stufe {Valley.RankNames[task.Rank]}"+(task.Why==Valley.AreaName(Valley.AreaOf(task.Tool))?"":"   ·   "+task.Why):
+                crew.Any(w=>w.Auto)?"Personal übernimmt selbstständig":"wartet auf Zuteilung"),546,y+37,246,14,ranked&&task.Rank<Valley.NormalRank?Green:Fade);
             if(task.Holder!="")T(task.Holder=="Du"?"bei dir":"bei "+task.Holder.Split(' ')[0],800,y+25,124,15,Green);
-            else if(site!=null)Button(800,y+7,120,36,"Selbst",()=>App.Act(task.Tool.StartsWith("hen_",StringComparison.Ordinal)?V.Poultry(site.Id,task.Tool[4..]):
+            else if(site!=null){
+                Button(800,y+7,60,36,"Selbst",()=>App.Act(task.Tool.StartsWith("hen_",StringComparison.Ordinal)?V.Poultry(site.Id,task.Tool[4..]):
                     V.Order(task.Tool switch{"pick"=>"harvest","roots"=>"water",_=>task.Tool},site.At),true),
-                size:15,control:$"Selbst {task.Tool} {task.Site}",advice:"Plant die Arbeit für deine eigene Figur ein.");
+                    size:14,control:$"Selbst {task.Tool} {task.Site}",advice:"Plant die Arbeit für deine eigene Figur ein.");
+                bool pinned=task.Why=="vorgezogen";
+                ToggleButton(864,y+7,60,36,"Sofort",()=>App.Act(V.PinTask(task.Tool,task.Site,!pinned),true),
+                    crew.Count==0?"Ohne Personal gibt es nichts vorzuziehen.":task.Tool=="sow"?"Die Aussaat teilst du direkt zu.":
+                    !task.Wanted?task.Kept+". Teile die Aufgabe direkt zu.":null,pinned,size:14,control:$"Sofort {task.Tool} {task.Site}",
+                    advice:pinned?"Zurück auf die Stufe ihres Arbeitsbereichs.":"Zieht diese Aufgabe vor: Wer im Dienst ist und die Arbeit kann, nimmt sie als Nächstes. Begonnene Arbeit läuft zu Ende.");
+            }
             for(int c=0;c<crew.Count&&c<quotes.Length;c++){
                 var q=quotes[c];var who=crew[c];
                 float x=930+172*c;
@@ -388,6 +399,65 @@ public partial class Hud
         StaffPager(open.Count,rows,taskPage,p=>taskPage=p);
         Hint("Zeit und Lohnanteil gelten ab jetzt. Der Lohn der Schicht ist bereits gebucht, eine Zuteilung kostet nichts extra. Ein gesperrtes Feld nennt beim Anklicken den Grund.",
             884,706,556,Fade,15,20);
+    }
+
+    // The level of each work area. The staff take free work with the highest level first and finish what they began.
+    static readonly string[] rankAdvice=["",
+        "Vor jeder anderen Arbeit dieses Bereichs. Begonnene Arbeit läuft zu Ende.",
+        "Vor Arbeit mit Stufe Hoch, Normal und darunter.",
+        "Vor Arbeit mit Stufe Normal und darunter.",
+        "Die Grundstufe. Bei gleicher Stufe gehen Tiere vor Ernte, Gießen und Pflege, danach zählt der kürzeste Weg.",
+        "Nach der übrigen Arbeit. Wartet sie drei Stunden im Dienst, steigt sie auf Normal.",
+        "Nur wenn sonst nichts ansteht. Wartet die Arbeit, steigt sie alle drei Stunden im Dienst eine Stufe, höchstens bis Normal."];
+    void StaffRanks(List<Worker> crew,IReadOnlyList<StaffTask> open){
+        // The levels of the farm for everyone, or the own levels of one person.
+        var who=crew.Find(w=>w.Key==rankFor);
+        if(who==null)rankFor="";
+        ChoiceButton(546,152,150,36,"Ganzer Hof",()=>rankFor="",who==null,size:15,control:"Vorrang Hof",
+            advice:"Stufen für das ganze Personal. Eine Person kann für einzelne Bereiche eigene Stufen haben.");
+        for(int c=0;c<crew.Count;c++){
+            var w=crew[c];string key=w.Key;
+            ChoiceButton(706+160*c,152,150,36,FirstName(w),()=>rankFor=key,who==w,size:15,control:"Vorrang für "+FirstName(w),
+                advice:$"Eigene Stufen für {w.Name}. Sie ersetzen für diese Person die Stufen des Hofs.");
+        }
+        T("ARBEITSBEREICH",546,210,150,14,Fade);
+        T(who==null?"STUFE FÜR ALLE   ·   DAS PERSONAL NIMMT DIE HÖCHSTE ZUERST":$"EIGENE STUFE VON {FirstName(who).ToUpperInvariant()}   ·   „WIE HOF“ FOLGT DEM GANZEN HOF",706,210,720,14,Fade);
+        for(int i=0;i<Valley.WorkAreas.Length;i++){
+            string area=Valley.WorkAreas[i];
+            int y=228+62*i,rank=V.AreaRank(area),free=0;
+            foreach(var t in open)if(t.Holder==""&&t.Wanted&&t.Tool!="sow"&&Valley.AreaOf(t.Tool)==area)free++;
+            Box(530,y,915,54,i%2==0?StaffRow:StaffRowAlt,11);
+            T(Valley.AreaName(area),546,y+18,150,16,Ink);
+            if(who==null){
+                T(free==0?"nichts offen":free==1?"1 Aufgabe offen":$"{free} Aufgaben offen",546,y+38,150,14,Fade);
+                for(int k=1;k<=6;k++){
+                    int level=k;
+                    ChoiceButton(706+123*(k-1),y+7,117,40,Valley.RankNames[k],()=>App.Act(V.SetAreaRank(area,level),true),rank==k,size:15,
+                        control:$"Vorrang {Valley.AreaName(area)} {Valley.RankNames[k]}",advice:rankAdvice[k]);
+                }
+                continue;
+            }
+            int own=Valley.OwnRank(who,area);
+            string person=who.Key,name=FirstName(who);
+            T("Hof: "+Valley.RankNames[rank],546,y+38,150,14,own>0?Fade:Green);
+            for(int k=0;k<=6;k++){
+                int level=k;
+                ChoiceButton(706+105*k,y+7,99,40,k==0?"Wie Hof":Valley.RankNames[k],()=>App.Act(V.SetPersonRank(person,area,level),true),own==k,size:14,
+                    control:$"Vorrang {name} {Valley.AreaName(area)} {(k==0?"Wie Hof":Valley.RankNames[k])}",
+                    advice:k==0?$"{name} folgt in diesem Bereich der Stufe des Hofs, zurzeit {Valley.RankNames[rank]}.":rankAdvice[k]);
+            }
+        }
+        int pinned=open.Count(t=>t.Why=="vorgezogen"),waiting=open.Count(t=>t.Why.StartsWith("wartet",StringComparison.Ordinal));
+        T("EINZELNE AUFGABEN",546,494,400,14,Fade);
+        T((pinned==0?"Keine Aufgabe vorgezogen":pinned==1?"1 Aufgabe vorgezogen":$"{pinned} Aufgaben vorgezogen")+
+            (waiting>0?$"   ·   {waiting} steigen nach Wartezeit":""),546,518,880,17,Ink);
+        Hint(who!=null?$"Eigene Stufen gelten nur für {who.Name} und ersetzen dort die Stufe des Hofs. Vorgezogene Aufgaben bleiben für alle zuerst, "+
+            "begonnene Arbeit läuft zu Ende. Auch hier steigt Arbeit auf Niedrig oder Freie Kapazität alle drei Stunden im Dienst eine Stufe, höchstens bis Normal.":
+            "Das Personal nimmt die freie Arbeit mit der höchsten Stufe zuerst. Bei gleicher Stufe gehen Tiere vor Ernte, Gießen und Pflege, "+
+            "danach zählt der kürzeste Weg. Begonnene Arbeit läuft zu Ende, damit niemand zwischen Aufgaben pendelt. Arbeit auf Niedrig oder "+
+            "Freie Kapazität steigt alle drei Stunden im Dienst eine Stufe, höchstens bis Normal, und bleibt so nicht dauerhaft liegen. "+
+            "Unter Aufgaben ziehst du einzelne Arbeiten mit Sofort vor.",546,552,880,Fade,16,22);
+        if(crew.Count==0)T("Noch niemand eingestellt. Die Stufen gelten, sobald Personal im Dienst ist.",546,680,880,15,Rust);
     }
 
     void StaffApplicants(List<Worker> crew){
