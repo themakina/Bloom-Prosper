@@ -49,7 +49,7 @@ public partial class WorldView
         Track(a);beforeWork=previous;
         // A single deliberate cut-in. Keep the chosen side through subsequent turns.
         Distance=4.15f;Pitch=.36f;
-        float facing=people[a.Id].Rotation.Y;
+        float facing=FigureOf(valley,a)?.Rotation.Y??0;
         var job=a.Jobs.FirstOrDefault();
         if(job!=null&&a.Next==null){
             var look=job.Tool=="hoe"?new Vector3(1,0,1):
