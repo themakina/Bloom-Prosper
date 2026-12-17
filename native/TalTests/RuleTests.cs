@@ -1,8 +1,8 @@
 using Tal;
 using Bloom;
 
-// Betriebsregeln (BP-079.01, erste Stufe): Auslöser, Grenzen, Tageslimit, volle Stunde, Verlauf, Abschalten,
-// Entfernen, Speichern und Laden, Ablehnung ungültiger Spielstände.
+// Betriebsregeln (BP-079.01): Auslöser, Grenzen, Tageslimit, volle Stunde, Verlauf, Abschalten, Entfernen, Speichern
+// und Laden, Ablehnung ungültiger Spielstände, Vorschläge, Kostenlimit und Vertretung bei Ausfall.
 static class RuleTests
 {
     static void Check(bool ok,string detail){if(!ok)throw new Exception("Betriebsregeln · "+detail);}
@@ -93,7 +93,75 @@ static class RuleTests
         v.FarmRules[0].Limit=95;
 
         string acts=Actions();
-        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager und Kasse · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts}");
+        string cover=Cover();
+        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse und Ausfall · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover}");
+    }
+
+    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));
+    static Valley Night(Valley v){Check(v.Finish().Ok,"Nacht");v.FlushNotes();return Reload(v);}
+    // Bis zur nächsten vollen Stunde. Danach hat jede Regel genau einmal geprüft.
+    static void NextHour(Valley v){int hour=(int)(v.F.Minutes/60);for(int i=0;(int)(v.F.Minutes/60)==hour&&i<400;i++)v.Advance(1);}
+
+    // Ausfall im Team: Tomke (Teilzeit) ist morgen krank. Die Regel schlägt die Aushilfe vor, die das Fenster Personal
+    // vorschlägt, bucht sie bis zum Kostenlimit selbst und bucht nichts doppelt.
+    static string Cover()
+    {
+        var v=Valley.Create(263);v.F.Money=500;
+        Check(v.Engage("tomke",Contract.Teilzeit).Ok,"Tomke eingestellt");
+        Check(!v.AddRule("absent",1).Ok&&!v.AddRule("absent",37).Ok&&!v.AddRule("absent",24,1,"auto",201).Ok,"Ungültige Ausfallregeln");
+        v=Night(v);
+        var tomke=v.Employee("tomke")!;tomke.Sick=3;
+        Check(v.Engage("enno",Contract.Aushilfe).Ok,"Enno auf Abruf");
+        var start=ValleyStore.Encode(v);
+        var plan=v.CoverFor(tomke)!;
+        Check(plan is {Day:3,Start:480,Why:"Krank"}&&plan.Key=="enno","Vorschlag des Fensters Personal");
+
+        // Melden: die Meldung nennt den Vorschlag wie das Fenster Personal.
+        Check(v.AddRule("absent",36).Ok,"Ausfallregel");
+        NextHour(v);
+        var told=v.Notices.FirstOrDefault(n=>n.Text.StartsWith("Regel: Tomke Harms fehlt morgen ab 08:00 Uhr (Krank)",StringComparison.Ordinal));
+        Check(told!=null&&told.Text.EndsWith(v.CoverNote(tomke),StringComparison.Ordinal)&&v.RuleOffers.Count==0,"Meldung mit Vorschlag · "+(told?.Text??"keine"));
+
+        // Vorschlagen: ein Vorschlag je Person, auch mit zwei Regeln, über Speichern und Laden.
+        v=ValleyStore.Decode(start);tomke=v.Employee("tomke")!;
+        Check(v.AddRule("absent",36,1,"ask").Ok&&v.AddRule("absent",30,1,"ask").Ok,"Zwei Vorschlagsregeln");
+        NextHour(v);
+        var offer=v.RuleOffers.SingleOrDefault();
+        Check(offer is {Action:"cover",Site:0,Person:"tomke"}&&offer.Cost==plan.Cost&&
+            offer.Text==$"Enno vertritt Tomke am Mi von 08:00 bis 12:00 Uhr für {Euro.Show(plan.Cost)}","Ein Vorschlag · "+(offer?.Text??"keiner"));
+        v=Reload(v);tomke=v.Employee("tomke")!;
+        Check(v.RuleOffers.Single().Person=="tomke"&&!v.ConfirmRuleOffer("cover",0).Ok,"Vorschlag nach dem Laden, nur mit Person");
+        decimal cash=v.F.Money;
+        var yes=v.ConfirmRuleOffer("cover",0,"tomke");
+        Check(yes.Ok&&v.StandInBy(tomke)?.Key=="enno"&&v.Employee("enno")!.Booked==new Booking(3,480,plan.Minutes)&&v.F.Money==cash&&
+            v.RuleOffers.Count==0&&v.RuleLog[^1] is {Act:"yes"} done&&done.Spent==plan.Cost,"Bestätigt und gebucht · "+yes.Message);
+        int before=v.RuleLog.Count;
+        NextHour(v);
+        Check(v.RuleLog.Count==before&&v.RuleOffers.Count==0,"Nach der Buchung meldet sich keine Regel mehr");
+
+        // Selbst: unter dem Kostenlimit wird es ein Vorschlag mit Grund, darüber bucht die Regel selbst, genau einmal.
+        v=ValleyStore.Decode(start);
+        Check(v.AddRule("absent",36,1,"auto",10).Ok,"Selbst bis 10 €");
+        NextHour(v);
+        Check(v.RuleOffers.Count==1&&v.Notices.Any(n=>n.Text.Contains("Selbst ging es nicht: Das Kostenlimit von 10 € für heute reicht nicht.",StringComparison.Ordinal)),
+            "Zu teuer wird ein Vorschlag");
+        v=ValleyStore.Decode(start);tomke=v.Employee("tomke")!;
+        Check(v.AddRule("absent",36,1,"auto",100).Ok&&v.AddRule("absent",30,1,"ask").Ok,"Selbst bis 100 € und eine zweite Regel");
+        NextHour(v);
+        Check(v.StandInBy(tomke)?.Key=="enno"&&v.RuleOffers.Count==0&&v.RuleLog.Count(e=>e.Act=="auto"&&e.Spent==plan.Cost)==1&&
+            v.Crew.Count(c=>c.Booked!=null)==1,"Selbst gebucht, nichts doppelt");
+        v=Reload(v);
+        Check(v.StandInBy(v.Employee("tomke")!)?.Key=="enno","Nach dem Laden gebucht");
+
+        // Ein Vertretungsvorschlag ohne Person ist ungültig.
+        var damaged=ValleyStore.Decode(start);
+        Check(damaged.AddRule("absent",36,1,"ask").Ok,"Regel für die Probe");
+        NextHour(damaged);
+        damaged.S.Rules!.Offers![0]=damaged.S.Rules.Offers[0] with{Person=null};
+        bool refused=false;
+        try{ValleyStore.Encode(damaged);}catch(InvalidDataException){refused=true;}
+        Check(refused,"Vertretung ohne Person beim Speichern abgelehnt");
+        return "Ausfall gemeldet, als Vertretung vorgeschlagen und bestätigt, selbst gebucht bis zum Kostenlimit, nichts doppelt";
     }
 
     // Zweite Stufe: Vorschlag mit Bestätigung, selbst ausgeführt bis zum Kostenlimit, nichts doppelt.

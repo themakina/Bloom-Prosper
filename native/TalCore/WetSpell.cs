@@ -93,7 +93,11 @@ public sealed partial class Valley
     // Vertrauen und Stimmung der Haushalte gelten, sobald eine der Wetterregeln Folgen hat.
     bool ChainRules=>DryRule>0||WetRule>0||FrostRule>0;
     // Die Kette, deren Lage der Talbote zuerst nennt. Bei ruhiger Lage die Trockenheit.
-    public string LeadingChain=>ChainHeadline() is {Length:>0} head?(head==FrostHeadline()?"frost":head==WetHeadline()?"wet":"drought"):"drought";
+    // Ohne Trockenheit, Nässe und Spätfrost führt ein angesagter oder fallender Gewitterguss, solange die Regel „Dauerregen“ gilt.
+    public string LeadingChain=>ChainHeadline() is {Length:>0} head?(head==FrostHeadline()?"frost":head==WetHeadline()?"wet":"drought"):
+        StormHeadline()!=""?"downpour":"drought";
+    // Schlagzeile für Talbote und Einstieg: die Lage der drei Ketten, sonst ein Gewitterguss mit Folgen.
+    public string StormHeadline()=>ChainHeadline()==""&&WetRule>0?DownpourHeadline():"";
     public CausalChain Chain(string key)=>key switch{"wet"=>WetChain(),"frost"=>FrostChain(),"heat"=>HeatChain(),"downpour"=>DownpourChain(),_=>DroughtChain()};
     // Die Ursache der größten Lücke bestimmt, wie tief ein leer ausgegangener Haushalt das Vertrauen senkt.
     int Grudge=>DryLedger.GrudgeOf(FrostGap>DryGap&&FrostGap>WetGap?FrostRule:DryGap>=WetGap?DryRule:WetRule);

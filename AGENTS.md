@@ -14,6 +14,7 @@ Verbindlich für das ganze Repository und jede Folgesitzung ist [DEVELOPMENT_STA
 
 - Zuerst Sicherung, Registerabgleich und Verhaltensprobe. Dann Risiken priorisieren, kleine Fachgrenzen verbessern, automatisieren und mit gleichen Eingaben messen. Wartbarkeit, Wiederverwendung und Entwicklungseffizienz sind Abnahmekriterien.
 - `python3 -B native/Tools/arbeitsplan.py 065 --json` liefert die betroffenen Dateien und offenen Arbeiten. `--diff origin/main` prüft Änderungen. Einstieg über [Registerquellen](docs/Hofgarten/Anforderungen.psv) und [Teilfunktionen](docs/Hofgarten/Funktionen.psv). Für ein Thema gezielt die benannten Dateien öffnen.
+- Jede Änderung am Spielcode bekommt einen eigenen Prüflauf mit neuem Protokoll, siehe [Prüflauf nach einer Änderung am Spiel](TESTING.md#prüflauf-nach-einer-änderung-am-spiel) mit `native/Tools/einzelnachweis.sh` und `native/Tools/pruefstand_eintragen.py`. Immer nur eine Änderung zur Zeit nach `main` zusammenführen.
 - Änderungen an Hud, Main und Valley nach Verantwortung trennen. Keine zweite Buchungslogik, unabhängige Simulationskerne oder Entfernung zugunsten besserer Statistiken. Anforderungen an Nachweise, Tests und Messungen stehen im Entwicklungsstandard.
 
 ## Öffentliche GitHub-Seiten pflegen

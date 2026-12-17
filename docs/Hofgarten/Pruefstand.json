@@ -592,12 +592,36 @@
       "supplement": [
         "Ursachen-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "12d03f5ba9a7cce27adcf2d3db1dcbda99827d4b0da9c0f6f6cbb1e0ec240482",
+      "results": "cc631756a8115c6ef7fbbfac5e6117f4a32df81c7bb135d94305d17fbbb7f20d",
+      "supplement": [
+        "Liefervertrag-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "367aadff85bfecae57debfb0954e847756d8f2238e6d09802e8b4bfcfb4ed0f3",
+      "results": "3bfac80a7214ef39b4cda0b58091ddb85c7e243613b6615a4fb00a971b1db54e",
+      "supplement": [
+        "Inspektorordnung-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "46fb64a0e606c6afd125e17f69c235f485d48e939095033c229d7b7fd2a029ea",
+      "results": "7ffe5187ed163d8051358a0e865cf376c2568cd8ccf5230737f34d2b0780b119",
+      "supplement": [
+        "Gewitterwarnung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "12d03f5ba9a7cce27adcf2d3db1dcbda99827d4b0da9c0f6f6cbb1e0ec240482",
-  "results": "cc631756a8115c6ef7fbbfac5e6117f4a32df81c7bb135d94305d17fbbb7f20d",
+  "code": "4e32f68415b0bd5f40a6476b32c4c60b30e67217e5ff8cd40f15c2382fe35778",
+  "results": "0256f551d19b7d210a9da8d31c2661d9096e439d9cee024f3563543d1679c1b7",
   "supplement": [
-    "Liefervertrag-Linux.txt"
+    "Regelvertretung-Linux.txt"
   ]
 }

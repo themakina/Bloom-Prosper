@@ -515,20 +515,21 @@ public partial class Hud
             bool lead=Deed(b,"hen_collect",Left,384,170,40,null,16)|Deed(b,"hen_feed",Left+177,384,170,40,null,16)
                 |Deed(b,"hen_water",Left,430,170,40,null,16)|Deed(b,"hen_care",Left+177,430,170,40,null,16);
             Button(Left,478,170,44,"Stall öffnen",()=>App.Open("flock"),!lead,size:17);
-            Button(Left+177,478,170,44,"Auslauf ansehen",()=>Visit(b),size:17);
+            LinkButton(Left+177,478,170,44,"Auslauf ansehen",()=>Visit(b),size:17);
         }else if(b.Kind=="kitchen"){
             var w=V.Stove(b.Id)!;
             T($"{w.Batches.Count} / 3 Plätze   ·   {w.Ready.Count} fertig",Left,314,Span,22,Green,false,true);
             T(StoveHint(w),Left,356,Span,17,Ink);
             bool lead=Deed(b,"jar",Left,388,Span,44,null,17);
             Button(Left,442,Span,48,"Küche öffnen",()=>App.Open("preserves"),!lead);
-            Button(Left,498,Span,41,"Küche ansehen",()=>Visit(b));
+            LinkButton(Left,498,Span,41,"Küche ansehen",()=>Visit(b));
         }else if(b.Kind=="well"){
             T($"Brunnen   ·   {Measures.Number(S.Water.Well,Unit.Litre)} / {S.Water.WellCapacity} l",Left,320,Span,22,Ink);
             T($"Gießkanne   ·   {Measures.Number(S.Water.Can,Unit.Litre)} / {S.Water.LitresPerCan} l",Left,362,Span,22,Ink);
             Deed(b,"fill",Left,394,Span,44,true);
-            Button(Left,445,Span,44,"Wasserbuch · Mischen & Prüfen",()=>OpenWater(),size:17,control:"Wasserbuch");
-            Button(Left,496,Span,44,"Wasserlieferung",OpenWellSupply,size:17,
+            // Wasserbuch und Wasserlieferung sind eigene Fenster: Verweise, damit Kanne füllen allein als Handlung steht.
+            LinkButton(Left,445,Span,44,"Wasserbuch · Mischen & Prüfen",()=>OpenWater(),size:17,control:"Wasserbuch");
+            LinkButton(Left,496,Span,44,"Wasserlieferung",OpenWellSupply,size:17,
                 advice:"Prüfe den Morgenvorrat, die Trockenperiode und die heute lieferbare Wassermenge.");
         }else if(b.Kind=="pump"){
             var w=S.Water;
@@ -557,7 +558,8 @@ public partial class Hud
                     var lot=S.Sites.First(x=>x.Owner==guest.Id);
                     LinkButton(Left,y,95,36,guest.Name,()=>App.Inspect(lot.Id,true),size:16,control:"Haus "+guest.Name);
                     T(V.Whereabouts(guest),Left+104,y+18,146,16,Ink);
-                    Button(Left+260,y,87,36,"Folgen",()=>{App.Open("");View.Track(guest);},size:15,control:"Besuch "+guest.Name);
+                    // Folgen lenkt nur die Kamera: leise wie ein Verweis, damit die Liste ruhig bleibt.
+                    FaceButton(FaceRole.Flat,new(Left+260,y,87,36),"Folgen",()=>{App.Open("");View.Track(guest);},false,true,15,"Besuch "+guest.Name,null);
                     y+=43;
                 }
                 if(S.Sites.Find(x=>x.Kind=="lake") is {} lake)
@@ -597,7 +599,7 @@ public partial class Hud
             var note=V.Companion(a) is {} neighbour?"Im Gespräch mit "+neighbour.Name:V.Whereabouts(a);
             T(a.Name+"   ·   "+note,Left,316,Span,20,Ink);
             Button(Left,602,169,40,a.Name+" folgen",()=>{App.Open("");View.Track(a);},true);
-            Button(Left+177,602,170,40,"Zum Dorfplatz",()=>App.Inspect(V.Market.Id,true));
+            LinkButton(Left+177,602,170,40,"Zum Dorfplatz",()=>App.Inspect(V.Market.Id,true));
             T($"Einkaufsetat   ·   {Euro.Show(a.Wallet)}",Left,359,Span,19,Fade);
             T($"Bisherige Einkäufe   ·   {a.Visits}",Left,391,Span,19,Fade);
             T("Zusatzeinkommen   /   "+Valley.Occupation(a.Id),Left,430,Span,17,Green);
@@ -607,13 +609,14 @@ public partial class Hud
                 T("Einkaufsetat bis 200 €   ·   zwei Ruhetage pro Woche",Left,518,Span,15,Fade);
             }else T("Erste Abrechnung um Mitternacht",Left,462,Span,16,Fade);
         }
+        // Zentrieren bewegt nur die Kamera und steht deshalb ohne Platte neben den Handlungen am Objekt.
         if(b.Owner==0&&(Site.Rotatable(b.Kind)||b.Kind=="well")){
-            Button(Left,552,169,40,"Zentrieren",()=>App.Focus(b),size:16,control:"Kamera zentrieren");
+            FaceButton(FaceRole.Flat,new(Left,552,169,40),"Zentrieren",()=>App.Focus(b),false,true,16,"Kamera zentrieren",null);
             Button(Left+177,552,170,40,"Zuweg planen",()=>App.PlanWalk(b),size:16);
         }else if(tile!=null&&V.Diary.Trials?.OpenAt(tile.Id) is {} study){
-            Button(Left,552,169,40,"Zentrieren",()=>App.Focus(b),size:16,control:"Kamera zentrieren");
+            FaceButton(FaceRole.Flat,new(Left,552,169,40),"Zentrieren",()=>App.Focus(b),false,true,16,"Kamera zentrieren",null);
             Button(Left+177,552,170,40,"Vergleich "+(study.A.Id==tile.Id?"A":"B"),()=>BackToTrial(study.Number),size:16,control:"Versuch öffnen");
-        }else Button(Left,552,Span,40,"Kamera zentrieren",()=>App.Focus(b));
+        }else FaceButton(FaceRole.Flat,new(Left,552,Span,40),"Kamera zentrieren",()=>App.Focus(b),false,true,18,null,null);
         if(b.Kind=="bed"&&S.Water.Quality is {} analysis)
             Button(Left,602,169,40,"Salz · "+Fixed(analysis.SoilEc(b.Id))+" dS/m",()=>OpenWater(2,b.Id),size:15,control:"Bodenbilanz");
         if(b.Owner==0&&b.Kind is not ("hut" or "well")){

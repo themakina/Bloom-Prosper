@@ -55,7 +55,7 @@ Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage
 - **Zonen (4.2):** teilweise spielbar (BP-033). Zonen mit Zuständigen, Zeiten und Wasserbudget sind geplant (025.13).
 - **Betriebsübersicht (4.3):** teilweise spielbar mit Heute am Hof (BP-136) und Betriebsrechnung (BP-071). Die Übersicht im Hofbuch zeigt neun Bereiche mit Stufe, Ursache und Sprung (106.02, teilweise). Laufende und blockierte Aufträge, Auslastung, Ernteerwartung nach Tagen und Wirtschaftsrisiken über die Kasse hinaus fehlen noch.
 - **Personal (5):** teilweise spielbar (025.01 bis 025.11, ohne 025.07), mit Vertretung und Überstunden bei Ausfällen (025.11). Prioritäten gibt es für Arbeitsbereiche, einzelne Aufgaben und je Person (024.07, teilweise), Stufen für Zonen und Betriebsregeln fehlen noch. Mehr als drei Angestellte (025.12) sind geplant.
-- **Automatisierung (6):** teilweise (079.01): Betriebsregeln für Feuchte, Saatvorrat, Ernte, Brunnen, Lager und Kasse melden sich als Hinweis mit Tageslimit und Verlauf. Für trockene Beete, reife Ernte und den Brunnen schlagen sie Gießen, Ernten oder die Wasserlieferung vor oder führen sie selbst aus, bis zu einem Kostenlimit je Tag. Zuständigkeit für Angestellte, Mengenlimit, Priorität und Abbruch fehlen noch.
+- **Automatisierung (6):** teilweise (079.01): Betriebsregeln für Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse und Ausfall im Team melden sich als Hinweis mit Tageslimit und Verlauf. Für trockene Beete, reife Ernte, den Brunnen und fehlende Schichten schlagen sie Gießen, Ernten, die Wasserlieferung oder eine Vertretung vor oder führen sie selbst aus, bis zu einem Kostenlimit je Tag. Zuständigkeit für Angestellte, Mengenlimit, Priorität und Abbruch fehlen noch.
 - **Preise (7.1):** teilweise spielbar (066.01 bis 066.04). Die Aufschlüsselung für jeden Verkaufsweg ist geplant (066.05).
 - **Konkurrenz (7.2):** teilweise spielbar (086.01), Wettbewerb um Kunden und Preise geplant (086.02).
 - **Verträge (7.3):** geplant (066.06).
@@ -64,7 +64,7 @@ Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage
 - **Pflanzen und Boden (10):** teilweise spielbar (BP-032, BP-040, BP-041, BP-046).
 - **Wasser (11):** teilweise spielbar (BP-042, BP-043), die Salzbilanz ist technische Grundlage (043.03).
 - **Züchtung (12):** teilweise spielbar (BP-038), zertifizierte Herkunft geplant (063.02).
-- **Wetter (13):** Trockenheit, Dauerregen und Spätfrost sind spielbar (103.07, 103.09, 103.12), die Bodenfeuchte je Feld teilweise (103.11). Hitzewelle, Gewitterguss und Hagel nach Hitze sind als Ketten in Entwicklung auf main, ebenso Staunässe in Senken; Wasser, das sichtbar in Mulden steht und Wiese und Wege überflutet, ist geplant (103.13).
+- **Wetter (13):** Trockenheit, Dauerregen und Spätfrost sind spielbar (103.07, 103.09, 103.12), die Bodenfeuchte je Feld teilweise (103.11). Hitzewelle, Gewitterguss und Hagel nach Hitze sind als Ketten in Entwicklung auf main, ebenso Staunässe in Senken und die Warnung vor Guss und Hagel in der Hofpost; Wasser, das sichtbar in Mulden steht und Wiese und Wege überflutet, ist geplant (103.13).
 - **Versorgung (14):** teilweise spielbar mit Kühlung (068.01) und Gewächshaus (045.01). Die Stromversorgung ist geplant (068.02).
 - **Lokale KI (15):** spielbar oder technische Grundlage (BP-080 bis BP-083).
 - **Bewohner (16):** teilweise spielbar (BP-056, BP-058, 066.02, 066.03, 094.03).
