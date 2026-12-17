@@ -17,9 +17,10 @@ public static class HeatTests
 
     public static void Run()
     {
-        int hot=0,waves=0,strong=0,longest=0,warmest=0;
+        int hot=0,waves=0,strong=0,longest=0,warmest=0,posted=0,led=0;
         foreach(uint seed in new uint[]{1,263,9331,182971}){
             var v=Valley.Create(seed);
+            v.BeginObserving();
             int run=0,peak=0,count=0;
             for(int day=1;day<=168;day++){
                 int today=(int)Math.Floor(v.ClimateAt(v.Home).Temperature);
@@ -27,6 +28,18 @@ public static class HeatTests
                 int expected=heat?run+1:0,top=heat?Math.Max(run>0?peak:0,today):0;
                 Check(v.HotToday==heat&&v.HeatToday==today&&v.HeatRun==expected&&v.HeatStage==Stage(expected,top),
                     $"Seed {seed} Tag {day} · {today} °C {v.F.Weather}, Folge {v.HeatRun} statt {expected}, Stufe {v.HeatStage}");
+                // Die Hofpost meldet am Morgen genau einmal, wenn eine Hitzewelle beginnt oder stark wird. Ohne andere
+                // Lage führt die Hitzewelle, damit die Meldung die Kette Hitze öffnet.
+                int stage=Stage(expected,top),previous=Stage(run,peak);
+                var notes=v.Notices.Where(n=>n.Path=="chain"&&n.Day==v.F.Day&&n.Text.Contains(" heiße Tage in Folge. ",StringComparison.Ordinal)).ToList();
+                Check(day==1||notes.Count==(stage>=2&&stage>previous?1:0)&&notes.All(n=>n.Kind==BulletinKind.Warning&&
+                    n.Text.StartsWith($"{Valley.HeatStageName(stage)} · Heute {today} °C am Hof, {expected} heiße Tage in Folge. ",StringComparison.Ordinal)),
+                    $"Seed {seed} Tag {day} · Hofpost {string.Join(" / ",notes.Select(n=>n.Text))}");
+                posted+=notes.Count;
+                if(v.ChainHeadline()==""&&v.StormHeadline()==""){
+                    Check(v.LeadingChain==(stage>=2?"heat":"drought"),$"Tag {day} · führende Kette {v.LeadingChain}");
+                    if(stage>=2)led++;
+                }
                 var before=ValleyStore.Encode(v);
                 var chain=v.HeatChain();
                 Check(ValleyStore.Encode(v).SequenceEqual(before),$"Tag {day} · Kette verändert den Spielstand");
@@ -35,6 +48,7 @@ public static class HeatTests
                     chain.Links[0].Level==v.HeatStage&&chain.Links[0].Value.StartsWith($"Heute {today} °C am Hof",StringComparison.Ordinal),
                     $"Tag {day} · Glieder");
                 Check(v.Finish().Ok,$"Tag {day} · Tagesabschluss");
+                v.Observe();
                 var events=v.F.Reports[^1].Log.Events;
                 if(heat){
                     run=expected;peak=top;hot++;
@@ -45,10 +59,12 @@ public static class HeatTests
                 }else run=0;
                 Check(events.Count(e=>e.Contains("heiße Tage in Folge"))==(run is 3 or 5?1:0),$"Tag {day} · Meldung der Hitzewelle");
                 Check((v.S.Heat?.Waves??0)==count,$"Tag {day} · Zahl der Hitzewellen");
-                if(day%28==0)v=Reload(v);
+                if(day%28==0){v=Reload(v);v.BeginObserving();}
             }
         }
         Check(waves>=2&&strong>=1&&hot>=20,$"Zu wenig Hitze in drei Jahren · {hot} heiße Tage, {waves} Hitzewellen, {strong} starke");
-        Console.WriteLine($"OK HITZE · {hot} heiße Tage, {waves} Hitzewellen, davon {strong} starke, längste Folge {longest} Tage, bis {warmest} °C am Hof; Kette liest nur vorhandene Werte");
+        Check(posted>=waves-strong,$"Hofpost zu Hitzewellen · {posted} Meldungen");
+        Console.WriteLine($"OK HITZE · {hot} heiße Tage, {waves} Hitzewellen, davon {strong} starke, längste Folge {longest} Tage, bis {warmest} °C am Hof, "+
+            $"Hofpost am ersten Tag jeder Stufe ({posted} Meldungen); Kette liest nur vorhandene Werte");
     }
 }
