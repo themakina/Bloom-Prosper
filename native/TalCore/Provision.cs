@@ -65,6 +65,9 @@ public sealed class RetailLedger
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Line;
     // Ordered packs on the road to the garden centre (SupplyChain.cs).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Inbound>? Incoming;
+    // What the farm has ordered ahead from the suppliers, and whose vans came this morning (Preorders.cs).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Preorder>? Preorders;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<string>? Docked;
 }
 
 public sealed partial class Valley
@@ -139,8 +142,11 @@ public sealed partial class Valley
         if(!BasketValid(copy))return No("Menge oder Artikel prüfen.");
         Retail().List=copy;Revision++;return Yes("Einkaufsliste gespeichert.");
     }
-    static bool BasketValid(List<BasketLine> rows)=>rows.Count<=RangeGoods.Count&&rows.All(r=>
-        r is { Key:not null,Units:>0 }&&RangeGoods.TryGetValue(r.Key,out var item)&&r.Units<=item.Shelf)&&
+    // A list, a cart and a purchase from the rack hold at most one rack of an article. A receipt may also
+    // come from a pre-order, which is larger (Preorders.cs).
+    static bool BasketValid(List<BasketLine> rows,bool receipt=false)=>rows.Count<=RangeGoods.Count&&rows.All(r=>
+        r is { Key:not null,Units:>0 }&&RangeGoods.TryGetValue(r.Key,out var item)&&
+        r.Units<=(receipt?Math.Max(item.Shelf,PreorderLimit(item)):item.Shelf))&&
         rows.Select(r=>r.Key).Distinct().Count()==rows.Count;
     public Result StarProduct(string key){
         if(!RangeGoods.ContainsKey(key))return No("Unbekannter Artikel.");
@@ -369,12 +375,12 @@ public sealed partial class Valley
         if(S.People.Any(a=>a.Jobs.Any(j=>SupplyJob(j.Tool))&&shop?.Order?.Carrier!=a.Id))return false;
         if(!ValidWorks()||!ValidCart()||!ValidNursery())return false;
         if(shop==null)return true;
-        if(!ValidHall(shop)||!ValidSupply(shop))return false;
+        if(!ValidHall(shop)||!ValidSupply(shop)||!ValidPreorders(shop))return false;
         if(shop.Since<1||shop.Since>F.Day||!BasketValid(shop.List)||!shop.Stars.All(RangeGoods.ContainsKey)||!Euro.Valid(shop.Capital)||shop.Installed<0)return false;
         Dictionary<string,int> waiting=[];
         if(shop.Order is {} o){
             if(o.Day<shop.Since||o.Day>F.Day||o.Lines.Count==0||o.Lines.Count>RangeGoods.Count||
-               !BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList())||
+               !BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),o.FromShop)||
                o.Lines.Any(l=>o.FromShop?!PriceAllowed(l.Key,l.Units,l.Price):l.Price!=0)||o.Delivered<0||o.Delivered>=o.Total()||
                o.Carrier is <-1 or >1||o.OnBoard<0||o.Carrier<0&&(o.OnBoard!=0||o.Capacity!=0||o.Repeat)||
                o.Courier&&(o.Carrier!=1||Shift||o.Repeat||o.Capacity!=HandLimit||!o.FromShop)||

@@ -364,6 +364,59 @@ public partial class Main
             Must(V.F.Money==money-today&&V.S.Retail!.LastSlip is {} slip&&slip.Lines.Single().Price==today&&V.F.Day==days.From,"Kasse zum Angebotspreis");
             GD.Print($"OK ANGEBOT 3D · Vortag im Lieferplan, Meldung im Marktpostfach, Katalog über Mitternacht mit {tag}, Kauf zu {Euro.Show(today*2)} statt {Euro.Show(list*2)}, Suche und Sortierung nach Angeboten, Preiszeile und Preisschild am Regal, Kasse zu {Euro.Show(today)}");
         }
+        phase="Vorbestellung beim Lieferanten";
+        {
+            // Thirty packs of pea seed are more than the rack holds. Ordered in the catalogue, paid and collected the next morning.
+            var farm=Valley.Create(263);farm.F.Money=500;farm.S.Barrow=true;
+            LoadWorld(farm);Open("");ObserveHof();yield return 0;
+            string peaName=Valley.RangeGoods["pea"].Name;
+            string shrub=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Sträucher).Key,shrubName=Valley.RangeGoods[shrub].Name;
+            int day=V.F.Day;
+            Inspect(V.Market.Id,true);yield return 0;
+            Hit("Fachmarkt");yield return 0;
+            var look=Ui.Widget<LineEdit>("retail.search");
+            look.Text=peaName;look.EmitSignal(LineEdit.SignalName.TextChanged,look.Text);yield return 0;
+            Hit("Artikel pea");yield return 0;
+            Must(!Ui.HasAction("Vorbestellen")&&!Ui.HasAction("Vorbestellung ansehen")&&Ui.HasAction("Auf die Liste"),"im Regal keine Vorbestellung");
+            Ui.Widget<HSlider>("retail.count").Value=30;yield return 0;yield return 0;
+            decimal price=V.ShelfPrice("pea",30);
+            Must(Ui.HasAction("Vorbestellen")&&!Ui.HasAction("Auf die Liste")&&V.Preorders.Count==0&&V.S.Retail==null,"Vorbestellen ab der Regalmenge");
+            Hit("Vorbestellen");yield return 0;
+            Must(V.PreorderOf("pea") is {Units:30,Ready:false} placed&&placed.Price==price&&placed.Due==day+1&&V.F.Money==500&&
+                Ui.HasAction("Vorbestellung ansehen")&&!Ui.HasAction("Vorbestellen"),"Vorbestellung im Katalog");
+            Hit("Vorbestellung ansehen");yield return 0;
+            Must(Ui.SupplyBoardPreorders().Single()==$"30 × {peaName} · {Euro.Show(price)} · Lieferung morgen früh (Tag {day+1})"&&
+                !Ui.HasAction("Vorbestellung bezahlen")&&Ui.HasAction("Vorbestellung streichen pea")&&Ui.SupplyBoardDocked()==""&&
+                !Ui.HasAction("Fachmarkt bezahlen"),"Vorbestellung im Lieferplan");
+            // The board stays open over midnight. The van of the seed house came, the packs wait at the dispatch counter.
+            Must(V.Finish().Ok,"Tageswechsel");ObserveHof();yield return 0;yield return 0;
+            Must(V.F.Day==day+1&&Panel=="shop"&&V.PreorderOf("pea") is {Ready:true}&&Ui.SupplyBoardDocked()=="Saatguthaus"&&
+                Ui.SupplyBoardPreorders().Single()==$"30 × {peaName} · {Euro.Show(price)} · abholbereit bis Tag {day+1+Valley.HoldDays}"&&
+                V.Notices.Any(n=>n.Path=="supplies"&&n.Kind==BulletinKind.Market&&n.Text.StartsWith($"Vorbestellung abholbereit · 30 × {peaName} für {Euro.Show(price)}",StringComparison.Ordinal))&&
+                Ui.HasAction("Vorbestellung bezahlen"),"Ware an der Ausgabe");
+            int seeds=V.F.Seeds["pea"];
+            Hit("Vorbestellung bezahlen");yield return 0;
+            Must(V.F.Money==500-price&&V.Preorders.Count==0&&V.PendingPurchase is {InHall:true} waiting&&waiting.Total()==30&&
+                V.OnShelf("pea")==24&&Ui.HasAction("Abholung starten")&&!Ui.HasAction("Vorbestellung bezahlen"),"bezahlt, Abholung an der Ausgabe");
+            Hit("Abholung starten");Drain();yield return 0;
+            Must(V.PendingPurchase==null&&V.F.Seeds["pea"]==seeds+30&&V.OnShelf("pea")==24&&V.F.Day==day+1,"dreißig Saatportionen am Hof");
+            // Eight shrubs for a hedge: the rack holds two. The pre-order is struck off again in the board and costs nothing.
+            Inspect(V.Market.Id,true);yield return 0;
+            Hit("Fachmarkt");yield return 0;
+            look=Ui.Widget<LineEdit>("retail.search");
+            look.Text=shrubName;look.EmitSignal(LineEdit.SignalName.TextChanged,look.Text);yield return 0;
+            Hit("Artikel "+shrub);yield return 0;
+            Ui.Widget<HSlider>("retail.count").Value=8;yield return 0;yield return 0;
+            decimal money=V.F.Money;
+            Hit("Vorbestellen");yield return 0;
+            Must(V.PreorderOf(shrub) is {Units:8} hedge&&hedge.Due==day+4&&Ui.HasAction("Vorbestellung ansehen"),"acht Sträucher vorbestellt");
+            Hit("Vorbestellung ansehen");yield return 0;
+            Must(Ui.SupplyBoardPreorders().Single().EndsWith($"Lieferung in 3 Tagen (Tag {day+4})",StringComparison.Ordinal)&&Ui.HasAction("Vorbestellung "+shrub),"Sträucher im Lieferplan");
+            Hit("Vorbestellung streichen "+shrub);yield return 0;
+            Must(V.Preorders.Count==0&&V.S.Retail!.Preorders==null&&V.F.Money==money&&Ui.SupplyBoardPreorders().Length==0&&
+                !Ui.HasAction("Vorbestellung bezahlen"),"gestrichen ohne Kosten");
+            GD.Print($"OK VORBESTELLUNG 3D · 30 × {peaName} über die Regalmenge hinaus im Katalog bestellt, Lieferplan über Mitternacht, Lieferwagen und Meldung am Morgen, {Euro.Show(price)} an der Ausgabe bezahlt und abgeholt · 8 × {shrubName} vorbestellt und kostenlos gestrichen");
+        }
         phase="Begehbarer Fachmarkt";
         LoadWorld(Valley.Create(263));Open("");yield return 0;
         var h=V.Hall;

@@ -122,7 +122,7 @@ public sealed partial class Valley
     bool ValidCart(){
         if(S.Retail?.LastSlip is {} r){
             if(r.Day<S.Retail.Since||r.Day>F.Day||r.Yard<0||r.Lines is not {Length:>0}||
-                !BasketValid(r.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList())||
+                !BasketValid(r.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),true)||
                 r.Lines.Any(l=>!PriceAllowed(l.Key,l.Units,l.Price)||S.Retail.Shelves.GetValueOrDefault(l.Key)?.Sold>=l.Units!=true))
                 return false;
         }

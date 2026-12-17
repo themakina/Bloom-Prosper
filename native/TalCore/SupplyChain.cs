@@ -149,6 +149,8 @@ public sealed partial class Valley
         bool snow=F.Weather=="snow";
         var gap=ShortageOn(F.Day);
         List<Inbound> waiting=[];
+        // The suppliers whose vans reach the dispatch gate this morning (Preorders.cs).
+        HashSet<string> vans=[];
         foreach(var load in road.OrderBy(s=>s.Due).ThenBy(s=>s.Key,StringComparer.Ordinal)){
             if(load.Due>F.Day){waiting.Add(load);continue;}
             if(snow){waiting.Add(load with{Due=F.Day+1});continue;}
@@ -160,7 +162,10 @@ public sealed partial class Valley
             var stock=shop.Shelves[load.Key];
             stock.Restocked+=units;
             stock.Cost+=wholesale*units;shop.Capital-=wholesale*units;
+            if(units>0)vans.Add(SupplierOf(load.Key).Key);
         }
+        SettlePreorders(shop,vans);
+        shop.Docked=vans.Count==0?null:[..Suppliers.Select(s=>s.Key).Where(vans.Contains)];
         // One entry per article and morning, in a fixed order. An empty road is not stored.
         shop.Incoming=waiting.Count==0?null:[..waiting.GroupBy(s=>(s.Due,s.Key))
             .Select(g=>new Inbound(g.Key.Key,g.Sum(s=>s.Units),g.Key.Due))

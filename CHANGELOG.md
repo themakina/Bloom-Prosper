@@ -9,6 +9,7 @@
 **In Entwicklung auf main**, noch in keiner Windows-Version enthalten.
 
 - Die Lieferanten des Fachmarkts halten jetzt Angebotstage. Etwa alle sechs Tage gibt einer von ihnen drei Tage lang 10, 15 oder 20 % auf seine Abteilungen. In den letzten zwei Tagen vor dem Sortimentswechsel räumen Baumschule und Staudengärtnerei mit 25 %. Der **Lieferplan** zeigt ein Angebot schon am Vortag, das Marktpostfach meldet den ersten Tag. Reduzierte Artikel tragen im Katalog ein Schild mit dem Nachlass, die Sortierung **Angebote** stellt sie nach vorn. [Wann lohnt sich der Einkauf?](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
+- Was heute nicht im Regal steht, kannst du jetzt beim Lieferanten **vorbestellen**: bis zum Doppelten der Regalmenge, mindestens acht Stück. Die Ware kommt mit seiner nächsten Lieferung an die Ausgabe. Du bezahlst erst bei der Abholung, zum Preis vom Bestelltag. Der **Lieferplan** zeigt deine Vorbestellungen, das Marktpostfach meldet die Ankunft. Nicht abgeholte Ware geht nach drei Tagen ohne Kosten zurück. [Mehr als im Regal steht?](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
 
 ## 1.0.0.0 · Vom Wetter bis zum Hofverkauf
 
