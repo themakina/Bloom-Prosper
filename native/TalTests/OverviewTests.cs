@@ -7,7 +7,7 @@ static class OverviewTests
 {
     static void Check(bool ok,string detail){if(!ok)throw new Exception("Betriebsübersicht · "+detail);}
 
-    static void Same(Valley v,string when){
+    static void Same(Valley v,string when,bool reload=true){
         var lines=v.Overview();
         Check(lines.Select(l=>l.Key).SequenceEqual(new[]{"cash","water","plants","staff","tasks","freight","store","harvest","weather"}),"Zeilen "+when);
         Check(lines.All(l=>l.Level is >=0 and <=3&&l.Title!=""&&l.Value!=""&&l.Cause!=""&&v.OverviewTarget(l.Target)),"Stufe oder Ziel "+when);
@@ -16,7 +16,20 @@ static class OverviewTests
         var (need,supply)=v.WaterBalance;
         Check((by["water"].Level>0)==(need>supply),"Wasser "+when);
         Check(by["store"].Value==$"{v.Stock} von {v.Capacity} Plätzen belegt","Lager "+when);
-        Check(by["tasks"].Value==$"{v.OpenStaffTasks().Count} offen","Aufträge "+when);
+        // Aufträge getrennt nach in Arbeit, wartend und blockiert, aus derselben Liste wie im Fenster Personal.
+        var open=v.OpenStaffTasks();
+        int running=open.Count(t=>t.Holder!=""),blocked=open.Count(t=>t.Holder==""&&!t.Wanted),waiting=open.Count(t=>t.Holder==""&&t.Wanted);
+        var tasks=by["tasks"];
+        var next=open.FirstOrDefault(t=>t.Holder==""&&!t.Wanted)??open.FirstOrDefault(t=>t.Holder=="");
+        Check(tasks.Value==(open.Count==0?"keine offen":$"{running} in Arbeit, {waiting} warten, {blocked} blockiert")&&tasks.Level==(blocked>0?1:0)&&
+            tasks.Site==(next?.Site??0),$"Aufträge {when}: {tasks.Value} · {tasks.Site}");
+        var crew=v.S.Staff?.Crew.Where(w=>!w.Left).ToList()??[];
+        int duty=crew.Count(w=>w.OnDuty),busy=crew.Count(w=>w.OnDuty&&w.Body.Jobs.Count>0);
+        Check(by["staff"].Value==(crew.Count==0?"niemand angestellt":$"{duty} im Dienst, davon {busy} beschäftigt, {crew.Count(w=>v.Absent(w,v.F.Day))} abwesend")&&busy<=duty,
+            $"Personal {when}: {by["staff"].Value}");
+        // Ein kritisches Beet nennt seinen Ort, ein ruhiger Garten keinen.
+        var plants=by["plants"];
+        Check((plants.Site!=0)==(plants.Level>0)&&(plants.Site==0||v.F.Find(plants.Site) is {Crop.Length:>0}),$"Ort der kritischen Pflanzen {when}");
         Check(by["freight"].Level==(v.ShortageOn(v.F.Day)!=null?1:0)&&(v.OnTheRoad.Count==0)==(by["freight"].Value=="keine unterwegs"),"Lieferungen "+when);
         Check(HarvestLine(v,by["harvest"]),"Ernte "+when);
         Check(by["weather"].Target=="chain:"+v.LeadingChain,"Wetter "+when);
@@ -26,7 +39,11 @@ static class OverviewTests
         v.Overview();v.FlushNotes();
         Check(before.SequenceEqual(ValleyStore.Encode(v)),"Übersicht verändert den Hof "+when);
         // Ein geladener Hof zeigt dieselben Zeilen.
-        Check(ValleyStore.Decode(before).Overview().SequenceEqual(lines),"Nach dem Laden anders "+when);
+        var again=ValleyStore.Decode(before).Overview();
+        // Hält eine Probe Beete von Hand trocken, rechnet das Laden die Bodenfeuchte aus dem Feld neu. Dann bleibt nur
+        // die Zeile des Personals zu vergleichen.
+        if(!reload){Check(again.Single(l=>l.Key=="staff")==by["staff"],"Personal nach dem Laden anders "+when);return;}
+        Check(again.SequenceEqual(lines),"Nach dem Laden anders "+when+": "+string.Join(" | ",lines.Zip(again).Where(p=>p.First!=p.Second).Select(p=>p.First.Key+": "+p.First.Value+" -> "+p.Second.Value)));
     }
 
     // Die Zeile der erwarteten Ernten folgt der Rechnung der Seite Ursachen (auch in CauseTests geprüft).
@@ -35,7 +52,55 @@ static class OverviewTests
         int ready=v.F.Tiles.Count(t=>t.Ready),units=crops.Sum(c=>c.Units),losing=crops.Count(c=>c.Losing);
         return line.Value==(crops.Count==0?"kein Beet bepflanzt":ready>0?$"{ready} Beete erntereif, {units} Stück erwartet":$"{units} Stück aus {crops.Count} Beeten erwartet")&&
             line.Level==(losing>0?1:0)&&line.Cause.EndsWith(losing>0?$" {losing} von {crops.Count} Beeten verlieren Güte oder Ertrag.":".",StringComparison.Ordinal)&&
-            line.Target==(ready>0||crops.Count==0?"harvest":"causes");
+            line.Target==(ready>0||crops.Count==0?"harvest":"causes")&&
+            line.Site==(ready>0?v.F.Tiles.First(t=>t.Ready).Id:crops.FirstOrDefault(c=>c.Losing)?.Bed??0);
+    }
+
+    static void Work(Valley v,Result r){
+        Check(r.Ok,r.Message);
+        for(int i=0;v.Busy;i++){Check(i<4000,"Auftrag endet nicht");v.Advance(.4);}
+    }
+
+    // Zwei trockene Beete und eine Vollzeitkraft. Ohne Gießen im Pflegeplan bleibt das Gießen liegen und die Zeile
+    // nennt Beet und Grund. Mit Gießen nach Bedarf übernimmt das Personal, und die Zeile zählt die Arbeit als laufend.
+    static (int blocked,int running,int busy,int looks) Team(){
+        var v=Valley.Create(264);v.F.Money=400;
+        var planted=new List<Tile>();
+        for(int z=0;z<=12&&planted.Count<2;z+=2)for(int x=-2;x<=12&&planted.Count<2;x+=2){
+            var c=new Cell(x,z);var r=v.Order("hoe",c);
+            if(!r.Ok)continue;
+            Work(v,r);
+            string crop=v.F.Seeds.Where(p=>p.Value>0).Select(p=>p.Key).OrderBy(k=>k,StringComparer.Ordinal).FirstOrDefault()??"";
+            if(crop==""){Work(v,v.Buy("radish",2));crop="radish";}
+            Work(v,v.Order("sow",c,crop));
+            planted.Add(v.F.Find(v.At(c)!.Id)!);
+        }
+        Check(planted.Count==2,"Zwei Beete");
+        Check(v.Engage("tomke",Contract.Vollzeit).Ok,"Tomke eingestellt");
+        Check(v.SaveMorningSettings(v.MorningSettings with{Water=CareWater.Aus}).Ok,"Pflegeplan ohne Gießen");
+        foreach(var t in planted)t.Soil.Moisture=5;
+        Same(v,"ohne Gießen");
+        var tasks=v.Overview().Single(l=>l.Key=="tasks");
+        Check(tasks.Level==1&&tasks.Cause.Contains("Pflegeplan ohne Gießen",StringComparison.Ordinal)&&planted.Any(t=>t.Id==tasks.Site),
+            $"Blockiertes Gießen mit Beet: {tasks.Value} · {tasks.Cause} · {tasks.Site}");
+        var plants=v.Overview().Single(l=>l.Key=="plants");
+        Check(planted.Any(t=>t.Id==plants.Site),"Durstiges Beet mit Ort");
+        Check(v.SaveMorningSettings(v.MorningSettings with{Water=CareWater.Bedarf}).Ok,"Pflegeplan mit Gießen");
+        int blocked=1,running=0,busy=0,looks=1;
+        for(int i=0;i<96&&(running==0||busy==0);i++){
+            v.Advance(30);
+            foreach(var t in planted)if(t.Crop!=""&&!t.Ready)t.Soil.Moisture=Math.Min(t.Soil.Moisture,5);
+            // Im Dienst bekommt Tomke das Gießen direkt zugeteilt, falls das Personal es nicht schon selbst nimmt.
+            var tomke=v.S.Staff!.Crew.First(w=>w.Key=="tomke");
+            if(tomke.OnDuty&&tomke.Body.Jobs.Count==0&&v.OpenStaffTasks().FirstOrDefault(t=>t.Tool=="water"&&t.Holder=="") is {} job)
+                v.AssignStaff("tomke","water",job.Site);
+            Same(v,$"mit Team nach {(i+1)*30} s",reload:false);looks++;
+            var open=v.OpenStaffTasks();
+            running+=open.Count(t=>t.Holder!=""&&t.Holder!="Du")>0?1:0;
+            busy+=v.Overview().Single(l=>l.Key=="staff").Value.Contains(", davon 1 beschäftigt",StringComparison.Ordinal)?1:0;
+        }
+        Check(running>0&&busy>0,$"Personal übernimmt das Gießen: {running} / {busy}");
+        return (blocked,running,busy,looks);
     }
 
     public static void Run(){
@@ -48,6 +113,7 @@ static class OverviewTests
             if(i%2==1){Same(v,$"nach {(i+1)*30} s");looks++;}
         }
         var lines=v.Overview();
-        Console.WriteLine($"OK BETRIEBSÜBERSICHT · {lines.Count} Zeilen von Kasse bis Wetter · {looks} Blicke über {v.F.Day} Tage · Werte aus Kassenprognose, Wasserbilanz, Lager, Aufträgen, Lieferungen und Wirkungsketten · ohne Änderung am Spielstand · nach dem Laden gleich");
+        var team=Team();looks+=team.looks;
+        Console.WriteLine($"OK BETRIEBSÜBERSICHT · {lines.Count} Zeilen von Kasse bis Wetter · {looks} Blicke über {v.F.Day} Tage · Werte aus Kassenprognose, Wasserbilanz, Lager, Aufträgen, Lieferungen und Wirkungsketten · Aufträge in Arbeit, wartend und blockiert mit Beet und Grund · Auslastung des Personals · ohne Änderung am Spielstand · nach dem Laden gleich");
     }
 }

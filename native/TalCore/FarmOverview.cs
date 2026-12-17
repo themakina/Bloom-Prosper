@@ -4,8 +4,11 @@ namespace Tal;
 // Betriebsübersicht (BP-106.02). Eine Zeile je Bereich mit Zustand, Stufe von 0 (ruhig) bis 3 (dringend),
 // Ursache in einem Satz und dem Ziel, zu dem ein Klick führt. Die Übersicht liest nur, was die Bereiche
 // selbst rechnen: Kassenprognose, Wasserbilanz, Personal, offene Aufträge, Lieferungen, Lager, Ernte und
-// Wirkungsketten. Sie verändert keinen Spielstand.
-public sealed record OverviewLine(string Key,string Title,string Value,int Level,string Cause,string Target);
+// Wirkungsketten. Sie verändert keinen Spielstand. Nennt eine Zeile ein einzelnes Beet, einen Baum oder den Stall,
+// trägt sie dessen Nummer in Site, und ein zweiter Klick führt dorthin.
+public sealed record OverviewLine(string Key,string Title,string Value,int Level,string Cause,string Target){
+    public int Site {get;init;}
+}
 
 public sealed partial class Valley
 {
@@ -30,20 +33,29 @@ public sealed partial class Valley
 
         int thirsty=F.Tiles.Count(Thirsty),frost=F.Tiles.Count(FrostThreat),soggy=F.Tiles.Count(t=>Waterlogged(t));
         int critical=F.Tiles.Count(t=>Thirsty(t)||FrostThreat(t)||Waterlogged(t));
+        // Das dringendste Beet: Frost vor Staunässe vor Durst.
+        var worst=F.Tiles.FirstOrDefault(FrostThreat)??F.Tiles.FirstOrDefault(t=>Waterlogged(t))??F.Tiles.FirstOrDefault(Thirsty);
         lines.Add(new("plants","Kritische Pflanzen",critical==0?"keine":$"{critical} Beete",critical==0?0:frost+soggy>0?2:1,
             critical==0?"Kein Beet braucht jetzt Wasser, Vlies oder Abfluss.":
                 string.Join(", ",new[]{thirsty>0?$"{thirsty} brauchen Wasser":"",frost>0?$"{frost} erfrieren heute Nacht":"",soggy>0?$"{soggy} stehen im Wasser":""}.Where(x=>x!=""))+".",
-            frost>0?"chain:frost":soggy>0?"chain:wet":"plants"));
+            frost>0?"chain:frost":soggy>0?"chain:wet":"plants"){Site=worst?.Id??0});
 
-        var crew=S.Staff?.Crew.Where(w=>!w.Left).ToList()??[];
-        int duty=crew.Count(w=>w.OnDuty),away=crew.Count(w=>Absent(w,F.Day));
-        lines.Add(new("staff","Personal",crew.Count==0?"niemand angestellt":$"{duty} im Dienst, {away} abwesend, {crew.Count} angestellt",
-            away>0?1:0,crew.Count==0?"Alle Arbeit macht der Hof selbst.":away>0?$"{away} von {crew.Count} fehlen heute.":"Alle Angestellten sind verfügbar.","staff"));
-
+        // Aufträge aus derselben Liste wie im Fenster Personal: in Arbeit ist, was jemand hält (auch du), blockiert, was
+        // das Personal nach Pflegeplan oder Vorbehalt nicht von selbst übernimmt, alles Übrige wartet.
         var open=OpenStaffTasks();
-        int kept=open.Count(t=>!t.Wanted);
-        lines.Add(new("tasks","Offene Aufträge",$"{open.Count} offen",kept>0?1:0,
-            kept>0?$"{kept} davon übernimmt das Personal nicht von selbst.":open.Count>0?"Das Personal kann alle offenen Aufträge übernehmen.":"Nichts wartet auf eine Hand.","tasks"));
+        int running=open.Count(t=>t.Holder!=""),blocked=open.Count(t=>t.Holder==""&&!t.Wanted),waiting=open.Count-running-blocked;
+        var crew=S.Staff?.Crew.Where(w=>!w.Left).ToList()??[];
+        int duty=crew.Count(w=>w.OnDuty),away=crew.Count(w=>Absent(w,F.Day)),busy=crew.Count(w=>w.OnDuty&&w.Body.Jobs.Count>0);
+        lines.Add(new("staff","Personal",crew.Count==0?"niemand angestellt":$"{duty} im Dienst, davon {busy} beschäftigt, {away} abwesend",
+            away>0?1:0,crew.Count==0?"Alle Arbeit macht der Hof selbst.":away>0?$"{away} von {crew.Count} fehlen heute.":
+                duty>busy&&waiting>0?$"{duty-busy} im Dienst ohne Arbeit, {waiting} Aufträge warten.":"Alle Angestellten sind verfügbar.","staff"));
+
+        var stuck=open.FirstOrDefault(t=>t.Holder==""&&!t.Wanted);
+        lines.Add(new("tasks","Offene Aufträge",open.Count==0?"keine offen":$"{running} in Arbeit, {waiting} warten, {blocked} blockiert",blocked>0?1:0,
+            stuck!=null?$"{stuck.Title}: {stuck.Kept}."+(blocked>1?$" Dazu {blocked-1} weitere.":""):
+                waiting>0?(crew.Count==0?"Ohne Personal erledigst du die Aufträge selbst.":"Das Personal kann alle wartenden Aufträge übernehmen."):
+                running>0?"Alle offenen Aufträge sind in Arbeit.":"Nichts wartet auf eine Hand.",
+            "tasks"){Site=(stuck??open.FirstOrDefault(t=>t.Holder==""))?.Site??0});
 
         var road=OnTheRoad;
         var gap=ShortageOn(F.Day);
@@ -64,7 +76,7 @@ public sealed partial class Valley
             losing>0?1:0,
             (ready>0?"Reife Ware wartet auf die Ernte.":crops.Count>0?"Noch reift nichts aus.":"Noch wächst nichts.")+
                 (losing>0?$" {losing} von {crops.Count} Beeten verlieren Güte oder Ertrag.":""),
-            ready>0||crops.Count==0?"harvest":"causes"));
+            ready>0||crops.Count==0?"harvest":"causes"){Site=ready>0?F.Tiles.First(t=>t.Ready).Id:crops.FirstOrDefault(c=>c.Losing)?.Bed??0});
 
         string lead=LeadingChain;
         var chain=Chains().First(c=>c.Key==lead);
