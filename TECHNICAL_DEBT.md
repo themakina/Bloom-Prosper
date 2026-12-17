@@ -6,9 +6,9 @@
 
 Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Preisgrenzen, Abbruch, Schichtlohn und Wiederaufnahme. Der Schichtwechsel mit Ladung ist seit der [Linux-Probe des Personals](docs/Weitental2/Tests31/Personal-Linux.txt) im Kern belegt. Offen sind die persönliche Bedienung des Trockenmenüs, ein Hoftag mit Personal unter Windows und der Vergleich eines eigenen Saatpostens unter gleichzeitigem Nährstoff- und Wassermangel. Die neuen lokalen Fachaufträge sind unter Linux mit drei echten Modellen gemessen, unter Windows und mit Grafikkarte noch nicht.
 
-## Neue Kulturen auf dem Zweig (PR 81, Entwurf)
+## Neue Kulturen aus dem Pflanzenkatalog
 
-Die zwölf neuen Beetkulturen und vier Gläser liegen nur auf dem Zweig `claude/project-thread-ypfp87`. Angepasst sind die Proben mit festen Zahlen (Saatzahl 30, 34 Erzeugnisse in der Chronik, 22 Kulturen im Gemüsegarten, Gartenküche mit vier Seiten) und zwei Zufallsläufe der Markthalle (Dorfalltag Seed 301, Vorbestellungen Seed 169). Vor der Landung fehlen der volle Nachweislauf, der Registerpunkt und eine Sichtprüfung der neuen Kulturen im Beet. Die Kulturen nutzen vorhandene Formen (Kartoffel und Minze wie Basilikum, Gurke und Wassermelone wie Zucchini), eigene 3D-Formen fehlen. Deshalb scheitert der volle Clientlauf an der Kunstprobe "Kulturen identisch" in `native/Tal/ArtChecks.cs`: Jede Kultur braucht im Beet eine eigene Form (`Tal/Crops.cs`, `Tal/PlantForms.cs`). Grün sind `--tal-check --tal-flora`, `--chronicle` und `--show`.
+- **BP-035.02.** Die [Linux-Probe der neuen Kulturen](docs/Weitental2/Tests31/Kulturvielfalt-Linux.txt) deckt Anbau, Kostenvorschau, Küche, Dorfschau, eigene Formen im Beet und das Laden älterer Spielstände ab. Die neuen Kulturen leihen sich die Wuchsform einer verwandten Kultur und zeigen nur Höhe und Ernteorgan als eigene Merkmale. Unter Windows und im laufenden Bild sind sie nicht angesehen. Die Zufallsläufe der Markthalle haben mit den neuen Waren neue Startwerte (Dorfalltag 301, Vorbestellungen 169).
 
 ## Vor der nächsten Grafikfreigabe
 
