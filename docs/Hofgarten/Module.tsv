@@ -73,7 +73,7 @@ native/Tal/Botanical.cs	Client	BP-105 BP-106 BP-130 BP-134	21	–
 native/Tal/Botany.cs	Client	BP-101 BP-046 BP-103	9	–
 native/Tal/BotanyChecks.cs	Clienttest	BP-037	4	–
 native/Tal/BreedingChecks.cs	Clienttest	BP-038 BP-032	8	–
-native/Tal/BudgetBook.cs	Client	BP-066 BP-064	5	–
+native/Tal/BudgetBook.cs	Client	BP-066 BP-064	7	–
 native/Tal/BuildingChecks.cs	Clienttest	BP-014	1	–
 native/Tal/BuildingSurfaces.cs	Client	BP-021	2	–
 native/Tal/BulletinCard.cs	Client	BP-137 BP-105	5	–

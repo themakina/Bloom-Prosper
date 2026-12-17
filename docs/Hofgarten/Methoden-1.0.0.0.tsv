@@ -73,11 +73,13 @@ neu	–	–	native/Tal/BreedingChecks.cs	Tal.Main.BreedingChecks().Nights(Strain
 neu	–	–	native/Tal/BreedingChecks.cs	Tal.Main.BreedingChecks().Lessons()	28	–	BP-038 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/BreedingChecks.cs	Tal.Main.BreedingChecks().SeedMenu()	29	–	BP-038 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/BreedingChecks.cs	Tal.Main.BreedingChecks().Sow(int,int)	37	–	BP-038 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/BudgetBook.cs	Tal.Hud.BudgetView	16	–	BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/BudgetBook.cs	Tal.Hud.FreightMask	17	–	BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/BudgetBook.cs	Tal.Hud.OpenBudget(int)	19	–	BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/BudgetBook.cs	Tal.Hud.ShownDemand()	25	–	BP-066 BP-064	Fachvergleich offen
-neu	–	–	native/Tal/BudgetBook.cs	Tal.Hud.BudgetBook()	30	–	BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/BudgetBook.cs	Tal.Hud.BudgetView	17	–	BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/BudgetBook.cs	Tal.Hud.FreightMask	18	–	BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/BudgetBook.cs	Tal.Hud.OpenBudget(int)	20	–	BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/BudgetBook.cs	Tal.Hud.ShownDemand()	26	–	BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/BudgetBook.cs	Tal.Hud.DoorTop(string)	34	–	BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/BudgetBook.cs	Tal.Hud.ShownDoor(int)	42	–	BP-066 BP-064	Fachvergleich offen
+neu	–	–	native/Tal/BudgetBook.cs	Tal.Hud.BudgetBook()	47	–	BP-066 BP-064	Fachvergleich offen
 geändert	native/Tal/BuildingSurfaces.cs	Tal.Architecture.Material(Coat)	native/Tal/BuildingSurfaces.cs	Tal.Architecture.Material(Coat)	425	–	BP-021	Fachvergleich offen
 neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.ForgetAnnouncements()	14	–	BP-137 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/BulletinCard.cs	Tal.Hud.Announce(Bulletin)	17	–	BP-137 BP-105	Fachvergleich offen
