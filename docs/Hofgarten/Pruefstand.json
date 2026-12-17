@@ -162,12 +162,20 @@
         "Freigabe-Linux.txt",
         "Windows-Archiv.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "8c0f26e2df2b02e198e0969d0d65fb1f0cda88bc0139e304234d3cf611778fad",
+      "results": "b9b1420a7bd054499928092367d3bc40417f026fdbbdf82d039cb08e438e8137",
+      "supplement": [
+        "Wetterketten-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "8c0f26e2df2b02e198e0969d0d65fb1f0cda88bc0139e304234d3cf611778fad",
-  "results": "b9b1420a7bd054499928092367d3bc40417f026fdbbdf82d039cb08e438e8137",
+  "code": "2b60da2d985b4be01c7cbaeff62c244efa838ec4ede4f65ea8495091fb1b426e",
+  "results": "fdb774d9030358d1c9f755775994b0da3cff4d46662dbc400a26c4637656c74e",
   "supplement": [
-    "Wetterketten-Linux.txt"
+    "Sortenversuch-Linux.txt"
   ]
 }
