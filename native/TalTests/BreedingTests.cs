@@ -490,6 +490,51 @@ static class BreedingTests
         Check(order.All(c=>Math.Abs(v.LineFirmness(Bed(v,c))-Genome.Firmness(v.StrainOf(Bed(v,c)).Score(Trait.Hardiness)))<1e-6),"Nach dem Laden gleich");
         Console.WriteLine($"OK ZÜCHTUNG Wind · empfindliche Linie, Handelssaat, robuste und sehr robuste Linie · Standfestigkeit {share} % · reife Erbsen kippen ab Böen von {Speeds(l=>l.Lodge)} m/s und brechen ab {Speeds(l=>l.Break)} m/s · gleiche Böe: Handelssaat kippt, sehr robuste Linie steht · Dauerwind gleich · Speichern und Laden");
     }
+    static void Selection(){
+        // Selection keeps the best of three children for the chosen trait and costs one seed portion.
+        // Two farms of the same world save seed from the same bed, one of them selects on yield.
+        int founder=Genome.Founder(61,"pea");
+        double Mean(Func<int,int> score)=>Enumerable.Range(0,400).Average(score);
+        double free=Mean(n=>Genome.Score(Genome.Offspring(61,"pea",founder,founder,n).Genes,Trait.Yield));
+        double chosen=Mean(n=>Genome.Score(Genome.Selected(61,"pea",founder,founder,n,Trait.Yield).Genes,Trait.Yield));
+        Check(Enumerable.Range(0,400).All(n=>Genome.Score(Genome.Selected(61,"pea",founder,founder,n,Trait.Yield).Genes,Trait.Yield)>=
+              Genome.Score(Genome.Offspring(61,"pea",founder,founder,n).Genes,Trait.Yield))&&chosen>free+.4,$"Auslese hebt den Ertrag · {free:0.00} → {chosen:0.00}");
+        var plain=Valley.Create(61);var picked=Valley.Create(61);
+        plain.F.Money=picked.F.Money=900;
+        No(picked.SetSelection("lettuce",Trait.Yield),"kein Saatgut","Auslese bei Salat");
+        No(picked.SetSelection("pea",null),"keine Auslese","Leere Auslese");
+        Ok(picked.SetSelection("pea",Trait.Taste));
+        Ok(picked.SetSelection("pea",Trait.Yield));
+        No(picked.SetSelection("pea",Trait.Yield),"bereits gewählt","Doppelte Auslese");
+        picked=Reload(picked);
+        Check(picked.Selection("pea")==Trait.Yield&&picked.Selection("bean")==null&&plain.Selection("pea")==null&&picked.SeedLines().Count()==0,"Auslese gespeichert, Zuchtbuch ohne Linie");
+        Cell at=new(0,0);
+        foreach(var v in new[]{plain,picked}){Sow(v,at,"pea");Ripen(v,at,2);}
+        int units=plain.Game.HarvestUnits(Bed(plain,at));
+        Check(units>=2&&picked.Game.HarvestUnits(Bed(picked,at))==units&&picked.SeedPortions(Bed(picked,at))==units-1&&plain.SeedPortions(Bed(plain,at))==units&&
+              picked.CanSaveSeed(Bed(picked,at)).Message.EndsWith(" · Auslese Ertrag")&&!plain.CanSaveSeed(Bed(plain,at)).Message.Contains("Auslese"),"Eine Saatportion weniger · "+picked.CanSaveSeed(Bed(picked,at)).Message);
+        Work(plain,plain.Order("save_seed",at));Work(picked,picked.Order("save_seed",at));
+        plain=Reload(plain);picked=Reload(picked);
+        var a=plain.SeedLines("pea").Single();var b=picked.SeedLines("pea").Single();
+        var expected=Genome.Selected(61,"pea",founder,founder,0,Trait.Yield);
+        Check(a.Genes==Genome.Offspring(61,"pea",founder,founder,0).Genes&&b.Genes==expected.Genes&&b.Mutant==expected.Mutant&&
+              a.Selected==0&&b.Selected==1+(int)Trait.Yield&&b.Score(Trait.Yield)>=a.Score(Trait.Yield)&&a.Seeds==units&&b.Seeds==units-1,
+              $"Saatgewinnung · Ertrag {a.Score(Trait.Yield)+1} gegen {b.Score(Trait.Yield)+1} von 5 · Saat {a.Seeds} gegen {b.Seeds}");
+        var note=picked.BreedingLog(b.Id).Single(n=>n.Kind==BreedingEvent.Line);
+        string portions=units-1==1?"1 Saatportion":$"{units-1} Saatportionen";
+        Check(note.Text==$"Neue Linie (Auslese Ertrag) · {portions} von Beet {b.Bed}","Zuchtbuch · "+note.Text);
+        // A line that breeds true has nothing to choose from: full seed, the same child.
+        var pure=Inject(picked,"pea",Genes(4,2,2,2),3);
+        Check(pure.Stability==100,"Reinerbige Linie");
+        Cell second=new(3,0);
+        Sow(picked,second,"pea",pure.Id);Ripen(picked,second,2);
+        int full=picked.Game.HarvestUnits(Bed(picked,second));
+        Check(picked.Selecting(Bed(picked,second))==null&&picked.SeedPortions(Bed(picked,second))==full&&!picked.CanSaveSeed(Bed(picked,second)).Message.Contains("Auslese"),"Sortenechte Linie ohne Abzug");
+        Ok(picked.SetSelection("pea",null));
+        picked=Reload(picked);
+        Check(picked.Selection("pea")==null&&picked.Diary.Bank!.Select==null,"Auslese aufgehoben");
+        Console.WriteLine($"OK ZÜCHTUNG Auslese · bester von {Genome.Choice} Nachkommen je Saatgewinnung, Ertragsstufe im Mittel {free+1:0.00} → {chosen+1:0.00} von 5 über 400 Familien, nie schlechter · Saat {units} → {units-1} {(units-1==1?"Portion":"Portionen")} · Zuchtbuch nennt die Auslese · sortenechte Linie ohne Abzug · Salat gesperrt · Speichern und Laden");
+    }
     static void Drought(){
         // Hardiness shifts the stress nights a dry spell charges to a stand. The count of the chain stays the same for every line.
         var v=Valley.Create(61);v.F.Money=900;
@@ -752,6 +797,7 @@ static class BreedingTests
         Rot();
         Blight();
         Gale();
+        Selection();
         Varieties();
         Book();
         Generations();

@@ -46,6 +46,12 @@ public partial class Hud
     internal bool SeedBankLogFits=>bankLogFits;
     // The reason shown at a locked control, for checks of the visible blocking reasons.
     internal string BlockReason(string control)=>hints.LastOrDefault(h=>h.label==control&&!h.allowed).tip??"";
+    // The explanation an open control carries, for checks of what a click will do.
+    internal string ControlTip(string control)=>hints.LastOrDefault(h=>h.label==control&&h.allowed).tip??"";
+    // Caption of the traits block as drawn: it names the selection while one is chosen.
+    string bankCaption="";
+    internal string SeedBankCaption=>bankCaption;
+    internal bool SeedBankCaptionFits=>Body.GetStringSize(bankCaption,fontSize:15).X<=330;
     void SelectLine(int id){bankLine=id;bankLogPage=0;bankDraft=-1;}
     static string Portions(int n)=>n==1?"1 Portion":$"{n} Portionen";
     // What a lot has done so far. These are counts of the lot, not traits of the line.
@@ -135,12 +141,19 @@ public partial class Hud
 
     void TraitsTab(Strain line,int free){
         bankNote="";
-        T("ERBANLAGEN   ·   WERDEN VERERBT",645,402,330,15,Green);
+        var selection=V.Selection(bankCrop);
+        bankCaption=selection is {} chosen?$"ERBANLAGEN   ·   AUSLESE {Valley.TraitShort(chosen).ToUpperInvariant()}":"ERBANLAGEN   ·   WERDEN VERERBT";
+        T(bankCaption,645,402,330,15,Green);
         T("Seltenheit   ·   "+Valley.RarityName(line.Rarity)+"   ·   "+Valley.RarityNote(line),985,402,436,14,line.Rarity>=2?Rust:Fade,false,false,true);
         int row=0;
         foreach(var trait in Enum.GetValues<Trait>()){
             int y=418+row++*36,score=line.Score(trait);
-            Box(639,y,788,32,bankRow,8);
+            // A row chooses the trait the seed of this crop is selected on when it is saved. A second click lifts it.
+            bool on=selection==trait;
+            var pick=trait;
+            RowCard(new Rect2(639,y,788,32),"Auslese "+Genome.Traits[(int)trait],()=>App.Act(V.SetSelection(bankCrop,on?null:pick)),selected:on,
+                tip:on?$"Auslese auf {Genome.Traits[(int)trait]} aufheben. Jede Saatgewinnung bringt dann wieder die volle Saat.":
+                    $"Auslese auf {Genome.Traits[(int)trait]}: Beim Saatgewinnen von {Valley.Content.Goods[bankCrop].Name} bleibt von {Genome.Choice} Nachkommen der mit der höchsten Stufe in {Genome.Traits[(int)trait]}, dafür eine Saatportion weniger.",radius:8);
             T(Genome.Traits[(int)trait],653,y+16,146,17,Ink,false,true);
             // The pips are too small for the surface mapping of boxes, so they take the bright state colours directly.
             for(int i=0;i<5;i++)Box(804+i*20,y+9,15,14,i<=score?(score>=3?Positive:score<=1?Fault:Ochre):Botanical.Hover,4);

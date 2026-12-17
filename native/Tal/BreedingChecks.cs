@@ -317,6 +317,50 @@ public partial class Main
         regions+=Ui.AuditPremium();
         GD.Print("OK SORTENVERSUCH 3D · Beetvergleich mit der Frage Sorte, Sperrgrund bei gleicher Saat, Linie neben Handelssaat, Speichern und Laden, Ernte ",
             study.B.Harvest!.Units," statt ",study.A.Harvest!.Units," Stück, reif nach ",study.B.Ripe," statt ",study.A.Ripe," Nächten, Ergebnis in der Zuchthistorie · ",regions," Bedienflächen ohne Überlagerung");
+        regions=0;
+
+        phase="Auslese";
+        // Selection is chosen in the seed bank, costs one seed portion and names itself in the bed card and the breeding book.
+        LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;
+        foreach(var c in cells.Take(2))Work(V.Order("hoe",c));
+        for(int i=0;i<2;i++)Work(V.Buy("pea"));
+        foreach(var f in Sow(0,0))yield return f;
+        foreach(var f in Sow(1,0))yield return f;
+        foreach(var f in SeedMenu())yield return f;
+        Hit("Saatgutbank");yield return 0;
+        Must(Ui.SeedBankCaption=="ERBANLAGEN   ·   WERDEN VERERBT"&&Ui.ControlTip("Auslese Ertrag").Contains("eine Saatportion weniger"),"Auslese wählbar · "+Ui.ControlTip("Auslese Ertrag"));
+        Hit("Auslese Widerstandskraft");yield return 0;
+        Must(V.Selection("pea")==Trait.Hardiness&&Ui.SeedBankCaption=="ERBANLAGEN   ·   AUSLESE WIDERSTAND"&&Ui.SeedBankCaptionFits,"Auslese auf Widerstandskraft · "+Ui.SeedBankCaption);
+        Hit("Auslese Ertrag");yield return 0;
+        Must(V.Selection("pea")==Trait.Yield&&Ui.SeedBankCaption=="ERBANLAGEN   ·   AUSLESE ERTRAG"&&Ui.SeedBankCaptionFits&&Ui.ControlTip("Auslese Ertrag").Contains("aufheben"),"Auslese auf Ertrag");
+        regions+=Ui.AuditPremium();
+        for(int i=0;i<days+6&&!Bed(0).Ready;i++)GrowDay();
+        for(int i=0;i<3&&Bed(0).Ripening<2;i++)GrowDay();
+        int seeds=V.Game.HarvestUnits(Bed(0));
+        Must(seeds>=2&&Bed(1).Ripening==2,"Samenreife beider Beete");
+        Inspect(Bed(0).Id,false);yield return 0;
+        Must(Ui.ControlTip("Saat gewinnen").Contains($"dafür {seeds-1} statt {seeds} Saatportionen"),"Beetkarte nennt die Auslese · "+Ui.ControlTip("Saat gewinnen"));
+        Hit("Saat gewinnen");Drain();yield return 0;
+        var picked=V.SeedLines("pea").Single();
+        Must(picked.Selected==1+(int)Trait.Yield&&picked.Seeds==seeds-1&&V.S.Journal.Any(x=>x.Contains("Auslese Ertrag unter 3 Nachkommen")),"Saat mit Auslese · "+V.S.Journal.FirstOrDefault());
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Must(V.Selection("pea")==Trait.Yield&&V.Line(picked.Id)!.Selected==1+(int)Trait.Yield,"Auslese nach dem Laden");
+        foreach(var f in SeedMenu())yield return f;
+        Hit("Saatgutbank");yield return 0;
+        Hit("Saatposten "+picked.Id);yield return 0;
+        Hit("Zucht Zuchthistorie");yield return 0;
+        Must(V.BreedingLog(picked.Id).Any(n=>n.Text.StartsWith("Neue Linie (Auslese Ertrag)"))&&Ui.SeedBankLogFits,"Zuchthistorie nennt die Auslese");
+        regions+=Ui.AuditPremium();
+        Hit("Zucht Merkmale");yield return 0;
+        Hit("Auslese Ertrag");yield return 0;
+        Must(V.Selection("pea")==null&&Ui.SeedBankCaption=="ERBANLAGEN   ·   WERDEN VERERBT","Auslese aufgehoben");
+        Inspect(Bed(1).Id,false);yield return 0;
+        int second=V.Game.HarvestUnits(Bed(1));
+        Must(!Ui.ControlTip("Saat gewinnen").Contains("Auslese"),"Ohne Auslese die volle Saat");
+        Hit("Saat gewinnen");Drain();yield return 0;
+        Must(V.OwnSeed("pea")==seeds-1+second&&Bed(1).Crop=="","Zweites Beet bringt die volle Saat");
+        GD.Print("OK AUSLESE 3D · Auslese in der Saatgutbank gewählt und gewechselt, Beetkarte nennt ",seeds-1," statt ",seeds," Saatportionen, ",
+            "neue Linie mit Auslese Ertrag, Speichern und Laden, Zuchthistorie, Auslese aufgehoben, zweites Beet mit voller Saat · ",regions," Bedienflächen ohne Überlagerung");
         LoadWorld(Valley.Create(263));yield return 0;
     }
 }

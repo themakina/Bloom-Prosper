@@ -115,6 +115,18 @@ public static class Genome
         int locus=(int)((chance>>8)%Loci),old=At(child,locus);
         return (With(child,locus,old!=1?1:(chance>>20&1)==0?0:2),true);
     }
+    // Selection keeps the best of three children for one trait. The first one is the child an
+    // unselected harvest gives, so selection never does worse on its trait. Ties keep the earlier.
+    // The other two use brood numbers far above any real brood and stay just as reproducible.
+    public const int Choice=3;
+    public static (int Genes,bool Mutant) Selected(uint seed,string crop,int dam,int sire,int brood,Trait trait){
+        var best=Offspring(seed,crop,dam,sire,brood);
+        for(int k=1;k<Choice;k++){
+            var other=Offspring(seed,crop,dam,sire,brood|k<<24);
+            if(Score(other.Genes,trait)>Score(best.Genes,trait))best=other;
+        }
+        return best;
+    }
 }
 
 // One line of the breeding book and at the same time its seed lot.
@@ -129,6 +141,8 @@ public sealed class Strain
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Name;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int NamedOn;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Founder,Mutant;
+    // The trait this line was selected on when its seed was saved, as trait number + 1. 0 without selection.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Selected;
     public int Score(Trait trait)=>Genome.Score(Genes,trait);
     [JsonIgnore] public int Stability=>Genome.Stability(Genes);
     [JsonIgnore] public int Rarity=>Genome.Rarity(Genes,Mutant);
@@ -165,6 +179,8 @@ public sealed class SeedBank
     public int Bred,Crossed,Named,Stable,Top,Rare,Mutations;
     // Finished variety trials. Absent in books written before trials knew the seed of their beds.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Trials;
+    // Trait each crop is selected on when its seed is saved, as trait number + 1. Absent without selection.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Select;
 
     internal static string Pair(int dam,int sire)=>$"{dam}:{sire}";
     static bool Pair(string key,out int dam,out int sire){
@@ -184,9 +200,9 @@ public sealed class SeedBank
             if(l==null||l.Id<=last||l.Id>=Next||l.Crop==null||!Valley.SeedCrop(l.Crop)||!Genome.Valid(l.Genes)||
                 l.Born<1||l.Born>f.Day||l.Last<0||l.Last>f.Day||l.Last!=0&&l.Last<l.Born||l.Bed<0||l.Bed>=f.Next||
                 l.Seeds<0||l.Seeds>100_000_000||l.Grade<0||l.Grade>2*l.Seeds||l.Saved<l.Seeds||l.Sown<0||l.Picked<0||
-                l.Dam<0||l.Dam>=l.Id||l.Sire<0||l.Sire>=l.Id||l.Sire!=0&&l.Sire==l.Dam)return false;
+                l.Dam<0||l.Dam>=l.Id||l.Sire<0||l.Sire>=l.Id||l.Sire!=0&&l.Sire==l.Dam||l.Selected is <0 or >Genome.TraitLoci/2)return false;
             if(l.Founder){
-                if(l.Dam!=0||l.Sire!=0||l.Generation!=0||l.Filial!=1||l.Seeds!=0||l.Saved!=0||l.Name!=null||l.Mutant||l.Bed!=0||
+                if(l.Dam!=0||l.Sire!=0||l.Generation!=0||l.Filial!=1||l.Seeds!=0||l.Saved!=0||l.Name!=null||l.Mutant||l.Bed!=0||l.Selected!=0||
                     l.Genes!=Genome.Founder(s.Seed,l.Crop)||known.Values.Any(o=>o.Founder&&o.Crop==l.Crop))return false;
             }else if(l.Dam==0||l.Generation<1||l.Generation>=l.Id||l.Filial<1||l.Filial>l.Generation+1||l.Crossbred&&l.Filial!=1||
                 l.Saved<1||l.Last==0||known.TryGetValue(l.Dam,out var dam)&&dam.Crop!=l.Crop||
@@ -200,6 +216,7 @@ public sealed class SeedBank
             Bred<Lines.Count(l=>!l.Founder)||Named<names.Count||Top<Lines.Select(l=>l.Generation).DefaultIfEmpty().Max()||
             Mutations<Lines.Count(l=>l.Mutant)||Stable>Bred||Rare>Bred||Named>Bred||Mutations>Bred)return false;
         if(Sow.Any(x=>x.Key==null||!known.TryGetValue(x.Value,out var line)||line.Founder||line.Crop!=x.Key))return false;
+        if(Select!=null&&(Select.Count==0||Select.Any(x=>x.Key==null||!Valley.SeedCrop(x.Key)||x.Value is <1 or >Genome.TraitLoci/2)))return false;
         foreach(var (key,count) in Broods)
             if(key==null||count<1||count>1_000_000||!Pair(key,out int dam,out int sire)||!known.ContainsKey(dam)||
                 sire!=0&&(sire==dam||!known.ContainsKey(sire)))return false;
@@ -295,7 +312,8 @@ public sealed partial class Valley
             if(line!=0&&e.Line!=line&&!(e.Kind==BreedingEvent.Cross&&e.Other==line))continue;
             var strain=Line(e.Line);
             string text=e.Kind switch{
-                BreedingEvent.Line=>$"Neue Linie aus {(strain is {Crossbred:true}?"Kreuzung":"Selbstung")} · {Portions(e.Count)} von Beet {e.Other}",
+                BreedingEvent.Line=>(strain is {Selected:>0} chosen?$"Neue Linie (Auslese {TraitShort((Trait)(chosen.Selected-1))})":
+                    $"Neue Linie aus {(strain is {Crossbred:true}?"Kreuzung":"Selbstung")}")+$" · {Portions(e.Count)} von Beet {e.Other}",
                 BreedingEvent.Seed=>$"{Portions(e.Count)} sortenecht nachgezogen · Beet {e.Other}",
                 BreedingEvent.Cross=>$"Blüten mit Pollen von {StrainName(e.Other)} bestäubt · Beet {e.Count}",
                 BreedingEvent.Name=>"Als Hofsorte benannt",
@@ -441,6 +459,26 @@ public sealed partial class Valley
         var keep=LinesInUse();
         return bank.Lines.Any(l=>!keep.Contains(l.Id));
     }
+    // ---- Selection --------------------------------------------------------
+    // The trait seed of a crop is selected on, or none. Kept in the seed bank, changed only by the player.
+    public Trait? Selection(string crop)=>Diary.Bank?.Select?.GetValueOrDefault(crop) is int k and >0?(Trait)(k-1):null;
+    public static string TraitShort(Trait t)=>t==Trait.Hardiness?"Widerstand":Genome.Traits[(int)t];
+    public Result SetSelection(string crop,Trait? trait){
+        if(!SeedCrop(crop))return No($"{(Content.Goods.TryGetValue(crop,out var g)?g.Name:crop)} bildet hier kein Saatgut. Auslesen kannst du Erbse und Buschbohne.");
+        if(Selection(crop)==trait)return No(trait==null?"Für diese Art ist keine Auslese gewählt.":"Diese Auslese ist bereits gewählt.");
+        var bank=Seedbook();
+        string name=Content.Goods[crop].Name;
+        if(trait is {} chosen)(bank.Select??=[])[crop]=(int)chosen+1;
+        else if(bank.Select!=null&&bank.Select.Remove(crop)&&bank.Select.Count==0)bank.Select=null;
+        Revision++;
+        return Yes(trait is {} on?$"Auslese für {name} auf {Genome.Traits[(int)on]}. Beim Saatgewinnen bleibt von {Genome.Choice} Nachkommen der beste, dafür eine Saatportion weniger.":
+            $"Auslese für {name} aufgehoben. Jede Saatgewinnung bringt wieder die volle Saat.");
+    }
+    // Selection on this stand: chosen for its crop and something to choose from. A selfed line that
+    // breeds true gives the same child three times, so it keeps its full seed.
+    public Trait? Selecting(Tile t)=>Selection(t.Crop) is {} trait&&(History(t) is {Sire:>0}||StrainOf(t).Stability<100)?trait:null;
+    // Seed portions a stand gives. Selection discards the weaker plants: one portion less, at least one.
+    public int SeedPortions(Tile t)=>Math.Max(Math.Min(1,Game.HarvestUnits(t)),Game.HarvestUnits(t)-(Selecting(t)!=null?1:0));
     public Result CanSaveSeed(Tile t){
         if(t.Crop=="")return No("Auf diesem Beet wächst nichts.");
         if(!SeedCrop(t.Crop))return No($"{Content.Goods[t.Crop].Name} bildet hier kein Saatgut. Eigene Saat gewinnst du bisher von Erbse und Buschbohne.");
@@ -448,7 +486,7 @@ public sealed partial class Valley
         if(t.Ripening<2)return No(t.Ripening==1?"Reife Hülsen noch eine Nacht stehen lassen.":"Reife Hülsen zwei Nächte stehen lassen.");
         if(!SeedReady(t))return No("Das Saatlager ist voll.");
         if(!BookRoom())return No(BookFull);
-        return Yes($"{Portions(Game.HarvestUnits(t))} statt Frischernte");
+        return Yes($"{Portions(SeedPortions(t))} statt Frischernte"+(Selecting(t) is {} chosen?$" · Auslese {TraitShort(chosen)}":""));
     }
     Strain Progeny(Tile t,out bool fresh){
         var record=History(t);
@@ -458,7 +496,9 @@ public sealed partial class Valley
         string pair=SeedBank.Pair(dam.Id,sire?.Id??0);
         int brood=bank.Broods.GetValueOrDefault(pair);
         bank.Broods[pair]=brood+1;
-        var (genes,mutant)=Genome.Offspring(S.Seed,t.Crop,dam.Genes,(sire??dam).Genes,brood);
+        var choice=Selecting(t);
+        var (genes,mutant)=choice is {} trait?Genome.Selected(S.Seed,t.Crop,dam.Genes,(sire??dam).Genes,brood,trait):
+            Genome.Offspring(S.Seed,t.Crop,dam.Genes,(sire??dam).Genes,brood);
         fresh=false;
         if(bank.Lines.Count>SeedBank.Tidy)TidyBook(SeedBank.Tidy);
         // A selfed child with the mother's genes is the mother's line: it breeds true.
@@ -466,7 +506,7 @@ public sealed partial class Valley
         if(bank.Lines.Find(l=>l.Dam==dam.Id&&l.Sire==(sire?.Id??0)&&l.Genes==genes) is {} sibling)return sibling;
         var line=new Strain{Id=bank.Next++,Crop=t.Crop,Genes=genes,Dam=dam.Id,Sire=sire?.Id??0,
             Generation=Math.Max(dam.Generation,sire?.Generation??0)+1,Filial=sire!=null?1:dam.Filial+1,
-            Born=F.Day,Bed=t.Id,Mutant=mutant};
+            Born=F.Day,Bed=t.Id,Mutant=mutant,Selected=choice is {} chosen?(int)chosen+1:0};
         bank.Lines.Add(line);strains=null;fresh=true;
         bank.Bred++;bank.Top=Math.Max(bank.Top,line.Generation);
         if(line.Stability==100)bank.Stable++;
