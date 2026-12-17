@@ -33,7 +33,7 @@ public partial class Main
                 "finance"=>Panel=="ledger"&&Ui.ReviewTab==3,
                 "staff"=>Panel=="staff",
                 "tasks"=>Panel=="staff"&&Ui.StaffPage==1,
-                "freight"=>Panel=="freight",
+                "freight"=>Panel=="shop"&&Ui.SupplyBoardOpen,
                 "deal"=>Panel=="village"&&Ui.DealView,
                 "store"=>Panel=="shop",
                 "harvest"=>Tool=="harvest",
@@ -95,6 +95,6 @@ public partial class Main
         Hit("Kaufanfragen");yield return 0;yield return 0;
         Must(!Ui.DealView,"Zurück zu den Anfragen");
         Open("");yield return 0;
-        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Sprung zum gefährdeten Liefervertrag · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");
+        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Lieferungen zum Lieferplan im Fachmarkt · Sprung zum gefährdeten Liefervertrag · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");
     }
 }
