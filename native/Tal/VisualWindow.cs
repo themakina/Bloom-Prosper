@@ -78,7 +78,8 @@ public partial class Hud
                 cfg.Select(index,chosen);
                 App.ApplyGraphics();
             },VisualSettings.Hint(key));
-            Button(x+407,y,93,37,"Standard",()=>{cfg.Reset(index);App.ApplyGraphics();},size:15,control:"Standard "+i);
+            // Zurücksetzen gibt es nur dort, wo ein Wert vom Profil abweicht, als leise Schaltfläche ohne Platte.
+            if(cfg.Changed(i))FaceButton(FaceRole.Flat,new(x+407,y,93,37),"Standard",()=>{cfg.Reset(index);App.ApplyGraphics();},false,true,15,"Standard "+i,"Setzt diesen Wert auf das gewählte Profil zurück.");
         }
         DrawLine(new(280,606),new(1319,606),Line,1.5f);
         var m=App.Meter;

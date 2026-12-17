@@ -67,7 +67,7 @@ public partial class Hud
             if(!paid&&deliverySite==0&&!App.Act(V.SaveBasket(shoppingList)))return;
             shopping=false;BeginVisit();cartTarget=deliverySite;tourPhase=false;guideTour=false;EnterHall(product,deliverySite);
         },size:16,advice:deliverySite==0?"Merkt deine Liste und zeigt das Regal in der Welt. Nimmt nichts aus dem Regal.":"Sieh dir das Regal zu deinem Bauprojekt an.");
-        CancelButton(1189,85,191,42,"Handel & Vorräte",()=>shopping=false,size:16);
+        LinkButton(1189,85,191,42,"Handel & Vorräte",()=>shopping=false,size:16);
         if(supplyBoard){
             SupplyBoardView();
             // BP-065.22 · Pre-orders take the place of the basket here. A paid order is collected first.
