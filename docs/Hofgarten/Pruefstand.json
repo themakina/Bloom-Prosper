@@ -354,12 +354,20 @@
       "supplement": [
         "Bodenfeuchte-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "6b05f91a34fdb41ae48a5446edcd61e25008bba895382c70d01c0a42e82b71f4",
+      "results": "7ae1d6ef3ffa7e122848c3d3d3eab7d89ef368b46e60ea385ce1f129dacc2205",
+      "supplement": [
+        "Wiesenfeuchte-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "6b05f91a34fdb41ae48a5446edcd61e25008bba895382c70d01c0a42e82b71f4",
-  "results": "7ae1d6ef3ffa7e122848c3d3d3eab7d89ef368b46e60ea385ce1f129dacc2205",
+  "code": "53b6808acac32f1795f8af0fb30e9f2a488e629135d29853c9015faa6654667c",
+  "results": "bf69c3bac818205b6d85f2d278e578b44ab96f82605a1eeb87fa50475563827d",
   "supplement": [
-    "Wiesenfeuchte-Linux.txt"
+    "Personalplanung-Linux.txt"
   ]
 }
