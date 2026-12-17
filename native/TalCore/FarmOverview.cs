@@ -17,6 +17,12 @@ public sealed partial class Valley
     static readonly string[] overviewPlaces=["finance","staff","tasks","freight","store","harvest","plants","causes"];
     public bool OverviewTarget(string target)=>overviewPlaces.Contains(target)||Chains().Any(c=>target=="chain:"+c.Key);
 
+    // Nächte, die ein wachsendes Beet noch bis zur Reife braucht. Ein Beet wächst nur in Nächten mit genug Wasser
+    // und ohne Wachstumspause (Core/Cultivation.cs), daher ist das die früheste Reife. Reife und leere Beete: 0.
+    public static int NightsToRipe(Tile t)=>t.Crop==""||t.Ready?0:t.Definition.Days-t.Age;
+    // Das wachsende Beet, das als erstes reif wird; bei gleicher Zahl der Nächte das mit der kleineren Nummer.
+    public Tile? FirstRipening()=>F.Tiles.Where(t=>t.Crop!=""&&!t.Ready).OrderBy(NightsToRipe).ThenBy(t=>t.Id).FirstOrDefault();
+
     public IReadOnlyList<OverviewLine> Overview(){
         var lines=new List<OverviewLine>();
 
@@ -71,15 +77,19 @@ public sealed partial class Valley
             share>=90?"Das Lager ist fast voll. Verkaufen oder verarbeiten schafft Platz.":share>=75?"Das Lager füllt sich.":"Im Lager ist Platz.","store"));
 
         // Erwartete Stück aus derselben Rechnung wie die Seite Ursachen. Reife Beete führen zur Ernte, sonst führt
-        // die Zeile zu den Ursachen. Verliert ein Beet Güte oder Ertrag, ist die Zeile zu beachten.
+        // die Zeile zu den Ursachen. Verliert ein Beet Güte oder Ertrag, ist die Zeile zu beachten. Reift noch nichts,
+        // nennt die Zeile das Beet, das als erstes reif wird, und die Nächte bis dahin (siehe FirstRipening).
         var crops=CropCauses();
         int ready=F.Tiles.Count(t=>t.Ready),units=crops.Sum(c=>c.Units),losing=crops.Count(c=>c.Losing);
+        var first=FirstRipening();
+        int nights=first==null?0:NightsToRipe(first);
         lines.Add(new("harvest","Erwartete Ernten",
-            crops.Count==0?"kein Beet bepflanzt":ready>0?$"{ready} Beete erntereif, {units} Stück erwartet":$"{units} Stück aus {crops.Count} Beeten erwartet",
+            crops.Count==0?"kein Beet bepflanzt":ready>0?$"{ready} {(ready==1?"Beet":"Beete")} erntereif, {units} Stück erwartet":
+                $"{units} Stück aus {(crops.Count==1?"einem Beet":$"{crops.Count} Beeten")}, reif frühestens in {(nights==1?"einer Nacht":$"{nights} Nächten")}",
             losing>0?1:0,
-            (ready>0?"Reife Ware wartet auf die Ernte.":crops.Count>0?"Noch reift nichts aus.":"Noch wächst nichts.")+
+            (ready>0?"Reife Ware wartet auf die Ernte.":first!=null?$"Zuerst reif: {first.Definition.Name}.":"Noch wächst nichts.")+
                 (losing>0?$" {losing} von {crops.Count} Beeten verlieren Güte oder Ertrag.":""),
-            ready>0||crops.Count==0?"harvest":"causes"){Site=ready>0?F.Tiles.First(t=>t.Ready).Id:crops.FirstOrDefault(c=>c.Losing)?.Bed??0});
+            ready>0||crops.Count==0?"harvest":"causes"){Site=ready>0?F.Tiles.First(t=>t.Ready).Id:crops.FirstOrDefault(c=>c.Losing)?.Bed??first?.Id??0});
 
         string lead=LeadingChain;
         var chain=Chains().First(c=>c.Key==lead);

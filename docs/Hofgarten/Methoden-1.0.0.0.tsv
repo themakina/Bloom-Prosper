@@ -1971,7 +1971,9 @@ neu	–	–	native/TalCore/FarmOverview.cs	Tal.OverviewLine.Site.init	10	–	BP-
 neu	–	–	native/TalCore/FarmOverview.cs	Tal.OverviewLine.Person.get	11	–	BP-106 BP-071 BP-025 BP-091 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/FarmOverview.cs	Tal.OverviewLine.Person.init	11	–	BP-106 BP-071 BP-025 BP-091 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/FarmOverview.cs	Tal.Valley.OverviewTarget(string)	18	–	BP-106 BP-071 BP-025 BP-091 BP-103	Fachvergleich offen
-neu	–	–	native/TalCore/FarmOverview.cs	Tal.Valley.Overview()	20	–	BP-106 BP-071 BP-025 BP-091 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/FarmOverview.cs	Tal.Valley.NightsToRipe(Tile)	22	–	BP-106 BP-071 BP-025 BP-091 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/FarmOverview.cs	Tal.Valley.FirstRipening()	24	–	BP-106 BP-071 BP-025 BP-091 BP-103	Fachvergleich offen
+neu	–	–	native/TalCore/FarmOverview.cs	Tal.Valley.Overview()	26	–	BP-106 BP-071 BP-025 BP-091 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Id.get	15	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Id.set	15	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Trigger.get	20	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
@@ -3219,10 +3221,12 @@ neu	–	–	native/TalTests/LogicAudit.cs	Tal.LogicAudit.Run(int,int,uint,bool,i
 geändert	native/TalTests/MorningTests.cs	MorningTests.Market()	native/TalTests/MorningTests.cs	MorningTests.Market()	146	–	BP-024	Fachvergleich offen
 neu	–	–	native/TalTests/OverviewTests.cs	OverviewTests.Check(bool,string)	8	–	BP-106 BP-071 BP-025	Fachvergleich offen
 neu	–	–	native/TalTests/OverviewTests.cs	OverviewTests.Same(Valley,string,bool)	10	–	BP-106 BP-071 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/OverviewTests.cs	OverviewTests.HarvestLine(Valley,OverviewLine)	55	–	BP-106 BP-071 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/OverviewTests.cs	OverviewTests.Work(Valley,Result)	64	–	BP-106 BP-071 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/OverviewTests.cs	OverviewTests.Team()	71	–	BP-106 BP-071 BP-025	Fachvergleich offen
-neu	–	–	native/TalTests/OverviewTests.cs	OverviewTests.Run()	117	–	BP-106 BP-071 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/OverviewTests.cs	OverviewTests.HarvestLine(Valley,OverviewLine)	56	–	BP-106 BP-071 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/OverviewTests.cs	OverviewTests.Work(Valley,Result)	70	–	BP-106 BP-071 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/OverviewTests.cs	OverviewTests.Team()	77	–	BP-106 BP-071 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/OverviewTests.cs	OverviewTests.Ripening()	125	–	BP-106 BP-071 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/OverviewTests.cs	OverviewTests.Ripening().Expected(int)	138	–	BP-106 BP-071 BP-025	Fachvergleich offen
+neu	–	–	native/TalTests/OverviewTests.cs	OverviewTests.Run()	165	–	BP-106 BP-071 BP-025	Fachvergleich offen
 geändert	native/TalTests/PlayTests.cs	Tal.PlayTests.Play(uint,bool)	native/TalTests/PlayTests.cs	Tal.PlayTests.Play(uint,bool)	51	–	BP-032	Fachvergleich offen
 geändert	native/TalTests/PlayTests.cs	Tal.PlayTests.Play(uint,bool).Balance()	native/TalTests/PlayTests.cs	Tal.PlayTests.Play(uint,bool).Balance()	67	–	BP-032	Fachvergleich offen
 geändert	native/TalTests/Program.cs	<Main>$	native/TalTests/Program.cs	<Main>$	2	–	BP-121	Fachvergleich offen
