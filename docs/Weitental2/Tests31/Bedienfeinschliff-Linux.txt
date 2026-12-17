@@ -1,11 +1,11 @@
 Bloom & Prosper 1.0.0.0 · 17.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode 0d42bfbd9f5e83daaac5064dab58731ad5327f2e26287ca925740850efdab3f0
+Spielcode 37d59de28b2bc8b96b10ecad1726f49cc806125da65608cd01e1ebb60c9600a5
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll
 dotnet build native/Tal -m:1 -v:q
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-hilfeziele
-Rückgabe unbenutzter Vorräte im Fachmarkt: Kernprobe mit Erstattung, Frist, Teilwegen, Zufallslauf und Betriebsrechnung, Rückgabeschalter an der Ausgabe im Client. Nicht unter Windows geprüft, keine persönliche Abnahme.
+Bedienelemente: Angaben an den Gartenwerkzeugen mit Teilgaben, Hinweise über der Schaltfläche, eigene Pfeile der Zahlenfelder, Meldung neben hohen Fenstern, Kürzel in zwei Zeilen, Hofansicht im Leerlauf mit etwa 1,7 kB je Bild. Offen: Windows, echte Grafikkarte, 4K, Controller und die persönliche Abnahme.
     3 Warning(s)
     0 Error(s)
 OK Automatik · Regenstation und Gewächshaus, Prognose, Neuladen, 5 l echte Abgabe, Wiederholung wartet auf neue Abgabe
@@ -64,10 +64,9 @@ OK DORFALLTAG · 28 Tage · 28 Rundgänge · 31 Haushaltskäufe · 7 überholte 
 OK LIEFERKETTE · 7 Lieferanten · Saat über Nacht, Gläser nach 2 und Bäume nach 3 Tagen, Schnee hält einen Tag auf, Engpass im Sommer von Tag 12 bis 13 mit Ankündigung, Zahlung bei Lieferung, jeder Morgen geladen
 OK ANGEBOTE · 1476 Angebotsfenster in sechs Kalendern, Saisonschluss von Baumschule und Staudengärtnerei · 15 % auf Kompost von Tag 15 bis 17, alter Preis an der Kasse abgewiesen, Beleg nach dem Angebot gültig · Mengenrabatt und 15 % auf Saat an der Kasse · Hanna zahlt den Angebotspreis · an Tag 244 gilt 25 % Saisonschluss vor 10 % Angebot
 OK VORBESTELLUNG · 30 Saatportionen, 8 Sträucher und 6 Kräuter über den Regalbestand hinaus bestellt, nach 1, 2, 3 Tagen an der Ausgabe und bei Abholung bezahlt · Regal und Händlerkasse unberührt · Erinnerung und Verfall nach 3 Tagen · Schnee und Engpass (Baustoffhandel, Tag 19 bis 21) verschieben die Lieferung · 40 Tage Zufallslauf mit 31 Vorbestellungen, 24 bezahlt (219 Stück abgeholt), 1 verfallen, 3 gestrichen · Spielstand in jedem Zwischenstand
-OK RÜCKGABE · Erstattung nach Mengenrabatt und Angebotsstufe, drei Tage Frist mit Hinweis, Teilwege von Hand, Gläser, Großpackung und Vorbestellung, 29 Rückgaben mit 131 Stück in 40 Tagen, Betriebsrechnung ohne Differenz
 OK RESTLISTE · gesperrte Küche, nutzbare Saat, Teilzahlung, 24 Plätze für zwei Glasgrößen und acht offene Gläser
 OK MARKTLISTE · 158 unterschiedliche Artikel, 2 Rundgänge, 85 Handtransporte, je ein Verkauf und Wareneingang
-OK BEGRIFFE · 77 Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste
+OK BEGRIFFE · 76 Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste
 OK WEGWEISER · 71 Anleitungen und Ziele · 25 Kurse · Profil, Pause, Neustart und ungültiger Fortschritt
 OK MARKTHALLE · 4 Ausrichtungen × 158 Regale · Hof, Schiebetür, Korb, Rückgabe, 13,50 €, Rampe, Entladung, Saat und Kompost
 OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung
@@ -75,7 +74,7 @@ OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saa
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
 OK Gartenroute · vier Beete · 62.04 m / 96.10 min → 29.66 m / 52.90 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.14 ms
+OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.81 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen
 OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde
@@ -103,7 +102,7 @@ OK MODULREGISTER · 54 Bereiche, 45 Systeme, 37 Adapter, Ereignissperre, Interva
 OK PFLEGEPLAN · 3 Wege · 15.7 m · 9.60 l · drei Beete, Aufträge, Laden und Verbrauch
 OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
 OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 2 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 8 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 9 ms · 8 Einträge je Vorauswahl
 OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 105 ms · 8 Einträge je Vorauswahl
 OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM mit benannter Grenze, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
 OK TAGESNACHFRAGE · Erdbeere · Gebote 89.00 → 94.22 € · Standgrenze, Verkauf nach Laden, eine Modellrevision im laufenden Tag, Rückfall, Abschaltung und 2 defekte Zustände
@@ -329,7 +328,6 @@ OK KASSE 3D · Schiebetür für Dorfkunden, Korb mit Packung, Kunde an der Kasse
 OK LIEFERPLAN 3D · sieben Lieferanten, Abteilung aus dem Lieferplan, Lieferzeit am Artikel, Bestellung unterwegs, Ankündigung des Engpasses im Marktpostfach, Nachschub am Regal
 OK ANGEBOT 3D · Vortag im Lieferplan, Meldung im Marktpostfach, Katalog über Mitternacht mit −15 %, Kauf zu 5,10 € statt 6,00 €, Suche und Sortierung nach Angeboten, Preiszeile und Preisschild am Regal, Kasse zu 2,55 €
 OK VORBESTELLUNG 3D · 30 × Erbse über die Regalmenge hinaus im Katalog bestellt, Lieferplan über Mitternacht, Lieferwagen und Meldung am Morgen, 283,50 € an der Ausgabe bezahlt und abgeholt · 8 × Aronia vorbestellt und kostenlos gestrichen
-OK RÜCKGABE 3D · 10 × Erbse gekauft, Schalter am letzten Beleg der Ausgabe, Auswahl mit + und allem, Rückgabe gestartet, pausiert und beendet ohne Buchung, 4 Portionen vom Hauslager zum Markt gebracht · +34,65 € bei Abgabe
 OK MARKTHALLE 3D · Weg, Schiebetür, Dachschnitt, Regalprojektion, Korb, Rückgabe, Kasse, Rampe, Transport, Laden, Saat und Kompost
 OK BAURÜCKWEG 3D · ungültige Eingabe, Baustelle, Rücklage und Kaufentwurf nach Hofkasse
 OK MATERIAL 3D · Rücklage, Komma, Mengenänderung, Grenze, Umfang, Abbruch, Hofkasse und Bestätigung
@@ -352,7 +350,7 @@ OK MORGENRUNDE 3D · Arbeitsplan, F1, Eingabefehler, 1,5 l Rücklage, Profil, Au
 OK WIRKUNGSKETTE 3D · echtes Wetter ab Tag 2 · 7 trockene Tage, Trockenperiode · Hofbuch, Talbote, Hofpost, Hilfe und Regelseite · 12 Glieder gewählt · 6 l Lieferung für 2,70 € über die Schaltfläche · Regel Aus, Mittel, Stark und drei Vorgaben · Laden unverändert · 531 Bedienfelder ohne Überlagerung
 OK DAUERREGEN 3D · vorgegebene Regenfolge ab Tag 2 · 4 Regentage, Land unter, 6 nasse Tage · Hofbuch mit Umschalter, Talbote, Hofpost, Hilfe, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · Drainage in 2 Beeten für 16,00 € mit Prüfschritt, Abbruch und veraltetem Angebot · Fäulnisnächte Tomate auf Ton 3, mit Drainage 2, Sand 1 · Regel Aus, Mittel, Stark und drei Vorgaben für beide Ketten · Laden unverändert · 604 Bedienfelder ohne Überlagerung
 OK ANLEITUNGEN 3D · 71 Themen mit Voraussetzungen, Kosten, Wirkung und Alternative · unveränderter Hof
-OK WISSEN 3D · 1300 Ziele · zehn Filter, Schreibfehler, Vergleich, Favorit, Verlauf, Tasten und Fachmarkt
+OK WISSEN 3D · 1299 Ziele · zehn Filter, Schreibfehler, Vergleich, Favorit, Verlauf, Tasten und Fachmarkt
 OK SPERRGRÜNDE 3D · Marktziele getrennt, Objekt, F8, Fixieren, Enter ohne Kauf, Hofrat, Ausblenden, Laden und Zurücksetzen
 OK EINSTIEG 3D · freiwilliger Kamerakurs erkennt Zoom und Drehung
 OK SAATGUTBANK 3D · Saatmenü, Merkmale, Stammbaum, Historie, Kreuzen und Rückkehr · unveränderter Hof
@@ -390,11 +388,12 @@ OK KAMERA · Zoomanker · Ziehen · 30/60/144 Hz · Dach · 144 Geländeproben �
 OK WINDKARTE · Navigation, Ortswind, lokale Pfeile (17 gedreht, 45 Wirbel, 4 Düsen), Höhenwerte, Pflanzenfeld, Feldwechsel, Vergleich, Lösen und Kartenversatz
 OK PFLANZENWIND · Krone der höchsten Beetkultur in 1.45 m, Tageswert 14 Uhr, fünf Pflanzennetze mit Auslenkung, Schwingdauer und Blattspiel aus der Kerntabelle, Stamm, Ast und Blatt, Sturmneigung 0.61 in Windrichtung
 OK HOFANSICHT · (64, 64) · Fläche (1600, 1600) · 408 Ziele · Pflanzenrat, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden
-OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · 462 Kontraste ab 5.5 : 1 · Kontur 3.1 : 1 · Fokus mit Auswahl · Doppelklick · 64 Bytes je Bild
-OK WERKZEUGLEISTE · 7 Wechsel · je genau eine Auswahl · Fokus und Auswahl zugleich · Leerlauf 6240 Bytes je Bild
+OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · 462 Kontraste ab 5.5 : 1 · Kontur 3.1 : 1 · Zahlenfeldpfeile 6.3 : 1 · Fokus mit Auswahl · Doppelklick · 64 Bytes je Bild
+OK WERKZEUGLEISTE · 7 Wechsel · je genau eine Auswahl · Fokus und Auswahl zugleich · Leerlauf 1688 Bytes je Bild
 OK GIESSEN AM AUSLÖSER · Bedarf 3,8 l · Teilgabe bei 1 l · Sperre und Nachfüllweg ohne Wasser · Wasserlieferung in der Trockenperiode · Abbruch · Bestätigen
+OK WERKZEUGANGABEN · Saat für 1 von 3 Beeten mit Preis der Fehlmenge · Gießen 20 l mit Teilgabe und Sperre · Kompost für 1 von 3 · Unkraut · Ernte 2 Stück, Platz für 1 von 2 Beeten, volles Lager · im Hinweis am Werkzeug
 OK KAUFDIALOG · Liste → Bezahlen 10,50 € · eine Haupthandlung je Zustand · Kosten, Sperre und Ausweg am Auslöser · Abbruch ohne Buchung · kein Doppelkauf
-OK SCHALTFLÄCHEN FORMAT · 1280 × 720, 1920 × 1080, 2560 × 1080 · je 3 Skalierungen · 26211 Ziele · 42 Ansichten · keine Kürzung, Überlagerung oder zweite Haupthandlung
+OK SCHALTFLÄCHEN FORMAT · 1280 × 720, 1920 × 1080, 2560 × 1080 · je 3 Skalierungen · 26211 Ziele · 42 Ansichten · Meldung in 694 Fensteransichten frei, 406 davon neben das Fenster gerückt · Kürzel in zwei Zeilen abgesetzt: Kontexthilfe · keine Kürzung, Überlagerung oder zweite Haupthandlung
 OK SONNENBOGEN · 9600 Zeiten, vier Jahreszeiten, fünf Kalenderlängen und Übergang am Jahresende
 OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung
 OK PH-MODELLE · sieben Modelle, 13 Teile, Maßstab, drei Karten pro Modell, 363 Farne

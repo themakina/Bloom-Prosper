@@ -43,10 +43,22 @@ public partial class Hud
         return Valley.Content.Goods[batch.K].Name+"   ·   "+Nights(batch.Left);
     }
     static string Nights(int value)=>value==1?"1 Nacht":value+" Nächte";
-    int MissingCare=>S.Flocks.Count(f=>f.Feed<f.Need||f.Water<f.Need);
-    int DueToday=>S.Lots.Where(l=>l.Until==F.Day).Sum(l=>l.N)
-        +S.Flocks.Sum(f=>f.Eggs.Count(e=>e.Day+Valley.ShelfLife("egg")-1==F.Day))
-        +S.Workshops.Sum(w=>w.Ready.Count(e=>e.Value+Valley.ShelfLife(V.Pot(e.Key)!.K)-1==F.Day));
+    // Statuszeile und Hinweisband lesen beide Zähler in jedem Bild. Schleifen statt LINQ weisen dabei nichts zu.
+    int MissingCare{get{
+        int n=0;
+        foreach(var f in S.Flocks)if(f.Feed<f.Need||f.Water<f.Need)n++;
+        return n;
+    }}
+    int DueToday{get{
+        int n=0,day=F.Day;
+        foreach(var l in S.Lots)if(l.Until==day)n=checked(n+l.N);
+        if(S.Flocks.Count>0){
+            int eggs=Valley.ShelfLife("egg");
+            foreach(var f in S.Flocks)foreach(var e in f.Eggs)if(e.Day+eggs-1==day)n++;
+        }
+        foreach(var w in S.Workshops)foreach(var e in w.Ready)if(e.Value+Valley.ShelfLife(V.Pot(e.Key)!.K)-1==day)n++;
+        return n;
+    }}
 
     void FarmWindow(){
         if(lakePrompt){LakePrompt();return;}

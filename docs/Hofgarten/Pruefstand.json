@@ -246,12 +246,20 @@
           "results": "11835a0971e2bb726b0d9671c4b964f461909335c3e0843d4db74b46b75ef36c"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "37d59de28b2bc8b96b10ecad1726f49cc806125da65608cd01e1ebb60c9600a5",
+      "results": "6d403d89cb3ea0f945aa009155d51cde48dae9d9a1ec0e9788f96a43e6edbac6",
+      "supplement": [
+        "Bedienfeinschliff-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "0d42bfbd9f5e83daaac5064dab58731ad5327f2e26287ca925740850efdab3f0",
-  "results": "1088dd3c0b837dca56a3cb3ee7c7659e27e7c1fdf2bfd9e39c0f3ea7adb20b95",
+  "code": "88da23eab8c3ed54a00f92e5e0936483acbce2ffc61e54e12fdce94838bb3afc",
+  "results": "bedbb23fcbe5f19b3b2cfea91607d7e3fb97a5397ae80943f8d90f8c0e9ffce1",
   "supplement": [
-    "Rueckgabe-Linux.txt"
+    "Stall-Aussaat-Linux.txt"
   ]
 }

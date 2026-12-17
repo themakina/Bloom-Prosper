@@ -379,6 +379,12 @@ personalfenster31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONA
 personalspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL SPIEL ·|StaffChecks
 personalladen31|Tal/CrewView.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL LADEN ·|StaffChecks
 personalentwicklung31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL ENTWICKLUNG ·|StaffChecks
+personalstall31|TalCore/Flock.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Stallrunde ·|StableRound
+personalstallwoche31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Stallwoche ·|StableWeek
+personalstallregeln31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Stallregeln ·|StableRules
+personalstallspiel31|Tal/FlockWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL STALL ·|StaffChecks
+personalaussaat31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Aussaat ·|Sowing
+personalaussaatspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL AUSSAAT ·|StaffChecks
 bankspiel31|Tal/SeedBankWindow.cs|Tal/StartChecks.cs|Verbundspiel|OK SAATGUTBANK 3D ·|StartChecks
 weg31|TalCore/Wegweiser.psv|TalTests/HallTests.cs|Verbundkern|OK WEGWEISER ·|Run
 anleitung31|Tal/DecisionGuide.cs|Tal/GuidanceChecks.cs|Verbundspiel|OK ANLEITUNGEN 3D ·|GuidanceChecks
@@ -428,6 +434,7 @@ schalter31|Tal/Faces.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN MUSTER
 werkzeug31|Tal/FarmHud.cs|Tal/FaceChecks.cs|Schalterspiel|OK WERKZEUGLEISTE ·|FaceChecks
 giessen31|Tal/PlantCounsel.cs|Tal/FaceChecks.cs|Schalterspiel|OK GIESSEN AM AUSLÖSER ·|FaceChecks
 kaufdialog31|Tal/StoreWindow.cs|Tal/FaceChecks.cs|Schalterspiel|OK KAUFDIALOG ·|FaceChecks
+werkzeugangaben31|Tal/FarmHud.cs|Tal/FaceChecks.cs|Schalterspiel|OK WERKZEUGANGABEN ·|ToolBriefChecks
 format31|Tal/Faces.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN FORMAT ·|FaceChecks
 regeln31|Tal/FaceChecks.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN REGELN ·|FaceSummary
 logik31|TalTests/LogicAudit.cs|TalTests/LogicAudit.cs|Logikkern|OK LOGIKPRÜFUNG ·|Check

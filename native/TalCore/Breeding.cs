@@ -332,10 +332,11 @@ public sealed partial class Valley
     // ---- Seed lots ----------------------------------------------------
     public int OwnSeed(string crop)=>Diary.Bank?.Lines.Where(l=>l.Crop==crop).Sum(l=>l.Seeds)??0;
     public int TradeStock(string crop)=>F.Seeds[crop]-OwnSeed(crop);
-    static int Queued(List<TaskOrder> jobs,string crop,int line)=>jobs.Where(j=>j.Tool=="sow"&&j.K==crop&&j.Line==line).Sum(j=>j.SeedCost);
+    static int Queued(IEnumerable<TaskOrder> jobs,string crop,int line)=>jobs.Where(j=>j.Tool=="sow"&&j.K==crop&&j.Line==line).Sum(j=>j.SeedCost);
     public int FreeOf(string crop,int line)=>FreeOf(crop,line,Player.Jobs);
-    int FreeOf(string crop,int line,List<TaskOrder> jobs)=>
-        (line==0?TradeStock(crop):Line(line) is {} strain&&strain.Crop==crop?strain.Seeds:0)-Queued(jobs,crop,line);
+    // Sowings handed to the staff keep their seed as well.
+    int FreeOf(string crop,int line,List<TaskOrder> jobs)=>SeedStock(crop,line)-Queued(jobs.Concat(StaffSowing),crop,line);
+    int SeedStock(string crop,int line)=>line==0?TradeStock(crop):Line(line) is {} strain&&strain.Crop==crop?strain.Seeds:0;
     public int ChosenSeed(string crop)=>Diary.Bank?.Sow.GetValueOrDefault(crop)??0;
     public SeedSource SeedPlan(string crop,int density)=>
         Source(crop,Planting.For(Content.Goods[crop],density).Portions,Player.Jobs);
@@ -369,13 +370,13 @@ public sealed partial class Valley
         return Yes($"{name} · nächste Aussaat mit {StrainName(strain)} ({Portions(strain.Seeds)}).");
     }
     internal bool ValidSeedOrders(){
-        foreach(var lot in Player.Jobs.Where(j=>j.Tool=="sow").GroupBy(j=>(j.K,j.Line))){
+        foreach(var lot in Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow").GroupBy(j=>(j.K,j.Line))){
             if(lot.Key.Line!=0&&Line(lot.Key.Line) is not {Founder:false} strain)return false;
             if(FreeOf(lot.Key.K,lot.Key.Line,Player.Jobs)<0)return false;
         }
         return true;
     }
-    bool SeedAtHand(TaskOrder j)=>FreeOf(j.K,j.Line,[])>=j.SeedCost;
+    bool SeedAtHand(TaskOrder j)=>SeedStock(j.K,j.Line)>=j.SeedCost;
     void SeedIn(Strain line,int portions,int grade,Tile bed){
         line.Seeds+=portions;line.Grade+=portions*grade;line.Saved+=portions;line.Last=F.Day;
     }

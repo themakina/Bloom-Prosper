@@ -151,8 +151,9 @@ BP-025.02	Hofarbeiten selbstständig übernehmen und zuteilen	workforce	Bloom Wo
 BP-025.03	Qualifikation, Fortbildung und Spezialisierung	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-025.04	Lohn, Lohnbuch und Vertragsende	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-025.05	Motivation, Zufriedenheit, Krankheit und Urlaub	workforce	Bloom Workforce	Kein Modellauftrag	–
-BP-025.06	Stallarbeit durch Angestellte	workforce	Bloom Workforce	Geplant	–
-BP-025.07	Verkauf, Transport und Aussaat durch Angestellte	workforce	Bloom Workforce	Geplant	–
+BP-025.06	Stallarbeit durch Angestellte	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.07	Verkauf und Transport durch Angestellte	workforce	Bloom Workforce	Geplant	–
+BP-025.08	Geplante Aussaat durch Angestellte	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-031.01	Pflanzmuster auswählen	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.02	Saatpackungen kalkulieren	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.03	Wurzelraum und Nachbarkulturen	botany	Bloom Botany	Indirekter Bezug	–
@@ -230,7 +231,6 @@ BP-065.19	Wagenrollen, Korb und Ladung	market	Bloom Market	Kein Modellauftrag	�
 BP-065.20	Verhandlung am Hofstand	market	Bloom Market	Aktion mit Modellwahl	market.counter
 BP-065.21	Angebotstage der Lieferanten und Saisonschluss	market	Bloom Market	Kein Modellauftrag	–
 BP-065.22	Vorbestellung beim Lieferanten	market	Bloom Market	Kein Modellauftrag	–
-BP-065.23	Rückgabe unbenutzter Vorräte	market	Bloom Market	Kein Modellauftrag	–
 BP-068.01	Kühlstufe und Stromlimit vorrechnen	trace	Herkunft	Kein Modellauftrag	–
 BP-070.01	Zutaten und Engpässe der Küche	production	Bloom Production	Kein Modellauftrag	–
 BP-072.01	Kreditangebot und Raten	finance	Bloom Finance	Kein Modellauftrag	–

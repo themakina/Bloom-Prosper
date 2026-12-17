@@ -65,7 +65,7 @@ PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
 EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
 # Buttons and interaction design: roles, states, tool bar, the briefs at the trigger and the format
 # check run in the full client run of their own Linux log.
-LOG.update(Schalterspiel='Schalter-Linux')
+LOG.update(Schalterspiel='Bedienfeinschliff-Linux')
 PROBE_TYPES.update(Schalterspiel='Spiel')
 EVIDENCE.update(Schalterspiel='Linux-Client ohne Bildausgabe')
 # Local wind field, plant mechanics and wind load: the complete core and client runs share their own
@@ -129,8 +129,9 @@ EVIDENCE.update(Rueckgabekern='Rückgabe im vollständigen Linux-Kernlauf',Rueck
 LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
 PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel')
 EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
-# Staff: contracts, shifts, wages and the work employees take on have their own complete Linux run.
-LOG.update(Personalkern='Personal-Linux',Personalspiel='Personal-Linux')
+# Staff: contracts, shifts, wages and the work employees take on, in garden and stable and the planned sowing,
+# have their own complete Linux run. Personal-Linux.txt stays as the record of the earlier code.
+LOG.update(Personalkern='Stall-Aussaat-Linux',Personalspiel='Stall-Aussaat-Linux')
 PROBE_TYPES.update(Personalkern='Kern',Personalspiel='Spiel')
 EVIDENCE.update(Personalkern='Personal im vollständigen Linux-Kernlauf',Personalspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # The model choice of the Windows start script is checked with PowerShell in its own Linux run.
