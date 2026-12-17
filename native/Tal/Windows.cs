@@ -183,6 +183,7 @@ public partial class Hud
         if(reviewTab==ChronicleTab){ChronicleWindow();return;}
         if(reviewTab==4){StudyWindow();return;}
         if(reviewTab==ChainTab){ChainWindow();return;}
+        if(reviewTab==OverviewTab){OverviewWindow();return;}
         if(reviewTab==3){FinanceWindow();return;}
         if(reviewTab!=0){FarmReviewWindow();return;}
         Modal(340,120,920,636,$"Jahr {F.Year}   /   {S.Village}","Hofbuch");
@@ -210,12 +211,14 @@ public partial class Hud
         if(V.Bank.Drawn>0)T($"Heute   ·   Kredit {Euro.Show(F.Log.Borrowed)}   ·   Tilgung {Euro.Show(F.Log.Repaid)}   ·   nur Zinsen zählen im Ergebnis",376,498,843,16,Green);
         T($"Seit Beginn    ·    {F.Stats["sold"]} verkauft    ·    {S.Spoiled} verdorben    ·    {Measures.Show(S.Water.Total,Unit.Litre)} verbraucht    ·    {S.Distance:0} m zu Fuß",376,526,843,18,Green);
         DrawLine(new(375,556),new(1224,556),Line,2);
-        NoticeButton(376,566,190,44,"Beetvergleich",()=>OpenStudies(),V.Diary.Trials?.Runs.Any(t=>t.Running)==true,size:17);
+        NoticeButton(376,566,160,44,"Beetvergleich",()=>OpenStudies(),V.Diary.Trials?.Runs.Any(t=>t.Running)==true,size:17);
         T("Letzte Ereignisse",376,627,216,16,Green);
-        NoticeButton(578,566,236,44,F.World.Open==null?"Dorfhandel":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,size:17,control:"Dorfhandel");
-        Button(826,566,180,44,"Der Talbote",()=>App.Open("paper"),false,size:17);
-        NoticeButton(1018,566,204,44,"Wirkungskette",()=>OpenChain(),V.DryStage>0||V.WetStage>0||V.ChainHeadline()!="",size:17,
+        NoticeButton(544,566,236,44,F.World.Open==null?"Dorfhandel":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,size:17,control:"Dorfhandel");
+        Button(788,566,140,44,"Der Talbote",()=>App.Open("paper"),false,size:17);
+        NoticeButton(936,566,166,44,"Wirkungskette",()=>OpenChain(),V.DryStage>0||V.WetStage>0||V.ChainHeadline()!="",size:17,
             advice:"Zeigt, wie Trockenheit, Dauerregen und Spätfrost auf Wasser, Ernte, Markt und Kundschaft wirken.");
+        Button(1110,566,112,44,"Übersicht",()=>OpenOverview(),false,size:17,control:"Betriebsübersicht",
+            advice:"Kasse, Wasser, Pflanzen, Personal, Aufträge, Lieferungen, Lager, Ernte und Wetter mit Weg zur Ursache.");
         if(S.Journal.Count==0)T("Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.",375,666,833,18,Fade);
         int n=0;foreach(string text in S.Journal.Take(4))T(text,375,650+23*n++,843,16,Fade);
     }

@@ -277,3 +277,5 @@
 105 141 142|Clienttest|native/Tal|FaceChecks
 106 071 025 091 103|Kern|native/TalCore|FarmOverview
 106 071 025|Kerntest|native/TalTests|OverviewTests
+106 071 025 091|Client|native/Tal|OverviewWindow
+106 071|Clienttest|native/Tal|OverviewChecks

@@ -469,3 +469,5 @@ protokoll31|TalCore/DecisionMemory.cs|TalTests/WorldDecisionTests.cs|Protokollke
 protokollspiel31|Tal/ValleyPulse.cs|Tal/MindDeskChecks.cs|Protokollspiel|OK KI-MODULE 3D ·|MindDeskChecks
 kleinspiel31|Tal/DeviceWindow.cs|Tal/MindLiveChecks.cs|Kleinspiel|OK ECHTMODELL 3D · gemma-4-e2b-it ·|MindLiveChecks
 kleintage31|TalCore/DecisionMemory.cs|TalTests/RealModelTests.cs|Kleinkern|OK ECHTMODELL TAGESLAUF · gemma-4-e2b-it ·|Days
+lage31|TalCore/FarmOverview.cs|TalTests/OverviewTests.cs|Lagekern|OK BETRIEBSÜBERSICHT ·|Run
+lagespiel31|Tal/OverviewWindow.cs|Tal/OverviewChecks.cs|Lagespiel|OK BETRIEBSÜBERSICHT IM HOFBUCH ·|OverviewChecks
