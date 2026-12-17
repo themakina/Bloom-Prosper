@@ -100,8 +100,16 @@ Berats Master-Auftrag (34 Abschnitte, 17.12. abends) ergänzt den Entwicklungsau
 | P2 | 071.09 Kennzahlen und Prognose in drei Szenarien | 11 | Wirtschaft |
 | P2 | 062.05 Gebündelte Wege und Fahrten | 14 | Personal |
 | P2 | 115.04 Schlanke Prüfung auf GitHub | 29 | Systemintegration |
-| bereits geplant | 025.13 Zonen, 068.02 Strom, 007.03 Profile, 063.02 Herkunft, 062.04 Mietfahrzeuge, 086.02 Wettbewerb, 094.07 Freischaltungen | 15, 19, 24, 17, 14, 7, 23 | wie im Abschnitt davor |
+| P1 | 094.08 Ausbauziele für das zweite Jahr und danach | 23, Lückenliste | Balance, danach Langzeitmotivation |
+| P1 | 007.03 Spielprofile von Sandbox bis Experte | 24 | noch ohne Bereich |
+| P2 | 065.25 Hofladen als Ausbau des Hofstands | 23, Lückenliste | Wirtschaft |
+| P2 | 043.05 Wasserleitungen im zusammenhängenden Versorgungsnetz | 19 | Wetter und Infrastruktur |
+| P2 | 034.06 Eigene Krone und Wuchsform je Obstart | Lückenliste | Vielfalt (Obstbäume), Grafik |
+| P2 | 102.03 Modelle und Animationen für Hof- und Weidetiere | Lückenliste | Grafik (ruht), nach 052.02 |
+| bereits geplant | 025.13 Zonen, 068.02 Strom, 063.02 Herkunft, 062.04 Mietfahrzeuge, 086.02 Wettbewerb, 094.07 Freischaltungen | 15, 19, 17, 14, 7, 23 | wie im Abschnitt davor |
 | P3 | Produktionsketten, Boden- und Wasserqualität (BP-040, BP-041, BP-044, BP-046), Seltenheit und Herkunft (BP-038, BP-063), regionale Entwicklung | 16, 17, 19, 23 | eigene Pakete nach P2 |
+
+**Lückenliste vom 17. Dezember abends.** Berat hat die offenen Lücken aus Sicht des Projekts ins Register aufnehmen lassen. Schon geplant waren die lebendige Wirtschaft (066.07, 066.08, 081.04, 086.02, 086.03), Kunden mit Budget und Gedächtnis (066.09, 083.05), weitere Tiere und Tierprodukte (052.01 bis 052.03, 054.01, 048.02), weitere Ressourcen (034.05, 035.03 bis 035.05, 046.07, 115.05), der Betrieb mit Zonen, Fahrzeugen und Betriebsregeln (025.13, 062.04, 062.05, 079.02), Strom (068.02) und Gewächshausklima (045.01). Neu sind Ausbauziele ab dem zweiten Jahr (094.08) mit Hofladen (065.25), Wasserleitungen im zusammenhängenden Versorgungsnetz (043.05), eigene Kronen der Obstbäume (034.06) und Modelle der Tiere (102.03). Die Spielprofile von Sandbox bis Experte (007.03) nennen jetzt alle Stufen und Einstellungen. Der wichtigste offene Nachweis bleibt eine persönliche Spielprobe unter Windows.
 
 Reihenfolge: P0 zuerst, weil Preisstrategien und die Preiswahl des Modells auf der einheitlichen Preisrechnung und den Integritätsproben aufbauen. Wetter wirkt in Preisen nur über Bestand und Ernte, nie als zweiter Knappheitsaufschlag. Gemeinsame Fachlogik hat genau einen Eigentümer: Preisrechnung, Haushalte, Verträge und Fachmarkt die Wirtschaft, Aufgabenwahl und Wege das Personal, Regeln und Ursachen das Gesamtsystem, Modellanbindung, Gedächtnis und Berechtigungen die lokale KI. Wetterwirkungen (Abschnitt 18) bleiben bei Wind und Atmosphäre, neue Kulturen bei Vielfalt, die Tageslänge bei PR 85. Die Kennungen 065.23 (Rückgabe, PR 46) und 038.17 (Saatposten verwerfen) sind schon vergeben. Vor der Landung `python3 -B native/Tools/registry.py` laufen lassen (braucht `dotnet`), damit die erzeugten Registerseiten nachziehen.
 
