@@ -73,6 +73,10 @@ EVIDENCE.update(Windkern='Ortswind und Windlast im Linux-Kern')
 LOG.update(Betriebkern='Betrieb-Linux',Betriebspiel='Betrieb-Linux')
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
 EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
+# Cross-system logic check: the complete core run with OK LOGIKPRÜFUNG has its own Linux log.
+LOG.update(Logikkern='Logik-Linux')
+PROBE_TYPES.update(Logikkern='Kern')
+EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):

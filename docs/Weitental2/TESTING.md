@@ -10,7 +10,7 @@ Der [Spielcode der Freigabe](https://github.com/themakina/Bloom-Prosper/commit/0
 
 ## Was kam nach 1.0.0.0 hinzu?
 
-**In Entwicklung auf main** · Der aktuelle Lauf im [Prüfstand](../Hofgarten/Pruefstand.json) gehört zum Spielcode nach der Freigabe. Dieser Spielcode verbindet Dauerregen, Staunässe und Drainage zur zweiten Wirkungskette und ist unter Linux mit vollständigem Kern- und Clientlauf und allen Hilfezielen geprüft: [Wirkungsketten Trockenheit und Dauerregen](#wirkungsketten-trockenheit-und-dauerregen-unter-linux). Der Freigabelauf bleibt im Archiv des Prüfstands, das Paket 1.0.0.0 und sein [Paketnachweis](Tests31/Windows-Archiv.txt) sind unverändert. Unter Windows wurde dieser Stand weder gebaut noch gestartet. Die nächste Versionsnummer folgt mit dem nächsten Windows-Lauf.
+**In Entwicklung auf main** · Der aktuelle Lauf im [Prüfstand](../Hofgarten/Pruefstand.json) gehört zum Spielcode nach der Freigabe. Dieser Spielcode verbindet Dauerregen, Staunässe und Drainage zur zweiten Wirkungskette ([Wirkungsketten Trockenheit und Dauerregen](#wirkungsketten-trockenheit-und-dauerregen-unter-linux)) und nimmt die [systemübergreifende Logikprüfung](#systemübergreifende-logikprüfung-unter-linux) in den Kernlauf auf. Beide sind unter Linux mit vollständigem Kern- und Clientlauf und allen Hilfezielen geprüft. Der Freigabelauf bleibt im Archiv des Prüfstands, das Paket 1.0.0.0 und sein [Paketnachweis](Tests31/Windows-Archiv.txt) sind unverändert. Unter Windows wurde dieser Stand weder gebaut noch gestartet. Die nächste Versionsnummer folgt mit dem nächsten Windows-Lauf.
 
 Die folgenden Abschnitte beschreiben die einzelnen Läufe mit ihrem jeweiligen Spielcode.
 
@@ -94,7 +94,7 @@ Die [zusätzliche Prüfung](Tests31/Gartenlicht-Linux.txt) gehört ebenfalls zum
 
 ## Wirkungsketten Trockenheit und Dauerregen unter Linux
 
-Die [zusätzliche Prüfung](Tests31/Wetterketten-Linux.txt) gehört zum aktuellen Linux-Spielcode im [Prüfstand](../Hofgarten/Pruefstand.json), dem ersten Lauf nach der Freigabe 1.0.0.0. Die zweite Zeile des Protokolls nennt den Commit. Die Regeln „Trockenperioden“ und „Dauerregen“ stehen in der Voreinstellung auf **Leicht** und wirken auf Brunnen, Beete, Ernte, Preise und Haushalte. Das Protokoll enthält deshalb den vollständigen Kernlauf mit 242 Erfolgsmeldungen, den vollständigen Clientlauf ohne Bildausgabe mit 151 und alle 142 Hilfeziele, frisch übersetzt auf main mit den gemeinsamen Schaltflächen. Das [frühere Protokoll](Tests31/Wirkungskette-Linux.txt) gehört zum Stand 2a56754 vor dem Dauerregen und bleibt als Beleg jenes Stands erhalten.
+Die [zusätzliche Prüfung](Tests31/Wetterketten-Linux.txt) gehört zum Linux-Spielcode 8c0f26e im [Prüfstand](../Hofgarten/Pruefstand.json), dem ersten Lauf nach der Freigabe 1.0.0.0. Die zweite Zeile des Protokolls nennt den Commit. Die Regeln „Trockenperioden“ und „Dauerregen“ stehen in der Voreinstellung auf **Leicht** und wirken auf Brunnen, Beete, Ernte, Preise und Haushalte. Das Protokoll enthält deshalb den vollständigen Kernlauf mit 242 Erfolgsmeldungen, den vollständigen Clientlauf ohne Bildausgabe mit 151 und alle 142 Hilfeziele, frisch übersetzt auf main mit den gemeinsamen Schaltflächen. Das [frühere Protokoll](Tests31/Wirkungskette-Linux.txt) gehört zum Stand 2a56754 vor dem Dauerregen und bleibt als Beleg jenes Stands erhalten.
 
 Für die Trockenheit erzwingt der Kern zwölf trockene Tage und anschließenden Regen und vergleicht jeden Tag mit einem Hof ohne Regel. Geprüft sind die Reihenfolge der zwölf Glieder, Grundwasser und Brunnenmenge, die zusätzliche Verdunstung bei flacher und tiefer Wurzel, die Wasserlieferung mit gleicher Vorschau und Buchung, Tagesgrenze und Restmenge, Stressnächte, Güte und Stückzahl an der Tomate, Knappheit, Preisaufschlag je Ware, Mehrbedarf, Gebote am Hofstand und an der Haustür, Stimmung und Vertrauen der vier Haushalte sowie das Tagesergebnis. Die Hofpost meldet sich genau an den Tagen 4, 7 und 12, auf dem Vergleichshof nie. Der Regelwechsel am selben Tag verliert und verschenkt nichts. Lesen der Kette, der Hilfe und des Talboten verändert den Spielstand nicht.
 
@@ -111,6 +111,35 @@ Der Godot-Client prüft für die Trockenheit ohne Bildausgabe das Fenster in ruh
 Für den Dauerregen gibt die Clientprobe vier Regentage vor, weil das echte Wetter in einer kurzen Probe keinen Dauerregen sichert. Sie prüft den Umschalter zwischen beiden Ketten, die Hofpost zu jeder Stufe, den Talboten, alle zwölf Glieder und die Drainage über die Schaltflächen: Vorschlag, Untergrenze, Prüfschritt, Abbruch ohne Buchung, ein veraltetes Angebot und zwei Buchungen für zusammen 16,00 €. Dazu kommen die Regelstufen im Fenster, die neunte Zeile der Spielregel-Seite, die drei Vorgaben für beide Regeln, die Sprünge zu Talbote, Ernte, Haushalten, Handel, Zeitvergleich und Pflanzenverlauf, der Hilfeweg, Speichern und Laden und der Eintrag der beendeten nassen Phase. Die Tomate auf Ton zählt drei Fäulnisnächte, die Möhre auf Ton mit Drainage zwei, auf Sand eine. 604 Bedienfelder liegen ohne Überlagerung im Fenster. Im vollständigen Clientlauf prüft die Regelprüfung der gemeinsamen Schaltflächen auch beide Kettenfenster samt Prüfschritt der Drainage: je Kette ein Reiter, Auswahlfelder für die Regelstufen und je Fenster nur eine Haupthandlung.
 
 Sichtproben mit OpenGL-Softwaredarstellung zeigten für die Trockenheit das Fenster in ruhiger Lage, in der Trockenperiode und nach dem Regen sowie den Talboten. Für den Dauerregen zeigten sie die Kette im Dauerregen, den Prüfschritt der Drainage, die Lage nach dem Abtrocknen, die Spielregel-Seite mit neun Zeilen und den Pflanzenverlauf. Sie sind nicht Teil des Protokolls und belegen keine Bildqualität. Die ältere Clientprobe „Regen auf dem Hof“ wartet auf den nächsten natürlichen Regen: Der erarbeitete Garten ist durch die höheren Preise der Trockenperiode zwei Tage früher bezahlt. Eine echte Maus, der Lauf unter Windows und die persönliche Probe, ob ein Spieler beide Ketten ohne Erklärung versteht, stehen aus. Wie oft Dauerregen im echten Wetter vorkommt, belegt allein die Mehrjahresprüfung im Kern.
+
+## Systemübergreifende Logikprüfung unter Linux
+
+Die [zusätzliche Prüfung](Tests31/Logik-Linux.txt) gehört zum aktuellen Linux-Spielcode im [Prüfstand](../Hofgarten/Pruefstand.json). Sie enthält den vollständigen Kernlauf mit der Zeile `OK LOGIKPRÜFUNG`, den vollständigen Clientlauf ohne Bildausgabe und alle Hilfeziele. Die [Logikprüfung](../../native/TalTests/LogicAudit.cs) ist keine zweite Simulation. Drei Zufallshöfe spielen je 500 Schritte über dieselben Befehle wie das Spiel: der erste mit 32 € wie beim Spielstart, der zweite mit Startkapital und Kreditregeln, der dritte zusätzlich mit strengem Naturprofil und starker Trockenregel. Jeder Schritt wird nur mit dem Spiel selbst verglichen:
+
+- Eine abgelehnte Handlung und jede Vorschau (Warenkorb, Kassenbeleg, Kreditplan, Verkaufsvergleich, Handgriffe) verändern den Spielstand nicht.
+- Jeder Tagesabschluss ergibt die Kasse aus Anfangsbestand, Einnahmen, Ausgaben und Kredit. Geld ohne Buchung bricht die Prüfung ab.
+- Jeder 25. Schritt speichert über die gewöhnlichen Speicherregeln, lädt und vergleicht. Jeder 100. spielt Original und geladene Kopie gleich lange weiter und vergleicht erneut.
+- Derselbe Hof läuft 600 Spielsekunden mit Bildschritten von 600 s, 1 s, 1/15 s und 1/60 s. Kasse, Tag, Vorräte, Saat und Warenposten müssen gleich sein.
+- Fester Fall: Das Ziel eines laufenden Personalauftrags, ein Apfelbaum beim Wurzelgießen, wird abgebaut. Der Auftrag verschwindet, das Wasser bleibt in der Gießkanne, der Lohn bleibt einmal gebucht, der Spielstand lädt.
+
+Für längere Läufe zeigt `Tal.Tests.dll --logik <Höfe> <Schritte> <Startwert>` alle Befunde und je Handlungsart, wie oft sie ausgeführt oder abgelehnt wurde. `--logik-bildrate <Startwert> <Sekunden>` vergleicht nur die Bildschritte. Langläufe mit zusammen rund 250.000 Schritten fanden keinen Befund der Klassen P0 bis P2. Offen bleiben ein Hinweis der Klasse P3, nach dem Ruhezeiten der Dorfbewohner, einzelne Ehrungszeitpunkte und Cent-Anteile der Betriebsrechnung von der Bildrate abhängen (BP-024.06), und die doppelte Anrechnung von Salz, Schatten und Enge im Naturprofil „Aktiv“ (BP-040.02). Personalaufträge, Hallenweg, Kreuzung, Kühlzelle, Einkochen, Dorfschau und Wasserlieferung erreicht das Zufallsspiel selten. Für sie gelten ihre gezielten Proben.
+
+Die zwölf Prüfszenarien des Audits und ihre Belege im vollständigen Kernlauf:
+
+1. Erster Einkauf bis Verkauf: `OK ERSTER VERKAUF`, `OK KOSTENRECHNUNG ERSTER VERKAUF`, `OK HOFAUFBAU`.
+2. Trockenperiode mit Folgen: `OK WIRKUNGSKETTE`, `OK WIRKUNGSKETTE JAHRE`.
+3. Eigene Züchtung: `OK ZÜCHTUNG Kreuzung`, `OK ZÜCHTUNG Zuchtbuch`, `OK ZÜCHTUNG Generationen`.
+4. Personalwechsel während Ernte und Transport: `OK PERSONAL Ernte` mit Schichtende unter Ladung und Neuladen, `OK PERSONAL Schichtwechsel`, `OK PERSONAL Übergabe`.
+5. Spieler und Dorfbewohner um den letzten Artikel: `OK DORFEINKAUF` mit letztem Posten.
+6. Gemeinsame Gießkanne, Wasser und Vorrat: `OK PERSONAL Erste Schicht`, `OK PERSONAL Schichtwechsel`, `OK Wasserbilanz`.
+7. Hof in Schwierigkeiten mit Kredit: `OK Hofkasse` mit Stundung, Verlängerung und manipulierten Buchungen, `OK KOSTENRECHNUNG KREISLAUF`, Logikprüfung mit Kreditregeln.
+8. Lieferausfall in einer Hitzeperiode: `OK LIEFERKETTE` prüft Engpässe im Sommer. Die Verbindung mit einer Trockenperiode ist **offen**.
+9. Sprachmodell fällt mitten in einer Entscheidung aus: `OK MODELLDIENST` mit Zeitlimit und fehlerhafter Antwort, `OK TAGESNACHFRAGE` mit Rückfall.
+10. Großer Hof speichern und laden: Logikprüfung mit Speicherständen alle 25 Schritte, dazu die Messläufe `--habitat-years` und `--save-bench`. Ein großer Hof mit vielen Angestellten und Anlagen ist **offen**.
+11. Ein ganzes Spieljahr: `OK WIRKUNGSKETTE JAHRE`, `OK DAUERREGEN JAHRE`.
+12. Ganzer Lauf mit abgeschalteter und mit aktiver KI im Vergleich: **offen**.
+
+Spielspaß, Balancing und Verständlichkeit belegt diese Prüfung nicht. Dafür braucht es die persönlichen Proben, die in den Abschnitten der einzelnen Bereiche stehen.
 
 ## Handgriffe am Objekt, Personenkarte und Pause unter Linux
 

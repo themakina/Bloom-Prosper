@@ -154,6 +154,7 @@
 065 062|Kerntest|native/TalTests|ProvisionTests SalesPathsTests
 060 061|Kerntest|native/TalTests|HaulTests RouteTrials
 110|Kerntest|native/TalTests|IntegrityTests SaveTrial StoreTests
+121 110 025 065|Kerntest|native/TalTests|LogicAudit
 015|Kerntest|native/TalTests|LinearBuildTests
 068 064|Kerntest|native/TalTests|LogisticsTests
 063|Kerntest|native/TalTests|LotChecks
