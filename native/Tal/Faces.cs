@@ -668,6 +668,17 @@ public partial class Hud
         return wraps[key]=parts;
     }
     int BriefSize(int size)=>Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f));
+    // Prüfhilfe: Passt jede Angabe bei größter Schrift in höchstens zwei Zeilen?
+    // Liefert die erste Angabe, die nicht passt, sonst null.
+    internal string? BriefOverflow(in ActionBrief b,float w=496,int size=15){
+        int real=size+3;float room=w-BriefHead;
+        string? Over(string? value){
+            if(value==null)return null;
+            var (first,rest)=Wrapped(value,room,real);
+            return Body.GetStringSize(first,fontSize:real).X>room||rest!=null&&Body.GetStringSize(rest,fontSize:real).X>room?value:null;
+        }
+        return Over(b.For)??Over(b.Cost)??Over(b.Effect)??Over(b.Needs)??Over(b.Block)??Over(b.Way);
+    }
     int BriefRows(in ActionBrief b,float w,int size){
         int real=BriefSize(size),rows=0;
         void Count(string? value){if(value!=null)rows+=Wrapped(value,w-BriefHead,real).rest==null?1:2;}

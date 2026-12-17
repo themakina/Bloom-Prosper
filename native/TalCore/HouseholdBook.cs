@@ -113,7 +113,8 @@ public sealed partial class Valley
     public string ExplainDoor(int id){
         if(id is <2 or >5)return "";
         var a=S.People[id];
-        var liked=DemandGoods().Where(k=>Favorite(id,k)).Select(k=>Content.Goods[k].Name).Order(StringComparer.Ordinal).ToList();
+        var today=DemandGoods().ToList();
+        var liked=today.Where(k=>Favorite(id,k)).Select(k=>Content.Goods[k].Name).Order(StringComparer.Ordinal).ToList();
         string Words(IReadOnlyList<string> x)=>x.Count<=1?string.Concat(x):string.Join(", ",x.Take(x.Count-1))+" und "+x[^1];
         string likes=liked.Count==0?"Unter den Waren von heute hat "+a.Name+" keine Lieblingsware und zahlt an der Haustür 4 % mehr.":
             $"An der Haustür zahlt {a.Name} auf {Words(liked.Count>3?[..liked.Take(3),"weitere"]:liked)} 18 % mehr, auf andere Waren 4 %.";
@@ -121,7 +122,15 @@ public sealed partial class Valley
         int trust=TrustBonus(id),loyal=Loyalty(id);
         if(trust!=0)extra.Add($"Vertrauen {trust:+0;-0} %");
         if(loyal>0)extra.Add($"{Patron.Names[Math.Min(Patron.Names.Length-1,loyal/Patron.Step)]} +{loyal} %");
-        return extra.Count==0?likes:$"{likes} Dazu kommen {Words(extra)}.";
+        // Schausiegel und Schwerpunkt gelten je Ware für alle Haushalte gleich, daher ein kurzer Satz mit dem höchsten Zuschlag.
+        bool seal=today.Any(k=>Seal(k)>0),focus=today.Any(k=>Focus(k)>0);
+        int most=today.Count==0?0:today.Max(k=>Seal(k)+Focus(k));
+        string marks=(seal,focus) switch{
+            (true,true)=>$" Schausiegel und Schwerpunkt geben je Ware bis zu {most} % dazu.",
+            (true,false)=>$" Schausiegel geben je Ware bis zu {most} % dazu.",
+            (false,true)=>$" Dein Schwerpunkt gibt auf seine Waren {FocusBook.Bonus} % dazu.",
+            _=>""};
+        return (extra.Count==0?likes:$"{likes} Dazu kommen {Words(extra)}.")+marks;
     }
     IEnumerable<string> DemandGoods()=>Content.Goods.Where(g=>Produce(g.Key)&&(Content.Crop(g.Key)&&g.Value.Season.Contains(F.Season)||
         S.Lots.Any(l=>l.K==g.Key&&l.N>0))).Select(g=>g.Key);
@@ -129,10 +138,14 @@ public sealed partial class Valley
     // Wie die Dorfrunde: Haushalte mit dem höchsten Aufschlag zuerst, je Haushalt bis zu seinem
     // Bedarf und nur so viel, wie sein Etat zum fallenden Grenzpreis trägt. Ware ist hier
     // unbegrenzt gedacht, die Tour selbst teilt höchstens Ladung und Vorrat zu und rechnet die
-    // Preise in der Reihenfolge ihrer Wege neu.
+    // Preise in der Reihenfolge ihrer Wege neu. Lagert die Ware auf dem Hof, rechnet die Vorhersage
+    // mit der Charge, die die Dorfrunde zuerst nähme (kürzeste Haltbarkeit, dann höchster Preis),
+    // also mit ihrer Güte und dem Geschmack einer eigenen Linie (BP-038.09). Sonst steht eine
+    // frische Charge der Güte q ohne Linie für die Ware der Jahreszeit.
     public IReadOnlyList<DoorShare> DoorShares(string k,int q=1){
         if(!Produce(k)||q is <0 or >2)return [];
-        var lot=new Lot(0,k,q,1,F.Day,F.Day);
+        var lot=S.Lots.Where(l=>l.K==k&&Uncommitted(l)>0&&!IngredientHeld(l.K,l.Q)).OrderBy(l=>l.Until)
+            .ThenByDescending(l=>Game.Price(l.K,l.Q)).ThenBy(l=>l.Id).FirstOrDefault()??new Lot(0,k,q,1,F.Day,F.Day);
         var shares=new List<DoorShare>();
         int offset=0;
         foreach(var a in Buyers.OrderByDescending(x=>DoorPremium(x.Id,k)).ThenByDescending(x=>Demand(x.Id)).ThenBy(x=>x.Id)){
