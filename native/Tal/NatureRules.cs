@@ -5,6 +5,10 @@ namespace Tal;
 
 public partial class Hud
 {
+    string plantFigures="";
+    // The figures line of the plant page as drawn last, and whether it fits at the smallest size without being cut.
+    internal string PlantFigures=>plantFigures;
+    internal bool PlantFiguresFit=>Body.GetStringSize(plantFigures,fontSize:13).X<=790;
     void HealthPage(Site? place,Tile? t)
     {
         if(t==null||t.Crop==""||place==null){
@@ -39,9 +43,13 @@ public partial class Hud
             }
         }
         int thirst=r?.Thirst??0,rot=r?.Rot??0;
-        T($"Vitalität {r?.Vigor??100}   ·   Stress {r?.Stress??0}   ·   Dauerschaden {r?.Scar??0}   ·   Saatgüte {Valley.Content.Quality[r?.SeedGrade??1]}"+
-            (thirst>0?$"   ·   Trockenstress {thirst} {(thirst==1?"Tag":"Tage")}":"")+
-            (rot>0?$"   ·   Fäulnis {rot} {(rot==1?"Nacht":"Nächte")}":""),670,497,790,17,Ink);
+        string Figures(bool counted)=>$"Vitalität {r?.Vigor??100}   ·   Stress {r?.Stress??0}   ·   Dauerschaden {r?.Scar??0}   ·   Saatgüte {Valley.Content.Quality[r?.SeedGrade??1]}"+
+            (thirst>0?$"   ·   Trockenstress {thirst} {(thirst==1?"Tag":"Tage")}"+(counted?V.CountedNote(t!,thirst):""):"")+
+            (rot>0?$"   ·   Fäulnis {rot} {(rot==1?"Nacht":"Nächte")}"+(counted?V.CountedNote(t!,rot):""):"");
+        // Own lines count stress days and rot nights by their hardiness. The count stands beside them while the line fits uncut.
+        plantFigures=Figures(true);
+        if(!PlantFiguresFit)plantFigures=Figures(false);
+        T(plantFigures,670,497,790,17,Ink);
         T("Jetzt   ·   "+DamageNames(a.Causes),670,532,786,17,a.Causes==0?Green:Rust);
         T("Dauerhafte Spuren   ·   "+DamageNames(r?.Scars??0),670,563,786,17,Fade);
         Hint(Diagnosis(a.Causes,r),670,603,761,Ink,18,23);

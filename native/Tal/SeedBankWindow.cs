@@ -13,7 +13,8 @@ public partial class Hud
     static readonly string[] bankTabs=["Merkmale","Stammbaum","Zuchthistorie","Kreuzen"];
     static readonly Color bankRow=new("edf2ec");
     const int BankRows=9,LogRows=8,CrossRows=4;
-    string bankCrop="pea",bankName="";
+    string bankCrop="pea",bankName="",bankNote="";
+    bool bankLogFits=true;
     int bankLine,bankTab,bankPage,bankFilter,bankOrder,bankLogPage,bankScope,bankMother,bankFather,bankMotherPage,bankFatherPage,bankDraft=-1;
 
     internal void ResetSeedBank(){
@@ -35,6 +36,11 @@ public partial class Hud
         bankPage=Math.Max(0,BankList().FindIndex(l=>!l.Trade&&l.Id==bankLine))/BankRows;
     }
     internal (string Crop,int Line,int Tab,int Mother,int Father) SeedBankView=>(bankCrop,bankLine,bankTab,bankMother,bankFather);
+    // The weather stress line of the care block as drawn, and whether it fits its place without being cut.
+    internal string SeedBankNote=>bankNote;
+    internal bool SeedBankNoteFits=>Body.GetStringSize(bankNote,fontSize:13).X<=378;
+    // True while every note of the breeding history drawn last stands in its row without being cut.
+    internal bool SeedBankLogFits=>bankLogFits;
     // The reason shown at a locked control, for checks of the visible blocking reasons.
     internal string BlockReason(string control)=>hints.LastOrDefault(h=>h.label==control&&!h.allowed).tip??"";
     void SelectLine(int id){bankLine=id;bankLogPage=0;bankDraft=-1;}
@@ -125,6 +131,7 @@ public partial class Hud
     }
 
     void TraitsTab(Strain line,int free){
+        bankNote="";
         T("ERBANLAGEN   ·   WERDEN VERERBT",645,402,330,15,Green);
         T("Seltenheit   ·   "+Valley.RarityName(line.Rarity)+"   ·   "+Valley.RarityNote(line),985,402,436,14,line.Rarity>=2?Rust:Fade,false,false,true);
         int row=0;
@@ -170,7 +177,14 @@ public partial class Hud
                 T($"Beet {id}   ·   {Spacing(t.Density)}   ·   Feuchte {V.Game.Moisture(t)} %   ·   "+(t.Weed?"Unkraut   ·   ":"")+
                     (t.Exposure>0?$"Stress {t.Exposure}/2   ·   ":"")+"Güte "+Valley.Content.Quality[V.Game.Grade(t)],1051,y+11,368,14,Ink);
             }
-            T((beds.Count>2?$"und {beds.Count-2} weitere Beete. ":"")+"Pflege, Abstand und Standort ändern die Erbanlagen nicht.",1049,724,378,13,Fade);
+            // In a dry or wet spell the line shows here how its hardiness counts the nights of its hardest hit bed.
+            var hit=beds.Select(t=>(Bed:t,Dry:V.History(t)?.Thirst??0,Wet:V.History(t)?.Rot??0))
+                .OrderByDescending(x=>Math.Max(x.Dry,x.Wet)).ThenBy(x=>x.Bed.Id).First();
+            bool wet=hit.Wet>hit.Dry;
+            int nights=wet?hit.Wet:hit.Dry,counted=V.StressNights(hit.Bed,nights);
+            if(nights>0)bankNote=$"Beet {hit.Bed.Id}: {(wet?V.RotNote(hit.Bed):V.DryStressNote(hit.Bed))}.";
+            if(bankNote!="")T(bankNote,1049,724,378,13,counted<nights?Green:counted>nights?Rust:Ink);
+            else T((beds.Count>2?$"und {beds.Count-2} weitere Beete. ":"")+"Pflege, Abstand und Standort ändern die Erbanlagen nicht.",1049,724,378,13,Fade);
         }
 
         var naming=V.CanName(line);
@@ -256,15 +270,17 @@ public partial class Hud
                 $"Das Zuchtbuch behält die letzten {SeedBank.History} Einträge des ganzen Hofs. Ältere Notizen dieser Linie sind herausgefallen. Herkunft, Stammbaum und Erbanlagen bleiben erhalten.",795,590,480,Fade,17,24);
         }
         int row=0;
+        bankLogFits=true;
         foreach(var note in notes.Skip(bankLogPage*LogRows).Take(LogRows)){
             int y=462+row++*34;
+            bankLogFits&=Body.GetStringSize(note.Text,fontSize:13).X<=458;
             var rect=new Rect2(639,y,788,30);
             var target=V.Line(note.Line) is {Founder:false} known&&known.Id!=bankLine?known:null;
             if(target!=null)RowCard(rect,"Zuchtnotiz "+note.Line,()=>{bankCrop=target.Crop;SelectLine(target.Id);},radius:7);
             else Box(639,y,788,30,bankRow,7);
             T($"Tag {note.Day}",653,y+15,74,15,Green);
-            T((note.Crop==""?"":Valley.Content.Goods[note.Crop].Name+" ")+note.Name,735,y+15,235,15,Ink,false,true);
-            T(note.Text,980,y+15,438,14,Ink);
+            T((note.Crop==""?"":Valley.Content.Goods[note.Crop].Name+" ")+note.Name,735,y+15,215,15,Ink,false,true);
+            T(note.Text,960,y+15,458,14,Ink);
         }
         PageButton(645,741,150,42,"Neuere",()=>bankLogPage--,blocked:bankLogPage>0?null:"Das sind die neuesten Einträge.",size:16,control:"Zuchtnotizen neuer");
         PageButton(805,741,150,42,"Ältere",()=>bankLogPage++,blocked:bankLogPage+1<pages?null:"Es gibt keine älteren Einträge.",size:16,control:"Zuchtnotizen älter");

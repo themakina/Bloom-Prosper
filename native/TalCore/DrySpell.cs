@@ -141,7 +141,7 @@ public sealed partial class Valley
     public int DryEvaporation(Tile t)=>S.Dry is {Rule:>0,Stage:>0} d&&t.Crop!=""&&!t.Ready&&Outdoors(t)?
         d.ExtraEvaporation(Atlas.Profiles.TryGetValue(t.Crop,out var plant)?plant.Root:1):0;
     bool DryStress(Tile t)=>S.Dry is {Rule:>0,Stage:>0}&&!t.Ready&&Outdoors(t);
-    public (int Missing,int Grade) DryToll(Tile t)=>History(t) is {Thirst:>0} r&&S.Dry is {Rule:>0} d?d.Toll(r.Thirst):(0,0);
+    public (int Missing,int Grade) DryToll(Tile t)=>History(t) is {Thirst:>0} r&&S.Dry is {Rule:>0} d?d.Toll(StressNights(t,r.Thirst)):(0,0);
     // Tatsächlich fehlende Stück: Das letzte Stück einer Ernte bleibt immer erhalten.
     public int DryLoss(Tile t)=>TollLoss(t,0,DryToll(t).Missing);
 
@@ -363,14 +363,16 @@ public sealed partial class Valley
         links.Add(new("grade","Geringere Erntequalität",
             worse==0?"Keine Güte betroffen":worse==1?"1 Beet eine Güteklasse niedriger":$"{worse} Beete eine Güteklasse niedriger",
             worse==0?0:worse*2<Math.Max(1,beds.Count)?2:3,
-            on?$"Ab {(rule==1?3:rule==2?2:1)} Tagen Trockenstress verliert die Ernte dieser Runde eine Güteklasse. Ware geringerer Güte bringt 20 % weniger als Standardware.":off,
+            on?$"Ab {(rule==1?3:rule==2?2:1)} Tagen Trockenstress verliert die Ernte dieser Runde eine Güteklasse. Ware geringerer Güte bringt 20 % weniger als Standardware."+
+                (LinesDiffer?" Robuste eigene Linien vertragen ein bis zwei Tage mehr, die empfindlichsten einen weniger.":""):off,
             "Im Pflanzenverlauf siehst du die Stresstage jeder Kultur. Die nächste Runde beginnt wieder ohne Stresstage.",
             "nature",worse==1?"1 Beet":$"{worse} Beete"));
 
         links.Add(new("yield","Geringere Erntemenge",
             (paused==0?"Kein Wachstumstag verloren":paused==1?"1 Wachstumstag verloren":$"{paused} Wachstumstage verloren")+(fewer>0?$" · {fewer} Stück weniger erwartet":"")+(d is {Lost:>0}?$" · bisher {d.Lost} Stück eingebüßt":""),
             !on?0:fewer>0?3:paused>0?2:0,
-            on?$"Ein Beet unter seinem Wasserbedarf wächst in dieser Nacht nicht. Jede Stressnacht verschiebt die Ernte um einen Tag. Kulturen mit mehreren Stück je Ernte verlieren ab {(rule==1?5:rule==2?3:2)} Stresstagen zusätzlich einzelne Stück. Ein Stück bleibt immer erhalten.":off,
+            on?$"Ein Beet unter seinem Wasserbedarf wächst in dieser Nacht nicht. Jede Stressnacht verschiebt die Ernte um einen Tag. Kulturen mit mehreren Stück je Ernte verlieren ab {(rule==1?5:rule==2?3:2)} Stresstagen zusätzlich einzelne Stück. Ein Stück bleibt immer erhalten."+
+                (LinesDiffer?" Bei eigenen Linien verschiebt die Widerstandskraft auch diese Schwelle.":""):off,
             "Reicht das Wasser nicht für alle, versorge wenige Beete vollständig statt alle nur halb.",
             "nature",fewer>0?$"−{fewer} Stück":paused==1?"1 Tag":$"{paused} Tage"));
 
