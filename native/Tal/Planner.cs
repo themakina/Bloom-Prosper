@@ -91,7 +91,7 @@ public partial class Hud
                 bool pick=land&&App.PlotKey==p.Key&&p.Owner==-1;
                 Boundary(x-12,z-12,24,24,color,land?(pick?.28f:.115f):0,pick?4:1.75f,edges:p.Owner==0?FieldEdges(p.Key):15);
                 if((land||View.Distance>=MapZoom)&&(p.Owner!=0||p.Key==default))
-                    Mark(new(x,.1f,z),p.Owner==0?"Mein Hof":p.Owner==1?S.Village:PriceTag(p.Price),Pine,color,126);
+                    Mark(new(x,.1f,z),p.Owner==0?"Mein Hof":p.Owner==1?S.Village:PriceTag(V.LandPrice(p)),Pine,color,126);
             }
         }
     }
@@ -421,7 +421,7 @@ public partial class Hud
         Hint("Klicke auf eine grün markierte Fläche neben deinem Hof. Jeder Kauf erweitert ihn um 576 m² (24 × 24 m).",Left,320,Span,Fade,18,25);
         DrawLine(new(Left,401),new(Left+Span,401),Line,1.5f);
         if(p==null){
-            T($"Angrenzende Flächen ab {Euro.Show(offers.Min(q=>q.Price))}",Left,439,Span,20,Green,false,true);
+            T($"Angrenzende Flächen ab {Euro.Show(offers.Min(V.LandPrice))}",Left,439,Span,20,Green,false,true);
             T($"Hoffläche danach   ·   {AreaText(area+ParcelArea)}",Left,478,Span,19,Ink);
             return;
         }
@@ -430,11 +430,15 @@ public partial class Hud
             T("Diese Fläche steht nicht zum Verkauf.",Left,479,Span,17,Fade);
             return;
         }
-        bool adjacent=V.Adjacent(p),funded=F.Money>=p.Price;
+        decimal price=V.LandPrice(p);
+        bool adjacent=V.Adjacent(p),funded=F.Money>=price;
         T(adjacent?$"Hoffläche danach   ·   {AreaText(area+ParcelArea)}":"Keine gemeinsame Grundstückskante",Left,435,Span,20,adjacent?Green:Rust,false,true);
-        Button(Left,463,Span,52,$"Grundstück kaufen   ·   {Euro.Show(p.Price)}",()=>App.Act(V.BuyLand(p.Key),true),
+        Button(Left,463,Span,52,$"Grundstück kaufen   ·   {Euro.Show(price)}",()=>App.Act(V.BuyLand(p.Key),true),
             blocked:(adjacent&&funded)?null:!adjacent?"Wähle ein angrenzendes Grundstück.":"Das Guthaben reicht für dieses Grundstück nicht aus.",primary:true);
-        T(!adjacent?"Kaufe zuerst eine angrenzende Fläche.":funded?$"Restguthaben    {Euro.Show(F.Money-p.Price)}":$"Für den Kauf fehlen {Euro.Show(p.Price-F.Money)}.",Left,549,Span,17,adjacent&&funded?Green:Rust,true);
+        T(!adjacent?"Kaufe zuerst eine angrenzende Fläche.":funded?$"Restguthaben    {Euro.Show(F.Money-price)}":$"Für den Kauf fehlen {Euro.Show(price-F.Money)}.",Left,549,Span,17,adjacent&&funded?Green:Rust,true);
+        // The player sees why the price is above the parcel's own price (BP-010).
+        if(price!=p.Price)
+            T($"Grundpreis {Euro.Show(p.Price)}   ·   +{Valley.LandStep*100*(S.Land.Count(q=>q.Owner==0)-1):0} % für bereits zugekaufte Flächen",Left,583,Span,17,Fade,true);
     }
     void Info(){
         var b=App.Target;if(b==null)return;

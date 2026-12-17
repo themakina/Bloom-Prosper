@@ -6,15 +6,15 @@
 
 Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Preisgrenzen, Abbruch, Schichtlohn und Wiederaufnahme. Der Schichtwechsel mit Ladung ist seit der [Linux-Probe des Personals](docs/Weitental2/Tests31/Personal-Linux.txt) im Kern belegt. Offen sind die persönliche Bedienung des Trockenmenüs, ein Hoftag mit Personal unter Windows und der Vergleich eines eigenen Saatpostens unter gleichzeitigem Nährstoff- und Wassermangel. Die neuen lokalen Fachaufträge sind unter Linux mit drei echten Modellen gemessen, unter Windows und mit Grafikkarte noch nicht.
 
+## Balance-Messung
+
+- Die Messung `--balance` (native/TalTests/BalanceTrials.cs) spielt nur einen einfachen Hof mit höchstens acht Beeten und Marktverkauf. Hitze, Gewitterguss und Hagel werden nicht ausgewertet, Schuppen, Kühlung, Land, Personal, Dorfrunde und Verträge fehlen. Sie gehört noch zu keinem Prüflauf im Prüfstand: Der nächste Nachweislauf nach `main` nimmt sie mit. Stufe 2 ändert nur den Preis jeder weiteren Zukauffläche. Ob 50 % je Zukauf mit genutzten Flächen und mehr Beeten noch genügt, ist nicht gemessen; unter Windows und im Bild ist der Grund unter dem Kaufknopf nicht angesehen.
+
 ## Längere Spieltage
 
 - **BP-004.** `Valley.ClockRate` steht auf 1 statt 2: eine Spielminute je Sekunde, ein wacher Tag dauert bei 1× 17 Minuten. Spieler und Personal schaffen damit doppelt so viel Arbeit je Spieltag, Löhne je Schicht und Wachstum je Tag bleiben gleich. Die Wirtschaft ist dafür noch nicht neu abgestimmt.
 - Proben mit festen Sekunden rechnen jetzt in Spielminuten (`ClockTests`, `MorningTests`, `RuleTests`, `VillageTests`, `InteractionChecks`, `VillageChecks`, `RulesChecks`). `WorkforceTests.TwoWeeks` trocknet Beete nur noch an trockenen Tagen: Ein Regentag sättigt offene Beete nach dem Laden wieder (`RainOnSoil`), der künstliche Zustand ließ den geladenen Lauf abweichen. `HallTests.VillageDays` wartet am Abschlusstag nach einer Morgenrunde auf den Haushalt des Nachmittags: Vorher lief die Morgenrunde bis in die Einkaufszeit um 16:00 Uhr hinein, mit längeren Tagen endet sie davor.
 - Die [Linux-Probe der längeren Spieltage](docs/Weitental2/Tests31/Tageslaenge-Linux.txt) deckt Uhr, wachen Tag, Ausruhen und den ersten Verkauf bei 1×, 2× und 4× ab (BP-004.01). Beabsichtigte Abweichungen: Der Heimweg zum Ausruhen geht in echter Zeit doppelt so schnell, weil die Uhr dort wie bisher 8 Spielminuten je Sekunde läuft. Ein Haushalt hinter dem Spieler an der Kasse wartet weiter 30 Sekunden bei 1×, das ist jetzt eine halbe Spielstunde. Eine Pause auf der Terrasse dauert weiter 30 Spielminuten und damit doppelt so lange in echter Zeit. Offen: Löhne je Schicht, Tagesziele und Erträge je Tag für die doppelte Arbeit je Spieltag abstimmen (Balance), eine Wahl der Tageslänge im Spiel, Windows und persönliche Abnahme.
-
-## Ressourcenregister
-
-- **BP-115.05.** Die [Linux-Probe des Ressourcenregisters](docs/Weitental2/Tests31/Ressourcenregister-Linux.txt) prüft Zustände, Quote, Herkunft, Absatz und Dubletten im Kern. „Vollständig integriert“ verlangt bisher den Stand „Getestet“ aus dem Katalog, den nur 15 Karten mit eigenem Beleg tragen. Bedienweg und Speichern werden je Karte noch nicht einzeln geprüft. Quote und Lücken je Karte gibt es nur im Kern, weder als erzeugte Tabelle noch im Spiel. Blütenfrost und Spätfrostwarnung wirken im Spiel, ihre Karten stehen aber auf „Katalogisiert“. Drei Gattungen tragen mehrere Namen ohne eigene Art (Azalee/Rhododendron, Chili/Paprika, Quendel/Thymian).
 
 ## Weitere Obstbäume
 
