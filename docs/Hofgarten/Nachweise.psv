@@ -338,6 +338,9 @@ weltmarke31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK WELTMARKE ·|World
 personen31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK PERSONEN ·|AuditPerson
 pause31|Tal/SeatMotion.cs|Tal/WorldChecks.cs|Griffspiel|OK PAUSE ·|WorldChecks
 objektfenster31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK OBJEKTFENSTER ·|WorldChecks
+angestellte31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK ANGESTELLTE ·|WorldChecks
+geplant31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK GEPLANTE ARBEITEN ·|WorldChecks
+inspektor31|Tal/WorldMenu.cs|Tal/WorldChecks.cs|Griffspiel|OK INSPEKTOR ·|WorldChecks
 nachfrage31|TalCore/DemandPulse.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK TAGESNACHFRAGE ·|Economy
 nachbarn31|TalCore/NeighbourFarms.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK NACHBARBETRIEBE ·|World
 tour31|TalCore/DispatchPlanner.cs|TalTests/WorldDecisionTests.cs|Verbundkern|OK VERKAUFSTOUR ·|Logistics
@@ -426,3 +429,10 @@ kaufdialog31|Tal/StoreWindow.cs|Tal/FaceChecks.cs|Schalterspiel|OK KAUFDIALOG ·
 format31|Tal/Faces.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN FORMAT ·|FaceChecks
 regeln31|Tal/FaceChecks.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN REGELN ·|FaceSummary
 logik31|TalTests/LogicAudit.cs|TalTests/LogicAudit.cs|Logikkern|OK LOGIKPRÜFUNG ·|Check
+startprofil|TalTests/Start-Modell.ps1|TalTests/Startprofil-Test.ps1|Startskript|OK STARTPROFIL ·|
+antwortklein31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Antwortkern|OK ECHTMODELL MATRIX · gemma-4-e2b-it ·|Matrix
+antwort31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Antwortkern|OK ECHTMODELL MATRIX · gemma-4-12b-it ·|Matrix
+protokoll31|TalCore/DecisionMemory.cs|TalTests/WorldDecisionTests.cs|Protokollkern|OK ENTSCHEIDUNGSPROTOKOLL ·|Trail
+protokollspiel31|Tal/ValleyPulse.cs|Tal/MindDeskChecks.cs|Protokollspiel|OK KI-MODULE 3D ·|MindDeskChecks
+kleinspiel31|Tal/DeviceWindow.cs|Tal/MindLiveChecks.cs|Kleinspiel|OK ECHTMODELL 3D · gemma-4-e2b-it ·|MindLiveChecks
+kleintage31|TalCore/DecisionMemory.cs|TalTests/RealModelTests.cs|Kleinkern|OK ECHTMODELL TAGESLAUF · gemma-4-e2b-it ·|Days

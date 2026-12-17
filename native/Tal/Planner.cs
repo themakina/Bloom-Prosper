@@ -53,6 +53,7 @@ public partial class Hud
         FarmMarkers();
         IrrigationMarkers();
         PlacementMarkers();
+        PlanMarks();
         PersonMarkers();
     }
 
@@ -489,7 +490,7 @@ public partial class Hud
             bool dry=S.Water.Need(tile)>0;
             if(t=="sow")Button(Left,412,166,48,"Saatgut wählen",()=>App.SwitchTool("sow"),true);
             else{
-                if(extra)Button(Left,412,100,48,Valley.Label(t),()=>App.Act(V.Order(t,b.At)),!dry,size:16);
+                if(extra)Deed(b,t,Left,412,100,48,!dry,16);
                 Button(Left+(extra?107:0),412,extra?127:166,48,dry?"Rat & Gießen":"Pflanzenrat",
                     ()=>OpenCounsel(b),!extra||dry,size:16,control:"Pflanzenrat");
             }
@@ -502,10 +503,8 @@ public partial class Hud
             T(HarvestWindow(variety)+"   ·   "+(variety?.Keep??12)+" Tage lagerfähig",Left,377,Span,16,Fade);
             Button(Left,517,166,39,"Sorten im Hofatlas",()=>OpenCatalog(b.Cultivar??"sort.discovery"),size:16);
             Button(Left+175,517,172,39,"Krone & Standort",()=>OpenNature(b),size:16);
-            Button(Left,404,166,45,"Gießen",()=>App.Act(V.Order("roots",b.At)),
-                blocked:(t.Moisture<4&&F.Weather!="rain")?null:"Regen oder die vorhandene Feuchtigkeit reichen aus.");
-            Button(Left+175,404,172,45,"Pflücken",()=>App.Act(V.Order("pick",b.At)),
-                blocked:(t.Fruit>0)?null:"Am Baum sind noch keine Früchte zur Ernte bereit.",primary:true);
+            Deed(b,"roots",Left,404,166,45);
+            Deed(b,"pick",Left+175,404,172,45,true,control:"Pflücken");
             if(t.Fruit>0)T($"Bis Tag {t.RipeDay+6} pflücken. Frost beendet die Ernte.",Left,493,Span,16,Rust);
         }else if(b.Kind=="coop"){
             var flock=S.Flocks.Single(x=>x.Id==b.Id);
@@ -522,7 +521,7 @@ public partial class Hud
         }else if(b.Kind=="well"){
             T($"Brunnen   ·   {Measures.Number(S.Water.Well,Unit.Litre)} / {S.Water.WellCapacity} l",Left,320,Span,22,Ink);
             T($"Gießkanne   ·   {Measures.Number(S.Water.Can,Unit.Litre)} / {S.Water.LitresPerCan} l",Left,362,Span,22,Ink);
-            Button(Left,394,Span,44,"Wasser holen",()=>App.Act(V.Order("fill",b.At)),true);
+            Deed(b,"fill",Left,394,Span,44,true);
             Button(Left,445,Span,44,"Wasserbuch · Mischen & Prüfen",()=>OpenWater(),size:17,control:"Wasserbuch");
             Button(Left,496,Span,44,"Wasserlieferung",OpenWellSupply,size:17,
                 advice:"Prüfe den Morgenvorrat, die Trockenperiode und die heute lieferbare Wassermenge.");
@@ -532,8 +531,8 @@ public partial class Hud
             Button(Left,345,Span,45,"Programm und Wartung",()=>App.Open("station"),true);
             T(w.Auto?$"Automatik unter {w.Limit} %   ·   {w.Settings().Quota} l pro Tag":"Automatik ist aus",Left,411,Span,16,Fade);
             T($"{Measures.Show(w.Pumped,Unit.Litre)} verteilt   ·   Regenfang "+(V.Connected(b.Id)?"aktiv":"gesperrt"),Left,436,Span,15,Fade);
-            Button(Left,456,Span,42,"Kanne in Tonne leeren",()=>App.Act(V.Order("store",b.At)));
-            Button(Left,508,Span,37,V.Connected(b.Id)?"Regenzulauf schließen":"Regenzulauf öffnen",()=>App.Act(V.SetFixture(b.Id,!V.Connected(b.Id))),size:16,control:"Regenzulauf");
+            Deed(b,"store",Left,456,Span,42);
+            Deed(b,"valve",Left,508,Span,37,size:16,control:"Regenzulauf");
         }else if(b.Kind is "pond" or "lake"&&V.PoolAt(b.Id) is {} p){
             T($"{p.Adults} groß   ·   {p.Total-p.Adults} Jungfische",Left,322,Span,22,Green,false,true);
             T($"Wasserqualität   {p.Quality} %",Left,363,Span,17,Ink);
@@ -577,7 +576,7 @@ public partial class Hud
         }
         else if(b.Kind=="lamp"){
             var control=Valley.ControlFor(b)!;
-            Button(Left,342,Span,42,V.Connected(b.Id)?control.TurnOff:control.TurnOn,()=>App.Act(V.SetFixture(b.Id,!V.Connected(b.Id))),true,control:"Leuchtenschalter");
+            Deed(b,"switch",Left,342,Span,42,true,control:"Leuchtenschalter");
             Button(Left,394,Span,42,S.Lights?"Lichtautomatik ausstellen":"Lichtautomatik einschalten",App.V.ToggleLights);
             Hint(control.Effect,Left,469,Span,Fade,16,20);
         }
