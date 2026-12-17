@@ -49,7 +49,8 @@ public sealed record WeekCheck(int From,int Day,decimal Low,decimal High,decimal
 public sealed partial class Valley
 {
     public const int ForecastDays=7,ForecastNotes=14;
-    static readonly string[] FixedAccounts=["Löhne","Kühlstrom","Kreditzinsen",CropCover.Premium];
+    // Mira on her standing days is a fixed payment as well. A day booked by hand counts here too.
+    static readonly string[] FixedAccounts=["Löhne","Aushilfe","Kühlstrom","Kreditzinsen",CropCover.Premium];
 
     // The earliest day a bed can be harvested: every missing night of growth still has to come.
     public int RipeDay(Tile bed)=>F.Day+Math.Max(0,bed.Definition.Days-bed.Age);
@@ -119,7 +120,7 @@ public sealed partial class Valley
         var list=new List<ForecastDay>(days);
         decimal low=F.Money,high=F.Money+worth;
         for(int day=today;day<=last;day++){
-            decimal wages=Crew.Sum(w=>WageDue(w,day));
+            decimal wages=Crew.Sum(w=>WageDue(w,day))+MiraDue(day);
             var beds=ripe.Where(x=>x.Day==day).ToArray();
             decimal harvest=beds.GroupBy(x=>(x.Bed.Crop,x.Grade)).OrderBy(g=>g.Key.Crop,StringComparer.Ordinal).ThenBy(g=>g.Key.Grade)
                 .Sum(g=>MarketWorth(valued,g.Key.Crop,g.Key.Grade,g.Sum(x=>x.Units)));
@@ -146,7 +147,8 @@ public sealed partial class Valley
         if(f.Fixed==0)text.Add($"Bis {until} stehen keine festen Zahlungen an.");
         else{
             List<string> parts=[];
-            if(f.Wages>0)parts.Add($"Löhne {Euro.Show(f.Wages)}");
+            decimal mira=f.Days.Sum(d=>MiraDue(d.Day));
+            if(f.Wages>0)parts.Add($"Löhne {Euro.Show(f.Wages)}"+(mira>0?$", davon Mira an festen Tagen {Euro.Show(mira)}":""));
             if(f.Instalments+f.Interest>0)parts.Add($"Kredit {Euro.Show(f.Instalments+f.Interest)}"+(f.Interest>0?$", davon {Euro.Show(f.Interest)} Zinsen":""));
             if(f.Cooling>0)parts.Add($"Kühlstrom {Euro.Show(f.Cooling)}");
             if(f.Cover>0)parts.Add($"Ernteversicherung {Euro.Show(f.Cover)}");
@@ -160,7 +162,7 @@ public sealed partial class Valley
         if(f.Stock+f.Harvest>0)text.Add($"Verkaufst du Lager und Ernte zum heutigen Marktpreis, stehen am Abend von {until} {Euro.Show(f.High)} in der Kasse. Das Ergebnis {span} läge dann bei {Euro.Show(f.Result,true)}"+
             (f.Depreciation>0?$", {Euro.Show(f.Depreciation)} Abschreibung eingerechnet.":"."));
         if(f.Expiring>0)text.Add($"Bis {until} läuft bei {Pieces(f.Expiring)} im Lager die Haltbarkeit ab, die laufende Kühlung schon eingerechnet.");
-        text.Add("Die Prognose bucht und reserviert nichts. Sie rechnet mit dem Dienstplan, dem Kühlstrom und dem Marktpreis von heute und mit Beeten, die jede Nacht genug Wasser haben.");
+        text.Add("Die Prognose bucht und reserviert nichts. Sie rechnet mit dem Dienstplan, Miras festen Tagen, dem Kühlstrom und dem Marktpreis von heute und mit Beeten, die jede Nacht genug Wasser haben.");
         return text;
     }
 

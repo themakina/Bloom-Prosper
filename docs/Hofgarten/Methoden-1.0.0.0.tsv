@@ -1120,7 +1120,7 @@ geändert	native/TalCore/Activity.cs	Tal.Valley.Complete(Agent,TaskOrder)	native
 geändert	native/TalCore/Activity.cs	Tal.Valley.Advance(double)	native/TalCore/Activity.cs	Tal.Valley.Advance(double)	495	–	BP-024 BP-032 BP-065	Fachvergleich offen
 geändert	native/TalCore/Activity.cs	Tal.Valley.WorkSpeed(TaskOrder,Condition)	native/TalCore/Activity.cs	Tal.Valley.WorkSpeed(TaskOrder,Condition)	531	–	BP-024 BP-032 BP-065	Fachvergleich offen
 geändert	native/TalCore/Activity.cs	Tal.Valley.Step(Agent,double)	native/TalCore/Activity.cs	Tal.Valley.Step(Agent,double)	538	–	BP-024 BP-032 BP-065	Fachvergleich offen
-geändert	native/TalCore/Activity.cs	Tal.Valley.CloseDate(bool)	native/TalCore/Activity.cs	Tal.Valley.CloseDate(bool)	614	–	BP-024 BP-032 BP-065	Fachvergleich offen
+geändert	native/TalCore/Activity.cs	Tal.Valley.CloseDate(bool)	native/TalCore/Activity.cs	Tal.Valley.CloseDate(bool)	616	–	BP-024 BP-032 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/AirCargo.cs	Tal.AirStream.ctor(float,float,float,float)	9	–	BP-103 BP-046 BP-106	Fachvergleich offen
 neu	–	–	native/TalCore/AirCargo.cs	Tal.AirStream.Rate	11	–	BP-103 BP-046 BP-106	Fachvergleich offen
 neu	–	–	native/TalCore/AirCargo.cs	Tal.AirPath.ctor(float,float,float,float)	16	–	BP-103 BP-046 BP-106	Fachvergleich offen
@@ -1410,20 +1410,20 @@ neu	–	–	native/TalCore/CashForecast.cs	Tal.ForecastCheck.ctor(int,decimal,de
 neu	–	–	native/TalCore/CashForecast.cs	Tal.ForecastCheck.Verdict	42	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
 neu	–	–	native/TalCore/CashForecast.cs	Tal.WeekCheck.ctor(int,int,decimal,decimal,decimal)	44	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
 neu	–	–	native/TalCore/CashForecast.cs	Tal.WeekCheck.Verdict	46	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.RipeDay(Tile)	55	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.WageDue(Worker,int)	57	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.MarketWorth(Dictionary < string , int >,string,int,int)	67	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Recover(decimal,refdecimal,refdecimal)	76	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Forecast(int)	83	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Pieces(int)	139	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.BedCount(int)	140	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ExplainForecast(MoneyForecast)	142	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.NoteForecast()	168	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastHistory	176	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastChecks()	178	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.WeekChecks()	190	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ExplainCheck(ForecastCheck)	197	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.SoundForecasts(CostBook,int)	210	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.RipeDay(Tile)	56	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.WageDue(Worker,int)	58	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.MarketWorth(Dictionary < string , int >,string,int,int)	68	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Recover(decimal,refdecimal,refdecimal)	77	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Forecast(int)	84	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.Pieces(int)	140	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.BedCount(int)	141	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ExplainForecast(MoneyForecast)	143	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.NoteForecast()	170	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastHistory	178	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ForecastChecks()	180	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.WeekChecks()	192	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.ExplainCheck(ForecastCheck)	199	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/CashForecast.cs	Tal.Valley.SoundForecasts(CostBook,int)	212	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
 neu	–	–	native/TalCore/Chronicle.cs	Tal.Honour.ctor(string,int,decimal)	8	–	BP-090 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/Chronicle.cs	Tal.YearPage.ctor(int,int,int,decimal,decimal,int,string,int,decimal)	10	–	BP-090 BP-094	Fachvergleich offen
 neu	–	–	native/TalCore/Chronicle.cs	Tal.YearPage.Result	12	–	BP-090 BP-094	Fachvergleich offen
@@ -1708,66 +1708,70 @@ neu	–	–	native/TalCore/Enterprise.cs	Tal.SortedMap<V>.Read(refUtf8JsonReader
 neu	–	–	native/TalCore/Enterprise.cs	Tal.SortedMap<V>.Write(Utf8JsonWriter,Dictionary < string , V >,JsonSerializerOptions)	20	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
 neu	–	–	native/TalCore/Enterprise.cs	Tal.SortedIds<V>.Read(refUtf8JsonReader,Type,JsonSerializerOptions)	31	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
 neu	–	–	native/TalCore/Enterprise.cs	Tal.SortedIds<V>.Write(Utf8JsonWriter,Dictionary < int , V >,JsonSerializerOptions)	43	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.CostPool.Value	59	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.ProductLine.Cost	66	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.ProductLine.Margin	67	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.ProductLine.Out	68	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.CostDay.Kept	76	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.CostDay.Out	77	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Asset.ctor(int,string,string,decimal,int,int)	80	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Asset.Worn(int)	82	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Asset.Worth(int)	83	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.SaleNote.ctor(int,string,int,decimal,decimal,string,int)	85	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Books	105	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.OpenSale.ctor(int,decimal,decimal,string ?,int)	111	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Tally(Dictionary < string , decimal >,string,decimal)	114	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Untally(Dictionary < string , decimal >,string,decimal)	116	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.LineOf(Dictionary < string , ProductLine >,string)	120	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Pooled(string)	124	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CollectiveAsset(string)	125	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.AssetYears(string)	126	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.AssetClass(string)	128	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.PoolDay(int)	133	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.AddAsset(CostBook,int,int,string,string,decimal,int)	134	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.OnOrder(State)	142	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.OpenBooks(State)	154	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.AdoptBooks(State)	173	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CostToday()	207	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CostRow(int,bool)	214	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.BookLines(string)	224	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CostCentre(int,string)	225	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.LotCost(Lot)	231	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.InputKey(string)	236	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Supply(string)	238	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.MoveCost(CostPool,int,int,Func < CostPool >,string ?)	245	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.SpreadCost(CostPool,Lot [  ])	256	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.UseInput(string,int,Func < CostPool >,string)	268	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.KeepInput(string,string,decimal)	276	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Capitalise(string,string,string,decimal,int)	280	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.ScrapCentre(int)	284	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.WriteOff(CostPool)	288	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.UnitsByOrigin(string,int)	294	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.PostEntry(string,decimal,string,int)	306	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.HoldCost(string,string,decimal)	356	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.SettleHeld(CostPool)	360	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.ReleaseHeld()	365	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.ChillCost(int,decimal)	370	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.KeepPurchase(IEnumerable < ReceiptLine >)	384	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.UnbuildLine(decimal)	401	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.LabourAt(int,decimal)	416	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.LabourDone(int,decimal)	432	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CostedStep(Agent,TaskOrder)	435	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Withdrawn(Dictionary < int , int > ?)	532	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.GoodsOut(string,int,int,( Lot lot , int n ) [  ])	543	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.FlushSales()	570	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Standing(Asset)	578	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CentreAlive(int)	580	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.LogOf(int)	582	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.DayResult(int)	583	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CloseBooks(Report)	589	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CloseBooks(Report).Row()	596	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.WageShares(CostDay ?,Daybook)	626	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
-neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.ShareWage(CostDay,Daybook)	642	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.SortedNames.Read(refUtf8JsonReader,Type,JsonSerializerOptions)	57	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.SortedNames.Write(Utf8JsonWriter,HashSet < string >,JsonSerializerOptions)	59	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.SortedNumbers.Read(refUtf8JsonReader,Type,JsonSerializerOptions)	64	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.SortedNumbers.Write(Utf8JsonWriter,HashSet < int >,JsonSerializerOptions)	66	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.CostPool.Value	76	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.ProductLine.Cost	83	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.ProductLine.Margin	84	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.ProductLine.Out	85	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.CostDay.Kept	93	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.CostDay.Out	94	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Asset.ctor(int,string,string,decimal,int,int)	97	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Asset.Worn(int)	99	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Asset.Worth(int)	100	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.SaleNote.ctor(int,string,int,decimal,decimal,string,int)	102	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Books	122	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.OpenSale.ctor(int,decimal,decimal,string ?,int)	128	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Tally(Dictionary < string , decimal >,string,decimal)	131	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Untally(Dictionary < string , decimal >,string,decimal)	133	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.LineOf(Dictionary < string , ProductLine >,string)	137	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Pooled(string)	141	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CollectiveAsset(string)	142	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.AssetYears(string)	143	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.AssetClass(string)	145	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.PoolDay(int)	150	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.AddAsset(CostBook,int,int,string,string,decimal,int)	151	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.OnOrder(State)	159	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.OpenBooks(State)	171	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.AdoptBooks(State)	190	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CostToday()	224	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CostRow(int,bool)	231	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.BookLines(string)	241	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CostCentre(int,string)	242	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.LotCost(Lot)	248	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.InputKey(string)	253	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Supply(string)	255	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.MoveCost(CostPool,int,int,Func < CostPool >,string ?)	262	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.SpreadCost(CostPool,Lot [  ])	273	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.UseInput(string,int,Func < CostPool >,string)	285	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.KeepInput(string,string,decimal)	293	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Capitalise(string,string,string,decimal,int)	297	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.ScrapCentre(int)	301	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.WriteOff(CostPool)	305	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.UnitsByOrigin(string,int)	311	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.PostEntry(string,decimal,string,int)	323	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.HoldCost(string,string,decimal)	373	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.SettleHeld(CostPool)	377	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.ReleaseHeld()	382	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.ChillCost(int,decimal)	387	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.KeepPurchase(IEnumerable < ReceiptLine >)	401	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.UnbuildLine(decimal)	418	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.LabourAt(int,decimal)	433	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.LabourDone(int,decimal)	449	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CostedStep(Agent,TaskOrder)	452	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Withdrawn(Dictionary < int , int > ?)	549	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.GoodsOut(string,int,int,( Lot lot , int n ) [  ])	560	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.FlushSales()	587	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.Standing(Asset)	595	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CentreAlive(int)	597	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.LogOf(int)	599	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.DayResult(int)	600	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CloseBooks(Report)	606	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.CloseBooks(Report).Row()	613	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.WageShares(CostDay ?,Daybook)	643	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
+neu	–	–	native/TalCore/Enterprise.cs	Tal.Valley.ShareWage(CostDay,Daybook)	659	–	BP-071 BP-069 BP-122 BP-072	Fachvergleich offen
 neu	–	–	native/TalCore/FarmDay.cs	Tal.Valley.Takes(Worker,string)	9	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalCore/FarmDay.cs	Tal.Valley.Delegated(Tile,string)	11	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/TalCore/FarmDay.cs	Tal.Valley.Weedy(Tile)	13	–	BP-136 BP-137	Fachvergleich offen
@@ -2558,44 +2562,45 @@ neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Foreman	140	–	BP-025 BP-024
 neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.MiraDays	143	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
 neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.DayList(int)	144	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
 neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.PlanMira(int)	145	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.NextMiraDay	160	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.StepMira()	161	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.LeadBlock(Worker)	170	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Appoint(string)	172	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Employee(string)	187	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Payroll	188	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.StaffTotals	189	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Level(Worker,string)	191	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ShiftWage(decimal,int)	192	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.WagesToday	193	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.LabourDone(int,decimal)	195	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.AdoptStaff()	200	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Expected(Worker)	214	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.DefaultDays(Contract)	219	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ValidPlan(Contract,int,int)	220	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.HireBlock(string)	224	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Engage(string,Contract)	232	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Engage(string,Contract,int,int)	233	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.PlanText(Worker)	263	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.NextShiftText(Worker)	266	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.SetRoster(string,int,int)	274	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.BookingBlock(string,int,int,int)	287	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.BookShift(string,int,int,int)	301	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CancelBooking(string)	309	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Severance(Worker)	315	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Dismiss(string)	318	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Leave(Worker)	327	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Slip(Worker,int,decimal,string)	330	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.GiveRaise(string)	336	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.PayBonus(string)	342	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CourseFee(int)	351	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CourseDays(int,string)	352	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CourseBlock(string,string)	353	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.StartCourse(string,string)	364	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Specialise(string,string)	375	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.SetDuties(string,int,bool)	384	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.DecideLeave(string,bool)	392	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.GrantLeave(string,int)	402	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.MiraDue(int)	161	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.NextMiraDay	166	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.StepMira()	167	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.LeadBlock(Worker)	176	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Appoint(string)	178	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Employee(string)	193	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Payroll	194	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.StaffTotals	195	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Level(Worker,string)	197	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ShiftWage(decimal,int)	198	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.WagesToday	199	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.LabourDone(int,decimal)	201	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.AdoptStaff()	206	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Expected(Worker)	220	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.DefaultDays(Contract)	225	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ValidPlan(Contract,int,int)	226	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.HireBlock(string)	230	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Engage(string,Contract)	238	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Engage(string,Contract,int,int)	239	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.PlanText(Worker)	269	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.NextShiftText(Worker)	272	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.SetRoster(string,int,int)	280	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.BookingBlock(string,int,int,int)	293	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.BookShift(string,int,int,int)	307	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CancelBooking(string)	315	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Severance(Worker)	321	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Dismiss(string)	324	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Leave(Worker)	333	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Slip(Worker,int,decimal,string)	336	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.GiveRaise(string)	342	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.PayBonus(string)	348	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CourseFee(int)	357	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CourseDays(int,string)	358	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CourseBlock(string,string)	359	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.StartCourse(string,string)	370	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Specialise(string,string)	381	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.SetDuties(string,int,bool)	390	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.DecideLeave(string,bool)	398	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.GrantLeave(string,int)	408	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
 neu	–	–	native/TalCore/WorldActions.cs	Tal.WorldAction.ctor(string,string,bool,string,string,string,double,double,decimal,decimal,bool)	8	–	BP-134 BP-024 BP-021	Fachvergleich offen
 neu	–	–	native/TalCore/WorldActions.cs	Tal.Valley.Handle.ctor(string,string,Func < Result >,Func < string >)	15	–	BP-134 BP-024 BP-021	Fachvergleich offen
 neu	–	–	native/TalCore/WorldActions.cs	Tal.Valley.Handle.Guard.get	18	–	BP-134 BP-024 BP-021	Fachvergleich offen
@@ -3058,7 +3063,7 @@ neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.Foreman().Day(bool)
 neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.MiraDays()	964	–	BP-025 BP-024 BP-064	Fachvergleich offen
 neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.MiraDays().Casual(Valley)	966	–	BP-025 BP-024 BP-064	Fachvergleich offen
 neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.MiraDays().Told(Valley,string)	967	–	BP-025 BP-024 BP-064	Fachvergleich offen
-neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.Run()	1016	–	BP-025 BP-024 BP-064	Fachvergleich offen
+neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.Run()	1025	–	BP-025 BP-024 BP-064	Fachvergleich offen
 neu	–	–	native/TalTests/WorldActionTests.cs	WorldActionTests.Check(bool,string)	8	–	BP-134 BP-024 BP-021	Fachvergleich offen
 neu	–	–	native/TalTests/WorldActionTests.cs	WorldActionTests.Do(Result)	11	–	BP-134 BP-024 BP-021	Fachvergleich offen
 neu	–	–	native/TalTests/WorldActionTests.cs	WorldActionTests.Wait(Valley)	12	–	BP-134 BP-024 BP-021	Fachvergleich offen
@@ -3126,7 +3131,7 @@ Verschiebung	native/Tal/WorldView.cs	Tal.WorldView.Pick(Valley,Vector2).Consider
 Überarbeitet	native/TalCore/Habitat.cs	Tal.Valley.StartCrop(Tile)	native/TalCore/Habitat.cs	Tal.Valley.StartCrop(Tile,int)	170	–	BP-032	Beginn der Kultur mit gebundener Saatgutlinie. Null steht für Handelssaat.
 Überarbeitet	native/TalCore/LocalReasoning.cs	Tal.LoopbackChat.Instruction(string)	native/TalCore/LocalReasoning.cs	Tal.LoopbackChat.Instruction(string,string)	77	–	BP-081 BP-084	Die lokale Anweisung erhält die begrenzte Fachaufgabe zusammen mit der Aktionskennung und verlangt eine einzeilige Antwort.
 Überarbeitet	native/Core/Trading.cs	Bloom.Game.BookMoney(string,decimal)	native/Core/Trading.cs	Bloom.Game.BookMoney(string,decimal,string,int)	32	–	BP-065 BP-050	Die eine Buchungsstelle nimmt Kostenträger und Menge als optionale Angaben mit und meldet jede Buchung an den Beobachter der Betriebsrechnung. Konto, Betrag und Kasse werden wie bisher gebucht.
-Überarbeitet	native/TalCore/Valley.cs	Tal.Valley.Pay(string,decimal)	native/TalCore/Enterprise.cs	Tal.Valley.Pay(string,decimal,string,int,int)	297	–	BP-071 BP-069 BP-122 BP-072	Die Hülle der Buchungsstelle liegt bei der Betriebsrechnung und reicht Kostenträger, Menge und Ort weiter. Prüfung der Zahlung und Buchung bleiben unverändert.
+Überarbeitet	native/TalCore/Valley.cs	Tal.Valley.Pay(string,decimal)	native/TalCore/Enterprise.cs	Tal.Valley.Pay(string,decimal,string,int,int)	314	–	BP-071 BP-069 BP-122 BP-072	Die Hülle der Buchungsstelle liegt bei der Betriebsrechnung und reicht Kostenträger, Menge und Ort weiter. Prüfung der Zahlung und Buchung bleiben unverändert.
 Überarbeitet	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Surface(Color,int,int)	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Well(Color,Color,int)	35	–	BP-130 BP-105	Die Flächen der Eingabefelder erhalten Füllung und Kontur aus dem gemeinsamen Farbsatz der Schaltflächen statt eigener heller Farben.
 Überarbeitet	native/Tal/Hud.cs	Tal.Hud.Click(Vector2)	native/Tal/Hud.cs	Tal.Hud.Click(Vector2,bool)	38	–	BP-105 BP-132	Der zweite Druck eines Doppelklicks wird mitgegeben. Buchende und umschaltende Schaltflächen lösen dadurch nur einmal aus, Mengentasten weiter zweimal.
 Überarbeitet	native/TalCore/Provision.cs	Tal.Valley.BasketValid(List < BasketLine >)	native/TalCore/Provision.cs	Tal.Valley.BasketValid(List < BasketLine >,bool)	147	–	BP-065 BP-062	Die Prüfung nimmt als optionale Angabe mit, ob die Zeilen von einem Beleg stammen. Ein Beleg aus Vorbestellungen darf je Artikel bis zur Höchstmenge der Vorbestellung tragen, für Einkaufsliste und Warenkorb gilt die Regalmenge wie bisher.
