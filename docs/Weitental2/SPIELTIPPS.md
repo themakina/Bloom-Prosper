@@ -320,9 +320,9 @@ So kommst du gut durch die Hitze:
 
 ## Was tun bei Starkregen und Hagel?
 
-**In Entwicklung auf main.** Regnet es direkt nach einem heißen Tag ab 27 °C am Hof, entlädt sich die Wärme in einem **Gewitterguss**. Weil die Wettervorhersage für morgen feststeht, kündigt das Spiel den Guss schon am Vortag an: Die Kette zeigt dann **Gewitter angesagt**. Am Tag des Gusses nennt das Tagesbuch die Hitze davor und die Beete, die im Wasser stehen.
+**In Entwicklung auf main.** Regnet es direkt nach einem heißen Tag ab 27 °C am Hof, entlädt sich die Wärme in einem **Gewitterguss**. Weil die Wettervorhersage für morgen feststeht, kündigt das Spiel den Guss schon am Vortag an: Die Kette zeigt dann **Gewitter angesagt**, und am Morgen meldet die **Hofpost**, wie viele Beete morgen Wasser stauen. Steht sonst keine Wetterlage an, nennt auch der **Talbote** den Guss zuerst. Am Tag des Gusses nennt das Tagesbuch die Hitze davor und die Beete, die im Wasser stehen.
 
-Hat die Hitze davor 28 °C erreicht, fällt mit dem Guss **Hagel**. Auch ihn kündigt die Kette am Vortag an: Sie zeigt dann **Hagel angesagt**. Hagel trifft jedes bepflanzte Freilandbeet, unter Glas schützt das Dach. Das Tagesbuch nennt die getroffenen Beete.
+Hat die Hitze davor 28 °C erreicht, fällt mit dem Guss **Hagel**. Auch ihn kündigt die Kette am Vortag an: Sie zeigt dann **Hagel angesagt**, und die Hofpost warnt am Morgen mit der Zahl der bepflanzten Freilandbeete ohne Dach. Hagel trifft jedes bepflanzte Freilandbeet, unter Glas schützt das Dach. Das Tagesbuch nennt die getroffenen Beete.
 
 Öffne **Hofbuch → Wirkungskette** und wähle oben **Starkregen**. Acht Felder zeigen, was Guss und Hagel bewirken:
 
@@ -341,7 +341,7 @@ Hagel hinterlässt dagegen einen eigenen Schaden. Ein getroffenes Beet trägt ih
 
 So kommst du gut durch Guss und Hagel:
 
-- **Am Vortag handeln.** Steht **Gewitter angesagt** in der Kette, gieße nur noch, was bis morgen reichen muss. Steigt die Nässe mit dem Guss auf nasse Tage, ernte reife Freilandbeete vorher.
+- **Am Vortag handeln.** Steht **Gewitter angesagt** in der Hofpost oder der Kette, gieße nur noch, was bis morgen reichen muss. Ohne andere Wetterlage führt ein Klick auf die Meldung direkt zur Kette Starkregen. Steigt die Nässe mit dem Guss auf nasse Tage, ernte reife Freilandbeete vorher.
 - **Drainage für schwere Böden und Senken.** Beete auf Ton, verdichtete Beete, Beete in einer Senke und verderbliche Kulturen stauen das Wasser zuerst. Eine ausgehobene Mulde sammelt das Wasser der Umgebung: Ein Beet darin staut es eine Stufe früher als auf ebenem Boden, mit Drainage eine Stufe später. Mehr dazu unter [Was tun, wenn es tagelang regnet?](#was-tun-wenn-es-tagelang-regnet)
 - **Nasse Beete nicht betreten.** Tritte verdichten den nassen Boden.
 - **Vor dem Hagel ernten.** Steht **Hagel angesagt**, ernte reife Freilandbeete noch am selben Tag. Was unter Glas wächst, trifft der Hagel nicht.
