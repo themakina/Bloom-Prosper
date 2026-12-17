@@ -16,7 +16,7 @@ Die folgenden Abschnitte beschreiben die einzelnen Läufe mit ihrem jeweiligen S
 
 ## Balance-Messung für das erste Jahr
 
-`dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --balance 12 56` spielt in zwölf Welten einen einfachen Hof über 56 Tage und gibt je Startvariante eine Zeile `BALANCE …` mit Medianwerten aus (erster Verkauf, Kasse nach Woche 1, Tag 14, Tag 28 und Jahresende, erster bezahlbarer Ausbau, tiefster Kassenstand). Die Messung prüft keine Regel und gehört noch zu keinem Prüflauf. Werte und Deutung stehen in [Spielregeln und Balance](../../GAME_BALANCE.md#in-entwicklung-auf-main--wie-fühlt-sich-das-erste-jahr-an).
+`dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --balance 12 56` spielt in zwölf Welten einen einfachen Hof über 56 Tage und gibt je Startvariante eine Zeile `BALANCE …` mit Medianwerten aus (erster Verkauf, Kasse nach Woche 1, Tag 14, Tag 28 und Jahresende, erster bezahlbarer Ausbau, tiefster Kassenstand, Arbeitszeit je Tag, spätester Feierabend, Ernteverlust durch Trockenheit, Dauerregen und Spätfrost). Die Messung prüft keine Regel und gehört noch zu keinem Prüflauf. Werte und Deutung stehen in [Spielregeln und Balance](../../GAME_BALANCE.md#in-entwicklung-auf-main--wie-fühlt-sich-das-erste-jahr-an).
 
 ## Neue Kulturen aus dem Pflanzenkatalog unter Linux
 
