@@ -177,10 +177,12 @@ public partial class Hud
                 T($"Beet {id}   ·   {Spacing(t.Density)}   ·   Feuchte {V.Game.Moisture(t)} %   ·   "+(t.Weed?"Unkraut   ·   ":"")+
                     (t.Exposure>0?$"Stress {t.Exposure}/2   ·   ":"")+"Güte "+Valley.Content.Quality[V.Game.Grade(t)],1051,y+11,368,14,Ink);
             }
-            // In a dry spell the line shows here how its hardiness counts the stress days of its hardest hit bed.
-            var dry=beds.OrderByDescending(t=>V.History(t)?.Thirst??0).ThenBy(t=>t.Id).First();
-            int nights=V.History(dry)?.Thirst??0,counted=V.StressNights(dry,nights);
-            if(nights>0)bankNote=$"Beet {dry.Id}: {V.DryStressNote(dry)}.";
+            // In a dry or wet spell the line shows here how its hardiness counts the nights of its hardest hit bed.
+            var hit=beds.Select(t=>(Bed:t,Dry:V.History(t)?.Thirst??0,Wet:V.History(t)?.Rot??0))
+                .OrderByDescending(x=>Math.Max(x.Dry,x.Wet)).ThenBy(x=>x.Bed.Id).First();
+            bool wet=hit.Wet>hit.Dry;
+            int nights=wet?hit.Wet:hit.Dry,counted=V.StressNights(hit.Bed,nights);
+            if(nights>0)bankNote=$"Beet {hit.Bed.Id}: {(wet?V.RotNote(hit.Bed):V.DryStressNote(hit.Bed))}.";
             if(bankNote!="")T(bankNote,1049,724,378,13,counted<nights?Green:counted>nights?Rust:Ink);
             else T((beds.Count>2?$"und {beds.Count-2} weitere Beete. ":"")+"Pflege, Abstand und Standort ändern die Erbanlagen nicht.",1049,724,378,13,Fade);
         }

@@ -654,6 +654,18 @@ public sealed partial class Valley
         string line=StressNote(t,nights);
         return $"Trockenstress {nights} {(nights==1?"Tag":"Tage")}"+(line==""?"":", "+line);
     }
+    // The same count in two words for the figures line of the plant page. Empty where the line counts every night.
+    public string CountedNote(Tile t,int nights){
+        int counted=StressNights(t,nights);
+        return counted==nights?"":counted==0?" (zählt nicht)":$" (zählt wie {counted})";
+    }
+    // Rot nights of a stand in a wet spell as the chain counts them and as its line carries them.
+    public string RotNote(Tile t){
+        int nights=History(t)?.Rot??0;
+        if(nights==0)return "";
+        string line=StressNote(t,nights);
+        return $"Fäulnis {nights} {(nights==1?"Nacht":"Nächte")}"+(line==""?"":", "+line);
+    }
     // Hardy lines shrug off the first stress days of a phase, tender ones lose the grade at once.
     int SiteStress(Tile t){
         if(History(t) is not {Line:>0} r||Line(r.Line) is not {} line)return 1;

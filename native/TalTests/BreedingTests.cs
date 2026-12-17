@@ -377,6 +377,50 @@ static class BreedingTests
         Console.WriteLine($"OK ZÜCHTUNG Pflege · Saatgüte folgt dem Bestand, Anlagen bleiben, Belastung {hard}/{plain}/{soft}, Stresstage 4/2/1 bis zum Güteverlust, sortenechter Nachbau mit Speichern und Laden");
     }
 
+    static void Rot(){
+        // A wet spell charges rot nights by the rule of the dry spell: hardy lines count fewer, tender ones one more. The chain keeps the raw count.
+        var v=Valley.Create(61);v.F.Money=900;
+        var tender=Inject(v,"pea",Genes(2,2,2,0),1);
+        var firm=Inject(v,"pea",Genes(2,2,2,3),1);
+        var tough=Inject(v,"pea",Genes(2,2,2,4),1);
+        Cell c0=new(0,0),c1=new(3,0),c2=new(6,0),c3=new(9,0);
+        Cell[] all=[c0,c1,c2,c3];
+        Sow(v,c0,"pea");Sow(v,c1,"pea",tender.Id);Sow(v,c2,"pea",firm.Id);Sow(v,c3,"pea",tough.Id);
+        for(int night=0;all.Any(c=>!Bed(v,c).Ready);night++){Check(night<12,"Reife bleibt aus");Night(v);}
+        v=Reload(v);
+        int First(Cell c,bool unit){
+            var record=v.History(Bed(v,c))!;
+            for(int n=1;n<=9;n++){
+                record.Rot=n;
+                var toll=v.WetToll(Bed(v,c));
+                if(unit?toll.Missing>0:toll.Grade<0){record.Rot=0;return n;}
+            }
+            record.Rot=0;return 0;
+        }
+        string Table(bool unit)=>string.Join("/",new[]{c1,c0,c2,c3}.Select(c=>First(c,unit)));
+        var rows=new List<string>();
+        foreach(var (rule,grade,unit) in new[]{(1,"1/2/3/4","3/4/5/6"),(2,"1/2/3/4","2/3/4/5"),(3,"1/1/2/3","1/2/3/4")}){
+            Ok(v.SetWetRule(rule));
+            Check(Table(false)==grade&&Table(true)==unit,$"Fäulnisschwellen Regel {rule} · Güte {Table(false)} · Stück {Table(true)}");
+            rows.Add($"{grade} und {unit}");
+        }
+        // Two rot nights under the light rule: trade seed and the tender line lose the grade, the hardy lines keep it.
+        int Grade(Cell c)=>v.Game.Grade(Bed(v,c));
+        int[] before=all.Select(Grade).ToArray();
+        Ok(v.SetWetRule(1));
+        foreach(var c in all)v.History(Bed(v,c))!.Rot=2;
+        v=Reload(v);
+        string fall=string.Join(",",all.Select((c,i)=>before[i]-Grade(c)));
+        Check(fall=="1,1,0,0"&&all.All(c=>v.History(Bed(v,c))!.Rot==2),"Zwei Fäulnisnächte · Güteverlust "+fall);
+        Check(v.RotNote(Bed(v,c0))=="Fäulnis 2 Nächte"&&v.RotNote(Bed(v,c1))=="Fäulnis 2 Nächte, zählt bei dieser Linie wie 3"&&
+              v.RotNote(Bed(v,c2))=="Fäulnis 2 Nächte, zählt bei dieser Linie wie 1"&&v.RotNote(Bed(v,c3))=="Fäulnis 2 Nächte, zählt bei dieser Linie nicht","Hinweis am Beet");
+        var links=v.WetChain().Links.ToDictionary(l=>l.Key);
+        var calm=Valley.Create(61);Ok(calm.SetWetRule(2));
+        Check(links["grade"].Cause.Contains("Robuste eigene Linien")&&links["yield"].Cause.Contains("Widerstandskraft")&&
+              calm.WetChain().Links.All(l=>!l.Cause.Contains("eigene")),"Glieder nennen die Linien nur auf einem Hof mit eigener Zucht");
+        Check(links["rot"].Figure=="4 Beete"&&links["grade"].Figure=="2 Beete",$"Kette zählt alle Beete · {links["rot"].Figure} · {links["grade"].Figure}");
+        Console.WriteLine($"OK ZÜCHTUNG Fäulnis · empfindliche Linie, Handelssaat, robuste und sehr robuste Linie · Güteverlust und erstes Stück ab Fäulnisnacht {rows[0]} bei Leicht, {rows[1]} bei Mittel, {rows[2]} bei Stark · zwei Nächte: Güteverlust {fall} · Kette mit rohen Nächten · Speichern und Laden");
+    }
     static void Drought(){
         // Hardiness shifts the stress nights a dry spell charges to a stand. The count of the chain stays the same for every line.
         var v=Valley.Create(61);v.F.Money=900;
@@ -636,6 +680,7 @@ static class BreedingTests
         Effects();
         Care();
         Drought();
+        Rot();
         Varieties();
         Book();
         Generations();

@@ -217,16 +217,36 @@ public partial class Main
         Hit("Saatposten 0");yield return 0;
         Must(Ui.SeedBankNote==$"Beet {Bed(0).Id}: Trockenstress 4 Tage."&&Ui.SeedBankNoteFits,"Handelssaat zählt jeden Tag · "+Ui.SeedBankNote);
         regions+=Ui.AuditPremium();
+        // Rot nights of a wet spell follow the same rule. The check sets them itself, the wet chain counts them in real weather.
+        V.History(Bed(1))!.Thirst=0;
+        foreach(int n in new[]{0,1})V.History(Bed(n))!.Rot=2;
+        Must(V.S.Wet is {Rule:1}&&V.WetToll(Bed(0))==(0,-1)&&V.WetToll(Bed(1))==(0,0),"Zwei Fäulnisnächte: Handelssaat verliert die Güte, die robuste Linie nicht");
+        var wet=V.WetChain().Links;
+        Must(wet.Single(l=>l.Key=="grade").Cause.Contains("Robuste eigene Linien")&&wet.All(Ui.ChainFits),"Dauerregenkette nennt die Linien ungekürzt");
+        Ui.OpenNature(V.By(Bed(1).Id)!);yield return 0;
+        Hit("Natur Pflanzenverlauf");yield return 0;
+        Must(Ui.PlantFigures.EndsWith("Fäulnis 2 Nächte (zählt nicht)")&&Ui.PlantFiguresFit,"Pflanzenverlauf nennt die Zählung der Linie · "+Ui.PlantFigures);
+        regions+=Ui.AuditPremium();
+        Ui.OpenSeedBank(bed:Bed(1).Id);yield return 0;
+        Must(Ui.SeedBankNote==$"Beet {Bed(1).Id}: Fäulnis 2 Nächte, zählt bei dieser Linie nicht."&&Ui.SeedBankNoteFits,"Fäulnis in der Saatgutbank · "+Ui.SeedBankNote);
+        regions+=Ui.AuditPremium();
+        // Both counts on one stand: the figures line keeps both and is never cut.
+        V.History(Bed(1))!.Thirst=4;
+        Ui.OpenNature(V.By(Bed(1).Id)!);yield return 0;
+        Hit("Natur Pflanzenverlauf");yield return 0;
+        string both=Ui.PlantFigures;
+        Must(both.Contains("Trockenstress 4 Tage")&&both.Contains("Fäulnis 2 Nächte")&&Ui.PlantFiguresFit,"Pflanzenverlauf mit beiden Zählungen ungekürzt · "+both);
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
-        Must(V.DryRule==1&&V.History(Bed(1))!.Thirst==4&&V.DryToll(Bed(1))==(0,0)&&V.DryToll(Bed(0))==(0,-1),"Stresstage und Folgen nach dem Laden");
+        Must(V.DryRule==1&&V.History(Bed(1))!.Thirst==4&&V.DryToll(Bed(1))==(0,0)&&V.DryToll(Bed(0))==(0,-1)&&
+             V.History(Bed(1))!.Rot==2&&V.WetToll(Bed(1))==(0,0)&&V.WetToll(Bed(0))==(0,-1),"Stresstage, Fäulnisnächte und Folgen nach dem Laden");
         Open("");yield return 0;
         Hit("Ernten");yield return 0;
         Plot(cells[0].X,cells[0].Z);Drain();yield return 0;
         Plot(cells[1].X,cells[1].Z);Drain();yield return 0;
         var poor=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==0);var good=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==toughId);
         Must(poor.N==pieces&&good.N==pieces&&poor.Q==fair-1&&good.Q==sturdy,"Ernte beider Beete");
-        GD.Print("OK TROCKENSORTE 3D · zwei Beete mit je vier Stresstagen, Handelssaat verliert eine Güteklasse, die sehr robuste Linie hält sie, ",
-            "Zählung der Linie in der Saatgutbank, Speichern und Laden, Ernte in Güte ",Valley.Content.Quality[poor.Q]," neben Güte ",Valley.Content.Quality[good.Q]," · ",regions," Bedienflächen ohne Überlagerung");
+        GD.Print("OK TROCKENSORTE 3D · zwei Beete mit je vier Stresstagen und zwei Fäulnisnächten, Handelssaat verliert eine Güteklasse, die sehr robuste Linie hält sie, ",
+            "Zählung der Linie in Saatgutbank, Pflanzenverlauf und beiden Wirkungsketten, Speichern und Laden, Ernte in Güte ",Valley.Content.Quality[poor.Q]," neben Güte ",Valley.Content.Quality[good.Q]," · ",regions," Bedienflächen ohne Überlagerung");
         regions=0;
 
         phase="Sortenversuch";
