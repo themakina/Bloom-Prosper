@@ -1,6 +1,6 @@
 # Spielregeln und Balance
 
-## In Entwicklung auf main · Wie fühlt sich das erste Jahr an?
+## Seit 1.1.0.0 · Wie fühlt sich das erste Jahr an?
 
 Die Projektleitung hat am 17. Dezember 2026 einen Balance-Durchgang beauftragt: mehr Spaß, die Herausforderung bleibt, Maßstab sind andere Hofsimulationen. Der erste Schritt ist eine Messung, die jede spätere Änderung mit denselben Eingaben vergleicht.
 
@@ -26,7 +26,7 @@ Mit 45 € statt 32 € Startgeld liegt der tiefste Stand bei 20,20 €, nach ei
 
 **Befund.** Der Einstieg ist mit dem ersten Verkauf an Tag 4 und dem ersten Ausbau an Tag 7 schneller als in den Vorbildern. Danach wächst die Kasse ohne Gegenkosten: Nach einem Jahr stehen 2.500 € auf dem Konto. Die Bauten im Bauplaner kosten je einmal zusammen rund 750 € (Hofstand 68 €, Schuppen 85 € je Modul, Regenstation 110 €, Teich 82,50 €, Stall 96 €, Küche 124 €, Terrasse 48 €, Gewächshaus 138 €), die sieben Zukaufflächen bisher 95 bis 170 € je Fläche. Die Variante **Landkauf** kauft die günstigste angrenzende Fläche, sobald danach 40 € in der Kasse bleiben: Bisher war der ganze Hof an Tag 30 für 928 € gekauft, also im ersten Sommer. Danach fehlte ein großes Ziel. Wer täglich gießt und jätet, verliert an Trockenheit, Dauerregen und Spätfrost im Jahr höchstens vier Stück. Das entspricht den Vorbildern, in denen Wetter einen gepflegten Acker kaum beschädigt; die Herausforderung muss dort aus Zielen, Kosten und Zeit kommen. Hitze, Gewitterguss, Hagel, Schuppen, Kühlung, Land und Personal sind in dieser Messung noch nicht enthalten. Am Anfang dagegen sinkt die Kasse auf gut 7 €, ein einziger Fehlkauf hält den Hof an.
 
-**Stufe 2: Land wird mit jedem Zukauf teurer (In Entwicklung auf main).** Die erste Zukauffläche kostet weiter ihren Grundpreis aus dem Seed, jede weitere je bereits zugekaufter Fläche die Hälfte des Grundpreises mehr (`Valley.LandPrice`, `Valley.LandStep` = 0,5). Das folgt den Vorbildern, in denen große Ausbauten deutlich teurer werden als der erste. Wer klein bleibt, merkt davon nichts. Gemessen mit `--balance 12 112`, Variante Landkauf, acht Beete:
+**Stufe 2: Land wird mit jedem Zukauf teurer (seit 1.1.0.0).** Die erste Zukauffläche kostet weiter ihren Grundpreis aus dem Seed, jede weitere je bereits zugekaufter Fläche die Hälfte des Grundpreises mehr (`Valley.LandPrice`, `Valley.LandStep` = 0,5). Das folgt den Vorbildern, in denen große Ausbauten deutlich teurer werden als der erste. Wer klein bleibt, merkt davon nichts. Gemessen mit `--balance 12 112`, Variante Landkauf, acht Beete:
 
 | Aufschlag je Zukauf | Alle sieben Flächen gekauft | Kaufpreis zusammen | Kasse nach zwei Jahren |
 |---|---:|---:|---:|
