@@ -309,7 +309,7 @@ public partial class Main
         Must((Ui.ModeOf("Abholung starten")&FaceMode.Disabled)==0&&Ui.RoleOf("Abholung starten")==FaceRole.Primary,"Nächste Haupthandlung");
         // Der Hinweis am Werkzeug „Handel“ nennt die bezahlte Ware, die am Fachmarkt wartet, und den Weg dorthin.
         int waiting=V.PendingPurchase is {FromShop:true,Carrier:-1} bought?bought.Total()-bought.Delivered:0;
-        var trade=Ui.GardenBrief("Handel");
+        var trade=Told("Handel");
         Must(waiting>0&&trade is {Needs:{} pickup,Way:{} fetch}&&pickup.Contains(waiting==1?"1 Stück wartet":$"{waiting} Stück warten")&&fetch.Contains("„Abholung“"),
             "Abholung im Hinweis „Handel“ · "+trade);
         Ui.AuditFaces();
@@ -420,26 +420,32 @@ public partial class Main
     }
     // 3b · Angaben an den Gartenwerkzeugen: Werte des Spielstands, Teilgaben, Sperren und Auswege,
     // gezeigt im Hinweis am Werkzeug der Leiste.
+    // Angaben eines Werkzeugs der Leiste; jede passt bei größter Schrift in zwei Zeilen.
+    ActionBrief? Told(string tool){
+        var brief=Ui.GardenBrief(tool);
+        if(brief is {} b&&Ui.BriefOverflow(b) is {} over)Must(false,$"Angabe zu lang für zwei Zeilen · {tool} · {over}");
+        return brief;
+    }
     IEnumerable<int> ToolBriefChecks(){
         LoadWorld(Valley.Create(263));World.MorningView(V);yield return 0;
         foreach(int x in new[]{0,2,4})Must(V.Order("hoe",new(x,0)).Ok,"Beet "+x);
         Drain();yield return 0;
         Must(V.F.Tiles.Count==3&&V.F.Tiles.All(t=>t.Crop==""),"Drei freie Beete");
         string minutes=(Valley.Duration("hoe")*Valley.ClockRate).ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))+" Spielminuten";
-        Must(Ui.GardenBrief("Beete") is {For:{} beds,Cost:{} work}&&beds.Contains("3 Beete angelegt, 3 davon frei")&&work.StartsWith(minutes),
-            "Beete und Grundzeit · "+Ui.GardenBrief("Beete"));
+        Must(Told("Beete") is {For:{} beds,Cost:{} work}&&beds.Contains("3 Beete angelegt, 3 davon frei")&&work.StartsWith(minutes),
+            "Beete und Grundzeit · "+Told("Beete"));
 
         // Saat für ein Beet von dreien: Teilgabe, heutiges Saatgeschenk, danach Fehlmenge mit Preis.
         V.F.Seeds["radish"]=1;V.F.DailySeed=false;
         var plan=V.PlanSeed("radish",0,3);
-        var seed=Ui.GardenBrief("Saatgut");
+        var seed=Told("Saatgut");
         Must(seed is {For:{} free,Effect:{} part,Way:{} gift}&&free.Contains("3 frei")&&part.Contains("Teilgabe")&&part.Contains("1 von 3")&&
             gift.Contains("2 Radieschensamen gratis"),"Saat für ein Beet von drei mit Geschenk · "+seed);
         V.F.DailySeed=true;
-        seed=Ui.GardenBrief("Saatgut");
+        seed=Told("Saatgut");
         Must(plan.Missing==2&&seed is {Way:{} shop}&&shop.Contains("2 Portionen für "+Euro.Show(plan.Price)),"Fehlmenge mit Preis · "+seed);
         V.F.Seeds["radish"]=0;
-        seed=Ui.GardenBrief("Saatgut");
+        seed=Told("Saatgut");
         Must(seed is {Block:{} none,Way:not null,Effect:null}&&none.Contains("Zu wenig Saatgut"),"Ohne Saat gesperrt mit Ausweg · "+seed);
         V.F.Seeds["radish"]=2;
         Must(V.Order("sow",new(0,0),"radish").Ok&&V.Order("sow",new(2,0),"radish").Ok,"Aussaat");
@@ -451,34 +457,34 @@ public partial class Main
         foreach(var t in V.F.Tiles)if(t.Crop!=""){t.Soil.Moisture=Math.Min(t.Soil.Moisture,12);need+=w.Required(t,100,null);}
         Must(need>1&&V.F.Tiles.Count(t=>t.Crop!=""&&!V.Game.Wet(t)&&w.Need(t)>0)==2,"Zwei trockene Beete "+need);
         w.Can=1;w.Well=0;
-        var water=Ui.GardenBrief("Gießen");
+        var water=Told("Gießen");
         Must(water is {For:{} dry,Effect:{} some,Needs:{} stock,Way:{} refill}&&dry.Contains("2, zusammen "+Measures.Show(need,Unit.Litre))&&
             some.Contains("Teilgabe · "+Measures.Show(1m,Unit.Litre))&&stock.Contains("Kanne "+Measures.Show(1m,Unit.Litre))&&refill.Contains("Ausruhen"),
             "Teilgabe beim Gießen · "+water);
         w.Can=0;
-        water=Ui.GardenBrief("Gießen");
+        water=Told("Gießen");
         Must(water is {Block:"Kanne und Brunnen sind leer.",Way:{} morning}&&morning.Contains("Ausruhen"),"Ohne Wasser gesperrt · "+water);
         w.Well=w.WellCapacity;
 
         // Kompost für ein Beet von dreien, danach ohne Kompost. Unkraut an einem Beet.
         V.F.Items["compost"]=1;
-        var feed=Ui.GardenBrief("Düngen");
+        var feed=Told("Düngen");
         Must(feed is {For:{} open,Effect:{} share,Way:{} buy}&&open.EndsWith("· 3")&&share.Contains("1 von 3")&&
             buy.Contains(Euro.Show(V.Game.PurchasePrice("compost",1))),"Kompost für ein Beet von drei · "+feed);
         V.F.Items["compost"]=0;
-        feed=Ui.GardenBrief("Düngen");
+        feed=Told("Düngen");
         Must(feed is {Block:"Kein Kompost am Hof.",Way:not null},"Ohne Kompost gesperrt · "+feed);
         V.F.Tiles[0].Weed=true;
-        Must(Ui.GardenBrief("Jäten") is {For:"Beete mit Unkraut · 1"},"Unkraut · "+Ui.GardenBrief("Jäten"));
+        Must(Told("Jäten") is {For:"Beete mit Unkraut · 1"},"Unkraut · "+Told("Jäten"));
         V.F.Tiles[0].Weed=false;
 
         // Ernte: beide Beete reif. Erst Platz für alles, dann nur für ein Beet, dann ein volles Lager.
-        var harvest=Ui.GardenBrief("Ernten");
+        var harvest=Told("Ernten");
         Must(harvest is {For:{} later}&&later.Contains("Radieschen"),"Nächste Ernte · "+harvest);
         foreach(var t in V.F.Tiles)if(t.Crop!="")t.Age=t.Definition.Days;
         int each=V.F.Tiles.Where(t=>t.Ready).Min(V.Game.HarvestUnits),units=V.F.Tiles.Where(t=>t.Ready).Sum(V.Game.HarvestUnits);
         Must(each<=V.LoadLimit&&V.Capacity-V.Stock>=units,"Platz für die ganze Ernte");
-        harvest=Ui.GardenBrief("Ernten");
+        harvest=Told("Ernten");
         Must(harvest is {For:{} ripe,Needs:{} room,Block:null,Way:null}&&ripe.Contains($"2, zusammen {units} Stück")&&
             room.Contains($"Lager {V.Capacity-V.Stock} Plätze frei"),"Ganze Ernte · "+harvest);
         IEnumerable<int> Fill(int free){
@@ -490,36 +496,36 @@ public partial class Main
             LoadWorld(full);World.MorningView(V);yield return 0;
         }
         foreach(int step in Fill(each))yield return step;
-        harvest=Ui.GardenBrief("Ernten");
+        harvest=Told("Ernten");
         Must(harvest is {Effect:{} half,Way:{} sell,Block:null}&&half.Contains("Teilgabe · Platz für 1 von 2 Beeten")&&sell.Contains("verkaufen"),
             "Lager für ein Beet von zwei · "+harvest);
         foreach(int step in Fill(0))yield return step;
-        harvest=Ui.GardenBrief("Ernten");
+        harvest=Told("Ernten");
         Must(harvest is {Block:"Das Lager ist voll.",Way:not null,Effect:null},"Volles Lager · "+harvest);
 
         // Bauen, Land und Handel: Grundpreise und angrenzende Grundstücke, ohne Geld Sperre und Ausweg.
         decimal cash=V.F.Money;V.F.Money=500;
         var offers=V.S.Land.Where(q=>q.Owner==-1&&V.Adjacent(q)).ToList();
         decimal cheapest=offers.Min(q=>q.Price);
-        var land=Ui.GardenBrief("Land");
+        var land=Told("Land");
         Must(land is {For:{} plots,Cost:{} plotPrice,Block:null}&&plots.Contains($"{offers.Count} angrenzend zu kaufen")&&plotPrice.StartsWith(Euro.Show(cheapest)),
             "Grundstücke · "+land);
-        var build=Ui.GardenBrief("Bauen");
+        var build=Told("Bauen");
         Must(build is {Cost:{} planPrice,Effect:{} place}&&planPrice.Contains("je Plan")&&planPrice.Contains(Euro.Show(500m))&&place.Contains("„Platzieren“"),
             "Baupläne · "+build);
         V.F.Money=0;
-        land=Ui.GardenBrief("Land");build=Ui.GardenBrief("Bauen");
+        land=Told("Land");build=Told("Bauen");
         Must(land is {Block:{} poor,Way:{} earn}&&poor.Contains("fehlen "+Euro.Show(cheapest))&&earn.Contains("verkaufen"),"Grundstück ohne Geld · "+land);
         Must(build is {Block:{} noPlan,Way:not null}&&noPlan.StartsWith("Für den günstigsten Plan fehlen"),"Bauen ohne Geld · "+build);
         V.F.Money=cash;
-        Must(Ui.GardenBrief("Handel") is {Cost:{} till,Needs:null,Way:null}&&till.Contains(Euro.Show(cash)),"Handel ohne Abholung · "+Ui.GardenBrief("Handel"));
+        Must(Told("Handel") is {Cost:{} till,Needs:null,Way:null}&&till.Contains(Euro.Show(cash)),"Handel ohne Abholung · "+Told("Handel"));
 
         // Der Hinweis am Werkzeug der Leiste zeigt diese Angaben, auch mit der Tastatur.
         KeyPress(Key.F6);yield return 0;
         Ui.FocusOn("Ernten");yield return 0;yield return 0;
         Must(Ui.HasCursor&&Ui.ShownBrief=="Ernten","Angaben im Hinweis am Werkzeug · "+Ui.ShownBrief);
         Ui.ClearCursor();yield return 0;
-        GD.Print($"OK WERKZEUGANGABEN · Saat für 1 von 3 Beeten mit Preis der Fehlmenge · Gießen {Measures.Show(need,Unit.Litre)} mit Teilgabe und Sperre · Kompost für 1 von 3 · Unkraut · Ernte {units} Stück, Platz für 1 von 2 Beeten, volles Lager · Land ab {Euro.Show(cheapest)} für {offers.Count} Grundstücke, Bauen und Land ohne Geld gesperrt mit Ausweg · im Hinweis am Werkzeug");
+        GD.Print($"OK WERKZEUGANGABEN · Saat für 1 von 3 Beeten mit Preis der Fehlmenge · Gießen {Measures.Show(need,Unit.Litre)} mit Teilgabe und Sperre · Kompost für 1 von 3 · Unkraut · Ernte {units} Stück, Platz für 1 von 2 Beeten, volles Lager · Land ab {Euro.Show(cheapest)} für {offers.Count} Grundstücke, Bauen und Land ohne Geld gesperrt mit Ausweg · jede Angabe bei größter Schrift in höchstens zwei Zeilen · im Hinweis am Werkzeug");
     }
     // Prüfformat aus --tal-format=BREITExHÖHE, etwa 1280x720.
     static Vector2I? RequestedFormat(){
