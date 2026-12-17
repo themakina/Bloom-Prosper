@@ -48,9 +48,11 @@ public sealed partial class Valley
         return Yes((slept?"Aufgestanden":"Heimweg beendet")+$"   ·   Tag {F.Day}   ·   {(int)F.Minutes/60:00}:{(int)F.Minutes%60:00} Uhr");
     }
 
+    // Roh essbar: Baumfrüchte außer der Quitte, dazu Gemüse und Beeren, die man frisch vom Beet isst.
+    static bool RawSnack(string k)=>k is "radish" or "tomato" or "carrot" or "berry" or "lettuce" or "cucumber" or "watermelon" or "lambslettuce"||
+        Array.Exists(TreeFruits,t=>t.Key==k&&t.Raw);
     // One free, unreserved unit of fresh produce. The paid meal is always an explicit alternative.
-    public Lot? Snack()=>S.Lots.Where(l=>l.K is "apple" or "radish" or "tomato" or "carrot" or "berry" or "lettuce"
-            &&Free(l)>0).OrderBy(l=>l.Until).ThenBy(l=>l.Q).ThenBy(l=>l.Id).FirstOrDefault();
+    public Lot? Snack()=>S.Lots.Where(l=>RawSnack(l.K)&&Free(l)>0).OrderBy(l=>l.Until).ThenBy(l=>l.Q).ThenBy(l=>l.Id).FirstOrDefault();
     public Result Refresh(string action){
         // A footstep in progress is finished first. Only queued work blocks a break.
         if(Player.Jobs.Count!=0)return No("Erst die aktuelle Arbeit beenden.");
@@ -76,7 +78,7 @@ public sealed partial class Valley
         if(j.Tool=="drink")return j==new TaskOrder("drink",Well.Door,Well.Id);
         if(j.Tool=="meal")return j==new TaskOrder("meal",Home.Door,Home.Id);
         return j.Tool=="snack"&&j.Goal==Home.Door&&j.Id==Home.Id&&j.Units==0&&j.Q is >=0 and <=2&&
-            j.K is "apple" or "radish" or "tomato" or "carrot" or "berry" or "lettuce"&&AvailableStock(j.K,j.Q)>0;
+            RawSnack(j.K)&&AvailableStock(j.K,j.Q)>0;
     }
     Result CompleteBreak(TaskOrder j){
         if(!ValidBreak(j))return No("Die Vorräte reichen nicht mehr aus.");

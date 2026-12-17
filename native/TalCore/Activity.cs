@@ -148,7 +148,7 @@ public sealed partial class Valley
                 job=new(tool,at);break;
             case "pick":case "roots":
                 if(obj==null||obj.Kind!="apple"||Fruit(obj.Id) is not {} tree)return No("Wähle einen Apfelbaum.");
-                if(tool=="pick"&&tree.Fruit==0)return No("Noch keine reifen Äpfel.");
+                if(tool=="pick"&&tree.Fruit==0)return No($"Noch keine reifen {FruitOf(obj.Cultivar).Plural}.");
                 if(tool=="roots"&&(tree.Moisture==4||F.Weather=="rain"))return No("Die Wurzeln sind feucht.");
                 job=new(tool,obj.Door,obj.Id);break;
             case "fill":job=new(tool,Well.Door,Well.Id);break;

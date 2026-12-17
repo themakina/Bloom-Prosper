@@ -87,7 +87,7 @@ public sealed partial class Valley
     internal (string goods,int units) ReadyLoad(TaskOrder j){
         if(j.Tool=="harvest"&&F.Find(j.Id) is {Ready:true} bed)
             return (bed.Crop,Game.HarvestUnits(bed));
-        if(j.Tool=="pick"&&Fruit(j.Id) is {Fruit:>0} tree)return ("apple",tree.Fruit);
+        if(j.Tool=="pick"&&Fruit(j.Id) is {Fruit:>0} tree)return (FruitOf(By(j.Id)?.Cultivar).Key,tree.Fruit);
         return ("",0);
     }
     internal bool FitsNext(TaskOrder? next,int carried,int limit,int free){
