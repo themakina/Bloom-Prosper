@@ -71,6 +71,14 @@ In der Voreinstellung ist die Regel Sturm aus. Dann siehst du die Bewegung und d
 
 Beides gehört zur Regel **Ausbreitung** unter **Karte → Vegetation → Spielregeln**. Auf **Aus** bleibt Laub liegen, wo es fällt. Höhere Stufen bewegen mehr.
 
+## Wo trocknet der Boden zuerst?
+
+**In Entwicklung auf main.** Nach einem Regentag ist jeder offene Boden im Tal satt. Danach trocknet jedes Feld in seinem eigenen Tempo: in voller Sonne, im Wind, auf Sand, auf einer Kuppe und auf Kies schneller, im Schatten, im Windschutz, auf Ton, in einer Senke und am Ufer eines Teichs langsamer. Nach vielen Tagen ohne Regen trocknen auch die langsamen Stellen aus.
+
+- **Die Feuchtekarte zeigt es.** Unter **Karte → Vegetation → Standort → Feuchte** ist trockener Boden hell und nasser blau. Wähle ein Feld: Darunter steht, wie feucht es ist, ob es schneller oder langsamer trocknet als die offene Wiese und warum. Im Hof ist der Boden an feuchten Stellen etwas dunkler.
+- **Beete haben ihren eigenen Wasserhaushalt.** Was du gießt und was der Regen bringt, zählt im Beet für sich. Die Karte zeigt dort die Feuchte des Beets.
+- **Staub kommt vom trockenen Boden.** Kies und Trampelpfade stauben erst, wenn sie an ihrem Ort abgetrocknet sind. Im Schatten bleibt ein Weg länger ruhig als in der Sonne.
+
 ## Pflanzen und Wasser
 
 **Seit 1.0.0.0** · In der **Saatgutbank** unter **Saatgut** vergleichst du Erbsen und Buschbohnen nach **Merkmalen**, **Stammbaum** und **Zuchthistorie** und wählst den Saatposten für das nächste Beet. Für eigene Saat lässt du reife Hülsen zwei Nächte stehen und gewinnst Saat statt einer Frischernte. Unter **Kreuzen** wählst du zwei blühende Beete derselben Art. Mit **Aussaat** kommst du zur Saatliste zurück. [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)

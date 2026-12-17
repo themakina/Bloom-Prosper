@@ -28,6 +28,7 @@ public partial class Landscape
         render_mode cull_disabled, diffuse_burley;
         uniform sampler2D fibres : repeat_enable,filter_linear_mipmap;
         uniform sampler2D living_soil : filter_linear,repeat_disable;
+        uniform sampler2D ground_water : filter_linear,repeat_disable;
         uniform sampler2D loam : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D cover : repeat_disable,filter_linear;
         uniform sampler2D footing : repeat_disable,filter_linear;
@@ -159,7 +160,11 @@ public partial class Landscape
             }
             // A dry covered bed interrupts the film even when the meadow
             // outside still reflects the sky. A watered bed darkens its own rim.
-            float water=max(climate.w,bp_weather.x)*(1.-edge.b)+border.a;
+            // Open ground dries at the pace of its field. Beyond the valley
+            // the valley value takes over within the last two metres.
+            float field_water=texture(ground_water,p/72.+.5).r;
+            float ground=mix(field_water,climate.w,smoothstep(34.,36.,max(abs(p.x),abs(p.y))));
+            float water=max(ground,bp_weather.x)*(1.-edge.b)+border.a;
             float level=smoothstep(.48,.95,water);
             float evenness=smoothstep(.94,.997,dot(NORMAL,VIEW_MATRIX[1].xyz));
             float basin=grass.a*.42+tuft.r*.33+grain.r*.25+.186*wear;

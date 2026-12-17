@@ -60,7 +60,7 @@ public partial class Main
         var sources=field.SourceBytes;
         var dust=V.DustSources();
         int dusty=dust.Count(b=>b!=0);
-        Must(dusty>=4&&Enumerable.Range(0,72*72).All(i=>sources[4*i]==dust[i])&&sources[4*FieldIndex(new(5,8))]==115,"Staubquellen im Bild");
+        Must(dusty>=4&&Enumerable.Range(0,72*72).All(i=>sources[4*i]==dust[i])&&V.DrynessAt(new(5,8))>.8f&&sources[4*FieldIndex(new(5,8))]==(byte)MathF.Round(.45f*V.DrynessAt(new(5,8))*255),"Staubquellen im Bild");
         Must(sources[4*FieldIndex(new(9,-8))+2]==60&&sources[4*FieldIndex(new(-5,3))+2]==0&&field.LooseLeaves>=4,"Laub im Bild");
         Must(sources[4*FieldIndex(new(0,-9))+3]>200&&sources[4*FieldIndex(new(-5,3))+3]==0
             &&Math.Abs(sources[4*FieldIndex(new(0,-9))+1]-128)<=1,"Blüten und Bodenhöhe");
