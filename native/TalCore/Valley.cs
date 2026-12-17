@@ -85,6 +85,7 @@ public sealed class State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HashSet<int>? Disconnected;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Logistics? Flow;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Financing? Finance;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CropCover? Cover;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public InspectionBook? Inspections;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Guidance? Guide;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public IntelligenceBook? Intelligence;
