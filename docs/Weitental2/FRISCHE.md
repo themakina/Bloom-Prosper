@@ -28,7 +28,7 @@ Mira kann nach bezahltem Schichtbeginn für 18 € bis zu vier Wege übernehmen.
 
 ## Warum kauft ein Haushalt nichts?
 
-**In Entwicklung auf main.** Öffne **Frische & Wege → Haushalte** und wähle unten **Haushaltsbuch**. Die Hofsuche findet die Seite auch unter „Etat“. Oben wählst du einen der vier Haushalte.
+**Seit 1.1.0.0.** Öffne **Frische & Wege → Haushalte** und wähle unten **Haushaltsbuch**. Die Hofsuche findet die Seite auch unter „Etat“. Oben wählst du einen der vier Haushalte.
 
 Links steht sein Buch der letzten sieben Tage: **Lohn**, Ausgaben **bei dir** und im **Fachmarkt** und der **Etat** am Abend, darunter die Summe. Lohn kommt am Morgen für den Vortag. Von auswärts verdient ein Haushalt an fünf von sieben Tagen, dazu kommt sein Anteil an deinem Hofausbau. Mehr als 200 € hält kein Haushalt, ein voller Etat wächst also nicht weiter. Ganz unten steht, woraus sich sein Aufschlag an der Haustür zusammensetzt: 18 % auf seine Lieblingswaren unter den Waren von heute, 4 % auf andere, dazu sein Vertrauen aus der Knappheit und seine Stufe als Stammkunde. Hat eine Ware von heute ein Schausiegel oder gehört sie zu deinem Schwerpunkt, nennt der letzte Satz den höchsten Zuschlag, der je Ware für alle Haushalte hinzukommt.
 
