@@ -286,7 +286,8 @@ static class ChronicleTests
         foreach(int person in new[]{plain,choosy}){
             int lot=Supply(v,"radish");
             var plan=v.PlanFreight(new(0,Valley.Village,1,Mask:1<<(person-2)));
-            int premium=(v.Favorite(person,"radish")?18:4)+6;
+            // Vertrauen aus einer knappen Zeit ist ein eigener Summand neben der Treue aus dem Kundenbuch.
+            int premium=(v.Favorite(person,"radish")?18:4)+6+v.TrustBonus(person);
             Check(plan.CanStart&&v.DoorPremium(person,"radish")==premium&&plan.Lines.Single()==new ParcelLine(lot,1,person,Euro.Round(v.Game.Price("radish",1,0)*(100+premium)/100m)),"Aufschlag an der Haustür");
             v.F.Bag["radish"][1]--;v.S.Lots.RemoveAt(v.S.Lots.Count-1);v.F.Next--;
         }

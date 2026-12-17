@@ -3,8 +3,8 @@ namespace Tal;
 
 // BP-065.10 · Households also shop at the garden centre. A visit starts at a fixed time of day and takes
 // only free packs from the rack, never a pack in the player's cart or a paid order. The household pays at
-// the till from its own wallet (TillQueue.cs) and keeps a reserve for food. The supplier refills the next
-// morning as usual.
+// the till from its own wallet (TillQueue.cs) and keeps a reserve for food. The suppliers refill after their
+// lead times (SupplyChain.cs). On offer days every second visit goes for an article on offer (Bargains.cs).
 public sealed partial class Valley
 {
     public static readonly int[] VillageShoppingTimes=[630,960];
@@ -15,7 +15,7 @@ public sealed partial class Valley
     bool Affords(Agent a,decimal price)=>a.Wallet-price>=VillageReserve;
     static bool VillageGoods(SupplyKind kind)=>kind is SupplyKind.Saatgut or SupplyKind.Garten or SupplyKind.Tierbedarf or
         SupplyKind.Großpackungen or SupplyKind.Kräuter or SupplyKind.Blütenstauden;
-    // A visit is a pure function of world seed, day and slot. Stock only decides whether the pack is still there.
+    // A visit is a pure function of world seed, calendar and slot. Stock only decides whether the pack is still there.
     public (int Household,string[] Wanted) VillageVisit(int slot){
         var people=Buyers.ToArray();
         if(people.Length==0||slot<0||slot>=VillageShoppingTimes.Length)return (-1,[]);
@@ -23,8 +23,11 @@ public sealed partial class Valley
         var household=people[(int)(draw%(uint)people.Length)];
         var range=RangeGoods.Values.Where(p=>VillageGoods(p.Kind)).OrderBy(p=>p.Key,StringComparer.Ordinal).ToArray();
         int n=1+(int)(draw>>8)%VillageBasketLimit;
-        var wanted=Enumerable.Range(0,n).Select(i=>range[(int)(Mix(S.Seed,F.Day*389+slot*53+i)%(uint)range.Length)].Key).Distinct().ToArray();
-        return (household.Id,wanted);
+        var wanted=Enumerable.Range(0,n).Select(i=>range[(int)(Mix(S.Seed,F.Day*389+slot*53+i)%(uint)range.Length)].Key).ToArray();
+        // Offer days draw the village in: every second visit asks for a reduced article first.
+        var reduced=range.Where(p=>Off(p.Key)>0).ToArray();
+        if(reduced.Length>0&&(draw>>16)%2==0)wanted[0]=reduced[(int)(Mix(S.Seed,F.Day*613+slot*37+5)%(uint)reduced.Length)].Key;
+        return (household.Id,wanted.Distinct().ToArray());
     }
     public decimal VillageTakings=>S.Retail?.Shelves.Values.Sum(s=>s.VillageIncome)??0;
     public int VillageBought(string key)=>S.Retail?.Shelves.GetValueOrDefault(key)?.Village??0;

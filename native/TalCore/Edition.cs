@@ -5,13 +5,13 @@ public sealed partial class Valley
 {
     // Use the Core's existing bulletin. Opening or filtering it cannot draw a new price.
     public IEnumerable<string> Edition(){
-        string dry=DryHeadline();
+        string dry=ChainHeadline();
         if(dry!="")yield return dry;
         if(F.World.News.Count==0){
             yield return "Die erste Marktausgabe erscheint nach deinem ersten Tagesabschluss.";
             yield return $"Heute · {Valley.Content.Weather[F.Weather]}   /   Morgen · {Valley.Content.Weather[F.Forecast]}";
         }else{
-            // Vier Zeilen passen auf die Seite. Preis und Wetter bleiben, die Erntezeile weicht der Trockenheit.
+            // Vier Zeilen passen auf die Seite. Preis und Wetter bleiben, die Erntezeile weicht der Wetterlage.
             var news=F.World.News.Take(4).ToList();
             if(dry!=""&&news.Count==4)news.RemoveAt(2);
             foreach(string s in news) yield return s.Replace("Münzen","€");

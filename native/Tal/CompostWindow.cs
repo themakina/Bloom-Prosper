@@ -23,7 +23,7 @@ public partial class Hud
         Icon("compost",1330,264,92);
         T($"{spec.Portions} Reste   +   {spec.Water} l Wasser    ›    1 Portion Reifkompost",654,286,620,21,Ochre);
         T($"Reife pro Nacht   ·   Sommer 3   /   Winter 1   /   sonst 2 von {spec.Maturity} Punkten",654,337,740,17,Sub);
-        T($"Vorrat   ·   {F.Items["compost"]} Portionen Kompost     /     im Handel {Euro.Show(V.Game.PurchasePrice("compost",1))} je Portion",654,390,738,18,Milk);
+        T($"Vorrat   ·   {F.Items["compost"]} Portionen Kompost     /     im Handel {Euro.Show(V.ShelfPrice("compost",1))} je Portion",654,390,738,18,Milk);
         if(bin==null){
             T("Erst sammeln, dann mischen",637,490,748,23,Ink,false,true);
             Hint($"Die Box fasst {spec.Capacity} Reste. Das Sammeln beginnt erst nach dem Kauf. Mischen und Sieben sind Handarbeit. Du kannst jederzeit fertigen Kompost im Handel kaufen.",637,547,710,Fade,19,27);

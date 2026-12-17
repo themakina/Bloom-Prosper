@@ -27,9 +27,11 @@ public sealed partial class Valley
         if(History(tile) is not {} r)return default;
         var settings=Nature;
         bool yield=settings.Damage>0;
-        // Die Linie verschiebt den möglichen Ertrag. Bei überlappenden Schäden
-        // gilt der stärkere Verlust, die Mindesternte schützt der Anbaukern.
+        // Die Linie verschiebt den möglichen Ertrag. Trockenstress, Fäulnis und Dauerschaden treffen
+        // dieselbe Ernte nur einmal: Es gilt der stärkere Verlust, die Mindesternte schützt der Anbaukern.
         var (missing,grade)=DryToll(tile);
+        var rot=WetToll(tile);
+        missing=Max(missing,rot.Missing);grade=Min(grade,rot.Grade);
         return new(Max(yield?r.Missing:0,missing)-BredYield(tile,r),grade<0?grade:yield?r.GradeChange:0,
             settings.Climate>0||DryRule>0?r.Consumption:0,
             r.Last==F.Day&&(settings.Climate>0&&r.Delayed||r.Held==F.Day));
@@ -121,7 +123,7 @@ public sealed partial class Valley
         // orchard must never change the night's geometry or crop outcome.
         climate=null;
         var rules=Nature;
-        int delayed=0,injured=0,health=0,thirsty=0;
+        int delayed=0,injured=0,health=0,thirsty=0,soaked=0;
         foreach(var t in F.Tiles){
             if(t.Crop=="")continue;
             var r=PlantState(t);
@@ -133,6 +135,7 @@ public sealed partial class Valley
             r.HeavyRain=a.Water>=93?r.HeavyRain+1:0;
             r.WaterDeficit=dry?r.WaterDeficit+1:0;
             if(dry&&DryStress(t)){r.Thirst=Min(99,r.Thirst+1);thirsty++;}
+            if(Waterlogged(t,a.Water)){r.Rot=Min(99,r.Rot+1);soaked++;}
             r.StormDays=(r.Causes&Injury.Storm)!=0?r.StormDays+1:0;
             r.MatureDays=t.Ready?r.MatureDays+1:0;
             r.LeanX=LeanToLight(r.LeanX,micro.ToLightX);
@@ -192,6 +195,10 @@ public sealed partial class Valley
         if(thirsty>0){
             S.Dry!.Thirst=Min(DryLedger.Counter,S.Dry.Thirst+thirsty);
             F.Log.Events.Add($"Trockenstress auf {thirsty} Beet{(thirsty>1?"en":"")}. Jeder weitere Tag ohne genug Wasser mindert Güte und Menge dieser Ernte.");
+        }
+        if(soaked>0){
+            S.Wet!.Rot=Min(DryLedger.Counter,S.Wet.Rot+soaked);
+            F.Log.Events.Add($"Staunässe auf {soaked} Beet{(soaked>1?"en":"")}. Jede weitere Nacht im Wasser mindert Güte und Menge dieser Ernte.");
         }
         if(delayed>0)F.Log.Events.Add($"Mikroklima · {delayed} Wachstumspausen. Im Pflanzeninspektor Belastung und Pflege prüfen.");
         if(injured>0)F.Log.Events.Add($"Dauerschäden an {injured} Kulturen. Ursachen und Ernteprognose im Pflanzeninspektor.");

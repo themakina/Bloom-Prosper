@@ -41,11 +41,12 @@ public partial class Hud
         int i=0;
         foreach(var key in Main.CropsList.Skip(shopSeedPage*SeedRows).Take(SeedRows).Append("compost")){
             int y=256+i++*39;
-            var price=V.Game.PurchasePrice(key,purchaseCount);
+            // Today's price of the garden centre, which is lower on offer days (Bargains.cs).
+            var price=V.ShelfPrice(key,purchaseCount);
             var name=key=="compost"?"Kompost":Valley.Content.Goods[key].Name;
             Icon(key,230,y+22,36);T(name,256,y+22,105,17,Ink);
             T("× "+(key=="compost"?F.Items[key]:F.Seeds[key]),368,y+22,48,18,Fade,true);
-            Button(419,y+3,96,34,Euro.Show(price),()=>OpenStore(key,purchaseCount),false,true,size:16,control:"Einkauf "+key,advice:"Öffnet die Liste ohne Zahlung. "+V.Spending(price));
+            Button(419,y+3,96,34,Euro.Show(price),()=>OpenStore(key,purchaseCount),false,true,size:16,control:"Einkauf "+key,advice:"Öffnet die Liste ohne Zahlung. "+V.Spending(price)+(V.OfferNote(key) is {Length:>0} note?$" {note}.":""));
         }
         RangeField("pack-size","Anzahl",212,622,294,purchaseCount,1,20,n=>purchaseCount=n,
             hint:"Die Preisfelder öffnen den Warenkorb. Saatgut ab 5 Portionen mit 5 %, ab 10 mit 10 % Rabatt. Kompost bleibt zum Stückpreis.");
@@ -213,8 +214,8 @@ public partial class Hud
         T("Letzte Ereignisse",376,627,216,16,Green);
         NoticeButton(578,566,236,44,F.World.Open==null?"Dorfhandel":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,size:17,control:"Dorfhandel");
         Button(826,566,180,44,"Der Talbote",()=>App.Open("paper"),false,size:17);
-        NoticeButton(1018,566,204,44,"Wirkungskette",()=>OpenChain(),V.DryStage>0,size:17,
-            advice:"Zeigt, wie Trockenheit auf Wasser, Ernte, Markt und Kundschaft wirkt.");
+        NoticeButton(1018,566,204,44,"Wirkungskette",()=>OpenChain(),V.DryStage>0||V.WetStage>0,size:17,
+            advice:"Zeigt, wie Trockenheit und Dauerregen auf Wasser, Ernte, Markt und Kundschaft wirken.");
         if(S.Journal.Count==0)T("Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.",375,666,833,18,Fade);
         int n=0;foreach(string text in S.Journal.Take(4))T(text,375,650+23*n++,843,16,Fade);
     }
