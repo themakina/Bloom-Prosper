@@ -973,7 +973,7 @@ static class HallTests
         // Forty days at random: pre-orders are placed, struck off, paid and collected or left until they lapse.
         // Every step is saved and loaded, so each state has passed the checks of the save game.
         var soak=Valley.Create(263);soak.F.Money=50000;soak.S.Barrow=true;
-        var dice=new Random(22);
+        var dice=new Random(169);
         string[] wares=[..Valley.RangeGoods.Values.Where(p=>Valley.PreorderLimit(p)>0).Select(p=>p.Key)];
         int asked=0,settled=0,lapsed=0,struck=0,pieces=0;
         for(int n=0;n<40;n++){

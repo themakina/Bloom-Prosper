@@ -188,7 +188,8 @@ static class BotanyTests
             foreach(int d in new[]{-2,-1,0,1})Round(p,d);
             if(p.Process!=null)Kitchen(p);
         }
-        Console.WriteLine("OK Kulturfolge · 10 Kulturen × 4 Pflanzmuster mit Kostenvorschau bis zum Dorfverkauf, Wasserstufen, Nachschnitt, Haltbarkeit, 4 Rezepte, 2 l am Herd, Kasse und Gegenkonto");
+        var added=Valley.Atlas.Profiles.Values.Where(p=>p.Added).ToArray();
+        Console.WriteLine($"OK Kulturfolge · {added.Length} Kulturen × 4 Pflanzmuster mit Kostenvorschau bis zum Dorfverkauf, Wasserstufen, Nachschnitt, Haltbarkeit, {added.Count(p=>p.Process!=null)} Rezepte, 2 l am Herd, Kasse und Gegenkonto");
         Replant("pea");Replant("bean");
         Console.WriteLine("OK Saatgewinn · Erbse und Buschbohne, Reife, Storno, Exklusivität, laufender Auftrag und Wiederaussaat");
         Exposure();

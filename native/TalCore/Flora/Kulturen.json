@@ -478,7 +478,7 @@
       "shade": false,
       "height": 65,
       "root": 2,
-      "guidance": "Rankt am Boden wie die Zucchini und braucht viel Wasser. Drei Gurken gleicher Güte ergeben ein Glas Gewürzgurken.",
+      "guidance": "Rankt am Boden wie die Zucchini und braucht viel Wasser. Zwei Gurken gleicher Güte ergeben ein Glas Gewürzgurken.",
       "model": "zucchini",
       "keep": 6,
       "buyer": "inn",
@@ -505,10 +505,10 @@
       "process": {
         "key": "cucjar",
         "name": "Gewürzgurken",
-        "count": 3,
+        "count": 2,
         "cost": 2.4,
         "nights": 2,
-        "base": 31.4,
+        "base": 27.9,
         "keep": 45,
         "buyer": "market"
       }
@@ -549,7 +549,7 @@
       "process": {
         "key": "onionjar",
         "name": "Zwiebelconfit",
-        "count": 3,
+        "count": 2,
         "cost": 2.85,
         "nights": 1,
         "base": 34.5,
@@ -746,7 +746,7 @@
         "family": "Kürbisgewächse",
         "across": 2,
         "rows": 2,
-        "seed": 18.4,
+        "seed": 15.9,
         "base": 38.5,
         "days": 6,
         "water": 60,
@@ -834,7 +834,7 @@
         "count": 3,
         "cost": 2.1,
         "nights": 1,
-        "base": 27.8,
+        "base": 49.5,
         "keep": 3,
         "buyer": "cafe"
       }
@@ -910,10 +910,10 @@
       "process": {
         "key": "mintsyrup",
         "name": "Minzsirup",
-        "count": 2,
+        "count": 1,
         "cost": 2.3,
         "nights": 2,
-        "base": 26.9,
+        "base": 16.9,
         "keep": 60,
         "buyer": "cafe"
       }
