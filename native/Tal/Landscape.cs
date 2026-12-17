@@ -161,6 +161,7 @@ public partial class Landscape : Node3D
         uniform sampler2D sward_rough : filter_linear_mipmap, repeat_disable;
         uniform sampler2D sward_mask : filter_linear_mipmap_anisotropic, repeat_disable;
         uniform sampler2D cover : repeat_disable,filter_linear;
+        uniform sampler2D ground_water : filter_linear,repeat_disable;
         """+Drainage+"""
         uniform bool petals;
         uniform bool understorey=false;
@@ -230,7 +231,11 @@ public partial class Landscape : Node3D
                     c*=mix(vec3(1.,.96,.84),vec3(1.,.74,.22),smoothstep(.05,.4,hue));
                     c=mix(c,vec3(.61,.55,1.),smoothstep(.58,.93,-hue));
                 }
-                shade=c*(.845+.046*gust+.084*toss)*(1.-.208*climate.w);
+                // Damp ground darkens the turf by the moisture of its own
+                // field, beyond the valley grid by the valley value.
+                float field_water=textureLod(ground_water,soil/72.+.5,0.).r;
+                float ground=mix(field_water,climate.w,smoothstep(34.,36.,max(abs(soil.x),abs(soil.y))));
+                shade=c*(.845+.046*gust+.084*toss)*(1.-.208*ground);
                 if(petals&&COLOR.a>.5)shade*=1.18;
                 if(!petals){
                     // Slow colour fields bind young and old shoots into swathes.
@@ -473,6 +478,7 @@ public partial class Landscape : Node3D
         if(code==Meadow){
             material.SetShaderParameter("cover",cover??throw new InvalidOperationException("Geländemaske fehlt"));
             Haven.Get("Gras","Halme").Bind(material,"sward");
+            WindField.BindWater(material);
             material.SetShaderParameter("sward_mask",GD.Load<Texture2D>("res://Surfaces/grass_bermuda_01_alpha_1k.jpg"));
         }
         if(code==Ripple)WorldView.MirrorSky(material);
@@ -804,6 +810,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));
         }
     }
     internal int DrawnGrass => sectors.Sum(s=>s.Batch.VisibleInstanceCount);
+    internal bool MeadowReadsGround=>meadowFinishes.Count>0&&meadowFinishes.All(m=>m.GetShaderParameter("ground_water").As<Texture2D>()==WindField.Water());
     internal void Density(int level)
     {
         if (level==density) return;

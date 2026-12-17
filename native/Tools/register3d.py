@@ -66,7 +66,7 @@ PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
 EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
 # Buttons and interaction design: roles, states, tool bar, the briefs at the trigger and the format
 # check run in the full client run of their own Linux log.
-LOG.update(Schalterspiel='Bedienfeinschliff-Linux')
+LOG.update(Schalterspiel='Werkzeughinweise-Linux')
 PROBE_TYPES.update(Schalterspiel='Spiel')
 EVIDENCE.update(Schalterspiel='Linux-Client ohne Bildausgabe')
 # Local wind field, plant mechanics and wind load: the complete core and client runs share their own
@@ -76,6 +76,7 @@ EVIDENCE.update(Windkern='Ortswind und Windlast im Linux-Kern')
 LOG.update(Windkern='Luftfracht-Linux',Windkarte='Luftfracht-Linux')
 LOG.update(Windkern='Bodenfeuchte-Linux',Windkarte='Bodenfeuchte-Linux')
 LOG.update(Windkern='Wiesenfeuchte-Linux',Windkarte='Wiesenfeuchte-Linux')
+LOG.update(Windkern='Grasfeuchte-Linux',Windkarte='Grasfeuchte-Linux')
 # Cost accounting: the complete core run and the complete client run share their own Linux log.
 LOG.update(Betriebkern='Sortengeschmack-Linux',Betriebspiel='Sortengeschmack-Linux')
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
