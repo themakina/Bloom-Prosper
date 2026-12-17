@@ -422,6 +422,8 @@ internal static class HabitatTests
         // Dust comes from ground that has dried at its place.
         farm.S.Water.OpenGround=60;dry.Days=1;
         Check(farm.DustAt(gravel)==.45f*farm.DrynessAt(gravel)&&farm.DrynessAt(gravel)>farm.DrynessAt(beside)&&farm.DrynessAt(shaded)<=farm.DrynessAt(sunny),"Staub vom trockenen Boden");
+        // A bed dug today is no longer open meadow, before and after loading.
+        Work(farm,farm.Order("hoe",own.First(c=>farm.CheckSite(new Site(0,"bed",c,0,0)).Ok)));
         var bytes=ValleyStore.Encode(farm);
         var again=Reload(farm);
         Check(valley.All(c=>again.GroundMoisture(c)==farm.GroundMoisture(c))&&ValleyStore.Encode(farm).SequenceEqual(bytes),"Gleiche Feuchte nach Laden, keine neuen Felder");
