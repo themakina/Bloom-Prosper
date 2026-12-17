@@ -50,6 +50,7 @@ LOG.update(Kettenkern='Spaetfrost-Linux',Kettenspiel='Spaetfrost-Linux')
 LOG.update(Kettenkern='Hitze-Linux',Kettenspiel='Hitze-Linux')
 LOG.update(Kettenkern='Starkregen-Linux',Kettenspiel='Starkregen-Linux')
 LOG.update(Kettenkern='Hagel-Linux',Kettenspiel='Hagel-Linux')
+LOG.update(Kettenkern='Senken-Linux',Kettenspiel='Senken-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
 EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Music and soundscape: the full core run and the full client run share their own Linux log. It was
@@ -84,7 +85,7 @@ LOG.update(Windkern='Bodenfeuchte-Linux',Windkarte='Bodenfeuchte-Linux')
 LOG.update(Windkern='Wiesenfeuchte-Linux',Windkarte='Wiesenfeuchte-Linux')
 LOG.update(Windkern='Grasfeuchte-Linux',Windkarte='Grasfeuchte-Linux')
 # Cost accounting: the complete core run and the complete client run share their own Linux log.
-LOG.update(Betriebkern='Kuehlwartung-Linux',Betriebspiel='Kuehlwartung-Linux')
+LOG.update(Betriebkern='Liefervertrag-Linux',Betriebspiel='Liefervertrag-Linux')
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
 EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 # Cross-system logic check: the complete core run with OK LOGIKPRÜFUNG has its own Linux log.
@@ -98,6 +99,9 @@ EVIDENCE.update(Lagekern='Betriebsübersicht im Linux-Kern',Lagespiel='Linux-Cli
 LOG.update(Regelkern='Regelhandlung-Linux',Regelspiel='Regelhandlung-Linux')
 PROBE_TYPES.update(Regelkern='Kern',Regelspiel='Spiel')
 EVIDENCE.update(Regelkern='Betriebsregeln im Linux-Kern',Regelspiel='Linux-Client ohne Bildausgabe')
+LOG.update(Ursachkern='Ursachen-Linux',Ursachspiel='Ursachen-Linux')
+PROBE_TYPES.update(Ursachkern='Kern',Ursachspiel='Spiel')
+EVIDENCE.update(Ursachkern='Ursachen im Linux-Kern',Ursachspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):
@@ -146,7 +150,7 @@ PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel'
 EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
 # Staff: contracts, shifts, wages and the work employees take on, in garden and stable, the planned sowing, the day planning and Mira's fixed days,
 # have their own complete Linux run. Personal-Linux.txt stays as the record of the earlier code.
-LOG.update(Personalkern='Vertretung-Linux',Personalspiel='Personalordnung-Linux')
+LOG.update(Personalkern='Arbeitsvorrang-Linux',Personalspiel='Arbeitsvorrang-Linux')
 PROBE_TYPES.update(Personalkern='Kern',Personalspiel='Spiel')
 EVIDENCE.update(Personalkern='Personal im vollständigen Linux-Kernlauf',Personalspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # The model choice of the Windows start script is checked with PowerShell in its own Linux run.

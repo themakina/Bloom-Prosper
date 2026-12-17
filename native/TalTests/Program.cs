@@ -26,6 +26,7 @@ if(args.Contains("--morning")){MorningTests.Run();return;}
 if(args.Contains("--workforce")){WorkforceTests.Run();return;}
 if(args.Contains("--uebersicht")){OverviewTests.Run();return;}
 if(args.Contains("--regeln")){RuleTests.Run();return;}
+if(args.Contains("--ursachen")){CauseTests.Run();return;}
 if(args.Contains("--centre")){HallTests.Run();return;}
 if(args.Contains("--chronicle")){ChronicleTests.Run();return;}
 if(args.Contains("--show")){ShowTests.Run();return;}
@@ -57,12 +58,13 @@ if(args.Contains("--downpour")){DownpourTests.Run();return;}
 if(args.Contains("--start")){StartTests.Run();return;}
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}
 if(args.Contains("--sound")){SoundTests.Run();return;}
-if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();return;}
+if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();DealTests.Run();return;}
 CounselTests.Run();
 PrecisionTests.Run();
 FinanceTests.Run();
 EnterpriseTests.Run();
 UpkeepTests.Run();
+DealTests.Run();
 GuideTests.Run();
 StartTests.Run();
 WaterBookTests.Run();
@@ -123,4 +125,5 @@ WorldActionTests.Run();
 SoundTests.Run();
 OverviewTests.Run();
 RuleTests.Run();
+CauseTests.Run();
 LogicAudit.Check();

@@ -64,7 +64,7 @@ static class UpkeepTests
         Check(v.UpkeepRule&&v.S.Upkeep!.Services==1&&v.S.Upkeep.Repairs==1&&v.S.Upkeep.Spent==13.13m,"Speichern und Laden");
         var forged=Reload(v);forged.S.Upkeep!.Wear[id]=Valley.WearFail+1;Reject(forged);
         forged=Reload(v);forged.S.Upkeep!.Wear[id+999]=5;Reject(forged);
-        v.S.Upkeep.Wear[id]=40;
+        v.S.Upkeep!.Wear[id]=40;
         Good(v.ConfigureCold(id,1,200));Good(v.StripCold(id));
         v=Reload(v);
         Check(v.WearOf(id)==0&&v.S.Upkeep!.Wear.Count==0,"Rückbau nimmt den Verschleiß mit");

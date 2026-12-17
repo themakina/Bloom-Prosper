@@ -227,7 +227,7 @@ Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** auf der Seite **Spie
 | Lehm und Humus | bei Dauerregen |
 | Sand | erst bei Land unter |
 
-Verdichteter Boden verträgt eine Stufe weniger, verderbliche Kulturen wie Kopfsalat, Erdbeere und Tomate ebenfalls. Ein Beet mit Drainage verträgt zwei Stufen mehr. Beete unter Glas sind nicht betroffen. Bodenart, Staunässe-Stufe, Drainage und Fäulnisnächte eines Beets stehen unter **Karte → Vegetation → Pflanzenverlauf**.
+Verdichteter Boden verträgt eine Stufe weniger, verderbliche Kulturen wie Kopfsalat, Erdbeere und Tomate ebenfalls. Ein Beet in einer Senke, etwa in einer ausgehobenen Mulde, verträgt ebenfalls eine Stufe weniger, denn dorthin läuft das Wasser der Umgebung. Ein Beet mit Drainage verträgt zwei Stufen mehr. Beete unter Glas sind nicht betroffen. Bodenart, Senke, Staunässe-Stufe, Drainage und Fäulnisnächte eines Beets stehen unter **Karte → Vegetation → Pflanzenverlauf**.
 
 So kommst du gut durch den Dauerregen:
 
@@ -315,7 +315,7 @@ So kommst du gut durch die Hitze:
 
 - **Vor Mitternacht gießen.** In der Nacht rechnet das Spiel Verbrauch und Verdunstung jedes Beets. Gieße so viel, dass danach der Wasserbedarf der Kultur gedeckt bleibt. Reicht der Brunnen nicht, hilft eine Wasserlieferung.
 - **Schatten nutzen.** Hohe Nachbarn und Bäume kühlen ein Beet um bis zu 2 Grad. Kulturen mit kühlem Anspruch wie Kopfsalat und Spinat stehen im Sommer am besten dort.
-- **Feuchte Lagen wählen.** Senken und die Nähe zum Teich trocknen langsamer aus. Mehr dazu unter [Wo trocknet der Boden zuerst?](#wo-trocknet-der-boden-zuerst)
+- **Feuchte Lagen wählen.** Senken und die Nähe zum Teich trocknen langsamer aus. Bei Regen staut ein Beet in einer Senke dafür eine Stufe früher Wasser. Mehr dazu unter [Wo trocknet der Boden zuerst?](#wo-trocknet-der-boden-zuerst)
 - **Gewächshaus im Blick behalten.** Unter Glas ist es mehrere Grad wärmer als draußen. Das Feld **Hitzelast der Kulturen** nennt die Beete unter Glas eigens.
 
 ## Was tun bei Starkregen und Hagel?
@@ -329,7 +329,7 @@ Hat die Hitze davor 28 °C erreicht, fällt mit dem Guss **Hagel**. Auch ihn kü
 1. **Gewitterguss** · Ob heute ein Guss fällt oder für morgen einer angesagt ist und wie heiß es davor war.
 2. **Gesättigter Boden** · Wie viele Freilandbeete gesättigt sind und was in der Regentonne steht.
 3. **Nässe im Boden** · Der Nässewert der Kette Dauerregen. Ein Guss zählt dort wie jeder Regentag.
-4. **Wasser in den Beeten** · Beete, in denen jetzt das Wasser steht. Das hängt von Boden, Verdichtung, Kultur und Drainage des Beets ab.
+4. **Wasser in den Beeten** · Beete, in denen jetzt das Wasser steht. Das hängt von Boden, Verdichtung, Lage, Kultur und Drainage des Beets ab. Liegt ein Beet ohne Drainage in einer Senke, nennt das Feld es.
 5. **Drainage als Schutz** · Gefährdete Beete ohne Drainage. Unten im Fenster kannst du die Drainage prüfen und legen.
 6. **Fäulnisnächte** · Beete, deren Kultur eine Nacht im Wasser stand.
 7. **Hagelschlag** · Ob heute Hagel fällt oder für morgen angesagt ist und wie viele bepflanzte Freilandbeete ohne Dach stehen.
@@ -342,7 +342,7 @@ Hagel hinterlässt dagegen einen eigenen Schaden. Ein getroffenes Beet trägt ih
 So kommst du gut durch Guss und Hagel:
 
 - **Am Vortag handeln.** Steht **Gewitter angesagt** in der Kette, gieße nur noch, was bis morgen reichen muss. Steigt die Nässe mit dem Guss auf nasse Tage, ernte reife Freilandbeete vorher.
-- **Drainage für schwere Böden.** Beete auf Ton, verdichtete Beete und verderbliche Kulturen stauen das Wasser zuerst. Mehr dazu unter [Was tun, wenn es tagelang regnet?](#was-tun-wenn-es-tagelang-regnet)
+- **Drainage für schwere Böden und Senken.** Beete auf Ton, verdichtete Beete, Beete in einer Senke und verderbliche Kulturen stauen das Wasser zuerst. Eine ausgehobene Mulde sammelt das Wasser der Umgebung: Ein Beet darin staut es eine Stufe früher als auf ebenem Boden, mit Drainage eine Stufe später. Mehr dazu unter [Was tun, wenn es tagelang regnet?](#was-tun-wenn-es-tagelang-regnet)
 - **Nasse Beete nicht betreten.** Tritte verdichten den nassen Boden.
 - **Vor dem Hagel ernten.** Steht **Hagel angesagt**, ernte reife Freilandbeete noch am selben Tag. Was unter Glas wächst, trifft der Hagel nicht.
 
@@ -538,6 +538,15 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 - **Niemand frei** · Ohne Aushilfe auf Abruf oder wenn alle schon gebucht sind, nennt das Fenster den Grund. Dann übergibst du Aufträge an das übrige Personal oder stellst eine Aushilfe ein.
 - **Überstunden** · Wer im Dienst ist, bleibt mit **Überstunde** eine Stunde länger, höchstens zwei Stunden am Tag und bis 22 Uhr. Der Lohn mit 25 % Zuschlag wird sofort gebucht. Lange Tage senken die Zufriedenheit.
 
+### Vorrang der Arbeit
+
+**In Entwicklung auf main.** Unter **Personal → Vorrang** gibst du jedem Arbeitsbereich eine Stufe: **Tiere**, **Ernte**, **Gießen** sowie **Jäten und Kompost**. Die Stufen heißen **Sofort**, **Sehr hoch**, **Hoch**, **Normal**, **Niedrig** und **Freie Kapazität**. Das Personal nimmt immer die freie Arbeit mit der höchsten Stufe zuerst. Bei gleicher Stufe gehen Tiere vor Ernte, Gießen und Pflege, danach zählt der kürzeste Weg. Solange du nichts wählst, steht alles auf **Normal**.
+
+- **Eigene Stufen je Person** · Wähle oben statt **Ganzer Hof** eine Person. Ihre Stufen gelten nur für sie und ersetzen dort die Stufe des Hofs, etwa **Tiere** auf **Sofort** für die Person mit Tierpflege. **Wie Hof** nimmt eine eigene Stufe zurück.
+- **Eine Aufgabe vorziehen** · Unter **Aufgaben** setzt **Sofort** eine einzelne offene Arbeit vor alle anderen. Wer im Dienst ist und die Arbeit kann, nimmt sie als Nächstes. Ist sie erledigt, endet die Vorziehung von selbst. Ein zweiter Klick nimmt sie zurück.
+- **Begonnene Arbeit** · Wer schon arbeitet, macht erst fertig, auch wenn du eine höhere Stufe wählst. So pendelt niemand zwischen Aufgaben.
+- **Nichts bleibt liegen** · Arbeit auf **Niedrig** oder **Freie Kapazität** steigt alle drei Stunden, in denen jemand im Dienst ist, eine Stufe, höchstens bis **Normal**. Die Aufgabenliste zeigt dann zum Beispiel „wartet seit 3 h“.
+
 ### Mira an festen Tagen
 
 **In Entwicklung auf main.** Brauchst du Mira regelmäßig, wähle unter **Personal** links bei **Verkaufshilfe** ihre Wochentage. An jedem dieser Tage bucht der Hof Mira morgens ab 6 Uhr für 18 €, genau wie **Mira buchen** im Handel. Sie übernimmt dann bis zu vier Marktwege. Die Hofpost meldet jede Buchung. Reicht die Kasse nicht, sagt sie dir, warum Mira nicht kommt. Die **Prognose** im Hofbuch rechnet die festen Tage als feste Zahlung mit.
@@ -572,6 +581,8 @@ In einem neuen Spielstand ist der Dorfplatz gepflastert und bepflanzt. Ältere S
 **M** öffnet den Handel. Vergleiche die Saatgutpreise bei vier, fünf und zehn Portionen. Nach dem Bau eines Hofstands kannst du den Stückpreis selbst eintragen, etwa **3,50 €**. Die Zahlung kommt bei der Übergabe an.
 
 **J → Dorfhandel** zeigt dir, wer an deiner Ware interessiert ist. Behalte eine frische Ernte über Mitternacht, prüfe Preis und Frist und entscheide dann zwischen direktem Verkauf und Lieferung. Mira kann eine Lieferung gegen Schichtlohn übernehmen. Bei einem neuen Hof sind Anfragen aktiv. Für einen älteren Spielstand kannst du sie im Dorfhandel einschalten. Das Angebot ist freiwillig.
+
+**Liefervertrag** · In Entwicklung auf main. Unter **J → Dorfhandel → Liefervertrag** wählst du rechts eine Ware. Sucht ein Betrieb sie, nennt er seine Bedingungen: vier Lieferungen im Abstand einer Woche, die doppelte Menge einer Anfrage in Güte A oder besser, ein fester Preis nach dem heutigen Anfragepreis, eine Strafe von einem Viertel des Lieferpreises für jede fehlende Lieferung und ein Bonus von 10 % des Vertragswerts, wenn alle vier ankommen. Darunter steht die **Machbarkeit**: Sie zählt freie Ware im Haus und was auf den Beeten bis zur letzten Lieferung reift. **Realistisch** heißt, beides reicht für den ganzen Vertrag und die erste Lieferung. Am Abend des Liefertags holt der Betrieb die Ware am Hof ab, die niedrigste passende Güte zuerst, und zahlt sofort. Fehlt Ware, zahlt der Hof die Strafe, soweit die Kasse reicht. Es läuft immer nur ein Vertrag. Anfragen bleiben davon unberührt.
 
 Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurückhalten. [Am eigenen Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
 
@@ -664,6 +675,8 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 Öffne **Esc → Bloom Intelligence → Tagesplanung**. Wähle eine Pflegerunde oder ein Ziel für das Dorf. Die Bewohner kehren nachts heim. Eine laufende Abholung hat Vorrang. Mit **Bloom Dynamics → Täglich automatisch** wählt die Simulation bei Mitternacht ein neues Tagesziel.
 
 **Wo hakt es heute?** · Öffne **Hofbuch → Übersicht**. Neun Zeilen zeigen Zahlungsfähigkeit, Wasser, kritische Pflanzen, Personal, offene Aufträge, Lieferungen, Lager, erntereife Beete und das Wetterrisiko. Jede Zeile hat eine Stufe von **ruhig** bis **dringend** und nennt die Ursache in einem Satz. **Zeigen** führt zur Hofkasse, zur Wirkungskette, zum Personal, zu den Lieferungen, zu Handel und Vorräten, zur Ernte oder zum Gießplan. *(In Entwicklung auf main.)*
+
+**Warum bringt ein Beet weniger?** · Öffne **Hofbuch → Übersicht → Ursachen**. Links stehen deine bepflanzten Beete, die größten Verluste zuerst, mit Güte und erwarteter Ernte. Tippe ein Beet an: Rechts steht jeder Einfluss mit seiner Wirkung, etwa **Pflegerückstand −1 Güte** oder **Trockenstress −1 Stück**, und was du dagegen tun kannst. Zusammen ergeben die Zeilen genau die Güte und die Ernte, mit denen das Spiel rechnet. **Pflanzenverlauf** öffnet den Verlauf dieses Beets. *(In Entwicklung auf main.)*
 
 **Woran soll der Hof dich erinnern?** · Öffne **Hofbuch → Übersicht → Regeln**. Wähle **Feuchte**, **Saatvorrat**, **Ernte**, **Brunnen**, **Lager** oder **Kasse**, stelle die Grenze und die Meldungen am Tag ein und tippe **Regel anlegen**. Zu jeder vollen Stunde prüft der Hof deine Regeln und meldet sich in der Hofpost, zum Beispiel wenn ein Beet unter 35 % Feuchte fällt oder weniger als 50 € in der Kasse liegen. **Ruht** schaltet eine Regel ab, **×** entfernt sie. Unter **Verlauf** stehen die letzten Meldungen. Bei **Feuchte**, **Ernte** und **Brunnen** wählst du außerdem, was die Regel tut: **Melden**, **Vorschlagen** oder **Selbst**. Ein Vorschlag wie „Beet 4 gießen“ wartet unter **Vorschläge**, bis du **Ausführen** tippst oder ihn mit **×** verwirfst. **Selbst** gibt die Arbeit gleich in Auftrag und lässt Wasser nur bis zum **Kostenlimit** je Tag liefern. In der Liste wechselst du die Arbeitsweise jederzeit. *(In Entwicklung auf main.)*
 

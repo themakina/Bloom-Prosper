@@ -431,5 +431,24 @@ public partial class Main
         Must(V.UpkeepRule&&V.S.Upkeep!.Services==1&&V.S.Upkeep.Repairs==1,"Wartung nach Speichern und Laden");
         GD.Print("OK WARTUNG IM SPIEL · Schalter im Kühlraum, frische Zelle ohne Wartung, Wartung 2,63 € und Reparatur 10,50 € je einmal gebucht, Regelprüfung der Bedienflächen, Speichern und Laden");
         LoadWorld(Valley.Create(263));Open("");yield return 0;
+
+        // Liefervertrag: the village trade shows terms and outlook before signing, afterwards the state of the deliveries.
+        phase="Betrieb Liefervertrag";
+        V.F.Money=200;
+        Open("village");yield return 0;
+        Hit("Liefervertrag");yield return 0;
+        Ui.ChartGood("tomato");yield return 0;
+        var terms=V.DealQuote("tomato");
+        Must(Ui.DealView&&terms.Ok&&terms.Outlook=="Unrealistisch"&&Ui.HasAction("Liefervertrag schließen"),"Vertragsangebot mit Machbarkeit");
+        Ui.AuditPremium();
+        Hit("Liefervertrag schließen");yield return 0;
+        Must(V.Deal is {Done:0,K:"tomato"} deal&&deal.Price==terms.Price&&deal.Next==terms.First&&!Ui.HasAction("Liefervertrag schließen"),"Vertrag geschlossen");
+        Ui.AuditPremium();
+        Hit("Kaufanfragen");yield return 0;
+        Must(!Ui.DealView,"Zurück zu den Anfragen");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Must(V.Deal is {Done:0,K:"tomato"} signed&&signed.Next==terms.First,"Vertrag nach Speichern und Laden");
+        GD.Print("OK LIEFERVERTRAG IM SPIEL · Bedingungen und Machbarkeit im Dorfhandel, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden");
+        LoadWorld(Valley.Create(263));Open("");yield return 0;
     }
 }

@@ -405,6 +405,8 @@ personalmira31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Personalkern|OK P
 personalmiraspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL MIRA ·|StaffChecks
 personalvertretung31|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Vertretung ·|StandIn
 personalvertretungspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL VERTRETUNG ·|StaffChecks
+arbeitsstufe31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Vorrang ·|Ranks
+arbeitsstufespiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL VORRANG ·|StaffChecks
 bankspiel31|Tal/SeedBankWindow.cs|Tal/StartChecks.cs|Verbundspiel|OK SAATGUTBANK 3D ·|StartChecks
 weg31|TalCore/Wegweiser.psv|TalTests/HallTests.cs|Verbundkern|OK WEGWEISER ·|Run
 anleitung31|Tal/DecisionGuide.cs|Tal/GuidanceChecks.cs|Verbundspiel|OK ANLEITUNGEN 3D ·|GuidanceChecks
@@ -456,6 +458,8 @@ aufgabe31|TalCore/Financing.cs|TalTests/FinanceTests.cs|Betriebkern|OK BETRIEBSA
 aufgabefenster31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK BETRIEBSAUFGABE IM SPIEL ·|EnterpriseChecks
 wartung31|TalCore/Upkeep.cs|TalTests/UpkeepTests.cs|Betriebkern|OK VERSCHLEISS ·|Run
 wartungfenster31|Tal/ColdWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK WARTUNG IM SPIEL ·|EnterpriseChecks
+vertrag31|TalCore/Deals.cs|TalTests/DealTests.cs|Betriebkern|OK LIEFERVERTRAG ·|Run
+vertragfenster31|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK LIEFERVERTRAG IM SPIEL ·|EnterpriseChecks
 lastgrenze31|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|KIkern|OK MODELLDIENST ·|Run
 lastfenster31|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|KIspiel|OK KI-MODULE 3D ·|MindDeskChecks
 echtmatrix31|TalCore/ModelAdvice.cs|TalTests/RealModelTests.cs|Modellkern|OK ECHTMODELL MATRIX · gemma-4-12b-it ·|Matrix
@@ -483,3 +487,5 @@ lage31|TalCore/FarmOverview.cs|TalTests/OverviewTests.cs|Lagekern|OK BETRIEBSÜB
 lagespiel31|Tal/OverviewWindow.cs|Tal/OverviewChecks.cs|Lagespiel|OK BETRIEBSÜBERSICHT IM HOFBUCH ·|OverviewChecks
 betriebsregeln31|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Regelkern|OK BETRIEBSREGELN ·|Run
 betriebsregelspiel31|Tal/RulesWindow.cs|Tal/RulesChecks.cs|Regelspiel|OK BETRIEBSREGELN IM HOFBUCH ·|RulesChecks
+ursachen31|TalCore/BedCauses.cs|TalTests/CauseTests.cs|Ursachkern|OK URSACHEN ·|Run
+ursachenspiel31|Tal/CausesWindow.cs|Tal/CausesChecks.cs|Ursachspiel|OK URSACHEN IM HOFBUCH ·|CausesChecks

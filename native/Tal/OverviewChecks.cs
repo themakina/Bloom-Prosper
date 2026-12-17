@@ -37,6 +37,7 @@ public partial class Main
                 "store"=>Panel=="shop",
                 "harvest"=>Tool=="harvest",
                 "plants"=>Tool=="water"&&Panel=="waterplan",
+                "causes"=>Panel=="ledger"&&Ui.ReviewTab==Hud.CausesTab,
                 var t=>Panel=="ledger"&&Ui.ReviewTab==Hud.ChainTab&&"chain:"+Ui.ChainName==t
             };
             Must(ok,$"Ziel {line.Target} für {line.Title}");
