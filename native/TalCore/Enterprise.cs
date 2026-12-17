@@ -50,6 +50,23 @@ public sealed class SortedIds<V>:JsonConverter<Dictionary<int,V>>
     }
 }
 
+// Sets are saved in a fixed order as well: ordinal for names, ascending for ids.
+// A HashSet keeps the order of its history, which made two equal farms write different bytes.
+public sealed class SortedNames:JsonConverter<HashSet<string>>
+{
+    public override HashSet<string> Read(ref Utf8JsonReader reader,Type type,JsonSerializerOptions options)=>
+        new(JsonSerializer.Deserialize<string[]>(ref reader,options)??throw new JsonException());
+    public override void Write(Utf8JsonWriter writer,HashSet<string> value,JsonSerializerOptions options)=>
+        JsonSerializer.Serialize(writer,value.Order(StringComparer.Ordinal).ToArray(),options);
+}
+public sealed class SortedNumbers:JsonConverter<HashSet<int>>
+{
+    public override HashSet<int> Read(ref Utf8JsonReader reader,Type type,JsonSerializerOptions options)=>
+        new(JsonSerializer.Deserialize<int[]>(ref reader,options)??throw new JsonException());
+    public override void Write(Utf8JsonWriter writer,HashSet<int> value,JsonSerializerOptions options)=>
+        JsonSerializer.Serialize(writer,value.Order().ToArray(),options);
+}
+
 // Betriebsrechnung. The books observe the one booking place and the physical flow of goods.
 // Nothing here moves money, creates or removes goods, or changes a price.
 public sealed class CostPool
