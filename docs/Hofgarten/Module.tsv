@@ -305,7 +305,7 @@ native/TalCore/DiscoverySearch.cs	Kern	BP-138	11	–
 native/TalCore/DispatchAdvice.cs	Kern	BP-064	4	–
 native/TalCore/DispatchPlanner.cs	Kern	BP-064 BP-080	6	–
 native/TalCore/Doorway.cs	Kern	BP-014	2	–
-native/TalCore/DownpourSpell.cs	Kern	BP-103 BP-032 BP-091	11	–
+native/TalCore/DownpourSpell.cs	Kern	BP-103 BP-032 BP-091	18	–
 native/TalCore/DrySpell.cs	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	70	–
 native/TalCore/Edition.cs	Kern	BP-087 BP-091	2	–
 native/TalCore/Ehrungen.psv	Kern	BP-090 BP-094	0	–
@@ -459,7 +459,7 @@ native/TalTests/ContourTests.cs	Kerntest	BP-030	2	–
 native/TalTests/CoolingTrials.cs	Kerntest	BP-068	2	–
 native/TalTests/CounselTests.cs	Kerntest	BP-137	5	–
 native/TalTests/DispatchTests.cs	Kerntest	BP-064	13	–
-native/TalTests/DownpourTests.cs	Kerntest	BP-103 BP-032 BP-091	3	–
+native/TalTests/DownpourTests.cs	Kerntest	BP-103 BP-032 BP-091	6	–
 native/TalTests/EnterpriseTests.cs	Kerntest	BP-071 BP-069 BP-122 BP-025 BP-066	43	–
 native/TalTests/ExpansionTests.cs	Kerntest	BP-010	6	–
 native/TalTests/FarmSeasons.cs	Kerntest	BP-117	3	–
