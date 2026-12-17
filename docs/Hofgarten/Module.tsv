@@ -317,7 +317,7 @@ native/TalCore/FarmOverview.cs	Kern	BP-106 BP-071 BP-025 BP-091 BP-103	3	–
 native/TalCore/FarmReview.cs	Kern	BP-071 BP-005	23	–
 native/TalCore/FarmRules.cs	Kern	BP-079 BP-024 BP-042 BP-065	29	–
 native/TalCore/FieldAdvisor.cs	Kern	BP-080 BP-032 BP-022	19	–
-native/TalCore/Financing.cs	Kern	BP-072 BP-007	29	–
+native/TalCore/Financing.cs	Kern	BP-072 BP-007	33	–
 native/TalCore/FirstSale.cs	Kern	BP-136 BP-137	22	–
 native/TalCore/Fishing.cs	Kern	BP-047	37	–
 native/TalCore/Fixtures.cs	Kern	BP-044 BP-134	7	–
@@ -463,7 +463,7 @@ native/TalTests/DownpourTests.cs	Kerntest	BP-103 BP-032 BP-091	3	–
 native/TalTests/EnterpriseTests.cs	Kerntest	BP-071 BP-069 BP-122 BP-025 BP-066	43	–
 native/TalTests/ExpansionTests.cs	Kerntest	BP-010	6	–
 native/TalTests/FarmSeasons.cs	Kerntest	BP-117	3	–
-native/TalTests/FinanceTests.cs	Kerntest	BP-072 BP-007	10	–
+native/TalTests/FinanceTests.cs	Kerntest	BP-072 BP-007	11	–
 native/TalTests/FishingTests.cs	Kerntest	BP-047	15	–
 native/TalTests/Fixtures/Markt029.bloomtal	Kerntest	BP-111 BP-118	0	–
 native/TalTests/Fixtures/Schaugarten029.bloomtal	Kerntest	BP-111 BP-118	0	–
