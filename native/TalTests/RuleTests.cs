@@ -97,7 +97,8 @@ static class RuleTests
         string deal=Deal();
         string day=FullDay();
         string list=SeedList();
-        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall und Vertrag · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover} · {deal} · {day} · {list}");
+        string stale=Stale();
+        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall und Vertrag · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover} · {deal} · {day} · {list} · {stale}");
     }
 
     static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));
@@ -105,6 +106,53 @@ static class RuleTests
     // Saatvorrat mit Handlung: Die Regel setzt die Saat der Kultur auf den meisten Beeten bis zu ihrer Grenze auf die
     // Einkaufsliste des Fachmarkts, als Vorschlag oder selbst. Gekauft wird dabei nichts. Steht die Menge schon auf der
     // Liste oder wächst nichts, bleibt es bei der Meldung.
+    // Abbruch: Ein Vorschlag, dessen Auslöser nicht mehr zutrifft, wird nicht ausgeführt und entfällt zur nächsten vollen Stunde.
+    static string Stale()
+    {
+        var v=Valley.Create(264);v.F.Money=400;
+        Cell? at=null;
+        for(int z=0;z<=10&&at==null;z+=2)for(int x=-2;x<=10&&at==null;x+=2){
+            var c=new Cell(x,z);var r=v.Order("hoe",c);
+            if(!r.Ok)continue;
+            Work(v,r);at=c;
+        }
+        Check(at!=null,"Kein Beet für den Abbruch");
+        Work(v,v.Order("sow",at!.Value,"radish"));
+        var bed=v.F.Find(v.At(at.Value)!.Id)!;
+        int wet=v.Game.Moisture(bed),limit=Math.Clamp(wet+5,5,95);
+        Check(wet<limit,$"Beet zu feucht für die Probe ({wet} %)");
+        Check(v.AddRule("dry",limit,1,"ask").Ok&&v.CheckRules()==1,"Gießregel meldet sich");
+        var offer=v.RuleOffers.SingleOrDefault();
+        Check(offer is {Action:"water"}&&offer.Site==bed.Id,"Gießvorschlag");
+        // Von Hand gießen, bis das Beet über der Grenze liegt. Die Bestätigung führt dann nichts mehr aus.
+        for(int n=0;v.Game.Moisture(bed)<limit;n++){Check(n<6,"Gießen von Hand hebt die Feuchte nicht");Work(v,v.Order("water",at.Value));}
+        int moist=v.Game.Moisture(bed),jobs=v.Player.Jobs.Count,log=v.RuleLog.Count;decimal money=v.F.Money;
+        var no=v.ConfirmRuleOffer("water",bed.Id);
+        Check(!no.Ok&&no.Message==$"Beet {bed.Id} hat inzwischen {moist} % Feuchte, die Grenze ist {limit} %. Der Vorschlag entfällt."&&
+            v.RuleOffers.Count==1&&v.Player.Jobs.Count==jobs&&v.RuleLog.Count==log&&v.F.Money==money,$"Überholter Gießvorschlag nicht ausgeführt: {no.Message}");
+        Check(Reload(v).ConfirmRuleOffer("water",bed.Id) is {Ok:false},"Auch nach dem Laden nicht ausgeführt");
+        v.CheckRules();
+        Check(v.RuleOffers.Count==0&&v.RuleLog[^1] is {Act:"no",Spent:0} gone&&gone.Deed==offer!.Text&&gone.Site==bed.Id&&
+            gone.Text==$"Vorschlag entfällt: Beet {bed.Id} hat inzwischen {moist} % Feuchte, die Grenze ist {limit} %.","Entfällt zur vollen Stunde");
+        v=Reload(v);
+        Check(v.RuleOffers.Count==0&&v.RuleLog[^1].Act=="no","Nach dem Laden entfallen");
+        // Saatvorrat: Der Vorschlag für die Einkaufsliste entfällt, wenn inzwischen genug Saat gekauft ist.
+        int seeds=v.F.Seeds.Values.Sum(),want=seeds+3;
+        Check(v.AddRule("seeds",want,1,"ask").Ok&&v.CheckRules()==1&&v.RuleOffers.SingleOrDefault() is {Action:"list",Item:"radish"},"Saatvorschlag");
+        // Gegenprobe: Solange der Auslöser zutrifft, bleibt der Vorschlag über die volle Stunde offen.
+        v.CheckRules();
+        Check(v.RuleOffers.Count==1&&v.RuleLog[^1].Act=="ask","Gültiger Vorschlag bleibt offen");
+        while(v.F.Seeds.Values.Sum()<want)Work(v,v.Buy("radish",1));
+        var listed=v.S.Retail?.List.ToList()??[];
+        var late=v.ConfirmRuleOffer("list",0);
+        Check(!late.Ok&&late.Message.StartsWith($"Im Vorrat liegen inzwischen {v.F.Seeds.Values.Sum()} Samen, die Grenze ist {want}.",StringComparison.Ordinal)&&
+            (v.S.Retail?.List??[]).SequenceEqual(listed)&&v.RuleOffers.Count==1,$"Überholter Saatvorschlag nicht ausgeführt: {late.Message}");
+        v.CheckRules();
+        Check(v.RuleOffers.Count==0&&v.RuleLog[^1] is {Act:"no"} seedGone&&seedGone.Text.StartsWith("Vorschlag entfällt: Im Vorrat liegen inzwischen",StringComparison.Ordinal),
+            "Saatvorschlag entfällt");
+        return "überholte Gieß- und Saatvorschläge nicht ausgeführt und zur vollen Stunde mit Eintrag entfallen, gültige bleiben";
+    }
+
     static string SeedList(){
         var v=Valley.Create(263);v.F.Money=400;
         Check(v.AddRule("seeds",10,1,"ask").Ok&&v.FarmRules[0].Mode=="ask","Saatregel mit Vorschlag");
