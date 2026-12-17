@@ -27,7 +27,7 @@ def metrics(version,folder):
     src=sources(tree(commit))
     edges=dependencies(src)
     code={k:v for k,v in src.items() if k.endswith('.cs') and k.startswith('native/')}
-    types=json.loads(sp.check_output(['dotnet',CLI/'bin/Release/net8.0/Methoden.dll','--types'],input=json.dumps(code).encode()))
+    types=json.loads(sp.check_output(['dotnet',CLI/'bin/Release/net10.0/Methoden.dll','--types'],input=json.dumps(code).encode()))
     labels=Counter(t['name'].split('.')[-1] for t in types)
     lines=Counter()
     coupling=defaultdict(set)

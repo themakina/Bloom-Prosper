@@ -1,10 +1,10 @@
 <Project>
  <PropertyGroup>
-  <TargetFramework>net8.0</TargetFramework>
+  <TargetFramework>net10.0</TargetFramework>
   <ImplicitUsings>enable</ImplicitUsings>
   <Nullable>enable</Nullable>
-  <LangVersion>12</LangVersion>
-  <!-- The .NET 8 SDK's Git reader rejects SHA-256 repositories. The local game
+  <LangVersion>14</LangVersion>
+  <!-- The .NET 8 SDK's Git reader rejected SHA-256 repositories (recheck with .NET 10). The local game
        needs no Source Link. Keep explicit CI revision IDs and Git CLI checks. -->
   <EnableSourceControlManagerQueries Condition="'$(EnableSourceControlManagerQueries)' == ''">false</EnableSourceControlManagerQueries>
   <EnableSourceLink Condition="'$(EnableSourceLink)' == ''">false</EnableSourceLink>
