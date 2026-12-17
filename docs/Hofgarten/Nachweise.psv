@@ -280,6 +280,12 @@ wetterketten31|TalCore/WetSpell.cs|TalTests/WetTests.cs|Kettenkern|OK WETTERKETT
 regenjahre31|TalCore/WetSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK DAUERREGEN JAHRE ·|Years
 wetterpflege31|TalCore/WetSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK WETTERKETTEN PFLEGE ·|Years
 regen3d31|Tal/ChainWindow.cs|Tal/WetChecks.cs|Kettenspiel|OK DAUERREGEN 3D ·|WetChecks
+frost31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST BEETE ·|Beds
+frostnaechte31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST NÄCHTE ·|Nights
+frostbluete31|TalCore/Orchard.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST BLÜTEN ·|Blossoms
+frostmarkt31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST MARKT ·|Market
+frostjahre31|TalCore/FrostSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK SPÄTFROST JAHRE ·|Years
+frost3d31|Tal/ChainWindow.cs|Tal/FrostChecks.cs|Kettenspiel|OK SPÄTFROST 3D ·|FrostChecks
 windkern31|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Windkern|OK ORTSWIND ·|WindReadings
 stroemung31|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Windkern|OK STRÖMUNG ·|AirflowReadings
 windkarte31|Tal/NatureInspector.cs|Tal/PremiumChecks.cs|Windkarte|OK WINDKARTE ·|PremiumChecks

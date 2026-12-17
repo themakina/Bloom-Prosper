@@ -338,10 +338,13 @@ BP-091.03	Wirkungskette im Hofbuch	risk	Bloom Risk	Kein Modellauftrag	–
 BP-103.07	Trockenperioden mit Ankündigung und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-032.14	Trockenstress mit Folgen für Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
 BP-042.05	Drainage gegen Staunässe	resources	Bloom Resources	Kein Modellauftrag	–
-BP-066.04	Gemeinsame Knappheit aus Trockenheit und Nässe	market	Bloom Market	Kein Modellauftrag	–
-BP-091.06	Zwei Wirkungsketten in einem Fenster	risk	Bloom Risk	Kein Modellauftrag	–
+BP-066.04	Gemeinsame Knappheit aus Trockenheit, Nässe und Spätfrost	market	Bloom Market	Kein Modellauftrag	–
+BP-091.06	Drei Wirkungsketten in einem Fenster	risk	Bloom Risk	Kein Modellauftrag	–
 BP-103.09	Dauerregen mit Nässe-Stufen und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-032.16	Fäulnis durch Staunässe mit Folgen für Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
+BP-103.10	Spätfrost mit Frostnächten und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
+BP-032.17	Erfrorene Triebe und Apfelblüten mindern Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
+BP-042.06	Vlies gegen Spätfrost	resources	Bloom Resources	Kein Modellauftrag	–
 BP-032.15	Pflanzenmechanik je Art	botany	Bloom Botany	Kein Modellauftrag	–
 BP-134.03	Handgriffe am Objekt	interaction	Bedienung	Kein Modellauftrag	–
 BP-134.04	Marken und Figuren anklicken	interaction	Bedienung	Kein Modellauftrag	–

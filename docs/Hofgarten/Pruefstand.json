@@ -202,12 +202,20 @@
       "supplement": [
         "Betriebsprognose-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "298749f07418f11929a4cff286ec29ed6d79d648a08590d199ab1b493ce8e89a",
+      "results": "341b41ff60620bed9c5e841415e3cd7ab1fde1a7f50a9fd26a96af71a66ddd98",
+      "supplement": [
+        "Ehrungen-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "298749f07418f11929a4cff286ec29ed6d79d648a08590d199ab1b493ce8e89a",
-  "results": "341b41ff60620bed9c5e841415e3cd7ab1fde1a7f50a9fd26a96af71a66ddd98",
+  "code": "89c3703d508e9c3a544773083545002806310d684c111ca6d0a3131805a011d2",
+  "results": "15babc7214baca1c9a170fd9d2ab8a48fb8a1d366797ef09f863a4d93c1993ac",
   "supplement": [
-    "Ehrungen-Linux.txt"
+    "Spaetfrost-Linux.txt"
   ]
 }
