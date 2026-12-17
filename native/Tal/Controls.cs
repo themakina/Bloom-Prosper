@@ -97,6 +97,55 @@ public partial class Hud
             }
             fieldTheme.SetIcon(key,"HSlider",ImageTexture.CreateFromImage(pic));
         }
+        // Zahlenfelder: Die Pfeile sind Platten der Rolle „Mengentaste“ mit eigenen Winkeln,
+        // wie die gezeichneten Tasten − und +. Am Ende des Bereichs wird der Pfeil matt.
+        const string spin="SpinBox";
+        StyleBoxFlat Step(FaceMode mode,float heat,bool up){
+            var (fill,line,weight,_,_)=Skin(FaceRole.Stepper,mode,heat);
+            var box=(StyleBoxFlat)Plate(fill,line,Botanical.Control,weight,false).Duplicate();
+            // Außen rund, zur Mitte gerade: Beide Pfeile lesen sich als ein Paar.
+            if(up){box.CornerRadiusBottomLeft=2;box.CornerRadiusBottomRight=2;}
+            else{box.CornerRadiusTopLeft=2;box.CornerRadiusTopRight=2;}
+            return box;
+        }
+        foreach(bool up in new[]{true,false}){
+            string side=up?"up":"down";
+            var mark=Chevron(up);
+            foreach(var (state,box,mode,heat) in new[]{("","",FaceMode.None,0f),("_hover","_hovered",FaceMode.Hover,1f),
+                ("_pressed","_pressed",FaceMode.Hover|FaceMode.Down,1f),("_disabled","_disabled",FaceMode.Disabled,0f)}){
+                fieldTheme.SetIcon(side+state,spin,mark);
+                fieldTheme.SetStylebox(side+"_background"+box,spin,Step(mode,heat,up));
+                fieldTheme.SetColor(side+state+"_icon_modulate",spin,Skin(FaceRole.Stepper,mode,heat).fg);
+            }
+        }
+        fieldTheme.SetConstant("buttons_width",spin,ArrowWidth);
+        fieldTheme.SetConstant("field_and_buttons_separation",spin,3);
+        fieldTheme.SetConstant("buttons_vertical_separation",spin,2);
+    }
+    // Winkel der Zahlenfeldpfeile, 10 × 6 mit runden Enden, weiß. Die Farbe
+    // des Zustands kommt aus dem Thema. Vierfach abgetastet wie der Schieber.
+    internal const int ArrowWidth=22;
+    static ImageTexture? upMark,downMark;
+    internal static ImageTexture Chevron(bool up){
+        if((up?upMark:downMark) is {} done)return done;
+        const int fine=4,W=10,H=6;
+        const float stroke=1.8f,inset=1.2f;
+        using var pic=Image.CreateEmpty(W*fine,H*fine,false,Image.Format.Rgba8);
+        var a=new Vector2(inset,up?H-inset:inset);
+        var tip=new Vector2(W*.5f,up?inset:H-inset);
+        var b=new Vector2(W-inset,a.Y);
+        static float Segment(Vector2 p,Vector2 s,Vector2 e){
+            var d=e-s;float t=Math.Clamp((p-s).Dot(d)/d.LengthSquared(),0,1);return (p-(s+d*t)).Length();
+        }
+        for(int y=0;y<H*fine;y++)for(int x=0;x<W*fine;x++){
+            var p=new Vector2((x+.5f)/fine,(y+.5f)/fine);
+            float distance=Math.Min(Segment(p,a,tip),Segment(p,tip,b))-stroke*.5f;
+            pic.SetPixel(x,y,new Color(1,1,1,Math.Clamp(.5f-distance*fine,0,1)));
+        }
+        pic.GenerateMipmaps();
+        var texture=ImageTexture.CreateFromImage(pic);
+        texture.SetSizeOverride(new(W,H));
+        return up?upMark=texture:downMark=texture;
     }
     // Schieber des Umschalters in derselben Form wie am gezeichneten Schalter:
     // Kapsel 28 × 16, Knopf links für aus und rechts für an. Dreifach

@@ -4,16 +4,22 @@ namespace Tal;
 
 public partial class Hud
 {
+    // Grenzen stehen in jedem Bild, auf der Karte dutzendfach. Die Ecken liegen deshalb in festen Puffern.
+    readonly Vector3[] corners=new Vector3[4];
+    readonly Vector2[] screenCorners=new Vector2[4];
     void Boundary(float x,float z,float w,float d,Color c,float opacity=.14f,float stroke=2,float height=.13f,int edges=15){
         var cam=View.Eye;
-        Vector3[] source=[new(x,height,z),new(x+w,height,z),new(x+w,height,z+d),new(x,height,z+d)];
-        if(S.Terrain!=null)for(int i=0;i<4;i++)source[i]=View.OnGround(source[i]);
-        if(source.Any(q=>cam.IsPositionBehind(q)))return;
-        Vector2[] p=source.Select(q=>cam.UnprojectPosition(q)).ToArray();
+        var source=corners;var p=screenCorners;
+        source[0]=new(x,height,z);source[1]=new(x+w,height,z);source[2]=new(x+w,height,z+d);source[3]=new(x,height,z+d);
+        for(int i=0;i<4;i++){
+            if(S.Terrain!=null)source[i]=View.OnGround(source[i]);
+            if(cam.IsPositionBehind(source[i]))return;
+        }
+        for(int i=0;i<4;i++)p[i]=cam.UnprojectPosition(source[i]);
         opacity*=StylePrefs.Overlay*.01f;
         if(opacity>0){
-            if(Math.Abs((p[1]-p[0]).Cross(p[2]-p[0]))>.01f)DrawColoredPolygon([p[0],p[1],p[2]],new Color(c,opacity));
-            if(Math.Abs((p[2]-p[0]).Cross(p[3]-p[0]))>.01f)DrawColoredPolygon([p[0],p[2],p[3]],new Color(c,opacity));
+            if(Math.Abs((p[1]-p[0]).Cross(p[2]-p[0]))>.01f)DrawColoredPolygon(Three(p[0],p[1],p[2]),new Color(c,opacity));
+            if(Math.Abs((p[2]-p[0]).Cross(p[3]-p[0]))>.01f)DrawColoredPolygon(Three(p[0],p[2],p[3]),new Color(c,opacity));
         }
         for(int i=0;i<4;i++)if((edges&(1<<i))!=0)DrawLine(p[i],p[(i+1)%4],c,stroke,true);
     }
@@ -47,6 +53,7 @@ public partial class Hud
         FarmMarkers();
         IrrigationMarkers();
         PlacementMarkers();
+        PlanMarks();
         PersonMarkers();
     }
 
@@ -68,15 +75,23 @@ public partial class Hud
         }
     }
 
+    static readonly Color Unowned=new("c2c2bf");
+    readonly Dictionary<decimal,string> priceTags=[];
+    string PriceTag(decimal price){
+        if(priceTags.TryGetValue(price,out var tag))return tag;
+        if(priceTags.Count>128)priceTags.Clear();
+        return priceTags[price]=Euro.Show(price);
+    }
     void ParcelMarkers(bool land){
         if(land||App.Tool is "build" or "hoe" or "terrain"||View.Distance>= MapZoom){
-            foreach(var p in S.Land.Where(p=>land||p.Owner==0||View.Distance>=MapZoom)){
+            foreach(var p in S.Land){
+                if(!(land||p.Owner==0||View.Distance>=MapZoom))continue;
                 int x=p.Key.X*24,z=p.Key.Z*24;
-                var color=p.Owner==0?Ochre:p.Owner==1?Ice:V.Adjacent(p)?Mint:new Color("c2c2bf");
+                var color=p.Owner==0?Ochre:p.Owner==1?Ice:V.Adjacent(p)?Mint:Unowned;
                 bool pick=land&&App.PlotKey==p.Key&&p.Owner==-1;
                 Boundary(x-12,z-12,24,24,color,land?(pick?.28f:.115f):0,pick?4:1.75f,edges:p.Owner==0?FieldEdges(p.Key):15);
                 if((land||View.Distance>=MapZoom)&&(p.Owner!=0||p.Key==default))
-                    Mark(new(x,.1f,z),p.Owner==0?"Mein Hof":p.Owner==1?S.Village:$"{Euro.Show(p.Price)}",Pine,color,126);
+                    Mark(new(x,.1f,z),p.Owner==0?"Mein Hof":p.Owner==1?S.Village:PriceTag(p.Price),Pine,color,126);
             }
         }
     }
@@ -475,7 +490,7 @@ public partial class Hud
             bool dry=S.Water.Need(tile)>0;
             if(t=="sow")Button(Left,412,166,48,"Saatgut wählen",()=>App.SwitchTool("sow"),true);
             else{
-                if(extra)Button(Left,412,100,48,Valley.Label(t),()=>App.Act(V.Order(t,b.At)),!dry,size:16);
+                if(extra)Deed(b,t,Left,412,100,48,!dry,16);
                 Button(Left+(extra?107:0),412,extra?127:166,48,dry?"Rat & Gießen":"Pflanzenrat",
                     ()=>OpenCounsel(b),!extra||dry,size:16,control:"Pflanzenrat");
             }
@@ -488,10 +503,8 @@ public partial class Hud
             T(HarvestWindow(variety)+"   ·   "+(variety?.Keep??12)+" Tage lagerfähig",Left,377,Span,16,Fade);
             Button(Left,517,166,39,"Sorten im Hofatlas",()=>OpenCatalog(b.Cultivar??"sort.discovery"),size:16);
             Button(Left+175,517,172,39,"Krone & Standort",()=>OpenNature(b),size:16);
-            Button(Left,404,166,45,"Gießen",()=>App.Act(V.Order("roots",b.At)),
-                blocked:(t.Moisture<4&&F.Weather!="rain")?null:"Regen oder die vorhandene Feuchtigkeit reichen aus.");
-            Button(Left+175,404,172,45,"Pflücken",()=>App.Act(V.Order("pick",b.At)),
-                blocked:(t.Fruit>0)?null:"Am Baum sind noch keine Früchte zur Ernte bereit.",primary:true);
+            Deed(b,"roots",Left,404,166,45);
+            Deed(b,"pick",Left+175,404,172,45,true,control:"Pflücken");
             if(t.Fruit>0)T($"Bis Tag {t.RipeDay+6} pflücken. Frost beendet die Ernte.",Left,493,Span,16,Rust);
         }else if(b.Kind=="coop"){
             var flock=S.Flocks.Single(x=>x.Id==b.Id);
@@ -508,7 +521,7 @@ public partial class Hud
         }else if(b.Kind=="well"){
             T($"Brunnen   ·   {Measures.Number(S.Water.Well,Unit.Litre)} / {S.Water.WellCapacity} l",Left,320,Span,22,Ink);
             T($"Gießkanne   ·   {Measures.Number(S.Water.Can,Unit.Litre)} / {S.Water.LitresPerCan} l",Left,362,Span,22,Ink);
-            Button(Left,394,Span,44,"Wasser holen",()=>App.Act(V.Order("fill",b.At)),true);
+            Deed(b,"fill",Left,394,Span,44,true);
             Button(Left,445,Span,44,"Wasserbuch · Mischen & Prüfen",()=>OpenWater(),size:17,control:"Wasserbuch");
             Button(Left,496,Span,44,"Wasserlieferung",OpenWellSupply,size:17,
                 advice:"Prüfe den Morgenvorrat, die Trockenperiode und die heute lieferbare Wassermenge.");
@@ -518,8 +531,8 @@ public partial class Hud
             Button(Left,345,Span,45,"Programm und Wartung",()=>App.Open("station"),true);
             T(w.Auto?$"Automatik unter {w.Limit} %   ·   {w.Settings().Quota} l pro Tag":"Automatik ist aus",Left,411,Span,16,Fade);
             T($"{Measures.Show(w.Pumped,Unit.Litre)} verteilt   ·   Regenfang "+(V.Connected(b.Id)?"aktiv":"gesperrt"),Left,436,Span,15,Fade);
-            Button(Left,456,Span,42,"Kanne in Tonne leeren",()=>App.Act(V.Order("store",b.At)));
-            Button(Left,508,Span,37,V.Connected(b.Id)?"Regenzulauf schließen":"Regenzulauf öffnen",()=>App.Act(V.SetFixture(b.Id,!V.Connected(b.Id))),size:16,control:"Regenzulauf");
+            Deed(b,"store",Left,456,Span,42);
+            Deed(b,"valve",Left,508,Span,37,size:16,control:"Regenzulauf");
         }else if(b.Kind is "pond" or "lake"&&V.PoolAt(b.Id) is {} p){
             T($"{p.Adults} groß   ·   {p.Total-p.Adults} Jungfische",Left,322,Span,22,Green,false,true);
             T($"Wasserqualität   {p.Quality} %",Left,363,Span,17,Ink);
@@ -563,7 +576,7 @@ public partial class Hud
         }
         else if(b.Kind=="lamp"){
             var control=Valley.ControlFor(b)!;
-            Button(Left,342,Span,42,V.Connected(b.Id)?control.TurnOff:control.TurnOn,()=>App.Act(V.SetFixture(b.Id,!V.Connected(b.Id))),true,control:"Leuchtenschalter");
+            Deed(b,"switch",Left,342,Span,42,true,control:"Leuchtenschalter");
             Button(Left,394,Span,42,S.Lights?"Lichtautomatik ausstellen":"Lichtautomatik einschalten",App.V.ToggleLights);
             Hint(control.Effect,Left,469,Span,Fade,16,20);
         }

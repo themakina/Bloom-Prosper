@@ -324,8 +324,8 @@ static class WorkforceTests
         Ripen(yard);yard.S.Barrow=true;yard.F.Money=300;
         Accept(yard.Engage("tomke",Contract.Aushilfe));Accept(yard.Engage("enno",Contract.Aushilfe));
         foreach(var person in yard.Crew.ToList())Accept(yard.SetDuties(person.Key,person.Duties,false));
-        Check(!yard.StartCourse("tomke","animals").Ok&&yard.CourseBlock("tomke","animals").Contains("noch keine Aufgaben")&&
-            !yard.Specialise("tomke","animals").Ok&&Valley.FieldInUse("care")&&Valley.FieldInUse("harvest")&&Valley.FieldInUse("trade")&&!Valley.FieldInUse("animals"),"Tierpflege ohne Kurs");
+        Check(Valley.StaffFields.All(f=>f=="trade"||Valley.StaffTools.Any(t=>Valley.Demand(t).Field==f))&&yard.CourseBlock("tomke","animals")==""&&
+            yard.Specialise("tomke","animals").Message=="Eine Spezialisierung verlangt Stufe 3 (erfahren) in Tierpflege.","Jedes Fach hat Aufgaben und Kurse");
         Accept(yard.BookShift("tomke",yard.F.Day,300,240));Accept(yard.BookShift("enno",yard.F.Day,300,240));
         Until(yard,()=>yard.Crew.All(p=>p.OnDuty),"Schichtbeginn");
         int ripe=yard.F.Tiles[0].Id;
@@ -398,7 +398,7 @@ static class WorkforceTests
         v=Reload(v);
         frieda=v.Employee("frieda")!;
         Check(frieda.Rate is >8.8m and <=9m&&frieda.Focus=="care"&&v.Payroll.Sum(p=>p.Amount)==300-v.F.Money,"Lohnobergrenze und Lohnbuch");
-        Console.WriteLine("OK PERSONAL Fortbildung · Schubkarre erst ab Transport Stufe 1, Tierpflege ohne Kurs, Qualifikation vor Vergabe, Aufstieg nach 6 Arbeiten, 2 Kurse für 90 €, Spezialisierung +20 % Tempo, Lohnerhöhung, Prämie");
+        Console.WriteLine("OK PERSONAL Fortbildung · Schubkarre erst ab Transport Stufe 1, Kurse in allen vier Fächern, Qualifikation vor Vergabe, Aufstieg nach 6 Arbeiten, 2 Kurse für 90 €, Spezialisierung +20 % Tempo, Lohnerhöhung, Prämie");
     }
 
     // The owner's own list is the order book. Suitable orders change hands as they were placed.
@@ -478,7 +478,8 @@ static class WorkforceTests
                             v.Order(task.Tool,v.By(task.Site)!.At);
                             if(v.HandOver(present.Key).Ok)handed++;
                             break;
-                        case 10:v.AssignStaff(who,Valley.StaffTools[random.Next(Valley.StaffTools.Length)],tile.Id);break;
+                        // The six tasks of garden and orchard. This farm keeps no animals.
+                        case 10:v.AssignStaff(who,Valley.StaffTools[random.Next(6)],tile.Id);break;
                         case 11:if(random.Next(4)==0&&v.SendHome(who).Ok)early++;break;
                         case 12:if(random.Next(3)==0&&v.F.Tiles.Count<14&&v.Order("hoe",new(2*random.Next(6),4*random.Next(3))).Ok)built++;break;
                         case 13:if(random.Next(6)==0&&v.F.Tiles.Count>6&&v.Dismantle(tile.Id).Ok)built++;break;
@@ -589,6 +590,317 @@ static class WorkforceTests
         Console.WriteLine("OK PERSONAL Saatbeete · bestäubtes Beet bleibt für die Kreuzung stehen, „Hülsen schonen“ gilt auch für das Personal, 2 freie Beete selbstständig geerntet, Zuteilung bleibt möglich, Neuladen dazwischen");
     }
 
+    // A stable with hens and a rooster, bought and supplied by the owner on the first day. The night brings the first eggs.
+    const decimal StablePaidIn=568;
+    static (Valley v,int coop) Stable(int hens=2,bool rooster=true){
+        var v=Valley.Create(263);
+        v.F.Money=32+StablePaidIn;
+        Accept(v.Build("coop",new(-9,0)));
+        int coop=v.S.Flocks.Single().Id;
+        for(int i=0;i<hens;i++){Accept(v.Poultry(coop,"hen"));Drain(v);}
+        if(rooster){Accept(v.Poultry(coop,"rooster"));Drain(v);}
+        Accept(v.Game.Buy("wheat",40));
+        Accept(v.Poultry(coop,"feed"));Drain(v);
+        Accept(v.Poultry(coop,"water"));Drain(v);
+        return (Night(v),coop);
+    }
+    static int Duty(Worker w,string tool)=>w.Duties>>Array.IndexOf(Valley.StaffTools,tool)&1;
+    static bool Stall(string tool)=>tool.StartsWith("hen_",StringComparison.Ordinal);
+
+    // One round at the stable: trough, feed and eggs once each, the watering can reserved, a reload inside every step.
+    static void StableRound(){
+        var (v,coop)=Stable();
+        var flock=v.S.Flocks.Single();
+        Accept(v.Order("hoe",new(0,0)));Drain(v);
+        v.F.Seeds["radish"]=4;
+        Accept(v.Order("sow",new(0,0),"radish"));Drain(v);
+        var bed=v.F.Tiles.Single();bed.Soil.Moisture=10;
+        Check(v.F.Day==2&&flock is {Need:2,Feed:0,Water:0,CanBreed:true}&&flock.Eggs.Count==2&&v.F.Items["wheat"]==38,"Stall am zweiten Morgen");
+        Accept(v.Engage("kalle",Contract.Aushilfe));Accept(v.Engage("tomke",Contract.Aushilfe));
+        var kalle=v.Employee("kalle")!;var tomke=v.Employee("tomke")!;
+        // The field decides: Kalle may water, feed and collect, grooming takes level 2, Tomke has never kept animals.
+        Check(Duty(kalle,"hen_water")==1&&Duty(kalle,"hen_feed")==1&&Duty(kalle,"hen_collect")==1&&Duty(kalle,"hen_care")==0&&
+            Valley.StaffTools.Where(Stall).All(tool=>Duty(tomke,tool)==0)&&Valley.StaffTools.Take(6).SequenceEqual(new[]{"water","roots","weed","feed","harvest","pick"}),"Aufgaben nach Fach und Stufe");
+        Check(v.QuoteStaff("tomke","hen_feed",coop) is {Ok:false,Code:"skill",Reason:"Hühner füttern verlangt Tierpflege Stufe 1 (angelernt). Tomke hat Stufe 0 (ungelernt). Eine Fortbildung hilft."}&&
+            v.QuoteStaff("kalle","hen_care",coop) is {Ok:false,Code:"skill"} groom&&groom.Reason.StartsWith("Hühner pflegen verlangt Tierpflege Stufe 2 (geübt). Kalle hat Stufe 1")&&
+            v.QuoteStaff("kalle","hen_feed",coop) is {Ok:false,Code:"duty"}&&v.QuoteStaff("kalle","hen_feed",bed.Id) is {Ok:false,Code:"task"}&&
+            v.QuoteStaff("kalle","water",coop) is {Ok:false,Code:"task"}&&v.CourseBlock("tomke","animals")=="","Qualifikation vor der Vergabe");
+        var open=v.OpenStaffTasks();
+        Check(open.Select(t=>t.Tool).SequenceEqual(new[]{"hen_water","hen_feed","hen_care","hen_collect","water"})&&open.All(t=>t.Holder==""&&t.Wanted)&&
+            open[0].Title=="Tränke füllen · Hühnerstall"&&open[3] is {Title:"Eier sammeln · Hühnerstall",Units:1},"Offene Stallarbeit · "+string.Join(", ",open.Select(t=>t.Title)));
+        Accept(v.BookShift("kalle",v.F.Day,300,240));
+        Until(v,()=>kalle.Body.Jobs.Count>0,"Erste Stallarbeit");
+        decimal wage=Valley.ShiftWage(kalle.Rate,240),water=v.S.Water.Total;
+        // The trough needs the one watering can. The owner is told who holds it and may still do other work at the stable.
+        var mine=v.Order("water",v.By(bed.Id)!.At);
+        var same=v.Poultry(coop,"water");
+        var hand=v.ActionsAt(coop).Single(x=>x.Key=="hen_water");
+        Check(kalle.Body.Jobs.Single().Tool=="hen_water"&&v.CanHolder==kalle&&v.CanUse=="bei Kalle"&&v.StaffKit(kalle).SequenceEqual(new[]{"Gießkanne"})&&
+            !mine.Ok&&mine.Message.StartsWith("Die Gießkanne ist für Kalle Voss reserviert (Tränke füllen · Hühnerstall).")&&
+            !same.Ok&&same.Message.StartsWith("Kalle Voss ist für diese Stallarbeit bereits eingeteilt (Tränke füllen).")&&
+            !hand.Ready&&hand.Reason==same.Message&&v.Player.Jobs.Count==0&&Wages(v)==wage,"Gerätekonflikt an der Tränke · "+mine.Message+" · "+same.Message);
+        Check(v.QuoteStaff("kalle","hen_water",coop) is {Ok:false,Code:"taken",Reason:"Bereits vorgemerkt."}&&
+            v.QuoteStaff("kalle","hen_feed",coop) is {Ok:true,Kit:"Hühnerfutter",Cost:>0} offer&&offer.Start>=v.F.Minutes&&offer.End>offer.Start&&
+            v.QuoteStaff("kalle","hen_collect",coop) is {Ok:true,Kit:"Erntekiste"},"Angebot für Futter und Eier");
+        Accept(v.Poultry(coop,"care"));
+        Check(v.OpenStaffTasks().Single(t=>t.Tool=="hen_care").Holder=="Du","Pflege beim Hofbesitzer");
+        Drain(v);
+        Check(flock is {Cared:true,Joy:72},"Eigene Stallpflege neben dem Personal");
+        Valley Halfway(string tool){
+            Until(v,()=>v.Employee("kalle") is {} k&&k.Body.Work>0&&k.Body.Jobs[0].Tool==tool,"Schritt "+tool);
+            var saved=ValleyStore.Encode(v);
+            v=ValleyStore.Decode(saved);
+            Check(ValleyStore.Encode(v).SequenceEqual(saved),"Neuladen im Schritt "+tool);
+            kalle=v.Employee("kalle")!;flock=v.S.Flocks.Single();
+            Until(v,()=>kalle.Body.Jobs.FirstOrDefault()?.Tool!=tool,"Abschluss "+tool);
+            return v;
+        }
+        v=Halfway("hen_water");
+        Check(flock is {Water:2,Feed:0}&&v.S.Water.Total==water+2&&v.StaffTotals.Tasks==1&&v.CanHolder==null&&v.CanUse=="frei"&&v.Order("water",v.By(v.F.Tiles.Single().Id)!.At).Ok,"Tränke einmal gefüllt, Kanne wieder frei");
+        v.Cancel();
+        v=Halfway("hen_feed");
+        Check(flock is {Water:2,Feed:2}&&v.F.Items["wheat"]==36&&v.StaffTotals.Tasks==2&&!v.Poultry(coop,"feed").Ok,"Futter einmal gebucht");
+        // The newest fertile egg stays in the nest while a brood is possible. It is the owner's decision.
+        v=Halfway("hen_collect");
+        Check(flock.Eggs.Count==1&&flock.CanBreed&&flock.BreedingEgg==flock.Eggs[0]&&v.LoadUnits(kalle)==1&&v.F.Stats["eggs"]==1&&Lots(v,"egg")==1&&
+            Free(v,"egg")==0&&v.StaffTotals.Tasks==3&&!v.OpenStaffTasks().Any(t=>t.Tool=="hen_collect")&&
+            v.QuoteStaff("kalle","hen_collect",coop) is {Ok:false,Code:"task"},"Ein Ei in der Kiste, das Brutei bleibt");
+        Accept(v.Poultry(coop,"breed"));Drain(v);
+        Until(v,()=>kalle.Load==null,"Eier am Haus");
+        Check(flock is {Brood:Flock.BroodDays}&&flock.Eggs.Count==0&&Free(v,"egg")==1&&v.S.Lots.Single(l=>l.K=="egg") is {Source:var source,Day:2}&&source==coop,"Brut aus dem geschonten Ei, Ei im Lager");
+        EnterpriseTests.Audit(v,StablePaidIn);
+        // The garden comes after the stable, with the same watering can.
+        Until(v,()=>kalle.Body.Jobs.Count==0&&kalle.Body.Next==null&&v.StaffTotals.Tasks==4,"Gießen nach der Stallrunde");
+        Accept(v.SendHome("kalle"));
+        Until(v,()=>!kalle.OnDuty,"Schichtende");
+        v=Reload(v);
+        kalle=v.Employee("kalle")!;flock=v.S.Flocks.Single();
+        Check(Wages(v)==wage&&v.Payroll.Single()==new WageSlip(2,"kalle",240,wage,"Schicht")&&kalle.Practice["animals"]==3&&kalle.Practice["care"]==1&&
+            v.Game.Wet(v.F.Tiles.Single())&&v.OpenStaffTasks().Count==0&&flock is {Water:2,Feed:2,Cared:true}&&v.F.Items["wheat"]==36,"Lohn, Wasser und Futter je einmal");
+        EnterpriseTests.Audit(v,StablePaidIn);
+        Console.WriteLine($"OK PERSONAL Stallrunde · Tränke 2 l, Futter 2 Portionen und 1 Ei je einmal gebucht, Gießkanne für die Tränke reserviert, Brutei bleibt im Nest, Laden mitten in jedem der 3 Schritte, Lohn {Euro.Show(wage)} einmal");
+    }
+
+    // Seven days in which nobody but the staff looks after the stable: Selma on her working days, a booked
+    // temp at the weekend and whenever she is ill. Feed, water, eggs and wages once each, with and without loading alike.
+    static void StableWeek(){
+        static (string data,string facts) Play(bool reload){
+            var random=new Random(263);
+            var (v,coop)=Stable();
+            Accept(v.Poultry(coop,"feed"));Drain(v);
+            Accept(v.Poultry(coop,"water"));Drain(v);
+            Accept(v.Engage("selma",Contract.Vollzeit));Accept(v.Engage("kalle",Contract.Aushilfe));Accept(v.Engage("frieda",Contract.Aushilfe));
+            Check(Valley.StaffTools.Where(Stall).All(tool=>Duty(v.Employee("selma")!,tool)==1)&&v.PlanText(v.Employee("selma")!)=="Mo Di Mi Do Fr 08:00–16:00","Tierwirtin mit allen Stallaufgaben");
+            v=Night(v);
+            int wheat=v.F.Items["wheat"],saves=0,own=0,ill=0,rounds=0;
+            decimal cash=v.F.Money,used=v.S.Water.Total;
+            List<string> cover=[];
+            for(int day=3;day<=9;day++){
+                Check(v.F.Day==day&&v.S.Flocks.Single() is {Feed:0,Water:0,Cared:false},$"Morgen von Tag {day}");
+                // The contract decides who comes. A day off or a sick note is covered by a temp booked for two hours.
+                var plan=v.PlannedShift(v.Employee("selma")!,day);
+                string who=plan is {Kind:"Schicht"}?"selma":new[]{"kalle","frieda"}.First(key=>v.BookingBlock(key,day,480,120)=="");
+                if(who=="selma")own++;
+                else{
+                    Accept(v.BookShift(who,day,480,120));
+                    cover.Add($"{Valley.WeekdayNames[Valley.Weekday(day)]} {v.Employee(who)!.Name.Split(' ')[0]}");
+                    if(plan!=null)ill++;
+                }
+                decimal nest=v.F.Stats["eggs"];
+                while(v.F.Minutes<1020){
+                    v.Advance(1+random.Next(12));
+                    v.FlushNotes();
+                    bool save=random.Next(4)==0;
+                    if(save&&reload){v=Reload(v);saves++;}
+                }
+                var flock=v.S.Flocks.Single();
+                if(v.F.Stats["eggs"]>nest)rounds++;
+                Check(flock.Feed==flock.Need&&flock.Water==flock.Need&&(flock.Cared||who!="selma")&&flock.Eggs.Count==1&&flock.CanBreed&&
+                    v.Player.Jobs.Count==0&&v.Crew.All(w=>!w.OnDuty&&w.Load==null)&&v.CanHolder==null&&OneWageADay(v)&&
+                    v.Payroll.Single(p=>p.Day==day&&p.Kind=="Schicht").Who==who,
+                    $"Abend von Tag {day} · {who} · Trog {flock.Feed}/{flock.Water} · gepflegt {flock.Cared} · Nest {flock.Eggs.Count} · Lohnzettel {string.Join(",",v.Payroll.Where(p=>p.Day==day).Select(p=>p.Who+" "+p.Kind))}");
+                EnterpriseTests.Audit(v,StablePaidIn);
+                if(day==9)break;
+                Accept(v.Finish());v.FlushNotes();
+                if(reload)v=Reload(v);
+            }
+            var stall=v.S.Flocks.Single();
+            int laid=v.F.Reports.Sum(r=>r.Log.Eggs),collected=(int)v.F.Stats["eggs"];
+            decimal wages=v.Payroll.Sum(p=>p.Amount);
+            var eggs=v.S.Lots.Where(l=>l.K=="egg").ToArray();
+            decimal labour=eggs.Sum(l=>v.Books.Lots.TryGetValue(l.Origin,out var pool)?pool.Parts.GetValueOrDefault(Valley.LabourPart):0)+
+                v.Books.Centres.Values.Sum(c=>c.Parts.GetValueOrDefault(Valley.LabourPart));
+            Check(v.F.Items["wheat"]==wheat-14&&v.S.Water.Total==used+14&&laid==collected+1&&eggs.Sum(l=>l.N)==collected&&eggs.All(l=>l.Source==coop)&&
+                own+cover.Count==7&&own>=3&&cash-v.F.Money==wages&&v.StaffTotals.Shifts==7&&v.StaffTotals.Tasks==14+own+rounds&&stall.Joy>=85&&eggs.Any(l=>l.Q==2)&&
+                labour>0&&labour<wages&&v.Earnings(7).IdleLabour==wages-labour,
+                $"Woche · Weizen {wheat-v.F.Items["wheat"]} · Wasser {v.S.Water.Total-used} · gelegt {laid} · gesammelt {collected} · Chargen {eggs.Sum(l=>l.N)} · {v.StaffTotals} · eigene Tage {own} · Sammelgänge {rounds} · beste Güte {eggs.Where(l=>l.Q==2).Sum(l=>l.N)} · Löhne {wages} · Kasse {cash-v.F.Money} · Wohlbefinden {stall.Joy} · Lohn auf Eiern {labour} · ohne Zuordnung {v.Earnings(7).IdleLabour}");
+            return (Canon(v),$"7 Tage ohne eigene Stallarbeit · Selma Aydin an {own} Tagen, Aushilfe an {cover.Count} ({string.Join(", ",cover)}{(ill>0?$", davon {ill} wegen Krankheit":"")}) · 14 Portionen Futter, 14 l Wasser · {collected} Eier gesammelt, davon {eggs.Where(l=>l.Q==2).Sum(l=>l.N)} in bester Güte · Wohlbefinden {stall.Joy} % · {v.StaffTotals.Tasks} Arbeiten · Löhne {Euro.Show(wages)}, davon {Euro.Show(labour)} auf Eiern und Stall"+(reload?$" · {saves} Zwischenstände":""));
+        }
+        var straight=Play(false);var loaded=Play(true);
+        Check(straight.data==loaded.data,"Speichern und Laden ändern die Stallwoche");
+        Console.WriteLine("OK PERSONAL Stallwoche · "+loaded.facts+" · Verlauf mit und ohne Laden gleich");
+    }
+
+    // An older staff book takes the stable on with the first step of the clock. Missing feed is said once a day.
+    // Two stables share the grain and nothing is promised twice. The owner's own stable order changes hands.
+    static void StableRules(){
+        var (v,coop)=Stable();
+        Accept(v.Engage("selma",Contract.Aushilfe));Accept(v.Engage("kalle",Contract.Aushilfe));
+        int stable=Valley.StaffTools.Where(Stall).Sum(tool=>1<<Array.IndexOf(Valley.StaffTools,tool));
+        foreach(var w in v.Crew)w.Duties&=~stable;
+        v.S.Staff!.Rules=0;
+        var old=ValleyStore.Encode(v);
+        v=ValleyStore.Decode(old);
+        Check(ValleyStore.Encode(v).SequenceEqual(old)&&v.S.Staff!.Rules==0&&v.Crew.All(w=>(w.Duties&stable)==0),"Älteres Personalbuch lädt unverändert");
+        v.Advance(.05);
+        var selma=v.Employee("selma")!;var kalle=v.Employee("kalle")!;
+        Check(v.S.Staff!.Rules==Valley.StaffRules&&(selma.Duties&stable)==stable&&Duty(kalle,"hen_care")==0&&Duty(kalle,"hen_feed")==1&&
+            v.Notices.Count(n=>n.Text.StartsWith("Angestellte mit Tierpflege versorgen jetzt auch den Hühnerstall."))==1,"Stallaufgaben nach dem ersten Schritt");
+        Accept(v.SetDuties("kalle",kalle.Duties&~(1<<Array.IndexOf(Valley.StaffTools,"hen_feed")),true));
+        v=Reload(v);v.Advance(.05);
+        Check(Duty(v.Employee("kalle")!,"hen_feed")==0&&v.Notices.Count(n=>n.Text.StartsWith("Angestellte mit Tierpflege"))==1,"Abgeschaltete Aufgabe bleibt aus");
+        var damaged=Reload(v);damaged.S.Staff!.Rules=Valley.StaffRules+1;
+        try{ValleyStore.Encode(damaged);Check(false,"Unbekannter Regelstand angenommen");}catch(InvalidDataException){}
+        // Not enough grain: Selma does the rest of the round and says it once. Bought feed is taken at once.
+        v.F.Items["wheat"]=1;v.F.Money+=50;
+        Accept(v.BookShift("selma",v.F.Day,v.F.Minutes>=480?(int)Math.Ceiling(v.F.Minutes/5)*5:480,240));
+        selma=v.Employee("selma")!;
+        var flock=v.S.Flocks.Single();
+        Until(v,()=>selma.OnDuty&&flock.Water==flock.Need&&flock.Cared&&selma.Load==null&&selma.Body.Jobs.Count==0&&selma.Body.Next==null,"Stallrunde ohne Futter");
+        v.Advance(30);
+        string shortText="Für den Hühnerstall fehlt Hühnerfutter. Das Personal kann erst füttern, wenn du nachgekauft hast.";
+        var warned=v.NewStaffWarnings();
+        Check(flock.Feed==0&&v.F.Items["wheat"]==1&&warned.Count(n=>n.Text==shortText)==1&&v.Notices.Single(n=>n.Text==shortText) is {Count:1,Site:var site}&&site==coop&&
+            !v.OpenStaffTasks().Any(t=>t.Tool=="hen_feed")&&v.NewStaffWarnings().Count==0,"Fehlendes Futter einmal gemeldet");
+        v.FlushNotes();v=Reload(v);v.BeginObserving();
+        selma=v.Employee("selma")!;flock=v.S.Flocks.Single();
+        v.Advance(30);
+        Check(v.Notices.Single(n=>n.Text==shortText).Count==1&&v.NewStaffWarnings().Count==0,"Nach dem Laden keine zweite Meldung");
+        Accept(v.Game.Buy("wheat",5));
+        Until(v,()=>flock.Feed==flock.Need,"Fütterung nach dem Kauf");
+        Check(v.F.Items["wheat"]==4&&v.Notices.Single(n=>n.Text==shortText).Count==1,"Gekauftes Futter genutzt");
+        // A second stable with one hen. Kalle has promised the last two portions to the first one.
+        Accept(v.SendHome("selma"));
+        Until(v,()=>!selma.OnDuty,"Schichtende");
+        Check(v.Build("coop",new(4,1)).Ok,"Zweiter Stall");
+        int second=v.S.Flocks.Single(f=>f.Id!=coop).Id;
+        Accept(v.Poultry(second,"hen"));Drain(v);
+        v=Night(v);
+        kalle=v.Employee("kalle")!;selma=v.Employee("selma")!;
+        v.F.Items["wheat"]=2;
+        Accept(v.SetDuties("kalle",kalle.Duties|stable&~(1<<Array.IndexOf(Valley.StaffTools,"hen_care")),false));
+        Accept(v.SetDuties("selma",selma.Duties,false));
+        Accept(v.BookShift("kalle",v.F.Day,480,180));Accept(v.BookShift("selma",v.F.Day,480,180));
+        Until(v,()=>kalle.OnDuty&&selma.OnDuty,"Schichtbeginn zu zweit");
+        var first=v.S.Flocks.Single(f=>f.Id==coop);var other=v.S.Flocks.Single(f=>f.Id==second);
+        Check(first is {Need:2,Feed:0}&&other is {Need:1,Feed:0}&&v.OpenStaffTasks().Count(t=>t.Tool=="hen_feed")==2,"Zwei hungrige Ställe");
+        Accept(v.AssignStaff("kalle","hen_feed",coop));
+        var refused=v.QuoteStaff("selma","hen_feed",second);
+        var mine=v.Poultry(second,"feed");
+        Check(refused is {Ok:false,Code:"fodder"}&&!mine.Ok&&mine.Message.StartsWith("Das letzte Hühnerfutter ist für das Personal vorgemerkt.")&&v.Player.Jobs.Count==0,
+            "Futter nicht doppelt versprochen · "+refused.Reason+" · "+mine.Message);
+        Until(v,()=>first.Feed==2,"Fütterung im ersten Stall");
+        Check(v.F.Items["wheat"]==0&&other.Feed==0,"Futter einmal verbraucht");
+        // The owner's own order changes hands as it was placed. Grooming stays where the level is missing.
+        Accept(v.Game.Buy("wheat",2));
+        Accept(v.Poultry(second,"feed"));
+        var planned=v.Player.Jobs.ToList();
+        var passed=v.HandOver("selma");
+        Check(passed.Ok&&passed.Message=="1 Auftrag an Selma Aydin übergeben"&&v.Player.Jobs.Count==0&&selma.Body.Jobs.SequenceEqual(planned),"Eigener Stallauftrag übergeben · "+passed.Message);
+        v=Reload(v);
+        Until(v,()=>v.S.Flocks.Single(f=>f.Id==second).Feed==1,"Übergebene Fütterung");
+        Accept(v.Poultry(coop,"care"));
+        var kept=v.HandOver("kalle");
+        Check(!kept.Ok&&kept.Message.StartsWith("Hühner pflegen verlangt Tierpflege Stufe 2")&&v.Player.Jobs.Single().Tool=="hen_care","Pflege bleibt beim Besitzer · "+kept.Message);
+        Drain(v);
+        Check(v.F.Items["wheat"]==1&&OneWageADay(v),"Futter und Lohn je einmal");
+        EnterpriseTests.Audit(v,StablePaidIn+50);
+        Console.WriteLine("OK PERSONAL Stallregeln · älteres Personalbuch übernimmt die Stallarbeit beim ersten Schritt, fehlendes Futter einmal gemeldet und nach dem Kauf genutzt, zwei Ställe ohne doppelt versprochenes Futter, eigener Stallauftrag übergeben, Pflege bleibt ohne Stufe 2 beim Besitzer");
+    }
+
+    // A seed line as the seed bank keeps it, without the generations before it.
+    static Strain SeedLine(Valley v,string crop,int seeds){
+        var bank=v.Diary.Bank??=new();
+        var line=new Strain{Id=bank.Next+1,Crop=crop,Dam=bank.Next,Generation=1,Filial=2,Born=v.F.Day,Last=v.F.Day,
+            Seeds=seeds,Grade=seeds,Saved=seeds};
+        bank.Next+=2;bank.Lines.Add(line);bank.Bred++;bank.Top=Math.Max(bank.Top,1);
+        v.F.Seeds[crop]+=seeds;
+        return line;
+    }
+    // Planned sowing changes hands with crop, spacing and seed lot. Its seed stays reserved and is used exactly once.
+    static void Sowing(){
+        var v=Valley.Create(263);
+        v.F.Money=300;v.F.Items["compost"]=1;
+        for(int i=0;i<6;i++)Accept(v.Order("hoe",new(2*i,0)));
+        Drain(v);
+        int radish=Planting.For(Valley.Content.Goods["radish"],0).Portions,pea=Planting.For(Valley.Content.Goods["pea"],0).Portions;
+        v.F.Seeds["radish"]=3*radish;
+        var line=SeedLine(v,"pea",pea);
+        Accept(v.ChooseSeed("pea",line.Id));
+        int[] bed=v.F.Tiles.Select(t=>t.Id).ToArray();
+        Accept(v.Engage("tomke",Contract.Aushilfe));Accept(v.Engage("enno",Contract.Aushilfe));
+        Accept(v.BookShift("tomke",v.F.Day,300,240));Accept(v.BookShift("enno",v.F.Day,300,240));
+        var tomke=v.Employee("tomke")!;
+        Until(v,()=>tomke.OnDuty&&v.Employee("enno")!.OnDuty,"Schichtbeginn");
+        decimal sown=v.F.Stats.GetValueOrDefault("sown");
+        Accept(v.Order("sow",At(v,0),"radish"));Accept(v.Order("sow",At(v,1),"radish"));Accept(v.Order("sow",At(v,2),"pea"));
+        Accept(v.Order("feed",At(v,3)));Accept(v.Order("sow",At(v,3),"radish"));
+        var planned=v.Player.Jobs.ToList();
+        Check(planned[2].Line==line.Id&&v.FreeSeed("radish")==0&&v.FreeOf("pea",line.Id)==0&&v.Player.Work==0,"Eigene Aussaat geplant");
+        // The rows of the task list and who may take them.
+        var rows=v.OpenStaffTasks().Where(t=>t.Tool=="sow").ToList();
+        Check(rows.Count==4&&rows.All(t=>t.Holder=="Du")&&rows[2].Title=="Aussäen · Erbse · Beet "+bed[2],"Aussaat in der Aufgabenliste · "+string.Join(" | ",rows.Select(t=>t.Title+" "+t.Holder)));
+        var skill=v.QuoteStaff("enno","sow",bed[0]);
+        Check(!skill.Ok&&skill.Code=="skill"&&skill.Reason.StartsWith("Aussäen verlangt Gartenpflege Stufe 2"),"Aussaat erst ab Stufe 2 · "+skill.Reason);
+        var quote=v.QuoteStaff("tomke","sow",bed[2]);
+        Check(quote.Ok&&quote.Kit==$"{v.StrainName(line)} · {(pea==1?"1 Saatportion":$"{pea} Saatportionen")}","Saatposten im Angebot · "+quote.Kit);
+        var shared=v.QuoteStaff("tomke","sow",bed[3]);
+        Check(!shared.Ok&&shared.Code=="taken"&&shared.Reason.StartsWith("An diesem Beet stehen weitere Aufträge von dir"),"Ein Beet bleibt in einer Hand · "+shared.Reason);
+        // One sowing from the list. The seed lot goes with it and stays reserved.
+        Accept(v.AssignStaff("tomke","sow",bed[2]));
+        Check(tomke.Body.Jobs.SequenceEqual([planned[2]])&&!v.Player.Jobs.Contains(planned[2])&&v.FreeOf("pea",line.Id)==0&&
+            v.OpenStaffTasks().Single(t=>t.Site==bed[2]).Holder=="Tomke Harms","Aussaat einzeln übergeben");
+        var claim=v.Order("sow",At(v,2),"radish");
+        Check(!claim.Ok&&claim.Message.StartsWith("Tomke Harms ist hier bereits eingeteilt (Aussäen)"),"Beet beim Personal · "+claim.Message);
+        var spent=v.Order("sow",At(v,4),"pea");
+        Check(!spent.Ok&&spent.Message.StartsWith("Zu wenig Saatgut"),"Saat beim Personal vorgemerkt · "+spent.Message);
+        // The rest of the plan through the order book. The bed with two orders stays with the player.
+        var passed=v.HandOver("tomke");
+        Check(passed.Ok&&passed.Message.StartsWith("2 Aufträge an Tomke Harms übergeben")&&passed.Message.EndsWith("Mehrere Aufträge am selben Ziel bleiben bei dir.")&&
+            tomke.Body.Jobs.SequenceEqual([planned[2],planned[0],planned[1]])&&v.Player.Jobs.SequenceEqual([planned[3],planned[4]])&&v.FreeSeed("radish")==0,
+            "Übergabe mit Aussaat · "+passed.Message);
+        v=Reload(v);tomke=v.Employee("tomke")!;
+        Check(tomke.Body.Jobs.Count(j=>j.Tool=="sow")==3&&v.FreeSeed("radish")==0&&v.FreeOf("pea",line.Id)==0,"Vorgemerkte Saat nach dem Laden");
+        // Saved in the middle of the first sowing.
+        Until(v,()=>tomke.Body.Work>0&&tomke.Body.Jobs[0].Tool=="sow","Aussaat beginnt");
+        string before=Canon(v);
+        v=Reload(v);tomke=v.Employee("tomke")!;
+        Check(Canon(v)==before&&tomke.Body.Work>0,"Mitten in der Aussaat gespeichert und geladen");
+        Until(v,()=>tomke.Body.Jobs.Count==0&&!v.Busy,"Aussaat erledigt");
+        var tiles=v.F.Tiles;
+        Check(tiles[0].Crop=="radish"&&tiles[1].Crop=="radish"&&tiles[2].Crop=="pea"&&tiles[3].Crop=="radish"&&tiles[3].Feed&&tiles[4].Crop==""&&
+            v.StrainOf(tiles[2]).Id==line.Id&&v.StrainOf(tiles[0]).Trade&&v.Line(line.Id)!.Seeds==0&&v.F.Seeds["radish"]==0&&v.F.Seeds["pea"]==0&&
+            v.F.Stats["sown"]==sown+4&&v.StaffTotals.Tasks==3&&tomke.Practice["care"]==3,"Saat genau einmal verbraucht · Linie bleibt · "+
+            string.Join(",",tiles.Select(t=>t.Crop+(t.Feed?"+":"")))+$" · Linie {v.StrainOf(tiles[2]).Id}/{line.Id} · Saat {v.F.Seeds["radish"]} {v.F.Seeds["pea"]} · gesät {v.F.Stats["sown"]-sown} · Arbeiten {v.StaffTotals.Tasks} · Übung {tomke.Practice["care"]}");
+        decimal labour=bed.Take(3).Sum(id=>v.Books.Centres.TryGetValue(id,out var pool)?pool.Parts.GetValueOrDefault(Valley.LabourPart):0);
+        Check(labour>0&&bed.Take(3).All(id=>v.Books.Centres[id].Parts.GetValueOrDefault(Valley.LabourPart)>0)&&v.Payroll.Count==2&&OneWageADay(v),"Lohnanteil auf den gesäten Beeten · "+labour);
+        // A sowing left at the end of the shift or by a stop is gone, and its seed is free again.
+        v.F.Seeds["radish"]=2*radish;
+        Accept(v.Order("sow",At(v,4),"radish"));Accept(v.Order("sow",At(v,5),"radish"));
+        Accept(v.AssignStaff("tomke","sow",bed[4]));Accept(v.AssignStaff("tomke","sow",bed[5]));
+        Check(v.FreeSeed("radish")==0&&v.Player.Jobs.Count==0,"Zweite Übergabe");
+        var stop=v.StopStaff("tomke");
+        Check(stop.Ok&&stop.Message.Contains("Die geplante Aussaat ist verworfen, die Saat ist wieder frei.")&&v.FreeSeed("radish")==2*radish&&
+            tomke.Body.Jobs.Count==0,"Abbruch gibt die Saat frei · "+stop.Message);
+        Accept(v.Order("sow",At(v,4),"radish"));Accept(v.Order("sow",At(v,5),"radish"));
+        Accept(v.AssignStaff("tomke","sow",bed[4]));Accept(v.AssignStaff("tomke","sow",bed[5]));
+        Accept(v.SendHome("tomke"));
+        Until(v,()=>!tomke.OnDuty,"Vorzeitiges Schichtende");
+        Check(v.FreeSeed("radish")>=radish&&Told(v,"schafft die Aussaat an ")&&Told(v,"Die Saat ist wieder frei.")&&tiles[5].Crop=="","Schichtende meldet liegengebliebene Aussaat");
+        v=Reload(v);
+        Console.WriteLine($"OK PERSONAL Aussaat · Erbse aus {v.StrainName(line)} und 2 Beete Radieschen an Tomke übergeben, Saat vorgemerkt, mitten in der Aussaat gespeichert und geladen, Saat genau einmal verbraucht, Linie bleibt, Lohnanteil {Euro.Show(labour)} auf den Beeten, Aussaat ab Gartenpflege Stufe 2, Beet mit zwei Aufträgen bleibt beim Spieler, Abbruch und Schichtende geben die Saat frei");
+    }
+
     public static void Run(){
         FirstShift();
         HarvestRun();
@@ -599,5 +911,9 @@ static class WorkforceTests
         TwoWeeks();
         SeedBeds();
         Guidance();
+        StableRound();
+        StableWeek();
+        StableRules();
+        Sowing();
     }
 }

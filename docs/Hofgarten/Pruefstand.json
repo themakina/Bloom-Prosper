@@ -202,12 +202,72 @@
       "supplement": [
         "Betriebsprognose-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "298749f07418f11929a4cff286ec29ed6d79d648a08590d199ab1b493ce8e89a",
+      "results": "341b41ff60620bed9c5e841415e3cd7ab1fde1a7f50a9fd26a96af71a66ddd98",
+      "supplement": [
+        "Ehrungen-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "bfa9454b5460f45266fab3fe9b635e76face02d6f8dc55881f061d1290c10801",
+      "results": "1aabd10c0224802b18dda29a5d29271a6678628607521279a9678db4834258bd",
+      "supplement": [
+        "Weltgriffe-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "35fc3f8600efcd90a32ad84f22bd56cb4d70d18267f19659f7c7d3dead3d556a",
+      "results": "848d5ab242489065fbe672d1554c7f2be95156e18d5d437da72f0d4993fbbdeb",
+      "supplement": [
+        "Kleinmodell-Linux.txt",
+        "Modellantwort-Linux.txt",
+        "Startskript-Linux.txt",
+        "Zwischenspeicher-Linux.txt"
+      ],
+      "parallel": {
+        "Kleinmodell-Linux.txt": {
+          "platform": "Linux",
+          "code": "0cabb2c7c3ee13ebd04bbc16efbf4b6f975bc00903ec761e25a71e898d5a8dd2",
+          "results": "829fc7d709417a10d7f6638c17f22d7cd5462ec8348028cd00d042d54c4de6f7"
+        },
+        "Modellantwort-Linux.txt": {
+          "platform": "Linux",
+          "code": "3d88fe87eec7a669a3c289aa84ab1b13b54b0d75314eca87449f0a4b3800ab7d",
+          "results": "84fd349b479689d2a1d245055084d2fb0f26a90fc258a6f9971dc6e7abcfdcd7"
+        },
+        "Zwischenspeicher-Linux.txt": {
+          "platform": "Linux",
+          "code": "6b8d5e1583429d8201857d34636c8c2cb66f7c488dc5bb06c2fe5bfd2e6cdd2f",
+          "results": "11835a0971e2bb726b0d9671c4b964f461909335c3e0843d4db74b46b75ef36c"
+        }
+      }
+    },
+    {
+      "platform": "Linux",
+      "code": "37d59de28b2bc8b96b10ecad1726f49cc806125da65608cd01e1ebb60c9600a5",
+      "results": "6d403d89cb3ea0f945aa009155d51cde48dae9d9a1ec0e9788f96a43e6edbac6",
+      "supplement": [
+        "Bedienfeinschliff-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "88da23eab8c3ed54a00f92e5e0936483acbce2ffc61e54e12fdce94838bb3afc",
+      "results": "bedbb23fcbe5f19b3b2cfea91607d7e3fb97a5397ae80943f8d90f8c0e9ffce1",
+      "supplement": [
+        "Stall-Aussaat-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "298749f07418f11929a4cff286ec29ed6d79d648a08590d199ab1b493ce8e89a",
-  "results": "341b41ff60620bed9c5e841415e3cd7ab1fde1a7f50a9fd26a96af71a66ddd98",
+  "code": "cda75e9668bdf14ce9e9a6381c6f81706dd9d4a3e0cf24629cc9ad6485335385",
+  "results": "8869390e295367308c980bdfad9d6ffb29eab0381589e03108085ab167e16062",
   "supplement": [
-    "Ehrungen-Linux.txt"
+    "Hofalltag-Linux.txt"
   ]
 }

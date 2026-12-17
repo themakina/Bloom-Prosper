@@ -320,7 +320,7 @@ public partial class Hud
         }
         Option(0,"Kurzinfos","Hinweise für Maus und Tastaturfokus. Sperrgründe bleiben sichtbar.",h.Tips,h with{Tips=!h.Tips});
         Option(1,"Hofrat","Handlungsvorschläge zu Vorräten, Versorgung und Zahlungen.",h.Advice,h with{Advice=!h.Advice});
-        Option(2,"Einstieg","Angebot eines freiwilligen Lernwegs und Schritte für Einsteiger.",h.Prompt,h with{Prompt=!h.Prompt});
+        Option(2,"Einstieg","Angebot eines freiwilligen Lernwegs und die Zeile mit dem nächsten Schritt über der Werkzeugleiste.",h.Prompt,h with{Prompt=!h.Prompt});
         Button(184,699,362,49,"Hilfestufe zurücksetzen",()=>{counsel=null;advicePage=0;Prefs(h with{Level=HelpLevel.Standard,Tips=true,Advice=true,Prompt=true,Library=h.Library is {} l?l with{Silent=[],Understood=[]}:null});});
         Button(563,699,402,49,"Kategorien der Hofpost",()=>{CloseGuide();OpenJourney("",true);});
         Button(983,699,424,49,"Schrift, Kontrast und Tasten",()=>GoToTopic("settings"));

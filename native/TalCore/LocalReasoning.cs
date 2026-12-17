@@ -72,14 +72,16 @@ public sealed class LoopbackChat : ILocalInference
     static readonly HttpClient http=new(new HttpClientHandler{AllowAutoRedirect=false,UseProxy=false,UseCookies=false}){
         Timeout=Timeout.InfiniteTimeSpan,MaxResponseContentBufferSize=Limit
     };
+    // The schema permits line breaks and indentation, and models use them unless asked not to.
+    // Every token of the answer costs about half a second on a 12B model without a graphics card.
     static string Instruction(string action,string brief){
-        const string output=" Wähle genau einen Schlüssel aus choices. Antworte nur als JSON mit choice und tone.";
+        const string output=" Wähle genau einen Schlüssel aus choices. Antworte in einer Zeile ohne Leerzeichen, nur als JSON mit choice und tone.";
         if(brief!="")return brief+output;
         return action switch{
             "botany.bed"=>"Berate am Beet passend zur Frage. Prüfe Standort, Feuchte und letzte Pflege. Bei Nässe kein Wasser. Ändere keine Mengen."+output,
             "creative.seat"=>"Wähle die passendste geprüfte Sitzplatzvorschau nach Wunsch, Schatten, Preis, Material und Weg."+output,
             "priority.morning"=>"Welcher erste Schritt passt zur Priorität? Beachte Fristen, Verderb, Trockenheit, Wetter und Wege."+output,
-            _=>"Wähle genau eine erlaubte Option passend zum Ziel. Bei market.counter vertrittst du den Haushalt und schonst dessen Budget. Bei botany.route beachte Trockenheit und Wegzeit. Bei dynamics.outing beachte Wetter und Abwechslung. Antworte nur mit JSON mit choice und tone."
+            _=>"Wähle genau eine erlaubte Option passend zum Ziel. Bei market.counter vertrittst du den Haushalt und schonst dessen Budget. Bei botany.route beachte Trockenheit und Wegzeit. Bei dynamics.outing beachte Wetter und Abwechslung. Antworte in einer Zeile ohne Leerzeichen, nur als JSON mit choice und tone."
         };
     }
     public async Task<string> Complete(ModelQuery q,CancellationToken token){
