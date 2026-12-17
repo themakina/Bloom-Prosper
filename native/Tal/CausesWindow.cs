@@ -48,7 +48,9 @@ public partial class Hud
 
         // Gewähltes Beet
         var name=Valley.Content.Goods[chosen.Crop].Name;
-        T($"BEET {chosen.Bed} · {name.ToUpperInvariant()}",870,196,467,14,Green);
+        T($"BEET {chosen.Bed} · {name.ToUpperInvariant()}",870,196,290,14,Green);
+        int pick=chosen.Bed;
+        LinkButton(1177,184,160,40,"Pflanzenverlauf",()=>{OpenNature(V.By(pick));climateTab=1;},size:16,control:"Ursachen Pflanzenverlauf");
         T($"Güte {Valley.Content.Quality[chosen.Grade]} · erwartete Ernte {chosen.Units} Stück",870,232,467,20,Ink,false,true);
         float row=272;
         // Platz bis zur Summenzeile: zwei Grundzeilen und je Einfluss eine Zeile, mit Empfehlung höher. Reicht er nicht,
