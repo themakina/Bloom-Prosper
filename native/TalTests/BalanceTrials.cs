@@ -11,7 +11,7 @@ using System.Text.Json;
 internal static class BalanceTrials
 {
     public sealed record Pace(uint Seed,int FirstSale,decimal Week1,decimal Week2,decimal Season1,decimal Season2,
-        int Upgrade,int Beds,int Harvests,int Sold,int Lost,int Stalled,decimal Minimum,decimal End);
+        int Upgrade,int Beds,int Harvests,int Sold,int Lost,int Stalled,decimal Minimum,decimal End,int WorkMinutes,int LatestEnd);
 
     public static Pace Play(uint seed,int days=56,int maxBeds=8,Action<Valley>? setup=null){
         var v=Valley.Create(seed);
@@ -42,6 +42,7 @@ internal static class BalanceTrials
         Dig();Dig();
         int firstSale=0,upgrade=0,harvests=0,sold=0,stalled=0;
         decimal w1=0,w2=0,s1=0,s2=0,minimum=v.F.Money;
+        var used=new List<int>();
         for(int day=1;day<=days;day++){
             if(v.F.Day!=day)break;
             // Upgrade threshold: the cheapest permanent upgrade in the catalog.
@@ -80,6 +81,8 @@ internal static class BalanceTrials
             }
             if(firstSale==0&&v.F.Log.Gain>0)firstSale=day;
             if(v.F.Day!=day)continue;
+            // Clock time the plain player is done with the day (7:00 = 420 minutes).
+            used.Add((int)Math.Round(v.F.Minutes));
             Require(v.Finish().Ok,"Tagesabschluss");
             minimum=Math.Min(minimum,v.F.Money);
             if(day==7)w1=v.F.Money;
@@ -87,7 +90,9 @@ internal static class BalanceTrials
             if(day==14)s1=v.F.Money;
             if(day==28)s2=v.F.Money;
         }
-        return new(seed,firstSale,w1,w2,s1,s2,upgrade,beds.Count,harvests,sold,v.S.Flow?.Lost??0,stalled,minimum,v.F.Money);
+        var order=used.OrderBy(x=>x).ToArray();
+        return new(seed,firstSale,w1,w2,s1,s2,upgrade,beds.Count,harvests,sold,v.S.Flow?.Lost??0,stalled,minimum,v.F.Money,
+            order.Length==0?0:order[order.Length/2]-420,order.Length==0?0:order[^1]);
     }
 
     // Variants change only the starting state of the probe, never the game rules.
@@ -105,7 +110,8 @@ internal static class BalanceTrials
             uint seed=unchecked(263u+2654435761u*(uint)s);
             var p=Play(seed,days,8,setup);all.Add(p);
         }
+        static string Clock(int m)=>$"{m/60}:{m%60:00}";
         static decimal Median(IEnumerable<decimal> xs){var a=xs.OrderBy(x=>x).ToArray();return a.Length==0?0:a[a.Length/2];}
-        Console.WriteLine($"BALANCE {variant} · {worlds} Welten · {days} Tage · erster Verkauf Tag {Median(all.Select(p=>(decimal)p.FirstSale))} · Woche 1 {Median(all.Select(p=>p.Week1))} € · Tag 28 {Median(all.Select(p=>p.Season2))} € · Ende {Median(all.Select(p=>p.End))} € · erster Ausbau bezahlbar Tag {Median(all.Select(p=>(decimal)p.Upgrade))} · tiefster Stand {Median(all.Select(p=>p.Minimum))} € · Ernten {Median(all.Select(p=>(decimal)p.Harvests))} · Tag 14 {Median(all.Select(p=>p.Week2))} € · Beete {Median(all.Select(p=>(decimal)p.Beds))} · Leerlauf {Median(all.Select(p=>(decimal)p.Stalled))}");
+        Console.WriteLine($"BALANCE {variant} · {worlds} Welten · {days} Tage · erster Verkauf Tag {Median(all.Select(p=>(decimal)p.FirstSale))} · Woche 1 {Median(all.Select(p=>p.Week1))} € · Tag 28 {Median(all.Select(p=>p.Season2))} € · Ende {Median(all.Select(p=>p.End))} € · erster Ausbau bezahlbar Tag {Median(all.Select(p=>(decimal)p.Upgrade))} · tiefster Stand {Median(all.Select(p=>p.Minimum))} € · Ernten {Median(all.Select(p=>(decimal)p.Harvests))} · Tag 14 {Median(all.Select(p=>p.Week2))} € · Arbeitszeit je Tag {Median(all.Select(p=>(decimal)p.WorkMinutes))} min · spätester Feierabend {Clock((int)Median(all.Select(p=>(decimal)p.LatestEnd)))} Uhr · Beete {Median(all.Select(p=>(decimal)p.Beds))} · Leerlauf {Median(all.Select(p=>(decimal)p.Stalled))}");
     }
 }
