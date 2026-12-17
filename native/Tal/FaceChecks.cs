@@ -307,9 +307,14 @@ public partial class Main
         Must(Ui.Click(pay,true)||true,"Zweiter Druck");yield return 0;
         Must(V.F.Money==paid,"Doppelklick bucht nicht erneut");
         Must((Ui.ModeOf("Abholung starten")&FaceMode.Disabled)==0&&Ui.RoleOf("Abholung starten")==FaceRole.Primary,"Nächste Haupthandlung");
+        // Der Hinweis am Werkzeug „Handel“ nennt die bezahlte Ware, die am Fachmarkt wartet, und den Weg dorthin.
+        int waiting=V.PendingPurchase is {FromShop:true,Carrier:-1} bought?bought.Total()-bought.Delivered:0;
+        var trade=Ui.GardenBrief("Handel");
+        Must(waiting>0&&trade is {Needs:{} pickup,Way:{} fetch}&&pickup.Contains(waiting==1?"1 Stück wartet":$"{waiting} Stück warten")&&fetch.Contains("„Abholung“"),
+            "Abholung im Hinweis „Handel“ · "+trade);
         Ui.AuditFaces();
         Open("");yield return 0;
-        GD.Print($"OK KAUFDIALOG · Liste → Bezahlen {Euro.Show(money-paid)} · eine Haupthandlung je Zustand · Kosten, Sperre und Ausweg am Auslöser · Abbruch ohne Buchung · kein Doppelkauf");
+        GD.Print($"OK KAUFDIALOG · Liste → Bezahlen {Euro.Show(money-paid)} · eine Haupthandlung je Zustand · Kosten, Sperre und Ausweg am Auslöser · Abbruch ohne Buchung · kein Doppelkauf · Abholung im Hinweis „Handel“");
 
         // 5 · Formate und Skalierung: Leisten, Navigation, Dialoge mit ihren Reitern, Inspektor und Seitenfenster.
         // Ohne Vorgabe laufen kleines Fenster, Full HD und Ultrawide, jeweils normal, groß und klein skaliert.
