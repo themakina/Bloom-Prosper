@@ -1939,8 +1939,8 @@ neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.ExplainBudget(int)	98	–
 neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.ExplainDoor(int)	113	–	BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.ExplainDoor(int).Words(IReadOnlyList < string >)	118	–	BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.DemandGoods()	135	–	BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.DoorShares(string,int)	142	–	BP-066	Fachvergleich offen
-neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.VillageDemand()	158	–	BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.DoorShares(string,int)	145	–	BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/HouseholdBook.cs	Tal.Valley.VillageDemand()	162	–	BP-066	Fachvergleich offen
 geändert	native/TalCore/Households.cs	Tal.Valley.FundHouseholds(Report)	native/TalCore/Households.cs	Tal.Valley.FundHouseholds(Report)	26	–	BP-066	Fachvergleich offen
 geändert	native/TalCore/Individuals.cs	Tal.Valley.DevelopShoots(Tile,PlantHistory,BedSample,int)	native/TalCore/Individuals.cs	Tal.Valley.DevelopShoots(Tile,PlantHistory,BedSample,int)	55	–	BP-032	Fachvergleich offen
 nicht zugeordnet	native/TalCore/Irrigation.cs	Tal.Irrigation.Supply(IEnumerable < Tile >,bool,int,StationProgram,bool,TrialBook ?,Action < Tile , decimal > ?)	–	–	137	–	BP-042	Fachvergleich offen
@@ -2665,18 +2665,19 @@ neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.TastePrice().Lot(int,
 neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.TastePrice().Plan(int,int)	556	–	BP-038 BP-032 BP-089	Fachvergleich offen
 neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.TastePrice().Door(int,int)	557	–	BP-038 BP-032 BP-089	Fachvergleich offen
 neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.TastePrice().Expected(int,int)	563	–	BP-038 BP-032 BP-089	Fachvergleich offen
-neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Drought()	583	–	BP-038 BP-032 BP-089	Fachvergleich offen
-neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Drought().Units(Cell)	596	–	BP-038 BP-032 BP-089	Fachvergleich offen
-neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Drought().Grade(Cell)	597	–	BP-038 BP-032 BP-089	Fachvergleich offen
-neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Drought().First(Cell,bool)	604	–	BP-038 BP-032 BP-089	Fachvergleich offen
-neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Drought().Table(bool)	613	–	BP-038 BP-032 BP-089	Fachvergleich offen
-neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Varieties()	654	–	BP-038 BP-032 BP-089	Fachvergleich offen
-neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Varieties().Id(Cell)	661	–	BP-038 BP-032 BP-089	Fachvergleich offen
-neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Varieties().Run(int)	662	–	BP-038 BP-032 BP-089	Fachvergleich offen
-neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Varieties().Ship()	663	–	BP-038 BP-032 BP-089	Fachvergleich offen
-neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Book()	743	–	BP-038 BP-032 BP-089	Fachvergleich offen
-neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Generations()	792	–	BP-038 BP-032 BP-089	Fachvergleich offen
-neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Run()	833	–	BP-038 BP-032 BP-089	Fachvergleich offen
+neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.TastePrice().Foreseen()	567	–	BP-038 BP-032 BP-089	Fachvergleich offen
+neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Drought()	590	–	BP-038 BP-032 BP-089	Fachvergleich offen
+neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Drought().Units(Cell)	603	–	BP-038 BP-032 BP-089	Fachvergleich offen
+neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Drought().Grade(Cell)	604	–	BP-038 BP-032 BP-089	Fachvergleich offen
+neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Drought().First(Cell,bool)	611	–	BP-038 BP-032 BP-089	Fachvergleich offen
+neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Drought().Table(bool)	620	–	BP-038 BP-032 BP-089	Fachvergleich offen
+neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Varieties()	661	–	BP-038 BP-032 BP-089	Fachvergleich offen
+neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Varieties().Id(Cell)	668	–	BP-038 BP-032 BP-089	Fachvergleich offen
+neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Varieties().Run(int)	669	–	BP-038 BP-032 BP-089	Fachvergleich offen
+neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Varieties().Ship()	670	–	BP-038 BP-032 BP-089	Fachvergleich offen
+neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Book()	750	–	BP-038 BP-032 BP-089	Fachvergleich offen
+neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Generations()	799	–	BP-038 BP-032 BP-089	Fachvergleich offen
+neu	–	–	native/TalTests/BreedingTests.cs	BreedingTests.Run()	840	–	BP-038 BP-032 BP-089	Fachvergleich offen
 neu	–	–	native/TalTests/ChainTests.cs	Tal.ChainTests.Check(bool,string)	9	–	BP-103 BP-042 BP-032 BP-066 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/ChainTests.cs	Tal.ChainTests.Work(Valley,Result)	10	–	BP-103 BP-042 BP-032 BP-066 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/ChainTests.cs	Tal.ChainTests.Reload(Valley)	15	–	BP-103 BP-042 BP-032 BP-066 BP-091	Fachvergleich offen
