@@ -80,7 +80,7 @@ public partial class Hud
         for(int row=0;row<PageSize&&row+pageIndex*PageSize<results.Length;row++){
             var entry=results[row+pageIndex*PageSize];
             int y=367+59*row;var rect=new Rect2(170,y,438,54);bool sel=entry.Id==productId;
-            var ink=ActionFace(rect,"Eintrag "+entry.Id,()=>MarkProduct(entry.Id),sel);
+            var ink=RowCard(rect,"Eintrag "+entry.Id,()=>MarkProduct(entry.Id),sel,radius:10);
             Sign(CategoryIcon(entry),196,y+27,29,sel?ink:Mint);
             T(entry.Name,223,y+18,351,19,sel?Milk:Ink,false,true);
             T(entry.Section+"   ·   "+(entry.Playable?"Im Spiel":"Katalog"),223,y+39,346,14,sel?Sub:Green);
@@ -117,7 +117,7 @@ public partial class Hud
         }
         for(int i=0;i<4&&i+4*linkPage<links.Length;i++){
             string to=links[i+4*linkPage];var target=Db.Cards[to];
-            Button(663+i%2*375,663+i/2*49,363,41,target.Name+"   ›",()=>FocusProduct(to,true),size:17,control:"Verweis "+to);
+            LinkButton(663+i%2*375,663+i/2*49,363,41,target.Name,()=>FocusProduct(to,true),size:17,control:"Verweis "+to);
         }
     }
     static string Metric(double n)=>n.ToString("0.0#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));

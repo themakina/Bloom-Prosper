@@ -107,7 +107,7 @@ native/Tal/EarthPanel.cs	Client	BP-013	10	–
 native/Tal/EnterpriseChecks.cs	Clienttest	BP-071 BP-069 BP-066	5	–
 native/Tal/EnterpriseWindow.cs	Client	BP-071 BP-069	19	–
 native/Tal/Facade.cs	Client	BP-021	7	–
-native/Tal/FaceChecks.cs	Clienttest	BP-105 BP-141 BP-142	27	–
+native/Tal/FaceChecks.cs	Clienttest	BP-105 BP-141 BP-142	30	–
 native/Tal/Faces.cs	Client	BP-105 BP-130 BP-131 BP-133 BP-142	90	–
 native/Tal/FarmAmbience.cs	Client	BP-104	30	–
 native/Tal/FarmAudio.cs	Client	BP-104	18	–
@@ -254,7 +254,7 @@ native/Tal/VillageChecks.cs	Clienttest	BP-058	3	–
 native/Tal/VillageMarket.cs	Client	BP-065 BP-067	6	–
 native/Tal/VisualBenchmark.cs	Messwerkzeug	BP-117	3	–
 native/Tal/VisualChecks.cs	Clienttest	BP-120	1	–
-native/Tal/VisualSettings.cs	Client	BP-120	15	–
+native/Tal/VisualSettings.cs	Client	BP-120	16	–
 native/Tal/VisualWindow.cs	Client	BP-120	7	–
 native/Tal/Wardrobe.cs	Client	BP-102	11	–
 native/Tal/WaterBook.cs	Client	BP-042 BP-043	14	–
