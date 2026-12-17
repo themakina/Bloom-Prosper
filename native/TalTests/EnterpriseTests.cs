@@ -1047,6 +1047,14 @@ public static class EnterpriseTests
             v.S.Lots.Add(new(v.F.Next++,k,q,Math.Min(most,n),v.F.Day,v.F.Day+Valley.ShelfLife(k)-1));
         }
     }
+    // Die Zeilen beginnen mit dem Grundpreis, jeder Einfluss steht einmal, und die Summe ist der Preis des ersten Stücks.
+    static bool PriceParts(Valley v,int id,string k,decimal top){
+        var parts=v.DoorPriceParts(id,k);
+        bool ok=parts.Count>=2&&parts[0].Label=="Grundpreis"&&parts.Sum(x=>x.Amount)==top&&
+            parts.Select(x=>x.Label.Split(' ')[0]).Distinct().Count()==parts.Count&&parts.Skip(1).All(x=>x.Amount!=0);
+        if(!ok)Console.WriteLine($"  {k} bei {id}: {string.Join(" · ",parts.Select(x=>$"{x.Label} {x.Amount}"))} statt {top}");
+        return ok;
+    }
     static void Purses(Valley v,string where){
         foreach(var a in v.Buyers){
             var days=v.BudgetOf(a.Id);
@@ -1071,6 +1079,12 @@ public static class EnterpriseTests
         var demand=v.VillageDemand().Single(d=>d.K==k);
         Check(demand.Units==board.Sum(x=>x.Units)&&demand.Value==board.Sum(x=>x.Value)&&demand.Fans==v.Buyers.Count(a=>v.Favorite(a.Id,k))&&
             board.All(x=>x.Units<=v.Demand(x.Household)&&x.Value<=v.S.People[x.Household].Wallet&&(x.Units>0||x.Reason!="")),"Nachfrage im Dorf");
+        // Preisaufschlüsselung (BP-066.05): Für jeden Haushalt und jede Ware ergeben die Zeilen den Preis des ersten Stücks.
+        int priced=0;
+        foreach(var d in v.VillageDemand())foreach(var s in d.Shares){
+            Check(PriceParts(v,s.Household,d.K,s.Top),$"Preisaufschlüsselung {d.K} bei Haushalt {s.Household}");
+            priced++;
+        }
         // Der erste Haushalt der Vorhersage bekommt allein genau seine Menge zu seinem Preis.
         var first=board.First(x=>x.Units>0);
         var single=v.PlanFreight(new(0,Valley.Village,v.LoadLimit,Mask:1<<(first.Household-2)));
@@ -1139,6 +1153,10 @@ public static class EnterpriseTests
                 string marked=regular.ExplainDoor(id);
                 Check(regular.Focus(focusGood)==FocusBook.Bonus&&marked.Contains($"Schwerpunkt gibt auf seine Waren {FocusBook.Bonus} % dazu")&&
                     regular.DoorShares(focusGood).Single(x=>x.Household==id).Premium==regular.DoorPremium(id,focusGood),"Schwerpunkt an der Haustür · "+marked);
+                var parts=regular.DoorPriceParts(id,focusGood);
+                Check(PriceParts(regular,id,focusGood,regular.DoorShares(focusGood).Single(x=>x.Household==id).Top)&&
+                    parts.Any(x=>x.Label==$"Schwerpunkt +{FocusBook.Bonus} %")&&parts.Any(x=>x.Label.StartsWith("Kundenbuch +")),
+                    "Schwerpunkt und Kundenbuch in der Preisaufschlüsselung · "+string.Join(" · ",parts.Select(x=>x.Label)));
                 focusDoors++;
             }
         }
@@ -1167,7 +1185,7 @@ public static class EnterpriseTests
             Check(extra>v.F.Reports.Single(r=>r.Day==e.Day).Log.Income.Values.Sum(),"Probe der Tageseinnahme");
             Reject(v,w=>{int i=w.S.Budgets!.Entries.IndexOf(e);w.S.Budgets.Entries[i]=e with{Opening=HouseholdBook.Purse,Farm=e.Farm+extra};},"mehr bei dir ausgegeben als der Hof einnahm");
         }
-        Console.WriteLine($"OK HAUSHALTSBUCH · Lohn am Morgen wie der Lohnzettel · erster Haushalt {first.Units} Stück für {Euro.Show(first.Value)} wie vorhergesagt · Dorfrunde {plan.Count} Stück für {Euro.Show(plan.Value)} in Menge und Preisspanne der Nachfrage im Dorf · Ausgaben bei dir im Buch der Haushalte und als Einnahme des Hofes · {rounds} Dorfrunden in 16 Tagen · 14 Tage je Haushalt, Buch und Geldbörse nach jedem Morgen gleich · Aufschlag an der Haustür je Haushalt in Worten, {loyalDoors} mit Stufe im Kundenbuch und {focusDoors} mit Schwerpunkt nachgeprüft · volle Geldbörse ohne Lohn · Etat zu klein benannt · älterer Spielstand beginnt sein Buch · 8 beschädigte Bücher abgelehnt");
+        Console.WriteLine($"OK HAUSHALTSBUCH · Lohn am Morgen wie der Lohnzettel · erster Haushalt {first.Units} Stück für {Euro.Show(first.Value)} wie vorhergesagt · Dorfrunde {plan.Count} Stück für {Euro.Show(plan.Value)} in Menge und Preisspanne der Nachfrage im Dorf · Ausgaben bei dir im Buch der Haushalte und als Einnahme des Hofes · {rounds} Dorfrunden in 16 Tagen · 14 Tage je Haushalt, Buch und Geldbörse nach jedem Morgen gleich · Aufschlag an der Haustür je Haushalt in Worten, {loyalDoors} mit Stufe im Kundenbuch und {focusDoors} mit Schwerpunkt nachgeprüft · {priced} Preisaufschlüsselungen auf den Cent · volle Geldbörse ohne Lohn · Etat zu klein benannt · älterer Spielstand beginnt sein Buch · 8 beschädigte Bücher abgelehnt");
     }
     public static void Run(){
         FirstRadish();
