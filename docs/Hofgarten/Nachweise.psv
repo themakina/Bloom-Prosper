@@ -401,6 +401,8 @@ personalvorarbeit31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|
 personalvorarbeitspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL VORARBEIT ·|StaffChecks
 personalmira31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Mira feste Tage ·|MiraDays
 personalmiraspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL MIRA ·|StaffChecks
+personalvertretung31|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Vertretung ·|StandIn
+personalvertretungspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL VERTRETUNG ·|StaffChecks
 bankspiel31|Tal/SeedBankWindow.cs|Tal/StartChecks.cs|Verbundspiel|OK SAATGUTBANK 3D ·|StartChecks
 weg31|TalCore/Wegweiser.psv|TalTests/HallTests.cs|Verbundkern|OK WEGWEISER ·|Run
 anleitung31|Tal/DecisionGuide.cs|Tal/GuidanceChecks.cs|Verbundspiel|OK ANLEITUNGEN 3D ·|GuidanceChecks
