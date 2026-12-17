@@ -216,7 +216,7 @@ public partial class Main
                 StartStage.Stock or StartStage.SeedShop or StartStage.Pickup or StartStage.Fodder=>Panel=="shop",
                 StartStage.Grow or StartStage.Tomorrow or StartStage.DryWell=>Panel=="day",
                 StartStage.Coop or StartStage.Eggs=>Panel=="flock"&&Target?.Id==step.Site,
-                StartStage.Bank=>Panel=="ledger",
+                StartStage.Bank or StartStage.Frost=>Panel=="ledger",
                 _=>false},"Ziel der Zeile · "+step.Stage+" · "+Panel+" "+Tool);
             if(step.Stage is StartStage.Fodder or StartStage.SeedShop&&step.Item!="")
                 Must(Ui.HasAction("Fachmarkt bezahlen")&&Ui.HasAction("Position "+step.Item),"Entwurf im Fachmarkt · "+step.Item);

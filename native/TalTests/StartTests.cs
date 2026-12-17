@@ -41,6 +41,11 @@ static class StartTests
                 else if(flock.Water<flock.Need&&v.S.Water.Can+v.S.Water.Well>=flock.Need-flock.Water)Accept(v.Poultry(flock.Id,"water"));
                 Check(v.Player.Jobs.Count>0,"Im Stall ließ sich nichts auffüllen");break;
             case "rest":Accept(v.Finish());v.Observe();return;
+            // „Vlies legen“ öffnet die Kette beim Vlies mit den genannten Beeten im Vorschlag. Gebucht wird nach dem Prüfschritt.
+            case "chain":
+                var fleece=v.FleeceOffer(step.Units);
+                Check(step.Stage==StartStage.Frost&&fleece.Ok&&fleece.Sites.Contains(step.Site),"Vlies ohne Angebot · "+fleece.Reason);
+                Accept(v.ConfirmFleece(fleece));break;
             case "shop":
                 if(step.Stage==StartStage.Pickup){Accept(v.CollectGoods());break;}
                 if(step.Item!=""){

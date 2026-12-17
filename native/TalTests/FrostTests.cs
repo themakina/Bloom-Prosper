@@ -165,11 +165,16 @@ public static class FrostTests
             var bare=Enumerable.Range(0,beds.Length).Where(i=>frost&&open[i]&&!a.Fleeced(beds[i].Id)&&nights[i]<Limit(crops[i])&&
                 nights[i]+FrostLedger.Cover>=Limit(crops[i])).Select(i=>beds[i]).ToList();
             var step=a.FrostStep();
-            Check(b.FrostStep()==null&&b.NextStep().Stage!=StartStage.Frost&&(bare.Count==0?step==null&&a.NextStep().Stage!=StartStage.Frost:
+            Check(b.FrostStep()==null&&b.NextStep().Stage!=StartStage.Frost&&(bare.Count==0||!a.FleeceOffer(bare.Count).Ok?step==null&&a.NextStep().Stage!=StartStage.Frost:
                 step is {Stage:StartStage.Frost,Tool:"chain"} s&&s.Units==bare.Count&&s.Site==bare.OrderByDescending(t=>Limit(t.Crop)).ThenBy(t=>t.Id).First().Id&&
                 a.NextStep()==s&&s.Title.Contains("heute Nacht")&&s.Detail.Contains("Vlies")&&a.FleeceOffer(s.Units) is {Ok:true} cover&&
                 cover.Sites.Order().SequenceEqual(bare.Select(t=>t.Id).Order())),$"Tag {day} · Heute am Hof");
-            if(step!=null)stepped++;
+            if(step!=null){
+                // Reicht die Kasse nicht, nennt die Zeile die nächste Arbeit. Die Warnung bleibt in Hofpost und Talbote.
+                decimal kept=a.F.Money;a.F.Money=0;
+                Check(a.FrostStep()==null&&a.NextStep().Stage!=StartStage.Frost,$"Tag {day} · ohne Geld kein Vlies in Heute am Hof");
+                a.F.Money=kept;stepped++;
+            }
             Check(a.Finish().Ok&&b.Finish().Ok,"Tagesabschluss");
             beds=Beds(a);
             var twins=Beds(b);

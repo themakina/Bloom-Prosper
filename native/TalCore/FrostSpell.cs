@@ -231,18 +231,17 @@ public sealed partial class Valley
     }
 
     // Für „Heute am Hof“: Freilandbeete, die heute Nacht erfrieren und die Vlies davor bewahrt, das gefährdetste zuerst.
-    // Liest nur den Spielstand wie jede Auskunft zum nächsten Schritt. Hält auch Vlies die Nacht nicht ab, bleibt es bei
-    // der Warnung in Hofpost und Talbote, und die Zeile nennt die nächste Arbeit.
+    // Liest nur den Spielstand wie jede Auskunft zum nächsten Schritt. Hält auch Vlies die Nacht nicht ab oder reicht
+    // die Kasse nicht für alle diese Beete, bleibt es bei der Warnung in Hofpost und Talbote, und die Zeile nennt die
+    // nächste Arbeit. So steht dort nie ein Schritt, der sich nicht ausführen lässt.
     public StartStep? FrostStep()
     {
         var open=F.Tiles.Where(FleeceSaves).OrderByDescending(t=>FrostLimit(t.Crop)).ThenBy(t=>t.Id).ToList();
-        if(open.Count==0)return null;
+        if(open.Count==0||FleeceOffer(open.Count) is not {Ok:true} offer)return null;
         var (low,stage)=FrostTonight;
-        var offer=FleeceOffer(open.Count);
         return new(StartStage.Frost,"chain",open.Count==1?$"{Content.Goods[open[0].Crop].Name} erfriert heute Nacht":$"{open.Count} Beete erfrieren heute Nacht",
-            $"{FrostStageName(stage)} mit {low} °C am Hof. "+(offer.Ok?
-                $"Vlies hält die Nacht am Beet {FrostLedger.Cover} Grad wärmer und kostet {Euro.Show(offer.Cost)}. Öffne die Wirkungskette und lege es über die Beete.":offer.Reason),
-            open[0].Id,"",open.Count);
+            $"{FrostStageName(stage)} mit {low} °C am Hof. Vlies hält die Nacht am Beet {FrostLedger.Cover} Grad wärmer und kostet "+
+            $"{Euro.Show(offer.Cost)}. Öffne die Wirkungskette und lege es über {(open.Count==1?"das Beet":"die Beete")}.",open[0].Id,"",open.Count);
     }
     // Freilandbeete ohne Vlies, das gefährdetste zuerst: Beete, die Vlies heute Nacht vor dem Erfrieren bewahrt, dann
     // wärmeliebend vor üblich vor abgehärtet, bepflanzt vor leer. So deckt das Angebot aus „Heute am Hof“ genau diese ab.
