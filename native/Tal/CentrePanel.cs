@@ -253,7 +253,7 @@ public partial class Hud
         T(giving?$"Rückgabe · Tag {o.Day} · "+(o.OnBoard>0?Euro.Show(V.RefundOnBoard)+" bei Abgabe":"Geld bei Abgabe"):
             $"Beleg   ·   Tag {o.Day}   ·   {Euro.Show(o.Lines.Sum(l=>l.Price))}",Left,310,Span,16,Green);
         LinesPanel(o.Lines,325);
-        T($"{o.Total()-o.Delivered-o.OnBoard} bereit   ·   {o.OnBoard} unterwegs   ·   {o.Delivered} entladen",Left,469,Span,16,Ink);
+        T($"{o.Total()-o.Delivered-o.OnBoard} bereit   ·   {o.OnBoard} unterwegs   ·   {o.Delivered} {(giving?"abgegeben":"entladen")}",Left,469,Span,16,Ink);
         int delivered=o.Delivered;
         if(o.Carrier>=0){
             int who=o.Carrier,onBoard=o.OnBoard;
@@ -263,9 +263,9 @@ public partial class Hud
                 waiting?name+" · Bis zur Verladung kann die Fahrt neu zugeteilt werden.":
                 name+(o.Repeat?" · Weitere Fahrten folgen automatisch.":giving?" · Die Ladung wird noch abgegeben. Der Rest wartet im Hauslager.":" · Die Ladung wird noch entladen. Der Rest wartet hier."),
                 Left,501,Span,Fade,16,19);
-            Button(Left,553,Span,39,waiting&&!o.Courier?"Abholung freigeben":"Weitere Fahrten stoppen",
+            Button(Left,553,Span,39,waiting&&!o.Courier?giving?"Rückgabe freigeben":"Abholung freigeben":"Weitere Fahrten stoppen",
                 ()=>App.Act(V.PausePickup(o,delivered,who,onBoard)),
-                blocked:!o.Courier&&(waiting||o.Repeat)?null:"Die laufende Ladung wird noch entladen.",
+                blocked:!o.Courier&&(waiting||o.Repeat)?null:giving?"Die laufende Ladung wird noch abgegeben.":"Die laufende Ladung wird noch entladen.",
                 size:16,control:"Fahrten pausieren");
             Button(Left,598,Span,35,"Zum Transport",()=>View.Track(S.People[who]),true,size:16);
             return;
@@ -291,11 +291,12 @@ public partial class Hud
             Button(Left+172,590,175,42,$"Mira · {4-S.Trips} Wege",()=>{
                 if(App.Act(V.AssignPickup(o,delivered,true,!singleJourney),true))View.Track(V.Helper);
             },enabled:free,size:15,control:"Mira ab Rampe",
-                advice:free?"In der gebuchten Schicht abholen lassen.":"Kein Weg in dieser Schicht frei.");
+                advice:!free?"Kein Weg in dieser Schicht frei.":giving?"In der gebuchten Schicht zum Markt bringen lassen.":"In der gebuchten Schicht abholen lassen.");
         }
-        Button(Left,590,n>0||V.Shift?165:Span,42,"Selbst verladen",()=>{
+        Button(Left,590,n>0||V.Shift?165:Span,42,!giving?"Selbst verladen":n>0||V.Shift?"Selbst bringen":"Selbst zurückbringen",()=>{
             if(App.Act(V.AssignPickup(o,delivered,false,!singleJourney),true))View.Track(V.Player);
-        },true,route.Block=="",size:17,control:"Ab Rampe",advice:route.Block!=""?route.Block:"Arbeitszeit für Hinweg, Verladung, Heimweg und Entladung einplanen.");
+        },true,route.Block=="",size:17,control:"Ab Rampe",advice:route.Block!=""?route.Block:giving?"Arbeitszeit für den Weg zum Hauslager, die Verladung und den Weg zum Markt einplanen.":
+            "Arbeitszeit für Hinweg, Verladung, Heimweg und Entladung einplanen.");
     }
     // BP-065.23 · The return desk. Rows come from the receipts of the last days, the refund from the core.
     void SetReturn(string key,int units){
