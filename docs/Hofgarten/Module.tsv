@@ -210,7 +210,7 @@ native/Tal/RidgeBirds.cs	Client	BP-103 BP-101	11	–
 native/Tal/Roost.cs	Client	BP-050 BP-051	12	–
 native/Tal/RouteBookWindow.cs	Client	BP-024 BP-042	4	–
 native/Tal/RulesChecks.cs	Clienttest	BP-079	1	–
-native/Tal/RulesWindow.cs	Client	BP-079 BP-106	14	–
+native/Tal/RulesWindow.cs	Client	BP-079 BP-106	15	–
 native/Tal/SalesPathWindow.cs	Client	BP-065 BP-067	7	–
 native/Tal/Schaugarten.bloomtal	Szenario	BP-006	0	–
 native/Tal/SeatMotion.cs	Client	BP-021 BP-102	16	–
@@ -319,7 +319,7 @@ native/TalCore/FarmFocus.cs	Kern	BP-090 BP-094	22	–
 native/TalCore/FarmGrowth.cs	Kern	BP-136 BP-137	7	–
 native/TalCore/FarmOverview.cs	Kern	BP-106 BP-071 BP-025 BP-091 BP-103	3	–
 native/TalCore/FarmReview.cs	Kern	BP-071 BP-005	23	–
-native/TalCore/FarmRules.cs	Kern	BP-079 BP-024 BP-042 BP-065	57	–
+native/TalCore/FarmRules.cs	Kern	BP-079 BP-024 BP-042 BP-065	62	–
 native/TalCore/FieldAdvisor.cs	Kern	BP-080 BP-032 BP-022	19	–
 native/TalCore/Financing.cs	Kern	BP-072 BP-007	33	–
 native/TalCore/FirstSale.cs	Kern	BP-136 BP-137	22	–
@@ -509,7 +509,7 @@ native/TalTests/RealModelTests.cs	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	22
 native/TalTests/ReasoningTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	4	–
 native/TalTests/RequestTests.cs	Kerntest	BP-067	9	–
 native/TalTests/RouteTrials.cs	Kerntest	BP-060 BP-061	11	–
-native/TalTests/RuleTests.cs	Kerntest	BP-079	4	–
+native/TalTests/RuleTests.cs	Kerntest	BP-079	8	–
 native/TalTests/SPIELSTART.txt	Paketprüfung	BP-118	0	–
 native/TalTests/SalesPathsTests.cs	Kerntest	BP-065 BP-062	4	–
 native/TalTests/SaveTrial.cs	Kerntest	BP-110	2	–
