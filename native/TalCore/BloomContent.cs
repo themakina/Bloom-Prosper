@@ -114,7 +114,8 @@ public sealed class BloomContent
                 if(e.Id is "bau.border" or "netz.lantern"){e.Visual="WorldView · "+e.Key;e.Status=[Stages[1],Stages[5]];}
                 if(e.Visual==""&&e.Status.Length==0)e.Status=[Stages[1]];
                 if(e.Playable&&Candidate==null&&e.Id is "sort.discovery" or "sort.grieve" or "sort.cox" or "sort.bramley"
-                    or "pack.klein" or "pack.weit" or "pack.saft" or "rezept.apfelmus" or "rezept.apfelsaft" or "rezept.apfelgelee" or "rezept.apfelkraut"){
+                    or "pack.klein" or "pack.weit" or "pack.saft" or "rezept.apfelmus" or "rezept.apfelsaft" or "rezept.apfelgelee" or "rezept.apfelkraut"
+                    or "rezept.pflaumenmus" or "rezept.quittengelee"){
                     e.Evidence="native/TalTests/ContentTests.cs · "+(e.Orchard!=null?"Wachstum und Bestäubung "+e.Key:
                         e.Container!=null?"Kauf, Verbrauch und Rückbau "+e.Key:"Ansatz bis Markt "+e.Name);
                     e.Status=[..e.Status,Stages[7]];
@@ -132,8 +133,12 @@ public sealed class BloomContent
             var v=e.Cooking!;
             string customer=e.Links.Single(x=>x.StartsWith("firma.",StringComparison.Ordinal))[6..];
             Check(db.Varieties.ContainsKey(v.Preferred)&&e.Links.Contains(v.Preferred)&&db.Packaging.ContainsKey(e.Pack)&&book.Buyers.ContainsKey(customer)&&!book.Goods.ContainsKey(e.Key),e.Id);
-            book.Goods.Add(e.Key,new(){Name=e.Name,Input="apple",Ingredient="Apfel",Count=v.Count,Cost=v.Cost,
-                Nights=v.Nights,Base=v.Price,Yield=1,RequiresContainer=true});
+            // Die Zutat ist die Frucht der bevorzugten Sorte (sort.json, orchard.fruit). Die Karte verweist auf genau diese Ware.
+            string fruit=db.Varieties[v.Preferred].Orchard!.Fruit;
+            Check(e.Links.Contains("ware."+fruit)&&book.Goods.ContainsKey(fruit),e.Id+" · Zutat "+fruit);
+            // Neue Gläser folgen der Wochennachfrage ohne Zufallszug, damit Wetter und Würfe bestehender Höfe gleich bleiben.
+            book.Goods.Add(e.Key,new(){Name=e.Name,Input=fruit,Ingredient=book.Goods[fruit].Name,Count=v.Count,Cost=v.Cost,
+                Nights=v.Nights,Base=v.Price,Yield=1,RequiresContainer=true,WeeklyDemand=fruit!="apple"});
             var buyer=book.Buyers[customer];buyer.Wants=[..buyer.Wants,e.Key];
         }
         db.Construction=BuildBook.Read(db.Cards);
@@ -182,7 +187,7 @@ public sealed class BloomContent
             Check(g.Id=="pack"&&e.Links.Contains("stoff.glas")&&p.Ml is >=50 and <=5000&&Price(p.Price)&&Packaging.TryAdd(e.Id,e),e.Id);
             e.Dependencies=["stoff.glas"];Live(e,"JarIcon · "+p.Ml+" ml");
         }else if(e.Cooking is {} c){
-            Check(g.Id=="rezept"&&e.Links.Contains("ware.apple")&&e.Links.Contains("bau.kitchen")&&e.Links.Count(k=>k.StartsWith("pack."))==1&&
+            Check(g.Id=="rezept"&&e.Links.Count(k=>k.StartsWith("ware.",StringComparison.Ordinal))==1&&e.Links.Contains("bau.kitchen")&&e.Links.Count(k=>k.StartsWith("pack."))==1&&
                 e.Links.Count(k=>k.StartsWith("firma."))==1&&c.Count is >=1 and <=6&&c.Nights is >=1 and <=14&&c.Keep is >=1 and <=90&&
                 Price(c.Cost)&&Price(c.Price)&&Hue(c.Color)&&Recipes.TryAdd(e.Key,e),e.Id);
             e.Dependencies=e.Links;Live(e,"JarIcon · "+c.Color);

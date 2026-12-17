@@ -51,7 +51,7 @@ public partial class Hud
         int pages=(fresh.Length+1)/2;
         TabButton(441,199,177,40,recipePage<2?"Gartenernte  ›":$"Garten  {recipePage-1} / {pages}   ›",()=>{applePage=-1;recipePage=recipePage<2?2:2+(recipePage-1)%pages;},applePage<0&&recipePage>=2,control:"Gartenrezepte");
         int ap=(Valley.Library.Recipes.Count+1)/2;
-        TabButton(627,199,228,40,applePage<0?"Apfelernte   ›":$"Apfelernte   {applePage+1} / {ap}   ›",()=>applePage=(applePage+1)%ap,applePage>=0,control:"Apfelrezepte");
+        TabButton(627,199,228,40,applePage<0?"Obsternte   ›":$"Obsternte   {applePage+1} / {ap}   ›",()=>applePage=(applePage+1)%ap,applePage>=0,control:"Apfelrezepte");
         int offset=0;
         foreach(string key in applePage>=0?Valley.Library.Recipes.Keys.Skip(applePage*2).Take(2):recipePage==0?new[]{"jam","sauce"}:recipePage==1?new[]{"broth","aspic"}:fresh.Skip((recipePage-2)*2).Take(2)){
             var good=Valley.Content.Goods[key];
@@ -63,7 +63,7 @@ public partial class Hud
             Button(720,y+10,116,36,"Prüfen",()=>{checkedRecipe=key;checkedGrade=1;},size:16,control:"Rezept prüfen "+key,advice:"Zutaten, Wartezeit, Gebinde, Kosten und freie Plätze vergleichen.");
             var quote=applePage>=0?V.ForecastBatch(key,1):null;
             if(quote!=null){
-                T($"{good.Count} × Apfel   +   2 l   +   {Euro.Show(good.Cost)}",299,y+70,253,17,Fade);
+                T($"{good.Count} × {good.Ingredient}   +   2 l   +   {Euro.Show(good.Cost)}",299,y+70,253,17,Fade);
                 NoticeButton(553,y+51,283,38,$"{quote.Vessel.Name}   ·   {quote.Empty}   ›",()=>OpenCatalog(quote.Vessel.Id,kitchen.Id),quote.NeedPurchase,size:16,control:"Gebinde "+key);
             }else T($"{good.Count} × {good.Ingredient}   +   {Valley.PotWater} l Wasser   +   {Euro.Show(good.Cost)} je Glas",299,y+70,519,18,Fade);
             for(int q=0;q<3;q++){
