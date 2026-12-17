@@ -96,7 +96,7 @@ public partial class Hud
         Button(1057,199,183,35,"Produktansicht",()=>Present("atlas/"+card.Id),size:16,control:"Atlasvorschau");
         Button(1251,199,151,35,"‹   Verlauf",()=>FocusProduct(atlasTrail.Pop()),
             blocked:(atlasTrail.Count>0)?null:"Noch kein vorheriger Eintrag im Hofatlas.",size:16);
-        if(card.Orchard!=null)Icon("apple",697,268,67);
+        if(card.Orchard!=null)Icon(card.Orchard.Fruit,697,268,67);
         else if(card.Container!=null||card.Cooking!=null)JarIcon(card.Cooking!=null?card.Key:card.Id,697,268,61);
         else if(card.Category=="ware"&&Valley.Content.Goods.ContainsKey(card.Key))Icon(card.Key,697,268,61);
         else Sign(CategoryIcon(card),697,268,54,Mint);
