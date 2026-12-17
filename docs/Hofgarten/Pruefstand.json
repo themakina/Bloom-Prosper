@@ -704,12 +704,20 @@
       "supplement": [
         "Landpreis-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "dac816f78424c7835761007d45a3306e5eabbadaf1941b82fd9e72f089adaa99",
+      "results": "b7e67462daca17283af8197b338bde2869b847db8c90d05be5328afc43ce7e42",
+      "supplement": [
+        "Integritaet-Preiswege-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "0dcaeba123cf05fb06305b7a64f0e04c8cfdb040d4beb0dce678b36083b38708",
-  "results": "0a40cc537d79b66d2da341fc688c60ec36e4a89a08b3c7e1ff9e3e7af60ee17d",
+  "code": "78a1b39c3d9ae2fc6ea7725784445415599ea583d21b2a6db775a2b133bc0ef9",
+  "results": "f4fd03cee83e3f360714110f4d9f7d6eef53f0c9a80f857c51af54a6331e8e96",
   "supplement": [
-    "Ressourcenregister-Linux.txt"
+    "Vertragslieferung-Linux.txt"
   ]
 }
