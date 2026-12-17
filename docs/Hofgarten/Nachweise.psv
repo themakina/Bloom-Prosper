@@ -274,6 +274,12 @@ hofaufbau3d31|Tal/StartGuide.cs|Tal/StartChecks.cs|Einstiegspiel|OK HOFAUFBAU 3D
 kette31|TalCore/DrySpell.cs|TalTests/ChainTests.cs|Kettenkern|OK WIRKUNGSKETTE ·|Links
 kettejahre31|TalCore/DrySpell.cs|TalTests/ChainTests.cs|Kettenkern|OK WIRKUNGSKETTE JAHRE ·|Years
 kette3d31|Tal/ChainWindow.cs|Tal/ChainChecks.cs|Kettenspiel|OK WIRKUNGSKETTE 3D ·|ChainChecks
+regen31|TalCore/WetSpell.cs|TalTests/WetTests.cs|Kettenkern|OK DAUERREGEN ·|Links
+regenzusage31|TalCore/WetSpell.cs|TalTests/WetTests.cs|Kettenkern|OK DAUERREGEN ZUSAGE ·|Binding
+wetterketten31|TalCore/WetSpell.cs|TalTests/WetTests.cs|Kettenkern|OK WETTERKETTEN ZUSAMMEN ·|Combined
+regenjahre31|TalCore/WetSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK DAUERREGEN JAHRE ·|Years
+wetterpflege31|TalCore/WetSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK WETTERKETTEN PFLEGE ·|Years
+regen3d31|Tal/ChainWindow.cs|Tal/WetChecks.cs|Kettenspiel|OK DAUERREGEN 3D ·|WetChecks
 windkern31|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Windkern|OK ORTSWIND ·|WindReadings
 stroemung31|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Windkern|OK STRÖMUNG ·|AirflowReadings
 windkarte31|Tal/NatureInspector.cs|Tal/PremiumChecks.cs|Windkarte|OK WINDKARTE ·|PremiumChecks
@@ -285,6 +291,8 @@ ehrzeit31|TalCore/Guidance.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Meldunge
 jahresseite31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Jahresseiten ·|Years
 chronikalt31|TalCore/ValleyStore.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Ältere Spielstände ·|OlderSaves
 stammkunden31|TalCore/BuyerChoice.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Stammkunden ·|Patrons
+zuchtwertung31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Züchtung in der Hofchronik ·|Breeding
+personalwertung31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Personal in der Hofchronik ·|Staff
 chronikschutz31|TalCore/SnapshotRules.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Schutz der Chronik ·|Tampering
 chronikfenster31|Tal/ChronicleWindow.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK FENSTER ·|ChronicleChecks
 chronikspiel31|Tal/BulletinCard.cs|Tal/ChronicleChecks.cs|Chronikspiel|OK HOFCHRONIK SPIEL ·|ChronicleChecks
@@ -295,6 +303,7 @@ schauwertung31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Wertu
 schausiegel31|TalCore/BuyerChoice.cs|TalTests/ShowTests.cs|Chronikkern|OK Schausiegel ·|Seals
 schauschutz31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Schutz der Dorfschau ·|Tampering
 schaukosten31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Schaustück in der Betriebsrechnung ·|Costs
+hofsorte31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Chronikkern|OK Hofsorte an der Dorfschau ·|FarmVariety
 schauseite31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU SEITE ·|ShowChecks
 schauspiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU SPIEL ·|ShowChecks
 schaulager31|Tal/StandBids.cs|Tal/ShowChecks.cs|Chronikspiel|OK DORFSCHAU LAGER ·|ShowChecks
@@ -307,6 +316,11 @@ kasse3d31|Tal/CentrePanel.cs|Tal/HallChecks.cs|Marktspiel|OK KASSE 3D ·|HallChe
 lieferkette31|TalCore/SupplyChain.cs|TalTests/HallTests.cs|Lieferkern|OK LIEFERKETTE ·|Deliveries
 lieferalltag31|TalCore/SupplyChain.cs|TalTests/HallTests.cs|Lieferkern|OK DORFALLTAG ·|VillageDays
 lieferplan3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Lieferspiel|OK LIEFERPLAN 3D ·|HallChecks
+angebote31|TalCore/Bargains.cs|TalTests/HallTests.cs|Angebotkern|OK ANGEBOTE ·|Offers
+angebotalltag31|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Angebotkern|OK DORFALLTAG ·|VillageDays
+angebot3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Angebotspiel|OK ANGEBOT 3D ·|HallChecks
+vorbestellung31|TalCore/Preorders.cs|TalTests/HallTests.cs|Vorbestellkern|OK VORBESTELLUNG ·|Preorders
+vorbestellung3d31|Tal/StoreWindow.cs|Tal/HallChecks.cs|Vorbestellspiel|OK VORBESTELLUNG 3D ·|HallChecks
 goldlicht31|Tal/SolarCycle.cs|Tal/ArtChecks.cs|Lichtspiel|OK GOLDLICHT ·|GoldenLightChecks
 schiefer31|Tal/Architecture.cs|Tal/ArtChecks.cs|Lichtspiel|OK DACHHAUT ·|SurfaceChecks
 klangmusik31|TalCore/Klang/Songbook.cs|TalTests/SoundTests.cs|Klangkern|OK Saisonmusik ·|Music
@@ -374,6 +388,11 @@ zuchtgeneration31|TalCore/SnapshotRules.cs|TalTests/BreedingTests.cs|Zuchtkern|O
 zuchtbank3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK ZUCHTBANK 3D ·|BreedingChecks
 zuchtkreuz3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK KREUZUNG 3D ·|BreedingChecks
 zuchtsorte3d31|Tal/Planner.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK HOFSORTE 3D ·|BreedingChecks
+zuchttrocken31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Trockenheit ·|Drought
+zuchtfaeulnis31|TalCore/WetSpell.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Fäulnis ·|Rot
+zuchtversuch31|TalCore/Trials.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Sortenversuch ·|Varieties
+zuchttrocken3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK TROCKENSORTE 3D ·|BreedingChecks
+zuchtversuch3d31|Tal/StudyWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK SORTENVERSUCH 3D ·|BreedingChecks
 deckung31|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ERSTER VERKAUF ·|FirstRadish
 buchzwilling31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ZWILLING ·|Twin
 vorratswert31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG VORRAT ·|Supplies
@@ -389,6 +408,11 @@ kreislauf31|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOS
 betriebfenster31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG FENSTER ·|EnterpriseChecks
 betriebspiel31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG SPIEL ·|EnterpriseChecks
 betriebalt31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG ALTSTAND ·|EnterpriseChecks
+kassenprognose31|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG PROGNOSE ·|Forecasts
+engpass31|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ENGPASS ·|ForecastLimits
+vorschau31|Tal/ForecastPage.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG VORSCHAU ·|EnterpriseChecks
+police31|TalCore/CropCover.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK ERNTEVERSICHERUNG ·|Cover
+policekasse31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK ERNTEVERSICHERUNG KASSE ·|EnterpriseChecks
 lastgrenze31|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|KIkern|OK MODELLDIENST ·|Run
 lastfenster31|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|KIspiel|OK KI-MODULE 3D ·|MindDeskChecks
 echtmatrix31|TalCore/ModelAdvice.cs|TalTests/RealModelTests.cs|Modellkern|OK ECHTMODELL MATRIX · gemma-4-12b-it ·|Matrix
@@ -401,3 +425,4 @@ giessen31|Tal/PlantCounsel.cs|Tal/FaceChecks.cs|Schalterspiel|OK GIESSEN AM AUSL
 kaufdialog31|Tal/StoreWindow.cs|Tal/FaceChecks.cs|Schalterspiel|OK KAUFDIALOG ·|FaceChecks
 format31|Tal/Faces.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN FORMAT ·|FaceChecks
 regeln31|Tal/FaceChecks.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN REGELN ·|FaceSummary
+logik31|TalTests/LogicAudit.cs|TalTests/LogicAudit.cs|Logikkern|OK LOGIKPRÜFUNG ·|Check

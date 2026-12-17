@@ -96,6 +96,7 @@ internal static class SnapshotRules
         Require(valley.ValidStaff(),"Personal, Schicht oder Lohnzettel");
         Require(s.Intelligence==null||s.Intelligence.Valid(s),"Bloom Intelligence, Rechte oder Verhandlungsverlauf");
         Require(s.Dry==null||s.Dry.Valid(s.Farm.Day),"Trockenperiode, Grundwasser oder Kundenvertrauen");
+        Require(s.Wet==null||s.Wet.Valid(s.Farm.Day,s.Farm.Next),"Dauerregen, Staunässe oder Drainage");
         ValidatePeople(valley, original, sites);
         return valley;
     }
@@ -131,6 +132,7 @@ internal static class SnapshotRules
                     Euro.Valid(e.Value) && e.Value <= buyer.Budget), "Marktregion");
         ValidateBooks(f, s);
         Require(Financing.Valid(s),"Hofkasse, Ratenplan oder Gegenbuchung");
+        Require(CropCover.Valid(s),"Ernteversicherung, Beitrag oder Erstattung");
         Require(Chronicle.Valid(s),"Hofchronik, Auszeichnungen oder Stammkunden");
         Require(Valley.ValidCostBook(s),"Betriebsrechnung");
         var beds = f.Tiles.ToDictionary(b => b.Id);

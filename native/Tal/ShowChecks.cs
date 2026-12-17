@@ -29,10 +29,12 @@ public partial class Main
         int controls=Ui.AuditPremium();
         Hit("Wertungen weiter");yield return 0;
         Must(Ui.ShowView.Page==1&&HonourBook.Tracks.Skip(18).All(t=>Ui.HasAction("Wertung "+t.Key))&&!Ui.HasAction("Wertung ernte"),"Zweite Seite der Wertungen");
-        foreach(string key in new[]{"schau","gold","klassen","siegel"}){
+        foreach(string key in HonourBook.Tracks.Skip(18).Select(t=>t.Key)){
             Hit("Wertung "+key);yield return 0;
             Must(Ui.ChronicleView.Track==key,"Wertung "+key);controls+=Ui.AuditPremium();
         }
+        // No name, title or text of the catalogue has to be shrunk or cut on this page.
+        Must(Ui.HonourMisfit()=="","Text der Wertungen passt nicht · "+Ui.HonourMisfit());
         Hit("Wertungen zurück");yield return 0;
         Must(Ui.ShowView.Page==0&&Ui.HasAction("Wertung ernte"),"Zurück zur ersten Seite");
         Hit("Dorfschau");yield return 0;
@@ -50,7 +52,7 @@ public partial class Main
         Must(Panel=="ledger"&&Ui.ChronicleView.Tab==4,"Hofsuche führt zur Dorfschau");
         Open("");yield return 0;
         Must(V.ShowDate()=="Frühjahrsschau an Tag 7, in 6 Tagen."&&ValleyStore.Encode(V).SequenceEqual(untouched),"Lesen ändert den Hof nicht");
-        GD.Print("OK DORFSCHAU SEITE · Hofbuch und Hofsuche führen hinein · 7 Schauklassen · 22 Wertungen auf 2 Seiten · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");
+        GD.Print("OK DORFSCHAU SEITE · Hofbuch und Hofsuche führen hinein · 7 Schauklassen · ",HonourBook.Tracks.Count," Wertungen auf 2 Seiten, alle ",HonourBook.All.Count," Stufen ohne gekürzten Text · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");
 
         // Playing: sow for the show, follow the announcement, hand in one piece.
         while(V.F.Day<5)Night();
@@ -130,7 +132,7 @@ public partial class Main
         Must(V.ShowToday&&V.ShowName(14)=="Sommerschau","Zweiter Schautag");
         string variety=Valley.Library.Varieties.First(e=>e.Value.Orchard!=null).Key;
         // One piece as a harvest, a nest or the kitchen would have stored it.
-        int Put(string k,int grade,int age=0,bool traced=true,string? sort=null){
+        int Put(string k,int grade,int age=0,bool traced=true,string? sort=null,int line=0){
             int id=V.F.Next++,born=V.F.Day-age;
             int keep=sort!=null?Valley.Library.Varieties[sort].Orchard!.Keep:Valley.ShelfLife(k);
             List<Ingredient>? inputs=null;
@@ -139,12 +141,20 @@ public partial class Main
                 inputs=Enumerable.Range(0,g.Count).Select(_=>new Ingredient(id-1,1,g.Input,grade,1,born,null)).ToList();
             }
             V.F.Bag[k][grade]++;
-            V.S.Lots.Add(new Lot(id,k,grade,1,born,born+keep-1){Source=traced?1:0,Cultivar=sort,Inputs=inputs});
+            V.S.Lots.Add(new Lot(id,k,grade,1,born,born+keep-1){Source=traced?1:0,Cultivar=sort,Inputs=inputs,Line=line});
             return id;
         }
+        // A pure bean line as longer breeding would have left it. It receives its name today.
+        var bank=V.Diary.Bank??=new();
+        int genes=0;
+        for(int i=0;i<Genome.Loci;i++)genes=Genome.With(genes,i,i>=Genome.TraitLoci||i%2==0?2:0);
+        var own=new Strain{Id=bank.Next+1,Crop="bean",Genes=genes,Dam=bank.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Saved=1};
+        bank.Next+=2;bank.Lines.Add(own);bank.Bred++;bank.Stable++;bank.Top=Math.Max(bank.Top,1);
+        var naming=V.NameLine(own.Id,"Talbohne");
+        Must(naming.Ok,naming.Message);
         Put("carrot",2);Put("beet",1,2);Put("kohlrabi",0);Put("radish",1);
         Put("lettuce",1,1);Put("spinach",2);
-        Put("tomato",2);Put("bean",0);int unproven=Put("pumpkin",1,traced:false);
+        Put("tomato",1);int bred=Put("bean",1,line:own.Id);int unproven=Put("pumpkin",1,traced:false);
         Put("lavender",0,6);
         Put("apple",1,sort:variety);Put("berry",1);
         Put("egg",2);
@@ -159,12 +169,15 @@ public partial class Main
                 var held=V.ShowCandidates(c.Key);
                 Must(held.Count==3&&held[^1] is {Ready:false,Lot.Id:var blocked}&&blocked==unproven&&held[^1].Blocked.StartsWith("Herkunft nicht lückenlos")&&
                     !Ui.HasAction("Einreichen pumpkin")&&Ui.HasAction("Einreichen tomato")&&Ui.HasAction("Einreichen bean"),"Charge ohne Herkunft bleibt außen vor");
+                // Same grade and freshness: the harvest of the named farm variety leads by its five points.
+                Must(held[0].Lot.Id==bred&&held[0].Score.Named&&!held[1].Score.Named&&held[0].Score.Total==held[1].Score.Total+ShowScore.NameBonus&&
+                    V.ShowLine(held[0].Lot)==own.Id,"Hofsorte führt die Klasse an");
                 Shot("schaulager");
             }
             var best=V.ShowCandidates(c.Key)[0];
             Must(best.Ready,"Freie Ware in "+c.Name);
             Hit("Einreichen "+best.Lot.K);yield return 0;
-            Must(V.EnteredToday(c.Key) is {} judged&&judged.Item==best.Lot.K&&V.ShowScoreOf(judged)==best.Score&&
+            Must(V.EnteredToday(c.Key) is {} judged&&judged.Item==best.Lot.K&&V.ShowScoreOf(judged)==best.Score&&judged.Line==(c.Key=="frucht"?own.Id:0)&&
                 !V.ShowCandidates(c.Key).Any(p=>Ui.HasAction("Einreichen "+p.Lot.K)),"Einreichung in "+c.Name);
             Ui.AuditPremium();
             handed++;total+=best.Score.Total;
@@ -172,6 +185,9 @@ public partial class Main
         var tally=V.ShowMedals();
         Must(handed==7&&V.S.Lots.Count==stocked-7&&V.F.Money==cash&&V.Annals.Records["schau"]==new Mark(total,14)&&tally.Entries==8&&tally.Gold==goldBefore+6&&
             ShowBook.Classes.Count(c=>V.ClassMedal(c.Key)==3)>=6&&V.ClassMedal("kraut")==0,"Sieben Einreichungen, sechsmal Gold");
+        var named=V.ChronicleLines("Talbohne");
+        Must(V.ClassMedal("frucht")==3&&named.Count==2&&named.Any(l=>l.Kind=="Hofsorte"&&l.Title=="Buschbohne „Talbohne“ benannt")&&
+            named.Any(l=>l.Kind=="Dorfschau"&&l.Text.Contains("Hofsorte „Talbohne“")),"Hofsorte mit Gold in der Chronik");
         Shot("eingereicht");
         Open("");yield return 0;
         Night();
@@ -199,7 +215,7 @@ public partial class Main
         Slot=3;Must(Save(false),"Speichern mit Siegeln");
         farm=V;Load(3);yield return 0;ObserveHof();
         Must(V!=farm&&!Store.Recovered&&V.ShowEntries.Count==8&&V.ShowSeals().Count==7&&ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(farm)),"Siegel nach dem Laden");
-        GD.Print("OK DORFSCHAU LAGER · Sommerschau an Tag 14 mit ",stocked," Chargen in 7 Klassen · 7 Einreichungen über die Seite, ",total," Punkte, sechsmal Gold · Charge ohne Herkunft bleibt außen vor · 7 Schausiegel auf 3 Seiten · Siegelanteil in ",bids.Count," Kundengeboten · gespeichert und geladen");
+        GD.Print("OK DORFSCHAU LAGER · Sommerschau an Tag 14 mit ",stocked," Chargen in 7 Klassen · 7 Einreichungen über die Seite, ",total," Punkte, sechsmal Gold, darunter die Hofsorte „Talbohne“ in Güte A · Charge ohne Herkunft bleibt außen vor · 7 Schausiegel auf 3 Seiten · Siegelanteil in ",bids.Count," Kundengeboten · gespeichert und geladen");
         Open("");Store=primary;Slot=slot;
     }
 }

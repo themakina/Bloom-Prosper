@@ -93,6 +93,8 @@ public sealed class CostBook
     public List<CostDay> Days=[];
     [JsonConverter(typeof(SortedMap<ProductLine>))]public Dictionary<string,ProductLine> Totals=[];
     public List<SaleNote> Notes=[];
+    // Prognose: what each of the last nights expected of the till. Absent until the first night.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]public List<ForecastNote>? Outlooks;
 }
 
 public sealed partial class Valley

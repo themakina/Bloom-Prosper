@@ -12,7 +12,7 @@ public partial class Hud
     SupplyOffer? checkout;
     HaulEstimate? haul;
     bool storedOnly,supplyBoard;
-    int deliverySite;
+    int deliverySite,quoteDay;
     void OpenStore(string key="",int quantity=1){
         materialSite=0;orderReserve=0;deliverySite=0;storedOnly=supplyBoard=false;
         App.Open("shop");shopping=true;staffPickup=oneLoad=listedOnly=starsOnly=false;
@@ -25,6 +25,7 @@ public partial class Hud
     }
     decimal quotedMoney=-1;
     void RefreshCart(){
+        quoteDay=F.Day;
         quotedMoney=F.Money;
         checkout=V.PendingPurchase!=null?null:deliverySite>0?V.QuoteForSite(deliverySite,shoppingList,orderReserve):V.QuoteBasket(shoppingList);
         haul=V.EstimateHaul(checkout,staffPickup);
@@ -40,7 +41,18 @@ public partial class Hud
         SupplyKind.Küche=>"jam",SupplyKind.Bauteile=>p.Key=="lamp"?"lamp":"build",
         SupplyKind.Großpackungen=>Valley.SeedOf(p.Key),SupplyKind.Werkzeuge=>"hoe",>=SupplyKind.Obstbäume=>"sprout",_=>p.Key
     };
+    // BP-065.21 · The gold tag of a reduced article. Its text carries the reduction, colour alone does not.
+    readonly List<string> offerPills=[];
+    internal IReadOnlyList<string> OfferPills=>offerPills;
+    void OfferPill(string text,float x,float y,float w){
+        offerPills.Add(text);
+        Box(x,y,w,20,Ochre,10);
+        T(text,x+7,y+10,w-14,13,Ink,true);
+    }
     void StoreWindow(){
+        // Offer days begin and end overnight, so a quote from yesterday is worked out again.
+        if(quoteDay!=F.Day)RefreshCart();
+        offerPills.Clear();
         var order=V.PendingPurchase;
         var active=order?.Carrier>=0;
         var paid=order!=null;
@@ -58,12 +70,14 @@ public partial class Hud
         CancelButton(1189,85,191,42,"Handel & Vorräte",()=>shopping=false,size:16);
         if(supplyBoard){
             SupplyBoardView();
-            StoreReceipt(order,active,key=>{supplyBoard=false;Select(key);});
+            // BP-065.22 · Pre-orders take the place of the basket here. A paid order is collected first.
+            if(order==null&&deliverySite==0&&V.Preorders.Count>0)PreorderPanel(key=>{supplyBoard=false;Select(key);});
+            else StoreReceipt(order,active,key=>{supplyBoard=false;Select(key);});
             return;
         }
         SearchField("retail.search",125,171,234,storeSearch,s=>{storeSearch=s;storePage=0;},"Artikel oder Verwendung");
         Choice("retail.section",368,171,202,aisles,storeGroup,n=>{storeGroup=n;storePage=0;},"Artikel nach Einsatzbereich auswählen.");
-        Choice("retail.order",580,171,164,["Name","Preis ↑","Preis ↓","Bestand","Zuletzt"],storeOrder,n=>{storeOrder=n;storePage=0;},"Produktliste sortieren.");
+        Choice("retail.order",580,171,164,["Name","Preis ↑","Preis ↓","Bestand","Zuletzt","Angebote"],storeOrder,n=>{storeOrder=n;storePage=0;},"Produktliste sortieren. „Angebote“ stellt reduzierte Artikel nach vorn.");
         SwitchButton(754,171,131,38,"Favoriten",()=>{starsOnly=!starsOnly;storePage=0;},starsOnly,size:16);
         SwitchButton(896,171,131,38,"Auf Liste",()=>{listedOnly=!listedOnly;storePage=0;},listedOnly,size:16);
         var terms=DiscoverySearch.Prepare(storeSearch);
@@ -79,6 +93,7 @@ public partial class Hud
             2=>found.OrderByDescending(p=>V.ShelfPrice(p.Key,1)),
             3=>found.OrderByDescending(p=>V.OnDisplay(p.Key)),
             4=>found.Where(p=>recent.Contains("shop/"+p.Key)).OrderBy(p=>recent.IndexOf("shop/"+p.Key)),
+            5=>found.OrderByDescending(p=>V.InSeason(p.Key)?V.Off(p.Key):0),
             _=>found.AsEnumerable()
         }).ToArray();
         const int rows=7;
@@ -98,7 +113,9 @@ public partial class Hud
             T((Star(p.Key)?"●  ":"")+p.Name,182,y+18,172,16,col,false,true);
             T(p.Kind.ToString(),182,y+39,172,14,Sub);
             T($"{(V.InSeason(p.Key)?V.OnShelf(p.Key):"–")}    /    {V.InStore(p.Key)}",365,y+28,127,17,col);
-            T(Euro.Show(V.ShelfPrice(p.Key,1)),488,y+28,105,17,col,false,false,true);
+            bool reduced=V.Off(p.Key)>0&&V.InSeason(p.Key);
+            T(Euro.Show(V.ShelfPrice(p.Key,1)),488,y+(reduced?18:28),105,17,col,false,false,true);
+            if(reduced)OfferPill(V.OfferTag(p.Key),537,y+30,56);
             y+=64;
         }
         if(matches.Length==0)Hint("Keine passenden Artikel. Entferne einen Filter oder wähle eine andere Abteilung.",132,301,411,Fade,19);
@@ -118,26 +135,50 @@ public partial class Hud
             var outlook=V.Outlook(product);
             T(V.SupplyLine(product),743,328,267,15,outlook.Gap!=null||outlook.Snow?Ochre:Sub);
         }
+        bool onOffer=V.Off(product)>0&&V.InSeason(product);
+        if(onOffer){
+            string tag=$"{V.OfferTag(product)}   ·   {V.OfferNote(product)}";
+            OfferPill(tag,743,239,Math.Min(267,Body.GetStringSize(tag,fontSize:13).X+30));
+        }
         Hint(V.InSeason(product)?item.Use:V.SeasonBlock(product),654,350,346,Milk,17,23);
         T($"{Metric(item.Grams/1000d)} kg   ·   {Metric(item.Millilitres/1000d)} l je Packung",654,425,355,17,Sub);
-        RangeField("retail.count","Stück",654,451,347,storeQty,1,item.Shelf,n=>storeQty=n,dark:true);
+        // BP-065.22 · The rack holds item.Shelf. More than that comes as a pre-order from the supplier.
+        int most=deliverySite==0?Math.Max(item.Shelf,Valley.PreorderLimit(item)):item.Shelf;
+        storeQty=Math.Min(storeQty,most);
+        bool beyond=storeQty>item.Shelf;
+        RangeField("retail.count","Stück",654,451,347,storeQty,1,most,n=>storeQty=n,dark:true);
         decimal price=V.ShelfPrice(product,storeQty);
         decimal saved=V.ShelfPrice(product,1)*storeQty-price;
-        T($"{Euro.Show(price)}   ·   "+(saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),654,520,352,17,Milk);
+        T($"{Euro.Show(price)}   ·   "+(onOffer?$"statt {Euro.Show(V.ListPrice(product,storeQty))}":saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),654,520,352,17,onOffer?Ochre:Milk);
         int listed=shoppingList.Find(l=>l.Key==product)?.Units??0;
         bool replace=listed>0;
         // Eine Haupthandlung je Zustand: Solange Artikel oder Menge noch nicht auf der Liste
         // stehen, ist es das Übernehmen. Stimmt die Liste, ist es das Bezahlen rechts.
         unlisted=!paid&&listed!=storeQty;
         // Steht die gewählte Menge schon auf der Liste, zeigt die Schaltfläche das als erledigt.
-        if(!paid&&!unlisted)DoneButton(654,550,346,45,$"✓   {listed} Stück auf der Liste","Diese Menge steht bereits auf der Liste. Ändere die Stückzahl, um sie zu übernehmen.",17,"Auf die Liste");
+        if(beyond)FaceButton(FaceRole.Secondary,new(654,550,346,45),replace?"Menge übernehmen":"Auf die Einkaufsliste",Nothing,false,false,17,"Auf die Liste",
+            $"Das Regal fasst {item.Shelf} Stück. Größere Mengen bestellst du darunter vor.");
+        else if(!paid&&!unlisted)DoneButton(654,550,346,45,$"✓   {listed} Stück auf der Liste","Diese Menge steht bereits auf der Liste. Ändere die Stückzahl, um sie zu übernehmen.",17,"Auf die Liste");
         else FaceButton(unlisted?FaceRole.Primary:FaceRole.Secondary,new(654,550,346,45),replace?"Menge übernehmen":"Auf die Einkaufsliste",()=>SetLine(product,storeQty),
             false,!paid,17,"Auf die Liste",paid?"Hole zuerst die bezahlte Bestellung ab.":
             replace?"Übernimmt die gewählte Stückzahl auf die Liste. Kein Kauf.":"Setzt den Artikel auf die Liste. Kein Kauf und keine Reservierung.");
         Button(654,609,182,41,Star(product)?"Favorit lösen":"Favorit merken",()=>App.Act(V.StarProduct(product)),false,true,true,16,"Artikel merken");
         Button(846,609,154,41,"Entfernen",()=>SetLine(product,0),
             blocked:(replace&&!paid)?null:paid?"Der Einkauf ist bereits bezahlt.":"Der Artikel steht nicht auf der Liste.",dark:true,size:16,control:"Artikel entfernen");
-        T(paid?"Beleg bleibt bis zur letzten Entladung erhalten.":"Die Liste reserviert keine Ware.",649,677,356,15,Sub);
+        // BP-065.22 · What the rack lacks today can be pre-ordered. The row takes the place of the note.
+        var booked=deliverySite==0?V.PreorderOf(product):null;
+        var wish=deliverySite==0&&booked==null&&Valley.PreorderLimit(item)>0&&storeQty>V.OnDisplay(product)?V.QuotePreorder(product,storeQty):null;
+        // Out of season the row only appears when the supplier can deliver into the coming season.
+        if(wish is {Block:not ""}&&!V.InSeason(product))wish=null;
+        if(booked!=null)
+            Button(654,656,346,32,booked.Ready?"Vorbestellung abholbereit":"Vorbestellt   ·   Lieferung "+V.DayName(booked.Due),()=>supplyBoard=true,
+                false,true,true,15,"Vorbestellung ansehen",V.PreorderLine(booked)+". Bezahlen oder streichen im Lieferplan.");
+        else if(wish!=null)
+            FaceButton(beyond&&wish.Block==""?FaceRole.Primary:FaceRole.Secondary,new(654,656,346,32),
+                wish.Block==""?"Vorbestellen   ·   Lieferung "+V.DayName(wish.Day):"Vorbestellen",()=>App.Act(V.PlacePreorder(wish),true),
+                false,wish.Block=="",15,"Vorbestellen",wish.Block!=""?wish.Block:
+                $"{Valley.SupplierOf(product).The} bringt {wish.Units} Stück {V.DayName(wish.Day)} an die Ausgabe. Du zahlst {Euro.Show(wish.Price)} erst bei der Abholung.");
+        else T(paid?"Beleg bleibt bis zur letzten Entladung erhalten.":"Die Liste reserviert keine Ware.",649,677,356,15,Sub);
         SupplyLink(product,650,693,354,true);
         if(deliverySite==0)Button(630,731,204,41,"Liste speichern",()=>App.Act(V.SaveBasket(shoppingList)),false,!paid,size:16,advice:paid?"Schließe die Lieferung zuerst ab.":"Merkt die Liste im Hof. Kein Kauf und keine Reservierung.");
         else Button(630,731,204,41,"Zum Bauplan",()=>App.Inspect(deliverySite,true),size:16,advice:"Die persönliche Liste bleibt unverändert.");
@@ -161,7 +202,9 @@ public partial class Hud
         else if(blocked){
             var scarce=q.Lines.FirstOrDefault(l=>V.InSeason(l.Key)&&V.OnShelf(l.Key)<l.Units);
             // Der Ausweg nennt den echten Liefertermin des Händlers statt einer festen Zeit.
-            way=scarce!=null?($"{Valley.RangeGoods[scarce.Key].Name} auf {V.OnShelf(scarce.Key)} Stück senken. "+V.RestockNote(scarce.Key)).TrimEnd():
+            // What the rack lacks today can also be pre-ordered at the article (BP-065.22).
+            bool order=scarce!=null&&deliverySite==0&&Valley.PreorderLimit(Valley.RangeGoods[scarce.Key])>0&&V.PreorderOf(scarce.Key)==null;
+            way=scarce!=null?($"{Valley.RangeGoods[scarce.Key].Name} auf {V.OnShelf(scarce.Key)} Stück senken{(order?" oder am Artikel vorbestellen":"")}. "+V.RestockNote(scarce.Key)).TrimEnd():
                 poor?"Menge verringern oder zuerst Ernte über „Handel & Vorräte“ verkaufen.":
                 "Den genannten Artikel anpassen oder von der Liste nehmen.";
         }
@@ -181,6 +224,46 @@ public partial class Hud
             V.DayName(day.Key)+": "+string.Join(", ",day.Take(3).Select(a=>$"{a.Load.Units} × {Valley.RangeGoods[a.Load.Key].Name}"))+(day.Count()>3?" …":"")).ToArray();
         return loads.Length==0?"Nichts unterwegs. Der Händler bestellt jede Nacht nach, was in den Regalen fehlt.":string.Join("     ·     ",loads);
     }
+    // BP-065.21 · Today's offers and what starts tomorrow, in one sentence each.
+    internal string SupplyBoardOffers(){
+        var lines=V.BargainBoard().ToArray();
+        return lines.Length==0?"Heute kein Angebot. Angebotstage stehen hier einen Tag vorher, das Postfach meldet den ersten Tag.":string.Join("     ·     ",lines);
+    }
+    // BP-065.22 · Pre-orders of the farm, as the delivery board shows them, and the suppliers whose vans came this morning.
+    internal string[] SupplyBoardPreorders()=>[..V.Preorders.Select(V.PreorderLine)];
+    internal string SupplyBoardDocked()=>string.Join(", ",V.Deliveries.Select(s=>s.Name));
+    void PreorderPanel(Action<string> select){
+        T("VORBESTELLUNGEN",1062,188,300,16,Green);
+        int y=225;
+        foreach(var p in V.Preorders){
+            var ink=RowCard(new(1060,y,284,58),"Vorbestellung "+p.Key,()=>select(p.Key),tip:"Zeigt den Artikel im Katalog.");
+            T($"{p.Units} × {Valley.RangeGoods[p.Key].Name}",1074,y+19,176,16,ink);
+            T(Euro.Show(p.Price),1252,y+19,82,16,ink,false,false,true);
+            T(p.Ready?$"abholbereit bis Tag {p.Until}":$"Lieferung {V.DayName(p.Due)} (Tag {p.Due})",1074,y+41,260,15,p.Ready?Green:Fade);
+            CancelButton(1354,y,96,58,"Streichen",()=>App.Act(V.CancelPreorder(p.Key),true),size:15,control:"Vorbestellung streichen "+p.Key,
+                advice:"Streicht die Vorbestellung. Das kostet nichts.");
+            y+=66;
+        }
+        var ready=V.QuoteReady();
+        bool any=ready.Lines.Length>0;
+        Hint($"Bezahlt wird bei der Abholung, zum Preis vom Bestelltag. Die Ware liegt {Valley.HoldDays} Tage an der Ausgabe und geht danach zurück.",1061,y+22,386,Fade,15,19);
+        if(any){
+            int units=ready.Lines.Sum(l=>l.Units);
+            bool poor=F.Money<ready.Cost;
+            var brief=new ActionBrief(
+                For:$"{ready.Lines.Length} Vorbestellung{(ready.Lines.Length==1?"":"en")}   ·   {units} Stück",
+                Cost:Euro.Show(ready.Cost)+(poor?"   ·   Kasse "+Euro.Show(F.Money):"   ·   danach "+Euro.Show(F.Money-ready.Cost)),
+                Effect:ready.Block==""?"Ware wartet bezahlt an der Ausgabe. Abholung folgt separat.":null,
+                Block:ready.Block!=""?ready.Block:null,
+                Way:ready.Block==""?null:poor?"Zuerst Ernte über „Handel & Vorräte“ verkaufen oder eine Vorbestellung streichen.":null);
+            Brief("Vorbestellung bezahlen",brief);
+            BriefLines(brief with{For=null},1061,602,388,15,18);
+        }
+        Button(1061,764,388,46,any?"Bezahlen   ·   "+Euro.Show(ready.Cost):"Bezahlen",()=>{
+            if(App.Act(V.PayPreorders(ready),true)){if(App.Sound)App.Audio.Delivery();RefreshCart();}
+        },true,ready.Block=="",size:18,control:"Vorbestellung bezahlen",
+            advice:!any?"Noch liegt keine Vorbestellung an der Ausgabe. Das Postfach meldet die Ankunft.":ready.Block!=""?ready.Block:"Du bezahlst jetzt. Danach startest du hier die Abholung.");
+    }
     void SupplyBoardView(){
         T("LIEFERANT",145,245,200,14,Fade);
         T("ABTEILUNGEN",352,245,280,14,Fade);
@@ -189,17 +272,22 @@ public partial class Hud
         int y=262;
         foreach(var row in V.SupplyBoard()){
             var from=row.Supplier;
-            RowCard(new(125,y,901,52),"Lieferant "+from.Key,()=>{supplyBoard=false;storeGroup=(int)from.Kinds[0]+1;storePage=0;},
-                tip:$"Zeigt die Abteilung {from.Kinds[0]} im Katalog.");
-            T(from.Name,145,y+26,200,17,Ink,false,true);
-            T(from.Range,352,y+26,280,15,Fade);
-            T(row.Status,640,y+26,196,16,row.Gap!=null||row.Snow?Rust:Green);
-            T(SupplyBoardNext(row),806,y+26,206,16,Ink,false,false,true);
-            y+=58;
+            // A supplier with an offer opens its first reduced department, otherwise its first one.
+            var first=row.Deal is {} deal&&deal.From<=F.Day?V.LeadingKinds(deal).DefaultIfEmpty(from.Kinds[0]).First():from.Kinds[0];
+            RowCard(new(125,y,901,46),"Lieferant "+from.Key,()=>{supplyBoard=false;storeGroup=(int)first+1;storePage=0;},
+                tip:$"Zeigt die Abteilung {first} im Katalog.");
+            T(from.Name,145,y+23,200,17,Ink,false,true);
+            T(from.Range,352,y+23,280,15,Fade);
+            T(row.Status,640,y+23,196,16,row.Gap!=null||row.Snow?Rust:Green);
+            T(SupplyBoardNext(row),806,y+23,206,16,Ink,false,false,true);
+            y+=52;
         }
-        T("UNTERWEGS",127,688,300,14,Fade);
-        T(SupplyBoardRoad(),127,711,890,16,Ink);
-        Hint("Schnee hält jede Lieferung einen Tag auf. Ab der zweiten Jahreszeit hat in jeder Jahreszeit ein Lieferant für einige Tage einen Engpass. Das Postfach kündigt ihn zwei Tage vorher an.",127,740,890,Fade,15,19);
+        T("ANGEBOTE",127,640,300,14,Fade);
+        Hint(SupplyBoardOffers(),127,661,890,Ink,16,20);
+        T("UNTERWEGS",127,706,300,14,Fade);
+        if(SupplyBoardDocked() is {Length:>0} docked)T("Heute früh geliefert: "+docked,437,706,580,14,Fade,false,false,true);
+        T(SupplyBoardRoad(),127,727,890,16,Ink);
+        Hint("Schnee hält jede Lieferung einen Tag auf. Ab der zweiten Jahreszeit hat in jeder Jahreszeit ein Lieferant für einige Tage einen Engpass, das Postfach kündigt ihn zwei Tage vorher an. Angebotstage dauern drei Tage, vor dem Sortimentswechsel räumen die Gärtnereien zwei Tage lang.",127,752,890,Fade,15,19);
     }
     void PlantFromShelf(string key){
         if(V.InStore(key)<1){App.Tell("Erst die Ware am Haus abladen.");return;}

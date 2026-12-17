@@ -151,6 +151,8 @@ static class BotanyTests
     }
     static void Exposure(){
         var v=Valley.Create(61);v.F.Money=300;
+        // Die Probe sättigt die Beete von Hand. Ohne die Regel Dauerregen zählt das nicht als Staunässe.
+        Ok(v.SetWetRule(0));
         var n=Plant(v,new(0,0),"spinach");
         var s=Plant(v,new(0,2),"sunflower");
         var c=Plant(v,new(3,0),"spinach");

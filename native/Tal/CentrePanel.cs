@@ -111,7 +111,7 @@ public partial class Hud
     }
     void RackPanel(bool atHall){
         var product=Valley.RangeGoods[rackKey];var slot=V.Hall.Bay(rackKey);
-        int stock=V.OnDisplay(rackKey),inside=V.InCart(rackKey);
+        int stock=V.OnDisplay(rackKey);
         Icon(ProductIcon(product),Left+24,296,44);
         T(product.Name,Left+57,282,Span-58,21,Ink,false,true);
         T($"Gang {slot.Run+1:00}   ·   {product.Kind}   ·   {stock} vorrätig",Left+57,310,Span-58,16,Green);
@@ -131,8 +131,8 @@ public partial class Hud
         Hint(RackStatus(),Left,522,Span,why!=""?Rust:Fade,15,17);
         if(compareRack!=""&&compareRack!=rackKey){
             var other=Valley.RangeGoods[compareRack];
-            T($"Vergleich   {other.Name}   ·   {Euro.Show(V.ShelfPrice(compareRack,1))} / Stk.",Left,569,Span,16,Ink);
-        }else T($"Einzelpreis   {Euro.Show(V.ShelfPrice(rackKey,1))}    ·    {inside} im Wagen",Left,569,Span,16,Ink);
+            T($"Vergleich   {other.Name}   ·   {Euro.Show(V.ShelfPrice(compareRack,1))} / Stk."+(V.Off(compareRack)>0?"   ·   "+V.OfferTag(compareRack):""),Left,569,Span,16,Ink);
+        }else T(RackPrice(),Left,569,Span,16,Ink);
         string? need=V.ShoppingTarget(cartTarget,tourPhase).FirstOrDefault(l=>V.InCart(l.Key)<l.Units)?.Key;
         SwitchButton(Left,590,129,39,compareRack==rackKey?"Lösen":"Vergleichen",()=>compareRack=compareRack==rackKey?"":rackKey,compareRack==rackKey,size:15);
         Button(Left+136,590,211,39,need==null?"Wagen & Kasse":"Liste   ›   "+Valley.RangeGoods[need].Name,()=>{
@@ -142,6 +142,10 @@ public partial class Hud
             if(App.Act(V.FetchItem(rackKey,rackCount,back)))View.Track(V.Player);
         }
     }
+    // The price line of the rack. On offer days it names the end of the offer and the list price.
+    internal string RackPrice()=>V.Off(rackKey)>0?
+        $"{V.OfferNote(rackKey)}   ·   {Euro.Show(V.ShelfPrice(rackKey,1))} statt {Euro.Show(V.ListPrice(rackKey,1))}":
+        $"Einzelpreis   {Euro.Show(V.ShelfPrice(rackKey,1))}    ·    {V.InCart(rackKey)} im Wagen";
     // The line below the rack buttons: the reason for a block, a villager on the way or the next delivery.
     internal string RackStatus(){
         string why=V.ShelfBlock(rackKey,rackCount);
