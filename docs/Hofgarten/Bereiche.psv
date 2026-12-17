@@ -197,6 +197,8 @@
 103 032 042 066 091|Kerntest|native/TalTests|FrostTests
 103 032 091|Kern|native/TalCore|HeatSpell
 103 032 091|Kerntest|native/TalTests|HeatTests
+103 032 091|Kern|native/TalCore|DownpourSpell
+103 032 091|Kerntest|native/TalTests|DownpourTests
 091 103 042 066|Clienttest|native/Tal|FrostChecks
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow
