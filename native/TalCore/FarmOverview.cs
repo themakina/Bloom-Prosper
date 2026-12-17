@@ -14,7 +14,7 @@ public sealed record OverviewLine(string Key,string Title,string Value,int Level
 public sealed partial class Valley
 {
     // Ziele, die der Client kennt. Wirkungsketten tragen ihren Namen hinter "chain:", auch eine später hinzukommende Kette.
-    static readonly string[] overviewPlaces=["finance","staff","tasks","freight","store","harvest","plants","causes"];
+    static readonly string[] overviewPlaces=["finance","staff","tasks","freight","deal","store","harvest","plants","causes"];
     public bool OverviewTarget(string target)=>overviewPlaces.Contains(target)||Chains().Any(c=>target=="chain:"+c.Key);
 
     // Nächte, die ein wachsendes Beet noch bis zur Reife braucht. Ein Beet wächst nur in Nächten mit genug Wasser
@@ -66,14 +66,32 @@ public sealed partial class Valley
                 running>0?"Alle offenen Aufträge sind in Arbeit.":"Nichts wartet auf eine Hand.",
             "tasks"){Site=(stuck??open.FirstOrDefault(t=>t.Holder==""))?.Site??0});
 
+        // Lieferungen in beide Richtungen: Bestellungen beim Fachmarkt und die nächste Lieferung aus dem Liefervertrag
+        // (BP-066.06). Fehlt für sie in höchstens DealLead Tagen Ware in der Vertragsgüte, ist die Zeile zu beachten, wenn
+        // die Beete die fehlenden Stück bis zum Liefertag reif tragen (DealGrowing, früheste Reife), sonst wichtig, denn
+        // dann kostet die Lieferung die Vertragsstrafe. Das geht dem Engpass eines Lieferanten vor und führt zum Vertrag.
         var road=OnTheRoad;
         var gap=ShortageOn(F.Day);
-        lines.Add(new("freight","Lieferungen",road.Count==0?"keine unterwegs":$"{road.Count} unterwegs, nächste an Tag {road.Min(x=>x.Due)}",
-            gap!=null?1:0,gap!=null?"Ein Lieferant liefert heute wegen eines Engpasses nicht.":road.Count>0?"Die Ware kommt zum genannten Morgen.":"Keine Bestellung ist offen.","freight"));
+        var deal=S.Deal;
+        int dealLeft=deal==null?0:Math.Max(0,deal.Next-F.Day),dealMissing=deal==null?0:deal.Units-DealStock(deal.K,deal.Grade);
+        bool dealShort=deal!=null&&dealLeft<=DealLead&&dealMissing>0;
+        int dealRipe=dealShort?DealGrowing(deal!.K,deal.Grade,deal.Next):0;
+        string dealWhen=dealLeft==0?"heute Abend":dealLeft==1?"morgen":$"in {dealLeft} Tagen",dealGood=deal==null?"":Content.Goods[deal.K].Name;
+        string freight=dealShort?$"Für die Vertragslieferung {dealWhen} fehlen {dealMissing} {dealGood}, "+
+                (dealRipe>=dealMissing?$"bis dahin reifen auf den Beeten {dealRipe}.":$"sonst kostet sie {Euro.Show(deal!.Penalty)} Strafe."):
+            gap!=null?"Ein Lieferant liefert heute wegen eines Engpasses nicht.":road.Count>0?"Die Ware kommt zum genannten Morgen.":
+            deal==null?"Keine Bestellung ist offen.":dealMissing<=0?"Die Ware für die Vertragslieferung liegt bereit.":
+            $"Für die Vertragslieferung {dealWhen} fehlen noch {dealMissing} {dealGood}.";
+        lines.Add(new("freight","Lieferungen",(road.Count==0?"keine unterwegs":$"{road.Count} unterwegs, nächste an Tag {road.Min(x=>x.Due)}")+
+                (deal!=null?$", Vertragslieferung an Tag {deal.Next}":""),
+            dealShort?(dealRipe>=dealMissing?1:2):gap!=null?1:0,freight,dealShort?"deal":"freight"));
 
-        int stock=Stock,room=Capacity;
+        // Lager mit Belegung und Verderb. Was heute Nacht verdirbt, zählt die Kassenprognose aus Haltbarkeit und laufender
+        // Kühlung (ForecastDay.Expiring), dieselbe Rechnung wie der Tagesabschluss. Verderb geht der Belegung vor.
+        int stock=Stock,room=Capacity,spoil=forecast.Days[0].Expiring;
         int share=room>0?stock*100/room:100;
-        lines.Add(new("store","Lager",$"{stock} von {room} Plätzen belegt",share>=90?2:share>=75?1:0,
+        lines.Add(new("store","Lager",$"{stock} von {room} Plätzen belegt",Math.Max(share>=90?2:share>=75?1:0,spoil>0?1:0),
+            spoil>0?$"{spoil} Stück verderben heute Nacht. Verkaufen, verarbeiten oder kühlen rettet sie.":
             share>=90?"Das Lager ist fast voll. Verkaufen oder verarbeiten schafft Platz.":share>=75?"Das Lager füllt sich.":"Im Lager ist Platz.","store"));
 
         // Erwartete Stück aus derselben Rechnung wie die Seite Ursachen. Reife Beete führen zur Ernte, sonst führt
