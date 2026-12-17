@@ -744,12 +744,36 @@
       "supplement": [
         "Ressourcenregister-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "f309f972c4be7ff6680fa4b2aa622bec21c7bbe1e5171c19502c4ff232b4622f",
+      "results": "8ba226ef2c34db9cf8652fd1b0c9b0e795885e42607a2a3498ce52a725bf76cf",
+      "supplement": [
+        "Warnkette-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "2280bbe56e8d74d623501366f86a507363760b9af26053be4953ff25d639b06e",
+      "results": "9f22ba0496c94cab0db31235b83b0861d640b42044d674f1dbaed438ec86a0f0",
+      "supplement": [
+        "Baumobst-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "02750b9830d43ebcb01da6b0510020d7e9cc73951facaee5d7070a28b26e1015",
+      "results": "aa2fbf8411d9184ccd72d4e983c214c3ddb6a16e30c9fc67906501b6eefc6fe3",
+      "supplement": [
+        "Balancevarianten-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "f309f972c4be7ff6680fa4b2aa622bec21c7bbe1e5171c19502c4ff232b4622f",
-  "results": "8ba226ef2c34db9cf8652fd1b0c9b0e795885e42607a2a3498ce52a725bf76cf",
+  "code": "5a63138cf867b02dfa101560af71cebb0ca2b9ec08b65b41899860467a44e3d5",
+  "results": "3c82a613980befceec68e5a4a49b2decb09cf17b338cb182f1ddd28b8180a86a",
   "supplement": [
-    "Warnkette-Linux.txt"
+    "Warenort-Personal-Linux.txt"
   ]
 }
