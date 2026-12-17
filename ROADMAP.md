@@ -156,6 +156,13 @@ Der Katalog unterschätzt einzelne Karten: Blütenfrost (Krankheiten und Schädl
 8. Hofhund und Hofkatze (BP-052.03), Cranberry im Moorbeet (BP-034.05).
 9. Übrige katalogisierte Pflanzen, Tiere, Pilze und Geräte nach dem Register aus Schritt 1.
 
+## Balance: mehr Spaß, die Herausforderung bleibt
+
+Berat wünscht einen Balance-Durchgang nach dem Vorbild anderer Hofsimulationen (17.12.). Stufe 1 ist eine Messung: `Tal.Tests.dll --balance <Welten> <Tage>` (native/TalTests/BalanceTrials.cs). Befund und Vergleich mit Stardew Valley, Farming Simulator und Harvest Moon stehen in [Spielregeln und Balance](GAME_BALANCE.md#in-entwicklung-auf-main--wie-fühlt-sich-das-erste-jahr-an).
+
+- Stufe 2 (BP-010.01): Jede weitere Zukauffläche kostet je bereits zugekaufter Fläche 50 % ihres Grundpreises mehr. Die volle Hoffläche ist in der Messung an Tag 57 statt an Tag 30 bezahlt.
+- Nächste Stufen, jeweils vor und nach der Änderung mit `--balance` gemessen: Saatgut auf Anschreiben als Puffer am Anfang, neue Ausbauziele über das erste Jahr hinaus, eine Messung mit genutzten Zukaufflächen, kleine laufende Kosten je Beet, Hitze, Gewitterguss, Hagel, einen nachlässigen Hof sowie Schuppen, Kühlung, Land und Personal in die Messung aufnehmen.
+
 ## Weitere offene Prüfungen
 
 - Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung. Seit 1.0.0.0 führt **Weg zeigen** bis zum ersten Verkauf und danach durch Einkauf und Abholung bis zum laufenden Hof. Ob eine Person ohne Vorwissen damit ohne Stocken zurechtkommt, ist noch nicht beobachtet.

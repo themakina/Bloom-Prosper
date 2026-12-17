@@ -6,6 +6,10 @@
 
 Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Preisgrenzen, Abbruch, Schichtlohn und Wiederaufnahme. Der Schichtwechsel mit Ladung ist seit der [Linux-Probe des Personals](docs/Weitental2/Tests31/Personal-Linux.txt) im Kern belegt. Offen sind die persönliche Bedienung des Trockenmenüs, ein Hoftag mit Personal unter Windows und der Vergleich eines eigenen Saatpostens unter gleichzeitigem Nährstoff- und Wassermangel. Die neuen lokalen Fachaufträge sind unter Linux mit drei echten Modellen gemessen, unter Windows und mit Grafikkarte noch nicht.
 
+## Balance-Messung
+
+- Die Messung `--balance` (native/TalTests/BalanceTrials.cs) spielt nur einen einfachen Hof mit höchstens acht Beeten und Marktverkauf. Hitze, Gewitterguss und Hagel werden nicht ausgewertet, Schuppen, Kühlung, Land, Personal, Dorfrunde und Verträge fehlen. Sie gehört noch zu keinem Prüflauf im Prüfstand: Der nächste Nachweislauf nach `main` nimmt sie mit. Stufe 2 ändert nur den Preis jeder weiteren Zukauffläche. Ob 50 % je Zukauf mit genutzten Flächen und mehr Beeten noch genügt, ist nicht gemessen; unter Windows und im Bild ist der Grund unter dem Kaufknopf nicht angesehen.
+
 ## Längere Spieltage
 
 - **BP-004.** `Valley.ClockRate` steht auf 1 statt 2: eine Spielminute je Sekunde, ein wacher Tag dauert bei 1× 17 Minuten. Spieler und Personal schaffen damit doppelt so viel Arbeit je Spieltag, Löhne je Schicht und Wachstum je Tag bleiben gleich. Die Wirtschaft ist dafür noch nicht neu abgestimmt.
