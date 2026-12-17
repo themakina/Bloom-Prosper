@@ -421,6 +421,46 @@ static class BreedingTests
         Check(links["rot"].Figure=="4 Beete"&&links["grade"].Figure=="2 Beete",$"Kette zählt alle Beete · {links["rot"].Figure} · {links["grade"].Figure}");
         Console.WriteLine($"OK ZÜCHTUNG Fäulnis · empfindliche Linie, Handelssaat, robuste und sehr robuste Linie · Güteverlust und erstes Stück ab Fäulnisnacht {rows[0]} bei Leicht, {rows[1]} bei Mittel, {rows[2]} bei Stark · zwei Nächte: Güteverlust {fall} · Kette mit rohen Nächten · Speichern und Laden");
     }
+    static void Blight(){
+        // Pest and fungus pressure: hardy lines reach the damage threshold one or two nights later, tender ones one night early.
+        var v=Valley.Create(61);v.F.Money=900;
+        var tender=Inject(v,"pea",Genes(2,2,2,0),1);
+        var firm=Inject(v,"pea",Genes(2,2,2,3),1);
+        var tough=Inject(v,"pea",Genes(2,2,2,4),1);
+        Cell c0=new(0,0),c1=new(3,0),c2=new(6,0),c3=new(9,0);
+        Cell[] order=[c1,c0,c2,c3];
+        Sow(v,c0,"pea");Sow(v,c1,"pea",tender.Id);Sow(v,c2,"pea",firm.Id);Sow(v,c3,"pea",tough.Id);
+        // Nights of full pressure until a stand crosses the threshold, per rule level, for fungus (9) and insects (8).
+        int Nights(Cell c,int gain){int spread=v.Spread(Bed(v,c),gain);return (Valley.Outbreak+spread-1)/spread;}
+        string Table(int gain)=>string.Join("/",order.Select(c=>Nights(c,gain)));
+        var rows=new List<string>();
+        foreach(var (level,fungus,insects) in new[]{(1,"2/3/4/5","3/4/5/6"),(2,"1/2/3/4","1/2/3/4"),(3,"1/1/2/3","1/2/3/4")}){
+            Check(Table(9*level)==fungus&&Table(8*level)==insects,$"Befallsschwellen Stufe {level} · Pilz {Table(9*level)} · Fraß {Table(8*level)}");
+            Check(v.Spread(Bed(v,c0),9*level)==9*level&&v.Spread(Bed(v,c3),9*level)<=9*level&&v.Spread(Bed(v,c1),9*level)>=9*level,"Handelssaat unverändert, Richtung je Linie");
+            rows.Add($"{fungus} und {insects}");
+        }
+        Check(order.All(c=>v.Spread(Bed(v,c),0)==0&&v.Spread(Bed(v,c),-12)==-12),"Abklingen unverändert");
+        // The same wet nights in the field under the middle rule: every stand counts its own pressure.
+        // Spores need more than 8 °C. The first eight nights of the season warm up without the rule.
+        void Wet(){
+            foreach(var t in v.F.Tiles.Where(t=>t.Crop!="")){t.Weed=false;t.Care=0;t.Soil.Moisture=60;if(t.Density==0)t.Density=1;}
+            v.F.Weather="rain";Ok(v.Finish());
+        }
+        for(int night=0;night<8;night++)Wet();
+        Check(order.All(c=>v.History(Bed(v,c))!.Infection==0),"Ohne Regel kein Befall");
+        v.SetNature(HabitatSettings.Relaxed with{Infestation=2});
+        var first=order.ToDictionary(c=>c,_=>0);
+        for(int night=1;night<=4;night++){
+            Wet();
+            foreach(var c in order)if(first[c]==0&&v.History(Bed(v,c))!.Infection>=Valley.Outbreak)first[c]=night;
+        }
+        string field=string.Join("/",order.Select(c=>first[c]));
+        string pressure=string.Join("/",order.Select(c=>v.History(Bed(v,c))!.Infection));
+        v=Reload(v);
+        Check(field=="1/2/3/4"&&string.Join("/",order.Select(c=>v.History(Bed(v,c))!.Infection))==pressure,$"Feld bei Mittel · erste Befallsnacht {field} · Befall {pressure}");
+        Check(order.All(c=>v.InspectPlant(Bed(v,c)).Causes.HasFlag(Injury.Mildew)==v.History(Bed(v,c))!.Infection>=Valley.Outbreak),"Pilzbefall folgt der Schwelle");
+        Console.WriteLine($"OK ZÜCHTUNG Befall · empfindliche Linie, Handelssaat, robuste und sehr robuste Linie · Schwelle nach Pilznacht und Fraßnacht {rows[0]} bei Leicht, {rows[1]} bei Mittel, {rows[2]} bei Stark · vier warme nasse Nächte bei Mittel im Feld: erste Befallsnacht {field}, Befall {pressure} · Speichern und Laden");
+    }
     static void Drought(){
         // Hardiness shifts the stress nights a dry spell charges to a stand. The count of the chain stays the same for every line.
         var v=Valley.Create(61);v.F.Money=900;
@@ -681,6 +721,7 @@ static class BreedingTests
         Care();
         Drought();
         Rot();
+        Blight();
         Varieties();
         Book();
         Generations();

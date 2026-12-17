@@ -213,6 +213,8 @@ public partial class Main
         Hit("Zuchtbuch");yield return 0;
         Must(Panel=="seedbank"&&Ui.SeedBankView is {Tab:0} view&&view.Line==toughId&&Ui.HasAction("Beet der Linie "+Bed(1).Id),"Vom Beet zur Linie");
         Must(Ui.SeedBankNote==$"Beet {Bed(1).Id}: Trockenstress 4 Tage, zählt bei dieser Linie wie 2."&&Ui.SeedBankNoteFits,"Zählung der Linie in der Saatgutbank · "+Ui.SeedBankNote);
+        Must(Ui.TraitEffectMisfits.Length==0&&Genome.Effect(Trait.Hardiness,4)=="Belastung −30 %, hält zwei Nächte länger stand",
+            "Wirkung jeder Merkmalsstufe ungekürzt · "+string.Join(" · ",Ui.TraitEffectMisfits));
         regions+=Ui.AuditPremium();
         Hit("Saatposten 0");yield return 0;
         Must(Ui.SeedBankNote==$"Beet {Bed(0).Id}: Trockenstress 4 Tage."&&Ui.SeedBankNoteFits,"Handelssaat zählt jeden Tag · "+Ui.SeedBankNote);
@@ -246,7 +248,7 @@ public partial class Main
         var poor=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==0);var good=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==toughId);
         Must(poor.N==pieces&&good.N==pieces&&poor.Q==fair-1&&good.Q==sturdy,"Ernte beider Beete");
         GD.Print("OK TROCKENSORTE 3D · zwei Beete mit je vier Stresstagen und zwei Fäulnisnächten, Handelssaat verliert eine Güteklasse, die sehr robuste Linie hält sie, ",
-            "Zählung der Linie in Saatgutbank, Pflanzenverlauf und beiden Wirkungsketten, Speichern und Laden, Ernte in Güte ",Valley.Content.Quality[poor.Q]," neben Güte ",Valley.Content.Quality[good.Q]," · ",regions," Bedienflächen ohne Überlagerung");
+            "Zählung der Linie in Saatgutbank, Pflanzenverlauf und beiden Wirkungsketten, Wirkung aller Merkmalsstufen ungekürzt, Speichern und Laden, Ernte in Güte ",Valley.Content.Quality[poor.Q]," neben Güte ",Valley.Content.Quality[good.Q]," · ",regions," Bedienflächen ohne Überlagerung");
         regions=0;
 
         phase="Sortenversuch";

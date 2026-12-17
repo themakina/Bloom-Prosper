@@ -39,6 +39,9 @@ public partial class Hud
     // The weather stress line of the care block as drawn, and whether it fits its place without being cut.
     internal string SeedBankNote=>bankNote;
     internal bool SeedBankNoteFits=>Body.GetStringSize(bankNote,fontSize:13).X<=378;
+    // Effects of trait levels that would not fit the column of the traits page at full size, with their width.
+    internal string[] TraitEffectMisfits=>Enum.GetValues<Trait>().SelectMany(trait=>Enumerable.Range(0,5).Select(score=>Genome.Effect(trait,score)))
+        .Select(text=>(text,width:Body.GetStringSize(text,fontSize:14).X)).Where(e=>e.width>329).Select(e=>$"{e.text} ({e.width:0} px)").ToArray();
     // True while every note of the breeding history drawn last stands in its row without being cut.
     internal bool SeedBankLogFits=>bankLogFits;
     // The reason shown at a locked control, for checks of the visible blocking reasons.

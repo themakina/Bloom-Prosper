@@ -54,9 +54,9 @@ public static class Genome
     public static string Effect(Trait trait,int score)=>trait switch{
         Trait.Yield=>score switch{4=>"+1 Stück bei jeder Ernte",3=>"+1 Stück bei der ersten Ernte",1=>"−1 Stück bei der Nachernte",0=>"−1 Stück bei jeder Ernte",_=>"Ertrag wie Handelssaat"},
         Trait.Taste=>score switch{4=>"Ausgezeichnet · noch ohne Preiswirkung",3=>"Fein · noch ohne Preiswirkung",1=>"Flach · noch ohne Preiswirkung",0=>"Fade · noch ohne Preiswirkung",_=>"Geschmack wie Handelssaat"},
-        Trait.Pace=>score switch{4=>"Reift einen Tag früher, auch beim Nachwachsen",3=>"Reift einen Tag früher",1=>"Braucht eine Nacht länger",0=>"Braucht eine Nacht länger, auch beim Nachwachsen",_=>"Reifezeit wie Handelssaat"},
-        _=>score switch{4=>"Belastung −30 %, verträgt zwei Stresstage mehr",3=>"Belastung −15 %, verträgt einen Stresstag mehr",
-            1=>"Belastung +15 %",0=>"Belastung +30 %, leidet einen Stresstag früher",_=>"Belastbar wie Handelssaat"}
+        Trait.Pace=>score switch{4=>"Reift einen Tag früher, auch beim Nachwachsen",3=>"Reift einen Tag früher",1=>"Reift eine Nacht später",0=>"Reift eine Nacht später, auch beim Nachwachsen",_=>"Reifezeit wie Handelssaat"},
+        _=>score switch{4=>"Belastung −30 %, hält zwei Nächte länger stand",3=>"Belastung −15 %, hält eine Nacht länger stand",
+            1=>"Belastung +15 %",0=>"Belastung +30 %, gibt eine Nacht früher nach",_=>"Belastbar wie Handelssaat"}
     };
     // Harvest units against the spacing forecast. Even rounds are first cuts.
     public static int YieldShift(int score,int round)=>score switch{4=>1,3=>round%2==0?1:0,1=>round%2==1?-1:0,0=>-1,_=>0};
@@ -640,6 +640,17 @@ public sealed partial class Valley
 
     // Nights a weather chain charges to this stand. Trade seed counts every night, the raw count stays with the chain.
     public int StressNights(Tile t,int nights)=>nights<=0?0:Bred(t) is {} line?Math.Max(0,nights-Genome.Tolerance(line.Score(Trait.Hardiness))):nights;
+    // Pest and fungus pressure a stand gains in one night. Own lines reach the damage threshold as many nights
+    // later as they shrug off stress nights of a weather chain, tender ones one night early. Trade seed and
+    // lines of average hardiness keep the gain of the rule.
+    public const int Outbreak=26;
+    public int Spread(Tile t,int gain){
+        if(gain<=0||Bred(t) is not {} line)return gain;
+        int tolerance=Genome.Tolerance(line.Score(Trait.Hardiness));
+        if(tolerance==0)return gain;
+        int nights=Math.Max(1,(Outbreak+gain-1)/gain+tolerance),spread=(Outbreak+nights-1)/nights;
+        return tolerance>0?Math.Min(gain,spread):Math.Max(gain,spread);
+    }
     // True once the farm owns a line that counts stress nights differently from trade seed. The chains then say so.
     public bool LinesDiffer=>SeedLines().Any(l=>Genome.Tolerance(l.Score(Trait.Hardiness))!=0);
     // The same nights in words where the line counts them differently. Empty for trade seed and lines of average hardiness.
