@@ -31,6 +31,7 @@ public partial class Main
         Must(Ui.HasAction("Bewerbungen ansehen"),"Leeres Team mit Rückweg");controls+=Ui.AuditPremium();
         Tab("Aufgaben",1);yield return 0;controls+=Ui.AuditPremium();
         Tab("Lohnbuch",3);yield return 0;controls+=Ui.AuditPremium();
+        Tab("Vorrang",4);yield return 0;controls+=Ui.AuditPremium();
         KeyPress(Key.F1);yield return 0;
         Must(Ui.Explaining&&Ui.GuideTopic=="crew","Kontexthilfe im Fenster Personal");Ui.AuditSheet();
         KeyPress(Key.Escape);yield return 0;
@@ -48,7 +49,7 @@ public partial class Main
         Must(Panel=="staff"&&Ui.StaffView.Tab==2,"Hofrat führt zu den Bewerbungen");
         Open("");yield return 0;
         Must(V.S.Staff==null&&ValleyStore.Encode(V).SequenceEqual(untouched),"Lesen ändert den Hof nicht");
-        GD.Print("OK PERSONAL FENSTER · Mehr, Taste X, Betrieb, Arbeitsplan, Hofsuche, Hofrat und Kontexthilfe führen hinein · 4 Abschnitte, 6 Bewerbungen · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");
+        GD.Print("OK PERSONAL FENSTER · Mehr, Taste X, Betrieb, Arbeitsplan, Hofsuche, Hofrat und Kontexthilfe führen hinein · 5 Abschnitte, 6 Bewerbungen · ",controls," Bedienflächen ohne Überlagerung · unveränderter Hof");
 
         // Four radish beds, sown by the owner and dry on the first morning.
         Cell[] beds=[new(0,0),new(2,0),new(4,0),new(6,0)];
@@ -428,6 +429,37 @@ public partial class Main
         GD.Print("OK PERSONAL VERTRETUNG · Tomke morgen krank, im Personalfenster Enno als Vertretung von 08:00 bis 12:00 Uhr gebucht, ",
             "nach dem Laden besetzt, am Tag ",missed," je Person ein Lohn, Enno bleibt eine Stunde länger bis ",Valley.Clock(stay.Until)," Uhr · ",
             controls," und ",overtimeControls," Bedienflächen ohne Überlagerung");
+        // Levels of the work: weeding before watering, one dry bed before everything, both chosen in the staff window.
+        Open("");LoadWorld(Valley.Create(263));V.F.Money=300;yield return 0;
+        foreach(var at in beds){
+            Must(Act(V.Order("hoe",at)),"Beet für den Vorrang");Drain();
+            Must(Act(V.Order("sow",at,"radish")),"Saat für den Vorrang");Drain();
+        }
+        foreach(int i in (int[])[0,2])V.F.Tiles[i].Weed=true;
+        Must(Act(V.Engage("tomke",Contract.Aushilfe)),"Team für den Vorrang");
+        Ui.OpenStaff(4);yield return 0;
+        Must(Ui.StaffView.Tab==4&&Ui.HasAction("Vorrang Jäten und Kompost Sehr hoch"),"Abschnitt Vorrang");
+        Hit("Vorrang Jäten und Kompost Sehr hoch");yield return 0;
+        Must(V.AreaRank("care")==2&&V.OpenStaffTasks()[0] is {Tool:"weed",Rank:2},"Jäten auf Sehr hoch");
+        controls=Ui.AuditPremium();
+        Tab("Aufgaben",1);yield return 0;
+        int dry=V.OpenStaffTasks().First(t=>t.Tool=="water"&&t.Holder==""&&!V.F.Find(t.Site)!.Weed).Site;
+        Hit($"Sofort water {dry}");yield return 0;
+        Must(V.PinOf("water",dry)==1&&V.OpenStaffTasks()[0] is {Tool:"water",Rank:1} top&&top.Site==dry,"Beet vorgezogen");
+        int listControls=Ui.AuditPremium();
+        Slot=3;Must(Save(false),"Speichern mit Vorrang");
+        var ranked=V;Load(3);yield return 0;
+        Must(V!=ranked&&V.AreaRank("care")==2&&V.PinOf("water",dry)==1,"Vorrang nach dem Laden");
+        Open("");yield return 0;
+        var worker=V.Employee("tomke")!;
+        Must(Act(V.BookShift("tomke",V.F.Day,480,360)),"Schicht für den Vorrang");
+        Until(()=>worker.Body.Jobs.Any(j=>j.Tool!="fill"),"Erster Auftrag nach Vorrang");
+        Must(worker.Body.Jobs.First(j=>j.Tool!="fill") is {Tool:"water"} rankedJob&&rankedJob.Id==dry,"Vorgezogenes Beet zuerst");
+        Until(()=>worker.Body.Jobs.FirstOrDefault()?.Tool=="weed","Danach Jäten");
+        Must(V.OpenStaffTasks().Any(t=>t.Tool=="water"&&t.Holder==""),"Jäten vor dem übrigen Gießen");
+        Until(()=>V.PinOf("water",dry)==0,"Gegossenes Beet verliert die Vorziehung");
+        GD.Print("OK PERSONAL VORRANG · im Personalfenster Jäten und Kompost auf Sehr hoch und ein trockenes Beet mit Sofort vorgezogen, nach dem Laden unverändert · ",
+            "Tomke gießt zuerst das vorgezogene Beet und jätet danach vor dem übrigen Gießen · ",controls," und ",listControls," Bedienflächen ohne Überlagerung");
         // The camera probe follows without a frame of its own. Leave no window behind.
         Open("");yield return 0;
         Store=primary;Slot=slot;

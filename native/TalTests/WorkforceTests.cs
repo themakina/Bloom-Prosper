@@ -1084,6 +1084,70 @@ static class WorkforceTests
             $"Überstunden: {late.Name.Split(' ')[0]} bleibt zweimal eine Stunde länger, je {Euro.Show(hour)} mit Zuschlag sofort gebucht, die dritte abgelehnt, nach dem Laden gleich");
     }
 
+    // Six levels: a work area set higher goes first, a single task pinned Sofort before it, begun work runs to its end,
+    // low work rises while it waits, everything survives a reload, damaged levels are refused.
+    static void Ranks(){
+        var v=Farm();v.F.Money=200;
+        foreach(int i in (int[])[0,2,4])v.F.Tiles[i].Weed=true;
+        Accept(v.Engage("tomke",Contract.Aushilfe));
+        var open=v.OpenStaffTasks();
+        Check(open.All(t=>t.Rank==Valley.NormalRank&&t.Why=="")&&v.AreaRank("care")==Valley.NormalRank&&v.S.Staff!.Ranks==null,"Ohne Stufen alles Normal");
+        Accept(v.SetAreaRank("care",2));
+        open=v.OpenStaffTasks();
+        Check(open[0] is {Tool:"weed",Rank:2,Why:"Jäten und Kompost"}&&open.Where(t=>t.Tool=="water").All(t=>t.Rank==Valley.NormalRank),"Jäten zuerst · "+open[0].Title);
+        var same=v.SetAreaRank("care",2);
+        Check(!same.Ok&&!v.SetAreaRank("garden",1).Ok&&!v.SetAreaRank("care",7).Ok,"Unveränderte und ungültige Stufe · "+same.Message);
+        int pinned=open.First(t=>t.Tool=="water"&&!v.F.Find(t.Site)!.Weed).Site;
+        Accept(v.PinTask("water",pinned,true));
+        open=v.OpenStaffTasks();
+        Check(open[0] is {Tool:"water",Rank:1,Why:"vorgezogen"}&&open[0].Site==pinned&&!v.PinTask("water",pinned,true).Ok,"Einzeln vorgezogen");
+        Accept(v.BookShift("tomke",v.F.Day,480,360));
+        var tomke=v.Employee("tomke")!;
+        Until(v,()=>tomke.Body.Jobs.Count>0,"Erster Auftrag");
+        // Fetching water may come before the watering itself.
+        Check(tomke.Body.Jobs.First(j=>j.Tool!="fill") is {Tool:"water"} first&&first.Id==pinned,"Sofort zuerst · "+string.Join(", ",tomke.Body.Jobs.Select(v.StaffJobTitle)));
+        Until(v,()=>tomke.Body.Jobs.FirstOrDefault()?.Tool=="weed","Danach Jäten");
+        int weeding=tomke.Body.Jobs[0].Id;
+        Until(v,()=>v.S.Staff!.Pins==null,"Erledigte Aufgabe verliert die Vorziehung");
+        // Begun work runs to its end, even when another task is taken first now.
+        Until(v,()=>tomke.Body.Work>0&&tomke.Body.Jobs.FirstOrDefault()?.Tool=="weed","Jäten begonnen");
+        weeding=tomke.Body.Jobs[0].Id;
+        int next=v.OpenStaffTasks().First(t=>t.Tool=="water"&&t.Holder=="").Site;
+        Accept(v.PinTask("water",next,true));
+        v.Advance(.05);
+        Check(tomke.Body.Jobs.FirstOrDefault() is {Tool:"weed"} job&&job.Id==weeding&&tomke.Body.Work>0,"Begonnene Arbeit läuft weiter");
+        Until(v,()=>tomke.Body.Jobs.Any(j=>j.Tool=="water"&&j.Id==next),"Dann die vorgezogene Aufgabe");
+        Accept(v.PinTask("water",next,false));
+        var saved=ValleyStore.Encode(v);
+        Check(ValleyStore.Encode(Reload(v)).SequenceEqual(saved),"Neuladen mit Stufen");
+        // Low work rises one level per three hours on duty, never above Normal.
+        var w2=Farm();w2.F.Money=200;
+        Accept(w2.Engage("tomke",Contract.Aushilfe));
+        Accept(w2.SetAreaRank("water",6));
+        Accept(w2.SetDuties("tomke",w2.Employee("tomke")!.Duties,false));
+        Accept(w2.BookShift("tomke",w2.F.Day,480,360));
+        var idle=w2.Employee("tomke")!;
+        Until(w2,()=>idle.OnDuty,"Schicht ohne Selbstständigkeit");
+        int from=(int)w2.F.Minutes,dry=w2.OpenStaffTasks().First(t=>t.Tool=="water").Site;
+        Check(w2.TaskRank("water",dry)==(6,"Gießen"),"Freie Kapazität");
+        Clock(w2,from+185);
+        Check(w2.TaskRank("water",dry) is (5,var why)&&why=="wartet seit 3 h","Nach drei Stunden eine Stufe höher · "+w2.TaskRank("water",dry));
+        w2=Reload(w2);
+        Check(w2.TaskRank("water",dry).Rank==5,"Wartezeit nach dem Laden");
+        Clock(w2,from+365);
+        Check(w2.TaskRank("water",dry).Rank==Valley.NormalRank,"Höchstens bis Normal · "+w2.TaskRank("water",dry));
+        Accept(w2.Order("water",w2.By(dry)!.At));
+        Drain(w2);
+        for(int i=0;i<200;i++)w2.Advance(.05);
+        Check(w2.S.Staff!.Waits?.ContainsKey("water "+dry)!=true,"Erledigt vergisst die Wartezeit");
+        var damaged=Reload(v);damaged.S.Staff!.Ranks=new(){["care"]=7};
+        try{ValleyStore.Encode(damaged);Check(false,"Ungültige Stufe angenommen");}catch(InvalidDataException){}
+        damaged=Reload(v);damaged.S.Staff!.Pins=new(){["dig 3"]=1};
+        try{ValleyStore.Encode(damaged);Check(false,"Ungültige Vorziehung angenommen");}catch(InvalidDataException){}
+        Console.WriteLine("OK PERSONAL Vorrang · Jäten auf Sehr hoch vor dem Gießen, ein Beet Sofort vor allem, begonnene Arbeit läuft zu Ende, "+
+            "erledigt endet die Vorziehung · Gießen auf Freie Kapazität steigt nach drei Stunden im Dienst auf Niedrig und höchstens bis Normal, auch nach dem Laden · ungültige Stufen abgelehnt");
+    }
+
     public static void Run(){
         FirstShift();
         HarvestRun();
@@ -1101,5 +1165,6 @@ static class WorkforceTests
         Foreman();
         MiraDays();
         StandIn();
+        Ranks();
     }
 }

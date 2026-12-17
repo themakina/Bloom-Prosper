@@ -103,6 +103,10 @@ public sealed class StaffBook
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Mira;
     // The last day the standing booking was decided. A morning books at most once, also after loading.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int MiraDay;
+    // Levels of the work areas (missing = Normal), single tasks taken first, minutes that low work has waited.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Ranks;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Pins;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Waits;
 }
 
 public sealed partial class Valley
