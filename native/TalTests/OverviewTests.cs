@@ -10,7 +10,7 @@ static class OverviewTests
     static void Same(Valley v,string when){
         var lines=v.Overview();
         Check(lines.Select(l=>l.Key).SequenceEqual(new[]{"cash","water","plants","staff","tasks","freight","store","harvest","weather"}),"Zeilen "+when);
-        Check(lines.All(l=>l.Level is >=0 and <=3&&l.Title!=""&&l.Value!=""&&l.Cause!=""&&Valley.OverviewTargets.Contains(l.Target)),"Stufe oder Ziel "+when);
+        Check(lines.All(l=>l.Level is >=0 and <=3&&l.Title!=""&&l.Value!=""&&l.Cause!=""&&v.OverviewTarget(l.Target)),"Stufe oder Ziel "+when);
         var by=lines.ToDictionary(l=>l.Key);
         Check(by["cash"].Value==Euro.Show(v.F.Money)&&(by["cash"].Level==3)==(v.Forecast().Short!=null),"Kasse "+when);
         var (need,supply)=v.WaterBalance;

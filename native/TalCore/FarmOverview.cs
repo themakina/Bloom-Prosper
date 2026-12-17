@@ -9,8 +9,9 @@ public sealed record OverviewLine(string Key,string Title,string Value,int Level
 
 public sealed partial class Valley
 {
-    // Ziele, die der Client kennt. Wirkungsketten tragen ihren Namen hinter "chain:".
-    public static readonly string[] OverviewTargets=["finance","chain:drought","chain:wet","chain:frost","staff","tasks","freight","store","harvest","plants"];
+    // Ziele, die der Client kennt. Wirkungsketten tragen ihren Namen hinter "chain:", auch eine später hinzukommende Kette.
+    static readonly string[] overviewPlaces=["finance","staff","tasks","freight","store","harvest","plants"];
+    public bool OverviewTarget(string target)=>overviewPlaces.Contains(target)||Chains().Any(c=>target=="chain:"+c.Key);
 
     public IReadOnlyList<OverviewLine> Overview(){
         var lines=new List<OverviewLine>();
