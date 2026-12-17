@@ -530,7 +530,7 @@ public partial class Hud
             else{
                 Button(Left,280,169,42,"Waren anbieten",()=>{App.Open("shop");App.OfferId=b.Id;},true);
                 Button(Left+177,280,170,42,"Dorfhandel",()=>App.Open("village"));
-                Button(Left,328,169,36,V.PendingPurchase==null?"Schnellbestellung":"Abholung",()=>OpenStore(),size:16,control:"Fachmarkt");
+                Button(Left,328,169,36,V.Returning?"Rückgabe":V.PendingPurchase==null?"Schnellbestellung":"Abholung",()=>OpenStore(),size:16,control:"Fachmarkt");
                 Button(Left+177,328,170,36,"Markt besuchen",()=>EnterHall(),false,size:16,control:"Besuch starten");
                 int y=371;
                 foreach(var guest in V.Buyers){
@@ -557,7 +557,7 @@ public partial class Hud
             Button(Left+177,602,170,40,"Ernte verkaufen",()=>App.Open("shop"),
                 blocked:ware>0?null:"Im Haus liegt noch keine Ernte. Ernte zuerst ein reifes Beet.",primary:true,size:16,control:"Haus Verkauf",advice:"Öffnet den Handel mit Käufern, Wegen und Erlösen.");
             Button(Left,341,Span,46,"Figur und Spielstände",()=>App.Open("profiles"),false);
-            Button(Left,459,Span,43,V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},false,control:"Marktlager");
+            Button(Left,459,Span,43,V.Returning?"Rückgabe an den Markt":V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},false,control:"Marktlager");
             Button(Left,399,Span,46,V.Bin==null?"Komposter planen":V.Bin.Ready?"Kompost sieben":"Komposter am Haus",()=>OpenFreight(5),control:"Komposter am Haus");
         }
         else if(b.Kind=="lamp"){

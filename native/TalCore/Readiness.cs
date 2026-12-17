@@ -64,7 +64,7 @@ public sealed partial class Valley
         }).Where(l=>l.Required>0).ToArray();
         decimal cost=rows.Sum(l=>l.Buy*l.UnitPrice),draft=0;
         var available=rows.ToDictionary(l=>l.Key,l=>l.Required-l.Buy);
-        string block=PendingPurchase!=null?"Erst die offene Lieferung abschließen.":
+        string block=Returning?"Erst die Rückgabe abschließen oder beenden.":PendingPurchase!=null?"Erst die offene Lieferung abschließen.":
             Cart is {Lines.Count:>0}?"Erst den Marktwagen prüfen. Sein Inhalt ist noch unbezahlt.":"";
         decimal availableCash=F.Money-reserve-(pool?.Spent??0);
         if(pool!=null&&Player.Jobs.Any(j=>j.Id==id&&AssemblyJob(j.Tool)))block="Die Montage läuft noch.";

@@ -48,7 +48,7 @@ public sealed partial class Valley
         return Euro.Round(quantity*p.Container!.Price*(quantity>=6?.90m:1m));
     }
     public Result BuyPacks(string id,int quantity){
-        if(PendingPurchase!=null)return No("Ausstehende Lieferung zuerst einlagern.");
+        if(PendingPurchase!=null)return No(Returning?"Erst die Rückgabe abschließen oder beenden.":"Ausstehende Lieferung zuerst einlagern.");
         decimal due=PackQuote(id,quantity);
         if(due==0)return No("Bitte ein Gebinde und eine gültige Menge wählen.");
         if(S.Workshops.Count==0)return No("Das Gebinderegal gehört zur eigenen Einkochküche.");

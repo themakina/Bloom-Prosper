@@ -28,9 +28,10 @@ internal static class GuideCatalog
             "Korb am Eingang leihen, Regal anklicken, einpacken und bezahlen. An der Ausgabe die Fahrt nach Hause starten.",
             "","Halle ansehen",Destination.Hall,v.Market.Id);
         yield return new("supplies",trade,"Fachmarkt", "Pflanzen, Saatgut, Kompost, Baumaterial, Gläser und Futter",
+            v.PendingPurchase is {Leg:CargoLeg.Back} back?$"{back.Total()-back.Delivered} Stück gehen zurück an den Fachmarkt. Das Geld kommt bei der Abgabe.":
             v.PendingPurchase is {} order?$"{order.Total()-order.Delivered} Stück im Transportplan. Erst am Ziel nutzbar.":
             "Einkaufsliste prüfen, bezahlen, selbst abholen oder Mira beauftragen. Im Handel kannst du den Transport vergleichen.",
-            "",v.PendingPurchase!=null?"Abholung ansehen":"Zum Sortiment",Destination.Store,v.Market.Id);
+            "",v.Returning?"Rückgabe ansehen":v.PendingPurchase!=null?"Abholung ansehen":"Zum Sortiment",Destination.Store,v.Market.Id);
         yield return new("garden",garden,"Beet anlegen","Hacke und Handarbeit","Auf freiem eigenem Boden ziehen. Ein Beet hat 4 m². Vor dem Bestätigen kannst du die Fläche ändern.",
             "","Beete planen",Destination.Bed);
         yield return Sowing(v,empty,hasSeed);
@@ -287,8 +288,8 @@ internal static class GuideCatalog
         var basket=v.S.Retail?.List;
         return new("shopping_route",trade,"Einkaufsroute planen","Einkaufsliste und ein passender Marktwagen",
             $"Deine Liste enthält {basket?.Count??0} Posten. Der Weg führt über die Regale bis zur Kasse. Den Kauf bestätigst du selbst.",
-            v.PendingPurchase!=null?"Hole zuerst die bezahlte Ware ab.":basket is not {Count:>0}?"Speichere zuerst eine Liste im Katalog.":"",
-            v.PendingPurchase!=null?"Zur Abholung":basket is not {Count:>0}?"Liste anlegen":"Route ansehen",
+            v.Returning?"Schließe zuerst die Rückgabe ab oder beende sie.":v.PendingPurchase!=null?"Hole zuerst die bezahlte Ware ab.":basket is not {Count:>0}?"Speichere zuerst eine Liste im Katalog.":"",
+            v.Returning?"Zur Rückgabe":v.PendingPurchase!=null?"Zur Abholung":basket is not {Count:>0}?"Liste anlegen":"Route ansehen",
             v.PendingPurchase!=null?Destination.Dock:basket is not {Count:>0}?Destination.ShoppingTour:Destination.Store);
     }
 
@@ -296,7 +297,7 @@ internal static class GuideCatalog
         var slip=v.S.Retail?.LastSlip;
         return new("receipt",trade,"Gekaufte Ware verwenden","Beleg und entladene Ware",
             slip==null?"Nach dem Einkauf führt der Beleg zum passenden Werkzeug.":$"Letzter Einkauf an Tag {slip.Day} für {Euro.Show(slip.Lines.Sum(l=>l.Price))}. Wähle eine Zeile für den nächsten Schritt.",
-            slip==null?"Noch kein Einkauf.":v.PendingPurchase!=null?"Erst die offene Lieferung abschließen.":"",
+            slip==null?"Noch kein Einkauf.":v.Returning?"Erst die Rückgabe abschließen oder beenden.":v.PendingPurchase!=null?"Erst die offene Lieferung abschließen.":"",
             slip==null?"Markt öffnen":v.PendingPurchase!=null?"Ausgabe ansehen":"Zum Beleg",slip==null?Destination.Store:Destination.Receipt);
     }
 }

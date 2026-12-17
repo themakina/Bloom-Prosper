@@ -1052,6 +1052,11 @@ static class HallTests
               v.F.Money==money-basket.Cost&&v.F.Seeds["pea"]==seeds+10&&v.S.Retail!.Carried==null&&v.RefundOnBoard==0&&
               v.QuoteBasket([new("pea",1)]).Block=="Erst die Rückgabe abschließen oder beenden."&&
               v.QuoteReturn([new("pea",1)]).Block=="Die laufende Rückgabe zuerst abschließen oder beenden."&&!v.StartReturn(slip).Ok,"geplant ist noch nichts gebucht");
+        Check(v.Counsel().Any(r=>r is {Topic:"pickup",Title:"Rückgabe unterwegs"}&&r.Cause.StartsWith("Für 7 Stück steht die Abgabe am Markt aus.",StringComparison.Ordinal))&&
+              v.Possibilities().First(p=>p.Key=="supplies") is {Detail:"7 Stück gehen zurück an den Fachmarkt. Das Geld kommt bei der Abgabe.",Link:"Rückgabe ansehen"}&&
+              v.Possibilities().First(p=>p.Key=="shopping_route") is {Block:"Schließe zuerst die Rückgabe ab oder beende sie.",Link:"Zur Rückgabe"}&&
+              v.Possibilities().First(p=>p.Key=="receipt").Block=="Erst die Rückgabe abschließen oder beenden."&&
+              v.BuyPacks(jar,1).Message=="Erst die Rückgabe abschließen oder beenden.","Rat und Wegweiser nennen die Rückgabe");
         v=Reload(v);
         Invalid(v,x=>x.S.Retail!.Order!.Lines[0]=new(tool,1,0));
         Invalid(v,x=>x.S.Retail!.Order!.Yard=1);

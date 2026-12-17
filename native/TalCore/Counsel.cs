@@ -87,8 +87,10 @@ public sealed partial class Valley
         if(PendingPurchase is {} p){
             var route=EstimateHaul(null,false);
             string effect=route.Block!=""?route.Block:$"Geplant sind {route.Loads.Length} Ladungen über {route.Metres:F0} m in etwa {route.Minutes:F1} Spielminuten.";
-            yield return new(AdviceGroup.Transport,1,"pickup",route.Loads.Length>1?"Mehrere Wege zur Ausgabe":"Einkauf unterwegs",
-                $"Für {p.Total()-p.Delivered} Stück steht die Entladung aus. Tragkraft je Weg bis {LoadLimit} Stück.",effect,
+            // BP-065.23 · A return runs the other way: from the house store to the market.
+            yield return new(AdviceGroup.Transport,1,"pickup",Returning?route.Loads.Length>1?"Mehrere Wege zum Markt":"Rückgabe unterwegs":
+                route.Loads.Length>1?"Mehrere Wege zur Ausgabe":"Einkauf unterwegs",
+                $"Für {p.Total()-p.Delivered} Stück steht die {(Returning?"Abgabe am Markt":"Entladung")} aus. Tragkraft je Weg bis {LoadLimit} Stück.",effect,
                 "Prüfe Gewicht und Volumen. Vergleiche die eigene Fahrt mit einer Schicht für Mira.","basket");
         }
         if(PlantAdvice() is {} plant)yield return plant;
