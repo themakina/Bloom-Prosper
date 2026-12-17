@@ -370,26 +370,34 @@
       "supplement": [
         "Personalplanung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "8aed514e43836225fc287b1c004039f760b17b276b2cb1199e589ddef7c90ae8",
+      "results": "1c0f9d77c171f08634671313c995fb4862ce5d18633ef6181fc16349212d16d1",
+      "supplement": [
+        "Aufschlag-Linux.txt",
+        "Haustuerzuschlag-Linux.txt",
+        "Siegelzuschlag-Linux.txt"
+      ],
+      "parallel": {
+        "Aufschlag-Linux.txt": {
+          "platform": "Linux",
+          "code": "1a435d7df70971791803cd42c7d20f3a9dff0490c8325f60ee6fc90e2c49f755",
+          "results": "94f730377f3ac340c6a495c16848f917332a16d6a617e6b6e602c4e9c38f813d"
+        },
+        "Haustuerzuschlag-Linux.txt": {
+          "platform": "Linux",
+          "code": "c4d44749596ff75effc2d7265e75a1b4106c0e080d0c8eda4c19bde029c4ef79",
+          "results": "128c48bdc4ec96dc180a4f10c6cb8dac89df7103b12bc12cd3cc8be9abd8370f"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "8aed514e43836225fc287b1c004039f760b17b276b2cb1199e589ddef7c90ae8",
-  "results": "1c0f9d77c171f08634671313c995fb4862ce5d18633ef6181fc16349212d16d1",
+  "code": "a10ddd80378a787d6bb4bc9611718482a1680249ab0681f7709a8b6ab13076a9",
+  "results": "6f0b1af7ff3b04d9bfe756491535b54795fca77141ff17e8ec8af123029afc3e",
   "supplement": [
-    "Aufschlag-Linux.txt",
-    "Haustuerzuschlag-Linux.txt",
-    "Siegelzuschlag-Linux.txt"
-  ],
-  "parallel": {
-    "Aufschlag-Linux.txt": {
-      "platform": "Linux",
-      "code": "1a435d7df70971791803cd42c7d20f3a9dff0490c8325f60ee6fc90e2c49f755",
-      "results": "94f730377f3ac340c6a495c16848f917332a16d6a617e6b6e602c4e9c38f813d"
-    },
-    "Haustuerzuschlag-Linux.txt": {
-      "platform": "Linux",
-      "code": "c4d44749596ff75effc2d7265e75a1b4106c0e080d0c8eda4c19bde029c4ef79",
-      "results": "128c48bdc4ec96dc180a4f10c6cb8dac89df7103b12bc12cd3cc8be9abd8370f"
-    }
-  }
+    "Werkzeughinweise-Linux.txt"
+  ]
 }
