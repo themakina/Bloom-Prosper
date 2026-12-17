@@ -688,12 +688,20 @@
       "supplement": [
         "Tageslaenge-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "5ce450772929136a12f0ab88c607c10678d9b5f1cb273757d7745a733c200b5f",
+      "results": "e9edb759e2ce2b0a75f851105f5f677ae58adc9103a7c4aa7c98681f7dbbe67a",
+      "supplement": [
+        "Obstbaeume-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "5ce450772929136a12f0ab88c607c10678d9b5f1cb273757d7745a733c200b5f",
-  "results": "e9edb759e2ce2b0a75f851105f5f677ae58adc9103a7c4aa7c98681f7dbbe67a",
+  "code": "d5f3f8f205c4902963e16faf6452716fa563dcdcc24e2cd520f8d3f75f16a623",
+  "results": "70c44feaa1b6ebe82d9423b21009a73e7b725fc0ea82b303a59c6663ef97eac9",
   "supplement": [
-    "Obstbaeume-Linux.txt"
+    "Landpreis-Linux.txt"
   ]
 }
