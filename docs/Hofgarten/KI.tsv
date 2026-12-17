@@ -375,7 +375,7 @@ BP-071.07	Verschleiß und Instandhaltung als freiwillige Regel	aging	Alterung	Ge
 BP-071.08	Prognose für Ergebnis und Liquidität	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-072.05	Versicherung gegen Ernte- und Lagerschäden	risk	Bloom Risk	Kein Modellauftrag	–
 BP-072.06	Betriebsaufgabe als freiwillige Regel	finance	Bloom Finance	Geplant	–
-BP-066.03	Haushaltsbudgets und Nachfrage je Haushalt sichtbar machen	households	Haushalte	Geplant	–
+BP-066.03	Haushaltsbudgets und Nachfrage je Haushalt sichtbar machen	households	Haushalte	Kein Modellauftrag	–
 BP-086.02	Konkurrenz um Kunden und Preise	enterprise	Bloom Enterprise	Geplant	–
 BP-115.02	Systemübergreifende Logikprüfung	development	Bloom Development Center	Kein Modellauftrag	–
 BP-040.02	Standortstress nur einmal anrechnen	resources	Bloom Resources	Kein Modellauftrag	–
