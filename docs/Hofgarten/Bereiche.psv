@@ -91,7 +91,7 @@
 021 017|Kern|native/TalCore|Assembly BuildingSupply Bauphasen.json
 114 123|Katalog|native/TalCore|BloomContent Inhalte/*.json Ausschluss.regex
 017|Kern|native/TalCore|Blueprints
-072 007|Kern|native/TalCore|Buyback Financing
+072 007|Kern|native/TalCore|Buyback Financing CropCover
 065 066|Kern|native/TalCore|BuyerChoice SalesRoutes
 090 094|Kern|native/TalCore|Chronicle Ehrungen.psv VillageShow
 068 044|Kern|native/TalCore|ColdChain
@@ -261,9 +261,9 @@
 089 042 066|Kerntest|native/TalTests|WellSupplyTests
 065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
 038 032|Client|native/Tal|SeedBankWindow
-071 069 122 072|Kern|native/TalCore|Enterprise Statements
+071 069 122 072|Kern|native/TalCore|Enterprise Statements CashForecast
 071 069 122 025|Kerntest|native/TalTests|EnterpriseTests
-071 069|Client|native/Tal|EnterpriseWindow
+071 069|Client|native/Tal|EnterpriseWindow ForecastPage
 071 069|Clienttest|native/Tal|EnterpriseChecks
 105 130 131 133 142|Client|native/Tal|Faces
 105 141 142|Clienttest|native/Tal|FaceChecks

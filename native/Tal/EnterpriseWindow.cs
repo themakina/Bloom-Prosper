@@ -13,7 +13,7 @@ public partial class Hud
         (enterpriseTab,enterpriseSpan,productChoice,enterpriseShown,enterpriseReasons);
     // Page of the ledger. 5 is the chronicle and 6 the cause-effect chain.
     internal const int EnterpriseTab=7;
-    static readonly string[] enterpriseTabs=["Produkte","Ergebnis","Bilanz","Anlagen"];
+    static readonly string[] enterpriseTabs=["Produkte","Ergebnis","Bilanz","Anlagen","Prognose"];
     static readonly int[] enterpriseSpans=[1,7,28,Valley.BookWindow];
 
     void ResetEnterprise(){
@@ -51,12 +51,12 @@ public partial class Hud
         var period=V.Earnings(enterpriseSpan);
         Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     Pause","Betriebsrechnung");
         ReturnButton(1081,58);
-        int[] xs=[530,679,828,958],ws=[141,141,122,141];
+        int[] xs=[530,664,798,908,1034],ws=[126,126,102,118,128];
         for(int i=0;i<enterpriseTabs.Length;i++){
             int tab=i;
             TabButton(xs[i],96,ws[i],42,enterpriseTabs[i],()=>EnterpriseSection(tab),enterpriseTab==i,size:17);
         }
-        Button(1127,96,205,42,"Zum Hofbuch",()=>OpenReview(0),size:17);
+        Button(1170,96,162,42,"Zum Hofbuch",()=>OpenReview(0),size:17);
         Box(155,183,347,537,Pine,18);
         T("EIGENKAPITAL",178,217,294,16,Sub);
         T(Euro.Show(sheet.Equity),178,257,300,32,Milk,false,true);
@@ -80,6 +80,7 @@ public partial class Hud
             case 1:ResultSheet(period);break;
             case 2:BalancePage(sheet);break;
             case 3:AssetBoard();break;
+            case 4:ForecastPage();break;
             default:ProductBoard();break;
         }
     }
