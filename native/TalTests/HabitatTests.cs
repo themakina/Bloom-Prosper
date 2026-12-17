@@ -28,6 +28,7 @@ internal static class HabitatTests
         AirflowReadings();
         WindLoadReadings();
         AirCargoReadings();
+        GroundMoistureReadings();
         Individuals();
         var original=Valley.Create(263);
         Check(original.Diary.Nature==null,"Der ältere Stand muss ohne Vegetationsblock funktionieren");
@@ -359,6 +360,76 @@ internal static class HabitatTests
         return farm;
     }
 
+    // The ground dries at its own pace: shade, shelter, a hollow and open
+    // water keep it moist longer, sun, wind, a crest and gravel dry it.
+    static void GroundMoistureReadings()
+    {
+        var farm=DriftYard();
+        Accept(farm.BuildLine("path",Enumerable.Range(4,4).Select(x=>new Cell(x,8))));
+        Cell pond=new Cell[]{new(-8,-8),new(-9,7),new(9,-10),new(-3,-9),new(9,9),new(-10,-3)}.First(c=>farm.Build("pond",c).Ok);
+        Work(farm,farm.Order("hoe",new(6,-6)));
+        var bed=farm.F.Tiles.Single();
+        // A hollow and a mound of 30 cm on the meadow, as steep as earthworks allow.
+        bool Free(Cell c)=>Enumerable.Range(-2,5).All(x=>Enumerable.Range(-2,5).All(z=>farm.At(c.Offset(x,z))==null));
+        Cell hollow=new Cell[]{new(-9,-2),new(0,-2),new(-10,-12)}.First(Free);
+        Cell crest=new Cell[]{new(9,-10),new(10,4),new(9,-3)}.First(Free);
+        var dry=farm.S.Dry??=new();
+        farm.F.Weather="sun";farm.S.Water.OpenGround=50;dry.Days=2;
+        int flatHollow=farm.GroundMoisture(hollow)!.Value,flatCrest=farm.GroundMoisture(crest)!.Value;
+        var relief=new Relief();
+        foreach(var (c,dm) in new[]{(hollow,-Relief.Grade),(crest,Relief.Grade)})
+            foreach(var (x,z) in new[]{(0,0),(1,0),(0,1),(1,1)})relief.Set(c.X+x,c.Z+z,dm);
+        farm.S.Terrain=relief;
+        var grid=farm.Climate;
+        Check(farm.At(hollow)==null&&farm.At(crest)==null,"Senke und Kuppe auf der Wiese");
+        var valley=Enumerable.Range(0,Cell.Count).Select(Cell.At).ToArray();
+        var open=valley.Where(c=>farm.At(c)==null).ToArray();
+        var own=open.Where(c=>Math.Abs(c.X+.5)<12&&Math.Abs(c.Z+.5)<12).ToArray();
+        farm.F.Weather="rain";farm.RainOnSoil();dry.Days=0;
+        Check(open.All(c=>farm.GroundMoisture(c)==100),"Regen tränkt den Boden");
+        Check(farm.GroundMoisture(new(-6,2))==null&&farm.GroundMoisture(pond)==null&&farm.GroundMoisture(new(40,0))==null,"Kein Boden unter Dach, im Teich und außerhalb");
+        // Two dry days later every field has lost a share of its own.
+        farm.F.Weather="sun";farm.S.Water.OpenGround=50;dry.Days=2;
+        var clock=System.Diagnostics.Stopwatch.StartNew();
+        var wet=open.ToDictionary(c=>c,c=>farm.GroundMoisture(c)!.Value);
+        double ms=clock.Elapsed.TotalMilliseconds;
+        double mean=open.Where(c=>grid.Lie(c) is {Hollow:>-.3f and <.3f,Damp:0}).Average(c=>wet[c]);
+        int low=own.Min(c=>wet[c]),high=own.Max(c=>wet[c]);
+        Check(Math.Abs(mean-50)<=6&&high-low>=15,$"Wiese {low} bis {high} %, Mittel {mean:0.0} %");
+        var shaded=own.OrderByDescending(c=>grid.At(c).Shade).First();
+        var sunny=own.Where(c=>grid.At(c).Shade<.05f&&grid.Lie(c) is {Damp:0}).OrderBy(c=>grid.At(c).Shelter).First();
+        Check(wet[shaded]>wet[sunny]&&grid.DryingReasons(shaded).Contains("Schatten")&&!grid.DryingReasons(sunny).Contains("Schatten")
+            &&own.Where(c=>grid.At(c).Shade<.05f&&grid.Drying(c)>1.1f).All(c=>grid.DryingReasons(c).Contains("Sonne")),
+            $"Schatten {wet[shaded]} % gegen Sonne {wet[sunny]} %");
+        var shore=own.Where(c=>grid.Lie(c).Damp>.5f).OrderByDescending(c=>grid.Lie(c).Damp).First();
+        double dryLand=own.Where(c=>grid.Lie(c).Damp==0&&grid.At(c).Shade<.05f).Average(c=>wet[c]);
+        Check(wet[shore]>dryLand&&grid.DryingReasons(shore).Contains("Wasser nah"),$"Ufer {wet[shore]} % gegen {dryLand:0} %");
+        Check(grid.Lie(hollow).Hollow>.3f&&grid.Lie(crest).Hollow<-.3f&&grid.DryingReasons(hollow).Contains("Senke")&&grid.DryingReasons(crest).Contains("Kuppe")
+            &&wet[hollow]>flatHollow&&wet[crest]<flatCrest,$"Senke {wet[hollow]} % statt {flatHollow} %, Kuppe {wet[crest]} % statt {flatCrest} %");
+        Cell gravel=new(5,8),beside=new(5,7);
+        Check(farm.GroundMoisture(gravel)<farm.GroundMoisture(beside)&&grid.DryingReasons(gravel).Contains("Kies"),"Kies trocknet schneller");
+        bed.Soil.Moisture=37;
+        Check(farm.GroundMoisture(new(6,-6))==farm.Game.Moisture(bed),"Beet mit eigener Feuchte");
+        // A field keeps its pace: what dries faster stays drier.
+        farm.S.Water.OpenGround=20;dry.Days=3;
+        Check(open.All(c=>farm.GroundMoisture(c)<=wet[c])&&farm.GroundMoisture(shaded)>farm.GroundMoisture(sunny),"Reihenfolge bleibt");
+        // In a long drought the slow fields dry out as well.
+        farm.S.Water.OpenGround=0;dry.Days=5;
+        int late=farm.GroundMoisture(shaded)!.Value;
+        dry.Days=12;
+        int parched=open.Max(c=>farm.GroundMoisture(c)!.Value);
+        Check(late>=40&&parched<=10,$"Dürre: Schatten nach 5 Tagen {late} %, nach 12 Tagen alles höchstens {parched} %");
+        // Dust comes from ground that has dried at its place.
+        farm.S.Water.OpenGround=60;dry.Days=1;
+        Check(farm.DustAt(gravel)==.45f*farm.DrynessAt(gravel)&&farm.DrynessAt(gravel)>farm.DrynessAt(beside)&&farm.DrynessAt(shaded)<=farm.DrynessAt(sunny),"Staub vom trockenen Boden");
+        // A bed dug today is no longer open meadow, before and after loading.
+        Work(farm,farm.Order("hoe",own.First(c=>farm.CheckSite(new Site(0,"bed",c,0,0)).Ok)));
+        var bytes=ValleyStore.Encode(farm);
+        var again=Reload(farm);
+        Check(valley.All(c=>again.GroundMoisture(c)==farm.GroundMoisture(c))&&ValleyStore.Encode(farm).SequenceEqual(bytes),"Gleiche Feuchte nach Laden, keine neuen Felder");
+        Console.WriteLine($"OK BODENFEUCHTE · Regen tränkt alle Freiflächen · nach zwei trockenen Tagen Wiese {low} bis {high} % um das Tal-Mittel {mean:0} % · Schatten {wet[shaded]} % gegen Sonne {wet[sunny]} % · Ufer {wet[shore]} % · Senke {wet[hollow]} % statt {flatHollow} %, Kuppe {wet[crest]} % statt {flatCrest} % · Kies trocknet schneller · Beet mit eigener Feuchte · Dürre: Schatten nach 5 Tagen {late} %, nach 12 Tagen alles höchstens {parched} % · Staub nur vom abgetrockneten Boden · Laden ohne neue Felder · ganzes Tal in {ms:0} ms");
+    }
+
     static void AirCargoReadings()
     {
         var farm=DriftYard();
@@ -427,10 +498,12 @@ internal static class HabitatTests
         Cell gravel=new(5,8),paved=new(5,10),meadow=new(0,-9),trodden=new(4,-9),soil=new(6,-6);
         for(int i=0;i<14;i++)farm.Traffic(farm.Player,trodden);
         farm.F.Weather="sun";
-        float[] dryness=new[]{100,80,50,20,0}.Select(open=>{farm.S.Water.OpenGround=open;return farm.Dustiness;}).ToArray();
-        Check(dryness is [0,0,.5f,1,1],"Staub nach Tagen ohne Regen: "+string.Join("/",dryness));
+        float[] dryness=new[]{100,80,50,20,0}.Select(open=>{farm.S.Water.OpenGround=open;(farm.S.Dry??=new()).Days=0;return farm.DrynessAt(meadow);}).ToArray();
+        Check(dryness[0]==0&&dryness.Zip(dryness.Skip(1)).All(p=>p.First<=p.Second)&&dryness[^1]>.5f,
+            "Staub nach Tagen ohne Regen: "+string.Join("/",dryness)+" "+farm.Climate.Drying(meadow)+" "+string.Join(",",farm.Climate.DryingReasons(meadow)));
         bed.Soil.Moisture=10;
-        Check(farm.DustAt(gravel)==.45f&&farm.DustAt(paved)==0&&farm.DustAt(meadow)==0&&farm.DustAt(trodden)>.8f&&farm.DustAt(soil)==1
+        Check(farm.DrynessAt(gravel)==1&&farm.DustAt(gravel)==.45f&&farm.DustAt(paved)==0&&farm.DustAt(meadow)==0
+            &&farm.DustAt(trodden)==Math.Clamp((farm.FloraAt(trodden).Tracks-40)/160f,0,1)*farm.DrynessAt(trodden)&&farm.DustAt(trodden)>.5f&&farm.DustAt(soil)==1
             &&farm.DustAt(new(-5,3))==0&&farm.DustAt(new(40,0))==0,"Staubquellen");
         var sources=farm.DustSources();
         Check(Enumerable.Range(0,Cell.Count).All(i=>sources[i]==(byte)MathF.Round(255*farm.DustAt(Cell.At(i))))&&sources.Count(b=>b!=0)>=6
@@ -441,10 +514,10 @@ internal static class HabitatTests
         Check(farm.DustAt(soil)==0,"Feuchtes Beet staubt");
         foreach(string sky in new[]{"rain","mist","snow"}){
             farm.F.Weather=sky;
-            Check(farm.Dustiness==0&&farm.DustSources().All(b=>b==0)&&!farm.CargoAt(gravel,north).DustRises,"Staub bei "+sky);
+            Check(!farm.DustWeather&&farm.DustSources().All(b=>b==0)&&!farm.CargoAt(gravel,north).DustRises,"Staub bei "+sky);
         }
         farm.F.Weather="sun";farm.S.Water.SnowAtDawn=80;
-        Check(farm.SnowCover>0&&farm.Dustiness==0,"Staub auf Schnee");
+        Check(farm.SnowCover>0&&!farm.DustWeather&&farm.DustAt(gravel)==0,"Staub auf Schnee");
 
         // Leaves: one windy night on six heaps of a hundred.
         Cell[] heaps=[new(9,-8),new(3,-2),new(-1,-2),lee,new(-10,4),new(8,6)];

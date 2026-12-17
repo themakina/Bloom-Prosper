@@ -330,12 +330,28 @@
           "results": "4a48020b24cb00d39115b1bc9388205496c91d4b0b3fb7a22c3c6bb4dac5d707"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "6f78852f667bf1c886559fba8abcadd6589656ac55162206aa2d605d45288fbe",
+      "results": "9b5f43bdcf1d963056e157c840a8ef4b28e39f2bba7ce993342157ca5604530c",
+      "supplement": [
+        "Spaetfrost-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "3c452774faf88186b5747bde18be217e28fc7a642b49ecc6302ae17d55edd810",
+      "results": "7f727b817e8aab369acbfc7add69c6c90c14fe9dab2b3fa60cdda6e65072c165",
+      "supplement": [
+        "Inspektor-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "6f78852f667bf1c886559fba8abcadd6589656ac55162206aa2d605d45288fbe",
-  "results": "9b5f43bdcf1d963056e157c840a8ef4b28e39f2bba7ce993342157ca5604530c",
+  "code": "c76c5a8f104d07a85fd33227591c288103ca877ee58bd4562d3e860a3c3b29d4",
+  "results": "4b6a91d48407d2e8f6b5d3a32b8e429aa9e2e034e72f19f6101f0cbc6fe65248",
   "supplement": [
-    "Spaetfrost-Linux.txt"
+    "Bodenfeuchte-Linux.txt"
   ]
 }

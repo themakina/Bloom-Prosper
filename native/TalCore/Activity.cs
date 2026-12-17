@@ -430,6 +430,8 @@ public sealed partial class Valley
             var site=new Site(F.Next,"bed",j.Goal,0,0);
             var ok=CheckSite(site);if(!ok.Ok)return ok;
             S.Sites.Add(site);F.Next++;F.Tiles.Add(new(){Id=site.Id,Pos=new(j.Goal.X,j.Goal.Z),Soil=new(){Moisture=S.Water.OpenGround}});
+            // The bed is no longer open meadow: the grid of the ground reads it anew.
+            climate=null;
             F.Stats["dug"]++;return Yes("4 m² vorbereitet");
         }
         if(j.Tool=="fill"){

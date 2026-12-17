@@ -54,8 +54,10 @@ internal sealed class WindField
     internal byte[] SourceBytes=>(byte[])sources.Clone();
     internal ReadOnlySpan<byte> Pickup=>sources;
     internal int Picks {get;private set;}
-    // Fields with leaves lying loose enough for the wind to take them.
+    // Fields with leaves lying loose enough for the wind to take them, and
+    // fields with dry, bare ground that gives dust.
     internal int LooseLeaves {get;private set;}
+    internal int DustFields {get;private set;}
     (int Revision,int Ground,int Day,string Weather,bool Snow,int Open) pickedUp;
     static ImageTexture? field,below;
     public static ImageTexture Soil()
@@ -160,6 +162,7 @@ internal sealed class WindField
         if(!sampling)return;
         next=time+.108f;
         finishes.Observe(v);
+        Soak(v,climate);
         if(rebuild){
             direction=heading;
             float angle=heading*MathF.Tau/Headings;
@@ -248,7 +251,7 @@ internal sealed class WindField
         var occupant=new Site?[Span*Span];
         for(int n=v.S.Sites.Count-1;n>=0;n--)
             foreach(var c in v.S.Sites[n].Cells())if(c.Inside)occupant[(c.Z+36)*Span+c.X+36]=v.S.Sites[n];
-        int loose=0;
+        int loose=0,dusty=0;
         for(int i=0;i<Span*Span;i++){
             var p=new Cell(i%Span-36,i/Span-36);
             var ground=v.FloraAt(p);
@@ -259,8 +262,10 @@ internal sealed class WindField
             sources[4*i+2]=(byte)litter;
             sources[4*i+3]=site==null?(byte)MathF.Round(255*Math.Min(1,ground.Bloom)):(byte)0;
             if(litter>=Valley.LitterSeen)loose++;
+            if(dust[i]>=3)dusty++;
         }
         LooseLeaves=loose;
+        DustFields=dusty;
         Picks++;
         using var map=Image.CreateFromData(Span,Span,false,Image.Format.Rgba8,sources);
         Sources().Update(map);
@@ -337,7 +342,43 @@ internal sealed class WindField
     readonly byte[] bootMap=new byte[TrackSize*TrackSize*4*sizeof(float)];
     bool stamped=true;
     internal int Impressions {get;private set;}
-    public static void BindGround(ShaderMaterial material)=>material.SetShaderParameter("tracks",Imprints());
+    public static void BindGround(ShaderMaterial material)
+    {
+        material.SetShaderParameter("tracks",Imprints());
+        material.SetShaderParameter("ground_water",Water());
+    }
+
+    // Moisture of the ground per field for the ground shader, as the core
+    // keeps it. A new day, a rain or a new building refreshes it over a dozen
+    // samples, so that the morning does not stall on the whole valley.
+    static ImageTexture? water;
+    internal static ImageTexture Water()
+    {
+        if(water!=null)return water;
+        using var image=Image.CreateEmpty(Span,Span,false,Image.Format.R8);
+        image.Fill(new(.5f,.5f,.5f,1));
+        return water=ImageTexture.CreateFromImage(image);
+    }
+    readonly byte[] wetness=new byte[Span*Span];
+    (ClimateGrid? Grid,string Weather,int Open,int Days) soaked;
+    int soaking=-1;
+    internal bool Soaked=>soaking<0;
+    internal byte Wetness(Cell c)=>wetness[(c.Z+36)*Span+c.X+36];
+    void Soak(Valley v,ClimateGrid climate)
+    {
+        var key=(climate,v.F.Weather,v.S.Water.OpenGround,v.DryDays);
+        bool first=soaked.Grid==null;
+        if(key!=soaked){soaked=key;soaking=0;}
+        if(soaking<0)return;
+        for(int end=first?Span*Span:Math.Min(Span*Span,soaking+6*Span);soaking<end;soaking++){
+            var c=new Cell(soaking%Span-36,soaking/Span-36);
+            wetness[soaking]=(byte)MathF.Round(2.55f*(v.GroundMoisture(c)??v.S.Water.OpenGround));
+        }
+        if(soaking<Span*Span)return;
+        soaking=-1;
+        using var image=Image.CreateFromData(Span,Span,false,Image.Format.R8,wetness);
+        Water().Update(image);
+    }
     public void Print(Vector3 centre,Vector3 heading,float clock){
         int Cell(float p)=>Mathf.FloorToInt((p+36)*3);
         var prints=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,float>(bootMap.AsSpan());
