@@ -275,3 +275,5 @@
 071 069 066|Clienttest|native/Tal|EnterpriseChecks
 105 130 131 133 142|Client|native/Tal|Faces
 105 141 142|Clienttest|native/Tal|FaceChecks
+106 071 025 091 103|Kern|native/TalCore|FarmOverview
+106 071 025|Kerntest|native/TalTests|OverviewTests
