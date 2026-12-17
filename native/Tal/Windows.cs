@@ -41,11 +41,12 @@ public partial class Hud
         int i=0;
         foreach(var key in Main.CropsList.Skip(shopSeedPage*SeedRows).Take(SeedRows).Append("compost")){
             int y=256+i++*39;
-            var price=V.Game.PurchasePrice(key,purchaseCount);
+            // Today's price of the garden centre, which is lower on offer days (Bargains.cs).
+            var price=V.ShelfPrice(key,purchaseCount);
             var name=key=="compost"?"Kompost":Valley.Content.Goods[key].Name;
             Icon(key,230,y+22,36);T(name,256,y+22,105,17,Ink);
             T("× "+(key=="compost"?F.Items[key]:F.Seeds[key]),368,y+22,48,18,Fade,true);
-            Button(419,y+3,96,34,Euro.Show(price),()=>OpenStore(key,purchaseCount),false,true,size:16,control:"Einkauf "+key,advice:"Öffnet die Liste ohne Zahlung. "+V.Spending(price));
+            Button(419,y+3,96,34,Euro.Show(price),()=>OpenStore(key,purchaseCount),false,true,size:16,control:"Einkauf "+key,advice:"Öffnet die Liste ohne Zahlung. "+V.Spending(price)+(V.OfferNote(key) is {Length:>0} note?$" {note}.":""));
         }
         RangeField("pack-size","Anzahl",212,622,294,purchaseCount,1,20,n=>purchaseCount=n,
             hint:"Die Preisfelder öffnen den Warenkorb. Saatgut ab 5 Portionen mit 5 %, ab 10 mit 10 % Rabatt. Kompost bleibt zum Stückpreis.");
@@ -189,7 +190,7 @@ public partial class Hud
         Button(520,163,150,43,"Zeitvergleich",()=>reviewTab=1,size:17);
         Button(678,163,134,43,"Heute Nacht",()=>reviewTab=2,false,size:17);
         NoticeButton(820,163,110,43,"Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null,size:17);
-        Button(938,163,96,43,"Betrieb",()=>OpenEnterprise(),size:17,advice:"Deckungsbeitrag je Produkt, Ergebnis, Bilanz und Anlagen aus deinen Buchungen.");
+        Button(938,163,96,43,"Betrieb",()=>OpenEnterprise(),size:17,advice:"Deckungsbeitrag je Produkt, Ergebnis, Bilanz, Anlagen und Prognose aus deinen Buchungen.");
         Button(1042,163,134,43,"Hofchronik",()=>OpenChronicle(),size:17);
         int days=Math.Min(6,F.Reports.Count+1);
         decimal limit=Math.Max(1,Enumerable.Range(0,days).Max(i=>{

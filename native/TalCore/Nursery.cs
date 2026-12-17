@@ -41,9 +41,9 @@ public sealed partial class Valley
     }
     public static bool Potted(string key)=>Pots.ContainsKey(key);
     public static string SeedOf(string key)=>key.StartsWith("bulk.",StringComparison.Ordinal)?key[5..]:key;
-    public string ShopTerms(SupplyItem p)=>Potted(p.Key)?Atlas.Names[p.Key].Terms:
+    public string ShopTerms(SupplyItem p)=>(Potted(p.Key)?Atlas.Names[p.Key].Terms:
         p.Kind==SupplyKind.Obstbäume?"Apfelbaum Obstbaum Baumschule Apfel "+Library.Cards[p.Key].Description:
-        p.Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen?Content.Goods[SeedOf(p.Key)].Latin:"";
+        p.Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen?Content.Goods[SeedOf(p.Key)].Latin:"")+OfferTerms(p.Key);
     bool SaplingReady(Site b)=>b.Cultivar is {} key&&InStore(key)>0;
     internal bool InDelivery(string key)=>PendingPurchase is {} o&&o.Slice(o.Delivered,o.Total()).Any(x=>x.Line.Key==key);
     bool ValidNursery(){

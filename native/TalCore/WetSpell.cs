@@ -153,7 +153,8 @@ public sealed partial class Valley
     // Steht das Beet bei diesem Wasserstand heute im Wasser?
     public bool Waterlogged(Tile t,int water)=>S.Wet is {Rule:>0,Stage:>0} w&&t.Crop!=""&&water>=WetLedger.Soggy&&Outdoors(t)&&w.Stage>DrainageOf(t);
     public bool Waterlogged(Tile t)=>Waterlogged(t,Game.Moisture(t));
-    public (int Missing,int Grade) WetToll(Tile t)=>History(t) is {Rot:>0} r&&S.Wet is {Rule:>0} w?w.Toll(r.Rot):(0,0);
+    // Eigene Linien zählen die Fäulnisnächte nach ihrer Widerstandskraft wie die Stresstage einer Trockenperiode.
+    public (int Missing,int Grade) WetToll(Tile t)=>History(t) is {Rot:>0} r&&S.Wet is {Rule:>0} w?w.Toll(StressNights(t,r.Rot)):(0,0);
     // Stück, die eine Wetterfolge über Dauerschaden und eine vorrangige Folge hinaus kostet. Gerechnet wird
     // mit der Ernteprognose des Anbaukerns, damit Vorschau, Ernte und Zähler dieselbe Mindesternte kennen.
     int TollLoss(Tile t,int before,int toll)
@@ -343,14 +344,16 @@ public sealed partial class Valley
         links.Add(new("grade","Geringere Erntequalität",
             worse==0?"Keine Güte betroffen":worse==1?"1 Beet eine Güteklasse niedriger":$"{worse} Beete eine Güteklasse niedriger",
             worse==0?0:worse*2<Math.Max(1,beds.Count)?2:3,
-            on?$"Ab {(rule==3?"einer Fäulnisnacht":"2 Fäulnisnächten")} verliert die Ernte dieser Runde eine Güteklasse. Ware geringerer Güte bringt 20 % weniger als Standardware.":off,
+            on?$"Ab {(rule==3?"einer Fäulnisnacht":"2 Fäulnisnächten")} verliert die Ernte dieser Runde eine Güteklasse. Ware geringerer Güte bringt 20 % weniger als Standardware."+
+                (LinesDiffer?" Robuste eigene Linien vertragen ein bis zwei Nächte mehr, die empfindlichsten eine weniger.":""):off,
             "Im Pflanzenverlauf siehst du die Fäulnisnächte jeder Kultur. Die nächste Runde beginnt wieder ohne.",
             "soggy",worse==1?"1 Beet":$"{worse} Beete"));
 
         links.Add(new("yield","Geringere Erntemenge",
             (fewer>0?$"{fewer} Stück weniger erwartet":"Keine Einbuße erwartet")+(w is {Lost:>0}?$" · bisher {w.Lost} Stück verfault":""),
             !on?0:fewer>0?3:worse>0?1:0,
-            on?$"Kulturen mit mehreren Stück je Ernte verlieren ab {(rule==1?4:rule==2?3:2)} Fäulnisnächten einzelne Stück. Ein Stück bleibt immer erhalten. Trockenstress und Fäulnis treffen dieselbe Ernte nicht doppelt, es gilt die größere Einbuße.":off,
+            on?$"Kulturen mit mehreren Stück je Ernte verlieren ab {(rule==1?4:rule==2?3:2)} Fäulnisnächten einzelne Stück. Ein Stück bleibt immer erhalten. Trockenstress und Fäulnis treffen dieselbe Ernte nicht doppelt, es gilt die größere Einbuße."+
+                (LinesDiffer?" Bei eigenen Linien verschiebt die Widerstandskraft auch diese Schwelle.":""):off,
             "Reife Kulturen faulen weiter, solange sie im Wasser stehen. Ernte sie zuerst.",
             "harvest",fewer>0?$"−{fewer} Stück":"ohne Einbuße"));
 

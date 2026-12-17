@@ -35,7 +35,7 @@ internal static class GuideCatalog
             "","Beete planen",Destination.Bed);
         yield return Sowing(v,empty,hasSeed);
         yield return Watering(v);
-        yield return new("trial",garden,"Beetvergleich","Zwei wachsende Beete derselben Kultur","Beobachte Wasser, Standort oder Abstand bis zur Ernte. Berichte bleiben im Hofbuch. Die Beobachtung kostet nichts und führt keine Arbeit aus.",
+        yield return new("trial",garden,"Beetvergleich","Zwei wachsende Beete derselben Kultur","Beobachte Wasser, Standort, Abstand oder Sorte bis zur Ernte. Berichte bleiben im Hofbuch. Die Beobachtung kostet nichts und führt keine Arbeit aus.",
             v.CanStudy()?"":"Säe dieselbe Kultur auf zwei freien Beeten aus.","Versuche öffnen",Destination.Study,Discover:true);
         yield return new("rest",garden,"Ausruhen","Aufstehzeit frei wählen","Während du ruhst, wächst die Saat weiter. Prüfe vorher Wasser, Haltbarkeit und heute fällige Zahlungen.",
             v.Busy?"Prüfe zuerst die laufenden Arbeiten.":"",v.Busy?"Aufträge prüfen":"Aufstehzeit wählen",v.Busy?Destination.Jobs:Destination.Sleep);
@@ -117,8 +117,12 @@ internal static class GuideCatalog
             $"Ansehen {fame.Points} · {fame.Title}. {fame.Honours} von {fame.Total} Auszeichnungen eingetragen. Jede Auszeichnung steht einmal mit Tag und Beleg in der Chronik. Es gibt keine Pflichtaufgaben. {v.ShowDate()}",
             "","Hofchronik öffnen",Destination.ShowChronicle);
         var week=v.Earnings(7);
-        yield return new("enterprise",business,"Betriebsrechnung","Deckungsbeitrag, Ergebnis und Bilanz",
-            $"Ergebnis der letzten 7 Tage {Euro.Show(week.Result,true)} bei {Euro.Show(week.Revenue)} Erlös. Je Produkt siehst du Erlös, Herstellkosten, Lohn und den Grund für Gewinn oder Verlust. Die Rechnung liest nur deine Buchungen.",
+        var outlook=v.Forecast();
+        yield return new("enterprise",business,"Betriebsrechnung","Deckungsbeitrag, Ergebnis, Bilanz und Prognose",
+            $"Ergebnis der letzten 7 Tage {Euro.Show(week.Result,true)} bei {Euro.Show(week.Revenue)} Erlös. "+
+            (outlook.Short is {} tight?$"Ohne Verkauf fehlen am Abend von Tag {tight.Day} {Euro.Show(-tight.Low)} für feste Zahlungen. ":
+                $"Ohne Verkauf blieben bis Tag {outlook.Last} {Euro.Show(outlook.Low)} in der Kasse. ")+
+            "Je Produkt siehst du den Grund für Gewinn oder Verlust. Die Rechnung liest nur deine Buchungen.",
             "","Betrieb öffnen",Destination.ShowEnterprise);
         yield return new("inventory",trade,"Vorräte finden","Lagerorte und Reservierungen",
             "Suche eine Ware und prüfe, welche Menge noch frei ist.","","Vorräte öffnen",Destination.ShowInventory);
@@ -206,7 +210,9 @@ internal static class GuideCatalog
         return new("breeding",garden,"Züchten und Saatgutbank","Eigene Saat von Erbse oder Buschbohne",
             book.Lines==0?"Handelssaat ist Hybridsaat: Ihre Nachkommen fallen verschieden aus. Lies die besten Linien aus, bis eine Sorte stabil ist und einen Namen tragen darf.":
             $"{book.Lines} Linien im Zuchtbuch, {lots} Saatposten mit Vorrat, {book.Named} Hofsorten."+
-            (flower!=null?$" Beet {flower.Id} blüht heute und lässt sich kreuzen.":" Wähle den Saatposten für die nächste Aussaat, verfolge Merkmale und Stammbaum."),
+            (flower!=null?$" Beet {flower.Id} blüht heute und lässt sich kreuzen.":
+            v.VarietyPair() is {} pair?$" Beet {pair.A.Id} und Beet {pair.B.Id} tragen verschiedene Saat. Der Beetvergleich mit der Frage Sorte misst den Unterschied.":
+            " Wähle den Saatposten für die nächste Aussaat, verfolge Merkmale und Stammbaum."),
             book.Lines==0?"Gewinne zuerst eigenes Saatgut: reife Erbsen oder Buschbohnen zwei Nächte stehen lassen und am Beet die Saat nehmen.":"",
             "Saatgutbank öffnen",Destination.ShowSeedBank,flower?.Id??0,Discover:true);
     }
