@@ -6,6 +6,10 @@
 
 Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Preisgrenzen, Abbruch, Schichtlohn und Wiederaufnahme. Der Schichtwechsel mit Ladung ist seit der [Linux-Probe des Personals](docs/Weitental2/Tests31/Personal-Linux.txt) im Kern belegt. Offen sind die persönliche Bedienung des Trockenmenüs, ein Hoftag mit Personal unter Windows und der Vergleich eines eigenen Saatpostens unter gleichzeitigem Nährstoff- und Wassermangel. Die neuen lokalen Fachaufträge sind unter Linux mit drei echten Modellen gemessen, unter Windows und mit Grafikkarte noch nicht.
 
+## Balance-Messung
+
+- Die Messung `--balance` (native/TalTests/BalanceTrials.cs) spielt nur einen einfachen Hof mit höchstens acht Beeten und Marktverkauf. Wetterketten werden nicht getrennt ausgewertet, Schuppen, Kühlung, Land, Personal, Dorfrunde und Verträge fehlen. Sie gehört noch zu keinem Prüflauf im Prüfstand: Der nächste Nachweislauf nach `main` nimmt sie mit. Spielwerte sind in diesem Schritt nicht geändert.
+
 ## Neue Kulturen aus dem Pflanzenkatalog
 
 - **BP-035.02.** Die [Linux-Probe der neuen Kulturen](docs/Weitental2/Tests31/Kulturvielfalt-Linux.txt) deckt Anbau, Kostenvorschau, Küche, Dorfschau, eigene Formen im Beet und das Laden älterer Spielstände ab. Die neuen Kulturen leihen sich die Wuchsform einer verwandten Kultur und zeigen nur Höhe und Ernteorgan als eigene Merkmale. Unter Windows und im laufenden Bild sind sie nicht angesehen. Die Zufallsläufe der Markthalle haben mit den neuen Waren neue Startwerte (Dorfalltag 301, Vorbestellungen 169).

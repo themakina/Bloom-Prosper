@@ -146,7 +146,7 @@
 030|Kerntest|native/TalTests|ContourTests ShapeTests
 064|Kerntest|native/TalTests|DispatchTests
 010|Kerntest|native/TalTests|ExpansionTests
-117|Kerntest|native/TalTests|FarmSeasons GardenYears LogisticsMatrix
+117|Kerntest|native/TalTests|FarmSeasons GardenYears LogisticsMatrix BalanceTrials
 072 007|Kerntest|native/TalTests|FinanceTests
 047|Kerntest|native/TalTests|FishingTests
 050|Kerntest|native/TalTests|FlockTests

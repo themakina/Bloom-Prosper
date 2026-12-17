@@ -85,6 +85,12 @@ Die Projektleitung wünscht mehr Pflanzen, Gemüse, Obst und Inhalte, die in all
 - Ältere Spielstände übernehmen neue Kulturen beim Laden (`Valley.AdoptCatalog`).
 - Paket 2: weitere Apfelsorten (`Inhalte/sort.json`, mit Quellen), Obstbäume außer Apfel (der Obstgarten kennt nur den Apfel), Blumen als Beetkultur (braucht eine eigene Form neben `PlantAtlas.Shapes`), weitere Topfpflanzen (`Gartencenter.json`), Stufen der Chronik für Vielfalt, Züchtungslinien für neue Kulturen mit dem Genetics-Bereich.
 
+## Balance: mehr Spaß, die Herausforderung bleibt
+
+Die Projektleitung wünscht einen Balance-Durchgang nach dem Vorbild anderer Hofsimulationen (17.12.). Stufe 1 ist eine Messung: `Tal.Tests.dll --balance <Welten> <Tage>` (native/TalTests/BalanceTrials.cs). Befund und Vergleich mit Stardew Valley, Farming Simulator und Harvest Moon stehen in [Spielregeln und Balance](GAME_BALANCE.md#in-entwicklung-auf-main--wie-fühlt-sich-das-erste-jahr-an).
+
+- Nächste Stufen, jeweils vor und nach der Änderung mit `--balance` gemessen: Saatgut auf Anschreiben als Puffer am Anfang, gestaffelte Ausbaukosten und neue Ausbauziele über das erste Jahr hinaus, kleine laufende Kosten je Beet, Wetterketten und Schuppen, Kühlung, Land und Personal in die Messung aufnehmen.
+
 ## Weitere offene Prüfungen
 
 - Erstverkauf unter Windows ohne Einweisung, einschließlich Einkauf, Übergabe und Zahlung. Seit 1.0.0.0 führt **Weg zeigen** bis zum ersten Verkauf und danach durch Einkauf und Abholung bis zum laufenden Hof. Ob eine Person ohne Vorwissen damit ohne Stocken zurechtkommt, ist noch nicht beobachtet.
