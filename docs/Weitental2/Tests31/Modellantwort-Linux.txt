@@ -1,0 +1,148 @@
+Bloom & Prosper 1.0.0.0 · 17.12.2026 · Linux x64 · .NET SDK 8.0.134
+Spielcode 3d88fe87eec7a669a3c289aa84ab1b13b54b0d75314eca87449f0a4b3800ab7d
+Echte lokale Sprachmodelle über llama.cpp b13346 (llama-server, nur Prozessor) auf 127.0.0.1, nachdem der Auftrag eine einzeilige Antwort verlangt. Keine vorgegebenen Antworten, kein Prüfdienst.
+Rechner: 4 Prozessorkerne (Intel(R) Xeon(R) Processor @ 2.10GHz), 16 GB Arbeitsspeicher, keine Grafikkarte. Der Container begrenzt den Arbeitsspeicher auf 13,4 GiB.
+llama-server --host 127.0.0.1 --port <Port> --alias <Name> --model <Datei> --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers 0 --no-webui --jinja --reasoning off --threads 4
+dotnet build native/TalTests -m:1 -c Release -v:q
+dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --regen
+dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --real-model <Name> <Port> <Tage> [kurz]
+Automatisierte Prüfung ohne Bildausgabe. TalTests ohne bin und obj neu übersetzt. Der Dienst läuft in seiner Voreinstellung wie im Protokoll Sprachmodell-Linux.txt, damit die Zeiten vergleichbar sind. Vor jedem Dienststart wurde der Dateicache aller Modelldateien geleert. Die Modellgewichte liegen nicht im Repository.
+Spielprobe neben dem laufenden Spiel, Qwen4-35B-A3B, Windows, Grafikkarte und Mischbetrieb offen.
+
+=== Prüfdienst ohne Modell · --regen · der Auftrag endet mit der Bitte um eine einzeilige Antwort
+OK MATERIALPLAN · 3.201 Budgets, Centgrenze, Teilkauf, Hauslager, offene Fahrt, Laden und Montage
+OK BAUVORRAT · drei konkurrierende Fundamente, Lager und Zulauf einmalig, Regal, Rücklage, Vorrang, Transport und Laden
+OK LICHTWUCHS · neun Sonnenstände je Beet, beide historischen Neigungswerte auf derselben Stufe
+OK LITERFRAGE · 1,2 l, Milliliter, frühere Pflege, falsche Kultur und uneindeutige Mengen
+OK LOKALDIENST · botany.bed · 507/640 Byte, 3 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK LOKALAUSFALL · Abbruch, Umleitung, doppelte Nachricht und unvollständige Ausgabe ohne Auftrag
+OK LOKALDIENST · botany.bed · 442/640 Byte, 3 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK BEETARBEIT · Jäten statt Wasser, Ernte ins Lager, Befall behandelt, geänderte und doppelte Aufträge abgewiesen
+OK BEETFRAGEN · fünf Themen, Kulturwechsel und unklare Frage, letzte Wassergabe nach dem Jäten
+OK HAUSWEG · Zaun mit einziger Öffnung, vier Meter bis zum Zugang, Umweg auf Seite drei und Laden
+OK LOKALDIENST · creative.seat · 257/640 Byte, 1 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK ABENDWEG · Schatten, Pflaster und Leuchte für 68 € oder 54 € mit Lagerware, Preisgrenze und einmalige Buchung
+OK SITZLAGE · Freie Wege, Preisgrenze, Ausstattung, drei Lagen je Entwurf · Schatten 56 % gegenüber 0 %
+OK LOKALDIENST · creative.seat · 472/640 Byte, 3 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK GESTALTUNG · KI-Auswahl, Rechte, Sitzung, Budget, freie Zugänge, Lampenbestand und Laden
+OK MORGENWEG · Haus und Markt, Ernte mit Rückweg, Haltbarkeit, Reihenfolge und Wasser für weitere Beete
+OK LOKALDIENST · priority.morning · 344/640 Byte, 3 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK TAGESWAHL · Lieferung, Wetterwechsel, Pflegeprofil, Wege, Freigabe und Folgeauftrag
+OK RAMPENWECHSEL · vor Verladung an Mira, Nachlauf gesichert, Rest selbst entladen und Beleg nur einmal bezahlt
+OK LAGERFACH · letzter Ernteplatz neben Miras Lieferung, Rückweg geladen, zweites Beet bleibt stehen
+OK BEETRAT · eigener Hof und Schaugarten, Nachfüllen, Schutz vor Doppelbuchung, Pflege laden, Nässe, Modellfehler, Zeitlimit und veraltete Antwort
+
+=== Gemma 4 E2B · Kennung gemma-4-e2b-it · gemma-4-E2B-it-UD-Q4_K_XL.gguf · 3.184.496.736 Byte · SHA-256 b52f438017efaec5debf1c0d8be690571e212a07c312f1102bbce927258cfc32
+Dienststart · Voreinstellung des Dienstes · bereit nach 16 s
+
+--real-model gemma-4-e2b-it <Port> 6 · Exit 0 · 102 s
+OK LOKALES MODELL · gemma-4-e2b-it · middle · warm · 2.41 s · 8.12 EUR nach Wiederaufnahme und tatsächlicher Übergabe
+OK LOKALE PLANUNG · gemma-4-e2b-it · botany.route · Dringend · Beet 184 · 4.2 l · 11.7 m · ca. 20.6 Min. · 2.82 s
+OK LOKALE PLANUNG · gemma-4-e2b-it · dynamics.outing · Blütenrunde am öffentlichen Wegrand · 2.47 s
+OK ECHTMODELL · gemma-4-e2b-it · economy.demand · Gewöhnlicher Morgen · Kern berry · Antwort berry (Erdbeere) · Local · 1.9 s · 293 Byte · frei wählbar
+   Auftrag · Du bestimmst, welche Ware das Dorf heute besonders nachfragt. Beachte Jahreszeit, Wetter, Preisverlauf und Lieferungen der Nachbarhöfe. Ohne klaren Grund wähle none.
+   Kontext · {"action":"economy.demand","facts":"Frühling · Tag 2 · Sonnig · morgen Morgennebel","choices":{"berry":"Erdbeere · In Saison · Vortag 17,92 €","carrot":"Möhre · In Saison · Vortag 20,16 €","lettuce":"Kopfsalat · In Saison · Vortag 15,68 €","none":"Keine besondere Nachfrage"}}
+   Antwort · {"choice":"berry","tone":"direct"}
+OK ECHTMODELL · gemma-4-e2b-it · economy.demand · Regentag · Kern lettuce · Antwort lettuce (Kopfsalat) · Local · 2.1 s · 302 Byte · plausibel
+OK ECHTMODELL · gemma-4-e2b-it · world.season · Erste Kultur · Kern carrot · Antwort radish (Radieschen) · Local · 2.2 s · 398 Byte · plausibel
+   Auftrag · Du führst einen Nachbarhof und wählst seine nächste Kultur. Ziel: guter Erlös in kurzer Zeit. Vergleiche Preis und Reifezeit. Dieselbe Kultur zweimal nacheinander ist erlaubt, Abwechslung schont den Boden. Ruhen bringt keinen Erlös.
+   Kontext · {"action":"world.season","facts":"Hof Lindenau · Frühling · Tag 2 · Sonnig · morgen Morgennebel · zuletzt keine Lieferung","choices":{"carrot":"Möhre · Lieferung in 5 Tagen · Vortag 20,16 €","radish":"Radieschen · Lieferung in 4 Tagen · Vortag 12,32 €","kohlrabi":"Kohlrabi · Lieferung in 5 Tagen · Vortag 11,70 €","fallow":"Keine Kultur · Fläche ruht einen Tag, kein Erlös"}}
+   Antwort · {"choice":"radish","tone":"warm"}
+OK ECHTMODELL · gemma-4-e2b-it · world.season · Nach einer Lieferung · Kern carrot · Antwort radish (Radieschen) · Local · 2.0 s · 384 Byte · plausibel
+OK ECHTMODELL · gemma-4-e2b-it · logistics.dispatch · Hofstand und Dorf · Kern revenue · Antwort deadline (Schnellste Rückkehr) · Local · 2.3 s · 358 Byte · frei wählbar
+   Auftrag · Plane die Verkaufstour des Hofes. Läuft Ware heute ab, geht sie vor. Sonst wäge Erlös gegen Zeit und Weg ab und beachte die Gewohnheit des Hofes.
+   Kontext · {"action":"logistics.dispatch","facts":"6 Stück frei im Hoflager · 0 laufen heute ab · 1020 Min. bis Mitternacht · Du lieferst selbst","choices":{"revenue":"Höchster Erlös · Dorfrunde zu 2 Haushalten · 6 Stück · 62,80 € · 42 m · 51 Min.","deadline":"Schnellste Rückkehr · Dorfrunde zu 1 Haushalt · 3 Stück · 37,21 € · 22 m · 34 Min."}}
+   Antwort · {"choice":"deadline","tone":"direct"}
+OK ECHTMODELL · gemma-4-e2b-it · logistics.dispatch · Ware läuft heute ab · Kern expiry · Antwort expiry (Ablaufende Ware zuerst) · Local · 1.9 s · 405 Byte · plausibel
+OK ECHTMODELL · gemma-4-e2b-it · logistics.dispatch · Gewohnheit schnelle Rückkehr · Kern deadline · Antwort deadline (Schnellste Rückkehr) · Local · 2.2 s · 403 Byte · frei wählbar
+OK ECHTMODELL · gemma-4-e2b-it · climate.outlook · Drei trockene Beete · Kern water · Antwort water (Heute noch gießen) · Local · 2.0 s · 316 Byte · plausibel
+   Auftrag · Du bist Gärtner und entscheidest, was heute für die Beete getan wird. Ziel: Kein Beet soll eine Nacht ohne Wachstum verlieren. Gießen hilft Beeten unter Bedarf sofort. Regen hilft erst morgen und nur im Freiland. Vor Regen oder Schnee reife Beete ernten.
+   Kontext · {"action":"climate.outlook","facts":"Sonnig · morgen Sonnig · 3 Beete · 3 unter Bedarf · 0 morgen zu trocken · 0 erntereif · 0 unter Glas · Wasser 72 l","choices":{"water":"Heute noch gießen · 3 Beete unter Bedarf · 9,6 l · 32 Min.","calm":"Heute nichts unternehmen · 3 Beete wachsen heute Nacht nicht"}}
+   Antwort · {"choice":"water","tone":"warm"}
+OK ECHTMODELL · gemma-4-e2b-it · climate.outlook · Trocken, morgen Regen · Kern water · Antwort water (Heute noch gießen) · Local · 1.8 s · 414 Byte · plausibel
+OK ECHTMODELL · gemma-4-e2b-it · relations.talk · Ein abgebrochener Weg · Kern prove · Antwort prove (Erst eine verlässliche Lieferung) · Local · 2.3 s · 297 Byte · plausibel
+   Auftrag · Du sprichst für einen Haushalt, den der Hof nach Ärger um eine Aussprache bittet. Bei überwiegend verlässlichen Lieferungen kannst du verzeihen (forgive). Nach Abbrüchen darfst du erst eine pünktliche Lieferung verlangen (prove). Bei tiefem Ärger vertage (later).
+   Kontext · {"action":"relations.talk","facts":"Café · 0 Übergaben · 1 abgebrochen · 0 Absagen · Vertrauen -2 von \u22126 bis 6 · letzter Kontakt vor 0 Tagen","choices":{"prove":"Erst eine verlässliche Lieferung · die nächste Übergabe zählt doppelt","later":"Heute nicht · morgen erneut fragen"}}
+   Antwort · {"choice":"prove","tone":"warm"}
+OK ECHTMODELL · gemma-4-e2b-it · relations.talk · Eine Übergabe, ein Abbruch · Kern forgive · Antwort forgive (Aussprache annehmen) · Local · 1.8 s · 356 Byte · plausibel
+OK ECHTMODELL · gemma-4-e2b-it · relations.talk · Drei abgebrochene Wege · Kern later · Antwort prove (Erst eine verlässliche Lieferung) · Local · 2.1 s · 297 Byte · plausibel
+OK ECHTMODELL · gemma-4-e2b-it · botany.triage · Drei Beete mit Trockenstress · Kern b184 · Antwort b184 (Radieschen Beet 184) · Local · 2.7 s · 344 Byte · frei wählbar
+   Auftrag · Du bist die Pflanzensprechstunde des Hofes. Wähle das Beet, das zuerst behandelt wird. Wäge Stress, Befall, drohenden Ernteverlust und die mögliche Behandlung ab. Ein Beet ohne Behandlung wird nur beobachtet.
+   Kontext · {"action":"botany.triage","facts":"3 Beete mit Befund · Sonnig · morgen Sonnig · Wasser 72 l · 978 Min. bis Mitternacht","choices":{"b184":"Radieschen Beet 184 · Trockenstress · Stress 0 · Gießen","b185":"Radieschen Beet 185 · Trockenstress · Stress 0 · Gießen","b186":"Radieschen Beet 186 · Trockenstress · Stress 0 · Gießen"}}
+   Antwort · {"choice":"b184","tone":"warm"}
+OK ECHTMODELL · gemma-4-e2b-it · advisor.next · Morgen mit trockenen Beeten · Kern water · Antwort water (Wasser für Beet 184) · Local · 2.4 s · 355 Byte · plausibel
+   Auftrag · Du bist der Hofrat. Wähle den Hinweis, der dem Hof jetzt am meisten hilft. Fristen und Verluste von heute gehen vor. Beachte Uhrzeit, Wetter und was der Hof gewöhnlich befolgt.
+   Kontext · {"action":"advisor.next","facts":"Tag 1 · 07:41 Uhr · Sonnig · morgen Sonnig · 0 von 84 Lagerplätzen belegt","choices":{"water":"Wasser für Beet 184 · Radieschen · mindestens 4,2 l bis zur Mindestfeuchte.","seed_plan":"Saatbedarf berechnen · Vergleiche Einzelportionen und Großpackungen. Der Bedarf berücksichtigt bereits geplante Saat, d…"}}
+   Antwort · {"choice":"water","tone":"direct"}
+OK ECHTMODELL MATRIX · gemma-4-e2b-it · 14 Szenarien je zweimal · 28 von 28 Antworten gültig, 0 Zeitlimit, 28 von 28 einzeilig, höchstens 37 Zeichen · 8 weichen von der Kernregel ab · 20 von 20 bewerteten plausibel, 0 fragwürdig · 14 von 14 bei kleinstem Budget gleich · Median 2.0 s, Maximum 2.7 s · Kontext höchstens 414 Byte, im kleinsten Budget 414 Byte · jede Wahl geprüft, gebucht und geladen
+OK ECHTMODELL RÜCKFALL · gemma-4-e2b-it · abgeschaltet, CPU- und RAM-Grenze, kein Dienst am Port, Zeitlimit 1 s, Abbruch nach 0,3 s · Kernvorschlag bleibt, Spielstand bytegleich · danach 3 Höfe gleichzeitig, 3 Antworten in 5.6 s, nie mehr als ein Aufruf
+OK ECHTMODELL TAGESLAUF · gemma-4-e2b-it · 6 Tage · 15 Rückfragen, 11 bestätigt, 4 geändert, 0 Rückfall · Lieferungen der Nachbarbetriebe 1 · Verkäufe zur Tagesnachfrage 6 für 152,44 € · jeden Abend gespeichert und geladen · 29 s Modellzeit, Median 1.9 s
+   Tag 2 Nachbarbetrieb carrot→radish · Tag 2 Tagesnachfrage berry→berry · Tag 2 Dorfleben social→social · Tag 3 Nachbarbetrieb chive→chive · Tag 3 Tagesnachfrage lettuce→berry · Tag 3 Dorfleben garden→garden · Tag 4 Nachbarbetrieb lettuce→lettuce · Tag 4 Tagesnachfrage radish→lettuce · Tag 4 Dorfleben social→shelter · Tag 5 Tagesnachfrage lettuce→lettuce · Tag 6 Nachbarbetrieb carrot→carrot · Tag 6 Tagesnachfrage chard→chard
+
+=== Gemma 4 12B · Kennung gemma-4-12b-it · gemma-4-12B-it-qat-UD-Q4_K_XL.gguf · 6.716.356.800 Byte · SHA-256 90fd44e29e0d7cffeb0fd00dc73cfdab9ed0b0e95306ecf7821ea634c940c370
+Dienststart · Voreinstellung des Dienstes · bereit nach 6 s
+
+--real-model gemma-4-12b-it <Port> 2 kurz · Exit 0 · 633 s
+OK LOKALES MODELL · gemma-4-12b-it · careful · direct · 36.16 s · 7.78 EUR nach Wiederaufnahme und tatsächlicher Übergabe
+OK LOKALE PLANUNG · gemma-4-12b-it · botany.route · Nah · Beet 186 · 2.2 l · 11.7 m · ca. 20.6 Min. · 41.60 s
+OK LOKALE PLANUNG · gemma-4-12b-it · dynamics.outing · Blütenrunde am öffentlichen Wegrand · 26.54 s
+OK ECHTMODELL · gemma-4-12b-it · economy.demand · Gewöhnlicher Morgen · Kern berry · Antwort berry (Erdbeere) · Local · 24.7 s · 293 Byte · frei wählbar
+   Auftrag · Du bestimmst, welche Ware das Dorf heute besonders nachfragt. Beachte Jahreszeit, Wetter, Preisverlauf und Lieferungen der Nachbarhöfe. Ohne klaren Grund wähle none.
+   Kontext · {"action":"economy.demand","facts":"Frühling · Tag 2 · Sonnig · morgen Morgennebel","choices":{"berry":"Erdbeere · In Saison · Vortag 17,92 €","carrot":"Möhre · In Saison · Vortag 20,16 €","lettuce":"Kopfsalat · In Saison · Vortag 15,68 €","none":"Keine besondere Nachfrage"}}
+   Antwort · {"choice":"berry","tone":"direct"}
+OK ECHTMODELL · gemma-4-12b-it · economy.demand · Regentag · Kern lettuce · Antwort lettuce (Kopfsalat) · Local · 19.2 s · 302 Byte · plausibel
+OK ECHTMODELL · gemma-4-12b-it · world.season · Erste Kultur · Kern carrot · Antwort carrot (Möhre) · Local · 30.0 s · 398 Byte · plausibel
+   Auftrag · Du führst einen Nachbarhof und wählst seine nächste Kultur. Ziel: guter Erlös in kurzer Zeit. Vergleiche Preis und Reifezeit. Dieselbe Kultur zweimal nacheinander ist erlaubt, Abwechslung schont den Boden. Ruhen bringt keinen Erlös.
+   Kontext · {"action":"world.season","facts":"Hof Lindenau · Frühling · Tag 2 · Sonnig · morgen Morgennebel · zuletzt keine Lieferung","choices":{"carrot":"Möhre · Lieferung in 5 Tagen · Vortag 20,16 €","radish":"Radieschen · Lieferung in 4 Tagen · Vortag 12,32 €","kohlrabi":"Kohlrabi · Lieferung in 5 Tagen · Vortag 11,70 €","fallow":"Keine Kultur · Fläche ruht einen Tag, kein Erlös"}}
+   Antwort · {"choice":"carrot","tone":"direct"}
+OK ECHTMODELL · gemma-4-12b-it · world.season · Nach einer Lieferung · Kern carrot · Antwort carrot (Möhre) · Local · 23.2 s · 384 Byte · plausibel
+OK ECHTMODELL · gemma-4-12b-it · logistics.dispatch · Hofstand und Dorf · Kern revenue · Antwort revenue (Höchster Erlös) · Local · 28.0 s · 358 Byte · frei wählbar
+   Auftrag · Plane die Verkaufstour des Hofes. Läuft Ware heute ab, geht sie vor. Sonst wäge Erlös gegen Zeit und Weg ab und beachte die Gewohnheit des Hofes.
+   Kontext · {"action":"logistics.dispatch","facts":"6 Stück frei im Hoflager · 0 laufen heute ab · 1020 Min. bis Mitternacht · Du lieferst selbst","choices":{"revenue":"Höchster Erlös · Dorfrunde zu 2 Haushalten · 6 Stück · 62,80 € · 42 m · 51 Min.","deadline":"Schnellste Rückkehr · Dorfrunde zu 1 Haushalt · 3 Stück · 37,21 € · 22 m · 34 Min."}}
+   Antwort · {"choice":"revenue","tone":"direct"}
+OK ECHTMODELL · gemma-4-12b-it · logistics.dispatch · Ware läuft heute ab · Kern expiry · Antwort expiry (Ablaufende Ware zuerst) · Local · 24.4 s · 405 Byte · plausibel
+OK ECHTMODELL · gemma-4-12b-it · logistics.dispatch · Gewohnheit schnelle Rückkehr · Kern deadline · Antwort revenue (Höchster Erlös) · Local · 25.4 s · 403 Byte · frei wählbar
+OK ECHTMODELL · gemma-4-12b-it · climate.outlook · Drei trockene Beete · Kern water · Antwort water (Heute noch gießen) · Local · 33.9 s · 316 Byte · plausibel
+   Auftrag · Du bist Gärtner und entscheidest, was heute für die Beete getan wird. Ziel: Kein Beet soll eine Nacht ohne Wachstum verlieren. Gießen hilft Beeten unter Bedarf sofort. Regen hilft erst morgen und nur im Freiland. Vor Regen oder Schnee reife Beete ernten.
+   Kontext · {"action":"climate.outlook","facts":"Sonnig · morgen Sonnig · 3 Beete · 3 unter Bedarf · 0 morgen zu trocken · 0 erntereif · 0 unter Glas · Wasser 72 l","choices":{"water":"Heute noch gießen · 3 Beete unter Bedarf · 9,6 l · 32 Min.","calm":"Heute nichts unternehmen · 3 Beete wachsen heute Nacht nicht"}}
+   Antwort · {"choice":"water","tone":"direct"}
+OK ECHTMODELL · gemma-4-12b-it · climate.outlook · Trocken, morgen Regen · Kern water · Antwort water (Heute noch gießen) · Local · 26.1 s · 414 Byte · plausibel
+OK ECHTMODELL · gemma-4-12b-it · relations.talk · Ein abgebrochener Weg · Kern prove · Antwort prove (Erst eine verlässliche Lieferung) · Local · 28.8 s · 297 Byte · plausibel
+   Auftrag · Du sprichst für einen Haushalt, den der Hof nach Ärger um eine Aussprache bittet. Bei überwiegend verlässlichen Lieferungen kannst du verzeihen (forgive). Nach Abbrüchen darfst du erst eine pünktliche Lieferung verlangen (prove). Bei tiefem Ärger vertage (later).
+   Kontext · {"action":"relations.talk","facts":"Café · 0 Übergaben · 1 abgebrochen · 0 Absagen · Vertrauen -2 von \u22126 bis 6 · letzter Kontakt vor 0 Tagen","choices":{"prove":"Erst eine verlässliche Lieferung · die nächste Übergabe zählt doppelt","later":"Heute nicht · morgen erneut fragen"}}
+   Antwort · {"choice":"prove","tone":"direct"}
+OK ECHTMODELL · gemma-4-12b-it · relations.talk · Eine Übergabe, ein Abbruch · Kern forgive · Antwort prove (Erst eine verlässliche Lieferung) · Local · 21.7 s · 356 Byte · plausibel
+OK ECHTMODELL · gemma-4-12b-it · relations.talk · Drei abgebrochene Wege · Kern later · Antwort prove (Erst eine verlässliche Lieferung) · Local · 20.0 s · 297 Byte · plausibel
+OK ECHTMODELL · gemma-4-12b-it · botany.triage · Drei Beete mit Trockenstress · Kern b184 · Antwort b184 (Radieschen Beet 184) · Local · 33.7 s · 344 Byte · frei wählbar
+   Auftrag · Du bist die Pflanzensprechstunde des Hofes. Wähle das Beet, das zuerst behandelt wird. Wäge Stress, Befall, drohenden Ernteverlust und die mögliche Behandlung ab. Ein Beet ohne Behandlung wird nur beobachtet.
+   Kontext · {"action":"botany.triage","facts":"3 Beete mit Befund · Sonnig · morgen Sonnig · Wasser 72 l · 978 Min. bis Mitternacht","choices":{"b184":"Radieschen Beet 184 · Trockenstress · Stress 0 · Gießen","b185":"Radieschen Beet 185 · Trockenstress · Stress 0 · Gießen","b186":"Radieschen Beet 186 · Trockenstress · Stress 0 · Gießen"}}
+   Antwort · {"choice":"b184","tone":"direct"}
+OK ECHTMODELL · gemma-4-12b-it · advisor.next · Morgen mit trockenen Beeten · Kern water · Antwort water (Wasser für Beet 184) · Local · 30.7 s · 355 Byte · plausibel
+   Auftrag · Du bist der Hofrat. Wähle den Hinweis, der dem Hof jetzt am meisten hilft. Fristen und Verluste von heute gehen vor. Beachte Uhrzeit, Wetter und was der Hof gewöhnlich befolgt.
+   Kontext · {"action":"advisor.next","facts":"Tag 1 · 07:41 Uhr · Sonnig · morgen Sonnig · 0 von 84 Lagerplätzen belegt","choices":{"water":"Wasser für Beet 184 · Radieschen · mindestens 4,2 l bis zur Mindestfeuchte.","seed_plan":"Saatbedarf berechnen · Vergleiche Einzelportionen und Großpackungen. Der Bedarf berücksichtigt bereits geplante Saat, d…"}}
+   Antwort · {"choice":"water","tone":"direct"}
+OK ECHTMODELL MATRIX · gemma-4-12b-it · 14 Szenarien einmal · 14 von 14 Antworten gültig, 0 Zeitlimit, 14 von 14 einzeilig, höchstens 36 Zeichen · 3 weichen von der Kernregel ab · 10 von 10 bewerteten plausibel, 0 fragwürdig · Median 25.8 s, Maximum 33.9 s · Kontext höchstens 414 Byte · jede Wahl geprüft, gebucht und geladen
+OK ECHTMODELL RÜCKFALL · gemma-4-12b-it · abgeschaltet, CPU- und RAM-Grenze, kein Dienst am Port, Zeitlimit 1 s, Abbruch nach 0,3 s · Kernvorschlag bleibt, Spielstand bytegleich · danach 3 Höfe gleichzeitig, 3 Antworten in 48.7 s, nie mehr als ein Aufruf
+OK ECHTMODELL TAGESLAUF · gemma-4-12b-it · 2 Tage · 6 Rückfragen, 6 bestätigt, 0 geändert, 0 Rückfall · Lieferungen der Nachbarbetriebe 0 · Verkäufe zur Tagesnachfrage 2 für 51,35 € · jeden Abend gespeichert und geladen · 107 s Modellzeit, Median 19.2 s
+   Tag 2 Nachbarbetrieb carrot→carrot · Tag 2 Tagesnachfrage berry→berry · Tag 2 Dorfleben social→social · Tag 3 Nachbarbetrieb chive→chive · Tag 3 Tagesnachfrage lettuce→lettuce · Tag 3 Dorfleben garden→garden
+
+=== Vergleich der Antwortlänge an sieben aufgezeichneten Aufträgen
+Direkt am Dienst gemessen, mit --cache-ram 0 wie im Startskript, ohne Spielcode. Die sieben Aufträge mit Kontext stammen aus Sprachmodell-Linux.txt. Jeder lief einmal mit der bisherigen und einmal mit der neuen Schlussanweisung, Temperatur 0, dasselbe JSON-Schema. Token und Zeiten meldet der Dienst, Lesen ist die Verarbeitung des Auftrags, Antwort die Erzeugung.
+Bisher: Wähle genau einen Schlüssel aus choices. Antworte nur als JSON mit choice und tone.
+Neu: Wähle genau einen Schlüssel aus choices. Antworte in einer Zeile ohne Leerzeichen, nur als JSON mit choice und tone.
+Vergleich · gemma-4-e2b-it · economy.demand · bisher 25 Token, 3.3 s (Lesen 0.9 s, Antwort 2.4 s) · neu 15 Token, 2.2 s (Lesen 0.7 s, Antwort 1.5 s) · Wahl berry/direct und berry/direct
+Vergleich · gemma-4-e2b-it · world.season · bisher 27 Token, 3.4 s (Lesen 0.9 s, Antwort 2.5 s) · neu 17 Token, 2.5 s (Lesen 0.9 s, Antwort 1.7 s) · Wahl radish/warm und radish/warm
+Vergleich · gemma-4-e2b-it · logistics.dispatch · bisher 26 Token, 3.4 s (Lesen 0.9 s, Antwort 2.4 s) · neu 17 Token, 2.5 s (Lesen 0.8 s, Antwort 1.7 s) · Wahl revenue/warm und deadline/direct
+Vergleich · gemma-4-e2b-it · climate.outlook · bisher 25 Token, 3.2 s (Lesen 0.9 s, Antwort 2.4 s) · neu 15 Token, 2.4 s (Lesen 1.0 s, Antwort 1.4 s) · Wahl water/warm und water/warm
+Vergleich · gemma-4-e2b-it · relations.talk · bisher 26 Token, 3.2 s (Lesen 0.8 s, Antwort 2.4 s) · neu 17 Token, 2.5 s (Lesen 0.8 s, Antwort 1.7 s) · Wahl prove/direct und prove/warm
+Vergleich · gemma-4-e2b-it · botany.triage · bisher 29 Token, 3.3 s (Lesen 0.7 s, Antwort 2.6 s) · neu 20 Token, 2.7 s (Lesen 0.8 s, Antwort 1.8 s) · Wahl b184/direct und b184/warm
+Vergleich · gemma-4-e2b-it · advisor.next · bisher 26 Token, 3.0 s (Lesen 0.7 s, Antwort 2.3 s) · neu 17 Token, 2.3 s (Lesen 0.8 s, Antwort 1.5 s) · Wahl water/direct und water/direct
+Vergleich · gemma-4-e2b-it · Median · bisher 26 Token Antwort und 190 Token Auftrag, 3.3 s · neu 17 Token Antwort und 198 Token Auftrag, 2.5 s · gleiche Wahl 6 von 7
+Vergleich · gemma-4-12b-it · economy.demand · bisher 19 Token, 34.6 s (Lesen 26.7 s, Antwort 7.9 s) · neu 16 Token, 27.8 s (Lesen 22.0 s, Antwort 5.8 s) · Wahl berry/direct und berry/direct
+Vergleich · gemma-4-12b-it · world.season · bisher 19 Token, 27.9 s (Lesen 21.0 s, Antwort 6.9 s) · neu 16 Token, 30.6 s (Lesen 24.6 s, Antwort 6.0 s) · Wahl carrot/direct und carrot/direct
+Vergleich · gemma-4-12b-it · logistics.dispatch · bisher 26 Token, 28.6 s (Lesen 19.3 s, Antwort 9.3 s) · neu 16 Token, 24.5 s (Lesen 18.8 s, Antwort 5.6 s) · Wahl revenue/direct und revenue/direct
+Vergleich · gemma-4-12b-it · climate.outlook · bisher 26 Token, 27.7 s (Lesen 18.0 s, Antwort 9.7 s) · neu 16 Token, 24.3 s (Lesen 18.6 s, Antwort 5.7 s) · Wahl water/direct und water/direct
+Vergleich · gemma-4-12b-it · relations.talk · bisher 26 Token, 27.4 s (Lesen 17.8 s, Antwort 9.5 s) · neu 16 Token, 24.9 s (Lesen 19.1 s, Antwort 5.8 s) · Wahl prove/direct und prove/direct
+Vergleich · gemma-4-12b-it · botany.triage · bisher 29 Token, 30.0 s (Lesen 19.5 s, Antwort 10.5 s) · neu 19 Token, 28.4 s (Lesen 21.2 s, Antwort 7.2 s) · Wahl b184/direct und b184/direct
+Vergleich · gemma-4-12b-it · advisor.next · bisher 27 Token, 27.5 s (Lesen 17.6 s, Antwort 9.9 s) · neu 16 Token, 23.5 s (Lesen 17.9 s, Antwort 5.6 s) · Wahl water/direct und water/direct
+Vergleich · gemma-4-12b-it · Median · bisher 26 Token Antwort und 194 Token Auftrag, 27.9 s · neu 16 Token Antwort und 202 Token Auftrag, 24.9 s · gleiche Wahl 7 von 7

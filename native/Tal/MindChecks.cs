@@ -12,6 +12,10 @@ public partial class Main
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;
         Hit("Lokales Modell");yield return 0;
         Must(Ui.Widget<LineEdit>("model.name").Text=="qwen4-35b-a3b"&&!Ui.Widget<CheckButton>("model.enabled").ButtonPressed,"Lokal nur auf Wunsch");
+        Choose("model.profile",2);yield return 0;
+        Must(Ui.Widget<LineEdit>("model.name").Text=="gemma-4-e2b-it","Kleines Modell des Startskripts");
+        Choose("model.profile",3);yield return 0;
+        Must(Ui.Widget<LineEdit>("model.name").Text=="","Eigenes Modell");
         Choose("model.profile",1);yield return 0;
         Must(Ui.Widget<LineEdit>("model.name").Text=="gemma-4-12b-it","Modell wechseln");
         Hit("Bereiche");yield return 0;Choose("mind.mode",3);yield return 0;

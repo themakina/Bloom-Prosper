@@ -71,7 +71,7 @@ public partial class Hud
         T("Zuletzt entschieden",658,283,420,25,Ink,false,true);
         T(dailyNote,1084,285,346,15,Green,false,false,true);
         var trail=V.Brain.Trail;
-        if(trail.Count==0)Hint("In dieser Sitzung wurde noch nichts entschieden. Das Protokoll nennt zu jeder Entscheidung, ob eine Kernregel, das lokale Modell oder du selbst gewählt hast. Es wird nicht gespeichert.",658,332,740,Fade,17,24);
+        if(trail.Count==0)Hint("Noch ist nichts entschieden. Das Protokoll nennt zu jeder Entscheidung, ob eine Kernregel, das lokale Modell oder du selbst gewählt hast. Die letzten 24 Einträge bleiben mit dem Hof gespeichert.",658,332,740,Fade,17,24);
         int row=320;
         for(int i=trail.Count-1;i>=Math.Max(0,trail.Count-5);i--){
             var e=trail[i];

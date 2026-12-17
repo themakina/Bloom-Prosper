@@ -47,8 +47,10 @@ public partial class WorldView
             person.Barrow(pushing,v.Map);
             if(units>0||gathering)person.MixedCargo(v,w.Load,pushing||Valley.StaffHand(w)>Valley.HandLimit);
             double length=job==null?0:Valley.Length(job);
-            person.Dose=job==null?0:Math.Min(v.S.Water.Can,v.WaterRequired(job));
-            bool carryCan=pose is "walk" or "idle"&&job?.Tool is "fill" or "water" or "roots";
+            // The trough takes what the hens still need, exactly as for the owner.
+            person.Dose=job==null?0:job.Tool=="hen_water"&&v.S.Flocks.Find(f=>f.Id==job.Id) is {} pen?Math.Min(v.S.Water.Can,pen.Need-pen.Water):
+                Math.Min(v.S.Water.Can,v.WaterRequired(job));
+            bool carryCan=pose is "walk" or "idle"&&job?.Tool is "fill" or "water" or "roots" or "hen_water";
             if(carryCan)pose=pose=="walk"?"carry_can":"hold_can";
             person.WaterMotion(v,job,carryCan);
             person.Pose(clock,(float)a.Metres,pose,length>0?(float)(a.Work/length):0,gathering?v.F.Find(job!.Id)?.Crop??"":job?.K??"");
