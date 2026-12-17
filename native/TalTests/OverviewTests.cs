@@ -25,8 +25,13 @@ static class OverviewTests
             tasks.Site==(next?.Site??0),$"Aufträge {when}: {tasks.Value} · {tasks.Site}");
         var crew=v.S.Staff?.Crew.Where(w=>!w.Left).ToList()??[];
         int duty=crew.Count(w=>w.OnDuty),busy=crew.Count(w=>w.OnDuty&&w.Body.Jobs.Count>0);
-        Check(by["staff"].Value==(crew.Count==0?"niemand angestellt":$"{duty} im Dienst, davon {busy} beschäftigt, {crew.Count(w=>v.Absent(w,v.F.Day))} abwesend")&&busy<=duty,
+        int away=crew.Count(w=>v.Absent(w,v.F.Day));
+        Check(by["staff"].Value==(crew.Count==0?"niemand angestellt":$"{duty} im Dienst, davon {busy} beschäftigt, {away} abwesend")&&busy<=duty,
             $"Personal {when}: {by["staff"].Value}");
+        // Die Zeile nennt eine Person genau dann, wenn jemand fehlt oder im Dienst ohne Arbeit ist, während Aufträge warten.
+        string who=by["staff"].Person;
+        Check((who!="")==(away>0||duty>busy&&waiting>0)&&(who==""||crew.Any(w=>w.Key==who&&(v.Absent(w,v.F.Day)||w.OnDuty&&w.Body.Jobs.Count==0))),
+            $"Person der Zeile Personal {when}: {who}");
         // Ein kritisches Beet nennt seinen Ort, ein ruhiger Garten keinen.
         var plants=by["plants"];
         Check((plants.Site!=0)==(plants.Level>0)&&(plants.Site==0||v.F.Find(plants.Site) is {Crop.Length:>0}),$"Ort der kritischen Pflanzen {when}");
@@ -77,6 +82,12 @@ static class OverviewTests
         }
         Check(planted.Count==2,"Zwei Beete");
         Check(v.Engage("tomke",Contract.Vollzeit).Ok,"Tomke eingestellt");
+        // Fehlt Tomke heute, nennt die Zeile Personal sie und ist zu beachten.
+        var hand=v.S.Staff!.Crew.First(w=>w.Key=="tomke");
+        int sick=hand.Sick;hand.Sick=v.F.Day;
+        var absent=v.Overview().Single(l=>l.Key=="staff");
+        Check(absent.Person=="tomke"&&absent.Level==1&&absent.Cause=="1 von 1 fehlen heute.",$"Fehlende Person: {absent.Person} · {absent.Cause}");
+        hand.Sick=sick;
         Check(v.SaveMorningSettings(v.MorningSettings with{Water=CareWater.Aus}).Ok,"Pflegeplan ohne Gießen");
         foreach(var t in planted)t.Soil.Moisture=5;
         Same(v,"ohne Gießen");

@@ -71,6 +71,16 @@ public partial class Main
             jumps++;
             Open("");yield return 0;
         }
-        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");
+        // Tomke fehlt heute: Personal nennt sie, und "Zur Person" öffnet sie im Fenster Personal.
+        Must(V.Engage("tomke",Contract.Vollzeit).Ok,"Tomke eingestellt");
+        V.S.Staff!.Crew.First(w=>w.Key=="tomke").Sick=V.F.Day;
+        Open("ledger");yield return 0;
+        Ui.OpenOverview();yield return 0;yield return 0;
+        Must(V.Overview().Single(l=>l.Key=="staff").Person=="tomke"&&Ui.HasAction("Übersicht Person Personal"),"Fehlende Person mit Verweis");
+        regions+=Ui.AuditPremium();
+        Hit("Übersicht Person Personal");yield return 0;yield return 0;
+        Must(Panel=="staff"&&Ui.StaffView.Person=="tomke","Zur Person");
+        Open("");yield return 0;
+        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");
     }
 }

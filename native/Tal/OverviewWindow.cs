@@ -4,7 +4,8 @@ namespace Tal;
 
 // Betriebsübersicht im Hofbuch (BP-106.02). Das Fenster zeigt die Zeilen aus Valley.Overview() und rechnet
 // selbst nichts. Jede Zeile führt mit "Zeigen" an die Stelle, an der sich die Ursache ändern lässt. Nennt sie ein
-// einzelnes Beet, einen Baum oder den Stall, führt "Zum Beet" dorthin in die Hofansicht.
+// einzelnes Beet, einen Baum oder den Stall, führt "Zum Beet" dorthin in die Hofansicht, nennt sie eine Person,
+// öffnet "Zur Person" sie im Fenster Personal.
 public partial class Hud
 {
     // Eigene Seite im Hofbuch hinter Kette (6) und Betrieb (7).
@@ -29,13 +30,17 @@ public partial class Hud
             Box(263,y+5,6,48,ChainTint(line.Level),3);
             T(line.Title,283,y+2,206,19,Ink,false,true);
             T(overviewLevels[line.Level],283,y+30,206,15,line.Level>=2?Rust:Fade);
-            float width=line.Site>0?558:688;
+            float width=line.Site>0||line.Person!=""?558:688;
             T(line.Value,499,y+2,width,19,Ink);
             T(line.Cause,499,y+30,width,15,Fade);
             if(line.Site>0){
                 int site=line.Site;
                 LinkButton(1067,y+7,130,44,PlaceLabel(site),()=>App.Inspect(site,true),size:16,control:"Übersicht Ort "+line.Title,
                     advice:"Zeigt diesen Ort in der Hofansicht und öffnet seine Angaben.");
+            }else if(line.Person!=""){
+                string key=line.Person;
+                LinkButton(1067,y+7,130,44,"Zur Person",()=>OpenStaff(0,key),size:16,control:"Übersicht Person "+line.Title,
+                    advice:"Öffnet diese Person im Fenster Personal.");
             }
             string target=line.Target;
             Button(1207,y+7,130,44,"Zeigen",()=>ShowOverview(target),size:16,control:"Übersicht "+line.Title,

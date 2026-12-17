@@ -5,9 +5,10 @@ namespace Tal;
 // Ursache in einem Satz und dem Ziel, zu dem ein Klick führt. Die Übersicht liest nur, was die Bereiche
 // selbst rechnen: Kassenprognose, Wasserbilanz, Personal, offene Aufträge, Lieferungen, Lager, Ernte und
 // Wirkungsketten. Sie verändert keinen Spielstand. Nennt eine Zeile ein einzelnes Beet, einen Baum oder den Stall,
-// trägt sie dessen Nummer in Site, und ein zweiter Klick führt dorthin.
+// trägt sie dessen Nummer in Site, nennt sie eine Person, deren Schlüssel in Person. Ein zweiter Klick führt dorthin.
 public sealed record OverviewLine(string Key,string Title,string Value,int Level,string Cause,string Target){
     public int Site {get;init;}
+    public string Person {get;init;}="";
 }
 
 public sealed partial class Valley
@@ -46,9 +47,11 @@ public sealed partial class Valley
         int running=open.Count(t=>t.Holder!=""),blocked=open.Count(t=>t.Holder==""&&!t.Wanted),waiting=open.Count-running-blocked;
         var crew=S.Staff?.Crew.Where(w=>!w.Left).ToList()??[];
         int duty=crew.Count(w=>w.OnDuty),away=crew.Count(w=>Absent(w,F.Day)),busy=crew.Count(w=>w.OnDuty&&w.Body.Jobs.Count>0);
+        // Die Person, um die es geht: wer heute fehlt, sonst wer im Dienst ohne Arbeit ist, während Aufträge warten.
+        var who=crew.FirstOrDefault(w=>Absent(w,F.Day))??(waiting>0?crew.FirstOrDefault(w=>w.OnDuty&&w.Body.Jobs.Count==0):null);
         lines.Add(new("staff","Personal",crew.Count==0?"niemand angestellt":$"{duty} im Dienst, davon {busy} beschäftigt, {away} abwesend",
             away>0?1:0,crew.Count==0?"Alle Arbeit macht der Hof selbst.":away>0?$"{away} von {crew.Count} fehlen heute.":
-                duty>busy&&waiting>0?$"{duty-busy} im Dienst ohne Arbeit, {waiting} Aufträge warten.":"Alle Angestellten sind verfügbar.","staff"));
+                duty>busy&&waiting>0?$"{duty-busy} im Dienst ohne Arbeit, {waiting} Aufträge warten.":"Alle Angestellten sind verfügbar.","staff"){Person=who?.Key??""});
 
         var stuck=open.FirstOrDefault(t=>t.Holder==""&&!t.Wanted);
         lines.Add(new("tasks","Offene Aufträge",open.Count==0?"keine offen":$"{running} in Arbeit, {waiting} warten, {blocked} blockiert",blocked>0?1:0,
