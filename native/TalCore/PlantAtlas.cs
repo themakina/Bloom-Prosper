@@ -29,7 +29,7 @@ public sealed class PlantProfile
     public string Stage(Tile t)=>t.Ready?"Erntereif":
         t.Round==0&&t.Age==0?"Keimung":t.Round>0?"Neuaustrieb":
         Use is "Hülse" or "Frucht"&&t.Age==t.Definition.Days-1?"Blüte und Ansatz":
-        t.Age<=1?"Jungpflanze":Use is "Spross" or "Rübe" or "Wurzel"?"Verdickung":"Blattwachstum";
+        t.Age<=1?"Jungpflanze":Use is "Spross" or "Rübe" or "Wurzel" or "Knolle" or "Zwiebel"?"Verdickung":"Blattwachstum";
     public bool Best(int season)=>Climate switch{"warm"=>season==1,"kühl"=>season is 0 or 2,_=>season!=3};
 }
 
@@ -82,7 +82,7 @@ public sealed class PlantAtlas
                 p.Guidance.Length>0&&p.Use.Length>0,p.Ref);
             var e=Names[p.Ref];
             Check(e.Taxon.Group=="Pflanze"&&e.Taxon.Species!=""&&e.Evidence!="auftrag"&&
-                (e.Warning==""||p.Key=="bean"&&e.Id=="FL-025"&&e.Warning=="Roh giftig"),p.Ref);
+                (e.Warning==""||p.Key=="bean"&&e.Id=="FL-025"&&e.Warning=="Roh giftig"||p.Key=="potato"&&e.Id=="FL-096"&&e.Warning=="Vorsicht"),p.Ref);
             if(p.Good is not {} g){
                 Check((catalog.Crop(p.Key)||p.Key=="apple")&&catalog.Goods[p.Key].Latin==e.Taxon.Latin&&p.Process==null,p.Key);
                 continue;

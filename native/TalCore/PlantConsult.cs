@@ -25,7 +25,11 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
         ("sunflower","sonnenblum"),("chard","mangold"),("beet","rote bete"),("beet","rote beete"),
         ("spinach","spinat"),("kale","gruenkohl"),("kohlrabi","kohlrabi"),("pea","erbse"),
         ("bean","bohn"),("zucchini","zucchin"),("basil","basilikum"),("chive","schnittlauch"),
-        ("apple","apfel"),("apple","aepfel")
+        ("apple","apfel"),("apple","aepfel"),
+        ("cucumber","gurke"),("onion","zwiebel"),("garlic","knoblauch"),("lambslettuce","feldsalat"),
+        ("lambslettuce","rapunzel"),("parsley","petersil"),("fennel","fenchel"),("broccoli","brokkoli"),
+        ("watermelon","melone"),("broadbean","ackerbohne"),("broadbean","puffbohne"),("broadbean","dicke bohne"),
+        ("potato","kartoffel"),("celery","sellerie"),("mint","minze")
     ];
 
     // Only a single, explicit forward-looking quantity can update the preview.
@@ -57,6 +61,16 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
         return (BedTopic.Water,value,"");
     }
 
+    // The longest name wins: "Feldsalat" names lamb's lettuce, not the head lettuce inside the word.
+    bool NamesOtherCrop(string q){
+        foreach(var (key,stem) in Varieties.OrderByDescending(x=>x.Stem.Length)){
+            if(!q.Contains(stem,StringComparison.Ordinal))continue;
+            if(key!=Crop)return true;
+            q=q.Replace(stem,"|",StringComparison.Ordinal);
+        }
+        return false;
+    }
+
     // Free text stays in the client. A model sees only the selected topic and verified facts.
     public BedTopic Interpret(string question)
     {
@@ -64,8 +78,7 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
         if(question.Length>96)return BedTopic.Unknown;
         string q=question.ToLowerInvariant().Replace("ß","ss").Replace("ü","ue").Replace("ä","ae").Replace("ö","oe");
         bool Has(params string[] words)=>words.Any(w=>q.Contains(w,StringComparison.Ordinal));
-        if(Varieties.Any(x=>Crop!=x.Key&&q.Contains(x.Stem,StringComparison.Ordinal)))
-            return BedTopic.OtherCrop;
+        if(NamesOtherCrop(q))return BedTopic.OtherCrop;
         if((Has("zuletzt","letzte","schon","gestern","verlauf","bisher","habe ich","hatte","vorhin","wurde")||Has("wann")&&Has("gegoss","gepfleg","gewaess"))&&
             Has("wasser","waess","giess","gegoss","gepfleg","pflege","zuletzt","verlauf","liter"," ml"," l "))return BedTopic.Care;
         if(Has("haeng","welk","schlapp","matt","blaett","krank","stress","gelb","befall","gesund"))

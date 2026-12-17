@@ -616,12 +616,28 @@
       "supplement": [
         "Gewitterwarnung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "4e32f68415b0bd5f40a6476b32c4c60b30e67217e5ff8cd40f15c2382fe35778",
+      "results": "0256f551d19b7d210a9da8d31c2661d9096e439d9cee024f3563543d1679c1b7",
+      "supplement": [
+        "Regelvertretung-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "b44379850338bcdaca4552f636fb5c535fb2fe21181afe880d8321bc9ffb1549",
+      "results": "66d9ff350cdf5b24a06ee1a9967dd0193a1f42d3e305018a956c9b9fd225e98d",
+      "supplement": [
+        "Kulturvielfalt-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "4e32f68415b0bd5f40a6476b32c4c60b30e67217e5ff8cd40f15c2382fe35778",
-  "results": "0256f551d19b7d210a9da8d31c2661d9096e439d9cee024f3563543d1679c1b7",
+  "code": "1f62cc23093192bf72d9fcc7e0f316b6c24ac6cc4a65366ae496c294de18d38b",
+  "results": "8c80539bca915f26c0b36c434813b2e49e3aa1a7075e49d0a1ed82bdd2c0defb",
   "supplement": [
-    "Regelvertretung-Linux.txt"
+    "Auftragslage-Linux.txt"
   ]
 }

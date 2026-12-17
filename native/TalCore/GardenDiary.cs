@@ -45,6 +45,14 @@ public sealed partial class Valley
             f.Market.Add(key,new());f.Bag.Add(key,new int[3]);f.House.Add(key,new int[3]);
         }
     }
+    // Crops and jars added to the catalogue after a save was written start empty in that save.
+    internal static void AdoptCatalog(State state){
+        var f=state.Farm;
+        foreach(string key in Atlas.Freshness.Keys){
+            if(Content.Crop(key))f.Seeds.TryAdd(key,0);
+            f.Market.TryAdd(key,new());f.Bag.TryAdd(key,new int[3]);f.House.TryAdd(key,new int[3]);
+        }
+    }
     internal static void CheckDiary(State s){
         var d=s.Diary!;
         if(d.Nature!=null&&!d.Nature.Valid(s))throw new InvalidDataException("Vegetationsdaten beschädigt.");

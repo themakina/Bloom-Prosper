@@ -31,9 +31,9 @@ public sealed class NeighbourFarm
 public sealed partial class Valley
 {
     static readonly (string Name,string[] Crops)[] Estates=[
-        ("Hof Lindenau",["carrot","beet","radish","kohlrabi","kale","pumpkin"]),
-        ("Gärtnerei Sonnenhang",["tomato","zucchini","bean","pea","basil","chive","sunflower","lavender"]),
-        ("Bachwiesenhof",["lettuce","spinach","chard","berry"])];
+        ("Hof Lindenau",["carrot","beet","radish","kohlrabi","kale","pumpkin","potato","onion","celery","broccoli"]),
+        ("Gärtnerei Sonnenhang",["tomato","zucchini","bean","pea","basil","chive","sunflower","lavender","cucumber","watermelon","parsley","mint"]),
+        ("Bachwiesenhof",["lettuce","spinach","chard","berry","lambslettuce","fennel","garlic","broadbean"])];
     public static string EstateName(int id)=>Estates[id].Name;
     public IReadOnlyList<NeighbourFarm> Neighbours=>S.Intelligence?.Farms??(IReadOnlyList<NeighbourFarm>)Array.Empty<NeighbourFarm>();
     internal HashSet<string> NeighbourArrivals(int day)=>Neighbours.Where(f=>f.LastDay==day).Select(f=>f.Last).ToHashSet();

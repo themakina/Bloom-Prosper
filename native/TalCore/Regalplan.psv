@@ -26,3 +26,7 @@ FL-023|FL-059|FL-060|FL-078|FL-081|FL-088
 FL-089|FL-091|FL-119|FL-152|FL-162|FL-170
 FL-175|FL-186|FL-007|FL-033|FL-051|FL-087
 FL-111|FL-139|FL-217|FL-218
+cucumber|onion|garlic|lambslettuce|parsley|fennel
+broccoli|watermelon|broadbean|potato|celery|mint
+bulk.cucumber|bulk.onion|bulk.garlic|bulk.lambslettuce|bulk.parsley|bulk.fennel
+bulk.broccoli|bulk.watermelon|bulk.broadbean|bulk.potato|bulk.celery|bulk.mint

@@ -53,7 +53,7 @@ Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage
 - **Spielspaß (3):** durch den dauerhaften Mechanik-Audit BP-121 und die Inhaltsziele BP-123 abgedeckt. Eine Bewertung je Mechanik fehlt.
 - **Planungsmodus (4.1):** teilweise spielbar mit Entwurf vor Kauf und Bauvorschau (017.01 bis 017.03). Gespeicherte, abschnittsweise freigegebene Pläne sind geplant (017.04).
 - **Zonen (4.2):** teilweise spielbar (BP-033). Zonen mit Zuständigen, Zeiten und Wasserbudget sind geplant (025.13).
-- **Betriebsübersicht (4.3):** teilweise spielbar mit Heute am Hof (BP-136) und Betriebsrechnung (BP-071). Die Übersicht im Hofbuch zeigt neun Bereiche mit Stufe, Ursache und Sprung (106.02, teilweise). Laufende und blockierte Aufträge, Auslastung, Ernteerwartung nach Tagen und Wirtschaftsrisiken über die Kasse hinaus fehlen noch.
+- **Betriebsübersicht (4.3):** teilweise spielbar mit Heute am Hof (BP-136) und Betriebsrechnung (BP-071). Die Übersicht im Hofbuch zeigt neun Bereiche mit Stufe, Ursache und Sprung, zählt Aufträge in Arbeit, wartend und blockiert, nennt die Auslastung des Personals und führt zum betroffenen Beet oder zur betroffenen Person (106.02, teilweise). Ernteerwartung nach Tagen, Wirtschaftsrisiken über die Kasse hinaus und der Sprung zur einzelnen Lieferung fehlen noch.
 - **Personal (5):** teilweise spielbar (025.01 bis 025.11, ohne 025.07), mit Vertretung und Überstunden bei Ausfällen (025.11). Prioritäten gibt es für Arbeitsbereiche, einzelne Aufgaben und je Person (024.07, teilweise), Stufen für Zonen und Betriebsregeln fehlen noch. Mehr als drei Angestellte (025.12) sind geplant.
 - **Automatisierung (6):** teilweise (079.01): Betriebsregeln für Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse und Ausfall im Team melden sich als Hinweis mit Tageslimit und Verlauf. Für trockene Beete, reife Ernte, den Brunnen und fehlende Schichten schlagen sie Gießen, Ernten, die Wasserlieferung oder eine Vertretung vor oder führen sie selbst aus, bis zu einem Kostenlimit je Tag. Zuständigkeit für Angestellte, Mengenlimit, Priorität und Abbruch fehlen noch.
 - **Preise (7.1):** teilweise spielbar (066.01 bis 066.04). Die Aufschlüsselung für jeden Verkaufsweg ist geplant (066.05).
@@ -75,6 +75,15 @@ Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage
 - **Spielmodi (21):** teilweise spielbar (007.01, 007.04), fachübergreifende Profile geplant (007.03).
 - **Prüfung und Balancing (23, 24):** Die Logikprüfung im Kernlauf spielt KI aus, Modellausfall, Lieferengpass in der Dürre und einen Großhof mit drei Angestellten (115.02). Persönliche Spieltests fehlen und werden getrennt von automatischen Proben geführt.
 - **Wartbarkeit (25):** in aktiver Entwicklung. Die Ruhezeit im Dorf folgt dem Bildanteil, ungeordnete Mengen werden sortiert gespeichert. Der Rest von BP-024.06 ist offen.
+
+## Mehr Vielfalt im Anbau
+
+Berat wünscht mehr Pflanzen, Gemüse, Obst und Inhalte, die in allen Mechaniken Platz finden. Paket 1 ist in main (BP-035.02): zwölf neue Beetkulturen aus `native/TalCore/Flora/Kulturen.json` und vier Gläser.
+
+- Jede weitere Kultur braucht eine Zeile in `Flora/Mechanik.psv`, Saat und `bulk.<key>` am Ende von `native/TalCore/Regalplan.psv`, eine Glasmenge gleich der Erntemenge eines Beets und eine Saat bis 16 Euro (dichte Pflanzung mit Startgeld). Proben mit festen Zahlen nennen die Anzahl der Erzeugnisse (ChronicleTests, ShowTests).
+- Im Beet leiht sich eine Katalogkultur die Wuchsform einer Kultur aus `PlantAtlas.Shapes` und zeigt in `Tal/PlantForms.cs:CatalogueForm` ihre eigene Höhe und ihr Ernteorgan. Die Kunstprobe verlangt für jede Kultur eine eigene Form.
+- Ältere Spielstände übernehmen neue Kulturen beim Laden (`Valley.AdoptCatalog`).
+- Paket 2: weitere Apfelsorten (`Inhalte/sort.json`, mit Quellen), Obstbäume außer Apfel (der Obstgarten kennt nur den Apfel), Blumen als Beetkultur (braucht eine eigene Form neben `PlantAtlas.Shapes`), weitere Topfpflanzen (`Gartencenter.json`), Stufen der Chronik für Vielfalt, Züchtungslinien für neue Kulturen mit dem Genetics-Bereich.
 
 ## Weitere offene Prüfungen
 
