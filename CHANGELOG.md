@@ -20,6 +20,7 @@
 - Angestellte im Dienst lassen sich jetzt wie andere Figuren anklicken. Ihre Karte zeigt Auftrag, Schichtende, Motivation und Zufriedenheit und führt zu **Folgen**, **Nahansicht**, **Personal** und **Aufgaben**. Dort stoppst du ihre Aufträge oder gibst passende eigene Aufträge mit **Meine Aufträge übergeben** ab. [Handgriffe am Objekt](docs/Weitental2/SPIELTIPPS.md#handgriffe-am-objekt)
 - Geplante Arbeiten tragen am Objekt eine nummerierte Marke in der Reihenfolge des Arbeitsplans, Aufträge von Angestellten zusätzlich ihren Anfangsbuchstaben. Ein Klick auf die Marke öffnet den Arbeitsplan oder die Aufgaben der Person.
 - Die Handgriffe in den Details von Beet, Apfelbaum, Brunnen, Regenstation und Hofleuchte sind jetzt genau dann gesperrt, wenn sie es im Rechtsklickmenü sind. Beim Zeigen nennen sie denselben Grund oder Dauer, Weg und Wirkung.
+- Neu ist das **Haushaltsbuch** (**Frische & Wege → Haushalte → Haushaltsbuch**, in der Hofsuche auch unter „Etat“). Für jeden der vier Haushalte stehen dort die letzten sieben Tage: Lohn, Ausgaben bei dir und im Fachmarkt und der Etat am Abend. Daneben zeigt **Nachfrage im Dorf heute** je Ware, wie viel das Dorf kaufen würde, und warum ein Haushalt nichts nimmt: Vorrat voll, Bedarf gedeckt oder Etat zu klein. **Für … planen** übernimmt den Haushalt in die Tourplanung. Ältere Spielstände beginnen ihr Buch am nächsten Morgen. [Warum kauft ein Haushalt nichts?](docs/Weitental2/FRISCHE.md#warum-kauft-ein-haushalt-nichts)
 
 ## 1.0.0.0 · Vom Wetter bis zum Hofverkauf
 

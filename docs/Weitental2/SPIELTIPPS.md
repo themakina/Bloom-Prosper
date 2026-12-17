@@ -404,6 +404,8 @@ In einem neuen Spielstand ist der Dorfplatz gepflastert und bepflanzt. Ältere S
 
 Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurückhalten. [Am eigenen Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
 
+**Warum kauft ein Haushalt nichts?** · In Entwicklung auf main. **Frische & Wege → Haushalte → Haushaltsbuch** zeigt Lohn, Ausgaben und Etat jedes Haushalts der letzten sieben Tage und was das Dorf heute von jeder Ware kaufen würde. [Etat und Nachfrage der Haushalte lesen](FRISCHE.md#warum-kauft-ein-haushalt-nichts)
+
 **Nach Ärger wieder ins Gespräch kommen** · Brichst du eine zugesagte Lieferung ab, sinkt das Vertrauen dieses Haushalts. Unter **Esc → Bloom Intelligence → Gespräche** siehst du den Stand und kannst einmal am Tag **Um Aussprache bitten**. Der Haushalt nimmt an, verlangt zuerst eine verlässliche Lieferung oder vertagt auf morgen. Verlangt er einen Beweis, zählt deine nächste pünktliche Übergabe doppelt. Eine Aussprache kostet weder Geld noch Ware. *(Seit 1.0.0.0.)*
 
 ## Einen Ausbau bezahlen

@@ -40,6 +40,7 @@
 072 007|Client|native/Tal|FinanceWindow
 047|Client|native/Tal|FishingWindow Waterfront WaterLight
 064|Client|native/Tal|FreightWindow
+066 064|Client|native/Tal|BudgetBook
 024 042|Client|native/Tal|GardenPanelRoute MorningPanel RouteBookWindow
 136|Client|native/Tal|GuideSheet
 140 017|Client|native/Tal|Handles Sketch SketchPanel
@@ -110,7 +111,7 @@
 136 138|Kern|native/TalCore|Glossary Walkthrough Begriffe.psv Wegweiser.psv
 137|Kern|native/TalCore|Guidance Opportunities
 060 061|Kern|native/TalCore|Hauling
-066|Kern|native/TalCore|Households
+066|Kern|native/TalCore|Households HouseholdBook
 042|Kern|native/TalCore|Irrigation
 015 016|Kern|native/TalCore|LinearBuild
 063|Kern|native/TalCore|LotReview
@@ -262,8 +263,8 @@
 065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
 038 032|Client|native/Tal|SeedBankWindow
 071 069 122 072|Kern|native/TalCore|Enterprise Statements CashForecast
-071 069 122 025|Kerntest|native/TalTests|EnterpriseTests
+071 069 122 025 066|Kerntest|native/TalTests|EnterpriseTests
 071 069|Client|native/Tal|EnterpriseWindow ForecastPage
-071 069|Clienttest|native/Tal|EnterpriseChecks
+071 069 066|Clienttest|native/Tal|EnterpriseChecks
 105 130 131 133 142|Client|native/Tal|Faces
 105 141 142|Clienttest|native/Tal|FaceChecks

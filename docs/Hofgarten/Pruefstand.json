@@ -210,12 +210,20 @@
       "supplement": [
         "Ehrungen-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "bfa9454b5460f45266fab3fe9b635e76face02d6f8dc55881f061d1290c10801",
+      "results": "1aabd10c0224802b18dda29a5d29271a6678628607521279a9678db4834258bd",
+      "supplement": [
+        "Weltgriffe-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "bfa9454b5460f45266fab3fe9b635e76face02d6f8dc55881f061d1290c10801",
-  "results": "1aabd10c0224802b18dda29a5d29271a6678628607521279a9678db4834258bd",
+  "code": "c021bdc8891ae2ba471679939bd7fb019c367a7a3ebfb58dce076c775cac1337",
+  "results": "732b97c3b272468278524fac215f23ddc43306d927df995994ba97df6ede4b5e",
   "supplement": [
-    "Weltgriffe-Linux.txt"
+    "Haushaltsbuch-Linux.txt"
   ]
 }
