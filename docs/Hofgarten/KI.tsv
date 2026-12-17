@@ -254,7 +254,7 @@ BP-086.01	Nachbarbetriebe mit eigener Kulturwahl	world	Bloom World	Aktion mit Mo
 BP-090.01	Hofchronik mit Suche über alle Jahre	memory	Bloom Memory	Kein Modellauftrag	–
 BP-090.02	Jahresseiten und Hofrekorde	memory	Bloom Memory	Kein Modellauftrag	–
 BP-090.03	Chronik für ältere Spielstände	memory	Bloom Memory	Kein Modellauftrag	–
-BP-090.04	Generationen, besondere Tiere und eigene Sorten	memory	Bloom Memory	Geplant	–
+BP-090.04	Generationen, besondere Tiere und eigene Sorten	memory	Bloom Memory	Kein Modellauftrag	–
 BP-091.01	Hofrat mit einstellbaren Kategorien	risk	Bloom Risk	Teilauskunft	risk.inspect
 BP-091.02	Pflanzenrat und Pflegeweg	botany	Bloom Botany	Teilauskunft	botany.inspect
 BP-091.04	Pflanzensprechstunde mit Behandlungsreihenfolge	botany	Bloom Botany	Aktion mit Modellwahl	botany.triage
@@ -355,7 +355,7 @@ BP-038.06	Kreuzen am Blühtag	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.07	Linien, Stammbaum und Zuchthistorie	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.08	Sortenstabilität, Sortenname und Seltenheit	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.09	Wirtschaftliche Bewertung eigener Sorten	genetics	Bloom Genetics	Geplant	–
-BP-038.10	Wertungen und Freischaltungen der Züchtung	genetics	Bloom Genetics	Geplant	–
+BP-038.10	Wertungen und Freischaltungen der Züchtung	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.11	Weitere Kulturen und Lizenzen	genetics	Bloom Genetics	Geplant	–
 BP-038.12	Widerstandskraft bei Trockenheit und Dauerregen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.13	Sortenversuch im Beetvergleich	genetics	Bloom Genetics	Kein Modellauftrag	–
