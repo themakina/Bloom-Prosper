@@ -465,6 +465,7 @@ internal sealed class WindField
     // of its speed), B gust share / 4 and 0 inside a wall, A eddies.
     // pickup: R dust source, G ground height, B litter, A blossom.
     public const string Cargo="""
+        global uniform vec4 bp_focus;
         uniform sampler2D drift : filter_linear,repeat_disable,hint_default_transparent;
         uniform sampler2D pickup : filter_linear,repeat_disable,hint_default_transparent;
         bool walled(vec2 p){

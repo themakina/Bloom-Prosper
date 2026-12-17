@@ -170,7 +170,7 @@ internal sealed class LivingAir
     internal void Conditions(float dryness,float strongest,bool leaves){dust=dryness;gust=strongest;loose=leaves;}
 
     // The fields of the wind map (dust, height, litter, blossom) and the spot
-    // the view looks at. Seats move only once the view has gone two metres.
+    // the view looks at (bp_focus). Seats move only once it has gone two metres.
     internal void Ground(ReadOnlySpan<byte> pickup,int revision,Vector2 centre)
     {
         if(revision!=groundRevision){pickup.CopyTo(ground);groundRevision=revision;}
@@ -256,13 +256,14 @@ internal sealed class LivingAir
             float t=bp_wind.w*(.74+.57*dice.y)+a;
             vec3 p=VERTEX;
             float size=.75+.49*dice.z;
-            vec2 centre=(eye-MAIN_CAM_INV_VIEW_MATRIX[2].xyz*7.).xz;
+            vec2 centre=bp_focus.xz;
             uint id=uint(INSTANCE_ID);
             if(type_id==0){
                 // A life lasts while the open air covers twelve metres and
-                // starts at a new spot near the view. Only a flowering meadow
-                // gives pollen. It follows the air of each place: round the
-                // houses, through the gaps, into the pocket behind a wall.
+                // starts at a new spot around the place the view looks at.
+                // Only a flowering meadow gives pollen. It follows the air of
+                // each place: round the houses, through the gaps, into the
+                // pocket behind a wall. Far off a grain keeps a few pixels.
                 float run=bp_drift.z/12.+dice.x;
                 float life=fract(run);
                 vec2 spawn=tile_spot(centre,roll2(id,uint(run)),36.);
@@ -273,7 +274,7 @@ internal sealed class LivingAir
                 start.xz+=vec2(sin(1.7*t),cos(1.3*t))*(.05+.3*air.w);
                 vec2 off=abs(spawn-centre);
                 size*=step(chance,ground_of(spawn).a*1.15)*smoothstep(0.,.08,life)*(1.-smoothstep(.82,1.,life))
-                    *(1.-smoothstep(11.,16.,max(off.x,off.y)));
+                    *(1.-smoothstep(11.,16.,max(off.x,off.y)))*max(1.,distance(start,eye)/6.);
                 p=INV_VIEW_MATRIX[0].xyz*p.x+INV_VIEW_MATRIX[1].xyz*p.y;
             }else if(type_id==1){
                 // A leaf leaves the crown and falls for about four seconds
@@ -302,12 +303,13 @@ internal sealed class LivingAir
                 float lift=clamp((strength-4.5)/4.5,0.,1.);
                 vec2 crest=gust_clock(spawn);
                 float lifted=step(7.5,ground_of(spawn).b*255.)*step(4.5,strength)*step(crest.x,round_*crest.y);
+                // Seated around the spot the view looks at (Seat).
+                vec2 off=abs(spawn-bp_focus.xz);
                 float moving=clamp(crest.x/1.6,0.,1.);
                 vec2 at=carried(spawn,(1.+4.*lift)*smoothstep(0.,1.,moving));
                 float spin=(7.+9.*lift)*moving;
                 p.yz=mat2(vec2(cos(spin),sin(spin)),vec2(-sin(spin),cos(spin)))*p.yz;
                 start=vec3(at.x,ground_at(at)+.03+(.08+.3*lift)*sin(3.1415927*moving),at.y);
-                vec2 off=abs(spawn-centre);
                 size*=INSTANCE_CUSTOM.w*lifted*smoothstep(0.,.15,crest.x)*(1.-smoothstep(.5*crest.y,.9*crest.y,crest.x))
                     *(1.-smoothstep(.9,1.,round_))*(1.-smoothstep(9.,13.,max(off.x,off.y)));
             }else{
@@ -322,7 +324,7 @@ internal sealed class LivingAir
                 p.xz=mat2(vec2(sin(theta),cos(theta)),vec2(cos(theta),-sin(theta)))*p.xz;
                 if(type_id==3&&dice.y<.35)COLOR.rgb=COLOR.bgr;
             }
-            size*=1.-smoothstep(14.,28.,distance(start,eye));
+            if(type_id!=0&&type_id!=4)size*=1.-smoothstep(14.,28.,distance(start,eye));
             size*=smoothstep(.38,1.27,distance(start,eye));
             VERTEX=transpose(mat3(MODEL_MATRIX))*(start+p*size-MODEL_MATRIX[3].xyz);
         }
@@ -346,9 +348,8 @@ internal sealed class LivingAir
         uniform int type_id;
         varying float opacity;
         varying vec2 disc;
+        varying float grain;
         void vertex(){
-            vec3 eye=MAIN_CAM_INV_VIEW_MATRIX[3].xyz;
-            vec2 centre=(eye-MAIN_CAM_INV_VIEW_MATRIX[2].xyz*7.).xz;
             vec3 dice=INSTANCE_CUSTOM.xyz;
             uint id=uint(INSTANCE_ID);
             float run=bp_drift.w*.247/6.2831853+dice.x;
@@ -359,21 +360,23 @@ internal sealed class LivingAir
             float source=ground_of(spawn).r;
             float age=clamp(crest.x/3.5,0.,1.);
             vec2 at=carried(spawn,min(16.,.8*strength*crest.x));
-            vec2 off=abs(spawn-centre);
+            vec2 off=abs(spawn-bp_focus.xz);
             opacity=INSTANCE_CUSTOM.w*step(.01,source)*step(5.5,strength)*step(crest.x,round_*crest.y)
                 *(.14+.22*source)*smoothstep(0.,.06,age)*(1.-smoothstep(.4,1.,age))
                 *(1.-smoothstep(.9,1.,round_))*(1.-smoothstep(10.,15.,max(off.x,off.y)));
             vec3 start=vec3(at.x,ground_at(at)+.12+(.5+1.3*source)*sqrt(age),at.y);
             float size=(.35+1.6*age)*(.8+.4*dice.y)*step(.001,opacity);
-            size*=1.-smoothstep(18.,34.,distance(start,eye));
             disc=UV;
+            grain=dice.z*6.2831853;
             vec3 corner=INV_VIEW_MATRIX[0].xyz*VERTEX.x+INV_VIEW_MATRIX[1].xyz*VERTEX.y;
             VERTEX=transpose(mat3(MODEL_MATRIX))*(start+corner*size-MODEL_MATRIX[3].xyz);
         }
         void fragment(){
             vec3 c=COLOR.rgb;
             ALBEDO=(OUTPUT_IS_SRGB?c:pow(c,vec3(2.2)))*(.32+.68*bp_light.w);
-            ALPHA=opacity*(1.-smoothstep(.1,1.,dot(disc,disc)));
+            // A lumpy rather than a round cloud.
+            float lump=.72+.28*sin(disc.x*4.1+grain)*sin(disc.y*3.7+1.7*grain);
+            ALPHA=opacity*lump*(1.-smoothstep(.1,1.,dot(disc,disc)));
         }
         """;
 }
