@@ -298,7 +298,7 @@ Gegen Blütenfrost hilft kein Vlies. Ein zweiter Apfelbaum in der Nähe bestäub
 
 ## Was tun bei Hitze im Sommer?
 
-**In Entwicklung auf main.** An klaren Sommertagen wird es am Hof bis etwa 30 °C warm. Ein Tag ohne Regen und Schnee gilt ab 27 °C am Hof als **heißer Tag**. Ab drei heißen Tagen in Folge herrscht eine **Hitzewelle**, ab fünf Tagen oder 30 °C eine **starke Hitzewelle**. Ein Tag mit Niederschlag oder unter der Grenze beendet die Folge. Das Tagesbuch nennt den Beginn einer Hitzewelle.
+**In Entwicklung auf main.** An klaren Sommertagen wird es am Hof bis etwa 30 °C warm. Ein Tag ohne Regen und Schnee gilt ab 27 °C am Hof als **heißer Tag**. Ab drei heißen Tagen in Folge herrscht eine **Hitzewelle**, ab fünf Tagen oder 30 °C eine **starke Hitzewelle**. Ein Tag mit Niederschlag oder unter der Grenze beendet die Folge. Das Tagesbuch nennt den Beginn einer Hitzewelle. Am Morgen, an dem eine Hitzewelle beginnt oder stark wird, meldet die **Hofpost** sie mit der Zahl der Freilandbeete, die unter ihrem Wasserbedarf liegen. Steht keine andere Wetterlage an, nennt auch der **Talbote** die Hitzewelle zuerst. Ein Klick auf die Meldung führt zur Kette, die gerade vorn steht: bei einer Trockenperiode zur Trockenheit mit Wasserlieferung, sonst zur Kette Hitze.
 
 Öffne **Hofbuch → Wirkungskette** und wähle oben **Hitze**. Sechs Felder zeigen, was die Hitze heute bewirkt. Jedes nennt den heutigen Wert, die Ursache und einen Rat und führt an die passende Stelle im Spiel.
 
@@ -322,7 +322,7 @@ So kommst du gut durch die Hitze:
 
 **In Entwicklung auf main.** Regnet es direkt nach einem heißen Tag ab 27 °C am Hof, entlädt sich die Wärme in einem **Gewitterguss**. Weil die Wettervorhersage für morgen feststeht, kündigt das Spiel den Guss schon am Vortag an: Die Kette zeigt dann **Gewitter angesagt**, und am Morgen meldet die **Hofpost**, wie viele Beete morgen Wasser stauen. Steht sonst keine Wetterlage an, nennt auch der **Talbote** den Guss zuerst. Am Tag des Gusses nennt das Tagesbuch die Hitze davor und die Beete, die im Wasser stehen.
 
-Hat die Hitze davor 28 °C erreicht, fällt mit dem Guss **Hagel**. Auch ihn kündigt die Kette am Vortag an: Sie zeigt dann **Hagel angesagt**, und die Hofpost warnt am Morgen mit der Zahl der bepflanzten Freilandbeete ohne Dach. Hagel trifft jedes bepflanzte Freilandbeet, unter Glas schützt das Dach. Das Tagesbuch nennt die getroffenen Beete.
+Hat die Hitze davor 28 °C erreicht, fällt mit dem Guss **Hagel**. Auch ihn kündigt die Kette am Vortag an: Sie zeigt dann **Hagel angesagt**, und die Hofpost warnt am Morgen mit der Zahl der bepflanzten Freilandbeete ohne Dach oder Netz. Hagel trifft jedes bepflanzte Freilandbeet ohne **Hagelnetz**, unter Glas schützt das Dach. Das Tagesbuch nennt die getroffenen Beete und die Beete, die unter Netz oder Glas heil blieben.
 
 Öffne **Hofbuch → Wirkungskette** und wähle oben **Starkregen**. Acht Felder zeigen, was Guss und Hagel bewirken:
 
@@ -332,7 +332,7 @@ Hat die Hitze davor 28 °C erreicht, fällt mit dem Guss **Hagel**. Auch ihn kü
 4. **Wasser in den Beeten** · Beete, in denen jetzt das Wasser steht. Das hängt von Boden, Verdichtung, Lage, Kultur und Drainage des Beets ab. Liegt ein Beet ohne Drainage in einer Senke, nennt das Feld es.
 5. **Drainage als Schutz** · Gefährdete Beete ohne Drainage. Unten im Fenster kannst du die Drainage prüfen und legen.
 6. **Fäulnisnächte** · Beete, deren Kultur eine Nacht im Wasser stand.
-7. **Hagelschlag** · Ob heute Hagel fällt oder für morgen angesagt ist und wie viele bepflanzte Freilandbeete ohne Dach stehen.
+7. **Hagelschlag** · Ob heute Hagel fällt oder für morgen angesagt ist und wie viele bepflanzte Freilandbeete ohne Dach oder Netz stehen. Unten im Fenster kannst du Hagelnetze prüfen und spannen.
 8. **Hagelschaden an der Ernte** · Beete mit Hagelschaden und wie viele Stück er kostet.
 
 Die Kette rechnet keinen eigenen Schaden. Nässe, Staunässe und Fäulnis kommen aus der Kette Dauerregen, und ein Guss zählt dort einmal wie jeder Regentag. Nach heißen Tagen ist der Boden meist trocken, dann reicht ein einzelner Guss nicht für Staunässe. Gefährlich wird er, wenn schon nasse Tage herrschen.
@@ -345,6 +345,7 @@ So kommst du gut durch Guss und Hagel:
 - **Drainage für schwere Böden und Senken.** Beete auf Ton, verdichtete Beete, Beete in einer Senke und verderbliche Kulturen stauen das Wasser zuerst. Eine ausgehobene Mulde sammelt das Wasser der Umgebung: Ein Beet darin staut es eine Stufe früher als auf ebenem Boden, mit Drainage eine Stufe später. Mehr dazu unter [Was tun, wenn es tagelang regnet?](#was-tun-wenn-es-tagelang-regnet)
 - **Nasse Beete nicht betreten.** Tritte verdichten den nassen Boden.
 - **Vor dem Hagel ernten.** Steht **Hagel angesagt**, ernte reife Freilandbeete noch am selben Tag. Was unter Glas wächst, trifft der Hagel nicht.
+- **Hagelnetz spannen.** Wähle in der Kette Starkregen das Feld **Hagelschlag** und unten im Fenster die Zahl der Beete. Das Spiel schlägt die bepflanzten Freilandbeete ohne Netz vor, verderbliche Kulturen zuerst. Vor der Buchung siehst du je Beet, was ein Hagel ohne Netz kostet, dazu Preis und Restkasse. Ein Netz kostet einmal 6 € je Beet, wird unter „Hagelnetz“ gebucht und bleibt, solange das Beet besteht. Ein Beet unter Netz trägt keinen Hagelschaden. Gegen Nässe hilft das Netz nicht, dafür bleibt die Drainage.
 
 ## Obstwiese und Einkochküche
 
@@ -674,7 +675,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 Öffne **Esc → Bloom Intelligence → Tagesplanung**. Wähle eine Pflegerunde oder ein Ziel für das Dorf. Die Bewohner kehren nachts heim. Eine laufende Abholung hat Vorrang. Mit **Bloom Dynamics → Täglich automatisch** wählt die Simulation bei Mitternacht ein neues Tagesziel.
 
-**Wo hakt es heute?** · Öffne **Hofbuch → Übersicht**. Neun Zeilen zeigen Zahlungsfähigkeit, Wasser, kritische Pflanzen, Personal, offene Aufträge, Lieferungen, Lager, erntereife Beete und das Wetterrisiko. Jede Zeile hat eine Stufe von **ruhig** bis **dringend** und nennt die Ursache in einem Satz. **Zeigen** führt zur Hofkasse, zur Wirkungskette, zum Personal, zu den Lieferungen, zu Handel und Vorräten, zur Ernte oder zum Gießplan. *(In Entwicklung auf main.)*
+**Wo hakt es heute?** · Öffne **Hofbuch → Übersicht**. Neun Zeilen zeigen Zahlungsfähigkeit, Wasser, kritische Pflanzen, Personal, offene Aufträge, Lieferungen, Lager, erwartete Ernten und das Wetterrisiko. Jede Zeile hat eine Stufe von **ruhig** bis **dringend** und nennt die Ursache in einem Satz. **Zeigen** führt zur Hofkasse, zur Wirkungskette, zum Personal, zu den Lieferungen, zu Handel und Vorräten, zur Ernte oder zum Gießplan. Offene Aufträge stehen getrennt nach **in Arbeit**, **warten** und **blockiert**, der erste liegende Auftrag mit seinem Grund. Personal nennt, wie viele im Dienst beschäftigt sind. Reift noch nichts, nennt **Erwartete Ernten**, in wie vielen Nächten frühestens das erste Beet reif ist und welche Kultur es ist. Jede trockene Nacht schiebt das hinaus. Betrifft eine Zeile ein bestimmtes Beet, einen Baum oder den Stall, bringt dich **Zum Beet**, **Zum Baum** oder **Zum Stall** in der Hofansicht dorthin. Fehlt jemand oder ist jemand im Dienst ohne Arbeit, öffnet **Zur Person** diese Person im Fenster Personal. *(In Entwicklung auf main.)*
 
 **Warum bringt ein Beet weniger?** · Öffne **Hofbuch → Übersicht → Ursachen**. Links stehen deine bepflanzten Beete, die größten Verluste zuerst, mit Güte und erwarteter Ernte. Tippe ein Beet an: Rechts steht jeder Einfluss mit seiner Wirkung, etwa **Pflegerückstand −1 Güte** oder **Trockenstress −1 Stück**, und was du dagegen tun kannst. Zusammen ergeben die Zeilen genau die Güte und die Ernte, mit denen das Spiel rechnet. **Pflanzenverlauf** öffnet den Verlauf dieses Beets. *(In Entwicklung auf main.)*
 
