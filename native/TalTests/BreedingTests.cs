@@ -461,6 +461,35 @@ static class BreedingTests
         Check(order.All(c=>v.InspectPlant(Bed(v,c)).Causes.HasFlag(Injury.Mildew)==v.History(Bed(v,c))!.Infection>=Valley.Outbreak),"Pilzbefall folgt der Schwelle");
         Console.WriteLine($"OK ZÜCHTUNG Befall · empfindliche Linie, Handelssaat, robuste und sehr robuste Linie · Schwelle nach Pilznacht und Fraßnacht {rows[0]} bei Leicht, {rows[1]} bei Mittel, {rows[2]} bei Stark · vier warme nasse Nächte bei Mittel im Feld: erste Befallsnacht {field}, Befall {pressure} · Speichern und Laden");
     }
+    static void Gale(){
+        // Hardy lines stand firmer in the wind. The air at the bed and the steady wind stay the same, only the gusts that lay or break the shoots move.
+        var v=Valley.Create(61);v.F.Money=900;
+        var tender=Inject(v,"pea",Genes(2,2,2,0),1);
+        var firm=Inject(v,"pea",Genes(2,2,2,3),1);
+        var tough=Inject(v,"pea",Genes(2,2,2,4),1);
+        Cell c0=new(0,0),c1=new(3,0),c2=new(6,0),c3=new(9,0);
+        Cell[] order=[c1,c0,c2,c3];
+        Sow(v,c0,"pea");Sow(v,c1,"pea",tender.Id);Sow(v,c2,"pea",firm.Id);Sow(v,c3,"pea",tough.Id);
+        for(int night=0;order.Any(c=>!Bed(v,c).Ready);night++){Check(night<12,"Reife bleibt aus");Night(v);}
+        v=Reload(v);
+        // Same soil water and no stress on every bed, so only the line differs.
+        foreach(var c in order){Bed(v,c).Soil.Moisture=60;v.History(Bed(v,c))!.Stress=0;}
+        WindLoad Load(Cell c)=>v.WindLoadOn(Bed(v,c),new Wind(1,0,7,12));
+        var trade=Load(c0);
+        string share=string.Join("/",order.Select(c=>(int)Math.Round(100*Load(c).Firmness/trade.Firmness)));
+        string Speeds(Func<WindLoad,float> limit)=>string.Join("/",order.Select(c=>limit(Load(c)).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)));
+        float[] lay=order.Select(c=>Load(c).Lodge).ToArray(),snap=order.Select(c=>Load(c).Break).ToArray();
+        Check(share=="96/100/104/108"&&lay[0]<lay[1]&&lay[1]<lay[2]&&lay[2]<lay[3]&&snap[0]<snap[1]&&snap[1]<snap[2]&&snap[2]<snap[3]&&
+              order.All(c=>Load(c).Plant.Strain==trade.Plant.Strain),$"Standfestigkeit je Linie · {share} · Kippen ab {Speeds(l=>l.Lodge)} · Brechen ab {Speeds(l=>l.Break)}");
+        // The same gust at the same place: trade seed is laid over, the toughest line still stands.
+        var toughest=Load(c3);
+        var gust=trade.Air with{Gust=(trade.Lodge+toughest.Lodge)/2};
+        Check((trade with{Air=gust}).Level==WindStrain.Lodging&&(toughest with{Air=gust}).Level<WindStrain.Lodging,
+            "Gleiche Böe: Handelssaat kippt, sehr robuste Linie steht");
+        v=Reload(v);
+        Check(order.All(c=>Math.Abs(v.LineFirmness(Bed(v,c))-Genome.Firmness(v.StrainOf(Bed(v,c)).Score(Trait.Hardiness)))<1e-6),"Nach dem Laden gleich");
+        Console.WriteLine($"OK ZÜCHTUNG Wind · empfindliche Linie, Handelssaat, robuste und sehr robuste Linie · Standfestigkeit {share} % · reife Erbsen kippen ab Böen von {Speeds(l=>l.Lodge)} m/s und brechen ab {Speeds(l=>l.Break)} m/s · gleiche Böe: Handelssaat kippt, sehr robuste Linie steht · Dauerwind gleich · Speichern und Laden");
+    }
     static void Drought(){
         // Hardiness shifts the stress nights a dry spell charges to a stand. The count of the chain stays the same for every line.
         var v=Valley.Create(61);v.F.Money=900;
@@ -722,6 +751,7 @@ static class BreedingTests
         Drought();
         Rot();
         Blight();
+        Gale();
         Varieties();
         Book();
         Generations();

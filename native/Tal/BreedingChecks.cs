@@ -238,6 +238,16 @@ public partial class Main
         Hit("Natur Pflanzenverlauf");yield return 0;
         string both=Ui.PlantFigures;
         Must(both.Contains("Trockenstress 4 Tage")&&both.Contains("Fäulnis 2 Nächte")&&Ui.PlantFiguresFit,"Pflanzenverlauf mit beiden Zählungen ungekürzt · "+both);
+        // The wind layer of the same window: the windload of the line bed carries the firmness of its line.
+        Ui.OpenNature(V.By(Bed(1).Id)!);yield return 0;
+        Hit("Klima Wind");yield return 0;
+        var lineWind=Ui.CropDay.GetValueOrDefault();
+        Ui.OpenNature(V.By(Bed(0).Id)!);yield return 0;
+        var tradeWind=Ui.CropDay.GetValueOrDefault();
+        Must(Ui.CropDay!=null&&lineWind==V.WindLoadOn(Bed(1))&&tradeWind==V.WindLoadOn(Bed(0))&&
+             Math.Abs(V.LineFirmness(Bed(1))-1.08f)<1e-6&&V.LineFirmness(Bed(0))==1,"Windlast der Linie im Standortfenster");
+        regions+=Ui.AuditPremium();
+        Hit("Klima Sonne");yield return 0;
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
         Must(V.DryRule==1&&V.History(Bed(1))!.Thirst==4&&V.DryToll(Bed(1))==(0,0)&&V.DryToll(Bed(0))==(0,-1)&&
              V.History(Bed(1))!.Rot==2&&V.WetToll(Bed(1))==(0,0)&&V.WetToll(Bed(0))==(0,-1),"Stresstage, Fäulnisnächte und Folgen nach dem Laden");
@@ -248,7 +258,7 @@ public partial class Main
         var poor=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==0);var good=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==toughId);
         Must(poor.N==pieces&&good.N==pieces&&poor.Q==fair-1&&good.Q==sturdy,"Ernte beider Beete");
         GD.Print("OK TROCKENSORTE 3D · zwei Beete mit je vier Stresstagen und zwei Fäulnisnächten, Handelssaat verliert eine Güteklasse, die sehr robuste Linie hält sie, ",
-            "Zählung der Linie in Saatgutbank, Pflanzenverlauf und beiden Wirkungsketten, Wirkung aller Merkmalsstufen ungekürzt, Speichern und Laden, Ernte in Güte ",Valley.Content.Quality[poor.Q]," neben Güte ",Valley.Content.Quality[good.Q]," · ",regions," Bedienflächen ohne Überlagerung");
+            "Zählung der Linie in Saatgutbank, Pflanzenverlauf und beiden Wirkungsketten, Windlast der Linie im Standortfenster, Wirkung aller Merkmalsstufen ungekürzt, Speichern und Laden, Ernte in Güte ",Valley.Content.Quality[poor.Q]," neben Güte ",Valley.Content.Quality[good.Q]," · ",regions," Bedienflächen ohne Überlagerung");
         regions=0;
 
         phase="Sortenversuch";

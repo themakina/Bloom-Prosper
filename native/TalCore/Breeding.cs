@@ -66,6 +66,8 @@ public static class Genome
     public static int Spare(int hardiness)=>Math.Max(0,hardiness-2);
     // Stress nights of a weather chain a line shrugs off before they count. Tender lines suffer one night early.
     public static int Tolerance(int hardiness)=>hardiness==0?-1:Spare(hardiness);
+    // Hardy lines stand firmer in the wind: 4 % per night of tolerance on the gusts that lay or break the shoots.
+    public static float Firmness(int hardiness)=>1+.04f*Tolerance(hardiness);
 
     static ulong Mix(ulong x){
         unchecked{
@@ -651,6 +653,8 @@ public sealed partial class Valley
         int nights=Math.Max(1,(Outbreak+gain-1)/gain+tolerance),spread=(Outbreak+nights-1)/nights;
         return tolerance>0?Math.Min(gain,spread):Math.Max(gain,spread);
     }
+    // Firmness of a stand in the wind as its line brings it along. Trade seed and lines of average hardiness stay at 1.
+    public float LineFirmness(Tile t)=>Bred(t) is {} line?Genome.Firmness(line.Score(Trait.Hardiness)):1;
     // True once the farm owns a line that counts stress nights differently from trade seed. The chains then say so.
     public bool LinesDiffer=>SeedLines().Any(l=>Genome.Tolerance(l.Score(Trait.Hardiness))!=0);
     // The same nights in words where the line counts them differently. Empty for trade seed and lines of average hardiness.
