@@ -4,7 +4,7 @@
 
 **124 Themen** mit 114 aktiven Umsetzungsthemen. Alle 2226 verfügbaren G/E-Originale haben eine Zuordnung. Von 342 früheren Verknüpfungen bleiben 328 unverändert, vierzehn haben einen begründeten Themenwechsel. 1.884 weitere Texte sind erstmals einem BP-Thema zugeordnet. Zuordnung ist keine fachliche Abnahme.
 
-**292 Teilfunktionen unter 71 Themen** · [13 Prüfdimensionen](docs/Hofgarten/Teilfunktionen.tsv) · [Komponenten und Tests](docs/Hofgarten/Module.tsv) · [Codebasis](https://github.com/themakina/Bloom-Prosper/commit/8a41eb5683feb076a47ac6fd29f43b19d71f58e09e8f4389dcb52e7d0e2a066e). Für die übrigen Themen ist die Untergliederung offen. Die Bewertung bezieht sich auf den jeweiligen Teilumfang. Plan und Nachweis getrennt lesen.
+**292 Teilfunktionen unter 71 Themen** · [13 Prüfdimensionen](docs/Hofgarten/Teilfunktionen.tsv) · [Komponenten und Tests](docs/Hofgarten/Module.tsv) · [Codebasis](https://github.com/themakina/Bloom-Prosper/commit/d13d1bb24a481a4a7adf039460090e7dda3c0449b763e3f9def701d61d3e3811). Für die übrigen Themen ist die Untergliederung offen. Die Bewertung bezieht sich auf den jeweiligen Teilumfang. Plan und Nachweis getrennt lesen.
 
 **Technik und Grafik** · [71 verbindliche Prüfabschnitte](docs/Hofgarten/Qualitaet.psv) sind den bestehenden BP-Themen zugeordnet. Sie erhöhen weder Themenzahl noch Fortschritt. [Interne Prüfung](CODE_QUALITY.md) · [Grafik und Leistungsmessung](docs/Weitental2/GRAFIK.md)
 
@@ -227,7 +227,7 @@ Proben gelten ausschließlich für die konkret verlinkte Zeile. Automatisierte E
 
 | Teilfunktion | Umfang und Zugang | Stand und Teilproben | Nächste Prüfung |
 | --- | --- | --- | --- |
-| BP-010.01 · Nachbarfläche erwerben | 576 auf 1152 m² mit gemeinsamem Hof<br>Hof erweitern → angrenzendes Grundstück kaufen | Spielbar integriert<br>[lotplay](docs/Weitental2/Tests31/Spielablauf-Windows.txt#L6) | Ein Cent unter Angebot darf keine Fläche übertragen |
+| BP-010.01 · Nachbarfläche erwerben | 576 auf 1152 m² mit gemeinsamem Hof. Die erste Zukauffläche kostet ihren Grundpreis aus dem Seed, jede weitere je bereits zugekaufter Fläche 50 % des Grundpreises mehr (Balance 17.12.). Karte, Planer und Kauf nennen denselben Preis, der Planer auch den Grund.<br>Hof erweitern → angrenzendes Grundstück kaufen | Spielbar integriert<br>[lotplay](docs/Weitental2/Tests31/Spielablauf-Windows.txt#L6) · [landpreis31](docs/Weitental2/Tests31/Landpreis-Linux.txt#L228) · [landpreisspiel31](docs/Weitental2/Tests31/Landpreis-Linux.txt#L303) | Ein Cent unter Angebot darf keine Fläche übertragen. Staffelung nach der Landung mit --balance gegen echte Spielverläufe mit genutzten Zukaufflächen prüfen. |
 | BP-010.02 · Eigentumsgrenzen und Ausbauten erhalten | Vier Startkarten mit sieben Erweiterungen<br>Nach Kauf erneut laden | Technisch implementiert<br>[land](docs/Weitental2/Tests31/Build-und-Spieltests.txt#L123) | Fremdfläche im Client nach Laden erneut ablehnen |
 
 ### BP-011 · Prozedurale Umgebung
