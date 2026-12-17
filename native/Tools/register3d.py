@@ -76,6 +76,7 @@ EVIDENCE.update(Windkern='Ortswind und Windlast im Linux-Kern')
 LOG.update(Windkern='Luftfracht-Linux',Windkarte='Luftfracht-Linux')
 LOG.update(Windkern='Bodenfeuchte-Linux',Windkarte='Bodenfeuchte-Linux')
 LOG.update(Windkern='Wiesenfeuchte-Linux',Windkarte='Wiesenfeuchte-Linux')
+LOG.update(Windkern='Grasfeuchte-Linux',Windkarte='Grasfeuchte-Linux')
 # Cost accounting: the complete core run and the complete client run share their own Linux log.
 LOG.update(Betriebkern='Siegelzuschlag-Linux',Betriebspiel='Siegelzuschlag-Linux')
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')

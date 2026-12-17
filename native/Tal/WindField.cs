@@ -345,8 +345,10 @@ internal sealed class WindField
     public static void BindGround(ShaderMaterial material)
     {
         material.SetShaderParameter("tracks",Imprints());
-        material.SetShaderParameter("ground_water",Water());
+        BindWater(material);
     }
+    // The meadow reads the same moisture per field as the ground below it.
+    public static void BindWater(ShaderMaterial material)=>material.SetShaderParameter("ground_water",Water());
 
     // Moisture of the ground per field for the ground shader, as the core
     // keeps it. A new day, a rain or a new building refreshes it over a dozen

@@ -6,6 +6,7 @@ public partial class WorldView
 {
     int waterDetail;
     internal int DrawnGrass=>land.DrawnGrass;
+    internal bool MeadowReadsGround=>land.MeadowReadsGround;
     internal bool DepthPass=>lens.DepthPass;
     internal float Haze=>lens.Density;
     // Share of the golden grade that the last frame handed to the lens.
