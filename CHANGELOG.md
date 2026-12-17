@@ -6,7 +6,9 @@
 
 ## Nächste Version · In Entwicklung
 
-**In Entwicklung auf main** · Noch keine Änderungen seit 1.0.0.0. Neue Teile werden hier eingetragen. Die Versionsnummer und der neue Prüfstand folgen mit dem nächsten geprüften Windows-Paket.
+**In Entwicklung auf main** · Diese Teile sind seit 1.0.0.0 dazugekommen und bisher nur unter Linux automatisch geprüft. Die Versionsnummer und der neue Prüfstand folgen mit dem nächsten geprüften Windows-Paket.
+
+- Angestellte mit dem Fach **Tierpflege** versorgen jetzt auch deine Hühnerställe. Sie füllen die Tränke, füttern, pflegen die Hühner und sammeln Eier. Im Stallfenster siehst du, wer gerade am Stall arbeitet. Das jüngste befruchtete Ei bleibt für deine Brut im Nest. Einzelne Stallaufgaben schaltest du unter **Personal → Team** ab. [So gibst du Stallarbeit ab](docs/Weitental2/SPIELTIPPS.md#stallarbeit-abgeben)
 
 ## 1.0.0.0 · Vom Wetter bis zum Hofverkauf
 

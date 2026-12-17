@@ -91,7 +91,7 @@ Mit **F5** speicherst du. Vor dem Neuladen des aktiven Hofs mit **F9** fragt das
 
 **Seit 1.0.0.0** kannst du aus Erbse und Buschbohne über mehrere Generationen [eine eigene Sorte züchten](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte).
 
-**Seit 1.0.0.0** kannst du mit **X** bis zu drei Angestellte einstellen, die im Dienst gießen, jäten und ernten. [Personal einstellen und einplanen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen)
+**Seit 1.0.0.0** kannst du mit **X** bis zu drei Angestellte einstellen, die im Dienst gießen, jäten und ernten. [Personal einstellen und einplanen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen). **In Entwicklung auf main** versorgen sie mit dem Fach Tierpflege auch den [Hühnerstall](docs/Weitental2/SPIELTIPPS.md#stallarbeit-abgeben).
 
 **Seit 1.0.0.0** zeigt **J → Betrieb**, was jedes Erzeugnis gekostet und eingebracht hat, dazu Ergebnis, Bilanz und Anlagen. [Was verdient der Hof?](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof)
 

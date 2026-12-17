@@ -6,10 +6,10 @@
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Obst und Küche](#obstwiese-und-einkochküche) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 ## Den Sommergarten erkunden
@@ -177,6 +177,8 @@ Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** auf der Seite **Spie
 
 Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stall drei Nächte lang während der Brut. Nach sieben weiteren versorgten Nächten ist das Küken ausgewachsen.
 
+**In Entwicklung auf main.** Angestellte mit dem Fach Tierpflege übernehmen Tränke, Futter, Pflege und Eier für dich. Wie das geht, steht unter [Stallarbeit](#stallarbeit-abgeben).
+
 ## Angeln und Fische züchten
 
 **Angeln am Dorfsee** · Öffne **K → Am Dorfsee angeln**. In einem älteren Spielstand kannst du zuerst **Dorfsee ergänzen …** wählen und den Ausbau bestätigen. Kaufe eine Angel, wähle Karpfen oder Schleie und stelle die Menge ein. Erst am Steg bezahlst du für Karte und Köder. Nach der Rückkehr hast du bis zum Ende des Folgetags Zeit für den Verkauf über **M** oder die Verarbeitung.
@@ -299,7 +301,16 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 
 **Zufrieden halten** · Die Zufriedenheit sinkt, wenn der Lohn unter der Erwartung liegt, die Schicht kaum Arbeit hat, es regnet oder du einen Urlaubswunsch ablehnst. **Lohn + 0,20 €**, eine **Prämie** von 5 € und genehmigter Urlaub heben sie. Wer drei Nächte lang sehr unzufrieden ist, kündigt. Eine Krankheit dauert bis zu drei Tage. Kündigst du selbst, kostet das in Teilzeit einen und in Vollzeit zwei Schichtlöhne Abfindung.
 
-**Was Angestellte noch nicht tun** · Sie säen nicht, versorgen keine Ställe und übernehmen weder Verkauf noch Lieferfahrten. Das Fach Tierpflege ist deshalb mit „ohne Einsatz“ gekennzeichnet. Für Verkaufswege buchst du weiter Mira.
+### Stallarbeit abgeben
+
+**In Entwicklung auf main.** Angestellte mit dem Fach Tierpflege versorgen auch deine Hühnerställe. **Tränke füllen**, **Hühner füttern** und **Eier sammeln** verlangen Stufe 1, **Hühner pflegen** Stufe 2. Im Dienst kommt der Stall vor dem Garten. Für die Tränke nehmen sie die Gießkanne, gefüttert wird mit dem Weizen aus deinem Vorrat. Unter **Team** schaltest du jede dieser Aufgaben für eine Person einzeln ab. Hast du schon vorher Personal eingestellt, übernimmt es die Stallarbeit von selbst, sobald es die Stufe dafür hat.
+
+- **Wer ist am Stall?** · Im Stallfenster steht beim jeweiligen Schritt, wer gerade füttert oder die Tränke füllt. Diesen Schritt kannst du dann nicht noch einmal einplanen. Willst du ihn selbst erledigen, stoppe den Auftrag unter **Personal**. Unter **Aufgaben** übernimmst du mit **Selbst** eine offene Stallarbeit für deine eigene Figur.
+- **Futter vorgemerkt** · Der Weizen reicht nur für einen Stall, den schon jemand füttern will. Kaufe Weizen nach. Fehlen Futter oder Wasser für die Nacht, meldet die Hofpost das einmal am Tag.
+- **Brutei** · Solange eine Brut möglich ist, lässt das Personal das jüngste befruchtete Ei im Nest. Ob daraus ein Küken wird, entscheidest du mit **Ei ausbrüten**.
+- **Lohnt sich das?** · Eine ganze Schicht für einen kleinen Stall kostet mehr, als die Eier einbringen. Der Lohnanteil der Stallarbeit landet in der [Betriebsrechnung](#was-verdient-der-hof) bei Eiern und Stall, die übrige Zeit als **Lohn ohne Zuordnung**. Plane die Stallrunde deshalb in eine Schicht, in der auch Garten und Ernte Arbeit bieten.
+
+**Was Angestellte noch nicht tun** · Sie säen nicht, kümmern sich nicht um den Fischteich und übernehmen weder Verkauf noch Lieferfahrten. Für Verkaufswege buchst du weiter Mira.
 
 ## Ernte lagern und kühlen
 
