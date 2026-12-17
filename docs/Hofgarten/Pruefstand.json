@@ -218,32 +218,40 @@
       "supplement": [
         "Weltgriffe-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "35fc3f8600efcd90a32ad84f22bd56cb4d70d18267f19659f7c7d3dead3d556a",
+      "results": "848d5ab242489065fbe672d1554c7f2be95156e18d5d437da72f0d4993fbbdeb",
+      "supplement": [
+        "Kleinmodell-Linux.txt",
+        "Modellantwort-Linux.txt",
+        "Startskript-Linux.txt",
+        "Zwischenspeicher-Linux.txt"
+      ],
+      "parallel": {
+        "Kleinmodell-Linux.txt": {
+          "platform": "Linux",
+          "code": "0cabb2c7c3ee13ebd04bbc16efbf4b6f975bc00903ec761e25a71e898d5a8dd2",
+          "results": "829fc7d709417a10d7f6638c17f22d7cd5462ec8348028cd00d042d54c4de6f7"
+        },
+        "Modellantwort-Linux.txt": {
+          "platform": "Linux",
+          "code": "3d88fe87eec7a669a3c289aa84ab1b13b54b0d75314eca87449f0a4b3800ab7d",
+          "results": "84fd349b479689d2a1d245055084d2fb0f26a90fc258a6f9971dc6e7abcfdcd7"
+        },
+        "Zwischenspeicher-Linux.txt": {
+          "platform": "Linux",
+          "code": "6b8d5e1583429d8201857d34636c8c2cb66f7c488dc5bb06c2fe5bfd2e6cdd2f",
+          "results": "11835a0971e2bb726b0d9671c4b964f461909335c3e0843d4db74b46b75ef36c"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "35fc3f8600efcd90a32ad84f22bd56cb4d70d18267f19659f7c7d3dead3d556a",
-  "results": "848d5ab242489065fbe672d1554c7f2be95156e18d5d437da72f0d4993fbbdeb",
+  "code": "0d8d5cc001a6bb8469f774bd6d34973bc4a3694d0b793a90ac247ff7bc506b05",
+  "results": "b3c491c368e4f5a1cdf1a851d836e42e48924f49d1b54213e6eb2fd0c2865eed",
   "supplement": [
-    "Kleinmodell-Linux.txt",
-    "Modellantwort-Linux.txt",
-    "Startskript-Linux.txt",
-    "Zwischenspeicher-Linux.txt"
-  ],
-  "parallel": {
-    "Kleinmodell-Linux.txt": {
-      "platform": "Linux",
-      "code": "0cabb2c7c3ee13ebd04bbc16efbf4b6f975bc00903ec761e25a71e898d5a8dd2",
-      "results": "829fc7d709417a10d7f6638c17f22d7cd5462ec8348028cd00d042d54c4de6f7"
-    },
-    "Modellantwort-Linux.txt": {
-      "platform": "Linux",
-      "code": "3d88fe87eec7a669a3c289aa84ab1b13b54b0d75314eca87449f0a4b3800ab7d",
-      "results": "84fd349b479689d2a1d245055084d2fb0f26a90fc258a6f9971dc6e7abcfdcd7"
-    },
-    "Zwischenspeicher-Linux.txt": {
-      "platform": "Linux",
-      "code": "6b8d5e1583429d8201857d34636c8c2cb66f7c488dc5bb06c2fe5bfd2e6cdd2f",
-      "results": "11835a0971e2bb726b0d9671c4b964f461909335c3e0843d4db74b46b75ef36c"
-    }
-  }
+    "Logikszenarien-Linux.txt"
+  ]
 }
