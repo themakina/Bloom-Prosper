@@ -113,7 +113,8 @@ public sealed partial class Valley
     public string ExplainDoor(int id){
         if(id is <2 or >5)return "";
         var a=S.People[id];
-        var liked=DemandGoods().Where(k=>Favorite(id,k)).Select(k=>Content.Goods[k].Name).Order(StringComparer.Ordinal).ToList();
+        var today=DemandGoods().ToList();
+        var liked=today.Where(k=>Favorite(id,k)).Select(k=>Content.Goods[k].Name).Order(StringComparer.Ordinal).ToList();
         string Words(IReadOnlyList<string> x)=>x.Count<=1?string.Concat(x):string.Join(", ",x.Take(x.Count-1))+" und "+x[^1];
         string likes=liked.Count==0?"Unter den Waren von heute hat "+a.Name+" keine Lieblingsware und zahlt an der Haustür 4 % mehr.":
             $"An der Haustür zahlt {a.Name} auf {Words(liked.Count>3?[..liked.Take(3),"weitere"]:liked)} 18 % mehr, auf andere Waren 4 %.";
@@ -121,7 +122,15 @@ public sealed partial class Valley
         int trust=TrustBonus(id),loyal=Loyalty(id);
         if(trust!=0)extra.Add($"Vertrauen {trust:+0;-0} %");
         if(loyal>0)extra.Add($"{Patron.Names[Math.Min(Patron.Names.Length-1,loyal/Patron.Step)]} +{loyal} %");
-        return extra.Count==0?likes:$"{likes} Dazu kommen {Words(extra)}.";
+        // Schausiegel und Schwerpunkt gelten je Ware für alle Haushalte gleich, daher ein kurzer Satz mit dem höchsten Zuschlag.
+        bool seal=today.Any(k=>Seal(k)>0),focus=today.Any(k=>Focus(k)>0);
+        int most=today.Count==0?0:today.Max(k=>Seal(k)+Focus(k));
+        string marks=(seal,focus) switch{
+            (true,true)=>$" Schausiegel und Schwerpunkt geben je Ware bis zu {most} % dazu.",
+            (true,false)=>$" Schausiegel geben je Ware bis zu {most} % dazu.",
+            (false,true)=>$" Dein Schwerpunkt gibt auf seine Waren {FocusBook.Bonus} % dazu.",
+            _=>""};
+        return (extra.Count==0?likes:$"{likes} Dazu kommen {Words(extra)}.")+marks;
     }
     IEnumerable<string> DemandGoods()=>Content.Goods.Where(g=>Produce(g.Key)&&(Content.Crop(g.Key)&&g.Value.Season.Contains(F.Season)||
         S.Lots.Any(l=>l.K==g.Key&&l.N>0))).Select(g=>g.Key);

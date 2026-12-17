@@ -77,7 +77,7 @@ LOG.update(Windkern='Luftfracht-Linux',Windkarte='Luftfracht-Linux')
 LOG.update(Windkern='Bodenfeuchte-Linux',Windkarte='Bodenfeuchte-Linux')
 LOG.update(Windkern='Wiesenfeuchte-Linux',Windkarte='Wiesenfeuchte-Linux')
 # Cost accounting: the complete core run and the complete client run share their own Linux log.
-LOG.update(Betriebkern='Haushaltsetat-Linux',Betriebspiel='Haushaltsetat-Linux')
+LOG.update(Betriebkern='Siegelzuschlag-Linux',Betriebspiel='Siegelzuschlag-Linux')
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
 EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 # Cross-system logic check: the complete core run with OK LOGIKPRÜFUNG has its own Linux log.
