@@ -16,7 +16,6 @@ permissions:
   contents: write
 env:
   TAG: ${{ github.event.release.tag_name || inputs.tag }}
-  GODOT_BASE: https://github.com/godotengine/godot/releases/download/4.5.1-stable
 jobs:
   paket:
     runs-on: windows-latest
@@ -31,18 +30,37 @@ jobs:
           git --version
           git clone --branch $env:TAG "https://github.com/$env:GITHUB_REPOSITORY.git" src
           git -C src log -1 --format=%H
+      # .NET 8 für Tags bis 1.1.0.0 (Godot 4.5.1), .NET 10 ab Godot 4.8.
       - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: '8.0.x' }
-      - name: Godot 4.5.1 .NET und Exportvorlagen
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Godot .NET und Exportvorlagen passend zum Quellstand
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'
+          # Die Engine folgt dem Godot.NET.Sdk im Quellstand des Tags, so bauen ältere Tags mit ihrer eigenen Version.
+          $sdk=[regex]::Match((Get-Content -Raw src/native/Tal/BloomAndProsper.csproj),'Godot\.NET\.Sdk/([0-9.]+)').Groups[1].Value
+          if(-not $sdk){ throw 'Godot.NET.Sdk-Version im Quellstand nicht gefunden' }
+          $v=$sdk -replace '\.0$',''
+          $base="https://github.com/godotengine/godot/releases/download/$v-stable"
           New-Item -ItemType Directory tools | Out-Null
-          curl.exe -sSfL -o tools/godot.zip "$env:GODOT_BASE/Godot_v4.5.1-stable_mono_win64.zip"
-          curl.exe -sSfL -o tools/tpl.zip "$env:GODOT_BASE/Godot_v4.5.1-stable_mono_export_templates.tpz"
+          curl.exe -sSfL -o tools/SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          $sums=Get-Content tools/SHA512-SUMS.txt
+          $files=[ordered]@{ 'tools/godot.zip'="Godot_v$v-stable_mono_win64.zip"; 'tools/tpl.zip'="Godot_v$v-stable_mono_export_templates.tpz" }
+          foreach($k in $files.Keys){
+            curl.exe -sSfL -o $k "$base/$($files[$k])"
+            $line=$sums | Where-Object { $_ -match ('\s' + [regex]::Escape($files[$k]) + '$') } | Select-Object -First 1
+            if(-not $line){ throw "Keine Prüfsumme für $($files[$k])" }
+            $want=($line -split '\s+')[0].ToLowerInvariant()
+            $have=(Get-FileHash $k -Algorithm SHA512).Hash.ToLowerInvariant()
+            if($want -ne $have){ throw "Prüfsumme stimmt nicht: $($files[$k])" }
+            "SHA512 geprüft: $($files[$k])"
+          }
           Expand-Archive tools/godot.zip tools/godot
           Expand-Archive tools/tpl.zip tools/tpl
-          $t=Join-Path $env:APPDATA 'Godot/export_templates/4.5.1.stable.mono'
+          $t=Join-Path $env:APPDATA "Godot/export_templates/$v.stable.mono"
           New-Item -ItemType Directory $t -Force | Out-Null
           Move-Item tools/tpl/templates/* $t
           $g=(Get-ChildItem tools/godot -Recurse -Filter '*_console.exe' | Select-Object -First 1).FullName

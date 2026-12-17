@@ -58,7 +58,7 @@ def main():
     py=sys.executable
     run(py,'-B','native/Tools/bestand.py','--base',base,'--out',out)
     review(out,rev(base),VERSION)
-    run('dotnet','native/Tools/Methoden/bin/Release/net8.0/Methoden.dll','--hilfe','native')
+    run('dotnet','native/Tools/Methoden/bin/Release/net10.0/Methoden.dll','--hilfe','native')
     import archivschutz
     archivschutz.gate(out/"Methoden.tsv")
     run(py,'-B','native/Tools/check_bestand.py',log=out/'Archivtest.log')
@@ -80,12 +80,12 @@ def main():
     run(py,'-B','native/Tools/pflanzen.py','--check')
     run('node','docs/Hofgarten/register-test.cjs')
     run('dotnet','build','native/Checks','-c','Release','-m:1','-v:q')
-    run('dotnet','native/Checks/bin/Release/net8.0/Bloom.Checks.dll',log=out/'Kern.log')
+    run('dotnet','native/Checks/bin/Release/net10.0/Bloom.Checks.dll',log=out/'Kern.log')
     run('dotnet','build','native/TalTests','-c','Release','-m:1','-v:q')
-    run('dotnet','native/TalTests/bin/Release/net8.0/Tal.Tests.dll',log=out/'Simulation.log')
+    run('dotnet','native/TalTests/bin/Release/net10.0/Tal.Tests.dll',log=out/'Simulation.log')
     run(py,'-B','native/Tools/inhalte.py','check')
     run(py,'-B','native/Tools/inhalte.py','audit',log=out/'Studio.log')
-    run('dotnet','native/TalTests/bin/Release/net8.0/Tal.Tests.dll','--orchard-years','25',log=out/'Obstwiese.jsonl')
+    run('dotnet','native/TalTests/bin/Release/net10.0/Tal.Tests.dll','--orchard-years','25',log=out/'Obstwiese.jsonl')
     def orchard(file):
         runs=[json.loads(line) for line in file.read_text(encoding='utf-8').splitlines()]
         for row in runs:
@@ -106,7 +106,7 @@ def main():
     print('OK Katalogsuche ·',len(entries),'Karten und',hits,'Treffer')
     print('OK Bloom Content · Studio, Kataloge und acht Obstversuche über je 25 Jahre')
     # Reconcile stored long runs and re-run a bounded sample from the release DLL.
-    lab='native/TalTests/bin/Release/net8.0/Tal.Tests.dll'
+    lab='native/TalTests/bin/Release/net10.0/Tal.Tests.dll'
     run('dotnet',lab,'--sales-paths','0','1','3',log=out/'Wege-Mit-Reserve.jsonl')
     run('dotnet',lab,'--freight-years','10',log=out/'Frische.jsonl')
     run('dotnet',lab,'--farm-years','0','1','5',log=out/'Kleingarten.jsonl')
@@ -118,12 +118,12 @@ def main():
     run(py,'-B','native/Tools/bildmessung.py',reference/'Messung')
     run(py,'-B','native/Tools/frische.py',reference,'--neu',out)
     run('dotnet','build','native/Tools/Langzeit','-c','Release','-m:1','-v:q')
-    run('dotnet','native/Tools/Langzeit/bin/Release/net8.0/Langzeit.dll','100',log=out/'Garten.jsonl')
+    run('dotnet','native/Tools/Langzeit/bin/Release/net10.0/Langzeit.dll','100',log=out/'Garten.jsonl')
     def profiles(path):
         result=[json.loads(line) for line in path.read_text(encoding='utf-8').splitlines()]
         for row in result:row.pop('elapsedMs')
         return result
-    run('dotnet','native/Tools/Langzeit/bin/Release/net8.0/Langzeit.dll','5','--wasser',log=out/'Wasser.jsonl')
+    run('dotnet','native/Tools/Langzeit/bin/Release/net10.0/Langzeit.dll','5','--wasser',log=out/'Wasser.jsonl')
     water=[json.loads(line) for line in (out/'Wasser.jsonl').read_text(encoding='utf-8').splitlines()]
     groups={}
     for entry in water:
@@ -143,13 +143,13 @@ def main():
     expected=reference/'Garten.jsonl'
     check(actual==profiles(expected),'Abweichende Gartenbilanz oder geänderter Spielstand')
     print('OK Gartenbetriebe · fünf Zeitreihen über je 100 Jahre mit laufendem Verkauf')
-    run('dotnet','native/TalTests/bin/Release/net8.0/Tal.Tests.dll','--flora-years','100',log=out/'Anbau.jsonl')
+    run('dotnet','native/TalTests/bin/Release/net10.0/Tal.Tests.dll','--flora-years','100',log=out/'Anbau.jsonl')
     gardens=profiles(out/'Anbau.jsonl')
     check(len(gardens)==len({r['crop'] for r in gardens})==11 and all(r['years']==100 and r['loads']==100 and r['units']>0 for r in gardens),'Anbauvergleich unvollständig')
     check(gardens==profiles(expected.with_name('Anbau.jsonl')),'Abweichung bei Ernte, Wasser, Verkauf oder Wiedereinstieg')
     print('OK Pflanzenbuch · zehn Kulturen und Fruchtwechsel über je 100 Jahre, 1.100 Neustarts')
     run('dotnet','build','native/Tools/Anbauprobe','-c','Release','-m:1','-v:q')
-    run('dotnet','native/Tools/Anbauprobe/bin/Release/net8.0/Anbauprobe.dll',log=out/'Skala.jsonl')
+    run('dotnet','native/Tools/Anbauprobe/bin/Release/net10.0/Anbauprobe.dll',log=out/'Skala.jsonl')
     scale=[json.loads(line) for line in (out/'Skala.jsonl').read_text(encoding='utf-8').splitlines()]
     check([r['positions'] for r in scale]==[100,1000,10000,50000,100000] and
         all(0<r['beds']<=r['positions'] and len(r['sites'])==len(r['samples'])==5 and
@@ -157,7 +157,7 @@ def main():
             for r in scale),'Unvollständige Messreihe für Anbau')
     print('OK Wachstum · fünf Bestandsgrößen bis',scale[-1]['beds'],'Beete, jeweils fünf Messungen ohne Rendering')
     run('dotnet','build','native/Tools/Teichlabor','-c','Release','-m:1','-v:q')
-    run('dotnet','native/Tools/Teichlabor/bin/Release/net8.0/Teichlabor.dll','10',log=out/'Teiche.jsonl')
+    run('dotnet','native/Tools/Teichlabor/bin/Release/net10.0/Teichlabor.dll','10',log=out/'Teiche.jsonl')
     trials=profiles(out/'Teiche.jsonl')
     keys={(r['seed'],r['layout']) for r in trials}
     check(len(trials)==len(keys)==12 and all(r['years']==10 and r['loads']==20 for r in trials),'Teichvergleich unvollständig')
