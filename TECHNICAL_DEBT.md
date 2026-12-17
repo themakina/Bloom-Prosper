@@ -6,6 +6,10 @@
 
 Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Preisgrenzen, Abbruch, Schichtlohn und Wiederaufnahme. Der Schichtwechsel mit Ladung ist seit der [Linux-Probe des Personals](docs/Weitental2/Tests31/Personal-Linux.txt) im Kern belegt. Offen sind die persönliche Bedienung des Trockenmenüs, ein Hoftag mit Personal unter Windows und der Vergleich eines eigenen Saatpostens unter gleichzeitigem Nährstoff- und Wassermangel. Die neuen lokalen Fachaufträge sind unter Linux mit drei echten Modellen gemessen, unter Windows und mit Grafikkarte noch nicht.
 
+## Weitere Obstbäume
+
+- **BP-034.03.** Die [Linux-Probe der Obstbäume](docs/Weitental2/Tests31/Obstbaeume-Linux.txt) prüft Kauf, Reife, „Heute am Hof“, Ernte mit Sorte, Laden, Verkauf und Bestäubung je Frucht im Kern. Im Bild tragen die neuen Bäume die Apfelkrone mit Früchten in der Farbe ihrer Sorte. Eine Clientprobe mit ihnen und eine Sichtprüfung fehlen. Jeder Obstbaum bleibt im Spielstand `Kind = "apple"`, die Frucht folgt aus der Sorte (`Valley.FruitOf`). Offen: Winterfrost am Holz des Granatapfels (bisher nur Blütenfrost), Verarbeitung der neuen Früchte in der Hofküche, eigene Fruchtformen, die Beetberatung der lokalen KI erkennt die neuen Früchte noch nicht am Namen (`PlantConsult.Varieties` kennt nur den Apfel), Birne und Kirsche.
+
 ## Neue Kulturen aus dem Pflanzenkatalog
 
 - **BP-035.02.** Die [Linux-Probe der neuen Kulturen](docs/Weitental2/Tests31/Kulturvielfalt-Linux.txt) deckt Anbau, Kostenvorschau, Küche, Dorfschau, eigene Formen im Beet und das Laden älterer Spielstände ab. Die neuen Kulturen leihen sich die Wuchsform einer verwandten Kultur und zeigen nur Höhe und Ernteorgan als eigene Merkmale. Unter Windows und im laufenden Bild sind sie nicht angesehen. Die Zufallsläufe der Markthalle haben mit den neuen Waren neue Startwerte (Dorfalltag 301, Vorbestellungen 169).

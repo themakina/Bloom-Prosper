@@ -83,7 +83,8 @@ Die Projektleitung wünscht mehr Pflanzen, Gemüse, Obst und Inhalte, die in all
 - Jede weitere Kultur braucht eine Zeile in `Flora/Mechanik.psv`, Saat und `bulk.<key>` am Ende von `native/TalCore/Regalplan.psv`, eine Glasmenge gleich der Erntemenge eines Beets und eine Saat bis 16 Euro (dichte Pflanzung mit Startgeld). Proben mit festen Zahlen nennen die Anzahl der Erzeugnisse (ChronicleTests, ShowTests).
 - Im Beet leiht sich eine Katalogkultur die Wuchsform einer Kultur aus `PlantAtlas.Shapes` und zeigt in `Tal/PlantForms.cs:CatalogueForm` ihre eigene Höhe und ihr Ernteorgan. Die Kunstprobe verlangt für jede Kultur eine eigene Form.
 - Ältere Spielstände übernehmen neue Kulturen beim Laden (`Valley.AdoptCatalog`).
-- Paket 2: weitere Apfelsorten (`Inhalte/sort.json`, mit Quellen), Obstbäume außer Apfel (der Obstgarten kennt nur den Apfel), Blumen als Beetkultur (braucht eine eigene Form neben `PlantAtlas.Shapes`), weitere Topfpflanzen (`Gartencenter.json`), Stufen der Chronik für Vielfalt, Züchtungslinien für neue Kulturen mit dem Genetics-Bereich.
+- Paket 2 ist in main (BP-034.03): Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel als Obstbäume. Die Sorte in `Inhalte/sort.json` nennt ihre Frucht (`orchard.fruit`), `Valley.TreeFruits` in `native/TalCore/Orchard.cs` führt Name, Mehrzahl, Baum und Grundpreis je Frucht. Neue Baumfrüchte brauchen `WeeklyDemand`, sonst verschiebt ihr Tagespreis Wetter und Seeds aller Proben. Offen dort: eigene Fruchtformen im Bild, Winterfrost am Holz, Verarbeitung in der Hofküche (Rezepte nehmen nur Äpfel), Birne und Kirsche (brauchen Namen auf Artebene in `Flora/Namen.psv`).
+- Weitere Ideen: weitere Apfelsorten (`Inhalte/sort.json`, mit Quellen), Blumen als Beetkultur (braucht eine eigene Form neben `PlantAtlas.Shapes`), weitere Topfpflanzen (`Gartencenter.json`), Stufen der Chronik für Vielfalt, Züchtungslinien für neue Kulturen mit dem Genetics-Bereich.
 
 ## Weitere offene Prüfungen
 

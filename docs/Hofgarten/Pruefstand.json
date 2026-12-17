@@ -656,12 +656,20 @@
       "supplement": [
         "Hitzewelle-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "505e09e27e0af371a266150cb990ef80f95785e9d63adc1d77501825a5477cca",
+      "results": "2cdb7d5d6cfd3be349d9e23ec6bb67735dfe649508c468a77e0f34a980d6d955",
+      "supplement": [
+        "Erntereife-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "505e09e27e0af371a266150cb990ef80f95785e9d63adc1d77501825a5477cca",
-  "results": "2cdb7d5d6cfd3be349d9e23ec6bb67735dfe649508c468a77e0f34a980d6d955",
+  "code": "01bdc13f6571256ab898beafcbcd6dc8bc45074b3fa885b298614b35d6bebb97",
+  "results": "7eefec0266bd953a28ed1fc6690938eb91a49d4247c4e6db3196ab4da7bd5a7e",
   "supplement": [
-    "Erntereife-Linux.txt"
+    "Obstbaeume-Linux.txt"
   ]
 }
