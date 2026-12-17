@@ -94,7 +94,7 @@ public sealed partial class Valley
     bool ChainRules=>DryRule>0||WetRule>0||FrostRule>0;
     // Die Kette, deren Lage der Talbote zuerst nennt. Bei ruhiger Lage die Trockenheit.
     public string LeadingChain=>ChainHeadline() is {Length:>0} head?(head==FrostHeadline()?"frost":head==WetHeadline()?"wet":"drought"):"drought";
-    public CausalChain Chain(string key)=>key switch{"wet"=>WetChain(),"frost"=>FrostChain(),_=>DroughtChain()};
+    public CausalChain Chain(string key)=>key switch{"wet"=>WetChain(),"frost"=>FrostChain(),"heat"=>HeatChain(),_=>DroughtChain()};
     // Die Ursache der größten Lücke bestimmt, wie tief ein leer ausgegangener Haushalt das Vertrauen senkt.
     int Grudge=>DryLedger.GrudgeOf(FrostGap>DryGap&&FrostGap>WetGap?FrostRule:DryGap>=WetGap?DryRule:WetRule);
 

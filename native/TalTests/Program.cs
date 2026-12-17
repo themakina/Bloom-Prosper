@@ -50,6 +50,7 @@ if(args.Contains("--chain")){ChainTests.Run();return;}
 if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}
 if(args.Contains("--wet")){WetTests.Run();return;}
 if(args.Contains("--frost")){FrostTests.Run();return;}
+if(args.Contains("--heat")){HeatTests.Run();return;}
 if(args.Contains("--start")){StartTests.Run();return;}
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}
 if(args.Contains("--sound")){SoundTests.Run();return;}
@@ -81,6 +82,7 @@ RequestTests.Run();
 ChainTests.Run();
 WetTests.Run();
 FrostTests.Run();
+HeatTests.Run();
 GardenTrials.Run();
 ContinuityTests.Run();
 WayTests.Run();
