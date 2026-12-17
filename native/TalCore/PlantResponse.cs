@@ -149,7 +149,7 @@ public sealed partial class Valley
             if(dry&&DryStress(t)){r.Thirst=Min(99,r.Thirst+1);thirsty++;}
             if(Waterlogged(t,a.Water)){r.Rot=Min(99,r.Rot+1);soaked++;}
             if(FrostBite(t,micro,a.Range)){r.Frost=Min(99,r.Frost+1);bitten++;}
-            if(hail&&Outdoors(t))r.Hail=Min(99,r.Hail+1);
+            if(hail&&Outdoors(t)&&!HailNetted(t.Id))r.Hail=Min(99,r.Hail+1);
             r.StormDays=(r.Causes&Injury.Storm)!=0?r.StormDays+1:0;
             r.MatureDays=t.Ready?r.MatureDays+1:0;
             r.LeanX=LeanToLight(r.LeanX,micro.ToLightX);

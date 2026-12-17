@@ -45,6 +45,42 @@ public partial class Main
             if(Tool!="look")SwitchTool("look");
             Open("");yield return 0;
         }
-        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · {lines.Count} Zeilen · {reached} Ziele erreicht · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");
+        // Zwei Beete, eines trocken: Kritische Pflanzen nennt das Beet, und "Zum Beet" führt in der Hofansicht dorthin.
+        var beds=new List<int>();
+        for(int z=0;z<=12&&beds.Count<2;z+=2)for(int x=-2;x<=12&&beds.Count<2;x+=2){
+            var c=new Cell(x,z);
+            if(!V.Order("hoe",c).Ok)continue;
+            for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);
+            Must(V.Order("sow",c,"radish").Ok,"Aussaat");
+            for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);
+            beds.Add(V.At(c)!.Id);
+        }
+        Must(beds.Count==2,"Zwei Beete");
+        foreach(int id in beds)V.F.Find(id)!.Soil.Moisture=5;
+        Open("ledger");yield return 0;
+        Ui.OpenOverview();yield return 0;yield return 0;
+        var placed=V.Overview().Where(l=>l.Site>0).ToList();
+        Must(placed.Any(l=>l.Key=="plants"&&beds.Contains(l.Site))&&placed.All(l=>Ui.HasAction("Übersicht Ort "+l.Title)),"Kritisches Beet mit Ort");
+        regions+=Ui.AuditPremium();
+        int jumps=0;
+        foreach(var line in placed){
+            Open("ledger");yield return 0;
+            Ui.OpenOverview();yield return 0;yield return 0;
+            Hit("Übersicht Ort "+line.Title);yield return 0;yield return 0;
+            Must(Panel=="info"&&Selected==line.Site,$"Ort {line.Site} für {line.Title}");
+            jumps++;
+            Open("");yield return 0;
+        }
+        // Tomke fehlt heute: Personal nennt sie, und "Zur Person" öffnet sie im Fenster Personal.
+        Must(V.Engage("tomke",Contract.Vollzeit).Ok,"Tomke eingestellt");
+        V.S.Staff!.Crew.First(w=>w.Key=="tomke").Sick=V.F.Day;
+        Open("ledger");yield return 0;
+        Ui.OpenOverview();yield return 0;yield return 0;
+        Must(V.Overview().Single(l=>l.Key=="staff").Person=="tomke"&&Ui.HasAction("Übersicht Person Personal"),"Fehlende Person mit Verweis");
+        regions+=Ui.AuditPremium();
+        Hit("Übersicht Person Personal");yield return 0;yield return 0;
+        Must(Panel=="staff"&&Ui.StaffView.Person=="tomke","Zur Person");
+        Open("");yield return 0;
+        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");
     }
 }
