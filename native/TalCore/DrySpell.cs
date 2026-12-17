@@ -305,7 +305,7 @@ public sealed partial class Valley
         };
     }
 
-    public IReadOnlyList<CausalChain> Chains()=>[DroughtChain(),WetChain(),FrostChain(),HeatChain()];
+    public IReadOnlyList<CausalChain> Chains()=>[DroughtChain(),WetChain(),FrostChain(),HeatChain(),DownpourChain()];
 
     // Die zwölf Glieder in der Reihenfolge ihrer Wirkung. Alle Werte stammen aus dem laufenden Spielstand.
     public CausalChain DroughtChain()

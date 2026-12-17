@@ -488,12 +488,20 @@
       "supplement": [
         "Menueordnung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "bb1aaf3b2f8dd342c7e9d087d22b1157b9ea14814056409694d2b9a79f9d330a",
+      "results": "5cda6cd35407235858f9122e8775c352e5e184afd474e6c004431aefe87a563e",
+      "supplement": [
+        "Betriebsregeln-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "bb1aaf3b2f8dd342c7e9d087d22b1157b9ea14814056409694d2b9a79f9d330a",
-  "results": "5cda6cd35407235858f9122e8775c352e5e184afd474e6c004431aefe87a563e",
+  "code": "b392ab8d4ee710218231a677ca841c08e2f84613960e0e647403c0fa014e29b7",
+  "results": "e4b9af426ed8aebdc4c0fb7705833abd481ae882947e333b83e4f68b94777487",
   "supplement": [
-    "Betriebsregeln-Linux.txt"
+    "Starkregen-Linux.txt"
   ]
 }
