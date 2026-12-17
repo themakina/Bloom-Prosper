@@ -40,6 +40,7 @@
 072 007|Client|native/Tal|FinanceWindow
 047|Client|native/Tal|FishingWindow Waterfront WaterLight
 064|Client|native/Tal|FreightWindow
+066 064|Client|native/Tal|BudgetBook
 024 042|Client|native/Tal|GardenPanelRoute MorningPanel RouteBookWindow
 136|Client|native/Tal|GuideSheet
 140 017|Client|native/Tal|Handles Sketch SketchPanel
@@ -107,11 +108,12 @@
 032 103 106|Kern|native/TalCore|Microclimate Airflow
 032 046 103|Kern|native/TalCore|PlantMechanics
 103 046 106|Kern|native/TalCore|AirCargo
+103 032 106|Kern|native/TalCore|GroundMoisture
 024 042|Kern|native/TalCore|GardenRun MorningRound RepeatedRoutes
 136 138|Kern|native/TalCore|Glossary Walkthrough Begriffe.psv Wegweiser.psv
 137|Kern|native/TalCore|Guidance Opportunities
 060 061|Kern|native/TalCore|Hauling
-066|Kern|native/TalCore|Households
+066|Kern|native/TalCore|Households HouseholdBook
 042|Kern|native/TalCore|Irrigation
 015 016|Kern|native/TalCore|LinearBuild
 063|Kern|native/TalCore|LotReview
@@ -191,6 +193,9 @@
 103 042 032 066 091|Kern|native/TalCore|WetSpell
 103 042 032 066 091|Kerntest|native/TalTests|WetTests
 091 103 042 066|Clienttest|native/Tal|WetChecks
+103 032 042 066 091|Kern|native/TalCore|FrostSpell
+103 032 042 066 091|Kerntest|native/TalTests|FrostTests
+091 103 042 066|Clienttest|native/Tal|FrostChecks
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow
 070|Client|native/Tal|RecipeWindow
@@ -246,6 +251,7 @@
 137 105|Client|native/Tal|BulletinCard
 103 105 106 142|Clienttest|native/Tal|PremiumChecks
 103 046 106|Clienttest|native/Tal|AirCargoChecks
+103 106|Clienttest|native/Tal|GroundMoistureChecks
 101|Asset|native/Tal/Art|Gartenformen.bpm
 101 114|Asset|native/Tools/Blender|pflanzen.py Gartenformen.blend
 134 024 021|Kern|native/TalCore|WorldActions
@@ -264,8 +270,8 @@
 065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
 038 032|Client|native/Tal|SeedBankWindow
 071 069 122 072|Kern|native/TalCore|Enterprise Statements CashForecast
-071 069 122 025|Kerntest|native/TalTests|EnterpriseTests
+071 069 122 025 066|Kerntest|native/TalTests|EnterpriseTests
 071 069|Client|native/Tal|EnterpriseWindow ForecastPage
-071 069|Clienttest|native/Tal|EnterpriseChecks
+071 069 066|Clienttest|native/Tal|EnterpriseChecks
 105 130 131 133 142|Client|native/Tal|Faces
 105 141 142|Clienttest|native/Tal|FaceChecks

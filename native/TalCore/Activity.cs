@@ -385,7 +385,7 @@ public sealed partial class Valley
             Game.BookMoney("Direktverkauf", bonus, job.K);
             F.Stats["revenue"]+=bonus;
         }
-        buyer.Wallet-=sum+bonus;buyer.Visits++;buyer.Shopping=new(job.K,job.Units);
+        Spend(buyer,sum+bonus);buyer.Visits++;buyer.Shopping=new(job.K,job.Units);
         SaleReceipt(seller,job,sum+bonus);
         Consume(seller.Dispatch);
         seller.Dispatch=null;
@@ -430,6 +430,8 @@ public sealed partial class Valley
             var site=new Site(F.Next,"bed",j.Goal,0,0);
             var ok=CheckSite(site);if(!ok.Ok)return ok;
             S.Sites.Add(site);F.Next++;F.Tiles.Add(new(){Id=site.Id,Pos=new(j.Goal.X,j.Goal.Z),Soil=new(){Moisture=S.Water.OpenGround}});
+            // The bed is no longer open meadow: the grid of the ground reads it anew.
+            climate=null;
             F.Stats["dug"]++;return Yes("4 m² vorbereitet");
         }
         if(j.Tool=="fill"){
@@ -455,6 +457,7 @@ public sealed partial class Valley
         int parched=j.Tool=="harvest"?DryLoss(b):0;
         // Fäulnis zählt nur, soweit sie über den Trockenstress derselben Ernte hinausgeht.
         int rotted=j.Tool=="harvest"?WetLoss(b):0;
+        int frozen=j.Tool=="harvest"?FrostLoss(b):0;
         int quality=j.Tool=="harvest"&&crop!=""?Game.Grade(b):0;
         var claim=j.Tool=="harvest"?ClaimFor(b):null;
         // The stand keeps its line while it regrows. The cleared bed forgets it.
@@ -470,6 +473,7 @@ public sealed partial class Valley
         if(j.Tool=="harvest"){
             if(parched>0&&S.Dry is {} dry)dry.Lost=Math.Min(DryLedger.Counter,dry.Lost+parched);
             if(rotted>0&&S.Wet is {} wet)wet.Lost=Math.Min(DryLedger.Counter,wet.Lost+rotted);
+            if(frozen>0&&S.Frost is {} frost)frost.Lost=Math.Min(DryLedger.Counter,frost.Lost+frozen);
             Quicken(b,true);
             Stubble(b);
             RecordHarvest(crop,quality,harvested);

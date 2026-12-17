@@ -16,13 +16,27 @@ public partial class Main
     }
     internal Agent? Met=>Panel=="context"&&Who>=0?WorldView.Someone(V,Who):null;
     // Runs one handgriff. Messages and the bulletin name the object even without an open menu.
+    // A step behind other work also names its place in the work plan, the number on its badge.
     internal bool DoAt(Site b,string key){
         int before=Selected;
         Selected=b.Id;
-        bool ok=Act(V.Perform(b.Id,key,Crop,Density));
+        var queued=V.Player.Jobs.ToArray();
+        var result=V.Perform(b.Id,key,Crop,Density);
+        if(result.Ok&&PlanStep(b.Id,queued) is int step and >1)result=result with{Message=result.Message+$"   ·   Schritt {step} im Arbeitsplan"};
+        bool ok=Act(result);
         Selected=before;
         if(ok&&Panel=="context")Open("");
         return ok;
+    }
+    int? PlanStep(int site,TaskOrder[] queued){
+        var jobs=V.Player.Jobs;
+        for(int i=jobs.Count-1;i>=0;i--){
+            if(jobs[i].Id!=site)continue;
+            bool known=false;
+            foreach(var old in queued)known|=ReferenceEquals(old,jobs[i]);
+            if(!known)return i+1;
+        }
+        return null;
     }
     // The body opens the person card. Feet and ground keep their usual meaning.
     bool Greet(Vector2 at,Cell cell){
@@ -53,11 +67,13 @@ public partial class Hud
         a.Effect+(a.Needs==""?"":"   ·   braucht "+a.Needs)+"   ·   "+Lasting(a.Minutes)+(a.Metres>=1?$" mit {a.Metres:0} m Weg":"");
     // A button of the object inspector that runs a handgriff of the catalogue. Label, availability, reason and
     // forecast come from the same entry as the menu row, so inspector and menu cannot drift apart.
+    // Without an explicit emphasis the button takes the highlighted step of the menu. The result tells
+    // the card whether this button is its main action.
     readonly Dictionary<(int site,string key),(WorldAction act,string tip,ActionBrief brief,Action run)> deeds=[];
-    void Deed(Site b,string key,float x,float y,float w,float h,bool primary=false,int size=18,string? control=null){
+    bool Deed(Site b,string key,float x,float y,float w,float h,bool? primary=false,int size=18,string? control=null){
         WorldAction? act=null;
         foreach(var row in Handgriffe(b))if(row.Key==key){act=row;break;}
-        if(act==null)return;
+        if(act==null)return false;
         if(!deeds.TryGetValue((b.Id,key),out var held)||!ReferenceEquals(held.act,act)){
             if(deeds.Count>32)deeds.Clear();
             int site=b.Id;
@@ -65,8 +81,10 @@ public partial class Hud
             deeds[(b.Id,key)]=held;
         }
         string id=control??act.Label;
-        Button(x,y,w,h,act.Label,held.run,primary,act.Ready,false,size,id,held.tip);
+        bool lead=primary??act.Primary;
+        Button(x,y,w,h,act.Label,held.run,lead,act.Ready,false,size,id,held.tip);
         Brief(id,held.brief);
+        return lead;
     }
     static ActionBrief DeedBrief(WorldAction a)=>a.Ready
         ?new(Cost:(a.Money>0?Euro.Show(a.Money)+"   ·   ":"")+Lasting(a.Minutes)+(a.Metres>=1?$" mit {a.Metres:0} m Weg":""),
@@ -360,6 +378,9 @@ public partial class Hud
     (Valley? world,int revision) planKey;
     readonly List<TaskOrder?> planSeen=[];
     readonly List<(Vector3 ground,bool now,string id,string text,string tip,Action open,bool own)> planPlaces=[];
+    // Badges of neighbouring places, or of two people at one bed, would cover each other. A later badge
+    // moves to the right of an earlier one at the same height, so every number stays readable and clickable.
+    readonly List<Rect2> planDrawn=[];
     Action? openPlan;
     // Employees on duty show their orders the same way, on their own plate and with their initial.
     // Their badge opens their tasks in the staff window.
@@ -367,6 +388,7 @@ public partial class Hud
         if(View.InCloseUp||View.Distance>=MapZoom||App.Panel is "retreat" or "morning" or "route")return;
         if(V.Player.Jobs.Count==0&&!CrewPlans())return;
         if(!SamePlan())ListPlan();
+        planDrawn.Clear();
         foreach(var p in planPlaces)PlanBadge(p.ground,p.now,p.id,p.text,p.tip,p.open,p.own);
     }
     bool CrewPlans(){
@@ -429,6 +451,13 @@ public partial class Hud
         float width=Math.Max(30,16+text.Length*9);
         if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;
         var r=new Rect2(p.X-width/2,p.Y-15,width,30);
+        for(int moved=0,k=0;k<planDrawn.Count&&moved<=2*PlanPlaces;k++){
+            if(!planDrawn[k].Grow(2).Intersects(r))continue;
+            r.Position=new(planDrawn[k].End.X+4,r.Position.Y);
+            moved++;k=-1;
+        }
+        if(r.End.X>ScreenSize.X)return;
+        planDrawn.Add(r);
         bool reach=Touch(r);
         Box(r.Position.X,r.Position.Y,width,30,own?Pine:Deep,15);
         if(reach){

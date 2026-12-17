@@ -27,7 +27,7 @@ public sealed partial class Valley
         decimal construction=day.Log.Expense.GetValueOrDefault(ConstructionAccount);
         foreach(var a in Buyers){
             a.LastPay=Income(a.Id,day.Day,a.Wallet,construction);
-            a.Wallet+=a.LastPay.Paid;
+            Earn(a,a.LastPay);
         }
     }
 }

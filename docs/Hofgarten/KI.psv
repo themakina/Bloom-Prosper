@@ -281,6 +281,7 @@
 103.04|climate|Indirekter Bezug|–
 103.05|climate|Indirekter Bezug|–
 103.10|climate|Indirekter Bezug|–
+103.11|climate|Indirekter Bezug|–
 103.06|climate|Indirekter Bezug|–
 104.01|experience|Kein Modellauftrag|–
 104.02|experience|Kein Modellauftrag|–
@@ -347,6 +348,9 @@
 091.06|risk|Kein Modellauftrag|–
 103.09|climate|Kein Modellauftrag|–
 032.16|botany|Kein Modellauftrag|–
+103.12|climate|Kein Modellauftrag|–
+032.17|botany|Kein Modellauftrag|–
+042.06|resources|Kein Modellauftrag|–
 032.15|botany|Kein Modellauftrag|–
 134.03|interaction|Kein Modellauftrag|–
 134.04|interaction|Kein Modellauftrag|–
@@ -377,7 +381,7 @@
 071.08|analytics|Kein Modellauftrag|–
 072.05|risk|Kein Modellauftrag|–
 072.06|finance|Geplant|–
-066.03|households|Geplant|–
+066.03|households|Kein Modellauftrag|–
 086.02|enterprise|Geplant|–
 115.02|development|Kein Modellauftrag|–
 040.02|resources|Kein Modellauftrag|–

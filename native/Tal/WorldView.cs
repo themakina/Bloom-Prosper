@@ -359,7 +359,7 @@ public partial class WorldView : Node3D
         Crops.PollSoil();
         PollPanorama();
         float colour=Illuminate(v,day,paused?0:dt);
-        life.Conditions(v.Dustiness,v.Airflow.Gust,windMap.LooseLeaves>0&&v.SnowCover<=0);
+        life.Conditions(windMap.DustFields,v.Airflow.Gust,windMap.LooseLeaves>0&&v.SnowCover<=0);
         life.Ground(windMap.Pickup,windMap.Picks,new(Look.X,Look.Z));
         life.Show(v.F.Season,v.F.Weather,colour);
         sparrows.Show(life.Quality,v.F.Season,v.F.Weather,colour,clock);

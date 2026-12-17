@@ -129,7 +129,7 @@ public partial class Main
             KeyPress(Key.F1);yield return 0;
             Must(Ui.GuideTopic=="nature","Anleitung zur Feldbeobachtung");
             KeyPress(Key.Escape);yield return 0;
-            foreach(string layer in new[]{"Wind","Wärme","Bewuchs","Boden","Sonne"}){Hit("Klima "+layer);yield return 0;}
+            foreach(string layer in new[]{"Wind","Wärme","Bewuchs","Boden","Feuchte","Sonne"}){Hit("Klima "+layer);yield return 0;}
             Ui.OpenNature(V.By(V.F.Tiles.First(t=>t.Crop!="").Id));yield return 0;
             Hit("Natur Pflanzenverlauf");yield return 0;
             Hit("Natur Bestand");yield return 0;
@@ -152,7 +152,7 @@ public partial class Main
             Hit("Zur Karte");yield return 0;
             KeyPress(Key.Escape);yield return 0;
             Must(Panel=="","Karte schließen");
-            GD.Print("OK VEGETATION · F1, fünf Karten, Beetverlauf, Einzelpflanze, Regeln pro Hof, zurück");
+            GD.Print("OK VEGETATION · F1, sechs Karten, Beetverlauf, Einzelpflanze, Regeln pro Hof, zurück");
             GD.Print("OK SCHAUGARTEN · über Menü gestartet, erster Tageswechsel, gespeichert, ursprünglicher Hof intakt");
             foreach(var step in WeatherChecks())yield return step;
             foreach(var step in GoldenLightChecks())yield return step;

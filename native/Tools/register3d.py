@@ -43,10 +43,10 @@ EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Ke
 LOG.update(Einstiegkern='Hofalltag-Linux',Einstiegspiel='Hofalltag-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
 EVIDENCE.update(Einstiegkern='Einstieg, Hofaufbau und Hofalltag im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
-# Cause-effect chains drought and persistent rain: the complete core and client runs share their own
-# Linux log. It was written anew with the rain chain, because both chains share scarcity, prices and
-# trust. Wirkungskette-Linux.txt stays as the record of the earlier code.
-LOG.update(Kettenkern='Wetterketten-Linux',Kettenspiel='Wetterketten-Linux')
+# Cause-effect chains drought, persistent rain and late frost: the complete core and client runs share
+# their own Linux log. It was written anew with the frost chain, because all three chains share scarcity,
+# prices and trust. Wirkungskette-Linux.txt and Wetterketten-Linux.txt stay as records of earlier code.
+LOG.update(Kettenkern='Spaetfrost-Linux',Kettenspiel='Spaetfrost-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
 EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Music and soundscape: the full core run and the full client run share their own Linux log. It was
@@ -55,7 +55,7 @@ LOG.update(Klangkern='Klangmessung-Linux',Klangspiel='Klangmessung-Linux')
 PROBE_TYPES.update(Klangkern='Kern',Klangspiel='Spiel')
 EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux-Client ohne Bild- und Tonausgabe')
 # Direct actions at objects: catalogue in the core, world menu, markers and the break in the client.
-LOG.update(Griffkern='Weltgriffe-Linux',Griffspiel='Weltgriffe-Linux')
+LOG.update(Griffkern='Inspektor-Linux',Griffspiel='Inspektor-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
 EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
 # Breeding: heredity, seed lots, crossing and the breeding book in the core, seed bank and bed panel in the client.
@@ -74,8 +74,10 @@ EVIDENCE.update(Schalterspiel='Linux-Client ohne Bildausgabe')
 LOG.update(Windkern='Pflanzenwind-Linux',Windkarte='Pflanzenwind-Linux')
 EVIDENCE.update(Windkern='Ortswind und Windlast im Linux-Kern')
 LOG.update(Windkern='Luftfracht-Linux',Windkarte='Luftfracht-Linux')
+LOG.update(Windkern='Bodenfeuchte-Linux',Windkarte='Bodenfeuchte-Linux')
+LOG.update(Windkern='Wiesenfeuchte-Linux',Windkarte='Wiesenfeuchte-Linux')
 # Cost accounting: the complete core run and the complete client run share their own Linux log.
-LOG.update(Betriebkern='Betriebsprognose-Linux',Betriebspiel='Betriebsprognose-Linux')
+LOG.update(Betriebkern='Haushaltsetat-Linux',Betriebspiel='Haushaltsetat-Linux')
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
 EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 # Cross-system logic check: the complete core run with OK LOGIKPRÜFUNG has its own Linux log.

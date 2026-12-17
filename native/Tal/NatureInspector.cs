@@ -43,8 +43,8 @@ public partial class Hud
     // Number of arrows that leave the regional heading by ten degrees or
     // more, of eddy marks and of jet arrows on the wind map as drawn last.
     internal (int Turned,int Eddies,int Jets) MapFlow {get;private set;}
-    static readonly string[] layers=["Sonne","Wind","Wärme","Bewuchs","Boden"];
-    static readonly string[] captions=["wirksame Sonnenstunden","Wind jetzt in m/s","Lufttemperatur","Wuchshöhe","Verdichtung"];
+    static readonly string[] layers=["Sonne","Wind","Wärme","Bewuchs","Boden","Feuchte"];
+    static readonly string[] captions=["wirksame Sonnenstunden","Wind jetzt in m/s","Lufttemperatur","Wuchshöhe","Verdichtung","Bodenfeuchte"];
     internal void OpenNature(Site? site=null)
     {
         sampleCell=site!=null?Valley.CentreOf(site):V.Player.At.Inside?V.Player.At:default;
@@ -85,7 +85,7 @@ public partial class Hud
         int x0=district.X*24-12,z0=district.Z*24-12;
         for(int i=0;i<layers.Length;i++){
             int k=i;
-            ChoiceButton(137+i*100,166,94,39,layers[k],()=>climateLayer=k,i==climateLayer,size:16,
+            ChoiceButton(137+i*83,166,77,39,layers[k],()=>climateLayer=k,i==climateLayer,size:16,
                 advice:"Zeigt "+captions[k]+" auf der gewählten Fläche.",control:"Klima "+layers[k]);
         }
         var grid=V.Climate;
@@ -117,16 +117,18 @@ public partial class Hud
             var p=new Cell(x0+i%24,z0+i/24);
             var value=micro[i];
             var green=V.FloraAt(p);
+            int? wet=climateLayer==5?V.GroundMoisture(p):null;
             float fraction=climateLayer switch{
                 0=>value.SunHours/16,1=>air[i].Speed/10,2=>(value.Temperature+6)/39,
-                3=>green.Height/255f,_=>green.Compaction/180f};
+                3=>green.Height/255f,4=>green.Compaction/180f,_=>(wet??50)/100f};
             var tint=climateLayer==3?new Color("b79262").Lerp(new("26855f"),Math.Clamp(fraction,0,1)):
+                climateLayer==5?MoistureTint(wet??50):
                 new Color("275065").Lerp(new("efc777"),Math.Clamp(fraction,0,1));
             int x=left+i%24*size,y=top+i/24*size;
             var site=occupants[i];
             if(climateLayer!=1){
                 if(site?.Kind is "pond" or "lake")tint=new("327ea4");
-                else if(site!=null&&!site.Grows)tint=tint.Lerp(Pine,.52f);
+                else if(site!=null&&!site.Grows&&wet==null)tint=tint.Lerp(Pine,.52f);
             }
             // Walls and hedges explain the detours of the air.
             else if(site!=null&&ClimateGrid.Density(site.Kind)>0)tint=tint.Lerp(Pine,ClimateGrid.Density(site.Kind)*.0052f);
@@ -202,6 +204,7 @@ public partial class Hud
             string name=occupants[i]?.Spec.Name??"Wiese";
             valueAtPointer=climateLayer==1
                 ? $"{name}   ·   aus {air[i].FromCompass} ({air[i].FromDegrees}°)   ·   {Speed(air[i].Speed)}   ·   Böen bis {Speed(air[i].Gust)}   ·   {AirNote(air[i])}"
+                : climateLayer==5?$"{name}   ·   "+(V.GroundMoisture(new(x0+i%24,z0+i/24)) is int m?$"Boden {m} % feucht":"kein offener Boden")
                 : $"{name}   ·   {metric.SunHours:0.0} h   ·   {Speed(air[i].Speed)}   ·   {metric.Temperature:0.0} °C   ·   Höhe {ground.Height*100/168} %";
         }
         if(climateLayer==1){
@@ -209,7 +212,8 @@ public partial class Hud
             T("Kringel = Wirbel   ·   Dunkel 0 bis hell ≥ 10 m/s   ·   1 m je Feld",140,761,492,16,Fade);
         }else{
             T("● Beet     ○ Baum     ╲ Trittspur     □ Auswahl",140,733,492,16,Ink);
-            T("Dunkel → hell    ·    "+captions[climateLayer]+"    ·    1 m je Feld",140,761,492,16,Fade);
+            T(climateLayer==5?"Hell trocken → blau nass    ·    Bodenfeuchte heute    ·    1 m je Feld":
+                "Dunkel → hell    ·    "+captions[climateLayer]+"    ·    1 m je Feld",140,761,492,16,Fade);
         }
         int index=(district.Z+1)*3+district.X+1;
         void Move(int by){
@@ -222,6 +226,22 @@ public partial class Hud
     }
 
     static string Speed(float speed)=>Measures.Show((decimal)speed,Unit.MetresPerSecond);
+
+    // Straw for dry ground, deep blue for soaked ground.
+    internal static Color MoistureTint(int wet)=>new Color("e2c27a").Lerp(new("1f5873"),Math.Clamp(wet/100f,0,1));
+
+    // The soil water of a field and why it dries faster or slower than the
+    // open meadow of the valley.
+    internal string MoistureNote(Cell p)
+    {
+        if(V.GroundMoisture(p) is not int wet)return "Kein offener Boden   ·   Dach, Glas, Pflaster oder Wasser";
+        if(V.At(p) is {Kind:"bed"})return $"Beet {wet} % feucht   ·   eigener Wasserhaushalt aus Gießen und Regen   ·   offene Wiese {S.Water.OpenGround} %";
+        int change=(int)MathF.Round((V.Climate.Drying(p)-1)*100);
+        string pace=Math.Abs(change)<5?"trocknet wie die offene Wiese":
+            $"trocknet {Math.Abs(change)} % "+(change<0?"langsamer":"schneller")+" als die offene Wiese";
+        var why=V.Climate.DryingReasons(p);
+        return $"Boden {wet} % feucht   ·   {pace}"+(why.Count>0?"   ·   "+string.Join(", ",why.Take(3)):"");
+    }
 
     internal static int MapIndex(Rect2 map,Vector2 pointer){
         var pos=(pointer-map.Position)/map.Size*24;
@@ -337,6 +357,7 @@ public partial class Hud
         }else{
             T($"Modellwerte   ·   {light}    /    {s.SoilName}    /    {s.Rain:0.0} mm Regen    /    Gefälle {s.Slope:P0}",671,399,777,17,Fade);
             T($"Hanghöhe {s.Height:0.0} m   ·   Böen bis {Speed(SelectedWind.Gust)}   ·   {s.Shade:P0} der Sonnenbahn beschattet",671,427,775,16,Fade);
+            T(MoistureNote(sampleCell),671,452,775,16,Fade);
         }
         if(planted){
             var reading=V.InspectPlant(bed!);var r=V.History(bed!);

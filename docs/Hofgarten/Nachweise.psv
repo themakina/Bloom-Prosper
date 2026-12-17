@@ -282,6 +282,12 @@ wetterketten31|TalCore/WetSpell.cs|TalTests/WetTests.cs|Kettenkern|OK WETTERKETT
 regenjahre31|TalCore/WetSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK DAUERREGEN JAHRE ·|Years
 wetterpflege31|TalCore/WetSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK WETTERKETTEN PFLEGE ·|Years
 regen3d31|Tal/ChainWindow.cs|Tal/WetChecks.cs|Kettenspiel|OK DAUERREGEN 3D ·|WetChecks
+frost31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST BEETE ·|Beds
+frostnaechte31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST NÄCHTE ·|Nights
+frostbluete31|TalCore/Orchard.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST BLÜTEN ·|Blossoms
+frostmarkt31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST MARKT ·|Market
+frostjahre31|TalCore/FrostSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK SPÄTFROST JAHRE ·|Years
+frost3d31|Tal/ChainWindow.cs|Tal/FrostChecks.cs|Kettenspiel|OK SPÄTFROST 3D ·|FrostChecks
 windkern31|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Windkern|OK ORTSWIND ·|WindReadings
 stroemung31|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Windkern|OK STRÖMUNG ·|AirflowReadings
 windkarte31|Tal/NatureInspector.cs|Tal/PremiumChecks.cs|Windkarte|OK WINDKARTE ·|PremiumChecks
@@ -289,6 +295,8 @@ windlast31|TalCore/PlantMechanics.cs|TalTests/HabitatTests.cs|Windkern|OK WINDLA
 pflanzenwind31|Tal/LeafSurface.cs|Tal/PremiumChecks.cs|Windkarte|OK PFLANZENWIND ·|PremiumChecks
 luftfracht31|TalCore/AirCargo.cs|TalTests/HabitatTests.cs|Windkern|OK LUFTFRACHT · Driftweg|AirCargoReadings
 luftbild31|Tal/LivingAir.cs|Tal/AirCargoChecks.cs|Windkarte|OK LUFTFRACHT · Bild|AirCargoChecks
+bodenfeuchte31|TalCore/GroundMoisture.cs|TalTests/HabitatTests.cs|Windkern|OK BODENFEUCHTE · Regen|GroundMoistureReadings
+feuchtekarte31|Tal/NatureInspector.cs|Tal/GroundMoistureChecks.cs|Windkarte|OK FEUCHTEKARTE · Ebene|GroundMoistureChecks
 ehrungen31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Auszeichnungskatalog ·|Catalogue
 ersteintrag31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Erste Einträge ·|FirstSeason
 ehrzeit31|TalCore/Guidance.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Meldungen und Zeitpunkt ·|Silence
@@ -438,6 +446,8 @@ engpass31|TalCore/CashForecast.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOS
 vorschau31|Tal/ForecastPage.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG VORSCHAU ·|EnterpriseChecks
 police31|TalCore/CropCover.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK ERNTEVERSICHERUNG ·|Cover
 policekasse31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK ERNTEVERSICHERUNG KASSE ·|EnterpriseChecks
+haushalt31|TalCore/HouseholdBook.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK HAUSHALTSBUCH ·|Households
+haushaltfenster31|Tal/BudgetBook.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK HAUSHALTSBUCH FENSTER ·|EnterpriseChecks
 lastgrenze31|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|KIkern|OK MODELLDIENST ·|Run
 lastfenster31|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|KIspiel|OK KI-MODULE 3D ·|MindDeskChecks
 echtmatrix31|TalCore/ModelAdvice.cs|TalTests/RealModelTests.cs|Modellkern|OK ECHTMODELL MATRIX · gemma-4-12b-it ·|Matrix

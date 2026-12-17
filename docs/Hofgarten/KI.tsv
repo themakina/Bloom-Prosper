@@ -279,6 +279,7 @@ BP-103.03	Wetter, Niederschlag und Beleuchtung	climate	Bloom Atmosphere	Indirekt
 BP-103.04	Frühling, Blattfall und Winterruhe	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-103.05	Pollen, Laub, Insektenflug und Haussperlinge	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-103.10	Blütenstaub, Staub und Laub im örtlichen Wind	climate	Bloom Atmosphere	Indirekter Bezug	–
+BP-103.11	Bodenfeuchte und Austrocknung je Feld	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-103.06	Kontaktverschattung und Farbkorrektur	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-104.01	Saisonmusik	experience	Bloom Experience	Kein Modellauftrag	–
 BP-104.02	Geräuschkulisse nach Ort, Wetter, Tageszeit und Jahreszeit	experience	Bloom Experience	Kein Modellauftrag	–
@@ -286,7 +287,7 @@ BP-104.03	Arbeitstöne und Hinweistöne	experience	Bloom Experience	Kein Modella
 BP-104.04	Lautstärke, Musikschalter und Hörbeispiele	experience	Bloom Experience	Kein Modellauftrag	–
 BP-104.05	Klangerzeugung ohne Tonaufnahmen	experience	Bloom Experience	Kein Modellauftrag	–
 BP-103.08	Beetprognose bis zum Morgen mit Vorsorge	climate	Bloom Atmosphere	Aktion mit Modellwahl	climate.outlook
-BP-106.01	Fünf Standortkarten	space	Bloom Space	Kein Modellauftrag	–
+BP-106.01	Sechs Standortkarten	space	Bloom Space	Kein Modellauftrag	–
 BP-111.01	Historische Spielstände lesen	archive	Projektarchiv	Kein Modellauftrag	–
 BP-111.02	Marktweg wieder aufnehmen	archive	Projektarchiv	Kein Modellauftrag	–
 BP-111.03	Persönliche Lern- und Pflegeauswahl	archive	Projektarchiv	Kein Modellauftrag	–
@@ -341,10 +342,13 @@ BP-091.03	Wirkungskette im Hofbuch	risk	Bloom Risk	Kein Modellauftrag	–
 BP-103.07	Trockenperioden mit Ankündigung und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-032.14	Trockenstress mit Folgen für Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
 BP-042.05	Drainage gegen Staunässe	resources	Bloom Resources	Kein Modellauftrag	–
-BP-066.04	Gemeinsame Knappheit aus Trockenheit und Nässe	market	Bloom Market	Kein Modellauftrag	–
-BP-091.06	Zwei Wirkungsketten in einem Fenster	risk	Bloom Risk	Kein Modellauftrag	–
+BP-066.04	Gemeinsame Knappheit aus Trockenheit, Nässe und Spätfrost	market	Bloom Market	Kein Modellauftrag	–
+BP-091.06	Drei Wirkungsketten in einem Fenster	risk	Bloom Risk	Kein Modellauftrag	–
 BP-103.09	Dauerregen mit Nässe-Stufen und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-032.16	Fäulnis durch Staunässe mit Folgen für Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
+BP-103.12	Spätfrost mit Frostnächten und Regelstufen	climate	Bloom Atmosphere	Kein Modellauftrag	–
+BP-032.17	Erfrorene Triebe und Apfelblüten mindern Güte und Menge	botany	Bloom Botany	Kein Modellauftrag	–
+BP-042.06	Vlies gegen Spätfrost	resources	Bloom Resources	Kein Modellauftrag	–
 BP-032.15	Pflanzenmechanik je Art	botany	Bloom Botany	Kein Modellauftrag	–
 BP-134.03	Handgriffe am Objekt	interaction	Bedienung	Kein Modellauftrag	–
 BP-134.04	Marken und Figuren anklicken	interaction	Bedienung	Kein Modellauftrag	–
@@ -375,7 +379,7 @@ BP-071.07	Verschleiß und Instandhaltung als freiwillige Regel	aging	Alterung	Ge
 BP-071.08	Prognose für Ergebnis und Liquidität	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-072.05	Versicherung gegen Ernte- und Lagerschäden	risk	Bloom Risk	Kein Modellauftrag	–
 BP-072.06	Betriebsaufgabe als freiwillige Regel	finance	Bloom Finance	Geplant	–
-BP-066.03	Haushaltsbudgets und Nachfrage je Haushalt sichtbar machen	households	Haushalte	Geplant	–
+BP-066.03	Haushaltsbudgets und Nachfrage je Haushalt sichtbar machen	households	Haushalte	Kein Modellauftrag	–
 BP-086.02	Konkurrenz um Kunden und Preise	enterprise	Bloom Enterprise	Geplant	–
 BP-115.02	Systemübergreifende Logikprüfung	development	Bloom Development Center	Kein Modellauftrag	–
 BP-040.02	Standortstress nur einmal anrechnen	resources	Bloom Resources	Kein Modellauftrag	–

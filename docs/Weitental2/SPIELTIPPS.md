@@ -5,7 +5,7 @@
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -70,6 +70,15 @@ In der Voreinstellung ist die Regel Sturm aus. Dann siehst du die Bewegung und d
 - **Samen folgen der Luft am Ort.** Wildblumen breiten sich in die Richtung aus, in die die Luft an ihrer Stelle strömt. Dicht hinter einem Schuppen kann das die Gegenrichtung zum Talwind sein.
 
 Beides gehört zur Regel **Ausbreitung** unter **Karte → Vegetation → Spielregeln**. Auf **Aus** bleibt Laub liegen, wo es fällt. Höhere Stufen bewegen mehr.
+
+## Wo trocknet der Boden zuerst?
+
+**In Entwicklung auf main.** Nach einem Regentag ist jeder offene Boden im Tal satt. Danach trocknet jedes Feld in seinem eigenen Tempo: in voller Sonne, im Wind, auf Sand, auf einer Kuppe und auf Kies schneller, im Schatten, im Windschutz, auf Ton, in einer Senke und am Ufer eines Teichs langsamer. Nach vielen Tagen ohne Regen trocknen auch die langsamen Stellen aus.
+
+- **Die Feuchtekarte zeigt es.** Unter **Karte → Vegetation → Standort → Feuchte** ist trockener Boden hell und nasser blau. Wähle ein Feld: Darunter steht, wie feucht es ist, ob es schneller oder langsamer trocknet als die offene Wiese und warum. Im Hof ist der Boden an feuchten Stellen etwas dunkler.
+- **Beete haben ihren eigenen Wasserhaushalt.** Was du gießt und was der Regen bringt, zählt im Beet für sich. Die Karte zeigt dort die Feuchte des Beets.
+- **Die Wiese lebt vom Wasser ihres Feldes.** Wo der Boden noch feucht ist, im Schatten, am Ufer oder in einer Senke, wächst das Gras schneller, Moos breitet sich aus, Laub verrottet rascher und Trampelpfade wachsen eher zu. Auf sonnigem, ausgetrocknetem Boden geht das alles langsamer.
+- **Staub kommt vom trockenen Boden.** Kies und Trampelpfade stauben erst, wenn sie an ihrem Ort abgetrocknet sind. Im Schatten bleibt ein Weg länger ruhig als in der Sonne.
 
 ## Pflanzen und Wasser
 
@@ -191,7 +200,7 @@ Nach dem ersten Regen erholt sich das Grundwasser mit jedem weiteren Regentag, b
 
 Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** auf der Seite **Spielregeln** setzen diese Regel mit: auf Aus, Leicht und Mittel. Mit **F1** im Fenster öffnest du die passende Hilfe.
 
-**Kann ich die Ernte gegen Trockenheit versichern?** · In Entwicklung auf main. Öffne **J → Hofkasse → Versicherung** und wähle **Police abschließen**. Versichert sind Beete im Freiland, die du ab dann säst. Jede Nacht kostet die Police für jedes wachsende Beet einen kleinen Beitrag: 0,5 % des Grundpreises der geplanten Ernte bei der Stufe Leicht, 1 % bei Mittel und 1,5 % bei Stark. Fehlen bei der Ernte Stücke oder sinkt die Güte wegen trockener Nächte, erstattet die Police 70 % dieses Schadens zum Grundpreis der Ware. Jeder Schadensbeleg steht in der Hofkasse. Während trockener Tage gibt es keinen neuen Vertrag. Reicht das Geld für den Beitrag nicht, endet die Police ohne Schulden. Fäulnis durch [Staunässe](#was-tun-wenn-es-tagelang-regnet) deckt sie nicht: Trifft beides dieselbe Ernte, erstattet sie nur, was die Trockenheit darüber hinaus gekostet hat. Den übrigen Schaden trägst du selbst, Gießen bleibt also der bessere Weg.
+**Kann ich die Ernte gegen Trockenheit versichern?** · In Entwicklung auf main. Öffne **J → Hofkasse → Versicherung** und wähle **Police abschließen**. Versichert sind Beete im Freiland, die du ab dann säst, gegen Trockenschaden und gegen Fäulnis aus [Staunässe](#was-tun-wenn-es-tagelang-regnet). Jede Nacht kostet die Police für jedes wachsende Beet einen kleinen Beitrag: gegen Trockenheit 0,5 % des Grundpreises der geplanten Ernte bei der Stufe Leicht, 1 % bei Mittel und 1,5 % bei Stark. Gegen Staunässe kommt derselbe Satz nach der Stufe der Regel Dauerregen hinzu, gewichtet danach, ab wann sich im Beet Wasser staut: anderthalbfach schon ab nassen Tagen, wie oft auf Ton, einfach ab Dauerregen und halb erst bei Land unter. Eine Drainage lässt ein Beet zwei Nässestufen mehr vertragen und senkt so den Beitrag, oft auf null. Fehlen bei der Ernte Stücke oder sinkt die Güte wegen trockener Nächte oder Fäulnis, erstattet die Police 70 % dieses Schadens zum Grundpreis der Ware. Trifft beides dieselbe Ernte, zählt wie im Beet der stärkere Verlust. Jeder Schadensbeleg steht in der Hofkasse und nennt die Ursache. Während trockener oder nasser Tage gibt es keinen neuen Vertrag. Reicht das Geld für den Beitrag nicht, endet die Police ohne Schulden. [Frostschäden](#was-tun-bei-frost-im-frühling) deckt sie nicht: Trifft Frost dieselbe Ernte, erstattet sie nur, was Trockenheit und Fäulnis darüber hinaus gekostet haben. Den übrigen Schaden trägst du selbst, Gießen, Drainage und Vlies bleiben also der bessere Weg.
 
 ## Was tun, wenn es tagelang regnet?
 
@@ -227,11 +236,12 @@ So kommst du gut durch den Dauerregen:
 - **Drainage legen.** Stelle im Fenster mit **−** und **+** die Zahl der Beete ein und wähle **Prüfen**. Das Angebot beginnt beim Beet mit dem schwersten Boden. Du siehst die Beete, die Wirkung, den Preis und die Restkasse. Erst **Für … legen** bucht. Den Betrag findest du in der Hofkasse unter „Drainage“.
 - **Robuste Sorten anbauen.** In Entwicklung auf main: Eigene Linien von Erbse und Buschbohne mit hoher Widerstandskraft vertragen mehr Fäulnisnächte. Mehr dazu unter [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 - **Den Standort wählen.** Verderbliche Kulturen stehen auf Sand oder unter Glas am sichersten. Betritt nasse Beete möglichst nicht, denn Tritte verdichten den Boden.
+- **Ernte versichern.** In Entwicklung auf main: Die [Ernteversicherung](#was-tun-wenn-es-lange-nicht-regnet) erstattet auch Fäulnis aus Staunässe. Ihr Beitrag sinkt mit jeder Drainage.
 - **Knappheit nutzen.** Wer im Dauerregen gesunde Ware liefert, verkauft zu höheren Preisen.
 
 Nach dem Abtrocknen erholt sich das Angebot im Tal über einige Tage. Unten im Fenster steht danach, wie lange die letzte nasse Phase gedauert hat, wie viele Fäulnisnächte sie gebracht hat und wie dein Tagesergebnis war. Treffen Trockenstress und Fäulnis dieselbe Ernte, zählt nur die größere Einbuße.
 
-**Wie stark sollen die Folgen sein?** Wähle unten im Fenster oder unter **Karte → Vegetation → Spielregeln → Dauerregen** eine Stufe. Sie gilt sofort. Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** stellen Trockenperioden und Dauerregen gemeinsam auf Aus, Leicht und Mittel.
+**Wie stark sollen die Folgen sein?** Wähle unten im Fenster oder unter **Karte → Vegetation → Spielregeln → Dauerregen** eine Stufe. Sie gilt sofort. Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** stellen Trockenperioden, Dauerregen und Spätfrost gemeinsam auf Aus, Leicht und Mittel.
 
 | Stufe | Wirkung |
 | --- | --- |
@@ -239,6 +249,52 @@ Nach dem Abtrocknen erholt sich das Angebot im Tal über einige Tage. Unten im F
 | Leicht | Voreinstellung, auch für ältere Spielstände. Die Güte sinkt ab 2 Fäulnisnächten, ein Stück verfault ab 4. Kein Haushalt verliert Vertrauen. |
 | Mittel | Ein Stück verfault ab 3 Nächten, zwei ab 5. Haushalte, die in der Knappheit leer ausgehen, werden zurückhaltender. |
 | Stark | Schon eine Nacht im Wasser mindert die Güte. Ein Stück verfault ab 2 Nächten, zwei ab 4, drei ab 6. |
+
+## Was tun bei Frost im Frühling?
+
+**In Entwicklung auf main.** In den ersten Frühlingstagen kann es nachts frieren. Die Nacht folgt dem Tag: Unter klarem Himmel fällt sie bis zu 9 Grad unter die Tagestemperatur, unter Wolken 5 Grad, bei Regen, Nebel oder Schnee 3 Grad. Unter 0 °C spricht das Spiel von einer **Frostnacht**, ab −2 °C von **Spätfrost**, ab −5 °C von **strengem Spätfrost**. Weil die Tagestemperatur am Morgen feststeht, warnt die Hofpost schon vor der Nacht. Der Talbote nennt in seiner ersten Zeile die erwartete Temperatur und die gefährdeten Beete. Im ersten Frühling deines Hofes zählt das Spiel Frostnächte nur, ab dem zweiten Frühling haben sie Folgen.
+
+Öffne **Hofbuch → Wirkungskette** und wähle oben **Spätfrost**. Zwölf Felder zeigen, was der Frost heute bewirkt. Jedes nennt den heutigen Wert, die Ursache und einen Rat und führt an die passende Stelle im Spiel.
+
+1. **Klare Frostnacht** · Die erwartete Nacht am Hof und ihre Stufe.
+2. **Gefährdete Beete** · So viele junge Kulturen im Freiland fallen heute Nacht unter ihre Frostgrenze.
+3. **Frostschutz** · Beete unter Vlies und was es bisher gekostet hat.
+4. **Erfrorene Triebe** · Beete, die in dieser Runde Frostnächte hatten.
+5. **Erntequalität** · Schon nach der ersten Frostnacht sinkt die Güte dieser Ernte um eine Klasse.
+6. **Erntemenge** · Ab zwei Frostnächten fehlen einzelne Stück. Ein Stück bleibt immer.
+7. **Apfelblüten** · Ab Spätfrost erfrieren die Blüten blühfähiger Apfelbäume. Jeder Fruchtansatz des Jahres trägt dann weniger Äpfel.
+8. **Marktangebot** · Auch auf den anderen Höfen erfriert junge Ware.
+9. **Marktpreise** · Wärmeliebende Ware wie Tomaten und Bohnen wird am stärksten teurer, abgehärtete wie Salat am wenigsten.
+10. **Kundenzufriedenheit** · Die Haushalte fragen mehr nach. Wer nichts bekommt, wartet auf Ware.
+11. **Rentabilität** · Das Fenster vergleicht dein Tagesergebnis im Frühling mit der Woche davor.
+12. **Geschäftsbeziehungen** · Wer in der Knappheit liefert, gewinnt Vertrauen.
+
+| Kultur | erfriert am Beet ab |
+| --- | --- |
+| Wärmeliebend, zum Beispiel Tomate, Bohne, Zucchini, Kürbis, Basilikum | −1 °C |
+| Üblich, zum Beispiel Möhre, Radieschen, Mangold, Rote Bete | −2 °C |
+| Abgehärtet, zum Beispiel Kopfsalat, Spinat, Grünkohl, Erbse | −5 °C |
+
+Die Nacht am Beet folgt der Nacht am Hof. Senken, Schatten und nasser Boden machen sie dort bis zu 2 Grad kälter. Reife Ernte und Beete unter Glas erfrieren nicht. Unter **Karte → Vegetation → Pflanzenverlauf** steht, ob ein Beet heute Nacht erfriert, wie viele Frostnächte es hatte und ob Vlies darauf liegt.
+
+So kommst du gut durch den Frühling:
+
+- **Am Morgen lesen.** Die Hofpost warnt vor jeder Frostnacht. Der Hinweis öffnet die Wirkungskette.
+- **Vlies legen.** Stelle im Fenster mit **−** und **+** die Zahl der Beete ein und wähle **Prüfen**. Vlies kostet 3 € je Beet und Frühling und hält die Nacht am Beet um 4 Grad wärmer. Das Angebot beginnt bei den wärmeliebenden Kulturen und zeigt für jedes Beet die Nacht ohne und mit Vlies. Erst **Für … legen** bucht. Den Betrag findest du in der Hofkasse unter „Vlies“. Am ersten Sommermorgen ist das Vlies wieder abgenommen. Strenger Spätfrost dringt bei wärmeliebenden Kulturen auch durch Vlies.
+- **Wärmeliebendes später säen.** Tomaten, Bohnen und Zucchini kommen am besten erst ins Freiland, wenn die Nächte frostfrei bleiben, oder gleich unter Glas.
+- **Robuste Sorten anbauen.** Eigene Linien mit hoher Widerstandskraft zählen auch Frostnächte milder. Mehr dazu unter [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
+- **Knappheit nutzen.** Wer nach dem Spätfrost gesunde Ware liefert, verkauft zu höheren Preisen.
+
+Gegen Blütenfrost hilft kein Vlies. Ein zweiter Apfelbaum in der Nähe bestäubt und bringt zwei Äpfel mehr je Ansatz. Treffen Trockenstress, Fäulnis und Frost dieselbe Ernte, zählt nur die größte Einbuße.
+
+**Wie stark sollen die Folgen sein?** Wähle unten im Fenster oder unter **Karte → Vegetation → Spielregeln → Spätfrost** eine Stufe. Sie gilt sofort.
+
+| Stufe | Wirkung |
+| --- | --- |
+| Aus | Frostnächte werden gezählt, haben aber keine Folgen. Vlies wird nicht angeboten. |
+| Leicht | Voreinstellung, auch für ältere Spielstände. Die Güte sinkt ab der ersten Frostnacht, ein Stück fehlt ab der zweiten. Erfrorene Blüten kosten einen Apfel je Ansatz. Kein Haushalt verliert Vertrauen. |
+| Mittel | Zwei Stück fehlen ab drei Frostnächten. Erfrorene Blüten kosten einen Apfel je Nacht, höchstens zwei. Haushalte, die in der Knappheit leer ausgehen, werden zurückhaltender. |
+| Stark | Schon eine Frostnacht kostet ein Stück, drei Nächte kosten drei. Erfrorene Blüten kosten zwei Äpfel je Nacht, höchstens vier. |
 
 ## Obstwiese und Einkochküche
 
@@ -456,6 +512,8 @@ In einem neuen Spielstand ist der Dorfplatz gepflastert und bepflanzt. Ältere S
 
 Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurückhalten. [Am eigenen Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
 
+**Warum kauft ein Haushalt nichts?** · In Entwicklung auf main. **Frische & Wege → Haushalte → Haushaltsbuch** zeigt Lohn, Ausgaben und Etat jedes Haushalts der letzten sieben Tage und was das Dorf heute von jeder Ware kaufen würde. [Etat und Nachfrage der Haushalte lesen](FRISCHE.md#warum-kauft-ein-haushalt-nichts)
+
 **Nach Ärger wieder ins Gespräch kommen** · Brichst du eine zugesagte Lieferung ab, sinkt das Vertrauen dieses Haushalts. Unter **Esc → Bloom Intelligence → Gespräche** siehst du den Stand und kannst einmal am Tag **Um Aussprache bitten**. Der Haushalt nimmt an, verlangt zuerst eine verlässliche Lieferung oder vertagt auf morgen. Verlangt er einen Beweis, zählt deine nächste pünktliche Übergabe doppelt. Eine Aussprache kostet weder Geld noch Ware. *(Seit 1.0.0.0.)*
 
 ## Einen Ausbau bezahlen
@@ -645,9 +703,9 @@ Mit **F4** stellst du Schrift, Bewegung, Seitenfenster, Kontrast, Kartenflächen
 - Jede Zeile nennt die Dauer einschließlich Weg, die Wegstrecke und was der Handgriff kostet oder bringt. Der hervorgehobene Handgriff ist der naheliegende nächste Schritt.
 - Gesperrte Handgriffe tragen ein Schloss und den Grund, zum Beispiel fehlenden Kompost. Ein Klick auf die Zeile öffnet die Erklärung.
 - **Hingehen** schickt die Figur zum Objekt. Wählst du danach einen Handgriff, ersetzt er den reinen Laufweg.
-- **In Entwicklung auf main:** Die Details, die ein Klick auf das Objekt oder **Details öffnen** zeigt, nutzen dieselben Handgriffe. **Ernten**, **Jäten**, **Baum gießen**, **Äpfel pflücken**, **Kanne füllen**, **Kanne in Tonne leeren**, der Zulauf der Regenstation und der Leuchtenschalter sind dort genau dann gesperrt, wenn sie es im Menü sind. Zeigst du auf die Schaltfläche, nennt sie denselben Grund oder Dauer, Weg und Wirkung.
+- **In Entwicklung auf main:** Die Details, die ein Klick auf das Objekt oder **Details öffnen** zeigt, nutzen dieselben Handgriffe. **Ernten**, **Jäten**, **Baum gießen**, **Äpfel pflücken**, **Kanne füllen**, **Kanne in Tonne leeren**, der Zulauf der Regenstation, der Leuchtenschalter, am Hühnerstall **Eier sammeln**, **Hühner füttern**, **Tränke füllen** und **Hühner pflegen** und an der Einkochküche **Glas abholen** sind dort genau dann gesperrt, wenn sie es im Menü sind. Zeigst du auf die Schaltfläche, nennt sie denselben Grund oder Dauer, Weg und Wirkung. Am Stall und an der Küche ist der Schritt hervorgehoben, der auch im Menü hervorgehoben ist. Ist dort nichts fällig, führt die hervorgehobene Schaltfläche ins Fenster des Stalls oder der Küche.
 - Auf fremden Grundstücken kannst du Objekte ansehen und hingehen. Arbeiten sind dort nicht möglich.
-- **In Entwicklung auf main:** Geplante Arbeiten tragen am Objekt eine nummerierte Marke in der Reihenfolge des Arbeitsplans. Die **1** ist die Arbeit, die gerade läuft. Mehrere Aufträge am selben Ort teilen eine Marke, zum Beispiel **1·4**. Ein Klick auf die Marke öffnet den Arbeitsplan. Aufträge von Angestellten im Dienst tragen ihre Marke auf dunklem Grund mit dem Anfangsbuchstaben, zum Beispiel **T1**. Ein Klick darauf öffnet ihre Aufgaben im Fenster Personal.
+- **In Entwicklung auf main:** Geplante Arbeiten tragen am Objekt eine nummerierte Marke in der Reihenfolge des Arbeitsplans. Die **1** ist die Arbeit, die gerade läuft. Mehrere Aufträge am selben Ort teilen eine Marke, zum Beispiel **1·4**. Ein Klick auf die Marke öffnet den Arbeitsplan. Aufträge von Angestellten im Dienst tragen ihre Marke auf dunklem Grund mit dem Anfangsbuchstaben, zum Beispiel **T1**. Ein Klick darauf öffnet ihre Aufgaben im Fenster Personal. Liegen Orte im Bild dicht beieinander, rücken die Marken nebeneinander, statt sich zu verdecken. Planst du einen Handgriff hinter anderer Arbeit, nennt die Meldung seinen Schritt im Arbeitsplan, dieselbe Zahl wie auf der Marke.
 - Manche Objekte führen von dort in ihr eigenes Fenster. Am eigenen Brunnen öffnet **Wasserlieferung** das Fenster mit Morgenvorrat und [Wasserlieferung](#was-tun-wenn-es-lange-nicht-regnet). Blüht ein Erbsen- oder Bohnenbeet, öffnet **Kreuzung planen** die Saatgutbank mit diesem Beet als Mutter. Die Zeile steht nur am Blühtag im Menü und fehlt, sobald das Beet bestäubt ist. [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 
 Mit **Auswahl** lassen sich auch die kleinen Marken über Apfelbaum, Hühnerstall und Einkochküche anklicken. **6 Äpfel** startet zum Beispiel das Pflücken. Ein Klick auf eine Figur oder ihr Namensschild zeigt, was sie gerade tut. Von dort erreichst du **Folgen**, **Nahansicht**, **Ausruhen** und den Arbeitsplan. Bei Nachbarn führt die Karte zum Wohnhaus und zum Dorfhandel. **In Entwicklung auf main:** Auch Angestellte im Dienst lassen sich anklicken. Ihre Karte nennt den Auftrag, das Schichtende, Motivation und Zufriedenheit und führt zu **Folgen**, **Nahansicht**, **Personal** und **Aufgaben**. **Aufträge stoppen** gibt Gießkanne und Schubkarre sofort frei. Hast du selbst Arbeiten eingeplant, die Angestellte übernehmen können, gibst du sie dort mit **Meine Aufträge übergeben** ab, wie im Fenster Personal. Endet die Schicht, schließt sich die Karte und die Kamera bleibt stehen. Das Namensschild einer Angestellten öffnet weiterhin direkt das Fenster Personal. Mit einem anderen Werkzeug in der Hand und im Fachmarkt sind Marken und Namensschilder nur Beschriftung. So erreicht jeder Klick das Beet oder das Regal dahinter.
