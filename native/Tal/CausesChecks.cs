@@ -46,7 +46,11 @@ public partial class Main
         Hit("Ursachen Übersicht");yield return 0;
         Must(Panel=="ledger"&&Ui.ReviewTab==Hud.OverviewTab,"Zurück zur Übersicht");
         var harvest=V.Overview().Single(l=>l.Key=="harvest");
-        Must(harvest.Target=="causes"&&harvest.Value==$"{list.Sum(c=>c.Units)} Stück aus 2 Beeten erwartet","Erwartete Ernten in der Übersicht · "+harvest.Value);
+        var first=V.FirstRipening();
+        int nights=first==null?0:Valley.NightsToRipe(first);
+        Must(harvest.Target=="causes"&&first!=null&&harvest.Cause.StartsWith($"Zuerst reif: {first.Definition.Name}.",StringComparison.Ordinal)&&
+            harvest.Value==$"{list.Sum(c=>c.Units)} Stück aus 2 Beeten, reif frühestens in {(nights==1?"einer Nacht":$"{nights} Nächten")}",
+            "Erwartete Ernten in der Übersicht · "+harvest.Value+" · "+harvest.Cause);
         Hit("Übersicht Erwartete Ernten");yield return 0;
         Must(Panel=="ledger"&&Ui.ReviewTab==Hud.CausesTab,"Übersicht führt zu den Ursachen");
         Open("");yield return 0;
