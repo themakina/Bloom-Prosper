@@ -19,7 +19,7 @@ public partial class Main
         // Erster Frühling: Das Fenster zeigt die dritte Kette, Vlies ist gesperrt, Lesen legt nichts an.
         Open("ledger");yield return 0;yield return 0;
         Hit("Wirkungskette");yield return 0;
-        Must(Ui.HasAction("Kette Trockenheit")&&Ui.HasAction("Kette Dauerregen")&&Ui.HasAction("Kette Spätfrost")&&Ui.HasAction("Kette Hitze"),"Vier Ketten im Fenster");
+        Must(Ui.HasAction("Kette Trockenheit")&&Ui.HasAction("Kette Dauerregen")&&Ui.HasAction("Kette Spätfrost")&&Ui.HasAction("Kette Hitze")&&Ui.HasAction("Kette Starkregen"),"Fünf Ketten im Fenster");
         Hit("Kette Spätfrost");yield return 0;
         Must(Panel=="ledger"&&Ui.ChainName=="frost"&&Enumerable.Range(1,12).All(i=>Ui.HasAction("Glied "+i))&&!Ui.HasAction("Vlies legen")&&
             levels.All(n=>Ui.HasAction("Spätfrost "+n)&&!Ui.HasAction("Dauerregen "+n))&&V.FrostChain().State.StartsWith("Erster Frühling",StringComparison.Ordinal),"Schonzeit im ersten Frühling");
@@ -29,6 +29,12 @@ public partial class Main
         Hit("Kette Hitze");yield return 0;
         Must(Panel=="ledger"&&Ui.ChainName=="heat"&&Enumerable.Range(1,6).All(i=>Ui.HasAction("Glied "+i))&&!Ui.HasAction("Glied 7")&&
             Ui.HasAction("Kette handeln")&&V.HeatChain().Links.All(Ui.ChainFits)&&V.S.Heat==null,"Kette Hitze ungekürzt");
+        Ui.AuditPremium();
+        // Fünfte Kette: Starkregen. Sie zeigt die Drainage der Nässekette und legt beim Lesen kein Hauptbuch an.
+        Hit("Kette Starkregen");yield return 0;
+        Must(Panel=="ledger"&&Ui.ChainName=="downpour"&&Enumerable.Range(1,6).All(i=>Ui.HasAction("Glied "+i))&&!Ui.HasAction("Glied 7")&&
+            Ui.HasAction("Kette handeln")&&V.S.Downpour==null,"Kette Starkregen mit sechs Gliedern");
+        Must(V.DownpourChain().Links.All(Ui.ChainFits),"Kette Starkregen ungekürzt · "+string.Join(", ",V.DownpourChain().Links.Where(l=>!Ui.ChainFits(l)).Select(l=>l.Key)));
         Ui.AuditPremium();
         Hit("Kette Spätfrost");yield return 0;
         Must(Ui.ChainName=="frost","Zurück zur Frostkette");
@@ -160,7 +166,7 @@ public partial class Main
         regions+=Ui.AuditPremium();
         Open("");yield return 0;
         GD.Print($"OK SPÄTFROST 3D · erster Frühling als Schonzeit · zweiter Frühling mit klarem Himmel, {low} °C am Hof, {Valley.FrostStageName(tonight)} · ",
-            $"Hofbuch mit vier Reitern, Talbote, Hofpost, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · ",
+            $"Hofbuch mit fünf Reitern, Talbote, Hofpost, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · ",
             $"Vlies auf 1 Beet für {Euro.Show(one.Cost)} mit Prüfschritt, Abbruch und veraltetem Angebot · Frostnächte am Beet {string.Join("/",frost)} bei Grenzen {string.Join("/",limit)} · ",
             $"Regel Aus, Mittel, Stark und drei Vorgaben für alle Ketten · Laden unverändert · {regions} Bedienfelder ohne Überlagerung");
     }

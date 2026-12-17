@@ -120,7 +120,7 @@ public static class WetTests
         var saved=ValleyStore.Encode(v);
         Check(v.S.Wet==null&&v.WetRule==1&&v.WetStage==0&&v.Soak==0&&v.WetDays==0&&v.WetHistory.Count==0&&v.DrainagePaid==0&&!v.WetAftermath,"Ausgangslage");
         var chain=v.WetChain();
-        Check(v.Chains().Count==4&&v.Chains()[0].Key=="drought"&&v.Chains()[1].Key=="wet"&&v.Chains()[2].Key=="frost"&&v.Chains()[3].Key=="heat"&&chain.Links.Count==12&&chain.Stage==0&&
+        Check(v.Chains().Count==5&&v.Chains()[0].Key=="drought"&&v.Chains()[1].Key=="wet"&&v.Chains()[2].Key=="frost"&&v.Chains()[3].Key=="heat"&&v.Chains()[4].Key=="downpour"&&chain.Links.Count==12&&chain.Stage==0&&
             chain.Links.All(l=>l.Level==0&&l.Title!=""&&l.Value!=""&&l.Figure!=""&&l.Cause!=""&&l.Advice!=""&&l.Action!=""),"Ruhige Kette");
         Check(string.Join(",",chain.Links.Select(l=>l.Key))=="weather,ground,roots,drain,rot,grade,yield,supply,price,mood,profit,relations","Reihenfolge der Glieder");
         Check(!v.DrainOffer(1).Ok&&!v.LayDrainage(1).Ok&&v.WetHeadline()==""&&v.ChainHeadline()==""&&v.Scarcity("lettuce")==0&&v.WetResult()==(0,0,0),"Vorschau ohne Beet und ohne Regen");

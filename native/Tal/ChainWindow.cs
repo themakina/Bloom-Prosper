@@ -64,7 +64,7 @@ public partial class Hud
     internal void OpenChain(string key="",string chain="")
     {
         OpenReview(ChainTab);
-        string pick=chain is "drought" or "wet" or "frost" or "heat"?chain:V.LeadingChain;
+        string pick=chain is "drought" or "wet" or "frost" or "heat" or "downpour"?chain:V.LeadingChain;
         // Ein Glied, das nur eine andere Kette kennt, bestimmt die Kette.
         if(chain==""&&key!=""&&V.Chain(pick).Links.All(l=>l.Key!=key)&&V.Chains().FirstOrDefault(c=>c.Links.Any(l=>l.Key==key)) is {} other)pick=other.Key;
         ShowChain(pick,key);
@@ -139,24 +139,27 @@ public partial class Hud
 
     void ChainWindow()
     {
-        bool wet=chainName=="wet",frost=chainName=="frost",heat=chainName=="heat";
+        bool wet=chainName=="wet",frost=chainName=="frost",heat=chainName=="heat",downpour=chainName=="downpour";
         var chain=V.Chain(chainName);
         var links=chain.Links;
         int index=Math.Max(0,links.ToList().FindIndex(l=>l.Key==chainKey));
         var focus=links[index];
         Modal(133,65,1334,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Wirkungskette");
-        // Vier Ketten in einem Fenster, je eine Seite. Die gewählte bleibt, bis das Fenster neu geöffnet wird.
-        TabButton(413,111,122,43,"Trockenheit",()=>ShowChain("drought"),!wet&&!frost&&!heat,size:16,control:"Kette Trockenheit",
+        // Fünf Ketten in einem Fenster, je eine Seite. Die gewählte bleibt, bis das Fenster neu geöffnet wird.
+        // Die Reiter sind so breit wie ihr Name, damit Zeitvergleich, Tagesbuch und Talbote daneben Platz haben.
+        TabButton(413,111,120,43,"Trockenheit",()=>ShowChain("drought"),!wet&&!frost&&!heat&&!downpour,size:16,control:"Kette Trockenheit",
             advice:"Tage ohne Niederschlag, Brunnen, Trockenstress und knappe Ware.");
-        TabButton(541,111,122,43,"Dauerregen",()=>ShowChain("wet"),wet,size:16,control:"Kette Dauerregen",
+        TabButton(539,111,114,43,"Dauerregen",()=>ShowChain("wet"),wet,size:16,control:"Kette Dauerregen",
             advice:"Nässe im Boden, Staunässe, Fäulnis und knappe verderbliche Ware.");
-        TabButton(669,111,122,43,"Spätfrost",()=>ShowChain("frost"),frost,size:16,control:"Kette Spätfrost",
+        TabButton(659,111,104,43,"Spätfrost",()=>ShowChain("frost"),frost,size:16,control:"Kette Spätfrost",
             advice:"Frostnächte im Frühling, erfrorene Triebe und Blüten, Vlies und knappe junge Ware.");
-        TabButton(797,111,122,43,"Hitze",()=>ShowChain("heat"),heat,size:16,control:"Kette Hitze",
+        TabButton(769,111,78,43,"Hitze",()=>ShowChain("heat"),heat,size:16,control:"Kette Hitze",
             advice:"Heiße Tage am Hof, Verdunstung, Bodenfeuchte, Wasserbedarf und Hitzelast der Kulturen.");
-        LinkButton(932,111,150,43,"Zeitvergleich",()=>reviewTab=1);
-        LinkButton(1090,111,130,43,"Tagesbuch",()=>reviewTab=0);
-        LinkButton(1228,111,160,43,"Der Talbote",()=>App.Open("paper"));
+        TabButton(853,111,114,43,"Starkregen",()=>ShowChain("downpour"),downpour,size:16,control:"Kette Starkregen",
+            advice:"Gewitterguss nach heißen Tagen, Vorwarnung am Vortag, Wasser in den Beeten und Drainage.");
+        LinkButton(979,111,134,43,"Zeitvergleich",()=>reviewTab=1);
+        LinkButton(1121,111,112,43,"Tagesbuch",()=>reviewTab=0);
+        LinkButton(1241,111,144,43,"Der Talbote",()=>App.Open("paper"));
         // Heißt die laufende Stufe wie die Kette, steht der Name nur einmal da.
         T(chain.State.StartsWith(chain.Title,StringComparison.Ordinal)?chain.State.Replace(" · ","   ·   "):chain.Title+"   ·   "+chain.State,163,198,600,23,Ink,false,true);
         T("Jedes Glied wirkt auf das nächste. Wähle eines für Ursache und Rat.",777,198,660,16,Fade,false,false,true);
@@ -182,10 +185,10 @@ public partial class Hud
         }
 
         // Rechts steht das gewählte Glied oder, nach „Prüfen“, das Angebot für Drainage oder Vlies.
-        if(wet&&drainReview is {} order)DrainReview(order);
+        if((wet||downpour)&&drainReview is {} order)DrainReview(order);
         else if(frost&&fleeceReview is {} quote)FleeceReview(quote);
         else ChainDetail(focus,index,links.Count);
-        if(frost)FrostStrips(focus);else if(wet)WetStrips(focus);else DryStrips(focus);
+        if(frost)FrostStrips(focus);else if(wet||downpour)WetStrips(focus);else DryStrips(focus);
     }
 
     // Das gewählte Glied mit vollem Wert, Ursache, Rat und dem Ort zum Eingreifen.
