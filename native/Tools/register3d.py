@@ -41,8 +41,10 @@ EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Ke
 LOG.update(Einstiegkern='Kaufmenge-Linux',Einstiegspiel='Kaufmenge-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
 EVIDENCE.update(Einstiegkern='Einstieg und Hofaufbau im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
-# Cause-effect chain drought: the complete core and client runs share their own Linux log.
-LOG.update(Kettenkern='Wirkungskette-Linux',Kettenspiel='Wirkungskette-Linux')
+# Cause-effect chains drought and persistent rain: the complete core and client runs share their own
+# Linux log. It was written anew with the rain chain, because both chains share scarcity, prices and
+# trust. Wirkungskette-Linux.txt stays as the record of the earlier code.
+LOG.update(Kettenkern='Wetterketten-Linux',Kettenspiel='Wetterketten-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
 EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Music and soundscape: the full core run and the full client run share their own Linux log. It was
@@ -55,7 +57,9 @@ LOG.update(Griffkern='Objektfenster-Linux',Griffspiel='Objektfenster-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
 EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
 # Breeding: heredity, seed lots, crossing and the breeding book in the core, seed bank and bed panel in the client.
-LOG.update(Zuchtkern='Zucht-Linux',Zuchtspiel='Zucht-Linux')
+# The log was written anew with drought hardiness and the variety trial, as a complete core and client run.
+# Zucht-Linux.txt stays as the record of the earlier code.
+LOG.update(Zuchtkern='Sortenversuch-Linux',Zuchtspiel='Sortenversuch-Linux')
 PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
 EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
 # Buttons and interaction design: roles, states, tool bar, the briefs at the trigger and the format

@@ -5,7 +5,7 @@
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -103,7 +103,7 @@ In Version 1.0.0.0 findest du **Rasen mähen** unter **Mehr**. Mit **L** kannst 
 | Ertrag | Die höchste Stufe bringt bei jeder Ernte ein Stück mehr, die zweithöchste bei der ersten Ernte. Die beiden niedrigen Stufen kosten ein Stück. Eine Einzelpflanze bleibt unverändert. |
 | Geschmack | Wird vererbt und angezeigt. Auf den Preis wirkt er noch nicht. |
 | Wuchstempo | Schnelle Linien reifen einen Tag früher, langsame brauchen eine Nacht länger. |
-| Widerstandskraft | Robuste Linien geraten langsamer unter Stress und überstehen ein bis zwei Stresstage ohne Güteverlust. Empfindliche verlieren die Güte schneller. |
+| Widerstandskraft | Robuste Linien geraten langsamer unter Stress und überstehen ein bis zwei Stresstage oder Fäulnisnächte ohne Güteverlust. Empfindliche verlieren die Güte schneller. |
 
 Dazu kommen zwei sichtbare Merkmale je Art: bei der Erbse Blütenfarbe und Hülsenfarbe, bei der Buschbohne Hülsenfarbe und Kornfarbe. Die seltene Variante zeigt sich nur, wenn beide Eltern sie weitergeben. Eine Linie kann sie verdeckt tragen.
 
@@ -112,6 +112,21 @@ Dazu kommen zwei sichtbare Merkmale je Art: bei der Erbse Blütenfarbe und Hüls
 **Was gehört nicht zu den Erbanlagen?** · Pflege, Abstand, Standort und Erntegüte. Eine schlecht gepflegte Mutterpflanze gibt schwächere Saat, die Saatgüte gilt aber nur für diesen einen Posten. Die Erbanlagen der Linie bleiben gleich. Die Seite **Merkmale** zeigt beides getrennt und führt zu den Beeten, auf denen die Linie gerade wächst.
 
 **Woher stammt ein Saatposten?** · Die Kopfzeile nennt Mutter, Vater, Tag und Beet. **Stammbaum** zeigt drei Generationen, ein Klick öffnet den Vorfahren. **Zuchthistorie** führt die letzten 80 Einträge des Hofs zu neuen Linien, Kreuzungen, Namen und Mutationen. Die Seltenheit einer Linie reicht von **Verbreitet** bis **Rarität**. Sie steigt mit seltenem Aussehen, Höchststufen und Mutationen.
+
+**Hilft eine robuste Sorte bei Trockenheit und Dauerregen?** · **In Entwicklung auf main.** Ja. In einer [Trockenperiode](#was-tun-wenn-es-lange-nicht-regnet) zählt jedes Freilandbeet einen Stresstag, wenn es über Nacht zu trocken bleibt. Wie schwer diese Tage wiegen, hängt von der Widerstandskraft der Linie ab.
+
+| Widerstandskraft | Güte sinkt ab | Ein Stück fehlt ab |
+| --- | --- | --- |
+| sehr hoch | 5 Stresstagen | 7 Stresstagen |
+| hoch | 4 Stresstagen | 6 Stresstagen |
+| mittel und gering, auch Handelssaat | 3 Stresstagen | 5 Stresstagen |
+| sehr gering | 2 Stresstagen | 4 Stresstagen |
+
+Die Werte gelten für die Regel **Leicht**. Bei **Mittel** und **Stark** liegen alle Schwellen früher, der Abstand zwischen den Linien bleibt gleich. Die Saatgutbank zeigt unter **Merkmale**, wie die Stresstage eines Beets für seine Linie zählen, zum Beispiel „Trockenstress 4 Tage, zählt bei dieser Linie wie 2“. Wachsen kann auch eine robuste Linie in einer zu trockenen Nacht nicht. Ihre Ernte verschiebt sich wie bei jeder anderen.
+
+Bei [Dauerregen](#was-tun-wenn-es-tagelang-regnet) gilt dieselbe Regel für die Fäulnisnächte: Eine sehr robuste Linie verträgt zwei Nächte im Wasser mehr, eine robuste eine Nacht, eine sehr empfindliche eine Nacht weniger. Unter **Karte → Vegetation → Pflanzenverlauf** steht die Zählung der Linie hinter den Stresstagen und Fäulnisnächten eines Beets, zum Beispiel „Fäulnis 2 Nächte (zählt nicht)“. Eine Drainage hilft jeder Linie.
+
+**Ist meine Linie besser als Handelssaat?** · **In Entwicklung auf main.** Miss es. Säe beide am selben Tag mit gleichem Abstand auf zwei Beete und öffne **Hofbuch → Beetvergleich → Neuer Versuch**. Die Frage **Sorte** wählt zwei Beete mit verschiedener Saat vor. Pflege beide gleich und ernte beide. Das Ergebnis nennt Stückzahl, Güte und die Nächte bis zur Reife. In der **Zuchthistorie** der Linie steht danach zum Beispiel „Versuch gegen Handelssaat: +1 Stück, 1 Nacht früher reif“. Tragen beide Beete dieselbe Saat, bleibt der Start mit diesem Grund gesperrt. Nimmst du von einem Versuchsbeet Saat statt der Ernte, endet der Versuch ohne Ergebnis. Auch bei den Fragen Bewässerung, Abstand und Standort nennt der Beetvergleich die Saat beider Beete und warnt, wenn sie verschieden ist.
 
 **Warum ist eine Schaltfläche gesperrt?** · Fahre mit der Maus darüber, dort steht der Grund. Häufige Fälle: Die Hülsen stehen noch keine zwei Nächte, das Beet blüht noch nicht oder ist schon verblüht, beide Beete tragen dieselbe Linie oder beide Handelssaat, die Linie hat noch keine 80 % Stabilität, oder von der Linie liegt keine Saat mehr in der Saatgutbank.
 
@@ -142,6 +157,7 @@ So kommst du gut durch eine Trockenperiode:
 - **Wasser einteilen.** Reicht der Brunnen nicht für alle Beete, gieße zuerst die Kulturen mit dem höchsten Erlös. Ein Beet unter Glas verliert kein zusätzliches Wasser.
 - **Wasser liefern lassen.** Stelle im Fenster mit **−** und **+** die Liter ein und wähle **Prüfen**. Erst wenn du den Preis bestätigst, kommt die Lieferung. Lieferbar ist nur die Menge, die dem Brunnen heute gegenüber einem normalen Tag fehlt. Den Betrag findest du in der Hofkasse unter „Wasserlieferung“.
 - **Regen sammeln.** Eine Regenstation fängt an jedem Regentag 24 Liter auf. Ihr Tank ist vom Brunnen unabhängig.
+- **Robuste Sorten anbauen.** In Entwicklung auf main: Eigene Linien mit hoher Widerstandskraft vertragen mehr Stresstage. Mehr dazu unter [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
 - **Knappheit nutzen.** Wer in der Trockenperiode ernten kann, verkauft zu höheren Preisen. Haushalte, die du jetzt belieferst, vertrauen dir danach mehr und bieten höhere Preise.
 
 Nach dem ersten Regen erholt sich das Grundwasser mit jedem weiteren Regentag, bei Schnee halb so schnell. Das Angebot im Tal braucht ebenfalls einige Tage. Unten im Fenster steht danach, wie lange die letzte Trockenperiode gedauert hat, wie tief der Brunnen gesunken ist und was sie dich gekostet oder eingebracht hat.
@@ -157,7 +173,54 @@ Nach dem ersten Regen erholt sich das Grundwasser mit jedem weiteren Regentag, b
 
 Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** auf der Seite **Spielregeln** setzen diese Regel mit: auf Aus, Leicht und Mittel. Mit **F1** im Fenster öffnest du die passende Hilfe.
 
-**Kann ich die Ernte gegen Trockenheit versichern?** · In Entwicklung auf main. Öffne **J → Hofkasse → Versicherung** und wähle **Police abschließen**. Versichert sind Beete im Freiland, die du ab dann säst. Jede Nacht kostet die Police für jedes wachsende Beet einen kleinen Beitrag: 0,5 % des Grundpreises der geplanten Ernte bei der Stufe Leicht, 1 % bei Mittel und 1,5 % bei Stark. Fehlen bei der Ernte Stücke oder sinkt die Güte wegen trockener Nächte, erstattet die Police 70 % dieses Schadens zum Grundpreis der Ware. Jeder Schadensbeleg steht in der Hofkasse. Während trockener Tage gibt es keinen neuen Vertrag. Reicht das Geld für den Beitrag nicht, endet die Police ohne Schulden. Den übrigen Schaden trägst du selbst, Gießen bleibt also der bessere Weg.
+**Kann ich die Ernte gegen Trockenheit versichern?** · In Entwicklung auf main. Öffne **J → Hofkasse → Versicherung** und wähle **Police abschließen**. Versichert sind Beete im Freiland, die du ab dann säst. Jede Nacht kostet die Police für jedes wachsende Beet einen kleinen Beitrag: 0,5 % des Grundpreises der geplanten Ernte bei der Stufe Leicht, 1 % bei Mittel und 1,5 % bei Stark. Fehlen bei der Ernte Stücke oder sinkt die Güte wegen trockener Nächte, erstattet die Police 70 % dieses Schadens zum Grundpreis der Ware. Jeder Schadensbeleg steht in der Hofkasse. Während trockener Tage gibt es keinen neuen Vertrag. Reicht das Geld für den Beitrag nicht, endet die Police ohne Schulden. Fäulnis durch [Staunässe](#was-tun-wenn-es-tagelang-regnet) deckt sie nicht: Trifft beides dieselbe Ernte, erstattet sie nur, was die Trockenheit darüber hinaus gekostet hat. Den übrigen Schaden trägst du selbst, Gießen bleibt also der bessere Weg.
+
+## Was tun, wenn es tagelang regnet?
+
+**In Entwicklung auf main.** Regen ist zuerst ein Geschenk: Er gießt das Freiland, füllt die Regentonne und beendet jede Trockenheit. Regnet es mehrere Tage hintereinander, nimmt der Boden nichts mehr auf. Das Spiel führt dafür einen Nässewert von 0 bis 11. Jeder Regentag hebt ihn um 3. Jeder Tag ohne Niederschlag senkt ihn um 2, ein Schneetag um 1. Ab 5 meldet die Hofpost **nasse Tage**, ab 8 **Dauerregen**, ab 11 **Land unter**. Der Talbote nennt die Lage in seiner ersten Zeile. Meist beginnt eine nasse Phase mit zwei Regentagen in Folge. Nach vier Tagen ohne Niederschlag ist der Boden wieder abgetrocknet. Nässe und Trockenperiode laufen deshalb nie gleichzeitig.
+
+Öffne **Hofbuch → Wirkungskette** und wähle oben **Dauerregen**. Während einer nassen Phase öffnet das Fenster von selbst mit dieser Kette. Zwölf Felder zeigen, was die Nässe heute bewirkt. Wie bei der Trockenheit nennt jedes Feld den heutigen Wert, die Ursache und einen Rat und führt an die passende Stelle im Spiel.
+
+1. **Anhaltender Regen** · Der Nässewert und die laufende Stufe.
+2. **Gesättigter Boden** · Regen füllt Oberboden, Regentonne und Grundwasser.
+3. **Staunässe an den Wurzeln** · So viele Beete im Freiland stehen jetzt im Wasser. Der Boden entscheidet, ab welcher Stufe.
+4. **Entwässerung** · Eine Drainage kostet einmal 8 € je Beet und bleibt, solange das Beet besteht.
+5. **Fäulnis und Pilzdruck** · Steht ein Beet über Nacht im Wasser, zählt die Kultur eine Fäulnisnacht.
+6. **Erntequalität** · Ab zwei Fäulnisnächten sinkt die Güte dieser Ernte um eine Klasse.
+7. **Erntemenge** · Nach weiteren Nächten verfaulen einzelne Stück. Ein Stück bleibt immer.
+8. **Marktangebot** · Ab Dauerregen verfault auch auf den anderen Höfen ein Teil der Ernte.
+9. **Marktpreise** · Verderbliche Ware wie Kopfsalat, Erdbeeren und Tomaten wird am stärksten teurer, lagerfähige am wenigsten.
+10. **Kundenzufriedenheit** · Die Haushalte fragen mehr nach. Wer nichts bekommt, wartet auf Ware.
+11. **Rentabilität** · Das Fenster vergleicht dein Tagesergebnis während der Nässe mit der Woche davor.
+12. **Geschäftsbeziehungen** · Wer in der Knappheit liefert, gewinnt Vertrauen, genau wie in der Trockenperiode.
+
+| Boden | Wasser staut sich |
+| --- | --- |
+| Ton | schon an nassen Tagen |
+| Lehm und Humus | bei Dauerregen |
+| Sand | erst bei Land unter |
+
+Verdichteter Boden verträgt eine Stufe weniger, verderbliche Kulturen wie Kopfsalat, Erdbeere und Tomate ebenfalls. Ein Beet mit Drainage verträgt zwei Stufen mehr. Beete unter Glas sind nicht betroffen. Bodenart, Staunässe-Stufe, Drainage und Fäulnisnächte eines Beets stehen unter **Karte → Vegetation → Pflanzenverlauf**.
+
+So kommst du gut durch den Dauerregen:
+
+- **Früh hinsehen.** Die Hofpost meldet jede neue Stufe am selben Morgen. Der Hinweis öffnet die Wirkungskette beim wichtigsten Glied.
+- **Reifes zuerst ernten.** Fäulnisnächte zählen nur bis zur Ernte. Die nächste Runde beginnt ohne sie.
+- **Drainage legen.** Stelle im Fenster mit **−** und **+** die Zahl der Beete ein und wähle **Prüfen**. Das Angebot beginnt beim Beet mit dem schwersten Boden. Du siehst die Beete, die Wirkung, den Preis und die Restkasse. Erst **Für … legen** bucht. Den Betrag findest du in der Hofkasse unter „Drainage“.
+- **Robuste Sorten anbauen.** In Entwicklung auf main: Eigene Linien von Erbse und Buschbohne mit hoher Widerstandskraft vertragen mehr Fäulnisnächte. Mehr dazu unter [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
+- **Den Standort wählen.** Verderbliche Kulturen stehen auf Sand oder unter Glas am sichersten. Betritt nasse Beete möglichst nicht, denn Tritte verdichten den Boden.
+- **Knappheit nutzen.** Wer im Dauerregen gesunde Ware liefert, verkauft zu höheren Preisen.
+
+Nach dem Abtrocknen erholt sich das Angebot im Tal über einige Tage. Unten im Fenster steht danach, wie lange die letzte nasse Phase gedauert hat, wie viele Fäulnisnächte sie gebracht hat und wie dein Tagesergebnis war. Treffen Trockenstress und Fäulnis dieselbe Ernte, zählt nur die größere Einbuße.
+
+**Wie stark sollen die Folgen sein?** Wähle unten im Fenster oder unter **Karte → Vegetation → Spielregeln → Dauerregen** eine Stufe. Sie gilt sofort. Die Vorgaben **Entspannt**, **Standard** und **Mit Folgen** stellen Trockenperioden und Dauerregen gemeinsam auf Aus, Leicht und Mittel.
+
+| Stufe | Wirkung |
+| --- | --- |
+| Aus | Die Nässe wird gezählt, hat aber keine Folgen. Eine Drainage wird nicht angeboten. |
+| Leicht | Voreinstellung, auch für ältere Spielstände. Die Güte sinkt ab 2 Fäulnisnächten, ein Stück verfault ab 4. Kein Haushalt verliert Vertrauen. |
+| Mittel | Ein Stück verfault ab 3 Nächten, zwei ab 5. Haushalte, die in der Knappheit leer ausgehen, werden zurückhaltender. |
+| Stark | Schon eine Nacht im Wasser mindert die Güte. Ein Stück verfault ab 2 Nächten, zwei ab 4, drei ab 6. |
 
 ## Obstwiese und Einkochküche
 

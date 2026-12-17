@@ -96,6 +96,7 @@ internal static class SnapshotRules
         Require(valley.ValidStaff(),"Personal, Schicht oder Lohnzettel");
         Require(s.Intelligence==null||s.Intelligence.Valid(s),"Bloom Intelligence, Rechte oder Verhandlungsverlauf");
         Require(s.Dry==null||s.Dry.Valid(s.Farm.Day),"Trockenperiode, Grundwasser oder Kundenvertrauen");
+        Require(s.Wet==null||s.Wet.Valid(s.Farm.Day,s.Farm.Next),"Dauerregen, Staunässe oder Drainage");
         ValidatePeople(valley, original, sites);
         return valley;
     }

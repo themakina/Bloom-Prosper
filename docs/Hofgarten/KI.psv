@@ -335,6 +335,11 @@
 091.03|risk|Kein Modellauftrag|–
 103.07|climate|Kein Modellauftrag|–
 032.14|botany|Kein Modellauftrag|–
+042.05|resources|Kein Modellauftrag|–
+066.04|market|Kein Modellauftrag|–
+091.06|risk|Kein Modellauftrag|–
+103.09|climate|Kein Modellauftrag|–
+032.16|botany|Kein Modellauftrag|–
 032.15|botany|Kein Modellauftrag|–
 134.03|interaction|Kein Modellauftrag|–
 134.04|interaction|Kein Modellauftrag|–
@@ -350,6 +355,8 @@
 038.09|genetics|Geplant|–
 038.10|genetics|Geplant|–
 038.11|genetics|Geplant|–
+038.12|genetics|Kein Modellauftrag|–
+038.13|genetics|Kein Modellauftrag|–
 071.01|analytics|Kein Modellauftrag|–
 071.02|analytics|Kein Modellauftrag|–
 071.03|finance|Kein Modellauftrag|–

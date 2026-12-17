@@ -120,6 +120,7 @@ public sealed class State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Relief? Terrain;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public EarthPlan? Earth;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DryLedger? Dry;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WetLedger? Wet;
 }
 public sealed partial class Valley
 {

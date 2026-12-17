@@ -35,7 +35,7 @@ internal static class GuideCatalog
             "","Beete planen",Destination.Bed);
         yield return Sowing(v,empty,hasSeed);
         yield return Watering(v);
-        yield return new("trial",garden,"Beetvergleich","Zwei wachsende Beete derselben Kultur","Beobachte Wasser, Standort oder Abstand bis zur Ernte. Berichte bleiben im Hofbuch. Die Beobachtung kostet nichts und führt keine Arbeit aus.",
+        yield return new("trial",garden,"Beetvergleich","Zwei wachsende Beete derselben Kultur","Beobachte Wasser, Standort, Abstand oder Sorte bis zur Ernte. Berichte bleiben im Hofbuch. Die Beobachtung kostet nichts und führt keine Arbeit aus.",
             v.CanStudy()?"":"Säe dieselbe Kultur auf zwei freien Beeten aus.","Versuche öffnen",Destination.Study,Discover:true);
         yield return new("rest",garden,"Ausruhen","Aufstehzeit frei wählen","Während du ruhst, wächst die Saat weiter. Prüfe vorher Wasser, Haltbarkeit und heute fällige Zahlungen.",
             v.Busy?"Prüfe zuerst die laufenden Arbeiten.":"",v.Busy?"Aufträge prüfen":"Aufstehzeit wählen",v.Busy?Destination.Jobs:Destination.Sleep);
@@ -161,11 +161,11 @@ internal static class GuideCatalog
 
     // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.
     static Opportunity Chain(Valley v){
-        string headline=v.DryHeadline();
-        return new("chain",business,"Wirkungskette Trockenheit","Wetter, Wasser, Ernte, Markt und Kundschaft",
-            v.DryRule==0?"Die Regel „Trockenperioden“ ist aus. Das Hofbuch zeigt den Verlauf, er hat aber keine Folgen.":
+        string headline=v.ChainHeadline();
+        return new("chain",business,"Wirkungsketten","Wetter, Wasser, Ernte, Markt und Kundschaft",
+            v.DryRule==0&&v.WetRule==0?"Die Regeln „Trockenperioden“ und „Dauerregen“ sind aus. Das Hofbuch zeigt den Verlauf, er hat aber keine Folgen.":
             headline!=""?headline+". Das Hofbuch zeigt alle zwölf Glieder mit ihren heutigen Werten.":
-            "Zwölf Glieder von der Trockenperiode bis zu den Geschäftsbeziehungen. Zurzeit wirkt keine Trockenheit.",
+            "Je zwölf Glieder vom Wetter bis zu den Geschäftsbeziehungen. Zurzeit wirkt keine Trockenheit und keine Nässe.",
             "","Wirkungskette öffnen",Destination.Chain);
     }
 
@@ -210,7 +210,9 @@ internal static class GuideCatalog
         return new("breeding",garden,"Züchten und Saatgutbank","Eigene Saat von Erbse oder Buschbohne",
             book.Lines==0?"Handelssaat ist Hybridsaat: Ihre Nachkommen fallen verschieden aus. Lies die besten Linien aus, bis eine Sorte stabil ist und einen Namen tragen darf.":
             $"{book.Lines} Linien im Zuchtbuch, {lots} Saatposten mit Vorrat, {book.Named} Hofsorten."+
-            (flower!=null?$" Beet {flower.Id} blüht heute und lässt sich kreuzen.":" Wähle den Saatposten für die nächste Aussaat, verfolge Merkmale und Stammbaum."),
+            (flower!=null?$" Beet {flower.Id} blüht heute und lässt sich kreuzen.":
+            v.VarietyPair() is {} pair?$" Beet {pair.A.Id} und Beet {pair.B.Id} tragen verschiedene Saat. Der Beetvergleich mit der Frage Sorte misst den Unterschied.":
+            " Wähle den Saatposten für die nächste Aussaat, verfolge Merkmale und Stammbaum."),
             book.Lines==0?"Gewinne zuerst eigenes Saatgut: reife Erbsen oder Buschbohnen zwei Nächte stehen lassen und am Beet die Saat nehmen.":"",
             "Saatgutbank öffnen",Destination.ShowSeedBank,flower?.Id??0,Discover:true);
     }
