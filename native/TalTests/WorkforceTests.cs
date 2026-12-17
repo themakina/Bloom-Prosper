@@ -605,6 +605,7 @@ static class WorkforceTests
         return (Night(v),coop);
     }
     static int Duty(Worker w,string tool)=>w.Duties>>Array.IndexOf(Valley.StaffTools,tool)&1;
+    static bool Stall(string tool)=>tool.StartsWith("hen_",StringComparison.Ordinal);
 
     // One round at the stable: trough, feed and eggs once each, the watering can reserved, a reload inside every step.
     static void StableRound(){
@@ -619,7 +620,7 @@ static class WorkforceTests
         var kalle=v.Employee("kalle")!;var tomke=v.Employee("tomke")!;
         // The field decides: Kalle may water, feed and collect, grooming takes level 2, Tomke has never kept animals.
         Check(Duty(kalle,"hen_water")==1&&Duty(kalle,"hen_feed")==1&&Duty(kalle,"hen_collect")==1&&Duty(kalle,"hen_care")==0&&
-            Valley.StaffTools.Skip(6).All(tool=>Duty(tomke,tool)==0)&&Valley.StaffTools.Take(6).SequenceEqual(new[]{"water","roots","weed","feed","harvest","pick"}),"Aufgaben nach Fach und Stufe");
+            Valley.StaffTools.Where(Stall).All(tool=>Duty(tomke,tool)==0)&&Valley.StaffTools.Take(6).SequenceEqual(new[]{"water","roots","weed","feed","harvest","pick"}),"Aufgaben nach Fach und Stufe");
         Check(v.QuoteStaff("tomke","hen_feed",coop) is {Ok:false,Code:"skill",Reason:"Hühner füttern verlangt Tierpflege Stufe 1 (angelernt). Tomke hat Stufe 0 (ungelernt). Eine Fortbildung hilft."}&&
             v.QuoteStaff("kalle","hen_care",coop) is {Ok:false,Code:"skill"} groom&&groom.Reason.StartsWith("Hühner pflegen verlangt Tierpflege Stufe 2 (geübt). Kalle hat Stufe 1")&&
             v.QuoteStaff("kalle","hen_feed",coop) is {Ok:false,Code:"duty"}&&v.QuoteStaff("kalle","hen_feed",bed.Id) is {Ok:false,Code:"task"}&&
@@ -689,7 +690,7 @@ static class WorkforceTests
             Accept(v.Poultry(coop,"feed"));Drain(v);
             Accept(v.Poultry(coop,"water"));Drain(v);
             Accept(v.Engage("selma",Contract.Vollzeit));Accept(v.Engage("kalle",Contract.Aushilfe));Accept(v.Engage("frieda",Contract.Aushilfe));
-            Check(Valley.StaffTools.Skip(6).All(tool=>Duty(v.Employee("selma")!,tool)==1)&&v.PlanText(v.Employee("selma")!)=="Mo Di Mi Do Fr 08:00–16:00","Tierwirtin mit allen Stallaufgaben");
+            Check(Valley.StaffTools.Where(Stall).All(tool=>Duty(v.Employee("selma")!,tool)==1)&&v.PlanText(v.Employee("selma")!)=="Mo Di Mi Do Fr 08:00–16:00","Tierwirtin mit allen Stallaufgaben");
             v=Night(v);
             int wheat=v.F.Items["wheat"],saves=0,own=0,ill=0,rounds=0;
             decimal cash=v.F.Money,used=v.S.Water.Total;
@@ -745,7 +746,7 @@ static class WorkforceTests
     static void StableRules(){
         var (v,coop)=Stable();
         Accept(v.Engage("selma",Contract.Aushilfe));Accept(v.Engage("kalle",Contract.Aushilfe));
-        int stable=Valley.StaffTools.Skip(6).Sum(tool=>1<<Array.IndexOf(Valley.StaffTools,tool));
+        int stable=Valley.StaffTools.Where(Stall).Sum(tool=>1<<Array.IndexOf(Valley.StaffTools,tool));
         foreach(var w in v.Crew)w.Duties&=~stable;
         v.S.Staff!.Rules=0;
         var old=ValleyStore.Encode(v);
@@ -817,6 +818,89 @@ static class WorkforceTests
         Console.WriteLine("OK PERSONAL Stallregeln · älteres Personalbuch übernimmt die Stallarbeit beim ersten Schritt, fehlendes Futter einmal gemeldet und nach dem Kauf genutzt, zwei Ställe ohne doppelt versprochenes Futter, eigener Stallauftrag übergeben, Pflege bleibt ohne Stufe 2 beim Besitzer");
     }
 
+    // A seed line as the seed bank keeps it, without the generations before it.
+    static Strain SeedLine(Valley v,string crop,int seeds){
+        var bank=v.Diary.Bank??=new();
+        var line=new Strain{Id=bank.Next+1,Crop=crop,Dam=bank.Next,Generation=1,Filial=2,Born=v.F.Day,Last=v.F.Day,
+            Seeds=seeds,Grade=seeds,Saved=seeds};
+        bank.Next+=2;bank.Lines.Add(line);bank.Bred++;bank.Top=Math.Max(bank.Top,1);
+        v.F.Seeds[crop]+=seeds;
+        return line;
+    }
+    // Planned sowing changes hands with crop, spacing and seed lot. Its seed stays reserved and is used exactly once.
+    static void Sowing(){
+        var v=Valley.Create(263);
+        v.F.Money=300;v.F.Items["compost"]=1;
+        for(int i=0;i<6;i++)Accept(v.Order("hoe",new(2*i,0)));
+        Drain(v);
+        int radish=Planting.For(Valley.Content.Goods["radish"],0).Portions,pea=Planting.For(Valley.Content.Goods["pea"],0).Portions;
+        v.F.Seeds["radish"]=3*radish;
+        var line=SeedLine(v,"pea",pea);
+        Accept(v.ChooseSeed("pea",line.Id));
+        int[] bed=v.F.Tiles.Select(t=>t.Id).ToArray();
+        Accept(v.Engage("tomke",Contract.Aushilfe));Accept(v.Engage("enno",Contract.Aushilfe));
+        Accept(v.BookShift("tomke",v.F.Day,300,240));Accept(v.BookShift("enno",v.F.Day,300,240));
+        var tomke=v.Employee("tomke")!;
+        Until(v,()=>tomke.OnDuty&&v.Employee("enno")!.OnDuty,"Schichtbeginn");
+        decimal sown=v.F.Stats.GetValueOrDefault("sown");
+        Accept(v.Order("sow",At(v,0),"radish"));Accept(v.Order("sow",At(v,1),"radish"));Accept(v.Order("sow",At(v,2),"pea"));
+        Accept(v.Order("feed",At(v,3)));Accept(v.Order("sow",At(v,3),"radish"));
+        var planned=v.Player.Jobs.ToList();
+        Check(planned[2].Line==line.Id&&v.FreeSeed("radish")==0&&v.FreeOf("pea",line.Id)==0&&v.Player.Work==0,"Eigene Aussaat geplant");
+        // The rows of the task list and who may take them.
+        var rows=v.OpenStaffTasks().Where(t=>t.Tool=="sow").ToList();
+        Check(rows.Count==4&&rows.All(t=>t.Holder=="Du")&&rows[2].Title=="Aussäen · Erbse · Beet "+bed[2],"Aussaat in der Aufgabenliste · "+string.Join(" | ",rows.Select(t=>t.Title+" "+t.Holder)));
+        var skill=v.QuoteStaff("enno","sow",bed[0]);
+        Check(!skill.Ok&&skill.Code=="skill"&&skill.Reason.StartsWith("Aussäen verlangt Gartenpflege Stufe 2"),"Aussaat erst ab Stufe 2 · "+skill.Reason);
+        var quote=v.QuoteStaff("tomke","sow",bed[2]);
+        Check(quote.Ok&&quote.Kit==$"{v.StrainName(line)} · {(pea==1?"1 Saatportion":$"{pea} Saatportionen")}","Saatposten im Angebot · "+quote.Kit);
+        var shared=v.QuoteStaff("tomke","sow",bed[3]);
+        Check(!shared.Ok&&shared.Code=="taken"&&shared.Reason.StartsWith("An diesem Beet stehen weitere Aufträge von dir"),"Ein Beet bleibt in einer Hand · "+shared.Reason);
+        // One sowing from the list. The seed lot goes with it and stays reserved.
+        Accept(v.AssignStaff("tomke","sow",bed[2]));
+        Check(tomke.Body.Jobs.SequenceEqual([planned[2]])&&!v.Player.Jobs.Contains(planned[2])&&v.FreeOf("pea",line.Id)==0&&
+            v.OpenStaffTasks().Single(t=>t.Site==bed[2]).Holder=="Tomke Harms","Aussaat einzeln übergeben");
+        var claim=v.Order("sow",At(v,2),"radish");
+        Check(!claim.Ok&&claim.Message.StartsWith("Tomke Harms ist hier bereits eingeteilt (Aussäen)"),"Beet beim Personal · "+claim.Message);
+        var spent=v.Order("sow",At(v,4),"pea");
+        Check(!spent.Ok&&spent.Message.StartsWith("Zu wenig Saatgut"),"Saat beim Personal vorgemerkt · "+spent.Message);
+        // The rest of the plan through the order book. The bed with two orders stays with the player.
+        var passed=v.HandOver("tomke");
+        Check(passed.Ok&&passed.Message.StartsWith("2 Aufträge an Tomke Harms übergeben")&&passed.Message.EndsWith("Mehrere Aufträge am selben Ziel bleiben bei dir.")&&
+            tomke.Body.Jobs.SequenceEqual([planned[2],planned[0],planned[1]])&&v.Player.Jobs.SequenceEqual([planned[3],planned[4]])&&v.FreeSeed("radish")==0,
+            "Übergabe mit Aussaat · "+passed.Message);
+        v=Reload(v);tomke=v.Employee("tomke")!;
+        Check(tomke.Body.Jobs.Count(j=>j.Tool=="sow")==3&&v.FreeSeed("radish")==0&&v.FreeOf("pea",line.Id)==0,"Vorgemerkte Saat nach dem Laden");
+        // Saved in the middle of the first sowing.
+        Until(v,()=>tomke.Body.Work>0&&tomke.Body.Jobs[0].Tool=="sow","Aussaat beginnt");
+        string before=Canon(v);
+        v=Reload(v);tomke=v.Employee("tomke")!;
+        Check(Canon(v)==before&&tomke.Body.Work>0,"Mitten in der Aussaat gespeichert und geladen");
+        Until(v,()=>tomke.Body.Jobs.Count==0&&!v.Busy,"Aussaat erledigt");
+        var tiles=v.F.Tiles;
+        Check(tiles[0].Crop=="radish"&&tiles[1].Crop=="radish"&&tiles[2].Crop=="pea"&&tiles[3].Crop=="radish"&&tiles[3].Feed&&tiles[4].Crop==""&&
+            v.StrainOf(tiles[2]).Id==line.Id&&v.StrainOf(tiles[0]).Trade&&v.Line(line.Id)!.Seeds==0&&v.F.Seeds["radish"]==0&&v.F.Seeds["pea"]==0&&
+            v.F.Stats["sown"]==sown+4&&v.StaffTotals.Tasks==3&&tomke.Practice["care"]==3,"Saat genau einmal verbraucht · Linie bleibt · "+
+            string.Join(",",tiles.Select(t=>t.Crop+(t.Feed?"+":"")))+$" · Linie {v.StrainOf(tiles[2]).Id}/{line.Id} · Saat {v.F.Seeds["radish"]} {v.F.Seeds["pea"]} · gesät {v.F.Stats["sown"]-sown} · Arbeiten {v.StaffTotals.Tasks} · Übung {tomke.Practice["care"]}");
+        decimal labour=bed.Take(3).Sum(id=>v.Books.Centres.TryGetValue(id,out var pool)?pool.Parts.GetValueOrDefault(Valley.LabourPart):0);
+        Check(labour>0&&bed.Take(3).All(id=>v.Books.Centres[id].Parts.GetValueOrDefault(Valley.LabourPart)>0)&&v.Payroll.Count==2&&OneWageADay(v),"Lohnanteil auf den gesäten Beeten · "+labour);
+        // A sowing left at the end of the shift or by a stop is gone, and its seed is free again.
+        v.F.Seeds["radish"]=2*radish;
+        Accept(v.Order("sow",At(v,4),"radish"));Accept(v.Order("sow",At(v,5),"radish"));
+        Accept(v.AssignStaff("tomke","sow",bed[4]));Accept(v.AssignStaff("tomke","sow",bed[5]));
+        Check(v.FreeSeed("radish")==0&&v.Player.Jobs.Count==0,"Zweite Übergabe");
+        var stop=v.StopStaff("tomke");
+        Check(stop.Ok&&stop.Message.Contains("Die geplante Aussaat ist verworfen, die Saat ist wieder frei.")&&v.FreeSeed("radish")==2*radish&&
+            tomke.Body.Jobs.Count==0,"Abbruch gibt die Saat frei · "+stop.Message);
+        Accept(v.Order("sow",At(v,4),"radish"));Accept(v.Order("sow",At(v,5),"radish"));
+        Accept(v.AssignStaff("tomke","sow",bed[4]));Accept(v.AssignStaff("tomke","sow",bed[5]));
+        Accept(v.SendHome("tomke"));
+        Until(v,()=>!tomke.OnDuty,"Vorzeitiges Schichtende");
+        Check(v.FreeSeed("radish")>=radish&&Told(v,"schafft die Aussaat an ")&&Told(v,"Die Saat ist wieder frei.")&&tiles[5].Crop=="","Schichtende meldet liegengebliebene Aussaat");
+        v=Reload(v);
+        Console.WriteLine($"OK PERSONAL Aussaat · Erbse aus {v.StrainName(line)} und 2 Beete Radieschen an Tomke übergeben, Saat vorgemerkt, mitten in der Aussaat gespeichert und geladen, Saat genau einmal verbraucht, Linie bleibt, Lohnanteil {Euro.Show(labour)} auf den Beeten, Aussaat ab Gartenpflege Stufe 2, Beet mit zwei Aufträgen bleibt beim Spieler, Abbruch und Schichtende geben die Saat frei");
+    }
+
     public static void Run(){
         FirstShift();
         HarvestRun();
@@ -830,5 +914,6 @@ static class WorkforceTests
         StableRound();
         StableWeek();
         StableRules();
+        Sowing();
     }
 }

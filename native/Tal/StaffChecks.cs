@@ -288,6 +288,57 @@ public partial class Main
         GD.Print("OK PERSONAL STALL · Selma Aydin als Aushilfe mit allen vier Stallaufgaben eingestellt, Schicht 08:00–12:00, Lohn ",Euro.Show(pay)," einmal · ",
             "Tränke mit der Gießkanne, Stallfenster sperrt Tränke und Kanne mit ihrem Namen · Pflege aus der Aufgabenliste selbst übernommen · ",
             "mitten in „",Valley.Label(step),"“ gespeichert und geladen · Futter 2 Portionen, Tränke 2 l, 1 Ei je einmal, Brutei bleibt im Nest · ",controls," Bedienflächen ohne Überlagerung");
+
+        // Sowing (BP-025.08) stays the owner's plan: crop, spacing and seed lot. Tomke takes one planned bed
+        // from the task list and the others through the order book. The seed stays reserved until she sows.
+        Open("");LoadWorld(Valley.Create(263));V.F.Money=300;yield return 0;
+        Cell[] plots=[new(0,0),new(2,0),new(4,0)];
+        foreach(var at in plots){Must(Act(V.Order("hoe",at)),"Beet für die Aussaat");Drain();}
+        int[] plot=plots.Select(c=>V.At(c)!.Id).ToArray();
+        int portions=Planting.For(Valley.Content.Goods["radish"],0).Portions;
+        V.F.Seeds["radish"]=3*portions;
+        Ui.OpenStaff();yield return 0;
+        Hit("Bewerbung tomke");yield return 0;Hit("Einstellen Aushilfe auf Abruf");yield return 0;
+        var sower=V.Employee("tomke")!;
+        Must(Ui.StaffView is {Tab:0,Person:"tomke"}&&!Ui.HasAction("Aufgabe sow")&&Ui.HasAction("Aufgabe feed"),"Aussaat ohne eigenen Schalter");
+        for(int i=0;i<10&&Ui.HasAction("Dauer früher");i++){Hit("Dauer früher");yield return 0;}
+        for(int i=0;i<4;i++){Hit("Dauer später");yield return 0;}
+        controls=Ui.AuditPremium();
+        Hit("Schicht heute buchen");yield return 0;
+        // She waits for the owner's plan, so that nothing but the sowing is counted.
+        Hit("Selbstständig");yield return 0;
+        Must(sower.Booked is {Start:480,Minutes:240}&&!sower.Auto,"Schicht 08:00–12:00 gebucht");
+        decimal wallet=V.F.Money,shift=Valley.ShiftWage(sower.Rate,240);
+        Open("");yield return 0;
+        Until(()=>sower.OnDuty,"Schichtbeginn für die Aussaat");
+        foreach(var at in plots)Must(Act(V.Order("sow",at,"radish")),"Aussaat geplant");
+        Must(V.Player.Jobs.Count==3&&V.FreeSeed("radish")==0&&V.Player.Work==0,"Drei Beete Radieschen geplant");
+        Ui.OpenStaff(1);yield return 0;
+        var sowing=V.QuoteStaff("tomke","sow",plot[1]);
+        string slot1=$"{Valley.Clock((int)sowing.Start)}–{Valley.Clock((int)Math.Ceiling(sowing.End))} · {Euro.Show(sowing.Cost)}";
+        Must(Ui.StaffView.Rows==3&&sowing.Ok&&sowing.Kit==$"Handelssaat · {(portions==1?"1 Saatportion":$"{portions} Saatportionen")}"&&
+            Ui.StaffCell("tomke","sow",plot[1])==slot1&&Ui.HasAction($"Zuteilen tomke sow {plot[1]}"),"Aussaat in der Aufgabenliste");
+        controls+=Ui.AuditPremium();Shot("personal-aussaat");
+        Hit($"Zuteilen tomke sow {plot[1]}");yield return 0;
+        Must(V.Player.Jobs.Count==2&&sower.Body.Jobs.Single() is {Tool:"sow",K:"radish"} first&&first.Id==plot[1]&&V.FreeSeed("radish")==0&&
+            Ui.StaffCell("tomke","sow",plot[1])=="eingeteilt"&&V.OpenStaffTasks().Count(t=>t.Holder=="Du")==2,"Ein Beet aus der Liste übernommen");
+        Tab("Team",0);yield return 0;
+        Hit("Aufträge übergeben");yield return 0;
+        Must(V.Player.Jobs.Count==0&&sower.Body.Jobs.Count==3&&sower.Body.Jobs.All(j=>j.Tool=="sow"&&j.K=="radish")&&V.FreeSeed("radish")==0,"Übrige Aussaat übergeben");
+        controls+=Ui.AuditPremium();
+        Open("");yield return 0;
+        Until(()=>sower.Body.Work>0&&sower.Body.Jobs[0].Tool=="sow","Tomke beginnt die Aussaat");
+        World.Camera(V,0,true);yield return 0;
+        Must(World.CrewShown("tomke"),"Figur am Beet");
+        Slot=3;Must(Save(false),"Speichern mitten in der Aussaat");
+        var seeded=V;Load(3);yield return 0;
+        sower=V.Employee("tomke")!;
+        Must(V!=seeded&&!Store.Recovered&&sower.Body.Work>0&&ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(seeded)),"Aussaat nach dem Laden");
+        Until(()=>sower.Body.Jobs.Count==0,"Aussaat beendet");
+        Must(plot.All(id=>V.F.Find(id)!.Crop=="radish")&&V.F.Seeds["radish"]==0&&V.StaffTotals.Tasks==3&&V.Payroll.Count==1&&V.F.Money==wallet-shift,
+            $"Drei Beete gesät, Saat und Lohn je einmal · {V.F.Seeds["radish"]} Saat · {V.StaffTotals.Tasks} Arbeiten · {V.Payroll.Count} Lohnzettel");
+        GD.Print("OK PERSONAL AUSSAAT · Tomke Harms übernimmt 3 geplante Beete Radieschen, eines aus der Aufgabenliste (",slot1,"), zwei über „Meine Aufträge übergeben“ · ",
+            "Saat bleibt vorgemerkt · mitten in der Aussaat gespeichert und geladen · Saat genau einmal verbraucht, Lohn ",Euro.Show(shift)," einmal · ",controls," Bedienflächen ohne Überlagerung");
         // The camera probe follows without a frame of its own. Leave no window behind.
         Open("");yield return 0;
         Store=primary;Slot=slot;

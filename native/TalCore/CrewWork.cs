@@ -34,6 +34,12 @@ public sealed partial class Valley
     int FodderPromised(int site)=>Player.Jobs.Concat(S.Staff?.Crew.SelectMany(w=>w.Body.Jobs)??[])
         .Where(j=>j.Tool=="hen_feed"&&j.Id!=site).Sum(j=>Coop(j.Id) is {} f?Math.Max(0,f.Need-f.Feed):0);
     TaskOrder HomeRun()=>new("deliver",Home.Door,Home.Id);
+    // Sowing follows the owner's plan: crop, spacing and seed lot are fixed when the order is placed.
+    // Employees take it on only when the owner hands it over. Its seed stays reserved while they hold it.
+    IEnumerable<TaskOrder> StaffSowing=>S.Staff?.Crew.SelectMany(w=>w.Body.Jobs).Where(j=>j.Tool=="sow")??[];
+    TaskOrder? PlannedSowing(int site)=>Player.Jobs.Find(j=>j.Tool=="sow"&&j.Id==site)??StaffSowing.FirstOrDefault(j=>j.Id==site);
+    bool SowOpen(TaskOrder j)=>By(j.Id) is {Owner:0,Grows:true} site&&site.Door==j.Goal&&F.Find(j.Id) is {Crop:""}&&SeedAtHand(j);
+    static string Beds(IReadOnlyList<int> ids)=>ids.Count==1?$"Beet {ids[0]}":$"den Beeten {string.Join(", ",ids)}";
     public Worker? CanHolder=>S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>CanJob(j.Tool)));
     public Worker? WheelHolder=>S.Staff?.Crew.Find(w=>w.Wheel);
     bool PlayerUsesCan=>Player.Jobs.Any(j=>j.Tool is "water" or "roots" or "fill" or "store" or "hen_water"||WaterWork(j.Tool));
@@ -58,6 +64,7 @@ public sealed partial class Valley
     public string StaffJobTitle(TaskOrder j)=>j.Tool switch{
         "deliver"=>"Ernte einlagern","fill"=>"Wasser holen",
         "pick" or "roots"=>$"{Label(j.Tool)} · {FruitName(By(j.Id)?.Cultivar)}",
+        "sow"=>$"{Label(j.Tool)} · {(Content.Goods.TryGetValue(j.K,out var seed)?seed.Name:j.K)} · Beet {j.Id}",
         _ when CoopJob(j.Tool)=>$"{Label(j.Tool)} · Hühnerstall{(S.Flocks.Count>1?" "+j.Id:"")}",
         _=>$"{Label(j.Tool)} · {(F.Find(j.Id) is {Crop.Length:>0} bed?Content.Goods[bed.Crop].Name+" · ":"")}Beet {j.Id}"};
     public IEnumerable<string> StaffKit(Worker w){
@@ -68,7 +75,7 @@ public sealed partial class Valley
 
     // The player always keeps an owned implement. The first employee who needs a free one uses it.
     ContentCard? StaffImplement(Worker w,TaskOrder job){
-        if(!StaffTools.Contains(job.Tool)||WorkTool(job) is not {} card||Player.Jobs.Any(j=>j.Tool==job.Tool))return null;
+        if(!StaffTools.Contains(job.Tool)||WorkTool(job) is not {} card||Player.Jobs.Any(j=>j.Tool==job.Tool&&j!=job))return null;
         foreach(var other in S.Staff!.Crew){
             if(other==w)return card;
             if(other.OnDuty&&other.Body.Jobs.FirstOrDefault()?.Tool==job.Tool)return null;
@@ -121,7 +128,7 @@ public sealed partial class Valley
     bool Wanted(string tool,Site site)=>Kept(tool,site)=="";
     TaskOrder StaffJob(string tool,Site site)=>new(tool,site.Door,site.Id){
         DoseLitres=tool=="water"&&MorningSettings.Water!=CareWater.Auffüllen?0:null};
-    bool StaffJobOpen(TaskOrder j)=>By(j.Id) is {} site&&site.Door==j.Goal&&TaskOpen(j.Tool,site);
+    bool StaffJobOpen(TaskOrder j)=>j.Tool=="sow"?SowOpen(j):By(j.Id) is {} site&&site.Door==j.Goal&&TaskOpen(j.Tool,site);
     Worker? AssignedWorker(int site)=>S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>j.Id==site&&StaffTools.Contains(j.Tool)));
     // The same piece of work: any job at a bed or tree, the same task at a stable.
     static bool SameWork(TaskOrder j,string tool,int site)=>j.Id==site&&(CoopJob(tool)||CoopJob(j.Tool)?j.Tool==tool:j.Tool!="walk");
@@ -138,6 +145,9 @@ public sealed partial class Valley
                 int units=tool=="hen_collect"?StaffEggs(Coop(site.Id)!):CropJob(tool)?ReadyLoad(job).units:0;
                 list.Add(new(tool,site.Id,StaffJobTitle(job),units,Claimant(tool,site.Id)){Kept=Kept(tool,site)});
             }
+        // Planned sowings, the owner's own and those already handed over. Only the owner places them.
+        foreach(var j in Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow"&&By(j.Id) is {Owner:0}).OrderBy(j=>j.Id))
+            list.Add(new("sow",j.Id,StaffJobTitle(j),0,Claimant("sow",j.Id)));
         return list;
     }
 
@@ -200,8 +210,9 @@ public sealed partial class Valley
     // Qualification, availability, double assignment, equipment, vehicle, path and time, in this order.
     public StaffQuote QuoteStaff(string key,string tool,int siteId)=>Employee(key) is not {} w?
         new("",false,"Diese Person arbeitet nicht auf deinem Hof.",0,0,0,""){Code="duty"}:
-        !StaffTools.Contains(tool)||By(siteId) is not {} site?new(w.Name,false,"Diese Aufgabe ist erledigt oder nicht mehr offen.",0,0,0,""){Code="task"}:
-        QuoteStaff(w,StaffJob(tool,site));
+        !StaffTools.Contains(tool)||By(siteId) is not {} site||(tool=="sow"?PlannedSowing(siteId):StaffJob(tool,site)) is not {} job?
+            new(w.Name,false,"Diese Aufgabe ist erledigt oder nicht mehr offen.",0,0,0,""){Code="task"}:
+        QuoteStaff(w,job);
     StaffQuote QuoteStaff(Worker w,TaskOrder job){
         string first=w.Name.Split(' ')[0],tool=job.Tool;
         int siteId=job.Id;
@@ -213,7 +224,11 @@ public sealed partial class Valley
             return Refuse($"{Label(tool)} verlangt {FieldName(need.Field)} Stufe {need.Level} ({LevelNames[need.Level]}). {first} hat Stufe {level} ({LevelNames[level]}). Eine Fortbildung hilft.","skill");
         if(!w.OnDuty)return Refuse($"{first} ist nicht im Dienst · {StaffStatus(w)}.","duty");
         if(F.Minutes>=w.Until)return Refuse($"Die Schicht von {first} endet gerade.","time");
-        if(Player.Jobs.Any(j=>SameWork(j,tool,siteId)))return Refuse(CoopJob(tool)?"Diese Stallarbeit hast du selbst eingeplant.":"Dieses Ziel hast du selbst eingeplant.","taken");
+        // A planned sowing changes hands exactly as it was placed, as long as the owner has not begun it.
+        if(tool=="sow"&&Player.Jobs.Contains(job)){
+            if(Player.Jobs[0]==job&&Player.Work>0)return Refuse("Mit dieser Aussaat hast du schon begonnen.","taken");
+            if(Player.Jobs.Count(j=>SameWork(j,tool,siteId))>1)return Refuse("An diesem Beet stehen weitere Aufträge von dir. Ein Beet bleibt in einer Hand.","taken");
+        }else if(Player.Jobs.Any(j=>SameWork(j,tool,siteId)))return Refuse(CoopJob(tool)?"Diese Stallarbeit hast du selbst eingeplant.":"Dieses Ziel hast du selbst eingeplant.","taken");
         foreach(var other in Crew)
             if(other.Body.Jobs.Any(j=>StaffTools.Contains(j.Tool)&&SameWork(j,tool,siteId)))
                 return Refuse(other==w?"Bereits vorgemerkt.":$"{other.Name} ist hier bereits eingeteilt.","taken");
@@ -236,6 +251,7 @@ public sealed partial class Valley
                 return Refuse("Das Hühnerfutter ist schon für einen anderen Stall vorgemerkt. Deine eigenen Aufträge haben Vorrang.","fodder");
             kit="Hühnerfutter";
         }
+        if(tool=="sow")kit=$"{StrainName(job.Line)} · {Portions(job.SeedCost)}";
         if(tool=="hen_collect"){
             // Eggs are taken as far as the crate has room. The store must hold the whole nest, as for the owner.
             bool wheel=w.Wheel||WheelFree&&MayWheel(w);
@@ -279,7 +295,14 @@ public sealed partial class Valley
         var q=QuoteStaff(key,tool,siteId);
         if(!q.Ok)return No(q.Reason);
         var w=Employee(key)!;
-        var job=StaffJob(tool,By(siteId)!);
+        var job=tool=="sow"?PlannedSowing(siteId)!:StaffJob(tool,By(siteId)!);
+        if(tool=="sow"){
+            // The owner's own order leaves the owner's list unchanged. Its seed stays reserved with the employee.
+            var head=Player.Jobs.FirstOrDefault();
+            Player.Jobs.Remove(job);
+            if(head!=Player.Jobs.FirstOrDefault()){Player.Road.Clear();Player.Work=0;}
+            SecureLoad();
+        }
         Enlist(w,job);
         return Yes($"{w.Name}   ·   {StaffJobTitle(job)}   ·   etwa {Clock((int)q.Start)} bis {Clock((int)Math.Ceiling(q.End))} Uhr   ·   Lohnanteil {Euro.Show(q.Cost)}   ·   {q.Kit}");
     }
@@ -372,13 +395,21 @@ public sealed partial class Valley
     void Settle(Worker w){
         if(w.Wheel&&w.Load==null&&!w.Body.Jobs.Any(j=>LoadJob(j.Tool)||j.Tool=="deliver"))w.Wheel=false;
     }
+    // A sowing an employee leaves behind is done by nobody else. Its seed is free again, and the owner hears it once.
+    void Unsown(Worker w,IEnumerable<TaskOrder> left){
+        var beds=left.Where(j=>j.Tool=="sow").Select(j=>j.Id).ToList();
+        if(beds.Count>0)AddNotice($"{w.Name} schafft die Aussaat an {Beds(beds)} nicht mehr. Die Saat ist wieder frei. Plane die Aussaat neu, wenn sie noch kommen soll.",
+            BulletinKind.Warning,beds[0],"crew");
+    }
     public Result StopStaff(string key){
         if(Employee(key) is not {} w||!w.Body.Jobs.Any(j=>StaffTools.Contains(j.Tool)))return No("Keine offenen Aufträge.");
         int n=w.Body.Jobs.Count(j=>StaffTools.Contains(j.Tool));
+        bool sowing=w.Body.Jobs.Any(j=>j.Tool=="sow");
         StandDown(w);w.Auto=false;
         w.Mood=Math.Max(0,w.Mood-(w.Card.Trait=="gelassen"?1:3));
         return Yes($"{n} {(n==1?"Auftrag":"Aufträge")} von {w.Name} gestoppt. Gießkanne und Geräte sind wieder frei."+
-            (w.Load!=null?" Die Ernte wird noch eingelagert.":"")+" Schalte die selbstständige Arbeit wieder ein, wenn es weitergehen soll.");
+            (w.Load!=null?" Die Ernte wird noch eingelagert.":"")+(sowing?" Die geplante Aussaat ist verworfen, die Saat ist wieder frei.":"")+
+            " Schalte die selbstständige Arbeit wieder ein, wenn es weitergehen soll.");
     }
 
     // A newly reached qualification is switched on at once. The owner may switch it off again.
@@ -436,6 +467,8 @@ public sealed partial class Valley
             bool open=StaffJobOpen(j)&&(j.Tool!="feed"||F.Items["compost"]>Player.Jobs.Count(p=>p.Tool=="feed"));
             if(open&&CropJob(j.Tool)&&ReadyLoad(j).units is var units&&(units>Capacity-Stock||LoadUnits(w)+units>StaffLimit(w)))open=false;
             if(open&&j.Tool=="hen_collect"&&(Coop(j.Id)!.Eggs.Count>Capacity-Stock||LoadUnits(w)>=StaffLimit(w)))open=false;
+            if(!open&&j.Tool=="sow")AddNotice($"{w.Name} lässt die Aussaat an Beet {j.Id} aus. "+(F.Find(j.Id) is {Crop:""}?
+                "Die Saat aus diesem Posten ist nicht mehr vorrätig.":"Das Beet ist nicht mehr frei."),BulletinKind.Warning,j.Id,"crew");
             if(!open){Drop(w);return;}
         }
         if(j.Tool is "water" or "roots" or "hen_water"&&S.Water.Well>0&&S.Water.Can<StaffWater(j)){
@@ -444,6 +477,7 @@ public sealed partial class Valley
         if(a.At!=j.Goal){
             if(w.Way.Count==0){
                 if(Map.Find(a.At,j.Goal) is not {} route){
+                    Unsown(w,a.Jobs);
                     StandDown(w);
                     AddNotice($"{w.Name} findet keinen Zugang. Die Aufträge sind wieder offen.",BulletinKind.Warning,j.Id,"crew");
                     return;
@@ -496,6 +530,7 @@ public sealed partial class Valley
         var a=w.Body;
         int keep=a.Jobs.Count>0&&(a.Work>0||a.Jobs[0].Tool=="deliver")?1:0;
         if(a.Jobs.Count>keep){
+            Unsown(w,a.Jobs.Skip(keep));
             a.Jobs.RemoveRange(keep,a.Jobs.Count-keep);
             if(keep==0){a.Work=0;w.Way.Clear();}
             Revision++;
@@ -512,6 +547,7 @@ public sealed partial class Valley
     void Recall(Worker w){
         var a=w.Body;
         if(!w.OnDuty&&a.Jobs.Count==0&&w.Load==null&&!w.Wheel)return;
+        Unsown(w,a.Jobs);
         a.Jobs.Clear();a.Work=0;a.At=Home.Door;a.Next=null;a.Alpha=0;w.Way.Clear();w.Load=null;w.Wheel=false;
         w.Until=w.From=0;w.Began=0;Revision++;
     }
@@ -580,7 +616,9 @@ public sealed partial class Valley
                 if(j.Tool=="fill"){if(j!=new TaskOrder("fill",Well.Door,Well.Id))return false;continue;}
                 if(j.Tool=="deliver"){if(j!=HomeRun())return false;continue;}
                 if(!StaffTools.Contains(j.Tool)||By(j.Id) is not {Owner:0} site||
-                   j with{WaterTarget=null,DoseLitres=null}!=new TaskOrder(j.Tool,site.Door,site.Id)||
+                   (j.Tool=="sow"?!Content.Crop(j.K)||!Planting.Valid(j.Density)||j.Line<0||
+                       j!=new TaskOrder("sow",site.Door,site.Id,j.K){Density=j.Density,Line=j.Line}:
+                       j with{WaterTarget=null,DoseLitres=null}!=new TaskOrder(j.Tool,site.Door,site.Id))||
                    j.Tool!="water"&&(j.WaterTarget!=null||j.DoseLitres!=null)||j.WaterTarget is <0 or >=100||
                    j.DoseLitres!=null&&(j.WaterTarget!=null||!Irrigation.ValidDose(j.DoseLitres)))return false;
                 // One actor per bed or tree. At a stable each task has one actor.

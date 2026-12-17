@@ -105,7 +105,8 @@ public sealed partial class Valley
     public const decimal RaiseStep=.20m,FocusPremium=.40m,BonusAmount=5m,RateCeiling=9m;
     public static readonly string[] StaffFields=["care","harvest","animals","trade"];
     // Duties are saved as bits in this order. New tasks are only ever appended.
-    public static readonly string[] StaffTools=["water","roots","weed","feed","harvest","pick","hen_water","hen_feed","hen_care","hen_collect"];
+    // Sowing is never taken on alone: crop, spacing and seed lot come from the owner's plan.
+    public static readonly string[] StaffTools=["water","roots","weed","feed","harvest","pick","hen_water","hen_feed","hen_care","hen_collect","sow"];
     public const int StaffRules=1;
     public static readonly string[] LevelNames=["ungelernt","angelernt","geübt","erfahren","Fachkraft","meisterlich"];
     public static string FieldName(string field)=>field switch{
@@ -118,7 +119,7 @@ public sealed partial class Valley
         _=>"Einzelne Schichten von 2 bis 6 Stunden · ohne Lohnfortzahlung"};
     // Which field a task belongs to and the level it requires.
     public static (string Field,int Level) Demand(string tool)=>tool switch{
-        "water" or "roots" or "weed"=>("care",1),"feed"=>("care",2),"harvest"=>("harvest",1),"pick"=>("harvest",2),
+        "water" or "roots" or "weed"=>("care",1),"feed" or "sow"=>("care",2),"harvest"=>("harvest",1),"pick"=>("harvest",2),
         "hen_water" or "hen_feed" or "hen_collect"=>("animals",1),"hen_care"=>("animals",2),_=>("",9)};
     public static int ShiftDays(Contract kind)=>kind switch{Contract.Teilzeit=>3,Contract.Vollzeit=>5,_=>0};
     public static int ShiftMinutes(Contract kind)=>kind switch{Contract.Teilzeit=>240,Contract.Vollzeit=>480,_=>0};

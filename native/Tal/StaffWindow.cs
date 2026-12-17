@@ -259,19 +259,24 @@ public partial class Hud
         // Garden and orchard in the first two rows, the stable below.
         for(int i=0;i<Valley.StaffTools.Length;i++){
             string tool=Valley.StaffTools[i];
+            // Sowing has no switch: it follows the owner's plan and changes hands only when handed over.
+            if(tool=="sow")continue;
             var (field,level)=Valley.Demand(tool);
             int bit=1<<i;
             ToggleButton(1000+150*(i%3),452+34*(i/3),145,31,Valley.Label(tool),()=>App.Act(V.SetDuties(key,w.Duties^bit,w.Auto),true),
                 blocked:Valley.Level(w,field)>=level?null:$"{Valley.Label(tool)} verlangt {Valley.FieldName(field)} Stufe {level} ({Valley.LevelNames[level]}). {FirstName(w)} hat Stufe {Valley.Level(w,field)}. Eine Fortbildung hilft.",
                 on:(w.Duties&bit)!=0&&Valley.Level(w,field)>=level,size:15,control:"Aufgabe "+tool);
         }
+        var sowing=Valley.Demand("sow");
+        T(Valley.Level(w,sowing.Field)>=sowing.Level?"Aussaat · nur auf deine Übergabe":
+            $"Aussaat ab {Valley.FieldName(sowing.Field)} Stufe {sowing.Level}",1150,570,295,15,Fade);
         int held=w.Body.Jobs.Count(j=>Valley.StaffTools.Contains(j.Tool));
         Button(1000,593,218,36,held>0?$"{held} {(held==1?"Auftrag":"Aufträge")} stoppen":"Aufträge stoppen",()=>App.Act(V.StopStaff(key),true),
-            blocked:held>0?null:"Keine offenen Aufträge.",size:15,control:"Aufträge stoppen",advice:"Gibt Gießkanne und Schubkarre sofort frei. Ernte in der Kiste wird noch eingelagert.");
+            blocked:held>0?null:"Keine offenen Aufträge.",size:15,control:"Aufträge stoppen",advice:"Gibt Gießkanne und Schubkarre sofort frei. Ernte in der Kiste wird noch eingelagert, übergebene Aussaat verworfen.");
         int mine=V.Player.Jobs.Count(j=>Valley.StaffTools.Contains(j.Tool));
         Button(1227,593,218,36,"Meine Aufträge übergeben",()=>App.Act(V.HandOver(key),true),
             blocked:!w.OnDuty?$"{FirstName(w)} ist nicht im Dienst.":mine==0?"In deiner Auftragsliste steht keine Arbeit, die Personal übernehmen kann.":null,size:15,control:"Aufträge übergeben",
-            advice:"Passende Aufträge aus deinem Arbeitsplan wechseln unverändert. Die Gießkanne wechselt nur für alle Gießaufträge zusammen.");
+            advice:"Passende Aufträge aus deinem Arbeitsplan wechseln unverändert, die Aussaat mit Kultur, Abstand und Saatposten. Die Gießkanne wechselt nur für alle Gießaufträge zusammen.");
 
         // Wage, training and the end of the contract.
         T("Lohn und Entwicklung",1000,650,445,22,Ink,false,true);
@@ -315,7 +320,7 @@ public partial class Hud
         if(open.Count==0){
             Box(530,194,915,486,Leaf,18);
             T("Keine offene Hofarbeit",561,400,853,28,Ink,true,true);
-            T("Gießen, Jäten, Düngen, Ernten und die Stallarbeit erscheinen hier, sobald ein Beet, ein Baum oder ein Stall sie braucht.",561,444,853,17,Fade,true);
+            T("Gießen, Jäten, Düngen, Ernten und die Stallarbeit erscheinen hier, sobald ein Beet, ein Baum oder ein Stall sie braucht. Deine geplante Aussaat steht hier zur Übergabe.",561,444,853,17,Fade,true);
         }
         int y=194,n=0;
         foreach(var (task,quotes) in taskRows){
@@ -335,7 +340,8 @@ public partial class Hud
                 string cell=StaffCellText(task,q,who);
                 if(task.Holder==who.Name){T(cell,x,y+25,166,15,Green,true);continue;}
                 if(q.Ok)Button(x,y+7,166,36,cell,()=>App.Act(V.AssignStaff(who.Key,task.Tool,task.Site),true),size:14,control:id,
-                    advice:$"{q.Kit}. Lohnanteil {Euro.Show(q.Cost)}, mit der Schicht bereits bezahlt."+(task.Kept==Valley.CrossKept?" Die Frischernte verwirft die Kreuzung.":""));
+                    advice:$"{q.Kit}. Lohnanteil {Euro.Show(q.Cost)}, mit der Schicht bereits bezahlt."+(task.Kept==Valley.CrossKept?" Die Frischernte verwirft die Kreuzung.":"")+
+                        (task.Tool=="sow"?" Die Aussaat wechselt unverändert aus deinem Arbeitsplan.":""));
                 else Button(x,y+7,166,36,cell,()=>{},blocked:q.Reason,size:14,control:id);
             }
             y+=54;
