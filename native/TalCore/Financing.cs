@@ -1,10 +1,13 @@
+using System.Text.Json.Serialization;
 using Bloom;
 using static Bloom.Result;
 namespace Tal;
 
 public enum CreditRisk { Off, Gentle, Normal, Strict }
 public enum CreditAction { Borrow, Instalment, Settle, Defer, Extend }
-public sealed record MoneyRules(CreditRisk Risk=CreditRisk.Off,bool Aid=true,bool Insolvency=false)
+// Closure is the optional end of a farm that stays unable to pay during recovery.
+public sealed record MoneyRules(CreditRisk Risk=CreditRisk.Off,bool Aid=true,bool Insolvency=false,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] bool Closure=false)
 {
     // Game weeks. These are explicit balancing parameters, not real bank rates.
     public decimal Rate=>Risk switch {CreditRisk.Gentle=>.005m,CreditRisk.Normal=>.01m,CreditRisk.Strict=>.02m,_=>0};
@@ -41,15 +44,19 @@ public sealed record FarmLoan(int Start,int Due,decimal Original,decimal Princip
 // One finite village credit fund. Only actually paid interest replenishes it.
 // Lifetime counters reconcile to the rolling journal even after individual days expire.
 public sealed record Financing(MoneyRules Rules,FarmLoan? Loan=null,int NextApplication=0,
-    decimal Drawn=0,decimal Repaid=0,decimal Interest=0,int Cases=0)
+    decimal Drawn=0,decimal Repaid=0,decimal Interest=0,int Cases=0,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] int Closed=0)
 {
     public const decimal Initial=200;
     public const decimal ProtectedCash=8;
+    // With the closure rule: four weeks of recovery, then a full week without any payment ends the farm.
+    public const int Recovery=28,Silence=7;
     public decimal Funds=>Initial-Drawn+Repaid+Interest;
     public static bool Valid(State state){
         var f=state.Farm;
         var bank=state.Finance;
-        if(bank!=null&&(bank.Rules==null||!Enum.IsDefined(bank.Rules.Risk)||
+        if(bank!=null&&(bank.Rules==null||!Enum.IsDefined(bank.Rules.Risk)||bank.Rules.Closure&&!bank.Rules.Insolvency||
+            bank.Closed<0||bank.Closed>f.Day||bank.Closed>0&&(!bank.Rules.Closure||bank.Loan is not {Crisis:>0} open||bank.Closed<open.Crisis+Recovery)||
             bank.Cases<0||bank.Cases>f.Day||bank.NextApplication<0||bank.NextApplication>f.Day+28||
             !Euro.Valid(bank.Drawn)||!Euro.Valid(bank.Repaid)||!Euro.Valid(bank.Interest)||
             bank.Drawn-bank.Repaid!=(bank.Loan?.Principal??0)||bank.Funds<0||
@@ -83,6 +90,7 @@ public sealed partial class Valley
     public Financing Bank=>S.Finance??NoCredit;
     public Result SetMoneyRules(MoneyRules rules){
         if(rules==null||!Enum.IsDefined(rules.Risk))return No("Wähle ein gültiges Risikoprofil.");
+        if(rules.Closure&&!rules.Insolvency)return No("Die Betriebsaufgabe setzt das Verfahren bei Zahlungsunfähigkeit voraus.");
         if(Bank.Loan!=null)return No("Der laufende Vertrag behält seine Regeln bis zur Rückzahlung.");
         if(Bank.Rules==rules)return No("Die Einstellungen sind bereits aktiv.");
         S.Finance=Bank with{Rules=rules};Revision++;
@@ -166,16 +174,38 @@ public sealed partial class Valley
             return "Sanierung · Zinsstopp. 8,00 € bleiben geschützt.";
         }
         decimal payment=Math.Min(loan.Balance,Euro.Round(Math.Max(0,F.Money-Financing.ProtectedCash)/2));
-        if(payment==0)return "";
+        if(payment==0)return GiveUp();
         decimal charge=Math.Min(loan.Carry,payment),principal=payment-charge;
         if(!Game.TransferCredit(-principal,charge))return "Sanierungsrate nicht gebucht. Hofkasse prüfen.";
         var next=loan.Principal==principal?null:loan with{Principal=loan.Principal-principal,Carry=loan.Carry-charge};
         S.Finance=PayDown(Bank,next,principal,charge,F.Day);
         return next==null?"Sanierung abgeschlossen.":$"Sanierungsrate {Euro.Show(payment)}.";
     }
+    static decimal Paid(Daybook log)=>log.Repaid+log.Expense.GetValueOrDefault("Kreditzinsen");
+    // Evening on which the farm closes unless a payment arrives first. 0 without the closure rule or recovery.
+    public int ClosingDay(){
+        if(Bank is not {Rules.Closure:true,Closed:0,Loan:{Crisis:>0} loan})return 0;
+        int last=Paid(F.Log)>0?F.Day:0;
+        for(int i=F.Reports.Count-1;last==0&&i>=0&&F.Reports[i].Day>=F.Day-Financing.Silence;i--)
+            if(Paid(F.Reports[i].Log)>0)last=F.Reports[i].Day;
+        return Math.Max(loan.Crisis+Financing.Recovery,last+Financing.Silence);
+    }
+    public bool FarmClosed=>Bank.Closed>0;
+    string GiveUp(){
+        int end=ClosingDay();
+        if(end==0||F.Day<end)return "";
+        S.Finance=Bank with{Closed=F.Day};Revision++;
+        return "Betriebsaufgabe · Der Hof konnte seine Schuld nicht mehr bedienen.";
+    }
     public string? CreditWarning(bool persistent=false){
         if(Bank.Loan is not {} loan)return null;
-        if(loan.Crisis>0)return persistent?$"Sanierung · {Euro.Show(loan.Balance)} offen. 8,00 € sind geschützt.":null;
+        if(FarmClosed)return $"Betriebsaufgabe an Tag {Bank.Closed} · {Euro.Show(loan.Balance)} blieben offen.";
+        if(loan.Crisis>0){
+            int end=ClosingDay();
+            if(!persistent&&(end==0||end-F.Day is not (7 or 2 or 0)))return null;
+            return $"Sanierung · {Euro.Show(loan.Balance)} offen. 8,00 € sind geschützt."+
+                (end>0?$" Ohne Sanierungsrate bis zum Abend von Tag {end} endet der Hof.":"");
+        }
         int left=loan.Due-F.Day;
         if(left>2||!persistent&&left is not (2 or 0 or -6))return null;
         string time=left<0?$"seit Tag {loan.Due} offen":left==0?"heute fällig":$"an Tag {loan.Due} fällig";
