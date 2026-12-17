@@ -27,6 +27,7 @@ internal static class HabitatTests
         WindReadings();
         AirflowReadings();
         WindLoadReadings();
+        AirCargoReadings();
         Individuals();
         var original=Valley.Create(263);
         Check(original.Diary.Nature==null,"Der ältere Stand muss ohne Vegetationsblock funktionieren");
@@ -347,6 +348,162 @@ internal static class HabitatTests
         Check(one.FloraAt(new(3,3)).Height==23&&one.FloraAt(new(4,3)).Height==168,"Ein Quadratmeter");
         Console.WriteLine($"OK RASEN · Einzelklick und {plot.Count} m² über {n} Stopps, Beetrand, Rechte, Abbruch, Mulch, Laden und Fortsetzung");
     }
+    // The yard of the airflow readings with a fence in the open: sheds on
+    // x -6..-3 and 1..4, z 2..4, the gap between them on x -2..0.
+    static Valley DriftYard()
+    {
+        var farm=Valley.Create(263);
+        farm.F.Money=5000;
+        Accept(farm.Build("shed",new(-6,2)));Accept(farm.Build("shed",new(1,2)));
+        Accept(farm.BuildLine("fence",Enumerable.Range(6,5).Select(x=>new Cell(x,0))));
+        return farm;
+    }
+
+    static void AirCargoReadings()
+    {
+        var farm=DriftYard();
+        var bytes=ValleyStore.Encode(farm);
+        var grid=farm.Climate;
+        var north=new Wind(0,1,5,8);
+        Cell field=new(9,-8),slot=new(-1,3),lee=new(-4,5),foot=new(3,1);
+        static bool Near(float a,float b,float e=1e-4f)=>Math.Abs(a-b)<=e;
+        // The stream is the wind map: its readings at the centre of a field,
+        // linear in between, nothing inside a room.
+        foreach(var c in new[]{field,slot,lee,foot}){
+            var w=grid.WindAt(c,north);
+            var s=grid.Stream(c.X+.5f,c.Z+.5f,north);
+            Check(Near(s.X,w.X*w.Speed/5)&&Near(s.Z,w.Z*w.Speed/5)&&Near(s.Gust,w.Gust/5)&&Near(s.Churn,w.Turbulence),$"Strömung in der Feldmitte {c}");
+        }
+        var west=grid.Stream(-1.5f,3.5f,north);
+        var east=grid.Stream(-.5f,3.5f,north);
+        var between=grid.Stream(-1,3.5f,north);
+        Check(Near(between.Z,(west.Z+east.Z)/2)&&Near(between.Churn,(west.Churn+east.Churn)/2)&&between.Rate>1.2f,"Strömung zwischen zwei Feldern");
+        Check(grid.Walled(new(-5,3))&&!grid.Walled(lee)&&!grid.Walled(new(9,0))&&grid.Blocked(-4.5f,3.5f)&&!grid.Blocked(50,0)
+            &&grid.Stream(-4.5f,3.5f,north)==default&&grid.Stream(50,0,north)==new AirStream(0,1,1.6f,0),"Wand und Talrand");
+        var trail=new List<(float X,float Z)>();
+        float Stride(){
+            float longest=0;
+            for(int i=1;i<trail.Count;i++)longest=Math.Max(longest,MathF.Sqrt(MathF.Pow(trail[i].X-trail[i-1].X,2)+MathF.Pow(trail[i].Z-trail[i-1].Z,2)));
+            return longest;
+        }
+        var open=grid.Drift(9.5f,10.5f,north,4,trail);
+        Check(trail.Count==21&&Math.Abs(open.Length-20)<.6f&&open.Z>29.5f&&Math.Abs(open.Speed-5)<.15f&&Stride()<1.02f,$"Drift im freien Feld {open}");
+        trail.Clear();
+        var jet=grid.Drift(-.5f,-3.5f,north,3,trail);
+        float stride=Stride();
+        Check(stride>1.15f&&jet.X is >-2 and <0&&jet.Z>10,$"Drift durch die Düse {jet} {stride}");
+        var pocket=grid.Drift(-3.5f,5.5f,north,10);
+        Check(pocket.Z is >=5 and <5.5f&&pocket.X is >-4 and <-3&&pocket.Length<1,$"Tasche hinter der Wand {pocket}");
+        // In front of a wall the air stalls. What arrives there slides
+        // along it, is taken round the corner and ends in the pocket behind.
+        trail.Clear();
+        var round=grid.Drift(3.5f,-1.5f,north,10,trail);
+        Check(trail[5].Z<2&&trail.Max(p=>p.X)>5&&round.Z is >=5 and <5.5f&&round.X is >1 and <5&&round.Speed<1.5f,$"Um die Ecke in die Tasche {round}");
+        var slant=new Wind(.7071f,.7071f,5,8);
+        int ways=0;
+        foreach(var wind in new[]{north,slant})for(int z=-12;z<12;z++)for(int x=-12;x<12;x++){
+            if(grid.Walled(new(x,z)))continue;
+            trail.Clear();
+            var path=grid.Drift(x+.5f,z+.5f,wind,6,trail);
+            Check(trail.Count==31&&!trail.Any(p=>grid.Blocked(p.X,p.Z))&&path.Length<=30*1.75f,$"Weg durch eine Wand ab {x},{z}");
+            ways++;
+        }
+        var slow=grid.Drift(-.5f,-3.5f,new Wind(0,1,2.5f,4),6);
+        Check(Near(slow.X,jet.X,.001f)&&Near(slow.Z,jet.Z,.001f)&&Near(slow.Length,jet.Length,.001f)&&Near(slow.Speed,jet.Speed/2,.001f),"Gleicher Weg bei halbem Wind in doppelter Zeit");
+        bool negative=false,endless=false;
+        try{grid.Drift(0,0,north,-1);}catch(ArgumentOutOfRangeException){negative=true;}
+        try{grid.Drift(0,0,north,81);}catch(ArgumentOutOfRangeException){endless=true;}
+        Check(negative&&endless&&grid.Drift(0,0,north,0).Length==0&&grid.Drift(0,0,default,10).Length==0,"Ungültige Driftabfrage");
+        var still=farm.CargoAt(lee,north);
+        var away=farm.CargoAt(field,north);
+        Check(still.Trapped&&!still.LeavesMove&&still.Air==grid.WindAt(lee,north)&&!away.Trapped&&away.Path.Length>40&&away.Air==grid.WindAt(field,north),"Fracht am Feld");
+        Check(Reload(farm).Climate.Drift(-.5f,-3.5f,north,3)==jet&&ValleyStore.Encode(farm).SequenceEqual(bytes),"Drift nach Laden und unveränderter Spielstand");
+
+        // Dust needs dry, bare ground.
+        Accept(farm.BuildLine("path",Enumerable.Range(4,4).Select(x=>new Cell(x,8))));
+        Accept(farm.BuildLine("path",Enumerable.Range(4,4).Select(x=>new Cell(x,10)),pavers:true));
+        Work(farm,farm.Order("hoe",new(6,-6)));
+        var bed=farm.F.Tiles.Single();
+        Cell gravel=new(5,8),paved=new(5,10),meadow=new(0,-9),trodden=new(4,-9),soil=new(6,-6);
+        for(int i=0;i<14;i++)farm.Traffic(farm.Player,trodden);
+        farm.F.Weather="sun";
+        float[] dryness=new[]{100,80,50,20,0}.Select(open=>{farm.S.Water.OpenGround=open;return farm.Dustiness;}).ToArray();
+        Check(dryness is [0,0,.5f,1,1],"Staub nach Tagen ohne Regen: "+string.Join("/",dryness));
+        bed.Soil.Moisture=10;
+        Check(farm.DustAt(gravel)==.45f&&farm.DustAt(paved)==0&&farm.DustAt(meadow)==0&&farm.DustAt(trodden)>.8f&&farm.DustAt(soil)==1
+            &&farm.DustAt(new(-5,3))==0&&farm.DustAt(new(40,0))==0,"Staubquellen");
+        var sources=farm.DustSources();
+        Check(Enumerable.Range(0,Cell.Count).All(i=>sources[i]==(byte)MathF.Round(255*farm.DustAt(Cell.At(i))))&&sources.Count(b=>b!=0)>=6
+            &&sources[gravel.Index]==115&&sources[soil.Index]==255,"Staubquellen im Raster");
+        var dusty=farm.CargoAt(gravel,north);
+        Check(dusty.DustRises&&!farm.CargoAt(gravel,new Wind(0,1,3,5)).DustRises&&!farm.CargoAt(paved,north).DustRises,"Staub steigt erst in Böen ab 5,5 m/s");
+        bed.Soil.Moisture=60;
+        Check(farm.DustAt(soil)==0,"Feuchtes Beet staubt");
+        foreach(string sky in new[]{"rain","mist","snow"}){
+            farm.F.Weather=sky;
+            Check(farm.Dustiness==0&&farm.DustSources().All(b=>b==0)&&!farm.CargoAt(gravel,north).DustRises,"Staub bei "+sky);
+        }
+        farm.F.Weather="sun";farm.S.Water.SnowAtDawn=80;
+        Check(farm.SnowCover>0&&farm.Dustiness==0,"Staub auf Schnee");
+
+        // Leaves: one windy night on six heaps of a hundred.
+        Cell[] heaps=[new(9,-8),new(3,-2),new(-1,-2),lee,new(-10,4),new(8,6)];
+        (Valley Yard,int Moved) Night(Wind wind,int strength,bool wet){
+            var v=DriftYard();
+            v.Traffic(v.Player,new(0,-10));
+            var litter=v.Diary.Nature!.Land!.Litter;
+            Array.Clear(litter);
+            foreach(var c in heaps)litter[c.Index]=100;
+            return (v,v.LeafDrift(wind,strength,wet));
+        }
+        var (yard,moved)=Night(north,1,false);
+        var land=yard.Diary.Nature!.Land!;
+        int L(int x,int z)=>land.Litter[new Cell(x,z).Index];
+        int taken=100-L(9,-8),held=L(9,-1),passed=L(9,2),wallFoot=L(3,1),through=L(-1,5),total=land.Litter.Sum(b=>(int)b);
+        Check(taken>=20&&held==(int)(taken*.45f)&&held+passed==taken,$"Zaun hält seinen Anteil zurück {taken}/{held}/{passed}");
+        Check(wallFoot>=10&&L(3,-2)+wallFoot==100,"Laub bleibt am Wandfuß");
+        Check(through>=10&&L(-1,-2)+through==100,"Laub zieht durch die Lücke");
+        Check(L(-4,5)==100,"Laub im Windschatten bleibt liegen");
+        int lost=600-total;
+        Check(lost>=30&&lost==200-L(-10,4)-L(8,6)&&moved==taken+wallFoot+through+lost,$"Laub über die Grundstücksgrenze {lost}/{moved}");
+        Check(yard.S.Sites.Where(s=>s.Kind!="path"||s.Pavers).SelectMany(s=>s.Cells()).All(c=>!c.Inside||land.Litter[c.Index]==0),"Laub auf bebautem Feld");
+        int rainy=Night(north,1,true).Moved,strong=Night(north,3,false).Moved;
+        Check(rainy>0&&rainy<moved/2&&strong>2*moved&&Night(north,0,false).Moved==0&&Night(new Wind(0,1,3,4),1,false).Moved==0,$"Laubzug nach Nässe und Regelstufe {rainy}/{moved}/{strong}");
+
+        // Seeds follow the air of the place: behind the shed it flows back.
+        var seeds=DriftYard();
+        var breeze=Wind.At(seeds.S.Seed,seeds.F.Day,seeds.F.Weather,14);
+        Check(breeze.X<-.9f&&seeds.Climate.Step(new Cell(5,-9).Index,breeze)==(-1,0)&&seeds.Climate.Step(new Cell(-7,3).Index,breeze)==(1,0),"Schritt der Luft im Freien und im Wirbel");
+        seeds.Traffic(seeds.Player,new(0,-10));
+        var flowers=seeds.Diary.Nature!.Land!.Flowers;
+        Array.Clear(flowers);
+        flowers[new Cell(-8,3).Index]=flowers[new Cell(6,-9).Index]=200;
+        seeds.LandscapeNight();
+        int B(int x,int z)=>flowers[new Cell(x,z).Index];
+        Check(B(5,-9)==4&&B(7,-9)==3&&B(-7,3)==4&&B(-9,3)==4&&B(-8,2)==3,$"Samen mit der Luft am Ort {B(5,-9)}/{B(7,-9)}/{B(-7,3)}/{B(-9,3)}/{B(-8,2)}");
+
+        // The night itself, on a cloudy day with gusts of 7,6 m/s from the north.
+        Valley Fourth(int spread){
+            var v=DriftYard();
+            v.SetNature(v.Nature with{Spread=spread});
+            for(int day=1;day<4;day++){v.F.Weather="sun";Accept(v.Finish());}
+            v.F.Weather="cloud";
+            var litter=v.Diary.Nature!.Land!.Litter;
+            Array.Clear(litter);litter[new Cell(9,-8).Index]=100;
+            return v;
+        }
+        var windy=Fourth(1);var twin=Fourth(1);var loaded=Reload(Fourth(1));var fixedLeaves=Fourth(0);
+        Check(Wind.At(windy.S.Seed,4,"cloud",14) is {Gust:>7.5f,Z:>.9f},"Wind der Probe");
+        foreach(var v in new[]{windy,twin,loaded,fixedLeaves})Accept(v.Finish());
+        var after=windy.Diary.Nature!.Land!;
+        var rest=fixedLeaves.Diary.Nature!.Land!.Litter;
+        int source=after.Litter[new Cell(9,-8).Index],fence=after.Litter[new Cell(9,-1).Index],beyond=after.Litter[new Cell(9,1).Index];
+        Check(source<=80&&fence>=5&&beyond>=5&&source+fence+beyond==94&&after.Humus[new Cell(9,-1).Index]>0
+            &&rest[new Cell(9,-8).Index]==98&&rest.Sum(b=>(int)b)==98,$"Laubzug in der Nacht {source}/{fence}/{beyond}");
+        Check(ValleyStore.Encode(windy).SequenceEqual(ValleyStore.Encode(twin))&&ValleyStore.Encode(windy).SequenceEqual(ValleyStore.Encode(loaded)),"Laubzug nach Laden");
+        Console.WriteLine($"OK LUFTFRACHT · Driftweg frei {(int)MathF.Round(open.Length)} m in 4 s, durch die Düse mit Schritten bis {(int)MathF.Round(100*stride)} cm, an der Wand entlang um die Ecke in die Tasche, {ways} Wege ohne Wand · Staub von Kies, Trampelpfad und trockenem Beet, keiner bei Regen, Nebel und Schnee · Laub einer Böennacht: {taken} von 100 ziehen ab, {held} bleiben vor dem Zaun, {wallFoot} am Wandfuß, {lost} gehen über die Grenze, im Windschatten bleibt alles liegen · Samen mit der Luft am Ort, Regel Ausbreitung und Laden");
+    }
+
     static void Individuals()
     {
         var a=Seed();

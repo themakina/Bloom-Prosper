@@ -151,8 +151,9 @@ BP-025.02	Hofarbeiten selbstständig übernehmen und zuteilen	workforce	Bloom Wo
 BP-025.03	Qualifikation, Fortbildung und Spezialisierung	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-025.04	Lohn, Lohnbuch und Vertragsende	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-025.05	Motivation, Zufriedenheit, Krankheit und Urlaub	workforce	Bloom Workforce	Kein Modellauftrag	–
-BP-025.06	Stallarbeit durch Angestellte	workforce	Bloom Workforce	Geplant	–
-BP-025.07	Verkauf, Transport und Aussaat durch Angestellte	workforce	Bloom Workforce	Geplant	–
+BP-025.06	Stallarbeit durch Angestellte	workforce	Bloom Workforce	Kein Modellauftrag	–
+BP-025.07	Verkauf und Transport durch Angestellte	workforce	Bloom Workforce	Geplant	–
+BP-025.08	Geplante Aussaat durch Angestellte	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-031.01	Pflanzmuster auswählen	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.02	Saatpackungen kalkulieren	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.03	Wurzelraum und Nachbarkulturen	botany	Bloom Botany	Indirekter Bezug	–
@@ -263,7 +264,7 @@ BP-094.01	Auszeichnungen mit Tag und Beleg	relations	Bloom Social	Kein Modellauf
 BP-094.02	Ansehen und Ränge	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.03	Stammkunden und Treueaufschlag	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.04	Wettbewerbe der Dorfschau	relations	Bloom Social	Kein Modellauftrag	–
-BP-094.05	Spezialisierung des Betriebs	relations	Bloom Social	Geplant	–
+BP-094.05	Spezialisierung des Betriebs	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.06	Schausiegel für prämierte Ware	relations	Bloom Social	Kein Modellauftrag	–
 BP-100.01	Schärfe und Kamerabewegung	interaction	Bedienung	Kein Modellauftrag	–
 BP-101.01	Oberflächenbibliothek	experience	Bloom Experience	Kein Modellauftrag	–
@@ -277,6 +278,7 @@ BP-103.02	Windwellen und räumliche Böen	climate	Bloom Atmosphere	Indirekter Be
 BP-103.03	Wetter, Niederschlag und Beleuchtung	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-103.04	Frühling, Blattfall und Winterruhe	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-103.05	Pollen, Laub, Insektenflug und Haussperlinge	climate	Bloom Atmosphere	Indirekter Bezug	–
+BP-103.10	Blütenstaub, Staub und Laub im örtlichen Wind	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-103.06	Kontaktverschattung und Farbkorrektur	climate	Bloom Atmosphere	Indirekter Bezug	–
 BP-104.01	Saisonmusik	experience	Bloom Experience	Kein Modellauftrag	–
 BP-104.02	Geräuschkulisse nach Ort, Wetter, Tageszeit und Jahreszeit	experience	Bloom Experience	Kein Modellauftrag	–
@@ -312,6 +314,7 @@ BP-136.06	Transport und Kühlung lernen	knowledge	Bloom Knowledge	Kein Modellauf
 BP-136.07	Geführter erster Verkauf	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-136.08	Nächster Schritt aus der Spiellage	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-136.09	Hofaufbau nach dem ersten Verkauf	knowledge	Bloom Knowledge	Kein Modellauftrag	–
+BP-136.10	Heute am Hof auf dem laufenden Hof	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-137.01	Entdeckungen und Hofpost	knowledge	Bloom Knowledge	Kein Modellauftrag	–
 BP-138.01	Fachbegriffe suchen	interaction	Bedienung	Kein Modellauftrag	–
 BP-138.02	Wissen suchen und vergleichen	interaction	Bedienung	Kein Modellauftrag	–
@@ -354,11 +357,14 @@ BP-038.05	Erbanlagen getrennt von Pflege und Erntegüte	genetics	Bloom Genetics	
 BP-038.06	Kreuzen am Blühtag	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.07	Linien, Stammbaum und Zuchthistorie	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.08	Sortenstabilität, Sortenname und Seltenheit	genetics	Bloom Genetics	Kein Modellauftrag	–
-BP-038.09	Wirtschaftliche Bewertung eigener Sorten	genetics	Bloom Genetics	Geplant	–
+BP-038.09	Wirtschaftliche Bewertung eigener Sorten	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.10	Wertungen und Freischaltungen der Züchtung	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.11	Weitere Kulturen und Lizenzen	genetics	Bloom Genetics	Geplant	–
 BP-038.12	Widerstandskraft bei Trockenheit und Dauerregen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.13	Sortenversuch im Beetvergleich	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.14	Widerstandskraft gegen Schädlinge und Pilze	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.15	Standfestigkeit im Wind je Linie	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.16	Auslese beim Saatgewinnen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-071.01	Herstellkosten und Deckungsbeitrag je Produkt	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-071.02	Ergebnisrechnung mit Brücke zur Kasse	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-071.03	Bilanz mit Eigenkapital und Eröffnungsbilanz	finance	Bloom Finance	Kein Modellauftrag	–
@@ -372,5 +378,5 @@ BP-072.06	Betriebsaufgabe als freiwillige Regel	finance	Bloom Finance	Geplant	�
 BP-066.03	Haushaltsbudgets und Nachfrage je Haushalt sichtbar machen	households	Haushalte	Kein Modellauftrag	–
 BP-086.02	Konkurrenz um Kunden und Preise	enterprise	Bloom Enterprise	Geplant	–
 BP-115.02	Systemübergreifende Logikprüfung	development	Bloom Development Center	Kein Modellauftrag	–
-BP-040.02	Standortstress nur einmal anrechnen	resources	Bloom Resources	Geplant	–
+BP-040.02	Standortstress nur einmal anrechnen	resources	Bloom Resources	Kein Modellauftrag	–
 BP-024.06	Dorfbesuche unabhängig von der Bildrate	priority	Arbeitsplanung	Geplant	–

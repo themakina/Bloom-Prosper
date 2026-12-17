@@ -93,12 +93,11 @@ public partial class Hud
         for(int i=0;i<stepsToday.Count;i++){
             int n=i,y=310+i*78;
             var step=stepsToday[i];
-            var pick=new Godot.Rect2(Left,y,260,72);
-            // Auswahl wie in allen Listen: hellere Platte und Messingmarke, nie die Farbe der Haupthandlung.
-            Box(Left,y,Span,72,i==readingToday?Botanical.Hover:Hot(pick)?Slate:Deep,10);
-            if(i==readingToday)Box(Left+2,y+24,3,24,Botanical.Brass,2);
-            hits.Add((pick,()=>ShowToday(n),"Weg ansehen "+i));
-            hints.Add((side?Project(pick):pick,"Weg ansehen "+i,true,step.Reason+" · Weg zeigen, ohne die Reihenfolge zu ändern."));
+            // Zeile wie in allen Listen: Die Auswahl zeigt die hellere Platte mit Messingmarke, nie die Farbe
+            // der Haupthandlung. Die Pfeile rechts sind eigene Mengentasten neben der Trefferfläche der Zeile.
+            Box(Left,y,Span,72,Deep,10);
+            RowFace(new(Left,y,260,72),"Weg ansehen "+i,()=>ShowToday(n),i==readingToday,
+                tip:step.Reason+" · Weg zeigen, ohne die Reihenfolge zu ändern.");
             T($"{i+1}   {step.Title}",Left+9,y+15,244,16,Ink,false,true);
             var why=step.Reason;
             if(Body.GetStringSize(why,fontSize:13).X>253){

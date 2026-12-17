@@ -94,7 +94,7 @@
 017|Kern|native/TalCore|Blueprints
 072 007|Kern|native/TalCore|Buyback Financing CropCover
 065 066|Kern|native/TalCore|BuyerChoice SalesRoutes
-090 094|Kern|native/TalCore|Chronicle Ehrungen.psv VillageShow
+090 094|Kern|native/TalCore|Chronicle Ehrungen.psv VillageShow FarmFocus
 068 044|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
 014|Kern|native/TalCore|Doorway Footprint
@@ -107,6 +107,7 @@
 032|Kern|native/TalCore|GardenDiary Habitat Succession PlantResponse Individuals GroundCare PlantGuidance
 032 103 106|Kern|native/TalCore|Microclimate Airflow
 032 046 103|Kern|native/TalCore|PlantMechanics
+103 046 106|Kern|native/TalCore|AirCargo
 024 042|Kern|native/TalCore|GardenRun MorningRound RepeatedRoutes
 136 138|Kern|native/TalCore|Glossary Walkthrough Begriffe.psv Wegweiser.psv
 137|Kern|native/TalCore|Guidance Opportunities
@@ -182,7 +183,7 @@
 136 137|Clienttest|native/Tal|GuidanceChecks
 136 137|Client|native/Tal|StartGuide
 136 137|Clienttest|native/Tal|StartChecks
-136 137|Kern|native/TalCore|FirstSale FarmGrowth
+136 137|Kern|native/TalCore|FirstSale FarmGrowth FarmDay
 136 137|Kerntest|native/TalTests|StartTests
 103 042 032 066 091|Kern|native/TalCore|DrySpell
 103 042 032 066 091|Kerntest|native/TalTests|ChainTests
@@ -245,6 +246,7 @@
 139 138|Client|native/Tal|ModelPreview ProductSheet
 137 105|Client|native/Tal|BulletinCard
 103 105 106 142|Clienttest|native/Tal|PremiumChecks
+103 046 106|Clienttest|native/Tal|AirCargoChecks
 101|Asset|native/Tal/Art|Gartenformen.bpm
 101 114|Asset|native/Tools/Blender|pflanzen.py Gartenformen.blend
 134 024 021|Kern|native/TalCore|WorldActions

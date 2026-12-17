@@ -161,4 +161,148 @@ public partial class Hud
             _=>null
         };
     }
+
+    // Angaben an den Gartenwerkzeugen: wofür, Kosten, Wirkung, Bedarf, Sperre und Ausweg
+    // mit den Werten des Spielstands, auch bei Teilgaben. Sie entstehen erst mit dem
+    // sichtbaren Hinweis und gelten eine halbe Sekunde. Die Leiste weist dafür nichts zu.
+    (Valley? world,string id,int tick) gardenKey;
+    ActionBrief? gardenBrief;
+    ActionBrief? ToolBrief(string id,Vector2 point){
+        bool tool=false;
+        foreach(var f in faces)if(f.Role==FaceRole.Tool&&f.Id==id&&f.Bounds.HasPoint(point)){tool=true;break;}
+        if(!tool)return null;
+        var key=((Valley?)V,id,(int)(clock*2));
+        if(gardenKey!=key){gardenKey=key;gardenBrief=GardenBrief(id);}
+        return gardenBrief;
+    }
+    internal ActionBrief? GardenBrief(string id)=>id switch{
+        "Beete"=>BedBrief(),"Saatgut"=>SowBrief(),"Gießen"=>WaterBrief(),
+        "Jäten"=>WeedBrief(),"Düngen"=>FeedBrief(),"Ernten"=>HarvestBrief(),_=>null
+    };
+    static string Many(int n,string one,string many)=>n==1?"1 "+one:n+" "+many;
+    // Grundzeit eines Arbeitsgangs wie in der Hilfe: ohne Wege und ohne Werkzeugbonus.
+    static string Minutes(string tool)=>(Valley.Duration(tool)*Valley.ClockRate).ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))+" Spielminuten";
+    bool Queued(int id,string tool){
+        foreach(var j in V.Player.Jobs)if(j.Id==id&&j.Tool==tool)return true;
+        return false;
+    }
+    ActionBrief BedBrief(){
+        int empty=0;
+        foreach(var t in F.Tiles)if(t.Crop==""&&!Queued(t.Id,"sow"))empty++;
+        return new(
+            For:F.Tiles.Count==0?"Eigene Wiese · noch kein Beet":$"Eigene Wiese · {Many(F.Tiles.Count,"Beet","Beete")} angelegt, {empty} davon frei",
+            Cost:Minutes("hoe")+" Handarbeit je Beet · kein Geld",
+            Effect:"Lockert 2 × 2 m je Beet. Erst die Bestätigung erteilt den Auftrag.",
+            Needs:"Eigene, ebene und freie Fläche");
+    }
+    // Der Saatbedarf rechnet wie das Fenster „Saatbedarf“: freie, bezahlte und eingepackte Portionen.
+    ActionBrief? SowBrief(){
+        if(!Valley.Content.Crop(App.Crop)||!Planting.Valid(App.Density))return null;
+        var crop=Valley.Content.Goods[App.Crop];
+        int open=0,ripe=0;
+        foreach(var t in F.Tiles){
+            if(t.Crop==""&&!Queued(t.Id,"sow"))open++;
+            else if(t.Ready)ripe++;
+        }
+        int each=Planting.For(crop,App.Density).Portions;
+        var d=V.PlanSeed(App.Crop,App.Density,Math.Clamp(open,1,Valley.SeedPlanBeds));
+        int fits=Math.Min(open,Math.Max(0,d.Free)/each);
+        string? way=null;
+        if(open==0)way="Mit „Beete“ ein Beet anlegen"+(ripe>0?" oder ein reifes Beet ernten.":".");
+        else if(fits<open){
+            // Der Preis gilt für alles, was danach im Wagen liegt, auch schon Eingepacktes.
+            int buy=d.Missing-d.Uncovered;
+            way=App.Crop=="radish"&&!F.DailySeed&&d.Missing<=2?"Im „Handel“ heute 2 Radieschensamen gratis abholen.":
+                d.Missing==0?d.Ordered>0?"Die bezahlte Saat abholen. Erst am Hof ist sie nutzbar.":"Die Saat im Wagen am Fachmarkt bezahlen.":
+                buy>0?$"„Handel“ → Fachmarkt: {Many(d.Basket+buy,"Portion","Portionen")} für {Euro.Show(d.Price)}"+
+                    (F.Money<d.Price?$" · es fehlen {Euro.Show(d.Price-F.Money)}":d.Uncovered>0?$" · {d.Uncovered} nicht im Regal":"")+".":
+                "Diese Saat ist im Fachmarkt ausverkauft. Eine andere Kultur wählen.";
+        }
+        return new(
+            For:open==0?"Freie Beete · keins frei":$"Freie Beete · {open} frei",
+            Cost:$"{Many(each,"Portion","Portionen")} {crop.Name} und {Minutes("sow")} je Beet",
+            Effect:open==0||fits==0?null:fits<open?$"Teilgabe · Die Saat reicht für {fits} von {open} Beeten.":"Erst der Arbeitsgang verbraucht die Saat.",
+            Needs:$"{crop.Name} · {Many(d.Free,"Portion","Portionen")} frei"+(d.Ordered>0?$" · {d.Ordered} bezahlt":"")+(d.Basket>0?$" · {d.Basket} im Wagen":""),
+            Block:open==0?"Kein freies Beet.":fits==0?$"Zu wenig Saatgut für ein Beet: {Many(each,"Portion","Portionen")} nötig.":null,
+            Way:way);
+    }
+    // Gießen nimmt die eingestellte Menge oder das Feuchteziel des Werkzeugs.
+    ActionBrief WaterBrief(){
+        var w=S.Water;
+        decimal? dose=App.IrrigationLitres;
+        int? goal=dose==null?App.IrrigationGoal:null;
+        int dry=0;decimal need=0;
+        foreach(var t in F.Tiles){
+            if(t.Crop==""||Queued(t.Id,"water")||V.Game.Wet(t)||w.Need(t)==0)continue;
+            dry++;need+=w.Required(t,goal,dose);
+        }
+        decimal stock=w.Can+w.Well;
+        // In einer Trockenperiode füllt sich der Brunnen am Morgen nur bis zu seiner Ergiebigkeit.
+        var spell=S.Dry is {Rule:>0,Yield:<100} s?s:null;
+        string? way=dry==0||stock>=need?null:spell==null?$"„Ausruhen“ bringt dich zum Morgen. Dann stehen wieder {w.WellCapacity} l im Brunnen.":
+            $"„Ausruhen“ bringt am Morgen zurzeit {spell.Well} l."+(V.WaterOffer(1).Ok?" Sofort hilft „Brunnen → Wasserlieferung“.":"");
+        return new(
+            For:dry==0?"Beete mit Wasserbedarf · keins":$"Beete mit Wasserbedarf · {dry}, zusammen {Litres(need)}",
+            Cost:Minutes("water")+" je Beet · Wasser aus Kanne und Brunnen, kein Geld",
+            Effect:dry==0?F.Weather=="rain"?"Der Regen versorgt die Beete unter freiem Himmel.":"Alle Beete sind versorgt.":
+                stock>=need?"Deckt den Bedarf. Die Kanne wird am Brunnen nachgefüllt.":stock>0?$"Teilgabe · {Litres(stock)} von {Litres(need)}":null,
+            Needs:$"Kanne {Litres(w.Can)} · Brunnen {Litres(w.Well)}",
+            Block:dry>0&&stock==0?"Kanne und Brunnen sind leer.":null,
+            Way:way);
+    }
+    ActionBrief WeedBrief(){
+        int weedy=0;
+        foreach(var t in F.Tiles)if(t.Weed&&!Queued(t.Id,"weed"))weedy++;
+        return new(
+            For:weedy==0?"Beete mit Unkraut · keins":$"Beete mit Unkraut · {weedy}",
+            Cost:Minutes("weed")+" Handarbeit je Beet · kein Material",
+            Effect:F.Options.Weeds?"Unkraut bremst das Wachstum. Die Kultur bleibt stehen.":"Unkraut ist in diesem Spielstand ausgeschaltet.");
+    }
+    ActionBrief FeedBrief(){
+        int open=0,planned=0;
+        foreach(var j in V.Player.Jobs)if(j.Tool=="feed")planned++;
+        foreach(var t in F.Tiles)if(!t.Feed&&!t.Ready&&!Queued(t.Id,"feed"))open++;
+        int free=Math.Max(0,F.Items.GetValueOrDefault("compost")-planned),fits=Math.Min(open,free);
+        decimal price=V.Game.PurchasePrice("compost",1);
+        return new(
+            For:open==0?"Beete ohne Kompostgabe · keins":$"Beete ohne Kompostgabe · {open}",
+            Cost:"1 Portion Kompost und "+Minutes("feed")+" je Beet",
+            Effect:open==0||fits==0?null:fits<open?$"Teilgabe · Der Kompost reicht für {fits} von {open} Beeten.":"Gibt der Kultur Nährstoffe. Reife Beete brauchen keinen Kompost.",
+            Needs:$"Kompost am Hof · {Many(free,"Portion","Portionen")} frei",
+            Block:open>0&&free==0?"Kein Kompost am Hof.":null,
+            Way:fits<open?$"Im „Handel“ nachkaufen · {Euro.Show(price)} je Portion"+(F.Money<price?$" · es fehlen {Euro.Show(price-F.Money)}":"")+".":null);
+    }
+    // Eine Ernte kommt ganz oder gar nicht ins Lager. Gezählt wird, wie viele Beete
+    // nacheinander Platz finden, die kleinsten zuerst.
+    ActionBrief HarvestBrief(){
+        int ripe=0,units=0,room=Math.Max(0,V.Capacity-V.Stock),limit=V.LoadLimit,soon=int.MaxValue;
+        string next="";
+        var sizes=new List<int>();
+        foreach(var t in F.Tiles){
+            if(t.Crop=="")continue;
+            if(!t.Ready){
+                int left=t.Definition.Days-t.Age;
+                if(left<soon){soon=left;next=Valley.Content.Goods[t.Crop].Name;}
+                continue;
+            }
+            if(Queued(t.Id,"harvest")||Queued(t.Id,"save_seed"))continue;
+            int n=V.Game.HarvestUnits(t);
+            ripe++;units+=n;sizes.Add(n);
+        }
+        sizes.Sort();
+        int fits=0,used=0;
+        foreach(int n in sizes){if(n>limit||used+n>room)break;used+=n;fits++;}
+        bool basket=fits<ripe&&sizes[fits]>limit;
+        string? block=ripe==0||fits>0?null:basket?$"Die Ernte passt nicht in den Korb: {sizes[0]} Stück, der Korb fasst {limit}.":
+            room==0?"Das Lager ist voll.":$"Im Lager sind nur {room} von {sizes[0]} nötigen Plätzen frei.";
+        string? way=fits==ripe?null:basket?$"Im „Handel“: großer Korb {Euro.Show(Valley.BasketCost)}, Schubkarre {Euro.Show(Valley.BarrowPrice)}.":
+            "Im „Handel“ Ware verkaufen oder im Lager Platz schaffen.";
+        return new(
+            For:ripe>0?$"Reife Beete · {ripe}, zusammen {units} Stück":soon==int.MaxValue?"Reife Beete · keins, es wächst noch nichts":
+                $"Reife Beete · keins, als Nächstes {next} "+(soon<=1?"morgen":$"in etwa {soon} Tagen"),
+            Cost:Minutes("harvest")+" Handarbeit je Beet · kein Geld",
+            Effect:ripe==0||fits==0?null:fits<ripe?$"Teilgabe · Platz für {fits} von {ripe} Beeten.":"Die Ernte räumt das Beet und kommt ins Lager.",
+            Needs:(room==0?"Lager voll":$"Lager {Many(room,"Platz","Plätze")} frei")+$" · Korb {limit} Stück je Beet",
+            Block:block,Way:way);
+    }
 }

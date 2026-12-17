@@ -12,17 +12,27 @@ public partial class Hud
         atlasLevel=Math.Clamp(atlasLevel+(m.ButtonIndex==MouseButton.WheelUp?1:-1),0,UnitsPerMap.Length-1);
         QueueRedraw();return true;
     }
+    // Kompass und Kamerataste stehen in jedem Bild: Texte nur bei neuem Wert, Dreiecke in einem festen Puffer.
+    Action? openCamera;
+    Key cameraKey;
+    string cameraTip="";
+    ((int,int),string?) bearingText;
+    readonly Vector2[] three=new Vector2[3];
+    Vector2[] Three(Vector2 a,Vector2 b,Vector2 c){three[0]=a;three[1]=b;three[2]=c;return three;}
     void Mini(){
         const int x=1400,y=640,sideLength=162;
         Card(x,y,186,242,Pine,21);
-        ActionFace(new(x+9,y+6,168,41),"Kamera",()=>App.StartMenu("camera"),flat:true,tip:"Drehen, Neigung und Verfolgerkamera.   "+App.Shortcut("camera"));
+        openCamera??=()=>App.StartMenu("camera");
+        var key=App.Shortcut("camera");
+        if(key!=cameraKey||cameraTip==""){cameraKey=key;cameraTip="Drehen, Neigung und Verfolgerkamera.   "+key;}
+        ActionFace(new(x+9,y+6,168,41),"Kamera",openCamera,flat:true,tip:cameraTip);
         var origin=new Vector2(1443,666);
         DrawArc(origin,17,0,Mathf.Tau,38,Milk,1.35f,true);
         var tip=Vector2.Up.Rotated(-Mathf.DegToRad(View.Heading));
         var wing=tip.Orthogonal()*4.6f;
-        DrawColoredPolygon([origin+tip*13,origin+wing,origin-wing],Ochre);
-        DrawColoredPolygon([origin-tip*11,origin+wing,origin-wing],Milk);
-        T($"{View.Heading:000}°  /  {View.Tilt}°",1468,666,106,20,Milk,true,true);
+        DrawColoredPolygon(Three(origin+tip*13,origin+wing,origin-wing),Ochre);
+        DrawColoredPolygon(Three(origin-tip*11,origin+wing,origin-wing),Milk);
+        T(Held<(int,int)>(ref bearingText,(View.Heading,View.Tilt),v=>$"{v.Item1:000}°  /  {v.Item2}°"),1468,666,106,20,Milk,true,true);
 
         var r=new Rect2(x+12,y+51,sideLength,177);
         atlas=ScreenRect(r);

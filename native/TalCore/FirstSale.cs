@@ -4,9 +4,9 @@ namespace Tal;
 // Der Weg vom leeren Hof zum ersten Verkauf und weiter zum laufenden Hof als reine Ableitung aus dem Spielstand.
 // Die Auskunft löst keinen Auftrag aus, reserviert nichts und verändert keinen Wert.
 public enum StartStage { Bed, BedWork, Seed, SeedShop, SowWork, Water, WaterWork, DryWell, Grow, Ripe, HarvestWork, Stock, Selling, Work,
-    Expand, Buy, Pickup, PickupWork, Tomorrow }
+    Expand, Buy, Pickup, PickupWork, Tomorrow, Weed, Coop, Eggs, Fodder, Bank }
 
-// Tool nennt das Werkzeug der Leiste, mit dem es weitergeht. Leer heißt warten.
+// Tool nennt das Werkzeug der Leiste, mit dem es weitergeht. Leer heißt warten. „coop“ und „bank“ stehen für Stall und Hofkasse.
 // Item nennt beim Einkauf die empfohlene Saat, Units die empfohlenen Portionen oder die wartenden Stück.
 public sealed record StartStep(StartStage Stage,string Tool,string Title,string Detail,int Site=0,string Item="",int Units=0)
 {
@@ -23,7 +23,7 @@ public sealed partial class Valley
     // Beete, die Angestellte übernommen haben, bietet die Führung nicht noch einmal an.
     bool Pickable(Tile t)=>t.Ready&&!Planned(t,"harvest")&&!Planned(t,"save_seed")&&AssignedWorker(t.Id)==null;
     bool Waterable(Tile t)=>Thirsty(t)&&!Planned(t,"water")&&AssignedWorker(t.Id)==null;
-    bool Sowable(Tile t)=>t.Crop==""&&!Planned(t,"sow");
+    bool Sowable(Tile t)=>t.Crop==""&&!Planned(t,"sow")&&AssignedWorker(t.Id)==null;
     static string Nights(int n)=>n<=1?"nach der nächsten Nacht":$"in {n} Nächten";
     // Ein abgelehnter Ernteauftrag nennt den Grund und die Wartezeit.
     static string Unripe(Tile bed)=>bed.Crop==""?"Hier wächst noch nichts. Säe zuerst über „Saatgut“ aus.":
@@ -44,6 +44,8 @@ public sealed partial class Valley
     }
 
     public StartStep NextStep(){
+        // Läuft der Hof, zählt der Alltag: Dann nennt die Auskunft, was heute ansteht.
+        if(Established)return DayStep();
         string name=Player.Name;
         if(Selling)return new(StartStage.Selling,"","Die Ware ist unterwegs",
             "Bezahlt wird bei der Übergabe. Danach steht der Erlös in der Kasse.");
@@ -170,7 +172,9 @@ public sealed partial class Valley
     }
 
     // Eine Karte, die erst später gezeigt wird, muss noch zum Hof passen.
+    // Wer schon gesät hat, braucht die Karte zur ersten Aussaat nicht mehr, auch wenn wieder ein Beet frei ist.
     public bool StillCurrent(Bulletin n)=>n.Kind switch{
+        BulletinKind.Discovery when n.Path=="sow"&&F.Stats.GetValueOrDefault("sown")>0=>false,
         BulletinKind.Discovery=>Possibilities().Any(e=>e.Key==n.Path&&e.Ready),
         BulletinKind.Harvest when n.Path=="harvest"=>F.Tiles.Any(t=>t.Ready&&!Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool=="harvest")),
         BulletinKind.Supply when n.Path=="water"=>F.Tiles.Any(t=>Thirsty(t)&&!Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool=="water")),

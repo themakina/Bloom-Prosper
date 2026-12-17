@@ -95,7 +95,7 @@ public partial class Hud
     // Einmal je Bild. Marken des letzten Bildes gelten weiter, damit die
     // Reihenfolge von Markieren und Zeichnen keine Rolle spielt.
     void BeginFaces(){
-        faces.Clear();clipped.Clear();briefs.Clear();
+        faces.Clear();clipped.Clear();briefs.Clear();ToastShown=false;
         Carry(attendNow,attendLast);Carry(busyNow,busyLast);Carry(freshNow,freshLast);Carry(lockedNow,lockedLast);Carry(openNow,openLast);
     }
     static void Carry(HashSet<string> now,HashSet<string> last){
@@ -357,19 +357,35 @@ public partial class Hud
         int floor=Math.Min(size,14);
         while(size>floor&&width>w){size--;width=strong.GetStringSize(text,fontSize:size).X;}
         if(width>w&&h>=38&&text.Length>7){
-            // Zwei Zeilen: am Trenner oder Leerzeichen nahe der Mitte teilen.
-            int mid=text.Length/2,cut=-1;
-            for(int d=0;d<mid&&cut<0;d++){
-                if(text[mid-d]==' ')cut=mid-d;
-                else if(mid+d<text.Length&&text[mid+d]==' ')cut=mid+d;
+            var split=SplitLabel(raw,text);
+            int top=Math.Min(size,Math.Max(13,(int)((h-8)*.42f)));
+            // Mit Kürzel steht die Handlung allein in der ersten Zeile und das Kürzel abgesetzt darunter.
+            if(split.Key.Length>0){
+                int small=top;
+                float Widest(int s)=>Math.Max(strong.GetStringSize(split.Head,fontSize:s).X,Body.GetStringSize(split.Key,fontSize:s).X);
+                while(small>13&&Widest(small)>w)small--;
+                if(Widest(small)<=w){
+                    WriteSized(strong,split.Head,x,y-small*.58f,w,small,c,align,true);
+                    WriteSized(Body,split.Key,x,y+small*.58f,w,small,KeyTone(c),align,true);
+                    KeyedLines.Add(id);
+                    return;
+                }
             }
-            if(cut>0){
-                string a=text[..cut].TrimEnd(' ','·'),b=text[(cut+1)..].TrimStart(' ','·');
-                int small=Math.Min(size,Math.Max(13,(int)((h-8)*.42f)));
-                while(small>13&&Math.Max(strong.GetStringSize(a,fontSize:small).X,strong.GetStringSize(b,fontSize:small).X)>w)small--;
-                if(Math.Max(strong.GetStringSize(a,fontSize:small).X,strong.GetStringSize(b,fontSize:small).X)<=w){
-                    WriteSized(strong,a,x,y-small*.58f,w,small,c,align,true);
-                    WriteSized(strong,b,x,y+small*.58f,w,small,c,align,true);
+            // Sonst am Leerzeichen nahe der Mitte teilen, nie im Kürzel. Es bleibt am Ende der zweiten Zeile abgesetzt.
+            if(split.First.Length>0){
+                int small=top;
+                float Tail(int s)=>split.Key.Length==0?0:strong.GetStringSize(" ",fontSize:s).X+Body.GetStringSize(split.Key,fontSize:s).X;
+                float Widest(int s)=>Math.Max(strong.GetStringSize(split.First,fontSize:s).X,strong.GetStringSize(split.Second,fontSize:s).X+Tail(s));
+                while(small>13&&Widest(small)>w)small--;
+                if(Widest(small)<=w){
+                    float lower=y+small*.58f;
+                    WriteSized(strong,split.First,x,y-small*.58f,w,small,c,align,true);
+                    if(split.Key.Length==0){WriteSized(strong,split.Second,x,lower,w,small,c,align,true);return;}
+                    float second=strong.GetStringSize(split.Second,fontSize:small).X,full=second+Tail(small);
+                    float start=align==HorizontalAlignment.Left?x:align==HorizontalAlignment.Right?x+w-full:x+(w-full)*.5f;
+                    WriteSized(strong,split.Second,start,lower,second+2,small,c,HorizontalAlignment.Left,true);
+                    WriteSized(Body,split.Key,start+full-Body.GetStringSize(split.Key,fontSize:small).X,lower,w,small,KeyTone(c),HorizontalAlignment.Left,true);
+                    KeyedLines.Add(id);
                     return;
                 }
             }
@@ -380,10 +396,30 @@ public partial class Hud
             float start=align==HorizontalAlignment.Left?x:align==HorizontalAlignment.Right?x+w-width:x+(w-width)*.5f;
             float tail=strong.GetStringSize(part.Key,fontSize:size).X;
             WriteSized(strong,part.Head,start,y,width-tail+2,size,c,HorizontalAlignment.Left,true);
-            WriteSized(Body,part.Key,start+width-tail,y,tail+2,size,StylePrefs.Contrast?c:new Color(c,c.A*(c.Luminance>.5f?.78f:.9f)),HorizontalAlignment.Left,true);
+            WriteSized(Body,part.Key,start+width-tail,y,tail+2,size,KeyTone(c),HorizontalAlignment.Left,true);
             return;
         }
         if(WriteSized(strong,text,x,y,w,size,c,align,true))clipped.Add(id);
+    }
+    Color KeyTone(Color c)=>StylePrefs.Contrast?c:new Color(c,c.A*(c.Luminance>.5f?.78f:.9f));
+    // Beschriftungen, deren Kürzel in zwei Zeilen abgesetzt stand. Die Formatprobe zählt sie.
+    internal readonly HashSet<string> KeyedLines=[];
+
+    // Zwei Zeilen einer Beschriftung, je Text gemerkt: Handlung und Kürzel getrennt sowie
+    // eine Teilung am Leerzeichen nahe der Mitte der Handlung, die nie in das Kürzel fällt.
+    sealed record LabelSplit(string Head,string Key,string First,string Second);
+    readonly Dictionary<string,LabelSplit> splits=[];
+    LabelSplit SplitLabel(string raw,string shown){
+        if(splits.TryGetValue(shown,out var split))return split;
+        if(splits.Count>256)splits.Clear();
+        var (head,key)=KeyTail(raw,shown);
+        string body=key.Length>0?head.TrimEnd(' ','·'):shown;
+        int mid=body.Length/2,cut=-1;
+        for(int d=0;d<mid&&cut<0;d++){
+            if(body[mid-d]==' ')cut=mid-d;
+            else if(mid+d<body.Length&&body[mid+d]==' ')cut=mid+d;
+        }
+        return splits[shown]=cut>0?new(body,key,body[..cut].TrimEnd(' ','·'),body[(cut+1)..].TrimStart(' ','·')):new(body,key,"","");
     }
 
     // „Speichern   F5“, „Wissen   Strg + K“, „Handel   M“: Das Kürzel steht nach dem letzten breiten Abstand.
@@ -584,9 +620,35 @@ public partial class Hud
     void Toast(Rect2 r,string text,bool failure=false){
         Card(r.Position.X,r.Position.Y,r.Size.X,r.Size.Y,Pine,Botanical.Panel);
         var tint=failure?Fault:Mint;
-        Sign(failure?"error":"leaf",r.Position.X+28,r.GetCenter().Y,26,tint);
+        bool flat=r.Size.Y<50;
+        Sign(failure?"error":"leaf",r.Position.X+28,r.GetCenter().Y,flat?22:26,tint);
         if(failure)Frame(r,Fault,Botanical.Panel,2);
-        T(text,r.Position.X+51,r.GetCenter().Y,r.Size.X-67,18,failure?Fault:Milk,true);
+        T(text,r.Position.X+51,r.GetCenter().Y,r.Size.X-67,flat?17:18,failure?Fault:Milk,true);
+    }
+    // Meldung über einem großen Fenster: im freien Streifen unter dem Fenster, sonst darüber.
+    // Ist der Streifen schmal, wird die Meldung flacher. So verdeckt sie keine Schaltfläche
+    // am unteren Fensterrand. Erst wenn oben und unten keine 44 Pixel frei sind, liegt sie
+    // wie bisher am unteren Rand. Die Lage steht für die Proben in ToastRect.
+    internal Rect2 ToastRect{get;private set;}
+    internal bool ToastShown{get;private set;}
+    internal bool ToastMoved{get;private set;}
+    const float ToastHigh=56,ToastFlat=38,ToastGap=6;
+    void WindowToast(){
+        var r=new Rect2(353,816,894,ToastHigh);
+        float top=900,low=0;
+        for(int i=firstCard;i<dead.Count;i++){top=Math.Min(top,dead[i].Position.Y);low=Math.Max(low,dead[i].End.Y);}
+        if(low+ToastGap>r.Position.Y){
+            float roof=-CentreOffset.Y+4,floor=900+CentreOffset.Y-4;
+            float below=floor-low-ToastGap,above=top-ToastGap-roof;
+            if(below>=ToastHigh)r.Position=new(r.Position.X,Math.Min(Math.Max(816,low+ToastGap+2),floor-ToastHigh));
+            else if(above>=ToastHigh)r.Position=new(r.Position.X,top-ToastGap-ToastHigh);
+            else if(Math.Max(below,above)>=ToastFlat){
+                float room=Math.Max(below,above),h=Math.Min(ToastHigh,room);
+                r=new(r.Position.X,below>=above?low+ToastGap:top-ToastGap-h,r.Size.X,h);
+            }else r.Position=new(r.Position.X,floor-ToastHigh);
+        }
+        ToastRect=ScreenRect(r);ToastShown=true;ToastMoved=r.Position.Y!=816||r.Size.Y!=ToastHigh;
+        Toast(r,App.Note,App.NoteFailed);
     }
 
     // Kurzangaben zu einer Aktion als Zeilen: wofür, Kosten, Wirkung, Bedarf, Sperre, Ausweg.

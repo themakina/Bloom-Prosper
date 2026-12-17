@@ -263,7 +263,7 @@ internal sealed class LensPass
                 vec3 eye=INV_VIEW_MATRIX[3].xyz;
                 float reach=min(length(p),46.);
                 float height=mix(4.62,7.3,aerosol.y);
-                vec2 drift=bp_wind.xy*(.037+.013*bp_wind.z)*bp_wind.w;
+                vec2 drift=bp_clouds.zw;
                 float fog=0.,sunlit=0.,filtered=0.,columns=0.;
                 bool shadowed=aerosol.z>1.5&&bp_reflections>=1.5&&bp_light.y>.036&&bp_weather.w<.71;
                 int steps=aerosol.z>3.5?11:(aerosol.z>1.5?6:3);
