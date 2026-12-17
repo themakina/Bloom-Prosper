@@ -83,7 +83,7 @@ Der Master-Auftrag (34 Abschnitte, 17.12. abends) ergänzt den Entwicklungsauftr
 
 | Priorität | Registerpunkt | Abschnitt | Zuständiger Bereich |
 |---|---|---|---|
-| P0 | 115.03 Integritätsregeln in der Logikprüfung, erste Stufe in Entwicklung: Verträge, Betriebsregeln und Versicherung im fünften Zufallshof | 27, 28 I | Systemintegration (Master-Auftrag) |
+| P0 | 115.03 Integritätsregeln in der Logikprüfung, in Entwicklung: Verträge, Betriebsregeln und Versicherung im fünften Zufallshof, nach jedem Schritt Ware an genau einem Ort und Angestellte ohne unvereinbare Aufgaben | 27, 28 I | Systemintegration (Master-Auftrag) |
 | P0 | 066.07 Eine Preisrechnung für alle Absatzwege, Messprobe der Wege vorhanden (`Tal.Tests --preiswege`), gemeinsame Rechnung offen | 4, 20.1 | Wirtschaft (Bloom Economy), Messprobe aus dem Master-Auftrag |
 | P1 | 066.08 Preisstrategien und Preisversuche | 5.1 bis 5.3, 5.5 | Wirtschaft, danach lokale KI |
 | P1 | 081.04 Preiswahl des lokalen Modells | 3.2, 5.4 | Lokale KI |
