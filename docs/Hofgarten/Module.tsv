@@ -343,7 +343,7 @@ native/TalCore/GroundMoisture.cs	Kern	BP-103 BP-032 BP-106	9	–
 native/TalCore/Guidance.cs	Kern	BP-137	18	–
 native/TalCore/Habitat.cs	Kern	BP-032	25	–
 native/TalCore/Hauling.cs	Kern	BP-060 BP-061	19	–
-native/TalCore/HeatSpell.cs	Kern	BP-103 BP-032 BP-091	14	–
+native/TalCore/HeatSpell.cs	Kern	BP-103 BP-032 BP-091	15	–
 native/TalCore/HouseholdBook.cs	Kern	BP-066	24	–
 native/TalCore/Households.cs	Kern	BP-066	6	–
 native/TalCore/Individuals.cs	Kern	BP-032	11	–

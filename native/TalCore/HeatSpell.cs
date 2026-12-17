@@ -63,6 +63,10 @@ public sealed partial class Valley
                 "Gieße am Abend nach, was die Nacht verdunstet.");
     }
 
+    // Schlagzeile für Talbote und Einstieg: eine Hitzewelle, wenn weder Trockenheit, Dauerregen und Spätfrost noch ein
+    // Gewitterguss eine Schlagzeile haben. Leer an Tagen ohne Hitzewelle.
+    public string HeatWaveHeadline()=>HeatStage>=2&&ChainHeadline()==""&&StormHeadline()==""?HeatHeadline():"";
+
     // Kurzfassung für das Kettenfenster. Leer an Tagen ohne Hitze.
     public string HeatHeadline()
     {

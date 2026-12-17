@@ -2172,9 +2172,10 @@ neu	–	–	native/TalCore/HeatSpell.cs	Tal.Valley.HeatWarmest	37	–	BP-103 BP-
 neu	–	–	native/TalCore/HeatSpell.cs	Tal.Valley.HeatStage	38	–	BP-103 BP-032 BP-091	Fachvergleich offen
 neu	–	–	native/TalCore/HeatSpell.cs	Tal.Valley.HeatEvening()	41	–	BP-103 BP-032 BP-091	Fachvergleich offen
 neu	–	–	native/TalCore/HeatSpell.cs	Tal.Valley.HeatNotice()	54	–	BP-103 BP-032 BP-091	Fachvergleich offen
-neu	–	–	native/TalCore/HeatSpell.cs	Tal.Valley.HeatHeadline()	67	–	BP-103 BP-032 BP-091	Fachvergleich offen
-neu	–	–	native/TalCore/HeatSpell.cs	Tal.Valley.HeatChain()	74	–	BP-103 BP-032 BP-091	Fachvergleich offen
-neu	–	–	native/TalCore/HeatSpell.cs	Tal.Valley.HeatChain().Share(int,int)	89	–	BP-103 BP-032 BP-091	Fachvergleich offen
+neu	–	–	native/TalCore/HeatSpell.cs	Tal.Valley.HeatWaveHeadline()	68	–	BP-103 BP-032 BP-091	Fachvergleich offen
+neu	–	–	native/TalCore/HeatSpell.cs	Tal.Valley.HeatHeadline()	71	–	BP-103 BP-032 BP-091	Fachvergleich offen
+neu	–	–	native/TalCore/HeatSpell.cs	Tal.Valley.HeatChain()	78	–	BP-103 BP-032 BP-091	Fachvergleich offen
+neu	–	–	native/TalCore/HeatSpell.cs	Tal.Valley.HeatChain().Share(int,int)	93	–	BP-103 BP-032 BP-091	Fachvergleich offen
 neu	–	–	native/TalCore/HouseholdBook.cs	Tal.BudgetDay.ctor(int,int,decimal,decimal,decimal,decimal,decimal)	9	–	BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/HouseholdBook.cs	Tal.BudgetDay.Income	11	–	BP-066	Fachvergleich offen
 neu	–	–	native/TalCore/HouseholdBook.cs	Tal.BudgetDay.Spent	12	–	BP-066	Fachvergleich offen
@@ -2371,8 +2372,8 @@ geändert	native/TalCore/Neighbourhood.cs	Tal.Valley.Whereabouts(Agent)	native/T
 geändert	native/TalCore/Nursery.cs	Tal.Valley.ShopTerms(SupplyItem)	native/TalCore/Nursery.cs	Tal.Valley.ShopTerms(SupplyItem)	44	–	BP-018 BP-065	Fachvergleich offen
 geändert	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Entries(Valley)	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Entries(Valley)	24	–	BP-137	Fachvergleich offen
 neu	–	–	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Chain(Valley)	163	–	BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Breeding(Valley)	207	–	BP-137	Fachvergleich offen
-neu	–	–	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Employees(Valley)	227	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Breeding(Valley)	208	–	BP-137	Fachvergleich offen
+neu	–	–	native/TalCore/Opportunities.cs	Tal.GuideCatalog.Employees(Valley)	228	–	BP-137	Fachvergleich offen
 geändert	native/TalCore/Orchard.cs	Tal.Valley.ValidFruit(FruitTree,Site)	native/TalCore/Orchard.cs	Tal.Valley.ValidFruit(FruitTree,Site)	41	–	BP-034	Fachvergleich offen
 geändert	native/TalCore/Orchard.cs	Tal.Valley.Plant(Cell,string)	native/TalCore/Orchard.cs	Tal.Valley.Plant(Cell,string)	73	–	BP-034	Fachvergleich offen
 geändert	native/TalCore/Orchard.cs	Tal.Valley.FruitNight()	native/TalCore/Orchard.cs	Tal.Valley.FruitNight()	110	–	BP-034	Fachvergleich offen
