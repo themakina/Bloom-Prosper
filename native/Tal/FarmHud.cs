@@ -180,6 +180,8 @@ public partial class Hud
         "Jäten"=>WeedBrief(),"Düngen"=>FeedBrief(),"Ernten"=>HarvestBrief(),_=>null
     };
     static string Many(int n,string one,string many)=>n==1?"1 "+one:n+" "+many;
+    // Grundzeit eines Arbeitsgangs wie in der Hilfe: ohne Wege und ohne Werkzeugbonus.
+    static string Minutes(string tool)=>(Valley.Duration(tool)*Valley.ClockRate).ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))+" Spielminuten";
     bool Queued(int id,string tool){
         foreach(var j in V.Player.Jobs)if(j.Id==id&&j.Tool==tool)return true;
         return false;
@@ -189,7 +191,7 @@ public partial class Hud
         foreach(var t in F.Tiles)if(t.Crop==""&&!Queued(t.Id,"sow"))empty++;
         return new(
             For:F.Tiles.Count==0?"Eigene Wiese · noch kein Beet":$"Eigene Wiese · {Many(F.Tiles.Count,"Beet","Beete")} angelegt, {empty} davon frei",
-            Cost:"Handarbeit · kein Geld",
+            Cost:Minutes("hoe")+" Handarbeit je Beet · kein Geld",
             Effect:"Lockert 2 × 2 m je Beet. Erst die Bestätigung erteilt den Auftrag.",
             Needs:"Eigene, ebene und freie Fläche");
     }
@@ -218,7 +220,7 @@ public partial class Hud
         }
         return new(
             For:open==0?"Freie Beete · keins frei":$"Freie Beete · {open} frei",
-            Cost:$"{Many(each,"Portion","Portionen")} {crop.Name} je Beet",
+            Cost:$"{Many(each,"Portion","Portionen")} {crop.Name} und {Minutes("sow")} je Beet",
             Effect:open==0||fits==0?null:fits<open?$"Teilgabe · Die Saat reicht für {fits} von {open} Beeten.":"Erst der Arbeitsgang verbraucht die Saat.",
             Needs:$"{crop.Name} · {Many(d.Free,"Portion","Portionen")} frei"+(d.Ordered>0?$" · {d.Ordered} bezahlt":"")+(d.Basket>0?$" · {d.Basket} im Wagen":""),
             Block:open==0?"Kein freies Beet.":fits==0?$"Zu wenig Saatgut für ein Beet: {Many(each,"Portion","Portionen")} nötig.":null,
@@ -241,7 +243,7 @@ public partial class Hud
             $"„Ausruhen“ bringt am Morgen zurzeit {spell.Well} l."+(V.WaterOffer(1).Ok?" Sofort hilft „Brunnen → Wasserlieferung“.":"");
         return new(
             For:dry==0?"Beete mit Wasserbedarf · keins":$"Beete mit Wasserbedarf · {dry}, zusammen {Litres(need)}",
-            Cost:"Wasser aus Kanne und Brunnen · kein Geld",
+            Cost:Minutes("water")+" je Beet · Wasser aus Kanne und Brunnen, kein Geld",
             Effect:dry==0?F.Weather=="rain"?"Der Regen versorgt die Beete unter freiem Himmel.":"Alle Beete sind versorgt.":
                 stock>=need?"Deckt den Bedarf. Die Kanne wird am Brunnen nachgefüllt.":stock>0?$"Teilgabe · {Litres(stock)} von {Litres(need)}":null,
             Needs:$"Kanne {Litres(w.Can)} · Brunnen {Litres(w.Well)}",
@@ -253,7 +255,7 @@ public partial class Hud
         foreach(var t in F.Tiles)if(t.Weed&&!Queued(t.Id,"weed"))weedy++;
         return new(
             For:weedy==0?"Beete mit Unkraut · keins":$"Beete mit Unkraut · {weedy}",
-            Cost:"Handarbeit · kein Material",
+            Cost:Minutes("weed")+" Handarbeit je Beet · kein Material",
             Effect:F.Options.Weeds?"Unkraut bremst das Wachstum. Die Kultur bleibt stehen.":"Unkraut ist in diesem Spielstand ausgeschaltet.");
     }
     ActionBrief FeedBrief(){
@@ -264,7 +266,7 @@ public partial class Hud
         decimal price=V.Game.PurchasePrice("compost",1);
         return new(
             For:open==0?"Beete ohne Kompostgabe · keins":$"Beete ohne Kompostgabe · {open}",
-            Cost:"1 Portion Kompost je Beet",
+            Cost:"1 Portion Kompost und "+Minutes("feed")+" je Beet",
             Effect:open==0||fits==0?null:fits<open?$"Teilgabe · Der Kompost reicht für {fits} von {open} Beeten.":"Gibt der Kultur Nährstoffe. Reife Beete brauchen keinen Kompost.",
             Needs:$"Kompost am Hof · {Many(free,"Portion","Portionen")} frei",
             Block:open>0&&free==0?"Kein Kompost am Hof.":null,
@@ -298,7 +300,7 @@ public partial class Hud
         return new(
             For:ripe>0?$"Reife Beete · {ripe}, zusammen {units} Stück":soon==int.MaxValue?"Reife Beete · keins, es wächst noch nichts":
                 $"Reife Beete · keins, als Nächstes {next} "+(soon<=1?"morgen":$"in etwa {soon} Tagen"),
-            Cost:"Handarbeit · kein Geld",
+            Cost:Minutes("harvest")+" Handarbeit je Beet · kein Geld",
             Effect:ripe==0||fits==0?null:fits<ripe?$"Teilgabe · Platz für {fits} von {ripe} Beeten.":"Die Ernte räumt das Beet und kommt ins Lager.",
             Needs:(room==0?"Lager voll":$"Lager {Many(room,"Platz","Plätze")} frei")+$" · Korb {limit} Stück je Beet",
             Block:block,Way:way);

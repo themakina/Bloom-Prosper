@@ -420,7 +420,9 @@ public partial class Main
         foreach(int x in new[]{0,2,4})Must(V.Order("hoe",new(x,0)).Ok,"Beet "+x);
         Drain();yield return 0;
         Must(V.F.Tiles.Count==3&&V.F.Tiles.All(t=>t.Crop==""),"Drei freie Beete");
-        Must(Ui.GardenBrief("Beete") is {For:{} beds}&&beds.Contains("3 Beete angelegt, 3 davon frei"),"Beete · "+Ui.GardenBrief("Beete"));
+        string minutes=(Valley.Duration("hoe")*Valley.ClockRate).ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))+" Spielminuten";
+        Must(Ui.GardenBrief("Beete") is {For:{} beds,Cost:{} work}&&beds.Contains("3 Beete angelegt, 3 davon frei")&&work.StartsWith(minutes),
+            "Beete und Grundzeit · "+Ui.GardenBrief("Beete"));
 
         // Saat für ein Beet von dreien: Teilgabe, heutiges Saatgeschenk, danach Fehlmenge mit Preis.
         V.F.Seeds["radish"]=1;V.F.DailySeed=false;

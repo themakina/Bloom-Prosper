@@ -121,6 +121,8 @@ public partial class Hud:Control
     void Button(float x,float y,float w,float h,string title,Action handler,bool primary=false,bool enabled=true,bool dark=false,int size=18,string? control=null,string? advice=null){
         FaceButton(primary?FaceRole.Primary:FaceRole.Secondary,new(x,y,w,h),title,handler,false,enabled,size,control,advice);
     }
+    (string,string?) sowTip;
+    (int,string?) careTip,dueTip;
     void Status(){
         if(App.Panel=="morning"){
             if(careTab==3&&App.NoteTime<=0&&ViewedStep is {} step){TodayStatus(step);return;}
@@ -181,17 +183,19 @@ public partial class Hud:Control
         }else if(StartTip()){}
         else if(App.Drawing){SketchStatus();}
         else if(App.Panel is not ("land" or "build" or "waterplan")&&(App.Tool!="look"||App.Panel!=""||MissingCare+DueToday>0||F.Tiles.Count==0)){
+            // Texte mit Werten entstehen nur, wenn sich der Wert ändert. Die Zeile steht in jedem Bild.
+            int missing=MissingCare,due=DueToday;
             string tip=App.Tool switch{
                 "mow"=>"Klick für 1 m²   ·   Fläche ziehen zum Mähen   ·   Schnittgut wird Mulch   ·   Esc",
                 "terrain"=>"Fläche ziehen   ·   Vorschau prüfen   ·   Auftrag bestätigen   ·   Esc verwirft",
                 "zones"=>"Beete anklicken oder Auswahl ziehen. Erneut wählen entfernt sie aus der Auswahl.",
                 "hoe"=>"Auf eigener Wiese ziehen   ·   2 × 2 m je Beet   ·   Rechtsklick beendet",
-                "sow"=>Valley.Content.Goods[App.Crop].Name+"   ·   Freie Beete anklicken oder Auswahl ziehen",
+                "sow"=>Held(ref sowTip,App.Crop,static c=>Valley.Content.Goods[c].Name+"   ·   Freie Beete anklicken oder Auswahl ziehen"),
                 "water"=>"Beete markieren   ·   Bei Bedarf holt deine Figur Wasser am Brunnen",
                 "harvest" or "weed" or "feed"=>"Einzelnes Beet anklicken oder über mehrere Beete ziehen",
                 _ when S.Body.WorkRate<1=>"Ausruhen   ·   Müdigkeit, Hunger und Durst beeinflussen dein Arbeitstempo.",
-                _ when MissingCare>0=>App.Shortcut("farm")+"   ·   Im Stall fehlt noch Futter oder Wasser.",
-                _ when DueToday>0=>$"Heute fällig   ·   {DueToday} Waren   ·   Im Betrieb prüfen oder verkaufen.",
+                _ when missing>0=>Held(ref careTip,(int)App.Shortcut("farm"),static k=>(Key)k+"   ·   Im Stall fehlt noch Futter oder Wasser."),
+                _ when due>0=>Held(ref dueTip,due,static n=>$"Heute fällig   ·   {n} Waren   ·   Im Betrieb prüfen oder verkaufen."),
                 _ when S.Workshops.Any(w=>w.Ready.Count>0)=>App.Shortcut("farm")+"   ·   Frische Gläser in der Einkochküche abholen.",
                 _ when S.Flocks.Any(f=>f.Eggs.Count>0)=>App.Shortcut("farm")+"   ·   Die Hühner haben Eier gelegt.",
                 _ when App.Panel=="info"&&App.Target is {Kind:"market"}=>"Wähle einen Namen für das Wohnhaus oder begleite jemanden mit „Folgen“.",
