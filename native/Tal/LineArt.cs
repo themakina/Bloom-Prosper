@@ -9,6 +9,8 @@ namespace Tal;
 internal sealed class LineArt
 {
     internal static readonly Dictionary<string,string> Paths=new(){
+        ["sound"]="M5 18H14L26 8V40L14 30H5ZM32 17Q37 24 32 31M37 11Q47 24 37 37",
+        ["exit"]="M22 6H7V42H22M17 24H43M35 16L43 24L35 32",
         ["leaf"]="M5 45Q23 29 30 12 M13 37C4 34 4 25 4 22Q14 25 13 37 M19 30Q17 17 10 5Q25 12 19 30 M26 20Q27 8 41 2Q39 16 26 20 M20 30Q30 18 44 24Q35 33 20 30 M13 38Q24 31 34 39Q22 43 13 38",
         ["look"]="M10 4L10 38.5L19 30.5L25.3 44.5L31 42L24.9 28.3L37 28.3Z",
         ["hoe"]="M31 5L39.9 11.5M35.5 8.2L22.2 26.4M15.4 21.4L29.1 31.4L24.4 37.9Q19.7 44.4 11.1 41.8Q6 34.4 10.7 27.9Z",

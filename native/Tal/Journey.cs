@@ -127,8 +127,8 @@ public partial class Hud
             else if(note.Path!="")Button(810,674,300,54,"Möglichkeit ansehen",()=>OpenJourney(note.Path),true);
             return;
         }
-        Button(946,103,198,45,"Post   ·   "+App.News.Count(n=>!n.Read)+" neu",()=>App.Open("inbox"));
-        Button(1158,103,201,45,noticeSettings?"Zur Übersicht":"Hinweise anpassen",()=>noticeSettings=!noticeSettings,size:17);
+        LinkButton(946,103,198,45,"Post   ·   "+App.News.Count(n=>!n.Read)+" neu",()=>App.Open("inbox"));
+        LinkButton(1158,103,201,45,noticeSettings?"Zur Übersicht":"Hinweise anpassen",()=>noticeSettings=!noticeSettings,size:17);
         if(noticeSettings){
             T("Was soll in die Hofpost?",206,221,998,25,Ink,false,true);
             Hint("Deine Auswahl gilt für diesen Spielstand. Die direkte Rückmeldung am Werkzeug bleibt aktiv. Bisherige Einträge bleiben erhalten.",206,269,1090,Fade,18,24);

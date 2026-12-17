@@ -54,7 +54,7 @@ public partial class Hud
         var ticket=talk!;var a=ticket.Ask;var q=ticket.State;
         var person=S.People[a.Actor];var policy=V.Policy("market");
         Modal(125,66,1350,755,$"Hofstand   /   {Product(a.Item)}   /   {a.Count} Stück   /   Runde {a.Round+1} von 3","Im Gespräch mit "+person.Name);
-        Button(1084,99,276,48,"Zurück zu den Geboten",()=>BackFromMind(),advice:"Ohne Buchung oder Absage zum Vergleich zurückkehren.");
+        LinkButton(1084,99,276,48,"Zurück zu den Geboten",()=>BackFromMind(),advice:"Ohne Buchung oder Absage zum Vergleich zurückkehren.");
         Box(155,197,447,585,Pine,18);
         Icon(a.Item,223,264,85);
         T(Product(a.Item),286,244,290,26,Milk,false,true);

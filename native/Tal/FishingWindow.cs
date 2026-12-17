@@ -49,8 +49,8 @@ public partial class Hud
         void Reset(string task){fishingTask=task;fishAmount=1;releaseFish=task=="fish_give";}
         Modal(157,84,1286,716,$"{V.Owner(site.Owner)}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}",
             lake?"Am Dorfsee":$"Fischteich   ·   {site.Width} × {site.Depth} m");
-        Button(901,116,191,44,"Ufer ansehen",()=>{App.Open("");App.Focus(site);},control:"Ufer ansehen");
-        Button(1106,116,225,44,"Betriebsübersicht",()=>App.Open("farm"));
+        LinkButton(901,116,191,44,"Ufer ansehen",()=>{App.Open("");App.Focus(site);},control:"Ufer ansehen");
+        LinkButton(1106,116,225,44,"Betriebsübersicht",()=>App.Open("farm"));
         T("Bestand",197,220,220,25,Ink,false,true);
         T($"{pool.Total} von {capacity} Plätzen",501,221,338,18,Green,false,true,true);
         int y=256;

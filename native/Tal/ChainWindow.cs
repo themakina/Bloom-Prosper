@@ -154,9 +154,9 @@ public partial class Hud
             advice:"Frostnächte im Frühling, erfrorene Triebe und Blüten, Vlies und knappe junge Ware.");
         TabButton(797,111,122,43,"Hitze",()=>ShowChain("heat"),heat,size:16,control:"Kette Hitze",
             advice:"Heiße Tage am Hof, Verdunstung, Bodenfeuchte, Wasserbedarf und Hitzelast der Kulturen.");
-        Button(932,111,150,43,"Zeitvergleich",()=>reviewTab=1);
-        Button(1090,111,130,43,"Tagesbuch",()=>reviewTab=0);
-        Button(1228,111,160,43,"Der Talbote",()=>App.Open("paper"));
+        LinkButton(932,111,150,43,"Zeitvergleich",()=>reviewTab=1);
+        LinkButton(1090,111,130,43,"Tagesbuch",()=>reviewTab=0);
+        LinkButton(1228,111,160,43,"Der Talbote",()=>App.Open("paper"));
         // Heißt die laufende Stufe wie die Kette, steht der Name nur einmal da.
         T(chain.State.StartsWith(chain.Title,StringComparison.Ordinal)?chain.State.Replace(" · ","   ·   "):chain.Title+"   ·   "+chain.State,163,198,600,23,Ink,false,true);
         T("Jedes Glied wirkt auf das nächste. Wähle eines für Ursache und Rat.",777,198,660,16,Fade,false,false,true);

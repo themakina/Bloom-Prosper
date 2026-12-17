@@ -17,7 +17,7 @@ public partial class Hud
     {
         var lines=V.Overview();
         Modal(233,65,1134,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Betriebsübersicht");
-        Button(1121,111,160,43,"Tagesbuch",()=>reviewTab=0,control:"Übersicht Tagesbuch");
+        LinkButton(1121,111,160,43,"Tagesbuch",()=>reviewTab=0,control:"Übersicht Tagesbuch");
         for(int i=0;i<lines.Count;i++){
             var line=lines[i];
             float y=192+i*62;

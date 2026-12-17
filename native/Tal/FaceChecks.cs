@@ -48,6 +48,14 @@ public partial class Hud
         var loud=faces.Where(f=>f.Role is FaceRole.Primary or FaceRole.Confirm&&(f.Mode&(FaceMode.Disabled|FaceMode.Locked))==0)
             .GroupBy(f=>CardIndex(f.Bounds.GetCenter())).Where(g=>g.Count()>1);
         foreach(var card in loud)faceIssues.Add($"Mehrere Haupthandlungen · {view} · "+string.Join(" / ",card.Select(f=>f.Id).Order()));
+        // Die Kopfzeile eines Fensters trägt Ort, Titel, Reiter und Schließen. Wege in andere Fenster
+        // stehen dort flach (LinkButton) und nicht als Platten neben den Reitern.
+        if((Explaining||sheet!=null||App.Panel is not ("" or "context")&&!InPanel)&&WindowCard() is {} window){
+            var head=new Rect2(window.Position,new Vector2(window.Size.X,HeadBand));
+            foreach(var f in faces)
+                if(f.Hit>=0&&f.Role is FaceRole.Secondary or FaceRole.Primary&&head.HasPoint(f.Bounds.GetCenter()))
+                    faceIssues.Add($"Platte in der Kopfzeile · {view} · {f.Id}");
+        }
         foreach(var f in faces){
             if(f.Hit>=0&&Math.Min(f.Bounds.Size.X,f.Bounds.Size.Y)<20*Math.Min(1,HudZoom))
                 faceIssues.Add($"Kleine Trefferfläche · {view} · {f.Id} {f.Bounds.Size}");
@@ -55,6 +63,17 @@ public partial class Hud
             if(Contrast(f.Ink,f.Ground)<(dim?3f:4.5f))
                 faceIssues.Add($"Kontrast {Contrast(f.Ink,f.Ground):0.0} · {view} · {f.Id}");
         }
+    }
+    // Höhe der Kopfzeile eines Fensters bis zur Trennlinie unter dem Titel.
+    const float HeadBand=104;
+    // Das Fenster einer Ansicht: die größte Karte unterhalb der Abdunklung der Welt.
+    Rect2? WindowCard(){
+        Rect2? best=null;float area=0,screen=ScreenSize.X*ScreenSize.Y*.97f;
+        foreach(var d in dead){
+            float a=d.Size.X*d.Size.Y;
+            if(a<screen&&a>area){area=a;best=d;}
+        }
+        return best;
     }
     string ViewName=>Explaining?"Hilfe":sheet!=null?"Produkt":App.Panel==""?"Hof":App.Panel+(App.Panel=="shop"&&shopping?"/Fachmarkt":"");
     // Prüft die sichtbare Ansicht sofort und sammelt alle Befunde: Regeln der
@@ -316,6 +335,11 @@ public partial class Main
         Open("");yield return 0;
         GD.Print($"OK KAUFDIALOG · Liste → Bezahlen {Euro.Show(money-paid)} · eine Haupthandlung je Zustand · Kosten, Sperre und Ausweg am Auslöser · Abbruch ohne Buchung · kein Doppelkauf · Abholung im Hinweis „Handel“");
 
+        // 4b · Ruhige Menüs: Das Spielmenü ist eine Liste mit genau einer Haupthandlung und ohne Wege, die
+        // das Spiel an ihrem Ort anbietet. Das Hofbuch führt über eine Seitenleiste ohne Platten, das
+        // Hinweisband unter einem Fenster ist ein flacher Streifen und Fensterköpfe tragen Verweise.
+        foreach(int frame in CalmMenuChecks())yield return frame;
+
         // 5 · Formate und Skalierung: Leisten, Navigation, Dialoge mit ihren Reitern, Inspektor und Seitenfenster.
         // Ohne Vorgabe laufen kleines Fenster, Full HD und Ultrawide, jeweils normal, groß und klein skaliert.
         int views=0;
@@ -549,6 +573,40 @@ public partial class Main
         Must(Ui.HasCursor&&Ui.ShownBrief=="Ernten","Angaben im Hinweis am Werkzeug · "+Ui.ShownBrief);
         Ui.ClearCursor();yield return 0;
         GD.Print($"OK WERKZEUGANGABEN · Saat für 1 von 3 Beeten mit Preis der Fehlmenge · Gießen {Measures.Show(need,Unit.Litre)} mit Teilgabe und Sperre · Kompost für 1 von 3 · Unkraut · Ernte {units} Stück, Platz für 1 von 2 Beeten, volles Lager · Land ab {Euro.Show(cheapest)} für {offers.Count} Grundstücke, Bauen und Land ohne Geld gesperrt mit Ausweg, feste Zahlungen {Euro.Show(ahead.Fixed)} bis Tag {ahead.Last} · jede Angabe bei größter Schrift in höchstens zwei Zeilen · im Hinweis am Werkzeug");
+    }
+    IEnumerable<int> CalmMenuChecks(){
+        phase="Ruhige Menüs";
+        static bool Plate(FaceInfo f)=>f.Hit>=0&&f.Role is FaceRole.Secondary or FaceRole.Primary;
+        Open("options");yield return 0;yield return 0;
+        var menu=Ui.Faces.Where(f=>f.Hit>=0).ToList();
+        int rows=menu.Count(f=>f.Role==FaceRole.Navigation);
+        Must(menu.Count(Plate)==1&&Ui.RoleOf("Weiterspielen")==FaceRole.Primary,"Spielmenü mit einer Haupthandlung · "+string.Join(", ",menu.Where(Plate).Select(f=>f.Id)));
+        Must(rows==8&&menu.Count(f=>f.Role==FaceRole.Switch)==2,$"Spielmenü {rows} Zeilen");
+        Must(!Ui.HasAction("Hof durchsuchen")&&!Ui.HasAction("Regenstation")&&!menu.Any(f=>f.Id.StartsWith("Lichtautomatik",StringComparison.Ordinal)),
+            "Spielmenü ohne Wege, die an ihrem Ort stehen");
+        foreach(var (id,panel) in new[]{("Bedienung","desk"),("Grafik","graphics"),("Spielfigur und Spielstände","profiles")}){
+            Hit(id);yield return 0;yield return 0;
+            Must(Panel==panel,$"Spielmenü → {id} öffnet {Panel}");
+            Open("options");yield return 0;yield return 0;
+        }
+        Hit("Ton und Musik");yield return 0;yield return 0;
+        Must(Ui.HasAction("Standardwerte"),"Ton und Musik aus dem Spielmenü");
+        Hit("Weiterspielen");yield return 0;
+        Must(Panel=="","Weiterspielen schließt");
+        // Im Hofbuch stehen die zehn Seiten links in drei Gruppen. Keine Platte konkurriert mit den Zahlen.
+        NoteTime=0;Open("ledger");yield return 0;yield return 0;
+        string[] pages=["Betriebsübersicht","Heute Nacht","Wirkungskette","Hofkasse","Betrieb","Zeitvergleich","Beetvergleich","Dorfhandel","Hofchronik","Der Talbote"];
+        Must(pages.All(p=>Ui.RoleOf(p)==FaceRole.Navigation),"Seiten des Hofbuchs in der Leiste · "+string.Join(", ",pages.Where(p=>Ui.RoleOf(p)!=FaceRole.Navigation)));
+        Must(!Ui.Faces.Any(Plate),"Hofbuch ohne Platten · "+string.Join(", ",Ui.Faces.Where(Plate).Select(f=>f.Id)));
+        // Das Hinweisband unter dem Fenster ist ein Streifen mit flachen Feldern.
+        Must(new[]{"Kontexthilfe","Wissen suchen","Rat im Menü"}.All(id=>Ui.RoleOf(id)==FaceRole.Flat),"Hinweisband als Streifen");
+        Hit("Zeitvergleich");yield return 0;yield return 0;
+        // Der Weg zurück steht in der Kopfzeile als flacher Verweis.
+        Must(Ui.RoleOf("Tagesbuch")==FaceRole.Flat,"Rückweg als Verweis");
+        Hit("Tagesbuch");yield return 0;yield return 0;
+        Must(Ui.RoleOf("Hofkasse")==FaceRole.Navigation,"Zurück im Hofbuch");
+        Open("");yield return 0;
+        GD.Print($"OK RUHIGE MENÜS · Spielmenü {rows} Zeilen in zwei Gruppen, eine Haupthandlung, zwei Umschalter · Hof durchsuchen, Regenstation und Lichtautomatik nur an ihrem Ort · Hofbuch {pages.Length} Seiten in drei Gruppen ohne Platte · Hinweisband als ein Streifen · Rückweg als Verweis in der Kopfzeile");
     }
     // Prüfformat aus --tal-format=BREITExHÖHE, etwa 1280x720.
     static Vector2I? RequestedFormat(){

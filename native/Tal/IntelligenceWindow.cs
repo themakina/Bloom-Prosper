@@ -93,7 +93,7 @@ public partial class Hud
         _=>deskPreview is {} t?t.Available?t.State.Condition:t.State.Block+" "+t.State.Next:null};
     void IntelligenceWindow(){
         Modal(113,50,1374,800,$"{S.Village}    /    Spielmenü    /    Tag {F.Day}","Bloom Intelligence");
-        Button(1179,85,195,44,"Zum Spielmenü",()=>BackFromMind());
+        LinkButton(1179,85,195,44,"Zum Spielmenü",()=>BackFromMind());
         string[] tabs=["Bereiche","Lokales Modell","Gespräche","Tagesplanung","Talgeschehen"];
         for(int i=0;i<tabs.Length;i++){
             int tab=i;

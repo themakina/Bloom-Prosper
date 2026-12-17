@@ -37,7 +37,7 @@ public partial class Hud
         Tab(693,"Bauteilverkauf",FinanceView.Sell);
         Tab(856,"Kreditregeln",FinanceView.Rules);
         Tab(1019,"Versicherung",FinanceView.Cover);
-        Button(1182,96,150,42,"Zum Hofbuch",()=>OpenReview(0),size:16);
+        LinkButton(1182,96,150,42,"Zum Hofbuch",()=>OpenReview(0),size:16);
         var bank=V.Bank;
         var loan=bank.Loan;
         Box(155,183,347,537,Pine,18);

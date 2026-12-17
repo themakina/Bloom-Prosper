@@ -63,7 +63,7 @@ public partial class Hud
         SwitchButton(616,85,166,42,"Lieferplan",()=>supplyBoard=!supplyBoard,supplyBoard,size:16,control:"Lieferplan",
             advice:"Wer beliefert welche Abteilung, wie lange dauert es und was ist unterwegs?");
         SwitchButton(799,85,166,42,"Am Hof",()=>{storedOnly=!storedOnly;storePage=0;},storedOnly,size:16,control:"Auf Lager");
-        Button(982,85,191,42,"Zum Regal   ↗",()=>{
+        LinkButton(982,85,191,42,"Zum Regal   ↗",()=>{
             if(!paid&&deliverySite==0&&!App.Act(V.SaveBasket(shoppingList)))return;
             shopping=false;BeginVisit();cartTarget=deliverySite;tourPhase=false;guideTour=false;EnterHall(product,deliverySite);
         },size:16,advice:deliverySite==0?"Merkt deine Liste und zeigt das Regal in der Welt. Nimmt nichts aus dem Regal.":"Sieh dir das Regal zu deinem Bauprojekt an.");

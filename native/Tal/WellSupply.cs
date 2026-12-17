@@ -39,7 +39,7 @@ public partial class Hud
         var dry=S.Dry;
         Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Wasserlieferung");
         ReturnButton(1081,58);
-        Button(1080,110,321,42,"Zum Wasserbuch",()=>OpenWater(),size:17);
+        LinkButton(1080,110,321,42,"Zum Wasserbuch",()=>OpenWater());
 
         Box(160,189,397,566,Pine,18);
         T("BRUNNEN",190,238,320,16,Sub);

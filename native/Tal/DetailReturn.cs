@@ -7,7 +7,7 @@ public partial class Hud
     (Valley Farm,string Label,Action Back)? detailReturn;
     void ReturnButton(int x,int y){
         if(detailReturn is {} link&&link.Farm==V)
-            Button(x,y,250,32,link.Label,link.Back,size:16);
+            LinkButton(x,y,250,32,link.Label,link.Back,size:16);
     }
     void FromRecipe(Action open){
         var farm=V;int kitchen=App.Selected,grade=checkedGrade;string recipe=checkedRecipe;
