@@ -332,6 +332,7 @@ native/TalCore/GroundMoisture.cs	Kern	BP-103 BP-032 BP-106	9	–
 native/TalCore/Guidance.cs	Kern	BP-137	18	–
 native/TalCore/Habitat.cs	Kern	BP-032	25	–
 native/TalCore/Hauling.cs	Kern	BP-060 BP-061	19	–
+native/TalCore/HeatSpell.cs	Kern	BP-103 BP-032 BP-091	13	–
 native/TalCore/HouseholdBook.cs	Kern	BP-066	24	–
 native/TalCore/Households.cs	Kern	BP-066	6	–
 native/TalCore/Individuals.cs	Kern	BP-032	11	–
@@ -470,6 +471,7 @@ native/TalTests/GuideTests.cs	Kerntest	BP-137	7	–
 native/TalTests/HabitatTests.cs	Kerntest	BP-034 BP-103 BP-106	29	–
 native/TalTests/HallTests.cs	Kerntest	BP-065 BP-062 BP-111	38	–
 native/TalTests/HaulTests.cs	Kerntest	BP-060 BP-061	12	–
+native/TalTests/HeatTests.cs	Kerntest	BP-103 BP-032 BP-091	4	–
 native/TalTests/IntegrityTests.cs	Kerntest	BP-110	6	–
 native/TalTests/IntelligenceTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	6	–
 native/TalTests/LinearBuildTests.cs	Kerntest	BP-015	10	–

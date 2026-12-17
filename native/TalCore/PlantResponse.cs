@@ -130,6 +130,7 @@ public sealed partial class Valley
         // orchard must never change the night's geometry or crop outcome.
         climate=null;
         FrostEvening();
+        HeatEvening();
         var rules=Nature;
         int delayed=0,injured=0,health=0,thirsty=0,soaked=0,bitten=0;
         foreach(var t in F.Tiles){
