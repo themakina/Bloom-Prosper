@@ -696,12 +696,20 @@
       "supplement": [
         "Obstbaeume-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "d13d1bb24a481a4a7adf039460090e7dda3c0449b763e3f9def701d61d3e3811",
+      "results": "3a0c4fe0b5a2c3d8b98a9b3885bf4bf37ca6ee364f23eec70d8318a55c22542b",
+      "supplement": [
+        "Landpreis-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "d13d1bb24a481a4a7adf039460090e7dda3c0449b763e3f9def701d61d3e3811",
-  "results": "3a0c4fe0b5a2c3d8b98a9b3885bf4bf37ca6ee364f23eec70d8318a55c22542b",
+  "code": "9ad0eed1461d16068bdbb32934412e29b096293e359b269e5aa42228121333e9",
+  "results": "6cd8ea95b51d0e6c7851cab9f38d722ba751580e0010950296ba683f3e19ad95",
   "supplement": [
-    "Landpreis-Linux.txt"
+    "Integritaet-Preiswege-Linux.txt"
   ]
 }
