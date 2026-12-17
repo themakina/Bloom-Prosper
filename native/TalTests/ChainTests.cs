@@ -56,7 +56,7 @@ public static class ChainTests
         // Talbote, Möglichkeiten und Wasserbilanz lesen dieselbe Kette und legen ebenfalls nichts an.
         var entry=v.Possibilities().Single(o=>o.Key=="chain");
         Check(entry is {Ready:true,Go:Destination.Chain}&&entry.Detail.Contains("Zurzeit wirkt keine Trockenheit",StringComparison.Ordinal)&&
-            Explanation.All.ContainsKey("chain")&&Glossary.Terms.Count(t=>t.Topic=="chain")==7&&v.Edition().Count()==2&&v.WaterBalance==(0,v.S.Water.Well+v.S.Water.Can),"Einstieg ohne Trockenheit");
+            Explanation.All.ContainsKey("chain")&&Glossary.Terms.Count(t=>t.Topic=="chain")==9&&v.Edition().Count()==2&&v.WaterBalance==(0,v.S.Water.Well+v.S.Water.Can),"Einstieg ohne Trockenheit");
         Check(v.S.Dry==null&&saved.SequenceEqual(ValleyStore.Encode(v)),"Nur lesen verändert den Hof");
         Check(v.SetDryRule(1).Ok&&v.S.Dry==null&&!v.SetDryRule(4).Ok&&!v.SetDryRule(-1).Ok,"Regelgrenzen");
         Check(v.SetDryRule(3).Ok&&v.DryRule==3&&Reload(v).DryRule==3&&v.SetDryRule(0).Ok&&Reload(v).DryRule==0,"Regel bleibt gespeichert");

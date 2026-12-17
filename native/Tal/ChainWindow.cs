@@ -3,7 +3,7 @@ using Godot;
 namespace Tal;
 
 // Wirkungsketten im Hofbuch. Das Fenster liest die gewählte Kette aus dem laufenden Spielstand und rechnet
-// selbst nichts. Lieferung, Drainage und Regeln laufen über die Befehle des Kerns. Jede Vorschau
+// selbst nichts. Lieferung, Drainage, Vlies und Regeln laufen über die Befehle des Kerns. Jede Vorschau
 // stammt aus derselben Funktion wie die Buchung.
 public partial class Hud
 {
@@ -32,11 +32,24 @@ public partial class Hud
         "Deutliche Folgen. Leer ausgehen kostet Vertrauen.",
         "Harte Folgen für Ernte, Preise und Vertrauen."
     ];
-    // Die gezeigte Kette (drought oder wet) und ihr gewähltes Glied.
+    static readonly string[] frostRuleNotes=[
+        "Der Verlauf wird gezählt, hat aber keine Folgen für Hof und Markt.",
+        "Milde Folgen für junge Kulturen, Apfelblüten und Preise. Kein Haushalt verliert Vertrauen.",
+        "Deutliche Folgen. Erfrorene Triebe kosten früher Stück, leer ausgehen kostet etwas Vertrauen.",
+        "Harte Folgen. Schon eine Frostnacht kostet Stück, Apfelblüten mehr Früchte."
+    ];
+    static readonly string[] frostRuleBriefs=[
+        "Verlauf wird gezählt, bleibt aber ohne Folgen.",
+        "Milde Folgen. Kein Haushalt verliert Vertrauen.",
+        "Deutliche Folgen. Leer ausgehen kostet Vertrauen.",
+        "Harte Folgen für Ernte, Äpfel und Vertrauen."
+    ];
+    // Die gezeigte Kette (drought, wet oder frost) und ihr gewähltes Glied.
     string chainName="drought",chainKey="weather";
     int chainLitres=1,chainBeds=1;
-    // Ein geprüftes, noch nicht gebuchtes Angebot für eine Drainage.
+    // Ein geprüftes, noch nicht gebuchtes Angebot für eine Drainage oder für Vlies.
     DrainageOffer? drainReview;
+    FleeceOffer? fleeceReview;
     // Eigene Seite im Hofbuch. Die Nummern 1 bis 5 gehören Zeitvergleich, Nacht, Hofkasse, Beetvergleich und Chronik.
     internal const int ChainTab=6;
     internal string ChainFocus=>chainKey;
@@ -44,31 +57,31 @@ public partial class Hud
     internal int ChainLitres=>chainLitres;
     internal int ChainBeds=>chainBeds;
     internal bool DrainReviewing=>drainReview!=null;
+    internal bool FleeceReviewing=>fleeceReview!=null;
 
     // Ohne Vorgabe öffnet die Kette, deren Lage der Talbote zuerst nennt, und darin das auffälligste Glied.
     // Bei ruhiger Lage ist das die Trockenheit mit ihrem ersten Glied.
     internal void OpenChain(string key="",string chain="")
     {
         OpenReview(ChainTab);
-        string pick=chain is "drought" or "wet"?chain:V.LeadingChain;
-        // Ein Glied, das nur die andere Kette kennt, bestimmt die Kette.
-        if(chain==""&&key!=""&&V.Chain(pick).Links.All(l=>l.Key!=key)){
-            string other=pick=="wet"?"drought":"wet";
-            if(V.Chain(other).Links.Any(l=>l.Key==key))pick=other;
-        }
+        string pick=chain is "drought" or "wet" or "frost"?chain:V.LeadingChain;
+        // Ein Glied, das nur eine andere Kette kennt, bestimmt die Kette.
+        if(chain==""&&key!=""&&V.Chain(pick).Links.All(l=>l.Key!=key)&&V.Chains().FirstOrDefault(c=>c.Links.Any(l=>l.Key==key)) is {} other)pick=other.Key;
         ShowChain(pick,key);
     }
     void ShowChain(string name,string key="")
     {
-        chainName=name;drainReview=null;
+        chainName=name;drainReview=null;fleeceReview=null;
         var links=V.Chain(name).Links;
         chainKey=links.Any(l=>l.Key==key)?key:links.OrderByDescending(l=>l.Level).First().Key;
         var (need,supply)=V.WaterBalance;
         int room=V.WaterOffer(1).Room;
         // Vorschlag: die Menge, die den Beeten jetzt fehlt, sonst ein kleiner Vorrat.
         chainLitres=Math.Clamp(need>supply?(int)Math.Ceiling(need-supply):5,1,Math.Max(1,room));
-        // Vorschlag: so viele Beete, wie jetzt ohne Drainage im Wasser stehen, mindestens eines.
-        chainBeds=Math.Clamp(F.Tiles.Count(t=>V.Waterlogged(t)&&!V.Drained(t.Id)),1,Math.Max(1,V.DrainOffer(1).Room));
+        // Vorschlag: so viele Beete, wie jetzt ohne Drainage im Wasser stehen oder heute Nacht ohne Vlies erfrieren,
+        // mindestens eines.
+        chainBeds=name=="frost"?Math.Clamp(F.Tiles.Count(t=>V.FrostThreat(t)&&!V.Covered(t.Id)),1,Math.Max(1,V.FleeceOffer(1).Room)):
+            Math.Clamp(F.Tiles.Count(t=>V.Waterlogged(t)&&!V.Drained(t.Id)),1,Math.Max(1,V.DrainOffer(1).Room));
     }
 
     Color ChainTint(int level)=>level switch{0=>Mint,1=>Ochre,2=>Warning,_=>Fault};
@@ -111,6 +124,12 @@ public partial class Hud
                 .ThenBy(t=>V.DrainageOf(t)).ThenBy(t=>t.Id).FirstOrDefault();
             OpenNature(bed==null?null:V.By(bed.Id));climateTab=1;
         }),
+        // Das Beet mit den meisten Frostnächten, sonst das Beet, das heute Nacht erfriert.
+        "frost"=>("Pflanzenverlauf öffnen",()=>{
+            var bed=F.Tiles.Where(t=>t.Crop!=""&&V.By(t.Id)?.Kind=="bed").OrderByDescending(t=>V.History(t)?.Frost??0)
+                .ThenByDescending(t=>V.FrostThreat(t)).ThenByDescending(t=>Valley.FrostLimit(t.Crop)).ThenBy(t=>t.Id).FirstOrDefault();
+            OpenNature(bed==null?null:V.By(bed.Id));climateTab=1;
+        }),
         "harvest"=>("Ernten",()=>App.SwitchTool("harvest")),
         "buyers"=>("Haushalte öffnen",()=>OpenFreight(4)),
         "market"=>("Handel öffnen",()=>App.Open("shop")),
@@ -120,20 +139,22 @@ public partial class Hud
 
     void ChainWindow()
     {
-        bool wet=chainName=="wet";
+        bool wet=chainName=="wet",frost=chainName=="frost";
         var chain=V.Chain(chainName);
         var links=chain.Links;
         int index=Math.Max(0,links.ToList().FindIndex(l=>l.Key==chainKey));
         var focus=links[index];
         Modal(133,65,1334,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Wirkungskette");
-        // Zwei Ketten in einem Fenster, je eine Seite. Die gewählte bleibt, bis das Fenster neu geöffnet wird.
-        TabButton(413,111,134,43,"Trockenheit",()=>ShowChain("drought"),!wet,size:16,control:"Kette Trockenheit",
+        // Drei Ketten in einem Fenster, je eine Seite. Die gewählte bleibt, bis das Fenster neu geöffnet wird.
+        TabButton(413,111,134,43,"Trockenheit",()=>ShowChain("drought"),!wet&&!frost,size:16,control:"Kette Trockenheit",
             advice:"Tage ohne Niederschlag, Brunnen, Trockenstress und knappe Ware.");
         TabButton(553,111,134,43,"Dauerregen",()=>ShowChain("wet"),wet,size:16,control:"Kette Dauerregen",
             advice:"Nässe im Boden, Staunässe, Fäulnis und knappe verderbliche Ware.");
-        Button(713,111,209,43,"Zeitvergleich",()=>reviewTab=1);
-        Button(935,111,194,43,"Tagesbuch",()=>reviewTab=0);
-        Button(1142,111,201,43,"Der Talbote",()=>App.Open("paper"));
+        TabButton(693,111,134,43,"Spätfrost",()=>ShowChain("frost"),frost,size:16,control:"Kette Spätfrost",
+            advice:"Frostnächte im Frühling, erfrorene Triebe und Blüten, Vlies und knappe junge Ware.");
+        Button(840,111,160,43,"Zeitvergleich",()=>reviewTab=1);
+        Button(1010,111,150,43,"Tagesbuch",()=>reviewTab=0);
+        Button(1170,111,173,43,"Der Talbote",()=>App.Open("paper"));
         // Heißt die laufende Stufe wie die Kette, steht der Name nur einmal da.
         T(chain.State.StartsWith(chain.Title,StringComparison.Ordinal)?chain.State.Replace(" · ","   ·   "):chain.Title+"   ·   "+chain.State,163,198,600,23,Ink,false,true);
         T("Jedes Glied wirkt auf das nächste. Wähle eines für Ursache und Rat.",777,198,660,16,Fade,false,false,true);
@@ -145,7 +166,7 @@ public partial class Hud
             float x=163+col*217,y=222+row*130;
             bool chosen=i==index;
             string key=link.Key;
-            var fg=ActionFace(new(x,y,207,122),"Glied "+(i+1),()=>{chainKey=key;drainReview=null;},chosen,tip:link.Value,radius:12);
+            var fg=ActionFace(new(x,y,207,122),"Glied "+(i+1),()=>{chainKey=key;drainReview=null;fleeceReview=null;},chosen,tip:link.Value,radius:12);
             // Auf der gewählten Karte trägt die Auswahlmarke die Farbe, die Stufe steht dort in der Schriftfarbe der Karte.
             var tint=chosen?fg:ChainTint(link.Level);
             Box(x+9,y+12,5,98,tint,2);
@@ -158,10 +179,11 @@ public partial class Hud
             if(col<3)T("›",x+205,y+61,14,17,Fade,true);
         }
 
-        // Rechts steht das gewählte Glied oder, nach „Prüfen“, das Angebot für die Drainage.
+        // Rechts steht das gewählte Glied oder, nach „Prüfen“, das Angebot für Drainage oder Vlies.
         if(wet&&drainReview is {} order)DrainReview(order);
+        else if(frost&&fleeceReview is {} quote)FleeceReview(quote);
         else ChainDetail(focus,index,links.Count);
-        if(wet)WetStrips(focus);else DryStrips(focus);
+        if(frost)FrostStrips(focus);else if(wet)WetStrips(focus);else DryStrips(focus);
     }
 
     // Das gewählte Glied mit vollem Wert, Ursache, Rat und dem Ort zum Eingreifen.
@@ -309,6 +331,89 @@ public partial class Hud
             T($"LETZTER DAUERREGEN   ·   {past.Count} IM HOFBUCH",181,750,830,14,Mint);
             T($"Tag {e.Start} bis {e.Start+e.Days-1}   ·   {Valley.WetStageName(e.Peak)}   ·   verderbliche Ware im Tal bis {100-e.Shortage} %",181,771,830,16,Milk);
             T($"{e.Rot} {(e.Rot==1?"Fäulnisnacht":"Fäulnisnächte")}   ·   Tagesergebnis {Cash(e.During)} statt {Cash(e.Before)} in der Woche davor",181,790,830,15,Sub);
+        }
+    }
+    // Vor der Buchung: welche Beete, wie kalt ihre Nacht heute ohne und mit Vlies wird, Preis und Restkasse.
+    // Ändern sich Beete oder Kasse, gilt das Angebot nicht mehr.
+    void FleeceReview(FleeceOffer order)
+    {
+        bool current=V.FleeceOffer(order.Beds) is {Ok:true} now&&now==order;
+        Box(1040,222,397,573,Deep,16);
+        Frame(new(1040,222,397,573),Ochre,16,2);
+        T("VLIES PRÜFEN",1062,250,353,14,Mint);
+        T($"{(order.Beds==1?"1 Beet":$"{order.Beds} Beete")}   ·   {Euro.Show(order.Cost)}",1062,284,353,24,Milk,false,true);
+        var rows=order.Sites.Select(id=>F.Find(id)).Where(t=>t!=null)
+            .Select(t=>(Name:t!.Crop==""?"Leeres Beet":Valley.Content.Goods[t.Crop].Name,Limit:t.Crop==""?0:Valley.FrostLimit(t.Crop),Night:V.BedNight(t)))
+            .GroupBy(r=>r).Select(g=>(g.Key.Name,g.Key.Limit,g.Key.Night,Count:g.Count())).ToList();
+        float y=334;
+        foreach(var row in rows.Take(4)){
+            T($"{row.Count} ×   {row.Name}",1062,y,353,16,Milk);
+            T((row.Name=="Leeres Beet"?"":$"Erfriert ab {row.Limit-1} °C   ·   ")+$"heute Nacht {row.Night} °C, mit Vlies {row.Night+FrostLedger.Cover} °C",1062,y+21,353,14,
+                row.Name!="Leeres Beet"&&row.Night+FrostLedger.Cover<row.Limit?Warning:Sub);
+            y+=52;
+        }
+        if(rows.Count>4){
+            int rest=rows.Skip(4).Sum(r=>r.Count);
+            T(rest==1?"und 1 weiteres Beet":$"und {rest} weitere Beete",1062,y,353,15,Sub);
+        }
+        Paragraph($"Vlies hält die Nacht am Beet um {FrostLedger.Cover} Grad wärmer. Bezahlt wird einmal je Frühling, gebucht unter „Vlies“ im Hofbuch.",1062,590,353,Sub,3,15,20);
+        if(current)T($"Restkasse   {Euro.Show(F.Money-order.Cost)}",1062,668,353,17,Mint);
+        else T("Beete oder Kasse geändert. Wähle erneut.",1062,668,353,16,Warning);
+        CancelButton(1062,689,353,44,"Abbrechen",()=>fleeceReview=null,size:17,control:"Vlies abbrechen");
+        ConfirmButton(1062,741,353,44,"Für "+Euro.Show(order.Cost)+" legen",()=>{
+            fleeceReview=null;
+            if(App.Act(V.ConfirmFleece(order),true))chainBeds=1;
+        },false,current,size:17,control:"Vlies bestätigen");
+    }
+
+    // Eingreifen bei Spätfrost: Vlies legen und die Stärke der Folgen wählen.
+    void FrostStrips(ChainLink focus)
+    {
+        int room=V.FleeceOffer(1).Room,most=Math.Max(1,room);
+        chainBeds=Math.Clamp(chainBeds,1,most);
+        var offer=V.FleeceOffer(chainBeds);
+        int threat=F.Tiles.Count(V.FrostThreat);
+        bool marked=focus.Key=="fleece",reviewing=fleeceReview!=null;
+        // Eine Haupthandlung je Fenster wie bei den anderen Ketten: der Weg des gewählten Glieds, beim Glied
+        // Frostschutz „Prüfen“. Während der Prüfung führt allein das Bestätigen rechts.
+        var go=ChainAction(focus);
+        bool lay=offer.Ok&&!reviewing&&(marked||go==null);
+        if(!reviewing&&go is {} way)Button(1062,741,353,44,way.Label+"   ›",way.Run,!lay,size:17,control:"Kette handeln");
+        Box(163,612,858,56,Deep,10);
+        if(marked||reviewing)Frame(new(163,612,858,56),Ochre,10,2);
+        T("VLIES",181,630,440,14,Mint);
+        // Kurze Lage in der Zeile, die volle Begründung steht am gesperrten Feld.
+        string state=room>0?$"{(room==1?"1 Beet":$"{room} Beete")} ohne Vlies   ·   {Euro.Show(FrostLedger.Fee)} je Beet   ·   {threat} gefährdet":
+            V.FrostRule==0?"Regel aus   ·   Vlies hätte keine Wirkung":F.Season!=0?"Vlies liegt nur im Frühling":
+            V.FrostGrace?"Erster Frühling   ·   am Beet erfriert noch nichts":offer.Reason;
+        T(state,181,652,440,16,Milk);
+        Button(634,620,40,40,"−",()=>{chainBeds=Math.Max(1,chainBeds-1);fleeceReview=null;},
+            blocked:room==0?offer.Reason:chainBeds>1?null:"Mindestens ein Beet wählen.",control:"Vlies weniger");
+        T(room>0?$"{(chainBeds==1?"1 Beet":$"{chainBeds} Beete")}   ·   {Euro.Show(offer.Cost)}":"—",678,640,134,17,Milk,true);
+        Button(816,620,40,40,"+",()=>{chainBeds=Math.Min(most,chainBeds+1);fleeceReview=null;},
+            blocked:room==0?offer.Reason:chainBeds<most?null:"Mehr Freilandbeete ohne Vlies gibt es nicht.",control:"Vlies mehr");
+        Button(866,620,145,40,"Prüfen",()=>fleeceReview=offer,
+            blocked:offer.Ok?null:offer.Reason,primary:lay,size:16,control:"Vlies legen");
+
+        int rule=V.FrostRule;
+        Box(163,676,858,56,Deep,10);
+        T("REGEL SPÄTFROST",181,694,395,14,Mint);
+        T(frostRuleBriefs[rule],181,716,395,16,Milk);
+        for(int k=0;k<4;k++){
+            int level=k;
+            ChoiceButton(591+105*k,684,100,40,Valley.DryRuleNames[k],()=>{fleeceReview=null;App.Act(V.SetFrostRule(level));},level==rule,size:16,
+                control:"Spätfrost "+Valley.DryRuleNames[k],advice:frostRuleNotes[k]);
+        }
+
+        var past=V.FrostHistory;
+        if(past.Count==0){
+            T("NOCH KEIN FRÜHLING MIT SPÄTFROST",181,750,830,14,Mint);
+            T("Nach dem ersten Frühling mit Spätfrost steht hier, was der Frost den Hof gekostet und was er eingebracht hat.",181,773,830,16,Sub);
+        }else{
+            var e=past[0];
+            T($"LETZTER FRÜHLING MIT SPÄTFROST   ·   {past.Count} IM HOFBUCH",181,750,830,14,Mint);
+            T($"Ab Tag {e.Start}   ·   {e.Nights} {(e.Nights==1?"Frostnacht":"Frostnächte")} bis {e.Low} °C   ·   {Valley.FrostStageName(e.Peak)}   ·   frostempfindliche Ware im Tal bis {100-e.Shortage} %",181,771,830,16,Milk);
+            T($"{e.Bitten} {(e.Bitten==1?"Frostnacht":"Frostnächte")} am Beet   ·   Tagesergebnis {Cash(e.During)} statt {Cash(e.Before)} in der Woche davor",181,790,830,15,Sub);
         }
     }
 }

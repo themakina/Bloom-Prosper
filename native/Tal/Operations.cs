@@ -199,11 +199,13 @@ public partial class Hud
         NoticeButton(Left+102,607,145,43,F.World.Open==null?"Dorfhandel":$"Anfrage   ·   {Euro.Show(F.World.Open.Reward)}",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
         Button(Left+254,607,93,43,"Handel",()=>App.Open("shop"));
         // Die Schaltfläche nennt die Lage, die auch die erste Zeile des Talboten nennt.
-        bool wet=V.LeadingChain=="wet";
-        int stage=wet?V.WetStage:V.DryStage;
-        NoticeButton(Left,655,Span,37,stage>0?"Wirkungskette   ·   "+(wet?Valley.WetStageName(stage):Valley.DryStageName(stage)):
-            V.DryAftermath||V.WetAftermath?"Wirkungskette   ·   Erholung":"Wirkungsketten im Tal",
-            ()=>OpenChain(),stage>0,size:16,control:"Wirkungskette",advice:"Zeigt, wie Trockenheit und Dauerregen auf Wasser, Ernte, Markt und Kundschaft wirken.");
+        // Beim Spätfrost zählt auch die erwartete Nacht, die der Talbote schon am Morgen ankündigt.
+        string lead=V.LeadingChain;
+        int stage=lead switch{"wet"=>V.WetStage,"frost"=>Math.Max(V.FrostStage,V.FrostTonight.Stage),_=>V.DryStage};
+        string name=lead switch{"wet"=>Valley.WetStageName(stage),"frost"=>Valley.FrostStageName(stage),_=>Valley.DryStageName(stage)};
+        NoticeButton(Left,655,Span,37,stage>0?"Wirkungskette   ·   "+name:
+            V.DryAftermath||V.WetAftermath||V.FrostAftermath?"Wirkungskette   ·   Erholung":"Wirkungsketten im Tal",
+            ()=>OpenChain(),stage>0,size:16,control:"Wirkungskette",advice:"Zeigt, wie Trockenheit, Dauerregen und Spätfrost auf Wasser, Ernte, Markt und Kundschaft wirken.");
     }
     void Inbox(){
         Side($"{App.News.Count(n=>!n.Read)} ungelesen   ·   letzte 80 Einträge","Meldungen",581);

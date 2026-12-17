@@ -16,12 +16,12 @@ public sealed record FrostEpisode(int Start,int Nights,int Peak,int Low,int Bitt
 
 public sealed class FrostLedger
 {
-    // Ab Common Grad sind übliche Kulturen gefährdet, ab Severe auch abgehärtete. Eine Frostnacht bestimmt
+    // Unter Tender Grad sind wärmeliebende Kulturen gefährdet, ab Common übliche, ab Severe auch abgehärtete. Eine Frostnacht bestimmt
     // Kept Tage lang die Lage im Tal. Doppelt gelegtes Vlies hält die Nacht am Beet um Cover Grad wärmer.
     // Feuchte Beete sind nachts oft zwei Grad kälter als der Hofplatz, darum reicht es für übliche Kulturen
     // durch einen Spätfrost, für wärmeliebende nur durch eine leichte Frostnacht. Apfelbäume blühen ab
     // Bloom Wachstumstagen.
-    public const int DefaultRule=1,Records=8,Count=99,Floor=-30,Common=-2,Severe=-5,Kept=3,Cover=4,Beds=4096,Bloom=6,Blossom=9,Fade=2;
+    public const int DefaultRule=1,Records=8,Count=99,Floor=-30,Tender=0,Common=-2,Severe=-5,Kept=3,Cover=4,Beds=4096,Bloom=6,Blossom=9,Fade=2;
     public const decimal Fee=3;
     static readonly int[] Cap=[0,18,30,DryLedger.MaxShortage];
 
@@ -104,9 +104,9 @@ public sealed partial class Valley
     // Die Nacht nach einem Tag: Klarer Himmel strahlt die meiste Wärme ab, Wolken, Regen und Dunst halten sie.
     public static int NightLow(float day,string weather)=>(int)Math.Floor(day-weather switch{"sun"=>9f,"cloud"=>5f,_=>3f});
     // Grenze der Kultur für die Nacht: Abgehärtete Kulturen erfrieren erst ab Severe, übliche ab Common,
-    // wärmeliebende schon in der ersten Frostnacht.
-    public static int FrostLimit(PlantRange range)=>range.Low<0?FrostLedger.Severe+1:range.Low>0?1:FrostLedger.Common+1;
-    static int FrostLimit(string crop)=>Atlas.Profiles.TryGetValue(crop,out var p)?FrostLimit(PlantRange.For(p)):FrostLedger.Common+1;
+    // wärmeliebende schon in der ersten Frostnacht. Eine Nacht unter der Grenze erfriert die Kultur.
+    public static int FrostLimit(PlantRange range)=>range.Low<0?FrostLedger.Severe+1:range.Low>0?FrostLedger.Tender:FrostLedger.Common+1;
+    public static int FrostLimit(string crop)=>Atlas.Profiles.TryGetValue(crop,out var p)?FrostLimit(PlantRange.For(p)):FrostLedger.Common+1;
     // Die heutige Nacht am Hof. Der Tag ist bekannt, die Warnung deshalb genau. Außerhalb des Frühlings 0.
     public (int Low,int Stage) FrostTonight
     {
@@ -116,8 +116,16 @@ public sealed partial class Valley
             return (low,FrostLedger.StageOf(low));
         }
     }
+    // Die Nacht an einem Ort folgt der Nacht am Hof. Ein deutlich kühlerer oder wärmerer Platz verschiebt sie um
+    // ein Drittel des Unterschieds im Tagesklima, höchstens zwei Grad nach unten und eines nach oben. So gilt die
+    // Warnung des Talboten auch am Beet, nur Senken, Schatten und nasser Boden machen es dort kälter.
+    int SiteNight(float site)
+    {
+        float home=ClimateAt(Home).Temperature;
+        return NightLow(home,F.Weather)+Math.Clamp((int)((site-home)/3f),-2,1);
+    }
     // Die heutige Nacht an einem Beet, mit Vlies um Cover Grad wärmer.
-    public int BedNight(Tile t)=>By(t.Id) is {} site?NightLow(ClimateAt(site).Temperature,F.Weather)+(Covered(t.Id)?FrostLedger.Cover:0):0;
+    public int BedNight(Tile t)=>By(t.Id) is {} site?SiteNight(ClimateAt(site).Temperature)+(Covered(t.Id)?FrostLedger.Cover:0):0;
     // Fällt die heutige Nacht an diesem Beet unter die Grenze seiner Kultur?
     public bool FrostThreat(Tile t)=>FrostCounts&&F.Season==0&&t.Crop!=""&&!t.Ready&&Outdoors(t)&&
         FrostTonight.Stage>0&&BedNight(t)<FrostLimit(t.Crop);
@@ -140,7 +148,7 @@ public sealed partial class Valley
     // Ein Freilandbeet erfriert in einer Frostnacht, wenn seine eigene Nacht unter die Grenze der Kultur fällt.
     // Reife Ernte und Beete unter Glas bleiben unberührt, Vlies hält die Nacht um Cover Grad wärmer.
     public bool FrostBite(Tile t,LocalClimate site,PlantRange range)=>S.Frost is {Rule:>0} f&&f.Last==F.Day&&!FrostGrace&&
-        t.Crop!=""&&!t.Ready&&Outdoors(t)&&NightLow(site.Temperature,F.Weather)+(Covered(t.Id)?FrostLedger.Cover:0)<FrostLimit(range);
+        t.Crop!=""&&!t.Ready&&Outdoors(t)&&SiteNight(site.Temperature)+(Covered(t.Id)?FrostLedger.Cover:0)<FrostLimit(range);
 
     // Wie bei Trockenheit und Nässe zählt eine widerstandsfähige Hofsorte weniger Nächte.
     public (int Missing,int Grade) FrostToll(Tile t)=>History(t) is {Frost:>0} r&&S.Frost is {Rule:>0} f?f.Toll(StressNights(t,r.Frost)):(0,0);
@@ -153,8 +161,8 @@ public sealed partial class Valley
     static int FrostSensitivity(string good)
     {
         if(Atlas.Profiles.TryGetValue(good,out var plant)){
-            int limit=FrostLimit(PlantRange.For(plant));
-            return limit>0?150:limit>FrostLedger.Severe+1?100:50;
+            var range=PlantRange.For(plant);
+            return range.Low>0?150:range.Low<0?50:100;
         }
         return Content.Recipe(good)&&Content.Goods.TryGetValue(good,out var jar)?FrostSensitivity(jar.Input)/2:0;
     }
@@ -302,7 +310,7 @@ public sealed partial class Valley
         var growing=beds.Where(t=>!t.Ready).ToList();
         int threat=growing.Count(FrostThreat),covered=open.Count(t=>Covered(t.Id));
         int exposed=growing.Count(t=>!Covered(t.Id)&&FrostLimit(t.Crop)>FrostLedger.Severe+1);
-        int warm=growing.Count(t=>FrostLimit(t.Crop)>0),hardy=growing.Count(t=>FrostLimit(t.Crop)<=FrostLedger.Severe+1);
+        int warm=growing.Count(t=>FrostLimit(t.Crop)==FrostLedger.Tender),hardy=growing.Count(t=>FrostLimit(t.Crop)<=FrostLedger.Severe+1);
         var tolls=beds.Select(t=>(Bed:t,Toll:FrostToll(t),Frost:History(t)?.Frost??0)).ToList();
         int bitten=tolls.Count(x=>x.Frost>0),worse=tolls.Count(x=>x.Toll.Grade<0),fewer=beds.Sum(FrostLoss);
         var trees=S.Trees;
@@ -326,7 +334,7 @@ public sealed partial class Valley
             growing.Count==0?"Keine junge Kultur im Freiland":tonight>0&&counts?$"{threat} von {growing.Count} Beeten fallen heute Nacht unter ihre Frostgrenze":
                 $"{warm} wärmeliebende, {growing.Count-warm-hardy} übliche und {hardy} abgehärtete Kulturen im Freiland",
             !counts||threat==0?0:threat*2<Math.Max(1,growing.Count)?2:3,
-            on?$"Jede Kultur hat eine Frostgrenze. Wärmeliebende wie Tomate, Bohne oder Zucchini erfrieren schon bei 0 °C am Beet, übliche wie Möhre, Radieschen oder Mangold ab {FrostLedger.Common} °C, abgehärtete wie Salat, Spinat oder Erbse ab {FrostLedger.Severe} °C. Schatten, feuchter Boden und Senken machen die Nacht am Beet kälter. Unter Glas erfriert nichts."+mercy:off,
+            on?$"Jede Kultur hat eine Frostgrenze. Wärmeliebende wie Tomate, Bohne oder Zucchini erfrieren schon ab {FrostLedger.Tender-1} °C am Beet, übliche wie Möhre, Radieschen oder Mangold ab {FrostLedger.Common} °C, abgehärtete wie Salat, Spinat oder Erbse ab {FrostLedger.Severe} °C. Senken, Schatten und nasser Boden machen die Nacht am Beet bis zu 2 Grad kälter. Unter Glas erfriert nichts."+mercy:off,
             warm>0?"Säe Wärmeliebendes erst, wenn die Nächte frostfrei bleiben, oder lege Vlies darüber.":"Abgehärtete Kulturen überstehen auch kalte Nächte am besten.",
             "frost",threat==1?"1 Beet":$"{threat} Beete"));
 
@@ -367,7 +375,7 @@ public sealed partial class Valley
             !counts||frozen==0?0:frozen*2<Math.Max(1,trees.Count)?2:3,
             on?$"Ab Spätfrost erfrieren die Blüten blühfähiger Apfelbäume. Jeder Fruchtansatz dieses Jahres trägt dann weniger Äpfel: bei Leicht einen, bei Mittel einen je Nacht bis zwei, bei Stark zwei je Nacht bis vier. Mindestens ein Apfel bleibt."+mercy:off,
             "Gegen Blütenfrost hilft kein Vlies. Ein zweiter Baum in der Nähe bestäubt und bringt zwei Äpfel mehr je Ansatz.",
-            "",frozen==0?"ohne Blütenfrost":frozen==1?"1 Baum":$"{frozen} Bäume"));
+            "book",frozen==0?"ohne Blütenfrost":frozen==1?"1 Baum":$"{frozen} Bäume"));
 
         links.Add(new("supply","Sinkendes Marktangebot",
             on?$"Frostempfindliche Ware im Tal {100-gap} % des Üblichen":"Angebot unverändert",

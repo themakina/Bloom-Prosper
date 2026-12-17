@@ -56,12 +56,17 @@ public partial class Hud
         string risk=V.Nature.Damage>0?$"Ertrag unter Risiko   ·   {r?.Missing??0} Stück weniger durch Umweltfolgen. Mindestens ein Stück bleibt.":
             "Zusätzliche Ernteschäden sind aus. Die bisherigen Anbauregeln gelten weiter.";
         T(risk,671,696,772,17,Green);
-        // Im Freiland entscheidet der Boden, ab welcher Nässe sich Wasser an den Wurzeln staut.
-        if(V.WetRule>0&&place.Kind=="bed"){
-            int hold=V.DrainageOf(t);
-            bool soggy=V.Waterlogged(t);
-            T($"Boden {V.BedSoil(t)}   ·   {(hold>=3?"keine Staunässe":"Staunässe "+Valley.ToleranceName(hold))}   ·   {(V.Drained(t.Id)?"Drainage liegt":"ohne Drainage")}"+
-                (soggy?"   ·   steht jetzt im Wasser":""),671,719,772,17,soggy?Rust:Fade);
+        // Im Freiland entscheidet der Boden, ab welcher Nässe sich Wasser an den Wurzeln staut, und die Kultur,
+        // ab welcher Nacht sie erfriert. Vom Frost steht nur das Wichtigste in der Zeile.
+        if((V.WetRule>0||V.FrostRule>0)&&place.Kind=="bed"){
+            int hold=V.DrainageOf(t),nights=V.History(t)?.Frost??0;
+            bool soggy=V.WetRule>0&&V.Waterlogged(t),threat=V.FrostThreat(t),covered=V.Covered(t.Id);
+            string frost=V.FrostRule==0?"":threat?(covered?"erfriert trotz Vlies heute Nacht":"erfriert heute Nacht"):
+                nights>0?$"{nights} {(nights==1?"Frostnacht":"Frostnächte")}":covered?"unter Vlies":"";
+            string soil=$"Boden {V.BedSoil(t)}   ·   {(hold>=3?"keine Staunässe":"Staunässe "+Valley.ToleranceName(hold))}";
+            string wet=V.WetRule==0?"":frost!=""?soil+(V.Drained(t.Id)?"   ·   Drainage":"")+(soggy?"   ·   im Wasser":""):
+                soil+$"   ·   {(V.Drained(t.Id)?"Drainage liegt":"ohne Drainage")}"+(soggy?"   ·   steht jetzt im Wasser":"");
+            T(string.Join("   ·   ",new[]{wet,frost}.Where(x=>x!="")),671,719,772,17,soggy||threat||nights>0?Rust:Fade);
         }
         CareButton("nurse",place.At);
     }
@@ -77,13 +82,14 @@ public partial class Hud
     ];
     static readonly (string Title,string Detail)[] chainRules=[
         ("Trockenperioden","Tage ohne Niederschlag senken den Brunnen, belasten Kulturen und verknappen die Ware im Tal."),
-        ("Dauerregen","Anhaltender Regen staut Wasser in schweren Böden, lässt Kulturen faulen und verknappt verderbliche Ware.")
+        ("Dauerregen","Anhaltender Regen staut Wasser in schweren Böden, lässt Kulturen faulen und verknappt verderbliche Ware."),
+        ("Spätfrost","Klare Frühlingsnächte unter null erfrieren junge Kulturen und Apfelblüten und verknappen junge Ware.")
     ];
     void RulesPage()
     {
         T("Je Hof und unabhängig von der Grafik. Die klassischen Wasser-, Nährstoff- und Standortregeln bleiben separat.",142,186,1307,18,Fade);
         var options=V.Nature;
-        int dry=V.DryRule,rain=V.WetRule;
+        int dry=V.DryRule,rain=V.WetRule,frost=V.FrostRule;
         // Eine Regel der Wetterketten wird zuerst gesetzt. Lehnt der Kern sie ab, bleibt auch die Vorgabe stehen.
         void Set(HabitatSettings chosen,Func<Result>? weather=null){
             if(weather!=null&&!App.Act(weather()))return;
@@ -91,20 +97,21 @@ public partial class Hud
             App.RememberGarden();
         }
         string[] scale=["Aus","Leicht","Mittel","Stark"];
-        // Sieben Vegetationsregeln und die Regeln der beiden Wetterketten in einer Liste.
+        // Sieben Vegetationsregeln und die Regeln der drei Wetterketten in einer Liste. Zehn Zeilen passen nur enger.
         for(int i=0;i<rules.Length+chainRules.Length;i++){
             int chain=i-rules.Length;
             var key=(NatureRule)Math.Min(i,rules.Length-1);
             var row=chain<0?rules[i]:chainRules[chain];
-            int top=214+55*i,now=chain switch{0=>dry,1=>rain,_=>options[key]};
-            if(i%2==0)Box(134,top,1327,51,new("eaf1eb"),9);
-            T(row.Title,151,top+16,732,19,Ink,false,true);
-            T(row.Detail,151,top+37,779,16,Fade);
+            int top=212+51*i,now=chain switch{0=>dry,1=>rain,2=>frost,_=>options[key]};
+            if(i%2==0)Box(134,top,1327,48,new("eaf1eb"),9);
+            T(row.Title,151,top+15,732,19,Ink,false,true);
+            T(row.Detail,151,top+36,779,16,Fade);
             for(int k=0;k<4;k++){
                 int level=k;
-                ChoiceButton(949+123*k,top+6,115,40,scale[k],()=>{
+                ChoiceButton(949+123*k,top+4,115,40,scale[k],()=>{
                     if(chain==0){Set(options,()=>V.SetDryRule(level));return;}
                     if(chain==1){Set(options,()=>V.SetWetRule(level));return;}
+                    if(chain==2){Set(options,()=>V.SetFrostRule(level));return;}
                     Set(key switch{
                         NatureRule.Fallow=>options with{Fallow=level},NatureRule.Spread=>options with{Spread=level},
                         NatureRule.Traffic=>options with{Traffic=level},NatureRule.Climate=>options with{Climate=level},
@@ -115,13 +122,13 @@ public partial class Hud
             }
         }
         T("Änderungen gelten sofort. Narben bleiben dokumentiert. Ausgeschaltete Erntefolgen mindern den Ertrag nicht.",142,729,1302,17,Green);
-        // Jede Vorgabe stellt die sieben Vegetationsregeln und beide Wetterketten.
+        // Jede Vorgabe stellt die sieben Vegetationsregeln und alle drei Wetterketten.
         void Preset(float x,float w,string title,HabitatSettings chosen,int level)=>
-            ChoiceButton(x,765,w,49,title,()=>Set(chosen,()=>V.SetChainRules(level,level)),options==chosen&&dry==level&&rain==level,size:17);
+            ChoiceButton(x,765,w,49,title,()=>Set(chosen,()=>V.SetChainRules(level,level,level)),options==chosen&&dry==level&&rain==level&&frost==level,size:17);
         Preset(142,296,"Entspannt   ·   alles aus",HabitatSettings.Relaxed,0);
         Preset(450,268,"Standard   ·   sichtbar",HabitatSettings.Natural,DryLedger.DefaultRule);
         Preset(730,318,"Mit Folgen   ·   alles mittel",HabitatSettings.Active,2);
-        Button(1060,765,214,49,"Wirkungskette",()=>OpenChain(),size:17,advice:"Zeigt, wie Trockenheit und Dauerregen auf Wasser, Ernte, Markt und Kundschaft wirken.");
+        Button(1060,765,214,49,"Wirkungskette",()=>OpenChain(),size:17,advice:"Zeigt, wie Trockenheit, Dauerregen und Spätfrost auf Wasser, Ernte, Markt und Kundschaft wirken.");
         Button(1286,765,168,49,"Zur Karte",()=>climateTab=0,size:17);
     }
 }

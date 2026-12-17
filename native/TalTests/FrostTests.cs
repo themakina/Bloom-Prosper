@@ -27,7 +27,10 @@ public static class FrostTests
         2=>(frost>=3?2:frost>=2?1:0,frost>=1?-1:0),
         3=>(frost>=3?3:frost>=2?2:frost>=1?1:0,frost>=1?-1:0),
         _=>(0,0)};
-    static int Limit(string crop)=>Valley.Atlas.Profiles[crop].Climate switch{"warm"=>1,"kühl"=>-4,_=>-1};
+    static int Limit(string crop)=>Valley.Atlas.Profiles[crop].Climate switch{"warm"=>0,"kühl"=>-4,_=>-1};
+    // Die Nacht am Beet: Nacht am Hof, um ein Drittel des Unterschieds im Tagesklima verschoben, höchstens
+    // zwei Grad kälter und eines wärmer.
+    static int Site(Valley v,float site){float home=v.ClimateAt(v.Home).Temperature;return Night(home,v.F.Weather)+Math.Clamp((int)((site-home)/3f),-2,1);}
     static int Sensitivity(string good)=>Valley.Atlas.Profiles.TryGetValue(good,out var p)?(p.Climate=="warm"?150:p.Climate=="kühl"?50:100):
         Valley.Content.Recipe(good)?Sensitivity(Valley.Content.Goods[good].Input)/2:0;
     // Ein Jahr mit Regen und Wolken im Wechsel: keine Trockenperiode, keine nasse Phase, keine Frostnacht unter Sonne.
@@ -139,7 +142,7 @@ public static class FrostTests
         Check(b.FleeceOffer(1) is {Ok:false} none&&none.Reason.Contains("ist aus"),"Vlies ohne Regel");
         var offer=a.FleeceOffer(1);
         decimal money=a.F.Money;
-        Check(offer.Ok&&offer.Cost==FrostLedger.Fee&&offer.Sites.Count==1&&Limit(a.F.Find(offer.Sites[0])!.Crop)==1&&offer.Room==crops.Length,"Angebot");
+        Check(offer.Ok&&offer.Cost==FrostLedger.Fee&&offer.Sites.Count==1&&Limit(a.F.Find(offer.Sites[0])!.Crop)==FrostLedger.Tender&&offer.Room==crops.Length,"Angebot");
         Check(a.ConfirmFleece(offer).Ok&&!a.ConfirmFleece(offer).Ok&&a.F.Money==money-FrostLedger.Fee&&a.F.Log.Expense["Vlies"]==FrostLedger.Fee&&
             a.FleecePaid==FrostLedger.Fee&&a.Covered(offer.Sites[0])&&a.FleeceOffer(1).Room==crops.Length-1,"Vlies gebucht");
         int[] expected=new int[cells.Count];
@@ -147,7 +150,7 @@ public static class FrostTests
         for(int day=a.F.Day;day<=63;day++){
             a.F.Forecast=b.F.Forecast="sun";
             var beds=Beds(a);
-            var nights=beds.Select(t=>Night(a.InspectPlant(t).Site.Temperature,a.F.Weather)+(a.Covered(t.Id)?FrostLedger.Cover:0)).ToArray();
+            var nights=beds.Select(t=>Site(a,a.InspectPlant(t).Site.Temperature)+(a.Covered(t.Id)?FrostLedger.Cover:0)).ToArray();
             Check(beds.Select(a.BedNight).SequenceEqual(nights),$"Tag {day} · Nacht am Beet");
             var open=beds.Select(t=>!t.Ready).ToArray();
             bool frost=Night(a.ClimateAt(a.Home).Temperature,a.F.Weather)<0;
