@@ -111,7 +111,7 @@ public partial class Hud
             }
             index.Add(new("Ausruhen","Aufstehzeit und Verpflegung","Schlaf Essen Trinken Hunger Durst Müdigkeit Uhr Wecker",1,()=>App.Open("day")));
             index.Add(new("Wasserbuch","Mischung, Analyse und Herkunft","Wasserqualität Regenwasser Labor Wasserprobe EC Salz pH Umkehrosmose Leitfähigkeit Brunnen",1,()=>OpenWater()));
-            index.Add(new("Versicherungspolice","Ernteversicherung gegen Trockenschaden im Freiland","Versicherung Police Beitrag Erstattung Trockenschaden Schaden Dürre Absicherung Hofkasse",1,()=>OpenCover()));
+            index.Add(new("Versicherungspolice","Ernteversicherung gegen Trockenheit und Staunässe im Freiland","Versicherung Police Beitrag Erstattung Trockenschaden Fäulnis Staunässe Nässe Dauerregen Schaden Dürre Absicherung Hofkasse",1,()=>OpenCover()));
             index.Add(new("Hofkasse","Kredit, Rückzahlung und Bauteilverkauf","Kasse Geld Liquidität Finanzierung Zinsen Tilgung Raten Stundung Insolvenz Sanierung Rückbau Bauteile",1,()=>OpenFinance()));
             index.Add(new("Rasen mähen","Wiese markieren und bahnweise kürzen","Schnittgut Mulch Gras Mahd Rasenmäher",1,()=>App.SwitchTool("mow")));
             index.Add(new("Möglichkeiten","Nächste Schritte und Voraussetzungen","Fortschritt Freischaltungen Ratgeber Tutorial Anleitung Hilfe Einstieg",1,()=>OpenJourney()));

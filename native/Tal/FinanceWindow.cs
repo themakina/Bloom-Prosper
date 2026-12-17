@@ -173,20 +173,20 @@ public partial class Hud
     void CoverPage(){
         var c=V.Cover;
         coverClaims=0;
-        T("Ernteversicherung gegen Trockenschaden",546,208,875,26,Ink,false,true);
-        Hint($"Freiwillig. Versichert sind Beete im Freiland, die du nach Vertragsbeginn säst. Der Beitrag je Nacht ist ein Anteil am Grundpreis der geplanten Ernte. Nach der Ernte erstattet die Police {Measures.Number(CropCover.Share*100,Unit.Percent)} % des belegten Trockenschadens zum Grundpreis. Ohne Police bleibt alles wie bisher.",546,251,850,Fade,17,23);
+        T("Ernteversicherung gegen Trockenheit und Staunässe",546,208,875,26,Ink,false,true);
+        Hint($"Freiwillig. Versichert sind Beete im Freiland, die du nach Vertragsbeginn säst. Der Beitrag je Nacht ist ein Anteil am Grundpreis der geplanten Ernte, gegen Staunässe je nach Boden und Drainage. Nach der Ernte erstattet die Police {Measures.Number(CropCover.Share*100,Unit.Percent)} % des belegten Schadens durch Trockenheit oder Fäulnis zum Grundpreis.",546,251,850,Fade,17,23);
         string state=c is {Running:true}?$"Police seit Tag {c.Since}   ·   {V.CoveredBeds} {(V.CoveredBeds==1?"Beet":"Beete")} versichert":
             c is {Ended:>0}?$"Police beendet an Tag {c.Ended}":"Keine Police";
         T(state,546,348,846,20,c is {Running:true}?Green:Ink);
         string[] labels=["Beitrag","Heute Nacht","Beiträge gesamt","Erstattet gesamt"];
-        string[] values=[Valley.CoverRule(V.DryRule),Euro.Show(V.CoverTonight),Euro.Show(c?.Premiums??0),Euro.Show(c?.Claims??0)];
+        string[] values=[V.CoverRates(),Euro.Show(V.CoverTonight),Euro.Show(c?.Premiums??0),Euro.Show(c?.Claims??0)];
         for(int i=0;i<4;i++){
             T(labels[i],546+i*217,393,199,16,Fade);
             T(values[i],546+i*217,423,199,i==0?16:19,Ink);
         }
         T(c is {Cases:>0}?$"SCHADENSBELEGE   ·   {c.Cases} {(c.Cases==1?"Fall":"Fälle")}":"SCHADENSBELEGE",546,474,846,15,Ochre);
         int y=505;
-        if(c is not {Recent.Count:>0})Hint("Noch kein Schaden belegt. Er entsteht, wenn ein versichertes Beet in trockenen Tagen nicht genug Wasser bekommt. Die Ernte zeigt ihn mit fehlenden Stück und geringerer Güte.",546,y,850,Ink,17,23);
+        if(c is not {Recent.Count:>0})Hint("Noch kein Schaden belegt. Er entsteht, wenn ein versichertes Beet in trockenen Tagen nicht genug Wasser bekommt oder bei Dauerregen im Wasser steht. Die Ernte zeigt ihn mit fehlenden Stück und geringerer Güte.",546,y,850,Ink,17,23);
         else foreach(var claim in c.Recent.AsEnumerable().Reverse().Take(3)){
             Hint(V.ExplainClaim(claim),546,y,850,Ink,17,23);
             y+=58;coverClaims++;
@@ -194,7 +194,7 @@ public partial class Hud
         if(c is {Running:true})Button(546,702,330,47,"Police beenden",()=>App.Act(V.EndCover(),true),
             advice:"Beiträge und Erstattungen enden ab heute Nacht. Ein neuer Vertrag gilt nur für neue Aussaaten.");
         else ConfirmButton(546,702,330,47,"Police abschließen",()=>App.Act(V.TakeCover(),true),blocked:V.CoverBlock(),primary:true);
-        T($"Trockenperioden   ·   {Valley.DryRuleNames[V.DryRule]}",890,727,500,17,Fade);
+        T($"Trockenperioden {Valley.DryRuleNames[V.DryRule]}   ·   Dauerregen {Valley.DryRuleNames[V.WetRule]}",890,727,500,17,Fade);
     }
 
     void PartsOffers(){

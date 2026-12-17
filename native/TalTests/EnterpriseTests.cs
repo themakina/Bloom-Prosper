@@ -895,8 +895,14 @@ public static class EnterpriseTests
         var v=Valley.Create(263);
         var goods=Valley.Content.Goods;
         Check(v.Cover==null&&v.CoverTonight==0&&v.CoveredBeds==0&&v.Forecast().Fixed==0,"ohne Police");
-        Do(v.SetDryRule(0));
-        Check(!v.TakeCover().Ok&&v.CoverBlock()!.Contains("Aus")&&v.Cover==null,"ohne Trockenregel keine Police");
+        Do(v.SetDryRule(0));Do(v.SetWetRule(0));
+        Check(!v.TakeCover().Ok&&v.CoverBlock()!.Contains("Aus")&&v.Cover==null,"ohne Wetterregeln keine Police");
+        // Rain until wet days begin. Then no new contract is taken either.
+        var rainy=ValleyStore.Decode(ValleyStore.Encode(v));
+        Do(rainy.SetWetRule(2));
+        Check(rainy.CoverBlock()==null,"Police allein gegen Staunässe möglich");
+        for(int n=0;n<8&&rainy.WetStage==0;n++){rainy.F.Forecast="rain";rainy=Night(rainy);}
+        Check(rainy.WetStage>0&&!rainy.TakeCover().Ok&&rainy.CoverBlock()!.Contains("nasser Tage")&&rainy.Cover==null,"Annahmestopp an nassen Tagen");
         Do(v.SetDryRule(2));
         static decimal Price(string k,int q)=>Euro.Round(Valley.Content.Goods[k].Base*(q==0?.8m:q==1?1:1.35m));
         static decimal Premium(string k,int density)=>
@@ -933,6 +939,23 @@ public static class EnterpriseTests
         var plan=v.Forecast();
         Check(v.CoveredBeds==2&&v.CoverTonight==tonight&&plan.Days[0].Cover==tonight&&plan.Days[0].Fixed==tonight&&
             plan.Days[0].Low==v.F.Money-tonight&&string.Join(" ",v.ExplainForecast(plan)).Contains("Ernteversicherung"),"Beitrag in der Prognose");
+        // With the rule Dauerregen the premium adds the risk of waterlogging, weighted by soil and drainage.
+        var soaked=ValleyStore.Decode(ValleyStore.Encode(v));
+        Do(soaked.SetWetRule(2));
+        decimal wetPremium=0,drainedPremium=0;
+        foreach(var p in new[]{fine,dense}){
+            var bed=Bed(soaked,p);
+            int tolerance=soaked.DrainageOf(bed);
+            decimal value=Planting.For(Valley.Content.Goods[bed.Crop],bed.Crop=="carrot"?1:0).Yield*Price(bed.Crop,1);
+            decimal expected=Math.Max(.01m,Euro.Round(value*(.01m+.01m*(tolerance<=0?1.5m:tolerance==1?1:tolerance==2?.5m:0))));
+            Check(soaked.CoverPremium(bed)==expected&&expected>=Premium(bed.Crop,bed.Crop=="carrot"?1:0),$"Beitrag mit Staunässe am Beet {bed.Id}: {soaked.CoverPremium(bed)} statt {expected}");
+            wetPremium+=expected;
+            int at=soaked.S.Wet!.Drained.BinarySearch(bed.Id);
+            if(at<0)soaked.S.Wet.Drained.Insert(~at,bed.Id);
+            Check(soaked.DrainageOf(bed)==Math.Min(3,tolerance+2)&&soaked.CoverPremium(bed)<expected||tolerance>=3,$"Drainage senkt den Beitrag am Beet {bed.Id}");
+            drainedPremium+=soaked.CoverPremium(bed);
+        }
+        Check(soaked.CoverTonight==drainedPremium&&wetPremium>tonight&&drainedPremium<wetPremium,"Beitrag gegen Staunässe nach Boden und Drainage");
         decimal premiums=v.Cover!.Premiums;
         bool lapsed=false;
         for(int n=0;n<10&&(v.History(Bed(v,fine))!.Thirst<2||v.History(Bed(v,dense))!.Thirst<3);n++){
@@ -959,7 +982,7 @@ public static class EnterpriseTests
         }
         Check(Bed(v,fine).Ready&&Bed(v,dense).Ready,"Beete werden nicht reif");
         // The damage against the same bed without dry nights, as the game itself grows it.
-        decimal paidOut=0;int pieces=0;
+        decimal paidOut=0;int pieces=0,rotCases=0;
         foreach(var p in new[]{fine,dense}){
             var bed=Bed(v,p);
             var sound=ValleyStore.Decode(ValleyStore.Encode(v));
@@ -968,19 +991,25 @@ public static class EnterpriseTests
             decimal damage=n0*Price(bed.Crop,q0)-n*Price(bed.Crop,q),paid=Euro.Round(damage*CropCover.Share);
             var expected=new CoverClaim(v.F.Day,bed.Id,bed.Crop,n,n0-n,q0,q,damage,paid);
             Check(damage>0&&v.ClaimFor(bed)==expected,$"Schaden am Beet {bed.Id}: {v.ClaimFor(bed)} statt {expected}");
-            // Fäulnis aus Staunässe in derselben Ernte bleibt außen vor: Nachgerechnet wird gegen
-            // dieselbe nasse Ernte ohne Trockennächte. Bei viel Fäulnis bleibt nichts zu erstatten.
+            // Fäulnis aus Staunässe ist mitversichert. Trockenstress und Fäulnis treffen eine Ernte nur
+            // einmal mit dem stärkeren Verlust: Nachgerechnet wird gegen dieselbe Ernte ohne beide.
             foreach(int rot in new[]{1,6}){
                 var wet=ValleyStore.Decode(ValleyStore.Encode(v));
                 Do(wet.SetWetRule(3));
                 wet.History(Bed(wet,p))!.Rot=rot;
-                var moist=ValleyStore.Decode(ValleyStore.Encode(wet));
-                moist.History(Bed(moist,p))!.Thirst=0;
-                var b=Bed(wet,p);
-                int wn=wet.Game.HarvestUnits(b),wq=wet.Game.Grade(b),mn=moist.Game.HarvestUnits(Bed(moist,p)),mq=moist.Game.Grade(Bed(moist,p));
-                decimal extra=mn*Price(b.Crop,mq)-wn*Price(b.Crop,wq);
-                var due=extra>0?new CoverClaim(wet.F.Day,b.Id,b.Crop,wn,mn-wn,mq,wq,extra,Euro.Round(extra*CropCover.Share)):null;
-                Check(wet.WetToll(b).Grade<0&&wet.ClaimFor(b)==due&&extra<=damage&&(rot==1||due==null),$"Fäulnis am Beet {b.Id} nach {rot} Nächten: {wet.ClaimFor(b)} statt {due}");
+                var clean=ValleyStore.Decode(ValleyStore.Encode(wet));
+                clean.History(Bed(clean,p))!.Thirst=0;clean.History(Bed(clean,p))!.Rot=0;
+                var rotten=ValleyStore.Decode(ValleyStore.Encode(wet));
+                rotten.History(Bed(rotten,p))!.Thirst=0;
+                var b=Bed(wet,p);var rb=Bed(rotten,p);
+                int wn=wet.Game.HarvestUnits(b),wq=wet.Game.Grade(b),cn=clean.Game.HarvestUnits(Bed(clean,p)),cq=clean.Game.Grade(Bed(clean,p));
+                int rn=rotten.Game.HarvestUnits(rb),rq=rotten.Game.Grade(rb);
+                decimal both=cn*Price(b.Crop,cq)-wn*Price(b.Crop,wq),wetOnly=cn*Price(b.Crop,cq)-rn*Price(b.Crop,rq);
+                var due=both>0?new CoverClaim(wet.F.Day,b.Id,b.Crop,wn,cn-wn,cq,wq,both,Euro.Round(both*CropCover.Share)){Cause=CoverCause.Both}:null;
+                Check(wet.WetToll(b).Grade<0&&wet.ClaimFor(b)==due&&due!=null&&both>=damage,$"Trockenheit und Fäulnis am Beet {b.Id} nach {rot} Nächten: {wet.ClaimFor(b)} statt {due}");
+                var only=wetOnly>0?new CoverClaim(rotten.F.Day,rb.Id,rb.Crop,rn,cn-rn,cq,rq,wetOnly,Euro.Round(wetOnly*CropCover.Share)){Cause=CoverCause.Wet}:null;
+                Check(rotten.ClaimFor(rb)==only&&(rot==1||only!=null),$"Fäulnis allein am Beet {rb.Id} nach {rot} Nächten: {rotten.ClaimFor(rb)} statt {only}");
+                if(only!=null)rotCases++;
             }
             decimal before=v.F.Money,booked=v.F.Log.Income.GetValueOrDefault(CropCover.Payout);
             var lot=Reap(v,p);
@@ -998,12 +1027,13 @@ public static class EnterpriseTests
         Reject(v,w=>w.S.Cover!.Recent[0]=w.S.Cover.Recent[0] with{Paid=w.S.Cover.Recent[0].Paid+.01m},"Erstattung über 70 Prozent");
         Reject(v,w=>w.S.Cover!.Recent[^1]=w.S.Cover.Recent[^1] with{Day=w.F.Day+1},"Schadensbeleg aus der Zukunft");
         Reject(v,w=>w.S.Cover!.Recent[0]=w.S.Cover.Recent[0] with{Lost=0,To=w.S.Cover.Recent[0].From},"Schadensbeleg ohne Schaden");
+        Reject(v,w=>w.S.Cover!.Recent[0]=w.S.Cover.Recent[0] with{Cause=(CoverCause)7},"Schadensbeleg ohne bekannte Ursache");
         Reject(v,w=>w.S.Cover!.Since=w.F.Day+1,"Police aus der Zukunft");
         Reject(v,w=>w.S.Cover!.Ended=1,"Ende vor dem Beginn");
         Reject(v,w=>w.S.Cover=null,"Buchungen ohne Police");
         Do(v.EndCover());
         Check(!v.Insured&&!v.EndCover().Ok&&Reload(v).Cover is {Running:false},"Police beendet");
-        Console.WriteLine($"OK ERNTEVERSICHERUNG · Beitrag {Euro.Show(tonight)} je Nacht für 2 Beete wie vorhergesagt gebucht · {Euro.Show(c.Premiums)} Beiträge, {Euro.Show(paidOut)} erstattet für {(pieces==1?"ein fehlendes Stück":$"{pieces} fehlende Stück")} und verlorene Güte, gegen dasselbe Beet ohne Trockennächte nachgerechnet · Fäulnis derselben Ernte nicht erstattet · früheres Beet unversichert · Annahmestopp in trockenen Tagen · Police endet ohne Beitrag statt Schulden · 7 beschädigte Stände abgelehnt");
+        Console.WriteLine($"OK ERNTEVERSICHERUNG · Beitrag {Euro.Show(tonight)} je Nacht für 2 Beete wie vorhergesagt gebucht · {Euro.Show(c.Premiums)} Beiträge, {Euro.Show(paidOut)} erstattet für {(pieces==1?"ein fehlendes Stück":$"{pieces} fehlende Stück")} und verlorene Güte, gegen dasselbe Beet ohne Trockennächte nachgerechnet · Fäulnis aus Staunässe allein und mit Trockenheit gegen dieselbe Ernte ohne beide nachgerechnet, {rotCases} Fälle · mit Dauerregen {Euro.Show(wetPremium)} je Nacht nach Boden, mit Drainage {Euro.Show(drainedPremium)} · früheres Beet unversichert · Annahmestopp an trockenen und an nassen Tagen · Police endet ohne Beitrag statt Schulden · 8 beschädigte Stände abgelehnt");
     }
 
     // Haushaltsbuch. Jede Bewegung einer Geldbörse steht im Buch ihres Haushalts, an jedem Morgen
