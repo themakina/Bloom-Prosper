@@ -29,6 +29,8 @@ public sealed partial class Valley
     // lesen denselben Wert aus Wetter und Temperatur des Tages, im Spielstand steht nichts.
     public int HeatCoolingShare=>HotToday?HeatLedger.CoolStep*(HeatToday-HeatLedger.CoolBase):0;
     public int HeatWaves=>S.Heat?.Waves??0;
+    // Hofpost-Pfade, die eine bestimmte Kette öffnen. "chain" allein öffnet die Kette, die gerade vorn steht.
+    public static string? NoticeChain(string path)=>path switch{"chain_heat"=>"heat","chain_downpour"=>"downpour",_=>null};
     // Heiße Tage in Folge bis heute. Der heutige zählt mit, wenn er heiß ist, ein kühler Tag beendet die Folge.
     public int HeatRun
     {

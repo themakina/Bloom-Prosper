@@ -476,6 +476,7 @@ regeln31|Tal/FaceChecks.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN REG
 menues31|Tal/Windows.cs|Tal/FaceChecks.cs|Schalterspiel|OK RUHIGE MENÜS ·|CalmMenuChecks
 fenster31|Tal/Windows.cs|Tal/FaceChecks.cs|Schalterspiel|OK RUHIGE FENSTER ·|CalmWindowChecks
 logik31|TalTests/LogicAudit.cs|TalTests/LogicAudit.cs|Logikkern|OK LOGIKPRÜFUNG ·|Check
+preisweg31|TalCore/PriceRoutes.cs|TalTests/PriceTests.cs|Preiskern|OK Preiswege ·|Routes
 startprofil|TalTests/Start-Modell.ps1|TalTests/Startprofil-Test.ps1|Startskript|OK STARTPROFIL ·|
 antwortklein31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Antwortkern|OK ECHTMODELL MATRIX · gemma-4-e2b-it ·|Matrix
 antwort31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Antwortkern|OK ECHTMODELL MATRIX · gemma-4-12b-it ·|Matrix
@@ -498,5 +499,6 @@ landpreisspiel31|TalCore/Valley.cs|Tal/FarmPlaythrough.cs|Balancespiel|OK LANDPR
 obstbaum31|TalCore/Orchard.cs|TalTests/ContentTests.cs|Obstkern|OK Obstbäume ·|Run
 obstfrost31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Obstkern|OK SPÄTFROST BLÜTEN ·|Blossoms
 ressourcen31|TalCore/ResourceRegister.cs|TalTests/ContentTests.cs|Ressourcenkern|OK RESSOURCENREGISTER ·|Register
+baumobst31|TalCore/Packaging.cs|TalTests/ContentTests.cs|Baumobstkern|OK Baumobst in der Hofküche ·|Run
 tageslaenge31|TalCore/Activity.cs|TalTests/ClockTests.cs|Tageskern|OK TAGESLÄNGE ·|DayLength
 tagesspiel31|Tal/Main.cs|Tal/InteractionChecks.cs|Tagesspiel|OK Ausruhen ·|InteractionChecks

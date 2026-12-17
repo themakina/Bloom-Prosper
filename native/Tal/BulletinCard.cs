@@ -86,6 +86,7 @@ public partial class Hud
             else if(staff)OpenStaff();
             else if(fresh&&V.Possibilities().Any(e=>e.Key==n.Path&&e.Ready))Launch(n.Path);
             else if(n.Site!=0&&V.By(n.Site)!=null)App.Inspect(n.Site,true);
+            else if(Valley.NoticeChain(n.Path) is {} chain)OpenChain(chain:chain);
             else OpenJourney(n.Path);
         },true,size:17,control:"Meldung ansehen",advice:reason+" "+why);
         Button(250,142,141,36,"Später",()=>announcement=null,size:17,control:"Meldung später",
