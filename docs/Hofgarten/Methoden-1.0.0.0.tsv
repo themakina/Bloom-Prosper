@@ -804,9 +804,9 @@ neu	–	–	native/Tal/RulesWindow.cs	Tal.Hud.OpenRules()	12	–	BP-079 BP-106	F
 neu	–	–	native/Tal/RulesWindow.cs	Tal.Hud.RuleStep(string)	14	–	BP-079 BP-106	Fachvergleich offen
 neu	–	–	native/Tal/RulesWindow.cs	Tal.Hud.RuleDefault(string)	15	–	BP-079 BP-106	Fachvergleich offen
 neu	–	–	native/Tal/RulesWindow.cs	Tal.Hud.RuleValue(string,int)	16	–	BP-079 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/RulesWindow.cs	Tal.Hud.RuleNote(string)	21	–	BP-079 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/RulesWindow.cs	Tal.Hud.RulesWindow()	27	–	BP-079 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/RulesWindow.cs	Tal.Hud.RulesWindow().Trigger(float,string,string)	52	–	BP-079 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/RulesWindow.cs	Tal.Hud.RuleNote(string)	24	–	BP-079 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/RulesWindow.cs	Tal.Hud.RulesWindow()	33	–	BP-079 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/RulesWindow.cs	Tal.Hud.RulesWindow().Trigger(float,float,string,string)	58	–	BP-079 BP-106	Fachvergleich offen
 geändert	native/Tal/SalesPathWindow.cs	Tal.Hud.SalesPathWindow()	native/Tal/SalesPathWindow.cs	Tal.Hud.SalesPathWindow()	30	–	BP-065 BP-067	Fachvergleich offen
 neu	–	–	native/Tal/SeatMotion.cs	Tal.Person.Seated	19	–	BP-021 BP-102	Fachvergleich offen
 neu	–	–	native/Tal/SeatMotion.cs	Tal.Person.SeatShare	20	–	BP-021 BP-102	Fachvergleich offen
@@ -1863,33 +1863,33 @@ neu	–	–	native/TalCore/FarmOverview.cs	Tal.Valley.OverviewTarget(string)	14	
 neu	–	–	native/TalCore/FarmOverview.cs	Tal.Valley.Overview()	16	–	BP-106 BP-071 BP-025 BP-091 BP-103	Fachvergleich offen
 neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Id.get	11	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Id.set	11	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Trigger.get	14	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Trigger.set	14	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Limit.get	15	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Limit.set	15	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Daily.get	17	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Daily.set	17	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.On.get	18	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.On.set	18	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleRun.ctor(int,int,string,string,int)	21	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Rules.get	26	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Rules.set	26	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Log.get	27	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Log.set	27	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Next.get	28	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Next.set	28	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Range(string)	31	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Number(string)	34	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Valid(State)	36	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.FarmRules	51	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.RuleLog	52	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.RuleTitle(FarmRule)	54	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.AddRule(string,int,int)	61	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.SwitchRule(string,bool)	75	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.RemoveRule(string)	82	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.RulesBetween(double,double)	90	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.CheckRules()	97	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
-neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.RuleHit(FarmRule)	113	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Trigger.get	15	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Trigger.set	15	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Limit.get	16	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Limit.set	16	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Daily.get	18	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.Daily.set	18	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.On.get	19	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.FarmRule.On.set	19	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleRun.ctor(int,int,string,string,int)	22	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Rules.get	27	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Rules.set	27	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Log.get	28	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Log.set	28	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Next.get	29	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Next.set	29	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Range(string)	32	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Number(string)	36	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.RuleBook.Valid(State)	38	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.FarmRules	53	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.RuleLog	54	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.RuleTitle(FarmRule)	56	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.AddRule(string,int,int)	66	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.SwitchRule(string,bool)	80	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.RemoveRule(string)	87	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.RulesBetween(double,double)	95	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.CheckRules()	102	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/FarmRules.cs	Tal.Valley.RuleHit(FarmRule)	118	–	BP-079 BP-024 BP-042 BP-065	Fachvergleich offen
 nicht zugeordnet	native/TalCore/Financing.cs	Tal.MoneyRules.ctor(CreditRisk,bool,bool)	–	–	7	–	BP-072 BP-007	Fachvergleich offen
 neu	–	–	native/TalCore/Financing.cs	Tal.MoneyRules.ctor(CreditRisk,bool,bool,bool)	9	–	BP-072 BP-007	Fachvergleich offen
 nicht zugeordnet	native/TalCore/Financing.cs	Tal.Financing.ctor(MoneyRules,FarmLoan ?,int,decimal,decimal,decimal,int)	–	–	43	–	BP-072 BP-007	Fachvergleich offen
