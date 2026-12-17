@@ -130,9 +130,9 @@ EVIDENCE.update(Vorbestellkern='Vorbestellung im vollständigen Linux-Kernlauf',
 LOG.update(Markenspiel='Marken-Windows', Verbundkern='Verbund-Windows', Verbundspiel='Verbund-Windows')
 PROBE_TYPES.update(Markenspiel='Spiel', Verbundkern='Kern', Verbundspiel='Spiel')
 EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im Windows-Kern', Verbundspiel='Windows-Paket ohne Bildausgabe')
-# Staff: contracts, shifts, wages and the work employees take on, in garden and stable and the planned sowing,
+# Staff: contracts, shifts, wages and the work employees take on, in garden and stable, the planned sowing, the day planning and Mira's fixed days,
 # have their own complete Linux run. Personal-Linux.txt stays as the record of the earlier code.
-LOG.update(Personalkern='Stall-Aussaat-Linux',Personalspiel='Stall-Aussaat-Linux')
+LOG.update(Personalkern='Personalplanung-Linux',Personalspiel='Personalplanung-Linux')
 PROBE_TYPES.update(Personalkern='Kern',Personalspiel='Spiel')
 EVIDENCE.update(Personalkern='Personal im vollständigen Linux-Kernlauf',Personalspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # The model choice of the Windows start script is checked with PowerShell in its own Linux run.

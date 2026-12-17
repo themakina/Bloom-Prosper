@@ -293,7 +293,7 @@ native/TalCore/CashForecast.cs	Kern	BP-071 BP-069 BP-122 BP-072	39	–
 native/TalCore/Chronicle.cs	Kern	BP-090 BP-094	59	–
 native/TalCore/ColdChain.cs	Kern	BP-068 BP-044	39	–
 native/TalCore/Counsel.cs	Kern	BP-137 BP-136	21	–
-native/TalCore/CrewWork.cs	Kern	BP-025 BP-024 BP-057 BP-064	79	–
+native/TalCore/CrewWork.cs	Kern	BP-025 BP-024 BP-057 BP-064	81	–
 native/TalCore/CropCover.cs	Kern	BP-072 BP-007	28	–
 native/TalCore/DecisionMemory.cs	Kern	BP-083 BP-085 BP-058	19	–
 native/TalCore/DemandPulse.cs	Kern	BP-080 BP-086 BP-065	13	–
@@ -433,7 +433,7 @@ native/TalCore/WaterWorks.cs	Kern	BP-043 BP-042	19	–
 native/TalCore/WayMap.cs	Kern	BP-022	25	–
 native/TalCore/Wegweiser.psv	Kern	BP-136 BP-138	0	–
 native/TalCore/WetSpell.cs	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	58	–
-native/TalCore/Workforce.cs	Kern	BP-025 BP-024 BP-057 BP-064	58	–
+native/TalCore/Workforce.cs	Kern	BP-025 BP-024 BP-057 BP-064	66	–
 native/TalCore/Workshop.cs	Kern	BP-070	12	–
 native/TalCore/WorldActions.cs	Kern	BP-134 BP-024 BP-021	28	–
 native/TalCore/Zone.cs	Kern	BP-033	3	–
@@ -510,7 +510,7 @@ native/TalTests/WaterTests.cs	Kerntest	BP-042	3	–
 native/TalTests/WayTests.cs	Kerntest	BP-022	4	–
 native/TalTests/WellSupplyTests.cs	Kerntest	BP-089 BP-042 BP-066	3	–
 native/TalTests/WetTests.cs	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	19	–
-native/TalTests/WorkforceTests.cs	Kerntest	BP-025 BP-024 BP-064	41	–
+native/TalTests/WorkforceTests.cs	Kerntest	BP-025 BP-024 BP-064	47	–
 native/TalTests/WorkshopTests.cs	Kerntest	BP-070	11	–
 native/TalTests/WorldActionTests.cs	Kerntest	BP-134 BP-024 BP-021	18	–
 native/TalTests/WorldDecisionTests.cs	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	19	–

@@ -855,12 +855,12 @@ neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.CrewMark(Worker)	78	–	BP-025 BP-
 neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.DismissPrompt(Worker)	96	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffWindow()	108	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffWindow().Row(int,string,string)	123	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffTeam(List < Worker >)	152	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffTeam(List < Worker >).Stepper(int,string,string,Action,Action,string ?,string ?,string)	212	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffTasks(List < Worker >,IReadOnlyList < StaffTask >)	313	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffApplicants(List < Worker >)	359	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffPayroll(List < Worker >)	406	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
-neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffPayroll(List < Worker >).Tile(int,string,string,string)	413	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffTeam(List < Worker >)	159	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffTeam(List < Worker >).Stepper(int,string,string,Action,Action,string ?,string ?,string)	219	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffTasks(List < Worker >,IReadOnlyList < StaffTask >)	325	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffApplicants(List < Worker >)	371	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffPayroll(List < Worker >)	418	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
+neu	–	–	native/Tal/StaffWindow.cs	Tal.Hud.StaffPayroll(List < Worker >).Tile(int,string,string,string)	425	–	BP-025 BP-024 BP-057 BP-137	Fachvergleich offen
 geändert	native/Tal/StandBids.cs	Tal.Hud.CompareOffers(Site)	native/Tal/StandBids.cs	Tal.Hud.CompareOffers(Site)	30	–	BP-065 BP-067	Fachvergleich offen
 neu	–	–	native/Tal/StartChecks.cs	Tal.Hud.TipFor(string)	8	–	BP-136 BP-137	Fachvergleich offen
 neu	–	–	native/Tal/StartChecks.cs	Tal.Hud.Locked(string)	9	–	BP-136 BP-137	Fachvergleich offen
@@ -1544,12 +1544,14 @@ neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StopStaff(string)	404	–	BP-0
 neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Qualify(Worker,string,int)	416	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
 neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Train(Worker,string)	422	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
 neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StepCrew(double)	431	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Drop(Worker)	447	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StepWorker(Worker,double)	450	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CloseShift(Worker)	529	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Recall(Worker)	547	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffRerouted()	556	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.ValidStaff()	570	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Delegate(List < Worker >)	456	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Delegate(List < Worker >).Open(TaskOrder)	458	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Drop(Worker)	476	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StepWorker(Worker,double)	479	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CloseShift(Worker)	558	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Recall(Worker)	576	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffRerouted()	585	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.ValidStaff()	599	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
 neu	–	–	native/TalCore/CropCover.cs	Tal.CoverClaim.ctor(int,int,string,int,int,int,int,decimal,decimal)	11	–	BP-072 BP-007	Fachvergleich offen
 neu	–	–	native/TalCore/CropCover.cs	Tal.CoverClaim.Cause.get	14	–	BP-072 BP-007	Fachvergleich offen
 neu	–	–	native/TalCore/CropCover.cs	Tal.CoverClaim.Cause.init	14	–	BP-072 BP-007	Fachvergleich offen
@@ -2524,53 +2526,61 @@ neu	–	–	native/TalCore/Workforce.cs	Tal.Applicant.Read()	25	–	BP-025 BP-02
 neu	–	–	native/TalCore/Workforce.cs	Tal.WageSlip.ctor(int,string,int,decimal,string)	47	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
 neu	–	–	native/TalCore/Workforce.cs	Tal.Booking.ctor(int,int,int)	48	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
 neu	–	–	native/TalCore/Workforce.cs	Tal.Course.ctor(string,int)	49	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Worker.OnDuty	87	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Worker.Name	88	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Worker.Card	89	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.FieldName(string)	112	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ContractName(Contract)	114	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ContractTerms(Contract)	116	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Demand(string)	121	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ShiftDays(Contract)	124	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ShiftMinutes(Contract)	125	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ContractRate(decimal,Contract)	126	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Weekday(int)	129	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Clock(int)	131	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Crew	133	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Employee(string)	134	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Payroll	135	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.StaffTotals	136	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Level(Worker,string)	138	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ShiftWage(decimal,int)	139	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.WagesToday	140	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.LabourDone(int,decimal)	142	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.AdoptStaff()	147	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Expected(Worker)	161	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.DefaultDays(Contract)	166	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ValidPlan(Contract,int,int)	167	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.HireBlock(string)	171	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Engage(string,Contract)	179	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Engage(string,Contract,int,int)	180	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.PlanText(Worker)	209	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.NextShiftText(Worker)	212	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.SetRoster(string,int,int)	220	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.BookingBlock(string,int,int,int)	233	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.BookShift(string,int,int,int)	247	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CancelBooking(string)	255	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Severance(Worker)	261	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Dismiss(string)	264	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Leave(Worker)	273	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Slip(Worker,int,decimal,string)	276	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.GiveRaise(string)	282	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.PayBonus(string)	288	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CourseFee(int)	297	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CourseDays(int,string)	298	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CourseBlock(string,string)	299	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.StartCourse(string,string)	310	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Specialise(string,string)	321	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.SetDuties(string,int,bool)	330	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.DecideLeave(string,bool)	338	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
-neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.GrantLeave(string,int)	348	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Worker.OnDuty	89	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Worker.Name	90	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Worker.Card	91	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.FieldName(string)	118	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ContractName(Contract)	120	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ContractTerms(Contract)	122	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Demand(string)	127	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ShiftDays(Contract)	130	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ShiftMinutes(Contract)	131	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ContractRate(decimal,Contract)	132	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Weekday(int)	135	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Clock(int)	137	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Crew	139	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Foreman	140	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.MiraDays	143	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.DayList(int)	144	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.PlanMira(int)	145	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.NextMiraDay	160	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.StepMira()	161	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.LeadBlock(Worker)	170	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Appoint(string)	172	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Employee(string)	187	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Payroll	188	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.StaffTotals	189	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Level(Worker,string)	191	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ShiftWage(decimal,int)	192	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.WagesToday	193	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.LabourDone(int,decimal)	195	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.AdoptStaff()	200	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Expected(Worker)	214	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.DefaultDays(Contract)	219	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.ValidPlan(Contract,int,int)	220	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.HireBlock(string)	224	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Engage(string,Contract)	232	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Engage(string,Contract,int,int)	233	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.PlanText(Worker)	263	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.NextShiftText(Worker)	266	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.SetRoster(string,int,int)	274	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.BookingBlock(string,int,int,int)	287	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.BookShift(string,int,int,int)	301	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CancelBooking(string)	309	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Severance(Worker)	315	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Dismiss(string)	318	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Leave(Worker)	327	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Slip(Worker,int,decimal,string)	330	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.GiveRaise(string)	336	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.PayBonus(string)	342	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CourseFee(int)	351	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CourseDays(int,string)	352	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.CourseBlock(string,string)	353	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.StartCourse(string,string)	364	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.Specialise(string,string)	375	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.SetDuties(string,int,bool)	384	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.DecideLeave(string,bool)	392	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
+neu	–	–	native/TalCore/Workforce.cs	Tal.Valley.GrantLeave(string,int)	402	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
 neu	–	–	native/TalCore/WorldActions.cs	Tal.WorldAction.ctor(string,string,bool,string,string,string,double,double,decimal,decimal,bool)	8	–	BP-134 BP-024 BP-021	Fachvergleich offen
 neu	–	–	native/TalCore/WorldActions.cs	Tal.Valley.Handle.ctor(string,string,Func < Result >,Func < string >)	15	–	BP-134 BP-024 BP-021	Fachvergleich offen
 neu	–	–	native/TalCore/WorldActions.cs	Tal.Valley.Handle.Guard.get	18	–	BP-134 BP-024 BP-021	Fachvergleich offen
@@ -3026,7 +3036,13 @@ neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.StableWeek().Play(b
 neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.StableRules()	746	–	BP-025 BP-024 BP-064	Fachvergleich offen
 neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.SeedLine(Valley,string,int)	822	–	BP-025 BP-024 BP-064	Fachvergleich offen
 neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.Sowing()	831	–	BP-025 BP-024 BP-064	Fachvergleich offen
-neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.Run()	904	–	BP-025 BP-024 BP-064	Fachvergleich offen
+neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.Foreman()	906	–	BP-025 BP-024 BP-064	Fachvergleich offen
+neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.Foreman().Plan(Valley)	907	–	BP-025 BP-024 BP-064	Fachvergleich offen
+neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.Foreman().Day(bool)	909	–	BP-025 BP-024 BP-064	Fachvergleich offen
+neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.MiraDays()	964	–	BP-025 BP-024 BP-064	Fachvergleich offen
+neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.MiraDays().Casual(Valley)	966	–	BP-025 BP-024 BP-064	Fachvergleich offen
+neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.MiraDays().Told(Valley,string)	967	–	BP-025 BP-024 BP-064	Fachvergleich offen
+neu	–	–	native/TalTests/WorkforceTests.cs	WorkforceTests.Run()	1016	–	BP-025 BP-024 BP-064	Fachvergleich offen
 neu	–	–	native/TalTests/WorldActionTests.cs	WorldActionTests.Check(bool,string)	8	–	BP-134 BP-024 BP-021	Fachvergleich offen
 neu	–	–	native/TalTests/WorldActionTests.cs	WorldActionTests.Do(Result)	11	–	BP-134 BP-024 BP-021	Fachvergleich offen
 neu	–	–	native/TalTests/WorldActionTests.cs	WorldActionTests.Wait(Valley)	12	–	BP-134 BP-024 BP-021	Fachvergleich offen

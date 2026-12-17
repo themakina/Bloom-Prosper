@@ -901,6 +901,118 @@ static class WorkforceTests
         Console.WriteLine($"OK PERSONAL Aussaat · Erbse aus {v.StrainName(line)} und 2 Beete Radieschen an Tomke übergeben, Saat vorgemerkt, mitten in der Aussaat gespeichert und geladen, Saat genau einmal verbraucht, Linie bleibt, Lohnanteil {Euro.Show(labour)} auf den Beeten, Aussaat ab Gartenpflege Stufe 2, Beet mit zwei Aufträgen bleibt beim Spieler, Abbruch und Schichtende geben die Saat frei");
     }
 
+    // A foreman hands the owner's planned work to the staff at the start of their shift: the colleagues first, the
+    // foreman takes what is left or what needs a higher level. Once per shift, also across a reload.
+    static void Foreman(){
+        static string Plan(Valley v)=>string.Join(";",v.Crew.Select(w=>w.Key+":"+string.Join(",",w.Body.Jobs.Select(j=>j.Tool+j.Id))))+
+            "|"+string.Join(",",v.Player.Jobs.Select(j=>j.Tool+j.Id));
+        static Valley Day(bool reload){
+            var v=Farm(6);
+            v.F.Money=400;v.F.Items["compost"]=2;
+            Accept(v.Engage("tomke",Contract.Vollzeit));Accept(v.Engage("enno",Contract.Vollzeit));
+            Accept(v.Appoint("tomke"));
+            v=Night(v);
+            Clock(v,478);
+            v.F.Tiles[0].Weed=v.F.Tiles[1].Weed=true;
+            foreach(var t in v.F.Tiles)t.Soil.Moisture=10;
+            Accept(v.Order("water",At(v,2)));Accept(v.Order("water",At(v,3)));Accept(v.Order("weed",At(v,0)));
+            Accept(v.Order("weed",At(v,1)));Accept(v.Order("feed",At(v,4)));
+            if(reload)v=Reload(v);
+            Clock(v,482);
+            return v;
+        }
+        var v=Day(false);var same=Day(true);
+        Check(Plan(v)==Plan(same),"Verteilung mit und ohne Laden gleich · "+Plan(v)+" / "+Plan(same));
+        var tomke=v.Employee("tomke")!;var enno=v.Employee("enno")!;
+        var told=v.Notices.Where(n=>n.Text.Contains(" verteilt ")).Select(n=>n.Text).ToList();
+        Check(told.Count==1&&told[0]=="Tomke Harms verteilt 5 Aufträge aus deinem Arbeitsplan · Enno 4, Tomke 1."&&
+            v.Player.Jobs.Count==0&&tomke.Body.Jobs.Count(j=>j.Tool=="feed")==1&&enno.Body.Jobs.Count(j=>j.Tool is "water" or "weed")==4,
+            "Vorarbeit verteilt · "+string.Join(" | ",told)+" · "+Plan(v));
+        v=Reload(v);
+        Clock(v,540);
+        Check(v.Notices.Count(n=>n.Text.Contains(" verteilt "))==1,"Nach dem Laden nicht noch einmal verteilt");
+        Until(v,()=>v.Crew.All(w=>w.Body.Jobs.Count==0),"Verteilte Aufträge");
+        Check(!v.F.Tiles[0].Weed&&!v.F.Tiles[1].Weed&&v.Game.Wet(v.F.Tiles[2])&&v.Game.Wet(v.F.Tiles[3])&&v.F.Tiles[4].Feed&&
+            v.F.Items["compost"]==1,"Verteilte Aufträge erledigt");
+        var again=v.Appoint("tomke");
+        Check(!again.Ok&&again.Message=="Tomke Harms führt die Tagesplanung bereits.","Vorarbeit doppelt · "+again.Message);
+        Accept(v.Engage("frieda",Contract.Teilzeit));
+        var weak=v.Appoint("frieda");
+        Check(!weak.Ok&&weak.Message=="Frieda Albrecht braucht in einem Fach mindestens Stufe 3.","Vorarbeit ohne Stufe 3 · "+weak.Message);
+        Accept(v.Dismiss("frieda"));
+        Accept(v.Engage("kalle",Contract.Aushilfe));
+        var spare=v.Appoint("kalle");
+        Check(!spare.Ok&&spare.Message=="Die Tagesplanung führt nur, wer einen festen Vertrag hat.","Vorarbeit für Aushilfe · "+spare.Message);
+        Accept(v.Appoint("enno"));
+        Check(v.Foreman==v.Employee("enno")&&!v.Employee("tomke")!.Lead,"Vorarbeit wechselt");
+        Accept(v.Dismiss("enno"));
+        v=Reload(v);
+        Check(v.Foreman==null&&v.Crew.All(w=>!w.Lead),"Kündigung beendet die Vorarbeit");
+        // Without a foreman the plan stays with the owner.
+        v=Night(v);
+        Clock(v,478);
+        foreach(var t in v.F.Tiles)t.Soil.Moisture=10;
+        Accept(v.Order("water",At(v,5)));
+        Clock(v,482);
+        Check(v.Player.Jobs.Any(j=>j.Tool=="water"&&j.Id==v.F.Tiles[5].Id)&&v.Employee("tomke")!.OnDuty&&
+            !v.Employee("tomke")!.Body.Jobs.Any(j=>j.Id==v.F.Tiles[5].Id),"Ohne Vorarbeit bleibt der Plan beim Spieler");
+        Console.WriteLine("OK PERSONAL Vorarbeit · Tomke verteilt zu Schichtbeginn 5 geplante Aufträge, Enno 4 und Düngen an Tomke, mit und ohne Laden gleich, "+
+            "einmal je Schicht · Stufe 3 und fester Vertrag verlangt, Wechsel und Kündigung beenden die Vorarbeit");
+    }
+
+    // Mira on fixed weekdays: booked once on such a morning, across loading too, refused without money, ended by the owner.
+    static void MiraDays(){
+        // The farm log holds the current day.
+        static decimal Casual(Valley v)=>v.F.Log.Expense.GetValueOrDefault("Aushilfe");
+        static int Told(Valley v,string start)=>v.Notices.Count(n=>n.Text.StartsWith(start));
+        var v=Farm();
+        Check(v.F.Day==1&&Valley.Weekday(1)==0&&v.F.Minutes>=Valley.MiraMorning&&v.NextMiraDay==0&&v.MiraDays==0,"Montag nach dem Morgen");
+        var same=v.PlanMira(0);
+        Check(!same.Ok&&same.Message=="Die festen Tage sind unverändert."&&v.S.Staff==null,"Unverändert · "+same.Message);
+        var plan=v.PlanMira(1|4);
+        Check(plan.Ok&&plan.Message=="Mira kommt fest am Mo, Mi. Der Hof bucht sie an diesen Tagen morgens für je 18,00 €, wenn die Kasse reicht. Erster fester Tag: Tag 3 (Mi).",
+            "Feste Tage · "+plan.Message);
+        v.Advance(.05);
+        Check(!v.Shift&&Casual(v)==0&&v.NextMiraDay==3&&!v.Crew.Any(),"Der begonnene Montag bleibt ungebucht");
+        v=Night(v);v.Advance(.05);
+        Check(v.F.Day==2&&!v.Shift&&Casual(v)==0,"Dienstag ohne Buchung");
+        v=Night(v);
+        decimal cash=v.F.Money;
+        v.Advance(.05);
+        Check(v.F.Day==3&&v.Shift&&v.S.Trips==0&&Casual(v)==18&&v.F.Money==cash-18&&
+            Told(v,"Mira ist heute fest gebucht und übernimmt bis zu vier Marktwege · −18,00 €.")==1,"Mittwoch gebucht · "+Casual(v));
+        var twice=v.Hire();
+        Check(!twice.Ok&&twice.Message=="Mira ist für heute bereits gebucht.","Keine zweite Buchung · "+twice.Message);
+        v=Reload(v);Clock(v,600);
+        Check(v.Shift&&Casual(v)==18&&Told(v,"Mira ist heute fest gebucht")==1&&v.NextMiraDay==8,"Nach dem Laden genau einmal gebucht");
+        // Too little cash: the morning tells why and books nothing.
+        v=Night(v);v.Advance(.05);
+        var friday=v.PlanMira(1|4|16);
+        Check(v.F.Day==4&&friday.Message.EndsWith("Erster fester Tag: morgen (Fr).")&&v.NextMiraDay==5,"Freitag dazu · "+friday.Message);
+        v.F.Money=10;
+        v=Night(v);v.Advance(.05);
+        Check(v.F.Day==5&&!v.Shift&&Casual(v)==0&&Told(v,"Mira ist heute nicht fest gebucht. Eine Schicht kostet 18,00 €.")==1,
+            $"Ohne Geld keine Buchung · Tag {v.F.Day} Schicht {v.Shift} Aushilfe {Casual(v)} · "+string.Join(" | ",v.Notices.Select(n=>n.Text).Where(t=>t.StartsWith("Mira"))));
+        v=Reload(v);v.F.Money=100;v.Advance(.05);
+        Check(!v.Shift&&Casual(v)==0,"Ein abgelehnter Morgen bleibt abgelehnt");
+        // Played through the night: the booking comes at 06:00 of the next standing day.
+        Accept(v.PlanMira(32));
+        Until(v,()=>v.F.Day==6&&v.F.Minutes>=Valley.MiraMorning-5,"Samstag kurz vor 06:00");
+        Check(!v.Shift&&Casual(v)==0,"Vor 06:00 nicht gebucht");
+        Until(v,()=>v.F.Minutes>=Valley.MiraMorning+1,"Samstag 06:01");
+        Check(v.Shift&&Casual(v)==18,"Um 06:00 gebucht · "+Casual(v));
+        var stop=v.PlanMira(0);
+        Check(stop.Ok&&stop.Message=="Mira kommt nicht mehr an festen Tagen. Einzelne Tage buchst du im Handel."&&v.NextMiraDay==0,"Feste Tage beendet · "+stop.Message);
+        v=Night(v);v.Advance(.05);
+        Check(v.F.Day==7&&!v.Shift&&Casual(v)==0,"Ohne feste Tage keine Buchung");
+        var damaged=Reload(v);damaged.S.Staff!.Mira=128;
+        try{ValleyStore.Encode(damaged);Check(false,"Ungültige Wochentage angenommen");}catch(InvalidDataException){}
+        damaged=Reload(v);damaged.S.Staff!.MiraDay=v.F.Day+1;
+        try{ValleyStore.Encode(damaged);Check(false,"Feste Buchung in der Zukunft angenommen");}catch(InvalidDataException){}
+        Console.WriteLine("OK PERSONAL Mira feste Tage · Mo und Mi gebucht ab dem nächsten Morgen, einmal je Tag auch nach dem Laden, 18,00 € unter Aushilfe, "+
+            "ohne Geld abgelehnt mit Grund, um 06:00 beim Durchspielen der Nacht, abbestellt ohne Buchung");
+    }
+
     public static void Run(){
         FirstShift();
         HarvestRun();
@@ -915,5 +1027,7 @@ static class WorkforceTests
         StableWeek();
         StableRules();
         Sowing();
+        Foreman();
+        MiraDays();
     }
 }
