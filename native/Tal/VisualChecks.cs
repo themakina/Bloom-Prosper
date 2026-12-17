@@ -152,7 +152,7 @@ public partial class Main
             Hit("Zur Karte");yield return 0;
             KeyPress(Key.Escape);yield return 0;
             Must(Panel=="","Karte schließen");
-            GD.Print("OK VEGETATION · F1, fünf Karten, Beetverlauf, Einzelpflanze, Regeln pro Hof, zurück");
+            GD.Print("OK VEGETATION · F1, sechs Karten, Beetverlauf, Einzelpflanze, Regeln pro Hof, zurück");
             GD.Print("OK SCHAUGARTEN · über Menü gestartet, erster Tageswechsel, gespeichert, ursprünglicher Hof intakt");
             foreach(var step in WeatherChecks())yield return step;
             foreach(var step in GoldenLightChecks())yield return step;

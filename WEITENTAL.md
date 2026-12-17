@@ -34,7 +34,7 @@ Fehlt Saatgut? Öffne **Saatgut → Bedarf & Einkauf**. Prüfe den Packungsvorsc
 
 ## Hängende Blätter untersuchen
 
-**Seit 1.0.0.0** kannst du [den Windschutz an zwei Standorten vergleichen](docs/Weitental2/SPIELTIPPS.md#wo-steht-ein-beet-windgeschützt).
+**Seit 1.0.0.0** kannst du [den Windschutz an zwei Standorten vergleichen](docs/Weitental2/SPIELTIPPS.md#wo-steht-ein-beet-windgeschützt). **In Entwicklung auf main** zeigt die Karte unter **Feuchte**, [wo der Boden zuerst trocknet](docs/Weitental2/SPIELTIPPS.md#wo-trocknet-der-boden-zuerst).
 
 Öffne **Vegetation → Standort** und wähle das Beet auf der Karte. Vergleiche die Feuchte mit dem Bedarf. Steht der Boden schon unter Wasser, hilft weiteres Gießen wenig. Prüfe auch die letzte Wasserprobe, den Windschutz und die Sonnenstunden.
 
