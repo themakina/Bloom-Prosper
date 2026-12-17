@@ -776,12 +776,20 @@
       "supplement": [
         "Warenort-Personal-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "d6c35128973e54a973db65ab8bfc695270aaa1a559e0134399118fc34cd3eb7d",
+      "results": "f62fae1ef9964af740b55f4c2a458b5fd4f9cbd3117e6b791907d34f6661cc66",
+      "supplement": [
+        "Regelabbruch-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "d6c35128973e54a973db65ab8bfc695270aaa1a559e0134399118fc34cd3eb7d",
-  "results": "f62fae1ef9964af740b55f4c2a458b5fd4f9cbd3117e6b791907d34f6661cc66",
+  "code": "15df7b0d58f4a2998b20e1e59813fa2e6cc385156fe1e85dd60b60ba82810ae5",
+  "results": "e7b996414f2bd9b39d98f19fc1f3a9f73a6169b071a909c591686c5c4723ce2a",
   "supplement": [
-    "Regelabbruch-Linux.txt"
+    "Aufschluesselung-Linux.txt"
   ]
 }

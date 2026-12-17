@@ -2481,6 +2481,12 @@ neu	–	–	native/TalCore/Preorders.cs	Tal.Valley.PreorderNews()	148	–	BP-065
 neu	–	–	native/TalCore/Preorders.cs	Tal.Valley.PreorderLine(Preorder)	161	–	BP-065 BP-062	Fachvergleich offen
 neu	–	–	native/TalCore/Preorders.cs	Tal.Valley.Deliveries	164	–	BP-065 BP-062	Fachvergleich offen
 neu	–	–	native/TalCore/Preorders.cs	Tal.Valley.ValidPreorders(RetailLedger)	165	–	BP-065 BP-062	Fachvergleich offen
+neu	–	–	native/TalCore/PriceRoutes.cs	Tal.Valley.RewardParts(string,int,int,string,int)	13	–	BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/PriceRoutes.cs	Tal.Valley.RewardParts(string,int,int,string,int).Step(string,decimal)	18	–	BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/PriceRoutes.cs	Tal.Valley.DealQuoteParts(string)	32	–	BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/PriceRoutes.cs	Tal.Valley.StandBidParts(int,string,int,int,int)	40	–	BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/PriceRoutes.cs	Tal.Valley.DoorRoundParts(int,string,int,int)	64	–	BP-066	Fachvergleich offen
+neu	–	–	native/TalCore/PriceRoutes.cs	Tal.Valley.RouteParts(List < ( string Label , decimal Price ) >)	74	–	BP-066	Fachvergleich offen
 geändert	native/TalCore/Provision.cs	Tal.Valley.OnShelf(string)	native/TalCore/Provision.cs	Tal.Valley.OnShelf(string)	115	–	BP-065 BP-062	Fachvergleich offen
 neu	–	–	native/TalCore/Provision.cs	Tal.Valley.OfferSeasons(SupplyKind)	100	–	BP-065 BP-062	Fachvergleich offen
 verschoben und geändert	native/TalCore/Provision.cs	Tal.Valley.ShelfPrice(string,int)	native/TalCore/Bargains.cs	Tal.Valley.ShelfPrice(string,int)	88	–	BP-065 BP-062	Fachvergleich offen
@@ -3335,7 +3341,7 @@ neu	–	–	native/TalTests/OverviewTests.cs	OverviewTests.Ripening().Expected(i
 neu	–	–	native/TalTests/OverviewTests.cs	OverviewTests.Run()	264	–	BP-106 BP-071 BP-025	Fachvergleich offen
 geändert	native/TalTests/PlayTests.cs	Tal.PlayTests.Play(uint,bool)	native/TalTests/PlayTests.cs	Tal.PlayTests.Play(uint,bool)	51	–	BP-032	Fachvergleich offen
 geändert	native/TalTests/PlayTests.cs	Tal.PlayTests.Play(uint,bool).Balance()	native/TalTests/PlayTests.cs	Tal.PlayTests.Play(uint,bool).Balance()	67	–	BP-032	Fachvergleich offen
-geändert	native/TalTests/PriceTests.cs	PriceTests.Run()	native/TalTests/PriceTests.cs	PriceTests.Run()	105	–	BP-069	Fachvergleich offen
+geändert	native/TalTests/PriceTests.cs	PriceTests.Run()	native/TalTests/PriceTests.cs	PriceTests.Run()	144	–	BP-069	Fachvergleich offen
 neu	–	–	native/TalTests/PriceTests.cs	PriceTests.Routes()	73	–	BP-069	Fachvergleich offen
 geändert	native/TalTests/Program.cs	<Main>$	native/TalTests/Program.cs	<Main>$	2	–	BP-121	Fachvergleich offen
 neu	–	–	native/TalTests/RealModelTests.cs	RealModelTests.Call.ctor(string,string,string,double,string,string)	14	–	BP-080 BP-081 BP-083 BP-086 BP-091	Fachvergleich offen
