@@ -56,7 +56,7 @@ static class CauseTests
             // Sechs Durstnächte in einer Trockenzeit: Der Trockenstress kostet Güte und Ernte und steht als Ursache da.
             if(seed==263){
                 var parched=v.F.Tiles.FirstOrDefault(t=>t.Crop!=""&&v.History(t)!=null);
-                Check(parched!=null,$"Kein Beet mit Pflanzenverlauf: {string.Join(", ",v.F.Tiles.Where(t=>t.Crop!="").Select(t=>t.Id+(t.Ready?" reif":"")))}");
+                if(parched==null)throw new Exception($"Ursachen · Kein Beet mit Pflanzenverlauf: {string.Join(", ",v.F.Tiles.Where(t=>t.Crop!="").Select(t=>t.Id+(t.Ready?" reif":"")))}");
                 var h=v.History(parched)!;h.Thirst=6;h.Rot=0;h.Frost=0;
                 var c=v.CausesOf(parched.Id)!;
                 Check(c.Grade==v.Game.Grade(parched)&&c.GradeSum==c.Grade&&c.Units==v.Game.HarvestUnits(parched)&&c.UnitSum==c.Units&&
