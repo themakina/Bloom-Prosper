@@ -4,6 +4,9 @@ if(args is ["--summer-garden",var sourceGarden,var targetGarden]){ShowGarden.Ext
 if(args is ["--local-model",var modelName,var port]){ReasoningTests.External(modelName,int.Parse(port)).GetAwaiter().GetResult();return;}
 if(args is ["--real-model",var realName,var realPort,..var realRest]){RealModelTests.Run(realName,int.Parse(realPort),realRest.Length>0?int.Parse(realRest[0]):3,realRest is [_,"kurz"]).GetAwaiter().GetResult();return;}
 if(args.Contains("--mind")){IntelligenceTests.Run();WorldMindTests.Run();ReasoningTests.Run().GetAwaiter().GetResult();WorldDecisionTests.Run().GetAwaiter().GetResult();return;}
+if(args is ["--logik-bildrate",var paceSeed,var paceSeconds]){LogicAudit.Frames(uint.Parse(paceSeed),double.Parse(paceSeconds,System.Globalization.CultureInfo.InvariantCulture));return;}
+if(args is ["--logik-kurz"]){LogicAudit.Check();return;}
+if(args is ["--logik",..var logikRest]){LogicAudit.Run(logikRest.Length>0?int.Parse(logikRest[0]):6,logikRest.Length>1?int.Parse(logikRest[1]):600,logikRest.Length>2?uint.Parse(logikRest[2]):1);return;}
 if(args.Contains("--habitat")){HabitatTests.Run();return;}
 if(args is ["--habitat-years",var horizon]){HabitatTests.Years(int.Parse(horizon));return;}
 if(args is ["--save-bench"]){SaveTrial.Run();return;}
@@ -102,3 +105,4 @@ ChronicleTests.Run();
 ShowTests.Run();
 WorldActionTests.Run();
 SoundTests.Run();
+LogicAudit.Check();

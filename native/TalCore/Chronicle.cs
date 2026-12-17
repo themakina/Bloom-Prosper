@@ -42,10 +42,16 @@ public sealed record HonourTrack(string Key,string Name,string Unit,string One="
     public bool Lasting=>Limit==0;
     public string Show(decimal value)=>Money?Euro.Show(value):$"{value:0} {(value==1&&One!=""?One:Unit)}";
     public string Ratio(decimal value,decimal need)=>Money?$"{Euro.Show(value)} von {Euro.Show(need)}":$"{value:0} / {Show(need)}";
+    // Progress towards a tier in one short line: the name of the track, unless the unit
+    // already names it, and for money what is still missing.
+    public string Aim(decimal value,decimal need)=>Money?$"{Name}   ·   noch {Euro.Show(Math.Max(0,need-value))}":
+        Unit.Contains(Name,StringComparison.OrdinalIgnoreCase)?Ratio(value,need):$"{Name}   ·   {Ratio(value,need)}";
     // The measured value with the name of its track, unless the unit already names it.
-    public string Proof(decimal value)=>Show(value) is var shown&&shown.Contains(Name,StringComparison.OrdinalIgnoreCase)?shown:$"{Name} {shown}";
+    public string Proof(decimal value)=>Show(value) is var shown&&(shown.Contains(Name,StringComparison.OrdinalIgnoreCase)||
+        value==1&&One!=""&&Name.StartsWith(One,StringComparison.OrdinalIgnoreCase))?shown:$"{Name} {shown}";
 }
-public sealed record HonourDef(string Id,HonourTrack Track,int Tier,decimal Need,int Points,string Title,string Text);
+// Row is the place in the catalogue, which only ever grows at its end.
+public sealed record HonourDef(string Id,HonourTrack Track,int Tier,decimal Need,int Points,string Title,string Text,int Row);
 
 public static class HonourBook
 {
@@ -70,15 +76,29 @@ public static class HonourBook
         new("ausbau","Hofausbau","Anlagen","Anlage",Limit:9),
         new("schau","Dorfschau","Medaillen","Medaille"),
         new("gold","Goldmedaillen","Goldmedaillen","Goldmedaille"),
-        new("klassen","Klassen mit Gold","Klassen","Klasse"),
-        new("siegel","Schausiegel","Erzeugnisse","Erzeugnis",Limit:ShowBook.SealLimit)
+        new("klassen","Klassen mit Gold","Klassen mit Gold","Klasse mit Gold"),
+        new("siegel","Schausiegel","Erzeugnisse","Erzeugnis",Limit:ShowBook.SealLimit),
+        // Lifetime counters of the breeding book and of the staff book. Both only ever grow.
+        new("linie","Zuchtbuch","Linien","Linie"),
+        new("kreuzung","Kreuzungen","Kreuzungen","Kreuzung"),
+        new("sorte","Hofsorten","Hofsorten","Hofsorte"),
+        new("samenfest","Samenfeste Linien","samenfeste Linien","samenfeste Linie"),
+        new("generation","Generationen","Generationen","Generation"),
+        new("selten","Seltene Linien","seltene Linien","seltene Linie"),
+        new("mutation","Mutationen","Mutationen","Mutation"),
+        new("team","Personal","Einstellungen","Einstellung"),
+        new("schicht","Schichten","Schichten","Schicht"),
+        new("arbeit","Teamarbeit","Arbeiten","Arbeit"),
+        new("kurs","Fortbildungen","Fortbildungen","Fortbildung")
     ];
+    // Size of the catalogue in the versions whose saves did not record it yet.
+    public const int Early=82;
     public static readonly IReadOnlyList<HonourDef> All=Read();
     public static readonly IReadOnlyDictionary<string,HonourDef> ById=All.ToDictionary(h=>h.Id);
     public static readonly IReadOnlyDictionary<string,HonourDef[]> ByTrack=Tracks.ToDictionary(t=>t.Key,t=>All.Where(h=>h.Track==t).ToArray());
     // Reputation is the sum of all entered distinctions. A rank is a title, never a requirement for basic play.
     public static readonly (int Points,string Title)[] Ranks=[(0,"Neuer Hof"),(8,"Bekannter Garten"),(25,"Geschätzter Hof"),
-        (60,"Angesehener Betrieb"),(110,"Musterhof"),(170,"Aushängeschild des Tals")];
+        (60,"Angesehener Betrieb"),(110,"Musterhof"),(170,"Aushängeschild des Tals"),(250,"Legende des Tals")];
     public static readonly int Total=All.Sum(h=>h.Points);
     public static int Rank(int points){
         int rank=0;
@@ -104,7 +124,7 @@ public static class HonourBook
             var prior=list.LastOrDefault(h=>h.Track==track);
             if(prior!=null&&(need<=prior.Need||points<prior.Points)||prior==null&&need<=track.Base||!track.Lasting&&need>track.Limit)
                 throw new InvalidDataException("Ehrungen · Stufenfolge oder Obergrenze bei "+a[0]);
-            list.Add(new(a[0],track,list.Count(h=>h.Track==track),need,points,a[4],a[5]));
+            list.Add(new(a[0],track,list.Count(h=>h.Track==track),need,points,a[4],a[5],list.Count));
         }
         if(tracks.Values.Any(t=>list.All(h=>h.Track!=t)))throw new InvalidDataException("Ehrungen · Wertung ohne Stufe.");
         return list;
@@ -124,6 +144,10 @@ public sealed class Chronicle
     // entry, so that a save without shows keeps the exact fields it was written with.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<ShowEntry>? Shows;
     [JsonIgnore] internal IReadOnlyList<ShowEntry> Judged=>Shows??(IReadOnlyList<ShowEntry>)Array.Empty<ShowEntry>();
+    // Rows of the catalogue this farm has been compared with. When a newer version knows
+    // more, the tiers its books already prove are entered once without a notice.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Known;
+    [JsonIgnore] internal int Seen=>Known==0?HonourBook.Early:Known;
 
     public static readonly IReadOnlyDictionary<string,string> RecordNames=new Dictionary<string,string>{
         ["gewinn"]="Bestes Tagesergebnis",["ernte"]="Größte Tagesernte",["absatz"]="Stärkster Verkaufstag",
@@ -159,13 +183,25 @@ public sealed class Chronicle
             "gold"=>ShowBook.Count(s.Chronicle,3),
             "klassen"=>ShowBook.GoldClasses(s.Chronicle),
             "siegel"=>Math.Min(ShowBook.SealLimit,ShowBook.Seals(s.Chronicle,f.Day,f.Options.Length).Count()),
+            "linie"=>s.Diary?.Bank?.Bred??0,
+            "kreuzung"=>s.Diary?.Bank?.Crossed??0,
+            "sorte"=>s.Diary?.Bank?.Named??0,
+            "samenfest"=>s.Diary?.Bank?.Stable??0,
+            "generation"=>s.Diary?.Bank?.Top??0,
+            "selten"=>s.Diary?.Bank?.Rare??0,
+            "mutation"=>s.Diary?.Bank?.Mutations??0,
+            "team"=>s.Staff?.Hires??0,
+            "schicht"=>s.Staff?.Shifts??0,
+            "arbeit"=>s.Staff?.Tasks??0,
+            "kurs"=>s.Staff?.Courses??0,
             _=>throw new InvalidDataException("Unbekannte Wertung "+track)
         };
     }
 
     // Tiers of one track are entered in order. Several can fall on the same day,
-    // for example when an older farm receives its first chronicle.
-    internal static List<Honour> Award(State s){
+    // for example when an older farm receives its first chronicle. With a first row,
+    // only tiers from that row of the catalogue on are entered.
+    internal static List<Honour> Award(State s,int from=0){
         var book=s.Chronicle!;
         List<Honour> fresh=[];
         Dictionary<string,int> earned=[];
@@ -175,7 +211,7 @@ public sealed class Chronicle
             int have=earned.GetValueOrDefault(key);
             if(have>=tiers.Length)continue;
             decimal value=Measure(s,key);
-            for(int i=have;i<tiers.Length&&value>=tiers[i].Need;i++){
+            for(int i=have;i<tiers.Length&&value>=tiers[i].Need&&tiers[i].Row>=from;i++){
                 var entry=new Honour(tiers[i].Id,s.Farm.Day,value);
                 book.Honours.Add(entry);fresh.Add(entry);
             }
@@ -230,7 +266,7 @@ public sealed class Chronicle
     // rolling daily reports and the last receipts. Everything else stays unrecorded.
     internal static Chronicle Begin(State s){
         var f=s.Farm;
-        var c=s.Chronicle=new(){Since=f.Day};
+        var c=s.Chronicle=new(){Since=f.Day,Known=HonourBook.All.Count};
         // Never more than the harvest book carries. Below zero only where an early
         // version counted today's Premium without entering it in that book.
         long harvested=f.Collection.Values.Sum(n=>(long)n);
@@ -257,7 +293,7 @@ public sealed class Chronicle
         // Each rule below follows from how the entries are written, for every farm whose
         // other books are valid. A rule that could fail in honest play would block saving.
         long prime=(long)c.Prime+f.Log.Grades[2];
-        if(c.Since<1||c.Since>f.Day||c.Honours==null||c.Years==null||c.Records==null||c.Patrons==null||
+        if(c.Since<1||c.Since>f.Day||c.Known!=0&&c.Known<HonourBook.Early||c.Honours==null||c.Years==null||c.Records==null||c.Patrons==null||
             c.Honours.Count>HonourBook.All.Count||c.Jars<0||c.Jars>(long)f.Day*f.Next||
             prime<0||prime>f.Collection.Values.Sum(n=>(long)n))return false;
         // Before the distinctions, which count medals from these entries.
@@ -379,8 +415,12 @@ public sealed partial class Valley
             var score=ShowScoreOf(e);
             string name=Content.Goods[e.Item].Name;
             lines.Add(new(e.Day,Year(e.Day),"Dorfschau",(score.Medal==0?$"Teilnahme mit {name}":$"{ShowBook.Medals[score.Medal]} für {name}")+$" · {score.Total} Punkte",
-                $"{ShowName(e.Day)} · {ShowBrief(score)} · Charge #{e.Lot}.",0));
+                $"{ShowName(e.Day)} · {ShowBrief(e)} · Charge #{e.Lot}.",0));
         }
+        // A named line stays in the breeding book for good, so its entry needs no copy here.
+        foreach(var line in S.Diary?.Bank?.Lines.Where(l=>l.Name!=null)??[])
+            lines.Add(new(line.NamedOn,Year(line.NamedOn),"Hofsorte",$"{StrainTitle(line)} benannt",
+                $"{Standing(line)} · Generation {line.Generation} am Hof · Sortenstabilität {line.Stability} % · Seltenheit {RarityName(line.Rarity)}.",0));
         var tokens=DiscoverySearch.Prepare(query);
         return lines.Select((line,index)=>(line,index))
             .Where(x=>(year==0||x.line.Year==year)&&(tokens.Length==0||DiscoverySearch.Rank(DiscoverySearch.Normalize(x.line.Title),
@@ -394,6 +434,15 @@ public sealed partial class Valley
     void ReviewHonours(){
         _=Annals;
         if(Chronicle.Award(S).Count>0)Revision++;
+    }
+    // A farm saved by an earlier version may already prove tiers that this catalogue adds.
+    // They are entered under the day of loading, before the notices start to compare.
+    void AdoptCatalogue(){
+        var book=Annals;
+        if(book.Seen>=HonourBook.All.Count)return;
+        Chronicle.Award(S,book.Seen);
+        book.Known=HonourBook.All.Count;
+        Revision++;
     }
     void ReviewChanges(){
         if(reviewed==Revision)return;

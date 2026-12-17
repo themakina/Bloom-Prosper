@@ -52,7 +52,7 @@ public partial class Hud
         if(parts[0]=="shop"&&Valley.RangeGoods.TryGetValue(key,out var item)){
             int left=V.OnDisplay(key);
             string state=!V.InSeason(key)?"Außerhalb der Saison":left==0?"Ausverkauft":left*5<=item.Shelf?"Knapper Vorrat":"Vorrätig";
-            string cost=Euro.Show(V.ShelfPrice(key,1))+" je Stück";
+            string cost=Euro.Show(V.ShelfPrice(key,1))+" je Stück"+(V.Off(key)>0&&V.InSeason(key)?$"   ·   {V.OfferTag(key)}   ·   {V.OfferNote(key)}":"");
             string quality=$"{item.Grams} g   ·   {item.Millilitres} ml";
             string later=$"Am Hof {V.InStore(key)} Stück. Die Lieferung wird bei der Abholung getrennt berechnet.";
             if(Valley.Content.Goods.ContainsKey(key)&&Valley.Content.Crop(key)){
