@@ -126,8 +126,8 @@ for key in ('010','050','060','062'):
 for key in ('062.04','117.04'):
     leaf=next(c for c in by[key[:3]]['children'] if c['id']=='BP-'+key)
     require(leaf['state']=='Geplant' and not leaf['tests'],'Keine Freigabe über Elternstatus')
-# Lieferkette, Saisonsortiment, Dorfeinkauf und Kassenschlange nur mit eigenem Kernnachweis und Markthallenprobe.
-for key in ('065.03','065.10','065.11','065.12'):
+# Lieferkette, Saisonsortiment, Dorfeinkauf, Kassenschlange, Angebotstage und Vorbestellung nur mit eigenem Kernnachweis und Markthallenprobe.
+for key in ('065.03','065.10','065.11','065.12','065.21','065.22'):
     leaf=next(c for c in by[key[:3]]['children'] if c['id']=='BP-'+key)
     require(leaf['state']!='Geplant' and leaf['tests'],'Nachweis fehlt '+key)
 children=[c for t in main for c in t['children']]
