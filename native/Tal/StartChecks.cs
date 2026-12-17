@@ -186,18 +186,173 @@ public partial class Main
         foreach(var frame in GrowthChecks())yield return frame;
     }
 
+    // Dritter Abschnitt: Der Hof läuft. Die Zeile nennt, was heute ansteht. Ihr Knopf wählt das Werkzeug oder öffnet das Fenster, mehr nicht.
+    IEnumerable<int> RoutineChecks(){
+        phase="Hofalltag";
+        int regions=0;
+        var seen=new List<StartStage>();
+        // Die Zeile holt die Auskunft höchstens viermal je Sekunde neu. Ein Bild der Probe zählt 0,2 Sekunden.
+        // Nach einem Eingriff von außen wartet die Probe darum einige Bilder.
+        IEnumerable<int> Calm(){NoteTime=0;Open("");SwitchTool("look");for(int i=0;i<4;i++)yield return 0;}
+        // Prüft die Zeile zum Schritt der Auskunft und einmal je Stufe, wohin ihr Knopf führt.
+        IEnumerable<int> Line(StartStep step,bool again=false){
+            Must(Ui.StartLine==step.Title&&Ui.Pointer.Kind==Hud.AimKind.None,"Zeile im Hofalltag · "+step.Stage+" · "+step.Title+" · "+Ui.StartLine);
+            if(step.Waiting){Must(!Ui.HasAction("Nächster Schritt"),"Wartezeile mit Knopf · "+step.Stage);yield break;}
+            Must(Ui.StartHead=="HEUTE AM HOF"&&Ui.HasAction("Nächster Schritt")&&Ui.HasAction("Schritt ausblenden")&&!Ui.HasAction("Einstieg zeigen")&&
+                Ui.TipFor("Nächster Schritt")==step.Detail,"Kopf, Knöpfe und Kurzinfo der Zeile · "+step.Stage+" · "+Ui.StartHead);
+            if(seen.Contains(step.Stage)&&!again)yield break;
+            if(!seen.Contains(step.Stage))seen.Add(step.Stage);
+            regions+=Ui.AuditPremium();
+            decimal cash=V.F.Money;
+            var order=V.PendingPurchase;
+            Hit("Nächster Schritt");yield return 0;yield return 0;
+            Must(V.F.Money==cash&&!V.Busy&&!V.Resting&&V.PendingPurchase==order,"Die Zeile handelt selbst · "+step.Stage);
+            Must(step.Stage switch{
+                StartStage.Ripe=>Tool=="harvest",
+                StartStage.Water=>Tool=="water",
+                StartStage.Weed=>Tool=="weed",
+                StartStage.Bed=>Tool=="hoe",
+                StartStage.Seed=>Panel=="seeds",
+                StartStage.Stock or StartStage.SeedShop or StartStage.Pickup or StartStage.Fodder=>Panel=="shop",
+                StartStage.Grow or StartStage.Tomorrow or StartStage.DryWell=>Panel=="day",
+                StartStage.Coop=>Panel=="flock"&&Target?.Id==step.Site,
+                StartStage.Bank=>Panel=="ledger",
+                _=>false},"Ziel der Zeile · "+step.Stage+" · "+Panel+" "+Tool);
+            if(step.Stage is StartStage.Fodder or StartStage.SeedShop&&step.Item!="")
+                Must(Ui.HasAction("Fachmarkt bezahlen")&&Ui.HasAction("Position "+step.Item),"Entwurf im Fachmarkt · "+step.Item);
+            regions+=Ui.AuditPremium();
+        }
+        // Alltag ohne Eingriff, bis jede Arbeit einmal an der Reihe war: säen, gießen, ruhen, ernten, verkaufen.
+        StartStage[] daily=[StartStage.Seed,StartStage.Water,StartStage.Grow,StartStage.Ripe,StartStage.Stock];
+        int first=V.F.Day;
+        for(int guard=0;guard<160&&V.F.Day<first+12&&!daily.All(seen.Contains);guard++){
+            foreach(var frame in Calm())yield return frame;
+            var step=V.NextStep();
+            foreach(var frame in Line(step))yield return frame;
+            Open("");SwitchTool("look");
+            Obey(step);
+        }
+        Must(daily.All(seen.Contains),$"Alltag bis Tag {V.F.Day} ohne {string.Join(", ",daily.Where(d=>!seen.Contains(d)))} · {string.Join(" › ",seen)}");
+        int days=V.F.Day-first;
+        for(int guard=0;guard<40&&V.NextStep().Tool!="rest";guard++)Obey(V.NextStep());
+        foreach(var frame in Calm())yield return frame;
+        var quiet=V.NextStep();
+        Must(quiet is {Stage:StartStage.Grow,Title:"Für heute ist alles versorgt"}&&Ui.StartLine==quiet.Title,"Ruhiger Tag · "+quiet.Stage+" · "+Ui.StartLine);
+        // Leerlauf: Die Zeile fragt den Hof nicht in jedem Bild. 60 Bilder der Probe sind 12 Sekunden.
+        int asked=Ui.LineRefreshes;
+        long idle=0;
+        for(int i=0;i<60;i++){yield return 0;idle=Math.Max(idle,Ui.DrawBytes);}
+        asked=Ui.LineRefreshes-asked;
+        Must(asked is >=1 and <=48,"Auskünfte in 12 Sekunden · "+asked);
+        // Mit gewähltem Werkzeug weicht die Zeile dem Hinweis zum Werkzeug.
+        SwitchTool("water");yield return 0;yield return 0;
+        Must(Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt"),"Zeile neben einem gewählten Werkzeug");
+
+        // Unkraut: Die Zeile wählt „Jäten“ und zeigt das Beet. Gejätet wird mit dem eigenen Klick.
+        var bed=V.F.Tiles.First(t=>t.Crop!=""&&!t.Ready);
+        bed.Weed=true;
+        foreach(var frame in Calm())yield return frame;
+        var weeds=V.NextStep();
+        Must(weeds is {Stage:StartStage.Weed,Title:"Unkraut auf einem Beet"}&&weeds.Site==bed.Id,"Unkraut in der Auskunft · "+weeds.Stage);
+        foreach(var frame in Line(weeds,true))yield return frame;
+        // Lag das Beet außerhalb des Bildes, holt die Zeile es heran. Die Probe wartet, bis die Kamera steht.
+        Vector2 spot=default;
+        var screen=GetViewport().GetVisibleRect().Size;
+        var safe=new Rect2(screen.X*.06f,screen.Y*.2f,screen.X*.88f,screen.Y*.62f);
+        for(int i=0,still=0;i<900&&still<6;i++){
+            yield return 0;
+            var now=OnScreen(WorldView.Locate(V.By(bed.Id)!));
+            still=now.DistanceTo(spot)<.25f&&safe.HasPoint(now)?still+1:0;
+            spot=now;
+        }
+        Must(Tool=="weed"&&safe.HasPoint(spot),$"Beet nach dem Knopf der Zeile nicht im Bild · {spot} · {Tool}");
+        Tap(spot);yield return 0;
+        Must(V.Busy&&V.Player.Jobs.Any(j=>j.Tool=="weed"&&j.Id==bed.Id),$"Jäten mit dem eigenen Klick · {Tool} · {Panel} · {spot} · {V.Message}");
+        PassTime();
+        foreach(var frame in Calm())yield return frame;
+        Must(!bed.Weed&&Ui.StartLine==quiet.Title,"Nach dem Jäten · "+Ui.StartLine);
+
+        // Stall: Die Zeile öffnet den Stall, sobald sich dort etwas auffüllen lässt. Fehlt das Futter am Hof, liegt es als Entwurf im Fachmarkt.
+        decimal purse=V.F.Money;
+        V.F.Money=400;
+        Must(new Cell[]{new(4,1),new(-9,0),new(9,7),new(-8,7),new(12,-4)}.Any(p=>V.Build("coop",p).Ok),"Kein Platz für den Stall");
+        int coop=V.S.Flocks.Single().Id;
+        Must(V.Poultry(coop,"hen").Ok,"Henne zieht nicht ein");
+        PassTime();
+        V.F.Items["wheat"]=0;
+        foreach(var frame in Calm())yield return frame;
+        var care=V.NextStep();
+        Must(care is {Stage:StartStage.Coop,Title:"Im Stall fehlen Futter und Wasser"}&&care.Site==coop,"Stall in der Auskunft · "+care.Stage+" · "+care.Title);
+        foreach(var frame in Line(care,true))yield return frame;
+        Open("");SwitchTool("look");
+        Obey(care);
+        foreach(var frame in Calm())yield return frame;
+        var fodder=V.NextStep();
+        Must(fodder is {Stage:StartStage.Fodder,Item:"wheat",Units:1},"Futterkauf in der Auskunft · "+fodder.Stage);
+        foreach(var frame in Line(fodder,true))yield return frame;
+        // Lässt sich im Stall nichts auffüllen, weicht die Zeile vor der Nachtruhe dem Hinweis auf den Stall.
+        var able=ValleyStore.Encode(V);
+        V.F.Money=0;
+        foreach(var frame in Calm())yield return frame;
+        Must(V.NextStep().Tool=="rest"&&Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt"),"Nachtruhe trotz unversorgtem Stall · "+V.NextStep().Stage+" · "+Ui.StartLine);
+        LoadWorld(ValleyStore.Decode(able));
+        for(int guard=0;guard<12&&V.NextStep().Tool!="rest";guard++)Obey(V.NextStep());
+        Must(V.S.Flocks[0] is {Feed:1,Water:1}&&V.F.Items["wheat"]==0,"Stall über die Auskunft versorgt");
+
+        // Rate: Zwei Tage vor der Fälligkeit und ohne Deckung steht sie vor der Nachtruhe. Die Zeile öffnet die Hofkasse.
+        Must(V.SetMoneyRules(new(CreditRisk.Normal,true,false)).Ok&&V.AcceptFinance(V.FinancePlan(CreditAction.Borrow,25,2)).Ok,"Kredit");
+        var loan=V.Bank.Loan!;
+        for(int guard=0;guard<300&&(V.F.Day<loan.Due-2||V.NextStep().Tool!="rest");guard++)Obey(V.NextStep());
+        Must(V.F.Day==loan.Due-2&&V.Bank.Loan==loan,"Zwei Tage vor der Rate");
+        V.F.Money=loan.Next.Total-3;
+        foreach(var frame in Calm())yield return frame;
+        var rate=V.NextStep();
+        Must(rate is {Stage:StartStage.Bank,Title:"Für die Rate fehlen 3,00 €"},"Rate in der Auskunft · "+rate.Stage+" · "+rate.Title);
+        foreach(var frame in Line(rate,true))yield return frame;
+        Must(V.Bank.Loan==loan&&V.F.Money==loan.Next.Total-3,"Die Zeile zahlt keine Rate");
+
+        // Gespeichert und geladen. Danach lässt sich die Zeile abschalten und wieder einschalten. Experten sehen sie nicht.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));
+        foreach(var frame in Calm())yield return frame;
+        Must(V.NextStep()==rate&&Ui.StartLine==rate.Title&&Ui.StartHead=="HEUTE AM HOF","Zeile nach dem Laden · "+Ui.StartLine);
+        Hit("Schritt ausblenden");yield return 0;
+        Must(!V.HelpState.Prompt&&Note.Contains("Unterstützung"),"Zeile im Hofalltag abschalten");
+        foreach(var frame in Calm())yield return frame;
+        Must(Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt"),"Abgeschaltete Zeile im Hofalltag");
+        UpdateGuidance(()=>V.ConfigureGuide(V.HelpState with{Prompt=true,Level=HelpLevel.Experte}));
+        foreach(var frame in Calm())yield return frame;
+        Must(Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt"),"Zeile für Experten");
+        UpdateGuidance(()=>V.ConfigureGuide(V.HelpState with{Level=HelpLevel.Standard}));
+        foreach(var frame in Calm())yield return frame;
+        Must(Ui.StartLine==rate.Title&&Ui.HasAction("Nächster Schritt"),"Zeile wieder eingeschaltet · "+Ui.StartLine);
+        GD.Print($"OK HOFALLTAG 3D · {seen.Count} Zeilen mit eigenem Ziel · {string.Join(" › ",seen)} · {regions} Bedienziele ohne Überlagerung · ",
+            $"{days} Tage Alltag ohne Eingriff, Kasse danach {Euro.Show(purse)} · Leerlauf höchstens {idle} Bytes je Bild, {asked} Auskünfte in 12 Sekunden · ",
+            "die Zeile wählt Werkzeuge und öffnet Fenster, gejätet, gefüttert, gekauft und gezahlt wird nur mit dem eigenen Klick · Speichern und Laden, abschaltbar, nicht für Experten");
+    }
+
     // Spielt ohne Oberfläche weiter: führt wie ein Spieler den Befehl aus, den die Auskunft nennt, und wartet die Arbeit ab.
     void Obey(StartStep step){
         Trade Sale(){
             var lot=V.S.Lots.Where(l=>V.Uncommitted(l)>0).OrderBy(l=>l.Until).First();
             return V.Offer(V.Market.Id,lot.K,lot.Q,Math.Min(V.AvailableStock(lot.K,lot.Q),V.TransportLimit(false))) ?? throw new InvalidOperationException("Kein Angebot am Dorfmarkt");
         }
+        // Im Stall füllt der Spieler auf, was sich gerade auffüllen lässt.
+        Bloom.Result Care(){
+            var flock=V.S.Flocks.Single(f=>f.Id==step.Site);
+            var done=Bloom.Result.No("Im Stall ließ sich nichts auffüllen.");
+            if(flock.Feed<flock.Need&&V.F.Items["wheat"]>=flock.Need-flock.Feed)done=V.Poultry(flock.Id,"feed");
+            if(flock.Water<flock.Need&&V.S.Water.Can+V.S.Water.Well>=flock.Need-flock.Water)done=V.Poultry(flock.Id,"water");
+            return done;
+        }
         var result=step.Tool switch{
             "hoe"=>V.Order("hoe",V.BedSpot() ?? throw new InvalidOperationException("Keine freie Wiese am Haus")),
             "sow"=>V.Order("sow",V.By(step.Site)!.At,V.F.Seeds.Keys.First(k=>Valley.Content.Crop(k)&&V.FreeSeed(k)>0)),
-            "water" or "harvest"=>V.Order(step.Tool,V.By(step.Site)!.At),
+            "water" or "harvest" or "weed"=>V.Order(step.Tool,V.By(step.Site)!.At),
             "rest"=>V.Finish(),
+            "coop"=>Care(),
             "shop" when step.Stage==StartStage.Stock=>V.Ship(Sale()),
+            "shop" when step.Stage==StartStage.Pickup=>V.CollectGoods(),
+            "shop" when step.Item!=""=>V.Checkout(V.QuoteBasket([new(step.Item,step.Units)])),
             "shop" when step is {Stage:StartStage.SeedShop,Item:""}=>V.Game.Gift(),
             ""=>Bloom.Result.Yes(""),
             _=>throw new InvalidOperationException("Die Probe kennt den Schritt nicht · "+step.Stage)
@@ -280,11 +435,15 @@ public partial class Main
         int day=V.F.Day;
         Hit("Aufbau Chronik");yield return 0;yield return 0;
         Must(Panel=="ledger"&&!Ui.Celebrating&&V.F.Money==settled,"Karte öffnet die Hofchronik");
-        Open("");yield return 0;yield return 0;
-        Must(!Ui.Celebrating&&!Ui.HasAction("Aufbau Chronik")&&!Ui.HasAction("Nächster Schritt")&&Ui.StartLine==""&&Ui.Pointer.Kind==Hud.AimKind.None,"Nach dem Hofaufbau endet die Führung");
-        // Gespeichert und geladen: Der Hof gilt weiter als eingespielt, die Karte kehrt nicht zurück.
+        Open("");NoteTime=0;yield return 0;yield return 0;
+        // Der Zeiger endet mit dem Hofaufbau. Die Zeile bleibt und nennt, was heute am Hof ansteht.
+        var today=V.NextStep();
+        Must(!Ui.Celebrating&&!Ui.HasAction("Aufbau Chronik")&&Ui.Pointer.Kind==Hud.AimKind.None&&!Ui.StartGuided&&Ui.StartLine==today.Title&&
+            (today.Waiting||Ui.StartHead=="HEUTE AM HOF"&&Ui.HasAction("Nächster Schritt")),"Zeile nach dem Hofaufbau · "+Ui.StartHead+" · "+Ui.StartLine);
+        // Gespeichert und geladen: Der Hof gilt weiter als eingespielt, die Karte kehrt nicht zurück, die Zeile nennt denselben Schritt.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;yield return 0;
-        Must(V.Established&&!Ui.Celebrating&&!Ui.HasAction("Nächster Schritt")&&Ui.StartLine=="","Laufender Hof nach dem Laden");
+        Must(V.Established&&!Ui.Celebrating&&V.NextStep()==today&&Ui.StartLine==today.Title,"Laufender Hof nach dem Laden · "+Ui.StartLine);
+        foreach(var frame in RoutineChecks())yield return frame;
 
         // Frei gespielt: Ohne Lernweg führt die Zeile durch denselben Abschnitt. Sie wählt Werkzeuge und öffnet Fenster, mehr nicht.
         LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;

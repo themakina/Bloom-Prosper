@@ -3,6 +3,7 @@ using Bloom;
 namespace Tal;
 
 // Einstieg bis zum laufenden Hof: erst der erste Verkauf, danach drei Beete, ein Einkauf und vier verkaufte Stück.
+// Läuft der Hof, nennt dieselbe Zeile weiter, was heute ansteht.
 // Karte, Zeiger und Hinweiszeile sind reine Anzeige: Sie wählen höchstens ein Werkzeug oder öffnen ein Fenster.
 // Beete, Saat, Wasser, Ernte, Bezahlung, Abholung und Verkauf löst weiterhin nur der Spieler aus.
 public partial class Hud
@@ -21,6 +22,7 @@ public partial class Hud
     decimal firstSale;
     float saleAge;
     string startLine="",startHead="";
+    (Valley? world,int revision,int jobs,float age,StartStep? step) today;
 
     // Für Spielproben: Was im letzten Bild markiert war und wo es auf dem Bildschirm liegt.
     internal Aim Pointer=>Unmarked?default:aim;
@@ -29,15 +31,26 @@ public partial class Hud
     internal string StartHead=>Unmarked?"":startHead;
     // Das Ziel liegt außerhalb des Bildes. Dann bietet die Zeile an, es zu zeigen.
     internal bool PointerHidden=>!Unmarked&&aimHidden;
+    // Wie oft die Zeile des laufenden Hofs die Auskunft neu geholt hat.
+    internal int LineRefreshes;
     // Nachtansicht, Wegweiser und Produktblatt zeichnen keine Ziele.
     bool Unmarked=>V.Resting||Explaining||sheet!=null;
     // Der Zeiger führt durch beide Lernwege des Einstiegs: bis zum ersten Verkauf und weiter zum laufenden Hof.
     internal bool FirstSaleGuided=>V.HelpState.Course=="start"&&V.Lesson!=null;
     internal bool StartGuided=>FirstSaleGuided||V.HelpState.Course=="grow"&&V.Lesson!=null;
     internal bool Celebrating=>(firstSale>0||settled)&&App.Panel==""&&App.Tool=="look"&&App.WakeTime<=0&&flyout=="";
-    // Ohne Lernweg bleibt der nächste Schritt sichtbar, bis der Hof läuft.
+    // Ohne Lernweg bleibt der nächste Schritt sichtbar. Läuft der Hof, nennt die Zeile, was heute ansteht.
     bool Coached{
-        get{var h=V.HelpState;return h.Prompt&&h.Level!=HelpLevel.Experte&&!V.Established;}
+        get{var h=V.HelpState;return h.Prompt&&h.Level!=HelpLevel.Experte;}
+    }
+    // Auf einem großen Hof kostet die Auskunft mehr als am ersten Tag. Sie wird neu geholt, wenn sich Spielstand oder Aufträge ändern, sonst viermal je Sekunde.
+    StartStep DayLine(){
+        int jobs=V.Player.Jobs.Count+V.Helper.Jobs.Count;
+        today.age+=elapsed;
+        if(today.step==null||!ReferenceEquals(today.world,V)||today.revision!=V.Revision||today.jobs!=jobs||today.age>=.25f){
+            today=(V,V.Revision,jobs,0,V.NextStep());LineRefreshes++;
+        }
+        return today.step!;
     }
     // Bis zum ersten Verkauf gehört der Lernweg „Dein erster Verkauf“ dazu, danach „Dein Hof wächst“.
     string Chapter=>V.HasSold?"grow":"start";
@@ -48,7 +61,7 @@ public partial class Hud
                 App.Panel==""&&App.Tool=="look"&&!V.Busy&&App.WakeTime<=0&&!V.HasSold;
         }
     }
-    static string ToolName(string tool)=>tool=="rest"?"Ausruhen":Captions[Math.Max(0,Array.IndexOf(Tools,tool))];
+    static string ToolName(string tool)=>tool switch{"rest"=>"Ausruhen","coop"=>"Stall","bank"=>"Hofkasse",_=>Captions[Math.Max(0,Array.IndexOf(Tools,tool))]};
     float Wave=>StylePrefs.Still?1:.5f+.5f*Mathf.Sin(aimPulse*5.2f);
     bool SeedFor(string key)=>V.FreeSeed(key)>=Planting.For(Valley.Content.Goods[key],App.Density).Portions;
     static Aim Press(string label,string caption,bool below=false,bool inside=false)=>new(AimKind.Control,label,caption,Below:below,Inside:inside);
@@ -112,6 +125,9 @@ public partial class Hud
             case StartStage.Water:
                 if(tool!="water")return Press("Gießen","Klicke auf „Gießen“");
                 return new(AimKind.Bed,Caption:"Klicke auf das Beet",Site:step.Site);
+            case StartStage.Weed:
+                if(tool!="weed")return Press("Jäten","Klicke auf „Jäten“");
+                return new(AimKind.Bed,Caption:"Klicke auf das Beet",Site:step.Site);
             case StartStage.DryWell:case StartStage.Grow:case StartStage.Tomorrow:
                 if(panel!="day")return Press("Ausruhen","Klicke auf „Ausruhen“");
                 if(!App.Tomorrow)return Press("Morgen","Wähle „Morgen“",inside:true);
@@ -166,7 +182,7 @@ public partial class Hud
             // Die Sprechblase an der Leiste braucht den Platz der Tippzeile.
             return guided&&aim.Kind==AimKind.Control&&Captions.Contains(aim.Label);
         }
-        var step=guided?aimStep:V.NextStep();
+        var step=guided?aimStep:V.Established?DayLine():V.NextStep();
         if(step==null)return false;
         bool idle=App.Tool=="look"&&App.Panel=="";
         if(guided){
@@ -175,13 +191,18 @@ public partial class Hud
                 return true;
             }
             if(step.Waiting){WaitLine(step);return true;}
+            // Stall, Hofkasse und Futterkauf liegen nicht an der Leiste. Dorthin führt die Schaltfläche der Zeile.
+            if(aim.Kind==AimKind.None&&idle&&step.Stage is StartStage.Coop or StartStage.Bank or StartStage.Fodder){NextLine(step);return true;}
             return aim.Kind==AimKind.Control&&(idle||Captions.Contains(aim.Label));
         }
+        // Fehlt im Stall etwas oder läuft Ware ab, die die Zeile nicht nennt, bleibt der Hinweis darauf stehen, bevor es zur Nachtruhe geht.
+        if(V.Established&&step.Tool=="rest"&&MissingCare+DueToday>0)return false;
         if(step.Waiting){
             if(!idle)return false;
             WaitLine(step);return true;
         }
-        bool other=App.Tool is "hoe" or "sow" or "water" or "harvest" or "weed" or "feed"&&App.Tool!=step.Tool;
+        // Im Einstieg führt die Zeile auch von einem anderen Werkzeug zurück. Auf dem laufenden Hof steht sie nur, solange kein Werkzeug gewählt ist.
+        bool other=!V.Established&&App.Tool is "hoe" or "sow" or "water" or "harvest" or "weed" or "feed"&&App.Tool!=step.Tool;
         if(!idle&&!other)return false;
         NextLine(step);return true;
     }
@@ -197,11 +218,11 @@ public partial class Hud
         var h=V.HelpState;
         bool guided=StartGuided;
         string chapter=Chapter;
-        bool offer=!guided&&h.Course!=chapter&&h.Steps.GetValueOrDefault(chapter)<Valley.Courses[chapter].Steps.Length;
+        bool offer=!guided&&!V.Established&&h.Course!=chapter&&h.Steps.GetValueOrDefault(chapter)<Valley.Courses[chapter].Steps.Length;
         float width=guided?520:offer?369:469;
         startLine=step.Title;
         Card(416,692,753,66,Pine,15);
-        startHead=V.HasSold&&!V.Established?GoalLine():"NÄCHSTER SCHRITT";
+        startHead=V.Established?"HEUTE AM HOF":V.HasSold?GoalLine():"NÄCHSTER SCHRITT";
         T(startHead,436,711,width,13,Ochre);
         T(step.Title,436,737,width,19,Milk,false,true);
         string caption=action??(step.Stage==StartStage.Pickup?"Abholung":step.Item!=""?"Fachmarkt":ToolName(step.Tool));
@@ -220,10 +241,15 @@ public partial class Hud
     void EnterStep(StartStep step){
         if(step.Stage==StartStage.Pickup){OpenStore();return;}
         if(step.Item!=""){OpenStore(step.Item,step.Units);return;}
+        if(step.Tool=="bank"){OpenFinance();return;}
+        if(step.Tool=="coop"){
+            if(V.By(step.Site) is {} coop){App.Focus(coop);App.Open("flock");}
+            return;
+        }
         if(step.Tool=="rest")App.Open("day");
         else if(step.Tool!="")App.SwitchTool(step.Tool);
         Vector3? target=step.Tool=="hoe"?FreeMeadow() is {} spot?new Vector3(spot.X+1,0,spot.Z+1):null:
-            step.Site!=0&&step.Tool is "sow" or "water" or "harvest"&&V.By(step.Site) is {} bed?WorldView.Locate(bed):null;
+            step.Site!=0&&step.Tool is "sow" or "water" or "harvest" or "weed"&&V.By(step.Site) is {} bed?WorldView.Locate(bed):null;
         if(target is not {} at)return;
         var point=View.OnGround(at);
         if(View.Eye.IsPositionBehind(point)||!InView(View.Eye.UnprojectPosition(point)))View.Focus(at,20);
@@ -282,7 +308,7 @@ public partial class Hud
         Button(430,220,240,42,"Weg zeigen",()=>App.UpdateGuidance(()=>V.StudyCourse("start")),true,size:17,control:"Einstieg zeigen",
             advice:"Markiert jeweils die nächste Schaltfläche bis zum ersten Verkauf. Du führst jeden Schritt selbst aus und kannst jederzeit über × pausieren.");
         Button(680,220,196,42,"Frei spielen",()=>App.UpdateGuidance(()=>{V.StudyCourse("start");V.StudyCourse("");}),size:17,control:"Einstieg frei",
-            advice:"Ohne Markierungen beginnen. Über der Werkzeugleiste steht weiter der nächste Schritt, bis der erste Verkauf geschafft ist.");
+            advice:"Ohne Markierungen beginnen. Über der Werkzeugleiste steht weiter der nächste Schritt.");
         Button(886,220,254,42,"Alle Lernwege",()=>Explain("basics",1),size:17,control:"Lernwege",
             advice:"Freiwillige Lernwege zu Einkauf, Wasser, Bauen, Verkauf und mehr.");
         EndBlock();
@@ -311,7 +337,7 @@ public partial class Hud
                 advice:"Zeigt, was dein Hof als Nächstes kann und was dafür noch fehlt.");
             Button(882,220,200,42,"Lernwege",()=>{settled=false;Explain("basics",1);},size:16,control:"Aufbau Lernwege",
                 advice:"Weitere freiwillige Lernwege, zum Beispiel Einkauf mit Wagen, Wasser, Bauen oder Hühner.");
-            Button(1092,220,48,42,"×",()=>settled=false,size:21,control:"Aufbau schließen",advice:"Karte schließen.");
+            Button(1092,220,48,42,"×",()=>settled=false,size:21,control:"Aufbau schließen",advice:"Karte schließen. Über der Werkzeugleiste steht weiter, was heute am Hof ansteht.");
             EndBlock();return;
         }
         Sign("cash",462,172,56,Ochre);

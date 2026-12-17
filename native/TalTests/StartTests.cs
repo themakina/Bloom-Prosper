@@ -27,12 +27,20 @@ static class StartTests
                 Accept(v.Order("sow",v.By(step.Site)!.At,seed));break;
             case "water":Accept(v.Order("water",v.By(step.Site)!.At));break;
             case "harvest":Accept(v.Order("harvest",v.By(step.Site)!.At));break;
+            case "weed":Accept(v.Order("weed",v.By(step.Site)!.At));break;
+            case "coop":
+                // Im Stall füllt der Spieler selbst auf, was sich gerade auffüllen lässt.
+                var flock=v.S.Flocks.Single(f=>f.Id==step.Site);
+                Check(step.Stage==StartStage.Coop&&(flock.Feed<flock.Need||flock.Water<flock.Need),"Stall ohne Bedarf");
+                if(flock.Feed<flock.Need&&v.F.Items["wheat"]>=flock.Need-flock.Feed)Accept(v.Poultry(flock.Id,"feed"));
+                if(flock.Water<flock.Need&&v.S.Water.Can+v.S.Water.Well>=flock.Need-flock.Water)Accept(v.Poultry(flock.Id,"water"));
+                Check(v.Player.Jobs.Count>0,"Im Stall ließ sich nichts auffüllen");break;
             case "rest":Accept(v.Finish());v.Observe();return;
             case "shop":
                 if(step.Stage==StartStage.Pickup){Accept(v.CollectGoods());break;}
                 if(step.Item!=""){
                     // Wie im Fachmarkt: Die empfohlene Menge liegt als Entwurf auf der Liste, bezahlt wird mit dem eigenen Klick.
-                    Check(step.Stage is StartStage.Buy or StartStage.SeedShop&&step.Units>0,"Einkauf ohne Menge");
+                    Check(step.Stage is StartStage.Buy or StartStage.SeedShop or StartStage.Fodder&&step.Units>0,"Einkauf ohne Menge");
                     var basket=v.QuoteBasket([new(step.Item,step.Units)]);
                     Check(basket.Block=="","Einkauf gesperrt · "+basket.Block);
                     Accept(v.Checkout(basket));return;
@@ -359,6 +367,234 @@ static class StartTests
         Check(v.NextStep() is {Stage:StartStage.HarvestWork,Waiting:true,Title:var own}&&own.StartsWith(v.Player.Name),"Eigene Ernte läuft");
     }
 
+    // Der laufende Hof: Nach dem Hofaufbau nennt dieselbe Auskunft, was heute ansteht. Dringendes zuerst, Warten zuletzt.
+    static (int cases,int days) Routine(){
+        int cases=0;
+        var v=Farm();
+        for(int i=0;i<400&&(v.F.Day<7||v.NextStep().Stage!=StartStage.Grow);i++)Follow(v,v.NextStep());
+        var calm=v.NextStep();
+        var saved=ValleyStore.Encode(v);
+        Check(v.Established&&v.F.Day>=7&&!v.Busy&&calm is {Stage:StartStage.Grow,Tool:"rest",Title:"Für heute ist alles versorgt"}&&
+            calm.Detail.StartsWith("Nächste Ernte: "+Valley.Content.Goods[v.F.Find(calm.Site)!.Crop].Name+", reif ")&&calm.Detail.EndsWith("Über „Ausruhen“ vergeht die Nacht."),
+            "Ruhiger Tag · "+calm.Stage+" "+calm.Title+" "+calm.Detail);
+        Check(v.NextStep()==calm&&ValleyStore.Encode(v).SequenceEqual(saved)&&Reload(v).NextStep()==calm,"Auskunft zum Hofalltag verändert den Hof oder schwankt");
+        cases++;
+        // Ware im Testlager wie in den Proben der Logistik: gezählt im Korb, als Charge mit Erntetag und Frist.
+        // Jede Charge ist die Ernte eines Beets, darum ein Stück je Charge.
+        void Stocked(Valley farm,int units,bool due,int grade=1){
+            int keep=Valley.ShelfLife("radish");
+            Check(farm.F.Free(true)+farm.F.Free(false)>=units,"Testlager");
+            for(int i=0;i<units;i++){
+                if(farm.F.Free(true)>0)farm.F.Bag["radish"][grade]++;else farm.F.House["radish"][grade]++;
+                farm.S.Lots.Add(due?new(farm.F.Next++,"radish",grade,1,farm.F.Day-keep+1,farm.F.Day):new(farm.F.Next++,"radish",grade,1,farm.F.Day,farm.F.Day+keep-1));
+            }
+        }
+        void Thirst(Valley farm){foreach(var t in farm.F.Tiles)t.Soil.Moisture=10;}
+
+        // 1 · Unkraut: Jedes Beet wird einmal genannt, reife Beete nicht. Ohne die Regel Unkraut entfällt der Schritt.
+        var weedy=Reload(v);
+        weedy.F.Tiles[0].Weed=weedy.F.Tiles[2].Weed=true;
+        var weeds=weedy.NextStep();
+        Check(weeds is {Stage:StartStage.Weed,Tool:"weed",Title:"Unkraut auf 2 Beeten"}&&weeds.Site==weedy.F.Tiles[0].Id&&weeds.Detail.Contains("„Jäten“")&&
+            Reload(weedy).NextStep()==weeds,"Unkraut auf zwei Beeten · "+weeds.Stage+" "+weeds.Title);
+        Follow(weedy,weeds,false);
+        var second=weedy.NextStep();
+        Check(second is {Stage:StartStage.Weed,Title:"Unkraut auf einem Beet"}&&second.Site==weedy.F.Tiles[2].Id,"Vorgemerktes Beet wird erneut zum Jäten genannt");
+        Follow(weedy,second,false);
+        Check(weedy.NextStep() is {Stage:StartStage.Work,Waiting:true} hoeing&&hoeing.Title.StartsWith(weedy.Player.Name),"Jäten läuft");
+        Follow(weedy,weedy.NextStep());
+        Check(weedy.NextStep()==calm&&weedy.F.Tiles.All(t=>!t.Weed),"Nach dem Jäten");
+        var plain=Reload(v);
+        plain.F.Tiles[0].Weed=true;plain.F.Options.Weeds=false;
+        Check(plain.NextStep().Stage==StartStage.Grow,"Unkraut ohne die Regel Unkraut");
+        var grown=Reload(v);
+        grown.F.Tiles[1].Weed=true;grown.F.Tiles[1].Age=grown.F.Tiles[1].Definition.Days;
+        Check(grown.F.Tiles[1].Ready&&grown.NextStep() is {Stage:StartStage.Ripe} pick&&pick.Site==grown.F.Tiles[1].Id,"Reifes Beet wird geerntet, nicht gejätet");
+        cases++;
+
+        // 2 · Verkauf: Ware ohne Eile kommt nach der Pflege. Was heute verdirbt, geht vor dem Gießen zum Markt.
+        var stocked=Reload(v);
+        Stocked(stocked,3,false);Thirst(stocked);
+        var water=stocked.NextStep();
+        Check(water is {Stage:StartStage.Water,Tool:"water",Title:"3 Beete brauchen Wasser"},"Pflege vor Ware ohne Eile · "+water.Stage+" "+water.Title);
+        while(stocked.NextStep() is {Stage:StartStage.Water} thirsty)Follow(stocked,thirsty,false);
+        var busy=stocked.NextStep();
+        Check(busy is {Stage:StartStage.Work,Waiting:true}&&busy.Detail.Contains("verkaufst du die Ernte über „Handel“"),"Verkauf wartet auf die eigene Arbeit · "+busy.Detail);
+        Follow(stocked,busy);
+        var sale=stocked.NextStep();
+        Check(sale is {Stage:StartStage.Stock,Tool:"shop",Title:"Verkaufe deine Ernte"}&&sale.Detail.StartsWith("3 Stück liegen zum Verkauf bereit.")&&
+            sale.Detail.Contains("„Zum Markt bringen“")&&Reload(stocked).NextStep()==sale,"Ware ohne Eile · "+sale.Title+" "+sale.Detail);
+        Follow(stocked,sale,false);
+        Check(stocked.NextStep() is {Stage:StartStage.Selling,Waiting:true},"Eigener Verkaufsweg");
+        Follow(stocked,stocked.NextStep());
+        Check(stocked.NextStep()==calm with{Detail=stocked.NextStep().Detail}&&stocked.S.Lots.Count==0,"Nach dem Verkauf · "+stocked.NextStep().Title);
+        var urgent=Reload(v);
+        Stocked(urgent,2,true);Stocked(urgent,3,false);Thirst(urgent);
+        var spoil=urgent.NextStep();
+        Check(spoil is {Stage:StartStage.Stock,Tool:"shop",Title:"2 Stück verderben heute Nacht"}&&spoil.Detail.Contains("verdirbt über Nacht")&&
+            spoil.Detail.Contains("„Zum Markt bringen“")&&Reload(urgent).NextStep()==spoil,"Verderb vor dem Gießen · "+spoil.Stage+" "+spoil.Title);
+        var single=Reload(v);
+        Stocked(single,1,true);
+        Check(single.NextStep() is {Stage:StartStage.Stock,Title:"1 Stück verdirbt heute Nacht"},"Einzahl beim Verderb");
+        // Reife Beete gehen auch dann vor: Die Ernte kommt in einem Gang mit zum Markt.
+        urgent.F.Tiles[0].Age=urgent.F.Tiles[0].Definition.Days;
+        Check(urgent.NextStep() is {Stage:StartStage.Ripe,Title:var reaping}&&reaping==Valley.Content.Goods[urgent.F.Tiles[0].Crop].Name+" ist erntereif","Ernte vor dem Verkauf");
+        Follow(urgent,urgent.NextStep(),false);
+        Check(urgent.NextStep() is {Stage:StartStage.Work,Waiting:true} hold&&hold.Detail.Contains("verkaufst du über „Handel“"),"Eiliger Verkauf wartet auf die Ernte");
+        Follow(urgent,urgent.NextStep());
+        Check(urgent.NextStep() is {Stage:StartStage.Stock,Title:"2 Stück verderben heute Nacht"}&&urgent.S.Lots.Count>5,"Verderb nach der Ernte · "+urgent.NextStep().Title);
+        // Verschiedene Güten gehen einzeln zum Markt. Das sagt die Auskunft dazu.
+        Stocked(urgent,1,false,2);
+        Check(urgent.NextStep() is {Stage:StartStage.Stock} mixed&&mixed.Detail.EndsWith("Jede Sorte und Güte ist ein eigener Gang.")&&Reload(urgent).NextStep()==mixed,"Mehrere Güten im Lager");
+        cases++;
+
+        // 3 · Volles Lager: Die reife Ernte passt erst nach einem Verkauf ins Haus.
+        var full=Reload(v);
+        Stocked(full,full.Capacity-full.Stock,false);
+        foreach(var t in full.F.Tiles)t.Age=t.Definition.Days;
+        var crowded=full.NextStep();
+        Check(full.Stock>=full.Capacity&&crowded is {Stage:StartStage.Stock,Tool:"shop",Title:"Das Lager ist voll"}&&crowded.Detail.Contains("passt erst ins Haus")&&
+            full.Possibilities().Any(e=>e.Key=="harvest"&&!e.Ready)&&Reload(full).NextStep()==crowded,"Volles Lager vor der Ernte · "+crowded.Stage+" "+crowded.Title);
+        cases++;
+
+        // 4 · Freies Beet: Saat im Vorrat wird gesät. Fehlt sie, führt der Weg zum Geschenk, dann zum Einkauf und zur Abholung.
+        var sowing=Reload(v);
+        Accept(sowing.Order("hoe",sowing.BedSpot()!.Value));
+        Check(sowing.NextStep() is {Stage:StartStage.Work,Waiting:true},"Beetarbeit am laufenden Hof");
+        Work(sowing);
+        void NoSeed(Valley farm){foreach(string key in farm.F.Seeds.Keys.ToList())farm.F.Seeds[key]=0;}
+        var bare=sowing.F.Tiles.Single(t=>t.Crop=="");
+        NoSeed(sowing);sowing.F.Seeds["radish"]=1;
+        Check(sowing.NextStep() is {Stage:StartStage.Seed,Tool:"sow",Title:"Säe auf dem freien Beet aus"} seed&&seed.Site==bare.Id,"Freies Beet mit Saat");
+        NoSeed(sowing);sowing.F.DailySeed=false;
+        Check(sowing.NextStep() is {Stage:StartStage.SeedShop,Tool:"shop",Item:""} gift&&gift.Detail.Contains("geschenkt"),"Saatgeschenk am laufenden Hof");
+        Follow(sowing,sowing.NextStep());
+        Check(sowing.F.DailySeed&&sowing.NextStep().Stage==StartStage.Seed,"Geschenkte Saat am laufenden Hof");
+        NoSeed(sowing);
+        var buy=sowing.NextStep();
+        decimal cash=sowing.F.Money;
+        Check(buy is {Stage:StartStage.SeedShop,Tool:"shop",Units:1}&&Valley.Content.Crop(buy.Item)&&buy.Detail.Contains("„Direkt bestellen“")&&
+            sowing.QuoteBasket([new(buy.Item,buy.Units)]).Block==""&&sowing.F.Money==cash&&Reload(sowing).NextStep()==buy,"Saatkauf am laufenden Hof · "+buy.Stage+" "+buy.Item+" "+buy.Units);
+        Follow(sowing,buy);
+        var fetch=sowing.NextStep();
+        Check(sowing.F.Money<cash&&fetch is {Stage:StartStage.Pickup,Tool:"shop",Units:1}&&Reload(sowing).NextStep()==fetch,"Abholung am laufenden Hof · "+fetch.Stage);
+        // Mit eigener Arbeit in der Liste wartet der Weg zum Fachmarkt, weitere Beete lassen sich aber vormerken.
+        var waiting=Reload(sowing);
+        waiting.F.Tiles[0].Weed=true;
+        Follow(waiting,waiting.NextStep(),false);
+        Check(waiting.NextStep() is {Stage:StartStage.Work,Waiting:true} queue&&queue.Detail.Contains("holst du deinen Einkauf am Fachmarkt ab"),"Abholung wartet auf die eigene Arbeit");
+        // Übernimmt Mira die Abholung, bleibt am Hof nichts zu tun.
+        var sent=Reload(sowing);
+        Accept(sent.Hire());Accept(sent.CollectGoods(true));
+        Check(sent.NextStep() is {Stage:StartStage.Work,Waiting:true,Title:var helper}&&helper.StartsWith(sent.Helper.Name),"Abholung durch Mira am laufenden Hof · "+sent.NextStep().Title);
+        Follow(sowing,fetch,false);
+        Check(sowing.NextStep() is {Stage:StartStage.PickupWork,Waiting:true},"Eigener Weg zum Fachmarkt");
+        Follow(sowing,sowing.NextStep());
+        Check(sowing.NextStep() is {Stage:StartStage.Seed}&&sowing.FreeSeed(buy.Item)==1,"Saat nach der Abholung");
+        // Ohne Geschenk, Geld und Saat bleibt nur die Nacht. Ohne Beete beginnt es mit einem Beet.
+        var broke=Farm();
+        Accept(broke.Order("hoe",broke.BedSpot()!.Value));Work(broke);
+        broke.F.Stats["revenue"]=90;broke.F.Stats["sold"]=Valley.SeasonedSales;
+        NoSeed(broke);broke.F.DailySeed=true;broke.F.Money=0;
+        Check(broke.Established&&broke.NextStep() is {Stage:StartStage.Tomorrow,Tool:"rest"},"Laufender Hof ohne Saat und Geld");
+        var empty=Farm();
+        empty.F.Stats["revenue"]=90;empty.F.Stats["sold"]=Valley.SeasonedSales;
+        Check(empty.Established&&empty.NextStep() is {Stage:StartStage.Bed,Tool:"hoe",Title:"Lege ein Beet an"},"Laufender Hof ohne Beet");
+        cases++;
+
+        // 5 · Stall: genannt wird, was sich auffüllen lässt. Fehlt das Futter am Hof, führt der Weg in den Fachmarkt.
+        var hens=Reload(v);
+        hens.F.Money=400;
+        Cell[] spots=[new(4,1),new(-9,0),new(9,7),new(-8,7),new(12,-4)];
+        Check(spots.Any(p=>hens.Build("coop",p).Ok),"Kein Platz für den Stall");
+        int coop=hens.S.Flocks.Single().Id;
+        Accept(hens.Poultry(coop,"hen"));Work(hens);
+        hens.F.Items["wheat"]=0;
+        var care=hens.NextStep();
+        Check(care is {Stage:StartStage.Coop,Tool:"coop",Title:"Im Stall fehlen Futter und Wasser"}&&care.Site==coop&&care.Detail.Contains("Stall")&&
+            Reload(hens).NextStep()==care,"Stall ohne Futter und Wasser · "+care.Stage+" "+care.Title);
+        // Ohne Wasser, Futter und Geld lässt sich nichts auffüllen. Dann hält der Stall die Auskunft nicht auf.
+        var stuck=Reload(hens);
+        stuck.S.Water.Can=0;stuck.S.Water.Well=0;stuck.F.Money=0;
+        Check(stuck.NextStep().Stage is not (StartStage.Coop or StartStage.Fodder),"Stall ohne Ausweg · "+stuck.NextStep().Stage);
+        Follow(hens,care);
+        var fodder=hens.NextStep();
+        cash=hens.F.Money;
+        Check(hens.S.Flocks[0] is {Water:1,Feed:0}&&fodder is {Stage:StartStage.Fodder,Tool:"shop",Item:"wheat",Units:1,Title:"Im Stall fehlt Futter"}&&
+            fodder.Detail.Contains("Futterweizen")&&fodder.Detail.Contains("„Direkt bestellen“")&&hens.QuoteBasket([new(fodder.Item,fodder.Units)]).Block==""&&
+            hens.F.Money==cash&&Reload(hens).NextStep()==fodder,"Futter fehlt am Hof · "+fodder.Stage+" "+fodder.Title);
+        Follow(hens,fodder);
+        Check(hens.NextStep().Stage==StartStage.Pickup,"Futter wartet am Fachmarkt");
+        Follow(hens,hens.NextStep());
+        var feed=hens.NextStep();
+        Check(hens.F.Items["wheat"]==1&&feed is {Stage:StartStage.Coop,Title:"Im Stall fehlt Futter"}&&feed.Site==coop,"Futter am Hof · "+feed.Stage+" "+feed.Title);
+        Follow(hens,feed,false);
+        Check(hens.NextStep().Stage!=StartStage.Coop,"Vorgemerkte Fütterung wird erneut genannt");
+        Work(hens);
+        Check(hens.S.Flocks[0] is {Water:1,Feed:1}&&hens.NextStep().Stage is not (StartStage.Coop or StartStage.Fodder),"Versorgter Stall · "+hens.NextStep().Stage);
+        cases++;
+
+        // 6 · Rate: Erst kurz vor der Fälligkeit und nur, wenn das Geld fehlt. Dann steht sie vor der Nachtruhe.
+        var debt=Reload(v);
+        Accept(debt.SetMoneyRules(new(CreditRisk.Normal,true,false)));
+        Accept(debt.AcceptFinance(debt.FinancePlan(CreditAction.Borrow,25,2)));
+        var loan=debt.Bank.Loan!;
+        debt.F.Money=0;
+        Check(loan.Due==debt.F.Day+7&&debt.NextStep().Stage==StartStage.Grow,"Rate lange vor der Fälligkeit");
+        debt.F.Money=60;
+        for(int i=0;i<200&&debt.F.Day<loan.Due-2;i++)Follow(debt,debt.NextStep());
+        for(int i=0;i<60&&debt.NextStep() is {Tool:not "rest"} chore;i++)Follow(debt,chore);
+        Check(debt.F.Day==loan.Due-2&&debt.Bank.Loan==loan&&debt.NextStep().Stage is StartStage.Grow or StartStage.Tomorrow,"Zwei Tage vor der Rate mit Geld · "+debt.NextStep().Stage);
+        debt.F.Money=loan.Next.Total-3;
+        saved=ValleyStore.Encode(debt);
+        var rate=debt.NextStep();
+        Check(rate is {Stage:StartStage.Bank,Tool:"bank",Title:"Für die Rate fehlen 3,00 €"}&&rate.Detail.Contains($"an Tag {loan.Due} fällig")&&rate.Detail.Contains("Hofkasse")&&
+            ValleyStore.Encode(debt).SequenceEqual(saved)&&debt.Bank.Loan==loan,"Rate ohne Deckung · "+rate.Stage+" "+rate.Title+" "+rate.Detail);
+        debt.F.Money=loan.Next.Total;
+        Check(debt.NextStep().Tool=="rest","Gedeckte Rate wird angemahnt");
+        cases++;
+
+        // 7 · Mira verkauft: Der Markt nimmt keinen zweiten Auftrag an, am Hof geht es weiter. Die Nachtruhe wartet auf sie.
+        var mira=Reload(v);
+        Stocked(mira,2,false);
+        Accept(mira.Hire());
+        var lot=mira.S.Lots[0];
+        Accept(mira.Ship(mira.Offer(mira.Market.Id,lot.K,lot.Q,1,true) ?? throw new Exception("Erster Verkauf · kein Angebot für Mira")));
+        Check(mira.Selling&&mira.Player.Jobs.Count==0&&mira.NextStep() is {Stage:StartStage.Work,Waiting:true,Title:var away}&&away.StartsWith(mira.Helper.Name),
+            "Mira ist unterwegs · "+mira.NextStep().Stage+" "+mira.NextStep().Title);
+        Thirst(mira);
+        Check(mira.NextStep() is {Stage:StartStage.Water,Tool:"water"},"Hofarbeit während Miras Verkauf · "+mira.NextStep().Stage);
+        while(mira.NextStep() is {Stage:StartStage.Water} pour)Follow(mira,pour,false);
+        Check(mira.NextStep() is {Stage:StartStage.Work,Waiting:true} mine&&mine.Title.StartsWith(mira.Player.Name),"Eigene Arbeit während Miras Verkauf");
+        Work(mira);
+        Check(!mira.Selling&&mira.NextStep() is {Stage:StartStage.Stock,Title:"Verkaufe deine Ernte"} rest&&rest.Detail.StartsWith("1 Stück liegt zum Verkauf bereit."),"Restliche Ware nach Miras Verkauf · "+mira.NextStep().Title);
+        cases++;
+
+        // 8 · Personal: Was Angestellte im Dienst von sich aus übernehmen, nennt die Auskunft nicht noch einmal.
+        var staffed=Reload(v);
+        Follow(staffed,staffed.NextStep());
+        foreach(var t in staffed.F.Tiles){t.Age=t.Definition.Days;t.Soil.Moisture=100;t.Weed=false;}
+        int beds=staffed.F.Tiles.Count;
+        Check(staffed.NextStep() is {Stage:StartStage.Ripe,Title:var all}&&all==$"{beds} Beete sind erntereif","Reife Beete ohne Personal · "+staffed.NextStep().Title);
+        staffed.F.Money=100;
+        Accept(staffed.Engage("tomke",Contract.Aushilfe));
+        Accept(staffed.BookShift("tomke",staffed.F.Day,300,240));
+        Check(staffed.NextStep().Stage==StartStage.Ripe,"Gebuchte Schicht vor dem Dienstbeginn");
+        var tomke=staffed.Employee("tomke")!;
+        for(int i=0;i<40000&&!tomke.Body.Jobs.Any(j=>j.Tool=="harvest");i++)staffed.Advance(.05);
+        var theirs=staffed.NextStep();
+        Check(tomke.OnDuty&&tomke.Auto&&tomke.Body.Jobs.Any(j=>j.Tool=="harvest")&&staffed.F.Tiles.Count(t=>t.Ready)>=beds-1&&
+            theirs.Stage is not (StartStage.Ripe or StartStage.HarvestWork)&&staffed.Player.Jobs.Count==0,"Ernte in der Hand der Angestellten · "+theirs.Stage+" "+theirs.Title);
+        // Nach dem Stopp arbeitet sie nicht mehr von sich aus. Die offenen Beete stehen wieder in der Auskunft.
+        Accept(staffed.StopStaff("tomke"));
+        int open=staffed.F.Tiles.Count(t=>t.Ready);
+        var back=staffed.NextStep();
+        Check(!tomke.Auto&&open>=beds-1&&back is {Stage:StartStage.Ripe}&&back.Title==(open==1?Valley.Content.Goods[staffed.F.Tiles.First(t=>t.Ready).Crop].Name+" ist erntereif":$"{open} Beete sind erntereif"),
+            "Offene Beete nach dem Stopp · "+back.Stage+" "+back.Title);
+        cases++;
+        return (cases,v.F.Day);
+    }
+
     static void Course(){
         var v=Farm();
         var course=Valley.Courses["start"];
@@ -444,6 +680,7 @@ static class StartTests
         Check(watering.Any(w=>w.Contains("2 Beete brauchen Wasser")&&w.Count(t=>t=="Radieschen braucht Wasser")>=2),"Kein Hof prüft das Gießen mehrerer Beete");
         Course();
         Crew();
+        var day=Routine();
         // Alle vier Lagen des Dorfs, beide Figuren, kleine und große Startwerte.
         uint[] seeds=[1,3,6,7,12,77,263,2025,9331,182971,2357189,4294967295];
         var runs=seeds.SelectMany(seed=>new[]{Journey(seed,false),Journey(seed,true)}).ToArray();
@@ -452,5 +689,8 @@ static class StartTests
             "Lernweg ohne Eingriff, alter Erlös zählt nicht, Ablehnungen nennen den Weg, erledigte Karten entfallen, eigene Rückmeldungen gelten als gelesen");
         Console.WriteLine($"OK HOFAUFBAU · {runs.Length} Höfe erreichen nach dem ersten Verkauf drei Beete, einen abgeholten Einkauf und vier verkaufte Stück · spätestens an Tag {runs.Max(r=>r.settled)} nach höchstens {runs.Max(r=>r.clicks)} weiteren Handgriffen · "+
             $"Kasse am Ziel {Euro.Show(runs.Min(r=>r.money))} bis {Euro.Show(runs.Max(r=>r.money))} · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Kaufmenge nach Regal und Kasse, Abholung auch durch Mira, Ernte in der Hand von Angestellten, Speichern und Laden, zweiter Lernweg, zwölf Verkäufe ohne Ausbau");
+        Console.WriteLine($"OK HOFALLTAG · Auf dem laufenden Hof nennt dieselbe Auskunft, was heute ansteht · {day.cases} Lagen ab Tag {day.days} · "+
+            "Ernte, Verkauf vor dem Verderb und bei vollem Lager, Gießen, Stall mit Futterkauf, Unkraut, Aussaat, Saatgeschenk, Saatkauf und Abholung, Ware ohne Eile, Rate ohne Deckung, Nachtruhe · "+
+            "eigene Arbeit, Miras Wege und Angestellte im Dienst halten die Auskunft nicht auf · sie verändert den Spielstand nicht und gilt nach dem Laden unverändert");
     }
 }
