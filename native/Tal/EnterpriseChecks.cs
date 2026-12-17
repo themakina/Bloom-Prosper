@@ -264,6 +264,64 @@ public partial class Main
         GD.Print("OK ERNTEVERSICHERUNG KASSE · Hofsuche führt zur Police · Abschluss in der Hofkasse · ",Euro.Show(premium)," Beitrag je Nacht für 2 Beete wie angekündigt · ",
             Euro.Show(charged)," Beiträge, ",Euro.Show(refund)," erstattet für ",cases==1?"einen Schadensfall":cases+" Schadensfälle"," · Belege in der Hofkasse · gespeichert und geladen");
 
+        // Haushaltsbuch. The farm search finds it under "Etat", the households tab leads there too. Every household
+        // lists the days the core keeps, the demand of the village is the one of the core, and the planning button
+        // selects the household for a tour. Looking changes nothing, the book survives saving and loading.
+        phase="Betrieb Haushalte";
+        Open("find");yield return 0;
+        var budgetSearch=Ui.Widget<LineEdit>("global");
+        budgetSearch.GrabFocus();budgetSearch.Text="Etat";budgetSearch.EmitSignal(LineEdit.SignalName.TextChanged,budgetSearch.Text);yield return 0;
+        Must(Ui.HasAction("Treffer Haushaltsbuch")&&Ui.HasAction("Treffer Etat"),"Hofsuche findet Haushaltsbuch und Begriff unter Etat");
+        Hit("Treffer Haushaltsbuch");yield return 0;
+        byte[] looked=ValleyStore.Encode(V);
+        var goods=V.VillageDemand();
+        int listed=0,wanted=0;decimal pay=0,atFarm=0,atShop=0;
+        foreach(var b in V.Buyers){
+            Hit("Haushaltsbuch "+b.Id);yield return 0;
+            int days=V.BudgetOf(b.Id).Count(e=>e.Day>V.F.Day-HouseholdBook.Week);
+            Must(Panel=="freight"&&Ui.BudgetView is {Open:true} view&&view.Household==b.Id&&view.Days==days&&days==HouseholdBook.Week&&
+                view.Goods==Math.Min(9,goods.Count)&&goods.Count>0,"Haushaltsbuch von "+b.Name);
+            var sums=V.BudgetWeek(b.Id);
+            listed+=days;pay+=sums.Income;atFarm+=sums.Farm;atShop+=sums.Shop;
+            if(wanted==0&&V.Demand(b.Id)>0)wanted=b.Id;
+        }
+        Must(V.VillageDemand().Sum(g=>g.Units)==goods.Sum(g=>g.Units)&&goods.All(g=>g.Units==g.Shares.Sum(s=>s.Units)),"Nachfrage im Dorf wie im Kern");
+        Ui.AuditPremium();Shot("haushaltsbuch");
+        Must(ValleyStore.Encode(V).SequenceEqual(looked),"Ansehen ändert den Hof nicht");
+        Must(wanted>0,"Ein Haushalt hat Bedarf");
+        Hit("Haushaltsbuch "+wanted);yield return 0;
+        var share=V.VillageDemand().SelectMany(g=>g.Shares).Where(x=>x.Household==wanted).Sum(x=>x.Units);
+        Hit("Buch liefern "+wanted);yield return 0;
+        Must(Panel=="freight"&&!Ui.BudgetView.Open&&Ui.FreightMask==1<<(wanted-2),"Planen wählt den Haushalt für die Tour");
+        var round=V.PlanFreight(new(0,Valley.Village,V.LoadLimit,Mask:Ui.FreightMask));
+        Must(round.CanStart&&round.Lines.All(l=>l.Person==wanted)&&round.Count<=share,"Dorfrunde für den Haushalt · "+round.Reason);
+        decimal purse=V.S.People[wanted].Wallet,spentBefore=V.BudgetOf(wanted)[^1].Farm;
+        Must(Act(V.Send(round)),"Dorfrunde");Drain();ObserveHof();
+        decimal delivered=round.Lines.Sum(l=>l.Value);
+        Must(V.BudgetOf(wanted)[^1] is {} now&&now.Day==V.F.Day&&now.Farm==spentBefore+delivered&&V.S.People[wanted].Wallet==purse-delivered,"Dorfrunde im Haushaltsbuch");
+        Open("freight");yield return 0;
+        Hit("Haushalte");yield return 0;
+        Hit("Haushaltsbuch");yield return 0;
+        Must(Ui.BudgetView is {Open:true} back&&back.Household==wanted&&back.Days==HouseholdBook.Week,"Vom Reiter Haushalte zurück ins Buch");
+        Hit("Zu den Haushalten");yield return 0;
+        Must(Panel=="freight"&&!Ui.BudgetView.Open&&Ui.HasAction("Haushaltsbuch"),"Zurück zu den Haushalten");
+        Open("");yield return 0;
+        var books=V.Buyers.Select(b=>V.BudgetOf(b.Id).ToArray()).ToArray();
+        Slot=3;Must(Save(false),"Speichern mit Haushaltsbuch");
+        var booked=V;Load(3);yield return 0;ObserveHof();
+        Must(V!=booked&&!Store.Recovered&&ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(booked))&&
+            V.Buyers.Select(b=>V.BudgetOf(b.Id)).Zip(books).All(x=>x.First.SequenceEqual(x.Second)),"Haushaltsbuch nach dem Laden");
+        Open("find");yield return 0;
+        budgetSearch=Ui.Widget<LineEdit>("global");
+        budgetSearch.GrabFocus();budgetSearch.Text="Haushaltsbuch";budgetSearch.EmitSignal(LineEdit.SignalName.TextChanged,budgetSearch.Text);yield return 0;
+        Hit("Treffer Haushaltsbuch");yield return 0;
+        Must(Ui.BudgetView is {Open:true,Days:HouseholdBook.Week} again&&again.Household==wanted,"Haushaltsbuch nach dem Laden geöffnet");
+        Open("");yield return 0;
+        GD.Print("OK HAUSHALTSBUCH FENSTER · Hofsuche unter Etat und Reiter Haushalte führen hinein · ",V.Buyers.Count()," Haushalte mit ",listed,
+            " Tagen wie im Kern · ",Euro.Show(pay)," Lohn, ",Euro.Show(atFarm)," bei dir und ",Euro.Show(atShop)," im Fachmarkt in 7 Tagen · Nachfrage im Dorf für ",
+            goods.Count," Waren wie im Kern · Planen wählt ",V.S.People[wanted].Name,", die Dorfrunde bringt ",round.Count," Stück für ",Euro.Show(delivered),
+            " und steht als Ausgabe im Buch · Ansehen ändert nichts · gespeichert und geladen");
+
         // The show garden predates the books. It receives an opening balance and keeps its accounts in play.
         phase="Betrieb Altstand";
         LoadWorld(Example());Open("");yield return 0;
