@@ -125,6 +125,8 @@ Dazu kommen zwei sichtbare Merkmale je Art: bei der Erbse Blütenfarbe und Hüls
 
 **Was gehört nicht zu den Erbanlagen?** · Pflege, Abstand, Standort und Erntegüte. Eine schlecht gepflegte Mutterpflanze gibt schwächere Saat, die Saatgüte gilt aber nur für diesen einen Posten. Die Erbanlagen der Linie bleiben gleich. Die Seite **Merkmale** zeigt beides getrennt und führt zu den Beeten, auf denen die Linie gerade wächst.
 
+**Wie werde ich Saat los, die ich nicht mehr brauche?** · **In Entwicklung auf main.** Wähle in der Saatgutbank den eigenen Saatposten und klicke **Saat verwerfen**. Die Schaltfläche fragt einmal nach, erst **Ja, verwerfen** wirft die Saat weg. Portionen, die eine geplante Aussaat schon vorgemerkt hat, bleiben liegen. Die Linie bleibt mit Stammbaum und Namen im Zuchtbuch, die Zuchthistorie nennt die verworfene Menge. Der Wert der Saat erscheint in der Betriebsrechnung als Verlust. Handelssaat lässt sich so nicht verwerfen.
+
 **Woher stammt ein Saatposten?** · Die Kopfzeile nennt Mutter, Vater, Tag und Beet. **Stammbaum** zeigt drei Generationen, ein Klick öffnet den Vorfahren. **Zuchthistorie** führt die letzten 80 Einträge des Hofs zu neuen Linien, Kreuzungen, Namen und Mutationen. Die Seltenheit einer Linie reicht von **Verbreitet** bis **Rarität**. Sie steigt mit seltenem Aussehen, Höchststufen und Mutationen.
 
 **Hilft eine robuste Sorte bei Trockenheit und Dauerregen?** · **In Entwicklung auf main.** Ja. In einer [Trockenperiode](#was-tun-wenn-es-lange-nicht-regnet) zählt jedes Freilandbeet einen Stresstag, wenn es über Nacht zu trocken bleibt. Wie schwer diese Tage wiegen, hängt von der Widerstandskraft der Linie ab.
