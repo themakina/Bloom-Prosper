@@ -17,9 +17,10 @@ public partial class Hud
     int OpenOffers(){int n=0;foreach(var o in V.RuleOffers)if(o.Day==F.Day)n++;return n;}
     static string? NextMode(string? mode)=>mode switch{null=>"ask","ask"=>"auto",_=>null};
     static string ModeNote(string trigger,string? mode)=>RuleBook.ActionOf(trigger)==null?
-        "Saatvorrat, Lager, Kasse und Vertrag melden sich nur. Eine Handlung dafür gibt es noch nicht.":mode switch{
+        "Lager, Kasse und Vertrag melden sich nur. Eine Handlung dafür gibt es noch nicht.":mode switch{
         "ask"=>$"Die Regel schlägt „{Valley.ActionName(trigger)}“ vor. Du bestätigst unter Vorschläge, bis zum Abend.",
-        "auto"=>$"Die Regel gibt „{Valley.ActionName(trigger)}“ selbst in Auftrag. Bist du beschäftigt, wird es ein Vorschlag.",
+        "auto"=>trigger=="seeds"?"Die Regel setzt die Saat selbst auf die Einkaufsliste. Gekauft wird erst im Fachmarkt.":
+            $"Die Regel gibt „{Valley.ActionName(trigger)}“ selbst in Auftrag. Bist du beschäftigt, wird es ein Vorschlag.",
         _=>$"Die Regel meldet sich nur. Mit Vorschlagen oder Selbst kann sie „{Valley.ActionName(trigger)}“ übernehmen."};
 
     static int RuleStep(string trigger)=>trigger is "dry" or "well" or "store" or "cash"?5:trigger=="absent"?2:1;
@@ -38,7 +39,7 @@ public partial class Hud
     };
     static string RuleNote(string trigger)=>trigger switch{
         "dry"=>"Meldet das trockenste bepflanzte Beet, sobald seine Feuchte unter der Grenze liegt.",
-        "seeds"=>"Meldet, wenn im Vorrat weniger Samen liegen als die Grenze.",
+        "seeds"=>"Meldet, wenn im Vorrat weniger Samen liegen als die Grenze, und setzt auf Wunsch Saat auf die Einkaufsliste.",
         "well"=>"Meldet, wenn im Brunnen weniger Wasser steht als die Grenze.",
         "store"=>"Meldet, sobald das Lager mindestens so weit belegt ist.",
         "cash"=>"Meldet, wenn in der Kasse weniger Geld liegt als die Grenze.",
