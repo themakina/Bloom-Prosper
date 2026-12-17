@@ -4,6 +4,10 @@
 
 [Sommergarten](#02029--sommermorgen-im-schaugarten) · [Preisgespräche](#02028--preise-verhandeln-und-den-tag-planen) · [Pflanzengesundheit](#02027--lebendige-gärten) · [Alle Downloads](https://github.com/themakina/Bloom-Prosper/releases)
 
+## Nächste Version · In Entwicklung
+
+**In Entwicklung auf main** · Noch keine Änderungen seit 1.0.0.0. Neue Teile werden hier eingetragen. Die Versionsnummer und der neue Prüfstand folgen mit dem nächsten geprüften Windows-Paket.
+
 ## 1.0.0.0 · Vom Wetter bis zum Hofverkauf
 
 [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/tag/release-1.0.0.0) · [Spielanleitung](https://github.com/themakina/Bloom-Prosper/blob/release-1.0.0.0/WEITENTAL.md) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-1.0.0.0/docs/Weitental2/TESTING.md) · [Prüfnachweise](docs/Weitental2/Tests31)
