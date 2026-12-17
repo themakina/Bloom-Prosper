@@ -9,6 +9,7 @@
 - [Abdeckung der aktiven Bestandteile](#abdeckung-der-aktiven-bestandteile)
 - [Was die Migration im Spiel verändert](#was-die-migration-im-spiel-verändert)
 - [Neue Engine-Möglichkeiten](#neue-engine-möglichkeiten)
+- [Grafik auf Zielbild-Niveau](#grafik-auf-zielbild-niveau)
 - [Arbeitspakete](#arbeitspakete)
 - [Grenzen der Cloud-Umgebung](#grenzen-der-cloud-umgebung)
 - [Wiedereinstieg](#wiedereinstieg)
@@ -107,6 +108,24 @@ Belegt an den offiziellen Seiten zu [Godot 4.6](https://godotengine.org/releases
 
 Nicht anwendbar, weil das Spiel nur für Windows x64 mit Maus, Tastatur und Gamepad-Navigation erscheint: XR und Apple Vision Pro, Android- und iOS-Export, Web-Editor, Bildschirmleser auf Mobilgeräten, Editor-Docks und schwebende Editoransichten. Gamepad-Gyro und Mehrfachberührung am Gamepad bleiben ungenutzt, solange die Gamepad-Steuerung (Navigation.cs) nur Tasten abbildet.
 
+## Grafik auf Zielbild-Niveau
+
+Die Projektleitung wünscht sich am 17. Dezember 2026, dass die Grafik das Niveau des [Zielbilds](../vision/Bloom-Prosper-Premium-UI-Target.png) erreicht (1.672 × 941 Pixel, Sommermorgen nach Regen). Die Messlatte ist das Zielbild selbst, als Ergänzung dient das [Konzeptbild Sommermorgen](Konzept-Sommermorgen.png) aus [GRAFIK](GRAFIK.md). Verglichen wird immer dieselbe Szene: der Schaugarten an Tag 74 um 07:38, also Sommer, Jahr 2, mit einer Sonnenhöhe von 0,524. Gemessen werden die mittleren Farbwerte von Schatten, Mitten und Lichtern in der Bildmitte. Zielbild: 0,157/0,141/0,077 · 0,368/0,353/0,200 · 0,707/0,669/0,457. Stand nach dem goldenen Morgenlicht (PR 2): 0,159/0,150/0,079 · 0,378/0,362/0,208 · 0,677/0,651/0,437. Die Bildleiste und die Fenster entsprechen dem Zielbild schon weitgehend. Die Lücken liegen in der Spielwelt.
+
+Das volle Zielbild ist nur im Forward+-Profil Ultra+ erreichbar, weil Kontaktschatten, Spiegelungen im Bildraum und volumetrischer Nebel dort allein laufen. Compatibility bekommt alle Bildbestandteile (Hochbeete, Weg, Pflanzen, Laubrahmen, Decals, Lichtstrahlen aus dem Linsenpass), aber ohne diese drei Effekte. Bilder für den Vergleich entstehen in der Cloud nur unter Compatibility. Forward+ wird auf dem Zielgerät geprüft. Vergleichsbilder werden nicht ins Repository übernommen.
+
+| Paket | Lücke zum Zielbild | Umsetzung mit Godot 4.8 | Renderer | Prüfung | Status |
+|---|---|---|---|---|---|
+| G1 Hochbeete | Im Zielbild stehen die Kulturen in Holzrahmen auf Kniehöhe, im Spiel flach im Boden | Entwurf `/mnt/project-files/grafik-zielbild/hochbeete-entwurf.patch` (Conservatory.cs, lässt sich auf 61e512b anwenden). Er hängt an Kontaktpunkt, Pflanzenposition, Beetmarke, Kamera, Planer und Auswahl. ArtChecks erlaubt eine Einfassung von 0,17 bis 0,26, GardenChecks prüft die Beethöhe. Die Figur darf am Rahmen nicht springen. | beide | Clientproben Garten und Kunst, Laufweg der Figur, Bildvergleich | offen |
+| G2 Plattenweg mit Pfützen | Unregelmäßige Steinplatten mit Moosfugen und spiegelnden Pfützen | gescannte Steinplatten aus native/Tal/Surfaces, Moos und nasse Flecken als Decals (neu auch in Compatibility), Spiegelung der Pfützen über SSR | Weg und Decals beide, Spiegelung nur Forward+ | Bildvergleich, Kosten je Profil | offen |
+| G3 Dichtere Bepflanzung | Üppige Beete, Wildblumen mit Lavendel, Mohn und Margeriten am Rand | mehr Instanzen über MultiMesh, Wildblumensäume, Mipmaps mit Alpha-Abdeckung gegen lichte Ferne, bessere LOD-Erzeugung seit 4.6 | beide | Draw Calls, sichtbare Instanzen und Bildzeit je Profil vor und nach dem Paket | offen |
+| G4 Laub als Bildrahmen | Baumkronen und Äste rahmen den oberen Bildrand, rechts Äpfel | Vordergrundlaub an der Kamera, im Wind bewegt, mit Alpha-Abdeckung, abschaltbar für freie Sicht | beide | Bildvergleich; Bedienung darf nicht verdeckt werden | offen |
+| G5 Lichtstrahlen | sichtbare Strahlen durch das Laub links oben | vorhandene Strahlen im Linsenpass (LensPass.cs) verstärken; unter Forward+ volumetrischer Nebel, nach der Änderung in 4.6 neu abgestimmt; Kontaktschatten für feine Schatten unter Pflanzen | Strahlen beide, Nebel und Kontaktschatten nur Forward+ | Bildvergleich, Farbwerte | offen |
+| G6 Materialien | Glas des Gewächshauses, Moos auf dem Schieferdach, verwittertes Holz | Moos als Decals, Glas mit Spiegelung, Texture Streaming für hochauflösende Karten im Profil Ultra | Decals beide, Streaming nur Forward+ | Grafikspeicher je Profil | offen |
+| G7 Kleine Lebenszeichen | Vögel auf dem Dachfirst, Eimer und Sitzplatz mit Topfpflanzen | einfache Bewegungen ohne Skelett, vorhandene Poly-Haven-Gegenstände | beide | Clientproben | offen |
+
+Reihenfolge: G1 und G2 zuerst, weil sie das Bild am stärksten prägen. Danach G3 und G5, dann G4, G6 und G7. Jedes Paket bekommt einen eigenen Prüflauf und landet einzeln über die Merge-Reihe.
+
 ## Arbeitspakete
 
 Jedes Paket bekommt eigene Commits, einen eigenen Prüflauf nach [TESTING](../../TESTING.md#prüflauf-nach-einer-änderung-am-spiel) und landet über die Merge-Reihe. Die Spielregeln bleiben unverändert.
@@ -116,7 +135,7 @@ Jedes Paket bekommt eigene Commits, einen eigenen Prüflauf nach [TESTING](../..
 3. **M2 Projekt- und Szenenformat.** Import mit 4.8, Funktionsliste „4.8“, Szenen und Ressourcen neu speichern, `.uid`-Dateien. Prüfung: Import ohne Fehler, Clientproben. Hängt an M1.
 4. **M3 Verhaltensänderungen ausgleichen.** Glow, Nebel, Vollbild-Taste, Tiefenpuffer, Eingabegeräte. Prüfung: Bildmessung der Vergleichsszene vorher und nachher, Clientproben. Hängt an M2.
 5. **M4 Spielstände und Langzeit.** Altstände laden, Langzeit- und Lastszenarien gleich wie vorher. Hängt an M2.
-6. **M5 Vegetation und Fernsicht.** Alpha-Abdeckung in den Mipmaps, Sichtweiten, Instanzen. Hängt an M3.
+6. **M5 Grafik auf Zielbild-Niveau.** Pakete G1 bis G7 aus dem Abschnitt [Grafik auf Zielbild-Niveau](#grafik-auf-zielbild-niveau), jedes mit Bildvergleich der Vergleichsszene. Hängt an M3.
 7. **M6 Grafikprofile.** Compatibility und Forward+ getrennt, Texture Streaming und Kontaktschatten nur im Forward+-Profil, Profilprüfung je Renderer. Hängt an M3.
 8. **M7 Figuren, Tiere, Physik, Oberfläche.** IK, Decals, Trail3D, Control-Animationen, Jolt-Vergleich. Hängt an M3.
 9. **M8 Leistung.** gleiche Szenarien wie M0 mit .NET 10, Allokationen in häufigen Pfaden. Hängt an M1.

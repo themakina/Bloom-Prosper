@@ -210,7 +210,7 @@ Die Projektleitung wünscht einen Balance-Durchgang nach dem Vorbild anderer Hof
 
 ## Wann läuft das Spiel auf Godot 4.8?
 
-**In Arbeit auf einem eigenen Zweig, noch nicht in main.** Das Spiel wechselt von Godot 4.5.1 mit .NET 8 auf Godot 4.8 mit .NET 10. Spielregeln und Spielstände bleiben dabei erhalten. Danach folgen Verbesserungen an Licht, Vegetation in der Ferne und den Grafikprofilen. Zielstand, Ausgangsmessung und die Reihenfolge der Pakete stehen im [Plan zur Modernisierung](docs/Weitental2/MODERNISIERUNG.md).
+**In Arbeit auf einem eigenen Zweig, noch nicht in main.** Das Spiel wechselt von Godot 4.5.1 mit .NET 8 auf Godot 4.8 mit .NET 10. Spielregeln und Spielstände bleiben dabei erhalten. Danach geht die Grafik Schritt für Schritt auf das Niveau des [Zielbilds](docs/vision/Bloom-Prosper-Premium-UI-Target.png): Hochbeete, ein Plattenweg mit Pfützen, dichtere Bepflanzung, Laub am Bildrand und Lichtstrahlen. Zielstand, Ausgangsmessung und die Reihenfolge der Pakete stehen im [Plan zur Modernisierung](docs/Weitental2/MODERNISIERUNG.md).
 
 Den Stand je Funktion findest du im [Anforderungsregister](FEATURE_REGISTRY.md). Weitere Pläne stehen im [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md).
 
