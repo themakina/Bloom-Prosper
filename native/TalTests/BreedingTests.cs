@@ -377,6 +377,210 @@ static class BreedingTests
         Console.WriteLine($"OK ZÜCHTUNG Pflege · Saatgüte folgt dem Bestand, Anlagen bleiben, Belastung {hard}/{plain}/{soft}, Stresstage 4/2/1 bis zum Güteverlust, sortenechter Nachbau mit Speichern und Laden");
     }
 
+    static void Rot(){
+        // A wet spell charges rot nights by the rule of the dry spell: hardy lines count fewer, tender ones one more. The chain keeps the raw count.
+        var v=Valley.Create(61);v.F.Money=900;
+        var tender=Inject(v,"pea",Genes(2,2,2,0),1);
+        var firm=Inject(v,"pea",Genes(2,2,2,3),1);
+        var tough=Inject(v,"pea",Genes(2,2,2,4),1);
+        Cell c0=new(0,0),c1=new(3,0),c2=new(6,0),c3=new(9,0);
+        Cell[] all=[c0,c1,c2,c3];
+        Sow(v,c0,"pea");Sow(v,c1,"pea",tender.Id);Sow(v,c2,"pea",firm.Id);Sow(v,c3,"pea",tough.Id);
+        for(int night=0;all.Any(c=>!Bed(v,c).Ready);night++){Check(night<12,"Reife bleibt aus");Night(v);}
+        v=Reload(v);
+        int First(Cell c,bool unit){
+            var record=v.History(Bed(v,c))!;
+            for(int n=1;n<=9;n++){
+                record.Rot=n;
+                var toll=v.WetToll(Bed(v,c));
+                if(unit?toll.Missing>0:toll.Grade<0){record.Rot=0;return n;}
+            }
+            record.Rot=0;return 0;
+        }
+        string Table(bool unit)=>string.Join("/",new[]{c1,c0,c2,c3}.Select(c=>First(c,unit)));
+        var rows=new List<string>();
+        foreach(var (rule,grade,unit) in new[]{(1,"1/2/3/4","3/4/5/6"),(2,"1/2/3/4","2/3/4/5"),(3,"1/1/2/3","1/2/3/4")}){
+            Ok(v.SetWetRule(rule));
+            Check(Table(false)==grade&&Table(true)==unit,$"Fäulnisschwellen Regel {rule} · Güte {Table(false)} · Stück {Table(true)}");
+            rows.Add($"{grade} und {unit}");
+        }
+        // Two rot nights under the light rule: trade seed and the tender line lose the grade, the hardy lines keep it.
+        int Grade(Cell c)=>v.Game.Grade(Bed(v,c));
+        int[] before=all.Select(Grade).ToArray();
+        Ok(v.SetWetRule(1));
+        foreach(var c in all)v.History(Bed(v,c))!.Rot=2;
+        v=Reload(v);
+        string fall=string.Join(",",all.Select((c,i)=>before[i]-Grade(c)));
+        Check(fall=="1,1,0,0"&&all.All(c=>v.History(Bed(v,c))!.Rot==2),"Zwei Fäulnisnächte · Güteverlust "+fall);
+        Check(v.RotNote(Bed(v,c0))=="Fäulnis 2 Nächte"&&v.RotNote(Bed(v,c1))=="Fäulnis 2 Nächte, zählt bei dieser Linie wie 3"&&
+              v.RotNote(Bed(v,c2))=="Fäulnis 2 Nächte, zählt bei dieser Linie wie 1"&&v.RotNote(Bed(v,c3))=="Fäulnis 2 Nächte, zählt bei dieser Linie nicht","Hinweis am Beet");
+        var links=v.WetChain().Links.ToDictionary(l=>l.Key);
+        var calm=Valley.Create(61);Ok(calm.SetWetRule(2));
+        Check(links["grade"].Cause.Contains("Robuste eigene Linien")&&links["yield"].Cause.Contains("Widerstandskraft")&&
+              calm.WetChain().Links.All(l=>!l.Cause.Contains("eigene")),"Glieder nennen die Linien nur auf einem Hof mit eigener Zucht");
+        Check(links["rot"].Figure=="4 Beete"&&links["grade"].Figure=="2 Beete",$"Kette zählt alle Beete · {links["rot"].Figure} · {links["grade"].Figure}");
+        Console.WriteLine($"OK ZÜCHTUNG Fäulnis · empfindliche Linie, Handelssaat, robuste und sehr robuste Linie · Güteverlust und erstes Stück ab Fäulnisnacht {rows[0]} bei Leicht, {rows[1]} bei Mittel, {rows[2]} bei Stark · zwei Nächte: Güteverlust {fall} · Kette mit rohen Nächten · Speichern und Laden");
+    }
+    static void Drought(){
+        // Hardiness shifts the stress nights a dry spell charges to a stand. The count of the chain stays the same for every line.
+        var v=Valley.Create(61);v.F.Money=900;
+        var plain=Inject(v,"pea",Genes(2,2,2,2),1);
+        var firm=Inject(v,"pea",Genes(2,2,2,3),1);
+        var tough=Inject(v,"pea",Genes(2,2,2,4),1);
+        var tender=Inject(v,"pea",Genes(2,2,2,0),1);
+        var rich=Inject(v,"pea",Genes(4,2,2,4),1);
+        Cell c0=new(0,0),c1=new(3,0),c2=new(6,0),c3=new(9,0),c4=new(0,3),c5=new(3,3);
+        Cell[] all=[c0,c1,c2,c3,c4,c5];
+        Sow(v,c0,"pea");Sow(v,c1,"pea",plain.Id);Sow(v,c2,"pea",firm.Id);Sow(v,c3,"pea",tough.Id);Sow(v,c4,"pea",tender.Id);Sow(v,c5,"pea",rich.Id);
+        for(int night=0;all.Any(c=>!Bed(v,c).Ready);night++){Check(night<12,"Reife bleibt aus");Night(v);}
+        v=Reload(v);
+        int Units(Cell c)=>v.Game.HarvestUnits(Bed(v,c));
+        int Grade(Cell c)=>v.Game.Grade(Bed(v,c));
+        int[] units=all.Select(Units).ToArray(),grades=all.Select(Grade).ToArray();
+        Check(units.SequenceEqual(new[]{2,2,2,2,2,3})&&grades.All(g=>g>=1),"Ausgangsernte · "+string.Join(",",units)+" · Güte "+string.Join(",",grades));
+        Check(v.StressNote(Bed(v,c0),4)==""&&v.StressNote(Bed(v,c1),4)==""&&v.StressNote(Bed(v,c2),4)=="zählt bei dieser Linie wie 3"&&
+              v.StressNote(Bed(v,c3),2)=="zählt bei dieser Linie nicht"&&v.StressNote(Bed(v,c4),1)=="zählt bei dieser Linie wie 2"&&
+              v.DryStressNote(Bed(v,c3))=="","Hinweis zur Zählung");
+        // First stress night that costs the grade and the first that costs a unit, per line and rule.
+        int First(Cell c,bool unit){
+            var record=v.History(Bed(v,c))!;
+            for(int n=1;n<=9;n++){
+                record.Thirst=n;
+                var toll=v.DryToll(Bed(v,c));
+                if(unit?toll.Missing>0:toll.Grade<0){record.Thirst=0;return n;}
+            }
+            record.Thirst=0;return 0;
+        }
+        string Table(bool unit)=>string.Join("/",new[]{c4,c0,c2,c3}.Select(c=>First(c,unit)));
+        var rows=new List<string>();
+        foreach(var (rule,grade,unit) in new[]{(1,"2/3/4/5","4/5/6/7"),(2,"1/2/3/4","2/3/4/5"),(3,"1/1/2/3","1/2/3/4")}){
+            Ok(v.SetDryRule(rule));
+            Check(Table(false)==grade&&Table(true)==unit&&First(c1,false)==First(c0,false)&&First(c1,true)==First(c0,true),
+                $"Schwellen Regel {rule} · Güte {Table(false)} · Stück {Table(true)}");
+            rows.Add($"{grade} und {unit}");
+        }
+        Check(all.All(c=>v.StressNights(Bed(v,c),0)==0)&&v.StressNights(Bed(v,c4),1)==2&&v.StressNights(Bed(v,c3),2)==0&&v.StressNights(Bed(v,c0),2)==2,"Keine Stressnacht, keine Folge");
+        // Four stress nights under the light rule: the same count on every bed, different consequences.
+        Ok(v.SetDryRule(1));
+        foreach(var c in all)v.History(Bed(v,c))!.Thirst=4;
+        v=Reload(v);
+        string after=string.Join(",",all.Select(Units)),fall=string.Join(",",all.Select((c,i)=>grades[i]-Grade(c)));
+        Check(after=="2,2,2,2,1,3"&&fall=="1,1,1,0,1,0"&&v.DryLoss(Bed(v,c4))==1&&all.Where(c=>c!=c4).All(c=>v.DryLoss(Bed(v,c))==0),
+            $"Vier Stressnächte · Stück {after} · Güteverlust {fall}");
+        Check(v.DryStressNote(Bed(v,c0))=="Trockenstress 4 Tage"&&v.DryStressNote(Bed(v,c3))=="Trockenstress 4 Tage, zählt bei dieser Linie wie 2"&&
+              v.DryStressNote(Bed(v,c4))=="Trockenstress 4 Tage, zählt bei dieser Linie wie 5","Hinweis am Beet");
+        var links=v.DroughtChain().Links.ToDictionary(l=>l.Key);
+        var calm=Valley.Create(61);Ok(calm.SetDryRule(2));
+        Check(v.LinesDiffer&&links["grade"].Cause.Contains("Robuste eigene Linien")&&links["yield"].Cause.Contains("Widerstandskraft")&&
+              !calm.LinesDiffer&&calm.DroughtChain().Links.All(l=>!l.Cause.Contains("eigene")),"Glieder nennen die Linien nur auf einem Hof mit eigener Zucht");
+        Check(links["stress"].Figure=="6 Beete"&&links["grade"].Figure=="4 Beete"&&links["yield"].Figure=="−1 Stück"&&
+              all.All(c=>v.History(Bed(v,c))!.Thirst==4),$"Kette zählt alle Beete · {links["stress"].Figure} · {links["grade"].Figure} · {links["yield"].Figure}");
+        int lost=v.S.Dry!.Lost,soft=Grade(c4),hard=Grade(c3);
+        Work(v,v.Order("harvest",c4));
+        v=Reload(v);
+        Work(v,v.Order("harvest",c3));
+        var weak=v.S.Lots.Single(l=>l.Line==tender.Id);var strong=v.S.Lots.Single(l=>l.Line==tough.Id);
+        Check(weak.N==1&&weak.Q==soft&&strong.N==2&&strong.Q==hard&&hard==soft+1&&v.S.Dry!.Lost==lost+1,"Ernte beider Linien nach Laden");
+        // Seven nights reach the hardiest line as well, and its yield trait still adds its unit.
+        foreach(var c in new[]{c0,c5})v.History(Bed(v,c))!.Thirst=7;
+        v=Reload(v);
+        Check(Units(c0)==1&&Units(c5)==2&&v.DryLoss(Bed(v,c5))==1&&v.DryLoss(Bed(v,c0))==1,"Sieben Stressnächte");
+        Ok(v.SetDryRule(0));
+        Check(new[]{c0,c1,c2,c5}.All(c=>v.DryToll(Bed(v,c))==(0,0))&&Units(c0)==2&&Units(c5)==3,"Ohne Regel keine Folge");
+        v=Reload(v);
+        Console.WriteLine($"OK ZÜCHTUNG Trockenheit · empfindliche Linie, Handelssaat, robuste und sehr robuste Linie · Güteverlust und erstes Stück ab Stresstag {rows[0]} bei Leicht, {rows[1]} bei Mittel, {rows[2]} bei Stark · vier Stressnächte: Stück {after}, Kette zählt alle sechs Beete, Ernte nach Laden");
+    }
+
+    // The bed comparison of the farm book asks its fourth question: two seed lots under the same care.
+    static void Varieties(){
+        var v=Valley.Create(61);v.F.Money=900;
+        var rich=Inject(v,"pea",Genes(4,2,4,2),4);
+        var slow=Inject(v,"pea",Genes(2,2,0,2),4);
+        Cell c0=new(0,0),c1=new(3,0),c2=new(6,0),c3=new(9,0),c4=new(0,3),c5=new(3,3),c6=new(6,3),c7=new(9,3);
+        Sow(v,c0,"pea");Sow(v,c1,"pea",rich.Id);Sow(v,c2,"pea");Sow(v,c3,"pea",slow.Id);
+        Sow(v,c6,"pea",rich.Id);Sow(v,c7,"pea",slow.Id);Sow(v,c4,"radish");Sow(v,c5,"radish");
+        int Id(Cell c)=>Bed(v,c).Id;
+        FieldTrial Run(int number)=>v.Diary.Trials!.Runs.Single(t=>t.Number==number);
+        void Ship(){if(v.Stock>=6){var lot=v.S.Lots[0];Work(v,v.Ship(v.Offer(v.Market.Id,lot.K,lot.Q,lot.N)!));}}
+        byte[] start=ValleyStore.Encode(v);
+        Check(v.StudyBlock(Id(c0),Id(c2),TrialQuestion.Variety).StartsWith("Beide Beete tragen Handelssaat.")&&
+              v.StudyBlock(Id(c1),Id(c6),TrialQuestion.Variety).StartsWith($"Beide Beete tragen Linie {rich.Id}.")&&
+              v.StudyBlock(Id(c4),Id(c5),TrialQuestion.Variety).StartsWith("Von Radieschen gibt es nur Handelssaat.")&&
+              v.StudyBlock(Id(c0),Id(c1),TrialQuestion.Variety)==""&&v.StudyBlock(Id(c0),Id(c2))==""&&v.StudyBlock(Id(c1),Id(c6),TrialQuestion.Spacing)=="","Sperrgründe");
+        No(v.BeginTrial(Id(c0),Id(c2),TrialQuestion.Variety),"zwei verschiedene Saatposten","Gleiche Saat");
+        No(v.BeginTrial(Id(c4),Id(c5),TrialQuestion.Variety),"nur Handelssaat","Kultur ohne eigene Linien");
+        Check(start.SequenceEqual(ValleyStore.Encode(v)),"Abgelehnter Versuch ändert nichts");
+        Ok(v.BeginTrial(Id(c0),Id(c1),TrialQuestion.Variety));
+        Ok(v.BeginTrial(Id(c2),Id(c3),TrialQuestion.Irrigation));
+        Ok(v.BeginTrial(Id(c6),Id(c7),TrialQuestion.Variety));
+        Ok(v.BeginTrial(Id(c4),Id(c5),TrialQuestion.Spacing));
+        var first=Run(1);var water=Run(2);var duel=Run(3);var plain=Run(4);
+        Check(first.A.Line==0&&first.B.Line==rich.Id&&first.A.Lead==0&&first.B.Lead==1&&first.B.Age==1&&first.SameStart&&!first.SameSeed&&
+              water.B.Line==slow.Id&&water.B.Lead==0&&!water.SameStart&&duel.SameStart&&plain.SameStart&&plain.SameSeed&&plain.A.Line==0&&
+              v.TrialSeed(first,first.A)=="Handelssaat"&&v.TrialSeed(first,first.B)==$"Linie {rich.Id}"&&v.TrialSeed(plain,plain.A)=="","Saat je Versuchsbeet");
+        v=Reload(v);
+        int before=rejected;
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==1).A.Line=rich.Id,"Sortenversuch mit gleicher Saat");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==1).B.Line=x.Diary.Bank!.Next,"Unbekannte Linie am Versuchsbeet");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==1).B.Line=-1,"Negative Linie");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==1).B.Lead=2,"Vorsprung über einen Tag");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==1).A.Lead=1,"Vorsprung ohne Linie");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==2).A.Ripe=1,"Reife vor der ersten Nacht");
+        Check(first.A.Ripe==-1&&plain.B.Ripe==-1,"Reife noch offen");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==4).A.Line=rich.Id,"Linie an einer Kultur ohne Linien");
+        Ok(v.EndTrial(4));
+        int days=Valley.Content.Goods["pea"].Days,regrow=Valley.Content.Goods["pea"].Regrow;
+        Cell[] peas=[c0,c1,c2,c3,c6,c7];
+        for(int night=0;peas.Any(c=>!Bed(v,c).Ready);night++){Check(night<14,"Reife bleibt aus");Night(v);}
+        v=Reload(v);
+        first=Run(1);water=Run(2);duel=Run(3);
+        // The slow line ripened in the night that just ended. Its entry follows with the next night or with the harvest.
+        Check(first.A.Ripe==days&&first.B.Ripe==days-1&&water.A.Ripe==days&&water.B.Ripe==-1&&duel.A.Ripe==days-1&&duel.B.Ripe==-1&&first.A.Nights==days+1,
+            $"Nächte bis zur Reife · {first.A.Ripe}/{first.B.Ripe}/{water.B.Ripe} · Tage {days} · Nächte {first.A.Nights} · Duell {duel.A.Ripe}/{duel.B.Ripe}");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==1).A.Ripe=days+2,"Reife nach der letzten Nacht");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==1).A.Ripe=-2,"Reife unter dem Startwert");
+        Work(v,v.Order("harvest",c1));
+        Check(v.BreedingRecord().Trials==0&&v.BreedingLog().All(n=>n.Kind!=BreedingEvent.Trial),"Halbes Ergebnis ohne Notiz");
+        v=Reload(v);
+        decimal cash=v.F.Money;
+        Work(v,v.Order("harvest",c0));
+        first=Run(1);
+        var won=v.BreedingLog(rich.Id).Single(n=>n.Kind==BreedingEvent.Trial);
+        Check(first.Completed&&first.A.Harvest!.Units==2&&first.B.Harvest!.Units==3&&first.A.Harvest.Grade==first.B.Harvest.Grade&&v.F.Money==cash&&
+              won.Text=="Versuch gegen Handelssaat: +1 Stück, 1 Nacht früher reif"&&won.Day==v.F.Day&&v.BreedingRecord().Trials==1,"Ergebnis im Zuchtbuch · "+won.Text);
+        Ship();
+        // Another question between two different seed lots is flagged, counted nowhere and leaves the book alone.
+        Work(v,v.Order("harvest",c2));Ship();Work(v,v.Order("harvest",c3));Ship();
+        water=Run(2);
+        Check(water.Completed&&!water.SameStart&&water.B.Ripe==days+1&&v.BreedingRecord().Trials==1&&v.BreedingLog(slow.Id).All(n=>n.Kind!=BreedingEvent.Trial),"Andere Frage ohne Zuchtnotiz");
+        Rejected(v,x=>x.Diary.Trials!.Runs.Single(t=>t.Number==2).B.Ripe=-1,"Ernte ohne Reife");
+        // Two own lines against each other: each book gets its own side of the result.
+        Work(v,v.Order("harvest",c6));Ship();
+        v=Reload(v);
+        Work(v,v.Order("harvest",c7));Ship();
+        string mine=v.BreedingLog(rich.Id).Last(n=>n.Kind==BreedingEvent.Trial).Text,theirs=v.BreedingLog(slow.Id).Single(n=>n.Kind==BreedingEvent.Trial).Text;
+        Check(mine==$"Versuch gegen Linie {slow.Id}: +1 Stück, 2 Nächte früher reif"&&theirs==$"Versuch gegen Linie {rich.Id}: −1 Stück, 2 Nächte später reif"&&
+              v.BreedingRecord().Trials==2&&v.BreedingLog().Count(n=>n.Kind==BreedingEvent.Trial)==3,"Zwei Linien im Vergleich · "+mine+" · "+theirs);
+        v=Reload(v);
+        Rejected(v,x=>x.Diary.Bank!.Trials=1,"Mehr Versuchsnotizen als Versuche");
+        Rejected(v,x=>{var log=x.Diary.Bank!.Log;int i=log.FindIndex(e=>e.Kind==BreedingEvent.Trial);log[i]=log[i] with{Other=log[i].Line};},"Versuch gegen sich selbst");
+        Rejected(v,x=>{var log=x.Diary.Bank!.Log;int i=log.FindIndex(e=>e.Kind==BreedingEvent.Trial);log[i]=log[i] with{Count=3<<12|65};},"Güte außerhalb der Stufen");
+        Rejected(v,x=>{var log=x.Diary.Bank!.Log;int i=log.FindIndex(e=>e.Kind==BreedingEvent.Trial);log[i]=log[i] with{Count=1<<28|65};},"Ergebnis außerhalb des Felds");
+        // Second growth phase: seed instead of the fresh harvest ends the comparison without a result.
+        Check(!Bed(v,c0).Ready&&!Bed(v,c3).Ready&&Bed(v,c1).Age==days-regrow+1,"Nachwuchs");
+        Ok(v.BeginTrial(Id(c0),Id(c3),TrialQuestion.Variety));
+        var seed=Run(5);
+        Check(seed.A.Round==1&&seed.B.Round==1&&seed.B.Line==slow.Id&&seed.A.Age==seed.B.Age,$"Versuch in der zweiten Wachstumsphase · Runde {seed.A.Round}/{seed.B.Round} · Alter {seed.A.Age}/{seed.B.Age}");
+        for(int night=0;!v.SeedReady(Bed(v,c3));night++){Check(night<14,"Samenreife bleibt aus");Night(v);}
+        Work(v,v.Order("save_seed",c3));
+        v=Reload(v);
+        seed=Run(5);
+        Check(!seed.Running&&!seed.Completed&&seed.A.Ripe==regrow&&seed.B.Ripe==regrow+1&&v.BreedingRecord().Trials==2&&
+              v.BreedingLog().Count(n=>n.Kind==BreedingEvent.Trial)==3,"Saatgewinnung beendet den Versuch ohne Ergebnis");
+        Console.WriteLine($"OK ZÜCHTUNG Sortenversuch · Beetvergleich mit der Frage Sorte, Sperrgründe bei gleicher Saat und bei Radieschen, Linie gegen Handelssaat „{won.Text}“, "+
+            $"zwei Linien gegeneinander, andere Frage mit verschiedener Saat als abweichender Start, Saatgewinnung ohne Ergebnis, {rejected-before} beschädigte Stände abgewiesen, Speichern und Laden in jeder Phase");
+    }
+
     static void Book(){
         var v=Valley.Create(61);v.F.Money=300;
         var mixed=Inject(v,"pea",Genome.Founder(61,"pea"),1);
@@ -475,6 +679,9 @@ static class BreedingTests
         Console.WriteLine($"OK ZÜCHTUNG Kreuzung · Blühtag, Artgrenze, gleiche Linie, Handelssaat als Elter, verblühter Auftrag, verworfene Kreuzung, F1 und F2 mit Stammbaum, {family[2]} Linien, in gleicher Welt wiederholbar");
         Effects();
         Care();
+        Drought();
+        Rot();
+        Varieties();
         Book();
         Generations();
     }

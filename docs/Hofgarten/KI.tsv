@@ -354,7 +354,9 @@ BP-038.07	Linien, Stammbaum und Zuchthistorie	genetics	Bloom Genetics	Kein Model
 BP-038.08	Sortenstabilität, Sortenname und Seltenheit	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.09	Wirtschaftliche Bewertung eigener Sorten	genetics	Bloom Genetics	Geplant	–
 BP-038.10	Wertungen und Freischaltungen der Züchtung	genetics	Bloom Genetics	Geplant	–
-BP-038.11	Weitere Kulturen, Sortenversuch und Lizenzen	genetics	Bloom Genetics	Geplant	–
+BP-038.11	Weitere Kulturen und Lizenzen	genetics	Bloom Genetics	Geplant	–
+BP-038.12	Widerstandskraft bei Trockenheit und Dauerregen	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.13	Sortenversuch im Beetvergleich	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-071.01	Herstellkosten und Deckungsbeitrag je Produkt	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-071.02	Ergebnisrechnung mit Brücke zur Kasse	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-071.03	Bilanz mit Eigenkapital und Eröffnungsbilanz	finance	Bloom Finance	Kein Modellauftrag	–

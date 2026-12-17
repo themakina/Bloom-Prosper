@@ -3,7 +3,7 @@ namespace Tal;
 
 public partial class Hud
 {
-    static readonly string[] questions=["Bewässerung","Abstand","Standort"];
+    static readonly string[] questions=["Bewässerung","Abstand","Standort","Sorte"];
     int studyA,studyB,question;
     Tile[] references=[],variants=[];
     string[] referenceNames=[],variantNames=[],runNames=[];
@@ -27,6 +27,14 @@ public partial class Hud
         variants=references.Where(t=>t.Id!=references[i].Id&&t.Crop==references[i].Crop).ToArray();
         variantNames=variants.Select(TrialName).ToArray();
     }
+    // The question "Sorte" starts with two beds that carry different seed, when the farm has such a pair.
+    void SelectVarietyPair(){
+        if(references.Length==0||V.StudyBlock(references[studyA].Id,variants[studyB].Id,TrialQuestion.Variety)==""||V.VarietyPair() is not {} pair)return;
+        int a=Array.FindIndex(references,t=>t.Id==pair.A.Id);
+        if(a<0)return;
+        SelectReference(a);
+        studyB=Math.Max(0,Array.FindIndex(variants,t=>t.Id==pair.B.Id));
+    }
     void StudyWindow(){
         Modal(123,51,1354,766,"Hofbuch    /    Tag "+F.Day+"    /    Beobachtungen","Beetvergleich");
         ChoiceButton(568,94,189,45,"Neuer Versuch",()=>OpenStudies(true),activeStudy<0,size:17);
@@ -36,11 +44,12 @@ public partial class Hud
     }
     void NewStudy(){
         T("Welche Änderung möchtest du beobachten?",167,215,754,26,Ink,false,true);
-        Choice("trial.topic",966,196,451,questions,question,n=>question=n,"Die Frage legt fest, welche Werte im Ergebnis verglichen werden.");
+        Choice("trial.topic",966,196,451,questions,question,n=>{question=n;if(n==3)SelectVarietyPair();},"Die Frage legt fest, welche Werte im Ergebnis verglichen werden.");
         Hint(question switch{
             0=>"Wächst auf Beet B mit weniger Gießwasser genauso viel? Halte Pflanzabstand und Standort möglichst gleich. Für Mischwasser aktiviere vorher das Wasserbuch.",
             1=>"Lohnt dichteres Säen? Ändere beim Aussäen die Abstände und vergleiche Erntemenge, Güte und Saatverbrauch.",
-            _=>"Wie oft bremst der Standort das Wachstum? Vergleiche z. B. Freiland und Gewächshaus. Beobachte Regen, Wassermangel und Stress."
+            2=>"Wie oft bremst der Standort das Wachstum? Vergleiche z. B. Freiland und Gewächshaus. Beobachte Regen, Wassermangel und Stress.",
+            _=>"Bringt die eigene Linie mehr als die Handelssaat? Säe beide am selben Tag mit gleichem Abstand und pflege beide Beete gleich. Verglichen werden Erntemenge, Güte und die Nächte bis zur Reife."
         },168,278,1208,Ink,19,27);
         if(references.Length==0){
             Box(166,362,1255,238,Pine,16);
@@ -59,14 +68,22 @@ public partial class Hud
             var pattern=Planting.For(t);
             T($"{t.Age} Wachstumstage   ·   {pattern.PitchCm} × {pattern.RowCm} cm   ·   {pattern.Portions} × Saat",x+23,489,563,18,Ink);
             T($"Feuchte {t.Soil.Moisture} %   ·   N {t.Soil.N}   ·   P {t.Soil.P}   ·   K {t.Soil.K}",x+23,533,562,17,Ink);
+            // Since lines differ in yield and pace, every comparison names the seed of its beds.
+            if(Valley.SeedCrop(t.Crop)){
+                var seed=V.StrainOf(t);
+                T($"Saat   ·   {V.StrainName(seed)}   ·   {Valley.Standing(seed)}",x+23,570,562,16,question==3?Ink:Fade);
+            }
         }
         Panel(166,"A    /    Referenz",a,referenceNames,studyA,SelectReference);
         Panel(807,"B    /    Variante",b,variantNames,studyB,v=>studyB=v);
-        Hint("Gezählt wird ab jetzt bis zur jeweils nächsten Ernte. Der Versuch kostet nichts und löst keine Aufträge aus. Mehrere Unterschiede erschweren die Deutung.",168,641,1203,Fade,18,25);
+        string block=V.StudyBlock(a.Id,b.Id,(TrialQuestion)question);
+        string mixed=question!=3&&V.LineOf(a)!=V.LineOf(b)?"Die Beete tragen verschiedene Saat. Für diese Frage überlagern die Erbanlagen das Ergebnis. ":"";
+        if(block!="")Hint(block,168,641,1203,Rust,18,25);
+        else Hint(mixed+"Gezählt wird ab jetzt bis zur jeweils nächsten Ernte. Der Versuch kostet nichts und löst keine Aufträge aus. Mehrere Unterschiede erschweren die Deutung.",168,641,1203,mixed==""?Fade:Rust,18,25);
         Button(166,706,304,51,"Wasserbuch",()=>OpenWater(),size:17);
         Button(987,706,435,51,"Beobachtung starten",()=>{
             if(App.Act(V.BeginTrial(a.Id,b.Id,(TrialQuestion)question),true))OpenStudies();
-        },true);
+        },blocked:block==""?null:block,primary:true);
     }
     void CompareInputs(FieldTrial trial){
         string crop=Valley.Content.Goods[trial.Crop].Name;
@@ -110,12 +127,13 @@ public partial class Hud
             var harvest=r.Harvest;
             bool available=V.By(r.Id)!=null;
             Box(x,244,616,334,Pine,16);
-            T($"{heading}   /   Beet {r.Id}   ·   "+(r.Roof?"unter Glas":"Freiland"),x+22,280,562,21,Milk,false,true);
+            string seed=V.TrialSeed(trial,r);
+            T($"{heading}   /   Beet {r.Id}   ·   "+(r.Roof?"unter Glas":"Freiland")+(seed==""?"":"   ·   "+seed),x+22,280,562,21,Milk,false,true);
             T($"Start   ·   Alter {r.Age} Tage   ·   {r.StartMoisture} % feucht   ·   {pattern.PitchCm} × {pattern.RowCm} cm",x+22,320,565,17,Sub);
             T($"{pattern.Portions} × Saat    ·    N {r.N}   P {r.P}   K {r.K}    ·    "+(r.Fed?"gedüngt":"ohne Dünger"),x+22,351,561,17,Sub);
             T($"{Litres(r.Water)} gegossen   ·   davon {Litres(r.Automatic)} automatisch",x+22,388,564,18,Milk);
             T(r.Untraced>0?$"{Litres(r.Untraced)} ohne Herkunft · Salzfracht unvollständig":$"{Fixed(r.Salt,3)} g Salze aus Gießwasser",x+22,417,564,16,Ice);
-            T($"{r.Nights} Nächte   ·   {r.RainDays} Regen   ·   {r.DryDays} trocken   ·   {r.StressDays} belastet",x+22,447,565,16,Sub);
+            T($"{r.Nights} Nächte   ·   {r.RainDays} Regen   ·   {r.DryDays} trocken   ·   {r.StressDays} belastet"+(r.Ripe>0?$"   ·   reif nach {r.Ripe}":""),x+22,447,565,16,Sub);
             T(harvest!=null?$"Ernte {harvest.Units} × {Valley.Content.Quality[harvest.Grade]}"+(trial.Completed?"   ·   "+Euro.Show(value):""):
                 trial.Running?"Ernte steht aus":"Ohne Ernte beendet",x+22,488,569,21,Ochre,false,true);
             if(available)Button(x+22,516,245,41,"Zum Beet "+heading,()=>App.Inspect(r.Id,true),false,true,true,17);
@@ -129,13 +147,19 @@ public partial class Hud
             string detail=trial.Question switch{
                 TrialQuestion.Irrigation=>Fixed(b.Water-a.Water,1)+" l Gießwasser",
                 TrialQuestion.Spacing=>(Planting.For(Valley.Content.Goods[trial.Crop],b.Density).Portions-Planting.For(Valley.Content.Goods[trial.Crop],a.Density).Portions)+" Saatportionen",
+                TrialQuestion.Variety=>a.Ripe>0&&b.Ripe>0?$"{b.Ripe-a.Ripe} {(Math.Abs(b.Ripe-a.Ripe)==1?"Nacht":"Nächte")} bis zur Reife":"Reife nicht erfasst",
                 _=>(b.DryDays-a.DryDays)+" Trockentage"
             };
             message=$"B minus A    ·    {units} Stück    ·    {detail}    ·    {Euro.Show(trial.ValueB-trial.ValueA,true)} geschätzte Wertdifferenz an Tag {trial.Closed}. Beide Werte zum gleichen Dorfpreis, vor Kosten und ohne Verkauf.";
         }else message=trial.Running?"Beide Flächen wie gewünscht pflegen und ernten. Der Vergleich aktualisiert sich während der Arbeit. Du kannst jederzeit pausieren oder eine andere Tätigkeit wählen.":"Beobachtung ohne vollständiges Erntepaar beendet. Teilergebnisse bleiben zur Einsicht erhalten.";
         Hint(message,168,621,1217,Ink,18,25);
-        T(trial.SameStart?"Ein einzelner Versuch belegt noch keine Ursache. Wetter und Pflege können sich unterscheiden.":"Abweichende Ausgangsbedingungen. Prüfe Alter, Boden und Abstand vor der Auswertung.",168,680,1212,16,Fade);
-        Button(166,720,253,47,"Wasserbuch",()=>OpenWater());
+        T(trial.SameStart?"Ein einzelner Versuch belegt noch keine Ursache. Wetter und Pflege können sich unterscheiden.":
+            !trial.SameSeed&&trial.Question!=TrialQuestion.Variety?"Die Beete tragen verschiedene Saat. Ihre Erbanlagen können das Ergebnis dieser Frage überlagern.":
+            "Abweichende Ausgangsbedingungen. Prüfe Alter, Boden und Abstand vor der Auswertung.",168,680,1212,16,Fade);
+        // A variety trial leads on to the book of its line, every other question to the water it measured.
+        if(trial.Question==TrialQuestion.Variety)Button(166,720,253,47,"Zuchtbuch",()=>OpenSeedBank(trial.Crop,trial.B.Line!=0?trial.B.Line:trial.A.Line,tab:2),
+            control:"Zuchtbuch",advice:"Öffnet die Zuchthistorie der geprüften Linie. Dort steht das Ergebnis des Versuchs.");
+        else Button(166,720,253,47,"Wasserbuch",()=>OpenWater());
         Button(433,720,267,47,"Chargenlager",()=>OpenFreight(2));
         if(trial.Completed)Button(977,720,446,47,"Kosten vergleichen",()=>showInputs=true,true);
         if(trial.Running)Button(716,720,240,47,"Beide auf Karte",()=>CompareOnMap(trial),
