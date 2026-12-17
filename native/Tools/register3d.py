@@ -87,6 +87,9 @@ LOG.update(Logikkern='Logikszenarien-Linux')
 LOG.update(Logikkern='Teilschritt-Linux')
 PROBE_TYPES.update(Logikkern='Kern')
 EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')
+LOG.update(Lagekern='Betriebsuebersicht-Linux',Lagespiel='Betriebsuebersicht-Linux')
+PROBE_TYPES.update(Lagekern='Kern',Lagespiel='Spiel')
+EVIDENCE.update(Lagekern='Betriebsübersicht im Linux-Kern',Lagespiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
 
 def require(ok, message):

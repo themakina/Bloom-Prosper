@@ -48,12 +48,12 @@ Offen bleibt bei beiden Ketten die persönliche Probe unter Windows: Versteht ei
 
 ## Entwicklungsauftrag vom 17. Dezember 2026: Stand je Abschnitt
 
-Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage und G geplant. Neu angelegt und geplant, jeweils mit Abnahmekriterium: 017.04, 024.07, 025.11 bis 025.13, 066.05, 066.06, 068.02, 079.01, 091.07, 094.07, 103.13 und 106.02.
+Einordnung nach dem Register mit S spielbar, T teilweise, K technische Grundlage und G geplant. Neu angelegt und geplant, jeweils mit Abnahmekriterium: 017.04, 024.07, 025.11 bis 025.13, 066.05, 066.06, 068.02, 079.01, 091.07, 094.07, 103.13 und 106.02. Davon ist 106.02 inzwischen teilweise umgesetzt.
 
 - **Spielspaß (3):** durch den dauerhaften Mechanik-Audit BP-121 und die Inhaltsziele BP-123 abgedeckt. Eine Bewertung je Mechanik fehlt.
 - **Planungsmodus (4.1):** teilweise spielbar mit Entwurf vor Kauf und Bauvorschau (017.01 bis 017.03). Gespeicherte, abschnittsweise freigegebene Pläne sind geplant (017.04).
 - **Zonen (4.2):** teilweise spielbar (BP-033). Zonen mit Zuständigen, Zeiten und Wasserbudget sind geplant (025.13).
-- **Betriebsübersicht (4.3):** teilweise spielbar mit Heute am Hof (BP-136) und Betriebsrechnung (BP-071). Eine Übersicht mit Sprung zur Ursache ist geplant (106.02).
+- **Betriebsübersicht (4.3):** teilweise spielbar mit Heute am Hof (BP-136) und Betriebsrechnung (BP-071). Die Übersicht im Hofbuch zeigt neun Bereiche mit Stufe, Ursache und Sprung (106.02, teilweise). Laufende und blockierte Aufträge, Auslastung, Ernteerwartung nach Tagen und Wirtschaftsrisiken über die Kasse hinaus fehlen noch.
 - **Personal (5):** teilweise spielbar (025.01 bis 025.10, ohne 025.07). Prioritäten (024.07), Umplanung bei Ausfällen (025.11) und mehr als drei Angestellte (025.12) sind geplant.
 - **Automatisierung (6):** geplant (079.01).
 - **Preise (7.1):** teilweise spielbar (066.01 bis 066.04). Die Aufschlüsselung für jeden Verkaufsweg ist geplant (066.05).

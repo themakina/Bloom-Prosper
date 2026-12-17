@@ -456,12 +456,20 @@
           "results": "9032315f591a1fb1e5fed3dad486dc865dd39e046881fc8caf26483713459092"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "9a495777da37a67dc4c9e83510c740bc5f3e5d7ff9b8ba3cc6b73c7b98ba9279",
+      "results": "b7d55f6dba7ba9ce36a3089a62de2c940a719502dc2aa0c741d6f42f97e8e684",
+      "supplement": [
+        "Hitze-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "9a495777da37a67dc4c9e83510c740bc5f3e5d7ff9b8ba3cc6b73c7b98ba9279",
-  "results": "b7d55f6dba7ba9ce36a3089a62de2c940a719502dc2aa0c741d6f42f97e8e684",
+  "code": "84371197c9d529f800777f8485e1ce2b2777c0c5b60bbabba87a431c5c5dd432",
+  "results": "2edecdbdbcaa694d91f2ab46a780468f433f8d515813eaf577ea9ae546bbf4fe",
   "supplement": [
-    "Hitze-Linux.txt"
+    "Betriebsuebersicht-Linux.txt"
   ]
 }

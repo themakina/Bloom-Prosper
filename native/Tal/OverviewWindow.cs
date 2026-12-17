@@ -1,0 +1,59 @@
+using Bloom;
+using Godot;
+namespace Tal;
+
+// Betriebsübersicht im Hofbuch (BP-106.02). Das Fenster zeigt die Zeilen aus Valley.Overview() und rechnet
+// selbst nichts. Jede Zeile führt mit "Zeigen" an die Stelle, an der sich die Ursache ändern lässt.
+public partial class Hud
+{
+    // Eigene Seite im Hofbuch hinter Kette (6) und Betrieb (7).
+    internal const int OverviewTab=8;
+    static readonly string[] overviewLevels=["ruhig","beachten","wichtig","dringend"];
+    internal int ReviewTab=>reviewTab;
+    internal int StaffPage=>staffTab;
+    internal void OpenOverview()=>OpenReview(OverviewTab);
+
+    void OverviewWindow()
+    {
+        var lines=V.Overview();
+        Modal(233,65,1134,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Betriebsübersicht");
+        Button(1121,111,160,43,"Tagesbuch",()=>reviewTab=0,control:"Übersicht Tagesbuch");
+        for(int i=0;i<lines.Count;i++){
+            var line=lines[i];
+            float y=192+i*62;
+            Box(263,y+5,6,48,ChainTint(line.Level),3);
+            T(line.Title,283,y+2,206,19,Ink,false,true);
+            T(overviewLevels[line.Level],283,y+30,206,15,line.Level>=2?Rust:Fade);
+            T(line.Value,499,y+2,688,19,Ink);
+            T(line.Cause,499,y+30,688,15,Fade);
+            string target=line.Target;
+            Button(1207,y+7,130,44,"Zeigen",()=>ShowOverview(target),size:16,control:"Übersicht "+line.Title,
+                advice:OverviewAdvice(target));
+        }
+        T("Jede Zeile stammt aus dem laufenden Spielstand. Zeigen führt zur Ursache.",263,764,1074,16,Fade);
+    }
+
+    static string OverviewAdvice(string target)=>target switch{
+        "finance"=>"Öffnet die Hofkasse mit Kassenprognose.",
+        "staff"=>"Öffnet das Team im Fenster Personal.",
+        "tasks"=>"Öffnet die Aufgaben im Fenster Personal.",
+        "freight"=>"Öffnet Lieferungen und Bestellungen.",
+        "store"=>"Öffnet Handel und Vorräte.",
+        "harvest"=>"Wählt die Ernte als Werkzeug.",
+        "plants"=>"Öffnet den Gießplan.",
+        _=>"Öffnet die Wirkungskette mit Ursache und Rat."
+    };
+
+    void ShowOverview(string target){
+        switch(target){
+            case "finance":OpenFinance();break;
+            case "staff":OpenStaff();break;
+            case "tasks":OpenStaff(1);break;
+            case "freight":OpenFreight();break;
+            case "store":App.Open("shop");break;
+            case "harvest":App.SwitchTool("harvest");break;
+            case "plants":App.SwitchTool("water");break;
+            default:OpenChain("",target.StartsWith("chain:",StringComparison.Ordinal)?target[6..]:"");break;
+        }
+    }
+}
