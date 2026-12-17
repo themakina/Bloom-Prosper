@@ -229,7 +229,7 @@ native/Tal/SoundWindow.cs	Client	BP-104	3	–
 native/Tal/SpecimenPage.cs	Client	BP-106	1	–
 native/Tal/SquareBatch.cs	Client	BP-120	5	–
 native/Tal/StaffChecks.cs	Clienttest	BP-025 BP-024 BP-136	3	–
-native/Tal/StaffWindow.cs	Client	BP-025 BP-024 BP-057 BP-137	23	–
+native/Tal/StaffWindow.cs	Client	BP-025 BP-024 BP-057 BP-137	25	–
 native/Tal/StandBids.cs	Client	BP-065 BP-067	2	–
 native/Tal/StartChecks.cs	Clienttest	BP-136 BP-137	16	–
 native/Tal/StartGuide.cs	Client	BP-136 BP-137	38	–
