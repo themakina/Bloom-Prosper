@@ -497,5 +497,6 @@ landpreis31|TalCore/Valley.cs|TalTests/ExpansionTests.cs|Balancekern|OK Ein Hof 
 landpreisspiel31|TalCore/Valley.cs|Tal/FarmPlaythrough.cs|Balancespiel|OK LANDPREIS ·|NewFarmChecks
 obstbaum31|TalCore/Orchard.cs|TalTests/ContentTests.cs|Obstkern|OK Obstbäume ·|Run
 obstfrost31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Obstkern|OK SPÄTFROST BLÜTEN ·|Blossoms
+ressourcen31|TalCore/ResourceRegister.cs|TalTests/ContentTests.cs|Ressourcenkern|OK RESSOURCENREGISTER ·|Register
 tageslaenge31|TalCore/Activity.cs|TalTests/ClockTests.cs|Tageskern|OK TAGESLÄNGE ·|DayLength
 tagesspiel31|Tal/Main.cs|Tal/InteractionChecks.cs|Tagesspiel|OK Ausruhen ·|InteractionChecks
