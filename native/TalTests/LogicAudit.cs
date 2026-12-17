@@ -423,9 +423,56 @@ static class LogicAudit
     // not against the bounded histories of the game: accepted contract terms stay as agreed, every delivery date is
     // settled once, a farm rule never reports or spends more on one day than allowed, also after its history was
     // shortened, and every insurance payout rests on a recorded damage.
+    // BP-115.03: Ort und Eigentümer jeder Ware nach jedem Schritt, ohne den teuren Speichervorgang, der nur bei
+    // jedem 25. Schritt läuft. Jede Charge trägt eine eigene Kennung, ihre Summe je Ware und Güte ist genau der
+    // Bestand in Tasche und Haus, und keine Charge ist für Fahrt, Laufzettel oder Ladung öfter verplant, als sie Stück hat.
+    static void Goods(Trial run)
+    {
+        var v = run.V;
+        var ids = new HashSet<int>();
+        var sums = new Dictionary<(string, int), int>();
+        foreach (var lot in v.S.Lots)
+        {
+            if (!ids.Add(lot.Id) || lot.N <= 0) run.Note("P0 Ware ohne eindeutige Charge", $"{lot.K} Charge {lot.Id}");
+            sums[(lot.K, lot.Q)] = sums.GetValueOrDefault((lot.K, lot.Q)) + lot.N;
+            int free = v.Uncommitted(lot);
+            if (free < 0) run.Note("P0 Ware doppelt verplant", $"{lot.K} Charge {lot.Id}: {lot.N} Stück, {lot.N - free} verplant");
+        }
+        foreach (var k in v.F.Bag.Keys)
+            for (int q = 0; q < 3; q++)
+                if (v.F.Stock(k, q) != sums.GetValueOrDefault((k, q)))
+                    run.Note("P0 Bestand ohne Charge", $"{k} Güte {q}: {v.F.Stock(k, q)} im Bestand, {sums.GetValueOrDefault((k, q))} in Chargen");
+    }
+
+    // Gegenprobe zu Goods: ein stimmiger Bestand bleibt still, eine Ware ohne Charge, eine doppelte Kennung
+    // und eine doppelt verplante Charge lösen je ihren Befund aus.
+    static List<string> GoodsCases()
+    {
+        var notes = new List<string>();
+        List<string> Probe(Action<Valley> change)
+        {
+            var run = new Trial(4711, 0) { Day = 1 };
+            var v = run.V;
+            v.F.House["carrot"][1] += 3;
+            v.S.Lots.Add(new Lot(v.F.Next++, "carrot", 1, 3, v.F.Day, v.F.Day + 5));
+            change(v);
+            Goods(run);
+            return run.Findings;
+        }
+        if (Probe(_ => { }).Count != 0) notes.Add("P0 Warenprüfung meldet einen stimmigen Bestand");
+        if (!Probe(v => v.F.House["carrot"][1]++).Any(f => f.StartsWith("P0 Bestand ohne Charge")))
+            notes.Add("P0 Warenprüfung übersieht Bestand ohne Charge");
+        if (!Probe(v => { v.S.Lots.Add(v.S.Lots[^1] with { N = 1 }); v.F.House["carrot"][1]++; }).Any(f => f.StartsWith("P0 Ware ohne eindeutige Charge")))
+            notes.Add("P0 Warenprüfung übersieht eine doppelte Charge");
+        if (!Probe(v => v.Player.Dispatch = Enumerable.Repeat(v.S.Lots[^1].Id, 4).ToList()).Any(f => f.StartsWith("P0 Ware doppelt verplant")))
+            notes.Add("P0 Warenprüfung übersieht eine doppelt verplante Charge");
+        return notes;
+    }
+
     static void Integrity(Trial run)
     {
         var v = run.V;
+        Goods(run);
         if (v.S.Deal is { } d)
         {
             var terms = (d.Buyer, d.K, d.Units, d.Grade, d.Price, d.Penalty, d.Bonus);
@@ -1138,6 +1185,7 @@ static class LogicAudit
         var pace = Pace(41, 600, 300);
         findings.AddRange(pace);
         findings.AddRange(Cases());
+        findings.AddRange(GoodsCases());
         findings.AddRange(SaltOnce());
         findings.AddRange(InsuredOnce());
         var (minds, mindSummary) = Minds(8);
@@ -1147,7 +1195,7 @@ static class LogicAudit
         findings.AddRange(minds); findings.AddRange(shortfall); findings.AddRange(farm); findings.AddRange(legacy);
         var serious = findings.Where(f => !f.StartsWith("P3")).ToList();
         if (serious.Count > 0) throw new InvalidOperationException("Logikprüfung · " + string.Join(" | ", serious));
-        Console.WriteLine($"OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {paper} Verträge, Regelvorschläge und Policen · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {Asked} Auskünfte zum nächsten Schritt ohne Nebenwirkung, {Daily} davon auf dem laufenden Hof · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");
+        Console.WriteLine($"OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {paper} Verträge, Regelvorschläge und Policen · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {Asked} Auskünfte zum nächsten Schritt ohne Nebenwirkung, {Daily} davon auf dem laufenden Hof · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · jede Ware nach jedem Schritt in genau einer Charge und nie doppelt verplant · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");
     }
 
     public static void Frames(uint seed, double horizon)
@@ -1172,6 +1220,7 @@ static class LogicAudit
         }
         for (uint g = 0; g < Math.Min(games, 4); g++) findings.AddRange(Pace(first + 31 * g + 5));
         findings.AddRange(Cases());
+        findings.AddRange(GoodsCases());
         findings.AddRange(SaltOnce());
         findings.AddRange(InsuredOnce());
         foreach (var (notes, summary) in new[] { Minds(8), Shortfall(), BigFarm(7), Legacy(100) })
