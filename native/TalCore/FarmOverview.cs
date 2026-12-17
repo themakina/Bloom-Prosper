@@ -86,9 +86,12 @@ public sealed partial class Valley
                 (deal!=null?$", Vertragslieferung an Tag {deal.Next}":""),
             dealShort?(dealRipe>=dealMissing?1:2):gap!=null?1:0,freight,dealShort?"deal":"freight"));
 
-        int stock=Stock,room=Capacity;
+        // Lager mit Belegung und Verderb. Was heute Nacht verdirbt, zählt die Kassenprognose aus Haltbarkeit und laufender
+        // Kühlung (ForecastDay.Expiring), dieselbe Rechnung wie der Tagesabschluss. Verderb geht der Belegung vor.
+        int stock=Stock,room=Capacity,spoil=forecast.Days[0].Expiring;
         int share=room>0?stock*100/room:100;
-        lines.Add(new("store","Lager",$"{stock} von {room} Plätzen belegt",share>=90?2:share>=75?1:0,
+        lines.Add(new("store","Lager",$"{stock} von {room} Plätzen belegt",Math.Max(share>=90?2:share>=75?1:0,spoil>0?1:0),
+            spoil>0?$"{spoil} Stück verderben heute Nacht. Verkaufen, verarbeiten oder kühlen rettet sie.":
             share>=90?"Das Lager ist fast voll. Verkaufen oder verarbeiten schafft Platz.":share>=75?"Das Lager füllt sich.":"Im Lager ist Platz.","store"));
 
         // Erwartete Stück aus derselben Rechnung wie die Seite Ursachen. Reife Beete führen zur Ernte, sonst führt

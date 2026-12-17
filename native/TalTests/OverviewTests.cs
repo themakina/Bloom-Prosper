@@ -15,7 +15,10 @@ static class OverviewTests
         Check(by["cash"].Value==Euro.Show(v.F.Money)&&(by["cash"].Level==3)==(v.Forecast().Short!=null),"Kasse "+when);
         var (need,supply)=v.WaterBalance;
         Check((by["water"].Level>0)==(need>supply),"Wasser "+when);
-        Check(by["store"].Value==$"{v.Stock} von {v.Capacity} Plätzen belegt","Lager "+when);
+        // Lager: Belegung und, aus der Kassenprognose, was heute Nacht verdirbt. Verderb macht die Zeile mindestens beachtenswert.
+        int spoil=v.Forecast().Days[0].Expiring,share=v.Capacity>0?v.Stock*100/v.Capacity:100;
+        Check(by["store"].Value==$"{v.Stock} von {v.Capacity} Plätzen belegt"&&by["store"].Level==Math.Max(share>=90?2:share>=75?1:0,spoil>0?1:0)&&
+            (spoil>0)==by["store"].Cause.StartsWith($"{spoil} Stück verderben heute Nacht.",StringComparison.Ordinal),$"Lager {when}: {by["store"].Level} · {by["store"].Cause}");
         // Aufträge getrennt nach in Arbeit, wartend und blockiert, aus derselben Liste wie im Fenster Personal.
         var open=v.OpenStaffTasks();
         int running=open.Count(t=>t.Holder!=""),blocked=open.Count(t=>t.Holder==""&&!t.Wanted),waiting=open.Count(t=>t.Holder==""&&t.Wanted);
@@ -133,6 +136,36 @@ static class OverviewTests
         return $"Vertragslieferung ohne Ware wichtig, mit reifem Beet ({ripe} Stück) zu beachten, mit genug Ware ruhig";
     }
 
+    // Drei Radieschen ohne Kühlung bis zu ihrem letzten Tag: Erst dann kündigt die Zeile Lager den Verderb an, genau
+    // so viel, wie der Tagesabschluss bucht, und ist danach wieder ruhig. Die Übersicht ändert dabei nichts und zeigt nach
+    // dem Laden dieselben Zeilen.
+    static int Spoilage(){
+        const string k="radish";
+        var v=Valley.Create(263);
+        Check(v.Overview().Single(l=>l.Key=="store").Level==0,"Lager am Start ruhig");
+        // Ein Los fasst höchstens die Ernte eines Beets, wie beim Speichern geprüft.
+        int most=Planting.For(Valley.Content.Goods[k],1).Yield+Valley.YieldRoom(k),until=v.F.Day+Valley.ShelfLife(k)-1;
+        for(int n=3;n>0;n-=most){
+            v.F.Bag[k][1]+=Math.Min(most,n);
+            v.S.Lots.Add(new(v.F.Next++,k,1,Math.Min(most,n),v.F.Day,until));
+        }
+        for(int i=0;v.F.Day<until;i++){
+            Check(i<30&&!v.Overview().Single(l=>l.Key=="store").Cause.Contains("verderben",StringComparison.Ordinal),$"Vor dem letzten Tag still, Tag {v.F.Day}");
+            var night=v.Finish();Check(night.Ok,night.Message);
+        }
+        var store=v.Overview().Single(l=>l.Key=="store");
+        Check(v.Forecast().Days[0].Expiring==3&&store.Level==1&&store.Target=="store"&&
+            store.Cause=="3 Stück verderben heute Nacht. Verkaufen, verarbeiten oder kühlen rettet sie.",$"Verderb angekündigt: {store.Level} · {store.Cause}");
+        Same(v,"mit verderbender Ware");
+        int before=v.S.Spoiled;
+        var close=v.Finish();Check(close.Ok,close.Message);
+        var after=v.Overview().Single(l=>l.Key=="store");
+        Check(v.S.Spoiled-before==3&&!after.Cause.Contains("verderben",StringComparison.Ordinal)&&after.Level==0,
+            $"Verderb gebucht wie angekündigt: {v.S.Spoiled-before} · {after.Cause}");
+        Same(v,"nach dem Verderb");
+        return v.S.Spoiled-before;
+    }
+
     static void Work(Valley v,Result r){
         Check(r.Ok,r.Message);
         for(int i=0;v.Busy;i++){Check(i<4000,"Auftrag endet nicht");v.Advance(.4);}
@@ -241,6 +274,7 @@ static class OverviewTests
         var team=Team();looks+=team.looks;
         var ripe=Ripening();looks+=ripe.looks;
         string deal=SupplyContract();
-        Console.WriteLine($"OK BETRIEBSÜBERSICHT · {lines.Count} Zeilen von Kasse bis Wetter · {looks} Blicke über {v.F.Day} Tage · Werte aus Kassenprognose, Wasserbilanz, Lager, Aufträgen, Lieferungen und Wirkungsketten · Aufträge in Arbeit, wartend und blockiert mit Beet und Grund · Auslastung des Personals · Nächte bis zur ersten Reife, {ripe.nights} heruntergezählt und eine trockene Nacht ohne Wachstum · {deal} · ohne Änderung am Spielstand · nach dem Laden gleich");
+        int spoiled=Spoilage();
+        Console.WriteLine($"OK BETRIEBSÜBERSICHT · {lines.Count} Zeilen von Kasse bis Wetter · {looks} Blicke über {v.F.Day} Tage · Werte aus Kassenprognose, Wasserbilanz, Lager, Aufträgen, Lieferungen und Wirkungsketten · Aufträge in Arbeit, wartend und blockiert mit Beet und Grund · Auslastung des Personals · Nächte bis zur ersten Reife, {ripe.nights} heruntergezählt und eine trockene Nacht ohne Wachstum · {deal} · Verderb von {spoiled} Stück am letzten Tag angekündigt und genau so gebucht · ohne Änderung am Spielstand · nach dem Laden gleich");
     }
 }
