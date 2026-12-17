@@ -43,7 +43,9 @@ public sealed partial class Valley
         var laden=S.Trees.Where(t=>t.Fruit>0&&TreeLeft(t,"pick")).ToList();
         var fits=laden.Where(t=>t.Fruit<=Capacity-Stock).ToList();
         if(fits.Count>0){
-            int left=fits.Min(t=>t.RipeDay)+6-F.Day;
+            // Äpfel fallen in der siebten Nacht nach der Reife, spätestens in der ersten Winternacht.
+            int frost=F.Season==3?0:F.Season==2?F.Options.Length-F.Date+1:99;
+            int left=Math.Min(fits.Min(t=>t.RipeDay)+6-F.Day,frost);
             return new(StartStage.Ripe,"harvest",fits.Count==1?$"Der Apfelbaum trägt {fits[0].Fruit} reife Äpfel":$"{fits.Count} Apfelbäume tragen reife Äpfel",
                 (fits.Count==1?"Wähle „Ernten“ und klicke den Baum an. ":"Wähle „Ernten“ und klicke die Bäume nacheinander an. ")+
                 (left<=0?"Heute Nacht fallen die Äpfel vom Baum.":left==1?"Morgen Nacht fallen die Äpfel vom Baum.":$"In {left} Tagen fallen die Äpfel vom Baum."),fits[0].Id);

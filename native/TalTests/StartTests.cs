@@ -720,6 +720,17 @@ static class StartTests
             (lastDay.Site!=hanging.Id||lastDay.Detail.EndsWith("Heute Nacht fallen die Äpfel vom Baum.")),"Letzter Tag am Baum · "+late.NextStep().Title+" "+late.NextStep().Detail);
         Accept(late.Finish());
         Check(hanging.Fruit==0&&late.S.Fallen==crop,"Äpfel fallen nicht in der genannten Nacht");
+        // Der Winter kommt der Frist zuvor: Am letzten Herbsttag fallen die Äpfel morgen Nacht.
+        var fall=Reload(orchard);
+        var leafless=fall.S.Trees.Single();
+        fall.F.Calendar=3*fall.F.Options.Length-1;
+        var lastFall=fall.NextStep();
+        Check(fall.F.Season==2&&lastFall.Site==leafless.Id&&lastFall.Detail.EndsWith("Morgen Nacht fallen die Äpfel vom Baum."),"Letzter Herbsttag · "+lastFall.Title+" "+lastFall.Detail);
+        Accept(fall.Finish());
+        Check(fall.F.Season==3&&leafless.Fruit==crop&&fall.NextStep() is {Stage:StartStage.Ripe} firstFrost&&
+            (firstFrost.Site!=leafless.Id||firstFrost.Detail.EndsWith("Heute Nacht fallen die Äpfel vom Baum.")),"Erster Wintertag · "+leafless.Fruit+" Äpfel · "+fall.NextStep().Title+" "+fall.NextStep().Detail);
+        Accept(fall.Finish());
+        Check(leafless.Fruit==0,"Äpfel hängen nach der ersten Winternacht");
         // Fehlt im Lager der Platz für die ganze Baumernte, geht der Verkauf vor und nennt den Grund.
         var packed=Reload(orchard);
         Stocked(packed,packed.Capacity-packed.Stock-crop+1,false);
