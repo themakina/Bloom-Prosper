@@ -5,7 +5,7 @@
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen](#was-tun-bei-starkregen-nach-heißen-tagen) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -318,11 +318,13 @@ So kommst du gut durch die Hitze:
 - **Feuchte Lagen wählen.** Senken und die Nähe zum Teich trocknen langsamer aus. Mehr dazu unter [Wo trocknet der Boden zuerst?](#wo-trocknet-der-boden-zuerst)
 - **Gewächshaus im Blick behalten.** Unter Glas ist es mehrere Grad wärmer als draußen. Das Feld **Hitzelast der Kulturen** nennt die Beete unter Glas eigens.
 
-## Was tun bei Starkregen nach heißen Tagen?
+## Was tun bei Starkregen und Hagel?
 
 **In Entwicklung auf main.** Regnet es direkt nach einem heißen Tag ab 27 °C am Hof, entlädt sich die Wärme in einem **Gewitterguss**. Weil die Wettervorhersage für morgen feststeht, kündigt das Spiel den Guss schon am Vortag an: Die Kette zeigt dann **Gewitter angesagt**. Am Tag des Gusses nennt das Tagesbuch die Hitze davor und die Beete, die im Wasser stehen.
 
-Öffne **Hofbuch → Wirkungskette** und wähle oben **Starkregen**. Sechs Felder zeigen, was der Guss bewirkt:
+Hat die Hitze davor 28 °C erreicht, fällt mit dem Guss **Hagel**. Auch ihn kündigt die Kette am Vortag an: Sie zeigt dann **Hagel angesagt**. Hagel trifft jedes bepflanzte Freilandbeet, unter Glas schützt das Dach. Das Tagesbuch nennt die getroffenen Beete.
+
+Öffne **Hofbuch → Wirkungskette** und wähle oben **Starkregen**. Acht Felder zeigen, was Guss und Hagel bewirken:
 
 1. **Gewitterguss** · Ob heute ein Guss fällt oder für morgen einer angesagt ist und wie heiß es davor war.
 2. **Gesättigter Boden** · Wie viele Freilandbeete gesättigt sind und was in der Regentonne steht.
@@ -330,14 +332,19 @@ So kommst du gut durch die Hitze:
 4. **Wasser in den Beeten** · Beete, in denen jetzt das Wasser steht. Das hängt von Boden, Verdichtung, Kultur und Drainage des Beets ab.
 5. **Drainage als Schutz** · Gefährdete Beete ohne Drainage. Unten im Fenster kannst du die Drainage prüfen und legen.
 6. **Fäulnisnächte** · Beete, deren Kultur eine Nacht im Wasser stand.
+7. **Hagelschlag** · Ob heute Hagel fällt oder für morgen angesagt ist und wie viele bepflanzte Freilandbeete ohne Dach stehen.
+8. **Hagelschaden an der Ernte** · Beete mit Hagelschaden und wie viele Stück er kostet.
 
 Die Kette rechnet keinen eigenen Schaden. Nässe, Staunässe und Fäulnis kommen aus der Kette Dauerregen, und ein Guss zählt dort einmal wie jeder Regentag. Nach heißen Tagen ist der Boden meist trocken, dann reicht ein einzelner Guss nicht für Staunässe. Gefährlich wird er, wenn schon nasse Tage herrschen.
 
-So kommst du gut durch den Guss:
+Hagel hinterlässt dagegen einen eigenen Schaden. Ein getroffenes Beet trägt ihn bis zur Ernte dieser Runde. Verderbliche Kulturen wie Salat, Erdbeere oder Tomate verlieren schon bei der Regel **Dauerregen** auf Leicht eine Güteklasse, ab Mittel auch Stück. Haltbarere Kulturen verlieren ab Mittel eine Güteklasse und bei Stark ein Stück. Hat dieselbe Ernte schon durch Trockenheit, Fäulnis oder Frost verloren, zählt nur der stärkere Verlust. Die Ernteversicherung erstattet Hagel nicht.
+
+So kommst du gut durch Guss und Hagel:
 
 - **Am Vortag handeln.** Steht **Gewitter angesagt** in der Kette, gieße nur noch, was bis morgen reichen muss. Steigt die Nässe mit dem Guss auf nasse Tage, ernte reife Freilandbeete vorher.
 - **Drainage für schwere Böden.** Beete auf Ton, verdichtete Beete und verderbliche Kulturen stauen das Wasser zuerst. Mehr dazu unter [Was tun, wenn es tagelang regnet?](#was-tun-wenn-es-tagelang-regnet)
 - **Nasse Beete nicht betreten.** Tritte verdichten den nassen Boden.
+- **Vor dem Hagel ernten.** Steht **Hagel angesagt**, ernte reife Freilandbeete noch am selben Tag. Was unter Glas wächst, trifft der Hagel nicht.
 
 ## Obstwiese und Einkochküche
 
