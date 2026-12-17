@@ -145,10 +145,13 @@ public partial class Hud
             blocked:(F.Money>=price&&wheat<100_000_000)?null:wheat>=100_000_000?"Der Vorrat ist voll.":$"Es fehlen {Bloom.Euro.Show(price-F.Money)}. Prüfe die Hofkasse.",primary:lead=="Futter kaufen",dark:true,size:17,control:"Futter kaufen");
         Button(1009,377,124,39,$"+5   ·   {Euro.Show(price*5)}",()=>BuyFeed(5),
             blocked:(F.Money>=price*5&&wheat<=99_999_995)?null:wheat>99_999_995?"Für fünf Portionen fehlt Platz.":$"Es fehlen {Bloom.Euro.Show(price*5-F.Money)}. Prüfe die Hofkasse.",dark:true,size:17,control:"Vorrat kaufen");
+        // While someone of the staff carries the one watering can, it stays with them.
+        string? canHeld=V.StaffBlock("fill",V.Well.Id);
         Button(1150,377,257,39,"Kanne füllen",()=>{
             if(App.Act(V.Order("fill",V.Well.At)))App.Open("");
         },
-            blocked:(free&&water.Can<water.LitresPerCan&&water.Well>0)?null:!free?"Warte bis zum Arbeitsende.":water.Well<=0?"Der Brunnen füllt sich über Nacht.":"Die Kanne ist voll.",dark:true,size:17);
+            blocked:(free&&water.Can<water.LitresPerCan&&water.Well>0&&canHeld==null)?null:!free?"Warte bis zum Arbeitsende.":canHeld!=null?canHeld:
+                water.Well<=0?"Der Brunnen füllt sich über Nacht.":"Die Kanne ist voll.",dark:true,size:17);
         DrawLine(new(876,435),new(1407,435),Slate,2);
         Icon("hand",900,475,42);
         T("Zuwendung",937,463,251,19,Milk);
@@ -173,7 +176,7 @@ public partial class Hud
             "Um zu brüten, brauchen die Elterntiere ein gemeinsames Ei im Nest.";
         Hint(nest,877,629,528,Milk,18,24);
         Button(876,692,257,49,Doing("hen_collect","Eier sammeln","sammelt Eier"),()=>Work("collect"),
-            blocked:(free&&eggs>0&&space&&eggsHeld==null)?null:!free?"Warte bis zum Arbeitsende.":eggs>0&&eggsHeld!=null?eggsHeld:eggs==0?"Im Nest liegt noch kein Ei.":"Schaffe Platz im Lager.",primary:lead=="Eier sammeln",dark:true);
+            blocked:(free&&eggs>0&&space&&eggsHeld==null)?null:!free?"Warte bis zum Arbeitsende.":eggs>0&&eggsHeld!=null?eggsHeld:eggs==0?"Im Nest liegt noch kein Ei.":"Schaffe Platz im Lager.",primary:lead=="Eier sammeln",dark:true,control:"Eier sammeln");
         Button(1150,692,257,49,f.Brood>0?"Brut läuft":"Ei ausbrüten",()=>Work("breed"),
             blocked:(free&&f.CanBreed)?null:!free?"Warte bis zum Arbeitsende.":nest,dark:true,control:"Ei ausbrüten");
 

@@ -227,6 +227,67 @@ public partial class Main
         GD.Print("OK PERSONAL ENTWICKLUNG · Frieda Albrecht in Vollzeit · Kurs Handel und Transport für 18,00 € mit einem Kurstag ohne Lohn, danach Schubkarre erlaubt · ",
             Euro.Show(frieda.Rate)," je Stunde nach der Lohnerhöhung, Prämie 5,00 € einmal am Tag · Schicht über ",Euro.Show(due)," bei ",Euro.Show(till),
             " Kasse beginnt nicht, Karte führt ins Fenster · Urlaub am Tag ",free," genehmigt und nach dem Laden erhalten · ",controls," Bedienflächen ohne Überlagerung");
+
+        // Stable work (BP-025.06) on a new farm: two hens and a rooster, supplied by the owner on the first day.
+        // Selma Aydin comes as a temp. She fills the trough with the one watering can, feeds and collects,
+        // the owner grooms beside her, and the newest fertile egg stays in the nest for a brood.
+        Open("");LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;
+        Must(Act(V.Build("coop",new(-9,0))),"Stall gebaut");
+        int coop=V.S.Flocks.Single().Id;
+        foreach(var bird in new[]{"hen","hen","rooster"}){Must(Act(V.Poultry(coop,bird)),"Tier "+bird);Drain();}
+        Must(Act(V.Game.Buy("wheat",20)),"Futter gekauft");
+        foreach(var care in new[]{"feed","water"}){Must(Act(V.Poultry(coop,care)),"Erster Tag "+care);Drain();}
+        var dawn=V.Finish();Must(dawn.Ok,dawn.Message);ObserveHof();yield return 0;
+        var flock=V.S.Flocks.Single();
+        Must(flock is {Feed:0,Water:0,Cared:false,CanBreed:true}&&flock.Eggs.Count==2&&V.F.Items["wheat"]==18,"Stall am zweiten Morgen");
+        Ui.OpenStaff();yield return 0;
+        Hit("Bewerbung selma");yield return 0;Hit("Einstellen Aushilfe auf Abruf");yield return 0;
+        var selma=V.Employee("selma")!;
+        string[] stable=Valley.StaffTools.Where(tool=>tool.StartsWith("hen_",StringComparison.Ordinal)).ToArray();
+        Must(selma is {Kind:Contract.Aushilfe,Auto:true}&&Ui.StaffView is {Tab:0,Person:"selma"}&&stable.Length==4&&
+            stable.All(tool=>Ui.HasAction("Aufgabe "+tool)&&(Ui.ModeOf("Aufgabe "+tool)&FaceMode.Selected)!=0),"Stallarbeit ab der Einstellung");
+        for(int i=0;i<10&&Ui.HasAction("Dauer früher");i++){Hit("Dauer früher");yield return 0;}
+        for(int i=0;i<4;i++){Hit("Dauer später");yield return 0;}
+        controls=Ui.AuditPremium();
+        Hit("Schicht heute buchen");yield return 0;
+        Must(selma.Booked is {Start:480,Minutes:240},"Schicht 08:00–12:00 gebucht");
+        decimal purse=V.F.Money,pay=Valley.ShiftWage(selma.Rate,240);
+        Open("");yield return 0;
+        Until(()=>selma.Body.Jobs.Count>0,"Erste Stallarbeit");
+        Must(selma.Body.Jobs.Single().Tool=="hen_water"&&V.CanUse=="bei Selma"&&V.F.Money==purse-pay&&V.Payroll.Count==1,"Selma füllt die Tränke mit der Gießkanne");
+        World.Camera(V,0,true);yield return 0;
+        Must(World.CrewShown("selma"),"Figur am Stall");
+        // The coop window names who is at work. The owner cannot take the same step twice.
+        Open("info");Selected=coop;yield return 0;Hit("Stall öffnen");yield return 0;
+        Must(Panel=="flock"&&Ui.Locked("Tränke füllen")&&Ui.TipFor("Tränke füllen").StartsWith("Selma Aydin ist für diese Stallarbeit bereits eingeteilt (Tränke füllen).")&&
+            Ui.Locked("Kanne füllen")&&Ui.TipFor("Kanne füllen").StartsWith("Die Gießkanne ist für Selma Aydin reserviert (Tränke füllen · Hühnerstall).")&&
+            Ui.HasAction("Pflegen")&&Ui.HasAction("Eier sammeln"),"Stallfenster nennt die Zuständige");
+        controls+=Ui.AuditPremium();Shot("personal-stall");
+        // In the task table the owner takes the grooming. Selma leaves it to him.
+        Ui.OpenStaff(1);yield return 0;
+        Must(Ui.StaffCell("selma","hen_water",coop)=="eingeteilt"&&Ui.HasAction($"Selbst hen_care {coop}"),"Stallarbeit in der Aufgabenliste");
+        controls+=Ui.AuditPremium();
+        Hit($"Selbst hen_care {coop}");yield return 0;
+        Must(V.Player.Jobs.Count==1&&V.OpenStaffTasks().Single(t=>t.Tool=="hen_care").Holder=="Du"&&Ui.StaffCell("selma","hen_care",coop)=="vergeben","Pflege beim Hofbesitzer");
+        Open("");yield return 0;
+        Drain();
+        Must(flock.Cared&&selma.Body.Jobs.All(j=>j.Tool!="hen_care"),"Eigene Pflege neben dem Personal");
+        // Save inside her next step at the stable. After loading, every step is booked once.
+        Until(()=>selma.Body.Work>0&&selma.Body.Jobs.FirstOrDefault()?.Tool is "hen_feed" or "hen_collect","Nächster Schritt am Stall");
+        string step=selma.Body.Jobs[0].Tool;
+        Slot=3;Must(Save(false),"Speichern am Stall");
+        var penned=V;Load(3);yield return 0;
+        selma=V.Employee("selma")!;flock=V.S.Flocks.Single();
+        Must(V!=penned&&!Store.Recovered&&selma is {OnDuty:true,Body.Jobs.Count:1}&&ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(penned)),"Stallrunde nach dem Laden");
+        Until(()=>selma.Body.Jobs.Count==0&&selma.Load==null&&!V.OpenStaffTasks().Any(t=>t.Tool.StartsWith("hen_",StringComparison.Ordinal)),"Stallrunde beendet");
+        Must(flock is {Water:2,Feed:2,Cared:true,CanBreed:true}&&flock.Eggs.Count==1&&flock.Eggs[0].Fertile&&V.F.Items["wheat"]==16&&V.F.Stats["eggs"]==1&&
+            V.StaffTotals.Tasks==3&&V.Payroll.Count==1&&V.F.Money==purse-pay&&V.CanUse=="frei","Tränke, Futter und Eier je einmal, ein Lohn");
+        Open("info");Selected=coop;yield return 0;Hit("Stall öffnen");yield return 0;
+        Must(Ui.HasAction("Ei ausbrüten")&&Ui.TipFor("Tränke füllen")=="Die Tränke ist ausreichend gefüllt."&&Ui.TipFor("Füttern")=="Der Futtervorrat reicht aus.","Brutei im Nest, Stall versorgt");
+        controls+=Ui.AuditPremium();
+        GD.Print("OK PERSONAL STALL · Selma Aydin als Aushilfe mit allen vier Stallaufgaben eingestellt, Schicht 08:00–12:00, Lohn ",Euro.Show(pay)," einmal · ",
+            "Tränke mit der Gießkanne, Stallfenster sperrt Tränke und Kanne mit ihrem Namen · Pflege aus der Aufgabenliste selbst übernommen · ",
+            "mitten in „",Valley.Label(step),"“ gespeichert und geladen · Futter 2 Portionen, Tränke 2 l, 1 Ei je einmal, Brutei bleibt im Nest · ",controls," Bedienflächen ohne Überlagerung");
         // The camera probe follows without a frame of its own. Leave no window behind.
         Open("");yield return 0;
         Store=primary;Slot=slot;

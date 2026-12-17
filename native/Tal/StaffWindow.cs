@@ -15,7 +15,8 @@ public partial class Hud
     static readonly string[] weekdayNames=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"];
     // Tabellenzeilen im Wechsel: zwei ruhige Töne des Tannengrüns.
     static readonly Color StaffRow=Botanical.Deep,StaffRowAlt=Botanical.Deep.Lerp(Botanical.Hover,.38f);
-    (Valley? farm,int revision,int day,int minute,int page,int crew) taskStamp;
+    // The owner's own orders count too: "Selbst" queues one without a new revision.
+    (Valley? farm,int revision,int day,int minute,int page,int crew,int mine) taskStamp;
     readonly List<(StaffTask Task,StaffQuote[] Quotes)> taskRows=[];
 
     void ResetStaff(){dismissing=false;rosterFor="";taskStamp=default;taskRows.Clear();}
@@ -303,7 +304,7 @@ public partial class Hud
     void StaffTasks(List<Worker> crew,IReadOnlyList<StaffTask> open){
         const int rows=9;
         taskPage=Math.Clamp(taskPage,0,Math.Max(0,(open.Count-1)/rows));
-        var stamp=(V,V.Revision,F.Day,(int)F.Minutes,taskPage,crew.Count);
+        var stamp=(V,V.Revision,F.Day,(int)F.Minutes,taskPage,crew.Count,V.Player.Jobs.Count);
         if(stamp!=taskStamp){
             taskStamp=stamp;taskRows.Clear();
             foreach(var task in open.Skip(taskPage*rows).Take(rows))
