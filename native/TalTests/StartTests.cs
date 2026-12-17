@@ -627,6 +627,41 @@ static class StartTests
         Check(!tomke.Auto&&open>=beds-1&&back is {Stage:StartStage.Ripe}&&back.Title==(open==1?Valley.Content.Goods[staffed.F.Tiles.First(t=>t.Ready).Crop].Name+" ist erntereif":$"{open} Beete sind erntereif"),
             "Offene Beete nach dem Stopp · "+back.Stage+" "+back.Title);
         cases++;
+
+        // 9 · Regenstation: Was die Automatik heute um Mitternacht versorgt, braucht die Kanne nicht.
+        var auto=Reload(v);
+        auto.F.Money=400;
+        // Die Station steht so nah an den Beeten, dass alle in ihrem Radius liegen.
+        var plots=auto.F.Tiles.Select(t=>auto.By(t.Id)!.At).ToList();
+        var near=from dx in Enumerable.Range(-6,13) from dz in Enumerable.Range(-6,13)
+            let cell=new Cell(plots[0].X+dx,plots[0].Z+dz) orderby plots.Max(p=>Math.Abs(p.X-cell.X)+Math.Abs(p.Z-cell.Z)) select cell;
+        Check(near.Any(p=>auto.Build("pump",p).Ok)&&auto.Pump!=null,"Kein Platz für die Regenstation");
+        Thirst(auto);
+        int crops=auto.F.Tiles.Count(t=>t.Crop!=""&&!t.Ready);
+        var byHand=auto.NextStep();
+        Check(crops>=2&&auto.S.Water is {Reserve:0,Auto:true}&&byHand.Stage==StartStage.Water&&byHand.Title==$"{crops} Beete brauchen Wasser","Leere Tonne · "+byHand.Stage+" "+byHand.Title);
+        auto.S.Water.Reserve=auto.S.Water.TankCapacity;
+        var plan=auto.Estimate(auto.CurrentStation()!);
+        var tank=auto.NextStep();
+        Check(plan is {Ok:true}&&plan.Covered>=crops&&plan.Litres>0&&tank.Stage!=StartStage.Water&&Reload(auto).NextStep()==tank,
+            $"Volle Tonne · {tank.Stage} {tank.Title} · {plan.Covered} Beete in Reichweite, {plan.Litres} l");
+        // Die Nacht gibt der Auskunft recht: Jedes Beet wächst, obwohl niemand gegossen hat.
+        var night=Reload(auto);
+        var ages=night.F.Tiles.ToDictionary(t=>t.Id,t=>t.Age);
+        for(int move=0;move<24&&night.NextStep() is {Tool:not "rest"} more;move++){Check(more.Stage!=StartStage.Water,"Gießen trotz Automatik");Follow(night,more);}
+        Accept(night.Finish());
+        Check(night.S.Water.Pumped>0&&night.F.Tiles.Where(t=>ages.ContainsKey(t.Id)&&t.Crop!="").All(t=>t.Age>ages[t.Id]||t.Ready),"Nacht mit Automatik · gepumpt "+night.S.Water.Pumped);
+        // Reicht die Tonne nur für ein Beet, nennt die Auskunft die übrigen.
+        var scarce=Reload(auto);
+        var driest=scarce.F.Tiles.Where(t=>t.Crop!=""&&!t.Ready).OrderBy(t=>t.Soil.ExactMoisture).ThenBy(t=>t.Id).First();
+        scarce.S.Water.Reserve=(Irrigation.Deficit(driest)+9)/10;
+        var others=scarce.NextStep();
+        Check(others.Stage==StartStage.Water&&others.Site!=driest.Id&&others.Title==(crops==2?Valley.Content.Goods[scarce.F.Tiles.First(t=>t.Id==others.Site).Crop].Name+" braucht Wasser":$"{crops-1} Beete brauchen Wasser"),
+            "Knappe Tonne · "+others.Stage+" "+others.Title);
+        // Ohne Automatik gießt wieder der Spieler.
+        Accept(auto.ProgramStation(auto.CurrentStation()! with{Auto=false}));
+        Check(auto.NextStep()==byHand,"Automatik aus · "+auto.NextStep().Stage+" "+auto.NextStep().Title);
+        cases++;
         return (cases,v.F.Day);
     }
 
@@ -726,6 +761,6 @@ static class StartTests
             $"Kasse am Ziel {Euro.Show(runs.Min(r=>r.money))} bis {Euro.Show(runs.Max(r=>r.money))} · mehrere Beete nacheinander vormerken, Einkauf nur durch eigenen Befehl, Kaufmenge nach Regal und Kasse, Abholung auch durch Mira, Ernte in der Hand von Angestellten, Speichern und Laden, zweiter Lernweg, zwölf Verkäufe ohne Ausbau");
         Console.WriteLine($"OK HOFALLTAG · Auf dem laufenden Hof nennt dieselbe Auskunft, was heute ansteht · {day.cases} Lagen ab Tag {day.days} · "+
             "Ernte, Verkauf vor dem Verderb und bei vollem Lager, Gießen, Stall mit Futterkauf und Eiern im Nest, Unkraut, Aussaat, Saatgeschenk, Saatkauf und Abholung, Ware ohne Eile, Rate ohne Deckung, Nachtruhe · "+
-            "eigene Arbeit, Miras Wege und Angestellte im Dienst halten die Auskunft nicht auf · sie verändert den Spielstand nicht und gilt nach dem Laden unverändert");
+            "eigene Arbeit, Miras Wege, Angestellte im Dienst und die Regenstation halten die Auskunft nicht auf · sie verändert den Spielstand nicht und gilt nach dem Laden unverändert");
     }
 }

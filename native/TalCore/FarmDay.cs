@@ -11,6 +11,15 @@ public sealed partial class Valley
     bool Delegated(Tile t,string tool)=>S.Staff!=null&&By(t.Id) is {} site&&TaskOpen(tool,site)&&Wanted(tool,site)&&Crew.Any(w=>Takes(w,tool));
     // Unkraut zählt nur, solange es der Kultur schadet. Ein reifes Beet wird geerntet, nicht gejätet.
     bool Weedy(Tile t)=>F.Options.Weeds&&t.Weed&&!t.Ready&&!Planned(t,"weed")&&!Planned(t,"harvest")&&AssignedWorker(t.Id)==null&&!Delegated(t,"weed");
+    // Was die Regenstation heute um Mitternacht versorgt, braucht die Kanne nicht. Die Vorschau verteilt wie der Tagesabschluss.
+    HashSet<int> Sprinkled(){
+        var served=new HashSet<int>();
+        if(Pump is {Owner:0} pump){
+            var w=S.Water;var program=w.Settings();
+            w.Supply(Irrigated(pump,program.Radius),w.Auto,w.Limit,program,false,null,null,bed=>served.Add(bed.Id));
+        }
+        return served;
+    }
     bool Tending(Flock f)=>Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Id==f.Id&&j.Tool.StartsWith("hen_"));
 
     StartStep DayStep(){
@@ -41,7 +50,8 @@ public sealed partial class Valley
         }
         // Durst: Die Kanne gibt es einmal. Hält sie jemand vom Personal oder ist der Brunnen leer, geht es mit anderer Arbeit weiter.
         StartStep? later=null;
-        var thirsty=F.Tiles.Where(t=>Waterable(t)&&!Delegated(t,"water")).ToList();
+        var sprinkled=Sprinkled();
+        var thirsty=F.Tiles.Where(t=>Waterable(t)&&!sprinkled.Contains(t.Id)&&!Delegated(t,"water")).ToList();
         if(thirsty.Count>0){
             decimal promised=Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool=="water").Sum(WaterRequired);
             if(CanHolder is {} watering)later=new(StartStage.WaterWork,"",$"{watering.Name} nutzt die Gießkanne","Nach diesem Auftrag ist die Kanne wieder frei.");
