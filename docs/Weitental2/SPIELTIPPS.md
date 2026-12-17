@@ -298,7 +298,7 @@ Gegen Blütenfrost hilft kein Vlies. Ein zweiter Apfelbaum in der Nähe bestäub
 
 ## Was tun bei Hitze im Sommer?
 
-**In Entwicklung auf main.** An klaren Sommertagen wird es am Hof bis etwa 30 °C warm. Ein Tag ohne Regen und Schnee gilt ab 27 °C am Hof als **heißer Tag**. Ab drei heißen Tagen in Folge herrscht eine **Hitzewelle**, ab fünf Tagen oder 30 °C eine **starke Hitzewelle**. Ein Tag mit Niederschlag oder unter der Grenze beendet die Folge. Das Tagesbuch nennt den Beginn einer Hitzewelle. Am Morgen, an dem eine Hitzewelle beginnt oder stark wird, meldet die **Hofpost** sie mit der Zahl der Freilandbeete, die unter ihrem Wasserbedarf liegen. Steht keine andere Wetterlage an, nennt auch der **Talbote** die Hitzewelle zuerst. Ein Klick auf die Meldung führt zur Kette, die gerade vorn steht: bei einer Trockenperiode zur Trockenheit mit Wasserlieferung, sonst zur Kette Hitze.
+**In Entwicklung auf main.** An klaren Sommertagen wird es am Hof bis etwa 30 °C warm. Ein Tag ohne Regen und Schnee gilt ab 27 °C am Hof als **heißer Tag**. Ab drei heißen Tagen in Folge herrscht eine **Hitzewelle**, ab fünf Tagen oder 30 °C eine **starke Hitzewelle**. Ein Tag mit Niederschlag oder unter der Grenze beendet die Folge. Das Tagesbuch nennt den Beginn einer Hitzewelle. Am Morgen, an dem eine Hitzewelle beginnt oder stark wird, meldet die **Hofpost** sie mit der Zahl der Freilandbeete, die unter ihrem Wasserbedarf liegen. Steht keine andere Wetterlage an, nennt auch der **Talbote** die Hitzewelle zuerst. Ein Klick auf die Meldung öffnet die Kette Hitze, auch während einer Trockenperiode.
 
 Öffne **Hofbuch → Wirkungskette** und wähle oben **Hitze**. Sieben Felder zeigen, was die Hitze heute bewirkt. Jedes nennt den heutigen Wert, die Ursache und einen Rat und führt an die passende Stelle im Spiel.
 
@@ -343,7 +343,7 @@ Hagel hinterlässt dagegen einen eigenen Schaden. Ein getroffenes Beet trägt ih
 
 So kommst du gut durch Guss und Hagel:
 
-- **Am Vortag handeln.** Steht **Gewitter angesagt** in der Hofpost oder der Kette, gieße nur noch, was bis morgen reichen muss. Ohne andere Wetterlage führt ein Klick auf die Meldung direkt zur Kette Starkregen. Steigt die Nässe mit dem Guss auf nasse Tage, ernte reife Freilandbeete vorher.
+- **Am Vortag handeln.** Steht **Gewitter angesagt** in der Hofpost oder der Kette, gieße nur noch, was bis morgen reichen muss. Ein Klick auf die Meldung führt direkt zur Kette Starkregen mit dem Hagelnetz, auch wenn Trockenheit oder Nässe im Talboten vorn stehen. Steigt die Nässe mit dem Guss auf nasse Tage, ernte reife Freilandbeete vorher.
 - **Drainage für schwere Böden und Senken.** Beete auf Ton, verdichtete Beete, Beete in einer Senke und verderbliche Kulturen stauen das Wasser zuerst. Eine ausgehobene Mulde sammelt das Wasser der Umgebung: Ein Beet darin staut es eine Stufe früher als auf ebenem Boden, mit Drainage eine Stufe später. Mehr dazu unter [Was tun, wenn es tagelang regnet?](#was-tun-wenn-es-tagelang-regnet)
 - **Nasse Beete nicht betreten.** Tritte verdichten den nassen Boden.
 - **Vor dem Hagel ernten.** Steht **Hagel angesagt**, ernte reife Freilandbeete noch am selben Tag. Was unter Glas wächst, trifft der Hagel nicht.

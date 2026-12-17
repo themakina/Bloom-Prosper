@@ -65,6 +65,7 @@
 - Gegen Hagel gibt es jetzt das **Hagelnetz** (**Hofbuch → Wirkungskette → Starkregen → Hagelschlag**). Es kostet einmal 6 € je Freilandbeet und bleibt, solange das Beet besteht. Vor der Buchung zeigt das Fenster je Beet, was ein Hagel ohne Netz kostet, dazu Preis und Restkasse. Ein Beet unter Netz trägt keinen Hagelschaden; Hofpost, Kette und Tagesbuch zählen nur noch die Beete ohne Dach oder Netz.
 - Die **Hofpost** meldet jetzt auch die **Hitzewelle**: am Morgen, an dem sie beginnt oder stark wird, mit der Zahl der Freilandbeete unter ihrem Wasserbedarf. Steht keine andere Wetterlage an, nennt auch der **Talbote** die Hitzewelle zuerst, und die Meldung führt zur Kette Hitze.
 - **Kühlung bei Hitze**: An heißen Tagen braucht jede Kühlzelle je Grad über 25 °C 5 % mehr Strom. Kühlraum, Kühlvergleich und die Abrechnung um Mitternacht rechnen gleich, der Kühlraum nennt den Zuschlag, und die Kette Hitze zeigt den Kühlstrom als siebtes Glied mit Weg in den Kühlraum.
+- **Warnungen führen zur passenden Kette**: Die Hofpost-Meldungen zu Hitzewelle, Gewitterguss und Hagel öffnen ihre eigene Kette, auch wenn eine Trockenperiode, Nässe oder Spätfrost im Talboten vorn steht. Eine Hagelwarnung führt so immer zum Hagelnetz.
 
 ## 1.0.0.0 · Vom Wetter bis zum Hofverkauf
 
