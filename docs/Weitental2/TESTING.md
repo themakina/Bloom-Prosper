@@ -14,6 +14,10 @@ Der [Spielcode der Freigabe](https://github.com/themakina/Bloom-Prosper/commit/0
 
 Die folgenden Abschnitte beschreiben die einzelnen Läufe mit ihrem jeweiligen Spielcode.
 
+## Balance-Messung für das erste Jahr
+
+`dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --balance 12 56` spielt in zwölf Welten einen einfachen Hof über 56 Tage und gibt je Startvariante eine Zeile `BALANCE …` mit Medianwerten aus (erster Verkauf, Kasse nach Woche 1, Tag 14, Tag 28 und Jahresende, erster bezahlbarer Ausbau, tiefster Kassenstand). Die Messung prüft keine Regel und gehört noch zu keinem Prüflauf. Werte und Deutung stehen in [Spielregeln und Balance](../../GAME_BALANCE.md#in-entwicklung-auf-main--wie-fühlt-sich-das-erste-jahr-an).
+
 ## Neue Kulturen aus dem Pflanzenkatalog unter Linux
 
 Die [zusätzliche Prüfung](Tests31/Kulturvielfalt-Linux.txt) gehört zum aktuellen Linux-Spielcode im [Prüfstand](../Hofgarten/Pruefstand.json), dem neunundvierzigsten Lauf nach der Freigabe 1.0.0.0. Die zweite Zeile des Protokolls nennt den Commit. Zwölf weitere Beetkulturen stehen im Pflanzenkatalog: Gurke, Zwiebel, Knoblauch, Feldsalat, Petersilie, Fenchel, Brokkoli, Wassermelone, Ackerbohne, Kartoffel, Sellerie und Pfefferminze, dazu Gewürzgurken, Zwiebelconfit, Kartoffelsalat und Minzsirup. `OK Kulturfolge` baut im Kern jede Kultur aus dem Katalog in vier Pflanzmustern mit Kostenvorschau bis zum Verkauf an und kocht jedes Glas aus einer Beeternte. `OK Schauordnung` ordnet jedes Erzeugnis genau einer Klasse der Dorfschau zu. Die Chronikprobe lädt Höfe, die vor den neuen Kulturen gespeichert wurden. `OK BLATTPROBE` verlangt im Client für jede Kultur eine eigene Form im Beet, `OK KULTUREN` kauft die Saat im Handel und zieht alle neuen Kulturen im selben Hof bis zur Reife. Das Protokoll enthält den vollständigen Kernlauf mit 285 Erfolgsmeldungen samt `OK LOGIKPRÜFUNG`, den vollständigen Clientlauf ohne Bildausgabe mit 183 und alle 142 Hilfeziele. Offen sind die Sichtprüfung im laufenden Bild und ein Windows-Lauf.
