@@ -421,6 +421,8 @@ Im Spiel ist der lokale Dienst anfangs aus. Nach dem Start des Servers die Kennu
 
 **Welches Modell lädt das Startskript?** · Ohne weitere Angabe richtet sich das Startskript nach deinem Arbeitsspeicher. Unter 48 GB lädt es **Gemma 4 12B**, ab 48 GB **Qwen4-35B-A3B**. Am Ende nennt es das Modell, das du im Reiter **Lokales Modell** wählst. Verlangst du Qwen4-35B-A3B auf einem kleineren Rechner, hält das Skript vor dem Download von 35 GB an und erklärt, warum. *(In Entwicklung auf main.)*
 
+**Wie schnell antwortet das Modell?** · Das Modell antwortet in einer einzigen kurzen Zeile. Auf dem gemessenen Rechner ohne Grafikkarte kam **Gemma 4 12B** dadurch rund 3 Sekunden schneller zu seiner Wahl, Gemma 4 E2B knapp eine Sekunde. Den größeren Teil der Zeit braucht das Modell, um die Lage zu lesen. *(In Entwicklung auf main.)*
+
 Die Software übergibt ausgewählte Fakten und erlaubte Antworten an 127.0.0.1. Ein selbst gewählter Dienst muss vertrauenswürdig sein. Bei hohen Antwortzeiten kannst du klassisch fortfahren.
 
 [Zurück zur Tagesplanung](#den-tag-planen) · [Am Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)

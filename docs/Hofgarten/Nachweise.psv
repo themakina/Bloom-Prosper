@@ -402,3 +402,5 @@ kaufdialog31|Tal/StoreWindow.cs|Tal/FaceChecks.cs|Schalterspiel|OK KAUFDIALOG ·
 format31|Tal/Faces.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN FORMAT ·|FaceChecks
 regeln31|Tal/FaceChecks.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN REGELN ·|FaceSummary
 startprofil|TalTests/Start-Modell.ps1|TalTests/Startprofil-Test.ps1|Startskript|OK STARTPROFIL ·|
+antwortklein31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Antwortkern|OK ECHTMODELL MATRIX · gemma-4-e2b-it ·|Matrix
+antwort31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Antwortkern|OK ECHTMODELL MATRIX · gemma-4-12b-it ·|Matrix

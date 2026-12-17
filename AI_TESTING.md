@@ -42,6 +42,17 @@ BLOOM_TAL_QA=$(mktemp -d) godot --headless --path native/Tal --fixed-fps 60 -- -
 - **Qwen4-35B-A3B auf 16 GB.** Die Modelldatei belegt den Arbeitsspeicher schon nach dem Laden. Die Lastprüfung des Spiels sperrt jede Anfrage, mit und ohne Zwischenspeicher. Der Kernlauf mit festem freiem Lastwert zeigt, dass das Modell selbst gültig antwortet.
 - **Grenzen.** Gemessen ist nur Linux ohne Grafikkarte. Im Container zählt der Dateicache der Modelldatei als belegter Arbeitsspeicher. Ob Windows genauso zählt, ist ungeprüft. Gemma 4 12B lief mit der Datei UD-Q4_K_XL und nicht mit der im Startskript festgelegten Datei q4_0. Das Startskript wurde nicht mit einem echten Download ausgeführt. Die Antworten sind einzelne Auswahlen, die Sprachqualität längerer Texte ist nicht bewertet.
 
+**Einzeilige Antwort** · *(In Entwicklung auf main.)* Der Auftrag endet mit der Bitte, in einer Zeile ohne Leerzeichen zu antworten. Das JSON-Schema erlaubt Zeilenumbrüche und Einrückung. Gemma 4 E2B schrieb vorher jede Antwort über vier Zeilen, Gemma 4 12B die meisten, Qwen4-35B-A3B antwortete schon einzeilig. Das [zweite Protokoll](docs/Weitental2/Tests31/Modellantwort-Linux.txt) wiederholt den Kernlauf auf demselben Rechner mit derselben Einstellung des Dienstes.
+
+| Modell | Gültig und einzeilig | Antwortzeit im Kern | Drei Höfe gleichzeitig | Autonome Tage |
+|---|---|---|---|---|
+| Gemma 4 E2B | 28 von 28 | Median 2,0 s statt 3,1 s | 3 Antworten in 5,6 s statt 8,9 s | 6 Tage, 15 Rückfragen, Median 1,9 s statt 3,1 s |
+| Gemma 4 12B | 14 von 14 im Kurzlauf | Median 25,8 s, siehe unten | 3 Antworten in 48,7 s statt 2 in 60 s | 2 Tage, 6 Rückfragen, kein Rückfall, Median 19,2 s |
+
+- **Vergleich am selben Auftrag.** Sieben aufgezeichnete Aufträge liefen direkt am Dienst mit `--cache-ram 0` einmal mit der bisherigen und einmal mit der neuen Schlussanweisung. Die Antwort sank bei Gemma 4 E2B von 26 auf 17 Token und von 3,3 auf 2,5 s, bei Gemma 4 12B von 26 auf 16 Token und von 27,9 auf 24,9 s. Bei Gemma 4 12B fiel die Erzeugung der Antwort von 9,5 auf 5,8 s, das Lesen des Auftrags mit rund 200 Token blieb bei 19 s. 13 von 14 Wahlen blieben gleich, die abweichende war bei der Verkaufstour frei wählbar.
+- **Kernlauf von Gemma 4 12B.** Der Median ist nicht mit dem früheren Lauf vergleichbar. Damals las die zweite Runde jeden Auftrag aus dem Zwischenspeicher des Dienstes, der Kurzlauf hat keine zweite Runde.
+- **Grenzen.** Gemessen ohne Grafikkarte, dort überwiegt das Lesen des Auftrags. Mit Grafikkarte zählt die Antwortlänge stärker, das ist nicht gemessen. Die Spielprobe neben dem laufenden Spiel ist für die einzeilige Antwort nicht wiederholt.
+
 Vor jedem Dienststart den Dateicache älterer Modelldateien leeren, sonst zählt er als belegter Arbeitsspeicher. Den Standardlauf mit vorgegebenen Antworten nach jeder Änderung wiederholen, den Lauf mit echtem Modell nach Eingriffen in Aufträge, Alternativen oder Lastprüfung.
 
 ## Historische Dorfanfragen aus 0.2.0

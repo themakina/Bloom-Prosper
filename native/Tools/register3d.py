@@ -123,6 +123,10 @@ LOG.update(KIkern='KI-Linux', KIspiel='KI-Linux', Modellkern='Sprachmodell-Linux
 PROBE_TYPES.update(KIkern='Kern', KIspiel='Spiel', Modellkern='Kern', Modellspiel='Spiel')
 EVIDENCE.update(KIkern='Vollständiger Linux-Kernlauf', KIspiel='Vollständiger Linux-Client ohne Bildausgabe',
                 Modellkern='Echtes Sprachmodell im Linux-Kern', Modellspiel='Linux-Client mit echtem Sprachmodell')
+# The single-line answer is measured again with real models in a log of its own.
+LOG.update(Antwortkern='Modellantwort-Linux')
+PROBE_TYPES.update(Antwortkern='Kern')
+EVIDENCE.update(Antwortkern='Echtes Sprachmodell mit einzeiliger Antwort im Linux-Kern')
 
 def proof_map(root, text, strict=False):
     result={}
