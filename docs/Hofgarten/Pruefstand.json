@@ -210,12 +210,20 @@
       "supplement": [
         "Ehrungen-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "bfa9454b5460f45266fab3fe9b635e76face02d6f8dc55881f061d1290c10801",
+      "results": "1aabd10c0224802b18dda29a5d29271a6678628607521279a9678db4834258bd",
+      "supplement": [
+        "Weltgriffe-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "bfa9454b5460f45266fab3fe9b635e76face02d6f8dc55881f061d1290c10801",
-  "results": "1aabd10c0224802b18dda29a5d29271a6678628607521279a9678db4834258bd",
+  "code": "4bf1313fa9e45f581881a3eaabb916ee460162dd9d958bb6aaeda1a5bfc7c086",
+  "results": "6c389a5e3ac6deb0d0bdf5895fb5a25d2e61f898083bfc40ab25e9f8dbeaef79",
   "supplement": [
-    "Weltgriffe-Linux.txt"
+    "Logikszenarien-Linux.txt"
   ]
 }
