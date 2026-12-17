@@ -1,11 +1,11 @@
 {
-  "version": "1.0.0.0",
+  "version": "1.1.0.0",
   "day": "2026-12-17",
-  "previous": "0.2.0.30",
+  "previous": "1.0.0.0",
   "base": "85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c",
   "repo": "https://github.com/themakina/Bloom-Prosper",
   "report": "docs/Weitental2/Tests31/",
-  "published": "1.0.0.0",
+  "published": "1.1.0.0",
   "baseline": {
     "platform": "Windows",
     "code": "770a04324a9e741a8fe4e5e516e7c18d770cf50efb14be463f2f97e25ae2f1eb",
@@ -696,12 +696,36 @@
       "supplement": [
         "Obstbaeume-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "d13d1bb24a481a4a7adf039460090e7dda3c0449b763e3f9def701d61d3e3811",
+      "results": "3a0c4fe0b5a2c3d8b98a9b3885bf4bf37ca6ee364f23eec70d8318a55c22542b",
+      "supplement": [
+        "Landpreis-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "9ad0eed1461d16068bdbb32934412e29b096293e359b269e5aa42228121333e9",
+      "results": "6cd8ea95b51d0e6c7851cab9f38d722ba751580e0010950296ba683f3e19ad95",
+      "supplement": [
+        "Integritaet-Preiswege-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "1232a567002cce2ce8a95fa18461e6bf4c5a52e1411ec6dd05f18d3685b7f7b4",
+      "results": "49473a5094d9f301c6fbfda289fa9ebb2a1591c3b95d33e16e8945d1c6c668f0",
+      "supplement": [
+        "Vertragslieferung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "d13d1bb24a481a4a7adf039460090e7dda3c0449b763e3f9def701d61d3e3811",
-  "results": "3a0c4fe0b5a2c3d8b98a9b3885bf4bf37ca6ee364f23eec70d8318a55c22542b",
+  "code": "51e5f0529187e0c00fd43074b8dd84cd380626f794232f6707b6154a027e34c5",
+  "results": "d71b4e05ae532783197b16c3414aada00cb7e3e98bb3d1d6d1950cacfb3ef005",
   "supplement": [
-    "Landpreis-Linux.txt"
+    "Freigabe-1.1-Linux.txt"
   ]
 }

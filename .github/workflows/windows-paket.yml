@@ -1,0 +1,79 @@
+# Baut das Windows-Paket eines veröffentlichten Releases auf einem Windows-Rechner von GitHub,
+# prüft das Archiv, startet das entpackte Spiel (Spieltest.ps1) und hängt ZIP und SHA256SUMS.txt
+# nur bei Erfolg an diesen Release. Ablauf wie in BUILD_WINDOWS.md. Der Workflow legt weder Tags
+# noch Releases an. Von Hand: Actions → Windows-Paket → Run workflow mit dem Tag.
+# Die Projektleitung hat GitHub Actions dafür am 17.12.2026 freigegeben.
+name: Windows-Paket
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release-Tag, zum Beispiel release-1.1.0.0'
+        required: true
+permissions:
+  contents: write
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  GODOT_BASE: https://github.com/godotengine/godot/releases/download/4.5.1-stable
+jobs:
+  paket:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: git config --global core.autocrlf false
+      # Das Repository nutzt SHA-256-Objekte, actions/checkout kann das nicht.
+      - name: Quellstand des Tags holen
+        run: |
+          git --version
+          git clone --branch $env:TAG "https://github.com/$env:GITHUB_REPOSITORY.git" src
+          git -C src log -1 --format=%H
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - name: Godot 4.5.1 .NET und Exportvorlagen
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'
+          New-Item -ItemType Directory tools | Out-Null
+          curl.exe -sSfL -o tools/godot.zip "$env:GODOT_BASE/Godot_v4.5.1-stable_mono_win64.zip"
+          curl.exe -sSfL -o tools/tpl.zip "$env:GODOT_BASE/Godot_v4.5.1-stable_mono_export_templates.tpz"
+          Expand-Archive tools/godot.zip tools/godot
+          Expand-Archive tools/tpl.zip tools/tpl
+          $t=Join-Path $env:APPDATA 'Godot/export_templates/4.5.1.stable.mono'
+          New-Item -ItemType Directory $t -Force | Out-Null
+          Move-Item tools/tpl/templates/* $t
+          $g=(Get-ChildItem tools/godot -Recurse -Filter '*_console.exe' | Select-Object -First 1).FullName
+          "GODOT=$g" >> $env:GITHUB_ENV
+          & $g --version
+      - name: Bauen und exportieren
+        shell: pwsh
+        working-directory: src
+        run: |
+          pwsh -NoProfile -File native/TalTests/Build-Weitental.ps1 -Godot $env:GODOT -Output "$env:GITHUB_WORKSPACE/Pruefung" -Gezielt *>&1 | Tee-Object -FilePath ../Build.txt
+          if ($LASTEXITCODE -ne 0) { throw "Build-Weitental.ps1 endete mit $LASTEXITCODE" }
+          $zip=(Select-String -Path ../Build.txt -Pattern '^ZIP=(.+)$' | Select-Object -Last 1).Matches[0].Groups[1].Value
+          "ZIP=$zip" >> $env:GITHUB_ENV
+      - name: Archiv prüfen
+        shell: pwsh
+        working-directory: src
+        run: |
+          $env:PYTHONIOENCODING='utf-8'
+          python -B native/TalTests/check_package.py "$env:ZIP" --compare
+          if ($LASTEXITCODE -ne 0) { throw 'check_package.py' }
+      - name: Entpacktes Spiel starten
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath $env:ZIP -DestinationPath Spiel
+          $dir=(Get-ChildItem Spiel -Directory | Select-Object -First 1).FullName
+          pwsh -NoProfile -File (Join-Path $dir 'Spieltest.ps1') -TimeoutSeconds 900 -Referenz29 (Resolve-Path src/native/TalTests/Fixtures).Path
+          if ($LASTEXITCODE -ne 0) { throw "Spieltest.ps1 endete mit $LASTEXITCODE" }
+      - name: An den Release hängen
+        shell: pwsh
+        run: |
+          $name=Split-Path $env:ZIP -Leaf
+          $h=(Get-FileHash -LiteralPath $env:ZIP -Algorithm SHA256).Hash.ToLower()
+          [IO.File]::WriteAllText("$env:GITHUB_WORKSPACE/SHA256SUMS.txt", "$h  $name`n")
+          gh release upload $env:TAG $env:ZIP "$env:GITHUB_WORKSPACE/SHA256SUMS.txt" --clobber --repo $env:GITHUB_REPOSITORY
