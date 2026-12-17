@@ -355,6 +355,8 @@ So kommst du gut durch Guss und Hagel:
 
 **Einkochen oder verkaufen** · Die Küche zeigt, was deine Äpfel heute wert sind und was eine Verarbeitung kosten würde. Für einen Ansatz Apfelmus brauchst du zwei Portionen, zwei Liter Wasser und ein Weithalsglas. Fehlende Gebinde kannst du im Fachmarkt einkaufen und abholen. Nach einer Nacht das Mus abholen und am Markt anbieten. Sechs Gläser kosten zusammen 5,13 €. Das Hofregal fasst 24 Gebinde.
 
+**Zwetschgen und Quitten einkochen** · **In Entwicklung auf main.** Unter **Obsternte** stehen auch Pflaumenmus und Quittengelee. Ein Ansatz braucht drei Zwetschgen oder drei Quitten, zwei Liter Wasser und ein Glas, nach zwei Nächten holst du es ab. Stammen die Früchte von der Hauszwetschge oder der Konstantinopeler Apfelquitte, steigt die Güte um eine Stufe. Zwetschgen halten frisch nur wenige Tage, als Mus 30 Tage. Äpfel ersetzen die Frucht nicht.
+
 **Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
 
 **Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht.
