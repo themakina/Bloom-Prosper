@@ -51,7 +51,7 @@ static class RuleTests
         // Neue Regel meldet sich zur nächsten vollen Stunde, nicht sofort.
         Check(v.AddRule("seeds",20).Ok,"Vierte Regel");
         int log=v.RuleLog.Count;
-        for(int i=0;i<31;i++)v.Advance(1);
+        for(int i=0;i<31;i++)v.Advance(2/Valley.ClockRate);
         Check(v.RuleLog.Count==log+1&&v.RuleLog[^1].Rule=="r4"&&v.RuleLog[^1].Minute%60==0,"Volle Stunde");
 
         // Abschalten und Entfernen. Der Verlauf bleibt.

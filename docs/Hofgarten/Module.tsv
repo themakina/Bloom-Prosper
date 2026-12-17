@@ -458,7 +458,7 @@ native/TalTests/Build-Weitental.ps1	Paketprüfung	BP-118	0	–
 native/TalTests/CauseTests.cs	Kerntest	BP-091	3	–
 native/TalTests/ChainTests.cs	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	26	–
 native/TalTests/ChronicleTests.cs	Kerntest	BP-090 BP-094 BP-111	34	–
-native/TalTests/ClockTests.cs	Kerntest	BP-004	8	–
+native/TalTests/ClockTests.cs	Kerntest	BP-004	16	–
 native/TalTests/ContentTests.cs	Kerntest	BP-114	13	–
 native/TalTests/ContinuityTests.cs	Kerntest	BP-111	3	–
 native/TalTests/ContourTests.cs	Kerntest	BP-030	2	–

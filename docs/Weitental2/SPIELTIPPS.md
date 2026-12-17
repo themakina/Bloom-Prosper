@@ -463,7 +463,7 @@ Du bezahlst erst bei der Abholung, und zwar den Preis vom Bestelltag. Ein Angebo
 
 **Was tun, wenn die Kasse besetzt ist?** · Der Fachmarkt hat eine Kasse. Steht dort schon jemand, stellt sich deine Figur an den gelben Bodenmarken hinten an und rückt von selbst auf. Das Kassenfenster und die Arbeitsleiste zeigen deinen Platz, zum Beispiel „Platz 2 in der Schlange“. Mit **Schlange verlassen** gibst du den Platz frei. Deine Ware bleibt im Wagen.
 
-Stehst du selbst mit Ware an der Kasse, warten die anderen hinter dir. Nach einer Stunde Spielzeit, das sind 30 Sekunden bei einfacher Geschwindigkeit, gibt ein wartender Haushalt auf und stellt seine Ware zurück ins Regal. Die Meldung dazu findest du im Marktpostfach. *(Seit 1.0.0.0.)*
+Stehst du selbst mit Ware an der Kasse, warten die anderen hinter dir. Nach 30 Sekunden bei einfacher Geschwindigkeit gibt ein wartender Haushalt auf und stellt seine Ware zurück ins Regal. Die Meldung dazu findest du im Marktpostfach. *(Seit 1.0.0.0. In Entwicklung auf main sind das mit den längeren Tagen eine halbe Stunde Spielzeit statt einer.)*
 
 - **Lieferungen verfolgen.** Wähle im Handel Ware, Menge, Person und Stand. Die Lieferung beginnt mit der Abholung am Wohnhaus. Ein Klick auf eine Auftragskarte folgt der Person. Nach einem Abbruch unterwegs wird die Ware zurückgebracht. Umsatz entsteht erst bei der Übergabe.
 
@@ -694,6 +694,8 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 **Wer hat zuletzt entschieden?** · Unter **Talgeschehen → Zuletzt entschieden** stehen die letzten Entscheidungen mit Tag, Uhrzeit und Quelle: eine Regel des Spiels, das lokale Modell oder deine eigene Wahl. Die letzten 24 Einträge bleiben mit dem Hof gespeichert und stehen nach dem Laden wieder da. *(In Entwicklung auf main.)*
 
 **J → Der Talbote** öffnet aktuelle Meldungen über Markt, Wetter und gegebenenfalls die Ernte. Der Hofrat führt zu einem passenden Beet, zum Vorrat oder zur Planung. Er führt keine Arbeiten eigenständig aus. Das erste Marktblatt erscheint nach dem ersten Tageswechsel.
+
+**Wie lang dauert ein Spieltag?** · Oben neben der Uhrzeit wählst du das Tempo, auch mit den Tasten **1**, **2** und **3**. Bei **1×** vergeht eine Spielminute je Sekunde. Ein Tag von 07:00 Uhr bis Mitternacht dauert so 17 Minuten, mit **2×** die Hälfte und mit **4×** ein Viertel. Jeder Weg und jeder Handgriff kostet bei jedem Tempo dieselbe Spielzeit, ein höheres Tempo verkürzt nur das Zusehen. Beim Ausruhen läuft die Uhr von selbst schneller. *(In Entwicklung auf main. Bis 1.0.0.0 vergingen zwei Spielminuten je Sekunde, ein Tag dauerte 8,5 Minuten.)*
 
 **Ausruhen** öffnet die Weckzeit. Wähle **Heute** oder **Morgen** und stelle den Regler auf die gewünschte Uhrzeit. Mit − und + stellst du fünf Minuten genauer ein. Lass die Figur erst ihre Arbeit beenden. Im Haus läuft die Zeit schneller. Die Leertaste pausiert, **Esc** beendet die Ruhe vorzeitig. Ein Nickerchen am selben Tag bringt Erholung. Wachstum, Wetter und Verderb hängen vom Kalender ab. Essen kostet einen eigenen Vorrat oder 3 €, Trinken einen Liter Brunnenwasser.
 
