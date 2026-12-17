@@ -4,7 +4,7 @@
 
 **124 Themen** mit 114 aktiven Umsetzungsthemen. Alle 2226 verfügbaren G/E-Originale haben eine Zuordnung. Von 342 früheren Verknüpfungen bleiben 328 unverändert, vierzehn haben einen begründeten Themenwechsel. 1.884 weitere Texte sind erstmals einem BP-Thema zugeordnet. Zuordnung ist keine fachliche Abnahme.
 
-**278 Teilfunktionen unter 68 Themen** · [13 Prüfdimensionen](docs/Hofgarten/Teilfunktionen.tsv) · [Komponenten und Tests](docs/Hofgarten/Module.tsv) · [Codebasis](https://github.com/themakina/Bloom-Prosper/commit/9120b794f2b4bff8bf8d2d5fcc8707b5bdbb2ca48d712249529a38c70812968d). Für die übrigen Themen ist die Untergliederung offen. Die Bewertung bezieht sich auf den jeweiligen Teilumfang. Plan und Nachweis getrennt lesen.
+**279 Teilfunktionen unter 69 Themen** · [13 Prüfdimensionen](docs/Hofgarten/Teilfunktionen.tsv) · [Komponenten und Tests](docs/Hofgarten/Module.tsv) · [Codebasis](https://github.com/themakina/Bloom-Prosper/commit/a5ef7203d0f0119520781de748505427a2a02c788981102a4a55c447c0fd9ce3). Für die übrigen Themen ist die Untergliederung offen. Die Bewertung bezieht sich auf den jeweiligen Teilumfang. Plan und Nachweis getrennt lesen.
 
 **Technik und Grafik** · [71 verbindliche Prüfabschnitte](docs/Hofgarten/Qualitaet.psv) sind den bestehenden BP-Themen zugeordnet. Sie erhöhen weder Themenzahl noch Fortschritt. [Interne Prüfung](CODE_QUALITY.md) · [Grafik und Leistungsmessung](docs/Weitental2/GRAFIK.md)
 
@@ -201,6 +201,12 @@ Jede Probe gilt für den angegebenen Spielcode und die jeweilige Plattform. [Pr�
 ## Eigenständig prüfbare Funktionen
 
 Proben gelten ausschließlich für die konkret verlinkte Zeile. Automatisierte Eingaben ersetzen keine manuelle Prüfung. Aufwand und historische Quellen liegen am Hauptthema.
+
+### BP-004 · Zeitkontrolle und Ausruhen
+
+| Teilfunktion | Umfang und Zugang | Stand und Teilproben | Nächste Prüfung |
+| --- | --- | --- | --- |
+| BP-004.01 · Längere Spieltage | Eine Sekunde bei Tempo 1× ist eine Spielminute, vorher waren es zwei. Ein wacher Tag von 07:00 Uhr bis Mitternacht dauert bei 1× 17 Minuten, bei 2× 8,5 und bei 4× gut 4 Minuten. Laufen und Arbeiten bleiben in Echtzeit gleich schnell, also passt doppelt so viel in einen Spieltag. Beim Ausruhen läuft die Uhr wie vorher mit 300 Spielminuten je Sekunde im Haus und 8 auf dem Heimweg, eine Nacht dauert so wenige Sekunden wie bisher. Dieselbe Lage bei 1×, 2× und 4× ergibt denselben ersten Verkauf am dritten Tag mit derselben Kasse, nur die echte Zeit sinkt. Je Spieltag unverändert: Wachstum in der Nacht, Wasserbedarf, Dorfeinkäufe zu festen Uhrzeiten, Öffnungszeiten, Fristen in Tagen und Lohn je Schicht.<br>Spiel starten, oben neben der Uhrzeit Tempo 1×, 2× oder 4× wählen (Tasten 1, 2, 3) und die Uhr beobachten | Spielbar integriert<br>[tageslaenge31](docs/Weitental2/Tests31/Tageslaenge-Linux.txt#L178) · [tagesspiel31](docs/Weitental2/Tests31/Tageslaenge-Linux.txt#L320) | Löhne je Schicht, Tagesziele und Erträge je Tag sind für die doppelte Arbeit je Spieltag nicht neu abgestimmt. Eine Wahl der Tageslänge im Spiel fehlt. Unter Windows persönlich spielen |
 
 ### BP-006 · Spielbeginn und Szenarien
 
