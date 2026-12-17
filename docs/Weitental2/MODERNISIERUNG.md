@@ -84,19 +84,28 @@ Aus den drei offiziellen Anleitungen, abgeglichen mit dem Code von `61e512b`.
 
 ## Neue Engine-Möglichkeiten
 
-Jede Zeile wird erst mit Implementierung und Beleg als umgesetzt geführt. Versionen und Renderergrenzen werden vor der Umsetzung an den Release Notes belegt.
+Belegt an den offiziellen Seiten zu [Godot 4.6](https://godotengine.org/releases/4.6/) und [Godot 4.7](https://godotengine.org/releases/4.7/), am [Bericht zu Godot 4.8](https://www.gamingonlinux.com/2026/12/godot-4-8-is-out-with-built-in-3d-trails-and-texture-streaming-to-save-vram/) und an den Migrationsanleitungen. Eine Zeile gilt erst mit Implementierung und Beleg als umgesetzt. Wo die Quelle keinen Renderer nennt, steht „zu prüfen“.
 
-| Möglichkeit | Renderer | Bisher im Spiel | Geplanter Nutzen | Status |
-|---|---|---|---|---|
-| Mipmaps mit erhaltener Alpha-Abdeckung (`Image.GenerateMipmaps`, neue Parameter in 4.8) | beide | Blätter und Gräser verlieren in der Ferne Dichte; Mipmaps in Venation.cs:18, Thicket.cs:52, LineArt.cs:132, Lanes.cs:456, Landscape.cs:146 | dichtere Vegetation in der Fernsicht | offen |
-| Texture Streaming | Forward+ | alle Texturen voll im Speicher | weniger Grafikspeicher bei Ultra | offen |
-| Trail3D | Forward+ und Compatibility zu belegen | keine | nur für konkrete Effekte, etwa Spuren von Schubkarre oder Wasser | offen |
-| Kontaktschatten, Multi-Bounce-AO, AreaLight3D | zu belegen | keine | feine Bodenschatten an Beeten und Pflanzen im Forward+-Profil | offen |
-| IK-Modifikatoren | beide | Figuren ohne Fußkontakt | Fußkontakt und Werkzeugführung | offen |
-| Jolt Physics | beide | Godot Physics | nur nach Vergleich mit vorhandenen Mechaniken | offen |
-| Decals | beide | keine Bodenmarkierungen als Decal | Fußspuren, Reifenspuren, Bodenmarken | offen |
-| Control-Animationen und UI-Klang | beide | eigene Übergänge im Schaltflächensystem | ruhige Rückmeldungen ohne zusätzliche Fenster | offen |
-| .NET 10 und C# 14 | – | .NET 8 | schnellere Laufzeit, weniger Allokationen; nur mit Messung als Verbesserung werten | offen |
+| Möglichkeit | Seit | Renderer | Bisher im Spiel | Nutzen für Spielende | Status |
+|---|---|---|---|---|---|
+| Mipmaps mit erhaltener Alpha-Abdeckung (Importschalter `mipmaps/preserve_alpha_test_coverage`, `Image.GenerateMipmaps`) | 4.8 | beide (beim Import) | Laub und Gras werden in der Ferne licht; eigene Mipmaps in Venation.cs:18, Thicket.cs:52, LineArt.cs:132, Lanes.cs:456, Landscape.cs:146 | dichteres Grün in der Ferne | offen |
+| Decals im Compatibility-Renderer | 4.8 (Forward+ schon vorher) | beide | keine Decals | Fußspuren, Schubkarren- und Reifenspuren, nasse Flecken, Beetmarken | offen |
+| Kontaktschatten im Bildraum | 4.8 | nur Forward+, nur gerichtetes Licht (Sonne) | keine | Pflanzen, Steine und Werkzeuge stehen sichtbar auf dem Boden | offen |
+| Texture Streaming (bei Godot experimentell) | 4.8 | Forward+ und Mobile, nicht Compatibility | alle Texturen ganz im Grafikspeicher | weniger Grafikspeicher bei Ultra; nur als abschaltbare Option, solange experimentell | offen |
+| Trail3D | 4.8 | zu prüfen | keine | nur für konkrete Effekte, etwa Wasserstrahl oder Radspur | offen |
+| Klänge im UI-Theme | 4.8 | – | Klänge je Schaltfläche im eigenen Klangsystem | einheitliche Klick- und Reiterklänge | offen |
+| Schnelleres Entfernen vieler Knoten (Godot: 16.000 Knoten in 14 ms statt 3,1 s) | 4.8 | – | Szenenwechsel, Jahreszeiten, Laden | kürzere Hänger; nur nach eigener Messung als Gewinn werten | offen |
+| Offset-Transformationen für Controls | 4.7 | – | eigene Übergänge im Schaltflächensystem | Knöpfe gleiten oder wachsen, ohne dass das Fenster springt | offen |
+| AreaLight3D | 4.7 | zu prüfen | keine | weiches Licht an Fenstern, Stall und Hofladen | offen |
+| HDR-Ausgabe | 4.7 | zu prüfen; Windows, macOS, Linux (Wayland) | keine | hellere Sonnenlichter auf HDR-Monitoren, als Option | offen |
+| IK-Rahmen (TwoBoneIK3D, FABRIK3D, CCDIK3D, SplineIK3D, JacobianIK3D) | 4.6 | – | Figuren und Tiere haben kein Skeleton3D (keine Skelette in Szenen oder Code) | Fußkontakt und Werkzeugführung; setzt zuerst Figuren mit Skelett voraus | offen, hängt an Figurenumbau |
+| SSR überarbeitet (halbe oder volle Auflösung) | 4.6 | nur Forward+ | Daylight.cs schaltet SSR ab Spiegelungsstufe 2 | sauberere Spiegelung in Teich und Pfützen | offen |
+| Reflexionssonden mit oktaedrischen Karten | 4.6 | zu prüfen | keine Reflexionssonden | erst bei Bedarf | nicht anwendbar, solange keine Sonden |
+| Jolt Physics | Standard für neue Projekte seit 4.6 | – | Godot Physics | nur nach Vergleich mit den vorhandenen Mechaniken | offen |
+| .NET 10 und C# 14 | 4.8 | – | .NET 8 und C# 12 | Laufzeit und weniger Allokationen; nur gemessen werten | offen |
+| C#-Profiling mit Tracing-Profilern | 4.6 | – | eigene Messwerkzeuge | Messung häufiger Pfade (Paket M8) | offen |
+
+Nicht anwendbar, weil das Spiel nur für Windows x64 mit Maus, Tastatur und Gamepad-Navigation erscheint: XR und Apple Vision Pro, Android- und iOS-Export, Web-Editor, Bildschirmleser auf Mobilgeräten, Editor-Docks und schwebende Editoransichten. Gamepad-Gyro und Mehrfachberührung am Gamepad bleiben ungenutzt, solange die Gamepad-Steuerung (Navigation.cs) nur Tasten abbildet.
 
 ## Arbeitspakete
 
