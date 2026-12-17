@@ -42,6 +42,8 @@ public partial class Hud
         }
     }
     string? visibleTip;
+    // Welche Schaltfläche ihre Angaben im Hinweis gerade zeigt. Die Proben lesen daraus.
+    internal string? ShownBrief;
     string valueAtPointer="",tipKey="";
     int reasonIndex=-1;
     void FocusReason(bool reverse){
@@ -116,7 +118,7 @@ public partial class Hud
         return visibleTip??"";
     }
     void HoverTip(){
-        visibleTip=null;tipKey="";
+        visibleTip=ShownBrief=null;tipKey="";
         if(!Examining&&flyout==""&&App.ResumeDraft!=null&&App.Panel is "" or "station" or "find" or "jobs" or "supply" or "inbox" or "info"&&(!InPanel||panelRect.Position.X>370)){
             Card(24,553,296,54,Pine,12);
             Button(32,561,280,38,"Entwurf fortsetzen    Strg + Y",App.ResumeDraft,false,true,true,16,"Fortsetzen");
@@ -202,11 +204,18 @@ public partial class Hud
         if(text==null)return;
         visibleTip=text;
         // Mit Kurzangaben zeigt der Hinweis Ziel, Kosten, Wirkung, Bedarf, Sperre und Ausweg als Zeilen.
+        // Die Gartenwerkzeuge der Leiste nennen ihre Angaben erst hier, mit den Werten dieses Augenblicks.
         ActionBrief brief=default;
-        bool detailed=(extra.label??h.label) is {} name&&briefs.TryGetValue(name,out brief);
+        string? name=extra.label??h.label;
+        bool detailed=name!=null&&briefs.TryGetValue(name,out brief);
+        if(!detailed&&name!=null&&ToolBrief(name,point) is {} garden){brief=garden;detailed=true;}
+        ShownBrief=detailed?name:null;
         if(detailed&&locked&&brief.Block==null)brief=brief with{Block=text};
         float height=detailed?Math.Max(74,38+20*BriefRows(brief,496,15)):114;
-        float x=Math.Clamp(point.X-245,16,ScreenSize.X-540),y=point.Y>ScreenSize.Y-height-41?point.Y-height-32:point.Y+27;
+        // Über einer Schaltfläche steht der Hinweis über ihrer Oberkante, damit Fokus und Auswahl sichtbar bleiben.
+        var about=reasonIndex>=0?blocked.bounds:h.label!=null?h.rect:new Rect2(point,Vector2.Zero);
+        float top=about.Size.Y is >0 and <=120?about.Position.Y:point.Y;
+        float x=Math.Clamp(point.X-245,16,ScreenSize.X-540),y=point.Y>ScreenSize.Y-height-41?Math.Min(point.Y-height-32,top-height-6):point.Y+27;
         if(fields.Values.Any(f=>f.Visible&&f.GetGlobalRect().Intersects(new Rect2(x,y,520,height)))){
             x=point.X>800?18:1062;y=point.Y>465?113:Math.Min(650,ScreenSize.Y-height-16);
         }

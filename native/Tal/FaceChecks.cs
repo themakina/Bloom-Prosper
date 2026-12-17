@@ -71,8 +71,33 @@ public partial class Hud
             if(!viewport.Encloses(rect)||!rect.HasArea())faceIssues.Add($"Außerhalb · {view} · {label} {rect}");
             foreach(var next in bounds.Skip(i+1))
                 if(rect.Grow(-.5f).Intersects(next.rect))faceIssues.Add($"Überlagerung · {view} · {label} {rect} / {next.label} {next.rect}");
+            // Eine Meldung über einem großen Fenster verdeckt keine seiner Schaltflächen.
+            if(ToastShown&&ToastRect.Intersects(rect))faceIssues.Add($"Meldung verdeckt · {view} · {label} {rect} / {ToastRect}");
+        }
+        if(ToastShown){
+            ToastViews++;if(ToastMoved)ToastShifts++;
+            if(!viewport.Encloses(ToastRect))faceIssues.Add($"Meldung außerhalb · {view} · {ToastRect}");
         }
         return bounds.Count;
+    }
+    internal int ToastViews,ToastShifts;
+    // Pfeile der Zahlenfelder aus dem Thema: eigene Winkel statt Godots Vorgabe und der Kontrast
+    // des Winkels zu seiner Platte über der Karte, für Normal, Hover, gedrückt und am Anschlag.
+    internal (bool own,float live,float dim) SpinArrows(){
+        bool own=true;float live=float.MaxValue,dim=float.MaxValue;
+        foreach(bool up in new[]{true,false}){
+            string side=up?"up":"down";
+            foreach(var (icon,box,matt) in new[]{("","",false),("_hover","_hovered",false),("_pressed","_pressed",false),("_disabled","_disabled",true)}){
+                var mark=fieldTheme!.GetIcon(side+icon,"SpinBox");
+                own&=mark==Chevron(up)&&mark.GetSize()==new Vector2(10,6);
+                var plate=((StyleBoxFlat)fieldTheme.GetStylebox(side+"_background"+box,"SpinBox")).BgColor;
+                var ground=Pine.Lerp(new Color(plate,1),plate.A);
+                float ratio=Contrast(fieldTheme.GetColor(side+icon+"_icon_modulate","SpinBox"),ground);
+                if(matt)dim=Math.Min(dim,ratio);else live=Math.Min(live,ratio);
+            }
+        }
+        own&=fieldTheme.GetConstant("buttons_width","SpinBox")==ArrowWidth;
+        return (own,live,dim);
     }
 
     static readonly FaceRole[] SheetRoles=Enum.GetValues<FaceRole>();
@@ -123,7 +148,7 @@ public partial class Main
 
         // 1 · Musterbogen: alle Rollen und Zustände, Kontraste, Unterscheidbarkeit.
         Ui.Sheet=true;
-        int cells=0;float lowest=99,edge=99;
+        int cells=0;float lowest=99,edge=99,arrows=99;
         foreach(var (contrast,assist) in new[]{(false,false),(true,false),(false,true)}){
             Desk.Contrast=contrast;Desk.ColourAssist=assist;
             for(int i=0;i<3;i++)yield return 0;
@@ -150,6 +175,10 @@ public partial class Main
                     edge=Math.Min(edge,Hud.Contrast(plain.Line,Hud.Pine));
             }
             Must(edge>=3f,$"Kontur gegen Karte {edge:0.00}");
+            // Zahlenfelder: eigene Winkel auf Platten der Mengentaste, auch bei hohem Kontrast.
+            var (own,live,matt)=Ui.SpinArrows();
+            Must(own&&live>=4.5f&&matt>=3f,$"Pfeile der Zahlenfelder {own} {live:0.00} {matt:0.00}");
+            arrows=Math.Min(arrows,live);
         }
         Desk.Contrast=Desk.ColourAssist=false;yield return 0;yield return 0;
         // Fokus und Auswahl zugleich: Der Fokus liegt außen, die Auswahl bleibt innen sichtbar.
@@ -171,7 +200,7 @@ public partial class Main
         long sheetBytes=Ui.DrawBytes;
         Must(sheetBytes<=2048,$"Musterbogen {sheetBytes} Bytes je Bild");
         Ui.Sheet=false;yield return 0;
-        GD.Print($"OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · {cells} Kontraste ab {lowest:0.0} : 1 · Kontur {edge:0.0} : 1 · Fokus mit Auswahl · Doppelklick · {sheetBytes} Bytes je Bild");
+        GD.Print($"OK SCHALTFLÄCHEN MUSTER · 14 Rollen × 11 Zustände · {cells} Kontraste ab {lowest:0.0} : 1 · Kontur {edge:0.0} : 1 · Zahlenfeldpfeile {arrows:0.0} : 1 · Fokus mit Auswahl · Doppelklick · {sheetBytes} Bytes je Bild");
 
         // 2 · Werkzeugwechsel: genau ein gewähltes Werkzeug, Auswahl ist keine Haupthandlung.
         LoadWorld(Example());World.MorningView(V);
@@ -240,6 +269,7 @@ public partial class Main
         Hit("Gießen bestätigen");Drain();yield return 0;
         Must(tile.Soil.Moisture>moisture&&V.S.Water.Can+V.S.Water.Well<V.S.Water.LitresPerCan+V.S.Water.WellCapacity,"Gegossen");
         GD.Print($"OK GIESSEN AM AUSLÖSER · Bedarf {Measures.Show(need,Unit.Litre)} · Teilgabe bei 1 l · Sperre und Nachfüllweg ohne Wasser · Wasserlieferung in der Trockenperiode · Abbruch · Bestätigen");
+        foreach(int step in ToolBriefChecks())yield return step;
 
         // 4 · Kauf: eine Haupthandlung, Kosten und Ausweg am Auslöser, Abbruch ohne Buchung, kein Durchklicken.
         LoadWorld(Valley.Create(263));yield return 0;
@@ -287,9 +317,13 @@ public partial class Main
         var before=GetWindow().Size;
         Vector2I[] formats=RequestedFormat() is {} only?[only]:[new(1280,720),new(1920,1080),new(2560,1080)];
         (int hud,int size,int text,bool still)[] scales=[(100,100,100,false),(100,113,120,true),(80,80,90,false)];
+        // Danach zeigt jedes große Fenster für ein Bild eine Meldung. Die Prüfung sieht, dass sie keine Schaltfläche verdeckt.
         IEnumerable<int> Look(int frames=2){
             for(int i=0;i<frames;i++)yield return 0;
             views+=Ui.AuditFaces();
+            if(Panel is ("" or "context")||Ui.InPanel)yield break;
+            Tell("Probe · Die Meldung steht neben dem Fenster und verdeckt keine Schaltfläche.");yield return 0;
+            Ui.AuditFaces();NoteTime=0;
         }
         // Reiter eines Fensters der Reihe nach, danach zurück zum ersten.
         IEnumerable<int> Pages(){
@@ -373,11 +407,97 @@ public partial class Main
                 Open("");yield return 0;
             }
         }
-        Desk=desk;
+        Desk=desk;NoteTime=0;
         GetWindow().Size=before;
         for(int i=0;i<4;i++)yield return 0;
         Must(Ui.FaceIssues.Count==0,$"{Ui.FaceIssues.Count} Befunde\n"+string.Join("\n",Ui.FaceIssues));
-        GD.Print($"OK SCHALTFLÄCHEN FORMAT · {string.Join(", ",formats.Select(f=>f.X+" × "+f.Y))} · je {scales.Length} Skalierungen · {views} Ziele · {Ui.SeenViews} Ansichten · keine Kürzung, Überlagerung oder zweite Haupthandlung");
+        GD.Print($"OK SCHALTFLÄCHEN FORMAT · {string.Join(", ",formats.Select(f=>f.X+" × "+f.Y))} · je {scales.Length} Skalierungen · {views} Ziele · {Ui.SeenViews} Ansichten · Meldung in {Ui.ToastViews} Fensteransichten frei, {Ui.ToastShifts} davon neben das Fenster gerückt · Kürzel in zwei Zeilen abgesetzt: {(Ui.KeyedLines.Count==0?"keins":string.Join(", ",Ui.KeyedLines.Order()))} · keine Kürzung, Überlagerung oder zweite Haupthandlung");
+    }
+    // 3b · Angaben an den Gartenwerkzeugen: Werte des Spielstands, Teilgaben, Sperren und Auswege,
+    // gezeigt im Hinweis am Werkzeug der Leiste.
+    IEnumerable<int> ToolBriefChecks(){
+        LoadWorld(Valley.Create(263));World.MorningView(V);yield return 0;
+        foreach(int x in new[]{0,2,4})Must(V.Order("hoe",new(x,0)).Ok,"Beet "+x);
+        Drain();yield return 0;
+        Must(V.F.Tiles.Count==3&&V.F.Tiles.All(t=>t.Crop==""),"Drei freie Beete");
+        string minutes=(Valley.Duration("hoe")*Valley.ClockRate).ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))+" Spielminuten";
+        Must(Ui.GardenBrief("Beete") is {For:{} beds,Cost:{} work}&&beds.Contains("3 Beete angelegt, 3 davon frei")&&work.StartsWith(minutes),
+            "Beete und Grundzeit · "+Ui.GardenBrief("Beete"));
+
+        // Saat für ein Beet von dreien: Teilgabe, heutiges Saatgeschenk, danach Fehlmenge mit Preis.
+        V.F.Seeds["radish"]=1;V.F.DailySeed=false;
+        var plan=V.PlanSeed("radish",0,3);
+        var seed=Ui.GardenBrief("Saatgut");
+        Must(seed is {For:{} free,Effect:{} part,Way:{} gift}&&free.Contains("3 frei")&&part.Contains("Teilgabe")&&part.Contains("1 von 3")&&
+            gift.Contains("2 Radieschensamen gratis"),"Saat für ein Beet von drei mit Geschenk · "+seed);
+        V.F.DailySeed=true;
+        seed=Ui.GardenBrief("Saatgut");
+        Must(plan.Missing==2&&seed is {Way:{} shop}&&shop.Contains("2 Portionen für "+Euro.Show(plan.Price)),"Fehlmenge mit Preis · "+seed);
+        V.F.Seeds["radish"]=0;
+        seed=Ui.GardenBrief("Saatgut");
+        Must(seed is {Block:{} none,Way:not null,Effect:null}&&none.Contains("Zu wenig Saatgut"),"Ohne Saat gesperrt mit Ausweg · "+seed);
+        V.F.Seeds["radish"]=2;
+        Must(V.Order("sow",new(0,0),"radish").Ok&&V.Order("sow",new(2,0),"radish").Ok,"Aussaat");
+        Drain();yield return 0;
+
+        // Gießen: Bedarf beider Beete, Teilgabe mit einem Liter, Sperre und Weg ohne Wasser.
+        var w=V.S.Water;
+        decimal need=0;
+        foreach(var t in V.F.Tiles)if(t.Crop!=""){t.Soil.Moisture=Math.Min(t.Soil.Moisture,12);need+=w.Required(t,100,null);}
+        Must(need>1&&V.F.Tiles.Count(t=>t.Crop!=""&&!V.Game.Wet(t)&&w.Need(t)>0)==2,"Zwei trockene Beete "+need);
+        w.Can=1;w.Well=0;
+        var water=Ui.GardenBrief("Gießen");
+        Must(water is {For:{} dry,Effect:{} some,Needs:{} stock,Way:{} refill}&&dry.Contains("2, zusammen "+Measures.Show(need,Unit.Litre))&&
+            some.Contains("Teilgabe · "+Measures.Show(1m,Unit.Litre))&&stock.Contains("Kanne "+Measures.Show(1m,Unit.Litre))&&refill.Contains("Ausruhen"),
+            "Teilgabe beim Gießen · "+water);
+        w.Can=0;
+        water=Ui.GardenBrief("Gießen");
+        Must(water is {Block:"Kanne und Brunnen sind leer.",Way:{} morning}&&morning.Contains("Ausruhen"),"Ohne Wasser gesperrt · "+water);
+        w.Well=w.WellCapacity;
+
+        // Kompost für ein Beet von dreien, danach ohne Kompost. Unkraut an einem Beet.
+        V.F.Items["compost"]=1;
+        var feed=Ui.GardenBrief("Düngen");
+        Must(feed is {For:{} open,Effect:{} share,Way:{} buy}&&open.EndsWith("· 3")&&share.Contains("1 von 3")&&
+            buy.Contains(Euro.Show(V.Game.PurchasePrice("compost",1))),"Kompost für ein Beet von drei · "+feed);
+        V.F.Items["compost"]=0;
+        feed=Ui.GardenBrief("Düngen");
+        Must(feed is {Block:"Kein Kompost am Hof.",Way:not null},"Ohne Kompost gesperrt · "+feed);
+        V.F.Tiles[0].Weed=true;
+        Must(Ui.GardenBrief("Jäten") is {For:"Beete mit Unkraut · 1"},"Unkraut · "+Ui.GardenBrief("Jäten"));
+        V.F.Tiles[0].Weed=false;
+
+        // Ernte: beide Beete reif. Erst Platz für alles, dann nur für ein Beet, dann ein volles Lager.
+        var harvest=Ui.GardenBrief("Ernten");
+        Must(harvest is {For:{} later}&&later.Contains("Radieschen"),"Nächste Ernte · "+harvest);
+        foreach(var t in V.F.Tiles)if(t.Crop!="")t.Age=t.Definition.Days;
+        int each=V.F.Tiles.Where(t=>t.Ready).Min(V.Game.HarvestUnits),units=V.F.Tiles.Where(t=>t.Ready).Sum(V.Game.HarvestUnits);
+        Must(each<=V.LoadLimit&&V.Capacity-V.Stock>=units,"Platz für die ganze Ernte");
+        harvest=Ui.GardenBrief("Ernten");
+        Must(harvest is {For:{} ripe,Needs:{} room,Block:null,Way:null}&&ripe.Contains($"2, zusammen {units} Stück")&&
+            room.Contains($"Lager {V.Capacity-V.Stock} Plätze frei"),"Ganze Ernte · "+harvest);
+        IEnumerable<int> Fill(int free){
+            var full=ValleyStore.Decode(ValleyStore.Encode(V));
+            for(int i=full.Capacity-full.Stock-free;i>0;i--){
+                (full.F.Free(true)>0?full.F.Bag:full.F.House)["apple"][1]++;
+                full.S.Lots.Add(new(full.F.Next++,"apple",1,1,full.F.Day,full.F.Day+Valley.ShelfLife("apple")-1));
+            }
+            LoadWorld(full);World.MorningView(V);yield return 0;
+        }
+        foreach(int step in Fill(each))yield return step;
+        harvest=Ui.GardenBrief("Ernten");
+        Must(harvest is {Effect:{} half,Way:{} sell,Block:null}&&half.Contains("Teilgabe · Platz für 1 von 2 Beeten")&&sell.Contains("verkaufen"),
+            "Lager für ein Beet von zwei · "+harvest);
+        foreach(int step in Fill(0))yield return step;
+        harvest=Ui.GardenBrief("Ernten");
+        Must(harvest is {Block:"Das Lager ist voll.",Way:not null,Effect:null},"Volles Lager · "+harvest);
+
+        // Der Hinweis am Werkzeug der Leiste zeigt diese Angaben, auch mit der Tastatur.
+        KeyPress(Key.F6);yield return 0;
+        Ui.FocusOn("Ernten");yield return 0;yield return 0;
+        Must(Ui.HasCursor&&Ui.ShownBrief=="Ernten","Angaben im Hinweis am Werkzeug · "+Ui.ShownBrief);
+        Ui.ClearCursor();yield return 0;
+        GD.Print($"OK WERKZEUGANGABEN · Saat für 1 von 3 Beeten mit Preis der Fehlmenge · Gießen {Measures.Show(need,Unit.Litre)} mit Teilgabe und Sperre · Kompost für 1 von 3 · Unkraut · Ernte {units} Stück, Platz für 1 von 2 Beeten, volles Lager · im Hinweis am Werkzeug");
     }
     // Prüfformat aus --tal-format=BREITExHÖHE, etwa 1280x720.
     static Vector2I? RequestedFormat(){
