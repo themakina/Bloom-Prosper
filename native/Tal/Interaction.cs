@@ -212,7 +212,10 @@ public partial class Hud
         ShownBrief=detailed?name:null;
         if(detailed&&locked&&brief.Block==null)brief=brief with{Block=text};
         float height=detailed?Math.Max(74,38+20*BriefRows(brief,496,15)):114;
-        float x=Math.Clamp(point.X-245,16,ScreenSize.X-540),y=point.Y>ScreenSize.Y-height-41?point.Y-height-32:point.Y+27;
+        // Über einer Schaltfläche steht der Hinweis über ihrer Oberkante, damit Fokus und Auswahl sichtbar bleiben.
+        var about=reasonIndex>=0?blocked.bounds:h.label!=null?h.rect:new Rect2(point,Vector2.Zero);
+        float top=about.Size.Y is >0 and <=120?about.Position.Y:point.Y;
+        float x=Math.Clamp(point.X-245,16,ScreenSize.X-540),y=point.Y>ScreenSize.Y-height-41?Math.Min(point.Y-height-32,top-height-6):point.Y+27;
         if(fields.Values.Any(f=>f.Visible&&f.GetGlobalRect().Intersects(new Rect2(x,y,520,height)))){
             x=point.X>800?18:1062;y=point.Y>465?113:Math.Min(650,ScreenSize.Y-height-16);
         }

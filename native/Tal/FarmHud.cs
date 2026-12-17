@@ -300,7 +300,7 @@ public partial class Hud
                 $"Reife Beete · keins, als Nächstes {next} "+(soon<=1?"morgen":$"in etwa {soon} Tagen"),
             Cost:"Handarbeit · kein Geld",
             Effect:ripe==0||fits==0?null:fits<ripe?$"Teilgabe · Platz für {fits} von {ripe} Beeten.":"Die Ernte räumt das Beet und kommt ins Lager.",
-            Needs:$"Lager {Many(room,"Platz","Plätze")} frei · Korb {limit} Stück je Beet",
+            Needs:(room==0?"Lager voll":$"Lager {Many(room,"Platz","Plätze")} frei")+$" · Korb {limit} Stück je Beet",
             Block:block,Way:way);
     }
 }
