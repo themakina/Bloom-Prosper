@@ -31,6 +31,12 @@ public sealed partial class Valley
             "Wärmeliebend. Braucht einen geschützten, sonnigen Platz."),
     ];
     public static bool TreeFruitKey(string key)=>Array.Exists(TreeFruits,t=>t.Key==key);
+    TreeFruit FruitOn(FruitTree t)=>FruitOf(By(t.Id)?.Cultivar);
+    // Tragen alle genannten Bäume dieselbe Frucht, heißen sie danach, sonst Obstbäume und Früchte.
+    (string Trees,string Fruits) TreeWords(IEnumerable<FruitTree> trees){
+        var kinds=trees.Select(FruitOn).Distinct().ToList();
+        return kinds.Count==1?(kinds[0].Tree[..^4]+"bäume",kinds[0].Plural):("Obstbäume","Früchte");
+    }
     public static TreeFruit FruitOf(string? cultivar)=>
         Array.Find(TreeFruits,t=>t.Key==(cultivar is {} id&&Library.Varieties.TryGetValue(id,out var card)?card.Orchard!.Fruit:"apple"))!;
     // Keep 3D-only goods and prices out of desktop games, even inside the same process.
@@ -89,7 +95,7 @@ public sealed partial class Valley
 
     Result PrepareSapling(Site b){
         if(!SaplingReady(b)&&b.Cultivar is {} key&&InDelivery(key))return No("Erst den bezahlten Jungbaum abholen.");
-        if(F.Money<BuildCost(b,0))return No($"Ein Apfelbaum kostet {Euro.Show(b.Price)}.");
+        if(F.Money<BuildCost(b,0))return No($"Ein {FruitOf(b.Cultivar).Tree} kostet {Euro.Show(b.Price)}.");
         var route=Map.Find(Player.Next??Player.At,b.Door);
         if(route==null)return No("Kein Zugang zum Pflanzloch.");
         Player.Jobs.Add(new("plant",b.Door,K:b.Cultivar??""));

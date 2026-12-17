@@ -214,7 +214,7 @@ public sealed partial class Valley
             1=>$"Frostnacht · {low} °C am Hof. Im Freiland sind wärmeliebende Kulturen gefährdet.",
             2=>$"Spätfrost · {low} °C am Hof. Im Freiland sind auch übliche Kulturen und Blüten gefährdet.",
             _=>$"Strenger Spätfrost · {low} °C am Hof. Im Freiland sind auch abgehärtete Kulturen gefährdet."})+
-            (blossoms>0?$" Blüten an {(blossoms==1?"1 Apfelbaum":$"{blossoms} Apfelbäumen")} erfroren.":""));
+            (blossoms>0?$" Blüten an {(blossoms==1?"1 "+FruitOn(S.Trees.First(x=>x.Frost>0)).Tree:$"{blossoms} {TreeWords(S.Trees.Where(x=>x.Frost>0)).Trees}n")} erfroren.":""));
     }
 
     // Einmal je Tagesabschluss, nach Trockenheit und Nässe und vor dem Vertrauen der Haushalte.
@@ -373,8 +373,8 @@ public sealed partial class Valley
             "harvest",fewer>0?$"−{fewer} Stück":"ohne Einbuße"));
 
         links.Add(new("blossom","Erfrorene Apfelblüten",
-            trees.Count==0?"Kein Apfelbaum auf dem Hof":frozen==0?$"{blooming} von {trees.Count} Apfelbäumen blühfähig · keine Blüte erfroren":
-                $"{frozen} von {trees.Count} Apfelbäumen mit Blütenfrost · bis {blossomLoss} Äpfel weniger je Ansatz"+(f is {Apples:>0}?$" · bisher {f.Apples} Äpfel weniger":""),
+            trees.Count==0?"Kein Apfelbaum auf dem Hof":frozen==0?$"{blooming} von {trees.Count} {TreeWords(trees).Trees}n blühfähig · keine Blüte erfroren":
+                $"{frozen} von {trees.Count} {TreeWords(trees).Trees}n mit Blütenfrost · bis {blossomLoss} {TreeWords(trees).Fruits} weniger je Ansatz"+(f is {Apples:>0}?$" · bisher {f.Apples} Äpfel weniger":""),
             !counts||frozen==0?0:frozen*2<Math.Max(1,trees.Count)?2:3,
             on?$"Ab Spätfrost erfrieren die Blüten blühfähiger Apfelbäume. Jeder Fruchtansatz dieses Jahres trägt dann weniger Äpfel: bei Leicht einen, bei Mittel einen je Nacht bis zwei, bei Stark zwei je Nacht bis vier. Mindestens ein Apfel bleibt."+mercy:off,
             "Gegen Blütenfrost hilft kein Vlies. Ein zweiter Baum in der Nähe bestäubt und bringt zwei Äpfel mehr je Ansatz.",
