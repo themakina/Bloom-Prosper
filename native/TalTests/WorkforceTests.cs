@@ -453,7 +453,8 @@ static class WorkforceTests
             int saves=0,stops=0,handed=0,built=0,early=0;
             for(int day=0;day<14;day++){
                 foreach(var t in v.F.Tiles){
-                    if(random.Next(3)==0)t.Soil.Moisture=10;
+                    // A rainy day saturates open beds again after loading (RainOnSoil). Dry beds only on dry days.
+                    if(random.Next(3)==0&&v.F.Weather!="rain")t.Soil.Moisture=10;
                     if(t.Crop!=""&&!t.Ready&&random.Next(4)==0)t.Weed=true;
                 }
                 if(random.Next(2)==0)v.BookShift("enno",v.F.Day,300+5*random.Next(40),120+30*random.Next(9));

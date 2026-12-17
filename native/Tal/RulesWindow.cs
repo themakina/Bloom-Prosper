@@ -17,13 +17,13 @@ public partial class Hud
     int OpenOffers(){int n=0;foreach(var o in V.RuleOffers)if(o.Day==F.Day)n++;return n;}
     static string? NextMode(string? mode)=>mode switch{null=>"ask","ask"=>"auto",_=>null};
     static string ModeNote(string trigger,string? mode)=>RuleBook.ActionOf(trigger)==null?
-        "Saatvorrat, Lager und Kasse melden sich nur. Eine Handlung dafür gibt es noch nicht.":mode switch{
+        "Saatvorrat, Lager, Kasse und Vertrag melden sich nur. Eine Handlung dafür gibt es noch nicht.":mode switch{
         "ask"=>$"Die Regel schlägt „{Valley.ActionName(trigger)}“ vor. Du bestätigst unter Vorschläge, bis zum Abend.",
         "auto"=>$"Die Regel gibt „{Valley.ActionName(trigger)}“ selbst in Auftrag. Bist du beschäftigt, wird es ein Vorschlag.",
         _=>$"Die Regel meldet sich nur. Mit Vorschlagen oder Selbst kann sie „{Valley.ActionName(trigger)}“ übernehmen."};
 
     static int RuleStep(string trigger)=>trigger is "dry" or "well" or "store" or "cash"?5:trigger=="absent"?2:1;
-    static int RuleDefault(string trigger)=>trigger switch{"dry"=>35,"seeds"=>10,"well"=>20,"store"=>90,"cash"=>50,"absent"=>24,_=>1};
+    static int RuleDefault(string trigger)=>trigger switch{"dry"=>35,"seeds"=>10,"well"=>20,"store"=>90,"cash"=>50,"absent"=>24,"deal"=>2,_=>1};
     // Eine Vertretung kostet eine Schicht auf Abruf, eine Wasserlieferung nur wenige Euro.
     static int BudgetDefault(string trigger)=>trigger=="absent"?80:10;
     static string RuleValue(string trigger,int limit)=>trigger switch{
@@ -33,6 +33,7 @@ public partial class Hud
         "store"=>$"{limit} %",
         "cash"=>$"{limit} €",
         "absent"=>$"{limit} Stunden",
+        "deal"=>limit==0?"am Liefertag":limit==1?"1 Tag vorher":$"{limit} Tage vorher",
         _=>limit==1?"1 Beet":$"{limit} Beete"
     };
     static string RuleNote(string trigger)=>trigger switch{
@@ -42,6 +43,7 @@ public partial class Hud
         "store"=>"Meldet, sobald das Lager mindestens so weit belegt ist.",
         "cash"=>"Meldet, wenn in der Kasse weniger Geld liegt als die Grenze.",
         "absent"=>"Meldet, wenn jemand mit Vertrag heute oder morgen fehlt, die Schicht so bald beginnt und noch niemand einspringt.",
+        "deal"=>"Meldet, wenn die nächste Lieferung aus dem Liefervertrag so bald fällig ist und der freie Vorrat in der Vertragsgüte nicht reicht.",
         _=>"Meldet, sobald mindestens so viele Beete erntereif sind."
     };
 
@@ -87,12 +89,12 @@ public partial class Hud
 
     void NewRulePane(IReadOnlyList<FarmRule> rules)
     {
-        // Sieben Auslöser in zwei Reihen zu vier.
+        // Acht Auslöser in zwei Reihen zu vier.
         void Trigger(float x,float y,string key,string title){
             ChoiceButton(x,y,110,44,title,()=>{ruleTrigger=key;ruleLimit=RuleDefault(key);ruleBudget=BudgetDefault(key);},ruleTrigger==key,size:16,control:"Regel "+title);
         }
         Trigger(870,244,"dry","Feuchte");Trigger(989,244,"seeds","Saatvorrat");Trigger(1108,244,"ripe","Ernte");Trigger(1227,244,"well","Brunnen");
-        Trigger(870,294,"store","Lager");Trigger(989,294,"cash","Kasse");Trigger(1108,294,"absent","Ausfall");
+        Trigger(870,294,"store","Lager");Trigger(989,294,"cash","Kasse");Trigger(1108,294,"absent","Ausfall");Trigger(1227,294,"deal","Vertrag");
         Hint(RuleNote(ruleTrigger),870,362,467,Fade,15,21);
         var (min,max)=RuleBook.Range(ruleTrigger);
         ruleLimit=Math.Clamp(ruleLimit,min,max);
@@ -107,7 +109,7 @@ public partial class Hud
         T(ruleDaily==1?"1 Meldung":$"{ruleDaily} Meldungen",1080,474,180,19,Ink,true);
         Button(1266,452,44,44,"+",()=>ruleDaily=Math.Min(3,ruleDaily+1),blocked:ruleDaily<3?null:"Höchstens drei Meldungen am Tag.",size:20,control:"Regel Tag mehr");
 
-        // Arbeitsweise. Saatvorrat, Lager und Kasse melden nur.
+        // Arbeitsweise. Saatvorrat, Lager, Kasse und Vertrag melden nur.
         string? none=RuleBook.ActionOf(ruleTrigger)==null?"Für diesen Auslöser gibt es noch keine Handlung. Die Regel meldet sich nur.":null;
         if(none!=null)ruleMode=null;
         ChoiceButton(870,506,150,44,"Melden",()=>ruleMode=null,ruleMode==null,size:17,control:"Regel Melden");
