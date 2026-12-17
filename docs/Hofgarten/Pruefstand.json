@@ -520,12 +520,20 @@
           "results": "04ff0ecfc1477186e5d4235521467fa9fa5f8596b4857e84065d63a8387e75d2"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "00b50db4d6fa52327aa900fcf89a5905bf00bd3253aedca2faea98beb12b25f0",
+      "results": "e3d9bd1922aed883b5d24f0176629bbca1490e2e8ce8320dccfc0c1dba9209d0",
+      "supplement": [
+        "Regelausloeser-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "00b50db4d6fa52327aa900fcf89a5905bf00bd3253aedca2faea98beb12b25f0",
-  "results": "e3d9bd1922aed883b5d24f0176629bbca1490e2e8ce8320dccfc0c1dba9209d0",
+  "code": "f8f47a6774c039d6947e0607411164520a01842b97e0fe6ae23fa7d5816e19e0",
+  "results": "72554dfef259192e68c4d5de5be2ea31f34add450f5ee353e86a7828a201d78a",
   "supplement": [
-    "Regelausloeser-Linux.txt"
+    "Personalordnung-Linux.txt"
   ]
 }
