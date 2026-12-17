@@ -109,7 +109,7 @@ LOG.update(Regelkern='Saatliste-Linux',Regelspiel='Saatliste-Linux')
 LOG.update(Kulturkern='Kulturvielfalt-Linux',Kulturspiel='Kulturvielfalt-Linux')
 PROBE_TYPES.update(Kulturkern='Kern',Kulturspiel='Spiel')
 EVIDENCE.update(Kulturkern='Pflanzenkatalog im Linux-Kern',Kulturspiel='Linux-Client ohne Bildausgabe')
-LOG.update(Balancekern='Landpreis-Linux',Balancespiel='Landpreis-Linux')
+LOG.update(Balancekern='Balancevarianten-Linux',Balancespiel='Balancevarianten-Linux')
 PROBE_TYPES.update(Balancekern='Kern',Balancespiel='Spiel')
 EVIDENCE.update(Balancekern='Grundstückspreise im Linux-Kern',Balancespiel='Linux-Client ohne Bildausgabe')
 # More fruit trees besides the apple: the complete core run shares its own Linux log.
