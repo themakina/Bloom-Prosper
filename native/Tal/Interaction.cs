@@ -42,6 +42,8 @@ public partial class Hud
         }
     }
     string? visibleTip;
+    // Welche Schaltfläche ihre Angaben im Hinweis gerade zeigt. Die Proben lesen daraus.
+    internal string? ShownBrief;
     string valueAtPointer="",tipKey="";
     int reasonIndex=-1;
     void FocusReason(bool reverse){
@@ -116,7 +118,7 @@ public partial class Hud
         return visibleTip??"";
     }
     void HoverTip(){
-        visibleTip=null;tipKey="";
+        visibleTip=ShownBrief=null;tipKey="";
         if(!Examining&&flyout==""&&App.ResumeDraft!=null&&App.Panel is "" or "station" or "find" or "jobs" or "supply" or "inbox" or "info"&&(!InPanel||panelRect.Position.X>370)){
             Card(24,553,296,54,Pine,12);
             Button(32,561,280,38,"Entwurf fortsetzen    Strg + Y",App.ResumeDraft,false,true,true,16,"Fortsetzen");
@@ -202,8 +204,12 @@ public partial class Hud
         if(text==null)return;
         visibleTip=text;
         // Mit Kurzangaben zeigt der Hinweis Ziel, Kosten, Wirkung, Bedarf, Sperre und Ausweg als Zeilen.
+        // Die Gartenwerkzeuge der Leiste nennen ihre Angaben erst hier, mit den Werten dieses Augenblicks.
         ActionBrief brief=default;
-        bool detailed=(extra.label??h.label) is {} name&&briefs.TryGetValue(name,out brief);
+        string? name=extra.label??h.label;
+        bool detailed=name!=null&&briefs.TryGetValue(name,out brief);
+        if(!detailed&&name!=null&&ToolBrief(name,point) is {} garden){brief=garden;detailed=true;}
+        ShownBrief=detailed?name:null;
         if(detailed&&locked&&brief.Block==null)brief=brief with{Block=text};
         float height=detailed?Math.Max(74,38+20*BriefRows(brief,496,15)):114;
         float x=Math.Clamp(point.X-245,16,ScreenSize.X-540),y=point.Y>ScreenSize.Y-height-41?point.Y-height-32:point.Y+27;
