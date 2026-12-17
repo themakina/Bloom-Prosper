@@ -161,6 +161,7 @@ Der Katalog unterschätzt einzelne Karten: Blütenfrost (Krankheiten und Schädl
 Die Projektleitung wünscht einen Balance-Durchgang nach dem Vorbild anderer Hofsimulationen (17.12.). Stufe 1 ist eine Messung: `Tal.Tests.dll --balance <Welten> <Tage>` (native/TalTests/BalanceTrials.cs). Befund und Vergleich mit Stardew Valley, Farming Simulator und Harvest Moon stehen in [Spielregeln und Balance](GAME_BALANCE.md#in-entwicklung-auf-main--wie-fühlt-sich-das-erste-jahr-an).
 
 - Stufe 2 (BP-010.01): Jede weitere Zukauffläche kostet je bereits zugekaufter Fläche 50 % ihres Grundpreises mehr. Die volle Hoffläche ist in der Messung an Tag 57 statt an Tag 30 bezahlt.
+- Messung Nachlässig (17.12.): Wer nur jeden zweiten Tag gießt und nie jätet, erntet 27 % weniger und verdient im ersten Jahr die Hälfte; Wetter kostet beide Höfe höchstens fünf Stück. Vorschlag: Wetterketten für Höfe, die Warnungen übergehen, spürbarer machen.
 - Nächste Stufen, jeweils vor und nach der Änderung mit `--balance` gemessen: Saatgut auf Anschreiben als Puffer am Anfang, neue Ausbauziele über das erste Jahr hinaus, eine Messung mit genutzten Zukaufflächen, kleine laufende Kosten je Beet, Hitze, Gewitterguss, Hagel, einen nachlässigen Hof sowie Schuppen, Kühlung, Land und Personal in die Messung aufnehmen.
 
 ## Weitere offene Prüfungen
