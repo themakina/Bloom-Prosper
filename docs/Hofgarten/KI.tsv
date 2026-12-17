@@ -72,7 +72,7 @@ BP-075	Traktor und Fuhrpark	machines	Geräte	Geplant	–
 BP-076	Werkstatt und Antriebe	machines	Geräte	Geplant	–
 BP-077	Gerätekette und Präzisionsanbau	machines	Geräte	Geplant	–
 BP-078	Maschinenmarkt und Einsatzplanung	machines	Geräte	Geplant	–
-BP-079	Automation und Smart Home	automation	Bloom Automation	Geplant	–
+BP-079	Automation und Smart Home	automation	Bloom Automation	Kein Modellauftrag	–
 BP-080	Native Weltentscheidungen	dynamics	Bloom Dynamics	Aktion mit Modellwahl	dynamics.outing
 BP-081	Lokale Modellanbindung	intelligence	Bloom Intelligence	Technische Anbindung	–
 BP-082	Bloom Validation	validation	Bloom Validation	Teilauskunft	validation.inspect
@@ -393,7 +393,7 @@ BP-025.13	Funktionale Zonen mit eigenen Regeln	workforce	Bloom Workforce	Geplant
 BP-106.02	Betriebsübersicht mit Sprung zur Ursache	space	Bloom Space	Kein Modellauftrag	–
 BP-024.07	Aufgabenprioritäten in sechs Stufen	priority	Arbeitsplanung	Geplant	–
 BP-025.12	Mehr Angestellte mit Gruppen und Leitung	workforce	Bloom Workforce	Geplant	–
-BP-079.01	Betriebsregeln mit Auslöser, Grenzen und Verlauf	automation	Bloom Automation	Geplant	–
+BP-079.01	Betriebsregeln mit Auslöser, Grenzen und Verlauf	automation	Bloom Automation	Kein Modellauftrag	–
 BP-066.05	Preisaufschlüsselung für jeden Verkaufsweg	households	Haushalte	Kein Modellauftrag	–
 BP-066.06	Lieferverträge mit Machbarkeitsprüfung	market	Bloom Market	Geplant	–
 BP-103.13	Hitzewelle, Hagel, Starkregen und Überflutung	climate	Bloom Atmosphere	Kein Modellauftrag	–
