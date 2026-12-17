@@ -1,17 +1,17 @@
 # Registerprüfung · 1.1.0.0 · 2026-12-17
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...2280bbe56e8d74d623501366f86a507363760b9af26053be4953ff25d639b06e) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/9f22ba0496c94cab0db31235b83b0861d640b42044d674f1dbaed438ec86a0f0) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.1.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...02750b9830d43ebcb01da6b0510020d7e9cc73951facaee5d7070a28b26e1015) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/aa2fbf8411d9184ccd72d4e983c214c3ddb6a16e30c9fc67906501b6eefc6fe3) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.1.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 453 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.0.0.0 | 1.1.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7274 |
+| Roslyn-Einträge | 4231 | 7278 |
 | Eigene Unterfunktions-IDs | 168 | 314 |
 | Themen mit eigener Untergliederung | 59 | 71 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · Verschiebung 2, geändert 488, neu 3049, nicht zugeordnet 6, verschoben und geändert 11, Überarbeitet 31. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · Verschiebung 2, geändert 488, neu 3053, nicht zugeordnet 6, verschoben und geändert 11, Überarbeitet 31. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -105,6 +105,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 - BP-106.02 ist auch für [Erste Reife nach Nächten in der Betriebsübersicht unter Linux](https://github.com/themakina/Bloom-Prosper/blob/291c1e25c7e89459f0afb5bb51b6c9c2f3605039921f95b765674130a9a2ab29/docs/Weitental2/Tests31/Erntereife-Linux.txt) im Kern und im Client geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode 51ed6ca. Ein Ernteplan über mehrere Tage, Wirtschaftsrisiken und der Sprung zur einzelnen Lieferung fehlen noch.
 - BP-106.02 ist auch für [Gefährdete Vertragslieferung in der Betriebsübersicht unter Linux](https://github.com/themakina/Bloom-Prosper/blob/f4fd03cee83e3f360714110f4d9f7d6eef53f0c9a80f857c51af54a6331e8e96/docs/Weitental2/Tests31/Vertragslieferung-Linux.txt) im Kern und im Client geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode 78a1b39. Ein Ernteplan über mehrere Tage, weitere Wirtschaftsrisiken und das Hervorheben der einzelnen Bestellung im Lieferplan fehlen noch.
 - BP-010.01 ist für [Grundstückspreise je Zukauf unter Linux](https://github.com/themakina/Bloom-Prosper/blob/70c44feaa1b6ebe82d9423b21009a73e7b725fc0ea82b303a59c6663ef97eac9/docs/Weitental2/Tests31/Landpreis-Linux.txt) im Kern und im Client geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode d5f3f8f. Eine Messung mit genutzten Zukaufflächen und Windows fehlen noch.
+- BP-010.01 ist auch im Lauf [Balance-Messung mit nachlässigem Hof, Talgeschehen und Wachstum unter Linux](https://github.com/themakina/Bloom-Prosper/blob/aa2fbf8411d9184ccd72d4e983c214c3ddb6a16e30c9fc67906501b6eefc6fe3/docs/Weitental2/Tests31/Balancevarianten-Linux.txt) im Kern und im Client belegt. Der Lauf ergänzt nur die Balance-Messung und enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode 02750b9.
 - BP-091.07 ist für die [Ursachen für Güte und Ertrag unter Linux](https://github.com/themakina/Bloom-Prosper/blob/71ff95243cad0f2546ec9aa7122b4b81fa9794ec71401a47075d5f761eed8ecf/docs/Weitental2/Tests31/Ursachen-Linux.txt) im Kern und im Client geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode e7095fe. Ursachen für Gewinn und Aufträge fehlen noch.
 - BP-079.01 ist für die [Betriebsregeln unter Linux](https://github.com/themakina/Bloom-Prosper/blob/5cda6cd35407235858f9122e8775c352e5e184afd474e6c004431aefe87a563e/docs/Weitental2/Tests31/Betriebsregeln-Linux.txt) im Kern und im Client geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode bb1aaf3. Die Regeln sind teilweise umgesetzt: Sie melden sich als Hinweis, Vorschlag mit Bestätigung und eigene Ausführung fehlen.
 - BP-079.01 ist auch für [Brunnen, Lager und Kasse in den Betriebsregeln unter Linux](https://github.com/themakina/Bloom-Prosper/blob/e3d9bd1922aed883b5d24f0176629bbca1490e2e8ce8320dccfc0c1dba9209d0/docs/Weitental2/Tests31/Regelausloeser-Linux.txt) im Kern und im Client geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode 00b50db.
