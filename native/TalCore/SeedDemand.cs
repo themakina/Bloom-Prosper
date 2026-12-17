@@ -38,7 +38,7 @@ public sealed partial class Valley
         List<BasketLine> target=[];
         if(looseCount>0)target.Add(new(crop,looseCount));
         if(packCount>0)target.Add(new(pack,packCount));
-        var reserved=Player.Jobs.Where(j=>j.Tool=="sow").Select(j=>j.Id).ToHashSet();
+        var reserved=Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow").Select(j=>j.Id).ToHashSet();
         int open=F.Tiles.Count(t=>t.Crop==""&&!reserved.Contains(t.Id));
         return new(beds,required,free,ordered,held,missing,open,[..target],total,loose,missing-best);
     }

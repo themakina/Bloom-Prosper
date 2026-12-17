@@ -112,7 +112,8 @@ public sealed partial class Valley
         return Game.Buy(key,units);
     }
     public int FreeSeed(string key)=>FreeSeed(key,Player.Jobs);
-    int FreeSeed(string key,List<TaskOrder> jobs)=>F.Seeds[key]-jobs.Where(j=>j.Tool=="sow"&&j.K==key).Sum(j=>j.SeedCost);
+    // Sowings handed to the staff keep their seed as well.
+    int FreeSeed(string key,List<TaskOrder> jobs)=>F.Seeds[key]-jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow"&&j.K==key).Sum(j=>j.SeedCost);
     public Result Order(string tool,Cell at,string key="")=>Order(tool,at,key,0);
     public Result Order(string tool,Cell at,string key,int density)=>Order(tool,at,key,density,100);
     Result Order(string tool,Cell at,string key,int density,int target)=>QueueTask(tool,at,key,density,target,null);
@@ -409,7 +410,7 @@ public sealed partial class Valley
         if(j.Tool=="earth")return FinishEarth(j);
         if(j.Tool.StartsWith("fish_",StringComparison.Ordinal))return FinishFishing(j);
         if(j.Tool is "cook" or "jar")return DoKitchen(j);
-        if(j.Tool.StartsWith("hen_",StringComparison.Ordinal))return DoPoultry(j);
+        if(j.Tool.StartsWith("hen_",StringComparison.Ordinal))return DoPoultry(actor,j);
         if(j.Tool=="plant")return Plant(j.Goal,j.K);
         if(j.Tool=="roots")return GiveWater(j.Id);
         if(j.Tool=="pick")return Pick(j.Id);
