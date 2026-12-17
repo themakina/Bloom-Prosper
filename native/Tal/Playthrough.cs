@@ -161,6 +161,7 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-klang")){foreach(var frame in SoundChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-kauf")){foreach(var frame in ShopChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-uebersicht")){foreach(var frame in OverviewChecks())yield return frame;yield break;}
+        if(OS.GetCmdlineUserArgs().Contains("--tal-regeln")){foreach(var frame in RulesChecks())yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-qualitaet")){foreach(var frame in QualityChecks())yield return frame;yield break;}
         if(LiveModel() is {} live){foreach(var frame in MindLiveChecks(live.Port,live.Name))yield return frame;yield break;}
         if(OS.GetCmdlineUserArgs().Contains("--tal-mind")){
@@ -319,6 +320,7 @@ public partial class Main
         foreach(var frame in ShowChecks())yield return frame;
         foreach(var frame in EnterpriseChecks())yield return frame;
         foreach(var frame in OverviewChecks())yield return frame;
+        foreach(var frame in RulesChecks())yield return frame;
         foreach(var frame in WorldChecks())yield return frame;
         foreach(var frame in StaffChecks())yield return frame;
         CameraChecks();

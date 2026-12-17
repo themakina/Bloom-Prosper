@@ -72,7 +72,7 @@
 076|machines|Geplant|–
 077|machines|Geplant|–
 078|machines|Geplant|–
-079|automation|Geplant|–
+079|automation|Kein Modellauftrag|–
 080|dynamics|Aktion mit Modellwahl|dynamics.outing
 081|intelligence|Technische Anbindung|–
 082|validation|Teilauskunft|validation.inspect
@@ -393,7 +393,7 @@
 106.02|space|Kein Modellauftrag|–
 024.07|priority|Geplant|–
 025.12|workforce|Geplant|–
-079.01|automation|Geplant|–
+079.01|automation|Kein Modellauftrag|–
 066.05|households|Kein Modellauftrag|–
 066.06|market|Geplant|–
 103.13|climate|Kein Modellauftrag|–

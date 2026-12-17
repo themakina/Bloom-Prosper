@@ -476,3 +476,5 @@ kleinspiel31|Tal/DeviceWindow.cs|Tal/MindLiveChecks.cs|Kleinspiel|OK ECHTMODELL 
 kleintage31|TalCore/DecisionMemory.cs|TalTests/RealModelTests.cs|Kleinkern|OK ECHTMODELL TAGESLAUF · gemma-4-e2b-it ·|Days
 lage31|TalCore/FarmOverview.cs|TalTests/OverviewTests.cs|Lagekern|OK BETRIEBSÜBERSICHT ·|Run
 lagespiel31|Tal/OverviewWindow.cs|Tal/OverviewChecks.cs|Lagespiel|OK BETRIEBSÜBERSICHT IM HOFBUCH ·|OverviewChecks
+betriebsregeln31|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Regelkern|OK BETRIEBSREGELN ·|Run
+betriebsregelspiel31|Tal/RulesWindow.cs|Tal/RulesChecks.cs|Regelspiel|OK BETRIEBSREGELN IM HOFBUCH ·|RulesChecks

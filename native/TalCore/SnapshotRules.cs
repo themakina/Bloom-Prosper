@@ -138,6 +138,7 @@ internal static class SnapshotRules
         Require(CropCover.Valid(s),"Ernteversicherung, Beitrag oder Erstattung");
         Require(HouseholdBook.Valid(s),"Haushaltsbuch");
         Require(Chronicle.Valid(s),"Hofchronik, Auszeichnungen oder Stammkunden");
+        Require(RuleBook.Valid(s),"Betriebsregeln oder ihr Verlauf");
         Require(Valley.ValidCostBook(s),"Betriebsrechnung");
         var beds = f.Tiles.ToDictionary(b => b.Id);
         Require(beds.Count == s.Sites.Count(x => x.Grows), "Beetanzahl");

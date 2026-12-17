@@ -4,7 +4,7 @@
 
 **124 Themen** mit 114 aktiven Umsetzungsthemen. Alle 2226 verfügbaren G/E-Originale haben eine Zuordnung. Von 342 früheren Verknüpfungen bleiben 328 unverändert, vierzehn haben einen begründeten Themenwechsel. 1.884 weitere Texte sind erstmals einem BP-Thema zugeordnet. Zuordnung ist keine fachliche Abnahme.
 
-**277 Teilfunktionen unter 68 Themen** · [13 Prüfdimensionen](docs/Hofgarten/Teilfunktionen.tsv) · [Komponenten und Tests](docs/Hofgarten/Module.tsv) · [Codebasis](https://github.com/themakina/Bloom-Prosper/commit/6460e24c14b29e660750e530c86126c329e9168a111c1cc8982f060513c8a429). Für die übrigen Themen ist die Untergliederung offen. Die Bewertung bezieht sich auf den jeweiligen Teilumfang. Plan und Nachweis getrennt lesen.
+**277 Teilfunktionen unter 68 Themen** · [13 Prüfdimensionen](docs/Hofgarten/Teilfunktionen.tsv) · [Komponenten und Tests](docs/Hofgarten/Module.tsv) · [Codebasis](https://github.com/themakina/Bloom-Prosper/commit/bb1aaf3b2f8dd342c7e9d087d22b1157b9ea14814056409694d2b9a79f9d330a). Für die übrigen Themen ist die Untergliederung offen. Die Bewertung bezieht sich auf den jeweiligen Teilumfang. Plan und Nachweis getrennt lesen.
 
 **Technik und Grafik** · [71 verbindliche Prüfabschnitte](docs/Hofgarten/Qualitaet.psv) sind den bestehenden BP-Themen zugeordnet. Sie erhöhen weder Themenzahl noch Fortschritt. [Interne Prüfung](CODE_QUALITY.md) · [Grafik und Leistungsmessung](docs/Weitental2/GRAFIK.md)
 
@@ -19,8 +19,8 @@ Im gesonderten Archiv liegen 3.124 Texte, einschließlich der 2.226 zeichenident
 | Einordnung | Themen | Aussage |
 | --- | ---: | --- |
 | Spielbarer Umfang | 9 | Der beschriebene Ablauf funktioniert im geprüften Teilbereich. |
-| Teilumfang | 87 | Ein Teil ist vorhanden. Weitere Integration oder Qualität bleibt offen. |
-| Geplant | 17 | Für das Ziel fehlt ein hinreichender Nachweis im 3D-Spiel. |
+| Teilumfang | 88 | Ein Teil ist vorhanden. Weitere Integration oder Qualität bleibt offen. |
+| Geplant | 16 | Für das Ziel fehlt ein hinreichender Nachweis im 3D-Spiel. |
 | Altstand | 1 | Frühere Umsetzung vorhanden. Gleichwertige 3D-Bedienung offen. |
 | Vorgabe | 8 | Verbindlicher Qualitätsmaßstab ohne Fortschrittspunkte. |
 | Ersetzt | 2 | Durch spätere Entscheidungen ersetzt. |
@@ -126,7 +126,7 @@ Jede Probe gilt für den angegebenen Spielcode und die jeweilige Plattform. [Pr�
 | **BP-076 · Werkstatt und Antriebe**<br>Maschinen G25-0760 · SYS-05, SYS-16, SYS-20, SYS-24, SYS-25, SYS-30, SYS-31, SYS-32, SYS-33, SYS-38 | Inspektion, Ersatzteile, Mechaniker, mobiler Service, Ausfallrisiko, Diesel, Benzin, Strom, Bioantriebe und Hoftankstelle<br>**Prüfen** · Last, Gewicht, Hang, Leerlauf, Defekte und Zustand verändern Verbrauch und Kosten. Service braucht passende Teile und Zeit. | Geplant<br>P2 · 13 | Offen |
 | **BP-077 · Gerätekette und Präzisionsanbau**<br>Maschinen  · SYS-25, SYS-28 | Bodenprobe bis Nachernte, Anbaugeräte, Hoflader, Mähdrescher, Muldenkipper, Anhänger, Mäher, GPS, Drohnen, Sensoren und Roboter. Sechs Studien für Geräte und Zubehör nach Leistung und Aufnahme vergleichen.<br>**Prüfen** · Kompatibilität, Kapazität und Ertragskarte messen. Geräte, Räder und Hydraulik nur bei echter Tätigkeit animieren. Für echte Arbeit zusätzlich Raum, Anschluss, Last und Einsatz prüfen. | Geplant<br>P2 · 13 | Offen |
 | **BP-078 · Maschinenmarkt und Einsatzplanung**<br>Maschinen G26-0812 · SYS-18, SYS-19, SYS-25, SYS-30, SYS-31 | Miete, Leasing, Gebrauchtmarkt, Inzahlungnahme, Maschinenring, Restaurierung und Recycling<br>**Prüfen** · Auslastung und Vollkosten je Standort auch für autonome Unternehmen prüfen. Kein unendlicher Wiederverkaufsgewinn. | Geplant<br>P2 · 8 | Offen |
-| **BP-079 · Automation und Smart Home**<br>M19 G14-0424, G16-0471, G16-0472, G16-0480, G34-1019, G34-1020, G34-1022, G34-1023, G34-1024, G34-1025, G34-1026, G34-1027, G34-1028, G34-1029, G34-1034, G41-1281, E18-0589, E18-0590, E50-1689, E50-1738 · SYS-04, SYS-11, SYS-19, SYS-21, SYS-33, SYS-36, SYS-38 | Regeln für Bewässerung, Licht, Sensorik, Saat, Ernte, Futter, Handel, Personal, Produktion, Lager, Energie und Transport<br>**Prüfen** · Manuelle Arbeit bleibt möglich. Gleiche Ressourcen, Voraussetzungen und Grenzen für alle Auslöser. | Geplant<br>P2 · 8 | Offen |
+| **BP-079 · Automation und Smart Home**<br>M19 G14-0424, G16-0471, G16-0472, G16-0480, G34-1019, G34-1020, G34-1022, G34-1023, G34-1024, G34-1025, G34-1026, G34-1027, G34-1028, G34-1029, G34-1034, G41-1281, E18-0589, E18-0590, E50-1689, E50-1738 · SYS-04, SYS-11, SYS-19, SYS-21, SYS-33, SYS-36, SYS-38 | Regeln für Bewässerung, Licht, Sensorik, Saat, Ernte, Futter, Handel, Personal, Produktion, Lager, Energie und Transport<br>**Prüfen** · Manuelle Arbeit bleibt möglich. Gleiche Ressourcen, Voraussetzungen und Grenzen für alle Auslöser. | Teilumfang<br>P2 · 8 | [Code](native/TalCore/FarmRules.cs) [Test](native/TalTests/RuleTests.cs) [Betriebsregeln im Linux-Kern · bb1aaf3b2f8d](docs/Weitental2/Tests31/Betriebsregeln-Linux.txt) |
 
 ## Weltgedächtnis und Intelligenz
 
@@ -565,7 +565,7 @@ Proben gelten ausschließlich für die konkret verlinkte Zeile. Automatisierte E
 
 | Teilfunktion | Umfang und Zugang | Stand und Teilproben | Nächste Prüfung |
 | --- | --- | --- | --- |
-| BP-079.01 · Betriebsregeln mit Auslöser, Grenzen und Verlauf | –<br>– | Geplant<br> | Regeln aus Auslöser, Bedingung, Zuständigkeit, Handlung, Kosten- und Mengenlimit, Priorität, Wiederholung und Abbruch, wählbar als manuell, Hinweis, Vorschlag mit Bestätigung, teilautomatisch oder automatisch. Beispiele: Gießen unter 35 % Bodenfeuchte, Einkaufsvorschlag unter zehn Saatpackungen, Ernte im Zeitfenster. Abnahme: Konkurrieren zwei Regeln um dieselbe Ressource, wird nichts doppelt reserviert, kein Limit überschritten und keine Schleife ausgelöst. Jede Ausführung steht im Verlauf und lässt sich übersteuern. |
+| BP-079.01 · Betriebsregeln mit Auslöser, Grenzen und Verlauf | Unter Hofbuch → Übersicht → Regeln legt der Hof bis zu zwölf Regeln an: Beet unter einer Feuchtegrenze von 5 bis 95 %, Saatvorrat unter 1 bis 99 Samen oder mindestens 1 bis 50 erntereife Beete, je mit 1 bis 3 Meldungen am Tag. Jede eingeschaltete Regel prüft zu jeder vollen Stunde ihren Auslöser und meldet sich als Hinweis in der Hofpost, beim trockensten Beet und bei der Ernte mit dem Beet als Ort. Derselbe Befund meldet sich am selben Tag nur einmal. Regeln lassen sich ruhen lassen und entfernen, doppelte Regeln sind gesperrt. Der Verlauf hält die letzten 60 Meldungen mit Tag, Uhrzeit, Regel und Ort und bleibt beim Entfernen erhalten. Regeln und Verlauf stehen im optionalen Zusatzobjekt Rules des Spielstands, das Laden weist beschädigte Regeln zurück. Eine Regel reserviert nichts und handelt nicht selbst.<br>Hofbuch → Übersicht → Regeln → Feuchte, Saatvorrat oder Ernte → Regel anlegen | Teilweise implementiert<br>[betriebsregeln31](docs/Weitental2/Tests31/Betriebsregeln-Linux.txt#L288) · [betriebsregelspiel31](docs/Weitental2/Tests31/Betriebsregeln-Linux.txt#L403) | Modi Vorschlag mit Bestätigung, teilautomatisch und automatisch mit Zuständigkeit, Handlung, Kosten- und Mengenlimit, Priorität und Abbruch; weitere Auslöser wie Wasser im Brunnen, Lager, Kasse und Zeitfenster für die Ernte; Übersteuern einer Ausführung. Abnahme: Konkurrieren zwei Regeln um dieselbe Ressource, wird nichts doppelt reserviert, kein Limit überschritten und keine Schleife ausgelöst. Jede Ausführung steht im Verlauf und lässt sich übersteuern. Persönliche Abnahme steht aus. |
 
 ### BP-080 · Native Weltentscheidungen
 
