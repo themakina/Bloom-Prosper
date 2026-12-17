@@ -474,7 +474,8 @@ public partial class Hud
                         var seed=V.CanSaveSeed(tile);
                         Button(Left,468,Span,37,pollinated?"Statt Ernte   ·   Kreuzungssaat nehmen und räumen":"Statt Ernte   ·   Saat nehmen und räumen",()=>App.Act(V.Order("save_seed",b.At)),
                             blocked:seed.Ok?null:seed.Message,size:15,control:"Saat gewinnen",
-                            advice:pollinated?"Die Saat trägt die Anlagen von Mutter und Pollenspender. Eine Frischernte würde die Kreuzung verwerfen.":"Die Saat kommt als eigener Posten in die Saatgutbank. Das Beet wird dabei geräumt.");
+                            advice:(pollinated?"Die Saat trägt die Anlagen von Mutter und Pollenspender. Eine Frischernte würde die Kreuzung verwerfen.":"Die Saat kommt als eigener Posten in die Saatgutbank. Das Beet wird dabei geräumt.")+
+                                (V.Selecting(tile) is {} chosen?$" Mit der Auslese auf {Genome.Traits[(int)chosen]} bleibt von {Genome.Choice} Nachkommen der beste, dafür {V.SeedPortions(tile)} statt {V.Game.HarvestUnits(tile)} Saatportionen.":""));
                     }else T((pollinated?"Bestäubt   ·   für die Saat":"Für Saatgut")+(tile.Ripening==1?" noch eine Nacht":" noch zwei Nächte")+" stehen lassen",Left,487,Span,16,Green);
                 }else if(pollinated)T(V.BloomState(tile)+"   ·   ausreifen lassen",Left,487,Span,16,Green);
                 else if(bredBed&&V.InBloom(tile))Button(Left,468,Span,37,"Blüht heute   ·   Kreuzung planen",()=>OpenSeedBank(bed:b.Id),size:15,control:"Kreuzung planen",
