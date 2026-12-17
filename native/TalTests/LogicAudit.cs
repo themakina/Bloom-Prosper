@@ -413,6 +413,23 @@ static class LogicAudit
         return node.ToJsonString();
     }
 
+    // Auskünfte zum nächsten Schritt über alle Höfe und Szenarien eines Laufs, davon auf dem laufenden Hof.
+    static int Asked, Daily;
+
+    // Die Auskunft zum nächsten Schritt („Heute am Hof“) und die Möglichkeiten lesen nur den Spielstand:
+    // Sie lösen keinen Auftrag aus, reservieren nichts und verändern keinen Wert, auch wenn der Client sie jedes Bild fragt.
+    static void Quiet(Trial run, string? before = null)
+    {
+        if (before == null) { run.V.FlushNotes(); before = Raw(run.V); }
+        var step = run.V.NextStep();
+        int offers = run.V.Possibilities().Count();
+        run.V.FlushNotes();
+        string after = Raw(run.V);
+        if (after != before && Diff(Canon(before), Canon(after)) is var touched && touched != "gleich") run.Note("P1 Auskunft verändert Zustand", $"{step.Stage} · {offers} Möglichkeiten · {touched}");
+        Asked++;
+        if (run.V.Established) Daily++;
+    }
+
     static void Persist(Trial run, bool continuity)
     {
         byte[] saved;
@@ -428,6 +445,7 @@ static class LogicAudit
         var loaded = ValleyStore.Decode(saved);
         string a = Raw(run.V), b = Raw(loaded);
         if (a != b && Diff(Canon(a), Canon(b)) is var change && change != "gleich") run.Note("P1 Laden verändert Zustand", change);
+        Quiet(run, a);
         if (!continuity) return;
         double seconds = 30 + run.R.Next(400);
         run.V.Advance(seconds);
@@ -517,6 +535,7 @@ static class LogicAudit
             else Act(run);
             Books(run);
             if (variant == 3) Twice(run);
+            if (v.Established) Quiet(run);
             if (i % 25 == 24) Persist(run, i % 100 == 99);
         }
         Persist(run, true);
@@ -755,6 +774,8 @@ static class LogicAudit
             {
                 Act(run);
                 Books(run);
+                // Auf dem laufenden Hof fragt der Client „Heute am Hof“ nach jedem Handgriff neu.
+                if (run.V.Established) Quiet(run);
                 if (i % 25 == 24) Persist(run, i % 50 == 49);
             }
             notes.AddRange(run.Findings.Select(f => $"{f} · {name}"));
@@ -981,6 +1002,7 @@ static class LogicAudit
     {
         var findings = new List<string>();
         int done = 0, refused = 0, saves = 0, days = 0, steps = 0, crew = 0;
+        Asked = Daily = 0;
         var replays = new List<(uint Seed, int Variant, string State)>();
         for (uint g = 0; g < 4; g++)
         {
@@ -1009,7 +1031,7 @@ static class LogicAudit
         findings.AddRange(minds); findings.AddRange(shortfall); findings.AddRange(farm); findings.AddRange(legacy);
         var serious = findings.Where(f => !f.StartsWith("P3")).ToList();
         if (serious.Count > 0) throw new InvalidOperationException("Logikprüfung · " + string.Join(" | ", serious));
-        Console.WriteLine($"OK LOGIKPRÜFUNG · 4 Zufallshöfe, einer mit Personal im Dienst · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");
+        Console.WriteLine($"OK LOGIKPRÜFUNG · 4 Zufallshöfe, einer mit Personal im Dienst · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {Asked} Auskünfte zum nächsten Schritt ohne Nebenwirkung, {Daily} davon auf dem laufenden Hof · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");
     }
 
     public static void Frames(uint seed, double horizon)
@@ -1023,6 +1045,7 @@ static class LogicAudit
         var cover = new Dictionary<string, (int Ok, int No)>();
         var why = new Dictionary<string, string>();
         int refused = 0, done = 0, saves = 0, days = 0;
+        Asked = Daily = 0;
         for (uint g = 0; g < games; g++)
         {
             var run = Play(first + g * 7919, steps, variant >= 0 ? variant : (int)(g % 4));
@@ -1042,6 +1065,6 @@ static class LogicAudit
         }
         foreach (var f in findings) Console.WriteLine("BEFUND " + f);
         if (verbose) foreach (var (k, c) in cover.OrderBy(e => e.Key)) Console.WriteLine($"ABDECKUNG {k} · {c.Ok} ausgeführt · {c.No} abgelehnt" + (c.Ok == 0 && why.TryGetValue(k, out var m) ? $" · zuletzt „{m}“" : ""));
-        Console.WriteLine($"Logikprüfung · {games} Zufallshöfe · {games * steps} Schritte · {done} ausgeführt · {refused} abgelehnt · {saves} Speicherstände · {days} Tageswechsel · {findings.Count} Befunde");
+        Console.WriteLine($"Logikprüfung · {games} Zufallshöfe · {games * steps} Schritte · {done} ausgeführt · {refused} abgelehnt · {saves} Speicherstände · {Asked} Auskünfte, {Daily} auf dem laufenden Hof · {days} Tageswechsel · {findings.Count} Befunde");
     }
 }
