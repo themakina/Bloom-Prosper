@@ -6,6 +6,11 @@
 
 Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Preisgrenzen, Abbruch, Schichtlohn und Wiederaufnahme. Der Schichtwechsel mit Ladung ist seit der [Linux-Probe des Personals](docs/Weitental2/Tests31/Personal-Linux.txt) im Kern belegt. Offen sind die persönliche Bedienung des Trockenmenüs, ein Hoftag mit Personal unter Windows und der Vergleich eines eigenen Saatpostens unter gleichzeitigem Nährstoff- und Wassermangel. Die neuen lokalen Fachaufträge sind unter Linux mit drei echten Modellen gemessen, unter Windows und mit Grafikkarte noch nicht.
 
+## Längere Spieltage
+
+- **BP-004.** `Valley.ClockRate` steht auf 1 statt 2: eine Spielminute je Sekunde, ein wacher Tag dauert bei 1× 17 Minuten. Spieler und Personal schaffen damit doppelt so viel Arbeit je Spieltag, Löhne je Schicht und Wachstum je Tag bleiben gleich. Die Wirtschaft ist dafür noch nicht neu abgestimmt.
+- Proben mit festen Sekunden rechnen jetzt in Spielminuten (`ClockTests`, `MorningTests`, `RuleTests`, `VillageTests`, `InteractionChecks`). Offen auf dem Zweig: `WorkforceTests.TwoWeeks` weicht nach einem Laden ab (Tag 7, 07:38 Uhr: fünf Beete haben im geladenen Lauf 100 % Feuchte, im durchgehenden 10 %; der gespeicherte Stand davor ist gleich, also hält ein nicht gespeicherter Zwischenstand den Unterschied). `HallTests.VillageDays` erreicht den Fall „Halle schließt mit Kundschaft“ nicht mehr (in 4 von 4 Seeds 0-mal) und den Fall „Kasse besetzt“ mit Seed 301 nicht. Danach voller Kern- und Clientlauf, Prüfstand und Register.
+
 ## Neue Kulturen aus dem Pflanzenkatalog
 
 - **BP-035.02.** Die [Linux-Probe der neuen Kulturen](docs/Weitental2/Tests31/Kulturvielfalt-Linux.txt) deckt Anbau, Kostenvorschau, Küche, Dorfschau, eigene Formen im Beet und das Laden älterer Spielstände ab. Die neuen Kulturen leihen sich die Wuchsform einer verwandten Kultur und zeigen nur Höhe und Ernteorgan als eigene Merkmale. Unter Windows und im laufenden Bild sind sie nicht angesehen. Die Zufallsläufe der Markthalle haben mit den neuen Waren neue Startwerte (Dorfalltag 301, Vorbestellungen 169).
