@@ -281,3 +281,7 @@
 106 071 025|Kerntest|native/TalTests|OverviewTests
 106 071 025 091|Client|native/Tal|OverviewWindow
 106 071|Clienttest|native/Tal|OverviewChecks
+079 024 042 065|Kern|native/TalCore|FarmRules
+079|Kerntest|native/TalTests|RuleTests
+079 106|Client|native/Tal|RulesWindow
+079|Clienttest|native/Tal|RulesChecks
