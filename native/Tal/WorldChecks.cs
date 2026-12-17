@@ -556,6 +556,7 @@ public partial class Main
         var kinds=new List<string>();
         int deeds=0,barred=0;
         (int site,string control)? ready=null;
+        var free=new List<(int site,string key)>();
         foreach(var b in V.S.Sites.Where(s=>s.Owner==0&&Offered(s).Length>0).GroupBy(s=>(s.Kind,Offered(s)[0])).Select(g=>g.First()).ToList()){
             Inspect(b.Id,false);yield return 0;
             Must(Panel=="info"&&Target?.Id==b.Id,"Inspektor für "+b.Kind);
@@ -568,7 +569,10 @@ public partial class Main
                     $"{b.Kind} · {control} · Wirkung oder Sperrgrund wie im Menü");
                 deeds++;
                 if(!act.Ready)barred++;
-                else if(key!="switch"&&key!="valve")ready??=(b.Id,control);
+                else{
+                    free.Add((b.Id,key));
+                    if(key!="switch"&&key!="valve")ready??=(b.Id,control);
+                }
             }
             // One main action per card: the highlighted step of the menu, or the window when nothing is due.
             if(b.Kind is "coop" or "kitchen"){
@@ -584,11 +588,15 @@ public partial class Main
             Open("");yield return 0;
         }
         Must(kinds.Count>=6&&kinds.Contains("Hühnerstall")&&kinds.Contains("Einkochküche")&&deeds>=11&&barred>=2&&ready!=null,$"Zu wenig geprüft · {deeds} Handgriffe, {barred} gesperrt, {string.Join(", ",kinds)}");
-        // A click in the inspector plans the order of the menu row.
+        // A click in the inspector plans the order of the menu row. Behind other work the message names
+        // its step in the work plan, the number on its badge.
+        var earlier=free.First(p=>p.site!=ready!.Value.site);
+        Must(V.Perform(earlier.site,earlier.key,Crop,Density).Ok,"Vorheriger Auftrag "+earlier.key);
         Inspect(ready!.Value.site,false);yield return 0;
         int planned=V.Player.Jobs.Count;
         Hit(ready.Value.control);yield return 0;
         Must(Panel=="info"&&V.Player.Jobs.Count==planned+1&&V.Player.Jobs[^1].Id==ready.Value.site,"Auftrag aus dem Inspektor · "+V.Message);
+        Must(V.Message.EndsWith($"   ·   Schritt {planned+1} im Arbeitsplan",StringComparison.Ordinal),"Rückmeldung nennt den Schritt im Arbeitsplan · "+V.Message);
         // After a night the hens wait for water: the highlighted step of the menu becomes the main action of the card.
         Drain();
         Must(V.Finish().Ok,"Tagesabschluss");
@@ -601,7 +609,7 @@ public partial class Main
         Paused=false;
         Open("");yield return 0;
         GD.Print($"OK INSPEKTOR · {deeds} Handgriffe an {kinds.Count} Objektarten ({string.Join(", ",kinds)}) aus dem Katalog des Rechtsklickmenüs · ",
-            $"{barred} gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · {ready.Value.control} aus dem Inspektor geplant · ",
+            $"{barred} gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · {ready.Value.control} aus dem Inspektor als Schritt {planned+1} im Arbeitsplan bestätigt · ",
             $"am Morgen ist {care} die Haupthandlung am Hühnerstall, sonst das Fenster");
     }
 }

@@ -16,13 +16,27 @@ public partial class Main
     }
     internal Agent? Met=>Panel=="context"&&Who>=0?WorldView.Someone(V,Who):null;
     // Runs one handgriff. Messages and the bulletin name the object even without an open menu.
+    // A step behind other work also names its place in the work plan, the number on its badge.
     internal bool DoAt(Site b,string key){
         int before=Selected;
         Selected=b.Id;
-        bool ok=Act(V.Perform(b.Id,key,Crop,Density));
+        var queued=V.Player.Jobs.ToArray();
+        var result=V.Perform(b.Id,key,Crop,Density);
+        if(result.Ok&&PlanStep(b.Id,queued) is int step and >1)result=result with{Message=result.Message+$"   ·   Schritt {step} im Arbeitsplan"};
+        bool ok=Act(result);
         Selected=before;
         if(ok&&Panel=="context")Open("");
         return ok;
+    }
+    int? PlanStep(int site,TaskOrder[] queued){
+        var jobs=V.Player.Jobs;
+        for(int i=jobs.Count-1;i>=0;i--){
+            if(jobs[i].Id!=site)continue;
+            bool known=false;
+            foreach(var old in queued)known|=ReferenceEquals(old,jobs[i]);
+            if(!known)return i+1;
+        }
+        return null;
     }
     // The body opens the person card. Feet and ground keep their usual meaning.
     bool Greet(Vector2 at,Cell cell){
