@@ -16,6 +16,8 @@ Die [Modellproben aus 0.2.0.28](docs/Weitental2/Tests28/Lokalmodell.txt) dokumen
 
 Seit 1.0.0.0. Die [Entscheidungen der acht Bereiche](native/TalTests/WorldDecisionTests.cs) prüft `Tal.Tests.dll --mind` mit vorgegebenen Antworten: Kandidaten, Grenzen, Buchung, Laden, Rückfall und defekte Spielstände je Bereich. Im Spiel geht `--tal-check --tal-mind` durch [Einstellungen, Tagesplanung, Talgeschehen und Gespräche](native/Tal/MindDeskChecks.cs). Beide Gruppen gehören zum Standardlauf.
 
+Wie stark die Tagesentscheidungen der Welt die Wirtschaft verschieben, misst die [Balance-Messung](native/TalTests/BalanceTrials.cs) `--balance 12 56` mit den Varianten Talgeschehen (Kernwahl) und Talgeschehen mit Gegenmodell (eine Attrappe wählt bei jeder Rückfrage gegen den Spieler). Ergebnis und Deutung stehen in [Spielregeln und Balance](GAME_BALANCE.md#in-entwicklung-auf-main--wie-fühlt-sich-das-erste-jahr-an).
+
 Der [Prüflauf mit echtem Modell](native/TalTests/RealModelTests.cs) braucht einen gestarteten `llama-server` und gehört deshalb nicht zum Standardlauf. Die Kennung hinter `--alias` muss der Kennung im Geräteprofil entsprechen.
 
 ```sh
