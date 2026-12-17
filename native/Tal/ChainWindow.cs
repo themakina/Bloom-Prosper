@@ -50,14 +50,19 @@ public partial class Hud
     // Ein geprüftes, noch nicht gebuchtes Angebot für eine Drainage oder für Vlies.
     DrainageOffer? drainReview;
     FleeceOffer? fleeceReview;
+    // Ein geprüftes Angebot für Hagelnetze und die gewählte Zahl der Beete auf dem Reiter Starkregen.
+    HailNetOffer? netReview;
+    int netBeds=1;
     // Eigene Seite im Hofbuch. Die Nummern 1 bis 5 gehören Zeitvergleich, Nacht, Hofkasse, Beetvergleich und Chronik.
     internal const int ChainTab=6;
     internal string ChainFocus=>chainKey;
     internal string ChainName=>chainName;
     internal int ChainLitres=>chainLitres;
     internal int ChainBeds=>chainBeds;
+    internal int NetBeds=>netBeds;
     internal bool DrainReviewing=>drainReview!=null;
     internal bool FleeceReviewing=>fleeceReview!=null;
+    internal bool NetReviewing=>netReview!=null;
 
     // Ohne Vorgabe öffnet die Kette, deren Lage der Talbote zuerst nennt, und darin das auffälligste Glied.
     // Bei ruhiger Lage ist das die Trockenheit mit ihrem ersten Glied.
@@ -71,7 +76,8 @@ public partial class Hud
     }
     void ShowChain(string name,string key="")
     {
-        chainName=name;drainReview=null;fleeceReview=null;
+        chainName=name;drainReview=null;fleeceReview=null;netReview=null;
+        netBeds=Math.Clamp(V.HailBare,1,Math.Max(1,V.HailNetOffer(1).Room));
         var links=V.Chain(name).Links;
         chainKey=links.Any(l=>l.Key==key)?key:links.OrderByDescending(l=>l.Level).First().Key;
         var (need,supply)=V.WaterBalance;
@@ -176,7 +182,7 @@ public partial class Hud
             float x=163+col*217,y=222+row*130;
             bool chosen=i==index;
             string key=link.Key;
-            var fg=RowCard(new(x,y,207,122),"Glied "+(i+1),()=>{chainKey=key;drainReview=null;fleeceReview=null;},chosen,tip:link.Value,radius:12);
+            var fg=RowCard(new(x,y,207,122),"Glied "+(i+1),()=>{chainKey=key;drainReview=null;fleeceReview=null;netReview=null;},chosen,tip:link.Value,radius:12);
             // Auf der gewählten Karte trägt die Auswahlmarke die Farbe, die Stufe steht dort in der Schriftfarbe der Karte.
             var tint=chosen?fg:ChainTint(link.Level);
             Box(x+9,y+12,5,98,tint,2);
@@ -191,6 +197,7 @@ public partial class Hud
 
         // Rechts steht das gewählte Glied oder, nach „Prüfen“, das Angebot für Drainage oder Vlies.
         if((wet||downpour)&&drainReview is {} order)DrainReview(order);
+        else if(downpour&&netReview is {} net)NetReview(net);
         else if(frost&&fleeceReview is {} quote)FleeceReview(quote);
         else ChainDetail(focus,index,links.Count);
         if(frost)FrostStrips(focus);else if(wet||downpour)WetStrips(focus);else DryStrips(focus);
@@ -303,12 +310,14 @@ public partial class Hud
         chainBeds=Math.Clamp(chainBeds,1,most);
         var offer=V.DrainOffer(chainBeds);
         int soggy=F.Tiles.Count(t=>V.Waterlogged(t));
-        bool marked=focus.Key=="drain",reviewing=drainReview!=null;
+        bool marked=focus.Key=="drain",reviewing=drainReview!=null||netReview!=null,storm=chainName=="downpour";
         // Eine Haupthandlung je Fenster wie bei der Trockenheit: der Weg des gewählten Glieds, beim Glied
-        // Entwässerung „Prüfen“. Während der Prüfung führt allein das Bestätigen rechts.
+        // Entwässerung „Prüfen“, auf dem Reiter Starkregen beim Glied Hagelschlag das Hagelnetz. Während der
+        // Prüfung führt allein das Bestätigen rechts.
         var go=ChainAction(focus);
-        bool lay=offer.Ok&&!reviewing&&(marked||go==null);
-        if(!reviewing&&go is {} way)Button(1062,741,353,44,way.Label+"   ›",way.Run,!lay,size:17,control:"Kette handeln");
+        bool netting=storm&&focus.Key=="hail"&&!reviewing&&V.HailNetOffer(netBeds).Ok;
+        bool lay=offer.Ok&&!reviewing&&!netting&&(marked||go==null);
+        if(!reviewing&&go is {} way)Button(1062,741,353,44,way.Label+"   ›",way.Run,!lay&&!netting,size:17,control:"Kette handeln");
         Box(163,612,858,56,Deep,10);
         if(marked||reviewing)Frame(new(163,612,858,56),Ochre,10,2);
         T("DRAINAGE",181,630,440,14,Mint);
@@ -319,7 +328,7 @@ public partial class Hud
         T(room>0?$"{(chainBeds==1?"1 Beet":$"{chainBeds} Beete")}   ·   {Euro.Show(offer.Cost)}":"—",678,640,134,17,Milk,true);
         Button(816,620,40,40,"+",()=>{chainBeds=Math.Min(most,chainBeds+1);drainReview=null;},
             blocked:room==0?offer.Reason:chainBeds<most?null:"Mehr Beete ohne Drainage gibt es nicht.",control:"Drainage mehr");
-        Button(866,620,145,40,"Prüfen",()=>drainReview=offer,
+        Button(866,620,145,40,"Prüfen",()=>{netReview=null;drainReview=offer;},
             blocked:offer.Ok?null:offer.Reason,primary:lay,size:16,control:"Drainage legen");
 
         int rule=V.WetRule;
@@ -328,10 +337,12 @@ public partial class Hud
         T(wetRuleBriefs[rule],181,716,395,16,Milk);
         for(int k=0;k<4;k++){
             int level=k;
-            ChoiceButton(591+105*k,684,100,40,Valley.DryRuleNames[k],()=>{drainReview=null;App.Act(V.SetWetRule(level));},level==rule,size:16,
+            ChoiceButton(591+105*k,684,100,40,Valley.DryRuleNames[k],()=>{drainReview=null;netReview=null;App.Act(V.SetWetRule(level));},level==rule,size:16,
                 control:"Dauerregen "+Valley.DryRuleNames[k],advice:wetRuleNotes[k]);
         }
 
+        // Auf dem Reiter Starkregen steht statt des letzten Dauerregens das Hagelnetz.
+        if(storm){NetStrip(focus.Key=="hail",netting);return;}
         var past=V.WetHistory;
         if(past.Count==0){
             T("NOCH KEIN ABGESCHLOSSENER DAUERREGEN",181,750,830,14,Mint);
@@ -343,6 +354,60 @@ public partial class Hud
             T($"{e.Rot} {(e.Rot==1?"Fäulnisnacht":"Fäulnisnächte")}   ·   Tagesergebnis {Cash(e.During)} statt {Cash(e.Before)} in der Woche davor",181,790,830,15,Sub);
         }
     }
+    // Hagelnetze spannen: Zahl der Beete wählen und prüfen. Das gefährdetste Beet kommt zuerst.
+    void NetStrip(bool marked,bool primary)
+    {
+        int room=V.HailNetOffer(1).Room,most=Math.Max(1,room);
+        netBeds=Math.Clamp(netBeds,1,most);
+        var offer=V.HailNetOffer(netBeds);
+        Box(163,740,858,56,Deep,10);
+        if(marked||netReview!=null)Frame(new(163,740,858,56),Ochre,10,2);
+        T("HAGELNETZ",181,758,440,14,Mint);
+        T(room>0?$"{(room==1?"1 Beet":$"{room} Beete")} ohne Netz   ·   {Euro.Show(DownpourLedger.Fee)} je Beet   ·   {V.HailBare} bepflanzt":offer.Reason,
+            181,780,440,16,Milk);
+        Button(634,748,40,40,"−",()=>{netBeds=Math.Max(1,netBeds-1);netReview=null;},
+            blocked:room==0?offer.Reason:netBeds>1?null:"Mindestens ein Beet wählen.",control:"Hagelnetz weniger");
+        T(room>0?$"{(netBeds==1?"1 Beet":$"{netBeds} Beete")}   ·   {Euro.Show(offer.Cost)}":"—",678,768,134,17,Milk,true);
+        Button(816,748,40,40,"+",()=>{netBeds=Math.Min(most,netBeds+1);netReview=null;},
+            blocked:room==0?offer.Reason:netBeds<most?null:"Mehr Freilandbeete ohne Netz gibt es nicht.",control:"Hagelnetz mehr");
+        Button(866,748,145,40,"Prüfen",()=>{drainReview=null;netReview=offer;},
+            blocked:offer.Ok?null:offer.Reason,primary:primary,size:16,control:"Hagelnetz spannen");
+    }
+
+    static string HailRiskText((int Missing,int Grade) risk)=>risk.Missing>0?$"{risk.Missing} Stück"+(risk.Grade<0?" und eine Güteklasse":""):
+        risk.Grade<0?"eine Güteklasse":"nichts";
+
+    // Vor der Buchung: welche Beete, was ein Hagel sie ohne Netz kostet, Preis und Restkasse.
+    void NetReview(HailNetOffer order)
+    {
+        bool current=V.HailNetOffer(order.Beds) is {Ok:true} now&&now==order;
+        Box(1040,222,397,573,Deep,16);
+        Frame(new(1040,222,397,573),Ochre,16,2);
+        T("HAGELNETZ PRÜFEN",1062,250,353,14,Mint);
+        T($"{(order.Beds==1?"1 Beet":$"{order.Beds} Beete")}   ·   {Euro.Show(order.Cost)}",1062,284,353,24,Milk,false,true);
+        var rows=order.Sites.Select(id=>F.Find(id)).Where(t=>t!=null)
+            .Select(t=>(Name:t!.Crop==""?"Leeres Beet":Valley.Content.Goods[t.Crop].Name,Risk:V.HailRisk(t)))
+            .GroupBy(r=>r).Select(g=>(g.Key.Name,g.Key.Risk,Count:g.Count())).ToList();
+        float y=334;
+        foreach(var row in rows.Take(4)){
+            T($"{row.Count} ×   {row.Name}",1062,y,353,16,Milk);
+            T(row.Name=="Leeres Beet"?"Schützt die nächste Aussaat":$"Ein Hagel kostet ohne Netz {HailRiskText(row.Risk)}",1062,y+21,353,14,Sub);
+            y+=52;
+        }
+        if(rows.Count>4){
+            int rest=rows.Skip(4).Sum(r=>r.Count);
+            T(rest==1?"und 1 weiteres Beet":$"und {rest} weitere Beete",1062,y,353,15,Sub);
+        }
+        Paragraph("Das Netz wird einmal bezahlt und bleibt, solange das Beet besteht. Gebucht wird es unter „Hagelnetz“ im Hofbuch.",1062,590,353,Sub,3,15,20);
+        if(current)T($"Restkasse   {Euro.Show(F.Money-order.Cost)}",1062,668,353,17,Mint);
+        else T("Beete oder Kasse geändert. Wähle erneut.",1062,668,353,16,Warning);
+        CancelButton(1062,689,353,44,"Abbrechen",()=>netReview=null,size:17,control:"Hagelnetz abbrechen");
+        ConfirmButton(1062,741,353,44,"Für "+Euro.Show(order.Cost)+" spannen",()=>{
+            netReview=null;
+            if(App.Act(V.ConfirmHailNet(order),true))netBeds=1;
+        },false,current,size:17,control:"Hagelnetz bestätigen");
+    }
+
     // Vor der Buchung: welche Beete, wie kalt ihre Nacht heute ohne und mit Vlies wird, Preis und Restkasse.
     // Ändern sich Beete oder Kasse, gilt das Angebot nicht mehr.
     void FleeceReview(FleeceOffer order)
