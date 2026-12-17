@@ -44,7 +44,7 @@ Seit 1.0.0.0 löst eine [Trockenperiode](docs/Weitental2/SPIELTIPPS.md#was-tun-w
 3. **Örtliche Unterschiede.** Wind, Sonne, Schatten und Gefälle sollen bestimmen, wie schnell ein einzelnes Beet austrocknet oder Wasser staut.
 4. **Weitere Folgen der Nässe.** Aufgeweichte Wege, die das Tragen verlangsamen, und geerntete Ware, die bei feuchter Luft schneller verdirbt.
 
-Offen bleibt bei beiden Ketten die persönliche Probe unter Windows: Versteht ein Spieler ohne Erklärung, warum der Brunnen weniger gibt oder ein Beet fault, und findet er Wasserlieferung und Drainage? Die Spielbalance der Stufen **Mittel** und **Stark** ist nur für einen täglich gepflegten Hof gemessen.
+Offen bleibt bei beiden Ketten die persönliche Probe unter Windows: Versteht ein Spieler ohne Erklärung, warum der Brunnen weniger gibt oder ein Beet fault, und findet er Wasserlieferung und Drainage? Gemessen ist die Spielbalance über zwei Spieljahre: Ein täglich gepflegter Hof gewinnt mit **Mittel** und **Stark**, ein nachlässig geführter verliert bis zu 11,7 % seiner Kasse. Ob sich das für Spieler fair anfühlt, zeigt erst die persönliche Probe.
 
 ## Weitere offene Prüfungen
 

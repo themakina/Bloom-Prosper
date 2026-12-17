@@ -278,6 +278,7 @@ regen31|TalCore/WetSpell.cs|TalTests/WetTests.cs|Kettenkern|OK DAUERREGEN ·|Lin
 regenzusage31|TalCore/WetSpell.cs|TalTests/WetTests.cs|Kettenkern|OK DAUERREGEN ZUSAGE ·|Binding
 wetterketten31|TalCore/WetSpell.cs|TalTests/WetTests.cs|Kettenkern|OK WETTERKETTEN ZUSAMMEN ·|Combined
 regenjahre31|TalCore/WetSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK DAUERREGEN JAHRE ·|Years
+wetterpflege31|TalCore/WetSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK WETTERKETTEN PFLEGE ·|Years
 regen3d31|Tal/ChainWindow.cs|Tal/WetChecks.cs|Kettenspiel|OK DAUERREGEN 3D ·|WetChecks
 windkern31|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Windkern|OK ORTSWIND ·|WindReadings
 stroemung31|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Windkern|OK STRÖMUNG ·|AirflowReadings
