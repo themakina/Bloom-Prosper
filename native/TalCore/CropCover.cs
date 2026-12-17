@@ -111,7 +111,7 @@ public sealed partial class Valley
         var rot=WetToll(t);var frost=FrostToll(t);
         int other=Math.Max(rot.Missing,frost.Missing),otherGrade=Math.Min(rot.Grade,frost.Grade);
         int units=Game.HarvestUnits(t),lost=TollLoss(t,other,dry.Missing),now=Game.Grade(t);
-        int sound=Game.GradeWith(t,otherGrade<0?otherGrade:Nature.Damage>0?r.GradeChange:0);
+        int sound=Game.GradeWith(t,otherGrade<0?otherGrade:Nature.Damage>0?DamageGrade(t,r.GradeChange):0);
         if(lost==0&&sound<=now)return null;
         decimal full=CoverPrice(t.Crop,sound),damage=lost*full+units*(full-CoverPrice(t.Crop,now));
         decimal paid=Euro.Round(damage*CropCover.Share);

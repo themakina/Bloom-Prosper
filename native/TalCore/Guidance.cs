@@ -147,6 +147,17 @@ public sealed partial class Valley
                     Note($"Neuer Rang · {HonourBook.Ranks[reached].Title} · Dein Hof erreicht mit {points} Ansehen Rang {reached+1} von {HonourBook.Ranks.Length}.",BulletinKind.Honour,"chronicle");
             }
         }
+        Settle();
         return latest;
+    }
+    // Hinweise auf eine Lage am Hof gelten als gelesen, sobald die Lage vorbei ist: gegossen, geerntet, verkauft
+    // oder zum ersten Mal gesät. Der Eintrag bleibt im Verlauf. Auszeichnungen, Warnungen und neue Möglichkeiten bleiben ungelesen.
+    static bool Passing(Bulletin n)=>n is {Kind:BulletinKind.Harvest,Path:"harvest"} or {Kind:BulletinKind.Supply,Path:"water"} or
+        {Kind:BulletinKind.Market,Path:"stock"} or {Kind:BulletinKind.Discovery,Path:"sow"};
+    void Settle(){
+        var notes=pendingNotes??S.Guide?.Notes;
+        if(notes==null)return;
+        for(int i=0;i<notes.Count;i++)
+            if(notes[i] is {Read:false} n&&Passing(n)&&!StillCurrent(n))notes[i]=n with{Read=true};
     }
 }

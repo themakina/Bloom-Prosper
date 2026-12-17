@@ -33,10 +33,16 @@ public sealed partial class Valley
         var rot=WetToll(tile);
         var frost=FrostToll(tile);
         missing=Max(missing,Max(rot.Missing,frost.Missing));grade=Min(grade,Min(rot.Grade,frost.Grade));
-        return new(Max(yield?r.Missing:0,missing)-BredYield(tile,r),grade<0?grade:yield?r.GradeChange:0,
+        int damage=yield?DamageGrade(tile,r.GradeChange):0;
+        return new(Max(yield?r.Missing:0,missing)-BredYield(tile,r),grade<0?grade:damage,
             settings.Climate>0||DryRule>0?r.Consumption:0,
             r.Last==F.Day&&(settings.Climate>0&&r.Delayed||r.Held==F.Day));
     }
+
+    // Die Note aus dem Schadensmodell. Standortstress (Salz, Schatten, Enge, Klima) und Nährstoffmangel kosten die Güte
+    // bereits im Anbaukern, das Schadensmodell rechnet dieselben Lasten mit: Auch hier gilt der stärkere Verlust, nicht
+    // die Summe (BP-040). Die Ernteversicherung vergleicht mit derselben Regel.
+    internal int DamageGrade(Tile tile,int change)=>change<0&&(tile.Exposure>=2||F.Options.Nutrients&&tile.Soil.Deficit)?0:change;
 
     public static Cell CentreOf(Site b)=>new((int)Floor(b.X),(int)Floor(b.Z));
 
@@ -147,9 +153,10 @@ public sealed partial class Valley
             int disease=rules.Infestation;
             bool spores=micro.Humidity>70&&micro.Temperature>8&&(t.Density>0||t.Weed||micro.Glass);
             bool pests=micro.Temperature>16&&(t.Weed||a.Neighbours>=2||micro.Humidity<43);
-            r.Infection=Clamp(r.Infection+(spores&&disease>0?9*disease:-12),0,100);
-            r.Insects=Clamp(r.Insects+(pests&&disease>0?8*disease:-11),0,100);
-            if(r.Infection>=26||r.Insects>=26)health++;
+            // Own lines take up pressure by their hardiness (Breeding.cs, Spread). The threshold stays the same.
+            r.Infection=Clamp(r.Infection+(spores&&disease>0?Spread(t,9*disease):-12),0,100);
+            r.Insects=Clamp(r.Insects+(pests&&disease>0?Spread(t,8*disease):-11),0,100);
+            if(r.Infection>=Outbreak||r.Insects>=Outbreak)health++;
             if(a.Range.Flowers&&t.Age*2>=t.Definition.Days&&!t.Ready){
                 r.Pollination+=a.Pollination;r.SetDays++;
             }

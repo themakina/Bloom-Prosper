@@ -213,6 +213,8 @@ public partial class Main
         Hit("Zuchtbuch");yield return 0;
         Must(Panel=="seedbank"&&Ui.SeedBankView is {Tab:0} view&&view.Line==toughId&&Ui.HasAction("Beet der Linie "+Bed(1).Id),"Vom Beet zur Linie");
         Must(Ui.SeedBankNote==$"Beet {Bed(1).Id}: Trockenstress 4 Tage, zählt bei dieser Linie wie 2."&&Ui.SeedBankNoteFits,"Zählung der Linie in der Saatgutbank · "+Ui.SeedBankNote);
+        Must(Ui.TraitEffectMisfits.Length==0&&Genome.Effect(Trait.Hardiness,4)=="Belastung −30 %, hält zwei Nächte länger stand",
+            "Wirkung jeder Merkmalsstufe ungekürzt · "+string.Join(" · ",Ui.TraitEffectMisfits));
         regions+=Ui.AuditPremium();
         Hit("Saatposten 0");yield return 0;
         Must(Ui.SeedBankNote==$"Beet {Bed(0).Id}: Trockenstress 4 Tage."&&Ui.SeedBankNoteFits,"Handelssaat zählt jeden Tag · "+Ui.SeedBankNote);
@@ -236,6 +238,16 @@ public partial class Main
         Hit("Natur Pflanzenverlauf");yield return 0;
         string both=Ui.PlantFigures;
         Must(both.Contains("Trockenstress 4 Tage")&&both.Contains("Fäulnis 2 Nächte")&&Ui.PlantFiguresFit,"Pflanzenverlauf mit beiden Zählungen ungekürzt · "+both);
+        // The wind layer of the same window: the windload of the line bed carries the firmness of its line.
+        Ui.OpenNature(V.By(Bed(1).Id)!);yield return 0;
+        Hit("Klima Wind");yield return 0;
+        var lineWind=Ui.CropDay.GetValueOrDefault();
+        Ui.OpenNature(V.By(Bed(0).Id)!);yield return 0;
+        var tradeWind=Ui.CropDay.GetValueOrDefault();
+        Must(Ui.CropDay!=null&&lineWind==V.WindLoadOn(Bed(1))&&tradeWind==V.WindLoadOn(Bed(0))&&
+             Math.Abs(V.LineFirmness(Bed(1))-1.08f)<1e-6&&V.LineFirmness(Bed(0))==1,"Windlast der Linie im Standortfenster");
+        regions+=Ui.AuditPremium();
+        Hit("Klima Sonne");yield return 0;
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
         Must(V.DryRule==1&&V.History(Bed(1))!.Thirst==4&&V.DryToll(Bed(1))==(0,0)&&V.DryToll(Bed(0))==(0,-1)&&
              V.History(Bed(1))!.Rot==2&&V.WetToll(Bed(1))==(0,0)&&V.WetToll(Bed(0))==(0,-1),"Stresstage, Fäulnisnächte und Folgen nach dem Laden");
@@ -246,7 +258,7 @@ public partial class Main
         var poor=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==0);var good=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==toughId);
         Must(poor.N==pieces&&good.N==pieces&&poor.Q==fair-1&&good.Q==sturdy,"Ernte beider Beete");
         GD.Print("OK TROCKENSORTE 3D · zwei Beete mit je vier Stresstagen und zwei Fäulnisnächten, Handelssaat verliert eine Güteklasse, die sehr robuste Linie hält sie, ",
-            "Zählung der Linie in Saatgutbank, Pflanzenverlauf und beiden Wirkungsketten, Speichern und Laden, Ernte in Güte ",Valley.Content.Quality[poor.Q]," neben Güte ",Valley.Content.Quality[good.Q]," · ",regions," Bedienflächen ohne Überlagerung");
+            "Zählung der Linie in Saatgutbank, Pflanzenverlauf und beiden Wirkungsketten, Windlast der Linie im Standortfenster, Wirkung aller Merkmalsstufen ungekürzt, Speichern und Laden, Ernte in Güte ",Valley.Content.Quality[poor.Q]," neben Güte ",Valley.Content.Quality[good.Q]," · ",regions," Bedienflächen ohne Überlagerung");
         regions=0;
 
         phase="Sortenversuch";
@@ -305,6 +317,81 @@ public partial class Main
         regions+=Ui.AuditPremium();
         GD.Print("OK SORTENVERSUCH 3D · Beetvergleich mit der Frage Sorte, Sperrgrund bei gleicher Saat, Linie neben Handelssaat, Speichern und Laden, Ernte ",
             study.B.Harvest!.Units," statt ",study.A.Harvest!.Units," Stück, reif nach ",study.B.Ripe," statt ",study.A.Ripe," Nächten, Ergebnis in der Zuchthistorie · ",regions," Bedienflächen ohne Überlagerung");
+        regions=0;
+
+        phase="Auslese";
+        // Selection is chosen in the seed bank, costs one seed portion and names itself in the bed card and the breeding book.
+        LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;
+        foreach(var c in cells.Take(2))Work(V.Order("hoe",c));
+        for(int i=0;i<2;i++)Work(V.Buy("pea"));
+        foreach(var f in Sow(0,0))yield return f;
+        foreach(var f in Sow(1,0))yield return f;
+        foreach(var f in SeedMenu())yield return f;
+        Hit("Saatgutbank");yield return 0;
+        Must(Ui.SeedBankCaption=="ERBANLAGEN   ·   WERDEN VERERBT"&&Ui.ControlTip("Auslese Ertrag").Contains("eine Saatportion weniger"),"Auslese wählbar · "+Ui.ControlTip("Auslese Ertrag"));
+        Hit("Auslese Widerstandskraft");yield return 0;
+        Must(V.Selection("pea")==Trait.Hardiness&&Ui.SeedBankCaption=="ERBANLAGEN   ·   AUSLESE WIDERSTAND"&&Ui.SeedBankCaptionFits,"Auslese auf Widerstandskraft · "+Ui.SeedBankCaption);
+        Hit("Auslese Ertrag");yield return 0;
+        Must(V.Selection("pea")==Trait.Yield&&Ui.SeedBankCaption=="ERBANLAGEN   ·   AUSLESE ERTRAG"&&Ui.SeedBankCaptionFits&&Ui.ControlTip("Auslese Ertrag").Contains("aufheben"),"Auslese auf Ertrag");
+        regions+=Ui.AuditPremium();
+        for(int i=0;i<days+6&&!Bed(0).Ready;i++)GrowDay();
+        for(int i=0;i<3&&Bed(0).Ripening<2;i++)GrowDay();
+        int seeds=V.Game.HarvestUnits(Bed(0));
+        Must(seeds>=2&&Bed(1).Ripening==2,"Samenreife beider Beete");
+        Inspect(Bed(0).Id,false);yield return 0;
+        Must(Ui.ControlTip("Saat gewinnen").Contains($"dafür {seeds-1} statt {seeds} Saatportionen"),"Beetkarte nennt die Auslese · "+Ui.ControlTip("Saat gewinnen"));
+        Hit("Saat gewinnen");Drain();yield return 0;
+        var picked=V.SeedLines("pea").Single();
+        Must(picked.Selected==1+(int)Trait.Yield&&picked.Seeds==seeds-1&&V.S.Journal.Any(x=>x.Contains("Auslese Ertrag unter 3 Nachkommen")),"Saat mit Auslese · "+V.S.Journal.FirstOrDefault());
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Must(V.Selection("pea")==Trait.Yield&&V.Line(picked.Id)!.Selected==1+(int)Trait.Yield,"Auslese nach dem Laden");
+        foreach(var f in SeedMenu())yield return f;
+        Hit("Saatgutbank");yield return 0;
+        Hit("Saatposten "+picked.Id);yield return 0;
+        Hit("Zucht Zuchthistorie");yield return 0;
+        Must(V.BreedingLog(picked.Id).Any(n=>n.Text.StartsWith("Neue Linie (Auslese Ertrag)"))&&Ui.SeedBankLogFits,"Zuchthistorie nennt die Auslese");
+        regions+=Ui.AuditPremium();
+        Hit("Zucht Merkmale");yield return 0;
+        Hit("Auslese Ertrag");yield return 0;
+        Must(V.Selection("pea")==null&&Ui.SeedBankCaption=="ERBANLAGEN   ·   WERDEN VERERBT","Auslese aufgehoben");
+        Inspect(Bed(1).Id,false);yield return 0;
+        int second=V.Game.HarvestUnits(Bed(1));
+        Must(!Ui.ControlTip("Saat gewinnen").Contains("Auslese"),"Ohne Auslese die volle Saat");
+        Hit("Saat gewinnen");Drain();yield return 0;
+        Must(V.OwnSeed("pea")==seeds-1+second&&Bed(1).Crop=="","Zweites Beet bringt die volle Saat");
+        GD.Print("OK AUSLESE 3D · Auslese in der Saatgutbank gewählt und gewechselt, Beetkarte nennt ",seeds-1," statt ",seeds," Saatportionen, ",
+            "neue Linie mit Auslese Ertrag, Speichern und Laden, Zuchthistorie, Auslese aufgehoben, zweites Beet mit voller Saat · ",regions," Bedienflächen ohne Überlagerung");
+
+        phase="Geschmack";
+        // A lot of a line with fine taste earns its share on the door round. The loading slip names it,
+        // the trade seed lot of the same grade beside it keeps number and shelf life.
+        LoadWorld(Valley.Create(263));yield return 0;
+        var pantry=V.Diary.Bank??=new();
+        int sweet=0;
+        int[] fine=[1,1,2,2,1,1,1,1,1,1];
+        for(int i=0;i<Genome.Loci;i++)sweet=Genome.With(sweet,i,fine[i]);
+        var tasty=new Strain{Id=pantry.Next+1,Crop="pea",Genes=sweet,Dam=pantry.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Saved=1};
+        pantry.Next+=2;pantry.Lines.Add(tasty);pantry.Bred++;pantry.Top=Math.Max(pantry.Top,1);
+        int own=V.F.Next++,trade=V.F.Next++,keep=V.F.Day+Valley.ShelfLife("pea")-1;
+        V.F.Bag["pea"][1]+=2;
+        V.S.Lots.Add(new(own,"pea",1,1,V.F.Day,keep){Line=tasty.Id});
+        V.S.Lots.Add(new(trade,"pea",1,1,V.F.Day,keep));
+        Must(tasty.Score(Trait.Taste)==4&&V.TastePercent(V.FindLot(own)!)==10&&V.TastePercent(V.FindLot(trade)!)==0,"Vorbereitete Linie mit feinem Geschmack");
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;yield return 0;
+        Must(Panel=="freight"&&Ui.SlipNotes.Contains("Geschmack +10 %")&&Ui.SlipNotes.Contains($"#{trade}   ·   bis Tag {keep}")&&Ui.SlipNotesFit,
+            "Ladeschein nennt den Geschmack · "+string.Join(" | ",Ui.SlipNotes));
+        regions=Ui.AuditPremium();
+        decimal cash=V.F.Money;
+        Hit("Dorfrunde starten");yield return 0;
+        Must(V.Trip!=null,"Dorfrunde gestartet · "+V.Message);
+        var tour=V.Trip!;
+        decimal due=tour.Lines.Sum(l=>l.Value);
+        Must(tour.Lines.Count==2&&tour.Lines.Any(l=>l.Lot==own),"Dorfrunde mit beiden Chargen");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Drain();yield return 0;
+        Must(V.Trip==null&&V.F.Money==cash+due&&V.FindLot(own)==null&&V.FindLot(trade)==null,"Verkauf zum Preis des Ladescheins");
+        GD.Print("OK GESCHMACK 3D · Ladeschein nennt „Geschmack +10 %“ für die eigene Linie, Handelssaat daneben mit Nummer und Haltbarkeit, ",
+            "Dorfrunde gestartet, Speichern und Laden unterwegs, Kasse +",Euro.Show(due)," wie geplant · ",regions," Bedienflächen ohne Überlagerung");
         LoadWorld(Valley.Create(263));yield return 0;
     }
 }

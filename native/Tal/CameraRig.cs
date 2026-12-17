@@ -141,7 +141,11 @@ public partial class WorldView
     public void Camera(Valley v,float dt,bool instant=false)
     {
         if(tracked==1&&!v.HelperPresent)Follow=false;
-        if(tracked is int actor)Target=Person.Drawn(v,v.S.People[actor]);
+        // An employee leaves the farm at the end of the shift. The camera then stays where it is.
+        if(tracked is int actor){
+            if(Someone(v,actor) is {} followed)Target=Person.Drawn(v,followed);
+            else Follow=false;
+        }
         int turn=v.Hall.Turn,limit=v.Hall.LimitZ;
         Target.X=Math.Clamp(Target.X,turn==2?-63:turn==3?limit:-35,turn==0?63:turn==1?-limit:35);
         Target.Z=Math.Clamp(Target.Z,turn==3?-63:turn==0?limit:-35,turn==1?63:turn==2?-limit:35);Target.Y=Rise(Target.X,Target.Z);
@@ -149,7 +153,7 @@ public partial class WorldView
         Ease(dt,instant);
         float height=facadeHeight;
         if(Follow){
-            float aimHeight=tracked is int id&&id<people.Count?people[id].HeadHeight:1.55f;
+            float aimHeight=tracked is int id&&Someone(v,id) is {} who&&FigureOf(v,who) is {} figure?figure.HeadHeight:1.55f;
             height=Mathf.Lerp(aimHeight,.855f,Mathf.SmoothStep(1.15f,3.54f,radius));
         }
         followHeight=Mathf.Lerp(followHeight,height,instant?1:1-MathF.Exp(-12*dt));
@@ -277,7 +281,7 @@ public partial class WorldView
         if(!Follow&&bed==null&&covers.Count==0)return;
         foreach(var cover in covers.Values)cover.Blocking=false;
         if(Follow||bed!=null){
-            var player=bed==null?OnGround(Locate(v.S.People[tracked??0]))+Vector3.Up*.55f:
+            var player=bed==null?OnGround(Locate(Someone(v,tracked??0)??v.Player))+Vector3.Up*.55f:
                 OnGround(Locate(bed))+Vector3.Up*facadeHeight;
             foreach(var site in v.S.Sites){
                 if(site.Id==bed?.Id&&site.Kind!="glass")continue;
