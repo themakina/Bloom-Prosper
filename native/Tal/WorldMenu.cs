@@ -53,11 +53,13 @@ public partial class Hud
         a.Effect+(a.Needs==""?"":"   ·   braucht "+a.Needs)+"   ·   "+Lasting(a.Minutes)+(a.Metres>=1?$" mit {a.Metres:0} m Weg":"");
     // A button of the object inspector that runs a handgriff of the catalogue. Label, availability, reason and
     // forecast come from the same entry as the menu row, so inspector and menu cannot drift apart.
+    // Without an explicit emphasis the button takes the highlighted step of the menu. The result tells
+    // the card whether this button is its main action.
     readonly Dictionary<(int site,string key),(WorldAction act,string tip,ActionBrief brief,Action run)> deeds=[];
-    void Deed(Site b,string key,float x,float y,float w,float h,bool primary=false,int size=18,string? control=null){
+    bool Deed(Site b,string key,float x,float y,float w,float h,bool? primary=false,int size=18,string? control=null){
         WorldAction? act=null;
         foreach(var row in Handgriffe(b))if(row.Key==key){act=row;break;}
-        if(act==null)return;
+        if(act==null)return false;
         if(!deeds.TryGetValue((b.Id,key),out var held)||!ReferenceEquals(held.act,act)){
             if(deeds.Count>32)deeds.Clear();
             int site=b.Id;
@@ -65,8 +67,10 @@ public partial class Hud
             deeds[(b.Id,key)]=held;
         }
         string id=control??act.Label;
-        Button(x,y,w,h,act.Label,held.run,primary,act.Ready,false,size,id,held.tip);
+        bool lead=primary??act.Primary;
+        Button(x,y,w,h,act.Label,held.run,lead,act.Ready,false,size,id,held.tip);
         Brief(id,held.brief);
+        return lead;
     }
     static ActionBrief DeedBrief(WorldAction a)=>a.Ready
         ?new(Cost:(a.Money>0?Euro.Show(a.Money)+"   ·   ":"")+Lasting(a.Minutes)+(a.Metres>=1?$" mit {a.Metres:0} m Weg":""),

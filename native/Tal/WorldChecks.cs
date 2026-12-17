@@ -521,10 +521,21 @@ public partial class Main
         phase="Inspektor";
         LoadWorld(Example());Open("");yield return 0;
         Paused=true;
+        // The show garden has a coop but no kitchen. Building waits for the running work and takes the
+        // first free place on the farm, searched in rings around the yard. A new kitchen has no finished jar yet.
+        Drain();
+        V.F.Money+=200;
+        bool built=false;
+        for(int ring=0;ring<=30&&!built;ring++)
+            for(int x=-ring;x<=ring&&!built;x++)
+                for(int z=-ring;z<=ring&&!built;z++)
+                    built=Math.Max(Math.Abs(x),Math.Abs(z))==ring&&V.Build("kitchen",new(x,z)).Ok;
+        Must(built&&V.S.Workshops.Count>0,"Einkochküche im Schaugarten");
         string Control(WorldAction a)=>a.Key switch{"pick"=>"Pflücken","valve"=>"Regenzulauf","switch"=>"Leuchtenschalter",_=>a.Label};
         string[] Offered(Site b)=>b.Kind switch{
             "bed"=>V.F.Find(b.Id) is {Crop.Length:>0} t?t.Ready?["harvest"]:t.Weed?["weed"]:[]:[],
-            "apple"=>["roots","pick"],"well"=>["fill"],"pump"=>["store","valve"],"lamp"=>["switch"],_=>[]};
+            "apple"=>["roots","pick"],"well"=>["fill"],"pump"=>["store","valve"],"lamp"=>["switch"],
+            "coop"=>["hen_collect","hen_feed","hen_water","hen_care"],"kitchen"=>["jar"],_=>[]};
         var kinds=new List<string>();
         int deeds=0,barred=0;
         (int site,string control)? ready=null;
@@ -542,19 +553,38 @@ public partial class Main
                 if(!act.Ready)barred++;
                 else if(key!="switch"&&key!="valve")ready??=(b.Id,control);
             }
-            string kind=b.Kind switch{"bed"=>"Beet","apple"=>"Apfelbaum","well"=>"Brunnen","pump"=>"Regenstation","lamp"=>"Leuchte",_=>b.Kind};
+            // One main action per card: the highlighted step of the menu, or the window when nothing is due.
+            if(b.Kind is "coop" or "kitchen"){
+                string opener=b.Kind=="coop"?"Stall öffnen":"Küche öffnen";
+                var own=Offered(b).Select(k=>Control(entries.Single(a=>a.Key==k))).Append(opener).ToHashSet();
+                var main=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&own.Contains(f.Id)).Select(f=>f.Id).ToList();
+                string want=entries.FirstOrDefault(a=>a.Primary&&Offered(b).Contains(a.Key)) is {} due?Control(due):opener;
+                Must(main.Count==1&&main[0]==want,$"{b.Kind} · Haupthandlung {string.Join(" / ",main)} statt {want}");
+            }
+            string kind=b.Kind switch{"bed"=>"Beet","apple"=>"Apfelbaum","well"=>"Brunnen","pump"=>"Regenstation","lamp"=>"Leuchte",
+                "coop"=>"Hühnerstall","kitchen"=>"Einkochküche",_=>b.Kind};
             if(!kinds.Contains(kind))kinds.Add(kind);
             Open("");yield return 0;
         }
-        Must(kinds.Count>=4&&deeds>=6&&barred>=1&&ready!=null,$"Zu wenig geprüft · {deeds} Handgriffe, {barred} gesperrt, {string.Join(", ",kinds)}");
+        Must(kinds.Count>=6&&kinds.Contains("Hühnerstall")&&kinds.Contains("Einkochküche")&&deeds>=11&&barred>=2&&ready!=null,$"Zu wenig geprüft · {deeds} Handgriffe, {barred} gesperrt, {string.Join(", ",kinds)}");
         // A click in the inspector plans the order of the menu row.
         Inspect(ready!.Value.site,false);yield return 0;
         int planned=V.Player.Jobs.Count;
         Hit(ready.Value.control);yield return 0;
         Must(Panel=="info"&&V.Player.Jobs.Count==planned+1&&V.Player.Jobs[^1].Id==ready.Value.site,"Auftrag aus dem Inspektor · "+V.Message);
+        // After a night the hens wait for water: the highlighted step of the menu becomes the main action of the card.
+        Drain();
+        Must(V.Finish().Ok,"Tagesabschluss");
+        var coop=V.S.Sites.First(s=>s.Owner==0&&s.Kind=="coop");
+        Inspect(coop.Id,false);yield return 0;
+        var morning=V.ActionsAt(coop.Id,Crop,Density);
+        string care=morning.FirstOrDefault(a=>a.Primary&&Offered(coop).Contains(a.Key))?.Label??"";
+        var mains=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&(f.Id=="Stall öffnen"||morning.Any(a=>a.Label==f.Id))).Select(f=>f.Id).ToList();
+        Must(care!=""&&mains.Count==1&&mains[0]==care,$"Hühnerstall am Morgen · Haupthandlung {string.Join(" / ",mains)} statt {care}");
         Paused=false;
         Open("");yield return 0;
         GD.Print($"OK INSPEKTOR · {deeds} Handgriffe an {kinds.Count} Objektarten ({string.Join(", ",kinds)}) aus dem Katalog des Rechtsklickmenüs · ",
-            $"{barred} gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · {ready.Value.control} aus dem Inspektor geplant");
+            $"{barred} gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · {ready.Value.control} aus dem Inspektor geplant · ",
+            $"am Morgen ist {care} die Haupthandlung am Hühnerstall, sonst das Fenster");
     }
 }
