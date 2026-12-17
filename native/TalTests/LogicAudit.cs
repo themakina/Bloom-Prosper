@@ -396,6 +396,23 @@ static class LogicAudit
         }
     }
 
+    // Sets in the save (switched-off fixtures, starred articles) are only asked for membership. Their order in
+    // the file follows the history of the set, so two equal farms may list them differently (P3, no effect on play).
+    static string Canon(string raw)
+    {
+        var node = JsonNode.Parse(raw)!;
+        static void Sort(JsonNode? parent, string key)
+        {
+            if (parent?[key] is not JsonArray list) return;
+            var sorted = list.Select(x => x!.ToJsonString()).Order(StringComparer.Ordinal).ToArray();
+            list.Clear();
+            foreach (var item in sorted) list.Add(JsonNode.Parse(item));
+        }
+        Sort(node["world"], "disconnected");
+        Sort(node["world"]?["retail"], "stars");
+        return node.ToJsonString();
+    }
+
     static void Persist(Trial run, bool continuity)
     {
         byte[] saved;
@@ -410,13 +427,13 @@ static class LogicAudit
         run.Saves++;
         var loaded = ValleyStore.Decode(saved);
         string a = Raw(run.V), b = Raw(loaded);
-        if (a != b && Diff(a, b) is var change && change != "gleich") run.Note("P1 Laden verändert Zustand", change);
+        if (a != b && Diff(Canon(a), Canon(b)) is var change && change != "gleich") run.Note("P1 Laden verändert Zustand", change);
         if (!continuity) return;
         double seconds = 30 + run.R.Next(400);
         run.V.Advance(seconds);
         loaded.Advance(seconds);
         a = Raw(run.V); b = Raw(loaded);
-        if (a != b && Diff(a, b) is var drift && drift != "gleich") run.Note("P1 Spielverlauf nach Laden abweichend", drift);
+        if (a != b && Diff(Canon(a), Canon(b)) is var drift && drift != "gleich") run.Note("P1 Spielverlauf nach Laden abweichend", drift);
     }
 
 
