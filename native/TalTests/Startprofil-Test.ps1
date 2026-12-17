@@ -17,8 +17,8 @@ function Pick([string]$Wahl, [double]$Gib, [string]$Modus = 'CPU', [bool]$Erzwin
     Select-Profil $Wahl ([long]($Gib * 1GB)) $Modus $Erzwingen
 }
 
-# Windows reports a little less than the installed memory: 16 GB as about 15.7 GiB, 48 GB as about 47.6 GiB.
-foreach ($case in @(@(15.7, 'Gemma4'), @(31.8, 'Gemma4'), @(43.9, 'Gemma4'), @(44, 'Qwen4'), @(47.6, 'Qwen4'), @(63.7, 'Qwen4'), @(0, 'Gemma4'))) {
+# Windows reports a little less than the installed memory: 8 GB as about 7.8 GiB, 16 GB as about 15.7 GiB, 48 GB as about 47.6 GiB.
+foreach ($case in @(@(7.8, 'Klein'), @(11.9, 'Klein'), @(12, 'Gemma4'), @(15.7, 'Gemma4'), @(31.8, 'Gemma4'), @(43.9, 'Gemma4'), @(44, 'Qwen4'), @(47.6, 'Qwen4'), @(63.7, 'Qwen4'), @(0, 'Gemma4'))) {
     $profil, $text = Pick 'Auto' $case[0]
     Must ($profil -eq $case[1] -and $text -like "Profil $($case[1]):*") "Auto bei $($case[0]) GiB ergibt $profil"
 }
@@ -33,6 +33,18 @@ $profil, $text = Pick 'Qwen4' 31.8 'Hybrid'
 Must ($profil -eq 'Qwen4' -and $text -like '*Hybrid*Grafikspeicher*') 'Qwen4 im Hybridbetrieb mit Hinweis'
 $profil, $text = Pick 'Qwen4' 0
 Must ($profil -eq 'Qwen4' -and $text -eq 'Profil Qwen4') 'Qwen4 bei unbekanntem Speicher'
+# Gemma 4 12B on 8 GB behaves like Qwen4 on 16 GB. The small model fits every machine.
+$stopped = $null
+try { $null = Pick 'Gemma4' 7.8 } catch { $stopped = $_.Exception.Message }
+Must ($stopped -like '*Gemma 4 12B*16 GB*dieser hat 8 GB*-Profil Klein*-Trotzdem*') "Gemma4 auf 8 GB im CPU-Betrieb hält nicht an: $stopped"
+$profil, $text = Pick 'Gemma4' 7.8 'CPU' $true
+Must ($profil -eq 'Gemma4' -and $text -like '*Start erzwungen.') 'Gemma4 mit -Trotzdem'
+$profil, $text = Pick 'Gemma4' 7.8 'GPU'
+Must ($profil -eq 'Gemma4' -and $text -like '*GPU*Grafikspeicher*-Profil Klein*') 'Gemma4 im GPU-Betrieb mit Hinweis'
+foreach ($gib in 7.8, 63.7, 0) {
+    $profil, $text = Pick 'Klein' $gib
+    Must ($profil -eq 'Klein' -and $text -eq 'Profil Klein') "Klein bei $gib GiB"
+}
 
 # The whole script on this machine: the choice comes first, and nothing is created or loaded without -Herunterladen.
 $ram = Get-Arbeitsspeicher
@@ -48,6 +60,9 @@ $lines.Clear(); $failure = $null
 try { & $script -Profil Qwen4 -Ordner $folder 6>&1 | ForEach-Object { $lines.Add("$_") } } catch { $failure = $_.Exception.Message }
 if ($ram -lt 44GB) { Must ($lines.Count -eq 0 -and $failure -like '*-Trotzdem*') "Qwen4 hält auf diesem Rechner nicht an: $failure" }
 else { Must ($failure -like 'Datei fehlt: *') "Qwen4 auf diesem Rechner: $failure" }
+$lines.Clear(); $failure = $null
+try { & $script -Profil Klein -Ordner $folder 6>&1 | ForEach-Object { $lines.Add("$_") } } catch { $failure = $_.Exception.Message }
+Must ($lines.Count -ge 1 -and $lines[0] -eq 'Profil Klein' -and $failure -like 'Datei fehlt: *Download nur mit -Herunterladen.') "Klein auf diesem Rechner: $($lines -join ' / ') / $failure"
 Must (!(Test-Path -LiteralPath $folder)) 'Ordner ohne -Herunterladen angelegt'
 $gb = [math]::Round($ram / 1GB)
-Write-Output "OK STARTPROFIL · Auto wählt Gemma4 bei 16 und 32 GB und bei unbekanntem Speicher, Qwen4 ab 48 GB · Qwen4 auf 16 GB hält im CPU-Betrieb vor jedem Download an und startet nur mit -Trotzdem, im Hybridbetrieb mit Hinweis · dieser Rechner $gb GB, Auto wählt $expected, ohne -Herunterladen kein Ordner und kein Download"
+Write-Output "OK STARTPROFIL · Auto wählt Klein unter 12 GiB, Gemma4 bei 16 und 32 GB und bei unbekanntem Speicher, Qwen4 ab 48 GB · Qwen4 auf 16 GB und Gemma4 auf 8 GB halten im CPU-Betrieb vor jedem Download an und starten nur mit -Trotzdem, im Hybrid- und GPU-Betrieb mit Hinweis · Klein auf jedem Rechner · dieser Rechner $gb GB, Auto wählt $expected, ohne -Herunterladen kein Ordner und kein Download"

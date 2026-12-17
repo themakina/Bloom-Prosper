@@ -596,13 +596,16 @@ Für das lokale Modell Windows PowerShell im entpackten Ordner öffnen.
 Nur der erste Aufruf mit -Herunterladen bezieht llama.cpp und Modellgewichte
 über GitHub und Hugging Face.
   .\Start-Modell.ps1 -Herunterladen
-Das Skript wählt das Modell nach dem Arbeitsspeicher. Unter 48 GB lädt es
+Das Skript wählt das Modell nach dem Arbeitsspeicher. Ab 16 GB lädt es
 Gemma 4 12B (rund 7 GB). Auf einem Linux-Testrechner mit 16 GB und vier
-Prozessorkernen dauerte eine Antwort neben dem laufenden Spiel gut eine halbe
-Minute. Das Spiel läuft währenddessen weiter. Ab 48 GB lädt es Qwen4-35B-A3B
-(rund 35,2 GB). Mit -Profil Gemma4 oder -Profil Qwen4 wählst du selbst. Auf
-einem Rechner unter 48 GB hält das Skript vor dem Download von Qwen4 an, weil
-das Spiel dort jede Anfrage sperren würde. Mit -Trotzdem startet es dennoch.
+Prozessorkernen dauerte eine Antwort neben dem laufenden Spiel meist rund
+eine halbe Minute. Das Spiel läuft währenddessen weiter. Ab 48 GB lädt es
+Qwen4-35B-A3B (rund 35,2 GB), auf kleineren Rechnern Gemma 4 E2B (rund
+3,2 GB). Dieses kleine Modell antwortete auf dem Testrechner nach etwa zwei
+Sekunden. Mit -Profil Klein, -Profil Gemma4 oder -Profil Qwen4 wählst du
+selbst. Ist der Rechner für das gewählte Modell zu klein, hält das Skript vor
+dem Download an, weil das Spiel dort jede Anfrage sperren würde. Mit
+-Trotzdem startet es dennoch.
 Später denselben Befehl ohne -Herunterladen starten. Das Fenster offen lassen.
 Das Skript nennt am Ende das Modell, das im Spiel zu wählen ist.
 Ein eigener kompatibler Server ist über -Server und -Betrieb Hybrid oder GPU
