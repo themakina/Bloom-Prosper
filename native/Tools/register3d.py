@@ -111,6 +111,10 @@ EVIDENCE.update(Kulturkern='Pflanzenkatalog im Linux-Kern',Kulturspiel='Linux-Cl
 LOG.update(Obstkern='Obstbaeume-Linux')
 PROBE_TYPES.update(Obstkern='Kern')
 EVIDENCE.update(Obstkern='Obstbäume im Linux-Kern')
+# Resource register with integration quota: the complete core run shares its own Linux log.
+LOG.update(Ressourcenkern='Ressourcenregister-Linux')
+PROBE_TYPES.update(Ressourcenkern='Kern')
+EVIDENCE.update(Ressourcenkern='Ressourcenregister im Linux-Kern')
 # Longer days (BP-004): clock, first sale at three speeds and the rest controls share one Linux log.
 LOG.update(Tageskern='Tageslaenge-Linux',Tagesspiel='Tageslaenge-Linux')
 PROBE_TYPES.update(Tageskern='Kern',Tagesspiel='Spiel')
