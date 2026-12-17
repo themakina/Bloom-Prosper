@@ -107,7 +107,7 @@ public partial class Hud
             foreach(var w in S.Workshops.Where(w=>w.Ready.Count>0))
                 HandMark(V.By(w.Id)!,4.3f,$"{w.Ready.Count} abholbereit","jar",Ochre,134);
         }
-        foreach(var tree in S.Trees.Where(t=>t.Fruit>0))HandMark(V.By(tree.Id)!,AppleMark,$"{tree.Fruit} Äpfel","pick",Ochre,88);
+        foreach(var tree in S.Trees.Where(t=>t.Fruit>0))HandMark(V.By(tree.Id)!,AppleMark,$"{tree.Fruit} {Valley.FruitOf(V.By(tree.Id)!.Cultivar).Plural}","pick",Ochre,88);
         if(App.Panel=="zones")foreach(var id in App.GroupIds){
             if(V.By(id) is {} marked)Outline(marked,Ochre,.26f,3.8f);
         }
@@ -503,7 +503,7 @@ public partial class Hud
                 advice:"Licht, Wind, Verlauf und Pflanzenpflege prüfen.");
         }else if(b.Kind=="apple"&&V.Fruit(b.Id) is {} t){
             var variety=Valley.Variety(b);int first=variety?.First??9;
-            T(t.Fruit>0?$"{t.Fruit} Äpfel erntereif":t.Days<first?$"Jungbaum   ·   {t.Days} von {first} Tagen":"Ausgewachsen",Left,310,Span,21,Green,false,true);
+            T(t.Fruit>0?$"{t.Fruit} {Valley.FruitOf(b.Cultivar).Plural} erntereif":t.Days<first?$"Jungbaum   ·   {t.Days} von {first} Tagen":"Ausgewachsen",Left,310,Span,21,Green,false,true);
             T($"Wurzelwasser   {t.Moisture}/4 l    ·    "+(V.Pair(b)?$"Bestäubung +{variety?.Bonus??2}":"Kein Spender"),Left,345,Span,17,Ink);
             T(HarvestWindow(variety)+"   ·   "+(variety?.Keep??12)+" Tage lagerfähig",Left,377,Span,16,Fade);
             Button(Left,517,166,39,"Sorten im Hofatlas",()=>OpenCatalog(b.Cultivar??"sort.discovery"),size:16);

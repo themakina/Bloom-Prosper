@@ -174,8 +174,14 @@ BP-032.11	Saatgutqualität in der Folgekultur	botany	Bloom Botany	Kein Modellauf
 BP-032.12	Pflege aus geprüften Alternativen starten	botany	Bloom Botany	Aktion mit Modellwahl	botany.route
 BP-034.01	Schnitt und erneuter Austrieb	lifecycle	Bloom Lifecycle	Indirekter Bezug	–
 BP-034.02	Stammdicke und Fruchtzweige	lifecycle	Bloom Lifecycle	Indirekter Bezug	–
+BP-034.03	Weitere Obstbäume aus der Baumschule	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
+BP-034.04	Verarbeitung aller Baumfrüchte in der Hofküche	lifecycle	Bloom Lifecycle	Geplant	–
+BP-034.05	Cranberry im Moorbeet	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.01	Botanische Wuchsformen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.02	Zwölf weitere Beetkulturen aus dem Pflanzenkatalog	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
+BP-035.03	Paprika und Chili als Kulturformen einer Art	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.04	Schnittblumen und Floristik	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.05	Gräser, Rasen und Heu	lifecycle	Bloom Lifecycle	Geplant	–
 BP-039.01	Beetvergleich	research	Bloom Research	Kein Modellauftrag	–
 BP-039.02	Wirkung der Wasseraufbereitung	research	Bloom Research	Kein Modellauftrag	–
 BP-040.01	Verdunstung und nasse Wurzeln	resources	Bloom Resources	Kein Modellauftrag	–
@@ -195,12 +201,18 @@ BP-046.03	Mähen und Nachwachsen	ecology	Bloom Ecology	Indirekter Bezug	–
 BP-046.04	Ausbreitung von Gras, Moos und Wildblumen	ecology	Bloom Ecology	Indirekter Bezug	–
 BP-046.05	Junggehölze und Verwilderung	ecology	Bloom Ecology	Indirekter Bezug	–
 BP-046.06	Sturm und Standortschutz	ecology	Bloom Ecology	Indirekter Bezug	–
+BP-046.07	Löwenzahn als Wildpflanze	ecology	Bloom Ecology	Geplant	–
 BP-047.01	Wellen, Ufer und Wasserzustand	population	Bloom Population	Kein Modellauftrag	–
 BP-048.01	Fehlende Kompostmittel beheben	recycling	Reststoffe	Kein Modellauftrag	–
+BP-048.02	Tiermist und organischer Dünger	recycling	Reststoffe	Geplant	–
 BP-050.01	Stall und Erstbesatz	population	Bloom Population	Kein Modellauftrag	–
 BP-050.02	Futter, Tränke und Eier	population	Bloom Population	Kein Modellauftrag	–
 BP-050.03	Trogkontakt, Trinken und Schlaf	population	Bloom Population	Kein Modellauftrag	–
 BP-051.01	Nachzucht im Hühnerstall	population	Bloom Population	Kein Modellauftrag	–
+BP-052.01	Imkerei mit Bienenvölkern	population	Bloom Population	Geplant	–
+BP-052.02	Weidetiere mit allgemeinem Tierprofil	population	Bloom Population	Geplant	–
+BP-052.03	Hofhund und Hofkatze	population	Bloom Population	Geplant	–
+BP-054.01	Milch, Käse, Joghurt, Butter, Wolle und Garn	production	Bloom Production	Geplant	–
 BP-055.01	Kleidung und Regenarbeit	relations	Bloom Social	Kein Modellauftrag	–
 BP-060.01	Traglast und Ernteweg	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-060.02	Heimweg und Entladen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
@@ -387,6 +399,7 @@ BP-072.06	Betriebsaufgabe als freiwillige Regel	finance	Bloom Finance	Kein Model
 BP-066.03	Haushaltsbudgets und Nachfrage je Haushalt sichtbar machen	households	Haushalte	Kein Modellauftrag	–
 BP-086.02	Konkurrenz um Kunden und Preise	enterprise	Bloom Enterprise	Geplant	–
 BP-115.02	Systemübergreifende Logikprüfung	development	Bloom Development Center	Kein Modellauftrag	–
+BP-115.05	Ressourcenregister mit Integrationsquote	development	Bloom Development Center	Geplant	–
 BP-040.02	Standortstress nur einmal anrechnen	resources	Bloom Resources	Kein Modellauftrag	–
 BP-024.06	Dorfbesuche unabhängig von der Bildrate	priority	Arbeitsplanung	Geplant	–
 BP-017.04	Baupläne speichern und abschnittsweise freigeben	interaction	Bedienung	Geplant	–

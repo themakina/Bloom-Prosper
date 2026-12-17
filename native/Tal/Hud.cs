@@ -88,12 +88,16 @@ public partial class Hud:Control
         if(key is "lake" or "pond" or "carp" or "tench"){FishIcon(key,x,y,size);return;}
         if(Flora.Profiles.TryGetValue(key,out var form)&&form.Added){GardenIcon(form.Model,x,y,size);return;}
         if(Valley.Content.Recipe(key)||key=="kitchen"){JarIcon(key,x,y,size);return;}
-        if(key=="apple"){
+        if(Valley.TreeFruitKey(key)){
+            // Baumfrüchte zeigen das Apfelzeichen in der Farbe ihrer ersten Sorte, der Apfel bleibt rot.
+            string? hue=key=="apple"?null:Valley.Library.Varieties.Values.Select(c=>c.Orchard!).FirstOrDefault(o=>o.Fruit==key)?.Color;
+            Color shade=hue==null?new("b12e27"):new Color(hue).Darkened(.2f),body=hue==null?new("d64430"):new Color(hue),
+                shine=hue==null?new("ed6644"):new Color(hue).Lightened(.25f);
             float s=size*.5f;
             DrawLine(new(x,y-s*.28f),new(x+s*.18f,y-s*.91f),new("62311a"),s*.14f,true);
-            DrawCircle(new(x-s*.22f,y+s*.12f),s*.61f,new("b12e27"));
-            DrawCircle(new(x+s*.22f,y+s*.07f),s*.61f,new("d64430"));
-            DrawCircle(new(x-s*.27f,y-s*.05f),s*.3f,new("ed6644"));
+            DrawCircle(new(x-s*.22f,y+s*.12f),s*.61f,shade);
+            DrawCircle(new(x+s*.22f,y+s*.07f),s*.61f,body);
+            DrawCircle(new(x-s*.27f,y-s*.05f),s*.3f,shine);
             DrawCircle(new(x-s*.35f,y-s*.13f),s*.12f,Milk);
             DrawLine(new(x,y-s*.58f),new(x-s*.43f,y-s*.79f),new("639534"),s*.24f,true);return;
         }

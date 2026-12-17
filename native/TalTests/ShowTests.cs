@@ -63,7 +63,7 @@ static class ShowTests
         var goods=Valley.Content.Goods.Keys.Where(Valley.Produce).ToArray();
         var classes=ShowBook.Classes;
         Check(classes.Count==7&&classes.Select(c=>c.Key).Distinct().Count()==7&&classes.All(c=>c.Items.Length>0&&ShowBook.Class(c.Key)==c),"Sieben Klassen");
-        Check(goods.Length==50&&classes.Sum(c=>c.Items.Length)==50&&goods.All(k=>classes.Count(c=>c.Items.Contains(k))==1&&ShowBook.ClassOf(k)!.Items.Contains(k)),
+        Check(goods.Length==55&&classes.Sum(c=>c.Items.Length)==55&&goods.All(k=>classes.Count(c=>c.Items.Contains(k))==1&&ShowBook.ClassOf(k)!.Items.Contains(k)),
             "Jedes Erzeugnis gehört in genau eine Schauklasse. Neue Erzeugnisse in TalCore/VillageShow.cs zuordnen.");
         Check(ShowBook.Class("glas")!.Items.Length==16&&goods.Where(Valley.Content.Recipe).All(k=>ShowBook.ClassOf(k)!.Key=="glas")&&
             ShowBook.Class("")==null&&ShowBook.Class(null)==null&&ShowBook.ClassOf("gold")==null,"Eingemachtes und unbekannte Schlüssel");
