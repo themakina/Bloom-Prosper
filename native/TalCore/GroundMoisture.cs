@@ -49,8 +49,8 @@ public sealed partial class ClimateGrid
         if(here.Shelter>.4f)reasons.Add((here.Shelter,"Windschutz"));
         else if(here.Breeze>5)reasons.Add((here.Breeze/10,"Wind"));
         var (hollow,damp)=Lie(p);
-        if(hollow>.3f)reasons.Add((hollow,"Senke"));
-        else if(hollow<-.3f)reasons.Add((-hollow,"Kuppe"));
+        if(hollow>Sink)reasons.Add((hollow,"Senke"));
+        else if(hollow<-Sink)reasons.Add((-hollow,"Kuppe"));
         if(damp>.2f)reasons.Add((damp,"Wasser nah"));
         if(site?.Kind=="path")reasons.Add((.6f,"Kies"));
         if(here.Ground is SoilKind.Sand)reasons.Add((.5f,"Sand"));
@@ -58,6 +58,9 @@ public sealed partial class ClimateGrid
         return reasons.OrderByDescending(r=>r.Weight).Select(r=>r.Name).ToList();
     }
 
+    // From this lie on a field counts as a hollow or a crest: the fields
+    // around it lie on average 9 cm higher or lower than its middle.
+    internal const float Sink=.3f;
     // The lie of a field: positive in a hollow, negative on a crest, and
     // how close open water is.
     internal (float Hollow,float Damp) Lie(Cell p)

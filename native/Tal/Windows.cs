@@ -202,6 +202,7 @@ public partial class Hud
         if(reviewTab==ChainTab){ChainWindow();return;}
         if(reviewTab==OverviewTab){OverviewWindow();return;}
         if(reviewTab==RulesTab){RulesWindow();return;}
+        if(reviewTab==CausesTab){CausesWindow();return;}
         if(reviewTab==3){FinanceWindow();return;}
         if(reviewTab!=0){FarmReviewWindow();return;}
         Modal(300,104,1000,672,$"Jahr {F.Year}   /   {S.Village}","Hofbuch");

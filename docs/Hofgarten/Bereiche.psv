@@ -291,3 +291,7 @@
 071 068|Kerntest|native/TalTests|UpkeepTests
 066 071|Kern|native/TalCore|Deals
 066|Kerntest|native/TalTests|DealTests
+091|Kern|native/TalCore|BedCauses
+091|Kerntest|native/TalTests|CauseTests
+091 106|Client|native/Tal|CausesWindow
+091|Clienttest|native/Tal|CausesChecks

@@ -568,12 +568,28 @@
       "supplement": [
         "Fensterordnung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "139d64fbffbe2346c954d1aea7450bbe7fbe4d89f69b425fb5191835dd770b8e",
+      "results": "96a8fd0644616bef47a08dfc8cab6d1f561bbaa19d288c71a9309e0d00a75209",
+      "supplement": [
+        "Arbeitsvorrang-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "c267813aa4871ca8af96733729c00c1f4a252971a9c525faed42296a29e5f68d",
+      "results": "c0caadcf119f38782cbabd72cb2ded0ad3ef5936d759e78bd7bcdfd23259f336",
+      "supplement": [
+        "Senken-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "139d64fbffbe2346c954d1aea7450bbe7fbe4d89f69b425fb5191835dd770b8e",
-  "results": "96a8fd0644616bef47a08dfc8cab6d1f561bbaa19d288c71a9309e0d00a75209",
+  "code": "e7095fe3ad6919ded6d4f215e776025c0c4adab996512b132662c6b7cd6b5ffd",
+  "results": "71ff95243cad0f2546ec9aa7122b4b81fa9794ec71401a47075d5f761eed8ecf",
   "supplement": [
-    "docs/Weitental2/Tests31/Arbeitsvorrang-Linux.txt"
+    "Ursachen-Linux.txt"
   ]
 }

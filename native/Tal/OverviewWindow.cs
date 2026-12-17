@@ -19,6 +19,8 @@ public partial class Hud
         Modal(233,65,1134,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Betriebsübersicht");
         LinkButton(951,111,160,43,"Regeln",()=>OpenRules(),control:"Übersicht Regeln",
             advice:"Betriebsregeln melden sich in der Hofpost, sobald ein Beet zu trocken wird, Saat knapp wird oder Ernte reif ist.");
+        LinkButton(781,111,160,43,"Ursachen",()=>OpenCauses(),control:"Übersicht Ursachen",
+            advice:"Was Güte und Ernte jedes Beets bestimmt, aus derselben Rechnung wie Wachstum und Ernte.");
         LinkButton(1121,111,160,43,"Tagesbuch",()=>reviewTab=0,control:"Übersicht Tagesbuch");
         for(int i=0;i<lines.Count;i++){
             var line=lines[i];
@@ -43,6 +45,7 @@ public partial class Hud
         "store"=>"Öffnet Handel und Vorräte.",
         "harvest"=>"Wählt die Ernte als Werkzeug.",
         "plants"=>"Öffnet den Gießplan.",
+        "causes"=>"Öffnet die Ursachen für Güte und Ertrag je Beet.",
         _=>"Öffnet die Wirkungskette mit Ursache und Rat."
     };
 
@@ -55,6 +58,7 @@ public partial class Hud
             case "store":App.Open("shop");break;
             case "harvest":App.SwitchTool("harvest");break;
             case "plants":App.SwitchTool("water");break;
+            case "causes":OpenCauses();break;
             default:OpenChain("",target.StartsWith("chain:",StringComparison.Ordinal)?target[6..]:"");break;
         }
     }

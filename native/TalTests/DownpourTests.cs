@@ -67,9 +67,9 @@ public static class DownpourTests
             }
         }
         Check(storms>=2&&warned==storms&&hailWarned==hails,$"Gewittergüsse in drei Jahren · {storms}, Warnungen {warned}, Hagel {hails}/{hailWarned}");
-        string damage=Damage();
+        string damage=Damage(),sink=Sink();
         Console.WriteLine($"OK STARKREGEN · {storms} Gewittergüsse nach heißen Tagen, davon {hails} mit Hagel, jeder am Vortag angekündigt, bis {hottest} °C davor, "+
-            $"längste Hitzefolge davor {longest} Tage · {damage}; Nässe und Fäulnis liest die Kette nur");
+            $"längste Hitzefolge davor {longest} Tage · {damage} · {sink}; Nässe und Fäulnis liest die Kette nur");
     }
 
     // Ein Hof mit zwei Freilandbeeten Kopfsalat: Eines wird täglich gegossen, eines nie. Sonne bis zum ersten
@@ -120,6 +120,63 @@ public static class DownpourTests
                 (dryB.Grade<0?"bei Durst nur einmal gezählt":"ohne Durst wie gegossen")+", unter Regel Aus ohne Einbuße";
         }
         Check(false,"Kein Startwert mit Hagelwarnung im ersten Sommer");
+        return "";
+    }
+
+    // Ein Beet in einer ausgehobenen Mulde von 30 cm sammelt das Wasser der Umgebung und staut es eine Stufe früher als
+    // dasselbe Beet ohne Erdarbeiten. Verglichen wird im selben Hof, nur das Gelände wird zum Vergleich weggenommen.
+    // Die Senke liest der Kern aus dem Gelände: Sie steht nicht im Spielstand und gilt nach dem Laden unverändert.
+    static string Sink()
+    {
+        Check(Valley.ShelfLife("radish")>WetLedger.Perishable,"Radieschen gelten als haltbar");
+        foreach(uint seed in new uint[]{1,263,9331,182971}){
+            var v=Valley.Create(seed);
+            v.F.Money=400;
+            while(v.F.Day<12){v.F.Forecast="cloud";Check(v.Finish().Ok,"Frühling");}
+            Cell? pit=null;
+            for(int z=-12;z<=12&&pit==null;z+=2)for(int x=-12;x<=12&&pit==null;x+=2){
+                var c=new Cell(x,z);var mid=c.Offset(1,1);
+                if(c.Inside&&ClimateGrid.GroundAt(v.S.Seed,mid)!=SoilKind.Ton&&v.FloraAt(mid).Compaction<=74&&
+                   v.Survey(new("lower",c,mid,Relief.Grade)).Ok)pit=c;
+            }
+            if(pit is not {} at)continue;
+            Work(v,v.OrderEarth(new("lower",at,at.Offset(1,1),Relief.Grade)));
+            Work(v,v.Order("hoe",at));
+            Work(v,v.Buy("radish"));Work(v,v.Order("sow",at,"radish"));
+            var bed=v.F.Find(v.At(at)!.Id)!;
+            Check(bed.Crop=="radish"&&v.Climate.DryingReasons(at.Offset(1,1)).Contains("Senke"),"Beet in der Mulde, Feuchtekarte nennt die Senke");
+            int Flat(Func<bool> read,out bool seen)
+            {
+                var relief=v.S.Terrain;v.S.Terrain=null;
+                int hold=v.DrainageOf(bed);seen=read();
+                v.S.Terrain=relief;
+                return hold;
+            }
+            int sunk=v.DrainageOf(bed),flat=Flat(()=>v.Sunken(bed),out bool flatSunk);
+            Check(v.Sunken(bed)&&!flatSunk&&sunk==Math.Max(0,flat-1),$"Senke {sunk} statt {flat} Stufen");
+            // Ein Beet, das schon auf ebenem Boden bei nassen Tagen staut, zeigt keinen Unterschied.
+            if(flat<1)continue;
+            // Regen bis zu der Stufe, die das Beet auf ebenem Boden gerade noch verträgt.
+            for(int day=0;v.WetStage<flat;day++){
+                Check(day<6,"Nässe steigt");
+                v.F.Forecast="rain";Check(v.Finish().Ok,"Regentag");
+            }
+            Check(v.WetStage==flat&&v.Waterlogged(bed),"Mulde staut Wasser");
+            Check(Flat(()=>v.Waterlogged(bed),out bool plainLogged)==flat&&!plainLogged,"Ebenes Beet staut bei dieser Stufe nicht");
+            var flood=v.Chain("downpour").Links.Single(l=>l.Key=="flood");
+            Check(flood.Advice.Contains("Senke")&&v.Chain("wet").Links.Single(l=>l.Key=="roots").Cause.Contains("Senke"),"Ketten nennen die Senke");
+            int rot=v.History(bed)?.Rot??0;
+            v.F.Forecast="rain";Check(v.Finish().Ok,"Nacht im Wasser");
+            bed=v.F.Find(bed.Id)!;
+            Check(v.History(bed)!.Rot==rot+1,$"Fäulnisnacht in der Mulde · {v.History(bed)!.Rot}");
+            v=Reload(v);
+            bed=v.F.Find(bed.Id)!;
+            Check(v.Sunken(bed)&&v.DrainageOf(bed)==sunk&&v.Waterlogged(bed),"Senke nach dem Laden");
+            Check(v.LayDrainage(1).Ok&&v.DrainageOf(bed)==Math.Min(3,sunk+2)&&!v.Waterlogged(bed),"Drainage gleicht die Senke aus");
+            return $"Beet in einer Mulde von 30 cm auf {v.BedSoil(bed)} staut Wasser {Valley.ToleranceName(sunk)} statt {Valley.ToleranceName(flat)}, "+
+                $"mit Drainage {Valley.ToleranceName(Math.Min(3,sunk+2))} (Startwert {seed})";
+        }
+        Check(false,"Kein Startwert mit freiem Platz für eine Mulde");
         return "";
     }
 }
