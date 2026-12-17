@@ -365,7 +365,8 @@ public partial class Hud
     }
 
     // The focus of the farm: one card per show class with its state and one action. Every
-    // change counts from the next morning, so no price of the running day ever moves.
+    // change counts from the next morning, so no price of the running day ever moves. The
+    // page recommends no class, so none of its buttons carries the main action.
     void FocusBoard(){
         int places=V.FocusPlaces,used=V.FocusUsed,rank=V.Standing().Rank,next=FocusBook.NextRank(rank);
         T("Schwerpunkte des Hofs",546,208,440,23,Ink,false,true);
@@ -403,7 +404,7 @@ public partial class Hud
                     advice:end==F.Day?"Gilt heute zum letzten Mal. Ab morgen ist der Platz frei.":$"Gilt noch bis Tag {end}, eine Jahreszeit nach dem Beginn. Danach ist der Platz frei.");
             }else if(entry is {} ending&&ending.Until>F.Day)
                 Button(x+w-152,y+56,136,30,"Beenden",()=>{},blocked:$"Endet bereits nach Tag {ending.Until}.",size:15,control:control);
-            else Button(x+w-152,y+56,136,30,"Wählen",()=>App.Act(V.ChooseFocus(key),true),blocked:block==""?null:block,primary:block=="",size:15,control:control,
+            else Button(x+w-152,y+56,136,30,"Wählen",()=>App.Act(V.ChooseFocus(key),true),blocked:block==""?null:block,size:15,control:control,
                 advice:$"Ab morgen zahlen Haushalte für {(c.Items.Length==1?"dieses Erzeugnis":$"die {c.Items.Length} Erzeugnisse dieser Klasse")} am Hofstand und an der Haustür {FocusBook.Bonus} % mehr.");
         }
         // The places by rank, read from the same table as the rule.
