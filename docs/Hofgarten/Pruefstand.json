@@ -278,12 +278,20 @@
       "supplement": [
         "Auslese-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "bd6c59ee8b2b44d7dbade9a9b0efc04afe9978769f6ec45e85864c9d862b141f",
+      "results": "543e3caf4884a32ce1a3c837d695ade0772660bc34c30a511c614988b5c3ca69",
+      "supplement": [
+        "Luftfracht-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "bd6c59ee8b2b44d7dbade9a9b0efc04afe9978769f6ec45e85864c9d862b141f",
-  "results": "543e3caf4884a32ce1a3c837d695ade0772660bc34c30a511c614988b5c3ca69",
+  "code": "ee66d0916c59a940b9c45e3b058ab686be74a9c190eea0878d0a975775ebe052",
+  "results": "bb5ac027bb05b436cc0d994ac985e6d56d9d4e2ae08a3239cd8f1c78e81b6eac",
   "supplement": [
-    "Luftfracht-Linux.txt"
+    "Logikszenarien-Linux.txt"
   ]
 }

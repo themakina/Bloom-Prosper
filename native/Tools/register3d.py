@@ -79,7 +79,7 @@ LOG.update(Betriebkern='Betriebsprognose-Linux',Betriebspiel='Betriebsprognose-L
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
 EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 # Cross-system logic check: the complete core run with OK LOGIKPRÜFUNG has its own Linux log.
-LOG.update(Logikkern='Logik-Linux')
+LOG.update(Logikkern='Logikszenarien-Linux')
 PROBE_TYPES.update(Logikkern='Kern')
 EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')
 ROOT = Path(__file__).resolve().parents[2]
