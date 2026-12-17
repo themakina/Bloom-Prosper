@@ -75,15 +75,18 @@ static class PriceTests
         Check(v.S.Lots.Count==0,"Frischer Hof ohne Chargen");
         var snap=ValleyStore.Encode(v);
         var goods=Valley.Content.Goods.Keys.Where(Valley.Produce).Order().ToList();
-        int cases=0,graded=0,bundles=0,bundled=0;decimal worst=0,worstBundle=0;
+        int cases=0,graded=0,bundles=0,bundled=0,parted=0,deals=0;decimal worst=0,worstBundle=0;
         foreach(string k in goods){
             for(int q=0;q<3;q++){
                 decimal unit=v.Game.Price(k,q);
                 Check(v.Game.PriceSteps(k,q)[^1].Price==unit,"Aufschlüsselung am Markt "+k);
-                foreach(var b in Valley.Content.Buyers.Values){
+                foreach(var (id,b) in Valley.Content.Buyers){
                     cases++;
                     decimal piece=Euro.Round(unit*(100+b.Premium)/100m),reward=ValleyDirector.RewardFor(v.Game.Price(k),1,q,b,0);
                     if(reward!=piece){graded++;worst=Math.Max(worst,Math.Abs(reward-piece));}
+                    var parts=v.RewardParts(k,1,q,id,0);
+                    Check(parts.Count>0&&parts.Sum(x=>x.Amount)==reward,"Aufschlüsselung des Auftrags "+k);
+                    parted++;
                 }
             }
             for(int id=2;id<=5;id++){
@@ -91,15 +94,51 @@ static class PriceTests
                 Check(parts.Count>0&&parts.Sum(x=>x.Amount)==Euro.Round(v.Game.Price(k,1)*(100+v.DoorPremium(id,k))/100m),
                     "Aufschlüsselung an der Haustür "+k);
             }
-            foreach(var b in Valley.Content.Buyers.Values){
+            foreach(var (id,b) in Valley.Content.Buyers){
                 int n=b.Limit*2;bundles++;
                 decimal each=ValleyDirector.RewardFor(v.Game.Price(k),1,1,b,0)*n,once=ValleyDirector.RewardFor(v.Game.Price(k),n,1,b,0);
                 if(each!=once){bundled++;worstBundle=Math.Max(worstBundle,Math.Abs(each-once));}
+                Check(v.RewardParts(k,n,1,id,0).Sum(x=>x.Amount)==once,"Aufschlüsselung der Vertragsmenge "+k);
+                Check(v.RewardParts(k,n,2,id,12).Sum(x=>x.Amount)==ValleyDirector.RewardFor(v.Game.Price(k),n,2,b,12),"Aufschlüsselung mit Beziehung "+k);
+                parted+=2;
+            }
+            if(v.DealQuote(k) is {Buyer:not ""} quote){
+                Check(v.DealQuoteParts(k).Sum(x=>x.Amount)==quote.Price,"Aufschlüsselung des Liefervertrags "+k);
+                deals++;
             }
         }
         Check(snap.SequenceEqual(ValleyStore.Encode(v)),"Preisvergleich hat gebucht");
+        var fx=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Ernte0207.bloomtal")));
+        fx.F.Money=180.01m;
+        Check(fx.Build("stand",new Cell(0,5)).Ok,"Hofstand für die Aufschlüsselung");
+        var stand=fx.S.Sites.Single(b=>b.Kind=="stand");var lot=fx.S.Lots.Single();
+        fx.Buyers.First().Wallet=3.21m;
+        var before=ValleyStore.Encode(fx);
+        int standParts=0;
+        for(int n=1;n<=Math.Min(lot.N,6);n++)
+            foreach(var bid in fx.Bids(stand.Id,lot.K,lot.Q,n,0)){
+                var parts=fx.StandBidParts(stand.Id,lot.K,lot.Q,n,bid.Person);
+                Check(parts.Count>0&&parts.Sum(x=>x.Amount)==bid.Limit,"Aufschlüsselung am Hofstand "+lot.K+" "+n);
+                standParts++;
+            }
+        Check(standParts>0&&before.SequenceEqual(ValleyStore.Encode(fx)),"Aufschlüsselung am Hofstand hat gebucht");
+        // Dorfrunde: jeder Halt mit Ware, in der Reihenfolge von DoorShares, ergibt mit DoorRoundParts genau seinen Betrag.
+        int stops=0,many=0,falling=0;
+        foreach(var k in goods){
+            int offset=0;
+            foreach(var share in fx.DoorShares(k)){
+                if(share.Units>0){
+                    var parts=fx.DoorRoundParts(share.Household,k,share.Units,offset);
+                    Check(parts.Count>0&&parts.Sum(x=>x.Amount)==share.Value,$"Aufschlüsselung der Dorfrunde {k} {share.Household} {share.Units}+{offset}");
+                    stops++;if(share.Units>1||offset>0)many++;
+                    if(parts[^1].Label.StartsWith("Fallender Grenzpreis"))falling++;
+                }
+                offset+=share.Units;
+            }
+        }
+        Check(falling>0&&before.SequenceEqual(ValleyStore.Encode(fx)),"Aufschlüsselung der Dorfrunde ohne fallenden Grenzpreis oder hat gebucht");
         Console.WriteLine($"OK Preiswege · {goods.Count} Waren, drei Güten, {Valley.Content.Buyers.Count} Abnehmer · Markt und Haustür aus demselben Stückpreis, "+
-            $"Aufschlüsselungen auf den Cent, nichts gebucht · Aufträge und Verträge: Güte in {graded} von {cases} Fällen erst nach dem Runden, "+
+            $"Aufschlüsselungen auf den Cent, auch {parted} für Aufträge, {deals} Lieferverträge, {standParts} Gebote am Hofstand und {stops} Halte der Dorfrunde, {falling} davon mit fallendem Grenzpreis, nichts gebucht · Aufträge und Verträge: Güte in {graded} von {cases} Fällen erst nach dem Runden, "+
             $"bis {Euro.Show(worst)}, Vertragsmenge in {bundled} von {bundles} Fällen einmal statt je Stück gerundet, bis {Euro.Show(worstBundle)}");
     }
     public static void Run(){
