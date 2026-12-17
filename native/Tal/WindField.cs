@@ -162,6 +162,7 @@ internal sealed class WindField
         if(!sampling)return;
         next=time+.108f;
         finishes.Observe(v);
+        Soak(v,climate);
         if(rebuild){
             direction=heading;
             float angle=heading*MathF.Tau/Headings;
@@ -341,7 +342,43 @@ internal sealed class WindField
     readonly byte[] bootMap=new byte[TrackSize*TrackSize*4*sizeof(float)];
     bool stamped=true;
     internal int Impressions {get;private set;}
-    public static void BindGround(ShaderMaterial material)=>material.SetShaderParameter("tracks",Imprints());
+    public static void BindGround(ShaderMaterial material)
+    {
+        material.SetShaderParameter("tracks",Imprints());
+        material.SetShaderParameter("ground_water",Water());
+    }
+
+    // Moisture of the ground per field for the ground shader, as the core
+    // keeps it. A new day, a rain or a new building refreshes it over a dozen
+    // samples, so that the morning does not stall on the whole valley.
+    static ImageTexture? water;
+    internal static ImageTexture Water()
+    {
+        if(water!=null)return water;
+        using var image=Image.CreateEmpty(Span,Span,false,Image.Format.R8);
+        image.Fill(new(.5f,.5f,.5f,1));
+        return water=ImageTexture.CreateFromImage(image);
+    }
+    readonly byte[] wetness=new byte[Span*Span];
+    (ClimateGrid? Grid,string Weather,int Open,int Days) soaked;
+    int soaking=-1;
+    internal bool Soaked=>soaking<0;
+    internal byte Wetness(Cell c)=>wetness[(c.Z+36)*Span+c.X+36];
+    void Soak(Valley v,ClimateGrid climate)
+    {
+        var key=(climate,v.F.Weather,v.S.Water.OpenGround,v.DryDays);
+        bool first=soaked.Grid==null;
+        if(key!=soaked){soaked=key;soaking=0;}
+        if(soaking<0)return;
+        for(int end=first?Span*Span:Math.Min(Span*Span,soaking+6*Span);soaking<end;soaking++){
+            var c=new Cell(soaking%Span-36,soaking/Span-36);
+            wetness[soaking]=(byte)MathF.Round(2.55f*(v.GroundMoisture(c)??v.S.Water.OpenGround));
+        }
+        if(soaking<Span*Span)return;
+        soaking=-1;
+        using var image=Image.CreateFromData(Span,Span,false,Image.Format.R8,wetness);
+        Water().Update(image);
+    }
     public void Print(Vector3 centre,Vector3 heading,float clock){
         int Cell(float p)=>Mathf.FloorToInt((p+36)*3);
         var prints=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,float>(bootMap.AsSpan());

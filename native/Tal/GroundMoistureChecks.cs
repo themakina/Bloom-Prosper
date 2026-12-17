@@ -20,6 +20,11 @@ public partial class Main
         Cell gravel=new(5,8),shed=new(-5,3);
         int wet=V.GroundMoisture(damp)!.Value,dry=V.GroundMoisture(parched)!.Value;
         Must(wet-dry>=15&&wet>50&&dry<50,$"Feuchte und trockene Felder im Hof {wet} und {dry} %");
+        // The ground of the picture follows the same values within a dozen samples.
+        var field=World.AirCargo;
+        for(int k=0;k<40&&(k<2||!field.Soaked);k++)World.Display(V,.12f,false);
+        Must(field.Soaked&&new[]{damp,parched,gravel,new(0,0)}.All(c=>field.Wetness(c)==(byte)MathF.Round(2.55f*V.GroundMoisture(c)!.Value))
+            &&field.Wetness(shed)==(byte)MathF.Round(2.55f*50),"Bodenfeuchte im Bild");
         Ui.OpenNature(damp);yield return 0;
         Hit("Klima Feuchte");yield return 0;
         string note=Ui.MoistureNote(damp);
@@ -37,6 +42,6 @@ public partial class Main
         Hit("Klima Sonne");yield return 0;
         Open("");yield return 0;
         Must(ValleyStore.Encode(V).SequenceEqual(save),"Feuchtekarte verändert den Hof");
-        GD.Print($"OK FEUCHTEKARTE · Ebene Feuchte in der Standortkarte · zwei Tage nach dem Regen, die offene Wiese bei 50 %, Felder von {dry} bis {wet} % · Standortfenster nennt Feuchte, Tempo und Gründe, Kiesweg trocknet schneller, im Schuppen kein Boden · hell trocken, blau nass · Spielstand unverändert");
+        GD.Print($"OK FEUCHTEKARTE · Ebene Feuchte in der Standortkarte · zwei Tage nach dem Regen, die offene Wiese bei 50 %, Felder von {dry} bis {wet} % · Standortfenster nennt Feuchte, Tempo und Gründe, Kiesweg trocknet schneller, im Schuppen kein Boden · hell trocken, blau nass · Boden im Bild mit denselben Werten · Spielstand unverändert");
     }
 }
