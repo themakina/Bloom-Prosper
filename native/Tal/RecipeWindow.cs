@@ -16,7 +16,7 @@ public partial class Hud
             if(S.Sites.Find(b=>b.Kind=="lake") is {} lake){App.Selected=lake.Id;App.Open("fishery");}
             else OpenJourney("lake");
         }else if(Flora.Profiles.TryGetValue(key,out var plant))OpenPlant(plant.Ref);
-        else if(key=="apple")OpenCatalog("sort.discovery");
+        else if(Valley.TreeFruitKey(key))OpenCatalog(key=="apple"?"sort.discovery":Valley.Library.Varieties.Values.First(c=>c.Orchard!.Fruit==key).Id);
         else OpenFreight(2);
     }
     void RecipeWindow(Site kitchen){
@@ -44,7 +44,7 @@ public partial class Hud
         }
         T(missing>0?$"Am Haus fehlen {missing} × {g.Ingredient}.":"Genug freie Ware am Haus",192,395,620,20,missing>0?Rust:Green,false,true);
         T($"Frei   {state.Free}     ·     Gebunden am Haus   {state.Bound}     ·     Ausgelagert   {state.Away}",192,433,620,17,Ink);
-        string source=hasLots?"Passende Charge ansehen":g.Input is "carp" or "tench"?"Am Dorfsee informieren":g.Input=="apple"?"Apfelsorte ansehen":"Anbau nachschlagen";
+        string source=hasLots?"Passende Charge ansehen":g.Input is "carp" or "tench"?"Am Dorfsee informieren":Valley.TreeFruitKey(g.Input)?"Obstsorte ansehen":"Anbau nachschlagen";
         Button(192,463,306,44,source,()=>FromRecipe(()=>ShowIngredient(g.Input,grade)),control:"Zutat prüfen");
         Button(509,463,307,44,"Alle Chargen",()=>FromRecipe(()=>OpenFreight(2)));
         Box(190,531,626,2,Line,0);

@@ -129,7 +129,7 @@ public partial class Hud
             Button(663,539,371,49,"Pflanzort wählen   ·   "+Euro.Show(a.Price),()=>{
                 App.SwitchTool("build");App.Plan="apple";App.Sapling=card.Id;App.RefreshSite();
             },true,control:"Sorte planen");
-            Button(1047,539,353,49,"Alle Apfelrezepte",()=>{atlasQuery="Obstverarbeitung";availableOnly=true;groupIndex=Array.IndexOf(categories,"rezept");});
+            Button(1047,539,353,49,"Alle Obstrezepte",()=>{atlasQuery="Obstverarbeitung";availableOnly=true;groupIndex=Array.IndexOf(categories,"rezept");});
         }else if(card.Container is {} p){
             T($"{p.Ml} ml   ·   {Euro.Show(p.Price)} / Stück   ·   {V.Packs.Left(card.Id)} vorrätig   ·   Regal {V.Packs.Stored} / {Valley.Rack}",663,438,732,19,Green,false,true);
             RangeField("pack.count","Stück",663,466,402,packs,1,Valley.Rack,n=>packs=n,hint:"Ab 6 Stück desselben Typs gilt 10 % Mengenrabatt.");
