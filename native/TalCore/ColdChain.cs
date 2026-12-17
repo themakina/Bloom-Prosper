@@ -71,7 +71,7 @@ public sealed partial class Valley
     }
     public Result StripCold(int id){
         if(Busy||Cold(id)==null||Stored(id)!=0)return No("Erst alle Aufträge beenden und die Zelle leeren.");
-        Ledger.Rooms.Remove(id);Revision++;
+        Ledger.Rooms.Remove(id);S.Upkeep?.Wear.Remove(id);Revision++;
         return Yes("Kühleinrichtung und Solartechnik abgebaut. Kein Verkaufserlös.");
     }
     static int FreshDays(Lot l)=>l.K=="apple"&&l.Cultivar!=null?Library.Varieties[l.Cultivar].Orchard!.Keep:ShelfLife(l.K);
@@ -119,7 +119,7 @@ public sealed partial class Valley
                 (mode==2?1.65m:1)*(F.Season==1?1.3m:F.Season==3?.7m:1));
             decimal own=c.Solar?Math.Min(demand,Euro.Round(Cooler.Peak*weather*(F.Season==3?.45m:1m))):0;
             decimal cost=Euro.Round((demand-own)*Cooler.Tariff);
-            string reason=mode==0?"Aus":n==0?"Kein Kühlbedarf":cost>limit/100m?"Limit überschritten":
+            string reason=mode==0?"Aus":Broken(id)?"Ausgefallen":n==0?"Kein Kühlbedarf":cost>limit/100m?"Limit überschritten":
                 cost>cash?"Kasse reicht nicht":!Euro.Valid(spent+cost)?"Buchungsgrenze":"Aktiv";
             bool run=reason=="Aktiv";
             if(run){cash-=cost;spent+=cost;}
@@ -134,6 +134,7 @@ public sealed partial class Valley
         Array.Clear(Ledger.Bought);
         if(Ledger.Rooms.Count==0)return;
         decimal energy=0,sun=0,paid=0;int extra=0,stopped=0;
+        var ran=new HashSet<int>();
         foreach(var line in CoolingPlan()){
             var room=Cold(line.Site)!;
             if(!line.Enabled){
@@ -142,7 +143,7 @@ public sealed partial class Valley
                 }
                 continue;
             }
-            Pay("Kühlstrom",line.Cost,site:line.Site);
+            Pay("Kühlstrom",line.Cost,site:line.Site);ran.Add(line.Site);
             room.Paid+=line.Cost;room.ExtraDays+=line.Extra;
             energy+=line.Load;sun+=line.Sun;paid+=line.Cost;extra+=line.Extra;
             for(int i=S.Lots.Count-1;i>=0;i--){
@@ -165,6 +166,7 @@ public sealed partial class Valley
         Ledger.Meter.Insert(0,new(F.Day,energy,sun,paid,extra,stopped));
         if(Ledger.Meter.Count>28)Ledger.Meter.RemoveAt(28);
         if(energy>0)F.Log.Events.Add($"Kühlung · {energy:0.00} kWh · {sun:0.00} vom Dach · {extra} Portionstage gewonnen.");
+        WearAtDusk(ran);
     }
     static Ingredient OriginOf(Lot l,int count)=>new(l.Origin,l.Source,l.K,l.Q,count,l.Day,l.Cultivar);
     List<Ingredient> Ingredients(string key,int q,int n)=>Allocate(key,q,n).GroupBy(x=>x)

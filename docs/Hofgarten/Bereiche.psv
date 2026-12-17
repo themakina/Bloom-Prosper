@@ -287,3 +287,5 @@
 079|Kerntest|native/TalTests|RuleTests
 079 106|Client|native/Tal|RulesWindow
 079|Clienttest|native/Tal|RulesChecks
+071 068|Kern|native/TalCore|Upkeep
+071 068|Kerntest|native/TalTests|UpkeepTests
