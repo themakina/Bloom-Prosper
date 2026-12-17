@@ -80,6 +80,8 @@ public sealed class PlantHistory
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Rot;
     // Nächte dieser Kulturrunde, in denen das Freilandbeet im Frühling unter die Frostgrenze seiner Kultur fiel.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Frost;
+    // Hagelschläge dieser Kulturrunde auf das Freilandbeet.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Hail;
     public float LeanX,LeanZ;
     public Injury Causes,Scars;
     public bool Delayed;
@@ -92,7 +94,7 @@ public sealed class PlantHistory
         (EarlierWater==null||Care is {Litres:0,Tool:not "sow"}&&EarlierWater.Litres>0&&EarlierWater.Valid(Started,Care.Day))&&
         Last>=0&&Last<=day&&
         Stress is >=0 and <=100&&Scar is >=0 and <=100&&Infection is >=0 and <=100&&Insects is >=0 and <=100&&
-        StormDays>=0&&HeavyRain>=0&&Wheel is >=0 and <=100&&WaterDeficit>=0&&
+        StormDays>=0&&HeavyRain>=0&&Wheel is >=0 and <=100&&WaterDeficit>=0&&Hail is >=0 and <=99&&
         Pollination>=0&&SetDays>=0&&Pollination<=100L*SetDays&&SeedGrade is >=0 and <=2&&
         Vigor is >=0 and <=115&&MatureDays>=0&&LastCut>=0&&LastCut<=day&&Deferred>=0&&
         Thirst is >=0 and <=99&&Rot is >=0 and <=99&&Frost is >=0 and <=99&&Consumption is >=0 and <=36&&Bonus is >=0 and <=1&&Missing is >=0 and <=100&&GradeChange is >=-1 and <=1&&
@@ -188,7 +190,7 @@ public sealed partial class Valley
         if(Diary.Nature is not {} book)return;
         if(t.Crop==""){book.Beds.Remove(t.Id);return;}
         if(History(t) is not {} r)return;
-        r.LastCut=F.Day;r.MatureDays=r.SetDays=r.Missing=r.Bonus=r.GradeChange=r.Thirst=r.Rot=r.Frost=0;r.Pollination=0;
+        r.LastCut=F.Day;r.MatureDays=r.SetDays=r.Missing=r.Bonus=r.GradeChange=r.Thirst=r.Rot=r.Frost=r.Hail=0;r.Pollination=0;
         r.Stress/=2;r.Infection/=2;r.Insects/=2;
         r.Delayed=false;
         // A fresh harvest takes the pollinated pods with it.

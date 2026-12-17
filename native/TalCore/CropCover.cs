@@ -123,11 +123,13 @@ public sealed partial class Valley
     // Er bliebe auch dann, also zählt nur, was Trockenheit und Fäulnis darüber hinaus gekostet haben.
     public CoverClaim? ClaimFor(Tile t){
         if(!Covered(t)||History(t) is not {} r)return null;
-        var dry=DryToll(t);var rot=WetToll(t);var frost=FrostToll(t);
+        var dry=DryToll(t);var rot=WetToll(t);var frost=FrostToll(t);var hail=HailToll(t);
+        // Hagel ist wie Frost nicht versichert: Beide blieben auch ohne Trockenheit und Fäulnis.
+        int unpaid=Math.Max(frost.Missing,hail.Missing),scar=Math.Min(frost.Grade,hail.Grade);
         bool dried=dry.Missing>0||dry.Grade<0,rotten=rot.Missing>0||rot.Grade<0;
         if(!dried&&!rotten)return null;
-        int units=Game.HarvestUnits(t),lost=TollLoss(t,frost.Missing,Math.Max(dry.Missing,rot.Missing)),now=Game.Grade(t);
-        int sound=Game.GradeWith(t,frost.Grade<0?frost.Grade:Nature.Damage>0?DamageGrade(t,r.GradeChange):0);
+        int units=Game.HarvestUnits(t),lost=TollLoss(t,unpaid,Math.Max(dry.Missing,rot.Missing)),now=Game.Grade(t);
+        int sound=Game.GradeWith(t,scar<0?scar:Nature.Damage>0?DamageGrade(t,r.GradeChange):0);
         if(lost==0&&sound<=now)return null;
         decimal full=CoverPrice(t.Crop,sound),damage=lost*full+units*(full-CoverPrice(t.Crop,now));
         decimal paid=Euro.Round(damage*CropCover.Share);
