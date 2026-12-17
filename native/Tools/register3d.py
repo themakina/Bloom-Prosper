@@ -96,6 +96,7 @@ EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux
 # Cross-system logic check: the complete core run with OK LOGIKPRÜFUNG has its own Linux log.
 LOG.update(Logikkern='Logikszenarien-Linux')
 LOG.update(Logikkern='Teilschritt-Linux')
+LOG.update(Logikkern='Integritaet-Linux')
 PROBE_TYPES.update(Logikkern='Kern')
 EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')
 LOG.update(Lagekern='Erntereife-Linux',Lagespiel='Erntereife-Linux')
