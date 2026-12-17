@@ -33,7 +33,7 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
 # full core and client run. It was written anew with the honours for breeding and staff, because they
 # read the books of both systems and farm varieties take part in the show. Chronik-Linux.txt and
 # Dorfschau-Linux.txt stay as the records of the earlier code.
-LOG.update(Chronikkern='Ehrungen-Linux',Chronikspiel='Ehrungen-Linux')
+LOG.update(Chronikkern='Schwerpunkte-Linux',Chronikspiel='Schwerpunkte-Linux')
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
 EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Kernlauf',Chronikspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Guided first sale, the farm build-up after it and the daily line of the running farm: the full core
@@ -79,7 +79,7 @@ LOG.update(Betriebkern='Betriebsprognose-Linux',Betriebspiel='Betriebsprognose-L
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
 EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 # Cross-system logic check: the complete core run with OK LOGIKPRÜFUNG has its own Linux log.
-LOG.update(Logikkern='Logik-Linux')
+LOG.update(Logikkern='Logikszenarien-Linux')
 PROBE_TYPES.update(Logikkern='Kern')
 EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')
 ROOT = Path(__file__).resolve().parents[2]
