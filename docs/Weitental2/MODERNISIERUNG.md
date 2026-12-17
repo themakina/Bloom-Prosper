@@ -77,7 +77,7 @@ Aus den drei offiziellen Anleitungen, abgeglichen mit dem Code von `61e512b`.
 | Volumetrischer Nebel wird physikalisch genauer und heller | 4.6 | Daylight.cs:52–57 und 136 (Dichte, Albedo) | Dichte ausgleichen, nur Forward+ betroffen |
 | Szenen ohne `load_steps`, mit eindeutigen Knoten-IDs | 4.6 | alle .tscn und .tres | einmal mit 4.8 neu speichern, als eigener Commit |
 | Der Import ergänzt jede Textur um `compress/high_quality_mode`, `mipmaps/preserve_alpha_test_coverage` (aus) und `mipmaps/alpha_test_threshold` | 4.8 | 193 .import-Dateien, vor allem native/Tal/Surfaces, Art und Haven; project.godot bleibt beim Import gleich | als eigener Commit übernehmen; Alpha-Abdeckung für Blätter und Gräser gezielt einschalten (Paket M5) |
-| Alt+Enter schaltet Vollbild eingebaut | 4.8 | eigenes F11 an drei Stellen: Main.cs:544, RestWindow.cs:21, Windows.cs:392 | F11 auf die Aktion `ui_toggle_fullscreen` legen, eine Stelle statt drei |
+| Alt+Enter schaltet Vollbild eingebaut | 4.8 | eigenes F11 an drei Stellen: Main.cs:544, RestWindow.cs:21, Windows.cs:392; kein Konflikt, weil die Tastaturhilfe (Access.cs) Alt-Kombinationen übergeht | Alt+Enter wirkt neben F11 schon jetzt; F11 auf die Aktion `ui_toggle_fullscreen` legen, eine Stelle statt drei |
 | `SpinBox.Suffix` veraltet | 4.8 | Controls.cs:228 | `SpinBox.Format` |
 | Tiefenpuffer nach dem transparenten Pass nur mit `access_resolved_depth` | 4.8 | LensPass.cs (Tiefenkopie mit Umgehung für Compatibility 4.5.1) | Shader prüfen, Umgehung wenn möglich entfernen |
 | Geräte-IDs für Maus und Tastatur | 4.7 | Eingabe in Main.cs und Fenstern | Eingaben nach Ereignistyp prüfen |
