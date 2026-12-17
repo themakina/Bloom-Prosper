@@ -11,7 +11,8 @@ public partial class Hud
     Valley? demandOf;
     (int Revision,int Day,decimal Money,int Minute) demandKey;
     IReadOnlyList<DoorDemand> demandShown=[];
-    const int DemandLines=9;
+    (int Household,string Text,float Top) doorShown=(0,"",DoorBottom);
+    const int DemandLines=9,DoorBottom=712,DoorLine=19,DoorLines=3;
     // Read by the client probe: open page, chosen household, listed days and listed goods.
     internal (bool Open,int Household,int Days,int Goods) BudgetView=>(App.Panel=="freight"&&routePage==11,budgetHousehold,budgetRows,demandRows);
     internal int FreightMask=>draft.Mask;
@@ -24,8 +25,24 @@ public partial class Hud
     // The demand only changes with the farm, the clock or the wallets, so it is computed once per game minute.
     IReadOnlyList<DoorDemand> ShownDemand(){
         var key=(V.Revision,F.Day,F.Money,(int)F.Minutes);
-        if(!ReferenceEquals(demandOf,V)||key!=demandKey){demandShown=V.VillageDemand();demandOf=V;demandKey=key;}
+        if(!ReferenceEquals(demandOf,V)||key!=demandKey){demandShown=V.VillageDemand();demandOf=V;demandKey=key;doorShown=(0,"",DoorBottom);}
         return demandShown;
+    }
+    // Die Erklärung des Aufschlags an der Haustür steht unten links. Braucht sie mehr als drei Zeilen,
+    // etwa mit Lieblingswaren, Vertrauen, Kundenbuch, Schausiegel und Schwerpunkt zugleich, rückt sie
+    // nach oben, statt unten aus dem Fenster zu laufen. Text und Höhe gelten bis zur nächsten Spielminute.
+    internal float DoorTop(string text){
+        int lines=1;string line="";
+        foreach(var word in text.Split(' ')){
+            string next=line==""?word:line+" "+word;
+            if(Body.GetStringSize(next,fontSize:14).X>578&&line!=""){lines++;line=word;}else line=next;
+        }
+        return DoorBottom-DoorLine*Math.Max(0,lines-DoorLines);
+    }
+    (string Text,float Top) ShownDoor(int id){
+        ShownDemand();
+        if(doorShown.Household!=id){string text=V.ExplainDoor(id);doorShown=(id,text,DoorTop(text));}
+        return (doorShown.Text,doorShown.Top);
     }
     void BudgetBook(){
         int id=budgetHousehold is >=2 and <=5?budgetHousehold:2;
@@ -66,7 +83,8 @@ public partial class Hud
             y+=28;
         }
         Hint(V.ExplainBudget(id),190,Math.Max(y+16,420),578,Fade,15,20);
-        Hint(V.ExplainDoor(id),190,712,578,Fade,14,19);
+        var door=ShownDoor(id);
+        Hint(door.Text,190,door.Top,578,Fade,14,DoorLine);
 
         // What the village would buy today.
         Box(806,240,622,542,Leaf,14);
