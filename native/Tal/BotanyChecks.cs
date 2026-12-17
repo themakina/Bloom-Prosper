@@ -92,7 +92,11 @@ public partial class Main
         Must(V.Build("kitchen",new(-10,6)).Ok,"Küche");
         Open("preserves");Selected=V.At(new(-10,6))!.Id;yield return 0;
         Hit("Gartenrezepte");yield return 0;Hit("Gartenrezepte");yield return 0;yield return 0;
-        Shot("buch-rezepte");Hit("Gartenrezepte");yield return 0;yield return 0;
+        Shot("buch-rezepte");
+        // Two recipes per page: walk on until the first garden page with the beet jar shows again.
+        int gardenPages=(Valley.Atlas.Profiles.Values.Count(p=>p.Process!=null)+1)/2;
+        for(int page=1;page<gardenPages;page++){Hit("Gartenrezepte");yield return 0;}
+        yield return 0;
         Shot("buch-einkochen");Hit("Kochen beetjar "+V.S.Lots.Single().Q);Drain();
         Must(V.F.Kitchen.Single().K=="beetjar"&&V.Stock==0,"Küchenauftrag aus der Ernte");
         GD.Print("OK GARTENKÜCHE · Preiskurve, Ernteprotokoll, Rezeptwechsel und Bete im Glas");
