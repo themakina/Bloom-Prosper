@@ -395,7 +395,7 @@ BP-024.07	Aufgabenprioritäten in sechs Stufen	priority	Arbeitsplanung	Kein Mode
 BP-025.12	Mehr Angestellte mit Gruppen und Leitung	workforce	Bloom Workforce	Geplant	–
 BP-079.01	Betriebsregeln mit Auslöser, Grenzen, Vorschlag, Kostenlimit und Verlauf	automation	Bloom Automation	Kein Modellauftrag	–
 BP-066.05	Preisaufschlüsselung für jeden Verkaufsweg	households	Haushalte	Kein Modellauftrag	–
-BP-066.06	Lieferverträge mit Machbarkeitsprüfung	market	Bloom Market	Geplant	–
+BP-066.06	Lieferverträge mit Machbarkeitsprüfung	market	Bloom Market	Kein Modellauftrag	–
 BP-103.13	Hitzewelle, Hagel, Starkregen und Überflutung	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-068.02	Stromversorgung mit Verbrauch und Ausfall	networks	Bloom Networks	Geplant	–
 BP-091.07	Ursachen für Güte und Ertrag je Beet, später für Gewinn und Aufträge	botany	Bloom Botany	Kein Modellauftrag	–

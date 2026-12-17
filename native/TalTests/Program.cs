@@ -58,12 +58,13 @@ if(args.Contains("--downpour")){DownpourTests.Run();return;}
 if(args.Contains("--start")){StartTests.Run();return;}
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}
 if(args.Contains("--sound")){SoundTests.Run();return;}
-if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();return;}
+if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();DealTests.Run();return;}
 CounselTests.Run();
 PrecisionTests.Run();
 FinanceTests.Run();
 EnterpriseTests.Run();
 UpkeepTests.Run();
+DealTests.Run();
 GuideTests.Run();
 StartTests.Run();
 WaterBookTests.Run();
