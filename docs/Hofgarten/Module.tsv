@@ -290,7 +290,7 @@ native/TalCore/Chronicle.cs	Kern	BP-090 BP-094	59	–
 native/TalCore/ColdChain.cs	Kern	BP-068 BP-044	39	–
 native/TalCore/Counsel.cs	Kern	BP-137 BP-136	21	–
 native/TalCore/CrewWork.cs	Kern	BP-025 BP-024 BP-057 BP-064	64	–
-native/TalCore/CropCover.cs	Kern	BP-072 BP-007	20	–
+native/TalCore/CropCover.cs	Kern	BP-072 BP-007	28	–
 native/TalCore/DecisionMemory.cs	Kern	BP-083 BP-085 BP-058	17	–
 native/TalCore/DemandPulse.cs	Kern	BP-080 BP-086 BP-065	13	–
 native/TalCore/DiscoverySearch.cs	Kern	BP-138	11	–
