@@ -49,6 +49,37 @@ static class ContentTests
         }
         Console.WriteLine($"OK Studio · {db.Varieties.Count} Pflanzungen und {db.Recipes.Count} Rezepte im isolierten Kern");
     }
+    // Ressourcenregister (BP-115.05): acht Zustände je Karte, Integrationsquote, Herkunft und Absatz jeder Ware,
+    // Dubletten. Gegenproben mit einer Ware ohne Karte und einer Ware ohne Absatz.
+    static void Register(BloomContent db){
+        var book=Valley.Content;
+        var register=ResourceRegister.Entries(db,book);
+        ResourceRegister.Validate(register,db,book,Valley.Atlas);
+        var quota=ResourceRegister.Quota(register,db);
+        int playable=register.Count(e=>e.Level>=6),complete=register.Count(e=>e.Level==8);
+        Check(playable==db.Cards.Values.Count(c=>c.Playable)&&quota.Sum(q=>q.Cards)==db.Cards.Count&&quota.Length==db.Groups.Count&&
+            quota.Sum(q=>q.Playable)==playable&&quota.Sum(q=>q.Complete)==complete&&complete>0&&complete<playable,"Quote");
+        var wares=register.Where(e=>e.Group=="ware"&&book.Goods.ContainsKey(e.Id[5..])).ToArray();
+        ResourceEntry Ware(string k)=>wares.Single(e=>e.Id=="ware."+k);
+        Check(wares.Length==book.Goods.Count&&Ware("plum").Origins.SequenceEqual(["Anbau"])&&Ware("egg").Origins.SequenceEqual(["Tierhaltung"])&&
+            Ware("carp").Origins.SequenceEqual(["Teich"])&&Ware("apfelmus").Origins.SequenceEqual(["Hofküche"])&&
+            Ware("apple").Sinks.Contains("Verarbeitung")&&Ware("apple").Sinks.Contains("Markt"),"Herkunft und Absatz");
+        var only=register.Where(e=>e.Group=="ware"&&e.Level<6).Select(e=>e.Name).ToArray();
+        Check(only.Contains("Ziegenmilch")&&only.Contains("Blütenhonig")&&register.Single(e=>e.Id=="tier.ziege").Gaps.SequenceEqual(["ohne Spielfunktion"]),"nur katalogisiert");
+        Check(register.Single(e=>e.Id=="tier.huhn").Level>=6&&register.All(e=>e.Level<8||e.Gaps.Length==0),"Zustände");
+        var genera=ResourceRegister.SharedGenera(Valley.Atlas);
+        Check(genera.Any(g=>g.SequenceEqual(["Chili","Paprika"])),"Gattung mit mehreren Namen");
+        void Rejects(Catalog trial,string what){
+            try{ResourceRegister.Validate(ResourceRegister.Entries(db,trial),db,trial,Valley.Atlas);}
+            catch(InvalidDataException){return;}
+            throw new Exception("Ressourcenregister nimmt "+what+" an");
+        }
+        Rejects(new Catalog{Goods=new(book.Goods){["probe"]=new(){Name="Probe",Base=1}},Buyers=book.Buyers},"eine Ware ohne Karte");
+        Rejects(new Catalog{Goods=new(book.Goods){["radish"]=new(){Name="Radieschen",Days=1}},Buyers=[]},"eine Ware ohne Absatz");
+        Console.WriteLine($"OK RESSOURCENREGISTER · {register.Length} Karten in {quota.Length} Gruppen · {playable} spielbar ({100*playable/register.Length} %) · "+
+            $"{complete} vollständig integriert · {wares.Length} Waren mit Herkunft und Absatz · {only.Length} Waren nur katalogisiert · "+
+            $"{genera.Length} Gattungen mit mehreren Namen ({string.Join(", ",genera.Select(g=>string.Join("/",g)))}) · Gegenproben Ware ohne Karte und ohne Absatz");
+    }
     public static void Run(){
         var db=Valley.Library;
         Check(db.Groups.Count==32&&db.Cards.Count==db.Groups.Values.Sum(g=>g.Entries.Count)&&db.Cards.Values.All(e=>e.Status.Contains("Katalogisiert")&&!e.Status.Contains("Freigegeben")),"Register");
@@ -62,6 +93,7 @@ static class ContentTests
             db.Estimate("motor.e32",.35m).Hourly==4.20m&&db.Estimate("motor.b115",1.80m).Implements.Contains("geraet.grubber")&&
             db.Estimate("motor.t50",.25m).Implements.SequenceEqual(new[]{"geraet.kuehl"}),"Gerät");
         Console.WriteLine($"OK Katalog · {db.Groups.Count} Gruppen · {db.Cards.Count} Karten · {db.Cards.Values.Count(c=>c.Playable)} mit Spielbezug · Quellen, Rückverweise, Suche, 3 Anschlüsse, Leistung und Stromkosten");
+        Register(db);
         var v=Valley.Create(263);
         var loc=new Cell(-4,1);var second=new Cell(1,1);
         Check(!v.BuyPacks("pack.klein",1).Ok&&v.Packs.Stored==0&&v.S.Trees.Count==0&&v.F.Money==32&&v.S.Workshops.Count==0,"Handstart");
