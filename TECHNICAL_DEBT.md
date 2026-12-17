@@ -8,7 +8,7 @@ Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Pr
 
 ## Neue Kulturen auf dem Zweig (PR 81, Entwurf)
 
-Die zwölf neuen Beetkulturen und vier Gläser liegen nur auf dem Zweig `claude/project-thread-ypfp87`. Angepasst sind die Proben mit festen Zahlen (Saatzahl 30, 34 Erzeugnisse in der Chronik, 22 Kulturen im Gemüsegarten, Gartenküche mit vier Seiten) und zwei Zufallsläufe der Markthalle (Dorfalltag Seed 301, Vorbestellungen Seed 169). Vor der Landung fehlen der volle Nachweislauf, der Registerpunkt und eine Sichtprüfung der neuen Kulturen im Beet. Die Kulturen nutzen vorhandene Formen (Kartoffel und Minze wie Basilikum, Gurke und Wassermelone wie Zucchini), eigene 3D-Formen fehlen.
+Die zwölf neuen Beetkulturen und vier Gläser liegen nur auf dem Zweig `claude/project-thread-ypfp87`. Angepasst sind die Proben mit festen Zahlen (Saatzahl 30, 34 Erzeugnisse in der Chronik, 22 Kulturen im Gemüsegarten, Gartenküche mit vier Seiten) und zwei Zufallsläufe der Markthalle (Dorfalltag Seed 301, Vorbestellungen Seed 169). Vor der Landung fehlen der volle Nachweislauf, der Registerpunkt und eine Sichtprüfung der neuen Kulturen im Beet. Die Kulturen nutzen vorhandene Formen (Kartoffel und Minze wie Basilikum, Gurke und Wassermelone wie Zucchini), eigene 3D-Formen fehlen. Deshalb scheitert der volle Clientlauf an der Kunstprobe "Kulturen identisch" in `native/Tal/ArtChecks.cs`: Jede Kultur braucht im Beet eine eigene Form (`Tal/Crops.cs`, `Tal/PlantForms.cs`). Grün sind `--tal-check --tal-flora`, `--chronicle` und `--show`.
 
 ## Vor der nächsten Grafikfreigabe
 
