@@ -151,7 +151,7 @@ def published_proof(current):
     version = current["version"]
     published = current.get("published", version)
     if published == version:
-        return current
+        return continued_proof(current)
     from bestand import git, rev
 
     def number(value):
@@ -171,6 +171,40 @@ def published_proof(current):
     proof = json.loads(git("show", release + ":docs/Hofgarten/Pruefstand.json"))
     if proof["version"] != published or proof.get("published", published) != published:
         raise ValueError("Prüfstand im Quell-Tag stimmt nicht mit der Veröffentlichung überein")
+    archive = proof["report"] + "Windows-Archiv.txt"
+    if git("show", release + ":" + archive).decode("utf-8") != (ROOT / archive).read_text(encoding="utf-8"):
+        raise ValueError("Paketnachweis seit der Veröffentlichung geändert")
+    return proof
+
+
+def continued_proof(current):
+    """Nach einer Freigabe ohne Versionssprung gilt der Prüfstand im Quell-Tag als veröffentlicht.
+
+    Neue Linux-Läufe kommen in dieselbe Kette, bis ein Windows-Lauf die nächste Version eröffnet.
+    Der Freigabelauf bleibt dabei im Archiv, der Paketnachweis unverändert, und der Änderungsverlauf
+    nennt die Weiterentwicklung über der veröffentlichten Version."""
+    from bestand import git, rev
+
+    version = current["version"]
+    if not git("tag", "--list", "release-" + version):
+        return current
+    release = rev("refs/tags/release-" + version)
+    if git("merge-base", current["results"], release).decode().strip() == current["results"]:
+        return current
+    if git("merge-base", release, current["code"]).decode().strip() != release:
+        raise ValueError("Weiterentwicklung baut nicht auf der Veröffentlichung auf")
+    proof = json.loads(git("show", release + ":docs/Hofgarten/Pruefstand.json"))
+    if proof["version"] != version or proof.get("published", version) != version:
+        raise ValueError("Prüfstand im Quell-Tag stimmt nicht mit der Veröffentlichung überein")
+    keys = ("platform", "code", "results", "supplement")
+    run = {key: proof[key] for key in keys}
+    if (proof["base"] != current["base"] or proof.get("baseline") != current.get("baseline")
+            or run not in [{key: kept.get(key) for key in keys} for kept in current.get("archives", [])]):
+        raise ValueError("Freigabelauf fehlt im fortgeführten Prüfstand")
+    changes = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split("\n## ", 2)
+    if (len(changes) < 3 or re.match(r"\d+(?:\.\d+){3} ", changes[1])
+            or "In Entwicklung" not in changes[1] or not changes[2].startswith(version + " ")):
+        raise ValueError("Weiterentwicklung nach der Freigabe ist im Änderungsverlauf nicht gekennzeichnet")
     archive = proof["report"] + "Windows-Archiv.txt"
     if git("show", release + ":" + archive).decode("utf-8") != (ROOT / archive).read_text(encoding="utf-8"):
         raise ValueError("Paketnachweis seit der Veröffentlichung geändert")
