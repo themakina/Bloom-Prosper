@@ -187,6 +187,8 @@ public partial class Main
         var frieda=V.Employee("frieda")!;
         Must(frieda is {Kind:Contract.Vollzeit,Rate:2.02m,Days:0b0011111,Start:480,Holidays:0}&&Ui.StaffView is {Tab:0,Person:"frieda"}&&
             !Ui.HasAction("Urlaub geben")&&!Ui.HasAction("Spezialisieren"),"Vollzeitvertrag ohne Urlaubstag");
+        Must(Ui.Locked("Tagesplanung")&&Ui.TipFor("Tagesplanung")=="Frieda Albrecht braucht in einem Fach mindestens Stufe 3."&&V.Foreman==null,
+            "Tagesplanung verlangt Stufe 3 · "+Ui.TipFor("Tagesplanung"));
         Choose("staff-course",2);yield return 0;
         Must(!Ui.HasAction("Fortbildung buchen")&&!Ui.HasAction("Spezialisieren")&&V.CourseBlock("frieda","animals")=="Die Fortbildung kostet 36,00 €.","Kurs Tierpflege übersteigt die Kasse");
         Choose("staff-course",3);yield return 0;

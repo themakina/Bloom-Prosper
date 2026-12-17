@@ -250,10 +250,15 @@ public partial class Hud
             Stepper(308,"Beginn",Valley.Clock(rosterStart),()=>rosterStart-=30,()=>rosterStart+=30,
                 rosterStart>300?null:"Schichten beginnen frühestens um 05:00 Uhr.",rosterStart+span<1320?null:"Die Schicht muss bis 22:00 Uhr enden.","Dienstbeginn");
             T($"bis {Valley.Clock(rosterStart+span)} Uhr",1290,326,155,16,Fade,false,false,true);
-            Button(1000,352,445,42,"Dienstplan speichern",()=>App.Act(V.SetRoster(key,rosterDays,rosterStart),true),
+            Button(1000,352,218,42,"Dienstplan speichern",()=>App.Act(V.SetRoster(key,rosterDays,rosterStart),true),
                 blocked:chosen!=need?$"{Valley.ContractName(w.Kind)} heißt genau {need} Tage je Woche. Gewählt sind {chosen}.":
                     rosterDays==w.Days&&rosterStart==w.Start?"Der Dienstplan ist unverändert.":null,size:16,control:"Dienstplan speichern",
                 advice:"Änderungen für heute oder morgen gelten als kurzfristig und kosten 2 Punkte Zufriedenheit.");
+            // One person with a fixed contract leads the day: at the start of a shift the owner's planned work goes to the staff.
+            string lead=w.Lead?"":V.LeadBlock(w);
+            SwitchButton(1227,352,218,42,w.Lead?"Führt die Tagesplanung":"Tagesplanung führen",()=>App.Act(V.Appoint(w.Lead?"":key),true),
+                lead==""?null:lead,on:w.Lead,size:15,control:"Tagesplanung",
+                advice:"Zu Schichtbeginn gehen deine geplanten Aufträge an das Personal im Dienst. Zuerst an die anderen, den Rest übernimmt, wer die Tagesplanung führt. Nur eine Person führt sie.");
         }
 
         // What the person does on their own, and what happens with the orders at hand.
