@@ -372,6 +372,27 @@ public partial class Main
         Must(V.Notices.Count(n=>n.Text.Contains(" verteilt "))==1&&V.F.Tiles.All(t=>V.Game.Wet(t)),"Einmal verteilt, Beete gegossen");
         GD.Print("OK PERSONAL VORARBEIT · Tomke Harms in Vollzeit führt die Tagesplanung, zu Schichtbeginn gehen 2 geplante Gießaufträge an das Personal, ",
             "nach dem Laden nicht noch einmal · ",controls," Bedienflächen ohne Überlagerung");
+        // Mira on a fixed weekday, chosen in the staff window: that morning the farm books her once, also after loading.
+        Open("");LoadWorld(Valley.Create(263));V.F.Money=100;yield return 0;
+        Ui.OpenStaff();yield return 0;
+        int miraFrom=V.F.Day,weekday=Valley.Weekday(miraFrom+1);
+        string dayName=Valley.WeekdayNames[weekday];
+        Must(Ui.HasAction("Mira fest "+dayName)&&V.MiraDays==0&&V.NextMiraDay==0,"Feste Tage für Mira wählbar");
+        Hit("Mira fest "+dayName);yield return 0;
+        Must(V.MiraDays==1<<weekday&&V.NextMiraDay==miraFrom+1&&!V.Shift,"Mira fest am "+dayName);
+        controls=Ui.AuditPremium();
+        Open("");yield return 0;
+        var sleep=V.Finish();Must(sleep.Ok,sleep.Message);ObserveHof();yield return 0;
+        Until(()=>V.Shift,"Mira am festen Morgen gebucht");yield return 0;
+        decimal casual=V.F.Log.Expense.GetValueOrDefault("Aushilfe");
+        Slot=3;Must(Save(false),"Speichern nach der festen Buchung");
+        var standing=V;Load(3);yield return 0;
+        double later=V.F.Minutes+30;
+        Until(()=>V.F.Minutes>=later,"Halbe Stunde nach der Buchung");
+        Must(V!=standing&&V.Shift&&casual==Valley.ShiftCost&&V.F.Log.Expense.GetValueOrDefault("Aushilfe")==casual&&
+            V.Notices.Count(n=>n.Text.StartsWith("Mira ist heute fest gebucht"))==1,"Einmal gebucht, auch nach dem Laden");
+        GD.Print("OK PERSONAL MIRA · im Personalfenster fest am ",dayName," gewählt, am nächsten Morgen einmal für ",Euro.Show(casual),
+            " gebucht, nach dem Laden nicht noch einmal · ",controls," Bedienflächen ohne Überlagerung");
         // The camera probe follows without a frame of its own. Leave no window behind.
         Open("");yield return 0;
         Store=primary;Slot=slot;

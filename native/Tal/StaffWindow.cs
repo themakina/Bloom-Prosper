@@ -129,8 +129,15 @@ public partial class Hud
         T("GERÄTE   ·   JE EINMAL AM HOF",178,424,302,15,Ochre);
         Row(459,"Gießkanne",V.CanUse);
         Row(492,"Schubkarre",V.WheelUse);
-        T("VERKAUFSHILFE",178,543,302,15,Ochre);
-        Row(578,"Mira",V.Shift?$"{Math.Max(0,4-S.Trips)} Wege frei":"im Handel buchbar");
+        // Mira on fixed weekdays: the farm books her on such a morning, each switch changes one day at once.
+        T("VERKAUFSHILFE",178,535,302,15,Ochre);
+        int miraNext=V.NextMiraDay,miraDays=V.MiraDays;
+        Row(566,"Mira",V.Shift?$"{Math.Max(0,4-S.Trips)} Wege frei":miraNext==F.Day?"heute fest":miraNext>0?$"fest ab Tag {miraNext}":"im Handel buchbar");
+        for(int d=0;d<7;d++){
+            int bit=1<<d;
+            ToggleButton(178+43*d,580,38,30,Valley.WeekdayNames[d],()=>App.Act(V.PlanMira(miraDays^bit),true),(miraDays&bit)!=0,size:14,
+                control:"Mira fest "+Valley.WeekdayNames[d],advice:$"Fester Tag für Mira: Der Hof bucht sie an diesem Wochentag morgens für {Euro.Show(Valley.ShiftCost)}, wenn die Kasse reicht.");
+        }
         var wishing=crew.Find(w=>w.Wish>0);
         var unhappy=crew.Find(w=>w.Content<30);
         var idle=crew.Find(w=>w.OnDuty&&w.Body.Jobs.Count==0&&F.Minutes<w.Until);
@@ -138,7 +145,7 @@ public partial class Hud
             wishing!=null?$"{wishing.Name} wünscht sich am Tag {wishing.Wish} frei. Entscheide unter Team.":
             unhappy!=null?$"{unhappy.Name} ist unzufrieden. Prüfe Lohn, Auslastung und Urlaub.":
             idle!=null?$"{FirstName(idle)} wartet auf Arbeit. Unter Aufgaben siehst du, was offen ist und warum.":
-            "Der Lohn einer Schicht ist beim Beginn gebucht. Eine Zuteilung kostet nichts extra.",178,624,296,unhappy!=null&&wishing==null&&crew.Count>0?Coral:Sub,16,22);
+            "Der Lohn einer Schicht ist beim Beginn gebucht. Eine Zuteilung kostet nichts extra.",178,640,296,unhappy!=null&&wishing==null&&crew.Count>0?Coral:Sub,16,22);
         Button(155,738,166,45,"Handel",()=>App.Open("shop"),control:"Personal zum Handel");
         Button(331,738,171,45,"Arbeitsplan",()=>App.Open("jobs"),control:"Personal zum Arbeitsplan");
         switch(staffTab){
