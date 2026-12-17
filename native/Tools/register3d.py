@@ -127,6 +127,14 @@ EVIDENCE.update(KIkern='Vollständiger Linux-Kernlauf', KIspiel='Vollständiger 
 LOG.update(Antwortkern='Modellantwort-Linux')
 PROBE_TYPES.update(Antwortkern='Kern')
 EVIDENCE.update(Antwortkern='Echtes Sprachmodell mit einzeiliger Antwort im Linux-Kern')
+# The decision log kept with the farm is checked in the complete Linux run of the start script.
+LOG.update(Protokollkern='Startskript-Linux', Protokollspiel='Startskript-Linux')
+PROBE_TYPES.update(Protokollkern='Kern', Protokollspiel='Spiel')
+EVIDENCE.update(Protokollkern='Entscheidungsprotokoll im vollständigen Linux-Kernlauf', Protokollspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# The small profile of the start script, chosen in the device window and run against the real model.
+LOG.update(Kleinspiel='Kleinmodell-Linux', Kleinkern='Kleinmodell-Linux')
+PROBE_TYPES.update(Kleinspiel='Spiel', Kleinkern='Kern')
+EVIDENCE.update(Kleinspiel='Linux-Client mit Gemma 4 E2B aus dem Gerätefenster', Kleinkern='Gemma 4 E2B im Linux-Kern, Spielstand jeden Abend geladen')
 
 def proof_map(root, text, strict=False):
     result={}

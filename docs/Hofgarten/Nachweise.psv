@@ -404,3 +404,7 @@ regeln31|Tal/FaceChecks.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN REG
 startprofil|TalTests/Start-Modell.ps1|TalTests/Startprofil-Test.ps1|Startskript|OK STARTPROFIL ·|
 antwortklein31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Antwortkern|OK ECHTMODELL MATRIX · gemma-4-e2b-it ·|Matrix
 antwort31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Antwortkern|OK ECHTMODELL MATRIX · gemma-4-12b-it ·|Matrix
+protokoll31|TalCore/DecisionMemory.cs|TalTests/WorldDecisionTests.cs|Protokollkern|OK ENTSCHEIDUNGSPROTOKOLL ·|Trail
+protokollspiel31|Tal/ValleyPulse.cs|Tal/MindDeskChecks.cs|Protokollspiel|OK KI-MODULE 3D ·|MindDeskChecks
+kleinspiel31|Tal/DeviceWindow.cs|Tal/MindLiveChecks.cs|Kleinspiel|OK ECHTMODELL 3D · gemma-4-e2b-it ·|MindLiveChecks
+kleintage31|TalCore/DecisionMemory.cs|TalTests/RealModelTests.cs|Kleinkern|OK ECHTMODELL TAGESLAUF · gemma-4-e2b-it ·|Days
