@@ -13,6 +13,12 @@ public partial class Hud
 
     // Evaluate the available screen space after HUD, map legend and movable windows.
     // The pointer follows the same terrain height and projection as the object.
+    bool Crowded(Rect2 r){
+        var wide=r.Grow(5);
+        foreach(var d in dead)if(wide.Intersects(d))return true;
+        foreach(var a in hits)if(r.Intersects(a.rect))return true;
+        return false;
+    }
     bool BeginReading(Site place,float height){
         var point=View.OnGround(WorldView.Locate(place))+Vector3.Up*height;
         if(!View.Eye.IsPositionInFrustum(point))return false;
@@ -20,13 +26,15 @@ public partial class Hud
         if(!new Rect2(Vector2.Zero,ScreenSize).Grow(-10).HasPoint(p))return false;
         float z=HudZoom,w=322*z,h=76*z;
         var safe=new Rect2(12,12,ScreenSize.X-24,ScreenSize.Y-24);
-        foreach(float dy in new[]{-h-23*z,23*z}){
+        // Lagen und Prüfung ohne Zuweisung: Die Karte steht in jedem Bild neu.
+        Span<float> rows=[-h-23*z,23*z],shifts=[85*z,w-68*z,w*.5f,-17*z,w+17*z];
+        foreach(float dy in rows){
             float y=p.Y+dy;
             if(y<safe.Position.Y||y+h>safe.End.Y)continue;
-            foreach(float dx in new[]{85*z,w-68*z,w*.5f,-17*z,w+17*z}){
+            foreach(float dx in shifts){
                 float x=Math.Clamp(p.X-dx,12,safe.End.X-w);
                 var r=new Rect2(x,y,w,h);
-                if(dead.Any(d=>r.Grow(5).Intersects(d))||hits.Any(a=>r.Intersects(a.rect)))continue;
+                if(Crowded(r))continue;
                 watchRect=r;
                 float px=Math.Clamp(p.X,x+23*z,x+w-23*z);
                 float tail=dy<0?r.End.Y:y;
@@ -40,8 +48,8 @@ public partial class Hud
                 var baseB=Local(b);
                 var end=Local(p);
                 var inset=dy<0?Vector2.Up:Vector2.Down;
-                DrawColoredPolygon([baseA+inset,baseB+inset,end],Pine);
-                DrawPolyline([baseA,end,baseB],Edge,1.4f,true);
+                DrawColoredPolygon(Three(baseA+inset,baseB+inset,end),Pine);
+                DrawPolyline(Three(baseA,end,baseB),Edge,1.4f,true);
                 return true;
             }
         }
@@ -68,19 +76,33 @@ public partial class Hud
                 V.Game.Moisture(crop)<S.Water.OpenGround&&S.Water.Need(crop)>0&&BedReading(house,false))break;
         }
     }
+    // Die Karte steht in jedem Bild neu. Ihre Texte und Befehle entstehen deshalb nur bei
+    // geänderten Werten. Den ausführlichen Zustand für den Hinweis bildet sie erst, wenn
+    // der Zeiger auf ihr liegt oder die Tastatur führt, denn nur dann ist er zu sehen.
+    const string ReadingHint="Zustand und Einzelheiten dieses Objekts.";
+    Site? readingSite;
+    bool readingCounsel;
+    Action? openReading,inspectReading;
+    (int id,decimal value,string? text) siteLine;
+    (string crop,bool glass,string? text) bedTitle;
+    (decimal wet,string? text) wetLine;
+    bool Inspecting=>HasCursor||watchRect.Grow(3).HasPoint(GetLocalMousePosition());
     bool ReadSite(Site b){
         if(b.Grows&&F.Find(b.Id) is {Crop.Length:>0})return BedReading(b,false);
         if(!BeginReading(b,b.Kind switch{"pump" or "well" or "shed"=>1.9f,"house" or "hut" or "market" or "wood"=>3.1f,_=>.8f}))return false;
-        string text=b.Kind switch{
+        decimal value=b.Kind switch{"pump"=>S.Water.Reserve,"well"=>S.Water.Well,"shed"=>V.Capacity-V.Stock,_=>0};
+        if(siteLine.text==null||siteLine.id!=b.Id||siteLine.value!=value)siteLine=(b.Id,value,b.Kind switch{
             "pump"=>"Vorrat   "+Litres(S.Water.Reserve),
             "well"=>"Vorrat   "+Litres(S.Water.Well),
             "shed"=>$"{V.Capacity-V.Stock} Plätze frei",
             _=>$"{V.Owner(b.Owner)}   ·   {b.Width} × {b.Depth} m"
-        };
+        });
         Sign(b.Kind switch{"well"=>"well","pump"=>"rain","shed"=>"supply",_=>"pin"},33,36,35,Mint);
         T(b.Pavers?"Pflasterweg":b.Spec.Name,61,21,240,20,Milk,false,true);
-        T(text,62,50,151,16,Milk);
-        ReadingLink("Objektdetails","Details",ObjectState(b),()=>App.Inspect(b.Id,true));
+        T(siteLine.text!,62,50,151,16,Milk);
+        readingSite=b;
+        inspectReading??=()=>{if(readingSite is {} site)App.Inspect(site.Id,true);};
+        ReadingLink("Objektdetails","Details",Inspecting?ObjectState(b):ReadingHint,inspectReading);
         EndBlock();
         return true;
     }
@@ -106,17 +128,22 @@ public partial class Hud
             T(state,14,43,294,16,Sub);
             Meter(14,59,294,applied?(double)wet*.01:(double)(poured/Math.Max(.01m,worker.Dose)),Ice,true);
         }else{
+            bool glass=place.Kind=="glass";
+            if(bedTitle.text==null||bedTitle.crop!=bed.Crop||bedTitle.glass!=glass)bedTitle=(bed.Crop,glass,name+(glass?" unter Glas":""));
+            if(wetLine.text==null||wetLine.wet!=wet)wetLine=(wet,$"{Measures.Show(wet,Unit.Percent)} Feuchte");
             Sign("leaf",33,36,41,Mint);
-            T(name+(place.Kind=="glass"?" unter Glas":""),61,21,241,20,Milk,false,true);
+            T(bedTitle.text,61,21,241,20,Milk,false,true);
             Sign("drop",70,51,21,V.Game.Wet(bed)?Ice:Warning);
-            T($"{Measures.Show(wet,Unit.Percent)} Feuchte",86,51,122,18,Milk,false,true);
+            T(wetLine.text,86,51,122,18,Milk,false,true);
             bool counsel=place.Owner==0&&V.CanPlanMorning;
-            var details=$"Wiese {S.Water.OpenGround} % · "+ObjectState(place)+" Kein Gießen ohne Bestätigung.";
-            ReadingLink("Feuchte am Beet",counsel?"Prüfen":"Details",details,()=>{
-                if(V.By(place.Id) is not {Grows:true} current)return;
-                if(counsel&&V.CanPlanMorning&&current.Owner==0)OpenCounsel(current);
+            readingSite=place;readingCounsel=counsel;
+            openReading??=()=>{
+                if(readingSite is not {} site||V.By(site.Id) is not {Grows:true} current)return;
+                if(readingCounsel&&V.CanPlanMorning&&current.Owner==0)OpenCounsel(current);
                 else App.Inspect(current.Id,true);
-            });
+            };
+            ReadingLink("Feuchte am Beet",counsel?"Prüfen":"Details",
+                Inspecting?$"Wiese {S.Water.OpenGround} % · "+ObjectState(place)+" Kein Gießen ohne Bestätigung.":ReadingHint,openReading);
         }
         EndBlock();return true;
     }

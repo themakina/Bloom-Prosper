@@ -62,7 +62,7 @@ native/Tal/Art/water.webp	Asset	BP-105	0	–
 native/Tal/Art/weed.webp	Asset	BP-105	0	–
 native/Tal/Art/wheat.webp	Asset	BP-105	0	–
 native/Tal/ArtChecks.cs	Clienttest	BP-101 BP-035 BP-032 BP-006	14	–
-native/Tal/Atlas.cs	Client	BP-105 BP-106 BP-130 BP-134	6	–
+native/Tal/Atlas.cs	Client	BP-105 BP-106 BP-130 BP-134	7	–
 native/Tal/Barrow.cs	Client	BP-061	10	–
 native/Tal/Bearings.cs	Client	BP-014	12	–
 native/Tal/BinModel.cs	Client	BP-041	2	–
@@ -90,7 +90,7 @@ native/Tal/Conservatory.cs	Client	BP-021	31	–
 native/Tal/ConstructionPanel.cs	Client	BP-017 BP-021	1	–
 native/Tal/ContentChecks.cs	Clienttest	BP-139	1	–
 native/Tal/ContentWindow.cs	Client	BP-139 BP-114	12	–
-native/Tal/Controls.cs	Client	BP-130 BP-105	26	–
+native/Tal/Controls.cs	Client	BP-130 BP-105	29	–
 native/Tal/CoolingComparison.cs	Client	BP-068	2	–
 native/Tal/Courtyard.cs	Client	BP-101 BP-046 BP-103	5	–
 native/Tal/CrewView.cs	Client	BP-025 BP-024 BP-057 BP-137	5	–
@@ -105,11 +105,11 @@ native/Tal/EarthPanel.cs	Client	BP-013	10	–
 native/Tal/EnterpriseChecks.cs	Clienttest	BP-071 BP-069	5	–
 native/Tal/EnterpriseWindow.cs	Client	BP-071 BP-069	19	–
 native/Tal/Facade.cs	Client	BP-021	7	–
-native/Tal/FaceChecks.cs	Clienttest	BP-105 BP-141 BP-142	20	–
-native/Tal/Faces.cs	Client	BP-105 BP-130 BP-131 BP-133 BP-142	72	–
+native/Tal/FaceChecks.cs	Clienttest	BP-105 BP-141 BP-142	23	–
+native/Tal/Faces.cs	Client	BP-105 BP-130 BP-131 BP-133 BP-142	85	–
 native/Tal/FarmAmbience.cs	Client	BP-104	30	–
 native/Tal/FarmAudio.cs	Client	BP-104	18	–
-native/Tal/FarmHud.cs	Client	BP-105 BP-106 BP-130 BP-134	10	–
+native/Tal/FarmHud.cs	Client	BP-105 BP-106 BP-130 BP-134	21	–
 native/Tal/FarmMusic.cs	Client	BP-104	24	–
 native/Tal/FarmPlaythrough.cs	Clienttest	BP-003 BP-010 BP-050 BP-065	8	–
 native/Tal/FarmReviewWindow.cs	Client	BP-071	7	–
@@ -139,7 +139,7 @@ native/Tal/HarvestPanel.cs	Client	BP-060 BP-061	6	–
 native/Tal/Haven.cs	Client	BP-101 BP-021 BP-065	24	–
 native/Tal/HavenModels.cs	Client	BP-101 BP-021 BP-065	7	–
 native/Tal/Herbaceous.cs	Client	BP-021	4	–
-native/Tal/Hud.cs	Client	BP-105 BP-132	23	–
+native/Tal/Hud.cs	Client	BP-105 BP-132	25	–
 native/Tal/Infiltration.cs	Client	BP-032 BP-042 BP-101	18	–
 native/Tal/InspectionWindow.cs	Client	BP-063	7	–
 native/Tal/IntelligenceWindow.cs	Client	BP-081 BP-132	15	–
@@ -176,13 +176,13 @@ native/Tal/MorningPanel.cs	Client	BP-024 BP-042	8	–
 native/Tal/NatureInspector.cs	Client	BP-103 BP-106	31	–
 native/Tal/NatureRules.cs	Client	BP-106	8	–
 native/Tal/Navigation.cs	Client	BP-105 BP-106 BP-130 BP-134	11	–
-native/Tal/ObjectCard.cs	Client	BP-105 BP-106 BP-130 BP-134	8	–
+native/Tal/ObjectCard.cs	Client	BP-105 BP-106 BP-130 BP-134	10	–
 native/Tal/Operations.cs	Client	BP-091 BP-087	18	–
 native/Tal/OrchardTree.cs	Client	BP-034	27	–
 native/Tal/Panorama.cs	Client	BP-103 BP-101	12	–
 native/Tal/Pavilion.cs	Client	BP-065 BP-062 BP-018	2	–
 native/Tal/Person.cs	Client	BP-102	41	–
-native/Tal/Planner.cs	Client	BP-031 BP-024	23	–
+native/Tal/Planner.cs	Client	BP-031 BP-024	24	–
 native/Tal/PlantBook.cs	Client	BP-037	13	–
 native/Tal/PlantCounsel.cs	Client	BP-032 BP-042 BP-080 BP-134	13	–
 native/Tal/PlantDisplay.cs	Client	BP-035 BP-032 BP-101	9	–
@@ -221,7 +221,7 @@ native/Tal/SoundWindow.cs	Client	BP-104	3	–
 native/Tal/SpecimenPage.cs	Client	BP-106	1	–
 native/Tal/SquareBatch.cs	Client	BP-120	5	–
 native/Tal/StaffChecks.cs	Clienttest	BP-025 BP-024 BP-136	3	–
-native/Tal/StaffWindow.cs	Client	BP-025 BP-024 BP-057 BP-137	21	–
+native/Tal/StaffWindow.cs	Client	BP-025 BP-024 BP-057 BP-137	23	–
 native/Tal/StandBids.cs	Client	BP-065 BP-067	2	–
 native/Tal/StartChecks.cs	Clienttest	BP-136 BP-137	11	–
 native/Tal/StartGuide.cs	Client	BP-136 BP-137	38	–
@@ -462,7 +462,7 @@ native/TalTests/HaulTests.cs	Kerntest	BP-060 BP-061	12	–
 native/TalTests/IntegrityTests.cs	Kerntest	BP-110	6	–
 native/TalTests/IntelligenceTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	6	–
 native/TalTests/LinearBuildTests.cs	Kerntest	BP-015	10	–
-native/TalTests/LogicAudit.cs	Kerntest	BP-121 BP-110 BP-025 BP-065	43	–
+native/TalTests/LogicAudit.cs	Kerntest	BP-121 BP-110 BP-025 BP-065	27	–
 native/TalTests/LogisticsMatrix.cs	Kerntest	BP-117	3	–
 native/TalTests/LogisticsTests.cs	Kerntest	BP-068 BP-064	20	–
 native/TalTests/LotChecks.cs	Kerntest	BP-063	1	–

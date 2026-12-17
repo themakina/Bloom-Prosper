@@ -178,13 +178,21 @@ public sealed class Farm
     public int Year=>Calendar/(4*Options.Length)+1;
     public int Date=>Calendar%Options.Length+1;
     public string Stamp=>$"{Data.Book.Seasons[Season]} {Date}  ·  Jahr {Year}";
-    public int Used(bool bag)=>(bag?Bag:House).Values.Sum(v=>v.Sum());
+    // Bestand und Suche laufen in jedem Bild der Oberfläche. Schleifen statt LINQ weisen dabei nichts zu.
+    public int Used(bool bag){
+        int n=0;
+        foreach(var counts in (bag?Bag:House).Values)foreach(int count in counts)n=checked(n+count);
+        return n;
+    }
     public const int ExtraBasketSpace=12;
     public int Capacity(bool bag)=>bag?24+ExtraBasketSpace*Up["bag"]:60+40*Up["house"];
     public int Free(bool bag)=>Capacity(bag)-Used(bag);
     public int Amount(string key)=>Bag[key].Sum()+House[key].Sum();
     public int Stock(string key,int q)=>Bag[key][q]+House[key][q];
-    public Tile? Find(int id)=>Tiles.Find(t=>t.Id==id);
+    public Tile? Find(int id){
+        foreach(var t in Tiles)if(t.Id==id)return t;
+        return null;
+    }
 }
 public readonly record struct Result(bool Ok,string Message)
 {
