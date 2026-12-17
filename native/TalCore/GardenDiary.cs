@@ -50,8 +50,10 @@ public sealed partial class Valley
     // Crops and jars added to the catalogue after a save was written start empty in that save.
     internal static void AdoptCatalog(State state){
         var f=state.Farm;
-        // Baumfrüchte stehen nicht in Freshness, brauchen aber Preis und Lager wie jede Ware.
-        foreach(string key in Atlas.Freshness.Keys.Concat(TreeFruits.Select(t=>t.Key))){
+        // Baumfrüchte stehen nicht in Freshness, brauchen aber Preis und Lager wie jede Ware. Dasselbe gilt für neue Gläser
+        // der Hofküche (Inhalte/rezept.json), sofern der Spielstand die Küche schon kennt; sonst legt StartPacks sie an.
+        IEnumerable<string> jars=state.Packs==null?Array.Empty<string>():Library.Recipes.Keys;
+        foreach(string key in Atlas.Freshness.Keys.Concat(TreeFruits.Select(t=>t.Key)).Concat(jars)){
             if(Content.Crop(key))f.Seeds.TryAdd(key,0);
             f.Market.TryAdd(key,new());f.Bag.TryAdd(key,new int[3]);f.House.TryAdd(key,new int[3]);
         }

@@ -720,12 +720,44 @@
       "supplement": [
         "Vertragslieferung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "51e5f0529187e0c00fd43074b8dd84cd380626f794232f6707b6154a027e34c5",
+      "results": "d71b4e05ae532783197b16c3414aada00cb7e3e98bb3d1d6d1950cacfb3ef005",
+      "supplement": [
+        "Freigabe-1.1-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "6dbc708a41458ce3cc66fd955fd8a1bf9cde83a0f9c410151e67da99b9569b2d",
+      "results": "161b1bf4340adffa5e871cc0104cf3985d062f9ff3a04ee901c1858c50338aa2",
+      "supplement": [
+        "Saatliste-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "d27470df6779e8701e4f26bfe83c6557605762433f58b98f203f9bd54d7313ce",
+      "results": "9694a5fd6ec4136ea21c06904aab00a2899f1e92ae210ed97ee8242d71b5c3a7",
+      "supplement": [
+        "Ressourcenregister-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "d8fe67185d1d610dbf412d59cf1bd221770aff75ef3a97e26c394a9f18441843",
+      "results": "5cb641c8588d854b85d1f12d552447b76015816ffd5ac3c92e104d34daae135f",
+      "supplement": [
+        "Warnkette-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "51e5f0529187e0c00fd43074b8dd84cd380626f794232f6707b6154a027e34c5",
-  "results": "d71b4e05ae532783197b16c3414aada00cb7e3e98bb3d1d6d1950cacfb3ef005",
+  "code": "ea6f6212160a2acecf087ce9e3d71939a2f4042ba0b0996921e4978239c90d8e",
+  "results": "c35136c1c0ba07e8e01e219429789ec7f7bf1a9ec2ea3310124852bb9d7b21a9",
   "supplement": [
-    "Freigabe-1.1-Linux.txt"
+    "Baumobst-Linux.txt"
   ]
 }

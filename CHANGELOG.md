@@ -4,6 +4,15 @@
 
 [Sommergarten](#02029--sommermorgen-im-schaugarten) · [Preisgespräche](#02028--preise-verhandeln-und-den-tag-planen) · [Pflanzengesundheit](#02027--lebendige-gärten) · [Alle Downloads](https://github.com/themakina/Bloom-Prosper/releases)
 
+## Nächste Version · In Entwicklung
+
+**In Entwicklung auf main** · Diese Teile sind seit 1.1.0.0 hinzugekommen und nur unter Linux geprüft. Die Versionsnummer folgt mit dem nächsten geprüften Windows-Paket.
+
+- **Pflaumenmus und Quittengelee** aus der Einkochküche. Unter **Obsternte** verarbeitet die Küche jetzt jede Baumfrucht, für die es ein Rezept gibt, nicht nur Äpfel. Drei Zwetschgen werden in zwei Nächten zu Pflaumenmus für das Gasthaus, drei Quitten zu Quittengelee für das Café. Mit Hauszwetschge oder Konstantinopeler Apfelquitte steigt die Güte um eine Stufe, das Glas trägt die Sorte. Ältere Spielstände übernehmen die neuen Gläser beim Laden.
+- **Ressourcenregister im Hintergrund.** Jede Ressource im Katalog hat einen von acht Zuständen von „Katalogisiert“ bis „Vollständig integriert“. Der Kernlauf zählt die Integrationsquote je Gruppe und hält an, wenn eine Ware des Spiels ohne Karte, ohne Herkunft oder ohne Absatz ist oder ein Name doppelt steht. Am Spiel selbst ändert sich dadurch nichts.
+- Wird der **Saatvorrat** knapp, setzt die Betriebsregel auf Wunsch die Saat der Kultur, die auf den meisten Beeten steht, auf die **Einkaufsliste** im Fachmarkt, so viele Samen, wie bis zur Grenze fehlen. Mit **Vorschlagen** wartet sie unter **Vorschläge**, mit **Selbst** steht sie gleich auf der Liste. Gekauft wird erst an der Kasse im Fachmarkt.
+- **Warnungen führen zur passenden Kette**: Die Hofpost-Meldungen zu Hitzewelle, Gewitterguss und Hagel öffnen ihre eigene Kette, auch wenn eine Trockenperiode, Nässe oder Spätfrost im Talboten vorn steht. Eine Hagelwarnung führt so immer zum Hagelnetz.
+
 ## 1.1.0.0 · Neue Kulturen, Wetterketten und ein Hof, der mitarbeitet
 
 [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/tag/release-1.1.0.0) · [Spielanleitung](https://github.com/themakina/Bloom-Prosper/blob/release-1.1.0.0/WEITENTAL.md) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-1.1.0.0/docs/Weitental2/TESTING.md) · [Prüfnachweise](docs/Weitental2/Tests31)
