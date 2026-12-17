@@ -229,6 +229,7 @@ BP-065.18	Pflanzenpavillon und Verladung	market	Bloom Market	Kein Modellauftrag	
 BP-065.19	Wagenrollen, Korb und Ladung	market	Bloom Market	Kein Modellauftrag	–
 BP-065.20	Verhandlung am Hofstand	market	Bloom Market	Aktion mit Modellwahl	market.counter
 BP-065.21	Angebotstage der Lieferanten und Saisonschluss	market	Bloom Market	Kein Modellauftrag	–
+BP-065.22	Vorbestellung beim Lieferanten	market	Bloom Market	Kein Modellauftrag	–
 BP-068.01	Kühlstufe und Stromlimit vorrechnen	trace	Herkunft	Kein Modellauftrag	–
 BP-070.01	Zutaten und Engpässe der Küche	production	Bloom Production	Kein Modellauftrag	–
 BP-072.01	Kreditangebot und Raten	finance	Bloom Finance	Kein Modellauftrag	–
