@@ -67,8 +67,8 @@ public sealed partial class Valley
         return true;
     }
     // Preview follows the exact same FEFO allocation as the physical withdrawal.
-    string? SourceLot(CookingSpec c,int grade){
-        var ids=Allocate("apple",grade,c.Count);
+    string? SourceLot(string fruit,CookingSpec c,int grade){
+        var ids=Allocate(fruit,grade,c.Count);
         if(ids.Count!=c.Count)return null;
         var origins=S.Lots.Where(l=>ids.Contains(l.Id)).Select(l=>l.Cultivar).Distinct().Take(2).ToArray();
         return origins.Length==1?origins[0]:null;
@@ -76,10 +76,12 @@ public sealed partial class Valley
     public BatchPlan ForecastBatch(string key,int grade){
         if(grade is <0 or >2||!Library.Recipes.TryGetValue(key,out var r))throw new ArgumentException(key);
         var p=Library.Packaging[r.Pack];var g=r.Cooking!;
+        // Zutat ist die Frucht der bevorzugten Sorte: Apfel, Zwetschge, Quitte und weitere Baumfrüchte.
+        string fruit=Content.Goods[key].Input;
         int left=Packs.Left(p.Id);
-        string? origin=SourceLot(g,grade);
+        string? origin=SourceLot(fruit,g,grade);
         int quality=origin==g.Preferred?Math.Min(2,grade+1):grade;
-        return new(r,p,FreeIngredient("apple",grade),left,g.Cost+p.Container!.Price,
-            Game.Value("apple",grade,g.Count),Game.Price(key,quality),g.Nights,left==0,quality,origin);
+        return new(r,p,FreeIngredient(fruit,grade),left,g.Cost+p.Container!.Price,
+            Game.Value(fruit,grade,g.Count),Game.Price(key,quality),g.Nights,left==0,quality,origin);
     }
 }
