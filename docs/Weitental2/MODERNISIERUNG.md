@@ -2,13 +2,14 @@
 
 [Projektstand](../../PROJECT_STATUS.md) · [Prioritäten](../../ROADMAP.md) · [Windows-Build](../../BUILD_WINDOWS.md) · [Prüfwege](../../TESTING.md)
 
-**In Arbeit auf einem eigenen Zweig, noch nicht in main.** Diese Seite hält Zielstand, Ausgangsmessung, Abdeckung und Arbeitspakete der Engine-Modernisierung fest, damit jede Folgesitzung ohne Chatverlauf weiterarbeiten kann. Auftrag der Projektleitung, 17. Dezember 2026 („Vollständige Aktualisierung des gesamten aktiven Projekts“). Umgesetzte Pakete wandern als Teilfunktionen in die [Registerquellen](../Hofgarten/Funktionen.psv) unter BP-118 (Windows-Ausgabe) und BP-113 (Bloom Engine). Diese Seite ist der Arbeitsplan, kein zweites Register.
+**In Arbeit auf einem eigenen Zweig, noch nicht in main.** Stand 17. Dezember 2026, 23 Uhr UTC: Paket M1 (Werkzeugkette) und der erste Teil von M2 (Import) sind auf dem Zweig umgesetzt, siehe [Stand der Umsetzung](#stand-der-umsetzung). Diese Seite hält Zielstand, Ausgangsmessung, Abdeckung und Arbeitspakete der Engine-Modernisierung fest, damit jede Folgesitzung ohne Chatverlauf weiterarbeiten kann. Auftrag der Projektleitung, 17. Dezember 2026 („Vollständige Aktualisierung des gesamten aktiven Projekts“). Umgesetzte Pakete wandern als Teilfunktionen in die [Registerquellen](../Hofgarten/Funktionen.psv) unter BP-118 (Windows-Ausgabe) und BP-113 (Bloom Engine). Diese Seite ist der Arbeitsplan, kein zweites Register.
 
 - [Zielstand](#zielstand)
 - [Ausgangsmessung](#ausgangsmessung)
 - [Abdeckung der aktiven Bestandteile](#abdeckung-der-aktiven-bestandteile)
 - [Was die Migration im Spiel verändert](#was-die-migration-im-spiel-verändert)
 - [Neue Engine-Möglichkeiten](#neue-engine-möglichkeiten)
+- [Stand der Umsetzung](#stand-der-umsetzung)
 - [Grafik auf Zielbild-Niveau](#grafik-auf-zielbild-niveau)
 - [Technische Infrastruktur und Abhängigkeiten](#technische-infrastruktur-und-abhängigkeiten)
 - [Arbeitspakete](#arbeitspakete)
@@ -49,14 +50,14 @@ Status: offen, in Arbeit, umgesetzt, blockiert, nicht anwendbar. Ein Bestandteil
 
 | Bestandteil | Pfad | Ausgangsstand | Zielstand und Änderung | Prüfung | Status |
 |---|---|---|---|---|---|
-| Spielprojekt 3D | native/Tal (BloomAndProsper.csproj, project.godot, export_presets.cfg) | Godot.NET.Sdk/4.5.1, net8.0, Funktionsliste „4.5“ | Godot.NET.Sdk/4.8.0, net10.0, „4.8“, Import und Szenenformat neu | `einzelnachweis.sh` (Kern, Client, Hilfeziele) | offen, Probeübersetzung fehlerfrei |
-| Gemeinsame Einstellungen | native/Directory.Build.props | net8.0, C# 12 | net10.0, C# 14; Source-Link-Sperre wegen SHA-256 neu bewerten | alle Projekte bauen | offen |
-| Feste SDK-Wahl | global.json (fehlt bisher) | keine | SDK 10.0.100 mit `rollForward: latestFeature` | `dotnet --version` in jedem Lauf | offen |
-| Spielkerne | native/Core, native/TalCore | net8.0 | net10.0, keine Regeländerung | Kernlauf | offen, Probeübersetzung fehlerfrei |
-| Tests | native/TalTests, native/Checks | net8.0 | net10.0 | Kernlauf, Logikprüfung | offen |
-| Messwerkzeuge | native/Tools/Anbauprobe, Klangprobe, Teichlabor, Wegprobe, Methoden, Lieferprobe, Langzeit | net8.0 | net10.0 | jedes Werkzeug einmal starten | offen |
-| Prüf- und Bauskripte | native/Tools/einzelnachweis.sh, Build-Windows.ps1, Windows-Test.ps1 und die Python-Werkzeuge mit Versionsangaben (abdeckung, bestand, freigabe, inhalte, labor, mutanten, pflanzen, qualitaet) | 4.5.1 und .NET 8 fest eingetragen | 4.8 und .NET 10, Laufzeitdateien im Paket | Paketprüfung `check_package.py --compare` | offen |
-| Windows-Paket | .github/workflows/windows-paket.yml | Godot 4.5.1, `setup-dotnet` 8.0.x | Godot 4.8, Vorlagen 4.8.stable.mono, .NET 10.0.x | Lauf auf windows-latest mit Spieltest | offen |
+| Spielprojekt 3D | native/Tal (BloomAndProsper.csproj, project.godot, export_presets.cfg) | Godot.NET.Sdk/4.5.1, net8.0, Funktionsliste „4.5“ | Godot.NET.Sdk/4.8.0, net10.0, „4.8“, Import und Szenenformat neu | `einzelnachweis.sh` (Kern, Client, Hilfeziele) | in Arbeit: SDK, Framework und Import umgestellt, Szenenformat offen |
+| Gemeinsame Einstellungen | native/Directory.Build.props | net8.0, C# 12 | net10.0, C# 14; Source-Link-Sperre wegen SHA-256 neu bewerten | alle Projekte bauen | umgestellt; Source-Link-Sperre bleibt bis M11 |
+| Feste SDK-Wahl | global.json (fehlt bisher) | keine | SDK 10.0.100 mit `rollForward: latestFeature` im Wurzelverzeichnis | `dotnet --version` in jedem Lauf | umgesetzt |
+| Spielkerne | native/Core, native/TalCore | net8.0 | net10.0, keine Regeländerung | Kernlauf | umgestellt |
+| Tests | native/TalTests, native/Checks | net8.0 | net10.0 | Kernlauf, Logikprüfung | umgestellt, bauen fehlerfrei |
+| Messwerkzeuge | native/Tools/Anbauprobe, Klangprobe, Teichlabor, Wegprobe, Methoden, Lieferprobe, Langzeit | net8.0 | net10.0 | jedes Werkzeug einmal starten | umgestellt, alle sieben bauen ohne Warnung; Startprobe je Werkzeug offen |
+| Prüf- und Bauskripte | native/Tools/einzelnachweis.sh, Build-Windows.ps1, Windows-Test.ps1 und die Python-Werkzeuge mit Versionsangaben (abdeckung, bestand, freigabe, inhalte, labor, mutanten, pflanzen, qualitaet) | 4.5.1 und .NET 8 fest eingetragen | 4.8 und .NET 10, Laufzeitdateien im Paket | Paketprüfung `check_package.py --compare` | umgestellt: Build-Weitental.ps1, einzelnachweis.sh und acht Python-Werkzeuge; Paketprüfung offen |
+| Windows-Paket | .github/workflows/windows-paket.yml | Godot 4.5.1, `setup-dotnet` 8.0.x | Engine passend zum Godot.NET.Sdk des Tags (ältere Tags weiter mit 4.5.1), .NET 8 und 10, SHA512-Prüfung der Godot-Downloads | Lauf auf windows-latest mit Spieltest | umgestellt, Lauf offen |
 | Grafik und Licht | native/Tal (Daylight.cs, LensPass.cs, Shader, Materialien) | 4.5.1-Verhalten | Verhaltensänderungen ausgleichen, neue Funktionen je Profil | Bildmessung der Vergleichsszene, Clientproben `--tal-grafik` | offen |
 | Spielstände | Speicherstände und Altstand im Spieltest | 1.1.0.0 | unverändert ladbar | Altstand laden, Speichern/Laden-Proben | offen |
 | Öffentliche und technische Seiten | README, BUILD_WINDOWS, TESTING, ARCHITECTURE, PERFORMANCE, DEVELOPMENT_STANDARDS, SECURITY, CHANGELOG, ROADMAP, PROJECT_STATUS, FEATURE_REGISTRY über Anforderungen.psv (BP-118) | nennen 4.5.1 | nennen 4.8 und .NET 10 | `dokulinks.py`, Registerprüfungen | offen |
@@ -108,6 +109,18 @@ Belegt an den offiziellen Seiten zu [Godot 4.6](https://godotengine.org/releases
 | C#-Profiling mit Tracing-Profilern | 4.6 | – | eigene Messwerkzeuge | Messung häufiger Pfade (Paket M8) | offen |
 
 Nicht anwendbar, weil das Spiel nur für Windows x64 mit Maus, Tastatur und Gamepad-Navigation erscheint: XR und Apple Vision Pro, Android- und iOS-Export, Web-Editor, Bildschirmleser auf Mobilgeräten, Editor-Docks und schwebende Editoransichten. Gamepad-Gyro und Mehrfachberührung am Gamepad bleiben ungenutzt, solange die Gamepad-Steuerung (Navigation.cs) nur Tasten abbildet.
+
+## Stand der Umsetzung
+
+| Paket | Commit auf dem Zweig | Inhalt | Prüfung | Status |
+|---|---|---|---|---|
+| M1 Werkzeugkette | 9e97619 | Godot.NET.Sdk 4.8.0, net10.0, C# 14, global.json, project.godot „4.8“, Build-Weitental.ps1, einzelnachweis.sh, acht Python-Werkzeuge, Windows-Workflow mit Engine je Tag und SHA512-Prüfung | Kern unter .NET 10: 289 OK, alle Regeln wortgleich mit .NET 8, nur Messzeiten verschieden (unter wechselnder Last, kein Leistungsvergleich). Clientproben ohne Hilfeziele: 184 OK, wortgleich mit 4.5.1. Mit Hilfezielen bricht der Lauf ab, siehe unten. | umgesetzt auf dem Zweig, Prüflauf noch nicht grün |
+| M2 Import, erster Teil | 35f52e3 | frischer Import mit Godot 4.8: 186 Texturen und 7 glTF-Modelle mit neuen Importschlüsseln, Werte unverändert | im selben Lauf | umgesetzt auf dem Zweig |
+| M11 NuGetAudit | – | Probe mit `NuGetAuditMode all`: keine bekannten Schwachstellen in direkten und transitiven Paketen von Spiel, Kernen, Tests und Prüfungen | `dotnet list package --vulnerable --include-transitive` | geprüft, Einschalten folgt |
+
+**Offener Fehler unter Godot 4.8:** Die Prüfung der Hilfeziele (`--tal-hilfeziele`) meldet bei 120 % Schrift und 113 % Fenstergröße fünf Umschalter außerhalb des Bildschirms: Kontrast, Bewegung und Hinweistöne in den Einstellungen, „Nur im Spiel“ im Inhaltsfenster und „Herkunft belegt“ in der Qualitätsprüfung. Unter 4.5.1 besteht dieselbe Prüfung. Alle fünf sind `CheckButton` mit Rechts-nach-links-Anordnung (Controls.cs, `Toggle`). Die Ursache wird vor jedem Merge behoben, der Prüflauf muss vollständig grün sein.
+
+Bewusst noch nicht umgestellt: `SpinBox.Suffix` (native/Tal/Controls.cs:228) ist in 4.8 veraltet, funktioniert aber weiter. `SpinBox.Format` zeigt Nachkommastellen anders an als die bisherige Anzeige, deshalb folgt die Umstellung erst mit einer Anzeigeprobe. Der Zielrahmen `net10.0` steht in zwölf Werkzeugen fest im Pfad. Ihn an einer Stelle abzulesen, gehört zu M11.
 
 ## Grafik auf Zielbild-Niveau
 
