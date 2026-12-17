@@ -21,6 +21,7 @@ static class LogicAudit
         public int Refused, Done, Saves, Days;
         public readonly uint Seed = seed;
         public readonly int Steps = steps;
+        public int Variant;
         public string Last = "";
 
         public void Note(string kind, string detail)
@@ -252,16 +253,35 @@ static class LogicAudit
             case 7:
             {
                 var crew = v.Crew.Select(w => w.Key).ToArray();
+                string worker = crew.Length > 0 && run.R.Next(4) > 0 ? Pick(run, crew) : who;
+                // Mostly an order from the open list of the farm, sometimes any target.
+                var open = Quote(run, "Offene Personalaufgaben", () => v.OpenStaffTasks());
+                if (open.Count > 0 && run.R.Next(4) > 0)
+                {
+                    var task = Pick(run, open.ToArray());
+                    Try(run, $"Personalauftrag {task.Tool}", () => v.AssignStaff(worker, task.Tool, task.Site));
+                    break;
+                }
                 var own = v.S.Sites.Where(x => x.Owner == 0 && (x.Grows && v.F.Find(x.Id)?.Crop != "" || x.Kind == "apple")).ToArray();
                 if (own.Length == 0) break;
                 var site = Pick(run, own);
                 string tool = site.Kind == "apple" ? Pick(run, new[] { "roots", "pick" }) : Pick(run, new[] { "water", "weed", "feed", "harvest" });
-                string worker = crew.Length > 0 && run.R.Next(4) > 0 ? Pick(run, crew) : who;
                 Try(run, $"Personalauftrag {tool}", () => v.AssignStaff(worker, tool, site.Id));
                 break;
             }
-            case 8: Try(run, "Arbeitsende " + who, () => run.R.Next(2) == 0 ? v.StopStaff(who) : v.SendHome(who)); break;
-            case 9: Try(run, "Kündigung " + who, () => v.Dismiss(who)); break;
+            case 8:
+            {
+                int how = run.R.Next(3);
+                string key = v.Crew.Select(w => w.Key).ToArray() is { Length: > 0 } hired && run.R.Next(3) > 0 ? Pick(run, hired) : who;
+                if (how == 2) Try(run, "Übergabe an " + key, () => v.HandOver(key));
+                else Try(run, "Arbeitsende " + key, () => how == 0 ? v.StopStaff(key) : v.SendHome(key));
+                break;
+            }
+            case 9:
+                // On the farm in full swing the crew mostly stays, so that their work is played.
+                if (run.Variant == 3 && run.R.Next(4) > 0) break;
+                Try(run, "Kündigung " + who, () => v.Dismiss(who));
+                break;
             case 10:
             {
                 var action = (CreditAction)run.R.Next(5);
@@ -434,17 +454,52 @@ static class LogicAudit
         return notes;
     }
 
+    // Orders for the crew on duty: an open task of the farm or the player's own list handed over.
+    static void Crewing(Trial run)
+    {
+        var v = run.V;
+        var duty = v.Crew.Where(w => w.OnDuty && v.F.Minutes < w.Until).ToArray();
+        if (duty.Length == 0) { Act(run); return; }
+        var w = Pick(run, duty);
+        var open = Quote(run, "Offene Personalaufgaben", () => v.OpenStaffTasks());
+        if (open.Count > 0 && run.R.Next(3) > 0)
+        {
+            var task = Pick(run, open.ToArray());
+            Try(run, $"Personalauftrag {task.Tool}", () => v.AssignStaff(w.Key, task.Tool, task.Site));
+        }
+        else Try(run, "Übergabe an Personal", () => v.HandOver(w.Key));
+    }
+
     // Variant 0: manual start with 32 €. 1: test capital 3.000 €. 2: capital, strict nature and drought rules.
     static Trial Play(uint seed, int steps, int variant = 0)
     {
-        var run = new Trial(seed, steps) { Day = 1 };
-        if (variant > 0) { run.V.F.Money = 3000; run.V.SetMoneyRules(new((CreditRisk)(1 + seed % 3), seed % 2 == 0)); }
-        if (variant > 1) { run.V.SetNature(HabitatSettings.Active); run.V.SetDryRule(3); }
-        run.Opening = run.V.F.Money;
+        var run = new Trial(seed, steps) { Day = 1, Variant = variant };
+        if (variant is 1 or 2) { run.V.F.Money = 3000; run.V.SetMoneyRules(new((CreditRisk)(1 + seed % 3), seed % 2 == 0)); }
+        if (variant == 2) { run.V.SetNature(HabitatSettings.Active); run.V.SetDryRule(3); }
+        if (variant == 3)
+        {
+            // A farm in full swing: the player acts at random while three employees work their shifts.
+            run.V.F.Money = 20000;
+            run.Opening = run.V.F.Money;
+            var notes = new List<string>();
+            Equip(run.V, notes);
+            run.Findings.AddRange(notes);
+            Books(run);
+        }
+        run.Opening = run.Days == 0 && variant != 3 ? run.V.F.Money : run.Opening;
+        int booked = 0;
         for (int i = 0; i < steps; i++)
         {
-            Act(run);
+            var v = run.V;
+            if (variant == 3 && booked < v.F.Day && v.F.Minutes < 900 && v.Employee("enno") is { OnDuty: false } helper && helper.Sick < v.F.Day)
+            {
+                booked = v.F.Day;
+                Try(run, "Schichtbuchung enno", () => v.BookShift("enno", v.F.Day, 5 * ((int)Math.Ceiling(v.F.Minutes / 5) + 2), 360));
+            }
+            if (variant == 3 && run.R.Next(4) == 0) Crewing(run);
+            else Act(run);
             Books(run);
+            if (variant == 3) Twice(run);
             if (i % 25 == 24) Persist(run, i % 100 == 99);
         }
         Persist(run, true);
@@ -759,16 +814,9 @@ static class LogicAudit
         return (notes, $"Engpass {gap.Supplier.Name} Tag {gap.From} bis {gap.Until} bei {Valley.DryStageName(stage)} · {orders} Wasserlieferungen mit {litres} l je einmal gebucht · Vorbestellung zum Morgen danach einmal bezahlt · Regal einmal aufgefüllt · {run.Saves} Speicherstände");
     }
 
-    // Scenario 10 of the audit: a large farm with three employees, installations and planted beds.
-    // At noon the farm is saved and the copy plays on next to the original mid-shift; every evening the
-    // loaded copy carries on. Nobody does the same job twice, every shift is paid once.
-    internal static (List<string> Notes, string Summary) BigFarm(int days = 6, uint seed = 263)
+    // Eight beds, the installations around the house and three employees with all duties: a farm in full swing.
+    static (int Sown, List<string> Built) Equip(Valley v, List<string> notes)
     {
-        var notes = new List<string>();
-        var run = new Trial(seed, 0) { Day = 1 };
-        var v = run.V;
-        v.F.Money = 20000;
-        run.Opening = v.F.Money;
         string[] crops = ["lettuce", "radish", "carrot", "bean", "tomato"];
         foreach (var crop in crops) v.F.Seeds[crop] = 40;
         int sown = 0;
@@ -792,7 +840,36 @@ static class LogicAudit
         var crew = new (string Key, Contract Kind)[] { ("tomke", Contract.Teilzeit), ("selma", Contract.Vollzeit), ("enno", Contract.Aushilfe) };
         foreach (var (key, kind) in crew)
             if (!v.Engage(key, kind).Ok || !v.SetDuties(key, (1 << Valley.StaffTools.Length) - 1, true).Ok)
-                notes.Add($"P2 Szenario Großhof · {key} nicht eingestellt");
+                notes.Add($"P2 Großhof · {key} nicht eingestellt");
+        return (sown, built);
+    }
+
+    // The same job must never be worked twice at once: one target, one tool, one person.
+    static int Twice(Trial run)
+    {
+        var v = run.V;
+        int doubled = 0;
+        var jobs = v.Crew.Select(w => w.Body).Append(v.Player).Append(v.Helper)
+            .SelectMany(a => a.Jobs.Take(1).Select(j => (a.Name, j.Tool, j.Goal))).ToList();
+        foreach (var g in jobs.GroupBy(j => (j.Tool, j.Goal)).Where(g => g.Count() > 1 && g.Key.Tool is "water" or "roots" or "weed" or "feed" or "harvest" or "pick"))
+        {
+            doubled++;
+            run.Note("P1 Doppelte Arbeit", $"{g.Key.Tool} auf {g.Key.Goal} von {string.Join(" und ", g.Select(j => j.Name))}");
+        }
+        return doubled;
+    }
+
+    // Scenario 10 of the audit: a large farm with three employees, installations and planted beds.
+    // At noon the farm is saved and the copy plays on next to the original mid-shift; every evening the
+    // loaded copy carries on. Nobody does the same job twice, every shift is paid once.
+    internal static (List<string> Notes, string Summary) BigFarm(int days = 6, uint seed = 263)
+    {
+        var notes = new List<string>();
+        var run = new Trial(seed, 0) { Day = 1 };
+        var v = run.V;
+        v.F.Money = 20000;
+        run.Opening = v.F.Money;
+        var (sown, built) = Equip(v, notes);
         if (sown < 4 || built.Count < 5 || notes.Count > 0)
             return ([.. notes, $"P2 Szenario Großhof · Vorbedingung fehlt · {sown} Beete, {built.Count} Anlagen ({string.Join(", ", built)})"], "");
         Books(run);
@@ -807,14 +884,7 @@ static class LogicAudit
             for (int i = 0; i < 4000 && v.F.Day == day && v.F.Minutes < 1140; i++)
             {
                 v.Advance(.5);
-                // The same job must never be worked twice: one target, one tool, one person.
-                var jobs = v.Crew.Select(w => w.Body).Append(v.Player).Append(v.Helper)
-                    .SelectMany(a => a.Jobs.Take(1).Select(j => (a.Name, j.Tool, j.Goal))).ToList();
-                foreach (var g in jobs.GroupBy(j => (j.Tool, j.Goal)).Where(g => g.Count() > 1 && g.Key.Tool is "water" or "roots" or "weed" or "feed" or "harvest" or "pick"))
-                {
-                    doubled++;
-                    run.Note("P1 Doppelte Arbeit", $"{g.Key.Tool} auf {g.Key.Goal} von {string.Join(" und ", g.Select(j => j.Name))}");
-                }
+                doubled += Twice(run);
                 if (!saved && v.F.Minutes >= 720)
                 {
                     saved = true; noon++;
@@ -840,18 +910,20 @@ static class LogicAudit
         return (notes, $"Großhof {days} Tage mit {sown} Beeten, {built.Count} Anlagen und 3 Angestellten · {totals.Shifts} Schichten je einmal bezahlt · {totals.Tasks} Aufträge ohne doppelte Arbeit · {noon} Speicherstände im Dienst weitergespielt · bis {size / 1024} KB");
     }
 
-    // The permanent short form for the full core run: three farms (manual start, credit rules, strict nature),
+    // The permanent short form for the full core run: four farms (manual start, credit rules, strict nature, crew on duty),
     // one frame-rate comparison and the targeted cases. Fails on every finding of class P0 to P2.
     public static void Check()
     {
         var findings = new List<string>();
-        int done = 0, refused = 0, saves = 0, days = 0, steps = 0;
-        for (uint g = 0; g < 3; g++)
+        int done = 0, refused = 0, saves = 0, days = 0, steps = 0, crew = 0;
+        for (uint g = 0; g < 4; g++)
         {
             var run = Play(11 + g * 7919, 500, (int)g);
             findings.AddRange(run.Findings);
             done += run.Done; refused += run.Refused; saves += run.Saves; days += run.Days; steps += run.Steps;
+            crew += run.Cover.Where(c => c.Key.StartsWith("Personalauftrag") || c.Key.StartsWith("Übergabe")).Sum(c => c.Value.Ok);
         }
+        if (crew == 0) findings.Add("P2 Zufallshof mit Personal · kein Personalauftrag ausgeführt");
         var pace = Pace(41, 600, 300);
         findings.AddRange(pace);
         findings.AddRange(Cases());
@@ -862,7 +934,7 @@ static class LogicAudit
         findings.AddRange(minds); findings.AddRange(shortfall); findings.AddRange(farm);
         var serious = findings.Where(f => !f.StartsWith("P3")).ToList();
         if (serious.Count > 0) throw new InvalidOperationException("Logikprüfung · " + string.Join(" | ", serious));
-        Console.WriteLine($"OK LOGIKPRÜFUNG · 3 Zufallshöfe · {steps} Schritte · {done} ausgeführt · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {days} Tagesabschlüsse ohne Geld ohne Buchung · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal · {mindSummary} · {shortSummary} · {farmSummary} · {findings.Count} Hinweise P3");
+        Console.WriteLine($"OK LOGIKPRÜFUNG · 4 Zufallshöfe, einer mit Personal im Dienst · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {days} Tagesabschlüsse ohne Geld ohne Buchung · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal · {mindSummary} · {shortSummary} · {farmSummary} · {findings.Count} Hinweise P3");
     }
 
     public static void Frames(uint seed, double horizon)
@@ -870,7 +942,7 @@ static class LogicAudit
         foreach (var n in Pace(seed, horizon)) Console.WriteLine("BEFUND " + n);
     }
 
-    public static void Run(int games = 6, int steps = 600, uint first = 1, bool verbose = true)
+    public static void Run(int games = 6, int steps = 600, uint first = 1, bool verbose = true, int variant = -1)
     {
         var findings = new List<string>();
         var cover = new Dictionary<string, (int Ok, int No)>();
@@ -878,7 +950,7 @@ static class LogicAudit
         int refused = 0, done = 0, saves = 0, days = 0;
         for (uint g = 0; g < games; g++)
         {
-            var run = Play(first + g * 7919, steps, (int)(g % 3));
+            var run = Play(first + g * 7919, steps, variant >= 0 ? variant : (int)(g % 4));
             findings.AddRange(run.Findings);
             refused += run.Refused; done += run.Done; saves += run.Saves; days += run.Days;
             foreach (var (k, c) in run.Cover) { var t = cover.GetValueOrDefault(k); cover[k] = (t.Ok + c.Ok, t.No + c.No); }
