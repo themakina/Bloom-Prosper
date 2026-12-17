@@ -17,7 +17,7 @@ vielfalt_1|vielfalt|3|1|Bunter Anfang|Drei verschiedene Erzeugnisse geerntet.
 vielfalt_2|vielfalt|7|2|Vielfalt im Beet|Sieben verschiedene Erzeugnisse geerntet.
 vielfalt_3|vielfalt|12|3|Sortenreich|Zwölf verschiedene Erzeugnisse geerntet.
 vielfalt_4|vielfalt|18|5|Lebendiges Sortiment|18 verschiedene Erzeugnisse geerntet.
-vielfalt_5|vielfalt|22|8|Alles, was das Tal hergibt|22 verschiedene Erzeugnisse vom eigenen Hof geerntet.
+vielfalt_5|vielfalt|22|8|Alles, was das Tal hergibt|Alle 22 Erzeugnisse des Tals selbst geerntet.
 guete_1|guete|1|1|Erste Premium-Ernte|Zum ersten Mal in Güte Premium geerntet.
 guete_2|guete|30|2|Auge für Güte|30 Stück in Güte Premium geerntet.
 guete_3|guete|200|3|Premium aus Überzeugung|200 Stück in Güte Premium geerntet.
@@ -44,7 +44,7 @@ tag_3|tag|120|3|Rekordtag|Ein Tag mit mindestens 120 € Ergebnis.
 tag_4|tag|200|5|Goldener Tag|Ein Tag mit mindestens 200 € Ergebnis.
 land_1|land|2|2|Nachbarfläche|Das zweite Flurstück gehört zum Hof.
 land_2|land|4|3|Stattlicher Hof|Vier Flurstücke gehören zum Hof.
-land_3|land|8|8|Das ganze Tal bestellt|Alle acht Flurstücke rund um das Dorf gehören zum Hof.
+land_3|land|8|8|Das ganze Tal bestellt|Alle acht Flurstücke um das Dorf gehören zum Hof.
 eier_1|eier|1|1|Erstes Ei|Das erste Ei aus dem eigenen Stall.
 eier_2|eier|60|2|Frühstückslieferant|60 Eier gesammelt.
 eier_3|eier|400|3|Hühnerglück|400 Eier gesammelt.
@@ -76,7 +76,42 @@ gold_3|gold|15|5|Goldstandard|15 Goldmedaillen der Dorfschau gewonnen.
 gold_4|gold|40|8|Vierzigmal Gold|40 Goldmedaillen der Dorfschau gewonnen.
 klassen_1|klassen|2|2|Zwei Klassen vergoldet|In zwei Schauklassen je eine Goldmedaille gewonnen.
 klassen_2|klassen|4|4|Vielseitig prämiert|In vier Schauklassen je eine Goldmedaille gewonnen.
-klassen_3|klassen|7|8|Gold in jeder Klasse|In allen sieben Schauklassen eine Goldmedaille gewonnen.
+klassen_3|klassen|7|8|Gold in jeder Klasse|In allen sieben Schauklassen Gold gewonnen.
 siegel_1|siegel|3|2|Drei Schausiegel|Drei Erzeugnisse tragen zugleich ein Schausiegel.
 siegel_2|siegel|6|4|Prämiertes Sortiment|Sechs Erzeugnisse tragen zugleich ein Schausiegel.
 siegel_3|siegel|12|7|Schaufenster des Tals|Zwölf Erzeugnisse tragen zugleich ein Schausiegel.
+linie_1|linie|1|1|Erste eigene Linie|Aus eigener Saat ist die erste Zuchtlinie entstanden.
+linie_2|linie|5|2|Zuchtbuch geführt|Fünf eigene Linien ins Zuchtbuch eingetragen.
+linie_3|linie|20|3|Geduldige Auslese|20 eigene Linien ins Zuchtbuch eingetragen.
+linie_4|linie|60|5|Zuchtbetrieb|60 eigene Linien ins Zuchtbuch eingetragen.
+kreuzung_1|kreuzung|1|1|Erste Kreuzung|Zum ersten Mal zwei Linien miteinander gekreuzt.
+kreuzung_2|kreuzung|5|2|Ruhige Hand am Blühtag|Fünf Kreuzungen angesetzt.
+kreuzung_3|kreuzung|20|3|Kreuzungsplan|20 Kreuzungen angesetzt.
+kreuzung_4|kreuzung|50|5|Züchter aus Leidenschaft|50 Kreuzungen angesetzt.
+sorte_1|sorte|1|2|Erste Hofsorte|Eine stabile Linie trägt ihren eigenen Sortennamen.
+sorte_2|sorte|3|3|Sortenliste des Hofs|Drei Hofsorten benannt.
+sorte_3|sorte|8|5|Sortenschatz|Acht Hofsorten benannt.
+samenfest_1|samenfest|1|2|Samenfest|Die erste Linie ist reinerbig und fällt sortenecht.
+samenfest_2|samenfest|3|3|Verlässliche Saat|Drei samenfeste Linien gezüchtet.
+samenfest_3|samenfest|10|5|Erhaltungszucht|Zehn samenfeste Linien gezüchtet.
+generation_1|generation|3|1|Dritte Generation|Eine Linie steht in der dritten Generation am Hof.
+generation_2|generation|6|3|Sechste Generation|Eine Linie steht in der sechsten Generation am Hof.
+generation_3|generation|10|5|Alte Hoflinie|Eine Linie steht in der zehnten Generation am Hof.
+selten_1|selten|1|2|Seltener Fund|Die erste seltene Linie gezüchtet.
+selten_2|selten|3|3|Blick für das Besondere|Drei seltene Linien gezüchtet.
+selten_3|selten|8|5|Raritätenkabinett|Acht seltene Linien gezüchtet.
+mutation_1|mutation|1|2|Laune der Natur|Eine spontane Mutation in der Zucht entdeckt.
+mutation_2|mutation|3|4|Dreimal anders als erwartet|Drei spontane Mutationen in der Zucht entdeckt.
+team_1|team|1|1|Erste Einstellung|Der erste Arbeitsvertrag ist geschlossen.
+team_2|team|3|2|Eingespieltes Team|Drei Arbeitsverträge geschlossen.
+schicht_1|schicht|1|1|Erste Schicht|Die erste bezahlte Schicht hat begonnen.
+schicht_2|schicht|20|2|Geregelter Dienst|20 bezahlte Schichten begonnen.
+schicht_3|schicht|100|3|Fester Dienstplan|100 bezahlte Schichten begonnen.
+schicht_4|schicht|400|5|Arbeitgeber im Tal|400 bezahlte Schichten begonnen.
+arbeit_1|arbeit|10|1|Entlastung|Das Personal hat zehn Arbeiten abgeschlossen.
+arbeit_2|arbeit|100|2|Viele Hände|Das Personal hat 100 Arbeiten abgeschlossen.
+arbeit_3|arbeit|500|3|Der Hof läuft mit|Das Personal hat 500 Arbeiten abgeschlossen.
+arbeit_4|arbeit|2000|5|Tragende Säule|Das Personal hat 2000 Arbeiten abgeschlossen.
+kurs_1|kurs|1|2|Erste Fortbildung|Die erste Fortbildung im Team ist abgeschlossen.
+kurs_2|kurs|4|3|Lernender Betrieb|Vier Fortbildungen abgeschlossen.
+kurs_3|kurs|10|5|Fachbetrieb|Zehn Fortbildungen abgeschlossen.

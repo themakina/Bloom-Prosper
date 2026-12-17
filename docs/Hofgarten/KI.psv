@@ -254,7 +254,7 @@
 090.01|memory|Kein Modellauftrag|–
 090.02|memory|Kein Modellauftrag|–
 090.03|memory|Kein Modellauftrag|–
-090.04|memory|Geplant|–
+090.04|memory|Kein Modellauftrag|–
 091.01|risk|Teilauskunft|risk.inspect
 091.02|botany|Teilauskunft|botany.inspect
 091.04|botany|Aktion mit Modellwahl|botany.triage
@@ -356,7 +356,7 @@
 038.07|genetics|Kein Modellauftrag|–
 038.08|genetics|Kein Modellauftrag|–
 038.09|genetics|Geplant|–
-038.10|genetics|Geplant|–
+038.10|genetics|Kein Modellauftrag|–
 038.11|genetics|Geplant|–
 038.12|genetics|Kein Modellauftrag|–
 038.13|genetics|Kein Modellauftrag|–
