@@ -77,6 +77,7 @@ Beides gehört zur Regel **Ausbreitung** unter **Karte → Vegetation → Spielr
 
 - **Die Feuchtekarte zeigt es.** Unter **Karte → Vegetation → Standort → Feuchte** ist trockener Boden hell und nasser blau. Wähle ein Feld: Darunter steht, wie feucht es ist, ob es schneller oder langsamer trocknet als die offene Wiese und warum. Im Hof ist der Boden an feuchten Stellen etwas dunkler.
 - **Beete haben ihren eigenen Wasserhaushalt.** Was du gießt und was der Regen bringt, zählt im Beet für sich. Die Karte zeigt dort die Feuchte des Beets.
+- **Die Wiese lebt vom Wasser ihres Feldes.** Wo der Boden noch feucht ist, im Schatten, am Ufer oder in einer Senke, wächst das Gras schneller, Moos breitet sich aus, Laub verrottet rascher und Trampelpfade wachsen eher zu. Auf sonnigem, ausgetrocknetem Boden geht das alles langsamer.
 - **Staub kommt vom trockenen Boden.** Kies und Trampelpfade stauben erst, wenn sie an ihrem Ort abgetrocknet sind. Im Schatten bleibt ein Weg länger ruhig als in der Sonne.
 
 ## Pflanzen und Wasser
@@ -467,6 +468,21 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 - **Saat bleibt vorgemerkt** · Kultur, Abstand und Saatposten wechseln unverändert, auch eine eigene Linie aus der Saatgutbank. Bis gesät ist, bleibt die Saat reserviert, und kein anderer Auftrag greift darauf zu. Verbraucht wird sie genau einmal beim Säen.
 - **Was bei dir bleibt** · Ein Beet, an dem du noch einen weiteren Auftrag geplant hast, etwa Kompost, bleibt mit allen Aufträgen bei dir, ebenso eine Aussaat, die du schon begonnen hast.
 - **Liegen geblieben** · Stoppst du die Aufträge, endet die Schicht vorher oder geht die Person, ist die übergebene Aussaat verworfen und die Saat wieder frei. Die Hofpost nennt das Beet, dann planst du es neu.
+
+### Tagesplanung abgeben
+
+**In Entwicklung auf main.** Wer einen festen Vertrag hat und in einem Fach mindestens Stufe 3 erreicht, kann die Tagesplanung führen. Wähle die Person unter **Personal → Team** und schalte **Tagesplanung führen** ein. Beginnt dann eine Schicht, während diese Person im Dienst ist, gehen deine geplanten Aufträge an das Personal im Dienst. Zuerst bekommen die anderen so viel, wie in ihre Schicht passt. Den Rest und was eine höhere Stufe verlangt übernimmt, wer die Tagesplanung führt. Die Hofpost meldet, wer wie viele Aufträge bekommen hat.
+
+- **Was bei dir bleibt** · Es gelten dieselben Regeln wie bei **Meine Aufträge übergeben**. Ein begonnener Schritt, ein Ziel mit mehreren Aufträgen und Arbeit, die niemand im Dienst kann, bleiben bei dir. Die Gießkanne wechselt nur für alle Gießaufträge zusammen.
+- **Wann verteilt wird** · Nur zu Beginn einer Schicht. Was du danach planst, bleibt bei dir, bis die nächste Schicht beginnt, oder du übergibst es selbst. Nach dem Laden wird nichts doppelt verteilt.
+- **Nur eine Person** · Überträgst du die Tagesplanung jemand anderem, endet sie bei der bisherigen Person. Eine Kündigung beendet sie ebenfalls.
+
+### Mira an festen Tagen
+
+**In Entwicklung auf main.** Brauchst du Mira regelmäßig, wähle unter **Personal** links bei **Verkaufshilfe** ihre Wochentage. An jedem dieser Tage bucht der Hof Mira morgens ab 6 Uhr für 18 €, genau wie **Mira buchen** im Handel. Sie übernimmt dann bis zu vier Marktwege. Die Hofpost meldet jede Buchung. Reicht die Kasse nicht, sagt sie dir, warum Mira nicht kommt.
+
+- **Ab wann es gilt** · Eine Änderung gilt ab dem nächsten Morgen. Ein Tag, dessen Morgen schon vorbei ist, wird nicht nachgebucht. Hast du Mira an einem festen Tag schon selbst gebucht, bucht der Hof sie nicht noch einmal.
+- **Abbestellen** · Schalte alle Tage aus. Dann buchst du Mira wieder einzeln im Handel.
 
 **Was Angestellte noch nicht tun** · Von selbst säen sie nicht, um den Fischteich kümmern sie sich nicht, und Verkauf und Lieferfahrten übernehmen sie nicht. Für Verkaufswege buchst du weiter Mira.
 

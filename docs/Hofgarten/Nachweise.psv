@@ -397,6 +397,10 @@ personalstallregeln31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Personalke
 personalstallspiel31|Tal/FlockWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL STALL ·|StaffChecks
 personalaussaat31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Aussaat ·|Sowing
 personalaussaatspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL AUSSAAT ·|StaffChecks
+personalvorarbeit31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Vorarbeit ·|Foreman
+personalvorarbeitspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL VORARBEIT ·|StaffChecks
+personalmira31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Mira feste Tage ·|MiraDays
+personalmiraspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL MIRA ·|StaffChecks
 bankspiel31|Tal/SeedBankWindow.cs|Tal/StartChecks.cs|Verbundspiel|OK SAATGUTBANK 3D ·|StartChecks
 weg31|TalCore/Wegweiser.psv|TalTests/HallTests.cs|Verbundkern|OK WEGWEISER ·|Run
 anleitung31|Tal/DecisionGuide.cs|Tal/GuidanceChecks.cs|Verbundspiel|OK ANLEITUNGEN 3D ·|GuidanceChecks

@@ -109,13 +109,19 @@ public sealed partial class Valley
         var prevWood=(byte[])m.Wood.Clone();
         var flow=Wind.At(S.Seed,F.Day,F.Weather,14);
         int dx=(int)Round(flow.X),dz=(int)Round(flow.Z);
-        bool cold=F.Season==3||F.Weather=="snow",wet=F.Weather=="rain"||S.Water.OpenGround>25;
+        bool cold=F.Season==3||F.Weather=="snow",rain=F.Weather=="rain";
+        // Each field is as wet as its own ground: shade, the shore and damp
+        // corners keep moss, grass and rotting leaves going after the open
+        // meadow has dried, a sunny gravel track stops first.
+        // The grid is read before the night changes the brush.
+        if(!cold&&!rain)_=Climate;
+        bool Wet(Cell p)=>rain||(GroundMoisture(p)??S.Water.OpenGround)>25;
         // Seeds and leaves travel with the air of each place: around a
         // house, through a gap, back towards the wall in its lee.
         var air=rules.Spread>0?Climate:null;
         (int X,int Z) Heading(Cell p)=>air==null||!p.Inside?(dx,dz):air.Step(p.Index,flow);
         if(air!=null&&F.Weather!="snow"&&SnowCover<=0)LeafDrift(flow,rules.Spread,F.Weather=="rain");
-        int rate=cold?0:wet?10:F.Season==1&&F.Weather=="sun"?2:F.Season==0?6:4;
+        int dryRate=F.Season==1&&F.Weather=="sun"?2:F.Season==0?6:4;
         foreach(var plot in S.Land){
             if(plot.Owner!=0)continue;
             int left=plot.Key.X*24-12,north=plot.Key.Z*24-12;
@@ -123,6 +129,8 @@ public sealed partial class Valley
                 var c=new Cell(x,z);
                 int i=c.Index;
                 int load=m.Tracks[i];
+                bool wet=!cold&&Wet(c);
+                int rate=cold?0:wet?10:dryRate;
                 m.Tracks[i]=ByteRange(load-(cold?2:wet?12:7));
                 if(m.Compaction[i]>0&&load<30&&F.Day%3==0)m.Compaction[i]--;
                 if((mask[i]&(occupied|gate))!=0){
