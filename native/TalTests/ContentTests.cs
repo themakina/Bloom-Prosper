@@ -39,15 +39,48 @@ static class ContentTests
         }
         foreach(var e in db.Recipes.Values){
             var v=Kitchen();int stove=v.S.Workshops.Single().Id;
-            var c=e.Cooking!;
-            v.F.Bag["apple"][1]=c.Count;
-            v.S.Lots.Add(new(v.F.Next++,"apple",1,c.Count,v.F.Day,v.F.Day+Valley.ShelfLife("apple")-1));
+            var c=e.Cooking!;string fruit=Valley.Content.Goods[e.Key].Input;
+            v.F.Bag[fruit][1]=c.Count;
+            v.S.Lots.Add(fruit=="apple"?new(v.F.Next++,"apple",1,c.Count,v.F.Day,v.F.Day+Valley.ShelfLife("apple")-1):
+                new(v.F.Next++,fruit,1,c.Count,v.F.Day,v.F.Day+db.Varieties[c.Preferred].Orchard!.Keep-1){Cultivar=c.Preferred});
             Ok(v.BuyPacks(e.Pack,1));Work(v,v.Prepare(stove,e.Key,1));
             for(int i=0;i<c.Nights;i++)Ok(v.Finish());
             Work(v,v.FetchJar(stove,v.F.Kitchen.Single().Id));
             Check(Reload(v).F.Amount(e.Key)==1,e.Id);
         }
         Console.WriteLine($"OK Studio · {db.Varieties.Count} Pflanzungen und {db.Recipes.Count} Rezepte im isolierten Kern");
+    }
+    // Ressourcenregister (BP-115.05): acht Zustände je Karte, Integrationsquote, Herkunft und Absatz jeder Ware,
+    // Dubletten. Gegenproben mit einer Ware ohne Karte und einer Ware ohne Absatz.
+    static void Register(BloomContent db){
+        var book=Valley.Content;
+        var register=ResourceRegister.Entries(db,book);
+        ResourceRegister.Validate(register,db,book,Valley.Atlas);
+        var quota=ResourceRegister.Quota(register,db);
+        int playable=register.Count(e=>e.Level>=6),complete=register.Count(e=>e.Level==8);
+        Check(playable==db.Cards.Values.Count(c=>c.Playable)&&quota.Sum(q=>q.Cards)==db.Cards.Count&&quota.Length==db.Groups.Count&&
+            quota.Sum(q=>q.Playable)==playable&&quota.Sum(q=>q.Complete)==complete&&complete>0&&complete<playable,"Quote");
+        var wares=register.Where(e=>e.Group=="ware"&&book.Goods.ContainsKey(e.Id[5..])).ToArray();
+        ResourceEntry Ware(string k)=>wares.Single(e=>e.Id=="ware."+k);
+        Check(wares.Length==book.Goods.Count&&Ware("plum").Origins.SequenceEqual(["Anbau"])&&Ware("egg").Origins.SequenceEqual(["Tierhaltung"])&&
+            Ware("carp").Origins.SequenceEqual(["Teich"])&&Ware("apfelmus").Origins.SequenceEqual(["Hofküche"])&&
+            Ware("apple").Sinks.Contains("Verarbeitung")&&Ware("apple").Sinks.Contains("Markt")&&Ware("pflaumenmus").Origins.SequenceEqual(["Hofküche"])&&
+            Ware("plum").Sinks.Contains("Verarbeitung")&&Ware("quince").Sinks.Contains("Verarbeitung"),"Herkunft und Absatz");
+        var only=register.Where(e=>e.Group=="ware"&&e.Level<6).Select(e=>e.Name).ToArray();
+        Check(only.Contains("Ziegenmilch")&&only.Contains("Blütenhonig")&&register.Single(e=>e.Id=="tier.ziege").Gaps.SequenceEqual(["ohne Spielfunktion"]),"nur katalogisiert");
+        Check(register.Single(e=>e.Id=="tier.huhn").Level>=6&&register.All(e=>e.Level<8||e.Gaps.Length==0),"Zustände");
+        var genera=ResourceRegister.SharedGenera(Valley.Atlas);
+        Check(genera.Any(g=>g.SequenceEqual(["Chili","Paprika"])),"Gattung mit mehreren Namen");
+        void Rejects(Catalog trial,string what){
+            try{ResourceRegister.Validate(ResourceRegister.Entries(db,trial),db,trial,Valley.Atlas);}
+            catch(InvalidDataException){return;}
+            throw new Exception("Ressourcenregister nimmt "+what+" an");
+        }
+        Rejects(new Catalog{Goods=new(book.Goods){["probe"]=new(){Name="Probe",Base=1}},Buyers=book.Buyers},"eine Ware ohne Karte");
+        Rejects(new Catalog{Goods=new(book.Goods){["radish"]=new(){Name="Radieschen",Days=1}},Buyers=[]},"eine Ware ohne Absatz");
+        Console.WriteLine($"OK RESSOURCENREGISTER · {register.Length} Karten in {quota.Length} Gruppen · {playable} spielbar ({100*playable/register.Length} %) · "+
+            $"{complete} vollständig integriert · {wares.Length} Waren mit Herkunft und Absatz · {only.Length} Waren nur katalogisiert · "+
+            $"{genera.Length} Gattungen mit mehreren Namen ({string.Join(", ",genera.Select(g=>string.Join("/",g)))}) · Gegenproben Ware ohne Karte und ohne Absatz");
     }
     public static void Run(){
         var db=Valley.Library;
@@ -62,6 +95,7 @@ static class ContentTests
             db.Estimate("motor.e32",.35m).Hourly==4.20m&&db.Estimate("motor.b115",1.80m).Implements.Contains("geraet.grubber")&&
             db.Estimate("motor.t50",.25m).Implements.SequenceEqual(new[]{"geraet.kuehl"}),"Gerät");
         Console.WriteLine($"OK Katalog · {db.Groups.Count} Gruppen · {db.Cards.Count} Karten · {db.Cards.Values.Count(c=>c.Playable)} mit Spielbezug · Quellen, Rückverweise, Suche, 3 Anschlüsse, Leistung und Stromkosten");
+        Register(db);
         var v=Valley.Create(263);
         var loc=new Cell(-4,1);var second=new Cell(1,1);
         Check(!v.BuyPacks("pack.klein",1).Ok&&v.Packs.Stored==0&&v.S.Trees.Count==0&&v.F.Money==32&&v.S.Workshops.Count==0,"Handstart");
@@ -116,9 +150,9 @@ static class ContentTests
         Console.WriteLine($"OK Obstbäume · {string.Join(", ",fruits)} · Kauf, Heute am Hof, eigene Ware mit Sorte, Lagerfrist der Sorte, Laden, Verkauf, Pollen nur je Frucht");
         foreach(var (key,r) in db.Recipes){
             var sample=Kitchen();
-            var c=r.Cooking!;string id=c.Preferred;
-            sample.F.Bag["apple"][1]=c.Count;
-            sample.S.Lots.Add(new(sample.F.Next++,"apple",1,c.Count,sample.F.Day,sample.F.Day+db.Varieties[id].Orchard!.Keep-1){Cultivar=id});
+            var c=r.Cooking!;string id=c.Preferred;string fruit=Valley.FruitOf(id).Key;
+            sample.F.Bag[fruit][1]=c.Count;
+            sample.S.Lots.Add(new(sample.F.Next++,fruit,1,c.Count,sample.F.Day,sample.F.Day+db.Varieties[id].Orchard!.Keep-1){Cultivar=id});
             Ok(sample.BuyPacks(r.Pack,1));
             var plan=sample.ForecastBatch(key,1);
             Check(plan.OutputGrade==2&&plan.Origin==id,"passende Ernte");
@@ -128,9 +162,10 @@ static class ContentTests
             for(int i=0;i<c.Nights+c.Keep;i++)Ok(sample.Finish());
             Check(Reload(sample).Packs.Origins.Count==0&&sample.F.Kitchen.Count==0,"Verderb am Herd");
         }
-        Console.WriteLine("OK Sortenrein · alle vier Paarungen bis Güte 2, Herkunft, Lagerfrist und Verderb am Herd");
+        Console.WriteLine($"OK Sortenrein · alle {db.Recipes.Count} Paarungen bis Güte 2, Herkunft, Lagerfrist und Verderb am Herd");
         Console.WriteLine("OK Obstwiese · gleiche Sorte, Fremdsorte, einseitiger Pollen, Reichweite, Entwurf, Abbruch, verdorbenes und falsches Los");
-        foreach(var (key,e) in db.Recipes){
+        // Der volle Weg mit zwei Apfelsorten gilt den Apfelrezepten. Die übrigen Baumfrüchte folgen unten aus eigener Ernte.
+        foreach(var (key,e) in db.Recipes.Where(x=>Valley.Content.Goods[x.Key].Input=="apple")){
             v=Kitchen();var g=e.Cooking!;int stove=v.S.Workshops.Single().Id;
             Plant(v,loc,"sort.grieve");Plant(v,second,"sort.discovery");
             for(int i=0;i<18&&v.S.Trees[0].Fruit==0;i++)Next(v);
@@ -163,6 +198,38 @@ static class ContentTests
             Check(Reload(v).Packs.Stored==6,"Wiederaufbau");
             Console.WriteLine($"OK {e.Name} · {g.Count} Früchte + 2 l + 1 × {e.Pack} · {g.Nights} Nacht/Nächte · {g.Keep} Tage · Handel {Euro.Show(sale.Price)} · Prüfung mit Abbruch und vier Ladepunkten");
         }
+        // Baumobst in der Hofküche (BP-034.04): Jede Baumfrucht mit eigenem Rezept wird am Herd verarbeitet. Die geerntete
+        // Sorte hebt die Güte, das Glas trägt sie bis zum Verkauf. Äpfel ersetzen eine andere Frucht nicht.
+        var cooked=new List<string>();
+        foreach(var (key,e) in db.Recipes.Where(x=>Valley.Content.Goods[x.Key].Input!="apple")){
+            var g=e.Cooking!;var card=db.Varieties[g.Preferred];var fruit=Valley.FruitOf(card.Id);var good=Valley.Content.Goods[key];
+            Check(good.Input==fruit.Key&&good.Ingredient==fruit.Name&&e.Links.Contains("ware."+fruit.Key)&&good.WeeklyDemand,"Zutat "+key);
+            v=Kitchen();int stove=v.S.Workshops.Single().Id;Plant(v,loc,card.Id);
+            for(int i=0;i<160&&v.S.Trees[0].Fruit==0;i++)Next(v);
+            Check(v.S.Trees[0].Fruit>=g.Count,"Ertrag für "+key);
+            Work(v,v.Order("pick",loc));v=Reload(v);
+            var lot=v.S.Lots.Single();
+            Check(lot.K==fruit.Key&&lot.Cultivar==card.Id,"Ernte "+key);
+            Ok(v.BuyPacks(e.Pack,1));
+            var apples=Kitchen();Ok(apples.BuyPacks(e.Pack,1));
+            apples.F.Bag["apple"][lot.Q]=g.Count;
+            apples.S.Lots.Add(new(apples.F.Next++,"apple",lot.Q,g.Count,apples.F.Day,apples.F.Day+Valley.ShelfLife("apple")-1));
+            Check(apples.CheckCooking(apples.S.Workshops.Single().Id,key,lot.Q).Block==$"Es fehlen {g.Count} × {fruit.Name} in dieser Güte am Haus.","Fremde Frucht "+key);
+            var quote=v.ForecastBatch(key,lot.Q);
+            Check(quote.Origin==card.Id&&quote.OutputGrade==Math.Min(2,lot.Q+1)&&quote.Available==lot.N,"Vorschau "+key);
+            decimal start=v.F.Money;
+            Work(v,v.Prepare(stove,key,lot.Q));v=Reload(v);
+            Check(v.F.Money==start-g.Cost&&v.S.Lots.Where(l=>l.K==fruit.Key).Sum(l=>l.N)==lot.N-g.Count&&v.Packs.Origins.Single().Value==card.Id,"Ansatz "+key);
+            for(int i=0;i<g.Nights;i++)Ok(v.Finish());
+            Work(v,v.FetchJar(stove,v.F.Kitchen.Single().Id));v=Reload(v);
+            var jar=v.S.Lots.Single(l=>l.K==key);
+            Check(jar.Cultivar==card.Id&&jar.Q==quote.OutputGrade&&jar.Until==v.F.Day+g.Keep-1,"Glas "+key);
+            sale=v.Offer(v.Market.Id,key,jar.Q,1)!;decimal cash=v.F.Money;
+            Work(v,v.Ship(sale));v=Reload(v);
+            Check(v.F.Money==cash+sale.Price&&v.F.Amount(key)==0,"Verkauf "+key);
+            cooked.Add($"{e.Name} aus {card.Name} {Euro.Show(sale.Price)}");
+        }
+        Console.WriteLine($"OK Baumobst in der Hofküche · {string.Join(", ",cooked)} · Ernte mit Sorte, Ansatz, Nächte am Herd, Glas mit Sorte und Güte, Laden, Verkauf, Äpfel als Ersatz abgelehnt");
     }
     public static void Years(int years){
         if(years is <1 or >100)throw new ArgumentOutOfRangeException(nameof(years));
