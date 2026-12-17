@@ -32,8 +32,8 @@ public partial class Main
         Ui.AuditPremium();
         // Fünfte Kette: Starkregen. Sie zeigt die Drainage der Nässekette und legt beim Lesen kein Hauptbuch an.
         Hit("Kette Starkregen");yield return 0;
-        Must(Panel=="ledger"&&Ui.ChainName=="downpour"&&Enumerable.Range(1,6).All(i=>Ui.HasAction("Glied "+i))&&!Ui.HasAction("Glied 7")&&
-            Ui.HasAction("Kette handeln")&&V.S.Downpour==null,"Kette Starkregen mit sechs Gliedern");
+        Must(Panel=="ledger"&&Ui.ChainName=="downpour"&&Enumerable.Range(1,8).All(i=>Ui.HasAction("Glied "+i))&&!Ui.HasAction("Glied 9")&&
+            Ui.HasAction("Kette handeln")&&V.S.Downpour==null,"Kette Starkregen und Hagel mit acht Gliedern");
         Must(V.DownpourChain().Links.All(Ui.ChainFits),"Kette Starkregen ungekürzt · "+string.Join(", ",V.DownpourChain().Links.Where(l=>!Ui.ChainFits(l)).Select(l=>l.Key)));
         Ui.AuditPremium();
         Hit("Kette Spätfrost");yield return 0;
