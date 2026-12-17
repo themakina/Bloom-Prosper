@@ -26,6 +26,7 @@ if(args.Contains("--morning")){MorningTests.Run();return;}
 if(args.Contains("--workforce")){WorkforceTests.Run();return;}
 if(args.Contains("--uebersicht")){OverviewTests.Run();return;}
 if(args.Contains("--regeln")){RuleTests.Run();return;}
+if(args.Contains("--ursachen")){CauseTests.Run();return;}
 if(args.Contains("--centre")){HallTests.Run();return;}
 if(args.Contains("--chronicle")){ChronicleTests.Run();return;}
 if(args.Contains("--show")){ShowTests.Run();return;}
@@ -123,4 +124,5 @@ WorldActionTests.Run();
 SoundTests.Run();
 OverviewTests.Run();
 RuleTests.Run();
+CauseTests.Run();
 LogicAudit.Check();

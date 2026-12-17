@@ -19,6 +19,8 @@ public partial class Hud
         Modal(233,65,1134,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Betriebsübersicht");
         LinkButton(951,111,160,43,"Regeln",()=>OpenRules(),control:"Übersicht Regeln",
             advice:"Betriebsregeln melden sich in der Hofpost, sobald ein Beet zu trocken wird, Saat knapp wird oder Ernte reif ist.");
+        LinkButton(781,111,160,43,"Ursachen",()=>OpenCauses(),control:"Übersicht Ursachen",
+            advice:"Was Güte und Ernte jedes Beets bestimmt, aus derselben Rechnung wie Wachstum und Ernte.");
         LinkButton(1121,111,160,43,"Tagesbuch",()=>reviewTab=0,control:"Übersicht Tagesbuch");
         for(int i=0;i<lines.Count;i++){
             var line=lines[i];
