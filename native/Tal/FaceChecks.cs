@@ -437,7 +437,11 @@ public partial class Main
                 foreach(var person in new[]{"Person "+temp.Key,"Person "+steady.Key}){
                     Must(Ui.HasAction(person),person);
                     Hit(person);foreach(int frame in Look())yield return frame;
+                    // Die rechte Spalte der Team-Seite zeigt einen Bereich zur Zeit: alle drei prüfen.
+                    foreach(var part in new[]{"Team Zuständigkeit","Team Lohn und Entwicklung"}){Hit(part);foreach(int frame in Look())yield return frame;}
+                    Hit("Team Schicht");yield return 0;
                 }
+                Hit("Team Lohn und Entwicklung");yield return 0;
                 Hit("Kündigen");foreach(int frame in Look())yield return frame;
                 Hit("Kündigung abbrechen");yield return 0;
                 Open("");yield return 0;

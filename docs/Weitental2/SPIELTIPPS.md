@@ -458,6 +458,8 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 2. **Schicht planen.** Für eine Aushilfe buchst du unter **Team** eine Schicht von zwei bis sechs Stunden für heute oder morgen. Bis zum Beginn kannst du sie kostenlos absagen. Bei festen Verträgen legst du im Dienstplan Wochentage und Beginn fest.
 3. **Arbeiten lassen.** Im Dienst übernimmt die Person passende Arbeit von selbst: Beete und Bäume gießen, Jäten, Kompost ausbringen, Ernten, Äpfel pflücken und Einlagern. Unter **Aufgaben** siehst du jede offene Arbeit und für jede Person Beginn, Ende und Lohnanteil. Dort teilst du eine Arbeit auch gezielt zu.
 
+**In Entwicklung auf main.** Auf der Seite **Team** zeigt die rechte Spalte einen Bereich zur Zeit. Unter **Schicht** buchst du Schichten oder legst den Dienstplan fest. Unter **Zuständigkeit** stehen die Aufgabenfelder, **Selbstständig**, **Meine Aufträge übergeben** und **Aufträge stoppen**. Unter **Lohn und Entwicklung** findest du Lohn, Prämie, Fortbildung, Spezialisierung und Kündigung.
+
 **Was kostet eine Schicht?** · Der Lohn wird einmal gebucht, wenn die Schicht beginnt, auch wenn wenig zu tun ist. Der **Lohnanteil** einer Arbeit ist der Teil dieses Lohns, den sie bindet. Eine Zuteilung kostet nichts zusätzlich. Reicht die Hofkasse beim Schichtbeginn nicht, fällt die Schicht aus, und eine Karte führt dich ins Fenster. Das **Lohnbuch** zeigt Löhne, Prämien, Kurse und Abfindungen. Die [Betriebsrechnung](#was-verdient-der-hof) trägt den Lohnanteil jeder erledigten Arbeit auf das Beet oder in die Ernte. Zeit ohne Aufgabe steht dort als **Lohn ohne Zuordnung**.
 
 **Warum übernimmt niemand diese Arbeit?** · Die Zeile unter **Aufgaben** nennt den Grund.

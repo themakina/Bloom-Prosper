@@ -74,7 +74,7 @@ public partial class Main
         Hit("Schicht heute buchen");yield return 0;
         Must(tomke.Booked is {Start:480,Minutes:120} booked&&booked.Day==V.F.Day&&V.F.Money==cash&&V.Payroll.Count==0&&
             Ui.HasAction("Buchung absagen")&&!Ui.HasAction("Schicht heute buchen"),"Buchung noch ohne Lohn");
-        Hit("Selbstständig");yield return 0;
+        Hit("Team Zuständigkeit");yield return 0;Hit("Selbstständig");yield return 0;
         Must(!tomke.Auto,"Wartet auf Zuteilung");controls+=Ui.AuditPremium();
         Open("");yield return 0;
         Until(()=>tomke.OnDuty,"Schichtbeginn um acht");
@@ -99,7 +99,7 @@ public partial class Main
             Ui.StaffCell("tomke","water",ids[0])=="vergeben","Gerätekonflikt in der Aufgabenliste");
         controls+=Ui.AuditPremium();Shot("personal-konflikt");
         // Handing over moves the owner's own order to her unchanged, together with the watering can.
-        Tab("Team",0);yield return 0;
+        Tab("Team",0);yield return 0;Hit("Team Zuständigkeit");yield return 0;
         Hit("Aufträge übergeben");yield return 0;
         Must(V.Player.Jobs.Count==0&&tomke.Body.Jobs.Count==1&&tomke.Body.Jobs[0] is {Tool:"water"} handed&&handed.Id==ids[0]&&
             V.CanUse=="bei Tomke"&&!Ui.HasAction("Aufträge übergeben"),"Übergabe mit Gießkanne");
@@ -122,7 +122,9 @@ public partial class Main
 
         // Stopping frees the can at once. Afterwards the work is open again and can be assigned anew.
         Ui.OpenStaff(0,"tomke");yield return 0;
-        Must(Ui.HasAction("Schicht beenden")&&Ui.HasAction("Aufträge stoppen"),"Team im Dienst");controls+=Ui.AuditPremium();
+        // Die rechte Spalte zeigt einen Bereich zur Zeit: erst Schicht, dann Zuständigkeit.
+        Must(Ui.HasAction("Schicht beenden")&&!Ui.HasAction("Aufträge stoppen"),"Team im Dienst");controls+=Ui.AuditPremium();
+        Hit("Team Zuständigkeit");yield return 0;Must(Ui.HasAction("Aufträge stoppen")&&!Ui.HasAction("Schicht beenden"),"Zuständigkeit im Dienst");
         Hit("Aufträge stoppen");yield return 0;
         Must(tomke.Body.Jobs.Count==0&&!tomke.Auto&&V.CanUse=="frei"&&V.OpenStaffTasks().Count(t=>t.Holder=="")==3,"Abbruch gibt Gießkanne und Aufträge frei");
         // Set to work on her own again, she takes the nearest open job without a click.
@@ -162,7 +164,7 @@ public partial class Main
         Hit("Diensttag Do");yield return 0;Hit("Dienstbeginn später");yield return 0;
         Hit("Dienstplan speichern");yield return 0;
         Must(kalle is {Days:0b0011100,Start:510},"Dienstplan Mi, Do und Fr ab 08:30");
-        Hit("Kündigen");yield return 0;
+        Hit("Team Lohn und Entwicklung");yield return 0;Hit("Kündigen");yield return 0;
         Must(Ui.HasAction("Kündigung bestätigen")&&Ui.HasAction("Kündigung abbrechen")&&!Ui.HasAction("Kündigen"),"Rückfrage vor der Kündigung");
         Ui.AuditPremium();
         Hit("Kündigung abbrechen");yield return 0;Must(V.Employee("kalle")!=null&&Ui.HasAction("Kündigen"),"Abbruch behält den Vertrag");
@@ -189,7 +191,7 @@ public partial class Main
             !Ui.HasAction("Urlaub geben")&&!Ui.HasAction("Spezialisieren"),"Vollzeitvertrag ohne Urlaubstag");
         Must(Ui.Locked("Tagesplanung")&&Ui.TipFor("Tagesplanung")=="Frieda Albrecht braucht in einem Fach mindestens Stufe 3."&&V.Foreman==null,
             "Tagesplanung verlangt Stufe 3 · "+Ui.TipFor("Tagesplanung"));
-        Choose("staff-course",2);yield return 0;
+        Hit("Team Lohn und Entwicklung");yield return 0;Choose("staff-course",2);yield return 0;
         Must(!Ui.HasAction("Fortbildung buchen")&&!Ui.HasAction("Spezialisieren")&&V.CourseBlock("frieda","animals")=="Die Fortbildung kostet 36,00 €.","Kurs Tierpflege übersteigt die Kasse");
         Choose("staff-course",3);yield return 0;
         Hit("Fortbildung buchen");yield return 0;
@@ -246,8 +248,10 @@ public partial class Main
         Hit("Bewerbung selma");yield return 0;Hit("Einstellen Aushilfe auf Abruf");yield return 0;
         var selma=V.Employee("selma")!;
         string[] stable=Valley.StaffTools.Where(tool=>tool.StartsWith("hen_",StringComparison.Ordinal)).ToArray();
+        Hit("Team Zuständigkeit");yield return 0;
         Must(selma is {Kind:Contract.Aushilfe,Auto:true}&&Ui.StaffView is {Tab:0,Person:"selma"}&&stable.Length==4&&
             stable.All(tool=>Ui.HasAction("Aufgabe "+tool)&&(Ui.ModeOf("Aufgabe "+tool)&FaceMode.Selected)!=0),"Stallarbeit ab der Einstellung");
+        Hit("Team Schicht");yield return 0;
         for(int i=0;i<10&&Ui.HasAction("Dauer früher");i++){Hit("Dauer früher");yield return 0;}
         for(int i=0;i<4;i++){Hit("Dauer später");yield return 0;}
         controls=Ui.AuditPremium();
@@ -302,13 +306,15 @@ public partial class Main
         Ui.OpenStaff();yield return 0;
         Hit("Bewerbung tomke");yield return 0;Hit("Einstellen Aushilfe auf Abruf");yield return 0;
         var sower=V.Employee("tomke")!;
+        Hit("Team Zuständigkeit");yield return 0;
         Must(Ui.StaffView is {Tab:0,Person:"tomke"}&&!Ui.HasAction("Aufgabe sow")&&Ui.HasAction("Aufgabe feed"),"Aussaat ohne eigenen Schalter");
+        Hit("Team Schicht");yield return 0;
         for(int i=0;i<10&&Ui.HasAction("Dauer früher");i++){Hit("Dauer früher");yield return 0;}
         for(int i=0;i<4;i++){Hit("Dauer später");yield return 0;}
         controls=Ui.AuditPremium();
         Hit("Schicht heute buchen");yield return 0;
         // She waits for the owner's plan, so that nothing but the sowing is counted.
-        Hit("Selbstständig");yield return 0;
+        Hit("Team Zuständigkeit");yield return 0;Hit("Selbstständig");yield return 0;
         Must(sower.Booked is {Start:480,Minutes:240}&&!sower.Auto,"Schicht 08:00–12:00 gebucht");
         decimal wallet=V.F.Money,shift=Valley.ShiftWage(sower.Rate,240);
         Open("");yield return 0;
@@ -324,7 +330,7 @@ public partial class Main
         Hit($"Zuteilen tomke sow {plot[1]}");yield return 0;
         Must(V.Player.Jobs.Count==2&&sower.Body.Jobs.Single() is {Tool:"sow",K:"radish"} first&&first.Id==plot[1]&&V.FreeSeed("radish")==0&&
             Ui.StaffCell("tomke","sow",plot[1])=="eingeteilt"&&V.OpenStaffTasks().Count(t=>t.Holder=="Du")==2,"Ein Beet aus der Liste übernommen");
-        Tab("Team",0);yield return 0;
+        Tab("Team",0);yield return 0;Hit("Team Zuständigkeit");yield return 0;
         Hit("Aufträge übergeben");yield return 0;
         Must(V.Player.Jobs.Count==0&&sower.Body.Jobs.Count==3&&sower.Body.Jobs.All(j=>j.Tool=="sow"&&j.K=="radish")&&V.FreeSeed("radish")==0,"Übrige Aussaat übergeben");
         controls+=Ui.AuditPremium();
