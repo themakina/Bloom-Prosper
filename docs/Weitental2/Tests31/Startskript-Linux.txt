@@ -1,11 +1,11 @@
 Bloom & Prosper 1.0.0.0 · 17.12.2026 · Linux x64 · .NET SDK 8.0.134
-Spielcode 4bf1313fa9e45f581881a3eaabb916ee460162dd9d958bb6aaeda1a5bfc7c086
+Spielcode 35fc3f8600efcd90a32ad84f22bd56cb4d70d18267f19659f7c7d3dead3d556a
 dotnet build native/TalTests -m:1 -c Release -v:q
 dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll
 dotnet build native/Tal -m:1 -v:q
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-hilfeziele
-Logikprüfung mit festen Szenarien, Personal im Dienst und alten Spielständen: Lieferengpass in einer Dürre, Großhof mit drei Angestellten, KI aus, Modellausfall und Modell, Salz kostet die Güte einmal (BP-115.02, BP-040.02)
+Vollständiger Lauf für Startskript mit drei Profilen, einzeilige Antwort und gespeichertes Entscheidungsprotokoll auf main mit PR 37. Echte Sprachmodelle stehen in Modellantwort-Linux.txt, Zwischenspeicher-Linux.txt und Kleinmodell-Linux.txt. Windows, Grafikkarte und echter Download offen.
     3 Warning(s)
     0 Error(s)
 OK Automatik · Regenstation und Gewächshaus, Prognose, Neuladen, 5 l echte Abgabe, Wiederholung wartet auf neue Abgabe
@@ -74,7 +74,7 @@ OK GARTENCENTER · 158 Artikel, 96 Topfpflanzen aufgestellt und eingelagert, Saa
 OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme
 OK Gartenroute · vier Beete · 62.04 m / 96.10 min → 29.66 m / 52.90 min
 OK Gießplan · 30 → 18 l · bei 6 l zwei statt ein Beet · Restweg · Grenzen · Spielstand
-OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.16 ms
+OK Routenvergleich · 60 Beete · 477.0 → 362.6 min · Vorschau und Vorschlag 1.89 ms
 OK Arbeitsfolge · Teilweg, laufende Arbeit, Saatfreigabe, Profilwechsel, Brunnenumwege, Wassermangel und Tagesgrenze
 OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen
 OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde
@@ -101,9 +101,9 @@ OK BLOOM VALIDATION · Freigabegrenze, Regelwechsel, fremder Hof, Abbruch, Duble
 OK MODULREGISTER · 54 Bereiche, 45 Systeme, 37 Adapter, Ereignissperre, Intervall und Leserechte
 OK PFLEGEPLAN · 3 Wege · 15.7 m · 9.60 l · drei Beete, Aufträge, Laden und Verbrauch
 OK DORFPLAN · 4 Spaziergänger, öffentliche Wege, Regen, gespeicherte Tageswahl, erneute Planung und Abschaltung
-OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 1 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 6 ms · 8 Einträge je Vorauswahl
-OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 112 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10 · synthetische Adapter, Akteure und Betriebsobjekte · 2 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 1000 · synthetische Adapter, Akteure und Betriebsobjekte · 10 ms · 8 Einträge je Vorauswahl
+OK KI-SKALA 10000 · synthetische Adapter, Akteure und Betriebsobjekte · 157 ms · 8 Einträge je Vorauswahl
 OK MODELLDIENST · isolierte Anfragen, erlaubte Auswahl, Cache, fehlerhafte Antwort, CPU/RAM/VRAM mit benannter Grenze, Zeitlimit, 32 Anfragen und ein aktiver Aufruf
 OK TAGESNACHFRAGE · Erdbeere · Gebote 89.00 → 94.22 € · Standgrenze, Verkauf nach Laden, eine Modellrevision im laufenden Tag, Rückfall, Abschaltung und 2 defekte Zustände
 OK NACHBARBETRIEBE · 9 Lieferungen in 24 Tagen · Hof Lindenau · Möhre 19.90 → 17.99 € · Wetter und Anfragen unverändert, Laden, Ankündigung, Modellrevision, höchstens ein Ruhetag je Lieferung, Ruhe und 4 defekte Zustände
@@ -113,6 +113,7 @@ OK AUSSPRACHE · Abbruch, kein Fremdwissen, Beweis verlangt, verlässliche Liefe
 OK PFLANZENSPRECHSTUNDE · 3 Befunde · Trockenstress · eigene Wahl, Auftrag über den Pflanzenrat, Laden, gesperrte Behandlung mit Grund, Feuchte 13 → 45 % und Abschaltung
 OK HOFRAT-AUSWAHL · 2 Hinweise · Wasser für Beet 184 · Auswahl ohne Buchung, Gewohnheit, Protokoll und Abschaltung
 OK ENTSCHEIDUNGSGEDÄCHTNIS · Mehrheit ab drei Entscheidungen, 8 Arten, 32 Entscheidungen, Laden, selektives Vergessen, Abschaltung, autonome Läufe ohne Lerneffekt und 3 defekte Zustände
+OK ENTSCHEIDUNGSPROTOKOLL · 26 Entscheidungen, davon 8 eigene Wahl, die letzten 24 mit dem Hof gespeichert, Laden, einzeilige Bezeichnung und 7 defekte Zustände
 OK MODELLAUFTRÄGE · 7 neue Entscheidungen · eigener Auftrag je Aktion, größter Kontext 398 Byte im kleinsten Budget, keine Namen, geprüfte Antwort
 OK Chargenprüfung · 5 Äpfel, 2 gesperrt, 3 verkauft, 1 teilfreigegeben, 2 fällige Stück verloren · Beleg und Gegenprüfung
 OK Prüflos · Sammelsperre mit Nachprüfung, Kühlung, Lagerkapazität, Fristen, Transport und Teilfreigabe
@@ -261,7 +262,7 @@ OK PAUSENKERN · Pause am Sitzplatz mit Wetter, Abbruch, Neustart und abgelehnte
 OK Saisonmusik · 8 Stücke, 774 Melodienoten, Tonart, Takte und Akkordtöne geprüft, 55 von 55 Noten im Klang wiedergefunden, Aussteuerung -22.9 dB
 OK Klangerzeugung · 33 Klänge, 10 nahtlose Schleifen, gleiche Wiedergabe, Spitzenpegel und Tonlagen
 OK Hörmodell · Morgenchor, Jahreszeiten, Regen, Regentonne, Windschatten, Nacht, Schnee, Abstand zum Wasser, Hahn und Stimmen ohne Eingriff in den Hof
-OK LOGIKPRÜFUNG · 4 Zufallshöfe, einer mit Personal im Dienst · 2000 Schritte · 733 ausgeführt · 8 Personalaufträge und Übergaben · 684 abgelehnt ohne Nebenwirkung · 84 Speicherstände geladen und weitergespielt · 206 Tagesabschlüsse ohne Geld ohne Buchung · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal · KI aus, Modellausfall und Modell je 8 Tage · 44 Rückfragen, 23 geändert, 0 bestätigt, 21 nach Kernregel · 8 Verkäufe · 24 Speicherstände · gleiches Wetter · Engpass Baustoffhandel Tag 50 bis 53 bei Dürre · 50 Wasserlieferungen mit 2117 l je einmal gebucht · Vorbestellung zum Morgen danach einmal bezahlt · Regal einmal aufgefüllt · 54 Speicherstände · Großhof 7 Tage mit 8 Beeten, 8 Anlagen und 3 Angestellten · 13 Schichten je einmal bezahlt · 32 Aufträge ohne doppelte Arbeit · 7 Speicherstände im Dienst weitergespielt · bis 10 KB · 10 Altspielstände geladen und je 100 Schritte weitergespielt · 262 ausgeführt · 107 Tagesabschlüsse · 50 Speicherstände · 3 Hinweise P3
+OK LOGIKPRÜFUNG · 3 Zufallshöfe · 1500 Schritte · 543 ausgeführt · 508 abgelehnt ohne Nebenwirkung · 63 Speicherstände geladen und weitergespielt · 149 Tagesabschlüsse ohne Geld ohne Buchung · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · 3 Hinweise P3
     4 Warning(s)
     0 Error(s)
 Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
@@ -344,7 +345,7 @@ OK KOMPOST · Hausbesuch, Kauf, tatsächlicher Verderb, Brunnenweg, Ansatz, Reif
 OK PLANBUCH · leere Planung, Termin, Löschdialog, Laden und tatsächliche Umlagerung
 OK FRISCHE · Startschutz, Kauf, Solardach, Kühlregler, Umlagern, Fisch, Herkunft, Routenwahl, Laden, Teilabbruch, Rücklauf, Belege und Dorfvorrat
 OK GESPRÄCH 3D · Geräteauswahl, Freigabe, Rückkehr, Gegenangebot, Lieferung, Laden unterwegs, Haushalt, selektives Vergessen
-OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Lastprüfung im Gerätefenster mit Sperrgrund, Kernentscheid am Morgen, 4 Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour 46,66 € nach Laden, Hofrat, Aussprache vertagt, Gewohnheit vergessen
+OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Lastprüfung im Gerätefenster mit Sperrgrund, Kernentscheid am Morgen, 4 Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour 46,66 € nach Laden, Protokoll nach dem Laden erhalten, Hofrat, Aussprache vertagt, Gewohnheit vergessen
 OK MORGENRUNDE 3D · Arbeitsplan, F1, Eingabefehler, 1,5 l Rücklage, Profil, Auswahl und Restarbeit
 OK WIRKUNGSKETTE 3D · echtes Wetter ab Tag 2 · 7 trockene Tage, Trockenperiode · Hofbuch, Talbote, Hofpost, Hilfe und Regelseite · 12 Glieder gewählt · 6 l Lieferung für 2,70 € über die Schaltfläche · Regel Aus, Mittel, Stark und drei Vorgaben · Laden unverändert · 531 Bedienfelder ohne Überlagerung
 OK DAUERREGEN 3D · vorgegebene Regenfolge ab Tag 2 · 4 Regentage, Land unter, 6 nasse Tage · Hofbuch mit Umschalter, Talbote, Hofpost, Hilfe, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · Drainage in 2 Beeten für 16,00 € mit Prüfschritt, Abbruch und veraltetem Angebot · Fäulnisnächte Tomate auf Ton 3, mit Drainage 2, Sand 1 · Regel Aus, Mittel, Stark und drei Vorgaben für beide Ketten · Laden unverändert · 604 Bedienfelder ohne Überlagerung
@@ -427,3 +428,6 @@ OK SCHALTFLÄCHEN REGELN · 42 Ansichten · keine gekürzte Beschriftung · je K
 OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg
 Godot Engine v4.5.1.stable.mono.official.f62fdbde1 - https://godotengine.org
 OK HILFEZIELE · 142 Einstiege · 253 gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen
+pwsh -NoProfile -File native/TalTests/Startprofil-Test.ps1
+PowerShell 7.4.6 unter Linux. Die Probe liest die Auswahl aus Start-Modell.ps1 und startet das Skript ohne -Herunterladen.
+OK STARTPROFIL · Auto wählt Klein unter 12 GiB, Gemma4 bei 16 und 32 GB und bei unbekanntem Speicher, Qwen4 ab 48 GB · Qwen4 auf 16 GB und Gemma4 auf 8 GB halten im CPU-Betrieb vor jedem Download an und starten nur mit -Trotzdem, im Hybrid- und GPU-Betrieb mit Hinweis · Klein auf jedem Rechner · dieser Rechner 16 GB, Auto wählt Gemma4, ohne -Herunterladen kein Ordner und kein Download

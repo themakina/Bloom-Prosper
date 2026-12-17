@@ -12,9 +12,11 @@ public partial class Hud
         }
         var e=draftDevice;
         Toggle("model.enabled",158,317,563,"Lokale Anfragen zulassen",e.Enabled,on=>draftDevice=draftDevice with{Enabled=on},"Nur an 127.0.0.1. Diese Freigabe gehört zum Gerät und folgt keinem Spielstand.");
-        string[] names=["qwen4-35b-a3b","gemma-4-12b-it"];
-        Choice("model.profile",158,381,534,["Qwen4-35B-A3B","Gemma 4 12B IT","Anderes lokales Modell"],e.Name==names[0]?0:e.Name==names[1]?1:2,
-            i=>draftDevice=draftDevice with{Name=i==2?"":names[i]},"Serverkennung übernehmen oder eigenen Namen eingeben.");
+        // The names the start script gives its three profiles. Any other name is a model of the player's own.
+        string[] names=["qwen4-35b-a3b","gemma-4-12b-it","gemma-4-e2b-it"];
+        int known=Array.IndexOf(names,e.Name);
+        Choice("model.profile",158,381,534,["Qwen4-35B-A3B","Gemma 4 12B IT","Gemma 4 E2B IT","Anderes lokales Modell"],known<0?names.Length:known,
+            i=>draftDevice=draftDevice with{Name=i<names.Length?names[i]:""},"Serverkennung übernehmen oder eigenen Namen eingeben.");
         SearchField("model.name",158,440,534,e.Name,s=>draftDevice=draftDevice with{Name=s},"Modellname des lokalen Servers");
         RangeField("model.port","Port",158,503,534,e.Port,1024,65535,n=>draftDevice=draftDevice with{Port=n});
         Choice("model.hardware",158,563,534,["CPU","Hybrid","GPU"],(int)e.Profile,i=>draftDevice=draftDevice with{Profile=(InferenceProfile)i},"Passend zum Start des Modelldienstes einstellen. Hier wird nur die Lastgrenze angewendet.");

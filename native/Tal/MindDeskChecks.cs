@@ -164,9 +164,11 @@ public partial class Main
         Must(V.F.Money==cash&&V.Stock==stock,"Vergleich bucht nichts");
         Hit("Tour starten");yield return 0;
         Must(V.Busy&&V.Brain.Trail[^1] is {Action:DispatchPlanner.Key,Source:ReplyKind.Local,Changed:false} line&&line.Choice==wish,"Tour unterwegs, Protokoll nennt das Modell");
+        var trail=V.Brain.Trail.ToArray();
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();
         Must(V.F.Money==cash+quoted&&V.Stock<stock,"Erlös wie zugesagt nach dem Laden");
-        Must(V.Habit(DispatchPlanner.Key) is {Followed:1}&&V.Neighbours.Count==3&&V.S.Intelligence!.Demand is {Final:true},"Gedächtnis und Tagesentscheide im Spielstand");
+        Must(V.Habit(DispatchPlanner.Key) is {Followed:1}&&V.Neighbours.Count==3&&V.S.Intelligence!.Demand is {Final:true}&&V.Brain.Trail.SequenceEqual(trail),
+            "Gedächtnis, Tagesentscheide und Protokoll im Spielstand");
         for(int i=0;i<30;i++)yield return 0;
         Must(mind.Calls==3,"Nach dem Laden keine zweite Rückfrage");
 
@@ -198,6 +200,6 @@ public partial class Main
         Must(V.Habit(PlantTriage.Key)==null&&V.Habits.Count==3&&!Ui.HasAction("Gewohnheiten blättern")&&
             Ui.HasAction("Gewohnheit vergessen "+DispatchPlanner.Key),"Eine Gewohnheit vergessen");
         Hit("Zum Spielmenü");yield return 0;Open("");Ui.EndProbe();
-        GD.Print($"OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Lastprüfung im Gerätefenster mit Sperrgrund, Kernentscheid am Morgen, {mind.Calls} Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour {Euro.Show(quoted)} nach Laden, Hofrat, Aussprache vertagt, Gewohnheit vergessen");
+        GD.Print($"OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Lastprüfung im Gerätefenster mit Sperrgrund, Kernentscheid am Morgen, {mind.Calls} Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour {Euro.Show(quoted)} nach Laden, Protokoll nach dem Laden erhalten, Hofrat, Aussprache vertagt, Gewohnheit vergessen");
     }
 }

@@ -206,7 +206,10 @@ internal static class RealModelTests
         Require(small<=640&&all.Max(o=>o.Bytes)<=1024&&tape.Peak==1,"Kontextgrenzen und ein Aufruf zur selben Zeit");
         string passes=brief?"einmal":"je zweimal",budget=brief?"":$" · {stable} von {compared} bei kleinstem Budget gleich",least=brief?"":$", im kleinsten Budget {small} Byte";
         int changed=local.Count(o=>o.Choice!=o.Native);
-        Console.WriteLine($"OK ECHTMODELL MATRIX · {device.Name} · {Scenes.Length} Szenarien {passes} · {local.Length} von {all.Length} Antworten gültig, {all.Length-local.Length} Zeitlimit · "+
+        // Each further line of an answer costs generated tokens, the instruction asks for a single line.
+        var raw=tape.Calls.Where(c=>c.Raw!="").ToArray();
+        string lines=$"{raw.Count(c=>!c.Raw.Contains('\n'))} von {raw.Length} einzeilig, höchstens {(raw.Length==0?0:raw.Max(c=>c.Raw.Length))} Zeichen";
+        Console.WriteLine($"OK ECHTMODELL MATRIX · {device.Name} · {Scenes.Length} Szenarien {passes} · {local.Length} von {all.Length} Antworten gültig, {all.Length-local.Length} Zeitlimit, {lines} · "+
             $"{changed} weichen von der Kernregel ab · {judged.Count(o=>o.Fits==true)} von {judged.Length} bewerteten plausibel, {judged.Count(o=>o.Fits==false)} fragwürdig{budget} · "+
             $"Median {Median(local.Select(o=>o.Seconds)):0.0} s, Maximum {local.Max(o=>o.Seconds):0.0} s · Kontext höchstens {all.Max(o=>o.Bytes)} Byte{least} · jede Wahl geprüft, gebucht und geladen");
     }
