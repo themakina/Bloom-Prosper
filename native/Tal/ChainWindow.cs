@@ -226,7 +226,7 @@ public partial class Hud
         T("DRAINAGE PRÜFEN",1062,250,353,14,Mint);
         T($"{(order.Beds==1?"1 Beet":$"{order.Beds} Beete")}   ·   {Euro.Show(order.Cost)}",1062,284,353,24,Milk,false,true);
         var rows=order.Sites.Select(id=>F.Find(id)).Where(t=>t!=null)
-            .Select(t=>(Name:(t!.Crop==""?"Leeres Beet":Valley.Content.Goods[t.Crop].Name)+" auf "+V.BedSoil(t),Now:V.DrainageOf(t)))
+            .Select(t=>(Name:(t!.Crop==""?"Leeres Beet":Valley.Content.Goods[t.Crop].Name)+" auf "+V.BedSoil(t)+(V.Sunken(t)?" in einer Senke":""),Now:V.DrainageOf(t)))
             .GroupBy(r=>r).Select(g=>(g.Key.Name,g.Key.Now,Count:g.Count())).ToList();
         float y=334;
         foreach(var row in rows.Take(4)){

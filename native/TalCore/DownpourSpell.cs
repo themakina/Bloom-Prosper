@@ -59,9 +59,9 @@ public sealed partial class Valley
         var h=S.Heat!;
         var d=S.Downpour??=new();
         d.Days=Math.Min(DryLedger.Counter,d.Days+1);d.Last=F.Day;d.Run=h.Days;d.Heat=h.Warmest;
-        int logged=F.Tiles.Count(t=>Waterlogged(t));
+        int logged=F.Tiles.Count(t=>Waterlogged(t)),sunk=F.Tiles.Count(t=>Waterlogged(t)&&Sunken(t));
         F.Log.Events.Add($"Gewitterguss · Nach {HotDays(h.Days)} bis {h.Warmest} °C "+
-            (logged>0?$"{(logged==1?"steht 1 Beet":$"stehen {logged} Beete")} im Wasser.":"ist jedes Freilandbeet gesättigt."));
+            (logged>0?$"{(logged==1?"steht 1 Beet":$"stehen {logged} Beete")} im Wasser"+(sunk>0?$", {sunk} davon in einer Senke.":"."):"ist jedes Freilandbeet gesättigt."));
         if(!HailToday)return;
         int struck=Math.Min(WetLedger.Beds,F.Tiles.Count(t=>t.Crop!=""&&Outdoors(t)&&History(t)?.Last!=F.Day));
         int sheltered=F.Tiles.Count(t=>t.Crop!=""&&!Outdoors(t));
@@ -87,7 +87,7 @@ public sealed partial class Valley
         var beds=open.Where(t=>t.Crop!="").ToList();
         int full=beds.Count(t=>Game.Moisture(t)>=WetLedger.Soggy),logged=beds.Count(t=>Waterlogged(t));
         int drained=open.Count(t=>Drained(t.Id)),exposed=open.Count(t=>!Drained(t.Id)&&DrainageOf(t)<2);
-        int rotten=beds.Count(t=>History(t)?.Rot>0);
+        int rotten=beds.Count(t=>History(t)?.Rot>0),sunk=beds.Count(t=>Sunken(t)&&!Drained(t.Id));
         int exposedBeds=beds.Count,glassBeds=F.Tiles.Count(t=>t.Crop!=""&&!Outdoors(t));
         int bruised=beds.Count(t=>History(t)?.Hail>0),hailLost=beds.Sum(HailLoss);
         string off="Regel „Dauerregen“ ist aus. Wasser in den Beeten hat dann keine Folgen.";
@@ -123,8 +123,10 @@ public sealed partial class Valley
             new("flood","Wasser in den Beeten",
                 beds.Count==0?"Keine Kultur im Freiland":$"{logged} von {beds.Count} Beeten stehen jetzt im Wasser",
                 !on||logged==0?0:Share(logged,beds.Count),
-                on?"Wo das Wasser stehen bleibt, entscheidet der Boden des Beets: Ton staut es schon an nassen Tagen, Lehm und Humus bei Dauerregen, Sand erst, wenn das Land unter Wasser steht. Verdichteter Boden und verderbliche Kulturen vertragen eine Stufe weniger.":off,
-                logged>0?"Ernte reife Beete noch heute. Jede Nacht im Wasser zählt als Fäulnisnacht.":"Zurzeit steht kein Beet im Wasser.",
+                on?"Wo das Wasser stehen bleibt, entscheidet der Boden des Beets: Ton staut es schon an nassen Tagen, Lehm und Humus bei Dauerregen, Sand erst, wenn das Land unter Wasser steht. In eine Senke läuft das Wasser der Umgebung. Dort, auf verdichtetem Boden und bei verderblichen Kulturen staut es sich je eine Stufe früher.":off,
+                logged>0?"Ernte reife Beete noch heute. Jede Nacht im Wasser zählt als Fäulnisnacht."+(on&&sunk>0?" Für Beete in einer Senke hilft eine Drainage.":""):
+                    on&&sunk>0?$"{(sunk==1?"1 Beet liegt":$"{sunk} Beete liegen")} ohne Drainage in einer Senke und {(sunk==1?"staut":"stauen")} Wasser eine Stufe früher.":
+                    "Zurzeit steht kein Beet im Wasser.",
                 "soggy",logged==1?"1 Beet":$"{logged} Beete"),
             new("drain","Drainage als Schutz",
                 (open.Count==0?"Kein Freilandbeet":$"{drained} von {open.Count} Beeten mit Drainage")+$" · {Euro.Show(WetLedger.Fee)} je Beet",
