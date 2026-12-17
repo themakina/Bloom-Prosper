@@ -405,6 +405,8 @@ personalmira31|TalCore/Workforce.cs|TalTests/WorkforceTests.cs|Personalkern|OK P
 personalmiraspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL MIRA ·|StaffChecks
 personalvertretung31|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Vertretung ·|StandIn
 personalvertretungspiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL VERTRETUNG ·|StaffChecks
+arbeitsstufe31|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Vorrang ·|Ranks
+arbeitsstufespiel31|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Personalspiel|OK PERSONAL VORRANG ·|StaffChecks
 bankspiel31|Tal/SeedBankWindow.cs|Tal/StartChecks.cs|Verbundspiel|OK SAATGUTBANK 3D ·|StartChecks
 weg31|TalCore/Wegweiser.psv|TalTests/HallTests.cs|Verbundkern|OK WEGWEISER ·|Run
 anleitung31|Tal/DecisionGuide.cs|Tal/GuidanceChecks.cs|Verbundspiel|OK ANLEITUNGEN 3D ·|GuidanceChecks
@@ -470,6 +472,7 @@ werkzeugangaben31|Tal/FarmHud.cs|Tal/FaceChecks.cs|Schalterspiel|OK WERKZEUGANGA
 format31|Tal/Faces.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN FORMAT ·|FaceChecks
 regeln31|Tal/FaceChecks.cs|Tal/FaceChecks.cs|Schalterspiel|OK SCHALTFLÄCHEN REGELN ·|FaceSummary
 menues31|Tal/Windows.cs|Tal/FaceChecks.cs|Schalterspiel|OK RUHIGE MENÜS ·|CalmMenuChecks
+fenster31|Tal/Windows.cs|Tal/FaceChecks.cs|Schalterspiel|OK RUHIGE FENSTER ·|CalmWindowChecks
 logik31|TalTests/LogicAudit.cs|TalTests/LogicAudit.cs|Logikkern|OK LOGIKPRÜFUNG ·|Check
 startprofil|TalTests/Start-Modell.ps1|TalTests/Startprofil-Test.ps1|Startskript|OK STARTPROFIL ·|
 antwortklein31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Antwortkern|OK ECHTMODELL MATRIX · gemma-4-e2b-it ·|Matrix

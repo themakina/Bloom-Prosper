@@ -339,6 +339,7 @@ public partial class Main
         // das Spiel an ihrem Ort anbietet. Das Hofbuch führt über eine Seitenleiste ohne Platten, das
         // Hinweisband unter einem Fenster ist ein flacher Streifen und Fensterköpfe tragen Verweise.
         foreach(int frame in CalmMenuChecks())yield return frame;
+        foreach(int frame in CalmWindowChecks())yield return frame;
 
         // 5 · Formate und Skalierung: Leisten, Navigation, Dialoge mit ihren Reitern, Inspektor und Seitenfenster.
         // Ohne Vorgabe laufen kleines Fenster, Full HD und Ultrawide, jeweils normal, groß und klein skaliert.
@@ -611,6 +612,55 @@ public partial class Main
         Must(Ui.RoleOf("Hofkasse")==FaceRole.Navigation,"Zurück im Hofbuch");
         Open("");yield return 0;
         GD.Print($"OK RUHIGE MENÜS · Spielmenü {rows} Zeilen in zwei Gruppen, eine Haupthandlung, zwei Umschalter · Hof durchsuchen, Regenstation und Lichtautomatik nur an ihrem Ort · Hofbuch {pages.Length} Seiten in drei Gruppen ohne Platte · Hinweisband als ein Streifen · Rückweg als Verweis in der Kopfzeile");
+    }
+    // Übrige dichte Fenster: Listen sind Zeilen, Wege in andere Fenster sind Verweise,
+    // Gekauftes und Erledigtes steht als Zeile statt als gesperrte Platte.
+    IEnumerable<int> CalmWindowChecks(){
+        phase="Ruhige Fenster";
+        static bool Plate(FaceInfo f)=>f.Hit>=0&&f.Role is FaceRole.Secondary or FaceRole.Primary;
+        static bool Starts(FaceInfo f,string head)=>f.Id.StartsWith(head,StringComparison.Ordinal);
+        Open("shop");yield return 0;yield return 0;
+        var seeds=Ui.Faces.Where(f=>Starts(f,"Einkauf ")).ToList();
+        Must(seeds.Count>=2&&seeds.All(f=>f.Role==FaceRole.Flat),"Saatgut im Handel als Zeilen · "+string.Join(", ",seeds.Where(f=>f.Role!=FaceRole.Flat).Select(f=>f.Id)));
+        Must(Ui.RoleOf("Lieferungen")==FaceRole.Flat,"Lieferungen als Verweis");
+        int plates=Ui.Faces.Count(Plate);
+        bool gift=V.F.DailySeed;int bag=V.F.Up["bag"];
+        V.F.DailySeed=true;V.F.Up["bag"]=1;yield return 0;
+        Must(!Ui.Faces.Any(f=>Starts(f,"+ 2 Radieschensamen")||Starts(f,"Großer Korb")),"Abgeholtes Geschenk und gekaufter Korb ohne Platte");
+        V.F.DailySeed=gift;V.F.Up["bag"]=bag;
+        // Fachmarkt und Hofübersicht: Rückweg und Wege in andere Ansichten ohne Platte.
+        Hit("Fachmarkt");yield return 0;yield return 0;
+        Must(Ui.RoleOf("Handel & Vorräte")==FaceRole.Flat,"Rückweg aus dem Fachmarkt als Verweis");
+        Hit("Handel & Vorräte");yield return 0;
+        Open("farm");yield return 0;yield return 0;
+        Must(new[]{"Bewässerung","Reife anzeigen","Personal öffnen"}.All(id=>Ui.RoleOf(id)==FaceRole.Flat),"Hofübersicht mit Verweisen");
+        // Der Talbote: Neben dem Vorschlag des Hofrats führen nur Verweise in andere Fenster.
+        Open("paper");yield return 0;yield return 0;
+        Must(new[]{"Hofbuch","Dorfhandel","Wirkungskette"}.All(id=>Ui.RoleOf(id)==FaceRole.Flat)&&Ui.Faces.Any(f=>f.Id=="Handel"&&f.Role==FaceRole.Flat),"Talbote mit Verweisen");
+        float column=Ui.Faces.First(f=>f.Id=="Hofbuch").Bounds.Position.X;
+        int paper=Ui.Faces.Count(f=>Plate(f)&&f.Bounds.Position.X>=column-1&&f.Bounds.Position.Y>=200&&f.Bounds.End.Y<=700);
+        Must(paper==1,$"Talbote mit {paper} Platten statt nur dem Vorschlag des Hofrats");
+        // Bild und Leistung: "Standard" nur an Werten, die vom gewählten Profil abweichen.
+        Open("graphics");yield return 0;
+        int resets=0,changed=0;
+        for(int page=0;page*12<VisualSettings.Choices.Length;page++){
+            Hit("Bildseiten "+page);yield return 0;yield return 0;
+            var marks=Ui.Faces.Where(f=>Starts(f,"Standard ")).ToList();
+            int differ=Enumerable.Range(page*12,Math.Min(12,VisualSettings.Choices.Length-page*12)).Count(Graphics.Changed);
+            Must(marks.Count==differ&&marks.All(f=>f.Role==FaceRole.Flat),$"Bildseite {page}: {marks.Count} Rücksetzer bei {differ} geänderten Werten");
+            resets+=marks.Count;changed+=differ;
+        }
+        // Hofatlas und Wirkungskette: Einträge und Glieder sind ruhige Karten ohne Platte.
+        Open("catalog");yield return 0;yield return 0;
+        var entries=Ui.Faces.Where(f=>Starts(f,"Eintrag ")).ToList();
+        Must(entries.Count>=2&&entries.All(f=>f.Role==FaceRole.Flat),"Hofatlas-Einträge als Zeilen");
+        Must(Ui.Faces.Where(f=>Starts(f,"Verweis ")).All(f=>f.Role==FaceRole.Flat),"Querverweise im Hofatlas als Verweise");
+        NoteTime=0;Open("ledger");yield return 0;yield return 0;
+        Hit("Wirkungskette");yield return 0;yield return 0;
+        var links=Ui.Faces.Where(f=>Starts(f,"Glied ")).ToList();
+        Must(links.Count>=2&&links.All(f=>f.Role==FaceRole.Flat),"Glieder der Wirkungskette als Karten");
+        Open("");yield return 0;
+        GD.Print($"OK RUHIGE FENSTER · Handel mit {plates} Platten, {seeds.Count} Saatgutzeilen, Lieferungen als Verweis, Geschenk und Korb nach dem Kauf als Zeile · Rückweg aus dem Fachmarkt und Wege der Hofübersicht als Verweise · Talbote mit dem Vorschlag des Hofrats als einziger Platte und vier Verweisen · Bild und Leistung {resets} Rücksetzer bei {changed} geänderten Werten · Hofatlas {entries.Count} Einträge als Zeilen · Wirkungskette {links.Count} Glieder als Karten");
     }
     // Prüfformat aus --tal-format=BREITExHÖHE, etwa 1280x720.
     static Vector2I? RequestedFormat(){

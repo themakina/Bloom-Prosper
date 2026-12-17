@@ -86,6 +86,8 @@ public sealed class Worker
     public Agent Body=new();
     public List<Cell> Way=[];
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Load;
+    // Own levels of some work areas. They replace the level of the farm for this person.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Ranks;
     [JsonIgnore] public bool OnDuty=>Until>0;
     [JsonIgnore] public string Name=>Body.Name;
     [JsonIgnore] public Applicant Card=>Applicant.Find(Key)!;
@@ -103,6 +105,10 @@ public sealed class StaffBook
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Mira;
     // The last day the standing booking was decided. A morning books at most once, also after loading.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int MiraDay;
+    // Levels of the work areas (missing = Normal), single tasks taken first, minutes that low work has waited.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Ranks;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Pins;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Waits;
 }
 
 public sealed partial class Valley

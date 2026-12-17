@@ -552,12 +552,28 @@
       "supplement": [
         "Kuehlwartung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "4ea5e45f9a810f23862d542e407ebb25f7edeab2a6c0fd38492873537ef98333",
+      "results": "6becdae810a5065217a83552b6ab898b1777563955cb39a61ded0286970f225e",
+      "supplement": [
+        "Regelhandlung-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "839d94acc9d2044ee7a8ab70991561ce4e89f5688f18d562bd907ddd4355e731",
+      "results": "7655c84574281ccdcb5e1693e62112d21e2ceb1402d72334c6ae9a5bec1b77fc",
+      "supplement": [
+        "Fensterordnung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "4ea5e45f9a810f23862d542e407ebb25f7edeab2a6c0fd38492873537ef98333",
-  "results": "6becdae810a5065217a83552b6ab898b1777563955cb39a61ded0286970f225e",
+  "code": "139d64fbffbe2346c954d1aea7450bbe7fbe4d89f69b425fb5191835dd770b8e",
+  "results": "96a8fd0644616bef47a08dfc8cab6d1f561bbaa19d288c71a9309e0d00a75209",
   "supplement": [
-    "Regelhandlung-Linux.txt"
+    "docs/Weitental2/Tests31/Arbeitsvorrang-Linux.txt"
   ]
 }
