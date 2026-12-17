@@ -536,12 +536,20 @@
       "supplement": [
         "Personalordnung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "819279254db46111349554a368964cfc5fc1aff2be69da75103bd381c3d0af9e",
+      "results": "d9b307745fe961f2e1f7ab026cb2d88c6f4d3c73cc4f6a55affa7f95a5d6af8d",
+      "supplement": [
+        "Hagel-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "819279254db46111349554a368964cfc5fc1aff2be69da75103bd381c3d0af9e",
-  "results": "d9b307745fe961f2e1f7ab026cb2d88c6f4d3c73cc4f6a55affa7f95a5d6af8d",
+  "code": "dbfbd9a0e1623e0f9d908b2fe1bbb467a2f6be3d443a3711eb3bec166dbaa8fd",
+  "results": "090ace1cc1b4f889b5f0cdc6c4c57e7f162353114d19d2b717a2e7ee12c751e9",
   "supplement": [
-    "Hagel-Linux.txt"
+    "Kuehlwartung-Linux.txt"
   ]
 }
