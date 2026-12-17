@@ -125,6 +125,7 @@ public sealed class State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WetLedger? Wet;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FrostLedger? Frost;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HeatLedger? Heat;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DownpourLedger? Downpour;
 }
 public sealed partial class Valley
 {

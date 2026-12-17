@@ -5,7 +5,7 @@
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen](#was-tun-bei-starkregen-nach-heißen-tagen) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -317,6 +317,27 @@ So kommst du gut durch die Hitze:
 - **Schatten nutzen.** Hohe Nachbarn und Bäume kühlen ein Beet um bis zu 2 Grad. Kulturen mit kühlem Anspruch wie Kopfsalat und Spinat stehen im Sommer am besten dort.
 - **Feuchte Lagen wählen.** Senken und die Nähe zum Teich trocknen langsamer aus. Mehr dazu unter [Wo trocknet der Boden zuerst?](#wo-trocknet-der-boden-zuerst)
 - **Gewächshaus im Blick behalten.** Unter Glas ist es mehrere Grad wärmer als draußen. Das Feld **Hitzelast der Kulturen** nennt die Beete unter Glas eigens.
+
+## Was tun bei Starkregen nach heißen Tagen?
+
+**In Entwicklung auf main.** Regnet es direkt nach einem heißen Tag ab 27 °C am Hof, entlädt sich die Wärme in einem **Gewitterguss**. Weil die Wettervorhersage für morgen feststeht, kündigt das Spiel den Guss schon am Vortag an: Die Kette zeigt dann **Gewitter angesagt**. Am Tag des Gusses nennt das Tagesbuch die Hitze davor und die Beete, die im Wasser stehen.
+
+Öffne **Hofbuch → Wirkungskette** und wähle oben **Starkregen**. Sechs Felder zeigen, was der Guss bewirkt:
+
+1. **Gewitterguss** · Ob heute ein Guss fällt oder für morgen einer angesagt ist und wie heiß es davor war.
+2. **Gesättigter Boden** · Wie viele Freilandbeete gesättigt sind und was in der Regentonne steht.
+3. **Nässe im Boden** · Der Nässewert der Kette Dauerregen. Ein Guss zählt dort wie jeder Regentag.
+4. **Wasser in den Beeten** · Beete, in denen jetzt das Wasser steht. Das hängt von Boden, Verdichtung, Kultur und Drainage des Beets ab.
+5. **Drainage als Schutz** · Gefährdete Beete ohne Drainage. Unten im Fenster kannst du die Drainage prüfen und legen.
+6. **Fäulnisnächte** · Beete, deren Kultur eine Nacht im Wasser stand.
+
+Die Kette rechnet keinen eigenen Schaden. Nässe, Staunässe und Fäulnis kommen aus der Kette Dauerregen, und ein Guss zählt dort einmal wie jeder Regentag. Nach heißen Tagen ist der Boden meist trocken, dann reicht ein einzelner Guss nicht für Staunässe. Gefährlich wird er, wenn schon nasse Tage herrschen.
+
+So kommst du gut durch den Guss:
+
+- **Am Vortag handeln.** Steht **Gewitter angesagt** in der Kette, gieße nur noch, was bis morgen reichen muss. Steigt die Nässe mit dem Guss auf nasse Tage, ernte reife Freilandbeete vorher.
+- **Drainage für schwere Böden.** Beete auf Ton, verdichtete Beete und verderbliche Kulturen stauen das Wasser zuerst. Mehr dazu unter [Was tun, wenn es tagelang regnet?](#was-tun-wenn-es-tagelang-regnet)
+- **Nasse Beete nicht betreten.** Tritte verdichten den nassen Boden.
 
 ## Obstwiese und Einkochküche
 
