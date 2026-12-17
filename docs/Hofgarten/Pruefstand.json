@@ -664,12 +664,20 @@
       "supplement": [
         "Erntereife-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "de3134d6ea0eaf13bebf3ab4bf6067c86b6db9e17858746f297e97ce953fa581",
+      "results": "79a5382e13e99453778e6a027e625b9f6778c1e7f767fe17fddfe10e1bd904be",
+      "supplement": [
+        "Kuehlstrom-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "de3134d6ea0eaf13bebf3ab4bf6067c86b6db9e17858746f297e97ce953fa581",
-  "results": "79a5382e13e99453778e6a027e625b9f6778c1e7f767fe17fddfe10e1bd904be",
+  "code": "9120b794f2b4bff8bf8d2d5fcc8707b5bdbb2ca48d712249529a38c70812968d",
+  "results": "d39dd2b406b6342996494e456c0348befdbd6aa0002bbc9e97b32e24306166b9",
   "supplement": [
-    "Kuehlstrom-Linux.txt"
+    "Vertragsregel-Linux.txt"
   ]
 }

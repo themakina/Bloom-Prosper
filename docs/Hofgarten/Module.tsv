@@ -509,7 +509,7 @@ native/TalTests/RealModelTests.cs	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	22
 native/TalTests/ReasoningTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	4	–
 native/TalTests/RequestTests.cs	Kerntest	BP-067	9	–
 native/TalTests/RouteTrials.cs	Kerntest	BP-060 BP-061	11	–
-native/TalTests/RuleTests.cs	Kerntest	BP-079	8	–
+native/TalTests/RuleTests.cs	Kerntest	BP-079	11	–
 native/TalTests/SPIELSTART.txt	Paketprüfung	BP-118	0	–
 native/TalTests/SalesPathsTests.cs	Kerntest	BP-065 BP-062	4	–
 native/TalTests/SaveTrial.cs	Kerntest	BP-110	2	–
