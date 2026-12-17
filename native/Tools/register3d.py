@@ -131,11 +131,27 @@ EVIDENCE.update(Markenspiel='Windows-Client mit OpenGL', Verbundkern='Verbund im
 LOG.update(Personalkern='Personal-Linux',Personalspiel='Personal-Linux')
 PROBE_TYPES.update(Personalkern='Kern',Personalspiel='Spiel')
 EVIDENCE.update(Personalkern='Personal im vollständigen Linux-Kernlauf',Personalspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# The model choice of the Windows start script is checked with PowerShell in its own Linux run.
+LOG.update(Startskript='Startskript-Linux')
+PROBE_TYPES.update(Startskript='Paket')
+EVIDENCE.update(Startskript='Startskript mit PowerShell 7 unter Linux')
 # Bloom Intelligence: the complete Linux runs with scripted answers and the runs against real local language models keep separate logs.
 LOG.update(KIkern='KI-Linux', KIspiel='KI-Linux', Modellkern='Sprachmodell-Linux', Modellspiel='Sprachmodell-Linux')
 PROBE_TYPES.update(KIkern='Kern', KIspiel='Spiel', Modellkern='Kern', Modellspiel='Spiel')
 EVIDENCE.update(KIkern='Vollständiger Linux-Kernlauf', KIspiel='Vollständiger Linux-Client ohne Bildausgabe',
                 Modellkern='Echtes Sprachmodell im Linux-Kern', Modellspiel='Linux-Client mit echtem Sprachmodell')
+# The single-line answer is measured again with real models in a log of its own.
+LOG.update(Antwortkern='Modellantwort-Linux')
+PROBE_TYPES.update(Antwortkern='Kern')
+EVIDENCE.update(Antwortkern='Echtes Sprachmodell mit einzeiliger Antwort im Linux-Kern')
+# The decision log kept with the farm is checked in the complete Linux run of the start script.
+LOG.update(Protokollkern='Startskript-Linux', Protokollspiel='Startskript-Linux')
+PROBE_TYPES.update(Protokollkern='Kern', Protokollspiel='Spiel')
+EVIDENCE.update(Protokollkern='Entscheidungsprotokoll im vollständigen Linux-Kernlauf', Protokollspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# The small profile of the start script, chosen in the device window and run against the real model.
+LOG.update(Kleinspiel='Kleinmodell-Linux', Kleinkern='Kleinmodell-Linux')
+PROBE_TYPES.update(Kleinspiel='Spiel', Kleinkern='Kern')
+EVIDENCE.update(Kleinspiel='Linux-Client mit Gemma 4 E2B aus dem Gerätefenster', Kleinkern='Gemma 4 E2B im Linux-Kern, Spielstand jeden Abend geladen')
 
 def proof_map(root, text, strict=False):
     result={}

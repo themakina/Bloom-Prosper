@@ -20,9 +20,25 @@ public sealed class HabitMemory
         Followed>=0&&Changed>=0&&Followed+(long)Changed==Picks.Values.Sum(n=>(long)n)&&Last>=1&&Last<=day;
 }
 
-// One line of the session log. Source names who made the committed proposal, Changed marks
-// an alternative the player picked instead. It is not part of a save.
-public sealed record Decision(int Day,int Minute,string Action,string Native,string Choice,string Label,ReplyKind Source,bool Changed);
+// One line of the decision log. Source names who made the committed proposal, Changed marks
+// an alternative the player picked instead. The latest lines are kept with the farm.
+public sealed record Decision(int Day,int Minute,string Action,string Native,string Choice,string Label,ReplyKind Source,bool Changed)
+{
+    public const int Kept=24,LabelLength=160;
+    // A line names only identifiers and a bounded label, never an amount that loading could apply.
+    internal static bool Valid(List<Decision> log,int day)=>log is {Count:>0 and <=Kept}&&log.All(d=>d!=null&&
+        d.Day>=1&&d.Day<=day&&d.Minute is >=0 and <1440&&BloomDirectory.Key(d.Action)&&BloomDirectory.Key(d.Native)&&
+        BloomDirectory.Key(d.Choice)&&d.Label is {Length:>0 and <=LabelLength}&&!d.Label.Any(char.IsControl)&&Enum.IsDefined(d.Source));
+    // The shown text of an alternative, made fit for the save: one line, never empty, never longer than the limit.
+    internal static string Fit(string label,string id){
+        string text=string.Concat(label.Select(c=>char.IsControl(c)?' ':c)).Trim();
+        if(text=="")return id;
+        if(text.Length<=LabelLength)return text;
+        int cut=LabelLength-1;
+        if(char.IsHighSurrogate(text[cut-1]))cut--;
+        return text[..cut].TrimEnd()+"…";
+    }
+}
 
 // The words a window shows for a decision and for the kinds of its alternatives.
 public static class DecisionNames
@@ -68,13 +84,16 @@ public sealed partial class Valley
 
 public sealed partial class BloomHub
 {
-    readonly List<Decision> trail=[];
+    static readonly IReadOnlyList<Decision> NoTrail=Array.Empty<Decision>();
     readonly HashSet<(int Day,string Action)> consulted=[];
-    public IReadOnlyList<Decision> Trail=>trail.AsReadOnly();
+    // The log belongs to the farm: a loaded farm shows who decided before the save.
+    public IReadOnlyList<Decision> Trail=>world.S.Intelligence?.Trail is {} log?log.AsReadOnly():NoTrail;
     void Record(BloomTicket ticket,OptionNote choice){
         bool changed=choice.Id!=ticket.Proposal;
-        trail.Add(new(world.F.Day,(int)world.F.Minutes,ticket.Spec.Id,ticket.State.Native,choice.Id,choice.Label,ticket.Source,changed));
-        if(trail.Count>48)trail.RemoveAt(0);
+        var log=(world.S.Intelligence??=new()).Trail??=[];
+        log.Add(new(world.F.Day,Math.Clamp((int)world.F.Minutes,0,1439),ticket.Spec.Id,ticket.State.Native,choice.Id,
+            Decision.Fit(choice.Label,choice.Id),ticket.Source,changed));
+        if(log.Count>Decision.Kept)log.RemoveAt(0);
         // An autonomous run is no decision of the player and teaches no habit.
         if(ticket.Spec.Own&&ticket.Ask.Actor==0&&world.Policy(ticket.Spec.Module).Mode!=Assistance.Autonomous)
             world.RememberChoice(ticket.Spec.Id,choice.Kind==""?choice.Id:choice.Kind,!changed);
