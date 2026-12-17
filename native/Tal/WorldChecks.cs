@@ -457,6 +457,19 @@ public partial class Main
         Must(Met==hand.Body&&hand.Body.Jobs.Any(j=>j.Tool=="water"&&j.Id==dry.Site)&&!V.Player.Jobs.Any(j=>j.Id==dry.Site)&&V.Message.Contains("übergeben"),"Auftrag an die Aushilfe übergeben · "+V.Message);
         Must(Ui.HasAction("Person Stopp")&&!Ui.HasAction("Person übergeben"),"Karte zeigt den übernommenen Auftrag");
         Ui.AuditPerson("Aushilfe mit übergebenem Auftrag","Person folgen","Person nah","Person Personal","Person Aufgaben","Person Stopp");
+        // The order waits at its bed on the plate of the employee, and the badge leads to her tasks.
+        Open("");
+        World.Focus(WorldView.Locate(V.By(dry.Site)!),12);World.Camera(V,0,true);yield return 0;yield return 0;
+        string badge="Plan tomke 1";
+        Must(Ui.HasAction(badge)&&Ui.TipFor(badge).StartsWith(hand.Name+"   ·   1. ")&&!Ui.HasAction("Plan 1"),"Marke der Aushilfe am Beet · "+Ui.TipFor(badge));
+        var above=World.Eye.UnprojectPosition(World.OnGround(WorldView.Locate(V.By(dry.Site)!)+Vector3.Up*1.25f));
+        Must(Ui.Spot(badge) is {} mark&&mark.DistanceTo(above)<2,"Marke der Aushilfe über dem Beet");
+        Hit(badge);yield return 0;
+        Must(Panel=="staff"&&Ui.StaffView.Tab==1&&Ui.StaffView.Person=="tomke","Marke öffnet die Aufgaben der Aushilfe");
+        Open("");yield return 0;
+        foreach(var f in Frame())yield return f;
+        Mouse(Torso(figure),MouseButton.Right);yield return 0;
+        Must(Panel=="context"&&Met==hand.Body,"Karte nach der Marke");
         Paused=false;
         Hit("Person folgen");yield return 0;
         Meet(hand.Body,size*.5f);yield return 0;
@@ -466,7 +479,7 @@ public partial class Main
         Must(!hand.OnDuty&&Panel==""&&!World.Follow&&!World.CrewShown("tomke"),"Schichtende schließt die Karte und löst die Kamera");
         Open("");yield return 0;
         GD.Print("OK ANGESTELLTE · Körper der Aushilfe per Rechts- und Linksklick, Füße bleiben Boden · Karte mit Auftrag, Schicht, Motivation und Zufriedenheit · ",
-            $"Folgen, Nahansicht, Personal, Aufgaben und {held} {(held==1?"Auftrag":"Aufträge")} gestoppt · nach dem Laden wieder anklickbar, eigener Gießauftrag aus der Karte übergeben · Schichtende schließt die Karte und löst die Kamera");
+            $"Folgen, Nahansicht, Personal, Aufgaben und {held} {(held==1?"Auftrag":"Aufträge")} gestoppt · nach dem Laden wieder anklickbar, eigener Gießauftrag aus der Karte übergeben und mit ihrer Marke am Beet · Schichtende schließt die Karte und löst die Kamera");
 
         // Planned work at its place: a numbered badge at every object of the own plan, the order at hand first.
         phase="Geplante Arbeiten";

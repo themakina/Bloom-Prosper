@@ -355,43 +355,74 @@ public partial class Hud
     // it is a control only in selection mode, outside the garden centre and without another window,
     // and then it opens the work plan.
     internal const int PlanPlaces=6;
-    // The list follows the queue and is rebuilt only when an order comes, goes or the map changes,
-    // so a long plan costs no garbage per frame.
+    // The list follows the queues and is rebuilt only when an order comes, goes or the map changes,
+    // so a long plan costs no garbage per frame. Each queue ends with a null in the snapshot.
     (Valley? world,int revision) planKey;
-    TaskOrder[] planSeen=[];
-    readonly List<(Vector3 ground,bool now,string id,string text,string tip)> planPlaces=[];
+    readonly List<TaskOrder?> planSeen=[];
+    readonly List<(Vector3 ground,bool now,string id,string text,string tip,Action open,bool own)> planPlaces=[];
     Action? openPlan;
+    // Employees on duty show their orders the same way, on their own plate and with their initial.
+    // Their badge opens their tasks in the staff window.
     void PlanMarks(){
         if(View.InCloseUp||View.Distance>=MapZoom||App.Panel is "retreat" or "morning" or "route")return;
-        var jobs=V.Player.Jobs;
-        if(jobs.Count==0)return;
-        if(!SamePlan(jobs))ListPlan(jobs);
-        foreach(var p in planPlaces)PlanBadge(p.ground,p.now,p.id,p.text,p.tip);
+        if(V.Player.Jobs.Count==0&&!CrewPlans())return;
+        if(!SamePlan())ListPlan();
+        foreach(var p in planPlaces)PlanBadge(p.ground,p.now,p.id,p.text,p.tip,p.open,p.own);
     }
-    bool SamePlan(List<TaskOrder> jobs){
-        if(planKey!=(V,V.Revision)||planSeen.Length!=jobs.Count)return false;
-        for(int i=0;i<jobs.Count;i++)if(!ReferenceEquals(planSeen[i],jobs[i]))return false;
-        return true;
+    bool CrewPlans(){
+        if(S.Staff is not {} book)return false;
+        foreach(var w in book.Crew)if(!w.Left&&w.OnDuty&&w.Body.Jobs.Count>0)return true;
+        return false;
     }
-    void ListPlan(List<TaskOrder> jobs){
+    bool SamePlan(){
+        if(planKey!=(V,V.Revision))return false;
+        int k=0;
+        if(!Unchanged(V.Player.Jobs,ref k))return false;
+        if(S.Staff is {} book)
+            foreach(var w in book.Crew)if(!w.Left&&w.OnDuty&&!Unchanged(w.Body.Jobs,ref k))return false;
+        return k==planSeen.Count;
+    }
+    bool Unchanged(List<TaskOrder> jobs,ref int k){
+        if(k+jobs.Count>=planSeen.Count)return false;
+        for(int i=0;i<jobs.Count;i++)if(!ReferenceEquals(planSeen[k+i],jobs[i]))return false;
+        k+=jobs.Count;
+        return planSeen[k++]==null;
+    }
+    void ListPlan(){
         planKey=(V,V.Revision);
-        planSeen=[..jobs];
-        planPlaces.Clear();
+        planSeen.Clear();planPlaces.Clear();
         var keys=new List<string>();
-        for(int i=0;i<jobs.Count;i++){
-            var j=jobs[i];
-            Vector3 ground;string key;
-            if(j.Id!=0&&V.By(j.Id) is {} site){ground=WorldView.Locate(site);key="site "+site.Id;}
-            else if(j.Tool=="hoe"){ground=new(j.Goal.X+1,0,j.Goal.Z+1);key=$"bed {j.Goal.X} {j.Goal.Z}";}
-            else continue;
-            string step=$"{i+1}. {Valley.Label(j.Tool)}";
-            int known=keys.IndexOf(key);
-            if(known>=0){var p=planPlaces[known];planPlaces[known]=p with{text=p.text+"·"+(i+1),tip=p.tip+"   ·   "+step};}
-            else if(planPlaces.Count<PlanPlaces){keys.Add(key);planPlaces.Add((ground,i==0,"Plan "+(i+1),(i+1).ToString(),step));}
+        openPlan??=()=>App.Open("jobs");
+        Place(V.Player.Jobs,"","",openPlan,"Öffnet den Arbeitsplan.");
+        if(S.Staff is {} book)
+            foreach(var w in book.Crew){
+                if(w.Left||!w.OnDuty)continue;
+                string key=w.Key,first=FirstName(w);
+                Place(w.Body.Jobs,first[..1],key+" ",()=>OpenStaff(1,key),$"Öffnet die Aufgaben von {first}.",w.Name);
+            }
+        void Place(List<TaskOrder> jobs,string initial,string prefix,Action open,string click,string? who=null){
+            planSeen.AddRange(jobs);planSeen.Add(null);
+            int from=planPlaces.Count;
+            bool own=who==null;
+            for(int i=0;i<jobs.Count;i++){
+                var j=jobs[i];
+                if(!own&&!Valley.StaffTools.Contains(j.Tool))continue;
+                Vector3 ground;string key;
+                if(j.Id!=0&&V.By(j.Id) is {} site){ground=WorldView.Locate(site);key="site "+site.Id;}
+                else if(own&&j.Tool=="hoe"){ground=new(j.Goal.X+1,0,j.Goal.Z+1);key=$"bed {j.Goal.X} {j.Goal.Z}";}
+                else continue;
+                string step=$"{i+1}. "+(own?Valley.Label(j.Tool):V.StaffJobTitle(j));
+                int known=keys.IndexOf(prefix+key);
+                if(known>=0){var p=planPlaces[known];planPlaces[known]=p with{text=p.text+"·"+(i+1),tip=p.tip+"   ·   "+step};}
+                else if(planPlaces.Count-from<PlanPlaces){
+                    keys.Add(prefix+key);
+                    planPlaces.Add((ground,i==0,"Plan "+prefix+(i+1),initial+(i+1),(who==null?"":who+"   ·   ")+step,open,own));
+                }
+            }
+            for(int k=from;k<planPlaces.Count;k++)planPlaces[k]=planPlaces[k] with{tip=planPlaces[k].tip+"   ·   "+click};
         }
-        for(int k=0;k<planPlaces.Count;k++)planPlaces[k]=planPlaces[k] with{tip=planPlaces[k].tip+"   ·   Öffnet den Arbeitsplan."};
     }
-    void PlanBadge(Vector3 ground,bool now,string id,string text,string tip){
+    void PlanBadge(Vector3 ground,bool now,string id,string text,string tip,Action open,bool own){
         var point=View.OnGround(ground+Vector3.Up*1.25f);
         if(View.Eye.IsPositionBehind(point))return;
         var p=View.Eye.UnprojectPosition(point);
@@ -399,10 +430,9 @@ public partial class Hud
         if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;
         var r=new Rect2(p.X-width/2,p.Y-15,width,30);
         bool reach=Touch(r);
-        Box(r.Position.X,r.Position.Y,width,30,Pine,15);
+        Box(r.Position.X,r.Position.Y,width,30,own?Pine:Deep,15);
         if(reach){
-            openPlan??=()=>App.Open("jobs");
-            Face(FaceRole.Flat,r,id,openPlan,tip:tip,radius:15);
+            Face(FaceRole.Flat,r,id,open,tip:tip,radius:15);
             Uncover(r);
             if(Hot(r))Frame(r,Edge,15);
         }
