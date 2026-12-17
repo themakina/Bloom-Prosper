@@ -624,12 +624,44 @@
       "supplement": [
         "Regelvertretung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "b44379850338bcdaca4552f636fb5c535fb2fe21181afe880d8321bc9ffb1549",
+      "results": "66d9ff350cdf5b24a06ee1a9967dd0193a1f42d3e305018a956c9b9fd225e98d",
+      "supplement": [
+        "Kulturvielfalt-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "1f62cc23093192bf72d9fcc7e0f316b6c24ac6cc4a65366ae496c294de18d38b",
+      "results": "8c80539bca915f26c0b36c434813b2e49e3aa1a7075e49d0a1ed82bdd2c0defb",
+      "supplement": [
+        "Auftragslage-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "d083ec4864da7e515c6592fc3dcdc04a722eeef626871f755e27ef3099d30421",
+      "results": "464bbbb04c47bd3a0767f7d9ddca858b07ffd028637f3e336271d2f8e1b0d1d3",
+      "supplement": [
+        "Hagelnetz-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "ede8d8ac8fb554dde1a481f8233fb26dc2b3cf3bb11a3287705b10c630c67cf2",
+      "results": "4df1ca6e7abbe857080b14ef11ac038c40997066c346f4bcd1898cd63d9179c8",
+      "supplement": [
+        "Hitzewelle-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "b44379850338bcdaca4552f636fb5c535fb2fe21181afe880d8321bc9ffb1549",
-  "results": "66d9ff350cdf5b24a06ee1a9967dd0193a1f42d3e305018a956c9b9fd225e98d",
+  "code": "51ed6cafab56312557df275b53714fb6c88a49416ff505f56c3e21ac9a5d2ccc",
+  "results": "291c1e25c7e89459f0afb5bb51b6c9c2f3605039921f95b765674130a9a2ab29",
   "supplement": [
-    "Kulturvielfalt-Linux.txt"
+    "Erntereife-Linux.txt"
   ]
 }

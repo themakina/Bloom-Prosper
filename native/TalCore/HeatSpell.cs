@@ -49,6 +49,24 @@ public sealed partial class Valley
             F.Log.Events.Add($"{HeatStageName(HeatStageOf(run,warmest))} · {run} heiße Tage in Folge, heute {HeatToday} °C am Hof.");
     }
 
+    // Hofpost am Morgen, an dem eine Hitzewelle beginnt oder stark wird. Sie nennt die Folge heißer Tage und die
+    // Freilandbeete, die heute unter ihrem Wasserbedarf liegen. Der heutige Tag zählt mit, wie in HeatRun.
+    internal string? HeatNotice()
+    {
+        int stage=HeatStage;
+        if(stage<2)return null;
+        int before=S.Heat is {Days:>0} h&&h.Last==F.Day-1?HeatStageOf(h.Days,h.Warmest):0;
+        if(stage<=before)return null;
+        int dry=F.Tiles.Count(t=>Outdoors(t)&&t.Crop!=""&&!t.Ready&&Game.Moisture(t)<Planting.For(t).Water);
+        return $"{HeatStageName(stage)} · Heute {HeatToday} °C am Hof, {HeatRun} heiße Tage in Folge. "+
+            (dry>0?$"{(dry==1?"1 Freilandbeet liegt":$"{dry} Freilandbeete liegen")} unter dem Wasserbedarf. Gieße vor Mitternacht.":
+                "Gieße am Abend nach, was die Nacht verdunstet.");
+    }
+
+    // Schlagzeile für Talbote und Einstieg: eine Hitzewelle, wenn weder Trockenheit, Dauerregen und Spätfrost noch ein
+    // Gewitterguss eine Schlagzeile haben. Leer an Tagen ohne Hitzewelle.
+    public string HeatWaveHeadline()=>HeatStage>=2&&ChainHeadline()==""&&StormHeadline()==""?HeatHeadline():"";
+
     // Kurzfassung für das Kettenfenster. Leer an Tagen ohne Hitze.
     public string HeatHeadline()
     {
