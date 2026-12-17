@@ -88,6 +88,8 @@ public sealed class Worker
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Load;
     // Own levels of some work areas. They replace the level of the farm for this person.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Ranks;
+    // The day the farm post last proposed an hour more for urgent work. One proposal a day.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Urged;
     [JsonIgnore] public bool OnDuty=>Until>0;
     [JsonIgnore] public string Name=>Body.Name;
     [JsonIgnore] public Applicant Card=>Applicant.Find(Key)!;

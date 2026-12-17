@@ -543,6 +543,7 @@ public sealed partial class Valley
             if(closing)CloseShift(w);
             if(!w.OnDuty)continue;
             if(!closing&&look&&w.Body.Jobs.Count==0&&w.Body.Next==null)Dispatch(w);
+            if(!closing&&look)UrgeOvertime(w);
             StepWorker(w,dt);
             Settle(w);
         }
@@ -709,6 +710,7 @@ public sealed partial class Valley
         if(book.Crew.Count(w=>w?.Lead==true)>1)return false;
         if(book.Ranks is {} ranks&&ranks.Any(r=>!WorkAreas.Contains(r.Key)||r.Value is <1 or >6))return false;
         if(book.Crew.Any(w=>w?.Ranks is {} own&&own.Any(r=>!WorkAreas.Contains(r.Key)||r.Value is <1 or >6)))return false;
+        if(book.Crew.Any(w=>w!=null&&(w.Urged<0||w.Urged>F.Day)))return false;
         if(book.Pins is {} pinned&&(pinned.Count>PinLimit||pinned.Any(p=>!ValidTaskKey(p.Key)||p.Value is <1 or >6)))return false;
         if(book.Waits is {} waiting&&(waiting.Count>512||waiting.Any(p=>!ValidTaskKey(p.Key)||p.Value is <=0 or >100000)))return false;
         HashSet<string> keys=[];HashSet<int> sites=[],carried=[];HashSet<(int,string)> stalls=[];

@@ -150,6 +150,20 @@ public sealed partial class Valley
         return Yes($"{w.Name} bleibt eine Stunde länger bis {Clock(w.Until)} Uhr   ·   Überstunde mit Zuschlag {Euro.Show(cost)} gebucht");
     }
 
+    // Urgent work left at the end of a shift: urgent means level Hoch or above for this person, pinned work included.
+    // Half an hour before the end the farm post proposes one hour more, once a day, if the hour is allowed and paid.
+    public const int UrgeBefore=30;
+    public int UrgentFor(Worker w)=>OpenStaffTasks().Count(t=>t.Holder==""&&t.Wanted&&Array.IndexOf(StaffOrder,t.Tool)>=0&&
+        Duty(w,t.Tool)&&RankFor(w,t)<=3);
+    void UrgeOvertime(Worker w){
+        if(w.Urged==F.Day||!w.OnDuty||F.Minutes>=w.Until||w.Until-F.Minutes>UrgeBefore||OvertimeBlock(w)!="")return;
+        int urgent=UrgentFor(w);
+        if(urgent==0)return;
+        w.Urged=F.Day;
+        AddNotice($"{w.Name} hat noch bis {Clock(w.Until)} Uhr Dienst, {(urgent==1?"eine dringende Aufgabe ist":$"{urgent} dringende Aufgaben sind")} offen. "+
+            $"Eine Überstunde bis {Clock(w.Until+OvertimeStep)} Uhr kostet {Euro.Show(OvertimeCost(w))}. Buche sie im Fenster Personal unter Team.",BulletinKind.Farm,0,"crew");
+    }
+
     static double StaffRoll(uint seed,int who,int day,int salt){
         uint h=seed^0x9E3779B9u;
         foreach(uint x in (ReadOnlySpan<uint>)[(uint)who,(uint)day,(uint)salt]){

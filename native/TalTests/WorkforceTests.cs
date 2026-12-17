@@ -1086,6 +1086,41 @@ static class WorkforceTests
 
     // Six levels: a work area set higher goes first, a single task pinned Sofort before it, begun work runs to its end,
     // low work rises while it waits, everything survives a reload, damaged levels are refused.
+    // Urgent work left at the end of a shift: the farm post proposes one paid hour more, once a day and only for urgent work.
+    static void Urge(){
+        var v=Farm();v.F.Money=200;
+        foreach(var t in v.F.Tiles)t.Weed=true;
+        Accept(v.Engage("tomke",Contract.Aushilfe));
+        Accept(v.BookShift("tomke",v.F.Day,480,120));
+        var w=v.Employee("tomke")!;
+        int Urged(Valley x)=>x.Notices.Count(n=>n.Text.StartsWith("Tomke Harms hat noch bis",StringComparison.Ordinal));
+        Clock(v,575);
+        Check(w.OnDuty&&v.UrgentFor(w)==0&&Urged(v)==0,"Ohne dringende Arbeit kein Vorschlag");
+        // The same day with weeding on Sehr hoch: half an hour before the end the post proposes the hour once.
+        var u=Farm(12);u.F.Money=200;
+        foreach(var t in u.F.Tiles)t.Weed=true;
+        Accept(u.Engage("tomke",Contract.Aushilfe));
+        Accept(u.SetAreaRank("care",2));
+        Accept(u.SetAreaRank("water",2));
+        // Twelve beds take the owner past eight o'clock: the shift begins at the next half hour.
+        int start=((int)u.F.Minutes/30+1)*30;
+        Accept(u.BookShift("tomke",u.F.Day,start,120));
+        var tomke=u.Employee("tomke")!;
+        Clock(u,start+85);
+        Check(tomke.OnDuty&&Urged(u)==0,"Vor der letzten halben Stunde still");
+        Clock(u,start+95);
+        int urgent=u.UrgentFor(tomke);
+        Check(urgent>0&&Urged(u)==1&&u.Notices.Single(n=>n.Text.StartsWith("Tomke Harms hat noch bis",StringComparison.Ordinal)) is {Path:"crew"} told&&
+            told.Text.Contains($"Überstunde bis {Valley.Clock(start+180)} Uhr")&&tomke.Urged==u.F.Day,"Vorschlag einmal · "+urgent+" · "+u.OvertimeBlock(tomke));
+        var back=Reload(u);
+        Clock(back,start+115);
+        Check(Urged(back)==1&&back.Employee("tomke")!.Urged==back.F.Day,"Nach dem Laden kein zweiter Vorschlag");
+        var spoiled=Reload(u);spoiled.Employee("tomke")!.Urged=spoiled.F.Day+1;
+        try{ValleyStore.Encode(spoiled);Check(false,"Vorschlag in der Zukunft angenommen");}catch(InvalidDataException){}
+        Console.WriteLine($"OK PERSONAL Überstunde vorgeschlagen · Jäten und Gießen auf Sehr hoch, eine halbe Stunde vor Schichtende {urgent} dringende Aufgaben offen, "+
+            $"die Hofpost schlägt eine Überstunde bis {Valley.Clock(start+180)} Uhr einmal vor, nach dem Laden nicht noch einmal · ohne dringende Arbeit kein Vorschlag");
+    }
+
     static void Ranks(){
         var v=Farm();v.F.Money=200;
         foreach(int i in (int[])[0,2,4])v.F.Tiles[i].Weed=true;
@@ -1185,5 +1220,6 @@ static class WorkforceTests
         MiraDays();
         StandIn();
         Ranks();
+        Urge();
     }
 }

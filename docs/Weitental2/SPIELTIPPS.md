@@ -536,7 +536,7 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 - **Am selben Tag** · Läuft die Schicht schon, gilt der Vorschlag für den Rest ab jetzt, wenn noch mindestens zwei Stunden bleiben.
 - **Schon besetzt** · Ist für diese Zeit schon eine Aushilfe gebucht, zeigt das Fenster, wer vertritt, und schlägt niemanden zusätzlich vor.
 - **Niemand frei** · Ohne Aushilfe auf Abruf oder wenn alle schon gebucht sind, nennt das Fenster den Grund. Dann übergibst du Aufträge an das übrige Personal oder stellst eine Aushilfe ein.
-- **Überstunden** · Wer im Dienst ist, bleibt mit **Überstunde** eine Stunde länger, höchstens zwei Stunden am Tag und bis 22 Uhr. Der Lohn mit 25 % Zuschlag wird sofort gebucht. Lange Tage senken die Zufriedenheit.
+- **Überstunden** · Wer im Dienst ist, bleibt mit **Überstunde** eine Stunde länger, höchstens zwei Stunden am Tag und bis 22 Uhr. Der Lohn mit 25 % Zuschlag wird sofort gebucht. Lange Tage senken die Zufriedenheit. Bleibt eine halbe Stunde vor Schichtende dringende Arbeit liegen, also Arbeit mit Stufe **Hoch** oder höher unter [Vorrang](#vorrang-der-arbeit), schlägt dir die Hofpost einmal am Tag eine Überstunde mit Preis vor.
 
 ### Vorrang der Arbeit
 
