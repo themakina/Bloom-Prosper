@@ -760,12 +760,20 @@
       "supplement": [
         "Baumobst-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "02750b9830d43ebcb01da6b0510020d7e9cc73951facaee5d7070a28b26e1015",
+      "results": "aa2fbf8411d9184ccd72d4e983c214c3ddb6a16e30c9fc67906501b6eefc6fe3",
+      "supplement": [
+        "Balancevarianten-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "02750b9830d43ebcb01da6b0510020d7e9cc73951facaee5d7070a28b26e1015",
-  "results": "aa2fbf8411d9184ccd72d4e983c214c3ddb6a16e30c9fc67906501b6eefc6fe3",
+  "code": "5a63138cf867b02dfa101560af71cebb0ca2b9ec08b65b41899860467a44e3d5",
+  "results": "3c82a613980befceec68e5a4a49b2decb09cf17b338cb182f1ddd28b8180a86a",
   "supplement": [
-    "Balancevarianten-Linux.txt"
+    "Warenort-Personal-Linux.txt"
   ]
 }
