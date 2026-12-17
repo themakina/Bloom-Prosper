@@ -28,7 +28,7 @@ public partial class Hud
         }
         journeyPage=Math.Max(0,Array.FindIndex(choices,e=>e.Key==journeyKey))/JourneyRows;
     }
-    void OpenNote(Bulletin note){OpenJourney(note.Path);reading=note;}
+    void OpenNote(Bulletin note){OpenJourney(Valley.NoticeChain(note.Path)!=null?"chain":note.Path);reading=note;}
     bool Unread(string key)=>App.News.Any(n=>n.Path==key&&!n.Read&&n.Kind==BulletinKind.Discovery);
     void ReadDiscovery(string key){
         foreach(var n in App.News.Where(n=>n.Path==key&&!n.Read&&n.Kind==BulletinKind.Discovery).ToArray())

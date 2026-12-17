@@ -34,8 +34,8 @@ public static class HeatTests
                 // Die Hofpost meldet am Morgen genau einmal, wenn eine Hitzewelle beginnt oder stark wird. Ohne andere
                 // Lage führt die Hitzewelle, damit die Meldung die Kette Hitze öffnet.
                 int stage=Stage(expected,top),previous=Stage(run,peak);
-                var notes=v.Notices.Where(n=>n.Path=="chain"&&n.Day==v.F.Day&&n.Text.Contains(" heiße Tage in Folge. ",StringComparison.Ordinal)).ToList();
-                Check(day==1||notes.Count==(stage>=2&&stage>previous?1:0)&&notes.All(n=>n.Kind==BulletinKind.Warning&&
+                var notes=v.Notices.Where(n=>n.Path=="chain_heat"&&n.Day==v.F.Day&&n.Text.Contains(" heiße Tage in Folge. ",StringComparison.Ordinal)).ToList();
+                Check(day==1||notes.Count==(stage>=2&&stage>previous?1:0)&&notes.All(n=>n.Kind==BulletinKind.Warning&&Valley.NoticeChain(n.Path)=="heat"&&
                     n.Text.StartsWith($"{Valley.HeatStageName(stage)} · Heute {today} °C am Hof, {expected} heiße Tage in Folge. ",StringComparison.Ordinal)),
                     $"Seed {seed} Tag {day} · Hofpost {string.Join(" / ",notes.Select(n=>n.Text))}");
                 posted+=notes.Count;

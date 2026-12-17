@@ -119,6 +119,16 @@ public partial class Main
         Hit("Spätfrost Mittel");yield return 0;
         Must(V.FrostRule==2&&V.FleecePaid==one.Cost&&V.Fleeced(covered),"Regel zurück auf Mittel");
 
+        // Warnungen vor Hagel und Hitze öffnen über die Karte ihre eigene Kette, auch wenn eine andere Lage vorn steht.
+        foreach(var (path,target,text) in new[]{("chain_downpour","downpour","Hagel angesagt · Probe der Kartenführung."),("chain_heat","heat","Hitzewelle · Probe der Kartenführung.")}){
+            Must(V.AddNotice(text,BulletinKind.Warning,0,path)&&V.LeadingChain!=target,"Warnung "+target+" bei Führung "+V.LeadingChain);
+            Ui.ForgetAnnouncements();Ui.Present(V.Notices.First(n=>n.Path==path&&n.Text==text));
+            Open("");yield return 0;yield return 0;
+            Must(Ui.HasAction("Meldung ansehen"),"Karte zur Warnung "+target);
+            Hit("Meldung ansehen");yield return 0;
+            Must(Panel=="ledger"&&Ui.ChainName==target&&V.Notices.First(n=>n.Path==path&&n.Text==text).Read,"Warnung öffnet die Kette "+target);
+        }
+
         // Hagelnetz: Beim Glied Hagelschlag führt „Prüfen“. Abbrechen bucht nichts, Bestätigen spannt ein Netz über das
         // gefährdetste Freilandbeet. Die Frostbeete stehen im Freiland.
         Ui.OpenChain("hail","downpour");yield return 0;
@@ -192,7 +202,7 @@ public partial class Main
         Open("");yield return 0;
         GD.Print($"OK SPÄTFROST 3D · erster Frühling als Schonzeit · zweiter Frühling mit klarem Himmel, {low} °C am Hof, {Valley.FrostStageName(tonight)} · ",
             $"Hofbuch mit fünf Reitern, Talbote, Hofpost, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · ",
-            $"Vlies auf 1 Beet für {Euro.Show(one.Cost)} mit Prüfschritt, Abbruch und veraltetem Angebot · Hagelnetz auf {netted} Beeten für {Euro.Show(net.Cost)} mit Prüfschritt und Abbruch · Frostnächte am Beet {string.Join("/",frost)} bei Grenzen {string.Join("/",limit)} · ",
+            $"Vlies auf 1 Beet für {Euro.Show(one.Cost)} mit Prüfschritt, Abbruch und veraltetem Angebot · Hagelnetz auf {netted} Beeten für {Euro.Show(net.Cost)} mit Prüfschritt und Abbruch · Warnkarten zu Hagel und Hitze öffnen ihre Kette · Frostnächte am Beet {string.Join("/",frost)} bei Grenzen {string.Join("/",limit)} · ",
             $"Regel Aus, Mittel, Stark und drei Vorgaben für alle Ketten · Laden unverändert · {regions} Bedienfelder ohne Überlagerung");
     }
 }
