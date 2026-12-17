@@ -1,17 +1,17 @@
 # Registerprüfung · 1.1.0.0 · 2026-12-17
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...d27470df6779e8701e4f26bfe83c6557605762433f58b98f203f9bd54d7313ce) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/9694a5fd6ec4136ea21c06904aab00a2899f1e92ae210ed97ee8242d71b5c3a7) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.1.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...d8fe67185d1d610dbf412d59cf1bd221770aff75ef3a97e26c394a9f18441843) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/5cb641c8588d854b85d1f12d552447b76015816ffd5ac3c92e104d34daae135f) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.1.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 453 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.0.0.0 | 1.1.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7273 |
+| Roslyn-Einträge | 4231 | 7274 |
 | Eigene Unterfunktions-IDs | 168 | 314 |
 | Themen mit eigener Untergliederung | 59 | 71 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · Verschiebung 2, geändert 483, neu 3047, nicht zugeordnet 5, verschoben und geändert 11, Überarbeitet 31. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · Verschiebung 2, geändert 484, neu 3048, nicht zugeordnet 5, verschoben und geändert 11, Überarbeitet 31. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 744 | 88 | 123 / 147 | [Tal.Hud.PoultryWindow(Site)](native/Tal/FlockWindow.cs) |
-| Valley | 551 / 1260 | 103 | 95 / 218 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 1261 | 103 | 95 / 218 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 118 | 17 | 45 / 48 | [Tal.Main.HandleKey(InputEventKey)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -68,6 +68,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 - BP-103.13 ist für [Hagelnetz und Hitzewelle in der Hofpost unter Linux](https://github.com/themakina/Bloom-Prosper/blob/52e49e2d7be0ae0309b821c0c31bb2ade143ad53310658c114d14ea452ba2620/docs/Weitental2/Tests31/Hagelnetz-Linux.txt) im Kern mit Netz über einem von zwei Beeten am Hageltag und an jedem Morgen von zwölf Sommern sowie im Client ohne Bildausgabe geprüft. Das Protokoll enthält den vollständigen Kernlauf mit 285 Erfolgsmeldungen, den vollständigen Clientlauf mit 183 und alle 142 Hilfeziele. Windows und die persönliche Probe fehlen.
 - BP-103.13 ist für die [Hitzewelle im Talboten unter Linux](https://github.com/themakina/Bloom-Prosper/blob/71b2716e6c5203ec204402bdff62150130e3db14ebb661e702eb550060a42a99/docs/Weitental2/Tests31/Hitzewelle-Linux.txt) im Kern an jedem Morgen von zwölf Sommern und an einer Kopie ohne Trockenheit, Dauerregen und Spätfrost sowie im Client ohne Bildausgabe geprüft. Das Protokoll enthält den vollständigen Kernlauf mit 285 Erfolgsmeldungen, den vollständigen Clientlauf mit 183 und alle 142 Hilfeziele. Windows und die persönliche Probe fehlen.
 - BP-103.13 und BP-068.01 sind für den [Kühlstrom bei Hitze unter Linux](https://github.com/themakina/Bloom-Prosper/blob/02ebcc6ba4417956ab0c5c8988c671ca612c99644ebf00569f869c3a4176ae7e/docs/Weitental2/Tests31/Kuehlstrom-Linux.txt) im Kern an jedem Tag von zwölf Sommern und an einer Kühlzelle am ersten heißen Tag sowie im Client ohne Bildausgabe geprüft. Das Protokoll enthält den vollständigen Kernlauf mit 285 Erfolgsmeldungen, den vollständigen Clientlauf mit 183 und alle 142 Hilfeziele. Windows und die persönliche Probe fehlen.
+- BP-103.13 ist für die [Warnungen zur passenden Kette unter Linux](https://github.com/themakina/Bloom-Prosper/blob/5cb641c8588d854b85d1f12d552447b76015816ffd5ac3c92e104d34daae135f/docs/Weitental2/Tests31/Warnkette-Linux.txt) im Kern an jedem Morgen von zwölf Sommern und im Client mit den Warnkarten zu Hagel und Hitze bei führendem Spätfrost geprüft. Das Protokoll enthält den vollständigen Kernlauf mit 289 Erfolgsmeldungen, den vollständigen Clientlauf mit 184 und alle 142 Hilfeziele auf dem Spielcode f309f97. Windows und die persönliche Probe fehlen.
 - BP-066.03 ist für den [Aufschlag an der Haustür mit Schausiegel und Schwerpunkt unter Linux](https://github.com/themakina/Bloom-Prosper/blob/94f730377f3ac340c6a495c16848f917332a16d6a617e6b6e602c4e9c38f813d/docs/Weitental2/Tests31/Aufschlag-Linux.txt) geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode 1a435d7. Die Kernprobe prüft einen Haushalt mit Schwerpunkt gegen den gerechneten Aufschlag.
 - BP-066.03 ist nach dem ersten Abgleich mit main für den [Aufschlag an der Haustür mit Schausiegel und Schwerpunkt unter Linux](https://github.com/themakina/Bloom-Prosper/blob/128c48bdc4ec96dc180a4f10c6cb8dac89df7103b12bc12cd3cc8be9abd8370f/docs/Weitental2/Tests31/Haustuerzuschlag-Linux.txt) geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode c4d4474 und steht wie die erste Prüfung des Zweigs als paralleler Beleg im Lauf nach der Zusammenführung.
 - BP-066.03 ist nach der Zusammenführung mit main für den [Aufschlag an der Haustür mit Schausiegel und Schwerpunkt unter Linux](https://github.com/themakina/Bloom-Prosper/blob/1c0f9d77c171f08634671313c995fb4862ce5d18633ef6181fc16349212d16d1/docs/Weitental2/Tests31/Siegelzuschlag-Linux.txt) geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem gemeinsamen Spielcode 8aed514. Die Clientprobe prüft zudem, dass die Erklärung des Aufschlags bei jeder Länge im Fenster bleibt.

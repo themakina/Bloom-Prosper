@@ -10,6 +10,7 @@
 
 - **Ressourcenregister im Hintergrund.** Jede Ressource im Katalog hat einen von acht Zuständen von „Katalogisiert“ bis „Vollständig integriert“. Der Kernlauf zählt die Integrationsquote je Gruppe und hält an, wenn eine Ware des Spiels ohne Karte, ohne Herkunft oder ohne Absatz ist oder ein Name doppelt steht. Am Spiel selbst ändert sich dadurch nichts.
 - Wird der **Saatvorrat** knapp, setzt die Betriebsregel auf Wunsch die Saat der Kultur, die auf den meisten Beeten steht, auf die **Einkaufsliste** im Fachmarkt, so viele Samen, wie bis zur Grenze fehlen. Mit **Vorschlagen** wartet sie unter **Vorschläge**, mit **Selbst** steht sie gleich auf der Liste. Gekauft wird erst an der Kasse im Fachmarkt.
+- **Warnungen führen zur passenden Kette**: Die Hofpost-Meldungen zu Hitzewelle, Gewitterguss und Hagel öffnen ihre eigene Kette, auch wenn eine Trockenperiode, Nässe oder Spätfrost im Talboten vorn steht. Eine Hagelwarnung führt so immer zum Hagelnetz.
 
 ## 1.1.0.0 · Neue Kulturen, Wetterketten und ein Hof, der mitarbeitet
 
