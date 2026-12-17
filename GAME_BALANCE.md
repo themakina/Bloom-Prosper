@@ -16,11 +16,11 @@ Berat hat am 17. Dezember 2026 einen Balance-Durchgang beauftragt: mehr Spaß, d
 | Erster Ausbau (Rucksack, 55 €) bezahlbar | Tag 7 |
 | Tiefster Kassenstand | 7,20 € |
 | Verdorbene Ware, Leerlauf ohne Saat | 0 |
-| Arbeitszeit je Tag mit acht Beeten (ab 7 Uhr) | 327 min |
-| Spätester Feierabend | 18:09 Uhr |
+| Arbeitszeit je Tag mit acht Beeten (ab 7 Uhr) | 163 min (vor den längeren Spieltagen 327 min) |
+| Spätester Feierabend | 12:34 Uhr (vorher 18:09 Uhr) |
 | Ernteverlust durch Trockenheit, Dauerregen und Spätfrost | 0 Stück, höchstens 4 in einer Welt |
 
-Mit 45 € statt 32 € Startgeld liegt der tiefste Stand bei 20,20 €, nach einem Jahr bei 2.621 €. Sechs statt vier Radieschen und zwei Salatsamen ändern fast nichts, weil zu Beginn die Zahl der Beete begrenzt und nicht die Saat. Die Zeit begrenzt den einfachen Hof nicht: Acht Beete brauchen rund ein Drittel des wachen Tags. Läuft die Spieluhr langsamer (Entwurf „Spieltage länger machen“, Uhr 1 statt 2 Spielminuten je Sekunde), halbiert sich dieser Anteil. Kasse und Ernten sollten gleich bleiben, weil Wachstum und Preise je Tag gelten. Nach der Landung nachmessen. Mehr Beete je Tag werden dann noch leichter, der Befund zu den fehlenden Zielen verstärkt sich.
+Mit 45 € statt 32 € Startgeld liegt der tiefste Stand bei 20,20 €, nach einem Jahr bei 2.621 €. Sechs statt vier Radieschen und zwei Salatsamen ändern fast nichts, weil zu Beginn die Zahl der Beete begrenzt und nicht die Saat. Die Zeit begrenzt den einfachen Hof nicht: Seit den längeren Spieltagen (eine Spielminute je Sekunde) brauchen acht Beete 163 von 1.020 wachen Minuten, vorher 327. Kasse, Ernten und Landkauf sind in der Messung vor und nach der Umstellung gleich, weil Wachstum und Preise je Tag gelten. Mehr Beete je Tag werden leichter, der Befund zu den fehlenden Zielen verstärkt sich.
 
 **Vergleich mit anderen Hofsimulationen.** In Stardew Valley beginnt man mit 500 Gold und 15 Pastinakensamen (Saat 20, Verkauf 35, vier Tage). Die erste Ernte kommt an Tag 5, der erste Rucksack kostet 2.000, der zweite 10.000, Haus- und Stallausbauten gehen in die Zehntausende. Die Ziele reichen dadurch über zwei bis drei Spieljahre, und ein Fehlkauf in der ersten Woche kostet nie die ganze Kasse. Farming Simulator setzt auf schwankende Preise mit Erholung, Kredite und laufende Kosten für Maschinen und Felder. Harvest Moon und Story of Seasons setzen auf feste Jahreszeiten, nach denen ein Beet neu bestellt werden muss. Gemeinsam ist allen: ein schneller erster Erfolg, ein Puffer gegen den ersten Fehler, Ausbauziele mit wachsendem Abstand und Risiken, die man kommen sieht und abwenden kann.
 
