@@ -252,7 +252,7 @@ public partial class Hud
     void Profiles(){
         App.Field.Position=CentreOffset+new Vector2(628,350);
         App.Seed.Position=CentreOffset+new Vector2(628,451);
-        Modal(468,122,664,636,"Bloom & Prosper   /   Speicherplätze",App.Field.Visible?(App.Creating?"Neues Spiel":"Figur anpassen"):"Deine Spielstände",!App.MustChoose);
+        Modal(468,122,664,636,"Bloom & Prosper   /   Speicherplätze",App.Field.Visible?(App.Creating?"Neues Spiel":"Figur anpassen"):V.FarmClosed?"Der Hof ist aufgegeben":"Deine Spielstände",!App.MustChoose&&!V.FarmClosed);
         if(App.Field.Visible){
             ChoiceButton(628,257,165,46,"Bäuerin",()=>App.Male=false,!App.Male);
             ChoiceButton(806,257,165,46,"Bauer",()=>App.Male=true,App.Male);

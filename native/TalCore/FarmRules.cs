@@ -10,7 +10,8 @@ public sealed class FarmRule
 {
     public string Id{get;set;}="";
     // dry: Feuchte eines bepflanzten Beets unter der Grenze in Prozent. seeds: Samen im Vorrat unter der Grenze.
-    // ripe: mindestens so viele erntereife Beete.
+    // ripe: mindestens so viele erntereife Beete. well: Liter im Brunnen unter der Grenze. store: Lager ab der
+    // Grenze in Prozent belegt. cash: Kasse unter der Grenze in Euro.
     public string Trigger{get;set;}="";
     public int Limit{get;set;}
     // Höchstens so viele Meldungen dieser Regel an einem Spieltag.
@@ -27,8 +28,9 @@ public sealed class RuleBook
     public List<RuleRun> Log{get;set;}=[];
     public int Next{get;set;}=1;
 
-    public static readonly string[] Triggers=["dry","seeds","ripe"];
-    public static (int Min,int Max) Range(string trigger)=>trigger switch{"dry"=>(5,95),"seeds"=>(1,99),"ripe"=>(1,50),_=>(0,-1)};
+    public static readonly string[] Triggers=["dry","seeds","ripe","well","store","cash"];
+    public static (int Min,int Max) Range(string trigger)=>trigger switch{
+        "dry"=>(5,95),"seeds"=>(1,99),"ripe"=>(1,50),"well"=>(5,70),"store"=>(50,100),"cash"=>(5,1000),_=>(0,-1)};
 
     // Nummer einer Regel aus ihrer Kennung "r<n>", sonst 0.
     public static int Number(string id)=>id.Length>1&&id[0]=='r'&&int.TryParse(id.AsSpan(1),out int n)&&id==$"r{n}"?n:0;
@@ -55,6 +57,9 @@ public sealed partial class Valley
         "dry"=>$"Beet unter {r.Limit} % Feuchte",
         "seeds"=>$"Saatvorrat unter {r.Limit} Samen",
         "ripe"=>r.Limit==1?"Ein Beet erntereif":$"{r.Limit} Beete erntereif",
+        "well"=>$"Brunnen unter {r.Limit} l",
+        "store"=>$"Lager ab {r.Limit} % belegt",
+        "cash"=>$"Kasse unter {r.Limit} €",
         _=>r.Trigger
     };
 
@@ -130,6 +135,20 @@ public sealed partial class Valley
                 if(ready<rule.Limit)return null;
                 var first=F.Tiles.Where(t=>t.Ready).OrderBy(t=>t.Id).First();
                 return ($"Regel: {ready} {(ready==1?"Beet ist":"Beete sind")} erntereif, zuerst Beet {first.Id}.",first.Id,BulletinKind.Harvest);
+            }
+            case "well":{
+                decimal well=S.Water.Well;
+                if(well>=rule.Limit)return null;
+                return ($"Regel: Im Brunnen stehen noch {Measures.Show(well,Unit.Litre)}, unter {rule.Limit} l.",0,BulletinKind.Warning);
+            }
+            case "store":{
+                int room=Capacity,share=room>0?Stock*100/room:100;
+                if(share<rule.Limit)return null;
+                return ($"Regel: Das Lager ist zu {share} % belegt, Grenze {rule.Limit} %.",0,BulletinKind.Supply);
+            }
+            case "cash":{
+                if(F.Money>=rule.Limit)return null;
+                return ($"Regel: In der Kasse liegen {Euro.Show(F.Money)}, unter {rule.Limit} €.",0,BulletinKind.Warning);
             }
             default:return null;
         }

@@ -580,6 +580,8 @@ Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurück
 
 **Einen Kredit prüfen** · Die Kreditfunktion ist anfangs ausgeschaltet. Öffne **J → Hofkasse → Kreditregeln**. Wenn du Kredite aktivierst, vergleiche im **Ratenplan** die Fälligkeiten mit der erwarteten Ernte. **Angebot prüfen** zeigt den Vertrag. Erst **Kredit verbindlich aufnehmen** schließt ihn ab. Die Raten werden automatisch abgebucht.
 
+**Betriebsaufgabe als freiwillige Regel** · In Entwicklung auf main. Unter **J → Hofkasse → Kreditregeln** steht neben **Insolvenz mit Sanierung** der Schalter **Betriebsaufgabe**. Er ist anfangs aus und lässt sich nur zusammen mit der Sanierung wählen. Mit ihm endet ein Hof, der seine Schuld nicht mehr bedienen kann: Frühestens vier Wochen nach Beginn der Sanierung genügt eine ganze Woche ohne Sanierungsrate. Jeder Abend mit mehr als 8,00 € in der Kasse zahlt eine Rate und verschiebt das Ende um eine Woche. Der **Ratenplan** nennt den Abend, an dem der Hof sonst endet. Danach steht die Zeit still, und es bleiben **Laden** oder **Neues Spiel**. Ohne den Schalter bleibt der Hof immer erhalten.
+
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
 ## Was verdient der Hof?
@@ -654,7 +656,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 **Wo hakt es heute?** · Öffne **Hofbuch → Übersicht**. Neun Zeilen zeigen Zahlungsfähigkeit, Wasser, kritische Pflanzen, Personal, offene Aufträge, Lieferungen, Lager, erntereife Beete und das Wetterrisiko. Jede Zeile hat eine Stufe von **ruhig** bis **dringend** und nennt die Ursache in einem Satz. **Zeigen** führt zur Hofkasse, zur Wirkungskette, zum Personal, zu den Lieferungen, zu Handel und Vorräten, zur Ernte oder zum Gießplan. *(In Entwicklung auf main.)*
 
-**Woran soll der Hof dich erinnern?** · Öffne **Hofbuch → Übersicht → Regeln**. Wähle **Feuchte**, **Saatvorrat** oder **Ernte**, stelle die Grenze und die Meldungen am Tag ein und tippe **Regel anlegen**. Zu jeder vollen Stunde prüft der Hof deine Regeln und meldet sich in der Hofpost, zum Beispiel wenn ein Beet unter 35 % Feuchte fällt. **Ruht** schaltet eine Regel ab, **×** entfernt sie. Unter **Verlauf** stehen die letzten Meldungen. Regeln erinnern dich, sie gießen oder kaufen nicht selbst. *(In Entwicklung auf main.)*
+**Woran soll der Hof dich erinnern?** · Öffne **Hofbuch → Übersicht → Regeln**. Wähle **Feuchte**, **Saatvorrat**, **Ernte**, **Brunnen**, **Lager** oder **Kasse**, stelle die Grenze und die Meldungen am Tag ein und tippe **Regel anlegen**. Zu jeder vollen Stunde prüft der Hof deine Regeln und meldet sich in der Hofpost, zum Beispiel wenn ein Beet unter 35 % Feuchte fällt oder weniger als 50 € in der Kasse liegen. **Ruht** schaltet eine Regel ab, **×** entfernt sie. Unter **Verlauf** stehen die letzten Meldungen. Regeln erinnern dich, sie gießen oder kaufen nicht selbst. *(In Entwicklung auf main.)*
 
 **Sechs Entscheidungen für den Tag** · Die Tagesplanung bietet dir **Dorfleben planen**, **Pflegewege vergleichen**, **Verkaufstour planen**, **Beetprognose prüfen**, **Pflanzensprechstunde** und **Hofrat fragen** an. Du siehst jeweils den Vorschlag des Spiels und die Alternativen mit Erlös, Weg und Zeit. Mit **Wählen** nimmst du eine andere Alternative. Gearbeitet wird erst, wenn du bestätigst, zum Beispiel mit **Tour starten** oder **Gießrunde starten**. Steht bei einer Behandlung **derzeit nicht möglich**, nennt die Zeile den Grund. *(Seit 1.0.0.0.)*
 

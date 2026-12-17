@@ -80,7 +80,7 @@ LOG.update(Windkern='Bodenfeuchte-Linux',Windkarte='Bodenfeuchte-Linux')
 LOG.update(Windkern='Wiesenfeuchte-Linux',Windkarte='Wiesenfeuchte-Linux')
 LOG.update(Windkern='Grasfeuchte-Linux',Windkarte='Grasfeuchte-Linux')
 # Cost accounting: the complete core run and the complete client run share their own Linux log.
-LOG.update(Betriebkern='Haustuerpreis-Linux',Betriebspiel='Haustuerpreis-Linux')
+LOG.update(Betriebkern='Betriebsende-Linux',Betriebspiel='Betriebsende-Linux')
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
 EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 # Cross-system logic check: the complete core run with OK LOGIKPRÜFUNG has its own Linux log.
@@ -91,7 +91,7 @@ EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')
 LOG.update(Lagekern='Betriebsuebersicht-Linux',Lagespiel='Betriebsuebersicht-Linux')
 PROBE_TYPES.update(Lagekern='Kern',Lagespiel='Spiel')
 EVIDENCE.update(Lagekern='Betriebsübersicht im Linux-Kern',Lagespiel='Linux-Client ohne Bildausgabe')
-LOG.update(Regelkern='Betriebsregeln-Linux',Regelspiel='Betriebsregeln-Linux')
+LOG.update(Regelkern='Regelausloeser-Linux',Regelspiel='Regelausloeser-Linux')
 PROBE_TYPES.update(Regelkern='Kern',Regelspiel='Spiel')
 EVIDENCE.update(Regelkern='Betriebsregeln im Linux-Kern',Regelspiel='Linux-Client ohne Bildausgabe')
 ROOT = Path(__file__).resolve().parents[2]
