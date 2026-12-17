@@ -13,7 +13,8 @@ public sealed partial class Valley
     public const int StarterBeds=3,StarterSales=4,SeasonedSales=12;
     int SoldUnits=>(int)Math.Min(int.MaxValue,F.Stats.GetValueOrDefault("sold"));
     // Ein Einkauf zählt erst, wenn Ware aus dem Fachmarkt am Hof abgeladen wurde.
-    public bool HasBought=>S.Retail?.Shelves.Values.Any(s=>s.Received>0)==true;
+    // BP-065.23 · A purchase that went back to the store still counts: the farm has bought and collected once.
+    public bool HasBought=>S.Retail is {} shop&&(shop.Shelves.Values.Any(s=>s.Received>0)||shop.LastSlip is {Returned:true});
     public IReadOnlyList<GrowthGoal> GrowthGoals()=>[
         new("beds","Drei Beete bewirtschaften","Beete",Math.Min(F.Tiles.Count,StarterBeds),StarterBeds),
         new("supply","Im Fachmarkt einkaufen und abholen","Einkauf",HasBought?1:0,1),

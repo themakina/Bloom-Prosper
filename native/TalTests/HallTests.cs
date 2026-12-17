@@ -1133,7 +1133,7 @@ static class HallTests
         Accept(v.StartReturn(v.QuoteReturn([new(bulk,1),new("pea",8)])));Drain(v);v=Reload(v);
         EnterpriseTests.Audit(v,paidIn);
         Check(v.PendingPurchase==null&&v.F.Money==money&&v.F.Seeds["pea"]==seeds&&v.F.Seeds[grain]==grains&&v.S.Retail!.Recent==null&&
-              v.S.Retail.Shelves.Values.All(x=>x.Sold==0)&&v.F.Log.Income[Valley.ReturnAccount]==fourteen+bulkPrice&&
+              v.S.Retail.Shelves.Values.All(x=>x.Sold==0)&&v.HasBought&&v.F.Log.Income[Valley.ReturnAccount]==fourteen+bulkPrice&&
               v.S.Retail.Capital==RetailLedger.InitialCash+v.S.Retail.Shelves.Values.Sum(x=>x.VillageIncome-x.Cost),"alles zurück, Kasse wie vor dem Einkauf");
 
         // A shortage at loading ends the trip before anything is booked.
