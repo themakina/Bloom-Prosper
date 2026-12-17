@@ -33,15 +33,16 @@ EVIDENCE = {'Windkern':'Ortswind im Linux-Kern','Marktkern':'Fachmarkt im Linux-
 # full core and client run. It was written anew with the honours for breeding and staff, because they
 # read the books of both systems and farm varieties take part in the show. Chronik-Linux.txt and
 # Dorfschau-Linux.txt stay as the records of the earlier code.
-LOG.update(Chronikkern='Ehrungen-Linux',Chronikspiel='Ehrungen-Linux')
+LOG.update(Chronikkern='Schwerpunkte-Linux',Chronikspiel='Schwerpunkte-Linux')
 PROBE_TYPES.update(Chronikkern='Kern',Chronikspiel='Spiel')
 EVIDENCE.update(Chronikkern='Hofchronik und Dorfschau im vollständigen Linux-Kernlauf',Chronikspiel='Vollständiger Linux-Client ohne Bildausgabe')
-# Guided first sale and the farm build-up after it: the full core run, the full client run and all
-# help destinations share their own Linux log. It was written anew with the build-up.
-# Einstieg-Linux.txt and Hofaufbau-Linux.txt stay as the records of the earlier code.
-LOG.update(Einstiegkern='Kaufmenge-Linux',Einstiegspiel='Kaufmenge-Linux')
+# Guided first sale, the farm build-up after it and the daily line of the running farm: the full core
+# run, the full client run and all help destinations share their own Linux log. It was written anew
+# with the daily line. Einstieg-Linux.txt, Hofaufbau-Linux.txt and Kaufmenge-Linux.txt stay as the
+# records of the earlier code.
+LOG.update(Einstiegkern='Hofalltag-Linux',Einstiegspiel='Hofalltag-Linux')
 PROBE_TYPES.update(Einstiegkern='Kern',Einstiegspiel='Spiel')
-EVIDENCE.update(Einstiegkern='Einstieg und Hofaufbau im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
+EVIDENCE.update(Einstiegkern='Einstieg, Hofaufbau und Hofalltag im Linux-Kern',Einstiegspiel='Linux-Client ohne Bildausgabe')
 # Cause-effect chains drought and persistent rain: the complete core and client runs share their own
 # Linux log. It was written anew with the rain chain, because both chains share scarcity, prices and
 # trust. Wirkungskette-Linux.txt stays as the record of the earlier code.
@@ -60,7 +61,7 @@ EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client oh
 # Breeding: heredity, seed lots, crossing and the breeding book in the core, seed bank and bed panel in the client.
 # The log was written anew with drought hardiness and the variety trial, as a complete core and client run.
 # Zucht-Linux.txt stays as the record of the earlier code.
-LOG.update(Zuchtkern='Sortenversuch-Linux',Zuchtspiel='Sortenversuch-Linux')
+LOG.update(Zuchtkern='Auslese-Linux',Zuchtspiel='Auslese-Linux')
 PROBE_TYPES.update(Zuchtkern='Kern',Zuchtspiel='Spiel')
 EVIDENCE.update(Zuchtkern='Züchtung im Linux-Kern',Zuchtspiel='Linux-Client ohne Bildausgabe')
 # Buttons and interaction design: roles, states, tool bar, the briefs at the trigger and the format
@@ -72,12 +73,13 @@ EVIDENCE.update(Schalterspiel='Linux-Client ohne Bildausgabe')
 # Linux log, written anew with the plant mechanics. Wind-Linux.txt stays as the record of the earlier code.
 LOG.update(Windkern='Pflanzenwind-Linux',Windkarte='Pflanzenwind-Linux')
 EVIDENCE.update(Windkern='Ortswind und Windlast im Linux-Kern')
+LOG.update(Windkern='Luftfracht-Linux',Windkarte='Luftfracht-Linux')
 # Cost accounting: the complete core run and the complete client run share their own Linux log.
 LOG.update(Betriebkern='Betriebsprognose-Linux',Betriebspiel='Betriebsprognose-Linux')
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
 EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux-Client ohne Bildausgabe')
 # Cross-system logic check: the complete core run with OK LOGIKPRÜFUNG has its own Linux log.
-LOG.update(Logikkern='Logik-Linux')
+LOG.update(Logikkern='Logikszenarien-Linux')
 PROBE_TYPES.update(Logikkern='Kern')
 EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')
 ROOT = Path(__file__).resolve().parents[2]

@@ -183,6 +183,7 @@ public partial class Main
         Must(MathF.Abs(lodged.X-record.LeanX)<.01f&&MathF.Abs(lodged.Z-record.LeanZ)<.01f&&MathF.Abs(lodged.Storm-.59f)<.01f
             &&lodged.X*hit.Air.X+lodged.Z*hit.Air.Z>.4f,$"Sturmneigung im Pflanzenbild {lodged}");
         GD.Print($"OK PFLANZENWIND · Krone der höchsten Beetkultur in {felt.Crown:0.00} m, Tageswert 14 Uhr, fünf Pflanzennetze mit Auslenkung, Schwingdauer und Blattspiel aus der Kerntabelle, Stamm, Ast und Blatt, Sturmneigung {MathF.Sqrt(lodged.X*lodged.X+lodged.Z*lodged.Z):0.00} in Windrichtung");
+        foreach(int frame in AirCargoChecks())yield return frame;
         LoadWorld(Valley.Create(263));yield return 0;
         Hit("Beete");yield return 0;Use(new(0,0),new(0,0));yield return 0;
         Hit("Beete anlegen");Drain();ObserveHof();Open("");yield return 0;

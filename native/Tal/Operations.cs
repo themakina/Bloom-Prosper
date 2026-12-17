@@ -25,7 +25,8 @@ public partial class Main
         if(!warning&&(text.StartsWith("Bezahlt ·")||text.Contains("am Fachmarkt.")||text.StartsWith("Einkauf eingelagert")||text.Contains("Stück verladen ·")||
             text.Contains(" war zuerst am Regal ·")||text.Contains(" hat im Fachmarkt ")||text.StartsWith("Kasse besetzt ·")||
             text.Contains(" wartet nicht länger und geht ohne Einkauf"))){
-            V.AddNotice(text,BulletinKind.Market,V.Market.Id,"supplies");return;
+            // Die Bezahlung hat der Spieler selbst ausgelöst und als Einblendung gesehen. Verladen und Einlagern kommen später dazu.
+            V.AddNotice(text,BulletinKind.Market,V.Market.Id,"supplies",read:text.StartsWith("Bezahlt ·"));return;
         }
         // Eigene Aufträge und abgelehnte Klicks standen schon in der Einblendung. Ungelesen bleibt nur, was neu dazukommt.
         if(V.AddNotice(text,warning?BulletinKind.Warning:BulletinKind.Farm,id,read:true)&&warning)Chime(BulletinKind.Warning,true);

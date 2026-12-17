@@ -53,7 +53,7 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 
 **Seit 1.0.0.0** · In den Kundengeboten siehst du Tagesnachfrage und Vertrauen in Prozentpunkten. Die besondere Nachfrage erhöht ein Gebot um höchstens acht Punkte. Danach zählen das Vertrauen bei Knappheit, der Treuebonus für regelmäßige Einkäufe und das Schausiegel für prämierte Ware. Unter **Hofbuch → Hofchronik** kannst du die Entwicklung deiner Stammkundschaft nachsehen. Der Etat des Haushalts begrenzt den Gesamtpreis. Ein bereits zugesagter Preis bleibt bei einer späteren Änderung der Nachfrage bestehen.
 
-**Seit 1.0.0.0** trägt das Spiel deine erste Ernte und deinen ersten Verkauf als Auszeichnungen in die Hofchronik ein. Haushalte, die öfter bei dir kaufen, werden zu Stammkunden. [Was bringen Auszeichnungen und Stammkunden?](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden) Am letzten Tag jeder Jahreszeit kannst du auf der Dorfschau je Schauklasse ein Stück einreichen und Medaillen gewinnen. [Wie nehme ich an der Dorfschau teil?](docs/Weitental2/SPIELTIPPS.md#dorfschau-und-schausiegel) **In Entwicklung auf main** zählen auch eigene Züchtungen und dein Personal für Auszeichnungen, und die Ernte einer benannten Hofsorte bringt auf der Dorfschau Punkte für die Sorte.
+**Seit 1.0.0.0** trägt das Spiel deine erste Ernte und deinen ersten Verkauf als Auszeichnungen in die Hofchronik ein. Haushalte, die öfter bei dir kaufen, werden zu Stammkunden. [Was bringen Auszeichnungen und Stammkunden?](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden) Am letzten Tag jeder Jahreszeit kannst du auf der Dorfschau je Schauklasse ein Stück einreichen und Medaillen gewinnen. [Wie nehme ich an der Dorfschau teil?](docs/Weitental2/SPIELTIPPS.md#dorfschau-und-schausiegel) **In Entwicklung auf main** zählen auch eigene Züchtungen und dein Personal für Auszeichnungen, und die Ernte einer benannten Hofsorte bringt auf der Dorfschau Punkte für die Sorte. Mit einer Medaille und dem passenden Rang richtest du deinen Hof außerdem auf Schauklassen aus. [Was bringen Schwerpunkte des Hofs?](docs/Weitental2/SPIELTIPPS.md#schwerpunkte-des-hofs)
 
 ### Nach dem ersten Verkauf
 
@@ -65,6 +65,8 @@ Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → 
 4. Ernte, verkaufe und säe neu, bis vier Stück verkauft sind. Jede Sorte und Güte ist ein eigener Gang zum Markt.
 
 Am Ziel führt dich die Karte **Dein Hof läuft** zur Hofchronik, zu den Möglichkeiten und zu weiteren Lernwegen. Mit **×** blendest du die Zeile aus. Unter **F1 → Unterstützung → Einstieg** schaltest du sie wieder ein.
+
+**In Entwicklung auf main:** Danach bleibt die Zeile als **Heute am Hof** stehen und nennt, was als Nächstes ansteht, vom reifen Beet über den Stall bis zur Nachtruhe. [Was steht heute an?](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera)
 
 [Wann lohnt sich die Kühlung?](docs/Weitental2/SPIELTIPPS.md#ernte-lagern-und-kühlen) · [Weitere Verkaufswege](docs/Weitental2/FRISCHE.md#drei-wege-zum-kunden)
 

@@ -12,10 +12,10 @@ public partial class Hud
     internal (int Tab,string Track,int Lines,int Year) ChronicleView=>
         (chronicleTab,HonourBook.Tracks[Math.Clamp(honourChoice,0,HonourBook.Tracks.Count-1)].Key,chronicleShown,chronicleYear);
     internal (int Page,string Class) ShowView=>(honourPage,ShowBook.Classes[Math.Clamp(showChoice,0,ShowBook.Classes.Count-1)].Key);
-    static readonly string[] chronicleTabs=["Auszeichnungen","Chronik","Jahre","Stammkunden","Dorfschau"];
+    static readonly string[] chronicleTabs=["Auszeichnungen","Chronik","Jahre","Stammkunden","Dorfschau","Schwerpunkte"];
     static readonly Color Leaf=new("e6eee7");
     // Two columns of nine fit beside the tiers of the chosen track.
-    const int TracksPerPage=18,ShowTab=4;
+    const int TracksPerPage=18,ShowTab=4,FocusTab=5;
     // The longest name of a track fits beside its count of tiers at this size.
     const int TrackNameWidth=152,TrackNameSize=15;
 
@@ -66,12 +66,13 @@ public partial class Hud
         var tracks=V.HonourTracks();
         Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     Jahr {F.Year}","Hofchronik");
         ReturnButton(1081,58);
-        int[] xs=[452,636,756,860,1028],ws=[176,112,96,160,136];
+        // Six sections beside the title, each label with the same margin as before.
+        int[] xs=[360,538,648,740,904,1034],ws=[170,102,84,156,122,154];
         for(int i=0;i<chronicleTabs.Length;i++){
             int tab=i;
             TabButton(xs[i],96,ws[i],42,chronicleTabs[i],()=>ChronicleSection(tab),chronicleTab==i,size:17);
         }
-        Button(1176,96,180,42,"Zum Hofbuch",()=>OpenReview(0),size:17);
+        Button(1206,96,150,42,"Zum Hofbuch",()=>OpenReview(0),size:17);
         Box(155,183,347,537,Pine,18);
         T("ANSEHEN",178,217,294,16,Sub);
         T(fame.Points.ToString(),178,263,150,38,Milk,false,true);
@@ -101,6 +102,7 @@ public partial class Hud
             case 2:YearBook(book);break;
             case 3:PatronBoard();break;
             case ShowTab:ShowBoard();break;
+            case FocusTab:FocusBoard();break;
             default:HonourBoard(tracks,book);break;
         }
     }
@@ -360,5 +362,59 @@ public partial class Hud
             T($"bis Tag {seal.Until}",1316,y,102,14,Fade,false,false,true);
         }
         Hint("Je Klasse ein Stück aus dem Hoflager, mit lückenloser Herkunft. Es bleibt bei der Dorfschau und bringt kein Geld. Für prämierte Ware zahlen Haushalte am Hofstand und an der Haustür 1, 2 oder 3 % mehr.",546,752,894,Fade,15,20);
+    }
+
+    // The focus of the farm: one card per show class with its state and one action. Every
+    // change counts from the next morning, so no price of the running day ever moves. The
+    // page recommends no class, so none of its buttons carries the main action.
+    void FocusBoard(){
+        int places=V.FocusPlaces,used=V.FocusUsed,rank=V.Standing().Rank,next=FocusBook.NextRank(rank);
+        T("Schwerpunkte des Hofs",546,208,440,23,Ink,false,true);
+        T(places==0?$"Erster Platz ab dem Rang {HonourBook.Ranks[next].Title}":$"Plätze   ·   {used} von {places} belegt",1002,210,438,16,Green,false,false,true);
+        var classes=ShowBook.Classes;
+        for(int i=0;i<classes.Count;i++){
+            var c=classes[i];
+            int x=i<4?546:1002,y=236+i%4*106,w=i<4?440:438;
+            Box(x,y,w,96,Leaf,12);
+            Icon(c.Items[0],x+34,y+34,40);
+            T(c.Name,x+64,y+26,w-200,17,Ink,false,true);
+            int medal=V.ClassMedal(c.Key);
+            T(medal>0?"bisher "+ShowBook.Medals[medal]:"ohne Medaille",x+w-146,y+26,126,14,medal>0?MedalTone(medal):Fade,false,false,true);
+            T(c.Key=="glas"?$"{c.Items.Length} Gläser aus der Hofküche":string.Join(", ",c.Items.Select(Product)),x+64,y+48,w-84,13,Fade);
+            var entry=V.FocusOf(c.Key);
+            string block=V.FocusBlock(c.Key),bonus=$"+{FocusBook.Bonus} %";
+            (string state,Color tone)=entry switch{
+                {} e when e.From>F.Day=>($"Ab morgen   ·   {bonus}",Green),
+                {Until:0} e=>($"Seit Tag {e.From}   ·   {bonus}",Green),
+                {} e when e.Until==F.Day=>($"Letzter Tag   ·   {bonus}",Green),
+                {} e=>($"Bis Tag {e.Until}   ·   {bonus}",Green),
+                _ when medal==0=>("Braucht eine Medaille dieser Klasse",Fade),
+                _ when places==0=>($"Erster Platz ab {HonourBook.Ranks[next].Title}",Fade),
+                _ when block!=""=>("Alle Plätze belegt",Fade),
+                _=>("Frei für einen Schwerpunkt",Ink)
+            };
+            T(state,x+22,y+79,w-182,14,tone);
+            string key=c.Key,control="Schwerpunkt "+key;
+            if(entry is {} wait&&wait.From>F.Day)
+                Button(x+w-152,y+56,136,30,"Zurücknehmen",()=>App.Act(V.EndFocus(key),true),size:15,control:control,
+                    advice:"Die Wahl für morgen zurücknehmen. Der Platz bleibt frei.");
+            else if(entry is {Until:0} run){
+                int end=Math.Max(F.Day,FocusBook.Earliest(run,F.Options.Length));
+                Button(x+w-152,y+56,136,30,"Beenden",()=>App.Act(V.EndFocus(key),true),size:15,control:control,
+                    advice:end==F.Day?"Gilt heute zum letzten Mal. Ab morgen ist der Platz frei.":$"Gilt noch bis Tag {end}, eine Jahreszeit nach dem Beginn. Danach ist der Platz frei.");
+            }else if(entry is {} ending&&ending.Until>F.Day)
+                Button(x+w-152,y+56,136,30,"Beenden",()=>{},blocked:$"Endet bereits nach Tag {ending.Until}.",size:15,control:control);
+            else Button(x+w-152,y+56,136,30,"Wählen",()=>App.Act(V.ChooseFocus(key),true),blocked:block==""?null:block,size:15,control:control,
+                advice:$"Ab morgen zahlen Haushalte für {(c.Items.Length==1?"dieses Erzeugnis":$"die {c.Items.Length} Erzeugnisse dieser Klasse")} am Hofstand und an der Haustür {FocusBook.Bonus} % mehr.");
+        }
+        // The places by rank, read from the same table as the rule.
+        var opens=Enumerable.Range(1,HonourBook.Ranks.Length-1).Where(r=>FocusBook.Places(r)>FocusBook.Places(r-1))
+            .Select(r=>$"{FocusBook.Places(r)} ab {HonourBook.Ranks[r].Title}").ToArray();
+        Box(1002,554,438,96,Leaf,12);
+        T("Plätze nach Rang",1024,578,394,15,Ink,false,true);
+        T(string.Join("   ·   ",opens.Take(2)),1024,602,394,14,Ink);
+        T(string.Join("   ·   ",opens.Skip(2)),1024,624,394,14,Ink);
+        Hint($"Wähle Schauklassen, in denen dein Hof schon eine Medaille der Dorfschau gewonnen hat. Ab dem nächsten Morgen zahlen Haushalte am Hofstand und an der Haustür für jedes Erzeugnis der Klasse {FocusBook.Bonus} % mehr. "+
+            "Ein Schwerpunkt läuft mindestens eine Jahreszeit. Jede Verbindung ist möglich, keine ist nötig.",546,692,894,Fade,15,20);
     }
 }

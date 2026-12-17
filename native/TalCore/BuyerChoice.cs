@@ -13,6 +13,8 @@ public sealed record StandBid(int Person,int Units,decimal Limit,double Metres,i
     public int Loyal {get;init;}
     // Prozentpunkte für ein gültiges Schausiegel des Erzeugnisses.
     public int Seal {get;init;}
+    // Prozentpunkte für einen laufenden Schwerpunkt des Hofs in der Schauklasse des Erzeugnisses.
+    public int Focus {get;init;}
 }
 
 public sealed record StandSheet(IReadOnlyList<StandBid> Bids,IReadOnlyDictionary<int,Trade> Deals,Trade? Preferred);
@@ -81,7 +83,7 @@ public sealed partial class Valley
         var age=lots.Sum(FreshPercent)/n;
         decimal market=Game.Value(k,q,n);
         var offers=new List<StandBid>();
-        int seal=Seal(k);
+        int seal=Seal(k),focus=Focus(k);
         foreach(var a in Buyers){
             int same=S.Flow?.Food.Where(x=>x.Household==a.Id&&x.K==k).Sum(x=>x.N)??0;
             int demand=Demand(a.Id),like=Favorite(a.Id,k)?StandPricing.Preference:0;
@@ -92,13 +94,13 @@ public sealed partial class Valley
             // daily focus, or a positive one displace an earned demand bonus.
             int boost=DemandPull(k,like>0,basic);
             int trust=TrustBonus(a.Id),loyal=Loyalty(a.Id);
-            int points=basic+boost+trust+loyal+seal;
+            int points=basic+boost+trust+loyal+seal+focus;
             decimal value=Euro.Round(market*points/100);
             decimal budget=Math.Min(value,a.Wallet);
             decimal limit=Math.Min(StandPricing.MaxUnit,decimal.Floor(budget*100/n)/100);
             string reason=route==null?"Kein Zugang":demand<n?"Vorrat reicht":a.Wallet<ask*n?"Etat zu klein":
                 limit<ask?"Preis zu hoch":"";
-            offers.Add(new(a.Id,demand,limit,distance,age,like,same,reason){Wait=route?.Seconds??0,Trust=trust,DemandBoost=boost,Loyal=loyal,Seal=seal,BidPoints=points});
+            offers.Add(new(a.Id,demand,limit,distance,age,like,same,reason){Wait=route?.Seconds??0,Trust=trust,DemandBoost=boost,Loyal=loyal,Seal=seal,Focus=focus,BidPoints=points});
         }
         return offers.OrderByDescending(x=>x.Accepts).ThenByDescending(x=>x.Limit).ThenBy(x=>x.Metres).ThenBy(x=>x.Person).ToArray();
     }

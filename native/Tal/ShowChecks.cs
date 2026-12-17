@@ -216,6 +216,48 @@ public partial class Main
         farm=V;Load(3);yield return 0;ObserveHof();
         Must(V!=farm&&!Store.Recovered&&V.ShowEntries.Count==8&&V.ShowSeals().Count==7&&ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(farm)),"Siegel nach dem Laden");
         GD.Print("OK DORFSCHAU LAGER · Sommerschau an Tag 14 mit ",stocked," Chargen in 7 Klassen · 7 Einreichungen über die Seite, ",total," Punkte, sechsmal Gold, darunter die Hofsorte „Talbohne“ in Güte A · Charge ohne Herkunft bleibt außen vor · 7 Schausiegel auf 3 Seiten · Siegelanteil in ",bids.Count," Kundengeboten · gespeichert und geladen");
+        // The focus of the farm: the medals of this show open six classes, the standing the places.
+        Open("ledger");yield return 0;Hit("Hofchronik");yield return 0;Hit("Schwerpunkte");yield return 0;
+        int places=V.FocusPlaces,picked=0;
+        Must(Panel=="ledger"&&Ui.ChronicleView.Tab==5&&places>=1&&V.FocusUsed==0&&ShowBook.Classes.All(c=>Ui.HasAction("Schwerpunkt "+c.Key)==(c.Key!="kraut")),
+            "Sechs Klassen mit Medaille wählbar, Kräuter ohne Medaille gesperrt");
+        controls=Ui.AuditPremium();
+        while(picked<places){
+            string key=ShowBook.Classes.Where(c=>c.Key!="kraut").ElementAt(picked).Key;
+            Hit("Schwerpunkt "+key);yield return 0;picked++;
+            Must(V.FocusEntries.Count==picked&&V.FocusEntries[^1]==new FocusEntry(key,16)&&V.FocusOf(key)!.From==16,"Schwerpunkt ab morgen · "+key);
+            controls+=Ui.AuditPremium();
+        }
+        Must(V.FocusUsed==places&&V.Focus("carrot")==0&&ShowBook.Classes.Count(c=>Ui.HasAction("Schwerpunkt "+c.Key))==places,"Alle Plätze belegt, heute noch ohne Aufschlag");
+        Hit("Schwerpunkt wurzel");yield return 0;
+        Must(V.FocusOf("wurzel")==null&&V.FocusUsed==places-1&&Ui.HasAction("Schwerpunkt wurzel"),"Wahl zurückgenommen");
+        Hit("Schwerpunkt wurzel");yield return 0;
+        Must(V.FocusOf("wurzel") is {From:16,Until:0},"Wieder gewählt");
+        Open("");yield return 0;
+        Night();
+        Must(V.F.Day==16&&V.Focus("carrot")==2&&V.Focus("lavender")==0,"Schwerpunkt ab Tag 16");
+        Open("shop");yield return 0;
+        for(int i=0;i<4&&!Ui.HasAction("Charge carrot 2");i++){Hit("Weiter");yield return 0;}
+        Hit("Charge carrot 2");yield return 0;Hit("Kundengebote");yield return 0;
+        var focused=V.Bids(stall,"carrot",2,1,0);
+        Must(focused.Count==V.Buyers.Count()&&focused.All(b=>b.Focus==2&&b.Seal==3)&&V.Bids(stall,"radish",1,1,0).All(b=>b.Focus==2&&b.Seal==2),"Schwerpunkt in den Geboten");
+        controls+=Ui.AuditPremium();
+        Open("");yield return 0;
+        Slot=3;Must(Save(false),"Speichern mit Schwerpunkt");
+        farm=V;Load(3);yield return 0;ObserveHof();
+        Must(V!=farm&&!Store.Recovered&&V.FocusEntries.SequenceEqual(farm.FocusEntries)&&V.Focus("carrot")==2,"Schwerpunkt nach dem Laden");
+        Open("ledger");yield return 0;Hit("Hofchronik");yield return 0;Hit("Schwerpunkte");yield return 0;
+        Hit("Schwerpunkt wurzel");yield return 0;
+        Must(V.FocusOf("wurzel") is {From:16,Until:22}&&!Ui.HasAction("Schwerpunkt wurzel")&&V.Focus("carrot")==2,"Beendet nach der ersten Jahreszeit");
+        controls+=Ui.AuditPremium();
+        Must(V.ChronicleLines("Schwerpunkt").Count(l=>l.Kind=="Schwerpunkt")==places,"Schwerpunkte in der Chronik");
+        Open("find");yield return 0;
+        global=Ui.Widget<LineEdit>("global");
+        global.GrabFocus();global.Text="Spezialisierung";global.EmitSignal(LineEdit.SignalName.TextChanged,global.Text);yield return 0;
+        Hit("Treffer Schwerpunkte");yield return 0;
+        Must(Panel=="ledger"&&Ui.ChronicleView.Tab==5,"Hofsuche führt zu den Schwerpunkten");
+        Open("");yield return 0;
+        GD.Print("OK SCHWERPUNKTE · Medaillen der Sommerschau öffnen 6 Klassen, ",places==1?"1 Platz":$"{places} Plätze"," mit dem Rang ",V.Standing().Title," · Wahl, Zurücknehmen und Ende über die Seite · ab Tag 16 je Gebot +2 % neben dem Schausiegel · nach Speichern und Laden unverändert · Hofsuche führt hinein · ",controls," Bedienflächen ohne Überlagerung");
         Open("");Store=primary;Slot=slot;
     }
 }
