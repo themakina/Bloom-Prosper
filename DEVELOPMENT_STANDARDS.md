@@ -7,7 +7,7 @@ Größere spielbare Pakete bündeln. Entwicklung, Grafik, Fehlerbehebung, Stabil
 1. Auf main die letzte Freigabe, Archiventscheidungen und betroffene BP-Themen prüfen. Jede Änderung auf Spielnutzen, Eingriff, Grenzfälle, Alternativen, Kosten, Erhaltung und Auswirkungen auf einen manuellen Hof untersuchen.
 2. Eingabe und Darstellung dürfen Kosten oder Bestand nicht selbst buchen. Vorschauen bleiben unverbindlich. Ein gemeinsamer Befehl prüft Besitz, Zeit, Kapazität, Reservierungen und den aktuellen Zustand. Bei Ablehnung dürfen keine Nebenbuchungen entstehen.
 3. Vor fachlich riskanten Änderungen eine Gegenprobe einrichten. Normalfall, Abbruch, konkurrierende Verwendung, Laden und Wiederholen prüfen. Zeit, Geld und Mengen unabhängig bilanzieren. Bei geeigneten Prüfungen einen gezielten Fehler in einer isolierten Kopie nachweisen.
-4. Die native Anwendung mit Godot 4.5.1 .NET, passenden Exportvorlagen und .NET 8 aus einem sauberen Checkout prüfen. Einen neuen Ausgabeordner außerhalb des Projekts verwenden. Während der Laborproben keine Assemblies im selben Arbeitsbaum ersetzen.
+4. Die native Anwendung mit Godot 4.8 .NET, passenden Exportvorlagen und .NET 10 aus einem sauberen Checkout prüfen. Ältere Quellstände bis 1.1.0.0 mit Godot 4.5.1 .NET und .NET 8. Einen neuen Ausgabeordner außerhalb des Projekts verwenden. Während der Laborproben keine Assemblies im selben Arbeitsbaum ersetzen.
 
 ```sh
 python3 -B native/Tools/registry.py --check
