@@ -561,11 +561,13 @@ static class LogicAudit
     // Section 3 of the audit: salt above the crop limit, grown to harvest on one bed.
     // The garden diary counts it as site stress (grade −1 after two burdened days, setting "Standortwirkung"),
     // the damage model of the profile "Aktiv" counts it as a burden of the plant (stress, yield, grade).
-    sealed record Stand(int Grade, int Units, int Exposure, int Change, int Stress);
-    static Stand Grow(string crop, bool active, bool site, bool salt, uint seed = 263)
+    sealed record Stand(int Grade, int Units, int Exposure, int Change, int Stress, int From = -1, int To = -1);
+    static Stand Grow(string crop, bool active, bool site, bool salt, uint seed = 263, int thirst = 0)
     {
         var v = Valley.Create(seed);
         v.F.Seeds[crop] = 40;
+        // With thirst the bed is insured before sowing, and at harvest time it has suffered that many dry nights.
+        if (thirst > 0 && !v.TakeCover().Ok) throw new InvalidOperationException("Ernteversicherung startet nicht");
         if (salt && !v.StartWaterBook().Ok) throw new InvalidOperationException("Wasserbuch startet nicht");
         if (!v.Order("hoe", new(0, 0)).Ok) throw new InvalidOperationException("Beet entsteht nicht");
         for (int i = 0; i < 30000 && v.Busy; i++) v.Advance(.05);
@@ -586,7 +588,22 @@ static class LogicAudit
             bed = v.F.Tiles[0];
         }
         var h = v.History(bed);
-        return new(v.Game.Grade(bed), v.Game.HarvestUnits(bed), bed.Exposure, h?.GradeChange ?? 0, h?.Stress ?? 0);
+        if (thirst > 0 && h != null) h.Thirst = thirst;
+        var claim = thirst > 0 ? v.ClaimFor(bed) : null;
+        return new(v.Game.Grade(bed), v.Game.HarvestUnits(bed), bed.Exposure, h?.GradeChange ?? 0, h?.Stress ?? 0, claim?.From ?? -1, claim?.To ?? -1);
+    }
+
+    // The crop insurance compares with the same harvest without the drought. With site stress that harvest keeps
+    // the grade the core takes once, so both nature profiles name the same grades for the same dry nights.
+    internal static string Insured() => InsuredOnce() is { Count: > 0 } n ? "BEFUND " + string.Join(" | ", n) : "Versicherung mit Standortstress ohne Befund";
+    static List<string> InsuredOnce()
+    {
+        var natural = Grow("tomato", false, true, true, thirst: 9);
+        var active = Grow("tomato", true, true, true, thirst: 9);
+        if (natural.From < 0) return [$"P2 Fall Versicherung mit Standortstress · Vorbedingung fehlt · Natürlich ohne Erstattung, Güte {natural.Grade}"];
+        if (natural.From != active.From || natural.To != active.To)
+            return [$"P2 Versicherung verwechselt Standortstress mit Trockenschaden · Tomate auf Salz nach 9 trockenen Nächten: Natürlich Güte {natural.From}→{natural.To}, Aktiv {(active.From < 0 ? "keine Erstattung" : $"{active.From}→{active.To}")}"];
+        return [];
     }
 
     // Diagnostic table for one crop: every combination of the two layers, with and without salt.
@@ -967,6 +984,7 @@ static class LogicAudit
         findings.AddRange(pace);
         findings.AddRange(Cases());
         findings.AddRange(SaltOnce());
+        findings.AddRange(InsuredOnce());
         var (minds, mindSummary) = Minds(8);
         var (shortfall, shortSummary) = Shortfall();
         var (farm, farmSummary) = BigFarm(7);
@@ -974,7 +992,7 @@ static class LogicAudit
         findings.AddRange(minds); findings.AddRange(shortfall); findings.AddRange(farm); findings.AddRange(legacy);
         var serious = findings.Where(f => !f.StartsWith("P3")).ToList();
         if (serious.Count > 0) throw new InvalidOperationException("Logikprüfung · " + string.Join(" | ", serious));
-        Console.WriteLine($"OK LOGIKPRÜFUNG · 4 Zufallshöfe, einer mit Personal im Dienst · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");
+        Console.WriteLine($"OK LOGIKPRÜFUNG · 4 Zufallshöfe, einer mit Personal im Dienst · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");
     }
 
     public static void Frames(uint seed, double horizon)
@@ -999,6 +1017,7 @@ static class LogicAudit
         for (uint g = 0; g < Math.Min(games, 4); g++) findings.AddRange(Pace(first + 31 * g + 5));
         findings.AddRange(Cases());
         findings.AddRange(SaltOnce());
+        findings.AddRange(InsuredOnce());
         foreach (var (notes, summary) in new[] { Minds(8), Shortfall(), BigFarm(7), Legacy(100) })
         {
             findings.AddRange(notes);

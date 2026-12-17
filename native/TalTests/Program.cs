@@ -11,6 +11,7 @@ if(args is ["--logik-engpass"]){var (shortNotes,shortSummary)=LogicAudit.Shortfa
 if(args is ["--logik-grosshof",..var farmRest]){var (farmNotes,farmSummary)=LogicAudit.BigFarm(farmRest.Length>0?int.Parse(farmRest[0]):6);foreach(var n in farmNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(farmSummary);return;}
 if(args is ["--logik-personal",..var crewRest]){LogicAudit.Run(crewRest.Length>0?int.Parse(crewRest[0]):4,crewRest.Length>1?int.Parse(crewRest[1]):1000,crewRest.Length>2?uint.Parse(crewRest[2]):1,true,3);return;}
 if(args is ["--logik-alt",..var oldRest]){var (oldNotes,oldSummary)=LogicAudit.Legacy(oldRest.Length>0?int.Parse(oldRest[0]):150);foreach(var n in oldNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(oldSummary);return;}
+if(args is ["--logik-versicherung"]){var n=LogicAudit.Insured();Console.WriteLine(n);return;}
 if(args is ["--logik-kurz"]){LogicAudit.Check();return;}
 if(args is ["--logik",..var logikRest]){LogicAudit.Run(logikRest.Length>0?int.Parse(logikRest[0]):6,logikRest.Length>1?int.Parse(logikRest[1]):600,logikRest.Length>2?uint.Parse(logikRest[2]):1);return;}
 if(args.Contains("--habitat")){HabitatTests.Run();return;}

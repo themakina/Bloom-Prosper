@@ -32,14 +32,16 @@ public sealed partial class Valley
         var (missing,grade)=DryToll(tile);
         var rot=WetToll(tile);
         missing=Max(missing,rot.Missing);grade=Min(grade,rot.Grade);
-        // Standortstress (Salz, Schatten, Enge, Klima) und Nährstoffmangel kosten die Güte bereits im Anbaukern.
-        // Das Schadensmodell rechnet dieselben Lasten mit: Auch hier gilt der stärkere Verlust, nicht die Summe (BP-040).
-        int damage=yield?r.GradeChange:0;
-        if(damage<0&&(tile.Exposure>=2||F.Options.Nutrients&&tile.Soil.Deficit))damage=0;
+        int damage=yield?DamageGrade(tile,r.GradeChange):0;
         return new(Max(yield?r.Missing:0,missing)-BredYield(tile,r),grade<0?grade:damage,
             settings.Climate>0||DryRule>0?r.Consumption:0,
             r.Last==F.Day&&(settings.Climate>0&&r.Delayed||r.Held==F.Day));
     }
+
+    // Die Note aus dem Schadensmodell. Standortstress (Salz, Schatten, Enge, Klima) und Nährstoffmangel kosten die Güte
+    // bereits im Anbaukern, das Schadensmodell rechnet dieselben Lasten mit: Auch hier gilt der stärkere Verlust, nicht
+    // die Summe (BP-040). Die Ernteversicherung vergleicht mit derselben Regel.
+    internal int DamageGrade(Tile tile,int change)=>change<0&&(tile.Exposure>=2||F.Options.Nutrients&&tile.Soil.Deficit)?0:change;
 
     public static Cell CentreOf(Site b)=>new((int)Floor(b.X),(int)Floor(b.Z));
 
