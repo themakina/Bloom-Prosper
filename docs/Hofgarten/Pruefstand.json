@@ -262,12 +262,20 @@
       "supplement": [
         "Stall-Aussaat-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "cda75e9668bdf14ce9e9a6381c6f81706dd9d4a3e0cf24629cc9ad6485335385",
+      "results": "8869390e295367308c980bdfad9d6ffb29eab0381589e03108085ab167e16062",
+      "supplement": [
+        "Hofalltag-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "cda75e9668bdf14ce9e9a6381c6f81706dd9d4a3e0cf24629cc9ad6485335385",
-  "results": "8869390e295367308c980bdfad9d6ffb29eab0381589e03108085ab167e16062",
+  "code": "00ac31c4f9470b0b85af31478af97f093d56617333beb00694d0d076c0bac3a4",
+  "results": "f0f297735ef9e45818bf3b5b695ba49e9192d968ad35215c3150e74e37b1eb6f",
   "supplement": [
-    "Hofalltag-Linux.txt"
+    "Auslese-Linux.txt"
   ]
 }
