@@ -46,7 +46,7 @@ EVIDENCE.update(Einstiegkern='Einstieg, Hofaufbau und Hofalltag im Linux-Kern',E
 # Cause-effect chains drought, persistent rain and late frost: the complete core and client runs share
 # their own Linux log. It was written anew with the frost chain, because all three chains share scarcity,
 # prices and trust. Wirkungskette-Linux.txt and Wetterketten-Linux.txt stay as records of earlier code.
-LOG.update(Kettenkern='Spaetfrost-Linux',Kettenspiel='Spaetfrost-Linux')
+LOG.update(Kettenkern='Frostnacht-Linux',Kettenspiel='Frostnacht-Linux')
 PROBE_TYPES.update(Kettenkern='Kern',Kettenspiel='Spiel')
 EVIDENCE.update(Kettenkern='Vollständiger Linux-Kernlauf',Kettenspiel='Vollständiger Linux-Client ohne Bildausgabe')
 # Music and soundscape: the full core run and the full client run share their own Linux log. It was

@@ -338,12 +338,20 @@
       "supplement": [
         "Spaetfrost-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "3c452774faf88186b5747bde18be217e28fc7a642b49ecc6302ae17d55edd810",
+      "results": "7f727b817e8aab369acbfc7add69c6c90c14fe9dab2b3fa60cdda6e65072c165",
+      "supplement": [
+        "Inspektor-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "3c452774faf88186b5747bde18be217e28fc7a642b49ecc6302ae17d55edd810",
-  "results": "7f727b817e8aab369acbfc7add69c6c90c14fe9dab2b3fa60cdda6e65072c165",
+  "code": "b9f45eae71491690f7e781d54ec32f375ea4c07746e81d91f7e8b42dc34467f1",
+  "results": "401a06edbcad05a4b991a9153200615a6efe2b0e7982b7c661b2fab36dcec87b",
   "supplement": [
-    "Inspektor-Linux.txt"
+    "Frostnacht-Linux.txt"
   ]
 }
