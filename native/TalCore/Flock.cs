@@ -60,6 +60,7 @@ public sealed partial class Valley
         if (flock == null || !MatchesCoop(job, flock)) return No("Ungültiger Stallauftrag.");
         var preview = CheckPoultry(job, flock, true);
         if (!preview.Ok) return preview;
+        if (StaffClaim(job.Tool, site, Player.Jobs) is { } claim) return No(claim);
         bool fill = job.Tool == "hen_water" && S.Water.Can < flock.Need - flock.Water;
         var start = Player.Next ?? Player.At;
         if (Map.Find(fill ? Well.Door : start, site.Door) == null || fill && Map.Find(start, Well.Door) == null)
@@ -137,9 +138,19 @@ public sealed partial class Valley
         return Yes("");
     }
 
-    internal Result DoPoultry(TaskOrder job)
+    // Employees keep the stable supplied. Buying, giving away and breeding stay decisions of the owner.
+    internal static bool CoopJob(string tool) => tool is "hen_water" or "hen_feed" or "hen_care" or "hen_collect";
+    // While a brood is possible, employees leave the newest fertile egg in the nest for the owner.
+    internal static int StaffEggs(Flock f) => f.Eggs.Count - (f.CanBreed ? 1 : 0);
+    bool ValidStaffPoultry(Agent actor, TaskOrder job) => CoopJob(job.Tool) && actor.At == job.Goal &&
+        By(job.Id) is { Kind: "coop", Owner: 0 } site && site.Door == job.Goal &&
+        S.Flocks.Find(f => f.Id == site.Id) is { } flock && MatchesCoop(job, flock);
+
+    internal Result DoPoultry(Agent actor, TaskOrder job)
     {
-        if (Player.At != job.Goal || !ValidPoultry(job)) return No("Stallauftrag nicht mehr möglich.");
+        var hand = actor == Player ? null : S.Staff?.Crew.Find(w => w.Body == actor);
+        if (hand == null ? actor != Player || Player.At != job.Goal || !ValidPoultry(job) : !ValidStaffPoultry(actor, job))
+            return No("Stallauftrag nicht mehr möglich.");
         var f = S.Flocks.Single(x => x.Id == job.Id);
         var check = CheckPoultry(job, f, false);
         if (!check.Ok) return check;
@@ -176,8 +187,13 @@ public sealed partial class Valley
                 f.BroodDay = egg.Day;
                 return Yes("Brut begonnen. Das Küken schlüpft nach drei versorgten Nächten.");
             case "hen_collect":
-                int count = Math.Min(LoadLimit, f.Eggs.Count);
-                foreach (var e in f.Eggs.Take(count))
+                var keep = hand != null && f.CanBreed ? f.BreedingEgg : null;
+                int count = hand == null ? Math.Min(LoadLimit, f.Eggs.Count)
+                    : Math.Min(StaffLimit(hand) - LoadUnits(hand), StaffEggs(f));
+                if (count <= 0) return No(StaffEggs(f) <= 0 ? "Das Brutei bleibt im Nest." : "Die Erntekiste ist voll.");
+                // An egg is known by its hen and its day, so the kept one is never taken by mistake.
+                var taken = f.Eggs.Where(e => e != keep).Take(count).ToList();
+                foreach (var e in taken)
                 {
                     (F.Free(true) > 0 ? F.Bag : F.House)["egg"][e.Q]++;
                     F.Log.Grades[e.Q]++;
@@ -188,7 +204,7 @@ public sealed partial class Valley
                 F.Log.Harvest["egg"] = F.Log.Harvest.GetValueOrDefault("egg") + count;
                 F.Collection["egg"] = F.Collection.GetValueOrDefault("egg") + count;
                 F.Stats["eggs"] += count;
-                f.Eggs.RemoveRange(0,count);
+                f.Eggs.RemoveAll(taken.Contains);
                 return Yes(count == 1 ? "Ein Ei eingesammelt." : $"{count} Eier eingesammelt.");
             case "hen_give":
                 var leaving = f.Birds.Single(x => x.Id == int.Parse(job.K, CultureInfo.InvariantCulture));
