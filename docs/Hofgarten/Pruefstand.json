@@ -330,12 +330,28 @@
           "results": "4a48020b24cb00d39115b1bc9388205496c91d4b0b3fb7a22c3c6bb4dac5d707"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "6f78852f667bf1c886559fba8abcadd6589656ac55162206aa2d605d45288fbe",
+      "results": "9b5f43bdcf1d963056e157c840a8ef4b28e39f2bba7ce993342157ca5604530c",
+      "supplement": [
+        "Spaetfrost-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "6f78852f667bf1c886559fba8abcadd6589656ac55162206aa2d605d45288fbe",
-  "results": "9b5f43bdcf1d963056e157c840a8ef4b28e39f2bba7ce993342157ca5604530c",
+  "code": "c4d44749596ff75effc2d7265e75a1b4106c0e080d0c8eda4c19bde029c4ef79",
+  "results": "128c48bdc4ec96dc180a4f10c6cb8dac89df7103b12bc12cd3cc8be9abd8370f",
   "supplement": [
-    "Spaetfrost-Linux.txt"
-  ]
+    "Aufschlag-Linux.txt",
+    "Haustuerzuschlag-Linux.txt"
+  ],
+  "parallel": {
+    "Aufschlag-Linux.txt": {
+      "platform": "Linux",
+      "code": "1a435d7df70971791803cd42c7d20f3a9dff0490c8325f60ee6fc90e2c49f755",
+      "results": "94f730377f3ac340c6a495c16848f917332a16d6a617e6b6e602c4e9c38f813d"
+    }
+  }
 }
