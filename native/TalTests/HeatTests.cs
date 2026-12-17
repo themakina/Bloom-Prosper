@@ -17,7 +17,7 @@ public static class HeatTests
 
     public static void Run()
     {
-        int hot=0,waves=0,strong=0,longest=0,warmest=0,posted=0,led=0;
+        int hot=0,waves=0,strong=0,longest=0,warmest=0,posted=0,led=0,paper=0;
         foreach(uint seed in new uint[]{1,263,9331,182971}){
             var v=Valley.Create(seed);
             v.BeginObserving();
@@ -37,8 +37,20 @@ public static class HeatTests
                     $"Seed {seed} Tag {day} · Hofpost {string.Join(" / ",notes.Select(n=>n.Text))}");
                 posted+=notes.Count;
                 if(v.ChainHeadline()==""&&v.StormHeadline()==""){
-                    Check(v.LeadingChain==(stage>=2?"heat":"drought"),$"Tag {day} · führende Kette {v.LeadingChain}");
+                    Check(v.LeadingChain==(stage>=2?"heat":"drought")&&v.HeatWaveHeadline()==(stage>=2?v.HeatHeadline():""),$"Tag {day} · führende Kette {v.LeadingChain}");
                     if(stage>=2)led++;
+                }else Check(v.HeatWaveHeadline()=="",$"Tag {day} · Hitzewelle hinter einer anderen Schlagzeile");
+                // Ohne Trockenheit, Dauerregen und Spätfrost führt die Hitzewelle Talbote und Einstieg an, solange kein Guss
+                // droht. Geprüft an einer Kopie ohne diese drei Hauptbücher, der Spielstand selbst bleibt unberührt.
+                if(stage>=2){
+                    var calm=ValleyStore.Decode(ValleyStore.Encode(v));
+                    calm.S.Dry=null;calm.S.Wet=null;calm.S.Frost=null;
+                    if(calm.ChainHeadline()==""&&calm.StormHeadline()==""){
+                        string lead=calm.HeatHeadline();
+                        Check(calm.HeatWaveHeadline()==lead&&calm.LeadingChain=="heat"&&calm.Edition().First()==lead&&
+                            calm.Possibilities().Single(o=>o.Key=="chain").Detail.StartsWith(lead,StringComparison.Ordinal),$"Tag {day} · Talbote zur Hitzewelle");
+                        paper++;
+                    }
                 }
                 var before=ValleyStore.Encode(v);
                 var chain=v.HeatChain();
@@ -63,8 +75,8 @@ public static class HeatTests
             }
         }
         Check(waves>=2&&strong>=1&&hot>=20,$"Zu wenig Hitze in drei Jahren · {hot} heiße Tage, {waves} Hitzewellen, {strong} starke");
-        Check(posted>=waves-strong,$"Hofpost zu Hitzewellen · {posted} Meldungen");
+        Check(posted>=waves-strong&&paper>0,$"Hofpost zu Hitzewellen · {posted} Meldungen, Talbote an {paper} Tagen");
         Console.WriteLine($"OK HITZE · {hot} heiße Tage, {waves} Hitzewellen, davon {strong} starke, längste Folge {longest} Tage, bis {warmest} °C am Hof, "+
-            $"Hofpost am ersten Tag jeder Stufe ({posted} Meldungen); Kette liest nur vorhandene Werte");
+            $"Hofpost am ersten Tag jeder Stufe ({posted} Meldungen), ohne andere Lage vorn im Talboten (an {paper} Tagen); Kette liest nur vorhandene Werte");
     }
 }
