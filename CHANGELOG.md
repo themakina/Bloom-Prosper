@@ -8,7 +8,7 @@
 
 **In Entwicklung auf main** · Neue Teile seit 1.0.0.0. Die Versionsnummer und der neue Prüfstand folgen mit dem nächsten geprüften Windows-Paket.
 
-- Der Wind nimmt jetzt Leichtes mit. In böigen Nächten wandern Laub und Schnittgut von der offenen Wiese dorthin, wo die Luft zur Ruhe kommt: in den Windschatten, an den Fuß einer Wand, vor Zäune und Hecken. Dort werden sie zu Humus. Was über die Grundstücksgrenze oder ins Wasser weht, ist fort. Auch die Samen der Wildblumen folgen der Luft an ihrem Ort statt der Windrichtung des ganzen Tals. Beides gehört zur Regel **Ausbreitung**. [Was trägt der Wind mit sich?](docs/Weitental2/SPIELTIPPS.md#was-trägt-der-wind-mit-sich)
+- Der Wind nimmt jetzt Leichtes mit. Blütenstaub, Laub und Staub fliegen sichtbar mit der Luft an ihrem Ort, weichen Wänden aus und kreisen hinter Gebäuden. Laub hebt ab Böen von 4,5 m/s ab, Staub steigt ab 5,5 m/s von Kies, Trampelpfaden und trockenen Beeten auf. Die Windkarte zeigt zu jedem Feld, wohin die Luft Leichtes in 10 Sekunden trägt. In böigen Nächten wandern Laub und Schnittgut von der offenen Wiese dorthin, wo die Luft zur Ruhe kommt: in den Windschatten, an den Fuß einer Wand, vor Zäune und Hecken. Dort werden sie zu Humus. Was über die Grundstücksgrenze oder ins Wasser weht, ist fort. Auch die Samen der Wildblumen folgen der Luft an ihrem Ort statt der Windrichtung des ganzen Tals. Beides gehört zur Regel **Ausbreitung**. [Was trägt der Wind mit sich?](docs/Weitental2/SPIELTIPPS.md#was-trägt-der-wind-mit-sich)
 
 ## 1.0.0.0 · Vom Wetter bis zum Hofverkauf
 
