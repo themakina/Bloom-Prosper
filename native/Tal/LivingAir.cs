@@ -165,9 +165,9 @@ internal sealed class LivingAir
             for(int i=0;i<nodes[kind].Multimesh.InstanceCount;i++)Add(kind,V.Zero,kind==0?i:1000*kind+i);
     }
 
-    // Dust of the day, the strongest regional gust of the moment and
+    // Fields that give dust, the strongest regional gust of the moment and
     // whether leaves lie open and dry enough for the wind.
-    internal void Conditions(float dryness,float strongest,bool leaves){dust=dryness;gust=strongest;loose=leaves;}
+    internal void Conditions(float dusty,float strongest,bool leaves){dust=dusty;gust=strongest;loose=leaves;}
 
     // The fields of the wind map (dust, height, litter, blossom) and the spot
     // the view looks at (bp_focus). Seats move only once it has gone two metres.

@@ -128,11 +128,14 @@ public sealed partial class Valley
     // From this much litter on a square metre leaves are seen lying about.
     public const int LitterSeen=8;
 
-    // Ground that has dried off gives dust: none while it rains, snows or
-    // the mist hangs, hardly any on the day after rain, all of it from the
-    // fourth dry day. Snow on the ground binds it.
-    public float Dustiness=>F.Weather is "rain" or "snow" or "mist"||SnowCover>0?0:
-        Math.Clamp((80-S.Water.OpenGround)/60f,0,1);
+    // Rain, snow, mist and snow on the ground bind all dust.
+    internal bool DustWeather=>F.Weather is not ("rain" or "snow" or "mist")&&SnowCover<=0;
+
+    // How dry open ground is at its place: wet from 80 % moisture, as dry as
+    // it gets at 20 %. In the sun and wind it dries a day or two before the
+    // ground in a hollow, in the shade or behind a wall.
+    static float DryShare(int moisture)=>Math.Clamp((80-moisture)/60f,0,1);
+    public float DrynessAt(Cell p)=>GroundMoisture(p) is int m?DryShare(m):0;
 
     // Bare ground only. Gravel paths wear open under feet and wheels, a
     // trodden meadow shows its soil, a bed gives dust while its own soil is
@@ -145,30 +148,37 @@ public sealed partial class Valley
         float open=bed.Crop==""||bed.Age==0?1:bed.Age*2<bed.Definition.Days?.7f:.25f;
         return open*Math.Clamp((40-Game.Moisture(bed))/30f,0,1);
     }
+    // A bed answers with its own soil, other ground with how dry it is at
+    // its place.
     public float DustAt(Cell p)
     {
-        if(!p.Inside)return 0;
-        float dry=Dustiness;
-        return dry<=0?0:dry*BareGround(At(p),p);
+        if(!p.Inside||!DustWeather)return 0;
+        var site=At(p);
+        float bare=BareGround(site,p);
+        return bare<=0?0:site?.Kind=="bed"?bare:bare*DrynessAt(p);
     }
     // The whole valley at once, 255 for the dustiest ground: DustAt of
     // every field in one pass.
     public byte[] DustSources()
     {
         var dust=new byte[Cell.Count];
-        float dry=Dustiness;
-        if(dry<=0)return dust;
+        if(!DustWeather)return dust;
+        var grid=Climate;
+        float Dry(Cell c){float rate=grid.Drying(c);return float.IsNaN(rate)?0:DryShare(OpenMoisture(rate));}
         static byte Share(float dust)=>(byte)Round(255*dust);
         if(Diary.Nature?.Land is {} land)
             for(int i=0;i<dust.Length;i++)
-                if(land.Tracks[i]>40)dust[i]=Share(dry*Math.Clamp((land.Tracks[i]-40)/160f,0,1));
+                if(land.Tracks[i]>40)dust[i]=Share(Math.Clamp((land.Tracks[i]-40)/160f,0,1)*Dry(Cell.At(i)));
         // Backwards, so that a field shared by two angled sites belongs to
         // the one that At() finds.
         for(int n=S.Sites.Count-1;n>=0;n--){
             var site=S.Sites[n];
             bool open=site.Kind is "path" or "bed";
-            foreach(var c in site.Cells())
-                if(c.Inside)dust[c.Index]=open?Share(dry*BareGround(site,c)):(byte)0;
+            foreach(var c in site.Cells()){
+                if(!c.Inside)continue;
+                float bare=open?BareGround(site,c):0;
+                dust[c.Index]=bare<=0?(byte)0:Share(site.Kind=="bed"?bare:bare*Dry(c));
+            }
         }
         return dust;
     }

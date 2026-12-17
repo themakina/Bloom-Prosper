@@ -338,20 +338,20 @@
       "supplement": [
         "Spaetfrost-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "3c452774faf88186b5747bde18be217e28fc7a642b49ecc6302ae17d55edd810",
+      "results": "7f727b817e8aab369acbfc7add69c6c90c14fe9dab2b3fa60cdda6e65072c165",
+      "supplement": [
+        "Inspektor-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "c4d44749596ff75effc2d7265e75a1b4106c0e080d0c8eda4c19bde029c4ef79",
-  "results": "128c48bdc4ec96dc180a4f10c6cb8dac89df7103b12bc12cd3cc8be9abd8370f",
+  "code": "c76c5a8f104d07a85fd33227591c288103ca877ee58bd4562d3e860a3c3b29d4",
+  "results": "4b6a91d48407d2e8f6b5d3a32b8e429aa9e2e034e72f19f6101f0cbc6fe65248",
   "supplement": [
-    "Aufschlag-Linux.txt",
-    "Haustuerzuschlag-Linux.txt"
-  ],
-  "parallel": {
-    "Aufschlag-Linux.txt": {
-      "platform": "Linux",
-      "code": "1a435d7df70971791803cd42c7d20f3a9dff0490c8325f60ee6fc90e2c49f755",
-      "results": "94f730377f3ac340c6a495c16848f917332a16d6a617e6b6e602c4e9c38f813d"
-    }
-  }
+    "Bodenfeuchte-Linux.txt"
+  ]
 }

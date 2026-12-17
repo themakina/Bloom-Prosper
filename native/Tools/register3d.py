@@ -55,7 +55,7 @@ LOG.update(Klangkern='Klangmessung-Linux',Klangspiel='Klangmessung-Linux')
 PROBE_TYPES.update(Klangkern='Kern',Klangspiel='Spiel')
 EVIDENCE.update(Klangkern='Klang und Hörmodell im Linux-Kern',Klangspiel='Linux-Client ohne Bild- und Tonausgabe')
 # Direct actions at objects: catalogue in the core, world menu, markers and the break in the client.
-LOG.update(Griffkern='Weltgriffe-Linux',Griffspiel='Weltgriffe-Linux')
+LOG.update(Griffkern='Inspektor-Linux',Griffspiel='Inspektor-Linux')
 PROBE_TYPES.update(Griffkern='Kern',Griffspiel='Spiel')
 EVIDENCE.update(Griffkern='Handgriffe im Linux-Kern',Griffspiel='Linux-Client ohne Bildausgabe')
 # Breeding: heredity, seed lots, crossing and the breeding book in the core, seed bank and bed panel in the client.
@@ -74,6 +74,7 @@ EVIDENCE.update(Schalterspiel='Linux-Client ohne Bildausgabe')
 LOG.update(Windkern='Pflanzenwind-Linux',Windkarte='Pflanzenwind-Linux')
 EVIDENCE.update(Windkern='Ortswind und Windlast im Linux-Kern')
 LOG.update(Windkern='Luftfracht-Linux',Windkarte='Luftfracht-Linux')
+LOG.update(Windkern='Bodenfeuchte-Linux',Windkarte='Bodenfeuchte-Linux')
 # Cost accounting: the complete core run and the complete client run share their own Linux log.
 LOG.update(Betriebkern='Haustuerzuschlag-Linux',Betriebspiel='Haustuerzuschlag-Linux')
 PROBE_TYPES.update(Betriebkern='Kern',Betriebspiel='Spiel')
