@@ -494,6 +494,7 @@ public sealed partial class Valley
     internal static double Turnaround(int stops)=>(1+2*stops)*AwakeStep*ClockRate;
     public void Advance(double seconds){
         if(!double.IsFinite(seconds)||seconds<0||seconds>3600)throw new ArgumentOutOfRangeException(nameof(seconds));
+        if(FarmClosed)return;
         ReviewChanges();
         while(seconds>1e-8){
             bool asleep=Sleeping;
@@ -610,6 +611,7 @@ public sealed partial class Valley
         if(result.Message!="")Say(result.Message,AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||Shipping(j.Tool)||j.Tool is "sift" or "blend" or "sell" or "harvest" or "save_seed" or "cross" or "pick" or "plant" or "cook" or "jar"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
     }
     public Result Finish(){
+        if(FarmClosed)return No("Der Hof ist aufgegeben. Lade einen Spielstand oder beginne einen neuen Hof.");
         if(Busy||Player.Next!=null||Helper.Next!=null)return No("Erst Arbeiten abschließen oder abbrechen.");
         return CloseDate(false);
     }

@@ -451,6 +451,8 @@ police31|TalCore/CropCover.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK ERNTEVE
 policekasse31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK ERNTEVERSICHERUNG KASSE ·|EnterpriseChecks
 haushalt31|TalCore/HouseholdBook.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK HAUSHALTSBUCH ·|Households
 haushaltfenster31|Tal/BudgetBook.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK HAUSHALTSBUCH FENSTER ·|EnterpriseChecks
+aufgabe31|TalCore/Financing.cs|TalTests/FinanceTests.cs|Betriebkern|OK BETRIEBSAUFGABE ·|Closure
+aufgabefenster31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK BETRIEBSAUFGABE IM SPIEL ·|EnterpriseChecks
 lastgrenze31|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|KIkern|OK MODELLDIENST ·|Run
 lastfenster31|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|KIspiel|OK KI-MODULE 3D ·|MindDeskChecks
 echtmatrix31|TalCore/ModelAdvice.cs|TalTests/RealModelTests.cs|Modellkern|OK ECHTMODELL MATRIX · gemma-4-12b-it ·|Matrix

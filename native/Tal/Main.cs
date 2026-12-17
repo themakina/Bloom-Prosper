@@ -335,6 +335,11 @@ public partial class Main:Node3D
         if(what==NotificationWMWindowFocusOut&&loaded&&!Testing){padDrag=pan=orbit=false;if(turnStart!=null)EndTurn(false);else if(Nodes)DropPoint(false);else ResetDrawing();Paused=true;}
     }
     void Simulate(float dt){
+        // Nach der Betriebsaufgabe steht die Zeit still. Es bleiben Laden oder ein neues Spiel.
+        if(V.FarmClosed){
+            if(Panel!="profiles"&&!Photo){Open("profiles");Tell(V.CreditWarning(true)??"Der Hof ist aufgegeben.");}
+            return;
+        }
         if(Frozen)return;
         int day=V.F.Day;
         bool resting=V.Resting;

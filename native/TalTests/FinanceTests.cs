@@ -13,9 +13,9 @@ static class FinanceTests
     static void Until(Valley v,int day){
         while(v.F.Day<day)Good(v.Finish());
     }
-    static Valley Loan(bool aid=true,bool insolvency=false){
+    static Valley Loan(bool aid=true,bool insolvency=false,bool closure=false){
         var v=Valley.Create(263);
-        Good(v.SetMoneyRules(new(CreditRisk.Normal,aid,insolvency)));
+        Good(v.SetMoneyRules(new(CreditRisk.Normal,aid,insolvency,closure)));
         Check(v.CreditLimit()==25,"Startlimit");
         var quote=v.FinancePlan(CreditAction.Borrow,25,2);
         Good(v.AcceptFinance(quote));
@@ -51,7 +51,7 @@ static class FinanceTests
         Check(v.F.Money==1&&v.Bank.Loan?.Due==8&&v.Bank.Cases==0,"kein erzwungener Dispo");
         Until(v,120);v=Reload(v);
         Check(v.Bank.Cases==0&&v.Bank.Loan!.Balance==25.25m&&v.F.Money==1,"endlose Sandbox und rollierendes Buch");
-        v=Loan(true,true);
+        v=Loan(true,true,true);
         assets=Lamps(v);
         Until(v,14);
         Check(v.CreditWarning()?.Contains("Tag 15 die Sanierung")==true,"Konkrete Warnung vor Ende der Schonfrist");
@@ -112,5 +112,36 @@ static class FinanceTests
         v=Loan();v.S.Finance=v.Bank with{Loan=v.Bank.Loan! with{Deferred=true,Carry=.25m}};Reject(v);
         Console.WriteLine("OK Hofkasse · Regelbindung, Grenzen, veralteter Antrag, Zins statt Kreditumsatz, Stundung, Verlängerung und manipulierte Buchungen");
         Risk();
+        Closure();
+    }
+    // Optional closure: only with the recovery procedure, never before four weeks of recovery,
+    // and every payment keeps the farm alive for another week.
+    static void Closure(){
+        Check(!Valley.Create(263).SetMoneyRules(new(CreditRisk.Normal,true,false,true)).Ok,"Aufgabe ohne Verfahren");
+        var keep=Loan(true,true);Lamps(keep);
+        Until(keep,60);
+        Check(keep.Bank.Loan is {Crisis:15}&&!keep.FarmClosed&&keep.ClosingDay()==0,"ohne Regel bleibt der Hof");
+        var v=Loan(true,true,true);
+        var lamps=Lamps(v);
+        Until(v,16);
+        Check(v.Bank.Loan is {Crisis:15}&&v.ClosingDay()==43&&v.CreditWarning(true)?.Contains("Abend von Tag 43")==true,"Frist ab Sanierung");
+        Until(v,40);
+        Good(v.SellParts(v.Buyback(lamps[0].Id)));
+        int last=0;bool warned=false;decimal paid=v.Bank.Repaid+v.Bank.Interest;
+        while(!v.FarmClosed&&v.F.Day<90){
+            int day=v.F.Day;
+            if(v.ClosingDay()==day)warned=v.CreditWarning()?.Contains($"Abend von Tag {day} endet der Hof")==true;
+            Good(v.Finish());
+            if(v.Bank.Repaid+v.Bank.Interest>paid){last=day;paid=v.Bank.Repaid+v.Bank.Interest;}
+            if(day%4==0)v=Reload(v);
+        }
+        v=Reload(v);
+        Check(v.FarmClosed&&last>40&&v.Bank.Closed==last+Financing.Silence&&warned,"Ende eine Woche nach der letzten Rate");
+        int closed=v.F.Day;double minutes=v.F.Minutes;v.Advance(600);
+        Check(!v.Finish().Ok&&v.F.Day==closed&&v.F.Minutes==minutes&&v.ClosingDay()==0&&
+            v.CreditWarning()?.StartsWith($"Betriebsaufgabe an Tag {v.Bank.Closed}")==true,"Stillstand nach der Aufgabe");
+        var forged=Reload(v);forged.S.Finance=forged.Bank with{Rules=forged.Bank.Rules with{Closure=false}};Reject(forged);
+        forged=Reload(v);forged.S.Finance=forged.Bank with{Closed=42};Reject(forged);
+        Console.WriteLine($"OK BETRIEBSAUFGABE · nur mit Verfahren, Frist 28 Tage ab Sanierung, letzte Rate an Tag {last}, Aufgabe an Tag {v.Bank.Closed}, Stillstand, Speichern und Laden, ohne Regel 60 Tage erhalten");
     }
 }

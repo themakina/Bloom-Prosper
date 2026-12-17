@@ -79,6 +79,7 @@ public partial class Hud
             T("Vertrag aktiv   ·   "+riskNames[(int)terms.Risk],546,350,816,22,Green);
             T("Stundung und Verlängerung   ·   "+(terms.Aid?"einmal je Kredit":"aus"),546,401,846,19,Ink);
             T("Insolvenz mit Sanierung   ·   "+(terms.Insolvency?"aktiv":"aus"),546,442,846,19,Ink);
+            T("Betriebsaufgabe   ·   "+(terms.Closure?"nach vier Wochen Sanierung und einer Woche ohne Rate":"aus"),546,483,846,19,Ink);
             Button(546,702,310,47,"Zum Vertrag",()=>FinanceSection(FinanceView.Plan),true);
         }else{
             for(int i=0;i<4;i++){
@@ -89,7 +90,9 @@ public partial class Hud
             else{
                 T($"{Measures.Number(terms.Rate*100,Unit.Percent)} % je 7 Spieltage   ·   Basis {Euro.Show(terms.BaseLimit)}   ·   höchstens 200,00 €",546,407,844,19,Green);
                 Toggle("credit.aid",546,459,410,"Stundung und Verlängerung",terms.Aid,n=>terms=terms with{Aid=n},"Jede Hilfe höchstens einmal. Stundung kostet eine zusätzliche Zinsperiode.");
-                Toggle("credit.crisis",974,459,416,"Insolvenz mit Sanierung",terms.Insolvency,n=>terms=terms with{Insolvency=n},"Nach 7 Tagen Zahlungsrückstand. Du behältst den Hof.");
+                Toggle("credit.crisis",974,459,416,"Insolvenz mit Sanierung",terms.Insolvency,n=>terms=terms with{Insolvency=n,Closure=n&&terms.Closure},"Nach 7 Tagen Zahlungsrückstand. Du behältst den Hof.");
+                if(terms.Insolvency)Toggle("credit.closure",974,503,416,"Betriebsaufgabe",terms.Closure,n=>terms=terms with{Closure=n},
+                    "Freiwillig. Nach vier Wochen Sanierung endet der Hof, sobald eine Woche ohne Rate vergeht.");
             }
             ConfirmButton(546,702,310,47,"Regeln speichern",()=>{
                 if(App.Act(V.SetMoneyRules(terms),true))FinanceSection(FinanceView.Plan);
@@ -98,8 +101,9 @@ public partial class Hud
             Button(870,702,300,47,"Zum Ratenplan",()=>FinanceSection(FinanceView.Plan));
         }
         if(terms.Risk!=CreditRisk.Off){
-            Hint(terms.Insolvency?"Nach sieben Tagen mit offener Rate beginnt die Sanierung. Zinsen stoppen. Der Fonds erhält ab dem Folgeabend die Hälfte der Kasse über 8,00 €. Nach der letzten Zahlung ruhen Anträge 28 Tage.":
-                "Bei knapper Kasse bleibt die Rate offen. Sie wird jeden Abend erneut geprüft. Es gibt keine Strafzinsen und keine automatische Auflösung.",546,548,840,Ink,19,27);
+            Hint(terms.Insolvency?"Nach sieben Tagen mit offener Rate beginnt die Sanierung. Zinsen stoppen. Der Fonds erhält ab dem Folgeabend die Hälfte der Kasse über 8,00 €. Nach der letzten Zahlung ruhen Anträge 28 Tage."+
+                (terms.Closure?" Mit Betriebsaufgabe endet der Hof nach vier Wochen Sanierung, sobald eine Woche ohne Rate vergeht.":""):
+                "Bei knapper Kasse bleibt die Rate offen. Sie wird jeden Abend erneut geprüft. Es gibt keine Strafzinsen und keine automatische Auflösung.",546,556,840,Ink,19,27);
         }
     }
     void RatePreview(Financing bank){
