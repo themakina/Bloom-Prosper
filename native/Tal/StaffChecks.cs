@@ -442,6 +442,11 @@ public partial class Main
         Hit("Vorrang Jäten und Kompost Sehr hoch");yield return 0;
         Must(V.AreaRank("care")==2&&V.OpenStaffTasks()[0] is {Tool:"weed",Rank:2},"Jäten auf Sehr hoch");
         controls=Ui.AuditPremium();
+        Hit("Vorrang für Tomke");yield return 0;
+        Hit("Vorrang Tomke Ernte Niedrig");yield return 0;
+        Must(V.AreaRank(V.Employee("tomke")!,"harvest")==5&&V.AreaRank("harvest")==Valley.NormalRank&&Ui.HasAction("Vorrang Tomke Ernte Wie Hof"),"Eigene Stufe für Tomke");
+        int ownControls=Ui.AuditPremium();
+        Hit("Vorrang Hof");yield return 0;
         Tab("Aufgaben",1);yield return 0;
         int dry=V.OpenStaffTasks().First(t=>t.Tool=="water"&&t.Holder==""&&!V.F.Find(t.Site)!.Weed).Site;
         Hit($"Sofort water {dry}");yield return 0;
@@ -449,7 +454,7 @@ public partial class Main
         int listControls=Ui.AuditPremium();
         Slot=3;Must(Save(false),"Speichern mit Vorrang");
         var ranked=V;Load(3);yield return 0;
-        Must(V!=ranked&&V.AreaRank("care")==2&&V.PinOf("water",dry)==1,"Vorrang nach dem Laden");
+        Must(V!=ranked&&V.AreaRank("care")==2&&V.PinOf("water",dry)==1&&Valley.OwnRank(V.Employee("tomke")!,"harvest")==5,"Vorrang nach dem Laden");
         Open("");yield return 0;
         var worker=V.Employee("tomke")!;
         Must(Act(V.BookShift("tomke",V.F.Day,480,360)),"Schicht für den Vorrang");
@@ -458,8 +463,9 @@ public partial class Main
         Until(()=>worker.Body.Jobs.FirstOrDefault()?.Tool=="weed","Danach Jäten");
         Must(V.OpenStaffTasks().Any(t=>t.Tool=="water"&&t.Holder==""),"Jäten vor dem übrigen Gießen");
         Until(()=>V.PinOf("water",dry)==0,"Gegossenes Beet verliert die Vorziehung");
-        GD.Print("OK PERSONAL VORRANG · im Personalfenster Jäten und Kompost auf Sehr hoch und ein trockenes Beet mit Sofort vorgezogen, nach dem Laden unverändert · ",
-            "Tomke gießt zuerst das vorgezogene Beet und jätet danach vor dem übrigen Gießen · ",controls," und ",listControls," Bedienflächen ohne Überlagerung");
+        GD.Print("OK PERSONAL VORRANG · im Personalfenster Jäten und Kompost auf Sehr hoch, für Tomke die Ernte auf Niedrig und ein trockenes Beet mit Sofort vorgezogen, ",
+            "nach dem Laden unverändert · Tomke gießt zuerst das vorgezogene Beet und jätet danach vor dem übrigen Gießen · ",
+            controls,", ",ownControls," und ",listControls," Bedienflächen ohne Überlagerung");
         // The camera probe follows without a frame of its own. Leave no window behind.
         Open("");yield return 0;
         Store=primary;Slot=slot;

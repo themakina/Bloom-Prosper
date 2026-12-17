@@ -141,16 +141,25 @@ public sealed partial class Valley
     static bool ValidTaskKey(string key)=>key.Split(' ') is [var tool,var id]&&StaffTools.Contains(tool)&&int.TryParse(id,out _);
     public int AreaRank(string area)=>S.Staff?.Ranks is {} ranks&&ranks.TryGetValue(area,out int rank)?rank:NormalRank;
     public int PinOf(string tool,int site)=>S.Staff?.Pins is {} pins&&pins.TryGetValue(TaskKey(tool,site),out int pin)?pin:0;
-    // The level of a task now and why. Work below Normal rises one level for every three hours it waits while staff are
-    // on duty, never above Normal, so that nothing is left lying for good.
+    // A person's own level of an area, else the level of the farm.
+    public static int OwnRank(Worker w,string area)=>w.Ranks is {} own&&own.TryGetValue(area,out int rank)?rank:0;
+    public int AreaRank(Worker w,string area)=>OwnRank(w,area) is >0 and var own?own:AreaRank(area);
+    int Waited(string tool,int site)=>S.Staff?.Waits is {} waits&&waits.TryGetValue(TaskKey(tool,site),out int w)?w:0;
+    // Work below Normal rises one level for every three hours it waits while staff are on duty, never above Normal,
+    // so that nothing is left lying for good.
+    static int Lifted(int rank,int waited)=>rank>NormalRank&&waited>=RankRise?Math.Max(NormalRank,rank-waited/RankRise):rank;
+    // The level of a task now and why.
     public (int Rank,string Why) TaskRank(string tool,int site){
         if(PinOf(tool,site) is >0 and var pin)return (pin,"vorgezogen");
         string area=AreaOf(tool);
-        int rank=AreaRank(area);
-        int waited=S.Staff?.Waits is {} waits&&waits.TryGetValue(TaskKey(tool,site),out int w)?w:0;
-        if(rank>NormalRank&&waited>=RankRise)return (Math.Max(NormalRank,rank-waited/RankRise),$"wartet seit {waited/60} h");
+        int rank=AreaRank(area),waited=Waited(tool,site),lifted=Lifted(rank,waited);
+        if(lifted<rank)return (lifted,$"wartet seit {waited/60} h");
         return (rank,rank==NormalRank?"":AreaName(area));
     }
+    // The level of a task for one person: pinned work first for everyone, else the person's own level, lifted by waiting too.
+    public int RankFor(Worker w,StaffTask t)=>w.Ranks==null||t.Why=="vorgezogen"?t.Rank:Lifted(AreaRank(w,AreaOf(t.Tool)),Waited(t.Tool,t.Site));
+    // Low work waits and rises when the farm or anyone of the staff keeps its area below Normal.
+    bool LowArea(string area)=>AreaRank(area)>NormalRank||Crew.Any(w=>OwnRank(w,area)>NormalRank);
     public Result SetAreaRank(string area,int rank){
         if(!WorkAreas.Contains(area)||rank is <1 or >6)return No("Bitte einen Arbeitsbereich und eine Stufe von 1 bis 6 wählen.");
         if(AreaRank(area)==rank)return No($"{AreaName(area)} hat bereits die Stufe {RankNames[rank]}.");
@@ -160,6 +169,19 @@ public sealed partial class Valley
         if(ranks.Count==0)book.Ranks=null;
         Revision++;
         return Yes($"{AreaName(area)}   ·   Stufe {RankNames[rank]}. Das Personal nimmt die Arbeit mit der höchsten Stufe zuerst, begonnene Arbeit läuft zu Ende.");
+    }
+    // A person's own level of an area. Level 0 follows the farm again.
+    public Result SetPersonRank(string key,string area,int rank){
+        if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf dem Hof.");
+        if(!WorkAreas.Contains(area)||rank is <0 or >6)return No("Bitte einen Arbeitsbereich und eine Stufe von 1 bis 6 wählen.");
+        if(OwnRank(w,area)==rank)return No(rank==0?$"{w.Name} folgt im Bereich {AreaName(area)} bereits dem Hof.":$"{w.Name} hat im Bereich {AreaName(area)} bereits die Stufe {RankNames[rank]}.");
+        if(rank==0){
+            w.Ranks!.Remove(area);
+            if(w.Ranks.Count==0)w.Ranks=null;
+        }else (w.Ranks??=[])[area]=rank;
+        Revision++;
+        return Yes(rank==0?$"{w.Name}   ·   {AreaName(area)} wieder wie der Hof, Stufe {RankNames[AreaRank(area)]}.":
+            $"{w.Name}   ·   {AreaName(area)} auf Stufe {RankNames[rank]}. Für alle anderen gilt weiter die Stufe des Hofs.");
     }
     // One open task taken first, or back to the level of its area.
     public Result PinTask(string tool,int site,bool on){
@@ -183,7 +205,7 @@ public sealed partial class Valley
     }
     // Every five minutes: waiting work below Normal ages while staff are on duty. A pin ends when its task is no longer open.
     void AgeTasks(){
-        if(S.Staff is not {} book||book.Ranks==null&&book.Pins==null&&book.Waits==null)return;
+        if(S.Staff is not {} book||book.Ranks==null&&book.Pins==null&&book.Waits==null&&!book.Crew.Any(w=>w.Ranks!=null))return;
         bool duty=Crew.Any(w=>w.OnDuty&&F.Minutes<w.Until);
         var open=OpenStaffTasks();
         if(book.Pins is {} pins){
@@ -192,7 +214,7 @@ public sealed partial class Valley
         }
         Dictionary<string,int> waits=[];
         foreach(var t in open){
-            if(t.Holder!=""||!t.Wanted||t.Tool=="sow"||PinOf(t.Tool,t.Site)>0||AreaRank(AreaOf(t.Tool))<=NormalRank)continue;
+            if(t.Holder!=""||!t.Wanted||t.Tool=="sow"||PinOf(t.Tool,t.Site)>0||!LowArea(AreaOf(t.Tool)))continue;
             string key=TaskKey(t.Tool,t.Site);
             int value=(book.Waits is {} old&&old.TryGetValue(key,out int w)?w:0)+(duty?5:0);
             if(value>0)waits[key]=value;
@@ -447,10 +469,11 @@ public sealed partial class Valley
         if(!w.Auto||!w.OnDuty||F.Minutes>=w.Until||a.Jobs.Count>0)return;
         StableShort(w);
         var at=a.Next??a.At;
-        // The highest level first. Within a level animals come before crops, water and care, then the nearest place.
+        // The highest level first, by the person's own level where one is set. Within a level animals come before crops,
+        // water and care, then the nearest place.
         foreach(var task in OpenStaffTasks().Where(t=>t.Holder==""&&t.Wanted&&Array.IndexOf(StaffOrder,t.Tool)>=0&&
                 (w.Load==null||LoadJob(t.Tool))&&Duty(w,t.Tool))
-            .OrderBy(t=>t.Rank).ThenBy(t=>Array.IndexOf(StaffOrder,t.Tool))
+            .OrderBy(t=>RankFor(w,t)).ThenBy(t=>Array.IndexOf(StaffOrder,t.Tool))
             .ThenBy(t=>By(t.Site)!.Door is var d?Math.Max(Math.Abs(d.X-at.X),Math.Abs(d.Z-at.Z)):0).ThenBy(t=>t.Site)){
             var job=StaffJob(task.Tool,By(task.Site)!);
             if(!QuoteStaff(w,job).Ok)continue;
@@ -685,6 +708,7 @@ public sealed partial class Valley
         }
         if(book.Crew.Count(w=>w?.Lead==true)>1)return false;
         if(book.Ranks is {} ranks&&ranks.Any(r=>!WorkAreas.Contains(r.Key)||r.Value is <1 or >6))return false;
+        if(book.Crew.Any(w=>w?.Ranks is {} own&&own.Any(r=>!WorkAreas.Contains(r.Key)||r.Value is <1 or >6)))return false;
         if(book.Pins is {} pinned&&(pinned.Count>PinLimit||pinned.Any(p=>!ValidTaskKey(p.Key)||p.Value is <1 or >6)))return false;
         if(book.Waits is {} waiting&&(waiting.Count>512||waiting.Any(p=>!ValidTaskKey(p.Key)||p.Value is <=0 or >100000)))return false;
         HashSet<string> keys=[];HashSet<int> sites=[],carried=[];HashSet<(int,string)> stalls=[];

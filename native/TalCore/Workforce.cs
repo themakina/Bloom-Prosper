@@ -86,6 +86,8 @@ public sealed class Worker
     public Agent Body=new();
     public List<Cell> Way=[];
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Load;
+    // Own levels of some work areas. They replace the level of the farm for this person.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Ranks;
     [JsonIgnore] public bool OnDuty=>Until>0;
     [JsonIgnore] public string Name=>Body.Name;
     [JsonIgnore] public Applicant Card=>Applicant.Find(Key)!;

@@ -1140,12 +1140,31 @@ static class WorkforceTests
         Drain(w2);
         for(int i=0;i<200;i++)w2.Advance(.05);
         Check(w2.S.Staff!.Waits?.ContainsKey("water "+dry)!=true,"Erledigt vergisst die Wartezeit");
+        // A person's own level replaces the level of the farm for this person only.
+        var w3=Farm();w3.F.Money=200;
+        foreach(int i in (int[])[0,2])w3.F.Tiles[i].Weed=true;
+        Accept(w3.Engage("tomke",Contract.Aushilfe));
+        Accept(w3.SetAreaRank("care",2));
+        Accept(w3.SetPersonRank("tomke","water",1));
+        var own=w3.Employee("tomke")!;
+        Check(w3.AreaRank(own,"water")==1&&w3.AreaRank(own,"care")==2&&w3.AreaRank("water")==Valley.NormalRank&&
+            !w3.SetPersonRank("tomke","water",1).Ok&&!w3.SetPersonRank("tomke","garden",2).Ok&&!w3.SetPersonRank("tomke","water",7).Ok&&
+            !w3.SetPersonRank("nobody","water",2).Ok,"Eigene Stufe einmal und gültig");
+        Accept(w3.BookShift("tomke",w3.F.Day,480,360));
+        Until(w3,()=>own.Body.Jobs.Any(j=>j.Tool!="fill"),"Erster Auftrag mit eigener Stufe");
+        Check(own.Body.Jobs.First(j=>j.Tool!="fill").Tool=="water","Eigene Stufe vor der des Hofs · "+string.Join(", ",own.Body.Jobs.Select(w3.StaffJobTitle)));
+        Check(ValleyStore.Encode(Reload(w3)).SequenceEqual(ValleyStore.Encode(w3)),"Neuladen mit eigener Stufe");
+        Accept(w3.SetPersonRank("tomke","water",0));
+        Check(own.Ranks==null&&w3.AreaRank(own,"water")==Valley.NormalRank&&!w3.SetPersonRank("tomke","water",0).Ok,"Wieder wie der Hof");
+        var mixed=Reload(w3);mixed.Employee("tomke")!.Ranks=new(){["water"]=9};
+        try{ValleyStore.Encode(mixed);Check(false,"Ungültige eigene Stufe angenommen");}catch(InvalidDataException){}
         var damaged=Reload(v);damaged.S.Staff!.Ranks=new(){["care"]=7};
         try{ValleyStore.Encode(damaged);Check(false,"Ungültige Stufe angenommen");}catch(InvalidDataException){}
         damaged=Reload(v);damaged.S.Staff!.Pins=new(){["dig 3"]=1};
         try{ValleyStore.Encode(damaged);Check(false,"Ungültige Vorziehung angenommen");}catch(InvalidDataException){}
         Console.WriteLine("OK PERSONAL Vorrang · Jäten auf Sehr hoch vor dem Gießen, ein Beet Sofort vor allem, begonnene Arbeit läuft zu Ende, "+
-            "erledigt endet die Vorziehung · Gießen auf Freie Kapazität steigt nach drei Stunden im Dienst auf Niedrig und höchstens bis Normal, auch nach dem Laden · ungültige Stufen abgelehnt");
+            "erledigt endet die Vorziehung · Gießen auf Freie Kapazität steigt nach drei Stunden im Dienst auf Niedrig und höchstens bis Normal, auch nach dem Laden · "+
+            "eigene Stufe Sofort für Gießen geht bei Tomke der Stufe des Hofs vor, wieder wie der Hof auf Wunsch · ungültige Stufen abgelehnt");
     }
 
     public static void Run(){

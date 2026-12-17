@@ -10,7 +10,7 @@ public partial class Hud
     // Die rechte Spalte der Team-Seite zeigt einen Bereich zur Zeit: Schicht, Zuständigkeit oder Lohn und Entwicklung.
     static readonly string[] teamParts=["Schicht","Zuständigkeit","Lohn und Entwicklung"];
     static readonly float[] partX=[1000,1111,1257],partW=[105,140,188];
-    string staffKey="",hireKey="",courseField="care",rosterFor="";
+    string staffKey="",hireKey="",courseField="care",rosterFor="",rankFor="";
     bool dismissing;
     // Read by the client probe.
     internal (int Tab,string Person,string Applicant,int Rows) StaffView=>(staffTab,staffKey,hireKey,taskRows.Count);
@@ -410,28 +410,53 @@ public partial class Hud
         "Nach der übrigen Arbeit. Wartet sie drei Stunden im Dienst, steigt sie auf Normal.",
         "Nur wenn sonst nichts ansteht. Wartet die Arbeit, steigt sie alle drei Stunden im Dienst eine Stufe, höchstens bis Normal."];
     void StaffRanks(List<Worker> crew,IReadOnlyList<StaffTask> open){
-        T("ARBEITSBEREICH",546,174,150,14,Fade);T("STUFE   ·   DAS PERSONAL NIMMT DIE HÖCHSTE ZUERST",706,174,700,14,Fade);
+        // The levels of the farm for everyone, or the own levels of one person.
+        var who=crew.Find(w=>w.Key==rankFor);
+        if(who==null)rankFor="";
+        ChoiceButton(546,152,150,36,"Ganzer Hof",()=>rankFor="",who==null,size:15,control:"Vorrang Hof",
+            advice:"Stufen für das ganze Personal. Eine Person kann für einzelne Bereiche eigene Stufen haben.");
+        for(int c=0;c<crew.Count;c++){
+            var w=crew[c];string key=w.Key;
+            ChoiceButton(706+160*c,152,150,36,FirstName(w),()=>rankFor=key,who==w,size:15,control:"Vorrang für "+FirstName(w),
+                advice:$"Eigene Stufen für {w.Name}. Sie ersetzen für diese Person die Stufen des Hofs.");
+        }
+        T("ARBEITSBEREICH",546,210,150,14,Fade);
+        T(who==null?"STUFE FÜR ALLE   ·   DAS PERSONAL NIMMT DIE HÖCHSTE ZUERST":$"EIGENE STUFE VON {FirstName(who).ToUpperInvariant()}   ·   „WIE HOF“ FOLGT DEM GANZEN HOF",706,210,720,14,Fade);
         for(int i=0;i<Valley.WorkAreas.Length;i++){
             string area=Valley.WorkAreas[i];
-            int y=194+66*i,rank=V.AreaRank(area),free=0;
+            int y=228+62*i,rank=V.AreaRank(area),free=0;
             foreach(var t in open)if(t.Holder==""&&t.Wanted&&t.Tool!="sow"&&Valley.AreaOf(t.Tool)==area)free++;
-            Box(530,y,915,58,i%2==0?StaffRow:StaffRowAlt,11);
-            T(Valley.AreaName(area),546,y+20,150,16,Ink);
-            T(free==0?"nichts offen":free==1?"1 Aufgabe offen":$"{free} Aufgaben offen",546,y+41,150,14,Fade);
-            for(int k=1;k<=6;k++){
+            Box(530,y,915,54,i%2==0?StaffRow:StaffRowAlt,11);
+            T(Valley.AreaName(area),546,y+18,150,16,Ink);
+            if(who==null){
+                T(free==0?"nichts offen":free==1?"1 Aufgabe offen":$"{free} Aufgaben offen",546,y+38,150,14,Fade);
+                for(int k=1;k<=6;k++){
+                    int level=k;
+                    ChoiceButton(706+123*(k-1),y+7,117,40,Valley.RankNames[k],()=>App.Act(V.SetAreaRank(area,level),true),rank==k,size:15,
+                        control:$"Vorrang {Valley.AreaName(area)} {Valley.RankNames[k]}",advice:rankAdvice[k]);
+                }
+                continue;
+            }
+            int own=Valley.OwnRank(who,area);
+            string person=who.Key,name=FirstName(who);
+            T("Hof: "+Valley.RankNames[rank],546,y+38,150,14,own>0?Fade:Green);
+            for(int k=0;k<=6;k++){
                 int level=k;
-                ChoiceButton(706+123*(k-1),y+9,117,40,Valley.RankNames[k],()=>App.Act(V.SetAreaRank(area,level),true),rank==k,size:15,
-                    control:$"Vorrang {Valley.AreaName(area)} {Valley.RankNames[k]}",advice:rankAdvice[k]);
+                ChoiceButton(706+105*k,y+7,99,40,k==0?"Wie Hof":Valley.RankNames[k],()=>App.Act(V.SetPersonRank(person,area,level),true),own==k,size:14,
+                    control:$"Vorrang {name} {Valley.AreaName(area)} {(k==0?"Wie Hof":Valley.RankNames[k])}",
+                    advice:k==0?$"{name} folgt in diesem Bereich der Stufe des Hofs, zurzeit {Valley.RankNames[rank]}.":rankAdvice[k]);
             }
         }
         int pinned=open.Count(t=>t.Why=="vorgezogen"),waiting=open.Count(t=>t.Why.StartsWith("wartet",StringComparison.Ordinal));
-        T("EINZELNE AUFGABEN",546,484,400,14,Fade);
+        T("EINZELNE AUFGABEN",546,494,400,14,Fade);
         T((pinned==0?"Keine Aufgabe vorgezogen":pinned==1?"1 Aufgabe vorgezogen":$"{pinned} Aufgaben vorgezogen")+
-            (waiting>0?$"   ·   {waiting} steigen nach Wartezeit":""),546,510,880,17,Ink);
-        Hint("Das Personal nimmt die freie Arbeit mit der höchsten Stufe zuerst. Bei gleicher Stufe gehen Tiere vor Ernte, Gießen und Pflege, "+
+            (waiting>0?$"   ·   {waiting} steigen nach Wartezeit":""),546,518,880,17,Ink);
+        Hint(who!=null?$"Eigene Stufen gelten nur für {who.Name} und ersetzen dort die Stufe des Hofs. Vorgezogene Aufgaben bleiben für alle zuerst, "+
+            "begonnene Arbeit läuft zu Ende. Auch hier steigt Arbeit auf Niedrig oder Freie Kapazität alle drei Stunden im Dienst eine Stufe, höchstens bis Normal.":
+            "Das Personal nimmt die freie Arbeit mit der höchsten Stufe zuerst. Bei gleicher Stufe gehen Tiere vor Ernte, Gießen und Pflege, "+
             "danach zählt der kürzeste Weg. Begonnene Arbeit läuft zu Ende, damit niemand zwischen Aufgaben pendelt. Arbeit auf Niedrig oder "+
             "Freie Kapazität steigt alle drei Stunden im Dienst eine Stufe, höchstens bis Normal, und bleibt so nicht dauerhaft liegen. "+
-            "Unter Aufgaben ziehst du einzelne Arbeiten mit Sofort vor.",546,546,880,Fade,16,22);
+            "Unter Aufgaben ziehst du einzelne Arbeiten mit Sofort vor.",546,552,880,Fade,16,22);
         if(crew.Count==0)T("Noch niemand eingestellt. Die Stufen gelten, sobald Personal im Dienst ist.",546,680,880,15,Rust);
     }
 
