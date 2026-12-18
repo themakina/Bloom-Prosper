@@ -32,7 +32,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool hasLots=state.Free+state.Bound+state.Away>0;  // ↳ Initialisiert hasLots mit state.Free+state.Bound+state.Away>0
         Modal(139,65,1322,745,$"Einkochküche {kitchen.Id}   /   Tag {F.Day}   /   Rezept prüfen",g.Name);  // ↳ Ruft Modal auf
         LinkButton(1109,102,248,45,"Zurück zum Herd",()=>checkedRecipe="");  // ↳ Ruft LinkButton auf
-        LinkButton(861,102,228,45,cookingList.Count<Workshop.Slots?"Einplanen":"Kochplan voll",PlanCooking,control:"Rezept einplanen",advice:cookingList.Count<Workshop.Slots?"Nur im Kochplan vergleichen. Es wird nichts verbraucht.":"Öffne den Kochplan und entferne ein Rezept.");  // ↳ Ruft LinkButton auf.
         Box(169,193,670,572,new("edf0e7"),16);  // ↳ Ruft Box auf
         Icon(key,227,247,72);  // ↳ Ruft Icon auf
         T($"{g.Count} × {g.Ingredient} derselben Güte",288,234,517,23,Ink,false,true);  // ↳ Ruft T auf

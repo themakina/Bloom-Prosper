@@ -182,11 +182,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-schalter")){foreach(var frame in FaceChecks())yield return frame;FaceSummary();yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-grafik")){foreach(var frame in GraphicsChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-freight")){foreach(var frame in FreightChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
-        if(OS.GetCmdlineUserArgs().Contains("--tal-kochplan")){  // ↳ Startet die beiden gezielten Küchenproben auf Wunsch einzeln.
-            foreach(var frame in KitchenPlanChecks())yield return frame;  // ↳ Vergleicht gemeinsame Bestände für mehrere Rezepte.
-            foreach(var frame in PlumKitchenChecks())yield return frame;  // ↳ Verarbeitet die eigene Zwetschgenernte in der Küche.
-            yield break;  // ↳ Beendet danach den ausgewählten Prüfzweig.
-        }  // ↳ Schließt den getrennten Küchenlauf ab.
         if(OS.GetCmdlineUserArgs().Contains("--tal-content")){foreach(var frame in ContentChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-chronik")){foreach(var frame in ChronicleChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-personal")){foreach(var frame in StaffChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -323,9 +318,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in BotanyChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BotanyChecks()
         foreach(var frame in BreedingChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BreedingChecks()
         foreach(var frame in QualityChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus QualityChecks()
-        foreach(var frame in ContentChecks())yield return frame;  // ↳ Prüft den Weg vom Hofatlas zur Küche.
-        foreach(var frame in KitchenPlanChecks())yield return frame;  // ↳ Prüft mehrere Rezepte am selben Herd.
-        foreach(var frame in PlumKitchenChecks())yield return frame;  // ↳ Prüft die Verarbeitung der Zwetschgen auch im vollständigen Ablauf.
+        foreach(var frame in ContentChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ContentChecks()
         foreach(var frame in FreightChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FreightChecks()
         foreach(var frame in MindChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus MindChecks()
         foreach(var frame in MindDeskChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus MindDeskChecks()

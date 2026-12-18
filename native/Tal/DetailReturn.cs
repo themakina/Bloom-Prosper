@@ -11,14 +11,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von ReturnButton
     void FromRecipe(Action open){  // ↳ Definiert die Aktion FromRecipe
         var farm=V;int kitchen=App.Selected,grade=checkedGrade;string recipe=checkedRecipe;  // ↳ Initialisiert farm mit V
-        var wishes=cookingList.ToArray();  // ↳ Merkt sich beim Nachschlagen nur die Wünsche ohne Vorratszahlen.
         open();  // ↳ Ruft open auf
         if(App.Panel is not ("ledger" or "help" or "freight"))return;  // ↳ Beendet den Aufruf, falls App.Panel is not ("ledger" or "help" or…
         detailReturn=(farm,"Zurück zum Rezept",()=>{  // ↳ Setzt detailReturn auf (farm,"Zurück zum Rezept",()=>{ if(V!…
             if(V!=farm||V.Stove(kitchen)==null)return;  // ↳ Beendet den Aufruf, falls V!=farm||V.Stove(kitchen)==null
             App.Open("preserves");App.Selected=kitchen;  // ↳ Ruft App.Open mit "preserves" auf
             checkedRecipe=recipe;checkedGrade=grade;  // ↳ Setzt checkedRecipe auf recipe
-            cookingList.Clear();cookingList.AddRange(wishes);  // ↳ Stellt den Entwurf beim Rückweg auf denselben Hof wieder her.
         });  // ↳ Ende von anonyme Funktion
     }  // ↳ Ende von FromRecipe
     void FromMaterials(){  // ↳ Definiert die Aktion FromMaterials

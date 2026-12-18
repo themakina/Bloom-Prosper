@@ -146,7 +146,7 @@ care27|TalCore/PlantGuidance.cs|Tal/WeatherChecks.cs|Spiel|OK PFLANZENRAT ·|Wea
 rim27|Tal/ValleyScenery.cs|Tal/WeatherChecks.cs|Spiel|OK TALRAND ·|SceneryChecks
 coop27|Tal/Roost.cs|Tal/WeatherChecks.cs|Spiel|OK AUSLAUF ·|ForageChecks
 hand27|Tal/HandContact.cs|Tal/WeatherChecks.cs|Spiel|OK GRIFFE ·|WeatherChecks
-air27|Tal/LivingAir.cs|Tal/WeatherChecks.cs|Luftspiel|OK NACHWUCHS ·|WeatherChecks
+air27|Tal/LivingAir.cs|Tal/WeatherChecks.cs|Hoflebenspiel|OK NACHWUCHS ·|WeatherChecks
 jug27|Tal/WaterMotion.cs|Tal/WeatherChecks.cs|Spiel|OK FÜLLSTAND ·|WeatherChecks
 fridge25|TalCore/ColdChain.cs|TalTests/CoolingTrials.cs|Kern|OK KÜHLVERGLEICH ·|CoolingChoices
 tour25|TalCore/DispatchAdvice.cs|TalTests/CoolingTrials.cs|Kern|OK TOURALTERNATIVEN ·|DispatchChoices
@@ -239,6 +239,9 @@ saum31|TalCore/GroundCare.cs|Tal/SketchChecks.cs|Pinselspiel|OK BLÜHSAUM ·|Pai
 kreis31|TalCore/CircularWalk.cs|Tal/SketchChecks.cs|Bauspiel|OK KREISWEG ·|RadiusChecks
 fein31|TalCore/Footprint.cs|Tal/SketchChecks.cs|Bauspiel|OK FEINBAU ·|LocationChecks
 baufrage31|Tal/GuideSheet.cs|Tal/SketchChecks.cs|Bauspiel|OK WERKZEUGHILFE ·|LocationChecks
+
+bienen31|TalCore/WildBees.cs|Tal/AirCargoChecks.cs|Hoflebenspiel|OK WILDBIENEN ·|WildBeeChecks
+vergleich31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Hoflebenspiel|OK REGELVERGLEICH ·|RepaymentChecks
 mischkultur31|TalCore/BedSections.cs|TalTests/ShapeTests.cs|Mischkern|OK MISCHKULTUR ·|MixedPlanting
 flaeche31|Core/Planting.cs|Tal/GardenChecks.cs|Mischspiel|OK BEETFLÄCHE ·|FormChecks
 mischbeet31|TalCore/BedSections.cs|Tal/GardenChecks.cs|Mischspiel|OK MISCHBEET ·|FormChecks
@@ -319,7 +322,7 @@ windkarte31|Tal/NatureInspector.cs|Tal/PremiumChecks.cs|Windkarte|OK WINDKARTE �
 windlast31|TalCore/PlantMechanics.cs|TalTests/HabitatTests.cs|Windkern|OK WINDLAST ·|WindLoadReadings
 pflanzenwind31|Tal/LeafSurface.cs|Tal/PremiumChecks.cs|Windkarte|OK PFLANZENWIND ·|PremiumChecks
 luftfracht31|TalCore/AirCargo.cs|TalTests/HabitatTests.cs|Windkern|OK LUFTFRACHT · Driftweg|AirCargoReadings
-luftbild31|Tal/LivingAir.cs|Tal/AirCargoChecks.cs|Luftspiel|OK LUFTFRACHT · Bild|AirCargoChecks
+luftbild31|Tal/LivingAir.cs|Tal/AirCargoChecks.cs|Hoflebenspiel|OK LUFTFRACHT · Bild|AirCargoChecks
 bodenfeuchte31|TalCore/GroundMoisture.cs|TalTests/HabitatTests.cs|Windkern|OK BODENFEUCHTE · Regen|GroundMoistureReadings
 feuchtekarte31|Tal/NatureInspector.cs|Tal/GroundMoistureChecks.cs|Windkarte|OK FEUCHTEKARTE · Ebene|GroundMoistureChecks
 ehrungen31|TalCore/Chronicle.cs|TalTests/ChronicleTests.cs|Chronikkern|OK Auszeichnungskatalog ·|Catalogue

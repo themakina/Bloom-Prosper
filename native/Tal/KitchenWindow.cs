@@ -39,7 +39,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void KitchenWindow(Site kitchen)  // ↳ Definiert die Aktion KitchenWindow
     {  // ↳ Beginn von KitchenWindow
         if(checkedRecipe!=""){RecipeWindow(kitchen);return;}  // ↳ Führt den Zweig aus, wenn checkedRecipe!=""
-        if(showCookingList){KitchenPlanWindow(kitchen);return;}  // ↳ Zeigt den unverbindlichen Vergleich anstelle der einzelnen Rezepte.
         var w=V.Stove(kitchen.Id)!;  // ↳ Initialisiert w mit V.Stove(kitchen.Id)!
         bool free=V.Player.Jobs.Count==0&&V.Player.Next==null;  // ↳ Initialisiert free mit V.Player.Jobs.Count==0&&V.Player.Next=…
         Modal(148,78,1304,725,$"Verarbeitung   /   Tag {F.Day}    /    {Euro.Show(F.Money)}","Einkochküche");  // ↳ Ruft Modal auf
@@ -90,9 +89,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Schleife über applePage>=0?Valley.Library…
         Hint(applePage>=0?"Gebinde anklicken zum Einkauf. ★ Bessere Güte bei passender Sorte. Vergleich zum Frischverkauf inkl. Herd und Gebinde zum Einzelpreis.":"Der Vergleich nutzt die heutigen Dorfpreise für ein Glas und die Rohware abzüglich der Kosten. Der Preis kann sich bis zum Verkauf ändern.",187,711,653,Fade,17,23);  // ↳ Ruft Hint auf
         Box(881,201,535,565,Pine,18);  // ↳ Ruft Box auf
-        T("Am Herd",908,245,127,23,Milk,false,true);  // ↳ Lässt in der Kopfzeile Platz für den Kochplan.
-        Button(1046,218,156,43,$"Kochplan · {cookingList.Count}",()=>showCookingList=true,dark:true,size:16,control:"Kochplan",advice:"Vergleiche Zutaten und Kosten von bis zu drei Rezepten.");  // ↳ Zeigt „Kochplan · {cookingList.Count}“ mit der zugehörigen Bedienaktion.
-        T($"{w.Batches.Count} / 3 Plätze",1213,245,173,18,Sub,false,false,true);  // ↳ Zeigt die belegten Herdplätze rechts neben dem Plan.
+        T("Am Herd",908,245,268,26,Milk,false,true);  // ↳ Zeichnet den Text „Am Herd“
+        T($"{w.Batches.Count} / 3 Plätze",1191,245,195,18,Sub,false,false,true);  // ↳ Ruft T auf
         int eta=0;  // ↳ Initialisiert eta mit 0
         for(int i=0;i<Workshop.Slots;i++){  // ↳ Wiederholt den Schritt, solange i<Workshop.Slots
             int y=278+i*111;  // ↳ Initialisiert y mit 278+i*111

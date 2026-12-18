@@ -1,5 +1,13 @@
 # 1.3.0.0 · Freie Beete, Mischkultur und Rückgaben
 
+## Wildbienen und Kreditregeln auf main
+
+**In Entwicklung** · [Spielcode 40089406](https://github.com/themakina/Bloom-Prosper/commit/400894066feb778337b262fee5ae17f666008c7b51350497efba3f0c9b6bc1cf) · [Linux-Protokoll](Tests31/Gartenleben-Linux.txt). Bei `--tal-check --tal-wildbienen` dieselben Blühstellen ungemäht, mit Saum und vollständig gemäht vergleichen. Der Lauf prüft auch den Besuch am Beet, Regen, Wiederbesiedlung, Winterruhe und das Laden. Doppelte Nistplätze werden abgewiesen.
+
+Mit `--tal-check --tal-vertrag` zwei Höfe ohne Zahlungshilfe vergleichen. Jeder leiht 25 € und kauft vier Leuchten. An Tag 15 beginnt nur auf einem Hof die Sanierung. Nach dem Verkauf und vollständiger Tilgung bleiben beiden 9,35 €. Der zweite Tilgungsversuch muss scheitern. Erst an Tag 17 beziehungsweise 44 ist der nächste Antrag möglich.
+
+Die [OpenGL-Probe](https://github.com/themakina/Bloom-Prosper/actions/runs/50411321791) lief unter Mesa llvmpipe bei 1280 × 720 Bildpunkten. Spielgefühl und Verständlichkeit sind gesondert zu prüfen.
+
 ## Kreiswege und freie Platzierung auf main
 
 **In Entwicklung** · [Spielcode fc340c42](https://github.com/themakina/Bloom-Prosper/commit/fc340c42fc1dc2aec3aa39202e7035d14625dccb89cf5201dc53520ae064848e) · [Linux-Protokoll](Tests31/Bauplanung-Linux.txt). Mit `--tal-check --tal-gestalten` die Bauproben auf Hof 263 wiederholen. Die erste Gegenprobe belastete einen 8,76 m langen Kiesweg mit 22 € für alle berührten Felder. Das Spiel verteilt jetzt den Preis der Bogenfläche centgenau. Die Probe vergleicht den Preis mit den einzelnen Teilstücken und der Rücknahme.
