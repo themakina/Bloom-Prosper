@@ -24,6 +24,8 @@ modul.tor · Erschließung · Katalogisiert · Datenstruktur vollständig · Sim
 
 Breite und lichte Höhe statt Außenmaß für die Durchfahrt prüfen.
 
+label = Torbausatz · grams = 5400 · millilitres = 9300 · price = 14.5 · shelf = 16 · refill = 4 · use = Lamellen und Laufschienen für ein Schuppentor.
+
 **Siehe auch** [Verzinktes Stahlblech](stoff.md#stoff.stahl) · [Maschinenhalle](bau.md#bau.halle)
 
 **Belege** [spiel](Quellen.md#spiel) · Baustelle · Torbausatz
@@ -35,6 +37,8 @@ modul.dach · Dach · Katalogisiert · Datenstruktur vollständig · Simulations
 
 Neigung und Ausrichtung fließen in Entwässerung und nutzbare Modulfläche ein.
 
+label = Dachpaket · grams = 3100 · millilitres = 9000 · price = 13 · shelf = 16 · refill = 5 · use = Gefaltete Bahnen und Befestigung für ein Dachfeld.
+
 **Siehe auch** [Verzinktes Stahlblech](stoff.md#stoff.stahl) · [Solarmodul](netz.md#netz.pv) · [Maschinenhalle](bau.md#bau.halle)
 
 **Belege** [spiel](Quellen.md#spiel) · Baustelle · Dachpaket
@@ -45,6 +49,8 @@ Neigung und Ausrichtung fließen in Entwässerung und nutzbare Modulfläche ein.
 modul.luft · Fenster · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
 Manuelle Öffnung oder sensorgeführte Lüftung gegen Überwärmung.
+
+label = Fensterfeld · grams = 5200 · millilitres = 9600 · price = 16.5 · shelf = 20 · refill = 5 · use = Öffenbare Lichtplatte mit Profil und Scharnieren.
 
 **Siehe auch** [Bodenfühler](netz.md#netz.fuehler) · [Folientunnel](bau.md#bau.folie)
 

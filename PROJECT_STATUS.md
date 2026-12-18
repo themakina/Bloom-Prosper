@@ -1,6 +1,6 @@
 # Projektstand und Arbeitsbeginn
 
-**Arbeitsbasis für die Weiterentwicklung ist [`themakina/Bloom-Prosper` auf `main`](https://github.com/themakina/Bloom-Prosper).** Lies zuerst die [Projektanweisungen](AGENTS.md) und den [Entwicklungsstandard](DEVELOPMENT_STANDARDS.md). Für den Einstieg genügt das Repository.
+**Arbeitsbasis für die Weiterentwicklung ist [`themakina/Bloom-Prosper` auf `main`](https://github.com/themakina/Bloom-Prosper).** Lies zuerst die [Projektanweisungen](AGENTS.md) und den [Entwicklungsstandard](DEVELOPMENT_STANDARDS.md). Zur [Dokumentation nach Thema](docs/README.md) mit Spielhilfe, Technik und Archiv.
 
 ## Welcher Stand gilt?
 
@@ -50,7 +50,7 @@
 
 **Handgriffe am Objekt** · [Rechtsklick, Marken und Personen](docs/Weitental2/SPIELTIPPS.md#handgriffe-am-objekt). BP-134.03 und BP-134.04 lesen die Handgriffe aus dem Katalog im Kern, BP-021.09 ergänzt die Pause auf der Terrasse. Das Menü führt am Brunnen zur Wasserlieferung und am blühenden Beet zur Kreuzung. Angestellte im Dienst lassen sich wie andere Figuren anklicken, und geplante Arbeiten, auch die der Angestellten, tragen nummerierte Marken am Objekt. Die Handgriffe im Inspektor kommen aus demselben Katalog wie das Menü. Als Nächstes Lüftung und Tür des Gewächshauses bedienbar machen und das Menü unter Windows mit echter Maus prüfen.
 
-**Bloom Intelligence und lokales Sprachmodell** · [Acht Bereiche mit eigenen Entscheidungen](AI_ARCHITECTURE.md#acht-bereiche-mit-eigenen-entscheidungen). BP-064.03, BP-080.03, BP-083.03, BP-083.04, BP-086.01, BP-091.04, BP-091.05 und BP-103.08 beschreiben Verkaufstour, Tagesnachfrage, Aussprache, Gewohnheiten, Nachbarbetriebe, Pflanzensprechstunde, Hofrat und Beetprognose. Der Kern stellt die Alternativen zusammen und bucht. Ein freigegebenes Sprachmodell darf nur unter ihnen wählen. Alles ist ohne Modell spielbar. BP-081.03 prüft denselben Weg mit [echten lokalen Sprachmodellen](AI_TESTING.md#acht-bereiche-und-echtes-sprachmodell) im Kern und durch die Spielfenster. BP-084.01 nennt bei einer gesperrten Anfrage die Grenze, BP-081.01 zeigt sie im Reiter **Lokales Modell**. Als Nächstes den Modelldienst unter Windows auf dem Zielrechner starten, mit Grafikkarte und neben dem sichtbaren Spiel messen und die Fenster persönlich bedienen. Danach folgen eine Nachfrage über mehrere Tage, Nachbarbetriebe mit Ort und Kapital und ein kleines Modell als drittes Profil im Startskript.
+**Bloom Intelligence und lokales Sprachmodell** · [Acht Bereiche mit eigenen Entscheidungen](docs/Entwicklung/Spielwelt.md#acht-bereiche-mit-eigenen-entscheidungen). BP-064.03, BP-080.03, BP-083.03, BP-083.04, BP-086.01, BP-091.04, BP-091.05 und BP-103.08 beschreiben Verkaufstour, Tagesnachfrage, Aussprache, Gewohnheiten, Nachbarbetriebe, Pflanzensprechstunde, Hofrat und Beetprognose. Der Kern stellt die Alternativen zusammen und bucht. Ein freigegebenes Sprachmodell darf nur unter ihnen wählen. Alles ist ohne Modell spielbar. BP-081.03 prüft denselben Weg mit [echten lokalen Sprachmodellen](docs/Entwicklung/KI-Pruefungen.md#acht-bereiche-und-echtes-sprachmodell) im Kern und durch die Spielfenster. BP-084.01 nennt bei einer gesperrten Anfrage die Grenze, BP-081.01 zeigt sie im Reiter **Lokales Modell**. Als Nächstes den Modelldienst unter Windows auf dem Zielrechner starten, mit Grafikkarte und neben dem sichtbaren Spiel messen und die Fenster persönlich bedienen. Danach folgen eine Nachfrage über mehrere Tage, Nachbarbetriebe mit Ort und Kapital und ein kleines Modell als drittes Profil im Startskript.
 
 **Tageslänge und Tempo** · [Wie lang dauert ein Spieltag?](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) BP-004.01 stellt `Valley.ClockRate` in [Activity](native/TalCore/Activity.cs) auf eine Spielminute je Sekunde. Ein wacher Tag dauert bei 1× 17 Minuten, Laufen und Arbeit brauchen dieselbe echte Zeit wie vorher, Ausruhen läuft im Client so schnell wie bisher (`SleepPace`, `RestPace` in [Main](native/Tal/Main.cs)). Proben mit festen Sekunden rechnen in Spielminuten, `OK TAGESLÄNGE` prüft den ersten Verkauf bei 1×, 2× und 4×. Offen: Löhne je Schicht, Tagesziele und Erträge je Tag auf die doppelte Arbeit je Spieltag abstimmen, eine Wahl der Tageslänge im Spiel, Windows und persönliche Abnahme.
 
@@ -60,12 +60,12 @@ Das [Zielbild für die Hofansicht](docs/vision/Bloom-Prosper-Premium-UI-Target.p
 
 Im [Materialkatalog](native/Tal/Haven/Katalog.psv) stehen die 30 Textursätze, sieben Modelle und drei Himmelskarten. Die [Abdeckung je Objektgruppe](docs/Weitental2/GRAFIK.md#poly-haven-in-der-spielwelt) nennt die verbleibenden Unterschiede. Für die persönliche Abnahme [Schaugarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) und eigenen Hof bei gleichem Wetter vergleichen. Besonders auf Blattlicht, Lesbarkeit unter Glas, Arbeitshaltung und Fernübergänge achten. [Offene Prüfungen](TECHNICAL_DEBT.md) · [Roadmap](ROADMAP.md)
 
-- **Garten, Pflanzen und Atmosphäre** · BP-006, BP-101 bis BP-104 · [Grafikleitfaden](ASSET_GUIDE.md)
-- **Spielwelt und lokale KI** · BP-080 bis BP-087 · [Bloom Intelligence](AI_ARCHITECTURE.md)
-- **Hofchronik und Ansehen** · BP-090 und BP-094 · [Speicherformat](SAVE_FORMAT.md)
+- **Garten, Pflanzen und Atmosphäre** · BP-006, BP-101 bis BP-104 · [Grafikleitfaden](docs/Entwicklung/Gestaltung.md)
+- **Spielwelt und lokale KI** · BP-080 bis BP-087 · [Bloom Intelligence](docs/Entwicklung/Spielwelt.md)
+- **Hofchronik und Ansehen** · BP-090 und BP-094 · [Speicherformat](docs/Entwicklung/Spielstaende.md)
 - **Hilfe und Bedienung** · BP-105 und BP-130 bis BP-142 · [Bedienproben](docs/Hofgarten/Bedienproben.psv)
 - **Windows und Leistung** · BP-118 bis BP-120 · [Export](BUILD_WINDOWS.md)
-- **Bestehende Höfe** · [Speicherformat](SAVE_FORMAT.md) · [Migration](MIGRATION_MATRIX.md)
+- **Bestehende Höfe** · [Speicherformat](docs/Entwicklung/Spielstaende.md) · [Migration](MIGRATION_MATRIX.md)
 
 Für jedes Thema die [Anforderungen](docs/Hofgarten/Anforderungen.psv), [Teilfunktionen mit offenen Arbeiten](docs/Hofgarten/Funktionen.psv) und [Nachweise](docs/Hofgarten/Nachweise.psv) gemeinsam lesen. Die [Prüfaufträge](docs/Hofgarten/Qualitaet.psv) unterscheiden technische und grafische Ziele. Die [45 Systemabschnitte](docs/Hofgarten/Systemauftrag-45.txt) bleiben vollständig erhalten. Ein Registereintrag allein belegt keine Spielbarkeit.
 

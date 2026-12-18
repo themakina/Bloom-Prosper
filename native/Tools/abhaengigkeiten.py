@@ -31,7 +31,7 @@ FIELDS = ('key', 'name', 'use', 'before', 'pinned', 'newest', 'checked', 'target
           'license', 'support', 'security', 'deps', 'compat', 'benefit', 'tests', 'limits', 'pins')
 STATES = ('umgesetzt', 'teilweise', 'offen', 'historisch', 'nicht benötigt', 'extern')
 # Bestandteile, die bewusst bei ihrer damaligen Werkzeugkette bleiben: Archive und alte Prüfstände, der eingefrorene
-# 2D-Client (ARCHITECTURE.md) sowie Prüfungen und Vergleiche der HTML-Fassung 0.1.1 (MIGRATION.md).
+# 2D-Client (ARCHITECTURE.md) sowie Prüfungen und Vergleiche der HTML-Fassung 0.1.1 (Historie/Dokumentation/Uebernahme.md).
 HISTORIC = ('Historie/', 'docs/Weitental/', 'docs/Hofgarten/Archiv/', 'native/Client/', 'tests/',
             'native/Tools/compare.mjs', 'CHANGELOG.md')
 HISTORIC_RE = re.compile(r'^docs/Weitental2/(Tests\d+/|TESTING-\d)')

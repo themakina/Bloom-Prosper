@@ -24,6 +24,8 @@ stoff.holz · Fassade · Katalogisiert · Datenstruktur vollständig · Simulati
 
 Sichtbare Maserung. Verschalung abschnittsweise erneuern und nach Fläche kalkulieren.
 
+label = Lärchenleisten · grams = 3200 · millilitres = 8000 · price = 8.5 · shelf = 36 · refill = 9 · use = Vorgebohrter Satz für Holzrahmen und Aussteifung.
+
 **Siehe auch** [Hinterlüftete Holzfassade](modul.md#modul.fassade) · [Nisthilfe für Wildbienen](dekor.md#dekor.nist) · [Starenkasten](dekor.md#dekor.kasten) · [Pergola](dekor.md#dekor.pergola) · [Werkbank](innen.md#innen.bank) · [Sitzbank](innen.md#innen.sitz) · [Alpental](region.md#region.alp) · [Nordische Seenplatte](region.md#region.nord)
 
 **Belege** [fas](Quellen.md#fas) · Baustelle · Lärchenleisten
@@ -35,6 +37,8 @@ stoff.stahl · Metall · Katalogisiert · Datenstruktur vollständig · Simulati
 
 Helle Reflexe und profilierte Oberflächen. Austausch nach Bahnen statt Gesamtwand.
 
+label = Stahlprofile · grams = 3000 · millilitres = 5000 · price = 9.5 · shelf = 36 · refill = 9 · use = Kantprofile mit Verbindern für Rahmen und Anlagen.
+
 **Siehe auch** [Sektionaltor](modul.md#modul.tor) · [Sortiertisch](innen.md#innen.tisch) · [Pultdach](modul.md#modul.dach) · [Montageratsche](werk.md#werk.ratsche)
 
 **Belege** [spiel](Quellen.md#spiel) · Baustelle · Stahlprofile
@@ -45,6 +49,8 @@ Helle Reflexe und profilierte Oberflächen. Austausch nach Bahnen statt Gesamtwa
 stoff.stein · Naturstein · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
 Raue Bruchflächen. Gewicht und unregelmäßige Kanten beim Versetzen berücksichtigen.
+
+label = Sockelstein · grams = 4500 · millilitres = 2100 · price = 6 · shelf = 40 · refill = 12 · use = Tragpunkt für Fundamente und Podeste.
 
 **Siehe auch** [Trockenmauer](dekor.md#dekor.stein)
 

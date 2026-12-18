@@ -58,6 +58,12 @@ def validate(data):
             ('Getestet' not in e['status'] or e['evidence']),e['id'])
     check({f'FL-{i:03}' for i in range(1,232)}<=keys and len(groups['flora']['entries'])>=222,'Pflanzenbestand')
     return flat
+def source_fields(entry):
+    """Match the default in OrchardSpec for legacy apple varieties only."""
+    if 'orchard' in entry and 'fruit' not in entry['orchard']:
+        return {**entry, 'orchard': {**entry['orchard'], 'fruit': 'apple'}}
+    return entry
+
 def documents(data,update):
     flat=validate(data)
     local=source(SRC)
@@ -69,8 +75,8 @@ def documents(data,update):
         check(p.read_text(encoding='utf-8')==s,'Abweichung '+name)
     def counts(rows):
         return [len(rows),sum(e['playable'] for e in rows),sum('Getestet' in e['status'] for e in rows),sum(set(data['stages'][1:])<=set(e['status']) for e in rows)]
-    index=['# Bloom Content · Masterkataloge','','[Master-Konzept](../Weitental2/MASTER_CONCEPT.md) · [Studio](../../BLOOM_STUDIO.md) · [Maschinenlesbarer Stand](Katalog.json) · [Quellen](Quellen.md)','',
-        'Eine Karte bezeichnet einen Begriff, eine Sorte, eine Form oder einen Datensatz. Dieselbe Art kann in mehreren Kontexten vorkommen. Zielwerte sind langfristig. Vollprüfung verlangt alle fachlichen, technischen, gestalterischen und spielerischen Nachweise einschließlich Freigabe. Die Spalte Test bezieht sich nur auf ausdrücklich zugeordnete Einzelproben dieses Pakets.','',
+    index=['# Bloom Content · Masterkataloge','','[Master-Konzept](../Weitental2/MASTER_CONCEPT.md) · [Studio](../Entwicklung/Kataloge.md#bloom-studio) · [Maschinenlesbarer Stand](Katalog.json) · [Quellen](Quellen.md)','',
+        'Eine Karte bezeichnet einen Begriff, eine Sorte, eine Form oder einen Datensatz. Dieselbe Art kann in mehreren Kontexten vorkommen. Zielwerte sind langfristig. Vollprüfung verlangt alle fachlichen, technischen, gestalterischen und spielerischen Nachweise einschließlich Freigabe. Die Spalte Test zählt Karten mit zugeordneter Einzelprobe. [Spielintegration und Freigabe](../Entwicklung/Kataloge.md#status-und-herkunft) sind getrennte Bewertungen.','',
         '| Katalog | Thema | Ziel | Karten | Spielbezug | Test | Vollprüfung |','|---|---|---:|---:|---:|---:|---:|']
     by={e['id']:e for e in flat}
     reverse={i:[] for i in by}
@@ -83,10 +89,12 @@ def documents(data,update):
         check(ident not in plans and scope and accept,ident)
         plans[ident]=[scope,accept]
     check(plans.keys()==data['groups'].keys(),'Fachrahmen')
+    # Validate the entire source before overwriting any generated page.
     for k,g in data['groups'].items():
         raw=local[k+'.json']
         check(all(raw[a]==g[a] for a in ('id','name','topic','minimum','maximum','schema')),k)
-        check(all(all(by[e['id']][a]==b for a,b in e.items()) for e in raw['entries']),'Neu bauen · '+k)
+        check(all(all(by[e['id']][a]==b for a,b in source_fields(e).items()) for e in raw['entries']),'Neu bauen · '+k)
+    for k,g in data['groups'].items():
         target=f"{g['minimum']:,}–{g['maximum']:,}".replace(',','.') if g['minimum'] else 'offen'
         name=g['name']
         index.append(f"| [{name}]({k}.md) | {g['topic']} | {target} | "+' | '.join(map(str,counts(g['entries'])))+' |')
@@ -95,7 +103,7 @@ def documents(data,update):
         for e in g['entries']:
             eid=e['id']
             lines.extend([f'<a id="{eid.lower()}"></a>',f"## {e['name']}",'',f"{eid} · {e['section']} · "+' · '.join(e['status']),'',e['description'].rstrip(),''])
-            for spec in ['orchard','container','cooking','machine','attachment','cooling','recycling']:
+            for spec in ['orchard','container','cooking','machine','attachment','cooling','recycling','component','implement']:
                 if spec in e:
                     lines.extend([' · '.join(str(a)+' = '+str(b) for a,b in e[spec].items()),''])
             def refs(ids):
@@ -109,7 +117,7 @@ def documents(data,update):
     index.extend(['| **Gesamt** | | | '+' | '.join(map(str,counts(flat)))+' |','',
         'Die Tiersortierung trennt Nutzung und Wildvorkommen. Saatgut, Ware und Anbauprofil zählen getrennt. Das Spiel führt die 231 Namen des Pflanzenauftrags weiter. Sammelbezeichnungen sind keine zusätzlichen Arten. Der Hofatlas lädt bei der Suche keine 3D-Modelle.',''])
     sync('README.md','\n'.join(index));sync('Katalog.json',text(data))
-    sources=['# Quellen und Nutzung','','[Kataloge](README.md) · [Daten- und Rechteregel](../../CONTENT_LIBRARY.md)','','Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orientierung. Geld, Wachstumstage und Kapazitäten sind abgestimmte Modellgrößen, keine Hersteller- oder Anbauempfehlungen. Verlinkung begründet keine Rechte an fremden Assets.','']
+    sources=['# Quellen und Nutzung','','[Kataloge](README.md) · [Status und Herkunft](../Entwicklung/Kataloge.md#status-und-herkunft)','','Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orientierung. Geld, Wachstumstage und Kapazitäten sind abgestimmte Modellgrößen, keine Hersteller- oder Anbauempfehlungen. Verlinkung begründet keine Rechte an fremden Assets.','']
     for k,value in data['sources'].items():
         sources.extend([f'<a id="{k.replace(":","-").lower()}"></a>',f'**{k}** · '+('<'+value+'>' if value.startswith('https://') else value),''])
     sync('Quellen.md','\n'.join(sources))
@@ -150,6 +158,11 @@ def main():
         return
     if a.mode=='audit':
         import copy
+        apple={'orchard':{'first':7}}
+        pear={'orchard':{'first':7,'fruit':'pear'}}
+        check(source_fields(apple)=={'orchard':{'first':7,'fruit':'apple'}} and
+              'fruit' not in apple['orchard'] and source_fields(pear)==pear and
+              source_fields(apple)!=pear,'Standardfrucht verändert die Ausgangsdaten')
         baseline=text(pack)
         for key,path,s in [('sort.cox','orchard.price','0.005'),('sort.cox','links','["ware.unknown","saat.jungapfel","FL-004"]'),
             ('motor.e32','machine.capacity','0'),('pack.klein','container.ml','-1'),('rezept.apfelmus','cooking.preferred','"sort.fehlt"'),

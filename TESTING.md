@@ -6,9 +6,13 @@
 
 Nach `git fetch origin --tags` zeigt `python3 -B native/Tools/projektstand.py` den Stand des lokalen Arbeitsbaums, den Abstand zu `origin/main` und Änderungen seit dem geprüften Code. Mit `--streng` führen Abweichungen zu einem Fehlerstatus. Der Standvergleich prüft auch die öffentlichen Seiten offline. Für externe Ziele und den veröffentlichten Download gelten die nachfolgenden Schritte.
 
+## Katalogänderungen prüfen
+
+Nach `dotnet build native/TalTests -m:1 -c Release` vergleicht `python3 -B native/Tools/inhalte.py check` alle 32 Kataloge und die erzeugten Dateien mit dem Spielkern. `python3 -B native/Tools/inhalte.py audit` prüft fehlerhafte Eingaben und eine isolierte Kopie. Beide Befehle laufen auch im Linux-Auftrag. [Daten bearbeiten und neu erzeugen](docs/Entwicklung/Kataloge.md#bloom-studio).
+
 ## Öffentliche Seiten prüfen
 
-Vor der Freigabe `python3 -B native/Tools/dokulinks.py` ausführen. Geprüft werden die in `PAGES` aufgeführten Seiten, einfache Markdown-Überschriften, lokale Inline-Links, Abschnittsziele, Bildattribute und Versionsverweise. Die Startseite muss zur jeweils aktuellen Veröffentlichung führen. Neue Einstiegsseiten ergänzen. Den Inhalt der Alternativtexte und die Menüwege im Spiel selbst prüfen.
+Vor der Freigabe `python3 -B native/Tools/dokulinks.py` ausführen. Im Git-Projekt prüft der Lauf lokale Inline-Links und Sprungziele aller versionierten Markdown-Seiten, einschließlich der Karten-IDs im Katalog. Für die in `PAGES` aufgeführten Einstiegsseiten prüft er zusätzlich Überschriften, Bildattribute und Versionsverweise. Diese Seiten lassen sich auch im entpackten Quellarchiv prüfen. Die Startseite muss zur jeweils aktuellen Veröffentlichung führen. Neue Einstiegsseiten ergänzen. Den Inhalt der Alternativtexte und die Menüwege im Spiel selbst prüfen.
 
 Nach dem Veröffentlichen mit `python3 -B native/Tools/dokulinks.py --extern --download` die externen Seiten und den aktuellen Windows-Download prüfen. Mit `--extern` werden die öffentlichen HTTPS-Ziele und die Abschnittslinks in GitHub-Anleitungen geprüft. Für jede veröffentlichte Windows-Ausgabe werden außerdem Downloadseite, Anleitung und Prüfstand im passenden Abschnitt des Änderungsverlaufs kontrolliert. Für einen als **In Entwicklung** gekennzeichneten Stand nennt das Feld `published` im [Prüfstand](docs/Hofgarten/Pruefstand.json) die letzte veröffentlichte Version. Das Werkzeug prüft ihren Quell-Tag, die Abstammung und den unveränderten Paketnachweis. Zur Freigabe den Entwicklungsvermerk und dieses Feld zusammen entfernen. Dann gilt wieder die aktuelle Prüfversion als Veröffentlichung. Mit `--download` vergleicht das Werkzeug den neuesten Release-Tag mit dieser Veröffentlichung und berechnet die SHA-256 der verlinkten ZIP. Der Wert muss zur öffentlichen Prüfsummendatei und zum lokalen Paketnachweis passen. Die ZIP wird weder gespeichert noch ausgeführt.
 

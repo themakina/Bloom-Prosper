@@ -14,6 +14,7 @@
 - **Gras und Farn bleiben in der Ferne dicht.** Die fotografierten Grashalme am Wiesenrand und die Farnwedel wurden mit wachsender Entfernung immer lichter, bis die Halme ganz verschwanden. Mit Godot 4.8 behalten sie in jeder Entfernung ihre Dichte. Der Unterschied ist fein: Im Vergleichsbild des Schaugartens ändern sich rund 1,4 % der Bildpunkte, vor allem Halme und Wedel in mittlerer Entfernung. Mehr dazu in der [Modernisierung](docs/Weitental2/MODERNISIERUNG.md#gras-und-farn-in-der-ferne).
 - **Beete wählen und umbauen.** Im Freiland kannst du bei der Anlage und später in den Beetdetails zwischen ebenerdigem Beet und Hochbeet wechseln. Im Hochbeet halbiert sich die Chance auf neues Unkraut. Dafür verliert es pro Wachstumsnacht bis zu fünf zusätzliche Prozentpunkte Bodenfeuchte. Der [Umbau](docs/Weitental2/SPIELTIPPS.md#welches-beet-passt-zu-meinem-hof) erhält die Kultur und kostet nichts. Freilandbeete in älteren Spielständen bleiben ebenerdig.
 - **Steinplatten nach dem Regen.** Auf deinen [Pflasterwegen](docs/Weitental2/SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof) wachsen Moospolster in den Fugen. In den tieferen Stellen spiegelt sich der Himmel, während die höheren Steine schon abtrocknen. Bestehende Wege erhalten die neue Oberfläche automatisch. Preis und Gehtempo bleiben gleich.
+- **Schneller nachschlagen.** Die [Dokumentation](docs/README.md) trennt Spielhilfe, technische Anleitungen und frühere Fassungen. Die [Katalogübersicht](docs/BloomContent/README.md) folgt wieder dem aktuellen Spielbestand.
 - **Mehr Blattwerk.** Alle 30 Beetkulturen wachsen sichtbar dichter. Am Wegrand stehen auch Lavendel und Kerbel. Die Grafik ändert die Zahl der Wurzeln nicht.
 - **Dein Grundriss.** Zeichne [runde, dreieckige und eigene Beete](docs/Weitental2/SPIELTIPPS.md#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an). Setze mit dem Pinsel einzelne Gruppen oder [mähe ausgewählte Stellen](docs/Weitental2/SPIELTIPPS.md#wie-schneide-ich-kräuter-und-mähe-freie-flächen). Schnittlauch, Lavendel und Pfefferminze wachsen nach dem Rückschnitt wieder. Du kannst eine Kultur auch vollständig entfernen.
 - **Mehrere Kulturen im selben Beet.** Teile die Fläche und [säe jeden Bereich einzeln ein](docs/Weitental2/SPIELTIPPS.md#wie-pflanze-ich-mehrere-kulturen-in-ein-beet). Pflanzplätze, Saat, Wassermenge und Ertrag richten sich nach den Quadratmetern. Du kannst unabhängig ernten und freie Flächen wieder vereinen.
@@ -254,7 +255,7 @@ Vier Profile, zwölf Einzelwerte, Bildzeitmonitor, Export und spielbarer Schauga
 
 - Vier wählbare Apfelsorten mit Partnerwirkung, Erntefenster, sichtbarer Form und eigener Lagerdauer. Der bisherige Baum und der manuelle Start bleiben erhalten.
 - Gebinde einkaufen, Vorrat und Kosten prüfen, Apfelmus, Apfelsaft, Apfelgelee oder Apfelkraut herstellen und verkaufen. Drei passende Verpackungen mit Mengenrabatt, Grenzen und Speicherschutz.
-- 32 [Masterkataloge](docs/BloomContent/README.md), Hofatlas mit Suche, Verweisen und Maschinenvergleich, [Studio](BLOOM_STUDIO.md) mit isolierter Prüfung. Maschinenkauf bleibt ein späteres Paket.
+- 32 [Masterkataloge](docs/BloomContent/README.md), Hofatlas mit Suche, Verweisen und Maschinenvergleich, [Studio](docs/Entwicklung/Kataloge.md#bloom-studio) mit isolierter Prüfung. Maschinenkauf bleibt ein späteres Paket.
 - [Prüfbericht](docs/Weitental2/TESTING-0.2.0.17.md) mit acht Obstszenarien, älteren Spielständen, Register- und Regressionskontrollen. Keine Abnahme auf Windows-Hardware.
 
 ## 0.2.0.16 · Das Pflanzenbuch · 14. Dezember 2026
@@ -373,7 +374,7 @@ Der 3D-Zweig umfasst den manuellen Start, angrenzende Grundstückskäufe, Garten
 - Drei lokale Profile, komprimierte Sicherungen, Integritätsprüfung, Reservegenerationen und Einwegimport der bisherigen Spielstände eingeführt.
 - Erste Windows-Ausgabe mit Laufzeit und technischem Prüfskript erzeugt. Unter Linux ausgeführte Szene und separater Neustart erfolgreich. Windows-Abnahme offen.
 - Gleichzeitigen Ressourcenimport im Editor nach zwei Abbrüchen deaktiviert. Windows-Paket neu erzeugt und die grafische Prüfung unter Linux wiederholt.
-- [Register](FEATURE_REGISTRY.md), [Migrationsstand](MIGRATION.md), [Testprotokoll](Historie/Dokumentation/TESTING.md) und die acht Phasen der [Roadmap](Historie/Dokumentation/ROADMAP.md) aktualisiert.
+- [Register](FEATURE_REGISTRY.md), [Migrationsstand](Historie/Dokumentation/Uebernahme.md), [Testprotokoll](Historie/Dokumentation/TESTING.md) und die acht Phasen der [Roadmap](Historie/Dokumentation/ROADMAP.md) aktualisiert.
 
 ## 0.1.1 · Vom Beet ins Glas · 13. Dezember 2026
 
